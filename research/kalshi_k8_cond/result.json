@@ -1,0 +1,6556 @@
+{
+ "pick": [
+  "2026-08-03",
+  "2026-10-02"
+ ],
+ "check": [
+  "2026-10-05",
+  "2026-12-04"
+ ],
+ "forward": [
+  "2026-11-19",
+  "2026-12-04"
+ ],
+ "first": "2026-08-03",
+ "last": "2026-12-04",
+ "families": {
+  "calendar": {
+   "n": 3,
+   "chosen": "skip bond-only holidays",
+   "beats_pick": false,
+   "win": false,
+   "why": "no variant beat the live set in the pick half"
+  },
+  "legs": {
+   "n": 30,
+   "chosen": "g5+s5+s16+s17",
+   "beats_pick": true,
+   "win": false,
+   "why": "fails: check-half $ not above the live set, changed bets not losers/winners in both halves"
+  },
+  "pair": {
+   "n": 1,
+   "chosen": "only the cheaper of gold/silver 16:45",
+   "beats_pick": false,
+   "win": false,
+   "why": "no variant beat the live set in the pick half"
+  },
+  "price": {
+   "n": 6,
+   "chosen": "ask <= 65c",
+   "beats_pick": false,
+   "win": false,
+   "why": "no variant beat the live set in the pick half"
+  },
+  "trend": {
+   "n": 4,
+   "chosen": "skip 5-day trend AGAINST our side",
+   "beats_pick": false,
+   "win": false,
+   "why": "no variant beat the live set in the pick half"
+  },
+  "vol": {
+   "n": 2,
+   "chosen": "skip top-third volatility",
+   "beats_pick": false,
+   "win": false,
+   "why": "no variant beat the live set in the pick half"
+  },
+  "weekday": {
+   "n": 20,
+   "chosen": "skip Fri",
+   "beats_pick": true,
+   "win": false,
+   "why": "fails: check-half $ not above the live set, changed bets not losers/winners in both halves"
+  }
+ },
+ "variants": [
+  {
+   "family": "baseline",
+   "name": "live 3 legs, <=70c, every weekday",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 131,
+    "bets_week": 14.56,
+    "win": 0.695,
+    "usd_bet": 0.737,
+    "net": 96.59,
+    "usd_month": 46.51,
+    "streak": 4,
+    "max_dd": 12.18
+   },
+   "pick_15": {
+    "net": 523.24,
+    "usd_month": 251.93,
+    "max_dd": 66.72,
+    "usd_bet": 4.36
+   },
+   "pick_chg": {
+    "dropped": 0,
+    "dropped_net": 0,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 131,
+    "bets_week": 14.56,
+    "win": 0.756,
+    "usd_bet": 1.013,
+    "net": 132.72,
+    "usd_month": 63.9,
+    "streak": 5,
+    "max_dd": 15.09
+   },
+   "check_15": {
+    "net": 817.18,
+    "usd_month": 393.46,
+    "max_dd": 98.66,
+    "usd_bet": 6.384
+   },
+   "check_chg": {
+    "dropped": 0,
+    "dropped_net": 0,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 32,
+    "bets_week": 12.44,
+    "win": 0.656,
+    "usd_bet": 0.592,
+    "net": 18.93,
+    "usd_month": 31.9,
+    "streak": 3,
+    "max_dd": 7.27
+   },
+   "fwd_15": {
+    "net": 128.26,
+    "usd_month": 216.14,
+    "max_dd": 46.15,
+    "usd_bet": 4.008
+   },
+   "fwd_chg": {
+    "dropped": 0,
+    "dropped_net": 0,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 262,
+    "bets_week": 14.56,
+    "win": 0.725,
+    "usd_bet": 0.875,
+    "net": 229.31,
+    "usd_month": 55.2,
+    "streak": 5,
+    "max_dd": 15.09
+   },
+   "all_15": {
+    "net": 1340.42,
+    "usd_month": 322.69,
+    "max_dd": 98.66,
+    "usd_bet": 5.405
+   },
+   "all_chg": {
+    "dropped": 0,
+    "dropped_net": 0,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "legs",
+   "name": "g5",
+   "legs": [
+    "g5"
+   ],
+   "pick": {
+    "bets": 42,
+    "bets_week": 4.67,
+    "win": 0.69,
+    "usd_bet": 0.764,
+    "net": 32.1,
+    "usd_month": 15.46,
+    "streak": 3,
+    "max_dd": 8.1
+   },
+   "pick_15": {
+    "net": 176.82,
+    "usd_month": 85.13,
+    "max_dd": 67.59,
+    "usd_bet": 4.534
+   },
+   "pick_chg": {
+    "dropped": 89,
+    "dropped_net": 64.49,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 45,
+    "bets_week": 5.0,
+    "win": 0.756,
+    "usd_bet": 0.908,
+    "net": 40.85,
+    "usd_month": 19.67,
+    "streak": 4,
+    "max_dd": 9.72
+   },
+   "check_15": {
+    "net": 245.48,
+    "usd_month": 118.19,
+    "max_dd": 61.33,
+    "usd_bet": 5.709
+   },
+   "check_chg": {
+    "dropped": 86,
+    "dropped_net": 91.87,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 12,
+    "bets_week": 4.67,
+    "win": 0.5,
+    "usd_bet": -0.154,
+    "net": -1.85,
+    "usd_month": -3.12,
+    "streak": 4,
+    "max_dd": 9.72
+   },
+   "fwd_15": {
+    "net": -7.51,
+    "usd_month": -12.66,
+    "max_dd": 61.33,
+    "usd_bet": -0.626
+   },
+   "fwd_chg": {
+    "dropped": 20,
+    "dropped_net": 20.78,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 87,
+    "bets_week": 4.83,
+    "win": 0.724,
+    "usd_bet": 0.839,
+    "net": 72.95,
+    "usd_month": 17.56,
+    "streak": 4,
+    "max_dd": 9.72
+   },
+   "all_15": {
+    "net": 422.3,
+    "usd_month": 101.66,
+    "max_dd": 67.59,
+    "usd_bet": 5.15
+   },
+   "all_chg": {
+    "dropped": 175,
+    "dropped_net": 156.36,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "legs",
+   "name": "s5",
+   "legs": [
+    "s5"
+   ],
+   "pick": {
+    "bets": 39,
+    "bets_week": 4.33,
+    "win": 0.718,
+    "usd_bet": 1.044,
+    "net": 40.73,
+    "usd_month": 19.61,
+    "streak": 2,
+    "max_dd": 7.07
+   },
+   "pick_15": {
+    "net": 168.11,
+    "usd_month": 80.94,
+    "max_dd": 36.11,
+    "usd_bet": 4.944
+   },
+   "pick_chg": {
+    "dropped": 131,
+    "dropped_net": 96.59,
+    "added": 39,
+    "added_net": 40.73
+   },
+   "check": {
+    "bets": 43,
+    "bets_week": 4.78,
+    "win": 0.512,
+    "usd_bet": -0.141,
+    "net": -6.07,
+    "usd_month": -2.92,
+    "streak": 6,
+    "max_dd": 14.68
+   },
+   "check_15": {
+    "net": -10.65,
+    "usd_month": -5.13,
+    "max_dd": 91.61,
+    "usd_bet": -0.296
+   },
+   "check_chg": {
+    "dropped": 131,
+    "dropped_net": 132.72,
+    "added": 43,
+    "added_net": -6.07
+   },
+   "fwd": {
+    "bets": 12,
+    "bets_week": 4.67,
+    "win": 0.333,
+    "usd_bet": -0.849,
+    "net": -10.19,
+    "usd_month": -17.17,
+    "streak": 6,
+    "max_dd": 14.68
+   },
+   "fwd_15": {
+    "net": -56.08,
+    "usd_month": -94.51,
+    "max_dd": 91.61,
+    "usd_bet": -4.673
+   },
+   "fwd_chg": {
+    "dropped": 32,
+    "dropped_net": 18.93,
+    "added": 12,
+    "added_net": -10.19
+   },
+   "all": {
+    "bets": 82,
+    "bets_week": 4.56,
+    "win": 0.61,
+    "usd_bet": 0.423,
+    "net": 34.66,
+    "usd_month": 8.34,
+    "streak": 6,
+    "max_dd": 14.68
+   },
+   "all_15": {
+    "net": 157.46,
+    "usd_month": 37.91,
+    "max_dd": 91.61,
+    "usd_bet": 2.249
+   },
+   "all_chg": {
+    "dropped": 262,
+    "dropped_net": 229.31,
+    "added": 82,
+    "added_net": 34.66
+   }
+  },
+  {
+   "family": "legs",
+   "name": "s16",
+   "legs": [
+    "s16"
+   ],
+   "pick": {
+    "bets": 43,
+    "bets_week": 4.78,
+    "win": 0.814,
+    "usd_bet": 1.24,
+    "net": 53.34,
+    "usd_month": 25.68,
+    "streak": 2,
+    "max_dd": 4.51
+   },
+   "pick_15": {
+    "net": 324.96,
+    "usd_month": 156.46,
+    "max_dd": 30.82,
+    "usd_bet": 8.332
+   },
+   "pick_chg": {
+    "dropped": 131,
+    "dropped_net": 96.59,
+    "added": 43,
+    "added_net": 53.34
+   },
+   "check": {
+    "bets": 39,
+    "bets_week": 4.33,
+    "win": 0.615,
+    "usd_bet": 0.446,
+    "net": 17.41,
+    "usd_month": 8.38,
+    "streak": 3,
+    "max_dd": 6.71
+   },
+   "check_15": {
+    "net": 113.06,
+    "usd_month": 54.44,
+    "max_dd": 40.81,
+    "usd_bet": 3.23
+   },
+   "check_chg": {
+    "dropped": 131,
+    "dropped_net": 132.72,
+    "added": 39,
+    "added_net": 17.41
+   },
+   "fwd": {
+    "bets": 9,
+    "bets_week": 3.5,
+    "win": 0.667,
+    "usd_bet": 0.424,
+    "net": 3.82,
+    "usd_month": 6.44,
+    "streak": 2,
+    "max_dd": 4.88
+   },
+   "fwd_15": {
+    "net": 41.13,
+    "usd_month": 69.31,
+    "max_dd": 17.37,
+    "usd_bet": 5.141
+   },
+   "fwd_chg": {
+    "dropped": 32,
+    "dropped_net": 18.93,
+    "added": 9,
+    "added_net": 3.82
+   },
+   "all": {
+    "bets": 82,
+    "bets_week": 4.56,
+    "win": 0.72,
+    "usd_bet": 0.863,
+    "net": 70.75,
+    "usd_month": 17.03,
+    "streak": 3,
+    "max_dd": 6.71
+   },
+   "all_15": {
+    "net": 438.02,
+    "usd_month": 105.45,
+    "max_dd": 40.81,
+    "usd_bet": 5.919
+   },
+   "all_chg": {
+    "dropped": 262,
+    "dropped_net": 229.31,
+    "added": 82,
+    "added_net": 70.75
+   }
+  },
+  {
+   "family": "legs",
+   "name": "g17",
+   "legs": [
+    "g17"
+   ],
+   "pick": {
+    "bets": 44,
+    "bets_week": 4.89,
+    "win": 0.636,
+    "usd_bet": 0.502,
+    "net": 22.1,
+    "usd_month": 10.64,
+    "streak": 3,
+    "max_dd": 7.78
+   },
+   "pick_15": {
+    "net": 76.43,
+    "usd_month": 36.8,
+    "max_dd": 56.1,
+    "usd_bet": 2.011
+   },
+   "pick_chg": {
+    "dropped": 87,
+    "dropped_net": 74.49,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 43,
+    "bets_week": 4.78,
+    "win": 0.791,
+    "usd_bet": 1.282,
+    "net": 55.14,
+    "usd_month": 26.55,
+    "streak": 2,
+    "max_dd": 5.46
+   },
+   "check_15": {
+    "net": 335.53,
+    "usd_month": 161.55,
+    "max_dd": 32.8,
+    "usd_bet": 7.989
+   },
+   "check_chg": {
+    "dropped": 88,
+    "dropped_net": 77.58,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 10,
+    "bets_week": 3.89,
+    "win": 0.8,
+    "usd_bet": 1.472,
+    "net": 14.72,
+    "usd_month": 24.81,
+    "streak": 1,
+    "max_dd": 2.43
+   },
+   "fwd_15": {
+    "net": 94.69,
+    "usd_month": 159.57,
+    "max_dd": 15.33,
+    "usd_bet": 9.469
+   },
+   "fwd_chg": {
+    "dropped": 22,
+    "dropped_net": 4.21,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 87,
+    "bets_week": 4.83,
+    "win": 0.713,
+    "usd_bet": 0.888,
+    "net": 77.24,
+    "usd_month": 18.59,
+    "streak": 3,
+    "max_dd": 7.78
+   },
+   "all_15": {
+    "net": 411.96,
+    "usd_month": 99.18,
+    "max_dd": 56.1,
+    "usd_bet": 5.15
+   },
+   "all_chg": {
+    "dropped": 175,
+    "dropped_net": 152.07,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "legs",
+   "name": "s17",
+   "legs": [
+    "s17"
+   ],
+   "pick": {
+    "bets": 45,
+    "bets_week": 5.0,
+    "win": 0.756,
+    "usd_bet": 0.942,
+    "net": 42.39,
+    "usd_month": 20.41,
+    "streak": 2,
+    "max_dd": 4.41
+   },
+   "pick_15": {
+    "net": 269.99,
+    "usd_month": 130.0,
+    "max_dd": 30.14,
+    "usd_bet": 6.279
+   },
+   "pick_chg": {
+    "dropped": 86,
+    "dropped_net": 54.2,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 43,
+    "bets_week": 4.78,
+    "win": 0.721,
+    "usd_bet": 0.854,
+    "net": 36.73,
+    "usd_month": 17.68,
+    "streak": 4,
+    "max_dd": 9.24
+   },
+   "check_15": {
+    "net": 236.17,
+    "usd_month": 113.71,
+    "max_dd": 61.28,
+    "usd_bet": 5.492
+   },
+   "check_chg": {
+    "dropped": 88,
+    "dropped_net": 95.99,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 10,
+    "bets_week": 3.89,
+    "win": 0.7,
+    "usd_bet": 0.606,
+    "net": 6.06,
+    "usd_month": 10.21,
+    "streak": 1,
+    "max_dd": 2.66
+   },
+   "fwd_15": {
+    "net": 41.08,
+    "usd_month": 69.23,
+    "max_dd": 15.55,
+    "usd_bet": 4.108
+   },
+   "fwd_chg": {
+    "dropped": 22,
+    "dropped_net": 12.87,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 88,
+    "bets_week": 4.89,
+    "win": 0.739,
+    "usd_bet": 0.899,
+    "net": 79.12,
+    "usd_month": 19.05,
+    "streak": 4,
+    "max_dd": 9.24
+   },
+   "all_15": {
+    "net": 506.17,
+    "usd_month": 121.85,
+    "max_dd": 61.28,
+    "usd_bet": 5.886
+   },
+   "all_chg": {
+    "dropped": 174,
+    "dropped_net": 150.19,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "legs",
+   "name": "g5+s5",
+   "legs": [
+    "g5",
+    "s5"
+   ],
+   "pick": {
+    "bets": 81,
+    "bets_week": 9.0,
+    "win": 0.704,
+    "usd_bet": 0.899,
+    "net": 72.83,
+    "usd_month": 35.07,
+    "streak": 5,
+    "max_dd": 14.14
+   },
+   "pick_15": {
+    "net": 344.93,
+    "usd_month": 166.08,
+    "max_dd": 95.8,
+    "usd_bet": 4.725
+   },
+   "pick_chg": {
+    "dropped": 89,
+    "dropped_net": 64.49,
+    "added": 39,
+    "added_net": 40.73
+   },
+   "check": {
+    "bets": 88,
+    "bets_week": 9.78,
+    "win": 0.636,
+    "usd_bet": 0.395,
+    "net": 34.78,
+    "usd_month": 16.75,
+    "streak": 9,
+    "max_dd": 24.4
+   },
+   "check_15": {
+    "net": 234.83,
+    "usd_month": 113.07,
+    "max_dd": 152.9,
+    "usd_bet": 2.973
+   },
+   "check_chg": {
+    "dropped": 86,
+    "dropped_net": 91.87,
+    "added": 43,
+    "added_net": -6.07
+   },
+   "fwd": {
+    "bets": 24,
+    "bets_week": 9.33,
+    "win": 0.417,
+    "usd_bet": -0.502,
+    "net": -12.04,
+    "usd_month": -20.29,
+    "streak": 9,
+    "max_dd": 24.4
+   },
+   "fwd_15": {
+    "net": -63.59,
+    "usd_month": -107.16,
+    "max_dd": 152.9,
+    "usd_bet": -2.65
+   },
+   "fwd_chg": {
+    "dropped": 20,
+    "dropped_net": 20.78,
+    "added": 12,
+    "added_net": -10.19
+   },
+   "all": {
+    "bets": 169,
+    "bets_week": 9.39,
+    "win": 0.669,
+    "usd_bet": 0.637,
+    "net": 107.61,
+    "usd_month": 25.91,
+    "streak": 9,
+    "max_dd": 24.4
+   },
+   "all_15": {
+    "net": 579.76,
+    "usd_month": 139.57,
+    "max_dd": 152.9,
+    "usd_bet": 3.814
+   },
+   "all_chg": {
+    "dropped": 175,
+    "dropped_net": 156.36,
+    "added": 82,
+    "added_net": 34.66
+   }
+  },
+  {
+   "family": "legs",
+   "name": "g5+s16",
+   "legs": [
+    "g5",
+    "s16"
+   ],
+   "pick": {
+    "bets": 85,
+    "bets_week": 9.44,
+    "win": 0.753,
+    "usd_bet": 1.005,
+    "net": 85.44,
+    "usd_month": 41.14,
+    "streak": 3,
+    "max_dd": 7.65
+   },
+   "pick_15": {
+    "net": 501.77,
+    "usd_month": 241.6,
+    "max_dd": 69.4,
+    "usd_bet": 6.433
+   },
+   "pick_chg": {
+    "dropped": 89,
+    "dropped_net": 64.49,
+    "added": 43,
+    "added_net": 53.34
+   },
+   "check": {
+    "bets": 84,
+    "bets_week": 9.33,
+    "win": 0.69,
+    "usd_bet": 0.694,
+    "net": 58.26,
+    "usd_month": 28.05,
+    "streak": 3,
+    "max_dd": 9.07
+   },
+   "check_15": {
+    "net": 358.54,
+    "usd_month": 172.63,
+    "max_dd": 53.39,
+    "usd_bet": 4.597
+   },
+   "check_chg": {
+    "dropped": 86,
+    "dropped_net": 91.87,
+    "added": 39,
+    "added_net": 17.41
+   },
+   "fwd": {
+    "bets": 21,
+    "bets_week": 8.17,
+    "win": 0.571,
+    "usd_bet": 0.094,
+    "net": 1.97,
+    "usd_month": 3.32,
+    "streak": 3,
+    "max_dd": 9.07
+   },
+   "fwd_15": {
+    "net": 33.62,
+    "usd_month": 56.66,
+    "max_dd": 53.39,
+    "usd_bet": 1.681
+   },
+   "fwd_chg": {
+    "dropped": 20,
+    "dropped_net": 20.78,
+    "added": 9,
+    "added_net": 3.82
+   },
+   "all": {
+    "bets": 169,
+    "bets_week": 9.39,
+    "win": 0.722,
+    "usd_bet": 0.85,
+    "net": 143.7,
+    "usd_month": 34.59,
+    "streak": 3,
+    "max_dd": 9.07
+   },
+   "all_15": {
+    "net": 860.32,
+    "usd_month": 207.11,
+    "max_dd": 69.4,
+    "usd_bet": 5.515
+   },
+   "all_chg": {
+    "dropped": 175,
+    "dropped_net": 156.36,
+    "added": 82,
+    "added_net": 70.75
+   }
+  },
+  {
+   "family": "legs",
+   "name": "g5+g17",
+   "legs": [
+    "g5",
+    "g17"
+   ],
+   "pick": {
+    "bets": 86,
+    "bets_week": 9.56,
+    "win": 0.663,
+    "usd_bet": 0.63,
+    "net": 54.2,
+    "usd_month": 26.1,
+    "streak": 5,
+    "max_dd": 11.66
+   },
+   "pick_15": {
+    "net": 253.25,
+    "usd_month": 121.93,
+    "max_dd": 61.31,
+    "usd_bet": 3.289
+   },
+   "pick_chg": {
+    "dropped": 45,
+    "dropped_net": 42.39,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 88,
+    "bets_week": 9.78,
+    "win": 0.773,
+    "usd_bet": 1.091,
+    "net": 95.99,
+    "usd_month": 46.22,
+    "streak": 3,
+    "max_dd": 7.55
+   },
+   "check_15": {
+    "net": 581.01,
+    "usd_month": 279.75,
+    "max_dd": 45.83,
+    "usd_bet": 6.835
+   },
+   "check_chg": {
+    "dropped": 43,
+    "dropped_net": 36.73,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 22,
+    "bets_week": 8.56,
+    "win": 0.636,
+    "usd_bet": 0.585,
+    "net": 12.87,
+    "usd_month": 21.69,
+    "streak": 2,
+    "max_dd": 4.98
+   },
+   "fwd_15": {
+    "net": 87.18,
+    "usd_month": 146.91,
+    "max_dd": 30.6,
+    "usd_bet": 3.963
+   },
+   "fwd_chg": {
+    "dropped": 10,
+    "dropped_net": 6.06,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 174,
+    "bets_week": 9.67,
+    "win": 0.718,
+    "usd_bet": 0.863,
+    "net": 150.19,
+    "usd_month": 36.16,
+    "streak": 5,
+    "max_dd": 11.66
+   },
+   "all_15": {
+    "net": 834.26,
+    "usd_month": 200.84,
+    "max_dd": 61.31,
+    "usd_bet": 5.15
+   },
+   "all_chg": {
+    "dropped": 88,
+    "dropped_net": 79.12,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "legs",
+   "name": "g5+s17",
+   "legs": [
+    "g5",
+    "s17"
+   ],
+   "pick": {
+    "bets": 87,
+    "bets_week": 9.67,
+    "win": 0.724,
+    "usd_bet": 0.856,
+    "net": 74.49,
+    "usd_month": 35.87,
+    "streak": 2,
+    "max_dd": 5.92
+   },
+   "pick_15": {
+    "net": 446.81,
+    "usd_month": 215.13,
+    "max_dd": 38.74,
+    "usd_bet": 5.449
+   },
+   "pick_chg": {
+    "dropped": 44,
+    "dropped_net": 22.1,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 88,
+    "bets_week": 9.78,
+    "win": 0.739,
+    "usd_bet": 0.882,
+    "net": 77.58,
+    "usd_month": 37.35,
+    "streak": 3,
+    "max_dd": 11.38
+   },
+   "check_15": {
+    "net": 481.65,
+    "usd_month": 231.91,
+    "max_dd": 68.67,
+    "usd_bet": 5.601
+   },
+   "check_chg": {
+    "dropped": 43,
+    "dropped_net": 55.14,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 22,
+    "bets_week": 8.56,
+    "win": 0.591,
+    "usd_bet": 0.191,
+    "net": 4.21,
+    "usd_month": 7.09,
+    "streak": 3,
+    "max_dd": 11.38
+   },
+   "fwd_15": {
+    "net": 33.57,
+    "usd_month": 56.57,
+    "max_dd": 68.67,
+    "usd_bet": 1.526
+   },
+   "fwd_chg": {
+    "dropped": 10,
+    "dropped_net": 14.72,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 175,
+    "bets_week": 9.72,
+    "win": 0.731,
+    "usd_bet": 0.869,
+    "net": 152.07,
+    "usd_month": 36.61,
+    "streak": 3,
+    "max_dd": 11.38
+   },
+   "all_15": {
+    "net": 928.46,
+    "usd_month": 223.52,
+    "max_dd": 68.67,
+    "usd_bet": 5.527
+   },
+   "all_chg": {
+    "dropped": 87,
+    "dropped_net": 77.24,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "legs",
+   "name": "s5+s16",
+   "legs": [
+    "s5",
+    "s16"
+   ],
+   "pick": {
+    "bets": 82,
+    "bets_week": 9.11,
+    "win": 0.768,
+    "usd_bet": 1.147,
+    "net": 94.07,
+    "usd_month": 45.29,
+    "streak": 3,
+    "max_dd": 6.62
+   },
+   "pick_15": {
+    "net": 493.07,
+    "usd_month": 237.4,
+    "max_dd": 46.12,
+    "usd_bet": 6.754
+   },
+   "pick_chg": {
+    "dropped": 131,
+    "dropped_net": 96.59,
+    "added": 82,
+    "added_net": 94.07
+   },
+   "check": {
+    "bets": 82,
+    "bets_week": 9.11,
+    "win": 0.561,
+    "usd_bet": 0.138,
+    "net": 11.34,
+    "usd_month": 5.46,
+    "streak": 5,
+    "max_dd": 13.47
+   },
+   "check_15": {
+    "net": 102.41,
+    "usd_month": 49.31,
+    "max_dd": 83.97,
+    "usd_bet": 1.442
+   },
+   "check_chg": {
+    "dropped": 131,
+    "dropped_net": 132.72,
+    "added": 82,
+    "added_net": 11.34
+   },
+   "fwd": {
+    "bets": 21,
+    "bets_week": 8.17,
+    "win": 0.476,
+    "usd_bet": -0.303,
+    "net": -6.37,
+    "usd_month": -10.73,
+    "streak": 5,
+    "max_dd": 13.47
+   },
+   "fwd_15": {
+    "net": -14.95,
+    "usd_month": -25.19,
+    "max_dd": 83.97,
+    "usd_bet": -0.747
+   },
+   "fwd_chg": {
+    "dropped": 32,
+    "dropped_net": 18.93,
+    "added": 21,
+    "added_net": -6.37
+   },
+   "all": {
+    "bets": 164,
+    "bets_week": 9.11,
+    "win": 0.665,
+    "usd_bet": 0.643,
+    "net": 105.41,
+    "usd_month": 25.38,
+    "streak": 5,
+    "max_dd": 13.47
+   },
+   "all_15": {
+    "net": 595.48,
+    "usd_month": 143.36,
+    "max_dd": 83.97,
+    "usd_bet": 4.135
+   },
+   "all_chg": {
+    "dropped": 262,
+    "dropped_net": 229.31,
+    "added": 164,
+    "added_net": 105.41
+   }
+  },
+  {
+   "family": "legs",
+   "name": "s5+g17",
+   "legs": [
+    "s5",
+    "g17"
+   ],
+   "pick": {
+    "bets": 83,
+    "bets_week": 9.22,
+    "win": 0.675,
+    "usd_bet": 0.757,
+    "net": 62.83,
+    "usd_month": 30.25,
+    "streak": 3,
+    "max_dd": 8.91
+   },
+   "pick_15": {
+    "net": 244.54,
+    "usd_month": 117.74,
+    "max_dd": 66.55,
+    "usd_bet": 3.396
+   },
+   "pick_chg": {
+    "dropped": 87,
+    "dropped_net": 74.49,
+    "added": 39,
+    "added_net": 40.73
+   },
+   "check": {
+    "bets": 86,
+    "bets_week": 9.56,
+    "win": 0.651,
+    "usd_bet": 0.571,
+    "net": 49.07,
+    "usd_month": 23.63,
+    "streak": 4,
+    "max_dd": 9.98
+   },
+   "check_15": {
+    "net": 324.88,
+    "usd_month": 156.42,
+    "max_dd": 61.56,
+    "usd_bet": 4.165
+   },
+   "check_chg": {
+    "dropped": 88,
+    "dropped_net": 77.58,
+    "added": 43,
+    "added_net": -6.07
+   },
+   "fwd": {
+    "bets": 22,
+    "bets_week": 8.56,
+    "win": 0.545,
+    "usd_bet": 0.206,
+    "net": 4.53,
+    "usd_month": 7.63,
+    "streak": 4,
+    "max_dd": 9.98
+   },
+   "fwd_15": {
+    "net": 38.61,
+    "usd_month": 65.06,
+    "max_dd": 61.56,
+    "usd_bet": 1.755
+   },
+   "fwd_chg": {
+    "dropped": 22,
+    "dropped_net": 4.21,
+    "added": 12,
+    "added_net": -10.19
+   },
+   "all": {
+    "bets": 169,
+    "bets_week": 9.39,
+    "win": 0.663,
+    "usd_bet": 0.662,
+    "net": 111.9,
+    "usd_month": 26.94,
+    "streak": 4,
+    "max_dd": 9.98
+   },
+   "all_15": {
+    "net": 569.42,
+    "usd_month": 137.08,
+    "max_dd": 66.55,
+    "usd_bet": 3.796
+   },
+   "all_chg": {
+    "dropped": 175,
+    "dropped_net": 152.07,
+    "added": 82,
+    "added_net": 34.66
+   }
+  },
+  {
+   "family": "legs",
+   "name": "s5+s17",
+   "legs": [
+    "s5",
+    "s17"
+   ],
+   "pick": {
+    "bets": 84,
+    "bets_week": 9.33,
+    "win": 0.738,
+    "usd_bet": 0.99,
+    "net": 83.12,
+    "usd_month": 40.02,
+    "streak": 2,
+    "max_dd": 4.8
+   },
+   "pick_15": {
+    "net": 438.11,
+    "usd_month": 210.94,
+    "max_dd": 30.69,
+    "usd_bet": 5.69
+   },
+   "pick_chg": {
+    "dropped": 86,
+    "dropped_net": 54.2,
+    "added": 39,
+    "added_net": 40.73
+   },
+   "check": {
+    "bets": 86,
+    "bets_week": 9.56,
+    "win": 0.616,
+    "usd_bet": 0.357,
+    "net": 30.66,
+    "usd_month": 14.76,
+    "streak": 4,
+    "max_dd": 16.34
+   },
+   "check_15": {
+    "net": 225.52,
+    "usd_month": 108.58,
+    "max_dd": 98.95,
+    "usd_bet": 2.855
+   },
+   "check_chg": {
+    "dropped": 88,
+    "dropped_net": 95.99,
+    "added": 43,
+    "added_net": -6.07
+   },
+   "fwd": {
+    "bets": 22,
+    "bets_week": 8.56,
+    "win": 0.5,
+    "usd_bet": -0.188,
+    "net": -4.13,
+    "usd_month": -6.96,
+    "streak": 4,
+    "max_dd": 16.34
+   },
+   "fwd_15": {
+    "net": -15.0,
+    "usd_month": -25.28,
+    "max_dd": 98.95,
+    "usd_bet": -0.682
+   },
+   "fwd_chg": {
+    "dropped": 22,
+    "dropped_net": 12.87,
+    "added": 12,
+    "added_net": -10.19
+   },
+   "all": {
+    "bets": 170,
+    "bets_week": 9.44,
+    "win": 0.676,
+    "usd_bet": 0.669,
+    "net": 113.78,
+    "usd_month": 27.39,
+    "streak": 4,
+    "max_dd": 16.34
+   },
+   "all_15": {
+    "net": 663.63,
+    "usd_month": 159.76,
+    "max_dd": 98.95,
+    "usd_bet": 4.254
+   },
+   "all_chg": {
+    "dropped": 174,
+    "dropped_net": 150.19,
+    "added": 82,
+    "added_net": 34.66
+   }
+  },
+  {
+   "family": "legs",
+   "name": "s16+g17",
+   "legs": [
+    "s16",
+    "g17"
+   ],
+   "pick": {
+    "bets": 87,
+    "bets_week": 9.67,
+    "win": 0.724,
+    "usd_bet": 0.867,
+    "net": 75.44,
+    "usd_month": 36.32,
+    "streak": 4,
+    "max_dd": 8.64
+   },
+   "pick_15": {
+    "net": 401.39,
+    "usd_month": 193.26,
+    "max_dd": 60.99,
+    "usd_bet": 5.213
+   },
+   "pick_chg": {
+    "dropped": 87,
+    "dropped_net": 74.49,
+    "added": 43,
+    "added_net": 53.34
+   },
+   "check": {
+    "bets": 82,
+    "bets_week": 9.11,
+    "win": 0.707,
+    "usd_bet": 0.885,
+    "net": 72.55,
+    "usd_month": 34.93,
+    "streak": 3,
+    "max_dd": 7.65
+   },
+   "check_15": {
+    "net": 448.59,
+    "usd_month": 215.99,
+    "max_dd": 46.43,
+    "usd_bet": 5.826
+   },
+   "check_chg": {
+    "dropped": 88,
+    "dropped_net": 77.58,
+    "added": 39,
+    "added_net": 17.41
+   },
+   "fwd": {
+    "bets": 19,
+    "bets_week": 7.39,
+    "win": 0.737,
+    "usd_bet": 0.976,
+    "net": 18.54,
+    "usd_month": 31.24,
+    "streak": 2,
+    "max_dd": 5.24
+   },
+   "fwd_15": {
+    "net": 135.82,
+    "usd_month": 228.88,
+    "max_dd": 29.92,
+    "usd_bet": 7.546
+   },
+   "fwd_chg": {
+    "dropped": 22,
+    "dropped_net": 4.21,
+    "added": 9,
+    "added_net": 3.82
+   },
+   "all": {
+    "bets": 169,
+    "bets_week": 9.39,
+    "win": 0.716,
+    "usd_bet": 0.876,
+    "net": 147.99,
+    "usd_month": 35.63,
+    "streak": 4,
+    "max_dd": 8.64
+   },
+   "all_15": {
+    "net": 849.98,
+    "usd_month": 204.63,
+    "max_dd": 60.99,
+    "usd_bet": 5.519
+   },
+   "all_chg": {
+    "dropped": 175,
+    "dropped_net": 152.07,
+    "added": 82,
+    "added_net": 70.75
+   }
+  },
+  {
+   "family": "legs",
+   "name": "s16+s17",
+   "legs": [
+    "s16",
+    "s17"
+   ],
+   "pick": {
+    "bets": 88,
+    "bets_week": 9.78,
+    "win": 0.784,
+    "usd_bet": 1.088,
+    "net": 95.73,
+    "usd_month": 46.09,
+    "streak": 2,
+    "max_dd": 5.36
+   },
+   "pick_15": {
+    "net": 594.95,
+    "usd_month": 286.46,
+    "max_dd": 30.34,
+    "usd_bet": 7.255
+   },
+   "pick_chg": {
+    "dropped": 86,
+    "dropped_net": 54.2,
+    "added": 43,
+    "added_net": 53.34
+   },
+   "check": {
+    "bets": 82,
+    "bets_week": 9.11,
+    "win": 0.671,
+    "usd_bet": 0.66,
+    "net": 54.14,
+    "usd_month": 26.07,
+    "streak": 3,
+    "max_dd": 8.44
+   },
+   "check_15": {
+    "net": 349.24,
+    "usd_month": 168.15,
+    "max_dd": 57.16,
+    "usd_bet": 4.477
+   },
+   "check_chg": {
+    "dropped": 88,
+    "dropped_net": 95.99,
+    "added": 39,
+    "added_net": 17.41
+   },
+   "fwd": {
+    "bets": 19,
+    "bets_week": 7.39,
+    "win": 0.684,
+    "usd_bet": 0.52,
+    "net": 9.88,
+    "usd_month": 16.65,
+    "streak": 2,
+    "max_dd": 4.98
+   },
+   "fwd_15": {
+    "net": 82.21,
+    "usd_month": 138.54,
+    "max_dd": 30.29,
+    "usd_bet": 4.567
+   },
+   "fwd_chg": {
+    "dropped": 22,
+    "dropped_net": 12.87,
+    "added": 9,
+    "added_net": 3.82
+   },
+   "all": {
+    "bets": 170,
+    "bets_week": 9.44,
+    "win": 0.729,
+    "usd_bet": 0.882,
+    "net": 149.87,
+    "usd_month": 36.08,
+    "streak": 3,
+    "max_dd": 8.44
+   },
+   "all_15": {
+    "net": 944.19,
+    "usd_month": 227.3,
+    "max_dd": 57.16,
+    "usd_bet": 5.901
+   },
+   "all_chg": {
+    "dropped": 174,
+    "dropped_net": 150.19,
+    "added": 82,
+    "added_net": 70.75
+   }
+  },
+  {
+   "family": "legs",
+   "name": "g17+s17",
+   "legs": [
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 89,
+    "bets_week": 9.89,
+    "win": 0.697,
+    "usd_bet": 0.725,
+    "net": 64.49,
+    "usd_month": 31.05,
+    "streak": 4,
+    "max_dd": 9.8
+   },
+   "pick_15": {
+    "net": 346.42,
+    "usd_month": 166.8,
+    "max_dd": 71.75,
+    "usd_bet": 4.277
+   },
+   "pick_chg": {
+    "dropped": 42,
+    "dropped_net": 32.1,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 86,
+    "bets_week": 9.56,
+    "win": 0.756,
+    "usd_bet": 1.068,
+    "net": 91.87,
+    "usd_month": 44.23,
+    "streak": 5,
+    "max_dd": 14.18
+   },
+   "check_15": {
+    "net": 571.7,
+    "usd_month": 275.26,
+    "max_dd": 93.04,
+    "usd_bet": 6.726
+   },
+   "check_chg": {
+    "dropped": 45,
+    "dropped_net": 40.85,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 20,
+    "bets_week": 7.78,
+    "win": 0.75,
+    "usd_bet": 1.039,
+    "net": 20.78,
+    "usd_month": 35.02,
+    "streak": 2,
+    "max_dd": 4.72
+   },
+   "fwd_15": {
+    "net": 135.77,
+    "usd_month": 228.8,
+    "max_dd": 30.73,
+    "usd_bet": 6.789
+   },
+   "fwd_chg": {
+    "dropped": 12,
+    "dropped_net": -1.85,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 175,
+    "bets_week": 9.72,
+    "win": 0.726,
+    "usd_bet": 0.893,
+    "net": 156.36,
+    "usd_month": 37.64,
+    "streak": 5,
+    "max_dd": 14.18
+   },
+   "all_15": {
+    "net": 918.13,
+    "usd_month": 221.03,
+    "max_dd": 93.04,
+    "usd_bet": 5.531
+   },
+   "all_chg": {
+    "dropped": 87,
+    "dropped_net": 72.95,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "legs",
+   "name": "g5+s5+s16",
+   "legs": [
+    "g5",
+    "s5",
+    "s16"
+   ],
+   "pick": {
+    "bets": 124,
+    "bets_week": 13.78,
+    "win": 0.742,
+    "usd_bet": 1.017,
+    "net": 126.17,
+    "usd_month": 60.75,
+    "streak": 4,
+    "max_dd": 13.43
+   },
+   "pick_15": {
+    "net": 669.89,
+    "usd_month": 322.54,
+    "max_dd": 105.51,
+    "usd_bet": 5.981
+   },
+   "pick_chg": {
+    "dropped": 89,
+    "dropped_net": 64.49,
+    "added": 82,
+    "added_net": 94.07
+   },
+   "check": {
+    "bets": 127,
+    "bets_week": 14.11,
+    "win": 0.63,
+    "usd_bet": 0.411,
+    "net": 52.19,
+    "usd_month": 25.13,
+    "streak": 6,
+    "max_dd": 22.88
+   },
+   "check_15": {
+    "net": 347.89,
+    "usd_month": 167.5,
+    "max_dd": 142.94,
+    "usd_bet": 3.052
+   },
+   "check_chg": {
+    "dropped": 86,
+    "dropped_net": 91.87,
+    "added": 82,
+    "added_net": 11.34
+   },
+   "fwd": {
+    "bets": 33,
+    "bets_week": 12.83,
+    "win": 0.485,
+    "usd_bet": -0.249,
+    "net": -8.22,
+    "usd_month": -13.85,
+    "streak": 6,
+    "max_dd": 22.88
+   },
+   "fwd_15": {
+    "net": -22.46,
+    "usd_month": -37.85,
+    "max_dd": 142.94,
+    "usd_bet": -0.702
+   },
+   "fwd_chg": {
+    "dropped": 20,
+    "dropped_net": 20.78,
+    "added": 21,
+    "added_net": -6.37
+   },
+   "all": {
+    "bets": 251,
+    "bets_week": 13.94,
+    "win": 0.685,
+    "usd_bet": 0.711,
+    "net": 178.36,
+    "usd_month": 42.94,
+    "streak": 6,
+    "max_dd": 22.88
+   },
+   "all_15": {
+    "net": 1017.78,
+    "usd_month": 245.02,
+    "max_dd": 142.94,
+    "usd_bet": 4.503
+   },
+   "all_chg": {
+    "dropped": 175,
+    "dropped_net": 156.36,
+    "added": 164,
+    "added_net": 105.41
+   }
+  },
+  {
+   "family": "legs",
+   "name": "g5+s5+g17",
+   "legs": [
+    "g5",
+    "s5",
+    "g17"
+   ],
+   "pick": {
+    "bets": 125,
+    "bets_week": 13.89,
+    "win": 0.68,
+    "usd_bet": 0.759,
+    "net": 94.93,
+    "usd_month": 45.71,
+    "streak": 4,
+    "max_dd": 9.79
+   },
+   "pick_15": {
+    "net": 421.36,
+    "usd_month": 202.88,
+    "max_dd": 89.46,
+    "usd_bet": 3.796
+   },
+   "pick_chg": {
+    "dropped": 45,
+    "dropped_net": 42.39,
+    "added": 39,
+    "added_net": 40.73
+   },
+   "check": {
+    "bets": 131,
+    "bets_week": 14.56,
+    "win": 0.687,
+    "usd_bet": 0.686,
+    "net": 89.92,
+    "usd_month": 43.29,
+    "streak": 5,
+    "max_dd": 17.71
+   },
+   "check_15": {
+    "net": 570.36,
+    "usd_month": 274.62,
+    "max_dd": 108.84,
+    "usd_bet": 4.714
+   },
+   "check_chg": {
+    "dropped": 43,
+    "dropped_net": 36.73,
+    "added": 43,
+    "added_net": -6.07
+   },
+   "fwd": {
+    "bets": 34,
+    "bets_week": 13.22,
+    "win": 0.529,
+    "usd_bet": 0.079,
+    "net": 2.68,
+    "usd_month": 4.52,
+    "streak": 4,
+    "max_dd": 17.71
+   },
+   "fwd_15": {
+    "net": 31.1,
+    "usd_month": 52.41,
+    "max_dd": 108.84,
+    "usd_bet": 0.915
+   },
+   "fwd_chg": {
+    "dropped": 10,
+    "dropped_net": 6.06,
+    "added": 12,
+    "added_net": -10.19
+   },
+   "all": {
+    "bets": 256,
+    "bets_week": 14.22,
+    "win": 0.684,
+    "usd_bet": 0.722,
+    "net": 184.85,
+    "usd_month": 44.5,
+    "streak": 5,
+    "max_dd": 17.71
+   },
+   "all_15": {
+    "net": 991.72,
+    "usd_month": 238.75,
+    "max_dd": 108.84,
+    "usd_bet": 4.275
+   },
+   "all_chg": {
+    "dropped": 88,
+    "dropped_net": 79.12,
+    "added": 82,
+    "added_net": 34.66
+   }
+  },
+  {
+   "family": "legs",
+   "name": "g5+s5+s17",
+   "legs": [
+    "g5",
+    "s5",
+    "s17"
+   ],
+   "pick": {
+    "bets": 126,
+    "bets_week": 14.0,
+    "win": 0.722,
+    "usd_bet": 0.914,
+    "net": 115.22,
+    "usd_month": 55.48,
+    "streak": 3,
+    "max_dd": 8.41
+   },
+   "pick_15": {
+    "net": 614.92,
+    "usd_month": 296.07,
+    "max_dd": 46.06,
+    "usd_bet": 5.301
+   },
+   "pick_chg": {
+    "dropped": 44,
+    "dropped_net": 22.1,
+    "added": 39,
+    "added_net": 40.73
+   },
+   "check": {
+    "bets": 131,
+    "bets_week": 14.56,
+    "win": 0.664,
+    "usd_bet": 0.546,
+    "net": 71.51,
+    "usd_month": 34.43,
+    "streak": 5,
+    "max_dd": 26.06
+   },
+   "check_15": {
+    "net": 471.0,
+    "usd_month": 226.78,
+    "max_dd": 160.24,
+    "usd_bet": 3.861
+   },
+   "check_chg": {
+    "dropped": 43,
+    "dropped_net": 55.14,
+    "added": 43,
+    "added_net": -6.07
+   },
+   "fwd": {
+    "bets": 34,
+    "bets_week": 13.22,
+    "win": 0.5,
+    "usd_bet": -0.176,
+    "net": -5.98,
+    "usd_month": -10.08,
+    "streak": 5,
+    "max_dd": 26.06
+   },
+   "fwd_15": {
+    "net": -22.51,
+    "usd_month": -37.93,
+    "max_dd": 160.24,
+    "usd_bet": -0.662
+   },
+   "fwd_chg": {
+    "dropped": 10,
+    "dropped_net": 14.72,
+    "added": 12,
+    "added_net": -10.19
+   },
+   "all": {
+    "bets": 257,
+    "bets_week": 14.28,
+    "win": 0.693,
+    "usd_bet": 0.727,
+    "net": 186.73,
+    "usd_month": 44.95,
+    "streak": 5,
+    "max_dd": 26.06
+   },
+   "all_15": {
+    "net": 1085.92,
+    "usd_month": 261.43,
+    "max_dd": 160.24,
+    "usd_bet": 4.563
+   },
+   "all_chg": {
+    "dropped": 87,
+    "dropped_net": 77.24,
+    "added": 82,
+    "added_net": 34.66
+   }
+  },
+  {
+   "family": "legs",
+   "name": "g5+s16+g17",
+   "legs": [
+    "g5",
+    "s16",
+    "g17"
+   ],
+   "pick": {
+    "bets": 129,
+    "bets_week": 14.33,
+    "win": 0.713,
+    "usd_bet": 0.834,
+    "net": 107.54,
+    "usd_month": 51.78,
+    "streak": 2,
+    "max_dd": 6.75
+   },
+   "pick_15": {
+    "net": 578.21,
+    "usd_month": 278.4,
+    "max_dd": 65.6,
+    "usd_bet": 4.985
+   },
+   "pick_chg": {
+    "dropped": 45,
+    "dropped_net": 42.39,
+    "added": 43,
+    "added_net": 53.34
+   },
+   "check": {
+    "bets": 127,
+    "bets_week": 14.11,
+    "win": 0.724,
+    "usd_bet": 0.893,
+    "net": 113.4,
+    "usd_month": 54.6,
+    "streak": 4,
+    "max_dd": 9.89
+   },
+   "check_15": {
+    "net": 694.07,
+    "usd_month": 334.18,
+    "max_dd": 61.36,
+    "usd_bet": 5.784
+   },
+   "check_chg": {
+    "dropped": 43,
+    "dropped_net": 36.73,
+    "added": 39,
+    "added_net": 17.41
+   },
+   "fwd": {
+    "bets": 31,
+    "bets_week": 12.06,
+    "win": 0.645,
+    "usd_bet": 0.538,
+    "net": 16.69,
+    "usd_month": 28.13,
+    "streak": 3,
+    "max_dd": 7.09
+   },
+   "fwd_15": {
+    "net": 128.31,
+    "usd_month": 216.23,
+    "max_dd": 45.34,
+    "usd_bet": 4.277
+   },
+   "fwd_chg": {
+    "dropped": 10,
+    "dropped_net": 6.06,
+    "added": 9,
+    "added_net": 3.82
+   },
+   "all": {
+    "bets": 256,
+    "bets_week": 14.22,
+    "win": 0.719,
+    "usd_bet": 0.863,
+    "net": 220.94,
+    "usd_month": 53.19,
+    "streak": 4,
+    "max_dd": 9.89
+   },
+   "all_15": {
+    "net": 1272.28,
+    "usd_month": 306.29,
+    "max_dd": 65.6,
+    "usd_bet": 5.391
+   },
+   "all_chg": {
+    "dropped": 88,
+    "dropped_net": 79.12,
+    "added": 82,
+    "added_net": 70.75
+   }
+  },
+  {
+   "family": "legs",
+   "name": "g5+s16+s17",
+   "legs": [
+    "g5",
+    "s16",
+    "s17"
+   ],
+   "pick": {
+    "bets": 130,
+    "bets_week": 14.44,
+    "win": 0.754,
+    "usd_bet": 0.983,
+    "net": 127.83,
+    "usd_month": 61.55,
+    "streak": 2,
+    "max_dd": 8.07
+   },
+   "pick_15": {
+    "net": 771.77,
+    "usd_month": 371.59,
+    "max_dd": 53.79,
+    "usd_bet": 6.378
+   },
+   "pick_chg": {
+    "dropped": 44,
+    "dropped_net": 22.1,
+    "added": 43,
+    "added_net": 53.34
+   },
+   "check": {
+    "bets": 127,
+    "bets_week": 14.11,
+    "win": 0.701,
+    "usd_bet": 0.748,
+    "net": 94.99,
+    "usd_month": 45.74,
+    "streak": 4,
+    "max_dd": 11.23
+   },
+   "check_15": {
+    "net": 594.72,
+    "usd_month": 286.35,
+    "max_dd": 68.41,
+    "usd_bet": 4.915
+   },
+   "check_chg": {
+    "dropped": 43,
+    "dropped_net": 55.14,
+    "added": 39,
+    "added_net": 17.41
+   },
+   "fwd": {
+    "bets": 31,
+    "bets_week": 12.06,
+    "win": 0.613,
+    "usd_bet": 0.259,
+    "net": 8.03,
+    "usd_month": 13.53,
+    "streak": 3,
+    "max_dd": 11.23
+   },
+   "fwd_15": {
+    "net": 74.7,
+    "usd_month": 125.88,
+    "max_dd": 68.41,
+    "usd_bet": 2.49
+   },
+   "fwd_chg": {
+    "dropped": 10,
+    "dropped_net": 14.72,
+    "added": 9,
+    "added_net": 3.82
+   },
+   "all": {
+    "bets": 257,
+    "bets_week": 14.28,
+    "win": 0.728,
+    "usd_bet": 0.867,
+    "net": 222.82,
+    "usd_month": 53.64,
+    "streak": 4,
+    "max_dd": 11.23
+   },
+   "all_15": {
+    "net": 1366.48,
+    "usd_month": 328.97,
+    "max_dd": 68.41,
+    "usd_bet": 5.647
+   },
+   "all_chg": {
+    "dropped": 87,
+    "dropped_net": 77.24,
+    "added": 82,
+    "added_net": 70.75
+   }
+  },
+  {
+   "family": "legs",
+   "name": "s5+s16+g17",
+   "legs": [
+    "s5",
+    "s16",
+    "g17"
+   ],
+   "pick": {
+    "bets": 126,
+    "bets_week": 14.0,
+    "win": 0.722,
+    "usd_bet": 0.922,
+    "net": 116.17,
+    "usd_month": 55.93,
+    "streak": 5,
+    "max_dd": 10.75
+   },
+   "pick_15": {
+    "net": 569.5,
+    "usd_month": 274.2,
+    "max_dd": 76.29,
+    "usd_bet": 5.131
+   },
+   "pick_chg": {
+    "dropped": 87,
+    "dropped_net": 74.49,
+    "added": 82,
+    "added_net": 94.07
+   },
+   "check": {
+    "bets": 125,
+    "bets_week": 13.89,
+    "win": 0.64,
+    "usd_bet": 0.532,
+    "net": 66.48,
+    "usd_month": 32.01,
+    "streak": 5,
+    "max_dd": 12.09
+   },
+   "check_15": {
+    "net": 437.94,
+    "usd_month": 210.86,
+    "max_dd": 76.91,
+    "usd_bet": 3.876
+   },
+   "check_chg": {
+    "dropped": 88,
+    "dropped_net": 77.58,
+    "added": 82,
+    "added_net": 11.34
+   },
+   "fwd": {
+    "bets": 31,
+    "bets_week": 12.06,
+    "win": 0.581,
+    "usd_bet": 0.269,
+    "net": 8.35,
+    "usd_month": 14.07,
+    "streak": 5,
+    "max_dd": 12.09
+   },
+   "fwd_15": {
+    "net": 79.74,
+    "usd_month": 134.38,
+    "max_dd": 76.3,
+    "usd_bet": 2.658
+   },
+   "fwd_chg": {
+    "dropped": 22,
+    "dropped_net": 4.21,
+    "added": 21,
+    "added_net": -6.37
+   },
+   "all": {
+    "bets": 251,
+    "bets_week": 13.94,
+    "win": 0.681,
+    "usd_bet": 0.728,
+    "net": 182.65,
+    "usd_month": 43.97,
+    "streak": 5,
+    "max_dd": 12.09
+   },
+   "all_15": {
+    "net": 1007.44,
+    "usd_month": 242.53,
+    "max_dd": 76.91,
+    "usd_bet": 4.498
+   },
+   "all_chg": {
+    "dropped": 175,
+    "dropped_net": 152.07,
+    "added": 164,
+    "added_net": 105.41
+   }
+  },
+  {
+   "family": "legs",
+   "name": "s5+s16+s17",
+   "legs": [
+    "s5",
+    "s16",
+    "s17"
+   ],
+   "pick": {
+    "bets": 127,
+    "bets_week": 14.11,
+    "win": 0.764,
+    "usd_bet": 1.074,
+    "net": 136.46,
+    "usd_month": 65.7,
+    "streak": 3,
+    "max_dd": 6.5
+   },
+   "pick_15": {
+    "net": 763.06,
+    "usd_month": 367.4,
+    "max_dd": 30.69,
+    "usd_bet": 6.578
+   },
+   "pick_chg": {
+    "dropped": 86,
+    "dropped_net": 54.2,
+    "added": 82,
+    "added_net": 94.07
+   },
+   "check": {
+    "bets": 125,
+    "bets_week": 13.89,
+    "win": 0.616,
+    "usd_bet": 0.385,
+    "net": 48.07,
+    "usd_month": 23.14,
+    "streak": 5,
+    "max_dd": 15.89
+   },
+   "check_15": {
+    "net": 338.58,
+    "usd_month": 163.02,
+    "max_dd": 98.99,
+    "usd_bet": 2.97
+   },
+   "check_chg": {
+    "dropped": 88,
+    "dropped_net": 95.99,
+    "added": 82,
+    "added_net": 11.34
+   },
+   "fwd": {
+    "bets": 31,
+    "bets_week": 12.06,
+    "win": 0.548,
+    "usd_bet": -0.01,
+    "net": -0.31,
+    "usd_month": -0.52,
+    "streak": 5,
+    "max_dd": 15.89
+   },
+   "fwd_15": {
+    "net": 26.13,
+    "usd_month": 44.03,
+    "max_dd": 98.99,
+    "usd_bet": 0.871
+   },
+   "fwd_chg": {
+    "dropped": 22,
+    "dropped_net": 12.87,
+    "added": 21,
+    "added_net": -6.37
+   },
+   "all": {
+    "bets": 252,
+    "bets_week": 14.0,
+    "win": 0.69,
+    "usd_bet": 0.732,
+    "net": 184.53,
+    "usd_month": 44.42,
+    "streak": 5,
+    "max_dd": 15.89
+   },
+   "all_15": {
+    "net": 1101.65,
+    "usd_month": 265.21,
+    "max_dd": 98.99,
+    "usd_bet": 4.79
+   },
+   "all_chg": {
+    "dropped": 174,
+    "dropped_net": 150.19,
+    "added": 164,
+    "added_net": 105.41
+   }
+  },
+  {
+   "family": "legs",
+   "name": "s5+g17+s17",
+   "legs": [
+    "s5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 128,
+    "bets_week": 14.22,
+    "win": 0.703,
+    "usd_bet": 0.822,
+    "net": 105.22,
+    "usd_month": 50.66,
+    "streak": 3,
+    "max_dd": 7.34
+   },
+   "pick_15": {
+    "net": 514.54,
+    "usd_month": 247.74,
+    "max_dd": 48.83,
+    "usd_bet": 4.474
+   },
+   "pick_chg": {
+    "dropped": 42,
+    "dropped_net": 32.1,
+    "added": 39,
+    "added_net": 40.73
+   },
+   "check": {
+    "bets": 129,
+    "bets_week": 14.33,
+    "win": 0.674,
+    "usd_bet": 0.665,
+    "net": 85.8,
+    "usd_month": 41.31,
+    "streak": 6,
+    "max_dd": 16.16
+   },
+   "check_15": {
+    "net": 561.05,
+    "usd_month": 270.14,
+    "max_dd": 103.07,
+    "usd_bet": 4.637
+   },
+   "check_chg": {
+    "dropped": 45,
+    "dropped_net": 40.85,
+    "added": 43,
+    "added_net": -6.07
+   },
+   "fwd": {
+    "bets": 32,
+    "bets_week": 12.44,
+    "win": 0.594,
+    "usd_bet": 0.331,
+    "net": 10.59,
+    "usd_month": 17.85,
+    "streak": 5,
+    "max_dd": 12.27
+   },
+   "fwd_15": {
+    "net": 79.69,
+    "usd_month": 134.29,
+    "max_dd": 77.11,
+    "usd_bet": 2.49
+   },
+   "fwd_chg": {
+    "dropped": 12,
+    "dropped_net": -1.85,
+    "added": 12,
+    "added_net": -10.19
+   },
+   "all": {
+    "bets": 257,
+    "bets_week": 14.28,
+    "win": 0.689,
+    "usd_bet": 0.743,
+    "net": 191.02,
+    "usd_month": 45.99,
+    "streak": 6,
+    "max_dd": 16.16
+   },
+   "all_15": {
+    "net": 1075.59,
+    "usd_month": 258.94,
+    "max_dd": 103.07,
+    "usd_bet": 4.558
+   },
+   "all_chg": {
+    "dropped": 87,
+    "dropped_net": 72.95,
+    "added": 82,
+    "added_net": 34.66
+   }
+  },
+  {
+   "family": "legs",
+   "name": "s16+g17+s17",
+   "legs": [
+    "s16",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 132,
+    "bets_week": 14.67,
+    "win": 0.735,
+    "usd_bet": 0.893,
+    "net": 117.83,
+    "usd_month": 56.73,
+    "streak": 3,
+    "max_dd": 9.86
+   },
+   "pick_15": {
+    "net": 671.38,
+    "usd_month": 323.26,
+    "max_dd": 51.55,
+    "usd_bet": 5.595
+   },
+   "pick_chg": {
+    "dropped": 42,
+    "dropped_net": 32.1,
+    "added": 43,
+    "added_net": 53.34
+   },
+   "check": {
+    "bets": 125,
+    "bets_week": 13.89,
+    "win": 0.712,
+    "usd_bet": 0.874,
+    "net": 109.28,
+    "usd_month": 52.62,
+    "streak": 5,
+    "max_dd": 13.38
+   },
+   "check_15": {
+    "net": 684.77,
+    "usd_month": 329.7,
+    "max_dd": 88.92,
+    "usd_bet": 5.706
+   },
+   "check_chg": {
+    "dropped": 45,
+    "dropped_net": 40.85,
+    "added": 39,
+    "added_net": 17.41
+   },
+   "fwd": {
+    "bets": 29,
+    "bets_week": 11.28,
+    "win": 0.724,
+    "usd_bet": 0.848,
+    "net": 24.6,
+    "usd_month": 41.46,
+    "streak": 3,
+    "max_dd": 6.83
+   },
+   "fwd_15": {
+    "net": 176.9,
+    "usd_month": 298.11,
+    "max_dd": 45.47,
+    "usd_bet": 6.318
+   },
+   "fwd_chg": {
+    "dropped": 12,
+    "dropped_net": -1.85,
+    "added": 9,
+    "added_net": 3.82
+   },
+   "all": {
+    "bets": 257,
+    "bets_week": 14.28,
+    "win": 0.724,
+    "usd_bet": 0.884,
+    "net": 227.11,
+    "usd_month": 54.67,
+    "streak": 5,
+    "max_dd": 13.38
+   },
+   "all_15": {
+    "net": 1356.15,
+    "usd_month": 326.48,
+    "max_dd": 88.92,
+    "usd_bet": 5.651
+   },
+   "all_chg": {
+    "dropped": 87,
+    "dropped_net": 72.95,
+    "added": 82,
+    "added_net": 70.75
+   }
+  },
+  {
+   "family": "legs",
+   "name": "g5+s5+s16+g17",
+   "legs": [
+    "g5",
+    "s5",
+    "s16",
+    "g17"
+   ],
+   "pick": {
+    "bets": 134,
+    "bets_week": 14.89,
+    "win": 0.746,
+    "usd_bet": 1.037,
+    "net": 139.01,
+    "usd_month": 66.93,
+    "streak": 3,
+    "max_dd": 7.47
+   },
+   "pick_15": {
+    "net": 745.01,
+    "usd_month": 358.71,
+    "max_dd": 55.7,
+    "usd_bet": 5.96
+   },
+   "pick_chg": {
+    "dropped": 79,
+    "dropped_net": 51.65,
+    "added": 82,
+    "added_net": 94.07
+   },
+   "check": {
+    "bets": 133,
+    "bets_week": 14.78,
+    "win": 0.647,
+    "usd_bet": 0.497,
+    "net": 66.07,
+    "usd_month": 31.81,
+    "streak": 4,
+    "max_dd": 20.12
+   },
+   "check_15": {
+    "net": 504.63,
+    "usd_month": 242.97,
+    "max_dd": 124.15,
+    "usd_bet": 3.942
+   },
+   "check_chg": {
+    "dropped": 80,
+    "dropped_net": 77.99,
+    "added": 82,
+    "added_net": 11.34
+   },
+   "fwd": {
+    "bets": 34,
+    "bets_week": 13.22,
+    "win": 0.5,
+    "usd_bet": -0.161,
+    "net": -5.46,
+    "usd_month": -9.2,
+    "streak": 4,
+    "max_dd": 20.12
+   },
+   "fwd_15": {
+    "net": 7.32,
+    "usd_month": 12.34,
+    "max_dd": 124.15,
+    "usd_bet": 0.215
+   },
+   "fwd_chg": {
+    "dropped": 19,
+    "dropped_net": 18.02,
+    "added": 21,
+    "added_net": -6.37
+   },
+   "all": {
+    "bets": 267,
+    "bets_week": 14.83,
+    "win": 0.697,
+    "usd_bet": 0.768,
+    "net": 205.08,
+    "usd_month": 49.37,
+    "streak": 4,
+    "max_dd": 20.12
+   },
+   "all_15": {
+    "net": 1249.64,
+    "usd_month": 300.84,
+    "max_dd": 124.15,
+    "usd_bet": 4.939
+   },
+   "all_chg": {
+    "dropped": 159,
+    "dropped_net": 129.64,
+    "added": 164,
+    "added_net": 105.41
+   }
+  },
+  {
+   "family": "legs",
+   "name": "g5+s5+s16+s17",
+   "legs": [
+    "g5",
+    "s5",
+    "s16",
+    "s17"
+   ],
+   "pick": {
+    "bets": 134,
+    "bets_week": 14.89,
+    "win": 0.754,
+    "usd_bet": 1.055,
+    "net": 141.37,
+    "usd_month": 68.07,
+    "streak": 3,
+    "max_dd": 10.3
+   },
+   "pick_15": {
+    "net": 771.32,
+    "usd_month": 371.38,
+    "max_dd": 58.15,
+    "usd_bet": 5.979
+   },
+   "pick_chg": {
+    "dropped": 79,
+    "dropped_net": 49.29,
+    "added": 82,
+    "added_net": 94.07
+   },
+   "check": {
+    "bets": 133,
+    "bets_week": 14.78,
+    "win": 0.647,
+    "usd_bet": 0.491,
+    "net": 65.32,
+    "usd_month": 31.45,
+    "streak": 4,
+    "max_dd": 20.99
+   },
+   "check_15": {
+    "net": 502.51,
+    "usd_month": 241.95,
+    "max_dd": 129.24,
+    "usd_bet": 3.895
+   },
+   "check_chg": {
+    "dropped": 80,
+    "dropped_net": 78.74,
+    "added": 82,
+    "added_net": 11.34
+   },
+   "fwd": {
+    "bets": 34,
+    "bets_week": 13.22,
+    "win": 0.5,
+    "usd_bet": -0.186,
+    "net": -6.33,
+    "usd_month": -10.67,
+    "streak": 4,
+    "max_dd": 20.99
+   },
+   "fwd_15": {
+    "net": 3.91,
+    "usd_month": 6.59,
+    "max_dd": 129.24,
+    "usd_bet": 0.115
+   },
+   "fwd_chg": {
+    "dropped": 19,
+    "dropped_net": 18.89,
+    "added": 21,
+    "added_net": -6.37
+   },
+   "all": {
+    "bets": 267,
+    "bets_week": 14.83,
+    "win": 0.7,
+    "usd_bet": 0.774,
+    "net": 206.69,
+    "usd_month": 49.76,
+    "streak": 4,
+    "max_dd": 20.99
+   },
+   "all_15": {
+    "net": 1273.83,
+    "usd_month": 306.66,
+    "max_dd": 129.24,
+    "usd_bet": 4.937
+   },
+   "all_chg": {
+    "dropped": 159,
+    "dropped_net": 128.03,
+    "added": 164,
+    "added_net": 105.41
+   }
+  },
+  {
+   "family": "legs",
+   "name": "g5+s5+g17+s17",
+   "legs": [
+    "g5",
+    "s5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 134,
+    "bets_week": 14.89,
+    "win": 0.701,
+    "usd_bet": 0.839,
+    "net": 112.41,
+    "usd_month": 54.12,
+    "streak": 4,
+    "max_dd": 9.33
+   },
+   "pick_15": {
+    "net": 552.19,
+    "usd_month": 265.87,
+    "max_dd": 60.48,
+    "usd_bet": 4.281
+   },
+   "pick_chg": {
+    "dropped": 36,
+    "dropped_net": 24.91,
+    "added": 39,
+    "added_net": 40.73
+   },
+   "check": {
+    "bets": 133,
+    "bets_week": 14.78,
+    "win": 0.692,
+    "usd_bet": 0.708,
+    "net": 94.1,
+    "usd_month": 45.31,
+    "streak": 5,
+    "max_dd": 17.71
+   },
+   "check_15": {
+    "net": 691.29,
+    "usd_month": 332.84,
+    "max_dd": 108.84,
+    "usd_bet": 5.277
+   },
+   "check_chg": {
+    "dropped": 41,
+    "dropped_net": 32.55,
+    "added": 43,
+    "added_net": -6.07
+   },
+   "fwd": {
+    "bets": 34,
+    "bets_week": 13.22,
+    "win": 0.529,
+    "usd_bet": 0.079,
+    "net": 2.68,
+    "usd_month": 4.52,
+    "streak": 4,
+    "max_dd": 17.71
+   },
+   "fwd_15": {
+    "net": 31.1,
+    "usd_month": 52.41,
+    "max_dd": 108.84,
+    "usd_bet": 0.915
+   },
+   "fwd_chg": {
+    "dropped": 10,
+    "dropped_net": 6.06,
+    "added": 12,
+    "added_net": -10.19
+   },
+   "all": {
+    "bets": 267,
+    "bets_week": 14.83,
+    "win": 0.697,
+    "usd_bet": 0.773,
+    "net": 206.51,
+    "usd_month": 49.72,
+    "streak": 5,
+    "max_dd": 17.71
+   },
+   "all_15": {
+    "net": 1243.48,
+    "usd_month": 299.36,
+    "max_dd": 108.84,
+    "usd_bet": 4.783
+   },
+   "all_chg": {
+    "dropped": 77,
+    "dropped_net": 57.46,
+    "added": 82,
+    "added_net": 34.66
+   }
+  },
+  {
+   "family": "legs",
+   "name": "g5+s16+g17+s17",
+   "legs": [
+    "g5",
+    "s16",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 135,
+    "bets_week": 15.0,
+    "win": 0.719,
+    "usd_bet": 0.843,
+    "net": 113.78,
+    "usd_month": 54.78,
+    "streak": 2,
+    "max_dd": 6.75
+   },
+   "pick_15": {
+    "net": 618.5,
+    "usd_month": 297.79,
+    "max_dd": 53.92,
+    "usd_bet": 4.795
+   },
+   "pick_chg": {
+    "dropped": 39,
+    "dropped_net": 36.15,
+    "added": 43,
+    "added_net": 53.34
+   },
+   "check": {
+    "bets": 131,
+    "bets_week": 14.56,
+    "win": 0.733,
+    "usd_bet": 0.934,
+    "net": 122.35,
+    "usd_month": 58.91,
+    "streak": 4,
+    "max_dd": 9.89
+   },
+   "check_15": {
+    "net": 780.53,
+    "usd_month": 375.81,
+    "max_dd": 76.57,
+    "usd_bet": 6.004
+   },
+   "check_chg": {
+    "dropped": 39,
+    "dropped_net": 27.78,
+    "added": 39,
+    "added_net": 17.41
+   },
+   "fwd": {
+    "bets": 32,
+    "bets_week": 12.44,
+    "win": 0.656,
+    "usd_bet": 0.581,
+    "net": 18.58,
+    "usd_month": 31.31,
+    "streak": 3,
+    "max_dd": 7.09
+   },
+   "fwd_15": {
+    "net": 154.68,
+    "usd_month": 260.67,
+    "max_dd": 45.34,
+    "usd_bet": 4.834
+   },
+   "fwd_chg": {
+    "dropped": 9,
+    "dropped_net": 4.17,
+    "added": 9,
+    "added_net": 3.82
+   },
+   "all": {
+    "bets": 266,
+    "bets_week": 14.78,
+    "win": 0.726,
+    "usd_bet": 0.888,
+    "net": 236.13,
+    "usd_month": 56.85,
+    "streak": 4,
+    "max_dd": 9.89
+   },
+   "all_15": {
+    "net": 1399.03,
+    "usd_month": 336.8,
+    "max_dd": 76.57,
+    "usd_bet": 5.402
+   },
+   "all_chg": {
+    "dropped": 78,
+    "dropped_net": 63.93,
+    "added": 82,
+    "added_net": 70.75
+   }
+  },
+  {
+   "family": "legs",
+   "name": "s5+s16+g17+s17",
+   "legs": [
+    "s5",
+    "s16",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 135,
+    "bets_week": 15.0,
+    "win": 0.733,
+    "usd_bet": 0.952,
+    "net": 128.58,
+    "usd_month": 61.91,
+    "streak": 4,
+    "max_dd": 9.49
+   },
+   "pick_15": {
+    "net": 676.9,
+    "usd_month": 325.92,
+    "max_dd": 76.29,
+    "usd_bet": 5.33
+   },
+   "pick_chg": {
+    "dropped": 78,
+    "dropped_net": 62.08,
+    "added": 82,
+    "added_net": 94.07
+   },
+   "check": {
+    "bets": 131,
+    "bets_week": 14.56,
+    "win": 0.656,
+    "usd_bet": 0.608,
+    "net": 79.61,
+    "usd_month": 38.33,
+    "streak": 5,
+    "max_dd": 12.09
+   },
+   "check_15": {
+    "net": 608.18,
+    "usd_month": 292.83,
+    "max_dd": 92.12,
+    "usd_bet": 4.789
+   },
+   "check_chg": {
+    "dropped": 82,
+    "dropped_net": 64.45,
+    "added": 82,
+    "added_net": 11.34
+   },
+   "fwd": {
+    "bets": 32,
+    "bets_week": 12.44,
+    "win": 0.594,
+    "usd_bet": 0.32,
+    "net": 10.24,
+    "usd_month": 17.26,
+    "streak": 5,
+    "max_dd": 12.09
+   },
+   "fwd_15": {
+    "net": 106.11,
+    "usd_month": 178.82,
+    "max_dd": 76.3,
+    "usd_bet": 3.316
+   },
+   "fwd_chg": {
+    "dropped": 21,
+    "dropped_net": 2.32,
+    "added": 21,
+    "added_net": -6.37
+   },
+   "all": {
+    "bets": 266,
+    "bets_week": 14.78,
+    "win": 0.695,
+    "usd_bet": 0.783,
+    "net": 208.19,
+    "usd_month": 50.12,
+    "streak": 5,
+    "max_dd": 12.09
+   },
+   "all_15": {
+    "net": 1285.08,
+    "usd_month": 309.37,
+    "max_dd": 92.12,
+    "usd_bet": 5.059
+   },
+   "all_chg": {
+    "dropped": 160,
+    "dropped_net": 126.53,
+    "added": 164,
+    "added_net": 105.41
+   }
+  },
+  {
+   "family": "legs",
+   "name": "g5+s5+s16+g17+s17",
+   "legs": [
+    "g5",
+    "s5",
+    "s16",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 135,
+    "bets_week": 15.0,
+    "win": 0.748,
+    "usd_bet": 1.039,
+    "net": 140.27,
+    "usd_month": 67.54,
+    "streak": 3,
+    "max_dd": 7.47
+   },
+   "pick_15": {
+    "net": 779.06,
+    "usd_month": 375.1,
+    "max_dd": 53.92,
+    "usd_bet": 5.902
+   },
+   "pick_chg": {
+    "dropped": 78,
+    "dropped_net": 50.39,
+    "added": 82,
+    "added_net": 94.07
+   },
+   "check": {
+    "bets": 133,
+    "bets_week": 14.78,
+    "win": 0.647,
+    "usd_bet": 0.497,
+    "net": 66.07,
+    "usd_month": 31.81,
+    "streak": 4,
+    "max_dd": 20.12
+   },
+   "check_15": {
+    "net": 573.02,
+    "usd_month": 275.9,
+    "max_dd": 124.15,
+    "usd_bet": 4.341
+   },
+   "check_chg": {
+    "dropped": 80,
+    "dropped_net": 77.99,
+    "added": 82,
+    "added_net": 11.34
+   },
+   "fwd": {
+    "bets": 34,
+    "bets_week": 13.22,
+    "win": 0.5,
+    "usd_bet": -0.161,
+    "net": -5.46,
+    "usd_month": -9.2,
+    "streak": 4,
+    "max_dd": 20.12
+   },
+   "fwd_15": {
+    "net": 7.32,
+    "usd_month": 12.34,
+    "max_dd": 124.15,
+    "usd_bet": 0.215
+   },
+   "fwd_chg": {
+    "dropped": 19,
+    "dropped_net": 18.02,
+    "added": 21,
+    "added_net": -6.37
+   },
+   "all": {
+    "bets": 268,
+    "bets_week": 14.89,
+    "win": 0.698,
+    "usd_bet": 0.77,
+    "net": 206.34,
+    "usd_month": 49.67,
+    "streak": 4,
+    "max_dd": 20.12
+   },
+   "all_15": {
+    "net": 1352.08,
+    "usd_month": 325.5,
+    "max_dd": 124.15,
+    "usd_bet": 5.122
+   },
+   "all_chg": {
+    "dropped": 158,
+    "dropped_net": 128.38,
+    "added": 164,
+    "added_net": 105.41
+   }
+  },
+  {
+   "family": "weekday",
+   "name": "skip Mon",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 106,
+    "bets_week": 11.78,
+    "win": 0.67,
+    "usd_bet": 0.629,
+    "net": 66.7,
+    "usd_month": 32.11,
+    "streak": 3,
+    "max_dd": 10.52
+   },
+   "pick_15": {
+    "net": 338.32,
+    "usd_month": 162.89,
+    "max_dd": 63.92,
+    "usd_bet": 3.488
+   },
+   "pick_chg": {
+    "dropped": 25,
+    "dropped_net": 29.89,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 104,
+    "bets_week": 11.56,
+    "win": 0.74,
+    "usd_bet": 0.956,
+    "net": 99.39,
+    "usd_month": 47.85,
+    "streak": 3,
+    "max_dd": 10.26
+   },
+   "check_15": {
+    "net": 610.86,
+    "usd_month": 294.12,
+    "max_dd": 67.92,
+    "usd_bet": 5.989
+   },
+   "check_chg": {
+    "dropped": 27,
+    "dropped_net": 33.33,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 26,
+    "bets_week": 10.11,
+    "win": 0.654,
+    "usd_bet": 0.545,
+    "net": 14.18,
+    "usd_month": 23.9,
+    "streak": 3,
+    "max_dd": 7.0
+   },
+   "fwd_15": {
+    "net": 98.27,
+    "usd_month": 165.6,
+    "max_dd": 45.88,
+    "usd_bet": 3.78
+   },
+   "fwd_chg": {
+    "dropped": 6,
+    "dropped_net": 4.75,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 210,
+    "bets_week": 11.67,
+    "win": 0.705,
+    "usd_bet": 0.791,
+    "net": 166.09,
+    "usd_month": 39.98,
+    "streak": 3,
+    "max_dd": 10.52
+   },
+   "all_15": {
+    "net": 949.18,
+    "usd_month": 228.51,
+    "max_dd": 67.92,
+    "usd_bet": 4.77
+   },
+   "all_chg": {
+    "dropped": 52,
+    "dropped_net": 63.22,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "weekday",
+   "name": "skip Tue",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 104,
+    "bets_week": 11.56,
+    "win": 0.721,
+    "usd_bet": 0.837,
+    "net": 87.04,
+    "usd_month": 41.91,
+    "streak": 4,
+    "max_dd": 12.18
+   },
+   "pick_15": {
+    "net": 492.85,
+    "usd_month": 237.3,
+    "max_dd": 66.72,
+    "usd_bet": 5.134
+   },
+   "pick_chg": {
+    "dropped": 27,
+    "dropped_net": 9.55,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 104,
+    "bets_week": 11.56,
+    "win": 0.75,
+    "usd_bet": 0.983,
+    "net": 102.25,
+    "usd_month": 49.23,
+    "streak": 3,
+    "max_dd": 7.94
+   },
+   "check_15": {
+    "net": 626.74,
+    "usd_month": 301.77,
+    "max_dd": 53.06,
+    "usd_bet": 6.205
+   },
+   "check_chg": {
+    "dropped": 27,
+    "dropped_net": 30.47,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 26,
+    "bets_week": 10.11,
+    "win": 0.615,
+    "usd_bet": 0.442,
+    "net": 11.48,
+    "usd_month": 19.35,
+    "streak": 3,
+    "max_dd": 7.19
+   },
+   "fwd_15": {
+    "net": 75.0,
+    "usd_month": 126.39,
+    "max_dd": 45.88,
+    "usd_bet": 2.885
+   },
+   "fwd_chg": {
+    "dropped": 6,
+    "dropped_net": 7.45,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 208,
+    "bets_week": 11.56,
+    "win": 0.736,
+    "usd_bet": 0.91,
+    "net": 189.29,
+    "usd_month": 45.57,
+    "streak": 4,
+    "max_dd": 12.18
+   },
+   "all_15": {
+    "net": 1119.6,
+    "usd_month": 269.53,
+    "max_dd": 66.72,
+    "usd_bet": 5.683
+   },
+   "all_chg": {
+    "dropped": 54,
+    "dropped_net": 40.02,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "weekday",
+   "name": "skip Wed",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 104,
+    "bets_week": 11.56,
+    "win": 0.654,
+    "usd_bet": 0.601,
+    "net": 62.46,
+    "usd_month": 30.07,
+    "streak": 4,
+    "max_dd": 16.62
+   },
+   "pick_15": {
+    "net": 326.36,
+    "usd_month": 157.14,
+    "max_dd": 97.3,
+    "usd_bet": 3.472
+   },
+   "pick_chg": {
+    "dropped": 27,
+    "dropped_net": 34.13,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 104,
+    "bets_week": 11.56,
+    "win": 0.75,
+    "usd_bet": 0.955,
+    "net": 99.31,
+    "usd_month": 47.82,
+    "streak": 5,
+    "max_dd": 16.57
+   },
+   "check_15": {
+    "net": 605.59,
+    "usd_month": 291.58,
+    "max_dd": 107.75,
+    "usd_bet": 5.996
+   },
+   "check_chg": {
+    "dropped": 27,
+    "dropped_net": 33.41,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 26,
+    "bets_week": 10.11,
+    "win": 0.654,
+    "usd_bet": 0.469,
+    "net": 12.19,
+    "usd_month": 20.54,
+    "streak": 3,
+    "max_dd": 7.27
+   },
+   "fwd_15": {
+    "net": 83.97,
+    "usd_month": 141.5,
+    "max_dd": 46.15,
+    "usd_bet": 3.23
+   },
+   "fwd_chg": {
+    "dropped": 6,
+    "dropped_net": 6.74,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 208,
+    "bets_week": 11.56,
+    "win": 0.702,
+    "usd_bet": 0.778,
+    "net": 161.77,
+    "usd_month": 38.94,
+    "streak": 5,
+    "max_dd": 16.62
+   },
+   "all_15": {
+    "net": 931.95,
+    "usd_month": 224.36,
+    "max_dd": 107.75,
+    "usd_bet": 4.779
+   },
+   "all_chg": {
+    "dropped": 54,
+    "dropped_net": 67.54,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "weekday",
+   "name": "skip Thu",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 106,
+    "bets_week": 11.78,
+    "win": 0.679,
+    "usd_bet": 0.648,
+    "net": 68.7,
+    "usd_month": 33.08,
+    "streak": 4,
+    "max_dd": 11.94
+   },
+   "pick_15": {
+    "net": 368.55,
+    "usd_month": 177.45,
+    "max_dd": 79.24,
+    "usd_bet": 3.8
+   },
+   "pick_chg": {
+    "dropped": 25,
+    "dropped_net": 27.89,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 106,
+    "bets_week": 11.78,
+    "win": 0.755,
+    "usd_bet": 1.035,
+    "net": 109.75,
+    "usd_month": 52.84,
+    "streak": 5,
+    "max_dd": 13.04
+   },
+   "check_15": {
+    "net": 672.05,
+    "usd_month": 323.58,
+    "max_dd": 82.48,
+    "usd_bet": 6.462
+   },
+   "check_chg": {
+    "dropped": 25,
+    "dropped_net": 22.97,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 25,
+    "bets_week": 9.72,
+    "win": 0.68,
+    "usd_bet": 0.788,
+    "net": 19.7,
+    "usd_month": 33.2,
+    "streak": 3,
+    "max_dd": 7.27
+   },
+   "fwd_15": {
+    "net": 132.3,
+    "usd_month": 222.95,
+    "max_dd": 46.15,
+    "usd_bet": 5.292
+   },
+   "fwd_chg": {
+    "dropped": 7,
+    "dropped_net": -0.77,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 212,
+    "bets_week": 11.78,
+    "win": 0.717,
+    "usd_bet": 0.842,
+    "net": 178.45,
+    "usd_month": 42.96,
+    "streak": 5,
+    "max_dd": 13.04
+   },
+   "all_15": {
+    "net": 1040.61,
+    "usd_month": 250.52,
+    "max_dd": 82.48,
+    "usd_bet": 5.177
+   },
+   "all_chg": {
+    "dropped": 50,
+    "dropped_net": 50.86,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "weekday",
+   "name": "skip Fri",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 104,
+    "bets_week": 11.56,
+    "win": 0.75,
+    "usd_bet": 0.976,
+    "net": 101.46,
+    "usd_month": 48.85,
+    "streak": 3,
+    "max_dd": 9.76
+   },
+   "pick_15": {
+    "net": 566.88,
+    "usd_month": 272.94,
+    "max_dd": 63.92,
+    "usd_bet": 5.905
+   },
+   "pick_chg": {
+    "dropped": 27,
+    "dropped_net": -4.87,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 106,
+    "bets_week": 11.78,
+    "win": 0.783,
+    "usd_bet": 1.134,
+    "net": 120.18,
+    "usd_month": 57.86,
+    "streak": 5,
+    "max_dd": 12.55
+   },
+   "check_15": {
+    "net": 753.48,
+    "usd_month": 362.79,
+    "max_dd": 83.43,
+    "usd_bet": 7.245
+   },
+   "check_chg": {
+    "dropped": 25,
+    "dropped_net": 12.54,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 25,
+    "bets_week": 9.72,
+    "win": 0.68,
+    "usd_bet": 0.727,
+    "net": 18.17,
+    "usd_month": 30.62,
+    "streak": 3,
+    "max_dd": 7.19
+   },
+   "fwd_15": {
+    "net": 123.5,
+    "usd_month": 208.12,
+    "max_dd": 46.15,
+    "usd_bet": 4.94
+   },
+   "fwd_chg": {
+    "dropped": 7,
+    "dropped_net": 0.76,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 210,
+    "bets_week": 11.67,
+    "win": 0.767,
+    "usd_bet": 1.055,
+    "net": 221.64,
+    "usd_month": 53.36,
+    "streak": 5,
+    "max_dd": 12.55
+   },
+   "all_15": {
+    "net": 1320.36,
+    "usd_month": 317.86,
+    "max_dd": 83.43,
+    "usd_bet": 6.602
+   },
+   "all_chg": {
+    "dropped": 52,
+    "dropped_net": 7.67,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "weekday",
+   "name": "drop g5 on Mon",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 124,
+    "bets_week": 13.78,
+    "win": 0.685,
+    "usd_bet": 0.692,
+    "net": 85.81,
+    "usd_month": 41.32,
+    "streak": 4,
+    "max_dd": 12.18
+   },
+   "pick_15": {
+    "net": 459.06,
+    "usd_month": 221.03,
+    "max_dd": 66.72,
+    "usd_bet": 4.062
+   },
+   "pick_chg": {
+    "dropped": 7,
+    "dropped_net": 10.78,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 122,
+    "bets_week": 13.56,
+    "win": 0.738,
+    "usd_bet": 0.922,
+    "net": 112.45,
+    "usd_month": 54.14,
+    "streak": 5,
+    "max_dd": 15.09
+   },
+   "check_15": {
+    "net": 683.86,
+    "usd_month": 329.27,
+    "max_dd": 98.66,
+    "usd_bet": 5.747
+   },
+   "check_chg": {
+    "dropped": 9,
+    "dropped_net": 20.27,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 30,
+    "bets_week": 11.67,
+    "win": 0.633,
+    "usd_bet": 0.484,
+    "net": 14.53,
+    "usd_month": 24.49,
+    "streak": 4,
+    "max_dd": 9.78
+   },
+   "fwd_15": {
+    "net": 98.99,
+    "usd_month": 166.82,
+    "max_dd": 61.68,
+    "usd_bet": 3.3
+   },
+   "fwd_chg": {
+    "dropped": 2,
+    "dropped_net": 4.4,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 246,
+    "bets_week": 13.67,
+    "win": 0.711,
+    "usd_bet": 0.806,
+    "net": 198.26,
+    "usd_month": 47.73,
+    "streak": 5,
+    "max_dd": 15.09
+   },
+   "all_15": {
+    "net": 1142.92,
+    "usd_month": 275.15,
+    "max_dd": 98.66,
+    "usd_bet": 4.926
+   },
+   "all_chg": {
+    "dropped": 16,
+    "dropped_net": 31.05,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "weekday",
+   "name": "drop g5 on Tue",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 122,
+    "bets_week": 13.56,
+    "win": 0.689,
+    "usd_bet": 0.701,
+    "net": 85.52,
+    "usd_month": 41.18,
+    "streak": 4,
+    "max_dd": 12.18
+   },
+   "pick_15": {
+    "net": 472.18,
+    "usd_month": 227.35,
+    "max_dd": 66.72,
+    "usd_bet": 4.216
+   },
+   "pick_chg": {
+    "dropped": 9,
+    "dropped_net": 11.07,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 122,
+    "bets_week": 13.56,
+    "win": 0.762,
+    "usd_bet": 1.051,
+    "net": 128.18,
+    "usd_month": 61.72,
+    "streak": 4,
+    "max_dd": 12.7
+   },
+   "check_15": {
+    "net": 785.25,
+    "usd_month": 378.09,
+    "max_dd": 83.73,
+    "usd_bet": 6.599
+   },
+   "check_chg": {
+    "dropped": 9,
+    "dropped_net": 4.54,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 30,
+    "bets_week": 11.67,
+    "win": 0.667,
+    "usd_bet": 0.653,
+    "net": 19.59,
+    "usd_month": 33.01,
+    "streak": 3,
+    "max_dd": 7.0
+   },
+   "fwd_15": {
+    "net": 131.01,
+    "usd_month": 220.78,
+    "max_dd": 45.88,
+    "usd_bet": 4.367
+   },
+   "fwd_chg": {
+    "dropped": 2,
+    "dropped_net": -0.66,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 244,
+    "bets_week": 13.56,
+    "win": 0.725,
+    "usd_bet": 0.876,
+    "net": 213.7,
+    "usd_month": 51.45,
+    "streak": 4,
+    "max_dd": 12.7
+   },
+   "all_15": {
+    "net": 1257.44,
+    "usd_month": 302.72,
+    "max_dd": 83.73,
+    "usd_bet": 5.443
+   },
+   "all_chg": {
+    "dropped": 18,
+    "dropped_net": 15.61,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "weekday",
+   "name": "drop g5 on Wed",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 122,
+    "bets_week": 13.56,
+    "win": 0.689,
+    "usd_bet": 0.725,
+    "net": 88.49,
+    "usd_month": 42.61,
+    "streak": 5,
+    "max_dd": 12.55
+   },
+   "pick_15": {
+    "net": 479.08,
+    "usd_month": 230.67,
+    "max_dd": 75.33,
+    "usd_bet": 4.316
+   },
+   "pick_chg": {
+    "dropped": 9,
+    "dropped_net": 8.1,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 122,
+    "bets_week": 13.56,
+    "win": 0.746,
+    "usd_bet": 0.979,
+    "net": 119.39,
+    "usd_month": 57.48,
+    "streak": 5,
+    "max_dd": 16.7
+   },
+   "check_15": {
+    "net": 732.23,
+    "usd_month": 352.56,
+    "max_dd": 108.73,
+    "usd_bet": 6.153
+   },
+   "check_chg": {
+    "dropped": 9,
+    "dropped_net": 13.33,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 30,
+    "bets_week": 11.67,
+    "win": 0.667,
+    "usd_bet": 0.63,
+    "net": 18.91,
+    "usd_month": 31.87,
+    "streak": 3,
+    "max_dd": 7.27
+   },
+   "fwd_15": {
+    "net": 128.72,
+    "usd_month": 216.92,
+    "max_dd": 46.15,
+    "usd_bet": 4.291
+   },
+   "fwd_chg": {
+    "dropped": 2,
+    "dropped_net": 0.02,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 244,
+    "bets_week": 13.56,
+    "win": 0.717,
+    "usd_bet": 0.852,
+    "net": 207.88,
+    "usd_month": 50.05,
+    "streak": 5,
+    "max_dd": 16.7
+   },
+   "all_15": {
+    "net": 1211.31,
+    "usd_month": 291.61,
+    "max_dd": 108.73,
+    "usd_bet": 5.267
+   },
+   "all_chg": {
+    "dropped": 18,
+    "dropped_net": 21.43,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "weekday",
+   "name": "drop g5 on Thu",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 123,
+    "bets_week": 13.67,
+    "win": 0.699,
+    "usd_bet": 0.73,
+    "net": 89.82,
+    "usd_month": 43.25,
+    "streak": 4,
+    "max_dd": 10.45
+   },
+   "pick_15": {
+    "net": 494.09,
+    "usd_month": 237.9,
+    "max_dd": 70.39,
+    "usd_bet": 4.372
+   },
+   "pick_chg": {
+    "dropped": 8,
+    "dropped_net": 6.77,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 122,
+    "bets_week": 13.56,
+    "win": 0.754,
+    "usd_bet": 1.028,
+    "net": 125.42,
+    "usd_month": 60.39,
+    "streak": 5,
+    "max_dd": 17.5
+   },
+   "check_15": {
+    "net": 775.02,
+    "usd_month": 373.16,
+    "max_dd": 113.13,
+    "usd_bet": 6.459
+   },
+   "check_chg": {
+    "dropped": 9,
+    "dropped_net": 7.3,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 29,
+    "bets_week": 11.28,
+    "win": 0.655,
+    "usd_bet": 0.59,
+    "net": 17.12,
+    "usd_month": 28.85,
+    "streak": 3,
+    "max_dd": 7.27
+   },
+   "fwd_15": {
+    "net": 115.52,
+    "usd_month": 194.67,
+    "max_dd": 46.15,
+    "usd_bet": 3.983
+   },
+   "fwd_chg": {
+    "dropped": 3,
+    "dropped_net": 1.81,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 245,
+    "bets_week": 13.61,
+    "win": 0.727,
+    "usd_bet": 0.879,
+    "net": 215.24,
+    "usd_month": 51.82,
+    "streak": 5,
+    "max_dd": 17.5
+   },
+   "all_15": {
+    "net": 1269.12,
+    "usd_month": 305.53,
+    "max_dd": 113.13,
+    "usd_bet": 5.447
+   },
+   "all_chg": {
+    "dropped": 17,
+    "dropped_net": 14.07,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "weekday",
+   "name": "drop g5 on Fri",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 122,
+    "bets_week": 13.56,
+    "win": 0.713,
+    "usd_bet": 0.83,
+    "net": 101.21,
+    "usd_month": 48.73,
+    "streak": 3,
+    "max_dd": 9.94
+   },
+   "pick_15": {
+    "net": 534.97,
+    "usd_month": 257.58,
+    "max_dd": 66.72,
+    "usd_bet": 4.777
+   },
+   "pick_chg": {
+    "dropped": 9,
+    "dropped_net": -4.62,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 122,
+    "bets_week": 13.56,
+    "win": 0.779,
+    "usd_bet": 1.125,
+    "net": 137.31,
+    "usd_month": 66.11,
+    "streak": 5,
+    "max_dd": 12.55
+   },
+   "check_15": {
+    "net": 864.06,
+    "usd_month": 416.03,
+    "max_dd": 83.43,
+    "usd_bet": 7.201
+   },
+   "check_chg": {
+    "dropped": 9,
+    "dropped_net": -4.59,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 29,
+    "bets_week": 11.28,
+    "win": 0.724,
+    "usd_bet": 0.909,
+    "net": 26.35,
+    "usd_month": 44.4,
+    "streak": 3,
+    "max_dd": 7.19
+   },
+   "fwd_15": {
+    "net": 174.57,
+    "usd_month": 294.18,
+    "max_dd": 46.15,
+    "usd_bet": 6.02
+   },
+   "fwd_chg": {
+    "dropped": 3,
+    "dropped_net": -7.42,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 244,
+    "bets_week": 13.56,
+    "win": 0.746,
+    "usd_bet": 0.978,
+    "net": 238.52,
+    "usd_month": 57.42,
+    "streak": 5,
+    "max_dd": 12.55
+   },
+   "all_15": {
+    "net": 1399.04,
+    "usd_month": 336.81,
+    "max_dd": 83.43,
+    "usd_bet": 6.03
+   },
+   "all_chg": {
+    "dropped": 18,
+    "dropped_net": -9.21,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "weekday",
+   "name": "drop g17 on Mon",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 122,
+    "bets_week": 13.56,
+    "win": 0.697,
+    "usd_bet": 0.745,
+    "net": 90.94,
+    "usd_month": 43.79,
+    "streak": 3,
+    "max_dd": 9.95
+   },
+   "pick_15": {
+    "net": 492.49,
+    "usd_month": 237.12,
+    "max_dd": 63.92,
+    "usd_bet": 4.437
+   },
+   "pick_chg": {
+    "dropped": 9,
+    "dropped_net": 5.65,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 122,
+    "bets_week": 13.56,
+    "win": 0.762,
+    "usd_bet": 1.06,
+    "net": 129.3,
+    "usd_month": 62.26,
+    "streak": 4,
+    "max_dd": 12.5
+   },
+   "check_15": {
+    "net": 803.48,
+    "usd_month": 386.86,
+    "max_dd": 83.13,
+    "usd_bet": 6.696
+   },
+   "check_chg": {
+    "dropped": 9,
+    "dropped_net": 3.42,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 30,
+    "bets_week": 11.67,
+    "win": 0.667,
+    "usd_bet": 0.627,
+    "net": 18.8,
+    "usd_month": 31.68,
+    "streak": 3,
+    "max_dd": 7.0
+   },
+   "fwd_15": {
+    "net": 127.56,
+    "usd_month": 214.96,
+    "max_dd": 45.88,
+    "usd_bet": 4.252
+   },
+   "fwd_chg": {
+    "dropped": 2,
+    "dropped_net": 0.13,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 244,
+    "bets_week": 13.56,
+    "win": 0.73,
+    "usd_bet": 0.903,
+    "net": 220.24,
+    "usd_month": 53.02,
+    "streak": 4,
+    "max_dd": 12.5
+   },
+   "all_15": {
+    "net": 1295.97,
+    "usd_month": 311.99,
+    "max_dd": 83.13,
+    "usd_bet": 5.61
+   },
+   "all_chg": {
+    "dropped": 18,
+    "dropped_net": 9.07,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "weekday",
+   "name": "drop g17 on Tue",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 122,
+    "bets_week": 13.56,
+    "win": 0.713,
+    "usd_bet": 0.816,
+    "net": 99.59,
+    "usd_month": 47.95,
+    "streak": 4,
+    "max_dd": 12.18
+   },
+   "pick_15": {
+    "net": 552.01,
+    "usd_month": 265.78,
+    "max_dd": 66.72,
+    "usd_bet": 4.885
+   },
+   "pick_chg": {
+    "dropped": 9,
+    "dropped_net": -3.0,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 122,
+    "bets_week": 13.56,
+    "win": 0.746,
+    "usd_bet": 0.964,
+    "net": 117.59,
+    "usd_month": 56.62,
+    "streak": 4,
+    "max_dd": 12.52
+   },
+   "check_15": {
+    "net": 725.66,
+    "usd_month": 349.39,
+    "max_dd": 83.29,
+    "usd_bet": 6.098
+   },
+   "check_chg": {
+    "dropped": 9,
+    "dropped_net": 15.13,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 30,
+    "bets_week": 11.67,
+    "win": 0.633,
+    "usd_bet": 0.476,
+    "net": 14.28,
+    "usd_month": 24.06,
+    "streak": 3,
+    "max_dd": 7.77
+   },
+   "fwd_15": {
+    "net": 95.77,
+    "usd_month": 161.39,
+    "max_dd": 47.38,
+    "usd_bet": 3.192
+   },
+   "fwd_chg": {
+    "dropped": 2,
+    "dropped_net": 4.65,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 244,
+    "bets_week": 13.56,
+    "win": 0.73,
+    "usd_bet": 0.89,
+    "net": 217.18,
+    "usd_month": 52.28,
+    "streak": 4,
+    "max_dd": 12.52
+   },
+   "all_15": {
+    "net": 1277.68,
+    "usd_month": 307.59,
+    "max_dd": 83.29,
+    "usd_bet": 5.507
+   },
+   "all_chg": {
+    "dropped": 18,
+    "dropped_net": 12.13,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "weekday",
+   "name": "drop g17 on Wed",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 122,
+    "bets_week": 13.56,
+    "win": 0.68,
+    "usd_bet": 0.683,
+    "net": 83.38,
+    "usd_month": 40.15,
+    "streak": 4,
+    "max_dd": 13.2
+   },
+   "pick_15": {
+    "net": 453.65,
+    "usd_month": 218.42,
+    "max_dd": 73.98,
+    "usd_bet": 4.05
+   },
+   "pick_chg": {
+    "dropped": 9,
+    "dropped_net": 13.21,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 122,
+    "bets_week": 13.56,
+    "win": 0.746,
+    "usd_bet": 0.927,
+    "net": 113.04,
+    "usd_month": 54.43,
+    "streak": 5,
+    "max_dd": 17.5
+   },
+   "check_15": {
+    "net": 694.39,
+    "usd_month": 334.34,
+    "max_dd": 113.13,
+    "usd_bet": 5.835
+   },
+   "check_chg": {
+    "dropped": 9,
+    "dropped_net": 19.68,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 30,
+    "bets_week": 11.67,
+    "win": 0.633,
+    "usd_bet": 0.392,
+    "net": 11.76,
+    "usd_month": 19.82,
+    "streak": 3,
+    "max_dd": 10.17
+   },
+   "fwd_15": {
+    "net": 83.01,
+    "usd_month": 139.89,
+    "max_dd": 58.87,
+    "usd_bet": 2.767
+   },
+   "fwd_chg": {
+    "dropped": 2,
+    "dropped_net": 7.17,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 244,
+    "bets_week": 13.56,
+    "win": 0.713,
+    "usd_bet": 0.805,
+    "net": 196.42,
+    "usd_month": 47.29,
+    "streak": 5,
+    "max_dd": 17.5
+   },
+   "all_15": {
+    "net": 1148.04,
+    "usd_month": 276.38,
+    "max_dd": 113.13,
+    "usd_bet": 4.97
+   },
+   "all_chg": {
+    "dropped": 18,
+    "dropped_net": 32.89,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "weekday",
+   "name": "drop g17 on Thu",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 123,
+    "bets_week": 13.67,
+    "win": 0.691,
+    "usd_bet": 0.719,
+    "net": 88.39,
+    "usd_month": 42.56,
+    "streak": 4,
+    "max_dd": 9.76
+   },
+   "pick_15": {
+    "net": 476.9,
+    "usd_month": 229.62,
+    "max_dd": 63.92,
+    "usd_bet": 4.22
+   },
+   "pick_chg": {
+    "dropped": 8,
+    "dropped_net": 8.2,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 123,
+    "bets_week": 13.67,
+    "win": 0.756,
+    "usd_bet": 1.013,
+    "net": 124.58,
+    "usd_month": 59.98,
+    "streak": 5,
+    "max_dd": 12.9
+   },
+   "check_15": {
+    "net": 765.02,
+    "usd_month": 368.35,
+    "max_dd": 83.33,
+    "usd_bet": 6.375
+   },
+   "check_chg": {
+    "dropped": 8,
+    "dropped_net": 8.14,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 30,
+    "bets_week": 11.67,
+    "win": 0.667,
+    "usd_bet": 0.675,
+    "net": 20.24,
+    "usd_month": 34.11,
+    "streak": 3,
+    "max_dd": 7.27
+   },
+   "fwd_15": {
+    "net": 137.4,
+    "usd_month": 231.54,
+    "max_dd": 46.15,
+    "usd_bet": 4.58
+   },
+   "fwd_chg": {
+    "dropped": 2,
+    "dropped_net": -1.31,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 246,
+    "bets_week": 13.67,
+    "win": 0.724,
+    "usd_bet": 0.866,
+    "net": 212.97,
+    "usd_month": 51.27,
+    "streak": 5,
+    "max_dd": 12.9
+   },
+   "all_15": {
+    "net": 1241.93,
+    "usd_month": 298.98,
+    "max_dd": 83.33,
+    "usd_bet": 5.33
+   },
+   "all_chg": {
+    "dropped": 16,
+    "dropped_net": 16.34,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "weekday",
+   "name": "drop g17 on Fri",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 122,
+    "bets_week": 13.56,
+    "win": 0.713,
+    "usd_bet": 0.808,
+    "net": 98.55,
+    "usd_month": 47.45,
+    "streak": 3,
+    "max_dd": 9.76
+   },
+   "pick_15": {
+    "net": 564.72,
+    "usd_month": 271.9,
+    "max_dd": 63.92,
+    "usd_bet": 4.998
+   },
+   "pick_chg": {
+    "dropped": 9,
+    "dropped_net": -1.96,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 123,
+    "bets_week": 13.67,
+    "win": 0.756,
+    "usd_bet": 1.008,
+    "net": 123.95,
+    "usd_month": 59.68,
+    "streak": 5,
+    "max_dd": 15.09
+   },
+   "check_15": {
+    "net": 761.82,
+    "usd_month": 366.8,
+    "max_dd": 98.66,
+    "usd_bet": 6.349
+   },
+   "check_chg": {
+    "dropped": 8,
+    "dropped_net": 8.77,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 30,
+    "bets_week": 11.67,
+    "win": 0.633,
+    "usd_bet": 0.495,
+    "net": 14.85,
+    "usd_month": 25.02,
+    "streak": 3,
+    "max_dd": 7.27
+   },
+   "fwd_15": {
+    "net": 102.87,
+    "usd_month": 173.35,
+    "max_dd": 46.15,
+    "usd_bet": 3.429
+   },
+   "fwd_chg": {
+    "dropped": 2,
+    "dropped_net": 4.08,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 245,
+    "bets_week": 13.61,
+    "win": 0.735,
+    "usd_bet": 0.908,
+    "net": 222.5,
+    "usd_month": 53.56,
+    "streak": 5,
+    "max_dd": 15.09
+   },
+   "all_15": {
+    "net": 1326.54,
+    "usd_month": 319.35,
+    "max_dd": 98.66,
+    "usd_bet": 5.693
+   },
+   "all_chg": {
+    "dropped": 17,
+    "dropped_net": 6.81,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "weekday",
+   "name": "drop s17 on Mon",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 122,
+    "bets_week": 13.56,
+    "win": 0.68,
+    "usd_bet": 0.681,
+    "net": 83.13,
+    "usd_month": 40.03,
+    "streak": 4,
+    "max_dd": 12.18
+   },
+   "pick_15": {
+    "net": 433.25,
+    "usd_month": 208.6,
+    "max_dd": 67.52,
+    "usd_bet": 3.834
+   },
+   "pick_chg": {
+    "dropped": 9,
+    "dropped_net": 13.46,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 122,
+    "bets_week": 13.56,
+    "win": 0.754,
+    "usd_bet": 1.009,
+    "net": 123.08,
+    "usd_month": 59.26,
+    "streak": 4,
+    "max_dd": 12.85
+   },
+   "check_15": {
+    "net": 757.88,
+    "usd_month": 364.91,
+    "max_dd": 83.45,
+    "usd_bet": 6.369
+   },
+   "check_chg": {
+    "dropped": 9,
+    "dropped_net": 9.64,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 30,
+    "bets_week": 11.67,
+    "win": 0.667,
+    "usd_bet": 0.624,
+    "net": 18.71,
+    "usd_month": 31.53,
+    "streak": 3,
+    "max_dd": 7.0
+   },
+   "fwd_15": {
+    "net": 128.24,
+    "usd_month": 216.11,
+    "max_dd": 45.88,
+    "usd_bet": 4.275
+   },
+   "fwd_chg": {
+    "dropped": 2,
+    "dropped_net": 0.22,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 244,
+    "bets_week": 13.56,
+    "win": 0.717,
+    "usd_bet": 0.845,
+    "net": 206.21,
+    "usd_month": 49.64,
+    "streak": 4,
+    "max_dd": 12.85
+   },
+   "all_15": {
+    "net": 1191.13,
+    "usd_month": 286.75,
+    "max_dd": 83.45,
+    "usd_bet": 5.134
+   },
+   "all_chg": {
+    "dropped": 18,
+    "dropped_net": 23.1,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "weekday",
+   "name": "drop s17 on Tue",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 122,
+    "bets_week": 13.56,
+    "win": 0.705,
+    "usd_bet": 0.78,
+    "net": 95.11,
+    "usd_month": 45.79,
+    "streak": 4,
+    "max_dd": 12.18
+   },
+   "pick_15": {
+    "net": 515.14,
+    "usd_month": 248.03,
+    "max_dd": 66.72,
+    "usd_bet": 4.641
+   },
+   "pick_chg": {
+    "dropped": 9,
+    "dropped_net": 1.48,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 122,
+    "bets_week": 13.56,
+    "win": 0.754,
+    "usd_bet": 0.999,
+    "net": 121.92,
+    "usd_month": 58.7,
+    "streak": 4,
+    "max_dd": 12.9
+   },
+   "check_15": {
+    "net": 750.19,
+    "usd_month": 361.2,
+    "max_dd": 83.36,
+    "usd_bet": 6.304
+   },
+   "check_chg": {
+    "dropped": 9,
+    "dropped_net": 10.8,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 30,
+    "bets_week": 11.67,
+    "win": 0.633,
+    "usd_bet": 0.516,
+    "net": 15.47,
+    "usd_month": 26.07,
+    "streak": 3,
+    "max_dd": 7.27
+   },
+   "fwd_15": {
+    "net": 104.74,
+    "usd_month": 176.51,
+    "max_dd": 46.15,
+    "usd_bet": 3.491
+   },
+   "fwd_chg": {
+    "dropped": 2,
+    "dropped_net": 3.46,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 244,
+    "bets_week": 13.56,
+    "win": 0.73,
+    "usd_bet": 0.889,
+    "net": 217.03,
+    "usd_month": 52.25,
+    "streak": 4,
+    "max_dd": 12.9
+   },
+   "all_15": {
+    "net": 1265.33,
+    "usd_month": 304.62,
+    "max_dd": 83.36,
+    "usd_bet": 5.501
+   },
+   "all_chg": {
+    "dropped": 18,
+    "dropped_net": 12.28,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "weekday",
+   "name": "drop s17 on Wed",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 122,
+    "bets_week": 13.56,
+    "win": 0.68,
+    "usd_bet": 0.687,
+    "net": 83.77,
+    "usd_month": 40.33,
+    "streak": 4,
+    "max_dd": 12.35
+   },
+   "pick_15": {
+    "net": 440.11,
+    "usd_month": 211.91,
+    "max_dd": 73.31,
+    "usd_bet": 3.965
+   },
+   "pick_chg": {
+    "dropped": 9,
+    "dropped_net": 12.82,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 122,
+    "bets_week": 13.56,
+    "win": 0.77,
+    "usd_bet": 1.085,
+    "net": 132.32,
+    "usd_month": 63.71,
+    "streak": 5,
+    "max_dd": 12.55
+   },
+   "check_15": {
+    "net": 813.33,
+    "usd_month": 391.61,
+    "max_dd": 83.21,
+    "usd_bet": 6.835
+   },
+   "check_chg": {
+    "dropped": 9,
+    "dropped_net": 0.4,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 30,
+    "bets_week": 11.67,
+    "win": 0.667,
+    "usd_bet": 0.646,
+    "net": 19.38,
+    "usd_month": 32.66,
+    "streak": 3,
+    "max_dd": 7.27
+   },
+   "fwd_15": {
+    "net": 128.76,
+    "usd_month": 216.98,
+    "max_dd": 46.15,
+    "usd_bet": 4.292
+   },
+   "fwd_chg": {
+    "dropped": 2,
+    "dropped_net": -0.45,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 244,
+    "bets_week": 13.56,
+    "win": 0.725,
+    "usd_bet": 0.886,
+    "net": 216.09,
+    "usd_month": 52.02,
+    "streak": 5,
+    "max_dd": 12.55
+   },
+   "all_15": {
+    "net": 1253.44,
+    "usd_month": 301.76,
+    "max_dd": 83.21,
+    "usd_bet": 5.45
+   },
+   "all_chg": {
+    "dropped": 18,
+    "dropped_net": 13.22,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "weekday",
+   "name": "drop s17 on Thu",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 122,
+    "bets_week": 13.56,
+    "win": 0.68,
+    "usd_bet": 0.686,
+    "net": 83.67,
+    "usd_month": 40.29,
+    "streak": 6,
+    "max_dd": 13.75
+   },
+   "pick_15": {
+    "net": 444.04,
+    "usd_month": 213.8,
+    "max_dd": 76.54,
+    "usd_bet": 4.0
+   },
+   "pick_chg": {
+    "dropped": 9,
+    "dropped_net": 12.92,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 123,
+    "bets_week": 13.67,
+    "win": 0.756,
+    "usd_bet": 1.018,
+    "net": 125.19,
+    "usd_month": 60.28,
+    "streak": 5,
+    "max_dd": 12.82
+   },
+   "check_15": {
+    "net": 766.38,
+    "usd_month": 369.0,
+    "max_dd": 83.34,
+    "usd_bet": 6.386
+   },
+   "check_chg": {
+    "dropped": 8,
+    "dropped_net": 7.53,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 30,
+    "bets_week": 11.67,
+    "win": 0.667,
+    "usd_bet": 0.673,
+    "net": 20.2,
+    "usd_month": 34.04,
+    "streak": 3,
+    "max_dd": 7.27
+   },
+   "fwd_15": {
+    "net": 135.9,
+    "usd_month": 229.02,
+    "max_dd": 46.15,
+    "usd_bet": 4.53
+   },
+   "fwd_chg": {
+    "dropped": 2,
+    "dropped_net": -1.27,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 245,
+    "bets_week": 13.61,
+    "win": 0.718,
+    "usd_bet": 0.852,
+    "net": 208.86,
+    "usd_month": 50.28,
+    "streak": 6,
+    "max_dd": 13.75
+   },
+   "all_15": {
+    "net": 1210.42,
+    "usd_month": 291.4,
+    "max_dd": 83.34,
+    "usd_bet": 5.24
+   },
+   "all_chg": {
+    "dropped": 17,
+    "dropped_net": 20.45,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "weekday",
+   "name": "drop s17 on Fri",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 122,
+    "bets_week": 13.56,
+    "win": 0.705,
+    "usd_bet": 0.778,
+    "net": 94.88,
+    "usd_month": 45.68,
+    "streak": 3,
+    "max_dd": 10.09
+   },
+   "pick_15": {
+    "net": 513.67,
+    "usd_month": 247.32,
+    "max_dd": 63.92,
+    "usd_bet": 4.628
+   },
+   "pick_chg": {
+    "dropped": 9,
+    "dropped_net": 1.71,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 123,
+    "bets_week": 13.67,
+    "win": 0.756,
+    "usd_bet": 1.011,
+    "net": 124.36,
+    "usd_month": 59.88,
+    "streak": 5,
+    "max_dd": 15.09
+   },
+   "check_15": {
+    "net": 761.96,
+    "usd_month": 366.87,
+    "max_dd": 98.66,
+    "usd_bet": 6.35
+   },
+   "check_chg": {
+    "dropped": 8,
+    "dropped_net": 8.36,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 30,
+    "bets_week": 11.67,
+    "win": 0.633,
+    "usd_bet": 0.494,
+    "net": 14.83,
+    "usd_month": 24.99,
+    "streak": 3,
+    "max_dd": 7.27
+   },
+   "fwd_15": {
+    "net": 102.58,
+    "usd_month": 172.87,
+    "max_dd": 46.15,
+    "usd_bet": 3.419
+   },
+   "fwd_chg": {
+    "dropped": 2,
+    "dropped_net": 4.1,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 245,
+    "bets_week": 13.61,
+    "win": 0.731,
+    "usd_bet": 0.895,
+    "net": 219.24,
+    "usd_month": 52.78,
+    "streak": 5,
+    "max_dd": 15.09
+   },
+   "all_15": {
+    "net": 1275.63,
+    "usd_month": 307.1,
+    "max_dd": 98.66,
+    "usd_bet": 5.522
+   },
+   "all_chg": {
+    "dropped": 17,
+    "dropped_net": 10.07,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "price",
+   "name": "ask <= 50c",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 60,
+    "bets_week": 6.67,
+    "win": 0.633,
+    "usd_bet": 0.823,
+    "net": 49.36,
+    "usd_month": 23.77,
+    "streak": 4,
+    "max_dd": 9.41
+   },
+   "pick_15": {
+    "net": 292.63,
+    "usd_month": 140.9,
+    "max_dd": 50.4,
+    "usd_bet": 5.419
+   },
+   "pick_chg": {
+    "dropped": 71,
+    "dropped_net": 47.23,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 60,
+    "bets_week": 6.67,
+    "win": 0.7,
+    "usd_bet": 1.224,
+    "net": 73.42,
+    "usd_month": 35.35,
+    "streak": 4,
+    "max_dd": 9.85
+   },
+   "check_15": {
+    "net": 430.23,
+    "usd_month": 207.15,
+    "max_dd": 63.15,
+    "usd_bet": 7.292
+   },
+   "check_chg": {
+    "dropped": 71,
+    "dropped_net": 59.3,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 15,
+    "bets_week": 5.83,
+    "win": 0.6,
+    "usd_bet": 0.753,
+    "net": 11.3,
+    "usd_month": 19.04,
+    "streak": 3,
+    "max_dd": 7.04
+   },
+   "fwd_15": {
+    "net": 70.84,
+    "usd_month": 119.38,
+    "max_dd": 44.15,
+    "usd_bet": 4.723
+   },
+   "fwd_chg": {
+    "dropped": 17,
+    "dropped_net": 7.63,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 120,
+    "bets_week": 6.67,
+    "win": 0.667,
+    "usd_bet": 1.023,
+    "net": 122.78,
+    "usd_month": 29.56,
+    "streak": 4,
+    "max_dd": 9.85
+   },
+   "all_15": {
+    "net": 722.87,
+    "usd_month": 174.02,
+    "max_dd": 63.15,
+    "usd_bet": 6.397
+   },
+   "all_chg": {
+    "dropped": 142,
+    "dropped_net": 106.53,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "price",
+   "name": "ask <= 55c",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 97,
+    "bets_week": 10.78,
+    "win": 0.639,
+    "usd_bet": 0.671,
+    "net": 65.05,
+    "usd_month": 31.32,
+    "streak": 6,
+    "max_dd": 13.92
+   },
+   "pick_15": {
+    "net": 370.72,
+    "usd_month": 178.5,
+    "max_dd": 83.13,
+    "usd_bet": 4.119
+   },
+   "pick_chg": {
+    "dropped": 34,
+    "dropped_net": 31.54,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 88,
+    "bets_week": 9.78,
+    "win": 0.739,
+    "usd_bet": 1.192,
+    "net": 104.91,
+    "usd_month": 50.51,
+    "streak": 4,
+    "max_dd": 14.31
+   },
+   "check_15": {
+    "net": 652.63,
+    "usd_month": 314.23,
+    "max_dd": 93.8,
+    "usd_bet": 7.502
+   },
+   "check_chg": {
+    "dropped": 43,
+    "dropped_net": 27.81,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 23,
+    "bets_week": 8.94,
+    "win": 0.652,
+    "usd_bet": 0.783,
+    "net": 18.02,
+    "usd_month": 30.37,
+    "streak": 3,
+    "max_dd": 7.04
+   },
+   "fwd_15": {
+    "net": 120.33,
+    "usd_month": 202.78,
+    "max_dd": 45.88,
+    "usd_bet": 5.232
+   },
+   "fwd_chg": {
+    "dropped": 9,
+    "dropped_net": 0.91,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 185,
+    "bets_week": 10.28,
+    "win": 0.686,
+    "usd_bet": 0.919,
+    "net": 169.96,
+    "usd_month": 40.92,
+    "streak": 6,
+    "max_dd": 14.31
+   },
+   "all_15": {
+    "net": 1023.36,
+    "usd_month": 246.36,
+    "max_dd": 93.8,
+    "usd_bet": 5.782
+   },
+   "all_chg": {
+    "dropped": 77,
+    "dropped_net": 59.35,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "price",
+   "name": "ask <= 60c",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 117,
+    "bets_week": 13.0,
+    "win": 0.684,
+    "usd_bet": 0.762,
+    "net": 89.1,
+    "usd_month": 42.9,
+    "streak": 4,
+    "max_dd": 12.18
+   },
+   "pick_15": {
+    "net": 495.16,
+    "usd_month": 238.41,
+    "max_dd": 66.72,
+    "usd_bet": 4.585
+   },
+   "pick_chg": {
+    "dropped": 14,
+    "dropped_net": 7.49,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 114,
+    "bets_week": 12.67,
+    "win": 0.728,
+    "usd_bet": 1.004,
+    "net": 114.45,
+    "usd_month": 55.11,
+    "streak": 5,
+    "max_dd": 15.09
+   },
+   "check_15": {
+    "net": 717.84,
+    "usd_month": 345.63,
+    "max_dd": 98.66,
+    "usd_bet": 6.353
+   },
+   "check_chg": {
+    "dropped": 17,
+    "dropped_net": 18.27,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 29,
+    "bets_week": 11.28,
+    "win": 0.621,
+    "usd_bet": 0.537,
+    "net": 15.56,
+    "usd_month": 26.22,
+    "streak": 3,
+    "max_dd": 7.27
+   },
+   "fwd_15": {
+    "net": 105.43,
+    "usd_month": 177.67,
+    "max_dd": 46.15,
+    "usd_bet": 3.636
+   },
+   "fwd_chg": {
+    "dropped": 3,
+    "dropped_net": 3.37,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 231,
+    "bets_week": 12.83,
+    "win": 0.706,
+    "usd_bet": 0.881,
+    "net": 203.55,
+    "usd_month": 49.0,
+    "streak": 5,
+    "max_dd": 15.09
+   },
+   "all_15": {
+    "net": 1213.01,
+    "usd_month": 292.02,
+    "max_dd": 98.66,
+    "usd_bet": 5.489
+   },
+   "all_chg": {
+    "dropped": 31,
+    "dropped_net": 25.76,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "price",
+   "name": "ask <= 65c",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 130,
+    "bets_week": 14.44,
+    "win": 0.692,
+    "usd_bet": 0.736,
+    "net": 95.71,
+    "usd_month": 46.08,
+    "streak": 4,
+    "max_dd": 12.18
+   },
+   "pick_15": {
+    "net": 517.05,
+    "usd_month": 248.95,
+    "max_dd": 66.72,
+    "usd_bet": 4.345
+   },
+   "pick_chg": {
+    "dropped": 1,
+    "dropped_net": 0.88,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 128,
+    "bets_week": 14.22,
+    "win": 0.75,
+    "usd_bet": 1.015,
+    "net": 129.96,
+    "usd_month": 62.57,
+    "streak": 5,
+    "max_dd": 15.09
+   },
+   "check_15": {
+    "net": 797.16,
+    "usd_month": 383.82,
+    "max_dd": 98.66,
+    "usd_bet": 6.377
+   },
+   "check_chg": {
+    "dropped": 3,
+    "dropped_net": 2.76,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 31,
+    "bets_week": 12.06,
+    "win": 0.645,
+    "usd_bet": 0.582,
+    "net": 18.05,
+    "usd_month": 30.42,
+    "streak": 3,
+    "max_dd": 7.27
+   },
+   "fwd_15": {
+    "net": 122.07,
+    "usd_month": 205.71,
+    "max_dd": 46.15,
+    "usd_bet": 3.938
+   },
+   "fwd_chg": {
+    "dropped": 1,
+    "dropped_net": 0.88,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 258,
+    "bets_week": 14.33,
+    "win": 0.721,
+    "usd_bet": 0.875,
+    "net": 225.67,
+    "usd_month": 54.33,
+    "streak": 5,
+    "max_dd": 15.09
+   },
+   "all_15": {
+    "net": 1314.21,
+    "usd_month": 316.39,
+    "max_dd": 98.66,
+    "usd_bet": 5.386
+   },
+   "all_chg": {
+    "dropped": 4,
+    "dropped_net": 3.64,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "price",
+   "name": "ask >= 40c",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 129,
+    "bets_week": 14.33,
+    "win": 0.698,
+    "usd_bet": 0.739,
+    "net": 95.35,
+    "usd_month": 45.91,
+    "streak": 4,
+    "max_dd": 12.18
+   },
+   "pick_15": {
+    "net": 515.15,
+    "usd_month": 248.03,
+    "max_dd": 70.39,
+    "usd_bet": 4.366
+   },
+   "pick_chg": {
+    "dropped": 2,
+    "dropped_net": 1.24,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 124,
+    "bets_week": 13.78,
+    "win": 0.766,
+    "usd_bet": 0.99,
+    "net": 122.7,
+    "usd_month": 59.08,
+    "streak": 5,
+    "max_dd": 15.09
+   },
+   "check_15": {
+    "net": 748.78,
+    "usd_month": 360.53,
+    "max_dd": 98.66,
+    "usd_bet": 6.188
+   },
+   "check_chg": {
+    "dropped": 7,
+    "dropped_net": 10.02,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 30,
+    "bets_week": 11.67,
+    "win": 0.667,
+    "usd_bet": 0.524,
+    "net": 15.71,
+    "usd_month": 26.47,
+    "streak": 3,
+    "max_dd": 7.91
+   },
+   "fwd_15": {
+    "net": 107.17,
+    "usd_month": 180.6,
+    "max_dd": 46.15,
+    "usd_bet": 3.572
+   },
+   "fwd_chg": {
+    "dropped": 2,
+    "dropped_net": 3.22,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 253,
+    "bets_week": 14.06,
+    "win": 0.731,
+    "usd_bet": 0.862,
+    "net": 218.05,
+    "usd_month": 52.49,
+    "streak": 5,
+    "max_dd": 15.09
+   },
+   "all_15": {
+    "net": 1263.93,
+    "usd_month": 304.28,
+    "max_dd": 98.66,
+    "usd_bet": 5.288
+   },
+   "all_chg": {
+    "dropped": 9,
+    "dropped_net": 11.26,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "price",
+   "name": "ask >= 45c",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 108,
+    "bets_week": 12.0,
+    "win": 0.713,
+    "usd_bet": 0.686,
+    "net": 74.12,
+    "usd_month": 35.69,
+    "streak": 3,
+    "max_dd": 11.11
+   },
+   "pick_15": {
+    "net": 380.79,
+    "usd_month": 183.34,
+    "max_dd": 73.99,
+    "usd_bet": 3.808
+   },
+   "pick_chg": {
+    "dropped": 23,
+    "dropped_net": 22.47,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 108,
+    "bets_week": 12.0,
+    "win": 0.806,
+    "usd_bet": 1.082,
+    "net": 116.9,
+    "usd_month": 56.29,
+    "streak": 3,
+    "max_dd": 8.25
+   },
+   "check_15": {
+    "net": 745.39,
+    "usd_month": 358.89,
+    "max_dd": 54.81,
+    "usd_bet": 7.032
+   },
+   "check_chg": {
+    "dropped": 23,
+    "dropped_net": 15.82,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 27,
+    "bets_week": 10.5,
+    "win": 0.704,
+    "usd_bet": 0.649,
+    "net": 17.53,
+    "usd_month": 29.54,
+    "streak": 3,
+    "max_dd": 7.97
+   },
+   "fwd_15": {
+    "net": 119.48,
+    "usd_month": 201.35,
+    "max_dd": 47.26,
+    "usd_bet": 4.425
+   },
+   "fwd_chg": {
+    "dropped": 5,
+    "dropped_net": 1.4,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 216,
+    "bets_week": 12.0,
+    "win": 0.759,
+    "usd_bet": 0.884,
+    "net": 191.02,
+    "usd_month": 45.99,
+    "streak": 3,
+    "max_dd": 11.11
+   },
+   "all_15": {
+    "net": 1126.18,
+    "usd_month": 271.12,
+    "max_dd": 73.99,
+    "usd_bet": 5.467
+   },
+   "all_chg": {
+    "dropped": 46,
+    "dropped_net": 38.29,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "vol",
+   "name": "skip top-third volatility",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 87,
+    "bets_week": 9.67,
+    "win": 0.69,
+    "usd_bet": 0.721,
+    "net": 62.73,
+    "usd_month": 30.2,
+    "streak": 3,
+    "max_dd": 9.61
+   },
+   "pick_15": {
+    "net": 317.3,
+    "usd_month": 152.77,
+    "max_dd": 64.8,
+    "usd_bet": 4.016
+   },
+   "pick_chg": {
+    "dropped": 44,
+    "dropped_net": 33.86,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 66,
+    "bets_week": 7.33,
+    "win": 0.788,
+    "usd_bet": 1.083,
+    "net": 71.51,
+    "usd_month": 34.43,
+    "streak": 3,
+    "max_dd": 7.75
+   },
+   "check_15": {
+    "net": 426.21,
+    "usd_month": 205.21,
+    "max_dd": 49.58,
+    "usd_bet": 6.66
+   },
+   "check_chg": {
+    "dropped": 65,
+    "dropped_net": 61.21,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 0,
+    "bets_week": 0,
+    "win": null,
+    "usd_bet": null,
+    "net": 0.0,
+    "usd_month": 0.0,
+    "streak": 0,
+    "max_dd": 0.0
+   },
+   "fwd_15": {
+    "net": 0.0,
+    "usd_month": 0.0,
+    "max_dd": 0.0,
+    "usd_bet": null
+   },
+   "fwd_chg": {
+    "dropped": 32,
+    "dropped_net": 18.93,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 153,
+    "bets_week": 8.5,
+    "win": 0.732,
+    "usd_bet": 0.877,
+    "net": 134.24,
+    "usd_month": 32.32,
+    "streak": 3,
+    "max_dd": 9.61
+   },
+   "all_15": {
+    "net": 743.51,
+    "usd_month": 178.99,
+    "max_dd": 64.8,
+    "usd_bet": 5.199
+   },
+   "all_chg": {
+    "dropped": 109,
+    "dropped_net": 95.07,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "vol",
+   "name": "skip bottom-third volatility",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 88,
+    "bets_week": 9.78,
+    "win": 0.693,
+    "usd_bet": 0.707,
+    "net": 62.24,
+    "usd_month": 29.97,
+    "streak": 4,
+    "max_dd": 15.01
+   },
+   "pick_15": {
+    "net": 359.32,
+    "usd_month": 173.0,
+    "max_dd": 86.65,
+    "usd_bet": 4.548
+   },
+   "pick_chg": {
+    "dropped": 43,
+    "dropped_net": 34.35,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 93,
+    "bets_week": 10.33,
+    "win": 0.731,
+    "usd_bet": 0.939,
+    "net": 87.3,
+    "usd_month": 42.03,
+    "streak": 5,
+    "max_dd": 15.09
+   },
+   "check_15": {
+    "net": 560.09,
+    "usd_month": 269.67,
+    "max_dd": 98.66,
+    "usd_bet": 6.088
+   },
+   "check_chg": {
+    "dropped": 38,
+    "dropped_net": 45.42,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 32,
+    "bets_week": 12.44,
+    "win": 0.656,
+    "usd_bet": 0.592,
+    "net": 18.93,
+    "usd_month": 31.9,
+    "streak": 3,
+    "max_dd": 7.27
+   },
+   "fwd_15": {
+    "net": 128.26,
+    "usd_month": 216.14,
+    "max_dd": 46.15,
+    "usd_bet": 4.008
+   },
+   "fwd_chg": {
+    "dropped": 0,
+    "dropped_net": 0,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 181,
+    "bets_week": 10.06,
+    "win": 0.713,
+    "usd_bet": 0.826,
+    "net": 149.54,
+    "usd_month": 36.0,
+    "streak": 5,
+    "max_dd": 15.09
+   },
+   "all_15": {
+    "net": 919.41,
+    "usd_month": 221.34,
+    "max_dd": 98.66,
+    "usd_bet": 5.377
+   },
+   "all_chg": {
+    "dropped": 81,
+    "dropped_net": 79.77,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "trend",
+   "name": "skip 24 h trend WITH our side",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 63,
+    "bets_week": 7.0,
+    "win": 0.73,
+    "usd_bet": 0.782,
+    "net": 49.25,
+    "usd_month": 23.71,
+    "streak": 4,
+    "max_dd": 9.05
+   },
+   "pick_15": {
+    "net": 256.99,
+    "usd_month": 123.74,
+    "max_dd": 45.71,
+    "usd_bet": 4.509
+   },
+   "pick_chg": {
+    "dropped": 68,
+    "dropped_net": 47.34,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 67,
+    "bets_week": 7.44,
+    "win": 0.746,
+    "usd_bet": 0.956,
+    "net": 64.04,
+    "usd_month": 30.83,
+    "streak": 3,
+    "max_dd": 11.99
+   },
+   "check_15": {
+    "net": 392.23,
+    "usd_month": 188.85,
+    "max_dd": 77.74,
+    "usd_bet": 6.129
+   },
+   "check_chg": {
+    "dropped": 64,
+    "dropped_net": 68.68,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 14,
+    "bets_week": 5.44,
+    "win": 0.571,
+    "usd_bet": 0.191,
+    "net": 2.67,
+    "usd_month": 4.5,
+    "streak": 3,
+    "max_dd": 7.31
+   },
+   "fwd_15": {
+    "net": 22.33,
+    "usd_month": 37.63,
+    "max_dd": 46.26,
+    "usd_bet": 1.595
+   },
+   "fwd_chg": {
+    "dropped": 18,
+    "dropped_net": 16.26,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 130,
+    "bets_week": 7.22,
+    "win": 0.738,
+    "usd_bet": 0.871,
+    "net": 113.29,
+    "usd_month": 27.27,
+    "streak": 4,
+    "max_dd": 11.99
+   },
+   "all_15": {
+    "net": 649.22,
+    "usd_month": 156.29,
+    "max_dd": 77.74,
+    "usd_bet": 5.365
+   },
+   "all_chg": {
+    "dropped": 132,
+    "dropped_net": 116.02,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "trend",
+   "name": "skip 24 h trend AGAINST our side",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 68,
+    "bets_week": 7.56,
+    "win": 0.662,
+    "usd_bet": 0.696,
+    "net": 47.34,
+    "usd_month": 22.79,
+    "streak": 4,
+    "max_dd": 9.6
+   },
+   "pick_15": {
+    "net": 266.25,
+    "usd_month": 128.19,
+    "max_dd": 59.85,
+    "usd_bet": 4.226
+   },
+   "pick_chg": {
+    "dropped": 63,
+    "dropped_net": 49.25,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 64,
+    "bets_week": 7.11,
+    "win": 0.766,
+    "usd_bet": 1.073,
+    "net": 68.68,
+    "usd_month": 33.07,
+    "streak": 2,
+    "max_dd": 4.78
+   },
+   "check_15": {
+    "net": 424.95,
+    "usd_month": 204.61,
+    "max_dd": 30.43,
+    "usd_bet": 6.64
+   },
+   "check_chg": {
+    "dropped": 67,
+    "dropped_net": 64.04,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 18,
+    "bets_week": 7.0,
+    "win": 0.722,
+    "usd_bet": 0.903,
+    "net": 16.26,
+    "usd_month": 27.4,
+    "streak": 1,
+    "max_dd": 2.97
+   },
+   "fwd_15": {
+    "net": 105.93,
+    "usd_month": 178.51,
+    "max_dd": 16.65,
+    "usd_bet": 5.885
+   },
+   "fwd_chg": {
+    "dropped": 14,
+    "dropped_net": 2.67,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 132,
+    "bets_week": 7.33,
+    "win": 0.712,
+    "usd_bet": 0.879,
+    "net": 116.02,
+    "usd_month": 27.93,
+    "streak": 4,
+    "max_dd": 9.6
+   },
+   "all_15": {
+    "net": 691.2,
+    "usd_month": 166.4,
+    "max_dd": 59.85,
+    "usd_bet": 5.443
+   },
+   "all_chg": {
+    "dropped": 130,
+    "dropped_net": 113.29,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "trend",
+   "name": "skip 5-day trend WITH our side",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 62,
+    "bets_week": 6.89,
+    "win": 0.71,
+    "usd_bet": 0.76,
+    "net": 47.11,
+    "usd_month": 22.68,
+    "streak": 5,
+    "max_dd": 11.16
+   },
+   "pick_15": {
+    "net": 267.91,
+    "usd_month": 128.99,
+    "max_dd": 67.59,
+    "usd_bet": 4.619
+   },
+   "pick_chg": {
+    "dropped": 69,
+    "dropped_net": 49.48,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 79,
+    "bets_week": 8.78,
+    "win": 0.696,
+    "usd_bet": 0.766,
+    "net": 60.55,
+    "usd_month": 29.15,
+    "streak": 5,
+    "max_dd": 14.18
+   },
+   "check_15": {
+    "net": 371.21,
+    "usd_month": 178.73,
+    "max_dd": 93.04,
+    "usd_bet": 4.759
+   },
+   "check_chg": {
+    "dropped": 52,
+    "dropped_net": 72.17,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 17,
+    "bets_week": 6.61,
+    "win": 0.529,
+    "usd_bet": 0.032,
+    "net": 0.54,
+    "usd_month": 0.91,
+    "streak": 5,
+    "max_dd": 12.15
+   },
+   "fwd_15": {
+    "net": 3.8,
+    "usd_month": 6.4,
+    "max_dd": 76.51,
+    "usd_bet": 0.224
+   },
+   "fwd_chg": {
+    "dropped": 15,
+    "dropped_net": 18.39,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 141,
+    "bets_week": 7.83,
+    "win": 0.702,
+    "usd_bet": 0.764,
+    "net": 107.66,
+    "usd_month": 25.92,
+    "streak": 5,
+    "max_dd": 14.18
+   },
+   "all_15": {
+    "net": 639.12,
+    "usd_month": 153.86,
+    "max_dd": 93.04,
+    "usd_bet": 4.699
+   },
+   "all_chg": {
+    "dropped": 121,
+    "dropped_net": 121.65,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "trend",
+   "name": "skip 5-day trend AGAINST our side",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 69,
+    "bets_week": 7.67,
+    "win": 0.681,
+    "usd_bet": 0.717,
+    "net": 49.48,
+    "usd_month": 23.82,
+    "streak": 2,
+    "max_dd": 6.04
+   },
+   "pick_15": {
+    "net": 255.33,
+    "usd_month": 122.94,
+    "max_dd": 42.3,
+    "usd_bet": 4.118
+   },
+   "pick_chg": {
+    "dropped": 62,
+    "dropped_net": 47.11,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 52,
+    "bets_week": 5.78,
+    "win": 0.846,
+    "usd_bet": 1.388,
+    "net": 72.17,
+    "usd_month": 34.75,
+    "streak": 3,
+    "max_dd": 6.68
+   },
+   "check_15": {
+    "net": 445.97,
+    "usd_month": 214.73,
+    "max_dd": 45.27,
+    "usd_bet": 8.919
+   },
+   "check_chg": {
+    "dropped": 79,
+    "dropped_net": 60.55,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 15,
+    "bets_week": 5.83,
+    "win": 0.8,
+    "usd_bet": 1.226,
+    "net": 18.39,
+    "usd_month": 30.99,
+    "streak": 1,
+    "max_dd": 2.67
+   },
+   "fwd_15": {
+    "net": 124.46,
+    "usd_month": 209.74,
+    "max_dd": 15.55,
+    "usd_bet": 8.297
+   },
+   "fwd_chg": {
+    "dropped": 17,
+    "dropped_net": 0.54,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 121,
+    "bets_week": 6.72,
+    "win": 0.752,
+    "usd_bet": 1.005,
+    "net": 121.65,
+    "usd_month": 29.29,
+    "streak": 3,
+    "max_dd": 6.68
+   },
+   "all_15": {
+    "net": 701.3,
+    "usd_month": 168.83,
+    "max_dd": 45.27,
+    "usd_bet": 6.262
+   },
+   "all_chg": {
+    "dropped": 141,
+    "dropped_net": 107.66,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "calendar",
+   "name": "skip day before/after US holiday",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 125,
+    "bets_week": 13.89,
+    "win": 0.696,
+    "usd_bet": 0.748,
+    "net": 93.44,
+    "usd_month": 44.99,
+    "streak": 4,
+    "max_dd": 12.18
+   },
+   "pick_15": {
+    "net": 501.99,
+    "usd_month": 241.7,
+    "max_dd": 66.72,
+    "usd_bet": 4.403
+   },
+   "pick_chg": {
+    "dropped": 6,
+    "dropped_net": 3.15,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 123,
+    "bets_week": 13.67,
+    "win": 0.764,
+    "usd_bet": 1.055,
+    "net": 129.72,
+    "usd_month": 62.46,
+    "streak": 5,
+    "max_dd": 15.09
+   },
+   "check_15": {
+    "net": 796.04,
+    "usd_month": 383.28,
+    "max_dd": 98.66,
+    "usd_bet": 6.634
+   },
+   "check_chg": {
+    "dropped": 8,
+    "dropped_net": 3.0,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 24,
+    "bets_week": 9.33,
+    "win": 0.667,
+    "usd_bet": 0.664,
+    "net": 15.93,
+    "usd_month": 26.84,
+    "streak": 3,
+    "max_dd": 7.0
+   },
+   "fwd_15": {
+    "net": 107.12,
+    "usd_month": 180.52,
+    "max_dd": 45.88,
+    "usd_bet": 4.463
+   },
+   "fwd_chg": {
+    "dropped": 8,
+    "dropped_net": 3.0,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 248,
+    "bets_week": 13.78,
+    "win": 0.73,
+    "usd_bet": 0.9,
+    "net": 223.16,
+    "usd_month": 53.72,
+    "streak": 5,
+    "max_dd": 15.09
+   },
+   "all_15": {
+    "net": 1298.04,
+    "usd_month": 312.49,
+    "max_dd": 98.66,
+    "usd_bet": 5.547
+   },
+   "all_chg": {
+    "dropped": 14,
+    "dropped_net": 6.15,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "calendar",
+   "name": "skip first/last trading day of month",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 119,
+    "bets_week": 13.22,
+    "win": 0.697,
+    "usd_bet": 0.753,
+    "net": 89.6,
+    "usd_month": 43.14,
+    "streak": 4,
+    "max_dd": 9.95
+   },
+   "pick_15": {
+    "net": 497.62,
+    "usd_month": 239.6,
+    "max_dd": 59.89,
+    "usd_bet": 4.565
+   },
+   "pick_chg": {
+    "dropped": 12,
+    "dropped_net": 6.99,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 116,
+    "bets_week": 12.89,
+    "win": 0.767,
+    "usd_bet": 1.074,
+    "net": 124.58,
+    "usd_month": 59.98,
+    "streak": 5,
+    "max_dd": 15.09
+   },
+   "check_15": {
+    "net": 762.09,
+    "usd_month": 366.93,
+    "max_dd": 98.66,
+    "usd_bet": 6.744
+   },
+   "check_chg": {
+    "dropped": 15,
+    "dropped_net": 8.14,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 23,
+    "bets_week": 8.94,
+    "win": 0.696,
+    "usd_bet": 0.791,
+    "net": 18.19,
+    "usd_month": 30.65,
+    "streak": 3,
+    "max_dd": 7.0
+   },
+   "fwd_15": {
+    "net": 123.12,
+    "usd_month": 207.48,
+    "max_dd": 45.88,
+    "usd_bet": 5.353
+   },
+   "fwd_chg": {
+    "dropped": 9,
+    "dropped_net": 0.74,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 235,
+    "bets_week": 13.06,
+    "win": 0.732,
+    "usd_bet": 0.911,
+    "net": 214.18,
+    "usd_month": 51.56,
+    "streak": 5,
+    "max_dd": 15.09
+   },
+   "all_15": {
+    "net": 1259.72,
+    "usd_month": 303.26,
+    "max_dd": 98.66,
+    "usd_bet": 5.674
+   },
+   "all_chg": {
+    "dropped": 27,
+    "dropped_net": 15.13,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "calendar",
+   "name": "skip bond-only holidays",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 131,
+    "bets_week": 14.56,
+    "win": 0.695,
+    "usd_bet": 0.737,
+    "net": 96.59,
+    "usd_month": 46.51,
+    "streak": 4,
+    "max_dd": 12.18
+   },
+   "pick_15": {
+    "net": 523.24,
+    "usd_month": 251.93,
+    "max_dd": 66.72,
+    "usd_bet": 4.36
+   },
+   "pick_chg": {
+    "dropped": 0,
+    "dropped_net": 0,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 125,
+    "bets_week": 13.89,
+    "win": 0.752,
+    "usd_bet": 1.0,
+    "net": 125.0,
+    "usd_month": 60.19,
+    "streak": 5,
+    "max_dd": 15.09
+   },
+   "check_15": {
+    "net": 769.32,
+    "usd_month": 370.42,
+    "max_dd": 98.66,
+    "usd_bet": 6.306
+   },
+   "check_chg": {
+    "dropped": 6,
+    "dropped_net": 7.72,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 32,
+    "bets_week": 12.44,
+    "win": 0.656,
+    "usd_bet": 0.592,
+    "net": 18.93,
+    "usd_month": 31.9,
+    "streak": 3,
+    "max_dd": 7.27
+   },
+   "fwd_15": {
+    "net": 128.26,
+    "usd_month": 216.14,
+    "max_dd": 46.15,
+    "usd_bet": 4.008
+   },
+   "fwd_chg": {
+    "dropped": 0,
+    "dropped_net": 0,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 256,
+    "bets_week": 14.22,
+    "win": 0.723,
+    "usd_bet": 0.866,
+    "net": 221.59,
+    "usd_month": 53.35,
+    "streak": 5,
+    "max_dd": 15.09
+   },
+   "all_15": {
+    "net": 1292.56,
+    "usd_month": 311.17,
+    "max_dd": 98.66,
+    "usd_bet": 5.341
+   },
+   "all_chg": {
+    "dropped": 6,
+    "dropped_net": 7.72,
+    "added": 0,
+    "added_net": 0
+   }
+  },
+  {
+   "family": "pair",
+   "name": "only the cheaper of gold/silver 16:45",
+   "legs": [
+    "g5",
+    "g17",
+    "s17"
+   ],
+   "pick": {
+    "bets": 87,
+    "bets_week": 9.67,
+    "win": 0.69,
+    "usd_bet": 0.763,
+    "net": 66.41,
+    "usd_month": 31.98,
+    "streak": 5,
+    "max_dd": 11.66
+   },
+   "pick_15": {
+    "net": 288.56,
+    "usd_month": 138.94,
+    "max_dd": 61.31,
+    "usd_bet": 3.435
+   },
+   "pick_chg": {
+    "dropped": 44,
+    "dropped_net": 30.18,
+    "added": 0,
+    "added_net": 0
+   },
+   "check": {
+    "bets": 88,
+    "bets_week": 9.78,
+    "win": 0.739,
+    "usd_bet": 0.999,
+    "net": 87.87,
+    "usd_month": 42.31,
+    "streak": 3,
+    "max_dd": 10.45
+   },
+   "check_15": {
+    "net": 532.04,
+    "usd_month": 256.17,
+    "max_dd": 66.98,
+    "usd_bet": 6.187
+   },
+   "check_chg": {
+    "dropped": 43,
+    "dropped_net": 44.85,
+    "added": 0,
+    "added_net": 0
+   },
+   "fwd": {
+    "bets": 22,
+    "bets_week": 8.56,
+    "win": 0.636,
+    "usd_bet": 0.607,
+    "net": 13.35,
+    "usd_month": 22.5,
+    "streak": 2,
+    "max_dd": 4.84
+   },
+   "fwd_15": {
+    "net": 91.13,
+    "usd_month": 153.57,
+    "max_dd": 30.97,
+    "usd_bet": 4.142
+   },
+   "fwd_chg": {
+    "dropped": 10,
+    "dropped_net": 5.58,
+    "added": 0,
+    "added_net": 0
+   },
+   "all": {
+    "bets": 175,
+    "bets_week": 9.72,
+    "win": 0.714,
+    "usd_bet": 0.882,
+    "net": 154.28,
+    "usd_month": 37.14,
+    "streak": 5,
+    "max_dd": 11.66
+   },
+   "all_15": {
+    "net": 820.6,
+    "usd_month": 197.55,
+    "max_dd": 66.98,
+    "usd_bet": 4.827
+   },
+   "all_chg": {
+    "dropped": 87,
+    "dropped_net": 75.03,
+    "added": 0,
+    "added_net": 0
+   }
+  }
+ ],
+ "n_variants": 66
+}
