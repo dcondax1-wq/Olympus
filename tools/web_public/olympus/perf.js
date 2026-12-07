@@ -103,6 +103,12 @@
       try { o.io.unobserve(el); } catch (e) {  }
     };
   }
+  var watched = (typeof WeakSet === 'function') ? new WeakSet() : null;
+  function watch(el) {
+    if (!watched || watched.has(el) || typeof w.IntersectionObserver !== 'function') return;
+    watched.add(el);
+    var off = visible(el, function (v, e) { if (e && !el.isConnected) { off(); watched.delete(el); if (seen) seen.delete(el); } });
+  }
   var raf0 = (w.requestAnimationFrame || function (f) { return setTimeout(function () { f(now()); }, 16); }).bind(w);
   var loop = [], running = false, inTick = false, again = false, frames = 0, last = 0, gaps = [], gapSum = 0, upSince = 0;
   function hidden() { return d.hidden === true || d.visibilityState === 'hidden'; }
@@ -160,9 +166,9 @@
   function raf(fn, o) {
     if (typeof fn !== 'function') return function () {};
     o = o || {};
-    var s = { fn: fn, el: o.el || null, gap: o.fps ? 1000 / o.fps : 0, always: !!o.always, last: 0, dead: false, unvis: null };
-    s.stop = function () { if (s.dead) return; s.dead = true; var i = loop.indexOf(s); if (i >= 0) loop.splice(i, 1); if (s.unvis) s.unvis(); };
-    if (s.el) s.unvis = visible(s.el, function () {  });
+    var s = { fn: fn, el: o.el || null, gap: o.fps ? 1000 / o.fps : 0, always: !!o.always, last: 0, dead: false };
+    s.stop = function () { if (s.dead) return; s.dead = true; var i = loop.indexOf(s); if (i >= 0) loop.splice(i, 1); };
+    if (s.el) watch(s.el);
     loop.push(s);
     wake();
     return s.stop;
