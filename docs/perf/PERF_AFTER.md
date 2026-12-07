@@ -101,8 +101,8 @@ for like):
 
 | nq/live.html | fps idle | fps scroll | GPU ms/s idle | page CPU ms/s idle |
 |---|---|---|---|---|
-| lite: base -> land-x + p3 | 60 -> 60 | 63 -> 60 | 426 -> 348 (-18%) | 26 -> 26 |
-| full: base -> land-x (no p3 change on full) | 60 -> 61 | 61 -> 54 (one run) | 406-559 -> 681 (the coin; lead's btn3d.css fix) | 28 -> 34 |
+| lite: base -> land-x + p3 | 60 -> 60 | 63 -> 62 | 426 -> 315 (-26%) | 26 -> 29 |
+| full: base -> land-x (no p3 change on full; one land-x run stayed full) | 60 -> 61 | 62 -> 54 | 390-559 -> 681 (the coin: the lead's btn3d.css fix) | 28 -> 34 |
 
 One hot lite run hit a machine hiccup (22 fps, with *less* GPU than the others, 348). It is left out of the medians above and kept in
 `scratchpad/exp/live_fix.jsonl`.
