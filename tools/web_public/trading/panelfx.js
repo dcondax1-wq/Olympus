@@ -1,5 +1,5 @@
 /* PANEL FX (day-a11y 2026-11-20, owner: "It needs some 3D, it needs some effects"): one small effects layer for Trading, Business and Planner.
- *   <script src="../trading/panelfx.js?v=3" data-look="night" data-burst="1" defer></script>   (it adds panelfx.css itself, after the paint)
+ *   <script src="../trading/panelfx.js?v=4" data-look="night" data-burst="1" defer></script>   (it adds panelfx.css itself, after the paint)
  * What it adds, all AFTER the page has painted (first paint unchanged, nothing changes size: no layout shift):
  *   aurora    a soft particle aurora behind the cards (2D canvas, fixed, 1/3 resolution, ~24 fps, pauses in a hidden tab) once the page has loaded
  *             and the phone is idle; reduced motion / Save-Data / a slow line / small memory = one still frame
@@ -158,5 +158,5 @@
   later(start);
   // day-olyfx 2026-12-07: the shared MOTION3D kit (olympus/motion3d.js: cards, bars, system log) on the panelfx pages, after load
   W.addEventListener('load', function () { setTimeout(function () { if (W.OlyM3 || D.querySelector('script[src*="olympus/motion3d.js"]') || !me || !me.src) return;
-    var s = D.createElement('script'); s.src = me.src.replace(/trading\/panelfx\.js[^\/]*$/, 'olympus/motion3d.js?v=1'); s.setAttribute('data-ox', 'noamb'); D.body.appendChild(s); }, 450); });
+    var s = D.createElement('script'); s.src = me.src.replace(/trading\/panelfx\.js[^\/]*$/, 'olympus/motion3d.js?v=2'); s.setAttribute('data-ox', 'noamb'); D.body.appendChild(s); }, 450); });
 })();

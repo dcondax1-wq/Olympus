@@ -318,6 +318,13 @@
     if (!ages || !A) { ages = lightAges(home, t); A = lightAccounts(home); }
     var pc = obj(obj(home.live).pc), board = obj(home.board);
     var running = typeof pc.running === 'boolean' ? pc.running : typeof board.running === 'boolean' ? board.running : null;
+    /* ONE armed rule (olyfx 2026-12-07, = nq/nqnav.js armedOf, nq/acctcore.js botsOf): the PC post's "ar" (per account [on, armed],
+       laid in by pc_feed.js overlayHome as live.ar); armed = on AND armed AND the bot not stopped; the hidden paper bot never. N.armed counts EVERY account
+       in "ar" (the Rapids too, whose balance rows a post may cut), so Home, the NQ pill and Live say the same number; no "ar" = the badge */
+    var AR = obj(obj(home.live).ar), stopped = running === false;
+    var armedK = function (k) { var v = AR[k]; return k && !/blitz/i.test(String(k)) && v instanceof Array && v.length >= 2 ? !!(v[0] && v[1] && !stopped) : null; };
+    var arKeys = Object.keys(AR).filter(function (k) { return armedK(k) !== null; });
+    var armedN = arKeys.length ? { n: arKeys.filter(function (k) { return armedK(k); }).length, of: arKeys.length } : null;
     var accts = [], today = 0;
     ['lit', 'atlas'].forEach(function (k) {
       var a = A[k]; if (!a || !a.has) return;
@@ -335,8 +342,9 @@
         goal: pl ? pl.goal : null, toGoal: pl ? pl.toGoal : null,
         toAsk: funded ? coachNeed(a, board[k]) : null, askAt: funded ? num(fd.ask_at_balance) : null, today: num(a.today) || 0,
         armed: obj(board[k]).badge ? String(obj(board[k]).badge).toUpperCase() === 'LIVE' : null });   // night-seedata: badge LIVE = armed by the owner
+      if (armedK(k) !== null) cards[cards.length - 1].armed = armedK(k);   // olyfx: the post's "ar" wins over the badge (the one armed rule)
     });
-    if (T && T.extraOf) { try { T.extraOf(home).forEach(function (a) { cards.push({ key: a.key, name: a.name, size: a.size, kind: a.kind, balance: num(a.balance), room: num(a.room), mll: num(a.mll), toPass: num(a.toTarget), toAsk: null, askAt: null, today: num(a.today) || 0 }); today += num(a.today) || 0; }); } catch (e) { /* the two bots' rows stay */ } }
+    if (T && T.extraOf) { try { T.extraOf(home).forEach(function (a) { cards.push({ key: a.key, name: a.name, size: a.size, kind: a.kind, balance: num(a.balance), room: num(a.room), mll: num(a.mll), toPass: num(a.toTarget), toAsk: null, askAt: null, today: num(a.today) || 0, armed: armedK(a.key) !== null ? armedK(a.key) : armedK(a.id) }); today += num(a.today) || 0; }); } catch (e) { /* the two bots' rows stay */ } }
     var open = [];   // olympus2: the open trade(s) from the board cards (engine/live_board.py position: side, qty, entry, stop, target, unrealized_usd)
     ['lit', 'atlas'].forEach(function (k) {
       var ps = obj(obj(board[k]).position); if (!(num(ps.entry_t) > 0)) return;
@@ -355,7 +363,7 @@
         break;
       }
     });
-    return { t: t, pcT: ages.pc.t, pcAge: ages.pc.age, cloudAge: ages.cloud ? ages.cloud.age : null, running: running, accts: accts, cards: cards, open: open, today: today, win: nextWindow(home, t), truth: !!T, has: true };
+    return { t: t, pcT: ages.pc.t, pcAge: ages.pc.age, cloudAge: ages.cloud ? ages.cloud.age : null, running: running, accts: accts, cards: cards, armed: armedN, open: open, today: today, win: nextWindow(home, t), truth: !!T, has: true };
   }
   /* one fact of the grid: a label, the number, one small line; a tap opens the app that holds the detail */
   function fact(box, label, value, sub, cls, to, key) {
@@ -527,6 +535,7 @@
     for (k in h) out[k] = h[k];
     out.live = {}; for (k in lv) out.live[k] = lv[k];
     out.live.pc = pc; if (live.pc_verdict) out.live.pc_verdict = live.pc_verdict;
+    if (live.ar && typeof live.ar === 'object') out.live.ar = live.ar;   // olyfx: the one armed field
     if (live.board && !live.board.error) out.board = live.board;
     return out;
   }
@@ -599,7 +608,7 @@
         drawNow(N, fromPc ? 'pc' : 'live');
         drawHubs(N, true);
         drawQuick();
-        var keep = { pcT: N.pcT, pcAge: N.pcAge, running: N.running, accts: N.accts, cards: N.cards, today: N.today };
+        var keep = { pcT: N.pcT, pcAge: N.pcAge, running: N.running, accts: N.accts, cards: N.cards, armed: N.armed, today: N.today };
         lsSet(LS_NOW, { saved: nowS(), N: keep });
         S.nowDone = true;
       };
@@ -942,6 +951,6 @@
     if (ON_PC && w.setInterval) w.setInterval(function () { if (d.visibilityState !== 'hidden') loadNow(); }, LIVE_EVERY_MS);
   }
 
-  w.GATE = { ready: function () { return S.nowDone; }, state: S, hrefOf: hrefOf, base: base, openAZ: openAZ, closeAZ: closeAZ, pins: pinIds };
+  w.GATE = { ready: function () { return S.nowDone; }, state: S, hrefOf: hrefOf, base: base, openAZ: openAZ, closeAZ: closeAZ, pins: pinIds, summarize: summarize };   // olyfx: summarize for the one-armed-rule test
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot); else boot();
 })();

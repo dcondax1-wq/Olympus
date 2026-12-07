@@ -67,12 +67,16 @@
     return Math.round(s / 86400) + 'd';
   }
   var NAMES = { lit: 'Zlarior 50K', atlas: 'ATLAS 25K', rapid: 'Rapid EOD 25K', rapid2: 'Rapid EOD 25K #2', rapid3: 'Rapid EOD 25K #3', b25k_2: 'Zlarior 25K #2', of: 'POSEIDON · order flow' };   // engine/brain_glance ids
+  // ONE armed rule for every screen (olyfx 2026-12-07; the pill said 6, Home 2, Live 0 of 4 on the same post): the PC post's "ar" block
+  // (tools/pc_report.armed_core: per account id [on, armed] from engine/brain_glance's live-gate rule). Armed = on AND armed AND the
+  // PC bot is not stopped (pc.running false). The hidden paper bot never counts. nq/acctcore.js botsOf and gate/gate.js summarize read the same.
   function armedOf(lite) {
     var ar = lite && lite.ar, out = [];
     if (!ar || typeof ar !== 'object') return null;
+    var stopped = !!(lite.pc && lite.pc.running === false);
     for (var k in ar) {
       if (!Object.prototype.hasOwnProperty.call(ar, k) || /blitz/i.test(k)) continue;   // BLITZ is hidden (paper)
-      var v = ar[k]; if (v && v[1]) out.push(NAMES[k] || String(k).replace(/_/g, ' ').toUpperCase().slice(0, 14));
+      var v = ar[k]; if (v && v[0] && v[1] && !stopped) out.push(NAMES[k] || String(k).replace(/_/g, ' ').toUpperCase().slice(0, 14));
     }
     return out;
   }
@@ -99,7 +103,8 @@
     if (!lite || !isFinite(+lite.t)) return;
     if (S.lite && +lite.t < S.lite.t) return;
     if (S.lite && +lite.t === S.lite.t && saved) return;
-    S.lite = { t: +lite.t, ar: lite.ar || null, pc_verdict: lite.pc_verdict ? { label: lite.pc_verdict.label } : null,
+    S.lite = { t: +lite.t, ar: lite.ar || null, pc: lite.pc && typeof lite.pc.running === 'boolean' ? { running: lite.pc.running } : null,
+      pc_verdict: lite.pc_verdict ? { label: lite.pc_verdict.label } : null,
       reporter: lite.reporter ? { t: lite.reporter.t, server: lite.reporter.server } : null };
     S.cached = !!saved; if (!saved) ls(LS_PC, S.lite);
   }
@@ -298,7 +303,7 @@
   // ---------- start ----------
   function css() {
     if (d.querySelector('link[data-nqnav]')) return;
-    var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = base + 'nqnav.css?v=4'; l.setAttribute('data-nqnav', ''); d.head.appendChild(l);
+    var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = base + 'nqnav.css?v=5'; l.setAttribute('data-nqnav', ''); d.head.appendChild(l);
   }
   // find-site-pill 2026-12-02: the floating PC pill sat over the cards' numbers (Accounts' ROOM LEFT) while reading. It slides away while
   // the page scrolls down and comes back on any scroll up, near the top, or at the very end (the usual phone toolbar); wide screens keep it
@@ -323,6 +328,11 @@
     }
     w.addEventListener('scroll', function () { sy = w.scrollY || 0; if (!ticking) { ticking = true; (w.requestAnimationFrame || setTimeout)(upd); } }, { passive: true });
   }
+  // olyfx 2026-12-07 (owner, live data: the PC pill, the round Ask button and the grid button sat on the account cards' "$X to pass" /
+  // "$1,847 room"): on a phone / tablet the floaters live in ONE opaque rail right above the dock (nqnav.css .nqn-rail: Ask left, the
+  // pill in the middle, the grid / Home seat right). Page content scrolls under the rail as it does under the dock, so a floater never
+  // sits on readable text; the page's bottom padding keeps its last line above both. No measuring, no timer.
+  function rail() { var r = el('div', 'nqn-rail'); r.setAttribute('aria-hidden', 'true'); return r; }
   function start() {
     var html = d.documentElement;
     css();
@@ -337,6 +347,7 @@
       d.body.appendChild(buildDock());
       var f = makePill(); f.classList.add('nqn-float'); d.body.appendChild(f);
       hideOnScroll(f);
+      d.body.appendChild(rail());
       setupPTR();
     }
     [].forEach.call(d.querySelectorAll('[data-nq-pc-pill]'), function (slot) { slot.appendChild(makePill()); });

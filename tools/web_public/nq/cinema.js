@@ -376,7 +376,7 @@
     function size() {
       W = box.clientWidth; H = box.clientHeight; if (!W || !H) return;
       r.setPixelRatio(DPR); r.setSize(W, H, false); cam.aspect = W / H; cam.fov = W / H > 1.2 ? 46 : 56; cam.updateProjectionMatrix(); aim(); if (S.focus < 0 && !S.zoom) fly(-1);
-      tags.forEach(function (o) { o.el._w = 0; }); towers.forEach(function (o) { o.name._w = o.bal._w = o.goal._w = 0; });
+      tags.forEach(function (o) { o.el._w = o.el._h = 0; }); tBox = null; towers.forEach(function (o) { o.name._w = o.bal._w = o.goal._w = 0; });
       kick();
     }
     size(); if (window.ResizeObserver) new ResizeObserver(size).observe(box); else addEventListener('resize', size);
@@ -395,11 +395,30 @@
     });
     addEventListener('pointercancel', function () { dn = null; });
     var v = new T.Vector3();
-    function place(e, p, ox, oy) {
+    // olyfx 2026-12-07 (owner-visible bug): a price chip (TARGET / ENTRY / STOP / NQ now) never sits on the trade card's numbers: where it
+    // would, it flips up above the card's top edge. The card's box is read once per size / card change (no layout read per frame).
+    var tCard = q('#cineTrade'), tBox = null;
+    if (tCard && window.ResizeObserver) new ResizeObserver(function () { tBox = null; kick(); }).observe(tCard);
+    function cardBox() {
+      if (tBox === null) tBox = tCard && tCard.offsetHeight && tCard.offsetParent ? { l: tCard.offsetLeft, r: tCard.offsetLeft + tCard.offsetWidth, t: tCard.offsetTop - 6 } : false;
+      return S.zoom ? false : tBox;
+    }
+    function place(e, p, ox, oy, chip) {
       v.copy(p).project(cam);
       if (v.z > 1 || v.x < -1.3 || v.x > 1.3) { e.style.transform = 'translate(-9999px,0)'; return; }
       var x = (v.x * 0.5 + 0.5) * W + ox, y = (-v.y * 0.5 + 0.5) * H + oy, w = e._w || (e._w = e.offsetWidth);
-      e.style.transform = 'translate(' + Math.max(10, Math.min(W - 10 - w, x)).toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+      x = Math.max(10, Math.min(W - 10 - w, x));
+      if (chip) { var cb = cardBox(), h = e._h || (e._h = e.offsetHeight); if (cb && x < cb.r && x + w > cb.l && y + h > cb.t) y = cb.t - h; return { e: e, x: x, y: y, w: w, h: h }; }
+      e.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+    }
+    function chips() {   // olyfx: the price chips never cover each other either: bottom one first, a chip that would overlap the one below steps up
+      var cs = [];
+      tags.forEach(function (o) { var c = place(o.el, o.p, o.ox, o.oy, 1); if (c) cs.push(c); });
+      cs.sort(function (a, b) { return b.y - a.y; });
+      for (var n = 0; n < 2; n++) for (var i = 1; i < cs.length; i++) for (var j = 0; j < i; j++) {
+        var a = cs[i], b = cs[j]; if (a.x < b.x + b.w && a.x + a.w > b.x && a.y + a.h > b.y - 3 && a.y < b.y + b.h) a.y = b.y - 3 - a.h;
+      }
+      cs.forEach(function (c) { c.e.style.transform = 'translate(' + c.x.toFixed(1) + 'px,' + c.y.toFixed(1) + 'px)'; });
     }
     var last = performance.now(), fpsN = 0, fpsT = last, settle = 0, orbit = new T.Vector3(), lastDraw = 0, calm = false;
     // day-olyperf: once the intro is over and nothing flies, the ambient drift draws at 30 fps (same look, half the GPU work)
@@ -427,7 +446,7 @@
         tw.top.material.opacity = S.focus === i ? 1 : S.focus < 0 ? 0.85 : 0.3;
       });
       r.render(scene3, cam);
-      tags.forEach(function (o) { place(o.el, o.p, o.ox, o.oy); });
+      chips();
       var hv = new T.Vector3();
       towers.forEach(function (tw, i) {
         var on = S.focus === i;

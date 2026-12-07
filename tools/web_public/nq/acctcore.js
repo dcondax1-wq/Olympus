@@ -104,12 +104,17 @@ export function botsOf(card, ids, lite, glance) {
   const ar = isObj(lite) && isObj(lite.ar) ? lite.ar : {};
   const gl = arr(isObj(glance) ? glance.bots : null).filter(isObj);
   const gid = ids.includes('mffu50k_eval') || ids.includes('lit') ? 'lit' : ids.includes('atlas') || ids.includes('acct_b') ? 'atlas' : ids[0];
+  // ONE armed rule (olyfx 2026-12-07, = nq/nqnav.js armedOf, gate/gate.js summarize): the post's "ar" [on, armed] per account; armed = on AND
+  // armed AND the PC bot not stopped. "ar" rides EVERY core post, so it counts even when this account's balance rows were cut from the post
+  // (before: such a card said "not reported" and Live read 0 of 4 / 2 of 6 while the PC had 6 armed)
+  const stopped = isObj(lite) && isObj(lite.pc) && lite.pc.running === false;
   const st = () => {
-    const a = arr(ar[gid]); if (a.length >= 2) return a[1] ? 'armed' : a[0] ? 'on' : 'off';
-    const g = gl.find((b) => b.id === gid); if (g) return g.armed ? 'armed' : g.on ? 'on' : 'off';
+    const a = arr(ar[gid]); if (a.length >= 2) return a[0] && a[1] && !stopped ? 'armed' : a[0] && !stopped ? 'on' : 'off';
+    if (!card.has) return 'unknown';
+    const g = gl.find((b) => b.id === gid); if (g) return g.armed && g.on && !stopped ? 'armed' : g.on && !stopped ? 'on' : 'off';
     return 'unknown';
   };
-  const s = card.has ? st() : 'unknown';
+  const s = st();
   const names = gid === 'atlas' ? ['ATLAS'] : isRapid(card, ids) ? ['LIT', 'ATLAS'] : ['LIT'];
   const out = names.map((n) => ({ name: n, state: s }));
   if (card.stage !== 'Funded' && !(globalThis.OLY_HIDDEN ? globalThis.OLY_HIDDEN.has('blitz') : typeof document !== 'undefined')) out.push({ name: 'BLITZ', state: 'paper' });   // fix-blitzpublic 2026-12-03: hidden (nothing said = hidden)
@@ -336,6 +341,12 @@ export function payoutEta(key, acct, biz, payday) {
 }
 
 /** the strip on top: today's $ over every account the PC reported, the room left in all, how many accounts are live */
+/** ONE armed count for the Accounts screen (olyfx 2026-12-07): accounts whose bot botsOf calls 'armed' (the post's "ar" [on, armed] and
+ *  the PC bot not stopped: the PC pill's and Live's rule). The hidden paper bot is never an account card, so it never counts. */
+export function armedCount(cards) {
+  const c = arr(cards).filter(isObj);
+  return { n: c.filter((x) => arr(x.bots).some((b) => isObj(b) && b.state === 'armed')).length, of: c.length };
+}
 export function totals(cards) {
   const live = arr(cards).filter((c) => isObj(c) && c.has);
   // day-nttruth: a card whose NinjaTrader row is fresh counts NinjaTrader's today $ (ntToday, set by the page from nqdesk.ntTruth)
