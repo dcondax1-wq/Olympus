@@ -179,6 +179,18 @@ def main() -> int:
             res2 = json.load(open(os.path.join(od, "ofcands_result.json")))
             check("c. a changed day recomputes it + its next files only, and still == a full run", r4.get("computed") == 1 + K.LEAD
                   and not same_cands(res2, full2) and res2["S"] == json.loads(json.dumps(full2["S"])), (r4, same_cands(res2, full2)))
+            write_days(dd, "2026-01-04", "2026-04-30", seed=79, only=("2026-03-31",))   # changed again: a stop right after it
+            os.utime(os.path.join(dd, "2026-03-31", "of", "NQ_bars5m.csv.gz"), (sat + 2999, sat + 2999))
+            K.CHUNK = 1
+            K.time = types.SimpleNamespace(time=Clock(3.0).time)
+            rp = K.pc_nightly(td, now=sat + 200, budget_s=5.5)              # computes 2026-03-31 only, then stops
+            K.time, K.CHUNK = keep_time, 7
+            rq = K.pc_nightly(td, now=sat + 210)
+            full3 = K.run(dd, os.path.join(td, "data", "VIX_1d.csv"))
+            res3 = json.load(open(os.path.join(od, "ofcands_result.json")))
+            check("c. a stop part-way keeps the changed day's neighbours 'to do': the next kick finishes them (== a full run)",
+                  rp.get("partial") and rp.get("done") == 1 and rq.get("computed") == K.LEAD and not same_cands(res3, full3)
+                  and res3["S"] == json.loads(json.dumps(full3["S"])), (rp, rq))
             sp = os.path.join(od, "ofcands_state.json")
             st = json.load(open(sp))
             json.dump({**st, "spent": K.NIGHT_S, "complete": False}, open(sp, "w"))

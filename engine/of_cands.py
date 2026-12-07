@@ -243,18 +243,21 @@ def pc_nightly(root: str = ROOT, now: float | None = None, out_dir: str | None =
         cache["days"] = {d: e for d, e in cache.get("days", {}).items() if d in sig}       # a deleted day file leaves the cache
         cache["sig"] = {d: v for d, v in cache.get("sig", {}).items() if d in sig}
         files = sorted(sig)
-        dirty = [d for d in files if cache["sig"].get(d) != sig[d] or d not in cache["days"]]
+        pending = [d for d in files if d in cache["sig"] and cache["sig"][d] is None]    # left by a run that stopped part-way
+        dirty = [d for d in files if d not in pending and (cache["sig"].get(d) != sig[d] or d not in cache["days"])]
         tp = os.path.join(od, "ofcands_tiny.json")
-        if not dirty and st.get("complete") and st.get("files") == fsig and os.path.exists(tp):
+        if not dirty and not pending and st.get("complete") and st.get("files") == fsig and os.path.exists(tp):
             return {"ran": False, "why": "nothing new"}
         if spent >= NIGHT_S:
             return {"ran": False, "why": "tonight's budget is used: resumes tomorrow night"}
         if min(float(budget_s), NIGHT_S - spent) < 5:
             return {"ran": False, "why": "no time left before 02:00 ET"}
-        todo = set(dirty)
+        todo = set(dirty) | set(pending)
         for d in dirty:                                # a changed day moves the next sessions' levels / overnight / 18:00 open
             i = files.index(d)
             todo.update(files[i + 1:i + 1 + LEAD])
+        for d in todo:                                 # stays "to do" in the saved cache until computed (a stop part-way keeps them)
+            cache["sig"][d] = None
         cache["_now_sig"] = sig
         deadline = t_start + max(0.0, min(float(budget_s), NIGHT_S - spent))
         vix = T.load_vix(vix_csv or os.path.join(root, "data", "VIX_1d.csv"))
