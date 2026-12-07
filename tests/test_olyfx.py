@@ -53,7 +53,15 @@ def static():
     check("a. tiers + reduced motion: js reads OlyPerf.tier / prefers-reduced-motion / oly.fx; css has ox-lite, ox-off, @media reduce, ox-hidden",
           all(x in js for x in ("OlyPerf", "prefers-reduced-motion: reduce", "oly.fx", "visibilitychange", "IntersectionObserver"))
           and all(x in css for x in ("html.ox-lite", "html.ox-off", "@media (prefers-reduced-motion: reduce)", "html.ox-hidden")))
-    check("a. one shared loop: OlyPerf.raf when the page has it, else ONE requestAnimationFrame chain", "P.raf(tick)" in js and js.count("requestAnimationFrame(") <= 2)
+    check("a. one shared loop: OlyPerf.raf when the page has it, else ONE requestAnimationFrame chain", "P.raf(tick)" in js and js.count("requestAnimationFrame(") <= 3)
+    # lag hotfix 2026-12-07 (PERF: Market globe 42 / 31 fps, map scroll 14-24 fps, Live 47): every widget loop rides OlyPerf.raf(fn, {el: host}),
+    # else IO-gated timer-paced rAF; no loop at all with nothing real to move; no hologram / lean / press on a card taller than 0.6 x the screen
+    check("a. lag: widget loops on OlyPerf.raf(fn, {el: host, fps}) (IO + rAF fallback, lite <= 30 fps); the globe / a calm net run no loop",
+          "{ el: host, fps: cap }" in js and "T === 'full' ? 60 : 30" in js and "function () { return nRead > 0; }" in js and "if (!B.live && !pulses.length) { draw(); return; }" in js
+          and js.count("= job(") <= 2)
+    check("a. lag: tall cards (> 0.6 screen) get no hologram / lean / press; a touch leans only when held (a scroll never moves a card); "
+          "the svg dot breathes 4 times on view, not forever", "function tall(c, h)" in js and "ev.pointerType !== 'touch'" in js and "if (big && tall(t)) return;" in js
+          and "html.ox-full .ox-in .ox-dot .ox-dotp { animation: ox-dotp 2.2s ease-in-out 4; }" in css)
     check("a. ASCENSION: no random thinking (no Math.random fire in the brain loop; the header stream needs a PC post)",
           "Math.random() < 0.02" not in js and "var L = post(); if (!L) return;" in js)
     miss = []
@@ -202,6 +210,19 @@ def browser():
                 const a = OlyM3.stats().rafs; await new Promise((r) => setTimeout(r, 1200)); const b = OlyM3.stats();
                 return { loop: b.loop, frames: b.rafs - a, hidden: document.documentElement.classList.contains('ox-hidden') }; }"""))["act"]
             check("b. hidden page: the shared loop stops, no frame while hidden (html.ox-hidden pauses the css)", not hid["loop"] and hid["frames"] <= 1 and hid["hidden"], hid)
+            # lag hotfix: the globe turns on screen (it has a read), asks no frame once scrolled off; a tall card gets no hologram
+            gl = run(br, "nq/market.html", wait=2500, act=lambda pg: pg.evaluate("""async () => {
+                const w = (ms) => new Promise((r) => setTimeout(r, ms)); const g = document.querySelector('.ox-globe');
+                const a = OlyM3.stats().hostFrames; await w(1500); const on = OlyM3.stats().hostFrames - a;
+                window.scrollTo(0, document.scrollingElement.scrollHeight); await w(700); const b = OlyM3.stats().hostFrames; await w(1500);
+                return { on, off: OlyM3.stats().hostFrames - b, read: g && g.getAttribute('data-state'), inview: g && g.classList.contains('ox-in') }; }"""))["act"]
+            check("b. lag: the market globe draws on screen (with a read), no frame once it is off screen", gl["off"] == 0 and (gl["on"] >= 3 or gl["read"] != "live") and not gl["inview"], gl)
+            ho = run(br, "nq/live.html", wait=1500, act=lambda pg: pg.evaluate("""async () => {
+                const m = document.querySelector('main') || document.body, big = document.createElement('section'), small = document.createElement('div');
+                big.className = 'm3-card'; big.style.cssText = 'height:1400px;border-radius:12px;background:#111'; small.className = 'm3-card'; small.style.cssText = 'height:120px;border-radius:12px;background:#111';
+                m.appendChild(small); m.appendChild(big); OlyM3.scan(); await new Promise((r) => setTimeout(r, 300));
+                return { big: big.classList.contains('ox-holo'), small: small.classList.contains('ox-holo'), bigCard: big.classList.contains('ox-card') }; }"""))["act"]
+            check("b. lag: a card taller than 0.6 screen is a card but no hologram (no lean layer on a scroll); a small one keeps it", ho["bigCard"] and not ho["big"] and ho["small"], ho)
     finally:
         srv.shutdown()
 

@@ -56,7 +56,7 @@ html:not(.ox-off) .ox-skel.ox-in > .ox-sk::after, html:not(.ox-off) .ox-tick.ox-
   background: linear-gradient(180deg, transparent, rgba(157, 89, 238, .04) 70%, rgba(218, 203, 240, .16) 99%, transparent); transform: translate3d(0, -100%, 0); }
 @keyframes ox-scan { 0% { transform: translate3d(0, -100%, 0); opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translate3d(0, 290%, 0); opacity: 0; } }
 .ox-dot .ox-dotp { transform-box: fill-box; transform-origin: center; }
-html.ox-full .ox-dot .ox-dotp { animation: ox-dotp 2.2s ease-in-out infinite; }
+html.ox-full .ox-in .ox-dot .ox-dotp { animation: ox-dotp 2.2s ease-in-out 4; }   /* a few breaths on view, then still (an svg animation repaints every frame) */
 @keyframes ox-dotp { 0%, 100% { opacity: .12; transform: scale(.7); } 50% { opacity: .45; transform: scale(1.35); } }
 
 /* ---------- the terminal ticker (system log) */

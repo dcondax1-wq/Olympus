@@ -70,7 +70,7 @@
     R.classList.toggle('ox-full', T === 'full'); R.classList.toggle('ox-lite', T === 'lite'); R.classList.toggle('ox-off', T === 'off');
     R.setAttribute('data-ox-tier', T);
     if (!perfHooked && W.OlyPerf && typeof W.OlyPerf.on === 'function') { perfHooked = true; try { W.OlyPerf.on(function () { setTier(); }); } catch (e) { /* none */ } }
-    if (was !== T) { if (T !== 'full') stopAmbient(); else ambient(); if (T === 'off') JOBS.length = 0; else startLoop(); }
+    if (was !== T) { if (T !== 'full') stopAmbient(); else ambient(); if (T === 'off') JOBS.length = 0; else startLoop(); RUNS.forEach(function (x) { try { x.run(x.host.classList.contains('ox-in')); } catch (e) { /* none */ } }); }
   }
   function moving() { return T !== 'off'; }
 
@@ -95,6 +95,26 @@
   function stopLoop() { if (loopStop) { var s = loopStop; loopStop = null; try { s(); } catch (e) { /* none */ } } }
   function job(fn) { JOBS.push(fn); startLoop(); return function () { var i = JOBS.indexOf(fn); if (i >= 0) JOBS.splice(i, 1); if (!JOBS.length) stopLoop(); }; }
   function vis() { var h = d.visibilityState === 'hidden'; R.classList.toggle('ox-hidden', h); if (h) stopLoop(); else startLoop(); }
+  /** a widget's own frames (globe, neural net, header stream): OlyPerf.raf(fn, {el: host, fps}) when the page has it (no frame while the
+      host is off screen or the tab is hidden, none on tier off); else timer-paced rAF that only asks for a frame while host is on screen
+      (this kit's IntersectionObserver: .ox-in) and the tab is visible. lite: at most 30 fps. fn(t) returns false to stop. -> stop() */
+  var HL = 0, HF = 0;
+  function hostLoop(host, fn, fps) {
+    var cap = Math.min(fps || 60, T === 'full' ? 60 : 30), P = W.OlyPerf;
+    HL++;
+    if (P && typeof P.raf === 'function') {
+      try { var s = P.raf(function (t) { HF++; return fn(typeof t === 'number' ? t : now()); }, { el: host, fps: cap }); if (typeof s === 'function') return s; } catch (e) { /* the fallback */ }
+    }
+    var on = true, id = 0, tm = 0, gap = 1000 / cap;
+    function go() {
+      tm = 0; if (!on) return;
+      if (d.visibilityState === 'hidden' || !host.isConnected || (io && !host.classList.contains('ox-in'))) { tm = setTimeout(go, 600); return; }   // asleep: no frame asked for
+      id = requestAnimationFrame(f);
+    }
+    function f(t) { id = 0; if (!on) return; HF++; var k; try { k = fn(t); } catch (e) { k = false; } if (k === false) { on = false; return; } tm = setTimeout(go, Math.max(0, gap - 8)); }
+    go();
+    return function () { on = false; if (id) cancelAnimationFrame(id); if (tm) clearTimeout(tm); id = tm = 0; };
+  }
   d.addEventListener('visibilitychange', vis);
 
   // ------------------------------------------------------------------ on screen (loops + first-view effects only while visible)
@@ -108,7 +128,7 @@
   function watch(x, first) { if (!x) return; if (first) x.__oxFirst = first; if (x.__oxw) return; x.__oxw = 1; if (io) io.observe(x); else { x.classList.add('ox-in'); if (x.__oxFirst) { var f = x.__oxFirst; x.__oxFirst = null; f(x); } } }
 
   // ------------------------------------------------------------------ count-up 3D numbers
-  var LASTSEEN = {}, LAST = {}, NUM = /([+\-\u2212]?\$?)(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?/, MONEY = /([+\-\u2212]?\$)(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?/;
+  var NRUN = 0, LASTSEEN = {}, LAST = {}, NUM = /([+\-\u2212]?\$?)(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?/, MONEY = /([+\-\u2212]?\$)(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?/;
   function fmtLike(v, dec, comma) { var s = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }); return comma ? s : s.replace(/,/g, ''); }
   function keyOf(e) {
     var a = e.parentElement ? e.parentElement.closest('[id]') : null, cls = typeof e.className === 'string' ? e.className.replace(/\b(?:ox|m3)-\S+/g, '').trim() : '';
@@ -129,19 +149,23 @@
     LAST[key] = to; e.__oxTxt = txt;
     e.classList.add('ox-cnt'); e.setAttribute('data-ox-to', String(to));
     if (e.__oxStop) { e.__oxStop(); e.__oxStop = null; }
-    if (T !== 'full' || from === to) { done(e, txt); return; }
+    if (T !== 'full' || from === to || NRUN >= 6) { done(e, txt); return; }
     var pre = txt.slice(0, m.index), post = txt.slice(m.index + m[0].length), t0 = 0, dur = o.ms || Math.min(1400, 600 + String(Math.round(to)).length * 90);
-    e.removeAttribute('data-ox-done'); e.classList.add('ox-run');
+    e.removeAttribute('data-ox-done'); e.classList.add('ox-run'); NRUN++;
+    var lastT = 0, fin = false; function end() { if (!fin) { fin = true; NRUN--; } }
     if (LASTSEEN[key]) sweep(e.closest('.ox-card')); LASTSEEN[key] = 1;
     e.setAttribute('data-ox-show', pre + m[1] + fmtLike(from, dec, comma) + post);
-    e.__oxStop = job(function (t) {
-      if (!e.isConnected) return false;
+    var stopJ = job(function (t) {
+      if (!e.isConnected) { end(); return false; }
       if (!t0) t0 = t;
-      var k = Math.min(1, (t - t0) / dur), ease = 1 - Math.pow(1 - k, 3), v = from + (to - from) * ease;
+      var k = Math.min(1, (t - t0) / dur);
+      if (k < 1 && t - lastT < 30) return true; lastT = t;                 // the text at 30 fps: each change is a style + layout pass
+      var ease = 1 - Math.pow(1 - k, 3), v = from + (to - from) * ease;
       e.setAttribute('data-ox-show', pre + m[1] + fmtLike(v, dec, comma) + post);
       if (k < 1) return true;
-      e.__oxStop = null; done(e, txt); return false;
+      e.__oxStop = null; end(); done(e, txt); return false;
     });
+    e.__oxStop = function () { end(); stopJ(); };
   }
   var SKIP = '[data-dfx],[data-num3d],[data-odo],[data-m3-skip],[data-ox-skip],.m3-cnt,.m3-tick,.ox-tick,.nqn-dock,nav,select,option,button,[contenteditable],[aria-hidden="true"],.odo,.roll,[data-roll],[data-pfx-roll],script,style,textarea,svg';
   var PFX = '.ag-hero-num,.big,.tile > b,.stat b,.ag-stat-value';   // panelfx.js rolls these itself (html.pfx)
@@ -203,8 +227,12 @@
     if (nSweep < 10) { s.appendChild(el('i')); nSweep++; }
     c.appendChild(s);
     var k = nCards; watch(c, function (x) { setTimeout(function () { sweep(x); }, 300 + (k % 6) * 260); });
-    if (c.classList.contains('m3-card') || HOLO.test((c.id || '') + ' ' + (typeof c.className === 'string' ? c.className : '') + ' ' + (c.getAttribute('aria-label') || ''))) holo(c);
+    if (c.classList.contains('m3-card') || HOLO.test((c.id || '') + ' ' + (typeof c.className === 'string' ? c.className : '') + ' ' + (c.getAttribute('aria-label') || ''))) HQ.push(c);
   }
+  /** a card taller than 0.6 x the screen (a map island, a big section) gets no hologram / lean / press: moving a 1000 px layer repaints the page */
+  function tall(c, h) { return (h != null ? h : c.getBoundingClientRect().height) > (innerHeight || 700) * 0.6; }
+  var HQ = [];
+  function holos() { if (!HQ.length) return; var q = HQ, hs = q.map(function (c) { return c.offsetHeight; }); HQ = []; q.forEach(function (c, i) { if (!tall(c, hs[i])) holo(c); }); }
   /** one light pass over a card (WAAPI, transform / opacity): on its first view and when its own number changes; never on a timer */
   function sweep(c) {
     if (!c || T !== 'full') return;
@@ -212,7 +240,10 @@
     var t = Date.now(); if (c.__oxSw && t - c.__oxSw < 8000) return; c.__oxSw = t;
     try { i.animate([{ transform: 'translate3d(-120%,0,0) skewX(-14deg)', opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.8 }, { transform: 'translate3d(330%,0,0) skewX(-14deg)', opacity: 0 }], { duration: 1600, easing: 'cubic-bezier(.45,.05,.35,1)' }); } catch (e) { /* none */ }
   }
-  function cards() { var n = 0; d.querySelectorAll(CARD).forEach(function (c) { if (n < 40 && nCards < 40 && cardOk(c)) { card(c); n++; } }); }
+  function cards() {   // all the layout reads first, then the writes (no read-after-write per card)
+    var ok = [], n = 0; d.querySelectorAll(CARD).forEach(function (c) { if (n < 40 && nCards + n < 40 && !c.__oxC && !(c.__oxCr > 1) && !c.closest('.ox-card')) { if (cardOk(c)) { ok.push(c); n++; } else c.__oxCr = (c.__oxCr || 0) + 1; } });
+    ok.forEach(function (c) { if (!c.closest('.ox-card')) card(c); }); holos();
+  }
 
   // ------------------------------------------------------------------ progress bars
   var BAR = '.m3-bar,[role="progressbar"],[class*="fill"],[class*="bar"] > [style*="width"],[class*="prog"] > [style*="width"],[class*="meter"] > [style*="width"]';
@@ -335,11 +366,14 @@
 
   // ------------------------------------------------------------------ tap: press scale (+ a ripple on cards)
   var canScale = (function () { try { return 'scale' in d.documentElement.style; } catch (e) { return false; } })();
-  d.addEventListener('pointerdown', function (ev) {
+  function press(ev, touchUp) {
     if (T === 'off' || !canScale) return;
     var t = ev.target && ev.target.closest ? ev.target.closest('button,a,[role="button"],summary,.ox-card,.m3-card') : null;
     if (!t || !t.animate || t.closest('[data-ox-skip]')) return;
     var big = t.classList.contains('ox-card');
+    if (touchUp && !big) return;
+    if (big && ev.pointerType === 'touch' && !touchUp) return;          // a finger on a card may be a scroll: wait for the tap's pointerup
+    if (big && tall(t)) return;
     try { t.animate([{ scale: '1' }, { scale: big ? '0.985' : '0.95' }, { scale: '1' }], { duration: big ? 360 : 260, easing: 'cubic-bezier(.3,.7,.3,1)' }); } catch (e) { /* none */ }
     if (big && T === 'full') {
       var sh = t.querySelector(':scope > .ox-sheen'); if (!sh) return;
@@ -347,7 +381,9 @@
       rp.style.left = (ev.clientX - r.left - 60) + 'px'; rp.style.top = (ev.clientY - r.top - 60) + 'px'; sh.appendChild(rp);
       try { rp.animate([{ transform: 'scale(.1)', opacity: 0.55 }, { transform: 'scale(2.6)', opacity: 0 }], { duration: 650, easing: 'ease-out' }).onfinish = function () { rp.remove(); }; } catch (e) { rp.remove(); }
     }
-  }, { passive: true, capture: true });
+  }
+  d.addEventListener('pointerdown', function (ev) { press(ev, false); }, { passive: true, capture: true });
+  d.addEventListener('pointerup', function (ev) { if (ev.pointerType === 'touch') press(ev, true); }, { passive: true, capture: true });
 
   // ------------------------------------------------------------------ the terminal ticker (real events only)
   function post() {
@@ -451,7 +487,7 @@
       dpr = Math.min(cap2, W.devicePixelRatio || 1, T === 'full' ? 2 : 1); Wd = Math.max(1, r.width); Ht = Math.max(1, r.height);
       cv.width = Math.round(Wd * dpr); cv.height = Math.round(Ht * dpr);
     }
-    function fire(n) { for (var k = 0; k < (n || 6); k++) pulses.push({ e: edges[Math.floor(Math.random() * edges.length)], k: 0, sp: 0.012 + Math.random() * 0.02, dir: Math.random() < 0.5 }); }
+    function fire(n) { for (var k = 0; k < (n || 6); k++) pulses.push({ e: edges[Math.floor(Math.random() * edges.length)], k: 0, sp: 0.012 + Math.random() * 0.02, dir: Math.random() < 0.5 }); if (B.on && !stop && T === 'full') run(true); }
     function draw() {
       if (!ctx) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, Wd, Ht);
@@ -473,16 +509,17 @@
         pl.k += pl.sp; if (pl.k >= 1) { pulses.splice(e, 1); if (Math.random() < 0.55 && pulses.length < 40) { var nx = edges.filter(function (ed) { return ed[0] === (pl.dir ? pl.e[1] : pl.e[0]) || ed[1] === (pl.dir ? pl.e[1] : pl.e[0]); }); if (nx.length) pulses.push({ e: nx[Math.floor(Math.random() * nx.length)], k: 0, sp: pl.sp, dir: Math.random() < 0.5 }); } }
       }
     }
-    var stop = null, last = 0;
+    var stop = null;
     function run(onScreen) {   // ASCENSION rule: nothing moves on its own; it turns only while the PC is fresh, pulses only for real thoughts
       if (stop) { stop(); stop = null; }
       if (!onScreen || T !== 'full') { draw(); return; }
-      stop = job(function (t) { if (t - last < 40) return true; last = t; if (B.live) rot += 0.0025; if (!B.live && !pulses.length) return true; draw(); return true; });
+      if (!B.live && !pulses.length) { draw(); return; }   // calm: no loop at all
+      stop = hostLoop(host, function () { if (B.live) rot += 0.0025; draw(); if (!B.live && !pulses.length) { stop = null; return false; } return true; }, 25);
     }
     B.fire = fire; B.draw = draw; B.size = size; B.run = run; B.pulses = pulses;
     size(); draw();
     host.__oxVis = function (v) { B.on = v; run(v); };
-    watch(host);
+    watch(host); RUNS.push({ host: host, run: run });
     addEventListener('resize', function () { size(); draw(); }, { passive: true });
     BR.push(B); brainCap(B);
     return B;
@@ -522,7 +559,7 @@
     var nowS = Date.now() / 1000, act = activity(L, 20).filter(function (x) { return x.t && nowS - x.t < 3600; }).length, speed = Math.max(0.25, Math.min(1.4, act / 4));
     var cv = el('canvas', 'ox-amb'); cv.setAttribute('aria-hidden', 'true'); d.body.insertBefore(cv, d.body.firstChild);
     var ctx = cv.getContext('2d'); if (!ctx) { cv.remove(); return; }
-    var Wd = 0, Ht = 150, RAIN = [], last = 0, i, ds = digits.replace(/ /g, '');
+    var Wd = 0, Ht = 150, RAIN = [], i, ds = digits.replace(/ /g, '');
     function size() { Wd = d.documentElement.clientWidth || innerWidth; cv.width = Wd; cv.height = Ht; }
     size(); addEventListener('resize', size, { passive: true });
     var cols = Math.min(18, Math.floor(Wd / 22));
@@ -545,7 +582,7 @@
     }
     draw();
     var on = false;
-    cv.__oxVis = function (v) { on = v; if (AMB.stop) { AMB.stop(); AMB.stop = null; } if (on && T === 'full') AMB.stop = job(function (t) { if (!AMB) return false; if (t - last < 125) return true; last = t; draw(); return true; }); };
+    cv.__oxVis = function (v) { on = v; if (AMB.stop) { AMB.stop(); AMB.stop = null; } if (on && T === 'full') AMB.stop = hostLoop(cv, function () { if (!AMB) return false; draw(); return true; }, 8); };
     watch(cv);
   }
 
@@ -562,16 +599,17 @@
     C.size();
     return C;
   }
-  /** run fn on the shared loop at ~fps while host is on screen and the tier is full; else draw once (still) */
-  function animate(host, fn, fps) {
-    var stop = null, last = 0, gap = 1000 / (fps || 30);
+  /** run fn on its own host loop at ~fps while host is on screen, the tier is full and want() (something real to move); else draw once */
+  var RUNS = [];
+  function animate(host, fn, fps, want) {
+    var stop = null;
     function run(on) {
       if (stop) { stop(); stop = null; }
       fn(now(), true);
-      if (!on || T !== 'full') return;
-      stop = job(function (t) { if (t - last < gap) return true; last = t; fn(t, false); return true; });
+      if (!on || T !== 'full' || (want && !want())) return;
+      stop = hostLoop(host, function (t) { fn(t, false); return true; }, fps || 30);
     }
-    host.__oxVis = run; watch(host);
+    host.__oxVis = run; watch(host); RUNS.push({ host: host, run: run });
     return run;
   }
   function ageS() { var L = post(), t = L && +L.t; return t ? Math.max(0, Date.now() / 1000 - t) : Infinity; }
@@ -669,7 +707,7 @@
     var C = canvasIn(host, 'ox-glcv'), lab = el('div', 'ox-gllab'); host.appendChild(lab);
     C.dpr = 1; C.cv.width = Math.round(C.w); C.cv.height = Math.round(C.h); C.ctx.setTransform(1, 0, 0, 1, 0, 0);
     var SPH = null, LBL = {};
-    var dirs = {}, rot = 0, i, dots = [], nRead = 0;
+    var dirs = {}, rot = 0, i, dots = [], nRead = 0, kick = null;
     for (i = 0; i < 120; i++) { var u = Math.random() * 2 - 1, th = Math.random() * 6.283, s = Math.sqrt(1 - u * u); dots.push([s * Math.cos(th), u, s * Math.sin(th)]); }
     function read() {
       var txt = '';
@@ -677,7 +715,8 @@
       d.querySelectorAll('main .card').forEach(function (b) { if (txt.length < 20000) txt += ' ' + (b.textContent || ''); });
       if (GL.im) txt += ' ' + GL.im;
       dirs = marketDirs(txt);
-      var n = MK.filter(function (m) { return dirs[m[0]]; }).length; nRead = n; host.setAttribute('data-state', n ? 'live' : 'calm');
+      var n = MK.filter(function (m) { return dirs[m[0]]; }).length, had = nRead; nRead = n; host.setAttribute('data-state', n ? 'live' : 'calm');
+      if (kick && !had !== !n) kick(host.classList.contains('ox-in'));
       lab.textContent = '';
       lab.appendChild(el('b', null, 'MARKET GLOBE'));
       lab.appendChild(el('span', null, n ? n + ' of ' + MK.length + ' markets moved, in this page\'s own words · mint up, red down, grey no read' : 'no market moves on this page yet · grey = no read'));
@@ -718,7 +757,7 @@
       });
     }
     read(); draw(now());
-    animate(host, function (t, first) { if (!first) { if (!nRead) return; rot += 0.008; } draw(t); }, 15);   // turns only while it has a real read
+    kick = animate(host, function (t, first) { if (!first) rot += 0.008; draw(t); }, 15, function () { return nRead > 0; });   // turns only while it has a real read (no loop at all without one)
     GL.list.push({ read: read, draw: function () { draw(now()); } });
     if (!GL.asked) { GL.asked = 1; try { fetch(BASE + '../nq/hubs/intermarket.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (!j) return; GL.im = JSON.stringify(j.today || '') + ' ' + String(j.headline || ''); GL.list.forEach(function (g) { g.read(); g.draw(); }); }, function () {}); } catch (e) { /* none */ } }
     addEventListener('resize', function () { C.size(); C.dpr = 1; C.cv.width = Math.round(C.w); C.cv.height = Math.round(C.h); C.ctx.setTransform(1, 0, 0, 1, 0, 0); draw(now()); }, { passive: true });
@@ -736,16 +775,19 @@
   function holo(c) {
     if (c.__oxH) return; c.__oxH = 1; c.classList.add('ox-holo');
     if (getComputedStyle(c).transform !== 'none') return;     // someone else moves it: no lean
+    var hold = 0;
     function lean(ev) {
       if (T === 'off') return;
-      var r = c.getBoundingClientRect(); if (!r.width) return;
+      var r = c.getBoundingClientRect(); if (!r.width || tall(c, r.height)) return;
       var ry = ((ev.clientX - r.left) / r.width - 0.5) * 7, rx = -((ev.clientY - r.top) / r.height - 0.5) * 6;
       c.style.transition = 'transform .12s ease-out'; c.style.transform = 'perspective(800px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
     }
     function back() { if (!c.style.transform) return; c.style.transition = 'transform .5s cubic-bezier(.2,.8,.2,1)'; c.style.transform = ''; }
-    c.addEventListener('pointerdown', lean, { passive: true });
-    c.addEventListener('pointermove', function (ev) { if (ev.pointerType === 'mouse' || ev.buttons) lean(ev); }, { passive: true });
-    c.addEventListener('pointerup', back, { passive: true }); c.addEventListener('pointercancel', back, { passive: true }); c.addEventListener('pointerleave', back, { passive: true });
+    function up() { if (hold) { clearTimeout(hold); hold = 0; } back(); }
+    // a touch that starts a scroll is not a lean: a finger leans the card only when held still 0.22 s (a scroll cancels it first)
+    c.addEventListener('pointerdown', function (ev) { if (ev.pointerType !== 'touch') { lean(ev); return; } if (hold) clearTimeout(hold); var e2 = { clientX: ev.clientX, clientY: ev.clientY }; hold = setTimeout(function () { hold = 0; lean(e2); }, 220); }, { passive: true });
+    c.addEventListener('pointermove', function (ev) { if (ev.pointerType !== 'touch' && (ev.pointerType === 'mouse' || ev.buttons)) lean(ev); }, { passive: true });
+    c.addEventListener('pointerup', up, { passive: true }); c.addEventListener('pointercancel', function () { if (hold) { clearTimeout(hold); hold = 0; } if (c.style.transform) { c.style.transition = 'none'; c.style.transform = ''; } }, { passive: true }); c.addEventListener('pointerleave', up, { passive: true });
   }
   var HOLO = /acct|account|mffu|payout|eval|funded|vault/i;
 
@@ -797,7 +839,7 @@
         q.querySelectorAll('h2,h3,h4,.mf-name,.ac-name,[class*="-name"]').forEach(function (h) { if (h.compareDocumentPosition(f) & 4) hd = h; });
       }
       var name = clean(hd ? hd.textContent : '', 22) || 'Account';
-      if (/blitz/i.test(name)) return;
+      if (hiddenRe(post() || {}).test(name)) return;   // the hidden bot: no dial
       var key = name + lab;
       // the page itself says it has no number yet ("To payoutNeeds the PC's balance", glued): no dial for that account + goal at all,
       // not even from another bar of the same card (never a made-up 0%)
@@ -884,5 +926,5 @@
   setTimeout(function () { setTier(); }, 2500);   // OlyPerf may arrive after this kit
 
   window.OlyM3 = { vault: vault, goals: goals, ekg: ekg, clock: clock, globe: globe, burst: burst, marketDirs: marketDirs, count: count, card: card, chart: chart, ticker: ticker, brain: brain, activity: activity, clean: clean, scan: all, job: job,
-    tier: function () { return T; }, page: PAGE, stats: function () { return { jobs: JOBS.length, loop: !!loopStop, rafs: rafCount, cards: nCards, scans: scans, brains: BR.length, amb: !!AMB }; } };
+    tier: function () { return T; }, page: PAGE, stats: function () { return { jobs: JOBS.length, loop: !!loopStop, rafs: rafCount, cards: nCards, scans: scans, brains: BR.length, amb: !!AMB, hostLoops: HL, hostFrames: HF, counting: NRUN }; } };
 })();
