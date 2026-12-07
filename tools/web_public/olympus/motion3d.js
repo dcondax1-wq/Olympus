@@ -2,25 +2,35 @@
    "super computer" theme: Olympus as a Wall Street AI). Promoted from nq/motion3d.js (NQ Home keeps its own layer for the Today card,
    the price tag and #m3Tick; this kit skips what that layer already moved). One loader line per page, after the load event:
      <script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=1';
-       s.setAttribute('data-page','live');document.body.appendChild(s)},300)})</script>
+       s.dataset.page='nq-live';document.body.appendChild(s)},400)})</script>
    It adds its own motion3d.css (same ?v=). No libraries, no CDN, no new data: it reads the page's own DOM and the PC post the page
    already keeps (NQ_FEED / its localStorage copy). Text is never changed: the rolling digits are a ::after layer (data-ox-show).
+   PROJECT ASCENSION rule: nothing moves on a timer to look busy. What moves is real: a number that changed, a new PC event / bot thought,
+   the PC's heartbeat, the clock. With no data a widget sits calm and dim.
    Auto-enhance (class first, then common patterns already on the page, so few HTML edits are needed):
      m3-num / $ amounts / big numbers  count up in 3D (layered depth) the first time they are on screen, and roll again when they change
-     m3-card / cards                   depth + a slow light sweep (the 10 first), a ripple on tap
-     m3-bar / progress fills           grow in, shimmer, a glowing head
+     m3-card / cards                   depth; ONE light pass on first view and when its own number changes; a ripple on tap; account cards
+                                       are holographic (scanlines, lean toward the finger)
+     m3-bar / progress fills           grow in + one shimmer pass on first view, a glowing head
      m3-live / LIVE pills              a pulse ring
-     m3-chart / chart canvas + svg     a 3D tilt frame that rises in on first view (flat while touched), a scan light, the svg line's
-                                       last point glows
-     [data-ox-tick]                    the terminal ticker: the PC's real events, the bots' thoughts, the last trades (never a hidden bot,
-                                       never an account id); a shimmer skeleton while nothing is known yet
-     [data-ox-brain]                   a neural net (canvas 2D, projected 3D, 90 nodes): a pulse runs along the edges for each new thought
-     "Waiting for the PC" lines        a shimmer skeleton
+     m3-chart / chart canvas + svg     a 3D tilt frame that rises in on first view (flat while touched), one scan pass; svg lines get a 3D
+                                       ribbon, a glowing last point and a touch crosshair (when they had none)
+     [data-ox-tick]                    the system log: the PC's real events, the bots' thoughts, the last trades, one line at a time like a
+                                       terminal (never a hidden bot, never an account id); calm "waiting" text when nothing is known
+     [data-ox-brain]                   a neural net (canvas 2D, projected 3D, 90 nodes): pulses run only for real new thoughts; calm when none
+     [data-ox-ekg]                     the PC heartbeat as an EKG (pre-drawn trace scrolled by transform), flat red when the PC is silent
+     [data-ox-clock]                   the session ring (ET): Asia / London / New York, the bots' watch window, a "now" hand (15 s redraw)
+     [data-ox-globe]                   Market Brain globe: bonds / dollar / oil / gold / Russell / Dow / VIX / ES orbit NQ, coloured only from
+                                       a market's own move in the page's words (grey = no read; never a ratio or a comparison)
+     [data-ox-vault]                   payout / pass vault dials from the page's own goal bars
+     milestones                        a gold burst once per real event (an eval passed, a payout reached), remembered per phone
+     "Waiting for the PC" lines        a short shimmer skeleton (10 s, then still; gone when the text changes)
      buttons / links / cards           a press scale on tap (Web Animations on the `scale` property: never fights the page's transform)
-     ambient                           a few slow particles + (full tier) a faint violet / gold data rain behind the header
-   Tiers (window.OlyPerf when present: tier full | lite | off, raf(fn) one shared loop, on(fn) tier changes; else reduced motion /
-   localStorage oly.fx = off / html[data-oly-fx-ui=off] = off, Save-Data / 2G = lite): lite = no particles, no sweeps, numbers static;
-   off = nothing moves. Every loop runs on ONE rAF, only while something on screen needs it, never while the page is hidden.
+     data-ox="stream"                  opt-in only: a faint header stream of the PC post's own digits (speed = the last hour's activity)
+   Tiers (window.OlyPerf when present: tier full | lite | off, raf(fn) one shared loop, on(fn) tier changes, dpr(); else reduced motion /
+   localStorage oly.fx or jfx = off / html[data-oly-fx-ui=off] = off, Save-Data / 2G = lite): lite = no sweeps / scans / rolling, numbers
+   static; off = nothing moves. Every loop runs on ONE rAF, only while something on screen needs it, never while the page is hidden.
+   data-ox="noamb nonum ..." on the loader (or window.OX_OFF / localStorage ox.off) switches parts off; data-ox-skip opts an element out.
    window.OlyM3 is the API + test hook. */
 (function () {
   'use strict';
@@ -282,10 +292,31 @@
       c.setAttribute('fill', i === 2 ? '#fff' : col); c.setAttribute('opacity', a[1]); if (i === 0) c.setAttribute('class', 'ox-dotp'); g.appendChild(c);
     });
     best.parentNode.appendChild(g);
+    crosshair(svg, best);
     if (typeof MutationObserver === 'function') new MutationObserver(function () {
       ribs.forEach(function (r) { ['d', 'points'].forEach(function (k) { var v = best.getAttribute(k); if (v != null) r.setAttribute(k, v); }); });
       var L2 = 0; try { L2 = best.getTotalLength(); var q = best.getPointAtLength(L2); g.querySelectorAll('circle').forEach(function (c) { c.setAttribute('cx', q.x); c.setAttribute('cy', q.y); }); } catch (e) { /* none */ }
     }).observe(best, { attributes: true, attributeFilter: ['d', 'points'] });
+  }
+  /** touch / hover crosshair on an svg line chart that has none: a guide line + a dot ON the drawn line (no value is invented) */
+  function crosshair(svg, path) {
+    if (svg.__oxX || svg.querySelector('.ox-xh,[class*="cross"],[class*="guide"],[class*="hover"]')) return; svg.__oxX = 1;
+    var NS = 'http://www.w3.org/2000/svg', g = d.createElementNS(NS, 'g'), vl = d.createElementNS(NS, 'line'), dot = d.createElementNS(NS, 'circle'), pts = null;
+    g.setAttribute('class', 'ox-xh'); g.setAttribute('aria-hidden', 'true'); g.style.opacity = '0';
+    dot.setAttribute('r', 3.2); g.appendChild(vl); g.appendChild(dot); path.parentNode.appendChild(g);
+    function sample() { pts = []; var L = 0; try { L = path.getTotalLength(); } catch (e) { return; } for (var i = 0; i <= 96; i++) { try { var p = path.getPointAtLength(L * i / 96); pts.push([p.x, p.y]); } catch (e) { /* none */ } } }
+    function move(ev) {
+      var m = path.getScreenCTM && path.getScreenCTM(); if (!m) return; if (!pts) sample(); if (!pts || !pts.length) return;
+      var x = (ev.clientX - m.e) / m.a, best = pts[0];
+      for (var i = 1; i < pts.length; i++) if (Math.abs(pts[i][0] - x) < Math.abs(best[0] - x)) best = pts[i];
+      var bb; try { bb = path.getBBox(); } catch (e) { return; }
+      vl.setAttribute('x1', best[0]); vl.setAttribute('x2', best[0]); vl.setAttribute('y1', bb.y - 4); vl.setAttribute('y2', bb.y + bb.height + 4);
+      dot.setAttribute('cx', best[0]); dot.setAttribute('cy', best[1]); g.style.opacity = '1';
+    }
+    function hide() { g.style.opacity = '0'; }
+    svg.addEventListener('pointermove', move, { passive: true }); svg.addEventListener('pointerdown', move, { passive: true });
+    svg.addEventListener('pointerleave', hide, { passive: true }); svg.addEventListener('pointercancel', hide, { passive: true });
+    if (typeof MutationObserver === 'function') new MutationObserver(function () { pts = null; }).observe(path, { attributes: true, attributeFilter: ['d', 'points'] });
   }
   function chart(c) {
     if (c.__oxG) return; c.__oxG = 1;
@@ -751,6 +782,60 @@
     });
   }
 
+  // ------------------------------------------------------------------ payout / pass vault dials: one ring per goal bar the page already drew
+  // (the fill's own width = the progress; the name = its card's heading; nothing invented). A ring fills once on first view; 100% glows gold.
+  function goals() {
+    var out = [], seen = {};
+    d.querySelectorAll('.ox-fill,.m3-bar > :first-child,[class*="bar"] > i[style*="width"],[class*="bar"] > span[style*="width"]').forEach(function (f) {
+      if (out.length >= 4 || f.closest('[data-ox-vault],.ox-tick,nav')) return;
+      var w = /([\d.]+)%/.exec(f.style.width || ''); if (!w) return;
+      var box = f.parentElement, near = '';
+      for (var p = f.parentElement, k = 0; p && k < 3 && near.length < 4; p = p.parentElement, k++) { var pv = p.previousElementSibling; if (pv) near = (pv.textContent || '') + ' ' + near; near += ' ' + (p.getAttribute('aria-label') || ''); }
+      var lab = /payout/i.test(near) ? 'to payout' : /\bpass\b/i.test(near) ? 'to pass' : null; if (!lab) return;
+      if (/needs?\b|waiting|no data|not yet/i.test(near)) return;   // the page itself says it has no number yet ("To payoutNeeds the PC's balance", glued): no dial, never a made-up 0%
+      var hd = null;   // its account: the last heading before the bar in the nearest box that has one
+      for (var q = f.parentElement, j = 0; q && q !== d.body && j < 7 && !hd; q = q.parentElement, j++) {
+        q.querySelectorAll('h2,h3,h4,.mf-name,.ac-name,[class*="-name"]').forEach(function (h) { if (h.compareDocumentPosition(f) & 4) hd = h; });
+      }
+      var name = clean(hd ? hd.textContent : '', 22) || 'Account';
+      if (/blitz/i.test(name)) return;
+      var key = name + lab; if (seen[key]) return; seen[key] = 1;
+      out.push({ name: name, lab: lab, frac: Math.max(0, Math.min(1, +w[1] / 100)) });
+    });
+    return out;
+  }
+  function vault(host) {
+    if (!host) return;
+    var G = goals(), sig = G.map(function (g) { return g.name + g.lab + g.frac.toFixed(3); }).join('|') || '-';
+    if (host.__oxSig === sig) return; host.__oxSig = sig;
+    host.classList.add('ox-vault'); host.textContent = '';
+    if (!G.length) { host.setAttribute('data-state', 'calm'); host.appendChild(el('p', 'ox-vnone', 'The vault dials fill from this page\'s own pass / payout bars once the PC reports them.')); return; }
+    host.setAttribute('data-state', 'live');
+    var NS = 'http://www.w3.org/2000/svg', R = 24, L = 2 * Math.PI * R;
+    G.forEach(function (g) {
+      var it = el('div', 'ox-vd' + (g.frac >= 1 ? ' full' : '')), sv = d.createElementNS(NS, 'svg');
+      sv.setAttribute('viewBox', '0 0 64 64'); sv.setAttribute('width', '64'); sv.setAttribute('height', '64'); sv.setAttribute('aria-hidden', 'true');
+      for (var t = 0; t < 24; t++) { var a = t / 24 * 6.283, ln = d.createElementNS(NS, 'line'); ln.setAttribute('x1', 32 + Math.cos(a) * 29); ln.setAttribute('y1', 32 + Math.sin(a) * 29); ln.setAttribute('x2', 32 + Math.cos(a) * (t % 6 ? 30.5 : 31.5)); ln.setAttribute('y2', 32 + Math.sin(a) * (t % 6 ? 30.5 : 31.5)); ln.setAttribute('class', 'ox-vt'); sv.appendChild(ln); }
+      var tr = d.createElementNS(NS, 'circle'); tr.setAttribute('cx', 32); tr.setAttribute('cy', 32); tr.setAttribute('r', R); tr.setAttribute('class', 'ox-vtr'); sv.appendChild(tr);
+      var arc = d.createElementNS(NS, 'circle'); arc.setAttribute('cx', 32); arc.setAttribute('cy', 32); arc.setAttribute('r', R); arc.setAttribute('class', 'ox-varc');
+      arc.setAttribute('stroke-dasharray', L.toFixed(1)); arc.setAttribute('stroke-dashoffset', (L * (1 - g.frac)).toFixed(1)); arc.setAttribute('transform', 'rotate(-90 32 32)'); sv.appendChild(arc);
+      var hub = d.createElementNS(NS, 'g'); hub.setAttribute('class', 'ox-vhub');
+      var c2 = d.createElementNS(NS, 'circle'); c2.setAttribute('cx', 32); c2.setAttribute('cy', 32); c2.setAttribute('r', 15); hub.appendChild(c2);
+      for (var s = 0; s < 4; s++) { var sp = d.createElementNS(NS, 'line'), aa = s * Math.PI / 2; sp.setAttribute('x1', 32 + Math.cos(aa) * 9); sp.setAttribute('y1', 32 + Math.sin(aa) * 9); sp.setAttribute('x2', 32 + Math.cos(aa) * 14); sp.setAttribute('y2', 32 + Math.sin(aa) * 14); hub.appendChild(sp); }
+      sv.appendChild(hub);
+      var pc = el('b', 'ox-vp', Math.round(g.frac * 100) + '%');
+      var wrap = el('div', 'ox-vring'); wrap.appendChild(sv); wrap.appendChild(pc);
+      it.appendChild(wrap); it.appendChild(el('span', 'ox-vn', g.name)); it.appendChild(el('small', null, g.lab));
+      it.setAttribute('role', 'img'); it.setAttribute('aria-label', g.name + ': ' + Math.round(g.frac * 100) + '% ' + g.lab);
+      host.appendChild(it);
+      watch(it, function () {   // first view: the dial turns to its value (a transform), the arc fills once
+        if (T !== 'full' || !hub.animate) return;
+        try { hub.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(' + Math.round(g.frac * 360) + 'deg)' }], { duration: 1300, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }); } catch (e) { /* none */ }
+        try { arc.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1100, easing: 'ease-out' }); } catch (e) { /* none */ }
+      });
+    });
+  }
+
   // ------------------------------------------------------------------ wire up
   var scans = 0;
   function all() {
@@ -768,12 +853,13 @@
     try { if (!has('noclock')) d.querySelectorAll('[data-ox-clock]').forEach(clock); } catch (e) { /* none */ }
     try { if (!has('noglobe')) d.querySelectorAll('[data-ox-globe]').forEach(globe); GL.list.forEach(function (g) { g.read(); g.draw(); }); } catch (e) { /* none */ }
     try { milestones(); } catch (e) { /* none */ }
+    try { d.querySelectorAll('[data-ox-vault]').forEach(vault); } catch (e) { /* none */ }
     try { ambient(); } catch (e) { /* none */ }
   }
   var sched = 0, lastRun = 0;
   function soon() {
     if (sched) return;
-    var wait = Math.max(250, 1200 - (Date.now() - lastRun));
+    var wait = Math.max(300, 2500 - (Date.now() - lastRun));   // a full look at most every 2.5 s, whatever the page does
     sched = setTimeout(function () { sched = 0; lastRun = Date.now(); if (d.visibilityState !== 'hidden') all(); }, wait);
   }
   function ours(n) { return n && n.nodeType === 1 && /(^|\s)ox-/.test(typeof n.className === 'string' ? n.className : (n.className && n.className.baseVal) || ''); }
@@ -794,6 +880,6 @@
   setTier(); vis(); all(); ambient();
   setTimeout(function () { setTier(); }, 2500);   // OlyPerf may arrive after this kit
 
-  window.OlyM3 = { ekg: ekg, clock: clock, globe: globe, burst: burst, marketDirs: marketDirs, count: count, card: card, chart: chart, ticker: ticker, brain: brain, activity: activity, clean: clean, scan: all, job: job,
+  window.OlyM3 = { vault: vault, goals: goals, ekg: ekg, clock: clock, globe: globe, burst: burst, marketDirs: marketDirs, count: count, card: card, chart: chart, ticker: ticker, brain: brain, activity: activity, clean: clean, scan: all, job: job,
     tier: function () { return T; }, page: PAGE, stats: function () { return { jobs: JOBS.length, loop: !!loopStop, rafs: rafCount, cards: nCards, scans: scans, brains: BR.length, amb: !!AMB }; } };
 })();

@@ -116,7 +116,7 @@ def browser():
         errs = []
         pg.on("pageerror", lambda e, errs=errs: errs.append(str(e)[:200]))
         pg.route("**/ntfy.sh/**", lambda route: route.abort())
-        pg.goto(base + page, wait_until="load", timeout=40000)
+        pg.goto(base + page + ("" if (reduced or perf) else "?oly-tier=full"), wait_until="load", timeout=40000)   # a loaded test machine must not drop OlyPerf to lite
         pg.wait_for_function("() => window.OlyM3", timeout=20000)
         pg.wait_for_timeout(wait)
         o = pg.evaluate(READ)
@@ -151,15 +151,41 @@ def browser():
                 "() => [OlyM3.marketDirs('NQ/ES ratio 20-day falling; NQ lagged ES by 0.46%'), OlyM3.marketDirs('VIX 19.26 (15-20), +0.0% today'), OlyM3.marketDirs('the dollar higher, oil falls 2%, bonds bid')]"))["act"]
             check("b. market globe: a ratio / comparison is never read as a move; flat / up / down from a market's own words",
                   dirs[0].get("ES") is None and dirs[1].get("VIX") == "flat" and dirs[2].get("Dollar") == "up" and dirs[2].get("Oil") == "dn" and dirs[2].get("Bonds") == "up", dirs)
+            vd = run(br, "business/mffu.html", wait=1500, act=lambda pg: pg.evaluate("""() => {
+                const a = document.createElement('article'); a.className = 'ag-card card'; a.id = 'oxTestAcct';
+                a.innerHTML = '<h3>Zlarior 50K #9</h3><div class="mf-goal"><p class="mf-goal-h">To pass: make $3,000</p><div class="bar"><i style="width:62%"></i></div></div>'
+                  + '<h3>BLITZ</h3><div class="mf-goal"><p>To payout</p><div class="bar"><i style="width:40%"></i></div></div>'
+                  + '<h3>Zlarior 25K #8</h3><div class="mf-goal"><p>To payoutNeeds the PC balance</p><div class="bar"><i style="width:0%"></i></div></div>';
+                document.querySelector('main').prepend(a); OlyM3.scan();
+                const v = document.querySelector('[data-ox-vault]'); return { goals: OlyM3.goals(), text: v ? v.innerText : '', state: v && v.getAttribute('data-state') }; }"""))["act"]
+            check("b. vault dials: one ring per goal bar the page drew (its own width = the %), named from its card, never a hidden bot, none where the page says it needs the PC",
+                  any(g["name"] == "Zlarior 50K #9" and g["lab"] == "to pass" and abs(g["frac"] - 0.62) < 1e-6 for g in vd["goals"]) and "62%" in vd["text"]
+                  and "BLITZ" not in vd["text"] and vd["state"] == "live" and not any(g["name"] == "Zlarior 25K #8" for g in vd["goals"]), vd)
+            cn = run(br, "nq/index.html", fix=False, wait=3000, act=lambda pg: pg.evaluate("""() => {
+                const c = document.querySelector('#cineTrade').getBoundingClientRect();
+                const T = [...document.querySelectorAll('.cine-tag')].filter(t => +getComputedStyle(t).opacity > 0.05 && t.getBoundingClientRect().left > -100)
+                  .map(t => [t.textContent.slice(0, 16), t.getBoundingClientRect()]);
+                const hit = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top, ov = [];
+                for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) if (hit(T[i][1], T[j][1])) ov.push([T[i][0], T[j][0]]);
+                return { n: T.length, on: T.filter(x => hit(x[1], c)).map(x => x[0]), ov, bottom: Math.round(c.bottom), fab: innerHeight - 224 }; }"""))["act"]
+            check("b. NQ Today (cinema, DEMO trade, 390 px): no price chip sits on the trade card or on another chip; the card ends above the zoom-nav button",
+                  cn["n"] >= 3 and not cn["on"] and not cn["ov"] and cn["bottom"] <= cn["fab"], cn)
             # milestone: an eval that passed fires once
             won = json.loads(json.dumps(post)); won["pr"]["a"][0]["ps"] = 0
             ctx = br.new_context(viewport={"width": 390, "height": 844})
             ctx.add_init_script("try{localStorage.setItem('olympus.nqfeed.v1'," + json.dumps(json.dumps({"v": 1, "at": now * 1000, "lite": won})) + ")}catch(e){};")
             pg = ctx.new_page(); pg.route("**/ntfy.sh/**", lambda route: route.abort())
             seen = []
-            for _ in range(2):
-                pg.goto(base + "nq/accounts.html", wait_until="load"); pg.wait_for_function("() => window.OlyM3", timeout=20000); pg.wait_for_timeout(900)
-                seen.append(pg.evaluate("() => [document.querySelectorAll('.ox-burst,.ox-btag').length, (document.querySelector('.ox-btag') || {}).textContent || '']"))
+            for i in range(2):
+                pg.goto(base + "nq/accounts.html?oly-tier=full", wait_until="load"); pg.wait_for_function("() => window.OlyM3", timeout=20000)
+                if i == 0:   # wait for the burst itself (a loaded machine is slow), not a fixed time
+                    try:
+                        pg.wait_for_function("() => document.querySelector('.ox-btag')", timeout=8000)
+                    except Exception:  # noqa: BLE001
+                        pass
+                else:
+                    pg.wait_for_timeout(2500)
+                seen.append(pg.evaluate("() => [document.querySelectorAll('.ox-burst,.ox-btag').length, (document.querySelector('.ox-btag') || {}).textContent || '', OlyM3.tier()]"))
             ctx.close()
             check("b. milestone: an eval passed (to pass $0) = one gold burst, named; the next visit does not repeat it",
                   seen[0][0] >= 1 and "Eval passed: Zlarior 50K" in seen[0][1] and seen[1][0] == 0, seen)
