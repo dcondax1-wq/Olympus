@@ -1,0 +1,209 @@
+{
+ "asof": "2026-12-07",
+ "n_paths": 2000,
+ "seed": 1,
+ "data_to": "2026-12-04",
+ "portfolios": {
+  "LIT on Builder 50K": {
+   "old 2026Jul-Oct16": {
+    "pass_pct": 91.2,
+    "fail_pct": 8.1,
+    "med_days": 22,
+    "cost_per_pass": 101.0,
+    "funded_usd_mo": 555.0,
+    "blown_6mo_pct": 24.0,
+    "sessions": 78
+   },
+   "new 2026Jul-Dec4": {
+    "pass_pct": 76.5,
+    "fail_pct": 17.6,
+    "med_days": 30,
+    "cost_per_pass": 120.0,
+    "funded_usd_mo": 419.0,
+    "blown_6mo_pct": 42.7,
+    "sessions": 113
+   },
+   "new Oct17-Dec4 only": {
+    "pass_pct": 0.0,
+    "fail_pct": 74.8,
+    "med_days": null,
+    "cost_per_pass": null,
+    "funded_usd_mo": 0.0,
+    "blown_6mo_pct": 100.0,
+    "sessions": 35
+   },
+   "new 2026 Jan-Dec4": {
+    "pass_pct": 89.3,
+    "fail_pct": 6.9,
+    "med_days": 18,
+    "cost_per_pass": 103.0,
+    "funded_usd_mo": 710.0,
+    "blown_6mo_pct": 20.5,
+    "sessions": 241
+   }
+  },
+  "ATLAS on Builder 25K": {
+   "old 2026Jul-Oct16": {
+    "pass_pct": 74.8,
+    "fail_pct": 25.1,
+    "med_days": 16,
+    "cost_per_pass": 84.0,
+    "funded_usd_mo": 255.0,
+    "blown_6mo_pct": 37.8,
+    "sessions": 78
+   },
+   "new 2026Jul-Dec4": {
+    "pass_pct": 78.1,
+    "fail_pct": 21.6,
+    "med_days": 14,
+    "cost_per_pass": 81.0,
+    "funded_usd_mo": 296.0,
+    "blown_6mo_pct": 31.8,
+    "sessions": 108
+   },
+   "new Oct17-Dec4 only": {
+    "pass_pct": 89.4,
+    "fail_pct": 9.5,
+    "med_days": 10,
+    "cost_per_pass": 70.0,
+    "funded_usd_mo": 376.0,
+    "blown_6mo_pct": 20.2,
+    "sessions": 30
+   },
+   "new 2026 Jan-Dec4": {
+    "pass_pct": 83.0,
+    "fail_pct": 16.9,
+    "med_days": 11,
+    "cost_per_pass": 76.0,
+    "funded_usd_mo": 360.0,
+    "blown_6mo_pct": 22.8,
+    "sessions": 236
+   }
+  },
+  "LIT+ATLAS one Builder 50K": {
+   "old 2026Jul-Oct16": {
+    "pass_pct": 90.1,
+    "fail_pct": 9.7,
+    "med_days": 14,
+    "cost_per_pass": 102.0,
+    "funded_usd_mo": 557.0,
+    "blown_6mo_pct": 24.0,
+    "sessions": 78
+   },
+   "new 2026Jul-Dec4": {
+    "pass_pct": 88.6,
+    "fail_pct": 11.3,
+    "med_days": 13,
+    "cost_per_pass": 104.0,
+    "funded_usd_mo": 603.0,
+    "blown_6mo_pct": 26.0,
+    "sessions": 108
+   },
+   "new Oct17-Dec4 only": {
+    "pass_pct": 85.0,
+    "fail_pct": 12.4,
+    "med_days": 12,
+    "cost_per_pass": 108.0,
+    "funded_usd_mo": 677.0,
+    "blown_6mo_pct": 35.4,
+    "sessions": 30
+   },
+   "new 2026 Jan-Dec4": {
+    "pass_pct": 92.0,
+    "fail_pct": 7.9,
+    "med_days": 8,
+    "cost_per_pass": 100.0,
+    "funded_usd_mo": 756.0,
+    "blown_6mo_pct": 19.8,
+    "sessions": 236
+   }
+  }
+ },
+ "base": {
+  "lit": {
+   "old 2026Jul-Oct16": {
+    "sessions": 78,
+    "trades": 40,
+    "tr_wk": 2.56,
+    "PF": 2.75,
+    "net_usd": 9601,
+    "usd_mo": 2585,
+    "max_dd_usd": 1548
+   },
+   "new 2026Jul-Dec4": {
+    "sessions": 113,
+    "trades": 50,
+    "tr_wk": 2.21,
+    "PF": 2.19,
+    "net_usd": 8219,
+    "usd_mo": 1527,
+    "max_dd_usd": 1548
+   },
+   "new Oct17-Dec4 only": {
+    "sessions": 35,
+    "trades": 10,
+    "tr_wk": 1.43,
+    "PF": 0.02,
+    "net_usd": -1382,
+    "usd_mo": -829,
+    "max_dd_usd": 1382
+   },
+   "new 2026 Jan-Dec4": {
+    "sessions": 241,
+    "trades": 130,
+    "tr_wk": 2.7,
+    "PF": 3.68,
+    "net_usd": 43319,
+    "usd_mo": 3775,
+    "max_dd_usd": 2416
+   }
+  },
+  "atlas": {
+   "old 2026Jul-Oct16": {
+    "sessions": 78,
+    "trades": 51,
+    "tr_wk": 3.27,
+    "PF": 1.85,
+    "net_usd": 6178,
+    "usd_mo": 1663,
+    "max_dd_usd": 2586
+   },
+   "new 2026Jul-Dec4": {
+    "sessions": 108,
+    "trades": 72,
+    "tr_wk": 3.33,
+    "PF": 2.48,
+    "net_usd": 16310,
+    "usd_mo": 3171,
+    "max_dd_usd": 2586
+   },
+   "new Oct17-Dec4 only": {
+    "sessions": 30,
+    "trades": 21,
+    "tr_wk": 3.5,
+    "PF": 3.69,
+    "net_usd": 10133,
+    "usd_mo": 7093,
+    "max_dd_usd": 1322
+   },
+   "new 2026 Jan-Dec4": {
+    "sessions": 236,
+    "trades": 184,
+    "tr_wk": 3.9,
+    "PF": 2.78,
+    "net_usd": 53650,
+    "usd_mo": 4774,
+    "max_dd_usd": 3319
+   }
+  }
+ },
+ "readout": "LIT on the Builder 50K: eval pass 91.2% with data to Oct 16 -> 76.5% with data to Dec 4 (Jul-Dec-like market); ATLAS 25K 74.8% -> 78.1%; LIT+ATLAS one 50K 90.1% -> 88.6%. LIT Oct 17-Dec 4 at base size: 10 trades, PF 0.02, $-1,382; ATLAS 21 trades, $10,133.",
+ "limits": [
+  "only the 12-07 portfolio MC is re-run; payodds A/B, fleet_plan and the factory books still end 2026-10-16 (need ASC-087)",
+  "ATLAS Oct 19-23 (5 trades, R only, no stop size) left out for ATLAS and LIT+ATLAS, not filled in",
+  "ATLAS Oct 27: twin +7.97R vs book +2.81R; the twin (live params) is used",
+  "new trades = backtest twin of the live params, not broker fills",
+  "PF in 'base' is per trade (the 12-07 FINAL_REPORT s2 table used daily sums)",
+  "Oct17-Dec4 alone = 30-35 sessions: a stress picture, not a forecast"
+ ]
+}

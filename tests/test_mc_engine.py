@@ -82,8 +82,28 @@ def golden():
     check(secs < 60, f"golden under 60 s ({secs:.1f}s)")
 
 
+def fresh():
+    print("-- fresh re-run through Dec 4 (research/handoff/2026-12-07/fresh, ASC-031 part 1)")
+    d = os.path.join(ROOT, "research", "handoff", "2026-12-07", "fresh")
+    sys.path.insert(0, d)
+    sys.dont_write_bytecode = True
+    import run as F
+    want = json.load(open(os.path.join(d, "fresh.json"), encoding="utf-8"))
+    check(want["data_to"] == "2026-12-04" and want["asof"], "fresh.json: data_to 2026-12-04 + asof")
+    t, s, t2, s2 = F.inputs()
+    e = __import__("pandas").read_csv(F.EXT_T)
+    check(len(e) == 31 and e["day"].max() == "2026-12-04" and set(e["bot"]) == {"lit", "atlas"}, "ext_trades: 31 twin trades to 2026-12-04")
+    sess = F.sessions(s2, "2026-07-01", "2026-12-04", ["lit"])
+    r = mc.run_periods({"w": mc.day_lists(t2, ["lit"], sess)}, R50, n=F.N, seed=F.SEED)["w"]
+    r["sessions"] = len(sess)
+    check(r == want["portfolios"]["LIT on Builder 50K"]["new 2026Jul-Dec4"], f"LIT 50K Jul-Dec 4 reproduces: pass {r['pass_pct']}%")
+    check(not any(x >= "2026-10-19" and x <= "2026-10-25" for x in map(str, F.sessions(s2, "2026-07-01", "2026-12-04", ["atlas"]))),
+          "ATLAS gap sessions (Oct 19-23, no stop sizes) are left out, not zero-filled")
+
+
 if __name__ == "__main__":
     rules()
     golden()
+    fresh()
     print(f"\n{'ALL OK' if not FAILS else str(len(FAILS)) + ' FAILED'}")
     sys.exit(1 if FAILS else 0)

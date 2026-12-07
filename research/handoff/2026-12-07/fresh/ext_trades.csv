@@ -1,0 +1,32 @@
+bot,day,risk_pts,usd_1mnq,qty_base,exit,src
+lit,2026-10-26,68.5,0.10000000000000009,1,BE,lit_twin
+lit,2026-10-27,67.75,-137.9,1,STOP,lit_twin
+lit,2026-10-28,42.5,-87.4,4,STOP,lit_twin
+lit,2026-11-03,68.0,27.1,1,EOD,lit_twin
+lit,2026-11-10,56.75,-115.9,2,STOP,lit_twin
+lit,2026-11-11,66.5,-42.4,1,CUT_T15,lit_twin
+lit,2026-11-16,63.5,-129.4,1,STOP,lit_twin
+lit,2026-12-01,49.75,-101.9,3,STOP,lit_twin
+lit,2026-12-02,52.75,0.10000000000000009,2,BE,lit_twin
+lit,2026-12-03,52.0,-106.4,2,STOP,lit_twin
+atlas,2026-10-26,42.0,-86.43599999999999,4,STOP,atlas_twin SR
+atlas,2026-10-27,34.75,554.1235,6,TARGET,atlas_twin MACD
+atlas,2026-10-28,30.0,-62.400000000000006,8,STOP,atlas_twin EMA
+atlas,2026-11-03,47.5,-97.37499999999999,3,STOP,atlas_twin EMA
+atlas,2026-11-03,38.5,152.07500000000002,5,TARGET,atlas_twin SR
+atlas,2026-11-06,41.0,-84.37799999999999,4,STOP,atlas_twin EMA
+atlas,2026-11-10,48.5,-99.425,3,STOP,atlas_twin EMA
+atlas,2026-11-11,70.25,-142.8885,1,STOP,atlas_twin MACD
+atlas,2026-11-12,64.0,-130.432,1,STOP,atlas_twin SR
+atlas,2026-11-13,37.0,-76.368,5,STOP,atlas_twin MACD
+atlas,2026-11-13,56.25,0.1125,2,BE,atlas_twin EMA
+atlas,2026-11-17,65.25,895.8825,1,TARGET,atlas_twin EMA
+atlas,2026-11-17,54.0,-110.376,2,STOP,atlas_twin SR
+atlas,2026-11-18,27.0,-56.376000000000005,10,STOP,atlas_twin MACD
+atlas,2026-11-20,38.75,514.2125,5,TARGET,atlas_twin EMA
+atlas,2026-11-27,76.5,304.164,1,TARGET,atlas_twin SR
+atlas,2026-11-30,39.75,-81.885,5,STOP,atlas_twin MACD
+atlas,2026-11-30,69.0,-140.34599999999998,1,STOP,atlas_twin SR
+atlas,2026-12-01,63.75,0.1275,1,BE,atlas_twin EMA
+atlas,2026-12-02,21.25,338.0875,17,TARGET,atlas_twin MACD
+atlas,2026-12-04,73.25,291.0955,1,TARGET,atlas_twin SR
