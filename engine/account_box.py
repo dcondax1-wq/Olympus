@@ -349,7 +349,7 @@ border:1px solid var(--line);background:#0b0d11;color:var(--fg)}button{width:100
 border:0;border-radius:10px;background:var(--acc);color:#fff}button:disabled{opacity:.5}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chip{width:auto;margin:0;padding:8px 10px;font-size:14px;background:#26304a}
 #out div{margin:3px 0;white-space:pre-wrap}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
-.row{display:flex;gap:8px}.sec{background:#2b3346;font-size:15px;padding:10px}
+.row{display:flex;gap:8px}.hc{border:1px solid #9d59ee;border-radius:10px;padding:10px;margin-top:8px}.sec{background:#2b3346;font-size:15px;padding:10px}
 ul{padding-left:18px;margin:6px 0}li{margin:2px 0}small{color:var(--mut)}
 a.tool{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:10px;color:var(--fg);text-decoration:none;font-weight:600}
 </style></head><body><main>
@@ -379,8 +379,7 @@ $('acc').innerHTML=d.accounts.length?d.accounts.map(a=>'<li>'+esc(a.plan)+' '+es
 document.querySelectorAll('.rm').forEach(b=>b.onclick=()=>{if(!confirm('Remove '+b.dataset.n+'? The bot takes it off at the next START. Refused while a trade is open.'))return;press(b,()=>post('remove',{id:b.dataset.id}))});
 $('ka').textContent=d.keepalive||'';
 if(!$('ctl').children.length)$('ctl').innerHTML=(d.control||[]).map(c=>'<button class="chip ct" data-op="'+c.op+'" data-c="'+(c.confirm?1:'')+'">'+(L[c.op]||c.op)+'</button>').join('');
-document.querySelectorAll('.ct').forEach(b=>b.onclick=()=>{if(b.dataset.c&&!confirm((L[b.dataset.op]||b.dataset.op)+': are you sure?'))return;b.disabled=true;$('cout').innerHTML='<div><small>working…</small></div>';
-post('control',{op:b.dataset.op,phrase:$('kp').value}).then(d=>{$('cout').innerHTML=d.lines.map(l=>'<div class="'+(d.ok?'ok':'bad')+'">'+esc(l)+'</div>').join('');if(d.ok)$('kp').value='';b.disabled=false;load()}).catch(()=>{$('cout').innerHTML='<div class="bad">PC not reachable</div>';b.disabled=false})});
+document.querySelectorAll('.ct').forEach(b=>b.onclick=()=>{if(b.dataset.op==='flatten'){hold(b);return}if(b.dataset.c&&!confirm((L[b.dataset.op]||b.dataset.op)+': are you sure?'))return;ctl(b)});
 $('slots').textContent=d.slots||'';
 $('seen').innerHTML=d.nt_new.length?'<small>NinjaTrader shows, not added yet (tap one):</small><div class="chips">'+d.nt_new.map(a=>
 '<button class="chip" data-n="'+esc(a.name)+'">'+esc(a.name)+(a.balance!=null?' · $'+Math.round(a.balance).toLocaleString():'')+'</button>').join('')+'</div>':'';
@@ -389,6 +388,14 @@ const w=d.wait||{},j=d.job||{};const W={waiting:'<span class="warn">Waiting for 
 failed:'<span class="bad">Did not start: '+esc(w.said||'')+'</span>',gave_up:'<span class="bad">'+esc(w.said||'')+'</span>',cancelled:'Waiting cancelled'}[w.state]||'';
 $('bot').innerHTML=(W?'<div>'+W+'</div>':'')+(j.step?'<div><small>START step: '+esc(j.state||'')+(j.say?' · '+esc(j.say):'')+(j.last?' · '+esc(j.last):'')+'</small></div>':'')||'<small>no start running</small>';
 }catch(e){$('acc').innerHTML='<li class="bad">PC not reachable</li>'}}
+function ctl(b){b.disabled=true;$('cout').innerHTML='<div><small>working…</small></div>';
+post('control',{op:b.dataset.op,phrase:$('kp').value}).then(d=>{$('cout').innerHTML=d.lines.map(l=>'<div class="'+(d.ok?'ok':'bad')+'">'+esc(l)+'</div>').join('');if(d.ok)$('kp').value='';b.disabled=false;load()}).catch(()=>{$('cout').innerHTML='<div class="bad">PC not reachable</div>';b.disabled=false})}
+async function hold(b){$('cout').innerHTML='<div><small>Hold or close? reading the open trade…</small></div>';let d;try{d=await (await fetch('holdclose',{cache:'no-store'})).json()}catch(e){d={open:[],lines:['Hold-or-close numbers not available: look at the trade in NinjaTrader first.']}}
+const g=(d.open||[]).reduce((s,t)=>s+(t.give>0?t.give:0),0);
+$('cout').innerHTML='<div class="hc"><b>Hold or close?</b>'+(d.lines||[]).map(l=>'<div class="'+(/HOLD/.test(l)?'warn':/cost this month: -/.test(l)?'bad':'')+'">'+esc(l)+'</div>').join('')+
+'<div class="row"><button id="hcHold" class="chip">HOLD: let the bot finish</button><button id="hcGo" class="chip sec">Close anyway…</button></div></div>';
+$('hcHold').onclick=()=>{$('cout').innerHTML='<div class="ok">Holding: the bot keeps its stop, breakeven and target (flat by 15:55 ET).</div>'};
+$('hcGo').onclick=()=>{if(!confirm('Second check: Flatten now'+(g>0?' gives up about $'+Math.round(g).toLocaleString()+' on average (2026 backtest)':'')+'. Close anyway?'))return;ctl(b)}}
 function show(L){$('out').innerHTML=L.map(l=>'<div class="'+(/^(\\[OK\\]|STARTING)/.test(l)?'ok':/NOT ADDED|NOT STARTED|NOT DONE|refused|private/i.test(l)?'bad':/CHECK THE NAME|WAITING/.test(l)?'warn':'')+'">'+esc(l)+'</div>').join('')}
 async function post(path,body){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Add-Account':'1'},body:JSON.stringify(body)});
 const d=await r.json();return d.lines?d:{...d,lines:[(d.ok?'[OK] ':'[NOT DONE] ')+(d.error||'')]}}
@@ -434,6 +441,15 @@ def install(app) -> dict:
             return JSONResponse(status_view(), headers=nostore)
         except Exception as e:  # noqa: BLE001
             return JSONResponse({"ok": False, "error": f"status failed ({e.__class__.__name__})"}, status_code=500, headers=nostore)
+
+    @app.get(PREFIX + "/holdclose")
+    def r_ab_holdclose(request: Request):
+        """night-holdclose: the Hold-or-close numbers the page shows BEFORE a Flatten (engine/holdclose.build; read only)."""
+        why = link_why(_client(request), request.headers)
+        if why:
+            return JSONResponse({"ok": False, "error": why}, status_code=403, headers=nostore)
+        from engine import holdclose
+        return JSONResponse(holdclose.build(), headers=nostore)
 
     @app.post(PREFIX + "/{action}")
     async def r_ab_press(action: str, request: Request):

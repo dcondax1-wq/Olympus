@@ -168,7 +168,8 @@ def _sum(rows: list) -> dict:
 
 def totals(rows: list, now: float) -> dict:
     day0 = datetime.fromtimestamp(now, ET).replace(hour=0, minute=0, second=0, microsecond=0)
-    cut = {"today": int(day0.timestamp()), "d7": int(now - 7 * 86400), "d30": int(now - 30 * 86400), "all": 0}
+    cut = {"today": int(day0.timestamp()), "d7": int(now - 7 * 86400), "d30": int(now - 30 * 86400),
+           "month": int(day0.replace(day=1).timestamp()), "all": 0}       # month: the ET calendar month (night-holdclose: the cockpit's line)
     return {k: _sum([r for r in rows if r["t_out"] >= c]) for k, c in cut.items()}
 
 

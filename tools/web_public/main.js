@@ -3351,12 +3351,36 @@ function rcYouCard(rm) {
     <div class="pcline"><span class="dot ${pz ? 'warn' : ''}"></span><span>${pz ? 'New entries paused until ' + esc(pz.label || '') : 'New entries allowed'}</span></div>
     ${ho ? `<div class="note">${esc(ho.verdict)} (${esc(ho.week)} week)${ho.usd != null ? ' · cost vs backtest ' + (ho.usd < 0 ? '−' : '+') + '$' + Math.abs(Math.round(ho.usd)) : ''}</div>${ev ? `<ol class="list">${ev}</ol>` : ''}` : ''}</div>`;
 }
+// night-holdclose 2026-12-07: Flatten / Stop now first show "Hold or close?" (nq/hcmodel.js + nq/holdclose_table.json: the open trade's $ now,
+// at the target, at the stop, the 2026 backtest's target odds from here, what a hand close gives up; this month's hand-close cost) and the
+// command stays hidden until the owner ticks "Close anyway" (a second deliberate step). Owner 2026-12-04: +$111 banked vs ~+$1,790 held.
+const RC_GATED = ['flatten', 'stopnow'];
+const HCQ = { table: null, hc: null, asked: false };
+function hcLoad() {
+  if (HCQ.asked) return; HCQ.asked = true;
+  const get = (u) => fetch(u, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const s = document.createElement('script'); s.src = 'nq/hcmodel.js?v=1';
+  const js = new Promise((res) => { s.onload = res; s.onerror = res; }); document.head.appendChild(s);
+  Promise.all([get('nq/holdclose_table.json'), get('business/handclose.json'), js]).then(([t, h]) => { HCQ.table = t; HCQ.hc = h; if (location.hash.startsWith('#/remote')) render(true); });
+}
+function hcGate() {
+  const M = window.HC_MODEL, lite = window.LIVE?.raw || LV();
+  if (!M || !HCQ.table) return `<div class="card"><div class="card-h"><h3>Hold or close?</h3></div><div class="note">Reading the open trade and the backtest odds...</div></div>`;
+  const T = M.openTrades(lite, HCQ.table), pc = (p) => (p == null ? '-' : Math.round(p * 100) + '%'), r1 = M.rowFor(HCQ.table, 'lit', 1);
+  const tr = T.map((t) => `<div class="pcline"><span class="dot ${t.give > 0 ? 'warn' : ''}"></span><span><b>${esc(t.name)} ${esc(t.side)} ${t.qty}</b>: now <b>${esc(M.sgn(t.usdNow))}</b> · target <b>${esc(M.sgn(t.usdTgt))}</b> · stop <b>${esc(M.sgn(t.usdStop))}</b> · target hit from here ${pc(t.row && t.row.p_tgt)}<br>${esc(t.verdict)}</span></div>`).join('');
+  return `<div class="card"><div class="card-h"><h3>Hold or close?</h3>${chip(T.length ? T.length + ' open' : 'no open trade seen', T.length ? 'warn' : '')}</div>
+    ${tr || `<div class="note" style="margin-top:0">No open bot trade in the PC's last report.${r1 ? ` 2026 backtest (Zlarior): from +1R open, ${pc(r1.p_tgt)} still reached the target and holding made ~${r1.give_r}R more than closing.` : ''}</div>`}
+    <div class="note">${esc(M.handLine(M.handMonth(lite, HCQ.hc)))}</div>
+    <label class="row"><span><b>Close anyway</b><span class="small mut">I read the numbers above; show the command.</span></span><input type="checkbox" class="switch" id="rcSure" ${RCTL.sure ? 'checked' : ''}></label></div>`;
+}
 VIEWS.remote = (el) => {
   const pc = LV().pc || {}, rm = pc.remote || null;
   const hbAge = pc.present && pc.t ? Math.max(0, Date.now() / 1000 - pc.t) : null;
   const pcOk = hbAge != null && hbAge < 30 * 60;
   if (!RCTL.made || RCTL.made.cmd !== RCTL.cmd || Date.now() / 1000 - RCTL.made.ts > 10 * 60) rcBuild(RCTL.cmd);
   const m = RCTL.made, until = new Date((m.ts + 15 * 60) * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const gated = RC_GATED.includes(RCTL.cmd) && !RCTL.sure;
+  if (RC_GATED.includes(RCTL.cmd)) hcLoad();
   const state = !pc.present ? ['no heartbeat from the PC yet', 'warn'] : !rm ? ['PC bot is on an older version (no remote yet)', 'warn']
     : !rm.on ? ['off on the PC (LE_REMOTE=1 turns it on)', 'warn'] : [rm.last || 'on · no command yet', 'good'];
   el.innerHTML = head('System · remote', 'Remote control', 'Send one safe command to the PC bot through GitHub. Free, from anywhere; the PC picks it up within about a minute.')
@@ -3371,8 +3395,9 @@ VIEWS.remote = (el) => {
       <div class="rc-grid" id="rcGrid">${RC_CMDS.map(([id, l, d, k]) => `<button type="button" class="rc-cmd ${k} ${id === RCTL.cmd ? 'on' : ''}" data-rc="${id}"><b>${esc(l)}</b><span>${esc(d)}</span></button>`).join('')}</div>
       ${RCTL.cmd === 'pauseat' ? `<label class="row"><span><b>Pause until (New York time)</b></span><input type="time" id="rcPauseAt" value="${esc(store.get('rcPauseAt', '10:00'))}"></label>` : ''}
       <div class="note" id="rcWhen">${esc(RC_WHEN)}</div></div>
+    ${RC_GATED.includes(RCTL.cmd) ? hcGate() : ''}
     <div class="card"><div class="card-h"><h3>2 · Copy it and open GitHub</h3>${chip('valid until ' + until)}</div>
-      <div class="rc-json" id="rcJson">${esc(m.json)}</div>
+      <div class="rc-json" id="rcJson">${gated ? 'Read "Hold or close?" above and tick Close anyway first.' : esc(m.json)}</div>
       <div class="rc-act"><button class="btn primary rc-big" type="button" id="rcGo">${icon('ext')}Copy and open GitHub</button>
         <button class="btn ghost" type="button" id="rcCopy">${icon('check')}Copy only</button>
         <button class="btn ghost" type="button" id="rcNew">${icon('refresh')}New id</button></div>
@@ -3386,11 +3411,14 @@ VIEWS.remote = (el) => {
       <div class="note">Safety: each command runs once and expires after 15 minutes. Kill, stop, flatten and status only lower risk or read. Update and restart run only when the bot is flat. No command can start a real account or change the strategy or settings. Paper / Sim only for remote starts.</div></div>`;
   const pa = $('#rcPauseAt');
   if (pa) pa.onchange = () => { store.set('rcPauseAt', pa.value || '10:00'); rcBuild(RCTL.cmd); $('#rcJson').textContent = RCTL.made.json; };
-  $('#rcGrid').onclick = (e) => { const b = e.target.closest('[data-rc]'); if (!b) return; RCTL.cmd = b.dataset.rc; store.set('rcCmd', RCTL.cmd); rcBuild(RCTL.cmd); haptic(10); render(true); };
-  const fresh = () => { if (Date.now() / 1000 - RCTL.made.ts > 60) rcBuild(RCTL.cmd); $('#rcJson').textContent = RCTL.made.json; return RCTL.made.json; };
+  const sure = $('#rcSure');
+  if (sure) sure.onchange = () => { RCTL.sure = sure.checked; haptic(10); render(true); };
+  $('#rcGrid').onclick = (e) => { const b = e.target.closest('[data-rc]'); if (!b) return; RCTL.sure = false; RCTL.cmd = b.dataset.rc; store.set('rcCmd', RCTL.cmd); rcBuild(RCTL.cmd); haptic(10); render(true); };
+  const fresh = () => { if (RC_GATED.includes(RCTL.cmd) && !RCTL.sure) return null; if (Date.now() / 1000 - RCTL.made.ts > 60) rcBuild(RCTL.cmd); $('#rcJson').textContent = RCTL.made.json; return RCTL.made.json; };
   const copy = (t) => navigator.clipboard?.writeText ? navigator.clipboard.writeText(t) : Promise.reject(new Error('no clipboard'));
   $('#rcGo').onclick = () => {                 // copy and open in the same tap (a popup after an await is blocked on iOS)
     const t = fresh();
+    if (t == null) { toast('Read "Hold or close?" first, then tick Close anyway', 4000); $('#rcSure')?.focus(); return; }
     if (!rcEdit()) { copy(t).catch(() => null); toast('Copied. Type your backup repo below first (account/olympus), then tap again', 4500); $('#rcRepo')?.focus(); return; }
     copy(t).then(() => toast('Copied: paste it in the editor and commit')).catch(() => toast('Copy the text above by hand', 4000));
     window.open(rcEdit(), '_blank', 'noopener');
@@ -3403,8 +3431,8 @@ VIEWS.remote = (el) => {
   };
   const re = $('#rcRepoEdit');
   if (re) re.onclick = () => { store.set('rcRepo', ''); render(true); };
-  $('#rcCopy').onclick = () => { const t = fresh(); copy(t).then(() => toast('Copied')).catch(() => toast('Select the text above and copy it', 4000)); };
-  $('#rcNew').onclick = () => { rcBuild(RCTL.cmd); $('#rcJson').textContent = RCTL.made.json; toast('New id and time'); };
+  $('#rcCopy').onclick = () => { const t = fresh(); if (t == null) { toast('Read "Hold or close?" first, then tick Close anyway', 4000); return; } copy(t).then(() => toast('Copied')).catch(() => toast('Select the text above and copy it', 4000)); };
+  $('#rcNew').onclick = () => { rcBuild(RCTL.cmd); if (!(RC_GATED.includes(RCTL.cmd) && !RCTL.sure)) $('#rcJson').textContent = RCTL.made.json; toast('New id and time'); };
 };
 
 VIEWS.settings = (el) => {

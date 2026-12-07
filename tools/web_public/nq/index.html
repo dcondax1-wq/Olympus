@@ -138,6 +138,14 @@
   <!-- brain-live 2026-12-02: BRAIN NOW, the Market Brain live (range used vs forecast, called levels hit / not yet, next news + its move band, gap to settle).
        brainnow.js + marketcore.js: GETs nq/hubs/*.json, price from NQ_FEED, high / low from the chart's bars; textContent only; nothing trades. -->
   <section class="bn" id="brainNow" data-link="1" aria-label="Market Brain now: what the forecast says against what NQ has done so far" hidden></section>
+  <!-- night-holdclose 2026-12-07: Hold or close? (open trade: $ now / at target / at stop, the backtest's target odds from here, what a hand close
+       gives up, a 1.5 s hold before the close steps) + Payout countdown rings ("pr") + Missed $ (downtime this month, "hd"). hcmodel.js + hccards.js,
+       loaded after the page's load event; GET only, textContent only, never closes anything itself. -->
+  <section class="hc" id="hcCard" aria-label="Hold or close: what closing the open trade by hand gives up" hidden></section>
+  <section class="hc" id="payRing" aria-label="Payout countdown per account" hidden></section>
+  <section class="hc" id="missCard" aria-label="Missed dollars: bot downtime this month" hidden></section>
+  <link rel="stylesheet" href="hccards.css?v=1" media="print" onload="this.media='all'"><script>addEventListener('load', function () { setTimeout(function () { var a = document.createElement('script'); a.src = 'hcmodel.js?v=1';
+    a.onload = function () { var b = document.createElement('script'); b.src = 'hccards.js?v=1'; document.body.appendChild(b); }; document.body.appendChild(a); }, 500); });</script>
   <link rel="stylesheet" href="brainnow.css?v=1" media="print" onload="this.media='all'"><script>addEventListener('load', function () { setTimeout(function () { var a = document.createElement('script'); a.src = 'marketcore.js?v=2';
     a.onload = function () { var b = document.createElement('script'); b.src = 'brainnow.js?v=2'; document.body.appendChild(b); today(); }; a.onerror = today; document.body.appendChild(a);
     function today() { var c = document.createElement('script'); c.src = 'todaycore.js?v=2'; c.onload = function () { var d = document.createElement('script'); d.src = 'todaycard.js?v=1'; document.body.appendChild(d); }; document.body.appendChild(c); } }, 300); });</script><!-- after load: off the eager-JS budget (f2-command: + todaycore / todaycard) -->
