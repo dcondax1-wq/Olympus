@@ -353,7 +353,7 @@
     if (!moving() || d.hidden) return;
     var n = 0, t0 = 0, prev = 0, worst = 0;
     function f(now) {
-      if (stopped) return;
+      if (stopped || d.hidden) return;                 // day-olyperf: the tab went away mid-probe: no frames while hidden
       if (prev) worst = Math.max(worst, now - prev); else t0 = now;
       prev = now;
       if (++n < 41) { raf(f); return; }

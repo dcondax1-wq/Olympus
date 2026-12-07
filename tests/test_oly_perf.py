@@ -139,11 +139,12 @@ def test_browser():
         # the shared loop: runs, sleeps while hidden (no frames at all), wakes on visibilitychange
         r = pg.evaluate("""async () => { const S = { n: 0, h: 0 }; window.__S = S;
             const w = (ms) => new Promise((r) => setTimeout(r, ms));
+            const until = async (f, ms) => { const t0 = performance.now(); while (!f() && performance.now() - t0 < ms) await w(50); };   // a busy machine: wait for frames, not a fixed time
             const stop = OlyPerf.raf(() => { S.n++; if (document.hidden) S.h++; });
             OlyPerf.raf(() => { S.m = (S.m || 0) + 1; });
-            await w(600); const ran = S.n;
+            await until(() => S.n > 10 && S.m > 10, 8000); const ran = S.n;
             (%s)(true); const base = S.n; await w(800); const hiddenFrames = S.n - base;
-            (%s)(false); await w(600); const back = S.n - base - hiddenFrames;
+            (%s)(false); await until(() => S.n - base - hiddenFrames > 10, 8000); const back = S.n - base - hiddenFrames;
             stop(); const after = S.n; await w(300);
             return { ran, hiddenFrames, back, stopped: S.n - after, other: S.m > 10, subs: OlyPerf.stats().subs, sh: S.h }; }""" % (HIDE, HIDE))
         check("b. raf: one shared loop runs; NO frame while hidden; wakes on visibilitychange; stop() stops only that fn",
@@ -191,6 +192,13 @@ def test_browser():
             const t0 = performance.now(); while (OlyPerf.tier === 'full' && performance.now() - t0 < 6000) await new Promise((r) => setTimeout(r, 200));
             stop(); return { tier: OlyPerf.tier, why: OlyPerf.why }; }""")
         check("b. measured fps < 45 over 3 s of animation -> lite (why fps)", r["tier"] == "lite" and r["why"] == "fps", r)
+        ctx.close()
+        # a crawling page (frames 400 ms apart, e.g. a WebGL world on a weak phone) is slow, not paused: lite too
+        ctx, pg = ctx_page()
+        r = pg.evaluate("""async () => { const stop = OlyPerf.raf(() => { const t = performance.now(); while (performance.now() - t < 400) {} });
+            const t0 = performance.now(); while (OlyPerf.tier === 'full' && performance.now() - t0 < 9000) await new Promise((r) => setTimeout(r, 200));
+            stop(); return { tier: OlyPerf.tier, why: OlyPerf.why }; }""")
+        check("b. a crawling page (400 ms frames) -> lite too (frames up to 1 s apart count)", r["tier"] == "lite" and r["why"] == "fps", r)
         ctx.close()
         br.close()
     srv.shutdown()

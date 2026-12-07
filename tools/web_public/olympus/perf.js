@@ -1,9 +1,10 @@
 /* OlyPerf: the one performance governor of the Olympus phone site (day-olyperf 2026-12-07). Load EARLY in <head>, before any effect:
- *   <script src="../olympus/perf.js?v=p1"></script>      classic, no deps, safe to load twice; never throws; pages work without it.
+ *   <script src="../olympus/perf.js?v=p2"></script>      classic, no deps, safe to load twice; never throws; pages work without it.
  * tier 'full'|'lite'|'off' (html + body class oly-full/oly-lite/oly-off, html[data-oly-tier]); why = the reason.
  *   off: prefers-reduced-motion, localStorage jfx=off or oly.fx=off, html[data-oly-fx-ui=off]. jfx=ultra: always full.
  *   lite: jfx=low; deviceMemory <= 4; cores <= 4 (not on Apple: iOS caps the count, an iPhone is judged by frames); the shared loop
- *         under 45 fps over 3 s of animation (back to full after 10 s at >= 57 fps; after 2 drops it stays lite). ?oly-tier=x forces.
+ *         under 45 fps over 3 s of animation (frames up to 1 s apart count: a 3 fps page is slow, not paused; back to full after
+ *         10 s at >= 57 fps; after 2 drops it stays lite). ?oly-tier=x forces.
  * on(fn, now) -> unsub      fn(tier, why) on a change (now: once at once too)
  * raf(fn, {el, fps, always}) -> stop   ONE shared rAF loop: fn(t, dt); return false to stop; el = skip while off screen; fps = cap;
  *                           sleeps while the tab is hidden and on 'off' unless always; a throwing fn is dropped (OLYMPUS.covered: check it in fn)
@@ -114,9 +115,9 @@
   function hidden() { return d.hidden === true || d.visibilityState === 'hidden'; }
   function measure(t) {
     var dt = last ? t - last : 0; last = t;
-    if (!dt || dt > 250) { gaps = []; gapSum = 0; return; }
+    if (!dt || dt > 1000) { gaps = []; gapSum = 0; return; }
     gaps.push(dt); gapSum += dt;
-    while (gapSum > WIN && gaps.length > 1) gapSum -= gaps.shift();
+    while (gaps.length > 1 && gapSum - gaps[0] >= WIN) gapSum -= gaps.shift();     // keep >= 3 s in the window (slow frames too)
     if (gapSum < WIN * 0.95 || forced) return;
     var f = 1000 * gaps.length / gapSum;
     if (!fpsLow && !lockedLite && f < LOW_FPS) {
@@ -222,7 +223,7 @@
     raf: raf, frame: frame, visible: visible, isVisible: isVisible, dpr: dpr, gl: gl, fps: fps,
     glCount: alive, hidden: hidden, refresh: update,
     stats: function () { return { tier: tier, why: why, subs: loop.length, frames: frames, fps: fps(), gl: alive(), hidden: hidden(), running: running, drops: drops }; },
-    version: 'p1'
+    version: 'p2'
   };
   try {
     Object.defineProperty(api, 'tier', { get: function () { return tier; }, enumerable: true });
