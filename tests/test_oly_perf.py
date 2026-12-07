@@ -26,7 +26,7 @@ PERF = os.path.join(WEB, "olympus", "perf.js")
 RES: list = []
 # pages wired to OlyPerf in this branch: perf.js must come before their effect scripts
 WIRED = ["business/index.html", "business/accounts.html", "planner/index.html", "trading/index.html", "nq/index.html", "jarvis/index.html", "kalshi/index.html", "cities/index.html", "brain/index.html", "atlas/index.html",
-         "business/mffu.html", "nq/brains.html", "nq/brain.html", "nq/live.html", "nq/accounts.html", "nq/orderflow.html", "nq/pchealth.html"]
+         "business/mffu.html", "nq/brains.html", "nq/brain.html", "nq/live.html", "nq/accounts.html", "nq/orderflow.html", "nq/pchealth.html", "nq/market.html"]
 LAST = [os.path.join(ROOT, "scratch", "perf_lag_after.json"), os.path.join(ROOT, "docs", "perf", "perf_lag_after.json")]
 LIVE = ["business/mffu.html", "kalshi/"]      # the two pages that ran a 60/s loop while hidden on the base (re-measured live)
 
