@@ -439,15 +439,16 @@ function mk(id, cls, where, ref) {
   if (where === 'before') box.parentNode.insertBefore(e, box); else box.parentNode.insertBefore(e, ref || box.nextSibling);
   return e;
 }
-const LK = 'nq.lcLast';
-/** the last post's next line + thoughts are kept on this phone ({t: the post's time}); returns the kept copy (<= 3 days) when the live one lacks them */
+/** the last post's next line + thoughts are kept in memory while the page is open ({t: the post's time}; nothing stored: the chart's
+    only storage is the 2D / 3D choice); returns the kept copy (<= 3 days) when the live one lacks them */
+let LAST = {};
 function lastKnown(Lv) {
-  let m = {}; try { m = JSON.parse(localStorage.getItem(LK) || '{}') || {}; } catch (e) { m = {}; }
+  const m = LAST;
   const t = S.lite && +S.lite.t ? +S.lite.t : Math.floor(Date.now() / 1000);
   if (Lv && (Lv.next || (Lv.ticker && Lv.ticker.length))) {
     const n = { t, next: Lv.next ? { bot: Lv.next.bot, side: Lv.next.side || null, text: String(Lv.next.text || '').slice(0, 200) } : m.next || null,
       rows: Lv.ticker && Lv.ticker.length ? Lv.ticker.slice(0, 6).map((r) => ({ emoji: r.emoji, hm: r.hm, bot: r.bot, name: r.name, text: String(r.text || '').slice(0, 200) })) : m.rows || [] };
-    try { localStorage.setItem(LK, JSON.stringify(n)); } catch (e) { /* private mode */ }
+    LAST = n;
     return n;
   }
   return m && +m.t && Date.now() / 1000 - m.t < 3 * 86400 ? m : {};
