@@ -27,6 +27,15 @@ Updated 2026-11-16 ~04:00 ET (night teams A-E + W1 + W2 merged, shipped beaafb7;
   pc/control.html: checklist + Status / Update now / Restart / Pause today / Resume (one Commit tap via control/inbox/). PC post
   carries ck (checklist) + p4 (LIT/ATLAS/BLITZ/Order Flow states). Lead wires: LEAD_WIRES.md there.
 
+## 2026-12-07 14:00 landing (Olympus organize + no-lag + 3D motion + ASCENSION audit; site only, no bot code)
+- ORGANIZE: Home = 8 groups (Trading, Money, Markets & Brain, Cities & Research, ...), new map `hub/map.html` (old `atlas` opens it), Go to /
+  breadcrumbs on every page (gate-nav g17), search finds pages inside apps, OLYMPUS OS boot film once a day (skip on tap, off on lite).
+- PERF: `olympus/perf.js` (OlyPerf) = one shared animation loop, tier full / lite / off by device + frame rate, max 2 live 3D canvases,
+  no blur on lite. Force with `?oly-tier=lite`.
+- FX: `olympus/motion3d.js` kit = 3D count-up numbers, tilting cards, live bars on gate, hub, NQ, Money, Planner, Trading, Kalshi, Jarvis.
+- ASCENSION: docs/ASCENSION.md (61 concepts merged), research/backlog/ (AUDIT.md, BACKLOG.json 213 items, QUEUE.md top 20 waits on owner "approve").
+- Next tonight: day-olyworld (HQ city), day-ofstrat (order-flow paper strategy; bot code = red team + after-hours).
+
 ## 2026-12-07 day landing (wsbrain + olymp3d + orbres; PC applies after 16:00 ET when flat)
 - Market Brain brief (day-wsbrain): display-only pre-open + night brief (bonds, dollar, oil, gold, Russell, Dow, VIX fut, VIX, GEX, COT, news, book) -> core 'wb' + card on nq/market.html. Bot never reads it. Book recorder LE_DepthRec + Wall Street pack wait for the owner's setup line + F5; filters pre-registered (research/handoff/2026-12-07/wsbrain/PREREG.md), first look ~Jun 2027.
 - Olympus motion (day-olymp3d): nq/motion3d.js count-up 3D numbers, glowing bars, LIVE pulse, price tag flash, Activity strip; Rapid / 25K #2 rows read mf/k7 (no more 'room unknown'); NQ Home only so far, other screens next.
