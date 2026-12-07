@@ -1,0 +1,73 @@
+{
+ "measured": "2026-12-07T21:08:58Z",
+ "note": "Cloud Chromium on a LOADED shared machine, so the numbers are noisy (business fcp 28 s is a load artefact, not the page). 5 of 10 pages measured; the rest say 'not measured'. Re-run `python tools/perf_budget.py --baseline` on a quiet machine.",
+ "pages": {
+  "board": {
+   "error": "not measured: the run was stopped before this page (shared browser lock queue)",
+   "fcp_ms": null,
+   "lcp_ms": null,
+   "lt_max": null,
+   "tbt": null
+  },
+  "business": {
+   "fcp_ms": 28216,
+   "lcp_ms": 33528,
+   "lt_max": 3528,
+   "tbt": 23643
+  },
+  "cities": {
+   "error": "not measured: the run was stopped before this page (shared browser lock queue)",
+   "fcp_ms": null,
+   "lcp_ms": null,
+   "lt_max": null,
+   "tbt": null
+  },
+  "gate": {
+   "fcp_ms": 3980,
+   "lcp_ms": 5808,
+   "lt_max": 3997,
+   "tbt": 7686
+  },
+  "hub": {
+   "error": "not measured: the run was stopped before this page (shared browser lock queue)",
+   "fcp_ms": null,
+   "lcp_ms": null,
+   "lt_max": null,
+   "tbt": null
+  },
+  "jarvis": {
+   "fcp_ms": 1876,
+   "lcp_ms": 7196,
+   "lt_max": 2965,
+   "tbt": 37723
+  },
+  "kalshi": {
+   "error": "not measured: the run was stopped before this page (shared browser lock queue)",
+   "fcp_ms": null,
+   "lcp_ms": null,
+   "lt_max": null,
+   "tbt": null
+  },
+  "nq": {
+   "fcp_ms": 3376,
+   "lcp_ms": 6592,
+   "lt_max": 1960,
+   "tbt": 6852
+  },
+  "trading": {
+   "fcp_ms": 3172,
+   "lcp_ms": 5464,
+   "lt_max": 868,
+   "tbt": 1440
+  },
+  "warroom": {
+   "error": "not measured: the run was stopped before this page (shared browser lock queue)",
+   "fcp_ms": null,
+   "lcp_ms": null,
+   "lt_max": null,
+   "tbt": null
+  }
+ },
+ "profile": "iPhone 390x844, CPU x4, Fast 3G, cold, no service worker",
+ "v": 1
+}
