@@ -1,0 +1,25 @@
+{
+ "accounts": {
+  "z50k": {
+   "dll_used_pct": 44,
+   "flags": [],
+   "mll_room": 1563.0,
+   "mll_room_pct": 78,
+   "plan": "Builder 50K eval",
+   "pnl": -437.0,
+   "trades": [
+    {
+     "flags": [],
+     "id": "live.lit.2026-10-28_0343_short",
+     "max_micros": 40,
+     "q": 5,
+     "usd": -437.0
+    }
+   ]
+  }
+ },
+ "day": "2026-10-28",
+ "flags": [],
+ "near_misses": 0,
+ "violations": 0
+}

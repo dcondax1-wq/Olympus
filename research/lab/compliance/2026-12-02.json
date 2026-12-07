@@ -1,0 +1,66 @@
+{
+ "accounts": {
+  "acctb25k_2x": {
+   "status": "not measured: this account's rules are not in the table"
+  },
+  "atlas25f": {
+   "best_day_pct_of_profit": 82,
+   "cycle_note": "measured from the account's first recorded trade; the real payout cycle start is not measured",
+   "dll_used_pct": 0,
+   "flags": [
+    "payout hold: best day is 82% of the profit (limit 50%): not a breach, trade more days"
+   ],
+   "mll_room": 2086.48,
+   "mll_room_pct": 209,
+   "plan": "Builder 25K sim funded",
+   "pnl": 676.2,
+   "trades": [
+    {
+     "flags": [],
+     "id": "live.atlas25f.2026-12-02_0230_long_macd",
+     "max_micros": 20,
+     "q": 2,
+     "usd": 676.2
+    }
+   ]
+  },
+  "rapid25": {
+   "dll_used_pct": null,
+   "flags": [],
+   "mll_room": 1000.0,
+   "mll_room_pct": 100,
+   "plan": "Rapid EOD 25K eval",
+   "pnl": 338.1,
+   "trades": [
+    {
+     "flags": [],
+     "id": "live.rapid25.2026-12-02_0230_long_macd",
+     "max_micros": 20,
+     "q": 1,
+     "usd": 338.1
+    }
+   ]
+  },
+  "z50k": {
+   "dll_used_pct": 0,
+   "flags": [],
+   "mll_room": 2000.0,
+   "mll_room_pct": 100,
+   "plan": "Builder 50K eval",
+   "pnl": 1014.3,
+   "trades": [
+    {
+     "flags": [],
+     "id": "live.z50k.2026-12-02_0230_long",
+     "max_micros": 40,
+     "q": 3,
+     "usd": 1014.3
+    }
+   ]
+  }
+ },
+ "day": "2026-12-02",
+ "flags": [],
+ "near_misses": 0,
+ "violations": 0
+}
