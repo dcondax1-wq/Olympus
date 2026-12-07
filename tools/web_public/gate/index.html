@@ -64,20 +64,21 @@
     if (!again) localStorage.setItem('oly.homefx.day', dk);
   } } catch (e) { /* private mode: plain */ }
   var i = d.createElement('link'); i.rel = 'icon'; i.href = b + 'gate/icon.svg'; h.appendChild(i);
-  ['olympus/themes.js?v=o11', 'pc_feed.js?v=n14', 'olympus/gate-catalog.js?v=nv18', 'olympus/hub-status.js?v=h11', 'age.js?v=1', 'business/payoutcoach.js?v=4', 'gate/gate.js?v=g29', 'olympus/home-fx.js?v=x4', 'olympus/a11y.js'].forEach(function (src) { var s = d.createElement('script'); s.src = b + src; s.async = false; h.appendChild(s); });
+  ['olympus/themes.js?v=o11', 'pc_feed.js?v=n14', 'olympus/gate-catalog.js?v=nv18', 'olympus/hub-status.js?v=h11', 'age.js?v=1', 'business/payoutcoach.js?v=4', 'gate/gate.js?v=g30', 'olympus/home-fx.js?v=x4', 'olympus/a11y.js'].forEach(function (src) { var s = d.createElement('script'); s.src = b + src; s.async = false; h.appendChild(s); });
 })();</script>
-<script>/* SUPERCORE (day-supercore, olympus/supercore.js): the opening film, once per New York day (html.hfx-intro) or ?intro=1; a black cover from the first frame, gone in 2.5 s if the film never comes */(function(){try{var d=document,r=d.documentElement,q=location.search,f=/[?&]intro=1(&|$)/.test(q),L=window.localStorage,j=String(L.getItem('jfx')||'').replace(/"/g,'');if(/[?&]intro=0(&|$)/.test(q)||!(f||/(^| )hfx-intro( |$)/.test(r.className))||(navigator.webdriver&&!f)||j==='low'||j==='off'||L.getItem('oly.intro')==='off'||L.getItem('oly.homefx')==='off'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;var c=d.createElement('style');c.textContent='html.sc-on::after{content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:#000}';d.head.appendChild(c);r.className+=' sc-on';var s=d.createElement('script');s.src=(window.GATE_BASE||'')+'olympus/supercore.js?v=1';d.head.appendChild(s);setTimeout(function(){if(!window.__olySupercore)r.classList.remove('sc-on');},2500);}catch(e){}})();</script>
+<script>/* SUPERCORE (day-supercore, olympus/supercore.js): the opening film, once per New York day (html.hfx-intro) or ?intro=1; a black cover from the first frame, gone in 2.5 s if the film never comes */(function(){try{var d=document,r=d.documentElement,q=location.search,f=/[?&]intro=1(&|$)/.test(q),L=window.localStorage,j=String(L.getItem('jfx')||'').replace(/"/g,'');if(/[?&]intro=0(&|$)/.test(q)||!(f||/(^| )hfx-intro( |$)/.test(r.className))||(navigator.webdriver&&!f)||j==='low'||j==='off'||L.getItem('oly.intro')==='off'||L.getItem('oly.homefx')==='off'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;var c=d.createElement('style');c.textContent='html.sc-on::after{content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:#000}';d.head.appendChild(c);r.className+=' sc-on';var s=d.createElement('script');s.src=(window.GATE_BASE||'')+'olympus/supercore.js?v=2';d.head.appendChild(s);setTimeout(function(){if(!window.__olySupercore)r.classList.remove('sc-on');},2500);}catch(e){}})();</script>
 <script>(function () {   /* the Launch card + first-day checklist (gate/launch.js, docs/LAUNCH_DAY.md): only when the PC serves the site (/site/) */
   if (!/^\/site\//.test(location.pathname || '')) return;
   var d = document, s = d.createElement('script'); s.src = (window.GATE_BASE || '') + 'gate/launch.js?v=l2'; s.async = false; (d.head || d.documentElement).appendChild(s);
 })();</script>
 </head>
 <body>
+<div class="g-amb" aria-hidden="true"></div><!-- day-olyorg: the session ambient (gate/home3.js) -->
 <main id="gate" class="g-main">
   <header class="g-head">
     <h1 class="g-title">Olympus</h1>
     <a class="g-wr" data-to="warroom/" href="../warroom/" aria-label="Open the War Room: every bot, every step, live"><i></i>War Room</a>
-    <p class="g-sub">Find it, see right now, then every group.</p>
+    <p class="g-sub">Find it, see right now, then every group. <span class="g-sess" id="sessLine" hidden><i aria-hidden="true"></i><span id="sessName"></span></span></p>
   </header>
 
 
@@ -85,7 +86,7 @@
     <h2 class="g-h2 g-vh" id="findH"><label for="q">Find anything</label></h2>
     <div class="g-findrow">
       <div class="g-search g-big"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
-        <input id="q" type="search" placeholder="Find anything: money, drawdown, news..." autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-controls="results" aria-describedby="findHint"></div>
+        <input id="q" type="search" placeholder="Find anything, or > command: chart, payouts..." autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-controls="results" aria-describedby="findHint"></div>
       <a class="g-azbtn" id="azBtn" data-to="gate/index.html#az" href="gate/index.html#az" aria-label="All apps A to Z">A–Z</a><a class="g-azbtn g-mapbtn" id="mapBtn" data-to="hub/map.html" href="hub/map.html" aria-label="Where is everything? The map of every group and app"><i aria-hidden="true">⌖</i><span>Map</span></a>
     </div>
     <p class="g-hint g-vh" id="findHint">Apps, hub tabs and things to do, in plain words.</p>
@@ -97,7 +98,7 @@
        places he opens most, olympus/gate-catalog.js TOP) and then EVERY GROUP as a big card (8, plain names). Every app <= 2 taps: card > group page > app. -->
   <section class="g-rnow" id="rnow" aria-labelledby="rnowH" data-state="loading">
     <h2 class="g-h2 g-vh" id="rnowH">Right now</h2>
-    <a class="g-rn m3-card" id="rnBots" data-to="nq/index.html" href="nq/index.html"><small>Bots</small><b id="rnBotsV">…</b><i id="rnBotsS">checking</i></a>
+    <a class="g-rn m3-card" id="rnBots" data-to="nq/index.html" href="nq/index.html"><span class="g-reactor" aria-hidden="true"><i class="r1"></i><i class="r2"></i><i class="c"></i></span><small>Bots</small><b id="rnBotsV">…</b><i id="rnBotsS">checking</i></a>
     <a class="g-rn m3-card" id="rnDay" data-to="nq/index.html" href="nq/index.html"><small>Today</small><b class="m3-num" id="rnDayV" data-value="">…</b><i id="rnDayS">all accounts</i></a>
     <a class="g-rn m3-card" id="rnPay" data-to="business/mffu.html" href="business/mffu.html"><small>Next payout</small><b id="rnPayV">…</b><i id="rnPayS">&nbsp;</i><span class="m3-bar" id="rnPayBar" aria-hidden="true"><span style="width:0%"></span></span></a>
     <div class="g-cores" id="rnCores" aria-label="Each account right now" hidden></div>

@@ -23,3 +23,48 @@ a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .ar-item small.ar-now { color: var(--gold, #f1c14b); font-weight: 600; margin-top: 2px; }
 .ar-chips a.ar-arch { border-style: dashed; color: var(--muted); }
 .ar-front[hidden] { display: none; }   /* day-site5: an arena with no front page (Everything else, the Archive door) drew an empty card */
+
+/* DEPTH PAGE TRANSITIONS (day-olyorg 2026-12-07, owner: "everything 3D, moving"): Home, the group pages and the map slide in depth into each other
+   (the View Transitions API across pages: Safari 18.2+ / Chrome 126+; elsewhere a short CSS entrance). Off under reduced motion and OlyPerf lite / off. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: olyVtOut .3s cubic-bezier(.4, 0, .2, 1) both; }
+  ::view-transition-new(root) { animation: olyVtIn .36s cubic-bezier(.2, .7, .2, 1) both; }
+  html.oly-lite::view-transition-old(root), html.oly-lite::view-transition-new(root), html.oly-off::view-transition-old(root), html.oly-off::view-transition-new(root) { animation: none; }
+  @supports not (view-transition-name: none) { html:not(.oly-lite):not(.oly-off) body > main { animation: olyVtIn .36s cubic-bezier(.2, .7, .2, 1) backwards; } }
+}
+@keyframes olyVtOut { to { opacity: 0; transform: perspective(900px) translateZ(-90px) scale(.95); } }
+@keyframes olyVtIn { from { opacity: 0; transform: perspective(900px) translateZ(70px) scale(1.04); } }
+
+/* GROUP INTROS (day-olyorg 2026-12-07, owner: "more intro screens"): the emblem top-right of each group page plays once (< 1 s), then stays still.
+   tape = the market tape spinning up (Trading, Cities), radar = a weather-radar sweep (Kalshi, Markets), wave = a voice waveform (Jarvis),
+   vault = the vault dial (Money), core = the core igniting. Transform / opacity only; no motion under reduced motion or OlyPerf 'off'. */
+.ar-top { position: relative; padding-right: 76px; min-height: 64px; }
+.ar-fx { position: absolute; right: 0; top: 4px; width: 64px; height: 64px; border-radius: 18px; border: 1px solid var(--line2); background: radial-gradient(circle at 50% 40%, #1d1828, #0c0a12);
+  box-shadow: 0 0 22px rgba(157, 89, 238, .25); overflow: hidden; --ac: #9d59ee; }
+.ar-fx i, .ar-fx b { position: absolute; display: block; }
+.ar-fx-tape i { bottom: 12px; left: calc(8px + var(--i) * 4px); width: 2.5px; height: calc(10px + (var(--i) * 7 % 26) * 1px); border-radius: 2px; background: var(--ac); transform-origin: 50% 100%; opacity: .9; }
+.ar-fx-tape i:nth-child(3n) { background: #f1c14b; } .ar-fx-tape i:nth-child(4n+1) { background: #77db89; }
+.ar-fx-wave i { top: 50%; left: calc(7px + var(--i) * 3.6px); width: 2px; height: calc(8px + (var(--i) * 11 % 30) * 1px); margin-top: calc((8px + (var(--i) * 11 % 30) * 1px) / -2); border-radius: 2px; background: var(--ac); }
+.ar-fx-radar i { left: 50%; top: 50%; width: calc(18px + var(--i) * 16px); height: calc(18px + var(--i) * 16px); margin: calc((18px + var(--i) * 16px) / -2) 0 0 calc((18px + var(--i) * 16px) / -2); border-radius: 50%; border: 1px solid rgba(119, 219, 137, .35); }
+.ar-fx-radar b { left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: conic-gradient(from 0deg, rgba(119, 219, 137, 0) 0deg, rgba(119, 219, 137, 0) 290deg, rgba(119, 219, 137, .65) 360deg); }
+.ar-fx-vault i { left: 50%; top: 6px; width: 2px; height: 7px; margin-left: -1px; background: #f1c14b; transform-origin: 50% 26px; transform: rotate(calc(var(--i) * 30deg)); }
+.ar-fx-vault b { left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; border: 2px solid #f1c14b; box-shadow: inset 0 0 8px rgba(241, 193, 75, .5); }
+.ar-fx-vault b::after { content: ""; position: absolute; left: 50%; top: 2px; width: 2px; height: 10px; margin-left: -1px; background: #f1c14b; }
+.ar-fx-core i { left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff, var(--ac) 60%, transparent 72%); box-shadow: 0 0 16px var(--ac); }
+.ar-fx-core i + i { width: 48px; height: 48px; margin: -24px 0 0 -24px; background: none; border: 1.5px solid var(--ac); box-shadow: none; opacity: .6; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.oly-off) .ar-fx-tape i { animation: arTape .7s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i) * 22ms); }
+  html:not(.oly-off) .ar-fx-wave i { animation: arWave .9s ease-in-out backwards; animation-delay: calc(var(--i) * 18ms); }
+  html:not(.oly-off) .ar-fx-radar b { animation: arSweep .95s cubic-bezier(.3, .1, .3, 1) both; }
+  html:not(.oly-off) .ar-fx-radar i { animation: arPing .8s ease-out backwards; animation-delay: calc(var(--i) * 90ms); }
+  html:not(.oly-off) .ar-fx-vault b { animation: arDial .9s cubic-bezier(.2, .8, .25, 1) both; }
+  html:not(.oly-off) .ar-fx-core i { animation: arCore .7s cubic-bezier(.2, .8, .2, 1) backwards; }
+  html:not(.oly-off) .ar-fx-core i + i { animation-delay: .12s; }
+}
+@keyframes arTape { from { transform: scaleY(0); opacity: 0; } 60% { transform: scaleY(1.35); opacity: 1; } }
+@keyframes arWave { 0% { transform: scaleY(.1); } 25% { transform: scaleY(1.4); } 50% { transform: scaleY(.4); } 75% { transform: scaleY(1.1); } 100% { transform: scaleY(1); } }
+@keyframes arSweep { from { transform: rotate(-360deg); opacity: 1; } to { transform: rotate(0deg); opacity: .55; } }
+@keyframes arPing { from { transform: scale(.2); opacity: 0; } 50% { opacity: 1; } }
+@keyframes arDial { from { transform: rotate(-300deg); } 85% { transform: rotate(8deg); } to { transform: rotate(0deg); } }
+@keyframes arCore { from { transform: scale(0); opacity: 0; } 70% { transform: scale(1.25); opacity: 1; } }

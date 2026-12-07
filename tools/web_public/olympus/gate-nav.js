@@ -295,10 +295,15 @@
       var plain = function (href, label, line, where, attr, val) { var r = el('a', 'gn-item'); r.href = href; r.setAttribute(attr, val); var t = el('span'); t.appendChild(el('b', '', label)); t.appendChild(el('small', '', line)); t.appendChild(el('span', 'gn-where', where)); r.appendChild(t); return r; };
       if (hits.length || F.hubs.length || F.actions.length || F.tabs.length || SPT.length) {
         var l = el('div', 'gn-list');
-        SPT.forEach(function (x) { var g = C.arena ? C.arena(x.arena) : null; l.appendChild(plain(root + x.path, x.label, x.line, g ? 'in ' + g.name : 'a page', 'data-spot', x.id)); });
+        var nz = function (s) { return C.norm ? C.norm(s || '') : String(s || '').toLowerCase(); }, nq = nz(q);   // a page named by the words typed comes first unless an app / hub / shortcut has that name; otherwise right after the best app (as on Home)
+        var named = F.hubs.concat(hits).some(function (a) { return nz(a.name).indexOf(nq) === 0; }) || F.actions.some(function (x) { return nz(x.label).indexOf(nq) === 0; });
+        var spotRow = function (x) { var g = C.arena ? C.arena(x.arena) : null; l.appendChild(plain(root + x.path, x.label, x.line, g ? 'in ' + g.name : 'a page', 'data-spot', x.id)); };
+        var first = named ? [] : SPT.filter(function (x) { return nz(x.label).indexOf(nq) === 0; }), later = SPT.filter(function (x) { return first.indexOf(x) < 0; });
+        first.forEach(spotRow);
         F.hubs.forEach(function (h) { l.appendChild(plain(root + 'hub/index.html?h=' + h.id, h.name, h.line, 'a hub', 'data-hub', h.id)); });
         F.actions.forEach(function (x) { l.appendChild(plain(root + x.path, x.label, x.line, 'a shortcut', 'data-act', x.id)); });
-        hits.forEach(function (a) { l.appendChild(item(a)); });
+        hits.forEach(function (a, i) { l.appendChild(item(a)); if (i === 0) later.forEach(spotRow); });
+        if (!hits.length) later.forEach(spotRow);
         F.tabs.forEach(function (t) { l.appendChild(plain(root + t.path, t.label, t.line, 'a hub tab', 'data-tab', t.id)); });
         body.appendChild(l);
       }

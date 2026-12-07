@@ -52,3 +52,15 @@ a:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-o
   .mp-chip:active, .mp-front:active { transform: scale(.97); }
 }
 html.oly-off .mp-island, html.oly-off .mp-chip, html.oly-off .mp-front { transition: none; }
+
+/* DEPTH PAGE TRANSITIONS (day-olyorg 2026-12-07, owner: "everything 3D, moving"): Home, the group pages and the map slide in depth into each other
+   (the View Transitions API across pages: Safari 18.2+ / Chrome 126+; elsewhere a short CSS entrance). Off under reduced motion and OlyPerf lite / off. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: olyVtOut .3s cubic-bezier(.4, 0, .2, 1) both; }
+  ::view-transition-new(root) { animation: olyVtIn .36s cubic-bezier(.2, .7, .2, 1) both; }
+  html.oly-lite::view-transition-old(root), html.oly-lite::view-transition-new(root), html.oly-off::view-transition-old(root), html.oly-off::view-transition-new(root) { animation: none; }
+  @supports not (view-transition-name: none) { html:not(.oly-lite):not(.oly-off) body > main { animation: olyVtIn .36s cubic-bezier(.2, .7, .2, 1) backwards; } }
+}
+@keyframes olyVtOut { to { opacity: 0; transform: perspective(900px) translateZ(-90px) scale(.95); } }
+@keyframes olyVtIn { from { opacity: 0; transform: perspective(900px) translateZ(70px) scale(1.04); } }

@@ -6,6 +6,7 @@
  *   - each group card's 'Everything in it' link names its count (olympus/gate-catalog.js), and the cards get the FX contract class .m3-card.
  * FX contract (the motion layer reads these, nothing here animates): .m3-card, .m3-num[data-value], .m3-bar, and window.OLY_ACTIVITY =
  *   { level: 'trade' | 'scan' | 'idle' | 'silent' | 'unknown', bots: [{ key, name, s }] } + the event 'oly:activity' on window when it changes.
+ * SESSION AMBIENT: html[data-oly-session] = asia | london | ny | closed (New York time), the tint layer .g-amb and the line under the title follow it.
  * Text only through textContent. Reads window.OlyPerf only to slow its 20 s refresh in 'off'. No storage. window.GATE_HOME3 (tests). */
 (function () {
   'use strict';
@@ -48,6 +49,25 @@
     return out;
   }
 
+  /** the market session now (New York time; NQ futures hours): 'asia' 18:00-03:00, 'london' 03:00-09:30, 'ny' 09:30-17:00, 'closed' (the daily
+      17:00-18:00 pause, Friday 17:00 to Sunday 18:00). Pure: tests pass a date. -> { id, name } */
+  function session(at) {
+    var p = {};
+    try { new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', weekday: 'short', hour: '2-digit', minute: '2-digit' }).formatToParts(at || new Date()).forEach(function (x) { p[x.type] = x.value; }); } catch (e) { return { id: '', name: '' }; }
+    var m = (parseInt(p.hour, 10) % 24) * 60 + parseInt(p.minute, 10), wd = p.weekday, closed = { id: 'closed', name: 'Market closed' };
+    if (wd === 'Sat' || (wd === 'Sun' && m < 18 * 60) || (wd === 'Fri' && m >= 17 * 60) || (m >= 17 * 60 && m < 18 * 60)) return closed;
+    if (m >= 18 * 60 || m < 3 * 60) return { id: 'asia', name: 'Asia session' };
+    if (m < 9 * 60 + 30) return { id: 'london', name: 'London session' };
+    return { id: 'ny', name: 'New York session' };
+  }
+  function drawSession() {
+    var S = session(), r = d.documentElement;
+    if (!S.id) return S;
+    if (r.getAttribute('data-oly-session') !== S.id) r.setAttribute('data-oly-session', S.id);
+    var n = $('sessName'), l = $('sessLine'); if (n) n.textContent = S.name; if (l) l.hidden = false;
+    return S;
+  }
+
   var last = '';
   function draw() {
     var G = w.GATE, N = G && G.state && G.state.N, A = w.GATE_ARENAS;
@@ -87,7 +107,7 @@
   }
 
   function boot() {
-    groups(); draw();
+    groups(); draw(); drawSession();
     var tries = 0;
     (function wait() {
       var G = w.GATE;
@@ -100,11 +120,11 @@
     w.setInterval(function () {      // gate.js refreshes its numbers every minute; follow them (cheap: text only), not while hidden
       if (d.hidden) return;
       var P = w.OlyPerf; if (P && P.tier === 'off' && (Date.now() / 1000 | 0) % 60 > 20) return;
-      draw();
+      draw(); drawSession();
     }, 20000);
     w.addEventListener('pageshow', function () { draw(); });
   }
-  var API = { model: model, draw: draw, ready: false };
+  var API = { model: model, draw: draw, session: session, ready: false };
   w.GATE_HOME3 = API;
   if (typeof module === 'object' && module && module.exports) module.exports = API;
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot); else boot();

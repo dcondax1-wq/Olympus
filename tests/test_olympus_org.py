@@ -132,6 +132,14 @@ def browser(o):
                   [g[0] for g in h["groups"]] == ORDER and all(g[1] and g[3] and g[4].startswith("All ") for g in h["groups"]) and [g[2] for g in h["groups"]] == NAMES and h["num"] and h["bar"], h["groups"])
             check("b. 'Where is everything?' is one tap from Home (the header button + the button under the groups); no sideways scroll", h["map"] and h["wide"] <= 1, h)
             home = {norm_url(u, origin) for u in p.evaluate(links_js)}
+            sr = {}
+            for qq in ("market brain", "> chart", "kalshi"):
+                p.fill("#q", qq)
+                p.wait_for_timeout(150)
+                sr[qq] = p.evaluate("[...document.querySelectorAll('#results a.g-row')].map((a) => a.dataset.spot || a.dataset.act || a.dataset.hub || a.dataset.app || '')")
+            p.fill("#q", "")
+            check("b. Home's search knows the pages inside apps: 'market brain' -> Market Brain first, '> chart' finds the NQ chart, 'kalshi' -> the Kalshi app still first",
+                  sr["market brain"][:1] == ["spot-market"] and "spot-chart" in sr["> chart"] and sr["kalshi"][:1] == ["kalshi"], sr)
             p.close()
 
             # ---- tap 2: every page Home links to that is a group page or the map; plus the top-level pages themselves

@@ -1,4 +1,7 @@
 /* OLYMPUS SUPERCORE (day-supercore 2026-12-03): the Home's opening film. Opening the app wakes a giant AI supercomputer.
+ * OLYMPUS OS BOOT (day-olyorg 2026-12-07, owner: "super computer ... more intro screens"): the same film, ~2.6 s now (SPEED: the film's own
+ *   clock runs 2.4x), the boot log says OLYMPUS OS, the CORES spin up and EACH BOT comes online with its real state from the numbers Home already
+ *   loaded (gate.js: LIT / ATLAS in a trade, scanning, idle or silent; no $, no ids); window.OlyPerf 'off' plays nothing, 'lite' stays 2D.
  * Loaded by ONE line in gate/index.html (it decides cheaply, paints a black cover from the first frame, then loads this file).
  *   film   ~6.3 s, skippable at any moment:
  *          1 black, one violet core pixel ignites (a low hum: OLYMPUS_SFX 'pad', only when the Sound switch is ON)
@@ -29,6 +32,7 @@
     var why = '';
     if (/[?&]intro=0(&|$)/.test(q) || ls('oly.intro') === 'off' || ls('oly.homefx') === 'off') why = 'switched off';
     else if (rm) why = 'reduced motion';
+    else if (W.OlyPerf && W.OlyPerf.tier === 'off') why = 'perf off';   // day-olyorg: the PERF tier (olympus/perf.js)
     else if (jfx === 'low') why = 'LITE';
     else if (jfx === 'off') why = '3D off';
     else if (W.navigator && W.navigator.webdriver && !forced) why = 'automation';
@@ -38,7 +42,7 @@
   } catch (e0) { st.state = 'off'; st.why = 'error'; uncover(); return; }
 
   /* ------------------------------------------------------------------ small helpers */
-  var LEN = 6.3, T3D_WAIT = 1.6;
+  var LEN = 6.3, T3D_WAIT = 0.7, SPEED = 2.4;   // day-olyorg: the 6.3 s film plays in ~2.6 s (the owner: a ~2.5 s boot)
   var AT = /[?&]scat=(\d+(\.\d+)?)(&|$)/.exec(W.location.search || ''), HOLD = AT ? Math.min(6.1, parseFloat(AT[1])) : -1;   // tests / captures: hold the film's clock at one moment
   var now = function () { return W.performance && performance.now ? performance.now() : Date.now(); };
   var cl = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
@@ -78,11 +82,24 @@
   function obj(x) { return x && typeof x === 'object' && !(x instanceof Array) ? x : {}; }
   function ageShort(s) { var HS = W.OLYMPUS_HUB_STATUS; if (HS && HS.shortAge) return HS.shortAge(s); s = Math.max(0, s | 0); return s < 90 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : Math.round(s / 3600) + ' h ago'; }
   // each line: [label, value() -> [text, colour] | null while it waits, the time it starts typing]
+  /* day-olyorg: a bot's real state from the numbers Home already loaded (gate.js window.GATE.state.N); null = still loading ('…') */
+  function botLine(key) {
+    var G = W.GATE, N = G && G.state && G.state.N;
+    if (!N || !N.has) return null;
+    var age = num(N.pcAge), silent = N.running === false || age == null || age > 6 * 3600, cards = N.cards || [], open = N.open || [], card = null, i;
+    for (i = 0; i < cards.length; i++) if (cards[i] && cards[i].key === key) card = cards[i];
+    if (!card) return ['not set up', LILAC];
+    if (silent) return [N.running === false ? 'OFF' : 'SILENT', GOLD];
+    for (i = 0; i < open.length; i++) if (open[i] && open[i].key === key) return ['ONLINE · IN A TRADE', GOLD];
+    return card.armed === true ? ['ONLINE · scanning', MINT] : ['ONLINE · idle', LILAC];
+  }
   var LINES = [
     ['OLYMPUS OS', function () { var v = scriptV('gate/gate.js'), b = obj(DATA.home).built, dt = b ? new Date(b) : null, ok = dt && isFinite(dt.getTime());
       if (DATA.home === undefined && !v) return null;
       return [(v ? 'build ' + v : 'build') + (ok ? ' · ' + dt.toISOString().slice(0, 10) : ''), LILAC]; }],
-    ['CORE', function () { return ['ONLINE', MINT]; }],
+    ['CORES', function () { var n = Math.max(2, Math.min(64, (W.navigator && W.navigator.hardwareConcurrency) || 8)); return [n + '/' + n + ' spun up', MINT]; }],
+    ['BOT 1', function () { return botLine('lit'); }],
+    ['BOT 2', function () { return botLine('atlas'); }],
     ['APPS ONLINE', function () { var G = W.OLYMPUS_GATE; if (!G || !G.apps) return null; var n = 0; for (var i = 0; i < G.apps.length; i++) if (!G.hidden || !G.hidden(G.apps[i].id)) n++; return [String(n), GOLD]; }],
     ['DATA AGE', function () {
       if (DATA.home === undefined) return null;
@@ -359,6 +376,7 @@
   function weak() { try { var cn = navigator.connection || {}, m = navigator.deviceMemory; return !!cn.saveData || /(^|-)(2g|3g)$/.test(String(cn.effectiveType || '')) || (typeof m === 'number' && m <= 2); } catch (e) { return false; } }
   function load3d() {
     if (done || !(W.WebGLRenderingContext || W.WebGL2RenderingContext) || weak() || /[?&]sc3d=0(&|$)/.test(W.location.search || '')) { st.gl = 'skipped'; return; }
+    if (W.OlyPerf && W.OlyPerf.tier && W.OlyPerf.tier !== 'full') { st.gl = 'skipped'; return; }   // day-olyorg: 'lite' phones keep the 2D film
     st.gl = 'loading';
     var url; try { url = new URL(BASE + 'olympus/supercore3d.js?v=1', W.location.href).href; } catch (e) { st.gl = 'failed'; return; }
     var imp; try { imp = (new Function('u', 'return import(u)'))(url); } catch (e) { st.gl = 'failed'; return; }   // ES5 parse safe
@@ -385,9 +403,9 @@
     raf = 0;
     if (done || skipping || !c) return;
     try {
-      var tn = now(), t = HOLD >= 0 ? HOLD : (tn - t0) / 1000, C = cam(t), dt = lastT ? tn - lastT : 16; lastT = tn;
+      var tn = now(), t = HOLD >= 0 ? HOLD : (tn - t0) / 1000 * SPEED, C = cam(t), dt = lastT ? tn - lastT : 16; lastT = tn;
       st.frames++; st.ms = Math.round(tn - t0);
-      st.fps = Math.round(st.frames / Math.max(0.001, t));
+      st.fps = Math.round(st.frames / Math.max(0.001, (tn - t0) / 1000));
       // the guard: a slow phone drops to 1x pixels and fewer grains (once), never stutters on
       if (dt > 28 && t > 0.6) { slowN++; if (slowN > 18 && quality === 1) { quality = 0.6; fit(); build(); if (gl && gl.size) gl.size(VW, VH, F); } } else if (slowN > 0) slowN--;
       st.phase = t < 0.6 ? 'ignite' : t < 3.5 ? 'hall' : t < 4.6 ? 'word' : t < 5.3 ? 'hold' : 'handoff';
@@ -500,7 +518,7 @@
     R.appendChild(el);   // on <html>, like the app intros: always the full screen
     R.setAttribute('data-oly-supercore', 'playing');
     uncover();           // the loader's black cover hands over to the film in the same frame (no flash of the Home)
-    if (HOLD < 0) killT = setTimeout(function () { finish('deadline'); }, Math.round(LEN * 1000 + 1800));
+    if (HOLD < 0) killT = setTimeout(function () { finish('deadline'); }, Math.round(LEN * 1000 / SPEED + 1800));
     el.addEventListener('pointerdown', skip); el.addEventListener('click', skip);
     W.addEventListener('pointerup', up, true); W.addEventListener('pointercancel', up, true); W.addEventListener('resize', onSize);
     d.addEventListener('keydown', onKey, true); d.addEventListener('visibilitychange', onVis);
