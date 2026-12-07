@@ -1191,10 +1191,41 @@ def _drop_ofc(o: dict) -> None:
             o.pop("ods", None)
 
 
+def _refill(out: dict, orig: dict, max_bytes: int) -> None:
+    """day-ofstrat: the cuts run in order until the core fits, so one big late cut (the accounts block: on the real PC it went from
+    EVERY core post, 55 of 55 in the 12 h to 2026-12-07 12:30 ET, leaving ~1 KB free) also took every small block cut before it
+    (wb, ods, df, board lines ...), which then never reached the phone. Put them back into that leftover room, MOST important first
+    (the reverse of the cut order), each only if the post stays <= max_bytes. The accounts block and NinjaTrader's lean rows are
+    never put back (cut for size). core_sig / fingerprint read none of these blocks: no extra post."""
+    def put(par, key, val):
+        if not isinstance(par, dict) or val is None or key in par:
+            return
+        par[key] = val
+        if _size(out) > max_bytes:
+            par.pop(key, None)
+    ob = _d(orig.get("board"))
+    put(out, "eh", orig.get("eh"))
+    for k in ("atlas", "blitz"):
+        put(_d(out.get("board")).get(k), "window", _d(ob.get(k)).get("window"))
+    for k in ("lit", "atlas", "blitz"):
+        put(_d(out.get("board")).get(k), "waiting", _d(ob.get(k)).get("waiting"))
+    put(out.get("board"), "lines", ob.get("lines"))
+    put(out, "df", orig.get("df"))
+    ods0 = orig.get("ods") if isinstance(orig.get("ods"), dict) else None
+    if ods0:
+        put(out, "ods", {k: v for k, v in ods0.items() if k != "c"} or None)
+    put(out, "wb", orig.get("wb"))
+    if ods0 and "c" in ods0:
+        if "ods" in out:
+            put(out["ods"], "c", ods0["c"])
+        else:
+            put(out, "ods", {"c": ods0["c"]})
+
+
 def _fit_core(out: dict, max_bytes: int) -> dict:
     """The core post under max_bytes: board lines, waiting texts, windows go first; the accounts block only after them."""
     nt0 = out.get("nt")                            # day-nttruth: the last-resort core keeps NinjaTrader's rows (lean)
-    ods0 = json.loads(json.dumps(out["ods"], default=str)) if isinstance(out.get("ods"), dict) else None   # day-ofstrat (refill below)
+    orig = json.loads(json.dumps(out, default=str))   # day-ofstrat: _refill puts back what fits in the room a later cut left
     steps = [_drop_ofc,                                # day-ofstrat: the order-flow strategy test line ("ods" -> "c") goes first of all
              lambda o: o.pop("wb", None),              # day-wsbrain: the display-only Market Brain brief goes next
              lambda o: o.pop("ods", None),             # night-of: the order-flow research line goes first of all
@@ -1212,10 +1243,8 @@ def _fit_core(out: dict, max_bytes: int) -> dict:
             break
         st(out)
         out["trimmed"] = True
-    if ods0 and _size(out) <= max_bytes:           # day-ofstrat: on the real PC the accounts block is cut from EVERY core post (12-07: 55 of
-        for cand in ({k: v for k, v in ods0.items() if k != "c"}, ods0):   # 55 in 12 h), which leaves ~1 KB free, yet the order-flow
-            if cand and cand != out.get("ods") and _size({**out, "ods": cand}) <= max_bytes:   # lines (dropped first) never came back:
-                out["ods"] = cand                  # they return into that leftover room only (drive-stack line first, then "c")
+    if out.get("trimmed") and _size(out) <= max_bytes:
+        _refill(out, orig, max_bytes)
     if _size(out) > max_bytes:                     # last resort: the essentials only
         bb = _d(out.get("board"))
         out = {"v": 1, "kind": "le-live", "lite": True, "src": "pc_report", "t": out.get("t"), "trimmed": True, "pc": out.get("pc"),

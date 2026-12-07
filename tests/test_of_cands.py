@@ -249,6 +249,13 @@ def main() -> int:
     fit4 = PR._fit_core(json.loads(json.dumps(fat3)), lim4)
     check("e. ... and only what fits: the drive-stack line back, 'c' left out", fit4.get("ods") == ods and PR._size(fit4) <= lim4,
           (PR._size(fit4), lim4, fit4.get("ods")))
+    fat5 = {"v": 1, "kind": "le-live", "t": 1, "ods": {**ods, "c": want_c}, "wb": {"h": "w" * 40}, "df": {"p": "d" * 40},
+            "board": {"lines": ["line " * 8], "lit": {"waiting": "for a sweep"}}, "accounts": acc, "pc": {"running": True}}
+    room = PR._size(fat5) - PR._size(acc) - PR._size(want_c) - PR._size(fat5["wb"]) + 30   # room for all but wb and c
+    fit5 = PR._fit_core(json.loads(json.dumps(fat5)), room)
+    check("e. the refill goes MOST important first: board lines + waiting + df + the drive-stack line back; wb and 'c' (cut first) stay out",
+          "accounts" not in fit5 and fit5["board"].get("lines") and fit5["board"]["lit"].get("waiting") and "df" in fit5
+          and fit5.get("ods") == ods and "wb" not in fit5 and PR._size(fit5) <= room, (PR._size(fit5), room, list(fit5)))
     tsrc = open(os.path.join(ROOT, "engine", "tickrec.py"), encoding="utf-8").read()
     check("e. tickrec.autopilot runs of_cands.pc_nightly with a budget ending 15 min before 02:00 ET, reports 'of_cands'",
           "of_cands.pc_nightly(_base(), budget_s=max(0.0, min(of_cands.KICK_S, left_now - 900)))" in tsrc
