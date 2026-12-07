@@ -659,7 +659,8 @@ def autopilot(now: dt.datetime | None = None, study=None, nd: str | None = None)
             of_ds = {"error": e.__class__.__name__}
         try:                                           # day-ofstrat 2026-12-07: the 3 pre-registered of2 candidates + TRIDENT (SPEC.md)
             from . import of_cands                     # on the PC's tick year (engine/of_cands.py: summaries only, paper, bounded,
-            of_cs = of_cands.pc_nightly(_base(), budget_s=max(0.0, min(of_cands.KICK_S, seconds_left(et) - 900)))   # cached)
+            left_now = seconds_left(et if now is not None else dt.datetime.now(ET))   # cached; the steps above may have taken a while)
+            of_cs = of_cands.pc_nightly(_base(), budget_s=max(0.0, min(of_cands.KICK_S, left_now - 900)))
         except Exception as e:  # noqa: BLE001
             of_cs = {"error": e.__class__.__name__}
         want = None

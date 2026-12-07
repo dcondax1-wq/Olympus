@@ -259,8 +259,7 @@ def evaluate(per_day: dict) -> dict:
         for w, ds in list(W.items()) + [("clean", clean), ("all", dates)]:
             tr = [t for d in ds for t in per_day[d].get(v) or []]
             row[w] = stats(tr, len(ds))
-            if w in ("clean", "all"):
-                row[w + "_1micro"] = stats(tr, len(ds), key="usd1")
+            row[w + "_1micro"] = stats(tr, len(ds), key="usd1")
         out["variants"][v] = row
     pk = W.get("pick", [])
     cand = [(v, out["variants"][v].get("pick") or stats([], 0)) for v in VARIANTS]

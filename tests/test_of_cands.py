@@ -227,9 +227,20 @@ def main() -> int:
     fat2 = {"v": 1, "kind": "le-live", "t": 1, "ods": {"c": want_c}, "wb": {"x": 1}, "pc": {"running": True}}
     fit2 = PR._fit_core(json.loads(json.dumps(fat2)), PR._size(fat2) - 20)
     check("e. an 'ods' left empty goes with it", "ods" not in fit2 and "wb" in fit2, fit2)
+    acc = {"rows": ["z" * 60 for _ in range(20)]}                    # the accounts block: cut from every real core post (12-07)
+    fat3 = {"v": 1, "kind": "le-live", "t": 1, "ods": {**ods, "c": want_c}, "accounts": acc, "pc": {"running": True}}
+    lim = PR._size(fat3) - PR._size(acc) + 40                         # only cutting the accounts block brings it under
+    fit3 = PR._fit_core(json.loads(json.dumps(fat3)), lim)
+    check("e. the order-flow lines come back into the room the accounts cut left (drive-stack line + 'c'), never over the size",
+          "accounts" not in fit3 and fit3.get("ods") == {**ods, "c": want_c} and PR._size(fit3) <= lim, (PR._size(fit3), lim, fit3.get("ods")))
+    lim4 = PR._size(fat3) - PR._size(acc) - PR._size(want_c) + 60     # room for the drive-stack line only
+    fit4 = PR._fit_core(json.loads(json.dumps(fat3)), lim4)
+    check("e. ... and only what fits: the drive-stack line back, 'c' left out", fit4.get("ods") == ods and PR._size(fit4) <= lim4,
+          (PR._size(fit4), lim4, fit4.get("ods")))
     tsrc = open(os.path.join(ROOT, "engine", "tickrec.py"), encoding="utf-8").read()
     check("e. tickrec.autopilot runs of_cands.pc_nightly with a budget ending 15 min before 02:00 ET, reports 'of_cands'",
-          "of_cands.pc_nightly(_base(), budget_s=max(0.0, min(of_cands.KICK_S, seconds_left(et) - 900)))" in tsrc and '"of_cands": of_cs' in tsrc)
+          "of_cands.pc_nightly(_base(), budget_s=max(0.0, min(of_cands.KICK_S, left_now - 900)))" in tsrc
+          and "left_now = seconds_left(et if now is not None else dt.datetime.now(ET))" in tsrc and '"of_cands": of_cs' in tsrc)
     check("e. pc_report reads the tiny as plain JSON (no engine import)", "ofcands_tiny.json" in open(os.path.join(ROOT, "tools", "pc_report.py"), encoding="utf-8").read())
 
     # ---- f. node: the phone card

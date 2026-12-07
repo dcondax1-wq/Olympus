@@ -1194,6 +1194,7 @@ def _drop_ofc(o: dict) -> None:
 def _fit_core(out: dict, max_bytes: int) -> dict:
     """The core post under max_bytes: board lines, waiting texts, windows go first; the accounts block only after them."""
     nt0 = out.get("nt")                            # day-nttruth: the last-resort core keeps NinjaTrader's rows (lean)
+    ods0 = json.loads(json.dumps(out["ods"], default=str)) if isinstance(out.get("ods"), dict) else None   # day-ofstrat (refill below)
     steps = [_drop_ofc,                                # day-ofstrat: the order-flow strategy test line ("ods" -> "c") goes first of all
              lambda o: o.pop("wb", None),              # day-wsbrain: the display-only Market Brain brief goes next
              lambda o: o.pop("ods", None),             # night-of: the order-flow research line goes first of all
@@ -1211,6 +1212,10 @@ def _fit_core(out: dict, max_bytes: int) -> dict:
             break
         st(out)
         out["trimmed"] = True
+    if ods0 and _size(out) <= max_bytes:           # day-ofstrat: on the real PC the accounts block is cut from EVERY core post (12-07: 55 of
+        for cand in ({k: v for k, v in ods0.items() if k != "c"}, ods0):   # 55 in 12 h), which leaves ~1 KB free, yet the order-flow
+            if cand and cand != out.get("ods") and _size({**out, "ods": cand}) <= max_bytes:   # lines (dropped first) never came back:
+                out["ods"] = cand                  # they return into that leftover room only (drive-stack line first, then "c")
     if _size(out) > max_bytes:                     # last resort: the essentials only
         bb = _d(out.get("board"))
         out = {"v": 1, "kind": "le-live", "lite": True, "src": "pc_report", "t": out.get("t"), "trimmed": True, "pc": out.get("pc"),
