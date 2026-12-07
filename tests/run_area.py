@@ -813,6 +813,7 @@ AREAS["pc"].append("cronos")                  # day-ascD 2026-12-07: CRONOS clou
 AREAS["olympus"].append("olyworld")           # day-olyworld 2026-12-07: Olympus HQ world/ + OlyWorld.hero (tests/test_olyworld.py)
 AREAS["money"].append("money_truth")         # day-ascB 2026-12-07: money/truth.json (CHARON), Home money line, Money Truth page
 AREAS["olympus"].append("money_truth")
+AREAS["olympus"].append("art_pages")       # day-art 2026-12-07: painted Home, HQ City + rooms, Money Truth skin
 
 
 if __name__ == "__main__":

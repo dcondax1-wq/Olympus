@@ -41,7 +41,14 @@ Updated 2026-11-16 ~04:00 ET (night teams A-E + W1 + W2 merged, shipped beaafb7;
 - D: history scan (report stays OUT of git, .gitignore; 0 live credentials), CRONOS revive (nightly task), STATE compaction
   (this file; old text in docs/STATE_HISTORY.md), roll report (run Fri Dec 11 evening).
 - day-ofstrat: order-flow candidates scored nightly in the tick autopilot (paper only, quiet 9:25-16:10 ET, `LE_OFCANDS=0` = off) + PC post refill.
-- Next: ART phase 2 ~19:45 (painted HQ, 6 interiors, Money hall); Dec 11 roll report.
+- LIVE 17:17 ET (pc 794628efa, le-public-v268 / jarvis-v120 / kalshi-k73). Fixes at landing: Olympus HQ in gate-catalog (nv19), world/ pages
+  data-ag-nonav (own Home button), history_scan imports engine (no console flash), zenith/render tests know world/ + p3.
+- ART phase 2 landed ~17:45 ET (v269): `world/hq.html` = the owner's painted HQ City, 6 live labels (Vault room left, Brain, Reactor, Archive,
+  Portal, Wall $ today), 6 interiors (#screens #brain #vault #archive #reactor #portal), Home hero -> world/hq.html, Money Truth wears the
+  money hall (`business/truth-art.css`). 3D city stays at world/index.html ("3D" button).
+- Known test notes: olympus_render i. (Jarvis backdrop "high" comes up low on the 4-core test box even forced full; phone unaffected);
+  gate_page c. nq crumb, hubs 92/100, site_sweep gate dir links, olympus_sfx pillars bed, alert_audit LEAD_WIRES patches: all as on base.
+- CRONOS nightly scheduled task trig_018DVXwS4aPcvbEZxRgChFzY (weeknights 23:30 ET, site data only). Next: Dec 11 roll report.
 
 ## 2026-12-07 14:00 landing (Olympus organize + no-lag + 3D motion + ASCENSION audit; site only, no bot code)
 - ORGANIZE: Home = 8 groups (Trading, Money, Markets & Brain, Cities & Research, ...), new map `hub/map.html` (old `atlas` opens it), Go to /
