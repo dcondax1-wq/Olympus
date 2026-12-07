@@ -451,3 +451,6 @@ data/handclose.json
 
 # night-shadow 12-05: paper-shadow ledger/scorecard (PC-local)
 data/shadow/
+
+# ASC-124: the history scan maps where ids/emails sit in history; keep it local, never commit
+research/ops/history_scan.md

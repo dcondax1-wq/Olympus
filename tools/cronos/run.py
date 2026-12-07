@@ -235,6 +235,27 @@ def status_path(out):
     return os.path.join(out, "cronos", "status.json")
 
 
+def seed_status(out, url, echo=print) -> bool:
+    """A fresh cloud checkout has no <out>/cronos/status.json, so a nightly-only run would publish a status that forgets the weekly
+    tasks (tree, prometheus) and their skip fingerprints. Seed it from the published site's copy (a public file, no key) once, when
+    <out> has none. Only a status with a tasks dict is taken; any failure leaves <out> as it was. -> True when seeded."""
+    path = status_path(out)
+    if not url or os.path.exists(path):
+        return False
+    try:
+        with urllib.request.urlopen(url, timeout=30) as r:
+            doc = json.loads(r.read().decode("utf-8"))
+    except Exception as e:  # noqa: BLE001 - optional input
+        echo(f"status not seeded from {url} ({e.__class__.__name__}): starting a new one")
+        return False
+    if not isinstance(doc, dict) or not isinstance(doc.get("tasks"), dict):
+        echo("status not seeded: the published copy has no task log yet")
+        return False
+    write_json(path, doc, compact=False)
+    echo(f"status seeded from the published site: {', '.join(sorted(doc['tasks']))}")
+    return True
+
+
 def run(names, out=DEFAULT_OUT, now=None, force=False, saver=False, runners=None, ctx_extra=None, echo=print) -> dict:
     """Run the named tasks into <out>; returns the status document (also written to <out>/cronos/status.json)."""
     runners = runners or RUNNERS
@@ -294,7 +315,7 @@ def run(names, out=DEFAULT_OUT, now=None, force=False, saver=False, runners=None
         echo(f"[{name}] {'ok' if entry['ok'] else 'FAILED'} in {entry['seconds']:.0f}s: {entry.get('error') or entry.get('note')}")
     shutil.rmtree(os.path.join(out, ".cronos_tmp"), ignore_errors=True)
     t_end = now if now is not None else time.time()
-    status.update(v=1, t=int(t_end), built=dt.datetime.fromtimestamp(t_end, fresh.ET).strftime("%Y-%m-%d %H:%M ET"))
+    status.update(v=1, published=True, t=int(t_end), built=dt.datetime.fromtimestamp(t_end, fresh.ET).strftime("%Y-%m-%d %H:%M ET"))
     write_json(status_path(out), status, compact=False)
     status["_logs"] = logs
     return status
