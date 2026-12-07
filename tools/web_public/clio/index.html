@@ -29,6 +29,7 @@
 <link rel="stylesheet" href="clio.css?v=h6">
 <link rel="stylesheet" href="../olympus/shell.css?v=s6"><!-- day-arenas: the one design layer, loaded last -->
 <link rel="stylesheet" href="../nq/nqtheme.css?v=9"><link rel="stylesheet" href="../olympus/moneyfx.css?v=3"><!-- day-litedge 2026-11-21: OLYMPUS NIGHT (black, violet glow, gold accents, mint / red $), loaded last like board/ and ledger/ -->
+<link rel="stylesheet" href="../olympus/dash3d.css?v=d1"><script src="../olympus/dash3d.js?v=d1" defer></script><!-- night-dash3dB 2026-12-07: the moving 3D header (olympus/dash3d.js kind emblem) -->
 </head>
 <body>
 <main id="app">
@@ -36,7 +37,8 @@
     <div class="brand"><img src="icon.svg" alt="" width="44" height="44"><div><h1 class="ag-title">Clio</h1><p class="sub">The Research Hub: every test we ran, in plain words, with its $.</p></div></div>
     <div class="tags"><span id="demo" class="tag demo" hidden>DEMO</span><span id="lite" class="tag" hidden>LITE</span></div>
   </header>
-  <p id="status" class="note" role="status" aria-live="polite">Loading...</p>
+  <p id="status" class="note" role="status" aria-live="polite">Loading...</p><div class="d3-host" data-dash3d="emblem" data-d3-app="clio" data-d3-json="jarvis.json" role="group" aria-label="Clio in 3D: its emblem and its status numbers"><div class="d3-stage"></div></div>
+
   <section class="ag-card card hub" id="hub" aria-labelledby="hubH"><!-- day-litedge 2026-11-21: the Research Hub (clio/hub.json, tools/research_hub.py) -->
     <h2 id="hubH">Research Hub</h2>
     <p class="note" id="hubNote">What works, what we tried, what is still open, and the money calls waiting for you.</p>

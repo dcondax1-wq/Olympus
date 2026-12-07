@@ -1,0 +1,53 @@
+/* OLYMPUS DASH 3D (olympus/dash3d.js, night-dash3dB 2026-12-07): the hosts, the caption, the 2D pictures. OLYMPUS NIGHT: black, violet #9d59ee,
+   gold #f1c14b, mint #77db89. The stage keeps its height before anything loads (no layout shift); 390 px first, 44 px taps. */
+.d3-host { --d3v: #9d59ee; --d3g: #f1c14b; --d3m: #77db89; --d3ink: #ebe9f1; --d3mut: #a39fb0; position: relative; display: block; margin: 12px 0; border-radius: 22px;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(157, 89, 238, .16), rgba(0, 0, 0, 0) 60%), #050308; border: 1px solid #2c1c44; overflow: hidden; contain: layout paint; }
+.d3-stage { position: relative; height: var(--d3h, 300px); }
+.d3-city .d3-stage { --d3h: clamp(300px, 86vw, 420px); }
+.d3-funnel .d3-stage { --d3h: clamp(280px, 78vw, 380px); }
+.d3-ring .d3-stage { --d3h: clamp(260px, 72vw, 360px); }
+.d3-emblem { margin: 8px 0 12px; }
+.d3-emblem .d3-stage { --d3h: 150px; }
+.d3-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; -webkit-tap-highlight-color: transparent; }
+.d3-host::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(241, 193, 75, .55), transparent); pointer-events: none; }
+.d3-sum { min-height: 2.7em; margin: 0; padding: 8px 14px 0; color: var(--d3mut); font: 500 .8125rem/1.35 -apple-system, system-ui, sans-serif; }
+.d3-cap { display: none; align-items: center; flex-wrap: wrap; gap: 2px 10px; padding: 8px 14px 12px; color: var(--d3ink); font: 400 .875rem/1.35 -apple-system, system-ui, sans-serif; }
+.d3-cap[data-on] { display: flex; }
+.d3-cap b { font-weight: 650; color: var(--d3ink); }
+.d3-cap span { flex: 1 1 100%; order: 2; color: var(--d3mut); }
+.d3-cap .d3-open { margin-left: auto; min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 12px; color: #120b1c; background: var(--d3g);
+  font-weight: 650; text-decoration: none; }
+/* the header's caption sits over the bottom of its scene: the page below never moves when it fills in (CLS 0) */
+.d3-emblem .d3-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 14px 8px; background: linear-gradient(rgba(5, 3, 8, 0), rgba(5, 3, 8, .88) 55%); pointer-events: none; }
+.d3-emblem .d3-cap a { pointer-events: auto; }
+.d3-emblem[data-d3-mode="flat"] .d3-cap { position: static; background: none; padding-top: 0; }
+.d3-emblem[data-d3-mode="flat"] .d3-stage { height: auto; min-height: 0; padding: 12px 14px 4px; }
+.d3-sum:empty { display: none; }
+/* a moment of anticipation before the 3D arrives: a slow violet breath (none on reduced motion) */
+.d3-host:not([data-d3-mode]) .d3-stage::before, .d3-host[data-d3-mode="3d"] .d3-stage:empty::before { content: ''; position: absolute; left: 50%; top: 50%; width: 46%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  border-radius: 50%; background: radial-gradient(circle, rgba(157, 89, 238, .28), transparent 65%); animation: d3breath 2.4s ease-in-out infinite; }
+@keyframes d3breath { 50% { opacity: .45; transform: translate(-50%, -50%) scale(.9); } }
+@media (prefers-reduced-motion: reduce) { .d3-host .d3-stage::before { animation: none !important; } }
+
+/* ---- the 2D pictures (LITE / Off / no WebGL) */
+.d3-host:not(.d3-emblem)[data-d3-mode="flat"] .d3-stage { height: auto; min-height: 0; padding: 12px 14px 4px; }
+.d3f-city { display: grid; gap: 10px; }
+.d3f-dist b { display: block; color: var(--d3g); font: 600 .8125rem/1.2 -apple-system, system-ui, sans-serif; margin-bottom: 4px; }
+.d3f-bars { display: flex; align-items: flex-end; gap: 4px; height: 64px; border-bottom: 1px solid #3e255e; }
+.d3f-bld { flex: 0 0 auto; width: 18px; min-height: 6px; height: var(--h); border-radius: 4px 4px 0 0; background: linear-gradient(180deg, var(--c), rgba(29, 20, 44, .9));
+  box-shadow: inset 0 2px 0 var(--c); opacity: .7; }
+.d3f-bld.live { opacity: 1; box-shadow: inset 0 2px 0 var(--c), 0 0 10px color-mix(in srgb, var(--c) 45%, transparent); }
+.d3f-funnel { display: grid; gap: 8px; justify-items: center; padding: 4px 0 8px; }
+.d3f-stage { display: flex; justify-content: space-between; align-items: center; min-height: 44px; width: var(--w); min-width: 52%; padding: 0 14px; border-radius: 14px;
+  background: linear-gradient(90deg, rgba(157, 89, 238, .35), rgba(157, 89, 238, .12)); border: 1px solid #4d2e76; color: var(--d3ink); text-decoration: none; }
+.d3f-stage b { color: var(--d3g); } .d3f-stage.last { border-color: var(--d3m); } .d3f-stage.last b { color: var(--d3m); }
+.d3f-ring { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: none; }
+.d3f-app { flex: 0 0 auto; display: grid; justify-items: center; gap: 2px; width: 88px; min-height: 76px; padding: 8px 4px; border-radius: 14px; background: #16131e; border: 1px solid #3e255e;
+  color: var(--d3ink); text-decoration: none; font: 500 .75rem/1.2 -apple-system, system-ui, sans-serif; text-align: center; }
+.d3f-app i { font: 600 1.5rem/1 "Iowan Old Style", Palatino, Georgia, serif; font-style: normal; color: var(--c); }
+.d3f-emblem { display: flex; align-items: center; gap: 14px; min-height: 84px; }
+.d3f-medal { flex: 0 0 auto; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; border: 3px solid var(--d3g); background: #120c1e;
+  color: var(--c); font: 600 2.2rem/1 "Iowan Old Style", Palatino, Georgia, serif; font-style: normal; box-shadow: 0 0 0 6px color-mix(in srgb, var(--s) 22%, transparent); }
+.d3f-kpis { display: flex; flex-wrap: wrap; gap: 6px; }
+.d3f-kpi { display: grid; padding: 4px 10px; border-radius: 10px; background: #16131e; border: 1px solid #3e255e; }
+.d3f-kpi small { color: var(--d3mut); font-size: .6875rem; } .d3f-kpi b { color: var(--d3ink); font-size: .875rem; }
