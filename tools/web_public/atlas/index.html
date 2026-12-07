@@ -33,6 +33,7 @@
   <span class="edition">Command center / Atlas</span>
 </header>
 <main>
+  <div data-ox-tick style="height:34px;margin:0 0 12px"></div>
   <div class="d3-host" data-dash3d="emblem" data-d3-app="atlas" role="group" aria-label="Atlas in 3D: its emblem and its status numbers"><div class="d3-stage"></div></div>
   <section class="hero" aria-labelledby="title">
     <div class="hero-copy">
@@ -70,5 +71,6 @@
   </section>
 </main>
 <footer>Olympus Atlas <span>·</span> <output id="saveStatus" role="status" aria-live="polite">Checking device storage…</output></footer>
+<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=1';s.dataset.page='atlas';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script><!-- olyfx -->
 </body>
 </html>

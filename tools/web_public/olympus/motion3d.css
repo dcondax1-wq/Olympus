@@ -1,0 +1,155 @@
+/* OLYMPUS MOTION3D shared kit (day-olyfx 2026-12-07, olympus/motion3d.js). OLYMPUS NIGHT: black, violet #9d59ee, gold #f1c14b, mint #77db89.
+   Transform / opacity only for everything that moves; loops run only on .ox-in (on screen) and pause while hidden (html.ox-hidden).
+   Tiers: html.ox-full (all), html.ox-lite / body.oly-lite (no sweeps, no particles, numbers static), html.ox-off / body.oly-off /
+   reduced motion (nothing moves). Classes are ox-* so they never collide with the NQ Home layer (nq/motion3d.css, m3-*). */
+
+.ox-rel { position: relative; }
+
+/* ---------- 3D numbers: layered depth; the rolling digits are a ::after over the real (final) text */
+.ox-3d { text-shadow: 0 1px 0 rgba(201, 154, 46, .55), 0 2px 0 rgba(109, 80, 22, .55), 0 3px 0 rgba(63, 46, 12, .6), 0 5px 8px rgba(0, 0, 0, .6), 0 0 12px rgba(241, 193, 75, .22); }
+.ox-cnt { position: relative; }
+.ox-cnt.ox-run { -webkit-text-fill-color: transparent; }
+.ox-cnt.ox-run::after { content: attr(data-ox-show); position: absolute; left: 0; right: 0; top: 0; white-space: nowrap; text-align: inherit;
+  -webkit-text-fill-color: currentColor; font-variant-numeric: tabular-nums; pointer-events: none; }
+
+/* ---------- cards: depth + the slow light sweep (the span sits on top, pointer-events none, very low alpha) */
+.ox-card > .ox-sheen { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 1;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 2px 0 rgba(29, 18, 48, .9), 0 14px 30px -18px rgba(157, 89, 238, .55); }
+.ox-card > .ox-sheen > i { position: absolute; top: -20%; bottom: -20%; left: 0; width: 38%; opacity: 0;
+  background: linear-gradient(100deg, transparent 0%, rgba(218, 203, 240, .02) 30%, rgba(241, 193, 75, .08) 50%, rgba(218, 203, 240, .02) 70%, transparent 100%);
+  transform: translate3d(-120%, 0, 0) skewX(-14deg); }
+@keyframes ox-sweep { 0% { transform: translate3d(-120%, 0, 0) skewX(-14deg); opacity: 0; } 8% { opacity: 1; } 40% { transform: translate3d(330%, 0, 0) skewX(-14deg); opacity: 1; }
+  44%, 100% { transform: translate3d(330%, 0, 0) skewX(-14deg); opacity: 0; } }
+.ox-card > .ox-sheen > .ox-rip { position: absolute; width: 120px; height: 120px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(241, 193, 75, .35), rgba(157, 89, 238, .18) 45%, transparent 70%); }
+/* holographic scanlines on account cards (m3-card / .acct cards), full tier only, still (no animation: zero cost) */
+html.ox-full .ox-card.ox-holo > .ox-sheen { background: repeating-linear-gradient(180deg, rgba(218, 203, 240, .025) 0 1px, transparent 1px 3px); }
+
+/* ---------- progress fills: shimmer + a glowing head (inside the fill: never clipped, never resized) */
+.ox-fill.ox-orig { transform-origin: 0 50%; }
+.ox-fill > .ox-shim { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.ox-fill > .ox-shim::before { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 14px; border-radius: inherit;
+  background: radial-gradient(60% 90% at 100% 50%, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0) 75%); opacity: .55; }
+.ox-fill > .ox-shim > i { position: absolute; top: 0; bottom: 0; left: 0; width: 40%; opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .42), transparent); transform: translate3d(-110%, 0, 0); }
+@keyframes ox-shim { 0% { transform: translate3d(-110%, 0, 0); opacity: 0; } 15% { opacity: 1; } 60%, 100% { transform: translate3d(260%, 0, 0); opacity: 0; } }
+@keyframes ox-glow { 0%, 100% { opacity: .35; } 50% { opacity: .95; } }
+
+/* ---------- LIVE pills: a pulse ring */
+.ox-live > .ox-ring { position: absolute; inset: -3px; border-radius: 999px; border: 1.5px solid rgba(119, 219, 137, .7); opacity: 0; pointer-events: none; }
+html:not(.ox-off) .ox-live.ox-in > .ox-ring { animation: ox-ring 2.4s ease-out infinite; }
+@keyframes ox-ring { 0% { transform: scale(.9); opacity: .8; } 80%, 100% { transform: scale(1.15, 1.5); opacity: 0; } }
+
+/* ---------- skeleton shimmer ("Waiting for the PC" lines) */
+.ox-skel > .ox-sk { position: absolute; inset: -2px -4px; border-radius: 8px; overflow: hidden; pointer-events: none;
+  background: linear-gradient(90deg, rgba(157, 89, 238, .06), rgba(157, 89, 238, .1)); }
+.ox-skel > .ox-sk::after { content: ''; position: absolute; inset: 0; width: 45%; transform: translate3d(-110%, 0, 0);
+  background: linear-gradient(90deg, transparent, rgba(218, 203, 240, .16), transparent); }
+html:not(.ox-off) .ox-skel.ox-in > .ox-sk::after, html:not(.ox-off) .ox-tick.ox-in .ox-skel > .ox-sk::after { animation: ox-skel 1.6s ease-in-out 6; }   /* ~10 s, then still: no endless loop */
+@keyframes ox-skel { 0% { transform: translate3d(-110%, 0, 0); } 100% { transform: translate3d(240%, 0, 0); } }
+
+/* ---------- charts: a 3D tilt frame (flat while touched), a scan light, the last point glows */
+.ox-chart { perspective: 1000px; }
+.ox-tiltc { transform: perspective(1000px) rotateX(3deg); transform-origin: 50% 100%; transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+.ox-tiltc.ox-flat { transform: none; }
+.ox-chart > .ox-scan { position: absolute; left: 0; right: 0; top: 0; height: 34%; pointer-events: none; z-index: 2; opacity: 0;
+  background: linear-gradient(180deg, transparent, rgba(157, 89, 238, .04) 70%, rgba(218, 203, 240, .16) 99%, transparent); transform: translate3d(0, -100%, 0); }
+@keyframes ox-scan { 0% { transform: translate3d(0, -100%, 0); opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translate3d(0, 290%, 0); opacity: 0; } }
+.ox-dot .ox-dotp { transform-box: fill-box; transform-origin: center; }
+html:not(.ox-off) .ox-dot .ox-dotp { animation: ox-dotp 2.2s ease-in-out infinite; }
+@keyframes ox-dotp { 0%, 100% { opacity: .12; transform: scale(.7); } 50% { opacity: .45; transform: scale(1.35); } }
+
+/* ---------- the terminal ticker (system log) */
+.ox-tick { display: flex; align-items: center; gap: 8px; box-sizing: border-box; height: 34px; padding: 0 0 0 10px; border-radius: 12px; overflow: hidden;
+  border: 1px solid #3e255e; background: linear-gradient(180deg, #120f19, #07060b); box-shadow: 0 2px 0 #1d1230, 0 10px 24px -14px rgba(157, 89, 238, .6); color: #ebe9f1;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.ox-tl { flex: 0 0 auto; font: 800 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; color: #f1c14b; }
+.ox-tl::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: #77db89; box-shadow: 0 0 6px #77db89; vertical-align: 1px; }
+.ox-tv { position: relative; flex: 1 1 auto; min-width: 0; height: 100%; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 22px), transparent); }
+.ox-tt { display: inline-flex; align-items: center; gap: 22px; height: 100%; white-space: nowrap; padding-left: 10px; }
+@keyframes ox-marq { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-50%, 0, 0); } }
+.ox-ti { font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: #cfc3e6; }
+.ox-ti time { margin-right: 6px; color: #9b8fb5; }
+.ox-ti.up { color: #9be8a9; } .ox-ti.dn { color: #ff9aa8; } .ox-ti.trade { font-weight: 800; } .ox-ti.pc { color: #f1c14b; }
+.ox-ti::before { content: '>'; margin-right: 6px; color: #9d59ee; }
+.ox-ti.none { color: #9b8fb5; font-style: italic; padding: 4px 8px; } .ox-ti.none::before { content: none; }
+html.ox-lite .ox-tv, html.ox-off .ox-tv { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+
+/* ---------- the neural net */
+.ox-brain { position: relative; box-sizing: border-box; overflow: hidden; border-radius: 16px; border: 1px solid #3e255e;
+  background: radial-gradient(70% 80% at 50% 45%, rgba(157, 89, 238, .16), rgba(0, 0, 0, 0) 70%), #050308; box-shadow: 0 2px 0 #1d1230, 0 16px 34px -18px rgba(157, 89, 238, .7); }
+.ox-brcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ox-brcap { position: absolute; left: 10px; right: 10px; bottom: 8px; display: flex; gap: 8px; align-items: baseline; pointer-events: none;
+  font: 600 11.5px/1.25 ui-monospace, SFMono-Regular, Menlo, monospace; color: #cfc3e6; text-shadow: 0 1px 2px #000; }
+.ox-brcap b { flex: 0 0 auto; color: #77db89; letter-spacing: .1em; font-size: 10px; }
+.ox-brcap span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- the header data stream (full tier only; real digits; a layer behind the header, under the page's positioned cards) */
+.ox-amb { position: absolute; left: 0; top: 0; width: 100%; height: 150px; pointer-events: none; z-index: 0; }
+html:not(.ox-full) .ox-amb { display: none; }
+.ox-brain[data-state="calm"] .ox-brcv { opacity: .55; }
+.ox-brain[data-state="calm"] .ox-brcap b { color: #9b8fb5; }
+
+/* ---------- paused: page hidden; lite: no sweeps / scans / particles; off: nothing moves */
+html.ox-hidden .ox-card > .ox-sheen > i, html.ox-hidden .ox-chart > .ox-scan, html.ox-hidden .ox-tt, html.ox-hidden .ox-ring,
+html.ox-hidden .ox-shim::after, html.ox-hidden .ox-shim::before, html.ox-hidden .ox-sk::after, html.ox-hidden .ox-dotp { animation-play-state: paused !important; }
+html.ox-lite .ox-card > .ox-sheen > i, html.ox-lite .ox-chart > .ox-scan, body.oly-lite .ox-card > .ox-sheen > i, body.oly-lite .ox-chart > .ox-scan { display: none; }
+html.ox-off .ox-card > .ox-sheen > i, html.ox-off .ox-chart > .ox-scan, html.ox-off .ox-amb, body.oly-off .ox-amb { display: none !important; }
+html.ox-off .ox-tt, html.ox-off .ox-ring, html.ox-off .ox-shim::after, html.ox-off .ox-shim::before, html.ox-off .ox-sk::after, html.ox-off .ox-dotp,
+body.oly-off .ox-tt, body.oly-off .ox-ring, body.oly-off .ox-sk::after { animation: none !important; }
+html.ox-off .ox-cnt.ox-run, body.oly-off .ox-cnt.ox-run { -webkit-text-fill-color: currentColor; } html.ox-off .ox-cnt.ox-run::after, body.oly-off .ox-cnt.ox-run::after { content: none; }
+html.ox-off .ox-tiltc, body.oly-off .ox-tiltc { transform: none; transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ox-card > .ox-sheen > i, .ox-chart > .ox-scan, .ox-amb { display: none !important; }
+  .ox-tt, .ox-ring, .ox-shim::after, .ox-shim::before, .ox-sk::after, .ox-dotp { animation: none !important; }
+  .ox-tiltc { transform: none !important; transition: none !important; }
+  .ox-cnt.ox-run { -webkit-text-fill-color: currentColor; } .ox-cnt.ox-run::after { content: none; }
+}
+
+/* ---------- super computer widgets (EKG, session clock, market globe, bursts) */
+.ox-ekg, .ox-clock, .ox-globe { position: relative; box-sizing: border-box; overflow: hidden; border-radius: 14px; border: 1px solid #3e255e;
+  background: linear-gradient(180deg, #0d0a14, #050308); box-shadow: 0 2px 0 #1d1230, 0 12px 28px -16px rgba(157, 89, 238, .6); }
+.ox-ckcv, .ox-glcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ox-ekg { background: repeating-linear-gradient(90deg, rgba(157, 89, 238, .12) 0 1px, transparent 1px 16px), linear-gradient(180deg, #0d0a14, #050308); }
+.ox-eklab { position: absolute; left: 10px; top: 7px; display: flex; gap: 8px; align-items: baseline; pointer-events: none;
+  font: 600 11px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; color: #cfc3e6; text-shadow: 0 1px 2px #000; }
+.ox-eklab b { letter-spacing: .1em; font-size: 10.5px; color: #77db89; }
+.ox-ekg[data-state="slow"] .ox-eklab b { color: #f1c14b; } .ox-ekg[data-state="dead"] .ox-eklab b { color: #ff5d73; }
+.ox-cklab { position: absolute; left: 168px; right: 10px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 4px; pointer-events: none;
+  font: 600 11px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; color: #9b8fb5; }
+.ox-cklab b { font-size: 17px; color: #f1c14b; letter-spacing: .02em; } .ox-cklab .on { color: #77db89; font-weight: 800; } .ox-cklab .bw { color: #cfc3e6; }
+@media (max-width: 359px) { .ox-cklab { left: 150px; } }
+.ox-gllab { position: absolute; left: 10px; right: 10px; bottom: 7px; display: flex; gap: 8px; align-items: baseline; pointer-events: none;
+  font: 600 11px/1.25 ui-monospace, SFMono-Regular, Menlo, monospace; color: #9b8fb5; text-shadow: 0 1px 2px #000; }
+.ox-gllab b { flex: 0 0 auto; color: #f1c14b; letter-spacing: .1em; font-size: 10px; } .ox-gllab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ox-burst { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 2147483000; }
+.ox-btag { position: fixed; left: 50%; top: 30%; z-index: 2147483001; transform: translate(-50%, 0); padding: 10px 16px; border-radius: 999px; pointer-events: none;
+  font: 800 14px/1 system-ui, sans-serif; color: #1a1205; background: linear-gradient(180deg, #ffe08a, #f1c14b); box-shadow: 0 0 30px rgba(241, 193, 75, .7); animation: ox-btag 3.2s ease-out both; }
+@keyframes ox-btag { 0% { opacity: 0; transform: translate(-50%, 12px) scale(.9); } 12% { opacity: 1; transform: translate(-50%, 0) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -10px); } }
+.ox-rib { pointer-events: none; }
+/* the NQ footprint strip: a 3D slab (the depth frame comes from nq/motion3d.css) */
+html.ox-full #lcStrip.m3-frame { transform: perspective(900px) rotateX(6deg); transform-origin: 50% 100%; transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+html.ox-full #lcStrip.m3-frame:active { transform: none; }
+html.ox-off .ox-btag, body.oly-off .ox-btag { animation: none; }
+.ox-globe[data-state="calm"] .ox-glcv { opacity: .6; }
+
+/* the system log as a terminal: one line at a time steps up (2 small spans move for .45 s every 3.6 s; no endless marquee) */
+.ox-tt.ox-step { position: relative; display: block; width: 100%; padding-left: 0; }
+.ox-tt.ox-step > .ox-ti { position: absolute; left: 10px; right: 6px; top: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  opacity: 0; transform: translate3d(0, 10%, 0); transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .45s; }
+.ox-tt.ox-step > .ox-ti.on { opacity: 1; transform: translate3d(0, -50%, 0); }
+.ox-tt.ox-step > .ox-ti.out { opacity: 0; transform: translate3d(0, -110%, 0); }
+html.ox-off .ox-tt.ox-step > .ox-ti { transition: none; }
+
+/* the EKG: a pre-drawn trace scrolls by transform (two identical halves: seamless); silent = flat red, still */
+.ox-ekstrip { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--ox-ekw, 360px) * 2); transform: translate3d(0, 0, 0); }
+.ox-ekstrip > .ox-ekcv { position: absolute; left: 0; top: 0; display: block; }
+html.ox-full .ox-ekg.ox-in:not([data-state="dead"]) .ox-ekstrip { animation: ox-ek var(--ox-ekt, 3.6s) linear infinite; will-change: transform; }
+@keyframes ox-ek { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(calc(var(--ox-ekw, 360px) * -1), 0, 0); } }
+.ox-ekhead { position: absolute; right: 18px; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #77db89; opacity: .9; }
+.ox-ekg[data-state="dead"] .ox-ekhead { background: #ff5d73; box-shadow: 0 0 8px #ff5d73; }
+.ox-ekg[data-state="slow"] .ox-ekhead { box-shadow: 0 0 8px #f1c14b; }
+html.ox-hidden .ox-ekstrip { animation-play-state: paused !important; }
+html.ox-off .ox-ekstrip, body.oly-off .ox-ekstrip { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .ox-ekstrip { animation: none !important; } }
