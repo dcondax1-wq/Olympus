@@ -1,0 +1,3045 @@
+{
+ "asof": "2026-12-07",
+ "source": "12-07 quant round lane outputs (scratchpad quant/), harness 12-07",
+ "summary": {
+  "total": 66,
+  "passed": 0,
+  "by_lane": {
+   "trend": [
+    8,
+    0
+   ],
+   "meanrev": [
+    14,
+    0
+   ],
+   "esnq": [
+    12,
+    0
+   ],
+   "session": [
+    5,
+    0
+   ],
+   "vol": [
+    8,
+    0
+   ],
+   "calendar": [
+    8,
+    0
+   ],
+   "structure": [
+    6,
+    0
+   ],
+   "ml": [
+    5,
+    0
+   ]
+  }
+ },
+ "recompute": {
+  "compared": 17,
+  "matched": 17
+ },
+ "rows": [
+  {
+   "lane": "trend",
+   "variant": "V1_TURTLE20D",
+   "survivor": false,
+   "dsr": 0.0785,
+   "p_dir": 0.4229,
+   "p_time": 0.9552,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 188,
+     "tr_wk": 1.12,
+     "PF": 0.85,
+     "net$": -3218.0,
+     "$/mo": -84.0,
+     "maxDD$": 4687.0
+    },
+    "2025": {
+     "trades": 60,
+     "tr_wk": 1.15,
+     "PF": 0.65,
+     "net$": -3550.0,
+     "$/mo": -296.0,
+     "maxDD$": 4346.0
+    },
+    "2026H1": {
+     "trades": 35,
+     "tr_wk": 1.35,
+     "PF": 1.63,
+     "net$": 2447.0,
+     "$/mo": 412.0,
+     "maxDD$": 1225.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 18,
+     "tr_wk": 0.8,
+     "PF": 3.79,
+     "net$": 4597.0,
+     "$/mo": 891.0,
+     "maxDD$": 839.0
+    },
+    "ALL": {
+     "trades": 301,
+     "tr_wk": 1.12,
+     "PF": 1.01,
+     "net$": 276.0,
+     "$/mo": 4.0,
+     "maxDD$": 7815.0
+    }
+   },
+   "source": "trend/results_all.json"
+  },
+  {
+   "lane": "trend",
+   "variant": "V2_TURTLE55D",
+   "survivor": false,
+   "dsr": 0.0799,
+   "p_dir": 0.3831,
+   "p_time": 0.8308,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 116,
+     "tr_wk": 0.69,
+     "PF": 0.78,
+     "net$": -3352.0,
+     "$/mo": -87.0,
+     "maxDD$": 4521.0
+    },
+    "2025": {
+     "trades": 43,
+     "tr_wk": 0.82,
+     "PF": 0.58,
+     "net$": -3302.0,
+     "$/mo": -275.0,
+     "maxDD$": 4513.0
+    },
+    "2026H1": {
+     "trades": 24,
+     "tr_wk": 0.93,
+     "PF": 2.64,
+     "net$": 2623.0,
+     "$/mo": 441.0,
+     "maxDD$": 468.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 13,
+     "tr_wk": 0.58,
+     "PF": 9.64,
+     "net$": 4316.0,
+     "$/mo": 837.0,
+     "maxDD$": 284.0
+    },
+    "ALL": {
+     "trades": 196,
+     "tr_wk": 0.73,
+     "PF": 1.01,
+     "net$": 286.0,
+     "$/mo": 5.0,
+     "maxDD$": 7864.0
+    }
+   },
+   "source": "trend/results_all.json"
+  },
+  {
+   "lane": "trend",
+   "variant": "V3_DONCH1H20",
+   "survivor": false,
+   "dsr": 0.2156,
+   "p_dir": 0.3085,
+   "p_time": 0.2388,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 791,
+     "tr_wk": 4.73,
+     "PF": 1.07,
+     "net$": 5099.0,
+     "$/mo": 133.0,
+     "maxDD$": 4494.0
+    },
+    "2025": {
+     "trades": 234,
+     "tr_wk": 4.49,
+     "PF": 1.01,
+     "net$": 230.0,
+     "$/mo": 19.0,
+     "maxDD$": 4807.0
+    },
+    "2026H1": {
+     "trades": 110,
+     "tr_wk": 4.25,
+     "PF": 1.01,
+     "net$": 131.0,
+     "$/mo": 22.0,
+     "maxDD$": 2721.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 86,
+     "tr_wk": 3.83,
+     "PF": 1.11,
+     "net$": 1637.0,
+     "$/mo": 317.0,
+     "maxDD$": 3611.0
+    },
+    "ALL": {
+     "trades": 1221,
+     "tr_wk": 4.56,
+     "PF": 1.06,
+     "net$": 7098.0,
+     "$/mo": 115.0,
+     "maxDD$": 5360.0
+    }
+   },
+   "source": "trend/results_all.json"
+  },
+  {
+   "lane": "trend",
+   "variant": "V4_BALTUSSEN",
+   "survivor": false,
+   "dsr": 0.0002,
+   "p_dir": 0.8905,
+   "p_time": 0.9602,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 779,
+     "tr_wk": 4.66,
+     "PF": 0.97,
+     "net$": -837.0,
+     "$/mo": -22.0,
+     "maxDD$": 5495.0
+    },
+    "2025": {
+     "trades": 247,
+     "tr_wk": 4.74,
+     "PF": 0.62,
+     "net$": -4927.0,
+     "$/mo": -411.0,
+     "maxDD$": 5104.0
+    },
+    "2026H1": {
+     "trades": 123,
+     "tr_wk": 4.76,
+     "PF": 0.86,
+     "net$": -890.0,
+     "$/mo": -150.0,
+     "maxDD$": 2063.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 108,
+     "tr_wk": 4.82,
+     "PF": 0.77,
+     "net$": -1364.0,
+     "$/mo": -264.0,
+     "maxDD$": 2340.0
+    },
+    "ALL": {
+     "trades": 1257,
+     "tr_wk": 4.7,
+     "PF": 0.84,
+     "net$": -8018.0,
+     "$/mo": -130.0,
+     "maxDD$": 12236.0
+    }
+   },
+   "source": "trend/results_all.json"
+  },
+  {
+   "lane": "trend",
+   "variant": "V5_BALT_BIG",
+   "survivor": false,
+   "dsr": 0.0035,
+   "p_dir": 0.6766,
+   "p_time": 0.7562,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 321,
+     "tr_wk": 1.92,
+     "PF": 1.1,
+     "net$": 1032.0,
+     "$/mo": 27.0,
+     "maxDD$": 2935.0
+    },
+    "2025": {
+     "trades": 100,
+     "tr_wk": 1.92,
+     "PF": 0.69,
+     "net$": -1439.0,
+     "$/mo": -120.0,
+     "maxDD$": 1919.0
+    },
+    "2026H1": {
+     "trades": 62,
+     "tr_wk": 2.4,
+     "PF": 0.8,
+     "net$": -676.0,
+     "$/mo": -114.0,
+     "maxDD$": 1242.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 45,
+     "tr_wk": 2.01,
+     "PF": 0.34,
+     "net$": -1951.0,
+     "$/mo": -378.0,
+     "maxDD$": 1950.0
+    },
+    "ALL": {
+     "trades": 528,
+     "tr_wk": 1.97,
+     "PF": 0.86,
+     "net$": -3034.0,
+     "$/mo": -49.0,
+     "maxDD$": 6538.0
+    }
+   },
+   "source": "trend/results_all.json"
+  },
+  {
+   "lane": "trend",
+   "variant": "V6_GAO_JOINT",
+   "survivor": false,
+   "dsr": 0.0027,
+   "p_dir": 0.7463,
+   "p_time": 0.7363,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 431,
+     "tr_wk": 2.58,
+     "PF": 0.87,
+     "net$": -1889.0,
+     "$/mo": -49.0,
+     "maxDD$": 3695.0
+    },
+    "2025": {
+     "trades": 126,
+     "tr_wk": 2.42,
+     "PF": 0.71,
+     "net$": -1724.0,
+     "$/mo": -144.0,
+     "maxDD$": 2513.0
+    },
+    "2026H1": {
+     "trades": 64,
+     "tr_wk": 2.48,
+     "PF": 1.4,
+     "net$": 924.0,
+     "$/mo": 155.0,
+     "maxDD$": 655.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 57,
+     "tr_wk": 2.54,
+     "PF": 0.7,
+     "net$": -1028.0,
+     "$/mo": -199.0,
+     "maxDD$": 1255.0
+    },
+    "ALL": {
+     "trades": 678,
+     "tr_wk": 2.53,
+     "PF": 0.86,
+     "net$": -3717.0,
+     "$/mo": -60.0,
+     "maxDD$": 5866.0
+    }
+   },
+   "source": "trend/results_all.json"
+  },
+  {
+   "lane": "trend",
+   "variant": "V7_TREND3",
+   "survivor": false,
+   "dsr": 0.0236,
+   "p_dir": 0.6418,
+   "p_time": 0.403,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 303,
+     "tr_wk": 1.81,
+     "PF": 0.98,
+     "net$": -652.0,
+     "$/mo": -17.0,
+     "maxDD$": 4607.0
+    },
+    "2025": {
+     "trades": 124,
+     "tr_wk": 2.38,
+     "PF": 0.71,
+     "net$": -6189.0,
+     "$/mo": -516.0,
+     "maxDD$": 6189.0
+    },
+    "2026H1": {
+     "trades": 57,
+     "tr_wk": 2.2,
+     "PF": 1.14,
+     "net$": 1738.0,
+     "$/mo": 292.0,
+     "maxDD$": 3271.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 58,
+     "tr_wk": 2.59,
+     "PF": 1.04,
+     "net$": 440.0,
+     "$/mo": 85.0,
+     "maxDD$": 3453.0
+    },
+    "ALL": {
+     "trades": 542,
+     "tr_wk": 2.02,
+     "PF": 0.94,
+     "net$": -4662.0,
+     "$/mo": -76.0,
+     "maxDD$": 9311.0
+    }
+   },
+   "source": "trend/results_all.json"
+  },
+  {
+   "lane": "trend",
+   "variant": "V8_KELT1H_MA",
+   "survivor": false,
+   "dsr": 0.0262,
+   "p_dir": 0.5672,
+   "p_time": 0.5174,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 179,
+     "tr_wk": 1.07,
+     "PF": 1.1,
+     "net$": 1481.0,
+     "$/mo": 39.0,
+     "maxDD$": 2599.0
+    },
+    "2025": {
+     "trades": 65,
+     "tr_wk": 1.25,
+     "PF": 0.61,
+     "net$": -2729.0,
+     "$/mo": -228.0,
+     "maxDD$": 3556.0
+    },
+    "2026H1": {
+     "trades": 34,
+     "tr_wk": 1.31,
+     "PF": 0.76,
+     "net$": -959.0,
+     "$/mo": -161.0,
+     "maxDD$": 1770.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 21,
+     "tr_wk": 0.94,
+     "PF": 1.13,
+     "net$": 295.0,
+     "$/mo": 57.0,
+     "maxDD$": 1190.0
+    },
+    "ALL": {
+     "trades": 299,
+     "tr_wk": 1.12,
+     "PF": 0.93,
+     "net$": -1911.0,
+     "$/mo": -31.0,
+     "maxDD$": 4703.0
+    }
+   },
+   "source": "trend/results_all.json"
+  },
+  {
+   "lane": "meanrev",
+   "variant": "BB_A",
+   "survivor": false,
+   "dsr": 0.0,
+   "p_dir": 0.9204,
+   "p_time": 0.995,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 807,
+     "tr_wk": 4.82,
+     "PF": 0.83,
+     "net$": -8489.0,
+     "$/mo": -221.0,
+     "maxDD$": 8757.0
+    },
+    "2025": {
+     "trades": 243,
+     "tr_wk": 4.66,
+     "PF": 0.9,
+     "net$": -1855.0,
+     "$/mo": -155.0,
+     "maxDD$": 5059.0
+    },
+    "2026H1": {
+     "trades": 125,
+     "tr_wk": 4.83,
+     "PF": 0.84,
+     "net$": -2001.0,
+     "$/mo": -337.0,
+     "maxDD$": 3543.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 110,
+     "tr_wk": 4.9,
+     "PF": 1.0,
+     "net$": 37.0,
+     "$/mo": 7.0,
+     "maxDD$": 1365.0
+    },
+    "ALL": {
+     "trades": 1285,
+     "tr_wk": 4.8,
+     "PF": 0.86,
+     "net$": -12309.0,
+     "$/mo": -200.0,
+     "maxDD$": 13689.0
+    }
+   },
+   "source": "meanrev/res_BB_A.json"
+  },
+  {
+   "lane": "meanrev",
+   "variant": "BB_B",
+   "survivor": false,
+   "dsr": 0.0003,
+   "p_dir": 0.9353,
+   "p_time": 0.9055,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 612,
+     "tr_wk": 3.66,
+     "PF": 0.84,
+     "net$": -8928.0,
+     "$/mo": -232.0,
+     "maxDD$": 10928.0
+    },
+    "2025": {
+     "trades": 188,
+     "tr_wk": 3.61,
+     "PF": 1.05,
+     "net$": 959.0,
+     "$/mo": 80.0,
+     "maxDD$": 3613.0
+    },
+    "2026H1": {
+     "trades": 97,
+     "tr_wk": 3.75,
+     "PF": 0.61,
+     "net$": -6442.0,
+     "$/mo": -1083.0,
+     "maxDD$": 7539.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 90,
+     "tr_wk": 4.01,
+     "PF": 1.02,
+     "net$": 317.0,
+     "$/mo": 62.0,
+     "maxDD$": 3074.0
+    },
+    "ALL": {
+     "trades": 987,
+     "tr_wk": 3.69,
+     "PF": 0.87,
+     "net$": -14094.0,
+     "$/mo": -229.0,
+     "maxDD$": 15554.0
+    }
+   },
+   "source": "meanrev/res_BB_B.json"
+  },
+  {
+   "lane": "meanrev",
+   "variant": "GAP_A",
+   "survivor": false,
+   "dsr": 0.0275,
+   "p_dir": 0.4428,
+   "p_time": 0.4129,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 460,
+     "tr_wk": 2.75,
+     "PF": 0.96,
+     "net$": -1498.0,
+     "$/mo": -39.0,
+     "maxDD$": 5774.0
+    },
+    "2025": {
+     "trades": 136,
+     "tr_wk": 2.61,
+     "PF": 0.88,
+     "net$": -1568.0,
+     "$/mo": -131.0,
+     "maxDD$": 3229.0
+    },
+    "2026H1": {
+     "trades": 68,
+     "tr_wk": 2.63,
+     "PF": 1.14,
+     "net$": 1152.0,
+     "$/mo": 194.0,
+     "maxDD$": 2609.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 69,
+     "tr_wk": 3.08,
+     "PF": 1.08,
+     "net$": 823.0,
+     "$/mo": 160.0,
+     "maxDD$": 2114.0
+    },
+    "ALL": {
+     "trades": 733,
+     "tr_wk": 2.74,
+     "PF": 0.98,
+     "net$": -1092.0,
+     "$/mo": -18.0,
+     "maxDD$": 7505.0
+    }
+   },
+   "source": "meanrev/res_GAP_A.json"
+  },
+  {
+   "lane": "meanrev",
+   "variant": "GAP_B",
+   "survivor": false,
+   "dsr": 0.3343,
+   "p_dir": 0.0995,
+   "p_time": 0.0249,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 119,
+     "tr_wk": 0.71,
+     "PF": 0.89,
+     "net$": -1897.0,
+     "$/mo": -49.0,
+     "maxDD$": 3317.0
+    },
+    "2025": {
+     "trades": 42,
+     "tr_wk": 0.81,
+     "PF": 2.83,
+     "net$": 7385.0,
+     "$/mo": 616.0,
+     "maxDD$": 1371.0
+    },
+    "2026H1": {
+     "trades": 23,
+     "tr_wk": 0.89,
+     "PF": 2.31,
+     "net$": 3208.0,
+     "$/mo": 539.0,
+     "maxDD$": 1774.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 23,
+     "tr_wk": 1.03,
+     "PF": 0.73,
+     "net$": -1449.0,
+     "$/mo": -281.0,
+     "maxDD$": 2744.0
+    },
+    "ALL": {
+     "trades": 207,
+     "tr_wk": 0.77,
+     "PF": 1.25,
+     "net$": 7247.0,
+     "$/mo": 118.0,
+     "maxDD$": 3317.0
+    }
+   },
+   "source": "meanrev/res_GAP_B.json"
+  },
+  {
+   "lane": "meanrev",
+   "variant": "IBS_A",
+   "survivor": false,
+   "dsr": 0.2861,
+   "p_dir": 0.0896,
+   "p_time": 0.0299,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 177,
+     "tr_wk": 1.06,
+     "PF": 1.02,
+     "net$": 622.0,
+     "$/mo": 16.0,
+     "maxDD$": 6876.0
+    },
+    "2025": {
+     "trades": 35,
+     "tr_wk": 0.67,
+     "PF": 1.87,
+     "net$": 6043.0,
+     "$/mo": 504.0,
+     "maxDD$": 2772.0
+    },
+    "2026H1": {
+     "trades": 15,
+     "tr_wk": 0.58,
+     "PF": 1.81,
+     "net$": 2655.0,
+     "$/mo": 447.0,
+     "maxDD$": 1312.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 20,
+     "tr_wk": 0.89,
+     "PF": 1.33,
+     "net$": 2375.0,
+     "$/mo": 460.0,
+     "maxDD$": 2616.0
+    },
+    "ALL": {
+     "trades": 247,
+     "tr_wk": 0.92,
+     "PF": 1.25,
+     "net$": 11695.0,
+     "$/mo": 190.0,
+     "maxDD$": 6876.0
+    }
+   },
+   "source": "meanrev/res_IBS_A.json"
+  },
+  {
+   "lane": "meanrev",
+   "variant": "IBS_B",
+   "survivor": false,
+   "dsr": 0.117,
+   "p_dir": 0.2736,
+   "p_time": 0.0448,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 442,
+     "tr_wk": 2.64,
+     "PF": 1.0,
+     "net$": -88.0,
+     "$/mo": -2.0,
+     "maxDD$": 6810.0
+    },
+    "2025": {
+     "trades": 108,
+     "tr_wk": 2.07,
+     "PF": 1.33,
+     "net$": 6542.0,
+     "$/mo": 546.0,
+     "maxDD$": 2988.0
+    },
+    "2026H1": {
+     "trades": 50,
+     "tr_wk": 1.93,
+     "PF": 0.77,
+     "net$": -3204.0,
+     "$/mo": -539.0,
+     "maxDD$": 7212.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 47,
+     "tr_wk": 2.1,
+     "PF": 1.29,
+     "net$": 4170.0,
+     "$/mo": 809.0,
+     "maxDD$": 3037.0
+    },
+    "ALL": {
+     "trades": 647,
+     "tr_wk": 2.42,
+     "PF": 1.06,
+     "net$": 7420.0,
+     "$/mo": 121.0,
+     "maxDD$": 7701.0
+    }
+   },
+   "source": "meanrev/res_IBS_B.json"
+  },
+  {
+   "lane": "meanrev",
+   "variant": "ON_A",
+   "survivor": false,
+   "dsr": 0.1251,
+   "p_dir": 0.1592,
+   "p_time": 0.4677,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 818,
+     "tr_wk": 4.89,
+     "PF": 0.99,
+     "net$": -642.0,
+     "$/mo": -17.0,
+     "maxDD$": 9973.0
+    },
+    "2025": {
+     "trades": 257,
+     "tr_wk": 4.93,
+     "PF": 1.11,
+     "net$": 2912.0,
+     "$/mo": 243.0,
+     "maxDD$": 6188.0
+    },
+    "2026H1": {
+     "trades": 127,
+     "tr_wk": 4.91,
+     "PF": 1.34,
+     "net$": 6030.0,
+     "$/mo": 1014.0,
+     "maxDD$": 3252.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 112,
+     "tr_wk": 4.99,
+     "PF": 0.94,
+     "net$": -1492.0,
+     "$/mo": -289.0,
+     "maxDD$": 5773.0
+    },
+    "ALL": {
+     "trades": 1314,
+     "tr_wk": 4.91,
+     "PF": 1.05,
+     "net$": 6809.0,
+     "$/mo": 111.0,
+     "maxDD$": 9973.0
+    }
+   },
+   "source": "meanrev/res_ON_A.json"
+  },
+  {
+   "lane": "meanrev",
+   "variant": "ON_B",
+   "survivor": false,
+   "dsr": 0.0395,
+   "p_dir": 0.4826,
+   "p_time": 0.4279,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 818,
+     "tr_wk": 4.89,
+     "PF": 0.99,
+     "net$": -835.0,
+     "$/mo": -22.0,
+     "maxDD$": 13301.0
+    },
+    "2025": {
+     "trades": 257,
+     "tr_wk": 4.93,
+     "PF": 0.99,
+     "net$": -390.0,
+     "$/mo": -33.0,
+     "maxDD$": 7351.0
+    },
+    "2026H1": {
+     "trades": 127,
+     "tr_wk": 4.91,
+     "PF": 0.81,
+     "net$": -5331.0,
+     "$/mo": -897.0,
+     "maxDD$": 10280.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 112,
+     "tr_wk": 4.99,
+     "PF": 1.3,
+     "net$": 6271.0,
+     "$/mo": 1216.0,
+     "maxDD$": 3988.0
+    },
+    "ALL": {
+     "trades": 1314,
+     "tr_wk": 4.91,
+     "PF": 1.0,
+     "net$": -285.0,
+     "$/mo": -5.0,
+     "maxDD$": 18412.0
+    }
+   },
+   "source": "meanrev/res_ON_B.json"
+  },
+  {
+   "lane": "meanrev",
+   "variant": "PULL3_A",
+   "survivor": false,
+   "dsr": 0.2009,
+   "p_dir": 0.0945,
+   "p_time": 0.1741,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 32,
+     "tr_wk": 0.19,
+     "PF": 1.1,
+     "net$": 423.0,
+     "$/mo": 11.0,
+     "maxDD$": 1764.0
+    },
+    "2025": {
+     "trades": 13,
+     "tr_wk": 0.25,
+     "PF": 1.19,
+     "net$": 425.0,
+     "$/mo": 35.0,
+     "maxDD$": 1797.0
+    },
+    "2026H1": {
+     "trades": 6,
+     "tr_wk": 0.23,
+     "PF": 22.57,
+     "net$": 4366.0,
+     "$/mo": 734.0,
+     "maxDD$": 202.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 12,
+     "tr_wk": 0.54,
+     "PF": 0.82,
+     "net$": -866.0,
+     "$/mo": -168.0,
+     "maxDD$": 2161.0
+    },
+    "ALL": {
+     "trades": 63,
+     "tr_wk": 0.24,
+     "PF": 1.38,
+     "net$": 4349.0,
+     "$/mo": 71.0,
+     "maxDD$": 2306.0
+    }
+   },
+   "source": "meanrev/res_PULL3_A.json"
+  },
+  {
+   "lane": "meanrev",
+   "variant": "PULL3_B",
+   "survivor": false,
+   "dsr": 0.002,
+   "p_dir": 0.801,
+   "p_time": 0.8706,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 24,
+     "tr_wk": 0.14,
+     "PF": 0.98,
+     "net$": -64.0,
+     "$/mo": -2.0,
+     "maxDD$": 1485.0
+    },
+    "2025": {
+     "trades": 15,
+     "tr_wk": 0.29,
+     "PF": 0.47,
+     "net$": -2208.0,
+     "$/mo": -184.0,
+     "maxDD$": 2920.0
+    },
+    "2026H1": {
+     "trades": 1,
+     "tr_wk": 0.04,
+     "PF": Infinity,
+     "net$": 865.0,
+     "$/mo": 145.0,
+     "maxDD$": 0.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 6,
+     "tr_wk": 0.27,
+     "PF": 0.34,
+     "net$": -2274.0,
+     "$/mo": -441.0,
+     "maxDD$": 3300.0
+    },
+    "ALL": {
+     "trades": 46,
+     "tr_wk": 0.17,
+     "PF": 0.67,
+     "net$": -3681.0,
+     "$/mo": -60.0,
+     "maxDD$": 5234.0
+    }
+   },
+   "source": "meanrev/res_PULL3_B.json"
+  },
+  {
+   "lane": "meanrev",
+   "variant": "RSI2_A",
+   "survivor": false,
+   "dsr": 0.0421,
+   "p_dir": 0.4677,
+   "p_time": 0.3284,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 50,
+     "tr_wk": 0.3,
+     "PF": 1.04,
+     "net$": 241.0,
+     "$/mo": 6.0,
+     "maxDD$": 1688.0
+    },
+    "2025": {
+     "trades": 30,
+     "tr_wk": 0.58,
+     "PF": 1.43,
+     "net$": 2324.0,
+     "$/mo": 194.0,
+     "maxDD$": 2518.0
+    },
+    "2026H1": {
+     "trades": 11,
+     "tr_wk": 0.43,
+     "PF": 0.69,
+     "net$": -1657.0,
+     "$/mo": -279.0,
+     "maxDD$": 2488.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 13,
+     "tr_wk": 0.58,
+     "PF": 0.82,
+     "net$": -838.0,
+     "$/mo": -163.0,
+     "maxDD$": 2161.0
+    },
+    "ALL": {
+     "trades": 104,
+     "tr_wk": 0.39,
+     "PF": 1.0,
+     "net$": 70.0,
+     "$/mo": 1.0,
+     "maxDD$": 4538.0
+    }
+   },
+   "source": "meanrev/res_RSI2_A.json"
+  },
+  {
+   "lane": "meanrev",
+   "variant": "RSI2_B",
+   "survivor": false,
+   "dsr": 0.2871,
+   "p_dir": 0.0547,
+   "p_time": 0.0249,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 15,
+     "tr_wk": 0.09,
+     "PF": 0.73,
+     "net$": -528.0,
+     "$/mo": -14.0,
+     "maxDD$": 1332.0
+    },
+    "2025": {
+     "trades": 11,
+     "tr_wk": 0.21,
+     "PF": 1.74,
+     "net$": 1408.0,
+     "$/mo": 117.0,
+     "maxDD$": 1149.0
+    },
+    "2026H1": {
+     "trades": 5,
+     "tr_wk": 0.19,
+     "PF": 18.3,
+     "net$": 3502.0,
+     "$/mo": 589.0,
+     "maxDD$": 202.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 7,
+     "tr_wk": 0.31,
+     "PF": 1.25,
+     "net$": 758.0,
+     "$/mo": 147.0,
+     "maxDD$": 1918.0
+    },
+    "ALL": {
+     "trades": 38,
+     "tr_wk": 0.14,
+     "PF": 1.73,
+     "net$": 5139.0,
+     "$/mo": 83.0,
+     "maxDD$": 1918.0
+    }
+   },
+   "source": "meanrev/res_RSI2_B.json"
+  },
+  {
+   "lane": "meanrev",
+   "variant": "VWAP_A",
+   "survivor": false,
+   "dsr": 0.0051,
+   "p_dir": 0.5871,
+   "p_time": 0.6368,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 357,
+     "tr_wk": 2.13,
+     "PF": 0.79,
+     "net$": -2670.0,
+     "$/mo": -69.0,
+     "maxDD$": 3525.0
+    },
+    "2025": {
+     "trades": 101,
+     "tr_wk": 1.94,
+     "PF": 1.17,
+     "net$": 785.0,
+     "$/mo": 65.0,
+     "maxDD$": 1060.0
+    },
+    "2026H1": {
+     "trades": 37,
+     "tr_wk": 1.43,
+     "PF": 1.24,
+     "net$": 502.0,
+     "$/mo": 84.0,
+     "maxDD$": 515.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 42,
+     "tr_wk": 1.87,
+     "PF": 0.63,
+     "net$": -999.0,
+     "$/mo": -194.0,
+     "maxDD$": 1785.0
+    },
+    "ALL": {
+     "trades": 537,
+     "tr_wk": 2.01,
+     "PF": 0.89,
+     "net$": -2383.0,
+     "$/mo": -39.0,
+     "maxDD$": 3525.0
+    }
+   },
+   "source": "meanrev/res_VWAP_A.json"
+  },
+  {
+   "lane": "meanrev",
+   "variant": "VWAP_B",
+   "survivor": false,
+   "dsr": 0.0066,
+   "p_dir": 0.7861,
+   "p_time": 0.7313,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 104,
+     "tr_wk": 0.62,
+     "PF": 0.76,
+     "net$": -830.0,
+     "$/mo": -22.0,
+     "maxDD$": 1216.0
+    },
+    "2025": {
+     "trades": 23,
+     "tr_wk": 0.44,
+     "PF": 1.55,
+     "net$": 470.0,
+     "$/mo": 39.0,
+     "maxDD$": 316.0
+    },
+    "2026H1": {
+     "trades": 8,
+     "tr_wk": 0.31,
+     "PF": 0.53,
+     "net$": -284.0,
+     "$/mo": -48.0,
+     "maxDD$": 508.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 13,
+     "tr_wk": 0.58,
+     "PF": 0.53,
+     "net$": -341.0,
+     "$/mo": -66.0,
+     "maxDD$": 680.0
+    },
+    "ALL": {
+     "trades": 148,
+     "tr_wk": 0.55,
+     "PF": 0.82,
+     "net$": -985.0,
+     "$/mo": -16.0,
+     "maxDD$": 1253.0
+    }
+   },
+   "source": "meanrev/res_VWAP_B.json"
+  },
+  {
+   "lane": "esnq",
+   "variant": "A1",
+   "survivor": false,
+   "dsr": 0.1379,
+   "p_dir": 0.198,
+   "p_time": 0.1287,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 0,
+     "tr_wk": 0.0,
+     "PF": null,
+     "net$": 0.0,
+     "$/mo": 0.0,
+     "maxDD$": 0.0
+    },
+    "2025": {
+     "trades": 350,
+     "tr_wk": 6.71,
+     "PF": 0.88,
+     "net$": -1620.0,
+     "$/mo": -135.0,
+     "maxDD$": 3435.0
+    },
+    "2026H1": {
+     "trades": 292,
+     "tr_wk": 11.29,
+     "PF": 1.23,
+     "net$": 3353.0,
+     "$/mo": 564.0,
+     "maxDD$": 1579.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 236,
+     "tr_wk": 10.52,
+     "PF": 1.03,
+     "net$": 432.0,
+     "$/mo": 84.0,
+     "maxDD$": 2100.0
+    },
+    "ALL": {
+     "trades": 878,
+     "tr_wk": 3.28,
+     "PF": 1.05,
+     "net$": 2165.0,
+     "$/mo": 35.0,
+     "maxDD$": 4026.0
+    }
+   },
+   "source": "esnq/log_A1.txt"
+  },
+  {
+   "lane": "esnq",
+   "variant": "A2",
+   "survivor": false,
+   "dsr": 0.0124,
+   "p_dir": 0.5248,
+   "p_time": 0.5446,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 0,
+     "tr_wk": 0.0,
+     "PF": null,
+     "net$": 0.0,
+     "$/mo": 0.0,
+     "maxDD$": 0.0
+    },
+    "2025": {
+     "trades": 303,
+     "tr_wk": 5.81,
+     "PF": 0.9,
+     "net$": -1678.0,
+     "$/mo": -140.0,
+     "maxDD$": 2940.0
+    },
+    "2026H1": {
+     "trades": 232,
+     "tr_wk": 8.97,
+     "PF": 0.95,
+     "net$": -904.0,
+     "$/mo": -152.0,
+     "maxDD$": 2405.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 187,
+     "tr_wk": 8.34,
+     "PF": 1.0,
+     "net$": -16.0,
+     "$/mo": -3.0,
+     "maxDD$": 2080.0
+    },
+    "ALL": {
+     "trades": 722,
+     "tr_wk": 2.7,
+     "PF": 0.95,
+     "net$": -2597.0,
+     "$/mo": -42.0,
+     "maxDD$": 4528.0
+    }
+   },
+   "source": "esnq/log_A2.txt"
+  },
+  {
+   "lane": "esnq",
+   "variant": "A3",
+   "survivor": false,
+   "dsr": 0.2944,
+   "p_dir": 0.1287,
+   "p_time": 0.0693,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 0,
+     "tr_wk": 0.0,
+     "PF": null,
+     "net$": 0.0,
+     "$/mo": 0.0,
+     "maxDD$": 0.0
+    },
+    "2025": {
+     "trades": 101,
+     "tr_wk": 1.94,
+     "PF": 1.23,
+     "net$": 925.0,
+     "$/mo": 77.0,
+     "maxDD$": 839.0
+    },
+    "2026H1": {
+     "trades": 96,
+     "tr_wk": 3.71,
+     "PF": 1.44,
+     "net$": 2342.0,
+     "$/mo": 394.0,
+     "maxDD$": 1744.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 87,
+     "tr_wk": 3.88,
+     "PF": 0.93,
+     "net$": -448.0,
+     "$/mo": -87.0,
+     "maxDD$": 1547.0
+    },
+    "ALL": {
+     "trades": 284,
+     "tr_wk": 1.06,
+     "PF": 1.18,
+     "net$": 2818.0,
+     "$/mo": 46.0,
+     "maxDD$": 1744.0
+    }
+   },
+   "source": "esnq/log_A3.txt"
+  },
+  {
+   "lane": "esnq",
+   "variant": "B1",
+   "survivor": false,
+   "dsr": 0.0879,
+   "p_dir": null,
+   "p_time": null,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 0,
+     "tr_wk": 0.0,
+     "PF": null,
+     "net$": 0.0,
+     "$/mo": 0.0,
+     "maxDD$": 0.0
+    },
+    "2025": {
+     "trades": 197,
+     "tr_wk": 3.78,
+     "PF": 0.92,
+     "net$": -496.0,
+     "$/mo": -41.0,
+     "maxDD$": 1158.0
+    },
+    "2026H1": {
+     "trades": 130,
+     "tr_wk": 5.03,
+     "PF": 0.77,
+     "net$": -1526.0,
+     "$/mo": -257.0,
+     "maxDD$": 2246.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 108,
+     "tr_wk": 4.82,
+     "PF": 1.54,
+     "net$": 2994.0,
+     "$/mo": 581.0,
+     "maxDD$": 834.0
+    },
+    "ALL": {
+     "trades": 435,
+     "tr_wk": 1.62,
+     "PF": 1.05,
+     "net$": 973.0,
+     "$/mo": 16.0,
+     "maxDD$": 3285.0
+    }
+   },
+   "source": "esnq/log_B1.txt"
+  },
+  {
+   "lane": "esnq",
+   "variant": "B2",
+   "survivor": false,
+   "dsr": 0.0646,
+   "p_dir": null,
+   "p_time": null,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 0,
+     "tr_wk": 0.0,
+     "PF": null,
+     "net$": 0.0,
+     "$/mo": 0.0,
+     "maxDD$": 0.0
+    },
+    "2025": {
+     "trades": 123,
+     "tr_wk": 2.36,
+     "PF": 0.8,
+     "net$": -758.0,
+     "$/mo": -63.0,
+     "maxDD$": 1474.0
+    },
+    "2026H1": {
+     "trades": 86,
+     "tr_wk": 3.33,
+     "PF": 0.84,
+     "net$": -699.0,
+     "$/mo": -118.0,
+     "maxDD$": 1659.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 74,
+     "tr_wk": 3.3,
+     "PF": 1.41,
+     "net$": 1806.0,
+     "$/mo": 350.0,
+     "maxDD$": 916.0
+    },
+    "ALL": {
+     "trades": 283,
+     "tr_wk": 1.06,
+     "PF": 1.03,
+     "net$": 349.0,
+     "$/mo": 6.0,
+     "maxDD$": 3100.0
+    }
+   },
+   "source": "esnq/log_B2.txt"
+  },
+  {
+   "lane": "esnq",
+   "variant": "B3",
+   "survivor": false,
+   "dsr": 0.0,
+   "p_dir": null,
+   "p_time": null,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 0,
+     "tr_wk": 0.0,
+     "PF": null,
+     "net$": 0.0,
+     "$/mo": 0.0,
+     "maxDD$": 0.0
+    },
+    "2025": {
+     "trades": 277,
+     "tr_wk": 5.31,
+     "PF": 0.57,
+     "net$": -2456.0,
+     "$/mo": -205.0,
+     "maxDD$": 2526.0
+    },
+    "2026H1": {
+     "trades": 203,
+     "tr_wk": 7.85,
+     "PF": 0.74,
+     "net$": -1626.0,
+     "$/mo": -273.0,
+     "maxDD$": 1855.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 152,
+     "tr_wk": 6.78,
+     "PF": 0.55,
+     "net$": -2689.0,
+     "$/mo": -521.0,
+     "maxDD$": 2730.0
+    },
+    "ALL": {
+     "trades": 632,
+     "tr_wk": 2.36,
+     "PF": 0.62,
+     "net$": -6770.0,
+     "$/mo": -110.0,
+     "maxDD$": 6815.0
+    }
+   },
+   "source": "esnq/log_B3.txt"
+  },
+  {
+   "lane": "esnq",
+   "variant": "C1",
+   "survivor": false,
+   "dsr": 0.001,
+   "p_dir": 0.8317,
+   "p_time": 0.6931,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 0,
+     "tr_wk": 0.0,
+     "PF": null,
+     "net$": 0.0,
+     "$/mo": 0.0,
+     "maxDD$": 0.0
+    },
+    "2025": {
+     "trades": 399,
+     "tr_wk": 7.65,
+     "PF": 0.93,
+     "net$": -838.0,
+     "$/mo": -70.0,
+     "maxDD$": 2577.0
+    },
+    "2026H1": {
+     "trades": 262,
+     "tr_wk": 10.13,
+     "PF": 0.77,
+     "net$": -3032.0,
+     "$/mo": -510.0,
+     "maxDD$": 3504.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 272,
+     "tr_wk": 12.13,
+     "PF": 0.93,
+     "net$": -838.0,
+     "$/mo": -163.0,
+     "maxDD$": 2411.0
+    },
+    "ALL": {
+     "trades": 933,
+     "tr_wk": 3.49,
+     "PF": 0.88,
+     "net$": -4708.0,
+     "$/mo": -76.0,
+     "maxDD$": 6867.0
+    }
+   },
+   "source": "esnq/log_C1.txt"
+  },
+  {
+   "lane": "esnq",
+   "variant": "C2",
+   "survivor": false,
+   "dsr": 0.0025,
+   "p_dir": 0.8218,
+   "p_time": 0.6238,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 0,
+     "tr_wk": 0.0,
+     "PF": null,
+     "net$": 0.0,
+     "$/mo": 0.0,
+     "maxDD$": 0.0
+    },
+    "2025": {
+     "trades": 236,
+     "tr_wk": 4.53,
+     "PF": 0.89,
+     "net$": -756.0,
+     "$/mo": -63.0,
+     "maxDD$": 1625.0
+    },
+    "2026H1": {
+     "trades": 150,
+     "tr_wk": 5.8,
+     "PF": 0.67,
+     "net$": -2099.0,
+     "$/mo": -353.0,
+     "maxDD$": 2418.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 147,
+     "tr_wk": 6.55,
+     "PF": 1.06,
+     "net$": 381.0,
+     "$/mo": 74.0,
+     "maxDD$": 1382.0
+    },
+    "ALL": {
+     "trades": 533,
+     "tr_wk": 1.99,
+     "PF": 0.87,
+     "net$": -2473.0,
+     "$/mo": -40.0,
+     "maxDD$": 3191.0
+    }
+   },
+   "source": "esnq/log_C2.txt"
+  },
+  {
+   "lane": "esnq",
+   "variant": "C3",
+   "survivor": false,
+   "dsr": 0.0212,
+   "p_dir": 0.7327,
+   "p_time": 0.3465,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 0,
+     "tr_wk": 0.0,
+     "PF": null,
+     "net$": 0.0,
+     "$/mo": 0.0,
+     "maxDD$": 0.0
+    },
+    "2025": {
+     "trades": 327,
+     "tr_wk": 6.27,
+     "PF": 0.84,
+     "net$": -1995.0,
+     "$/mo": -166.0,
+     "maxDD$": 3553.0
+    },
+    "2026H1": {
+     "trades": 234,
+     "tr_wk": 9.05,
+     "PF": 0.87,
+     "net$": -1697.0,
+     "$/mo": -285.0,
+     "maxDD$": 2634.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 207,
+     "tr_wk": 9.23,
+     "PF": 1.18,
+     "net$": 1950.0,
+     "$/mo": 378.0,
+     "maxDD$": 1603.0
+    },
+    "ALL": {
+     "trades": 768,
+     "tr_wk": 2.87,
+     "PF": 0.95,
+     "net$": -1742.0,
+     "$/mo": -28.0,
+     "maxDD$": 6028.0
+    }
+   },
+   "source": "esnq/log_C3.txt"
+  },
+  {
+   "lane": "esnq",
+   "variant": "D1",
+   "survivor": false,
+   "dsr": 0.0094,
+   "p_dir": 0.8218,
+   "p_time": 0.9604,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 785,
+     "tr_wk": 4.69,
+     "PF": 1.02,
+     "net$": 2242.0,
+     "$/mo": 58.0,
+     "maxDD$": 7811.0
+    },
+    "2025": {
+     "trades": 250,
+     "tr_wk": 4.79,
+     "PF": 0.79,
+     "net$": -9581.0,
+     "$/mo": -799.0,
+     "maxDD$": 11371.0
+    },
+    "2026H1": {
+     "trades": 123,
+     "tr_wk": 4.76,
+     "PF": 0.85,
+     "net$": -4117.0,
+     "$/mo": -692.0,
+     "maxDD$": 8224.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 109,
+     "tr_wk": 4.86,
+     "PF": 1.03,
+     "net$": 748.0,
+     "$/mo": 145.0,
+     "maxDD$": 3527.0
+    },
+    "ALL": {
+     "trades": 1267,
+     "tr_wk": 4.73,
+     "PF": 0.95,
+     "net$": -10709.0,
+     "$/mo": -174.0,
+     "maxDD$": 23347.0
+    }
+   },
+   "source": "esnq/log_D1.txt"
+  },
+  {
+   "lane": "esnq",
+   "variant": "D2",
+   "survivor": false,
+   "dsr": 0.0208,
+   "p_dir": 0.7129,
+   "p_time": 0.9109,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 279,
+     "tr_wk": 1.67,
+     "PF": 1.05,
+     "net$": 1618.0,
+     "$/mo": 42.0,
+     "maxDD$": 6426.0
+    },
+    "2025": {
+     "trades": 92,
+     "tr_wk": 1.76,
+     "PF": 0.87,
+     "net$": -2444.0,
+     "$/mo": -204.0,
+     "maxDD$": 4214.0
+    },
+    "2026H1": {
+     "trades": 74,
+     "tr_wk": 2.86,
+     "PF": 0.98,
+     "net$": -295.0,
+     "$/mo": -50.0,
+     "maxDD$": 4924.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 31,
+     "tr_wk": 1.38,
+     "PF": 0.65,
+     "net$": -2781.0,
+     "$/mo": -539.0,
+     "maxDD$": 3861.0
+    },
+    "ALL": {
+     "trades": 476,
+     "tr_wk": 1.78,
+     "PF": 0.95,
+     "net$": -3902.0,
+     "$/mo": -63.0,
+     "maxDD$": 9713.0
+    }
+   },
+   "source": "esnq/log_D2.txt"
+  },
+  {
+   "lane": "esnq",
+   "variant": "D3_rs_filter_lit_atlas",
+   "survivor": false,
+   "dsr": null,
+   "p_dir": null,
+   "p_time": null,
+   "periods": {},
+   "source": "FINAL_REPORT.md s1 (filter verdict)"
+  },
+  {
+   "lane": "session",
+   "variant": "P1",
+   "survivor": false,
+   "dsr": 0.0007,
+   "p_dir": 0.9204,
+   "p_time": 1.0,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 369,
+     "tr_wk": 2.21,
+     "PF": 0.88,
+     "net$": -1663.0,
+     "$/mo": -43.0,
+     "maxDD$": 2776.0
+    },
+    "2025": {
+     "trades": 103,
+     "tr_wk": 1.98,
+     "PF": 0.47,
+     "net$": -3604.0,
+     "$/mo": -301.0,
+     "maxDD$": 3604.0
+    },
+    "2026H1": {
+     "trades": 62,
+     "tr_wk": 2.4,
+     "PF": 1.1,
+     "net$": 255.0,
+     "$/mo": 43.0,
+     "maxDD$": 953.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 66,
+     "tr_wk": 2.94,
+     "PF": 0.94,
+     "net$": -200.0,
+     "$/mo": -39.0,
+     "maxDD$": 1619.0
+    },
+    "ALL": {
+     "trades": 600,
+     "tr_wk": 2.24,
+     "PF": 0.8,
+     "net$": -5213.0,
+     "$/mo": -85.0,
+     "maxDD$": 6713.0
+    }
+   },
+   "source": "session/results.json"
+  },
+  {
+   "lane": "session",
+   "variant": "P2",
+   "survivor": false,
+   "dsr": 0.1685,
+   "p_dir": 0.0498,
+   "p_time": 0.5124,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 527,
+     "tr_wk": 3.15,
+     "PF": 1.11,
+     "net$": 1694.0,
+     "$/mo": 44.0,
+     "maxDD$": 1633.0
+    },
+    "2025": {
+     "trades": 135,
+     "tr_wk": 2.59,
+     "PF": 0.84,
+     "net$": -1016.0,
+     "$/mo": -85.0,
+     "maxDD$": 1579.0
+    },
+    "2026H1": {
+     "trades": 95,
+     "tr_wk": 3.67,
+     "PF": 1.04,
+     "net$": 156.0,
+     "$/mo": 26.0,
+     "maxDD$": 1132.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 51,
+     "tr_wk": 2.27,
+     "PF": 0.93,
+     "net$": -176.0,
+     "$/mo": -34.0,
+     "maxDD$": 936.0
+    },
+    "ALL": {
+     "trades": 808,
+     "tr_wk": 3.02,
+     "PF": 1.02,
+     "net$": 657.0,
+     "$/mo": 11.0,
+     "maxDD$": 2271.0
+    }
+   },
+   "source": "session/results.json"
+  },
+  {
+   "lane": "session",
+   "variant": "P3",
+   "survivor": false,
+   "dsr": 0.0563,
+   "p_dir": 0.4478,
+   "p_time": 1.0,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 490,
+     "tr_wk": 2.93,
+     "PF": 0.98,
+     "net$": -346.0,
+     "$/mo": -9.0,
+     "maxDD$": 1702.0
+    },
+    "2025": {
+     "trades": 109,
+     "tr_wk": 2.09,
+     "PF": 0.47,
+     "net$": -3826.0,
+     "$/mo": -319.0,
+     "maxDD$": 3826.0
+    },
+    "2026H1": {
+     "trades": 93,
+     "tr_wk": 3.6,
+     "PF": 1.65,
+     "net$": 1918.0,
+     "$/mo": 323.0,
+     "maxDD$": 1001.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 100,
+     "tr_wk": 4.46,
+     "PF": 1.22,
+     "net$": 1063.0,
+     "$/mo": 206.0,
+     "maxDD$": 814.0
+    },
+    "ALL": {
+     "trades": 792,
+     "tr_wk": 2.96,
+     "PF": 0.96,
+     "net$": -1190.0,
+     "$/mo": -19.0,
+     "maxDD$": 5178.0
+    }
+   },
+   "source": "session/results.json"
+  },
+  {
+   "lane": "session",
+   "variant": "F1",
+   "survivor": false,
+   "dsr": 0.0018,
+   "p_dir": 0.9502,
+   "p_time": 0.8756,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 72,
+     "tr_wk": 0.43,
+     "PF": 0.73,
+     "net$": -1026.0,
+     "$/mo": -27.0,
+     "maxDD$": 2028.0
+    },
+    "2025": {
+     "trades": 23,
+     "tr_wk": 0.44,
+     "PF": 0.93,
+     "net$": -133.0,
+     "$/mo": -11.0,
+     "maxDD$": 1045.0
+    },
+    "2026H1": {
+     "trades": 11,
+     "tr_wk": 0.43,
+     "PF": 0.28,
+     "net$": -635.0,
+     "$/mo": -107.0,
+     "maxDD$": 815.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 8,
+     "tr_wk": 0.36,
+     "PF": 0.2,
+     "net$": -1352.0,
+     "$/mo": -262.0,
+     "maxDD$": 1352.0
+    },
+    "ALL": {
+     "trades": 114,
+     "tr_wk": 0.43,
+     "PF": 0.62,
+     "net$": -3145.0,
+     "$/mo": -51.0,
+     "maxDD$": 3329.0
+    }
+   },
+   "source": "session/results.json"
+  },
+  {
+   "lane": "session",
+   "variant": "F2",
+   "survivor": false,
+   "dsr": 0.0051,
+   "p_dir": 0.8955,
+   "p_time": 0.8856,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 44,
+     "tr_wk": 0.26,
+     "PF": 0.98,
+     "net$": -50.0,
+     "$/mo": -1.0,
+     "maxDD$": 1018.0
+    },
+    "2025": {
+     "trades": 15,
+     "tr_wk": 0.29,
+     "PF": 1.19,
+     "net$": 254.0,
+     "$/mo": 21.0,
+     "maxDD$": 935.0
+    },
+    "2026H1": {
+     "trades": 7,
+     "tr_wk": 0.27,
+     "PF": 0.0,
+     "net$": -867.0,
+     "$/mo": -146.0,
+     "maxDD$": 867.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 5,
+     "tr_wk": 0.22,
+     "PF": 0.01,
+     "net$": -1549.0,
+     "$/mo": -300.0,
+     "maxDD$": 1549.0
+    },
+    "ALL": {
+     "trades": 71,
+     "tr_wk": 0.27,
+     "PF": 0.62,
+     "net$": -2211.0,
+     "$/mo": -36.0,
+     "maxDD$": 3154.0
+    }
+   },
+   "source": "session/results.json"
+  },
+  {
+   "lane": "vol",
+   "variant": "1a_vix_stretch_long",
+   "survivor": false,
+   "dsr": 0.0748,
+   "p_dir": 0.6965,
+   "p_time": 0.3881,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 201,
+     "tr_wk": 1.2,
+     "PF": 0.97,
+     "net$": -734.0,
+     "$/mo": -19.0,
+     "maxDD$": 3571.0
+    },
+    "2025": {
+     "trades": 70,
+     "tr_wk": 1.34,
+     "PF": 1.27,
+     "net$": 3538.0,
+     "$/mo": 295.0,
+     "maxDD$": 3539.0
+    },
+    "2026H1": {
+     "trades": 33,
+     "tr_wk": 1.28,
+     "PF": 1.37,
+     "net$": 2061.0,
+     "$/mo": 347.0,
+     "maxDD$": 1509.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 34,
+     "tr_wk": 1.52,
+     "PF": 0.48,
+     "net$": -4698.0,
+     "$/mo": -911.0,
+     "maxDD$": 4698.0
+    },
+    "ALL": {
+     "trades": 338,
+     "tr_wk": 1.26,
+     "PF": 1.0,
+     "net$": 166.0,
+     "$/mo": 3.0,
+     "maxDD$": 5619.0
+    }
+   },
+   "source": "vol/results.json"
+  },
+  {
+   "lane": "vol",
+   "variant": "1b_vix_gt_ma20_long",
+   "survivor": false,
+   "dsr": 0.0646,
+   "p_dir": 0.7761,
+   "p_time": 0.4677,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 347,
+     "tr_wk": 2.07,
+     "PF": 1.0,
+     "net$": 161.0,
+     "$/mo": 4.0,
+     "maxDD$": 4364.0
+    },
+    "2025": {
+     "trades": 96,
+     "tr_wk": 1.84,
+     "PF": 1.19,
+     "net$": 3226.0,
+     "$/mo": 269.0,
+     "maxDD$": 3969.0
+    },
+    "2026H1": {
+     "trades": 69,
+     "tr_wk": 2.67,
+     "PF": 1.04,
+     "net$": 511.0,
+     "$/mo": 86.0,
+     "maxDD$": 2508.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 51,
+     "tr_wk": 2.27,
+     "PF": 0.61,
+     "net$": -4502.0,
+     "$/mo": -873.0,
+     "maxDD$": 4999.0
+    },
+    "ALL": {
+     "trades": 563,
+     "tr_wk": 2.1,
+     "PF": 0.99,
+     "net$": -604.0,
+     "$/mo": -10.0,
+     "maxDD$": 6877.0
+    }
+   },
+   "source": "vol/results.json"
+  },
+  {
+   "lane": "vol",
+   "variant": "1c_vix_stretch_trend_long",
+   "survivor": false,
+   "dsr": 0.1487,
+   "p_dir": 0.408,
+   "p_time": 0.3035,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 104,
+     "tr_wk": 0.62,
+     "PF": 1.06,
+     "net$": 674.0,
+     "$/mo": 18.0,
+     "maxDD$": 3166.0
+    },
+    "2025": {
+     "trades": 51,
+     "tr_wk": 0.98,
+     "PF": 1.2,
+     "net$": 1536.0,
+     "$/mo": 128.0,
+     "maxDD$": 1637.0
+    },
+    "2026H1": {
+     "trades": 25,
+     "tr_wk": 0.97,
+     "PF": 1.32,
+     "net$": 1343.0,
+     "$/mo": 226.0,
+     "maxDD$": 1182.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 21,
+     "tr_wk": 0.94,
+     "PF": 0.65,
+     "net$": -1471.0,
+     "$/mo": -285.0,
+     "maxDD$": 2129.0
+    },
+    "ALL": {
+     "trades": 201,
+     "tr_wk": 0.75,
+     "PF": 1.08,
+     "net$": 2082.0,
+     "$/mo": 34.0,
+     "maxDD$": 3245.0
+    }
+   },
+   "source": "vol/results.json"
+  },
+  {
+   "lane": "vol",
+   "variant": "3a_expansion_follow",
+   "survivor": false,
+   "dsr": 0.0022,
+   "p_dir": 0.99,
+   "p_time": 1.0,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 87,
+     "tr_wk": 0.52,
+     "PF": 0.64,
+     "net$": -4348.0,
+     "$/mo": -113.0,
+     "maxDD$": 6119.0
+    },
+    "2025": {
+     "trades": 19,
+     "tr_wk": 0.36,
+     "PF": 0.28,
+     "net$": -3187.0,
+     "$/mo": -266.0,
+     "maxDD$": 3499.0
+    },
+    "2026H1": {
+     "trades": 10,
+     "tr_wk": 0.39,
+     "PF": 0.34,
+     "net$": -1435.0,
+     "$/mo": -241.0,
+     "maxDD$": 1731.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 14,
+     "tr_wk": 0.62,
+     "PF": 1.14,
+     "net$": 409.0,
+     "$/mo": 79.0,
+     "maxDD$": 2398.0
+    },
+    "ALL": {
+     "trades": 130,
+     "tr_wk": 0.49,
+     "PF": 0.6,
+     "net$": -8561.0,
+     "$/mo": -139.0,
+     "maxDD$": 12382.0
+    }
+   },
+   "source": "vol/results.json"
+  },
+  {
+   "lane": "vol",
+   "variant": "3b_expansion_follow_vixup",
+   "survivor": false,
+   "dsr": 0.0083,
+   "p_dir": 0.9254,
+   "p_time": 0.99,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 61,
+     "tr_wk": 0.36,
+     "PF": 0.86,
+     "net$": -1119.0,
+     "$/mo": -29.0,
+     "maxDD$": 3472.0
+    },
+    "2025": {
+     "trades": 13,
+     "tr_wk": 0.25,
+     "PF": 0.27,
+     "net$": -2717.0,
+     "$/mo": -227.0,
+     "maxDD$": 3325.0
+    },
+    "2026H1": {
+     "trades": 5,
+     "tr_wk": 0.19,
+     "PF": 0.0,
+     "net$": -1851.0,
+     "$/mo": -311.0,
+     "maxDD$": 1851.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 11,
+     "tr_wk": 0.49,
+     "PF": 1.13,
+     "net$": 325.0,
+     "$/mo": 63.0,
+     "maxDD$": 2447.0
+    },
+    "ALL": {
+     "trades": 90,
+     "tr_wk": 0.34,
+     "PF": 0.67,
+     "net$": -5362.0,
+     "$/mo": -87.0,
+     "maxDD$": 9801.0
+    }
+   },
+   "source": "vol/results.json"
+  },
+  {
+   "lane": "vol",
+   "variant": "2a_LIT_volmanaged_rv20",
+   "survivor": false,
+   "dsr": null,
+   "p_dir": null,
+   "p_time": null,
+   "periods": {},
+   "source": "vol/results.json"
+  },
+  {
+   "lane": "vol",
+   "variant": "2b_ATLAS_volmanaged_rv20",
+   "survivor": false,
+   "dsr": null,
+   "p_dir": null,
+   "p_time": null,
+   "periods": {},
+   "source": "vol/results.json"
+  },
+  {
+   "lane": "vol",
+   "variant": "2c_both_volmanaged_vxn",
+   "survivor": false,
+   "dsr": null,
+   "p_dir": null,
+   "p_time": null,
+   "periods": {},
+   "source": "vol/results.json"
+  },
+  {
+   "lane": "calendar",
+   "variant": "A1_TOM_hold",
+   "survivor": false,
+   "dsr": 0.2078,
+   "p_dir": 0.2985,
+   "p_time": 0.1542,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 38,
+     "tr_wk": 0.23,
+     "PF": 1.06,
+     "net$": 781.0,
+     "$/mo": 20.0,
+     "maxDD$": 3443.0
+    },
+    "2025": {
+     "trades": 12,
+     "tr_wk": 0.23,
+     "PF": 0.82,
+     "net$": -719.0,
+     "$/mo": -60.0,
+     "maxDD$": 2748.0
+    },
+    "2026H1": {
+     "trades": 6,
+     "tr_wk": 0.23,
+     "PF": 0.99,
+     "net$": -34.0,
+     "$/mo": -6.0,
+     "maxDD$": 1383.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 5,
+     "tr_wk": 0.22,
+     "PF": 136.97,
+     "net$": 4338.0,
+     "$/mo": 841.0,
+     "maxDD$": 32.0
+    },
+    "ALL": {
+     "trades": 61,
+     "tr_wk": 0.23,
+     "PF": 1.22,
+     "net$": 4365.0,
+     "$/mo": 71.0,
+     "maxDD$": 3443.0
+    }
+   },
+   "source": "calendar/results.json"
+  },
+  {
+   "lane": "calendar",
+   "variant": "B1_prehol_intraday",
+   "survivor": false,
+   "dsr": 0.2098,
+   "p_dir": 0.1542,
+   "p_time": 0.1791,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 32,
+     "tr_wk": 0.19,
+     "PF": 1.34,
+     "net$": 1254.0,
+     "$/mo": 33.0,
+     "maxDD$": 1368.0
+    },
+    "2025": {
+     "trades": 11,
+     "tr_wk": 0.21,
+     "PF": 0.81,
+     "net$": -238.0,
+     "$/mo": -20.0,
+     "maxDD$": 589.0
+    },
+    "2026H1": {
+     "trades": 5,
+     "tr_wk": 0.19,
+     "PF": 3.33,
+     "net$": 901.0,
+     "$/mo": 152.0,
+     "maxDD$": 314.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 3,
+     "tr_wk": 0.13,
+     "PF": 0.98,
+     "net$": -27.0,
+     "$/mo": -5.0,
+     "maxDD$": 1322.0
+    },
+    "ALL": {
+     "trades": 51,
+     "tr_wk": 0.19,
+     "PF": 1.28,
+     "net$": 1891.0,
+     "$/mo": 31.0,
+     "maxDD$": 1673.0
+    }
+   },
+   "source": "calendar/results.json"
+  },
+  {
+   "lane": "calendar",
+   "variant": "B2_prehol_hold",
+   "survivor": false,
+   "dsr": 0.2179,
+   "p_dir": 0.1592,
+   "p_time": 0.2338,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 32,
+     "tr_wk": 0.19,
+     "PF": 1.52,
+     "net$": 1772.0,
+     "$/mo": 46.0,
+     "maxDD$": 975.0
+    },
+    "2025": {
+     "trades": 11,
+     "tr_wk": 0.21,
+     "PF": 1.03,
+     "net$": 60.0,
+     "$/mo": 5.0,
+     "maxDD$": 911.0
+    },
+    "2026H1": {
+     "trades": 5,
+     "tr_wk": 0.19,
+     "PF": 135.24,
+     "net$": 1852.0,
+     "$/mo": 312.0,
+     "maxDD$": 9.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 3,
+     "tr_wk": 0.13,
+     "PF": 0.06,
+     "net$": -1523.0,
+     "$/mo": -295.0,
+     "maxDD$": 1523.0
+    },
+    "ALL": {
+     "trades": 51,
+     "tr_wk": 0.19,
+     "PF": 1.32,
+     "net$": 2162.0,
+     "$/mo": 35.0,
+     "maxDD$": 1523.0
+    }
+   },
+   "source": "calendar/results.json"
+  },
+  {
+   "lane": "calendar",
+   "variant": "C1_opex_week_long",
+   "survivor": false,
+   "dsr": 0.0081,
+   "p_dir": 0.9403,
+   "p_time": 0.8408,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 38,
+     "tr_wk": 0.23,
+     "PF": 0.7,
+     "net$": -4238.0,
+     "$/mo": -110.0,
+     "maxDD$": 7315.0
+    },
+    "2025": {
+     "trades": 12,
+     "tr_wk": 0.23,
+     "PF": 1.64,
+     "net$": 2430.0,
+     "$/mo": 203.0,
+     "maxDD$": 1864.0
+    },
+    "2026H1": {
+     "trades": 6,
+     "tr_wk": 0.23,
+     "PF": 3.35,
+     "net$": 2922.0,
+     "$/mo": 491.0,
+     "maxDD$": 1054.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 5,
+     "tr_wk": 0.22,
+     "PF": 0.0,
+     "net$": -9057.0,
+     "$/mo": -1756.0,
+     "maxDD$": 9057.0
+    },
+    "ALL": {
+     "trades": 61,
+     "tr_wk": 0.23,
+     "PF": 0.72,
+     "net$": -7943.0,
+     "$/mo": -129.0,
+     "maxDD$": 9211.0
+    }
+   },
+   "source": "calendar/results.json"
+  },
+  {
+   "lane": "calendar",
+   "variant": "C2_post_opex_short",
+   "survivor": false,
+   "dsr": 0.0009,
+   "p_dir": 0.9303,
+   "p_time": 0.9403,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 38,
+     "tr_wk": 0.23,
+     "PF": 0.53,
+     "net$": -7818.0,
+     "$/mo": -203.0,
+     "maxDD$": 8875.0
+    },
+    "2025": {
+     "trades": 12,
+     "tr_wk": 0.23,
+     "PF": 0.56,
+     "net$": -3357.0,
+     "$/mo": -280.0,
+     "maxDD$": 5335.0
+    },
+    "2026H1": {
+     "trades": 6,
+     "tr_wk": 0.23,
+     "PF": 2.11,
+     "net$": 2135.0,
+     "$/mo": 359.0,
+     "maxDD$": 1877.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 5,
+     "tr_wk": 0.22,
+     "PF": 0.34,
+     "net$": -3127.0,
+     "$/mo": -606.0,
+     "maxDD$": 4255.0
+    },
+    "ALL": {
+     "trades": 61,
+     "tr_wk": 0.23,
+     "PF": 0.61,
+     "net$": -12167.0,
+     "$/mo": -198.0,
+     "maxDD$": 13225.0
+    }
+   },
+   "source": "calendar/results.json"
+  },
+  {
+   "lane": "calendar",
+   "variant": "H1_cot_lev_contra_hold",
+   "survivor": false,
+   "dsr": 0.4798,
+   "p_dir": 0.0746,
+   "p_time": 0.194,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 11,
+     "tr_wk": 0.07,
+     "PF": 0.77,
+     "net$": -886.0,
+     "$/mo": -23.0,
+     "maxDD$": 3773.0
+    },
+    "2025": {
+     "trades": 10,
+     "tr_wk": 0.19,
+     "PF": 1.59,
+     "net$": 2418.0,
+     "$/mo": 202.0,
+     "maxDD$": 2118.0
+    },
+    "2026H1": {
+     "trades": 17,
+     "tr_wk": 0.66,
+     "PF": 2.12,
+     "net$": 6394.0,
+     "$/mo": 1075.0,
+     "maxDD$": 3564.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 13,
+     "tr_wk": 0.58,
+     "PF": 1.92,
+     "net$": 7613.0,
+     "$/mo": 1476.0,
+     "maxDD$": 5691.0
+    },
+    "ALL": {
+     "trades": 51,
+     "tr_wk": 0.19,
+     "PF": 1.71,
+     "net$": 15539.0,
+     "$/mo": 252.0,
+     "maxDD$": 8326.0
+    }
+   },
+   "source": "calendar/results.json"
+  },
+  {
+   "lane": "calendar",
+   "variant": "H2_cot_am_follow_hold",
+   "survivor": false,
+   "dsr": 0.1234,
+   "p_dir": 0.3383,
+   "p_time": 0.7413,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 10,
+     "tr_wk": 0.06,
+     "PF": 0.7,
+     "net$": -1757.0,
+     "$/mo": -46.0,
+     "maxDD$": 4176.0
+    },
+    "2025": {
+     "trades": 22,
+     "tr_wk": 0.42,
+     "PF": 0.94,
+     "net$": -610.0,
+     "$/mo": -51.0,
+     "maxDD$": 5565.0
+    },
+    "2026H1": {
+     "trades": 17,
+     "tr_wk": 0.66,
+     "PF": 2.26,
+     "net$": 5368.0,
+     "$/mo": 903.0,
+     "maxDD$": 1730.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 2,
+     "tr_wk": 0.09,
+     "PF": 0.96,
+     "net$": -146.0,
+     "$/mo": -28.0,
+     "maxDD$": 3457.0
+    },
+    "ALL": {
+     "trades": 51,
+     "tr_wk": 0.19,
+     "PF": 1.12,
+     "net$": 2855.0,
+     "$/mo": 46.0,
+     "maxDD$": 5565.0
+    }
+   },
+   "source": "calendar/results.json"
+  },
+  {
+   "lane": "calendar",
+   "variant": "H3_cot_lev_contra_intraday",
+   "survivor": false,
+   "dsr": 0.2889,
+   "p_dir": 0.209,
+   "p_time": 0.2289,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 54,
+     "tr_wk": 0.32,
+     "PF": 0.93,
+     "net$": -476.0,
+     "$/mo": -12.0,
+     "maxDD$": 3004.0
+    },
+    "2025": {
+     "trades": 48,
+     "tr_wk": 0.92,
+     "PF": 1.1,
+     "net$": 877.0,
+     "$/mo": 73.0,
+     "maxDD$": 2461.0
+    },
+    "2026H1": {
+     "trades": 81,
+     "tr_wk": 3.13,
+     "PF": 1.32,
+     "net$": 4302.0,
+     "$/mo": 723.0,
+     "maxDD$": 5261.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 68,
+     "tr_wk": 3.03,
+     "PF": 1.2,
+     "net$": 3023.0,
+     "$/mo": 586.0,
+     "maxDD$": 5693.0
+    },
+    "ALL": {
+     "trades": 251,
+     "tr_wk": 0.94,
+     "PF": 1.17,
+     "net$": 7725.0,
+     "$/mo": 125.0,
+     "maxDD$": 6050.0
+    }
+   },
+   "source": "calendar/results.json"
+  },
+  {
+   "lane": "structure",
+   "variant": "P1",
+   "survivor": false,
+   "dsr": 0.8471,
+   "p_dir": 0.0547,
+   "p_time": 0.0348,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 112,
+     "tr_wk": 0.67,
+     "PF": 1.61,
+     "net$": 3605.0,
+     "$/mo": 94.0,
+     "maxDD$": 844.0
+    },
+    "2025": {
+     "trades": 51,
+     "tr_wk": 0.98,
+     "PF": 1.53,
+     "net$": 1257.0,
+     "$/mo": 105.0,
+     "maxDD$": 612.0
+    },
+    "2026H1": {
+     "trades": 16,
+     "tr_wk": 0.62,
+     "PF": 0.91,
+     "net$": -141.0,
+     "$/mo": -24.0,
+     "maxDD$": 1062.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 12,
+     "tr_wk": 0.54,
+     "PF": 2.48,
+     "net$": 973.0,
+     "$/mo": 189.0,
+     "maxDD$": 239.0
+    },
+    "ALL": {
+     "trades": 191,
+     "tr_wk": 0.71,
+     "PF": 1.54,
+     "net$": 5695.0,
+     "$/mo": 92.0,
+     "maxDD$": 1348.0
+    }
+   },
+   "source": "structure/results_P1_W1_F1.json"
+  },
+  {
+   "lane": "structure",
+   "variant": "W1",
+   "survivor": false,
+   "dsr": 0.0761,
+   "p_dir": 0.5373,
+   "p_time": 0.4428,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 37,
+     "tr_wk": 0.22,
+     "PF": 0.67,
+     "net$": -1088.0,
+     "$/mo": -28.0,
+     "maxDD$": 1443.0
+    },
+    "2025": {
+     "trades": 15,
+     "tr_wk": 0.29,
+     "PF": 1.69,
+     "net$": 853.0,
+     "$/mo": 71.0,
+     "maxDD$": 740.0
+    },
+    "2026H1": {
+     "trades": 5,
+     "tr_wk": 0.19,
+     "PF": 0.79,
+     "net$": -118.0,
+     "$/mo": -20.0,
+     "maxDD$": 577.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 4,
+     "tr_wk": 0.18,
+     "PF": 1.09,
+     "net$": 35.0,
+     "$/mo": 7.0,
+     "maxDD$": 367.0
+    },
+    "ALL": {
+     "trades": 61,
+     "tr_wk": 0.23,
+     "PF": 0.94,
+     "net$": -319.0,
+     "$/mo": -5.0,
+     "maxDD$": 1443.0
+    }
+   },
+   "source": "structure/results_P1_W1_F1.json"
+  },
+  {
+   "lane": "structure",
+   "variant": "F1",
+   "survivor": false,
+   "dsr": 0.0004,
+   "p_dir": 0.6915,
+   "p_time": 0.8607,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 499,
+     "tr_wk": 2.98,
+     "PF": 0.95,
+     "net$": -1114.0,
+     "$/mo": -29.0,
+     "maxDD$": 2620.0
+    },
+    "2025": {
+     "trades": 163,
+     "tr_wk": 3.13,
+     "PF": 0.64,
+     "net$": -3728.0,
+     "$/mo": -311.0,
+     "maxDD$": 3956.0
+    },
+    "2026H1": {
+     "trades": 77,
+     "tr_wk": 2.98,
+     "PF": 0.91,
+     "net$": -430.0,
+     "$/mo": -72.0,
+     "maxDD$": 892.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 64,
+     "tr_wk": 2.85,
+     "PF": 0.78,
+     "net$": -1062.0,
+     "$/mo": -206.0,
+     "maxDD$": 1568.0
+    },
+    "ALL": {
+     "trades": 803,
+     "tr_wk": 3.0,
+     "PF": 0.85,
+     "net$": -6333.0,
+     "$/mo": -103.0,
+     "maxDD$": 8124.0
+    }
+   },
+   "source": "structure/results_P1_W1_F1.json"
+  },
+  {
+   "lane": "structure",
+   "variant": "R1",
+   "survivor": false,
+   "dsr": 0.0003,
+   "p_dir": 0.9502,
+   "p_time": 0.9104,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 408,
+     "tr_wk": 2.44,
+     "PF": 0.7,
+     "net$": -5036.0,
+     "$/mo": -131.0,
+     "maxDD$": 5176.0
+    },
+    "2025": {
+     "trades": 152,
+     "tr_wk": 2.92,
+     "PF": 0.89,
+     "net$": -926.0,
+     "$/mo": -77.0,
+     "maxDD$": 1312.0
+    },
+    "2026H1": {
+     "trades": 93,
+     "tr_wk": 3.6,
+     "PF": 1.08,
+     "net$": 410.0,
+     "$/mo": 69.0,
+     "maxDD$": 1551.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 76,
+     "tr_wk": 3.39,
+     "PF": 0.88,
+     "net$": -615.0,
+     "$/mo": -119.0,
+     "maxDD$": 1663.0
+    },
+    "ALL": {
+     "trades": 729,
+     "tr_wk": 2.72,
+     "PF": 0.82,
+     "net$": -6167.0,
+     "$/mo": -100.0,
+     "maxDD$": 6882.0
+    }
+   },
+   "source": "structure/results_R1.json"
+  },
+  {
+   "lane": "structure",
+   "variant": "R2",
+   "survivor": false,
+   "dsr": 0.0742,
+   "p_dir": 0.005,
+   "p_time": 0.0647,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 1592,
+     "tr_wk": 9.52,
+     "PF": 0.98,
+     "net$": -1222.0,
+     "$/mo": -32.0,
+     "maxDD$": 2432.0
+    },
+    "2025": {
+     "trades": 597,
+     "tr_wk": 11.45,
+     "PF": 1.0,
+     "net$": -67.0,
+     "$/mo": -6.0,
+     "maxDD$": 2560.0
+    },
+    "2026H1": {
+     "trades": 378,
+     "tr_wk": 14.62,
+     "PF": 0.99,
+     "net$": -261.0,
+     "$/mo": -44.0,
+     "maxDD$": 2710.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 335,
+     "tr_wk": 14.94,
+     "PF": 1.04,
+     "net$": 771.0,
+     "$/mo": 149.0,
+     "maxDD$": 2764.0
+    },
+    "ALL": {
+     "trades": 2902,
+     "tr_wk": 10.84,
+     "PF": 0.99,
+     "net$": -779.0,
+     "$/mo": -13.0,
+     "maxDD$": 5302.0
+    }
+   },
+   "source": "structure/results_R1_R2_R3.json"
+  },
+  {
+   "lane": "structure",
+   "variant": "R3",
+   "survivor": false,
+   "dsr": 0.005,
+   "p_dir": 0.0299,
+   "p_time": 0.1542,
+   "periods": {
+    "2021-10..2024-12": {
+     "trades": 2713,
+     "tr_wk": 16.22,
+     "PF": 0.95,
+     "net$": -4592.0,
+     "$/mo": -119.0,
+     "maxDD$": 5167.0
+    },
+    "2025": {
+     "trades": 962,
+     "tr_wk": 18.45,
+     "PF": 0.96,
+     "net$": -1893.0,
+     "$/mo": -158.0,
+     "maxDD$": 4599.0
+    },
+    "2026H1": {
+     "trades": 547,
+     "tr_wk": 21.15,
+     "PF": 0.98,
+     "net$": -423.0,
+     "$/mo": -71.0,
+     "maxDD$": 3339.0
+    },
+    "2026Jul-Dec4": {
+     "trades": 457,
+     "tr_wk": 20.38,
+     "PF": 0.95,
+     "net$": -1291.0,
+     "$/mo": -250.0,
+     "maxDD$": 4161.0
+    },
+    "ALL": {
+     "trades": 4679,
+     "tr_wk": 17.48,
+     "PF": 0.96,
+     "net$": -8201.0,
+     "$/mo": -133.0,
+     "maxDD$": 11423.0
+    }
+   },
+   "source": "structure/results_R1_R2_R3.json"
+  },
+  {
+   "lane": "ml",
+   "variant": "A1 logistic next-session direction",
+   "survivor": false,
+   "dsr": null,
+   "p_dir": null,
+   "p_time": null,
+   "periods": {},
+   "source": "ml/REPORT.md"
+  },
+  {
+   "lane": "ml",
+   "variant": "A2 gradient boosting direction",
+   "survivor": false,
+   "dsr": null,
+   "p_dir": null,
+   "p_time": null,
+   "periods": {},
+   "source": "ml/REPORT.md"
+  },
+  {
+   "lane": "ml",
+   "variant": "C equal-weight vote of 5 textbook signals",
+   "survivor": false,
+   "dsr": null,
+   "p_dir": null,
+   "p_time": null,
+   "periods": {},
+   "source": "ml/REPORT.md"
+  },
+  {
+   "lane": "ml",
+   "variant": "B1 meta-label ATLAS (skip bottom-25% P(win))",
+   "survivor": false,
+   "dsr": null,
+   "p_dir": null,
+   "p_time": null,
+   "periods": {},
+   "source": "ml/REPORT.md"
+  },
+  {
+   "lane": "ml",
+   "variant": "B2 meta-label LIT (same rule)",
+   "survivor": false,
+   "dsr": null,
+   "p_dir": null,
+   "p_time": null,
+   "periods": {},
+   "source": "ml/REPORT.md"
+  }
+ ]
+}
