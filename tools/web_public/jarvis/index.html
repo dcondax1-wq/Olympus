@@ -1075,6 +1075,7 @@ html[data-bg3d="on"] .bgfx > .jposter { opacity: 0; }
         <div class="hero-line" id="heroLine" aria-live="polite"></div>
         <p class="hero-state" id="heroState" hidden></p>
       </section>
+      <div data-ox-tick style="height:34px;margin:0 0 12px"></div>
       <!-- THE MARKET GLOBE (2026-12-06, night-globe; owner: "3D stuff, like a 3D globe"): a 3D Earth with the live futures sessions (Tokyo,
            London, New York, CME Globex) lit by the real ET clock, the day / night line, the hand-off arcs; drag to spin, pinch to zoom.
            globe.js + globe.css (+ globe-core.js, globe-land.js); three.js only loads when the card nears the screen. The inline rule
@@ -3806,5 +3807,6 @@ if ('serviceWorker' in navigator) {
   var go = function () { import('./globe.js?v=g1').catch(function () { /* no globe: the card keeps its painted planet */ }); };
   window.addEventListener('load', function () { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(go, { timeout: 2000 }); });
 })();</script>
+<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=1';s.dataset.page='jarvis';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script><!-- olyfx -->
 </body>
 </html>

@@ -17,6 +17,7 @@
 <body>
 <main>
 <div class="top"><h1>PC <b>Health</b></h1><a class="back" href="trading_home.html">&larr; Trading Home</a></div>
+<div data-ox-tick style="height:34px;margin:0 0 12px"></div>
 <section class="hero" id="hero" data-s="grey" aria-live="polite">
   <div class="orb" id="orb" aria-hidden="true">?</div>
   <div><div class="big" id="say">Loading the PC report...</div><div class="meta" id="meta"></div><div class="chips" id="chips"></div></div>
@@ -32,5 +33,6 @@
 <script src="pchealth_core.js"></script>
 <script src="pchealth.js"></script>
 <script src="nqnav.js?v=7e6" defer></script>
+<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=1';s.dataset.page='nq-pc';document.body.appendChild(s)},400)})</script><!-- olyfx -->
 </body>
 </html>
