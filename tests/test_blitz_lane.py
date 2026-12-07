@@ -154,14 +154,14 @@ def part_a():
               [(t["id"], B.hm(t["exit_t"]), t.get("why")) for t in time_tr])
         check("a7a NinjaTrader accepted every order line (documented grammar)", R.fake.errors == [], R.fake.errors[:3])
         g = json.load(open(os.path.join(R.root, "data", "blitz_grad.json")))
-        check("a8 the graduation tracker counts the 5 Sim trades (collecting, 5 of 40)",
-              g["state"] == "collecting" and g["stats"]["n"] == 5 and "5 of 40" in g["line"], g.get("line"))
+        check("a8 the graduation tracker counts the 5 Sim trades (collecting; the sound rule g3 looks first at 80)",
+              g["state"] == "collecting" and g["stats"]["n"] == 5 and "5 trades, next look at 80" in g["line"], g.get("line"))
         oif = open(os.path.join(R.root, "logs", "ninjatrader_oif_blitzlane.log"), encoding="utf-8").read()
         check("a9 every order line names Sim101 only (own audit log; never a real account)",
               "Sim101" in oif and all(";Sim101;" in ln or ln.split("  ")[-1].split(";")[0] in ("CHANGE", "CANCEL")
                                       for ln in oif.splitlines() if ";" in ln), oif[-400:])
         tiny = R.L.lane_tiny(R.root, now=at(DAY, 16, 5))
-        check("a10 status block 'bzl': today 5 closed, forward 5 / 40, small", tiny and tiny["n"] == 5 and tiny["f"] == 5 and tiny["need"] == 40
+        check("a10 status block 'bzl': today 5 closed, forward 5 / 80 (g3's first look), small", tiny and tiny["n"] == 5 and tiny["f"] == 5 and tiny["need"] == 80
               and len(json.dumps(tiny, separators=(",", ":"))) <= 400, tiny)
         if R.ad is not None:
             R.ad.release_lock()
@@ -336,9 +336,9 @@ def part_e():
             out.append({"id": f"B|{i}", "day": (d0 + dt.timedelta(days=i // 2)).isoformat(), "d": 1, "status": "closed", "filled": 2,
                         "pnl": pnl, "R": round(pnl / 150, 3), "entry_t": 1_800_000_000 + i * 3600, "slip_in": slip, "slip_out": slip / 2})
         return out
-    g = G.evaluate(mk(20, 150, -140), {}, None, 1_800_000_000)
+    g = G.evaluate(mk(20, 150, -140), {"grad_rule": "g1"}, None, 1_800_000_000)      # e2-e7: the old 40-trade rule g1
     check("e2 20 good trades: still collecting (needs 40)", g["state"] == "collecting" and "trades" in g["why"], g["why"])
-    cfg = {"account": "Sim101", "grad_account": "the ATLAS funded 25K", "grad_size": "$150 risk a trade"}
+    cfg = {"account": "Sim101", "grad_account": "the ATLAS funded 25K", "grad_size": "$150 risk a trade", "grad_rule": "g1"}
     g = G.evaluate(mk(42, 150, -140), cfg, None, 1_800_000_000)
     c = g.get("card") or {}
     check("e3 40+ trades, PF >= 1.30, slip within budget: GRADUATED + one Decide card with the owner's question",
@@ -415,7 +415,7 @@ def part_h():
         st = TG.blitzlane_reply("status", td, at("2026-12-01", 9))
         off = TG.blitzlane_reply("off", td, at("2026-12-01", 9))
         check("h2 /blitzlane on / status / off: plain words, Sim101, the graduation count, the switch file follows",
-              "ON - Sim101" in on and "0 of 40" in on and "BLITZ practice: ON" in st and "OFF" in off and not L.load_cfg(td)["on"],
+              "ON - Sim101" in on and "next look at 80" in on and "BLITZ practice: ON" in st and "OFF" in off and not L.load_cfg(td)["on"],
               (on, st, off))
         json.dump({"on": False, "account": "MFFU99"}, open(os.path.join(td, "data", L.CFG_NAME), "w"))
         bad = TG.blitzlane_reply("on", td)
@@ -685,7 +685,7 @@ def part_rt():
         os.makedirs(os.path.join(td, "data"))
         json.dump({"on": True, "account": "Sim101", "grad_account": "the 25K 1234567890"}, open(os.path.join(td, "data", BL.CFG_NAME), "w"))
         json.dump({"trades": []}, open(os.path.join(td, "data", BL.STATE_NAME), "w"))
-        g = G.evaluate([], {}, {"state": "graduated", "since": "2027-01-20", "card": {"id": G.DECIDE_ID}})
+        g = G.evaluate([], {"grad_rule": "g1"}, {"state": "graduated", "since": "2027-01-20", "card": {"id": G.DECIDE_ID}})
         json.dump(g, open(os.path.join(td, "data", "blitz_grad.json"), "w"))
         lt = BL.lane_tiny(td) or {}
         check("rt9 lane_tiny (the public bzl block): grad_account with an id -> the plain default", lt.get("ga") == G.DEFAULT_GA

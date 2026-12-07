@@ -49,9 +49,28 @@ SHELVE = {"first": 15, "pf": 0.90, "sum_usd": -900.0, "dd": 1800.0, "slip": 4.0,
 # stays until he says "use the new BLITZ rule" (then DEFAULT_RULE = "g2", or data/blitz_lane.json "grad_rule": "g2" on the PC).
 # In R per trade (sizing-free), on the same counted trades. Looks ONLY at exactly 80 and 160 trades; DD > 12R shelves any time;
 # slippage over budget holds a graduation (plumbing) but never shelves by itself.
-DEFAULT_RULE = "g1"
-RULES = ("g1", "g2")
+DEFAULT_RULE = "g3"          # night-blitz2 2026-12-07: the sound gate below (was "g1"); "g1" / "g2" stay selectable by grad_rule
+RULES = ("g1", "g2", "g3")
 GATE2 = {"looks": (80, 160), "mean_r": (0.12, 0.08), "pf": (1.30, 1.20), "futility": (-0.05, None), "dd_r": 12.0}
+# night-blitz2 2026-12-07: RULE "g3", the statistically sound gate (research/handoff/2026-12-07/blitz/REPORT.md). g1 graduates a
+# no-edge BLITZ ~1 in 4 and g2 1 in 6, and neither knows the account it lands on nor whether the Sim trades are the backtest's trades.
+# g3 decides only at exactly 80 and 160 counted trades (2 pre-registered looks, no peeking) and graduates only when ALL hold:
+#   edge      the day-block bootstrap lower bound (alpha 2.5% per look, so <= 5% over both) of PF on R AFTER one more tick each way
+#             is > 1.0, and the point PF(R) >= 1.20 and mean >= +0.08R (worth having, not just > 0)
+#   account   the 95th-percentile drawdown of these trades over the next 160 (bootstrap) at 1 micro fits 80% of the target account's
+#             max loss (cfg grad_mll, default the 25K's $1,000): "micros that fit" >= 1
+#   forward   = backtest: >= 90% of the model's (paper twin's) trades since SIM_FROM have a real Sim fill, the Sim R is within 0.10R
+#             of the model's R on the same trades, and the forward mean R is not 2+ standard errors below the 2026 backtest's
+#   proof     the backtest passed the project's proof protocol (both 2026 halves AND 2021-25 with PF > 1 after costs at 90%)
+#   plumbing  slippage <= 2 ticks a trade
+# Shelve: look 1 mean R (+1 tick) <= 0; look 2 the edge test fails; a drawdown over 12R any time.
+# An edge that passes while account / forward / proof / plumbing fail is HELD (collecting, the reason said), never graduated.
+GATE3 = {"looks": (80, 160), "alpha": 0.025, "pf_lb": 1.0, "pf": 1.20, "mean_r": 0.08, "futility": 0.0, "dd_r": 12.0,
+         "mll": 1000.0, "mll_frac": 0.80, "cover": 0.90, "dr": 0.10, "z_bt": -2.0, "boots": 1000}
+# the backtest behind the forward test (research/handoff/2026-12-07/blitz/replay.py -> replay.json, 1 micro, costs in, +1 tick)
+BT_MEAN_R = 0.14            # 2026 Jan 2 - Dec 3 (1m, 397 trades), mean R per trade after costs
+BACKTEST_PROOF = {"pass": False, "why": "2021-25 fails: PF 1.05 (1.02 with one more tick), 90% lower bound 0.92; 2024 lost",
+                  "pf_lb90_plus1tick": {"2026 H1": 1.11, "2026 H2": 0.98, "2021-25": 0.92}}
 DEFAULT_GA, DEFAULT_GS = "the ATLAS funded 25K (next to ATLAS)", "$150 risk a trade (about 1-3 micros)"
 # wave-blitz-rt 2026-12-02: the graduation's free-text account / size ride the PUBLIC ntfy post (bzl, ck.bzg) and the public Decide card
 # (tools/web_public/business/decisions.json). A real account id typed into data/blitz_lane.json (grad_account) must never get there:
@@ -268,6 +287,137 @@ def verdict_g2(rs: list, slip=None) -> dict:
     return {"state": "collecting", "look": None, "checks": checks, "why": f"not yet: next look at {nl} trades ({n} so far)"}
 
 
+def _rpm(t: dict) -> float:
+    """$ at risk for 1 micro on a lane trade (stop fill 1 tick worse + commission); 300 when the prices are missing."""
+    try:
+        return (abs(float(t["fill_px"]) - float(t["stop"])) + TICK) * PV + 1.90
+    except Exception:  # noqa: BLE001
+        return 300.0
+
+
+def _quant(xs: list, q: float) -> float:
+    s = sorted(xs)
+    return s[min(len(s) - 1, max(0, int(q * (len(s) - 1) + 0.5)))]
+
+
+def _boot(rows: list, seed: int, boots: int, horizon: int) -> tuple:
+    """Day-block bootstrap (resample whole trading days): (PF of R+1tick per resample, max DD in R over `horizon` trades)."""
+    import random
+    days: dict = {}
+    for t in rows:
+        days.setdefault(t["day"], []).append(t)
+    g = list(days.values())
+    rnd = random.Random(seed)
+    pfs, dds = [], []
+    for _ in range(boots):
+        x = []
+        while len(x) < len(rows):
+            x.extend(rnd.choice(g))
+        pfs.append(_pf_r([t["_rs"] for t in x[:len(rows)]]))
+        y = []
+        while len(y) < horizon:
+            y.extend(rnd.choice(g))
+        dds.append(_dd_r([t["_r"] for t in y[:horizon]]))
+    return pfs, dds
+
+
+_G3_CACHE: dict = {}
+
+
+def match(rows: list, model) -> dict:
+    """Forward vs backtest on the same days: share of the model's closed trades (since SIM_FROM) with a real Sim fill, and the mean
+    |Sim R - model R| on the trades both have. model None = not known (fails closed)."""
+    if model is None:
+        return {"cover": None, "dr": None, "n_model": None}
+    mod = [m for m in model if isinstance(m, dict) and str(m.get("day") or "") >= SIM_FROM and m.get("exit_kind") not in (None, "OPEN")]
+    have = {int(t.get("entry_t") or 0) for t in rows}
+    n_mod = len(mod)
+    hit = sum(1 for m in mod if int(m.get("entry_t") or 0) in have)
+    d = [abs(float(t["R"]) - float(t["p_r"])) for t in rows if t.get("p_r") is not None and t.get("R") is not None]
+    return {"cover": round(hit / n_mod, 3) if n_mod else None, "dr": round(sum(d) / len(d), 3) if d else None, "n_model": n_mod}
+
+
+def verdict_g3(trades: list, model=None, slip=None, cfg: dict | None = None, backtest_ok: bool | None = None, seed: int = 0) -> dict:
+    """The sound gate (GATE3 above). trades = the lane's trades (counted() picks the closed Sim fills), model = the paper twin's
+    ledger rows (engine/blitz paper ledger: day, entry_t, exit_kind, r). {"state", "why", "look", "checks", "m"}."""
+    G3 = GATE3
+    cfg = cfg or {}
+    rows = []
+    for t in counted(trades)[:G3["looks"][-1]]:
+        if t.get("R") is None:
+            continue
+        r = float(t["R"])
+        rpm = _rpm(t)
+        rows.append({**t, "_r": r, "_rs": r - 2 * TICK * PV / rpm, "_rpm": rpm})
+    n = len(rows)
+    nl = next((k for k in G3["looks"] if n < k), G3["looks"][-1])
+    mll = float(cfg.get("grad_mll") or G3["mll"])
+    bt_ok = BACKTEST_PROOF["pass"] if backtest_ok is None else bool(backtest_ok)
+    checks = [["trades", n >= G3["looks"][0], f"{n}, next look at {nl}" if n < G3["looks"][-1] else f"{n} (last look 160)"],
+              ["backtest proof", bt_ok, "passed" if bt_ok else BACKTEST_PROOF["why"]]]
+    m = {}
+    for k, look in enumerate(G3["looks"] + (None,)):
+        upto = n if look is None or n < look else look
+        d_ = _dd_r([x["_r"] for x in rows[:upto]])
+        if d_ > G3["dd_r"]:
+            return {"state": "shelved", "why": f"drawdown {d_:.1f}R > {G3['dd_r']:g}R within {upto} trades", "look": upto, "checks": checks, "m": m}
+        if look is None or n < look:
+            break
+        x = rows[:look]
+        rs = [t["_rs"] for t in x]
+        mean_s, mean_r, pf_s = sum(rs) / look, sum(t["_r"] for t in x) / look, _pf_r(rs)
+        key = (look, tuple(round(t["_r"], 4) for t in x), tuple(t["day"] for t in x), seed)
+        if key not in _G3_CACHE:
+            if len(_G3_CACHE) > 64:
+                _G3_CACHE.clear()
+            _G3_CACHE[key] = _boot(x, seed * 1000 + look, int(G3["boots"]), G3["looks"][-1])
+        pfs, dds = _G3_CACHE[key]
+        lb = _quant(pfs, G3["alpha"])
+        dd95 = _quant(dds, 0.95)
+        rpm_med = _quant([t["_rpm"] for t in x], 0.5)
+        dd95_usd = dd95 * rpm_med
+        fit = int(G3["mll_frac"] * mll // dd95_usd) if dd95_usd > 0 else 99
+        sd = (sum((t["_r"] - mean_r) ** 2 for t in x) / max(1, look - 1)) ** 0.5
+        z = (mean_r - BT_MEAN_R) / (sd / look ** 0.5) if sd > 0 else 0.0
+        mt = match(x, model)
+        m = {"look": look, "mean_r": round(mean_r, 3), "mean_r_1t": round(mean_s, 3), "pf_r_1t": round(pf_s, 2), "pf_lb": round(lb, 2),
+             "dd95_r": round(dd95, 1), "dd95_usd_1micro": round(dd95_usd), "fit": fit, "z_bt": round(z, 2), **mt}
+        edge = lb > G3["pf_lb"] and pf_s >= G3["pf"] and mean_s >= G3["mean_r"]
+        checks.append([f"edge at {look}", edge, f"PF(R, +1 tick) {pf_s:.2f} (need {G3['pf']}), lower bound {lb:.2f} (need > {G3['pf_lb']:g}), "
+                                               f"mean {mean_s:+.3f}R (need +{G3['mean_r']})"])
+        if not edge:
+            fut = G3["futility"] if k == 0 else None
+            if k == len(G3["looks"]) - 1 or (fut is not None and mean_s <= fut):
+                return {"state": "shelved", "look": look, "checks": checks, "m": m,
+                        "why": (f"look {look}: mean {mean_s:+.3f}R (+1 tick) <= {fut:g}R" if k == 0 else
+                                f"look {look} (last): no proven edge (PF lower bound {lb:.2f}, PF {pf_s:.2f}, mean {mean_s:+.3f}R)")}
+            continue
+        holds = []
+        checks.append(["account", fit >= 1, f"95% drawdown {dd95:.1f}R = ${dd95_usd:,.0f} at 1 micro vs 80% of the ${mll:,.0f} max loss: "
+                                            f"{fit} micro(s) fit"])
+        if fit < 1:
+            holds.append(f"its likely drawdown (${dd95_usd:,.0f} at 1 micro) does not fit the ${mll:,.0f} max loss")
+        cov, dr = mt.get("cover"), mt.get("dr")
+        fw = cov is not None and cov >= G3["cover"] and dr is not None and dr <= G3["dr"] and z >= G3["z_bt"]
+        checks.append(["forward = backtest", fw, f"{cov} of model trades filled (need {G3['cover']}), |R diff| {dr} (max {G3['dr']}), "
+                                                 f"z vs backtest {z:+.2f} (min {G3['z_bt']:g})"])
+        if not fw:
+            holds.append("the Sim trades do not match the backtest's (missed trades, R off, or worse than expected)")
+        if not bt_ok:
+            holds.append("the backtest fails the proof protocol (" + BACKTEST_PROOF["why"] + ")")
+        sl_ok = slip is None or slip <= SLIP_BUDGET
+        checks.append(["slippage", sl_ok, f"{slip} ticks a trade (budget {SLIP_BUDGET:g})"])
+        if not sl_ok:
+            holds.append(f"slippage {slip} ticks > {SLIP_BUDGET:g}")
+        if holds:
+            if k < len(G3["looks"]) - 1 and n >= G3["looks"][k + 1]:
+                continue                                   # held at look 1, look 2 is reached: look 2 decides
+            return {"state": "collecting", "look": look, "checks": checks, "m": m, "why": f"look {look} edge passed but held: " + "; ".join(holds)}
+        return {"state": "graduated", "look": look, "checks": checks, "m": m,
+                "why": f"look {look}: PF lower bound {lb:.2f} > 1 after costs, {fit} micro(s) fit the ${mll:,.0f} max loss, forward = backtest"}
+    return {"state": "collecting", "look": None, "checks": checks, "m": m, "why": f"not yet: next look at {nl} trades ({n} so far)"}
+
+
 def card(st: dict, cfg: dict | None = None, day: str | None = None) -> dict:
     """The Decide card item (business/decisions.json schema, tools/learn_night.decide_item's full form)."""
     cfg = cfg or {}
@@ -275,9 +425,14 @@ def card(st: dict, cfg: dict | None = None, day: str | None = None) -> dict:
     size = public_text(cfg.get("grad_size"), DEFAULT_GS)
     sim = public_sim(cfg.get("account"))
     pm = int(st.get("per_month") or 0)
-    g2 = rule_of(cfg) == "g2" or st.get("rule") == "g2"
-    gate_w = (f"the 2-look gate (look at {st.get('look') or st.get('n')} trades: mean {st.get('mean_r')}R, PF(R) {st.get('pf_r')})"
-              if g2 else "its forward gate")
+    g2 = rule_of(cfg) in ("g2", "g3") or st.get("rule") in ("g2", "g3")
+    if rule_of(cfg) == "g3" or st.get("rule") == "g3":
+        gate_w = (f"the sound gate (look at {st.get('look') or st.get('n')} trades: PF lower bound {st.get('pf_lb')} > 1 after costs, "
+                  f"{st.get('fit')} micro(s) fit)")
+    elif g2:
+        gate_w = f"the 2-look gate (look at {st.get('look') or st.get('n')} trades: mean {st.get('mean_r')}R, PF(R) {st.get('pf_r')})"
+    else:
+        gate_w = "its forward gate"
     return {"id": DECIDE_ID, "question": f"BLITZ graduated: put it on {acct} at {size}?",
             "why": (f"BLITZ passed {gate_w} on the practice account {sim}: {st.get('n')} real Sim fills, PF {st.get('pf')}, "
                     f"net ${st.get('net', 0):,.0f} at $150 a trade, max DD ${-(st.get('dd') or 0):,.0f}, slippage {st.get('slip')} ticks "
@@ -292,13 +447,21 @@ def card(st: dict, cfg: dict | None = None, day: str | None = None) -> dict:
             "added": day or dt.date.today().isoformat(), "from": "blitz_grad"}
 
 
-def evaluate(trades: list, cfg: dict | None = None, prev: dict | None = None, now: float | None = None) -> dict:
+def evaluate(trades: list, cfg: dict | None = None, prev: dict | None = None, now: float | None = None, model=None) -> dict:
     """The tracker's file content. A graduation (with its card) or a shelving is kept once reached (pre-registered: never re-scored
-    into or out of it by later trades); the numbers keep updating."""
+    into or out of it by later trades); the numbers keep updating. model = the paper twin's ledger (g3's forward = backtest check)."""
     now = float(now or time.time())
     st = stats(trades)
     rule = rule_of(cfg)
-    if rule == "g2":
+    if rule == "g3":
+        v = verdict_g3(trades, model, st.get("slip"), cfg)
+        m = v.get("m") or {}
+        st.update(rule="g3", look=v.get("look"), need=next((k for k in GATE3["looks"] if st["n"] < k), GATE3["looks"][-1]),
+                  **{k: m.get(k) for k in ("pf_lb", "pf_r_1t", "fit", "dd95_usd_1micro", "cover", "z_bt")})
+        if m.get("mean_r") is not None:
+            st["mean_r"] = m["mean_r"]
+        gate = dict(GATE3, slip=SLIP_BUDGET, bt_proof=BACKTEST_PROOF["pass"])
+    elif rule == "g2":
         rs = r_series(trades)
         v = verdict_g2(rs, st.get("slip"))
         lk = v.get("look") or min(len(rs), GATE2["looks"][-1])
@@ -336,6 +499,9 @@ def evaluate(trades: list, cfg: dict | None = None, prev: dict | None = None, no
 def line(g: dict) -> str:
     st = g.get("stats") or {}
     n = int(st.get("n") or 0)
+    if g.get("rule") == "g3" and g.get("state") not in ("graduated", "shelved"):
+        return (f"BLITZ Sim (sound rule): {n} trades, next look at {st.get('need')}, ${st.get('net', 0):+,.0f}"
+                + ("" if BACKTEST_PROOF["pass"] else "; cannot graduate while its 2021-25 backtest fails"))
     if g.get("rule") == "g2" and g.get("state") not in ("graduated", "shelved"):
         return (f"BLITZ Sim (2-look rule): {n} trades, next look at {st.get('need')}, mean {st.get('mean_r')}R, "
                 f"${st.get('net', 0):+,.0f}, slip {st.get('slip')} t")
@@ -354,11 +520,13 @@ def tiny(g: dict | None) -> dict | None:
     if not isinstance(g, dict):
         return None
     st = g.get("stats") or {}
-    need = int(st.get("need") or GATE2["looks"][0]) if g.get("rule") == "g2" else GATE["n"]
+    need = (int(st.get("need") or GATE2["looks"][0]) if g.get("rule") in ("g2", "g3") else GATE["n"])
     out = {"n": int(st.get("n") or 0), "need": need, "pf": st.get("pf"), "net": round(float(st.get("net") or 0)),
            "dd": round(float(st.get("dd") or 0)), "slip": st.get("slip"), "g": g.get("state") or "collecting"}
-    if g.get("rule") == "g2":
-        out["rule"] = "g2"
+    if g.get("rule") in ("g2", "g3"):
+        out["rule"] = g["rule"]
+    if g.get("rule") == "g3" and not BACKTEST_PROOF["pass"]:
+        out["bt"] = 0                    # the backtest fails the proof protocol: this lane cannot graduate (words on the phone)
     if g.get("state") == "graduated" and isinstance(g.get("card"), dict):
         out["card"] = g["card"]["id"]
     return out
@@ -427,7 +595,7 @@ def main(argv=None) -> int:
         return 0
     from . import blitz_lane as BL
     S = BL.load_state(ROOT)
-    g = evaluate(S.get("trades") or [], BL.load_cfg(ROOT), load(ROOT))
+    g = evaluate(S.get("trades") or [], BL.load_cfg(ROOT), load(ROOT), model=(S.get("paper") or {}).get("ledger"))
     print(g["line"])
     for c in g["checks"]:
         print(f"  {'OK ' if c[1] else '...'} {c[0]}: {c[2]}")

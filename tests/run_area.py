@@ -771,7 +771,8 @@ AREAS["pc"].append("roll_eve")   # e3-rolleve 2026-12-03: roll eve safety net (e
 AREAS["nq"].append("hub_intermarket")   # brain-intermarket 2026-12-02: Market Brain hub `intermarket` (tools/hubs/build_intermarket.py + grade, no-look-ahead checks)
 AREAS["fleet"].append("update_gate_news")   # e3-gatenews 2026-12-03: update gate news part (funded Rapid news-window probe, research/speed/news_probe.py)
 AREAS["fleet"].append("rapid_blitz_cap")   # e4-blitzcap 2026-12-02: BLITZ on the Rapid: the 30% best-day cap holds for the 20R target (OCO limit at the cap price)
-AREAS["pc"].append("blitz_grad_g2")   # e4-gradgate 2026-12-02: BLITZ 2-look graduation gate g2 behind a switch (default = the old 40-trade rule)
+AREAS["pc"].append("blitz_grad_g2")   # e4-gradgate 2026-12-02: BLITZ 2-look graduation gate g2 behind a switch (night-blitz2: default is now g3)
+AREAS["pc"].append("blitz_grad_g3")   # night-blitz2 2026-12-07: the sound BLITZ graduation gate g3 (default): bootstrap PF lower bound, account max loss, forward = backtest, proof protocol
 AREAS["privacy"].append("public_lane_label")   # e4-publabel 2026-12-02: the hidden lane is "LAB" in the public status post (ck.pl), never its name
 
 
