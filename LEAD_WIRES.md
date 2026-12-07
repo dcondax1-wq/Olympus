@@ -87,3 +87,20 @@ Test expectation changes made on purpose (the structure changed): `tests/test_ol
 `tests/test_pillars_hero.py` + `tests/pillars_hero_browser.cjs`, `tests/test_olympus_map.py` (6 dashboards -> 8 groups, NQ Bot -> Trading,
 Data City -> Cities & Research, Everything else -> Settings & Help, the hero under the groups, Right now on the first screen). Pins updated by
 bump_versions: `tests/test_hubs.py` (agora-ui.js?v=15), catalog `nv18`, `gate.css?v=g30`.
+
+## day-art (2026-12-07): the mockup look on the real Home (phase 1)
+
+1. New files, no service-worker wiring needed (`gate/` and `olympus/` are in the root sw.js OTHER_APPS, never cached by it):
+   `gate/art.css?v=1` (the whole look, scoped to `html.g-art`), `gate/art.js?v=1` (status pill text, money-strip "waiting for data", short
+   "All N", hero motion on OlyPerf 'full' only), `olympus/art/*.webp` (12 pictures, 364 KB: home_hero, home_laurel_l/r, home_avatar and the
+   8 group tiles tile_trading/money/markets/cities/kalshi/jarvis/plan/settings from the owner's clean PNGs, 448 px, each <= 45 KB).
+2. Needs a version bump (bump_versions): `gate/temple3d.js` changed (it stands down when the painted groups are on: `data-art` on `.g-agrid`
+   + `html.g-art`). No ?v= was hand-bumped; the two new tags use ?v=1.
+3. Carries helper B's (day-ascB) `#realMoney` Money Truth strip hunk in `gate/index.html` VERBATIM (same markup and inline style), so the
+   two merge cleanly. Land day-ascB with or before day-art: its `olympus/moneytruth.js` loader and `business/truth.html` fill the strip.
+   Without it the strip shows "waiting for data" in every cell after 4 s (never a number).
+4. Light look (`data-oly-scheme="light"`): `g-art` is not set, the page stays the old look; art.css hides the art bits there.
+5. Swap a picture: replace `tools/web_public/olympus/art/<same name>.webp` (webp, <= 180 KB, keep the size or the width/height attrs lie).
+6. Honest numbers: the pill reads gate.js's own model (PC report, its age, the bot switch, each bot's LIVE badge) + the CME Globex clock;
+   no report / old report / bots off say so. No number is baked into any picture (the hero was painted over where the mockup had text).
+7. Smoke: the 2 BAD (test_no_yahoo, test_atlas_deep) are FileNotFoundError from the sparse checkout (no data/), not this branch.
