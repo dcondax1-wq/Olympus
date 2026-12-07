@@ -736,6 +736,8 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
                         if isinstance(x, dict) and x.get("key")]
     snap["ods"] = read_json(os.path.join(root, "logs", "orderflow", "drivestack_tiny.json"), None)   # night-of 2026-12-07: POSEIDON drive-stack
     # full-year verdict computed ON the PC (engine/of_drivestack.pc_nightly, ~140 B): reaches the cloud even while the tick year cannot
+    snap["ofc"] = read_json(os.path.join(root, "logs", "orderflow", "ofcands_tiny.json"), None)   # day-ofstrat: the order-flow
+    # strategy test on the PC's tick year (engine/of_cands: of2 candidates + TRIDENT, <= 200 B): rides the core inside "ods" as "c"
     snap["wb"] = read_json(os.path.join(root, "data", "wsbrain_tiny.json"), None)   # day-wsbrain: the Market Brain brief (engine/wsbrain.tiny; plain JSON, no import)
     snap["tr"] = read_json(os.path.join(root, "data", "tickrec_tiny.json"), None)   # day-pillars 2026-11-24: the order-flow tick count (engine/tickrec.write_tiny; plain JSON, no import)
     try:                                    # the Kalshi rewards PAPER card (tools/kalshi_rewards_paper.py public summary, < 1 KB)
@@ -1103,6 +1105,8 @@ def full(snap: dict) -> dict:
         out["ofp"] = snap["ofp"]
     if isinstance(snap.get("ods"), dict):    # night-of: POSEIDON drive-stack verdict on the PC's own order-flow days (v W/P/F, sd summary days,
         out["ods"] = {k: snap["ods"].get(k) for k in ("v", "sd", "s", "n", "pf", "net", "pm", "dd", "fn", "fnet", "l", "t")}   # paper research
+    if isinstance(snap.get("ofc"), dict):    # day-ofstrat: the order-flow strategy test verdict (engine/of_cands.tiny, <= 200 B) extends the
+        out["ods"] = {**(out.get("ods") or {}), "c": {k: v for k, v in snap["ofc"].items() if k in OFC_KEYS}}   # ods block (no new key)
     if isinstance(snap.get("ofl"), dict):    # day-ofready2: the order-flow lane on the Sim account (the OF control room's "ofl")
         out["ofl"] = snap["ofl"]
     if isinstance(snap.get("bzl"), dict):    # day-blitz-sim: BLITZ practice (Sim) lane today + forward n / PF / net / DD / slip / gate state
@@ -1175,10 +1179,23 @@ def _life(b) -> dict | None:
     return {"acc": acc, "ev": ev}
 
 
+OFC_KEYS = ("v", "t", "s", "l", "h", "p", "LF", "DF", "HC", "S")   # engine/of_cands.tiny
+
+
+def _drop_ofc(o: dict) -> None:
+    """day-ofstrat: drop the order-flow strategy line (core "ods" -> "c"); an "ods" left empty goes with it."""
+    ods = o.get("ods")
+    if isinstance(ods, dict):
+        ods.pop("c", None)
+        if not ods:
+            o.pop("ods", None)
+
+
 def _fit_core(out: dict, max_bytes: int) -> dict:
     """The core post under max_bytes: board lines, waiting texts, windows go first; the accounts block only after them."""
     nt0 = out.get("nt")                            # day-nttruth: the last-resort core keeps NinjaTrader's rows (lean)
-    steps = [lambda o: o.pop("wb", None),              # day-wsbrain: the display-only Market Brain brief goes first of all
+    steps = [_drop_ofc,                                # day-ofstrat: the order-flow strategy test line ("ods" -> "c") goes first of all
+             lambda o: o.pop("wb", None),              # day-wsbrain: the display-only Market Brain brief goes next
              lambda o: o.pop("ods", None),             # night-of: the order-flow research line goes first of all
              lambda o: o.pop("df", None),              # red team #48: the data channel's health goes first (never the money lines)
              lambda o: _d(o.get("board")).pop("lines", None),

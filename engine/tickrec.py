@@ -657,6 +657,11 @@ def autopilot(now: dt.datetime | None = None, study=None, nd: str | None = None)
             of_ds = of_drivestack.pc_nightly(_base())
         except Exception as e:  # noqa: BLE001
             of_ds = {"error": e.__class__.__name__}
+        try:                                           # day-ofstrat 2026-12-07: the 3 pre-registered of2 candidates + TRIDENT (SPEC.md)
+            from . import of_cands                     # on the PC's tick year (engine/of_cands.py: summaries only, paper, bounded,
+            of_cs = of_cands.pc_nightly(_base(), budget_s=max(0.0, min(of_cands.KICK_S, seconds_left(et) - 900)))   # cached)
+        except Exception as e:  # noqa: BLE001
+            of_cs = {"error": e.__class__.__name__}
         want = None
         if len(days) >= STUDY_DAYS and not runs:
             want = "first look"
@@ -664,7 +669,8 @@ def autopilot(now: dt.datetime | None = None, study=None, nd: str | None = None)
                 and runs[-1]["days"] < KEEP_FOR_FINAL:       # day-pcdisk: engine/tick_retention keeps ~400 days; a first look at that many has nothing new to add
             want = "final look (backfill done)"
         out = {"ran": False, "ingest": {k: ing.get(k) for k in ("ok", "files", "rows")}, "nq_days": len(days),
-               "backfill": st.get("backfill"), "oldest": st.get("oldest"), "of_summaries": of_sum, "of_battery": of_bat, "of_journal": of_jr, "of_conflog": of_cl, "of_learn": of_ln, "of_drivestack": of_ds}
+               "backfill": st.get("backfill"), "oldest": st.get("oldest"), "of_summaries": of_sum, "of_battery": of_bat, "of_journal": of_jr, "of_conflog": of_cl, "of_learn": of_ln, "of_drivestack": of_ds,
+               "of_cands": of_cs}
         if not want:
             out["why"] = "waiting: %d of %d NQ tick days" % (len(days), STUDY_DAYS) if len(days) < STUDY_DAYS else "already ran"
             return out

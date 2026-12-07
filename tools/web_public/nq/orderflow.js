@@ -116,8 +116,44 @@ export function model({ room, lite, nowS }) {
   M.v5 = Array.isArray(C.v5) ? C.v5 : [];
   M.v5Line = C.v5_line || '';
   M.lane = laneOf(L, C.lane, pcT, now, today);
+  M.ofc = ofcModel(L, now);
   M.ok = M.state !== 'empty';
   return M;
+}
+
+// day-ofstrat 2026-12-07: the ORDER-FLOW STRATEGY TEST the PC runs on its own tick year (engine/of_cands.tiny, status core
+// "ods" -> "c": TRIDENT + the 3 pre-registered of2 candidates; [verdict P/F/W, trades, PF, net $, halves '+-.', pick]). Pure.
+export const OFC_ROWS = [['S', 'TRIDENT: sweep + delta flip (the strategy)', 'at $250 a trade'], ['DF', 'Delta flip after a sweep', 'per micro'],
+  ['LF', 'Large-lot fade', 'per micro'], ['HC', 'First-hour CVD (must beat price alone)', 'per micro']];
+const halfWord = (ch) => (ch === '+' ? 'up' : ch === '-' ? 'down' : 'too few');
+export function ofcModel(L, nowS) {
+  const now = num(nowS) ?? Date.now() / 1000;
+  const ods = L && L.ods && typeof L.ods === 'object' ? L.ods : null;
+  const c = ods && ods.c && typeof ods.c === 'object' ? ods.c : null;
+  if (!c) {
+    return { pending: true, big: "Runs tonight on the PC's full tick year", chip: 'tonight', level: 'warn', rows: [],
+      note: 'TRIDENT (the order-flow strategy) and 3 order-flow ideas, rules frozen before the data. The PC tests them on its own year of NQ ticks after the close; the verdict shows here the next time it posts. Paper only.' };
+  }
+  const p = Array.isArray(c.p) && c.p.length === 2 && num(c.p[0]) !== null && num(c.p[1]) !== null ? c.p : null;
+  const rows = [];
+  for (const [k, name, unit] of OFC_ROWS) {
+    const x = c[k];
+    if (!Array.isArray(x) || x.length < 5) continue;
+    const [v, n, pf, net, hv, pick] = x;
+    const kind = v === 'P' ? 'yes' : v === 'F' ? 'no' : 'few';
+    rows.push({ k, kind, word: v === 'P' ? 'PASS' : v === 'F' ? 'FAIL' : 'TOO FEW YET',
+      name: k === 'S' && typeof pick === 'string' && pick !== '-' ? `${name} · pick ${pick}` : name,
+      nums: [num(n) !== null ? `${n} trades` : null, num(pf) !== null ? `PF ${pf.toFixed(2)}` : null, num(net) !== null ? `${fmtUsd(net)} ${unit}` : null,
+        typeof hv === 'string' && hv.length === 2 ? `Jan-Jun ${halfWord(hv[0])} · Jul-Dec ${halfWord(hv[1])}` : null].filter(Boolean) });
+  }
+  const pass = rows.filter((r) => r.kind === 'yes').length, allNo = rows.length > 0 && rows.every((r) => r.kind === 'no');
+  const big = !rows.length ? (p ? `Running: ${p[0]} of ${p[1]} days done` : "Runs tonight on the PC's full tick year")
+    : pass ? `${pass} passed: a paper forward test is next, nothing live` : allNo ? 'Nothing passed on the full year' : 'Not enough trades yet to judge';
+  const bits = [num(c.t) !== null ? `The PC ran it ${ago(now - c.t)}.` : null, p && rows.length ? `Updating now: ${p[0]} of ${p[1]} days.` : null,
+    num(c.h) ? `${c.h} weekdays with no tick day (holidays included).` : null,
+    'Only days the ideas were not found on count. A PASS starts a paper forward test; live money stays your call.'];
+  return { pending: !rows.length, big, rows, chip: num(c.s) !== null ? `${c.s} sessions${c.l ? ` to ${c.l}` : ''}` : (p ? 'running' : 'tonight'),
+    level: allNo ? 'bad' : 'warn', note: bits.filter(Boolean).join(' ') };       // a PASS is a candidate, never proven: gold, never green
 }
 
 // the practice lane: the PC's live block (status post "ofl") wins when it is today's and fresh, else the room's copy
@@ -414,6 +450,25 @@ function drawOos(M) {
   }
 }
 
+function drawOfc(M) {
+  const O = M.ofc || ofcModel(null), box = document.getElementById('ofc');
+  if (!box) return;
+  box.dataset.pending = O.pending ? '1' : '0';
+  const chip = document.getElementById('ofcChip'); chip.textContent = O.chip; chip.dataset.level = O.level;
+  document.getElementById('ofcBig').textContent = O.big;
+  document.getElementById('ofcNote').textContent = O.note;
+  const ol = document.getElementById('ofcList'); ol.replaceChildren();
+  for (const r of O.rows) {
+    const li = el('li'); li.dataset.v = r.kind;
+    const top = el('div', 'of-v5-top');
+    top.append(el('span', 'of-v5-name', r.name), el('span', `of-v5-v ${r.kind}`, r.word));
+    const nums = el('div', 'of-v5-nums');
+    for (const t of r.nums) nums.append(el('span', 'nw', t));
+    li.append(top, nums);
+    ol.append(li);
+  }
+}
+
 function drawV5(M) {
   const ol = document.getElementById('v5List');
   ol.replaceChildren();
@@ -450,7 +505,7 @@ function draw(M) {
   document.getElementById('ringN').textContent = String(M.ring.n);
   document.getElementById('ringOf').textContent = `of ${M.ring.need}`;
   document.getElementById('ringCap').textContent = M.ring.label || 'forward paper trades';
-  drawLane(M); drawGate(M); drawBacktest(M); drawOos(M); drawV5(M);
+  drawLane(M); drawGate(M); drawBacktest(M); drawOos(M); drawOfc(M); drawV5(M);
   drawLadder(M); drawTape(M); drawTrades(M); drawLit(M); drawVerdict(M);
   const age = M.made ? ago(M.nowS - M.made) : '';
   document.getElementById('made').textContent = age ? `Room data built ${age}.` : '';
