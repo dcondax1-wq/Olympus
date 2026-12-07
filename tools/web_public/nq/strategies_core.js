@@ -195,7 +195,9 @@
   function view(file, lite, opts) {
     opts = opts || {};
     var nowS = num(opts.now) != null ? num(opts.now) : Math.floor(Date.now() / 1000);
-    var F = isObj(file) ? file : null, list = F ? arr(F.strategies).filter(isObj) : [];
+    var F = isObj(file) ? file : null, samp = !!(F && F.sample === true);
+    // ASC-099: a placeholder (sample:true) file never shows its numbers: research tiles stay '-' until the real export lands
+    var list = F && !samp ? arr(F.strategies).filter(isObj) : [];
     var asofT = F ? when(F.asof) : null;
     var today = cmeDay(nowS), wk = monday(today), mo = today.slice(0, 7);
     var LR = liveRows(lite), groups = group(LR.rows);
@@ -241,8 +243,8 @@
     var L = isObj(lite) ? lite : null, pcAge = L && num(L.t) != null ? Math.max(0, nowS - num(L.t)) : null;
     var age = asofT == null ? null : Math.max(0, nowS - asofT);
     return {
-      ok: !!F, sample: !!(F && F.sample === true), cards: cards,
-      fileSay: !F ? 'No strategy research on the site yet: backtest numbers show once the file is published.' : !list.length ? 'The research file has no strategies in it yet.' : '',
+      ok: !!F && !samp, sample: samp, cards: cards,
+      fileSay: samp ? 'The research numbers (backtest $, win rate, regimes) are waiting for data: the file on the site is a placeholder, so none of it is shown. Live $ below are real, from the PC.' : !F ? 'No strategy research on the site yet: backtest numbers show once the file is published.' : !list.length ? 'The research file has no strategies in it yet.' : '',
       asofText: asofT == null ? '' : asofText(asofT), ageText: ageText(age), old: age == null || age > OLD_S,
       live: L ? { week: { text: usd(tw.usd, true), tone: tone(tw.usd), n: tw.n }, month: { text: usd(tm.usd, true), tone: tone(tm.usd), n: tm.n },
         say: 'Live, real accounts: this week ' + usd(tw.usd, true) + ' (' + tw.n + ' trade' + (tw.n === 1 ? '' : 's') + '), this month ' + usd(tm.usd, true) + ' (' + tm.n + ').' } : null,

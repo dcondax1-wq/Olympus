@@ -301,10 +301,21 @@ const appIds = new Set(apps.map((a) => a.id));
   const { sk } = mkSk(null, { getAgents: async () => live });
   for (const say of ['what are the agents working on', 'who is building what', 'what is each agent building', 'agents status', 'which agents are busy with what', 'whos building what']) { const r = await sk.handle(say); check(`agents: "${say}"`, r && r.intent === 'agents' && r.agents.length === 3, r ? r.intent + ' ' + r.text : 'null'); }
   const r = await sk.handle('what are the agents working on');
-  check('agents: name, job, status and the last commit in plain words', /^3 agents, 1 working now:/.test(r.text) && r.text.includes('• Jarvis brain: Search, follow-ups and the briefing. Status: working. Last commit: "Jarvis brain v3: safety tightened" (30 min ago).') && r.text.includes('• Home agent: The courtyard. Status: in review. Last commit: "home: new cards".') && r.text.includes('• archive: Deep links. No commit yet.') && /From ergasterion\/builders\.json, 10 min ago\.$/.test(r.text), r.text);
+  check('agents: name, job, status and the last commit in plain words', /^As of 2026-10-29: 3 agents, 1 working now:/.test(r.text) && r.text.includes('• Jarvis brain: Search, follow-ups and the briefing. Status: working. Last commit: "Jarvis brain v3: safety tightened" (30 min ago).') && r.text.includes('• Home agent: The courtyard. Status: in review. Last commit: "home: new cards".') && r.text.includes('• archive: Deep links. No commit yet.') && /From ergasterion\/builders\.json, 10 min ago\.$/.test(r.text), r.text);
   check('agents: "open it" opens the workshop', (await sk.handle('open it')).open === 'ergasterion');
-  const bundled = mkSk(null, { getAgents: async () => ({ data: { v: 1, agents: [{ name: 'A', job: 'x', status: 'idle' }] }, file: 'jarvis/agents-now.json', at: T0 }) }).sk, rb = await bundled.handle('who is building what');
+  const bundled = mkSk(null, { getAgents: async () => ({ data: { v: 1, asof: new Date(T0 - 3600000).toISOString(), agents: [{ name: 'A', job: 'x', status: 'idle' }] }, file: 'jarvis/agents-now.json', at: T0 }) }).sk, rb = await bundled.handle('who is building what');
   check('agents: the bundled copy says it can be behind', rb.intent === 'agents' && /bundled at the last site build/.test(rb.text) && /From jarvis\/agents-now\.json/.test(rb.text));
+  // ASC-072: the real bundled Nov 11 file, asked on Dec 7: dated, never "working now", no list; undated file: refused; fresh fixture: listed with its date
+  NOW = Date.parse('2026-12-07T15:00:00Z');
+  const old = await mkSk(null, { getAgents: async () => ({ data: rd('jarvis/agents-now.json'), file: 'jarvis/agents-now.json', at: NOW }) }).sk.handle('what are the agents working on');
+  check('agents: the Nov 11 bundled file -> "as of 2026-11-11", no list, not "working now"', old.intent === 'agents' && old.text.includes('as of 2026-11-11') && !/working now/.test(old.text.replace("won't say who is working now", '')) && old.text.includes("won't say who is working now") && old.agents.length === 0 && old.stale === true, old.text);
+  const und = await mkSk(null, { getAgents: async () => ({ data: { v: 1, agents: [{ name: 'A', job: 'x', status: 'working' }] }, file: 'ergasterion/builders.json', at: NOW }) }).sk.handle('what are the agents working on');
+  check('agents: an undated file is refused (no date = no "working now")', und.intent === 'agents' && /carries no date/.test(und.text) && und.agents.length === 0 && !/• A/.test(und.text), und.text);
+  const day25 = await mkSk(null, { getAgents: async () => ({ data: { asof: '2026-12-06T09:00:00Z', agents: [{ name: 'A', job: 'x', status: 'working' }] }, file: 'ergasterion/builders.json', at: NOW }) }).sk.handle('what are the agents working on');
+  check('agents: a list 30 h old is refused too (24 h rule)', /as of 2026-12-06/.test(day25.text) && day25.agents.length === 0, day25.text);
+  const fr = await mkSk(null, { getAgents: async () => ({ data: { asof: '2026-12-07T14:00:00Z', agents: [{ name: 'A', job: 'x', status: 'working' }] }, file: 'ergasterion/builders.json', at: NOW }) }).sk.handle('what are the agents working on');
+  check('agents: a fresh fixture lists them, dated', /^As of 2026-12-07: 1 agent, 1 working now:/.test(fr.text) && fr.agents.length === 1, fr.text);
+  NOW = T0;
   for (const ga of [undefined, async () => null, async () => ({ data: { builders: [] }, file: 'x', at: T0 }), async () => { throw new Error('x'); }]) { const rm = await mkSk(null, { getAgents: ga }).sk.handle('what are the agents working on'); check('agents: neither file -> "I don\'t have that"', rm && rm.missing === true && /^I don't have that/.test(rm.text) && /builders\.json/.test(rm.text), rm && rm.text); }
   check('not an agents ask', ['how are the bots', 'what should I do next', 'who made you', 'what is the status', 'agents'].every((x) => !mkSk().sk.claims(x)));
 }
@@ -389,7 +400,7 @@ const appIds = new Set(apps.map((a) => a.id));
   const bf = await api.brief('money');
   check('api.brief(kind) -> the six lines', bf && bf.brief.kind === 'money' && bf.brief.lines.length === 6 && typeof bf.text === 'string' && (await api.brief()).brief.kind === 'day' && (await api.brief('kalshi')).brief.kind === 'kalshi');
   check('api.context() -> the follow-up state (sync)', api.context() && api.context().intent === 'briefing' && api.context().expiresSec <= 300);
-  files['agents-now.json'] = { v: 1, agents: [{ name: 'Jarvis brain', job: 'search', status: 'working' }] };
+  files['agents-now.json'] = { v: 1, asof: new Date(NOW - 3600000).toISOString(), agents: [{ name: 'Jarvis brain', job: 'search', status: 'working' }] };
   const ag = await brain.ask('what are the agents working on');
   check('brain: no builders.json -> the bundled agents-now.json answers', ag.intent === 'agents' && /Jarvis brain: search/.test(ag.text) && /jarvis\/agents-now\.json/.test(ag.text) && fetched.includes('../ergasterion/builders.json'), ag.text);
   check('the index and the facts are fetched once, as relative files', fetched.filter((u) => u === 'search-index.json').length === 1 && fetched.every((u) => /^\.\.\//.test(u) || /^(search-index|strategy-facts|agents-now)\.json$/.test(u)), fetched.join(','));
