@@ -463,6 +463,13 @@
   a VIX jump; ATLAS x1.25 after Zlarior was stopped on the other side, x0.5 on a two-way day: all 8 rejected (best: old level +$138 /
   +$125 a month at the LIT size but eval path Jul-Oct -$34). The loop re-checks them on new bars.
 
+- **Kalshi K8 most profitable conditions (2026-12-07 night-kalshi9, `research/writeups/kalshi-k8-conditions-2026-12-07.md`,
+  `research/kalshi_k8_cond/`, 66 variants, chosen on Aug 3-Oct 2, checked on Oct 5-Dec 4 + forward Nov 19-Dec 4, $2.50, +20 s walk,
+  exact fees, 3 a day):** 0 win; the live set (gold DOWN 05:15, gold + silver UP 16:45, <= 70c, every weekday) stays: +$96.59 / +$132.72 /
+  +$18.93. Leg sets (30; PICK winner g5+s5+s16+s17 +$141 -> CHECK +$65, silver 05:15 51% / 33% won), weekday (20; skip Fri -> CHECK
+  +$120), ask caps 50-65c / floors 40-45c (6), 24 h volatility terciles (2), 24 h / 5-day trend with/against (4), holiday-adjacent /
+  month ends / bond holidays (3), cheaper of the 16:45 pair (1): none better in both halves. Near-miss, not wired: drop gold 05:15
+  on Fridays (8 of 18 won; +$4.6 both halves, +$7.4 forward, 7% luck among 15 cells, ~+$2/month).
 - **Kalshi K8 better edge (2026-11-20 night-kalshi8, `research/writeups/kalshi-k8-monday-2026-11-20.md`, `research/kalshi_k8_monday/edge.py`,
   84 variants, one-sided Bonferroni t >= 3.24 found on Aug 3-Oct 21, checked on the held-out Oct 22-Nov 19, $2.50 bets, the +20 s tape
   price, verify.py fees): NOTHING passed. Entry +10 s pays 0.15-0.5c MORE than +20 s (-2% to -3% per $1), +40 s pays 0.8c more and
