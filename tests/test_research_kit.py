@@ -155,6 +155,7 @@ def harness_parity():
         return
     print(f"-- kit == 12-07 harness on identical signals (bars {B.data_dir()})")
     p = os.path.join(ROOT, "research", "handoff", "2026-12-07", "quant", "harness.py")
+    sys.dont_write_bytecode = True          # no __pycache__ inside research/handoff
     spec = importlib.util.spec_from_file_location("harness_1207", p)
     H = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(H)

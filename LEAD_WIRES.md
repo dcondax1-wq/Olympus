@@ -87,3 +87,24 @@ Test expectation changes made on purpose (the structure changed): `tests/test_ol
 `tests/test_pillars_hero.py` + `tests/pillars_hero_browser.cjs`, `tests/test_olympus_map.py` (6 dashboards -> 8 groups, NQ Bot -> Trading,
 Data City -> Cities & Research, Everything else -> Settings & Help, the hero under the groups, Right now on the first screen). Pins updated by
 bump_versions: `tests/test_hubs.py` (agora-ui.js?v=15), catalog `nv18`, `gate.css?v=g30`.
+
+## day-ascC
+
+Research only (ASC-034 / 032 / 027 / 024). Nothing live, no site file, no sizing changed. New area for `tests/run_area.py` (lead's file):
+
+```python
+AREAS["kit"] = ["research_kit", "registry", "mc_engine", "bayes_edge"]   # day-ascC 2026-12-07: research/kit + research/registry (~25 s, no data needed)
+AREAS["factory"].append("registry")                                       # tools/factory/run.py --registry appends one row per card
+```
+
+1. `research/kit/` (bars, sim, stats, mc, bayes, quant_round) is imported as `kit` with `sys.path.insert(0, "research")` (the repo root
+   has `research.py`, so `research.kit` cannot be a package path). Data folder: env `KIT_DATA` or `<repo>/data`.
+2. With data: `KIT_DATA=<data dir> KIT_QUANT=<12-07 scratch quant dir> python -X utf8 -m tests.test_research_kit` adds the kit == harness
+   parity (1,320 ORB trades, 800 mixed signals, placebo, DSR) and the 17-variant recompute; without them it runs the synthetic + golden part.
+3. Registry: `python research/registry/check.py` validates (exit 0). Suggest a ship/land step: a helper's manual study adds one row with
+   `check.append(row)`; the factory nightly can pass `--registry research/registry/experiments.jsonl` (off by default, nothing else changes).
+4. `research/lab/edge_post.json` (asof 2026-12-07) is ready for a Strategies card (not wired; site files untouched). Refresh:
+   `python research/kit/bayes.py` (~40 s). The forward trades are the backtest twin after 2026-10-14, not broker fills.
+5. Not done (follow-ups, not started so nothing half-wired): factory core still has its own simulator (ASC-034 "factory imports sim"),
+   the old MCs (engine/eval_mc.py, tools/fates/build.py, tools/money/fleet_plan.py and ~30 tools with their own paths) do not call
+   `kit/mc.py` yet (ASC-027 adapters), ASC-031 (re-run through Dec 4) not started: it needs the units / books rebuild (ASC-087) first.
