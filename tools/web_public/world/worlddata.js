@@ -127,6 +127,8 @@ export function model(src) {
   } else { M.places.athena = wait(); M.places.reactor = wait(); }
   // GATEWAY: the doors in its list (the landmarks + the extra doors)
   M.places.gateway = { v: String(PLACES.length - 1 + MORE.length), s: 'places one tap away', n: PLACES.length - 1 + MORE.length, nav: true };
+  // the real accounts, by name only (no id): today's $ and the room, for the trading floor's screens
+  M.accounts = bots.has ? accts.map((a) => ({ name: String(a.name || '').slice(0, 24), today: money(num(a.today) || 0, true), tone: (num(a.today) || 0) > 0.5 ? 'up' : (num(a.today) || 0) < -0.5 ? 'down' : '', room: num(a.room) != null ? money(a.room) : '' })) : [];
   M.has = ['titan', 'aegis', 'prometheus', 'athena'].some((k) => !M.places[k].wait);
   // the city's activity: lit windows + traffic follow the bots (calm when there is no word from the PC)
   M.activity = LEVEL[bots.level] != null ? LEVEL[bots.level] : LEVEL.unknown;
