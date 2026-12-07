@@ -16,7 +16,7 @@
  * A 3.2 s frame probe runs 5 s after load (CSS-only lag counts too); while lite by frames it re-probes every 20 s.
  * lite / off: every backdrop-filter rule of the page's stylesheets gets an html.oly-<tier> twin set to none (the classic iPhone lag;
  *              scanned at the tier change, load, +3 s, +10 s); pages add .oly-lite rules for big filter blurs.
- *              p3: btn3d's idle coin spin (.b3d-spin, an SVG turned on Y: repainted every frame, ~300 ms/s of GPU on nq/live) rests. */
+ *              p3: btn3d's coin spin rests on lite/off. */
 (function () {
   'use strict';
   var w = window, d = document;
@@ -73,7 +73,7 @@
   // lite / off: the page's own backdrop-filter rules, found once in its stylesheets, each get an html.oly-<tier> twin that sets none
   // (a universal *, *::before rule would make every element compute pseudo styles on every recalc, even on full: no universal rule)
   var lean = null, leanKey = '';
-  // idle decor that repaints every frame (not compositor-only) and holds still on lite / off: btn3d's coin (gate-nav icons, 8 s loop)
+  // repaints every frame: rests on lite / off
   var REST = ['.b3d-spin'];
   function split(sel) {
     var out = [], dep = 0, cur = '';
