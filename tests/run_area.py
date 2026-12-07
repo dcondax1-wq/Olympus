@@ -575,6 +575,7 @@ AREAS["olympus"].append("freshness")   # day-ascA 2026-12-07: freshness SLA tabl
 AREAS["olympus"].append("module_map")   # day-ascA 2026-12-07: engine module tags (tools/module_map.py, docs/ENGINE_MAP.md)
 AREAS["olympus"].append("data_catalog")   # day-ascA 2026-12-07: GAIA data catalog (tools/data_catalog.py, docs/data_catalog.json)
 AREAS["olympus"].append("risk_register")   # day-ascA 2026-12-07: PANDORA tail-risk register (research/ops/risks.json, docs/RISK_REGISTER.md)
+AREAS["olympus"].append("missed_audit")   # day-ascA 2026-12-07: missed-trade ledger (tools/missed_audit.py, research/lab/missed.json)
 
 AREAS["agency"].append("site_factory")   # day-cities3 2026-11-21: Website Factory (tools/site_factory.py -> agency/f/<id>/ + agency/factory/)
 AREAS["agency"].append("factory2")       # day-cities3 2026-11-21: agency launch site, client delivery, first 100 calls
