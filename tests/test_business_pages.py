@@ -93,6 +93,9 @@ def part_mffu():
     import json
     import subprocess
     h, js, mm = (AK.read(os.path.join(BIZ, f)) for f in ("mffu.html", "mffu.js", "mffumodel.js"))
+    check("m. dash3d: mffu.html + index.html hold the 3D vault box (height from the first paint) and load olympus/stage3d.js + vault3d.js after the load event; mffu.js says 'mffu:load' (tests/test_dash3d.py: the rest)",
+          'id="vault3d"' in h and "vault3d.js?v=" in h and "addEventListener('load'" in h and 'id="vault3d"' in AK.read(os.path.join(BIZ, "index.html")) and "vault3d.js?v=" in AK.read(os.path.join(BIZ, "business.js"))
+          and "new CustomEvent('mffu:load')" in js and os.path.exists(os.path.join(BIZ, "vault3d.js")))
     check("m. mffu.html: AGORA look, one h1, polite status, back to Business, the PC feed + model + coach scripts",
           'data-theme="agora"' in h and "viewport-fit=cover" in h and h.count("<h1") == 1 and 'aria-live="polite"' in h and 'href="./"' in h
           and all(x in h for x in ("../pc_feed.js", "payoutcoach.js", "mffumodel.js", "mffu.js")))

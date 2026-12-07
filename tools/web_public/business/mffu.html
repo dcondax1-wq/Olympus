@@ -112,6 +112,7 @@
   <section class="ag-card card" id="buyGate" aria-label="Buy gate" hidden style="margin-top:16px"></section>
   <!-- ZEUS edge chip (../edge_chip.js): LIT + ATLAS last 40 sessions vs 2026; mffu.js hands it the PC status -->
   <div id="edgeChip" data-edge-chip data-edge-src="../edge.json"></div>
+  <section class="ag-card card mv3d" id="vault3d" aria-labelledby="vault3dH"><h2 id="vault3dH">The vault</h2><div class="mv3d-stage" role="img" aria-label="The vault" style="position:relative;height:230px;overflow:hidden;border-radius:14px"></div><p class="note mv3d-cap" aria-live="polite">Loading...</p></section>
   <div class="mf-list" id="list"></div>
   <section class="ag-card card planned" id="plannedBox" hidden style="margin-top:16px"><h2>PLAN: not bought yet</h2><ul id="planned"></ul></section>
   <p class="note">MFFU's rules (help center, checked Nov 18): an evaluation passes at the target (Builder: 1 trading day minimum, no consistency rule); the max
@@ -129,9 +130,10 @@
 <script src="../edge_chip.js?v=1"></script>
 <script src="../nqdeep.js?v=1"></script>
 <script src="moneyview.js?v=2"></script>
-<script src="mffu.js?v=9"></script>
+<script src="mffu.js?v=10"></script>
 <script src="buygate.js?v=1"></script>
 <script src="../olympus/nqfx.js?v=n7" defer></script>
 <script src="../trading/panelfx.js?v=2" data-look="night" defer></script><!-- owner 2026-11-20: 3D + effects, after the content -->
+<script>addEventListener('load',function(){setTimeout(function(){var d=document,l=d.createElement('link'),a=d.createElement('script');l.rel='stylesheet';l.href='../olympus/stage3d.css?v=1';d.head.appendChild(l);a.src='../olympus/stage3d.js?v=1';a.onload=a.onerror=function(){var b=d.createElement('script');b.src='vault3d.js?v=1';d.body.appendChild(b)};d.body.appendChild(a)},250)})/* night-dash3dA: the 3D vault */</script>
 </body>
 </html>

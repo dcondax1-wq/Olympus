@@ -1625,13 +1625,15 @@
     const pn = arr(k.pn), led = k.m === 'L' ? 'Live' : (st === 'live' || st === 'paused' ? 'No live bets yet · paper' : 'Paper');
     const pl = num(pn[0]) == null ? `${led} $: no settled bets yet` : `${led} $: today ${usd(num(pn[0]), true)} · this week ${usd(num(pn[1]), true)} · since the start ${usd(num(pn[2]), true)}`;
     K8T.pn = num(pn[0]) == null ? null : [num(pn[0]), num(pn[1]), num(pn[2])];
-    K8T.legs = R ? R.rows.filter((r) => r.L.live).map((r) => { const b = R.today ? lg.filter((x) => x[0] === r.L.c && x[1] === day).pop() : null; return { c: r.L.c, n: r.L.n, s: r.skip ? 'sk' : b ? (b[5] === 'W' ? 'w' : b[5] === 'L' ? 'l' : 'o') : 'p', usd: b ? num(b[4]) : null, day }; }) : [];
+    K8T.legs = R ? R.rows.filter((r) => r.L.live).map((r) => { const b = R.today ? lg.filter((x) => x[0] === r.L.c && x[1] === day).pop() : null; return { c: r.L.c, n: r.L.n, s: r.skip ? 'sk' : b ? (b[5] === 'W' ? 'w' : b[5] === 'L' ? 'l' : 'o') : 'p', usd: b ? num(b[4]) : null, p: b ? num(b[3]) : null, day }; }) : [];
     const key = rows + '|' + pl + '|' + (R ? R.D.iso : '');
     if (key !== K8T.key) {
       K8T.key = key;
       ul.innerHTML = rows ? `<li class="hd">${R && R.today ? 'Today' : esc((R ? R.D.wd + ' ' + R.D.md : ''))}, New York time</li>${rows}` : '';
       const p = $('#k8top-pnl'); if (p) p.textContent = pl;
       try { k8FxNews(); } catch (_) { /* effects never stop the card */ }
+      window.KALSHI_K8 = K8T;   // night-dash3dA: the 3D orb (k8orb3d.js) draws these same legs
+      try { document.dispatchEvent(new CustomEvent('kalshi:k8')); } catch (_) { /* old browser */ }
     }
     const g = $('#k8top-gon'), gn = $('#kgo-n'); if (g && gn && g.textContent !== gn.textContent) g.textContent = gn.textContent;
   }
@@ -1667,7 +1669,8 @@
   }
   function k8FxLoop(now) {
     if (!FXK.on) return;
-    if (FXK.vis && !document.hidden) k8FxDraw(now - FXK.t0);
+    const h3 = $('#k8fx');
+    if (FXK.vis && !document.hidden && !(h3 && h3.getAttribute('data-s3d') === '3d')) k8FxDraw(now - FXK.t0);   // the 3D orb (k8orb3d.js) took over
     FXK.raf = requestAnimationFrame(k8FxLoop);
   }
   function k8FxStart() {

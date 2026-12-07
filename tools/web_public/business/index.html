@@ -14,9 +14,7 @@
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<!-- BUSINESS (OLYMPUS, AGORA look, team BIZ 2026-11-15): reads ./business.json (tools/biz_publish.py on the PC, gitignored), else fixture.json (DEMO, never blank).
-     Read only: it sends nothing, posts nothing, calls nobody. Text only through textContent. businesscore.js = pure helpers (node-tested); business.js = the page.
-     The 7-day checklist ticks stay in this browser only (localStorage, wrapped in try/catch). -->
+<!-- BUSINESS (team BIZ 2026-11-15): business.json, else fixture.json (DEMO). Read only, textContent only; ticks in localStorage. -->
 <script>(function () { var d = document.documentElement; try { if (window.top !== window) d.classList.add('framed'); } catch (e) { d.classList.add('framed'); } })();</script>
 <link rel="stylesheet" href="../olympus/olympus.css?v=o7">
 <link rel="stylesheet" href="../olympus/agora.css?v=a11">
@@ -27,7 +25,7 @@
 <script src="../olympus/a11y.js" defer></script>
 <script src="../olympus/agora-ui.js?v=13" defer></script>
 <script src="../olympus/gate-nav.js?v=g15" defer></script>
-<link rel="prefetch" href="../olympus/sfx.js?v=s4" as="script"><!-- the sound engine (32 KB gzipped) is not in the deferred chain the page waits on: olympus.js loads it after the page has loaded (its sound bed) or on the first cue -->
+<link rel="prefetch" href="../olympus/sfx.js?v=s4" as="script"><!-- the sound engine loads after the page (olympus.js) -->
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#f1c14b'); r.setProperty('--oly-accent-rgb', '200, 162, 74'); })();</script>
 <link rel="stylesheet" href="business.css?v=6">
 <link rel="stylesheet" href="dashkit.css?v=2fg"><!-- night-revamp-dash: the Money charts + live cards (dashkit.js) -->
@@ -43,6 +41,7 @@
   <p id="status" class="note" role="status" aria-live="polite">Loading...</p>
   <section class="pulse" data-pulse="strip,money" data-pulse-app="business" aria-label="Today, payouts and fees" aria-busy="true"><div class="pu-part pu-strip"></div><div class="pu-part pu-money"></div></section><!-- day-arenas: olympus/pulse.js -->
   <section class="ag-card card" data-dash="cockpit" aria-label="Your accounts now (live)"></section>
+  <section class="ag-card card mv3d" id="vault3d" aria-labelledby="vault3dH"><h2 id="vault3dH">The vault</h2><div class="mv3d-stage" role="img" aria-label="The vault" style="position:relative;height:230px;overflow:hidden;border-radius:14px"></div><p class="note mv3d-cap" aria-live="polite">Loading...</p></section>
 
   <a class="ag-card card door2 mffu-top" href="mffu.html" style="display:grid;margin:0 0 12px"><h2>My accounts (MFFU view) &rarr;</h2><p class="note">Every MFFU account the way MFFU shows it: status, start date, balance, floor, target, days, payout. Live from your PC.</p></a>
   <nav class="doors" aria-label="Business pages">
@@ -141,9 +140,9 @@
   <p class="foot">This page only reads. It never trades, posts, emails or calls anyone.</p>
   <nav class="folded" aria-label="Money views folded into Business"><a href="../harmonia/">Harmonia: balance</a><a href="../mint/">Mint: five streams</a></nav><!-- day-arenas: the audit's MERGE verdicts -->
 </main>
-<script type="module" src="business.js?v=4f"></script>
+<script type="module" src="business.js?v=4g"></script>
 <script src="../widget/olympus-widget.js?v=w4"></script><!-- live accounts: the PC post, else the site copy -->
-<script src="dashkit.js?v=1"></script>
+<script src="dashkit.js?v=2"></script>
 <script type="module" src="../olympus/pulse.js?v=p16"></script>
 <script src="../olympus/nqfx.js?v=n7" defer></script>
 <script src="../trading/panelfx.js?v=2" data-look="night" defer></script><!-- owner 2026-11-20: 3D + effects, after the content -->
