@@ -60,7 +60,7 @@ def manage(M, i0, s, e, st, tmax, be=None, pyr=False, cost=COST):
     if xpx is None:
         xpx = sc[n - 1]; jx = n - 1
     pts = sum(g[0] * (xpx - g[1]) for g in legs) - costs
-    return dict(pts=pts, j=i0 + jx, why=why, mae_pts=min(mae, pts + costs) - costs * 0, added=added)
+    return dict(pts=pts, j=i0 + jx, why=why, mae_pts=min(mae - costs, pts), added=added)
 
 
 def drive(rules, side_fn=None, day_from="0000", day_to="9999"):
@@ -69,6 +69,7 @@ def drive(rules, side_fn=None, day_from="0000", day_to="9999"):
       win (6)      drive window in 5m bars from 09:30 (6 = 09:30-10:00, enter 10:00; 3 = 09:30-09:45, enter 09:45)
       skip         None | 'a' (last half of the drive went against it) | 'b' (retraced > retr of the drive extreme) | 'ab'
       retr (0.35)  ; be (None|R) ; pyr (bool) ; tier (2x size when drive >= 0.3 ATR) ; xh (955 = last bar 15:55)
+      early {day_label: last bar HM} e.g. flat before a 14:00 FOMC on Rapid funded (news ban)
     side_fn(day_label, side) -> side lets a placebo flip the direction on the same days with the same management.
     Returns list of dict(day, t_in, t_out, side, usd, stop_pts, mae_usd, move, why)."""
     M = mkt()
@@ -98,7 +99,7 @@ def drive(rules, side_fn=None, day_from="0000", day_to="9999"):
         i = r[w]; e = M.O[i]
         st = e - s * kst * a; R = abs(e - st)
         if R < 5: continue
-        xh = rules.get("xh", 955)
+        xh = rules.get("early", {}).get(lab, rules.get("xh", 955))
         tmax = max(x for x in r if M.HM[x] <= xh)
         m = manage(M, i, s, e, st, tmax, be=rules.get("be"), pyr=rules.get("pyr", False))
         wgt = 2.0 if (rules.get("tier") and abs(mv) >= 0.3 * a) else 1.0

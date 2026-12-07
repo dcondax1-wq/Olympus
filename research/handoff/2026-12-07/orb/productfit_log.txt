@@ -1,0 +1,32 @@
+base b25 1mic | all: pass  38.6 fail  58.0 med 35.0 $/mo     26 p10    -37 | 2026: pass  45.6 fail  43.0 med 39.0 $/mo     37 | roll {"2021-25": 38, "H1 2026": 32, "H2 2026": 65}
+base b25 2mic | all: pass  37.5 fail  61.7 med 27.0 $/mo     20 p10    -52 | 2026: pass  45.6 fail  43.0 med 39.0 $/mo     37 | roll {"2021-25": 39, "H1 2026": 32, "H2 2026": 65}
+base b25 3mic | all: pass  37.5 fail  61.7 med 27.0 $/mo     20 p10    -52 | 2026: pass  45.6 fail  43.0 med 39.0 $/mo     37 | roll {"2021-25": 39, "H1 2026": 32, "H2 2026": 65}
+base b50 1mic | all: pass  27.7 fail  32.8 med 56.0 $/mo     23 p10    -31 | 2026: pass  48.8 fail  34.9 med 47.0 $/mo    128 | roll {"2021-25": 28, "H1 2026": 27, "H2 2026": 38}
+base b50 2mic | all: pass  38.8 fail  57.2 med 38.0 $/mo     69 p10    -54 | 2026: pass  51.4 fail  42.0 med 40.0 $/mo    163 | roll {"2021-25": 39, "H1 2026": 35, "H2 2026": 47}
+base b50 3mic | all: pass  38.3 fail  60.6 med 31.0 $/mo     75 p10    -61 | 2026: pass  51.3 fail  42.0 med 40.0 $/mo    162 | roll {"2021-25": 41, "H1 2026": 35, "H2 2026": 47}
+base r25 1mic | all: pass  21.6 fail  69.1 med 42.0 $/mo     -0 p10    -73 | 2026: pass  23.5 fail  69.9 med 33.0 $/mo     37 | roll {"2021-25": 27, "H1 2026": 19, "H2 2026": 4}
+base r25 2mic | all: pass  12.8 fail  83.3 med 30.0 $/mo    -42 p10   -154 | 2026: pass  13.2 fail  83.8 med 27.0 $/mo    -23 | roll {"2021-25": 13, "H1 2026": 11, "H2 2026": 3}
+base r25 3mic | all: pass   8.9 fail  89.0 med 26.0 $/mo    -86 p10   -227 | 2026: pass   8.7 fail  89.5 med 23.0 $/mo   -101 | roll {"2021-25": 11, "H1 2026": 10, "H2 2026": 1}
+base r50 1mic | all: pass  18.4 fail  35.0 med 60.0 $/mo     23 p10    -55 | 2026: pass  33.1 fail  43.5 med 49.0 $/mo     99 | roll {"2021-25": 20, "H1 2026": 22, "H2 2026": 24}
+base r50 2mic | all: pass  21.9 fail  68.7 med 42.0 $/mo     16 p10   -124 | 2026: pass  24.1 fail  69.0 med 33.0 $/mo     99 | roll {"2021-25": 27, "H1 2026": 19, "H2 2026": 4}
+base r50 3mic | all: pass  16.8 fail  78.5 med 34.0 $/mo    -21 p10   -190 | 2026: pass  17.1 fail  79.0 med 27.0 $/mo     48 | roll {"2021-25": 20, "H1 2026": 11, "H2 2026": 3}
+s3   b25 1mic | all: pass  46.3 fail  44.5 med 40.0 $/mo     36 p10    -26 | 2026: pass  55.0 fail  31.1 med 36.0 $/mo     50 | roll {"2021-25": 35, "H1 2026": 30, "H2 2026": 20}
+s3   b25 2mic | all: pass  44.2 fail  52.8 med 31.0 $/mo     41 p10    -37 | 2026: pass  55.0 fail  31.1 med 36.0 $/mo     50 | roll {"2021-25": 42, "H1 2026": 30, "H2 2026": 20}
+s3   b25 3mic | all: pass  44.2 fail  52.8 med 31.0 $/mo     41 p10    -37 | 2026: pass  55.0 fail  31.1 med 36.0 $/mo     50 | roll {"2021-25": 42, "H1 2026": 30, "H2 2026": 20}
+s3   b50 1mic | all: pass  30.9 fail  17.7 med 59.0 $/mo     31 p10    -23 | 2026: pass  53.0 fail  24.4 med 50.0 $/mo    122 | roll {"2021-25": 25, "H1 2026": 83, "H2 2026": 10}
+s3   b50 2mic | all: pass  44.5 fail  43.8 med 42.0 $/mo     93 p10    -38 | 2026: pass  57.7 fail  31.4 med 43.0 $/mo    187 | roll {"2021-25": 37, "H1 2026": 87, "H2 2026": 3}
+s3   b50 3mic | all: pass  44.8 fail  49.6 med 36.0 $/mo    105 p10    -46 | 2026: pass  58.1 fail  31.4 med 43.0 $/mo    191 | roll {"2021-25": 50, "H1 2026": 87, "H2 2026": 3}
+s3   r25 1mic | all: pass  21.8 fail  58.5 med 48.0 $/mo     27 p10    -49 | 2026: pass  24.4 fail  63.3 med 35.0 $/mo     58 | roll {"2021-25": 19, "H1 2026": 19, "H2 2026": 0}
+s3   r25 2mic | all: pass  13.7 fail  78.1 med 38.0 $/mo      3 p10   -105 | 2026: pass  14.2 fail  79.0 med 30.0 $/mo     19 | roll {"2021-25": 11, "H1 2026": 19, "H2 2026": 0}
+s3   r25 3mic | all: pass   9.4 fail  86.2 med 33.0 $/mo    -47 p10   -170 | 2026: pass   9.5 fail  87.4 med 27.0 $/mo    -67 | roll {"2021-25": 9, "H1 2026": 9, "H2 2026": 0}
+s3   r50 1mic | all: pass  14.2 fail  20.9 med 64.0 $/mo     32 p10    -41 | 2026: pass  29.0 fail  34.4 med 53.5 $/mo    106 | roll {"2021-25": 11, "H1 2026": 18, "H2 2026": 0}
+s3   r50 2mic | all: pass  21.8 fail  57.8 med 48.0 $/mo     72 p10    -82 | 2026: pass  24.9 fail  62.6 med 35.0 $/mo    136 | roll {"2021-25": 19, "H1 2026": 19, "H2 2026": 0}
+s3   r50 3mic | all: pass  17.5 fail  71.0 med 40.0 $/mo     47 p10   -138 | 2026: pass  17.9 fail  74.0 med 30.0 $/mo     88 | roll {"2021-25": 15, "H1 2026": 19, "H2 2026": 0}
+base overlap {'n': 618, 'any': 193, 'same': 103, 'opp': 90, 'opp_usd': -522.0, 'sameday': 491}
+   2021-25 {"LIT+ATLAS": [318, -23189, -1237], "LIT+ATLAS+DRIVE": [564, -22412, -1276], "DRIVE": [245, -3238, -917], "corr_drive_vs_litatlas_days_both_trade": 0.01, "corr_all_days": 0.004}
+   2026 {"LIT+ATLAS": [6578, -2699, -985], "LIT+ATLAS+DRIVE": [7347, -4406, -1303], "DRIVE": [769, -2813, -1086], "corr_drive_vs_litatlas_days_both_trade": 0.011, "corr_all_days": -0.015}
+   all {"LIT+ATLAS": [1439, -23189, -1237], "LIT+ATLAS+DRIVE": [1778, -22412, -1303], "DRIVE": [339, -3238, -1086], "corr_drive_vs_litatlas_days_both_trade": 0.017, "corr_all_days": 0.005}
+s3 overlap {'n': 488, 'any': 145, 'same': 83, 'opp': 62, 'opp_usd': -101.0, 'sameday': 386}
+   2021-25 {"LIT+ATLAS": [318, -23189, -1237], "LIT+ATLAS+DRIVE": [681, -19853, -1237], "DRIVE": [363, -2053, -917], "corr_drive_vs_litatlas_days_both_trade": 0.03, "corr_all_days": 0.012}
+   2026 {"LIT+ATLAS": [6578, -2699, -985], "LIT+ATLAS+DRIVE": [7284, -4406, -1273], "DRIVE": [707, -2214, -1086], "corr_drive_vs_litatlas_days_both_trade": 0.012, "corr_all_days": 0.0}
+   all {"LIT+ATLAS": [1439, -23189, -1237], "LIT+ATLAS+DRIVE": [1863, -19853, -1273], "DRIVE": [424, -2214, -1086], "corr_drive_vs_litatlas_days_both_trade": 0.033, "corr_all_days": 0.013}
