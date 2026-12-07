@@ -116,16 +116,17 @@ def structure():
         check("b. the catalog loads in node", False, r.stderr[-300:])
         return None
     o = json.loads(r.stdout)
-    six = re.findall(r"var TILES = \[([^\]]*)\]", text("gate/arenas.js"))      # the 6 tiles' ids (2026-11-22)
+    six = re.findall(r"var TILES = \[([^\]]*)\]", text("gate/arenas.js"))      # the group cards' ids (day-olyorg 2026-12-07: 8 groups, Settings & Help = 'else' last)
     six = re.findall(r"'([a-z]+)'", six[0]) if six else []
-    check("b. the arenas are the Home's 6 dashboards in the same order + Everything else", o["arenas"] == six + ["else"], (o["arenas"], six))
+    check("b. the groups are Home's 8 group cards in the same order (Trading, Money, Markets & Brain, Kalshi, Jarvis, Cities & Research, Websites, Settings & Help)",
+          o["arenas"] == six == ["nq", "money", "markets", "kalshi", "jarvis", "data", "agency", "else"], (o["arenas"], six))
     check("b. every live app sits in an arena", not o["noArena"], o["noArena"])
     check("b. every retired app opens a LIVE replacement", not o["noRep"] and not o["repRetired"], (o["noRep"], o["repRetired"]))
     check("b. one place per fact: accounts / payout / 7-day clocks each owned by one live page (My MFFU Accounts)", all(f[2] and exists(f[1]) for f in o["facts"]) and {f[0] for f in o["facts"]} == {"accounts", "payout", "clocks"}, o["facts"])
     check("b. every arena page lists its apps (the count = the grouped list), each arena but Everything else has a front page",
           all(x[1] == x[2] and x[1] > 0 for x in o["layout"]) and all(x[3] for x in o["layout"] if x[0] != "else"), o["layout"])
-    check("b. the breadcrumb data: Home > NQ Bot > Pass odds; an arena's front page is the arena itself",
-          o["crumb"]["arenaName"] == "NQ Bot" and o["crumb"]["app"] == "Pass odds" and o["crumb"]["path"] == "hub/arena.html?a=nq" and o["front"]["front"], o["crumb"])
+    check("b. the breadcrumb data: Home > Trading > Pass odds; an arena's front page is the arena itself",
+          o["crumb"]["arenaName"] == "Trading" and o["crumb"]["app"] == "Pass odds" and o["crumb"]["path"] == "hub/arena.html?a=nq" and o["front"]["front"], o["crumb"])
     check("b. a page that repeats a fact links to its one place (Board: accounts, payout, clocks)", sorted(o["factsBoard"]) == ["accounts", "clocks", "payout"], o["factsBoard"])
     missing = [f"{i} -> {p}" for i, p in o["paths"] if not exists(p or "index.html")]
     check("a. every live app in the catalog has a real page", not missing, missing)
@@ -192,8 +193,8 @@ def browser():
                 p.close()
             bad = {u: o for u, o in rows.items() if not o["crumbs"] or o["crumbs"][0] != "Home" or not o["home"].endswith("gate/index.html") or o["wide"] > 1}
             check("d. 390 px: Home first in the breadcrumb on every sampled page (Board, Fates, Ares, PC, Help, Widget, Kalshi, Ledger), no sideways scroll", not bad, bad)
-            check("d. the arena crumb: Fates = Home > NQ Bot > Pass odds (links the arena page)",
-                  rows["fates/"]["crumbs"] == ["Home", "NQ Bot", "Pass odds"] and rows["fates/"]["arena"].endswith("hub/arena.html?a=nq"), rows["fates/"])
+            check("d. the arena crumb: Fates = Home > Trading > Pass odds (links the group page)",
+                  rows["fates/"]["crumbs"] == ["Home", "Trading", "Pass odds"] and rows["fates/"]["arena"].endswith("hub/arena.html?a=nq"), rows["fates/"])
             check("d. pages without the AGORA shell got the way home too (Board, Ares, PC, Help: before 2026-11-21 they had none)",
                   all(rows[u]["crumbs"] and rows[u]["home"] for u in ("board/", "ares/", "pc/", "hub/help.html")), {u: rows[u]["crumbs"] for u in ("board/", "ares/", "pc/", "hub/help.html")})
             check("d. Board repeats accounts / payouts / clocks: one 'main copy' chip links My MFFU Accounts",
@@ -207,18 +208,18 @@ def browser():
             p, o, errs = visit("hub/arena.html?a=nq", wait=".ar-item")
             items = p.evaluate("[...document.querySelectorAll('.ar-item')].map(a => a.getAttribute('data-app'))")
             front = p.get_attribute("#arFront", "href")
-            check("d. the NQ Bot arena page: its front page first, then its apps grouped, Home > NQ Bot, no retired app listed",
-                  front and front.endswith("nq/index.html") and "fates" in items and "aegis" in items and "delphi" not in items and o["crumbs"][:2] == ["Home", "NQ Bot"]
+            check("d. the Trading group page: its front page first, then its apps grouped, Home > Trading, no retired app listed",
+                  front and front.endswith("nq/index.html") and "fates" in items and "aegis" in items and "delphi" not in items and o["crumbs"][:2] == ["Home", "Trading"]
                   and len(p.query_selector_all(".ar-sec h2")) >= 4 and not errs and o["wide"] <= 1, (front, items[:6], o, errs))
             p.click(".ar-item[data-app='fates']")
             p.wait_for_url(re.compile(r"/fates/"))
             p.wait_for_selector("[data-gn=gate]", timeout=12000)
             p.click("[data-gn=gate]", timeout=8000)          # a real tap: nothing (Fates' 3D scene) may cover the Home link
             p.wait_for_url(re.compile(r"/gate/"))
-            check("d. Home > NQ Bot page > Pass odds, then one tap on Home goes Home", "/gate/" in p.url, p.url)
+            check("d. Home > Trading page > Pass odds, then one tap on Home goes Home", "/gate/" in p.url, p.url)
             p.close()
             p, o, _ = visit("hub/arena.html?a=else", wait=".ar-item")
-            check("d. the Everything else page lists Settings and the PC steps", {"settings", "pc"} <= set(p.evaluate("[...document.querySelectorAll('.ar-item')].map(a => a.getAttribute('data-app'))")))
+            check("d. the Settings & Help page lists Settings and the PC steps", {"settings", "pc"} <= set(p.evaluate("[...document.querySelectorAll('.ar-item')].map(a => a.getAttribute('data-app'))")))
             p.close()
             ctx.close()
             br.close()

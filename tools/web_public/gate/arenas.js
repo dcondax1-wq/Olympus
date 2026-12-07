@@ -18,8 +18,9 @@
   var d = document, w = window, base = w.GATE_BASE || '';
   if (w.GATE_ARENAS) return;
   try { w.sessionStorage.setItem('olympus.home.v1', '1'); } catch (e) { /* private mode */ }   // Home opened this launch: Jarvis's tile never bounces back here
-  var SIX = ['nq', 'jarvis', 'agency', 'cities', 'business', 'kalshi'];      // the apps the 6 tiles open (2026-11-22 order); Everything else skips them
-  var TILES = ['nq', 'jarvis', 'agency', 'data', 'money', 'kalshi'];        // the tiles' ids (= the arenas in olympus/gate-catalog.js)
+  var SIX = ['nq', 'jarvis', 'agency', 'cities', 'business', 'kalshi', 'settings'];      // the apps the group cards open; Everything else skips them
+  /* day-olyorg 2026-12-07: the EIGHT groups in Home's order (= the arenas in olympus/gate-catalog.js, Settings & Help = 'else' last) */
+  var TILES = ['nq', 'money', 'markets', 'kalshi', 'jarvis', 'data', 'agency', 'else'];
   var FIRST = ['planner', 'trading', 'ledger', 'board', 'hera', 'inbox', 'widget', 'dionysus', 'helios', 'settings'];   // lead 2026-11-20: only these 10, then 'See all apps (A to Z)'
   var PAYOUT_GOAL = 2100;      // MFFU Builder 25K funded: the first (max) payout request at $2,100 profit (CLAUDE.md, docs/ACCOUNT_RULES.md)
   function $(id) { return d.getElementById(id); }
@@ -124,7 +125,7 @@
       w.setTimeout(wait, 250);
     })();
   }
-  var API = { SIX: SIX, TILES: TILES, FIRST: FIRST, lines: lines, nextPay: nextPay, others: others, ready: false };
+  var API = { SIX: SIX, TILES: TILES, FIRST: FIRST, lines: lines, nextPay: nextPay, others: others, ready: false, data: function () { return { brief: brief, payday: payday }; } };   // day-olyorg: home3.js reads the payday plan from here (no second request)
   w.GATE_ARENAS = API;
   if (typeof module === 'object' && module && module.exports) module.exports = API;
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot); else boot();
@@ -136,7 +137,7 @@
     if (/^#more\b/.test(w.location.hash || '')) { try { w.history.replaceState(null, '', w.location.pathname + w.location.search); } catch (e) { /* file:// */ } }
     function set(open) {
       r.classList.toggle('g-more-open', open); b.setAttribute('aria-expanded', String(open));
-      b.textContent = open ? 'Back to the 6 dashboards' : 'More: every other app';
+      b.textContent = open ? 'Close the details' : 'More: today\'s details, pins, recent';
     }
     set(false);
     b.addEventListener('click', function () {

@@ -492,3 +492,51 @@ html:not(.g-more-open) #elseSec, html:not(.g-more-open) #now, html:not(.g-more-o
 .g-arena[data-dfx~="deep"] > * { position: relative; z-index: 1; }
 .g-arena[data-dfx~="deep"] .g-aic { box-shadow: 0 6px 16px -6px rgba(157, 89, 238, .8), 0 1px 0 rgba(218, 203, 240, .35) inset; transform: translateZ(18px); }
 @media (prefers-reduced-motion: reduce) { .g-arena[data-dfx~="deep"] .g-aic { transform: none; } }
+
+/* OLYORG (day-olyorg 2026-12-07, owner: "very unorganized, I don't know where anything is"): Home = search, RIGHT NOW, YOUR SHORTCUTS,
+   EVERY GROUP (8 cards), the map. OLYMPUS NIGHT: black, violet #9d59ee glow, gold #f1c14b, mint #77db89. FX contract: .m3-card (depth card),
+   .m3-num[data-value] (money numbers), .m3-bar (progress); the FX layer animates them, this file only gives the light transitions. */
+.g-azbtn.g-mapbtn { flex-direction: column; justify-content: center; gap: 1px; color: #ebe9f1; border-color: #4d2e76; box-shadow: 0 0 16px rgba(157, 89, 238, .25); text-decoration: none; }
+.g-mapbtn i { font-style: normal; color: #f1c14b; font-size: 1.15rem; line-height: 1; }
+.g-mapbtn span { font: 700 .625rem/1 var(--ag-sans, -apple-system, system-ui, sans-serif); letter-spacing: .06em; text-transform: uppercase; }
+.g-rnow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0 4px; }
+.g-rn { display: flex; flex-direction: column; gap: 2px; min-width: 0; min-height: 84px; padding: 10px 11px; box-sizing: border-box; border-radius: 16px;
+  border: 1px solid #3e255e; background: linear-gradient(180deg, #1a1524, #110e17); color: #ebe9f1; text-decoration: none; overflow: hidden; }
+.g-rn small { color: #898497; font: 600 .6875rem/1.2 var(--ag-sans, -apple-system, system-ui, sans-serif); letter-spacing: .06em; text-transform: uppercase; }
+.g-rn b { font: 700 1.25rem/1.15 var(--ag-sans, -apple-system, system-ui, sans-serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.g-rn i { font-style: normal; color: #b9b4c6; font-size: .75rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-rn[data-tone="up"] b { color: #77db89; } .g-rn[data-tone="down"] b { color: #ff6b8a; } .g-rn[data-tone="warn"] b { color: #f1c14b; } .g-rn[data-tone="live"] b { color: #f1c14b; }
+.g-rn[data-tone="live"] { border-color: rgba(241, 193, 75, .55); box-shadow: 0 0 18px rgba(241, 193, 75, .18); }
+.g-rn[data-tone="down"] { border-color: rgba(255, 107, 138, .45); }
+.m3-bar { display: block; height: 4px; margin-top: 5px; border-radius: 4px; background: rgba(157, 89, 238, .22); overflow: hidden; }
+.m3-bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #9d59ee, #f1c14b); }
+.g-cores { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.g-cores[hidden] { display: none; }
+.g-core { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 11px; border-radius: 999px; border: 1px solid #3e255e; background: #110e17;
+  color: #ebe9f1; font: 600 .8125rem/1 var(--ag-sans, -apple-system, system-ui, sans-serif); text-decoration: none; }
+.g-core i { width: 9px; height: 9px; border-radius: 50%; background: #898497; flex: none; }
+.g-core[data-s="scan"] i { background: #9d59ee; box-shadow: 0 0 8px #9d59ee; }
+.g-core[data-s="trade"] { border-color: rgba(241, 193, 75, .6); } .g-core[data-s="trade"] i { background: #f1c14b; box-shadow: 0 0 10px #f1c14b; }
+.g-core[data-s="off"] i { background: #ff6b8a; }
+.g-core em { font-style: normal; color: #b9b4c6; font-weight: 400; }
+.g-top { margin: 16px 0 6px; }
+.g-tgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.g-t { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; min-height: 104px; padding: 11px; box-sizing: border-box; border-radius: 18px;
+  border: 1px solid #3e255e; background: linear-gradient(180deg, #1d1828, #14111b); color: #ebe9f1; text-decoration: none; }
+.g-t .g-ic { width: 36px; height: 36px; border-radius: 11px; font-size: 1.05rem; }
+.g-t b { font: 700 .9375rem/1.15 var(--ag-sans, -apple-system, system-ui, sans-serif); }
+.g-t small { color: #898497; font-size: .75rem; line-height: 1.25; }
+#arenas .g-h2#arenasH { margin: 18px 0 8px; }
+.g-all { flex: none; display: flex; align-items: center; min-height: 46px; box-sizing: border-box; margin: 0 8px 8px; padding: 0 10px; border-radius: 12px; color: #f1c14b; font: 600 .8125rem/1 var(--ag-sans, -apple-system, system-ui, sans-serif);
+  text-decoration: none; border: 1px dashed rgba(241, 193, 75, .35); position: relative; z-index: 1; }
+.g-mapwide { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; margin: 12px 0 0; box-sizing: border-box; border-radius: 16px;
+  border: 1px solid #4d2e76; background: linear-gradient(180deg, #1d1828, #16131e); color: #ebe9f1; font-weight: 600; text-decoration: none; box-shadow: 0 0 22px rgba(157, 89, 238, .18); }
+.g-pillars { margin: 20px 0 6px; }
+.g-pillars .phero.band { margin-top: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .m3-card { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+  .m3-card:active { transform: scale(.975); }
+}
+html.oly-off .m3-card { transition: none; }
+@media (max-width: 359px) { .g-tgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g-rnow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 700px) { .g-tgrid { grid-template-columns: repeat(6, minmax(0, 1fr)); } .g-agrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

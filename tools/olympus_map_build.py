@@ -28,22 +28,25 @@ WEB = os.path.join(ROOT, "tools", "web_public")
 OUT = os.path.join(ROOT, "docs", "OLYMPUS_MAP.md")
 HEAD = """# OLYMPUS map
 
-**How Olympus is organized (2026-11-21, owner: "more organized").** One structure, everywhere:
+**How Olympus is organized (2026-12-07 day-olyorg, owner: "very unorganized, I don't know where anything is").** One structure, everywhere:
 
-1. **Home** (`gate/`, where the Olympus app opens) shows **the 6 main dashboards** in the owner's order (2026-11-22): **NQ Bot** (ZEUS: accounts,
-   trades, brain), **Jarvis**, **Websites** (agency, factory, caller portal), **Data City** (+ the Research hub), **Money** (My MFFU Accounts, payouts,
-   Decide, taxes), **Kalshi**. Each tile opens its dashboard and has at most 2 short links. Everything else is one tap away under **More** (never the
-   landing page: nothing remembers it). Under More, "All apps in ..." opens each arena's page `hub/arena.html?a=<arena>`: every live app grouped by job,
-   so **every app is at most 2 taps from Home** (3 for the rare ones behind More).
+1. **Home** (`gate/`, where the Olympus app opens), top to bottom: **search** (apps, the pages inside apps, plain actions), **Right now** (the bots
+   in a trade / live and flat / off, today's $, the next payout; `gate/home3.js`), **Your shortcuts** (the six places opened most: Bots & accounts,
+   NQ chart, Every trade, Accounts & payouts, Market Brain, Jarvis) and then **the 8 groups** as big cards: **Trading**, **Money**, **Markets & Brain**,
+   **Kalshi**, **Jarvis**, **Cities & Research**, **Websites**, **Settings & Help**. A card opens its main page, has at most 2 short links and an
+   "All N in <group>" link to the group page `hub/arena.html?a=<id>` (every live app and every page inside, grouped), so **every app is at most 2
+   taps from Home** and the owner's 10 most-used places are 1 tap (`tests.test_olympus_org`). **Where is everything?** (`hub/map.html`, one tap from
+   Home and from Go to) draws every group as an island with every app and page inside, then one A to Z list with search, from the catalog only.
    A fresh launch of the installed app always lands on Home: the Jarvis page (where the owner's icon was saved) sends a launch there, once per launch.
-2. **Every page has the same way back:** `Home > arena > app` at the top (plain names, not Greek ones), plus "Go to" (search, then the same 7 arenas). One tap on Home goes Home.
+2. **Every page has the same way back:** `Home > group > app` at the top (plain names, not Greek ones), plus "Go to" (search, also as `> payouts`
+   command style; Where is everything?; then the same 8 groups). One tap on Home goes Home.
    It comes from `olympus/gate-nav.js`, loaded by the AGORA shell (`agora-ui.js`), by the a11y kit (`a11y.js`) or directly; the public client pages
-   (agency demos, audits, showcase, factory, caller portal, concept sites) never get it.
+   (agency demos, audits, showcase, factory, caller portal, concept sites) never get it. The NQ app keeps its own bottom tab bar.
 3. **Retired apps redirect** to their replacement (`?stay=1` keeps the old page; nothing is deleted). Table below.
 4. **One place per fact:** every account, its payout and its 7-day clocks live on **My MFFU Accounts** (`business/mffu.html`); Ledger keeps the real cash.
    A page that repeats one of them shows a "Main copy" chip linking there.
 
-The arenas, the retired list and the fact owners are DATA in `tools/web_public/olympus/gate-catalog.js` (ARENAS, REPLACE, FACTS). **This file is generated:
+The groups (ARENAS), the pages inside apps (SPOTS), the 10 most-used places (TOP), the retired list and the fact owners are DATA in `tools/web_public/olympus/gate-catalog.js` (ARENAS, SPOTS, TOP, REPLACE, FACTS). **This file is generated:
 `python tools/olympus_map_build.py` (do not edit by hand; `tests.test_olympus_map` fails when it is stale).** The link crawler and the nav checks:
 `tests.test_olympus_nav`.
 
@@ -56,8 +59,9 @@ FOOT = """
 |---|---|---|
 | The arenas, retired -> replacement, one place per fact, every app's plain name and hub | `tools/web_public/olympus/gate-catalog.js` (ARENAS, REPLACE, FACTS, R) | `tests.test_olympus_nav`, `tests.test_gate_page`, `tests.test_hubs` |
 | The breadcrumb Home > arena > app, Go to, the retired redirect, the Main copy chips | `tools/web_public/olympus/gate-nav.js` (loaded by `agora-ui.js`, `a11y.js` or the page) | `tests.test_olympus_nav` |
-| The arena pages | `tools/web_public/hub/arena.html` + `arena.js` + `arena.css` | `tests.test_olympus_nav` |
-| Home: the 6 arenas, Everything else, the All apps row | `tools/web_public/gate/index.html`, `gate/arenas.js`, `gate/gate.js` | `tests.test_gate_page` |
+| The group pages | `tools/web_public/hub/arena.html` + `arena.js` + `arena.css` | `tests.test_olympus_nav` |
+| Where is everything? (the map) | `tools/web_public/hub/map.html` + `map.js` + `map.css` | `tests.test_olympus_org` |
+| Home: search, Right now, the shortcuts, the 8 group cards | `tools/web_public/gate/index.html`, `gate/home3.js`, `gate/arenas.js`, `gate/gate.js` | `tests.test_olympus_org`, `tests.test_gate_page`, `tests.test_home_six` |
 | The hubs (an older grouping; their tabs still show in search) | `tools/web_public/hub/` | `tests.test_hubs` |
 | App registry (Jarvis switcher, launcher) | `tools/web_public/jarvis/apps.js` -> `olympus/apps-list.js` | `tests.test_apps_list` |
 | The four doors (2026-11-18; hidden on Home since the arenas, kept for old links) | `tools/web_public/olympus/doors.js`, `hub/doors.html` | `tests.test_apps_list` (part d) |
@@ -197,7 +201,8 @@ def shown_part(apps, zones):
 CAT_JS = r"""
 const C = require(process.argv[1]);
 const o = { arenas: C.arenas.map((x) => ({ id: x.id, name: x.name, front: x.front, line: x.line, count: x.count })), app: {}, label: {}, replace: {}, facts: {}, retired: C.RETIRED,
-  archived: (C.ARCHIVED || []).map((id) => [id, C.ARCHIVE_INTO[id]]) };
+  archived: (C.ARCHIVED || []).map((id) => [id, C.ARCHIVE_INTO[id]]), spots: (C.spots || []).map((x) => [x.id, x.path, x.label, x.line, x.arena]),
+  top: (C.top || []).map((t) => [t[0], t[1]]) };
 C.apps.forEach((a) => { const x = C.arenaOf(a.id); o.app[a.id] = x ? x.id : 'else'; o.label[a.id] = a.label; });
 C.RETIRED.forEach((id) => { const r = C.replacementOf(id); if (r) o.replace[id] = r.id; });
 Object.keys(C.FACTS).forEach((k) => { o.facts[k] = { app: C.FACTS[k].app, path: C.FACTS[k].path || '', name: C.FACTS[k].name || '', label: C.FACTS[k].label, also: C.FACTS[k].also }; });
@@ -222,10 +227,22 @@ def arena_parts(apps, cat):
     names = {a[0]: a[1] for a in apps}
     lab = cat["label"]
     nm = lambda i: lab.get(i) or names.get(i) or i  # noqa: E731
-    out = ["", "## The arenas", "", "| Arena | Front page (the Home tile) | Live apps | Its page |", "|---|---|---|---|"]
+    sp = {s[0]: s for s in cat.get("spots", [])}
+    out = ["", "## The arenas (the 8 groups)", "", "| Group | Front page (the Home card) | Live apps | Pages inside | Its page |", "|---|---|---|---|---|"]
     for x in cat["arenas"]:
-        front = f"{nm(x['front'])} (`{x['front']}/`)" if x["front"] else "-"
-        out.append(f"| **{x['name']}** | {front} | {x['count']} | `hub/arena.html?a={x['id']}` |")
+        f = x["front"]
+        front = f"{sp[f][2]} (`{sp[f][1]}`)" if f in sp else f"{nm(f)} (`{f}/`)" if f else "-"
+        n = sum(1 for s in cat.get("spots", []) if s[4] == x["id"])
+        out.append(f"| **{x['name']}** | {front} | {x['count']} | {n} | `hub/arena.html?a={x['id']}` |")
+    if cat.get("top"):
+        out += ["", "## The 10 most-used places (one tap from Home)", "", "| # | Place | Opens |", "|---|---|---|"]
+        for i, (pid, title) in enumerate(cat["top"], 1):
+            out.append(f"| {i} | {title} | `{sp[pid][1] if pid in sp else pid + '/'}` |")
+    if cat.get("spots"):
+        an = {x["id"]: x["name"] for x in cat["arenas"]}
+        out += ["", "## Pages inside apps (SPOTS: on the group pages, the map and in search)", "", "| Page | Group | Path | What is there |", "|---|---|---|---|"]
+        for s in cat["spots"]:
+            out.append(f"| {s[2]} | {an.get(s[4], s[4])} | `{s[1]}` | {s[3]} |")
     out += ["", "## Retired: where each old app sends you now", "",
             "Retired apps are not on Home, in search or in A to Z. Their old links open the replacement (`?stay=1` keeps the old page).", "",
             "| Retired | Opens |", "|---|---|"]
@@ -310,10 +327,10 @@ def selftest():
     ck("the unknown app has the fallbacks (bundled data, the kit test)", reads_of("zzz-none") == FALLBACK_DATA and test_of("zzz-none") == "covered by `tests.test_olympus_kit`")
     real = build()
     n = len(parse_apps(read(os.path.join(WEB, "jarvis", "apps.js"))))
-    ck("the real map has one row per BUILT_INS app and the arenas", real.count("\n| ") >= n and n > 30 and all(f"| {d} |" in real for d in ("NQ Bot", "Money", "Kalshi", "Data City", "Everything else")), n)
+    ck("the real map has one row per BUILT_INS app and the arenas", real.count("\n| ") >= n and n > 30 and all(f"| {d} |" in real for d in ("Trading", "Money", "Kalshi", "Cities & Research", "Settings & Help")), n)
     ck("deterministic", build() == real)
     ck("the map has the arenas, retired -> replacement, one place per fact and the merged list",
-       "## The arenas" in real and "| Delphi (`delphi`) |" in real and "## One place per fact" in real and "| Odeon | trading/#reelsCard |" in real)
+       "## The arenas (the 8 groups)" in real and "## Pages inside apps" in real and "| Delphi (`delphi`) |" in real and "## One place per fact" in real and "| Odeon | trading/#reelsCard |" in real)
     print(f"\n{'ALL PASS' if not bad else str(len(bad)) + ' FAILED'}")
     return 0 if not bad else 1
 
