@@ -1,7 +1,7 @@
 /* OLYMPUS MOTION3D shared kit (day-olyfx 2026-12-07; owner: "I want everything 3D, moving, charts, brains, cities ... it must not lag";
    "super computer" theme: Olympus as a Wall Street AI). Promoted from nq/motion3d.js (NQ Home keeps its own layer for the Today card,
    the price tag and #m3Tick; this kit skips what that layer already moved). One loader line per page, after the load event:
-     <script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=1';
+     <script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=2';
        s.dataset.page='nq-live';document.body.appendChild(s)},400)})</script>
    It adds its own motion3d.css (same ?v=). No libraries, no CDN, no new data: it reads the page's own DOM and the PC post the page
    already keeps (NQ_FEED / its localStorage copy). Text is never changed: the rolling digits are a ::after layer (data-ox-show).
