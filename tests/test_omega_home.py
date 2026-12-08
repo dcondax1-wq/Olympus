@@ -52,7 +52,7 @@ def static():
     blk = hx_block(g)
     check("a. gate/: Immersive is the default, ?mode= / 'omega.mode' switch it, Terminal = today's home (its #gate kept), the kit only in Immersive",
           blk and "var imm = m !== 'terminal'" in g and 'id="gate"' in g
-          and re.search(r"if \(!window\.OMEGA_IMM\) return;[^\n]*\n[^\n]*\n\s*\['omega/kit\.css\?v=1', 'gate/omega-home\.css\?v=1'\]", g)
+          and re.search(r"if \(!window\.OMEGA_IMM\) return;[^\n]*\n[^\n]*\n\s*\['omega/kit\.css\?v=\d+', 'gate/omega-home\.css\?v=\d+'\]", g)
           and "from '../omega/kit.js?v=1'" in read("gate/omega-home.js"), "the mode switch / kit loader changed")
     check("a. gate/: the eight destinations (Trading, Money, Markets & Brain, Cities & Research, Kalshi, Jarvis AI, Plan, Settings) in order, each to its page",
           re.findall(r'data-hx="([^"]+)" data-k="(\w+)"', blk) == [("omega/titan.html", "trading"), ("omega/midas.html", "money"), ("omega/prometheus.html", "brain"),
