@@ -45,4 +45,5 @@ Pages (all under `tools/web_public/omega/`, ES modules on kit.js; nothing in the
 - `.o-sheet h2` gets `padding-right: 46px` in prometheus.css (a long title ran under the close button); worth moving into kit.css.
 - `[hidden]` loses to any `display:` rule; pages add `[hidden]{display:none!important}` for their own elements. A kit-wide rule would help.
 
-Screenshots: `research/handoff/2026-12-08/omega/shots/<page>-imm.jpg` / `-term.jpg` (393 x 852 viewport) + `<page>-full.jpg` (one full page each).
+Screenshots (on disk in this worktree, NOT committed: `.gitignore` line 422 ignores `research/handoff/**/shots*/`):
+`research/handoff/2026-12-08/omega/shots/<page>-imm.jpg` / `-term.jpg` (393 x 852 viewport) + `<page>-full.jpg` (one full page each), 37-238 KB.
