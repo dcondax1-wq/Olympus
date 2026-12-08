@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-ag-nonav>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060B">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<title>Equinox · sessions and calendar</title>
+<meta name="description" content="The futures day around the world: Asia, London, New York and the CME break in New York time, the economic calendar with countdowns, volatility and the contract roll.">
+<!-- EQUINOX (Omega, helper VAULT, 2026-12-08): session intelligence + the economic observatory (not the ATLAS trading bot). Read only.
+     Session hours are the exchanges' own (Tokyo 9:00-15:00 JST, London 8:00-16:30 UK time, New York cash 9:30-16:00 ET, CME break 17:00-18:00 ET),
+     turned into New York time for each date (DST-correct). Files: nq/econ_calendar.json, nq/brief.json (VIX / VXN band, bot windows, news),
+     nq/december.json (roll day, holiday hours), data/econ_calendar.json when published. -->
+<script src="../olympus/perf.js?v=p3"></script>
+<link rel="preload" as="image" href="art/bg-atlas-860.webp" media="(min-resolution: 2.3dppx), (min-width: 901px)">
+<link rel="preload" as="image" href="art/bg-atlas-430.webp" media="(max-resolution: 2.29dppx) and (max-width: 900px)">
+<link rel="stylesheet" href="kit.css?v=1">
+<link rel="stylesheet" href="vault.css?v=1">
+<link rel="stylesheet" href="equinox.css?v=1">
+</head>
+<body>
+<main class="o-page v-thru" id="app">
+  <header class="o-hero">
+    <div class="o-eyebrow">Sessions · world · calendar</div>
+    <h1 class="o-title">Equinox</h1>
+    <p class="o-sub">Where the futures day stands, in New York time.</p>
+  </header>
+
+  <div class="v-band eq-band o-imm" aria-hidden="true"></div>
+
+  <section class="o-sec" aria-labelledby="nowH">
+    <div class="o-glass eq-now" id="now">
+      <h2 id="nowH" class="eq-k">Now in New York</h2>
+      <div class="eq-clock o-num" id="clock">--:--</div>
+      <div class="eq-state" id="state">loading</div>
+      <div class="eq-next" id="next"></div>
+    </div>
+  </section>
+
+  <section class="o-sec" aria-labelledby="sesH">
+    <h2 class="o-h" id="sesH"><span>The futures day</span><small>ET, DST-correct</small></h2>
+    <div class="o-rows" id="sessions"></div>
+    <p class="o-note" id="sesNote"></p>
+  </section>
+
+  <section class="o-sec" aria-labelledby="calH">
+    <h2 class="o-h" id="calH"><span>Economic calendar</span><small id="calAge"></small></h2>
+    <div class="o-rows" id="cal"><div class="o-empty">loading</div></div>
+    <p class="o-note" id="calNote"></p>
+  </section>
+
+  <section class="o-sec" aria-labelledby="volH">
+    <h2 class="o-h" id="volH"><span>Volatility</span><small id="volAge"></small></h2>
+    <div class="o-stats" id="vol"><div class="o-stat"><span>VIX</span><b>loading</b></div><div class="o-stat"><span>VXN</span><b>loading</b></div></div>
+    <p class="o-note" id="volNote"></p>
+  </section>
+
+  <section class="o-sec" aria-labelledby="rollH">
+    <h2 class="o-h" id="rollH"><span>Contract roll and holiday hours</span><small id="rollAge"></small></h2>
+    <div class="o-glass pad" id="roll"><div class="o-empty">loading</div></div>
+  </section>
+
+  <p class="o-note">Read only. Equinox is the session and calendar room; the ATLAS trading bot lives on the <a class="v-link" href="titan.html">NQ cockpit</a>. Also: <a class="v-link" href="briefing.html">Morning briefing</a> · <a class="v-link" href="midas.html">Midas vault</a></p>
+</main>
+<script type="module" src="equinox.js?v=1"></script>
+</body>
+</html>

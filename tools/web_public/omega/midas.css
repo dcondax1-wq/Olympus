@@ -1,0 +1,79 @@
+/* MIDAS, the private vault (Omega, helper VAULT, 2026-12-08). The owner's gold vault door is the room; the numbers sit on smoked glass. */
+.mv-door { height: 260px; }
+.mv-hudl b { color: var(--gold-hi); }
+
+/* III: the dominant plaque, a gold-framed engraving on the floor in front of the door */
+.mv-plaque { padding: 18px 18px 16px; text-align: center; background: linear-gradient(180deg, rgba(22,16,30,.74), rgba(10,8,15,.82));
+  box-shadow: inset 0 0 0 1px rgba(241,193,75,.30), inset 0 0 0 5px rgba(7,6,11,.5), inset 0 0 0 6px rgba(241,193,75,.10), 0 18px 48px rgba(0,0,0,.55), 0 0 60px rgba(241,193,75,.08); }
+.mv-plaque::before { content: ''; position: absolute; left: 18%; right: 18%; top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: .8; }
+.mv-k { display: flex; align-items: center; justify-content: center; gap: 2px; }
+.mv-k h2 { margin: 0; font: 600 12px/1.2 var(--f-ui); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+.mv-big { display: block; margin: 8px 0 4px; font-size: 46px; font-weight: 650; letter-spacing: -.02em; line-height: 1.05; font-variant-numeric: tabular-nums; text-shadow: 0 0 28px rgba(0,0,0,.6); }
+.mv-big.down { color: #FF8C98 !important; }
+.mv-eq { color: var(--text2); font-size: 13.5px; }
+.mv-eq b { color: var(--text); font-weight: 600; }
+.mv-src { margin-top: 8px; color: var(--text3); font-size: 11px; overflow-wrap: anywhere; }
+
+/* I + II: two chambers side by side */
+.mv-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.mv-ch { display: flex; flex-direction: column; padding: 13px 13px 12px; min-height: 132px; min-width: 0; }
+.mv-ch .mv-k { justify-content: flex-start; }
+.mv-ch .mv-k h2 { font-size: 11px; letter-spacing: .14em; }
+.mv-val { margin: 10px 0 2px; font-size: 26px; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mv-ch .mv-what { color: var(--text2); font-size: 12px; line-height: 1.3; }
+.mv-ch .mv-src { margin-top: auto; padding-top: 8px; text-align: left; }
+#paid { box-shadow: inset 0 1px 0 rgba(119,219,137,.18), 0 12px 32px rgba(0,0,0,.35); }
+#spent { box-shadow: inset 0 1px 0 rgba(242,106,121,.16), 0 12px 32px rgba(0,0,0,.35); }
+
+.mv-drafts { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 10px; width: 100%; margin-top: 10px; padding: 12px 14px; min-height: 56px; text-align: left;
+  box-shadow: inset 0 0 0 1px rgba(241,193,75,.22), 0 10px 26px rgba(0,0,0,.3); }
+.mv-drafts .mv-dk { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.mv-drafts .mv-dv { color: var(--text2); font-size: 13px; white-space: nowrap; }
+.mv-drafts .mv-dv b { color: var(--text); }
+.mv-drafts small { grid-column: 1 / -1; color: var(--text3); font-size: 11.5px; }
+
+/* IV open: not money, violet not mint */
+.mv-open { overflow: hidden; }
+.mv-otot { padding: 14px 14px 12px; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; box-shadow: inset 0 -1px 0 var(--hair); }
+.mv-otot span { color: var(--text2); font-size: 12.5px; }
+.mv-otot b { font-size: 22px; font-weight: 650; color: var(--violet-hi); }
+.mv-otot small { grid-column: 1 / -1; color: var(--text3); font-size: 11.5px; }
+.mv-open .o-row { background: transparent; }
+.mv-osrc { padding: 9px 14px 12px; color: var(--text3); font-size: 11px; box-shadow: inset 0 1px 0 var(--hair); overflow-wrap: anywhere; }
+
+/* road to a payout */
+.mv-pay + .mv-pay { margin-top: 14px; padding-top: 14px; box-shadow: inset 0 1px 0 var(--hair); }
+.mv-pn { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.mv-pn b { font: 600 15px/1.2 var(--f-display); letter-spacing: .05em; color: var(--text); }
+.mv-pn small { color: var(--text2); font-size: 12px; }
+.mv-bar { position: relative; height: 8px; margin: 12px 0 8px; border-radius: 4px; background: rgba(244,241,248,.07); overflow: hidden; box-shadow: inset 0 0 0 1px rgba(241,193,75,.14); }
+.mv-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: linear-gradient(90deg, var(--gold-lo), var(--gold) 70%, var(--gold-hi)); box-shadow: 0 0 12px rgba(241,193,75,.5); }
+.mv-pl { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--text2); }
+.mv-pl b { color: var(--text); }
+.mv-psrc { display: block; margin-top: 6px; color: var(--text3); font-size: 11px; overflow-wrap: anywhere; }
+#payout .o-note { margin: 12px 0 0; font-size: 11.5px; }
+
+/* V estimates + ledger rows */
+.mv-erow .t div, .mv-lrow .t div { white-space: normal; overflow: visible; line-height: 1.3; }
+.mv-erow .t small, .mv-lrow .t small { white-space: normal; }
+.mv-ld { flex: none; width: 46px; text-align: center; line-height: 1.1; }
+.mv-ld b { display: block; font-size: 12.5px; font-weight: 600; color: var(--gold-hi); }
+.mv-ld small { color: var(--text3); font-size: 10.5px; }
+.mv-lrow.draft .t div { color: var(--text2); }
+.mv-rule { margin-top: 18px; }
+
+/* Terminal: dense, flat, the same five boxes */
+html[data-mode='terminal'] .mv-plaque { text-align: left; padding: 12px 14px; }
+html[data-mode='terminal'] .mv-plaque::before { display: none; }
+html[data-mode='terminal'] .mv-k { justify-content: flex-start; }
+html[data-mode='terminal'] .mv-big { font-size: 30px; margin: 6px 0 2px; text-shadow: none; }
+html[data-mode='terminal'] .mv-ch { min-height: 0; padding: 10px 12px; }
+html[data-mode='terminal'] .mv-val { font-size: 20px; margin-top: 6px; }
+html[data-mode='terminal'] .mv-drafts { box-shadow: none; background: var(--bg2); }
+html[data-mode='terminal'] .o-hero { padding: 8px 2px 6px; }
+@media (max-width: 360px) { .mv-big { font-size: 38px; } .mv-val { font-size: 22px; } }
+/* the hero sits on the bright ring of the door: a soft dark well behind the words (Immersive only) */
+.o-hero { position: relative; }
+html:not([data-mode='terminal']) .o-hero::before { content: ''; position: absolute; inset: -6px -14px -4px; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 70% 80% at 28% 52%, rgba(7,6,11,.78), rgba(7,6,11,.35) 60%, rgba(7,6,11,0) 82%); }
+.mv-otot .o-badge { margin-left: 4px; }

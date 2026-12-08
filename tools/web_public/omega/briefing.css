@@ -1,0 +1,37 @@
+/* ZENITH morning briefing (Omega, helper VAULT, 2026-12-08). The owner's hall: the statue above four chambers (money, market, system,
+   research); the briefing sits on the marble floor below. */
+.bz-band { height: 420px; }
+.bz-lead { padding: 14px 16px; box-shadow: inset 0 0 0 1px rgba(241,193,75,.26), 0 16px 40px rgba(0,0,0,.5), 0 0 50px rgba(157,89,238,.10); }
+.bz-lh { margin: 0; font: 600 11px/1.2 var(--f-ui); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+.bz-line { margin: 6px 0 0; font-size: 17px; line-height: 1.38; color: var(--text); font-weight: 500; }
+.bz-list { display: grid; gap: 10px; margin-top: 12px; }
+.bz-s { padding: 13px 14px 10px; min-height: 44px; }
+.bz-s h2 { display: flex; align-items: center; margin: 0 0 6px; font: 600 12px/1.2 var(--f-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.bz-l { margin: 4px 0 0; font-size: 14px; line-height: 1.38; color: var(--text); overflow-wrap: anywhere; }
+.bz-l b { font-weight: 650; }
+.bz-empty { color: var(--text2); }
+.bz-acc { display: block; }
+.bz-acc b { font-weight: 600; }
+.bz-acc span { color: var(--text2); font-size: 13px; }
+.bz-tr { display: block; font-size: 13.5px; }
+.bz-td { display: inline-block; min-width: 46px; color: var(--gold-hi); font-size: 12px; font-weight: 600; }
+.bz-tag { display: inline-block; padding: 1px 7px; border-radius: 8px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; font-weight: 650; vertical-align: 1px; }
+.bz-tag.vio { background: rgba(157,89,238,.18); color: var(--violet-hi) !important; } .bz-tag.red { background: rgba(242,106,121,.15); color: var(--red) !important; }
+.bz-ev2 { display: block; font-size: 13.5px; }
+.bz-imp { display: inline-block; min-width: 52px; padding: 1px 6px; border-radius: 8px; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; font-weight: 650; text-align: center;
+  background: rgba(244,241,248,.06); color: var(--text2); vertical-align: 1px; }
+.bz-imp.hi { background: rgba(242,106,121,.16); color: var(--red); } .bz-imp.md { background: rgba(241,193,75,.12); color: var(--gold); }
+.bz-pri { display: block; } .bz-pri b { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 10px; background: rgba(241,193,75,.14); color: var(--gold-hi); font-size: 11px; }
+.bz-f { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 10px; padding-top: 8px; box-shadow: inset 0 1px 0 var(--hair); }
+.bz-f .o-fresh { height: 22px; font-size: 11px; }
+.bz-src { color: var(--text3); font-size: 11px; overflow-wrap: anywhere; }
+.bz-ev { margin-left: auto; color: var(--gold-hi); font-size: 12px; white-space: nowrap; }
+.o-hero { position: relative; }
+html:not([data-mode='terminal']) .o-hero::before { content: ''; position: absolute; inset: -6px -14px -4px; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 72% 84% at 30% 52%, rgba(7,6,11,.8), rgba(7,6,11,.4) 60%, rgba(7,6,11,0) 84%); }
+/* Terminal: dense */
+html[data-mode='terminal'] .bz-lead { box-shadow: none; }
+html[data-mode='terminal'] .bz-line { font-size: 15px; }
+html[data-mode='terminal'] .bz-list { gap: 6px; }
+html[data-mode='terminal'] .bz-s { padding: 10px 12px 8px; }
+html[data-mode='terminal'] .o-hero { padding: 8px 2px 6px; }
