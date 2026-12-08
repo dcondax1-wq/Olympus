@@ -369,7 +369,7 @@ def keepalive_and_slots():
     check("g. keep-alive ON with its day ahead: an info line saying when it trades (no warn for the owner)",
           k["lvl"] == "info" and "keep-alive ON: it trades 1 micro Dec 10" in k["txt"] and "(+" not in k["txt"], k)
     check("g. an empty slot (never traded, no NinjaTrader row) is left out of the clock and named once as nothing at risk",
-          [r["id"] for r in W._empty_slots(F)] == ["rapid3"] and any(x["k"] == "slot:empty" and x["lvl"] == "info" for x in W.items(
+          [r["id"] for r in W._empty_slots(F)] == ["rapid3"] and any(x["k"] in ("slot:empty", "slot:notbought") and x["lvl"] == "info" for x in W.items(
               {"now": t_mon, "post": post, "k7": {"a": [row, empty]}, "truth": {}, "feed": {}, "board": {}, "errs": []})), W._empty_slots(F))
     k2 = W._k7_item({"now": t_wed_late, "post": post, "k7": {"a": [dict(row, act="2026-12-09", left=2)]}}, t_wed_late)
     check("g. keep-alive ON but its day passed with no fill: a bad line that says it did not fill", k2["lvl"] == "bad"

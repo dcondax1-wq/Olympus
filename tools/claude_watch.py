@@ -445,10 +445,15 @@ def items(F: dict) -> list:
     if k7:
         cur.append(k7)
     es = _l(part("k7", "the 7-day clocks", _empty_slots, F))
+    nb = [r for r in es if r.get("id") in TC.NOT_BOUGHT]
+    es = [r for r in es if r.get("id") not in TC.NOT_BOUGHT]
     if es:
         cur.append(_it("info", "slot:empty", ", ".join(str(r.get("nm") or r["id"]) for r in es) +
                        ": NinjaTrader shows no account behind this slot (never traded). Nothing can trade there; if you bought it, "
                        "NinjaTrader can't see it (Connections: reconnect MFFU)", now))
+    if nb:
+        cur.append(_it("info", "slot:notbought", ", ".join(str(r.get("nm") or r["id"]) for r in nb) +
+                       ": not bought (you said so 12-07). Its PC slot is still set up, so its keep-alive may ask for a hand trade: ignore it", now))
     covered = [TC.ACCTS[k]["name"] for k in T if k in TC.ACCTS] + [it["txt"].split(":")[0] for it in cur if it["k"].startswith("acct:")]
     cur += _l(part("feed:", "the site checks", _feed_items, F, now, covered))
     on = _l(_d(F.get("board")).get("open_notes"))
