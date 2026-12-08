@@ -89,9 +89,9 @@ function render(T) {
     db.hidden = false;
     db.innerHTML = `<span class="mv-dk">Waiting for your OK</span><span class="mv-dv"><b class="o-num">${esc(cents(dTotal))}</b> · ${drafts.length} purchase${drafts.length > 1 ? 's' : ''}</span><small>Not in Spent until you confirm · tap to see them</small>`;
     db.onclick = () => evidence('Waiting for your OK', [
-      ...drafts.map((d) => [`${d.date || 'date ?'} · ${clean(d.what)}`, `${cents(d.usd)} · ${clean(d.status || 'draft')}`]),
+      ...drafts.map((d) => [`${etTime(d.date) || 'date ?'} · ${clean(d.what)}`, `${cents(d.usd)} · to confirm`]),
       ['Total waiting', cents(dTotal)], ['File', S.draft_source || S.source],
-    ], 'These are drafts: they join Spent (and the net) only after you confirm them. Notes: ' + drafts.map((d) => clean(d.note || '')).filter(Boolean).join(' | '));
+    ], 'Drafts join Spent (and the net) only after you confirm the date and the price you really paid.');
   }
 
   // IV open sim / eval profit: NOT money

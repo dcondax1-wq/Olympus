@@ -134,7 +134,7 @@ function open(r) {
 }
 
 // ------------------------------------------------------------------ relationship view: family x kind
-const COLS = [['live', 'Live'], ['lead', 'Leads'], ['decide', 'Decide'], ['rejected', 'Rej.'], ['writeup', 'Write-ups'], ['run', 'Runs']];
+const COLS = [['live', 'Live'], ['lead', 'Leads'], ['decide', 'Decide'], ['rejected', 'Rej.'], ['writeup', 'Docs'], ['run', 'Runs']];
 function rel() {
   const box = $('#rel');
   if (!S.all.length) return;
@@ -143,9 +143,11 @@ function rel() {
   const top = Object.entries(fams).sort((a, b) => b[1].n - a[1].n).slice(0, 9);
   const mx = Math.max(1, ...top.flatMap(([, f]) => COLS.map(([k]) => f[k] || 0)));
   box.innerHTML = `<div class="at-grid" style="--cols:${COLS.length}"><span></span>${COLS.map(([, l]) => `<span class="at-gh">${esc(l)}</span>`).join('')}` +
-    top.map(([name, f]) => `<button type="button" class="at-gf${S.fam === name ? ' on' : ''}" data-f="${esc(name)}">${esc(name)}</button>` +
-      COLS.map(([k]) => { const v = f[k] || 0; return v ? `<button type="button" class="at-gc" data-f="${esc(name)}" data-k="${k}" style="--a:${(0.12 + 0.6 * Math.sqrt(v / mx)).toFixed(2)}" aria-label="${esc(`${v} ${k} in ${name}`)}">${fmt.int(v)}</button>` : '<span class="at-g0">·</span>'; }).join('')).join('') + '</div>' +
-    '<p class="o-note">Each row is a program (family); each number is how many records of that kind it has. Tap to see them.</p>';
+    top.map(([name, f], i) => { const x = i >= 3 ? ' at-xr' : ''; return `<button type="button" class="at-gf${S.fam === name ? ' on' : ''}${x}" data-f="${esc(name)}">${esc(name)}</button>` +
+      COLS.map(([k]) => { const v = f[k] || 0; return v ? `<button type="button" class="at-gc${x}" data-f="${esc(name)}" data-k="${k}" style="--a:${(0.12 + 0.6 * Math.sqrt(v / mx)).toFixed(2)}" aria-label="${esc(`${v} ${k} in ${name}`)}">${fmt.int(v)}</button>` : `<span class="at-g0${x}">·</span>`; }).join(''); }).join('') + '</div>' +
+    (top.length > 3 ? `<button type="button" class="at-tog" id="relTog" aria-expanded="${box.classList.contains('open')}">${box.classList.contains('open') ? 'Fewer programs' : `All ${top.length} programs`}</button>` : '') +
+    '<p class="o-note">Each row is a program (family); each number is how many records of that kind it has (Rej. = rejected, Docs = write-ups, Runs = stored experiments). Tap to see them.</p>';
+  const tg = box.querySelector('#relTog'); if (tg) tg.onclick = () => { box.classList.toggle('open'); rel(); };
   box.querySelectorAll('button[data-f]').forEach((b) => { b.onclick = () => { S.fam = S.fam === b.dataset.f && !b.dataset.k ? '' : b.dataset.f; S.kind = b.dataset.k || 'all'; S.shown = PAGE; chips(); list(); rel(); $('#resH').scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
 }
 

@@ -28,3 +28,5 @@ button.v-hudl { min-height: 44px; min-width: 44px; cursor: pointer; }
 .o-page.v-thru { pointer-events: none; }
 .o-page.v-thru > * { pointer-events: auto; }
 .o-page.v-thru > .v-band { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .v-hudl, .eq-dial { animation: none !important; } }
+html.oly-off .v-hudl, html.oly-off .eq-dial { animation: none !important; }
