@@ -280,6 +280,8 @@ def _board_accts(F, now) -> list:
         key = str(r.get("key") or "")
         if not key or key in have or r.get("plan_only") or _f(r.get("balance")) is None or str(r.get("src") or "PLAN").startswith("PLAN"):
             continue
+        if key in TC.NOT_BOUGHT:
+            continue                                      # owner 12-07: never bought (the slot:notbought line says so once)
         stage = str(r.get("chip") or r.get("stage") or "").lower()
         tp = _f(r.get("to_pass"))
         head = "funded" if "funded" in stage else "failed" if "fail" in stage else \
