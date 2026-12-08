@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-ag-nonav>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060B">
+<meta name="robots" content="noindex">
+<title>Hades Stress Lab</title>
+<script src="../olympus/perf.js?v=p3"></script>
+<script>(function(){try{if(/terminal/.test(localStorage.getItem('omega.mode')||'')&&!/mode=immersive/.test(location.search))return;}catch(e){}var l=document.createElement('link');l.rel='preload';l.as='image';l.href='art/sq-terrain-512.webp';document.head.appendChild(l);})();</script>
+<link rel="stylesheet" href="kit.css?v=1">
+<link rel="stylesheet" href="hades.css?v=1">
+</head>
+<body>
+<main class="o-page h-page">
+  <div class="o-top"></div>
+  <header class="o-hero h-hero">
+    <div class="o-eyebrow">The arena · stress lab</div>
+    <h1 class="o-title">Hades</h1>
+    <p class="h-q">How tough are the bots?</p>
+    <p class="o-sub">The two live bots put through bad fills, late entries, missed trades, higher costs and shaken settings.</p>
+    <p class="h-research" id="research"><b>Backtest research, not money.</b> <span id="sizeNote">waiting for data</span> <span id="built" class="o-fresh"></span></p>
+  </header>
+
+  <!-- one plain line per bot -->
+  <section class="o-sec h-heads" id="heads" aria-label="The answer in one line per bot"><div class="o-glass o-empty">waiting for data</div></section>
+
+  <!-- the period switch drives the bars (Immersive); Terminal shows every period in one table -->
+  <div class="h-per o-imm" role="tablist" aria-label="Period" id="per"></div>
+
+  <section class="o-sec" id="bots" aria-label="Each bot under stress"></section>
+
+  <section class="o-sec">
+    <h2 class="o-h">Regimes · Morpheus <small id="regAge"></small></h2>
+    <div class="o-glass pad h-reg" id="reg">waiting for data</div>
+  </section>
+
+  <section class="o-sec">
+    <h2 class="o-h">Forecast · Oracle</h2>
+    <div class="o-glass pad h-ora" id="ora">waiting for data</div>
+  </section>
+
+  <section class="o-sec">
+    <h2 class="o-h">Source</h2>
+    <div class="o-glass pad h-src" id="src">waiting for data</div>
+  </section>
+  <p class="h-back"><a class="o-btn" href="titan.html">‹ Back to Titan</a></p>
+</main>
+<script type="module" src="hades.js?v=1"></script>
+</body>
+</html>

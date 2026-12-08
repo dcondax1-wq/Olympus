@@ -9,7 +9,7 @@
 <script src="../olympus/perf.js?v=p3"></script>
 <script>(function(){try{if(/terminal/.test(localStorage.getItem('omega.mode')||'')&&!/mode=immersive/.test(location.search))return;}catch(e){}var l=document.createElement('link');l.rel='preload';l.as='image';l.href='art/bg-titan-'+((innerWidth||400)*(devicePixelRatio||1)>900?860:430)+'.webp';document.head.appendChild(l);})();</script>
 <link rel="stylesheet" href="kit.css?v=1">
-<link rel="stylesheet" href="titan.css?v=1">
+<link rel="stylesheet" href="titan.css?v=2">
 </head>
 <body>
 <main class="o-page t-page">
@@ -40,10 +40,12 @@
     <div class="t-chart o-glass">
       <div class="t-chart-top">
         <div class="t-tf" role="group" aria-label="Bar size" id="tf"></div>
+        <button class="t-3d o-imm" id="b3d" type="button" aria-pressed="false" hidden><span>3D</span></button>
         <button class="t-reset" id="reset" type="button" aria-label="Reset the chart view">Reset</button>
       </div>
       <div class="t-stale" id="stale" hidden></div>
       <canvas id="cv" class="t-cv" role="img" aria-label="NQ candlestick chart"></canvas>
+      <div class="t-3dwrap o-imm" id="w3d" hidden><canvas id="cv3d" class="t-cv3d" role="img" aria-label="3D view of the same NQ bars"></canvas><div class="t-3dcap" id="cap3d"></div></div>
       <div class="t-chart-note" id="chartNote">Tap for the crosshair · drag to pan · pinch to zoom · double-tap resets</div>
     </div>
   </section>
@@ -51,6 +53,7 @@
   <section class="o-sec">
     <h2 class="o-h">Bots <small id="botsAge"></small></h2>
     <div class="t-bots" id="bots"><div class="o-glass o-empty">waiting for data</div></div>
+    <a class="t-tough o-glass" href="hades.html"><span><b>How tough are the bots?</b><small>Stress lab: worse fills, late entries, missed trades (backtest research)</small></span><i aria-hidden="true">›</i></a>
   </section>
 
   <section class="o-sec">
@@ -73,6 +76,6 @@
     <div id="srcs" class="t-srcs o-glass pad"></div>
   </section>
 </main>
-<script type="module" src="titan.js?v=1"></script>
+<script type="module" src="titan.js?v=2"></script>
 </body>
 </html>

@@ -136,3 +136,24 @@ html[data-mode='terminal'] .o-sec { margin-top: 12px; }
 html[data-mode='terminal'] .t-flat .ring { display: none; }
 html[data-mode='terminal'] .t-flat b { font: 650 15px/1.2 var(--f-ui); }
 @media (max-width: 380px) { .t-q-px { font-size: 44px; } .t-hud { height: 190px; } }
+
+/* the link to HADES, the stress lab */
+.t-tough { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding: 12px 14px; min-height: 56px;
+  box-shadow: inset 0 0 0 1px rgba(120, 220, 255, .25); }
+.t-tough b { display: block; font-size: 14px; color: #CFF3FF; }
+.t-tough small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--text2); }
+.t-tough i { font-style: normal; font-size: 22px; color: #9FE6FF; }
+
+/* the optional 3D ribbon (tier full, Immersive, off by default) */
+.t-3d { min-height: 44px; min-width: 44px; padding: 0 2px; display: inline-flex; align-items: center; justify-content: center; margin-left: auto; }
+.t-3d span { display: inline-block; padding: 5px 10px; border-radius: 13px; font-size: 12px; font-weight: 650; letter-spacing: .06em; color: #CFF3FF;
+  box-shadow: inset 0 0 0 1px rgba(120, 220, 255, .35); }
+.t-3d[aria-pressed='true'] span { background: rgba(120, 220, 255, .16); box-shadow: inset 0 0 0 1px rgba(120, 220, 255, .7), 0 0 12px rgba(120, 220, 255, .3); }
+.t-chart.is3d .t-cv { display: none; }
+html[data-mode='terminal'] .t-chart.is3d .t-cv { display: block; }
+.t-3dwrap { position: relative; }
+.t-cv3d { display: block; width: 100%; height: 300px; touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none;
+  background: radial-gradient(120% 90% at 50% 70%, rgba(40, 24, 70, .45), rgba(9, 7, 14, 0) 70%); }
+.t-3dcap { padding: 6px 12px 2px; font-size: 11.5px; color: var(--text2); line-height: 1.4; }
+.t-3dcap b { color: #CFF3FF; letter-spacing: .06em; }
+.t-3dcap span { color: var(--text3); }
