@@ -55,7 +55,7 @@ def main() -> int:
         write(d, "app/conf.py", f"TOKEN = '{tok}'\n")
         write(d, "tests/test_x.py", f"FAKE = '{tok}'\n")
         write(d, "data/bars.csv", f"contact {mail}, {tok}\n")
-        write(d, "ok.py", "x = 'noreply@example.com'\ny = 'MFFU" + "EV000006016'\nz = 'ops@users.noreply.github.com'\n")
+        write(d, "ok.py", "x = 'noreply@example.com'\ny = 'MFFU" + "EV000009916'\nz = 'ops@users.noreply.github.com'\n")
         git(d, "add", "-A")
         git(d, "commit", "-qm", "one")
         c1 = git(d, "rev-parse", "--short", "HEAD")
@@ -84,7 +84,7 @@ def main() -> int:
         ac = [r for r in rows if r["kind"] == "broker account id"]
         ky = [r for r in rows if r["kind"] == "key / password assignment"]
         check("c. the e-mail is found once, review class, still in HEAD", len(em) == 1 and em[0]["cls"] == "review" and em[0]["head"] == "yes", em)
-        check("c. the real-looking account id is found, the fake one (000006016) and the noreply / example addresses are not",
+        check("c. the real-looking account id is found, the fake one (000009916) and the noreply / example addresses are not",
               len(ac) == 1 and ac[0]["file"] == "app/who.py" and len(em) == 1, (ac, em))
         check("c. the key assignment is found and marked LIVE?", len(ky) == 1 and ky[0]["cls"] == "LIVE?", ky)
         check("d. the report and the output never hold a full secret, e-mail or account id",

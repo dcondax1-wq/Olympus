@@ -1,7 +1,7 @@
 // OLYMPUS HQ data (day-olyworld 2026-12-07): the ONE place the world reads real numbers. Nothing in the city moves "because of data" unless
 // it comes from here, and here only reads what the site already publishes:
 //   ../home.json (the cloud copy) with the PC's 15-minute post laid over it (olympus/truth.js withPcFeed -> pc_feed.js, the rule every app
-//   uses): the bots' state, today's $ and the drawdown room of the REAL accounts (Zlarior, ATLAS, the PC's other real accounts; BLITZ, paper
+//   uses): the bots' state, today's $ and the drawdown room of the REAL accounts (Zlarior, ATLAS, the PC's other real accounts; the hidden paper bot, paper
 //   and cloud twins never), the bots' own thoughts (live.pc.glance.bots[].think);
 //   ../research/hub.json: every idea on file and the dated ones (the research activity).
 // No number is invented: a missing source = { wait: true } and the place shows "waiting for data", calm.
@@ -62,7 +62,7 @@ function botsOf(home, ages, now) {
   return { level, word, age, open, armed, running, has: age != null };
 }
 
-/** the real accounts (no BLITZ, no paper / cloud twin) with numbers */
+/** the real accounts (no hidden paper bot, no paper / cloud twin) with numbers */
 function accountsOf(home) {
   if (!isObj(home)) return [];
   let A = {}, X = [];
@@ -74,7 +74,7 @@ function accountsOf(home) {
   return out;
 }
 
-/** the bots' own thoughts in the PC post (glance.bots[].think), the newest first; BLITZ is never shown */
+/** the bots' own thoughts in the PC post (glance.bots[].think), the newest first; the hidden paper bot is never shown */
 function thoughtsOf(home, now) {
   const g = obj(obj(obj(obj(home).live).pc).glance), t = num(g.t);
   if (t == null || now - t > THINK_S) return { list: [], t, fresh: false };

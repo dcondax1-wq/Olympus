@@ -363,7 +363,7 @@ def keepalive_and_slots():
     row = {"id": "atlas", "nm": "ATLAS 25K funded", "lf": "2026-12-04", "base": "fill", "hard": "2026-12-11", "left": 3, "act": "2026-12-10",
            "on": True, "lvl": "warn"}
     empty = {"id": "rapid3", "nm": "Rapid EOD 50K", "base": "start", "hard": "2026-12-10", "left": 2, "act": "2026-12-09", "on": True, "lvl": "warn"}
-    post = {"nt": {"a": [["6018", "atlas", "F", 0, 867, 0, None], ["6017", None, "F", 0, None, 0, None]]}}
+    post = {"nt": {"a": [["9918", "atlas", "F", 0, 867, 0, None], ["9917", None, "F", 0, None, 0, None]]}}
     F = {"now": t_mon, "post": post, "k7": {"a": [row, empty]}}
     k = W._k7_item(F, t_mon)
     check("g. keep-alive ON with its day ahead: an info line saying when it trades (no warn for the owner)",
