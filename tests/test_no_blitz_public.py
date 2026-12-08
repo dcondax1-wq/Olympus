@@ -39,6 +39,10 @@ RX = re.compile(r"(?<![a-z])(?:blitz|acctc(?![a-z])|acctrb\d*(?![a-z]))", re.I)
 # c. per file: how many times the CODE names the hidden bot (renders it when the data has it / hides it). Never raise a number.
 CODE_BASELINE = {
     "world/worlddata.js": 1,   # lead 2026-12-08: the thoughts filter that drops the hidden bot (hides, never shows)
+    "gate/omega-home.js": 1,   # Project Omega 2026-12-08: the Home hide filter (hides, never shows)
+    "omega/cortex.js": 2,      # Project Omega 2026-12-08: the brain pages' hide filters (hide, never show)
+    "omega/gateway.js": 1,     # Project Omega 2026-12-08: the Gateway search drops the hidden bot's rows
+    "omega/omega.js": 1,       # Project Omega 2026-12-08: the Development Center hide filter
     "olympus/motion3d.js": 1,   # day-olyfx 2026-12-07: the OLY_HIDDEN-style filter that keeps the hidden bot OUT of the system log (hides, never shows)
     # 2026-12-07 lead: the dash8 NQ modules name it only to HIDE it (filters /blitz/i, replace -> "a paper lane", comments)
     "nq/x-accounts-day.js": 5, "nq/x-core.js": 4, "nq/x-features.js": 4, "nq/x-updates.js": 7, "nq/x-worlds-landm.js": 3, "nq/x-worlds-m.js": 6, "nq/hcmodel.js": 3,
