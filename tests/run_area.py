@@ -808,7 +808,7 @@ AREAS["nq"].append("dash_core")   # DASH v7 2026-12-03: the Core supercomputer (
 AREAS["money"].append("payout_minfirst")   # e6-minfirst 2026-12-03: the first payout at MFFU minimum ($250 at $1,350) until payout #1, then the max
 AREAS["kit"] = ["research_kit", "registry", "mc_engine", "bayes_edge", "decay"]   # day-ascC 2026-12-07: research/kit + research/registry + decay bands (~30 s, no data needed)
 AREAS["kit"].append("atomic")                # night-omega-research 2026-12-07: Atomic Edge framework (research/atomic/, synthetic, < 1 s)
-AREAS["olympus"] += ["omega_vault", "omega_vault2", "omega_trade", "omega_trade2", "omega_brain"]   # Project Omega 2026-12-08: the Immersive screens (omega/)
+AREAS["olympus"] += ["omega_vault", "omega_vault2", "omega_trade", "omega_trade2", "omega_brain", "omega_home"]   # Project Omega 2026-12-08: the Immersive screens (omega/)
 AREAS["factory"].append("registry")          # day-ascC 2026-12-07: tools/factory/run.py --registry appends one row per card
 AREAS["pc"] += ["history_scan", "roll_report", "state_budget"]   # day-ascD 2026-12-07: secrets/PII history scan, Dec 10 roll report, STATE size tool
 AREAS["pc"].append("cronos")                  # day-ascD 2026-12-07: CRONOS cloud revive (--seed-url, published:true)

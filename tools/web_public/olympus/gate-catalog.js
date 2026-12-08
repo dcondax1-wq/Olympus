@@ -477,6 +477,8 @@
     ['spot-new', 'hub/whatsnew.html', 'What’s new', 'What changed, newest first', 'else', 'new changes updates'],
     ['spot-steps', 'hub/steps.html', 'Your steps', 'What you still have to do, in order', 'else', 'steps todo'],
     // Project Omega (2026-12-08): the Immersive screens (omega/ kit; Terminal mode = the same numbers as plain rows)
+    ['spot-gateway', 'omega/gateway.html', 'Gateway (More)', 'Search every Omega world and every app; favorites and recent', 'else', 'gateway more search worlds portal omega favorites'],
+    ['spot-devcenter', 'omega/omega.html', 'Development Center', 'The 500-item Omega plan: every item, its status and evidence', 'data', 'development center plan backlog omega roadmap items'],
     ['spot-titan', 'omega/titan.html', 'Titan cockpit', 'The NQ cockpit: the live chart, the bots and each account’s room', 'nq', 'titan cockpit omega chart live bots room immersive'],
     ['spot-capital', 'omega/capital.html', 'Capital District', 'Every account as a tower: balance, room left, today', 'nq', 'capital district towers accounts balance room omega'],
     ['spot-wall', 'omega/wall.html', 'Wall of Screens', 'Every live number on one wall, each with its age', 'nq', 'wall screens monitors everything live omega'],

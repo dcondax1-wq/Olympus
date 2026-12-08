@@ -1,0 +1,51 @@
+{
+ "built": "2026-12-08T04:33:34+00:00",
+ "source": "git merge commits on omega, 2026-12-07/08 night",
+ "items": [
+  {
+   "what": "Omega design kit: palette, Immersive and Terminal modes, bottom nav, art",
+   "where": "omega/gateway.html",
+   "when": "2026-12-08T02:54:05+00:00"
+  },
+  {
+   "what": "The 512-item Omega plan and the research, strategy and model registries",
+   "where": "omega/omega.html",
+   "when": "2026-12-08T03:34:53+00:00"
+  },
+  {
+   "what": "Atomic Edge research rounds 1 and 2 (18 tests, stress lab): no live change",
+   "where": "omega/hades.html",
+   "when": "2026-12-08T03:50:40+00:00"
+  },
+  {
+   "what": "Midas vault, Zenith briefing, Equinox sessions, Athena archive",
+   "where": "omega/midas.html",
+   "when": "2026-12-08T03:35:43+00:00"
+  },
+  {
+   "what": "Titan NQ cockpit, Capital District towers, Wall of Screens",
+   "where": "omega/titan.html",
+   "when": "2026-12-08T04:02:06+00:00"
+  },
+  {
+   "what": "Aegis risk, trade Autopsy, Mirror live vs twin",
+   "where": "omega/aegis.html",
+   "when": "2026-12-08T04:17:44+00:00"
+  },
+  {
+   "what": "Hades stress lab and Titan's 3D chart",
+   "where": "omega/hades.html",
+   "when": "2026-12-08T04:19:39+00:00"
+  },
+  {
+   "what": "Prometheus brain, Poseidon order-flow ocean, Genesis lab, Reactor",
+   "where": "omega/prometheus.html",
+   "when": "2026-12-08T04:31:20+00:00"
+  },
+  {
+   "what": "New Immersive Home (old home kept as Terminal), Gateway, Development Center",
+   "where": "gate/",
+   "when": "2026-12-08T04:33:34+00:00"
+  }
+ ]
+}

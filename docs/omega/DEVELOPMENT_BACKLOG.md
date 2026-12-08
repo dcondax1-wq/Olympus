@@ -5,15 +5,15 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 
 | Dept | Name | Objectives | Estimated hours | Planning budget | done | in progress | blocked |
 |---|---|---|---|---|---|---|---|
-| EDGE | Edge discovery | 117 | 1744 | 1800 | 0 | 5 | 6 |
+| EDGE | Edge discovery | 117 | 1744 | 1800 | 4 | 1 | 6 |
 | MICRO | Microstructure / order flow | 60 | 787 | 1000 | 2 | 2 | 10 |
 | AI | AI / adaptive research | 75 | 946 | 1200 | 0 | 1 | 1 |
-| GFX | Graphics / HUD / interface | 78 | 757 | 1200 | 4 | 19 | 0 |
+| GFX | Graphics / HUD / interface | 78 | 757 | 1200 | 7 | 16 | 0 |
 | DATA | Data engineering | 48 | 452 | 700 | 0 | 4 | 3 |
 | RISK | Risk / capital / payouts / scaling | 40 | 356 | 600 | 3 | 1 | 2 |
 | SIM | Simulation / validation / criticism | 57 | 517 | 800 | 3 | 2 | 1 |
 | INV | Inventions | 37 | 466 | 700 | 0 | 1 | 0 |
-| | **Total** | **512** | **6025** | **8000** | **12** | **35** | **23** |
+| | **Total** | **512** | **6025** | **8000** | **19** | **28** | **23** |
 
 ## EDGE: Edge discovery (117 objectives, 1744 h estimated)
 
@@ -1036,39 +1036,39 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 
 ### EDGE-114 Atomic study: sweep contribution
 - **Key:** `atomic_sweep` (other docs and `deps` refer to it as @atomic_sweep)
-- **Status:** in_progress | **Value:** H: tells us which part of LIT is real | **Effort:** 20 h | **Deps:** SIM-001
+- **Status:** done | **Value:** H: tells us which part of LIT is real | **Effort:** 20 h | **Deps:** SIM-001
 - **Purpose:** Break LIT's edge into its atoms and measure how much of the result comes from the sweep itself versus what follows.
 - **Plan:** (1) Take the live-replay LIT trade list and remove the sweep condition in a research copy to see what remains (2) Measure net R of the sweep event alone (random entry after a sweep) against random entries without a sweep (3) Bootstrap the difference with 5-day blocks on 4 periods
 - **Accept:** Sweep-only versus no-sweep net R with a block-bootstrap CI for 4 periods; contribution of the sweep stated as $ per trade
-- **Evidence:** research/atomic/ (in progress on branch night-omega-research)
-- **Next:** Open research/atomic/ on the branch night-omega-research and read the sweep study script
+- **Evidence:** research/atomic/RESULTS.md (round 1, 4 periods, costs in) + tests/test_atomic.py
+- **Next:** Start: Take the live-replay LIT trade list and remove the sweep condition in a research copy to see what remains
 
 ### EDGE-115 Atomic study: displacement contribution
 - **Key:** `atomic_displace` (other docs and `deps` refer to it as @atomic_displace)
-- **Status:** in_progress | **Value:** H: the displacement threshold is a live parameter | **Effort:** 14 h | **Deps:** SIM-001
+- **Status:** done | **Value:** H: the displacement threshold is a live parameter | **Effort:** 14 h | **Deps:** SIM-001
 - **Purpose:** Measure what the displacement requirement (0.8 ATR) adds on top of a sweep.
 - **Plan:** (1) Replay sweeps with displacement thresholds 0, 0.4, 0.8 and 1.2 ATR in a research copy (2) Net R, PF and trades/week per threshold (3) Compare with the sensitivity result of lit_displace_thr
 - **Accept:** Net R by displacement threshold for 4 periods with CIs; the 0.8 ATR value is shown to be on a plateau or flagged
-- **Evidence:** research/atomic/ (in progress on branch night-omega-research)
-- **Next:** Open research/atomic/ on the branch night-omega-research and read the displacement study script
+- **Evidence:** research/atomic/RESULTS.md (round 1, 4 periods, costs in) + tests/test_atomic.py
+- **Next:** Start: Replay sweeps with displacement thresholds 0, 0.4, 0.8 and 1.2 ATR in a research copy
 
 ### EDGE-116 Atomic study: abstention value
 - **Key:** `atomic_abstain` (other docs and `deps` refer to it as @atomic_abstain)
-- **Status:** in_progress | **Value:** H: shows which no-trade rules really protect money | **Effort:** 14 h | **Deps:** SIM-001
+- **Status:** done | **Value:** H: shows which no-trade rules really protect money | **Effort:** 14 h | **Deps:** SIM-001
 - **Purpose:** Measure the value of days LIT does not trade, since skipping is a decision with a dollar value.
 - **Plan:** (1) List the days and setups LIT skips (news ban, band limits, filters) from the live replay (2) Compute what the skipped setups would have returned (3) Report the $ saved or lost by each abstention rule
 - **Accept:** Table of every abstention rule with n skipped and $ saved or lost per month, for 4 periods
-- **Evidence:** research/atomic/ (in progress on branch night-omega-research)
-- **Next:** Open research/atomic/ on the branch night-omega-research and read the abstention study script
+- **Evidence:** research/atomic/RESULTS.md (round 1, 4 periods, costs in) + tests/test_atomic.py
+- **Next:** Start: List the days and setups LIT skips (news ban, band limits, filters) from the live replay
 
 ### EDGE-117 Atomic study: opportunity expiration
 - **Key:** `atomic_expire` (other docs and `deps` refer to it as @atomic_expire)
-- **Status:** in_progress | **Value:** M: sets the limit-order window on evidence | **Effort:** 11 h | **Deps:** SIM-001
+- **Status:** done | **Value:** M: sets the limit-order window on evidence | **Effort:** 11 h | **Deps:** SIM-001
 - **Purpose:** Measure how long a setup stays valid, as an atom that feeds R22.
 - **Plan:** (1) Compute net R of the entry as a function of minutes since the setup formed, 0 to 120 (2) Fit the decay and find the half-life with a bootstrap CI (3) Feed the result to r22 as the prior for window lengths
 - **Accept:** Net R by setup age curve with CI for 4 periods and a stated half-life in minutes
-- **Evidence:** research/atomic/ (in progress on branch night-omega-research)
-- **Next:** Open research/atomic/ on the branch night-omega-research and read the expiration study script
+- **Evidence:** research/atomic/RESULTS.md (round 1, 4 periods, costs in) + tests/test_atomic.py
+- **Next:** Start: Compute net R of the entry as a function of minutes since the setup formed, 0 to 120
 
 ## MICRO: Microstructure / order flow (60 objectives, 787 h estimated)
 
@@ -2315,8 +2315,8 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Purpose:** Two modes on the same data: Immersive (art, motion) and Terminal (flat, dense, fast). Remembered per viewer; every page honours both.
 - **Plan:** (1) Verify kit.js mode()/setMode() persist the choice in localStorage inside try/catch and set the same attribute on every page (2) Terminal must load zero images and run zero animation: add a test that opens each Omega page with Terminal set and asserts 0 requests to /omega/art/ (3) Record the Terminal layout rules (single column, table rows, 44 px targets) in DESIGN_SYSTEM.md
 - **Accept:** On each of the 12 Omega pages Terminal mode issues 0 art requests and 0 running CSS animations; switching modes keeps scroll position; works with localStorage blocked
-- **Evidence:** tools/web_public/omega/kit.js (mode, setMode)
-- **Next:** Open tools/web_public/omega/kit.js, read mode() and setMode(), then write the zero-art-request test with tests/browser_kit.py
+- **Evidence:** tools/web_public/omega/kit.js (mode, setMode) + every omega page
+- **Next:** Count art requests and running animations in Terminal on each page in a browser test
 
 ### GFX-004 Contrast proof for text over art
 - **Key:** `ds_contrast` (other docs and `deps` refer to it as @ds_contrast)
@@ -2455,12 +2455,12 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 
 ### GFX-019 Titan: NQ cockpit screen
 - **Key:** `titan_layout` (other docs and `deps` refer to it as @titan_layout)
-- **Status:** in_progress | **Value:** H: the owner's daily screen | **Effort:** 34 h | **Deps:** GFX-001, GFX-020
+- **Status:** done | **Value:** H: the owner's daily screen | **Effort:** 34 h | **Deps:** GFX-001, GFX-020
 - **Purpose:** The one-screen NQ cockpit: live strip, chart, bot state, account towers, news.
 - **Plan:** (1) Build new:tools/web_public/omega/titan.html on kit.js with sections live strip, LIT state, chart, towers, news, alerts (2) Read only published files named in the data contract (titan_data) (3) Review at 393x852 against the existing tools/web_public/nq/index.html so nothing the owner uses today is lost
 - **Accept:** titan.html renders from fixture data at 393x852 with 0 console errors and all 6 sections visible within 2 scrolls; every number has an as-of
-- **Evidence:** tools/web_public/omega/titan.html (in progress on another branch, landing about 05:00 ET)
-- **Next:** Open new:tools/web_public/omega/titan.html on the branch and list sections still missing against this plan
+- **Evidence:** tools/web_public/omega/titan.html + tests/test_omega_trade.py (393 and 375, both modes, 0 page errors)
+- **Next:** Start: Build new:tools/web_public/omega/titan.html on kit.js with sections live strip, LIT state, chart, towers, news, alerts
 
 ### GFX-020 Titan data contract
 - **Key:** `titan_data` (other docs and `deps` refer to it as @titan_data)
@@ -2549,8 +2549,8 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Purpose:** One tower per account: height = progress to target, a red floor line for the loss limit.
 - **Plan:** (1) Spec the tower: base, shaft, target cap, MLL floor line, at most 6 accounts on one screen (2) Draw it in SVG first, canvas only if SVG is too slow (3) Build new:tools/web_public/omega/capital.html on it
 - **Accept:** 6 fixture accounts render at 393x852 with correct heights (height ratio equals equity progress within 1%) and no overlap
-- **Evidence:** tools/web_public/omega/capital.html (in progress on another branch)
-- **Next:** Open new:tools/web_public/omega/capital.html on the branch and check the tower function
+- **Evidence:** tools/web_public/omega/capital.html + tests/test_omega_trade.py
+- **Next:** Add the height-ratio check (tower height vs equity progress) to tests/test_omega_trade.py
 
 ### GFX-030 Tower data feed
 - **Key:** `tower_data` (other docs and `deps` refer to it as @tower_data)
@@ -2603,8 +2603,8 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Purpose:** The new front door: bg-hq scene, department doors, one line of today's state.
 - **Plan:** (1) Rebuild tools/web_public/gate/index.html on kit.js with bg-hq and hotspots to the departments (2) One-line state from the same files Titan uses (3) Keep the old home reachable from More until the owner approves removal
 - **Accept:** Home opens at 393x852 with LCP <= 2.5 s on the throttled profile, art <= 80 KB at 430 px, every door reaches its page (0 broken links)
-- **Evidence:** tools/web_public/gate/index.html (rebuild in progress on another branch)
-- **Next:** Open tools/web_public/gate/index.html and list the doors it links today
+- **Evidence:** tools/web_public/gate/omega-home.js + tests/test_omega_home.py
+- **Next:** Measure LCP on the throttled profile and the art bytes at 430 px
 
 ### GFX-036 Gateway page
 - **Key:** `world_gateway` (other docs and `deps` refer to it as @world_gateway)
@@ -2612,8 +2612,8 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Purpose:** Entrance and navigation world with links to every department.
 - **Plan:** (1) Build new:tools/web_public/omega/gateway.html on bg-gateway (2) Hotspots for the 8 departments from a hotspot JSON (3) Reduced version without art on lite and in Terminal
 - **Accept:** All 8 department doors reach a page that returns 200; Terminal version lists the same 8 links
-- **Evidence:** tools/web_public/omega/gateway.html (in progress on another branch)
-- **Next:** Open new:tools/web_public/omega/gateway.html on the branch and check the door list
+- **Evidence:** tools/web_public/omega/gateway.html + tests/test_omega_home.py
+- **Next:** Check that each world link returns 200 on the live site after the publish
 
 ### GFX-037 Development center page (omega.html)
 - **Key:** `devcenter` (other docs and `deps` refer to it as @devcenter)
@@ -2621,8 +2621,8 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Purpose:** A page showing the Omega program: departments, hours, backlog, status, from the public data file.
 - **Plan:** (1) Build new:tools/web_public/omega/omega.html reading tools/web_public/omega/data/backlog.json (public-safe) (2) Filters by department, status and text; deep link by objective id (3) Hours always labelled estimates (4) The lead wires navigation
 - **Accept:** Page lists all public items (548 or more) with filters, loads in under 1 s from 140 KB of data, deep link #GFX-001 opens that item
-- **Evidence:** tools/web_public/omega/omega.html (in progress on another branch)
-- **Next:** Open tools/web_public/omega/data/backlog.json and check the per-department totals shape
+- **Evidence:** tools/web_public/omega/omega.html + tests/test_omega_home.py
+- **Next:** Time the load of backlog.json on the phone profile
 
 ### GFX-038 Honest progress bars
 - **Key:** `dev_progress` (other docs and `deps` refer to it as @dev_progress)
@@ -2639,8 +2639,8 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Purpose:** One wall with the system's key numbers over sq-wall, each with as-of and source.
 - **Plan:** (1) Build new:tools/web_public/omega/wall.html on sq-wall (2) Pick 12 numbers from published truth files, each linking to its source page (3) Stale tiles dim instead of showing old values as live
 - **Accept:** 12 tiles, each with value, as-of, source link; 0 tiles hardcoded (grep of wall.html finds no literal dollar values)
-- **Evidence:** tools/web_public/omega/wall.html (in progress on another branch)
-- **Next:** Open new:tools/web_public/omega/wall.html on the branch
+- **Evidence:** tools/web_public/omega/wall.html + tests/test_omega_trade.py
+- **Next:** Add a grep check that wall.html holds no literal numbers, then count the tiles
 
 ### GFX-040 Prometheus page (3D brain)
 - **Key:** `world_prometheus` (other docs and `deps` refer to it as @world_prometheus)
@@ -2648,17 +2648,17 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Purpose:** The brain world: a 3D brain with model cards and the calibration badge, read-only.
 - **Plan:** (1) Build new:tools/web_public/omega/prometheus.html on bg-prometheus and sq-brain-dome with a lite 2D fallback (2) Cards from the model registry file (AI prom_registry) (3) Calibration badge from ORACLE once it exists, otherwise 'no model'
 - **Accept:** Renders at 393x852; 3D off on lite; each card links to its MODEL_REGISTRY row; draw calls <= 60 on the phone view
-- **Evidence:** tools/web_public/omega/prometheus.html (in progress on another branch)
-- **Next:** Open new:tools/web_public/omega/prometheus.html on the branch
+- **Evidence:** tools/web_public/omega/prometheus.html + tests/test_omega_brain.py
+- **Next:** Measure draw calls on tier full and confirm 3D is off on lite
 
 ### GFX-041 Poseidon page (order flow)
 - **Key:** `world_poseidon` (other docs and `deps` refer to it as @world_poseidon)
-- **Status:** in_progress | **Value:** M: order flow is a research department | **Effort:** 11 h | **Deps:** GFX-001
+- **Status:** done | **Value:** M: order flow is a research department | **Effort:** 11 h | **Deps:** GFX-001
 - **Purpose:** Order-flow world over sq-poseidon: today's flow summary and the footprint when tick data exist.
 - **Plan:** (1) Build new:tools/web_public/omega/poseidon.html reading the summary written by engine/oflive.py (2) Honest 'no tick data today' state (3) Link to the footprint layer when it ships
 - **Accept:** Shows the latest tick day summary with as-of; with no data shows the waiting state and 0 errors
-- **Evidence:** tools/web_public/omega/poseidon.html (in progress on another branch)
-- **Next:** Open engine/oflive.py and list the files it writes
+- **Evidence:** tools/web_public/omega/poseidon.html + tests/test_omega_brain.py (latest day with as-of; no-data waiting state, 0 errors)
+- **Next:** Start: Build new:tools/web_public/omega/poseidon.html reading the summary written by engine/oflive.py
 
 ### GFX-042 Genesis page (inventions)
 - **Key:** `world_genesis` (other docs and `deps` refer to it as @world_genesis)
@@ -2666,17 +2666,17 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Purpose:** Inventions and ideas world over bg-genesis.
 - **Plan:** (1) Build new:tools/web_public/omega/genesis.html listing INV objectives from the public backlog data (2) Status chips and a link per card (3) Idea submission goes through the board, not this page
 - **Accept:** Lists all 40+ INV items from backlog.json with status; each card opens the dev center on that id
-- **Evidence:** tools/web_public/omega/genesis.html (in progress on another branch)
-- **Next:** Open tools/web_public/omega/data/backlog.json and count dept INV
+- **Evidence:** tools/web_public/omega/genesis.html + tests/test_omega_brain.py
+- **Next:** Genesis maps the Research Hub + atomic tests today; add the INV items from backlog.json
 
 ### GFX-043 Reactor page (learning loop)
 - **Key:** `world_reactor` (other docs and `deps` refer to it as @world_reactor)
-- **Status:** in_progress | **Value:** M: see that the machine ran | **Effort:** 11 h | **Deps:** GFX-001
+- **Status:** done | **Value:** M: see that the machine ran | **Effort:** 11 h | **Deps:** GFX-001
 - **Purpose:** Nightly run status, queue and freshness over bg-reactor.
 - **Plan:** (1) Build new:tools/web_public/omega/reactor.html reading the loop status engine/learn_loop.py writes (2) Pipeline lights per stage with as-of (3) Stale flag after one missed night
 - **Accept:** Shows last run time and per-stage state; a fixture with a missing night shows the stale flag
-- **Evidence:** tools/web_public/omega/reactor.html (in progress on another branch)
-- **Next:** Open engine/learn_loop.py and find the status file it writes
+- **Evidence:** tools/web_public/omega/reactor.html + tests/test_omega_brain.py (last output per job from its own file; old flag)
+- **Next:** Start: Build new:tools/web_public/omega/reactor.html reading the loop status engine/learn_loop.py writes
 
 ### GFX-044 Midas page (money truth)
 - **Key:** `world_midas` (other docs and `deps` refer to it as @world_midas)
@@ -2684,8 +2684,8 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Purpose:** Paid, spent, net and open sim shown separately over bg-midas.
 - **Plan:** (1) Build new:tools/web_public/omega/midas.html from the same truth file as tools/web_public/business/truth.html (2) Never mix sim and real in one number (3) As-of on each figure
 - **Accept:** Every number equals tools/web_public/business/truth.html for the same file version (0 differences in a diff test); sim and real are separate tiles
-- **Evidence:** tools/web_public/omega/midas.html (in progress on another branch)
-- **Next:** Open tools/web_public/business/truth.html and find its data file
+- **Evidence:** tools/web_public/omega/midas.html + tests/test_omega_vault.py
+- **Next:** Compare every Midas number with business/truth.html on the same money/truth.json
 
 ### GFX-045 Athena page (research)
 - **Key:** `world_athena` (other docs and `deps` refer to it as @world_athena)
@@ -2693,8 +2693,8 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Purpose:** Program wall: the 40 programs with verdict chips, over bg-athena.
 - **Plan:** (1) Build new:tools/web_public/omega/athena.html from a program list derived from docs/omega/research_src.py (2) Verdict chip from the registry row (open, running, rejected, survivor) (3) Link to the registry row
 - **Accept:** 40 tiles; verdict chip counts equal the registry file counts (test compares)
-- **Evidence:** tools/web_public/omega/athena.html (in progress on another branch)
-- **Next:** Open docs/omega/research_src.py and read the PROGRAMS list shape
+- **Evidence:** tools/web_public/omega/athena.html + tests/test_omega_vault.py
+- **Next:** Compare the verdict chip counts with the registry file counts in a test
 
 ### GFX-046 Equinox page
 - **Key:** `world_equinox` (other docs and `deps` refer to it as @world_equinox)
@@ -2702,8 +2702,8 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Purpose:** Equinox screen (day/night and session context) built on the kit.
 - **Plan:** (1) Build new:tools/web_public/omega/equinox.html showing session phase, time to next session boundary, and the day's LIT/ATLAS windows (2) Times from the CME calendar helper used by the live bot (3) Provide a Terminal-mode version listing the same boundaries and countdowns as a table
 - **Accept:** Boundary countdowns agree with the engine's session table to the minute for 10 sampled times across a DST change
-- **Evidence:** tools/web_public/omega/equinox.html (in progress on another branch)
-- **Next:** Open new:tools/web_public/omega/equinox.html on the branch
+- **Evidence:** tools/web_public/omega/equinox.html + tests/test_omega_vault.py
+- **Next:** Check the countdowns against engine/lit.py SESSIONS at 10 sampled times across a DST change
 
 ### GFX-047 Briefing page
 - **Key:** `world_briefing` (other docs and `deps` refer to it as @world_briefing)
@@ -2711,8 +2711,8 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Purpose:** The morning briefing as a page: yesterday, today's setup, what waits on the owner.
 - **Plan:** (1) Build new:tools/web_public/omega/briefing.html from STATE.md 'Waiting on the owner' and the published truth files (2) Max 10 lines, plain words, $ not R (3) Generated at publish, no manual text
 - **Accept:** 10 lines or fewer; every figure has an as-of; matches the Board 'to-do' list to the item
-- **Evidence:** tools/web_public/omega/briefing.html (in progress on another branch)
-- **Next:** Run: python tools/board.py read
+- **Evidence:** tools/web_public/omega/briefing.html + tests/test_omega_vault.py
+- **Next:** Match the briefing's open items with the Board to-do list
 
 ### GFX-048 Pantheon page (strategies)
 - **Key:** `world_pantheon` (other docs and `deps` refer to it as @world_pantheon)
