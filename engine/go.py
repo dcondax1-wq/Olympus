@@ -290,8 +290,26 @@ NT_EVERY_S_CONSOLE = 2   # NinjaTrader's log-in: was 5 s
 FEED_EVERY_S_CONSOLE = 3 # the chart fix (live bars back): was 15 s
 
 
+def clear_frozen() -> bool:
+    """day-deadman 2026-12-08: a frozen server still LISTENING on the port / an old supervisor holding run_bot.ps1's mutex made
+    the new run_bot.ps1 exit silently. Stopped first when every account is flat (engine/deadman.clear_frozen: python /
+    PowerShell only, autostart kept). False = refused (a trade may be open, another program on the port): no start."""
+    try:
+        from . import deadman
+        code, text = deadman.clear_frozen(ROOT)
+    except Exception:  # noqa: BLE001
+        return True
+    if code:
+        print(f" [FIX] {text}")
+    elif text.startswith("stopped"):
+        print(f"     {text}")
+    return not code
+
+
 def start_server(wait_s=120) -> bool:
     # hidden window (owner 2026-10-27 "I don't wanna use powershell at all"): the dashboard is the bot's face
+    if not clear_frozen():
+        return False
     ps = _ps(RUN_BOT)
     # night-noflash 2026-12-05: no window at all (was `cmd /c start ... /min`: a minimized console blinked in the taskbar).
     # CREATE_NO_WINDOW gives it its own invisible console (it outlives this window), NEW_PROCESS_GROUP keeps Ctrl+C here out

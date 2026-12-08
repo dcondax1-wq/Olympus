@@ -49,6 +49,8 @@ class Fake:
         self.root, self.sup_v, self.owner, self.flat_v, self.guard_v = root, sup, owner, flat, guard
         self.kids, self.quiet_v, self.hg, self.up = (None if kids is None else list(kids)), quiet, hg, up
         self.starts, self.kills_py, self.kills_sup, self.told = 0, [], [], []
+        self.servers = []
+        self.boot = None
 
     def box(self):
         def kill_py(pid):
@@ -66,7 +68,9 @@ class Fake:
         return DM.Box(root=self.root, env={}, ping=lambda: self.up, flat=lambda: self.flat_v, sup=lambda: self.sup_v,
                       port_owner=lambda: self.owner, children=lambda pid, now: self.kids, guard=lambda: self.guard_v,
                       quiet=lambda now: self.quiet_v, start=start, kill_py=kill_py, kill_sup=kill_sup, wait=lambda s: None,
-                      notify=lambda title, body, key: self.told.append((title, body, key)), hg_kills=lambda now: self.hg)
+                      notify=lambda title, body, key: self.told.append((title, body, key)), hg_kills=lambda now: self.hg,
+                      servers=lambda: self.servers,
+                      stopped=lambda now, seen=None: DM.stopped_on_purpose(self.root, now, seen_t=seen, booted=self.boot))
 
 
 def fresh(autostart=True):
@@ -121,6 +125,24 @@ def main() -> int:
         acts = run(f4, 0, 900)
         check("a7 no supervisor + a hung python on the port: killed, then the supervisor started",
               f4.kills_py == [4242] and f4.starts == 1 and acts[-1] == "restarted", (acts, f4.kills_py, f4.starts))
+
+        f5 = Fake(fresh()); tmp.append(f5.root)
+        f5.servers = [3131]
+        acts = run(f5, 0, 900, 1800)
+        check("a8 no supervisor but a server.py runs elsewhere (another port / not answering): never a second bot",
+              f5.starts == 0 and acts[-1] == "report" and len(f5.told) == 1, (acts, f5.told))
+        f6 = Fake(fresh(), owner=(4243, "python.exe")); tmp.append(f6.root)
+        f6.servers = [4243]
+        acts = run(f6, 0, 900)
+        check("a9 ... the hung server ON the port is not 'another': killed + started", f6.kills_py == [4243] and f6.starts == 1, acts)
+        f7 = Fake(fresh()); tmp.append(f7.root)
+        f7.servers = None
+        acts = run(f7, 0, 900)
+        check("a10 the python processes cannot be read: nothing", f7.starts == 0 and acts[-1] == "unknown", acts)
+        f8 = Fake(fresh(), sup=("alive", 99, T0 - 86400), kids=[], quiet=1800.0); tmp.append(f8.root)
+        f8.servers = [5151]
+        acts = run(f8, 0, 900)
+        check("a11 a stuck supervisor is not restarted while a server.py runs outside it", not f8.kills_sup and f8.starts == 0, acts)
 
         # b. ------------------------------------------------------------------------------------------------
         f = Fake(fresh(), flat="an open MNQ leg in data/ninjatrader_state_acctb.json (protected)", owner=(7, "python.exe")); tmp.append(f.root)
@@ -191,6 +213,37 @@ def main() -> int:
         check("c6 -KeepAutostart (UPDATE / START's restart): held for 1 h", f.starts == 0 and acts[-1] == "stopped", acts)
         acts = run(f, 3700, 4600)
         check("c7 ... and brought back after that hour when nothing started it", f.starts == 1, acts)
+
+        d = fresh(); tmp.append(d)
+        write_log(d, [sup_line(T0 - 7200, "supervisor pid 11 starting; port 8766")])
+        f = Fake(d)
+        f.boot = T0 - 600
+        acts = run(f, 0, 900)
+        check("c8 the PC restarted since the supervisor's last start: the logon task decides, not this", f.starts == 0
+              and acts[-1] == "stopped", acts)
+        f.boot = T0 - 9000
+        acts = run(f, 1800, 2700)
+        check("c9 ... a boot before that start changes nothing", f.starts == 1, acts)
+        d = fresh(); tmp.append(d)
+        with open(os.path.join(d, "logs", "stop_bot.json"), "w") as fh:
+            json.dump({"t": T0 - 7 * 86400, "keep": False}, fh)
+        open(os.path.join(d, "logs", "supervisor.pid"), "w").write("123")
+        os.utime(os.path.join(d, "logs", "supervisor.pid"), (T0 - 3 * 86400, T0 - 3 * 86400))
+        f = Fake(d)
+        acts = run(f, 0, 900)
+        check("c10 a week-old STOP marker vs a supervisor running for 3 days (start line in an older log): not a stop", f.starts == 1, acts)
+        os.remove(os.path.join(d, "logs", "supervisor.pid"))
+        os.remove(os.path.join(d, DM.STATE_REL))
+        f = Fake(d)
+        f.up = True
+        run(f, 1000)
+        check("c11 (no pid file, no start line: the marker wins = stopped)", run(Fake(d), 1100, 2000)[-1] == "stopped", "")
+        st = json.load(open(os.path.join(d, DM.STATE_REL)))
+        st["sup_t"] = int(T0 - 3 * 86400)
+        json.dump(st, open(os.path.join(d, DM.STATE_REL), "w"))
+        f = Fake(d)
+        acts = run(f, 3000, 3900)
+        check("c12 ... unless the dead-man saw that supervisor's start while it answered (state sup_t)", f.starts == 1, acts)
 
         # d. ------------------------------------------------------------------------------------------------
         d = fresh(); tmp.append(d)
@@ -283,6 +336,9 @@ def main() -> int:
         m = DM.mask(raw, env)
         bad = [w for w in ("Zorblax", "zorblax", "DESKTOP-QQ7", "gmail", "123456789", "OneDrive", "Users", "/home") if w in m]
         check("h1 mask: no folder, user, PC name, email or account digits", not bad and "lit_live.py" in m, (bad, m))
+        m2 = DM.mask(r'File "C:\Users\John Smith\OneDrive - Acme Inc\bot\server.py", line 9; /home/jane doe/x.py', {})
+        check("h1b a user folder with a space, an employer's OneDrive name", not any(w in m2 for w in ("John", "Smith", "Acme", "jane"))
+              and "server.py" in m2, m2)
         check("h2 a hex exit code survives the digit mask", DM.mask("exit 0xC000013A", env) == "exit 0xC000013A", DM.mask("exit 0xC000013A", env))
         d = fresh(); tmp.append(d)
         write_log(d, [sup_line(T0 - 300, "supervisor pid 11 starting; port 8766"),
@@ -334,6 +390,90 @@ def main() -> int:
         check("i4 the real supervisor test: no pid file = dead", DM.sup_state(d)[0] == "dead", DM.sup_state(d))
         open(os.path.join(d, "logs", "supervisor.pid"), "w").write(str(os.getpid()))
         check("i5 a pid that is not PowerShell = dead (this python)", DM.sup_state(d)[0] in ("dead", "unknown"), DM.sup_state(d))
+        check("i6 never a kill aimed at this process or its parents", DM.kill_python(os.getpid()) is False
+              and DM.kill_python(os.getppid()) is False and DM.kill_supervisor(os.getppid()) is False, "")
+        import inspect
+        src = inspect.getsource(PR.main)
+        check("i7 pc_report runs the dead-man only from the task (never the server's own keeper child, never a dry run)",
+              'a.by != "keeper"' in src and "not a.dry_run" in src and "_dm.maybe_run(" in src, "")
+        # j. clear_frozen (BOTS_BACK / START): the frozen listener + the old supervisor holding the mutex ----------------
+        def cf(owner=(8001, "python.exe"), sups=((9001, 0.0),), srv=(8001,), up=False, flat=None, ages=None, held=0):
+            k = {"py": [], "sup": [], "held": held}
+
+            def po():
+                if k["held"] > 0:
+                    k["held"] -= 1
+                    return owner
+                return None if (k["py"] or k["sup"]) else owner
+            fns = {"port_owner": po, "supervisors": lambda: list(sups) if sups is not None else None,
+                   "servers": lambda: list(srv) if srv is not None else None, "up": lambda: up, "flat": lambda: flat,
+                   "kill_py": lambda p: k["py"].append(p) or True, "kill_sup": lambda p: k["sup"].append(p) or True,
+                   "wait": lambda x: None, "age": (lambda p: (ages or {}).get(p, 3600.0))}
+            code, text = DM.clear_frozen(tmp[0], 8766, fns=fns)
+            return code, text, k
+        code, text, k = cf()
+        check("j1 frozen python on the port + an old supervisor (mutex), flat: both stopped, supervisor first, exit 0",
+              code == 0 and k["sup"] == [9001] and k["py"] == [8001] and text.startswith("stopped"), (code, text, k))
+        code, text, k = cf(up=True)
+        check("j2 the server answers: nothing stopped", code == 0 and not k["py"] and not k["sup"], (code, text))
+        code, text, k = cf(owner=None, sups=(), srv=())
+        check("j3 nothing in the way: nothing stopped", code == 0 and text == "nothing in the way" and not k["py"], text)
+        code, text, k = cf(flat="an open MNQ leg in data/ninjatrader_state.json (protected)")
+        check("j4 a trade may be open: refused (exit 1), nothing stopped", code == 1 and not k["py"] and not k["sup"], (code, text))
+        code, text, k = cf(owner=(66, "nginx.exe"), srv=())
+        check("j5 another program on the port: refused, nothing stopped", code == 1 and not k["py"] and not k["sup"], text)
+        code, text, k = cf(ages={8001: 20.0})
+        check("j6 a server started 20 s ago (still starting): not stopped", code == 0 and not k["py"] and "starting" in text, text)
+        code, text, k = cf(ages={9001: None})
+        check("j7 a bot process that cannot be read: refused (STOP_BOT)", code == 1 and not k["py"], text)
+        code, text, k = cf(sups=None)
+        check("j8 psutil missing: nothing stopped, the start goes on as before", code == 0 and not k["py"], text)
+        code, text, k = cf(held=99)
+        check("j9 the port still held after the stop: exit 1 (a FIX line, never a false OK)", code == 1, text)
+        code, text, k = cf(owner=None, sups=((9002, 0.0),), srv=())
+        check("j10 only an old supervisor holding the mutex (no listener): stopped", code == 0 and k["sup"] == [9002], (code, text, k))
+        old_fs = DM.find_supervisors
+        DM.find_supervisors = lambda root: [(4444, 12.0)]
+        try:
+            d = fresh(); tmp.append(d)
+            st = DM.sup_state(d)
+        finally:
+            DM.find_supervisors = old_fs
+        check("j11 no pid file but a run_bot.ps1 PowerShell runs: the dead-man sees a live supervisor (never starts beside it)",
+              st == ("alive", 4444, 12.0), st)
+        from tools import bots_back as BB
+        check("j12 BOTS_BACK has --clear-frozen", "clear_frozen" in open(os.path.join(ROOT, "tools", "bots_back.py")).read()
+              and "--clear-frozen" in open(os.path.join(ROOT, "scripts", "bots_back.ps1")).read() and BB is not None, "")
+        import engine.go as GO
+        check("j13 START's start_server clears a frozen server first", "clear_frozen()" in inspect.getsource(GO.start_server), "")
+        # k. a REAL frozen listener (a python server.py that accepts and never answers) found by psutil and stopped ----------
+        import socket
+        import subprocess
+        d = fresh(); tmp.append(d)
+        with socket.socket() as so:
+            so.bind(("127.0.0.1", 0))
+            port = so.getsockname()[1]
+        open(os.path.join(d, "server.py"), "w").write(
+            "import socket, time\ns = socket.socket()\ns.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)\n"
+            f"s.bind(('127.0.0.1', {port}))\ns.listen(5)\ntime.sleep(600)\n")
+        pr = subprocess.Popen([sys.executable, "server.py"], cwd=d, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            owner = None
+            for _ in range(50):
+                owner = DM.port_owner(port)
+                if owner and owner != "unknown":
+                    break
+                time.sleep(0.1)
+            seen = DM.server_procs(d)
+            check("k1 psutil finds the frozen listener on the port and its server.py", isinstance(owner, tuple) and owner[0] == pr.pid
+                  and seen == [pr.pid], (owner, seen))
+            code, text = DM.clear_frozen(d, port, fns={"flat": lambda: None, "up": lambda: False, "age": lambda p: 3600.0,
+                                                       "supervisors": lambda: []})
+            gone = pr.wait(timeout=10) is not None
+            check("k2 clear_frozen stops it and the port is free (flat)", code == 0 and gone and not DM.port_owner(port), (code, text))
+        finally:
+            if pr.poll() is None:
+                pr.kill()
     finally:
         for d in tmp:
             shutil.rmtree(d, ignore_errors=True)

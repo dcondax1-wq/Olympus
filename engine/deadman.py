@@ -10,7 +10,8 @@ One step per report run (rate: the task's 15 minutes):
   * the server answers (the report's own probe, else GET /api/health/alive twice) -> the episode ends; nothing else.
   * it does not answer: counted. It acts only on the 2nd silent run in a row that is >= MIN_DOWN_S after the first, and only when
       - data/autostart.json says the bot should run, logs/supervisor.stop is absent, and the last stop was not on purpose
-        (stopped_on_purpose: STOP_BOT's marker logs/stop_bot.json / the supervisor's own "stop" lines are newer than its last start);
+        (stopped_on_purpose: STOP_BOT's marker logs/stop_bot.json / the supervisor's own "stop" lines are newer than its last start;
+        the PC restarted since that start = the logon task LiquidityEngine decides, not this);
       - EVERY account is flat by the files (engine/autoupdate.files_flat_reason, as hang_guard / the update): a trade may be
         open = never anything (ONE phone line), the stop and target sit at the broker;
       - the process list can be read (psutil); anything it cannot tell = nothing is done.
@@ -19,7 +20,8 @@ One step per report run (rate: the task's 15 minutes):
          python left on the port is killed first (hang_guard.kill_tree: python only), then scripts/run_bot.ps1 is started
          hidden, the SAME start as START BOT / BOTS_BACK / the logon task (engine/go.start_server). The server's own
          auto-resume then decides arming with the owner's existing opt-in (engine/autoresume.py): nothing here arms, passes a
-         phrase, or places an order. run_bot.ps1 itself refuses a second copy (mutex + port), so it can never double a bot.
+         phrase, or places an order. run_bot.ps1 itself refuses a second copy (mutex + port), and nothing starts while any
+         server.py of this folder still runs off the port (server_procs), so it can never double a bot.
       b. a live supervisor but no running hang guard (data/hang_guard_<pid>.lock): a python holding the port that does not
          answer is killed (the supervisor restarts it in ~5 s); a supervisor child python that never opened the port for
          START_GRACE_S is killed; a supervisor whose log has been silent LOG_QUIET_S with no server child at all (stuck on a
@@ -115,8 +117,9 @@ def mask(s, env=None) -> str:
     e = os.environ if env is None else env
     try:
         t = " ".join(str(s or "").split())
-        t = re.sub(r"(?i)\b[a-z]:[\\/][^\s\"'<>|,;]*", lambda m: re.split(r"[\\/]", m.group(0).rstrip("\\/"))[-1] or "<path>", t)
-        t = re.sub(r"\\\\[^\s\"'<>|,;]+", "<path>", t)                                  # \\server\share
+        t = re.sub(r"(?i)([\\/](?:users|home|documents and settings)[\\/])[^\\/\"'<>|]{1,64}?(?=[\\/])", r"\1~", t)   # a name with spaces
+        t = re.sub(r"(?i)onedrive[^\\/\"'<>|]{0,64}?(?=[\\/])", "OneDrive", t)                     # "OneDrive - <employer>"
+        t = re.sub(r"(?:[^\s\\\"'<>|]*\\)+", "", t)                    # Windows folders (C:\...\, \\server\share\): the file name stays
         t = re.sub(r"(?<![\w.])/(?:home|Users|root|mnt|tmp|var|opt|srv)/[^\s\"'<>|,;]*",
                    lambda m: m.group(0).rstrip("/").split("/")[-1] or "<path>", t)
         t = re.sub(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", "<email>", t)
@@ -196,15 +199,37 @@ def log_quiet_s(root: str, now: float) -> float | None:
         return None
 
 
-def stopped_on_purpose(root: str, now: float, lines=None) -> str | None:
+def pid_t(root: str) -> float | None:
+    """When the supervisor wrote logs/supervisor.pid (= its start; the file stays while it runs and after a hard kill)."""
+    try:
+        return os.path.getmtime(os.path.join(root, "logs", "supervisor.pid"))
+    except OSError:
+        return None
+
+
+def boot_t() -> float | None:
+    ps = _ps()
+    try:
+        return float(ps.boot_time()) if ps is not None else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def stopped_on_purpose(root: str, now: float, lines=None, seen_t=None, booted=...) -> str | None:
     """Why the bot is stopped on purpose (None = not): the stop file, no autostart.json, STOP_BOT's marker newer than the
-    supervisor's last start (a -KeepAutostart stop: for KEEP_STOP_S), or the supervisor's own last word was a stop request."""
+    supervisor's last start (a -KeepAutostart stop: for KEEP_STOP_S), the supervisor's own last word was a stop request, or the
+    PC restarted since the supervisor last started (the logon task LiquidityEngine decides that start, not this).
+    The last start = the newest of its "starting" log line, logs/supervisor.pid's time and seen_t (the pid file time this
+    module saw while the server answered: a supervisor running for days has its start line in an older log)."""
     if os.path.isfile(os.path.join(root, "logs", "supervisor.stop")):
         return "logs/supervisor.stop is there (STOP BOT)"
     if not os.path.isfile(os.path.join(root, "data", "autostart.json")):
         return "the bot was stopped on purpose (no data/autostart.json)"
     ev = sup_events(log_tail(root) if lines is None else lines)
-    start_t = max([t for t, x in ev if "starting;" in x and "supervisor pid" in x] or [0.0])
+    start_t = max([t for t, x in ev if "starting;" in x and "supervisor pid" in x] + [pid_t(root) or 0.0, float(seen_t or 0)])
+    bt = boot_t() if booted is ... else booted
+    if bt and start_t and bt > start_t + 60:
+        return "the PC restarted since the bot last started (its logon start decides)"
     stop_t = max([t for t, x in ev if "stop file found" in x or "after stop request" in x] or [0.0])
     mk = _read_json(os.path.join(root, "logs", "stop_bot.json"), None)
     mt = 0.0
@@ -290,17 +315,38 @@ def ping(port: int = PORT, tries: int = 2, timeout: float = 10.0) -> bool:
     return False
 
 
-def sup_state(root: str) -> tuple:
-    """("alive" | "dead" | "unknown", pid, started_t): the supervisor of logs/supervisor.pid. "alive" = that pid runs as
-    PowerShell started after the pid file was written (a reused pid is "dead"); a command line that can be read must name
-    run_bot.ps1. "unknown" = it cannot tell (never guessed)."""
+def find_supervisors(root: str) -> list | None:
+    """[(pid, started_t)] of every PowerShell running scripts/run_bot.ps1 of this bot folder (by command line), whatever
+    logs/supervisor.pid says: a frozen old supervisor still holds the mutex Local\\LiquidityEngineSupervisor, so a new
+    run_bot.ps1 exits silently ("mutex held"). None when psutil is missing."""
+    ps = _ps()
+    if ps is None:
+        return None
+    want = os.path.normcase(os.path.realpath(root))
+    out = []
+    try:
+        for p in ps.process_iter(["pid", "name", "cmdline", "create_time"]):
+            try:
+                if str(p.info.get("name") or "").lower().split(".")[0] not in SUP_NAMES:
+                    continue
+                cl = " ".join(p.info.get("cmdline") or []).lower()
+                if "run_bot" not in cl:
+                    continue
+                if want.lower() in os.path.normcase(cl).lower() or "scripts" not in cl:
+                    out.append((int(p.info["pid"]), float(p.info.get("create_time") or 0)))
+            except Exception:  # noqa: BLE001
+                continue
+    except Exception:  # noqa: BLE001
+        return None
+    return out
+
+
+def _sup_pidfile(root: str) -> tuple:
     p = os.path.join(root, "logs", "supervisor.pid")
     try:
         with open(p, encoding="ascii", errors="replace") as fh:
             pid = int((fh.read().strip().splitlines() or ["0"])[0] or 0)
         pt = os.path.getmtime(p)
-    except FileNotFoundError:
-        return "dead", 0, None
     except (OSError, ValueError):
         return "dead", 0, None
     if pid <= 0:
@@ -327,6 +373,21 @@ def sup_state(root: str) -> tuple:
     except Exception:  # noqa: BLE001
         pass
     return "alive", pid, ct
+
+
+def sup_state(root: str) -> tuple:
+    """("alive" | "dead" | "unknown", pid, started_t): the supervisor of logs/supervisor.pid ("alive" = that pid runs as
+    PowerShell started after the pid file was written, a readable command line naming run_bot.ps1); when that file says
+    dead, any other PowerShell running this folder's run_bot.ps1 (a supervisor whose pid file is gone still holds the
+    mutex). "unknown" = it cannot tell (never guessed)."""
+    st = _sup_pidfile(root)
+    if st[0] != "dead":
+        return st
+    others = find_supervisors(root)
+    if others:
+        pid, ct = sorted(others, key=lambda x: x[1])[-1]
+        return "alive", pid, ct
+    return st
 
 
 def port_owner(port: int = PORT):
@@ -372,6 +433,37 @@ def py_children(pid: int, now: float) -> list:
         return None
 
 
+def server_procs(root: str) -> list | None:
+    """Pids of every python running server.py from this bot folder (any parent, any port); None when it cannot tell (a python
+    whose command line cannot be read: never guessed). The dead-man never starts a supervisor beside one of them."""
+    ps = _ps()
+    if ps is None:
+        return None
+    want = os.path.normcase(os.path.realpath(root))
+    out = []
+    try:
+        for p in ps.process_iter(["pid", "name", "cmdline"]):
+            try:
+                if not str(p.info.get("name") or "").lower().startswith("python"):
+                    continue
+                cl = p.info.get("cmdline")
+                if cl is None:
+                    return None
+                if not any(os.path.basename(str(x)).lower() == "server.py" for x in cl):
+                    continue
+                try:
+                    cwd = os.path.normcase(os.path.realpath(p.cwd()))
+                except Exception:  # noqa: BLE001
+                    cwd = None
+                if cwd is None or cwd == want or any(want in os.path.normcase(str(x)) for x in cl):
+                    out.append(int(p.info["pid"]))
+            except Exception:  # noqa: BLE001
+                continue
+    except Exception:  # noqa: BLE001
+        return None
+    return out
+
+
 def guard_running(root: str) -> bool:
     """A hang guard watches a live server (data/hang_guard_<server pid>.lock holding a live guard pid)."""
     try:
@@ -389,7 +481,21 @@ def guard_running(root: str) -> bool:
     return False
 
 
+def _my_ancestor(pid: int) -> bool:
+    """True when pid is this process or one of its parents (never kill the tree this check runs in); True when unsure."""
+    ps = _ps()
+    if ps is None:
+        return True
+    try:
+        me = ps.Process(os.getpid())
+        return int(pid) == me.pid or int(pid) in {p.pid for p in me.parents()}
+    except Exception:  # noqa: BLE001
+        return True
+
+
 def kill_python(pid: int) -> bool:
+    if _my_ancestor(pid):
+        return False
     from . import hang_guard as _hg
     return _hg.kill_tree(pid)                          # python only (it checks the image first)
 
@@ -398,6 +504,8 @@ def kill_supervisor(pid: int) -> bool:
     """The supervisor's PowerShell and its tree (its server, the pipe holders), PowerShell only."""
     ps = _ps()
     if ps is None:
+        return False
+    if _my_ancestor(pid):
         return False
     try:
         pr = ps.Process(pid)
@@ -510,6 +618,7 @@ class Box:
         self.port_owner = fns.get("port_owner") or (lambda: port_owner(port))
         self.children = fns.get("children") or (lambda pid, now: py_children(pid, now))
         self.guard = fns.get("guard") or (lambda: guard_running(root))
+        self.servers = fns.get("servers") or (lambda: server_procs(root))
         self.quiet = fns.get("quiet") or (lambda now: log_quiet_s(root, now))
         self.start = fns.get("start") or (lambda: start_supervisor(root))
         self.kill_py = fns.get("kill_py") or kill_python
@@ -517,7 +626,7 @@ class Box:
         self.wait = fns.get("wait") or (lambda s: time.sleep(s))
         self.notify = fns.get("notify") or _notify
         self.hg_kills = fns.get("hg_kills") or _hg_kills
-        self.stopped = fns.get("stopped") or (lambda now: stopped_on_purpose(root, now))
+        self.stopped = fns.get("stopped") or (lambda now, seen=None: stopped_on_purpose(root, now, seen_t=seen))
 
 
 def _notify(title: str, body: str, key: str) -> None:
@@ -573,6 +682,9 @@ def step(box: Box, server_up=None, now: float | None = None) -> dict:
                            f"hang:back:dm:{int(st['since'])}")
             _log(box.root, f"server answers again (down since {_hm(st['since'])} ET)")
         st.update(since=None, runs=0, look=int(now), acted_ep=None)
+        pt = pid_t(box.root)
+        if pt:
+            st["sup_t"] = int(pt)                      # the running supervisor's start (stopped_on_purpose's "last start")
         _write_json(sp, st)
         return res
     look = float(st.get("look") or 0)
@@ -590,7 +702,7 @@ def step(box: Box, server_up=None, now: float | None = None) -> dict:
 
     if st["runs"] < DOWN_RUNS or now - since < MIN_DOWN_S:
         return done("waiting", f"silent run {st['runs']} since {_hm(since)} ET")
-    why = box.stopped(now)
+    why = box.stopped(now, st.get("sup_t"))
     if why:
         return done("stopped", why)                    # a manual STOP stays stopped: nothing, no line (STOP is not news)
     try:
@@ -620,6 +732,17 @@ def step(box: Box, server_up=None, now: float | None = None) -> dict:
         return done("report", "another program holds the port")
 
     # what would be done
+    if sup != "alive" or not owner:
+        srv = box.servers()                            # a second bot is never started beside a running server.py
+        if srv is None:
+            return done("unknown", "the running python processes cannot be read: nothing is done")
+        stray = [p for p in srv if not owner or p != owner[0]]
+        if stray and sup != "alive":
+            _tell_once(box, st, "stray", "PC bot server down: NOT restarted",
+                       f"The bot server has not answered since {_hm(since)} ET and a server.py runs without its supervisor (not on "
+                       "the bot's port): left alone so a second bot never starts. On the PC: STOP_BOT.bat, then START_BOT.bat.",
+                       f"hang:loop:dm:stray:{int(since)}")
+            return done("report", "a server.py runs without its supervisor")
     if sup != "alive":
         plan = ("kill+start" if owner else "start", owner[0] if owner else None)
     elif owner:
@@ -634,7 +757,7 @@ def step(box: Box, server_up=None, now: float | None = None) -> dict:
         q = box.quiet(now)
         if old:
             plan = ("kill", old[0][0])
-        elif not kids and q is not None and q >= LOG_QUIET_S:
+        elif not kids and q is not None and q >= LOG_QUIET_S and not stray:
             plan = ("resup", spid)
         else:
             return done("report", "the supervisor is restarting a crashing server (see the why line)")
@@ -695,6 +818,84 @@ def step(box: Box, server_up=None, now: float | None = None) -> dict:
                    "double-click tools/bat/BOTS_BACK.bat.", f"hang:loop:dm:fail:{int(since)}")
     st.update(since=int(now), runs=0, acted_ep=int(now))   # a new wait: the restarted server gets DOWN_RUNS runs to answer
     return done(act, words if ok else f"{kind} failed")
+
+
+def _alive_or_ping(port: int) -> bool:
+    """The server answers either health route (the bare async /api/health/alive or /api/health/ping): never cleared."""
+    if ping(port):
+        return True
+    try:
+        req = urllib.request.Request(f"http://127.0.0.1:{port}/api/health/ping", headers={"User-Agent": "olympus-deadman/1"})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return r.status == 200
+    except Exception:  # noqa: BLE001
+        return False
+
+
+CLEAR_GRACE_S = 180              # clear_frozen never stops a bot process younger than this (a start in progress)
+
+
+def _proc_age(pid: int) -> float | None:
+    ps = _ps()
+    try:
+        return max(0.0, _now() - ps.Process(int(pid)).create_time()) if ps is not None else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def clear_frozen(root: str = ROOT, port: int | None = None, fns=None, say=None) -> tuple:
+    """BOTS_BACK / START (2026-12-08: the owner ran BOTS_BACK + GO_LIVE_EVAL and the bot still did not come back: a frozen
+    python server still LISTENED on the port and/or an old supervisor held the mutex, so the new run_bot.ps1 exited silently).
+    Before such a start: when the server answers neither health route but a python holds the port, a run_bot.ps1 supervisor
+    runs, or a server.py of this folder runs, and EVERY account is flat (flat_reason), those are stopped (python / PowerShell
+    only, never this process' own tree; the same effect as STOP_BOT -KeepAutostart: data/autostart.json stays, so the start
+    that follows resumes as usual and a real account arms only through the owner's own phrase / opt-in).
+    -> (0, text) nothing in the way / cleared; (1, text) refused or could not clear: the caller prints a FIX line and does not
+    claim a start. Never raises."""
+    f = dict(fns or {})
+    try:
+        port = int(port or sup_port(root))
+        owner = (f.get("port_owner") or (lambda: port_owner(port)))()
+        sups = (f.get("supervisors") or (lambda: find_supervisors(root)))()
+        srv = (f.get("servers") or (lambda: server_procs(root)))()
+        if owner == "unknown" or sups is None or srv is None:
+            return 0, "the processes cannot be read (psutil): nothing cleared"
+        if not owner and not sups and not srv:
+            return 0, "nothing in the way"
+        if (f.get("up") or (lambda: _alive_or_ping(port)))():
+            return 0, "the bot server answers"
+        why = (f.get("flat") or (lambda: flat_reason(root)))()
+        if why:
+            return 1, f"the bot server does not answer but a trade may be open ({mask(why)[:120]}): nothing was stopped"
+        if owner and not str(owner[1]).startswith("python"):
+            return 1, f"another program ({mask(owner[1])[:40]}) holds port {port}: restart the PC once"
+        age = f.get("age") or _proc_age
+        ages = [age(p) for p in [*(x[0] for x in sups), *([owner[0]] if owner else []), *srv]]
+        if any(a is None for a in ages):
+            return 1, "a bot process cannot be read (started as administrator?): double-click STOP_BOT.bat, then try again"
+        if any(a < CLEAR_GRACE_S for a in ages):
+            return 0, "a bot server is starting right now: not stopped (wait for it)"
+        kpy = f.get("kill_py") or kill_python
+        ksup = f.get("kill_sup") or kill_supervisor
+        wait = f.get("wait") or time.sleep
+        done = []
+        for pid, _ct in sups:                          # the supervisors first: none of them restarts what is stopped next
+            if ksup(pid):
+                done.append("supervisor")
+        for pid in sorted({*([owner[0]] if owner else []), *srv}):
+            if kpy(pid):
+                done.append("server")
+        for _ in range(15):
+            o = (f.get("port_owner") or (lambda: port_owner(port)))()
+            if not o:
+                break
+            wait(1)
+        else:
+            return 1, f"a frozen bot server still holds port {port} after the stop: restart the PC once"
+        _log(root, f"cleared before a start: {', '.join(done) or 'nothing'} (port {port})")
+        return 0, "stopped a frozen " + (" + ".join(sorted(set(done))) or "process") + " (every account flat)"
+    except Exception as e:  # noqa: BLE001
+        return 0, f"check skipped ({e.__class__.__name__})"
 
 
 def _lock(root: str, now: float):

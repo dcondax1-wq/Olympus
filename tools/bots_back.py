@@ -2,6 +2,9 @@
 
   python tools/bots_back.py --server-up            exit 0 when the bot server answers on 127.0.0.1:8766, else 1
   python tools/bots_back.py --wait-server 120      wait up to N seconds for it (exit 0 / 1)
+  python tools/bots_back.py --clear-frozen         before a start (day-deadman 2026-12-08): a frozen server still holding the port /
+                                                   an old supervisor holding run_bot.ps1's mutex is stopped when every account is
+                                                   flat (engine/deadman.clear_frozen; exit 1 = refused: a FIX line, no start)
   python tools/bots_back.py --wait-feed 300        NinjaTrader's LE_BarFeed bars fresh? waits up to N seconds while the market is
                                                    open (exit 0 fresh or market closed, 1 still stale)
   python tools/bots_back.py --resume-paper         the bot server up but the bot stopped: start it again with YOUR last saved start
@@ -180,7 +183,13 @@ def main(argv=None) -> int:
     g.add_argument("--wait-server", type=int, metavar="SECONDS")
     g.add_argument("--wait-feed", type=int, metavar="SECONDS")
     g.add_argument("--resume-paper", action="store_true")
+    g.add_argument("--clear-frozen", action="store_true")
     a = ap.parse_args(argv)
+    if a.clear_frozen:
+        from engine import deadman
+        code, text = deadman.clear_frozen(ROOT, a.port if a.port != PORT else None)
+        say("FIX" if code else ("OK" if text.startswith("stopped") else ".."), text)
+        return code
     if a.server_up:
         return 0 if server_up(a.port) else 1
     if a.wait_server is not None:

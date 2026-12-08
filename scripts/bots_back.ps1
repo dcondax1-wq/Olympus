@@ -187,13 +187,25 @@ if ($wasUp) {
         Line 'SKIP' '    it started before GitHub-free mode: when it is flat and the market is closed, STOP_BOT.bat then tools\bat\BOTS_BACK.bat once'
     }
 } else {
-    if (-not (TLog "START SERVER $RunBot")) {
-        try {
-            Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$RunBot`"") | Out-Null
-        } catch { Line 'FIX' "3/5 could not start the bot server: $($_.Exception.Message)" }
+    # day-deadman 2026-12-08: a frozen server still LISTENING on the port, or an old supervisor holding run_bot.ps1's mutex, made the
+    # new run_bot.ps1 exit silently while this said "starting". Cleared first (flat only, python / PowerShell only; exit 1 = refused)
+    $cleared = $true
+    if (-not $env:LE_BB_T_LOG) {
+        & $Python -X utf8 $Helper --clear-frozen
+        $cleared = ($LASTEXITCODE -eq 0)
     }
-    Line 'OK' '3/5 starting the bot server (hidden window, log in logs\server-YYYYMMDD.log)'
-    & $Python -X utf8 $Helper --wait-server 120
+    if (-not $cleared) {
+        Line 'FIX' '3/5 the bot server was NOT started (the line above says why); nothing was armed or stopped'
+    } else {
+        if (-not (TLog "START SERVER $RunBot")) {
+            try {
+                Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$RunBot`"") | Out-Null
+            } catch { Line 'FIX' "3/5 could not start the bot server: $($_.Exception.Message)" }
+        }
+        Line '..' '3/5 starting the bot server (hidden window, log in logs\server-YYYYMMDD.log): waiting for it to answer'
+        & $Python -X utf8 $Helper --wait-server 120
+        if ($LASTEXITCODE -ne 0) { Line 'FIX' '3/5 the bot server did NOT come back: double-click STOP_BOT.bat, then BOTS_BACK.bat again; still not: send Claude logs\server-YYYYMMDD.log' }
+    }
 }
 if ($NoResume) {
     Line 'SKIP' '    no paper start resumed (tools\bat\GO_LIVE_EVAL.bat: START BOT comes next, where you type the live phrase yourself)'

@@ -51,11 +51,23 @@ now runs `engine/deadman.py` after every report run:
 | Seen | Done |
 |---|---|
 | The server does not answer (`/api/health/alive`, 2 tries) on 2 report runs in a row, at least 4 min apart | the checks below |
-| `data/autostart.json` missing, `logs/supervisor.stop` there, STOP_BOT's marker `logs/stop_bot.json` (or the supervisor's own "stop" line) newer than its last start | nothing, no line (a STOP stays stopped; `-KeepAutostart`, i.e. UPDATE / START's restart, holds 1 h) |
+| `data/autostart.json` missing, `logs/supervisor.stop` there, STOP_BOT's marker `logs/stop_bot.json` (or the supervisor's own "stop" line) newer than its last start, or the PC restarted since that start | nothing, no line (a STOP stays stopped; `-KeepAutostart`, i.e. UPDATE / START's restart, holds 1 h; after a reboot the logon / unlock task LiquidityEngine decides) |
 | A trade may be open on ANY account (`autoupdate.files_flat_reason`, as hang_guard) | nothing; ONE phone line "NOT restarted"; retried every 15 min once flat |
+| No live supervisor, but a `server.py` of this folder still runs off the port | nothing (never a second bot); ONE line |
 | No live supervisor (`logs/supervisor.pid` gone / dead / another program) | a hung python on the port is killed first, then `scripts/run_bot.ps1` is started hidden (the same start as START BOT / BOTS_BACK). The server's auto-resume then follows your existing opt-in: a paper / Sim bot comes back, a real eval only with `--enable-auto-resume`. Nothing here arms, types a phrase or places an order; run_bot.ps1 refuses a second copy (mutex + port) |
 | A live supervisor, no hang guard running | a python holding the port that does not answer: killed (the supervisor restarts it); a server child that never opened the port in 5 min: killed; a supervisor with no server and a log silent 10 min (stuck): restarted; a crash-at-start loop: reported only |
 | A running hang guard / anything it cannot read (psutil) | left alone |
+| Run by the server's own report keeper (`--by keeper`, a child in the server's tree) or a dry run | never runs |
+
+**BOTS_BACK / GO_LIVE_EVAL / START (same day):** the owner ran BOTS_BACK + GO_LIVE_EVAL and the bot still did not come back:
+a frozen python server still LISTENED on port 8766 and/or an old supervisor held run_bot.ps1's mutex, so the new run_bot.ps1
+exited silently while BOTS_BACK said "starting". Now `tools/bots_back.py --clear-frozen` (BOTS_BACK step 3) and
+`engine/go.start_server` (START BOT, GO_LIVE_EVAL part 2) call `engine/deadman.clear_frozen` first: when neither health route
+answers and every account is flat, the run_bot.ps1 PowerShells, the python on the port and any server.py of this folder are
+stopped (never one younger than 3 min, never another program, `data/autostart.json` kept = STOP_BOT -KeepAutostart), then the
+start goes on. A trade that may be open / another program on the port / a process it cannot read = a `[FIX]` line and no start;
+a server that still does not answer after the 2-minute wait = a `[FIX]` line (never a false OK). The dead-man finds a supervisor
+by its command line too (no pid file), so it never starts beside one that still holds the mutex.
 
 Limits: at most 3 actions in 2 h (hang_guard's kills count) and 5 a day, then ONE line "down again: NOT restarted". One phone
 line per action (alert_bus, else ntfy). Off: `LE_DEADMAN=0`. State `data/deadman.json`, log `logs/deadman.log` (gitignored).

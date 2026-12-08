@@ -3546,8 +3546,9 @@ def main(argv=None) -> int:
             pass
     try:
         rec = run_once(work=a.work, dry=a.dry_run, port=a.port)
-        if not a.dry_run:              # day-deadman 2026-12-08: the server stays down -> brought back from here (engine/deadman.py,
-            try:                       # flat only, autostart + no STOP, no live supervisor; LE_DEADMAN=0 = off)
+        if not a.dry_run and a.by != "keeper":   # day-deadman 2026-12-08: the server stays down -> brought back from here
+            try:                       # (engine/deadman.py: flat only, autostart + no STOP; LE_DEADMAN=0 = off). Never from the
+                                       # server's own report keeper: that child lives in the server's process tree
                 from engine import deadman as _dm
                 _dm.maybe_run(server_up=bool(rec.get("server")) or None, say=None if a.quiet else print)
             except Exception:  # noqa: BLE001
