@@ -1,0 +1,100 @@
+/* PROMETHEUS (omega/prometheus.html): the central brain. Page styles only; the shared look is kit.css. */
+.pm .o-top { position: relative; z-index: 4; }
+/* the stage: full bleed from the very top of the page, so the 3D brain sits on the painted one */
+.pm-stage { position: relative; z-index: 2; margin: calc(-1 * (var(--safe-t) + 10px + 44px)) calc(-1 * var(--gut)) 0; height: var(--pm-h, 470px); }
+.pm-hero { position: absolute; left: var(--gut); right: var(--gut); top: calc(var(--safe-t) + 54px); padding: 4px 2px 0; z-index: 3; pointer-events: none; }
+.pm-hero .o-sub { max-width: 22em; font-size: 13.5px; }
+.pm-gl { position: absolute; inset: 0; z-index: 1; }
+.pm-gl canvas.pm-gl { width: 100%; height: 100%; display: block; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.pm-stage.free .pm-gl canvas.pm-gl { touch-action: none; }
+.pm-flabel { z-index: 3; pointer-events: none; transition: opacity .25s; transform: translate(-50%, calc(-100% - 16px)); max-width: 62vw; }
+.pm-flabel b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pm-tools { position: absolute; left: var(--gut); right: var(--gut); bottom: 8px; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none; }
+.pm-hint { font-size: 11px; letter-spacing: .04em; color: var(--text2); text-shadow: 0 1px 3px #000; }
+.pm-free { pointer-events: auto; min-height: 36px; padding: 0 12px; border-radius: 18px; font-size: 12px; color: var(--text2); background: rgba(7,6,11,.55);
+  box-shadow: inset 0 0 0 1px rgba(241,193,75,.18); }
+.pm-free[aria-pressed='true'] { color: var(--gold-hi); box-shadow: inset 0 0 0 1px rgba(241,193,75,.5); }
+.pm-free::before { content: ''; position: absolute; inset: -6px; }
+.pm-free { position: relative; }
+
+/* the painted brain under the 3D one: dimmed so the crystal leads (removed when the 2D fallback uses the painting itself) */
+.pm-veil { position: absolute; left: 0; top: 0; width: 100%; height: 118%; transform: translate3d(0, calc(var(--py, 0) * -1px), 0) scale(1.02); pointer-events: none; }
+
+/* the 2D fallback: the painting + tappable lights */
+.pm-hot { position: absolute; inset: 0; z-index: 2; }
+.pm-hot button { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; display: grid; place-items: center; }
+.pm-hot button i { width: 12px; height: 12px; border-radius: 50%; background: var(--text3); box-shadow: 0 0 0 2px rgba(7,6,11,.6); }
+.pm-hot button[data-st='live'] i { background: var(--gold-hi); box-shadow: 0 0 12px 3px rgba(157,89,238,.8), 0 0 0 2px rgba(7,6,11,.5); }
+.pm-hot button[data-st='alert'] i { background: var(--red); box-shadow: 0 0 12px 3px rgba(242,106,121,.8); }
+.pm-hot button[data-st='aging'] i { background: var(--gold); }
+.pm-hot button[data-st='stale'] i { background: #8a6b72; }
+.pm-hot button[aria-pressed='true'] i { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+
+/* HUD */
+.pm-hud { position: relative; z-index: 2; margin-top: 4px; }
+html[data-mode='terminal'] .pm-hud { margin-top: 6px; }
+.pm-hud .o-stat b { font-size: 19px; }
+
+/* the focus card: the selected region in one glance */
+.pm-card { padding: 14px 14px 12px; }
+.pm-card-top { display: flex; align-items: center; gap: 10px; }
+.pm-card-name { flex: 1; min-width: 0; }
+.pm-card-name b { display: block; font: 600 15px/1.2 var(--f-display); letter-spacing: .06em; text-transform: uppercase; color: var(--gold-hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pm-card-name small { display: block; font-size: 12px; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pm-card-val { margin: 10px 0 2px; font-size: 26px; font-weight: 650; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.pm-card-line { margin: 0; color: var(--text2); font-size: 13.5px; line-height: 1.38; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pm-card-act { display: flex; gap: 8px; margin-top: 12px; }
+.pm-card-act .o-btn { flex: 1; }
+.pm-step { width: 44px; height: 44px; border-radius: 22px; font-size: 22px; color: var(--gold-hi); background: rgba(241,193,75,.07); box-shadow: inset 0 0 0 1px var(--hair2); }
+
+/* state dots (shared by the card, the list, the legend) */
+.pm-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--text3); }
+.pm-dot[data-st='live'] { background: var(--gold-hi); box-shadow: 0 0 10px 2px rgba(157,89,238,.85); }
+.pm-dot[data-st='alert'] { background: var(--red); box-shadow: 0 0 10px 2px rgba(242,106,121,.7); }
+.pm-dot[data-st='aging'] { background: var(--gold); }
+.pm-dot[data-st='stale'] { background: #8a6b72; }
+.pm-dot[data-st='waiting'] { background: transparent; box-shadow: inset 0 0 0 1.5px var(--text3); }
+.pm-fibre { display: inline-block; width: 22px; height: 2px; border-radius: 1px; background: rgba(157,89,238,.35); vertical-align: middle; margin-right: 2px; }
+.pm-fibre.on { background: linear-gradient(90deg, rgba(255,227,154,0), var(--gold-hi), rgba(255,227,154,0)); box-shadow: 0 0 6px rgba(241,193,75,.7); }
+
+/* the region list */
+.pm-list .o-row { cursor: pointer; }
+.pm-list .o-row .t div { font-weight: 600; }
+.pm-list .o-row b { font-size: 13.5px; max-width: 34%; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+.pm-list .o-row[aria-current='true'] { background: linear-gradient(90deg, rgba(241,193,75,.10), rgba(16,12,23,.62) 60%); }
+.pm-list .num { flex: none; width: 18px; font-size: 11px; color: var(--text3); font-variant-numeric: tabular-nums; }
+
+/* the legend */
+.pm-legend ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.pm-legend li { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text2); }
+.pm-legend li b { color: var(--text); font-weight: 600; }
+.pm-legend li > span:last-child { flex: 1; min-width: 0; }
+.pm-paths th:nth-child(1) { width: 44%; } .pm-paths th:nth-child(3) { width: 22%; }
+
+/* Terminal: the region table */
+.pm-table-wrap { border-radius: var(--r-s); overflow: hidden; background: var(--bg2); }
+.pm-table { width: 100%; border-collapse: collapse; font-size: 12.5px; table-layout: fixed; }
+.pm-table th { text-align: left; font-weight: 600; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); padding: 9px 8px; background: var(--bg3); }
+.pm-table th:nth-child(1) { width: 34%; } .pm-table th:nth-child(3) { width: 30%; }
+.pm-table td { padding: 9px 8px; vertical-align: top; border-top: 1px solid var(--hair); overflow-wrap: anywhere; }
+.pm-table tr { cursor: pointer; }
+.pm-table td small { display: block; color: var(--text3); font-size: 11px; }
+.pm-table td .pm-dot { display: inline-block; margin-right: 6px; vertical-align: 0; width: 8px; height: 8px; }
+
+/* the dossier sheet */
+.pm-sh .o-kv { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+.pm-sh .o-kv dd { overflow-wrap: anywhere; }
+.pm-sh h3 { margin: 18px 0 6px; font: 600 11.5px/1.2 var(--f-ui); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.pm-sh ul { margin: 0; padding-left: 18px; color: var(--text2); font-size: 13px; }
+.pm-sh li { margin: 3px 0; }
+.pm-sh .lead { margin: 6px 0 0; color: var(--text2); font-size: 13px; }
+.pm-sh .big { margin: 12px 0 2px; font-size: 24px; font-weight: 650; }
+.pm-sh .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.pm-sh .thought { padding: 9px 11px; border-radius: 12px; background: rgba(157,89,238,.08); margin: 6px 0; font-size: 13px; color: var(--text); }
+.pm-sh .thought b { display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--violet-hi); margin-bottom: 2px; }
+.pm-sh .path { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text2); margin: 4px 0; }
+
+@media (max-height: 700px) { .pm-hero .o-sub { display: none; } }
+html.oly-lite .pm-flabel, html.oly-off .pm-flabel { transition: none; }
+
+.o-sheet h2 { padding-right: 46px; }

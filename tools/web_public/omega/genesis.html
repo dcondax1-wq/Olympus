@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" data-ag-nonav>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060B">
+<meta name="robots" content="noindex">
+<title>Genesis · Olympus</title>
+<script src="../olympus/perf.js?v=p3"></script>
+<link rel="preload" as="image" imagesrcset="art/bg-genesis-430.webp 430w, art/bg-genesis-860.webp 860w" imagesizes="100vw" fetchpriority="high">
+<link rel="stylesheet" href="kit.css?v=1">
+<link rel="stylesheet" href="genesis.css?v=1">
+</head>
+<body>
+<main class="o-page gx">
+  <header class="o-hero">
+    <div class="o-eyebrow">Intelligence · discovery lab</div>
+    <h1 class="o-title">Genesis</h1>
+    <p class="o-sub">Every experiment on file, as an object you can open: what it asked, what it found, how far the proof went.</p>
+  </header>
+
+  <section aria-live="polite">
+    <div class="o-stats c3">
+      <div class="o-stat"><span>Experiments</span><b id="cAll">—</b><i id="cAllI">waiting for data</i></div>
+      <div class="o-stat"><span>Atomic tests</span><b id="cAtom">—</b><i id="cAtomI">waiting for data</i></div>
+      <div class="o-stat"><span>Live now</span><b id="cLive">—</b><i id="cLiveI">verified, trading</i></div>
+    </div>
+  </section>
+
+  <section class="o-sec">
+    <h2 class="o-h">The discovery map</h2>
+    <div class="gx-map o-glass" id="mapBox">
+      <div class="gx-terrain o-imm" aria-hidden="true"><img src="art/sq-terrain-512.webp" alt="" decoding="async" loading="lazy"></div>
+      <svg class="gx-svg" id="map" viewBox="0 0 400 400" role="img" aria-label="Research questions grouped by program"></svg>
+      <div class="gx-pick" id="pick" hidden></div>
+    </div>
+    <div class="gx-legend">
+      <span><i class="gx-k live"></i>live / validated</span><span><i class="gx-k lead"></i>lead</span><span><i class="gx-k decide"></i>your yes / no</span>
+      <span><i class="gx-k rejected"></i>rejected</span><span><i class="gx-k inc"></i>inconclusive</span><span><i class="gx-k new"></i>dated in the last 14 days</span>
+    </div>
+    <p class="o-note"><span id="mapNote"></span> Tap a dot to open it; tap a program name to list only that program. Positions are a layout, not a measurement.</p>
+  </section>
+
+  <section class="o-sec">
+    <h2 class="o-h">Experiments <small id="listNote"></small></h2>
+    <div class="gx-chips" id="chips" role="group" aria-label="Filter by status"></div>
+    <div class="gx-prog" id="progPill" hidden></div>
+    <div class="o-rows gx-list o-imm" id="list"></div>
+    <div class="gx-table-wrap o-term"><table class="gx-table" id="table"><thead><tr><th>Experiment</th><th>Program</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+    <button class="o-btn gx-more" id="more" hidden>Show more</button>
+  </section>
+
+  <section class="o-sec">
+    <h2 class="o-h">How a result becomes real</h2>
+    <div class="o-glass pad gx-rule">
+      <ol>
+        <li><b>Hypothesis</b> · one plain question, written before the test.</li>
+        <li><b>Discovery</b> · picked on one stretch of NQ futures history (2026 Jan-Jun for LIT).</li>
+        <li><b>Check</b> · the same rule on data it never saw (2026 Jul onward, and 2021-25), costs in.</li>
+        <li><b>Verdict</b> · validated only when every check agrees; otherwise rejected or inconclusive.</li>
+      </ol>
+      <p class="o-note" id="ruleNote">Nothing on this page changes a bot. A live change needs the owner's yes and both checks.</p>
+    </div>
+  </section>
+
+  <section class="o-sec">
+    <div class="o-rows">
+      <a class="o-row" href="prometheus.html"><div class="t"><div>Prometheus</div><small>The central brain: which parts are fresh</small></div><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="o-row" href="reactor.html"><div class="t"><div>Reactor</div><small>The jobs that run the research, and when they last ran</small></div><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="o-row" href="../clio/"><div class="t"><div>Clio write-ups</div><small>Every study in plain words</small></div><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+  </section>
+</main>
+<script type="module" src="genesis.js?v=1"></script>
+</body>
+</html>
