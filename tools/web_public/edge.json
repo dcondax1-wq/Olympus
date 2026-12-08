@@ -2,12 +2,12 @@
  "v": 1,
  "kind": "le-edge",
  "src": "tools/edge_health.py",
- "built": "2026-12-03T23:36:23+00:00",
+ "built": "2026-12-08T02:20:51+00:00",
  "eh": {
-  "d": "2026-12-03",
+  "d": "2026-12-07",
   "z": [
    "A",
-   2.3,
+   2.7,
    3.9
   ],
   "a": [
@@ -16,19 +16,19 @@
    2.8,
    "2026-12-03"
   ],
-  "t": 1796340983
+  "t": 1796696451
  },
  "bots": {
   "lit": {
    "name": "Zlarior",
    "sessions": 40,
-   "to": "2026-12-03",
-   "n": 14,
-   "tpw": 1.75,
-   "win": 42.9,
-   "pf": 2.27,
-   "pf_r": 1.58,
-   "usd_month": 1215,
+   "to": "2026-12-07",
+   "n": 12,
+   "tpw": 1.5,
+   "win": 41.7,
+   "pf": 2.69,
+   "pf_r": 1.48,
+   "usd_month": 1247,
    "light": "AMBER",
    "basis": "backtest of the live settings on the newest bars (LIT size rule)"
   },
