@@ -5,7 +5,7 @@
 // home.json hub.biz.payouts: the published first-payout rule per plan (buffer, minimum request, need_min) for the funded accounts.
 // The Rapid EOD 50K #3 slot was not bought (owner 12-07 21:50 ET): never shown.
 import { boot, getJSON, fmt, fresh, esc, tsec } from './kit.js';
-import { etTime, evidence, waiting, hiddenSlot, onTap, clean, cents, WAIT } from './vlib.js';
+import { etTime, evidence, waiting, hiddenSlot, onTap, clean, cents, hud, WAIT } from './vlib.js';
 
 const $ = (s) => document.querySelector(s);
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -17,30 +17,9 @@ boot({ art: 'bg-midas', nav: 'more', back: 'gateway.html', backLabel: 'More', mo
   glows: [[50, 9, 230, 'g'], [42, 43, 150, 'g', 2], [5, 42, 120, 'v', 1], [95, 42, 120, 'v', 3.5]] });
 
 // ------------------------------------------------------------------ the HUD label glued to the vault opening (Immersive only)
-const ART_W = 860, ART_H = 1859, OPENING = [363, 600], DOOR_BOTTOM = 948;
-function artScale() { const W = innerWidth, H = innerHeight; return { s: Math.max(W / ART_W, (H * 1.18) / ART_H), W }; }
-let hud = null;
-function placeHud() {
-  const { s, W } = artScale();
-  const sp = $('.mv-door');
-  if (sp) { const top = sp.getBoundingClientRect().top + scrollY; sp.style.height = Math.max(110, Math.round(DOOR_BOTTOM * s - top - 26)) + 'px'; }
-  if (!hud) return;
-  const x = (W - ART_W * s) / 2 + OPENING[0] * s, y = OPENING[1] * s;
-  hud.style.left = Math.max(70, Math.min(W - 70, x)) + 'px'; hud.style.top = y + 'px';
-}
-function mountHud(text) {
-  if (!hud) {
-    const layer = document.createElement('div'); layer.className = 'mv-hud o-imm'; layer.setAttribute('aria-hidden', 'true');
-    hud = document.createElement('div'); hud.className = 'o-label mv-hudl'; layer.appendChild(hud);
-    const sc = document.querySelector('.o-scene'); (sc && sc.nextSibling ? document.body.insertBefore(layer, sc.nextSibling) : document.body.prepend(layer));
-    let tick = false;
-    addEventListener('scroll', () => { if (tick) return; tick = true; requestAnimationFrame(() => { tick = false; layer.style.transform = `translate3d(0,${-Math.min(260, scrollY * 0.28)}px,0)`; }); }, { passive: true });
-  }
-  hud.innerHTML = `<span>Paid to you</span><b>${esc(text)}</b>`;
-  placeHud();
-}
-addEventListener('resize', placeHud);
-placeHud();
+const HUD = hud({ w: 860, h: 1859, spacer: $('.mv-door'), bottom: 900, labels: [{ x: 363, y: 600, html: '<span>Paid to you</span><b>…</b>', cls: 'mv-hudl' }] });
+const mountHud = (text) => HUD.set(0, `<span>Paid to you</span><b>${esc(text)}</b>`);
+const placeHud = () => HUD.place();
 
 // ------------------------------------------------------------------ render
 function setVal(el, v, opt) {

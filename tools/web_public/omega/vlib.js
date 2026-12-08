@@ -63,3 +63,75 @@ export function cents(v, signed) {
   const s = a.toLocaleString('en-US', { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 });
   return (x < 0 && a > 0 ? '−' : signed && x > 0 ? '+' : '') + '$' + s;
 }
+
+/** HUD labels glued to points of the scene's painting (Immersive only). The painting is drawn by kit.scene: width 100%, height 118% of the
+ *  viewport, object-fit cover, centred, top-aligned, moving up at 0.28 x the scroll (max 260 px); this layer follows the same rule.
+ *  o = { w, h (the art's pixel size), labels: [{ x, y, html, tap?, cls? }], spacer?: el, bottom?: art y the spacer should reach }
+ *  -> { set(i, html), place() }. The spacer is the empty band of the page that lets the painting show (pointer-events pass through). */
+export function hud(o) {
+  const layer = document.createElement('div');
+  layer.className = 'v-hud o-imm';
+  const sc = document.querySelector('.o-scene');
+  if (sc && sc.parentNode) sc.parentNode.insertBefore(layer, sc.nextSibling); else document.body.prepend(layer);
+  const els = o.labels.map((l) => {
+    const d = document.createElement(l.tap ? 'button' : 'div');
+    d.className = 'o-label v-hudl' + (l.cls ? ' ' + l.cls : '');
+    if (l.tap) { d.type = 'button'; d.addEventListener('click', l.tap); } else d.setAttribute('aria-hidden', 'true');
+    d.innerHTML = l.html || '';
+    layer.appendChild(d);
+    return d;
+  });
+  function place() {
+    const W = innerWidth, H = innerHeight, s = Math.max(W / o.w, (H * 1.18) / o.h), ox = (W - o.w * s) / 2;
+    els.forEach((d, i) => {
+      const l = o.labels[i], hw = Math.min(W / 2 - 8, (d.offsetWidth || 120) / 2 + 6);
+      d.style.left = Math.max(hw, Math.min(W - hw, ox + l.x * s)) + 'px';
+      d.style.top = l.y * s + 'px';
+    });
+    if (o.spacer && o.bottom) {
+      const top = o.spacer.getBoundingClientRect().top + scrollY;
+      o.spacer.style.height = Math.max(90, Math.round(o.bottom * s - top)) + 'px';
+    }
+  }
+  let tick = false;
+  addEventListener('scroll', () => {
+    if (tick) return; tick = true;
+    requestAnimationFrame(() => {
+      tick = false;
+      layer.style.transform = `translate3d(0,${-Math.min(260, scrollY * 0.28)}px,0)`;
+      // the labels belong to the painting's open band: they fade as the page's glass slides over them (never read through a card)
+      const band = o.spacer ? o.spacer.offsetHeight : 300, op = Math.max(0, Math.min(1, 1 - scrollY / Math.max(140, band * 0.45)));
+      layer.style.opacity = op.toFixed(2); layer.style.visibility = op < 0.02 ? 'hidden' : '';
+    });
+  }, { passive: true });
+  addEventListener('resize', place);
+  place();
+  return { set(i, html) { if (els[i]) { els[i].innerHTML = html; place(); } }, place, els };
+}
+
+/** the time left until epoch-seconds t, in short words: "2 d 5 h", "3 h 12 min", "12 min", "now" */
+export function until(t) {
+  const s = Math.round(t - Date.now() / 1000);
+  if (!Number.isFinite(s)) return '';
+  if (s <= 0) return 'now';
+  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+  return d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${Math.max(1, m)} min`;
+}
+
+/** an ET wall time ('YYYY-MM-DD', 'HH:MM') -> epoch seconds (DST-correct: tries -05:00 and -04:00, keeps the one New York agrees with) */
+export function etEpoch(day, hm) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day || ''))) return null;
+  const t = /^\d{1,2}:\d{2}$/.test(String(hm || '')) ? String(hm).padStart(5, '0') : '00:00';
+  for (const off of ['-05:00', '-04:00']) {
+    const ms = Date.parse(`${day}T${t}:00${off}`);
+    if (!Number.isFinite(ms)) continue;
+    try {
+      const f = new Date(ms).toLocaleString('en-GB', { timeZone: TZ, hour12: false, hour: '2-digit', minute: '2-digit' });
+      if (f.replace(/^24/, '00') === t) return ms / 1000;
+    } catch (e) { return ms / 1000; }
+  }
+  return Date.parse(`${day}T${t}:00-05:00`) / 1000;
+}
+
+/** true for the hidden paper bot's id / name (never shown) */
+export const hiddenBot = (s) => new RegExp('\\b' + ['bl', 'itz'].join('') + '\\b', 'i').test(String(s || ''));

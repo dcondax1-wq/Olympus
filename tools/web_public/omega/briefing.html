@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" data-ag-nonav>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060B">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<title>Zenith · morning briefing</title>
+<meta name="description" content="The morning briefing: accounts, market, money, system, trades, research, calendar, open questions, priorities. Built only from published files.">
+<!-- ZENITH morning briefing (Omega, helper VAULT, 2026-12-08, directive §65). Read only. Every section names its file and time and opens an
+     evidence sheet; an empty section says so and is never filled. Sources: home.json + the PC status post (olympus/truth.js), nq/brief.json,
+     edge.json, money/truth.json, nq/updates.json, trading/trades.json, clio/hub.json, nq/econ_calendar.json, olympus/sla.json, omega/data/backlog.json. -->
+<script src="../olympus/perf.js?v=p3"></script>
+<link rel="preload" as="image" href="art/bg-pantheon-860.webp" media="(min-resolution: 2.3dppx), (min-width: 901px)">
+<link rel="preload" as="image" href="art/bg-pantheon-430.webp" media="(max-resolution: 2.29dppx) and (max-width: 900px)">
+<link rel="stylesheet" href="kit.css?v=1">
+<link rel="stylesheet" href="vault.css?v=1">
+<link rel="stylesheet" href="briefing.css?v=1">
+</head>
+<body>
+<main class="o-page v-thru" id="app">
+  <header class="o-hero">
+    <div class="o-eyebrow" id="day">Zenith · morning briefing</div>
+    <h1 class="o-title">The Briefing</h1>
+    <p class="o-sub">Only what the published files say. Tap any part for its evidence.</p>
+  </header>
+
+  <div class="v-band bz-band o-imm" aria-hidden="true"></div>
+
+  <section class="o-sec" aria-labelledby="sumH">
+    <div class="o-glass bz-lead" id="lead">
+      <h2 id="sumH" class="bz-lh">In one line</h2>
+      <p class="bz-line" id="leadLine">loading</p>
+      <div class="v-chips" id="leadChips"></div>
+    </div>
+  </section>
+
+  <div class="bz-list" id="list">
+    <section class="o-glass bz-s" id="s-acct" data-s="acct"><h2><span class="v-rn">I</span>Accounts</h2><div class="bz-b">loading</div></section>
+    <section class="o-glass bz-s" id="s-mkt" data-s="mkt"><h2><span class="v-rn">II</span>Market and session</h2><div class="bz-b">loading</div></section>
+    <section class="o-glass bz-s" id="s-money" data-s="money"><h2><span class="v-rn">III</span>Money</h2><div class="bz-b">loading</div></section>
+    <section class="o-glass bz-s" id="s-sys" data-s="sys"><h2><span class="v-rn">IV</span>System</h2><div class="bz-b">loading</div></section>
+    <section class="o-glass bz-s" id="s-trades" data-s="trades"><h2><span class="v-rn">V</span>Recent trades</h2><div class="bz-b">loading</div></section>
+    <section class="o-glass bz-s" id="s-res" data-s="res"><h2><span class="v-rn">VI</span>Research</h2><div class="bz-b">loading</div></section>
+    <section class="o-glass bz-s" id="s-cal" data-s="cal"><h2><span class="v-rn">VII</span>Coming up</h2><div class="bz-b">loading</div></section>
+    <section class="o-glass bz-s" id="s-unc" data-s="unc"><h2><span class="v-rn">VIII</span>Not sure yet</h2><div class="bz-b">loading</div></section>
+    <section class="o-glass bz-s" id="s-pri" data-s="pri"><h2><span class="v-rn">IX</span>Top priorities</h2><div class="bz-b">loading</div></section>
+  </div>
+
+  <p class="o-note">Read only: the briefing never changes what a bot does. Also: <a class="v-link" href="midas.html">Midas vault</a> · <a class="v-link" href="equinox.html">Equinox calendar</a> · <a class="v-link" href="athena.html">Athena archive</a></p>
+</main>
+<script type="module" src="briefing.js?v=1"></script>
+</body>
+</html>

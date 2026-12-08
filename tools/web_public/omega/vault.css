@@ -19,3 +19,12 @@ main[data-stale] .o-num, main[data-stale] .mv-big { filter: grayscale(1); opacit
 .v-src { display: block; margin-top: 6px; color: var(--text3); font-size: 11px; overflow-wrap: anywhere; }
 /* lite / off tiers: big blurs off (perf.js also strips backdrop-filter) */
 html.oly-lite .o-glass, html.oly-off .o-glass { background: rgba(16,12,23,.86); }
+/* HUD layer glued to the painting (vlib.hud): under the page, taps pass through the page's empty band */
+.v-hud { position: fixed; left: 0; top: 0; width: 100%; height: 0; z-index: 1; will-change: transform; }
+.v-hudl { position: absolute; animation: vHud 1s var(--ease) both .4s; text-align: left; }
+button.v-hudl { min-height: 44px; min-width: 44px; cursor: pointer; }
+.v-hudl b { color: var(--text); }
+@keyframes vHud { from { opacity: 0; transform: translate(-50%, -86%); } to { opacity: 1; transform: translate(-50%, -100%); } }
+.o-page.v-thru { pointer-events: none; }
+.o-page.v-thru > * { pointer-events: auto; }
+.o-page.v-thru > .v-band { pointer-events: none; }
