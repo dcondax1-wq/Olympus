@@ -227,7 +227,8 @@
     var ids = C.apps.filter(function (a) { return a.hub === H.id && /\/$/.test(a.path); }).map(function (a) { return a.id; }).concat(H.see || []);
     if (H.id === 'bots') ids.push('fates');
     if (H.id === 'research') ids.push('hephaestus', 'prometheus', 'archive');
-    var seen = {}; ids = ids.filter(function (id) { if (seen[id]) return false; seen[id] = 1; return true; });
+    var seen = { pillars: 1, brain: 1, warroom: 1, kalshi: 1 };   // these four have no jarvis.json status card (were 404s on every hub load; 2026-12-08)
+    ids = ids.filter(function (id) { if (seen[id]) return false; seen[id] = 1; return true; });
     S.cardsLeft = ids.length; if (!ids.length) { then(); return; }
     ids.forEach(function (id) {
       var a = C.byId(id); if (!a) { if (--S.cardsLeft === 0) then(); return; }
