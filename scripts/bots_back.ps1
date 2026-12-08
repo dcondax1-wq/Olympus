@@ -204,7 +204,7 @@ if ($wasUp) {
         }
         Line '..' '3/5 starting the bot server (hidden window, log in logs\server-YYYYMMDD.log): waiting for it to answer'
         & $Python -X utf8 $Helper --wait-server 120
-        if ($LASTEXITCODE -ne 0) { Line 'FIX' '3/5 the bot server did NOT come back: double-click STOP_BOT.bat, then BOTS_BACK.bat again; still not: send Claude logs\server-YYYYMMDD.log' }
+        if ($LASTEXITCODE -ne 0) { Line 'FIX' '3/5 the bot server did NOT come back: double-click STOP_BOT.bat, then tools\bat\BOTS_BACK.bat again; still not: send Claude logs\server-YYYYMMDD.log' }
     }
 }
 if ($NoResume) {

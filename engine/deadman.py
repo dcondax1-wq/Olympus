@@ -95,7 +95,8 @@ def _write_json(p, obj) -> None:
         os.makedirs(os.path.dirname(p), exist_ok=True)
         with open(p + ".tmp", "w", encoding="utf-8") as fh:
             json.dump(obj, fh)
-        os.replace(p + ".tmp", p)
+        from .fsutil import replace as _replace          # Windows / OneDrive locks: retries
+        _replace(p + ".tmp", p)
     except OSError:
         pass
 
