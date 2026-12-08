@@ -27,6 +27,25 @@
      Served from the PC (/site/, tools/bat/LIVE_LINK.bat) it also reads the bot's /api/site/live.json through ../pc_feed.js, every minute. -->
 <style>html, body { background: var(--oly-th-n3, #14110e); color: var(--oly-th-n37, #f3ece0); margin: 0; }</style>
 <script src="../olympus/asof.js?v=1" defer></script><script src="../olympus/perf.js?v=p3"></script><!-- PERF (day-olyperf): window.OlyPerf tier full / lite / off, first -->
+<script>/* OMEGA HOME (night-omega-home 2026-12-08; owner: the cinematic HQ home is the default = Immersive, today's home stays whole as Terminal).
+   The mode: ?mode=terminal|immersive (remembered), else localStorage 'omega.mode' (the Omega kit's key, one switch for every Omega page), else
+   Immersive. Immersive = gate/omega-home.css + .js on the Omega kit, today's home kept in the page but not shown and its decorative FX not
+   loaded; Terminal = today's home exactly as before. A switch reloads the page. */
+(function () { var d = document, r = d.documentElement, m = null, ls = null;
+  try { m = new URLSearchParams(location.search).get('mode'); } catch (e) { m = null; }
+  try { ls = window.localStorage; } catch (e) { ls = null; }
+  if (m === 'terminal' || m === 'immersive') { try { ls.setItem('omega.mode', m); } catch (e) { /* private mode: this visit only */ } }
+  else { try { m = ls.getItem('omega.mode'); } catch (e) { m = null; } }
+  var imm = m !== 'terminal'; window.OMEGA_IMM = imm; r.setAttribute('data-mode', imm ? 'immersive' : 'terminal');
+  if (!imm) return;
+  r.className += ' hx-imm'; r.setAttribute('data-ag-nonav', '');   /* the Omega nav is the one nav (no gate-nav / Me button injected) */
+  var b = /\/gate\/(index\.html)?$/.test(location.pathname || '') ? '../' : '', w = (window.innerWidth || 400) * (window.devicePixelRatio || 1) > 900 ? 860 : 430;
+  var i = d.createElement('link'); i.rel = 'preload'; i.as = 'image'; i.setAttribute('fetchpriority', 'high'); i.href = b + 'omega/art/bg-hq-' + w + '.webp'; d.head.appendChild(i);   /* the HQ painting first */
+})();</script>
+<style>html.hx-imm #gate, html.hx-imm .g-amb, html.hx-imm #gaTabs, html.hx-imm .hx-switch { display: none !important; } html:not(.hx-imm) #hx { display: none !important; }
+  .hx-switch { position: absolute; z-index: 6; left: 2px; top: 74px; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 6px; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .hx-switch span { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 13px; background: rgba(7, 6, 11, .62); box-shadow: inset 0 0 0 1px rgba(241, 193, 75, .35); color: #FFE39A; font: 600 11px/1 -apple-system, system-ui, sans-serif; letter-spacing: .04em; white-space: nowrap; }
+  .hx-switch span::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #C29BFF; box-shadow: 0 0 8px rgba(194, 155, 255, .8); }</style>
 <script>/* the OLYMPUS look from the first frame (olympus/themes.js FIRST PAINT: the look this page gets, from the engine's copy) */
 (function (P, W) { try {
   var d = document.documentElement, ls = window.localStorage, g = ls.getItem('olympus.theme') || 'agora', m = JSON.parse(ls.getItem('olympus.themeMix') || 'null'), on = [], k;
@@ -57,7 +76,7 @@
   var x = d.createElement('link'); x.rel = 'stylesheet'; x.setAttribute('blocking', 'render'); x.href = b + 'olympus/home-fx.css?v=x2'; h.appendChild(x);
   var nf = d.createElement('link'); nf.rel = 'stylesheet'; nf.setAttribute('blocking', 'render'); nf.href = b + 'hub/navfx.css?v=5'; h.appendChild(nf); d.documentElement.className += ' nfx';
   var ga = d.createElement('link'); ga.rel = 'stylesheet'; ga.setAttribute('blocking', 'render'); ga.href = b + 'gate/art.css?v=2'; h.appendChild(ga); if (d.documentElement.getAttribute('data-oly-scheme') !== 'light') { d.documentElement.className += ' g-art'; d.documentElement.setAttribute('data-temple3d', 'art'); }   /* day-art 2026-12-07 (owner: "looks like play-doh"): the painted look of the mockups, last layer */
-  var gi = d.createElement('link'); gi.rel = 'preload'; gi.as = 'image'; gi.setAttribute('fetchpriority', 'high'); gi.href = b + 'olympus/art/home_hero.webp'; h.appendChild(gi);   /* day-art: the hero painting, first */   /* NAV FX 2026-11-20: navy + cyan / blue / violet, no gold, from the first frame (no colour flash) */
+  var gi = d.createElement('link'); gi.rel = 'preload'; gi.as = 'image'; gi.setAttribute('fetchpriority', 'high'); gi.href = b + 'olympus/art/home_hero.webp'; if (!window.OMEGA_IMM) h.appendChild(gi);   /* day-art: the hero painting, first */   /* NAV FX 2026-11-20: navy + cyan / blue / violet, no gold, from the first frame (no colour flash) */
   var ag = d.createElement('link'); ag.rel = 'stylesheet'; ag.href = b + 'age.css?v=2'; h.appendChild(ag);   /* olympus2: the shared data-age chip */   /* night-effects: the living home (hero, glass doors, intro) */
   try { if (localStorage.getItem('oly.homefx') !== 'off') {   /* olympus2: the intro plays once per New York day ('oly.homefx.day'), never on a repeat visit that day */
     var dk = ''; try { dk = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()); } catch (e2) { dk = new Date().toDateString(); }
@@ -66,15 +85,74 @@
     if (!again) localStorage.setItem('oly.homefx.day', dk);
   } } catch (e) { /* private mode: plain */ }
   var i = d.createElement('link'); i.rel = 'icon'; i.href = b + 'gate/icon.svg'; h.appendChild(i);
-  ['olympus/themes.js?v=o11', 'pc_feed.js?v=n14', 'olympus/gate-catalog.js?v=nv19', 'olympus/hub-status.js?v=h11', 'age.js?v=1', 'business/payoutcoach.js?v=4', 'gate/gate.js?v=g31', 'olympus/home-fx.js?v=x5', 'olympus/a11y.js'].forEach(function (src) { var s = d.createElement('script'); s.src = b + src; s.async = false; h.appendChild(s); });
+  ['olympus/themes.js?v=o11', 'pc_feed.js?v=n14', 'olympus/gate-catalog.js?v=nv19', 'olympus/hub-status.js?v=h11', 'age.js?v=1', 'business/payoutcoach.js?v=4', 'gate/gate.js?v=g31', 'olympus/home-fx.js?v=x5', 'olympus/a11y.js'].forEach(function (src) { if (window.OMEGA_IMM && /home-fx\.js/.test(src)) return; var s = d.createElement('script'); s.src = b + src; s.async = false; h.appendChild(s); });
 })();</script>
 <script>/* SUPERCORE (day-supercore, olympus/supercore.js): the opening film, once per New York day (html.hfx-intro) or ?intro=1; a black cover from the first frame, gone in 2.5 s if the film never comes */(function(){try{var d=document,r=d.documentElement,q=location.search,f=/[?&]intro=1(&|$)/.test(q),L=window.localStorage,j=String(L.getItem('jfx')||'').replace(/"/g,'');if(/[?&]intro=0(&|$)/.test(q)||!(f||/(^| )hfx-intro( |$)/.test(r.className))||(navigator.webdriver&&!f)||j==='low'||j==='off'||L.getItem('oly.intro')==='off'||L.getItem('oly.homefx')==='off'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;var c=d.createElement('style');c.textContent='html.sc-on::after{content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:#000}';d.head.appendChild(c);r.className+=' sc-on';var s=d.createElement('script');s.src=(window.GATE_BASE||'')+'olympus/supercore.js?v=2';d.head.appendChild(s);setTimeout(function(){if(!window.__olySupercore)r.classList.remove('sc-on');},2500);}catch(e){}})();</script>
 <script>(function () {   /* the Launch card + first-day checklist (gate/launch.js, docs/LAUNCH_DAY.md): only when the PC serves the site (/site/) */
   if (!/^\/site\//.test(location.pathname || '')) return;
   var d = document, s = d.createElement('script'); s.src = (window.GATE_BASE || '') + 'gate/launch.js?v=l2'; s.async = false; (d.head || d.documentElement).appendChild(s);
 })();</script>
+<script>(function () { if (!window.OMEGA_IMM) return;   /* OMEGA HOME: the kit + the Immersive look, after today's sheets (they stay for the A to Z sheet) */
+  var d = document, b = window.GATE_BASE || '';
+  ['omega/kit.css?v=1', 'gate/omega-home.css?v=1'].forEach(function (u) { var l = d.createElement('link'); l.rel = 'stylesheet'; l.setAttribute('blocking', 'render'); l.href = b + u; d.head.appendChild(l); });
+})();</script>
 </head>
 <body>
+<!-- OMEGA HOME, Immersive (night-omega-home 2026-12-08, owner's directive: the cinematic HQ home first; today's home below stays whole = Terminal).
+     Top to bottom: the HQ painting (tap = HQ City), one verified status line (bots, CME market hours, the PC report's age), the four money
+     buckets never added (money/truth.json), eight illustrated places with one live line each, the market strip (NQ from the PC post, LIT /
+     ATLAS edge health from edge.json) and a 4-line briefing. gate/omega-home.js fills it (GET only); every '…' is replaced by a real number or
+     'waiting for data'. Links are set from the site root by the line under it (data-hx), so they work here and at olympus-live.html. -->
+<div id="hx" class="hx">
+  <main class="o-page hx-page" aria-label="Olympus home">
+    <div class="o-top hx-top" id="hxTop"></div>
+    <a class="hx-hero" id="hxHero" data-hx="world/hq.html" aria-label="Open Olympus HQ City: the painted city, a live number on every building">
+      <span class="hx-brand"><span class="hx-eyebrow">Trading command center</span><span class="hx-title">Olympus</span></span>
+      <span class="hx-enter">HQ City<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a>
+    <button class="hx-status" id="hxStatus" type="button" aria-label="System status: checking. Tap for the details." data-tone="wait">
+      <i class="hx-dot" aria-hidden="true"></i><span class="hx-bots" id="hxBots">Checking the bots…</span><span class="hx-mkt" id="hxMkt"></span><span class="o-fresh hx-pc" id="hxPc">PC …</span>
+    </button>
+    <a class="hx-money" id="hxMoney" data-hx="omega/midas.html" aria-label="Real money: loading. Open the vault.">
+      <span class="o-stats c4 hx-mstats">
+        <span class="o-stat" data-k="paid"><span>Paid to you</span><b id="hxPaid">…</b><i>to your bank</i></span>
+        <span class="o-stat" data-k="spent"><span>Spent</span><b id="hxSpent">…</b><i>confirmed</i></span>
+        <span class="o-stat" data-k="net"><span>Net realized</span><b id="hxNet">…</b><i>paid − spent</i></span>
+        <span class="o-stat hx-sim" data-k="open"><span>Open (sim)</span><b id="hxOpen">…</b><i>not money</i></span>
+      </span>
+      <span class="hx-mfoot"><span class="hx-draft" id="hxDraft">&nbsp;</span><span class="o-fresh" id="hxMAge">…</span></span>
+    </a>
+    <nav class="o-tiles hx-tiles" aria-label="Places">
+      <a class="o-tile hx-tile" data-hx="omega/titan.html" data-k="trading"><img data-hxart="tile-trading" width="256" height="256" alt="" decoding="async"><span class="nm">Trading</span><span class="ln" id="hxL-trading">…</span></a>
+      <a class="o-tile hx-tile" data-hx="omega/midas.html" data-k="money"><img data-hxart="tile-money" width="256" height="256" alt="" decoding="async"><span class="nm">Money</span><span class="ln" id="hxL-money">…</span></a>
+      <a class="o-tile hx-tile" data-hx="omega/prometheus.html" data-k="brain"><img data-hxart="tile-brain" width="256" height="256" alt="" decoding="async"><span class="nm">Markets &amp; Brain</span><span class="ln" id="hxL-brain">…</span></a>
+      <a class="o-tile hx-tile" data-hx="omega/genesis.html" data-k="cities"><img data-hxart="tile-cities" width="256" height="256" alt="" decoding="async"><span class="nm">Cities &amp; Research</span><span class="ln" id="hxL-cities">…</span></a>
+      <a class="o-tile hx-tile" data-hx="kalshi/index.html" data-k="kalshi"><img data-hxart="tile-kalshi" width="256" height="256" alt="" decoding="async"><span class="nm">Kalshi</span><span class="ln" id="hxL-kalshi">…</span></a>
+      <a class="o-tile hx-tile" data-hx="jarvis/index.html" data-k="jarvis"><img data-hxart="tile-jarvis" width="256" height="256" alt="" decoding="async"><span class="nm">Jarvis AI</span><span class="ln" id="hxL-jarvis">…</span></a>
+      <a class="o-tile hx-tile" data-hx="omega/omega.html" data-k="plan"><img data-hxart="tile-plan" width="256" height="256" alt="" decoding="async"><span class="nm">Plan</span><span class="ln" id="hxL-plan">…</span></a>
+      <a class="o-tile hx-tile" data-hx="settings/index.html" data-k="settings"><img data-hxart="tile-settings" width="256" height="256" alt="" decoding="async"><span class="nm">Settings</span><span class="ln" id="hxL-settings">…</span></a>
+    </nav>
+    <section class="o-sec hx-intel" aria-labelledby="hxIntelH">
+      <h2 class="o-h" id="hxIntelH">Market intelligence <small id="hxIntelAge"></small></h2>
+      <div class="hx-strip">
+        <a class="hx-cell hx-nq" id="hxNq" data-hx="nq/index.html#chartCard"><span>NQ last</span><b id="hxNqV">…</b><i id="hxNqS">&nbsp;</i></a>
+        <button class="hx-cell" id="hxEdgeLit" type="button" data-bot="lit"><span>LIT edge</span><b id="hxLitV">…</b><i id="hxLitS">&nbsp;</i></button>
+        <button class="hx-cell" id="hxEdgeAtlas" type="button" data-bot="atlas"><span>ATLAS edge</span><b id="hxAtlasV">…</b><i id="hxAtlasS">&nbsp;</i></button>
+      </div>
+    </section>
+    <section class="o-sec hx-brief" aria-labelledby="hxBriefH">
+      <h2 class="o-h" id="hxBriefH">Briefing <small>what needs you, what is next</small></h2>
+      <div class="o-rows" id="hxBrief"><div class="o-row hx-skel"><span class="t"><div>…</div><small>&nbsp;</small></span></div><div class="o-row hx-skel"><span class="t"><div>…</div><small>&nbsp;</small></span></div><div class="o-row hx-skel"><span class="t"><div>…</div><small>&nbsp;</small></span></div><div class="o-row hx-skel"><span class="t"><div>…</div><small>&nbsp;</small></span></div></div>
+    </section>
+    <p class="hx-foot"><a class="hx-every" data-hx="omega/gateway.html">Every place, A to Z<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><span>Read only: nothing here can trade or change a bot.</span></p>
+  </main>
+</div>
+<script>(function () { if (!window.OMEGA_IMM) return;   /* OMEGA HOME: links + pictures from the site root (gate/ or olympus-live.html), then the module */
+  var b = window.GATE_BASE || '', d = document, i, a = d.querySelectorAll('#hx [data-hx]'), im = d.querySelectorAll('#hx img[data-hxart]'), px = (window.devicePixelRatio || 1) > 1.5 ? 512 : 256;
+  for (i = 0; i < a.length; i++) a[i].setAttribute('href', b + a[i].getAttribute('data-hx'));
+  for (i = 0; i < im.length; i++) im[i].setAttribute('src', b + 'omega/art/' + im[i].getAttribute('data-hxart') + '-' + px + '.webp');
+  var s = d.createElement('script'); s.type = 'module'; s.src = b + 'gate/omega-home.js?v=1'; d.body.appendChild(s);
+})();</script>
 <div class="g-amb" aria-hidden="true"></div><!-- day-olyorg: the session ambient (gate/home3.js) -->
 <main id="gate" class="g-main">
   <header class="g-head">
@@ -84,6 +162,7 @@
     <div class="ga-brand"><img class="ga-laurel" data-art="home_laurel_l.webp" width="61" height="94" alt="" decoding="async"><div class="ga-word"><h1 class="g-title">Olympus</h1><small class="ga-tag">Trading command center</small></div><img class="ga-laurel ga-lr" data-art="home_laurel_r.webp" width="61" height="94" alt="" decoding="async"></div>
     <a class="ga-bell" data-to="inbox/index.html" href="inbox/index.html" aria-label="Inbox: everything that needs a look"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 1.8H4.4z"/><path d="M10 20.3a2.1 2.1 0 0 0 4 0"/></svg></a>
     <div class="ga-hero" aria-hidden="true"><img class="ga-heroimg" data-art="home_hero.webp" width="853" height="314" alt="" fetchpriority="high" decoding="async"><i class="ga-glow"></i><i class="ga-motes"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i></div>
+    <a class="hx-switch" href="?mode=immersive" aria-label="Switch Home to the Immersive view (the HQ painting)"><span>Immersive</span></a>
     <a class="ga-herolink" data-to="world/hq.html" href="world/hq.html" aria-label="Open Olympus HQ City: the painted city, a live number on every building"><span>Olympus HQ</span></a>
     <a class="ga-pill" id="gaPill" data-state="loading" data-to="nq/index.html" href="nq/index.html" aria-describedby="gaPillT"><i class="ga-dot" aria-hidden="true"></i><span id="gaPillT">Checking the bots</span></a>
     <p class="g-sub">Find it, see right now, then every group. <span class="g-sess" id="sessLine" hidden><i aria-hidden="true"></i><span id="sessName"></span></span></p>
@@ -282,21 +361,22 @@
 })();</script>
 <script>(function () { /* NAV FX (2026-11-20, owner: "3D, effects, no gold"): glass icons, aurora, tilt, roll-ups; loaded after the first paint */
   var b = window.GATE_BASE || '', d = document;
-  var s = d.createElement('script'); s.src = b + 'hub/navfx.js?v=4'; s.defer = true; d.body.appendChild(s);
+  var s = d.createElement('script'); s.src = b + 'hub/navfx.js?v=4'; s.defer = true; if (!window.OMEGA_IMM) d.body.appendChild(s);
   var ar = d.createElement('script'); ar.src = b + 'gate/arenas.js?v=10'; ar.defer = true; d.body.appendChild(ar);
   var h3 = d.createElement('script'); h3.src = b + 'gate/home3.js?v=2'; h3.defer = true; d.body.appendChild(h3);   /* day-olyorg: Right now, the bot cores, the group counts */   /* the 6 arenas' live lines + Everything else */
-  var dl = d.createElement('link'); dl.rel = 'stylesheet'; dl.href = b + 'olympus/dashfx.css?v=d2'; d.head.appendChild(dl);
-  var dx = d.createElement('script'); dx.src = b + 'olympus/dashfx.js?v=d2'; dx.defer = true; d.body.appendChild(dx);   /* DESIGN's glass on the arenas */
-  var hw = d.createElement('script'); hw.src = b + 'olympus/fx10.js?v=1'; hw.setAttribute('data-fx', 'homeworld'); hw.setAttribute('data-page', 'gate'); hw.setAttribute('data-v', 'p1'); d.body.appendChild(hw);   /* fx10: the 6 tiles as floating 3D islands, a tap flies in (olympus/homeworld.js, on idle) */
+  var dl = d.createElement('link'); dl.rel = 'stylesheet'; dl.href = b + 'olympus/dashfx.css?v=d2'; if (!window.OMEGA_IMM) d.head.appendChild(dl);
+  var dx = d.createElement('script'); dx.src = b + 'olympus/dashfx.js?v=d2'; dx.defer = true; if (!window.OMEGA_IMM) d.body.appendChild(dx);   /* DESIGN's glass on the arenas */
+  var hw = d.createElement('script'); hw.src = b + 'olympus/fx10.js?v=1'; hw.setAttribute('data-fx', 'homeworld'); hw.setAttribute('data-page', 'gate'); hw.setAttribute('data-v', 'p1'); if (!window.OMEGA_IMM) d.body.appendChild(hw);   /* fx10: the 6 tiles as floating 3D islands, a tap flies in (olympus/homeworld.js, on idle) */
 })();</script>
 <script>(function () { /* day-pillars2: the Four Pillars hero's look + live module (after the page; GATE_BASE = the site root here or at olympus-live.html) */
+  if (window.OMEGA_IMM) return;   /* OMEGA HOME: Terminal only */
   var b = window.GATE_BASE || '', d = document, l = d.createElement('link'); l.rel = 'stylesheet'; l.href = b + 'pillars/hero.css?v=c2'; d.head.appendChild(l);
   addEventListener('load', function () { setTimeout(function () { import(b + 'pillars/hero.js?v=c12e6m').catch(function () {}); import(b + 'pillars/today.js?v=t11m').catch(function () {}); import(b + 'pillars/livefx.js?v=h1').then(function (m) { m.watch(); }).catch(function () {}); }, 200); });
 })();</script>
-<script>(function () { /* day-art: the pill (bots + market clock), the money strip until its reader lands, the light motion (OlyPerf 'full' only) */ var s = document.createElement('script'); s.src = (window.GATE_BASE || '') + 'gate/art.js?v=2'; s.defer = true; document.body.appendChild(s); })();</script>
+<script>(function () { /* day-art: the pill (bots + market clock), the money strip until its reader lands, the light motion (OlyPerf 'full' only) */ if (window.OMEGA_IMM) return; var s = document.createElement('script'); s.src = (window.GATE_BASE || '') + 'gate/art.js?v=2'; s.defer = true; document.body.appendChild(s); })();</script>
 <script>(function () { /* day-olyorg: from the site root too (olympus-live.html), like every other Home script; the old relative src 404ed there */ var s = document.createElement('script'); s.src = (window.GATE_BASE || '') + 'gate/install-hint.js?v=h1'; s.defer = true; document.body.appendChild(s); })();</script>
-<script>addEventListener('load', function () { setTimeout(function () { var b = window.GATE_BASE || '', d = document, l = d.createElement('link'); l.rel = 'stylesheet'; l.href = b + 'olympus/stage3d.css?v=1'; d.head.appendChild(l);   /* night-dash3dA: the 6 tiles as 3D temple blocks, after the page (olympus/stage3d.js) */ var a = d.createElement('script'); a.src = b + 'olympus/stage3d.js?v=1'; a.onload = function () { var s = d.createElement('script'); s.src = b + 'gate/temple3d.js?v=2'; d.body.appendChild(s); }; d.body.appendChild(a); }, 600); });</script>
-<script>/* FX kit (day-olyfx olympus/motion3d.js): brings .m3-card / .m3-num / .m3-bar alive after load; respects OlyPerf + reduced motion */addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=2';s.dataset.page='gate';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script>
+<script>addEventListener('load', function () { setTimeout(function () { if (window.OMEGA_IMM) return; var b = window.GATE_BASE || '', d = document, l = d.createElement('link'); l.rel = 'stylesheet'; l.href = b + 'olympus/stage3d.css?v=1'; d.head.appendChild(l);   /* night-dash3dA: the 6 tiles as 3D temple blocks, after the page (olympus/stage3d.js) */ var a = d.createElement('script'); a.src = b + 'olympus/stage3d.js?v=1'; a.onload = function () { var s = d.createElement('script'); s.src = b + 'gate/temple3d.js?v=2'; d.body.appendChild(s); }; d.body.appendChild(a); }, 600); });</script>
+<script>/* FX kit (day-olyfx olympus/motion3d.js): brings .m3-card / .m3-num / .m3-bar alive after load; respects OlyPerf + reduced motion */addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=2';s.dataset.page='gate';s.dataset.ox='noamb';if(!window.OMEGA_IMM)document.body.appendChild(s)},400)})</script>
 <script>(function () { /* ASC-184 (day-ascB): the real-money line reads money/truth.json through olympus/moneytruth.js, from GATE_BASE (gate/ or the site root) */ var s = document.createElement('script'); s.src = (window.GATE_BASE || '') + 'olympus/moneytruth.js?v=1'; s.defer = true; document.body.appendChild(s); })();</script>
 </body>
 </html>

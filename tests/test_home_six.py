@@ -117,6 +117,7 @@ def browser():
     from tests import agora_kit as AK
     srv, origin = AK.serve()
     STANDALONE = "Object.defineProperty(navigator, 'standalone', { get: () => true })"     # the installed iPhone app
+    TERMINAL = "try { localStorage.setItem('omega.mode', 'terminal'); } catch (e) {}"
     try:
         with sync_playwright() as pw:
             br = BK.launch(pw)
@@ -126,6 +127,7 @@ def browser():
                 c.route(re.compile(r"^(?!https?://127\.0\.0\.1)"), lambda r: r.abort())
                 if app:
                     c.add_init_script(STANDALONE)
+                c.add_init_script(TERMINAL)      # Omega 2026-12-08: Home opens Immersive by default; these checks are about today's home (Terminal)
                 return c
             c = ctx()
             p = c.new_page()
@@ -162,7 +164,7 @@ def browser():
             p = c.new_page()
             errs = []
             p.on("pageerror", lambda e: errs.append(str(e)[:120]))
-            p.goto(f"{origin}/gate/#more", wait_until="load")
+            p.goto(f"{origin}/gate/?mode=terminal#more", wait_until="load")
             p.wait_for_selector(".g-arena")
             p.wait_for_timeout(800)
             r = p.evaluate("""() => ({ url: location.pathname + location.hash, open: document.documentElement.classList.contains('g-more-open'),

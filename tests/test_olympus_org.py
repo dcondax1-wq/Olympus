@@ -114,7 +114,7 @@ def browser(o):
                 return p, errs
 
             # ---- Home
-            p, herr = open_("gate/?intro=0", "#arenas .g-arena")
+            p, herr = open_("gate/?intro=0&mode=terminal", "#arenas .g-arena")
             try:
                 p.wait_for_function("window.GATE_HOME3 && GATE_HOME3.ready", timeout=20000)
             except Exception:  # noqa: BLE001
@@ -157,7 +157,7 @@ def browser(o):
             check("b. every live app is <= 2 taps from Home (Home > its group page > the app)", not far, far)
 
             # ---- a real path: Home > Markets & Brain (All ...) > Bot brains
-            p, _ = open_("gate/?intro=0", "#arenas .g-arena")
+            p, _ = open_("gate/?intro=0&mode=terminal", "#arenas .g-arena")
             p.click(".g-arena[data-arena='markets'] .g-all")
             p.wait_for_url(re.compile(r"arena\.html\?a=markets"), timeout=15000)
             p.wait_for_selector("[data-spot='spot-brains']", timeout=15000)

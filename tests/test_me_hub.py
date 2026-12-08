@@ -822,7 +822,7 @@ def test_page():
             ctx.close()
             # the home: the Me tile's line, the search, Mix
             ctx, p, errs, seen, off = AK.page(br, origin)
-            p.goto(f"{origin}/gate/?now={NOW_ISO}")
+            p.goto(f"{origin}/gate/?now={NOW_ISO}&mode=terminal")
             p.wait_for_function("window.GATE && window.GATE.ready()", timeout=60000)
             p.wait_for_timeout(400)
             g = p.evaluate("() => { const t = document.querySelector('.g-hub[data-hub=me]'); return [t.className, t.querySelector('.g-hline').textContent, t.querySelector('.g-hcount').textContent, t.getAttribute('href')]; }")

@@ -196,7 +196,7 @@ def test_browser():
             check("c. Money Truth page (helper B's business/truth.html) carries truth-art.css", False, "business/truth.html missing or not skinned")
 
         # d. Home: the hero opens HQ City, the pill says what it knows, the group pictures load
-        ctx, pg, errs = page("gate/index.html?oly-tier=lite", data="none")
+        ctx, pg, errs = page("gate/index.html?oly-tier=lite&mode=terminal", data="none")
         pg.wait_for_function("() => window.GATE_ART && window.GATE_ART.ready", timeout=30000)
         pg.evaluate("async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 500) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); } scrollTo(0, 0); }")
         pg.wait_for_timeout(800)

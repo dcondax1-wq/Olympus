@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-ag-nonav>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060B">
+<meta name="robots" content="noindex">
+<title>Gateway · Olympus</title>
+<meta name="description" content="Every place in Olympus: one search over the Omega worlds and every app, your favorites, the places you opened last, and the directory by group.">
+<!-- GATEWAY (night-omega-home 2026-12-08): the "More" of the Omega nav. Search over every Omega page + every app and page inside an app
+     (olympus/gate-catalog.js, read only), favorites and recently opened (this phone only, localStorage), the directory by group.
+     Opening a world plays a short portal (<= 400 ms, a tap skips it; off in Terminal, reduced motion and OlyPerf lite / off).
+     Terminal: the same search over one plain A to Z list. Nothing here sends or changes anything. -->
+<script src="../olympus/perf.js?v=p3"></script>
+<link rel="preload" as="image" href="art/bg-gateway-430.webp" fetchpriority="high">
+<link rel="stylesheet" href="kit.css?v=1">
+<link rel="stylesheet" href="gateway.css?v=1">
+<script src="../olympus/gate-catalog.js?v=nv19" defer></script>
+</head>
+<body>
+<main class="o-page gw-page">
+  <header class="o-hero gw-hero">
+    <div class="o-eyebrow">Every place</div>
+    <h1 class="o-title">Gateway</h1>
+    <p class="o-sub" id="gwSub">Search, pin your favorites, jump back to where you were.</p>
+  </header>
+  <div class="gw-window o-imm" aria-hidden="true"></div>
+  <div class="gw-search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="o-sr" for="gwQ">Search every place</label>
+    <input id="gwQ" type="search" placeholder="Search: chart, payouts, brain…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-controls="gwHits">
+    <button class="gw-clear" id="gwClear" type="button" aria-label="Clear the search" hidden>×</button>
+  </div>
+  <section class="gw-hits" id="gwHitsSec" hidden aria-live="polite">
+    <h2 class="o-h" id="gwHitsH">Results</h2>
+    <div class="o-rows" id="gwHits"></div>
+  </section>
+  <div id="gwDir">
+    <section class="o-sec gw-fav" id="gwFavSec" hidden>
+      <h2 class="o-h">Favorites <small>this phone</small></h2>
+      <div class="o-rows" id="gwFav"></div>
+    </section>
+    <section class="o-sec gw-recent" id="gwRecentSec" hidden>
+      <h2 class="o-h">Recently opened <small>this phone</small></h2>
+      <div class="gw-chips" id="gwRecent"></div>
+    </section>
+    <section class="o-sec o-imm" aria-labelledby="gwWorldsH">
+      <h2 class="o-h" id="gwWorldsH">The Omega worlds <small id="gwWorldsN"></small></h2>
+      <nav class="gw-worlds" id="gwWorlds" aria-labelledby="gwWorldsH"></nav>
+    </section>
+    <section class="o-sec o-imm" aria-labelledby="gwGroupsH">
+      <h2 class="o-h" id="gwGroupsH">Every app, by group <small id="gwGroupsN"></small></h2>
+      <div id="gwGroups"><p class="o-empty">Loading the list of apps…</p></div>
+    </section>
+    <section class="o-sec o-term" aria-labelledby="gwAzH">
+      <h2 class="o-h" id="gwAzH">Every place, A to Z <small id="gwAzN"></small></h2>
+      <div id="gwAz"><p class="o-empty">Loading…</p></div>
+    </section>
+  </div>
+  <p class="o-note gw-foot">Favorites and recent places stay on this phone only. Read only: nothing here can trade or change a bot.</p>
+</main>
+<script type="module" src="gateway.js?v=1"></script>
+</body>
+</html>

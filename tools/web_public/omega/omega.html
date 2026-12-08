@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-ag-nonav>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060B">
+<meta name="robots" content="noindex">
+<title>Development Center · Olympus</title>
+<meta name="description" content="The plan for Olympus: the departments, the planned work (hours are estimates), what is moving, what is blocked, what is done, and what shipped tonight.">
+<!-- DEVELOPMENT CENTER (night-omega-home 2026-12-08): the "Plan" tile of Home. Reads omega/data/backlog.json (the plan, written by the
+     docs pass) and omega/data/shipped.json (written at landing). Missing file = "waiting for data"; nothing is invented.
+     Hours are planning ESTIMATES, never hours worked. Done = only items whose status is "done". Read only. -->
+<script src="../olympus/perf.js?v=p3"></script>
+<link rel="preload" as="image" href="art/bg-pantheon-430.webp" fetchpriority="high">
+<link rel="stylesheet" href="kit.css?v=1">
+<link rel="stylesheet" href="omega.css?v=1">
+</head>
+<body>
+<main class="o-page dc-page">
+  <header class="o-hero dc-hero">
+    <div class="o-eyebrow">Development Center</div>
+    <h1 class="o-title">The Plan</h1>
+    <p class="o-sub" id="dcSub">What is planned, what is moving, what is done.</p>
+  </header>
+  <div class="dc-window o-imm" id="dcWindow" aria-hidden="true"></div>
+
+  <section class="o-sec dc-sum" aria-labelledby="dcSumH">
+    <h2 class="o-h" id="dcSumH">The work <small id="dcAge" class="o-fresh">loading…</small></h2>
+    <div id="dcSum"><div class="o-glass pad dc-wait">Loading the plan…</div></div>
+  </section>
+
+  <section class="o-sec dc-ship" aria-labelledby="dcShipH">
+    <h2 class="o-h" id="dcShipH">Shipped tonight <small id="dcShipN"></small></h2>
+    <div id="dcShip"><p class="dc-wline">Loading…</p></div>
+  </section>
+
+  <section class="o-sec dc-depts" id="dcDeptSec" hidden aria-labelledby="dcDeptH">
+    <h2 class="o-h" id="dcDeptH">Departments <small>hours are ESTIMATES</small></h2>
+    <div class="dc-grid" id="dcDepts"></div>
+  </section>
+
+  <section class="o-sec dc-work" id="dcWorkSec" hidden aria-labelledby="dcWorkH">
+    <h2 class="o-h" id="dcWorkH">Every item <small id="dcWorkN"></small></h2>
+    <div class="dc-search" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <label class="o-sr" for="dcQ">Search the plan</label>
+      <input id="dcQ" type="search" placeholder="Search the plan: stop, payout, tick, HUD…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-controls="dcList">
+      <button class="dc-clear" id="dcClear" type="button" aria-label="Clear the search" hidden>×</button>
+    </div>
+    <div class="dc-chips" id="dcChips" role="group" aria-label="Show"></div>
+    <div class="dc-dchip" id="dcDeptOn" hidden></div>
+    <div class="o-rows dc-list" id="dcList" aria-live="polite"></div>
+    <button class="o-btn v dc-more" id="dcMore" type="button" hidden>Show more</button>
+  </section>
+
+  <p class="o-note dc-foot">Read only. Hours are planning ESTIMATES, not hours worked. "Done" counts only items marked done in the plan file.</p>
+</main>
+<script type="module" src="omega.js?v=1"></script>
+</body>
+</html>

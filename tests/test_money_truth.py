@@ -278,7 +278,7 @@ def part_browser():
             pg = ctx.new_page()
             errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
-            pg.goto(base + "/gate/index.html", wait_until="domcontentloaded")
+            pg.goto(base + "/gate/index.html?mode=terminal", wait_until="domcontentloaded")
             pg.wait_for_selector("#realMoney")
             first = pg.evaluate("() => { var r = document.getElementById('realMoney').getBoundingClientRect(); return [Math.round(r.height), Math.round(document.getElementById('topSec').getBoundingClientRect().top)]; }")
             pg.wait_for_function("() => document.getElementById('realMoney').getAttribute('data-state') !== 'loading'", timeout=15000)
