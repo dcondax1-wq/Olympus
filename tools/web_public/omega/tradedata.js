@@ -175,7 +175,10 @@ export function accounts(home, lite, money, nowS) {
     out.srcText = src === 'pc' ? 'PC report (board card)' : src === 'nt' ? "NinjaTrader's own number, via the PC report" : src === 'life' ? "the PC's account log" : 'money/truth.json (the money file)';
     // the room: the PC's own (board / other-account row), else an ESTIMATE from its day-end profit curve
     const pcRoom = card && card.room != null ? card.room : extra && extra.room != null ? extra.room : null;
-    if (pcRoom != null) { out.room = pcRoom; out.roomSrc = 'pc'; out.floor = card ? card.floor : extra.floor; }
+    if (pcRoom != null) {
+      const fl = num(card ? card.floor : extra.floor);
+      out.room = pcRoom; out.roomSrc = 'pc'; out.floor = fl == null ? null : funded && fl > def.start / 2 ? Math.round((fl - def.start) * 100) / 100 : fl;   // funded: MFFU terms
+    }
     else if (mf && Array.isArray(mf.eq) && mf.eq.length) {
       const fl = floorEstimate(def, mf.eq, funded), b = funded ? out.balance : bal;
       if (fl != null) { out.floor = fl; out.room = Math.max(0, Math.min(def.mll, Math.round((b - fl) * 100) / 100)); out.roomSrc = 'estimate'; }

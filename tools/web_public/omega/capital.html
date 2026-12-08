@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-ag-nonav>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060B">
+<meta name="robots" content="noindex">
+<title>Capital District · accounts</title>
+<script src="../olympus/perf.js?v=p3"></script>
+<link rel="stylesheet" href="kit.css?v=1">
+<link rel="stylesheet" href="capital.css?v=1">
+</head>
+<body>
+<div class="c-sky o-imm" aria-hidden="true"><canvas id="stars"></canvas><i class="fog f1"></i><i class="fog f2"></i><i class="fog f3"></i></div>
+<main class="o-page c-page">
+  <div class="o-top"></div>
+  <header class="o-hero c-hero">
+    <div class="o-eyebrow">Account towers</div>
+    <h1 class="o-title">Capital District</h1>
+    <p class="o-sub" id="sub">Your five real MFFU accounts. Tap a tower for its dossier.</p>
+  </header>
+
+  <!-- the skyline: one glass tower per real account (Immersive) -->
+  <section class="c-city o-imm" aria-label="Account towers">
+    <svg id="city" viewBox="0 -6 400 406" preserveAspectRatio="xMidYMax meet" role="group" aria-label="Five account towers"></svg>
+    <div class="c-names" id="names"></div>
+  </section>
+  <div class="c-legend o-imm" aria-label="How to read a tower">
+    <span><i class="lg-win"></i>Lit floors = progress to pass / payout</span>
+    <span><i class="lg-room"></i>Violet light = drawdown room left</span>
+    <span><i class="lg-crown"></i>Crown = health</span>
+  </div>
+
+  <section class="o-sec o-imm">
+    <h2 class="o-h">Dossiers <small id="age1"></small></h2>
+    <div id="plates" class="c-plates"><div class="o-glass o-empty">waiting for data</div></div>
+  </section>
+
+  <section class="o-sec o-term">
+    <h2 class="o-h">Accounts <small id="age2"></small></h2>
+    <div class="c-tablewrap o-glass"><table class="c-table" id="table"><tbody><tr><td>waiting for data</td></tr></tbody></table></div>
+    <p class="o-note">Tap a row for its dossier. Separate numbers, never added together.</p>
+  </section>
+
+  <section class="o-sec">
+    <h2 class="o-h">Sources and limits</h2>
+    <div id="limits" class="c-limits o-glass pad"></div>
+  </section>
+</main>
+<script type="module" src="capital.js?v=1"></script>
+</body>
+</html>
