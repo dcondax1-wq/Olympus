@@ -44,6 +44,9 @@ Updated 2026-11-16 ~04:00 ET (night teams A-E + W1 + W2 merged, shipped beaafb7;
   below the screen (overlay scrolls), hub 404s for pillars/brain/warroom/kalshi jarvis.json, Atlas nav gutter, Board 2 px sideways,
   module_map 3 untagged of_* modules, truth_check Rapid #3 "not in report" now info. Still pre-existing (not touched): app_intro film
   timeouts, olympus_render quality low (no GPU here), tyche focus ring, mind skin accent, brain3d/vault_never_blank/nqfx dispose checks.
+- LIVE 02:58 ET: pc 17338d4e2 published (Pages 0251962a, 3rd publish of Dec 8 UTC): le-public-v270 / jarvis-v122 / kalshi-k75; 27 omega +
+  fix URLs 200; cronos/status.json published (fates/odeon/pantheon from the 23:52 ET run); Immersive gate/ renders at 390 with no
+  sideways scroll. Old-home 404s kalshi.json + money/scoreboard.json still fire on gate/ (pre-existing, harmless, next landing).
 
 ## 2026-12-07 21:30 health watch: all fine (owner: "all of the health check shit, figure out and fix without me")
 - pc 0c5c4d35f + 9076b3751 (+ the data_pull retry): watch went from 4 warns to 0. Real causes: truth_check read only 2 of 6 accounts
