@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-ag-nonav>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060B">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<title>Midas · the vault</title>
+<meta name="description" content="Your real money in five separate boxes, never added together: paid to you, spent, net cash, open sim profit (not money), estimates.">
+<!-- MIDAS (Omega, helper VAULT, 2026-12-08): the private vault. GET money/truth.json (tools/money/truth_build.py) + home.json (hub.biz.payouts:
+     the published first-payout rule). Five areas never summed across; the net is the file's own net. The art is the room, the numbers are the truth. -->
+<script src="../olympus/perf.js?v=p3"></script>
+<link rel="preload" as="image" href="art/bg-midas-860.webp" media="(min-resolution: 2.3dppx), (min-width: 901px)">
+<link rel="preload" as="image" href="art/bg-midas-430.webp" media="(max-resolution: 2.29dppx) and (max-width: 900px)">
+<link rel="stylesheet" href="kit.css?v=1">
+<link rel="stylesheet" href="vault.css?v=1">
+<link rel="stylesheet" href="midas.css?v=1">
+</head>
+<body>
+<main class="o-page" id="app">
+  <header class="o-hero">
+    <div class="o-eyebrow">Olympus · the private vault</div>
+    <h1 class="o-title">Midas</h1>
+    <p class="o-sub">Real money only. Five boxes, never added together.</p>
+    <div class="v-chips"><span id="fresh" class="o-fresh">loading</span></div>
+  </header>
+
+  <div class="mv-door o-imm" aria-hidden="true"></div>
+
+  <section class="o-sec" aria-labelledby="netH">
+    <div class="mv-plaque o-glass" id="net" data-area="net">
+      <div class="mv-k"><span class="mv-rn">III</span><h2 id="netH">Realized net cash</h2></div>
+      <b class="mv-big o-num" id="netV">loading</b>
+      <div class="mv-eq" id="netEq"></div>
+      <div class="mv-src" id="netSrc"></div>
+    </div>
+  </section>
+
+  <section class="o-sec" aria-label="Paid and spent">
+    <div class="mv-pair">
+      <div class="mv-ch o-glass" id="paid" data-area="realized">
+        <div class="mv-k"><span class="mv-rn">I</span><h2>Paid to you</h2></div>
+        <b class="mv-val o-num">loading</b>
+        <small class="mv-what">Payouts that reached your bank</small>
+        <small class="mv-src"></small>
+      </div>
+      <div class="mv-ch o-glass" id="spent" data-area="spent">
+        <div class="mv-k"><span class="mv-rn">II</span><h2>Spent</h2></div>
+        <b class="mv-val o-num">loading</b>
+        <small class="mv-what">Confirmed purchases</small>
+        <small class="mv-src"></small>
+      </div>
+    </div>
+    <button class="mv-drafts o-glass" id="drafts" hidden></button>
+  </section>
+
+  <section class="o-sec" aria-labelledby="openH" data-area="open">
+    <h2 class="o-h" id="openH"><span><span class="mv-rn">IV</span> Open accounts</span><small id="openAge"></small></h2>
+    <div class="o-glass mv-open" id="open"><div class="o-empty">loading</div></div>
+  </section>
+
+  <section class="o-sec" aria-labelledby="payH" data-area="payout">
+    <h2 class="o-h" id="payH"><span>Road to a payout</span><small>funded accounts</small></h2>
+    <div class="o-glass pad" id="payout"><div class="o-empty">loading</div></div>
+  </section>
+
+  <section class="o-sec" aria-labelledby="estH" data-area="projections">
+    <h2 class="o-h" id="estH"><span><span class="mv-rn">V</span> Estimates <span class="o-badge est">estimate</span></span><small>never added in</small></h2>
+    <div class="o-rows" id="est"><div class="o-empty">loading</div></div>
+  </section>
+
+  <section class="o-sec" aria-labelledby="ledH">
+    <h2 class="o-h" id="ledH"><span>Ledger</span><small>dated entries, newest first</small></h2>
+    <div class="o-rows" id="ledger"><div class="o-empty">loading</div></div>
+  </section>
+
+  <p class="o-note mv-rule" id="rule"></p>
+  <p class="o-note">Read only. Midas reads <code>money/truth.json</code> and <code>home.json</code>; it never changes anything. Also: <a class="v-link" href="../business/truth.html">Money Truth</a> · <a class="v-link" href="briefing.html">Morning briefing</a> · <a class="v-link" href="capital.html">Account towers</a></p>
+</main>
+<script type="module" src="midas.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+/* VAULT pages (Omega, helper VAULT, 2026-12-08): the small shared look of Midas / Athena / Equinox / Briefing on top of kit.css.
+   Nothing here overrides the kit's tokens; only page bits the kit has no class for. */
+.v-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.v-wait { color: var(--text2); }
+.v-wait small { display: block; margin-top: 4px; color: var(--text3); font-size: 11.5px; }
+.v-waitv { color: var(--text3) !important; font-size: 15px !important; font-weight: 500 !important; letter-spacing: 0 !important; }
+.v-kv dd { overflow-wrap: anywhere; min-width: 0; }
+.v-kv dt { min-width: 0; max-width: 46vw; overflow-wrap: anywhere; }
+.v-link { color: var(--gold-hi); text-decoration: underline; text-decoration-color: rgba(241,193,75,.35); text-underline-offset: 3px; }
+.o-note code, .v-code { font: 11.5px/1.3 ui-monospace, 'SF Mono', Menlo, monospace; color: var(--text2); overflow-wrap: anywhere; }
+[role='button'] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+[role='button']:active { filter: brightness(1.15); }
+/* the same "old" grey as Money Truth: a stale file never looks current */
+main[data-stale] .o-num, main[data-stale] .mv-big { filter: grayscale(1); opacity: .7; }
+/* section numbers: restrained roman numerals, gold */
+.v-rn, .mv-rn { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; margin-right: 6px; border-radius: 11px; font: 600 10.5px/1 var(--f-display);
+  letter-spacing: .04em; color: var(--gold-hi); box-shadow: inset 0 0 0 1px rgba(241,193,75,.4); background: rgba(241,193,75,.08); vertical-align: 1px; }
+/* tiny evidence foot under any card */
+.v-src { display: block; margin-top: 6px; color: var(--text3); font-size: 11px; overflow-wrap: anywhere; }
+/* lite / off tiers: big blurs off (perf.js also strips backdrop-filter) */
+html.oly-lite .o-glass, html.oly-off .o-glass { background: rgba(16,12,23,.86); }
