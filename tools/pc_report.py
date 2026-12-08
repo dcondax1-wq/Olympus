@@ -668,6 +668,12 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
     feed = _d(_d(_d(hb).get("health")).get("feed"))
     bar_age = num(feed.get("age_1m_s"))
     snap["server_hb"] = (not snap["server"]) and server_hb(hb, snap["hb_age"], src)   # probe failed, the bot's own beat says it runs
+    if not snap["server"]:                 # day-deadman 2026-12-08: the cloud was blind for a whole day; a tiny masked "why" rides the core
+        try:                               # (reporter.why, <= 200 chars: last log error, exit codes, hang frame, supervisor, dead-man)
+            from engine import deadman as _dm
+            snap["why"] = _dm.why_down(root, now, sup=_dm.sup_state(root)[0])
+        except Exception:  # noqa: BLE001
+            snap["why"] = None
     snap["bar_age"] = (bar_age + snap["hb_age"]) if (bar_age is not None and snap["hb_age"] is not None) else None
     snap["feed_flag"] = bool(feed.get("stale")) or bool(feed.get("entries_blocked") and "stale" in str(feed.get("block") or "").lower())
     fresh_hb = snap["hb_age"] is not None and snap["hb_age"] <= HB_STALE_S
@@ -921,7 +927,8 @@ def full(snap: dict) -> dict:
                                          "glance")
                   if pc.get(k) is not None} if pc else {"present": False},
            "reporter": {"t": snap["t"], "server": bool(snap.get("server") or snap.get("server_hb")), "nt": snap.get("nt"), "market_open": snap.get("market_open"),
-                        "mode": snap.get("mode"), "hb_src": snap.get("hb_src"), "problems": sorted(conditions(snap))}}
+                        "mode": snap.get("mode"), "hb_src": snap.get("hb_src"), "problems": sorted(conditions(snap)),
+                        **({"why": str(snap["why"])[:200]} if snap.get("why") and not snap.get("server") else {})}}
     if bd and not bd.get("error"):
         b = {k: bd.get(k) for k in ("v", "kind", "t", "data_t", "where", "today", "host", "running", "level") if bd.get(k) is not None}
         for key in ("lit", "atlas", "blitz"):
@@ -3539,6 +3546,12 @@ def main(argv=None) -> int:
             pass
     try:
         rec = run_once(work=a.work, dry=a.dry_run, port=a.port)
+        if not a.dry_run:              # day-deadman 2026-12-08: the server stays down -> brought back from here (engine/deadman.py,
+            try:                       # flat only, autostart + no STOP, no live supervisor; LE_DEADMAN=0 = off)
+                from engine import deadman as _dm
+                _dm.maybe_run(server_up=bool(rec.get("server")) or None, say=None if a.quiet else print)
+            except Exception:  # noqa: BLE001
+                pass
     finally:
         run_unlock(lk)
     if not a.quiet:

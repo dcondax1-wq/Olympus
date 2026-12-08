@@ -30,9 +30,10 @@ the bot server, never on a trade: it never starts, stops, arms or routes the bot
                                                                             (engine/ninjatrader._sweep_stale_oifs) when no bot runs
   pid          logs/supervisor.pid naming a process that is gone or not   deleted (STOP_BOT would wait for, then stop, that pid)
                PowerShell (a crash / restart)
-  server       the bot server does not answer while data/autostart.json   nothing automatic (the supervisor run_bot.ps1 restarts a
-               says the bot should run                                      crashed server itself): board event, the step tools/bat/BOTS_BACK.bat;
-                                                                            the 15-minute report already pushes "bot down"
+  server       the bot server does not answer while data/autostart.json   nothing here (the supervisor run_bot.ps1 restarts a crashed
+               says the bot should run                                      server; engine/deadman.py, run by the same report task every
+                                                                            15 min, restarts a dead supervisor / a hung server when flat):
+                                                                            board event, the step tools/bat/BOTS_BACK.bat
   nt           NinjaTrader.exe not running while data/autostart.json      opened (engine/go.NT_EXE, as START BOT / the auto-resume
                says the bot should run (closed by hand, a crash)            do); it never logs in or arms: the bot reconnects itself
   pip          a package of requirements.txt is not installed             pip install of the missing ones only, outside 01:50-16:00 ET

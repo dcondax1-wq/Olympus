@@ -36,11 +36,36 @@ bot-made ones listed in `engine/generated_files.py`. tools/bat/CLEAN_STORAGE.bat
 | You get | Do this |
 |---|---|
 | "update blocked by a local change in X" (a hand edit of a tracked file, or a `data\` file the update also brings) | Send Claude that line: keep or drop it |
-| "the bot server does not answer while it should run" (Board only: the 15-minute report already pushes "bot down") | Double-click tools/bat/BOTS_BACK.bat (a real account is never armed by it) |
+| "the bot server does not answer while it should run" (Board only: the 15-minute report already pushes "bot down") | Usually nothing: the dead-man restart below brings it back when flat. Its "NOT restarted" / "FAILED" line: double-click tools/bat/BOTS_BACK.bat (a real account is never armed by it) |
 | "only X GB free after the clean" | Double-click tools/bat/CLEAN_STORAGE.bat (dry run first) |
 | "pip could not install ..." | `python -m pip install -r requirements.txt` |
 | "Windows did not sync the clock" | Windows Settings > Time & language > Date & time > Sync now |
 | "a stale git lock / order file could not be deleted" | Restart the PC once |
+
+## Dead-man restart (day-deadman, 2026-12-08: the server was down 07:36 ET all day, nothing brought it back)
+
+The supervisor (`scripts/run_bot.ps1`) only restarts a server that EXITS, the hang guard is started BY the server, and Telegram
+/restart + the auto-update live INSIDE it. So the 15-minute report task (`tools/pc_report.py`, the one process that stays alive)
+now runs `engine/deadman.py` after every report run:
+
+| Seen | Done |
+|---|---|
+| The server does not answer (`/api/health/alive`, 2 tries) on 2 report runs in a row, at least 4 min apart | the checks below |
+| `data/autostart.json` missing, `logs/supervisor.stop` there, STOP_BOT's marker `logs/stop_bot.json` (or the supervisor's own "stop" line) newer than its last start | nothing, no line (a STOP stays stopped; `-KeepAutostart`, i.e. UPDATE / START's restart, holds 1 h) |
+| A trade may be open on ANY account (`autoupdate.files_flat_reason`, as hang_guard) | nothing; ONE phone line "NOT restarted"; retried every 15 min once flat |
+| No live supervisor (`logs/supervisor.pid` gone / dead / another program) | a hung python on the port is killed first, then `scripts/run_bot.ps1` is started hidden (the same start as START BOT / BOTS_BACK). The server's auto-resume then follows your existing opt-in: a paper / Sim bot comes back, a real eval only with `--enable-auto-resume`. Nothing here arms, types a phrase or places an order; run_bot.ps1 refuses a second copy (mutex + port) |
+| A live supervisor, no hang guard running | a python holding the port that does not answer: killed (the supervisor restarts it); a server child that never opened the port in 5 min: killed; a supervisor with no server and a log silent 10 min (stuck): restarted; a crash-at-start loop: reported only |
+| A running hang guard / anything it cannot read (psutil) | left alone |
+
+Limits: at most 3 actions in 2 h (hang_guard's kills count) and 5 a day, then ONE line "down again: NOT restarted". One phone
+line per action (alert_bus, else ntfy). Off: `LE_DEADMAN=0`. State `data/deadman.json`, log `logs/deadman.log` (gitignored).
+`python -X utf8 -m engine.deadman` shows the state; `--why` the line below.
+
+**The why line:** while the server is down the core status post carries `reporter.why` (<= 200 chars): the supervisor's exit
+codes (`exit 0xC000013A after 12s (x3)`), the last error line of `logs/server-*.log`, the hang stack's top frame, how long the log
+has been quiet, the supervisor's state and the dead-man's last action. Masked: a path keeps only its file name, no user / PC name,
+no email, digit runs of 5+ become `#`, then `tools/site_privacy`'s masks and the post's own privacy pass.
+Tests: `python -X utf8 -m tests.test_deadman` (area `pc`).
 
 ## Check it
 

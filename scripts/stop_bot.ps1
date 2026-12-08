@@ -46,6 +46,11 @@ if (-not $KeepAutostart -and -not $RestartServer) {
 if (-not $RestartServer) {
     if (-not (Test-Path -LiteralPath $LogDir)) { New-Item -ItemType Directory -Path $LogDir | Out-Null }
     Set-Content -LiteralPath $StopFile -Value (Get-Date -Format o) -Encoding ASCII
+    # day-deadman 2026-12-08: the supervisor deletes supervisor.stop when it exits, so this marker tells engine/deadman.py (the
+    # 15-minute report's dead-man restart) that this stop was on purpose: STOP stays stopped; -KeepAutostart (UPDATE / START's
+    # restart) holds it for 1 h
+    $keepWord = 'false'; if ($KeepAutostart) { $keepWord = 'true' }
+    try { Set-Content -LiteralPath (Join-Path $LogDir 'stop_bot.json') -Value ('{"t": ' + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() + ', "keep": ' + $keepWord + '}') -Encoding ASCII } catch { }
 }
 
 foreach ($p in $serverPids) {

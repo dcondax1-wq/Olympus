@@ -402,6 +402,10 @@ data/pc_backup.json
 data/hang_guard.json
 data/hang_guard.json.tmp
 data/hang_guard_*.lock
+# day-deadman 2026-12-08: the dead-man restart state + its run lock (engine/deadman.py)
+data/deadman.json
+data/deadman.json.tmp
+data/deadman.lock
 # day-oflearn 2026-11-26: the Order Flow pillar's paper bot (engine/of_paper.py), PC-local, never tracked
 data/of_paper.json
 data/of_paper.json.tmp
