@@ -272,7 +272,8 @@ def _acct_item(k, row, now) -> dict | None:
 
 def _board_accts(F, now) -> list:
     """Board rows with PC numbers the post's truth does not carry (e.g. a new Rapid from the lifecycle block)."""
-    have = {BIZ.get(k) for k in _d(F.get("truth"))} | set(_d(F.get("truth")))
+    T = {k: v for k, v in _d(F.get("truth")).items() if _d(v).get("src") not in ("nt", "life")}   # balance-only rows (NinjaTrader / last live): the Board says more
+    have = {BIZ.get(k) for k in T} | set(T)
     out = []
     for r in _l(_d(F.get("board")).get("accounts")):
         r = _d(r)
@@ -298,22 +299,53 @@ def _board_accts(F, now) -> list:
     return out
 
 
+def _empty_slots(F) -> list:
+    """lead 12-07: the k7 rows of slots with no account behind them: never traded (clock from the slot's start) and NinjaTrader,
+    which reports the PC's accounts, has no row for them. Nothing there can be closed for inactivity: one info line, never a warn."""
+    nt = [r for r in _l(_d(_d(F.get("post")).get("nt")).get("a")) if isinstance(r, list) and len(r) > 1]
+    if not nt:
+        return []                                         # no NinjaTrader block: nothing is called empty
+    known = {r[1] for r in nt if r[1]}
+    return [r for r in _l(_d(F.get("k7")).get("a")) if isinstance(r, dict) and r.get("base") == "start" and r.get("id")
+            and r["id"] not in known]
+
+
+def _ka_covers(r, now) -> bool:
+    """keep-alive ON and its 1-micro trade (last half hour of RTH, engine/keepalive) still ahead: today before its day, or its
+    day before 16:15 ET. MFFU's last day itself is never covered (red until a fill shows)."""
+    if r.get("on") is not True or not r.get("act"):
+        return False
+    if r.get("left") is not None and _f(r.get("left")) is not None and _f(r["left"]) <= 0:
+        return False
+    t = dt.datetime.fromtimestamp(now, _et())
+    today, act = t.date().isoformat(), str(r["act"])[:10]
+    return today < act or (today == act and (t.hour, t.minute) < (16, 15))
+
+
 def _k7_item(F, now) -> dict | None:
     k7 = _d(F.get("k7"))
-    rows = [r for r in _l(k7.get("a")) if isinstance(r, dict) and r.get("hard")]
+    empty = {r["id"] for r in _empty_slots(F)}
+    rows = [r for r in _l(k7.get("a")) if isinstance(r, dict) and r.get("hard") and r.get("id") not in empty]
     if not rows:
         return None
     worst = [r for r in rows if r.get("lvl") in ("warn", "bad")]
     if not worst:
         nxt = min(r["hard"] for r in rows)
         return _it("ok", "k7", f"7-day clocks: all OK, next {day_words(nxt)}", now)
-    r = min(worst, key=lambda x: (x.get("left") if x.get("left") is not None else 99))
+    risky = [r for r in worst if not _ka_covers(r, now)]
+    pick = risky or worst
+    r = min(pick, key=lambda x: (x.get("left") if x.get("left") is not None else 99))
     left = r.get("left")
     when = "TODAY" if left == 0 else "PASSED" if left is not None and left < 0 else f"in {left} day{'s' if left != 1 else ''}"
+    more = f" (+{len(pick) - 1} more)" if len(pick) > 1 else ""
+    head = f"7-day clock: {r.get('nm')} last day {day_words(r['hard'])} ({when}){more}"
+    if not risky:                                         # keep-alive will trade first: nothing for the owner to do
+        return _it("info", "k7", head + f", keep-alive ON: it trades 1 micro {day_words(r['act'])} 3:30-4 PM ET unless a bot trade comes first", now)
+    missed = [x for x in risky if x.get("on") is True and x.get("act")]
     ka = {True: "keep-alive ON", False: "keep-alive OFF: one small trade keeps it open"}.get(r.get("on"), "")
-    more = f" (+{len(worst) - 1} more)" if len(worst) > 1 else ""
-    return _it("bad" if any(x.get("lvl") == "bad" for x in worst) else "warn", "k7",
-               f"7-day clock: {r.get('nm')} last day {day_words(r['hard'])} ({when}){more}" + (f", {ka}" if ka else ""), now)
+    if r in missed and (left is None or left > 0):
+        ka = f"keep-alive did not fill on {day_words(r['act'])}: one small trade keeps it open"
+    return _it("bad" if any(x.get("lvl") == "bad" for x in risky) or missed else "warn", "k7", head + (f", {ka}" if ka else ""), now)
 
 
 def _feed_key(p) -> str:
@@ -340,7 +372,7 @@ def _feed_items(F, now, covered=()) -> list:
     """truth_check's problems in owner words. Stale site files are one line; an account the Board already shows with PC numbers
     is not called missing; the PC-age / no-post lines are this watch's own 'pc' line."""
     out, stale = [], []
-    cov = {str(c).lower() for c in covered if c}
+    cov = {re.sub(r"[()]", "", str(c)).lower() for c in covered if c}   # "Rapid EOD 25K (#2)" (Board) = "Rapid EOD 25K #2"
     for p in _l(_d(F.get("feed")).get("problems")):
         p = _d(p)
         what = str(p.get("what") or "")
@@ -350,7 +382,7 @@ def _feed_items(F, now, covered=()) -> list:
         lvl = "bad" if p.get("level") == "bad" else "warn"
         if where.startswith("PC status post") and "is not in the PC's report" in what:
             nm = what.split(" is not in the PC's report")[0]
-            if nm.lower() in cov:
+            if re.sub(r"[()]", "", nm).lower() in cov:
                 continue
             txt = nm + ": not in the PC's report yet"
         elif "could not load" in what:
@@ -404,7 +436,7 @@ def items(F: dict) -> list:
     cur = [part("pc", "the PC report", _pc_item, F, now) or _it("warn", "pc", "Claude could not check the PC report this time", now)]
     T = _d(F.get("truth"))
     for k in TC.ACCTS:
-        if k in T:
+        if k in T and _d(T[k]).get("src") not in ("nt", "life"):   # a balance-only row (NinjaTrader / last live): the Board line says more
             it = part("acct:", "an account line", _acct_item, k, _d(T[k]), now)
             if it:
                 cur.append(it)
@@ -412,6 +444,10 @@ def items(F: dict) -> list:
     k7 = part("k7", "the 7-day clocks", _k7_item, F, now)
     if k7:
         cur.append(k7)
+    es = _l(part("k7", "the 7-day clocks", _empty_slots, F))
+    if es:
+        cur.append(_it("info", "slot:empty", ", ".join(str(r.get("nm") or r["id"]) for r in es) +
+                       ": no account on NinjaTrader behind this slot (empty slot, never traded): nothing at risk", now))
     covered = [TC.ACCTS[k]["name"] for k in T if k in TC.ACCTS] + [it["txt"].split(":")[0] for it in cur if it["k"].startswith("acct:")]
     cur += _l(part("feed:", "the site checks", _feed_items, F, now, covered))
     on = _l(_d(F.get("board")).get("open_notes"))

@@ -189,7 +189,7 @@ def waiting():
         src = os.path.splitext(os.path.basename(c.get("source") or ""))[0]
         out.append({"id": c["id"], "q": R.clean(c.get("question"), 200), "m": money_line(c), "st": c["status"],
                     "rec": (c.get("recommend") or "").lower(), "s": R.slugify(src) if src and os.path.exists(os.path.join(WRITEUPS, src + ".md")) else ""})
-    out.sort(key=lambda r: (r["st"] != "open", -abs(next((x["usd_month"] for x in json.loads(read(DECIDE))["items"] if x["id"] == r["id"]), 0) or 0)))
+    out.sort(key=lambda r: (r["st"] != "open", -abs(next((x.get("usd_month") for x in json.loads(read(DECIDE))["items"] if x["id"] == r["id"]), 0) or 0)))
     return out
 
 

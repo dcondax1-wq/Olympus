@@ -42,14 +42,14 @@ ACCTS = {"z50k": {"name": "Zlarior 50K", "pc": ("mffu50k_eval", "lit"), "plan": 
          "rapid": {"name": "Rapid EOD 25K", "pc": ("rapid",), "plan": "rapideod25", "biz": "rapid1"},
          # e6-rapid23: the 2nd / 3rd Rapid (engine/rapid slots rapid2 / rapid3), their own accounts
          "rapid2": {"name": "Rapid EOD 25K #2", "pc": ("rapid2",), "plan": "rapideod25", "biz": "rapid2"},
-         "rapid3": {"name": "Rapid EOD 25K #3", "pc": ("rapid3",), "plan": "rapideod25", "biz": "rapid3"}}
+         "rapid3": {"name": "Rapid EOD 50K #3", "pc": ("rapid3",), "plan": "rapideod50", "biz": "rapid3"}}   # lead 12-07: a 50K slot
 # the trades.json account key of each (tools/live_trades.ACCOUNTS)
 AK = {"z50k": "z50k", "z25k2": "z25k2", "atlas": "atlas25f", "rapid": "rapid25", "rapid2": "rapid2", "rapid3": "rapid3"}
 # plan constants a page may print that are not an account's state (start, floors, buffers, targets, payout lines)
 CONST = {25000, 24000, 25100, 26100, 26350, 26500, 26850, 27100, 52600, 26000, 50000, 48000, 50100, 52100, 53000, 53600, 54100, 51000, 24500, 25500, 26250}
 # how old each feed may be before it is called stale (seconds)
 MAX_AGE = {"pc": 20 * 60, "home.json": 6 * 3600, "data.json": 26 * 3600, "nq/brief.json": 26 * 3600, "edge.json": 30 * 3600,
-           "kalshi/k8.json": 26 * 3600, "trading/trades.json": 3 * 86400, "business/payday.json": 3 * 86400, "business/fleet_plan.json": 3 * 86400,
+           "kalshi/k8.json": 26 * 3600, "trading/trades.json": 3 * 86400, "business/payday.json": 3 * 86400, "business/fleet_plan.json": 30 * 86400,   # fleet plan: monthly (tools/freshness.SLA)
            "nq/news_week.json": 3 * 86400}
 
 
@@ -150,11 +150,21 @@ def truth_of(L: dict | None, now: float) -> dict:
     accts = {a.get("id"): a for a in _l(L.get("accounts")) if isinstance(a, dict)}
     board = _d(L.get("board"))
     at = {a.get("id"): a for a in _l(_d(L.get("at")).get("a")) if isinstance(a, dict)}
+    ntr = {r[1]: r for r in _l(_d(L.get("nt")).get("a")) if isinstance(r, list) and len(r) > 4 and r[1]}
+    life = _d(_d(L.get("life")).get("acc"))
     for k, spec in ACCTS.items():
         a = next((accts[i] for i in spec["pc"] if i in accts), None)
         card = board.get("atlas") if k == "atlas" else board.get("lit") if k == "z50k" else None
         ev = _d(_d(a).get("eval"))
         bal = _f(ev.get("balance")) if a else _f(_d(card).get("balance"))
+        src = ""
+        if bal is None and not a:           # lead 12-07: the lite post has no accounts list: NinjaTrader's own cash (an eval's
+            li = next((_d(life.get(i)) for i in (*spec["pc"], "x:" + spec["pc"][0]) if _d(life.get(i))), {})   # balance), else
+            n = next((ntr[i] for i in spec["pc"] if i in ntr and _f(ntr[i][4]) is not None), None)          # the last LIVE one
+            if n is not None and str(li.get("stage") or "") != "funded":     # a funded row's cash is MFFU's from-$0 profit
+                bal, src = _f(n[4]), "nt"
+            elif _f(li.get("bal")) is not None:
+                bal, src = _f(li.get("bal")), "life"
         if bal is None:
             continue
         row = {"name": spec["name"], "balance": bal,
@@ -162,6 +172,8 @@ def truth_of(L: dict | None, now: float) -> dict:
                "to_target": _f(ev.get("to_target")) if a else _f(_d(card).get("to_target")),
                "today": _f(ev.get("today")) if a else _f(_d(card).get("today_pnl")),
                "funded": "funded" in str(ev.get("status") or _d(card).get("status") or "").lower(), "t": rt, "age": now - rt if rt else None}
+        if src:
+            row["src"] = src
         if row["funded"]:                     # the ONE "to payout" (pc_feed.js payoutLines = the payout coach's need_more on the mf tracker)
             f = next((_d(r.get("f")) for r in _l(_d(L.get("mf")).get("a")) if isinstance(r, dict) and r.get("id") in spec["pc"] and r.get("f")), None)
             if f:
@@ -208,7 +220,10 @@ def feed_checks(site: str, now: float, feed_file: str | None = None) -> dict:
     # every planned account on the PC
     biz = _d(F.get("business/accounts.json"))
     planned = {r.get("key"): r for r in _l(biz.get("accounts")) if isinstance(r, dict)}
+    ntl = _l(_d(_d(L).get("nt")).get("a"))
     for k, spec in ACCTS.items():
+        if k in T and T[k].get("src") == "life" and ntl and not any(isinstance(r, list) and len(r) > 1 and r[1] in spec["pc"] for r in ntl):
+            flag("info", "PC status post", f"{spec['name']}: no account on NinjaTrader behind this slot (empty slot, never traded): nothing at risk")
         if k not in T:
             st = str(_d(planned.get(spec["biz"])).get("status") or "")
             flag("info" if st in ("buying", "planned") else "warn", "PC status post",
@@ -234,7 +249,12 @@ def feed_checks(site: str, now: float, feed_file: str | None = None) -> dict:
             flag("info", f"home.json board.{key}", f"{ACCTS[k]['name']}: no numbers in the cloud copy (status '{c.get('status')}'): pages need the PC post")
     le = _d(_d(h.get("live")).get("eval"))
     if "z50k" in T and _f(le.get("balance")) is not None and abs(_f(le["balance"]) - T["z50k"]["balance"]) > 1:
-        flag("warn", "home.json live.eval", "the 50K eval block (read by older apps) is the cloud's paper twin", money(_f(le["balance"])), money(T["z50k"]["balance"]))
+        # lead 12-07: a block WITHOUT real: true is the cloud's paper twin by design; every page swaps in the PC's real 50K
+        # (live.js / pc_feed.js eval50 -> live.eval, the twin kept as live.eval_paper), so only a "real" block that differs is wrong
+        flag("warn" if le.get("real") else "info", "home.json live.eval",
+             "the 50K eval block says real but is not the PC's" if le.get("real") else
+             "the 50K eval block (read by older apps) is the cloud's paper twin; pages show the PC's real 50K",
+             money(_f(le["balance"])), money(T["z50k"]["balance"]))
     # trades.json: the last closed trade per account
     tj = _d(F.get("trading/trades.json"))
     for k, row in T.items():
@@ -258,10 +278,15 @@ def feed_checks(site: str, now: float, feed_file: str | None = None) -> dict:
             return now - dt.datetime.fromisoformat(str(s)[:10] + "T23:59:00+00:00").timestamp()
         except (TypeError, ValueError):
             return None
+    trades_age = day_age(_d(tj.get("data_branch")).get("to")) if tj.get("data_branch") else None
+    fills = [str(r.get("lf")) for r in _l(_d(_d(L).get("k7")).get("a")) if isinstance(r, dict) and r.get("lf")] + \
+        [str(row["last"]["day"]) for row in T.values() if _d(row.get("last")).get("day")]
+    if trades_age is not None and fills and str(_d(tj.get("data_branch")).get("to") or "") >= max(fills):
+        trades_age = 0.0                     # lead 12-07: every day the PC filled is in the file: nothing newer to add (no trade since)
     ages = {"home.json": iso_age(h.get("built")), "data.json": iso_age(_d(F.get("data.json")).get("built")),
             "nq/brief.json": iso_age(_d(F.get("nq/brief.json")).get("built_at")), "edge.json": iso_age(_d(F.get("edge.json")).get("built")),
             "kalshi/k8.json": (now - _f(_d(F.get("kalshi/k8.json")).get("t"))) if _f(_d(F.get("kalshi/k8.json")).get("t")) else iso_age(_d(F.get("kalshi/k8.json")).get("built")),
-            "trading/trades.json": day_age(_d(tj.get("data_branch")).get("to")) if tj.get("data_branch") else None,
+            "trading/trades.json": trades_age,
             "business/payday.json": day_age(_d(F.get("business/payday.json")).get("date")),
             "business/fleet_plan.json": day_age(_d(F.get("business/fleet_plan.json")).get("date")),
             "nq/news_week.json": day_age(_d(F.get("nq/news_week.json")).get("built"))}

@@ -203,6 +203,7 @@ def main():
         check("e. an unchanged file is not pushed again", r2.startswith("Pages copy unchanged"), r2)
         check("e. no Pages checkout: plain 'not pushed', no crash", "not pushed" in W.push(doc1, os.path.join(td, "nope")))
     redteam(post, now, POST)
+    keepalive_and_slots()
     n = len(RES)
     print(f"\n{sum(RES)}/{n} passed")
     return 0 if all(RES) else 1
@@ -350,6 +351,35 @@ def redteam(post, now, post_path):
         n3 = GP.keep_newer(out, repo)
     check("f. gh_publish keeps the Pages copy's newer Updates file, the build's newer one wins, no Pages copy is fine",
           (n1, t1, n2, t2, n3) == (1, 200, 0, 300, 0), (n1, t1, n2, t2, n3))
+
+
+def keepalive_and_slots():
+    """lead 12-07 (owner: "all of the health check shit, figure out and fix without me"): a 7-day clock keep-alive will handle
+    is an info line; red only when keep-alive is off, missed its day, or MFFU's last day comes; an empty slot is never a warn."""
+    import datetime as _dt
+    et = W._et()
+    t_mon = _dt.datetime(2026, 12, 7, 21, 0, tzinfo=et).timestamp()          # Mon 21:00 ET
+    t_wed_late = _dt.datetime(2026, 12, 9, 16, 30, tzinfo=et).timestamp()    # Wed 16:30 ET, after the keep-alive's window
+    row = {"id": "atlas", "nm": "ATLAS 25K funded", "lf": "2026-12-04", "base": "fill", "hard": "2026-12-11", "left": 3, "act": "2026-12-10",
+           "on": True, "lvl": "warn"}
+    empty = {"id": "rapid3", "nm": "Rapid EOD 50K", "base": "start", "hard": "2026-12-10", "left": 2, "act": "2026-12-09", "on": True, "lvl": "warn"}
+    post = {"nt": {"a": [["6018", "atlas", "F", 0, 867, 0, None], ["6017", None, "F", 0, None, 0, None]]}}
+    F = {"now": t_mon, "post": post, "k7": {"a": [row, empty]}}
+    k = W._k7_item(F, t_mon)
+    check("g. keep-alive ON with its day ahead: an info line saying when it trades (no warn for the owner)",
+          k["lvl"] == "info" and "keep-alive ON: it trades 1 micro Dec 10" in k["txt"] and "(+" not in k["txt"], k)
+    check("g. an empty slot (never traded, no NinjaTrader row) is left out of the clock and named once as nothing at risk",
+          [r["id"] for r in W._empty_slots(F)] == ["rapid3"] and any(x["k"] == "slot:empty" and x["lvl"] == "info" for x in W.items(
+              {"now": t_mon, "post": post, "k7": {"a": [row, empty]}, "truth": {}, "feed": {}, "board": {}, "errs": []})), W._empty_slots(F))
+    k2 = W._k7_item({"now": t_wed_late, "post": post, "k7": {"a": [dict(row, act="2026-12-09", left=2)]}}, t_wed_late)
+    check("g. keep-alive ON but its day passed with no fill: a bad line that says it did not fill", k2["lvl"] == "bad"
+          and "keep-alive did not fill on Dec 9" in k2["txt"], k2)
+    k3 = W._k7_item({"now": t_mon, "post": post, "k7": {"a": [dict(row, left=0, act="2026-12-08", lvl="bad")]}}, t_mon)
+    check("g. MFFU's last day is red even with keep-alive ON", k3["lvl"] == "bad" and "(TODAY)" in k3["txt"], k3)
+    k4 = W._k7_item({"now": t_mon, "post": post, "k7": {"a": [dict(row, on=False)]}}, t_mon)
+    check("g. keep-alive OFF: the warn stays, with the one-trade fix", k4["lvl"] == "warn" and "keep-alive OFF" in k4["txt"], k4)
+    k5 = W._k7_item({"now": t_mon, "post": {}, "k7": {"a": [row, empty]}}, t_mon)
+    check("g. no NinjaTrader block: nothing is called empty (both clocks counted)", "(+1 more)" in k5["txt"], k5)
 
 
 if __name__ == "__main__":

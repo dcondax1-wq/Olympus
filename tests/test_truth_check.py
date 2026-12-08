@@ -44,9 +44,11 @@ def main():
           and T["z25k2"]["balance"] == 25000 and "rapid" not in T, sorted(T))
     R = TC.feed_checks(os.path.join(FX, "site"), now, os.path.join(FX, "pc_post.json"))
     P = {(p["where"], p["wrong"], p["right"]) for p in R["problems"]}
-    check("b. home.json's cloud paper twin under the real 50K id: flagged, shown $49,900 vs the PC's $49,192.78 (accounts[], board.lit, live.eval)",
+    check("b. home.json's cloud paper twin under the real 50K id: flagged, shown $49,900 vs the PC's $49,192.78 (accounts[], board.lit); "
+          "live.eval without real: true is the twin by design (pages swap in the PC's 50K): an info line, not a problem",
           ("home.json accounts[id=mffu50k_eval]", "$49,900", "$49,192.78") in P and ("home.json board.lit", "$49,900", "$49,192.78") in P
-          and ("home.json live.eval", "$49,900", "$49,192.78") in P, R["problems"])
+          and ("home.json live.eval", "$49,900", "$49,192.78") not in P
+          and any(i["where"] == "home.json live.eval" and "paper twin" in i["what"] for i in R["info"]), R["problems"])
     notes = " | ".join(p["what"] for p in R["info"])
     check("b. notes: the Rapid EOD 25K is not on the PC yet (plan 'buying'); ATLAS's 2026-11-20 +$514.18 is not in trades.json yet (pages add the PC's trades)",
           "Rapid EOD 25K is not in the PC's report (plan says 'buying')" in notes and "the 2026-11-20 trade ($514.18) is not in the file yet" in notes, notes)
