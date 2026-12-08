@@ -27,6 +27,19 @@ Updated 2026-11-16 ~04:00 ET (night teams A-E + W1 + W2 merged, shipped beaafb7;
   pc/control.html: checklist + Status / Update now / Restart / Pause today / Resume (one Commit tap via control/inbox/). PC post
   carries ck (checklist) + p4 (LIT/ATLAS/BLITZ/Order Flow states). Lead wires: LEAD_WIRES.md there.
 
+## 2026-12-08 ~00:30 ET Project Omega landing (site + research only; no bot, live config or sizing change)
+- Owner 12-07 21:50: front door REPLACED (Immersive Home default, old home = Terminal), blue art kept, Rapid 50K #3 NOT bought,
+  screens first. omega branch -> pc; publish le-public-v270 (sw: omega/ + research/ own folders; build publishes both; research/hub.json was 404).
+- 17 Immersive screens on the omega kit (tools/web_public/omega/: kit.css/kit.js, art/, data/): Home (gate/omega-home.*), Gateway,
+  Development Center (omega.html: 512-item plan, 6,025 h ESTIMATE, 19 done), Titan (+3D ribbon), Capital, Wall, Hades (stress lab),
+  Midas, Briefing, Equinox, Athena, Aegis, Autopsy, Mirror, Prometheus (3D brain), Poseidon, Genesis, Reactor. Every number from a
+  published file with its age; no file = "waiting for data". Tests: test_omega_{home,trade,trade2,vault,vault2,brain} (run_area olympus).
+- Research (research/atomic/, ROUND2.md): 0 validated, 2 rejected, 16 inconclusive; NEMESIS: LIT 2 bars late = Jul-Dec $8,454 -> $2,443,
+  plan on ~half the backtest live; ATLAS robust (200/200 exit tweaks profitable both halves). No live change recommended.
+- Rapid 50K #3 hidden everywhere (truth_check NOT_BOUGHT, claude_watch slot:notbought, money truth_build skip). Its PC slot still exists.
+- Known source gaps (pages guard): week_review.json 5 d old, Zlarior ledger ~+$1,937 above listed trades, no ES price published,
+  hub.biz.payouts 25K row "planned/not_funded", PC lite post lists 2 of 5 accounts, of_strip newest day Nov 26.
+
 ## 2026-12-07 21:30 health watch: all fine (owner: "all of the health check shit, figure out and fix without me")
 - pc 0c5c4d35f + 9076b3751 (+ the data_pull retry): watch went from 4 warns to 0. Real causes: truth_check read only 2 of 6 accounts
   from the lite PC post (now NinjaTrader nt rows / life), Rapid #3 is the 50K; the home.json live.eval paper twin is by design
@@ -101,6 +114,7 @@ Rules: MFFU ONLY ("We stick with MFFU"). Limits: max 5 sim-funded, Builder 1x50K
 - Business: fill agency/config.json (name, city, phone, address), then tools/bat/AGENCY_DAY.bat; list the 8 products, the 4 trading ones first (docs/BUSINESS_LISTING_KIT.md). $0 earned so far.
 
 ## Waiting on the owner (newest first)
+- 2026-12-08 00:30 ET: (1) Rapid 50K #3 not bought: untick its slot on the PC (Remove on /add-account/) or ignore its Dec 9 keep-alive push (2) yes/no: confirm the 4 draft expenses ($300.40) (3) yes/no: ATLAS first payout at $1,600 instead of $1,350
 - 2026-12-07 17:30 ET: (1) yes/no: confirm the 4 draft expenses ($300.40, Decide `confirm-purchases`) (2) yes/no: ATLAS first payout at $1,600 instead of $1,350 (3) yes/no: paper-run ATLAS on the 50K settings next to LIT (no live change) (4) repo private steps (ASC-123) when ready; re-run history_scan first.
 - 2026-12-07 15:00 ET: (1) after 16:00 ET, flat: `python -X utf8 -m engine.wsbrain setup`, then NinjaScript Editor > F5 (order book + Wall Street pack; data only) (2) if FEED STALE again: re-add LE_BarFeed on the MNQ 5m chart (3) yes/no: "paper MACD VIX" (4) switch off empty Rapid 50K #3 slot (5) ATLAS first payout $1,600 or $1,350.
 - 2026-12-07 06:00 ET: (BLITZ retired by the owner 01:00 ET: off the pillars, paper log keeps running) (2) switch off the empty Rapid 50K #3 slot (6017) (3) ATLAS first payout at $1,600 instead of $1,350? (+$87-147 per 6 mo, owner's call) (4) optional OF sign-in: `python -X utf8 -m engine.ofgitpush --signin` (5) never hand-close: check the Hold or close? card.

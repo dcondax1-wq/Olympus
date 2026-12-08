@@ -91,3 +91,9 @@ WATCH (not actionable yet), REFUTED (checked, not real). Already-known ideas: re
   30/90/240 s + the trigger now reports SHIPPED / NOT SHIPPED to the lead session (step 9). (2) Rapid 50K #3 slot: armed + keep-alive
   ON but NinjaTrader shows no account behind it (6017 is an old October account, unmapped); refuted "nothing at risk": if the owner
   bought it, NinjaTrader can't see it (last day Dec 10) -> asked the owner; keep-alive will push "place 1 MNQ by hand" on Dec 9.
+- 2026-12-08 00:30 ET (lead, Project Omega landing QA): (1) research/hub.json was 404 live because research/ was never in the
+  build's app list -> published now (sw OTHER_APPS + build tuple). (2) Equinox asked for data/econ_calendar.json (never published,
+  404 on every open) -> removed; Tokyo close 15:00 -> 15:30 (TSE since 2024-11-05), named Tokyo so it never reads against Titan's
+  futures Asia block 18:00-02:00 ET. (3) Reactor "next" skipped the hourly watches -> labelled "next nightly job". (4) 4 new hide
+  filters named the paper bot -> registered in test_no_blitz_public's baseline (they hide, never show). kalshi.json and
+  money/scoreboard.json 404 on the old home are pre-existing (same live).
