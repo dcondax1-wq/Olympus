@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-ag-nonav>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060B">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<title>Aegis · risk</title>
+<meta name="description" content="Risk across the real accounts: the room each one has left to its max-loss floor, today's exposure, open positions, and what one NQ move would cost them all at once.">
+<!-- AEGIS (Omega, helper VAULT round 2, 2026-12-08; directive §30): risk intelligence across the real MFFU accounts. GET only: the PC's
+     15-min post (pc_feed.js), trading/trades.json, money/truth.json, ledger/rules.json, home.json (the bots' sizing notes), nq/brief.json.
+     Every bot trades NQ / MNQ: the accounts move together, so the move panel prices one move on all of them. Never the unbought 50K #3. -->
+<script src="../olympus/perf.js?v=p3"></script>
+<link rel="preload" as="image" href="art/sq-terrain-512.webp">
+<link rel="stylesheet" href="kit.css?v=1">
+<link rel="stylesheet" href="vault.css?v=2">
+<link rel="stylesheet" href="aegis.css?v=1">
+</head>
+<body>
+<main class="o-page v-thru" id="app">
+  <header class="o-hero v-scrim">
+    <div class="o-eyebrow">Olympus · risk intelligence</div>
+    <h1 class="o-title">Aegis</h1>
+    <p class="o-sub">What each real account can still lose, and what one NQ move would cost them all.</p>
+    <div class="v-chips"><span id="fresh" class="o-fresh">loading</span><span id="ntFresh" class="o-fresh" hidden></span></div>
+  </header>
+
+  <div class="ag-band v-band o-imm" aria-hidden="true"></div>
+
+  <section class="o-sec" aria-labelledby="nowH">
+    <h2 class="o-h" id="nowH"><span>Right now</span><small id="nowN"></small></h2>
+    <div class="o-glass pad ag-now" id="now"><div class="o-empty">loading</div></div>
+  </section>
+
+  <section class="o-sec" aria-labelledby="accH">
+    <h2 class="o-h" id="accH"><span>Each account</span><small>room to its max-loss floor</small></h2>
+    <div class="ag-accts" id="accts"><div class="o-empty">loading</div></div>
+  </section>
+
+  <section class="o-sec" aria-labelledby="corH">
+    <h2 class="o-h" id="corH"><span>One NQ move hits them all</span><small>they are not independent</small></h2>
+    <div class="o-glass pad" id="cor">
+      <p class="ag-lead">Every bot trades NQ through MNQ micros, <b>$2 a point</b> each. A move against one is a move against all of them at the same second.</p>
+      <div class="v-seg" id="seg" role="group" aria-label="NQ move against the bots, in points">
+        <button type="button" data-x="25" aria-pressed="false">25 pts</button><button type="button" data-x="50" aria-pressed="true">50 pts</button><button type="button" data-x="100" aria-pressed="false">100 pts</button><button type="button" data-x="200" aria-pressed="false">200 pts</button>
+      </div>
+      <div id="corT" class="ag-cor"><div class="o-empty">loading</div></div>
+      <ul class="ag-key">
+        <li><b>Open now</b> · NinjaTrader's position × the move × $2. Flat costs $0.</li>
+        <li><b>Last real size</b> <span class="o-badge est">scenario</span> · the account's last real trade on again (same micros, same stop): past the stop, the stop caps it.</li>
+        <li><b>Cap a trade</b> · the most one trade may lose by the bot's own published sizing rule; "not published" when the site has none.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="o-sec" aria-labelledby="togH">
+    <h2 class="o-h" id="togH"><span>Proof: same minute, same side</span><small>real trades</small></h2>
+    <div class="o-rows" id="tog"><div class="o-empty">loading</div></div>
+  </section>
+
+  <section class="o-sec" aria-labelledby="k7H">
+    <h2 class="o-h" id="k7H"><span>7-day clocks</span><small>a trade resets each</small></h2>
+    <div class="o-rows" id="k7"><div class="o-empty">loading</div></div>
+  </section>
+
+  <p class="o-note">Read only: Aegis never places, changes or blocks an order. Sources: the PC's 15-minute report, <code>trading/trades.json</code>, <code>nq/week_review.json</code>, <code>money/truth.json</code>, <code>ledger/rules.json</code>, <code>home.json</code>, <code>nq/brief.json</code>. Also: <a class="v-link" href="autopsy.html">Autopsy</a> · <a class="v-link" href="midas.html">Midas</a> · <a class="v-link" href="../aegis/">the Aegis shield</a></p>
+</main>
+<script type="module" src="aegis.js?v=1"></script>
+</body>
+</html>
