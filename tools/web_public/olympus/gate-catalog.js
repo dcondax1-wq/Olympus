@@ -475,7 +475,19 @@
     ['spot-sos', 'hub/manual.html#sos', 'Emergency steps', 'PC off, stuck trade, disconnected: 3 steps each', 'else', 'emergency sos stuck broken'],
     ['spot-setup', 'hub/setup.html', 'Set up your iPhone', 'Home Screen icons, the widget, notifications', 'else', 'setup iphone widget'],
     ['spot-new', 'hub/whatsnew.html', 'What’s new', 'What changed, newest first', 'else', 'new changes updates'],
-    ['spot-steps', 'hub/steps.html', 'Your steps', 'What you still have to do, in order', 'else', 'steps todo']
+    ['spot-steps', 'hub/steps.html', 'Your steps', 'What you still have to do, in order', 'else', 'steps todo'],
+    // Project Omega (2026-12-08): the Immersive screens (omega/ kit; Terminal mode = the same numbers as plain rows)
+    ['spot-titan', 'omega/titan.html', 'Titan cockpit', 'The NQ cockpit: the live chart, the bots and each account’s room', 'nq', 'titan cockpit omega chart live bots room immersive'],
+    ['spot-capital', 'omega/capital.html', 'Capital District', 'Every account as a tower: balance, room left, today', 'nq', 'capital district towers accounts balance room omega'],
+    ['spot-wall', 'omega/wall.html', 'Wall of Screens', 'Every live number on one wall, each with its age', 'nq', 'wall screens monitors everything live omega'],
+    ['spot-hades', 'omega/hades.html', 'Hades stress lab', 'How tough are the bots: worse fills, late entries, missed trades', 'nq', 'hades stress test robust overfitting pbo nemesis omega'],
+    ['spot-aegis', 'omega/aegis.html', 'Aegis risk', 'Room to each max-loss floor, exposure, open trades', 'nq', 'aegis risk room drawdown exposure omega'],
+    ['spot-autopsy', 'omega/autopsy.html', 'Trade autopsy', 'Every finished real trade, opened up', 'nq', 'autopsy trades trade review entries exits omega'],
+    ['spot-mirror', 'omega/mirror.html', 'Mirror: live vs twin', 'Real trades next to the backtest twin on the same days', 'nq', 'mirror twin live backtest missed slippage omega'],
+    ['spot-midas', 'omega/midas.html', 'Midas vault', 'Real money in separate boxes: paid, spent, net, open sim profit', 'money', 'midas vault money paid spent net cash omega'],
+    ['spot-zenith', 'omega/briefing.html', 'Zenith briefing', 'The morning briefing in one screen', 'markets', 'zenith briefing morning brief today omega'],
+    ['spot-equinox', 'omega/equinox.html', 'Equinox sessions', 'Asia, London, New York and the news calendar in NY time', 'markets', 'equinox sessions calendar asia london new york news omega'],
+    ['spot-athena', 'omega/athena.html', 'Athena archive', 'Every research finding, decision and rejected idea', 'data', 'athena archive research findings knowledge omega']
   ].map(function (r, i) { return Object.freeze({ kind: 'spot', id: r[0], path: r[1], label: r[2], name: r[2], line: r[3], arena: r[4], words: r[5], rank: 1000 + i }); });
   var SP = {}; SPOTS.forEach(function (x) { SP[x.id] = x; });
   /* the owner's TEN most-used places (lead 2026-12-07): bots / accounts now, the NQ chart, trades, payouts / MFFU accounts, Market Brain,

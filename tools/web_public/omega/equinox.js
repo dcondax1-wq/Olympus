@@ -37,7 +37,8 @@ const hmIn = (t, tz) => { try { return new Date(t * 1000).toLocaleTimeString('en
 
 // the exchanges' hours (definitions, not data): local open / close, local weekdays
 const SES = [
-  { id: 'asia', name: 'Asia', where: 'Tokyo', tz: 'Asia/Tokyo', open: '09:00', close: '15:00', days: [1, 2, 3, 4, 5], c: 'v' },
+  // lead 2026-12-08: the Tokyo exchange closes 15:30 since 2024-11-05; named Tokyo so it never reads against Titan's futures 'Asia' block (18:00-02:00 ET)
+  { id: 'asia', name: 'Tokyo', where: 'Tokyo exchange hours', tz: 'Asia/Tokyo', open: '09:00', close: '15:30', days: [1, 2, 3, 4, 5], c: 'v' },
   { id: 'london', name: 'London', where: 'London', tz: 'Europe/London', open: '08:00', close: '16:30', days: [1, 2, 3, 4, 5], c: 'c' },
   { id: 'ny', name: 'New York', where: 'cash session (RTH)', tz: ET, open: '09:30', close: '16:00', days: [1, 2, 3, 4, 5], c: 'g' },
   { id: 'brk', name: 'CME break', where: 'Globex daily halt', tz: ET, open: '17:00', close: '18:00', days: [1, 2, 3, 4], c: 'r' },
@@ -204,7 +205,8 @@ function roll(Df) {
 (async () => {
   tick();
   setInterval(tick, 30000);
-  const [K, K2, Bf, Df] = await Promise.all(['nq/econ_calendar.json', 'data/econ_calendar.json', 'nq/brief.json', 'nq/december.json'].map((f) => getJSON(f)));
+  // data/ is never published (lead 2026-12-08: asking for it was a 404 on every open); only nq/econ_calendar.json is real on the site
+  const [K, Bf, Df] = await Promise.all(['nq/econ_calendar.json', 'nq/brief.json', 'nq/december.json'].map((f) => getJSON(f))), K2 = null;
   B = Bf; D = Df;
   calendar(K, K2); vol(Bf); roll(Df);
   tick();
