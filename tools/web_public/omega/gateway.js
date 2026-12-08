@@ -131,7 +131,7 @@ function drawHits() {
   $('gwHits').innerHTML = hits.length ? hits.map(row).join('') : `<p class="o-empty">Nothing matches “${esc(q)}”. Try one word: chart, payout, brain, kalshi.</p>`;
 }
 
-function redrawAll() { drawMine(); drawWorlds(); drawGroups(); drawAz(); drawHits(); $('gwSub').textContent = `${ALL.length} places: search, pin your favorites, jump back to where you were.`; }
+function redrawAll() { drawMine(); drawWorlds(); drawGroups(); drawAz(); drawHits(); $('gwSub').textContent = `${ALL.length} places · search, pin, jump back`; }
 
 /** the portal: a short violet / gold iris, then the world; a tap skips it */
 function tier() { const P = window.OlyPerf; try { if (P && P.tier) return typeof P.tier === 'function' ? P.tier() : P.tier; } catch (e) { /* none */ } return 'full'; }

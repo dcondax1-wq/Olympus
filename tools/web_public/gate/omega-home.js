@@ -370,6 +370,14 @@ function start() {
   $('hxStatus').addEventListener('click', statusSheet);
   $('hxEdgeLit').addEventListener('click', () => edgeSheet('lit'));
   $('hxEdgeAtlas').addEventListener('click', () => edgeSheet('atlas'));
+  // a world opened from Home joins the Gateway's "Recently opened" (the same key and shape; this phone only)
+  const WORLD = { trading: 'w:titan', money: 'w:midas', brain: 'w:prometheus', cities: 'w:genesis', plan: 'w:omega' };
+  d.querySelectorAll('.hx-tile[data-k]').forEach((a) => a.addEventListener('click', () => {
+    const pid = WORLD[a.dataset.k];
+    if (!pid) return;
+    try { let r = JSON.parse(localStorage.getItem('omega.recent.v1') || '[]'); r = (Array.isArray(r) ? r : []).filter((x) => x && x.pid && x.pid !== pid);
+      r.unshift({ pid, t: Math.round(Date.now() / 1000) }); localStorage.setItem('omega.recent.v1', JSON.stringify(r.slice(0, 8))); } catch (e) { /* private mode: nothing kept */ }
+  }));
   drawStatus();
   loadAll().catch(() => { S.ready = true; drawBrief(); API.ready = true; });
   watchPay();
