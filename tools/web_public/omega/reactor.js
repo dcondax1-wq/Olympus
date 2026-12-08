@@ -225,7 +225,7 @@ function flow() {
   $('flowNote').textContent = (hub.src || '') + ' · built ' + ageText(hub.t);
   const step = (k, label, sub) => `<div class="rx-step ${k}"><b>${int(c[k])}</b><span>${label}</span><small>${sub}</small></div>`;
   $('flow').innerHTML = `<div class="rx-steps">${step('lead', 'Leads', 'worth a closer look')}<i class="rx-arrow"></i>${step('decide', 'Decide', 'waiting on the owner')}<i class="rx-arrow"></i>${step('live', 'Live', 'in a real bot')}</div>`
-    + `<p class="rx-flow-k"><b>${int(c.rejected)}</b> rejected · <b>${int(c.total)}</b> experiments shown${c.left ? ' · ' + int(c.left) + ' private items left out' : ''} · <b>${n14 == null ? '—' : n14}</b> dated in the last 14 days</p>`
+    + `<p class="rx-flow-k"><b>${int(c.rejected)}</b> rejected · <b>${int(c.total)}</b> experiments shown${c.left ? ' · ' + int(c.left) + ' private item' + (c.left === 1 ? '' : 's') + ' left out' : ''} · <b>${n14 == null ? '—' : n14}</b> dated in the last 14 days</p>`
     + '<a class="rx-open" href="genesis.html">Open them in Genesis</a>';
 }
 function core() {

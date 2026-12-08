@@ -210,7 +210,6 @@ $('fpPrev').onclick = () => { if (!D) return; fpStart = Math.max(0, fpStart - FP
 $('fpNext').onclick = () => { if (!D) return; fpStart = Math.min(D.bars.length - FP_N, fpStart + FP_N); footprint(); };
 
 // ------------------------------------------------------------------------------------------------ cumulative delta, volume profile, the tide
-const NS = 'http://www.w3.org/2000/svg';
 function cvdChart() {
   const s = $('cvd');
   if (!D) { s.innerHTML = '<text x="180" y="80" text-anchor="middle" class="pd-svgw">Waiting for data</text>'; return; }
@@ -275,7 +274,7 @@ function coverage() {
   fresh($('frMade'), made, 36 * 3600, 'Harvest file');
   const bits = [];
   const hol = D ? holiday(D.day) : '';
-  if (D) bits.push(`Last recorded day ${wkd(D.day)} ${dayW(D.day)}${hol ? ' (' + hol + ')' : ''}: ${D.bars.length} five-minute bars, ${D.first}–${D.last} ET${D.last < '15:55' ? ' (the session ended early that day)' : ''}`);
+  if (D) bits.push(`Last recorded day ${wkd(D.day)} ${dayW(D.day)}${hol ? ' (' + hol + ')' : ''}: ${D.bars.length} five-minute bars, ${D.first}–${D.last} ET${D.last < '15:55' ? (hol ? ' (the session ended early that day)' : ' (the recording stops there)') : ''}`);
   if (D && med) bits.push(`${int(D.v)} lots, ${Math.max(1, Math.round(100 * D.v / med))}% of the median harvested day (${int(med)})${D.v < med * 0.4 ? ': a thin day, read it with care' : ''}`);
   if (rows.length) bits.push(`${rows.length} days harvested`);
   if (made) bits.push('day file built ' + ageText(made));

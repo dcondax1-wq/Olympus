@@ -17,7 +17,7 @@ const later = (ms, v) => new Promise((r) => setTimeout(() => r(v), ms));
 export const usd = (v, signed) => { const x = num(v); if (x == null) return '—'; const a = Math.round(Math.abs(x)).toLocaleString('en-US'); return (x < -0.5 ? '−' : signed && x > 0.5 ? '+' : '') + '$' + a; };
 export const int = (v) => (num(v) == null ? '—' : Math.round(num(v)).toLocaleString('en-US'));
 
-/** owner 12-07 21:50 ET: the Rapid EOD 50K #3 slot was NOT bought; it is never shown. BLITZ (paper, hidden) never either. */
+/** owner 12-07 21:50 ET: the third Rapid 50K slot was NOT bought; it is never shown. The hidden paper bot never either. */
 export const HIDDEN_RE = /rapid\s*eod\s*50k|rapid3|#3\b|slot:empty|blitz/i;
 /** research items: only the hidden paper bot and the unbought slot's own key are private (a study of an account TYPE is research) */
 export const PRIVATE_RE = /blitz|rapid3/i;
@@ -83,7 +83,7 @@ export async function loadPc() {
   return { home: home ? overlay(home, lite) : null, lite, rawHome: home };
 }
 
-/** the real accounts (truth.js: the PC's numbers first; no BLITZ, no paper twin, no unbought slot) */
+/** the real accounts (truth.js: the PC's numbers first; no hidden paper bot, no paper twin, no unbought slot) */
 export function accounts(home) {
   if (!isObj(home)) return [];
   let A = {}, X = [];
