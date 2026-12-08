@@ -1,68 +1,75 @@
 {
  "v": 1,
- "t": 1796733715,
+ "t": 1796762490,
  "items": [
   {
-   "t": 1796733715,
-   "lvl": "ok",
+   "t": 1796762490,
+   "lvl": "bad",
    "k": "watch",
-   "txt": "Claude checked at 7:41 AM ET: all fine",
+   "txt": "Claude checked at 3:41 PM ET: 1 thing to look at",
    "src": "claude"
   },
   {
-   "t": 1796733715,
+   "t": 1796762490,
+   "lvl": "bad",
+   "k": "pc",
+   "txt": "PC says BOT DOWN (flat, no open trade): restart the bot on the PC (GO_LIVE_EVAL.bat + your phrase)",
+   "src": "claude"
+  },
+  {
+   "t": 1796762490,
    "lvl": "info",
    "k": "acct:z50k",
    "txt": "Zlarior 50K: $1,073 to pass, room $1,847",
    "src": "claude"
   },
   {
-   "t": 1796733715,
+   "t": 1796762490,
    "lvl": "info",
    "k": "acct:atlas",
    "txt": "ATLAS 25K: $483 to payout, room $984",
    "src": "claude"
   },
   {
-   "t": 1796733715,
+   "t": 1796762490,
    "lvl": "info",
    "k": "acct:rapid1",
    "txt": "Rapid EOD 25K: $1,114 to pass",
    "src": "claude"
   },
   {
-   "t": 1796733715,
+   "t": 1796762490,
    "lvl": "info",
    "k": "acct:fresh25",
    "txt": "Zlarior 25K #2: $803 to pass",
    "src": "claude"
   },
   {
-   "t": 1796733715,
+   "t": 1796762490,
    "lvl": "info",
    "k": "acct:rapid2",
    "txt": "Rapid EOD 25K (#2): $1,481 to pass",
    "src": "claude"
   },
   {
-   "t": 1796733715,
+   "t": 1796762490,
    "lvl": "info",
    "k": "k7",
    "txt": "7-day clock: ATLAS 25K funded last day Dec 11 (in 3 days) (+4 more), keep-alive ON: it trades 1 micro Dec 10 3:30-4 P...",
    "src": "claude"
   },
   {
-   "t": 1796733715,
+   "t": 1796762490,
    "lvl": "info",
    "k": "slot:notbought",
    "txt": "Rapid EOD 50K: not bought (you said so 12-07). Its PC slot is still set up, so its keep-alive may ask for a hand trad...",
    "src": "claude"
   },
   {
-   "t": 1796733715,
+   "t": 1796744721,
    "lvl": "ok",
-   "k": "pc",
-   "txt": "PC report 10 min old: fine",
+   "k": "fixed:feed:stale",
+   "txt": "Fixed: Site file not refreshed: home (oldest 6.7 h)",
    "src": "claude"
   },
   {
@@ -70,13 +77,6 @@
    "lvl": "ok",
    "k": "fixed:feed:PC status post|Rapid EOD K is not in the PC's report",
    "txt": "Fixed: Rapid EOD 50K #3: not in the PC's report yet",
-   "src": "claude"
-  },
-  {
-   "t": 1796712105,
-   "lvl": "ok",
-   "k": "fixed:feed:stale",
-   "txt": "Fixed: Site file not refreshed: trades (oldest 3.2 days)",
    "src": "claude"
   },
   {
@@ -98,13 +98,6 @@
    "lvl": "ok",
    "k": "fixed:feed:PC status post|Zlarior K is not in the PC's report (pl",
    "txt": "Fixed: Zlarior 25K #2: not in the PC's report yet",
-   "src": "claude"
-  },
-  {
-   "t": 1796669680,
-   "lvl": "ok",
-   "k": "fixed:pc",
-   "txt": "Fixed: PC says FEED STALE (flat, no open trade): restart the bot on the PC (GO_LIVE_EVAL.bat + your phrase)",
    "src": "claude"
   }
  ]
