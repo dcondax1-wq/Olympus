@@ -732,279 +732,411 @@ AI("ab_fewshot_regime_text", "Event text features (news headlines) feasibility",
    "@r19", "L: low prior, strict data limits", 4, "Feasibility note", "{REG}", status="blocked: only an economic calendar exists in data/news; no free headline source verified")
 
 # ============================ GFX: graphics / HUD / interface (1,200 h) ============================
-# The lead owns sw.js, build_web_dashboard.py, jarvis/apps.js and the olympus.js APPS table: GFX objectives hand wiring lines to the lead.
-# --- design system ---
-GFX("ds_tokens", "Omega design tokens file", "One CSS file of tokens for the Omega palette (bg #07060B, bg2 #100C17, violet #9D59EE, gold #F1C14B, mint #77DB89, red #F26A79, text #F4F1F8, text2 #A49BAF).",
-    "new:tools/web_public/omega/omega.css with :root tokens | Map to existing --ag-* names where an app shares sheets (tools/web_public/olympus/agora.css) | Document in docs/omega/DESIGN_SYSTEM.md",
-    "", "H: everything else depends on it", 6, "Tokens file loads in a test page; DESIGN_SYSTEM.md lists every token", "docs/omega/DESIGN_SYSTEM.md")
-GFX("ds_contrast", "Palette contrast and a11y proof", "Prove every text/background pair meets contrast on the Omega palette including over art.",
-    "Compute ratios for the 8 tokens | Check text over art scrims | Run tools/a11y_sweep.py on Omega pages | Fix tokens, not pages",
-    "@ds_tokens", "H: accessibility is a stated standard (docs/OLYMPUS_A11Y.md)", 6, "All text pairs >= 4.5:1 or documented large-text exception", "docs/OLYMPUS_A11Y.md")
-GFX("ds_type", "Type scale with tabular numerals", "A type scale where every number uses tabular lining numerals.",
-    "font-variant-numeric: tabular-nums everywhere numbers appear | Scale for 393 px width | Test no layout jitter when digits change",
-    "@ds_tokens", "H: money numbers that jump around look fake", 6, "Digit-jitter test passes on a live-updating number", "tools/web_public/olympus/num3d.js")
-GFX("ds_materials", "Material library: marble, brushed gold, smoked glass, crystal", "Reusable CSS/canvas materials, cheap enough for a phone.",
-    "CSS gradients + one small noise texture each | Reuse tools/web_public/olympus/materials.js where it fits | Crystal edge as a border-image/SVG filter | Budget per material",
-    "@ds_tokens", "H: the visual identity", 18, "Four materials on a kit page within the GPU budget", "tools/web_public/olympus/materials.js")
-GFX("ds_modes", "Immersive and Terminal modes", "Two display modes: art-rich Immersive and dense Terminal.",
-    "Mode switch stored in localStorage with try/catch | Terminal removes art and animation, keeps numbers | Same data model, two layouts",
-    "@ds_tokens", "H: the owner asked for both", 10, "Switch works on all Omega pages; Terminal has no images loaded", "docs/omega/DESIGN_SYSTEM.md")
-GFX("ds_motion", "Motion principles and reduced motion", "Rules for animation: purpose, duration, reduced-motion fallback.",
-    "Durations/easings | prefers-reduced-motion path | Align with tools/web_public/olympus/perf.js tiers",
-    "@ds_tokens", "M: calm product", 5, "Reduced-motion page has no animation", "docs/OLYMPUS_FX.md")
-GFX("ds_kit", "Omega kit page", "A page that shows every token and component as drawn (like olympus/kit.html).",
-    "new:tools/web_public/omega/kit.html | Components added as they ship | Screenshot test at 393x852",
-    "@ds_tokens", "M: single reference", 8, "Kit page lists all tokens/components, screenshot test passes", "tools/web_public/olympus/kit.html")
-GFX("ds_icons", "Icon set and glyph policy", "A coherent icon set that works at 24 px on dark glass.",
-    "Audit current icons (tools/make_olympus_icons.py) | Stroke/size spec | SVG sprite",
-    "@ds_tokens", "L: polish", 8, "Sprite with 40 icons and usage rules", "tools/make_olympus_icons.py")
-GFX("ds_grid", "Mobile-first grid 393x852", "Layout rules: 16 px gutter, safe areas, thumb zones.",
-    "Grid and breakpoints | Safe-area env() | Check at 393x852 and 360x740 | Screens in tests/shots_ui_clean.py style",
-    "@ds_tokens", "H: it is a phone product", 6, "Grid page, no horizontal scroll at both sizes", "tests/shots_ui_clean.py")
-GFX("ds_dark_only", "Theme policy (dark first, no light)", "Decide light mode scope (Olympus light looks exist; Omega is dark only unless asked).",
-    "Check what themes.js does to Omega pages | Pin dark | Document",
-    "@ds_tokens", "L: avoids a half-working light mode", 3, "Policy in DESIGN_SYSTEM.md, pages ignore light looks", "tools/web_public/olympus/themes.js")
-
-# --- HUD kit ---
-GFX("hud_number", "HUD number tile", "A tile for a live number with delta, as-of time and stale state.",
-    "Tabular numerals | as-of stamp from tools/web_public/olympus/asof.js | Stale and no-data states",
-    "@ds_type", "H: the base atom", 8, "Tile in kit page; stale state tested", "tools/web_public/olympus/asof.js")
-GFX("hud_gauge", "HUD gauge and room bar", "Gauges for loss room, profit to target, daily limits.",
-    "SVG arc + linear bar | Color rules: mint/gold/red only on thresholds | Accessible text",
-    "@ds_tokens", "H: accounts are about room", 8, "Gauge states tested at 0/50/100%", "docs/omega/DESIGN_SYSTEM.md")
-GFX("hud_spark", "HUD sparkline and mini-chart", "Tiny charts for P&L and price.",
-    "Canvas 2D | Max 200 points | Reduced detail on lite tier",
-    "@ds_tokens", "M: dense info", 6, "Renders 60 fps on the test phone profile", "tools/perf_sweep.py")
-GFX("hud_chip", "HUD status chips and alert ribbon", "Chips for bot state (armed, in trade, stale, stopped) and an alert ribbon.",
-    "Chip states map to engine/state_pulse.py values | Ribbon for critical alerts | No animation under reduced motion",
-    "@ds_tokens", "H: the owner must see 'bot stopped' instantly", 6, "All states in the kit page", "engine/state_pulse.py")
-GFX("hud_panel", "HUD panel frames with crystal edge", "Panel frame in smoked glass with a thin crystal edge.",
-    "CSS only | Backdrop blur only on full tier | Fallback solid",
-    "@ds_materials", "M: identity", 6, "Frame renders with fallback on lite", "tools/web_public/olympus/perf.js")
-GFX("hud_tabs", "HUD bottom nav (Omega)", "A five-slot bottom bar for the phone.",
-    "Slots: Home, Titan, Accounts, Research, More | Thumb zone | Wiring through gate-nav is the lead's job",
-    "@ds_grid", "H: navigation is the app", 8, "Bar works at 393 px; lead wiring note written", "tools/web_public/olympus/gate-nav.js")
-GFX("hud_toast", "HUD toasts and haptics", "Feedback for taps and alerts.",
-    "Toast spec | navigator.vibrate guarded | Sound opt-in (tools/web_public/olympus/sfx.js)",
-    "@ds_tokens", "L: polish", 4, "Toast in kit page", "tools/web_public/olympus/sfx.js")
-GFX("hud_table", "HUD dense table (Terminal mode)", "Sticky-header table for trades and accounts.",
-    "Virtualized rows | Tabular numerals | Sort",
-    "@ds_modes", "M: Terminal mode core", 8, "Table handles 2,000 rows at 60 fps", "{SHOT}")
-GFX("hud_empty", "Empty, loading, error states library", "Standard states so no screen is blank.",
-    "Skeletons | 'Waiting for the PC' text | Retry",
-    "@ds_tokens", "M: the PC goes offline often", 5, "Every kit component has all three states", "tools/web_public/olympus/kit.html")
-
-# --- Titan cockpit ---
-GFX("titan_layout", "TITAN cockpit layout (NQ)", "The one-screen NQ cockpit: price, levels, bot state, accounts.",
-    "Wireframe at 393x852 | Sections: live strip, chart, bot state, towers, news | Compare to tools/web_public/nq/ pages",
-    "@hud_number @ds_grid", "H: the main screen", 16, "Cockpit renders from fixture data; 3 usability checks", "tools/web_public/nq/index.html")
-GFX("titan_data", "TITAN data contract", "A JSON contract for the cockpit built from existing files (home.json, trades.json, edge.json).",
-    "List fields and sources | as-of per field | Test against tools/truth_check.py | new:tools/web_public/omega/data/titan.json producer is the lead's",
-    "", "H: no new numbers invented in the UI", 8, "Contract doc and fixture validate", "tools/truth_check.py")
-GFX("titan_live", "TITAN live strip", "Price, session, VIX, bot state, next event.",
-    "Read PC post (engine/pc_report path) | stale after 5 min | One-line state",
-    "@titan_layout @titan_data", "H: glanceable", 10, "Strip shows stale state correctly", "tools/web_public/live.js")
-GFX("titan_chart", "TITAN chart panel", "Price chart with LIT levels and the day's trades.",
-    "Reuse tools/web_public/tradechart.js | Overlays from TIDAL levels | Touch crosshair",
-    "@chart_core", "H: owner wants to see the structure", 16, "Chart draws a recorded day with levels and fills", "tools/web_public/tradechart.js")
-GFX("titan_lit", "TITAN LIT state machine panel", "Show where LIT is: waiting, swept, shifted, limit working, in trade.",
-    "State from engine/lit_live.py outputs | Plain words | Link to the trade picture",
-    "@titan_layout", "H: explains why nothing happened", 10, "Panel shows each state from fixtures", "engine/lit_live.py")
-GFX("titan_terminal", "TITAN Terminal mode", "Dense table of everything in the cockpit, no art.",
-    "Use hud_table | Same data | Fast",
-    "@hud_table @titan_data", "M: pro view", 10, "Terminal mode complete", "{SHOT}")
-GFX("titan_replay", "TITAN day replay scrubber", "Scrub through a day using export_replays data.",
-    "tools/export_replays.py outputs | Scrubber UI | Speed control",
-    "@titan_chart", "M: learn from days", 12, "Replay of last 8 days", "tools/export_replays.py")
-GFX("titan_offline", "TITAN offline and PC-down states", "What the cockpit says when the PC is off.",
-    "States: PC off weekend (owner choice), stale, no data | Copy | Test with fixtures",
-    "@hud_empty", "H: PC off is normal", 6, "All three states rendered", "tools/pc_silent_check.py")
-GFX("titan_news", "TITAN news strip", "Next Tier-1 event with countdown from data/news/events.csv.",
-    "Parse events | Countdown | Blackout windows from engine/news.py",
-    "@titan_layout", "M: situational awareness", 6, "Strip accurate against the calendar test", "engine/news.py")
-GFX("titan_alerts", "TITAN alert inbox", "Last 10 alerts with read state.",
-    "engine/alert_bus.py events | Local read state | Link to Board",
-    "@hud_chip", "M: single place", 6, "Inbox renders from board events", "engine/alert_bus.py")
-
-# --- account towers ---
-GFX("tower_geom", "Account tower geometry", "A tower per account: height = equity progress to target, a red zone for loss room.",
-    "Spec: base, shaft, target cap, MLL floor line | Canvas/SVG | 6 accounts max on one screen",
-    "@ds_materials", "H: the signature visual", 14, "Tower renders for 6 fixture accounts", "docs/omega/DESIGN_SYSTEM.md")
-GFX("tower_data", "Tower data feed", "Per-account numbers from the truth files; no ids or account numbers on screen.",
-    "Source: tools/web_public/trading/trades.json and home.json | Mask account ids | as-of per tower",
-    "@titan_data", "H: privacy rule", 6, "Tower feed contains names only (test)", "tools/site_privacy.py")
-GFX("tower_states", "Tower states (eval, funded, breach, payout-ready)", "State language so the owner knows what to do.",
-    "State machine from engine/lifecycle.py states | Colors | Copy",
-    "@tower_geom", "H: payout readiness is money", 8, "Each state rendered and tested", "engine/lifecycle.py")
-GFX("tower_motion", "Tower motion", "Count-up and gentle sway on full tier only.",
-    "Use tools/web_public/olympus/motion3d.js | No motion under reduced motion | GPU budget",
-    "@tower_geom", "L: polish", 6, "Frame budget respected", "tools/web_public/olympus/motion3d.js")
-GFX("tower_a11y", "Tower text equivalent", "Screen-reader and Terminal-mode text for every tower.",
-    "aria-label with plain sentence | Terminal row",
-    "@tower_geom", "M: accessibility", 3, "Text equivalent present on every tower", "docs/OLYMPUS_A11Y.md")
-GFX("tower_payout", "Tower payout ladder", "Show the way to the next payout and the consistency rule.",
-    "Data from engine/payout_plan.py | Visual ladder | Warning text for the 5th payout (moves to live)",
-    "@tower_states", "H: owner-facing money", 8, "Ladder agrees with docs/ACCOUNT_RULES.md rows", "engine/payout_plan.py")
-
-# --- art worlds (ten) ---
-GFX("world_hq", "World: HQ (bg-hq)", "Omega HQ hub scene with live hotspots.",
-    "Art at tools/web_public/omega/art/bg-hq (lead adds) | Hotspot map JSON | Labels drawn live over art (no numbers in art)",
-    "@art_pipeline", "H: first screen", 10, "Hotspots hit-test at 393x852; labels live", "tools/web_public/world/hq.html", program="")
-GFX("world_gateway", "World: Gateway (bg-gateway)", "Entrance / navigation world.",
-    "Hotspots to departments | Reduced version for lite",
-    "@art_pipeline", "M: navigation", 8, "All department doors work", "tools/web_public/gate/index.html")
-GFX("world_titan", "World: Titan (bg-titan)", "Backdrop for the NQ cockpit.",
-    "Scrim for legibility | Parallax off on lite | Contrast check",
-    "@art_pipeline @titan_layout", "H: cockpit", 8, "Cockpit text passes contrast over the art", "{SHOT}")
-GFX("world_pantheon", "World: Pantheon (bg-pantheon)", "Strategy gallery world: LIT, ATLAS, Rapid, paper candidates.",
-    "Strategy cards from STRATEGY_REGISTRY | State chips | Link to registry",
-    "@art_pipeline", "M: ties to registry", 8, "Cards match docs/omega/STRATEGY_REGISTRY.md", "tools/web_public/pantheon/index.html")
-GFX("world_athena", "World: Athena (bg-athena)", "Research world: programs, experiments, verdicts.",
-    "Program wall from RESEARCH_REGISTRY | Verdict chips | Link to registry rows",
-    "@art_pipeline @devcenter", "M: research is the work", 8, "40 program tiles from data", "tools/web_public/athena/index.html")
-GFX("world_atlas", "World: Atlas (bg-atlas)", "Accounts and scaling world (towers live here).",
-    "Towers over the art | Fleet plan strip (engine/fleet_mgr.py)",
-    "@art_pipeline @tower_geom", "H: money", 8, "6 towers on art, legible", "tools/web_public/atlas/index.html")
-GFX("world_reactor", "World: Reactor (bg-reactor)", "Compute and learning loop world: nightly runs, queue, health.",
-    "Loop status from engine/learn_loop.py | Pipeline lights | Stale flags",
-    "@art_pipeline", "M: loop visibility", 8, "Nightly status visible", "engine/learn_loop.py")
-GFX("world_prometheus", "World: Prometheus (bg-prometheus)", "Brain world: model registry and signals.",
-    "Model registry cards | Calibration badge | Read-only",
-    "@art_pipeline @prom_registry", "M: brain", 8, "Cards from the model registry", "tools/web_public/prometheus/index.html")
-GFX("world_midas", "World: Midas (bg-midas)", "Money world: financial truth.",
-    "Paid / spent / net / open sim (money/truth.json pattern) | Never mix sim and real",
-    "@art_pipeline", "H: money truth", 8, "Matches business/truth.html numbers", "tools/web_public/business/truth.html")
-GFX("world_genesis", "World: Genesis (bg-genesis)", "Inventions and new ideas world.",
-    "Idea cards from INV backlog | Status | Link",
-    "@art_pipeline @devcenter", "L: future", 6, "Cards from the public backlog json", "tools/web_public/omega/data/backlog.json")
-
-# --- asset library ---
-GFX("art_pipeline", "Art pipeline (webp + jpg, 860w + 430w)", "Process owner art into responsive files with a fixed naming scheme.",
-    "Script new:tools/omega/art_build.py (resize, webp+jpg) | Names bg-*, tile-*, sq-* | Size budget per file | Alt text JSON",
-    "", "H: art is the product's look", 10, "All listed assets generated with sizes under budget", "docs/omega/VISUAL_ASSET_LIBRARY.md")
-GFX("art_audit", "Art audit (no baked numbers, license record)", "Check art contains no numbers/text and each file has a source record.",
-    "List sources (owner uploads 2026-12-07 night) | docs/ASSETS_LICENSES.md row | Human check no text in art",
-    "@art_pipeline", "H: baked numbers go stale and lie", 4, "Audit list in VISUAL_ASSET_LIBRARY.md signed per file", "docs/ASSETS_LICENSES.md")
-GFX("art_tiles", "Tile set (settings, money, plan, trading, cities, kalshi, brain, jarvis)", "Square tiles 512/256 for the home grid.",
-    "Mapping tile to app | Lazy load | Fallback glyph",
-    "@art_pipeline", "M: home", 6, "Eight tiles load at both sizes", "tools/web_public/olympus/art/tile_trading.webp")
-GFX("art_squares", "Square scenes (poseidon, terrain, brain-dome, wall)", "Blue/teal scenes for the order-flow, terrain, brain and wall panels.",
-    "sq-poseidon, sq-terrain, sq-brain-dome, sq-wall | Use as panel backdrops | Contrast scrims",
-    "@art_pipeline", "M: panels", 6, "Four panels with backdrops", "docs/omega/VISUAL_ASSET_LIBRARY.md")
-GFX("art_lazy", "Art loading strategy", "Preload only the first screen; decode async; low-data mode.",
-    "loading=lazy, decoding=async | Preload hero | Save-Data header respect",
-    "@art_pipeline", "H: 3G budget", 4, "First view under the byte budget", "tools/phone_budget.py")
-GFX("art_hotspots", "Hotspot editor tool", "A small page to place hotspots on art and export JSON.",
-    "new:tools/web_public/omega/hotspots.html (tap to add) | Export JSON | Test hit-test",
-    "@art_pipeline", "M: makes worlds maintainable", 10, "Editor produces valid hotspot JSON", "{SHOT}")
-GFX("art_variants", "Art variants for lite and Terminal", "Cheaper and no-art versions of each world.",
-    "Gradient fallbacks | 430w only on lite | none in Terminal",
-    "@art_pipeline @ds_modes", "M: perf", 6, "Every world has three variants", "tools/web_public/olympus/perf.js")
-
-# --- city engine ---
-GFX("city_budget", "City engine triangle and call budget", "Fix the 3 known reds in Data City (706k tris, 68 draw calls on phone far view, LITE order dependence).",
-    "Read STATE 'Known reds' | LOD and instancing in tools/web_public/datacity | Test numbers",
-    "", "M: known reds on a shipped app", 16, "Triangle count < 700k and phone far view < 60 calls; tests green", "tools/web_public/datacity", status="in_progress", next="Reproduce the three numbers with tools/perf_sweep.py.")
-GFX("city_lod", "City LOD and culling", "Distance LOD and frustum culling for all city apps.",
-    "Shared module in tools/web_public/olympus | Applied to datacity, atlascity, kalshicity | Perf check",
-    "@city_budget", "M: shared fix", 14, "Frame time budget met on a phone profile", "tools/web_public/atlascity")
-GFX("city_hq3d", "HQ 3D city versus painted HQ", "Keep one toggle between the painted HQ (world/hq.html) and the 3D city (world/index.html).",
-    "Check both load under budget | Shared hotspot data | One-tap toggle",
-    "@world_hq", "L: exists", 6, "Toggle works in test", "tools/web_public/world/index.html")
-GFX("city_picking", "City object picking on touch", "Reliable tap targets in 3D.",
-    "Ray picking with 44 px minimum | Haptic",
-    "@city_lod", "M: usability", 8, "Taps hit intended buildings in tests", "tools/web_public/cities/app.js")
-GFX("city_procgen", "City generator hardening", "Make cities/generator.js deterministic and tested.",
-    "Seeded RNG | Snapshot tests | Doc",
-    "", "L: quality", 8, "Same seed same city (test)", "tools/web_public/cities/generator.js")
-GFX("city_data_bind", "City buildings bound to real data", "Each building represents a real object (strategy, account, dataset) and shows its status.",
-    "Binding file | Status colors | Stale flag",
-    "@city_budget", "M: meaning", 10, "Every building has a data source", "tools/web_public/cities/landmarks.js")
-
-# --- chart engine ---
-GFX("chart_core", "Chart engine core", "A canvas chart for candles and lines with pan/zoom, built on tradechart.js.",
-    "Review tools/web_public/tradechart.js and liveviewchart.js | Common core | 5,000 candles at 60 fps",
-    "", "H: needed by Titan, replay, footprint", 20, "Core draws 5,000 candles at 60 fps in the perf harness", "tools/web_public/tradechart.js")
-GFX("chart_overlays", "Chart overlays API", "Levels, trades, zones, text markers.",
-    "Overlay spec | Draw order | Hit test",
-    "@chart_core", "H: structure is the product", 10, "All overlay types in a fixture", "{SHOT}")
-GFX("chart_touch", "Chart touch interactions", "Pinch zoom, long-press crosshair, edge pan.",
-    "Pointer events | Inertia | Test on touch emulation",
-    "@chart_core", "H: phone", 8, "Touch test passes", "tests/browser_kit.py")
-GFX("chart_heat", "Chart heat map layer", "Depth/volume heat layer from TIDAL maps.",
-    "Offscreen canvas | Palette | Perf",
-    "@chart_core @tidal_heat", "M: needs data", 12, "Layer renders volume-at-price for a day", "{SHOT}")
-GFX("chart_footprint", "Chart footprint layer", "Bid x ask per price per bar.",
-    "Data from tick days | Cell text legibility | Zoom levels",
-    "@chart_core @tick_features", "M: poseidon", 14, "Footprint for a recorded day", "{SHOT}")
-GFX("chart_export", "Chart image export for reports", "PNG export with consistent look (tools/pngchart.py exists for server side).",
-    "Client export | Server PNG parity with tools/pngchart.py",
-    "@chart_core", "L: sharing", 6, "PNG saved from the page", "tools/pngchart.py")
-GFX("chart_data", "Chart data downsampling", "LTTB or min/max downsampling for long ranges.",
-    "Implementation | Visual diff test",
-    "@chart_core", "M: perf", 6, "Same visual at 1/10 points", "{SHOT}")
-
+# State on 2026-12-08: the shared kit (omega/kit.css + kit.js) and 22 artworks (omega/art, 44 webp files) are in the repo; the Omega screens listed below are
+# being built on other branches (landing about 05:00 ET) and are therefore in_progress. The lead flips them to done at landing where the evidence exists.
+# --- design system and shared kit ---
+GFX("ds_kit", "Shared Omega kit (kit.css + kit.js + display font)", "One stylesheet and one ES module that every Omega page loads: tokens, scene painter, top bar, bottom nav, number formatters, freshness chip, bottom sheet.",
+    "Keep tools/web_public/omega/kit.css (15 KB) and kit.js (14 KB) as the only shared UI code; pages add their own CSS in their own file | Document every exported function (boot, scene, topbar, nav, fmt, fresh, sheet, getJSON) with one example in docs/omega/DESIGN_SYSTEM.md | Add the kit files to the offline cache list handed to the lead for sw.js",
+    "", "H: every other screen depends on it", 24,
+    "kit.css <= 20 KB and kit.js <= 20 KB (checked by tools/phone_budget.py); every export has an example in DESIGN_SYSTEM.md; 0 console errors loading the kit on an empty page at 393x852",
+    "tools/web_public/omega/kit.css and tools/web_public/omega/kit.js (shipped 2026-12-08, merged from branch omega)", status="done",
+    next="Open tools/web_public/omega/kit.js and write the missing export examples into docs/omega/DESIGN_SYSTEM.md")
+GFX("ds_tokens", "Omega design tokens", "The eight palette tokens (bg #07060B, bg2 #100C17, violet #9D59EE, gold #F1C14B, mint #77DB89, red #F26A79, text #F4F1F8, text2 #A49BAF) exist once, in the kit.",
+    "Check that the :root block of tools/web_public/omega/kit.css defines all eight owner tokens with the exact hex values in docs/omega/DESIGN_SYSTEM.md | Write a 20-line test that parses kit.css and fails if any token differs from DESIGN_SYSTEM.md | Map the tokens to the older --ag-* names in tools/web_public/olympus/agora.css only where an old page shares a sheet",
+    "@ds_kit", "H: one palette, no drift between pages", 4,
+    "Token test passes; 0 hex values on Omega pages outside the token list (grep over tools/web_public/omega/*.html finds none)",
+    "tools/web_public/omega/kit.css", status="done", next="Run: grep -n 'F1C14B\\|9D59EE' tools/web_public/omega/kit.css")
+GFX("ds_modes", "Immersive and Terminal modes", "Two modes on the same data: Immersive (art, motion) and Terminal (flat, dense, fast). Remembered per viewer; every page honours both.",
+    "Verify kit.js mode()/setMode() persist the choice in localStorage inside try/catch and set the same attribute on every page | Terminal must load zero images and run zero animation: add a test that opens each Omega page with Terminal set and asserts 0 requests to /omega/art/ | Record the Terminal layout rules (single column, table rows, 44 px targets) in DESIGN_SYSTEM.md",
+    "@ds_kit", "H: the owner wants both looks, and Terminal is the fallback on a weak phone", 10,
+    "On each of the 12 Omega pages Terminal mode issues 0 art requests and 0 running CSS animations; switching modes keeps scroll position; works with localStorage blocked",
+    "tools/web_public/omega/kit.js (mode, setMode)", status="in_progress", next="Open tools/web_public/omega/kit.js, read mode() and setMode(), then write the zero-art-request test with tests/browser_kit.py")
+GFX("ds_contrast", "Contrast proof for text over art", "Prove every text and background pair on Omega pages meets 4.5:1, including text over the painted backgrounds with the kit scrim.",
+    "Compute ratios for the 8 tokens against bg and bg2 and list them in DESIGN_SYSTEM.md | Sample the scrimmed art at the 5 text zones of each bg-* world (top, upper third, middle, lower third, bottom) at 430 px and compute the ratio of text color against the sampled luminance | Run python tools/a11y_sweep.py on the Omega pages and fix the scrim stops in kit.css, not the pages",
+    "@ds_kit", "H: legibility on a phone in sunlight", 10,
+    "Every text/background pair >= 4.5:1 (3:1 for 18 px+ headings); 10 worlds x 5 zones table in DESIGN_SYSTEM.md has 0 failing cells; a11y_sweep exits 0",
+    "docs/OLYMPUS_A11Y.md (method), results to be recorded in docs/omega/DESIGN_SYSTEM.md", next="Run: python tools/a11y_sweep.py and note which Omega pages it already covers")
+GFX("ds_type", "Type scale and tabular numerals", "Cinzel display font for headings, system UI font for text, and tabular numerals for every number so digits never jitter.",
+    "Check the .o-num rule and font-feature-settings in kit.css cover every number class used by the pages (grep class names in tools/web_public/omega/*.html) | Define the 6-step scale for a 393 px width in DESIGN_SYSTEM.md | Test that a number changing from 9,999 to 10,000 does not move neighbouring elements by more than 0 px",
+    "@ds_kit", "M: stable numbers look professional and prevent misreads", 6,
+    "Digit-jitter test: 0 px layout shift on a ticking number over 200 updates; every money value on Omega pages carries the tabular class",
+    "tools/web_public/omega/kit.css (.o-num), tools/web_public/omega/cinzel.woff2", status="in_progress", next="Run: grep -c 'o-num' tools/web_public/omega/kit.css")
+GFX("ds_materials", "Material library: marble, brushed gold, smoked glass, crystal", "Four reusable materials, cheap enough for a phone, so panels look like one product.",
+    "Build each material from CSS gradients plus at most one 64 px noise tile, reusing tools/web_public/olympus/materials.js ideas where they fit | Express the crystal edge as a 1 px border with a gradient mask, no SVG filter on the lite tier | Show all four on the shared kit page with the measured paint cost per material",
+    "@ds_kit", "M: the owner asked for these four materials by name", 12,
+    "Four materials render on one test page; paint time per panel <= 4 ms on the 4x-throttled CPU profile; each has a solid fallback when backdrop-filter is unsupported",
+    "tools/web_public/olympus/materials.js (prior art)", next="Open tools/web_public/olympus/materials.js and list which of the four materials already exist")
+GFX("ds_motion", "Motion rules and reduced motion", "Animation only where it carries meaning, with one timing set and a reduced-motion path.",
+    "Write the duration and easing set (the kit uses cubic-bezier(.2,.7,.2,1)) and the 3 allowed uses of motion (state change, data arrival, scene ambience) in DESIGN_SYSTEM.md | Make kit.css stop all keyframes and the mote canvas under prefers-reduced-motion | Align the full/lite/off tiers with tools/web_public/olympus/perf.js and test each",
+    "@ds_kit", "M: calm UI, battery, accessibility", 6,
+    "With prefers-reduced-motion on, 0 running animations on each Omega page (getAnimations().length == 0); the 3 tiers each have a tested rule",
+    "docs/OLYMPUS_FX.md (prior rules)", next="Open tools/web_public/omega/kit.css and search for @keyframes and prefers-reduced-motion")
+GFX("ds_kitpage", "Living kit page", "A page that renders every token and component as drawn, doubling as the visual regression target.",
+    "Create new:tools/web_public/omega/kit.html listing tokens, the four materials, and each HUD component in all states | Add a component to the page in the same commit that adds it to kit.css | Screenshot it at 393x852 and 360x740",
+    "@ds_kit @ds_materials", "M: one place to check the look", 8,
+    "kit.html shows 8 tokens, 4 materials and every HUD component in default, loading, empty and error states; screenshot diff vs baseline <= 0.5%",
+    "tools/web_public/olympus/kit.html (the Olympus equivalent)", next="Open tools/web_public/olympus/kit.html and copy its structure into new:tools/web_public/omega/kit.html")
+GFX("ds_icons", "Icon set and glyph policy", "A consistent stroke icon set that reads at 24 px on dark glass.",
+    "List the 7 icons in kit.js ICON and the extra icons the pages need | Fix one spec: 24 px grid, 1.6 px stroke, round caps, currentColor | Generate a sprite with tools/make_olympus_icons.py conventions and add 'new:tools/web_public/omega/icons.svg'",
+    "@ds_kit", "L: polish, but inconsistent icons are the first thing that looks cheap", 6,
+    "Sprite holds the 7 kit icons plus every icon used on the 12 pages (at least 24); 0 icons drawn with a different stroke width (checked by a grep test)",
+    "tools/web_public/omega/kit.js (ICON table)", next="Open tools/web_public/omega/kit.js and list the ICON keys")
+GFX("ds_grid", "Mobile grid 393x852", "Layout rules: 16 px gutter, safe areas, 44 px targets, thumb zones.",
+    "Document the grid, the 64 px bottom nav and safe-area use (env(safe-area-inset-*)) from kit.css | Run tools/phone_fit_audit.py over every Omega page at 393x852 and 360x740 | Fix overflow in the page CSS and re-run",
+    "@ds_kit", "H: the owner uses a phone only", 6,
+    "0 pages with horizontal scroll at 393x852 and 360x740; 0 tap targets under 44 px on primary actions (tools/phone_fit_audit.py exits 0)",
+    "tools/phone_fit_audit.py", next="Run: python tools/phone_fit_audit.py and read the Omega rows")
+# --- HUD components ---
+GFX("hud_number", "Number tile with as-of and stale state", "A live number with its delta, source time and a stale state, used by every screen.",
+    "Build the tile on fmt.* and fresh() from kit.js: value, delta, as-of chip from the published timestamp | Define the three states (live under the SLA, aging, stale or no data) with the SLA taken from tools/freshness.py | Add it to the kit page with all states",
+    "@ds_kit", "H: stale numbers are the main trust failure", 6,
+    "A tile whose source is 10 minutes old shows aging, 60 minutes old shows stale (test with fixed timestamps); never shows a number without an as-of",
+    "tools/web_public/olympus/asof.js (prior art), tools/web_public/omega/kit.js (fresh)", status="in_progress", next="Open tools/web_public/omega/kit.js and read fresh()")
+GFX("hud_gauge", "Gauge and room bar", "Loss room, profit to target and daily limits as arcs or bars.",
+    "Implement an SVG arc and a linear bar from one function taking value, floor and cap | Color mint/gold/red only on thresholds from the account rules in docs/ACCOUNT_RULES.md, never decoratively | Add an aria-label with the plain sentence ('$1,240 of $2,000 loss room left')",
+    "@ds_kit", "H: account safety is the main thing the cockpit shows", 6,
+    "Gauge renders correctly at 0, 50 and 100 percent and at a negative value; label text matches the number to the dollar in a test",
+    "docs/omega/DESIGN_SYSTEM.md", next="Open docs/ACCOUNT_RULES.md and copy the threshold list")
+GFX("hud_spark", "Sparkline and mini-chart", "Tiny P&L and price charts that cost almost nothing.",
+    "Draw on canvas 2D with at most 200 points (downsample first) | Skip drawing off-screen charts with IntersectionObserver | Reduce to a polyline on the lite tier",
+    "@ds_kit", "M: trend at a glance", 5,
+    "12 sparklines on one page hold 60 fps on the 4x-throttled profile; each has a text alternative",
+    "tools/perf_sweep.py (perf harness)", next="Run: python tools/perf_sweep.py --static --check")
+GFX("hud_chip", "Status chips and alert ribbon", "Chips for bot state (armed, in trade, stale, stopped) and a ribbon for critical alerts.",
+    "Map chip states one to one onto the values written by engine/state_pulse.py | Ribbon shows only critical alerts, max one line, dismiss stored per viewer | No animation under reduced motion",
+    "@ds_kit", "H: the owner must see bot state instantly", 5,
+    "Every state value in state_pulse.py has a chip in the kit page (test enumerates both lists and compares)",
+    "engine/state_pulse.py", next="Open engine/state_pulse.py and list the state values")
+GFX("hud_panel", "Panel frame with crystal edge", "Smoked-glass panel with a thin crystal edge, solid on weak phones.",
+    "CSS only: gradient border, inner highlight, backdrop-filter on the full tier only | Solid fallback on lite via the OlyPerf tier class from tools/web_public/olympus/perf.js | Measure paint cost with 8 panels on screen",
+    "@ds_materials", "M: the signature look", 4,
+    "8 panels on one screen cost <= 6 ms paint on the throttled profile; the lite tier shows no blur and keeps text contrast >= 4.5:1",
+    "tools/web_public/olympus/perf.js", next="Open tools/web_public/olympus/perf.js and read the tier detection")
+GFX("hud_tabs", "Bottom navigation", "Five slots: Home, Trading, Accounts, Intelligence, More.",
+    "Keep the NAV table in tools/web_public/omega/kit.js as the single list of destinations | Mark the current page with aria-current | Give the lead the exact href list for tools/web_public/olympus/gate-nav.js",
+    "@ds_kit", "H: navigation is how every page is reached", 3,
+    "Nav renders 5 slots of >= 44 px at 393 px; each href resolves (link check over the NAV list returns 0 broken)",
+    "tools/web_public/omega/kit.js (nav, NAV)", status="done", next="Open tools/web_public/omega/kit.js and read the NAV table")
+GFX("hud_table", "Dense table for Terminal mode", "Sticky-header table for trades, accounts and backlog rows.",
+    "Render only visible rows (windowing) with tabular numerals and column sort | Sticky first column on narrow widths | Export visible rows as copyable text",
+    "@ds_modes", "M: Terminal mode lives on this", 8,
+    "A 2,000-row table scrolls at 60 fps and sorts in under 100 ms on the throttled profile",
+    "tools/web_public/omega/kit.js (extend)", next="Open tools/web_public/omega/kit.css and look for the .o-row and td.n rules")
+GFX("hud_states", "Empty, loading and error states", "No screen is ever blank: skeleton while loading, plain words when waiting, retry on error.",
+    "Add skeleton and 'Waiting for the PC' blocks to kit.css and a render helper in kit.js (getJSON already returns null on failure) | Standard copy for each state in DESIGN_SYSTEM.md | Test with the network blocked and with a 404",
+    "@ds_kit", "H: the PC is off at weekends, so empty states are normal", 5,
+    "With data files blocked, every Omega page shows a waiting message and 0 JavaScript errors in the console",
+    "tools/web_public/omega/kit.js (getJSON)", next="Open tools/web_public/omega/kit.js and read getJSON()")
+# --- Titan: the NQ cockpit ---
+GFX("titan_layout", "Titan: NQ cockpit screen", "The one-screen NQ cockpit: live strip, chart, bot state, account towers, news.",
+    "Build new:tools/web_public/omega/titan.html on kit.js with sections live strip, LIT state, chart, towers, news, alerts | Read only published files named in the data contract (titan_data) | Review at 393x852 against the existing tools/web_public/nq/index.html so nothing the owner uses today is lost",
+    "@ds_kit @titan_data", "H: the owner's daily screen", 24,
+    "titan.html renders from fixture data at 393x852 with 0 console errors and all 6 sections visible within 2 scrolls; every number has an as-of",
+    "tools/web_public/omega/titan.html (in progress on another branch, landing about 05:00 ET)", status="in_progress",
+    next="Open new:tools/web_public/omega/titan.html on the branch and list sections still missing against this plan")
+GFX("titan_data", "Titan data contract", "A JSON contract for the cockpit built from files that already exist (home.json, trades.json, edge.json).",
+    "List every field the cockpit shows with its source file and as-of field | Write a fixture and a validator, and run python tools/truth_check.py to confirm the sources agree | The producer of new:tools/web_public/omega/data/titan.json is the lead's (build_web_dashboard.py is not touched by helpers)",
+    "", "H: one contract stops the page and the data drifting apart", 6,
+    "Contract doc lists >= 25 fields each with a source and as-of; fixture validates; truth_check.py exits 0",
+    "tools/truth_check.py", next="Run: python tools/truth_check.py")
+GFX("titan_live", "Titan live strip", "Price, session, VIX, bot state and the next event on one line.",
+    "Read the PC report fields that tools/web_public/live.js already uses | Mark stale after 5 minutes with the shared fresh() chip | Show one plain sentence for bot state",
+    "@titan_layout", "H: first thing the owner reads", 6,
+    "Strip shows live at 2 minutes, aging at 5, stale at 10 in a fixture test; the sentence matches state_pulse values",
+    "tools/web_public/live.js", next="Open tools/web_public/live.js and list the fields it reads")
+GFX("titan_chart", "Titan chart panel", "Price with LIT levels and the day's trades.",
+    "Reuse chart_core (built on tools/web_public/tradechart.js) | Overlay the TIDAL levels and today's fills from trades.json | Touch crosshair showing price and time",
+    "@chart_core @titan_layout", "H: the owner checks the picture before believing a number", 10,
+    "Chart draws a recorded day (2026-12-07) with all levels and fills in the right place (pixel check within 1 px of computed positions)",
+    "tools/web_public/tradechart.js", next="Open tools/web_public/tradechart.js and read its public functions")
+GFX("titan_lit", "Titan LIT state panel", "Where LIT is: waiting, swept, shifted, limit working, in trade.",
+    "Map each state of engine/lit_live.py to one plain-words line | Show the live level and stop distance in $ for a 1-contract and the real size | Link the line to the trade picture",
+    "@titan_layout", "H: LIT is the live strategy", 6,
+    "One fixture per LIT state (5) renders the right sentence; no state shows a number without an as-of",
+    "engine/lit_live.py", next="Open engine/lit_live.py and list the state names")
+GFX("titan_terminal", "Titan Terminal mode", "The same cockpit data as a dense table, no art.",
+    "Render each section as hud_table rows from the same data object | No chart in Terminal; show the last 8 fills | Test parity: same numbers in both modes",
+    "@hud_table @titan_layout", "M: fast on a bad connection", 5,
+    "Terminal and Immersive show identical values for all fields in a parity test (0 differences); Terminal first paint under 1 s on the throttled profile",
+    "tools/web_public/omega/titan.html (on the branch)", next="Open new:tools/web_public/omega/titan.html and find where mode() is read")
+GFX("titan_replay", "Titan day replay", "Scrub through a past day using the export_replays data.",
+    "Read the files tools/export_replays.py writes | Scrubber with 1x, 4x and 16x speed | Mark entry, stop, target on the chart as the replay passes them",
+    "@titan_chart", "M: learn from the day without the bot", 8,
+    "Replay plays the last 8 trading days; the final replayed P&L equals trades.json for the day to the cent",
+    "tools/export_replays.py", next="Run: python tools/export_replays.py --help")
+GFX("titan_offline", "Titan PC-off and stale states", "What the cockpit says when the PC is off, stale or has no data.",
+    "Define 3 states: PC off on weekend (owner's choice), stale (> 10 min in session), no data | Copy for each in plain words | Fixtures for the three and a screenshot each",
+    "@hud_states", "H: weekend and PC-down are common", 4,
+    "Each of the 3 states renders in a fixture test with the right message and no old number presented as live",
+    "tools/pc_silent_check.py", next="Open tools/pc_silent_check.py and note how it decides silent")
+GFX("titan_news", "Titan news strip", "Next Tier-1 event with a countdown and the blackout window.",
+    "Read the calendar rows via the existing news file used by engine/news.py | Countdown that survives tab sleep (compute from the clock each tick) | Show the LIT news-ban window",
+    "@titan_layout", "M: avoids a surprise", 4,
+    "Countdown is within 1 second of the calendar for 5 test events; shows 'none today' when no Tier-1 event",
+    "engine/news.py", next="Open engine/news.py and read how the blackout is computed")
+GFX("titan_alerts", "Titan alert inbox", "Last 10 alerts with read state.",
+    "Read board events produced through engine/alert_bus.py | Read state per viewer in localStorage with try/catch | Link each alert to its detail",
+    "@hud_chip", "M: see what the bot told the owner", 4,
+    "Inbox shows the 10 newest events in order; read marks persist after reload; works with storage blocked",
+    "engine/alert_bus.py", next="Open engine/alert_bus.py and list the event types")
+# --- Account towers (capital.html) ---
+GFX("tower_geom", "Account tower geometry", "One tower per account: height = progress to target, a red floor line for the loss limit.",
+    "Spec the tower: base, shaft, target cap, MLL floor line, at most 6 accounts on one screen | Draw it in SVG first, canvas only if SVG is too slow | Build new:tools/web_public/omega/capital.html on it",
+    "@ds_materials", "H: owner's account-tower idea, the clearest picture of the fleet", 14,
+    "6 fixture accounts render at 393x852 with correct heights (height ratio equals equity progress within 1%) and no overlap",
+    "tools/web_public/omega/capital.html (in progress on another branch)", status="in_progress", next="Open new:tools/web_public/omega/capital.html on the branch and check the tower function")
+GFX("tower_data", "Tower data feed", "Per-account numbers from the truth files with no account ids on screen.",
+    "Source: tools/web_public/trading/trades.json and home.json | Show account nicknames only, never ids (the check is tools/site_privacy.py) | Per-tower as-of",
+    "@titan_data", "H: privacy and accuracy", 5,
+    "Test: the rendered DOM contains 0 digit strings of 6 or more characters; tools/site_privacy.py exits 0; each tower has an as-of",
+    "tools/site_privacy.py", next="Run: python tools/site_privacy.py")
+GFX("tower_states", "Tower states", "Eval, funded, breached, payout-ready, each with a plain action.",
+    "Read the state names from engine/lifecycle.py | Pick color and icon per state; mint/red only for real money state | Copy: one sentence saying what the owner should do",
+    "@tower_geom", "H: the owner knows what to do per account", 5,
+    "Each lifecycle state has a rendered fixture and copy; 0 states unmapped (test lists both)",
+    "engine/lifecycle.py", next="Open engine/lifecycle.py and list the states")
+GFX("tower_motion", "Tower motion", "Count-up and gentle sway on the full tier only.",
+    "Use tools/web_public/olympus/motion3d.js for the sway | No motion under reduced motion or on lite | Cap GPU time per frame",
+    "@tower_geom", "L: polish", 3,
+    "Frame time <= 8 ms with 6 towers on the throttled profile; static under reduced motion",
+    "tools/web_public/olympus/motion3d.js", next="Open tools/web_public/olympus/motion3d.js")
+GFX("tower_a11y", "Tower text equivalent", "Every tower has a sentence for screen readers and Terminal mode.",
+    "aria-label with name, state, equity, target and room | Same sentence in Terminal rows | Test with the accessibility tree",
+    "@tower_geom", "M: also the Terminal output", 2,
+    "Every tower exposes an aria-label of the form 'name: state, $X of $Y target, $Z room'; 0 towers without one",
+    "docs/OLYMPUS_A11Y.md", next="Open docs/OLYMPUS_A11Y.md and read the label rules")
+GFX("tower_payout", "Tower payout ladder", "The way to the next payout and the consistency rule.",
+    "Read the ladder from engine/payout_plan.py | Draw steps and the consistency threshold as in docs/ACCOUNT_RULES.md | Warn before the 5th payout (account moves to live)",
+    "@tower_states", "H: payouts are the point of the accounts", 6,
+    "Ladder values equal docs/ACCOUNT_RULES.md and payout_plan.py output for all 6 fixtures; the 5th-payout warning shows",
+    "engine/payout_plan.py", next="Open engine/payout_plan.py and list its outputs")
+# --- the worlds (one page per department, painted by the owner's art, live data drawn over it) ---
+GFX("world_home", "New Immersive home (gate/)", "The new front door: bg-hq scene, department doors, one line of today's state.",
+    "Rebuild tools/web_public/gate/index.html on kit.js with bg-hq and hotspots to the departments | One-line state from the same files Titan uses | Keep the old home reachable from More until the owner approves removal",
+    "@ds_kit @art_hotspots", "H: first screen every day", 14,
+    "Home opens at 393x852 with LCP <= 2.5 s on the throttled profile, art <= 80 KB at 430 px, every door reaches its page (0 broken links)",
+    "tools/web_public/gate/index.html (rebuild in progress on another branch)", status="in_progress", next="Open tools/web_public/gate/index.html and list the doors it links today")
+GFX("world_gateway", "Gateway page", "Entrance and navigation world with links to every department.",
+    "Build new:tools/web_public/omega/gateway.html on bg-gateway | Hotspots for the 8 departments from a hotspot JSON | Reduced version without art on lite and in Terminal",
+    "@ds_kit @art_hotspots", "M: map of the whole system", 8,
+    "All 8 department doors reach a page that returns 200; Terminal version lists the same 8 links",
+    "tools/web_public/omega/gateway.html (in progress on another branch)", status="in_progress", next="Open new:tools/web_public/omega/gateway.html on the branch and check the door list")
+GFX("devcenter", "Development center page (omega.html)", "A page showing the Omega program: departments, hours, backlog, status, from the public data file.",
+    "Build new:tools/web_public/omega/omega.html reading tools/web_public/omega/data/backlog.json (public-safe) | Filters by department, status and text; deep link by objective id | Hours always labelled estimates | The lead wires navigation",
+    "@ds_kit", "H: the owner can see the whole program", 14,
+    "Page lists all public items (548 or more) with filters, loads in under 1 s from 140 KB of data, deep link #GFX-001 opens that item",
+    "tools/web_public/omega/omega.html (in progress on another branch)", status="in_progress", next="Open tools/web_public/omega/data/backlog.json and check the per-department totals shape")
+GFX("dev_progress", "Honest progress bars", "Counts of done, in progress, blocked and todo per department, never invented percentages.",
+    "Compute counts from the status field only | Show hours as 'planned estimate', not as 'done' | No ETA anywhere",
+    "@devcenter", "M: honesty is the point of the page", 3,
+    "Counts on the page equal the builder's printed table (test compares both); the words 'complete' and 'ETA' do not appear",
+    "tools/omega/backlog_build.py", next="Run: python tools/omega/backlog_build.py --check")
+GFX("world_wall", "The wall of numbers", "One wall with the system's key numbers over sq-wall, each with as-of and source.",
+    "Build new:tools/web_public/omega/wall.html on sq-wall | Pick 12 numbers from published truth files, each linking to its source page | Stale tiles dim instead of showing old values as live",
+    "@hud_number", "M: glanceable truth", 8,
+    "12 tiles, each with value, as-of, source link; 0 tiles hardcoded (grep of wall.html finds no literal dollar values)",
+    "tools/web_public/omega/wall.html (in progress on another branch)", status="in_progress", next="Open new:tools/web_public/omega/wall.html on the branch")
+GFX("world_prometheus", "Prometheus page (3D brain)", "The brain world: a 3D brain with model cards and the calibration badge, read-only.",
+    "Build new:tools/web_public/omega/prometheus.html on bg-prometheus and sq-brain-dome with a lite 2D fallback | Cards from the model registry file (AI prom_registry) | Calibration badge from ORACLE once it exists, otherwise 'no model'",
+    "@ds_kit", "M: shows what the learning loop knows", 14,
+    "Renders at 393x852; 3D off on lite; each card links to its MODEL_REGISTRY row; draw calls <= 60 on the phone view",
+    "tools/web_public/omega/prometheus.html (in progress on another branch)", status="in_progress", next="Open new:tools/web_public/omega/prometheus.html on the branch")
+GFX("world_poseidon", "Poseidon page (order flow)", "Order-flow world over sq-poseidon: today's flow summary and the footprint when tick data exist.",
+    "Build new:tools/web_public/omega/poseidon.html reading the summary written by engine/oflive.py | Honest 'no tick data today' state | Link to the footprint layer when it ships",
+    "@ds_kit", "M: order flow is a research department", 8,
+    "Shows the latest tick day summary with as-of; with no data shows the waiting state and 0 errors",
+    "tools/web_public/omega/poseidon.html (in progress on another branch)", status="in_progress", next="Open engine/oflive.py and list the files it writes")
+GFX("world_genesis", "Genesis page (inventions)", "Inventions and ideas world over bg-genesis.",
+    "Build new:tools/web_public/omega/genesis.html listing INV objectives from the public backlog data | Status chips and a link per card | Idea submission goes through the board, not this page",
+    "@ds_kit @devcenter", "M: where new ideas start", 6,
+    "Lists all 40+ INV items from backlog.json with status; each card opens the dev center on that id",
+    "tools/web_public/omega/genesis.html (in progress on another branch)", status="in_progress", next="Open tools/web_public/omega/data/backlog.json and count dept INV")
+GFX("world_reactor", "Reactor page (learning loop)", "Nightly run status, queue and freshness over bg-reactor.",
+    "Build new:tools/web_public/omega/reactor.html reading the loop status engine/learn_loop.py writes | Pipeline lights per stage with as-of | Stale flag after one missed night",
+    "@ds_kit", "M: see that the machine ran", 8,
+    "Shows last run time and per-stage state; a fixture with a missing night shows the stale flag",
+    "tools/web_public/omega/reactor.html (in progress on another branch)", status="in_progress", next="Open engine/learn_loop.py and find the status file it writes")
+GFX("world_midas", "Midas page (money truth)", "Paid, spent, net and open sim shown separately over bg-midas.",
+    "Build new:tools/web_public/omega/midas.html from the same truth file as tools/web_public/business/truth.html | Never mix sim and real in one number | As-of on each figure",
+    "@ds_kit", "H: money must be right", 8,
+    "Every number equals tools/web_public/business/truth.html for the same file version (0 differences in a diff test); sim and real are separate tiles",
+    "tools/web_public/omega/midas.html (in progress on another branch)", status="in_progress", next="Open tools/web_public/business/truth.html and find its data file")
+GFX("world_athena", "Athena page (research)", "Program wall: the 40 programs with verdict chips, over bg-athena.",
+    "Build new:tools/web_public/omega/athena.html from a program list derived from docs/omega/research_src.py | Verdict chip from the registry row (open, running, rejected, survivor) | Link to the registry row",
+    "@ds_kit", "H: shows research honestly, including rejects", 10,
+    "40 tiles; verdict chip counts equal the registry file counts (test compares)",
+    "tools/web_public/omega/athena.html (in progress on another branch)", status="in_progress", next="Open docs/omega/research_src.py and read the PROGRAMS list shape")
+GFX("world_equinox", "Equinox page", "Equinox screen (day/night and session context) built on the kit.",
+    "Build new:tools/web_public/omega/equinox.html showing session phase, time to next session boundary, and the day's LIT/ATLAS windows | Times from the CME calendar helper used by the live bot | Terminal version",
+    "@ds_kit", "M: orientation in the trading day", 6,
+    "Boundary countdowns agree with the engine's session table to the minute for 10 sampled times across a DST change",
+    "tools/web_public/omega/equinox.html (in progress on another branch)", status="in_progress", next="Open new:tools/web_public/omega/equinox.html on the branch")
+GFX("world_briefing", "Briefing page", "The morning briefing as a page: yesterday, today's setup, what waits on the owner.",
+    "Build new:tools/web_public/omega/briefing.html from STATE.md 'Waiting on the owner' and the published truth files | Max 10 lines, plain words, $ not R | Generated at publish, no manual text",
+    "@ds_kit", "H: the owner's morning read", 6,
+    "10 lines or fewer; every figure has an as-of; matches the Board 'to-do' list to the item",
+    "tools/web_public/omega/briefing.html (in progress on another branch)", status="in_progress", next="Run: python tools/board.py read")
+GFX("world_pantheon", "Pantheon page (strategies)", "Strategy gallery: LIT, ATLAS, Rapid EOD, paper candidates, over bg-pantheon.",
+    "Build new:tools/web_public/omega/pantheon.html with one card per row of docs/omega/STRATEGY_REGISTRY.md | State chip (live, eval, paper, hidden) | Card opens the dossier sheet from kit.js",
+    "@ds_kit", "M: one place for what runs", 6,
+    "Cards equal STRATEGY_REGISTRY rows one to one; hidden strategies carry the hidden chip and no performance numbers",
+    "docs/omega/STRATEGY_REGISTRY.md", next="Open docs/omega/STRATEGY_REGISTRY.md and count the strategy rows")
+# --- art ---
+GFX("art_pipeline", "Art delivery: 22 artworks, 2 sizes each, webp", "The owner's art converted to the fixed naming scheme and sizes.",
+    "bg-* at 860x1859 and 430x929, tile-* and sq-* at 512 and 256, all webp, in tools/web_public/omega/art/ | Names are the contract used by kit.js scene() | Sizes recorded in docs/omega/VISUAL_ASSET_LIBRARY.md",
+    "", "H: every world needs it", 4,
+    "44 files present; every file's size matches the table in VISUAL_ASSET_LIBRARY.md; kit.js scene() loads each stem without a 404 (test over all 10 worlds)",
+    "tools/web_public/omega/art/bg-hq-860.webp", status="done", next="Run: ls tools/web_public/omega/art | wc -l")
+GFX("art_audit", "Art audit: no baked numbers, license record", "Check the art holds no numbers or text and every file has a source record.",
+    "Open each of the 22 artworks at full size and tick 'no digits, no text' in a table in VISUAL_ASSET_LIBRARY.md | Add one row to docs/ASSETS_LICENSES.md naming the owner uploads of 2026-12-07 night | Write alt text (one line) for each",
+    "@art_pipeline", "M: stale numbers in art would be a lie", 3,
+    "22 of 22 rows ticked; ASSETS_LICENSES.md row present; alt text file has 22 entries",
+    "docs/ASSETS_LICENSES.md", next="Open docs/ASSETS_LICENSES.md and add the Omega row")
+GFX("art_panels", "Tiles and squares as panel art", "Eight tiles for the home grid and four squares as panel backdrops.",
+    "Map the 8 tile-* to the 8 home apps in one table | Use sq-poseidon, sq-terrain, sq-brain-dome, sq-wall behind the matching panels with a contrast scrim | Lazy load with a glyph fallback",
+    "@art_pipeline @ds_contrast", "M: gives the owner's art a home", 5,
+    "8 tiles load at 256 and 512; 4 panels show their squares with text >= 4.5:1; 0 art requests in Terminal",
+    "tools/web_public/omega/art/tile-trading-512.webp", next="Open docs/omega/VISUAL_ASSET_LIBRARY.md and write the tile to app table")
+GFX("art_lazy", "Art loading strategy", "Only the first screen's art loads eagerly; the rest is lazy, async decoded and small on weak connections.",
+    "Preload only the hero at 430 px; loading=lazy and decoding=async for the rest | Respect the Save-Data header and navigator.connection.saveData | Measure first-view bytes with tools/phone_budget.py",
+    "@art_pipeline", "H: bytes are the phone's biggest cost", 4,
+    "First view <= 250 KB including art; Save-Data on loads 0 art bytes beyond the hero",
+    "tools/phone_budget.py", next="Run: python tools/phone_budget.py")
+GFX("art_hotspots", "Hotspot editor and JSON", "A small page to tap hotspots on art and export JSON the worlds read.",
+    "Create new:tools/web_public/omega/hotspots.html: load a bg-* image, tap to add a circle, drag to size, label it | Export JSON in percent coordinates | Hit-test function shared with the worlds",
+    "@art_pipeline", "M: lets worlds be wired without code", 6,
+    "Exports valid JSON for 2 worlds; the hit test hits the intended hotspot for 20 sampled taps at 393x852",
+    "tools/web_public/omega/art (target art)", next="Open tools/web_public/omega/art/bg-gateway-430.webp and note 5 hotspots by hand")
+GFX("art_variants", "Art for the lite tier and Terminal", "Cheaper versions: 430 px on lite, gradient fallback if the image fails, none in Terminal.",
+    "Pick a gradient per world from its average edge colors | Use the 430 px file when the tier is lite | Decide whether to add jpg fallbacks (only if a device in the owner's list lacks webp)",
+    "@art_pipeline @ds_modes", "L: webp is supported on every current phone", 3,
+    "Every world has 3 variants (860, 430, gradient); with the image blocked the page still reads with 0 contrast failures",
+    "tools/web_public/olympus/perf.js", next="Open tools/web_public/omega/kit.js and read scene()")
+# --- 3D cities ---
+GFX("city_budget", "City engine budget (known reds)", "Fix the three known reds in Data City: 706k triangles, 68 draw calls on the phone far view, LITE order dependence.",
+    "Read STATE.md 'Known reds' and the exact numbers | Add instancing and LOD in tools/web_public/datacity | Re-measure with tools/perf_sweep.py and the city test",
+    "", "M: the cities are heavy and crash weak phones", 14,
+    "Triangle count < 700k and phone far view < 60 draw calls; the LITE order test passes; tests for the cities area green",
+    "tools/web_public/datacity", status="in_progress", next="Run: python tests/run_area.py cities")
+GFX("city_lod", "City LOD and culling", "Distance LOD and frustum culling shared by all city apps.",
+    "Extract one LOD module into tools/web_public/olympus | Apply it to datacity, atlascity and kalshicity | Compare frame times before and after",
+    "@city_budget", "M: one fix, three cities", 10,
+    "Median frame time <= 16 ms on the phone profile in all 3 cities; no visible pop-in at normal speed (3 reviewers)",
+    "tools/web_public/atlascity", next="Open tools/web_public/atlascity and find its draw loop")
+GFX("city_picking", "City tap picking", "Reliable taps on buildings in 3D.",
+    "Ray picking with a 44 px minimum target in tools/web_public/cities/app.js | Haptic on hit | Test with 30 scripted taps",
+    "@city_lod", "M: usable on a phone", 5,
+    "At least 29 of 30 scripted taps select the intended building",
+    "tools/web_public/cities/app.js", next="Open tools/web_public/cities/app.js and find the tap handler")
+GFX("city_data_bind", "City buildings bound to real data", "Each building is a real object (strategy, account, dataset) with its status.",
+    "Write a binding table from landmarks.js ids to data files | Color by status; stale buildings dim | Test that every building has a source",
+    "@city_budget", "M: a city that means something", 8,
+    "100% of buildings have a data source; 0 unbound buildings (test); stale source dims within one refresh",
+    "tools/web_public/cities/landmarks.js", next="Open tools/web_public/cities/landmarks.js and list the landmark ids")
+# --- charts ---
+GFX("chart_core", "Chart engine core", "One canvas chart for candles and lines with pan and zoom, built on the existing tradechart.js.",
+    "Read tools/web_public/tradechart.js and tools/web_public/liveviewchart.js and list what is duplicated | Extract the shared core: scales, pan/zoom, draw loop | Perf harness with 5,000 candles",
+    "", "H: Titan, replay, footprint all draw on it", 16,
+    "5,000 candles hold 60 fps on the throttled profile; both existing pages still render identically (pixel diff <= 0.5%)",
+    "tools/web_public/tradechart.js", next="Open tools/web_public/tradechart.js and liveviewchart.js side by side")
+GFX("chart_overlays", "Chart overlays", "Levels, trades, zones and text markers as one overlay API.",
+    "Define the overlay spec (type, price range, time range, style) | Fixed draw order: zones, levels, candles, trades, text | Hit test for taps",
+    "@chart_core", "H: TIDAL levels need it", 8,
+    "A fixture with each of the 4 overlay types draws correctly; tapping an overlay returns its id",
+    "tools/web_public/tradechart.js", next="Open tools/web_public/tradechart.js and find how levels are drawn today")
+GFX("chart_touch", "Chart touch interaction", "Pinch zoom, long-press crosshair, edge pan.",
+    "Pointer events with two-finger pinch | Inertia on pan | Emulated touch tests in tests/browser_kit.py",
+    "@chart_core", "M: phone only", 6,
+    "Scripted pinch, pan and crosshair change the visible range by the expected amount (within 1 candle)",
+    "tests/browser_kit.py", next="Open tests/browser_kit.py and find the touch helpers")
+GFX("chart_heat", "Chart heat layer", "Volume-at-price heat from TIDAL maps behind the candles.",
+    "Offscreen canvas rendered once per day | Palette from the kit | Redraw only on zoom change",
+    "@chart_core @tidal_heat", "M: shows where the liquidity sits", 8,
+    "Layer for one day draws in <= 50 ms and the max-volume row equals the POC computed by the tidal_heat script",
+    "tools/web_public/tradechart.js", next="Open the output named in objective tidal_heat")
+GFX("chart_footprint", "Chart footprint layer", "Bid x ask volume per price per bar, from recorded tick days.",
+    "Read the tick-day summary produced by engine/ofsum.py | Cell text legible at 3 zoom levels | Fall back to a delta bar when zoomed out",
+    "@chart_core @tick_features", "M: needs recorded ticks (tens of days only)", 10,
+    "A recorded day draws; cell totals equal the day's tick volume to the contract",
+    "engine/ofsum.py", next="Open engine/ofsum.py and read the output format")
+GFX("chart_data", "Chart downsampling", "Min/max or LTTB downsampling for long ranges.",
+    "Implement min/max per pixel column | Visual diff test against full data | Cap points per series at 2,000",
+    "@chart_core", "M: long ranges stay fast", 4,
+    "Visual diff <= 1% between 1/10 data and full data at 393 px; 2,000-point cap enforced",
+    "tools/web_public/tradechart.js", next="Open tools/web_public/tradechart.js and find where points are iterated")
 # --- mobile ---
-GFX("mob_safari", "Safari and iOS quirks sweep", "Check Omega pages against docs/OLYMPUS_SAFARI.md issues.",
-    "Run the checklist | Fix 100vh, backdrop-filter, audio unlock | Record results",
-    "", "H: owner uses a phone", 8, "Checklist passed on iOS Safari (emulated)", "docs/OLYMPUS_SAFARI.md")
-GFX("mob_thumb", "Thumb-zone audit", "All primary actions within thumb reach.",
-    "Audit by screen | Fix | Docs",
-    "@ds_grid", "M: usability", 6, "Audit table", "tools/phone_fit_audit.py")
-GFX("mob_landscape", "Landscape and tablet fallback", "Make sure nothing breaks when rotated.",
-    "Two breakpoints | Terminal mode favored | Test",
-    "@ds_grid", "L: edge", 4, "No overflow in landscape", "tools/phone_fit_audit.py")
-GFX("mob_pwa", "PWA and offline behaviour for Omega pages", "Pages open offline after one visit (budget rule).",
-    "List needed assets for the lead's sw.js cache | Offline fixtures | Lead wires sw.js",
-    "", "M: PC-off weekends", 6, "Offline open test with lead's sw.js", "tools/perf_budgets.json")
-GFX("mob_input", "Input and keyboard handling", "Forms (owner notes, decide cards) work with the iOS keyboard.",
-    "visualViewport handling | Focus rings",
-    "", "L: edge", 4, "Form tested at 393x852 with keyboard open", "{SHOT}")
-
-# --- perf budgets ---
-GFX("gfx_budget", "Omega perf budgets", "Add Omega pages to tools/perf_budgets.json with targets (FCP 2.5 s, LCP 4 s, TBT 300 ms, 500 KB).",
-    "Add rows | Run tools/perf_budget.py --baseline on a quiet machine | Re-measure the 5 unmeasured pages",
-    "", "H: shared machine numbers were noisy (research/ops/perf_budget.json)", 8, "Baseline on a quiet machine for all Omega pages", "research/ops/perf_budget.json", status="in_progress", next="Run the baseline when the shared browser lock is free.")
-GFX("gfx_gpu", "GPU tier policy", "Use OlyPerf tiers (full/lite/off) for every Omega effect.",
-    "Audit effects | Tier table | Test with ?oly-tier=lite",
-    "@gfx_budget", "H: two canvases max", 6, "Every effect has a tier rule", "tools/web_public/olympus/perf.js")
-GFX("gfx_img_budget", "Image byte budget", "Cap per-page image bytes; measure.",
-    "Budget table | tools/phone_budget.py check | Fail on regression",
-    "@art_pipeline", "H: 3G", 4, "Check green for all Omega pages", "tools/phone_budget.py")
-GFX("gfx_regress", "Visual regression screenshots", "Screenshot baseline per page at 393x852.",
-    "Use tests/browser_kit.py | Baseline and tolerance | Run via tests/run_area.py",
-    "@ds_kit", "M: catches look breakage", 10, "Baseline stored and compared", "tests/run_area.py")
-GFX("gfx_fps", "Frame-rate monitor", "In-page FPS and long-task monitor for owner-side debugging.",
-    "Reuse perf.js | Hidden dev toggle | Report to the page",
-    "@gfx_gpu", "L: dev tool", 4, "Toggle shows fps", "tools/web_public/olympus/perf.js")
-
-# --- development center page ---
-GFX("devcenter", "Development center page", "A page that shows the Omega program: departments, hours, backlog, status (public-safe data).",
-    "new:tools/web_public/omega/dev.html reading the public backlog json, filters by dept/status, plain words | The lead wires navigation | Support deep links to an objective id and search by id or title",
-    "@ds_tokens", "H: the owner asked for it", 14, "Page renders the public backlog with per-department totals", "tools/web_public/omega/data/backlog.json")
-GFX("dev_progress", "Dev center progress bars (honest)", "Show done / in progress / todo counts, never invented percentages.",
-    "Counts from the builder | Hours labeled estimates | No fake ETA",
-    "@devcenter", "H: honesty rule", 4, "Bars computed only from statuses", "tools/omega/backlog_build.py")
-
-# --- misc interface ---
-GFX("ui_decide", "Decide cards in Omega", "Owner yes/no cards with the consequence in $ and plain words.",
-    "Existing Decide cards (confirm-purchases, atlas-first-payout) | One component | Writes via the board API",
-    "@hud_chip", "H: owner's to-do list", 10, "Two existing cards render in the new component", "tools/web_public/inbox/index.html")
-GFX("ui_search", "Global search across Omega", "One search for pages, objectives, programs, docs.",
-    "Index built at publish | Client search | Keyboard on desktop",
-    "@devcenter", "M: findability", 8, "Finds a program by name", "{SHOT}")
-GFX("ui_help", "Plain-words help layer", "A glossary/tooltip layer in words the owner uses.",
-    "Glossary json (tools/web_public/olympus/glossary-core.js exists) | Tap to explain",
-    "", "M: the owner is not a coder", 6, "20 terms defined", "tools/web_public/olympus/glossary-core.js")
-GFX("ui_boot", "Omega boot sequence", "A short opening film once a day, skippable.",
-    "Reuse OLYMPUS OS boot (olympus/intro-app.js) | 3 seconds | Off on lite",
-    "@ds_motion", "L: delight", 6, "Skippable, off on lite", "tools/web_public/olympus/intro-app.js")
-GFX("ui_sound", "Omega sound bed (opt-in)", "Subtle sounds off by default.",
-    "tools/web_public/olympus/sfx.js reuse | Opt-in toggle | Volume",
-    "", "L: delight", 4, "Toggle works; silent by default", "tools/web_public/olympus/sfx.js")
-GFX("ui_privacy_mode", "Privacy mode (blur money)", "A toggle that hides dollar amounts for screenshots.",
-    "Class on body | Blur numbers | Remember choice",
-    "@ds_tokens", "M: owner shares screens", 4, "Toggle blurs every money tile", "{SHOT}")
+GFX("mob_safari", "iOS Safari sweep", "Omega pages checked against the known issues in docs/OLYMPUS_SAFARI.md.",
+    "Run the checklist in docs/OLYMPUS_SAFARI.md on each page | Fix 100vh, backdrop-filter and audio unlock cases | Record pass or fail per page",
+    "@ds_kit", "H: the owner's phone is an iPhone", 6,
+    "Checklist passes on all 12 Omega pages in WebKit emulation; table recorded in TEST_RESULTS.md",
+    "docs/OLYMPUS_SAFARI.md", next="Open docs/OLYMPUS_SAFARI.md and copy the checklist")
+GFX("mob_thumb", "Thumb zone and landscape audit", "Primary actions reachable by thumb, nothing breaks when rotated.",
+    "Run tools/phone_fit_audit.py at 393x852 and 852x393 | List actions above the middle of the screen and move them to the bottom | Terminal layout in landscape",
+    "@ds_grid", "M: one-handed use", 4,
+    "0 primary actions in the top third; 0 overflow in landscape on all pages",
+    "tools/phone_fit_audit.py", next="Run: python tools/phone_fit_audit.py")
+GFX("mob_pwa", "Offline behaviour of Omega pages", "Pages open offline after one visit.",
+    "List the kit, font, art and page files the lead must add to the sw.js cache and send the list | Offline fixtures for data files | Test offline open after one online visit",
+    "@ds_kit", "M: weak signal on the move", 4,
+    "With the network off, 12 of 12 pages open and show their last data with an 'offline, as of' label (after the lead wires sw.js)",
+    "tools/perf_budgets.json", next="Open tools/perf_budgets.json and read the Omega rows")
+GFX("mob_input", "Keyboard and form handling", "Notes and decide forms work with the iOS keyboard.",
+    "Use visualViewport to keep the focused field visible | Visible focus rings | Test at 393x852 with the keyboard height simulated",
+    "@ds_kit", "L: few forms exist", 3,
+    "A focused field stays fully visible with a 336 px keyboard in the test",
+    "tools/web_public/omega/kit.css", next="Open tools/web_public/omega/kit.css and search for focus-visible")
+# --- performance ---
+GFX("gfx_budget", "Omega performance budgets", "Add Omega pages to the perf budget with targets FCP 2.5 s, LCP 4 s, TBT 300 ms, 500 KB.",
+    "Add the 12 pages as rows in tools/perf_budgets.json | Run python tools/perf_budget.py --baseline on a quiet machine | Re-measure the 5 pages that are still unmeasured",
+    "", "H: a slow page is a dead page", 6,
+    "All 12 pages have a measured baseline and are within budget, or the miss is listed with a fix owner",
+    "research/ops/perf_budget.json", status="in_progress", next="Run: python tools/perf_budget.py --help")
+GFX("gfx_gpu", "GPU tier policy and frame monitor", "Every effect obeys the OlyPerf tiers (full, lite, off); a hidden FPS readout helps debugging.",
+    "Audit every effect in kit.css and the pages and give it a tier rule | Test with ?oly-tier=lite and ?oly-tier=off | Hidden dev toggle that shows FPS and long tasks",
+    "@gfx_budget", "M: stable on old phones", 6,
+    "Every effect has a tier rule in a table; with tier lite no backdrop-filter and no motes run; FPS toggle works",
+    "tools/web_public/olympus/perf.js", next="Open tools/web_public/olympus/perf.js and read the tier names")
+GFX("gfx_img_budget", "Image byte budget", "A byte cap per page for images, enforced.",
+    "Set the cap per page in tools/perf_budgets.json | Check with python tools/phone_budget.py | Fail the check on regression",
+    "@art_lazy", "M: regressions get caught", 3,
+    "phone_budget.py exits 0 for all Omega pages and exits non-zero when a 600 KB image is added in a test",
+    "tools/phone_budget.py", next="Run: python tools/phone_budget.py")
+GFX("gfx_regress", "Visual regression screenshots", "A screenshot baseline per page at 393x852.",
+    "Use tests/browser_kit.py to capture each page with fixed fixtures | Store baselines and a 0.5% tolerance | Run with python tests/run_area.py omega",
+    "@ds_kitpage", "M: catches silent visual breaks", 8,
+    "12 baselines stored; a deliberate 4 px shift in the kit makes the check fail",
+    "tests/run_area.py", next="Open tests/run_area.py and see how an area is registered")
+# --- interface extras ---
+GFX("ui_decide", "Decide cards", "Owner yes/no cards with the consequence in $ and plain words.",
+    "Reuse the existing cards (confirm-purchases, atlas-first-payout) under tools/web_public/inbox | One component with the dollar consequence on the first line | Writes only through the board API (python tools/board.py)",
+    "@hud_chip", "H: the owner's decisions are the bottleneck", 6,
+    "The 2 existing decide cards render in the new component and a yes writes one board event (test)",
+    "tools/web_public/inbox/index.html", next="Open tools/web_public/inbox/index.html and find the decide card markup")
+GFX("ui_search", "Search across Omega", "One search for pages, objectives, programs and docs.",
+    "Build a JSON index at publish from backlog.json and the program list | Client-side search with prefix matching | Keyboard shortcut on desktop",
+    "@devcenter", "M: finding things", 5,
+    "Searching 'sweep' returns the sweep programs and objectives in under 100 ms; 20 of 20 test queries return the expected first hit",
+    "tools/web_public/omega/data/backlog.json", next="Open tools/web_public/omega/data/backlog.json")
+GFX("ui_help", "Plain-words help", "Tap a term to see what it means, in the words the owner uses.",
+    "Extend the glossary in tools/web_public/olympus/glossary-core.js with Omega terms | Tap to open a sheet | Test that every term used in titan.html is defined",
+    "@ds_kit", "M: the owner is not a coder", 4,
+    "At least 20 terms defined; a lint finds 0 undefined terms on Omega pages",
+    "tools/web_public/olympus/glossary-core.js", next="Open tools/web_public/olympus/glossary-core.js")
+GFX("ui_boot", "Opening sequence", "A short once-a-day opening, skippable.",
+    "Reuse tools/web_public/olympus/intro-app.js | At most 3 seconds, skip on tap | Off on the lite tier and in Terminal",
+    "@ds_motion", "L: atmosphere", 4,
+    "Plays at most once per day; skip works; never plays on lite or Terminal",
+    "tools/web_public/olympus/intro-app.js", next="Open tools/web_public/olympus/intro-app.js")
+GFX("ui_sound", "Sound bed and haptics (opt-in)", "Subtle sound and vibration, off by default.",
+    "Reuse tools/web_public/olympus/sfx.js | Opt-in toggle remembered per viewer | navigator.vibrate guarded for iOS",
+    "@ds_kit", "L: polish", 3,
+    "Silent by default; the toggle persists; 0 errors on a device without vibrate",
+    "tools/web_public/olympus/sfx.js", next="Open tools/web_public/olympus/sfx.js")
+GFX("ui_privacy_mode", "Privacy mode", "A toggle that hides dollar amounts for screenshots.",
+    "Add a body class that blurs every element with the money class | Remember the choice with try/catch storage | Test that the blur covers every money tile on the 12 pages",
+    "@ds_kit", "M: safe screenshots", 3,
+    "With the mode on, 0 dollar amounts are readable in a screenshot of each page (OCR check)",
+    "tools/web_public/omega/kit.js", next="Open tools/web_public/omega/kit.js and find fmt.usd")
 
 # ============================ DATA: data engineering, ops resilience (CITADEL), security (700 h) ============================
 DATA("data_catalog2", "Data catalog v2: lineage and hashes", "Extend docs/data_catalog.json (tools/data_catalog.py) with source, license, transform and sha256 for every dataset, including PC-only data.",
@@ -1786,3 +1918,51 @@ SIM("sim_versions", "Library version pinning for research", "Pin numpy/pandas/py
 SIM("sim_golden_update", "Golden file update protocol", "How to change a golden file safely (who, why, diff).",
     "research/kit/golden README | Two-step approval | Test",
     "@kit", "M: avoids silent changes", 3, "Protocol doc", "research/kit/golden")
+
+
+# ============================ polish layer: sharper plan / accept / next text, merges and drops (docs/omega/polish/*.py) ============================
+# P(key, plan=, accept=, next=, title=, status=, evidence=, purpose=, value=, h=, deps=)  overrides fields of an existing objective (plan as "a | b | c").
+# DROP(key, ...)  removes weak or duplicate objectives (other objectives' deps on them are removed). NEW wave items live in the dept files above.
+import glob as _glob
+import os as _os
+
+
+def _by_key():
+    return {o["key"]: o for o in OBJECTIVES if o.get("key")}
+
+
+def P(key, plan=None, accept=None, next=None, h=None, deps=None, **kw):
+    o = _by_key()[key]
+    if plan is not None:
+        o["plan"] = [s.strip() for s in plan.split(" | ")]
+    if accept is not None:
+        o["accept"] = accept
+    if next is not None:
+        o["next"] = next
+    if h is not None:
+        o["effort_h"] = int(round(h * VALIDATION_FACTOR))
+    if deps is not None:
+        o["deps"] = deps.split()
+    for k, v in kw.items():
+        o[k] = v
+
+
+def DROP(*keys):
+    global OBJECTIVES
+    ks = set(keys)
+    missing = ks - set(_by_key())
+    if missing:
+        raise KeyError("DROP unknown keys: %s" % sorted(missing))
+    OBJECTIVES = [o for o in OBJECTIVES if o.get("key") not in ks]
+    for o in OBJECTIVES:
+        o["deps"] = [d for d in o["deps"] if not (d.startswith("@") and d[1:] in ks)]
+
+
+for _f in sorted(_glob.glob(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "polish", "*.py"))):
+    exec(compile(open(_f, encoding="utf-8").read(), _f, "exec"))
+
+# Renumber ids per department after drops so ids run 001..N without gaps (deps are by key, so nothing else changes).
+_c = {}
+for _o in OBJECTIVES:
+    _c[_o["dept"]] = _c.get(_o["dept"], 0) + 1
+    _o["id"] = "%s-%03d" % (_o["dept"], _c[_o["dept"]])

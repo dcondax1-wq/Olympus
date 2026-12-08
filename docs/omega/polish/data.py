@@ -1,0 +1,147 @@
+# DATA polish: data engineering, CITADEL (operations resilience), security. Plain truth: NQ OHLCV 5m since 2021-10, 1m since 2025-12-28, ES since 2025-04,
+# ticks for tens of days, bid/ask prices (no sizes); NO L2 and NO MBO today (data/depth is empty).
+DROP("data_changelog", "data_indexes", "data_resample", "data_outliers", "data_depth_catalog", "data_cot")
+P("data_catalog2", title="Data catalog v2: lineage, hashes and changelog", plan="Read tools/data_catalog.py and add source, license, transform and sha256 fields for every dataset in docs/data_catalog.json | List PC-only sets (ticks, depth) as 'external, not tracked' rows with counts | Add an append-only changes list (new file, repair, backfill) written by the pull tools, and cover it in tests/test_data_catalog.py",
+  accept="100% of catalog rows have source and sha256; the changes list shows the last 30 days; tests/test_data_catalog.py passes",
+  next="Run python tools/data_catalog.py and read the current columns")
+P("data_pit", title="Point-in-time (as-known) data layer incl. COT", plan="Define known_at per dataset (VIX close 16:15 ET, COT Friday for Tuesday, GEX next morning, calendar revisions) | Write new:research/kit/pit.py with as_of(dataset, date, time) and convert VIX, COT, GEX and the econ calendar | Add a lookahead test through tools/lookahead_audit.py",
+  accept="as_of() never returns a value known after the query time on 1,000 random queries (test); COT read through it with the Friday lag",
+  next="Create new:research/kit/pit.py with the known_at table first")
+P("data_es_history", plan="Check the TradingView futures export limits for 5m ES | Use tools/grab_tv_export.py and tools/stitch_es_chunks.py to fetch 2021-10 to 2025-03 | Write the roll record in data/ES_rolls.json and add the catalog row",
+  accept="ES_5m.csv starts 2021-10 with every roll recorded and a catalog row (first/last date, rows, sha256); or the limit is written and the item is closed as 'not obtainable'",
+  next="Run python tools/stitch_es_chunks.py --help")
+P("data_nq1m", title="NQ 1m history extension and resample check", plan="Use tools/stitch_tv_1m.py and tools/import_tv.py with chunked exports to extend 1m (today since 2025-12-28) toward 2021 | Resample 1m to 5m and compare with data/NQ_5m.csv by session | Record the limit if TradingView stops the history",
+  accept="1m from 2021 or the actual limit written; resampled 5m differs from the exported 5m on < 0.1% of bars; a catalog row exists",
+  next="Run python tools/stitch_tv_1m.py --help")
+P("data_roll_registry", plan="List every roll date and spread in data/NQ_rolls.json and data/ES_rolls.json | Verify each with python tools/roll_check.py | Add the spread column and a test over 2021-26",
+  accept="Registry tested over 2021-26 with 0 missing quarterly rolls (about 22 per instrument) and every spread within 3 sigma of its neighbours",
+  next="Run python tools/roll_check.py")
+P("data_roll_dec", plan="Run python tools/roll_report.py on the evening of Dec 11 | Check engine/roll_auto.py moved both bots, shadow then live | Compare with the tick recorder's rollover time",
+  accept="The roll report shows both bots and the recorder on the new contract; any mismatch is explained in docs/RISK_REGISTER.md",
+  next="Run python tools/roll_report.py and note what it prints today")
+P("data_dst", plan="Run tests/test_dst.py and tests/test_dst_sunday.py | Add import-time checks that reject or fix a DST-shifted file | Replay the two DST weeks of each year 2021-26 and compare session level sets across the shift",
+  accept="A DST-shifted test file is rejected by the import; session level sets differ across the shift by 0 levels; both DST tests green",
+  next="Run python tests/test_dst.py")
+P("data_staleness_sla", plan="Add SLA rows to tools/freshness.py for tools/web_public/omega/data/*.json and the registry files | Choose each SLA from its producer's schedule (nightly = 26 hours) | Cover them in tests/test_freshness.py",
+  accept="python tools/freshness.py --check lists every Omega data file; a seeded stale file fails the check",
+  next="Open tools/freshness.py and find the SLA table")
+P("data_stale_alarm", plan="Route stale-feed alerts through engine/alert_bus.py | Group by source so 20 stale files make 1 message | Throttle with engine/msg_throttle.py",
+  accept="A test with 20 stale files produces exactly 1 message and a repeat within the throttle window produces 0",
+  next="Open engine/msg_throttle.py and read the throttle function")
+P("data_adjust", plan="Check how engine/liquidity_map.py handles roll segments in back-adjusted TradingView series | Build an unadjusted series for level work | Test that the same level has the same price before and after a roll",
+  accept="Levels computed from adjusted and unadjusted series are identical in a test across 3 rolls",
+  next="Open engine/liquidity_map.py and search for roll handling")
+P("data_cme_calendar", plan="Compare engine/cme_calendar.py halts and half-days with the CME published 2027 calendar | Add tests for each 2027 holiday | Update the file",
+  accept="All 2027 holidays and half-days tested (at least 9 dates); 0 differences from the CME list",
+  next="Open engine/cme_calendar.py and list the 2027 entries")
+P("data_econ", plan="Run python tools/econ_calendar.py and compare data/news/events.csv against it weekly | Alert when a Tier-1 event in the next 7 days is missing | Log changes",
+  accept="Seven-day lookahead check green; a seeded removed Tier-1 event raises the alert",
+  next="Run python tools/econ_calendar.py")
+P("data_vol_quality", plan="Add range and jump checks for VIX, VXN and VVIX in tools/data_check.py | Compare data/VIX_1d.csv with data/CBOE_vol_1d.csv date by date | List discrepancies",
+  accept="Check passes; any VIX close difference > 0.05 between the two files is listed with its date",
+  next="Run python tools/data_check.py")
+P("data_gex_risk", plan="Record the update cadence of data/GEX_1d.csv | Keep a dated archive copy on each pull | Define fallback features (VIX, realized vol) used if the source disappears",
+  accept="Archive exists with a copy per pull; fallback documented and tested by deleting GEX in a test and running the dependent study",
+  next="Run head -3 data/GEX_1d.csv and note the last date")
+P("data_ticks_catalog", title="Tick and depth dataset registry (PC only)", plan="Read tickrec days_available and depthrec status for every recorded day | Write a nightly JSON in the PC report with counts and sha256 | Add 'external' rows to the catalog; state plainly that depth is empty (no L2) and MBO does not exist",
+  accept="Registry lists every tick day with rows and sha256; depth rows show 0 sessions today; the file validates",
+  next="Run python -m engine.depthrec status")
+P("data_parquet", plan="Check pyarrow availability in requirements.txt | Define a store layout (features, trades, experiments) | Write converters from the CSVs",
+  accept="Feature table of 2021-26 loads in < 2 s and is < 25% of the CSV size",
+  next="Run python -c \"import pyarrow; print(pyarrow.__version__)\"")
+P("data_repro_hash", plan="Extend research/registry/SCHEMA.md with an inputs_sha256 field | Write a helper in research/kit that hashes the input files | Make research/registry/check.py fail rows without it",
+  accept="check.py fails a seeded row without a hash and passes all rows added after today",
+  next="Open research/registry/check.py")
+P("data_golden", plan="Follow the research/kit/golden pattern | Create small fixtures for tools/import_tv.py, tools/stitch_tv_1m.py and the roll files (each under 50 KB) | Write tests that run without the data/ folder",
+  accept="The 3 test files pass in a checkout without data/ (verified in this sparse worktree)",
+  next="Open research/kit/golden and read how a fixture is named")
+P("data_import_tv", plan="Write property tests for tools/import_tv.py: duplicated rows, unsorted rows, wrong timezone, partial last day | Reject bad files with a clear message | Log each rejection",
+  accept="Import test suite covers 10 malformed cases and rejects or repairs all 10",
+  next="Open tools/import_tv.py and list its current checks")
+P("data_gaps", title="Bar gap and outlier detection", plan="Scan for missing bars in tools/data_audit.py for each timeframe | Flag bars with range above 8 ATR or a 5-sigma jump and compare with ES the same minute | Decide fill or skip per case and write a quarantine list for manual review",
+  accept="Gap and outlier report for 2021-26 with a decision for each item; a seeded bad bar is quarantined",
+  next="Run python tools/data_audit.py")
+P("data_nt_vs_tv", plan="Compare 5m OHLC from NinjaTrader (engine/pcbars.py) and TradingView on the same days | Tabulate differences by session | Write the rule for which source levels use",
+  accept="Difference table with tolerance (e.g. 99% of bars within 1 tick); the rule is written in docs/DATA_PIPE.md",
+  next="Open engine/pcbars.py and find where bars are saved")
+P("data_dag", plan="Start from docs/DATA_PIPE.md and docs/ENGINE_MAP.md | Build a producer and consumer table for every file in tools/web_public/*.json | Link the table from docs/omega/README.md",
+  accept="Table covers 100% of tools/web_public/*.json files (a script lists them and compares)",
+  next="Run ls tools/web_public/*.json | wc -l")
+P("data_disk", plan="Run python tools/disk_clean.py as a dry run | Set a GB budget per area (data, research, handoff, tick) | Add a weekly line to STATE.md",
+  accept="Budget table with GB per area and the current disk percentage (87% today) trending down; weekly line present for 4 weeks",
+  next="Run python tools/disk_clean.py")
+P("data_backup", plan="Read engine/pc_backup.py and tools/bat/RESTORE_NEW_PC.bat | Do a dry-run restore into a scratch folder and time it | Review how the key and recovery code are stored for the encrypted backup (no secrets in the repo)",
+  accept="Restore test passes and restores the 5 critical files with identical sha256; restore time recorded in minutes",
+  next="Open engine/pc_backup.py and list what the backup includes")
+P("data_registry_checks", plan="Add 3 cheap checks to tests/smoke.py: catalog row sha present, registry row schema valid, backlog builder --check green | Keep total added time under 2 minutes | Do not touch test_win_scripts",
+  accept="A seeded corruption in each of the 3 files makes python tests/smoke.py fail; added runtime < 2 minutes",
+  next="Open tests/smoke.py and read how checks are registered")
+P("cit_failover", plan="Read docs/FAILOVER.md and docs/PC_OFF_PLAN.md and list each step | Rehearse PC loss with tools/rehearse_day.py | Time the recovery",
+  accept="Drill report with minutes to recover per step; total recovery under the target written in the doc (for example 30 minutes)",
+  next="Run python tools/rehearse_day.py --help")
+P("cit_selfheal", plan="List every failure mode in docs/FAILURE_MODES.md | Mark whether engine/self_heal.py covers each | Name an owner and a date for each gap",
+  accept="Matrix with 100% of failure modes marked covered or gap; every gap has an owner",
+  next="Open docs/FAILURE_MODES.md and engine/self_heal.py side by side")
+P("cit_hang", plan="Review engine/hang_guard.py against the 2026-11-25 failure and other hangs in INCIDENT_HISTORY | Inject a hang with tests/test_hang_guard_rt.py | Record restart time and alert count",
+  accept="Injected hang restarts the server within the guard timeout and sends exactly 1 alert",
+  next="Run python tests/test_hang_guard_rt.py", status="in_progress")
+P("cit_pcoff", plan="List every job that assumes the PC is on | Silence stale alerts on weekends in tools/freshness.py weekday rules | Write the Sunday bring-up checklist",
+  accept="A weekend produces 0 false stale alarms in the freshness weekday test; the checklist has <= 8 steps",
+  next="Open tools/freshness.py and search for weekday rules")
+P("cit_update_gate", plan="Replay a set of real days through tools/update_gate.py before each bot landing | Compare outputs before and after | Block the landing on any difference that is not intended",
+  accept="Gate prints SAME on 10 sampled past landings and DIFFERENT on a seeded behaviour change",
+  next="Run python tools/update_gate.py --help")
+P("cit_alerts", plan="List alert channels and quotas (the ntfy cap was hit once) | Add the Telegram fallback and a quota reserve for critical alerts | Test with engine/alert_bus.py at 3x normal volume",
+  accept="Capacity table; under a 3x burst critical alerts still arrive and a non-critical flood is throttled",
+  next="Open engine/alert_bus.py and find the channel list")
+P("cit_chaos", plan="Add scenarios for data-feed loss, clock skew of 10 seconds and disk full to tests/test_chaos_live.py | Run them in the rehearsal harness only | Verify they cannot touch live state",
+  accept="3 new scenarios pass and a grep proves they use the rehearsal paths only",
+  next="Open tests/test_chaos_live.py and read the scenario list")
+P("cit_slo", plan="Read engine/uptime.py and define session hours with the CME calendar | Define the SLO as bot reachable >= 99.5% of session minutes | Add a weekly line to the report",
+  accept="SLO appears in the weekly report with the measured value and the number of missed session minutes",
+  next="Open engine/uptime.py")
+P("cit_clock", plan="Read the clock_tick check in engine/guards.py | Set the alarm threshold at 1 second | Show the offset in the nightly PC report",
+  accept="Offset shown nightly; a seeded 2-second offset raises an alert",
+  next="Open engine/guards.py and find clock_tick")
+P("sec_secrets", plan="Run python tools/history_scan.py before every visibility change and monthly | Keep the report out of git | Cover with tests/test_history_scan.py",
+  accept="The latest scan shows 0 live credentials; the test passes; a monthly entry exists in STATE.md",
+  next="Run python tools/history_scan.py", status="in_progress")
+P("sec_repo_private", plan="The owner makes the repo private (STATE item 4); say exactly where to tap | Re-run python tools/history_scan.py afterwards | Verify with an unauthenticated API read that returns 404",
+  accept="An unauthenticated read of the repo returns 404 and the scan shows 0 live credentials",
+  next="Open STATE.md and find 'Waiting on the owner' item 4")
+P("sec_public_site", plan="Run tools/site_privacy.py and tools/hide_public.py over the publish output | Extend tests/test_public_build_privacy.py to cover tools/web_public/omega/data | Check there is no account id, owner name or email",
+  accept="Privacy test covers the Omega data folder and passes; a seeded 8-digit account id fails it",
+  next="Run python tools/site_privacy.py")
+P("sec_tokens", plan="List where each token lives (ntfy topic, Telegram, GitHub) using tools/push_keys.py and engine/gh_auth.py | Write the rotation steps | Run tests/test_repo_secrets.py",
+  accept="Rotation doc with steps per token; test_repo_secrets green; no token appears in the repo",
+  next="Run python tests/test_repo_secrets.py")
+P("sec_telegram", plan="Read engine/tg_cmd.py and docs/HANDS_FREE.md | Add negative tests: a non-owner chat, an arm command and a flatten command are all refused | Document the allow-list",
+  accept="3 negative tests pass; no Telegram command can arm or flatten (grep confirms)",
+  next="Open engine/tg_cmd.py and read the command table")
+P("sec_deps", plan="Compare requirements.txt and requirements-cloud.txt versions with what runs | Run pip-audit if available (free) | Write the update policy (monthly, tested through smoke)",
+  accept="Every dependency pinned to an exact version; the audit result recorded with date",
+  next="Open requirements.txt")
+P("sec_xss", plan="Run python tools/site_audit.py | Scan every page for innerHTML with user text (notes, inbox, decide) | Fix with kit.js esc()",
+  accept="Scan reports 0 unescaped user strings; a seeded <script> in a note is rendered as text",
+  next="Run python tools/site_audit.py")
+P("sec_control", plan="Read tools/init_control_branch.py and the control/ rules (read only for this task) | Write the command schema and a replay-protection rule (nonce and timestamp) | Add test cases for malformed and replayed commands",
+  accept="Schema doc and at least 6 test cases (valid, malformed, replayed, expired, unknown, oversize)",
+  next="Open tools/init_control_branch.py")
+P("data_bar_timestamps", plan="Take 20 known bars and compare open-time versus close-time convention in TradingView, NinjaTrader and the kit | Document the convention in research/kit/README.md | Add a test in tests/test_research_kit.py that fails on a one-bar shift",
+  accept="Convention table for 3 sources; the test fails on a seeded one-bar shift and passes today",
+  next="Open research/kit/bars.py and find how bar time is defined")
+P("data_session_defs", plan="Collect session definitions from engine/lit.py, engine/liquidity_map.py and research/kit/bars.py | Write one JSON table | Add an equality test across the three",
+  accept="The test proves all three agree for 10 sampled days including a DST day",
+  next="Open research/kit/bars.py and list the session boxes")
+P("data_events_tier", plan="Diff the event lists in engine/news.py, engine/news_official.py and data/news/events.csv | Write one tier table | Test the three agree for the next 90 days",
+  accept="0 mismatches in Tier-1 labels for the next 90 days of events",
+  next="Open engine/news_official.py and list the tier-1 events")
+P("data_pc_post", plan="Read tools/pc_report.py and the fields in engine/lite.py | Write a versioned JSON schema and a fixture | Add validation tests",
+  accept="Schema validates the last 7 real PC posts and rejects a post missing a required field",
+  next="Open tools/pc_report.py and list the output fields")
+P("data_cleanroom", plan="Run tools/import_tv.py and tools/stitch_tv_chunks.py on raw exports in an empty folder | Hash the processed outputs | Compare with the files in data/",
+  accept="Hashes match, or every difference is explained in the report",
+  next="Run python tools/stitch_tv_chunks.py --help")
+P("data_publish_diff", plan="Snapshot the field set of every public JSON | Diff the field set at each publish | Block new keys that look private (names, ids, balances)",
+  accept="A seeded new field 'account_id' is blocked; the snapshot is committed",
+  next="Open tools/site_privacy.py and read how fields are checked")

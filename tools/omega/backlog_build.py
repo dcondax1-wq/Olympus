@@ -139,6 +139,10 @@ def build(write=True):
             for m in PATH_RE.finditer(scan):
                 if not exists(m.group(1)):
                     errors.append("%s: plan names a path that is not in the repo (use new:path if it is to be created): %s" % (oid, m.group(1)))
+        scan_next = re.sub(r"new:[\w./\-]+", "", item["next"] or "")
+        for m in PATH_RE.finditer(scan_next):
+            if not exists(m.group(1)):
+                errors.append("%s: next names a path that is not in the repo (use new:path if it is to be created): %s" % (oid, m.group(1)))
         if st == "done":
             ev = [m.group(1) for m in PATH_RE.finditer(item["evidence"] or "")]
             if not ev or not any(exists(p) for p in ev):

@@ -1,24 +1,24 @@
 # Project Omega: index
 
 Project Omega is the permanent development program for the NQ liquidity engine and the Olympus phone app: an **8,000-hour plan (planning estimates, not completed hours)**,
-a backlog of **549 objectives** across 8 departments, and the permanent project documents below. Start here.
+a backlog of **512 objectives** across 8 departments, and the permanent project documents below. Start here.
 Written 2026-12-07 night on branch `night-omega-docs`. Paper only; nothing in this folder changes live trading.
 
 ## Numbers (from `python tools/omega/backlog_build.py`)
 
 | Dept | Objectives | Estimated hours | Planning budget |
 |---|---|---|---|
-| EDGE edge discovery | 115 | 1,699 | 1,800 |
-| MICRO microstructure / order flow | 66 | 843 | 1,000 |
-| AI adaptive research | 80 | 978 | 1,200 |
-| GFX graphics / HUD / interface | 83 | 914 | 1,200 |
-| DATA data engineering (+ CITADEL ops, security) | 54 | 490 | 700 |
-| RISK risk / capital / payouts / scaling | 45 | 391 | 600 |
-| SIM simulation / validation / criticism (+ testing) | 64 | 571 | 800 |
-| INV inventions | 42 | 513 | 700 |
-| **Total** | **549** | **6,399** | **8,000** |
+| EDGE edge discovery | 117 | 1,744 | 1,800 |
+| MICRO microstructure / order flow | 60 | 787 | 1,000 |
+| AI adaptive research | 75 | 946 | 1,200 |
+| GFX graphics / HUD / interface | 78 | 757 | 1,200 |
+| DATA data engineering (+ CITADEL ops, security) | 48 | 452 | 700 |
+| RISK risk / capital / payouts / scaling | 40 | 356 | 600 |
+| SIM simulation / validation / criticism (+ testing) | 57 | 517 | 800 |
+| INV inventions | 37 | 466 | 700 |
+| **Total** | **512** | **6,025** | **8,000** |
 
-The gap to 8,000 is a deliberate reserve for follow-up questions the autonomous protocol will create. 8 objectives are `done` (each cites its repo path), 14 `in_progress`, 27 `blocked` with the reason stated; the rest are `todo`.
+The gap to 8,000 is a deliberate reserve for follow-up questions the autonomous protocol will create. 12 objectives are `done` (each cites its repo path), 35 `in_progress`, 23 `blocked` with the reason stated; the rest are `todo`.
 Re-run the builder for current numbers: this table is a snapshot.
 
 ## Omega documents (this folder)
@@ -27,7 +27,7 @@ Re-run the builder for current numbers: this table is a snapshot.
 |---|---|
 | [OMEGA_MASTER_PLAN.md](OMEGA_MASTER_PLAN.md) | Mission, 8 departments and hours, the autonomous development protocol, research integrity standard, production protection, phases |
 | [DEVELOPMENT_BACKLOG.md](DEVELOPMENT_BACKLOG.md) | All objectives, generated (id, dept, purpose, plan, deps, value, hours, acceptance, evidence, status, next) |
-| `backlog_src.py` | **Source of truth** for the backlog (edit this) |
+| `backlog_src.py` + `polish/*.py` | **Source of truth** for the backlog (edit these; `polish/` holds the final plan, acceptance and next-step wording, merges and drops) |
 | `backlog.json` | Generated full backlog (private copy) |
 | `research_src.py` | Source for the 40 research programs and the 26 named projects |
 | [RESEARCH_REGISTRY.md](RESEARCH_REGISTRY.md) | The 40 falsifiable programs: hypothesis, required data and whether we have it (OHLCV yes / ticks partial / bid-ask partial / L2 no / MBO no), baseline, experiment, failure criteria, validation, sub-questions |
@@ -35,7 +35,7 @@ Re-run the builder for current numbers: this table is a snapshot.
 | [STRATEGY_REGISTRY.md](STRATEGY_REGISTRY.md) | LIT / Zlarior, ATLAS, Rapid EOD, paper and hidden strategies (BLITZ marked hidden / paper), rejected ideas |
 | [MODEL_REGISTRY.md](MODEL_REGISTRY.md) | Models and learners, status, model card template |
 | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | Omega palette, materials, Immersive and Terminal modes, mobile-first rules |
-| [VISUAL_ASSET_LIBRARY.md](VISUAL_ASSET_LIBRARY.md) | The art set the lead adds at `tools/web_public/omega/art/` and its rules |
+| [VISUAL_ASSET_LIBRARY.md](VISUAL_ASSET_LIBRARY.md) | The 22 artworks in `tools/web_public/omega/art/` (sizes, use, rules) and the shared kit |
 | [PRODUCTION_BOUNDARIES.md](PRODUCTION_BOUNDARIES.md) | What Omega work may and may not touch |
 | [INCIDENT_HISTORY.md](INCIDENT_HISTORY.md) | Real incidents and what now prevents them |
 | [CURRENT_PRIORITIES.md](CURRENT_PRIORITIES.md) | What matters now (STATE.md is the live copy) |

@@ -5,17 +5,17 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 
 | Dept | Name | Objectives | Estimated hours | Planning budget | done | in progress | blocked |
 |---|---|---|---|---|---|---|---|
-| EDGE | Edge discovery | 115 | 1699 | 1800 | 0 | 1 | 6 |
-| MICRO | Microstructure / order flow | 66 | 843 | 1000 | 2 | 2 | 11 |
-| AI | AI / adaptive research | 80 | 978 | 1200 | 0 | 1 | 2 |
-| GFX | Graphics / HUD / interface | 83 | 914 | 1200 | 0 | 2 | 0 |
-| DATA | Data engineering | 54 | 490 | 700 | 0 | 4 | 4 |
-| RISK | Risk / capital / payouts / scaling | 45 | 391 | 600 | 3 | 1 | 2 |
-| SIM | Simulation / validation / criticism | 64 | 571 | 800 | 3 | 2 | 2 |
-| INV | Inventions | 42 | 513 | 700 | 0 | 1 | 0 |
-| | **Total** | **549** | **6399** | **8000** | **8** | **14** | **27** |
+| EDGE | Edge discovery | 117 | 1744 | 1800 | 0 | 5 | 6 |
+| MICRO | Microstructure / order flow | 60 | 787 | 1000 | 2 | 2 | 10 |
+| AI | AI / adaptive research | 75 | 946 | 1200 | 0 | 1 | 1 |
+| GFX | Graphics / HUD / interface | 78 | 757 | 1200 | 4 | 19 | 0 |
+| DATA | Data engineering | 48 | 452 | 700 | 0 | 4 | 3 |
+| RISK | Risk / capital / payouts / scaling | 40 | 356 | 600 | 3 | 1 | 2 |
+| SIM | Simulation / validation / criticism | 57 | 517 | 800 | 3 | 2 | 1 |
+| INV | Inventions | 37 | 466 | 700 | 0 | 1 | 0 |
+| | **Total** | **512** | **6025** | **8000** | **12** | **35** | **23** |
 
-## EDGE: Edge discovery (115 objectives, 1699 h estimated)
+## EDGE: Edge discovery (117 objectives, 1744 h estimated)
 
 ### EDGE-001 Failed displacement study
 - **Key:** `r03` (other docs and `deps` refer to it as @r03)
@@ -24,16 +24,16 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Plan:** (1) Detect displacement candles on NQ 5m with research/kit/bars.py (2) Flag body retraced > 100% inside 6 candles (3) Simulate fade with research/kit/sim.py, stop 1 tick beyond the displacement extreme (4) Run research/kit/stats.py verdict on 4 periods
 - **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names (research/handoff/<date>/failed-displacement/REPORT.md)
-- **Next:** Start: Detect displacement candles on NQ 5m with research/kit/bars.py
+- **Next:** Write new:research/handoff/2026-12-09/r03/PREREG.md freezing the displacement and retrace definitions, then run the detector over 2026 Jan-Jun first
 
 ### EDGE-002 Compression release study
 - **Key:** `r04` (other docs and `deps` refer to it as @r04)
 - **Status:** todo | **Value:** M: only new if it is not NR7 in disguise | **Effort:** 20 h | **Deps:** SIM-001 | **Program:** R04
 - **Purpose:** Test directional release after ATR compression (R04) against the rejected squeeze/NR7.
-- **Plan:** (1) Build compression index (12-bar ATR over 100-bar ATR) (2) Overlap check against tools/popular_classic.py squeeze trades (3) Simulate release entries with research/kit/sim.py (4) Verdict with stats.verdict
+- **Plan:** (1) Build compression index (12-bar ATR over 100-bar ATR) (2) Overlap check against tools/popular_classic.py squeeze trades (3) Simulate release entries with research/kit/sim.py (4) Run research/kit/stats.py verdict on 4 periods with Holm over the variants and record the row in the registry
 - **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason; overlap with the rejected squeeze under 50% of trades
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Build compression index (12-bar ATR over 100-bar ATR)
+- **Next:** Run python tools/popular_classic.py to list the rejected squeeze trades, then write the R04 PREREG.md with the compression index frozen
 
 ### EDGE-003 Volatility transition study
 - **Key:** `r05` (other docs and `deps` refer to it as @r05)
@@ -42,7 +42,7 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Plan:** (1) Label crossings of 20-day median realized vol on NQ 5m (2) Measure forward 30/60-minute signed return with 5-day block bootstrap (research/kit/stats.py) (3) Cross with LIT day types from tools/lit_losses.py (4) Report t-stats per half
 - **Accept:** Forward-return t-stat >= 2 after block bootstrap in both 2026 halves, or REJECTED row
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Label crossings of 20-day median realized vol on NQ 5m
+- **Next:** Open research/kit/stats.py, confirm the block-bootstrap helper name, then write the R05 PREREG.md
 
 ### EDGE-004 Cross-market rejection study (ES overlap era)
 - **Key:** `r06` (other docs and `deps` refer to it as @r06)
@@ -51,7 +51,7 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Plan:** (1) Load ES 5m (data/ES_5m.csv, 2025-04 on) via research/kit/bars.py (2) Mark each LIT sweep confirmed/unconfirmed by ES (3) Compare hit rate and net R (4) State the sample size honestly
 - **Accept:** n >= 80 sweeps with ES data or the report says the study cannot be powered; no live change
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Load ES 5m (data/ES_5m.csv, 2025-04 on) via research/kit/bars.py
+- **Next:** Run python -c "import pandas as pd; print(pd.read_csv('data/ES_5m.csv').shape)" to count ES bars, then size the study before writing PREREG.md
 
 ### EDGE-005 Auction acceptance study
 - **Key:** `r08` (other docs and `deps` refer to it as @r08)
@@ -60,34 +60,34 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Plan:** (1) Build prior-day value area from 30m bars and label LIT setups accepted/not accepted (2) Replay LIT skipping accepted ones with tools/lit_losses.py (H1 pick, H2 check) (3) Test acceptance-back-inside entries only if distinct from the rejected 12-07 P1/W1 rules
 - **Accept:** Net $ up in both halves and trades/week >= 2, or REJECTED row
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Build prior-day value area from 30m bars and label LIT setups accepted/not accepted
+- **Next:** Open tools/lit_losses.py, find where LIT setups are replayed, and write the prior-day value-area labeller as new:research/handoff/2026-12-09/r08/label.py
 
 ### EDGE-006 Auction rejection study
 - **Key:** `r09` (other docs and `deps` refer to it as @r09)
 - **Status:** todo | **Value:** M: complements R08 on the same levels | **Effort:** 17 h | **Deps:** SIM-001 | **Program:** R09
 - **Purpose:** Rank LIT trades by rejection speed at PDH/PDL/value edges (R09).
-- **Plan:** (1) Label 1/2/3-bar rejections at prior-day levels (2) Join to live replay trades (3) Compare net R and hit rate by bucket (4) Test overlap with sweep size (R10)
-- **Accept:** Monotone net-R ordering in both halves or REJECTED row
+- **Plan:** (1) Label 1-, 2- and 3-bar rejections at prior-day high, low and value edges on NQ 5m with research/kit/bars.py and freeze the definitions in the PREREG.md (2) Join the labels to the live-replay trades from python tools/lit_losses.py live and compute net $, hit rate and PF per bucket for 2026 Jan-Jun (3) Check the winning ordering on 2026 Jul-Dec 4 and 2021-25, then regress it against sweep size (R10) to see whether it is the same signal
+- **Accept:** Net $ per trade rises monotonically with rejection speed in both 2026 halves (n >= 30 in the top bucket) and Spearman rho with sweep size < 0.5, or a REJECTED row with the numbers
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Label 1/2/3-bar rejections at prior-day levels
+- **Next:** Write new:research/handoff/2026-12-09/r09/PREREG.md with the 1/2/3-bar rejection definitions, then run tools/lit_losses.py live to get the trade list
 
 ### EDGE-007 Sweep quality score
 - **Key:** `r10` (other docs and `deps` refer to it as @r10)
 - **Status:** todo | **Value:** H: sweep quality is the one input LIT treats as binary | **Effort:** 25 h | **Deps:** SIM-001, EDGE-025 | **Program:** R10
 - **Purpose:** Test whether stacked-level sweeps beat single-level sweeps (R10).
-- **Plan:** (1) Count levels taken per sweep from engine/liquidity_map.py (2) Bucket 1/2/3+ (3) Compare net R per bucket on all pre-filter LIT setups (4) Add overshoot depth in ATR as second score
-- **Accept:** Monotone ordering in both halves with >= 30 trades in the top bucket, or REJECTED row
+- **Plan:** (1) Count levels taken per sweep from engine/liquidity_map.py for every pre-filter LIT setup and bucket them 1, 2, 3+ (2) Compute net R, hit rate and PF per bucket on 2026 Jan-Jun, then check Jul-Dec 4 and 2021-25 (3) Add overshoot depth in ATR as a second score and test whether it adds to the count after a regression on both
+- **Accept:** Net R ordering 1 < 2 < 3+ holds in both 2026 halves with at least 30 trades in the top bucket and a block-bootstrap CI that excludes 0 for the top-minus-bottom gap, or a REJECTED row
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Count levels taken per sweep from engine/liquidity_map.py
+- **Next:** Open engine/liquidity_map.py and find the function returning the levels swept by one candle
 
 ### EDGE-008 Momentum decay study
 - **Key:** `r11` (other docs and `deps` refer to it as @r11)
 - **Status:** todo | **Value:** M: cheap feature, may be ATR in disguise | **Effort:** 17 h | **Deps:** SIM-001 | **Program:** R11
 - **Purpose:** Test slope-decay at the extreme as a reversal quality signal (R11).
-- **Plan:** (1) Compute leg slope and last-6-bar slope ratio at LIT triggers (2) Bucket the ratio (3) Test outcome vs bucket after regressing out ATR (4) Check shorts and longs separately
+- **Plan:** (1) Compute leg slope and last-6-bar slope ratio at LIT triggers (2) Bucket the slope ratio into terciles on 2026 Jan-Jun and compute net R and hit rate per tercile (3) Test outcome vs bucket after regressing out ATR (4) Check shorts and longs separately
 - **Accept:** Ordering holds after controlling for ATR in both halves or REJECTED row
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Compute leg slope and last-6-bar slope ratio at LIT triggers
+- **Next:** Open engine/lit.py, find the displacement leg, and write the slope-ratio feature function in new:research/handoff/2026-12-09/r11/slope.py
 
 ### EDGE-009 Trend resilience study
 - **Key:** `r12` (other docs and `deps` refer to it as @r12)
@@ -96,79 +96,79 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Plan:** (1) Classify trend days by 11:00 progress using NQ 5m and measure pullback depth and resumption (2) Split ATLAS member PF by class using tools/atlas_members.py (3) Check no lookahead with tools/lookahead_audit.py (4) Add a 10:30 VWAP trend-day classifier as one of the class definitions
 - **Accept:** Resumption >= 70% on shallow pullbacks and a PF split with non-overlapping bootstrap CI, or REJECTED row
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Classify trend days by 11:00 progress using NQ 5m and measure pullback depth and resumption
+- **Next:** Run python tools/atlas_members.py to print per-member PF, then write the trend-day classifier in new:research/handoff/2026-12-09/r12/classify.py
 
 ### EDGE-010 Reversal latency study
 - **Key:** `r14` (other docs and `deps` refer to it as @r14)
 - **Status:** todo | **Value:** M: free feature already inside the live replay | **Effort:** 14 h | **Deps:** SIM-001 | **Program:** R14
 - **Purpose:** Test whether sweep-to-trigger latency predicts outcome (R14).
-- **Plan:** (1) Measure 1m candles from extreme to 5m CISD per trade (2) Bin 0-3 / 4-12 / 13+ (3) Net R by bin (4) If real, draft a size rule under the LIT change protocol
-- **Accept:** Different net R by bin in both halves, or REJECTED row
+- **Plan:** (1) Measure the 1m candles between the sweep extreme and the 5m CISD for every LIT trade from the live replay (2) Bin the latency 0-3, 4-12 and 13+ candles and report net R, hit rate and n per bin on 2026 Jan-Jun, then on Jul-Dec 4 (3) If a bin differs beyond bootstrap noise in both halves, draft a size rule as a proposal under the LIT change protocol and stop (no live edit)
+- **Accept:** Net R differs between the fastest and slowest bin by a bootstrap CI that excludes 0 in both 2026 halves, or a REJECTED row; any rule is a written proposal only
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Measure 1m candles from extreme to 5m CISD per trade
+- **Next:** Run python tools/lit_losses.py live and check whether the output lists the sweep and CISD timestamps per trade
 
 ### EDGE-011 Session transfer study
 - **Key:** `r16` (other docs and `deps` refer to it as @r16)
 - **Status:** todo | **Value:** M: simple state variable usable by ATLAS NY reclaim | **Effort:** 17 h | **Deps:** SIM-001 | **Program:** R16
 - **Purpose:** Test whether London-vs-Asia outcome predicts NY (R16).
-- **Plan:** (1) Define 3 London-vs-Asia states from 5m bars (2) Measure NY first-2h direction and LIT hit rate per state (3) Binomial test vs 50% (4) Check Mondays/Fridays separately
+- **Plan:** (1) Define 3 London-vs-Asia states from 5m bars (2) Measure NY first-2h direction and LIT hit rate per state (3) Binomial test vs 50% (4) Repeat the state table for Mondays and Fridays alone to see whether weekday mix explains the result
 - **Accept:** Binomial p < 0.05 after Holm in both halves, or REJECTED row
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Define 3 London-vs-Asia states from 5m bars
+- **Next:** Write the three London-vs-Asia state definitions into new:research/handoff/2026-12-09/r16/PREREG.md, then build the states from data/NQ_5m.csv
 
 ### EDGE-012 Opening auction context study
 - **Key:** `r17` (other docs and `deps` refer to it as @r17)
 - **Status:** todo | **Value:** M: opening is where LIT NY risk concentrates | **Effort:** 20 h | **Deps:** SIM-001 | **Program:** R17
 - **Purpose:** Classify 09:30 opens by gap and 08:30 news and test LIT NY outcomes by class (R17).
-- **Plan:** (1) Gap in ATR, gap into/away from a level, Tier-1 at 08:30 from data/news/events.csv (2) LIT NY trades by class (3) Overlap with Drive-T (4) Report cells with n >= 20
-- **Accept:** A class differing in both halves with n >= 20, or REJECTED row
+- **Plan:** (1) Classify each 09:30 open by gap size in ATR, gap direction into or away from the nearest level, and whether Tier-1 news hit at 08:30 (data/news/events.csv) (2) Report LIT NY net $ and trade count per class on 2026 Jan-Jun, keeping only cells with n >= 20 (3) Check the surviving classes on Jul-Dec 4 and measure overlap with the Drive-T trades
+- **Accept:** At least one class differs from the rest in both 2026 halves with n >= 20 per cell and Holm-adjusted p < 0.05, or a REJECTED row listing the cells tested
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Gap in ATR, gap into/away from a level, Tier-1 at 08:30 from data/news/events.csv
+- **Next:** Open data/news/events.csv and list the Tier-1 events with an 08:30 ET timestamp for 2026
 
 ### EDGE-013 Closing auction context study
 - **Key:** `r18` (other docs and `deps` refer to it as @r18)
 - **Status:** todo | **Value:** L: LIT already stops at 15:55, small slice of trades | **Effort:** 11 h | **Deps:** SIM-001 | **Program:** R18
 - **Purpose:** Test whether late-day LIT entries are worse and whether an earlier cut-off helps (R18).
-- **Plan:** (1) Bucket LIT entries by minutes-to-16:00 (2) Net R per bucket (3) Test 15:30 and 15:00 cut-offs in replay (4) Check half-day schedule via engine/cme_calendar.py
-- **Accept:** Cut-off improves net in both halves with < 5% $ lost, or REJECTED row
+- **Plan:** (1) Bucket every LIT entry by minutes to 16:00 ET and compute net R and trade count per bucket (2) Replay LIT with entry cut-offs at 15:30 and 15:00, handling half-days through engine/cme_calendar.py (3) Check both cut-offs on Jul-Dec 4 and report dollars lost from removed winners
+- **Accept:** A cut-off raises net $ in both 2026 halves while removing < 5% of total profit, or a REJECTED row; the result states trades/week before and after
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Bucket LIT entries by minutes-to-16:00
+- **Next:** Open engine/cme_calendar.py and confirm it returns the early-close times for 2026 half-days
 
 ### EDGE-014 News stabilization study
 - **Key:** `r19` (other docs and `deps` refer to it as @r19)
 - **Status:** todo | **Value:** M: blackout length is a standing assumption | **Effort:** 17 h | **Deps:** SIM-001 | **Program:** R19
 - **Purpose:** Measure time-to-stabilize after Tier-1 releases and test post-stabilization entries (R19).
-- **Plan:** (1) Event list from tools/econ_calendar.py (2) Stabilization = 3 bars with range < 1 ATR (3) Compare LIT in/after window (4) Check engine/news.py blackout lengths
-- **Accept:** Delay predictable per event type (CV < 1) and outcome difference in both halves, or REJECTED row
+- **Plan:** (1) Build the Tier-1 event list from tools/econ_calendar.py and define stabilization as 3 consecutive 1m bars with range under 1 ATR(5m)/5 (2) Measure time-to-stabilize per event type and its coefficient of variation (3) Replay LIT entries inside versus after the engine/news.py blackout and compare net $ on both 2026 halves
+- **Accept:** Time-to-stabilize has CV < 1 for at least 3 event types and entries after stabilization beat entries inside the window in both halves, or a REJECTED row; no live change
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Event list from tools/econ_calendar.py
+- **Next:** Run python tools/econ_calendar.py and save the next 30 days of Tier-1 events as a sample
 
 ### EDGE-015 Structural failure exit study
 - **Key:** `r20` (other docs and `deps` refer to it as @r20)
 - **Status:** todo | **Value:** H: exits are where LIT loses its 71% no-progress trades | **Effort:** 22 h | **Deps:** SIM-001 | **Program:** R20
 - **Purpose:** Test exiting when price is back through the CISD level at the 15-minute check (R20).
-- **Plan:** (1) Add failure exit variants to a research copy of the lit replay (tools/lit_1m_manage.py as template) (2) Thresholds 0.25/0.5/1.0 ATR (3) Net $, win rate, MAE (4) H1 pick H2 check
+- **Plan:** (1) Add failure exit variants to a research copy of the lit replay (tools/lit_1m_manage.py as template) (2) Test failure thresholds of 0.25, 0.5 and 1.0 ATR beyond the CISD level, one variant each (3) Net $, win rate, MAE (4) H1 pick H2 check
 - **Accept:** Net up in both halves and < 15% of winners cut, or REJECTED row
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Add failure exit variants to a research copy of the lit replay (tools/lit_1m_manage.py as template)
+- **Next:** Copy tools/lit_1m_manage.py to new:research/handoff/2026-12-09/r20/replay.py and add the failure-exit hook
 
 ### EDGE-016 False confirmation study
 - **Key:** `r21` (other docs and `deps` refer to it as @r21)
 - **Status:** todo | **Value:** M: lives entirely inside the existing entry | **Effort:** 14 h | **Deps:** SIM-001 | **Program:** R21
 - **Purpose:** Test whether fast, low-volume 1m confirmations fail more (R21).
-- **Plan:** (1) Label confirmation delay and 1m volume rank (2) Loss rate by bucket (3) Check days using the 5m fallback separately (4) Skip-rule replay
-- **Accept:** Loss-rate gap with CI excluding zero in both halves, or REJECTED row
+- **Plan:** (1) Label every LIT confirmation by delay in 1m bars and by the rank of the 1m volume at the confirming candle, using the 1m data (since 2025-12-28) and flagging 5m-fallback days separately (2) Compute loss rate per bucket on the days that have 1m data (3) Replay a skip rule for the worst bucket and report net $ and trades/week
+- **Accept:** Loss-rate gap between best and worst bucket has a bootstrap CI that excludes 0 and the skip rule raises net $ on a held-out period; sample size stated (1m exists since 2025-12-28 only)
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Label confirmation delay and 1m volume rank
+- **Next:** Run python -c "import pandas as pd; d=pd.read_csv('data/NQ_1m.csv'); print(len(d), d.iloc[0,0], d.iloc[-1,0])"
 
 ### EDGE-017 Opportunity expiration curve
 - **Key:** `r22` (other docs and `deps` refer to it as @r22)
 - **Status:** todo | **Value:** M: window lengths were never tuned out of sample | **Effort:** 14 h | **Deps:** SIM-001 | **Program:** R22
 - **Purpose:** Draw net R against setup age and test shorter limit windows (R22).
-- **Plan:** (1) Replay with 10/15/20/30/45/60 minute limit windows (2) Net R and fill rate per window (3) Same for the 2 h sweep window (4) Report by session
-- **Accept:** A window that holds in both halves with fill rate drop < 10%, or REJECTED row
+- **Plan:** (1) Replay LIT with the setup limit window set to 10, 15, 20, 30, 45 and 60 minutes using the replay in tools/lit_losses.py (2) Report net R, fill rate and trades/week per window, then repeat for the 2 hour sweep window (3) Split the result by session (Asia, London, NY) and check Jul-Dec 4
+- **Accept:** A window other than the current one holds net $ up in both 2026 halves with fill-rate loss under 10%, or the current window is confirmed in a table of 6 windows x 4 periods
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Replay with 10/15/20/30/45/60 minute limit windows
+- **Next:** Open engine/lit.py and find the constant holding the limit window length
 
 ### EDGE-018 Entry location study with real-fill drift
 - **Key:** `r23` (other docs and `deps` refer to it as @r23)
@@ -177,7 +177,7 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Plan:** (1) Use tools/fill_cost.py and engine/fill_audit.py to get real drift (2) Replay limit-at-level / 25% retrace / market, net $ with real drift (3) Compare with ATLAS v2 pullback result (4) Re-run tools/lit_entry_precision.py on the kit and fold its result in
 - **Accept:** A variant that beats current entry net of real drift in both halves, or REJECTED row
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Use tools/fill_cost.py and engine/fill_audit.py to get real drift
+- **Next:** Run python tools/fill_cost.py to print the observed drift per fill, then write it into the R23 PREREG.md as the cost model
 
 ### EDGE-019 Stop geometry family
 - **Key:** `r24` (other docs and `deps` refer to it as @r24)
@@ -186,7 +186,7 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Plan:** (1) Grid: 1 tick beyond extreme, ATR multiples, structure + buffer, time stop (2) Use tools/lit_t_stops.py as base (3) Net $, PF, max DD, eval pass speed with research/kit/mc.py (4) Test the 8-80 point band
 - **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason and pass rate not lower
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Grid: 1 tick beyond extreme, ATR multiples, structure + buffer, time stop
+- **Next:** Open tools/lit_t_stops.py and list the stop variants it already covers, then write the missing ones into the R24 PREREG.md
 
 ### EDGE-020 Target geometry family
 - **Key:** `r25` (other docs and `deps` refer to it as @r25)
@@ -195,43 +195,43 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Plan:** (1) Variants 1R/2R/3R/band/trailing and VIX-scaled (2) Net $ and pass rate with research/kit/mc.py (3) Consistency-rule check against docs/ACCOUNT_RULES.md (4) H1 pick H2 check
 - **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason and MC pass rate not lower
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Variants 1R/2R/3R/band/trailing and VIX-scaled
+- **Next:** Open docs/ACCOUNT_RULES.md and copy the consistency rule into the R25 PREREG.md before defining target variants
 
 ### EDGE-021 Duration and hazard study
 - **Key:** `r28` (other docs and `deps` refer to it as @r28)
 - **Status:** todo | **Value:** H: median stop is 55 minutes and 71% never reach +0.5R | **Effort:** 20 h | **Deps:** SIM-001, EDGE-015 | **Program:** R28
 - **Purpose:** Survival analysis of trade time to target / stop with no-progress cuts (R28).
-- **Plan:** (1) Kaplan-Meier curves from the live replay trades (2) Cut rules at 30/45/60 minutes without +0.5R (3) Net $ and winners removed (4) Eval pass speed
-- **Accept:** Cut raises net in both halves and removes < 15% of winners, or REJECTED row
+- **Plan:** (1) Compute Kaplan-Meier survival of time-to-target and time-to-stop from the live-replay trades (python tools/lit_losses.py live) (2) Test no-progress cuts at 30, 45 and 60 minutes without +0.5R and report net $ and winners removed (3) Add eval pass speed with research/kit/mc.py for the best cut
+- **Accept:** A cut raises net $ in both 2026 halves and removes < 15% of eventual winners, or a REJECTED row; eval pass-day shift reported
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Kaplan-Meier curves from the live replay trades
+- **Next:** Run python tools/lit_losses.py live and save the trade list with entry and exit times
 
 ### EDGE-022 Correlation breakdown flag
 - **Key:** `r31` (other docs and `deps` refer to it as @r31)
 - **Status:** todo | **Value:** L: ES history is short | **Effort:** 14 h | **Deps:** SIM-001 | **Program:** R31
 - **Purpose:** Test NQ/ES and NQ/VIX correlation breaks as a bad-day flag (R31).
-- **Plan:** (1) Rolling 60-minute and 5-day correlations (2) LIT/ATLAS net R in the low-correlation decile (3) Check against roll dates in data/NQ_rolls.json (4) State ES-era limit
-- **Accept:** Effect beyond VIX level or REJECTED row
+- **Plan:** (1) Compute rolling 60-minute NQ/ES and 5-day NQ/VIX correlations on the ES overlap period (2025-04 on) (2) Compare LIT and ATLAS net R in the lowest correlation decile with the rest, excluding roll dates from data/NQ_rolls.json (3) Regress out the VIX level so the flag adds beyond it
+- **Accept:** Low-correlation decile net R differs from the rest with a bootstrap CI excluding 0 after controlling for VIX, or REJECTED; the report states the ES sample length (about 8 months)
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Rolling 60-minute and 5-day correlations
+- **Next:** Open data/NQ_rolls.json and list the roll dates inside the ES overlap
 
 ### EDGE-023 Breadth data feasibility
 - **Key:** `r32` (other docs and `deps` refer to it as @r32)
 - **Status:** blocked: no breadth data exists in the repo; feasibility not yet tested | **Value:** M: unblocks a missing context class | **Effort:** 11 h | **Deps:** none | **Program:** R32
 - **Purpose:** Find a free futures-only breadth source before any breadth research (R32).
-- **Plan:** (1) List NinjaTrader index internals available (TICK, ADD, VOLD) (2) Test recording a day through ninjatrader/ (3) Write the feasibility note
-- **Accept:** A written yes/no on a free breadth source with a recorded sample day, or 'not obtainable' with reasons
+- **Plan:** (1) List what NinjaTrader can deliver for free: index internals TICK, ADD and VOLD, via the ninjatrader/ add-on folder (2) Record one session of each through the existing tick recorder pattern in engine/tickrec.py and save the file size and row count (3) Write the yes/no note with reasons in new:research/omega/breadth-feasibility.md
+- **Accept:** A note stating which of TICK, ADD, VOLD can be recorded for free with one sample session attached (rows > 0), or 'not obtainable' with the reason for each
 - **Evidence:** research/omega/breadth-feasibility.md
-- **Next:** Start: List NinjaTrader index internals available (TICK, ADD, VOLD)
+- **Next:** Open ninjatrader/ and list the add-ons that already subscribe to instruments
 
 ### EDGE-024 Vol-normalized structure rewrite (research copy)
 - **Key:** `r33` (other docs and `deps` refer to it as @r33)
 - **Status:** todo | **Value:** M: attacks regime drift directly | **Effort:** 22 h | **Deps:** SIM-001 | **Program:** R33
 - **Purpose:** Compare fixed-point and vol-normalized thresholds for period stability (R33).
-- **Plan:** (1) Inventory fixed-point thresholds in engine/lit.py (2) Build a normalized research copy outside the live path (3) Compare PF std across 4 periods
-- **Accept:** Lower PF dispersion across periods without lowering net $, or REJECTED row
+- **Plan:** (1) List every fixed-point threshold in engine/lit.py (8-80 stop band, displacement, sweep size) in a table (2) Build a vol-normalized copy in new:research/handoff/2026-12-09/r33/lit_norm.py without touching the live path (3) Compare PF standard deviation across 2021-25, 2026 H1 and H2 for fixed versus normalized
+- **Accept:** PF standard deviation across the 3 periods falls by at least 20% without lowering net $, or REJECTED; the live files are unchanged (git diff on engine/ is empty)
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Inventory fixed-point thresholds in engine/lit.py
+- **Next:** Run grep -n 'ATR\|points\|_PTS' engine/lit.py to list the thresholds
 
 ### EDGE-025 TIDAL level inventory and per-type hit table
 - **Key:** `tidal_levels` (other docs and `deps` refer to it as @tidal_levels)
@@ -240,7 +240,7 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Plan:** (1) Export every level touch from engine/liquidity_map.py over 2021-26 (2) Outcome per type: reversal within 2h, continuation (3) Table with n and CI (4) Write the table to new:docs/omega/tidal_level_table.md
 - **Accept:** Table with n >= 30 per type and CI; types with no edge flagged; a row in research/registry/experiments.jsonl plus the report file it names
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Export every level touch from engine/liquidity_map.py over 2021-26
+- **Next:** Run python tools/liquidity_draws.py --help to see how levels are exported, then write the touch exporter as new:tools/omega/tidal_touches.py
 
 ### EDGE-026 TIDAL level strength score
 - **Key:** `tidal_strength` (other docs and `deps` refer to it as @tidal_strength)
@@ -249,7 +249,7 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Plan:** (1) Features: age days, prior touches, 5m volume rank at creation, distance in ATR (2) Logistic baseline with purged walk-forward (research/kit) (3) Rank-correlation of score vs net R (4) Compare with R10 count
 - **Accept:** Out-of-fold rank correlation > 0 with CI excluding 0 in both halves, or REJECTED row
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Features: age days, prior touches, 5m volume rank at creation, distance in ATR
+- **Next:** Write the four features (age, touches, volume rank, distance) as columns in new:research/handoff/2026-12-09/tidal_strength/features.py using the touch table from tidal_levels
 
 ### EDGE-027 TIDAL level age decay
 - **Key:** `tidal_decay` (other docs and `deps` refer to it as @tidal_decay)
@@ -258,16 +258,16 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Plan:** (1) Net R of sweeps by level age bucket (2) Fit exponential decay half-life (3) Compare session boxes (hours) vs PDL (a day) vs PWL (a week) (4) Report suggested max ages for liquidity_map
 - **Accept:** Half-life with CI per level family; rule proposal only if both halves agree
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Net R of sweeps by level age bucket
+- **Next:** After tidal_levels exists, bucket its touches by age with a 4-line pandas groupby in new:research/handoff/2026-12-09/tidal_decay/age.py
 
 ### EDGE-028 TIDAL draw-on-liquidity target model
 - **Key:** `tidal_draw` (other docs and `deps` refer to it as @tidal_draw)
 - **Status:** todo | **Value:** H: the owner explicitly cares about 'where the market wants to go' | **Effort:** 34 h | **Deps:** EDGE-025 | **Program:** TIDAL
 - **Purpose:** Test whether the next likely liquidity pool (engine/dol_map.py) predicts day direction better than chance.
-- **Plan:** (1) Rebuild DOL ranking from engine/dol_map.py and tools/liquidity_draws.py (2) Score hit rate of 'price reaches top-ranked pool before opposite' (3) Compare with draw_learner (engine/draw_learner.py) (4) Walk-forward only
-- **Accept:** Hit rate above base rate with block-bootstrap CI in both halves, or REJECTED row
+- **Plan:** (1) Rebuild the ranked draw-on-liquidity pool list per day from engine/dol_map.py and tools/liquidity_draws.py (2) Score 'price reaches the top-ranked pool before the opposite one' per day and compare it with the base rate and with engine/draw_learner.py (3) Use walk-forward fitting only and report the hit-rate gap with a 5-day block-bootstrap CI
+- **Accept:** Hit rate exceeds the base rate with a CI that excludes 0 in both 2026 halves and beats draw_learner, or REJECTED
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Rebuild DOL ranking from engine/dol_map.py and tools/liquidity_draws.py
+- **Next:** Open engine/dol_map.py and find the function that ranks the pools
 
 ### EDGE-029 TIDAL equal highs/lows build-up quality
 - **Key:** `tidal_equal` (other docs and `deps` refer to it as @tidal_equal)
@@ -276,43 +276,43 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Plan:** (1) Reconstruct build-ups (two swings within 0.15 ATR, 3+ candles apart) (2) Vary tolerance 0.05-0.3 ATR (3) Outcome per tolerance bucket (4) Compare with single-swing levels
 - **Accept:** Tolerance with stable ordering in both halves or REJECTED row
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Reconstruct build-ups (two swings within 0.15 ATR, 3+ candles apart)
+- **Next:** Open engine/liquidity_map.py, find the equal-highs tolerance constant, and copy it into the TIDAL equal PREREG.md as the baseline
 
 ### EDGE-030 TIDAL opening-gap levels (NWOG / NDOG) value
 - **Key:** `tidal_gaps` (other docs and `deps` refer to it as @tidal_gaps)
 - **Status:** todo | **Value:** L: ablation of an existing rule | **Effort:** 11 h | **Deps:** EDGE-025 | **Program:** TIDAL
 - **Purpose:** Test whether gap edges are worth keeping in LIT's level set.
-- **Plan:** (1) Ablate NWOG/NDOG from the level set in a research replay (tools/lit_ablation.py pattern) (2) Net $ and trade count (3) Check gap-fill day-of-week split
-- **Accept:** Removal or keeping justified in both halves
+- **Plan:** (1) Remove NWOG and NDOG from the level set in a research replay following the pattern of tools/lit_ablation.py (2) Report net $, trades/week and PF with and without them for 4 periods (3) Split the gap-fill outcomes by day of week to see if one weekday carries it
+- **Accept:** Table of net $ and trades/week with and without gap levels for 4 periods; keep or drop justified by both 2026 halves, else status 'keep, no evidence either way'
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Ablate NWOG/NDOG from the level set in a research replay (tools/lit_ablation.py pattern)
+- **Next:** Run python tools/lit_ablation.py --help to see how a level family is ablated
 
 ### EDGE-031 TIDAL liquidity heat map v1 (bars only)
 - **Key:** `tidal_heat` (other docs and `deps` refer to it as @tidal_heat)
 - **Status:** todo | **Value:** M: feeds both research and the cockpit | **Effort:** 28 h | **Deps:** EDGE-025 | **Program:** TIDAL
 - **Purpose:** Build a daily map of resting-liquidity proxies (untouched levels, volume nodes) without L2.
-- **Plan:** (1) Volume-at-price from 1m bars (2) Untouched swing clusters (3) Output JSON for the future TIDAL screen (tools/web_public/omega/data/ via new:tools/omega/tidal_map.py) (4) Replay accuracy of nearest-node magnet
+- **Plan:** (1) Volume-at-price from 1m bars (2) Mark untouched swing clusters (no revisit since formation) as extra resting-liquidity proxies on the same map (3) Output JSON for the future TIDAL screen (tools/web_public/omega/data/ via new:tools/omega/tidal_map.py) (4) Replay accuracy of nearest-node magnet
 - **Accept:** Daily file built for 2021-26 and nearest-node magnet tested, REJECTED if no better than random levels
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Volume-at-price from 1m bars
+- **Next:** Write new:tools/omega/tidal_map.py that reads data/NQ_1m.csv for one day and prints volume-at-price, then compare its POC to a hand check
 
 ### EDGE-032 TIDAL true depth heat map (needs L2)
 - **Key:** `tidal_book` (other docs and `deps` refer to it as @tidal_book)
 - **Status:** blocked: no L2 in the repo; data/depth is empty until engine/depthrec.py has recorded forward days | **Value:** H: the missing input | **Effort:** 42 h | **Deps:** EDGE-031, MICRO-035 | **Program:** TIDAL
 - **Purpose:** Replace the proxy with real resting depth once books are recorded.
-- **Plan:** (1) Wait for forward books from engine/depthrec.py (2) Reconstruct depth by price over time (3) Compare to the bars-only map
-- **Accept:** 60+ recorded sessions with depth, comparison table written
+- **Plan:** (1) Wait until engine/depthrec.py has recorded at least 60 sessions of depth (today data/depth is empty; recording is forward only) (2) Rebuild resting depth by price and time for each session (3) Compare the nearest-heavy-node magnet to the bars-only map from tidal_heat on the same days
+- **Accept:** 60 or more recorded sessions exist and the comparison table (hit rate of nearest node, proxy vs book) is written; before that the item stays blocked
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Wait for forward books from engine/depthrec.py
+- **Next:** Run python -m engine.depthrec status and note how many sessions exist
 
 ### EDGE-033 VECTOR cross-market futures exports
 - **Key:** `vector_data` (other docs and `deps` refer to it as @vector_data)
 - **Status:** todo | **Value:** H: no cross-market data beyond ES exists | **Effort:** 20 h | **Deps:** none | **Program:** VECTOR
 - **Purpose:** Add free futures series that can lead NQ: ZN, 6E/DX, GC, CL, RTY/YM.
-- **Plan:** (1) Export 5m from TradingView (futures only, never CFD) per CLAUDE.md (2) Import through tools/import_tv.py (3) Add to docs/data_catalog.json via tools/data_catalog.py
+- **Plan:** (1) Export 5m from TradingView (futures only, never CFD) per CLAUDE.md (2) Import each export with tools/import_tv.py and check first and last bar against the TradingView chart (3) Add to docs/data_catalog.json via tools/data_catalog.py
 - **Accept:** Series in data/ with first/last dates in the catalog and a roll record each
 - **Evidence:** docs/data_catalog.json
-- **Next:** Start: Export 5m from TradingView (futures only, never CFD) per CLAUDE.md
+- **Next:** Open tools/import_tv.py to read the expected CSV header, then export ZN 5m from TradingView in that format
 
 ### EDGE-034 VECTOR lead-lag matrix
 - **Key:** `vector_leadlag` (other docs and `deps` refer to it as @vector_leadlag)
@@ -321,43 +321,43 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Plan:** (1) Cross-correlation of 1m returns NQ vs ES/ZN/DX/GC/CL (2) Granger-style test with block bootstrap (3) Tradeable version: signal at lag k, costs in (4) Compare with the 12-07 ES-NQ lane
 - **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason or REJECTED row
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Cross-correlation of 1m returns NQ vs ES/ZN/DX/GC/CL
+- **Next:** Write the 1m return cross-correlation in new:research/handoff/2026-12-09/vector_leadlag/xcorr.py
 
 ### EDGE-035 VECTOR rates shock into NQ
 - **Key:** `vector_rates` (other docs and `deps` refer to it as @vector_rates)
 - **Status:** todo | **Value:** M: a classic macro channel | **Effort:** 17 h | **Deps:** EDGE-033 | **Program:** VECTOR
 - **Purpose:** Test whether a ZN move around data releases predicts NQ's next 30 minutes.
-- **Plan:** (1) ZN 1m around events from data/news/events.csv (2) NQ forward return by ZN move bucket (3) Compare with NQ-only reaction
-- **Accept:** Forward-return t-stat >= 2 in both halves or REJECTED row
+- **Plan:** (1) Pull ZN 1m around each Tier-1 release in data/news/events.csv once ZN data exists (vector_data) (2) Bucket the first-5-minute ZN move by size and compute NQ's next-30-minute return per bucket (3) Compare against NQ's own first-5-minute move as the baseline predictor
+- **Accept:** ZN bucket predicts NQ forward return with t-stat >= 2 after block bootstrap in both halves and beats the NQ-only baseline, or REJECTED
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: ZN 1m around events from data/news/events.csv
+- **Next:** After vector_data lands ZN, join it to data/news/events.csv in new:research/handoff/2026-12-09/vector_rates/join.py
 
 ### EDGE-036 VECTOR dollar and gold risk-off filter
 - **Key:** `vector_dollar` (other docs and `deps` refer to it as @vector_dollar)
 - **Status:** todo | **Value:** L: low prior | **Effort:** 11 h | **Deps:** EDGE-033 | **Program:** VECTOR
 - **Purpose:** Test whether DX/GC divergence flags failed NQ longs.
-- **Plan:** (1) Compute DX and GC 60-minute z-score at LIT triggers (2) LIT long outcome by quartile (3) Check Kalshi gold clock data already in repo for GC series quality
-- **Accept:** Ordering holds in both halves or REJECTED row
+- **Plan:** (1) Compute 60-minute z-scores of DX and GC at every LIT trigger once both series exist (vector_data) (2) Report LIT long net R by DX-GC divergence quartile for 2026 Jan-Jun (3) Check the ordering on Jul-Dec 4 and compare the gold series quality with the Kalshi gold clock data already in the repo
+- **Accept:** Quartile ordering of long net R is monotone in both halves with n >= 25 per quartile, or REJECTED
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Compute DX and GC 60-minute z-score at LIT triggers
+- **Next:** Check which GC series the Kalshi gold clock reads: grep -rn 'GC' tools/web_public/kalshicity/*.js | head
 
 ### EDGE-037 VECTOR NQ-ES-YM-RTY divergence (SMT) full test
 - **Key:** `vector_smt` (other docs and `deps` refer to it as @vector_smt)
 - **Status:** todo | **Value:** M: only valid if an ES history back to 2021 can be exported | **Effort:** 20 h | **Deps:** EDGE-033 | **Program:** VECTOR
 - **Purpose:** Run the SMT idea properly across indices with enough sample.
-- **Plan:** (1) Extend ES history back (needs 2021-25 ES export or state limit) (2) Divergence at swept levels (3) Net R by divergence state (4) Compare with study_ict SMT 18-month result
-- **Accept:** Export done and test run, or limit stated
+- **Plan:** (1) Export older ES 5m (2021-2025-04) from TradingView in tools/import_tv.py format, or write the limit into the report (2) Mark divergence between NQ and ES at each swept level and compute net R by divergence state (3) Compare with the 18-month result in the ICT study study_ict_results files
+- **Accept:** Either the ES export exists with first and last dates in docs/data_catalog.json and the divergence test ran on >= 3 years, or the report states the 8-month limit and the study is marked underpowered
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Extend ES history back (needs 2021-25 ES export or state limit)
+- **Next:** Run python tools/data_catalog.py and read the ES row dates
 
 ### EDGE-038 VECTOR intraday VIX relationship
 - **Key:** `vector_vix_intraday` (other docs and `deps` refer to it as @vector_vix_intraday)
 - **Status:** blocked: only daily VIX exists in data/ (VIX_1d.csv) | **Value:** M: adds the only vol-implied view in minutes | **Effort:** 17 h | **Deps:** EDGE-033 | **Program:** VECTOR
 - **Purpose:** Test whether intraday VIX/VXN divergence from NQ at a sweep is informative.
-- **Plan:** (1) Need intraday VIX series (not in repo: daily only) (2) Export VIX 5m from TradingView (3) Divergence at sweeps
-- **Accept:** Export done and divergence test run or REJECTED
+- **Plan:** (1) Export VIX and VXN 5m from TradingView (futures-based index series only, no CFD) and import with tools/import_tv.py (2) Compute the NQ-versus-VIX divergence at each LIT sweep (3) Report net R by divergence tercile for 2026 Jan-Jun then Jul-Dec 4
+- **Accept:** Divergence terciles ordered in both halves with n >= 30 per tercile, or REJECTED; intraday VIX file catalogued with first and last dates
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Need intraday VIX series (not in repo: daily only)
+- **Next:** Check which free intraday VIX source TradingView provides: open tools/import_tv.py and read the supported symbols
 
 ### EDGE-039 VECTOR calendar-spread and roll behaviour
 - **Key:** `vector_roll` (other docs and `deps` refer to it as @vector_roll)
@@ -366,169 +366,169 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Plan:** (1) Use data/NQ_rolls.json and tools/roll_report.py (2) Net R in roll weeks vs other weeks (3) Back-adjusted vs unadjusted gap effects on levels (engine/liquidity_map.py)
 - **Accept:** Roll-week table with n and a yes/no on a skip rule
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Use data/NQ_rolls.json and tools/roll_report.py
+- **Next:** Run python tools/roll_report.py and copy the roll weeks for 2021-26 into the VECTOR roll PREREG.md
 
 ### EDGE-040 CHRONOS time-of-day edge map
 - **Key:** `chronos_map` (other docs and `deps` refer to it as @chronos_map)
 - **Status:** todo | **Value:** H: time-of-day is a first-order variable for both bots | **Effort:** 20 h | **Deps:** SIM-001 | **Program:** CHRONOS
 - **Purpose:** Make the one honest map of where LIT/ATLAS earn by minute-of-day.
-- **Plan:** (1) Net R per 15-minute bucket for LIT/ATLAS trades (2) Shuffle-null bands (tools/lit_walkforward.py pattern) (3) Cross with session (4) Publish new:docs/omega/chronos_map.md
-- **Accept:** Map with null bands; buckets outside the band listed
+- **Plan:** (1) Compute LIT and ATLAS net R per 15-minute bucket of the ET clock from the live-replay trades (2) Build shuffle-null bands by permuting trade times within day (tools/lit_walkforward.py pattern) 1,000 times (3) Write new:docs/omega/chronos_map.md listing buckets outside the 95% band, split by session
+- **Accept:** Map covers all 96 buckets with null bands; each outside bucket is confirmed or rejected on Jul-Dec 4 and 2021-25 and listed; no live change
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Net R per 15-minute bucket for LIT/ATLAS trades
+- **Next:** Open tools/lit_walkforward.py and find the shuffle function
 
 ### EDGE-041 CHRONOS day-of-week conditional
 - **Key:** `chronos_dow` (other docs and `deps` refer to it as @chronos_dow)
 - **Status:** todo | **Value:** L: unconditional version already rejected | **Effort:** 11 h | **Deps:** EDGE-040 | **Program:** CHRONOS
 - **Purpose:** Test conditional day-of-week (not unconditional, 12-07 session lane rejected unconditional).
-- **Plan:** (1) LIT/ATLAS net R by weekday x VIX band (2) Holm over cells (3) Check Monday rule (LIT rule 10)
-- **Accept:** A cell passing Holm in both halves, or REJECTED row
+- **Plan:** (1) Compute LIT and ATLAS net R by weekday and VIX band (4 bands) for 2026 Jan-Jun (2) Apply Holm correction over the 20 cells and keep only survivors (3) Confirm survivors on Jul-Dec 4, and check them against LIT rule 10 (Monday) so nothing duplicates it
+- **Accept:** A cell passes Holm at p < 0.05 in both halves with n >= 20, or a REJECTED row listing all 20 cells
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: LIT/ATLAS net R by weekday x VIX band
+- **Next:** Open STRATEGY.md and read LIT rule 10 on Monday before pre-registering
 
 ### EDGE-042 CHRONOS holiday and half-day behaviour
 - **Key:** `chronos_holiday` (other docs and `deps` refer to it as @chronos_holiday)
 - **Status:** todo | **Value:** M: holiday risk is on the register | **Effort:** 11 h | **Deps:** none | **Program:** CHRONOS
 - **Purpose:** Measure LIT/ATLAS on CME holiday and half-days.
-- **Plan:** (1) Calendar from engine/cme_calendar.py (2) Net R and fill quality on holiday weeks (3) Check docs/RISK_REGISTER.md R09 (no auto-liquidation at half-time)
-- **Accept:** Table of holiday-session results with n and a stand-down yes/no
+- **Plan:** (1) Build the CME holiday and half-day list from engine/cme_calendar.py for 2021-26 (2) Compare LIT and ATLAS net R and fill quality in holiday weeks with ordinary weeks (3) Check the risk register entry R09 about auto-liquidation at half-time in docs/RISK_REGISTER.md and decide the stand-down rule
+- **Accept:** Table of holiday-week results with n and a yes/no on a stand-down rule; the rule only proposed if both halves agree
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Calendar from engine/cme_calendar.py
+- **Next:** Run python -c "import engine.cme_calendar as c; print([n for n in dir(c) if not n.startswith('_')])"
 
 ### EDGE-043 CHRONOS the 18:00 reopen and first hour
 - **Key:** `chronos_open` (other docs and `deps` refer to it as @chronos_open)
 - **Status:** todo | **Value:** L: 11-19 third-strategy study found paper lead only | **Effort:** 14 h | **Deps:** SIM-001 | **Program:** CHRONOS
 - **Purpose:** Study the Asia first-hour (18:00-19:00) as a context for the whole day.
-- **Plan:** (1) Post-close move study base (tools/third_strategy.py) (2) First-hour range and direction vs day outcome (3) ET timestamps only, DST-checked
-- **Accept:** Verdict row; no live change
+- **Plan:** (1) Take the post-close move study base in tools/third_strategy.py and compute the 18:00-19:00 ET range and direction for each day (2) Relate first-hour range and direction to the next NY session's LIT outcome (3) Verify all times in ET across the two DST changes per year
+- **Accept:** Relationship reported with CI for 2021-25 and 2026 halves; DST check shows 0 mis-timed days; verdict row; no live change
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Post-close move study base (tools/third_strategy.py)
+- **Next:** Open tools/third_strategy.py and find the function that computes the post-close move
 
 ### EDGE-044 CHRONOS multi-day cycle (3-5 day) persistence
 - **Key:** `chronos_cycle` (other docs and `deps` refer to it as @chronos_cycle)
 - **Status:** todo | **Value:** L: low prior | **Effort:** 8 h | **Deps:** EDGE-041 | **Program:** CHRONOS
 - **Purpose:** Test whether the position within a 5-day block predicts LIT outcome.
-- **Plan:** (1) Day-in-block label (2) LIT net R per day-in-block (3) Compare with week-of-month (TOM was rejected)
-- **Accept:** Holm-adjusted cell or REJECTED row
+- **Plan:** (1) Label each day with its position (1-5) in a rolling 5-day block of the trading calendar (2) Compute LIT net R per label for 2026 Jan-Jun and compare with week-of-month, since turn-of-month was rejected (docs/TESTED_AND_REJECTED.md) (3) Apply Holm over the 5 cells and confirm on Jul-Dec 4
+- **Accept:** A cell passes Holm in both halves, or a REJECTED row; the report shows the 5-cell table for 4 periods
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Day-in-block label
+- **Next:** Search docs/TESTED_AND_REJECTED.md for 'turn of month' and copy the rejection numbers into the PREREG.md
 
 ### EDGE-045 CHRONOS volume-clock vs time-clock rerun
 - **Key:** `chronos_clock` (other docs and `deps` refer to it as @chronos_clock)
 - **Status:** todo | **Value:** M: robustness lens | **Effort:** 20 h | **Deps:** EDGE-024 | **Program:** CHRONOS
 - **Purpose:** Check whether the key LIT conditions behave better in volume time.
-- **Plan:** (1) Build volume bars from 1m (data/NQ_1m.csv) (2) Re-express ATR and windows in volume time (3) Compare period stability with R33
-- **Accept:** Stability comparison table and a verdict
+- **Plan:** (1) Build volume bars from data/NQ_1m.csv (since 2025-12-28) at the median 5-minute volume (2) Re-express the ATR window and the 2-hour sweep window in volume time and rerun the LIT replay (3) Compare PF dispersion across periods against R33 and the time-clock baseline
+- **Accept:** Table of PF per period for time-clock vs volume-clock; verdict stated; the sample limit (1m only since 2025-12-28) is in the report
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Build volume bars from 1m (data/NQ_1m.csv)
+- **Next:** Write the volume-bar builder as new:research/handoff/2026-12-09/chronos_clock/vbars.py
 
 ### EDGE-046 HELIOS event-type conditional LIT/ATLAS
 - **Key:** `helios_events` (other docs and `deps` refer to it as @helios_events)
 - **Status:** todo | **Value:** M: the news blackout is one rule for all event types | **Effort:** 17 h | **Deps:** SIM-001 | **Program:** HELIOS
 - **Purpose:** Split trade outcomes by the macro event type of the day.
-- **Plan:** (1) Map trades to events in data/news/events.csv (2) Net R by CPI/FOMC/NFP/claims/none (3) Holm over types (4) Re-run research/newsday-2026-12-02 with the kit for the news-day comparison
+- **Plan:** (1) Map trades to events in data/news/events.csv (2) Net R by CPI/FOMC/NFP/claims/none (3) Apply Holm correction over the event types and keep only types with n >= 20 trades (4) Re-run research/newsday-2026-12-02 with the kit for the news-day comparison
 - **Accept:** Holm-adjusted type effect in both halves or REJECTED
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Map trades to events in data/news/events.csv
+- **Next:** Open data/news/events.csv, count Tier-1 rows per year, and write the mapping function in new:research/handoff/2026-12-09/helios_events/map.py
 
 ### EDGE-047 HELIOS FOMC day structure
 - **Key:** `helios_fomc` (other docs and `deps` refer to it as @helios_fomc)
 - **Status:** todo | **Value:** M: FOMC research exists in research/lab/FINAL_14_fomc__*.json, redo with the kit | **Effort:** 14 h | **Deps:** EDGE-046 | **Program:** HELIOS
 - **Purpose:** Study the 14:00-16:00 FOMC pattern (statement, press conference) for a stand-down or a specific trade.
-- **Plan:** (1) Collect FOMC dates (2) 5m paths from 13:30 to 16:00 (3) LIT/ATLAS outcomes that day (4) Pre-register first; older FOMC runs exist as research/lab/FINAL_14_fomc__dev.json
+- **Plan:** (1) Collect the FOMC decision dates for 2021-26 (8 per year) from the official Federal Reserve calendar and store them in the PREREG.md (2) 5m paths from 13:30 to 16:00 (3) LIT/ATLAS outcomes that day (4) Pre-register first; older FOMC runs exist as research/lab/FINAL_14_fomc__dev.json
 - **Accept:** Verdict row with the 8 FOMC meetings per year as the honest n
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Collect FOMC dates
+- **Next:** Run python tools/econ_calendar.py to dump FOMC dates, then count how many fall inside the LIT trading window
 
 ### EDGE-048 HELIOS gamma / OpEx context
 - **Key:** `helios_gamma` (other docs and `deps` refer to it as @helios_gamma)
 - **Status:** todo | **Value:** M: data already in repo | **Effort:** 14 h | **Deps:** SIM-001 | **Program:** HELIOS
 - **Purpose:** Test GEX and OpEx proximity as LIT context.
-- **Plan:** (1) Join data/GEX_1d.csv (SqueezeMetrics) with trades (2) Net R by GEX tercile (3) Use engine/gamma.py as the existing feature (4) OpEx week split
-- **Accept:** Tercile ordering in both halves or REJECTED
+- **Plan:** (1) Join data/GEX_1d.csv with each LIT trade by date, using the prior day's GEX only (2) Report net R by GEX tercile, and by OpEx week, using engine/gamma.py as the existing feature (3) Check the best split on Jul-Dec 4 and 2021-25
+- **Accept:** Tercile ordering holds in both 2026 halves with n >= 30 per tercile, or a REJECTED row; the join uses the prior day's value (lookahead audit passes)
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Join data/GEX_1d.csv (SqueezeMetrics) with trades
+- **Next:** Run head -3 data/GEX_1d.csv and confirm the date column and units
 
 ### EDGE-049 HELIOS COT positioning as multi-week context
 - **Key:** `helios_cot` (other docs and `deps` refer to it as @helios_cot)
 - **Status:** todo | **Value:** L: calendar H1-H3 COT ideas rejected 12-07 | **Effort:** 8 h | **Deps:** SIM-001 | **Program:** HELIOS
 - **Purpose:** Check whether NQ leveraged-fund positioning (data/cot/nq_tff.json) adds context.
-- **Plan:** (1) Weekly COT lag handling (released Friday for Tuesday) (2) Net R by extreme-positioning bucket (3) Lookahead audit (tools/lookahead_audit.py)
-- **Accept:** No look-ahead and a verdict row
+- **Plan:** (1) Align the weekly COT file data/cot/nq_tff.json to the Friday release for Tuesday positions so no trade sees data before release (2) Bucket net leveraged-fund positioning by percentile and report net R per bucket (3) Run python tools/lookahead_audit.py on the join
+- **Accept:** lookahead_audit exits 0 and the bucket table (4 periods) is written; verdict row either way
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Weekly COT lag handling (released Friday for Tuesday)
+- **Next:** Run python tools/lookahead_audit.py --help and copy the invocation for a custom join
 
 ### EDGE-050 HELIOS VIX term structure state
 - **Key:** `helios_vol_surface` (other docs and `deps` refer to it as @helios_vol_surface)
 - **Status:** todo | **Value:** M: target logic is already VIX-based | **Effort:** 11 h | **Deps:** SIM-001 | **Program:** HELIOS
 - **Purpose:** Use VIX9D / VIX / VIX3M slope (data/CBOE_vol_1d.csv) as a regime label.
-- **Plan:** (1) Slope buckets (contango/flat/backwardation) (2) LIT net R by bucket (3) Relate to the VIX-band target hit rate
-- **Accept:** Bucket ordering in both halves or REJECTED
+- **Plan:** (1) Compute the VIX9D / VIX / VIX3M slope buckets (contango, flat, backwardation) from data/CBOE_vol_1d.csv using the prior day's close (2) Report LIT net R and VIX-band target hit rate per bucket (3) Confirm the best bucket on Jul-Dec 4
+- **Accept:** Net R and target hit rate ordered by bucket in both 2026 halves with n >= 30 per bucket, or REJECTED
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Slope buckets (contango/flat/backwardation)
+- **Next:** Run head -3 data/CBOE_vol_1d.csv and check the column names
 
 ### EDGE-051 HELIOS quarter-end and month-end flows
 - **Key:** `helios_quarter` (other docs and `deps` refer to it as @helios_quarter)
 - **Status:** todo | **Value:** L: low prior | **Effort:** 8 h | **Deps:** SIM-001 | **Program:** HELIOS
 - **Purpose:** Test rebalancing-window days as a state.
-- **Plan:** (1) Last 3 trading days of quarter/month flags (2) LIT/ATLAS net R (3) Compare to TOM rejection (12-07 calendar lane)
-- **Accept:** Verdict row
+- **Plan:** (1) Flag the last 3 trading days of each month and quarter from the CME calendar (2) Compare LIT and ATLAS net R on flagged days with the rest, per half (3) Compare with the turn-of-month rejection in docs/TESTED_AND_REJECTED.md and the 12-07 calendar lane
+- **Accept:** Flagged-day net R difference with a bootstrap CI in both halves; a REJECTED row if the CI includes 0 in either
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Last 3 trading days of quarter/month flags
+- **Next:** Search docs/TESTED_AND_REJECTED.md for the 12-07 calendar lane row
 
 ### EDGE-052 HELIOS megacap earnings weeks
 - **Key:** `helios_earn` (other docs and `deps` refer to it as @helios_earn)
 - **Status:** todo | **Value:** M: NQ is concentrated in a few names | **Effort:** 14 h | **Deps:** SIM-001 | **Program:** HELIOS
 - **Purpose:** Measure NQ behaviour in the weeks megacaps report (index-heavy names).
-- **Plan:** (1) Build a calendar of megacap earnings dates (free source) (2) Net R inside weeks (3) Gap behaviour next morning
-- **Accept:** Calendar file built and a verdict row
+- **Plan:** (1) Build the megacap earnings calendar for 2021-26 from free public earnings dates and save it as new:data/earnings_megacap.csv (2) Flag the weeks with 3 or more of the top-7 index names reporting (3) Compare LIT and ATLAS net R and next-morning gaps inside flagged weeks
+- **Accept:** Calendar file with >= 20 quarters and a table of net R inside versus outside flagged weeks for 4 periods; verdict row
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Build a calendar of megacap earnings dates (free source)
+- **Next:** List the 7 names in the PREREG.md and find their dates for the last 8 quarters
 
 ### EDGE-053 SPECTRUM multi-timeframe alignment
 - **Key:** `spectrum_mtf` (other docs and `deps` refer to it as @spectrum_mtf)
 - **Status:** todo | **Value:** M: LIT is 5m/1m only, higher timeframe never gated it | **Effort:** 20 h | **Deps:** SIM-001 | **Program:** SPECTRUM
 - **Purpose:** Test whether 15m/1h/4h alignment at the sweep improves LIT.
-- **Plan:** (1) Features from engine/mtf.py (2) Net R by alignment count (3) Revisit the 11-xx MTF studies (study_mtf*.py) with the kit
-- **Accept:** Ordering in both halves or REJECTED
+- **Plan:** (1) Compute 15m, 1h and 4h trend alignment at each sweep using engine/mtf.py (2) Report net R by alignment count 0-3 on 2026 Jan-Jun (3) Re-run the earlier study_mtf*.py results through research/kit and compare them with the new table
+- **Accept:** Net R ordering by alignment count holds in both halves with n >= 30 per bucket, or REJECTED; old and new numbers reconciled in one table
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Features from engine/mtf.py
+- **Next:** Open engine/mtf.py and list its public functions
 
 ### EDGE-054 SPECTRUM fractal sweeps
 - **Key:** `spectrum_fractal` (other docs and `deps` refer to it as @spectrum_fractal)
 - **Status:** todo | **Value:** M: scale invariance would be evidence the structure is real | **Effort:** 28 h | **Deps:** SIM-001 | **Program:** SPECTRUM
 - **Purpose:** Find if LIT-like sweep/CISD works on 1m and 15m scales.
-- **Plan:** (1) Parametrize engine/lit.py scale in a research copy (2) Run on 1m, 5m, 15m (3) Compare trades/week and PF (4) Costs in
-- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason on at least one new scale or REJECTED
+- **Plan:** (1) Parametrize the time scale of engine/lit.py in a research copy (new:research/handoff/2026-12-09/spectrum_fractal/lit_scale.py) (2) Run it on 1m, 5m and 15m bars with costs in (3) Compare trades/week, PF and net $ per scale on 4 periods
+- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason on at least one new scale, or REJECTED; trades/week reported and must be 2-4 to count as usable
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Parametrize engine/lit.py scale in a research copy
+- **Next:** Open engine/lit.py and find where the bar timeframe is hardcoded
 
 ### EDGE-055 SPECTRUM variance-ratio profile
 - **Key:** `spectrum_variance` (other docs and `deps` refer to it as @spectrum_variance)
 - **Status:** todo | **Value:** M: tells which horizons are even worth testing | **Effort:** 11 h | **Deps:** SIM-001 | **Program:** SPECTRUM
 - **Purpose:** Measure at which horizons NQ trends vs mean reverts.
-- **Plan:** (1) Variance ratio by horizon 1m..1 day, by session (2) Block bootstrap CIs (3) Link to LIT hold times
-- **Accept:** Profile table by session
+- **Plan:** (1) Compute variance ratios VR(q) of NQ returns for horizons from 1 minute to 1 day, by session, from data/NQ_1m.csv and NQ_5m.csv (2) Add block-bootstrap confidence intervals (3) Mark the horizons of LIT's typical hold time on the profile
+- **Accept:** Profile table by session and horizon with CIs; horizons where VR differs from 1 beyond the CI listed; no trading claim
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Variance ratio by horizon 1m..1 day, by session
+- **Next:** Write the VR function as new:research/handoff/2026-12-09/spectrum_variance/vr.py with a unit test on a random walk (VR near 1)
 
 ### EDGE-056 SPECTRUM wavelet energy by scale
 - **Key:** `spectrum_wavelet` (other docs and `deps` refer to it as @spectrum_wavelet)
 - **Status:** todo | **Value:** L: descriptive | **Effort:** 14 h | **Deps:** EDGE-055 | **Program:** SPECTRUM
 - **Purpose:** Decompose returns by scale and see where energy and edge sit.
-- **Plan:** (1) Discrete wavelet transform on 1m returns (numpy, no paid libs) (2) Energy per scale per session (3) Correlate with LIT outcomes
-- **Accept:** Figure + table, no trading claim
+- **Plan:** (1) Implement a discrete wavelet decomposition of 1m returns in numpy only (no paid libraries) (2) Compute energy per scale per session (3) Correlate energy at each scale with LIT outcome per day
+- **Accept:** Energy table by scale and session plus correlation with LIT day net R with a CI; unit test reconstructs a signal to 1e-9; no trading claim
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Discrete wavelet transform on 1m returns (numpy, no paid libs)
+- **Next:** Write the Haar transform and its inverse in new:research/handoff/2026-12-09/spectrum_wavelet/haar.py and test reconstruction
 
 ### EDGE-057 SPECTRUM higher-timeframe bias redo
 - **Key:** `spectrum_htfbias` (other docs and `deps` refer to it as @spectrum_htfbias)
 - **Status:** todo | **Value:** M: old study, pre-kit | **Effort:** 14 h | **Deps:** SIM-001 | **Program:** SPECTRUM
 - **Purpose:** Re-run the earlier bias studies (research/lab/BIAS_*) with the kit and four periods.
-- **Plan:** (1) Read research/lab/BIAS_REPORT.md (2) Re-run alignment with research/kit (3) Compare with the 2026-11 numbers (4) Update the registry row
-- **Accept:** Registry row with 4-period table
+- **Plan:** (1) Read research/lab/BIAS_REPORT.md and list every numeric claim (2) Re-run the alignment study with research/kit on four periods (3) Update the registry row with old versus new numbers
+- **Accept:** Each claim in BIAS_REPORT.md marked confirmed or not with the 4-period number beside it; registry row updated
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Read research/lab/BIAS_REPORT.md
+- **Next:** Open research/lab/BIAS_REPORT.md
 
 ### EDGE-058 LIT inducement taxonomy
 - **Key:** `lit_induce` (other docs and `deps` refer to it as @lit_induce)
@@ -537,43 +537,43 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Plan:** (1) Re-label every LIT trade by inducement distance (ATR) and age (candles) (2) Net R per cell (3) Test removing the rule entirely in a research copy of engine/lit.py (4) H1 pick H2 check
 - **Accept:** Cell table with n; keep/modify/remove verdict backed by both halves
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Re-label every LIT trade by inducement distance (ATR) and age (candles)
+- **Next:** Open engine/lit.py, find where the inducement level is chosen, and add a logging-only copy in new:research/handoff/2026-12-09/lit_induce/replay.py
 
 ### EDGE-059 LIT long versus short asymmetry
 - **Key:** `lit_longshort` (other docs and `deps` refer to it as @lit_longshort)
 - **Status:** todo | **Value:** H: if shorts lose, it is 40-50% of trades | **Effort:** 11 h | **Deps:** SIM-001
 - **Purpose:** Check whether shorts are the true mirror of longs or a weaker half.
-- **Plan:** (1) Split net R, PF, hit rate by side in each period (2) Test long-only and short-only portfolios in tools/lit_2wk.py eval terms (3) Check sizing impact
-- **Accept:** Per-side table for 4 periods with CI; verdict on a one-sided variant
+- **Plan:** (1) Split LIT net R, PF and hit rate by side for 4 periods with bootstrap CIs (2) Run long-only and short-only portfolios through the eval simulation in tools/lit_2wk.py (3) Compare pass rate and days to pass with the combined bot
+- **Accept:** Per-side table for 4 periods and pass-rate comparison; a one-sided variant is only proposed if it keeps >= 2 trades/week and wins both halves
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Split net R, PF, hit rate by side in each period
+- **Next:** Run python tools/lit_2wk.py --help
 
 ### EDGE-060 LIT CISD definition variants
 - **Key:** `lit_cisd` (other docs and `deps` refer to it as @lit_cisd)
 - **Status:** todo | **Value:** M: the trigger definition is a free parameter never fully swept | **Effort:** 20 h | **Deps:** SIM-001
 - **Purpose:** Compare close-based vs body-based vs wick-based CISD level and trigger definitions.
-- **Plan:** (1) Implement variants in a research copy of engine/lit.py (2) Trades/week, PF, net $ (3) Stability across periods
-- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason or REJECTED row
+- **Plan:** (1) Implement close-based, body-based and wick-based CISD definitions in a research copy of engine/lit.py (2) Run trades/week, PF and net $ for each on 4 periods (3) Compare stability across periods and the number of fills
+- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason for a variant over the current definition, or the current definition is confirmed with a 3x4 table
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Implement variants in a research copy of engine/lit.py
+- **Next:** Open engine/lit.py and find the CISD trigger function
 
 ### EDGE-061 LIT order-block / FVG add-on value
 - **Key:** `lit_ob` (other docs and `deps` refer to it as @lit_ob)
 - **Status:** todo | **Value:** M: shows if the ICT extras are decoration | **Effort:** 14 h | **Deps:** SIM-001
 - **Purpose:** Measure whether engine/lit_ob.py order-block context adds anything to LIT trades.
-- **Plan:** (1) Join trades to OB/FVG context from engine/lit_ob.py and engine/ict_features.py (2) Net R by overlap (3) Compare to the ICT study results (study_ict_results_*.txt)
-- **Accept:** Verdict row; both halves
+- **Plan:** (1) Join each LIT trade to the order-block and FVG context from engine/lit_ob.py and engine/ict_features.py (2) Compare net R for trades overlapping a block with trades that do not, on 2026 Jan-Jun (3) Confirm on Jul-Dec 4 and relate to the earlier ICT study results (study_ict_results files)
+- **Accept:** Overlap flag changes net R with a bootstrap CI excluding 0 in both halves, or REJECTED
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Join trades to OB/FVG context from engine/lit_ob.py and engine/ict_features.py
+- **Next:** Open engine/lit_ob.py and list its output columns
 
 ### EDGE-062 LIT displacement and sweep size thresholds
 - **Key:** `lit_displace_thr` (other docs and `deps` refer to it as @lit_displace_thr)
 - **Status:** todo | **Value:** M: a spike means a fitted rule, a plateau means robust | **Effort:** 14 h | **Deps:** SIM-001
 - **Purpose:** Sensitivity of the 0.8 ATR displacement and 0.5 ATR sweep rules.
-- **Plan:** (1) Grid thresholds +- 50% with tools/lit_sensitivity.py (2) Plateau vs spike diagnostics (3) Report 4 periods
-- **Accept:** Plateau shown or the rule flagged as fragile
+- **Plan:** (1) Run tools/lit_sensitivity.py over the 0.8 ATR displacement and 0.5 ATR sweep thresholds at +-50% in 5 steps each (2) Plot net $ against threshold and flag a spike versus a plateau (3) Report 4 periods for each grid cell
+- **Accept:** Net $ stays within 25% of the live value over +-20% of each threshold (plateau) or the rule is flagged fragile in STRATEGY.md notes
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Grid thresholds +- 50% with tools/lit_sensitivity.py
+- **Next:** Run python tools/lit_sensitivity.py --help
 
 ### EDGE-063 LIT 15-minute check and breakeven re-test
 - **Key:** `lit_be15` (other docs and `deps` refer to it as @lit_be15)
@@ -582,7 +582,7 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Plan:** (1) Replay with/without the rule on 2026-10-20 to 12-04 live-code trades (2) Compare against research expectation (3) Check the bot's real behaviour via tools/live_trades.py
 - **Accept:** Net effect with CI over the forward window; keep or flag
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Replay with/without the rule on 2026-10-20 to 12-04 live-code trades
+- **Next:** Run python tools/lit_losses.py live to get the current live-code trade list, then replay it with the 15-minute check on and off
 
 ### EDGE-064 LIT scale-in go / no-go analysis
 - **Key:** `lit_scalein` (other docs and `deps` refer to it as @lit_scalein)
@@ -591,124 +591,124 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Plan:** (1) Replay scale-in from tools/lit_big_ideas.py results (2) Net $ and risk with eval rules (3) Needs python -m engine.ninjatrader --sim-roundtrip-add by the owner (docs/DAILY_CHECKLIST.md)
 - **Accept:** Written go/no-go with numbers; roundtrip stays the owner's step
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Replay scale-in from tools/lit_big_ideas.py results
+- **Next:** Open tools/lit_big_ideas.py and read the scale-in result it already printed, then write the replay with real fills
 
 ### EDGE-065 LIT VIX-band target validity
 - **Key:** `lit_vixband` (other docs and `deps` refer to it as @lit_vixband)
 - **Status:** todo | **Value:** H: the one target rule drives every win | **Effort:** 20 h | **Deps:** SIM-001
 - **Purpose:** Test whether the VIX-move target formula (yesterday's VIX / 100 / sqrt(252) x 18:00 open) is better than VXN or realized-vol versions.
-- **Plan:** (1) Alternatives: VXN, VIX9D, 20-day realized, GARCH-lite (2) Target hit rate and net $ per alternative (3) Calibration of hit rate vs band width
-- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason for an alternative, or the current rule confirmed with its calibration plot
+- **Plan:** (1) Compute the current VIX-move target and alternatives (VXN, VIX9D, 20-day realized) at 18:00 ET (2) Replay LIT with each target and report target hit rate and net $ (3) Check calibration: hit rate against band width in 5 buckets
+- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason for an alternative, or the current VIX rule confirmed with a 4x4 table; calibration plot data written
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Alternatives: VXN, VIX9D, 20-day realized, GARCH-lite
+- **Next:** Open STRATEGY.md and copy the VIX-band target formula into the PREREG.md
 
 ### EDGE-066 LIT 8-80 point stop-band no-trade zone
 - **Key:** `lit_band` (other docs and `deps` refer to it as @lit_band)
 - **Status:** todo | **Value:** L: small slice, cheap to settle | **Effort:** 8 h | **Deps:** SIM-001
 - **Purpose:** Measure what the 8 and 80 point limits exclude and whether they cost or save money.
-- **Plan:** (1) Count excluded setups (2) Net R of excluded setups in the replay (3) Test band edges at 6/10/60/100
-- **Accept:** Excluded-setup table and verdict
+- **Plan:** (1) Count setups excluded by the 8 and 80 point stop limits per period (2) Replay the excluded setups with their natural stops and report net R (3) Test band edges at 6, 10, 60 and 100 points
+- **Accept:** Table of excluded-setup count and net R for 4 periods plus 4 alternative band edges; keep-or-change verdict that states trades/week
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Count excluded setups
+- **Next:** Open engine/lit.py and find the stop-size limit constants
 
 ### EDGE-067 LIT re-entry after a stop on the same sweep
 - **Key:** `lit_reentry` (other docs and `deps` refer to it as @lit_reentry)
 - **Status:** todo | **Value:** M: adds trades per week | **Effort:** 11 h | **Deps:** SIM-001
 - **Purpose:** Test a second attempt on the same level after a stop-out.
-- **Plan:** (1) Find same-level re-triggers in the replay (2) Net R of second attempts (3) Compare with the 8-entries-a-day cap
-- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason or REJECTED row
+- **Plan:** (1) Find same-level re-triggers after a stop-out in the replay (2) Compute net R of the second attempts only (3) Check the effect on the 8-entries-a-day cap
+- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason for the re-entry rule, or REJECTED; second-attempt n >= 30 or marked underpowered
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Find same-level re-triggers in the replay
+- **Next:** Run python tools/lit_losses.py live and filter trades with the same sweep id
 
 ### EDGE-068 LIT on trend and gap days (V-day pattern)
 - **Key:** `lit_bigday` (other docs and `deps` refer to it as @lit_bigday)
 - **Status:** todo | **Value:** M: big days dominate the P&L distribution | **Effort:** 11 h | **Deps:** SIM-001
 - **Purpose:** Study big-move days such as 2026-11 (NQ 25,128 to 26,037) to see how LIT behaves.
-- **Plan:** (1) Select top 5% range days (2) LIT and ATLAS outcomes (3) Check stop-outs vs trend runs (4) MFE of missed continuation
-- **Accept:** Table of big-day results and a size rule only if both halves agree
+- **Plan:** (1) Select the top 5% range days from NQ 5m (for example the 2026-11 move from 25,128 to 26,037) (2) Report LIT and ATLAS outcomes, stop-outs and MFE of missed continuation (3) Propose a size rule only if both halves agree
+- **Accept:** Table of big-day results for 4 periods; a size rule is proposed only with the same sign in both 2026 halves
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Select top 5% range days
+- **Next:** List the top 5% range days from data/NQ_5m.csv in new:research/handoff/2026-12-09/lit_bigday/days.py
 
 ### EDGE-069 LIT first-week-of-eval behaviour
 - **Key:** `lit_firstweek` (other docs and `deps` refer to it as @lit_firstweek)
 - **Status:** todo | **Value:** M: eval fee money depends on it | **Effort:** 11 h | **Deps:** SIM-001
 - **Purpose:** Check the night-4 first-week study (study_night_4_firstweek.py) with the kit and fresh data.
-- **Plan:** (1) Re-run study_night_4_firstweek.py inputs through research/kit (2) Pass rate by start day of week (3) Compare eval two_week sizing room_f 0.4
-- **Accept:** Start-day table; no change to approved sizing without owner
+- **Plan:** (1) Re-run the inputs of study_night_4_firstweek.py through research/kit (2) Report eval pass rate by start day of week (3) Compare against the approved eval two_week room_f 0.4 sizing without changing it
+- **Accept:** Start-day table with n and pass rate with CI; no change to approved sizing proposed without owner approval
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Re-run study_night_4_firstweek.py inputs through research/kit
+- **Next:** Open study_night_4_firstweek.py and note its input file
 
 ### EDGE-070 LIT on ES / MES research port
 - **Key:** `lit_es` (other docs and `deps` refer to it as @lit_es)
 - **Status:** blocked: ES history starts 2025-04, so 2021-25 cannot be checked | **Value:** L: rejected twice, only valid with longer ES history | **Effort:** 11 h | **Deps:** EDGE-033
 - **Purpose:** Retest LIT on ES with the data that exists and state the limit.
-- **Plan:** (1) Run engine/lit.py on ES 5m (2025-04 on) in a research copy (2) Compare with the 2026-11-26 rejection (3) Export older ES from TradingView if possible (see VECTOR)
-- **Accept:** Verdict row
+- **Plan:** (1) Run engine/lit.py on ES 5m (2025-04 on) in a research copy (2) Compare net R and trades/week with the 2026-11-26 rejection in docs/TESTED_AND_REJECTED.md (3) Export older ES from TradingView if possible (see vector_smt)
+- **Accept:** Verdict row with n and the sample limit; if the result differs from the 11-26 rejection the reason is named
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Run engine/lit.py on ES 5m (2025-04 on) in a research copy
+- **Next:** Search docs/TESTED_AND_REJECTED.md for the 2026-11-26 ES row
 
 ### EDGE-071 LIT performance by VIX regime
 - **Key:** `lit_vol_regime` (other docs and `deps` refer to it as @lit_vol_regime)
 - **Status:** todo | **Value:** H: the 12-07 H2-weaker explanation was 'lower VIX plus wider stops' | **Effort:** 11 h | **Deps:** SIM-001
 - **Purpose:** Table LIT net R by VIX level (floor 15, 15-20, 20-30, 30+).
-- **Plan:** (1) Join trades to VIX_1d.csv (2) Net R and hit rate per bucket (3) Compare with ATLAS MACD VIX-floor lead
-- **Accept:** 4-period table by VIX bucket
+- **Plan:** (1) Join every LIT trade to data/VIX_1d.csv by the prior close (2) Table net R, hit rate and n for VIX buckets <15, 15-20, 20-30, 30+ for 4 periods (3) Compare with the ATLAS MACD VIX-floor result
+- **Accept:** 4-period table by VIX bucket with n and CI; a bucket is flagged only if the sign is the same in both 2026 halves
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Join trades to VIX_1d.csv
+- **Next:** Run head -3 data/VIX_1d.csv and check the date format
 
 ### EDGE-072 LIT win-loss streak anatomy
 - **Key:** `lit_streak` (other docs and `deps` refer to it as @lit_streak)
 - **Status:** todo | **Value:** M: feeds the loss pack (rule 10) | **Effort:** 11 h | **Deps:** SIM-001
 - **Purpose:** Look at streak structure and what loss clusters have in common.
-- **Plan:** (1) tools/win_loss_anatomy.py outputs (2) Cluster losses by day, level type, session (3) Compare with R34 path dependency
-- **Accept:** Cluster table; any rule candidate goes to the protocol
+- **Plan:** (1) Run python tools/win_loss_anatomy.py and save the loss list with date, level type, session and side (2) Cluster losses by day, level type and session and test whether 3-loss streaks occur more often than the shuffled-order null (1,000 shuffles) (3) Compare with the path-dependency result of R34 and write any rule candidate as a proposal only
+- **Accept:** Streak-length histogram with the shuffle-null band; streaks beyond the 95% band listed with their common cause, or 'no clustering' stated
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: tools/win_loss_anatomy.py outputs
+- **Next:** Run python tools/win_loss_anatomy.py
 
 ### EDGE-073 LIT 1m-open versus tick entry
 - **Key:** `lit_tick_entry` (other docs and `deps` refer to it as @lit_tick_entry)
 - **Status:** blocked: needs recorded tick days that include LIT fills | **Value:** H: backtest cost realism | **Effort:** 14 h | **Deps:** MICRO-001
 - **Purpose:** Estimate how much the 1m open assumption overstates fills using recorded ticks.
-- **Plan:** (1) For tick days, compute the actual first tradable price after the 1m CISD confirm (2) Gap to 1m open (3) Update cost note in engine/costs.py proposal only
-- **Accept:** Gap distribution in ticks with CI
+- **Plan:** (1) On tick-recorded days, find the first tradable price after each 1m CISD confirmation using the recorded ticks (engine/tickrec.py files) (2) Compute the gap to the 1m open used by the replay in ticks (3) Update the cost note by proposal in engine/costs.py terms, without editing it
+- **Accept:** Gap distribution in ticks with median, p90 and a CI over all tick days; cost-model change proposed only if the median gap exceeds 1 tick
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: For tick days, compute the actual first tradable price after the 1m CISD confirm
+- **Next:** Run python -c "from engine import tickrec; print(tickrec.days_available())" to count the tick days
 
 ### EDGE-074 ATLAS MACD member VIX-floor lead forward test
 - **Key:** `atlas_macd` (other docs and `deps` refer to it as @atlas_macd)
 - **Status:** todo | **Value:** M: LEAD, not a result | **Effort:** 11 h | **Deps:** SIM-001
 - **Purpose:** Forward-test the 12-07 lead (skip when yesterday's VIX < 15).
-- **Plan:** (1) Read research/handoff/2026-12-07/orbres/REPORT.md (2) Track the rule on paper alongside the live member (engine/second.py) (3) Stop condition via research/kit/decay.py
-- **Accept:** Forward record of >= 30 member trades and a verdict
+- **Plan:** (1) Read research/handoff/2026-12-07/orbres/REPORT.md for the VIX-floor rule definition (2) Track the rule on paper next to the live member in engine/second.py, writing one line per day to a forward log (3) Run research/kit/decay.py monthly as the stop condition
+- **Accept:** Forward record of at least 30 member trades with net $ and PF versus the live member, and a keep/drop verdict written
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Read research/handoff/2026-12-07/orbres/REPORT.md
+- **Next:** Open research/handoff/2026-12-07/orbres/REPORT.md and copy the rule definition
 
 ### EDGE-075 ATLAS London EMA pullback robustness
 - **Key:** `atlas_london` (other docs and `deps` refer to it as @atlas_london)
 - **Status:** todo | **Value:** M: one of three members | **Effort:** 14 h | **Deps:** SIM-001
 - **Purpose:** Check the London member across periods and parameters.
-- **Plan:** (1) tools/second_ema.py and tools/atlas_members.py base (2) Plateau test on EMA lengths and pullback depth (3) 4-period table
-- **Accept:** Plateau or flagged fragile
+- **Plan:** (1) Take the London EMA pullback base from tools/second_ema.py and tools/atlas_members.py (2) Grid the EMA length and the pullback depth +-50% in 5 steps each and chart net $ per cell (3) Report the 4-period table for the plateau centre and the live value
+- **Accept:** Net $ within 25% of live over +-20% of both parameters (plateau) for all 4 periods, else flagged fragile with the cell map attached
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: tools/second_ema.py and tools/atlas_members.py base
+- **Next:** Open tools/second_ema.py and find the EMA length constant
 
 ### EDGE-076 ATLAS NY level reclaim robustness
 - **Key:** `atlas_nyreclaim` (other docs and `deps` refer to it as @atlas_nyreclaim)
 - **Status:** todo | **Value:** M: same | **Effort:** 14 h | **Deps:** SIM-001
 - **Purpose:** Check the NY member: level definition, reclaim time, stop.
-- **Plan:** (1) tools/atlas_deep.py base (2) Grid of level sets (3) 4-period table
-- **Accept:** Plateau or flagged fragile
+- **Plan:** (1) Take the NY level reclaim base from tools/atlas_deep.py (2) Grid the level set (which levels count) and the reclaim confirmation bars (3) Report the 4-period table for the live value and the best neighbour
+- **Accept:** Net $ stable within 25% across neighbouring level sets in 4 periods, else flagged fragile
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: tools/atlas_deep.py base
+- **Next:** Open tools/atlas_deep.py and find the level list
 
 ### EDGE-077 ATLAS member overlap and independence
 - **Key:** `atlas_overlap` (other docs and `deps` refer to it as @atlas_overlap)
 - **Status:** todo | **Value:** M: portfolio math depends on it | **Effort:** 8 h | **Deps:** SIM-001
 - **Purpose:** Measure how independent the three members and LIT are.
-- **Plan:** (1) Trade-overlap matrix (2) Mutual information of daily P&L (3) Link to R39 and R36
-- **Accept:** Matrix with CI
+- **Plan:** (1) Build the daily P&L matrix of the 3 ATLAS members and LIT from the live replays (2) Compute the correlation and mutual information per pair with bootstrap CIs (3) Link the result to the portfolio objectives R39 and R36
+- **Accept:** 3x3 matrix of correlation and mutual information with CIs; any pair above 0.5 flagged, since it reduces the real diversification
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Trade-overlap matrix
+- **Next:** Run python tools/atlas_members.py to get per-member daily P&L
 
 ### EDGE-078 ATLAS fill quality attack
 - **Key:** `atlas_fills` (other docs and `deps` refer to it as @atlas_fills)
@@ -717,342 +717,360 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Plan:** (1) tools/atlas_fills.py and tools/fill_check.py on all ATLAS fills (2) Regress slippage on order type, time, ATR (3) Candidate execution changes (limit at level) in research only
 - **Accept:** Slippage model with out-of-sample R2 and a cost-saving estimate
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: tools/atlas_fills.py and tools/fill_check.py on all ATLAS fills
+- **Next:** Run python tools/atlas_fills.py and python tools/fill_check.py and save both outputs under new:research/handoff/2026-12-09/atlas_fills/
 
 ### EDGE-079 ATLAS new-member search under pre-registration
 - **Key:** `atlas_new_member` (other docs and `deps` refer to it as @atlas_new_member)
 - **Status:** todo | **Value:** M: only way ATLAS grows | **Effort:** 22 h | **Deps:** SIM-001
 - **Purpose:** Search for a fourth ATLAS-type member with tight limits on variants.
-- **Plan:** (1) Candidate families not in TESTED_AND_REJECTED (2) Pre-register 10 variants (3) Run kit verdict with Holm over 10
-- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason or REJECTED row for each
+- **Plan:** (1) List candidate families absent from docs/TESTED_AND_REJECTED.md and pick at most 10 variants (2) Pre-register them in new:research/handoff/2026-12-09/atlas_new_member/PREREG.md (3) Run the kit verdict with Holm correction over 10 variants
+- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason for a new member that also has correlation < 0.5 with existing members, or a REJECTED row for each of the 10 variants
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Candidate families not in TESTED_AND_REJECTED
+- **Next:** Search docs/TESTED_AND_REJECTED.md for the family names before choosing candidates
 
 ### EDGE-080 ATLAS eval versus funded behaviour
 - **Key:** `atlas_funded_vs_eval` (other docs and `deps` refer to it as @atlas_funded_vs_eval)
 - **Status:** todo | **Value:** M: uprisk rules were set once | **Effort:** 11 h | **Deps:** SIM-001
 - **Purpose:** Check whether funded-account sizing changes the realized edge (risk cap 60% room, at most $1,500).
-- **Plan:** (1) Replay under eval rules and funded rules (engine/account_b.py) (2) Net $ and rule breaches (3) Compare with docs/LIT25_FUNDED.md
-- **Accept:** Both rulesets tabled with the breach count
+- **Plan:** (1) Replay ATLAS under eval rules and under funded rules using engine/account_b.py (2) Report net $, rule breaches and days to target in each (3) Compare with the plan in docs/LIT25_FUNDED.md
+- **Accept:** Table with net $, breach count and days for both rule sets over 4 periods; any breach in a funded replay is explained
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Replay under eval rules and funded rules (engine/account_b.py)
+- **Next:** Open engine/account_b.py and find where eval versus funded rules are chosen
 
 ### EDGE-081 ATLAS decay watch calibration
 - **Key:** `atlas_decay_watch` (other docs and `deps` refer to it as @atlas_decay_watch)
 - **Status:** todo | **Value:** M: LIT already shows a thin slump | **Effort:** 11 h | **Deps:** SIM-001
 - **Purpose:** Calibrate the SPRT/CUSUM alarm thresholds for ATLAS using simulated decayed edges.
-- **Plan:** (1) research/kit/decay.py (2) Simulate edges decaying 25/50/75% (3) Detection delay and false alarms (4) Set thresholds
-- **Accept:** ROC of delay vs false alarm
+- **Plan:** (1) Simulate edges whose mean decays by 25, 50 and 75% over 60 days using research/kit/decay.py (2) Measure detection delay and false-alarm rate per threshold (3) Set the production thresholds at a false-alarm rate under 1 per year
+- **Accept:** ROC table (delay in trades vs false alarms per year) and chosen thresholds; detection delay <= 40 trades for a 50% decay at <= 1 false alarm per year
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: research/kit/decay.py
+- **Next:** Open research/kit/decay.py and read the function signature
 
 ### EDGE-082 Drive-T paper shadow forward record
 - **Key:** `drivet_forward` (other docs and `deps` refer to it as @drivet_forward)
 - **Status:** in_progress | **Value:** M: PF 1.22-1.67 after blind pick, still unproven | **Effort:** 14 h | **Deps:** SIM-001
 - **Purpose:** Track the opening-drive strategy in paper only (12-07 PAPER-SHADOW).
-- **Plan:** (1) research/handoff/2026-12-07/orb/REPORT.md rule frozen (2) Paper trades logged daily (3) Monthly verdict with research/kit/stats.py
-- **Accept:** 30+ forward trades and a gate decision
+- **Plan:** (1) Freeze the Drive-T rule exactly as written in research/handoff/2026-12-07/orb/REPORT.md and commit its hash (2) Log every paper trade daily with entry, stop, exit and costs (3) Run research/kit/stats.py verdict monthly and compare with the research expectation
+- **Accept:** At least 30 forward paper trades with PF and net $ after costs; a gate decision (promote proposal, keep watching, drop) written with the numbers
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Keep the paper log running; first verdict after 30 forward trades.
+- **Next:** Open research/handoff/2026-12-07/orb/REPORT.md and copy the frozen rule into the forward log header
 
 ### EDGE-083 Drive-T and 15-minute drive overlap with LIT
 - **Key:** `drivet_overlap` (other docs and `deps` refer to it as @drivet_overlap)
 - **Status:** todo | **Value:** M: if overlap is high it adds nothing | **Effort:** 11 h | **Deps:** EDGE-082
 - **Purpose:** Check portfolio value of Drive-T next to LIT and ATLAS.
-- **Plan:** (1) Trade overlap with LIT/ATLAS (2) Daily correlation (3) Marginal MC pass rate via research/kit/mc.py
-- **Accept:** Marginal pass-rate gain with CI
+- **Plan:** (1) Compute the trade overlap of Drive-T and the 15-minute drive with LIT and ATLAS by day (2) Compute daily P&L correlation (3) Use research/kit/mc.py to measure the marginal pass-rate change when added to the LIT eval
+- **Accept:** Marginal eval pass rate change with CI (e.g. +x points); added only if the CI excludes 0 and daily correlation < 0.5
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Trade overlap with LIT/ATLAS
+- **Next:** Open research/kit/mc.py and find the eval simulation entry point
 
 ### EDGE-084 ORB conditional on regime (after the grid rejection)
 - **Key:** `orb_regime` (other docs and `deps` refer to it as @orb_regime)
 - **Status:** todo | **Value:** L: grid already 0 of 47 | **Effort:** 11 h | **Deps:** SIM-001
 - **Purpose:** The classic ORB grid failed; test only VIX/trend-day conditional variants with a small pre-registered set.
-- **Plan:** (1) Read research/handoff/2026-12-07/orbres/REPORT.md (2) 8 variants max (3) Holm over 8
-- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason or REJECTED
+- **Plan:** (1) Read research/handoff/2026-12-07/orbres/REPORT.md to see which grid was already rejected (2) Pre-register at most 8 regime-conditioned ORB variants (3) Run the kit verdict with Holm over 8
+- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason for a variant, or a REJECTED row for all 8 with the Holm-adjusted p-values
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Read research/handoff/2026-12-07/orbres/REPORT.md
+- **Next:** Open research/handoff/2026-12-07/orbres/REPORT.md
 
 ### EDGE-085 Rapid EOD LIT + ATLAS stack under Rapid rules
 - **Key:** `rapid_stack` (other docs and `deps` refer to it as @rapid_stack)
 - **Status:** todo | **Value:** H: Rapid slots are owner purchases | **Effort:** 14 h | **Deps:** SIM-001
 - **Purpose:** Replay LIT and ATLAS on one Rapid EOD account with the funded news ban.
-- **Plan:** (1) docs/RAPID_EOD_SETUP.md rules (2) Replay with tools/lit_mffu_rapid_stack.py (3) Pass speed and breaches (4) News ban from engine/news.py
-- **Accept:** Pass-rate and breach table by period
+- **Plan:** (1) Read the rules in docs/RAPID_EOD_SETUP.md and encode them (trailing drawdown, EOD, contract cap) (2) Replay the combined LIT and ATLAS stack with tools/lit_mffu_rapid_stack.py (3) Report pass speed, breaches and the effect of the news ban from engine/news.py
+- **Accept:** Pass-rate and breach table for 4 periods with CI; stack recommended only if breach rate < 10% and median pass days <= the single-bot result
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: docs/RAPID_EOD_SETUP.md rules
+- **Next:** Run python tools/lit_mffu_rapid_stack.py --help
 
 ### EDGE-086 Multi-Rapid readiness study
 - **Key:** `rapid_multi` (other docs and `deps` refer to it as @rapid_multi)
 - **Status:** todo | **Value:** M: waits for the planned Jan buy | **Effort:** 8 h | **Deps:** SIM-001
 - **Purpose:** Quantify what the bot needs before a second Rapid account (single-Rapid limits in engine/account_cli.py).
-- **Plan:** (1) Read research/handoff/2026-11-20/rapid/LEAD_WIRES.md R2-1..R2-5 (2) Spec tests (3) Marginal value per extra account
-- **Accept:** Spec and value table; build is a weekend task for the lead
+- **Plan:** (1) Read research/handoff/2026-11-20/rapid/LEAD_WIRES.md items R2-1 to R2-5 and list the wiring each needs (2) Write test specs for each item (3) Estimate the marginal value of each extra Rapid account with research/kit/mc.py
+- **Accept:** Spec with 5 test cases and a $ per extra account table; the build is a weekend job for the lead (no live edit)
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Read research/handoff/2026-11-20/rapid/LEAD_WIRES.md R2-1..R2-5
+- **Next:** Open research/handoff/2026-11-20/rapid/LEAD_WIRES.md
 
-### EDGE-087 15-minute drive standalone check
-- **Key:** `drive15` (other docs and `deps` refer to it as @drive15)
-- **Status:** todo | **Value:** L: already rejected on its own days | **Effort:** 6 h | **Deps:** SIM-001
-- **Purpose:** Re-check the 12-07 15-minute drive on days that are not Drive-T days.
-- **Plan:** (1) Day split (2) PF on non-overlap days (earlier 0.89/0.18/0.49) (3) Verdict
-- **Accept:** Verdict row
-- **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Day split
-
-### EDGE-088 Overnight inventory family
+### EDGE-087 Overnight inventory family
 - **Key:** `fam_overnight` (other docs and `deps` refer to it as @fam_overnight)
 - **Status:** todo | **Value:** M: untested angles around the same idea | **Effort:** 14 h | **Deps:** SIM-001
 - **Purpose:** Pre-register a small family on overnight range, close location and the 09:30 reaction.
-- **Plan:** (1) Read the rejected wide_overnight_mid_revert result first (2) New variants only (3) Holm
-- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason or REJECTED
+- **Plan:** (1) Read the rejected wide_overnight_mid_revert result in docs/TESTED_AND_REJECTED.md (2) Pre-register at most 6 new variants (inventory gap, overnight range, Globex VWAP distance) that differ from it (3) Run the kit verdict with Holm over 6
+- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason, or a REJECTED row with the 6 Holm p-values; each variant is shown to differ from the rejected one
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Read the rejected wide_overnight_mid_revert result first
+- **Next:** Search docs/TESTED_AND_REJECTED.md for wide_overnight
 
-### EDGE-089 Weekly and monthly open levels
+### EDGE-088 Weekly and monthly open levels
 - **Key:** `fam_weeklyopen` (other docs and `deps` refer to it as @fam_weeklyopen)
 - **Status:** todo | **Value:** M: the set already has NWOG but not the opens themselves | **Effort:** 11 h | **Deps:** EDGE-025
 - **Purpose:** Test the weekly and monthly open as magnets and rejection levels.
-- **Plan:** (1) Add levels to a research copy of the level set (2) Hit rate per level (3) Compare with TIDAL table
-- **Accept:** Hit-rate table with n and CI
+- **Plan:** (1) Add weekly and monthly open levels to a research copy of the liquidity_map level set (2) Measure hit rate and reversal per level over 2021-26 (3) Compare with the TIDAL level table from tidal_levels
+- **Accept:** Hit-rate table with n and CI for both levels; kept as a LIT level only if net $ rises in both 2026 halves under the change protocol
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Add levels to a research copy of the level set
+- **Next:** Open engine/liquidity_map.py and find where levels are assembled
 
-### EDGE-090 Post-news fade family
+### EDGE-089 Post-news fade family
 - **Key:** `fam_postnews` (other docs and `deps` refer to it as @fam_postnews)
 - **Status:** todo | **Value:** M: needs a stabilization rule first | **Effort:** 17 h | **Deps:** EDGE-014
 - **Purpose:** Fade the first extreme after Tier-1 data once the market stabilizes.
-- **Plan:** (1) Events from data/news/events.csv (2) Entry rule after stabilization (R19) (3) Check news ban for funded
-- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason or REJECTED
+- **Plan:** (1) Take events from data/news/events.csv (2) Enter after the R19 stabilization rule and fade or follow with the stop 1 tick beyond the extreme (3) Check that funded accounts' news ban in engine/news.py does not forbid the entries
+- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason and the entries are allowed under the funded news rule, or REJECTED
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Events from data/news/events.csv
+- **Next:** Run python tools/econ_calendar.py and list the next 10 events
 
-### EDGE-091 Midday lull and afternoon reversal
+### EDGE-090 Midday lull and afternoon reversal
 - **Key:** `fam_lunch` (other docs and `deps` refer to it as @fam_lunch)
 - **Status:** todo | **Value:** L: previously found 'no new money' | **Effort:** 11 h | **Deps:** EDGE-040
 - **Purpose:** Test the 11:30-13:30 dead zone and the 14:00 reversals (the 'dead hours' study of 11-24 as base).
-- **Plan:** (1) research/ dead hours writeup (2) Conditional on morning trend (3) Verdict
-- **Accept:** Verdict row
+- **Plan:** (1) Read the dead-hours write-up under research/ and extract its 11:30-13:30 ET result (2) Test an afternoon reversal conditional on a trending morning (> 1 ATR from open) (3) Apply Holm over the variants and check both halves
+- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason, or the dead-hours result is confirmed as no edge with the 4-period table
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: research/ dead hours writeup
+- **Next:** Search research/ for 'dead hours' with grep -ril 'dead hours' research | head
 
-### EDGE-092 Initial balance (first hour) structure family
+### EDGE-091 Initial balance (first hour) structure family
 - **Key:** `fam_ib` (other docs and `deps` refer to it as @fam_ib)
 - **Status:** todo | **Value:** L: IB already rejected as textbook | **Effort:** 11 h | **Deps:** SIM-001
 - **Purpose:** Pre-register IB range extension and failure variants.
-- **Plan:** (1) Check popular_classic IB result (2) 6 variants with new conditions (3) Holm 6
-- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason or REJECTED
+- **Plan:** (1) Read the initial-balance result in tools/popular_classic.py output (2) Define 6 variants with new conditions (IB width in ATR, breakout direction vs overnight) (3) Run the kit verdict with Holm over 6
+- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason, or REJECTED for all 6 with Holm p-values
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Check popular_classic IB result
+- **Next:** Run python tools/popular_classic.py and read the IB row
 
-### EDGE-093 Gap-and-go versus gap fade by gap size
+### EDGE-092 Gap-and-go versus gap fade by gap size
 - **Key:** `fam_gapgo` (other docs and `deps` refer to it as @fam_gapgo)
 - **Status:** todo | **Value:** L: low prior | **Effort:** 11 h | **Deps:** SIM-001
 - **Purpose:** Condition by gap size and level interaction (12-07 gap rules failed unconditional).
-- **Plan:** (1) Gap buckets in ATR (2) 5m follow/fade rules (3) Holm
-- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason or REJECTED
+- **Plan:** (1) Bucket opening gaps by size in ATR (<0.25, 0.25-0.5, 0.5-1, >1) (2) Test follow and fade rules on 5m after the first 15 minutes in each bucket (3) Apply Holm over the 8 cells and confirm on Jul-Dec 4
+- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason for one cell, or REJECTED with the 8-cell table
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Gap buckets in ATR
+- **Next:** Write the gap bucketing in new:research/handoff/2026-12-09/fam_gapgo/gaps.py
 
-### EDGE-094 Range contraction to next-day expansion
+### EDGE-093 Range contraction to next-day expansion
 - **Key:** `fam_range_contraction` (other docs and `deps` refer to it as @fam_range_contraction)
 - **Status:** todo | **Value:** M: could size the VIX-band target | **Effort:** 8 h | **Deps:** SIM-001
 - **Purpose:** Test whether a narrow prior day (NR) predicts range expansion size and VIX-band hit rate.
-- **Plan:** (1) Daily NR flags (2) Next-day range vs VIX move (3) LIT target hit rate by flag
-- **Accept:** Ordering in both halves or REJECTED
+- **Plan:** (1) Flag narrow-range days (NR4, NR7) on daily NQ bars (2) Compare the next day's range with the VIX-implied move (3) Report LIT target hit rate by flag for 4 periods
+- **Accept:** Next-day range ratio and LIT target hit rate ordered by flag in both 2026 halves with n >= 25, or REJECTED (NR7 was rejected before: state the difference)
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Daily NR flags
+- **Next:** Search docs/TESTED_AND_REJECTED.md for NR7
 
-### EDGE-095 Double top/bottom at swept levels
+### EDGE-094 Double top/bottom at swept levels
 - **Key:** `fam_doubletop` (other docs and `deps` refer to it as @fam_doubletop)
 - **Status:** todo | **Value:** M: reuses LIT's stop and target | **Effort:** 14 h | **Deps:** SIM-001
 - **Purpose:** Test retest of a swept level (second touch) as a LIT variant.
-- **Plan:** (1) Second-touch detector (2) Net R vs first touch (3) Same stop logic
-- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason or REJECTED
+- **Plan:** (1) Write a second-touch detector for swept levels (same level within 0.15 ATR within 60 minutes) (2) Compare net R of second touches with first touches (3) Use the same stop rule as LIT (1 tick beyond the extreme)
+- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason for second-touch trades, or REJECTED; n >= 30 second touches or marked underpowered
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Second-touch detector
+- **Next:** Open engine/liquidity_map.py and find the level touch event
 
-### EDGE-096 Weekly range position
+### EDGE-095 Weekly range position
 - **Key:** `fam_weekly_range` (other docs and `deps` refer to it as @fam_weekly_range)
 - **Status:** todo | **Value:** L: low prior | **Effort:** 7 h | **Deps:** SIM-001
 - **Purpose:** Position in the prior weekly range at Monday open as a state.
-- **Plan:** (1) Monday open vs PWH/PWL (2) Net R (3) Check Monday rule effect
-- **Accept:** Verdict row
+- **Plan:** (1) Place Monday's open relative to the prior week's high and low (PWH, PWL) (2) Compute net R of LIT and ATLAS by that position (3) Check the effect against the Monday rule in STRATEGY.md
+- **Accept:** Net R by position (3 buckets) for 4 periods with n; kept only if ordered the same in both 2026 halves
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Monday open vs PWH/PWL
+- **Next:** Open STRATEGY.md and read the Monday rule
 
-### EDGE-097 Half-back retrace structure
+### EDGE-096 Half-back retrace structure
 - **Key:** `fam_halfback` (other docs and `deps` refer to it as @fam_halfback)
 - **Status:** todo | **Value:** M: ICT-style zone, testable | **Effort:** 11 h | **Deps:** EDGE-018
 - **Purpose:** Test the 50% retrace of displacement as an entry zone alternative to the CISD limit.
-- **Plan:** (1) Variant of R23 with the 50% zone (2) Net $ with real drift (3) Holm with R23 variants
-- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason or REJECTED
+- **Plan:** (1) Add the 50% retrace zone as an entry variant of the R23 entry-location study (2) Compute net $ including observed drift from tools/fill_cost.py (3) Apply Holm over all R23 variants together
+- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason after the combined Holm over R23 variants, or REJECTED
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Variant of R23 with the 50% zone
+- **Next:** Open research/handoff/2026-12-09/r23 once the R23 PREREG.md exists and add the variant
 
-### EDGE-098 Edge candidate gate checklist
+### EDGE-097 Edge candidate gate checklist
 - **Key:** `edge_pipeline_gate` (other docs and `deps` refer to it as @edge_pipeline_gate)
 - **Status:** todo | **Value:** H: stops ad-hoc promotions | **Effort:** 6 h | **Deps:** none
 - **Purpose:** Write one pass/fail gate sheet every candidate must clear before touching live_model files.
 - **Plan:** (1) Merge CLAUDE.md strategy rules with the survivor rule and eval pass speed (2) One markdown checklist new:docs/omega/EDGE_GATE.md (3) Link from the strategy-test skill and README (4) Show the gate as a checklist widget on the development-center page
 - **Accept:** Checklist file exists and is linked from docs/omega/README.md
 - **Evidence:** docs/omega/README.md
-- **Next:** Start: Merge CLAUDE.md strategy rules with the survivor rule and eval pass speed
+- **Next:** Open CLAUDE.md and the strategy-test skill, and merge the two rule lists into new:docs/omega/EDGE_GATE.md as a numbered checklist
 
-### EDGE-099 LIT session box choice
+### EDGE-098 LIT session box choice
 - **Key:** `lit_sessions` (other docs and `deps` refer to it as @lit_sessions)
 - **Status:** todo | **Value:** M: the box list is a design choice, never ablated on 2021-25 with costs | **Effort:** 14 h | **Deps:** SIM-001
 - **Purpose:** Which of the Asia (3 windows), London (3), NY (4) and premarket boxes carry the edge, and which only add noise.
-- **Plan:** (1) tools/lit_sessions.py as base (2) Drop-one-box ablation on the live replay (3) 4-period table (4) Plateau check
-- **Accept:** Drop-one table; boxes with no effect flagged
+- **Plan:** (1) Take tools/lit_sessions.py as the base and drop one session box at a time from the live replay (2) Report net $, trades/week and PF for 4 periods per dropped box (3) Flag boxes whose removal changes net $ by less than 3%
+- **Accept:** Drop-one table for all session boxes over 4 periods; boxes with no effect flagged (n and CI shown)
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: tools/lit_sessions.py as base
+- **Next:** Run python tools/lit_sessions.py
 
-### EDGE-100 LIT lessons synthesis
+### EDGE-099 LIT lessons synthesis
 - **Key:** `lit_lessons` (other docs and `deps` refer to it as @lit_lessons)
 - **Status:** todo | **Value:** H: 60+ rejected filters point at one structural reason | **Effort:** 11 h | **Deps:** none
 - **Purpose:** One table of every filter ever tested on LIT and its $ effect, so the next idea is judged against the pattern.
-- **Plan:** (1) Parse docs/TESTED_AND_REJECTED.md for LIT rows (2) Table: idea, $ effect, why it failed (3) Link in STRATEGY_REGISTRY
-- **Accept:** Table of >= 40 filters with the shared pattern written
+- **Plan:** (1) Parse docs/TESTED_AND_REJECTED.md for LIT rows into a table with idea, $ effect, reason (2) Group by reason (overfit, cost, small n, duplicate) (3) Link the table from STRATEGY_REGISTRY.md
+- **Accept:** Table of at least 40 LIT filters with $ effect and reason; a one-paragraph shared pattern; link added
 - **Evidence:** docs/TESTED_AND_REJECTED.md
-- **Next:** Start: Parse docs/TESTED_AND_REJECTED.md for LIT rows
+- **Next:** Run grep -c 'LIT' docs/TESTED_AND_REJECTED.md
 
-### EDGE-101 LIT stop-hunt behaviour after entry
+### EDGE-100 LIT stop-hunt behaviour after entry
 - **Key:** `lit_stophunt` (other docs and `deps` refer to it as @lit_stophunt)
 - **Status:** todo | **Value:** H: LIT's stop is as tight as it gets, it must be hunted often | **Effort:** 14 h | **Deps:** EDGE-019
 - **Purpose:** Measure how often price takes the stop 1 tick beyond the extreme and then reverses (stop sized to the tick).
-- **Plan:** (1) tools/stophunt.py and tools/stophunt_audit.py (2) Reversal after stop within 30 min (3) Alternative stops cost vs benefit
-- **Accept:** Stop-then-reverse rate with CI and $ cost
+- **Plan:** (1) Run tools/stophunt.py and tools/stophunt_audit.py on the live replay (2) Measure how often price reverses to the original target within 30 minutes after a stop-out (3) Cost-benefit of two wider stop alternatives with size following the stop
+- **Accept:** Stop-then-reverse rate with CI and the $ cost of the alternatives for 4 periods; no live change
 - **Evidence:** tools/stophunt_audit.py
-- **Next:** Start: tools/stophunt.py and tools/stophunt_audit.py
+- **Next:** Run python tools/stophunt_audit.py
 
-### EDGE-102 LIT rule 10 (Monday rule, weekly stop) audit
+### EDGE-101 LIT rule 10 (Monday rule, weekly stop) audit
 - **Key:** `lit_rule10` (other docs and `deps` refer to it as @lit_rule10)
 - **Status:** todo | **Value:** M: live rule with limited forward record | **Effort:** 8 h | **Deps:** SIM-001
 - **Purpose:** Check the loss-pack rule on the new months.
-- **Plan:** (1) tools/lit_losses.py (2) With/without rule (3) Net and DD
-- **Accept:** Effect table; keep or flag
+- **Plan:** (1) Replay with and without rule 10 (Monday rule, weekly stop) using python tools/lit_losses.py live (2) Report net $ and max drawdown for both for 4 periods (3) State whether the rule still earns its keep after the recent months
+- **Accept:** Effect table of net $ and max DD with/without for 4 periods; verdict keep or flag for the owner
 - **Evidence:** tools/lit_losses.py
-- **Next:** Start: tools/lit_losses.py
+- **Next:** Open STRATEGY.md, find rule 10 and its numbers
 
-### EDGE-103 LIT uprisk rules re-validation
+### EDGE-102 LIT uprisk rules re-validation
 - **Key:** `lit_uprisk` (other docs and `deps` refer to it as @lit_uprisk)
 - **Status:** todo | **Value:** H: sizing owner-approved, evidence refresh only | **Effort:** 11 h | **Deps:** SIM-001
 - **Purpose:** Eval room cap 80%, funded 60% (max $1,500, winner max $2,000): validate on Jul-Dec.
-- **Plan:** (1) tools/uprisk.py (2) Replay incl. new months (3) Effect on pass speed
-- **Accept:** Refresh table; no change without owner
+- **Plan:** (1) Re-run tools/uprisk.py including the months since its last run (2) Compare eval pass speed with and without the up-risk rules (3) Record the refreshed table in STRATEGY_REGISTRY.md
+- **Accept:** Refreshed table with pass days for both variants; no change proposed without owner approval
 - **Evidence:** tools/uprisk.py
-- **Next:** Start: tools/uprisk.py
+- **Next:** Run python tools/uprisk.py
 
-### EDGE-104 LIT eval pass-speed refresh (two_week room_f 0.4)
+### EDGE-103 LIT eval pass-speed refresh (two_week room_f 0.4)
 - **Key:** `lit_passspeed` (other docs and `deps` refer to it as @lit_passspeed)
 - **Status:** todo | **Value:** H: fees depend on it | **Effort:** 11 h | **Deps:** SIM-001
 - **Purpose:** Refresh pass rate and speed numbers for 50K and 25K using Dec data.
-- **Plan:** (1) tools/lit_2wk.py and lit_2wk_sizing.py (2) research/kit/mc.py (3) Table
-- **Accept:** Pass rate and days with CI for 50K and 25K
+- **Plan:** (1) Run tools/lit_2wk.py and tools/lit_2wk_sizing.py for the 50K and 25K rules (2) Use research/kit/mc.py for 10,000 simulated evals (3) Write pass rate and median days with CI
+- **Accept:** Pass rate and median days with 95% CI for 50K and 25K at room_f 0.4; compared with the last figure in STATE.md
 - **Evidence:** tools/lit_2wk.py
-- **Next:** Start: tools/lit_2wk.py and lit_2wk_sizing.py
+- **Next:** Run python tools/lit_2wk.py
 
-### EDGE-105 LIT on 25K funded lane check
+### EDGE-104 LIT on 25K funded lane check
 - **Key:** `lit_25k` (other docs and `deps` refer to it as @lit_25k)
 - **Status:** todo | **Value:** M: lane planning | **Effort:** 8 h | **Deps:** SIM-001
 - **Purpose:** Check docs/LIT25_FUNDED.md assumptions vs the live record.
-- **Plan:** (1) tools/lit_25k.py (2) Compare plan to fills (3) Update
-- **Accept:** Plan vs actual table
+- **Plan:** (1) Run tools/lit_25k.py for the 25K funded lane (2) Compare the plan to actual fills and risk per trade (3) Update the table in docs/LIT25_FUNDED.md
+- **Accept:** Plan vs actual table (risk $, fills, drift) for every 25K trade so far; deviations over 10% explained
 - **Evidence:** tools/lit_25k.py
-- **Next:** Start: tools/lit_25k.py
+- **Next:** Run python tools/lit_25k.py
 
-### EDGE-106 One-account combo forward tracking
+### EDGE-105 One-account combo forward tracking
 - **Key:** `combo_forward` (other docs and `deps` refer to it as @combo_forward)
 - **Status:** todo | **Value:** M: advice 'add after the 50K passes' | **Effort:** 8 h | **Deps:** SIM-001
 - **Purpose:** ATLAS on Zlarior's 50K (engine/combo50k.py) is built OFF; track its paper behaviour.
-- **Plan:** (1) engine/combo50k.py status (2) Paper log (3) Compare to a50_eval research
-- **Accept:** Forward paper line
+- **Plan:** (1) Run python engine/combo50k.py status and capture the paper log (2) Append one line per day to a forward record (3) Compare with the a50_eval research result monthly
+- **Accept:** Forward paper record with >= 20 trading days; net $ and max DD compared with the research expectation
 - **Evidence:** engine/combo50k.py
-- **Next:** Start: engine/combo50k.py status
+- **Next:** Run python engine/combo50k.py status
 
-### EDGE-107 ATLAS v2 shadow record
+### EDGE-106 ATLAS v2 shadow record
 - **Key:** `atlas_v2_shadow` (other docs and `deps` refer to it as @atlas_v2_shadow)
 - **Status:** todo | **Value:** L: closure on a rejected idea | **Effort:** 6 h | **Deps:** none
 - **Purpose:** ATLAS v2 pullback-limit was rejected 2026-11-26 but a shadow exists; record whether the rejection holds forward.
-- **Plan:** (1) engine/atlas_v2.py shadow output (2) Monthly compare (3) Decision
-- **Accept:** Forward shadow numbers
+- **Plan:** (1) Read the shadow output written by engine/atlas_v2.py (2) Monthly compare shadow v2 trades with live ATLAS (net $, PF, trades/week) (3) Decide keep shadowing, promote proposal or drop
+- **Accept:** Monthly table with >= 20 shadow trades before any decision; a promote proposal needs both halves and goes through the change protocol
 - **Evidence:** engine/atlas_v2.py
-- **Next:** Start: engine/atlas_v2.py shadow output
+- **Next:** Open engine/atlas_v2.py and find the shadow log path
 
-### EDGE-108 Draw-on-liquidity as a target alternative
+### EDGE-107 Draw-on-liquidity as a target alternative
 - **Key:** `edge_dol_target` (other docs and `deps` refer to it as @edge_dol_target)
 - **Status:** todo | **Value:** M: owner interest in DOL | **Effort:** 17 h | **Deps:** EDGE-028, EDGE-020
 - **Purpose:** Use the next liquidity pool as the target instead of the VIX band.
-- **Plan:** (1) research/dol-targets-2026-12-01 results (2) Re-run with kit (3) Compare with R25 variants
-- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason or REJECTED
+- **Plan:** (1) Read the results in research/dol-targets-2026-12-01 (2) Re-run them with research/kit so costs and periods match the standard (3) Compare with the R25 target variants
+- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason for a draw-on-liquidity target, or REJECTED; numbers comparable to R25 in one table
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: research/dol-targets-2026-12-01 results
+- **Next:** Open research/dol-targets-2026-12-01 and list its files
 
-### EDGE-109 Regime guard retest
+### EDGE-108 Regime guard retest
 - **Key:** `edge_regime_guard` (other docs and `deps` refer to it as @edge_regime_guard)
 - **Status:** todo | **Value:** M: old result, new labels | **Effort:** 11 h | **Deps:** AI-020
 - **Purpose:** Retest the research/regime_guard idea with MORPHEUS labels.
-- **Plan:** (1) research/regime_guard files (2) New labels (3) Skip bad regime
-- **Accept:** Effect on net in both halves or REJECTED
+- **Plan:** (1) Read the research/regime_guard files and their labels (2) Re-label with the MORPHEUS regimes when available, otherwise the VIX bands (3) Replay LIT skipping the bad regime
+- **Accept:** Net $ rises in both 2026 halves with trades/week >= 2 after skipping, or REJECTED
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: research/regime_guard files
+- **Next:** Open the research/regime_guard folder and read its summary file
 
-### EDGE-110 Cost of hand-closing
+### EDGE-109 Cost of hand-closing
 - **Key:** `edge_handclose` (other docs and `deps` refer to it as @edge_handclose)
 - **Status:** todo | **Value:** H: hand-close was the 11-30 bug and a habit risk | **Effort:** 8 h | **Deps:** none
 - **Purpose:** Quantify what owner hand-closes cost versus the model exit.
-- **Plan:** (1) tools/handclose_cost.py (2) research/holdclose (3) Summary in $
-- **Accept:** Net $ lost or gained by hand closes
+- **Plan:** (1) Run python tools/handclose_cost.py and read research/holdclose (2) Compute net $ lost or gained by every hand close in the live record (3) Summarize in dollars by month
+- **Accept:** Table of hand closes with net $ difference versus the rule exit; a total in dollars
 - **Evidence:** tools/handclose_cost.py
-- **Next:** Start: tools/handclose_cost.py
+- **Next:** Run python tools/handclose_cost.py
 
-### EDGE-111 MNQ versus NQ price and fill differences
+### EDGE-110 MNQ versus NQ price and fill differences
 - **Key:** `edge_mnq_nq` (other docs and `deps` refer to it as @edge_mnq_nq)
 - **Status:** todo | **Value:** M: bots trade MNQ on NQ signals | **Effort:** 6 h | **Deps:** none
 - **Purpose:** Check MNQ trades against NQ-based signals.
-- **Plan:** (1) tools/mnq_vs_nq.py (2) Basis and spread (3) Fill difference
-- **Accept:** Difference table
+- **Plan:** (1) Run python tools/mnq_vs_nq.py to compare fills of MNQ and NQ (2) Measure basis and spread per session (3) Report the fill difference in ticks and dollars per round turn
+- **Accept:** Difference table in ticks and $ per round turn with n fills; costs model updated by proposal only if the gap > 0.25 tick
 - **Evidence:** tools/mnq_vs_nq.py
-- **Next:** Start: tools/mnq_vs_nq.py
+- **Next:** Run python tools/mnq_vs_nq.py
 
-### EDGE-112 Small-room behaviour
-- **Key:** `edge_smallroom` (other docs and `deps` refer to it as @edge_smallroom)
-- **Status:** todo | **Value:** M: sizing realism | **Effort:** 8 h | **Deps:** SIM-001
-- **Purpose:** What happens to the edge when room is small and size is cut (12-03 study).
-- **Plan:** (1) research/smallroom-2026-12-03 (2) Re-run (3) Effect on expectancy
-- **Accept:** Registry row
-- **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: research/smallroom-2026-12-03
-
-### EDGE-113 Equity-curve filter retest
+### EDGE-111 Equity-curve filter retest
 - **Key:** `edge_equity_filter` (other docs and `deps` refer to it as @edge_equity_filter)
 - **Status:** todo | **Value:** L: such filters rarely help | **Effort:** 8 h | **Deps:** SIM-001
 - **Purpose:** Trade only when the strategy's equity is above its moving average (engine/equity_filter.py).
-- **Plan:** (1) tools/equity_filter_study.py (2) Kit costs (3) Both halves
-- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason or REJECTED
+- **Plan:** (1) Run tools/equity_filter_study.py with the kit's cost model (2) Apply the filter on 4 periods and compare with always-trade (3) Check the surviving filter on 2026 Jul-Dec 4 and 2021-25 before any claim
+- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason for an equity-curve filter, or REJECTED with the 4-period table
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: tools/equity_filter_study.py
+- **Next:** Run python tools/equity_filter_study.py
 
-### EDGE-114 Divergence family retest
+### EDGE-112 Divergence family retest
 - **Key:** `edge_divergence` (other docs and `deps` refer to it as @edge_divergence)
 - **Status:** todo | **Value:** L: prior low | **Effort:** 11 h | **Deps:** SIM-001
 - **Purpose:** Re-run tools/div_search.py ideas under pre-registration.
-- **Plan:** (1) tools/div_search.py and div_stack.py (2) Holm over variants (3) Both halves
-- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason or REJECTED
+- **Plan:** (1) Re-run tools/div_search.py and tools/div_stack.py with kit costs (2) Apply Holm over all variants tested (3) Confirm any survivor on both 2026 halves
+- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason, or a REJECTED row with Holm-adjusted p-values for every variant
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: tools/div_search.py and div_stack.py
+- **Next:** Run python tools/div_search.py --help
 
-### EDGE-115 LIT on big-gap days
+### EDGE-113 LIT on big-gap days
 - **Key:** `lit_gapdays` (other docs and `deps` refer to it as @lit_gapdays)
 - **Status:** todo | **Value:** M: gap days are fat tails | **Effort:** 8 h | **Deps:** EDGE-012
 - **Purpose:** Behaviour when the overnight gap exceeds 1 ATR.
-- **Plan:** (1) Gap flags (2) LIT and ATLAS net R (3) Size rule candidate
-- **Accept:** Table with n
+- **Plan:** (1) Flag days where the overnight gap exceeds 1 ATR (2) Report LIT and ATLAS net R and n by gap flag for 4 periods (3) Draft a size rule only if both 2026 halves agree
+- **Accept:** Table with n for 4 periods; a size rule only with the same sign in both halves and n >= 20
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Gap flags
+- **Next:** Write the gap flag in new:research/handoff/2026-12-09/lit_gapdays/gaps.py
 
-## MICRO: Microstructure / order flow (66 objectives, 843 h estimated)
+### EDGE-114 Atomic study: sweep contribution
+- **Key:** `atomic_sweep` (other docs and `deps` refer to it as @atomic_sweep)
+- **Status:** in_progress | **Value:** H: tells us which part of LIT is real | **Effort:** 20 h | **Deps:** SIM-001
+- **Purpose:** Break LIT's edge into its atoms and measure how much of the result comes from the sweep itself versus what follows.
+- **Plan:** (1) Take the live-replay LIT trade list and remove the sweep condition in a research copy to see what remains (2) Measure net R of the sweep event alone (random entry after a sweep) against random entries without a sweep (3) Bootstrap the difference with 5-day blocks on 4 periods
+- **Accept:** Sweep-only versus no-sweep net R with a block-bootstrap CI for 4 periods; contribution of the sweep stated as $ per trade
+- **Evidence:** research/atomic/ (in progress on branch night-omega-research)
+- **Next:** Open research/atomic/ on the branch night-omega-research and read the sweep study script
+
+### EDGE-115 Atomic study: displacement contribution
+- **Key:** `atomic_displace` (other docs and `deps` refer to it as @atomic_displace)
+- **Status:** in_progress | **Value:** H: the displacement threshold is a live parameter | **Effort:** 14 h | **Deps:** SIM-001
+- **Purpose:** Measure what the displacement requirement (0.8 ATR) adds on top of a sweep.
+- **Plan:** (1) Replay sweeps with displacement thresholds 0, 0.4, 0.8 and 1.2 ATR in a research copy (2) Net R, PF and trades/week per threshold (3) Compare with the sensitivity result of lit_displace_thr
+- **Accept:** Net R by displacement threshold for 4 periods with CIs; the 0.8 ATR value is shown to be on a plateau or flagged
+- **Evidence:** research/atomic/ (in progress on branch night-omega-research)
+- **Next:** Open research/atomic/ on the branch night-omega-research and read the displacement study script
+
+### EDGE-116 Atomic study: abstention value
+- **Key:** `atomic_abstain` (other docs and `deps` refer to it as @atomic_abstain)
+- **Status:** in_progress | **Value:** H: shows which no-trade rules really protect money | **Effort:** 14 h | **Deps:** SIM-001
+- **Purpose:** Measure the value of days LIT does not trade, since skipping is a decision with a dollar value.
+- **Plan:** (1) List the days and setups LIT skips (news ban, band limits, filters) from the live replay (2) Compute what the skipped setups would have returned (3) Report the $ saved or lost by each abstention rule
+- **Accept:** Table of every abstention rule with n skipped and $ saved or lost per month, for 4 periods
+- **Evidence:** research/atomic/ (in progress on branch night-omega-research)
+- **Next:** Open research/atomic/ on the branch night-omega-research and read the abstention study script
+
+### EDGE-117 Atomic study: opportunity expiration
+- **Key:** `atomic_expire` (other docs and `deps` refer to it as @atomic_expire)
+- **Status:** in_progress | **Value:** M: sets the limit-order window on evidence | **Effort:** 11 h | **Deps:** SIM-001
+- **Purpose:** Measure how long a setup stays valid, as an atom that feeds R22.
+- **Plan:** (1) Compute net R of the entry as a function of minutes since the setup formed, 0 to 120 (2) Fit the decay and find the half-life with a bootstrap CI (3) Feed the result to r22 as the prior for window lengths
+- **Accept:** Net R by setup age curve with CI for 4 periods and a stated half-life in minutes
+- **Evidence:** research/atomic/ (in progress on branch night-omega-research)
+- **Next:** Open research/atomic/ on the branch night-omega-research and read the expiration study script
+
+## MICRO: Microstructure / order flow (60 objectives, 787 h estimated)
 
 ### MICRO-001 Tick recorder uptime and day count
 - **Key:** `tick_days` (other docs and `deps` refer to it as @tick_days)
@@ -1067,298 +1085,298 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Key:** `tick_side_qa` (other docs and `deps` refer to it as @tick_side_qa)
 - **Status:** todo | **Value:** H: every delta number rests on it | **Effort:** 11 h | **Deps:** MICRO-001
 - **Purpose:** Validate the quote-rule/tick-rule side labels in recorded ticks.
-- **Plan:** (1) Sample days: compare engine/tickrec.py side with a bid/ask-at-trade re-derivation (2) Share unknown/ambiguous (3) Report error rate by session
-- **Accept:** Error rate and unknown share with CI per session; threshold to trust delta stated
+- **Plan:** (1) Pick 5 recorded tick days and re-derive the aggressor side from bid/ask at trade time, then compare it with the side stored by engine/tickrec.py (2) Count the unknown and ambiguous share per session (Asia, London, NY) (3) Write the error rate with a bootstrap CI and the trust threshold for delta features
+- **Accept:** Side agreement >= 98% on classified ticks with unknown share < 2% per session, or the failing sessions are listed and excluded from delta studies
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Sample days: compare engine/tickrec.py side with a bid/ask-at-trade re-derivation
+- **Next:** Run python -c "from engine import tickrec; print(tickrec.days_available())" and pick 5 days
 
 ### MICRO-003 NinjaTrader historical tick import backfill
 - **Key:** `tick_history` (other docs and `deps` refer to it as @tick_history)
 - **Status:** blocked: the PC export steps are hands-on (owner) and disk is tight on the PC | **Value:** H: 2021-25 test is impossible without it, a 6-12 month backfill changes sample size 5x | **Effort:** 20 h | **Deps:** MICRO-002
 - **Purpose:** Backfill history using NinjaTrader's free historical ticks via the import path (python -m engine.tickrec import).
-- **Plan:** (1) Document the Tools > Historical Data export steps (TICKS_HOWTO.md) (2) Import 6 months (3) Validate vs recorder days (4) Disk plan per day (engine/tick_retention.py)
-- **Accept:** Imported months with day count and checksums in the data catalog
+- **Plan:** (1) Document the NinjaTrader Tools > Historical Data export steps in TICKS_HOWTO.md as exact clicks (2) Import 6 months through python -m engine.tickrec import and validate the first and last day against recorder days (3) Plan disk per day with engine/tick_retention.py before importing the second month
+- **Accept:** 6 months imported with day count and sha256 per month in docs/data_catalog.json; imported days equal the recorder on the 3 overlapping days to the contract
 - **Evidence:** docs/data_catalog.json
-- **Next:** Start: Document the Tools > Historical Data export steps (TICKS_HOWTO.md)
+- **Next:** Open engine/tickrec.py and read the import subcommand usage
 
 ### MICRO-004 Tick storage budget and compaction
 - **Key:** `tick_retention` (other docs and `deps` refer to it as @tick_retention)
 - **Status:** todo | **Value:** M: disk is the bottleneck | **Effort:** 11 h | **Deps:** MICRO-001
 - **Purpose:** Keep ticks without filling the disk.
-- **Plan:** (1) Measure bytes per day (parquet) (2) Compaction policy in engine/tick_retention.py (3) Alarm in tools/disk_clean.py output (4) Cold archive plan
-- **Accept:** Bytes/day measured; policy written; disk alarm tested
+- **Plan:** (1) Measure bytes per recorded day as parquet and as raw (2) Write the compaction and keep policy in engine/tick_retention.py terms (raw days kept, summaries forever) (3) Add a disk alarm line to tools/disk_clean.py output and test it with a fake full disk
+- **Accept:** Bytes/day measured over 5 days; policy keeps >= 90 days raw within a stated GB budget; the alarm fires in a test at 90% disk
 - **Evidence:** tests/test_book_recorder.py
-- **Next:** Start: Measure bytes per day (parquet)
+- **Next:** Run du -sh on the tick folder named in engine/tick_retention.py
 
 ### MICRO-005 Tick feature library v1
 - **Key:** `tick_features` (other docs and `deps` refer to it as @tick_features)
 - **Status:** todo | **Value:** H: removes per-study rewrites | **Effort:** 28 h | **Deps:** MICRO-002, SIM-001
 - **Purpose:** One tested module of order-flow features so every study measures the same thing.
-- **Plan:** (1) Features: delta, cumulative delta, volume at price, imbalance stacks, big-print flags, trade intensity (2) Parquet in/out, vectorized (3) Golden tests (4) new:research/kit/flow.py
-- **Accept:** research/kit/flow.py with tests; features match hand-computed days
+- **Plan:** (1) Implement delta, cumulative delta, volume at price, imbalance stacks, big-print flags and trade intensity as vectorized functions in new:research/kit/flow.py (2) Read and write parquet days with the same schema as engine/tickrec.py (3) Add golden tests with a hand-computed 5-minute sample
+- **Accept:** Every feature matches a hand-computed day to 1e-9; module imports in < 1 s; 100% of features have a unit test
 - **Evidence:** new tests/test_research_flow.py
-- **Next:** Start: Features: delta, cumulative delta, volume at price, imbalance stacks, big-print flags, trade intensity
+- **Next:** Create new:research/kit/flow.py with the delta function and its golden test first
 
 ### MICRO-006 Volume profile from ticks (POC, value area)
 - **Key:** `tick_vp` (other docs and `deps` refer to it as @tick_vp)
 - **Status:** todo | **Value:** M: calibrates the bar proxy | **Effort:** 14 h | **Deps:** MICRO-005
 - **Purpose:** Real volume-at-price per session replacing the bar-approximated value areas used in R08/R09.
-- **Plan:** (1) Compute POC/VAH/VAL on tick days (2) Compare to 30m bar proxy (3) Impact on R08 acceptance labels
-- **Accept:** Agreement table proxy vs real
+- **Plan:** (1) Compute POC, VAH and VAL from ticks on every recorded day (2) Compare to the 30-minute-bar proxy used in R08 and R09 (3) Rerun the R08 acceptance labels with the real profile and report label flips
+- **Accept:** Agreement table (POC within 1 tick, VAH/VAL within 4 ticks) per day with the flip rate of R08 labels
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Compute POC/VAH/VAL on tick days
+- **Next:** After tick_features exists, call its volume-at-price function on one day and print the POC
 
 ### MICRO-007 Absorption asymmetry study
 - **Key:** `r01` (other docs and `deps` refer to it as @r01)
 - **Status:** todo | **Value:** H: names exactly the thing the 12-07 study contradicted | **Effort:** 22 h | **Deps:** MICRO-005 | **Program:** R01
 - **Purpose:** Test R01 on recorded tick days following PREREG_ticks OF1.
-- **Plan:** (1) Freeze definitions from research/orderflow/PREREG_ticks.md (2) Long vs short split (3) Compare with the 12-07 result (flow against the trade did better) (4) Verdict
-- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason (tick-day periods only) or REJECTED; honest n stated
+- **Plan:** (1) Freeze the OF1 definitions from research/orderflow/PREREG_ticks.md in a commit before the run (2) Run absorption at sweeps on all recorded tick days, long and short separately (3) Compare with the 12-07 finding that flow against the trade did better and report whether it repeats on new days
+- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason on the tick days available, or REJECTED; n of tick days and trades stated beside every number (days are few, so power is stated)
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Freeze definitions from research/orderflow/PREREG_ticks.md
+- **Next:** Open research/orderflow/PREREG_ticks.md and read OF1
 
 ### MICRO-008 Liquidity replenishment proxy
 - **Key:** `r02` (other docs and `deps` refer to it as @r02)
 - **Status:** todo | **Value:** M: proxy, not the real thing | **Effort:** 17 h | **Deps:** MICRO-005 | **Program:** R02
 - **Purpose:** Run R02 phase 1 (same-price repeat prints as iceberg proxy).
-- **Plan:** (1) Define repeat prints within 2 s at one price (2) Event study around LIT sweeps (3) Placebo times (4) Plan phase 2 when L2 exists
-- **Accept:** Proxy verdict row; phase 2 documented as blocked
+- **Plan:** (1) Define a repeated print: the same price printed again within 2 seconds after a trade of at least size s (2) Event study of repeated-print counts around LIT sweeps against 1,000 placebo times (3) Write the phase-2 plan for true depth, which needs L2 that does not exist yet
+- **Accept:** Proxy verdict row with n and placebo p-value; phase 2 documented as blocked on r02b
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Define repeat prints within 2 s at one price
+- **Next:** Write the repeated-print detector in new:research/kit/flow.py after tick_features
 
 ### MICRO-009 Liquidity replenishment on true depth
 - **Key:** `r02b` (other docs and `deps` refer to it as @r02b)
 - **Status:** blocked: no L2 history; recording just started (engine/depthrec.py) | **Value:** H: the clean test | **Effort:** 34 h | **Deps:** MICRO-008, MICRO-036 | **Program:** R02
 - **Purpose:** Phase 2 of R02 with L2 data.
-- **Plan:** (1) Wait for recorded books (2) Replenishment time per price level (3) Link to sweep outcomes
-- **Accept:** 60+ sessions of depth, verdict row
+- **Plan:** (1) Wait for the books recorded by engine/depthrec.py (forward only, data/depth is empty today) (2) Measure replenishment time per price level after trades hit it (3) Link replenishment to sweep outcomes
+- **Accept:** At least 60 recorded sessions with depth, then a verdict row; until then status stays blocked
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Wait for recorded books
+- **Next:** Run python -m engine.depthrec status
 
 ### MICRO-010 Inventory reset study
 - **Key:** `r07` (other docs and `deps` refer to it as @r07)
 - **Status:** todo | **Value:** M: needs 40+ events | **Effort:** 17 h | **Deps:** MICRO-005 | **Program:** R07
 - **Purpose:** Test cumulative-delta reset to zero as a mean-reversion trigger (R07).
-- **Plan:** (1) Session cumulative delta from tick_features (2) Crossings while > 1 ATR from VWAP (3) Price-only VWAP fade as the baseline on the same days
-- **Accept:** Better than baseline net R in both halves or REJECTED
+- **Plan:** (1) Compute the session cumulative delta from tick_features and mark zero crossings while price is more than 1 ATR from VWAP (2) Fade each crossing and measure net R (3) Run the price-only VWAP fade on the same days as the baseline
+- **Accept:** Net R beats the price-only VWAP fade in both halves of the available tick days, with n stated, or REJECTED
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Session cumulative delta from tick_features
+- **Next:** After tick_features, plot cumulative delta for one day and check where it crosses zero
 
 ### MICRO-011 Liquidity vacuum proxy
 - **Key:** `r13` (other docs and `deps` refer to it as @r13)
 - **Status:** todo | **Value:** M: cheap proxy | **Effort:** 14 h | **Deps:** MICRO-005 | **Program:** R13
 - **Purpose:** Run R13 with price-per-contract on tick days.
-- **Plan:** (1) Points per 100 contracts per minute (2) Reversal probability by decile (3) Split-half stability
-- **Accept:** Decile ordering or REJECTED
+- **Plan:** (1) Compute price points moved per 100 contracts per minute from ticks (2) Bucket by decile and compute the reversal probability in the next 10 minutes (3) Check split-half stability across the recorded days
+- **Accept:** Reversal probability ordered across deciles in both halves of the days (Spearman rho > 0.5) or REJECTED; n days stated
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Points per 100 contracts per minute
+- **Next:** Compute points per 100 contracts for one tick day in a notebook-free script under new:research/handoff/2026-12-09/r13/
 
 ### MICRO-012 Price impact efficiency (Kyle lambda)
 - **Key:** `r15` (other docs and `deps` refer to it as @r15)
 - **Status:** todo | **Value:** M: a real microstructure variable | **Effort:** 20 h | **Deps:** MICRO-005 | **Program:** R15
 - **Purpose:** Estimate lambda per minute and test it at sweeps (R15).
-- **Plan:** (1) Regress 1m return on signed volume (2) Rolling lambda (3) Tertiles at LIT triggers
-- **Accept:** Tertile ordering in both halves or REJECTED
+- **Plan:** (1) Regress 1-minute return on signed volume to get the Kyle lambda per minute (2) Compute rolling lambda over 30 minutes (3) Compare LIT outcomes between lambda tertiles at the trigger
+- **Accept:** Net R ordered by lambda tertile in both halves of the tick days or REJECTED; regression R2 reported
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Regress 1m return on signed volume
+- **Next:** After tick_features, run the regression for one day and print lambda
 
 ### MICRO-013 Execution deterioration model
 - **Key:** `r37` (other docs and `deps` refer to it as @r37)
 - **Status:** todo | **Value:** H: real money, ATLAS entries ran 14 ticks worse in the sample | **Effort:** 20 h | **Deps:** none | **Program:** R37
 - **Purpose:** Predict slippage from state (R37).
-- **Plan:** (1) Collect live fills (engine/fill_audit.py, engine/feed_fills.py) (2) Join signal-time bar/tick state (3) Regress slippage on ATR, time, order type (4) Out-of-sample R2
-- **Accept:** Out-of-sample R2 and a saved-ticks estimate
+- **Plan:** (1) Collect live fills from engine/fill_audit.py and engine/feed_fills.py with the signal-time state (2) Regress slippage in ticks on ATR, time of day and order type (3) Test out-of-sample R2 and estimate dollars saved by skipping the worst predicted fills
+- **Accept:** Out-of-sample R2 > 0.1 with a dollar estimate per month, or REJECTED; fills n stated
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Collect live fills (engine/fill_audit.py, engine/feed_fills.py)
+- **Next:** Run python engine/fill_audit.py and count the fills it reads
 
 ### MICRO-014 Latency decomposition: poll, send, queue
 - **Key:** `r37b` (other docs and `deps` refer to it as @r37b)
 - **Status:** todo | **Value:** H: the update that cut polls 413 to 237 ms proves latency is tunable | **Effort:** 14 h | **Deps:** MICRO-013 | **Program:** R37
 - **Purpose:** Split time-to-fill into poll interval, order send and queue wait.
-- **Plan:** (1) Use tools/fill_speed.py and engine/poll_timing.py (2) NinjaTrader log timestamps (engine/nt_log.py) (3) Table in ms by hop
-- **Accept:** Per-hop table, p50/p95 in ms
+- **Plan:** (1) Take time stamps from tools/fill_speed.py, engine/poll_timing.py and the NinjaTrader log via engine/nt_log.py (2) Split signal-to-fill into poll wait, order send and queue wait per trade (3) Table p50 and p95 in ms for each hop
+- **Accept:** Per-hop table with p50 and p95 in ms over the last 30 trades; the largest hop named
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Use tools/fill_speed.py and engine/poll_timing.py
+- **Next:** Run python tools/fill_speed.py
 
 ### MICRO-015 Limit-at-CISD queue position model
 - **Key:** `exec_limit_queue` (other docs and `deps` refer to it as @exec_limit_queue)
 - **Status:** todo | **Value:** H: the entry's fill assumption is untested on ticks | **Effort:** 14 h | **Deps:** MICRO-005
 - **Purpose:** Estimate fill probability of the LIT limit versus how deep price trades through it.
-- **Plan:** (1) Fill rate vs trade-through ticks from the tick files (2) Compare to the backtest assumption (3) Check the 30-minute window
-- **Accept:** Fill probability curve and assumption error
+- **Plan:** (1) From tick files compute how often price trades through the LIT limit price by 0, 1, 2 and 3 ticks within 30 minutes (2) Compare the observed fill rate with the backtest's assumed fill (3) Report the error in trades/week
+- **Accept:** Fill-probability curve by trade-through ticks and the difference to the backtest assumption in trades/week; if > 10%, flag for owner
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Fill rate vs trade-through ticks from the tick files
+- **Next:** Open tools/of_replay_ticks.py and see how it reads ticks around a limit
 
 ### MICRO-016 Stop-order slippage in fast markets
 - **Key:** `exec_stop_slip` (other docs and `deps` refer to it as @exec_stop_slip)
 - **Status:** todo | **Value:** H: stop losses are the biggest dollar events | **Effort:** 11 h | **Deps:** MICRO-013
 - **Purpose:** Measure the gap between the stop price and real stop fills.
-- **Plan:** (1) Join stops from tools/live_trades.py to fills (2) Distribution in ticks by volatility (3) Cost term for engine/costs.py proposal
-- **Accept:** Distribution with n and tail
+- **Plan:** (1) Join stop prices from tools/live_trades.py to the real stop fills (2) Distribution of slippage in ticks by volatility bucket (3) Propose a cost term for engine/costs.py as text only
+- **Accept:** Distribution with n, mean, p95 and tail count per volatility bucket; cost proposal states dollars per stop
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Join stops from tools/live_trades.py to fills
+- **Next:** Run python tools/live_trades.py and list the stop fills
 
 ### MICRO-017 Marketable limit versus market entries
 - **Key:** `exec_marketable` (other docs and `deps` refer to it as @exec_marketable)
 - **Status:** todo | **Value:** M: small $ per trade, many trades | **Effort:** 11 h | **Deps:** MICRO-015
 - **Purpose:** Test entry order types by simulated slippage on ticks.
-- **Plan:** (1) Simulate on tick days (2) Compare to live fills (3) Implication for engine/ninjatrader.py order lines (research only)
-- **Accept:** Table of expected slippage by type
+- **Plan:** (1) Simulate market, marketable limit (1 tick through) and passive limit entries on recorded tick days (2) Compare slippage and fill rate with live fills (3) Describe implications for the order lines in engine/ninjatrader.py without editing them
+- **Accept:** Table of expected slippage in ticks and fill rate by order type with n; research only, no live edit
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Simulate on tick days
+- **Next:** Read the order-type lines in engine/ninjatrader.py
 
 ### MICRO-018 Roll-day execution and contract migration
 - **Key:** `exec_roll` (other docs and `deps` refer to it as @exec_roll)
 - **Status:** todo | **Value:** M: Dec 10 roll is imminent | **Effort:** 11 h | **Deps:** MICRO-001
 - **Purpose:** Measure liquidity migration between front and next contract at the roll.
-- **Plan:** (1) Volume share by contract from ticks around the Dec 10 roll (2) When the next contract becomes the better fill (3) Compare to engine/roll_auto.py trigger time
-- **Accept:** Migration curve; the roll-auto time compared
+- **Plan:** (1) Compute volume share by contract from ticks around the December roll (2) Find when the next contract becomes the better fill (3) Compare the time with the trigger time in engine/roll_auto.py
+- **Accept:** Migration curve (share per 5 minutes) and a table comparing the roll-auto time with the crossover time
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Volume share by contract from ticks around the Dec 10 roll
+- **Next:** Run python tools/roll_report.py after the Dec 10 roll
 
 ### MICRO-019 fast_entry.py benefit measurement
 - **Key:** `exec_fast_entry` (other docs and `deps` refer to it as @exec_fast_entry)
 - **Status:** todo | **Value:** M: shipped code with no measured gain | **Effort:** 8 h | **Deps:** MICRO-014
 - **Purpose:** Prove the fast-entry code actually saves ticks.
-- **Plan:** (1) Read engine/fast_entry.py (2) Compare fills before/after the 12-xx speed work (tools/nq_speed_probe.py) (3) Estimate $
-- **Accept:** Before/after fill table
+- **Plan:** (1) Read engine/fast_entry.py and list what it changed (2) Compare fill slippage before and after the speed work using tools/nq_speed_probe.py output and the fill record (3) Convert the difference to dollars per trade
+- **Accept:** Before/after table with n fills each and the $ per trade difference with CI; if the CI includes 0 say so
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Read engine/fast_entry.py
+- **Next:** Run python tools/nq_speed_probe.py
 
 ### MICRO-020 POSEIDON strategy ladder status page
 - **Key:** `poseidon_state` (other docs and `deps` refer to it as @poseidon_state)
 - **Status:** todo | **Value:** M: avoids re-testing | **Effort:** 6 h | **Deps:** none | **Program:** POSEIDON
 - **Purpose:** One honest table of every order-flow candidate, its pre-registration, days of data and state.
-- **Plan:** (1) Read engine/of_strat.py, of_cands.py, of_grad.py and research/orderflow/*.md (2) Table in docs/omega/STRATEGY_REGISTRY.md section (3) Link to the registry rows
-- **Accept:** Table matches engine/of_grad.py states
+- **Plan:** (1) Read engine/of_strat.py, of_cands.py, of_grad.py and research/orderflow/*.md (2) List every order-flow candidate with pre-registration link, days of data and state (3) Place the table in docs/omega/STRATEGY_REGISTRY.md and test it against of_grad.py states
+- **Accept:** Table rows equal the candidates in engine/of_cands.py one to one (test compares names); each row has days of data and state
 - **Evidence:** docs/omega/STRATEGY_REGISTRY.md
-- **Next:** Start: Read engine/of_strat.py, of_cands.py, of_grad.py and research/orderflow/*.md
+- **Next:** Open engine/of_grad.py and list the state names
 
 ### MICRO-021 POSEIDON 319-day test of DF, LF, HC vs HP
 - **Key:** `poseidon_pc319` (other docs and `deps` refer to it as @poseidon_pc319)
 - **Status:** blocked: waits for the PC's accumulated tick days | **Value:** H: pre-registered, so a clean answer | **Effort:** 17 h | **Deps:** MICRO-001 | **Program:** POSEIDON
 - **Purpose:** Run the three pre-registered designs on the PC's tick history when enough days exist.
-- **Plan:** (1) research/handoff/2026-12-07/of2/REPORT.md designs (2) Frozen constants (3) Run on PC (4) Verdict rows
-- **Accept:** Verdict row for each design; results never re-tuned
+- **Plan:** (1) Read the 3 designs (DF, LF, HC versus HP) in research/handoff/2026-12-07/of2/REPORT.md and freeze constants in a commit (2) Run them on the PC's tick history once at least 60 days exist (3) Write verdict rows and never re-tune after the run
+- **Accept:** Verdict row per design with n days; blocked until 60 tick days exist; constants unchanged between commit and run (git diff shows 0)
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: research/handoff/2026-12-07/of2/REPORT.md designs
+- **Next:** Open research/handoff/2026-12-07/of2/REPORT.md
 
 ### MICRO-022 TRIDENT order-flow strategy forward test
 - **Key:** `poseidon_trident` (other docs and `deps` refer to it as @poseidon_trident)
 - **Status:** in_progress | **Value:** H: the best-defined OF candidate | **Effort:** 22 h | **Deps:** MICRO-001 | **Program:** POSEIDON
 - **Purpose:** Forward test the pre-registered sweep + delta-flip strategy (12-07 PRE-REGISTERED).
-- **Plan:** (1) Spec in research/handoff/2026-12-07/of2/REPORT.md (2) Paper candidates scored nightly (engine/of_cands.py) (3) Graduation gate engine/of_grad.py
-- **Accept:** Gate result after the pre-registered number of days
+- **Plan:** (1) Freeze the sweep + delta-flip spec from research/handoff/2026-12-07/of2/REPORT.md (2) Let engine/of_cands.py score paper candidates every night (3) Read the graduation gate in engine/of_grad.py on the pre-registered number of days
+- **Accept:** Gate result (pass, fail, continue) after the pre-registered number of days with every candidate trade logged; no live order
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Let the nightly candidate scoring accumulate; read the gate at the pre-registered day count.
+- **Next:** Run python engine/of_grad.py and read the current gate state
 
 ### MICRO-023 POSEIDON Drive-T stacked-imbalance gate
 - **Key:** `poseidon_drivestack` (other docs and `deps` refer to it as @poseidon_drivestack)
 - **Status:** blocked: needs more recorded tick days than the 12-07 sample | **Value:** M: NOT-YET row | **Effort:** 8 h | **Deps:** MICRO-001 | **Program:** POSEIDON
 - **Purpose:** Resolve the NOT-YET drive-stack result when more days arrive.
-- **Plan:** (1) Report research/handoff/2026-12-07/of/REPORT.md (2) Re-run with new days (never re-tune) (3) Verdict
-- **Accept:** Verdict row
+- **Plan:** (1) Re-read research/handoff/2026-12-07/of/REPORT.md for the not-yet verdict (2) Re-run with the new tick days without changing any constant (3) Write the verdict row (pass, fail or not yet) with the number of tick days behind it
+- **Accept:** Verdict row with the days added since 12-07 and the same constants (diff shows 0 changes)
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Report research/handoff/2026-12-07/of/REPORT.md
+- **Next:** Open research/handoff/2026-12-07/of/REPORT.md
 
 ### MICRO-024 Delta divergence at session extremes
 - **Key:** `poseidon_delta_div` (other docs and `deps` refer to it as @poseidon_delta_div)
 - **Status:** todo | **Value:** M: textbook OF idea, honest sample | **Effort:** 14 h | **Deps:** MICRO-005 | **Program:** POSEIDON
 - **Purpose:** Test price/delta divergence as an exhaustion marker.
-- **Plan:** (1) Divergence definition frozen (2) Event study at session extremes (3) Placebo
-- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason or REJECTED
+- **Plan:** (1) Freeze the price-versus-delta divergence definition at session highs and lows (2) Event study of the next 30 minutes with 1,000 placebo times (3) Report net R after costs on the tick days
+- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason on available days or REJECTED; placebo p-value and n shown
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Divergence definition frozen
+- **Next:** Write the divergence definition into new:research/handoff/2026-12-09/poseidon_delta_div/PREREG.md
 
 ### MICRO-025 Stacked imbalance continuation/exhaustion
 - **Key:** `poseidon_stacked` (other docs and `deps` refer to it as @poseidon_stacked)
 - **Status:** todo | **Value:** M: part of the drive-stack idea | **Effort:** 14 h | **Deps:** MICRO-005 | **Program:** POSEIDON
 - **Purpose:** Test stacked bid/ask imbalances (3+ levels) at displacement candles.
-- **Plan:** (1) Imbalance ratio 3:1 and 4:1 (2) After-displacement drift (3) Placebo times
-- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason or REJECTED
+- **Plan:** (1) Compute stacked imbalances (3 or more consecutive levels at 3:1 and 4:1) on displacement candles (2) Measure the next-30-minute drift for each ratio (3) Compare with placebo times
+- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason on available days or REJECTED; n of stacked events per ratio stated
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Imbalance ratio 3:1 and 4:1
+- **Next:** Write the stacked-imbalance detector in new:research/kit/flow.py
 
 ### MICRO-026 Big-print (block) events
 - **Key:** `poseidon_bigprints` (other docs and `deps` refer to it as @poseidon_bigprints)
 - **Status:** todo | **Value:** L: prior low on NQ | **Effort:** 11 h | **Deps:** MICRO-005 | **Program:** POSEIDON
 - **Purpose:** Study rare large prints (99.5th percentile) as support/resistance.
-- **Plan:** (1) OF_BLOCK_PCT 99.5 per the prereg (2) Forward returns after print (3) Level behaviour at later retests
-- **Accept:** Verdict row
+- **Plan:** (1) Mark prints above the 99.5th percentile of size (OF_BLOCK_PCT in the prereg) (2) Measure forward returns 5, 15 and 30 minutes after the print (3) Test whether later retests of the print price hold
+- **Accept:** Forward return and retest-hold table with n and CI; verdict row; REJECTED if the CI includes 0
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: OF_BLOCK_PCT 99.5 per the prereg
+- **Next:** Search the repo for OF_BLOCK_PCT with grep -rn OF_BLOCK_PCT engine research | head
 
 ### MICRO-027 Initiative versus responsive activity
 - **Key:** `poseidon_initiative` (other docs and `deps` refer to it as @poseidon_initiative)
 - **Status:** todo | **Value:** M: relates to R01 and R08 | **Effort:** 14 h | **Deps:** MICRO-005 | **Program:** POSEIDON
 - **Purpose:** Classify the 5m bars as initiative or responsive from aggressor flow and use as context.
-- **Plan:** (1) Delta share and range progress (2) Class stability (3) LIT outcome by class
-- **Accept:** Class table with n; verdict
+- **Plan:** (1) Classify each 5-minute bar as initiative (delta share high and range progress high) or responsive (2) Check class stability across days (3) Report LIT outcomes by class
+- **Accept:** Class table with n and net R per class for the tick days; verdict row
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Delta share and range progress
+- **Next:** Define the two classes with numeric thresholds in the PREREG.md
 
 ### MICRO-028 Flow toxicity (VPIN) and volatility
 - **Key:** `poseidon_vpin` (other docs and `deps` refer to it as @poseidon_vpin)
 - **Status:** todo | **Value:** M: academic, test not assume | **Effort:** 17 h | **Deps:** MICRO-005 | **Program:** POSEIDON
 - **Purpose:** Test VPIN-style order imbalance in volume buckets for volatility prediction.
-- **Plan:** (1) Volume buckets of N contracts (2) Bulk or true classification (3) Next-bucket realized vol
-- **Accept:** Predictive power vs realized-vol baseline
+- **Plan:** (1) Build volume buckets of N contracts (N = 1/50 of median daily volume) (2) Classify buy and sell volume by aggressor side (3) Compare next-bucket realized volatility prediction with a realized-vol-only baseline
+- **Accept:** Out-of-sample R2 above the baseline with a CI that excludes 0, or REJECTED
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Volume buckets of N contracts
+- **Next:** Choose N from the median daily volume in the tick days and write it in the PREREG.md
 
 ### MICRO-029 Trade intensity (Hawkes-style) as a state
 - **Key:** `poseidon_intensity` (other docs and `deps` refer to it as @poseidon_intensity)
 - **Status:** todo | **Value:** L: research curiosity with a clear test | **Effort:** 17 h | **Deps:** MICRO-005 | **Program:** POSEIDON
 - **Purpose:** Trade-arrival intensity clustering as a volatility/continuation state.
-- **Plan:** (1) Trades per second series (2) Self-exciting fit (numpy) (3) State vs LIT outcome
-- **Accept:** Verdict row
+- **Plan:** (1) Build the trades-per-second series per minute (2) Fit a self-exciting (Hawkes) intensity in numpy by maximum likelihood on 1 day (3) Relate the fitted state to LIT outcomes
+- **Accept:** Fit converges on >= 80% of days; state vs LIT outcome table with n; verdict row
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Trades per second series
+- **Next:** Write the one-day Hawkes fit in new:research/handoff/2026-12-09/poseidon_intensity/hawkes.py
 
 ### MICRO-030 Jump detection (bipower variation)
 - **Key:** `poseidon_jumps` (other docs and `deps` refer to it as @poseidon_jumps)
 - **Status:** todo | **Value:** M: bars-only | **Effort:** 11 h | **Deps:** SIM-001 | **Program:** POSEIDON
 - **Purpose:** Separate jumps from diffusion to understand stop-outs and gaps.
-- **Plan:** (1) Bipower vs realized variance on 1m (2) Jump days (3) Share of LIT losses on jump days
-- **Accept:** Jump table and LIT overlap
+- **Plan:** (1) Compute bipower variation and realized variance on 1m returns (2) Flag jump days by the standard ratio test at 1% (3) Report the share of LIT losses on jump days against their share of days
+- **Accept:** Jump-day table and loss share vs day share with a binomial p-value; verdict row
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Bipower vs realized variance on 1m
+- **Next:** Write the bipower function with a test on a simulated path in new:research/kit/flow.py
 
 ### MICRO-031 Bid-ask spread regimes
 - **Key:** `poseidon_spread` (other docs and `deps` refer to it as @poseidon_spread)
 - **Status:** todo | **Value:** M: a cost model input | **Effort:** 11 h | **Deps:** MICRO-001 | **Program:** POSEIDON
 - **Purpose:** Use recorded bid/ask to measure spread behaviour by time and event.
-- **Plan:** (1) Spread distribution by minute-of-day (2) Widening around releases (3) Cost implications for entries
-- **Accept:** Spread by minute table
+- **Plan:** (1) From recorded bid/ask at trade, compute spread by minute of day (2) Measure widening around Tier-1 releases (3) Quantify what the spread adds to entry cost versus the flat 1 tick
+- **Accept:** Spread by minute table (median, p90) with n; cost impact in $ per round turn stated
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Spread distribution by minute-of-day
+- **Next:** After tick_features, compute spread for one day
 
 ### MICRO-032 Microprice and top-of-book imbalance
 - **Key:** `poseidon_micro` (other docs and `deps` refer to it as @poseidon_micro)
 - **Status:** blocked: bid/ask SIZE is not recorded today (only prices at each trade) | **Value:** M: depends on data we may not have | **Effort:** 11 h | **Deps:** MICRO-001 | **Program:** POSEIDON
 - **Purpose:** Test microprice from last bid/ask sizes as short-horizon predictor.
-- **Plan:** (1) Needs bid/ask sizes: check if LE_TickRec.cs records them (it stores bid and ask prices only) (2) If not, patch spec only (3) Predictive test
-- **Accept:** Written data check; test only if sizes are recorded
+- **Plan:** (1) Check whether engine/tickrec.py and the NinjaTrader script record bid and ask sizes (today they store bid and ask prices only) (2) If not, write the patch spec as text without touching the live recorder (3) Run the microprice predictive test only after sizes exist
+- **Accept:** Written data check stating yes/no on sizes; test run only if sizes exist, otherwise status stays blocked
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Needs bid/ask sizes: check if LE_TickRec.cs records them (it stores bid and ask prices only)
+- **Next:** Open engine/tickrec.py and search for 'bid' to see what is stored
 
 ### MICRO-033 POSEIDON footprint view (display)
 - **Key:** `poseidon_footprint_ui` (other docs and `deps` refer to it as @poseidon_footprint_ui)
-- **Status:** todo | **Value:** M: shows the data the owner can't see | **Effort:** 22 h | **Deps:** MICRO-005, GFX-071
+- **Status:** todo | **Value:** M: shows the data the owner can't see | **Effort:** 22 h | **Deps:** MICRO-005, GFX-069
 - **Purpose:** A per-bar footprint rendering for the cockpit from recorded ticks.
-- **Plan:** (1) JSON export per day from engine/oflive.py outputs (2) Canvas renderer (3) Perf budget check
-- **Accept:** Footprint page on a recorded day, render under the perf budget
+- **Plan:** (1) Export one JSON per day from the engine/oflive.py outputs (2) Render it as a canvas footprint (see chart_footprint) (3) Check render time against the perf budget
+- **Accept:** Footprint page renders a recorded day within the page budget (LCP <= 4 s on the throttled profile); cells equal the tick totals
 - **Evidence:** tools/web_public/nq/orderflow.html
-- **Next:** Start: JSON export per day from engine/oflive.py outputs
+- **Next:** Open engine/oflive.py and list the output files
 
 ### MICRO-034 Order-flow live health card
 - **Key:** `poseidon_oflive` (other docs and `deps` refer to it as @poseidon_oflive)
 - **Status:** todo | **Value:** M: visibility | **Effort:** 8 h | **Deps:** MICRO-001
 - **Purpose:** Show tick recorder, side ratio and candidate states in one live card.
-- **Plan:** (1) engine/oflive.py outputs (2) Read-only API (3) Card in NQ page (lead wires)
-- **Accept:** Card renders with PC data; stale flagged
+- **Plan:** (1) Read the outputs of engine/oflive.py (recorder status, side ratio, candidate states) (2) Expose them read-only in one card (3) The lead wires the card into the NQ page
+- **Accept:** Card renders with PC data in a fixture, shows stale after 10 minutes, no write path exists (grep finds none)
 - **Evidence:** tools/web_public/nq/orderflow.html
-- **Next:** Start: engine/oflive.py outputs
+- **Next:** Open engine/oflive.py and list what it writes
 
 ### MICRO-035 L2 / MBO recording roadmap (plain statement)
 - **Key:** `l2_roadmap` (other docs and `deps` refer to it as @l2_roadmap)
@@ -1373,3602 +1391,3251 @@ Hours are planning ESTIMATES (build + run hours x the uniform validation factor 
 - **Key:** `l2_record` (other docs and `deps` refer to it as @l2_record)
 - **Status:** blocked: PC install is the owner's one hands-on step after 16:00 when flat (STATE 12-07 15:00 item) | **Value:** H: no history can be bought back | **Effort:** 8 h | **Deps:** none
 - **Purpose:** Record top-of-book depth snapshots forward so research has data in 6-12 months.
-- **Plan:** (1) python -m engine.depthrec enable / install (outside 01:50-16:00, flat) (2) Verify LE_DepthRec.cs compiled (build id) (3) Nightly summary file written by the depthrec nightly job
-- **Accept:** data/depth has >= 20 sessions and the nightly summary exists
+- **Plan:** (1) Run python -m engine.depthrec enable outside 01:50-16:00 ET and while flat (2) Verify the NinjaScript LE_DepthRec.cs compiled via the build id (3) Check the nightly summary file appears after the first night
+- **Accept:** data/depth holds >= 20 sessions and a nightly summary exists; today it holds 0 (forward recording only)
 - **Evidence:** engine/depthrec.py
-- **Next:** Start: python -m engine.depthrec enable / install (outside 01:50-16:00, flat)
+- **Next:** Run python -m engine.depthrec status
 
 ### MICRO-037 L2 recording QA and gaps
 - **Key:** `l2_qa` (other docs and `deps` refer to it as @l2_qa)
 - **Status:** blocked: waits for the first recorded book days | **Value:** M: bad books are worse than none | **Effort:** 11 h | **Deps:** MICRO-036
 - **Purpose:** Validate book snapshots (crossed books, stale quotes, gap detection).
-- **Plan:** (1) Selftest python -m engine.depthrec selftest (2) Daily QA row (3) Gap alarm
-- **Accept:** QA report per day and an alarm on gaps
+- **Plan:** (1) Run python -m engine.depthrec selftest (2) Add a daily QA row counting crossed books, stale quotes and gaps longer than 5 seconds in RTH (3) Alarm when a day has gaps
+- **Accept:** QA report per recorded day; a seeded gap raises the alarm in a test
 - **Evidence:** tests/test_book_recorder.py
-- **Next:** Start: Selftest python -m engine.depthrec selftest
+- **Next:** Run python -m engine.depthrec selftest
 
 ### MICRO-038 L2 feature set (depth imbalance, pull/stack, queue)
 - **Key:** `l2_features` (other docs and `deps` refer to it as @l2_features)
 - **Status:** todo | **Value:** M: pre-registration discipline | **Effort:** 8 h | **Deps:** MICRO-035
 - **Purpose:** Define the book features before data exists, so first-day data is already usable.
-- **Plan:** (1) Feature list: top-5 imbalance, pulled size, stacked size, spread-depth (2) Pull rate before sweeps (R02, R13) (3) Spec file new:research/orderflow/DESIGN_book.md
-- **Accept:** Spec committed before data is looked at
+- **Plan:** (1) Write the feature spec before any data is seen: top-5 imbalance, pulled size, stacked size, spread-to-depth ratio (2) Define pull rate before sweeps for R02 and R13 (3) Commit it as new:research/orderflow/DESIGN_book.md
+- **Accept:** Spec committed with each feature's formula and units; first-day data produces every feature without code changes
 - **Evidence:** research/orderflow/DESIGN_book.md
-- **Next:** Start: Feature list: top-5 imbalance, pulled size, stacked size, spread-depth
+- **Next:** Create new:research/orderflow/DESIGN_book.md with the 4 feature formulas
 
 ### MICRO-039 Book pull-before-sweep study
 - **Key:** `l2_pull` (other docs and `deps` refer to it as @l2_pull)
 - **Status:** blocked: needs depth days | **Value:** M: needs depth days | **Effort:** 20 h | **Deps:** MICRO-038, MICRO-037
 - **Purpose:** Test whether resting size is pulled before price reaches a level (spoof-like behaviour).
-- **Plan:** (1) Event study 20 s before sweeps (2) Placebo times (3) Note: no MBO to identify orders
-- **Accept:** Verdict row with n
+- **Plan:** (1) Take 20 seconds before each LIT sweep on recorded books (2) Measure change of resting size at the swept level versus 1,000 placebo times (3) State that without MBO individual orders cannot be identified
+- **Accept:** Verdict row with n sweeps with books and the placebo p-value; blocked until 60 sessions exist
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Event study 20 s before sweeps
+- **Next:** Run python -m engine.depthrec status
 
 ### MICRO-040 MBO feasibility note
 - **Key:** `mbo_feasibility` (other docs and `deps` refer to it as @mbo_feasibility)
 - **Status:** done | **Value:** L: avoid false hope | **Effort:** 4 h | **Deps:** MICRO-035
 - **Purpose:** State plainly that MBO is not available and what would be required.
-- **Plan:** (1) Check NinjaTrader's feed capabilities (2) Free MBO options (none known) (3) Costs listed but nothing bought: hard rule 'no paid services'
-- **Accept:** One page 'MBO not available: what it would take'
+- **Plan:** (1) Check what NinjaTrader's feed provides and record the answer (2) List free MBO options (none known) (3) Note the price class of paid feeds without buying anything, since there are no paid services
+- **Accept:** One page stating MBO is not available and the exact requirement (a paid exchange feed) with the hard-rule reference
 - **Evidence:** docs/omega/RESEARCH_REGISTRY.md
-- **Next:** Re-check only if the owner asks to buy data.
+- **Next:** Open docs/omega/RESEARCH_REGISTRY.md data availability table
 
 ### MICRO-041 Cash-open and close auction prints from ticks
 - **Key:** `flow_open_print` (other docs and `deps` refer to it as @flow_open_print)
 - **Status:** todo | **Value:** M: gives R17/R18 real data | **Effort:** 11 h | **Deps:** MICRO-001
 - **Purpose:** Look at the 09:30:00 and 16:00 prints and the minute around them.
-- **Plan:** (1) Extract prints near boundaries (2) Imbalance proxy (3) Relation to R17/R18
-- **Accept:** Table of prints per day
+- **Plan:** (1) Extract prints in the minute around 09:30:00 and 16:00:00 ET from recorded ticks (2) Compute the imbalance proxy for each (3) Relate to the R17 and R18 labels
+- **Accept:** Table of prints and imbalance per recorded day with n; verdict row on whether it adds to R17/R18
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Extract prints near boundaries
+- **Next:** After tick_features, list the prints in 09:29-09:31 for one day
 
 ### MICRO-042 Tick reaction around Tier-1 releases
 - **Key:** `flow_news_ticks` (other docs and `deps` refer to it as @flow_news_ticks)
 - **Status:** todo | **Value:** M: refines news blackout | **Effort:** 14 h | **Deps:** MICRO-001, EDGE-014
 - **Purpose:** Tick-level reaction function for news (spread, intensity, delta).
-- **Plan:** (1) Event windows from data/news/events.csv (2) Spread/intensity paths (3) Link to R19 stabilization
-- **Accept:** Reaction curves by event type with n
+- **Plan:** (1) Take event windows from data/news/events.csv for recorded tick days (2) Chart spread, trade intensity and delta from minus 2 to plus 15 minutes (3) Link to the stabilization rule of R19
+- **Accept:** Reaction curves by event type with n events each (>= 5); stabilization time stated per type
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Event windows from data/news/events.csv
+- **Next:** List the events on recorded tick days from data/news/events.csv
 
 ### MICRO-043 Roll-seam and contract-switch noise in tick data
 - **Key:** `flow_roll_noise` (other docs and `deps` refer to it as @flow_roll_noise)
 - **Status:** todo | **Value:** M: avoids silent corruption | **Effort:** 7 h | **Deps:** MICRO-001
 - **Purpose:** Check ticks around a roll for duplicate/foreign-contract prints.
-- **Plan:** (1) Run on the Dec roll recording (2) Detect contract mismatch (3) Filter rule
-- **Accept:** Zero contract-mix rows or a fix
+- **Plan:** (1) Run the checks on the December roll recording (2) Detect prints from the other contract month (3) Write the filter rule if any appear
+- **Accept:** 0 contract-mix rows after the filter on the roll days, or the filter written and tested
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Run on the Dec roll recording
+- **Next:** Run python tools/roll_report.py and list the roll days with ticks
 
 ### MICRO-044 ES ticks for cross-market flow
 - **Key:** `flow_es_ticks` (other docs and `deps` refer to it as @flow_es_ticks)
 - **Status:** todo | **Value:** L: disk cost | **Effort:** 8 h | **Deps:** MICRO-004
 - **Purpose:** Record ES with the NQ ticks for lead-lag in flow.
-- **Plan:** (1) tickrec ES root (supported in engine/tickrec.py) (2) Cross-correlation of delta (3) Disk budget
-- **Accept:** ES days recorded and a lead-lag table
+- **Plan:** (1) Enable the ES root in engine/tickrec.py on the PC (2) Cross-correlate NQ and ES delta at 1-second lag (3) Budget disk with engine/tick_retention.py
+- **Accept:** At least 10 ES tick days recorded and a lead-lag table with CI; disk use per day stated
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: tickrec ES root (supported in engine/tickrec.py)
+- **Next:** Open engine/tickrec.py and find how the root symbol is configured
 
 ### MICRO-045 LIT sweep in tick time
 - **Key:** `flow_micro_lit` (other docs and `deps` refer to it as @flow_micro_lit)
 - **Status:** todo | **Value:** M: finds what 5m aggregation hides | **Effort:** 14 h | **Deps:** MICRO-005
 - **Purpose:** Re-detect LIT sweeps in tick time and compare to 5m bar detection.
-- **Plan:** (1) Tick-time extreme and level touch (2) Timing difference (3) Impact on R14 latency
-- **Accept:** Difference table
+- **Plan:** (1) Detect LIT sweeps again in tick time (extreme and level touch) (2) Compare timing with 5m-bar detection (3) Quantify the effect on the R14 latency measure
+- **Accept:** Timing difference table (seconds) with n sweeps; effect on R14 latency bins stated
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Tick-time extreme and level touch
+- **Next:** Open engine/lit.py and find how the sweep extreme is time-stamped
 
 ### MICRO-046 Live absorption flag in paper
 - **Key:** `flow_absorb_live` (other docs and `deps` refer to it as @flow_absorb_live)
 - **Status:** blocked: waits for R01 definitions to be frozen | **Value:** M: forward evidence without risk | **Effort:** 14 h | **Deps:** MICRO-007
 - **Purpose:** Run R01's definition live on paper as a read-only flag next to LIT.
-- **Plan:** (1) Compute at the sweep extreme in engine/lit_live.py is OFF-limits: read ticks in a separate engine/of_paper.py path (2) Log flag (3) No effect on orders
-- **Accept:** 30+ sweeps logged with outcome
+- **Plan:** (1) Write new:engine/of_paper.py that reads recorded ticks separately from the live path (engine/lit_live.py stays untouched) (2) Log the R01 absorption flag at each live sweep (3) Never send the flag to the order path
+- **Accept:** At least 30 sweeps logged with outcome; a test proves of_paper.py is not imported by engine/live.py
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Compute at the sweep extreme in engine/lit_live.py is OFF-limits: read ticks in a separate engine/of_paper.py path
+- **Next:** Open engine/oflive.py to see how ticks are read read-only
 
 ### MICRO-047 Nightly order-flow day summary
 - **Key:** `flow_summary_nightly` (other docs and `deps` refer to it as @flow_summary_nightly)
 - **Status:** todo | **Value:** M: makes the data visible | **Effort:** 8 h | **Deps:** MICRO-001
 - **Purpose:** A one-screen summary per recorded day (delta, volume nodes, big prints).
-- **Plan:** (1) engine/ofsum.py and engine/ofpack.py extension (2) JSON per day (3) Public-safe aggregates only
-- **Accept:** Summary file per day for 14 days
+- **Plan:** (1) Extend engine/ofsum.py and engine/ofpack.py to write one JSON per day with delta, volume nodes and big prints (2) Keep only public-safe aggregates (no account data) (3) Check the file for 14 days
+- **Accept:** Summary file exists for each of 14 consecutive recorded days; the privacy check finds 0 account numbers
 - **Evidence:** engine/ofsum.py
-- **Next:** Start: engine/ofsum.py and engine/ofpack.py extension
+- **Next:** Open engine/ofsum.py and read its output
 
 ### MICRO-048 Per-trade tick attribution of LIT stops
 - **Key:** `flow_fill_attrib` (other docs and `deps` refer to it as @flow_fill_attrib)
-- **Status:** todo | **Value:** M: explains the 71% never reach +0.5R | **Effort:** 14 h | **Deps:** MICRO-005, SIM-038
+- **Status:** todo | **Value:** M: explains the 71% never reach +0.5R | **Effort:** 14 h | **Deps:** MICRO-005, SIM-036
 - **Purpose:** For each LIT stop-out, what did the tape do in the final minute?
-- **Plan:** (1) Tick window before stop (2) Absorption/continuation labels (3) Link to AUTOPSY
-- **Accept:** Stop-out tape cards for all tick-day losses
+- **Plan:** (1) Take the tick window of the last 60 seconds before each LIT stop on tick days (2) Label it absorption or continuation (3) Link each card to the AUTOPSY item
+- **Accept:** A tape card for every tick-day LIT loss with its label; count by label reported
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Tick window before stop
+- **Next:** List stop-outs on tick days from python tools/lit_losses.py live
 
 ### MICRO-049 Tick-based cost model proposal
 - **Key:** `flow_cost_model` (other docs and `deps` refer to it as @flow_cost_model)
 - **Status:** todo | **Value:** H: every backtest result depends on cost | **Effort:** 14 h | **Deps:** MICRO-013, MICRO-031
 - **Purpose:** Replace the flat 1 tick/side with a time- and vol-dependent cost curve.
-- **Plan:** (1) Fit slippage vs spread/ATR using recorded days (2) Compare to the flat model in engine/costs.py (3) Proposal only; no change to costs in live files
-- **Accept:** Cost curve with out-of-sample error
+- **Plan:** (1) Fit slippage in ticks against spread and ATR from recorded days (2) Compare with the flat 1 tick per side in engine/costs.py (3) Write a proposal only, with no change to live files
+- **Accept:** Cost curve with out-of-sample error under 0.25 tick and the dollar effect on LIT net; proposal text only
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Fit slippage vs spread/ATR using recorded days
+- **Next:** Open engine/costs.py and note the flat cost constants
 
 ### MICRO-050 Order-flow sanity battery
 - **Key:** `flow_sanity` (other docs and `deps` refer to it as @flow_sanity)
 - **Status:** todo | **Value:** H: OF studies leak easily | **Effort:** 11 h | **Deps:** SIM-001
 - **Purpose:** A fixed battery of checks that flags look-ahead and side-label leakage in any OF study.
-- **Plan:** (1) Time-shifted features test (2) Side shuffle test (3) Delta leakage from the same bar (4) Add to research/orderflow/battery_results.json workflow
-- **Accept:** Battery runs in CI-like script on any OF study
+- **Plan:** (1) Implement a time-shifted feature test, a side-shuffle test and a same-bar delta leakage test (2) Run all three on any order-flow study through one script (3) Record results in research/orderflow/battery_results.json
+- **Accept:** Battery runs in under 5 minutes on a study; it fails on a seeded leaky feature in a test
 - **Evidence:** research/orderflow/battery_results.json
-- **Next:** Start: Time-shifted features test
+- **Next:** Open research/orderflow/battery_results.json and read its shape
 
 ### MICRO-051 Tick file schema, dedupe and timezone validation
 - **Key:** `tick_schema` (other docs and `deps` refer to it as @tick_schema)
 - **Status:** todo | **Value:** H: bad ticks make fake order flow | **Effort:** 8 h | **Deps:** MICRO-001
 - **Purpose:** Make every parquet day validate (UTC ns, side values, bid <= ask, monotonic time).
-- **Plan:** (1) engine/tickrec.py ingest checks (2) Validator function (3) Fail loudly
-- **Accept:** Validator passes all recorded days
+- **Plan:** (1) Add ingest checks in engine/tickrec.py for UTC nanosecond time, side values, bid <= ask and monotonic time (2) Write a validator function that returns the failing row (3) Fail loudly on bad days
+- **Accept:** The validator passes all recorded days and fails 4 seeded bad files (unsorted, crossed, wrong side, wrong timezone)
 - **Evidence:** engine/tickrec.py
-- **Next:** Start: engine/tickrec.py ingest checks
+- **Next:** Open engine/tickrec.py and find where a day file is written
 
 ### MICRO-052 LE_TickRec.cs build health
 - **Key:** `tick_nt_health` (other docs and `deps` refer to it as @tick_nt_health)
 - **Status:** todo | **Value:** M: silent non-recording loses days | **Effort:** 6 h | **Deps:** MICRO-001
 - **Purpose:** Confirm the NinjaScript compiled and records after each update.
-- **Plan:** (1) build id proof in engine/tickrec.py (2) Alert only when not compiled (3) F5 line to owner
-- **Accept:** Alert when no rows for 2 sessions
+- **Plan:** (1) Prove the NinjaScript compiled with the build id printed by engine/tickrec.py (2) Alert only when the build is missing (3) Send the F5 reminder line to the owner
+- **Accept:** Alert fires when there are no rows for 2 consecutive sessions in a test; no alert on a weekend
 - **Evidence:** ninjatrader
-- **Next:** Start: build id proof in engine/tickrec.py
+- **Next:** Run python -m engine.tickrec status
 
 ### MICRO-053 Feed outage detection in the tick stream
 - **Key:** `tick_gaps` (other docs and `deps` refer to it as @tick_gaps)
 - **Status:** todo | **Value:** M: data quality | **Effort:** 7 h | **Deps:** MICRO-051
 - **Purpose:** Find gaps (> N seconds without trades in RTH) as outage markers.
-- **Plan:** (1) Gap statistic by minute (2) Threshold (3) Flag in daily summary
-- **Accept:** Outage list per day
+- **Plan:** (1) Compute the longest gap without trades per RTH minute (2) Set the outage threshold from the 99.9th percentile (3) Flag outages in the daily summary
+- **Accept:** Outage list per recorded day; seeded 30-second gap detected
 - **Evidence:** engine/ofsum.py
-- **Next:** Start: Gap statistic by minute
+- **Next:** After tick_features, compute max gap for one day
 
 ### MICRO-054 Information-driven bars (volume, tick, dollar)
 - **Key:** `tick_bars` (other docs and `deps` refer to it as @tick_bars)
 - **Status:** todo | **Value:** M: only possible on tick days | **Effort:** 14 h | **Deps:** MICRO-005
 - **Purpose:** Build alternative bars from ticks and test whether LIT structure is cleaner in them.
-- **Plan:** (1) In new:research/kit/flow.py (2) Bars by volume and ticks (3) LIT replay on them
-- **Accept:** Comparison table
+- **Plan:** (1) Build volume, tick and dollar bars from ticks in new:research/kit/flow.py (2) Run the LIT replay on them (3) Compare structure cleanliness (trades/week, PF) with time bars
+- **Accept:** Comparison table of PF and trades/week by bar type on the tick days; verdict row
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: In new:research/kit/flow.py
+- **Next:** Write the volume-bar builder in new:research/kit/flow.py
 
 ### MICRO-055 Tick-level replay of LIT limit fills
 - **Key:** `tick_replay` (other docs and `deps` refer to it as @tick_replay)
 - **Status:** todo | **Value:** H: central execution assumption | **Effort:** 14 h | **Deps:** MICRO-001
 - **Purpose:** Replay LIT entries on ticks to compare to the 1m-open fill assumption.
-- **Plan:** (1) tools/of_replay_ticks.py as base (2) LIT limits and 1m confirms (3) Fill price difference
-- **Accept:** Distribution of fill difference in ticks
+- **Plan:** (1) Use tools/of_replay_ticks.py as the base (2) Replay the LIT limit and the 1m confirm on ticks (3) Report the fill price difference against the 1m-open assumption
+- **Accept:** Distribution of fill difference in ticks with median and p90 over all tick-day trades
 - **Evidence:** tools/of_replay_ticks.py
-- **Next:** Start: tools/of_replay_ticks.py as base
+- **Next:** Run python tools/of_replay_ticks.py --help
 
-### MICRO-056 Trade-size distribution and retail/institutional proxy
-- **Key:** `tick_sizes` (other docs and `deps` refer to it as @tick_sizes)
-- **Status:** todo | **Value:** L: speculative | **Effort:** 11 h | **Deps:** MICRO-005
-- **Purpose:** Study print size distribution and the engine/lit_retail.py retail idea on ticks.
-- **Plan:** (1) Size histogram by session (2) Small-lot share (3) Outcome by share
-- **Accept:** Verdict row
-- **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Size histogram by session
-
-### MICRO-057 Delta at LIT levels by type
+### MICRO-056 Delta at LIT levels by type
 - **Key:** `flow_level_delta` (other docs and `deps` refer to it as @flow_level_delta)
 - **Status:** todo | **Value:** M: links TIDAL and POSEIDON | **Effort:** 14 h | **Deps:** EDGE-025, MICRO-005
 - **Purpose:** Cumulative delta behaviour at each level type when swept.
-- **Plan:** (1) Join TIDAL types to tick days (2) Delta before/after the extreme (3) Placebo levels
-- **Accept:** Table by level type
+- **Plan:** (1) Join TIDAL level types to tick days (2) Measure delta in the 60 seconds before and after the extreme at each level type (3) Compare with placebo levels
+- **Accept:** Table by level type with n and placebo p-value; verdict row
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Join TIDAL types to tick days
+- **Next:** After tidal_levels exists, join its touch table to one tick day
 
-### MICRO-058 Order-flow scoring compute budget on the PC
-- **Key:** `of_cost` (other docs and `deps` refer to it as @of_cost)
-- **Status:** todo | **Value:** M: the PC is shared with trading | **Effort:** 6 h | **Deps:** none
-- **Purpose:** Nightly OF candidate scoring must stay out of session hours and below a CPU budget.
-- **Plan:** (1) engine/of_cands.py timing (2) Quiet window 9:25-16:10 ET rule exists (3) Report
-- **Accept:** Timing table; zero in-session load
-- **Evidence:** engine/of_cands.py
-- **Next:** Start: engine/of_cands.py timing
-
-### MICRO-059 ATLAS fill replay on ticks
+### MICRO-057 ATLAS fill replay on ticks
 - **Key:** `exec_atlas_replay` (other docs and `deps` refer to it as @exec_atlas_replay)
 - **Status:** todo | **Value:** H: the ledger put ATLAS slippage at ~14 ticks median | **Effort:** 11 h | **Deps:** MICRO-001
 - **Purpose:** Compare ATLAS real fills to the tick tape.
-- **Plan:** (1) tools/atlas_fills.py (2) Ticks around fills (3) Slippage components
-- **Accept:** Slippage components table
+- **Plan:** (1) Run python tools/atlas_fills.py to list ATLAS fills (2) Pull the ticks around each fill (3) Split slippage into spread, queue and latency components
+- **Accept:** Components table in ticks for every ATLAS fill on a tick day
 - **Evidence:** tools/atlas_fills.py
-- **Next:** Start: tools/atlas_fills.py
+- **Next:** Run python tools/atlas_fills.py
 
-### MICRO-060 Stop-run detection in tick time
+### MICRO-058 Stop-run detection in tick time
 - **Key:** `flow_stoprun` (other docs and `deps` refer to it as @flow_stoprun)
 - **Status:** todo | **Value:** M: sweep quality in tick time | **Effort:** 14 h | **Deps:** MICRO-005
 - **Purpose:** Identify stop-run bursts at levels (fast, one-sided, reversing).
-- **Plan:** (1) Burst definition frozen (2) Event study (3) Link to R10
-- **Accept:** Verdict row
+- **Plan:** (1) Freeze a burst definition (fast, one-sided, price at a level, reverses within 2 minutes) (2) Event study of bursts versus placebo times (3) Link with the sweep score R10
+- **Accept:** Verdict row with burst count, placebo p-value and relation to R10
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Burst definition frozen
+- **Next:** Write the burst definition into the PREREG.md
 
-### MICRO-061 MNQ versus NQ tick volume share
-- **Key:** `flow_mnq_nq` (other docs and `deps` refer to it as @flow_mnq_nq)
-- **Status:** todo | **Value:** L: recording choice | **Effort:** 6 h | **Deps:** MICRO-001
-- **Purpose:** How much of NQ flow shows in MNQ ticks and which is better to record.
-- **Plan:** (1) Record both (2) Volume ratio (3) Decide root
-- **Accept:** Ratio by session
-- **Evidence:** engine/tickrec.py
-- **Next:** Start: Record both
-
-### MICRO-062 Delta and volume by half-hour
-- **Key:** `flow_half_hour` (other docs and `deps` refer to it as @flow_half_hour)
-- **Status:** todo | **Value:** M: time structure of flow | **Effort:** 8 h | **Deps:** MICRO-005, EDGE-040
-- **Purpose:** Profile of flow by time of day.
-- **Plan:** (1) Average delta, volume, spread (2) Variation (3) Link to CHRONOS map
-- **Accept:** Profile table
-- **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Average delta, volume, spread
-
-### MICRO-063 Asia and London flow summary
-- **Key:** `flow_overnight` (other docs and `deps` refer to it as @flow_overnight)
-- **Status:** todo | **Value:** M: levels are built overnight | **Effort:** 8 h | **Deps:** MICRO-005
-- **Purpose:** What flow looks like in the sessions LIT uses for levels.
-- **Plan:** (1) Session summaries (2) Compare with NY (3) Level behaviour
-- **Accept:** Session table
-- **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Session summaries
-
-### MICRO-064 Order-flow history backfill via engine/ofbackfill.py
+### MICRO-059 Order-flow history backfill via engine/ofbackfill.py
 - **Key:** `of_backfill` (other docs and `deps` refer to it as @of_backfill)
 - **Status:** todo | **Value:** H: sample size | **Effort:** 11 h | **Deps:** MICRO-003
 - **Purpose:** Use the existing backfill path to increase tick days from NinjaTrader history.
-- **Plan:** (1) engine/ofbackfill.py (2) Months to import (3) Disk check
-- **Accept:** Imported months and day count
+- **Plan:** (1) Use engine/ofbackfill.py to import additional months from NinjaTrader history (2) Check disk after each month with engine/tick_retention.py (3) Record the months in docs/data_catalog.json
+- **Accept:** Imported months and day count in the catalog with sha256; disk use within the stated budget
 - **Evidence:** engine/ofbackfill.py
-- **Next:** Start: engine/ofbackfill.py
+- **Next:** Run python engine/ofbackfill.py --help
 
-### MICRO-065 Depth storage and compression budget
+### MICRO-060 Depth storage and compression budget
 - **Key:** `l2_storage` (other docs and `deps` refer to it as @l2_storage)
 - **Status:** blocked: needs a recorded day to measure | **Value:** M: disk | **Effort:** 4 h | **Deps:** MICRO-036
 - **Purpose:** How many GB per day for top-5 depth and how long we keep it.
-- **Plan:** (1) engine/depthrec.py RAW_KEEP_DAYS (2) Sample bytes (3) Policy
-- **Accept:** GB per day number and a keep policy
+- **Plan:** (1) Read RAW_KEEP_DAYS in engine/depthrec.py (2) Measure bytes of one recorded depth day (3) Write the keep policy
+- **Accept:** GB per day measured and a keep policy with the total GB for 12 months
 - **Evidence:** engine/depthrec.py
-- **Next:** Start: engine/depthrec.py RAW_KEEP_DAYS
+- **Next:** Open engine/depthrec.py and find RAW_KEEP_DAYS
 
-### MICRO-066 Book replay tool
-- **Key:** `l2_replay` (other docs and `deps` refer to it as @l2_replay)
-- **Status:** blocked: needs recorded books | **Value:** M: needed to look at books at all | **Effort:** 17 h | **Deps:** MICRO-037
-- **Purpose:** Replay depth snapshots with price to see pulls and stacks.
-- **Plan:** (1) Reader for data/depth parquet (2) Chart layer (3) Speed
-- **Accept:** Replay of a recorded day
-- **Evidence:** a screenshot at 393x852 and the test or perf result recorded in docs/omega/TEST_RESULTS.md
-- **Next:** Start: Reader for data/depth parquet
-
-## AI: AI / adaptive research (80 objectives, 978 h estimated)
+## AI: AI / adaptive research (75 objectives, 946 h estimated)
 
 ### AI-001 Leakage guard for every model
 - **Key:** `ml_leakage` (other docs and `deps` refer to it as @ml_leakage)
 - **Status:** todo | **Value:** H: the single most common way research lies | **Effort:** 17 h | **Deps:** SIM-001
 - **Purpose:** One function that refuses a feature built from information not known at signal time.
-- **Plan:** (1) Feature timestamps vs signal time (the kit convention: time = when the signal is KNOWN) (2) Time-shift test (shift features +1 bar must change results) (3) Wire into new:research/kit/guard.py and tools/lookahead_audit.py
-- **Accept:** Guard fails a synthetic leaky feature and passes a clean one (test)
+- **Plan:** (1) Write the rule that every feature carries the time it became known and compare it with the signal time (kit convention: time = when the signal is KNOWN) (2) Add the time-shift test: shifting features +1 bar must change results, otherwise the feature is suspect (3) Implement as new:research/kit/guard.py and call it from tools/lookahead_audit.py
+- **Accept:** Guard fails on a synthetic leaky feature and passes a clean one (2 unit tests); tools/lookahead_audit.py exits 0 on all existing studies
 - **Evidence:** new tests/test_research_guard.py
-- **Next:** Start: Feature timestamps vs signal time (the kit convention: time = when the signal is KNOWN)
+- **Next:** Open tools/lookahead_audit.py and read how it detects look-ahead today
 
 ### AI-002 Purged k-fold CV with embargo
 - **Key:** `ml_purged_cv` (other docs and `deps` refer to it as @ml_purged_cv)
 - **Status:** todo | **Value:** H: required by the research integrity standard | **Effort:** 20 h | **Deps:** SIM-001
 - **Purpose:** Library function for purged, embargoed cross validation on overlapping trade labels.
-- **Plan:** (1) Implement purge + embargo (Lopez de Prado style; cite Bailey/Lopez de Prado only for DSR) in new:research/kit/cv.py (2) Tests with overlapping-label synthetic data (3) Use in all AI models below
-- **Accept:** CV leaks nothing on the synthetic overlap test; docs in research/kit/README.md
+- **Plan:** (1) Implement purged k-fold with an embargo of one holding period in new:research/kit/cv.py (2) Test on synthetic overlapping labels that no training label overlaps a test label (3) Document the call in research/kit/README.md and require it in every AI model objective
+- **Accept:** Zero overlapping label pairs between train and test folds on the synthetic test (assert); CV score on a random-label target is 0.5 AUC +- 0.03
 - **Evidence:** new tests/test_research_cv.py
-- **Next:** Start: Implement purge + embargo (Lopez de Prado style; cite Bailey/Lopez de Prado only for DSR) in new:research/kit/cv.py
+- **Next:** Create new:research/kit/cv.py with the purge function and its overlap test first
 
 ### AI-003 Walk-forward harness
 - **Key:** `ml_walkforward` (other docs and `deps` refer to it as @ml_walkforward)
 - **Status:** todo | **Value:** H: only honest way to estimate a model's live behaviour | **Effort:** 20 h | **Deps:** AI-002
 - **Purpose:** Expanding-window walk-forward with a fixed protocol and logging of every refit.
-- **Plan:** (1) new:research/kit/walkforward.py (2) Refit schedule monthly (3) Log refit dates and params to experiments.jsonl (4) Compare to tools/lit_walkforward.py
-- **Accept:** Harness reproduces lit_walkforward numbers within rounding on LIT
+- **Plan:** (1) Create new:research/kit/walkforward.py with an expanding window and a monthly refit schedule (2) Log refit dates and parameters to research/registry/experiments.jsonl (3) Reproduce tools/lit_walkforward.py output on LIT as the acceptance test
+- **Accept:** Harness reproduces the tools/lit_walkforward.py numbers within rounding on LIT (max difference < 0.01 R)
 - **Evidence:** tools/lit_walkforward.py
-- **Next:** Start: new:research/kit/walkforward.py
+- **Next:** Run python tools/lit_walkforward.py and save its output as the target
 
 ### AI-004 Label library (triple barrier on our stop/target)
 - **Key:** `ml_labels` (other docs and `deps` refer to it as @ml_labels)
 - **Status:** todo | **Value:** M: labels decide what a model learns | **Effort:** 14 h | **Deps:** SIM-001
 - **Purpose:** Labels that match what the bot actually does: first of stop, target, time.
-- **Plan:** (1) Barrier labels from sim.simulate outputs (2) Meta label wrapper (3) Sample weights by uniqueness
-- **Accept:** Labels reproduce the live-replay trade R exactly on LIT
+- **Plan:** (1) Build barrier labels (first of stop, target or time) from the research/kit/sim.py simulate outputs (2) Add a meta-label wrapper that attaches the label to each signal (3) Add sample weights by label uniqueness
+- **Accept:** Labels reproduce the live-replay trade R exactly on LIT (max difference 0.00 R over all trades)
 - **Evidence:** research/kit/sim.py
-- **Next:** Start: Barrier labels from sim.simulate outputs
+- **Next:** Open research/kit/sim.py and read the simulate return fields
 
 ### AI-005 Daily and trade feature store
 - **Key:** `ml_features` (other docs and `deps` refer to it as @ml_features)
 - **Status:** todo | **Value:** H: ends feature re-implementation | **Effort:** 28 h | **Deps:** AI-001
 - **Purpose:** A versioned table of pre-trade features, so every study and model uses the same numbers.
-- **Plan:** (1) Define ~40 features (levels, vol, time, news, ES, VIX, gamma) (2) Build daily parquet with a feature hash (3) Doc new:docs/omega/FEATURE_STORE.md
-- **Accept:** Store builds for 2021-26 with a hash; leakage guard passes
+- **Plan:** (1) Define about 40 pre-trade features (levels, volatility, time, news, ES, VIX, gamma) in new:docs/omega/FEATURE_STORE.md with the time each is known (2) Build a daily parquet with a feature hash (3) Run the leakage guard over all of them
+- **Accept:** Store builds for 2021-26 with a hash that changes when a definition changes; guard passes for all 40 features
 - **Evidence:** research/kit/bars.py
-- **Next:** Start: Define ~40 features (levels, vol, time, news, ES, VIX, gamma)
+- **Next:** Write the feature table (name, formula, known-at time) in new:docs/omega/FEATURE_STORE.md
 
 ### AI-006 Model interpretation kit
 - **Key:** `ml_interpret` (other docs and `deps` refer to it as @ml_interpret)
 - **Status:** todo | **Value:** M: the owner can only trust what he can follow | **Effort:** 11 h | **Deps:** AI-005
 - **Purpose:** Permutation importance and partial dependence for every candidate model.
-- **Plan:** (1) Permutation importance on out-of-fold (2) PDP for the top 5 (3) Simple-language summary for the owner
-- **Accept:** Report format with plain-words section
+- **Plan:** (1) Compute permutation importance on out-of-fold predictions for each candidate model (2) Make partial-dependence data for the top 5 features (3) Write a plain-words paragraph (no jargon) for the owner
+- **Accept:** Every registry model has an importance table and a paragraph of at most 5 sentences; the top feature is checked against the leakage guard
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Permutation importance on out-of-fold
+- **Next:** After ml_purged_cv exists, write the permutation importance function in new:research/kit/interpret.py
 
 ### AI-007 Small-data methods (shrinkage and priors)
 - **Key:** `ml_shrink` (other docs and `deps` refer to it as @ml_shrink)
 - **Status:** todo | **Value:** H: n is tiny, shrinkage is the right default | **Effort:** 17 h | **Deps:** SIM-001
 - **Purpose:** Use Bayesian shrinkage because we have ~100 trades per half.
-- **Plan:** (1) Hierarchical shrinkage for cell effects (2) Compare with raw cell means (3) Extend research/kit/bayes.py
-- **Accept:** Shrinkage estimator beats raw means in a held-out cell prediction
+- **Plan:** (1) Extend research/kit/bayes.py with hierarchical shrinkage for cell effects (for example weekday x VIX band) (2) Compare shrunk estimates with raw cell means on a held-out half (3) Report the mean squared error of both
+- **Accept:** Shrunk estimates reduce held-out squared error by >= 10% versus raw means on 20 cells, or the method is dropped
 - **Evidence:** research/kit/bayes.py
-- **Next:** Start: Hierarchical shrinkage for cell effects
+- **Next:** Open research/kit/bayes.py and read the existing posterior function
 
 ### AI-008 MAE prediction model
 - **Key:** `r26` (other docs and `deps` refer to it as @r26)
 - **Status:** todo | **Value:** M: could size down predicted-bad trades | **Effort:** 22 h | **Deps:** AI-005, AI-004, AI-003 | **Program:** R26
 - **Purpose:** Predict first-15-minute adverse excursion pre-trade (R26).
-- **Plan:** (1) Labels from live replay (2) Gradient model with purged CV (3) Baseline: stop distance (4) Calibrate via ORACLE
-- **Accept:** OOF AUC/R2 above baseline outside block-bootstrap noise or REJECTED
+- **Plan:** (1) Build labels (first-15-minute adverse excursion in R) from the live replay (2) Fit a gradient model with purged CV and compare with the baseline of stop distance alone (3) Calibrate the output with the ORACLE library
+- **Accept:** Out-of-fold R2 above the stop-distance baseline outside block-bootstrap noise in both 2026 halves, or REJECTED
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Labels from live replay
+- **Next:** After ml_labels, extract MAE per trade from tools/lit_losses.py live output
 
 ### AI-009 MFE prediction and target selection
 - **Key:** `r27` (other docs and `deps` refer to it as @r27)
 - **Status:** todo | **Value:** M: tied to R25 | **Effort:** 22 h | **Deps:** AI-005, AI-004, AI-003 | **Program:** R27
 - **Purpose:** Predict reach of 3R/8R pre-trade and pick target policy (R27).
-- **Plan:** (1) Labels P(3R), P(8R) (2) Policy simulator (3) Compare to single-target baseline net $
-- **Accept:** Policy net $ above baseline in both halves or REJECTED
+- **Plan:** (1) Build labels P(reach 3R) and P(reach 8R) from the live replay (2) Simulate target policies (single, VIX band, probability-scaled) (3) Compare net $ with the single banked 8R target
+- **Accept:** A policy beats the single-target baseline in net $ in both 2026 halves with eval pass speed not worse, or REJECTED
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Labels P(3R), P(8R)
+- **Next:** After ml_labels, compute MFE per trade and the share reaching 3R and 8R
 
 ### AI-010 Abstention model (reject option)
 - **Key:** `r29` (other docs and `deps` refer to it as @r29)
 - **Status:** todo | **Value:** H: trade less, lose less, the owner's constraint is 2-4 a week | **Effort:** 25 h | **Deps:** AI-042, AI-036 | **Program:** R29
 - **Purpose:** A model whose answer includes 'do not trade' (R29).
-- **Plan:** (1) Uncertainty from ensemble spread (2) Coverage vs net $ curve (3) Compare to prior LIT filters (4) Owner-readable one-line rule
-- **Accept:** Net $ per available day above baseline at >= 2 trades/week in H2 and 2021-25
+- **Plan:** (1) Use ensemble spread as the uncertainty of the win probability (needs janus_ens) (2) Draw the coverage versus net $ curve on H1 and fix the abstention threshold (3) Compare with the earlier LIT filters in docs/TESTED_AND_REJECTED.md and write a one-line rule the owner can read
+- **Accept:** Net $ per available day above the baseline at >= 2 trades/week on 2026 Jul-Dec 4 and 2021-25 with the H1 threshold unchanged, or REJECTED
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Uncertainty from ensemble spread
+- **Next:** Open docs/TESTED_AND_REJECTED.md and list the LIT filters this must beat
 
 ### AI-011 Regime transition warning
 - **Key:** `r30` (other docs and `deps` refer to it as @r30)
 - **Status:** todo | **Value:** M: warnings are only useful if early | **Effort:** 22 h | **Deps:** AI-020 | **Program:** R30
 - **Purpose:** Warn before trend/rotation/shock changes (R30).
-- **Plan:** (1) HMM + change-point on daily features (2) Lead time and false alarms (3) Placebo dates
-- **Accept:** Lead time beats placebo; alarms <= 6/month or REJECTED
+- **Plan:** (1) Fit an HMM and a change-point detector to daily features (range, trend efficiency, VIX change) (2) Measure lead time before regime changes and false alarms per month (3) Compare with placebo dates
+- **Accept:** Lead time beats placebo dates (p < 0.05) with <= 6 alarms per month, or REJECTED
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: HMM + change-point on daily features
+- **Next:** After morph_labels, list the regime change dates to be detected
 
 ### AI-012 Memory decay and optimal half-life
 - **Key:** `r38` (other docs and `deps` refer to it as @r38)
 - **Status:** todo | **Value:** M: how fast to forget | **Effort:** 14 h | **Deps:** SIM-001 | **Program:** R38
 - **Purpose:** Find the weighting half-life for expectancy forecasts (R38).
-- **Plan:** (1) Exp-weighted estimators 1/3/6/12 months (2) Expanding-window forecast error (3) Compare to equal weight
-- **Accept:** Best half-life with CI or equal weight kept
+- **Plan:** (1) Compute exponentially weighted expectancy forecasts with half-lives of 1, 3, 6 and 12 months (2) Score the forecast error out-of-sample with an expanding window (3) Compare with equal weighting
+- **Accept:** Best half-life with a bootstrap CI on error, or equal weighting is kept; table of 4 half-lives x 3 periods
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Exp-weighted estimators 1/3/6/12 months
+- **Next:** Take monthly LIT net R from python tools/lit_losses.py live
 
 ### AI-013 Unknown-state detector
 - **Key:** `r40` (other docs and `deps` refer to it as @r40)
 - **Status:** todo | **Value:** H: the owner's worst case is a market the bots never saw | **Effort:** 20 h | **Deps:** AI-005 | **Program:** R40
 - **Purpose:** Flag days unlike anything in 2021-26 (R40), the base of SENTINEL.
-- **Plan:** (1) Features from the store (2) Isolation forest + Mahalanobis (3) LIT/ATLAS outcome on flagged vs unflagged days (4) Flag rate < 10%
-- **Accept:** Flagged days worse than unflagged with CI or REJECTED
+- **Plan:** (1) Build features from the feature store and fit an isolation forest and a Mahalanobis distance (2) Compare LIT and ATLAS outcomes on flagged days with unflagged days (3) Keep the flag rate under 10% of days
+- **Accept:** Flagged days have worse net R than unflagged with a CI excluding 0 at a flag rate under 10%, or REJECTED
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Features from the store
+- **Next:** After ml_features, compute the Mahalanobis distance for the last 60 days
 
 ### AI-014 HELIX genome for rule parameters
 - **Key:** `helix_genome` (other docs and `deps` refer to it as @helix_genome)
 - **Status:** todo | **Value:** M: automates search the right way (structured) | **Effort:** 20 h | **Deps:** SIM-001
 - **Purpose:** Encode LIT-like rules as genomes (levels used, thresholds, windows, stop and target rule).
-- **Plan:** (1) Grammar of allowed rules from engine/lit.py parameters (2) Genome to config JSON (no code generation) (3) Valid-genome tests
-- **Accept:** Genome round-trips to a lit-compatible config and runs in sim
+- **Plan:** (1) Write the grammar of allowed rule parameters from engine/lit.py (levels used, thresholds, windows, stop and target rule) (2) Encode a genome as a config JSON without generating code (3) Test that every valid genome runs in sim and every invalid one is rejected
+- **Accept:** The live LIT config round-trips through genome and back with 0 differences; 100 random valid genomes run in sim without error
 - **Evidence:** engine/lit.py
-- **Next:** Start: Grammar of allowed rules from engine/lit.py parameters
+- **Next:** Open engine/lit.py and list the tunable parameters
 
 ### AI-015 HELIX fitness with overfit penalty
 - **Key:** `helix_fitness` (other docs and `deps` refer to it as @helix_fitness)
 - **Status:** todo | **Value:** H: otherwise genetics is a p-hacking machine | **Effort:** 14 h | **Deps:** AI-014
 - **Purpose:** Fitness = net $ on H1 minus a deflated-Sharpe penalty for the number of genomes tried.
-- **Plan:** (1) Use research/kit/stats.py deflated_sharpe (2) Count every genome toward n_variants (3) Never touch H2 or 2021-25 in the search
-- **Accept:** Fitness uses the honest count; test shows penalty grows with population size
+- **Plan:** (1) Define fitness as net $ on 2026 Jan-Jun minus a deflated-Sharpe penalty from research/kit/stats.py deflated_sharpe (2) Count every genome toward n_variants (3) Never read Jul-Dec 4 or 2021-25 inside the search
+- **Accept:** Test: with 10x more genomes the penalty rises monotonically; a grep proves the search code never loads the holdout dates
 - **Evidence:** research/kit/stats.py
-- **Next:** Start: Use research/kit/stats.py deflated_sharpe
+- **Next:** Open research/kit/stats.py and find deflated_sharpe
 
 ### AI-016 HELIX island populations and novelty
 - **Key:** `helix_islands` (other docs and `deps` refer to it as @helix_islands)
 - **Status:** todo | **Value:** M: diversity | **Effort:** 17 h | **Deps:** AI-015
 - **Purpose:** Several isolated populations plus a novelty bonus to avoid converging on one fit.
-- **Plan:** (1) Island model (2) Novelty by trade-set distance (3) Cap compute per night
-- **Accept:** Run completes inside the compute cap and logs lineage
+- **Plan:** (1) Run 4 isolated populations with migration every 5 generations (2) Add a novelty bonus from the distance between trade sets (3) Cap compute per night and log it
+- **Accept:** A 20-generation run finishes inside the compute cap and logs the lineage; novelty keeps >= 3 distinct clusters of genomes at the end
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Island model
+- **Next:** After helix_genome, write the island loop in new:research/helix/islands.py
 
 ### AI-017 HELIX lineage and registry
 - **Key:** `helix_lineage` (other docs and `deps` refer to it as @helix_lineage)
 - **Status:** todo | **Value:** M: auditability | **Effort:** 8 h | **Deps:** AI-016
 - **Purpose:** Every genome that mattered gets a registry row with parents.
-- **Plan:** (1) Schema in research/registry/SCHEMA.md (2) Lineage graph (3) Dead-end pruning
-- **Accept:** Lineage table reproduces any survivor from seed
+- **Plan:** (1) Add genome parents and the generation to the registry schema in research/registry/SCHEMA.md (2) Build the lineage graph from the rows (3) Prune dead-end branches after 5 generations
+- **Accept:** Any survivor can be reproduced from its seed and lineage: re-running gives identical trades (diff = 0)
 - **Evidence:** research/registry/SCHEMA.md
-- **Next:** Start: Schema in research/registry/SCHEMA.md
+- **Next:** Open research/registry/SCHEMA.md and add the parent field
 
 ### AI-018 HELIX untouched-holdout discipline
 - **Key:** `helix_holdout` (other docs and `deps` refer to it as @helix_holdout)
 - **Status:** todo | **Value:** H: protocol requirement | **Effort:** 6 h | **Deps:** AI-015
 - **Purpose:** A sealed holdout: dates the search never sees until a single final look.
-- **Plan:** (1) Seal 2026 Jul-Dec 4 and 2021-25 per CLAUDE.md protocol (2) One look per candidate (3) Log looks
-- **Accept:** Looks logged; zero holdout reads during search (test)
+- **Plan:** (1) Seal 2026 Jul-Dec 4 and 2021-25 as the holdout per the CLAUDE.md protocol (2) Allow one look per candidate and log every look (3) Add a test that fails if the search reads sealed dates
+- **Accept:** Looks logged per candidate (max 1); the test finds 0 holdout reads during a full search run
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Seal 2026 Jul-Dec 4 and 2021-25 per CLAUDE.md protocol
+- **Next:** Open CLAUDE.md and copy the strategy-change protocol into the helix PREREG.md
 
 ### AI-019 HELIX first run: LIT-neighbour search
 - **Key:** `helix_run1` (other docs and `deps` refer to it as @helix_run1)
 - **Status:** todo | **Value:** M: expected result: nothing survives (50+ prior hunts) | **Effort:** 17 h | **Deps:** AI-018, AI-017 | **Program:** HELIX
 - **Purpose:** Run a bounded search around the live LIT config and report whether anything survives.
-- **Plan:** (1) Population 60, 20 generations (2) pre-registered before the first run (spec committed first), picked on 2026 Jan-Jun, checked on Jul-Dec 4 and 2021-25 where the data exist, costs in (1 tick per fill + $1.90 per MNQ round turn) (3) Holm/DSR with all genomes counted
-- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason or REJECTED family row
+- **Plan:** (1) Run population 60 for 20 generations around the live LIT config, pre-registered before the first run (2) Count all 1,200 genomes in the variant count (3) Apply Holm and the deflated Sharpe to the best
+- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason for any genome with the honest variant count of 1,200 or more, or a REJECTED row stating nothing survived
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Population 60, 20 generations
+- **Next:** Commit the PREREG.md for new:research/handoff/2026-12-09/helix_run1/ first
 
 ### AI-020 MORPHEUS regime ground-truth labels
 - **Key:** `morph_labels` (other docs and `deps` refer to it as @morph_labels)
 - **Status:** todo | **Value:** H: no regime model is testable without labels | **Effort:** 14 h | **Deps:** AI-005 | **Program:** MORPHEUS
 - **Purpose:** A labelled history of trend / rotation / shock days to evaluate any regime model.
-- **Plan:** (1) Labels from realized range, trend efficiency, VIX change (2) Fix thresholds before modelling (3) Store with the feature hash
-- **Accept:** Label file for 2021-26 with class counts and a definition doc
+- **Plan:** (1) Define trend, rotation and shock days from realized range, trend efficiency and VIX change with thresholds fixed before modelling (2) Label every trading day of 2021-26 and print the class counts to check no class is under 10% (3) Store labels with the feature hash
+- **Accept:** Label file for 2021-26 with class counts (each class >= 10% of days) and a definition document
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Labels from realized range, trend efficiency, VIX change
+- **Next:** Write the three definitions with numeric thresholds in new:docs/omega/REGIME_LABELS.md
 
 ### AI-021 MORPHEUS HMM regimes
 - **Key:** `morph_hmm` (other docs and `deps` refer to it as @morph_hmm)
 - **Status:** todo | **Value:** M: baseline model | **Effort:** 17 h | **Deps:** AI-020 | **Program:** MORPHEUS
 - **Purpose:** Fit a hidden Markov model and compare to labels.
-- **Plan:** (1) 3-state Gaussian HMM (numpy/sklearn if present) (2) Agreement with labels (3) Persistence times
-- **Accept:** Agreement table and persistence stats
+- **Plan:** (1) Fit a 3-state Gaussian HMM on daily features (numpy, sklearn if present) (2) Compare states with the morph_labels classes by confusion matrix (3) Measure persistence times per state
+- **Accept:** Agreement (accuracy against labels) and mean persistence per state reported; HMM kept only if accuracy > 60% and persistence >= 2 days
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: 3-state Gaussian HMM (numpy/sklearn if present)
+- **Next:** After morph_labels, fit the HMM on 2021-25 only
 
 ### AI-022 MORPHEUS regime-conditional LIT/ATLAS performance
 - **Key:** `morph_perf` (other docs and `deps` refer to it as @morph_perf)
 - **Status:** todo | **Value:** H: shows which regimes pay | **Effort:** 11 h | **Deps:** AI-020 | **Program:** MORPHEUS
 - **Purpose:** Table of LIT/ATLAS net R by regime.
-- **Plan:** (1) Join trades to labels (2) Net R and DD by regime (3) Link to the VIX-regime table
-- **Accept:** 4-period table
+- **Plan:** (1) Join LIT and ATLAS trades to the regime labels (2) Compute net R and max drawdown per regime for 4 periods (3) Link to the VIX regime table from lit_vol_regime
+- **Accept:** 4-period table by regime with n; a regime flagged only if the same sign in both 2026 halves
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Join trades to labels
+- **Next:** After morph_labels, join the labels to python tools/lit_losses.py live output
 
 ### AI-023 MORPHEUS recheck of the 12-02 intermarket brain
 - **Key:** `morph_intermarket` (other docs and `deps` refer to it as @morph_intermarket)
 - **Status:** todo | **Value:** M: prior result negative, needs honest second look | **Effort:** 14 h | **Deps:** AI-020 | **Program:** MORPHEUS
 - **Purpose:** The 12-02 regime brain lost to always-rotation (52% vs 56%); retest with better labels.
-- **Plan:** (1) Read research/intermarket-2026-12-02/RESULT.md (2) Re-run features with the new labels (3) Verdict
-- **Accept:** Verdict row vs always-rotation baseline
+- **Plan:** (1) Read research/intermarket-2026-12-02/RESULT.md (the regime brain lost to always-rotation, 52% versus 56%) (2) Re-run its features with the new labels (3) Compare with the always-rotation baseline
+- **Accept:** Accuracy of the new labels versus 56% always-rotation with a CI; kept only if it beats the baseline by more than the CI
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Read research/intermarket-2026-12-02/RESULT.md
+- **Next:** Open research/intermarket-2026-12-02/RESULT.md
 
 ### AI-024 MORPHEUS live regime card (display only)
 - **Key:** `morph_live` (other docs and `deps` refer to it as @morph_live)
 - **Status:** todo | **Value:** L: display | **Effort:** 8 h | **Deps:** AI-021 | **Program:** MORPHEUS
 - **Purpose:** Show the current regime and its confidence in the cockpit.
-- **Plan:** (1) JSON from the nightly job (2) Read-only (3) Card spec for the lead
-- **Accept:** Nightly file + card spec
+- **Plan:** (1) Write the nightly regime and its confidence to a JSON file from the nightly job (2) Keep it read-only with no order effect (3) Write the card spec for the lead
+- **Accept:** Nightly file exists for 14 consecutive days; the spec lists fields and states (stale, no model); grep finds no import of it in engine/live.py
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: JSON from the nightly job
+- **Next:** Open engine/learn_loop.py and see where nightly jobs are registered
 
 ### AI-025 ECHO analog retrieval (k nearest days)
 - **Key:** `echo_knn` (other docs and `deps` refer to it as @echo_knn)
 - **Status:** todo | **Value:** M: intuitive for the owner | **Effort:** 17 h | **Deps:** AI-005 | **Program:** ECHO
 - **Purpose:** Find past days most similar to today in structure and context.
-- **Plan:** (1) Feature vectors from the store (2) Distance metric choice (3) kNN with time-decay (4) Outcome distribution of analogs
-- **Accept:** Retrieval returns analogs with outcome distribution for any date
+- **Plan:** (1) Build day feature vectors from the feature store (2) Use a standardized Euclidean distance with time-decay weights (3) Return the 5 closest days and the distribution of their outcomes
+- **Accept:** For any date the function returns 5 analogs and the outcome distribution in < 1 s; analogs never include dates after the query date (test)
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Feature vectors from the store
+- **Next:** After ml_features, write the kNN function in new:research/handoff/2026-12-09/echo_knn/knn.py
 
 ### AI-026 ECHO analog quality test
 - **Key:** `echo_quality` (other docs and `deps` refer to it as @echo_quality)
 - **Status:** todo | **Value:** H: otherwise it is storytelling | **Effort:** 11 h | **Deps:** AI-025 | **Program:** ECHO
 - **Purpose:** Do analogs predict better than random days?
-- **Plan:** (1) Prediction of next-session range and direction (2) Compare to random-draw null (3) Block bootstrap
-- **Accept:** Skill score with CI or REJECTED
+- **Plan:** (1) Predict next-session range and direction from the analogs on 2026 Jan-Jun (2) Compare with a random-draw null of 1,000 draws (3) Use a 5-day block bootstrap for the CI
+- **Accept:** Skill score above the null with a CI excluding 0 in both 2026 halves, or REJECTED
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Prediction of next-session range and direction
+- **Next:** After echo_knn, score range predictions on the first 60 days
 
 ### AI-027 ECHO metric learning vs hand features
 - **Key:** `echo_metric` (other docs and `deps` refer to it as @echo_metric)
 - **Status:** todo | **Value:** L: second-order | **Effort:** 11 h | **Deps:** AI-026 | **Program:** ECHO
 - **Purpose:** Check if a learned metric beats Euclidean on the feature set.
-- **Plan:** (1) Large-margin or simple linear metric (2) Same test as echo_quality
-- **Accept:** Comparison table
+- **Plan:** (1) Fit a simple linear metric (weights per feature) by minimizing neighbor outcome error on 2021-25 (2) Evaluate with the echo_quality test on 2026 (3) Compare with the plain Euclidean distance
+- **Accept:** Learned metric beats Euclidean skill by a margin outside the bootstrap CI in 2026 H1 and H2, else Euclidean is kept
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Large-margin or simple linear metric
+- **Next:** After echo_quality, add the learned weights as a second distance
 
 ### AI-028 ECHO 'days like today' card
 - **Key:** `echo_card` (other docs and `deps` refer to it as @echo_card)
 - **Status:** todo | **Value:** M: UI value only if skill is real | **Effort:** 8 h | **Deps:** AI-026 | **Program:** ECHO
 - **Purpose:** A card with the 5 closest days and what happened next.
-- **Plan:** (1) Static JSON for the site (2) Honest caveats text (3) No claim beyond skill score
-- **Accept:** Card renders; hidden if skill score fails
+- **Plan:** (1) Write a static JSON of the 5 closest days with outcomes for the site (2) Add the honest caveat text and the skill score (3) Hide the card if echo_quality is not passed
+- **Accept:** Card renders from the JSON; with a failing skill score the card is hidden (test); no wording promises results
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Static JSON for the site
+- **Next:** After echo_quality passes, write the JSON producer in new:tools/omega/echo_card.py
 
 ### AI-029 PROMETHEUS brain audit
 - **Key:** `prom_audit` (other docs and `deps` refer to it as @prom_audit)
 - **Status:** todo | **Value:** H: the brain is a pile of modules, one map needed | **Effort:** 11 h | **Deps:** none | **Program:** PROMETHEUS
 - **Purpose:** Inventory what engine/brain.py, brain_feed.py, wsbrain.py and mind.py actually compute and who consumes it.
-- **Plan:** (1) Read engine/brain.py, engine/brain_feed.py, engine/wsbrain.py, engine/mind.py (2) Map outputs to site pages (3) Tag live-vs-display (tools/module_tags.json)
-- **Accept:** One table of brain outputs and consumers
+- **Plan:** (1) Read engine/brain.py, brain_feed.py, wsbrain.py and mind.py and list every output they compute (2) Map each output to the site pages that read it (3) Tag live versus display in tools/module_tags.json
+- **Accept:** One table: output, producer file, consumer pages, live-or-display tag; 0 outputs without a consumer or marked unused
 - **Evidence:** docs/ENGINE_MAP.md
-- **Next:** Start: Read engine/brain.py, engine/brain_feed.py, engine/wsbrain.py, engine/mind.py
+- **Next:** Run python tools/module_map.py and find the brain modules
 
 ### AI-030 PROMETHEUS model registry service
 - **Key:** `prom_registry` (other docs and `deps` refer to it as @prom_registry)
 - **Status:** todo | **Value:** H: no model currently has a record | **Effort:** 14 h | **Deps:** AI-029 | **Program:** PROMETHEUS
 - **Purpose:** A tiny registry of every model, its data hash, metrics and status.
-- **Plan:** (1) Schema in docs/omega/MODEL_REGISTRY.md (2) new:research/registry/models.jsonl (3) Check tool new:tools/omega/model_check.py
-- **Accept:** Registry file with the existing models filled in
+- **Plan:** (1) Define the registry columns (id, data hash, period, metrics, status) in docs/omega/MODEL_REGISTRY.md (2) Create new:research/registry/models.jsonl and fill the existing models (3) Write the check tool new:tools/omega/model_check.py that fails on a missing hash
+- **Accept:** Registry holds every existing model (at least 6) with data hash and metrics; model_check.py exits 0 and fails on a seeded row without a hash
 - **Evidence:** docs/omega/MODEL_REGISTRY.md
-- **Next:** Start: Schema in docs/omega/MODEL_REGISTRY.md
+- **Next:** Open docs/omega/MODEL_REGISTRY.md and read the schema
 
 ### AI-031 PROMETHEUS Market Brain labels pre-registered test
 - **Key:** `prom_labels` (other docs and `deps` refer to it as @prom_labels)
 - **Status:** blocked: needs wsbrain data days (order book + Wall Street pack, owner setup 12-07) | **Value:** M: pre-registered | **Effort:** 11 h | **Deps:** MICRO-036 | **Program:** PROMETHEUS
 - **Purpose:** Run the 12-07 pre-registered labels (rates, dollar, risk-off, small caps, thin book) when data exist.
-- **Plan:** (1) research/handoff/2026-12-07/wsbrain/PREREG.md (2) Run after tick/book days exist (3) Verdict
-- **Accept:** Verdict row
+- **Plan:** (1) Read research/handoff/2026-12-07/wsbrain/PREREG.md and freeze the labels (rates, dollar, risk-off, small caps, thin book) (2) Run only after tick and book days exist (3) Write a verdict row per label with the number of days of data behind it
+- **Accept:** Verdict row per label with n days; blocked until the needed data exist
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: research/handoff/2026-12-07/wsbrain/PREREG.md
+- **Next:** Open research/handoff/2026-12-07/wsbrain/PREREG.md
 
 ### AI-032 PROMETHEUS xray explanations
 - **Key:** `prom_xray` (other docs and `deps` refer to it as @prom_xray)
 - **Status:** todo | **Value:** M: owner trust | **Effort:** 11 h | **Deps:** AI-029 | **Program:** PROMETHEUS
 - **Purpose:** Make every brain output carry a one-sentence reason.
-- **Plan:** (1) engine/brain_xray.py outputs (2) Reason-code standard (3) Show in cockpit
-- **Accept:** Every brain card has a reason string
+- **Plan:** (1) Read the outputs of engine/brain_xray.py (2) Define a reason-code standard (code, one sentence, inputs) (3) Show the sentence in the cockpit brain card
+- **Accept:** Every brain card has a reason string of <= 140 characters; a test fails on any card without one
 - **Evidence:** engine/brain_xray.py
-- **Next:** Start: engine/brain_xray.py outputs
+- **Next:** Open engine/brain_xray.py and list its output fields
 
 ### AI-033 PROMETHEUS latency and cost budget
 - **Key:** `prom_latency` (other docs and `deps` refer to it as @prom_latency)
 - **Status:** todo | **Value:** M: PC is slow shared machine | **Effort:** 8 h | **Deps:** AI-029 | **Program:** PROMETHEUS
 - **Purpose:** Measure brain compute time and keep it off the trade path.
-- **Plan:** (1) Time every brain job on the PC and cloud (2) Budget per job (3) Alarm in tools/pc_doctor.py
-- **Accept:** Per-job time table; none on the live path
+- **Plan:** (1) Time every brain job on the PC and in the cloud (2) Set a budget per job and an alarm in tools/pc_doctor.py (3) Verify no brain job runs on the live trade path
+- **Accept:** Per-job time table (p50, p95); no job over its budget; grep confirms engine/live.py imports no brain module
 - **Evidence:** tools/pc_doctor.py
-- **Next:** Start: Time every brain job on the PC and cloud
+- **Next:** Open tools/pc_doctor.py and see how checks are added
 
 ### AI-034 PROMETHEUS feed freshness
 - **Key:** `prom_feed` (other docs and `deps` refer to it as @prom_feed)
 - **Status:** todo | **Value:** M: stale brain looks current | **Effort:** 6 h | **Deps:** AI-029 | **Program:** PROMETHEUS
 - **Purpose:** Brain feed age appears in the freshness SLA.
-- **Plan:** (1) Check engine/brain_feed.py output files in tools/freshness.py SLA table (2) Add missing rows (3) Test
-- **Accept:** SLA rows for every brain file
+- **Plan:** (1) List the output files of engine/brain_feed.py (2) Compare with the SLA table in tools/freshness.py and add the missing rows (3) Add a test listing each file and its SLA
+- **Accept:** Every brain output file has an SLA row; python tools/freshness.py --check lists all of them
 - **Evidence:** tools/freshness.py
-- **Next:** Start: Check engine/brain_feed.py output files in tools/freshness.py SLA table
+- **Next:** Run python tools/freshness.py --check
 
 ### AI-035 PROMETHEUS safety contract
 - **Key:** `prom_safety` (other docs and `deps` refer to it as @prom_safety)
 - **Status:** todo | **Value:** H: the brain must never become a hidden live input | **Effort:** 6 h | **Deps:** AI-029 | **Program:** PROMETHEUS
 - **Purpose:** A written, tested rule: no brain output can change an order.
-- **Plan:** (1) Static check that live modules never import brain modules (tools/module_map.py closure) (2) Test (3) Add to production boundaries
-- **Accept:** Test fails if a live-tagged module imports brain code
+- **Plan:** (1) Write a static check that no live-tagged module imports a brain module, using the closure in tools/module_map.py (2) Add it as a test (3) Add the rule to docs/omega/PRODUCTION_BOUNDARIES.md
+- **Accept:** The test fails when a live-tagged module imports brain code (seeded test) and passes on the repo today
 - **Evidence:** tools/module_map.py
-- **Next:** Start: Static check that live modules never import brain modules (tools/module_map.py closure)
+- **Next:** Open tools/module_map.py and find the tag closure function
 
 ### AI-036 ORACLE calibration library
 - **Key:** `oracle_cal` (other docs and `deps` refer to it as @oracle_cal)
 - **Status:** todo | **Value:** H: probabilities are only useful if calibrated | **Effort:** 14 h | **Deps:** AI-002 | **Program:** ORACLE
 - **Purpose:** Platt/isotonic calibration and reliability metrics for any P(win) model.
-- **Plan:** (1) new:research/kit/calib.py (2) Brier, log loss, ECE (3) Reliability plot data (4) Tests on synthetic miscalibration
-- **Accept:** Library detects and fixes synthetic overconfidence
+- **Plan:** (1) Write new:research/kit/calib.py with Platt scaling, isotonic regression, Brier score, log loss and expected calibration error (2) Output reliability-plot data (10 bins of predicted versus observed frequency) as JSON for the cockpit (3) Test on synthetic over- and under-confident models
+- **Accept:** On synthetic miscalibration ECE drops by >= 70% after calibration; the library has 4 unit tests
 - **Evidence:** new tests/test_research_calib.py
-- **Next:** Start: new:research/kit/calib.py
+- **Next:** Create new:research/kit/calib.py with the Brier and ECE functions first
 
 ### AI-037 ORACLE calibration of the edge tracker
 - **Key:** `oracle_edge` (other docs and `deps` refer to it as @oracle_edge)
 - **Status:** todo | **Value:** H: existing tracker output is shown to the owner | **Effort:** 11 h | **Deps:** AI-036 | **Program:** ORACLE
 - **Purpose:** Check that research/kit/bayes.py P(edge > 0) is calibrated against forward results.
-- **Plan:** (1) Simulate known-edge/no-edge streams (2) Coverage of posterior intervals (3) Compare to decay.py alarms
-- **Accept:** Coverage near nominal; document limits
+- **Plan:** (1) Simulate known-edge and no-edge trade streams (2) Check that research/kit/bayes.py posterior intervals cover the truth at the nominal rate (3) Compare alarms with research/kit/decay.py
+- **Accept:** Coverage of the 90% interval is 87-93% over 1,000 simulations; limits documented
 - **Evidence:** research/kit/bayes.py
-- **Next:** Start: Simulate known-edge/no-edge streams
+- **Next:** Open research/kit/bayes.py and read the interval function
 
 ### AI-038 ORACLE per-trade probability card
 - **Key:** `oracle_trade` (other docs and `deps` refer to it as @oracle_trade)
 - **Status:** todo | **Value:** M: owner likes numbers, only if true | **Effort:** 14 h | **Deps:** AI-036, AI-009 | **Program:** ORACLE
 - **Purpose:** Show P(win) and P(reach target) before a trade, with a calibration badge.
-- **Plan:** (1) Model from AI r26/r27 (2) Calibration badge (3) Honest 'no model' state if untrusted
-- **Accept:** Card renders for trade-day; hidden when calibration fails
+- **Plan:** (1) Use the P(win) and P(3R) models from r26 and r27 (2) Show a calibration badge computed with oracle_cal (3) Show 'no model' when calibration fails
+- **Accept:** Card renders for a trade day, is hidden when ECE > 0.05, and shows no number without its as-of
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Model from AI r26/r27
+- **Next:** After oracle_cal, compute ECE for the r27 model
 
 ### AI-039 ORACLE conformal prediction intervals
 - **Key:** `oracle_conformal` (other docs and `deps` refer to it as @oracle_conformal)
 - **Status:** todo | **Value:** M: honest uncertainty | **Effort:** 11 h | **Deps:** AI-036 | **Program:** ORACLE
 - **Purpose:** Distribution-free intervals for daily range and MAE.
-- **Plan:** (1) Split-conformal on daily range (2) Coverage on held-out half (3) Use for VIX-band target sanity
-- **Accept:** Coverage within 3 points of nominal
+- **Plan:** (1) Fit split-conformal intervals for the daily range on 2021-24 and calibrate on 2025 (2) Check coverage on 2026 (3) Use the interval as a sanity check for the VIX-band target
+- **Accept:** Empirical coverage within 3 points of nominal on 2026; the VIX band falls inside the interval on >= 85% of days or is flagged
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Split-conformal on daily range
+- **Next:** Write the split-conformal function in new:research/kit/calib.py
 
 ### AI-040 ORACLE 'trade today?' daily probability
 - **Key:** `oracle_day` (other docs and `deps` refer to it as @oracle_day)
 - **Status:** todo | **Value:** M: planning aid | **Effort:** 14 h | **Deps:** AI-005, AI-036 | **Program:** ORACLE
 - **Purpose:** A calibrated daily probability that the day contains a LIT-quality setup.
-- **Plan:** (1) Features known at 18:00 ET (2) Calibrated model (3) Brier vs base rate
-- **Accept:** Brier skill > 0 out of sample or REJECTED
+- **Plan:** (1) Build features known at 18:00 ET only (2) Fit a calibrated model for whether the day has a LIT-quality setup (3) Compare Brier score with the base rate on 2026 H2
+- **Accept:** Brier skill score > 0 out of sample with a CI excluding 0, or REJECTED
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Features known at 18:00 ET
+- **Next:** After ml_features, list the features known at 18:00 ET
 
 ### AI-041 ORACLE overconfidence audit of existing numbers
 - **Key:** `oracle_overconf` (other docs and `deps` refer to it as @oracle_overconf)
 - **Status:** todo | **Value:** H: wrong numbers already cost trust | **Effort:** 11 h | **Deps:** none | **Program:** ORACLE
 - **Purpose:** Check every probability the site shows (pass %, P(edge>0), win %) against its backtest.
-- **Plan:** (1) List probabilities shown in apps (tools/numbers_audit.py) (2) Compare claim to realized (3) Fix or label
-- **Accept:** Audit table; mismatches fixed or labelled
+- **Plan:** (1) Run python tools/numbers_audit.py to list the probabilities shown in the apps (pass %, P(edge>0), win %) (2) Compare each claim with its realized frequency (3) Fix or label every mismatch
+- **Accept:** Audit table with claimed vs realized for every probability; 0 unlabelled mismatches beyond 5 points
 - **Evidence:** tools/numbers_audit.py
-- **Next:** Start: List probabilities shown in apps (tools/numbers_audit.py)
+- **Next:** Run python tools/numbers_audit.py
 
 ### AI-042 JANUS ensemble framework
 - **Key:** `janus_ens` (other docs and `deps` refer to it as @janus_ens)
 - **Status:** todo | **Value:** M: base for abstention | **Effort:** 20 h | **Deps:** AI-002, AI-005 | **Program:** JANUS
 - **Purpose:** Combine several simple models and measure disagreement.
-- **Plan:** (1) Logistic, small tree, kNN (2) Stacking with purged CV (3) Disagreement as uncertainty
-- **Accept:** Ensemble beats best single model OOF or is dropped
+- **Plan:** (1) Fit logistic, small tree and kNN models on the same labels (2) Stack them with purged CV (3) Use disagreement as the uncertainty and measure effective model count by error correlation
+- **Accept:** Ensemble beats the best single model out of fold by more than the bootstrap CI, else it is dropped; error correlation matrix reported
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Logistic, small tree, kNN
+- **Next:** After ml_purged_cv, fit the logistic model on r27 labels as the first member
 
-### AI-043 JANUS diversity measurement
-- **Key:** `janus_div` (other docs and `deps` refer to it as @janus_div)
-- **Status:** todo | **Value:** L: hygiene | **Effort:** 8 h | **Deps:** AI-042 | **Program:** JANUS
-- **Purpose:** Measure whether models make different errors.
-- **Plan:** (1) Error correlation (2) Effective number of models (3) Prune
-- **Accept:** Correlation matrix per run
-- **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Error correlation
-
-### AI-044 JANUS model cards
+### AI-043 JANUS model cards
 - **Key:** `janus_cards` (other docs and `deps` refer to it as @janus_cards)
 - **Status:** todo | **Value:** M: governance | **Effort:** 8 h | **Deps:** AI-030 | **Program:** JANUS
 - **Purpose:** A one-page card per model: data, period, metrics, failure modes.
-- **Plan:** (1) Template in docs/omega/MODEL_REGISTRY.md (2) Fill for every model (3) Link to registry row
-- **Accept:** Cards exist for all registry models
+- **Plan:** (1) Write the card template (data, period, metrics, failure modes) in docs/omega/MODEL_REGISTRY.md (2) Fill one card for every registry model (3) Link each card to its registry row
+- **Accept:** A card exists for 100% of registry models; a check fails on a model without a card
 - **Evidence:** docs/omega/MODEL_REGISTRY.md
-- **Next:** Start: Template in docs/omega/MODEL_REGISTRY.md
+- **Next:** Open docs/omega/MODEL_REGISTRY.md and add the template section
 
-### AI-045 JANUS simple-baseline rule
+### AI-044 JANUS simple-baseline rule
 - **Key:** `janus_simple` (other docs and `deps` refer to it as @janus_simple)
 - **Status:** todo | **Value:** H: keeps complexity honest | **Effort:** 6 h | **Deps:** AI-003 | **Program:** JANUS
 - **Purpose:** Every model must beat a one-line baseline, else it is dropped.
-- **Plan:** (1) Define baselines (always LIT, stop-distance only, prior-day) (2) Auto-compare in the harness (3) Fail loudly
-- **Accept:** Harness prints baseline comparison for every run
+- **Plan:** (1) Define the baselines: always LIT, stop distance only, prior-day outcome (2) Compare automatically in the harness for every run (3) Print FAIL when a model does not beat its baseline
+- **Accept:** The harness prints the baseline comparison for every run; a model worse than baseline exits non-zero (test)
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Define baselines (always LIT, stop-distance only, prior-day)
+- **Next:** After ml_walkforward, add the baseline hook to the harness
 
-### AI-046 JANUS meta-label redo with the kit
+### AI-045 JANUS meta-label redo with the kit
 - **Key:** `janus_meta` (other docs and `deps` refer to it as @janus_meta)
 - **Status:** todo | **Value:** L: rejected once | **Effort:** 11 h | **Deps:** AI-005 | **Program:** JANUS
 - **Purpose:** Re-test meta-labeling on LIT/ATLAS (12-07 ml B1/B2 rejected) only with new features.
-- **Plan:** (1) Read research/handoff/2026-12-07/quant/ml.md (2) New features only (3) Pre-register
-- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason or REJECTED
+- **Plan:** (1) Read research/handoff/2026-12-07/quant/ml.md where meta-labels B1 and B2 were rejected (2) Test meta-labeling again only with features not used before, pre-registered (3) Run the kit verdict
+- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason with new features, or REJECTED; the new features are listed and shown to differ from B1 and B2
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Read research/handoff/2026-12-07/quant/ml.md
+- **Next:** Open research/handoff/2026-12-07/quant/ml.md
 
-### AI-047 JANUS feature selection with false-discovery control
+### AI-046 JANUS feature selection with false-discovery control
 - **Key:** `janus_feature_select` (other docs and `deps` refer to it as @janus_feature_select)
 - **Status:** todo | **Value:** M: stops accidental features | **Effort:** 11 h | **Deps:** AI-005 | **Program:** JANUS
 - **Purpose:** Choose features with BH-FDR on stability across periods.
-- **Plan:** (1) Stability selection (2) BH-FDR on univariate tests (3) Report discarded features
-- **Accept:** Selection report with FDR level
+- **Plan:** (1) Run stability selection over bootstrap resamples (2) Apply BH-FDR at 10% to the univariate tests (3) Report the discarded features and why
+- **Accept:** Selection report with the FDR level and the share of stable features; at most 10 features survive
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Stability selection
+- **Next:** After ml_features, run univariate tests for all features
 
-### AI-048 SENTINEL feature distribution monitor
+### AI-047 SENTINEL feature distribution monitor
 - **Key:** `sent_features` (other docs and `deps` refer to it as @sent_features)
 - **Status:** todo | **Value:** H: first line of defence | **Effort:** 11 h | **Deps:** AI-013 | **Program:** SENTINEL
 - **Purpose:** Daily check that today's features lie inside the training distribution.
-- **Plan:** (1) Per-feature z and population drift (PSI) (2) Joint Mahalanobis (3) Nightly job
-- **Accept:** Nightly file with flag and top contributing features
+- **Plan:** (1) Compute per-feature z-scores and population stability index against 2021-25 (2) Compute a joint Mahalanobis distance (3) Write a nightly file with the flag and the top 3 contributing features
+- **Accept:** Nightly file exists for 14 days; false flag rate < 10% on 2026 history; the top features are named
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Per-feature z and population drift (PSI)
+- **Next:** After ml_features, compute the PSI for the last 60 days
 
-### AI-049 SENTINEL market-state anomalies (bars only)
+### AI-048 SENTINEL market-state anomalies (bars only)
 - **Key:** `sent_market` (other docs and `deps` refer to it as @sent_market)
-- **Status:** todo | **Value:** M: cheap | **Effort:** 8 h | **Deps:** AI-048 | **Program:** SENTINEL
+- **Status:** todo | **Value:** M: cheap | **Effort:** 8 h | **Deps:** AI-047 | **Program:** SENTINEL
 - **Purpose:** Flags: gap size, range vs history, volume spikes.
-- **Plan:** (1) Robust z-scores (2) Thresholds from 2021-26 (3) Test on known stress days
-- **Accept:** Known stress days flagged, false rate < 5%
+- **Plan:** (1) Compute robust z-scores for gap size, range versus history and volume spikes (2) Set thresholds from 2021-26 (3) Test on known stress days
+- **Accept:** Known stress days (for example 2022 and 2024 volatility spikes) are flagged and the false flag rate on ordinary days is < 5%
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Robust z-scores
+- **Next:** List 10 known stress days from data/VIX_1d.csv above 30 and use them as the test set
 
-### AI-050 SENTINEL action ladder (alert only)
+### AI-049 SENTINEL action ladder (alert only)
 - **Key:** `sent_action` (other docs and `deps` refer to it as @sent_action)
-- **Status:** todo | **Value:** H: boundaries | **Effort:** 6 h | **Deps:** AI-048 | **Program:** SENTINEL
+- **Status:** todo | **Value:** H: boundaries | **Effort:** 6 h | **Deps:** AI-047 | **Program:** SENTINEL
 - **Purpose:** Define what a flag may do: alert only, never trade.
-- **Plan:** (1) Alert levels (2) Message through engine/alert_map.py ladder (lead wires) (3) No order effect
-- **Accept:** Ladder doc and test that flags cannot reach order code
+- **Plan:** (1) Define three alert levels (info, warn, critical) and what each may do (alert only) (2) Route the message through the ladder in engine/alert_map.py (the lead wires it) (3) Add a test that no flag reaches order code
+- **Accept:** Ladder documented; the test fails if any sentinel module is imported by engine/live.py or engine/ninjatrader.py
 - **Evidence:** docs/omega/PRODUCTION_BOUNDARIES.md
-- **Next:** Start: Alert levels
+- **Next:** Open engine/alert_map.py and read the ladder
 
-### AI-051 SENTINEL model drift
+### AI-050 SENTINEL model drift
 - **Key:** `sent_model_drift` (other docs and `deps` refer to it as @sent_model_drift)
 - **Status:** todo | **Value:** M: governance | **Effort:** 11 h | **Deps:** AI-030 | **Program:** SENTINEL
 - **Purpose:** Detect when a model's inputs or outputs drift.
-- **Plan:** (1) PSI of outputs (2) CUSUM on residuals (research/kit/decay.py) (3) Retrain trigger
-- **Accept:** Drift alarm in synthetic test
+- **Plan:** (1) Compute the population stability index of each model's outputs (2) Run CUSUM on residuals with research/kit/decay.py (3) Define the retrain trigger as a flag, not an action
+- **Accept:** Drift alarm fires in a synthetic test with a shifted input within 20 observations and stays silent on 1,000 unshifted ones
 - **Evidence:** research/kit/decay.py
-- **Next:** Start: PSI of outputs
+- **Next:** Open research/kit/decay.py and read the CUSUM function
 
-### AI-052 SENTINEL data-quality sentinel
+### AI-051 SENTINEL data-quality sentinel
 - **Key:** `sent_nodata` (other docs and `deps` refer to it as @sent_nodata)
 - **Status:** todo | **Value:** H: bad data poisons everything | **Effort:** 11 h | **Deps:** none | **Program:** SENTINEL
 - **Purpose:** Detect broken data (frozen bars, duplicate rows, price jumps) before it reaches a model.
-- **Plan:** (1) Checks on bars (2) Link to tools/data_check.py and tools/data_health.py (3) Alarm
-- **Accept:** Seeded bad data caught
+- **Plan:** (1) Write checks for frozen bars, duplicate rows and price jumps larger than 5 ATR (2) Link to tools/data_check.py and tools/data_health.py (3) Alarm before a bad bar reaches a model
+- **Accept:** Seeded bad data (3 cases) is caught by the checks; the alarm fires within one nightly run
 - **Evidence:** tools/data_check.py
-- **Next:** Start: Checks on bars
+- **Next:** Run python tools/data_check.py
 
-### AI-053 EVOLUTION nightly loop audit
+### AI-052 EVOLUTION nightly loop audit
 - **Key:** `evo_audit` (other docs and `deps` refer to it as @evo_audit)
 - **Status:** in_progress | **Value:** H: the loop failed silently for 10 nights | **Effort:** 11 h | **Deps:** none | **Program:** EVOLUTION
 - **Purpose:** Review engine/learn_loop.py and research/learn_queue.json after 10 silent failed nights.
-- **Plan:** (1) Read docs/LEARN_LOOP.md (2) List failure modes (KeyError usd_month, ntfy 429) (3) Add heartbeat and SHIPPED / NOT SHIPPED report
-- **Accept:** 14 consecutive nights with a shipped or not-shipped report
+- **Plan:** (1) Read docs/LEARN_LOOP.md and engine/learn_loop.py after the 10 silent failed nights (2) List the failure modes (KeyError usd_month, ntfy 429) and fix or log each (3) Add a heartbeat and a SHIPPED / NOT SHIPPED report line to every night
+- **Accept:** 14 consecutive nights each with a shipped or not-shipped report; 0 silent failures
 - **Evidence:** engine/learn_loop.py
-- **Next:** Check the last 14 nightly reports and list any NOT SHIPPED.
+- **Next:** Open docs/LEARN_LOOP.md and list the failure modes
 
-### AI-054 EVOLUTION hypothesis queue discipline
+### AI-053 EVOLUTION hypothesis queue discipline
 - **Key:** `evo_queue` (other docs and `deps` refer to it as @evo_queue)
-- **Status:** todo | **Value:** H: keeps the loop honest | **Effort:** 11 h | **Deps:** AI-053 | **Program:** EVOLUTION
+- **Status:** todo | **Value:** H: keeps the loop honest | **Effort:** 11 h | **Deps:** AI-052 | **Program:** EVOLUTION
 - **Purpose:** Queue only falsifiable, pre-registered hypotheses with a data check.
-- **Plan:** (1) Schema for queue rows (hypothesis, data, test, failure) (2) Reject rows without failure criteria (3) Link to the registry
-- **Accept:** Queue rows validate; bad rows are rejected with a message
+- **Plan:** (1) Define the queue row schema (hypothesis, data, test, failure criterion) in research/learn_queue.json docs (2) Reject rows without a failure criterion and a data check (3) Link rows to registry ids
+- **Accept:** Valid rows load, a seeded invalid row is rejected with a message; 100% of queued rows carry a failure criterion
 - **Evidence:** research/learn_queue.json
-- **Next:** Start: Schema for queue rows (hypothesis, data, test, failure)
+- **Next:** Open research/learn_queue.json and read the current row shape
 
-### AI-055 EVOLUTION automated kit run per queue row
+### AI-054 EVOLUTION automated kit run per queue row
 - **Key:** `evo_auto` (other docs and `deps` refer to it as @evo_auto)
-- **Status:** todo | **Value:** H: scale | **Effort:** 28 h | **Deps:** AI-054, SIM-001 | **Program:** EVOLUTION
+- **Status:** todo | **Value:** H: scale | **Effort:** 28 h | **Deps:** AI-053, SIM-001 | **Program:** EVOLUTION
 - **Purpose:** A queue row runs the kit and writes the registry row with no human.
-- **Plan:** (1) Row to signal spec (2) sim + stats.verdict (3) Registry row (4) Report file
-- **Accept:** A seed row runs end to end overnight
+- **Plan:** (1) Convert a queue row to a signal spec (2) Run research/kit/sim.py and stats.verdict with no human step (3) Write the registry row and the report file
+- **Accept:** A seeded queue row runs end to end overnight and writes a registry row and report (verified by git status the next morning)
 - **Evidence:** research/kit/stats.py
-- **Next:** Start: Row to signal spec
+- **Next:** Open research/kit/stats.py and find verdict
 
-### AI-056 EVOLUTION compute and variant budget
+### AI-055 EVOLUTION compute and variant budget
 - **Key:** `evo_budget` (other docs and `deps` refer to it as @evo_budget)
-- **Status:** todo | **Value:** H: multiple-testing control | **Effort:** 8 h | **Deps:** AI-055 | **Program:** EVOLUTION
+- **Status:** todo | **Value:** H: multiple-testing control | **Effort:** 8 h | **Deps:** AI-054 | **Program:** EVOLUTION
 - **Purpose:** Count variants globally so deflated Sharpe uses the honest number.
-- **Plan:** (1) Global variant counter in the registry (2) Per-family caps (3) Report
-- **Accept:** Global n_variants reported with each verdict
+- **Plan:** (1) Add a global variant counter to the registry (2) Set per-family variant caps (for example 200 per family per quarter) in the registry schema and refuse rows above the cap (3) Print the global n_variants beside every verdict, and the nightly compute budget for the PC and the cloud container
+- **Accept:** Every verdict prints the global n_variants; a family over its cap is refused; nightly jobs stay outside session hours (09:25-16:10 ET)
 - **Evidence:** research/registry/experiments.jsonl
-- **Next:** Start: Global variant counter in the registry
+- **Next:** Open research/registry/SCHEMA.md and add the counter field
 
-### AI-057 EVOLUTION human gates
+### AI-056 EVOLUTION human gates
 - **Key:** `evo_gates` (other docs and `deps` refer to it as @evo_gates)
-- **Status:** todo | **Value:** H: keeps paper-only rule | **Effort:** 6 h | **Deps:** AI-053 | **Program:** EVOLUTION
+- **Status:** todo | **Value:** H: keeps paper-only rule | **Effort:** 6 h | **Deps:** AI-052 | **Program:** EVOLUTION
 - **Purpose:** List exactly which loop outputs need the owner (live money, strategy yes/no).
-- **Plan:** (1) Gate list in docs/omega/PRODUCTION_BOUNDARIES.md (2) Loop cannot cross a gate (3) Test
-- **Accept:** Test proves the loop cannot edit live_model files
+- **Plan:** (1) List in docs/omega/PRODUCTION_BOUNDARIES.md exactly which outputs need the owner (live money, strategy yes/no) (2) Make the loop write proposals only to a proposals folder (3) Add a test that the loop cannot edit live_model files
+- **Accept:** A test shows the loop writes 0 bytes to live_model.json and live_model_lit.json
 - **Evidence:** docs/omega/PRODUCTION_BOUNDARIES.md
-- **Next:** Start: Gate list in docs/omega/PRODUCTION_BOUNDARIES.md
+- **Next:** Open docs/omega/PRODUCTION_BOUNDARIES.md and read the gate list
 
-### AI-058 EVOLUTION loop KPIs
+### AI-057 EVOLUTION loop KPIs
 - **Key:** `evo_kpi` (other docs and `deps` refer to it as @evo_kpi)
-- **Status:** todo | **Value:** L: visibility | **Effort:** 6 h | **Deps:** AI-055 | **Program:** EVOLUTION
+- **Status:** todo | **Value:** L: visibility | **Effort:** 6 h | **Deps:** AI-054 | **Program:** EVOLUTION
 - **Purpose:** Hypotheses/week, rejection rate, time to verdict.
-- **Plan:** (1) Compute from registry (2) Weekly line in STATE (3) Plot data for the cockpit
-- **Accept:** KPI file written weekly
+- **Plan:** (1) Compute hypotheses per week, rejection rate and time to verdict from the registry (2) Write one KPI line per week to STATE.md (3) Write plot data for the cockpit
+- **Accept:** KPI file written weekly for 4 consecutive weeks; numbers equal a manual count of registry rows
 - **Evidence:** research/registry/experiments.jsonl
-- **Next:** Start: Compute from registry
+- **Next:** Count rows in research/registry/experiments.jsonl by month
 
-### AI-059 EVOLUTION retire or fold ideamill
+### AI-058 EVOLUTION retire or fold ideamill
 - **Key:** `evo_ideamill` (other docs and `deps` refer to it as @evo_ideamill)
 - **Status:** todo | **Value:** M: compute | **Effort:** 8 h | **Deps:** AI-014 | **Program:** EVOLUTION
 - **Purpose:** tools/ideamill.py rejected 56,160 ideas; decide whether it still earns compute.
-- **Plan:** (1) Read STATE 11-24 ideamill result (2) Cost per night (3) Fold the useful generators into HELIX
-- **Accept:** Decision and the cron change
+- **Plan:** (1) Read the 11-24 ideamill result in STATE.md (56,160 ideas rejected) (2) Measure the cost per night in compute minutes (3) Fold generators that produced useful candidates into HELIX and retire the rest
+- **Accept:** Written decision (keep, fold, retire) with the cost per night in minutes and the cron change
 - **Evidence:** tools/ideamill.py
-- **Next:** Start: Read STATE 11-24 ideamill result
+- **Next:** Open tools/ideamill.py and find the generators
 
-### AI-060 Contextual bandit for sizing (research only)
+### AI-059 Contextual bandit for sizing (research only)
 - **Key:** `ab_sizing_bandit` (other docs and `deps` refer to it as @ab_sizing_bandit)
 - **Status:** todo | **Value:** M: the owner approved only specific sizing | **Effort:** 20 h | **Deps:** SIM-001
 - **Purpose:** Test if a bandit can set size multipliers within eval rules better than fixed room_f 0.4.
-- **Plan:** (1) Safe action set: sizes inside owner-approved bounds (2) Offline policy evaluation on replay (3) Compare with the approved sizing
-- **Accept:** Policy value with CI vs approved sizing; no live change
+- **Plan:** (1) Define the safe action set as size multipliers inside the owner-approved bounds (2) Evaluate offline on the replay with inverse propensity weighting (3) Compare policy value with the approved eval sizing (room_f 0.4)
+- **Accept:** Policy value with a CI against the approved sizing; no live change; stays research unless the CI excludes 0 in both halves
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Safe action set: sizes inside owner-approved bounds
+- **Next:** Open tools/lit_2wk_sizing.py and read the approved sizing function
 
-### AI-061 Online Bayesian edge update in production reports
+### AI-060 Online Bayesian edge update in production reports
 - **Key:** `ab_online_bayes` (other docs and `deps` refer to it as @ab_online_bayes)
 - **Status:** todo | **Value:** M: replaces ad-hoc 'edge GREEN' | **Effort:** 11 h | **Deps:** AI-037
 - **Purpose:** Feed the daily report with the research/kit/bayes.py posterior.
-- **Plan:** (1) Nightly update from trades.json (2) P(edge>0) with calibration note (3) Display only (4) Update tools/web_public/edge_chip.js wording to use the posterior and as-of
-- **Accept:** Nightly file exists; matches tests/test_bayes_edge.py
+- **Plan:** (1) Update the posterior nightly from tools/web_public/trading/trades.json using research/kit/bayes.py (2) Add the calibration note and as-of (3) Update the wording in tools/web_public/edge_chip.js to use the posterior (display only)
+- **Accept:** Nightly file exists and matches tests/test_bayes_edge.py on the fixture; chip shows as-of
 - **Evidence:** tests/test_bayes_edge.py
-- **Next:** Start: Nightly update from trades.json
+- **Next:** Run python tests/test_bayes_edge.py
 
-### AI-062 Change-point detection on strategy P&L
+### AI-061 Change-point detection on strategy P&L
 - **Key:** `ab_changepoint` (other docs and `deps` refer to it as @ab_changepoint)
 - **Status:** todo | **Value:** M: LIT slump is the live case | **Effort:** 14 h | **Deps:** EDGE-081
 - **Purpose:** Bayesian online change-point detection as a complement to SPRT/CUSUM.
-- **Plan:** (1) BOCPD implementation (2) Compare detection delay with research/kit/decay.py (3) False alarm rate
-- **Accept:** Delay/false alarm table
+- **Plan:** (1) Implement Bayesian online change-point detection in numpy (2) Compare detection delay with the SPRT/CUSUM in research/kit/decay.py on simulated decays (3) Report the false alarm rate
+- **Accept:** Table of delay in trades and false alarms per year for both methods on a 50% decay; BOCPD adopted only if delay is shorter at the same false alarm rate
 - **Evidence:** research/kit/decay.py
-- **Next:** Start: BOCPD implementation
+- **Next:** Write the BOCPD function in new:research/kit/changepoint.py
 
-### AI-063 Causal check on filters (confounding)
+### AI-062 Causal check on filters (confounding)
 - **Key:** `ab_causal` (other docs and `deps` refer to it as @ab_causal)
 - **Status:** todo | **Value:** M: stops fake edges | **Effort:** 14 h | **Deps:** AI-005
 - **Purpose:** Check whether a filter works through a confound (VIX level, stop size).
-- **Plan:** (1) Partial dependence, matching on VIX and stop distance (2) Compare effect before/after matching
-- **Accept:** Matched-effect table per studied filter
+- **Plan:** (1) Match trades on VIX band and stop distance and recompute each studied filter's effect (2) Use partial dependence to see non-linear confounds (3) Compare the effect before and after matching
+- **Accept:** Matched-effect table for every filter in the registry marked survivor or rejected; filters losing > 50% of their effect after matching are flagged
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Partial dependence, matching on VIX and stop distance
+- **Next:** List the filters in docs/TESTED_AND_REJECTED.md that have trade-level data
 
-### AI-064 LLM-assisted research guardrails
+### AI-063 LLM-assisted research guardrails
 - **Key:** `ab_llm_guard` (other docs and `deps` refer to it as @ab_llm_guard)
 - **Status:** todo | **Value:** H: most research here is done by AI sessions | **Effort:** 6 h | **Deps:** none
 - **Purpose:** Rules for AI-written studies: pre-registration, no number from memory, kit only.
-- **Plan:** (1) Checklist in docs/omega/SESSION_HANDOFF.md (2) tools/chatgpt_guard.py pattern (3) Review hook idea (lead decides)
-- **Accept:** Checklist linked from every research prompt
+- **Plan:** (1) Write the checklist (pre-registration first, no number from memory, kit only, CLAUDE.md rules) in docs/omega/SESSION_HANDOFF.md (2) Follow the pattern of tools/chatgpt_guard.py (3) Propose a review hook to the lead
+- **Accept:** Checklist linked from every research prompt template; a research report without a PREREG link fails the guard test
 - **Evidence:** docs/omega/SESSION_HANDOFF.md
-- **Next:** Start: Checklist in docs/omega/SESSION_HANDOFF.md
+- **Next:** Open tools/chatgpt_guard.py and read its checks
 
-### AI-065 Nightly research brief
+### AI-064 Nightly research brief
 - **Key:** `ab_nightly_brief` (other docs and `deps` refer to it as @ab_nightly_brief)
-- **Status:** todo | **Value:** M: owner reads on a phone | **Effort:** 8 h | **Deps:** AI-053
+- **Status:** todo | **Value:** M: owner reads on a phone | **Effort:** 8 h | **Deps:** AI-052
 - **Purpose:** One page each morning: what ran, what died, what is pre-registered next.
-- **Plan:** (1) Read the registry diff (2) 10 lines max (3) Place on the Omega page
-- **Accept:** Brief generated for 7 days in a row
+- **Plan:** (1) Read the registry diff since the last night (2) Write at most 10 lines: what ran, what died, what is pre-registered next (3) Publish the brief to the Omega page data folder
+- **Accept:** Brief generated 7 nights in a row; each line has a registry id; length <= 10 lines
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Read the registry diff
+- **Next:** Write new:tools/omega/nightly_brief.py that diffs research/registry/experiments.jsonl by date
 
-### AI-066 Symbolic rule extraction from winners
+### AI-065 Symbolic rule extraction from winners
 - **Key:** `ab_symbolic` (other docs and `deps` refer to it as @ab_symbolic)
 - **Status:** todo | **Value:** M: readable rules | **Effort:** 14 h | **Deps:** AI-005
 - **Purpose:** Fit small decision trees to find human-readable rule candidates (pre-registered splits).
-- **Plan:** (1) Depth <= 3 trees on pre-trade features (2) Pre-register splits on 2026 H1 (3) Check H2
-- **Accept:** Tree rules checked on H2 and 2021-25
+- **Plan:** (1) Fit decision trees of depth <= 3 on pre-trade features using 2026 Jan-Jun only (2) Pre-register the splits before the check (3) Check the rules on Jul-Dec 4 and 2021-25
+- **Accept:** Each rule's net R sign matches on both holdouts with n >= 30, else REJECTED; the rules are written in one plain sentence each
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Depth <= 3 trees on pre-trade features
+- **Next:** After ml_features, fit the depth-2 tree on 2026 H1
 
-### AI-067 Event text features (news headlines) feasibility
-- **Key:** `ab_fewshot_regime_text` (other docs and `deps` refer to it as @ab_fewshot_regime_text)
-- **Status:** blocked: only an economic calendar exists in data/news; no free headline source verified | **Value:** L: low prior, strict data limits | **Effort:** 6 h | **Deps:** EDGE-014
-- **Purpose:** Check if any free structured text source can feed a news-stabilization model.
-- **Plan:** (1) List free sources (no paid services) (2) Latency (3) Value over calendar-only
-- **Accept:** Feasibility note
-- **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: List free sources (no paid services)
-
-### AI-068 Quantile models for MAE / MFE
+### AI-066 Quantile models for MAE / MFE
 - **Key:** `ai_quantile` (other docs and `deps` refer to it as @ai_quantile)
 - **Status:** todo | **Value:** M: tails matter | **Effort:** 11 h | **Deps:** AI-008, AI-009
 - **Purpose:** Predict distribution quantiles, not means, for excursions.
-- **Plan:** (1) Quantile regression and gradient boosting quantile (2) Pinball loss (3) Coverage
-- **Accept:** Coverage near nominal OOF
+- **Plan:** (1) Fit quantile regression and gradient boosting quantile models for MAE and MFE at the 10th, 50th and 90th percentiles (2) Score with pinball loss under purged CV (3) Check the empirical coverage of each quantile band out of fold
+- **Accept:** Coverage of the 80% band within 5 points out of fold, and pinball loss below the unconditional quantile baseline
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Quantile regression and gradient boosting quantile
+- **Next:** After r26 labels exist, compute the unconditional quantiles as the baseline
 
-### AI-069 Survival models for trade duration
+### AI-067 Survival models for trade duration
 - **Key:** `ai_survival` (other docs and `deps` refer to it as @ai_survival)
 - **Status:** todo | **Value:** M: ties R28 | **Effort:** 11 h | **Deps:** EDGE-021, AI-005
 - **Purpose:** Cox/discrete-time hazard for time to target/stop.
-- **Plan:** (1) Features at entry (2) Concordance OOF (3) Compare to Kaplan-Meier
-- **Accept:** Concordance above baseline
+- **Plan:** (1) Fit a discrete-time hazard model for time to target or stop with entry features (2) Score concordance out of fold (3) Compare with Kaplan-Meier from r28
+- **Accept:** Concordance above the Kaplan-Meier baseline (0.5) by more than the bootstrap CI, else dropped
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Features at entry
+- **Next:** After r28, reuse its trade durations as labels
 
-### AI-070 Interpretable additive models
+### AI-068 Interpretable additive models
 - **Key:** `ai_gam` (other docs and `deps` refer to it as @ai_gam)
 - **Status:** todo | **Value:** M: owner readable | **Effort:** 11 h | **Deps:** AI-005, AI-006
 - **Purpose:** Generalized additive baseline for P(win) with monotone constraints.
-- **Plan:** (1) Spline terms (2) Monotone (3) Plain-words plots
-- **Accept:** Plots and OOF metric
+- **Plan:** (1) Fit a generalized additive model for P(win) with spline terms and monotone constraints (2) Draw the shape of each term as plain-words plots (3) Score out of fold against the stop-distance baseline
+- **Accept:** Plots exist for each term and out-of-fold log loss beats the baseline; monotone constraints hold (test)
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Spline terms
+- **Next:** After ml_features, fit a one-feature spline on stop distance
 
-### AI-071 Compute budget plan
-- **Key:** `ai_compute` (other docs and `deps` refer to it as @ai_compute)
-- **Status:** todo | **Value:** M: shared machine | **Effort:** 6 h | **Deps:** none
-- **Purpose:** What fits in the cloud container and the PC without hurting trading.
-- **Plan:** (1) Measure jobs (2) Budgets (3) Scheduling windows
-- **Accept:** Budget table
-- **Evidence:** tools/disk_clean.py
-- **Next:** Start: Measure jobs
-
-### AI-072 Model unit and seed tests
+### AI-069 Model unit and seed tests
 - **Key:** `ai_model_tests` (other docs and `deps` refer to it as @ai_model_tests)
 - **Status:** todo | **Value:** H: reproducibility | **Effort:** 8 h | **Deps:** AI-001
 - **Purpose:** Every model has a determinism test and a leakage test.
-- **Plan:** (1) Fixed seeds (2) Golden predictions (3) Leakage guard
-- **Accept:** Tests per model in the registry
+- **Plan:** (1) Fix seeds in every model script (2) Store golden predictions for 20 rows (3) Add the leakage guard test to each model
+- **Accept:** Each registry model has 3 tests (determinism, golden, leakage) and all pass in python tests/run_area.py research
 - **Evidence:** research/kit/golden
-- **Next:** Start: Fixed seeds
+- **Next:** Open tests/run_area.py and find how the research area runs
 
-### AI-073 Adaptive stop sizing in research
+### AI-070 Adaptive stop sizing in research
 - **Key:** `ai_adaptive_stop` (other docs and `deps` refer to it as @ai_adaptive_stop)
 - **Status:** todo | **Value:** L: stops are defined by structure | **Effort:** 11 h | **Deps:** EDGE-019
 - **Purpose:** Stop = f(state) inside the 'one tick beyond the extreme' principle, only to test size rules.
-- **Plan:** (1) Size multiplier by state (2) Net $ (3) Compare to R24
-- **Accept:** Verdict row
+- **Plan:** (1) Define a size multiplier as a function of volatility state while the stop stays 1 tick beyond the sweep extreme (2) Compute net $ per state for 4 periods (3) Compare with the R24 stop family
+- **Accept:** Net $ and drawdown per state for 4 periods; a rule is proposed only if it beats R24 in both 2026 halves
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Size multiplier by state
+- **Next:** Open the R24 PREREG.md once written and add this variant
 
-### AI-074 Audit of engine/lit_learn.py and live_learning.py
+### AI-071 Audit of engine/lit_learn.py and live_learning.py
 - **Key:** `ai_lit_learn` (other docs and `deps` refer to it as @ai_lit_learn)
 - **Status:** todo | **Value:** H: hidden adaptation risk | **Effort:** 8 h | **Deps:** AI-035
 - **Purpose:** What the live learners learn and whether it changes behavior.
-- **Plan:** (1) Read engine/lit_learn.py, engine/live_learning.py (2) Output files (3) Effect on orders (should be none)
-- **Accept:** Audit note with effect-on-orders answer
+- **Plan:** (1) Read engine/lit_learn.py, engine/live_learning.py, engine/zeus_learn.py and engine/zeus_review.py and list what each learns (2) Trace each output file to its consumers (3) Prove none of them changes an order
+- **Accept:** Audit note with, for each of the 4 modules, the output file, its consumers, and a yes/no on effect on orders (expected: no)
 - **Evidence:** engine/lit_learn.py
-- **Next:** Start: Read engine/lit_learn.py, engine/live_learning.py
+- **Next:** Open engine/lit_learn.py and list its output files
 
-### AI-075 Audit of zeus_learn / zeus_review
-- **Key:** `ai_zeus_audit` (other docs and `deps` refer to it as @ai_zeus_audit)
-- **Status:** todo | **Value:** M: governance | **Effort:** 6 h | **Deps:** AI-029
-- **Purpose:** Same for the ZEUS review modules.
-- **Plan:** (1) engine/zeus_learn.py and zeus_review.py (2) Outputs (3) Consumers
-- **Accept:** Audit note
-- **Evidence:** engine/zeus_review.py
-- **Next:** Start: engine/zeus_learn.py and zeus_review.py
-
-### AI-076 Weekly market learner evaluation
+### AI-072 Weekly market learner evaluation
 - **Key:** `ai_market_learn` (other docs and `deps` refer to it as @ai_market_learn)
 - **Status:** todo | **Value:** M: avoids zombie jobs | **Effort:** 8 h | **Deps:** none
 - **Purpose:** Does tools/market_learn_weekly.py produce anything that predicts?
-- **Plan:** (1) engine/market_learn.py (2) Score vs naive (3) Retire or keep
-- **Accept:** Skill score or retirement
+- **Plan:** (1) Run tools/market_learn_weekly.py and read engine/market_learn.py output (2) Score its predictions against a naive baseline for 3 months (3) Decide keep or retire from the skill score and write the decision in the registry
+- **Accept:** Skill score versus naive with CI; module retired if the CI includes 0
 - **Evidence:** tools/market_learn_weekly.py
-- **Next:** Start: engine/market_learn.py
+- **Next:** Run python tools/market_learn_weekly.py
 
-### AI-077 Evaluation of the draw learner
+### AI-073 Evaluation of the draw learner
 - **Key:** `ai_draw_eval` (other docs and `deps` refer to it as @ai_draw_eval)
 - **Status:** todo | **Value:** M: existing model, unknown skill | **Effort:** 11 h | **Deps:** EDGE-028
 - **Purpose:** Out-of-sample skill of engine/draw_learner.py (trained by tools/train_draw_learner.py).
-- **Plan:** (1) Walk-forward (2) Skill vs naive nearest pool (3) Report
-- **Accept:** Skill score with CI
+- **Plan:** (1) Run walk-forward evaluation of engine/draw_learner.py trained by tools/train_draw_learner.py (2) Compare with the naive nearest-pool rule (3) Report skill with a block-bootstrap CI
+- **Accept:** Skill score with CI for 2026 H1 and H2; the learner is kept only if the CI excludes 0 in both
 - **Evidence:** engine/draw_learner.py
-- **Next:** Start: Walk-forward
+- **Next:** Run python tools/train_draw_learner.py --help
 
-### AI-078 AI watch audit (engine/ai_watch.py)
-- **Key:** `ai_watch_audit` (other docs and `deps` refer to it as @ai_watch_audit)
-- **Status:** todo | **Value:** M: notification noise | **Effort:** 6 h | **Deps:** none
-- **Purpose:** Alerts-only AI watch: check false alarms and cost.
-- **Plan:** (1) Alert counts (2) Precision (3) Cost
-- **Accept:** Precision table
-- **Evidence:** engine/ai_watch.py
-- **Next:** Start: Alert counts
-
-### AI-079 Forward-only holdout vault
+### AI-074 Forward-only holdout vault
 - **Key:** `ai_forward_vault` (other docs and `deps` refer to it as @ai_forward_vault)
 - **Status:** todo | **Value:** H: the only truly unseen data | **Effort:** 4 h | **Deps:** AI-018
 - **Purpose:** Data after 2026-12-04 is the vault: no candidate sees it until frozen.
-- **Plan:** (1) Registry rule (2) Tag rows that touched vault (3) Test
-- **Accept:** Rule in docs and the registry schema
+- **Plan:** (1) Declare data after 2026-12-04 as the vault in research/registry/SCHEMA.md (2) Tag registry rows that touched it (3) Add a test that fails when a candidate reads the vault before it is frozen
+- **Accept:** Rule committed; the test fails on a seeded early read; all new rows carry a vault flag
 - **Evidence:** research/registry/SCHEMA.md
-- **Next:** Start: Registry rule
+- **Next:** Open research/registry/SCHEMA.md and add the vault field
 
-### AI-080 Label noise from fills
+### AI-075 Label noise from fills
 - **Key:** `ai_label_noise` (other docs and `deps` refer to it as @ai_label_noise)
 - **Status:** todo | **Value:** M: honest labels | **Effort:** 8 h | **Deps:** MICRO-013
 - **Purpose:** How much do real fill differences change labels (win/loss near target).
-- **Plan:** (1) Replay vs real outcomes (2) Disagreement rate (3) Effect on models
-- **Accept:** Disagreement rate
+- **Plan:** (1) Replay trades against real outcomes from the fill record (2) Count trades whose win/loss label differs (3) Re-train one model with real labels and compare
+- **Accept:** Disagreement rate with CI and the change in out-of-fold score; if disagreement > 5% the labels are switched to real fills
 - **Evidence:** tools/livegap.py
-- **Next:** Start: Replay vs real outcomes
+- **Next:** Run python tools/lit_losses.py live and compare with the fill record
 
-## GFX: Graphics / HUD / interface (83 objectives, 914 h estimated)
+## GFX: Graphics / HUD / interface (78 objectives, 757 h estimated)
 
-### GFX-001 Omega design tokens file
-- **Key:** `ds_tokens` (other docs and `deps` refer to it as @ds_tokens)
-- **Status:** todo | **Value:** H: everything else depends on it | **Effort:** 8 h | **Deps:** none
-- **Purpose:** One CSS file of tokens for the Omega palette (bg #07060B, bg2 #100C17, violet #9D59EE, gold #F1C14B, mint #77DB89, red #F26A79, text #F4F1F8, text2 #A49BAF).
-- **Plan:** (1) new:tools/web_public/omega/omega.css with :root tokens (2) Map to existing --ag-* names where an app shares sheets (tools/web_public/olympus/agora.css) (3) Document in docs/omega/DESIGN_SYSTEM.md
-- **Accept:** Tokens file loads in a test page; DESIGN_SYSTEM.md lists every token
-- **Evidence:** docs/omega/DESIGN_SYSTEM.md
-- **Next:** Start: new:tools/web_public/omega/omega.css with :root tokens
-
-### GFX-002 Palette contrast and a11y proof
-- **Key:** `ds_contrast` (other docs and `deps` refer to it as @ds_contrast)
-- **Status:** todo | **Value:** H: accessibility is a stated standard (docs/OLYMPUS_A11Y.md) | **Effort:** 8 h | **Deps:** GFX-001
-- **Purpose:** Prove every text/background pair meets contrast on the Omega palette including over art.
-- **Plan:** (1) Compute ratios for the 8 tokens (2) Check text over art scrims (3) Run tools/a11y_sweep.py on Omega pages (4) Fix tokens, not pages
-- **Accept:** All text pairs >= 4.5:1 or documented large-text exception
-- **Evidence:** docs/OLYMPUS_A11Y.md
-- **Next:** Start: Compute ratios for the 8 tokens
-
-### GFX-003 Type scale with tabular numerals
-- **Key:** `ds_type` (other docs and `deps` refer to it as @ds_type)
-- **Status:** todo | **Value:** H: money numbers that jump around look fake | **Effort:** 8 h | **Deps:** GFX-001
-- **Purpose:** A type scale where every number uses tabular lining numerals.
-- **Plan:** (1) font-variant-numeric: tabular-nums everywhere numbers appear (2) Scale for 393 px width (3) Test no layout jitter when digits change
-- **Accept:** Digit-jitter test passes on a live-updating number
-- **Evidence:** tools/web_public/olympus/num3d.js
-- **Next:** Start: font-variant-numeric: tabular-nums everywhere numbers appear
-
-### GFX-004 Material library: marble, brushed gold, smoked glass, crystal
-- **Key:** `ds_materials` (other docs and `deps` refer to it as @ds_materials)
-- **Status:** todo | **Value:** H: the visual identity | **Effort:** 25 h | **Deps:** GFX-001
-- **Purpose:** Reusable CSS/canvas materials, cheap enough for a phone.
-- **Plan:** (1) CSS gradients + one small noise texture each (2) Reuse tools/web_public/olympus/materials.js where it fits (3) Crystal edge as a border-image/SVG filter (4) Budget per material
-- **Accept:** Four materials on a kit page within the GPU budget
-- **Evidence:** tools/web_public/olympus/materials.js
-- **Next:** Start: CSS gradients + one small noise texture each
-
-### GFX-005 Immersive and Terminal modes
-- **Key:** `ds_modes` (other docs and `deps` refer to it as @ds_modes)
-- **Status:** todo | **Value:** H: the owner asked for both | **Effort:** 14 h | **Deps:** GFX-001
-- **Purpose:** Two display modes: art-rich Immersive and dense Terminal.
-- **Plan:** (1) Mode switch stored in localStorage with try/catch (2) Terminal removes art and animation, keeps numbers (3) Same data model, two layouts
-- **Accept:** Switch works on all Omega pages; Terminal has no images loaded
-- **Evidence:** docs/omega/DESIGN_SYSTEM.md
-- **Next:** Start: Mode switch stored in localStorage with try/catch
-
-### GFX-006 Motion principles and reduced motion
-- **Key:** `ds_motion` (other docs and `deps` refer to it as @ds_motion)
-- **Status:** todo | **Value:** M: calm product | **Effort:** 7 h | **Deps:** GFX-001
-- **Purpose:** Rules for animation: purpose, duration, reduced-motion fallback.
-- **Plan:** (1) Durations/easings (2) prefers-reduced-motion path (3) Align with tools/web_public/olympus/perf.js tiers
-- **Accept:** Reduced-motion page has no animation
-- **Evidence:** docs/OLYMPUS_FX.md
-- **Next:** Start: Durations/easings
-
-### GFX-007 Omega kit page
+### GFX-001 Shared Omega kit (kit.css + kit.js + display font)
 - **Key:** `ds_kit` (other docs and `deps` refer to it as @ds_kit)
-- **Status:** todo | **Value:** M: single reference | **Effort:** 11 h | **Deps:** GFX-001
-- **Purpose:** A page that shows every token and component as drawn (like olympus/kit.html).
-- **Plan:** (1) new:tools/web_public/omega/kit.html (2) Components added as they ship (3) Screenshot test at 393x852
-- **Accept:** Kit page lists all tokens/components, screenshot test passes
-- **Evidence:** tools/web_public/olympus/kit.html
-- **Next:** Start: new:tools/web_public/omega/kit.html
+- **Status:** done | **Value:** H: every other screen depends on it | **Effort:** 34 h | **Deps:** none
+- **Purpose:** One stylesheet and one ES module that every Omega page loads: tokens, scene painter, top bar, bottom nav, number formatters, freshness chip, bottom sheet.
+- **Plan:** (1) Keep tools/web_public/omega/kit.css (15 KB) and kit.js (14 KB) as the only shared UI code; pages add their own CSS in their own file (2) Document every exported function (boot, scene, topbar, nav, fmt, fresh, sheet, getJSON) with one example in docs/omega/DESIGN_SYSTEM.md (3) Add the kit files to the offline cache list handed to the lead for sw.js
+- **Accept:** kit.css <= 20 KB and kit.js <= 20 KB (checked by tools/phone_budget.py); every export has an example in DESIGN_SYSTEM.md; 0 console errors loading the kit on an empty page at 393x852
+- **Evidence:** tools/web_public/omega/kit.css and tools/web_public/omega/kit.js (shipped 2026-12-08, merged from branch omega)
+- **Next:** Open tools/web_public/omega/kit.js and write the missing export examples into docs/omega/DESIGN_SYSTEM.md
 
-### GFX-008 Icon set and glyph policy
+### GFX-002 Omega design tokens
+- **Key:** `ds_tokens` (other docs and `deps` refer to it as @ds_tokens)
+- **Status:** done | **Value:** H: one palette, no drift between pages | **Effort:** 6 h | **Deps:** GFX-001
+- **Purpose:** The eight palette tokens (bg #07060B, bg2 #100C17, violet #9D59EE, gold #F1C14B, mint #77DB89, red #F26A79, text #F4F1F8, text2 #A49BAF) exist once, in the kit.
+- **Plan:** (1) Check that the :root block of tools/web_public/omega/kit.css defines all eight owner tokens with the exact hex values in docs/omega/DESIGN_SYSTEM.md (2) Write a 20-line test that parses kit.css and fails if any token differs from DESIGN_SYSTEM.md (3) Map the tokens to the older --ag-* names in tools/web_public/olympus/agora.css only where an old page shares a sheet
+- **Accept:** Token test passes; 0 hex values on Omega pages outside the token list (grep over tools/web_public/omega/*.html finds none)
+- **Evidence:** tools/web_public/omega/kit.css
+- **Next:** Run: grep -n 'F1C14B\|9D59EE' tools/web_public/omega/kit.css
+
+### GFX-003 Immersive and Terminal modes
+- **Key:** `ds_modes` (other docs and `deps` refer to it as @ds_modes)
+- **Status:** in_progress | **Value:** H: the owner wants both looks, and Terminal is the fallback on a weak phone | **Effort:** 14 h | **Deps:** GFX-001
+- **Purpose:** Two modes on the same data: Immersive (art, motion) and Terminal (flat, dense, fast). Remembered per viewer; every page honours both.
+- **Plan:** (1) Verify kit.js mode()/setMode() persist the choice in localStorage inside try/catch and set the same attribute on every page (2) Terminal must load zero images and run zero animation: add a test that opens each Omega page with Terminal set and asserts 0 requests to /omega/art/ (3) Record the Terminal layout rules (single column, table rows, 44 px targets) in DESIGN_SYSTEM.md
+- **Accept:** On each of the 12 Omega pages Terminal mode issues 0 art requests and 0 running CSS animations; switching modes keeps scroll position; works with localStorage blocked
+- **Evidence:** tools/web_public/omega/kit.js (mode, setMode)
+- **Next:** Open tools/web_public/omega/kit.js, read mode() and setMode(), then write the zero-art-request test with tests/browser_kit.py
+
+### GFX-004 Contrast proof for text over art
+- **Key:** `ds_contrast` (other docs and `deps` refer to it as @ds_contrast)
+- **Status:** todo | **Value:** H: legibility on a phone in sunlight | **Effort:** 14 h | **Deps:** GFX-001
+- **Purpose:** Prove every text and background pair on Omega pages meets 4.5:1, including text over the painted backgrounds with the kit scrim.
+- **Plan:** (1) Compute ratios for the 8 tokens against bg and bg2 and list them in DESIGN_SYSTEM.md (2) Sample the scrimmed art at the 5 text zones of each bg-* world (top, upper third, middle, lower third, bottom) at 430 px and compute the ratio of text color against the sampled luminance (3) Run python tools/a11y_sweep.py on the Omega pages and fix the scrim stops in kit.css, not the pages
+- **Accept:** Every text/background pair >= 4.5:1 (3:1 for 18 px+ headings); 10 worlds x 5 zones table in DESIGN_SYSTEM.md has 0 failing cells; a11y_sweep exits 0
+- **Evidence:** docs/OLYMPUS_A11Y.md (method), results to be recorded in docs/omega/DESIGN_SYSTEM.md
+- **Next:** Run: python tools/a11y_sweep.py and note which Omega pages it already covers
+
+### GFX-005 Type scale and tabular numerals
+- **Key:** `ds_type` (other docs and `deps` refer to it as @ds_type)
+- **Status:** in_progress | **Value:** M: stable numbers look professional and prevent misreads | **Effort:** 8 h | **Deps:** GFX-001
+- **Purpose:** Cinzel display font for headings, system UI font for text, and tabular numerals for every number so digits never jitter.
+- **Plan:** (1) Check the .o-num rule and font-feature-settings in kit.css cover every number class used by the pages (grep class names in tools/web_public/omega/*.html) (2) Define the 6-step scale for a 393 px width in DESIGN_SYSTEM.md (3) Test that a number changing from 9,999 to 10,000 does not move neighbouring elements by more than 0 px
+- **Accept:** Digit-jitter test: 0 px layout shift on a ticking number over 200 updates; every money value on Omega pages carries the tabular class
+- **Evidence:** tools/web_public/omega/kit.css (.o-num), tools/web_public/omega/cinzel.woff2
+- **Next:** Run: grep -c 'o-num' tools/web_public/omega/kit.css
+
+### GFX-006 Material library: marble, brushed gold, smoked glass, crystal
+- **Key:** `ds_materials` (other docs and `deps` refer to it as @ds_materials)
+- **Status:** todo | **Value:** M: the owner asked for these four materials by name | **Effort:** 17 h | **Deps:** GFX-001
+- **Purpose:** Four reusable materials, cheap enough for a phone, so panels look like one product.
+- **Plan:** (1) Build each material from CSS gradients plus at most one 64 px noise tile, reusing tools/web_public/olympus/materials.js ideas where they fit (2) Express the crystal edge as a 1 px border with a gradient mask, no SVG filter on the lite tier (3) Show all four on the shared kit page with the measured paint cost per material
+- **Accept:** Four materials render on one test page; paint time per panel <= 4 ms on the 4x-throttled CPU profile; each has a solid fallback when backdrop-filter is unsupported
+- **Evidence:** tools/web_public/olympus/materials.js (prior art)
+- **Next:** Open tools/web_public/olympus/materials.js and list which of the four materials already exist
+
+### GFX-007 Motion rules and reduced motion
+- **Key:** `ds_motion` (other docs and `deps` refer to it as @ds_motion)
+- **Status:** todo | **Value:** M: calm UI, battery, accessibility | **Effort:** 8 h | **Deps:** GFX-001
+- **Purpose:** Animation only where it carries meaning, with one timing set and a reduced-motion path.
+- **Plan:** (1) Write the duration and easing set (the kit uses cubic-bezier(.2,.7,.2,1)) and the 3 allowed uses of motion (state change, data arrival, scene ambience) in DESIGN_SYSTEM.md (2) Make kit.css stop all keyframes and the mote canvas under prefers-reduced-motion (3) Align the full/lite/off tiers with tools/web_public/olympus/perf.js and test each
+- **Accept:** With prefers-reduced-motion on, 0 running animations on each Omega page (getAnimations().length == 0); the 3 tiers each have a tested rule
+- **Evidence:** docs/OLYMPUS_FX.md (prior rules)
+- **Next:** Open tools/web_public/omega/kit.css and search for @keyframes and prefers-reduced-motion
+
+### GFX-008 Living kit page
+- **Key:** `ds_kitpage` (other docs and `deps` refer to it as @ds_kitpage)
+- **Status:** todo | **Value:** M: one place to check the look | **Effort:** 11 h | **Deps:** GFX-001, GFX-006
+- **Purpose:** A page that renders every token and component as drawn, doubling as the visual regression target.
+- **Plan:** (1) Create new:tools/web_public/omega/kit.html listing tokens, the four materials, and each HUD component in all states (2) Add a component to the page in the same commit that adds it to kit.css (3) Screenshot it at 393x852 and 360x740
+- **Accept:** kit.html shows 8 tokens, 4 materials and every HUD component in default, loading, empty and error states; screenshot diff vs baseline <= 0.5%
+- **Evidence:** tools/web_public/olympus/kit.html (the Olympus equivalent)
+- **Next:** Open tools/web_public/olympus/kit.html and copy its structure into new:tools/web_public/omega/kit.html
+
+### GFX-009 Icon set and glyph policy
 - **Key:** `ds_icons` (other docs and `deps` refer to it as @ds_icons)
-- **Status:** todo | **Value:** L: polish | **Effort:** 11 h | **Deps:** GFX-001
-- **Purpose:** A coherent icon set that works at 24 px on dark glass.
-- **Plan:** (1) Audit current icons (tools/make_olympus_icons.py) (2) Stroke/size spec (3) SVG sprite
-- **Accept:** Sprite with 40 icons and usage rules
-- **Evidence:** tools/make_olympus_icons.py
-- **Next:** Start: Audit current icons (tools/make_olympus_icons.py)
+- **Status:** todo | **Value:** L: polish, but inconsistent icons are the first thing that looks cheap | **Effort:** 8 h | **Deps:** GFX-001
+- **Purpose:** A consistent stroke icon set that reads at 24 px on dark glass.
+- **Plan:** (1) List the 7 icons in kit.js ICON and the extra icons the pages need (2) Fix one spec: 24 px grid, 1.6 px stroke, round caps, currentColor (3) Generate a sprite with tools/make_olympus_icons.py conventions and add 'new:tools/web_public/omega/icons.svg'
+- **Accept:** Sprite holds the 7 kit icons plus every icon used on the 12 pages (at least 24); 0 icons drawn with a different stroke width (checked by a grep test)
+- **Evidence:** tools/web_public/omega/kit.js (ICON table)
+- **Next:** Open tools/web_public/omega/kit.js and list the ICON keys
 
-### GFX-009 Mobile-first grid 393x852
+### GFX-010 Mobile grid 393x852
 - **Key:** `ds_grid` (other docs and `deps` refer to it as @ds_grid)
-- **Status:** todo | **Value:** H: it is a phone product | **Effort:** 8 h | **Deps:** GFX-001
-- **Purpose:** Layout rules: 16 px gutter, safe areas, thumb zones.
-- **Plan:** (1) Grid and breakpoints (2) Safe-area env() (3) Check at 393x852 and 360x740 (4) Screens in tests/shots_ui_clean.py style
-- **Accept:** Grid page, no horizontal scroll at both sizes
-- **Evidence:** tests/shots_ui_clean.py
-- **Next:** Start: Grid and breakpoints
+- **Status:** todo | **Value:** H: the owner uses a phone only | **Effort:** 8 h | **Deps:** GFX-001
+- **Purpose:** Layout rules: 16 px gutter, safe areas, 44 px targets, thumb zones.
+- **Plan:** (1) Document the grid, the 64 px bottom nav and safe-area use (env(safe-area-inset-*)) from kit.css (2) Run tools/phone_fit_audit.py over every Omega page at 393x852 and 360x740 (3) Fix overflow in the page CSS and re-run
+- **Accept:** 0 pages with horizontal scroll at 393x852 and 360x740; 0 tap targets under 44 px on primary actions (tools/phone_fit_audit.py exits 0)
+- **Evidence:** tools/phone_fit_audit.py
+- **Next:** Run: python tools/phone_fit_audit.py and read the Omega rows
 
-### GFX-010 Theme policy (dark first, no light)
-- **Key:** `ds_dark_only` (other docs and `deps` refer to it as @ds_dark_only)
-- **Status:** todo | **Value:** L: avoids a half-working light mode | **Effort:** 4 h | **Deps:** GFX-001
-- **Purpose:** Decide light mode scope (Olympus light looks exist; Omega is dark only unless asked).
-- **Plan:** (1) Check what themes.js does to Omega pages (2) Pin dark (3) Document
-- **Accept:** Policy in DESIGN_SYSTEM.md, pages ignore light looks
-- **Evidence:** tools/web_public/olympus/themes.js
-- **Next:** Start: Check what themes.js does to Omega pages
-
-### GFX-011 HUD number tile
+### GFX-011 Number tile with as-of and stale state
 - **Key:** `hud_number` (other docs and `deps` refer to it as @hud_number)
-- **Status:** todo | **Value:** H: the base atom | **Effort:** 11 h | **Deps:** GFX-003
-- **Purpose:** A tile for a live number with delta, as-of time and stale state.
-- **Plan:** (1) Tabular numerals (2) as-of stamp from tools/web_public/olympus/asof.js (3) Stale and no-data states
-- **Accept:** Tile in kit page; stale state tested
-- **Evidence:** tools/web_public/olympus/asof.js
-- **Next:** Start: Tabular numerals
+- **Status:** in_progress | **Value:** H: stale numbers are the main trust failure | **Effort:** 8 h | **Deps:** GFX-001
+- **Purpose:** A live number with its delta, source time and a stale state, used by every screen.
+- **Plan:** (1) Build the tile on fmt.* and fresh() from kit.js: value, delta, as-of chip from the published timestamp (2) Define the three states (live under the SLA, aging, stale or no data) with the SLA taken from tools/freshness.py (3) Add it to the kit page with all states
+- **Accept:** A tile whose source is 10 minutes old shows aging, 60 minutes old shows stale (test with fixed timestamps); never shows a number without an as-of
+- **Evidence:** tools/web_public/olympus/asof.js (prior art), tools/web_public/omega/kit.js (fresh)
+- **Next:** Open tools/web_public/omega/kit.js and read fresh()
 
-### GFX-012 HUD gauge and room bar
+### GFX-012 Gauge and room bar
 - **Key:** `hud_gauge` (other docs and `deps` refer to it as @hud_gauge)
-- **Status:** todo | **Value:** H: accounts are about room | **Effort:** 11 h | **Deps:** GFX-001
-- **Purpose:** Gauges for loss room, profit to target, daily limits.
-- **Plan:** (1) SVG arc + linear bar (2) Color rules: mint/gold/red only on thresholds (3) Accessible text
-- **Accept:** Gauge states tested at 0/50/100%
+- **Status:** todo | **Value:** H: account safety is the main thing the cockpit shows | **Effort:** 8 h | **Deps:** GFX-001
+- **Purpose:** Loss room, profit to target and daily limits as arcs or bars.
+- **Plan:** (1) Implement an SVG arc and a linear bar from one function taking value, floor and cap (2) Color mint/gold/red only on thresholds from the account rules in docs/ACCOUNT_RULES.md, never decoratively (3) Add an aria-label with the plain sentence ('$1,240 of $2,000 loss room left')
+- **Accept:** Gauge renders correctly at 0, 50 and 100 percent and at a negative value; label text matches the number to the dollar in a test
 - **Evidence:** docs/omega/DESIGN_SYSTEM.md
-- **Next:** Start: SVG arc + linear bar
+- **Next:** Open docs/ACCOUNT_RULES.md and copy the threshold list
 
-### GFX-013 HUD sparkline and mini-chart
+### GFX-013 Sparkline and mini-chart
 - **Key:** `hud_spark` (other docs and `deps` refer to it as @hud_spark)
-- **Status:** todo | **Value:** M: dense info | **Effort:** 8 h | **Deps:** GFX-001
-- **Purpose:** Tiny charts for P&L and price.
-- **Plan:** (1) Canvas 2D (2) Max 200 points (3) Reduced detail on lite tier
-- **Accept:** Renders 60 fps on the test phone profile
-- **Evidence:** tools/perf_sweep.py
-- **Next:** Start: Canvas 2D
+- **Status:** todo | **Value:** M: trend at a glance | **Effort:** 7 h | **Deps:** GFX-001
+- **Purpose:** Tiny P&L and price charts that cost almost nothing.
+- **Plan:** (1) Draw on canvas 2D with at most 200 points (downsample first) (2) Skip drawing off-screen charts with IntersectionObserver (3) Reduce to a polyline on the lite tier
+- **Accept:** 12 sparklines on one page hold 60 fps on the 4x-throttled profile; each has a text alternative
+- **Evidence:** tools/perf_sweep.py (perf harness)
+- **Next:** Run: python tools/perf_sweep.py --static --check
 
-### GFX-014 HUD status chips and alert ribbon
+### GFX-014 Status chips and alert ribbon
 - **Key:** `hud_chip` (other docs and `deps` refer to it as @hud_chip)
-- **Status:** todo | **Value:** H: the owner must see 'bot stopped' instantly | **Effort:** 8 h | **Deps:** GFX-001
-- **Purpose:** Chips for bot state (armed, in trade, stale, stopped) and an alert ribbon.
-- **Plan:** (1) Chip states map to engine/state_pulse.py values (2) Ribbon for critical alerts (3) No animation under reduced motion
-- **Accept:** All states in the kit page
+- **Status:** todo | **Value:** H: the owner must see bot state instantly | **Effort:** 7 h | **Deps:** GFX-001
+- **Purpose:** Chips for bot state (armed, in trade, stale, stopped) and a ribbon for critical alerts.
+- **Plan:** (1) Map chip states one to one onto the values written by engine/state_pulse.py (2) Ribbon shows only critical alerts, max one line, dismiss stored per viewer (3) No animation under reduced motion
+- **Accept:** Every state value in state_pulse.py has a chip in the kit page (test enumerates both lists and compares)
 - **Evidence:** engine/state_pulse.py
-- **Next:** Start: Chip states map to engine/state_pulse.py values
+- **Next:** Open engine/state_pulse.py and list the state values
 
-### GFX-015 HUD panel frames with crystal edge
+### GFX-015 Panel frame with crystal edge
 - **Key:** `hud_panel` (other docs and `deps` refer to it as @hud_panel)
-- **Status:** todo | **Value:** M: identity | **Effort:** 8 h | **Deps:** GFX-004
-- **Purpose:** Panel frame in smoked glass with a thin crystal edge.
-- **Plan:** (1) CSS only (2) Backdrop blur only on full tier (3) Fallback solid
-- **Accept:** Frame renders with fallback on lite
+- **Status:** todo | **Value:** M: the signature look | **Effort:** 6 h | **Deps:** GFX-006
+- **Purpose:** Smoked-glass panel with a thin crystal edge, solid on weak phones.
+- **Plan:** (1) CSS only: gradient border, inner highlight, backdrop-filter on the full tier only (2) Solid fallback on lite via the OlyPerf tier class from tools/web_public/olympus/perf.js (3) Measure paint cost with 8 panels on screen
+- **Accept:** 8 panels on one screen cost <= 6 ms paint on the throttled profile; the lite tier shows no blur and keeps text contrast >= 4.5:1
 - **Evidence:** tools/web_public/olympus/perf.js
-- **Next:** Start: CSS only
+- **Next:** Open tools/web_public/olympus/perf.js and read the tier detection
 
-### GFX-016 HUD bottom nav (Omega)
+### GFX-016 Bottom navigation
 - **Key:** `hud_tabs` (other docs and `deps` refer to it as @hud_tabs)
-- **Status:** todo | **Value:** H: navigation is the app | **Effort:** 11 h | **Deps:** GFX-009
-- **Purpose:** A five-slot bottom bar for the phone.
-- **Plan:** (1) Slots: Home, Titan, Accounts, Research, More (2) Thumb zone (3) Wiring through gate-nav is the lead's job
-- **Accept:** Bar works at 393 px; lead wiring note written
-- **Evidence:** tools/web_public/olympus/gate-nav.js
-- **Next:** Start: Slots: Home, Titan, Accounts, Research, More
+- **Status:** done | **Value:** H: navigation is how every page is reached | **Effort:** 4 h | **Deps:** GFX-001
+- **Purpose:** Five slots: Home, Trading, Accounts, Intelligence, More.
+- **Plan:** (1) Keep the NAV table in tools/web_public/omega/kit.js as the single list of destinations (2) Mark the current page with aria-current (3) Give the lead the exact href list for tools/web_public/olympus/gate-nav.js
+- **Accept:** Nav renders 5 slots of >= 44 px at 393 px; each href resolves (link check over the NAV list returns 0 broken)
+- **Evidence:** tools/web_public/omega/kit.js (nav, NAV)
+- **Next:** Open tools/web_public/omega/kit.js and read the NAV table
 
-### GFX-017 HUD toasts and haptics
-- **Key:** `hud_toast` (other docs and `deps` refer to it as @hud_toast)
-- **Status:** todo | **Value:** L: polish | **Effort:** 6 h | **Deps:** GFX-001
-- **Purpose:** Feedback for taps and alerts.
-- **Plan:** (1) Toast spec (2) navigator.vibrate guarded (3) Sound opt-in (tools/web_public/olympus/sfx.js)
-- **Accept:** Toast in kit page
-- **Evidence:** tools/web_public/olympus/sfx.js
-- **Next:** Start: Toast spec
-
-### GFX-018 HUD dense table (Terminal mode)
+### GFX-017 Dense table for Terminal mode
 - **Key:** `hud_table` (other docs and `deps` refer to it as @hud_table)
-- **Status:** todo | **Value:** M: Terminal mode core | **Effort:** 11 h | **Deps:** GFX-005
-- **Purpose:** Sticky-header table for trades and accounts.
-- **Plan:** (1) Virtualized rows (2) Tabular numerals (3) Sort
-- **Accept:** Table handles 2,000 rows at 60 fps
-- **Evidence:** a screenshot at 393x852 and the test or perf result recorded in docs/omega/TEST_RESULTS.md
-- **Next:** Start: Virtualized rows
+- **Status:** todo | **Value:** M: Terminal mode lives on this | **Effort:** 11 h | **Deps:** GFX-003
+- **Purpose:** Sticky-header table for trades, accounts and backlog rows.
+- **Plan:** (1) Render only visible rows (windowing) with tabular numerals and column sort (2) Sticky first column on narrow widths (3) Export visible rows as copyable text
+- **Accept:** A 2,000-row table scrolls at 60 fps and sorts in under 100 ms on the throttled profile
+- **Evidence:** tools/web_public/omega/kit.js (extend)
+- **Next:** Open tools/web_public/omega/kit.css and look for the .o-row and td.n rules
 
-### GFX-019 Empty, loading, error states library
-- **Key:** `hud_empty` (other docs and `deps` refer to it as @hud_empty)
-- **Status:** todo | **Value:** M: the PC goes offline often | **Effort:** 7 h | **Deps:** GFX-001
-- **Purpose:** Standard states so no screen is blank.
-- **Plan:** (1) Skeletons (2) 'Waiting for the PC' text (3) Retry
-- **Accept:** Every kit component has all three states
-- **Evidence:** tools/web_public/olympus/kit.html
-- **Next:** Start: Skeletons
+### GFX-018 Empty, loading and error states
+- **Key:** `hud_states` (other docs and `deps` refer to it as @hud_states)
+- **Status:** todo | **Value:** H: the PC is off at weekends, so empty states are normal | **Effort:** 7 h | **Deps:** GFX-001
+- **Purpose:** No screen is ever blank: skeleton while loading, plain words when waiting, retry on error.
+- **Plan:** (1) Add skeleton and 'Waiting for the PC' blocks to kit.css and a render helper in kit.js (getJSON already returns null on failure) (2) Standard copy for each state in DESIGN_SYSTEM.md (3) Test with the network blocked and with a 404
+- **Accept:** With data files blocked, every Omega page shows a waiting message and 0 JavaScript errors in the console
+- **Evidence:** tools/web_public/omega/kit.js (getJSON)
+- **Next:** Open tools/web_public/omega/kit.js and read getJSON()
 
-### GFX-020 TITAN cockpit layout (NQ)
+### GFX-019 Titan: NQ cockpit screen
 - **Key:** `titan_layout` (other docs and `deps` refer to it as @titan_layout)
-- **Status:** todo | **Value:** H: the main screen | **Effort:** 22 h | **Deps:** GFX-011, GFX-009
-- **Purpose:** The one-screen NQ cockpit: price, levels, bot state, accounts.
-- **Plan:** (1) Wireframe at 393x852 (2) Sections: live strip, chart, bot state, towers, news (3) Compare to tools/web_public/nq/ pages
-- **Accept:** Cockpit renders from fixture data; 3 usability checks
-- **Evidence:** tools/web_public/nq/index.html
-- **Next:** Start: Wireframe at 393x852
+- **Status:** in_progress | **Value:** H: the owner's daily screen | **Effort:** 34 h | **Deps:** GFX-001, GFX-020
+- **Purpose:** The one-screen NQ cockpit: live strip, chart, bot state, account towers, news.
+- **Plan:** (1) Build new:tools/web_public/omega/titan.html on kit.js with sections live strip, LIT state, chart, towers, news, alerts (2) Read only published files named in the data contract (titan_data) (3) Review at 393x852 against the existing tools/web_public/nq/index.html so nothing the owner uses today is lost
+- **Accept:** titan.html renders from fixture data at 393x852 with 0 console errors and all 6 sections visible within 2 scrolls; every number has an as-of
+- **Evidence:** tools/web_public/omega/titan.html (in progress on another branch, landing about 05:00 ET)
+- **Next:** Open new:tools/web_public/omega/titan.html on the branch and list sections still missing against this plan
 
-### GFX-021 TITAN data contract
+### GFX-020 Titan data contract
 - **Key:** `titan_data` (other docs and `deps` refer to it as @titan_data)
-- **Status:** todo | **Value:** H: no new numbers invented in the UI | **Effort:** 11 h | **Deps:** none
-- **Purpose:** A JSON contract for the cockpit built from existing files (home.json, trades.json, edge.json).
-- **Plan:** (1) List fields and sources (2) as-of per field (3) Test against tools/truth_check.py (4) new:tools/web_public/omega/data/titan.json producer is the lead's
-- **Accept:** Contract doc and fixture validate
+- **Status:** todo | **Value:** H: one contract stops the page and the data drifting apart | **Effort:** 8 h | **Deps:** none
+- **Purpose:** A JSON contract for the cockpit built from files that already exist (home.json, trades.json, edge.json).
+- **Plan:** (1) List every field the cockpit shows with its source file and as-of field (2) Write a fixture and a validator, and run python tools/truth_check.py to confirm the sources agree (3) The producer of new:tools/web_public/omega/data/titan.json is the lead's (build_web_dashboard.py is not touched by helpers)
+- **Accept:** Contract doc lists >= 25 fields each with a source and as-of; fixture validates; truth_check.py exits 0
 - **Evidence:** tools/truth_check.py
-- **Next:** Start: List fields and sources
+- **Next:** Run: python tools/truth_check.py
 
-### GFX-022 TITAN live strip
+### GFX-021 Titan live strip
 - **Key:** `titan_live` (other docs and `deps` refer to it as @titan_live)
-- **Status:** todo | **Value:** H: glanceable | **Effort:** 14 h | **Deps:** GFX-020, GFX-021
-- **Purpose:** Price, session, VIX, bot state, next event.
-- **Plan:** (1) Read PC post (engine/pc_report path) (2) stale after 5 min (3) One-line state
-- **Accept:** Strip shows stale state correctly
+- **Status:** todo | **Value:** H: first thing the owner reads | **Effort:** 8 h | **Deps:** GFX-019
+- **Purpose:** Price, session, VIX, bot state and the next event on one line.
+- **Plan:** (1) Read the PC report fields that tools/web_public/live.js already uses (2) Mark stale after 5 minutes with the shared fresh() chip (3) Show one plain sentence for bot state
+- **Accept:** Strip shows live at 2 minutes, aging at 5, stale at 10 in a fixture test; the sentence matches state_pulse values
 - **Evidence:** tools/web_public/live.js
-- **Next:** Start: Read PC post (engine/pc_report path)
+- **Next:** Open tools/web_public/live.js and list the fields it reads
 
-### GFX-023 TITAN chart panel
+### GFX-022 Titan chart panel
 - **Key:** `titan_chart` (other docs and `deps` refer to it as @titan_chart)
-- **Status:** todo | **Value:** H: owner wants to see the structure | **Effort:** 22 h | **Deps:** GFX-059
-- **Purpose:** Price chart with LIT levels and the day's trades.
-- **Plan:** (1) Reuse tools/web_public/tradechart.js (2) Overlays from TIDAL levels (3) Touch crosshair
-- **Accept:** Chart draws a recorded day with levels and fills
+- **Status:** todo | **Value:** H: the owner checks the picture before believing a number | **Effort:** 14 h | **Deps:** GFX-059, GFX-019
+- **Purpose:** Price with LIT levels and the day's trades.
+- **Plan:** (1) Reuse chart_core (built on tools/web_public/tradechart.js) (2) Overlay the TIDAL levels and today's fills from trades.json (3) Touch crosshair showing price and time
+- **Accept:** Chart draws a recorded day (2026-12-07) with all levels and fills in the right place (pixel check within 1 px of computed positions)
 - **Evidence:** tools/web_public/tradechart.js
-- **Next:** Start: Reuse tools/web_public/tradechart.js
+- **Next:** Open tools/web_public/tradechart.js and read its public functions
 
-### GFX-024 TITAN LIT state machine panel
+### GFX-023 Titan LIT state panel
 - **Key:** `titan_lit` (other docs and `deps` refer to it as @titan_lit)
-- **Status:** todo | **Value:** H: explains why nothing happened | **Effort:** 14 h | **Deps:** GFX-020
-- **Purpose:** Show where LIT is: waiting, swept, shifted, limit working, in trade.
-- **Plan:** (1) State from engine/lit_live.py outputs (2) Plain words (3) Link to the trade picture
-- **Accept:** Panel shows each state from fixtures
+- **Status:** todo | **Value:** H: LIT is the live strategy | **Effort:** 8 h | **Deps:** GFX-019
+- **Purpose:** Where LIT is: waiting, swept, shifted, limit working, in trade.
+- **Plan:** (1) Map each state of engine/lit_live.py to one plain-words line (2) Show the live level and stop distance in $ for a 1-contract and the real size (3) Link the line to the trade picture
+- **Accept:** One fixture per LIT state (5) renders the right sentence; no state shows a number without an as-of
 - **Evidence:** engine/lit_live.py
-- **Next:** Start: State from engine/lit_live.py outputs
+- **Next:** Open engine/lit_live.py and list the state names
 
-### GFX-025 TITAN Terminal mode
+### GFX-024 Titan Terminal mode
 - **Key:** `titan_terminal` (other docs and `deps` refer to it as @titan_terminal)
-- **Status:** todo | **Value:** M: pro view | **Effort:** 14 h | **Deps:** GFX-018, GFX-021
-- **Purpose:** Dense table of everything in the cockpit, no art.
-- **Plan:** (1) Use hud_table (2) Same data (3) Fast
-- **Accept:** Terminal mode complete
-- **Evidence:** a screenshot at 393x852 and the test or perf result recorded in docs/omega/TEST_RESULTS.md
-- **Next:** Start: Use hud_table
+- **Status:** todo | **Value:** M: fast on a bad connection | **Effort:** 7 h | **Deps:** GFX-017, GFX-019
+- **Purpose:** The same cockpit data as a dense table, no art.
+- **Plan:** (1) Render each section as hud_table rows from the same data object (2) No chart in Terminal; show the last 8 fills (3) Test parity: same numbers in both modes
+- **Accept:** Terminal and Immersive show identical values for all fields in a parity test (0 differences); Terminal first paint under 1 s on the throttled profile
+- **Evidence:** tools/web_public/omega/titan.html (on the branch)
+- **Next:** Open new:tools/web_public/omega/titan.html and find where mode() is read
 
-### GFX-026 TITAN day replay scrubber
+### GFX-025 Titan day replay
 - **Key:** `titan_replay` (other docs and `deps` refer to it as @titan_replay)
-- **Status:** todo | **Value:** M: learn from days | **Effort:** 17 h | **Deps:** GFX-023
-- **Purpose:** Scrub through a day using export_replays data.
-- **Plan:** (1) tools/export_replays.py outputs (2) Scrubber UI (3) Speed control
-- **Accept:** Replay of last 8 days
+- **Status:** todo | **Value:** M: learn from the day without the bot | **Effort:** 11 h | **Deps:** GFX-022
+- **Purpose:** Scrub through a past day using the export_replays data.
+- **Plan:** (1) Read the files tools/export_replays.py writes (2) Scrubber with 1x, 4x and 16x speed (3) Mark entry, stop, target on the chart as the replay passes them
+- **Accept:** Replay plays the last 8 trading days; the final replayed P&L equals trades.json for the day to the cent
 - **Evidence:** tools/export_replays.py
-- **Next:** Start: tools/export_replays.py outputs
+- **Next:** Run: python tools/export_replays.py --help
 
-### GFX-027 TITAN offline and PC-down states
+### GFX-026 Titan PC-off and stale states
 - **Key:** `titan_offline` (other docs and `deps` refer to it as @titan_offline)
-- **Status:** todo | **Value:** H: PC off is normal | **Effort:** 8 h | **Deps:** GFX-019
-- **Purpose:** What the cockpit says when the PC is off.
-- **Plan:** (1) States: PC off weekend (owner choice), stale, no data (2) Copy (3) Test with fixtures
-- **Accept:** All three states rendered
+- **Status:** todo | **Value:** H: weekend and PC-down are common | **Effort:** 6 h | **Deps:** GFX-018
+- **Purpose:** What the cockpit says when the PC is off, stale or has no data.
+- **Plan:** (1) Define 3 states: PC off on weekend (owner's choice), stale (> 10 min in session), no data (2) Copy for each in plain words (3) Fixtures for the three and a screenshot each
+- **Accept:** Each of the 3 states renders in a fixture test with the right message and no old number presented as live
 - **Evidence:** tools/pc_silent_check.py
-- **Next:** Start: States: PC off weekend (owner choice), stale, no data
+- **Next:** Open tools/pc_silent_check.py and note how it decides silent
 
-### GFX-028 TITAN news strip
+### GFX-027 Titan news strip
 - **Key:** `titan_news` (other docs and `deps` refer to it as @titan_news)
-- **Status:** todo | **Value:** M: situational awareness | **Effort:** 8 h | **Deps:** GFX-020
-- **Purpose:** Next Tier-1 event with countdown from data/news/events.csv.
-- **Plan:** (1) Parse events (2) Countdown (3) Blackout windows from engine/news.py
-- **Accept:** Strip accurate against the calendar test
+- **Status:** todo | **Value:** M: avoids a surprise | **Effort:** 6 h | **Deps:** GFX-019
+- **Purpose:** Next Tier-1 event with a countdown and the blackout window.
+- **Plan:** (1) Read the calendar rows via the existing news file used by engine/news.py (2) Countdown that survives tab sleep (compute from the clock each tick) (3) Show the LIT news-ban window
+- **Accept:** Countdown is within 1 second of the calendar for 5 test events; shows 'none today' when no Tier-1 event
 - **Evidence:** engine/news.py
-- **Next:** Start: Parse events
+- **Next:** Open engine/news.py and read how the blackout is computed
 
-### GFX-029 TITAN alert inbox
+### GFX-028 Titan alert inbox
 - **Key:** `titan_alerts` (other docs and `deps` refer to it as @titan_alerts)
-- **Status:** todo | **Value:** M: single place | **Effort:** 8 h | **Deps:** GFX-014
+- **Status:** todo | **Value:** M: see what the bot told the owner | **Effort:** 6 h | **Deps:** GFX-014
 - **Purpose:** Last 10 alerts with read state.
-- **Plan:** (1) engine/alert_bus.py events (2) Local read state (3) Link to Board
-- **Accept:** Inbox renders from board events
+- **Plan:** (1) Read board events produced through engine/alert_bus.py (2) Read state per viewer in localStorage with try/catch (3) Link each alert to its detail
+- **Accept:** Inbox shows the 10 newest events in order; read marks persist after reload; works with storage blocked
 - **Evidence:** engine/alert_bus.py
-- **Next:** Start: engine/alert_bus.py events
+- **Next:** Open engine/alert_bus.py and list the event types
 
-### GFX-030 Account tower geometry
+### GFX-029 Account tower geometry
 - **Key:** `tower_geom` (other docs and `deps` refer to it as @tower_geom)
-- **Status:** todo | **Value:** H: the signature visual | **Effort:** 20 h | **Deps:** GFX-004
-- **Purpose:** A tower per account: height = equity progress to target, a red zone for loss room.
-- **Plan:** (1) Spec: base, shaft, target cap, MLL floor line (2) Canvas/SVG (3) 6 accounts max on one screen
-- **Accept:** Tower renders for 6 fixture accounts
-- **Evidence:** docs/omega/DESIGN_SYSTEM.md
-- **Next:** Start: Spec: base, shaft, target cap, MLL floor line
+- **Status:** in_progress | **Value:** H: owner's account-tower idea, the clearest picture of the fleet | **Effort:** 20 h | **Deps:** GFX-006
+- **Purpose:** One tower per account: height = progress to target, a red floor line for the loss limit.
+- **Plan:** (1) Spec the tower: base, shaft, target cap, MLL floor line, at most 6 accounts on one screen (2) Draw it in SVG first, canvas only if SVG is too slow (3) Build new:tools/web_public/omega/capital.html on it
+- **Accept:** 6 fixture accounts render at 393x852 with correct heights (height ratio equals equity progress within 1%) and no overlap
+- **Evidence:** tools/web_public/omega/capital.html (in progress on another branch)
+- **Next:** Open new:tools/web_public/omega/capital.html on the branch and check the tower function
 
-### GFX-031 Tower data feed
+### GFX-030 Tower data feed
 - **Key:** `tower_data` (other docs and `deps` refer to it as @tower_data)
-- **Status:** todo | **Value:** H: privacy rule | **Effort:** 8 h | **Deps:** GFX-021
-- **Purpose:** Per-account numbers from the truth files; no ids or account numbers on screen.
-- **Plan:** (1) Source: tools/web_public/trading/trades.json and home.json (2) Mask account ids (3) as-of per tower
-- **Accept:** Tower feed contains names only (test)
+- **Status:** todo | **Value:** H: privacy and accuracy | **Effort:** 7 h | **Deps:** GFX-020
+- **Purpose:** Per-account numbers from the truth files with no account ids on screen.
+- **Plan:** (1) Source: tools/web_public/trading/trades.json and home.json (2) Show account nicknames only, never ids (the check is tools/site_privacy.py) (3) Show an as-of time on every tower, taken from the file's own timestamp
+- **Accept:** Test: the rendered DOM contains 0 digit strings of 6 or more characters; tools/site_privacy.py exits 0; each tower has an as-of
 - **Evidence:** tools/site_privacy.py
-- **Next:** Start: Source: tools/web_public/trading/trades.json and home.json
+- **Next:** Run: python tools/site_privacy.py
 
-### GFX-032 Tower states (eval, funded, breach, payout-ready)
+### GFX-031 Tower states
 - **Key:** `tower_states` (other docs and `deps` refer to it as @tower_states)
-- **Status:** todo | **Value:** H: payout readiness is money | **Effort:** 11 h | **Deps:** GFX-030
-- **Purpose:** State language so the owner knows what to do.
-- **Plan:** (1) State machine from engine/lifecycle.py states (2) Colors (3) Copy
-- **Accept:** Each state rendered and tested
+- **Status:** todo | **Value:** H: the owner knows what to do per account | **Effort:** 7 h | **Deps:** GFX-029
+- **Purpose:** Eval, funded, breached, payout-ready, each with a plain action.
+- **Plan:** (1) Read the state names from engine/lifecycle.py (2) Pick color and icon per state; mint/red only for real money state (3) Copy: one sentence saying what the owner should do
+- **Accept:** Each lifecycle state has a rendered fixture and copy; 0 states unmapped (test lists both)
 - **Evidence:** engine/lifecycle.py
-- **Next:** Start: State machine from engine/lifecycle.py states
+- **Next:** Open engine/lifecycle.py and list the states
 
-### GFX-033 Tower motion
+### GFX-032 Tower motion
 - **Key:** `tower_motion` (other docs and `deps` refer to it as @tower_motion)
-- **Status:** todo | **Value:** L: polish | **Effort:** 8 h | **Deps:** GFX-030
-- **Purpose:** Count-up and gentle sway on full tier only.
-- **Plan:** (1) Use tools/web_public/olympus/motion3d.js (2) No motion under reduced motion (3) GPU budget
-- **Accept:** Frame budget respected
+- **Status:** todo | **Value:** L: polish | **Effort:** 4 h | **Deps:** GFX-029
+- **Purpose:** Count-up and gentle sway on the full tier only.
+- **Plan:** (1) Use tools/web_public/olympus/motion3d.js for the sway (2) No motion under reduced motion or on lite (3) Cap GPU time per frame
+- **Accept:** Frame time <= 8 ms with 6 towers on the throttled profile; static under reduced motion
 - **Evidence:** tools/web_public/olympus/motion3d.js
-- **Next:** Start: Use tools/web_public/olympus/motion3d.js
+- **Next:** Open tools/web_public/olympus/motion3d.js
 
-### GFX-034 Tower text equivalent
+### GFX-033 Tower text equivalent
 - **Key:** `tower_a11y` (other docs and `deps` refer to it as @tower_a11y)
-- **Status:** todo | **Value:** M: accessibility | **Effort:** 4 h | **Deps:** GFX-030
-- **Purpose:** Screen-reader and Terminal-mode text for every tower.
-- **Plan:** (1) aria-label with plain sentence (2) Terminal row
-- **Accept:** Text equivalent present on every tower
+- **Status:** todo | **Value:** M: also the Terminal output | **Effort:** 3 h | **Deps:** GFX-029
+- **Purpose:** Every tower has a sentence for screen readers and Terminal mode.
+- **Plan:** (1) aria-label with name, state, equity, target and room (2) Same sentence in Terminal rows (3) Test with the accessibility tree
+- **Accept:** Every tower exposes an aria-label of the form 'name: state, $X of $Y target, $Z room'; 0 towers without one
 - **Evidence:** docs/OLYMPUS_A11Y.md
-- **Next:** Start: aria-label with plain sentence
+- **Next:** Open docs/OLYMPUS_A11Y.md and read the label rules
 
-### GFX-035 Tower payout ladder
+### GFX-034 Tower payout ladder
 - **Key:** `tower_payout` (other docs and `deps` refer to it as @tower_payout)
-- **Status:** todo | **Value:** H: owner-facing money | **Effort:** 11 h | **Deps:** GFX-032
-- **Purpose:** Show the way to the next payout and the consistency rule.
-- **Plan:** (1) Data from engine/payout_plan.py (2) Visual ladder (3) Warning text for the 5th payout (moves to live)
-- **Accept:** Ladder agrees with docs/ACCOUNT_RULES.md rows
+- **Status:** todo | **Value:** H: payouts are the point of the accounts | **Effort:** 8 h | **Deps:** GFX-031
+- **Purpose:** The way to the next payout and the consistency rule.
+- **Plan:** (1) Read the ladder from engine/payout_plan.py (2) Draw steps and the consistency threshold as in docs/ACCOUNT_RULES.md (3) Warn before the 5th payout (account moves to live)
+- **Accept:** Ladder values equal docs/ACCOUNT_RULES.md and payout_plan.py output for all 6 fixtures; the 5th-payout warning shows
 - **Evidence:** engine/payout_plan.py
-- **Next:** Start: Data from engine/payout_plan.py
+- **Next:** Open engine/payout_plan.py and list its outputs
 
-### GFX-036 World: HQ (bg-hq)
-- **Key:** `world_hq` (other docs and `deps` refer to it as @world_hq)
-- **Status:** todo | **Value:** H: first screen | **Effort:** 14 h | **Deps:** GFX-046
-- **Purpose:** Omega HQ hub scene with live hotspots.
-- **Plan:** (1) Art at tools/web_public/omega/art/bg-hq (lead adds) (2) Hotspot map JSON (3) Labels drawn live over art (no numbers in art)
-- **Accept:** Hotspots hit-test at 393x852; labels live
-- **Evidence:** tools/web_public/world/hq.html
-- **Next:** Start: Art at tools/web_public/omega/art/bg-hq (lead adds)
+### GFX-035 New Immersive home (gate/)
+- **Key:** `world_home` (other docs and `deps` refer to it as @world_home)
+- **Status:** in_progress | **Value:** H: first screen every day | **Effort:** 20 h | **Deps:** GFX-001, GFX-053
+- **Purpose:** The new front door: bg-hq scene, department doors, one line of today's state.
+- **Plan:** (1) Rebuild tools/web_public/gate/index.html on kit.js with bg-hq and hotspots to the departments (2) One-line state from the same files Titan uses (3) Keep the old home reachable from More until the owner approves removal
+- **Accept:** Home opens at 393x852 with LCP <= 2.5 s on the throttled profile, art <= 80 KB at 430 px, every door reaches its page (0 broken links)
+- **Evidence:** tools/web_public/gate/index.html (rebuild in progress on another branch)
+- **Next:** Open tools/web_public/gate/index.html and list the doors it links today
 
-### GFX-037 World: Gateway (bg-gateway)
+### GFX-036 Gateway page
 - **Key:** `world_gateway` (other docs and `deps` refer to it as @world_gateway)
-- **Status:** todo | **Value:** M: navigation | **Effort:** 11 h | **Deps:** GFX-046
-- **Purpose:** Entrance / navigation world.
-- **Plan:** (1) Hotspots to departments (2) Reduced version for lite
-- **Accept:** All department doors work
-- **Evidence:** tools/web_public/gate/index.html
-- **Next:** Start: Hotspots to departments
+- **Status:** in_progress | **Value:** M: map of the whole system | **Effort:** 11 h | **Deps:** GFX-001, GFX-053
+- **Purpose:** Entrance and navigation world with links to every department.
+- **Plan:** (1) Build new:tools/web_public/omega/gateway.html on bg-gateway (2) Hotspots for the 8 departments from a hotspot JSON (3) Reduced version without art on lite and in Terminal
+- **Accept:** All 8 department doors reach a page that returns 200; Terminal version lists the same 8 links
+- **Evidence:** tools/web_public/omega/gateway.html (in progress on another branch)
+- **Next:** Open new:tools/web_public/omega/gateway.html on the branch and check the door list
 
-### GFX-038 World: Titan (bg-titan)
-- **Key:** `world_titan` (other docs and `deps` refer to it as @world_titan)
-- **Status:** todo | **Value:** H: cockpit | **Effort:** 11 h | **Deps:** GFX-046, GFX-020
-- **Purpose:** Backdrop for the NQ cockpit.
-- **Plan:** (1) Scrim for legibility (2) Parallax off on lite (3) Contrast check
-- **Accept:** Cockpit text passes contrast over the art
-- **Evidence:** a screenshot at 393x852 and the test or perf result recorded in docs/omega/TEST_RESULTS.md
-- **Next:** Start: Scrim for legibility
+### GFX-037 Development center page (omega.html)
+- **Key:** `devcenter` (other docs and `deps` refer to it as @devcenter)
+- **Status:** in_progress | **Value:** H: the owner can see the whole program | **Effort:** 20 h | **Deps:** GFX-001
+- **Purpose:** A page showing the Omega program: departments, hours, backlog, status, from the public data file.
+- **Plan:** (1) Build new:tools/web_public/omega/omega.html reading tools/web_public/omega/data/backlog.json (public-safe) (2) Filters by department, status and text; deep link by objective id (3) Hours always labelled estimates (4) The lead wires navigation
+- **Accept:** Page lists all public items (548 or more) with filters, loads in under 1 s from 140 KB of data, deep link #GFX-001 opens that item
+- **Evidence:** tools/web_public/omega/omega.html (in progress on another branch)
+- **Next:** Open tools/web_public/omega/data/backlog.json and check the per-department totals shape
 
-### GFX-039 World: Pantheon (bg-pantheon)
-- **Key:** `world_pantheon` (other docs and `deps` refer to it as @world_pantheon)
-- **Status:** todo | **Value:** M: ties to registry | **Effort:** 11 h | **Deps:** GFX-046
-- **Purpose:** Strategy gallery world: LIT, ATLAS, Rapid, paper candidates.
-- **Plan:** (1) Strategy cards from STRATEGY_REGISTRY (2) State chips (3) Link to registry
-- **Accept:** Cards match docs/omega/STRATEGY_REGISTRY.md
-- **Evidence:** tools/web_public/pantheon/index.html
-- **Next:** Start: Strategy cards from STRATEGY_REGISTRY
+### GFX-038 Honest progress bars
+- **Key:** `dev_progress` (other docs and `deps` refer to it as @dev_progress)
+- **Status:** todo | **Value:** M: honesty is the point of the page | **Effort:** 4 h | **Deps:** GFX-037
+- **Purpose:** Counts of done, in progress, blocked and todo per department, never invented percentages.
+- **Plan:** (1) Compute counts from the status field only (2) Show hours as 'planned estimate', not as 'done' (3) Do not show any ETA, percent complete or finish date anywhere on the page
+- **Accept:** Counts on the page equal the builder's printed table (test compares both); the words 'complete' and 'ETA' do not appear
+- **Evidence:** tools/omega/backlog_build.py
+- **Next:** Run: python tools/omega/backlog_build.py --check
 
-### GFX-040 World: Athena (bg-athena)
-- **Key:** `world_athena` (other docs and `deps` refer to it as @world_athena)
-- **Status:** todo | **Value:** M: research is the work | **Effort:** 11 h | **Deps:** GFX-046, GFX-076
-- **Purpose:** Research world: programs, experiments, verdicts.
-- **Plan:** (1) Program wall from RESEARCH_REGISTRY (2) Verdict chips (3) Link to registry rows
-- **Accept:** 40 program tiles from data
-- **Evidence:** tools/web_public/athena/index.html
-- **Next:** Start: Program wall from RESEARCH_REGISTRY
+### GFX-039 The wall of numbers
+- **Key:** `world_wall` (other docs and `deps` refer to it as @world_wall)
+- **Status:** in_progress | **Value:** M: glanceable truth | **Effort:** 11 h | **Deps:** GFX-011
+- **Purpose:** One wall with the system's key numbers over sq-wall, each with as-of and source.
+- **Plan:** (1) Build new:tools/web_public/omega/wall.html on sq-wall (2) Pick 12 numbers from published truth files, each linking to its source page (3) Stale tiles dim instead of showing old values as live
+- **Accept:** 12 tiles, each with value, as-of, source link; 0 tiles hardcoded (grep of wall.html finds no literal dollar values)
+- **Evidence:** tools/web_public/omega/wall.html (in progress on another branch)
+- **Next:** Open new:tools/web_public/omega/wall.html on the branch
 
-### GFX-041 World: Atlas (bg-atlas)
-- **Key:** `world_atlas` (other docs and `deps` refer to it as @world_atlas)
-- **Status:** todo | **Value:** H: money | **Effort:** 11 h | **Deps:** GFX-046, GFX-030
-- **Purpose:** Accounts and scaling world (towers live here).
-- **Plan:** (1) Towers over the art (2) Fleet plan strip (engine/fleet_mgr.py)
-- **Accept:** 6 towers on art, legible
-- **Evidence:** tools/web_public/atlas/index.html
-- **Next:** Start: Towers over the art
-
-### GFX-042 World: Reactor (bg-reactor)
-- **Key:** `world_reactor` (other docs and `deps` refer to it as @world_reactor)
-- **Status:** todo | **Value:** M: loop visibility | **Effort:** 11 h | **Deps:** GFX-046
-- **Purpose:** Compute and learning loop world: nightly runs, queue, health.
-- **Plan:** (1) Loop status from engine/learn_loop.py (2) Pipeline lights (3) Stale flags
-- **Accept:** Nightly status visible
-- **Evidence:** engine/learn_loop.py
-- **Next:** Start: Loop status from engine/learn_loop.py
-
-### GFX-043 World: Prometheus (bg-prometheus)
+### GFX-040 Prometheus page (3D brain)
 - **Key:** `world_prometheus` (other docs and `deps` refer to it as @world_prometheus)
-- **Status:** todo | **Value:** M: brain | **Effort:** 11 h | **Deps:** GFX-046, AI-030
-- **Purpose:** Brain world: model registry and signals.
-- **Plan:** (1) Model registry cards (2) Calibration badge (3) Read-only
-- **Accept:** Cards from the model registry
-- **Evidence:** tools/web_public/prometheus/index.html
-- **Next:** Start: Model registry cards
+- **Status:** in_progress | **Value:** M: shows what the learning loop knows | **Effort:** 20 h | **Deps:** GFX-001
+- **Purpose:** The brain world: a 3D brain with model cards and the calibration badge, read-only.
+- **Plan:** (1) Build new:tools/web_public/omega/prometheus.html on bg-prometheus and sq-brain-dome with a lite 2D fallback (2) Cards from the model registry file (AI prom_registry) (3) Calibration badge from ORACLE once it exists, otherwise 'no model'
+- **Accept:** Renders at 393x852; 3D off on lite; each card links to its MODEL_REGISTRY row; draw calls <= 60 on the phone view
+- **Evidence:** tools/web_public/omega/prometheus.html (in progress on another branch)
+- **Next:** Open new:tools/web_public/omega/prometheus.html on the branch
 
-### GFX-044 World: Midas (bg-midas)
-- **Key:** `world_midas` (other docs and `deps` refer to it as @world_midas)
-- **Status:** todo | **Value:** H: money truth | **Effort:** 11 h | **Deps:** GFX-046
-- **Purpose:** Money world: financial truth.
-- **Plan:** (1) Paid / spent / net / open sim (money/truth.json pattern) (2) Never mix sim and real
-- **Accept:** Matches business/truth.html numbers
-- **Evidence:** tools/web_public/business/truth.html
-- **Next:** Start: Paid / spent / net / open sim (money/truth.json pattern)
+### GFX-041 Poseidon page (order flow)
+- **Key:** `world_poseidon` (other docs and `deps` refer to it as @world_poseidon)
+- **Status:** in_progress | **Value:** M: order flow is a research department | **Effort:** 11 h | **Deps:** GFX-001
+- **Purpose:** Order-flow world over sq-poseidon: today's flow summary and the footprint when tick data exist.
+- **Plan:** (1) Build new:tools/web_public/omega/poseidon.html reading the summary written by engine/oflive.py (2) Honest 'no tick data today' state (3) Link to the footprint layer when it ships
+- **Accept:** Shows the latest tick day summary with as-of; with no data shows the waiting state and 0 errors
+- **Evidence:** tools/web_public/omega/poseidon.html (in progress on another branch)
+- **Next:** Open engine/oflive.py and list the files it writes
 
-### GFX-045 World: Genesis (bg-genesis)
+### GFX-042 Genesis page (inventions)
 - **Key:** `world_genesis` (other docs and `deps` refer to it as @world_genesis)
-- **Status:** todo | **Value:** L: future | **Effort:** 8 h | **Deps:** GFX-046, GFX-076
-- **Purpose:** Inventions and new ideas world.
-- **Plan:** (1) Idea cards from INV backlog (2) Status (3) Link
-- **Accept:** Cards from the public backlog json
-- **Evidence:** tools/web_public/omega/data/backlog.json
-- **Next:** Start: Idea cards from INV backlog
+- **Status:** in_progress | **Value:** M: where new ideas start | **Effort:** 8 h | **Deps:** GFX-001, GFX-037
+- **Purpose:** Inventions and ideas world over bg-genesis.
+- **Plan:** (1) Build new:tools/web_public/omega/genesis.html listing INV objectives from the public backlog data (2) Status chips and a link per card (3) Idea submission goes through the board, not this page
+- **Accept:** Lists all 40+ INV items from backlog.json with status; each card opens the dev center on that id
+- **Evidence:** tools/web_public/omega/genesis.html (in progress on another branch)
+- **Next:** Open tools/web_public/omega/data/backlog.json and count dept INV
 
-### GFX-046 Art pipeline (webp + jpg, 860w + 430w)
+### GFX-043 Reactor page (learning loop)
+- **Key:** `world_reactor` (other docs and `deps` refer to it as @world_reactor)
+- **Status:** in_progress | **Value:** M: see that the machine ran | **Effort:** 11 h | **Deps:** GFX-001
+- **Purpose:** Nightly run status, queue and freshness over bg-reactor.
+- **Plan:** (1) Build new:tools/web_public/omega/reactor.html reading the loop status engine/learn_loop.py writes (2) Pipeline lights per stage with as-of (3) Stale flag after one missed night
+- **Accept:** Shows last run time and per-stage state; a fixture with a missing night shows the stale flag
+- **Evidence:** tools/web_public/omega/reactor.html (in progress on another branch)
+- **Next:** Open engine/learn_loop.py and find the status file it writes
+
+### GFX-044 Midas page (money truth)
+- **Key:** `world_midas` (other docs and `deps` refer to it as @world_midas)
+- **Status:** in_progress | **Value:** H: money must be right | **Effort:** 11 h | **Deps:** GFX-001
+- **Purpose:** Paid, spent, net and open sim shown separately over bg-midas.
+- **Plan:** (1) Build new:tools/web_public/omega/midas.html from the same truth file as tools/web_public/business/truth.html (2) Never mix sim and real in one number (3) As-of on each figure
+- **Accept:** Every number equals tools/web_public/business/truth.html for the same file version (0 differences in a diff test); sim and real are separate tiles
+- **Evidence:** tools/web_public/omega/midas.html (in progress on another branch)
+- **Next:** Open tools/web_public/business/truth.html and find its data file
+
+### GFX-045 Athena page (research)
+- **Key:** `world_athena` (other docs and `deps` refer to it as @world_athena)
+- **Status:** in_progress | **Value:** H: shows research honestly, including rejects | **Effort:** 14 h | **Deps:** GFX-001
+- **Purpose:** Program wall: the 40 programs with verdict chips, over bg-athena.
+- **Plan:** (1) Build new:tools/web_public/omega/athena.html from a program list derived from docs/omega/research_src.py (2) Verdict chip from the registry row (open, running, rejected, survivor) (3) Link to the registry row
+- **Accept:** 40 tiles; verdict chip counts equal the registry file counts (test compares)
+- **Evidence:** tools/web_public/omega/athena.html (in progress on another branch)
+- **Next:** Open docs/omega/research_src.py and read the PROGRAMS list shape
+
+### GFX-046 Equinox page
+- **Key:** `world_equinox` (other docs and `deps` refer to it as @world_equinox)
+- **Status:** in_progress | **Value:** M: orientation in the trading day | **Effort:** 8 h | **Deps:** GFX-001
+- **Purpose:** Equinox screen (day/night and session context) built on the kit.
+- **Plan:** (1) Build new:tools/web_public/omega/equinox.html showing session phase, time to next session boundary, and the day's LIT/ATLAS windows (2) Times from the CME calendar helper used by the live bot (3) Provide a Terminal-mode version listing the same boundaries and countdowns as a table
+- **Accept:** Boundary countdowns agree with the engine's session table to the minute for 10 sampled times across a DST change
+- **Evidence:** tools/web_public/omega/equinox.html (in progress on another branch)
+- **Next:** Open new:tools/web_public/omega/equinox.html on the branch
+
+### GFX-047 Briefing page
+- **Key:** `world_briefing` (other docs and `deps` refer to it as @world_briefing)
+- **Status:** in_progress | **Value:** H: the owner's morning read | **Effort:** 8 h | **Deps:** GFX-001
+- **Purpose:** The morning briefing as a page: yesterday, today's setup, what waits on the owner.
+- **Plan:** (1) Build new:tools/web_public/omega/briefing.html from STATE.md 'Waiting on the owner' and the published truth files (2) Max 10 lines, plain words, $ not R (3) Generated at publish, no manual text
+- **Accept:** 10 lines or fewer; every figure has an as-of; matches the Board 'to-do' list to the item
+- **Evidence:** tools/web_public/omega/briefing.html (in progress on another branch)
+- **Next:** Run: python tools/board.py read
+
+### GFX-048 Pantheon page (strategies)
+- **Key:** `world_pantheon` (other docs and `deps` refer to it as @world_pantheon)
+- **Status:** todo | **Value:** M: one place for what runs | **Effort:** 8 h | **Deps:** GFX-001
+- **Purpose:** Strategy gallery: LIT, ATLAS, Rapid EOD, paper candidates, over bg-pantheon.
+- **Plan:** (1) Build new:tools/web_public/omega/pantheon.html with one card per row of docs/omega/STRATEGY_REGISTRY.md (2) State chip (live, eval, paper, hidden) (3) Card opens the dossier sheet from kit.js
+- **Accept:** Cards equal STRATEGY_REGISTRY rows one to one; hidden strategies carry the hidden chip and no performance numbers
+- **Evidence:** docs/omega/STRATEGY_REGISTRY.md
+- **Next:** Open docs/omega/STRATEGY_REGISTRY.md and count the strategy rows
+
+### GFX-049 Art delivery: 22 artworks, 2 sizes each, webp
 - **Key:** `art_pipeline` (other docs and `deps` refer to it as @art_pipeline)
-- **Status:** todo | **Value:** H: art is the product's look | **Effort:** 14 h | **Deps:** none
-- **Purpose:** Process owner art into responsive files with a fixed naming scheme.
-- **Plan:** (1) Script new:tools/omega/art_build.py (resize, webp+jpg) (2) Names bg-*, tile-*, sq-* (3) Size budget per file (4) Alt text JSON
-- **Accept:** All listed assets generated with sizes under budget
-- **Evidence:** docs/omega/VISUAL_ASSET_LIBRARY.md
-- **Next:** Start: Script new:tools/omega/art_build.py (resize, webp+jpg)
+- **Status:** done | **Value:** H: every world needs it | **Effort:** 6 h | **Deps:** none
+- **Purpose:** The owner's art converted to the fixed naming scheme and sizes.
+- **Plan:** (1) bg-* at 860x1859 and 430x929, tile-* and sq-* at 512 and 256, all webp, in tools/web_public/omega/art/ (2) Names are the contract used by kit.js scene() (3) Sizes recorded in docs/omega/VISUAL_ASSET_LIBRARY.md
+- **Accept:** 44 files present; every file's size matches the table in VISUAL_ASSET_LIBRARY.md; kit.js scene() loads each stem without a 404 (test over all 10 worlds)
+- **Evidence:** tools/web_public/omega/art/bg-hq-860.webp
+- **Next:** Run: ls tools/web_public/omega/art | wc -l
 
-### GFX-047 Art audit (no baked numbers, license record)
+### GFX-050 Art audit: no baked numbers, license record
 - **Key:** `art_audit` (other docs and `deps` refer to it as @art_audit)
-- **Status:** todo | **Value:** H: baked numbers go stale and lie | **Effort:** 6 h | **Deps:** GFX-046
-- **Purpose:** Check art contains no numbers/text and each file has a source record.
-- **Plan:** (1) List sources (owner uploads 2026-12-07 night) (2) docs/ASSETS_LICENSES.md row (3) Human check no text in art
-- **Accept:** Audit list in VISUAL_ASSET_LIBRARY.md signed per file
+- **Status:** todo | **Value:** M: stale numbers in art would be a lie | **Effort:** 4 h | **Deps:** GFX-049
+- **Purpose:** Check the art holds no numbers or text and every file has a source record.
+- **Plan:** (1) Open each of the 22 artworks at full size and tick 'no digits, no text' in a table in VISUAL_ASSET_LIBRARY.md (2) Add one row to docs/ASSETS_LICENSES.md naming the owner uploads of 2026-12-07 night (3) Write alt text (one line) for each
+- **Accept:** 22 of 22 rows ticked; ASSETS_LICENSES.md row present; alt text file has 22 entries
 - **Evidence:** docs/ASSETS_LICENSES.md
-- **Next:** Start: List sources (owner uploads 2026-12-07 night)
+- **Next:** Open docs/ASSETS_LICENSES.md and add the Omega row
 
-### GFX-048 Tile set (settings, money, plan, trading, cities, kalshi, brain, jarvis)
-- **Key:** `art_tiles` (other docs and `deps` refer to it as @art_tiles)
-- **Status:** todo | **Value:** M: home | **Effort:** 8 h | **Deps:** GFX-046
-- **Purpose:** Square tiles 512/256 for the home grid.
-- **Plan:** (1) Mapping tile to app (2) Lazy load (3) Fallback glyph
-- **Accept:** Eight tiles load at both sizes
-- **Evidence:** tools/web_public/olympus/art/tile_trading.webp
-- **Next:** Start: Mapping tile to app
+### GFX-051 Tiles and squares as panel art
+- **Key:** `art_panels` (other docs and `deps` refer to it as @art_panels)
+- **Status:** todo | **Value:** M: gives the owner's art a home | **Effort:** 7 h | **Deps:** GFX-049, GFX-004
+- **Purpose:** Eight tiles for the home grid and four squares as panel backdrops.
+- **Plan:** (1) Map the 8 tile-* to the 8 home apps in one table (2) Use sq-poseidon, sq-terrain, sq-brain-dome, sq-wall behind the matching panels with a contrast scrim (3) Lazy load with a glyph fallback
+- **Accept:** 8 tiles load at 256 and 512; 4 panels show their squares with text >= 4.5:1; 0 art requests in Terminal
+- **Evidence:** tools/web_public/omega/art/tile-trading-512.webp
+- **Next:** Open docs/omega/VISUAL_ASSET_LIBRARY.md and write the tile to app table
 
-### GFX-049 Square scenes (poseidon, terrain, brain-dome, wall)
-- **Key:** `art_squares` (other docs and `deps` refer to it as @art_squares)
-- **Status:** todo | **Value:** M: panels | **Effort:** 8 h | **Deps:** GFX-046
-- **Purpose:** Blue/teal scenes for the order-flow, terrain, brain and wall panels.
-- **Plan:** (1) sq-poseidon, sq-terrain, sq-brain-dome, sq-wall (2) Use as panel backdrops (3) Contrast scrims
-- **Accept:** Four panels with backdrops
-- **Evidence:** docs/omega/VISUAL_ASSET_LIBRARY.md
-- **Next:** Start: sq-poseidon, sq-terrain, sq-brain-dome, sq-wall
-
-### GFX-050 Art loading strategy
+### GFX-052 Art loading strategy
 - **Key:** `art_lazy` (other docs and `deps` refer to it as @art_lazy)
-- **Status:** todo | **Value:** H: 3G budget | **Effort:** 6 h | **Deps:** GFX-046
-- **Purpose:** Preload only the first screen; decode async; low-data mode.
-- **Plan:** (1) loading=lazy, decoding=async (2) Preload hero (3) Save-Data header respect
-- **Accept:** First view under the byte budget
+- **Status:** todo | **Value:** H: bytes are the phone's biggest cost | **Effort:** 6 h | **Deps:** GFX-049
+- **Purpose:** Only the first screen's art loads eagerly; the rest is lazy, async decoded and small on weak connections.
+- **Plan:** (1) Preload only the hero at 430 px; loading=lazy and decoding=async for the rest (2) Respect the Save-Data header and navigator.connection.saveData (3) Measure first-view bytes with tools/phone_budget.py
+- **Accept:** First view <= 250 KB including art; Save-Data on loads 0 art bytes beyond the hero
 - **Evidence:** tools/phone_budget.py
-- **Next:** Start: loading=lazy, decoding=async
+- **Next:** Run: python tools/phone_budget.py
 
-### GFX-051 Hotspot editor tool
+### GFX-053 Hotspot editor and JSON
 - **Key:** `art_hotspots` (other docs and `deps` refer to it as @art_hotspots)
-- **Status:** todo | **Value:** M: makes worlds maintainable | **Effort:** 14 h | **Deps:** GFX-046
-- **Purpose:** A small page to place hotspots on art and export JSON.
-- **Plan:** (1) new:tools/web_public/omega/hotspots.html (tap to add) (2) Export JSON (3) Test hit-test
-- **Accept:** Editor produces valid hotspot JSON
-- **Evidence:** a screenshot at 393x852 and the test or perf result recorded in docs/omega/TEST_RESULTS.md
-- **Next:** Start: new:tools/web_public/omega/hotspots.html (tap to add)
+- **Status:** todo | **Value:** M: lets worlds be wired without code | **Effort:** 8 h | **Deps:** GFX-049
+- **Purpose:** A small page to tap hotspots on art and export JSON the worlds read.
+- **Plan:** (1) Create new:tools/web_public/omega/hotspots.html: load a bg-* image, tap to add a circle, drag to size, label it (2) Export JSON in percent coordinates (3) Hit-test function shared with the worlds
+- **Accept:** Exports valid JSON for 2 worlds; the hit test hits the intended hotspot for 20 sampled taps at 393x852
+- **Evidence:** tools/web_public/omega/art (target art)
+- **Next:** Open tools/web_public/omega/art/bg-gateway-430.webp and note 5 hotspots by hand
 
-### GFX-052 Art variants for lite and Terminal
+### GFX-054 Art for the lite tier and Terminal
 - **Key:** `art_variants` (other docs and `deps` refer to it as @art_variants)
-- **Status:** todo | **Value:** M: perf | **Effort:** 8 h | **Deps:** GFX-046, GFX-005
-- **Purpose:** Cheaper and no-art versions of each world.
-- **Plan:** (1) Gradient fallbacks (2) 430w only on lite (3) none in Terminal
-- **Accept:** Every world has three variants
+- **Status:** todo | **Value:** L: webp is supported on every current phone | **Effort:** 4 h | **Deps:** GFX-049, GFX-003
+- **Purpose:** Cheaper versions: 430 px on lite, gradient fallback if the image fails, none in Terminal.
+- **Plan:** (1) Pick a gradient per world from its average edge colors (2) Use the 430 px file when the tier is lite (3) Decide whether to add jpg fallbacks (only if a device in the owner's list lacks webp)
+- **Accept:** Every world has 3 variants (860, 430, gradient); with the image blocked the page still reads with 0 contrast failures
 - **Evidence:** tools/web_public/olympus/perf.js
-- **Next:** Start: Gradient fallbacks
+- **Next:** Open tools/web_public/omega/kit.js and read scene()
 
-### GFX-053 City engine triangle and call budget
+### GFX-055 City engine budget (known reds)
 - **Key:** `city_budget` (other docs and `deps` refer to it as @city_budget)
-- **Status:** in_progress | **Value:** M: known reds on a shipped app | **Effort:** 22 h | **Deps:** none
-- **Purpose:** Fix the 3 known reds in Data City (706k tris, 68 draw calls on phone far view, LITE order dependence).
-- **Plan:** (1) Read STATE 'Known reds' (2) LOD and instancing in tools/web_public/datacity (3) Test numbers
-- **Accept:** Triangle count < 700k and phone far view < 60 calls; tests green
+- **Status:** in_progress | **Value:** M: the cities are heavy and crash weak phones | **Effort:** 20 h | **Deps:** none
+- **Purpose:** Fix the three known reds in Data City: 706k triangles, 68 draw calls on the phone far view, LITE order dependence.
+- **Plan:** (1) Read STATE.md 'Known reds' and the exact numbers (2) Add instancing and LOD in tools/web_public/datacity (3) Re-measure with tools/perf_sweep.py and the city test
+- **Accept:** Triangle count < 700k and phone far view < 60 draw calls; the LITE order test passes; tests for the cities area green
 - **Evidence:** tools/web_public/datacity
-- **Next:** Reproduce the three numbers with tools/perf_sweep.py.
+- **Next:** Run: python tests/run_area.py cities
 
-### GFX-054 City LOD and culling
+### GFX-056 City LOD and culling
 - **Key:** `city_lod` (other docs and `deps` refer to it as @city_lod)
-- **Status:** todo | **Value:** M: shared fix | **Effort:** 20 h | **Deps:** GFX-053
-- **Purpose:** Distance LOD and frustum culling for all city apps.
-- **Plan:** (1) Shared module in tools/web_public/olympus (2) Applied to datacity, atlascity, kalshicity (3) Perf check
-- **Accept:** Frame time budget met on a phone profile
+- **Status:** todo | **Value:** M: one fix, three cities | **Effort:** 14 h | **Deps:** GFX-055
+- **Purpose:** Distance LOD and frustum culling shared by all city apps.
+- **Plan:** (1) Extract one LOD module into tools/web_public/olympus (2) Apply it to datacity, atlascity and kalshicity (3) Compare frame times before and after
+- **Accept:** Median frame time <= 16 ms on the phone profile in all 3 cities; no visible pop-in at normal speed (3 reviewers)
 - **Evidence:** tools/web_public/atlascity
-- **Next:** Start: Shared module in tools/web_public/olympus
+- **Next:** Open tools/web_public/atlascity and find its draw loop
 
-### GFX-055 HQ 3D city versus painted HQ
-- **Key:** `city_hq3d` (other docs and `deps` refer to it as @city_hq3d)
-- **Status:** todo | **Value:** L: exists | **Effort:** 8 h | **Deps:** GFX-036
-- **Purpose:** Keep one toggle between the painted HQ (world/hq.html) and the 3D city (world/index.html).
-- **Plan:** (1) Check both load under budget (2) Shared hotspot data (3) One-tap toggle
-- **Accept:** Toggle works in test
-- **Evidence:** tools/web_public/world/index.html
-- **Next:** Start: Check both load under budget
-
-### GFX-056 City object picking on touch
+### GFX-057 City tap picking
 - **Key:** `city_picking` (other docs and `deps` refer to it as @city_picking)
-- **Status:** todo | **Value:** M: usability | **Effort:** 11 h | **Deps:** GFX-054
-- **Purpose:** Reliable tap targets in 3D.
-- **Plan:** (1) Ray picking with 44 px minimum (2) Haptic
-- **Accept:** Taps hit intended buildings in tests
+- **Status:** todo | **Value:** M: usable on a phone | **Effort:** 7 h | **Deps:** GFX-056
+- **Purpose:** Reliable taps on buildings in 3D.
+- **Plan:** (1) Ray picking with a 44 px minimum target in tools/web_public/cities/app.js (2) Call navigator.vibrate(10) on a successful pick, guarded for browsers without it (3) Test with 30 scripted taps
+- **Accept:** At least 29 of 30 scripted taps select the intended building
 - **Evidence:** tools/web_public/cities/app.js
-- **Next:** Start: Ray picking with 44 px minimum
-
-### GFX-057 City generator hardening
-- **Key:** `city_procgen` (other docs and `deps` refer to it as @city_procgen)
-- **Status:** todo | **Value:** L: quality | **Effort:** 11 h | **Deps:** none
-- **Purpose:** Make cities/generator.js deterministic and tested.
-- **Plan:** (1) Seeded RNG (2) Snapshot tests (3) Doc
-- **Accept:** Same seed same city (test)
-- **Evidence:** tools/web_public/cities/generator.js
-- **Next:** Start: Seeded RNG
+- **Next:** Open tools/web_public/cities/app.js and find the tap handler
 
 ### GFX-058 City buildings bound to real data
 - **Key:** `city_data_bind` (other docs and `deps` refer to it as @city_data_bind)
-- **Status:** todo | **Value:** M: meaning | **Effort:** 14 h | **Deps:** GFX-053
-- **Purpose:** Each building represents a real object (strategy, account, dataset) and shows its status.
-- **Plan:** (1) Binding file (2) Status colors (3) Stale flag
-- **Accept:** Every building has a data source
+- **Status:** todo | **Value:** M: a city that means something | **Effort:** 11 h | **Deps:** GFX-055
+- **Purpose:** Each building is a real object (strategy, account, dataset) with its status.
+- **Plan:** (1) Write a binding table from landmarks.js ids to data files (2) Color by status; stale buildings dim (3) Test that every building has a source
+- **Accept:** 100% of buildings have a data source; 0 unbound buildings (test); stale source dims within one refresh
 - **Evidence:** tools/web_public/cities/landmarks.js
-- **Next:** Start: Binding file
+- **Next:** Open tools/web_public/cities/landmarks.js and list the landmark ids
 
 ### GFX-059 Chart engine core
 - **Key:** `chart_core` (other docs and `deps` refer to it as @chart_core)
-- **Status:** todo | **Value:** H: needed by Titan, replay, footprint | **Effort:** 28 h | **Deps:** none
-- **Purpose:** A canvas chart for candles and lines with pan/zoom, built on tradechart.js.
-- **Plan:** (1) Review tools/web_public/tradechart.js and liveviewchart.js (2) Common core (3) 5,000 candles at 60 fps
-- **Accept:** Core draws 5,000 candles at 60 fps in the perf harness
+- **Status:** todo | **Value:** H: Titan, replay, footprint all draw on it | **Effort:** 22 h | **Deps:** none
+- **Purpose:** One canvas chart for candles and lines with pan and zoom, built on the existing tradechart.js.
+- **Plan:** (1) Read tools/web_public/tradechart.js and tools/web_public/liveviewchart.js and list what is duplicated (2) Extract the shared core: scales, pan/zoom, draw loop (3) Perf harness with 5,000 candles
+- **Accept:** 5,000 candles hold 60 fps on the throttled profile; both existing pages still render identically (pixel diff <= 0.5%)
 - **Evidence:** tools/web_public/tradechart.js
-- **Next:** Start: Review tools/web_public/tradechart.js and liveviewchart.js
+- **Next:** Open tools/web_public/tradechart.js and liveviewchart.js side by side
 
-### GFX-060 Chart overlays API
+### GFX-060 Chart overlays
 - **Key:** `chart_overlays` (other docs and `deps` refer to it as @chart_overlays)
-- **Status:** todo | **Value:** H: structure is the product | **Effort:** 14 h | **Deps:** GFX-059
-- **Purpose:** Levels, trades, zones, text markers.
-- **Plan:** (1) Overlay spec (2) Draw order (3) Hit test
-- **Accept:** All overlay types in a fixture
-- **Evidence:** a screenshot at 393x852 and the test or perf result recorded in docs/omega/TEST_RESULTS.md
-- **Next:** Start: Overlay spec
+- **Status:** todo | **Value:** H: TIDAL levels need it | **Effort:** 11 h | **Deps:** GFX-059
+- **Purpose:** Levels, trades, zones and text markers as one overlay API.
+- **Plan:** (1) Define the overlay spec (type, price range, time range, style) (2) Fixed draw order: zones, levels, candles, trades, text (3) Hit test for taps
+- **Accept:** A fixture with each of the 4 overlay types draws correctly; tapping an overlay returns its id
+- **Evidence:** tools/web_public/tradechart.js
+- **Next:** Open tools/web_public/tradechart.js and find how levels are drawn today
 
-### GFX-061 Chart touch interactions
+### GFX-061 Chart touch interaction
 - **Key:** `chart_touch` (other docs and `deps` refer to it as @chart_touch)
-- **Status:** todo | **Value:** H: phone | **Effort:** 11 h | **Deps:** GFX-059
+- **Status:** todo | **Value:** M: phone only | **Effort:** 8 h | **Deps:** GFX-059
 - **Purpose:** Pinch zoom, long-press crosshair, edge pan.
-- **Plan:** (1) Pointer events (2) Inertia (3) Test on touch emulation
-- **Accept:** Touch test passes
+- **Plan:** (1) Pointer events with two-finger pinch (2) Add inertia to the pan gesture with a 0.92 per frame decay and stop it on touch (3) Emulated touch tests in tests/browser_kit.py
+- **Accept:** Scripted pinch, pan and crosshair change the visible range by the expected amount (within 1 candle)
 - **Evidence:** tests/browser_kit.py
-- **Next:** Start: Pointer events
+- **Next:** Open tests/browser_kit.py and find the touch helpers
 
-### GFX-062 Chart heat map layer
+### GFX-062 Chart heat layer
 - **Key:** `chart_heat` (other docs and `deps` refer to it as @chart_heat)
-- **Status:** todo | **Value:** M: needs data | **Effort:** 17 h | **Deps:** GFX-059, EDGE-031
-- **Purpose:** Depth/volume heat layer from TIDAL maps.
-- **Plan:** (1) Offscreen canvas (2) Palette (3) Perf
-- **Accept:** Layer renders volume-at-price for a day
-- **Evidence:** a screenshot at 393x852 and the test or perf result recorded in docs/omega/TEST_RESULTS.md
-- **Next:** Start: Offscreen canvas
+- **Status:** todo | **Value:** M: shows where the liquidity sits | **Effort:** 11 h | **Deps:** GFX-059, EDGE-031
+- **Purpose:** Volume-at-price heat from TIDAL maps behind the candles.
+- **Plan:** (1) Offscreen canvas rendered once per day (2) Palette from the kit (3) Redraw only on zoom change
+- **Accept:** Layer for one day draws in <= 50 ms and the max-volume row equals the POC computed by the tidal_heat script
+- **Evidence:** tools/web_public/tradechart.js
+- **Next:** Open the output named in objective tidal_heat
 
 ### GFX-063 Chart footprint layer
 - **Key:** `chart_footprint` (other docs and `deps` refer to it as @chart_footprint)
-- **Status:** todo | **Value:** M: poseidon | **Effort:** 20 h | **Deps:** GFX-059, MICRO-005
-- **Purpose:** Bid x ask per price per bar.
-- **Plan:** (1) Data from tick days (2) Cell text legibility (3) Zoom levels
-- **Accept:** Footprint for a recorded day
-- **Evidence:** a screenshot at 393x852 and the test or perf result recorded in docs/omega/TEST_RESULTS.md
-- **Next:** Start: Data from tick days
+- **Status:** todo | **Value:** M: needs recorded ticks (tens of days only) | **Effort:** 14 h | **Deps:** GFX-059, MICRO-005
+- **Purpose:** Bid x ask volume per price per bar, from recorded tick days.
+- **Plan:** (1) Read the tick-day summary produced by engine/ofsum.py (2) Cell text legible at 3 zoom levels (3) Fall back to a delta bar when zoomed out
+- **Accept:** A recorded day draws; cell totals equal the day's tick volume to the contract
+- **Evidence:** engine/ofsum.py
+- **Next:** Open engine/ofsum.py and read the output format
 
-### GFX-064 Chart image export for reports
-- **Key:** `chart_export` (other docs and `deps` refer to it as @chart_export)
-- **Status:** todo | **Value:** L: sharing | **Effort:** 8 h | **Deps:** GFX-059
-- **Purpose:** PNG export with consistent look (tools/pngchart.py exists for server side).
-- **Plan:** (1) Client export (2) Server PNG parity with tools/pngchart.py
-- **Accept:** PNG saved from the page
-- **Evidence:** tools/pngchart.py
-- **Next:** Start: Client export
-
-### GFX-065 Chart data downsampling
+### GFX-064 Chart downsampling
 - **Key:** `chart_data` (other docs and `deps` refer to it as @chart_data)
-- **Status:** todo | **Value:** M: perf | **Effort:** 8 h | **Deps:** GFX-059
-- **Purpose:** LTTB or min/max downsampling for long ranges.
-- **Plan:** (1) Implementation (2) Visual diff test
-- **Accept:** Same visual at 1/10 points
-- **Evidence:** a screenshot at 393x852 and the test or perf result recorded in docs/omega/TEST_RESULTS.md
-- **Next:** Start: Implementation
+- **Status:** todo | **Value:** M: long ranges stay fast | **Effort:** 6 h | **Deps:** GFX-059
+- **Purpose:** Min/max or LTTB downsampling for long ranges.
+- **Plan:** (1) Implement min/max per pixel column (2) Visual diff test against full data (3) Cap points per series at 2,000
+- **Accept:** Visual diff <= 1% between 1/10 data and full data at 393 px; 2,000-point cap enforced
+- **Evidence:** tools/web_public/tradechart.js
+- **Next:** Open tools/web_public/tradechart.js and find where points are iterated
 
-### GFX-066 Safari and iOS quirks sweep
+### GFX-065 iOS Safari sweep
 - **Key:** `mob_safari` (other docs and `deps` refer to it as @mob_safari)
-- **Status:** todo | **Value:** H: owner uses a phone | **Effort:** 11 h | **Deps:** none
-- **Purpose:** Check Omega pages against docs/OLYMPUS_SAFARI.md issues.
-- **Plan:** (1) Run the checklist (2) Fix 100vh, backdrop-filter, audio unlock (3) Record results
-- **Accept:** Checklist passed on iOS Safari (emulated)
+- **Status:** todo | **Value:** H: the owner's phone is an iPhone | **Effort:** 8 h | **Deps:** GFX-001
+- **Purpose:** Omega pages checked against the known issues in docs/OLYMPUS_SAFARI.md.
+- **Plan:** (1) Run the checklist in docs/OLYMPUS_SAFARI.md on each page (2) Fix 100vh, backdrop-filter and audio unlock cases (3) Record pass or fail per page
+- **Accept:** Checklist passes on all 12 Omega pages in WebKit emulation; table recorded in TEST_RESULTS.md
 - **Evidence:** docs/OLYMPUS_SAFARI.md
-- **Next:** Start: Run the checklist
+- **Next:** Open docs/OLYMPUS_SAFARI.md and copy the checklist
 
-### GFX-067 Thumb-zone audit
+### GFX-066 Thumb zone and landscape audit
 - **Key:** `mob_thumb` (other docs and `deps` refer to it as @mob_thumb)
-- **Status:** todo | **Value:** M: usability | **Effort:** 8 h | **Deps:** GFX-009
-- **Purpose:** All primary actions within thumb reach.
-- **Plan:** (1) Audit by screen (2) Fix (3) Docs
-- **Accept:** Audit table
+- **Status:** todo | **Value:** M: one-handed use | **Effort:** 6 h | **Deps:** GFX-010
+- **Purpose:** Primary actions reachable by thumb, nothing breaks when rotated.
+- **Plan:** (1) Run tools/phone_fit_audit.py at 393x852 and 852x393 (2) List actions above the middle of the screen and move them to the bottom (3) Terminal layout in landscape
+- **Accept:** 0 primary actions in the top third; 0 overflow in landscape on all pages
 - **Evidence:** tools/phone_fit_audit.py
-- **Next:** Start: Audit by screen
+- **Next:** Run: python tools/phone_fit_audit.py
 
-### GFX-068 Landscape and tablet fallback
-- **Key:** `mob_landscape` (other docs and `deps` refer to it as @mob_landscape)
-- **Status:** todo | **Value:** L: edge | **Effort:** 6 h | **Deps:** GFX-009
-- **Purpose:** Make sure nothing breaks when rotated.
-- **Plan:** (1) Two breakpoints (2) Terminal mode favored (3) Test
-- **Accept:** No overflow in landscape
-- **Evidence:** tools/phone_fit_audit.py
-- **Next:** Start: Two breakpoints
-
-### GFX-069 PWA and offline behaviour for Omega pages
+### GFX-067 Offline behaviour of Omega pages
 - **Key:** `mob_pwa` (other docs and `deps` refer to it as @mob_pwa)
-- **Status:** todo | **Value:** M: PC-off weekends | **Effort:** 8 h | **Deps:** none
-- **Purpose:** Pages open offline after one visit (budget rule).
-- **Plan:** (1) List needed assets for the lead's sw.js cache (2) Offline fixtures (3) Lead wires sw.js
-- **Accept:** Offline open test with lead's sw.js
+- **Status:** todo | **Value:** M: weak signal on the move | **Effort:** 6 h | **Deps:** GFX-001
+- **Purpose:** Pages open offline after one visit.
+- **Plan:** (1) List the kit, font, art and page files the lead must add to the sw.js cache and send the list (2) Offline fixtures for data files (3) Test offline open after one online visit
+- **Accept:** With the network off, 12 of 12 pages open and show their last data with an 'offline, as of' label (after the lead wires sw.js)
 - **Evidence:** tools/perf_budgets.json
-- **Next:** Start: List needed assets for the lead's sw.js cache
+- **Next:** Open tools/perf_budgets.json and read the Omega rows
 
-### GFX-070 Input and keyboard handling
+### GFX-068 Keyboard and form handling
 - **Key:** `mob_input` (other docs and `deps` refer to it as @mob_input)
-- **Status:** todo | **Value:** L: edge | **Effort:** 6 h | **Deps:** none
-- **Purpose:** Forms (owner notes, decide cards) work with the iOS keyboard.
-- **Plan:** (1) visualViewport handling (2) Focus rings
-- **Accept:** Form tested at 393x852 with keyboard open
-- **Evidence:** a screenshot at 393x852 and the test or perf result recorded in docs/omega/TEST_RESULTS.md
-- **Next:** Start: visualViewport handling
+- **Status:** todo | **Value:** L: few forms exist | **Effort:** 4 h | **Deps:** GFX-001
+- **Purpose:** Notes and decide forms work with the iOS keyboard.
+- **Plan:** (1) Use visualViewport to keep the focused field visible (2) Keep a 2 px gold focus ring on every input (the kit's :focus-visible rule) and test keyboard tabbing (3) Test at 393x852 with the keyboard height simulated
+- **Accept:** A focused field stays fully visible with a 336 px keyboard in the test
+- **Evidence:** tools/web_public/omega/kit.css
+- **Next:** Open tools/web_public/omega/kit.css and search for focus-visible
 
-### GFX-071 Omega perf budgets
+### GFX-069 Omega performance budgets
 - **Key:** `gfx_budget` (other docs and `deps` refer to it as @gfx_budget)
-- **Status:** in_progress | **Value:** H: shared machine numbers were noisy (research/ops/perf_budget.json) | **Effort:** 11 h | **Deps:** none
-- **Purpose:** Add Omega pages to tools/perf_budgets.json with targets (FCP 2.5 s, LCP 4 s, TBT 300 ms, 500 KB).
-- **Plan:** (1) Add rows (2) Run tools/perf_budget.py --baseline on a quiet machine (3) Re-measure the 5 unmeasured pages
-- **Accept:** Baseline on a quiet machine for all Omega pages
+- **Status:** in_progress | **Value:** H: a slow page is a dead page | **Effort:** 8 h | **Deps:** none
+- **Purpose:** Add Omega pages to the perf budget with targets FCP 2.5 s, LCP 4 s, TBT 300 ms, 500 KB.
+- **Plan:** (1) Add the 12 pages as rows in tools/perf_budgets.json (2) Run python tools/perf_budget.py --baseline on a quiet machine (3) Re-measure the 5 pages that are still unmeasured
+- **Accept:** All 12 pages have a measured baseline and are within budget, or the miss is listed with a fix owner
 - **Evidence:** research/ops/perf_budget.json
-- **Next:** Run the baseline when the shared browser lock is free.
+- **Next:** Run: python tools/perf_budget.py --help
 
-### GFX-072 GPU tier policy
+### GFX-070 GPU tier policy and frame monitor
 - **Key:** `gfx_gpu` (other docs and `deps` refer to it as @gfx_gpu)
-- **Status:** todo | **Value:** H: two canvases max | **Effort:** 8 h | **Deps:** GFX-071
-- **Purpose:** Use OlyPerf tiers (full/lite/off) for every Omega effect.
-- **Plan:** (1) Audit effects (2) Tier table (3) Test with ?oly-tier=lite
-- **Accept:** Every effect has a tier rule
+- **Status:** todo | **Value:** M: stable on old phones | **Effort:** 8 h | **Deps:** GFX-069
+- **Purpose:** Every effect obeys the OlyPerf tiers (full, lite, off); a hidden FPS readout helps debugging.
+- **Plan:** (1) Audit every effect in kit.css and the pages and give it a tier rule (2) Test with ?oly-tier=lite and ?oly-tier=off (3) Hidden dev toggle that shows FPS and long tasks
+- **Accept:** Every effect has a tier rule in a table; with tier lite no backdrop-filter and no motes run; FPS toggle works
 - **Evidence:** tools/web_public/olympus/perf.js
-- **Next:** Start: Audit effects
+- **Next:** Open tools/web_public/olympus/perf.js and read the tier names
 
-### GFX-073 Image byte budget
+### GFX-071 Image byte budget
 - **Key:** `gfx_img_budget` (other docs and `deps` refer to it as @gfx_img_budget)
-- **Status:** todo | **Value:** H: 3G | **Effort:** 6 h | **Deps:** GFX-046
-- **Purpose:** Cap per-page image bytes; measure.
-- **Plan:** (1) Budget table (2) tools/phone_budget.py check (3) Fail on regression
-- **Accept:** Check green for all Omega pages
+- **Status:** todo | **Value:** M: regressions get caught | **Effort:** 4 h | **Deps:** GFX-052
+- **Purpose:** A byte cap per page for images, enforced.
+- **Plan:** (1) Set the cap per page in tools/perf_budgets.json (2) Check with python tools/phone_budget.py (3) Fail the check on regression
+- **Accept:** phone_budget.py exits 0 for all Omega pages and exits non-zero when a 600 KB image is added in a test
 - **Evidence:** tools/phone_budget.py
-- **Next:** Start: Budget table
+- **Next:** Run: python tools/phone_budget.py
 
-### GFX-074 Visual regression screenshots
+### GFX-072 Visual regression screenshots
 - **Key:** `gfx_regress` (other docs and `deps` refer to it as @gfx_regress)
-- **Status:** todo | **Value:** M: catches look breakage | **Effort:** 14 h | **Deps:** GFX-007
-- **Purpose:** Screenshot baseline per page at 393x852.
-- **Plan:** (1) Use tests/browser_kit.py (2) Baseline and tolerance (3) Run via tests/run_area.py
-- **Accept:** Baseline stored and compared
+- **Status:** todo | **Value:** M: catches silent visual breaks | **Effort:** 11 h | **Deps:** GFX-008
+- **Purpose:** A screenshot baseline per page at 393x852.
+- **Plan:** (1) Use tests/browser_kit.py to capture each page with fixed fixtures (2) Store baselines and a 0.5% tolerance (3) Run with python tests/run_area.py omega
+- **Accept:** 12 baselines stored; a deliberate 4 px shift in the kit makes the check fail
 - **Evidence:** tests/run_area.py
-- **Next:** Start: Use tests/browser_kit.py
+- **Next:** Open tests/run_area.py and see how an area is registered
 
-### GFX-075 Frame-rate monitor
-- **Key:** `gfx_fps` (other docs and `deps` refer to it as @gfx_fps)
-- **Status:** todo | **Value:** L: dev tool | **Effort:** 6 h | **Deps:** GFX-072
-- **Purpose:** In-page FPS and long-task monitor for owner-side debugging.
-- **Plan:** (1) Reuse perf.js (2) Hidden dev toggle (3) Report to the page
-- **Accept:** Toggle shows fps
-- **Evidence:** tools/web_public/olympus/perf.js
-- **Next:** Start: Reuse perf.js
-
-### GFX-076 Development center page
-- **Key:** `devcenter` (other docs and `deps` refer to it as @devcenter)
-- **Status:** todo | **Value:** H: the owner asked for it | **Effort:** 20 h | **Deps:** GFX-001
-- **Purpose:** A page that shows the Omega program: departments, hours, backlog, status (public-safe data).
-- **Plan:** (1) new:tools/web_public/omega/dev.html reading the public backlog json, filters by dept/status, plain words (2) The lead wires navigation (3) Support deep links to an objective id and search by id or title
-- **Accept:** Page renders the public backlog with per-department totals
-- **Evidence:** tools/web_public/omega/data/backlog.json
-- **Next:** Start: new:tools/web_public/omega/dev.html reading the public backlog json, filters by dept/status, plain words
-
-### GFX-077 Dev center progress bars (honest)
-- **Key:** `dev_progress` (other docs and `deps` refer to it as @dev_progress)
-- **Status:** todo | **Value:** H: honesty rule | **Effort:** 6 h | **Deps:** GFX-076
-- **Purpose:** Show done / in progress / todo counts, never invented percentages.
-- **Plan:** (1) Counts from the builder (2) Hours labeled estimates (3) No fake ETA
-- **Accept:** Bars computed only from statuses
-- **Evidence:** tools/omega/backlog_build.py
-- **Next:** Start: Counts from the builder
-
-### GFX-078 Decide cards in Omega
+### GFX-073 Decide cards
 - **Key:** `ui_decide` (other docs and `deps` refer to it as @ui_decide)
-- **Status:** todo | **Value:** H: owner's to-do list | **Effort:** 14 h | **Deps:** GFX-014
+- **Status:** todo | **Value:** H: the owner's decisions are the bottleneck | **Effort:** 8 h | **Deps:** GFX-014
 - **Purpose:** Owner yes/no cards with the consequence in $ and plain words.
-- **Plan:** (1) Existing Decide cards (confirm-purchases, atlas-first-payout) (2) One component (3) Writes via the board API
-- **Accept:** Two existing cards render in the new component
+- **Plan:** (1) Reuse the existing cards (confirm-purchases, atlas-first-payout) under tools/web_public/inbox (2) One component with the dollar consequence on the first line (3) Writes only through the board API (python tools/board.py)
+- **Accept:** The 2 existing decide cards render in the new component and a yes writes one board event (test)
 - **Evidence:** tools/web_public/inbox/index.html
-- **Next:** Start: Existing Decide cards (confirm-purchases, atlas-first-payout)
+- **Next:** Open tools/web_public/inbox/index.html and find the decide card markup
 
-### GFX-079 Global search across Omega
+### GFX-074 Search across Omega
 - **Key:** `ui_search` (other docs and `deps` refer to it as @ui_search)
-- **Status:** todo | **Value:** M: findability | **Effort:** 11 h | **Deps:** GFX-076
-- **Purpose:** One search for pages, objectives, programs, docs.
-- **Plan:** (1) Index built at publish (2) Client search (3) Keyboard on desktop
-- **Accept:** Finds a program by name
-- **Evidence:** a screenshot at 393x852 and the test or perf result recorded in docs/omega/TEST_RESULTS.md
-- **Next:** Start: Index built at publish
+- **Status:** todo | **Value:** M: finding things | **Effort:** 7 h | **Deps:** GFX-037
+- **Purpose:** One search for pages, objectives, programs and docs.
+- **Plan:** (1) Build a JSON index at publish from backlog.json and the program list (2) Client-side search with prefix matching (3) Keyboard shortcut on desktop
+- **Accept:** Searching 'sweep' returns the sweep programs and objectives in under 100 ms; 20 of 20 test queries return the expected first hit
+- **Evidence:** tools/web_public/omega/data/backlog.json
+- **Next:** Open tools/web_public/omega/data/backlog.json
 
-### GFX-080 Plain-words help layer
+### GFX-075 Plain-words help
 - **Key:** `ui_help` (other docs and `deps` refer to it as @ui_help)
-- **Status:** todo | **Value:** M: the owner is not a coder | **Effort:** 8 h | **Deps:** none
-- **Purpose:** A glossary/tooltip layer in words the owner uses.
-- **Plan:** (1) Glossary json (tools/web_public/olympus/glossary-core.js exists) (2) Tap to explain
-- **Accept:** 20 terms defined
+- **Status:** todo | **Value:** M: the owner is not a coder | **Effort:** 6 h | **Deps:** GFX-001
+- **Purpose:** Tap a term to see what it means, in the words the owner uses.
+- **Plan:** (1) Extend the glossary in tools/web_public/olympus/glossary-core.js with Omega terms (2) Tap to open a sheet (3) Test that every term used in titan.html is defined
+- **Accept:** At least 20 terms defined; a lint finds 0 undefined terms on Omega pages
 - **Evidence:** tools/web_public/olympus/glossary-core.js
-- **Next:** Start: Glossary json (tools/web_public/olympus/glossary-core.js exists)
+- **Next:** Open tools/web_public/olympus/glossary-core.js
 
-### GFX-081 Omega boot sequence
+### GFX-076 Opening sequence
 - **Key:** `ui_boot` (other docs and `deps` refer to it as @ui_boot)
-- **Status:** todo | **Value:** L: delight | **Effort:** 8 h | **Deps:** GFX-006
-- **Purpose:** A short opening film once a day, skippable.
-- **Plan:** (1) Reuse OLYMPUS OS boot (olympus/intro-app.js) (2) 3 seconds (3) Off on lite
-- **Accept:** Skippable, off on lite
+- **Status:** todo | **Value:** L: atmosphere | **Effort:** 6 h | **Deps:** GFX-007
+- **Purpose:** A short once-a-day opening, skippable.
+- **Plan:** (1) Reuse tools/web_public/olympus/intro-app.js as the opening and shorten it to 3 seconds (2) At most 3 seconds, skip on tap (3) Off on the lite tier and in Terminal
+- **Accept:** Plays at most once per day; skip works; never plays on lite or Terminal
 - **Evidence:** tools/web_public/olympus/intro-app.js
-- **Next:** Start: Reuse OLYMPUS OS boot (olympus/intro-app.js)
+- **Next:** Open tools/web_public/olympus/intro-app.js
 
-### GFX-082 Omega sound bed (opt-in)
+### GFX-077 Sound bed and haptics (opt-in)
 - **Key:** `ui_sound` (other docs and `deps` refer to it as @ui_sound)
-- **Status:** todo | **Value:** L: delight | **Effort:** 6 h | **Deps:** none
-- **Purpose:** Subtle sounds off by default.
-- **Plan:** (1) tools/web_public/olympus/sfx.js reuse (2) Opt-in toggle (3) Volume
-- **Accept:** Toggle works; silent by default
+- **Status:** todo | **Value:** L: polish | **Effort:** 4 h | **Deps:** GFX-001
+- **Purpose:** Subtle sound and vibration, off by default.
+- **Plan:** (1) Reuse tools/web_public/olympus/sfx.js for all sounds and add the Omega set of 4 cues (2) Opt-in toggle remembered per viewer (3) navigator.vibrate guarded for iOS
+- **Accept:** Silent by default; the toggle persists; 0 errors on a device without vibrate
 - **Evidence:** tools/web_public/olympus/sfx.js
-- **Next:** Start: tools/web_public/olympus/sfx.js reuse
+- **Next:** Open tools/web_public/olympus/sfx.js
 
-### GFX-083 Privacy mode (blur money)
+### GFX-078 Privacy mode
 - **Key:** `ui_privacy_mode` (other docs and `deps` refer to it as @ui_privacy_mode)
-- **Status:** todo | **Value:** M: owner shares screens | **Effort:** 6 h | **Deps:** GFX-001
+- **Status:** todo | **Value:** M: safe screenshots | **Effort:** 4 h | **Deps:** GFX-001
 - **Purpose:** A toggle that hides dollar amounts for screenshots.
-- **Plan:** (1) Class on body (2) Blur numbers (3) Remember choice
-- **Accept:** Toggle blurs every money tile
-- **Evidence:** a screenshot at 393x852 and the test or perf result recorded in docs/omega/TEST_RESULTS.md
-- **Next:** Start: Class on body
+- **Plan:** (1) Add a body class that blurs every element with the money class (2) Remember the choice with try/catch storage (3) Test that the blur covers every money tile on the 12 pages
+- **Accept:** With the mode on, 0 dollar amounts are readable in a screenshot of each page (OCR check)
+- **Evidence:** tools/web_public/omega/kit.js
+- **Next:** Open tools/web_public/omega/kit.js and find fmt.usd
 
-## DATA: Data engineering (54 objectives, 490 h estimated)
+## DATA: Data engineering (48 objectives, 452 h estimated)
 
-### DATA-001 Data catalog v2: lineage and hashes
+### DATA-001 Data catalog v2: lineage, hashes and changelog
 - **Key:** `data_catalog2` (other docs and `deps` refer to it as @data_catalog2)
 - **Status:** in_progress | **Value:** H: reproducibility starts with knowing the data | **Effort:** 14 h | **Deps:** none
 - **Purpose:** Extend docs/data_catalog.json (tools/data_catalog.py) with source, license, transform and sha256 for every dataset, including PC-only data.
-- **Plan:** (1) Read tools/data_catalog.py (2) Add lineage and license fields (3) PC-only sets (ticks, depth) as 'external, not tracked' rows (4) Test in tests/test_data_catalog.py
-- **Accept:** Every row has source and sha256; test passes
+- **Plan:** (1) Read tools/data_catalog.py and add source, license, transform and sha256 fields for every dataset in docs/data_catalog.json (2) List PC-only sets (ticks, depth) as 'external, not tracked' rows with counts (3) Add an append-only changes list (new file, repair, backfill) written by the pull tools, and cover it in tests/test_data_catalog.py
+- **Accept:** 100% of catalog rows have source and sha256; the changes list shows the last 30 days; tests/test_data_catalog.py passes
 - **Evidence:** tests/test_data_catalog.py
-- **Next:** Add lineage and license fields to the catalog schema.
+- **Next:** Run python tools/data_catalog.py and read the current columns
 
-### DATA-002 Point-in-time (as-known) data layer
+### DATA-002 Point-in-time (as-known) data layer incl. COT
 - **Key:** `data_pit` (other docs and `deps` refer to it as @data_pit)
 - **Status:** todo | **Value:** H: the main lookahead source in daily features | **Effort:** 28 h | **Deps:** DATA-001
 - **Purpose:** Store when each fact became known (VIX close at 16:15, COT Friday for Tuesday, calendar revisions) and read by 'as of'.
-- **Plan:** (1) Define known_at per dataset (2) new:research/kit/pit.py as_of(date, time) (3) Convert VIX, COT, GEX, econ calendar (4) Lookahead test with tools/lookahead_audit.py
-- **Accept:** as_of() never returns a value known later than the query time (test)
+- **Plan:** (1) Define known_at per dataset (VIX close 16:15 ET, COT Friday for Tuesday, GEX next morning, calendar revisions) (2) Write new:research/kit/pit.py with as_of(dataset, date, time) and convert VIX, COT, GEX and the econ calendar (3) Add a lookahead test through tools/lookahead_audit.py
+- **Accept:** as_of() never returns a value known after the query time on 1,000 random queries (test); COT read through it with the Friday lag
 - **Evidence:** tools/lookahead_audit.py
-- **Next:** Start: Define known_at per dataset
+- **Next:** Create new:research/kit/pit.py with the known_at table first
 
 ### DATA-003 ES history back to 2021
 - **Key:** `data_es_history` (other docs and `deps` refer to it as @data_es_history)
 - **Status:** blocked: owner's TradingView export is hands-only; free export length limits unverified | **Value:** H: R06 and VECTOR need it | **Effort:** 20 h | **Deps:** DATA-001
 - **Purpose:** Get ES 5m back to 2021-10 so cross-market studies have 4 periods (today ES starts 2025-04).
-- **Plan:** (1) TradingView futures export limits (2) Use tools/grab_tv_export.py and tools/stitch_es_chunks.py (3) Roll record in data/ES_rolls.json (4) Catalog row
-- **Accept:** ES_5m.csv starts 2021-10 with roll records; a catalog row in docs/data_catalog.json (first/last date, rows, sha256, status) plus the test that checks it
+- **Plan:** (1) Check the TradingView futures export limits for 5m ES (2) Use tools/grab_tv_export.py and tools/stitch_es_chunks.py to fetch 2021-10 to 2025-03 (3) Write the roll record in data/ES_rolls.json and add the catalog row
+- **Accept:** ES_5m.csv starts 2021-10 with every roll recorded and a catalog row (first/last date, rows, sha256); or the limit is written and the item is closed as 'not obtainable'
 - **Evidence:** tools/stitch_es_chunks.py
-- **Next:** Start: TradingView futures export limits
+- **Next:** Run python tools/stitch_es_chunks.py --help
 
-### DATA-004 NQ 1m history extension
+### DATA-004 NQ 1m history extension and resample check
 - **Key:** `data_nq1m` (other docs and `deps` refer to it as @data_nq1m)
 - **Status:** blocked: TradingView 1m export depth limit not yet tested for older years | **Value:** H: LIT entry rules use 1m, 2021-25 cannot be checked on them | **Effort:** 20 h | **Deps:** DATA-001
 - **Purpose:** 1m bars start 2025-12-28; extend toward 2021 for entry-level research.
-- **Plan:** (1) tools/stitch_tv_1m.py and tools/import_tv.py (2) Chunked exports (3) Validate vs 5m aggregation
-- **Accept:** 1m from 2021 or the limit written; a catalog row in docs/data_catalog.json (first/last date, rows, sha256, status) plus the test that checks it
+- **Plan:** (1) Use tools/stitch_tv_1m.py and tools/import_tv.py with chunked exports to extend 1m (today since 2025-12-28) toward 2021 (2) Resample 1m to 5m and compare with data/NQ_5m.csv by session (3) Record the limit if TradingView stops the history
+- **Accept:** 1m from 2021 or the actual limit written; resampled 5m differs from the exported 5m on < 0.1% of bars; a catalog row exists
 - **Evidence:** tools/stitch_tv_1m.py
-- **Next:** Start: tools/stitch_tv_1m.py and tools/import_tv.py
+- **Next:** Run python tools/stitch_tv_1m.py --help
 
 ### DATA-005 Roll registry with spreads (NQ and ES)
 - **Key:** `data_roll_registry` (other docs and `deps` refer to it as @data_roll_registry)
 - **Status:** todo | **Value:** H: wrong roll = false gap = false sweep | **Effort:** 11 h | **Deps:** none
 - **Purpose:** One verified table of every roll date and the roll spread.
-- **Plan:** (1) data/NQ_rolls.json and ES_rolls.json (2) Verify with tools/roll_check.py (3) Spread column (4) Test
-- **Accept:** Registry tested for 2021-26
+- **Plan:** (1) List every roll date and spread in data/NQ_rolls.json and data/ES_rolls.json (2) Verify each with python tools/roll_check.py (3) Add the spread column and a test over 2021-26
+- **Accept:** Registry tested over 2021-26 with 0 missing quarterly rolls (about 22 per instrument) and every spread within 3 sigma of its neighbours
 - **Evidence:** tests/test_roll.py
-- **Next:** Start: data/NQ_rolls.json and ES_rolls.json
+- **Next:** Run python tools/roll_check.py
 
 ### DATA-006 Dec 10 2026 roll verification
 - **Key:** `data_roll_dec` (other docs and `deps` refer to it as @data_roll_dec)
 - **Status:** in_progress | **Value:** H: live money week | **Effort:** 8 h | **Deps:** DATA-005
 - **Purpose:** Check the hands-free roll (LE_Feed shadow then live) and its report.
-- **Plan:** (1) tools/roll_report.py (run Dec 11 evening) (2) engine/roll_auto.py (3) Compare tick recorder rollover
-- **Accept:** Roll report shows both bots and recorder on the new contract
+- **Plan:** (1) Run python tools/roll_report.py on the evening of Dec 11 (2) Check engine/roll_auto.py moved both bots, shadow then live (3) Compare with the tick recorder's rollover time
+- **Accept:** The roll report shows both bots and the recorder on the new contract; any mismatch is explained in docs/RISK_REGISTER.md
 - **Evidence:** tests/test_dec_roll.py
-- **Next:** Run tools/roll_report.py on Friday Dec 11 after the close.
+- **Next:** Run python tools/roll_report.py and note what it prints today
 
 ### DATA-007 DST audit across all data and boxes
 - **Key:** `data_dst` (other docs and `deps` refer to it as @data_dst)
 - **Status:** todo | **Value:** H: silent one-hour shifts | **Effort:** 11 h | **Deps:** none
 - **Purpose:** Make sure every timestamp, session box and 18:00 start is DST-correct in 2021-26 data.
-- **Plan:** (1) Existing tests tests/test_dst.py and test_dst_sunday.py (2) Add data-level checks for imports (3) Document the rule (4) Replay DST weeks and compare session level sets across the shift
-- **Accept:** Imports reject or fix any DST-shifted file
+- **Plan:** (1) Run tests/test_dst.py and tests/test_dst_sunday.py (2) Add import-time checks that reject or fix a DST-shifted file (3) Replay the two DST weeks of each year 2021-26 and compare session level sets across the shift
+- **Accept:** A DST-shifted test file is rejected by the import; session level sets differ across the shift by 0 levels; both DST tests green
 - **Evidence:** tests/test_dst.py
-- **Next:** Start: Existing tests tests/test_dst.py and test_dst_sunday.py
+- **Next:** Run python tests/test_dst.py
 
 ### DATA-008 Freshness SLA rows for Omega files
 - **Key:** `data_staleness_sla` (other docs and `deps` refer to it as @data_staleness_sla)
 - **Status:** todo | **Value:** H: stale numbers look current (risk R12) | **Effort:** 6 h | **Deps:** none
 - **Purpose:** Every Omega JSON gets an SLA row.
-- **Plan:** (1) tools/freshness.py SLA table (2) Add rows for omega/data/*.json and registry files (3) tests/test_freshness.py
-- **Accept:** freshness --check lists Omega files
+- **Plan:** (1) Add SLA rows to tools/freshness.py for tools/web_public/omega/data/*.json and the registry files (2) Choose each SLA from its producer's schedule (nightly = 26 hours) (3) Cover them in tests/test_freshness.py
+- **Accept:** python tools/freshness.py --check lists every Omega data file; a seeded stale file fails the check
 - **Evidence:** tools/freshness.py
-- **Next:** Start: tools/freshness.py SLA table
+- **Next:** Open tools/freshness.py and find the SLA table
 
 ### DATA-009 Staleness alarms to one place
 - **Key:** `data_stale_alarm` (other docs and `deps` refer to it as @data_stale_alarm)
 - **Status:** todo | **Value:** M: noise control | **Effort:** 8 h | **Deps:** DATA-008
 - **Purpose:** A stale feed turns into one alert line, not twenty.
-- **Plan:** (1) Use engine/alert_bus.py (2) Group by source (3) Throttle with engine/msg_throttle.py
-- **Accept:** Stale test produces one message
+- **Plan:** (1) Route stale-feed alerts through engine/alert_bus.py (2) Group by source so 20 stale files make 1 message (3) Throttle repeats with engine/msg_throttle.py so the same stale source alerts at most once per hour
+- **Accept:** A test with 20 stale files produces exactly 1 message and a repeat within the throttle window produces 0
 - **Evidence:** engine/msg_throttle.py
-- **Next:** Start: Use engine/alert_bus.py
+- **Next:** Open engine/msg_throttle.py and read the throttle function
 
 ### DATA-010 Back-adjustment policy documented
 - **Key:** `data_adjust` (other docs and `deps` refer to it as @data_adjust)
 - **Status:** todo | **Value:** H: level price integrity | **Effort:** 14 h | **Deps:** DATA-005
 - **Purpose:** TradingView continuous contracts are back-adjusted; levels and gaps need unadjusted prices.
-- **Plan:** (1) Check how liquidity_map handles roll segments (2) Unadjusted series build (3) Test level equality across a roll
-- **Accept:** Levels identical regardless of adjustment (test)
+- **Plan:** (1) Check how engine/liquidity_map.py handles roll segments in back-adjusted TradingView series (2) Build an unadjusted series for level work (3) Test that the same level has the same price before and after a roll
+- **Accept:** Levels computed from adjusted and unadjusted series are identical in a test across 3 rolls
 - **Evidence:** engine/liquidity_map.py
-- **Next:** Start: Check how liquidity_map handles roll segments
+- **Next:** Open engine/liquidity_map.py and search for roll handling
 
 ### DATA-011 CME holiday calendar through 2027
 - **Key:** `data_cme_calendar` (other docs and `deps` refer to it as @data_cme_calendar)
 - **Status:** todo | **Value:** M: holiday risk R09 | **Effort:** 6 h | **Deps:** none
 - **Purpose:** Verify engine/cme_calendar.py halts and half-days through 2027.
-- **Plan:** (1) Compare with CME published calendar (2) Tests (3) Update
-- **Accept:** Calendar tested for 2027
+- **Plan:** (1) Compare engine/cme_calendar.py halts and half-days with the CME published 2027 calendar (2) Add tests for each 2027 holiday (3) Update engine/cme_calendar.py wherever the 2027 dates differ from the CME list
+- **Accept:** All 2027 holidays and half-days tested (at least 9 dates); 0 differences from the CME list
 - **Evidence:** engine/cme_calendar.py
-- **Next:** Start: Compare with CME published calendar
+- **Next:** Open engine/cme_calendar.py and list the 2027 entries
 
 ### DATA-012 Economic calendar source monitor
 - **Key:** `data_econ` (other docs and `deps` refer to it as @data_econ)
 - **Status:** todo | **Value:** H: news ban on funded | **Effort:** 8 h | **Deps:** none
 - **Purpose:** data/news/events.csv covers to 2027-12; monitor for changes and gaps.
-- **Plan:** (1) tools/econ_calendar.py (2) Diff job (3) Alert on missing Tier-1 events for next 7 days
-- **Accept:** Seven-day lookahead check green
+- **Plan:** (1) Run python tools/econ_calendar.py and compare data/news/events.csv against it weekly (2) Alert when a Tier-1 event in the next 7 days is missing (3) Write every change to the events file to a dated log line so a silent edit is visible
+- **Accept:** Seven-day lookahead check green; a seeded removed Tier-1 event raises the alert
 - **Evidence:** tools/econ_calendar.py
-- **Next:** Start: tools/econ_calendar.py
+- **Next:** Run python tools/econ_calendar.py
 
 ### DATA-013 VIX / VXN / VVIX data quality
 - **Key:** `data_vol_quality` (other docs and `deps` refer to it as @data_vol_quality)
 - **Status:** todo | **Value:** M: LIT target depends on yesterday's VIX | **Effort:** 6 h | **Deps:** none
 - **Purpose:** Check CBOE_vol_1d.csv for gaps, spikes, date alignment.
-- **Plan:** (1) Range and jump checks (2) Compare VIX_1d.csv with CBOE file (3) Test
-- **Accept:** Check passes; discrepancies listed
+- **Plan:** (1) Add range and jump checks for VIX, VXN and VVIX in tools/data_check.py (2) Compare data/VIX_1d.csv with data/CBOE_vol_1d.csv date by date (3) List every date where the two VIX files differ by more than 0.05 in a small table in the check output
+- **Accept:** Check passes; any VIX close difference > 0.05 between the two files is listed with its date
 - **Evidence:** tools/data_check.py
-- **Next:** Start: Range and jump checks
+- **Next:** Run python tools/data_check.py
 
 ### DATA-014 GEX source continuity risk
 - **Key:** `data_gex_risk` (other docs and `deps` refer to it as @data_gex_risk)
 - **Status:** todo | **Value:** M: single free source | **Effort:** 6 h | **Deps:** none
 - **Purpose:** SqueezeMetrics data is a free third-party file; plan for it vanishing.
-- **Plan:** (1) Record update cadence (2) Archive copy (3) Fallback features
-- **Accept:** Archive and fallback documented
+- **Plan:** (1) Record the update cadence of data/GEX_1d.csv (2) Keep a dated archive copy on each pull (3) Define fallback features (VIX, realized vol) used if the source disappears
+- **Accept:** Archive exists with a copy per pull; fallback documented and tested by deleting GEX in a test and running the dependent study
 - **Evidence:** data/GEX_1d.csv
-- **Next:** Start: Record update cadence
+- **Next:** Run head -3 data/GEX_1d.csv and note the last date
 
-### DATA-015 COT pipeline hardening
-- **Key:** `data_cot` (other docs and `deps` refer to it as @data_cot)
-- **Status:** todo | **Value:** L: low edge prior | **Effort:** 6 h | **Deps:** DATA-002
-- **Purpose:** COT TFF file lag and revisions handled by the PIT layer.
-- **Plan:** (1) tools/data_pull.py source (2) Friday release schedule (3) PIT
-- **Accept:** COT through PIT with test
-- **Evidence:** tools/data_pull.py
-- **Next:** Start: tools/data_pull.py source
-
-### DATA-016 Tick dataset registry (PC only)
+### DATA-015 Tick and depth dataset registry (PC only)
 - **Key:** `data_ticks_catalog` (other docs and `deps` refer to it as @data_ticks_catalog)
 - **Status:** todo | **Value:** H: reproducibility for OF studies | **Effort:** 8 h | **Deps:** DATA-001, MICRO-001
 - **Purpose:** Registry of recorded tick days with counts and checksums.
-- **Plan:** (1) engine/tickrec.py days_available (2) Nightly JSON in the PC report (3) Catalog 'external' rows
-- **Accept:** Registry lists every day with rows and sha
+- **Plan:** (1) Read tickrec days_available and depthrec status for every recorded day (2) Write a nightly JSON in the PC report with counts and sha256 (3) Add 'external' rows to the catalog; state plainly that depth is empty (no L2) and MBO does not exist
+- **Accept:** Registry lists every tick day with rows and sha256; depth rows show 0 sessions today; the file validates
 - **Evidence:** engine/tickrec.py
-- **Next:** Start: engine/tickrec.py days_available
+- **Next:** Run python -m engine.depthrec status
 
-### DATA-017 Depth dataset registry
-- **Key:** `data_depth_catalog` (other docs and `deps` refer to it as @data_depth_catalog)
-- **Status:** blocked: no books recorded yet | **Value:** M: later | **Effort:** 6 h | **Deps:** MICRO-036
-- **Purpose:** Same for books.
-- **Plan:** (1) engine/depthrec.py status (2) Counts (3) Catalog
-- **Accept:** Registry row per day
-- **Evidence:** engine/depthrec.py
-- **Next:** Start: engine/depthrec.py status
-
-### DATA-018 Columnar feature and trade store
+### DATA-016 Columnar feature and trade store
 - **Key:** `data_parquet` (other docs and `deps` refer to it as @data_parquet)
 - **Status:** todo | **Value:** M: speed and disk | **Effort:** 11 h | **Deps:** AI-005
 - **Purpose:** Parquet for features, trades, experiments to make research fast and small.
-- **Plan:** (1) Check pyarrow availability (requirements.txt) (2) Store layout (3) Converters
-- **Accept:** Features load < 2 s
+- **Plan:** (1) Check pyarrow availability in requirements.txt (2) Define a store layout (features, trades, experiments) (3) Write converters from the CSVs
+- **Accept:** Feature table of 2021-26 loads in < 2 s and is < 25% of the CSV size
 - **Evidence:** requirements.txt
-- **Next:** Start: Check pyarrow availability (requirements.txt)
+- **Next:** Run python -c "import pyarrow; print(pyarrow.__version__)"
 
-### DATA-019 Dataset hash in every experiment row
+### DATA-017 Dataset hash in every experiment row
 - **Key:** `data_repro_hash` (other docs and `deps` refer to it as @data_repro_hash)
 - **Status:** todo | **Value:** H: reproducibility | **Effort:** 8 h | **Deps:** DATA-001
 - **Purpose:** Every registry row carries the sha256 of its inputs.
-- **Plan:** (1) Extend research/registry/SCHEMA.md (2) Helper in research/kit (3) Check script research/registry/check.py
-- **Accept:** Check script fails rows without hashes
+- **Plan:** (1) Extend research/registry/SCHEMA.md with an inputs_sha256 field (2) Write a helper in research/kit that hashes the input files (3) Make research/registry/check.py fail rows without it
+- **Accept:** check.py fails a seeded row without a hash and passes all rows added after today
 - **Evidence:** research/registry/check.py
-- **Next:** Start: Extend research/registry/SCHEMA.md
+- **Next:** Open research/registry/check.py
 
-### DATA-020 Golden fixtures for data code
+### DATA-018 Golden fixtures for data code
 - **Key:** `data_golden` (other docs and `deps` refer to it as @data_golden)
 - **Status:** todo | **Value:** M: sparse checkouts have no data/ | **Effort:** 11 h | **Deps:** none
 - **Purpose:** Small committed fixtures so data tools are tested without data/.
-- **Plan:** (1) research/kit/golden pattern (2) Fixtures for import_tv, stitch, rolls (3) Tests
-- **Accept:** Tests pass without data/
+- **Plan:** (1) Follow the research/kit/golden pattern (2) Create small fixtures for tools/import_tv.py, tools/stitch_tv_1m.py and the roll files (each under 50 KB) (3) Write tests that run without the data/ folder
+- **Accept:** The 3 test files pass in a checkout without data/ (verified in this sparse worktree)
 - **Evidence:** research/kit/golden
-- **Next:** Start: research/kit/golden pattern
+- **Next:** Open research/kit/golden and read how a fixture is named
 
-### DATA-021 TradingView import robustness
+### DATA-019 TradingView import robustness
 - **Key:** `data_import_tv` (other docs and `deps` refer to it as @data_import_tv)
-- **Status:** todo | **Value:** H: bad import = bad research | **Effort:** 11 h | **Deps:** DATA-020
+- **Status:** todo | **Value:** H: bad import = bad research | **Effort:** 11 h | **Deps:** DATA-018
 - **Purpose:** Dedupe, order, tz, partial-day handling in tools/import_tv.py.
-- **Plan:** (1) Property tests (2) Bad file rejection (3) Log
-- **Accept:** Import test suite covers 10 malformed cases
+- **Plan:** (1) Write property tests for tools/import_tv.py: duplicated rows, unsorted rows, wrong timezone, partial last day (2) Reject bad files with a clear message (3) Log every rejected file with the reason and the row number so the owner can see why an import failed
+- **Accept:** Import test suite covers 10 malformed cases and rejects or repairs all 10
 - **Evidence:** tools/import_tv.py
-- **Next:** Start: Property tests
+- **Next:** Open tools/import_tv.py and list its current checks
 
-### DATA-022 Bar gap detection and fill policy
+### DATA-020 Bar gap and outlier detection
 - **Key:** `data_gaps` (other docs and `deps` refer to it as @data_gaps)
 - **Status:** todo | **Value:** M: silent gaps change levels | **Effort:** 8 h | **Deps:** none
 - **Purpose:** Detect missing bars and decide fill or skip.
-- **Plan:** (1) Gap scan in tools/data_audit.py (2) Policy per timeframe (3) Report
-- **Accept:** Gap report for 2021-26
+- **Plan:** (1) Scan for missing bars in tools/data_audit.py for each timeframe (2) Flag bars with range above 8 ATR or a 5-sigma jump and compare with ES the same minute (3) Decide fill or skip per case and write a quarantine list for manual review
+- **Accept:** Gap and outlier report for 2021-26 with a decision for each item; a seeded bad bar is quarantined
 - **Evidence:** tools/data_audit.py
-- **Next:** Start: Gap scan in tools/data_audit.py
+- **Next:** Run python tools/data_audit.py
 
-### DATA-023 Bad-print and outlier detection in bars
-- **Key:** `data_outliers` (other docs and `deps` refer to it as @data_outliers)
-- **Status:** todo | **Value:** M: a single bad low is a fake sweep | **Effort:** 8 h | **Deps:** DATA-022
-- **Purpose:** Detect obviously bad bars before they create fake sweeps.
-- **Plan:** (1) Range vs ATR rule (2) Compare with ES (3) Quarantine list
-- **Accept:** Outlier list with manual review
-- **Evidence:** tools/data_check.py
-- **Next:** Start: Range vs ATR rule
-
-### DATA-024 NinjaTrader bars versus TradingView bars
+### DATA-021 NinjaTrader bars versus TradingView bars
 - **Key:** `data_nt_vs_tv` (other docs and `deps` refer to it as @data_nt_vs_tv)
 - **Status:** todo | **Value:** H: the live bot uses NinjaTrader, research uses TradingView | **Effort:** 14 h | **Deps:** none
 - **Purpose:** Reconcile the two sources (CLAUDE.md allows both).
-- **Plan:** (1) Compare 5m OHLC on the same days (2) Differences by session (3) Rule for which one levels use
-- **Accept:** Difference table with tolerance
+- **Plan:** (1) Compare 5m OHLC from NinjaTrader (engine/pcbars.py) and TradingView on the same days (2) Tabulate differences by session (3) Write the rule for which source levels use
+- **Accept:** Difference table with tolerance (e.g. 99% of bars within 1 tick); the rule is written in docs/DATA_PIPE.md
 - **Evidence:** engine/pcbars.py
-- **Next:** Start: Compare 5m OHLC on the same days
+- **Next:** Open engine/pcbars.py and find where bars are saved
 
-### DATA-025 Data flow DAG document
+### DATA-022 Data flow DAG document
 - **Key:** `data_dag` (other docs and `deps` refer to it as @data_dag)
 - **Status:** todo | **Value:** M: nobody knows the whole flow | **Effort:** 11 h | **Deps:** none
 - **Purpose:** A diagram-as-text of what produces and consumes every file.
-- **Plan:** (1) Start from docs/DATA_PIPE.md and docs/ENGINE_MAP.md (2) Producer/consumer table (3) Link from README
-- **Accept:** Table covers all files in tools/web_public/*.json
+- **Plan:** (1) Start from docs/DATA_PIPE.md and docs/ENGINE_MAP.md (2) Build a producer and consumer table for every file in tools/web_public/*.json (3) Link the table from docs/omega/README.md
+- **Accept:** Table covers 100% of tools/web_public/*.json files (a script lists them and compares)
 - **Evidence:** docs/DATA_PIPE.md
-- **Next:** Start: Start from docs/DATA_PIPE.md and docs/ENGINE_MAP.md
+- **Next:** Run ls tools/web_public/*.json | wc -l
 
-### DATA-026 Disk and storage budget
+### DATA-023 Disk and storage budget
 - **Key:** `data_disk` (other docs and `deps` refer to it as @data_disk)
 - **Status:** todo | **Value:** H: tight disk blocks work | **Effort:** 6 h | **Deps:** none
 - **Purpose:** The cloud box is at 87% disk; set budgets.
-- **Plan:** (1) tools/disk_clean.py dry run (2) Budget per area (3) Weekly report
-- **Accept:** Budget table; weekly line in STATE
+- **Plan:** (1) Run python tools/disk_clean.py as a dry run (2) Set a GB budget per area (data, research, handoff, tick) (3) Add a weekly line to STATE.md
+- **Accept:** Budget table with GB per area and the current disk percentage (87% today) trending down; weekly line present for 4 weeks
 - **Evidence:** tools/disk_clean.py
-- **Next:** Start: tools/disk_clean.py dry run
+- **Next:** Run python tools/disk_clean.py
 
-### DATA-027 Backup and restore drill
+### DATA-024 Backup and restore drill
 - **Key:** `data_backup` (other docs and `deps` refer to it as @data_backup)
 - **Status:** todo | **Value:** H: single PC | **Effort:** 8 h | **Deps:** none
 - **Purpose:** Prove the weekly encrypted backup can be restored.
-- **Plan:** (1) engine/pc_backup.py and tools/bat/RESTORE_NEW_PC.bat (2) Dry-run restore on a scratch folder (3) Time it (4) Review key and recovery-code handling for the encrypted backup
-- **Accept:** Restore test passes
+- **Plan:** (1) Read engine/pc_backup.py and tools/bat/RESTORE_NEW_PC.bat (2) Do a dry-run restore into a scratch folder and time it (3) Review how the key and recovery code are stored for the encrypted backup (no secrets in the repo)
+- **Accept:** Restore test passes and restores the 5 critical files with identical sha256; restore time recorded in minutes
 - **Evidence:** engine/pc_backup.py
-- **Next:** Start: engine/pc_backup.py and tools/bat/RESTORE_NEW_PC.bat
+- **Next:** Open engine/pc_backup.py and list what the backup includes
 
-### DATA-028 Data checks in the smoke test
+### DATA-025 Data checks in the smoke test
 - **Key:** `data_registry_checks` (other docs and `deps` refer to it as @data_registry_checks)
 - **Status:** todo | **Value:** M: early warning | **Effort:** 6 h | **Deps:** none
 - **Purpose:** Make python tests/smoke.py fail on a broken data file.
-- **Plan:** (1) Add 3 cheap checks (2) Time < 2 min total (3) Do not touch test_win_scripts
-- **Accept:** Seeded corruption fails smoke
+- **Plan:** (1) Add 3 cheap checks to tests/smoke.py: catalog row sha present, registry row schema valid, backlog builder --check green (2) Keep total added time under 2 minutes (3) Do not touch test_win_scripts
+- **Accept:** A seeded corruption in each of the 3 files makes python tests/smoke.py fail; added runtime < 2 minutes
 - **Evidence:** tests/smoke.py
-- **Next:** Start: Add 3 cheap checks
+- **Next:** Open tests/smoke.py and read how checks are registered
 
-### DATA-029 CITADEL failover drill
+### DATA-026 CITADEL failover drill
 - **Key:** `cit_failover` (other docs and `deps` refer to it as @cit_failover)
 - **Status:** todo | **Value:** H: PC is a single point | **Effort:** 11 h | **Deps:** none | **Program:** CITADEL
 - **Purpose:** Walk through docs/FAILOVER.md with the PC off.
-- **Plan:** (1) Read docs/FAILOVER.md and docs/PC_OFF_PLAN.md (2) Simulate PC loss in a rehearsal (tools/rehearse_day.py) (3) Time to recover
-- **Accept:** Drill report with recovery time
+- **Plan:** (1) Read docs/FAILOVER.md and docs/PC_OFF_PLAN.md and list each step (2) Rehearse PC loss with tools/rehearse_day.py (3) Time each recovery step with a stopwatch in the rehearsal and write the totals in docs/FAILOVER.md
+- **Accept:** Drill report with minutes to recover per step; total recovery under the target written in the doc (for example 30 minutes)
 - **Evidence:** docs/FAILOVER.md
-- **Next:** Start: Read docs/FAILOVER.md and docs/PC_OFF_PLAN.md
+- **Next:** Run python tools/rehearse_day.py --help
 
-### DATA-030 CITADEL self-heal coverage
+### DATA-027 CITADEL self-heal coverage
 - **Key:** `cit_selfheal` (other docs and `deps` refer to it as @cit_selfheal)
 - **Status:** todo | **Value:** H: hands-free owner rule | **Effort:** 11 h | **Deps:** none | **Program:** CITADEL
 - **Purpose:** List every failure mode and whether engine/self_heal.py covers it.
-- **Plan:** (1) docs/FAILURE_MODES.md (2) Matrix (3) Gaps
-- **Accept:** Matrix with owner of each gap
+- **Plan:** (1) List every failure mode in docs/FAILURE_MODES.md (2) Mark whether engine/self_heal.py covers each (3) Name an owner and a date for each gap
+- **Accept:** Matrix with 100% of failure modes marked covered or gap; every gap has an owner
 - **Evidence:** docs/FAILURE_MODES.md
-- **Next:** Start: docs/FAILURE_MODES.md
+- **Next:** Open docs/FAILURE_MODES.md and engine/self_heal.py side by side
 
-### DATA-031 CITADEL hang guard review
+### DATA-028 CITADEL hang guard review
 - **Key:** `cit_hang` (other docs and `deps` refer to it as @cit_hang)
 - **Status:** in_progress | **Value:** H: nobody was told for 7 hours before | **Effort:** 6 h | **Deps:** none | **Program:** CITADEL
 - **Purpose:** Confirm engine/hang_guard.py covers the 2026-11-25 failure and others.
-- **Plan:** (1) Review (2) Fault injection (tests/test_hang_guard_rt.py) (3) Report
-- **Accept:** Injected hang restarts the server and one alert
+- **Plan:** (1) Review engine/hang_guard.py against the 2026-11-25 failure and other hangs in INCIDENT_HISTORY (2) Inject a hang with tests/test_hang_guard_rt.py (3) Record restart time and alert count
+- **Accept:** Injected hang restarts the server within the guard timeout and sends exactly 1 alert
 - **Evidence:** tests/test_hang_guard_rt.py
-- **Next:** Run the injection test, then write the coverage note.
+- **Next:** Run python tests/test_hang_guard_rt.py
 
-### DATA-032 CITADEL PC-off weekend policy
+### DATA-029 CITADEL PC-off weekend policy
 - **Key:** `cit_pcoff` (other docs and `deps` refer to it as @cit_pcoff)
 - **Status:** todo | **Value:** M: avoids false alarms | **Effort:** 6 h | **Deps:** none | **Program:** CITADEL
 - **Purpose:** The owner chose PC off on weekends; make everything consistent with that.
-- **Plan:** (1) Which jobs assume the PC is on (2) Alerts on stale during weekends silenced (3) Sunday bring-up checklist
-- **Accept:** Weekend produces no false alarms (test of freshness weekday rules)
+- **Plan:** (1) List every job that assumes the PC is on (2) Silence stale alerts on weekends in tools/freshness.py weekday rules (3) Write the Sunday bring-up checklist
+- **Accept:** A weekend produces 0 false stale alarms in the freshness weekday test; the checklist has <= 8 steps
 - **Evidence:** tools/freshness.py
-- **Next:** Start: Which jobs assume the PC is on
+- **Next:** Open tools/freshness.py and search for weekday rules
 
-### DATA-033 CITADEL update gate replay
+### DATA-030 CITADEL update gate replay
 - **Key:** `cit_update_gate` (other docs and `deps` refer to it as @cit_update_gate)
 - **Status:** todo | **Value:** H: protects live code | **Effort:** 6 h | **Deps:** none | **Program:** CITADEL
 - **Purpose:** Keep the update gate (tools/update_gate.py) replaying real days before any bot landing.
-- **Plan:** (1) tools/update_gate.py (2) Replay set (3) SAME results
-- **Accept:** Gate SAME on a sample of landings
+- **Plan:** (1) Replay a set of real days through tools/update_gate.py before each bot landing (2) Compare outputs before and after (3) Block the landing on any difference that is not intended
+- **Accept:** Gate prints SAME on 10 sampled past landings and DIFFERENT on a seeded behaviour change
 - **Evidence:** tools/update_gate.py
-- **Next:** Start: tools/update_gate.py
+- **Next:** Run python tools/update_gate.py --help
 
-### DATA-034 CITADEL alert pipeline capacity
+### DATA-031 CITADEL alert pipeline capacity
 - **Key:** `cit_alerts` (other docs and `deps` refer to it as @cit_alerts)
 - **Status:** todo | **Value:** H: silent PC is a loss | **Effort:** 8 h | **Deps:** none | **Program:** CITADEL
 - **Purpose:** ntfy cap hit once; check alert capacity and fallbacks.
-- **Plan:** (1) Telegram fallback (2) Quota reserve (3) Test with engine/alert_bus.py
-- **Accept:** Capacity table and fallback tested
+- **Plan:** (1) List alert channels and quotas (the ntfy cap was hit once) (2) Add the Telegram fallback and a quota reserve for critical alerts (3) Test with engine/alert_bus.py at 3x normal volume
+- **Accept:** Capacity table; under a 3x burst critical alerts still arrive and a non-critical flood is throttled
 - **Evidence:** engine/alert_bus.py
-- **Next:** Start: Telegram fallback
+- **Next:** Open engine/alert_bus.py and find the channel list
 
-### DATA-035 CITADEL chaos tests
+### DATA-032 CITADEL chaos tests
 - **Key:** `cit_chaos` (other docs and `deps` refer to it as @cit_chaos)
 - **Status:** todo | **Value:** H: failures are rare and expensive | **Effort:** 14 h | **Deps:** none | **Program:** CITADEL
 - **Purpose:** Extend tests/test_chaos_live.py with data-feed loss, clock skew, disk full.
-- **Plan:** (1) New scenarios (2) Run in rehearsal harness (3) Must not touch live
-- **Accept:** Three new scenarios pass
+- **Plan:** (1) Add scenarios for data-feed loss, clock skew of 10 seconds and disk full to tests/test_chaos_live.py (2) Run them in the rehearsal harness only (3) Verify they cannot touch live state
+- **Accept:** 3 new scenarios pass and a grep proves they use the rehearsal paths only
 - **Evidence:** tests/test_chaos_live.py
-- **Next:** Start: New scenarios
+- **Next:** Open tests/test_chaos_live.py and read the scenario list
 
-### DATA-036 CITADEL uptime SLO
+### DATA-033 CITADEL uptime SLO
 - **Key:** `cit_slo` (other docs and `deps` refer to it as @cit_slo)
 - **Status:** todo | **Value:** M: measure what matters | **Effort:** 6 h | **Deps:** none | **Program:** CITADEL
 - **Purpose:** Define uptime SLO for the PC bot in session hours and report it.
-- **Plan:** (1) engine/uptime.py (2) Session-hours calendar (3) Weekly line
-- **Accept:** SLO in the weekly report
+- **Plan:** (1) Read engine/uptime.py and define session hours with the CME calendar (2) Define the SLO as bot reachable >= 99.5% of session minutes (3) Add a weekly line to the report
+- **Accept:** SLO appears in the weekly report with the measured value and the number of missed session minutes
 - **Evidence:** engine/uptime.py
-- **Next:** Start: engine/uptime.py
+- **Next:** Open engine/uptime.py
 
-### DATA-037 CITADEL clock discipline
+### DATA-034 CITADEL clock discipline
 - **Key:** `cit_clock` (other docs and `deps` refer to it as @cit_clock)
 - **Status:** todo | **Value:** M: timing matters for entries | **Effort:** 4 h | **Deps:** none | **Program:** CITADEL
 - **Purpose:** The PC clock was 8.4 s behind once; keep it within 1 s.
-- **Plan:** (1) engine/guards.py clock_tick (2) Alarm threshold (3) Report in PC post
-- **Accept:** Clock offset in the nightly report
+- **Plan:** (1) Read the clock_tick check in engine/guards.py (2) Set the alarm threshold at 1 second (3) Show the offset in the nightly PC report
+- **Accept:** Offset shown nightly; a seeded 2-second offset raises an alert
 - **Evidence:** engine/guards.py
-- **Next:** Start: engine/guards.py clock_tick
+- **Next:** Open engine/guards.py and find clock_tick
 
-### DATA-038 Secrets and history scan cadence
+### DATA-035 Secrets and history scan cadence
 - **Key:** `sec_secrets` (other docs and `deps` refer to it as @sec_secrets)
 - **Status:** in_progress | **Value:** H: repo may become private/public | **Effort:** 6 h | **Deps:** none
 - **Purpose:** Run history_scan before every visibility change and monthly.
-- **Plan:** (1) tools/history_scan.py (2) Report stays out of git (3) Test tests/test_history_scan.py
-- **Accept:** Latest scan shows 0 live credentials
+- **Plan:** (1) Run python tools/history_scan.py before every visibility change and monthly (2) Keep the report out of git (3) Keep tests/test_history_scan.py green and add one seeded fake key that the scan must find
+- **Accept:** The latest scan shows 0 live credentials; the test passes; a monthly entry exists in STATE.md
 - **Evidence:** tools/history_scan.py
-- **Next:** Run tools/history_scan.py now and record the date.
+- **Next:** Run python tools/history_scan.py
 
-### DATA-039 Repo visibility (ASC-123)
+### DATA-036 Repo visibility (ASC-123)
 - **Key:** `sec_repo_private` (other docs and `deps` refer to it as @sec_repo_private)
-- **Status:** blocked: owner's hands-only visibility step | **Value:** H: the repo has strategy and notes | **Effort:** 3 h | **Deps:** DATA-038
+- **Status:** blocked: owner's hands-only visibility step | **Value:** H: the repo has strategy and notes | **Effort:** 3 h | **Deps:** DATA-035
 - **Purpose:** Owner-side steps to make the repo private; verify afterwards.
-- **Plan:** (1) STATE item 4 (owner) (2) Re-run history scan (3) Verify with API read
-- **Accept:** Repo private confirmed
+- **Plan:** (1) The owner makes the repo private (STATE item 4); say exactly where to tap (2) Re-run python tools/history_scan.py afterwards (3) Verify with an unauthenticated API read that returns 404
+- **Accept:** An unauthenticated read of the repo returns 404 and the scan shows 0 live credentials
 - **Evidence:** STATE.md
-- **Next:** Start: STATE item 4 (owner)
+- **Next:** Open STATE.md and find 'Waiting on the owner' item 4
 
-### DATA-040 Public site data audit
+### DATA-037 Public site data audit
 - **Key:** `sec_public_site` (other docs and `deps` refer to it as @sec_public_site)
 - **Status:** todo | **Value:** H: privacy rule | **Effort:** 8 h | **Deps:** none
 - **Purpose:** Everything published to the phone site is public-safe: no account ids, no owner details.
-- **Plan:** (1) tools/site_privacy.py and tools/hide_public.py (2) Test tests/test_public_build_privacy.py (3) Add Omega data files
-- **Accept:** Privacy test covers tools/web_public/omega/data
+- **Plan:** (1) Run tools/site_privacy.py and tools/hide_public.py over the publish output (2) Extend tests/test_public_build_privacy.py to cover tools/web_public/omega/data (3) Check there is no account id, owner name or email
+- **Accept:** Privacy test covers the Omega data folder and passes; a seeded 8-digit account id fails it
 - **Evidence:** tests/test_public_build_privacy.py
-- **Next:** Start: tools/site_privacy.py and tools/hide_public.py
+- **Next:** Run python tools/site_privacy.py
 
-### DATA-041 Token handling review
+### DATA-038 Token handling review
 - **Key:** `sec_tokens` (other docs and `deps` refer to it as @sec_tokens)
 - **Status:** todo | **Value:** H: hard rule | **Effort:** 8 h | **Deps:** none
 - **Purpose:** Where tokens live (ntfy topic, Telegram, GitHub) and how they are rotated.
-- **Plan:** (1) tools/push_keys.py and engine/gh_auth.py (2) Rotation steps (3) No secrets in repo
-- **Accept:** Rotation doc; test_repo_secrets green
+- **Plan:** (1) List where each token lives (ntfy topic, Telegram, GitHub) using tools/push_keys.py and engine/gh_auth.py (2) Write the rotation steps (3) Run tests/test_repo_secrets.py and confirm it fails on a seeded token-shaped string
+- **Accept:** Rotation doc with steps per token; test_repo_secrets green; no token appears in the repo
 - **Evidence:** tests/test_repo_secrets.py
-- **Next:** Start: tools/push_keys.py and engine/gh_auth.py
+- **Next:** Run python tests/test_repo_secrets.py
 
-### DATA-042 Telegram command gates
+### DATA-039 Telegram command gates
 - **Key:** `sec_telegram` (other docs and `deps` refer to it as @sec_telegram)
 - **Status:** todo | **Value:** H: remote control | **Effort:** 6 h | **Deps:** none
 - **Purpose:** Confirm remote commands only work from the owner's chat and never arm/flatten.
-- **Plan:** (1) engine/tg_cmd.py (2) Negative tests (3) Docs/HANDS_FREE.md
-- **Accept:** Negative tests for non-owner chat
+- **Plan:** (1) Read engine/tg_cmd.py and docs/HANDS_FREE.md (2) Add negative tests: a non-owner chat, an arm command and a flatten command are all refused (3) Document the allow-list of chat ids by role (not the ids) and the commands each may send
+- **Accept:** 3 negative tests pass; no Telegram command can arm or flatten (grep confirms)
 - **Evidence:** engine/tg_cmd.py
-- **Next:** Start: engine/tg_cmd.py
+- **Next:** Open engine/tg_cmd.py and read the command table
 
-### DATA-043 Dependency pinning and audit
+### DATA-040 Dependency pinning and audit
 - **Key:** `sec_deps` (other docs and `deps` refer to it as @sec_deps)
 - **Status:** todo | **Value:** M: supply chain | **Effort:** 6 h | **Deps:** none
 - **Purpose:** Pin versions; scan for known issues.
-- **Plan:** (1) requirements.txt and requirements-cloud.txt (2) pip-audit if allowed (free) (3) Update policy
-- **Accept:** Pins present; audit result recorded
+- **Plan:** (1) Compare requirements.txt and requirements-cloud.txt versions with what runs (2) Run pip-audit if available (free) (3) Write the update policy (monthly, tested through smoke)
+- **Accept:** Every dependency pinned to an exact version; the audit result recorded with date
 - **Evidence:** requirements.txt
-- **Next:** Start: requirements.txt and requirements-cloud.txt
+- **Next:** Open requirements.txt
 
-### DATA-044 XSS and injection sweep on pages
+### DATA-041 XSS and injection sweep on pages
 - **Key:** `sec_xss` (other docs and `deps` refer to it as @sec_xss)
 - **Status:** todo | **Value:** M: owner-only inputs but real | **Effort:** 8 h | **Deps:** none
 - **Purpose:** Check inputs rendered into pages (notes, inbox, decide).
-- **Plan:** (1) tools/site_audit.py (2) Static scan for innerHTML with user text (3) Fix
-- **Accept:** Scan clean or fixed
+- **Plan:** (1) Run python tools/site_audit.py and read its list of pages that render user text (2) Scan every page for innerHTML with user text (notes, inbox, decide) (3) Fix with kit.js esc()
+- **Accept:** Scan reports 0 unescaped user strings; a seeded <script> in a note is rendered as text
 - **Evidence:** tools/site_audit.py
-- **Next:** Start: tools/site_audit.py
+- **Next:** Run python tools/site_audit.py
 
-### DATA-045 Control branch inbox hardening
+### DATA-042 Control branch inbox hardening
 - **Key:** `sec_control` (other docs and `deps` refer to it as @sec_control)
 - **Status:** todo | **Value:** H: remote channel | **Effort:** 8 h | **Deps:** none
 - **Purpose:** The phone writes commands through the control branch; validate every command.
-- **Plan:** (1) tools/init_control_branch.py and control/ rules (read only here) (2) Command schema (3) Replay protection
-- **Accept:** Schema doc and test cases
+- **Plan:** (1) Read tools/init_control_branch.py and the control/ rules (read only for this task) (2) Write the command schema and a replay-protection rule (nonce and timestamp) (3) Add test cases for malformed and replayed commands
+- **Accept:** Schema doc and at least 6 test cases (valid, malformed, replayed, expired, unknown, oversize)
 - **Evidence:** tools/init_control_branch.py
-- **Next:** Start: tools/init_control_branch.py and control/ rules (read only here)
+- **Next:** Open tools/init_control_branch.py
 
-### DATA-046 Bar timestamp convention audit
+### DATA-043 Bar timestamp convention audit
 - **Key:** `data_bar_timestamps` (other docs and `deps` refer to it as @data_bar_timestamps)
 - **Status:** todo | **Value:** H: a one-bar shift is a silent look-ahead | **Effort:** 8 h | **Deps:** none
 - **Purpose:** Confirm every source uses the same bar-time convention (open time vs close time) so no 5m bar leaks one bar ahead.
-- **Plan:** (1) Compare TradingView, NinjaTrader and kit conventions on 20 known bars (2) Document in research/kit/README.md (3) Test in tests/test_research_kit.py
-- **Accept:** Convention table and a test that fails on a one-bar shift
+- **Plan:** (1) Take 20 known bars and compare open-time versus close-time convention in TradingView, NinjaTrader and the kit (2) Document the convention in research/kit/README.md (3) Add a test in tests/test_research_kit.py that fails on a one-bar shift
+- **Accept:** Convention table for 3 sources; the test fails on a seeded one-bar shift and passes today
 - **Evidence:** tests/test_research_kit.py
-- **Next:** Start: Compare TradingView, NinjaTrader and kit conventions on 20 known bars
+- **Next:** Open research/kit/bars.py and find how bar time is defined
 
-### DATA-047 One canonical session-definition table
+### DATA-044 One canonical session-definition table
 - **Key:** `data_session_defs` (other docs and `deps` refer to it as @data_session_defs)
 - **Status:** todo | **Value:** H: three copies drift | **Effort:** 11 h | **Deps:** none
 - **Purpose:** Session boxes and the 18:00 trading day defined once for research and live code.
-- **Plan:** (1) Collect definitions from engine/lit.py, engine/liquidity_map.py, research/kit/bars.py (2) One JSON table (3) Equality test across the three
-- **Accept:** Test proves the three agree
+- **Plan:** (1) Collect session definitions from engine/lit.py, engine/liquidity_map.py and research/kit/bars.py (2) Write one JSON table (3) Add an equality test across the three
+- **Accept:** The test proves all three agree for 10 sampled days including a DST day
 - **Evidence:** research/kit/bars.py
-- **Next:** Start: Collect definitions from engine/lit.py, engine/liquidity_map.py, research/kit/bars.py
+- **Next:** Open research/kit/bars.py and list the session boxes
 
-### DATA-048 Economic event tiering consistency
+### DATA-045 Economic event tiering consistency
 - **Key:** `data_events_tier` (other docs and `deps` refer to it as @data_events_tier)
 - **Status:** todo | **Value:** H: news ban is a funded rule | **Effort:** 7 h | **Deps:** DATA-012
 - **Purpose:** Tier-1 labels must match between engine/news.py, engine/news_official.py and data/news/events.csv.
-- **Plan:** (1) Diff the event lists (2) One tier table (3) Test
-- **Accept:** Zero mismatches for the next 90 days of events
+- **Plan:** (1) Diff the event lists in engine/news.py, engine/news_official.py and data/news/events.csv (2) Write one tier table (3) Test the three agree for the next 90 days
+- **Accept:** 0 mismatches in Tier-1 labels for the next 90 days of events
 - **Evidence:** engine/news_official.py
-- **Next:** Start: Diff the event lists
+- **Next:** Open engine/news_official.py and list the tier-1 events
 
-### DATA-049 PC report schema contract
+### DATA-046 PC report schema contract
 - **Key:** `data_pc_post` (other docs and `deps` refer to it as @data_pc_post)
 - **Status:** todo | **Value:** H: many pages depend on one post | **Effort:** 11 h | **Deps:** none
 - **Purpose:** A versioned schema and fixture for the PC post the site reads.
-- **Plan:** (1) tools/pc_report.py and engine/lite.py fields (2) JSON schema (3) Fixture tests
-- **Accept:** Schema validation in tests
+- **Plan:** (1) Read tools/pc_report.py and the fields in engine/lite.py (2) Write a versioned JSON schema and a fixture (3) Add tests that validate a fixture post and reject a post missing a required field
+- **Accept:** Schema validates the last 7 real PC posts and rejects a post missing a required field
 - **Evidence:** tools/pc_report.py
-- **Next:** Start: tools/pc_report.py and engine/lite.py fields
+- **Next:** Open tools/pc_report.py and list the output fields
 
-### DATA-050 Writeup and registry indexes include Omega
-- **Key:** `data_indexes` (other docs and `deps` refer to it as @data_indexes)
-- **Status:** todo | **Value:** L: findability | **Effort:** 4 h | **Deps:** none
-- **Purpose:** tools/refresh_indexes.py must index the Omega docs.
-- **Plan:** (1) tools/refresh_indexes.py (2) Add docs/omega (3) Test
-- **Accept:** Index lists docs/omega
-- **Evidence:** tools/refresh_indexes.py
-- **Next:** Start: tools/refresh_indexes.py
-
-### DATA-051 Clean-room rebuild
+### DATA-047 Clean-room rebuild
 - **Key:** `data_cleanroom` (other docs and `deps` refer to it as @data_cleanroom)
-- **Status:** todo | **Value:** H: determinism | **Effort:** 14 h | **Deps:** DATA-019
+- **Status:** todo | **Value:** H: determinism | **Effort:** 14 h | **Deps:** DATA-017
 - **Purpose:** Rebuild processed data from raw exports in an empty folder and compare hashes.
-- **Plan:** (1) Scripts in tools/import_tv.py and tools/stitch_tv_chunks.py (2) Empty dir run (3) Hash compare
-- **Accept:** Hashes match or differences explained
+- **Plan:** (1) Run tools/import_tv.py and tools/stitch_tv_chunks.py on raw exports in an empty folder (2) Hash the processed outputs (3) Compare with the files in data/
+- **Accept:** Hashes match, or every difference is explained in the report
 - **Evidence:** tools/stitch_tv_chunks.py
-- **Next:** Start: Scripts in tools/import_tv.py and tools/stitch_tv_chunks.py
+- **Next:** Run python tools/stitch_tv_chunks.py --help
 
-### DATA-052 Public data diff alarm
+### DATA-048 Public data diff alarm
 - **Key:** `data_publish_diff` (other docs and `deps` refer to it as @data_publish_diff)
-- **Status:** todo | **Value:** H: privacy | **Effort:** 8 h | **Deps:** DATA-040
+- **Status:** todo | **Value:** H: privacy | **Effort:** 8 h | **Deps:** DATA-037
 - **Purpose:** Alert when a public JSON gains a field it never had (privacy drift).
-- **Plan:** (1) Field-set snapshot (2) Diff at publish (3) Block on new private-looking keys
-- **Accept:** Seeded new field is caught
+- **Plan:** (1) Snapshot the field set of every public JSON (2) Diff the field set at each publish (3) Block new keys that look private (names, ids, balances)
+- **Accept:** A seeded new field 'account_id' is blocked; the snapshot is committed
 - **Evidence:** tools/site_privacy.py
-- **Next:** Start: Field-set snapshot
+- **Next:** Open tools/site_privacy.py and read how fields are checked
 
-### DATA-053 Dataset changelog
-- **Key:** `data_changelog` (other docs and `deps` refer to it as @data_changelog)
-- **Status:** todo | **Value:** M: provenance | **Effort:** 6 h | **Deps:** DATA-001
-- **Purpose:** A changelog of every dataset change (new file, repair, backfill).
-- **Plan:** (1) Append-only table in docs/data_catalog.json (2) Written by the pull tools (3) Link
-- **Accept:** Changes for the last 30 days listed
-- **Evidence:** docs/data_catalog.json
-- **Next:** Start: Append-only table in docs/data_catalog.json
-
-### DATA-054 Resampling correctness tests
-- **Key:** `data_resample` (other docs and `deps` refer to it as @data_resample)
-- **Status:** todo | **Value:** M: two sources of truth | **Effort:** 8 h | **Deps:** none
-- **Purpose:** 5m/15m/1h built from 1m must equal the exported ones.
-- **Plan:** (1) Compare data/NQ_1m.csv resample with data/NQ_5m.csv (2) Differences by session (3) Fix or document
-- **Accept:** Difference report under 0.1% of bars
-- **Evidence:** tools/data_audit.py
-- **Next:** Start: Compare data/NQ_1m.csv resample with data/NQ_5m.csv
-
-## RISK: Risk / capital / payouts / scaling (45 objectives, 391 h estimated)
+## RISK: Risk / capital / payouts / scaling (40 objectives, 356 h estimated)
 
 ### RISK-001 AEGIS rule watch (exists)
 - **Key:** `aegis_rules_watch` (other docs and `deps` refer to it as @aegis_rules_watch)
 - **Status:** done | **Value:** H: rule changes cost evals | **Effort:** 3 h | **Deps:** none | **Program:** AEGIS
 - **Purpose:** Daily watch of 46 MFFU rule fields already exists.
-- **Plan:** (1) Keep tools/rules_watch.py running (2) Review changes weekly (3) Link to risk R01
-- **Accept:** tools/rules_watch.py exists with a daily job
+- **Plan:** (1) Keep tools/rules_watch.py running daily against the 46 tracked MFFU rule fields (2) Review the diff weekly and write changes into docs/ACCOUNT_RULES.md (3) Link each rule change to the risk register entry R01
+- **Accept:** Daily job has run on each of the last 14 days (job log); any rule-field change produces an owner line within 24 hours
 - **Evidence:** tools/rules_watch.py
-- **Next:** Read the weekly diff.
+- **Next:** Run python tools/rules_watch.py and read the last diff
 
 ### RISK-002 AEGIS intraday MLL model (open losses)
 - **Key:** `aegis_intraday_mll` (other docs and `deps` refer to it as @aegis_intraday_mll)
 - **Status:** todo | **Value:** H: a breach is an account death | **Effort:** 17 h | **Deps:** none | **Program:** AEGIS
 - **Purpose:** Compliance ledger only sees closed trades; MFFU counts open losses against the floor.
-- **Plan:** (1) Design with tick/bar path inside each trade (2) Extend tools/compliance_audit.py with an intraday floor estimate (3) Mark approximate
-- **Accept:** Ledger shows intraday-min room per trade
+- **Plan:** (1) Reconstruct the intraday path of each trade from 1m bars (since 2025-12-28) and the fills (2) Extend tools/compliance_audit.py to compute the lowest open equity per trade against the trailing floor (3) Mark the figure approximate where only 5m bars exist
+- **Accept:** Ledger shows intraday-min room per trade for every trade since 2025-12-28; on 3 hand-checked trades the value is within $25
 - **Evidence:** tools/compliance_audit.py
-- **Next:** Start: Design with tick/bar path inside each trade
+- **Next:** Open tools/compliance_audit.py and find where room is computed
 
 ### RISK-003 AEGIS funded news ban (Rapid) enforcement check
 - **Key:** `aegis_news_ban` (other docs and `deps` refer to it as @aegis_news_ban)
 - **Status:** todo | **Value:** H: rule on funded | **Effort:** 8 h | **Deps:** DATA-012 | **Program:** AEGIS
 - **Purpose:** Confirm bots stand down -2/+2 min around Tier-1 on Rapid.
-- **Plan:** (1) engine/news.py and engine/rapid.py review (2) Replay Rapid-style days (3) Test
-- **Accept:** Replay shows zero entries in the window
+- **Plan:** (1) Read engine/news.py and engine/rapid.py and list the -2/+2 minute window rule for Tier-1 events (2) Replay Rapid-style days from the live-code trade list (3) Add a test with 5 events
+- **Accept:** Replay shows 0 entries inside the window for 2026; the 5-event test passes
 - **Evidence:** engine/news.py
-- **Next:** Start: engine/news.py and engine/rapid.py review
+- **Next:** Open engine/rapid.py and search for the news window
 
 ### RISK-004 AEGIS cross-account hedge guard (exists) re-test
 - **Key:** `aegis_hedge` (other docs and `deps` refer to it as @aegis_hedge)
 - **Status:** in_progress | **Value:** H: hedging breaks MFFU rules for every account | **Effort:** 8 h | **Deps:** none | **Program:** AEGIS
 - **Purpose:** Hedge guard and hand-trade truth must catch opposite positions across accounts.
-- **Plan:** (1) engine/hand_hedge.py and engine/multi_account.py (2) Scenario tests incl. hand trades (3) Record
-- **Accept:** Scenarios pass including hand trades
+- **Plan:** (1) Read engine/hand_hedge.py and engine/multi_account.py (2) Write scenario tests for opposite positions across accounts including a hand-placed trade (3) Record the results in the risk register
+- **Accept:** At least 6 scenarios pass (long/short across 2 accounts, hand trade first, bot first, flatten, partial fill, restart)
 - **Evidence:** engine/hand_hedge.py
-- **Next:** Add 3 hand-trade scenarios to the hedge tests.
+- **Next:** Run python tests/test_hand_hedge.py if present, otherwise list the tests with ls tests | grep hedge
 
 ### RISK-005 AEGIS 7-day inactivity keep-alive (exists)
 - **Key:** `aegis_keepalive` (other docs and `deps` refer to it as @aegis_keepalive)
 - **Status:** done | **Value:** H: inactivity forfeits profits (R05) | **Effort:** 4 h | **Deps:** none | **Program:** AEGIS
 - **Purpose:** Keep-alive trades one micro on day 6/7 with owner-approved ON state.
-- **Plan:** (1) engine/keepalive.py (2) Clock check (engine/clock7.py) (3) Dec 10 15:30-16:00 plan
-- **Accept:** Keep-alive exists and is tested
+- **Plan:** (1) Keep engine/keepalive.py behaviour: one micro trade on day 6 or 7 of inactivity, only in the owner-approved ON state (2) Check the day counter in engine/clock7.py (3) Walk through the Dec 10 15:30-16:00 plan
+- **Accept:** Keep-alive tests pass; the Dec 10 plan lists time, size and the account in words (no ids)
 - **Evidence:** engine/keepalive.py
-- **Next:** Watch Dec 9-10.
+- **Next:** Run python tests/test_keepalive.py if present, otherwise ls tests | grep keepalive
 
 ### RISK-006 AEGIS circuit breaker audit
 - **Key:** `aegis_circuit` (other docs and `deps` refer to it as @aegis_circuit)
 - **Status:** todo | **Value:** H: last line before a breach | **Effort:** 8 h | **Deps:** none | **Program:** AEGIS
 - **Purpose:** Review engine/circuit_breaker.py thresholds against current rules.
-- **Plan:** (1) Read thresholds (2) Compare to ACCOUNT_RULES (3) Replay worst week
-- **Accept:** Thresholds table with rule citation
+- **Plan:** (1) Read the thresholds in engine/circuit_breaker.py (2) Compare each with docs/ACCOUNT_RULES.md and cite the rule line (3) Replay the worst week of 2026 to see when it would trip
+- **Accept:** Threshold table with rule citation for each threshold; the replay shows the first trip before any breach
 - **Evidence:** engine/circuit_breaker.py
-- **Next:** Start: Read thresholds
+- **Next:** Open engine/circuit_breaker.py and list the thresholds
 
 ### RISK-007 AEGIS sizing policy audit
 - **Key:** `aegis_sizing` (other docs and `deps` refer to it as @aegis_sizing)
 - **Status:** todo | **Value:** H: size is the lever that kills accounts | **Effort:** 11 h | **Deps:** none | **Program:** AEGIS
 - **Purpose:** Verify sizing never exceeds rule micros and room in any account state.
-- **Plan:** (1) engine/sizing.py and engine/risk_policy.py (2) Property tests over states (3) tests/sizing_pins.py
-- **Accept:** Property tests pass over 10,000 random states
+- **Plan:** (1) Read engine/sizing.py and engine/risk_policy.py (2) Write property tests over 10,000 random account states (balance, floor, open risk) (3) Add them to tests/sizing_pins.py
+- **Accept:** 10,000 random states: size never exceeds the rule micro cap and never risks more than the room; tests pass
 - **Evidence:** tests/sizing_pins.py
-- **Next:** Start: engine/sizing.py and engine/risk_policy.py
+- **Next:** Open tests/sizing_pins.py and read the existing pins
 
 ### RISK-008 AEGIS consistency rule planner
 - **Key:** `aegis_consistency` (other docs and `deps` refer to it as @aegis_consistency)
 - **Status:** todo | **Value:** H: R11 payout hold | **Effort:** 11 h | **Deps:** none | **Program:** AEGIS
 - **Purpose:** Avoid payout holds (best day > 50% of cycle).
-- **Plan:** (1) engine/payout_plan.py and engine/payout_ready.py (2) Simulate cycles (3) Early warning when one day exceeds 40%
-- **Accept:** Warning fires in a simulated big-runner cycle
+- **Plan:** (1) Read engine/payout_plan.py and engine/payout_ready.py (2) Simulate cycles with one large runner (3) Add an early warning when one day exceeds 40% of the cycle profit (rule limit 50%)
+- **Accept:** Warning fires in a simulated big-runner cycle at 40% and the hold rule at 50% is respected in 1,000 simulated cycles
 - **Evidence:** engine/payout_ready.py
-- **Next:** Start: engine/payout_plan.py and engine/payout_ready.py
+- **Next:** Open engine/payout_ready.py and find where the best day is computed
 
 ### RISK-009 AEGIS gap-through-stop stress
 - **Key:** `aegis_gap` (other docs and `deps` refer to it as @aegis_gap)
 - **Status:** todo | **Value:** H: tail risk | **Effort:** 8 h | **Deps:** MICRO-013 | **Program:** AEGIS
 - **Purpose:** Model a stop skipped by a gap or halt.
-- **Plan:** (1) Worst gaps in data (2) Loss beyond stop (3) Effect on room
-- **Accept:** Stress table in $ per account
+- **Plan:** (1) Find the worst overnight and RTH gaps in NQ 5m data (2) Compute the loss beyond the stop per account size (3) Show the effect on room in dollars
+- **Accept:** Stress table in $ per account type for the 5 worst gaps; any case that breaches a floor is flagged
 - **Evidence:** tools/lit_risk.py
-- **Next:** Start: Worst gaps in data
+- **Next:** Open tools/lit_risk.py and see how risk is computed
 
 ### RISK-010 AEGIS risk register update
 - **Key:** `aegis_risk_register` (other docs and `deps` refer to it as @aegis_risk_register)
 - **Status:** todo | **Value:** M: keeps R01-R12 alive | **Effort:** 4 h | **Deps:** none | **Program:** AEGIS
 - **Purpose:** Add missing risks (data vendor loss, MFFU account closure, PC disk full, bad update).
-- **Plan:** (1) research/ops/risks.json (2) python tools/risk_register.py --write (3) Review
-- **Accept:** New rows with $ impact and action
+- **Plan:** (1) Add rows for data vendor loss, MFFU account closure, PC disk full and a bad update in research/ops/risks.json (2) Run python tools/risk_register.py --write (3) Review each with a dollar impact and an action
+- **Accept:** 4 new rows each with $ impact, probability class and action; register file regenerates without error
 - **Evidence:** tools/risk_register.py
-- **Next:** Start: research/ops/risks.json
+- **Next:** Run python tools/risk_register.py --help
 
-### RISK-011 AEGIS single risk card
+### RISK-011 AEGIS single risk card with breach probability
 - **Key:** `aegis_card` (other docs and `deps` refer to it as @aegis_card)
-- **Status:** todo | **Value:** H: one number the owner needs | **Effort:** 11 h | **Deps:** GFX-031 | **Program:** AEGIS
+- **Status:** todo | **Value:** H: one number the owner needs | **Effort:** 11 h | **Deps:** GFX-030 | **Program:** AEGIS
 - **Purpose:** One card: worst case today in $ across accounts.
-- **Plan:** (1) Aggregate room across accounts (2) As-of stamp (3) Link to towers
-- **Accept:** Card matches compliance ledger
+- **Plan:** (1) Aggregate room across accounts from the compliance ledger (2) Add this week's probability of touching a floor from research/kit/mc.py with the current state (3) Show as-of and link to the towers
+- **Accept:** Card values equal tools/compliance_audit.py output to the dollar; probability shows a caveat and the simulation count
 - **Evidence:** tools/compliance_audit.py
-- **Next:** Start: Aggregate room across accounts
+- **Next:** Run python tools/compliance_audit.py and read the room fields
 
 ### RISK-012 AEGIS daily loss soft limit behaviour
 - **Key:** `aegis_dll` (other docs and `deps` refer to it as @aegis_dll)
 - **Status:** todo | **Value:** M: pause vs fail difference | **Effort:** 6 h | **Deps:** none | **Program:** AEGIS
 - **Purpose:** Check bots honour DLL pause rules.
-- **Plan:** (1) Review engine/account_b.py DLL handling (2) Replay days at the limit (3) Report
-- **Accept:** Replay confirms pause not breach
+- **Plan:** (1) Read the daily-loss-limit handling in engine/account_b.py (2) Replay days that reached the limit (3) Report whether bots paused before breaching
+- **Accept:** On every replayed limit day the bot pauses at the soft limit (0 breaches)
 - **Evidence:** engine/account_b.py
-- **Next:** Start: Review engine/account_b.py DLL handling
+- **Next:** Open engine/account_b.py and search for dll
 
 ### RISK-013 MIDAS money truth page (exists)
 - **Key:** `midas_truth` (other docs and `deps` refer to it as @midas_truth)
 - **Status:** done | **Value:** H: financial truth | **Effort:** 3 h | **Deps:** none | **Program:** MIDAS
 - **Purpose:** Paid / Spent / Net / Open sim page built 2026-12-07.
-- **Plan:** (1) Keep tools/web_public/business/truth.html and money/truth.json (2) Test (3) Link
-- **Accept:** Page and data exist
+- **Plan:** (1) Keep tools/web_public/business/truth.html and its money/truth.json as the one money page (2) Run tools/numbers_audit.py after every publish (3) Keep Paid, Spent, Net and Open sim as four separate figures
+- **Accept:** numbers_audit exits 0; the four figures never sum sim into real (checked by the midas_sim_real test)
 - **Evidence:** tools/web_public/business/truth.html
-- **Next:** Add the Decide card for drafts.
+- **Next:** Run python tools/numbers_audit.py
 
 ### RISK-014 MIDAS three-way reconciliation
 - **Key:** `midas_reconcile` (other docs and `deps` refer to it as @midas_reconcile)
 - **Status:** todo | **Value:** H: wrong numbers already happened (board read paper twin) | **Effort:** 11 h | **Deps:** RISK-013 | **Program:** MIDAS
 - **Purpose:** Reconcile NinjaTrader balances, MFFU dashboard numbers (owner-entered) and trades.json.
-- **Plan:** (1) tools/truth_check.py (2) Define tolerance (3) Report mismatch in $ (4) Add the fill-to-ledger check with engine/nt_recon.py (daily, diff in dollars)
-- **Accept:** Reconciliation table with tolerance
+- **Plan:** (1) Define a tolerance of $1 (2) Compare NinjaTrader balances, owner-entered MFFU dashboard numbers and tools/web_public/trading/trades.json with tools/truth_check.py (3) Add the daily fill-to-ledger check with engine/nt_recon.py and report the difference in dollars
+- **Accept:** Reconciliation table per account with the difference in $; 0 unexplained differences above $1 for 7 consecutive days
 - **Evidence:** tools/truth_check.py
-- **Next:** Start: tools/truth_check.py
+- **Next:** Run python tools/truth_check.py
 
 ### RISK-015 MIDAS fee and expense ledger
 - **Key:** `midas_fees` (other docs and `deps` refer to it as @midas_fees)
 - **Status:** todo | **Value:** H: honest net | **Effort:** 8 h | **Deps:** RISK-013 | **Program:** MIDAS
 - **Purpose:** All eval/reset/data fees as ledger rows with receipts reference.
-- **Plan:** (1) Draft expenses card (confirm-purchases $300.40) (2) tools/money_import.py (3) Owner confirms
-- **Accept:** Ledger rows confirmed by the owner
+- **Plan:** (1) Take the draft expenses card (confirm-purchases, $300.40) (2) Import the draft expenses with tools/money_import.py as unconfirmed rows (3) Ask the owner to confirm each line yes or no on the Decide card
+- **Accept:** Every fee row is confirmed or rejected by the owner and carries a receipt reference; the total matches the Spent figure
 - **Evidence:** tools/money_import.py
-- **Next:** Start: Draft expenses card (confirm-purchases $300.40)
+- **Next:** Run python tools/money_import.py --help
 
 ### RISK-016 MIDAS tax set-aside
 - **Key:** `midas_tax` (other docs and `deps` refer to it as @midas_tax)
 - **Status:** todo | **Value:** M: payouts are taxable income | **Effort:** 8 h | **Deps:** RISK-015 | **Program:** MIDAS
 - **Purpose:** Quarterly estimate and set-aside rule on payouts.
-- **Plan:** (1) tools/tax_ledger.py (2) Estimate in $ (3) Not tax advice note
-- **Accept:** Estimate and set-aside line on the page
+- **Plan:** (1) Run tools/tax_ledger.py on the payout list and read its quarterly estimate (2) Compute the quarterly set-aside as a dollar amount from payouts (3) Show it with a 'not tax advice' note
+- **Accept:** Estimate and set-aside lines on the Midas page equal tax_ledger output; includes payout net of fees as the table 'spendable cash' by month
 - **Evidence:** tools/tax_ledger.py
-- **Next:** Start: tools/tax_ledger.py
+- **Next:** Run python tools/tax_ledger.py
 
 ### RISK-017 MIDAS strategy ROI by dollar
 - **Key:** `midas_roi` (other docs and `deps` refer to it as @midas_roi)
 - **Status:** todo | **Value:** H: decides what to buy | **Effort:** 8 h | **Deps:** RISK-015 | **Program:** MIDAS
 - **Purpose:** Net after eval fees per strategy and account.
-- **Plan:** (1) tools/roi_build.py (2) By account (3) Include failed evals
-- **Accept:** ROI table matches ledger
+- **Plan:** (1) Run tools/roi_build.py and read the ROI per strategy and account it prints (2) Split net after fees by strategy and account (3) Include the fee of every failed eval in the denominator so ROI is not flattered
+- **Accept:** ROI table equals the ledger totals to the dollar and includes every failed eval
 - **Evidence:** tools/roi_build.py
-- **Next:** Start: tools/roi_build.py
+- **Next:** Run python tools/roi_build.py
 
 ### RISK-018 MIDAS buy budget guard
 - **Key:** `midas_budget` (other docs and `deps` refer to it as @midas_budget)
 - **Status:** todo | **Value:** H: owner rule | **Effort:** 4 h | **Deps:** none | **Program:** MIDAS
 - **Purpose:** Max $150 per buy round and buy gate checks.
-- **Plan:** (1) engine/buy_gate.py (2) Tests (3) Decide card text
-- **Accept:** Budget check test
+- **Plan:** (1) Read engine/buy_gate.py and the $150 per buy round limit (2) Write tests for exactly $150, $150.01 and a double buy (3) Put the limit in the Decide card text
+- **Accept:** Tests pass: $150 allowed, $150.01 refused, second buy in the same round refused
 - **Evidence:** engine/buy_gate.py
-- **Next:** Start: engine/buy_gate.py
+- **Next:** Open engine/buy_gate.py
 
 ### RISK-019 MIDAS 12-month cash-flow scenarios
 - **Key:** `midas_cashflow` (other docs and `deps` refer to it as @midas_cashflow)
 - **Status:** todo | **Value:** H: plans in $ not R | **Effort:** 14 h | **Deps:** SIM-001 | **Program:** MIDAS
 - **Purpose:** Cash flow under good/typical/bad cases from the portfolio Monte Carlo.
-- **Plan:** (1) research/kit/mc.py (2) 3 scenarios (3) Monthly table
-- **Accept:** Table with percentiles
+- **Plan:** (1) Use research/kit/mc.py to simulate 12 months for good, typical and bad cases (the bad case is 2025-like, 50K pass about 32%) (2) Output monthly percentiles (p10, p50, p90) of cash (3) Write them as one table in dollars
+- **Accept:** Table with p10/p50/p90 per month for 3 cases and the simulation count (>= 10,000)
 - **Evidence:** research/kit/mc.py
-- **Next:** Start: research/kit/mc.py
+- **Next:** Open research/kit/mc.py and find the eval simulation entry
 
 ### RISK-020 MIDAS keep sim and real separate
 - **Key:** `midas_sim_real` (other docs and `deps` refer to it as @midas_sim_real)
 - **Status:** todo | **Value:** H: documented principle | **Effort:** 6 h | **Deps:** none | **Program:** MIDAS
 - **Purpose:** Never mix simulated (sim-funded) and real money on any page.
-- **Plan:** (1) Audit pages (2) Label rule (3) Test in numbers_audit
-- **Accept:** Audit passes
+- **Plan:** (1) Audit every page that shows money for sim versus real labels (2) Write the label rule (real in mint, sim in grey with 'sim') (3) Add the check to tools/numbers_audit.py
+- **Accept:** numbers_audit fails a seeded page that sums sim and real and passes the current pages
 - **Evidence:** tools/numbers_audit.py
-- **Next:** Start: Audit pages
+- **Next:** Run python tools/numbers_audit.py
 
 ### RISK-021 MIDAS payout ledger
 - **Key:** `midas_payout_ledger` (other docs and `deps` refer to it as @midas_payout_ledger)
 - **Status:** todo | **Value:** H: money | **Effort:** 8 h | **Deps:** RISK-013 | **Program:** MIDAS
 - **Purpose:** Every payout request, status, amount and date.
-- **Plan:** (1) engine/payout_detect.py (2) Ledger (3) Consistency with MFFU emails entered by owner
-- **Accept:** Ledger complete for all payouts
+- **Plan:** (1) Read engine/payout_detect.py to see which payout events it detects and what it misses (2) Build a ledger of every payout request with status, amount and date (3) Cross-check with the owner-entered MFFU email facts
+- **Accept:** Ledger holds 100% of payouts to date; amounts equal the Paid figure on the Midas page
 - **Evidence:** engine/payout_detect.py
-- **Next:** Start: engine/payout_detect.py
+- **Next:** Open engine/payout_detect.py and list what it detects
 
 ### RISK-022 ODYSSEY fleet plan (exists) review
 - **Key:** `odyssey_fleet` (other docs and `deps` refer to it as @odyssey_fleet)
 - **Status:** todo | **Value:** H: scaling plan | **Effort:** 8 h | **Deps:** none | **Program:** ODYSSEY
 - **Purpose:** Review the fleet plan and slots against MFFU limits (5 sim funded, evals 10).
-- **Plan:** (1) engine/fleet_mgr.py and docs/MORE_ACCOUNTS.md (2) MFFU_RULES_RECHECK_2026-12-02.md (3) Update
-- **Accept:** Plan lists each slot with its purpose and cost
+- **Plan:** (1) Read engine/fleet_mgr.py, docs/MORE_ACCOUNTS.md and docs/MFFU_RULES_RECHECK_2026-12-02.md (2) Check slots against the limits (5 sim funded, evals 10) (3) Update the plan with each slot's purpose and cost
+- **Accept:** Plan lists every slot with purpose and cost in dollars; 0 slots above the MFFU limits
 - **Evidence:** engine/fleet_mgr.py
-- **Next:** Start: engine/fleet_mgr.py and docs/MORE_ACCOUNTS.md
+- **Next:** Open engine/fleet_mgr.py and list the slots
 
 ### RISK-023 ODYSSEY Rapid 50K buy plan
 - **Key:** `odyssey_rapid50` (other docs and `deps` refer to it as @odyssey_rapid50)
 - **Status:** blocked: owner decision and multi-Rapid support | **Value:** H: next scaling step | **Effort:** 8 h | **Deps:** EDGE-086 | **Program:** ODYSSEY
 - **Purpose:** The Rapid EOD 50K buy (~Dec 18 or Jan 5 per plans) with max 2 re-buys.
-- **Plan:** (1) Buy plan in money_book.next_buy (2) Multi-Rapid bot readiness (R2-1..R2-5) (3) Owner yes/no
-- **Accept:** Written plan with $ and conditions
+- **Plan:** (1) Read the buy plan in money_book.next_buy and docs/RAPID_EOD_SETUP.md (2) Check multi-Rapid bot readiness R2-1 to R2-5 (see rapid_multi) (3) Put the decision to the owner as one yes or no card with dollars
+- **Accept:** Written plan with price, date and conditions; maximum 2 re-buys written in dollars; owner card ready
 - **Evidence:** docs/RAPID_EOD_SETUP.md
-- **Next:** Start: Buy plan in money_book.next_buy
+- **Next:** Open docs/RAPID_EOD_SETUP.md
 
 ### RISK-024 ODYSSEY fifth sim payout moves to live (R06)
 - **Key:** `odyssey_5th` (other docs and `deps` refer to it as @odyssey_5th)
 - **Status:** todo | **Value:** H: ~$1,969/month at stake per Rapid 50K estimate in the register | **Effort:** 8 h | **Deps:** RISK-010 | **Program:** ODYSSEY
 - **Purpose:** Plan for the payout that converts an account to live and sleeps the others.
-- **Plan:** (1) docs/RISK_REGISTER.md R06 (2) Timeline simulation (3) Warning text before the PAYOUT READY push
-- **Accept:** Warning text in payout_ready and a timeline
+- **Plan:** (1) Read R06 in docs/RISK_REGISTER.md for the existing mitigation and its gaps (2) Simulate the timeline of the fifth sim payout converting an account to live and sleeping the others (3) Add the warning text to engine/payout_ready.py as a proposal for the lead
+- **Accept:** Timeline table with dates and dollars; warning text approved by the owner before wiring
 - **Evidence:** engine/payout_ready.py
-- **Next:** Start: docs/RISK_REGISTER.md R06
+- **Next:** Open docs/RISK_REGISTER.md and read R06
 
 ### RISK-025 ODYSSEY copy-trading latency across accounts
 - **Key:** `odyssey_copy` (other docs and `deps` refer to it as @odyssey_copy)
 - **Status:** todo | **Value:** M: scale increases slippage | **Effort:** 11 h | **Deps:** MICRO-014 | **Program:** ODYSSEY
 - **Purpose:** Measure the lag when one signal runs on several accounts.
-- **Plan:** (1) engine/copy_accounts.py and multi_account.py (2) Latency by account (3) Fill spread
-- **Accept:** Latency table by account count
+- **Plan:** (1) Read engine/copy_accounts.py and engine/multi_account.py (2) Measure the lag between the first and last account fill per signal (3) Report the fill price spread in ticks
+- **Accept:** Latency table in ms and spread in ticks by number of accounts over the last 20 signals
 - **Evidence:** engine/copy_accounts.py
-- **Next:** Start: engine/copy_accounts.py and multi_account.py
+- **Next:** Open engine/copy_accounts.py
 
 ### RISK-026 ODYSSEY size ladder (MNQ to NQ)
 - **Key:** `odyssey_size_ladder` (other docs and `deps` refer to it as @odyssey_size_ladder)
-- **Status:** todo | **Value:** M: higher size, higher variance | **Effort:** 11 h | **Deps:** RISK-029 | **Program:** ODYSSEY
+- **Status:** todo | **Value:** M: higher size, higher variance | **Effort:** 11 h | **Deps:** RISK-028 | **Program:** ODYSSEY
 - **Purpose:** Rules for when to move up contract size on funded accounts.
-- **Plan:** (1) engine/scale_plan.py (2) Risk of ruin by size (3) Gates
-- **Accept:** Ladder with gates and ruin numbers
+- **Plan:** (1) Read engine/scale_plan.py for the steps the ladder has today (2) Compute risk of ruin by size from research/kit/mc.py (3) Write the gates (for example 20 funded days and a buffer) for each step from MNQ to NQ
+- **Accept:** Ladder with a gate and a ruin probability (< 1%) for every step
 - **Evidence:** engine/scale_plan.py
-- **Next:** Start: engine/scale_plan.py
+- **Next:** Open engine/scale_plan.py
 
-### RISK-027 ODYSSEY rule recheck cadence
-- **Key:** `odyssey_firm_rules` (other docs and `deps` refer to it as @odyssey_firm_rules)
-- **Status:** todo | **Value:** H: MFFU only | **Effort:** 4 h | **Deps:** RISK-001 | **Program:** ODYSSEY
-- **Purpose:** Re-read MFFU help pages on a schedule and diff.
-- **Plan:** (1) tools/rules_watch.py + MFFU_RULES_RECHECK docs (2) Monthly (3) Diff to owner when relevant
-- **Accept:** Monthly recheck doc
-- **Evidence:** docs/MFFU_RULES_RECHECK_2026-12-02.md
-- **Next:** Start: tools/rules_watch.py + MFFU_RULES_RECHECK docs
-
-### RISK-028 ODYSSEY monthly plan in dollars
+### RISK-027 ODYSSEY monthly plan in dollars
 - **Key:** `odyssey_month_plan` (other docs and `deps` refer to it as @odyssey_month_plan)
 - **Status:** todo | **Value:** H: owner thinks in $ | **Effort:** 8 h | **Deps:** RISK-019 | **Program:** ODYSSEY
 - **Purpose:** Plan table: expected $/month by account with the downside case.
-- **Plan:** (1) tools/money_roadmap.py (2) Bad case (2025-like: 50K pass ~32%) (3) One table
-- **Accept:** Plan table with 3 cases
+- **Plan:** (1) Run tools/money_roadmap.py and read the monthly plan it prints for each account (2) Build good, typical and bad cases in dollars per month by account (3) Present them as one table
+- **Accept:** Table with 3 cases in $/month per account; the bad case is the 2025-like one; totals match midas_cashflow
 - **Evidence:** tools/money_roadmap.py
-- **Next:** Start: tools/money_roadmap.py
+- **Next:** Run python tools/money_roadmap.py
 
-### RISK-029 Conditional recovery curves
+### RISK-028 Conditional recovery curves
 - **Key:** `r35` (other docs and `deps` refer to it as @r35)
 - **Status:** todo | **Value:** M: shapes sizing | **Effort:** 14 h | **Deps:** SIM-001 | **Program:** R35
 - **Purpose:** Empirical drawdown-recovery times conditional on depth and state (R35).
-- **Plan:** (1) Replay and MC (2) KS test vs unconditional (3) Output curves
-- **Accept:** Curves with CI and a verdict
+- **Plan:** (1) Replay the strategies and simulate drawdowns (2) Build recovery-time curves conditional on drawdown depth and state (3) Test with a Kolmogorov-Smirnov test against the unconditional curve
+- **Accept:** Curves with CI and a verdict; conditional differs from unconditional at p < 0.05 or REJECTED
 - **Evidence:** research/kit/mc.py
-- **Next:** Start: Replay and MC
+- **Next:** Open research/kit/mc.py and find where drawdowns are tracked
 
-### RISK-030 Complementarity and marginal pass-rate
+### RISK-029 Complementarity and marginal pass-rate
 - **Key:** `r36` (other docs and `deps` refer to it as @r36)
 - **Status:** todo | **Value:** H: what to add next | **Effort:** 14 h | **Deps:** SIM-001 | **Program:** R36
 - **Purpose:** Marginal value of each strategy to portfolio pass rate (R36).
-- **Plan:** (1) Pairwise tail correlation (2) MC with and without each (3) Report
-- **Accept:** Marginal table with CI
+- **Plan:** (1) Compute pairwise tail correlation of daily P&L between LIT and the ATLAS members (2) Run the eval Monte Carlo with and without each strategy (3) Report the marginal pass-rate change
+- **Accept:** Marginal table with bootstrap CI per strategy; a strategy is kept only if the CI excludes a negative effect
 - **Evidence:** research/kit/mc.py
-- **Next:** Start: Pairwise tail correlation
+- **Next:** Open research/kit/mc.py and find the portfolio function
 
-### RISK-031 Eval Monte Carlo with state dependence
+### RISK-030 Eval Monte Carlo with state dependence
 - **Key:** `risk_mc_state` (other docs and `deps` refer to it as @risk_mc_state)
-- **Status:** todo | **Value:** H: pass odds drive purchases | **Effort:** 17 h | **Deps:** SIM-048
+- **Status:** todo | **Value:** H: pass odds drive purchases | **Effort:** 17 h | **Deps:** SIM-044
 - **Purpose:** Add regime/streak-aware resampling to mc.py (R34).
-- **Plan:** (1) Compare iid, 5-day block, regime-block bootstrap (2) Pass-rate differences (3) Pick the default
-- **Accept:** Pass rate by method tabled
+- **Plan:** (1) Add iid, 5-day block and regime-block bootstrap options to research/kit/mc.py (2) Compare the eval pass-rate estimate of the three methods on the live-replay trades with 10,000 runs each (3) Choose the default and write why
+- **Accept:** Pass rate by method tabled; the default matches the method that best reproduces the observed pass rate over the last 12 months
 - **Evidence:** research/kit/mc.py
-- **Next:** Start: Compare iid, 5-day block, regime-block bootstrap
+- **Next:** Open research/kit/mc.py and find the resampling function
 
-### RISK-032 Fractional-Kelly bound study (research only)
+### RISK-031 Fractional-Kelly bound study (research only)
 - **Key:** `risk_kelly` (other docs and `deps` refer to it as @risk_kelly)
 - **Status:** todo | **Value:** M: context for the approved setting | **Effort:** 8 h | **Deps:** SIM-001
 - **Purpose:** Compare room_f 0.4 (owner-approved) with Kelly-style bounds; no live change.
-- **Plan:** (1) Optimal fraction from replay (2) Ruin probability (3) Report
-- **Accept:** Table; no change to approved sizing
+- **Plan:** (1) Compute the optimal fraction from the replay (2) Compute ruin probability at room_f 0.4 and at the Kelly fractions (3) Write the table without changing approved sizing
+- **Accept:** Table of ruin probability and median pass days for 5 fractions; approved sizing unchanged (git diff on live files empty)
 - **Evidence:** research/kit/mc.py
-- **Next:** Start: Optimal fraction from replay
+- **Next:** Open tools/lit_2wk_sizing.py
 
-### RISK-033 What-if rule change simulator
+### RISK-032 What-if rule change simulator
 - **Key:** `risk_rule_sim` (other docs and `deps` refer to it as @risk_rule_sim)
 - **Status:** todo | **Value:** H: R01 impact in numbers | **Effort:** 11 h | **Deps:** RISK-001
 - **Purpose:** Simulate a changed MLL/DLL/consistency rule on the portfolio.
-- **Plan:** (1) Parametrize research/kit/mc.py rules (2) Scenarios from rules_watch (3) Output $ impact
-- **Accept:** Simulator with 5 scenarios
+- **Plan:** (1) Parametrize the MLL, DLL and consistency rules in research/kit/mc.py (2) Use 5 scenarios from the rules_watch history (3) Output dollar impact on pass rate and payout
+- **Accept:** Simulator runs 5 scenarios; each outputs pass-rate and $/month change vs current rules
 - **Evidence:** research/kit/mc.py
-- **Next:** Start: Parametrize research/kit/mc.py rules
+- **Next:** Open research/kit/mc.py and list the rule parameters
 
-### RISK-034 Bad-regime plan (2025-like)
+### RISK-033 Bad-regime plan (2025-like)
 - **Key:** `risk_bad_regime` (other docs and `deps` refer to it as @risk_bad_regime)
 - **Status:** todo | **Value:** H: owner's focus rule | **Effort:** 8 h | **Deps:** RISK-019
 - **Purpose:** Plan money for the bad case.
-- **Plan:** (1) Study of 2025 pass rates from the replay (2) Skip-buy rules (3) Stop-buying trigger
-- **Accept:** Rules written and tested in MC
+- **Plan:** (1) Study the 2025 pass rates from the replay (50K about 32%) (2) Write skip-buy rules in dollars (for example: skip the next eval buy after 2 failed evals in 30 days) (3) Test the stop-buying trigger inside the Monte Carlo
+- **Accept:** Rules written; in the Monte Carlo the rules reduce expected eval spend by a stated $ in the bad regime
 - **Evidence:** docs/RISK_REGISTER.md
-- **Next:** Start: Study of 2025 pass rates from the replay
+- **Next:** Open docs/RISK_REGISTER.md and find the bad-regime row
 
-### RISK-035 Stop-buying-evals trigger
+### RISK-034 Stop-buying-evals trigger
 - **Key:** `risk_stop_buying` (other docs and `deps` refer to it as @risk_stop_buying)
 - **Status:** todo | **Value:** H: protects eval fees | **Effort:** 6 h | **Deps:** EDGE-081
 - **Purpose:** A written trigger when edge decay or rule change means stop buying evals.
-- **Plan:** (1) Link research/kit/decay.py alarms (2) Rule thresholds (3) Owner card (4) Write the response playbook in order: size down, pause eval buys, notify the owner
-- **Accept:** Trigger doc and card
+- **Plan:** (1) Link research/kit/decay.py alarms to a written trigger with thresholds (2) Write the response playbook in order: size down, pause eval buys, notify the owner (3) Add the owner card
+- **Accept:** Trigger document with numeric thresholds and the card; a simulated decay of 50% triggers it within 40 trades
 - **Evidence:** research/kit/decay.py
-- **Next:** Start: Link research/kit/decay.py alarms
+- **Next:** Open research/kit/decay.py and read the alarm thresholds
 
-### RISK-036 Ruin probability dashboard
-- **Key:** `risk_ruin_dash` (other docs and `deps` refer to it as @risk_ruin_dash)
-- **Status:** todo | **Value:** M: owner-facing | **Effort:** 11 h | **Deps:** RISK-011
-- **Purpose:** A live number: probability of breaching a floor this week.
-- **Plan:** (1) MC with current state (2) As-of (3) Link tower
-- **Accept:** Number appears with caveat
-- **Evidence:** research/kit/mc.py
-- **Next:** Start: MC with current state
-
-### RISK-037 Payout timing optimum
+### RISK-035 Payout timing optimum
 - **Key:** `risk_payout_timing` (other docs and `deps` refer to it as @risk_payout_timing)
 - **Status:** todo | **Value:** H: owner decision (+$87-147 per 6 months estimated) | **Effort:** 11 h | **Deps:** RISK-008
 - **Purpose:** When to request payouts to maximize expected cash given consistency and drawdown buffer.
-- **Plan:** (1) engine/payout_engine.py (2) MC over cycles (3) Compare $1,350 vs $1,600 owner question
-- **Accept:** Expected-cash table by request level
+- **Plan:** (1) Read engine/payout_engine.py for how the payout request level is chosen today (2) Simulate payout cycles with request levels $1,350 and $1,600 (3) Report expected cash for each level
+- **Accept:** Expected-cash table by request level with CI; answers the owner's $1,350 versus $1,600 question in one sentence
 - **Evidence:** engine/payout_engine.py
-- **Next:** Start: engine/payout_engine.py
+- **Next:** Open engine/payout_engine.py
 
-### RISK-038 Trailing floor lock dynamics
+### RISK-036 Trailing floor lock dynamics
 - **Key:** `risk_mll_lock` (other docs and `deps` refer to it as @risk_mll_lock)
 - **Status:** todo | **Value:** H: core rule | **Effort:** 8 h | **Deps:** RISK-002
 - **Purpose:** Model the end-of-day trailing floor and its lock at +$100 for each account type.
-- **Plan:** (1) docs/ACCOUNT_RULES.md rules (2) Simulation (3) Test against compliance ledger
-- **Accept:** Model matches ledger on 6 accounts
+- **Plan:** (1) Read the trailing-floor rules in docs/ACCOUNT_RULES.md (lock at +$100) (2) Simulate each account type (3) Compare with the compliance ledger
+- **Accept:** Model equals the ledger floor on 6 accounts at every end of day (max difference $0)
 - **Evidence:** docs/ACCOUNT_RULES.md
-- **Next:** Start: docs/ACCOUNT_RULES.md rules
+- **Next:** Open docs/ACCOUNT_RULES.md and find the lock rule
 
-### RISK-039 What kills evals
+### RISK-037 What kills evals
 - **Key:** `risk_death_causes` (other docs and `deps` refer to it as @risk_death_causes)
 - **Status:** todo | **Value:** H: aim risk work at the real cause | **Effort:** 11 h | **Deps:** SIM-001
 - **Purpose:** A table of eval failure causes from replays (one big loss, drift, rule breach).
-- **Plan:** (1) Replays with research/kit/mc.py (2) Cause classification (3) Per-account type
-- **Accept:** Cause table with percentages
+- **Plan:** (1) Replay evals with research/kit/mc.py (2) Classify each failure (one big loss, drift, rule breach) (3) Split by account type
+- **Accept:** Cause table with percentages summing to 100% for each account type, from at least 1,000 simulated evals
 - **Evidence:** research/kit/mc.py
-- **Next:** Start: Replays with research/kit/mc.py
+- **Next:** Open research/kit/mc.py and find where an eval ends
 
-### RISK-040 MFFU buffer rule modelling
-- **Key:** `risk_buffer` (other docs and `deps` refer to it as @risk_buffer)
-- **Status:** todo | **Value:** H: payout eligibility | **Effort:** 8 h | **Deps:** RISK-038
-- **Purpose:** Model the funded buffer (b25_buffer, b50_buffer) in sizing.
-- **Plan:** (1) docs/ACCOUNT_RULES.md buffer rows (2) Simulation (3) Test
-- **Accept:** Model matches rule rows
-- **Evidence:** docs/ACCOUNT_RULES.md
-- **Next:** Start: docs/ACCOUNT_RULES.md buffer rows
-
-### RISK-041 Hand-trade risk policy
+### RISK-038 Hand-trade risk policy
 - **Key:** `risk_hand_trades` (other docs and `deps` refer to it as @risk_hand_trades)
 - **Status:** todo | **Value:** H: hand trades broke bots before (11-30 bug) | **Effort:** 6 h | **Deps:** none
 - **Purpose:** Rules for owner hand trades relative to bots (hedge, inactivity, size).
-- **Plan:** (1) engine/hand_truth.py and hand_hedge.py (2) Policy page (3) Card text
-- **Accept:** Policy page and card
+- **Plan:** (1) Read engine/hand_truth.py and engine/hand_hedge.py (2) Write the policy for owner hand trades (hedge, inactivity, size) (3) Write the card text in plain words
+- **Accept:** Policy page of at most one screen and a card; every rule maps to a test in engine/hand_hedge.py or is marked policy-only
 - **Evidence:** engine/hand_truth.py
-- **Next:** Start: engine/hand_truth.py and hand_hedge.py
+- **Next:** Open engine/hand_truth.py
 
-### RISK-042 Cross-account concentration cap
+### RISK-039 Cross-account concentration cap
 - **Key:** `risk_concentration` (other docs and `deps` refer to it as @risk_concentration)
 - **Status:** todo | **Value:** H: same signal on several accounts multiplies risk | **Effort:** 11 h | **Deps:** RISK-011
 - **Purpose:** Total open risk across all accounts at one time.
-- **Plan:** (1) Aggregate risk per account (2) Cap proposal (3) Replay of overlapping trades
-- **Accept:** Peak aggregate risk table
+- **Plan:** (1) Aggregate open risk across accounts from engine/multi_account.py (2) Propose a cap on total open risk across accounts, as a number in dollars, for the owner to decide (3) Replay overlapping trades to see the peak aggregate risk
+- **Accept:** Peak aggregate risk table in $ for the last 3 months; the proposed cap would have blocked 0 or a listed number of trades
 - **Evidence:** engine/multi_account.py
-- **Next:** Start: Aggregate risk per account
+- **Next:** Open engine/multi_account.py and find the position aggregate
 
-### RISK-043 Halt and limit handling
-- **Key:** `risk_halts` (other docs and `deps` refer to it as @risk_halts)
-- **Status:** todo | **Value:** M: rare, expensive | **Effort:** 6 h | **Deps:** none
-- **Purpose:** Behaviour at price limits and trading halts.
-- **Plan:** (1) engine/price_limit.py (2) CME rules (3) Test
-- **Accept:** Scenario tests
-- **Evidence:** engine/price_limit.py
-- **Next:** Start: engine/price_limit.py
-
-### RISK-044 Open-position failsafe when the PC dies
+### RISK-040 Open-position failsafe when the PC dies
 - **Key:** `risk_failsafe_open` (other docs and `deps` refer to it as @risk_failsafe_open)
 - **Status:** blocked: confirming on NinjaTrader Sim101 needs the owner's PC | **Value:** H: R10 PC down in session | **Effort:** 8 h | **Deps:** none
 - **Purpose:** Confirm stops sit at the broker/NinjaTrader side, not only in the bot.
-- **Plan:** (1) engine/ninjatrader.py order lines (2) Rehearse PC kill in Sim (owner hands) (3) Document
-- **Accept:** Written proof of server-side stops
+- **Plan:** (1) Read the order lines in engine/ninjatrader.py to confirm stops are placed on the NinjaTrader side (2) Rehearse the PC kill in Sim with the owner's hands (a hands-only step) (3) Write the result in docs/FAILOVER.md
+- **Accept:** Written proof that a stop and target exist on the NinjaTrader side after the bot process is killed (screenshot or log line)
 - **Evidence:** engine/ninjatrader.py
-- **Next:** Start: engine/ninjatrader.py order lines
+- **Next:** Open engine/ninjatrader.py and search for the stop order call
 
-### RISK-045 Payout net-of-tax planning
-- **Key:** `risk_payout_tax_split` (other docs and `deps` refer to it as @risk_payout_tax_split)
-- **Status:** todo | **Value:** M: owner cash view | **Effort:** 6 h | **Deps:** RISK-016
-- **Purpose:** Plan month-by-month spendable cash after fees and tax reserve.
-- **Plan:** (1) tools/tax_ledger.py (2) Midas ledger (3) One table
-- **Accept:** Table with set-aside
-- **Evidence:** tools/tax_ledger.py
-- **Next:** Start: tools/tax_ledger.py
-
-## SIM: Simulation / validation / criticism (64 objectives, 571 h estimated)
+## SIM: Simulation / validation / criticism (57 objectives, 517 h estimated)
 
 ### SIM-001 Research kit (exists)
 - **Key:** `kit` (other docs and `deps` refer to it as @kit)
 - **Status:** done | **Value:** H: every study uses it | **Effort:** 3 h | **Deps:** none
 - **Purpose:** The shared research kit: bars, sim fills, stats, Monte Carlo, Bayes, decay.
-- **Plan:** (1) Keep tests tests/test_research_kit.py and tests/test_mc_engine.py green (2) Extend through the objectives below
-- **Accept:** research/kit exists with golden test
+- **Plan:** (1) Keep tests/test_research_kit.py and tests/test_mc_engine.py green on every change to research/kit (2) Add a function to the kit only together with a unit test and a README line (3) Extend through the objectives below
+- **Accept:** Both tests green on the current head; every public kit function has a test (a script lists functions without one and finds 0)
 - **Evidence:** research/kit/README.md
-- **Next:** Add flow.py, cv.py, guard.py, pit.py as the objectives land.
+- **Next:** Run python tests/test_research_kit.py
 
 ### SIM-002 Experiment registry (exists)
 - **Key:** `registry_done` (other docs and `deps` refer to it as @registry_done)
 - **Status:** done | **Value:** H: memory of what died | **Effort:** 1 h | **Deps:** none
 - **Purpose:** research/registry/experiments.jsonl with schema and checker; 89 rows backfilled from 12-07.
-- **Plan:** (1) Keep research/registry/check.py running (2) Every study adds a row
-- **Accept:** Registry file and checker exist
+- **Plan:** (1) Keep research/registry/check.py running in smoke (2) Every study appends one row to research/registry/experiments.jsonl (3) Backfilled rows from 12-07 stay unchanged
+- **Accept:** check.py exits 0; the row count only grows (89 at 2026-12-08)
 - **Evidence:** research/registry/experiments.jsonl
-- **Next:** Add rows for every new study.
+- **Next:** Run python research/registry/check.py
 
 ### SIM-003 Lookahead audit tool (exists)
 - **Key:** `lookahead_exists` (other docs and `deps` refer to it as @lookahead_exists)
 - **Status:** done | **Value:** H: protects every study | **Effort:** 3 h | **Deps:** none
 - **Purpose:** tools/lookahead_audit.py exists.
-- **Plan:** (1) Review coverage (2) Extend to PIT data (3) Run on new studies
-- **Accept:** Tool exists
+- **Plan:** (1) Review what tools/lookahead_audit.py covers (2) Extend it to the point-in-time layer (data_pit) (3) Run it on every new study before its verdict
+- **Accept:** Audit exits 0 on all registry studies; a seeded future-peeking feature is detected
 - **Evidence:** tools/lookahead_audit.py
-- **Next:** Extend with PIT checks (DATA data_pit).
+- **Next:** Run python tools/lookahead_audit.py --help
 
 ### SIM-004 Placebo suite library
 - **Key:** `sim_placebo_lib` (other docs and `deps` refer to it as @sim_placebo_lib)
 - **Status:** todo | **Value:** H: required by standard | **Effort:** 8 h | **Deps:** SIM-001
 - **Purpose:** Direction-random and time-random placebos with fixed seeds and reporting.
-- **Plan:** (1) research/kit/stats.py placebo (exists) (2) Add block-time placebos (3) Report p with N=2000
-- **Accept:** Library reports both placebo p-values for any signal
+- **Plan:** (1) Review the placebo function in research/kit/stats.py (2) Add block-time placebos that shift trade times by whole sessions (3) Report p-values with N = 2,000 and a fixed seed
+- **Accept:** Library returns the direction-placebo and time-placebo p-values for any signal; a no-edge random signal gives p > 0.05 in 95% of 100 runs
 - **Evidence:** research/kit/stats.py
-- **Next:** Start: research/kit/stats.py placebo (exists)
+- **Next:** Open research/kit/stats.py and find the placebo function
 
 ### SIM-005 BH-FDR across a program's tests
 - **Key:** `sim_bhfdr` (other docs and `deps` refer to it as @sim_bhfdr)
 - **Status:** todo | **Value:** H: required by standard | **Effort:** 6 h | **Deps:** SIM-001
 - **Purpose:** Benjamini-Hochberg across all sub-questions of a program (kit has Holm).
-- **Plan:** (1) research/kit/stats.py holm exists (2) Add bh() (3) Tests with known answers
-- **Accept:** bh() tested on synthetic p-values
+- **Plan:** (1) Open research/kit/stats.py where holm exists (2) Add bh() for Benjamini-Hochberg (3) Test with known p-value lists
+- **Accept:** bh() reproduces the textbook example (adjusted p-values within 1e-9) and has 3 unit tests
 - **Evidence:** research/kit/stats.py
-- **Next:** Start: research/kit/stats.py holm exists
+- **Next:** Open research/kit/stats.py and read holm()
 
 ### SIM-006 Probability of backtest overfitting (PBO)
 - **Key:** `sim_pbo` (other docs and `deps` refer to it as @sim_pbo)
 - **Status:** todo | **Value:** H: guards HELIX and ideamill style searches | **Effort:** 17 h | **Deps:** SIM-001
 - **Purpose:** Implement PBO via combinatorially symmetric cross validation, cite Bailey et al. (escholarship.org/uc/item/4w1110bb).
-- **Plan:** (1) new:research/kit/pbo.py (2) Synthetic test with known overfit (3) Report PBO per family
-- **Accept:** PBO flags a synthetic overfit and passes a synthetic real edge
+- **Plan:** (1) Implement probability of backtest overfitting by combinatorially symmetric cross validation in new:research/kit/pbo.py (Bailey et al., escholarship.org/uc/item/4w1110bb) (2) Test on synthetic data with a known overfit and a known true edge (3) Report PBO per strategy family
+- **Accept:** PBO > 0.5 on the synthetic overfit and < 0.2 on the synthetic real edge; per-family PBO table for the registry survivors
 - **Evidence:** tests/test_research_kit.py
-- **Next:** Start: new:research/kit/pbo.py
+- **Next:** Create new:research/kit/pbo.py with the split generator and its test
 
 ### SIM-007 Deflated Sharpe with honest counts
 - **Key:** `sim_dsr` (other docs and `deps` refer to it as @sim_dsr)
-- **Status:** todo | **Value:** H: standard | **Effort:** 6 h | **Deps:** SIM-001, AI-056
+- **Status:** todo | **Value:** H: standard | **Effort:** 6 h | **Deps:** SIM-001, AI-055
 - **Purpose:** Deflated Sharpe exists; wire the global variant counter.
-- **Plan:** (1) research/kit/stats.py deflated_sharpe (2) Global n_variants from the registry (3) Report
-- **Accept:** Verdict output states n_variants source
+- **Plan:** (1) Read deflated_sharpe in research/kit/stats.py (2) Read n_variants from the global registry counter (see evo_budget) (3) Print the n_variants source in every verdict
+- **Accept:** Every verdict prints n_variants and where it came from; DSR changes in the test when n_variants goes from 10 to 1,000
 - **Evidence:** research/kit/stats.py
-- **Next:** Start: research/kit/stats.py deflated_sharpe
+- **Next:** Open research/kit/stats.py and find deflated_sharpe
 
 ### SIM-008 Block bootstrap defaults and sensitivity
 - **Key:** `sim_blockboot` (other docs and `deps` refer to it as @sim_blockboot)
 - **Status:** todo | **Value:** M: CIs depend on it | **Effort:** 8 h | **Deps:** SIM-001
 - **Purpose:** Choose block length by data, not by habit.
-- **Plan:** (1) Politis-White style block length (2) Compare 3/5/10 days (3) Report effects on CIs
-- **Accept:** Block-length table for LIT and ATLAS
+- **Plan:** (1) Estimate the block length from the data with a Politis-White style rule (2) Compare 3, 5 and 10 day blocks on confidence intervals for LIT and ATLAS (3) Choose the default and document it
+- **Accept:** Block-length table for LIT and ATLAS; CI width differs by under 15% between 5 and 10 days or the default is changed
 - **Evidence:** research/kit/stats.py
-- **Next:** Start: Politis-White style block length
+- **Next:** Open research/kit/stats.py and find the block bootstrap function
 
 ### SIM-009 Purge and embargo policy
 - **Key:** `sim_embargo` (other docs and `deps` refer to it as @sim_embargo)
 - **Status:** todo | **Value:** H: label leakage | **Effort:** 6 h | **Deps:** AI-002
 - **Purpose:** Specify purge/embargo for trades that overlap sessions.
-- **Plan:** (1) Trade durations (2) Embargo = 1 session default (3) Test
-- **Accept:** Policy doc and test
+- **Plan:** (1) Compute the duration of trades that overlap sessions (2) Set the embargo to one session by default (3) Test that no label overlaps across the purge
+- **Accept:** Policy written in research/kit/README.md; the overlap test passes on the live-replay trades
 - **Evidence:** research/kit/README.md
-- **Next:** Start: Trade durations
+- **Next:** Open research/kit/README.md
 
 ### SIM-010 Power analysis
 - **Key:** `sim_power` (other docs and `deps` refer to it as @sim_power)
 - **Status:** todo | **Value:** H: tells which studies are even possible (n ~100 per half) | **Effort:** 11 h | **Deps:** SIM-001
 - **Purpose:** How many trades or days are needed to detect an effect.
-- **Plan:** (1) Simulate injected edges (2) Minimum detectable effect by n (3) Table for LIT
-- **Accept:** MDE table published
+- **Plan:** (1) Simulate injected edges of 0.05 to 0.3 R per trade (2) Compute the minimum detectable effect by number of trades (3) Publish the table for LIT at 100, 200 and 400 trades
+- **Accept:** MDE table for 3 sample sizes with 80% power at alpha 0.05; stated in R and in $ per trade
 - **Evidence:** research/kit/mc.py
-- **Next:** Start: Simulate injected edges
+- **Next:** Open research/kit/mc.py and find how trade streams are generated
 
 ### SIM-011 Fill realism audit
 - **Key:** `sim_fill_realism` (other docs and `deps` refer to it as @sim_fill_realism)
 - **Status:** todo | **Value:** H: all results depend on fills | **Effort:** 11 h | **Deps:** MICRO-013
 - **Purpose:** Check kit fills (market/limit, stop before target, gap fills) against real fills.
-- **Plan:** (1) tools/fill_check.py (2) Compare 50 real trades (3) Report error
-- **Accept:** Error table in ticks
+- **Plan:** (1) Run tools/fill_check.py on the last 50 real trades (2) Compare kit fills (limit, stop-before-target ordering, gap fills) with the real ones (3) Report the error in ticks
+- **Accept:** Error table in ticks (mean, p95) for entries and stops over 50 trades; kit bias under 0.25 tick or a correction is proposed
 - **Evidence:** tools/fill_check.py
-- **Next:** Start: tools/fill_check.py
+- **Next:** Run python tools/fill_check.py
 
 ### SIM-012 Cost sensitivity multiverse
 - **Key:** `sim_costs_sens` (other docs and `deps` refer to it as @sim_costs_sens)
 - **Status:** todo | **Value:** H: cost realism was a prior error ($1.40 vs $1.90) | **Effort:** 8 h | **Deps:** SIM-001
 - **Purpose:** Show every survivor under 1/2/3 ticks and different commissions.
-- **Plan:** (1) Parametrize costs in sim (2) Rerun survivors (3) Plot net vs cost
-- **Accept:** Net-vs-cost curves for LIT/ATLAS
+- **Plan:** (1) Parametrize cost per fill at 1, 2 and 3 ticks and commissions in the sim (2) Re-run every registry survivor (3) Plot net against cost
+- **Accept:** Net-versus-cost curves for LIT and ATLAS; the break-even cost in ticks is stated for each
 - **Evidence:** engine/costs.py
-- **Next:** Start: Parametrize costs in sim
+- **Next:** Open engine/costs.py and read the cost constants
 
 ### SIM-013 MULTIVERSE synthetic path generator
 - **Key:** `mv_paths` (other docs and `deps` refer to it as @mv_paths)
 - **Status:** todo | **Value:** H: lets us test on unseen worlds | **Effort:** 20 h | **Deps:** SIM-001 | **Program:** MULTIVERSE
 - **Purpose:** Generate synthetic NQ days preserving vol clustering and session shape.
-- **Plan:** (1) Block bootstrap of real days (2) GARCH-like option (3) Session shape preserved (4) new:research/kit/paths.py
-- **Accept:** Synthetic years pass a stylized-facts test
+- **Plan:** (1) Generate synthetic NQ days by block bootstrap of real days and a GARCH-like option (2) Preserve session shape and volatility clustering (3) Write new:research/kit/paths.py with a stylized-facts test
+- **Accept:** Synthetic years reproduce autocorrelation of squared returns (within 20%) and the intraday volume shape (correlation > 0.9)
 - **Evidence:** tests/test_research_kit.py
-- **Next:** Start: Block bootstrap of real days
+- **Next:** Create new:research/kit/paths.py with the block bootstrap first
 
 ### SIM-014 MULTIVERSE null worlds (strategies must lose)
 - **Key:** `mv_null` (other docs and `deps` refer to it as @mv_null)
 - **Status:** todo | **Value:** H: catches fake edges and sim bugs | **Effort:** 11 h | **Deps:** SIM-013 | **Program:** MULTIVERSE
 - **Purpose:** Run every strategy on random-walk worlds; a profit means a bug.
-- **Plan:** (1) Paths with no structure (2) LIT, ATLAS, candidates (3) Net must be <= costs
-- **Accept:** All strategies lose on null worlds
+- **Plan:** (1) Generate random-walk worlds with no structure (2) Run LIT, ATLAS and the candidates on 200 worlds (3) Confirm net is at most the costs
+- **Accept:** Mean net across null worlds <= 0 for every strategy; any positive mean is investigated as a bug
 - **Evidence:** research/kit/sim.py
-- **Next:** Start: Paths with no structure
+- **Next:** After mv_paths, run the LIT replay on one random-walk world
 
 ### SIM-015 MULTIVERSE injected-edge recovery
 - **Key:** `mv_inject` (other docs and `deps` refer to it as @mv_inject)
 - **Status:** todo | **Value:** H: validates the validator | **Effort:** 14 h | **Deps:** SIM-013, SIM-010 | **Program:** MULTIVERSE
 - **Purpose:** Inject known edges and see if the kit's verdict finds them.
-- **Plan:** (1) Edge sizes 0.05-0.3R (2) Detection rate (3) Link to power analysis
-- **Accept:** Detection curve published
+- **Plan:** (1) Inject edges of 0.05 to 0.3 R per trade into null worlds (2) Run the kit verdict (3) Plot the detection rate
+- **Accept:** Detection curve; at 0.2 R and 200 trades the detection rate is at least 80%
 - **Evidence:** research/kit/stats.py
-- **Next:** Start: Edge sizes 0.05-0.3R
+- **Next:** After mv_paths, write the edge-injection function in new:research/kit/paths.py
 
 ### SIM-016 MULTIVERSE stress worlds
 - **Key:** `mv_stress` (other docs and `deps` refer to it as @mv_stress)
 - **Status:** todo | **Value:** H: tails | **Effort:** 14 h | **Deps:** SIM-013 | **Program:** MULTIVERSE
 - **Purpose:** Crash, squeeze, low-vol drift, halt-heavy worlds.
-- **Plan:** (1) Scenario generators (2) Account survival (3) Link to AEGIS
-- **Accept:** Survival table per scenario
+- **Plan:** (1) Write scenario generators for crash, squeeze, low-vol drift and halt-heavy worlds (2) Run account survival for each account type (3) Link to the AEGIS gap stress
+- **Accept:** Survival table per scenario and account in %, with the worst scenario named and its $ loss
 - **Evidence:** tools/lit_risk.py
-- **Next:** Start: Scenario generators
+- **Next:** Open tools/lit_risk.py and see how account survival is computed
 
 ### SIM-017 MULTIVERSE parameter uncertainty
 - **Key:** `mv_param` (other docs and `deps` refer to it as @mv_param)
 - **Status:** todo | **Value:** M: honest ranges | **Effort:** 11 h | **Deps:** SIM-001 | **Program:** MULTIVERSE
 - **Purpose:** Propagate parameter uncertainty into pass-rate intervals.
-- **Plan:** (1) Sample parameters from posteriors (bayes.py) (2) MC (3) Intervals
-- **Accept:** Intervals on pass rates
+- **Plan:** (1) Sample strategy parameters from the posteriors in research/kit/bayes.py (2) Run the eval Monte Carlo per sample (3) Report the 90% interval of the pass rate for LIT 50K and 25K and compare its width with the bootstrap interval
+- **Accept:** Pass rate with a 90% interval that is wider than the pure bootstrap interval, and the width stated
 - **Evidence:** research/kit/bayes.py
-- **Next:** Start: Sample parameters from posteriors (bayes.py)
+- **Next:** Open research/kit/bayes.py and find the posterior sampler
 
 ### SIM-018 MULTIVERSE alternate start dates
 - **Key:** `mv_altstart` (other docs and `deps` refer to it as @mv_altstart)
 - **Status:** todo | **Value:** M: eval fees | **Effort:** 8 h | **Deps:** SIM-001 | **Program:** MULTIVERSE
 - **Purpose:** Eval start-date sensitivity (path luck).
-- **Plan:** (1) Start on every trading day (2) Pass rate by start (3) Cluster
-- **Accept:** Start-date distribution table
+- **Plan:** (1) Start an eval on every trading day with tools/a4_eval_windows.py (2) Compute the pass rate by start date (3) Cluster start dates by outcome
+- **Accept:** Start-date distribution table (pass rate by weekday and month) with n starts; luck share of the pass rate stated
 - **Evidence:** tools/a4_eval_windows.py
-- **Next:** Start: Start on every trading day
+- **Next:** Run python tools/a4_eval_windows.py --help
 
-### SIM-019 MULTIVERSE fan chart view
-- **Key:** `mv_view` (other docs and `deps` refer to it as @mv_view)
-- **Status:** todo | **Value:** L: visual | **Effort:** 11 h | **Deps:** SIM-013, GFX-059 | **Program:** MULTIVERSE
-- **Purpose:** Fan charts of account paths in worlds.
-- **Plan:** (1) Data JSON (2) Cockpit chart (3) As-of
-- **Accept:** Fan chart renders
-- **Evidence:** a screenshot at 393x852 and the test or perf result recorded in docs/omega/TEST_RESULTS.md
-- **Next:** Start: Data JSON
-
-### SIM-020 NEMESIS red-team protocol
+### SIM-019 NEMESIS red-team protocol
 - **Key:** `nem_protocol` (other docs and `deps` refer to it as @nem_protocol)
 - **Status:** todo | **Value:** H: criticism is a department | **Effort:** 14 h | **Deps:** SIM-001 | **Program:** NEMESIS
 - **Purpose:** A fixed attack list every candidate must survive.
-- **Plan:** (1) List: parameter shift, cost +1 tick, delay 1 bar, data dropout, period flip (2) Automated (3) Report
-- **Accept:** Protocol runs on LIT and ATLAS and writes a report
+- **Plan:** (1) List the attacks: parameter shift +-20%, cost +1 tick, 1-bar delay, 2% data dropout, period flip (2) Automate them over research/kit/sim.py (3) Write the report per strategy
+- **Accept:** Protocol runs on LIT and ATLAS and writes a report; a strategy passes only if net > 0 under every attack in 4 periods
 - **Evidence:** research/kit/sim.py
-- **Next:** Start: List: parameter shift, cost +1 tick, delay 1 bar, data dropout, period flip
+- **Next:** Open research/kit/sim.py and find where to hook the attacks
 
-### SIM-021 NEMESIS data perturbation
+### SIM-020 NEMESIS data perturbation
 - **Key:** `nem_perturb` (other docs and `deps` refer to it as @nem_perturb)
-- **Status:** todo | **Value:** H: fragile edges break | **Effort:** 11 h | **Deps:** SIM-020 | **Program:** NEMESIS
+- **Status:** todo | **Value:** H: fragile edges break | **Effort:** 11 h | **Deps:** SIM-019 | **Program:** NEMESIS
 - **Purpose:** Add noise/shift to bars and see if the edge persists.
-- **Plan:** (1) Price noise 0.5 tick (2) Time shift 1 minute (3) Drop 2% bars
-- **Accept:** Edge persistence table
+- **Plan:** (1) Add 0.5 tick price noise, a 1 minute time shift and 2% dropped bars to the bar loader in research/kit/bars.py (2) Re-run the LIT replay on each perturbed series and record net $ and PF (3) Compare net with the clean run
+- **Accept:** Edge persistence table: net with each perturbation as % of clean net; LIT keeps >= 70% under each
 - **Evidence:** research/kit/bars.py
-- **Next:** Start: Price noise 0.5 tick
+- **Next:** Open research/kit/bars.py and find the loader
 
-### SIM-022 NEMESIS claim audit of docs
+### SIM-021 NEMESIS claim audit of docs
 - **Key:** `nem_claims` (other docs and `deps` refer to it as @nem_claims)
 - **Status:** todo | **Value:** H: stale claims already cost trust | **Effort:** 11 h | **Deps:** none | **Program:** NEMESIS
 - **Purpose:** Check numbers in STATE/LEDGER against their sources.
-- **Plan:** (1) Sample 30 claims (2) Trace to file (3) Report errors
-- **Accept:** Audit table with error rate
+- **Plan:** (1) Sample 30 numerical claims from STATE.md and research/findings/LEDGER.md (2) Trace each to its source file (3) Report the error rate and fix the wrong ones
+- **Accept:** Audit table of 30 claims with the source, match or mismatch, and error rate; every mismatch fixed in the same pass
 - **Evidence:** tools/numbers_audit.py
-- **Next:** Start: Sample 30 claims
+- **Next:** Open research/findings/LEDGER.md and pick the first 30 numeric claims
 
-### SIM-023 NEMESIS attack on each live rule
+### SIM-022 NEMESIS attack on each live rule
 - **Key:** `nem_live_rules` (other docs and `deps` refer to it as @nem_live_rules)
 - **Status:** todo | **Value:** H: understand what matters | **Effort:** 17 h | **Deps:** EDGE-058 | **Program:** NEMESIS
 - **Purpose:** For each LIT rule, test removing and doubling it.
-- **Plan:** (1) Rule list from STRATEGY.md (2) Ablation grid (3) Which rules carry the P&L
-- **Accept:** Rule-contribution table
+- **Plan:** (1) List every LIT rule from STRATEGY.md (2) Run tools/lit_ablation.py removing and doubling each one (3) Report each rule's contribution to net $
+- **Accept:** Rule-contribution table over 4 periods; rules whose removal changes net $ by < 3% are flagged as possibly dead weight (no live change)
 - **Evidence:** tools/lit_ablation.py
-- **Next:** Start: Rule list from STRATEGY.md
+- **Next:** Run python tools/lit_ablation.py --help
 
-### SIM-024 NEMESIS fill chaos
+### SIM-023 NEMESIS fill chaos
 - **Key:** `nem_fill_chaos` (other docs and `deps` refer to it as @nem_fill_chaos)
 - **Status:** todo | **Value:** M: execution risk | **Effort:** 11 h | **Deps:** none | **Program:** NEMESIS
 - **Purpose:** Delay, partial and rejected fills in the replay.
-- **Plan:** (1) Fault injection (2) Account effects (3) Compare to engine/ninjatrader.py handling
-- **Accept:** Chaos table
+- **Plan:** (1) Inject delayed, partial and rejected fills in the replay (2) Measure the account effect in dollars (3) Compare with how engine/ninjatrader.py handles them
+- **Accept:** Chaos table: effect in $ per fault type; every fault is either handled or a gap with an owner
 - **Evidence:** tests/test_chaos_live.py
-- **Next:** Start: Fault injection
+- **Next:** Open tests/test_chaos_live.py and read the fault types
 
-### SIM-025 NEMESIS second-opinion review gate
+### SIM-024 NEMESIS second-opinion review gate
 - **Key:** `nem_review` (other docs and `deps` refer to it as @nem_review)
 - **Status:** todo | **Value:** H: protects live | **Effort:** 4 h | **Deps:** none | **Program:** NEMESIS
 - **Purpose:** A red-team review before any bot landing (exists as practice).
-- **Plan:** (1) Checklist new:docs/omega/REDTEAM_CHECKLIST.md (2) Lead uses (3) Record
-- **Accept:** Checklist exists and is linked from SESSION_HANDOFF
+- **Plan:** (1) Write new:docs/omega/REDTEAM_CHECKLIST.md with 10 questions (look-ahead, cost, sample size, placebo, holdout, DSR, capacity, drift, rules, rollback) (2) The lead uses it before every bot landing (3) Record the answers in the landing note
+- **Accept:** Checklist exists, is linked from docs/omega/SESSION_HANDOFF.md, and 3 past landings are retro-checked against it
 - **Evidence:** docs/omega/SESSION_HANDOFF.md
-- **Next:** Start: Checklist new:docs/omega/REDTEAM_CHECKLIST.md
+- **Next:** Create new:docs/omega/REDTEAM_CHECKLIST.md with the 10 questions
 
-### SIM-026 TRUTH numbers audit (exists) extension
+### SIM-025 TRUTH numbers audit (exists) extension
 - **Key:** `truth_numbers` (other docs and `deps` refer to it as @truth_numbers)
 - **Status:** todo | **Value:** H: honesty | **Effort:** 6 h | **Deps:** none | **Program:** TRUTH
 - **Purpose:** tools/numbers_audit.py covers prices and headlines; extend to Omega docs.
-- **Plan:** (1) Run it (2) Add Omega rules (3) Fix mismatches
-- **Accept:** Audit green incl. docs/omega
+- **Plan:** (1) Run python tools/numbers_audit.py first to see what it covers today and which pages it skips (2) Add rules covering docs/omega (counts, hours, ids) (3) Fix every mismatch it prints
+- **Accept:** Audit exits 0 including docs/omega; a seeded wrong count in README.md fails it
 - **Evidence:** tools/numbers_audit.py
-- **Next:** Start: Run it
+- **Next:** Run python tools/numbers_audit.py
 
-### SIM-027 TRUTH truth_check extension
+### SIM-026 TRUTH truth_check extension
 - **Key:** `truth_check_ext` (other docs and `deps` refer to it as @truth_check_ext)
-- **Status:** todo | **Value:** H: stale numbers | **Effort:** 6 h | **Deps:** GFX-021 | **Program:** TRUTH
+- **Status:** todo | **Value:** H: stale numbers | **Effort:** 6 h | **Deps:** GFX-020 | **Program:** TRUTH
 - **Purpose:** tools/truth_check.py compares published numbers to live truth; add Omega data.
-- **Plan:** (1) Add titan.json fields (2) Tolerance (3) Alarm
-- **Accept:** Mismatch test
+- **Plan:** (1) Add the fields of the Titan data contract (see titan_data) to tools/truth_check.py (2) Set a tolerance per field (3) Raise the existing truth_check alarm line when a titan.json field differs by more than its tolerance
+- **Accept:** A seeded 5% mismatch in one titan.json field fails truth_check; all fields pass on real data
 - **Evidence:** tools/truth_check.py
-- **Next:** Start: Add titan.json fields
+- **Next:** Open tools/truth_check.py and read how a pair is compared
 
-### SIM-028 TRUTH reproducibility run
+### SIM-027 TRUTH reproducibility run
 - **Key:** `truth_repro` (other docs and `deps` refer to it as @truth_repro)
-- **Status:** todo | **Value:** H: trust in the registry | **Effort:** 11 h | **Deps:** DATA-019 | **Program:** TRUTH
+- **Status:** todo | **Value:** H: trust in the registry | **Effort:** 11 h | **Deps:** DATA-017 | **Program:** TRUTH
 - **Purpose:** Re-run 5 registry rows from scratch and compare.
-- **Plan:** (1) Pick rows (2) Re-run with the kit (3) Compare numbers
-- **Accept:** 5 of 5 reproduce within rounding
+- **Plan:** (1) Pick 5 registry rows (different programs) (2) Re-run each from scratch with the kit and the recorded input hash (3) Compare net $, PF and trade count of each re-run with the registry row and list any difference
+- **Accept:** 5 of 5 reproduce within rounding (< 0.5% on net $ and PF); any failure is a bug report
 - **Evidence:** research/registry/experiments.jsonl
-- **Next:** Start: Pick rows
+- **Next:** Open research/registry/experiments.jsonl and pick 5 rows with input hashes
 
-### SIM-029 TRUTH claim ledger for the site
-- **Key:** `truth_claims` (other docs and `deps` refer to it as @truth_claims)
-- **Status:** todo | **Value:** M: traceability | **Effort:** 14 h | **Deps:** none | **Program:** TRUTH
-- **Purpose:** Every number on a page cites its file and as-of.
-- **Plan:** (1) Sample pages (2) Citation JSON (3) Test
-- **Accept:** Claim ledger for 10 key numbers
-- **Evidence:** tools/numbers_audit.py
-- **Next:** Start: Sample pages
-
-### SIM-030 TRUTH docs/omega consistency test
+### SIM-028 TRUTH docs/omega consistency test
 - **Key:** `truth_doc_test` (other docs and `deps` refer to it as @truth_doc_test)
 - **Status:** todo | **Value:** M: docs rot | **Effort:** 6 h | **Deps:** none | **Program:** TRUTH
 - **Purpose:** A test that the Omega docs link only existing files and counts match the builder.
-- **Plan:** (1) new:tests/test_omega_docs.py (2) Link checker (3) Builder check
-- **Accept:** Test green
+- **Plan:** (1) Write new:tests/test_omega_docs.py that opens every markdown file in docs/omega (2) Check every relative link in docs/omega/*.md resolves and the counts in README.md match python tools/omega/backlog_build.py --check (3) Run it in the docs area
+- **Accept:** Test green; breaking a link or a count makes it fail
 - **Evidence:** tools/omega/backlog_build.py
-- **Next:** Start: new:tests/test_omega_docs.py
+- **Next:** Create new:tests/test_omega_docs.py with the link checker first
 
-### SIM-031 TRUTH findings ledger to registry sync
+### SIM-029 TRUTH findings ledger to registry sync
 - **Key:** `truth_ledger_merge` (other docs and `deps` refer to it as @truth_ledger_merge)
 - **Status:** todo | **Value:** M: one memory | **Effort:** 6 h | **Deps:** SIM-002 | **Program:** TRUTH
 - **Purpose:** LEDGER.md and experiments.jsonl should not drift.
-- **Plan:** (1) Compare LEDGER research entries to registry (2) Missing rows (3) Add
-- **Accept:** Sync report
+- **Plan:** (1) Compare LEDGER.md research entries with research/registry/experiments.jsonl (2) List entries missing in either (3) Add the missing rows or mark them 'no experiment'
+- **Accept:** Sync report with 0 unmatched entries after the pass
 - **Evidence:** research/findings/LEDGER.md
-- **Next:** Start: Compare LEDGER research entries to registry
+- **Next:** Open research/findings/LEDGER.md
 
-### SIM-032 ARENA champion/challenger framework
+### SIM-030 ARENA champion/challenger framework
 - **Key:** `arena_champ` (other docs and `deps` refer to it as @arena_champ)
 - **Status:** todo | **Value:** H: how ideas graduate honestly | **Effort:** 20 h | **Deps:** SIM-001 | **Program:** ARENA
 - **Purpose:** Champion = live LIT/ATLAS; challengers run in paper with identical costs.
-- **Plan:** (1) Use tools/forward_paper.py and engine/shadow_eval.py (2) Common ledger (3) Weekly compare
-- **Accept:** Ledger with 3 challengers incl. Drive-T and OF candidates
+- **Plan:** (1) Use tools/forward_paper.py and engine/shadow_eval.py to run challengers in paper with identical costs (2) Write all into one ledger (3) Compare weekly with the live champion
+- **Accept:** Ledger holds 3 challengers (Drive-T, an order-flow candidate, ATLAS v2) with trades, costs and weekly net; no live order is ever sent
 - **Evidence:** tools/forward_paper.py
-- **Next:** Start: Use tools/forward_paper.py and engine/shadow_eval.py
+- **Next:** Run python tools/forward_paper.py --help
 
-### SIM-033 ARENA promotion and retirement rules
+### SIM-031 ARENA promotion and retirement rules
 - **Key:** `arena_promo` (other docs and `deps` refer to it as @arena_promo)
-- **Status:** todo | **Value:** H: prevents ad-hoc promotion | **Effort:** 6 h | **Deps:** SIM-032 | **Program:** ARENA
+- **Status:** todo | **Value:** H: prevents ad-hoc promotion | **Effort:** 6 h | **Deps:** SIM-030 | **Program:** ARENA
 - **Purpose:** Pre-registered promotion (days, trades, PF) and retirement rules.
-- **Plan:** (1) Write numbers (2) Align with engine/of_grad.py (3) Owner approval step
-- **Accept:** Rules doc and tests
+- **Plan:** (1) Write numbers: minimum days, trades and PF for promotion, and the retirement rule (2) Align with the graduation gate in engine/of_grad.py (3) Add the owner approval step
+- **Accept:** Rules doc with numeric thresholds and tests; a seeded challenger below the threshold is not promoted
 - **Evidence:** engine/of_grad.py
-- **Next:** Start: Write numbers
+- **Next:** Open engine/of_grad.py and read the gate numbers
 
-### SIM-034 ARENA scoreboard page data
+### SIM-032 ARENA scoreboard page data
 - **Key:** `arena_board` (other docs and `deps` refer to it as @arena_board)
-- **Status:** todo | **Value:** M: visibility | **Effort:** 8 h | **Deps:** SIM-032 | **Program:** ARENA
+- **Status:** todo | **Value:** M: visibility | **Effort:** 8 h | **Deps:** SIM-030 | **Program:** ARENA
 - **Purpose:** Scoreboard JSON for the cockpit.
-- **Plan:** (1) Compute weekly (2) Public-safe (3) As-of
-- **Accept:** JSON validates
+- **Plan:** (1) Compute the weekly scoreboard JSON from the arena ledger (2) Keep only strategy names, net $ and PF in the file; no account names or ids (3) Add an as-of time to the file and to each strategy row
+- **Accept:** JSON validates against a schema; tools/site_privacy.py exits 0 on it
 - **Evidence:** tools/web_public/arena/index.html
-- **Next:** Start: Compute weekly
+- **Next:** Open tools/web_public/arena/index.html and list the fields it reads
 
-### SIM-035 ARENA hidden-paper lane handling
+### SIM-033 ARENA hidden-paper lane handling
 - **Key:** `arena_blitz` (other docs and `deps` refer to it as @arena_blitz)
 - **Status:** in_progress | **Value:** L: housekeeping | **Effort:** 3 h | **Deps:** none | **Program:** ARENA
 - **Purpose:** Hidden paper strategies are tracked but never shown publicly (BLITZ retired by owner 2026-12-07 01:00 ET; paper log keeps running).
-- **Plan:** (1) tools/blitz_grad_nightly.py status (2) Registry row (3) Keep out of public data
-- **Accept:** Hidden items absent from the public backlog json (builder rule)
+- **Plan:** (1) Track hidden paper strategies with python tools/blitz_grad_nightly.py status (2) Keep a registry row for each (3) Keep them out of every public file (builder rule)
+- **Accept:** No hidden-strategy name appears in tools/web_public/omega/data/backlog.json (builder check passes)
 - **Evidence:** engine/blitz_grad.py
-- **Next:** Keep the paper log running.
+- **Next:** Run python tools/blitz_grad_nightly.py status
 
-### SIM-036 ARENA size-matched comparison
+### SIM-034 ARENA size-matched comparison
 - **Key:** `arena_sizeup` (other docs and `deps` refer to it as @arena_sizeup)
-- **Status:** todo | **Value:** M: fair comparison | **Effort:** 6 h | **Deps:** SIM-032 | **Program:** ARENA
+- **Status:** todo | **Value:** M: fair comparison | **Effort:** 6 h | **Deps:** SIM-030 | **Program:** ARENA
 - **Purpose:** Compare strategies at the same risk, not the same contract count.
-- **Plan:** (1) Risk-normalize (2) Compare PF/DD (3) Report
-- **Accept:** Normalized table
+- **Plan:** (1) Normalize every strategy to the same dollar risk per trade (2) Compare PF and max drawdown (3) Report the normalized table
+- **Accept:** Normalized table for all registry strategies at the same $ risk; ranking changes noted
 - **Evidence:** research/kit/stats.py
-- **Next:** Start: Risk-normalize
+- **Next:** Open research/kit/stats.py and find the risk normalization helper or write one
 
-### SIM-037 ARENA live-vs-backtest gap tracking
+### SIM-035 ARENA live-vs-backtest gap tracking
 - **Key:** `arena_decay` (other docs and `deps` refer to it as @arena_decay)
 - **Status:** todo | **Value:** H: is the backtest still true? | **Effort:** 8 h | **Deps:** none | **Program:** ARENA
 - **Purpose:** Track live minus backtest per strategy (tools/livegap.py).
-- **Plan:** (1) tools/livegap.py and tools/live_gap_proposal.py (2) Weekly (3) Alarm on gap > threshold
-- **Accept:** Weekly gap line
+- **Plan:** (1) Use tools/livegap.py and tools/live_gap_proposal.py weekly (2) Compute live minus backtest net per strategy (3) Alarm when the gap exceeds the threshold
+- **Accept:** Weekly gap line for each strategy for 4 weeks; an alarm fires on a seeded gap above the threshold
 - **Evidence:** tools/livegap.py
-- **Next:** Start: tools/livegap.py and tools/live_gap_proposal.py
+- **Next:** Run python tools/livegap.py
 
-### SIM-038 AUTOPSY trade forensics card
+### SIM-036 AUTOPSY trade forensics card
 - **Key:** `autopsy` (other docs and `deps` refer to it as @autopsy)
 - **Status:** todo | **Value:** H: learning from each loss | **Effort:** 14 h | **Deps:** none | **Program:** AUTOPSY
 - **Purpose:** Per-trade card: setup, entry, tape, exit, and what happened next.
-- **Plan:** (1) tools/trade_gallery.py and engine/trade_card.py (2) Add MFE/MAE and levels (3) Public-safe
-- **Accept:** Cards for all trades of the last month
+- **Plan:** (1) Use tools/trade_gallery.py and engine/trade_card.py to build one card per trade (2) Add MFE, MAE and the levels involved (3) Keep cards public-safe: no account names, ids or balances; only price, time and R
+- **Accept:** Cards exist for all trades of the last month (>= 20) with setup, entry, exit, MFE, MAE and what happened next
 - **Evidence:** engine/trade_card.py
-- **Next:** Start: tools/trade_gallery.py and engine/trade_card.py
+- **Next:** Run python tools/trade_gallery.py --help
 
-### SIM-039 AUTOPSY loss taxonomy
+### SIM-037 AUTOPSY loss taxonomy
 - **Key:** `autopsy_taxonomy` (other docs and `deps` refer to it as @autopsy_taxonomy)
-- **Status:** todo | **Value:** H: what to fix first | **Effort:** 11 h | **Deps:** SIM-038 | **Program:** AUTOPSY
+- **Status:** todo | **Value:** H: what to fix first | **Effort:** 11 h | **Deps:** SIM-036 | **Program:** AUTOPSY
 - **Purpose:** Classify losses (stop-hunt, trend continuation, news, execution, rule breach).
-- **Plan:** (1) tools/win_loss_anatomy.py (2) Taxonomy codes (3) Counts by month
-- **Accept:** Taxonomy table 2026
+- **Plan:** (1) Run tools/win_loss_anatomy.py to get the list of 2026 losses with their context (2) Define loss codes (stop-hunt, trend continuation, news, execution, rule breach) (3) Count by month for 2026
+- **Accept:** Taxonomy table for 2026 with count and $ per code; every loss has exactly one code
 - **Evidence:** tools/win_loss_anatomy.py
-- **Next:** Start: tools/win_loss_anatomy.py
+- **Next:** Run python tools/win_loss_anatomy.py
 
-### SIM-040 AUTOPSY hindsight guard
+### SIM-038 AUTOPSY hindsight guard
 - **Key:** `autopsy_hindsight` (other docs and `deps` refer to it as @autopsy_hindsight)
-- **Status:** todo | **Value:** H: avoids fitting noise | **Effort:** 4 h | **Deps:** SIM-039 | **Program:** AUTOPSY
+- **Status:** todo | **Value:** H: avoids fitting noise | **Effort:** 4 h | **Deps:** SIM-037 | **Program:** AUTOPSY
 - **Purpose:** Rule: any 'would have saved it' claim must be tested out of sample.
-- **Plan:** (1) Checklist (2) Link to registry (3) Reject post-hoc stories
-- **Accept:** Checklist in docs/omega/SESSION_HANDOFF.md
+- **Plan:** (1) Write the rule: any 'would have saved it' claim must be tested out of sample (2) Add the checklist to docs/omega/SESSION_HANDOFF.md (3) Link it to the registry row format
+- **Accept:** Checklist present; the next 5 registry rows from loss reviews carry an out-of-sample result or are rejected
 - **Evidence:** docs/omega/SESSION_HANDOFF.md
-- **Next:** Start: Checklist
+- **Next:** Open docs/omega/SESSION_HANDOFF.md and add the hindsight section
 
-### SIM-041 AUTOPSY weekly digest
+### SIM-039 AUTOPSY weekly digest
 - **Key:** `autopsy_weekly` (other docs and `deps` refer to it as @autopsy_weekly)
-- **Status:** todo | **Value:** M: owner reads | **Effort:** 8 h | **Deps:** SIM-038 | **Program:** AUTOPSY
+- **Status:** todo | **Value:** M: owner reads | **Effort:** 8 h | **Deps:** SIM-036 | **Program:** AUTOPSY
 - **Purpose:** One page each Friday: trades, why, what to test.
-- **Plan:** (1) tools/weekly_review.py (2) Plain words (3) Owner short format
-- **Accept:** Digest for 4 weeks
+- **Plan:** (1) Run tools/weekly_review.py every Friday (2) Write it in the owner's short format (table, plain words, $) (3) Add 'what to test next' from the loss taxonomy
+- **Accept:** Digest produced for 4 consecutive Fridays, each at most one screen
 - **Evidence:** tools/weekly_review.py
-- **Next:** Start: tools/weekly_review.py
+- **Next:** Run python tools/weekly_review.py
 
-### SIM-042 AUTOPSY tape replay for tick days
-- **Key:** `autopsy_tape` (other docs and `deps` refer to it as @autopsy_tape)
-- **Status:** blocked: needs tick days that include a bot trade | **Value:** M: needs data | **Effort:** 11 h | **Deps:** SIM-038, MICRO-005 | **Program:** AUTOPSY
-- **Purpose:** Replay the tick tape around each trade.
-- **Plan:** (1) Needs tick days (2) Chart (3) Link
-- **Accept:** Tape card on a recorded day
-- **Evidence:** a screenshot at 393x852 and the test or perf result recorded in docs/omega/TEST_RESULTS.md
-- **Next:** Start: Needs tick days
-
-### SIM-043 GHOST missed-trade ledger
+### SIM-040 GHOST missed-trade ledger
 - **Key:** `ghost_ledger` (other docs and `deps` refer to it as @ghost_ledger)
 - **Status:** blocked: waits for day bundles with thoughts.jsonl.gz on the PC | **Value:** H: missed money is the cheapest to find | **Effort:** 11 h | **Deps:** none | **Program:** GHOST
 - **Purpose:** The missed-trade ledger (tools/missed_audit.py) is empty until day bundles carry thoughts.jsonl.gz.
-- **Plan:** (1) Fix the bundle path (2) Run missed_audit (3) Report $ missed
-- **Accept:** Ledger non-empty with reasons
+- **Plan:** (1) Fix the day bundle path so thoughts.jsonl.gz is included (2) Run tools/missed_audit.py after the fix and read the dollars missed per reason (3) Report dollars missed per reason
+- **Accept:** Ledger is non-empty for at least 10 days and every row has a reason code
 - **Evidence:** tools/missed_audit.py
-- **Next:** Start: Fix the bundle path
+- **Next:** Run python tools/missed_audit.py
 
-### SIM-044 GHOST blocked-by-guard setups
+### SIM-041 GHOST blocked-by-guard setups
 - **Key:** `ghost_blocked` (other docs and `deps` refer to it as @ghost_blocked)
-- **Status:** todo | **Value:** M: guard cost | **Effort:** 8 h | **Deps:** SIM-043 | **Program:** GHOST
+- **Status:** todo | **Value:** M: guard cost | **Effort:** 8 h | **Deps:** SIM-040 | **Program:** GHOST
 - **Purpose:** Setups the guards blocked (news, cap, room) and their outcome.
-- **Plan:** (1) engine/guards.py logs (2) Join to replay (3) $ table
-- **Accept:** Guard cost table
+- **Plan:** (1) Read the guard logs from engine/guards.py (2) Join blocked setups to the replay outcome (3) Write the $ table per guard
+- **Accept:** Guard cost table in $ per guard for 2026; any guard costing more than it saves is flagged for the owner
 - **Evidence:** engine/guards.py
-- **Next:** Start: engine/guards.py logs
+- **Next:** Open engine/guards.py and list the guards
 
-### SIM-045 GHOST ghost trades (paper of skipped setups)
+### SIM-042 GHOST ghost trades (paper of skipped setups)
 - **Key:** `ghost_paper` (other docs and `deps` refer to it as @ghost_paper)
-- **Status:** todo | **Value:** M: each filter's real price | **Effort:** 11 h | **Deps:** SIM-043 | **Program:** GHOST
+- **Status:** todo | **Value:** M: each filter's real price | **Effort:** 11 h | **Deps:** SIM-040 | **Program:** GHOST
 - **Purpose:** Paper-trade every skipped setup to measure the cost of every filter.
-- **Plan:** (1) Log skipped setups with reason (2) Simulate (3) Weekly net
-- **Accept:** Weekly ghost net by reason
+- **Plan:** (1) Log skipped setups with the reason (2) Simulate each one as a paper trade with kit costs (3) Report the weekly net by reason
+- **Accept:** Weekly ghost net by reason for 4 weeks; reasons with positive net > $200 per month are listed
 - **Evidence:** tools/missed_audit.py
-- **Next:** Start: Log skipped setups with reason
+- **Next:** Open tools/missed_audit.py and find where skipped setups are logged
 
-### SIM-046 GHOST reason codes
+### SIM-043 GHOST reason codes
 - **Key:** `ghost_reasons` (other docs and `deps` refer to it as @ghost_reasons)
 - **Status:** todo | **Value:** L: hygiene | **Effort:** 8 h | **Deps:** none | **Program:** GHOST
 - **Purpose:** Standardize skip reasons across modules.
-- **Plan:** (1) Code list (2) Update engine logs (3) Tests
-- **Accept:** Code list adopted
+- **Plan:** (1) List all skip reasons used by engine modules (2) Define one code list in engine/thoughtlog.py terms (3) Add a test that every logged reason is in the list
+- **Accept:** Code list adopted; the test finds 0 unknown reasons in a day of logs
 - **Evidence:** engine/thoughtlog.py
-- **Next:** Start: Code list
+- **Next:** Open engine/thoughtlog.py
 
-### SIM-047 GHOST late-entry cost
-- **Key:** `ghost_late` (other docs and `deps` refer to it as @ghost_late)
-- **Status:** todo | **Value:** M: execution | **Effort:** 6 h | **Deps:** MICRO-014 | **Program:** GHOST
-- **Purpose:** What late or delayed entries cost.
-- **Plan:** (1) Delay distribution (2) Cost per minute (3) Fix candidates
-- **Accept:** Cost per minute table
-- **Evidence:** tools/fill_speed.py
-- **Next:** Start: Delay distribution
-
-### SIM-048 Path dependency study
+### SIM-044 Path dependency study
 - **Key:** `r34` (other docs and `deps` refer to it as @r34)
 - **Status:** todo | **Value:** M: validates the MC | **Effort:** 11 h | **Deps:** SIM-001 | **Program:** R34
 - **Purpose:** Serial dependence in trade R and its effect on MC pass rates (R34).
-- **Plan:** (1) Runs test, Ljung-Box (2) iid vs block bootstrap pass rate (3) Report
-- **Accept:** Dependence verdict and effect on pass rate
+- **Plan:** (1) Run a runs test and a Ljung-Box test on the series of trade R for LIT and ATLAS (2) Compare eval pass rates under iid and block bootstrap (3) Report the p-values, the dependence verdict and the pass-rate difference in percentage points
+- **Accept:** Dependence verdict with p-values and the pass-rate difference between methods in percentage points
 - **Evidence:** research/kit/mc.py
-- **Next:** Start: Runs test, Ljung-Box
+- **Next:** Open research/kit/mc.py and find the iid and block options
 
-### SIM-049 Signal redundancy matrix
+### SIM-045 Signal redundancy matrix
 - **Key:** `r39` (other docs and `deps` refer to it as @r39)
 - **Status:** todo | **Value:** H: independence of bets | **Effort:** 11 h | **Deps:** SIM-001 | **Program:** R39
 - **Purpose:** Trade-overlap and information overlap across every strategy and survivor (R39).
-- **Plan:** (1) Collect trade lists (2) Overlap and MI (3) Effective N strategies
-- **Accept:** Matrix and effective N
+- **Plan:** (1) Collect trade lists for every strategy and survivor (2) Compute overlap and mutual information (3) Estimate the effective number of independent strategies
+- **Accept:** Matrix and the effective N with CI; any pair with overlap above 50% flagged
 - **Evidence:** study_overlap.py
-- **Next:** Start: Collect trade lists
+- **Next:** Open study_overlap.py and read its inputs
 
-### SIM-050 Test plan per area
+### SIM-046 Test plan per area
 - **Key:** `test_plan` (other docs and `deps` refer to it as @test_plan)
 - **Status:** todo | **Value:** M: the owner pays for test time | **Effort:** 8 h | **Deps:** none
 - **Purpose:** One table: area, suite, run time, last green date, owner file.
-- **Plan:** (1) tests/suite_map.py and suite_times.json (2) Add missing areas (3) Link from README
-- **Accept:** Table covers all areas
+- **Plan:** (1) Read tests/suite_map.py and suite_times.json (2) Add any area present in tests/run_area.py but missing from the table (3) Link the table from docs/omega/README.md
+- **Accept:** Table covers 100% of areas in suite_map with run time, last green date and owner file
 - **Evidence:** tests/suite_map.py
-- **Next:** Start: tests/suite_map.py and suite_times.json
+- **Next:** Open tests/suite_map.py
 
-### SIM-051 Engine module test coverage map
+### SIM-047 Engine module test coverage map
 - **Key:** `test_coverage` (other docs and `deps` refer to it as @test_coverage)
 - **Status:** todo | **Value:** H: live-tagged modules first | **Effort:** 11 h | **Deps:** none
 - **Purpose:** Which engine modules have no test.
-- **Plan:** (1) Import map from tools/module_map.py (2) Test mapping (3) Gap list ranked by live risk
-- **Accept:** Ranked gap list
+- **Plan:** (1) Import the map from tools/module_map.py (2) Map each engine module to its tests (3) Rank modules without a test by live risk
+- **Accept:** Ranked gap list with the top 10 live-path modules without tests; each has an owner and a date
 - **Evidence:** tools/module_map.py
-- **Next:** Start: Import map from tools/module_map.py
+- **Next:** Run python tools/module_map.py
 
-### SIM-052 Golden live-replay test upkeep
+### SIM-048 Golden live-replay test upkeep
 - **Key:** `test_golden_replay` (other docs and `deps` refer to it as @test_golden_replay)
 - **Status:** in_progress | **Value:** H: key check from CLAUDE.md | **Effort:** 4 h | **Deps:** none
 - **Purpose:** Keep tests.test_lit_live (live loop = backtest) and the update gate in sync.
-- **Plan:** (1) python -X utf8 -m tests.test_lit_live (2) Pin results (3) Alert on drift
-- **Accept:** Test green and pinned
+- **Plan:** (1) Run python -X utf8 -m tests.test_lit_live (the live loop equals the backtest) (2) Pin the result in the test (3) Alert when the pinned value changes
+- **Accept:** Test green and pinned to the exact trade count and net $; a seeded rule change fails it
 - **Evidence:** tests/test_lit_live.py
-- **Next:** Re-run tests.test_lit_live and pin the numbers.
+- **Next:** Run python -X utf8 -m tests.test_lit_live
 
-### SIM-053 Property tests for sizing and room rules
+### SIM-049 Property tests for sizing and room rules
 - **Key:** `test_sizing_prop` (other docs and `deps` refer to it as @test_sizing_prop)
 - **Status:** todo | **Value:** H: live safety | **Effort:** 11 h | **Deps:** none
 - **Purpose:** Randomized state tests.
-- **Plan:** (1) tests/sizing_pins.py base (2) Hypothesis-like random (3) 10,000 states
-- **Accept:** Property tests pass
+- **Plan:** (1) Use tests/sizing_pins.py as the base (2) Add randomized state generation (3) Run 10,000 random account states per invocation and keep the seed in the output
+- **Accept:** 10,000 random states pass; the invariant is stated in the file header
 - **Evidence:** tests/sizing_pins.py
-- **Next:** Start: tests/sizing_pins.py base
+- **Next:** Open tests/sizing_pins.py
 
-### SIM-054 Flaky and known-red tracking
+### SIM-050 Flaky and known-red tracking
 - **Key:** `test_flaky` (other docs and `deps` refer to it as @test_flaky)
-- **Status:** todo | **Value:** M: saves time | **Effort:** 8 h | **Deps:** SIM-050
+- **Status:** todo | **Value:** M: saves time | **Effort:** 8 h | **Deps:** SIM-046
 - **Purpose:** Record known reds (Data City, olympus_render i., etc.) and fail only on new ones.
-- **Plan:** (1) STATE known reds (2) JSON list (3) Runner compares
-- **Accept:** Runner reports new reds only
+- **Plan:** (1) Record the known reds from STATE.md in a JSON list (2) Make tests/run_area.py compare against it (3) Fail only on new reds
+- **Accept:** Runner reports new reds only; a seeded new failure is reported and the known ones are not
 - **Evidence:** tests/run_area.py
-- **Next:** Start: STATE known reds
+- **Next:** Open tests/run_area.py
 
-### SIM-055 Browser suite stability
+### SIM-051 Browser suite stability
 - **Key:** `test_browser` (other docs and `deps` refer to it as @test_browser)
 - **Status:** todo | **Value:** M: browser tests are 2-minute waits | **Effort:** 11 h | **Deps:** none
 - **Purpose:** Make browser suites stable under the shared lock.
-- **Plan:** (1) tests/browser_lock.py (2) Timeouts (3) Retry only on lock
-- **Accept:** 10 consecutive green runs
+- **Plan:** (1) Read tests/browser_lock.py to see how the lock is taken and released (2) Set timeouts and retry only on lock waits (3) Run the browser suites 10 times in a row
+- **Accept:** 10 consecutive green runs of the browser suites under the shared lock
 - **Evidence:** tests/browser_lock.py
-- **Next:** Start: tests/browser_lock.py
+- **Next:** Open tests/browser_lock.py
 
-### SIM-056 Omega page fixtures
+### SIM-052 Omega page fixtures
 - **Key:** `test_omega_fixtures` (other docs and `deps` refer to it as @test_omega_fixtures)
-- **Status:** todo | **Value:** M: sparse checkouts | **Effort:** 8 h | **Deps:** GFX-021
+- **Status:** todo | **Value:** M: sparse checkouts | **Effort:** 8 h | **Deps:** GFX-020
 - **Purpose:** Fixtures for every Omega page so tests need no live data.
-- **Plan:** (1) tests/fixtures pattern (2) titan.json fixture (3) Offline tests
-- **Accept:** Pages render from fixtures
+- **Plan:** (1) Create fixtures for every Omega page under tests/fixtures including a titan.json fixture (2) Make the page tests read fixtures only (3) Run the page tests with the network blocked so no live file is needed
+- **Accept:** All 12 Omega pages render from fixtures with the network blocked and 0 console errors
 - **Evidence:** tests/fixtures
-- **Next:** Start: tests/fixtures pattern
+- **Next:** Open tests/fixtures and see the naming pattern
 
-### SIM-057 Mutation spot-checks on safety code
+### SIM-053 Mutation spot-checks on safety code
 - **Key:** `test_mutation` (other docs and `deps` refer to it as @test_mutation)
-- **Status:** todo | **Value:** M: tests that cannot fail are useless | **Effort:** 11 h | **Deps:** SIM-053
+- **Status:** todo | **Value:** M: tests that cannot fail are useless | **Effort:** 11 h | **Deps:** SIM-049
 - **Purpose:** Flip conditions in sizing/guards and confirm tests fail.
-- **Plan:** (1) Hand-picked 30 mutations (2) Run (3) Fix gaps
-- **Accept:** 30 of 30 mutations caught or tests added
+- **Plan:** (1) Pick 30 hand-chosen mutations in engine/sizing.py and engine/guards.py (flip comparison, off-by-one, wrong sign) (2) Run the area tests for each (3) Add a test for every mutation that survives
+- **Accept:** 30 of 30 mutations are caught by an existing or new test
 - **Evidence:** engine/sizing.py
-- **Next:** Start: Hand-picked 30 mutations
+- **Next:** Open engine/sizing.py and list 10 comparisons to mutate
 
-### SIM-058 Ship gate review
-- **Key:** `test_ship` (other docs and `deps` refer to it as @test_ship)
-- **Status:** todo | **Value:** L: housekeeping | **Effort:** 4 h | **Deps:** none
-- **Purpose:** Review tools/ship.py steps for coverage vs time.
-- **Plan:** (1) Read tools/ship.py (2) Cost per run (3) Gaps
-- **Accept:** Review note
-- **Evidence:** tools/ship.py
-- **Next:** Start: Read tools/ship.py
-
-### SIM-059 Registry checker v2
+### SIM-054 Registry checker v2
 - **Key:** `sim_registry_check` (other docs and `deps` refer to it as @sim_registry_check)
-- **Status:** todo | **Value:** H: memory integrity | **Effort:** 8 h | **Deps:** SIM-002, DATA-019
+- **Status:** todo | **Value:** H: memory integrity | **Effort:** 8 h | **Deps:** SIM-002, DATA-017
 - **Purpose:** Check schema, hash, splits, n_variants and report paths for every row.
-- **Plan:** (1) research/registry/check.py (2) New rules (3) Run in smoke
-- **Accept:** Check fails seeded bad rows
+- **Plan:** (1) Add rules to research/registry/check.py for schema, input hash, splits, n_variants and the report path (2) Run it in smoke (3) Add seeded bad rows to its test
+- **Accept:** Check fails 5 seeded bad rows (one per rule) and passes the real file
 - **Evidence:** research/registry/check.py
-- **Next:** Start: research/registry/check.py
+- **Next:** Open research/registry/check.py
 
-### SIM-060 Report linter
+### SIM-055 Report linter
 - **Key:** `sim_report_lint` (other docs and `deps` refer to it as @sim_report_lint)
 - **Status:** todo | **Value:** M: honesty | **Effort:** 8 h | **Deps:** SIM-002
 - **Purpose:** Reports must state periods, costs, n, and placebo for every claim.
-- **Plan:** (1) Template checks (2) Run on 12-07 reports (3) Fix
-- **Accept:** Lint on 10 old reports
+- **Plan:** (1) Write checks that a report states periods, costs, n and placebo for every claim (2) Run on the 12-07 reports (3) Fix the old reports or flag them as not meeting the standard
+- **Accept:** Lint runs on 10 old reports and lists the missing items per report; new reports must pass
 - **Evidence:** research/handoff/2026-12-07/quant/FINAL_REPORT.md
-- **Next:** Start: Template checks
+- **Next:** Open research/handoff/2026-12-07/quant/FINAL_REPORT.md
 
-### SIM-061 Independent reviewer pass
+### SIM-056 Independent reviewer pass
 - **Key:** `sim_review_pass` (other docs and `deps` refer to it as @sim_review_pass)
-- **Status:** todo | **Value:** H: criticism department | **Effort:** 6 h | **Deps:** SIM-020
+- **Status:** todo | **Value:** H: criticism department | **Effort:** 6 h | **Deps:** SIM-019
 - **Purpose:** A second pass (fresh session, different prompt) tries to break each survivor before it reaches the owner.
-- **Plan:** (1) Checklist in docs/omega/SESSION_HANDOFF.md (2) Reviewer prompt (3) Record result in registry
-- **Accept:** Reviewer notes on every survivor row
+- **Plan:** (1) Write the reviewer checklist in docs/omega/SESSION_HANDOFF.md (2) Use a fresh session with a different prompt to try to break each survivor (3) Record the result in the registry row
+- **Accept:** Reviewer notes exist on 100% of survivor rows before they reach the owner
 - **Evidence:** docs/omega/SESSION_HANDOFF.md
-- **Next:** Start: Checklist in docs/omega/SESSION_HANDOFF.md
+- **Next:** Open docs/omega/SESSION_HANDOFF.md
 
-### SIM-062 Seed stability
+### SIM-057 Seed stability and library versions
 - **Key:** `sim_seed` (other docs and `deps` refer to it as @sim_seed)
 - **Status:** todo | **Value:** M: bootstrap noise | **Effort:** 6 h | **Deps:** SIM-001
 - **Purpose:** Verdicts must not change with the random seed.
-- **Plan:** (1) Re-run verdict with 10 seeds (2) Spread (3) Flag unstable
-- **Accept:** Seed table for LIT and ATLAS
+- **Plan:** (1) Re-run the verdict for LIT and ATLAS with 10 random seeds (2) Report the spread of p-values and CIs (3) Print numpy, pandas and pyarrow versions in the verdict header and pin them in requirements.txt
+- **Accept:** Seed table: verdict identical across 10 seeds for LIT and ATLAS, or flagged unstable; header prints versions
 - **Evidence:** research/kit/stats.py
-- **Next:** Start: Re-run verdict with 10 seeds
+- **Next:** Open requirements.txt and check the numpy and pandas pins
 
-### SIM-063 Library version pinning for research
-- **Key:** `sim_versions` (other docs and `deps` refer to it as @sim_versions)
-- **Status:** todo | **Value:** M: reproducibility | **Effort:** 4 h | **Deps:** none
-- **Purpose:** Pin numpy/pandas/pyarrow used by the kit.
-- **Plan:** (1) requirements.txt (2) Version print in the verdict header (3) Golden check
-- **Accept:** Verdict header prints versions
-- **Evidence:** requirements.txt
-- **Next:** Start: requirements.txt
-
-### SIM-064 Golden file update protocol
-- **Key:** `sim_golden_update` (other docs and `deps` refer to it as @sim_golden_update)
-- **Status:** todo | **Value:** M: avoids silent changes | **Effort:** 4 h | **Deps:** SIM-001
-- **Purpose:** How to change a golden file safely (who, why, diff).
-- **Plan:** (1) research/kit/golden README (2) Two-step approval (3) Test
-- **Accept:** Protocol doc
-- **Evidence:** research/kit/golden
-- **Next:** Start: research/kit/golden README
-
-## INV: Inventions (42 objectives, 513 h estimated)
+## INV: Inventions (37 objectives, 466 h estimated)
 
 ### INV-001 GENESIS idea intake and dedupe
 - **Key:** `gen_intake` (other docs and `deps` refer to it as @gen_intake)
 - **Status:** todo | **Value:** H: stops re-testing dead ideas (60+ rejected per night already) | **Effort:** 20 h | **Deps:** SIM-002 | **Program:** GENESIS
 - **Purpose:** A way for the owner or a session to drop a raw idea and have it checked against docs/TESTED_AND_REJECTED.md and the registry before any work.
-- **Plan:** (1) Text similarity against 571 rejected lines and 89 registry rows (2) Phone-friendly one-line intake (Board note) (3) Output: new, duplicate of X, or variant of X
-- **Accept:** Duplicate and variant detection on 20 known ideas with >= 85% agreement with a manual check
+- **Plan:** (1) Compare a one-line idea against the 571 rejected lines in docs/TESTED_AND_REJECTED.md and the 89 registry rows with TF-IDF similarity (2) Accept the idea from a Board note (phone-friendly, one line) (3) Output one of: new, duplicate of X, variant of X with the matching row
+- **Accept:** On 20 test ideas (10 known duplicates, 10 new) the tool labels >= 18 correctly and always names the matching row for duplicates
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Text similarity against 571 rejected lines and 89 registry rows
+- **Next:** Run python tools/board.py read and see how a note arrives
 
 ### INV-002 GENESIS pre-registration template generator
 - **Key:** `gen_template` (other docs and `deps` refer to it as @gen_template)
 - **Status:** todo | **Value:** H: pre-registration discipline at low cost | **Effort:** 14 h | **Deps:** INV-001 | **Program:** GENESIS
 - **Purpose:** Turn an idea into a DESIGN.md with variants declared, splits, costs, pass/fail.
-- **Plan:** (1) Template from research/orderflow/PREREG_ticks.md and the 12-07 DESIGN.md files (2) Fill from intake (3) Commit-before-run reminder
-- **Accept:** Template generates a valid spec for 3 sample ideas
+- **Plan:** (1) Build the template from research/orderflow/PREREG_ticks.md and the 12-07 DESIGN.md files (2) Fill it from an intake row (variants, splits, costs, pass/fail) (3) Print a reminder to commit before the first run
+- **Accept:** Template generates a complete spec for 3 sample ideas; each has declared variants, the 4 periods, costs and a failure criterion
 - **Evidence:** research/orderflow/PREREG_ticks.md
-- **Next:** Start: Template from research/orderflow/PREREG_ticks.md and the 12-07 DESIGN.md files
+- **Next:** Open research/orderflow/PREREG_ticks.md and copy its section headings
 
 ### INV-003 GENESIS anomaly scanner feed
 - **Key:** `gen_anoms` (other docs and `deps` refer to it as @gen_anoms)
 - **Status:** todo | **Value:** M: anomalies without control are noise | **Effort:** 11 h | **Deps:** SIM-005 | **Program:** GENESIS
 - **Purpose:** Use tools/quant_anoms.py output as an idea source, always under multiple-test control.
-- **Plan:** (1) Read tools/quant_anoms.py (2) Count tests globally (3) Push only BH-FDR survivors to intake
-- **Accept:** Scanner output lists FDR level and test count
+- **Plan:** (1) Read the output of tools/quant_anoms.py (2) Count tests globally and apply BH-FDR (3) Push only survivors into the intake queue
+- **Accept:** Scanner output prints the test count and FDR level; with 1,000 random columns it passes 0 to 2 candidates
 - **Evidence:** tools/quant_anoms.py
-- **Next:** Start: Read tools/quant_anoms.py
+- **Next:** Run python tools/quant_anoms.py --help
 
 ### INV-004 GENESIS failure-mining
 - **Key:** `gen_failures` (other docs and `deps` refer to it as @gen_failures)
 - **Status:** todo | **Value:** M: finds blind spots | **Effort:** 11 h | **Deps:** INV-001 | **Program:** GENESIS
 - **Purpose:** Mine the rejected list for what almost worked (nearest misses) and for classes never tried.
-- **Plan:** (1) Parse docs/TESTED_AND_REJECTED.md (2) Cluster by family (3) Gap map of untested classes
-- **Accept:** Gap map with 10 untested families
+- **Plan:** (1) Parse docs/TESTED_AND_REJECTED.md into rows with family and reason (2) Cluster the rows by family with keyword rules (sweep, session, level, filter, sizing, exit, calendar, order flow) (3) Build the gap map of untested classes and the nearest misses (rejected narrowly)
+- **Accept:** Gap map with 10 untested families and a list of 10 nearest misses with their numbers
 - **Evidence:** docs/TESTED_AND_REJECTED.md
-- **Next:** Start: Parse docs/TESTED_AND_REJECTED.md
+- **Next:** Run grep -c '' docs/TESTED_AND_REJECTED.md
 
 ### INV-005 GENESIS literature register
 - **Key:** `gen_literature` (other docs and `deps` refer to it as @gen_literature)
 - **Status:** todo | **Value:** M: keeps claims honest | **Effort:** 11 h | **Deps:** none | **Program:** GENESIS
 - **Purpose:** A register of real papers/books behind each idea family, with exact citations and what they claim; no invented references.
-- **Plan:** (1) research/orderflow/LITERATURE.md as the model (2) One row per family (3) Mark 'not verified' where only secondary sources were read
-- **Accept:** Register covers 20 families with real citations
+- **Plan:** (1) Use research/orderflow/LITERATURE.md as the model (2) Add one row per idea family with exact citation, the claim, and 'not verified' where only secondary sources were read (3) Never include a paper that was not actually read
+- **Accept:** Register covers 20 families with real citations; unverified ones are marked; 0 invented references (spot check of 5 by the owner or lead)
 - **Evidence:** research/orderflow/LITERATURE.md
-- **Next:** Start: research/orderflow/LITERATURE.md as the model
+- **Next:** Open research/orderflow/LITERATURE.md
 
 ### INV-006 GENESIS priority score for ideas
 - **Key:** `gen_queue_rank` (other docs and `deps` refer to it as @gen_queue_rank)
 - **Status:** todo | **Value:** M: spend time on testable things | **Effort:** 8 h | **Deps:** SIM-010 | **Program:** GENESIS
 - **Purpose:** Rank queue by expected information (power, novelty, data available, cost).
-- **Plan:** (1) Score formula (2) Compare ranking with owner choices (3) Update weekly
-- **Accept:** Ranked queue for the next 20 ideas
+- **Plan:** (1) Define the score: expected information = power x novelty x data availability / cost (2) Compare the ranking with the order the owner actually chose (3) Recompute the ranking every Sunday and write it next to the queue file
+- **Accept:** Ranked queue for the next 20 ideas; rank correlation with the owner's past choices reported
 - **Evidence:** research/learn_queue.json
-- **Next:** Start: Score formula
+- **Next:** Open research/learn_queue.json and list the current rows
 
 ### INV-007 QUANTUM extreme-value tails of R
 - **Key:** `q_evt` (other docs and `deps` refer to it as @q_evt)
 - **Status:** todo | **Value:** H: eval floors are tail events | **Effort:** 17 h | **Deps:** SIM-001 | **Program:** QUANTUM
 - **Purpose:** Fit generalized Pareto tails to trade R to size worst-day risk better than normal assumptions.
-- **Plan:** (1) Peaks-over-threshold on LIT/ATLAS R (2) Tail index CI (3) 1-in-100-day loss in $ (4) Compare to MC
-- **Accept:** Tail estimate with CI and backtest of exceedances
+- **Plan:** (1) Fit peaks-over-threshold generalized Pareto tails to LIT and ATLAS trade R (2) Compute the tail index with a CI and the 1-in-100-day loss in dollars (3) Compare with the Monte Carlo worst day
+- **Accept:** Tail estimate with CI; exceedance backtest matches the nominal rate within 2 points; difference to MC stated in $
 - **Evidence:** research/kit/mc.py
-- **Next:** Start: Peaks-over-threshold on LIT/ATLAS R
+- **Next:** Open research/kit/mc.py and find the worst-day statistic
 
 ### INV-008 QUANTUM optimal-stopping exits
 - **Key:** `q_snell` (other docs and `deps` refer to it as @q_snell)
 - **Status:** todo | **Value:** M: could replace hand exits | **Effort:** 28 h | **Deps:** EDGE-015, EDGE-021 | **Program:** QUANTUM
 - **Purpose:** Approximate the optimal exit (Snell-envelope style) with a state-space on MFE/time and compare to the live rules.
-- **Plan:** (1) Discretize state (R, time) (2) Dynamic programming on replay (3) Out-of-sample value vs rule-based exit
-- **Accept:** Out-of-sample net above live exit in both halves or REJECTED
+- **Plan:** (1) Discretize state as (R reached, minutes in trade) (2) Solve the stopping problem by dynamic programming on the live replay trades (3) Evaluate out of sample against the live exit rule
+- **Accept:** Out-of-sample net above the live exit in both 2026 halves, or REJECTED row
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Discretize state (R, time)
+- **Next:** Write the state discretization in new:research/handoff/2026-12-09/q_snell/dp.py
 
 ### INV-009 QUANTUM transfer entropy lead-lag
 - **Key:** `q_transfer` (other docs and `deps` refer to it as @q_transfer)
 - **Status:** todo | **Value:** L: curiosity with a hard null | **Effort:** 14 h | **Deps:** EDGE-034 | **Program:** QUANTUM
 - **Purpose:** Measure directed information flow between NQ, ES and others.
-- **Plan:** (1) Binned returns (2) Transfer entropy with shuffled null (3) Compare to linear lead-lag
-- **Accept:** Significant flow beyond null or REJECTED
+- **Plan:** (1) Bin 1m returns of NQ and ES into 3 states (2) Compute transfer entropy in both directions against a shuffled null (3) Compare with the linear lead-lag from vector_leadlag
+- **Accept:** Directed flow beyond the 99th percentile of the shuffled null, or REJECTED; compared with linear lead-lag in one table
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Binned returns
+- **Next:** Write the transfer entropy function in new:research/handoff/2026-12-09/q_transfer/te.py
 
 ### INV-010 QUANTUM copula tail dependence between strategies
 - **Key:** `q_copula` (other docs and `deps` refer to it as @q_copula)
-- **Status:** todo | **Value:** M: complements R36 | **Effort:** 11 h | **Deps:** RISK-030 | **Program:** QUANTUM
+- **Status:** todo | **Value:** M: complements R36 | **Effort:** 11 h | **Deps:** RISK-029 | **Program:** QUANTUM
 - **Purpose:** Do LIT and ATLAS lose together in the tails?
-- **Plan:** (1) Empirical copula (2) Lower-tail dependence (3) Effect on portfolio MC
-- **Accept:** Tail dependence number with CI
+- **Plan:** (1) Build the empirical copula of daily P&L of LIT and ATLAS (2) Estimate lower-tail dependence at the 5% level with a bootstrap CI (3) Feed it to the portfolio Monte Carlo
+- **Accept:** Tail dependence coefficient with bootstrap CI; effect on the joint worst day in $ stated
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Empirical copula
+- **Next:** Get daily P&L from python tools/lit_losses.py live
 
 ### INV-011 QUANTUM Hurst/DFA multi-scale state
 - **Key:** `q_dfa` (other docs and `deps` refer to it as @q_dfa)
 - **Status:** todo | **Value:** L: low prior | **Effort:** 11 h | **Deps:** EDGE-055 | **Program:** QUANTUM
 - **Purpose:** Detrended fluctuation analysis as a state variable.
-- **Plan:** (1) DFA exponent on 5m returns by day (2) Stability (3) LIT outcome by exponent bucket
-- **Accept:** Ordering or REJECTED
+- **Plan:** (1) Compute the DFA exponent on 5m returns per day (2) Check stability across 2021-26 (3) Compare LIT outcome across exponent buckets
+- **Accept:** Net R ordered by exponent bucket in both 2026 halves with n >= 30 per bucket, or REJECTED
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: DFA exponent on 5m returns by day
+- **Next:** Write the DFA function with a test on white noise (exponent about 0.5) in new:research/kit/dfa.py
 
 ### INV-012 QUANTUM path entropy
 - **Key:** `q_entropy` (other docs and `deps` refer to it as @q_entropy)
 - **Status:** todo | **Value:** L: low prior | **Effort:** 8 h | **Deps:** SIM-001 | **Program:** QUANTUM
 - **Purpose:** Entropy of price path ordinal patterns as a complexity state.
-- **Plan:** (1) Permutation entropy (2) Compare with realized vol (3) Outcome by bucket
-- **Accept:** Beyond-vol information or REJECTED
+- **Plan:** (1) Compute permutation entropy (order 4) of 5m returns per day (2) Regress out realized volatility (3) Compare LIT outcomes across entropy buckets
+- **Accept:** Information beyond volatility: entropy bucket effect remains with a CI excluding 0 after controlling for volatility, or REJECTED
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Permutation entropy
+- **Next:** Write the permutation entropy function with a test on a sorted sequence (entropy 0)
 
 ### INV-013 QUANTUM Wasserstein distance for regime shift
 - **Key:** `q_wasserstein` (other docs and `deps` refer to it as @q_wasserstein)
-- **Status:** todo | **Value:** M: complements SENTINEL | **Effort:** 11 h | **Deps:** AI-048 | **Program:** QUANTUM
+- **Status:** todo | **Value:** M: complements SENTINEL | **Effort:** 11 h | **Deps:** AI-047 | **Program:** QUANTUM
 - **Purpose:** Distance between return distributions as a drift alarm.
-- **Plan:** (1) Rolling windows (2) Distance series (3) Compare with PSI
-- **Accept:** Alarm lead time vs placebo
+- **Plan:** (1) Compute the 1-D Wasserstein distance between rolling 20-day return distributions (2) Build the distance series (3) Compare the alarm lead time with the PSI of sent_features and with placebo dates
+- **Accept:** Lead time before the 5 largest volatility regime changes beats placebo dates (p < 0.05) or REJECTED
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Rolling windows
+- **Next:** Write the 1-D Wasserstein function (sorted quantile difference) with a test on two shifted normals
 
 ### INV-014 QUANTUM Kalman-filtered adaptive level
 - **Key:** `q_kalman` (other docs and `deps` refer to it as @q_kalman)
 - **Status:** todo | **Value:** L: replaces a heuristic with a model | **Effort:** 14 h | **Deps:** SIM-001 | **Program:** QUANTUM
 - **Purpose:** A filtered 'fair value' as a dynamic level for sweeps.
-- **Plan:** (1) State-space model (numpy) (2) Compare with VWAP and session boxes (3) Net R by distance
-- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason or REJECTED
+- **Plan:** (1) Fit a local-level state-space model in numpy to 5m closes (2) Treat the filtered value as a dynamic level and compare with VWAP and the session boxes (3) Measure net R by distance to the filtered level at sweeps
+- **Accept:** survivor rule met (net > 0 and PF >= 1.15 in all 4 periods, both placebos p < 0.05, deflated Sharpe >= 0.95 with the honest variant count) or a REJECTED row with the reason for a Kalman-level variant, or REJECTED; the filter has a unit test on a known state path
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: State-space model (numpy)
+- **Next:** Write the Kalman filter in new:research/kit/kalman.py with the known-path test
 
 ### INV-015 QUANTUM path signatures as features
 - **Key:** `q_signatures` (other docs and `deps` refer to it as @q_signatures)
 - **Status:** todo | **Value:** L: heavy, test first with kill criterion | **Effort:** 20 h | **Deps:** AI-005 | **Program:** QUANTUM
 - **Purpose:** Truncated path signatures of the last N minutes as model inputs.
-- **Plan:** (1) Compute depth-3 signatures (2) Purged CV (3) Compare with simple features
-- **Accept:** Beats simple features OOF by a CI-excluding margin or dropped
+- **Plan:** (1) Compute depth-3 path signatures of the last 30 minutes of 1m returns (2) Fit a model under purged CV (3) Compare with simple features (range, slope, volume)
+- **Accept:** Beats simple features out of fold by more than the bootstrap CI, or is dropped
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Compute depth-3 signatures
+- **Next:** Implement the depth-2 signature first in new:research/handoff/2026-12-09/q_signatures/sig.py
 
 ### INV-016 QUANTUM Bayesian optimization with honest counting
 - **Key:** `q_bayes_opt` (other docs and `deps` refer to it as @q_bayes_opt)
 - **Status:** todo | **Value:** L: search tool | **Effort:** 14 h | **Deps:** AI-018 | **Program:** QUANTUM
 - **Purpose:** Optimize LIT-like params with a global trial counter and sealed holdout.
-- **Plan:** (1) Gaussian-process optimizer (numpy) (2) Trial counter (3) Holdout
-- **Accept:** Run logged with trial count; verdict
+- **Plan:** (1) Write a Gaussian-process optimizer in numpy (2) Keep a global trial counter and a sealed holdout (see helix_holdout) (3) Optimize LIT-like parameters on 2026 Jan-Jun only
+- **Accept:** Run logged with the trial count; verdict computed with the deflated Sharpe using that count; holdout reads equal 1
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Gaussian-process optimizer (numpy)
+- **Next:** After helix_holdout, write the optimizer loop in new:research/handoff/2026-12-09/q_bayes_opt/gp.py
 
 ### INV-017 Liquidity radar display
 - **Key:** `inv_radar` (other docs and `deps` refer to it as @inv_radar)
 - **Status:** todo | **Value:** M: owner wants to see structure | **Effort:** 14 h | **Deps:** EDGE-026, GFX-059
 - **Purpose:** A radar of nearby levels by distance and strength around current price.
-- **Plan:** (1) Use TIDAL scores (2) Polar chart (3) Touch to inspect
-- **Accept:** Radar renders with fixture levels
+- **Plan:** (1) Use the TIDAL level scores to place nearby levels by distance and strength (2) Draw a polar chart on canvas (3) Tap a level to see its type, age and hit rate
+- **Accept:** Radar renders with fixture levels at 393x852; tapping a level opens its card; no number without as-of
 - **Evidence:** a screenshot at 393x852 and the test or perf result recorded in docs/omega/TEST_RESULTS.md
-- **Next:** Start: Use TIDAL scores
+- **Next:** After tidal_strength, export one day of levels to a JSON fixture
 
 ### INV-018 Sweep probability meter
 - **Key:** `inv_sweepmeter` (other docs and `deps` refer to it as @inv_sweepmeter)
 - **Status:** todo | **Value:** M: depends on calibration | **Effort:** 20 h | **Deps:** AI-036, EDGE-026
 - **Purpose:** A single meter: how likely price is to sweep a nearby level in the next hour (calibrated).
-- **Plan:** (1) Model on TIDAL features (2) ORACLE calibration (3) Hide if uncalibrated
-- **Accept:** Calibrated Brier skill > 0 or hidden
+- **Plan:** (1) Fit a model on TIDAL features for a sweep of a nearby level in the next hour (2) Calibrate the model output with oracle_cal and report ECE on 2026 H2 (3) Hide the meter when calibration fails
+- **Accept:** Brier skill score > 0 out of sample and ECE < 0.05, else the meter stays hidden
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Model on TIDAL features
+- **Next:** After oracle_cal, calibrate a baseline using distance to the nearest level only
 
 ### INV-019 Day-type compass
 - **Key:** `inv_daycompass` (other docs and `deps` refer to it as @inv_daycompass)
 - **Status:** todo | **Value:** M: context | **Effort:** 14 h | **Deps:** AI-020
 - **Purpose:** Trend / rotation / shock estimate by 10:30 with confidence.
-- **Plan:** (1) MORPHEUS labels (2) Intraday classifier (3) Display
-- **Accept:** Accuracy above persistence baseline
+- **Plan:** (1) Take the MORPHEUS labels (2) Train an intraday classifier using data until 10:30 ET (3) Show the estimate with its confidence
+- **Accept:** Accuracy above the persistence baseline (yesterday's class) by more than the CI on 2026; otherwise not displayed
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: MORPHEUS labels
+- **Next:** After morph_labels, compute the persistence baseline accuracy
 
 ### INV-020 Eval what-if slider
 - **Key:** `inv_whatif` (other docs and `deps` refer to it as @inv_whatif)
 - **Status:** todo | **Value:** M: owner understands trade-offs | **Effort:** 17 h | **Deps:** SIM-001
 - **Purpose:** Drag room_f, start date and costs and see pass odds (read only).
-- **Plan:** (1) research/kit/mc.py as backend (2) Precomputed grid JSON (3) UI
-- **Accept:** Slider matches mc.py on 10 points
+- **Plan:** (1) Use research/kit/mc.py as the backend and precompute a grid JSON over room_f, start month and cost (2) Build a read-only slider page (3) Show the pass odds with the simulation count
+- **Accept:** Slider output equals mc.py output on 10 random grid points to within 0.5 points
 - **Evidence:** research/kit/mc.py
-- **Next:** Start: research/kit/mc.py as backend
+- **Next:** Open research/kit/mc.py and list its input parameters
 
 ### INV-021 Counterfactual explorer
 - **Key:** `inv_counterfactual` (other docs and `deps` refer to it as @inv_counterfactual)
-- **Status:** todo | **Value:** M: learning tool | **Effort:** 20 h | **Deps:** GFX-026
+- **Status:** todo | **Value:** M: learning tool | **Effort:** 20 h | **Deps:** GFX-025
 - **Purpose:** Drag stop or target on a past trade and see the replayed result.
-- **Plan:** (1) Replay engine on 1m bars (2) Cost-in (3) UI (4) Offer a public-safe read-only mode for the owner
-- **Accept:** Result equals sim.simulate for the same inputs
+- **Plan:** (1) Replay a past trade on 1m bars with a changed stop or target using research/kit/sim.py (2) Charge 1 tick per fill and $1.90 per MNQ round turn on every replay (3) Offer a public-safe read-only mode
+- **Accept:** Result equals sim.simulate for the same inputs on 20 trades; changing nothing returns the actual R
 - **Evidence:** research/kit/sim.py
-- **Next:** Start: Replay engine on 1m bars
+- **Next:** Open research/kit/sim.py and read simulate()
 
 ### INV-022 Rule diff viewer
 - **Key:** `inv_rulediff` (other docs and `deps` refer to it as @inv_rulediff)
 - **Status:** todo | **Value:** H: strategy changes are rare and critical | **Effort:** 11 h | **Deps:** none
 - **Purpose:** Show differences between live_model versions with effect on replay.
-- **Plan:** (1) tools/model_versions.py hashes (2) Diff JSON (3) Replay both
-- **Accept:** Diff between two versions with $ effect
+- **Plan:** (1) Hash each version with tools/model_versions.py (2) Diff two live_model JSONs field by field (3) Replay both versions and show the $ effect
+- **Accept:** Diff between two real versions lists every changed field and the net $ difference over the same period
 - **Evidence:** tools/model_versions.py
-- **Next:** Start: tools/model_versions.py hashes
+- **Next:** Run python tools/model_versions.py
 
 ### INV-023 Evidence badges on every number
 - **Key:** `inv_badges` (other docs and `deps` refer to it as @inv_badges)
 - **Status:** todo | **Value:** H: trust | **Effort:** 11 h | **Deps:** GFX-011
 - **Purpose:** A small badge that says: live, replay, estimate, paper, and as-of.
-- **Plan:** (1) Badge spec (2) Apply to key tiles (3) Tests
-- **Accept:** Badges on all hero numbers
+- **Plan:** (1) Define five badges (live, replay, estimate, paper, as-of) in the kit (2) Apply them to the hero numbers on Titan, towers and Midas (3) Test that no hero number lacks a badge
+- **Accept:** 100% of hero numbers on the 3 pages carry a badge and an as-of (test)
 - **Evidence:** tools/web_public/olympus/asof.js
-- **Next:** Start: Badge spec
+- **Next:** Open tools/web_public/olympus/asof.js and read how as-of is drawn
 
 ### INV-024 Self-documenting backtest report card
 - **Key:** `inv_reportcard` (other docs and `deps` refer to it as @inv_reportcard)
-- **Status:** todo | **Value:** M: owner short-format | **Effort:** 14 h | **Deps:** AI-055
+- **Status:** todo | **Value:** M: owner short-format | **Effort:** 14 h | **Deps:** AI-054
 - **Purpose:** Every study auto-produces a one-page card in plain words.
-- **Plan:** (1) Template (2) From registry row (3) Link (4) Add a shareable image version with no account data
-- **Accept:** Cards generated for 10 rows
+- **Plan:** (1) Write a one-page template from a registry row (question, data, result, verdict in plain words) (2) Generate it for 10 rows (3) Add a shareable image version with no account data
+- **Accept:** Cards generated for 10 rows; each fits one phone screen and passes tools/site_privacy.py
 - **Evidence:** research/registry/experiments.jsonl
-- **Next:** Start: Template
+- **Next:** Open research/registry/experiments.jsonl and pick 10 rows
 
 ### INV-025 Natural-language query of the registry
 - **Key:** `inv_query` (other docs and `deps` refer to it as @inv_query)
 - **Status:** todo | **Value:** M: memory access | **Effort:** 11 h | **Deps:** SIM-002
 - **Purpose:** Ask 'what did we try on news?' and get rows.
-- **Plan:** (1) Keyword/BM25 first (no paid API) (2) Return rows (3) Phone UI
-- **Accept:** Top-3 correct for 20 test questions
+- **Plan:** (1) Build a keyword and BM25 index over registry rows (no paid API) (2) Return the top 3 rows (3) Show them in a phone page
+- **Accept:** Top 3 contains the right row for at least 18 of 20 test questions such as 'what did we try on news'
 - **Evidence:** research/registry/experiments.jsonl
-- **Next:** Start: Keyword/BM25 first (no paid API)
+- **Next:** Write the BM25 index in new:tools/omega/registry_search.py
 
-### INV-026 Strategy DNA fingerprint
-- **Key:** `inv_dna` (other docs and `deps` refer to it as @inv_dna)
-- **Status:** todo | **Value:** M: finds clones | **Effort:** 11 h | **Deps:** SIM-049
-- **Purpose:** A compact descriptor of a strategy's trade set (times, sides, hold, R distribution) to detect redundancy.
-- **Plan:** (1) Feature vector (2) Distance (3) Link to R39
-- **Accept:** Clones in the registry flagged
-- **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Feature vector
-
-### INV-027 Trade clustering
+### INV-026 Trade clustering
 - **Key:** `inv_tradecluster` (other docs and `deps` refer to it as @inv_tradecluster)
 - **Status:** todo | **Value:** M: discovery tool | **Effort:** 14 h | **Deps:** AI-005
 - **Purpose:** Cluster all trades by context and outcome to find hidden types.
-- **Plan:** (1) Features (2) k-means / HDBSCAN (3) Stability
-- **Accept:** Stable clusters with different outcomes or dropped
+- **Plan:** (1) Build a feature table per trade (time, level type, VIX band, stop size) (2) Cluster with k-means and HDBSCAN (3) Check stability across bootstraps
+- **Accept:** Clusters stable (adjusted Rand > 0.7 across bootstraps) and with different net R, or the idea is dropped
 - **Evidence:** a row in research/registry/experiments.jsonl plus the report file it names
-- **Next:** Start: Features
+- **Next:** Take the trade list from python tools/lit_losses.py live
 
-### INV-028 Edge half-life estimator
+### INV-027 Edge half-life estimator
 - **Key:** `inv_halflife` (other docs and `deps` refer to it as @inv_halflife)
 - **Status:** todo | **Value:** M: prior for decay | **Effort:** 8 h | **Deps:** AI-012
 - **Purpose:** From decay.py outputs estimate how long an edge lasts after discovery.
-- **Plan:** (1) Across registry survivors (2) Survival curve (3) Prior for new ones
-- **Accept:** Estimate with wide CI stated
+- **Plan:** (1) Take the discovery date and decay alarm date of each registry survivor (2) Fit a survival curve (3) Use it as the prior for new edges
+- **Accept:** Estimate with a wide CI stated; with fewer than 10 survivors the result is marked 'not estimable'
 - **Evidence:** research/kit/decay.py
-- **Next:** Start: Across registry survivors
+- **Next:** Open research/kit/decay.py and the registry survivors
 
-### INV-029 Market weather map
-- **Key:** `inv_weather` (other docs and `deps` refer to it as @inv_weather)
-- **Status:** todo | **Value:** L: delight | **Effort:** 11 h | **Deps:** GFX-005, INV-019
-- **Purpose:** Vol, trend, news as a weather metaphor panel (Immersive mode).
-- **Plan:** (1) Map signals to icons (2) Honest legend (3) Terminal fallback
-- **Accept:** Panel with legend
-- **Evidence:** a screenshot at 393x852 and the test or perf result recorded in docs/omega/TEST_RESULTS.md
-- **Next:** Start: Map signals to icons
-
-### INV-030 Replay to shareable clip
-- **Key:** `inv_video` (other docs and `deps` refer to it as @inv_video)
-- **Status:** todo | **Value:** L: sharing | **Effort:** 11 h | **Deps:** GFX-026
-- **Purpose:** Export a day's replay as a short video.
-- **Plan:** (1) Canvas capture (2) 10 s max (3) Private by default
-- **Accept:** Clip generated on a phone
-- **Evidence:** a screenshot at 393x852 and the test or perf result recorded in docs/omega/TEST_RESULTS.md
-- **Next:** Start: Canvas capture
-
-### INV-031 Voice morning brief
-- **Key:** `inv_voice` (other docs and `deps` refer to it as @inv_voice)
-- **Status:** todo | **Value:** L: delight | **Effort:** 8 h | **Deps:** none
-- **Purpose:** Spoken morning brief on the phone (Jarvis voice exists).
-- **Plan:** (1) tools/morning_brief.py text (2) Web speech API (3) Off by default
-- **Accept:** Brief spoken from text
-- **Evidence:** tools/morning_brief.py
-- **Next:** Start: tools/morning_brief.py text
-
-### INV-032 Eval purchase scheduler
+### INV-028 Eval purchase scheduler
 - **Key:** `inv_scheduler` (other docs and `deps` refer to it as @inv_scheduler)
-- **Status:** todo | **Value:** H: eval fees | **Effort:** 11 h | **Deps:** RISK-035
+- **Status:** todo | **Value:** H: eval fees | **Effort:** 11 h | **Deps:** RISK-034
 - **Purpose:** Suggest the best week to start an eval given edge health, calendar and rule recheck.
-- **Plan:** (1) Inputs: decay alarm, news calendar, fees (2) Rule (3) Owner card
-- **Accept:** Suggestion with reasons on a card
+- **Plan:** (1) Combine the decay alarm, the news calendar and the fees into a rule for the best start week (2) Read engine/buy_gate.py for the budget limits the suggestion must respect (3) Present as a Decide card
+- **Accept:** Suggestion card with reasons and the dollar cost; backtested start weeks beat random start weeks in the pass-rate simulation
 - **Evidence:** engine/buy_gate.py
-- **Next:** Start: Inputs: decay alarm, news calendar, fees
+- **Next:** Open engine/buy_gate.py
 
-### INV-033 Weekly research letter
+### INV-029 Weekly research letter
 - **Key:** `inv_letter` (other docs and `deps` refer to it as @inv_letter)
-- **Status:** todo | **Value:** M: owner updates | **Effort:** 8 h | **Deps:** AI-065
+- **Status:** todo | **Value:** M: owner updates | **Effort:** 8 h | **Deps:** AI-064
 - **Purpose:** A one-page letter every Sunday: progress, rejects, next week.
-- **Plan:** (1) From registry diff (2) Plain words (3) Phone
-- **Accept:** Letter for 4 weeks
+- **Plan:** (1) Generate a letter from the registry diff of the week (2) Use plain words and the short owner format (3) Send as a Sunday page
+- **Accept:** Letter generated for 4 consecutive Sundays; each at most one screen with numbers from the registry
 - **Evidence:** tools/weekly_review.py
-- **Next:** Start: From registry diff
+- **Next:** Run python tools/weekly_review.py
 
-### INV-034 Owner priority vote on ideas
-- **Key:** `inv_idea_votes` (other docs and `deps` refer to it as @inv_idea_votes)
-- **Status:** todo | **Value:** L: owner voice | **Effort:** 6 h | **Deps:** INV-006
-- **Purpose:** A two-button card so the owner can nudge priority.
-- **Plan:** (1) Decide card (2) Writes to the queue (3) No live effect
-- **Accept:** Votes change queue order
-- **Evidence:** tools/web_public/inbox/index.html
-- **Next:** Start: Decide card
-
-### INV-035 Experiment cost accountant
+### INV-030 Experiment cost accountant
 - **Key:** `inv_costacct` (other docs and `deps` refer to it as @inv_costacct)
 - **Status:** todo | **Value:** M: owner usage rule | **Effort:** 8 h | **Deps:** none
 - **Purpose:** Track compute and tokens per study to rank value for usage.
-- **Plan:** (1) Log per study (2) Cost per verdict (3) Weekly report
-- **Accept:** Cost report for 10 studies
+- **Plan:** (1) Log compute minutes and token use per study in a small table (2) Compute cost per verdict (3) Print a weekly report using tools/cost_alarm.py
+- **Accept:** Cost report for 10 studies with minutes and tokens; the most expensive one named
 - **Evidence:** tools/cost_alarm.py
-- **Next:** Start: Log per study
+- **Next:** Run python tools/cost_alarm.py
 
-### INV-036 Kalshi K8 conditions follow-up
+### INV-031 Kalshi K8 conditions follow-up
 - **Key:** `inv_kalshi` (other docs and `deps` refer to it as @inv_kalshi)
 - **Status:** in_progress | **Value:** L: separate program | **Effort:** 8 h | **Deps:** none
 - **Purpose:** Keep paper K8 under forward review; no live (no key on the PC).
-- **Plan:** (1) tools/kalshi_forward.py (2) Weekly (3) Compare to conditions study
-- **Accept:** Weekly forward line
+- **Plan:** (1) Run tools/kalshi_forward.py every week and append its line to the forward record (2) Compare with the conditions study (3) Keep K8 paper only (no key on the PC)
+- **Accept:** Weekly forward line for 4 weeks; no live order path exists (grep finds none)
 - **Evidence:** tools/kalshi_forward.py
-- **Next:** Read the weekly forward line.
+- **Next:** Run python tools/kalshi_forward.py
 
-### INV-037 Operations city view
+### INV-032 Operations city view
 - **Key:** `inv_healthcity` (other docs and `deps` refer to it as @inv_healthcity)
 - **Status:** todo | **Value:** L: delight | **Effort:** 14 h | **Deps:** GFX-058
 - **Purpose:** Citadel health as a small city: each building is a service with a status.
-- **Plan:** (1) Services list (2) Bind to freshness SLA (3) Reuse city engine
-- **Accept:** Health states visible
+- **Plan:** (1) List the services (bot, recorder, feed, site publish, alerts) (2) Bind each building to its freshness SLA in tools/web_public/olympus/sla.json (3) Reuse the city engine
+- **Accept:** Every service building shows live, aging or stale from its SLA; a seeded stale service turns red
 - **Evidence:** tools/web_public/olympus/sla.json
-- **Next:** Start: Services list
+- **Next:** Open tools/web_public/olympus/sla.json
 
-### INV-038 Garden of forking paths counter
+### INV-033 Garden of forking paths counter
 - **Key:** `inv_ncells` (other docs and `deps` refer to it as @inv_ncells)
-- **Status:** todo | **Value:** H: multiple testing made visible | **Effort:** 6 h | **Deps:** AI-056
+- **Status:** todo | **Value:** H: multiple testing made visible | **Effort:** 6 h | **Deps:** AI-055
 - **Purpose:** Show the global number of tests run next to every 'significant' claim.
-- **Plan:** (1) Registry n_variants (2) Badge (3) Honest text
-- **Accept:** Counter on every verdict card
+- **Plan:** (1) Read n_variants from the registry (2) Draw a badge 'N tests run' next to every significant claim (3) Write honest text for the badge
+- **Accept:** Counter appears on every verdict card and equals the registry count (test)
 - **Evidence:** research/registry/experiments.jsonl
-- **Next:** Start: Registry n_variants
+- **Next:** Open research/registry/experiments.jsonl and count rows with n_variants
 
-### INV-039 Verdict language standard
+### INV-034 Verdict language standard
 - **Key:** `inv_oracle_letters` (other docs and `deps` refer to it as @inv_oracle_letters)
 - **Status:** todo | **Value:** M: consistency | **Effort:** 4 h | **Deps:** SIM-002
 - **Purpose:** A fixed vocabulary: SURVIVOR, LEAD, REJECTED, NOT-YET, PAPER-SHADOW (as the registry already uses).
-- **Plan:** (1) Define meanings (2) Apply to docs (3) Tests
-- **Accept:** Glossary file and linter
+- **Plan:** (1) Define each verdict word (SURVIVOR, LEAD, REJECTED, NOT-YET, PAPER-SHADOW) with its numeric condition in research/registry/SCHEMA.md (2) Apply the words across docs/omega and the registry rows (3) Write a linter that fails on a verdict word not in the list
+- **Accept:** Glossary in SCHEMA.md; the linter fails a seeded 'WINNER' verdict and passes all 89 existing rows
 - **Evidence:** research/registry/SCHEMA.md
-- **Next:** Start: Define meanings
+- **Next:** Open research/registry/SCHEMA.md and add the verdict table
 
-### INV-040 Time machine view
+### INV-035 Time machine view
 - **Key:** `inv_timemachine` (other docs and `deps` refer to it as @inv_timemachine)
 - **Status:** todo | **Value:** L: audit trail | **Effort:** 14 h | **Deps:** SIM-002
 - **Purpose:** Reconstruct what the system and the numbers looked like at any past date from git, registry and the board.
-- **Plan:** (1) git history + registry rows (2) A single date page (3) Read only
-- **Accept:** Date page for 5 dates
+- **Plan:** (1) Reconstruct STATE, registry rows and board notes at a given date from git history (2) Render one date page, read only (3) Test with 5 dates
+- **Accept:** Date page for 5 dates shows the registry row count and STATE headline of that date, matching git
 - **Evidence:** research/registry/experiments.jsonl
-- **Next:** Start: git history + registry rows
+- **Next:** Run git log --format=%h\ %ad --date=short -- STATE.md | head
 
-### INV-041 Rule contribution waterfall
+### INV-036 Rule contribution waterfall
 - **Key:** `inv_waterfall` (other docs and `deps` refer to it as @inv_waterfall)
-- **Status:** todo | **Value:** M: explains the strategy | **Effort:** 8 h | **Deps:** SIM-023
+- **Status:** todo | **Value:** M: explains the strategy | **Effort:** 8 h | **Deps:** SIM-022
 - **Purpose:** A waterfall of how each LIT rule changes net $ (from ablation).
-- **Plan:** (1) Ablation output (2) Chart (3) Plain words
-- **Accept:** Chart for LIT
+- **Plan:** (1) Take the ablation output from tools/lit_ablation.py (2) Draw a waterfall of each rule's net $ contribution (3) Write one plain sentence per rule
+- **Accept:** Waterfall for LIT; contributions sum to the total net $ within 1%
 - **Evidence:** a screenshot at 393x852 and the test or perf result recorded in docs/omega/TEST_RESULTS.md
-- **Next:** Start: Ablation output
+- **Next:** Run python tools/lit_ablation.py --help
 
-### INV-042 Session handoff generator
+### INV-037 Session handoff generator
 - **Key:** `inv_handoff_gen` (other docs and `deps` refer to it as @inv_handoff_gen)
 - **Status:** todo | **Value:** H: every new session starts cold | **Effort:** 8 h | **Deps:** none
 - **Purpose:** Generate SESSION_HANDOFF content from STATE, registry and board.
-- **Plan:** (1) Parse STATE sections (2) Template (3) Check in tests
-- **Accept:** Generated file matches a manual one for a sample date
+- **Plan:** (1) Parse the STATE.md sections, registry diff and board notes (2) Fill the SESSION_HANDOFF template (3) Add a test that compares to a manual handoff for one date
+- **Accept:** Generated file matches a manual handoff for a sample date in all numeric fields
 - **Evidence:** docs/omega/SESSION_HANDOFF.md
-- **Next:** Start: Parse STATE sections
+- **Next:** Open docs/omega/SESSION_HANDOFF.md
 

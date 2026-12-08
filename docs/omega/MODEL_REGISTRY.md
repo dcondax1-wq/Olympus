@@ -13,16 +13,16 @@ A machine-readable registry (`research/registry/models.jsonl`, objective AI-030)
 |---|---|---|---|---|
 | LIT rule set | hand-written rules, parameters fitted on 2026 Jan-Jun | `engine/lit.py`, `live_model.json` (28 config versions hashed in `tools/model_versions.json`), `live_model_lit.json` (18) | in use (trades) | change protocol only |
 | ATLAS members | hand-written rules, fitted | `engine/second.py`, `second_model.json` | in use (trades) | change protocol only |
-| Eval / funded Monte Carlo | day-block bootstrap with MFFU rules | `research/kit/mc.py`, `engine/eval_mc.py` | in use (reports, purchase planning) | iid day blocks; path dependency study is objective SIM-048 |
+| Eval / funded Monte Carlo | day-block bootstrap with MFFU rules | `research/kit/mc.py`, `engine/eval_mc.py` | in use (reports, purchase planning) | iid day blocks; path dependency study is objective SIM-044 |
 | Bayesian edge tracker | normal-inverse-gamma posterior of net R per trade, P(edge > 0) | `research/kit/bayes.py`, `research/lab/edge_post.json`, `tests/test_bayes_edge.py` | in use (display) | calibration check is objective AI-037 |
 | Decay detector | SPRT / CUSUM on per-trade results, forward bands | `research/kit/decay.py`, `research/lab/decay.json` | in use (display) | no alarm yet for LIT (12-07) |
 | Edge health chip | green/amber state per strategy | `tools/edge_health.py`, `tools/web_public/edge.json` | in use (display) | to be replaced by calibrated wording |
-| Draw learner | learned draw-on-liquidity ranking | `engine/draw_learner.py`, `tools/train_draw_learner.py`, `data/draw_learner.json` | research / display | skill out of sample not yet measured (objective AI-077) |
+| Draw learner | learned draw-on-liquidity ranking | `engine/draw_learner.py`, `tools/train_draw_learner.py`, `data/draw_learner.json` | research / display | skill out of sample not yet measured (objective AI-073) |
 | Intermarket regime brain | walk-forward next-session regime | `research/intermarket-2026-12-02/RESULT.md` | rejected | 52% vs always-rotation 56% |
 | Context edge models | logistic P(win) filters, 12 rules | `research/edge-context-2026-12-02/` | rejected | Holm 1.0 on all |
 | Quant ML lane | logistic, gradient boosting, vote, meta-labels | `research/handoff/2026-12-07/quant/ml.md` | rejected | 0 of 5 pass |
 | Meta-labeling | skip-trade models | `tools/meta_label.py` | rejected on LIT and ATLAS (12-07) | revisit only with new features |
-| Ideamill | idea generator | `tools/ideamill.py` | research | 56,160 ideas, 0 pass (11-24); fold into HELIX or retire (objective AI-059) |
+| Ideamill | idea generator | `tools/ideamill.py` | research | 56,160 ideas, 0 pass (11-24); fold into HELIX or retire (objective AI-058) |
 | Market learner | weekly learning job | `engine/market_learn.py`, `tools/market_learn_weekly.py` | audit pending | does it predict anything? |
 | LIT learners | learning from live LIT trades | `engine/lit_learn.py`, `engine/live_learning.py`, `data/lit_learning.json` | audit pending | must be shown to have no effect on orders |
 | ZEUS review / learn | review modules | `engine/zeus_learn.py`, `engine/zeus_review.py` | audit pending | same |

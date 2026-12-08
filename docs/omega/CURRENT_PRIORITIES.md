@@ -22,11 +22,30 @@ Priorities are ordered by dollars at stake, then by what unblocks other work.
 | ~Dec 18 / Jan 5 | Possible Rapid EOD 50K buy (hold all 5 slots until then); multi-Rapid bot support must land first | docs/RAPID_EOD_SETUP.md; STATE "Next for Claude" |
 | Weekends | PC off by owner's choice (12-05); bring it up Sunday before 18:00 ET with UPDATE.bat then START_BOT.bat | docs/PC_OFF_PLAN.md |
 
-## C. Project Omega first wave (what the lead builds now)
+## C. Project Omega first wave (in progress tonight, landing about 05:00 ET)
 
-New home, NQ cockpit Titan, account towers, about ten art worlds (`tools/web_public/omega/art/`, see [VISUAL_ASSET_LIBRARY.md](VISUAL_ASSET_LIBRARY.md)) and atomic edge research (one hypothesis per study).
-Backlog ids to start with (resolve in [DEVELOPMENT_BACKLOG.md](DEVELOPMENT_BACKLOG.md)): GFX `ds_tokens`, `ds_contrast`, `ds_type`, `ds_materials`, `ds_modes`, `titan_data`, `titan_layout`, `tower_geom`, `tower_data`, `art_pipeline`, `devcenter`;
-EDGE `r10` sweep quality, `r20` structural failure exit, `r23` entry location with real fills, `r24` stop family, `r25` target family; SIM `sim_pbo`, `sim_bhfdr`, `sim_power`.
+Everything below is `in_progress` in the backlog with the page path as evidence; the lead flips each to `done` at landing where the file exists.
+Shared kit `tools/web_public/omega/kit.css` + `kit.js` and the 22 artworks in `tools/web_public/omega/art/` (see [VISUAL_ASSET_LIBRARY.md](VISUAL_ASSET_LIBRARY.md)) are **done** (merged from branch `omega`).
+
+| Screen | Page | Backlog key |
+|---|---|---|
+| New Immersive home | `tools/web_public/gate/index.html` | `world_home` |
+| Gateway | `omega/gateway.html` | `world_gateway` |
+| Development center | `omega/omega.html` | `devcenter` |
+| NQ cockpit Titan | `omega/titan.html` | `titan_layout` |
+| Account towers | `omega/capital.html` | `tower_geom` |
+| Wall of numbers | `omega/wall.html` | `world_wall` |
+| 3D brain | `omega/prometheus.html` | `world_prometheus` |
+| Order flow | `omega/poseidon.html` | `world_poseidon` |
+| Inventions | `omega/genesis.html` | `world_genesis` |
+| Learning loop | `omega/reactor.html` | `world_reactor` |
+| Money truth | `omega/midas.html` | `world_midas` |
+| Research | `omega/athena.html` | `world_athena` |
+| Equinox | `omega/equinox.html` | `world_equinox` |
+| Briefing | `omega/briefing.html` | `world_briefing` |
+
+Atomic edge research (sweep contribution, displacement, abstention, opportunity expiration) runs in `research/atomic/` on branch `night-omega-research`: backlog `atomic_sweep`, `atomic_displace`, `atomic_abstain`, `atomic_expire` (all `in_progress`).
+Next after landing: GFX `ds_contrast`, `ds_modes`, `titan_data`, `tower_data`, `art_audit`, `gfx_budget`; EDGE `r10` sweep quality, `r20` structural failure exit, `r23` entry location with real fills, `r24` stop family, `r25` target family; SIM `sim_pbo`, `sim_bhfdr`, `sim_power`.
 
 ## D. Research and data priorities (ranked)
 
@@ -34,7 +53,7 @@ EDGE `r10` sweep quality, `r20` structural failure exit, `r23` entry location wi
 2. **Tick days to 60+** (MICRO `tick_days`, `tick_side_qa`, `tick_history`): gates the whole order-flow program and the pre-registered 319-day test.
 3. **Look-ahead and point-in-time** (DATA `data_pit`, `data_bar_timestamps`; AI `ml_leakage`): protects every later result.
 4. **Exit and structure studies on LIT** (EDGE `r20`, `r28`, `r10`, `r14`): the 71%-never-+0.5R finding says exits are where the P&L leaks.
-5. **Decay watch and stop-buying trigger** (RISK `risk_stop_buying`, `risk_decay_playbook`; EDGE `atlas_decay_watch`): LIT slump is thin but unusual; ~14-20 more such trades are needed to call it.
+5. **Decay watch and stop-buying trigger** (RISK `risk_stop_buying`; EDGE `atlas_decay_watch`): LIT slump is thin but unusual; ~14-20 more such trades are needed to call it.
 6. **L2 recording started** (MICRO `l2_record`): books only exist going forward.
 
 ## E. Known reds and open items (from STATE.md, do not rediscover)

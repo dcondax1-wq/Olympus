@@ -658,7 +658,7 @@ The owner's list names 36 headings. Four are compound and are split so each hypo
   1. Does block bootstrap with 5-day blocks change pass rates materially?
   2. Does streak length predict the next trade?
   3. Does the weekly stop reduce or add path dependence?
-- **Backlog objectives:** SIM-048
+- **Backlog objectives:** SIM-044
 
 ## R35 Conditional recovery
 <a id="r35"></a>
@@ -675,7 +675,7 @@ The owner's list names 36 headings. Four are compound and are split so each hypo
   1. How does recovery behave after an MLL floor lock?
   2. Do payouts reset the clock?
   3. Is the recovery curve different for ATLAS vs LIT?
-- **Backlog objectives:** RISK-029
+- **Backlog objectives:** RISK-028
 
 ## R36 Complementarity
 <a id="r36"></a>
@@ -692,7 +692,7 @@ The owner's list names 36 headings. Four are compound and are split so each hypo
   1. Is correlation stable by half?
   2. Does ATLAS reduce LIT's worst weeks?
   3. Which candidate gives the largest marginal gain per added trade?
-- **Backlog objectives:** RISK-030
+- **Backlog objectives:** RISK-029
 
 ## R37 Execution deterioration
 <a id="r37"></a>
@@ -743,7 +743,7 @@ The owner's list names 36 headings. Four are compound and are split so each hypo
   1. What is the effective number of independent strategies?
   2. Is overlap in time or in direction?
   3. Which rejected ideas are redundant with LIT?
-- **Backlog objectives:** SIM-049
+- **Backlog objectives:** SIM-045
 
 ## R40 Unknown-state detection
 <a id="r40"></a>
@@ -781,17 +781,17 @@ Several Omega project names are also names of existing Olympus apps (Chronos, He
 | QUANTUM | INV | INV-007, INV-008, INV-009, INV-010, INV-011, INV-012, INV-013, INV-014, INV-015, INV-016 |
 | PROMETHEUS | AI | AI-029, AI-030, AI-031, AI-032, AI-033, AI-034, AI-035 |
 | ORACLE | AI | AI-036, AI-037, AI-038, AI-039, AI-040, AI-041 |
-| JANUS | AI | AI-042, AI-043, AI-044, AI-045, AI-046, AI-047 |
-| SENTINEL | AI | AI-048, AI-049, AI-050, AI-051, AI-052 |
-| NEMESIS | SIM | SIM-020, SIM-021, SIM-022, SIM-023, SIM-024, SIM-025 |
-| EVOLUTION | AI | AI-053, AI-054, AI-055, AI-056, AI-057, AI-058, AI-059 |
-| TRUTH | SIM | SIM-026, SIM-027, SIM-028, SIM-029, SIM-030, SIM-031 |
-| MULTIVERSE | SIM | SIM-013, SIM-014, SIM-015, SIM-016, SIM-017, SIM-018, SIM-019 |
-| ARENA | SIM | SIM-032, SIM-033, SIM-034, SIM-035, SIM-036, SIM-037 |
-| AUTOPSY | SIM | SIM-038, SIM-039, SIM-040, SIM-041, SIM-042 |
-| GHOST | SIM | SIM-043, SIM-044, SIM-045, SIM-046, SIM-047 |
+| JANUS | AI | AI-042, AI-043, AI-044, AI-045, AI-046 |
+| SENTINEL | AI | AI-047, AI-048, AI-049, AI-050, AI-051 |
+| NEMESIS | SIM | SIM-019, SIM-020, SIM-021, SIM-022, SIM-023, SIM-024 |
+| EVOLUTION | AI | AI-052, AI-053, AI-054, AI-055, AI-056, AI-057, AI-058 |
+| TRUTH | SIM | SIM-025, SIM-026, SIM-027, SIM-028, SIM-029 |
+| MULTIVERSE | SIM | SIM-013, SIM-014, SIM-015, SIM-016, SIM-017, SIM-018 |
+| ARENA | SIM | SIM-030, SIM-031, SIM-032, SIM-033, SIM-034, SIM-035 |
+| AUTOPSY | SIM | SIM-036, SIM-037, SIM-038, SIM-039 |
+| GHOST | SIM | SIM-040, SIM-041, SIM-042, SIM-043 |
 | AEGIS | RISK | RISK-001, RISK-002, RISK-003, RISK-004, RISK-005, RISK-006, RISK-007, RISK-008, RISK-009, RISK-010, RISK-011, RISK-012 |
 | MIDAS | RISK | RISK-013, RISK-014, RISK-015, RISK-016, RISK-017, RISK-018, RISK-019, RISK-020, RISK-021 |
-| ODYSSEY | RISK | RISK-022, RISK-023, RISK-024, RISK-025, RISK-026, RISK-027, RISK-028 |
-| CITADEL | DATA | DATA-029, DATA-030, DATA-031, DATA-032, DATA-033, DATA-034, DATA-035, DATA-036, DATA-037 |
+| ODYSSEY | RISK | RISK-022, RISK-023, RISK-024, RISK-025, RISK-026, RISK-027 |
+| CITADEL | DATA | DATA-026, DATA-027, DATA-028, DATA-029, DATA-030, DATA-031, DATA-032, DATA-033, DATA-034 |
 
