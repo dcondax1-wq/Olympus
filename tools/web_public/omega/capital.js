@@ -211,7 +211,7 @@ function stars() {
   const ctx = c.getContext('2d'); if (!ctx) return;
   const W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
   c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 0x7fffffff) / 0x7fffffff);
   for (let i = 0; i < 140; i++) { const x = rnd() * W, y = rnd() * H * 0.7, r = rnd() * 1.1 + 0.2; ctx.fillStyle = `rgba(${rnd() > 0.8 ? '241,193,75' : '230,220,255'},${(0.25 + rnd() * 0.6).toFixed(2)})`; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill(); }
 }
 
@@ -234,4 +234,4 @@ async function refresh() {
 stars(); addEventListener('resize', () => stars());
 renderAll();
 refresh();
-setInterval(() => { if (!document.hidden) refresh(); }, 180000);
+setInterval(() => { if (!document.hidden) refresh(); }, 180e3);

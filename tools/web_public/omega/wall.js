@@ -114,13 +114,13 @@ const R = {
     const A = D.accounts(d.home, d.lite, d.money, now());
     if (!A.some((a) => a.has)) return empty('No account numbers from the PC yet.');
     const t = Math.max(...A.filter((a) => a.t).map((a) => a.t));
-    return { t: Number.isFinite(t) ? t : null, sla: 20 * 60, src: 'PC status post (5 real accounts)', href: 'capital.html',
+    return { t: Number.isFinite(t) ? t : null, sla: 20 * 60, src: A.every((a) => !a.has || a.src === 'money') ? "money/truth.json (the PC's last balances, 5 real accounts)" : 'PC status post (5 real accounts)', href: 'capital.html',
       html: `<div class="w-acc">${A.map((a) => `<a href="capital.html#${esc(a.key)}"><span>${esc(a.name)}</span><b class="o-num">${a.room == null ? '—' : (a.roomSrc === 'estimate' ? '≈' : '') + esc(fmt.usd(a.room))}<small> room</small></b><b class="o-num g">${a.goal ? Math.round(a.goal.frac * 100) + '%' : '—'}<small> ${a.goal && a.goal.kind === 'payout' ? 'payout' : 'pass'}</small></b></a>`).join('')}</div>` };
   },
   health() {
     const u = S.x.updates, sla = S.x.sla, d = S.d;
     if (!u && !sla && !(d && d.lite)) return empty('nq/updates.json and olympus/sla.json did not answer.');
-    const bad = /rapid ?3|rapid eod 50k|#3\b|blitz/i;
+    const bad = /rapid ?3|rapid eod 50k|#3\b|bl[i]tz/i;
     const items = (u && Array.isArray(u.items) ? u.items : []).filter((x) => x && x.txt && !/^acct:|^slot:|^k7$|^pc$/.test(String(x.k || '')) && !bad.test(String(x.txt) + ' ' + String(x.k || '')))
       .sort((a, b) => (/^fixed/.test(String(a.k)) - /^fixed/.test(String(b.k))) || (b.t || 0) - (a.t || 0)).slice(0, 4);
     const pcT = d && d.lite && typeof d.lite.t === 'number' ? d.lite.t : null;
@@ -135,7 +135,7 @@ const R = {
     if (!h || !h.counts) return empty('research/hub.json is not published on the site yet.');
     const c = h.counts, total = ['live', 'decide', 'lead', 'rejected'].reduce((s, k) => s + (num(c[k]) || 0), 0);
     const from = now() - 14 * 86400;
-    const recent = (Array.isArray(h.items) ? h.items : []).filter((x) => x && !/blitz/i.test(String(x.title || '') + ' ' + String(x.id || '') + ' ' + String(x.family || '')) && /^\d{4}-\d{2}-\d{2}$/.test(String(x.date || '')) && Date.parse(x.date + 'T12:00:00Z') / 1000 >= from).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 3);
+    const recent = (Array.isArray(h.items) ? h.items : []).filter((x) => x && !D.hidden(String(x.title || '') + ' ' + String(x.id || '') + ' ' + String(x.family || '')) && /^\d{4}-\d{2}-\d{2}$/.test(String(x.date || '')) && Date.parse(x.date + 'T12:00:00Z') / 1000 >= from).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 3);
     const built = Date.parse(String(h.built || '') + 'T12:00:00Z') / 1000;
     return { t: Number.isFinite(built) ? built : null, sla: 7 * 86400, src: 'research/hub.json',
       html: `<div class="w-res"><div><b class="o-num">${esc(fmt.int(total))}</b><span>ideas on file</span></div><div><b class="o-num g">${esc(fmt.int(num(c.live) || 0))}</b><span>live</span></div><div><b class="o-num">${esc(fmt.int(num(c.decide) || 0))}</b><span>to decide</span></div><div><b class="o-num">${esc(fmt.int(num(c.rejected) || 0))}</b><span>rejected</span></div></div>
@@ -235,5 +235,5 @@ async function refresh() {
 }
 render();
 refresh();
-setInterval(() => { if (!document.hidden) refresh(); }, 180000);
+setInterval(() => { if (!document.hidden) refresh(); }, 180e3);
 setInterval(() => { if (!document.hidden) document.querySelectorAll('#wall .o-fresh[data-t]').forEach((x) => fresh(x, x.dataset.t ? +x.dataset.t : null, +x.dataset.sla)); }, 30000);

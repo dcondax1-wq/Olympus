@@ -38,14 +38,15 @@ function renderQuote() {
   }
   const useQ = q && (!lastEnd || q.t >= lastEnd);
   const p = useQ ? q.px : last[4];
-  el.className = 't-q-px o-num';
+  const tP = useQ ? q.t : lastEnd, old = n - tP > 12 * 3600;
+  el.className = 't-q-px o-num' + (old ? ' old' : '');
   const diff = useQ && last ? q.px - last[4] : null;
   el.innerHTML = esc(fmt.price(p)) + (diff != null && Math.abs(diff) >= 0.25 ? `<span class="chg ${diff > 0 ? 'up' : 'down'}" title="versus the last bar's close">${diff > 0 ? '+' : '−'}${esc(fmt.price(Math.abs(diff)))}</span>` : '');
   if (useQ) {
     $('qSrc').innerHTML = `Quote: <b>the PC's price at its ${esc(D.hmET(q.t, n))} report</b> (NinjaTrader)${diff != null && Math.abs(diff) >= 0.25 ? ' · change is versus the last bar' : ''}`;
     fresh($('qFresh'), q.t, QUOTE_FRESH, 'quote');
   } else {
-    $('qSrc').innerHTML = `Price: <b>the last bar's close</b> (${esc(bars.srcText)})${q ? ` · the PC's last quote ${esc(fmt.price(q.px))} at ${esc(D.hmET(q.t, n))} is older` : ''}`;
+    $('qSrc').innerHTML = `${old ? `<b class="t-old">OLD: ${esc(D.ageShort(n - lastEnd))} old, not the current price.</b> ` : ''}Price: <b>the last bar's close</b> (${esc(bars.srcText)})${q ? ` · the PC's last quote ${esc(fmt.price(q.px))} at ${esc(D.hmET(q.t, n))} is older` : ''}`;
     fresh($('qFresh'), lastEnd, BAR_FRESH, 'bar');
   }
   $('qBar').innerHTML = last ? `Last ${bars.tf / 60}-min bar <b>${esc(D.hmET(last[0], n).replace(' ET', ''))}–${esc(D.hmET(lastEnd, n))}</b> · close <b>${esc(fmt.price(last[4]))}</b> · ${esc(D.ageShort(n - lastEnd))} ago` : 'No chart bars in reach.';
@@ -186,7 +187,7 @@ function renderRisk() {
   if (!A.some((a) => a.has)) { el.innerHTML = '<div class="o-row"><div class="t">waiting for data: no account numbers from the PC yet</div></div>'; return; }
   el.innerHTML = A.map((a) => {
     const h = D.health(a), pct = a.roomFrac != null ? Math.round(a.roomFrac * 100) : null;
-    const meta = !a.has ? 'waiting for data' : `${a.stage === 'funded' ? 'Funded' : 'Eval'} · ${a.roomSrc === 'estimate' ? 'ESTIMATE' : a.roomSrc === 'pc' ? 'PC' : 'no room yet'}${a.t ? ' · ' + D.ageShort(now() - a.t) + (now() - a.t >= 90 ? ' ago' : '') : ''}`;
+    const meta = !a.has ? 'waiting for data' : `${a.stage === 'funded' ? 'Funded' : 'Eval'} · ${a.roomSrc === 'estimate' ? 'ESTIMATE' : a.roomSrc === 'pc' ? 'PC' : 'room: waiting for data'}${a.t ? ' · ' + D.ageShort(now() - a.t) + (now() - a.t >= 90 ? ' ago' : '') : ''}`;
     return `<a class="o-row t-risk-row" href="capital.html#${esc(a.key)}"><div class="t"><div>${esc(a.name)}</div><small>${esc(meta)}</small>
       <div class="t-meter ${h.k}" aria-hidden="true"><i style="width:${pct == null ? 0 : pct}%"></i></div></div>
       <div class="r"><b class="${a.room == null ? 'dim' : ''}">${a.room == null ? '—' : (a.roomSrc === 'estimate' ? '≈' : '') + esc(money(a.room))}</b><small>of ${esc(money(a.mll))} max loss</small></div></a>`;
@@ -242,8 +243,8 @@ async function refresh(first) {
 renderSession(); renderHud(); renderTf(); renderChart(false);
 refresh(true);
 setInterval(() => { if (!document.hidden) { renderSession(); renderHud(); renderQuote(); renderSources(); } }, 30000);
-setInterval(() => { if (!document.hidden) refresh(false); }, 180000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - S.at > 120000) refresh(false); });
+setInterval(() => { if (!document.hidden) refresh(false); }, 180e3);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - S.at > 120e3) refresh(false); });
 $('reset').onclick = () => S.chart && S.chart.reset();
 $('reset').innerHTML = '<span>Reset</span>';
 // the quote's own dossier: where each number comes from

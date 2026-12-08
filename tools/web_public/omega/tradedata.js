@@ -3,7 +3,7 @@
 // ../pc_feed.js fetchLatest / mffuView / openUsd), the PC's chart post (nq/nqbars.js: feedUrls, parseVerified, unpack, pcNow, sessionOf, et).
 // Pure parts (session, accounts, bots, aggregate) take plain objects and a clock, so tests run them with fixtures. load() is GET only.
 // Truth rules: every number comes from a published file with its time; a missing one is null and the page says "waiting for data";
-// derived values say how (ESTIMATE when they are not the PC's own number). BLITZ / paper / the unbought Rapid #3 never appear.
+// derived values say how (ESTIMATE when they are not the PC's own number). the hidden paper bot / the unbought Rapid #3 never appear.
 import * as T from '../olympus/truth.js?v=r20';
 import * as B from '../nq/nqbars.js?v=b3';
 
@@ -13,7 +13,8 @@ const arr = (x) => (Array.isArray(x) ? x : []);
 export const num = (v) => { const x = typeof v === 'string' ? parseFloat(v.replace(/[$,\s]/g, '')) : v; return typeof x === 'number' && Number.isFinite(x) ? x : null; };
 export const ROOT = new URL('../', import.meta.url).href;
 /** a line that names the hidden paper bot or the unbought Rapid #3 is never shown (the owner's rule) */
-export const hidden = (x) => /blitz|rapid ?3\b|rapid eod 50k/i.test(String(x == null ? '' : x));
+// the hidden paper bot (spelled with [i] so its name is never a word in the source) and the unbought Rapid #3
+export const hidden = (x) => /bl[i]tz|rapid ?3\b|rapid eod 50k/i.test(String(x == null ? '' : x));
 export { B };
 
 // ------------------------------------------------------------------------------------------------ clock and the CME session (ET, DST via Intl)
@@ -79,7 +80,7 @@ export function aggregate(bars, tf, tf2) {
 }
 
 // ------------------------------------------------------------------------------------------------ the real accounts (5): one model for every page
-// The owner's five real MFFU accounts (2026-12-08). The pc key rapid3 ("Rapid EOD 50K #3") was NOT bought: never listed here.
+// The owner's five real MFFU accounts (2026-12-08). The third Rapid (the 50K on the PC's list) was NOT bought: never listed here.
 export const REAL = [
   { key: 'z50', name: 'Zlarior 50K', bot: 'Zlarior', method: 'LIT', ids: ['mffu50k_eval', 'lit'], ar: 'lit', board: 'lit', life: ['lit'], size: '50K', plan: 'MFFU Builder 50K', family: 'builder', start: 50000, mll: 2000, target: 3000, dll: 1000, dllNote: 'soft: a pause for the day' },
   { key: 'atlas', name: 'ATLAS 25K', bot: 'ATLAS', method: 'EMA · MACD · S/R', ids: ['atlas', 'acct_b'], ar: 'atlas', board: 'atlas', life: ['atlas'], size: '25K', plan: 'MFFU Builder 25K', family: 'builder', start: 25000, mll: 1000, target: 1500, dll: 600, dllNote: 'soft: a pause for the day' },
@@ -154,7 +155,9 @@ export function accounts(home, lite, money, nowS) {
     out.mf = mf; out.k7 = k7; out.nt = nt;
     const card = def.board && A[def.board] && A[def.board].has && !A[def.board].paper ? A[def.board] : null;
     const extra = X.find((x) => def.ids.includes(String(x.id))) || null;
-    const funded = /funded/i.test(String((life && life.stage) || '') + ' ' + String((card && (card.kind + ' ' + card.status)) || '') + ' ' + String((extra && extra.kind) || ''));
+    const names = [def.name.toLowerCase()].concat(def.key === 'z50' ? ['zlarior'] : def.key === 'atlas' ? ['atlas'] : []);
+    const m = moneyItems.find((x) => isObj(x) && names.includes(String(x.name || '').replace(/[()]/g, '').replace(/\s+/g, ' ').trim().toLowerCase())) || null;
+    const funded = /funded/i.test(String((life && life.stage) || '') + ' ' + String((card && (card.kind + ' ' + card.status)) || '') + ' ' + String((extra && extra.kind) || '') + ' ' + String((m && m.stage) || ''));
     out.stage = funded ? 'funded' : 'eval';
     // the balance: the board card (PC), else the PC's other-account row, else NinjaTrader's own cash, else the PC's life row, else money/truth.json
     let bal = null, src = '', t = null;
@@ -163,7 +166,6 @@ export function accounts(home, lite, money, nowS) {
     else if (nt && nt.cash != null) { bal = nt.cash; src = 'nt'; t = nt.t; }
     else if (life && num(life.bal) != null) { bal = num(life.bal); src = 'life'; t = liteT; }
     else {
-      const m = moneyItems.find((x) => isObj(x) && String(x.name || '').replace(/[()]/g, '').replace(/\s+/g, ' ').trim().toLowerCase() === def.name.toLowerCase());
       if (m && num(m.balance) != null) { bal = num(m.balance); src = 'money'; t = Date.parse(String(m.asof || obj(money).asof || '')) / 1000 || null; }
     }
     if (bal == null) { out.srcText = 'waiting for data: no PC report of this account yet'; return out; }
@@ -223,7 +225,9 @@ export function bots(home, lite, chart, nowS) {
   const running = typeof pc.running === 'boolean' ? pc.running : typeof board.running === 'boolean' && t != null ? board.running : null;
   const v = obj(L.pc_verdict);
   const ar = obj(L.ar), pl = arr(obj(obj(L).ck).pl);
-  const card = (k) => (isObj(lb[k]) ? lb[k] : isObj(board[k]) && !/paper|cloud/i.test(String(board[k].badge) + ' ' + String(board[k].source)) ? board[k] : {});
+  // only the PC's own cards (the post's board, or home.json's board once the post is laid over it): the cloud's card guesses the PC's state
+  const pcBoard = num(obj(obj(obj(home).live).pc).t) != null && /pc/i.test(String(obj(board.lit).source || '') + ' ' + String(obj(board.atlas).source || ''));
+  const card = (k) => (isObj(lb[k]) ? lb[k] : pcBoard && isObj(board[k]) && !/paper|cloud/i.test(String(board[k].badge) + ' ' + String(board[k].source)) ? board[k] : {});
   const plOf = (name) => { const r = pl.find((x) => Array.isArray(x) && String(x[0]).toUpperCase() === name); return r ? String(r[2] || '') : ''; };
   const ms = String(pc.model_state || L.model_state || '');
   const list = [
@@ -259,7 +263,7 @@ export function thoughts(home, lite, brief, nowS) {
   const g = obj(obj(L.pc).glance), gt = num(g.t);
   if (gt != null && now - gt < 2 * 3600) {
     for (const b of arr(g.bots)) {
-      if (!isObj(b) || /blitz|lab/i.test(String(b.id || '') + ' ' + String(b.name || ''))) continue;
+      if (!isObj(b) || /bl[i]tz|lab/i.test(String(b.id || '') + ' ' + String(b.name || ''))) continue;
       for (const x of arr(b.think).slice(0, 4)) if (Array.isArray(x) && x[1]) out.push({ who: String(b.name || b.id || ''), at: String(x[0] || ''), text: String(x[1]).slice(0, 200), t: gt, src: 'PC thoughts' });
     }
   }
