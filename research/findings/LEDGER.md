@@ -83,3 +83,11 @@ WATCH (not actionable yet), REFUTED (checked, not real). Already-known ideas: re
 - 2026-12-07 09:30 ET finder round skipped: day landing (wsbrain + olymp3d + orbres) running in this session.
 - 2026-12-07 15:30 ET finder round skipped: 16:00 lag hotfix + 17:05 ASCENSION landing running in this session (hourly health watch stayed on: no [bad] line).
 - 2026-12-07 18:30 ET finder round skipped: ART phase 2 landing in flight (pc b5cb8432d pushed 17:40, publish waits for the 6/day cap reset at 19:01 ET).
+- 2026-12-07 21:30 ET finder (light; right after the owner's "fix all the health check shit without me"): (a) PC fresh, 6 armed, no trade since Dec 4,
+  keep-alive ON trades Dec 10 15:30-16:00 ET; ATLAS $483 to the first payout. (c) truth_check 4 false/real warns -> 0 (pc 0c5c4d35f:
+  lite post read only 2 of 6 accounts; live.eval paper twin by design; trades judged by fill days; fleet plan monthly; keep-alive
+  covered clocks = info). (d) smoke 11/11, watch 64/64, datafeed 42/42, pull_robust 33/33. NEW: (1) the nightly learning task
+  failed silently 10 nights (build_research_hub KeyError usd_month + one ntfy 429 on the PC ask) -> fixed + data_pull retries
+  30/90/240 s + the trigger now reports SHIPPED / NOT SHIPPED to the lead session (step 9). (2) Rapid 50K #3 slot: armed + keep-alive
+  ON but NinjaTrader shows no account behind it (6017 is an old October account, unmapped); refuted "nothing at risk": if the owner
+  bought it, NinjaTrader can't see it (last day Dec 10) -> asked the owner; keep-alive will push "place 1 MNQ by hand" on Dec 9.

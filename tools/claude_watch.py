@@ -447,7 +447,8 @@ def items(F: dict) -> list:
     es = _l(part("k7", "the 7-day clocks", _empty_slots, F))
     if es:
         cur.append(_it("info", "slot:empty", ", ".join(str(r.get("nm") or r["id"]) for r in es) +
-                       ": no account on NinjaTrader behind this slot (empty slot, never traded): nothing at risk", now))
+                       ": NinjaTrader shows no account behind this slot (never traded). Nothing can trade there; if you bought it, "
+                       "NinjaTrader can't see it (Connections: reconnect MFFU)", now))
     covered = [TC.ACCTS[k]["name"] for k in T if k in TC.ACCTS] + [it["txt"].split(":")[0] for it in cur if it["k"].startswith("acct:")]
     cur += _l(part("feed:", "the site checks", _feed_items, F, now, covered))
     on = _l(_d(F.get("board")).get("open_notes"))

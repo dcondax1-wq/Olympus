@@ -223,7 +223,8 @@ def feed_checks(site: str, now: float, feed_file: str | None = None) -> dict:
     ntl = _l(_d(_d(L).get("nt")).get("a"))
     for k, spec in ACCTS.items():
         if k in T and T[k].get("src") == "life" and ntl and not any(isinstance(r, list) and len(r) > 1 and r[1] in spec["pc"] for r in ntl):
-            flag("info", "PC status post", f"{spec['name']}: no account on NinjaTrader behind this slot (empty slot, never traded): nothing at risk")
+            flag("info", "PC status post", f"{spec['name']}: NinjaTrader shows no account behind this slot (never traded): nothing can trade there; "
+                 "if it was bought, NinjaTrader can't see it")
         if k not in T:
             st = str(_d(planned.get(spec["biz"])).get("status") or "")
             flag("info" if st in ("buying", "planned") else "warn", "PC status post",

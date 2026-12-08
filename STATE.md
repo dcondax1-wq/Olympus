@@ -32,7 +32,8 @@ Updated 2026-11-16 ~04:00 ET (night teams A-E + W1 + W2 merged, shipped beaafb7;
   from the lite PC post (now NinjaTrader nt rows / life), Rapid #3 is the 50K; the home.json live.eval paper twin is by design
   (info); trades.json judged by "every PC fill day is in it"; fleet plan monthly (freshness.SLA); a keep-alive-covered 7-day
   clock is info (red if keep-alive off at <= 1 day, missed its day, or MFFU's last day); the Rapid 50K #3 slot has NO NinjaTrader
-  account (6017 is an old October account, no cash row): "empty slot, nothing at risk" info line.
+  account (6017 is an old October account, no cash row): one honest info line (owner asked 21:35 ET whether he bought it: if yes, NinjaTrader can't see it, last day Dec 10; keep-alive
+  ON for it will fail and push "place 1 MNQ by hand" on Dec 9).
 - Nightly learning (20:47 ET) never shipped since 11-28: build_research_hub KeyError usd_month (fixed) + one ntfy 429 on the ask
   (data_pull now retries 30/90/240 s). PC data pulled 21:20 ET: bars to 12-08, edge.json live (LIT AMBER, ATLAS GREEN); trades
   complete (no fill since Dec 4). Keep-alive trades 1 micro Dec 10 15:30-16:00 ET on all 5 real accounts unless a bot trades first.
