@@ -1610,5 +1610,328 @@
    "verdict": "INCONCLUSIVE",
    "effect_text": "2021-25 +0.06 R/trade over placebo (p 0.260) n=511; 2026H1 +0.67 R/trade over placebo (p 0.012) n=80; 2026H2 +0.47 R/trade over placebo (p 0.122) n=50"
   }
- ]
+ ],
+ "round2": {
+  "built": "2026-12-08T03:45:37Z",
+  "configs_tried": 553,
+  "n_tests": 22,
+  "n_tests_all_rounds": 158,
+  "rows": [
+   {
+    "id": "NEMESIS.LIT",
+    "component": "LIT stress test (costs, late entries, missed fills, parameter neighbourhood)",
+    "verdict": "ROBUST-2026",
+    "base_net_usd": {
+     "2021-25": -664.0,
+     "2026H1": 33666.0,
+     "2026H2": 8454.0
+    },
+    "slip2_net_usd": {
+     "2021-25": -8378.0,
+     "2026H1": 32726.0,
+     "2026H2": 8086.0
+    },
+    "cloud_share_profitable": {
+     "2021-25": 0.085,
+     "2026H1": 1.0,
+     "2026H2": 0.955
+    },
+    "pbo_cloud": {
+     "2026": 0.314,
+     "all": 0.708
+    },
+    "dsr_2026": 0.9054
+   },
+   {
+    "id": "NEMESIS.ATLAS",
+    "component": "ATLAS stress test (costs, late entries, missed fills, parameter neighbourhood)",
+    "verdict": "ROBUST-2026",
+    "base_net_usd": {
+     "2021-25": 10364.0,
+     "2026H1": 18362.0,
+     "2026H2": 10648.0
+    },
+    "slip2_net_usd": {
+     "2021-25": 1166.0,
+     "2026H1": 17738.0,
+     "2026H2": 10310.0
+    },
+    "cloud_share_profitable": {
+     "2021-25": 0.99,
+     "2026H1": 1.0,
+     "2026H2": 1.0
+    },
+    "pbo_cloud": {
+     "2026": 0.386,
+     "all": 0.401
+    },
+    "dsr_2026": 0.9993
+   },
+   {
+    "id": "MORPHEUS.LIT.hmm s1 vs rest",
+    "component": "LIT by regime: hmm s1 vs rest",
+    "verdict": "INCONCLUSIVE",
+    "2021-25": {
+     "n_in": 102,
+     "n_out": 409,
+     "usd_per_trade": 123.0,
+     "lo": -3.0,
+     "hi": 268.0,
+     "p": 0.062,
+     "q_all": 0.3982
+    },
+    "2026H1": {
+     "n_in": 18,
+     "n_out": 62,
+     "usd_per_trade": -86.0,
+     "lo": -614.0,
+     "hi": 528.0,
+     "p": 0.724,
+     "q_all": 0.9204
+    },
+    "2026H2": {
+     "n_in": 13,
+     "n_out": 37,
+     "usd_per_trade": -217.0,
+     "lo": -524.0,
+     "hi": 71.0,
+     "p": 0.1502,
+     "q_all": 0.5003
+    }
+   },
+   {
+    "id": "MORPHEUS.LIT.trend strong vs weak",
+    "component": "LIT by regime: trend strong vs weak",
+    "verdict": "INCONCLUSIVE",
+    "2021-25": {
+     "n_in": 102,
+     "n_out": 123,
+     "usd_per_trade": 37.0,
+     "lo": -151.0,
+     "hi": 230.0,
+     "p": 0.701,
+     "q_all": 0.9204
+    },
+    "2026H1": {
+     "n_in": 29,
+     "n_out": 9,
+     "usd_per_trade": 168.0,
+     "lo": -539.0,
+     "hi": 965.0,
+     "p": null,
+     "q_all": null
+    },
+    "2026H2": {
+     "n_in": 12,
+     "n_out": 12,
+     "usd_per_trade": 69.0,
+     "lo": -353.0,
+     "hi": 483.0,
+     "p": 0.776,
+     "q_all": 0.9231
+    }
+   },
+   {
+    "id": "MORPHEUS.LIT.vol hi vs lo",
+    "component": "LIT by regime: vol hi vs lo",
+    "verdict": "INCONCLUSIVE",
+    "2021-25": {
+     "n_in": 179,
+     "n_out": 180,
+     "usd_per_trade": 134.0,
+     "lo": -11.0,
+     "hi": 278.0,
+     "p": 0.074,
+     "q_all": 0.4261
+    },
+    "2026H1": {
+     "n_in": 46,
+     "n_out": 8,
+     "usd_per_trade": -530.0,
+     "lo": -4306.0,
+     "hi": 975.0,
+     "p": null,
+     "q_all": null
+    },
+    "2026H2": {
+     "n_in": 25,
+     "n_out": 16,
+     "usd_per_trade": -455.0,
+     "lo": -1129.0,
+     "hi": -9.0,
+     "p": 0.0481,
+     "q_all": 0.3619
+    }
+   },
+   {
+    "id": "MORPHEUS.ATLAS.hmm s1 vs rest",
+    "component": "ATLAS by regime: hmm s1 vs rest",
+    "verdict": "INCONCLUSIVE",
+    "2021-25": {
+     "n_in": 199,
+     "n_out": 800,
+     "usd_per_trade": 6.0,
+     "lo": -55.0,
+     "hi": 69.0,
+     "p": 0.844,
+     "q_all": 0.9525
+    },
+    "2026H1": {
+     "n_in": 26,
+     "n_out": 78,
+     "usd_per_trade": 118.0,
+     "lo": -135.0,
+     "hi": 404.0,
+     "p": 0.41,
+     "q_all": 0.7431
+    },
+    "2026H2": {
+     "n_in": 26,
+     "n_out": 42,
+     "usd_per_trade": 109.0,
+     "lo": -154.0,
+     "hi": 378.0,
+     "p": 0.409,
+     "q_all": 0.7431
+    }
+   },
+   {
+    "id": "MORPHEUS.ATLAS.trend strong vs weak",
+    "component": "ATLAS by regime: trend strong vs weak",
+    "verdict": "INCONCLUSIVE",
+    "2021-25": {
+     "n_in": 187,
+     "n_out": 241,
+     "usd_per_trade": 95.0,
+     "lo": 4.0,
+     "hi": 187.0,
+     "p": 0.04,
+     "q_all": 0.316
+    },
+    "2026H1": {
+     "n_in": 33,
+     "n_out": 16,
+     "usd_per_trade": 64.0,
+     "lo": -425.0,
+     "hi": 394.0,
+     "p": 0.7049,
+     "q_all": 0.9204
+    },
+    "2026H2": {
+     "n_in": 24,
+     "n_out": 12,
+     "usd_per_trade": -165.0,
+     "lo": -657.0,
+     "hi": 175.0,
+     "p": 0.4034,
+     "q_all": 0.7431
+    }
+   },
+   {
+    "id": "MORPHEUS.ATLAS.vol hi vs lo",
+    "component": "ATLAS by regime: vol hi vs lo",
+    "verdict": "INCONCLUSIVE",
+    "2021-25": {
+     "n_in": 338,
+     "n_out": 337,
+     "usd_per_trade": 50.0,
+     "lo": -19.0,
+     "hi": 118.0,
+     "p": 0.152,
+     "q_all": 0.5003
+    },
+    "2026H1": {
+     "n_in": 65,
+     "n_out": 8,
+     "usd_per_trade": 291.0,
+     "lo": 20.0,
+     "hi": 476.0,
+     "p": null,
+     "q_all": null
+    },
+    "2026H2": {
+     "n_in": 42,
+     "n_out": 15,
+     "usd_per_trade": 217.0,
+     "lo": 49.0,
+     "hi": 356.0,
+     "p": 0.0185,
+     "q_all": 0.2432
+    }
+   },
+   {
+    "id": "ORACLE",
+    "component": "Calibrated P(target before stop) for LIT setups",
+    "verdict": "INCONCLUSIVE",
+    "features": [
+     "pre0930"
+    ],
+    "eval": {
+     "2026H1": {
+      "n": 114,
+      "base_rate": 0.202,
+      "brier_model": 0.1592,
+      "brier_base": 0.161,
+      "brier_skill": 0.0116,
+      "logloss_model": 0.4927,
+      "logloss_base": 0.5028,
+      "logloss_gain": {
+       "effect": 0.0101,
+       "lo": 0.0008,
+       "hi": 0.021,
+       "p": 0.031
+      },
+      "top_half_minus_bottom_R": {
+       "effect": 1.4246,
+       "lo": 0.9456,
+       "hi": 2.0055,
+       "p": null
+      }
+     },
+     "2026H2": {
+      "n": 66,
+      "base_rate": 0.212,
+      "brier_model": 0.1701,
+      "brier_base": 0.1672,
+      "brier_skill": -0.0173,
+      "logloss_model": 0.5933,
+      "logloss_base": 0.5171,
+      "logloss_gain": {
+       "effect": -0.0763,
+       "lo": -0.2773,
+       "hi": 0.0231,
+       "p": 0.699
+      },
+      "top_half_minus_bottom_R": {
+       "effect": 0.6173,
+       "lo": -0.5218,
+       "hi": 1.5845,
+       "p": null
+      }
+     },
+     "2021-25": {
+      "n": 585,
+      "base_rate": 0.162,
+      "brier_model": 0.1373,
+      "brier_base": 0.1376,
+      "brier_skill": 0.0023,
+      "logloss_model": 0.4931,
+      "logloss_base": 0.4487,
+      "logloss_gain": {
+       "effect": -0.0444,
+       "lo": -0.1009,
+       "hi": 0.0051,
+       "p": 0.086
+      },
+      "top_half_minus_bottom_R": {
+       "effect": 0.6106,
+       "lo": 0.3331,
+       "hi": 0.8915,
+       "p": 0.0005
+      }
+     }
+    }
+   }
+  ]
+ }
 }

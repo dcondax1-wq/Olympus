@@ -187,8 +187,93 @@ def main():
     v = A.verdict({A.DISC: {"effect": 0.5, "lo": -0.4, "hi": 1.4, "p": 0.3, "q_bh": 0.9},
                    A.CHECK: {"effect": -0.6, "lo": -1.5, "hi": 0.3, "p": 0.2, "q_bh": 0.9}}, 0.05)
     check(v == "INCONCLUSIVE", "verdict: wide CIs = INCONCLUSIVE")
+    round2()
     print(f"\n{'FAILED ' + str(len(FAILS)) if FAILS else 'ALL OK'}")
     return 1 if FAILS else 0
+
+
+def round2():
+    """Round 2 (NEMESIS / MORPHEUS / ORACLE): metrics, missed fills, CSCV PBO, the ATLAS replay walk, the HMM forward filter
+    (no look-ahead), regime labels past-only, transitions, logistic + Brier."""
+    from atomic import morpheus as MO
+    from atomic import nemesis as NE
+    from atomic import oracle as OR
+    m = NE.metrics(["d1", "d2", "d3", "d4"], [100.0, -50.0, -50.0, 200.0], 10)
+    check(m["net_usd"] == 200 and m["pf"] == 3.0 and m["max_dd_usd"] == -100 and m["per_month_usd"] == 420 and m["trades_wk"] == 2.0,
+          "metrics: net, PF, max drawdown, $/month (21 sessions), trades/week (5 sessions)")
+    T = [{"day": f"2026-0{1 + i % 6}-{10 + i % 15}", "usd": float(u)} for i, u in enumerate(np.random.default_rng(1).normal(50, 300, 120))]
+    ns = {"2021-25": 1, "2026H1": 120, "2026H2": 1}
+    a = NE.missed_fills(T, "usd", ns, 0.2, n_runs=50)
+    b = NE.missed_fills(T, "usd", ns, 0.2, n_runs=50)
+    z = NE.missed_fills(T, "usd", ns, 0.0, n_runs=5)
+    net = round(sum(t["usd"] for t in T))
+    check(a == b and z["2026H1"]["net_usd"] == [net, net, net] and 86 <= a["2026H1"]["n"][1] <= 106,
+          "missed fills: seeded (same seed = same answer), 0% = base, 20% drops about a fifth")
+    rng = np.random.default_rng(3)
+    noise = rng.normal(0, 1, (640, 20))
+    pn = NE.pbo_cscv(noise, 8)["pbo"]
+    good = noise.copy()
+    good[:, 0] += 0.4
+    pg = NE.pbo_cscv(good, 8)["pbo"]
+    check(0.2 <= pn <= 0.8 and pg <= 0.05, f"CSCV PBO: pure noise ~0.5 ({pn}), one real edge ~0 ({pg})")
+    # ATLAS replay walk on a 09:30-09:55 day: long at 100, stop 90, target 120
+    t1 = int(pd.Timestamp("2026-01-05 09:30", tz=A.ET).timestamp()) + 300 * np.arange(6)
+    Bw = A.Bars.from_arrays(t1, [100, 101, 102, 103, 104, 104], [101, 105, 121, 104, 105, 105], [99, 100, 101, 102, 103, 103],
+                            [101, 102, 103, 104, 104, 104])
+    r = NE.walk(Bw, 0, 100.0, 90.0, 120.0, 1, 10.0, {"be_r": None, "tc": None}, True)
+    check(r[2] == "TARGET" and abs(r[0] - 20.0) < 1e-9, "replay walk: target at the limit price")
+    Bs = A.Bars.from_arrays(t1, [100, 100, 95, 95, 95, 95], [101, 121, 96, 96, 96, 96], [99, 89, 94, 94, 94, 94], [100, 99, 95, 95, 95, 95])
+    r = NE.walk(Bs, 0, 100.0, 90.0, 120.0, 1, 10.0, {"be_r": None, "tc": None}, True)
+    check(r[2] == "STOP" and abs(r[0] - (-10.25)) < 1e-9, "replay walk: stop and target in one bar = the stop first, 1 tick slippage")
+    Bb = A.Bars.from_arrays(t1, [100, 104, 109, 105, 100, 100], [101, 111, 110, 106, 101, 101], [99, 103, 104, 100, 99, 99],
+                            [104, 109, 105, 101, 100, 100])
+    r = NE.walk(Bb, 0, 100.0, 90.0, 120.0, 1, 10.0, {"be_r": 1.0, "beo": 1.25, "tc": None}, True)
+    check(r[2] == "BE" and abs(r[0] - 1.0) < 1e-9, "replay walk: breakeven at 1R moves the stop to entry + 1.25 (exit - 1 tick)")
+    rd = NE.walk(Bw, 5, 100.0, 90.0, 120.0, 1, 10.0, {"be_r": None, "tc": None}, True)
+    check(rd[2] == "FLAT", "replay walk: still open at the flat bar = out at its close")
+    # HMM: two persistent states are recovered; the forecast for day t uses days < t only
+    st, s_ = [], 0
+    for _ in range(400):
+        s_ = s_ if rng.random() < 0.93 else 1 - s_
+        st.append(s_)
+    st = np.array(st)
+    X = np.column_stack([rng.normal(np.where(st == 1, 3.0, 0.0), 1.0), rng.normal(0, 1, 400)])
+    H = MO.hmm_fit(X[:300], 2, n_init=4)
+    check(H["mu"][0, 0] < 1.0 < 2.0 < H["mu"][1, 0] and H["A"][0, 0] > 0.8 and H["A"][1, 1] > 0.8, "HMM finds the calm and the wild state")
+    f1 = MO.hmm_forecast(X, H)
+    X2 = X.copy()
+    X2[250:] = rng.normal(0, 5, X2[250:].shape)
+    f2 = MO.hmm_forecast(X2, H)
+    check(np.allclose(f1[:251], f2[:251]) and not np.allclose(f1[251:], f2[251:]), "HMM forecast for day t ignores day t and later")
+    acc = (f1[1:].argmax(1) == st[1:]).mean()
+    check(acc > 0.8, f"HMM one-step forecast tracks the true state ({acc:.0%})")
+    tr = MO.transitions(np.array([0, 0, 1, 1, 1, -1, 2, 2]), 3)
+    check(tr["stay"] == 0.8 and tr["mean_run_days"] == 2.33 and tr["matrix"][0] == [0.5, 0.5, 0.0], "transition matrix and run length")
+    # regime features are past-only: scrambling the future leaves earlier days unchanged
+    t0 = int(pd.Timestamp("2026-01-04 18:00", tz=A.ET).timestamp())
+    t, o, h, l, c = walk(288 * 120, 9, t0=t0)
+    B1 = A.Bars.from_arrays(t, o, h, l, c)
+    c2, h2, l2 = c.copy(), h.copy(), l.copy()
+    cut = 288 * 100
+    c2[cut:] += 300.0
+    h2[cut:] += 300.0
+    l2[cut:] += 300.0
+    B2 = A.Bars.from_arrays(t, o, h2, l2, c2)
+    D1, D2 = MO.daily_table(B1), MO.daily_table(B2)
+    k = int(B1.day_of[cut]) - 1
+    check(np.allclose(np.nan_to_num(D1["er_pct"][:k + 1], nan=-1), np.nan_to_num(D2["er_pct"][:k + 1], nan=-1))
+          and np.allclose(np.nan_to_num(D1["vol_pct"][:k + 1], nan=-1), np.nan_to_num(D2["vol_pct"][:k + 1], nan=-1))
+          and np.isfinite(D1["er_pct"][k]), "regime buckets (vol pct, trend pct) for a day use earlier days only")
+    # logistic + scores
+    x = rng.normal(0, 1, 3000)
+    y = (rng.random(3000) < 1 / (1 + np.exp(-(2 * x - 1)))).astype(float)
+    w = OR.logit_fit(x[:, None], y)
+    check(1.7 < w[1] < 2.3 and -1.3 < w[0] < -0.7, f"logistic regression recovers the slope ({w[1]:.2f}) and intercept")
+    pb = np.full(3000, y.mean())
+    rel = OR.reliability(y, OR.logit_pred(w, x[:, None]))
+    check(abs(OR.brier(y, pb) - y.mean() * (1 - y.mean())) < 1e-9 and OR.logloss(y, OR.logit_pred(w, x[:, None])) < OR.logloss(y, pb)
+          and sum(b_["n"] for b_ in rel) == 3000 and all(abs(b_["pred"] - b_["obs"]) < 0.06 for b_ in rel),
+          "Brier of the base rate = p(1-p); a real signal beats it; the reliability table is calibrated")
 
 
 if __name__ == "__main__":
