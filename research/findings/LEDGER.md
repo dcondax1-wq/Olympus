@@ -102,3 +102,4 @@ WATCH (not actionable yet), REFUTED (checked, not real). Already-known ideas: re
   Hephaestus title + Go to pushed off-screen by the nav row -> row wraps (44/44); hub asked for jarvis.json of pillars/brain/warroom/
   kalshi (4 x 404 per open) -> skipped; Atlas Go to on the screen edge -> 12 px gutter; Board 2 px sideways scroll -> chip wraps.
   Lesson: "fails on the base too" is not "fine" - a red suite on the base hid 2 phone-blocking bugs for days.
+- 2026-12-08 14:30 UTC finder round SKIPPED: the Renaissance landing (tests -> pc -> publish) was running in this session.

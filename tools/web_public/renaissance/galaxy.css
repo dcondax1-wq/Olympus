@@ -86,3 +86,13 @@ svg.candles { width: 100%; height: 230px; }
   .gx-hero { margin-left: calc((100% - 100vw) / 2); margin-right: calc((100% - 100vw) / 2); padding-left: calc((100vw - 100%) / 2); padding-right: calc((100vw - 100%) / 2); }
   svg.candles { height: 320px; }
 }
+
+/* live (2026-12-08) */
+.fresh.ok i { background: #4FC38A; }
+.state.st-down { color: #F0968F; } .state.st-down i { background: #F0968F; }
+.state.st-trade i { background: #F1C14B; } .state.st-none i { background: #7D7890; animation: none; }
+.side.dn { background: rgba(240, 150, 143, .12); color: #F0968F; }
+.side { font-weight: 700; }
+.facts b.pos { color: var(--pos, #4FC38A); } .facts b.neg { color: var(--neg, #F0968F); }
+.card .empty { margin: 0; padding: 18px 16px; }
+.amt.pos { color: var(--pos, #4FC38A); } .amt.neg { color: var(--neg, #F0968F); }

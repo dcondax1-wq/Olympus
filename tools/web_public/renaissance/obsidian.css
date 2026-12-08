@@ -140,3 +140,22 @@ body.t-obsidian {
 .links .t b { font-weight: 500; font-size: 15px; }
 .links .t span { font-size: 12.5px; color: var(--muted); }
 .links .r { font-size: 13px; color: var(--muted); white-space: nowrap; }
+
+/* ---------- Live (2026-12-08): status pill, priorities, briefing dots, empty rows ---------- */
+.pill.status { color: var(--text); }
+.pill.status.st-down .live { background: var(--neg); box-shadow: 0 0 0 3px rgba(240, 150, 143, .18); animation: rnPulse 1.6s var(--ease) infinite; }
+.pill.status.st-none .live { background: var(--faint); box-shadow: none; }
+.pill.status.st-trade .live { background: #F1C14B; box-shadow: 0 0 0 3px rgba(241, 193, 75, .2); }
+@keyframes rnPulse { 50% { box-shadow: 0 0 0 6px rgba(240, 150, 143, 0); } }
+a.avatar { color: var(--text); font-weight: 600; }
+.prio .item { color: var(--text); text-decoration: none; }
+.prio .item:active { background: rgba(255, 255, 255, .03); }
+.prio .grow { flex: 1; font-size: 15px; line-height: 1.35; }
+.pdot { width: 10px; height: 10px; border-radius: 5px; flex: 0 0 auto; border: 1.5px solid #6C727D; }
+.pdot.hot { border-color: var(--neg); background: var(--neg); box-shadow: 0 0 10px rgba(240, 150, 143, .5); }
+.bdot { width: 8px; height: 8px; border-radius: 4px; margin-top: 8px; flex: 0 0 auto; background: var(--accent); }
+.bdot.warn { background: #F1C14B; } .bdot.good { background: var(--pos); }
+.card .empty { margin: 0; padding: 18px 16px; }
+.money .neg, .tile .neg { color: var(--neg); } .money .pos, .tile .pos { color: var(--pos); }
+.act .amt.pos { color: var(--pos); } .act .amt.neg { color: var(--neg); }
+@media (prefers-reduced-motion: reduce) { .pill.status.st-down .live { animation: none; } }

@@ -1,22 +1,31 @@
-/* One place for the names the owner is still choosing. Change here, every screen follows. */
-window.OLYMPUS_NAMES = { bot: "Zlarior", agency: "Demetri Digital" };
+/* One place for the names the owner is still choosing. Change here, every screen follows.
+   "me" (what Olympus calls the owner) is kept ONLY on this phone (localStorage), never in the published site. */
+window.OLYMPUS_NAMES = { bot: "Zlarior", agency: "Mercury", me: "" };
 (function () {
   var n = window.OLYMPUS_NAMES;
-  try { var sb = localStorage.getItem("olympus.bot"); if (sb) n.bot = sb; var sa = localStorage.getItem("olympus.agency"); if (sa) n.agency = sa; } catch (e) {}
+  try { var sb = localStorage.getItem("olympus.bot"); if (sb) n.bot = sb; var sa = localStorage.getItem("olympus.agency"); if (sa) n.agency = sa; var sm = localStorage.getItem("olympus.me"); if (sm) n.me = sm; } catch (e) {}
   try {
     var q = new URLSearchParams(location.search);
     if (q.get("bot")) n.bot = q.get("bot").slice(0, 24);
     if (q.get("agency")) n.agency = q.get("agency").slice(0, 32);
   } catch (e) {}
+  n.greet = function () {
+    var h = new Date().getHours();
+    return (h < 5 ? "Good evening" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening") + (n.me ? ", " + n.me : "");
+  };
   function apply() {
     document.querySelectorAll("[data-bot-name]").forEach(function (e) { e.textContent = n.bot; });
     document.querySelectorAll("[data-agency-name]").forEach(function (e) { e.textContent = n.agency; });
+    document.querySelectorAll("[data-greet]").forEach(function (e) { e.textContent = n.greet(); });
+    document.querySelectorAll("[data-me-initial]").forEach(function (e) { e.textContent = (n.me || "O").charAt(0).toUpperCase(); });
+    document.querySelectorAll("[data-me-name]").forEach(function (e) { e.textContent = n.me || "Not set"; });
   }
+  n.apply = apply;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply); else apply();
 })();
 /* Rename sheet (no browser prompt, works inside sandboxed previews too). */
 window.OLYMPUS_NAMES.edit = function (prop) {
-  var n = window.OLYMPUS_NAMES, label = prop === "bot" ? "Name your NQ bot" : "Name your agency";
+  var n = window.OLYMPUS_NAMES, label = prop === "bot" ? "Name your NQ bot" : prop === "me" ? "What should Olympus call you? (kept on this phone only)" : "Name your agency";
   var wrap = document.createElement("div");
   wrap.setAttribute("role", "dialog"); wrap.setAttribute("aria-modal", "true"); wrap.setAttribute("aria-label", label);
   wrap.style.cssText = "position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center";
@@ -34,10 +43,11 @@ window.OLYMPUS_NAMES.edit = function (prop) {
   cancel.addEventListener("click", close);
   wrap.addEventListener("click", function (e) { if (e.target === wrap) close(); });
   box.addEventListener("submit", function (e) {
-    e.preventDefault(); var v = inp.value.trim(); if (!v) return close();
+    e.preventDefault(); var v = inp.value.trim();
+    if (!v && prop === "me") { n.me = ""; try { localStorage.removeItem("olympus.me"); } catch (er) {} n.apply(); return close(); }
+    if (!v) return close();
     n[prop] = v.slice(0, 32); try { localStorage.setItem("olympus." + prop, n[prop]); } catch (er) {}
-    document.querySelectorAll(prop === "bot" ? "[data-bot-name]" : "[data-agency-name]").forEach(function (el) { el.textContent = n[prop]; });
-    close();
+    n.apply(); close();
   });
 };
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html data-ag-nonav lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -18,33 +18,33 @@
   <div class="glint" aria-hidden="true"></div>
   <div class="inner">
     <div class="top">
-      <span class="pill"><i class="live"></i>All systems normal</span>
-      <span class="t-small muted tnum" id="today">Tue, Dec 8</span>
+      <span class="pill status" data-tone="pc.state"><i class="live"></i><span data-live="pc.label">Checking the PC…</span></span>
+      <span class="t-small muted tnum" id="today"></span>
     </div>
 
     <div class="wmtop silver" aria-hidden="false">OLYMPUS</div>
 
     <div class="hero rise">
-      <h1 id="greet">Good morning, Demetri</h1>
-      <p>Bots are flat. Zlarior is <b class="tnum" style="color:#F4F5F7">$1,073</b> from passing.</p>
+      <h1 data-greet>Good day</h1>
+      <p id="heroLine">Loading the latest from your PC…</p>
     </div>
 
     <nav class="doors rise" aria-label="Open a department">
       <a class="door" href="trading.html">
         <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M7 3.5v3M7 15.5v5"/><rect x="5" y="6.5" width="4" height="9" rx="1"/><path d="M17 3.5v5M17 15.5v5"/><rect x="15" y="8.5" width="4" height="7" rx="1"/></svg></span>
-        <span class="txt"><span class="name" data-bot-name>Zlarior</span><span class="sub">NQ bot · all flat</span></span>
-        <span class="val">$0 today</span>
+        <span class="txt"><span class="name" data-bot-name>Zlarior</span><span class="sub" id="dBot">NQ bot</span></span>
+        <span class="val tnum" id="dBotV"></span>
         <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
       </a>
       <a class="door" href="planner.html">
         <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5l2 2 4-4"/></svg></span>
-        <span class="txt"><span class="name">Planner</span><span class="sub">Next: approve 4 expenses</span></span>
-        <span class="val">3 today</span>
+        <span class="txt"><span class="name">Planner</span><span class="sub" id="dPlan">This week</span></span>
+        <span class="val" id="dPlanV"></span>
         <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
       </a>
       <a class="door" href="agency.html">
         <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="17" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3.5 12.5h17"/></svg></span>
-        <span class="txt"><span class="name" data-agency-name>Demetri Digital</span><span class="sub">Agency · pre-launch</span></span>
+        <span class="txt"><span class="name" data-agency-name>Mercury</span><span class="sub">Agency · pre-launch</span></span>
         <span class="val">$0 / mo</span>
         <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
       </a>
@@ -57,15 +57,26 @@
 
     <a class="btn-silver enter rise" href="home.html">Enter HQ
       <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
-    <div class="foot">Preview · numbers from your PC report, Dec 8 morning</div>
+    <div class="foot">Live from your PC · <a href="../gate/" style="color:inherit">Classic Home</a></div>
   </div>
 </main>
 <script src="names.js"></script>
+<script type="module" src="ren-live.js"></script>
 <script>
 (function () {
-  var h = new Date().getHours();
-  var g = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-  document.getElementById("greet").textContent = g + ", Demetri";
+  function $(id) { return document.getElementById(id); }
+  try { $("today").textContent = new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); } catch (e) {}
+  addEventListener("ren:data", function (e) {
+    var M = e.detail, R = window.REN, bot = (window.OLYMPUS_NAMES || {}).bot || "Zlarior";
+    var line = M.pc.state === "down" ? M.pc.label + ". Send /restart on Telegram." : M.pc.state === "trade" ? "A bot is in a trade right now." : M.pc.state === "flat" ? "Bots are live and flat." : "Waiting for the PC.";
+    if (M.lit && M.lit.toGo != null) line += " " + bot + " is " + R.usd0(M.lit.toGo) + " from passing.";
+    $("heroLine").textContent = line;
+    $("dBot").textContent = "NQ bot · " + ({ down: "down", flat: "live, flat", trade: "in a trade", none: "no report" }[M.pc.state] || "");
+    $("dBotV").textContent = M.today.text + " today";
+    var nx = M.events[0];
+    $("dPlan").textContent = nx ? "Next: " + nx.title.replace(/\s*\(.*\)$/, "").replace(/ \+ projections/, "") + " · " + nx.dayWord : "Nothing high-impact this week";
+    $("dPlanV").textContent = M.events.length + " ahead";
+  });
 })();
 </script>
 </body>

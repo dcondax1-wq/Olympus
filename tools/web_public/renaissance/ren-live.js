@@ -1,0 +1,277 @@
+/* RENAISSANCE live data (2026-12-08, owner: "go"). The new Olympus screens read the SAME published sources as every other app, never a copy:
+ *   home.json + the PC's live report (pc_feed.js over ntfy, the rule truth.withPcFeed uses) -> bots, accounts, trades, 7-day clocks, price;
+ *   money/truth.json (the four money buckets, never added together); business/decisions.json (open decisions); nq/news_week.json (the
+ *   bot's high-impact calendar); the PC's signed NQ 5-minute bars (nq/nqbars.js, verified like the NQ chart).
+ * model(raw, nowS) is pure (tests run it in node). load() fetches; fill() writes text only (textContent, never HTML from data).
+ * Nothing is invented: a part with no data says "waiting for data"; old data says how old. window.REN = { model, load, fill, last }. */
+import * as T from '../olympus/truth.js?v=r20';
+import * as B from '../nq/nqbars.js?v=b3';
+
+const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+const obj = (x) => (isObj(x) ? x : {});
+const arr = (x) => (Array.isArray(x) ? x : []);
+const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+export const WAIT = 'waiting for data';
+
+/* $ with cents only when the amount has cents; sign '+' adds a plus to gains */
+export function usd(x, sign) {
+  const v = num(x); if (v == null) return '-';
+  const a = Math.round(Math.abs(v) * 100) / 100, whole = Math.round(a) === a;
+  const s = whole ? Math.round(a).toLocaleString('en-US') : a.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return (v < 0 && a > 0 ? '−' : sign && v > 0 && a > 0 ? '+' : '') + '$' + s;
+}
+const usd0 = (x, sign) => usd(num(x) == null ? null : Math.round(x), sign);
+const tone = (v) => (num(v) == null ? '' : v > 0.5 ? 'pos' : v < -0.5 ? 'neg' : '');
+
+/** New York calendar parts of epoch seconds -> { day: 'YYYY-MM-DD', wd: 'Tue', md: 'Dec 8', hm: '9:41 AM' } */
+export function et(t) {
+  try {
+    const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: 'short', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' })
+      .formatToParts(new Date(t * 1000)).forEach((x) => { p[x.type] = x.value; });
+    const d = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(t * 1000));
+    return { day: d, wd: p.weekday, md: `${p.month} ${p.day}`, hm: `${p.hour}:${p.minute} ${p.dayPeriod || ''}`.trim() };
+  } catch (e) { return { day: '', wd: '', md: '', hm: '' }; }
+}
+const dayOf = (ymd) => { const [y, m, d] = String(ymd).split('-').map(Number); return Date.UTC(y, m - 1, d) / 1000 + 17 * 3600; };   // noon-ish ET
+export function dayWords(ymd, nowS) {
+  const today = et(nowS).day; if (!ymd) return '';
+  if (ymd === today) return 'Today';
+  const diff = Math.round((dayOf(ymd) - dayOf(today)) / 86400);
+  if (diff === 1) return 'Tomorrow';
+  const e = et(dayOf(ymd)); return diff > 1 && diff < 7 ? `${e.wd} ${e.md.split(' ')[1]}` : `${e.wd} ${e.md}`;
+}
+const hm12 = (hhmm) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || '')); if (!m) return ''; let h = +m[1]; const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${h}:${m[2]} ${ap}`; };
+export function ago(sec) {
+  const s = num(sec); if (s == null) return 'unknown';
+  if (s < 90) return 'just now'; if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`; return `${Math.round(s / 86400)} d ago`;
+}
+
+const SIZE = (name) => (/\b50\s*K\b/i.test(name) ? { size: '50K', start: 50000, target: 3000 } : { size: '25K', start: 25000, target: 1500 });
+const ATLAS_FIRST = 1350;   // MFFU's minimum first payout line on a 25K funded (CLAUDE.md, owner 2026-11-23)
+
+/** every account the PC runs: Zlarior 50K + ATLAS funded from truth.js (the same rows NQ and Home show), the rest from the PC's fleet block */
+function accountsOf(h, lite) {
+  const A = T.accountsOf(h), out = [];
+  const lit = A.lit, atlas = A.atlas;
+  if (lit && lit.has) out.push({ id: 'lit', name: 'Zlarior 50K', bot: 'lit', kind: 'eval', balance: lit.balance, profit: lit.profit, toGo: lit.toTarget, goal: lit.target,
+    goalWord: 'to pass', room: lit.room, today: lit.today });
+  if (atlas && atlas.has) {
+    const p = num(atlas.profit), left = p == null ? null : Math.max(0, ATLAS_FIRST - p);
+    out.push({ id: 'atlas', name: 'ATLAS funded', bot: 'atlas', kind: 'funded', balance: p, profit: p, toGo: left, goal: ATLAS_FIRST, goalWord: 'to first payout', room: atlas.room, today: atlas.today });
+  }
+  for (const a of arr(obj(obj(lite).mf).a)) {
+    if (!isObj(a) || /^(mffu50k_eval|atlas)$/.test(String(a.id))) continue;
+    const eq = arr(a.eq), p = num(eq[eq.length - 1]);
+    if (p == null) continue;                                    // a slot with no trading yet (not bought / not started) is not an account
+    const z = SIZE(String(a.nm || '')), name = String(a.nm || a.id).slice(0, 32);
+    out.push({ id: String(a.id), name, bot: /zlarior/i.test(name) ? 'lit' : '', kind: 'eval', balance: z.start + p, profit: p, toGo: Math.max(0, z.target - p), goal: z.target, goalWord: 'to pass', room: null, today: null });
+  }
+  return out;
+}
+
+const WHY = { TARGET: 'target hit', STOP: 'stopped out', BE: 'break-even', TIME: 'time exit', EOD: 'flat by the close', FLAT: 'flat by the close', MANUAL: 'closed by hand', 'HAND CLOSE': 'closed by hand', KILL: 'kill switch', DLL: 'daily loss limit' };
+function why(x) { const k = String(x || '').toUpperCase(); if (/moved by hand/i.test(String(x))) return 'stop moved by hand'; return WHY[k] || (k ? k.toLowerCase() : 'closed'); }
+
+/** raw = { home, lite, money, dec, news, bars, feedOk }, nowS -> everything the screens show */
+export function model(raw, nowS) {
+  const R = obj(raw), lite = isObj(R.lite) ? R.lite : null, h = isObj(R.home) ? R.home : {};
+  const now = num(nowS) || Date.now() / 1000;
+  const out = { now, has: !!(lite || R.home) };
+  /* the PC: the newest verdict wins (the live report's when newer than the cloud copy) */
+  const ages = T.agesOf(h, now), pc = obj(obj(h.live).pc), lp = obj(obj(lite).pc);
+  const verdicts = [obj(obj(h.live).pc_verdict), obj(obj(lite).pc_verdict)].filter((v) => v.code);
+  const v = verdicts.sort((a, b) => (num(b.t) || 0) - (num(a.t) || 0))[0] || {};
+  const pcT = Math.max(num(lite && lite.t) || 0, num(ages.pc.t) || 0) || null;
+  const heardT = Math.max(pcT || 0, num(obj(obj(lite).reporter).t) || 0, num(v.t) || 0) || null;
+  const position = lp.position != null ? lp.position : pc.position;
+  const open = arr(obj(h.board).trades).filter((x) => x && x.open);
+  let state = 'none', label = 'No PC report yet', sub = 'The PC has not reported';
+  if (v.code === 'DOWN' || v.code === 'SILENT' || v.code === 'OFF' || (heardT && now - heardT > 2 * 3600)) {
+    state = 'down'; label = v.code === 'DOWN' ? 'Bot down on the PC' : v.code === 'OFF' ? 'Bot off' : 'PC silent';
+    sub = `${v.label ? v.label.toLowerCase().replace(/^\w/, (c) => c.toUpperCase()) : 'No word'} · last heard ${ago(now - (heardT || now))}`;
+  } else if (open.length || (position && position !== false)) { state = 'trade'; label = 'In a trade'; sub = 'Live on the PC'; }
+  else if (pcT) { state = 'flat'; label = 'Live · flat'; sub = String(lp.model_state || pc.model_state || 'Scanning for a setup'); }
+  out.pc = { state, label, sub, code: v.code || '', reason: String(v.reason || ''), t: pcT, heardT, age: heardT ? now - heardT : null,
+    price: num(obj(lite).price), modelState: String(lp.model_state || pc.model_state || '') };
+  /* accounts */
+  out.accounts = accountsOf(h, lite);
+  const tdy = out.accounts.map((a) => num(a.today)).filter((x) => x != null);
+  const dayPnl = num(obj(lite).day_pnl) != null ? num(obj(lite).day_pnl) : tdy.length ? tdy.reduce((a, b) => a + b, 0) : null;
+  out.today = { v: dayPnl, text: dayPnl == null ? '-' : usd(dayPnl, true), tone: tone(dayPnl) };
+  const lit = out.accounts.find((a) => a.id === 'lit'), atl = out.accounts.find((a) => a.id === 'atlas');
+  out.lit = lit || null; out.atlas = atl || null;
+  /* money: the four buckets, never added together */
+  const M = obj(R.money), ok = (b) => obj(b).state === 'ok';
+  out.money = { has: !!M.kind, paid: ok(M.realized) ? num(M.realized.total) : null, spent: ok(M.spent) ? num(M.spent.total) : null,
+    net: ok(M.net) ? num(M.net.usd) : null, sim: ok(M.open) ? num(M.open.total) : null,
+    drafts: { n: arr(obj(M.spent).drafts).length, total: num(obj(M.spent).draft_total) }, recurring: 0,
+    old: num(M.built) != null && now - M.built > (num(M.stale_after_h) || 36) * 3600, asof: num(M.built) };
+  /* decisions */
+  const items = arr(obj(R.dec).items).filter((i) => i && i.id && i.question && String(i.status || 'open') === 'open');
+  out.decisions = { n: items.length, top: items.slice(0, 3).map((i) => ({ id: String(i.id), q: String(i.question) })) };
+  /* trades, newest first */
+  const names = { lit: 'Zlarior', atlas: 'ATLAS' };
+  out.trades = arr(obj(h.board).trades).filter(isObj).slice().sort((a, b) => (num(b.exit_t) || num(b.entry_t) || 0) - (num(a.exit_t) || num(a.entry_t) || 0)).slice(0, 6).map((x) => {
+    const t = num(x.exit_t) || num(x.entry_t), e = t ? et(t) : { wd: '', md: '' };
+    return { who: names[x.acct] || String(x.acct || ''), bot: x.acct === 'lit' ? 'lit' : '', side: String(x.side || '').toLowerCase(), qty: num(x.qty), usd: num(x.usd), open: !!x.open,
+      when: `${e.wd} ${e.md}`.trim(), how: x.open ? 'open now' : why(x.exit), tone: tone(x.usd) };
+  });
+  /* the week: the bot's high-impact calendar from today on + the 7-day clocks (the PC's k7 block) */
+  const today = et(now).day, ev = [];
+  for (const e of arr(obj(R.news).events)) {
+    if (!isObj(e) || !e.date || e.date < today) continue;
+    const d = dayOf(e.date); if (d - now > 8 * 86400) continue;
+    ev.push({ date: e.date, time: String(e.time || ''), at: hm12(e.time), title: String(e.title || ''), kind: 'news', impact: String(e.impact || '') });
+  }
+  const K7ID = { mffu50k_eval: 'lit' }, have = new Set(out.accounts.map((a) => a.id));   // a slot that never traded (not bought) has no clock
+  const k7 = arr(obj(obj(lite).k7).a).filter((a) => isObj(a) && a.hard && a.hard >= today && have.has(K7ID[a.id] || String(a.id)));
+  if (k7.length) {
+    const hard = k7.map((a) => String(a.hard)).sort()[0], act = k7.map((a) => String(a.act || '')).filter(Boolean).sort()[0] || '';
+    const due = k7.filter((a) => String(a.hard) <= hard).length;
+    out.k7 = { n: k7.length, hard, act, on: k7.every((a) => a.on), names: k7.map((a) => String(a.nm || '')) };
+    if (act && act >= today) ev.push({ date: act, time: '15:30', at: '3:30 PM', title: `7-day keep-alive: ${k7.length} account${k7.length === 1 ? '' : 's'} trade 1 micro if still quiet`, kind: 'own' });
+    ev.push({ date: hard, time: '16:00', at: 'by close', title: `7-day rule deadline (${due} account${due === 1 ? '' : 's'})`, kind: 'own' });
+  } else out.k7 = null;
+  out.events = ev.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).slice(0, 8)
+    .map((e) => { const w = dayWords(e.date, now); return { ...e, dayWord: w, dayLc: /^(Today|Tomorrow)$/.test(w) ? w.toLowerCase() : 'on ' + w, md: et(dayOf(e.date)).md, wd: et(dayOf(e.date)).wd }; });
+  /* NQ bars (the PC's signed 5-minute candles) + the price line */
+  const bars = arr(R.bars).filter((b) => Array.isArray(b) && b.length >= 5);
+  out.nq = { bars, live: bars.length > 0, lastT: bars.length ? bars[bars.length - 1][0] : null, price: out.pc.price != null ? out.pc.price : bars.length ? bars[bars.length - 1][4] : null };
+  if (bars.length) {
+    const lastDay = et(bars[bars.length - 1][0]).day, prev = bars.filter((b) => et(b[0]).day !== lastDay);
+    out.nq.open = (bars.find((b) => et(b[0]).day === lastDay) || [])[1];
+  }
+  /* the one-line headline for the greeting */
+  const nx = out.events.find((e) => e.kind === 'news');
+  out.headline = [
+    state === 'down' ? `${label}: ${v.code === 'DOWN' ? 'restart it from Telegram (/restart)' : 'check the PC'}.` : state === 'trade' ? 'A bot is in a trade right now.' : state === 'flat' ? 'Bots are live and flat.' : 'Waiting for the PC.',
+    nx ? `${nx.title.replace(/\s*\(.*\)$/, '').replace(/ \+ projections/, '')} ${nx.dayLc} at ${nx.at}.` : '',
+  ].filter(Boolean).join(' ');
+  return out;
+}
+
+/* ------------------------------------------------------------------ network (never throws; each part can be missing) */
+const ROOT = new URL('../', import.meta.url).href;
+async function getJSON(path, ms) {
+  try {
+    const c = new AbortController(), tm = setTimeout(() => c.abort(), ms || 8000);
+    const r = await fetch(ROOT + path + (path.includes('?') ? '&' : '?') + 't=' + Math.floor(Date.now() / 60000), { cache: 'no-store', signal: c.signal });
+    clearTimeout(tm); return r.ok ? await r.json() : null;
+  } catch (e) { return null; }
+}
+let feedLib = null;
+function pcFeed() {
+  if (window.PC_FEED) return Promise.resolve(window.PC_FEED);
+  if (!feedLib) feedLib = new Promise((res) => { const s = document.createElement('script'); s.src = ROOT + 'pc_feed.js?v=n14'; s.async = true; s.onload = () => res(window.PC_FEED || null); s.onerror = () => res(null); document.head.appendChild(s); });
+  return feedLib;
+}
+async function liveBars(feed) {
+  try {
+    for (const u of B.feedUrls(feed)) {
+      const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) continue;
+      const post = await B.parseVerified(await r.text(), feed, Date.now() / 1000);
+      if (post) { const b = B.unpack(post); if (b.length) return b; }
+    }
+  } catch (e) { /* no bars: the chart says so */ }
+  return [];
+}
+export async function load() {
+  const [home, feed, money, dec, news] = await Promise.all([getJSON('home.json', 12000), getJSON('status_feed.json'), getJSON('money/truth.json'), getJSON('business/decisions.json'), getJSON('nq/news_week.json')]);
+  let lite = null, h = home;
+  const F = await pcFeed();
+  if (F && typeof F.fetchLatest === 'function') {
+    try { lite = await Promise.race([F.fetchLatest({ feedUrl: ROOT + 'status_feed.json' }), new Promise((r) => setTimeout(() => r(null), 6000))]); } catch (e) { lite = null; }
+    if (lite && home && typeof F.overlayHome === 'function') { try { h = F.overlayHome(home, lite, Date.now() / 1000); } catch (e) { h = home; } }
+  }
+  const bars = feed ? await Promise.race([liveBars(feed), new Promise((r) => setTimeout(() => r([]), 7000))]) : [];
+  return { home: h, lite, money, dec, news, bars };
+}
+
+/* ------------------------------------------------------------------ the page: [data-live] text, [data-tone] classes, lists */
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+export function flat(m) {
+  const M = m.money, lit = m.lit, atl = m.atlas, f = {};
+  f['pc.label'] = m.pc.label; f['pc.sub'] = m.pc.sub; f['pc.heard'] = m.pc.heardT ? `PC ${ago(m.now - m.pc.heardT)}` : 'PC not heard';
+  f['headline'] = m.headline; f['today'] = m.today.text;
+  f['nq.price'] = m.nq.price != null ? m.nq.price.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '-';
+  f['money.net'] = M.net != null ? usd(M.net) : WAIT; f['money.paid'] = M.paid != null ? usd(M.paid) : WAIT; f['money.spent'] = M.spent != null ? usd(M.spent) : WAIT;
+  f['money.sim'] = M.sim != null ? usd(M.sim, true) : WAIT; f['money.recurring'] = '$0';
+  f['money.drafts'] = M.drafts.n ? `${M.drafts.n} draft expense${M.drafts.n === 1 ? '' : 's'} to approve` : 'No expenses waiting';
+  f['money.draftsBtn'] = M.drafts.n ? `Review ${usd(M.drafts.total)}` : 'Open ledger';
+  f['atlas.toGo'] = atl && atl.toGo != null ? usd0(atl.toGo) : '-';
+  f['atlas.bal'] = atl && atl.balance != null ? usd0(atl.balance) : '-';
+  f['lit.toGo'] = lit && lit.toGo != null ? usd0(lit.toGo) : '-';
+  f['lit.room'] = lit && lit.room != null ? usd0(lit.room) : '-';
+  f['dec.n'] = m.decisions.n ? `${m.decisions.n} open` : 'none open';
+  f['acct.n'] = `${m.accounts.length} account${m.accounts.length === 1 ? '' : 's'}`;
+  return f;
+}
+export function fill(m) {
+  const f = flat(m), d = document;
+  d.querySelectorAll('[data-live]').forEach((e) => { const k = e.getAttribute('data-live'); if (k in f) e.textContent = f[k]; });
+  const tones = { today: m.today.tone, 'money.net': tone(m.money.net), 'pc.state': m.pc.state };
+  d.querySelectorAll('[data-tone]').forEach((e) => { const k = e.getAttribute('data-tone'), t = tones[k]; e.classList.remove('pos', 'neg', 'st-down', 'st-flat', 'st-trade', 'st-none'); if (k === 'pc.state') e.classList.add('st-' + t); else if (t) e.classList.add(t); });
+  d.querySelectorAll('[data-meter="atlas"]').forEach((e) => { const a = m.atlas, p = a && a.profit != null ? Math.max(0, Math.min(100, Math.round(a.profit / a.goal * 100))) : 0; e.style.width = p + '%'; e.parentNode.setAttribute('aria-label', `ATLAS first payout progress ${p}%`); });
+  const L = (id, rows, draw, empty) => { const box = d.getElementById(id); if (!box) return; box.textContent = ''; if (!rows.length) { box.appendChild(el('p', 'empty t-small muted', empty)); return; } rows.forEach((r) => box.appendChild(draw(r))); };
+  const bot = () => (window.OLYMPUS_NAMES && window.OLYMPUS_NAMES.bot) || 'Zlarior';
+  L('rnTrades', m.trades, (t) => {
+    const tr = (d.getElementById('rnTrades') || {}).dataset; const row = tr && tr.row === 'tr';
+    const r = el('div', row ? 'tr' : 'act'), s = el('div', 'stack'); s.style.gap = '2px';
+    if (row) { const sd = el('span', 'side ' + (t.side === 'short' ? 'dn' : 'up'), t.side === 'short' ? '↓' : '↑'); sd.setAttribute('aria-hidden', 'true'); r.appendChild(sd); }
+    s.appendChild(el('span', 't-body', `${t.bot === 'lit' ? bot() : t.who} · ${t.side}${t.qty ? ' ' + t.qty : ''}`));
+    s.appendChild(el('span', row ? 't-cap muted' : 'when', `${t.when} · ${t.how}`)); r.appendChild(s); r.appendChild(el('span', 'amt tnum ' + t.tone, t.open ? 'open' : usd(t.usd, true))); return r;
+  }, 'No trades in the PC report yet.');
+  L('rnAccounts', m.accounts, (a) => {
+    const r = el('div', 'acct'), top = el('div', 'top'), nm = el('div', 'stack'); nm.style.gap = '2px';
+    nm.appendChild(el('span', 'nm', a.bot === 'lit' ? a.name.replace(/^Zlarior/, bot()) : a.name));
+    nm.appendChild(el('span', 'ty', a.kind === 'funded' ? 'Sim-funded · MFFU counts from $0' : 'Eval'));
+    top.appendChild(nm); top.appendChild(el('span', 'bal tnum', usd0(a.balance))); r.appendChild(top);
+    const p = a.profit != null && a.goal ? Math.max(0, Math.min(100, Math.round(a.profit / a.goal * 100))) : 0;
+    const bar = el('div', 'bar'); bar.setAttribute('aria-label', `${p}% of the ${a.kind === 'funded' ? 'first payout' : 'profit target'}`); const i = el('i'); i.style.width = p + '%'; bar.appendChild(i); r.appendChild(bar);
+    const meta = el('div', 'meta'); meta.appendChild(el('span', '', a.toGo != null ? `${usd0(a.toGo)} ${a.goalWord}` : ''));
+    meta.appendChild(el('span', '', a.room != null ? `${usd0(a.room)} drawdown room` : `${usd0(a.profit, true)} since start`)); r.appendChild(meta);
+    return r;
+  }, 'Accounts appear when the PC reports.');
+  L('rnEvents', m.events, (e) => {
+    const r = el('div', 'ev'), dt = el('div', 'dt'); dt.appendChild(el('span', '', e.wd)); dt.appendChild(el('b', '', e.md.split(' ')[1] || '')); r.appendChild(dt);
+    const s = el('div', 'stack'); s.style.gap = '2px'; s.appendChild(el('span', 't-body', e.title)); s.appendChild(el('span', 't-cap muted', `${e.dayWord} · ${e.at}`)); r.appendChild(s);
+    r.appendChild(el('span', 'imp' + (e.kind === 'own' ? ' own' : ''), e.kind === 'own' ? 'Yours' : 'High')); return r;
+  }, 'No high-impact events in the next week.');
+  L('rnPriorities', priorities(m), (p) => {
+    const a = el('a', 'item'); a.href = p.href; a.appendChild(el('span', 'pdot' + (p.hot ? ' hot' : ''))); a.appendChild(el('span', 'grow', p.text)); a.appendChild(el('span', 'due', p.due)); return a;
+  }, 'Nothing needs you right now.');
+  L('rnBrief', brief(m), (b) => {
+    const r = el('div', 'item'), s = el('div', 'stack'); s.style.gap = '2px'; s.appendChild(el('span', 't-body', b.t)); s.appendChild(el('span', 't-cap muted', b.s)); r.appendChild(el('span', 'bdot ' + (b.tone || ''))); r.appendChild(s); return r;
+  }, WAIT);
+  window.dispatchEvent(new CustomEvent('ren:data', { detail: m }));
+}
+/** what needs the owner today: the bot first when it is down, then money drafts, then the open decisions */
+export function priorities(m) {
+  const P = [];
+  if (m.pc.state === 'down') P.push({ text: m.pc.code === 'DOWN' ? 'Restart the bot: send /restart on Telegram' : 'Check the PC is on and the bot is running', due: 'Now', hot: true, href: '../nq/' });
+  if (m.money.drafts.n) P.push({ text: `Confirm ${m.money.drafts.n} draft expenses (${usd(m.money.drafts.total)})`, due: 'Today', href: '../ledger/' });
+  if (m.k7 && m.k7.hard) P.push({ text: `7-day rule: ${m.k7.n} accounts need a trade by ${dayWords(m.k7.hard, m.now)}`, due: m.k7.on ? 'Keep-alive on' : 'Check', href: '../business/mffu.html' });
+  for (const d of m.decisions.top.slice(0, 2)) P.push({ text: d.q.length > 74 ? d.q.slice(0, 72).replace(/\s+\S*$/, '') + '…' : d.q, due: 'Decide', href: '../business/plan.html#decide' });
+  return P.slice(0, 5);
+}
+export function brief(m) {
+  const B2 = [];
+  if (m.nq.price != null) B2.push({ t: `NQ ${m.nq.price.toLocaleString('en-US', { maximumFractionDigits: 2 })}`, s: m.nq.live ? `Live bars from your PC · last ${et(m.nq.lastT).hm} ET` : 'From the PC report', tone: 'info' });
+  const nx = m.events.filter((e) => e.kind === 'news').slice(0, 2);
+  if (nx.length) B2.push({ t: nx.map((e) => `${e.title.replace(/\s*\(.*\)$/, '')} ${e.dayLc} ${e.at}`).join(' · '), s: 'High-impact · the bots stand aside around these', tone: 'warn' });
+  if (m.atlas && m.atlas.toGo != null) B2.push({ t: m.atlas.toGo > 0 ? `ATLAS is ${usd0(m.atlas.toGo)} from its first payout ($250 at $1,350).` : 'ATLAS can ask for its first payout now.', s: `Sim-funded balance ${usd0(m.atlas.balance)} · MFFU counts from $0`, tone: 'good' });
+  if (m.lit && m.lit.toGo != null) B2.push({ t: `${(window.OLYMPUS_NAMES && window.OLYMPUS_NAMES.bot) || 'Zlarior'} 50K is ${usd0(m.lit.toGo)} from passing.`, s: `${usd0(m.lit.room)} drawdown room left`, tone: 'good' });
+  return B2;
+}
+
+const REFRESH_MS = 60000;
+export const last = { m: null };
+async function run() {
+  try { const raw = await load(); const m = model(raw, Date.now() / 1000); last.m = m; fill(m); } catch (e) { /* the page keeps its "waiting" text */ }
+}
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  window.REN = { model, load, fill, last, usd, usd0, et, priorities, brief };
+  run(); setInterval(() => { if (!document.hidden) run(); }, REFRESH_MS);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) run(); });
+}

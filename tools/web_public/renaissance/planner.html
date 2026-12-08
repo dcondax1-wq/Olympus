@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html data-ag-nonav lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,29 +16,26 @@
 
   <!-- 1. top row -->
   <header class="z-top o-top rise">
-    <a class="back" href="opener.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>Olympus</a>
+    <a class="back" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>Olympus</a>
     <div class="top-r">
-      <span class="today-date"><time datetime="2026-12-08">Tuesday, December 8</time></span>
-      <span class="avatar" role="img" aria-label="Demetri">D</span>
+      <span class="today-date" id="pDate"></span>
+      <a class="avatar" href="more.html#settings" aria-label="Your settings" data-me-initial>O</a>
     </div>
   </header>
 
   <!-- 2. greeting -->
   <section class="z-hello o-hello rise" aria-label="Greeting">
-    <h1 class="t-display"><span class="lt" id="greet">Good morning,</span> Demetri</h1>
-    <p class="hello-sub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><span>3 priorities · market opens <span class="tnum">9:30</span></span></p>
+    <h1 class="t-display" data-greet>Good day</h1>
+    <p class="hello-sub"><span id="pSub">Loading your week…</span></p>
   </section>
 
   <!-- 3. sub navigation -->
   <nav class="subnav o-nav rise" aria-label="Planner sections">
-    <a href="#" aria-current="page">Today</a>
-    <a href="#">Calendar</a>
-    <a href="#">Tasks</a>
-    <a href="#">Projects</a>
-    <a href="#">Goals</a>
-    <a href="#">Notes</a>
-    <a href="#">Habits</a>
-    <a href="#">Reviews</a>
+    <a href="planner.html" aria-current="page">This week</a>
+    <a href="../planner/">Full planner</a>
+    <a href="../business/plan.html#decide">Decisions</a>
+    <a href="../business/mffu.html">Deadlines</a>
+    <a href="../journal/">Journal</a>
   </nav>
 
   <div class="col-a">
@@ -46,148 +43,30 @@
     <!-- 4. week strip -->
     <section class="o-week" aria-labelledby="wk-h">
       <div class="wk-head">
-        <h2 class="t-h2" id="wk-h">December <span class="tnum">7 – 13</span></h2>
+        <h2 class="t-h2" id="wk-h">This week</h2>
         <button type="button" class="wk-today" id="wk-today"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Today</button>
       </div>
-      <div class="wk" role="group" aria-label="Pick a day">
-        <button type="button" class="wk-day is-past" data-day="mon" aria-pressed="false" aria-label="Monday 7, nothing planned"><span class="wk-dow">Mon</span><span class="wk-num">7</span><i class="wk-dot none"></i></button>
-        <button type="button" class="wk-day" data-day="tue" aria-pressed="true" aria-label="Tuesday 8, today, 4 events"><span class="wk-dow">Tue</span><span class="wk-num">8</span><i class="wk-dot"></i></button>
-        <button type="button" class="wk-day" data-day="wed" aria-pressed="false" aria-label="Wednesday 9, 1 event"><span class="wk-dow">Wed</span><span class="wk-num">9</span><i class="wk-dot"></i></button>
-        <button type="button" class="wk-day" data-day="thu" aria-pressed="false" aria-label="Thursday 10, 2 events"><span class="wk-dow">Thu</span><span class="wk-num">10</span><i class="wk-dot"></i></button>
-        <button type="button" class="wk-day" data-day="fri" aria-pressed="false" aria-label="Friday 11, 1 event"><span class="wk-dow">Fri</span><span class="wk-num">11</span><i class="wk-dot"></i></button>
-        <button type="button" class="wk-day" data-day="sat" aria-pressed="false" aria-label="Saturday 12, nothing planned"><span class="wk-dow">Sat</span><span class="wk-num">12</span><i class="wk-dot none"></i></button>
-        <button type="button" class="wk-day" data-day="sun" aria-pressed="false" aria-label="Sunday 13, nothing planned"><span class="wk-dow">Sun</span><span class="wk-num">13</span><i class="wk-dot none"></i></button>
-      </div>
+      <div class="wk" role="group" aria-label="Pick a day" id="wkStrip"></div>
     </section>
 
     <!-- 6. schedule -->
     <section class="card o-sched" aria-labelledby="sched-h">
       <div class="sec-head">
         <h2 class="t-h2" id="sched-h">Today's schedule</h2>
-        <span class="sched-day" id="sched-day" aria-live="polite">Tuesday · 4 events</span>
+        <span class="sched-day" id="sched-day" aria-live="polite"></span>
       </div>
 
-      <div data-panel="tue">
-        <ol class="tl">
-          <li class="tl-row">
-            <div class="tl-time">08:00</div>
-            <div class="free"><span class="now" aria-hidden="true"><span class="now-chip">Now 08:10</span></span><span class="free-txt">Free until <span class="tnum">09:30</span></span><span class="sr-only">. It is now 08:10.</span></div>
-          </li>
-          <li class="tl-row">
-            <div class="tl-time">09:30</div>
-            <article class="ev ev-pink">
-              <span class="ev-av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5v3M7 15.5v5"/><rect x="5" y="6.5" width="4" height="9" rx="1"/><path d="M17 3.5v5M17 15.5v5"/><rect x="15" y="8.5" width="4" height="7" rx="1"/></svg></span>
-              <div class="ev-body">
-                <h3 class="ev-title">NQ market opens - bots on watch</h3>
-                <p class="ev-meta"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>09:30 – 16:00</p>
-              </div>
-            </article>
-          </li>
-          <li class="tl-row">
-            <div class="tl-time">11:00</div>
-            <article class="ev ev-yellow">
-              <span class="ev-av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.8" fill="currentColor"/></svg></span>
-              <div class="ev-body">
-                <h3 class="ev-title">Deep work block</h3>
-                <p class="ev-meta"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>11:00 – 12:30 <span class="tag">sample</span></p>
-              </div>
-            </article>
-          </li>
-          <li class="tl-row">
-            <div class="tl-time">13:00</div>
-            <article class="ev ev-peach">
-              <span class="ev-av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5v7.5M4.5 3.5v4.5a2.5 2.5 0 0 0 5 0V3.5M7 11v9.5"/><path d="M17 20.5V3.5c-2.2 1.2-3.5 3.6-3.5 6.5v3.5H17"/></svg></span>
-              <div class="ev-body">
-                <h3 class="ev-title">Lunch</h3>
-                <p class="ev-meta"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>13:00 – 13:45 <span class="tag">sample</span></p>
-              </div>
-            </article>
-          </li>
-          <li class="tl-row">
-            <div class="tl-time">16:00</div>
-            <article class="ev ev-mint">
-              <span class="ev-av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7.5l4 4v13H7a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V8h4.5M9 13h6M9 16.5h4"/></svg></span>
-              <div class="ev-body">
-                <h3 class="ev-title">Market close - day report</h3>
-                <p class="ev-meta"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>16:00 – 16:15</p>
-              </div>
-            </article>
-          </li>
-        </ol>
-        <p class="sched-foot"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><span>Tomorrow <strong class="tnum">14:00</strong> · Fed rate decision</span></p>
-      </div>
-
-      <div data-panel="wed" hidden>
-        <ol class="tl">
-          <li class="tl-row">
-            <div class="tl-time">14:00</div>
-            <article class="ev ev-pink">
-              <span class="ev-av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 4l9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg></span>
-              <div class="ev-body">
-                <h3 class="ev-title">Fed rate decision</h3>
-                <p class="ev-meta"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>14:00 · press conference 14:30</p>
-              </div>
-            </article>
-          </li>
-        </ol>
-      </div>
-
-      <div data-panel="thu" hidden>
-        <ol class="tl">
-          <li class="tl-row">
-            <div class="tl-time">08:30</div>
-            <article class="ev ev-yellow">
-              <span class="ev-av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M6 15l4-5 3 3 5-7"/></svg></span>
-              <div class="ev-body">
-                <h3 class="ev-title">CPI inflation report</h3>
-                <p class="ev-meta"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>08:30 · high impact</p>
-              </div>
-            </article>
-          </li>
-          <li class="tl-row">
-            <div class="tl-time">15:30</div>
-            <article class="ev ev-mint">
-              <span class="ev-av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l7 3v5.5c0 4.2-3 7.4-7 8.5-4-1.1-7-4.3-7-8.5V6.5z"/><path d="M9 12l2 2 4-4"/></svg></span>
-              <div class="ev-body">
-                <h3 class="ev-title">ATLAS keep-alive window</h3>
-                <p class="ev-meta"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>15:30 – 16:00 · only if still no trade</p>
-              </div>
-            </article>
-          </li>
-        </ol>
-      </div>
-
-      <div data-panel="fri" hidden>
-        <ol class="tl">
-          <li class="tl-row">
-            <div class="tl-time">09:00</div>
-            <article class="ev ev-peach">
-              <span class="ev-av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></span>
-              <div class="ev-body">
-                <h3 class="ev-title">Contract roll check</h3>
-                <p class="ev-meta"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>December to March contract · ATLAS active deadline</p>
-              </div>
-            </article>
-          </li>
-        </ol>
-      </div>
-
-      <div data-panel="empty" hidden>
-        <p class="empty">Nothing planned yet. Add a task below.</p>
-      </div>
+      <ol class="tl" id="schedList"><li class="tl-row"><div class="tl-time"></div><div class="free"><span class="free-txt">Loading…</span></div></li></ol>
+      <p class="t-cap muted" style="margin:10px 0 0">Market hours, the bot's high-impact calendar and your account deadlines, live. <a href="../planner/">Your own plans live in the full planner.</a></p>
     </section>
 
     <!-- 7. priorities -->
     <section class="card o-prio" aria-labelledby="prio-h">
       <div class="sec-head">
         <h2 class="t-h2" id="prio-h">Top priorities</h2>
-        <span class="sec-note tnum" id="prio-count" aria-live="polite">0 of 3 done</span>
+        <span class="sec-note tnum" id="prio-count" aria-live="polite"></span>
       </div>
-      <ul class="prio" id="prio-list">
-        <li><label class="chk"><input type="checkbox" name="p1"><span class="chk-t">Approve 4 expenses ($300.40)</span><span class="prio-n" aria-hidden="true">1</span></label></li>
-        <li><label class="chk"><input type="checkbox" name="p2"><span class="chk-t">Decide ATLAS first payout: $1,350 or $1,600</span><span class="prio-n" aria-hidden="true">2</span></label></li>
-        <li><label class="chk"><input type="checkbox" name="p3"><span class="chk-t">Pick the agency name</span><span class="prio-n" aria-hidden="true">3</span></label></li>
-      </ul>
+      <ul class="prio" id="prio-list"></ul>
     </section>
 
 
@@ -216,60 +95,10 @@
         <span class="sec-note">This week</span>
       </div>
       <ul class="grid2 tiles">
-        <li class="tile">
-          <span class="badge b-mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10"/><path d="M4 6.5l1.2 1.2L7.2 5.5M4 12l1.2 1.2L7.2 11"/><circle cx="5.5" cy="17.5" r="1.3"/></svg></span>
-          <div class="tile-foot"><span class="tile-lbl">Tasks today</span><span class="tile-num">3</span></div>
-        </li>
-        <li class="tile">
-          <span class="tag">sample</span>
-          <span class="badge b-lilac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
-          <div class="tile-foot"><span class="tile-lbl">Open tasks</span><span class="tile-num">6</span></div>
-        </li>
-        <li class="tile">
-          <span class="tag">sample</span>
-          <span class="badge b-yellow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg></span>
-          <div class="tile-foot"><span class="tile-lbl">Done this week</span><span class="tile-num">0</span></div>
-        </li>
-        <li class="tile">
-          <span class="tag">sample</span>
-          <span class="badge b-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4l2 2.5h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg></span>
-          <div class="tile-foot"><span class="tile-lbl">Projects</span><span class="tile-num">3</span></div>
-        </li>
-      </ul>
-    </section>
-
-    <!-- 8. activity -->
-    <section class="card o-act" aria-labelledby="act-h">
-      <div class="act-head">
-        <span class="badge b-deep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3.5L5.5 13.5H12l-1 7 7.5-10H12z"/></svg></span>
-        <div style="flex:1;min-width:0">
-          <h2 class="t-h2" id="act-h">Focus hours this week</h2>
-          <p><span class="tnum">8h</span> so far · goal <span class="tnum">30h</span></p>
-        </div>
-        <span class="tag">sample</span>
-      </div>
-      <figure style="margin:0" role="img" aria-label="Sample focus hours: Monday 5.5 hours done, Tuesday 2.5 hours so far, Wednesday to Sunday planned 5, 4.5, 6, 2 and 1.5 hours.">
-        <div class="chart" aria-hidden="true">
-          <div class="y-ax"><span style="top:0">8h</span><span style="top:50%">4h</span><span style="top:100%">0</span></div>
-          <div class="plot">
-            <i class="grid-l" style="top:0"></i><i class="grid-l" style="top:50%"></i><i class="grid-l" style="top:100%"></i>
-            <div class="bars">
-              <div class="bar-c"><i class="bar done" style="--h:68.75%"></i></div>
-              <div class="bar-c"><i class="bar today" style="--h:31.25%"></i><span class="bar-v" style="--h:31.25%">2.5h</span></div>
-              <div class="bar-c"><i class="bar" style="--h:62.5%"></i></div>
-              <div class="bar-c"><i class="bar" style="--h:56.25%"></i></div>
-              <div class="bar-c"><i class="bar" style="--h:75%"></i></div>
-              <div class="bar-c"><i class="bar" style="--h:25%"></i></div>
-              <div class="bar-c"><i class="bar" style="--h:18.75%"></i></div>
-            </div>
-          </div>
-        </div>
-        <div class="x-ax" aria-hidden="true"><span>Mon</span><span class="on">Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
-      </figure>
-      <ul class="legend">
-        <li><i style="background:var(--sage)"></i>Done</li>
-        <li><i style="background:var(--deep)"></i>Today</li>
-        <li><i style="background:var(--sage-pale);box-shadow:inset 0 0 0 1px #CFD9CB"></i>Planned</li>
+        <li class="tile"><span class="badge b-mint"></span><div class="tile-foot"><span class="tile-lbl">Needs you</span><span class="tile-num" id="sNeeds">—</span></div></li>
+        <li class="tile"><span class="badge b-lilac"></span><div class="tile-foot"><span class="tile-lbl">Events this week</span><span class="tile-num" id="sEvents">—</span></div></li>
+        <li class="tile"><span class="badge b-yellow"></span><div class="tile-foot"><span class="tile-lbl">Open decisions</span><span class="tile-num" id="sDec">—</span></div></li>
+        <li class="tile"><span class="badge b-pink"></span><div class="tile-foot"><span class="tile-lbl">My tasks</span><span class="tile-num" id="sTasks">0</span></div></li>
       </ul>
     </section>
 
@@ -277,30 +106,31 @@
     <section class="o-goals" aria-labelledby="goals-h">
       <div class="sec-head">
         <h2 class="t-h2" id="goals-h">Goals</h2>
-        <span class="sec-note">2 of 4 set</span>
+        <span class="sec-note">Live</span>
       </div>
-      <ul class="grid2 goals">
+      <ul class="grid2 goals" id="goals">
         <li class="goal">
-          <div class="goal-top"><span class="badge b-mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 17l5-5 3.5 3.5 8-8"/><path d="M14.5 7.5h5.5V13"/></svg></span><span class="goal-cat">Financial</span></div>
+          <div class="goal-top"><span class="badge b-mint"></span><span class="goal-cat">Trading</span></div>
           <p class="goal-title">Pass the 50K eval</p>
-          <div class="prog" role="progressbar" aria-label="Pass the 50K eval" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64"><i style="--p:64%"></i></div>
-          <div class="goal-foot"><span>$1,073 to go</span><b>64%</b></div>
+          <div class="prog" role="progressbar" aria-label="Pass the 50K eval" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="gLitBar"><i style="--p:0%"></i></div>
+          <div class="goal-foot"><span id="gLitT">—</span><b id="gLitP">—</b></div>
         </li>
         <li class="goal">
-          <div class="goal-top"><span class="badge b-peach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="17" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3.5 12.5h17"/></svg></span><span class="goal-cat">Business</span></div>
+          <div class="goal-top"><span class="badge b-lilac"></span><span class="goal-cat">Payout</span></div>
+          <p class="goal-title">ATLAS first payout</p>
+          <div class="prog" role="progressbar" aria-label="ATLAS first payout" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="gAtBar"><i style="--p:0%"></i></div>
+          <div class="goal-foot"><span id="gAtT">—</span><b id="gAtP">—</b></div>
+        </li>
+        <li class="goal">
+          <div class="goal-top"><span class="badge b-peach"></span><span class="goal-cat">Business</span></div>
           <p class="goal-title">First agency client</p>
           <div class="prog" role="progressbar" aria-label="First agency client" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i style="--p:0%"></i></div>
-          <div class="goal-foot"><span>$0 of $5,000/mo</span><b>0%</b></div>
+          <div class="goal-foot"><span>$0 / mo so far</span><b>0%</b></div>
         </li>
         <li class="goal empty">
-          <div class="goal-top"><span class="badge b-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3.5l2-5 3.5 10 2.5-6.5 1.5 1.5H21"/></svg></span><span class="goal-cat">Fitness</span></div>
-          <p class="goal-hint">No goal yet</p>
-          <button type="button" class="goal-set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>Set a goal<span class="sr-only"> for fitness</span></button>
-        </li>
-        <li class="goal empty">
-          <div class="goal-top"><span class="badge b-lilac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 18.5c0-8 5-13 13-13 0 8-5 13-13 13z"/><path d="M5.5 18.5L13 11"/></svg></span><span class="goal-cat">Personal</span></div>
-          <p class="goal-hint">No goal yet</p>
-          <button type="button" class="goal-set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>Set a goal<span class="sr-only"> for personal</span></button>
+          <div class="goal-top"><span class="badge b-pink"></span><span class="goal-cat">Personal</span></div>
+          <p class="goal-hint">Your goals live in the full planner</p>
+          <a class="goal-set" href="../planner/">Open planner</a>
         </li>
       </ul>
     </section>
@@ -319,55 +149,78 @@
   <p class="sr-only" id="qa-live" aria-live="polite"></p>
 </div>
 
+<script type="module" src="ren-live.js"></script>
 <script>
 (function () {
-  var list = document.getElementById('prio-list');
-  var count = document.getElementById('prio-count');
-  function recount() {
-    var boxes = list.querySelectorAll('input[type=checkbox]');
-    var done = 0;
-    boxes.forEach(function (b) { if (b.checked) done++; });
-    count.textContent = done + ' of ' + boxes.length + ' done';
+  function $(id) { return document.getElementById(id); }
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  var LS = "ren.planner.tasks", M = null, pick = null;
+  function tasks() { try { return JSON.parse(localStorage.getItem(LS) || "[]") || []; } catch (e) { return []; } }
+  function saveTasks(t) { try { localStorage.setItem(LS, JSON.stringify(t.slice(-40))); } catch (e) {} }
+  try { $("pDate").textContent = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }); } catch (e) {}
+  /* New York days of this week, Monday first */
+  function etDay(d) { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(d); }
+  function week() {
+    var today = etDay(new Date()), t = new Date(today + "T12:00:00Z"), dow = (t.getUTCDay() + 6) % 7, out = [];
+    for (var k = 0; k < 7; k++) { var d = new Date(t.getTime() + (k - dow) * 86400000); out.push({ ymd: d.toISOString().slice(0, 10), dow: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][k], num: d.getUTCDate(), today: d.toISOString().slice(0, 10) === today, past: d.toISOString().slice(0, 10) < today, wk: k < 5 }); }
+    return out;
   }
-  list.addEventListener('change', recount);
-
-  // quick add: appends a task to the priorities list
-  var form = document.getElementById('qa'), input = document.getElementById('qa-in'), live = document.getElementById('qa-live');
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var text = input.value.trim();
-    if (!text) { input.focus(); return; }
-    var n = list.children.length + 1;
-    var li = document.createElement('li'); li.className = 'added';
-    var lab = document.createElement('label'); lab.className = 'chk';
-    var cb = document.createElement('input'); cb.type = 'checkbox'; cb.name = 'p' + n;
-    var t = document.createElement('span'); t.className = 'chk-t'; t.textContent = text;
-    var num = document.createElement('span'); num.className = 'prio-n'; num.setAttribute('aria-hidden', 'true'); num.textContent = n;
-    lab.append(cb, t, num); li.append(lab); list.append(li);
-    input.value = ''; recount();
-    live.textContent = 'Added: ' + text;
-  });
-
-  // week strip: switch the schedule panel
-  var days = document.querySelectorAll('.wk-day');
-  var head = document.getElementById('sched-day'), title = document.getElementById('sched-h');
-  var names = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
-  var counts = { tue: 4, wed: 1, thu: 2, fri: 1 };
-  function pick(day) {
-    days.forEach(function (d) { d.setAttribute('aria-pressed', String(d.dataset.day === day)); });
-    var panel = counts[day] ? day : 'empty';
-    document.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.dataset.panel !== panel; });
-    var c = counts[day] || 0;
-    title.textContent = day === 'tue' ? "Today's schedule" : 'Schedule';
-    head.textContent = names[day] + ' · ' + (c ? c + (c === 1 ? ' event' : ' events') : 'free');
+  var COL = { news: "ev-pink", own: "ev-mint", mkt: "ev-yellow", fed: "ev-peach" };
+  function dayItems(day) {
+    var items = [];
+    if (day.wk) { items.push({ time: "09:30", end: "16:00", title: "NQ cash session · bots on watch", kind: "mkt" }); }
+    (M ? M.events : []).forEach(function (e) { if (e.date === day.ymd) items.push({ time: e.time, end: "", at: e.at, title: e.title, kind: /fomc|fed/i.test(e.title) ? "fed" : e.kind }); });
+    return items.sort(function (a, b) { return a.time.localeCompare(b.time); });
   }
-  days.forEach(function (d) { d.addEventListener('click', function () { pick(d.dataset.day); }); });
-  document.getElementById('wk-today').addEventListener('click', function () { pick('tue'); });
-
-  // reflection opens after 4 PM (prototype: today is before the close)
-  document.querySelector('.btn-deep').addEventListener('click', function (e) {
-    if (this.getAttribute('aria-disabled') === 'true') e.preventDefault();
+  function drawWeek() {
+    var W = week(), strip = $("wkStrip"); strip.textContent = "";
+    $("wk-h").textContent = new Date(W[0].ymd + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", timeZone: "UTC" }) + " " + W[0].num + " – " + W[6].num;
+    if (!pick || !W.some(function (d) { return d.ymd === pick; })) pick = (W.filter(function (d) { return d.today; })[0] || W[0]).ymd;
+    W.forEach(function (d) {
+      var n = dayItems(d).filter(function (x) { return x.kind !== "mkt"; }).length;
+      var b = el("button", "wk-day" + (d.past ? " is-past" : "")); b.type = "button"; b.setAttribute("aria-pressed", String(d.ymd === pick));
+      b.setAttribute("aria-label", d.dow + " " + d.num + (d.today ? ", today" : "") + ", " + (n ? n + " event" + (n === 1 ? "" : "s") : "nothing special"));
+      b.append(el("span", "wk-dow", d.dow), el("span", "wk-num", String(d.num)), el("i", "wk-dot" + (n ? "" : " none")));
+      b.addEventListener("click", function () { pick = d.ymd; drawWeek(); });
+      strip.appendChild(b);
+    });
+    var day = W.filter(function (d) { return d.ymd === pick; })[0], items = dayItems(day), L = $("schedList"); L.textContent = "";
+    $("sched-h").textContent = day.today ? "Today's schedule" : "Schedule";
+    var ev = items.filter(function (x) { return x.kind !== "mkt"; }).length;
+    $("sched-day").textContent = new Date(day.ymd + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" }) + " · " + (ev ? ev + " event" + (ev === 1 ? "" : "s") : day.wk ? "market day" : "free");
+    if (!items.length) { var r0 = el("li", "tl-row"); r0.append(el("div", "tl-time", ""), (function () { var f = el("div", "free"); f.appendChild(el("span", "free-txt", "Nothing planned. Markets closed.")); return f; })()); L.appendChild(r0); return; }
+    items.forEach(function (x) {
+      var r = el("li", "tl-row"), a = el("article", "ev " + (COL[x.kind] || "ev-mint")), body = el("div", "ev-body");
+      body.append(el("h3", "ev-title", x.title), el("p", "ev-meta", x.end ? x.time + " – " + x.end + " ET" : (x.at || x.time) + " ET"));
+      a.append(el("span", "ev-av"), body); r.append(el("div", "tl-time", x.time), a); L.appendChild(r);
+    });
+  }
+  function drawPrio() {
+    var list = $("prio-list"); list.textContent = ""; var P = (M && window.REN ? window.REN.priorities(M) : []), T = tasks(), n = 0;
+    P.forEach(function (p) { n++; var li = el("li"), a = el("a", "chk"); a.href = p.href; a.append(el("span", "chk-t", p.text), el("span", "prio-n", p.due)); li.appendChild(a); list.appendChild(li); });
+    T.forEach(function (t, k) { n++; var li = el("li", "added"), lab = el("label", "chk"), cb = el("input"); cb.type = "checkbox"; cb.checked = !!t.done;
+      cb.addEventListener("change", function () { var all = tasks(); if (all[k]) { all[k].done = cb.checked; saveTasks(all); } count(); });
+      lab.append(cb, el("span", "chk-t", t.text), el("span", "prio-n", String(n))); li.appendChild(lab); list.appendChild(li); });
+    count();
+  }
+  function count() { var T = tasks(), d = T.filter(function (t) { return t.done; }).length; $("prio-count").textContent = T.length ? d + " of " + T.length + " of your tasks done" : "From your live data"; $("sTasks").textContent = String(T.length - d); }
+  addEventListener("ren:data", function (e) {
+    M = e.detail; var R = window.REN, P = R.priorities(M);
+    $("sNeeds").textContent = String(P.length); $("sEvents").textContent = String(M.events.length); $("sDec").textContent = String(M.decisions.n);
+    var nx = M.events[0]; $("pSub").textContent = P.length + " thing" + (P.length === 1 ? "" : "s") + " need you" + (nx ? " · next: " + nx.title.replace(/\s*\(.*\)$/, "").replace(/ \+ projections/, "") + " " + nx.dayLc + " " + nx.at : "");
+    function goal(acc, bar, t, pc, word) { if (!acc) return; var p = acc.profit != null && acc.goal ? Math.max(0, Math.min(100, Math.round(acc.profit / acc.goal * 100))) : 0;
+      $(bar).setAttribute("aria-valuenow", p); $(bar).firstElementChild.style.setProperty("--p", p + "%"); $(t).textContent = acc.toGo != null ? R.usd0(acc.toGo) + " " + word : "—"; $(pc).textContent = p + "%"; }
+    goal(M.lit, "gLitBar", "gLitT", "gLitP", "to go"); goal(M.atlas, "gAtBar", "gAtT", "gAtP", "to $1,350");
+    drawWeek(); drawPrio();
   });
+  $("qa").addEventListener("submit", function (e) { e.preventDefault(); var i = $("qa-in"), v = i.value.trim(); if (!v) { i.focus(); return; }
+    var T = tasks(); T.push({ text: v.slice(0, 120), done: false }); saveTasks(T); i.value = ""; drawPrio(); $("qa-live").textContent = "Added: " + v; });
+  $("wk-today").addEventListener("click", function () { pick = null; drawWeek(); });
+  var btn = document.querySelector(".btn-deep");
+  if (btn) { var h = +new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", hourCycle: "h23" }).format(new Date());
+    if (h >= 16) { btn.removeAttribute("aria-disabled"); $("refl-opens").textContent = "Saved in your journal"; }
+    btn.addEventListener("click", function (e) { if (this.getAttribute("aria-disabled") === "true") { e.preventDefault(); return; } location.href = "../journal/"; }); }
+  drawWeek(); drawPrio();
 })();
 </script>
 
@@ -380,7 +233,6 @@
     <li><a href="more.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/></svg><span>JARVIS</span><i class="dot"></i></a></li>
   </ul>
 </nav>
-<script>(function(){var h=new Date().getHours();document.getElementById("greet").textContent=(h<12?"Good morning,":h<18?"Good afternoon,":"Good evening,");})();</script>
 <script src="names.js"></script>
 </body>
 </html>
