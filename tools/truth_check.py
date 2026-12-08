@@ -44,6 +44,8 @@ ACCTS = {"z50k": {"name": "Zlarior 50K", "pc": ("mffu50k_eval", "lit"), "plan": 
          "rapid2": {"name": "Rapid EOD 25K #2", "pc": ("rapid2",), "plan": "rapideod25", "biz": "rapid2"},
          "rapid3": {"name": "Rapid EOD 50K #3", "pc": ("rapid3",), "plan": "rapideod50", "biz": "rapid3"}}   # lead 12-07: a 50K slot
 # the trades.json account key of each (tools/live_trades.ACCOUNTS)
+# owner 2026-12-07 21:50 ET: "No, not bought" (Rapid EOD 50K #3): its PC slot exists, no account behind it
+NOT_BOUGHT = {"rapid3"}
 AK = {"z50k": "z50k", "z25k2": "z25k2", "atlas": "atlas25f", "rapid": "rapid25", "rapid2": "rapid2", "rapid3": "rapid3"}
 # plan constants a page may print that are not an account's state (start, floors, buffers, targets, payout lines)
 CONST = {25000, 24000, 25100, 26100, 26350, 26500, 26850, 27100, 52600, 26000, 50000, 48000, 50100, 52100, 53000, 53600, 54100, 51000, 24500, 25500, 26250}
@@ -223,8 +225,11 @@ def feed_checks(site: str, now: float, feed_file: str | None = None) -> dict:
     ntl = _l(_d(_d(L).get("nt")).get("a"))
     for k, spec in ACCTS.items():
         if k in T and T[k].get("src") == "life" and ntl and not any(isinstance(r, list) and len(r) > 1 and r[1] in spec["pc"] for r in ntl):
-            flag("info", "PC status post", f"{spec['name']}: NinjaTrader shows no account behind this slot (never traded): nothing can trade there; "
-                 "if it was bought, NinjaTrader can't see it")
+            if k in NOT_BOUGHT:
+                flag("info", "PC status post", f"{spec['name']}: not bought (owner 12-07); its PC slot is still set up, nothing can trade there")
+            else:
+                flag("info", "PC status post", f"{spec['name']}: NinjaTrader shows no account behind this slot (never traded): nothing can trade there; "
+                     "if it was bought, NinjaTrader can't see it")
         if k not in T:
             st = str(_d(planned.get(spec["biz"])).get("status") or "")
             flag("info" if st in ("buying", "planned") else "warn", "PC status post",
