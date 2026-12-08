@@ -137,3 +137,6 @@ body.mapview .card h3{font-size:14px;margin:0}
 .hero .needs[data-level=ok]{padding:10px 14px}
 main p a:not([class]){color:var(--gold2);text-underline-offset:3px}  /* day-arenas DESIGN: no default browser blue */
 /* day-arenas DESIGN: #needs reserves one item (the usual case) so its late fill does not push the page (layout shift 0.06 on a phone line) */
+
+/* the Home > hub row sits straight in <body> here: give it the 12 px side gutters the other pages have (Go to touched the screen edge at 390; 2026-12-08) */
+body > .gn-row { padding: 0 calc(env(safe-area-inset-right, 0px) + 12px) 0 calc(env(safe-area-inset-left, 0px) + 12px); }

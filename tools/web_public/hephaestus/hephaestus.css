@@ -19,7 +19,8 @@ button:focus-visible, .strip:focus-visible { outline: 2px solid var(--h-acc); ou
 html[data-noscene] #view { display: none; }
 html[data-noscene] body { background: radial-gradient(60% 40% at 30% 30%, #3a2a1c, #14110e 70%); }
 
-.top { position: fixed; top: 0; left: 0; right: 0; padding: calc(var(--st) + 12px) calc(var(--sr) + 16px) 0 calc(var(--sl) + 16px); display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-height: 52px; pointer-events: none; }
+.top { position: fixed; top: 0; left: 0; right: 0; padding: calc(var(--st) + 12px) calc(var(--sr) + 16px) 0 calc(var(--sl) + 16px); display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-height: 52px; pointer-events: none; flex-wrap: wrap; }
+.top > .gn-row { flex: 1 0 100%; min-width: 0; margin: 0; }   /* the Home > hub > page row gets its own line at phone width (it pushed the title and Go to off-screen; 2026-12-08) */
 .brand h1 { margin: 0; font: 600 26px/1.1 var(--serif); letter-spacing: .01em; color: #f3ece0; }
 .brand h1::after { content: ""; display: block; width: 56px; height: 2px; margin-top: 7px; background: linear-gradient(90deg, #c8a24a, transparent); }
 .brand .sub { margin: 6px 0 0; font-size: 13px; color: #cfc4b2; }
