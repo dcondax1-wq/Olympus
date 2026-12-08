@@ -8,10 +8,10 @@
 .w-bar { display: flex; align-items: center; gap: 10px; margin: 4px 0 10px; }
 .w-jump { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 2px 0; }
 .w-jump::-webkit-scrollbar { display: none; }
-.w-jump button { flex: none; min-height: 36px; padding: 0 12px; border-radius: 18px; font-size: 12px; color: var(--text2); background: rgba(7,10,20,.55);
+.w-jump button { flex: none; min-height: 44px; padding: 0 13px; border-radius: 22px; font-size: 12px; color: var(--text2); background: rgba(7,10,20,.55);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(var(--cy), .14); white-space: nowrap; }
 .w-jump button[aria-selected='true'] { color: #CFF3FF; box-shadow: inset 0 0 0 1px rgba(var(--cy), .55), 0 0 12px rgba(var(--cy), .25); }
-.w-edit { flex: none; min-height: 40px; padding: 0 14px; font-size: 13px; }
+.w-edit { flex: none; min-height: 44px; padding: 0 14px; font-size: 13px; }
 
 /* the curved wall (Immersive): a sideways row of screens, each turned toward you by its distance from the centre (wall.js) */
 .w-wall { display: flex; gap: 12px; overflow-x: auto; overflow-y: visible; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none;

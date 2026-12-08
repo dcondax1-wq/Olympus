@@ -141,7 +141,7 @@ function renderPlates() {
       <div class="c-pl-m"><span>${esc(g.label)}</span><b>${esc(fmt.usd(g.have))} <i>of ${esc(fmt.usd(g.need))}</i></b></div>${meter(g.frac, 'gold')}
       <div class="c-pl-sub">${g.left > 0 ? esc(fmt.usd(g.left)) + ' to go' : g.kind === 'pass' ? 'Target reached' : 'Eligible amount reached'}${g.kind === 'payout' ? ' · first payout line' : ''}</div>
       <div class="c-pl-m"><span>Drawdown room${a.roomSrc === 'estimate' ? ' · ESTIMATE' : ''}</span><b>${a.room == null ? '—' : (a.roomSrc === 'estimate' ? '≈' : '') + esc(fmt.usd(a.room))} <i>of ${esc(fmt.usd(a.mll))}</i></b></div>${meter(a.roomFrac, 'vio' + (a.roomSrc === 'estimate' ? ' est' : ''))}
-      <div class="c-pl-sub">${esc(a.srcText)}${a.t ? ' · ' + esc(D.hmET(a.t, now())) : ''}</div></button>`;
+      <div class="c-pl-sub">${a.roomSrc === 'estimate' ? 'Room: ESTIMATE from the plan + the day-end curve · balance: ' : a.roomSrc === 'pc' ? '' : 'Room: waiting for data · balance: '}${esc(a.srcText)}${a.t ? ' · ' + esc(D.hmET(a.t, now())) : ''}</div></button>`;
   }).join('');
   el.querySelectorAll('.c-plate').forEach((b) => { b.onclick = () => open(b.dataset.key); });
 }
@@ -164,7 +164,7 @@ function renderLimits() {
   const lines = [];
   lines.push(`<div><span>PC status report (balances, room, armed)</span><span class="o-fresh" data-t="${typeof L.t === 'number' ? L.t : ''}"></span></div>`);
   lines.push(`<div><span>NinjaTrader rows (cash, position, today)</span><span class="o-fresh" data-t="${L.nt && typeof L.nt.t === 'number' ? L.nt.t : ''}"></span></div>`);
-  el.innerHTML = lines.join('') + `<p class="o-note">Room marked ≈ / ESTIMATE: the PC's post had no room for that account, so it is the plan's max loss counted from the account's highest end-of-day profit in the PC's own curve. MFFU's dashboard is the final word. Funded balances are shown the way MFFU shows them (profit since funded). The Rapid EOD 50K slot on the PC was not bought and is not shown.</p>`;
+  el.innerHTML = lines.join('') + `<p class="o-note">Room marked ≈ / ESTIMATE: the PC's post had no room for that account, so it is the plan's max loss counted from the account's highest end-of-day profit in the PC's own curve. MFFU's dashboard is the final word. Funded balances are shown the way MFFU shows them (profit since funded).</p>`;
   el.querySelectorAll('.o-fresh').forEach((x) => fresh(x, x.dataset.t ? +x.dataset.t : null, 20 * 60));
 }
 
@@ -201,6 +201,7 @@ function open(key) {
   const lim = a.notes.slice();
   lim.push('Rules from docs/ACCOUNT_RULES.md (checked 2026-12-02); MFFU\'s own pages decide.');
   html += `<h3 class="c-ds-h">Limits</h3><ul class="c-ds-lim">${lim.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  html += `<p><a class="c-ds-link" href="../business/mffu.html">My MFFU Accounts: payouts and 7-day clocks ›</a></p>`;
   sheet({ title: a.name, html });
 }
 function nice(day) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(day || '')); if (!m) return String(day || ''); const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12)); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()] + ' ' + (+m[2]) + '/' + (+m[3]); }

@@ -1,6 +1,6 @@
 /* TITAN: the NQ cockpit (night-omega-trade 2026-12-08). The floor painting behind smoked glass; the price is the one focus. Page styles only. */
 .t-hero { padding-bottom: 4px; }
-.t-link { color: var(--gold); font-size: 12px; letter-spacing: .02em; display: inline-flex; align-items: center; min-height: 32px; }
+.t-link { color: var(--gold); font-size: 12px; letter-spacing: .02em; display: inline-flex; align-items: center; min-height: 44px; margin: -6px 0; padding: 0 2px 0 10px; }
 
 /* ---------- the price ---------- */
 .t-quote { position: relative; margin: 6px 0 0; padding: 12px 14px 12px; border-radius: var(--r); cursor: pointer;
