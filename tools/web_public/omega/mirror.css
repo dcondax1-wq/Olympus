@@ -1,0 +1,20 @@
+/* MIRROR (Omega, helper VAULT round 2): live vs the replay twin. Violet-gold for simulation, mint / red only for real live $. */
+.mi-big { display: grid; gap: 2px; margin-bottom: 12px; }
+.mi-big b { font: 600 30px/1.1 var(--f-display); color: var(--gold-hi); letter-spacing: .02em; }
+.mi-big b small { font: 500 15px/1 var(--f-ui); color: var(--text2); }
+.mi-big span { color: var(--text2); font-size: 13px; }
+.mi-sim { margin: 12px 0 0; color: var(--text2); font-size: 12.5px; line-height: 1.45; }
+.mi-sim b { color: var(--violet-hi); }
+.mi-sim .o-badge { margin-right: 4px; }
+.mi-drop { margin: 8px 0 0; color: var(--text3); font-size: 11.5px; }
+.mi-acc .t small { white-space: normal; overflow-wrap: anywhere; }
+.mi-weeks { margin-bottom: 10px; }
+.mi-day { margin: 14px 2px 7px; font: 600 12px/1.2 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--text2); }
+.mi-r .t small { white-space: normal; }
+.mi-r .t small .o-badge { font-style: normal; margin-left: 4px; vertical-align: 1px; }
+.mi-two { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; text-align: right; }
+.mi-two .mi-tw { color: var(--violet-hi); font-size: 12px; font-variant-numeric: tabular-nums; }
+.mi-two b { font-size: 14.5px; }
+.mi-two b em { font-style: normal; font-weight: 500; font-size: 12px; }
+html[data-mode='terminal'] .mi-big b { font: 650 24px/1.1 var(--f-ui); }
+.mi-band { height: 230px; }

@@ -135,3 +135,24 @@ export function etEpoch(day, hm) {
 
 /** true for the hidden paper bot's id / name (never shown) */
 export const hiddenBot = (s) => new RegExp('\\b' + ['bl', 'itz'].join('') + '\\b', 'i').test(String(s || ''));
+
+/** the PC's newest 15-min post (pc_feed.js, the same loader and URL as olympus/truth.js withPcFeed), or null after ms (default 6 s).
+ *  One answer per page. Read only: it polls the public status channel named in ../status_feed.json. */
+let pcP = null;
+export function pcPost(ms) {
+  if (pcP) return pcP;
+  pcP = new Promise((res) => {
+    const go = () => {
+      const F = window.PC_FEED;
+      if (!F || typeof F.fetchLatest !== 'function') { res(null); return; }
+      Promise.race([F.fetchLatest({ feedUrl: new URL('../status_feed.json', import.meta.url).href }), new Promise((r) => setTimeout(() => r(null), ms || 6000))])
+        .then((j) => res(j && typeof j === 'object' ? j : null), () => res(null));
+    };
+    if (window.PC_FEED) { go(); return; }
+    try {
+      const s = document.createElement('script'); s.src = new URL('../pc_feed.js?v=n14', import.meta.url).href; s.async = true;
+      s.onload = go; s.onerror = () => res(null); document.head.appendChild(s);
+    } catch (e) { res(null); }
+  });
+  return pcP;
+}

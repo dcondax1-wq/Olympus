@@ -1,0 +1,23 @@
+/* AUTOPSY (Omega, helper VAULT round 2): trade forensics. Mint / red only on real $ results. */
+.au-band { height: 360px; }
+.au-hudl b { font-size: 15px; }
+.au-bots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.au-bot { padding: 12px 13px; min-width: 0; }
+.au-bot.all { box-shadow: inset 0 0 0 1px var(--hair2), 0 10px 30px rgba(0,0,0,.35); }
+.au-bk { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; min-width: 0; }
+.au-bk b { font: 600 15px/1.2 var(--f-display); letter-spacing: .03em; color: var(--gold-hi); white-space: nowrap; }
+.au-bk small { margin-left: auto; flex: none; color: var(--text3); font-size: 11px; }
+.au-net { display: block; margin: 7px 0 8px; font-size: 22px; font-weight: 650; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.au-bs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 5px; }
+.au-bs span { display: flex; flex-direction: column; color: var(--text3); font-size: 10.5px; letter-spacing: .03em; text-transform: uppercase; min-width: 0; }
+.au-bs b { color: var(--text); font-size: 13.5px; font-weight: 600; text-transform: none; letter-spacing: 0; overflow-wrap: anywhere; }
+.au-filters { display: grid; gap: 6px; margin-bottom: 10px; }
+.au-side { display: inline-block; margin-left: 8px; padding: 2px 6px; border-radius: 6px; font: 650 10.5px/1.2 var(--f-ui); letter-spacing: .05em; vertical-align: 1px; }
+.au-side.l { color: #BFF0C8; background: rgba(119,219,137,.12); }
+.au-side.s { color: #FFD3D9; background: rgba(242,106,121,.13); }
+.au-tr .t small, .au-cov .t small { white-space: normal; overflow-wrap: anywhere; }
+.au-hand { font-style: normal; color: var(--gold); white-space: nowrap; }
+.au-rule b { color: var(--text2); }
+.au-covn { margin: 10px 2px 2px; }
+html[data-mode='terminal'] .au-net { font-size: 19px; }
+@media (max-width: 380px) { .au-net { font-size: 19px; } .au-bot { padding: 11px; } }
