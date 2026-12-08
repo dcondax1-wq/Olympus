@@ -1,0 +1,109 @@
+/* Olympus Renaissance - shared foundation.
+   Every page links base.css + its own theme file. A theme only sets the tokens below
+   and styles its own components; layout rules here stay the same everywhere. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+img, svg { display: block; }
+button { font: inherit; color: inherit; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+.num, .tnum { font-variant-numeric: tabular-nums; }
+
+/* 4px spacing grid */
+:root {
+  --sp1: 4px; --sp2: 8px; --sp3: 12px; --sp4: 16px; --sp5: 20px; --sp6: 24px; --sp8: 32px; --sp10: 40px;
+  --pad: 20px;
+  --tab-h: 64px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --dur: 180ms;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+}
+@media (max-width: 360px) { :root { --pad: 16px; } }
+
+/* type scale */
+.t-display { font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
+.t-title { font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+.t-h2 { font-size: 17px; line-height: 24px; font-weight: 600; margin: 0; }
+.t-body { font-size: 15px; line-height: 22px; }
+.t-small { font-size: 13px; line-height: 18px; }
+.t-cap { font-size: 12px; line-height: 16px; letter-spacing: 0.01em; }
+.t-over { font-size: 11px; line-height: 14px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; }
+.muted { color: var(--muted); }
+
+/* page frame: content clears the tab bar */
+.page {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: calc(var(--safe-t) + 12px) var(--pad) calc(var(--tab-h) + var(--safe-b) + 32px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp6);
+}
+.stack { display: flex; flex-direction: column; gap: var(--sp3); }
+.row { display: flex; align-items: center; gap: var(--sp3); }
+.between { display: flex; align-items: center; justify-content: space-between; gap: var(--sp3); }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp3); }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp3); }
+
+/* touch targets */
+.tap { min-height: 44px; min-width: 44px; }
+
+/* horizontal chip scroller (sub-navigation) */
+.subnav {
+  display: flex; gap: var(--sp2); overflow-x: auto; scrollbar-width: none;
+  margin: 0 calc(var(--pad) * -1); padding: 2px var(--pad);
+  scroll-snap-type: x proximity; scroll-padding-inline: var(--pad);
+}
+.subnav::-webkit-scrollbar { display: none; }
+.subnav a { flex: 0 0 auto; scroll-snap-align: start; min-height: 40px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 500; white-space: nowrap; transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
+
+/* bottom tab bar (same on every page; colors come from the theme) */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  padding: 6px 8px calc(var(--safe-b) + 6px);
+  background: var(--tab-bg);
+  border-top: 1px solid var(--tab-line);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  backdrop-filter: saturate(160%) blur(18px);
+}
+.tabbar ul { list-style: none; margin: 0 auto; padding: 0; max-width: 600px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.tabbar a {
+  height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  font-size: 11px; font-weight: 500; color: var(--tab-off); border-radius: 14px;
+  transition: color var(--dur) var(--ease);
+}
+.tabbar a svg { width: 24px; height: 24px; }
+.tabbar a[aria-current="page"] { color: var(--tab-on); }
+.tabbar a[aria-current="page"] .dot { opacity: 1; }
+.tabbar .dot { width: 4px; height: 4px; border-radius: 2px; background: currentColor; opacity: 0; margin-top: -1px; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* entry motion: short and calm */
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 240ms var(--ease) both; }
+.rise:nth-child(2) { animation-delay: 30ms; } .rise:nth-child(3) { animation-delay: 60ms; }
+.rise:nth-child(4) { animation-delay: 90ms; } .rise:nth-child(5) { animation-delay: 120ms; }
+.rise:nth-child(n+6) { animation-delay: 150ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* desktop: the tab bar floats as a centred pill */
+@media (min-width: 900px) {
+  .tabbar { left: 50%; right: auto; transform: translateX(-50%); bottom: 16px; width: min(560px, 92vw); border-radius: 22px; border: 1px solid var(--tab-line); padding: 4px 8px; box-shadow: 0 12px 40px rgba(0, 0, 0, .18); }
+}

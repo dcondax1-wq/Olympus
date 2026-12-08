@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" fill="none" stroke="#1F3B2C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <!-- evening sky: crescent moon + two small stars -->
+  <path d="M199 20a11 11 0 1 0 12.5 15.5A8.5 8.5 0 0 1 199 20z" fill="#fff"/>
+  <path d="M176 28v6M173 31h6"/>
+  <path d="M30 34v5M27.5 36.5h5"/>
+  <circle cx="52" cy="22" r="1.2" fill="#1F3B2C" stroke="none"/>
+  <circle cx="160" cy="16" r="1.2" fill="#1F3B2C" stroke="none"/>
+
+  <!-- body (the one sage fill) -->
+  <path d="M78 140c0-28 11-46 32-53l10 9 10-9c21 7 32 25 32 53" fill="#B9CDB4"/>
+  <path d="M110 87l10 12 10-12"/>
+  <path d="M94 110c-3 9-3.5 19-1.5 30M146 110c3 9 3.5 19 1.5 30"/>
+  <!-- neck -->
+  <path d="M115.5 76.5v10.5M124.5 76.5v10.5"/>
+  <!-- head -->
+  <circle cx="120" cy="61" r="17" fill="#fff"/>
+  <path d="M103.2 63.5c-2.4-.2-3.9 1.4-3.6 3.4.3 2 2.2 3.2 4.4 2.6M136.8 63.5c2.4-.2 3.9 1.4 3.6 3.4-.3 2-2.2 3.2-4.4 2.6" fill="#fff"/>
+  <!-- hair -->
+  <path d="M103.2 64c-3-14.5 5-25 17-25 12.5 0 20 9.5 16.6 24.5-1.6-4.6-4.4-8.2-8.3-10.4-4.6 4.6-12.4 6.6-19.5 5.6-2.8 1.4-4.8 3.2-5.8 5.3z" fill="#1F3B2C"/>
+  <!-- face -->
+  <circle cx="113.5" cy="64.5" r="1.5" fill="#1F3B2C" stroke="none"/>
+  <circle cx="126.5" cy="64.5" r="1.5" fill="#1F3B2C" stroke="none"/>
+  <path d="M115.8 70.5c2.5 2.2 5.9 2.2 8.4 0"/>
+
+
+  <!-- laptop, seen from behind -->
+  <path d="M100 103h66a4 4 0 0 1 4 4v33h-74v-33a4 4 0 0 1 4-4z" fill="#fff"/>
+  <circle cx="133" cy="121" r="3.2"/>
+
+  <!-- desk -->
+  <path d="M20 140h200"/>
+
+  <!-- mug with steam -->
+  <path d="M42 114h22v20a6 6 0 0 1-6 6H48a6 6 0 0 1-6-6z" fill="#fff"/>
+  <path d="M42 119.5c-7 0-8.5 11.5 0 11.5"/>
+  <path d="M49 106c-2.5-3 2.5-5 0-9M57 106c-2.5-3 2.5-5 0-9"/>
+
+  <!-- plant -->
+  <path d="M200 118V92"/>
+  <path d="M200 110c-9.5 0-15.5-7.5-14.5-16 8.5.5 14.5 7 14.5 16z" fill="#B9CDB4"/>
+  <path d="M200 101c1-9.5 8-15.5 16-14.5-.5 8.5-7 14.5-16 14.5z" fill="#B9CDB4"/>
+  <path d="M188 118h24l-3.5 22h-17z" fill="#fff"/>
+</svg>

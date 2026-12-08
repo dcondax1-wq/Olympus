@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090812">
+<title>NQ Trading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="galaxy.css">
+</head>
+<body class="t-galaxy">
+<main class="page wide">
+  <header class="gx-hero span">
+    <div class="gx-top">
+      <a class="back" href="home.html"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>Olympus</a>
+      <span class="fresh" title="This preview uses the cloud copy of your data"><i></i>Last close Thu Dec 3 · live on PC</span>
+    </div>
+    <div class="quote rise">
+      <div class="sym"><span class="sess">Closed</span>NQ · Nasdaq-100 futures</div>
+      <div class="row" style="align-items:baseline;gap:12px;flex-wrap:wrap">
+        <span class="px" id="px">27,656.00</span>
+        <span class="chg pos" id="chg">+279.25 (+1.02%)</span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Trading sections" style="margin-top:8px">
+      <a href="#" aria-current="page">Overview</a><a href="#">Markets</a><a href="#">Bots</a><a href="#">Accounts</a><a href="#">Research</a><a href="#">Order Flow</a><a href="#">Journal</a><a href="#">Intelligence</a>
+    </nav>
+  </header>
+
+  <!-- left -->
+  <div class="stack" style="gap:24px">
+    <section class="card chartcard rise" aria-labelledby="ch">
+      <div class="between" style="padding:2px 4px 8px">
+        <h2 class="t-h2" id="ch">NQ chart</h2>
+        <div class="tf" role="group" aria-label="Timeframe">
+          <button type="button" data-tf="15m" aria-pressed="false">15m</button>
+          <button type="button" data-tf="1h" aria-pressed="false">1H</button>
+          <button type="button" data-tf="1d" aria-pressed="true">1D</button>
+        </div>
+      </div>
+      <svg class="candles" id="cv" role="img" aria-label="NQ candlestick chart from real futures bars"></svg>
+    </section>
+
+    <div class="kpis rise">
+      <div class="card"><span class="t-cap muted">Realized today</span><b>$0</b></div>
+      <div class="card"><span class="t-cap muted">Open P&amp;L</span><b>$0</b></div>
+      <div class="card"><span class="t-cap muted">Positions</span><b>Flat</b></div>
+    </div>
+
+    <section class="stack rise" aria-labelledby="bh">
+      <div class="sechead"><h2 class="t-h2" id="bh">Bots</h2><a href="#">All bots</a></div>
+      <div class="card pad bot">
+        <div class="head">
+          <span class="orb" aria-hidden="true"></span>
+          <div class="stack" style="gap:2px;min-width:0">
+            <span class="nm"><span data-bot-name>Zlarior</span><button class="rename" id="rename" aria-label="Rename this bot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button></span>
+            <span class="t-cap muted">Liquidity sweeps · Builder 50K + 25K</span>
+          </div>
+          <span class="state"><i></i>Flat</span>
+        </div>
+        <div class="facts">
+          <div><span>Today</span><b>$0</b></div>
+          <div><span>This week</span><b>0 trades</b></div>
+          <div><span>Last trade</span><b class="neg">−$212.80</b></div>
+        </div>
+      </div>
+      <div class="card pad bot">
+        <div class="head">
+          <span class="orb b2" aria-hidden="true"></span>
+          <div class="stack" style="gap:2px;min-width:0">
+            <span class="nm">ATLAS</span>
+            <span class="t-cap muted">Second strategy · sim-funded 25K</span>
+          </div>
+          <span class="state"><i></i>Flat</span>
+        </div>
+        <div class="facts">
+          <div><span>Today</span><b>$0</b></div>
+          <div><span>Trade by</span><b>Fri Dec 11</b></div>
+          <div><span>Last trade</span><b class="neg">−$15.90</b></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- right -->
+  <div class="stack" style="gap:24px">
+    <section class="stack rise" aria-labelledby="ah">
+      <div class="sechead"><h2 class="t-h2" id="ah">Accounts</h2><span class="t-cap muted">Prop-firm balances · not cash</span></div>
+      <div class="card">
+        <div class="acct">
+          <div class="top"><div class="stack" style="gap:2px"><span class="nm">Builder 50K</span><span class="ty">Eval · <span data-bot-name>Zlarior</span></span></div><span class="bal">$51,927</span></div>
+          <div class="bar" aria-label="64% of the profit target"><i style="width:64%"></i></div>
+          <div class="meta"><span>$1,073 to pass</span><span>$1,847 drawdown room</span></div>
+        </div>
+        <div class="acct">
+          <div class="top"><div class="stack" style="gap:2px"><span class="nm">ATLAS funded</span><span class="ty">Sim-funded 25K · profit shown as balance</span></div><span class="bal">$867</span></div>
+          <div class="bar" aria-label="64% of the first payout"><i style="width:64%"></i></div>
+          <div class="meta"><span>$483 to first payout</span><span>Payout at $1,350</span></div>
+        </div>
+        <div class="acct">
+          <div class="top"><div class="stack" style="gap:2px"><span class="nm">Zlarior 25K #2</span><span class="ty">Eval</span></div><span class="bal">$25,697</span></div>
+          <div class="meta"><span class="pos">+$697 since start</span><span></span></div>
+        </div>
+        <div class="acct">
+          <div class="top"><div class="stack" style="gap:2px"><span class="nm">Rapid 25K</span><span class="ty">Eval</span></div><span class="bal">$25,386</span></div>
+          <div class="meta"><span class="pos">+$386 since start</span><span></span></div>
+        </div>
+        <div class="acct">
+          <div class="top"><div class="stack" style="gap:2px"><span class="nm">Rapid 25K #2</span><span class="ty">Eval</span></div><span class="bal">$25,019</span></div>
+          <div class="meta"><span class="pos">+$19 since start</span><span></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stack rise" aria-labelledby="eh">
+      <div class="sechead"><h2 class="t-h2" id="eh">This week</h2><span class="t-cap muted">Eastern time</span></div>
+      <div class="card">
+        <div class="ev"><div class="dt"><span>Wed</span><b>9</b></div><div class="stack" style="gap:2px"><span class="t-body">Fed rate decision</span><span class="t-cap muted">2:00 PM · press conference 2:30</span></div><span class="imp">High</span></div>
+        <div class="ev"><div class="dt"><span>Thu</span><b>10</b></div><div class="stack" style="gap:2px"><span class="t-body">CPI inflation report</span><span class="t-cap muted">8:30 AM</span></div><span class="imp">High</span></div>
+        <div class="ev"><div class="dt"><span>Thu</span><b>10</b></div><div class="stack" style="gap:2px"><span class="t-body">ATLAS keep-alive window</span><span class="t-cap muted">3:30-4:00 PM, only if still no trade</span></div><span class="imp own">Yours</span></div>
+        <div class="ev"><div class="dt"><span>Fri</span><b>11</b></div><div class="stack" style="gap:2px"><span class="t-body">Contract roll check</span><span class="t-cap muted">December to March contract</span></div><span class="imp own">Yours</span></div>
+      </div>
+    </section>
+
+    <section class="stack rise" aria-labelledby="th">
+      <div class="sechead"><h2 class="t-h2" id="th">Recent trades</h2><a href="#">Journal</a></div>
+      <div class="card">
+        <div class="tr"><span class="side" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 13V3M4 7l4-4 4 4"/></svg></span><div class="stack" style="gap:2px"><span class="t-body">ATLAS · long 1</span><span class="t-cap muted">Fri Dec 4 · stop moved by hand</span></div><span class="amt neg">−$15.90</span></div>
+        <div class="tr"><span class="side" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 13V3M4 7l4-4 4 4"/></svg></span><div class="stack" style="gap:2px"><span class="t-body"><span data-bot-name>Zlarior</span> · long 2</span><span class="t-cap muted">Thu Dec 3 · stopped out</span></div><span class="amt neg">−$212.80</span></div>
+        <div class="tr"><span class="side" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 13V3M4 7l4-4 4 4"/></svg></span><div class="stack" style="gap:2px"><span class="t-body">ATLAS · long 2</span><span class="t-cap muted">Wed Dec 2 · target hit</span></div><span class="amt pos">+$676.20</span></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<nav class="tabbar" aria-label="Departments">
+  <ul>
+    <li><a href="home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5h13V9"/><path d="M10 19.5v-5h4v5"/></svg><span>Home</span><i class="dot"></i></a></li>
+    <li><a href="trading.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5v3M7 15.5v5"/><rect x="5" y="6.5" width="4" height="9" rx="1"/><path d="M17 3.5v5M17 15.5v5"/><rect x="15" y="8.5" width="4" height="7" rx="1"/></svg><span>Trading</span><i class="dot"></i></a></li>
+    <li><a href="planner.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5l2 2 4-4"/></svg><span>Planner</span><i class="dot"></i></a></li>
+    <li><a href="agency.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="17" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3.5 12.5h17"/></svg><span>Agency</span><i class="dot"></i></a></li>
+    <li><a href="more.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/></svg><span>JARVIS</span><i class="dot"></i></a></li>
+  </ul>
+</nav>
+<script src="names.js"></script>
+<script src="nq-snapshot.js"></script>
+<script src="chart.js"></script>
+<script>
+(function () {
+  var tf = "1d", svg = document.getElementById("cv");
+  var d = NQ_SNAPSHOT["1d"], last = d[d.length - 1][4], prev = d[d.length - 2][4], ch = last - prev;
+  document.getElementById("px").textContent = RenChart.fmt(last);
+  var c = document.getElementById("chg");
+  c.textContent = (ch >= 0 ? "+" : "−") + RenChart.fmt(Math.abs(ch)) + " (" + (ch >= 0 ? "+" : "−") + Math.abs(ch / prev * 100).toFixed(2) + "%)";
+  c.className = "chg " + (ch >= 0 ? "pos" : "neg");
+  function draw() { RenChart.candles(svg, NQ_SNAPSHOT[tf], { intraday: tf !== "1d", text: "#8F88A6", grid: "rgba(149,117,234,.09)", accent: "#9575EA", accentInk: "#0B0916" }); }
+  document.querySelectorAll(".tf button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      tf = b.dataset.tf;
+      document.querySelectorAll(".tf button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      draw();
+    });
+  });
+  draw(); addEventListener("resize", draw);
+  document.getElementById("rename").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("bot"); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090A0C">
+<title>Olympus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/olympus-peak-tall.jpg">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="obsidian.css">
+</head>
+<body class="t-obsidian">
+<main class="opener">
+  <div class="art" role="img" aria-label="A crystalline silver mountain at night with light on its summit"></div>
+  <div class="glint" aria-hidden="true"></div>
+  <div class="inner">
+    <div class="top">
+      <span class="pill"><i class="live"></i>All systems normal</span>
+      <span class="t-small muted tnum" id="today">Tue, Dec 8</span>
+    </div>
+
+    <div class="wmtop silver" aria-hidden="false">OLYMPUS</div>
+
+    <div class="hero rise">
+      <h1 id="greet">Good morning, Demetri</h1>
+      <p>Bots are flat. Zlarior is <b class="tnum" style="color:#F4F5F7">$1,073</b> from passing.</p>
+    </div>
+
+    <nav class="doors rise" aria-label="Open a department">
+      <a class="door" href="trading.html">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M7 3.5v3M7 15.5v5"/><rect x="5" y="6.5" width="4" height="9" rx="1"/><path d="M17 3.5v5M17 15.5v5"/><rect x="15" y="8.5" width="4" height="7" rx="1"/></svg></span>
+        <span class="txt"><span class="name" data-bot-name>Zlarior</span><span class="sub">NQ bot · all flat</span></span>
+        <span class="val">$0 today</span>
+        <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+      </a>
+      <a class="door" href="planner.html">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5l2 2 4-4"/></svg></span>
+        <span class="txt"><span class="name">Planner</span><span class="sub">Next: approve 4 expenses</span></span>
+        <span class="val">3 today</span>
+        <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+      </a>
+      <a class="door" href="agency.html">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="17" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3.5 12.5h17"/></svg></span>
+        <span class="txt"><span class="name" data-agency-name>Demetri Digital</span><span class="sub">Agency · pre-launch</span></span>
+        <span class="val">$0 / mo</span>
+        <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+      </a>
+      <a class="door" href="more.html">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5" opacity=".7"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></span>
+        <span class="txt"><span class="name">JARVIS</span><span class="sub">Ask anything, by voice or text</span></span>
+        <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+      </a>
+    </nav>
+
+    <a class="btn-silver enter rise" href="home.html">Enter HQ
+      <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+    <div class="foot">Preview · numbers from your PC report, Dec 8 morning</div>
+  </div>
+</main>
+<script src="names.js"></script>
+<script>
+(function () {
+  var h = new Date().getHours();
+  var g = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+  document.getElementById("greet").textContent = g + ", Demetri";
+})();
+</script>
+</body>
+</html>
