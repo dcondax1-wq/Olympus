@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" data-ag-nonav>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060B">
+<meta name="robots" content="noindex">
+<title>Poseidon · Olympus</title>
+<script src="../olympus/perf.js?v=p3"></script>
+<link rel="preload" as="image" href="art/sq-poseidon-512.webp" fetchpriority="high">
+<link rel="stylesheet" href="kit.css?v=1">
+<link rel="stylesheet" href="poseidon.css?v=1">
+</head>
+<body>
+<main class="o-page pd">
+  <header class="o-hero">
+    <div class="o-eyebrow">Intelligence · order flow</div>
+    <h1 class="o-title">Poseidon</h1>
+    <p class="o-sub">The liquidity ocean: who hit the market, where the volume pooled, where it was absorbed. NQ futures, recorded trade by trade.</p>
+  </header>
+
+  <section aria-live="polite">
+    <div class="o-stats c3">
+      <div class="o-stat"><span>Recorded day</span><b id="sDay">—</b><i id="sDayI">waiting for data</i></div>
+      <div class="o-stat"><span>Days harvested</span><b id="sDays">—</b><i id="sDaysI">waiting for data</i></div>
+      <div class="o-stat"><span>Day delta</span><b id="sDelta">—</b><i id="sDeltaI">buy minus sell lots</i></div>
+    </div>
+    <div class="pd-chips"><span id="frDay"></span><span id="frMade"></span></div>
+    <p class="o-note pd-cov" id="cov">Reading nq/of_strip.json and nq/of_days.json…</p>
+  </section>
+
+  <section class="o-sec o-imm">
+    <h2 class="o-h">The ocean <small id="oceanNote"></small></h2>
+    <div class="o-glass pd-ocean" id="oceanBox">
+      <canvas id="ocean" aria-label="Order flow of the last recorded day: currents, lit volume, absorption, price path" role="img"></canvas>
+      <div class="pd-empty" id="oceanEmpty" hidden>Waiting for data: no recorded order-flow day is published yet.</div>
+    </div>
+    <p class="pd-info" id="info" aria-live="polite">Tap the ocean or slide to read one 5-minute bar.</p>
+    <input type="range" class="pd-slider" id="slider" min="0" max="0" step="1" value="0" aria-label="Pick a 5-minute bar">
+    <div class="pd-legend">
+      <span><i class="pd-k buy"></i>buying current (up)</span><span><i class="pd-k sell"></i>selling current (down)</span>
+      <span><i class="pd-k lit"></i>volume pooled (brighter = more)</span><span><i class="pd-k abs"></i>absorption</span><span><i class="pd-k px"></i>price path</span>
+    </div>
+  </section>
+
+  <section class="o-sec o-term">
+    <h2 class="o-h">Footprint <small id="fpNote"></small></h2>
+    <div class="pd-fp-ctl"><button class="pd-step" id="fpPrev" aria-label="Earlier bars">‹</button><span id="fpRange">—</span><button class="pd-step" id="fpNext" aria-label="Later bars">›</button></div>
+    <div class="pd-fp-wrap"><table class="pd-fp" id="fp"></table></div>
+    <p class="o-note">Each cell: sell lots × buy lots at that 2-point price cell (quote rule). Brighter = more volume; bold = the bar's busiest cell; ▲ / ▼ = one side 3× the other (at least 10 lots). Gold row edge = absorption marked by the data.</p>
+  </section>
+
+  <section class="o-sec">
+    <h2 class="o-h">Cumulative delta <small id="cvdNote"></small></h2>
+    <div class="o-glass pd-chart"><svg id="cvd" viewBox="0 0 360 150" role="img" aria-label="Cumulative delta through the recorded day"></svg></div>
+  </section>
+
+  <section class="o-sec">
+    <h2 class="o-h">Volume profile <small id="vpNote"></small></h2>
+    <div class="o-glass pd-chart pd-vp" id="vp"></div>
+  </section>
+
+  <section class="o-sec">
+    <h2 class="o-h">The tide · day by day <small id="tideNote"></small></h2>
+    <div class="o-glass pd-chart"><svg id="tide" viewBox="0 0 360 160" role="img" aria-label="Daily delta and its running total over the harvested days"></svg></div>
+    <p class="pd-info" id="tideInfo">Bars = each day's delta (aqua buyers won, coral sellers won); gold line = the running total. Tap a day.</p>
+  </section>
+
+  <section class="o-sec">
+    <h2 class="o-h">What the words mean</h2>
+    <div class="o-glass pad pd-def">
+      <dl>
+        <dt>Aggressive buying / selling</dt><dd>A buyer paying the offer (or a seller hitting the bid) right away. Sides come from the quote at each trade.</dd>
+        <dt>Delta</dt><dd>Aggressive buy lots minus aggressive sell lots, for a bar or a day.</dd>
+        <dt>Cumulative delta</dt><dd>The running total of delta: is the pressure building or fading?</dd>
+        <dt>Volume profile · POC</dt><dd>Lots traded at each price. The point of control (POC) is the busiest price; the value area holds 70% of the volume around it.</dd>
+        <dt>Absorption</dt><dd>Heavy aggression into a bar's high or low that did not move price: delta into the extreme at least 20% of that zone's volume and price held.</dd>
+        <dt>Big print</dt><dd>A single trade of 20 lots or more.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="o-sec">
+    <h2 class="o-h">Research on the flow <small>paper only</small></h2>
+    <div class="o-rows" id="research"></div>
+  </section>
+
+  <section class="o-sec">
+    <h2 class="o-h">What we do not have</h2>
+    <div class="o-glass pad pd-not">
+      <ul>
+        <li><b>Level II depth</b> · the resting bids and offers waiting in the book are not recorded.</li>
+        <li><b>Market-by-order</b> · single orders, their queue place and cancels are not visible.</li>
+        <li><b>Live flow on the phone</b> · the PC records every trade, but only these summarised days are published here.</li>
+        <li><b>Every day</b> · <span id="notDays">only the harvested days above; a missing day is missing, never filled in.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="o-sec">
+    <div class="o-rows">
+      <a class="o-row" href="../nq/orderflow.html"><div class="t"><div>Order flow room</div><small>The paper lanes and their scores</small></div><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="o-row" href="prometheus.html"><div class="t"><div>Prometheus</div><small>The central brain</small></div><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+  </section>
+</main>
+<script type="module" src="poseidon.js?v=1"></script>
+</body>
+</html>
