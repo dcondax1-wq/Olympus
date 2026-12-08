@@ -182,8 +182,9 @@ export function tileLines(S) {
   L.jarvis = isObj(s.brief) && s.brief.headline ? { text: 'Brief: ' + String(s.brief.headline).split('. ')[0].replace(/\.$/, '').slice(0, 60), cls: '' } : { text: 'Ask anything', cls: '' };
   const B = s.backlog;
   if (isObj(B) && Array.isArray(B.items)) {
-    const h = B.items.reduce((a, x) => a + (num(x && x.effort_h) || 0), 0), done = B.items.filter((x) => x && String(x.status) === 'done').length;
-    L.plan = { text: `${B.items.length} items · ${fmt.int(h)} h (estimate)${done ? ' · ' + done + ' done' : ''}`, cls: '' };
+    const it = B.items.filter((x) => isObj(x) && x.id && x.title && !HIDE.test([x.id, x.title, x.next, x.accept, x.value].join(' ')));   // the Development Center's own rule
+    const h = it.reduce((a, x) => a + (num(x.effort_h) || 0), 0), done = it.filter((x) => String(x.status).trim().toLowerCase() === 'done').length;
+    L.plan = { text: `${fmt.int(it.length)} items · ${fmt.int(h)} h (estimate)${done ? ' · ' + done + ' done' : ''}`, cls: '' };
   } else L.plan = { text: 'Backlog: waiting for data', cls: 'wait' };
   const F = isObj(s.sla) && isObj(s.sla.files) ? Object.values(s.sla.files).filter(isObj) : null;
   if (F && F.length) {
@@ -357,6 +358,8 @@ function watchPay() {
 
 function start() {
   boot({ art: 'bg-hq', nav: 'home', motes: 'gold', top: false });
+  const mt = d.querySelector('meta[name="theme-color"]');      // the Omega black (today's home themes it for Terminal)
+  if (mt) mt.setAttribute('content', '#07060B');
   topbar($('hxTop'), { back: false, right: `<a class="hx-bell" href="${ROOT}inbox/index.html" aria-label="Inbox: everything that needs a look">${BELL}</a>` });
   light = lightLayer(d.querySelector('.o-scene'));
   // a switch to Terminal shows today's home: reload without a ?mode= that would undo it

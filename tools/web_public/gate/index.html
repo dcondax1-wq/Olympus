@@ -38,7 +38,7 @@
   else { try { m = ls.getItem('omega.mode'); } catch (e) { m = null; } }
   var imm = m !== 'terminal'; window.OMEGA_IMM = imm; r.setAttribute('data-mode', imm ? 'immersive' : 'terminal');
   if (!imm) return;
-  r.className += ' hx-imm';
+  r.className += ' hx-imm'; r.setAttribute('data-ag-nonav', '');   /* the Omega nav is the one nav (no gate-nav / Me button injected) */
   var b = /\/gate\/(index\.html)?$/.test(location.pathname || '') ? '../' : '', w = (window.innerWidth || 400) * (window.devicePixelRatio || 1) > 900 ? 860 : 430;
   var i = d.createElement('link'); i.rel = 'preload'; i.as = 'image'; i.setAttribute('fetchpriority', 'high'); i.href = b + 'omega/art/bg-hq-' + w + '.webp'; d.head.appendChild(i);   /* the HQ painting first */
 })();</script>

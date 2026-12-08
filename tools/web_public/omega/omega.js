@@ -4,7 +4,7 @@
 import { boot, esc, fmt, fresh, getJSON, sheet, tsec, ROOT, ART, mode } from './kit.js?v=1';
 
 const $ = (id) => document.getElementById(id);
-const HIDE = /blitz|rapid3|rapid\s*eod\s*50\s*k\s*#?\s*3\b/i;      // never shown (brief: the hidden paper bot, the unbought slot)
+const HIDE = /blitz|rapid\s*eod\s*50\s*k|rapid3|slot:empty/i;      // never shown (brief: the hidden paper bot, the unbought slot); the Home's same rule
 const scrub = (s) => String(s == null ? '' : s).replace(/\d{6,}/g, '•••');   // no long account-like numbers, ever
 const PAGE = 30;
 
