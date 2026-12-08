@@ -545,6 +545,12 @@ def latest(a, sleep=None) -> int:
         if use is None:
             rid = secrets.token_hex(5)
             okp, why = DF.post_request(rid, since, int(time.time()))
+            for back in (30, 90, 240):          # lead 12-07: one 429 (the shared cloud IP's burst bucket) cost the nightly run its
+                if okp or "rate limit" not in str(why):   # data; ntfy refills about 1 request / 5 s, so a short wait is enough
+                    break
+                print(f"ntfy.sh rate limit: asking again in {back} s")
+                sleep(back)
+                okp, why = DF.post_request(rid, since, int(time.time()))
             if not okp:
                 print(f"could not ask the PC: {why}")
                 return 1

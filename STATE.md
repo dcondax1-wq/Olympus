@@ -27,6 +27,16 @@ Updated 2026-11-16 ~04:00 ET (night teams A-E + W1 + W2 merged, shipped beaafb7;
   pc/control.html: checklist + Status / Update now / Restart / Pause today / Resume (one Commit tap via control/inbox/). PC post
   carries ck (checklist) + p4 (LIT/ATLAS/BLITZ/Order Flow states). Lead wires: LEAD_WIRES.md there.
 
+## 2026-12-07 21:30 health watch: all fine (owner: "all of the health check shit, figure out and fix without me")
+- pc 0c5c4d35f + 9076b3751 (+ the data_pull retry): watch went from 4 warns to 0. Real causes: truth_check read only 2 of 6 accounts
+  from the lite PC post (now NinjaTrader nt rows / life), Rapid #3 is the 50K; the home.json live.eval paper twin is by design
+  (info); trades.json judged by "every PC fill day is in it"; fleet plan monthly (freshness.SLA); a keep-alive-covered 7-day
+  clock is info (red if keep-alive off at <= 1 day, missed its day, or MFFU's last day); the Rapid 50K #3 slot has NO NinjaTrader
+  account (6017 is an old October account, no cash row): "empty slot, nothing at risk" info line.
+- Nightly learning (20:47 ET) never shipped since 11-28: build_research_hub KeyError usd_month (fixed) + one ntfy 429 on the ask
+  (data_pull now retries 30/90/240 s). PC data pulled 21:20 ET: bars to 12-08, edge.json live (LIT AMBER, ATLAS GREEN); trades
+  complete (no fill since Dec 4). Keep-alive trades 1 micro Dec 10 15:30-16:00 ET on all 5 real accounts unless a bot trades first.
+
 ## 2026-12-07 17:05 ASCENSION landing (site + research + order-flow paper; bot code only day-ofstrat, landed flat after 16:10)
 - 16:00 lag hotfix live (pc 8058fb00a, v266): Market Brain scroll 47 -> 63 fps, map scroll work -38%, NQ brain 50 -> 55. 17:05: perf.js p3
   (lite rests btn3d's coin) + the gate-nav coin turns once then rests (was ~300 ms/s GPU on nq/live).
