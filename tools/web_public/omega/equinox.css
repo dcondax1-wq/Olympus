@@ -52,3 +52,4 @@ html[data-mode='terminal'] .o-hero { padding: 8px 2px 6px; }
 html[data-mode='terminal'] .eq-day { background: var(--bg2); }
 .eq-srow .t small, .eq-brow .t small { white-space: normal; }
 .eq-bw { display: inline-block; margin-right: 10px; white-space: nowrap; }
+.eq-ev { stroke: rgba(7,6,11,.9); stroke-width: 1.2; } .eq-ev.hi { fill: var(--red); } .eq-ev.md { fill: var(--gold); } .eq-ev.rl { fill: #6FE0FF; }

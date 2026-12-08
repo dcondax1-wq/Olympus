@@ -68,6 +68,7 @@ function globex(now, D) {
 
 // ------------------------------------------------------------------ the dial (Immersive): 24 h around "now"
 const R = { arc: 98, tick: 110, lab: 123 };
+let DIAL_EV = [];         // calendar releases + the roll moment shown on the ring (filled once the files load)
 const pt = (deg, r) => { const a = (deg - 90) * Math.PI / 180; return [Math.cos(a) * r, Math.sin(a) * r]; };
 const ang = (t, now) => ((t - now) / 86400) * 360;
 function arcPath(d1, d2, r) {
@@ -90,6 +91,13 @@ function dialSVG(now) {
     d1 = Math.max(-179.5, d1); d2 = Math.min(179.5, d2);
     if (d2 - d1 < 0.5) continue;
     g += `<path d="${arcPath(d1, d2, R.arc)}" class="eq-arc ${s.c}${o.a <= now && now < o.b ? ' on' : ''}"/>`;
+  }
+  // the published calendar's events (and the roll moment) inside the 24 h window: a diamond on the ring, red = high impact
+  for (const e of DIAL_EV) {
+    const d = ang(e.t, now);
+    if (d < -178 || d > 178) continue;
+    const [x, y] = pt(d, R.arc), k = e.impact === 'high' ? 'hi' : e.impact === 'roll' ? 'rl' : 'md';
+    g += `<rect x="${(x - 4).toFixed(1)}" y="${(y - 4).toFixed(1)}" width="8" height="8" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})" class="eq-ev ${k}"/>`;
   }
   const [nx, ny] = pt(0, R.arc - 14);
   g += `<line x1="0" y1="${(-R.arc - 12).toFixed(1)}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" class="eq-now-l"/><path d="M0 ${-R.tick - 6} l-6 -9 h12z" class="eq-now-t"/>`;
@@ -129,7 +137,8 @@ function botEvidence() {
   evidence('Bot entry windows', bots.map((x) => [clean(x.name), `${arr(x.windows).map((w) => `${w.from}–${w.to}`).join(', ')} ET · ${x.state || ''} · max ${x.max_trades ?? '?'} trade(s)`])
     .concat([['File', 'nq/brief.json'], ['Built', etTime(B && B.built_at)]]), 'Times in New York time. The bots follow their coded rules; this page only shows them.');
 }
-$('#sesNote').textContent = 'The exchanges\' own hours, turned into New York time for each date (DST-correct).';
+$('#sesNote').textContent = 'The exchanges\' own hours, turned into New York time for each date (DST-correct).' +
+  (document.documentElement.getAttribute('data-mode') === 'terminal' ? '' : ' The ring round the globe is the next and last 12 hours, now at the top; a diamond is a calendar release (red high, gold medium) or the contract roll (blue).');
 
 // ------------------------------------------------------------------ calendar
 function calendar(K, K2) {
@@ -145,6 +154,7 @@ function calendar(K, K2) {
     }
   }
   ev.sort((a, b) => a.t - b.t);
+  DIAL_EV = ev.filter((e) => e.impact === 'high' || e.impact === 'medium').map((e) => ({ t: e.t, impact: e.impact })).concat(DIAL_EV.filter((e) => e.impact === 'roll'));
   const builtT = K && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(String(K.built || '')) ? etEpoch(K.built.slice(0, 10), K.built.slice(11, 16)) : tsec(K && K.built);
   fresh($('#calAge'), builtT, 3 * 86400, 'built');
   if (!ev.length) { box.innerHTML = `<div class="o-empty">No upcoming event in the calendar file (it covers ${esc(K && K.from || '?')} to ${esc(K && K.to || '?')}).</div>`; }
@@ -183,6 +193,7 @@ function roll(Df) {
   const S = Df.summary || {}, rd = S.roll_day, day = arr(Df.days).find((x) => x.day === rd), m = day && /contract roll:[^;]*/i.exec(String(day.bots || ''));
   const odd = arr(Df.days).filter((x) => x.market && x.market !== 'open');
   const rt = rd ? etEpoch(rd, '00:00') : null;
+  if (rt) DIAL_EV = DIAL_EV.filter((e) => e.impact !== 'roll').concat([{ t: rt, impact: 'roll' }]);
   fresh($('#rollAge'), Df.made, 7 * 86400, 'plan');
   box.innerHTML = (rd ? `<div class="eq-roll"><div><span class="eq-k">Roll day</span><b>${esc(etTime(rd))}</b></div><div class="eq-rc">${rt && rt > Date.now() / 1000 ? 'in ' + esc(until(rt)) : 'done'}</div></div>` +
       (m ? `<p class="eq-rt">${esc(clean(m[0].replace(/^contract roll:\s*/i, '')))}</p>` : '') : `<div class="o-empty">No roll day in the plan file.</div>`) +

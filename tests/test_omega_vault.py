@@ -112,6 +112,8 @@ def fixtures(now_iso: str) -> dict:
     now = _dt.datetime.now(_dt.timezone.utc)
     d1 = (now + _dt.timedelta(days=1)).strftime("%Y-%m-%d")
     d2 = (now + _dt.timedelta(days=2)).strftime("%Y-%m-%d")
+    from zoneinfo import ZoneInfo
+    soon = (now + _dt.timedelta(hours=3)).astimezone(ZoneInfo("America/New_York"))
     hb = "bl" + "itz"           # the hidden bot's name, spelled apart: the page must never show it
     return {
         "money/truth.json": t, "home.json": h,
@@ -140,7 +142,8 @@ def fixtures(now_iso: str) -> dict:
                                "runs": [["run_a", "LIT room cap 55%", "LIT research", 1, 0, "adopt-candidate", "26-10-23", 3, [120, 2.9, 4.0, 43076, 4391, 27.7, 1.0], None, "hq-lit", "note"]],
                                "rejected": []},
         "nq/econ_calendar.json": {"built": "2026-12-02 08:53 ET", "from": "2026-12-02", "to": d2,
-                                  "events": [{"date": d1, "time": "14:00", "title": "FOMC rate decision", "impact": "high", "src": "federalreserve.gov calendar"}]},
+                                  "events": [{"date": d1, "time": "14:00", "title": "FOMC rate decision", "impact": "high", "src": "federalreserve.gov calendar"},
+                                             {"date": soon.strftime("%Y-%m-%d"), "time": soon.strftime("%H:%M"), "title": "Soon release", "impact": "medium", "src": "test"}]},
         "nq/december.json": {"month": "2026-12", "made": now_iso, "summary": {"roll_day": d2},
                              "days": [{"day": d2, "market": "open", "bots": "contract roll: orders move from MNQ 12-26 to MNQ 03-27 at 00:00 ET (roll_auto, hands-free)"}]},
         "olympus/sla.json": {"built": now_iso, "files": {"x/y.json": {"status": "stale", "age_h": 100, "max_h": 36, "label": "Example"}}},
@@ -225,6 +228,7 @@ def browser() -> None:
                                 check("32.44" in page.inner_text("#vol"), f"{tag}: VXN from nq/brief.json")
                                 if mode == "immersive":
                                     check(page.locator(".eq-dial svg path.eq-arc").count() >= 3, f"{tag}: the world-clock ring has session arcs")
+                                    check(page.locator(".eq-dial svg rect.eq-ev").count() >= 1, f"{tag}: a release 3 h away sits on the ring")
                             if pg == "athena" and data == "fixture" and w == 393:
                                 check(page.locator("#res .at-row").count() == 5, f"{tag}: 5 records in All (the duplicate write-up once) ({page.locator('#res .at-row').count()})")
                                 page.fill("#q", "order flow"); page.wait_for_timeout(400)
