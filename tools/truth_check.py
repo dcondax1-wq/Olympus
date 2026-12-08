@@ -230,7 +230,9 @@ def feed_checks(site: str, now: float, feed_file: str | None = None) -> dict:
             else:
                 flag("info", "PC status post", f"{spec['name']}: NinjaTrader shows no account behind this slot (never traded): nothing can trade there; "
                      "if it was bought, NinjaTrader can't see it")
-        if k not in T:
+        if k not in T and k in NOT_BOUGHT:                # owner 12-07: never bought, so its absence from the report is expected
+            flag("info", "PC status post", f"{spec['name']}: not bought (owner 12-07); not in the PC's report, nothing to check")
+        elif k not in T:
             st = str(_d(planned.get(spec["biz"])).get("status") or "")
             flag("info" if st in ("buying", "planned") else "warn", "PC status post",
                  f"{spec['name']} is not in the PC's report" + (f" (plan says '{st}')" if st else ""))
