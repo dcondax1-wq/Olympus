@@ -136,3 +136,10 @@ html[data-mode='terminal'] .o-sec { margin-top: 12px; }
 html[data-mode='terminal'] .t-flat .ring { display: none; }
 html[data-mode='terminal'] .t-flat b { font: 650 15px/1.2 var(--f-ui); }
 @media (max-width: 380px) { .t-q-px { font-size: 44px; } .t-hud { height: 190px; } }
+
+/* the link to HADES, the stress lab */
+.t-tough { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding: 12px 14px; min-height: 56px;
+  box-shadow: inset 0 0 0 1px rgba(120, 220, 255, .25); }
+.t-tough b { display: block; font-size: 14px; color: #CFF3FF; }
+.t-tough small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--text2); }
+.t-tough i { font-style: normal; font-size: 22px; color: #9FE6FF; }
