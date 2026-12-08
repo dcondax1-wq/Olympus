@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-ag-nonav>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060B">
+<meta name="robots" content="noindex">
+<title>Prometheus · Olympus</title>
+<script src="../olympus/perf.js?v=p3"></script>
+<link rel="preload" as="image" imagesrcset="art/bg-prometheus-430.webp 430w, art/bg-prometheus-860.webp 860w" imagesizes="100vw" fetchpriority="high">
+<link rel="stylesheet" href="kit.css?v=1">
+<link rel="stylesheet" href="prometheus.css?v=1">
+</head>
+<body>
+<main class="o-page pm">
+  <section class="pm-stage o-imm" id="stage" aria-label="The 3D brain">
+    <header class="o-hero pm-hero">
+      <div class="o-eyebrow">Intelligence · central brain</div>
+      <h1 class="o-title">Prometheus</h1>
+      <p class="o-sub" id="pmSub">Ten regions · each wired to real data</p>
+    </header>
+    <div class="pm-gl" id="glbox"></div>
+    <div class="pm-hot" id="hot" hidden></div>
+    <div class="o-label pm-flabel" id="flabel" hidden><span id="flName"></span><b id="flVal"></b></div>
+    <div class="pm-tools">
+      <span class="pm-hint" id="hint">Drag to turn · pinch to zoom · tap a light</span>
+      <button class="pm-free" id="free" aria-pressed="false" hidden>Rotate freely</button>
+    </div>
+  </section>
+
+  <header class="o-hero o-term">
+    <div class="o-eyebrow">Intelligence · central brain</div>
+    <h1 class="o-title">Prometheus</h1>
+    <p class="o-sub">Ten regions, each wired to a real part of the system. Terminal view: the region table.</p>
+  </header>
+
+  <section class="pm-hud" aria-live="polite">
+    <div class="o-stats c3" id="hud">
+      <div class="o-stat"><span>Regions fresh</span><b id="hFresh">—</b><i id="hFreshI">waiting for data</i></div>
+      <div class="o-stat"><span>Pathways lit</span><b id="hLit">—</b><i>of 11, by real times</i></div>
+      <div class="o-stat"><span>Warnings</span><b id="hWarn">—</b><i id="hWarnI">health watch</i></div>
+    </div>
+  </section>
+
+  <section class="o-sec o-imm" id="focusSec">
+    <article class="o-glass pm-card" id="focus" aria-live="polite">
+      <div class="pm-card-top"><span class="pm-dot" data-st="waiting"></span><div class="pm-card-name"><b id="fName">Loading the brain</b><small id="fRole">reading the published files</small></div><span class="o-fresh" id="fFresh"></span></div>
+      <div class="pm-card-val" id="fVal">—</div>
+      <p class="pm-card-line" id="fLine">Every region waits for its own file; none is filled in by guesswork.</p>
+      <div class="pm-card-act"><button class="o-btn" id="fOpen">Open the dossier</button><button class="pm-step" id="fPrev" aria-label="Previous region">‹</button><button class="pm-step" id="fNext" aria-label="Next region">›</button></div>
+    </article>
+  </section>
+
+  <section class="o-sec">
+    <h2 class="o-h">The ten regions <small id="regAsOf"></small></h2>
+    <div class="o-rows pm-list o-imm" id="list"></div>
+    <div class="pm-table-wrap o-term"><table class="pm-table" id="table"><thead><tr><th>Region</th><th>Now</th><th>Source · age</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="o-sec o-term">
+    <h2 class="o-h">Pathways <small id="pathN"></small></h2>
+    <div class="pm-table-wrap"><table class="pm-table pm-paths" id="paths"><thead><tr><th>From → to</th><th>What travels</th><th>Light</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="o-sec">
+    <h2 class="o-h">What is real here</h2>
+    <div class="o-glass pad pm-legend">
+      <ul>
+        <li><span class="pm-dot" data-st="live"></span><span><b>Bright and pulsing</b> · its source file has a fresh time stamp</span></li>
+        <li><span class="pm-dot" data-st="aging"></span><span><b>Gold, still</b> · the file is older than its limit (age shown)</span></li>
+        <li><span class="pm-dot" data-st="stale"></span><span><b>Dim</b> · old data, more than 3× its limit</span></li>
+        <li><span class="pm-dot" data-st="waiting"></span><span><b>Grey</b> · waiting for data (the file is missing)</span></li>
+        <li><span class="pm-dot" data-st="alert"></span><span><b>Red</b> · fresh, and it carries a warning</span></li>
+        <li><span class="pm-fibre on"></span><span><b>Light along a fibre</b> · only while its source region is fresh</span></li>
+      </ul>
+      <p class="o-note">Decorative only: the painted chamber, the slow sway, the sparkle inside the brain, the orbit rings and the shimmer in the folds. No number on this page is made up; a missing file says "waiting for data".</p>
+    </div>
+  </section>
+
+  <section class="o-sec">
+    <h2 class="o-h">Go deeper</h2>
+    <div class="o-rows" id="links">
+      <a class="o-row" href="../brain/"><div class="t"><div>Markets &amp; Brain</div><small>Every bot as one brain: what it is thinking</small></div><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="o-row" href="../nq/market.html"><div class="t"><div>NQ Market Brain</div><small>The market read for today</small></div><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="o-row" href="genesis.html"><div class="t"><div>Genesis</div><small>The discovery lab: every experiment</small></div><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="o-row" href="reactor.html"><div class="t"><div>Reactor</div><small>The research jobs and when they last ran</small></div><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="o-row" href="poseidon.html"><div class="t"><div>Poseidon</div><small>Order flow: who is buying, who is selling</small></div><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+  </section>
+</main>
+<script type="module" src="prometheus.js?v=1"></script>
+</body>
+</html>
