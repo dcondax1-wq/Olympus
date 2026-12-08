@@ -348,11 +348,15 @@ function watchPay() {
   let n = 0;
   const t = setInterval(() => {
     const G = window.GATE, H = window.GATE_HOME3, A = window.GATE_ARENAS;
+    n += 1;
     if (G && G.ready && G.ready() && H && H.model && G.state) {
-      clearInterval(t);
-      try { const when = A && A.nextPay && A.data ? A.nextPay(A.data().payday) : ''; const m = H.model(G.state.N, when); S.pay = m && m.pay; } catch (e) { S.pay = null; }
-      drawTiles();
-    } else if (++n > 60) clearInterval(t);
+      let pay = null;
+      try { const when = A && A.nextPay && A.data ? A.nextPay(A.data().payday) : ''; const m = H.model(G.state.N, when); pay = m && m.pay; } catch (e) { pay = null; }
+      const real = pay && pay.v && pay.v !== '-';
+      if (real || !S.pay) { S.pay = pay; drawTiles(); }
+      if (real) { clearInterval(t); return; }          // the PC's numbers can land after gate.js is ready: keep looking a while
+    }
+    if (n > 180) clearInterval(t);                     // 90 s, then the 30 s redraw keeps what it has
   }, 500);
 }
 
