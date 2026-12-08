@@ -487,7 +487,11 @@
     ['spot-midas', 'omega/midas.html', 'Midas vault', 'Real money in separate boxes: paid, spent, net, open sim profit', 'money', 'midas vault money paid spent net cash omega'],
     ['spot-zenith', 'omega/briefing.html', 'Zenith briefing', 'The morning briefing in one screen', 'markets', 'zenith briefing morning brief today omega'],
     ['spot-equinox', 'omega/equinox.html', 'Equinox sessions', 'Asia, London, New York and the news calendar in NY time', 'markets', 'equinox sessions calendar asia london new york news omega'],
-    ['spot-athena', 'omega/athena.html', 'Athena archive', 'Every research finding, decision and rejected idea', 'data', 'athena archive research findings knowledge omega']
+    ['spot-athena', 'omega/athena.html', 'Athena archive', 'Every research finding, decision and rejected idea', 'data', 'athena archive research findings knowledge omega'],
+    ['spot-prometheus', 'omega/prometheus.html', 'Prometheus brain', 'The central brain in 3D: each part lit only by a fresh file', 'markets', 'prometheus brain 3d intelligence regions omega'],
+    ['spot-poseidon', 'omega/poseidon.html', 'Poseidon ocean', 'Order flow as an ocean: volume pools, delta, the daily tide', 'nq', 'poseidon order flow footprint delta volume profile omega'],
+    ['spot-genesis', 'omega/genesis.html', 'Genesis lab', 'Every experiment as a map: what was tried and what it found', 'data', 'genesis discovery lab experiments ideas inventions omega'],
+    ['spot-reactor', 'omega/reactor.html', 'Reactor', 'The research engine: what ran overnight and what each job made', 'data', 'reactor research engine jobs overnight learning cronos omega']
   ].map(function (r, i) { return Object.freeze({ kind: 'spot', id: r[0], path: r[1], label: r[2], name: r[2], line: r[3], arena: r[4], words: r[5], rank: 1000 + i }); });
   var SP = {}; SPOTS.forEach(function (x) { SP[x.id] = x; });
   /* the owner's TEN most-used places (lead 2026-12-07): bots / accounts now, the NQ chart, trades, payouts / MFFU accounts, Market Brain,

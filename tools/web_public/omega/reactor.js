@@ -153,7 +153,7 @@ function dial() {
   svg.querySelectorAll('.rx-n').forEach((g) => { g.addEventListener('click', () => open(g.dataset.id)); });
   const nw = $('now');
   nw.style.top = (cy + R + 26) + 'px';
-  nw.innerHTML = np ? `<b>Now ${esc(np.hm)} ET</b>` + (nxt ? ` · next: ${esc(nxt.j.short)} ${esc(hm(nxt.t))} (in ${esc(inWords(nxt.t - now))})` : '') : '';
+  nw.innerHTML = np ? `<b>Now ${esc(np.hm)} ET</b>` + (nxt ? ` · next nightly job: ${esc(nxt.j.short)} ${esc(hm(nxt.t))} (in ${esc(inWords(nxt.t - now))})` : '') : '';
 }
 
 // ------------------------------------------------------------------------------------------------ the lists
