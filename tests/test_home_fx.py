@@ -48,7 +48,7 @@ def test_browser():
     try:
         with AK.browser() as br:
             ctx, p, errs, seen, off = AK.page(br, origin)
-            p.goto(f"{origin}/gate/?now={GP.NOW}&hfx=1")
+            p.goto(f"{origin}/gate/?now={GP.NOW}&hfx=1&mode=terminal")
             p.wait_for_function("window.GATE && window.GATE.ready()", timeout=60000, polling=200)
             mid = p.evaluate("[...document.querySelectorAll('#nowFacts .g-fv, #money .g-mv, #money .g-mtv')].map((e) => e.textContent)")
             p.wait_for_timeout(1600)
@@ -81,7 +81,7 @@ def test_browser():
             ctx.close()
 
             ctx, p, errs, seen, off = AK.page(br, origin, reduced=True)
-            p.goto(f"{origin}/gate/?now={GP.NOW}")
+            p.goto(f"{origin}/gate/?now={GP.NOW}&mode=terminal")
             p.wait_for_function("window.GATE && window.GATE.ready()", timeout=60000, polling=200)
             p.wait_for_timeout(600)
             s = state(p)
@@ -89,7 +89,7 @@ def test_browser():
             ctx.close()
 
             ctx, p, errs, seen, off = AK.page(br, origin, storage={"oly.homefx": "off"})
-            p.goto(f"{origin}/gate/?now={GP.NOW}")
+            p.goto(f"{origin}/gate/?now={GP.NOW}&mode=terminal")
             p.wait_for_function("window.GATE && window.GATE.ready()", timeout=60000, polling=200)
             check("b. 'oly.homefx' = off: no hero, no layer class", p.locator(".hfx-hero").count() == 0 and not p.evaluate("document.documentElement.classList.contains('hfx')"))
             ctx.close()

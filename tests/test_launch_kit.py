@@ -889,7 +889,7 @@ def page_browser():
     try:
         with AK.browser() as br:
             ctx, p, errs, seen, off = AK.page(br, origin)
-            p.goto(origin + "/site/gate/")
+            p.goto(origin + "/site/gate/?mode=terminal")
             p.wait_for_function("window.GATE && window.GATE.ready() && window.GATE_LAUNCH && window.GATE_LAUNCH.ready()", timeout=60000, polling=200)
             p.wait_for_timeout(300)
             r = p.evaluate(CARD)
@@ -933,7 +933,7 @@ def page_browser():
             # ---- a bot server started before this code: the route is missing (404)
             ctx, p, errs, seen, off = AK.page(br, origin)
             ctx.route("**/api/site/launch.json*", lambda rt: rt.fulfill(status=404, content_type="application/json", body='{"detail":"Not Found"}'))
-            p.goto(origin + "/site/gate/")
+            p.goto(origin + "/site/gate/?mode=terminal")
             p.wait_for_function("window.GATE_LAUNCH && window.GATE_LAUNCH.ready()", timeout=60000, polling=200)
             r = p.evaluate(CARD)
             check("5. an older bot server (no launch route): 'Not available' and the one restart sentence, no error", r["badge"] == "Not available"
@@ -944,7 +944,7 @@ def page_browser():
         try:
             with AK.browser() as br:
                 ctx, p, errs, seen, off = AK.page(br, origin2)
-                p.goto(origin2 + "/gate/")
+                p.goto(origin2 + "/gate/?mode=terminal")
                 p.wait_for_function("window.GATE && window.GATE.ready()", timeout=60000, polling=200)
                 p.wait_for_timeout(500)
                 r = p.evaluate("() => ({ card: !!document.querySelector('#launch'), js: typeof window.GATE_LAUNCH, asked: performance.getEntriesByType('resource').some((e) => /launch/.test(e.name)) })")

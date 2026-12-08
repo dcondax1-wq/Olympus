@@ -231,7 +231,7 @@ def nav_checks(p, origin):
     p.wait_for_timeout(200)
     after = p.evaluate("() => ({ closed: document.querySelector('#azSheet').hidden, pins: [...document.querySelectorAll('#pins a')].map((a) => a.dataset.app) })")
     check("c. a star in the A to Z sheet pins too; Escape closes it and Pinned shows both (Risk guard, Kalshi bot)", after["closed"] and after["pins"] == ["aegis", "kalshi"], after)
-    p.goto(f"{origin}/gate/?now={NOW}#az")
+    p.goto(f"{origin}/gate/?now={NOW}&mode=terminal#az")
     p.wait_for_function("window.GATE && window.GATE.ready()", timeout=60000)
     p.wait_for_timeout(200)
     check("c. gate/#az (the link from every app's Go to) opens the A to Z sheet straight away", p.evaluate("() => !document.querySelector('#azSheet').hidden"))
@@ -293,7 +293,7 @@ def serve(over):
 
 def open_gate(p, origin, path="gate/", q=""):
     sep = "&" if "?" in q else ("?" if q else "?")
-    p.goto(f"{origin}/{path}{q}{sep if q else '?'}now={NOW}")
+    p.goto(f"{origin}/{path}{q}{sep if q else '?'}now={NOW}&mode=terminal")   # omega 2026-12-08: today's home = the Terminal view (Immersive is the default)
     p.wait_for_function("window.GATE && window.GATE.ready()", timeout=60000, polling=200)
     p.wait_for_timeout(300)
 
@@ -368,7 +368,7 @@ def test_page():
             p.click('#workshopLink')
             p.wait_for_url("**/hub/index.html?h=settings&t=workshop", timeout=30000)
             check("c. the small Workshop link opens Settings & Help on its Workshop tab", "h=settings&t=workshop" in p.url, p.url)
-            p.goto(f"{origin}/gate/?now={NOW}")
+            p.goto(f"{origin}/gate/?now={NOW}&mode=terminal")
             p.wait_for_function("window.GATE && window.GATE.ready()", timeout=60000)
 
             # search
@@ -386,7 +386,7 @@ def test_page():
             p.press("#q", "Enter")
             p.wait_for_url("**/aegis/index.html", timeout=30000)
             check("c. Enter opens the first result (risk guard -> Aegis)", p.url.endswith("/aegis/index.html"), p.url)
-            p.goto(f"{origin}/gate/?now={NOW}")
+            p.goto(f"{origin}/gate/?now={NOW}&mode=terminal")
             p.wait_for_function("window.GATE && window.GATE.ready()", timeout=60000)
             rec = p.evaluate("() => [...document.querySelectorAll('#recent a')].map((a) => a.dataset.app)")
             check("c. Recent: the app just opened is first (Aegis remembered by the Gate and by gate-nav on Aegis), at most 4", rec[:1] == ["aegis"] and len(rec) <= 6, rec)

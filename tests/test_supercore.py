@@ -65,7 +65,7 @@ def open_page(br, origin, q, **kw):
     ctx.add_init_script(GL_SPY)
     if real:
         ctx.add_init_script(REAL_PHONE)
-    p.goto(f"{origin}/gate/{q}{'&' if '?' in q else '?'}now={GP.NOW}")
+    p.goto(f"{origin}/gate/{q}{'&' if '?' in q else '?'}now={GP.NOW}&mode=terminal")
     return ctx, p, errs
 
 
@@ -120,7 +120,7 @@ def test_browser():
                               "text/css" if rel.endswith(".css") else "text/html" if rel.endswith(".html") else "application/json"})
             ctx.route("**/site/**", site)
             ctx.route("**/api/site/**", site)
-            p.goto(f"{origin}/site/gate/?intro=1&now={GP.NOW}")
+            p.goto(f"{origin}/site/gate/?intro=1&now={GP.NOW}&mode=terminal")
             s = wait_end(p)
             joined = " | ".join(s["lines"])
             check("b. on the PC (/site/): ACCOUNTS ARMED 2/2, FEED FRESH, VERDICT OK typed; no name, id or $ in the film",
@@ -159,7 +159,7 @@ def test_browser():
             first = p.evaluate(STATE)["state"]
             p.keyboard.press("Escape")
             wait_end(p, 8000)
-            p.goto(f"{origin}/gate/?now={GP.NOW}")
+            p.goto(f"{origin}/gate/?now={GP.NOW}&mode=terminal")
             p.wait_for_function("window.GATE && window.GATE.ready()", timeout=30000)
             p.wait_for_timeout(600)
             again = p.evaluate(STATE)

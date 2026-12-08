@@ -214,7 +214,7 @@ def browser():
         # ---- 5. a real page: the Gate gets the layer from a11y.js with no page error
         c = ctx(); p = c.new_page(); errs = []
         p.on("pageerror", lambda e: errs.append(str(e)))
-        p.goto(base + "/gate/index.html?fx3d=high")
+        p.goto(base + "/gate/index.html?fx3d=high&mode=terminal")
         try:
             ready(p, 20000); ok = True
         except Exception as e:  # noqa: BLE001

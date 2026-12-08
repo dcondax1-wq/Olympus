@@ -197,7 +197,7 @@ def part_b(shots: bool):
                 ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1)"), lambda r: r.fulfill(status=204, body=""))
                 ctx.route(re.compile(r"/agency/my_leads\.json"), lambda r: r.fulfill(status=200, body="{}", content_type="application/json"))
                 ctx.add_init_script(CLS_JS)
-                for url in ("gate/index.html", "hub/zeus.html", "agency/index.html"):
+                for url in ("gate/index.html?mode=terminal", "hub/zeus.html", "agency/index.html"):   # omega 2026-12-08: the NAV FX home = the Terminal view
                     errs: list = []
                     pg = ctx.new_page()
                     pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -215,7 +215,7 @@ def part_b(shots: bool):
                         and ((r["anim"] == "none" and r["tilt"] == 0) if still else (r["anim"] != "none" and (r["tilt"] > 0 or url == "hub/zeus.html")))
                     if url == "agency/index.html":
                         ok = ok and r["leads"] == "20"
-                    if url == "gate/index.html" and not still:
+                    if url.startswith("gate/index.html") and not still:
                         pg.wait_for_function("window.GATE_ARENAS && GATE_ARENAS.ready", timeout=20000)
                         a = pg.evaluate("""(() => { const t = [...document.querySelectorAll('.g-arena')]; const vh = innerHeight;
                           return { n: t.length, lines: t.map((x) => (x.querySelector('.g-aline') || {}).textContent || ''), onfirst: t.every((x) => x.getBoundingClientRect().bottom <= vh + 1),

@@ -137,7 +137,7 @@ def test_page():
             ctx.close()
             # Home: one temple per tile, its glow = the tile's live line
             ctx, p, errs, seen, off = AK.page(br, origin)
-            p.goto(f"{origin}/gate/?intro=0", wait_until="load")
+            p.goto(f"{origin}/gate/?intro=0&mode=terminal", wait_until="load")
             p.wait_for_timeout(2500); scroll(p, "#arenas")
             st = wait_mode(p, "GATE_TEMPLES")
             if st and st.get("mode") == "art":

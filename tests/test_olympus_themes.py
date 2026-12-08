@@ -620,7 +620,7 @@ def test_slot_contrast(data):
                   + (", the cards and the button" if sty and where == "page" else ""), not low, low)
 
 
-GATE_Q = "?now=2026-11-12T15:00:00Z"
+GATE_Q = "?now=2026-11-12T15:00:00Z&mode=terminal"   # omega 2026-12-08: the themed home = the Terminal view (Immersive = the Omega kit)
 GATE_ORDER: list = []                        # Agora, then the groups (filled from the data)
 
 
