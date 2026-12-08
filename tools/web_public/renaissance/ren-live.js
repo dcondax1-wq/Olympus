@@ -137,7 +137,9 @@ export function model(raw, nowS) {
     .map((e) => { const w = dayWords(e.date, now); return { ...e, dayWord: w, dayLc: /^(Today|Tomorrow)$/.test(w) ? w.toLowerCase() : 'on ' + w, md: et(dayOf(e.date)).md, wd: et(dayOf(e.date)).wd }; });
   /* NQ bars (the PC's signed 5-minute candles) + the price line */
   const bars = arr(R.bars).filter((b) => Array.isArray(b) && b.length >= 5);
-  out.nq = { bars, live: bars.length > 0, lastT: bars.length ? bars[bars.length - 1][0] : null, price: out.pc.price != null ? out.pc.price : bars.length ? bars[bars.length - 1][4] : null };
+  const lastB = bars.length ? bars[bars.length - 1] : null;   // the newer of the PC's report price and the last live bar's close wins
+  const barNewer = lastB && (out.pc.price == null || !out.pc.heardT || lastB[0] + 300 >= out.pc.heardT);
+  out.nq = { bars, live: bars.length > 0, lastT: lastB ? lastB[0] : null, price: barNewer ? lastB[4] : out.pc.price };
   if (bars.length) {
     const lastDay = et(bars[bars.length - 1][0]).day, prev = bars.filter((b) => et(b[0]).day !== lastDay);
     out.nq.open = (bars.find((b) => et(b[0]).day === lastDay) || [])[1];
