@@ -121,7 +121,8 @@ function money(T) {
     'The full vault is Midas (omega/midas.html). Boxes are never added together.'),
   });
   hudSet(0, 'Net cash', cents(net));
-  return { net, drafts: drafts.length, dT };
+  const bt = num(T.built) || tsec(T.asof), age = bt != null ? Date.now() / 1000 - bt : null;
+  return { net, drafts: drafts.length, dT, age, old: age != null && age > (num(T.stale_after_h) || 36) * H };
 }
 
 // ------------------------------------------------------------------ IV system
@@ -138,8 +139,9 @@ function system(U) {
     foot: [{ file: 'nq/updates.json', t: U.t, sla: 2 * H }],
     ev: () => evidence('System · evidence', items.slice(0, 16).map((i) => [`${etTime(i.t)} · ${i.lvl || ''}`, clean(i.txt)]).concat([['File', 'nq/updates.json'], ['Written', etTime(U.t)]])),
   });
-  hudSet(2, 'System', bad.length ? `${bad.length} issue${bad.length > 1 ? 's' : ''}` : 'no open issue');
-  return { bad: bad.length };
+  const age = num(U.t) != null ? Date.now() / 1000 - U.t : null, old = age != null && age > 6 * H;
+  hudSet(2, 'System', (bad.length ? `${bad.length} issue${bad.length > 1 ? 's' : ''}` : 'no open issue') + (old ? ` · ${fmt.ago(age)}` : ''));
+  return { bad: bad.length, old, age };
 }
 
 // ------------------------------------------------------------------ V trades
@@ -242,10 +244,10 @@ function priorities(P) {
   unsure(m, S, B, E, a);
   // the one line: only facts from the sections above
   const parts = [];
-  if (m) parts.push(`Net real money ${cents(m.net)}`);
+  if (m) parts.push(`Net real money ${cents(m.net)}` + (m.old ? ` (money file ${fmt.ago(m.age)})` : ''));
   if (a) parts.push(`${a.n} real accounts${a.pc && a.pc.t ? `, PC report ${a.pc.short}` : ''}`);
   if (cal && cal.next) parts.push(`next: ${clean(cal.next.title)} in ${until(cal.next.t)}`);
-  if (sy) parts.push(sy.bad ? `${sy.bad} open system issue${sy.bad > 1 ? 's' : ''}` : 'no open system issue');
+  if (sy) parts.push((sy.bad ? `${sy.bad} open system issue${sy.bad > 1 ? 's' : ''}` : 'no open system issue') + (sy.old ? ` (watch file ${fmt.ago(sy.age)})` : ''));
   $('#leadLine').textContent = parts.length ? parts.join(' · ') + '.' : WAIT;
   const ch = $('#leadChips'); ch.innerHTML = '';
   if (mk && mk.band) { const c = document.createElement('span'); c.className = 'o-badge'; c.textContent = 'volatility ' + mk.band; ch.appendChild(c); }
