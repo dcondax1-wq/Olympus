@@ -221,3 +221,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .verdict b.v, .cap .k.v { color: #c9a06a; }
 .lab .folded { padding: 0 12px 12px; }  /* day-arenas: Moirai / Labyrinth folded in */
 @media (min-height: 701px) { .hud { min-height: 276px; box-sizing: border-box; } }   /* day-arenas DESIGN: the HUD reserves its filled height (layout shift 0.07 when fates.json lands late on a phone line) */
+
+/* 2026-12-08: with the live gauge, the money tiles and the "Main copy" row, a 390 x 844 iPhone put Spin again / the legend
+   below the screen and nothing could reach them. The overlay now scrolls when it is taller than the screen (drag on a card);
+   taps on the open sky still go to the threads underneath. */
+#ui { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+#ui::-webkit-scrollbar { display: none; }
