@@ -16,7 +16,7 @@ function sizeText(d) {
   const bots = (d && Array.isArray(d.bots) ? d.bots : []).map((b) => String(b.bot || ''));
   const own = d && (d.size || d.size_note);
   if (own) return `$ at the backtest size: ${esc(own)}.`;
-  return `${bots.map((b) => `<b>${esc(b)}</b> at ${esc(H.SIZE_NOTE[b] || 'its own backtest size')}`).join('; ')}. Not your eval size: read the $ as proportions.`;
+  return `${bots.map((b) => `<b>${esc(b)}</b> at ${esc(H.SIZE_NOTE[b] || 'its own backtest size')}`).join('; ')} (research/atomic/ROUND2.md). Not your eval size: read the $ as proportions.`;
 }
 
 // ---------------------------------------------------------------------------------------------------------------- the lead

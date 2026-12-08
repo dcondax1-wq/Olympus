@@ -9,8 +9,8 @@ export const PERIODS = [
 ];
 // the backtest size is not in nemesis.json: research/atomic/ROUND2.md states it (a 'size' field in the file wins when it appears)
 export const SIZE_NOTE = {
-  LIT: "LIT's standard backtest size ($800 risk a trade up to a 20-pt stop), not your eval size",
-  ATLAS: 'a fixed $250 a trade (the book tools/edge_health.py reads)',
+  LIT: 'its standard backtest size ($800 risk a trade up to a 20-pt stop)',
+  ATLAS: 'a fixed $250 a trade',
 };
 export const BOT_INFO = {
   LIT: { title: 'LIT', who: "Zlarior's strategy (liquidity sweeps)" },
