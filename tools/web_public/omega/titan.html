@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-ag-nonav>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060B">
+<meta name="robots" content="noindex">
+<title>Titan · NQ cockpit</title>
+<script src="../olympus/perf.js?v=p3"></script>
+<script>(function(){try{if(/terminal/.test(localStorage.getItem('omega.mode')||'')&&!/mode=immersive/.test(location.search))return;}catch(e){}var l=document.createElement('link');l.rel='preload';l.as='image';l.href='art/bg-titan-'+((innerWidth||400)*(devicePixelRatio||1)>900?860:430)+'.webp';document.head.appendChild(l);})();</script>
+<link rel="stylesheet" href="kit.css?v=1">
+<link rel="stylesheet" href="titan.css?v=1">
+</head>
+<body>
+<main class="o-page t-page">
+  <div class="o-top"></div>
+  <header class="o-hero t-hero">
+    <div class="o-eyebrow">NQ trading floor</div>
+    <h1 class="o-title">Titan</h1>
+  </header>
+
+  <!-- the price: the page's one focus. Source and time of the quote and of the last bar, each labelled -->
+  <section class="t-quote" id="quote" aria-live="polite">
+    <div class="t-q-head"><span class="t-sym" id="qSym">NQ futures</span><span class="o-fresh" id="qFresh">loading</span></div>
+    <div class="t-q-px o-num" id="qPx">—</div>
+    <div class="t-q-lines">
+      <div id="qSrc" class="t-q-src">waiting for data</div>
+      <div id="qBar" class="t-q-bar"></div>
+    </div>
+  </section>
+
+  <!-- HUD over the painting (Immersive only): what the floor is doing -->
+  <section class="t-hud o-imm" id="hud" aria-hidden="true"></section>
+
+  <!-- the session ribbon: 24 h of ET, Asia / London / New York / halt, now -->
+  <section class="o-sec t-sess o-glass pad" id="sess" aria-label="Market session"></section>
+
+  <section class="o-sec">
+    <h2 class="o-h">Chart <small id="chartAsOf"></small></h2>
+    <div class="t-chart o-glass">
+      <div class="t-chart-top">
+        <div class="t-tf" role="group" aria-label="Bar size" id="tf"></div>
+        <button class="t-reset" id="reset" type="button" aria-label="Reset the chart view">Reset</button>
+      </div>
+      <div class="t-stale" id="stale" hidden></div>
+      <canvas id="cv" class="t-cv" role="img" aria-label="NQ candlestick chart"></canvas>
+      <div class="t-chart-note" id="chartNote">Tap for the crosshair · drag to pan · pinch to zoom · double-tap resets</div>
+    </div>
+  </section>
+
+  <section class="o-sec">
+    <h2 class="o-h">Bots <small id="botsAge"></small></h2>
+    <div class="t-bots" id="bots"><div class="o-glass o-empty">waiting for data</div></div>
+  </section>
+
+  <section class="o-sec">
+    <h2 class="o-h">Position</h2>
+    <div id="pos" class="t-pos o-glass pad">waiting for data</div>
+  </section>
+
+  <section class="o-sec">
+    <h2 class="o-h">Risk · drawdown room <small><a href="capital.html" class="t-link">Accounts ›</a></small></h2>
+    <div id="risk" class="o-rows"><div class="o-row"><div class="t">waiting for data</div></div></div>
+  </section>
+
+  <section class="o-sec">
+    <h2 class="o-h">Latest thinking</h2>
+    <div id="think" class="t-think o-rows"><div class="o-row"><div class="t">waiting for data</div></div></div>
+  </section>
+
+  <section class="o-sec">
+    <h2 class="o-h">Sources</h2>
+    <div id="srcs" class="t-srcs o-glass pad"></div>
+  </section>
+</main>
+<script type="module" src="titan.js?v=1"></script>
+</body>
+</html>

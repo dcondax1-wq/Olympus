@@ -1,0 +1,138 @@
+/* TITAN: the NQ cockpit (night-omega-trade 2026-12-08). The floor painting behind smoked glass; the price is the one focus. Page styles only. */
+.t-hero { padding-bottom: 4px; }
+.t-link { color: var(--gold); font-size: 12px; letter-spacing: .02em; display: inline-flex; align-items: center; min-height: 44px; margin: -6px 0; padding: 0 2px 0 10px; }
+
+/* ---------- the price ---------- */
+.t-quote { position: relative; margin: 6px 0 0; padding: 12px 14px 12px; border-radius: var(--r); cursor: pointer;
+  background: linear-gradient(180deg, rgba(7,6,11,.62), rgba(12,9,18,.42)); backdrop-filter: blur(8px) saturate(1.2); -webkit-backdrop-filter: blur(8px) saturate(1.2);
+  box-shadow: inset 0 1px 0 rgba(241,193,75,.16), inset 0 0 0 1px rgba(157,89,238,.14), 0 14px 34px rgba(0,0,0,.35); }
+.t-q-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.t-sym { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); text-shadow: 0 1px 2px #000, 0 0 12px rgba(0,0,0,.9); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t-q-px { margin: 4px 0 2px; font: 600 50px/1 var(--f-ui); letter-spacing: -.02em; color: #fff; font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 22px rgba(157,89,238,.55), 0 2px 10px rgba(0,0,0,.9); }
+.t-q-px.old { color: #9C94A8; text-shadow: none; opacity: .8; }
+.t-old { color: #FFC2C9 !important; }
+.t-q-px.wait { font-size: 22px; font-weight: 500; color: var(--text2); text-shadow: none; padding: 12px 0; }
+.t-q-px .chg { display: inline-block; margin-left: 10px; font-size: 15px; font-weight: 600; letter-spacing: 0; vertical-align: 8px; text-shadow: 0 1px 3px #000; }
+.t-q-lines { font-size: 12.5px; color: var(--text2); text-shadow: 0 1px 2px #000, 0 0 10px rgba(0,0,0,.9); }
+.t-q-lines b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.t-q-src, .t-q-bar { line-height: 1.45; }
+.t-q-bar { color: var(--text3); }
+.t-q-bar b { color: var(--text2); }
+
+/* ---------- the HUD over the painted screen wall ---------- */
+.t-hud { position: relative; height: 210px; margin: 6px -4px 0; pointer-events: none; }
+.t-hud .o-label { pointer-events: none; max-width: 46%; }
+.t-hud .o-label b { display: block; font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+.t-hud .o-label small { display: block; font-size: 10.5px; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t-hud .o-label.on { box-shadow: inset 0 0 0 1px rgba(119,219,137,.35); }
+.t-hud .o-label.on span { color: var(--mint); }
+.t-hud .o-label.off span { color: var(--text2); }
+.t-hud .pulse { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--mint); margin-right: 6px; vertical-align: 1px; box-shadow: 0 0 8px rgba(119,219,137,.8); }
+html.oly-full .t-hud .pulse { animation: tPulse 2.4s ease-in-out infinite; }
+@keyframes tPulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+/* ---------- session ribbon ---------- */
+.t-sess { padding: 13px 14px 12px; }
+.t-sess-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.t-sess-name { font: 600 17px/1.2 var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--gold-hi); white-space: nowrap; }
+.t-sess-name.closed { color: var(--text2); }
+.t-sess-clock { font-size: 13px; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.t-sess-sub { margin-top: 2px; font-size: 12.5px; color: var(--text2); }
+.t-rib { position: relative; display: flex; height: 8px; margin: 12px 0 0; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,.04); }
+.t-rib i { display: block; height: 100%; }
+.t-rib i.asia { background: linear-gradient(90deg, rgba(157,89,238,.45), rgba(157,89,238,.30)); }
+.t-rib i.london { background: linear-gradient(90deg, rgba(80,220,255,.32), rgba(80,220,255,.22)); }
+.t-rib i.ny { background: linear-gradient(90deg, rgba(241,193,75,.42), rgba(241,193,75,.26)); }
+.t-rib i.closed { background: repeating-linear-gradient(135deg, rgba(164,155,175,.18) 0 3px, rgba(164,155,175,.05) 3px 6px); }
+.t-rib i.cur { box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+.t-rib-wrap { position: relative; }
+.t-needle { position: absolute; top: 7px; width: 2px; height: 14px; margin-left: -1px; background: #fff; border-radius: 1px; box-shadow: 0 0 8px rgba(255,255,255,.8); }
+.t-rib-lab { position: relative; height: 16px; margin-top: 5px; font-size: 10.5px; color: var(--text3); }
+.t-rib-lab span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.t-rib-lab span:first-child { transform: none; }
+
+/* ---------- chart ---------- */
+.t-chart { padding: 6px 4px 10px; overflow: hidden; background: rgba(9,7,14,.88); box-shadow: inset 0 1px 0 rgba(241,193,75,.14), inset 0 0 0 1px rgba(157,89,238,.12), 0 16px 40px rgba(0,0,0,.45); }
+.t-chart-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px 0 6px; }
+.t-tf { display: inline-flex; gap: 2px; }
+.t-tf button, .t-reset { min-height: 44px; min-width: 44px; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center; }
+.t-tf button span, .t-reset span { display: inline-block; padding: 5px 11px; border-radius: 13px; font-size: 12.5px; color: var(--text2); font-variant-numeric: tabular-nums; }
+.t-tf button[aria-pressed='true'] span { background: linear-gradient(180deg, rgba(241,193,75,.24), rgba(241,193,75,.08)); color: var(--gold-hi); box-shadow: inset 0 0 0 1px var(--hair2); }
+.t-reset { font-size: 12.5px; color: var(--text2); padding: 0 10px; }
+.t-stale { display: flex; align-items: center; gap: 8px; margin: 0 6px 6px; padding: 7px 10px; border-radius: 10px; font-size: 12px; color: #D8D2E0;
+  background: repeating-linear-gradient(135deg, rgba(164,155,175,.16) 0 6px, rgba(164,155,175,.09) 6px 12px); box-shadow: inset 0 0 0 1px rgba(164,155,175,.22); }
+.t-stale::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: #8E8698; }
+.t-stale b { color: #fff; font-weight: 600; }
+.t-cv { display: block; width: 100%; height: 300px; touch-action: pan-y; cursor: crosshair; -webkit-user-select: none; user-select: none; }
+.t-chart-note { padding: 6px 10px 0; font-size: 11.5px; color: var(--text3); line-height: 1.4; }
+.t-chart-note b { color: var(--text2); font-weight: 600; }
+.t-chart-msg { padding: 40px 18px; text-align: center; color: var(--text2); font-size: 13.5px; }
+
+/* ---------- bots ---------- */
+.t-bots { display: grid; gap: 10px; }
+.t-bot { padding: 13px 14px 12px; }
+.t-bot-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.t-bot-name { font: 600 18px/1.15 var(--f-display); letter-spacing: .06em; color: var(--gold); }
+.t-bot-name small { display: block; margin-top: 2px; font: 400 11.5px/1.2 var(--f-ui); letter-spacing: .02em; color: var(--text2); }
+.t-chips { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+.t-state { margin-top: 10px; font-size: 14px; line-height: 1.4; }
+.t-state small { display: block; margin-top: 4px; font-size: 12px; color: var(--text2); }
+
+/* ---------- position ---------- */
+.t-pos { padding: 14px 16px; }
+.t-flat { display: flex; align-items: flex-start; gap: 12px; }
+.t-flat .ring { flex: none; width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(194,155,255,.55), 0 0 14px rgba(157,89,238,.35); display: grid; place-items: center; }
+.t-flat .ring::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--violet-hi); opacity: .8; }
+.t-flat b { display: block; font: 600 20px/1.2 var(--f-display); letter-spacing: .06em; color: var(--text); }
+.t-flat p { margin: 4px 0 0; font-size: 13.5px; color: var(--text2); line-height: 1.4; }
+.t-flat p.src { font-size: 11.5px; color: var(--text3); }
+.t-trade + .t-trade { margin-top: 12px; padding-top: 12px; box-shadow: inset 0 1px 0 var(--hair); }
+.t-trade-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.t-trade-top b { font-size: 15px; }
+.t-trade .o-stats { margin-top: 10px; }
+
+/* ---------- risk ---------- */
+.t-risk-row .t div { font-size: 14px; }
+.t-meter { position: relative; height: 4px; margin-top: 7px; border-radius: 2px; background: rgba(255,255,255,.07); overflow: hidden; }
+.t-meter i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: linear-gradient(90deg, var(--violet), var(--violet-hi)); }
+.t-meter.warn i { background: linear-gradient(90deg, #B98A21, var(--gold)); }
+.t-meter.bad i { background: linear-gradient(90deg, #B4404F, var(--red)); }
+.t-risk-row .r { text-align: right; flex: none; min-width: 92px; }
+.t-risk-row .r b { display: block; font-size: 15px; }
+.t-risk-row .r small { display: block; font-size: 11px; color: var(--text3); }
+
+/* ---------- thinking ---------- */
+.t-think .o-row { align-items: flex-start; }
+.t-think .who { flex: none; width: 62px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); padding-top: 2px; }
+.t-think .who small { display: block; margin-top: 2px; color: var(--text3); letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
+.t-think .txt { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.42; }
+.t-think .txt small { display: block; margin-top: 3px; font-size: 11px; color: var(--text3); }
+.t-think .txt small.warn { color: #E8B9C0; }
+
+/* ---------- sources ---------- */
+.t-srcs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px 14px; font-size: 12.5px; color: var(--text2); }
+.t-srcs div { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.t-srcs div span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t-srcs div.note span { white-space: normal; }
+.t-bots, .t-page .o-rows { min-width: 0; }
+
+/* ---------- Terminal: flat, dense, instant ---------- */
+html[data-mode='terminal'] .t-hero { padding: 6px 2px 2px; }
+html[data-mode='terminal'] .t-quote { margin-top: 8px; padding: 12px 14px; border-radius: var(--r); background: var(--bg2); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-mode='terminal'] .t-chart { background: var(--bg2); box-shadow: none; }
+html[data-mode='terminal'] .t-q-px { font-size: 34px; text-shadow: none; }
+html[data-mode='terminal'] .t-q-lines, html[data-mode='terminal'] .t-sym { text-shadow: none; }
+html[data-mode='terminal'] .t-sess { padding: 10px 12px; }
+html[data-mode='terminal'] .t-stale { display: flex; align-items: center; gap: 8px; margin: 0 6px 6px; padding: 7px 10px; border-radius: 10px; font-size: 12px; color: #D8D2E0;
+  background: repeating-linear-gradient(135deg, rgba(164,155,175,.16) 0 6px, rgba(164,155,175,.09) 6px 12px); box-shadow: inset 0 0 0 1px rgba(164,155,175,.22); }
+.t-stale::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: #8E8698; }
+.t-stale b { color: #fff; font-weight: 600; }
+.t-cv { height: 320px; }
+html[data-mode='terminal'] .t-bot { padding: 10px 12px; }
+html[data-mode='terminal'] .t-bot-name { font: 650 14px/1.2 var(--f-ui); letter-spacing: .02em; }
+html[data-mode='terminal'] .t-state { margin-top: 6px; font-size: 13px; }
+html[data-mode='terminal'] .o-sec { margin-top: 12px; }
+html[data-mode='terminal'] .t-flat .ring { display: none; }
+html[data-mode='terminal'] .t-flat b { font: 650 15px/1.2 var(--f-ui); }
+@media (max-width: 380px) { .t-q-px { font-size: 44px; } .t-hud { height: 190px; } }
