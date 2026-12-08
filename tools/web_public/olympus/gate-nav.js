@@ -1,15 +1,13 @@
 /* OLYMPUS gate-nav (2026-11-12; v2 2026-11-14, docs/OLYMPUS_IA_V2.md): breadcrumbs back home and a "Go to..." sheet, on any app. One line in the app's <head>,
  * after agora-ui.js (agora-ui.js also adds it by itself to every AGORA-shell app):
- *     <script src="../olympus/gate-nav.js?v=g20" defer></script>
+ *     <script src="../olympus/gate-nav.js?v=g21" defer></script>
  * - Breadcrumbs: Home > Hub > app. The app's existing back link ("< Olympus" from the AGORA shell, or an own "Olympus" link) becomes "< Home" and opens the
  *   home (gate/); then the app's hub (a link to hub/?h=<hub>&t=<its tab>) and the app's plain name. A page with no back link gets a slim row (crumbs on the
  *   left, Go to on the right) above its header: in the page flow, never floating over its content. On a hub page (hub/?h=...): Home > Hub.
  * - "Go to" sits on the right of the same top row (and as a 44 px icon in the compact bar that appears on scroll): a sheet with a search box (name, purpose,
  *   plain words: olympus/gate-catalog.js), then THE HUBS first (the nine + Me), the last apps opened and Home. Nothing near Jarvis's orb corner.
  * - Remembers this app as opened (localStorage 'gate.recent.v1', the Gate's Recent row), in try / catch. Inside Jarvis (framed) it only remembers.
- * - NAV v3 (2026-11-15, docs/OLYMPUS_NAV.md): the sheet's search finds apps, hub tabs and plain actions (C.findAll); with an empty box: Pinned first
- *   (the owner's favourites, 'gate.pins.v1', the same list as the Gate), a 'Pin this app' star for the app you are on, the hubs, Recent (6), All apps A to Z
- *   (the Gate's sheet, gate/#az) and Home.
+ * - NAV v3 (2026-11-15, docs/OLYMPUS_NAV.md): the sheet searches apps, hub tabs and actions; empty box: Pinned, Pin this app, hubs, Recent, A to Z, Home.
  * - A page may reserve the row from its first paint: <div class="gn-row" data-gn-slot></div> (min-height 44px in its own CSS); the row is built in it (CLS 0).
  * Classic script, ES5, no markup from data (textContent / createElementNS), same-origin files only, no other storage, no network but the catalog file. */
 (function () {
@@ -19,7 +17,12 @@
   var me = d.currentScript, NS = 'http://www.w3.org/2000/svg', KEY = 'gate.recent.v1', PINS = 'gate.pins.v1';
   var framed = (function () { try { return w.top !== w; } catch (e) { return true; } })();
   var root = (function () { try { return new w.URL('../', me && me.src ? me.src : w.location.href).href; } catch (e) { return '../'; } })();
-  var GATE = root + 'gate/index.html';
+  var GATE = root + 'renaissance/home.html';   // RENAISSANCE 12-08: Home = the new Olympus; other old apps open it
+  var KEEP = /^(renaissance|nq|journal|ledger|planner|jarvis|business|oracle|settings|kalshi|agency|alerts|widget|pc)$/;
+  if (!framed && !/[?&]stay=1/.test(w.location.search || '') && !(w.navigator && w.navigator.webdriver)) {
+    var top1 = (w.location.href.indexOf(root) === 0 ? w.location.href.slice(root.length) : '').split(/[\/?#]/)[0];
+    if (top1 && !/\./.test(top1) && !KEEP.test(top1)) { try { w.OLYMPUS_GATE_NAV = 1; w.location.replace(GATE + '?from=' + encodeURIComponent(top1)); return; } catch (e) {} }
+  }
   var appId = (function () {
     var a = me && me.getAttribute('data-app'); if (a) return a;
     var o = d.querySelector('script[data-app]'); if (o) return o.getAttribute('data-app');
@@ -177,18 +180,15 @@
     var nav = S.crumbs.nav, box = (nav.closest && nav.closest('header')) || nav.parentNode;   // under the page's header (or our own row), never inside its grid
     if (box && box.parentNode) box.parentNode.insertBefore(p, box.nextSibling);
   }
-  /* a retired app opens its replacement (no dead ends); ?stay=1 keeps the old page; never inside a frame (Cities embeds some of them) */
+  /* a retired app opens its replacement (?stay=1 keeps it) */
   function retire(C) {
     // an automated browser (navigator.webdriver: the old pages' own tests) keeps the page; tests/test_olympus_nav.py checks the redirect as a real phone
     if (framed || !C || !C.replacementOf || /[?&]stay=1/.test(w.location.search || '') || (w.navigator && w.navigator.webdriver)) return false;
     var r = C.replacementOf(appId); if (!r) return false;
     try { w.location.replace(hrefOf(r) + '?from=' + encodeURIComponent(appId)); return true; } catch (e) { return false; }
   }
-  /* night-siteqa 2026-11-20: a narrow row (390 px, the app's chips beside it) cut the crumbs mid-word ("Bots & Eva", "T..." and a lone ">");
-     too tight: drop the app's own name (its title is right below), still too tight: drop the hub too, so the row reads "< Home" */
   function fitCrumbs() {
     var K = S.crumbs, n = K && K.nav; if (!n) return;
-    // olyorg 2026-12-07: no 1 px slack (an iPhone 15 Pro still showed "Home > Tradi... > Live trad..."): a crumb cut by even 1 px counts, the page name too
     var cut = function (e) { return !!(e && e.textContent && e.scrollWidth > e.clientWidth); };
     var over = function () { return n.scrollWidth > n.clientWidth || cut(K.hub) || cut(K.cur); };
     n.classList.remove('gn-tight', 'gn-tight2');
@@ -324,7 +324,7 @@
       }
       if (!(hits.length || F.hubs.length || F.actions.length || F.tabs.length || SPT.length)) body.appendChild(el('p', 'gn-empty', C ? 'Nothing found for "' + q + '". Try a plain word like money, risk or news.' : 'The app list did not load. Home below has every hub.'));
     }
-    var home = function () { var g = el('div', 'gn-list'); g.style.marginTop = '12px'; g.appendChild(item({ id: 'gate', path: 'gate/', label: 'Home', name: '', line: 'Right now, and your arenas' }, 'gn-gate')); body.appendChild(g); };
+    var home = function () { var g = el('div', 'gn-list'); g.style.marginTop = '12px'; g.appendChild(item({ id: 'gate', path: 'renaissance/home.html', label: 'Home', name: '', line: 'Right now, and your arenas' }, 'gn-gate')); body.appendChild(g); };
     if (q) { home(); return; }
     var here = appId === 'hub' ? hubParam() : (C && C.hubOf && C.hubOf(appId) ? C.hubOf(appId).id : '');
     var hubs = C && C.hubs ? C.hubs : [];

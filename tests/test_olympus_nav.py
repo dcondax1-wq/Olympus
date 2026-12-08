@@ -186,40 +186,46 @@ def browser():
                     pass
                 p.wait_for_timeout(400)
                 return p, p.evaluate(js), errs
+            # RENAISSANCE (owner 2026-12-08: "all of the old shit gone, just the new Olympus as everything"): the tool pages the new Olympus
+            # links into keep the way home, and Home is the new Olympus; every other old app opens the new Home; ?stay=1 still keeps any old page.
+            NEWHOME = "renaissance/home.html"
             rows = {}
-            for u in ("board/", "fates/", "ares/", "pc/", "hub/help.html", "widget/", "kalshi/", "ledger/"):
+            for u in ("pc/", "widget/", "kalshi/", "ledger/", "journal/", "board/?stay=1", "fates/?stay=1", "ares/?stay=1", "hub/help.html?stay=1"):
                 p, o, errs = visit(u)
                 rows[u] = o
                 p.close()
-            bad = {u: o for u, o in rows.items() if not o["crumbs"] or o["crumbs"][0] != "Home" or not o["home"].endswith("gate/index.html") or o["wide"] > 1}
-            check("d. 390 px: Home first in the breadcrumb on every sampled page (Board, Fates, Ares, PC, Help, Widget, Kalshi, Ledger), no sideways scroll", not bad, bad)
-            check("d. the arena crumb: Fates = Home > Trading > Pass odds (links the group page)",
-                  rows["fates/"]["crumbs"] == ["Home", "Trading", "Pass odds"] and rows["fates/"]["arena"].endswith("hub/arena.html?a=nq"), rows["fates/"])
-            check("d. pages without the AGORA shell got the way home too (Board, Ares, PC, Help: before 2026-11-21 they had none)",
-                  all(rows[u]["crumbs"] and rows[u]["home"] for u in ("board/", "ares/", "pc/", "hub/help.html")), {u: rows[u]["crumbs"] for u in ("board/", "ares/", "pc/", "hub/help.html")})
+            bad = {u: o for u, o in rows.items() if not o["crumbs"] or o["crumbs"][0] != "Home" or not o["home"].endswith(NEWHOME) or o["wide"] > 1}
+            check("d. 390 px: Home (the new Olympus) first in the breadcrumb on the kept tool pages and on old pages kept with ?stay=1, no sideways scroll", not bad, bad)
+            check("d. the arena crumb (old page kept with ?stay=1): Fates = Home > Trading > Pass odds (links the group page)",
+                  rows["fates/?stay=1"]["crumbs"] == ["Home", "Trading", "Pass odds"] and rows["fates/?stay=1"]["arena"].endswith("hub/arena.html?a=nq"), rows["fates/?stay=1"])
+            check("d. pages without the AGORA shell have the way home too (Board, Ares, PC, Help)",
+                  all(rows[u]["crumbs"] and rows[u]["home"] for u in ("board/?stay=1", "ares/?stay=1", "pc/", "hub/help.html?stay=1")))
             check("d. Board repeats accounts / payouts / clocks: one 'main copy' chip links My MFFU Accounts",
-                  len(rows["board/"]["facts"]) == 1 and rows["board/"]["facts"][0].startswith("accounts payout clocks>") and rows["board/"]["facts"][0].endswith("business/mffu.html"), rows["board/"]["facts"])
-            p, o, _ = visit("delphi/")
-            check("d. a retired app (Delphi) opens its replacement (Helios), saying where it came from", o["url"] == "/helios/index.html?from=delphi", o["url"])
-            p.close()
+                  len(rows["board/?stay=1"]["facts"]) == 1 and rows["board/?stay=1"]["facts"][0].startswith("accounts payout clocks>") and rows["board/?stay=1"]["facts"][0].endswith("business/mffu.html"), rows["board/?stay=1"]["facts"])
+            gone = {}
+            for u in ("board/", "fates/", "ares/", "hub/help.html", "hub/arena.html?a=nq", "delphi/"):
+                p, o, _ = visit(u, wait="[data-live]")
+                gone[u] = o["url"]
+                p.close()
+            check("d. an old app (Board, Fates, Ares, Help, a group page, retired Delphi) opens the new Olympus Home, saying where it came from",
+                  all(v.startswith("/" + NEWHOME + "?from=" + u.split("/")[0]) for u, v in gone.items()), gone)
             p, o, _ = visit("delphi/?stay=1")
             check("d. ?stay=1 keeps the old page (nothing deleted)", o["url"].startswith("/delphi/"), o["url"])
             p.close()
-            p, o, errs = visit("hub/arena.html?a=nq", wait=".ar-item")
+            p, o, errs = visit("hub/arena.html?a=nq&stay=1", wait=".ar-item")
             items = p.evaluate("[...document.querySelectorAll('.ar-item')].map(a => a.getAttribute('data-app'))")
             front = p.get_attribute("#arFront", "href")
-            check("d. the Trading group page: its front page first, then its apps grouped, Home > Trading, no retired app listed",
+            check("d. the Trading group page (kept with ?stay=1): its front page first, then its apps grouped, Home > Trading, no retired app listed",
                   front and front.endswith("nq/index.html") and "fates" in items and "aegis" in items and "delphi" not in items and o["crumbs"][:2] == ["Home", "Trading"]
                   and len(p.query_selector_all(".ar-sec h2")) >= 4 and not errs and o["wide"] <= 1, (front, items[:6], o, errs))
-            p.click(".ar-item[data-app='fates']")
-            p.wait_for_url(re.compile(r"/fates/"))
-            p.wait_for_selector("[data-gn=gate]", timeout=12000)
-            p.click("[data-gn=gate]", timeout=8000)          # a real tap: nothing (Fates' 3D scene) may cover the Home link
-            p.wait_for_url(re.compile(r"/gate/"))
-            check("d. Home > Trading page > Pass odds, then one tap on Home goes Home", "/gate/" in p.url, p.url)
             p.close()
-            p, o, _ = visit("hub/arena.html?a=else", wait=".ar-item")
-            check("d. the Settings & Help page lists Settings and the PC steps", {"settings", "pc"} <= set(p.evaluate("[...document.querySelectorAll('.ar-item')].map(a => a.getAttribute('data-app'))")))
+            p, o, _ = visit("ledger/")
+            p.click("[data-gn=gate]", timeout=8000)          # a real tap on Home from a kept tool page
+            p.wait_for_url(re.compile(r"/renaissance/home\.html"))
+            check("d. one tap on Home from a tool page opens the new Olympus Home", "/renaissance/home.html" in p.url, p.url)
+            p.close()
+            p, o, _ = visit("hub/arena.html?a=else&stay=1", wait=".ar-item")
+            check("d. the Settings & Help page (kept with ?stay=1) lists Settings and the PC steps", {"settings", "pc"} <= set(p.evaluate("[...document.querySelectorAll('.ar-item')].map(a => a.getAttribute('data-app'))")))
             p.close()
             ctx.close()
             br.close()

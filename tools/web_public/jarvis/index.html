@@ -10,7 +10,7 @@
   var sa = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   if (!sa || window.top !== window || location.hash || /[?&]stay=1/.test(location.search)) return;
   if (sessionStorage.getItem('olympus.home.v1')) return;
-  sessionStorage.setItem('olympus.home.v1', '1'); location.replace('../gate/');
+  sessionStorage.setItem('olympus.home.v1', '1'); location.replace('../renaissance/index.html');   // RENAISSANCE 2026-12-08: the new Olympus is the app
 } catch (e) { /* stay on Jarvis */ } })();</script>
 <title>Jarvis</title>
 <meta name="description" content="J.A.R.V.I.S.: your assistant and the home screen for all your projects. Switch between Jarvis and Zenith in one tap, plus the Planner, Kalshi and the rest.">

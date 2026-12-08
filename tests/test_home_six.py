@@ -44,9 +44,9 @@ def static():
     j = text("jarvis/index.html")
     head = j.split("</head>")[0]
     g = head.find("olympus.home.v1"), head.find("<script")
-    check("a. Jarvis's launch guard: the first script in <head>; only standalone, never in a frame, not with a #link or ?stay=1, once per launch, location.replace to ../gate/",
+    check("a. Jarvis's launch guard: the first script in <head>; only standalone, never in a frame, not with a #link or ?stay=1, once per launch, location.replace to ../renaissance/index.html (the new Olympus)",
           g[0] > 0 and head.find("<script") == head.rfind("<script", 0, g[0]) and "display-mode: standalone" in head and "window.top !== window" in head
-          and "location.hash" in head and "stay=1" in head and "location.replace('../gate/')" in head)
+          and "location.hash" in head and "stay=1" in head and "location.replace('../renaissance/index.html')" in head)
     h = text("gate/index.html")
     tiles = re.findall(r'<div class="g-arena" data-arena="([a-z]+)"[^>]*><a class="g-amain" data-to="([^"]+)"', h)
     check("a. Home: exactly 8 group cards in order (Trading, Money, Markets & Brain, Kalshi, Jarvis, Cities & Research, Websites, Settings & Help)", [t[0] for t in tiles] == ORDER, tiles)
@@ -134,13 +134,14 @@ def browser():
             errs = []
             p.on("pageerror", lambda e: errs.append(str(e)[:120]))
             p.goto(f"{origin}/jarvis/", wait_until="load")
-            p.wait_for_url(re.compile(r"/gate/"), timeout=15000)
-            p.wait_for_selector(".g-arena")
-            check("b. the installed app opened on the Jarvis page (its saved address) lands on Home with the 8 groups", "/gate/" in p.url and p.locator(".g-arena").count() == 8, p.url)
-            p.click(".g-arena[data-arena='jarvis'] .g-amain")
+            p.wait_for_url(re.compile(r"/renaissance/index\.html"), timeout=15000)   # RENAISSANCE 2026-12-08: the new Olympus is the app's first screen
+            p.wait_for_selector("[data-live]")
+            check("b. the installed app opened on the Jarvis page (its saved address) lands on the new Olympus", "/renaissance/index.html" in p.url, p.url)
+            p.goto(f"{origin}/renaissance/more.html", wait_until="load")
+            p.click("a[href='../jarvis/']")
             p.wait_for_url(re.compile(r"/jarvis/"), timeout=15000)
             p.wait_for_timeout(1500)
-            check("b. then the Jarvis tile opens Jarvis (no bounce back to Home in the same launch)", "/jarvis/" in p.url, p.url)
+            check("b. then Full JARVIS opens Jarvis (no bounce back to Home in the same launch)", "/jarvis/" in p.url, p.url)
             c.close()
             c = ctx()
             p = c.new_page()

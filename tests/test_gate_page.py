@@ -147,7 +147,7 @@ def test_catalog():
     apps = C["apps"]
     ids = [a["id"] for a in apps]
     check("b. no app twice in the catalog", len(ids) == len(set(ids)), [i for i in ids if ids.count(i) > 1])
-    folders = sorted(n for n in os.listdir(AK.WEB) if os.path.isfile(os.path.join(AK.WEB, n, "index.html")) and n not in ("gate", "hub"))
+    folders = sorted(n for n in os.listdir(AK.WEB) if os.path.isfile(os.path.join(AK.WEB, n, "index.html")) and n not in ("gate", "hub", "renaissance"))   # renaissance/: the new Olympus home shell itself (2026-12-08), like gate/ + hub/
     missing = [f for f in folders if f not in ids]
     check(f"b. every app folder of the site ({len(folders)}) is in the catalog", not missing, missing)
     listed = re.findall(r'\{"id": "([^"]+)"', AK.read(os.path.join(AK.WEB, "olympus", "apps-list.js")))
@@ -532,8 +532,8 @@ def test_page():
                                " return { text: a && a.textContent.trim(), href: a && a.href, go: !!g, top: ra && Math.round(ra.top), goTop: rg && Math.round(rg.top), goR: rg && Math.round(rg.right), h: rg && Math.round(rg.height),"
                                " hub: c && c.textContent, hubHref: c && c.href, cur: (document.querySelector('.gn-cur') || {}).textContent, inNav: !!a.closest('nav.gn-crumbs'),"
                                " rec: JSON.parse(localStorage.getItem('gate.recent.v1') || '[]')[0] }; }", sel)
-                check(f"c. {app}: the breadcrumb reads Home > {hub} (> its name) (Home -> gate/, {hub} -> its arena page), 'Go to' (44 px) on the right of the top row, remembered for Recent",
-                      r["text"] in ("Home", "← Home") and r["href"] == f"{origin}/gate/index.html" and r["inNav"] and r["hub"] == hub and "/hub/arena.html?a=" in (r["hubHref"] or "") and (r["cur"] or app != "polis")
+                check(f"c. {app}: the breadcrumb reads Home > {hub} (> its name) (Home -> the new Olympus renaissance/home.html, RENAISSANCE 2026-12-08; {hub} -> its arena page), 'Go to' (44 px) on the right of the top row, remembered for Recent",
+                      r["text"] in ("Home", "← Home") and r["href"] == f"{origin}/renaissance/home.html" and r["inNav"] and r["hub"] == hub and "/hub/arena.html?a=" in (r["hubHref"] or "") and (r["cur"] or app != "polis")
                       and r["go"] and r["h"] >= 44 and r["goTop"] < 140 and r["goR"] <= 390 and r["rec"] == app, r)
                 check(f"c. {app} with gate-nav: no sideways scroll, no console error", AK.no_sideways(p) and not errs, errs[:3])
                 if app == "nq":
@@ -542,7 +542,7 @@ def test_page():
                     p.fill("#gnQ", "kalshi")
                     p.wait_for_timeout(200)
                     g = p.evaluate("() => ({ open: !document.querySelector('.gn-sheet').hidden, first: (document.querySelector('.gn-body a.gn-item[data-app]') || {}).href, gate: [...document.querySelectorAll('.gn-body a.gn-gate')].map((a) => a.href) })")
-                    check("c. Go to on NQ: the sheet opens, 'kalshi' finds the Kalshi bot first, Home is always one tap", g["open"] and g["first"] == f"{origin}/kalshi/index.html" and g["gate"] == [f"{origin}/gate/index.html"], g)
+                    check("c. Go to on NQ: the sheet opens, 'kalshi' finds the Kalshi bot first, Home is always one tap", g["open"] and g["first"] == f"{origin}/kalshi/index.html" and g["gate"] == [f"{origin}/renaissance/home.html"], g)
                     p.fill("#gnQ", "")
                     p.wait_for_timeout(150)
                     dl = p.evaluate("() => ({ hubs: [...document.querySelectorAll('.gn-dist')].map((a) => a.href.replace(location.origin, '')), first: document.querySelector('.gn-body .gn-sec').textContent, here: (document.querySelector('.gn-dist.gn-here') || {}).dataset })")

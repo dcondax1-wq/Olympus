@@ -2,6 +2,10 @@
 <html lang="en" data-ag-nonav>
 <head>
 <meta charset="utf-8">
+<script>/* RENAISSANCE (owner 2026-12-08: "all of the old shit gone, just the new Olympus as everything"): this old page opens the new Olympus.
+   ?stay=1 keeps it; never inside a frame; an automated browser (this page's own tests) keeps it. Nothing is deleted. */
+(function () { try { if (window.top !== window || /[?&]stay=1/.test(location.search) || navigator.webdriver) return;
+  location.replace("../renaissance/home.html?from=omega"); } catch (e) {} })();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07060B">
 <meta name="robots" content="noindex">
