@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-ag-nonav>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060B">
+<meta name="robots" content="noindex">
+<title>Wall of Screens</title>
+<script src="../olympus/perf.js?v=p3"></script>
+<script>(function(){try{if(/terminal/.test(localStorage.getItem('omega.mode')||'')&&!/mode=immersive/.test(location.search))return;}catch(e){}var l=document.createElement('link');l.rel='preload';l.as='image';l.href='art/sq-wall-512.webp';document.head.appendChild(l);})();</script>
+<link rel="stylesheet" href="kit.css?v=1">
+<link rel="stylesheet" href="wall.css?v=1">
+</head>
+<body>
+<main class="o-page w-page">
+  <div class="o-top"></div>
+  <header class="o-hero w-hero">
+    <div class="o-eyebrow">Global command center</div>
+    <h1 class="o-title">Wall of Screens</h1>
+    <p class="o-sub o-imm">Swipe the wall. Every screen shows a published feed with its time; a screen without a feed stays empty.</p>
+  </header>
+
+  <div class="w-bar">
+    <div class="w-jump o-imm" id="jump" role="tablist" aria-label="Screens"></div>
+    <button type="button" class="o-btn w-edit" id="edit">Customize</button>
+  </div>
+
+  <!-- Immersive: a curved wall (CSS perspective); Terminal: the same panels as a plain grid -->
+  <section class="w-wall" id="wall" aria-label="Wall of screens"></section>
+  <p class="o-note w-hint o-imm" id="hint"></p>
+</main>
+<script type="module" src="wall.js?v=1"></script>
+</body>
+</html>

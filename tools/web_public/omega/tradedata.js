@@ -12,6 +12,8 @@ const obj = (x) => (isObj(x) ? x : {});
 const arr = (x) => (Array.isArray(x) ? x : []);
 export const num = (v) => { const x = typeof v === 'string' ? parseFloat(v.replace(/[$,\s]/g, '')) : v; return typeof x === 'number' && Number.isFinite(x) ? x : null; };
 export const ROOT = new URL('../', import.meta.url).href;
+/** a line that names the hidden paper bot or the unbought Rapid #3 is never shown (the owner's rule) */
+export const hidden = (x) => /blitz|rapid ?3\b|rapid eod 50k/i.test(String(x == null ? '' : x));
 export { B };
 
 // ------------------------------------------------------------------------------------------------ clock and the CME session (ET, DST via Intl)
@@ -229,9 +231,9 @@ export function bots(home, lite, chart, nowS) {
     { key: 'atlas', name: 'ATLAS', method: 'EMA · MACD · S/R', arKey: 'atlas', plName: 'ATLAS', accts: 'ATLAS 25K (funded) · Rapids' },
   ].map((b) => {
     const c = card(b.key), a = ar[b.arKey];
-    const waiting = String(c.waiting || '').trim();
+    const waiting = hidden(c.waiting) ? '' : String(c.waiting || '').trim();
     const cut = waiting.length >= 76 && !/[.!?)]$/.test(waiting);
-    let state = b.key === 'lit' && ms ? ms.replace(/^LIT:\s*/i, '') : '';
+    let state = b.key === 'lit' && ms && !hidden(ms) ? ms.replace(/^LIT:\s*/i, '') : '';
     if (!state && waiting) state = waiting;
     return { ...b, running: running, armed: Array.isArray(a) ? !!a[1] : String(c.badge || '').toUpperCase() === 'LIVE' ? true : null, on: Array.isArray(a) ? !!a[0] : null,
       line: plOf(b.plName), state, waiting: waiting ? waiting + (cut ? '…' : '') : '', cut, window: String(obj(c.window).text || ''), windowOpen: obj(c.window).open === true,
@@ -271,7 +273,7 @@ export function thoughts(home, lite, brief, nowS) {
     const stale = arr(obj(br.data).stale);
     out.push({ who: 'Brief', at: Number.isFinite(bt) ? hmET(bt, now) : '', text: String(br.headline), t: Number.isFinite(bt) ? bt : null, src: 'cloud brief (nq/brief.json)', warn: stale.length ? String(stale[0]) : '' });
   }
-  return out;
+  return out.filter((x) => !hidden(x.text) && !hidden(x.who));
 }
 
 // ------------------------------------------------------------------------------------------------ load (GET only)
