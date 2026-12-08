@@ -39,6 +39,11 @@ Updated 2026-11-16 ~04:00 ET (night teams A-E + W1 + W2 merged, shipped beaafb7;
 - Rapid 50K #3 hidden everywhere (truth_check NOT_BOUGHT, claude_watch slot:notbought, money truth_build skip). Its PC slot still exists.
 - Known source gaps (pages guard): week_review.json 5 d old, Zlarior ledger ~+$1,937 above listed trades, no ES price published,
   hub.biz.payouts 25K row "planned/not_funded", PC lite post lists 2 of 5 accounts, of_strip newest day Nov 26.
+- 02:30 QA (full olympus area vs a base checkout 51fb1f9f4): every failure left also fails on the base (pre-existing / headless GPU /
+  data), except fixed tonight: Hephaestus title + Go to pushed off-screen at 390 (row now wraps), Fates Spin again / Next 10 / Lab
+  below the screen (overlay scrolls), hub 404s for pillars/brain/warroom/kalshi jarvis.json, Atlas nav gutter, Board 2 px sideways,
+  module_map 3 untagged of_* modules, truth_check Rapid #3 "not in report" now info. Still pre-existing (not touched): app_intro film
+  timeouts, olympus_render quality low (no GPU here), tyche focus ring, mind skin accent, brain3d/vault_never_blank/nqfx dispose checks.
 
 ## 2026-12-07 21:30 health watch: all fine (owner: "all of the health check shit, figure out and fix without me")
 - pc 0c5c4d35f + 9076b3751 (+ the data_pull retry): watch went from 4 warns to 0. Real causes: truth_check read only 2 of 6 accounts

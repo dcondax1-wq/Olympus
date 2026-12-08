@@ -97,3 +97,8 @@ WATCH (not actionable yet), REFUTED (checked, not real). Already-known ideas: re
   futures Asia block 18:00-02:00 ET. (3) Reactor "next" skipped the hourly watches -> labelled "next nightly job". (4) 4 new hide
   filters named the paper bot -> registered in test_no_blitz_public's baseline (they hide, never show). kalshi.json and
   money/scoreboard.json 404 on the old home are pre-existing (same live).
+- 2026-12-08 02:50 ET (lead, full olympus area vs base 51fb1f9f4): 5 live phone bugs found by suites that were already red
+  on the base, fixed: Fates (390 x 844) Spin again / Next 10 / Lab below the screen, unreachable -> overlay scrolls (test_fates 80/80);
+  Hephaestus title + Go to pushed off-screen by the nav row -> row wraps (44/44); hub asked for jarvis.json of pillars/brain/warroom/
+  kalshi (4 x 404 per open) -> skipped; Atlas Go to on the screen edge -> 12 px gutter; Board 2 px sideways scroll -> chip wraps.
+  Lesson: "fails on the base too" is not "fine" - a red suite on the base hid 2 phone-blocking bugs for days.
