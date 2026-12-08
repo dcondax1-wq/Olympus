@@ -19,6 +19,8 @@ export const int = (v) => (num(v) == null ? '—' : Math.round(num(v)).toLocaleS
 
 /** owner 12-07 21:50 ET: the Rapid EOD 50K #3 slot was NOT bought; it is never shown. BLITZ (paper, hidden) never either. */
 export const HIDDEN_RE = /rapid\s*eod\s*50k|rapid3|#3\b|slot:empty|blitz/i;
+/** research items: only the hidden paper bot and the unbought slot's own key are private (a study of an account TYPE is research) */
+export const PRIVATE_RE = /blitz|rapid3/i;
 
 /** a date-only string ('2026-11-28') -> the end of that day in New York (epoch s); a full ISO / epoch -> epoch s */
 export function when(v) {
@@ -110,21 +112,21 @@ function familyOf(s) {
 export function normHub(j, src) {
   if (!isObj(j)) return null;
   if (Array.isArray(j.items)) {
-    const items = j.items.filter((x) => isObj(x) && !HIDDEN_RE.test(String(x.title || '') + ' ' + String(x.id || ''))).map((x) => ({
+    const items = j.items.filter((x) => isObj(x) && !PRIVATE_RE.test(String(x.title || '') + ' ' + String(x.id || '') + ' ' + String(x.summary || ''))).map((x) => ({
       id: String(x.id || ''), title: String(x.title || ''), family: String(x.family || familyOf(x.title)), status: String(x.status || ''),
       usd: num(x.usd_month), date: /^\d{4}-\d{2}-\d{2}$/.test(String(x.date || '')) ? String(x.date) : '', summary: String(x.summary || ''), url: String(x.url || '') }));
-    return { built: String(j.built || ''), t: when(String(j.built || '')), counts: obj(j.counts), items, src: src || 'research/hub.json' };
+    return { built: String(j.built || ''), t: when(String(j.built || '')), counts: obj(j.counts), items, left: j.items.length - items.length, src: src || 'research/hub.json' };
   }
   if (isObj(j.counts) && (Array.isArray(j.works) || Array.isArray(j.rejected))) {
     const items = [];
     Object.keys(CLIO_STATUS).forEach((k) => arr(j[k]).forEach((x, i) => {
-      if (!isObj(x) || HIDDEN_RE.test(String(x.title || ''))) return;
+      if (!isObj(x) || PRIVATE_RE.test(String(x.title || '') + ' ' + String(x.line || ''))) return;
       const d = String(x.date || x.added || x.since || '');
       items.push({ id: String(x.id || x.slug || k + '-' + i), title: String(x.title || ''), family: familyOf((x.bot || '') + ' ' + x.title), status: CLIO_STATUS[k],
         usd: num(x.usd_month), date: /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '', summary: String(x.line || ''), url: x.slug ? '../clio/?read=' + encodeURIComponent(x.slug) : '' });
     }));
-    const counts = { live: arr(j.works).length, lead: arr(j.leads).length, rejected: arr(j.rejected).length, decide: arr(j.decide).length };
-    return { built: String(j.built || ''), t: when(String(j.built || '')), counts, items, src: src || 'clio/hub.json' };
+    const all = Object.keys(CLIO_STATUS).reduce((n, k) => n + arr(j[k]).length, 0);
+    return { built: String(j.built || ''), t: when(String(j.built || '')), counts: {}, items, left: all - items.length, src: src || 'clio/hub.json' };
   }
   return null;
 }
@@ -134,13 +136,13 @@ export async function loadHub() {
   if (n && n.items.length) return n;
   return normHub(await getJSON('clio/hub.json'), 'clio/hub.json');
 }
+/** counted from the items this site shows (the file's own totals also count private items) */
 export function hubCounts(h) {
   if (!h) return null;
-  const c = obj(h.counts), by = { live: 0, lead: 0, rejected: 0, decide: 0 };
-  h.items.forEach((x) => { if (by[x.status] != null) by[x.status]++; });
-  const pick = (k) => (num(c[k]) != null ? num(c[k]) : by[k]);
-  const out = { live: pick('live'), lead: pick('lead'), rejected: pick('rejected'), decide: pick('decide') };
+  const out = { live: 0, lead: 0, rejected: 0, decide: 0 };
+  h.items.forEach((x) => { if (out[x.status] != null) out[x.status]++; });
   out.total = out.live + out.lead + out.rejected + out.decide;
+  out.left = h.left || 0;
   return out;
 }
 export function recentOf(h, days, now) {
@@ -366,6 +368,7 @@ export function brainRegions(src) {
       rows.push(['Open leads', int(hc.lead)]);
       rows.push(['Waiting on the owner’s yes / no', int(hc.decide)]);
       if (newest) rows.push(['Newest', newest.date + ' · ' + newest.title.slice(0, 90)]);
+      if (hub.left) rows.push(['Private items left out', int(hub.left)]);
       rows.push(['Hub built', hub.built + ' (' + hub.src + ')']);
     }
     add({ id: 'research', name: 'Research Cortex', role: 'Ideas being studied', maps: 'The Research Hub',

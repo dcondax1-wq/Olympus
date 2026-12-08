@@ -96,3 +96,5 @@ html[data-mode='terminal'] .pm-hud { margin-top: 6px; }
 
 @media (max-height: 700px) { .pm-hero .o-sub { display: none; } }
 html.oly-lite .pm-flabel, html.oly-off .pm-flabel { transition: none; }
+
+.o-sheet h2 { padding-right: 46px; }
