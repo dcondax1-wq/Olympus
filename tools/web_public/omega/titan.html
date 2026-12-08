@@ -40,10 +40,12 @@
     <div class="t-chart o-glass">
       <div class="t-chart-top">
         <div class="t-tf" role="group" aria-label="Bar size" id="tf"></div>
+        <button class="t-3d o-imm" id="b3d" type="button" aria-pressed="false" hidden><span>3D</span></button>
         <button class="t-reset" id="reset" type="button" aria-label="Reset the chart view">Reset</button>
       </div>
       <div class="t-stale" id="stale" hidden></div>
       <canvas id="cv" class="t-cv" role="img" aria-label="NQ candlestick chart"></canvas>
+      <div class="t-3dwrap o-imm" id="w3d" hidden><canvas id="cv3d" class="t-cv3d" role="img" aria-label="3D view of the same NQ bars"></canvas><div class="t-3dcap" id="cap3d"></div></div>
       <div class="t-chart-note" id="chartNote">Tap for the crosshair · drag to pan · pinch to zoom · double-tap resets</div>
     </div>
   </section>
@@ -74,6 +76,6 @@
     <div id="srcs" class="t-srcs o-glass pad"></div>
   </section>
 </main>
-<script type="module" src="titan.js?v=1"></script>
+<script type="module" src="titan.js?v=2"></script>
 </body>
 </html>

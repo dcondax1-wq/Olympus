@@ -108,11 +108,17 @@ export function facts(bot) {
   const H = ['2026H1', '2026H2'];
   // 1. worse fills and missed trades
   const s2 = find(rs, 'slip+2'), m20 = find(rs, 'miss20');
-  if (s2 && m20 && H.every((p) => mid(s2, p) != null && mid(m20, p) != null)) {
-    const fine = H.every((p) => mid(s2, p) > 0 && mid(m20, p) > 0);
-    lines.push(`Worse fills: +2 ticks a side still ${usd(mid(s2, '2026H1'))} / ${usd(mid(s2, '2026H2'))} in 2026 Jan-Jun / Jul-Dec; 1 fill in 5 missed still ${usd(mid(m20, '2026H1'))} / ${usd(mid(m20, '2026H2'))} (median of the random runs).`);
-    if (fine) head.push('fine with worse fills and missed trades');
-    else head.push('worse fills or missed trades turn a 2026 half negative');
+  const has = (r) => r && H.every((p) => mid(r, p) != null);
+  const tested = [s2, m20].filter(has);
+  if (tested.length) {
+    const fine = tested.every((r) => H.every((p) => mid(r, p) > 0));
+    const still = fine ? 'still ' : '';
+    const bits = [];
+    if (has(s2)) bits.push(`+2 ticks a side ${still}${usd(mid(s2, '2026H1'))} / ${usd(mid(s2, '2026H2'))} in 2026 Jan-Jun / Jul-Dec`);
+    if (has(m20)) bits.push(`1 fill in 5 missed ${still}${usd(mid(m20, '2026H1'))} / ${usd(mid(m20, '2026H2'))} (median of the random runs)`);
+    lines.push(`Worse fills: ${bits.join('; ')}.`);
+    if (fine) head.push(has(s2) && has(m20) ? 'fine with worse fills and missed trades' : has(s2) ? 'fine with worse fills' : 'fine with missed trades');
+    else head.push(`${has(s2) && has(m20) ? 'worse fills or missed trades' : has(s2) ? 'worse fills' : 'missed trades'} turn a 2026 half negative`);
   }
   // 2. entering late (the replica runs compare with the replica base)
   const late = find(rs, 'delay2') || find(rs, 'delay2 (replica)');

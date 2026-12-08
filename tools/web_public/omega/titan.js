@@ -126,6 +126,7 @@ function renderChart(resetView) {
   S.chart.set({ bars, tf: tf.s, quote, lines, now: n, staleS: Math.max(BAR_FRESH, tf.s * 2),
     label: `NQ ${tf.label} candlestick chart, ${bars.length} bars to ${D.hmET(lastBarEnd, n)}, last close ${fmt.price(bars[bars.length - 1][4])}${quote ? `; the PC's newer price ${fmt.price(quote.px)} at ${D.hmET(quote.t, n)} is marked at the right edge, not joined` : ''}${lines.length ? '; open position lines drawn' : ''}.` });
   if (resetView) S.chart.reset();
+  if (R3.on) feed3d();
   const age = n - lastBarEnd, stale = age > BAR_FRESH, sb = $('stale');
   sb.hidden = !stale;
   if (stale) sb.innerHTML = `<span>Last bar <b>${esc(D.hmET(lastBarEnd, n))}</b> · <b>${esc(D.ageShort(age))} old</b>${quote ? ` · newer PC price ${esc(fmt.price(quote.px))} at ${esc(D.hmET(quote.t, n))} (◇, not joined)` : ''}</span>`;
@@ -240,12 +241,51 @@ async function refresh(first) {
     renderAll(first);
   } finally { S.busy = false; }
 }
+// ------------------------------------------------------------------------------------------------ the optional 3D ribbon (§38)
+// Off by default, never remembered; offered only on OlyPerf tier 'full' in Immersive; the module loads only when turned on.
+// The same bars as the flat chart's current view. Any failure (no WebGL, a lost context, the tier dropping) -> back to the 2D chart.
+const R3 = { on: false, r: null, tier: 'full', failed: '' };
+function tierOK() { return R3.tier === 'full' && !R3.failed; }
+function render3dButton() {
+  const b = $('b3d'); b.hidden = !tierOK();
+  b.setAttribute('aria-pressed', String(R3.on)); b.setAttribute('aria-label', R3.on ? 'Back to the flat chart' : 'Show the bars in 3D');
+}
+function feed3d() {
+  const d = S.data; if (!R3.r || !d || !d.bars || !d.bars.bars.length) return;
+  const tf = TFS.find((x) => x.k === S.tf) || TFS[0], base = d.bars;
+  const bars = tf.s > base.tf ? D.aggregate(base.bars, base.tf, tf.s) : base.bars;
+  const st = S.chart && S.chart.state ? S.chart.state() : null;
+  const from = st ? Math.max(0, Math.floor(st.from)) : Math.max(0, bars.length - 60), n = st ? Math.ceil(st.n) : 60;
+  const win = bars.slice(from, Math.min(bars.length, from + n));
+  R3.r.set({ bars: win });
+  const n2 = now(), a = win[0], z = win[win.length - 1];
+  const hi = Math.max(...win.map((b) => b[2])), lo = Math.min(...win.map((b) => b[3]));
+  $('cap3d').innerHTML = win.length ? `<b>3D</b> · ${esc(tf.label)} · ${win.length} bars ${esc(D.hmET(a[0], n2))}–${esc(D.hmET(z[0] + tf.s, n2))} · high ${esc(fmt.price(hi))} · low ${esc(fmt.price(lo))}<br><span>The same bars as the flat chart, for the look: read exact prices on the flat chart. Drag sideways to turn · double-tap resets.</span>` : 'No bars to draw.';
+}
+function off3d(why) {
+  R3.on = false; $('w3d').hidden = true; document.querySelector('.t-chart').classList.remove('is3d');
+  if (R3.r) { try { R3.r.destroy(); } catch (e) { /* gone */ } R3.r = null; }
+  if (why) { R3.failed = why; $('chartNote').innerHTML = `3D is off: ${esc(why)}. The flat chart shows the same bars.`; }
+  render3dButton();
+}
+async function on3d() {
+  let mod = null;
+  try { mod = await import('./ribbon3d.js'); } catch (e) { mod = null; }
+  const cv = $('cv3d');
+  $('w3d').hidden = false; document.querySelector('.t-chart').classList.add('is3d');
+  const r = mod && mod.ribbon ? mod.ribbon(cv, { onLost: () => off3d('the phone took the 3D graphics back') }) : null;
+  if (!r) { off3d('this phone did not give the page 3D graphics'); return; }
+  R3.r = r; R3.on = true; render3dButton(); feed3d();
+}
+$('b3d').onclick = () => { if (R3.on) off3d(''); else on3d(); };
+try { if (window.OlyPerf && window.OlyPerf.on) window.OlyPerf.on((t) => { R3.tier = t; if (t !== 'full' && R3.on) off3d('the phone moved to the lighter effects'); render3dButton(); }, true); else render3dButton(); } catch (e) { render3dButton(); }
+
 renderSession(); renderHud(); renderTf(); renderChart(false);
 refresh(true);
 setInterval(() => { if (!document.hidden) { renderSession(); renderHud(); renderQuote(); renderSources(); } }, 30000);
 setInterval(() => { if (!document.hidden) refresh(false); }, 180e3);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - S.at > 120e3) refresh(false); });
-$('reset').onclick = () => S.chart && S.chart.reset();
+$('reset').onclick = () => { if (S.chart) S.chart.reset(); if (R3.on && R3.r) { feed3d(); R3.r.reset(); } };
 $('reset').innerHTML = '<span>Reset</span>';
 // the quote's own dossier: where each number comes from
 $('quote').addEventListener('click', () => {
