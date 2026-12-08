@@ -699,6 +699,14 @@
 "basis": "docstring",
 "tag": "pc-report"
 },
+"of_candidates": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"of_cands": {
+"basis": "docstring",
+"tag": "pc-report"
+},
 "of_conflog": {
 "basis": "docstring",
 "tag": "pc-report"
@@ -718,6 +726,10 @@
 "of_paper": {
 "basis": "docstring",
 "tag": "pc-report"
+},
+"of_strat": {
+"basis": "name",
+"tag": "research"
 },
 "ofbackfill": {
 "basis": "name",
