@@ -103,3 +103,4 @@ WATCH (not actionable yet), REFUTED (checked, not real). Already-known ideas: re
   kalshi (4 x 404 per open) -> skipped; Atlas Go to on the screen edge -> 12 px gutter; Board 2 px sideways scroll -> chip wraps.
   Lesson: "fails on the base too" is not "fine" - a red suite on the base hid 2 phone-blocking bugs for days.
 - 2026-12-08 14:30 UTC finder round SKIPPED: the Renaissance landing (tests -> pc -> publish) was running in this session.
+- 2026-12-08 12:31 ET finder (light): bot server down since 8:01 ET in market hours (self-heal could not fix; the PC itself reports fresh, 6 accounts, truth 0 problems). Risk: the ATLAS 25K keep-alive trade is due Dec 10 3:30-4 PM and its 7-day last day is Dec 11; a down bot cannot place it. Owner told (Telegram /restart or START_BOT.bat). Site: new Olympus front door live (le-public-v273), smoke 11/11.
