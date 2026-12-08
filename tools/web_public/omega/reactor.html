@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" data-ag-nonav>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060B">
+<meta name="robots" content="noindex">
+<title>Reactor · Olympus</title>
+<script src="../olympus/perf.js?v=p3"></script>
+<link rel="stylesheet" href="kit.css?v=1">
+<link rel="stylesheet" href="reactor.css?v=1">
+</head>
+<body>
+<main class="o-page rx">
+  <section class="rx-stage o-imm" id="stage">
+    <header class="o-hero rx-hero">
+      <div class="o-eyebrow">Intelligence · research engine</div>
+      <h1 class="o-title">Reactor</h1>
+    </header>
+    <svg class="rx-dial" id="dial" role="group" aria-label="The 24-hour job clock: noon at the top, midnight at the bottom"></svg>
+    <div class="rx-now" id="now" aria-live="polite">Reading the job files…</div>
+  </section>
+  <header class="o-hero rx-hero-t o-term">
+    <div class="o-eyebrow">Intelligence · research engine</div>
+    <h1 class="o-title">Reactor</h1>
+  </header>
+
+  <p class="o-sub rx-sub">The jobs that run while you sleep. "Last output" is the time stamp inside each job's own published file: no file, no claim.</p>
+
+  <section aria-live="polite">
+    <div class="o-stats c3">
+      <div class="o-stat"><span>Scheduled jobs</span><b id="sJobs">—</b><i id="sJobsI">scheduled</i></div>
+      <div class="o-stat"><span>Output on time</span><b id="sOk">—</b><i id="sOkI">waiting for data</i></div>
+      <div class="o-stat"><span>New research</span><b id="sNew">—</b><i id="sNewI">waiting for data</i></div>
+    </div>
+    <p class="o-note" id="coreNote">Core glow: waiting for the Research Hub.</p>
+  </section>
+
+  <section class="o-sec">
+    <h2 class="o-h">The jobs <small>tap one for its dossier</small></h2>
+    <div class="o-rows o-imm" id="jobs"></div>
+    <div class="rx-tbl-wrap o-term"><table class="rx-tbl" id="jobsT"></table></div>
+  </section>
+
+  <section class="o-sec">
+    <h2 class="o-h">Published outputs <small>newest first</small></h2>
+    <div class="o-rows" id="outs"></div>
+  </section>
+
+  <section class="o-sec">
+    <h2 class="o-h">CRONOS task log <small id="cronosNote"></small></h2>
+    <div class="o-rows" id="cronos"></div>
+  </section>
+
+  <section class="o-sec">
+    <h2 class="o-h">Site data freshness <small id="slaNote"></small></h2>
+    <div class="o-glass pad rx-sla">
+      <div class="rx-bar" id="slaBar" role="img" aria-label="Fresh, stale and undated site files"></div>
+      <div class="rx-sla-k" id="slaK"></div>
+    </div>
+    <div class="o-rows rx-sla-rows" id="slaRows"></div>
+    <button class="rx-more" id="slaMore" hidden>Show every file</button>
+  </section>
+
+  <section class="o-sec">
+    <h2 class="o-h">Research flow <small id="flowNote"></small></h2>
+    <div class="o-glass pad rx-flow" id="flow"></div>
+  </section>
+
+  <section class="o-sec">
+    <h2 class="o-h">What is real here</h2>
+    <div class="o-glass pad rx-real">
+      <ul>
+        <li><b>Schedules</b> · the times the scheduled tasks are set to (New York time), checked Dec 8. A schedule is a plan, not proof that a run happened.</li>
+        <li><b>Last output</b> · the time stamp written inside the job's own published file. A run that found nothing new writes nothing, so it leaves no trace here.</li>
+        <li><b>Completed / failed</b> · shown only where a file says so (the CRONOS task log, the site freshness file). The other jobs publish no run log.</li>
+        <li><b>Core glow</b> · how many Research Hub items are dated in the last 14 days. Brighter = more new research. Not compute, not money.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="o-sec">
+    <div class="o-rows">
+      <a class="o-row" href="genesis.html"><div class="t"><div>Genesis</div><small>Every experiment the engine produced</small></div><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="o-row" href="prometheus.html"><div class="t"><div>Prometheus</div><small>The central brain</small></div><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="o-row" href="../clio/"><div class="t"><div>Research Hub</div><small>The write-ups behind each result</small></div><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+  </section>
+</main>
+<script type="module" src="reactor.js?v=1"></script>
+</body>
+</html>
