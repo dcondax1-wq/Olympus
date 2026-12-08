@@ -43,6 +43,8 @@ ET = ZoneInfo("America/New_York")
 STALE_H = 36                       # the page greys the line when the file is older than this
 SIZES = (("150k", 150000.0), ("100k", 100000.0), ("50k", 50000.0), ("25k", 25000.0))
 HIDDEN = re.compile(r"blitz", re.I)                     # never public (tests/test_no_blitz_public.py)
+# owner 2026-12-07 21:50 ET: Rapid EOD 50K #3 was never bought (its PC slot exists, no account behind it): never a money row
+NOT_BOUGHT = re.compile(r"rapid\s*eod\s*50k\s*\(?#\s*3|^rapid3$", re.I)
 
 
 def _rel(p: str) -> str:
@@ -149,6 +151,8 @@ def open_profit(rows: list | None, now: float | None = None) -> dict:
         name, plan, stage = str(a.get("name") or ""), str(a.get("plan") or ""), str(a.get("stage") or "").lower()
         bal = _f(a.get("balance"))
         if bal is None or HIDDEN.search(name + " " + plan + " " + str(a.get("key") or "")) or stage not in ("eval", "funded", "passed"):
+            continue
+        if NOT_BOUGHT.search(name) or NOT_BOUGHT.search(str(a.get("key") or "")):
             continue
         if not str(a.get("src") or "PC").startswith("PC"):
             continue                                     # a plan / typed / cloud-paper number is not the account
