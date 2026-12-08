@@ -147,7 +147,7 @@ export function model(raw, nowS) {
   /* the one-line headline for the greeting */
   const nx = out.events.find((e) => e.kind === 'news');
   out.headline = [
-    state === 'down' ? `${label}: ${v.code === 'DOWN' ? 'restart it from Telegram (/restart)' : 'check the PC'}.` : state === 'trade' ? 'A bot is in a trade right now.' : state === 'flat' ? 'Bots are live and flat.' : 'Waiting for the PC.',
+    state === 'down' ? `${label}: ${v.code === 'DOWN' ? 'at the PC, double-click BOTS_BACK.bat (Telegram /restart cannot reach a stopped server)' : 'check the PC'}.` : state === 'trade' ? 'A bot is in a trade right now.' : state === 'flat' ? 'Bots are live and flat.' : 'Waiting for the PC.',
     nx ? `${nx.title.replace(/\s*\(.*\)$/, '').replace(/ \+ projections/, '')} ${nx.dayLc} at ${nx.at}.` : '',
   ].filter(Boolean).join(' ');
   return out;
@@ -251,7 +251,7 @@ export function fill(m) {
 /** what needs the owner today: the bot first when it is down, then money drafts, then the open decisions */
 export function priorities(m) {
   const P = [];
-  if (m.pc.state === 'down') P.push({ text: m.pc.code === 'DOWN' ? 'Restart the bot: send /restart on Telegram' : 'Check the PC is on and the bot is running', due: 'Now', hot: true, href: '../nq/' });
+  if (m.pc.state === 'down') P.push({ text: m.pc.code === 'DOWN' ? 'Restart the bot: at the PC, double-click BOTS_BACK.bat' : 'Check the PC is on and the bot is running', due: 'Now', hot: true, href: '../nq/' });
   if (m.money.drafts.n) P.push({ text: `Confirm ${m.money.drafts.n} draft expenses (${usd(m.money.drafts.total)})`, due: 'Today', href: '../ledger/' });
   if (m.k7 && m.k7.hard) P.push({ text: `7-day rule: ${m.k7.n} accounts need a trade by ${dayWords(m.k7.hard, m.now)}`, due: m.k7.on ? 'Keep-alive on' : 'Check', href: '../business/mffu.html' });
   for (const d of m.decisions.top.slice(0, 2)) P.push({ text: d.q.length > 74 ? d.q.slice(0, 72).replace(/\s+\S*$/, '') + '…' : d.q, due: 'Decide', href: '../business/plan.html#decide' });

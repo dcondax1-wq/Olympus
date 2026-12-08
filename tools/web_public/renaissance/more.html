@@ -88,14 +88,14 @@
   function answer(kind) {
     var R = window.REN, bot = (window.OLYMPUS_NAMES || {}).bot || "Zlarior";
     if (!M || !R) return "Still loading your live data. Try again in a few seconds.";
-    var pcLine = M.pc.state === "down" ? " Heads up: " + M.pc.label + " (send /restart on Telegram)." : "";
+    var pcLine = M.pc.state === "down" ? " Heads up: " + M.pc.label + " (at the PC: double-click BOTS_BACK.bat)." : "";
     if (kind === "trades") { var t = M.trades[0], open = M.trades.filter(function (x) { return x.open; });
       return (open.length ? open.length + " trade" + (open.length === 1 ? " is" : "s are") + " open right now." : "No open trade. Today across your accounts: " + M.today.text + ".") + (t ? " The last one was " + (t.bot === "lit" ? bot : t.who) + " " + t.side + " on " + t.when + ", " + (t.open ? "still open" : R.usd(t.usd, true)) + "." : "") + pcLine; }
     if (kind === "payout") { var a = M.atlas; return a ? (a.toGo > 0 ? "ATLAS shows " + R.usd0(a.balance) + " (MFFU counts from $0). The first payout ($250) unlocks at $1,350, so it is " + R.usd0(a.toGo) + " away." : "ATLAS is at " + R.usd0(a.balance) + ": you can ask MFFU for the first payout now.") : "No ATLAS numbers in the PC report yet."; }
     if (kind === "week") { return M.events.length ? M.events.slice(0, 5).map(function (e) { return e.title.replace(/\s*\(.*\)$/, "") + " " + e.dayLc + " " + e.at; }).join(". ") + "." : "Nothing high-impact this week."; }
     if (kind === "accounts") { return M.accounts.map(function (a) { return a.name + " " + R.usd0(a.balance) + (a.toGo != null ? ", " + R.usd0(a.toGo) + " " + a.goalWord : ""); }).join(". ") + "."; }
     if (kind === "money") { var m = M.money; return "Real money: paid " + R.usd(m.paid) + ", spent " + R.usd(m.spent) + ", net " + R.usd(m.net) + ". Eval and sim profit " + R.usd(m.sim, true) + " is not money until paid out." + (m.drafts.n ? " " + m.drafts.n + " draft expenses (" + R.usd(m.drafts.total) + ") wait for your OK." : ""); }
-    if (kind === "bot") { return bot + ": " + M.pc.label + ". " + (M.pc.state === "down" ? "Send /restart on Telegram, or GO_LIVE_EVAL.bat at the PC." : M.pc.modelState); }
+    if (kind === "bot") { return bot + ": " + M.pc.label + ". " + (M.pc.state === "down" ? "At the PC, double-click BOTS_BACK.bat (Telegram /restart only reaches a running server, and not 1:50 AM to 4 PM ET on weekdays). Then type your live phrase for the eval yourself." : M.pc.modelState); }
     return null;
   }
   function route(v) {

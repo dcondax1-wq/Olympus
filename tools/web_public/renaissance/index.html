@@ -68,7 +68,7 @@
   try { $("today").textContent = new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); } catch (e) {}
   addEventListener("ren:data", function (e) {
     var M = e.detail, R = window.REN, bot = (window.OLYMPUS_NAMES || {}).bot || "Zlarior";
-    var line = M.pc.state === "down" ? M.pc.label + ". Send /restart on Telegram." : M.pc.state === "trade" ? "A bot is in a trade right now." : M.pc.state === "flat" ? "Bots are live and flat." : "Waiting for the PC.";
+    var line = M.pc.state === "down" ? M.pc.label + ". At the PC: double-click BOTS_BACK.bat." : M.pc.state === "trade" ? "A bot is in a trade right now." : M.pc.state === "flat" ? "Bots are live and flat." : "Waiting for the PC.";
     if (M.lit && M.lit.toGo != null) line += " " + bot + " is " + R.usd0(M.lit.toGo) + " from passing.";
     $("heroLine").textContent = line;
     $("dBot").textContent = "NQ bot · " + ({ down: "down", flat: "live, flat", trade: "in a trade", none: "no report" }[M.pc.state] || "");
