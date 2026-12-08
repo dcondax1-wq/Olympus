@@ -33,7 +33,7 @@
 
 /* departments: eight illustrated plates, a tap shows that department's items */
 .dc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-.dc-dept { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 128px; padding: 11px 12px 10px; border-radius: 16px; overflow: hidden; isolation: isolate;
+.dc-dept { position: relative; display: flex; flex-direction: column; justify-content: flex-start; min-height: 136px; padding: 36px 12px 10px; border-radius: 16px; overflow: hidden; isolation: isolate;
   text-align: left; background: var(--bg2); box-shadow: 0 8px 22px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(157, 89, 238, .32); }
 .dc-dept img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; opacity: .62; }
 .dc-dept::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(7, 6, 11, .15) 0%, rgba(7, 6, 11, .72) 46%, rgba(7, 6, 11, .94) 100%); }
@@ -100,7 +100,7 @@ html[data-mode='terminal'] .dc-dept .n, html[data-mode='terminal'] .dc-dept .s {
 html[data-mode='terminal'] .dc-search, html[data-mode='terminal'] .dc-chip:not([aria-pressed='true']):not(.on) { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg2); }
 
 @media (max-width: 380px) {
-  .dc-dept { min-height: 120px; padding: 10px 10px 9px; }
+  .dc-dept { min-height: 128px; padding: 34px 10px 9px; }
   .dc-dept .nm { font-size: 13px; }
   .dc-dept .s { font-size: 10.5px; }
 }
