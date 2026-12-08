@@ -1,0 +1,1614 @@
+{
+ "v": 1,
+ "built": "2026-12-08T03:21:26+00:00",
+ "configs_tried": 204,
+ "n_tests": 159,
+ "prereg": {
+  "level_classes": [
+   "asia",
+   "london",
+   "pre",
+   "ny",
+   "pd",
+   "pw",
+   "pm"
+  ],
+  "sweep_depth_atr": 0.5,
+  "reclaim_window_bars": 24,
+  "fixed_hold_bars": 6,
+  "primary_outcome": "fwd12",
+  "mde_atr": 0.05,
+  "mde_r": 0.1,
+  "disp_atr": 0.8,
+  "disp_wait_bars": 12,
+  "rr": 2.0,
+  "delays_bars": [
+   0,
+   1,
+   2,
+   3,
+   6,
+   9,
+   12
+  ],
+  "stale_buckets_min": [
+   0,
+   15,
+   30,
+   60,
+   1000000
+  ],
+  "abstain_conditions": [
+   "vix<15",
+   "vix15-20",
+   "vix20-25",
+   "vix>=25",
+   "atrp_lo",
+   "atrp_hi",
+   "mon",
+   "tue",
+   "wed",
+   "thu",
+   "fri",
+   "news",
+   "pre0930",
+   "0930-11",
+   "after11"
+  ],
+  "abstain_pick_rule": "discovery: in-group mean R below the rest with BH q <= 0.10 (within C's discovery tests) AND in-group net $ < 0; then the check half is read untouched",
+  "verdict": "VALIDATED: discovery BH q <= 0.05 + check same sign p <= 0.10 + 2021-25 same sign; REJECTED: check sign flips (p <= 0.10) or neither 2026 half p <= 0.05 with both CIs inside +-2 x MDE; else INCONCLUSIVE"
+ },
+ "components": [
+  {
+   "id": "A0",
+   "component": "The level itself (real vs placebo level)",
+   "question": "Does a sweep-and-reclaim at a REAL liquidity level (LIT's session / day / week / month highs and lows) reverse better over the next hour than the same pattern at a PLACEBO level (each real level moved by a random 0.25-0.75 daily ATR, same day, same known time), matched on regime, time, trend, open side?",
+   "hypothesis": "real levels -> larger 1-hour reversal than placebo levels (two-sided)",
+   "data": "NQ1! futures 5m (TradingView export; PC NinjaTrader bars after 2026-10-16), 2021-10-18..2026-12-03; VIX prior close",
+   "periods": {
+    "2021-25": [
+     "2021-01-01",
+     "2025-12-31"
+    ],
+    "2026H1": [
+     "2026-01-01",
+     "2026-06-30"
+    ],
+    "2026H2": [
+     "2026-07-01",
+     "2026-12-03"
+    ]
+   },
+   "limitations": "a placebo level can land near another real level (that dilutes the effect toward 0); 5m OHLCV.",
+   "reproduce": "python -X utf8 research/atomic/experiments.py",
+   "costs": "$2.90 per micro round trip (comm $1.90 + 1 tick each fill)",
+   "test": "A0.fwd12",
+   "n": {
+    "2021-25": 6045,
+    "2026H1": 663,
+    "2026H2": 535
+   },
+   "n_control": {
+    "2021-25": 2745,
+    "2026H1": 327,
+    "2026H2": 246
+   },
+   "effect": {
+    "2021-25": -0.47448894484329507,
+    "2026H1": -0.797829383503503,
+    "2026H2": 0.33277870838121976
+   },
+   "ci95": {
+    "2021-25": [
+     -0.9495065296736344,
+     0.048321194599026
+    ],
+    "2026H1": [
+     -1.5784713501407057,
+     -0.0573127171726595
+    ],
+    "2026H2": [
+     -0.44670600303687696,
+     1.3983665091869046
+    ]
+   },
+   "p": {
+    "2021-25": 0.079,
+    "2026H1": 0.036,
+    "2026H2": 0.364
+   },
+   "q_bh": {
+    "2021-25": 0.4792307692307692,
+    "2026H1": 0.315,
+    "2026H2": 0.7000000000000001
+   },
+   "unit": "ATR",
+   "verdict": "INCONCLUSIVE",
+   "effect_text": "2021-25 -0.47 ATR [-0.95, +0.05] n=6045/2745; 2026H1 -0.80 ATR [-1.58, -0.06] n=663/327; 2026H2 +0.33 ATR [-0.45, +1.40] n=535/246"
+  },
+  {
+   "id": "A1",
+   "component": "Sweep depth (LIT 0.5 ATR) at the reclaim",
+   "question": "When price takes a prior session / day / week / month high or low and closes back across it, does a deep sweep (>= 0.5 x 5m ATR past the level, LIT's rule) reverse better over the next hour than a shallow touch of the same kind of level, matched on volatility regime, time of day, 4-hour trend and side of the 18:00 open?",
+   "hypothesis": "deep sweep -> larger 1-hour reversal than a matched shallow touch (two-sided test)",
+   "data": "NQ1! futures 5m (TradingView export; PC NinjaTrader bars after 2026-10-16), 2021-10-18..2026-12-03; VIX prior close",
+   "periods": {
+    "2021-25": [
+     "2021-01-01",
+     "2025-12-31"
+    ],
+    "2026H1": [
+     "2026-01-01",
+     "2026-06-30"
+    ],
+    "2026H2": [
+     "2026-07-01",
+     "2026-12-03"
+    ]
+   },
+   "limitations": "5m OHLCV only (no order book: who was trapped is not observable); many levels sit close together, so events overlap (day-block bootstrap covers it); decision at the reclaim close, entry next 5m open.",
+   "reproduce": "python -X utf8 research/atomic/experiments.py",
+   "costs": "$2.90 per micro round trip (comm $1.90 + 1 tick each fill)",
+   "test": "A1.fwd12",
+   "n": {
+    "2021-25": 6045,
+    "2026H1": 663,
+    "2026H2": 535
+   },
+   "n_control": {
+    "2021-25": 5769,
+    "2026H1": 691,
+    "2026H2": 572
+   },
+   "effect": {
+    "2021-25": 0.15111128429173892,
+    "2026H1": -0.3833648390653358,
+    "2026H2": 0.2392051117087701
+   },
+   "ci95": {
+    "2021-25": [
+     -0.019746448129479875,
+     0.31712194759983675
+    ],
+    "2026H1": [
+     -0.7954039938371278,
+     0.03252135884449798
+    ],
+    "2026H2": [
+     -0.2150653293340133,
+     0.7009237313225525
+    ]
+   },
+   "p": {
+    "2021-25": 0.086,
+    "2026H1": 0.082,
+    "2026H2": 0.293
+   },
+   "q_bh": {
+    "2021-25": 0.4792307692307692,
+    "2026H1": 0.4792307692307692,
+    "2026H2": 0.6836666666666666
+   },
+   "unit": "ATR",
+   "verdict": "INCONCLUSIVE",
+   "effect_text": "2021-25 +0.15 ATR [-0.02, +0.32] n=6045/5769; 2026H1 -0.38 ATR [-0.80, +0.03] n=663/691; 2026H2 +0.24 ATR [-0.22, +0.70] n=535/572"
+  },
+  {
+   "id": "A2",
+   "component": "Sweep depth, fixed 30 minutes after the touch",
+   "question": "30 minutes after a level is first touched, does a deep sweep (>= 0.5 ATR through it so far) predict a reversal (or a continuation) over the next hour versus a shallow touch, matched the same way?",
+   "hypothesis": "deep sweep -> different 1-hour direction than a matched shallow touch (two-sided)",
+   "data": "NQ1! futures 5m (TradingView export; PC NinjaTrader bars after 2026-10-16), 2021-10-18..2026-12-03; VIX prior close",
+   "periods": {
+    "2021-25": [
+     "2021-01-01",
+     "2025-12-31"
+    ],
+    "2026H1": [
+     "2026-01-01",
+     "2026-06-30"
+    ],
+    "2026H2": [
+     "2026-07-01",
+     "2026-12-03"
+    ]
+   },
+   "limitations": "fixed clock, so no timing confound; 5m OHLCV; overlapping levels.",
+   "reproduce": "python -X utf8 research/atomic/experiments.py",
+   "costs": "$2.90 per micro round trip (comm $1.90 + 1 tick each fill)",
+   "test": "A2.fwd12",
+   "n": {
+    "2021-25": 10972,
+    "2026H1": 1249,
+    "2026H2": 977
+   },
+   "n_control": {
+    "2021-25": 2394,
+    "2026H1": 294,
+    "2026H2": 265
+   },
+   "effect": {
+    "2021-25": -0.1358241311494416,
+    "2026H1": -0.5040797135690377,
+    "2026H2": -0.21624234225775563
+   },
+   "ci95": {
+    "2021-25": [
+     -0.332044359448282,
+     0.08434723975299081
+    ],
+    "2026H1": [
+     -1.0164475675771192,
+     0.03030809329501793
+    ],
+    "2026H2": [
+     -1.03710224550159,
+     0.7382951547346562
+    ]
+   },
+   "p": {
+    "2021-25": 0.27,
+    "2026H1": 0.063,
+    "2026H2": 0.704
+   },
+   "q_bh": {
+    "2021-25": 0.6836666666666666,
+    "2026H1": 0.441,
+    "2026H2": 0.9325
+   },
+   "unit": "ATR",
+   "verdict": "INCONCLUSIVE",
+   "effect_text": "2021-25 -0.14 ATR [-0.33, +0.08] n=10972/2394; 2026H1 -0.50 ATR [-1.02, +0.03] n=1249/294; 2026H2 -0.22 ATR [-1.04, +0.74] n=977/265"
+  },
+  {
+   "id": "B",
+   "component": "Displacement bar before entry",
+   "question": "After a deep sweep and reclaim, does waiting (up to 1 hour) for a displacement candle (body >= 0.8 ATR, LIT's size) before entering beat entering at the reclaim, on the same events, same stop (1 tick beyond the extreme) and same target price?",
+   "hypothesis": "waiting for displacement improves net R per event (E1 = 0 R when it never comes)",
+   "data": "NQ1! futures 5m (TradingView export; PC NinjaTrader bars after 2026-10-16), 2021-10-18..2026-12-03; VIX prior close",
+   "periods": {
+    "2021-25": [
+     "2021-01-01",
+     "2025-12-31"
+    ],
+    "2026H1": [
+     "2026-01-01",
+     "2026-06-30"
+    ],
+    "2026H2": [
+     "2026-07-01",
+     "2026-12-03"
+    ]
+   },
+   "limitations": "generic sweep events, not LIT's full setup; 5m bars (LIT enters on 1m in 2026); one target (2R of the reclaim entry), flat 15:55; the selection split uses whether a displacement came later (analysis only).",
+   "reproduce": "python -X utf8 research/atomic/experiments.py",
+   "costs": "$2.90 per micro round trip (comm $1.90 + 1 tick each fill)",
+   "test": "B1.paired_R(E1-E0)",
+   "n": {
+    "2021-25": 5002,
+    "2026H1": 473,
+    "2026H2": 309
+   },
+   "n_control": {},
+   "effect": {
+    "2021-25": 0.0423776315733867,
+    "2026H1": 0.0036111878480125496,
+    "2026H2": -0.008612617741616356
+   },
+   "ci95": {
+    "2021-25": [
+     0.015566509937535299,
+     0.0703873541124743
+    ],
+    "2026H1": [
+     -0.09232568640487375,
+     0.10059876324065774
+    ],
+    "2026H2": [
+     -0.1532959917122293,
+     0.13650375477299048
+    ]
+   },
+   "p": {
+    "2021-25": 0.001,
+    "2026H1": 0.976,
+    "2026H2": 0.939
+   },
+   "q_bh": {
+    "2021-25": 0.023333333333333334,
+    "2026H1": 0.9900719424460432,
+    "2026H2": 0.9900719424460432
+   },
+   "unit": "R/event",
+   "verdict": "REJECTED",
+   "effect_text": "2021-25 +0.04 R/event [+0.02, +0.07] n=5002; 2026H1 +0.00 R/event [-0.09, +0.10] n=473; 2026H2 -0.01 R/event [-0.15, +0.14] n=309"
+  },
+  {
+   "id": "C",
+   "component": "Abstention: pre-trade conditions on LIT's own trades",
+   "question": "Which conditions known before a LIT entry (prior VIX band, daily ATR percentile, weekday, Tier-1 news day, time of day) separate LIT's losing trades from its winners? Picked on 2026 Jan-Jun only, checked on Jul-Dec untouched.",
+   "hypothesis": "some condition marks a group with mean R below the rest in both halves",
+   "data": "NQ1! futures 5m (TradingView export; PC NinjaTrader bars after 2026-10-16), 2021-10-18..2026-12-03; VIX prior close",
+   "periods": {
+    "2021-25": [
+     "2021-01-01",
+     "2025-12-31"
+    ],
+    "2026H1": [
+     "2026-01-01",
+     "2026-06-30"
+    ],
+    "2026H2": [
+     "2026-07-01",
+     "2026-12-03"
+    ]
+   },
+   "limitations": "80 / 50 trades in the two 2026 halves: low power; news calendar has CPI / NFP only from 2023-24 (FOMC from 2021); LIT backtest commission $1.40 restated to $1.90; 2021-25 trades are 5m-entry.",
+   "reproduce": "python -X utf8 research/atomic/experiments.py",
+   "costs": "$2.90 per micro round trip (comm $1.90 + 1 tick each fill)",
+   "test": "C.<condition> (15 conditions, R in - R out)",
+   "n": {
+    "2021-25": 511,
+    "2026H1": 80,
+    "2026H2": 50
+   },
+   "picked_on_discovery": [],
+   "conditions": [
+    {
+     "cond": "vix<15",
+     "2021-25": {
+      "n_in": 129,
+      "r_in": -0.0308,
+      "r_out": 0.0194,
+      "diff": -0.050172572783663966,
+      "p": 0.755,
+      "q_bh": 0.9325217391304349
+     },
+     "2026H1": {
+      "n_in": 5,
+      "r_in": 2.7537,
+      "r_out": 0.7116,
+      "diff": 2.042096726709561,
+      "p": null,
+      "q_bh": null
+     },
+     "2026H2": {
+      "n_in": 9,
+      "r_in": 0.7594,
+      "r_out": 0.4008,
+      "diff": 0.3586371307435085,
+      "p": null,
+      "q_bh": null
+     }
+    },
+    {
+     "cond": "vix15-20",
+     "2021-25": {
+      "n_in": 211,
+      "r_in": -0.0306,
+      "r_out": 0.033,
+      "diff": -0.06361466961773224,
+      "p": 0.656,
+      "q_bh": 0.9093069306930693
+     },
+     "2026H1": {
+      "n_in": 55,
+      "r_in": 0.4825,
+      "r_out": 1.624,
+      "diff": -1.1415285081483408,
+      "p": 0.116,
+      "q_bh": 0.5055555555555555
+     },
+     "2026H2": {
+      "n_in": 39,
+      "r_in": 0.4425,
+      "r_out": 0.5464,
+      "diff": -0.10386582877599264,
+      "p": 0.913,
+      "q_bh": 0.9900719424460432
+     }
+    },
+    {
+     "cond": "vix20-25",
+     "2021-25": {
+      "n_in": 101,
+      "r_in": -0.0917,
+      "r_out": 0.031,
+      "diff": -0.12273400068088225,
+      "p": 0.428,
+      "q_bh": 0.7584810126582279
+     },
+     "2026H1": {
+      "n_in": 14,
+      "r_in": 0.7096,
+      "r_out": 0.8667,
+      "diff": -0.15707651912290244,
+      "p": 0.766,
+      "q_bh": 0.9325217391304349
+     },
+     "2026H2": {
+      "n_in": 2,
+      "r_in": -0.4124,
+      "r_out": 0.5019,
+      "diff": -0.9143610489526437,
+      "p": null,
+      "q_bh": null
+     }
+    },
+    {
+     "cond": "vix>=25",
+     "2021-25": {
+      "n_in": 70,
+      "r_in": 0.3305,
+      "r_out": -0.0447,
+      "diff": 0.3751742013809903,
+      "p": 0.106,
+      "q_bh": 0.5055555555555555
+     },
+     "2026H1": {
+      "n_in": 6,
+      "r_in": 2.8162,
+      "r_out": 0.6789,
+      "diff": 2.137284076255507,
+      "p": null,
+      "q_bh": null
+     },
+     "2026H2": {
+      "n_in": 0,
+      "r_in": null,
+      "r_out": 0.4654,
+      "diff": null,
+      "p": null,
+      "q_bh": null
+     }
+    },
+    {
+     "cond": "atrp_lo",
+     "2021-25": {
+      "n_in": 180,
+      "r_in": -0.1326,
+      "r_out": 0.0825,
+      "diff": -0.215165784770071,
+      "p": 0.123,
+      "q_bh": 0.5055555555555555
+     },
+     "2026H1": {
+      "n_in": 8,
+      "r_in": 1.0534,
+      "r_out": 0.8154,
+      "diff": 0.23796879779020275,
+      "p": null,
+      "q_bh": null
+     },
+     "2026H2": {
+      "n_in": 16,
+      "r_in": 1.0838,
+      "r_out": 0.1743,
+      "diff": 0.9094302668137193,
+      "p": 0.32648973460190284,
+      "q_bh": 0.6876470588235295
+     }
+    },
+    {
+     "cond": "atrp_hi",
+     "2021-25": {
+      "n_in": 179,
+      "r_in": 0.0987,
+      "r_out": -0.0429,
+      "diff": 0.14159604269505777,
+      "p": 0.346,
+      "q_bh": 0.7000000000000001
+     },
+     "2026H1": {
+      "n_in": 46,
+      "r_in": 0.9317,
+      "r_out": 0.714,
+      "diff": 0.2176731203225336,
+      "p": 0.777,
+      "q_bh": 0.9377586206896552
+     },
+     "2026H2": {
+      "n_in": 25,
+      "r_in": -0.3813,
+      "r_out": 1.312,
+      "diff": -1.6932649390631966,
+      "p": 0.002,
+      "q_bh": 0.04
+     }
+    },
+    {
+     "cond": "mon",
+     "2021-25": {
+      "n_in": 91,
+      "r_in": -0.1319,
+      "r_out": 0.0368,
+      "diff": -0.1687044665647993,
+      "p": 0.28,
+      "q_bh": 0.6836666666666666
+     },
+     "2026H1": {
+      "n_in": 12,
+      "r_in": 1.3797,
+      "r_out": 0.7438,
+      "diff": 0.6358193151866696,
+      "p": 0.447,
+      "q_bh": 0.78225
+     },
+     "2026H2": {
+      "n_in": 10,
+      "r_in": -0.2159,
+      "r_out": 0.6357,
+      "diff": -0.8516239455881927,
+      "p": 0.13,
+      "q_bh": 0.5055555555555555
+     }
+    },
+    {
+     "cond": "tue",
+     "2021-25": {
+      "n_in": 123,
+      "r_in": 0.1126,
+      "r_out": -0.0268,
+      "diff": 0.139432636509221,
+      "p": 0.42,
+      "q_bh": 0.7584810126582279
+     },
+     "2026H1": {
+      "n_in": 17,
+      "r_in": 0.3379,
+      "r_out": 0.9745,
+      "diff": -0.6366061482949903,
+      "p": 0.321,
+      "q_bh": 0.6876470588235295
+     },
+     "2026H2": {
+      "n_in": 13,
+      "r_in": 0.6621,
+      "r_out": 0.3962,
+      "diff": 0.2658892896520447,
+      "p": 0.73,
+      "q_bh": 0.9325
+     }
+    },
+    {
+     "cond": "wed",
+     "2021-25": {
+      "n_in": 111,
+      "r_in": 0.1615,
+      "r_out": -0.0362,
+      "diff": 0.19768845115597888,
+      "p": 0.276,
+      "q_bh": 0.6836666666666666
+     },
+     "2026H1": {
+      "n_in": 20,
+      "r_in": 0.7746,
+      "r_out": 0.8607,
+      "diff": -0.08613181304887985,
+      "p": 0.803,
+      "q_bh": 0.939504132231405
+     },
+     "2026H2": {
+      "n_in": 14,
+      "r_in": 1.1787,
+      "r_out": 0.1879,
+      "diff": 0.9908136473777924,
+      "p": 0.058,
+      "q_bh": 0.4273684210526316
+     }
+    },
+    {
+     "cond": "thu",
+     "2021-25": {
+      "n_in": 91,
+      "r_in": -0.2829,
+      "r_out": 0.0695,
+      "diff": -0.3524404535936582,
+      "p": 0.018,
+      "q_bh": 0.252
+     },
+     "2026H1": {
+      "n_in": 13,
+      "r_in": 0.5902,
+      "r_out": 0.8875,
+      "diff": -0.2972756777716494,
+      "p": 0.717,
+      "q_bh": 0.9325
+     },
+     "2026H2": {
+      "n_in": 7,
+      "r_in": -0.0885,
+      "r_out": 0.5555,
+      "diff": -0.6440094460817557,
+      "p": null,
+      "q_bh": null
+     }
+    },
+    {
+     "cond": "fri",
+     "2021-25": {
+      "n_in": 95,
+      "r_in": 0.0992,
+      "r_out": -0.0144,
+      "diff": 0.11352501195254845,
+      "p": 0.528,
+      "q_bh": 0.84
+     },
+     "2026H1": {
+      "n_in": 18,
+      "r_in": 1.204,
+      "r_out": 0.7333,
+      "diff": 0.47066479805499534,
+      "p": 0.568,
+      "q_bh": 0.857872340425532
+     },
+     "2026H2": {
+      "n_in": 6,
+      "r_in": 0.1561,
+      "r_out": 0.5075,
+      "diff": -0.3513878980877096,
+      "p": null,
+      "q_bh": null
+     }
+    },
+    {
+     "cond": "news",
+     "2021-25": {
+      "n_in": 42,
+      "r_in": -0.0946,
+      "r_out": 0.0158,
+      "diff": -0.11037148893740112,
+      "p": 0.588,
+      "q_bh": 0.8665263157894736
+     },
+     "2026H1": {
+      "n_in": 11,
+      "r_in": 0.9635,
+      "r_out": 0.8194,
+      "diff": 0.14413504970202284,
+      "p": 0.932,
+      "q_bh": 0.9900719424460432
+     },
+     "2026H2": {
+      "n_in": 8,
+      "r_in": -0.2125,
+      "r_out": 0.5945,
+      "diff": -0.8069950265477823,
+      "p": null,
+      "q_bh": null
+     }
+    },
+    {
+     "cond": "pre0930",
+     "2021-25": {
+      "n_in": 415,
+      "r_in": 0.0053,
+      "r_out": 0.0128,
+      "diff": -0.007470334232121257,
+      "p": 0.968,
+      "q_bh": 0.9900719424460432
+     },
+     "2026H1": {
+      "n_in": 74,
+      "r_in": 0.871,
+      "r_out": 0.447,
+      "diff": 0.42396862267158636,
+      "p": null,
+      "q_bh": null
+     },
+     "2026H2": {
+      "n_in": 45,
+      "r_in": 0.3967,
+      "r_out": 1.0834,
+      "diff": -0.686669544578986,
+      "p": null,
+      "q_bh": null
+     }
+    },
+    {
+     "cond": "0930-11",
+     "2021-25": {
+      "n_in": 44,
+      "r_in": -0.073,
+      "r_out": 0.0143,
+      "diff": -0.08725015923881313,
+      "p": 0.642,
+      "q_bh": 0.9072
+     },
+     "2026H1": {
+      "n_in": 3,
+      "r_in": -0.5223,
+      "r_out": 0.8923,
+      "diff": -1.4145937474858126,
+      "p": null,
+      "q_bh": null
+     },
+     "2026H2": {
+      "n_in": 2,
+      "r_in": 1.2956,
+      "r_out": 0.4308,
+      "diff": 0.8648100682910023,
+      "p": null,
+      "q_bh": null
+     }
+    },
+    {
+     "cond": "after11",
+     "2021-25": {
+      "n_in": 52,
+      "r_in": 0.0854,
+      "r_out": -0.0022,
+      "diff": 0.08758314009748788,
+      "p": 0.571,
+      "q_bh": 0.857872340425532
+     },
+     "2026H1": {
+      "n_in": 3,
+      "r_in": 1.4164,
+      "r_out": 0.8167,
+      "diff": 0.5996930181949708,
+      "p": null,
+      "q_bh": null
+     },
+     "2026H2": {
+      "n_in": 3,
+      "r_in": 0.9419,
+      "r_out": 0.4349,
+      "diff": 0.5069424182576991,
+      "p": null,
+      "q_bh": null
+     }
+    }
+   ],
+   "verdict": "REJECTED",
+   "effect_text": "no condition passed the pre-registered discovery pick (BH q <= 0.10 and in-group net $ < 0) on 80 Jan-Jun trades; underpowered (median 95% CI width 3.1 R), so only large effects are ruled out. check half only: atrp_hi -1.69 R vs the rest (q 0.040), discovery +0.22 R, so not a rule"
+  },
+  {
+   "id": "D1",
+   "component": "Opportunity expiration (generic sweeps)",
+   "question": "How fast does a sweep-and-reclaim signal lose its edge? Same signal entered 0, 5, 10, 15, 30, 45, 60 minutes late (a signal whose stop already traded is dead = 0 R).",
+   "hypothesis": "a 30-minute-late entry earns less R per signal than an immediate one",
+   "data": "NQ1! futures 5m (TradingView export; PC NinjaTrader bars after 2026-10-16), 2021-10-18..2026-12-03; VIX prior close",
+   "periods": {
+    "2021-25": [
+     "2021-01-01",
+     "2025-12-31"
+    ],
+    "2026H1": [
+     "2026-01-01",
+     "2026-06-30"
+    ],
+    "2026H2": [
+     "2026-07-01",
+     "2026-12-03"
+    ]
+   },
+   "limitations": "5m resolution (no sub-5-minute view before 2026); stop 1 tick beyond the extreme, 2R target.",
+   "reproduce": "python -X utf8 research/atomic/experiments.py",
+   "costs": "$2.90 per micro round trip (comm $1.90 + 1 tick each fill)",
+   "test": "D1.delay30m_minus_0",
+   "n": {
+    "2021-25": 4982,
+    "2026H1": 469,
+    "2026H2": 306
+   },
+   "n_control": {},
+   "effect": {
+    "2021-25": 0.034605734260144565,
+    "2026H1": 0.10304993006448049,
+    "2026H2": -0.04255247330027034
+   },
+   "ci95": {
+    "2021-25": [
+     -0.009018848458626647,
+     0.07957449217650478
+    ],
+    "2026H1": [
+     0.008758248176006744,
+     0.19483796352209135
+    ],
+    "2026H2": [
+     -0.2399009199035539,
+     0.14682298915636932
+    ]
+   },
+   "p": {
+    "2021-25": 0.137,
+    "2026H1": 0.035,
+    "2026H2": 0.734
+   },
+   "q_bh": {
+    "2021-25": 0.5061538461538461,
+    "2026H1": 0.315,
+    "2026H2": 0.9325
+   },
+   "unit": "R/signal",
+   "verdict": "INCONCLUSIVE",
+   "effect_text": "2021-25 +0.03 R/signal [-0.01, +0.08] n=4982; 2026H1 +0.10 R/signal [+0.01, +0.19] n=469; 2026H2 -0.04 R/signal [-0.24, +0.15] n=306"
+  },
+  {
+   "id": "D2",
+   "component": "Opportunity expiration (LIT setups)",
+   "question": "Same delay curve on LIT's own setups (engine/lit candidates passing LIT's setup filters, market entry after the CISD trigger).",
+   "hypothesis": "a 30-minute-late entry earns less R per LIT setup than an immediate one",
+   "data": "NQ1! futures 5m (TradingView export; PC NinjaTrader bars after 2026-10-16), 2021-10-18..2026-12-03; VIX prior close",
+   "periods": {
+    "2021-25": [
+     "2021-01-01",
+     "2025-12-31"
+    ],
+    "2026H1": [
+     "2026-01-01",
+     "2026-06-30"
+    ],
+    "2026H2": [
+     "2026-07-01",
+     "2026-12-03"
+    ]
+   },
+   "limitations": "market entry at the next 5m open after the trigger, not LIT's limit + 1m CISD; 2R target, not the VIX band.",
+   "reproduce": "python -X utf8 research/atomic/experiments.py",
+   "costs": "$2.90 per micro round trip (comm $1.90 + 1 tick each fill)",
+   "test": "D2.delay30m_minus_0",
+   "n": {
+    "2021-25": 2416,
+    "2026H1": 198,
+    "2026H2": 129
+   },
+   "n_control": {},
+   "effect": {
+    "2021-25": 0.01564122960929917,
+    "2026H1": -0.05965601674528327,
+    "2026H2": -0.02458088382104165
+   },
+   "ci95": {
+    "2021-25": [
+     -0.0293866828906907,
+     0.06162077857148785
+    ],
+    "2026H1": [
+     -0.20455187939962324,
+     0.072538965061962
+    ],
+    "2026H2": [
+     -0.21414298226270626,
+     0.14795686499105123
+    ]
+   },
+   "p": {
+    "2021-25": 0.485,
+    "2026H1": 0.4,
+    "2026H2": 0.796
+   },
+   "q_bh": {
+    "2021-25": 0.7895348837209302,
+    "2026H1": 0.7567567567567568,
+    "2026H2": 0.939504132231405
+   },
+   "unit": "R/signal",
+   "verdict": "INCONCLUSIVE",
+   "effect_text": "2021-25 +0.02 R/signal [-0.03, +0.06] n=2416; 2026H1 -0.06 R/signal [-0.20, +0.07] n=198; 2026H2 -0.02 R/signal [-0.21, +0.15] n=129"
+  },
+  {
+   "id": "D3",
+   "component": "Opportunity expiration (LIT's own trades)",
+   "question": "On LIT's real backtest trades (live settings), do fills that come longer after the sweep bar earn less R?",
+   "hypothesis": "rank correlation between R and minutes from the sweep to the fill is negative",
+   "data": "NQ1! futures 5m (TradingView export; PC NinjaTrader bars after 2026-10-16), 2021-10-18..2026-12-03; VIX prior close",
+   "periods": {
+    "2021-25": [
+     "2021-01-01",
+     "2025-12-31"
+    ],
+    "2026H1": [
+     "2026-01-01",
+     "2026-06-30"
+    ],
+    "2026H2": [
+     "2026-07-01",
+     "2026-12-03"
+    ]
+   },
+   "limitations": "80 / 50 trades in the 2026 halves; the fill time also depends on the limit tap and the 1m CISD.",
+   "reproduce": "python -X utf8 research/atomic/experiments.py",
+   "costs": "$2.90 per micro round trip (comm $1.90 + 1 tick each fill)",
+   "test": "D3.lit_trades_rank_corr(R, minutes since sweep)",
+   "n": {
+    "2021-25": 511,
+    "2026H1": 80,
+    "2026H2": 50
+   },
+   "n_control": {},
+   "effect": {
+    "2021-25": -0.06175617468022371,
+    "2026H1": 0.03857448564293936,
+    "2026H2": -0.17629683180136904
+   },
+   "ci95": {
+    "2021-25": [
+     -0.15139724174186803,
+     0.027920952295516166
+    ],
+    "2026H1": [
+     -0.16488355058714943,
+     0.2320591971842282
+    ],
+    "2026H2": [
+     -0.44678502303575723,
+     0.10489557506012155
+    ]
+   },
+   "p": {
+    "2021-25": 0.186,
+    "2026H1": 0.665,
+    "2026H2": 0.225
+   },
+   "q_bh": {
+    "2021-25": 0.5659574468085107,
+    "2026H1": 0.9127450980392158,
+    "2026H2": 0.63
+   },
+   "unit": "rho",
+   "verdict": "INCONCLUSIVE",
+   "effect_text": "2021-25 -0.06 rho [-0.15, +0.03] n=511; 2026H1 +0.04 rho [-0.16, +0.23] n=80; 2026H2 -0.18 rho [-0.45, +0.10] n=50"
+  },
+  {
+   "id": "E.window",
+   "component": "LIT gate: entry window 02:00-15:30 ET",
+   "question": "Among LIT candidates that pass every other LIT gate, do those that also pass 'entry window 02:00-15:30 ET' do better than those that fail it?",
+   "hypothesis": "the gate adds information (pass > fail, two-sided test)",
+   "data": "NQ1! futures 5m (TradingView export; PC NinjaTrader bars after 2026-10-16), 2021-10-18..2026-12-03; VIX prior close",
+   "periods": {
+    "2021-25": [
+     "2021-01-01",
+     "2025-12-31"
+    ],
+    "2026H1": [
+     "2026-01-01",
+     "2026-06-30"
+    ],
+    "2026H2": [
+     "2026-07-01",
+     "2026-12-03"
+    ]
+   },
+   "limitations": "simplified trade (market entry at the next 5m open, stop 1 tick beyond the extreme, VIX-band target capped at 8R, no breakeven / 15-minute check, flat 15:55); candidates of a day overlap (day-block bootstrap).",
+   "reproduce": "python -X utf8 research/atomic/experiments.py",
+   "costs": "$2.90 per micro round trip (comm $1.90 + 1 tick each fill)",
+   "test": "E.loo_window_R",
+   "n": {
+    "2021-25": 2368,
+    "2026H1": 222,
+    "2026H2": 143
+   },
+   "n_control": {
+    "2021-25": 235,
+    "2026H1": 29,
+    "2026H2": 21
+   },
+   "effect": {
+    "2021-25": 0.3332210703532521,
+    "2026H1": 0.14544696187996337,
+    "2026H2": -0.1536744575549485
+   },
+   "ci95": {
+    "2021-25": [
+     0.02067782504939114,
+     0.6258688378457693
+    ],
+    "2026H1": [
+     -0.7588863945853812,
+     0.9798106391637166
+    ],
+    "2026H2": [
+     -1.5492997354546956,
+     0.8870576753761624
+    ]
+   },
+   "p": {
+    "2021-25": 0.031,
+    "2026H1": 0.746,
+    "2026H2": 0.88
+   },
+   "q_bh": {
+    "2021-25": 0.315,
+    "2026H1": 0.9325,
+    "2026H2": 0.9722834645669292
+   },
+   "unit": "R",
+   "verdict": "INCONCLUSIVE",
+   "effect_text": "2021-25 +0.33 R [+0.02, +0.63] n=2368/235; 2026H1 +0.15 R [-0.76, +0.98] n=222/29; 2026H2 -0.15 R [-1.55, +0.89] n=143/21"
+  },
+  {
+   "id": "E.depth",
+   "component": "LIT gate: sweep depth >= 0.5 ATR",
+   "question": "Among LIT candidates that pass every other LIT gate, do those that also pass 'sweep depth >= 0.5 ATR' do better than those that fail it?",
+   "hypothesis": "the gate adds information (pass > fail, two-sided test)",
+   "data": "NQ1! futures 5m (TradingView export; PC NinjaTrader bars after 2026-10-16), 2021-10-18..2026-12-03; VIX prior close",
+   "periods": {
+    "2021-25": [
+     "2021-01-01",
+     "2025-12-31"
+    ],
+    "2026H1": [
+     "2026-01-01",
+     "2026-06-30"
+    ],
+    "2026H2": [
+     "2026-07-01",
+     "2026-12-03"
+    ]
+   },
+   "limitations": "simplified trade (market entry at the next 5m open, stop 1 tick beyond the extreme, VIX-band target capped at 8R, no breakeven / 15-minute check, flat 15:55); candidates of a day overlap (day-block bootstrap).",
+   "reproduce": "python -X utf8 research/atomic/experiments.py",
+   "costs": "$2.90 per micro round trip (comm $1.90 + 1 tick each fill)",
+   "test": "E.loo_depth_R",
+   "n": {
+    "2021-25": 2368,
+    "2026H1": 222,
+    "2026H2": 143
+   },
+   "n_control": {
+    "2021-25": 207,
+    "2026H1": 19,
+    "2026H2": 16
+   },
+   "effect": {
+    "2021-25": 0.19761625954047707,
+    "2026H1": -0.013977037291978328,
+    "2026H2": 0.7389243908071899
+   },
+   "ci95": {
+    "2021-25": [
+     -0.1027584288381186,
+     0.4719496669399964
+    ],
+    "2026H1": [
+     -1.148142412048178,
+     1.0544836765274839
+    ],
+    "2026H2": [
+     0.37111812400266386,
+     1.173148313131369
+    ]
+   },
+   "p": {
+    "2021-25": 0.19,
+    "2026H1": 0.97,
+    "2026H2": 0.0005
+   },
+   "q_bh": {
+    "2021-25": 0.5659574468085107,
+    "2026H1": 0.9900719424460432,
+    "2026H2": 0.014000000000000002
+   },
+   "unit": "R",
+   "verdict": "INCONCLUSIVE",
+   "effect_text": "2021-25 +0.20 R [-0.10, +0.47] n=2368/207; 2026H1 -0.01 R [-1.15, +1.05] n=222/19; 2026H2 +0.74 R [+0.37, +1.17] n=143/16"
+  },
+  {
+   "id": "E.disp",
+   "component": "LIT gate: displacement body >= 0.8 ATR",
+   "question": "Among LIT candidates that pass every other LIT gate, do those that also pass 'displacement body >= 0.8 ATR' do better than those that fail it?",
+   "hypothesis": "the gate adds information (pass > fail, two-sided test)",
+   "data": "NQ1! futures 5m (TradingView export; PC NinjaTrader bars after 2026-10-16), 2021-10-18..2026-12-03; VIX prior close",
+   "periods": {
+    "2021-25": [
+     "2021-01-01",
+     "2025-12-31"
+    ],
+    "2026H1": [
+     "2026-01-01",
+     "2026-06-30"
+    ],
+    "2026H2": [
+     "2026-07-01",
+     "2026-12-03"
+    ]
+   },
+   "limitations": "simplified trade (market entry at the next 5m open, stop 1 tick beyond the extreme, VIX-band target capped at 8R, no breakeven / 15-minute check, flat 15:55); candidates of a day overlap (day-block bootstrap).",
+   "reproduce": "python -X utf8 research/atomic/experiments.py",
+   "costs": "$2.90 per micro round trip (comm $1.90 + 1 tick each fill)",
+   "test": "E.loo_disp_R",
+   "n": {
+    "2021-25": 2368,
+    "2026H1": 222,
+    "2026H2": 143
+   },
+   "n_control": {
+    "2021-25": 1003,
+    "2026H1": 118,
+    "2026H2": 106
+   },
+   "effect": {
+    "2021-25": 0.09018759922031841,
+    "2026H1": 0.43881599723196263,
+    "2026H2": -0.05454286461502858
+   },
+   "ci95": {
+    "2021-25": [
+     -0.09772791221297289,
+     0.2712479249170702
+    ],
+    "2026H1": [
+     -0.07341104347808027,
+     0.9592405008893351
+    ],
+    "2026H2": [
+     -0.7508657455322043,
+     0.5942477673557633
+    ]
+   },
+   "p": {
+    "2021-25": 0.333,
+    "2026H1": 0.104,
+    "2026H2": 0.877
+   },
+   "q_bh": {
+    "2021-25": 0.6876470588235295,
+    "2026H1": 0.5055555555555555,
+    "2026H2": 0.9722834645669292
+   },
+   "unit": "R",
+   "verdict": "INCONCLUSIVE",
+   "effect_text": "2021-25 +0.09 R [-0.10, +0.27] n=2368/1003; 2026H1 +0.44 R [-0.07, +0.96] n=222/118; 2026H2 -0.05 R [-0.75, +0.59] n=143/106"
+  },
+  {
+   "id": "E.idm",
+   "component": "LIT gate: inducement (a swing within 1 ATR, <= 36 bars old)",
+   "question": "Among LIT candidates that pass every other LIT gate, do those that also pass 'inducement (a swing within 1 ATR, <= 36 bars old)' do better than those that fail it?",
+   "hypothesis": "the gate adds information (pass > fail, two-sided test)",
+   "data": "NQ1! futures 5m (TradingView export; PC NinjaTrader bars after 2026-10-16), 2021-10-18..2026-12-03; VIX prior close",
+   "periods": {
+    "2021-25": [
+     "2021-01-01",
+     "2025-12-31"
+    ],
+    "2026H1": [
+     "2026-01-01",
+     "2026-06-30"
+    ],
+    "2026H2": [
+     "2026-07-01",
+     "2026-12-03"
+    ]
+   },
+   "limitations": "simplified trade (market entry at the next 5m open, stop 1 tick beyond the extreme, VIX-band target capped at 8R, no breakeven / 15-minute check, flat 15:55); candidates of a day overlap (day-block bootstrap).",
+   "reproduce": "python -X utf8 research/atomic/experiments.py",
+   "costs": "$2.90 per micro round trip (comm $1.90 + 1 tick each fill)",
+   "test": "E.loo_idm_R",
+   "n": {
+    "2021-25": 2368,
+    "2026H1": 222,
+    "2026H2": 143
+   },
+   "n_control": {
+    "2021-25": 1108,
+    "2026H1": 86,
+    "2026H2": 59
+   },
+   "effect": {
+    "2021-25": 0.08586457073575866,
+    "2026H1": 0.2582884304369066,
+    "2026H2": -0.149747309240247
+   },
+   "ci95": {
+    "2021-25": [
+     -0.06586371679752127,
+     0.25146226372906594
+    ],
+    "2026H1": [
+     -0.29739123402446804,
+     0.8130419147344183
+    ],
+    "2026H2": [
+     -0.9246266453577943,
+     0.5315964913210832
+    ]
+   },
+   "p": {
+    "2021-25": 0.275,
+    "2026H1": 0.363,
+    "2026H2": 0.702
+   },
+   "q_bh": {
+    "2021-25": 0.6836666666666666,
+    "2026H1": 0.7000000000000001,
+    "2026H2": 0.9325
+   },
+   "unit": "R",
+   "verdict": "INCONCLUSIVE",
+   "effect_text": "2021-25 +0.09 R [-0.07, +0.25] n=2368/1108; 2026H1 +0.26 R [-0.30, +0.81] n=222/86; 2026H2 -0.15 R [-0.92, +0.53] n=143/59"
+  },
+  {
+   "id": "E.monday",
+   "component": "LIT gate: the Monday rule",
+   "question": "Among LIT candidates that pass every other LIT gate, do those that also pass 'the Monday rule' do better than those that fail it?",
+   "hypothesis": "the gate adds information (pass > fail, two-sided test)",
+   "data": "NQ1! futures 5m (TradingView export; PC NinjaTrader bars after 2026-10-16), 2021-10-18..2026-12-03; VIX prior close",
+   "periods": {
+    "2021-25": [
+     "2021-01-01",
+     "2025-12-31"
+    ],
+    "2026H1": [
+     "2026-01-01",
+     "2026-06-30"
+    ],
+    "2026H2": [
+     "2026-07-01",
+     "2026-12-03"
+    ]
+   },
+   "limitations": "simplified trade (market entry at the next 5m open, stop 1 tick beyond the extreme, VIX-band target capped at 8R, no breakeven / 15-minute check, flat 15:55); candidates of a day overlap (day-block bootstrap).",
+   "reproduce": "python -X utf8 research/atomic/experiments.py",
+   "costs": "$2.90 per micro round trip (comm $1.90 + 1 tick each fill)",
+   "test": "E.loo_monday_R",
+   "n": {
+    "2021-25": 2368,
+    "2026H1": 222,
+    "2026H2": 143
+   },
+   "n_control": {
+    "2021-25": 134,
+    "2026H1": 12,
+    "2026H2": 12
+   },
+   "effect": {
+    "2021-25": -0.0027231780375344076,
+    "2026H1": 1.2024628378386395,
+    "2026H2": 0.46837196165732803
+   },
+   "ci95": {
+    "2021-25": [
+     -0.3877180998750183,
+     0.3111451970016177
+    ],
+    "2026H1": [
+     0.8483044868591719,
+     1.5641157878219298
+    ],
+    "2026H2": [
+     -0.1606730642341318,
+     1.1075330450240284
+    ]
+   },
+   "p": {
+    "2021-25": 0.973,
+    "2026H1": 0.0005,
+    "2026H2": 0.139
+   },
+   "q_bh": {
+    "2021-25": 0.9900719424460432,
+    "2026H1": 0.014000000000000002,
+    "2026H2": 0.5061538461538461
+   },
+   "unit": "R",
+   "verdict": "INCONCLUSIVE",
+   "effect_text": "2021-25 -0.00 R [-0.39, +0.31] n=2368/134; 2026H1 +1.20 R [+0.85, +1.56] n=222/12; 2026H2 +0.47 R [-0.16, +1.11] n=143/12"
+  },
+  {
+   "id": "E.stop8_80",
+   "component": "LIT gate: stop 8-80 points",
+   "question": "Among LIT candidates that pass every other LIT gate, do those that also pass 'stop 8-80 points' do better than those that fail it?",
+   "hypothesis": "the gate adds information (pass > fail, two-sided test)",
+   "data": "NQ1! futures 5m (TradingView export; PC NinjaTrader bars after 2026-10-16), 2021-10-18..2026-12-03; VIX prior close",
+   "periods": {
+    "2021-25": [
+     "2021-01-01",
+     "2025-12-31"
+    ],
+    "2026H1": [
+     "2026-01-01",
+     "2026-06-30"
+    ],
+    "2026H2": [
+     "2026-07-01",
+     "2026-12-03"
+    ]
+   },
+   "limitations": "simplified trade (market entry at the next 5m open, stop 1 tick beyond the extreme, VIX-band target capped at 8R, no breakeven / 15-minute check, flat 15:55); candidates of a day overlap (day-block bootstrap).",
+   "reproduce": "python -X utf8 research/atomic/experiments.py",
+   "costs": "$2.90 per micro round trip (comm $1.90 + 1 tick each fill)",
+   "test": "E.loo_stop8_80_R",
+   "n": {
+    "2021-25": 2368,
+    "2026H1": 222,
+    "2026H2": 143
+   },
+   "n_control": {
+    "2021-25": 287,
+    "2026H1": 66,
+    "2026H2": 57
+   },
+   "effect": {
+    "2021-25": -0.021260387610160317,
+    "2026H1": 0.2686639742705954,
+    "2026H2": 0.07135091018633882
+   },
+   "ci95": {
+    "2021-25": [
+     -0.28500727038827767,
+     0.21275321690285248
+    ],
+    "2026H1": [
+     -0.2337179711827923,
+     0.7351623658744135
+    ],
+    "2026H2": [
+     -0.3418371244889169,
+     0.49034942936279097
+    ]
+   },
+   "p": {
+    "2021-25": 0.868,
+    "2026H1": 0.293,
+    "2026H2": 0.734
+   },
+   "q_bh": {
+    "2021-25": 0.9722834645669292,
+    "2026H1": 0.6836666666666666,
+    "2026H2": 0.9325
+   },
+   "unit": "R",
+   "verdict": "INCONCLUSIVE",
+   "effect_text": "2021-25 -0.02 R [-0.29, +0.21] n=2368/287; 2026H1 +0.27 R [-0.23, +0.74] n=222/66; 2026H2 +0.07 R [-0.34, +0.49] n=143/57"
+  },
+  {
+   "id": "E.rr1.5",
+   "component": "LIT gate: VIX-band target >= 1.5R",
+   "question": "Among LIT candidates that pass every other LIT gate, do those that also pass 'VIX-band target >= 1.5R' do better than those that fail it?",
+   "hypothesis": "the gate adds information (pass > fail, two-sided test)",
+   "data": "NQ1! futures 5m (TradingView export; PC NinjaTrader bars after 2026-10-16), 2021-10-18..2026-12-03; VIX prior close",
+   "periods": {
+    "2021-25": [
+     "2021-01-01",
+     "2025-12-31"
+    ],
+    "2026H1": [
+     "2026-01-01",
+     "2026-06-30"
+    ],
+    "2026H2": [
+     "2026-07-01",
+     "2026-12-03"
+    ]
+   },
+   "limitations": "simplified trade (market entry at the next 5m open, stop 1 tick beyond the extreme, VIX-band target capped at 8R, no breakeven / 15-minute check, flat 15:55); candidates of a day overlap (day-block bootstrap).",
+   "reproduce": "python -X utf8 research/atomic/experiments.py",
+   "costs": "$2.90 per micro round trip (comm $1.90 + 1 tick each fill)",
+   "test": "E.loo_rr1.5_R",
+   "n": {
+    "2021-25": 2368,
+    "2026H1": 222,
+    "2026H2": 143
+   },
+   "n_control": {
+    "2021-25": 30,
+    "2026H1": 3,
+    "2026H2": 2
+   },
+   "effect": {
+    "2021-25": 0.1353222327530029,
+    "2026H1": 0.7168345011893609,
+    "2026H2": -0.7556815662056695
+   },
+   "ci95": {
+    "2021-25": [
+     -0.14263383144375158,
+     0.4252239193069125
+    ],
+    "2026H1": [
+     -0.25106617386013036,
+     1.4143280876510895
+    ],
+    "2026H2": [
+     -1.131528964392953,
+     -0.31484851239545125
+    ]
+   },
+   "p": {
+    "2021-25": 0.365,
+    "2026H1": null,
+    "2026H2": null
+   },
+   "q_bh": {
+    "2021-25": 0.7000000000000001,
+    "2026H1": null,
+    "2026H2": null
+   },
+   "unit": "R",
+   "verdict": "INCONCLUSIVE",
+   "effect_text": "2021-25 +0.14 R [-0.14, +0.43] n=2368/30; 2026H1 +0.72 R [-0.25, +1.41] n=222/3; 2026H2 -0.76 R [-1.13, -0.31] n=143/2"
+  },
+  {
+   "id": "F.direction",
+   "component": "LIT's entry stack: direction",
+   "question": "Replaying LIT's own trades with the same entry times, stops and targets but a RANDOM side (500 placebo books): does LIT's side pick beat chance?",
+   "hypothesis": "LIT's total R beats the random-side books (one-sided placebo p)",
+   "data": "NQ1! futures 5m (TradingView export; PC NinjaTrader bars after 2026-10-16), 2021-10-18..2026-12-03; VIX prior close",
+   "periods": {
+    "2021-25": [
+     "2021-01-01",
+     "2025-12-31"
+    ],
+    "2026H1": [
+     "2026-01-01",
+     "2026-06-30"
+    ],
+    "2026H2": [
+     "2026-07-01",
+     "2026-12-03"
+    ]
+   },
+   "limitations": "5m replay of 1m fills (entry up to 4 min later, no breakeven / 15-minute check); one-sided p.",
+   "reproduce": "python -X utf8 research/atomic/experiments.py",
+   "costs": "$2.90 per micro round trip (comm $1.90 + 1 tick each fill)",
+   "test": "F.direction_placebo",
+   "n": {
+    "2021-25": 511,
+    "2026H1": 80,
+    "2026H2": 50
+   },
+   "n_control": {},
+   "effect": {
+    "2021-25": 0.026105675146771038,
+    "2026H1": 0.19587500000000002,
+    "2026H2": 0.1508
+   },
+   "ci95": {
+    "2021-25": [
+     null,
+     null
+    ],
+    "2026H1": [
+     null,
+     null
+    ],
+    "2026H2": [
+     null,
+     null
+    ]
+   },
+   "p": {
+    "2021-25": 0.3533,
+    "2026H1": 0.1836,
+    "2026H2": 0.2874
+   },
+   "q_bh": {
+    "2021-25": 0.7000000000000001,
+    "2026H1": 0.5659574468085107,
+    "2026H2": 0.6836666666666666
+   },
+   "unit": "R/trade over placebo",
+   "verdict": "INCONCLUSIVE",
+   "effect_text": "2021-25 +0.03 R/trade over placebo (p 0.353) n=511; 2026H1 +0.20 R/trade over placebo (p 0.184) n=80; 2026H2 +0.15 R/trade over placebo (p 0.287) n=50"
+  },
+  {
+   "id": "F.move",
+   "component": "LIT's entry moment: size of the next hour's move",
+   "question": "Is the absolute 1-hour move after a LIT fill bigger than the 1-hour move from the same clock time on the other days within +-20 days (direction ignored)?",
+   "hypothesis": "LIT fills come right before bigger-than-usual moves",
+   "data": "NQ1! futures 5m (TradingView export; PC NinjaTrader bars after 2026-10-16), 2021-10-18..2026-12-03; VIX prior close",
+   "periods": {
+    "2021-25": [
+     "2021-01-01",
+     "2025-12-31"
+    ],
+    "2026H1": [
+     "2026-01-01",
+     "2026-06-30"
+    ],
+    "2026H2": [
+     "2026-07-01",
+     "2026-12-03"
+    ]
+   },
+   "limitations": "5m bars; ignores direction on purpose (that is F.direction); 'other days' include other LIT days.",
+   "reproduce": "python -X utf8 research/atomic/experiments.py",
+   "costs": "$2.90 per micro round trip (comm $1.90 + 1 tick each fill)",
+   "test": "F.abs_move_excess",
+   "n": {
+    "2021-25": 511,
+    "2026H1": 80,
+    "2026H2": 50
+   },
+   "n_control": {},
+   "effect": {
+    "2021-25": -0.007257163893091248,
+    "2026H1": 0.018821907352524935,
+    "2026H2": 0.0066252912281483355
+   },
+   "ci95": {
+    "2021-25": [
+     -0.015708817247487943,
+     0.001337509490083368
+    ],
+    "2026H1": [
+     -0.0076325890992569425,
+     0.049627184613459004
+    ],
+    "2026H2": [
+     -0.023645942106515317,
+     0.050792392458472835
+    ]
+   },
+   "p": {
+    "2021-25": 0.088,
+    "2026H1": 0.166,
+    "2026H2": 0.807
+   },
+   "q_bh": {
+    "2021-25": 0.4792307692307692,
+    "2026H1": 0.5533333333333333,
+    "2026H2": 0.939504132231405
+   },
+   "unit": "daily ATR",
+   "verdict": "INCONCLUSIVE",
+   "effect_text": "2021-25 -0.01 daily ATR [-0.02, +0.00] n=511; 2026H1 +0.02 daily ATR [-0.01, +0.05] n=80; 2026H2 +0.01 daily ATR [-0.02, +0.05] n=50"
+  },
+  {
+   "id": "F.time",
+   "component": "LIT's entry stack: timing",
+   "question": "Same side, stop and target distances, but entered at the same clock time on a random other day within +-20 days (500 placebo books): does LIT's choice of moment beat its own payoff shape on random moments?",
+   "hypothesis": "LIT's total R beats the random-moment books (one-sided placebo p)",
+   "data": "NQ1! futures 5m (TradingView export; PC NinjaTrader bars after 2026-10-16), 2021-10-18..2026-12-03; VIX prior close",
+   "periods": {
+    "2021-25": [
+     "2021-01-01",
+     "2025-12-31"
+    ],
+    "2026H1": [
+     "2026-01-01",
+     "2026-06-30"
+    ],
+    "2026H2": [
+     "2026-07-01",
+     "2026-12-03"
+    ]
+   },
+   "limitations": "5m replay of 1m fills; the placebo keeps LIT's far VIX-band targets, so a trending month helps both.",
+   "reproduce": "python -X utf8 research/atomic/experiments.py",
+   "costs": "$2.90 per micro round trip (comm $1.90 + 1 tick each fill)",
+   "test": "F.time_placebo",
+   "n": {
+    "2021-25": 511,
+    "2026H1": 80,
+    "2026H2": 50
+   },
+   "n_control": {},
+   "effect": {
+    "2021-25": 0.05962818003913894,
+    "2026H1": 0.668875,
+    "2026H2": 0.4718
+   },
+   "ci95": {
+    "2021-25": [
+     null,
+     null
+    ],
+    "2026H1": [
+     null,
+     null
+    ],
+    "2026H2": [
+     null,
+     null
+    ]
+   },
+   "p": {
+    "2021-25": 0.2595,
+    "2026H1": 0.012,
+    "2026H2": 0.1218
+   },
+   "q_bh": {
+    "2021-25": 0.6836666666666666,
+    "2026H1": 0.18666666666666665,
+    "2026H2": 0.5055555555555555
+   },
+   "unit": "R/trade over placebo",
+   "verdict": "INCONCLUSIVE",
+   "effect_text": "2021-25 +0.06 R/trade over placebo (p 0.260) n=511; 2026H1 +0.67 R/trade over placebo (p 0.012) n=80; 2026H2 +0.47 R/trade over placebo (p 0.122) n=50"
+  }
+ ]
+}
