@@ -11,7 +11,7 @@
 //             the newest research (research/hub.json, else clio/hub.json)
 // Never shown: the hidden paper bot, the Rapid EOD 50K #3 slot (not bought), account ids, names, e-mails. window.OMEGA_HOME (tests).
 import { boot, topbar, fmt, fresh, getJSON, esc, sheet, tsec, ROOT, setMode } from '../omega/kit.js?v=1';
-import { model as worldModel, load as worldLoad } from '../world/worlddata.js?v=1';
+import { model as worldModel, load as worldLoad } from '../world/worlddata.js?v=2';
 
 const d = document, $ = (id) => d.getElementById(id);
 const HIDE = /blitz|rapid\s*eod\s*50\s*k|rapid3|slot:empty/i;          // never on screen (see the header)

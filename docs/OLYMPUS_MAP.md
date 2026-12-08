@@ -28,14 +28,14 @@ Data: apps only read published JSON (and bundled `fixture.json` / demo fallbacks
 
 | Group | Front page (the Home card) | Live apps | Pages inside | Its page |
 |---|---|---|---|---|
-| **Trading** | Bots right now (`nq/`) | 15 | 10 | `hub/arena.html?a=nq` |
-| **Money** | All my businesses (`business/`) | 7 | 6 | `hub/arena.html?a=money` |
-| **Markets & Brain** | Market Brain (`nq/market.html`) | 5 | 5 | `hub/arena.html?a=markets` |
+| **Trading** | Bots right now (`nq/`) | 15 | 18 | `hub/arena.html?a=nq` |
+| **Money** | All my businesses (`business/`) | 7 | 7 | `hub/arena.html?a=money` |
+| **Markets & Brain** | Market Brain (`nq/market.html`) | 5 | 8 | `hub/arena.html?a=markets` |
 | **Kalshi** | Kalshi bot (`kalshi/`) | 3 | 1 | `hub/arena.html?a=kalshi` |
 | **Jarvis** | Jarvis (`jarvis/`) | 4 | 0 | `hub/arena.html?a=jarvis` |
-| **Cities & Research** | Cities and Hellas (`cities/`) | 6 | 1 | `hub/arena.html?a=data` |
+| **Cities & Research** | Cities and Hellas (`cities/`) | 7 | 5 | `hub/arena.html?a=data` |
 | **Websites** | Website business (`agency/`) | 1 | 2 | `hub/arena.html?a=agency` |
-| **Settings & Help** | - | 10 | 8 | `hub/arena.html?a=else` |
+| **Settings & Help** | - | 10 | 9 | `hub/arena.html?a=else` |
 
 ## The 10 most-used places (one tap from Home)
 
@@ -89,6 +89,23 @@ Data: apps only read published JSON (and bundled `fixture.json` / demo fallbacks
 | Set up your iPhone | Settings & Help | `hub/setup.html` | Home Screen icons, the widget, notifications |
 | What’s new | Settings & Help | `hub/whatsnew.html` | What changed, newest first |
 | Your steps | Settings & Help | `hub/steps.html` | What you still have to do, in order |
+| Gateway (More) | Settings & Help | `omega/gateway.html` | Search every Omega world and every app; favorites and recent |
+| Development Center | Cities & Research | `omega/omega.html` | The 500-item Omega plan: every item, its status and evidence |
+| Titan cockpit | Trading | `omega/titan.html` | The NQ cockpit: the live chart, the bots and each account’s room |
+| Capital District | Trading | `omega/capital.html` | Every account as a tower: balance, room left, today |
+| Wall of Screens | Trading | `omega/wall.html` | Every live number on one wall, each with its age |
+| Hades stress lab | Trading | `omega/hades.html` | How tough are the bots: worse fills, late entries, missed trades |
+| Aegis risk | Trading | `omega/aegis.html` | Room to each max-loss floor, exposure, open trades |
+| Trade autopsy | Trading | `omega/autopsy.html` | Every finished real trade, opened up |
+| Mirror: live vs twin | Trading | `omega/mirror.html` | Real trades next to the backtest twin on the same days |
+| Midas vault | Money | `omega/midas.html` | Real money in separate boxes: paid, spent, net, open sim profit |
+| Zenith briefing | Markets & Brain | `omega/briefing.html` | The morning briefing in one screen |
+| Equinox sessions | Markets & Brain | `omega/equinox.html` | Asia, London, New York and the news calendar in NY time |
+| Athena archive | Cities & Research | `omega/athena.html` | Every research finding, decision and rejected idea |
+| Prometheus brain | Markets & Brain | `omega/prometheus.html` | The central brain in 3D: each part lit only by a fresh file |
+| Poseidon ocean | Trading | `omega/poseidon.html` | Order flow as an ocean: volume pools, delta, the daily tide |
+| Genesis lab | Cities & Research | `omega/genesis.html` | Every experiment as a map: what was tried and what it found |
+| Reactor | Cities & Research | `omega/reactor.html` | The research engine: what ran overnight and what each job made |
 
 ## Retired: where each old app sends you now
 

@@ -9,7 +9,7 @@
 // Same data as the city (worlddata.js); no data = the calm state + "waiting for data". 'off' / no WebGL = a still drawn once.
 // Loaded by world/hero.js (window.OlyWorld.hero); usable directly: import { mount } from '../world/heroes.js'.
 import * as THREE from '../jarvis/three.module.min.js';
-import { model, load } from './worlddata.js?v=1';
+import { model, load } from './worlddata.js?v=2';
 
 const w = window, d = document;
 const Perf = () => w.OlyPerf || null;

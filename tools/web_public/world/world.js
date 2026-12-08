@@ -9,7 +9,7 @@
 import * as THREE from '../jarvis/three.module.min.js';
 import { buildCity, LANDMARKS } from './city.js?v=1';
 import { makePost } from './post.js?v=1';
-import { model, load, PLACES, MORE } from './worlddata.js?v=1';
+import { model, load, PLACES, MORE } from './worlddata.js?v=2';
 import { paintPoster } from './poster.js?v=1';
 
 const d = document, w = window, root = d.documentElement, $ = (id) => d.getElementById(id);

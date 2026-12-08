@@ -1,5 +1,5 @@
 /* OlyWorld.hero (day-olyworld 2026-12-07): the embed API for an arena page's header. A classic script, no deps, safe to load twice:
- *   <script src="../world/hero.js?v=1" defer></script>      (after ../olympus/perf.js, which every Olympus page loads first)
+ *   <script src="../world/hero.js?v=2" defer></script>      (after ../olympus/perf.js, which every Olympus page loads first)
  *   OlyWorld.hero(el, 'prometheus' | 'reactor' | 'aegis' | 'gateway' | 'titan' | 'athena', opts) -> Promise of a handle
  *     el     the header box (give it a height, e.g. 200px; the canvas fills it, a caption sits bottom-left)
  *     opts   { caption: false, fps: 30, model: <a world model>, demo: true (the SAMPLE numbers), lazy: true (default: wait until el is on screen) }
@@ -13,7 +13,7 @@
   var w = window, OW = w.OlyWorld = w.OlyWorld || {};
   if (OW.hero) return;
   var me = document.currentScript && document.currentScript.src ? document.currentScript.src : '';
-  var modUrl = (function () { try { return new URL('heroes.js?v=1', me || w.location.href).href; } catch (e) { return 'heroes.js?v=1'; } })();
+  var modUrl = (function () { try { return new URL('heroes.js?v=2', me || w.location.href).href; } catch (e) { return 'heroes.js?v=2'; } })();
   var modP = null;
   function mod() { if (!modP) modP = import(modUrl); return modP; }
   function near(el) {

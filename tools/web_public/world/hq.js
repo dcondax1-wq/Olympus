@@ -6,7 +6,7 @@
 //   its door opens the real page (the same targets as the 3D city). Back / Escape / the City button = out of the room (#hash, so the
 //   phone's back gesture works). Motion (Ken Burns, light, parallax, glide) only on OlyPerf 'full'; lite / off = the still painting.
 // Text only through textContent; no storage; no requestAnimationFrame of its own (OlyPerf.frame).
-import { model, load, PLACES, MORE } from './worlddata.js?v=1';
+import { model, load, PLACES, MORE } from './worlddata.js?v=2';
 
 const d = document, w = window, root = d.documentElement, $ = (id) => d.getElementById(id);
 const Q = new URLSearchParams(w.location.search || '');

@@ -45,7 +45,7 @@ def static():
         check(f"a. {rel}: data-ag-nonav, charset, viewport-fit=cover, theme-color #07060B, robots noindex, perf.js first, kit.css, <main class=o-page>, module js",
               re.search(r"<html[^>]*data-ag-nonav", h) and '<meta charset="utf-8">' in h and "viewport-fit=cover" in h
               and '<meta name="theme-color" content="#07060B">' in h and '<meta name="robots" content="noindex">' in h
-              and h.find("olympus/perf.js") < h.find("kit.css") and 'href="kit.css?v=1"' in h and '<main class="o-page' in h
+              and h.find("olympus/perf.js") < h.find("kit.css") and 'href="kit.css?v=2"' in h and '<main class="o-page' in h
               and re.search(r'<script type="module" src="%s\?v=1">' % re.escape(os.path.basename(rel).replace(".html", ".js")), h)
               and "from './kit.js?v=1'" in js)
     g = read("gate/index.html")

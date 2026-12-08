@@ -158,7 +158,7 @@ def test_browser():
         # b. the model, straight from the module
         ctx, pg, errs = page("?intro=0&oly-tier=off")
         pg.wait_for_function("document.documentElement.getAttribute('data-wd-data')==='ready'", timeout=60000)
-        m = pg.evaluate("""async (fx) => { const W = await import('/world/worlddata.js?v=1');
+        m = pg.evaluate("""async (fx) => { const W = await import('/world/worlddata.js?v=2');
             const M = W.model({ home: fx.home, hub: fx.hub, now: fx.now }), E = W.model({});
             return { v: Object.fromEntries(Object.entries(M.places).map(([k, p]) => [k, p.wait ? 'WAIT' : p.v])), act: M.activity, json: JSON.stringify(M),
                      wait: Object.entries(E.places).filter(([k, p]) => k !== 'gateway' && !p.wait).length, eact: E.activity, status: E.status, accts: M.accounts.length, akeys: Object.keys(M.accounts[0] || {}).sort() }; }""",
