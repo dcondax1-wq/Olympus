@@ -837,9 +837,15 @@ CLEAR_GRACE_S = 180              # clear_frozen never stops a bot process younge
 
 
 def _proc_age(pid: int) -> float | None:
+    """Seconds since the process started; None = it cannot be read (access denied: refused); inf = it is gone already (it ended
+    between the listing and this look: not in the way, never a refusal of the owner's START / BOTS_BACK)."""
     ps = _ps()
+    if ps is None:
+        return None
     try:
-        return max(0.0, _now() - ps.Process(int(pid)).create_time()) if ps is not None else None
+        return max(0.0, _now() - ps.Process(int(pid)).create_time())
+    except ps.NoSuchProcess:
+        return float("inf")
     except Exception:  # noqa: BLE001
         return None
 
@@ -854,6 +860,9 @@ def clear_frozen(root: str = ROOT, port: int | None = None, fns=None, say=None) 
     -> (0, text) nothing in the way / cleared; (1, text) refused or could not clear: the caller prints a FIX line and does not
     claim a start. Never raises."""
     f = dict(fns or {})
+    e = f.get("env") or os.environ
+    if str(e.get("LE_DEADMAN", "")).strip().lower() in ("0", "off", "false", "no") or e.get("LE_SELFTEST_CHILD") == "1":
+        return 0, "the dead-man is off (LE_DEADMAN=0) or a self-test: nothing cleared"   # the documented off switch covers kills too
     try:
         port = int(port or sup_port(root))
         owner = (f.get("port_owner") or (lambda: port_owner(port)))()

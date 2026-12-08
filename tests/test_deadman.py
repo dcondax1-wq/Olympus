@@ -432,6 +432,16 @@ def main() -> int:
         check("j9 the port still held after the stop: exit 1 (a FIX line, never a false OK)", code == 1, text)
         code, text, k = cf(owner=None, sups=((9002, 0.0),), srv=())
         check("j10 only an old supervisor holding the mutex (no listener): stopped", code == 0 and k["sup"] == [9002], (code, text, k))
+        k14 = []
+        code, text = DM.clear_frozen(tmp[0], 8766, fns={"env": {"LE_DEADMAN": "0"}, "kill_py": lambda p: k14.append(p) or True,
+                                                        "kill_sup": lambda p: k14.append(p) or True})
+        check("j14 LE_DEADMAN=0 (the off switch) covers clear_frozen too: nothing looked at or stopped", code == 0 and not k14, text)
+        import subprocess as _subp
+        gone = _subp.Popen([sys.executable, "-c", "pass"])
+        gone.wait()
+        code, text, k = cf(ages={9001: float("inf")})
+        check("j15 a process that ended between the listing and the look is not 'unreadable': no refusal of START / BOTS_BACK",
+              DM._proc_age(gone.pid) == float("inf") and code == 0 and text.startswith("stopped"), (DM._proc_age(gone.pid), code, text))
         old_fs = DM.find_supervisors
         DM.find_supervisors = lambda root: [(4444, 12.0)]
         try:
