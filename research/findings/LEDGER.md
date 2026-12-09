@@ -110,3 +110,8 @@ WATCH (not actionable yet), REFUTED (checked, not real). Already-known ideas: re
 - Bot back 16:38 ET, all 5 accounts armed; day-deadman landed pc dabef73ab (PC applies Wed 16:00-17:30). Smart money-management study landed 34c005295: 0 of 6 rules adoptable; corrected MC pass odds (LIT 50K ~90-97%, ATLAS 25K ~86-90%).
 - feed_stale flagged again 18:30 ET (also 05:15 / 07:15 today): LE_BarFeed bars stale right after the 18:00 reopen. No entries before 02:00, so no $ risk tonight; watch the 01:45 ET report. If still stale at 01:45 it is a [bad] for the hourly watch.
 - truth_check: nothing new. ATLAS keep-alive due Wed Dec 10 15:30-16:00 ET (7-day last day Thu Dec 11) still open.
+
+## 2026-12-08 21:31 ET finder round (light)
+- Bot running, all 5 accounts armed, no problems (21:30 ET report); feed_stale from 18:30 cleared by itself. truth_check clean. No owner notes.
+- Order-flow harvest 20:07: still 0 pages from the PC (git road off until the owner's one-time GitHub sign-in; ntfy road over its daily cap). Already on the owner's list; nothing new.
+- Open: ATLAS keep-alive Wed Dec 10 15:30-16:00 ET (7-day last day Thu Dec 11); deadman applies Wed 16:00-17:30 ET; 01:30 ET pre-London check scheduled.
