@@ -132,3 +132,9 @@ WATCH (not actionable yet), REFUTED (checked, not real). Already-known ideas: re
 - No trades since 09:31 ET (FOMC 14:00 passed flat). Day -$1,094 unchanged across the 5 live accounts; all flat, PC fresh, no owner notes.
 - Rapid EOD 50K (#3) slot (owner 12-07: not bought) moved $50,000 -> $49,844.60: the 09:30 ATLAS MACD short (-$155.40) also filled on that slot. Not bought = NinjaTrader Sim / practice money; asked the owner to confirm. If he did buy it, it is a live eval and must show on the board as one.
 - Open from earlier rounds: live_board 'done_today' display (after-hours), ATLAS 09:30-09:35 skip test, per-signal fleet cap test, trades export waits on the data road.
+
+## 2026-12-09 18:35 ET finder round (light)
+- New session open, PC fresh, all slots armed, no owner notes. Day closed -$1,094 (2 ATLAS combo losses; LIT no trade).
+- Correction to 15:35: the Rapid EOD 50K (#3) slot reads $50,000 again at 18:30 (the -$155.40 was an intraday display of the 09:30 MACD trade on that unbacked slot, not a real account: STATE 12-07 says 6017 is an old October account with no cash row). Nothing to confirm with the owner.
+- Update check: PC posts carry no code version; the proof that today's 16:00 update applied is ods.k after tonight's of_cont run (check scheduled 23:30 ET).
+- Idea (ops, cheap, site/tools only): put the PC's deployed commit (short sha) in the status core so the cloud can verify every update window instead of inferring it from new fields. Bot-side change -> branch + red team + after-hours landing.
