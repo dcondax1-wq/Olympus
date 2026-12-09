@@ -3,226 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F1F4EC">
+<meta name="theme-color" content="#F7F6F2">
 <title>Planner · Olympus</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="zen.css">
+<link rel="stylesheet" href="plan.css?v=1">
+<script>try { var t = JSON.parse(localStorage.getItem('ren.planner.v2') || '{}').prefs; t = t && t.theme; if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
 </head>
-<body class="t-zen">
+<body class="t-zen pl">
 <main class="page" id="main">
 
-  <!-- 1. top row -->
-  <header class="z-top o-top rise">
+  <header class="top">
     <a class="back" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>Olympus</a>
     <div class="top-r">
-      <span class="today-date" id="pDate"></span>
-      <a class="avatar" href="more.html#settings" aria-label="Your settings" data-me-initial>O</a>
+      <span class="muted" style="font-size:13px" id="pDate"></span>
+      <button type="button" class="icon-btn" id="setBtn" aria-label="My day and backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h3M12 17h7M16 5v4M10 15v4"/></svg></button>
     </div>
   </header>
 
-  <!-- 2. greeting -->
-  <section class="z-hello o-hello rise" aria-label="Greeting">
-    <h1 class="t-display" data-greet>Good day</h1>
-    <p class="hello-sub"><span id="pSub">Loading your week…</span></p>
+  <section class="hello" aria-label="Greeting">
+    <h1 id="pGreet">Good day</h1>
+    <p id="pSub">Your plan, saved on this phone.</p>
   </section>
 
-  <!-- 3. sub navigation -->
-  <nav class="subnav o-nav rise" aria-label="Planner sections">
-    <a href="planner.html" aria-current="page">This week</a>
-    <a href="../planner/">Full planner</a>
-    <a href="../business/plan.html#decide">Decisions</a>
-    <a href="../business/mffu.html">Deadlines</a>
-    <a href="../journal/">Journal</a>
+  <nav class="nav" aria-label="Planner views">
+    <div class="nav-in">
+      <div class="tabs" id="tabs"></div>
+      <button type="button" class="add" id="addBtn" aria-label="Add a task or event"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
   </nav>
 
-  <div class="col-a">
-
-    <!-- 4. week strip -->
-    <section class="o-week" aria-labelledby="wk-h">
-      <div class="wk-head">
-        <h2 class="t-h2" id="wk-h">This week</h2>
-        <button type="button" class="wk-today" id="wk-today"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Today</button>
-      </div>
-      <div class="wk" role="group" aria-label="Pick a day" id="wkStrip"></div>
-    </section>
-
-    <!-- 6. schedule -->
-    <section class="card o-sched" aria-labelledby="sched-h">
-      <div class="sec-head">
-        <h2 class="t-h2" id="sched-h">Today's schedule</h2>
-        <span class="sched-day" id="sched-day" aria-live="polite"></span>
-      </div>
-
-      <ol class="tl" id="schedList"><li class="tl-row"><div class="tl-time"></div><div class="free"><span class="free-txt">Loading…</span></div></li></ol>
-      <p class="t-cap muted" style="margin:10px 0 0">Market hours, the bot's high-impact calendar and your account deadlines, live. <a href="../planner/">Your own plans live in the full planner.</a></p>
-    </section>
-
-    <!-- 7. priorities -->
-    <section class="card o-prio" aria-labelledby="prio-h">
-      <div class="sec-head">
-        <h2 class="t-h2" id="prio-h">Top priorities</h2>
-        <span class="sec-note tnum" id="prio-count" aria-live="polite"></span>
-      </div>
-      <ul class="prio" id="prio-list"></ul>
-    </section>
-
-
-    <!-- 10. evening reflection -->
-    <section class="card refl o-refl" aria-labelledby="refl-h">
-      <div class="refl-art"><img src="assets/planner-reflect.svg" alt="" width="240" height="160"></div>
-      <div class="refl-body">
-        <span class="goal-cat">Evening reflection</span>
-        <h2 class="t-title" id="refl-h">How did today go?</h2>
-        <p>Two minutes after the close: what worked, what to change tomorrow.</p>
-        <div class="refl-row">
-          <button type="button" class="btn-deep" aria-disabled="true" aria-describedby="refl-opens"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5l1-4L15.5 5.5a2.1 2.1 0 0 1 3 3L8.5 18.5z"/><path d="M13.5 7.5l3 3"/></svg>Write reflection</button>
-          <span class="opens" id="refl-opens"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Opens after 4 PM</span>
-        </div>
-      </div>
-    </section>
-
-  </div>
-
-  <div class="col-b">
-
-    <!-- 5. summary tiles -->
-    <section class="o-sum" aria-labelledby="sum-h">
-      <div class="sec-head">
-        <h2 class="t-h2" id="sum-h">Summary</h2>
-        <span class="sec-note">This week</span>
-      </div>
-      <ul class="grid2 tiles">
-        <li class="tile"><span class="badge b-mint"></span><div class="tile-foot"><span class="tile-lbl">Needs you</span><span class="tile-num" id="sNeeds">—</span></div></li>
-        <li class="tile"><span class="badge b-lilac"></span><div class="tile-foot"><span class="tile-lbl">Events this week</span><span class="tile-num" id="sEvents">—</span></div></li>
-        <li class="tile"><span class="badge b-yellow"></span><div class="tile-foot"><span class="tile-lbl">Open decisions</span><span class="tile-num" id="sDec">—</span></div></li>
-        <li class="tile"><span class="badge b-pink"></span><div class="tile-foot"><span class="tile-lbl">My tasks</span><span class="tile-num" id="sTasks">0</span></div></li>
-      </ul>
-    </section>
-
-    <!-- 9. goals -->
-    <section class="o-goals" aria-labelledby="goals-h">
-      <div class="sec-head">
-        <h2 class="t-h2" id="goals-h">Goals</h2>
-        <span class="sec-note">Live</span>
-      </div>
-      <ul class="grid2 goals" id="goals">
-        <li class="goal">
-          <div class="goal-top"><span class="badge b-mint"></span><span class="goal-cat">Trading</span></div>
-          <p class="goal-title">Pass the 50K eval</p>
-          <div class="prog" role="progressbar" aria-label="Pass the 50K eval" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="gLitBar"><i style="--p:0%"></i></div>
-          <div class="goal-foot"><span id="gLitT">—</span><b id="gLitP">—</b></div>
-        </li>
-        <li class="goal">
-          <div class="goal-top"><span class="badge b-lilac"></span><span class="goal-cat">Payout</span></div>
-          <p class="goal-title">ATLAS first payout</p>
-          <div class="prog" role="progressbar" aria-label="ATLAS first payout" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="gAtBar"><i style="--p:0%"></i></div>
-          <div class="goal-foot"><span id="gAtT">—</span><b id="gAtP">—</b></div>
-        </li>
-        <li class="goal">
-          <div class="goal-top"><span class="badge b-peach"></span><span class="goal-cat">Business</span></div>
-          <p class="goal-title">First agency client</p>
-          <div class="prog" role="progressbar" aria-label="First agency client" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i style="--p:0%"></i></div>
-          <div class="goal-foot"><span>$0 / mo so far</span><b>0%</b></div>
-        </li>
-        <li class="goal empty">
-          <div class="goal-top"><span class="badge b-pink"></span><span class="goal-cat">Personal</span></div>
-          <p class="goal-hint">Your goals live in the full planner</p>
-          <a class="goal-set" href="../planner/">Open planner</a>
-        </li>
-      </ul>
-    </section>
-
+  <div class="view" id="view" aria-live="off">
+    <noscript><p class="empty">The planner needs JavaScript.</p></noscript>
   </div>
 </main>
 
-<!-- 11. quick add -->
-<div class="qa-wrap">
-  <form class="qa" id="qa" autocomplete="off">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg>
-    <label class="sr-only" for="qa-in">Add a task</label>
-    <input id="qa-in" name="task" type="text" placeholder="Add a task…" enterkeyhint="done" maxlength="120">
-    <button class="qa-btn" type="submit" aria-label="Add task"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
-  </form>
-  <p class="sr-only" id="qa-live" aria-live="polite"></p>
-</div>
-
 <script type="module" src="ren-live.js"></script>
-<script>
-(function () {
-  function $(id) { return document.getElementById(id); }
-  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
-  var LS = "ren.planner.tasks", M = null, pick = null;
-  function tasks() { try { return JSON.parse(localStorage.getItem(LS) || "[]") || []; } catch (e) { return []; } }
-  function saveTasks(t) { try { localStorage.setItem(LS, JSON.stringify(t.slice(-40))); } catch (e) {} }
-  try { $("pDate").textContent = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }); } catch (e) {}
-  /* New York days of this week, Monday first */
-  function etDay(d) { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(d); }
-  function week() {
-    var today = etDay(new Date()), t = new Date(today + "T12:00:00Z"), dow = (t.getUTCDay() + 6) % 7, out = [];
-    for (var k = 0; k < 7; k++) { var d = new Date(t.getTime() + (k - dow) * 86400000); out.push({ ymd: d.toISOString().slice(0, 10), dow: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][k], num: d.getUTCDate(), today: d.toISOString().slice(0, 10) === today, past: d.toISOString().slice(0, 10) < today, wk: k < 5 }); }
-    return out;
-  }
-  var COL = { news: "ev-pink", own: "ev-mint", mkt: "ev-yellow", fed: "ev-peach" };
-  function dayItems(day) {
-    var items = [];
-    if (day.wk) { items.push({ time: "09:30", end: "16:00", title: "NQ cash session · bots on watch", kind: "mkt" }); }
-    (M ? M.events : []).forEach(function (e) { if (e.date === day.ymd) items.push({ time: e.time, end: "", at: e.at, title: e.title, kind: /fomc|fed/i.test(e.title) ? "fed" : e.kind }); });
-    return items.sort(function (a, b) { return a.time.localeCompare(b.time); });
-  }
-  function drawWeek() {
-    var W = week(), strip = $("wkStrip"); strip.textContent = "";
-    $("wk-h").textContent = new Date(W[0].ymd + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", timeZone: "UTC" }) + " " + W[0].num + " – " + W[6].num;
-    if (!pick || !W.some(function (d) { return d.ymd === pick; })) pick = (W.filter(function (d) { return d.today; })[0] || W[0]).ymd;
-    W.forEach(function (d) {
-      var n = dayItems(d).filter(function (x) { return x.kind !== "mkt"; }).length;
-      var b = el("button", "wk-day" + (d.past ? " is-past" : "")); b.type = "button"; b.setAttribute("aria-pressed", String(d.ymd === pick));
-      b.setAttribute("aria-label", d.dow + " " + d.num + (d.today ? ", today" : "") + ", " + (n ? n + " event" + (n === 1 ? "" : "s") : "nothing special"));
-      b.append(el("span", "wk-dow", d.dow), el("span", "wk-num", String(d.num)), el("i", "wk-dot" + (n ? "" : " none")));
-      b.addEventListener("click", function () { pick = d.ymd; drawWeek(); });
-      strip.appendChild(b);
-    });
-    var day = W.filter(function (d) { return d.ymd === pick; })[0], items = dayItems(day), L = $("schedList"); L.textContent = "";
-    $("sched-h").textContent = day.today ? "Today's schedule" : "Schedule";
-    var ev = items.filter(function (x) { return x.kind !== "mkt"; }).length;
-    $("sched-day").textContent = new Date(day.ymd + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" }) + " · " + (ev ? ev + " event" + (ev === 1 ? "" : "s") : day.wk ? "market day" : "free");
-    if (!items.length) { var r0 = el("li", "tl-row"); r0.append(el("div", "tl-time", ""), (function () { var f = el("div", "free"); f.appendChild(el("span", "free-txt", "Nothing planned. Markets closed.")); return f; })()); L.appendChild(r0); return; }
-    items.forEach(function (x) {
-      var r = el("li", "tl-row"), a = el("article", "ev " + (COL[x.kind] || "ev-mint")), body = el("div", "ev-body");
-      body.append(el("h3", "ev-title", x.title), el("p", "ev-meta", x.end ? x.time + " – " + x.end + " ET" : (x.at || x.time) + " ET"));
-      a.append(el("span", "ev-av"), body); r.append(el("div", "tl-time", x.time), a); L.appendChild(r);
-    });
-  }
-  function drawPrio() {
-    var list = $("prio-list"); list.textContent = ""; var P = (M && window.REN ? window.REN.priorities(M) : []), T = tasks(), n = 0;
-    P.forEach(function (p) { n++; var li = el("li"), a = el("a", "chk"); a.href = p.href; a.append(el("span", "chk-t", p.text), el("span", "prio-n", p.due)); li.appendChild(a); list.appendChild(li); });
-    T.forEach(function (t, k) { n++; var li = el("li", "added"), lab = el("label", "chk"), cb = el("input"); cb.type = "checkbox"; cb.checked = !!t.done;
-      cb.addEventListener("change", function () { var all = tasks(); if (all[k]) { all[k].done = cb.checked; saveTasks(all); } count(); });
-      lab.append(cb, el("span", "chk-t", t.text), el("span", "prio-n", String(n))); li.appendChild(lab); list.appendChild(li); });
-    count();
-  }
-  function count() { var T = tasks(), d = T.filter(function (t) { return t.done; }).length; $("prio-count").textContent = T.length ? d + " of " + T.length + " of your tasks done" : "From your live data"; $("sTasks").textContent = String(T.length - d); }
-  addEventListener("ren:data", function (e) {
-    M = e.detail; var R = window.REN, P = R.priorities(M);
-    $("sNeeds").textContent = String(P.length); $("sEvents").textContent = String(M.events.length); $("sDec").textContent = String(M.decisions.n);
-    var nx = M.events[0]; $("pSub").textContent = P.length + " thing" + (P.length === 1 ? "" : "s") + " need you" + (nx ? " · next: " + nx.title.replace(/\s*\(.*\)$/, "").replace(/ \+ projections/, "") + " " + nx.dayLc + " " + nx.at : "");
-    function goal(acc, bar, t, pc, word) { if (!acc) return; var p = acc.profit != null && acc.goal ? Math.max(0, Math.min(100, Math.round(acc.profit / acc.goal * 100))) : 0;
-      $(bar).setAttribute("aria-valuenow", p); $(bar).firstElementChild.style.setProperty("--p", p + "%"); $(t).textContent = acc.toGo != null ? R.usd0(acc.toGo) + " " + word : "—"; $(pc).textContent = p + "%"; }
-    goal(M.lit, "gLitBar", "gLitT", "gLitP", "to go"); goal(M.atlas, "gAtBar", "gAtT", "gAtP", "to $1,350");
-    drawWeek(); drawPrio();
-  });
-  $("qa").addEventListener("submit", function (e) { e.preventDefault(); var i = $("qa-in"), v = i.value.trim(); if (!v) { i.focus(); return; }
-    var T = tasks(); T.push({ text: v.slice(0, 120), done: false }); saveTasks(T); i.value = ""; drawPrio(); $("qa-live").textContent = "Added: " + v; });
-  $("wk-today").addEventListener("click", function () { pick = null; drawWeek(); });
-  var btn = document.querySelector(".btn-deep");
-  if (btn) { var h = +new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", hourCycle: "h23" }).format(new Date());
-    if (h >= 16) { btn.removeAttribute("aria-disabled"); $("refl-opens").textContent = "Saved in your journal"; }
-    btn.addEventListener("click", function (e) { if (this.getAttribute("aria-disabled") === "true") { e.preventDefault(); return; } location.href = "../journal/"; }); }
-  drawWeek(); drawPrio();
-})();
-</script>
+<script type="module" src="planner.js?v=1"></script>
 
 <nav class="tabbar" aria-label="Departments">
   <ul>

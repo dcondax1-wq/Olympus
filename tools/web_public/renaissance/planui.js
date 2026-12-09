@@ -1,0 +1,278 @@
+/* PROJECT MOMENTUM: the shared planner UI (store on this phone, DOM helpers, the sheet, the task row, the task editor, quick add).
+ * Text only: every value from the owner or a data file goes in with textContent / value, never as HTML. */
+import * as C from './plancore.js?v=1';
+
+export const A = { tasks: [], st: C.blank(), M: null, econ: null, fin: [], savedAt: 0, saveOk: true, render: () => {}, go: () => {} };
+
+/* ------------------------------------------------------------------ clock */
+export function now() { const d = new Date(); return { ms: d.getTime(), ...C.nowOf(d) }; }
+export const localEpoch = (day, hm) => { const [y, m, d] = day.split('-').map(Number), n = C.toMin(hm) || 0; return new Date(y, m - 1, d, Math.floor(n / 60), n % 60).getTime(); };
+
+/* ------------------------------------------------------------------ storage: localStorage, every access in try/catch */
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+export function load() {
+  let raw = lsGet(C.TASKS_KEY), list = [];
+  if (raw) { try { list = JSON.parse(raw); } catch (e) { lsSet(C.TASKS_KEY + '.bad', raw); list = []; } }
+  A.tasks = C.normTasks(Array.isArray(list) ? list : []);
+  let st = null; const s2 = lsGet(C.KEY);
+  if (s2) { try { st = JSON.parse(s2); } catch (e) { lsSet(C.KEY + '.bad', s2); } }
+  A.st = C.normState(st);
+  A.savedAt = A.st.updated || 0;
+  /* the old planner's plan, copied in once (its own key is never touched) */
+  const old = lsGet(C.OLD_KEY);
+  if (old && !A.st.migrated.agora) { try { const r = C.migrateAgora(JSON.parse(old), A.tasks, A.st, Date.now(), now().day); if (r.did) save(); } catch (e) { /* unreadable: left alone */ } }
+}
+export function save() {
+  A.st.updated = Date.now();
+  const ok1 = lsSet(C.TASKS_KEY, JSON.stringify(A.tasks)), ok2 = lsSet(C.KEY, JSON.stringify(A.st));
+  A.saveOk = ok1 && ok2; if (A.saveOk) A.savedAt = A.st.updated;
+  document.querySelectorAll('[data-saved]').forEach(savedNote);
+  return A.saveOk;
+}
+export function backup() { lsSet(C.BACKUP_KEY, JSON.stringify(C.exportObj(A.tasks, A.st, Date.now()))); }
+export function commit(msg, undo) { save(); A.render(); if (msg) toast(msg, undo); }
+/** snapshot for one-tap undo */
+export function snap() { const t = JSON.stringify(A.tasks), s = JSON.stringify(A.st); return () => { A.tasks = C.normTasks(JSON.parse(t)); A.st = C.normState(JSON.parse(s)); commit('Undone'); }; }
+
+/* ------------------------------------------------------------------ DOM */
+export const $ = (id) => document.getElementById(id);
+export function h(tag, p, ...kids) {
+  const e = document.createElement(tag);
+  if (p) for (const k of Object.keys(p)) {
+    const v = p[k]; if (v == null || v === false) continue;
+    if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (k === 'style') e.setAttribute('style', v);
+    else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+    else if (k === 'value') e.value = v; else if (k === 'checked') e.checked = !!v; else if (k === 'html') { /* never */ } else e.setAttribute(k, v === true ? '' : String(v));
+  }
+  for (const c of kids.flat(3)) { if (c == null || c === false) continue; e.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c); }
+  return e;
+}
+export function clear(e) { while (e.firstChild) e.removeChild(e.firstChild); return e; }
+const SVG = 'http://www.w3.org/2000/svg';
+const ICONS = {
+  plus: 'M12 5v14M5 12h14', check: 'M5 12.5l4.2 4.2L19 7', x: 'M6 6l12 12M18 6L6 18', back: 'M14.5 6l-6 6 6 6', more: 'M5 12h.01M12 12h.01M19 12h.01',
+  gear: 'M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM19.4 13.5l1.6 1.2-1.8 3.1-1.9-.6a7 7 0 0 1-1.6.9L15.4 20h-3.6l-.3-1.9a7 7 0 0 1-1.6-.9l-1.9.6-1.8-3.1 1.6-1.2a7 7 0 0 1 0-1.9L6.2 10.3 8 7.2l1.9.6a7 7 0 0 1 1.6-.9L11.8 5h3.6l.3 1.9a7 7 0 0 1 1.6.9l1.9-.6 1.8 3.1-1.6 1.2a7 7 0 0 1 0 2z',
+  mic: 'M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3.5', left: 'M14.5 6l-6 6 6 6', right: 'M9.5 6l6 6-6 6',
+  folder: 'M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z', timer: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 1.5M9.5 2.5h5',
+  leaf: 'M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l6-6', pen: 'M4.5 19.5l1-4L15.5 5.5a2.1 2.1 0 0 1 3 3L8.5 18.5zM13.5 7.5l3 3', sliders: 'M5 7h9M18 7h1M5 17h3M12 17h7M16 5v4M10 15v4',
+  repeat: 'M17 2.5l3 3-3 3M4 11v-1a4.5 4.5 0 0 1 4.5-4.5H20M7 21.5l-3-3 3-3M20 13v1a4.5 4.5 0 0 1-4.5 4.5H4', link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  phone: 'M8 3.5h8a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 19V5A1.5 1.5 0 0 1 8 3.5zM11 17.5h2', sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4',
+};
+export function icon(name) {
+  const s = document.createElementNS(SVG, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor');
+  s.setAttribute('stroke-width', '1.8'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS(SVG, 'path'); p.setAttribute('d', ICONS[name] || ''); s.appendChild(p); return s;
+}
+export const btn = (label, onclick, cls, extra) => h('button', { type: 'button', class: 'btn ' + (cls || ''), onclick, ...(extra || {}) }, label);
+export const iconBtn = (name, label, onclick, extra) => h('button', { type: 'button', class: 'icon-btn', 'aria-label': label, title: label, onclick, ...(extra || {}) }, icon(name));
+export function field(label, input, cls) { return h('label', { class: 'f ' + (cls || '') }, h('span', { text: label }), input); }
+export function select(opts, value, onchange, extra) {
+  const s = h('select', { onchange: onchange ? (e) => onchange(e.target.value) : null, ...(extra || {}) });
+  for (const [v, l] of opts) { const o = h('option', { value: String(v) }, l); if (String(v) === String(value)) o.selected = true; s.appendChild(o); }
+  return s;
+}
+export function seg(opts, value, onpick, label) {
+  const g = h('div', { class: 'seg', role: 'group', 'aria-label': label || null });
+  for (const [v, l] of opts) g.appendChild(h('button', { type: 'button', 'aria-pressed': String(String(v) === String(value)), onclick: () => onpick(v) }, l));
+  return g;
+}
+export function bar(pct, label) { const b = h('div', { class: 'bar', role: 'progressbar', 'aria-label': label || 'progress', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct || 0) }, h('i')); b.firstChild.style.setProperty('--p', (pct || 0) + '%'); return b; }
+export function savedNote(e) {
+  clear(e); e.className = 'saved' + (A.saveOk ? '' : ' bad');
+  const t = A.savedAt ? new Date(A.savedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+  e.append(icon('phone'), h('span', { text: A.saveOk ? `Saved on this phone${t ? ' · ' + t : ''} · not synced · back up in My day` : 'Could not save on this phone (storage full or private mode): export a backup' }));
+}
+export const savedEl = () => { const e = h('p', { 'data-saved': '' }); savedNote(e); return e; };
+export const money = (v) => (v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US'));
+
+/* ------------------------------------------------------------------ toast + sheet (one dialog, a stack of screens) */
+let toastT = 0;
+export function toast(msg, undo) {
+  let t = $('toast'); if (t) t.remove();
+  t = h('div', { class: 'toast', id: 'toast', role: 'status' }, h('span', { text: msg }), undo ? h('button', { type: 'button', onclick: () => { t.remove(); undo(); } }, 'Undo') : null);
+  document.body.appendChild(t); clearTimeout(toastT); toastT = setTimeout(() => t.remove(), undo ? 6000 : 3200);
+}
+const stack = [];
+function sheetEl() {
+  let d = $('sheet');
+  if (!d) {
+    d = h('dialog', { class: 'sheet', id: 'sheet', 'aria-labelledby': 'sheetT' });
+    d.addEventListener('cancel', (e) => { e.preventDefault(); closeSheet(); });
+    d.addEventListener('click', (e) => { if (e.target === d) closeSheet(); });
+    document.body.appendChild(d);
+  }
+  return d;
+}
+function paint() {
+  const d = sheetEl(), top = stack[stack.length - 1]; clear(d);
+  if (!top) { if (d.open) d.close(); return; }
+  const body = h('div', { class: 'sh-b' });
+  const head = h('div', { class: 'sh-h' }, stack.length > 1 ? iconBtn('back', 'Back', () => closeSheet()) : null, h('h2', { id: 'sheetT', text: top.title }), iconBtn('x', 'Close', () => closeAll()));
+  d.append(head, body);
+  top.build(body);
+  if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
+  body.scrollTop = 0;
+}
+export function sheet(title, build) { stack.push({ title, build }); paint(); }
+export function closeSheet() { stack.pop(); paint(); }
+export function closeAll() { stack.length = 0; paint(); }
+export function repaintSheet() { if (stack.length) { const b = document.querySelector('#sheet .sh-b'), y = b ? b.scrollTop : 0; paint(); const b2 = document.querySelector('#sheet .sh-b'); if (b2) b2.scrollTop = y; } }
+
+/* ------------------------------------------------------------------ names */
+export const deptName = (id) => (C.DEPTS.find((d) => d[0] === id) || [, ''])[1];
+export const projName = (id) => (A.st.projects.find((p) => p.id === id) || {}).name || '';
+export const goalName = (id) => (A.st.goals.find((g) => g.id === id) || {}).title || '';
+export function projectByName(n) { const k = String(n || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''); return k ? A.st.projects.find((p) => p.status !== 'archived' && p.name.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '').startsWith(k)) : null; }
+
+/* ------------------------------------------------------------------ the task row */
+export function taskMeta(t, today, opts) {
+  const o = opts || {}, out = [], byId = o.byId || C.byIdMap(A.tasks);
+  if (t.due && !o.noDay) out.push(h('span', { class: C.isOverdue(t, today) ? 'late' : '' }, (C.isOverdue(t, today) ? 'Overdue · ' : '') + C.dayWord(t.due, today) + (t.time ? ' ' + C.fmtTime(t.time) : '')));
+  else if (t.time && o.noDay) out.push(h('span', { text: C.fmtTime(t.time) }));
+  if (t.block && !t.done) out.push(h('span', { text: `planned ${t.block.day === today ? '' : C.dayWord(t.block.day, today) + ' '}${C.fmtTime(t.block.start)}` }));
+  if (t.est) out.push(h('span', { text: C.fmtDur(t.est) }));
+  if (t.recur) out.push(h('span', { text: '↻ ' + C.recurWords(t.recur) }));
+  const bl = C.blockers(t, byId); if (bl.length && !t.done) out.push(h('span', { class: 'blk', text: `waits on ${bl[0].text.slice(0, 40)}` }));
+  if (t.status === 'waiting' && !t.done) out.push(h('span', { class: 'blk', text: `waiting${t.waitFor ? ' on ' + t.waitFor : ''}` }));
+  if (t.checklist.length) out.push(h('span', { text: `${t.checklist.filter((c) => c.done).length}/${t.checklist.length}` }));
+  if (t.project && !o.noProject) { const n = projName(t.project); if (n) out.push(h('span', { text: '▸ ' + n })); }
+  if (t.dept && !t.tags.includes(t.dept)) out.push(h('span', { text: deptName(t.dept) }));
+  for (const g of t.tags.slice(0, 3)) out.push(h('span', { text: '#' + g })); for (const g of t.ctx.slice(0, 2)) out.push(h('span', { text: '@' + g }));
+  if (t.prio) out.push(h('span', { class: 'chip p' + t.prio, text: 'P' + t.prio }));
+  return out;
+}
+/** opts: { sel: Set (select mode), onsel, num, noDay, side (extra node) } */
+export function taskRow(t, today, opts) {
+  const o = opts || {};
+  const li = h('li', { class: 'task' + (t.done ? ' done' : ''), 'data-id': t.id });
+  if (o.sel) {
+    const cb = h('input', { type: 'checkbox', 'aria-label': 'Select ' + t.text, checked: o.sel.has(t.id), onchange: (e) => { if (e.target.checked) o.sel.add(t.id); else o.sel.delete(t.id); o.onsel && o.onsel(); } });
+    li.appendChild(h('label', { class: 'sel' }, cb));
+  } else if (o.num) li.appendChild(h('span', { class: 'num', 'aria-hidden': 'true', text: String(o.num) }));
+  if (!o.sel) li.appendChild(h('button', { type: 'button', class: 'tick' + (t.prio ? ' p' + t.prio : ''), 'aria-pressed': String(t.done), 'aria-label': (t.done ? 'Mark not done: ' : 'Done: ') + t.text, onclick: () => toggleDone(t.id) }, h('i')));
+  const meta = taskMeta(t, today, o);
+  li.appendChild(h('button', { type: 'button', class: 't-main', onclick: () => openTask(t.id) }, h('span', { class: 't-text', text: t.text }), meta.length ? h('span', { class: 't-meta' }, meta) : null));
+  if (o.side) li.appendChild(h('div', { class: 't-side' }, o.side));
+  return li;
+}
+export function taskList(tasks, today, opts, empty) {
+  if (!tasks.length) return h('p', { class: 'empty', text: empty || 'Nothing here.' });
+  const byId = C.byIdMap(A.tasks);
+  return h('ul', { class: 'tasks' }, tasks.map((t) => taskRow(t, today, { byId, ...(opts || {}) })));
+}
+export function toggleDone(id) {
+  const t = A.tasks.find((x) => x.id === id); if (!t) return;
+  const undo = snap(), T = now();
+  if (t.done) { C.reopen(A.tasks, id, T.ms); commit('Marked not done', undo); return; }
+  const r = C.complete(A.tasks, id, T.ms, T.day);
+  commit(r.next ? `Done. Next one: ${C.dayWord(r.next.due, T.day)}` : 'Done', undo);
+}
+
+/* ------------------------------------------------------------------ quick add (natural language + voice) */
+const SR = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
+export const hasVoice = () => !!SR;
+/** opts: { status (undated default), project, goal, placeholder, onadd, event (event mode allowed), id } */
+export function quickAdd(opts) {
+  const o = opts || {}, wrap = h('div', { class: 'qa-box' });
+  const inp = h('input', { type: 'text', id: o.id || null, placeholder: o.placeholder || 'Add a task, e.g. call Joe tmrw 3pm', 'aria-label': 'Add a task', enterkeyhint: 'done', maxlength: '300', autocomplete: 'off' });
+  const prev = h('div', { class: 'qa-prev', 'aria-live': 'polite' });
+  const mic = h('button', { type: 'button', class: 'mic', 'aria-label': 'Add by voice', title: 'Add by voice', hidden: !SR }, icon('mic'));
+  const go = h('button', { type: 'submit', class: 'go', 'aria-label': 'Add' }, icon('plus'));
+  const form = h('form', { class: 'qa', autocomplete: 'off' }, inp, mic, go);
+  const parse = () => { const T = now(); return C.parseQuick(inp.value, T.day, T.min, { status: o.status != null ? o.status : 'inbox' }); };
+  inp.addEventListener('input', () => { clear(prev); if (!inp.value.trim()) return; const p = parse(); for (const c of C.describe(p, now().day)) prev.appendChild(h('span', { class: 'chip', text: c })); });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault(); const v = inp.value.trim(); if (!v) { inp.focus(); return; }
+    const T = now(), p = parse();
+    const pr = p.project ? projectByName(p.project) : null;
+    if (p.project && !pr) p.tags.push(p.project.slice(0, 24));
+    const t = C.makeTask({ ...p, project: pr ? pr.id : o.project || '', goal: o.goal || '' }, T.ms);
+    if (!t) return;
+    A.tasks.push(t); inp.value = ''; clear(prev);
+    const undo = () => { A.tasks = A.tasks.filter((x) => x.id !== t.id); commit('Removed'); };
+    commit(`Added${t.due ? ' · ' + C.dayWord(t.due, T.day) + (t.time ? ' ' + C.fmtTime(t.time) : '') : t.status === 'inbox' ? ' to Inbox' : t.status === 'today' ? ' to Today' : ''}`, undo);
+    o.onadd && o.onadd(t);
+    const again = o.id ? $(o.id) : null; if (again) again.focus();
+  });
+  if (SR) {
+    let rec = null;
+    mic.addEventListener('click', () => {
+      if (rec) { try { rec.stop(); } catch (e) { /* stopped */ } return; }
+      try {
+        rec = new SR(); rec.lang = navigator.language || 'en-US'; rec.interimResults = true; rec.maxAlternatives = 1;
+        mic.classList.add('on'); mic.setAttribute('aria-label', 'Stop listening');
+        rec.onresult = (ev) => { let s = ''; for (const r of ev.results) s += r[0].transcript; inp.value = s.trim(); inp.dispatchEvent(new Event('input')); };
+        const end = () => { rec = null; mic.classList.remove('on'); mic.setAttribute('aria-label', 'Add by voice'); inp.focus(); };
+        rec.onend = end; rec.onerror = (ev) => { end(); toast(ev && ev.error === 'not-allowed' ? 'Microphone not allowed for this page' : 'Did not catch that'); };
+        rec.start();
+      } catch (e) { rec = null; mic.classList.remove('on'); toast('Voice is not available here'); }
+    });
+  }
+  wrap.append(form, prev);
+  return wrap;
+}
+
+/* ------------------------------------------------------------------ the task editor */
+const RECUR_OPTS = [['', 'Does not repeat'], ['day', 'Every day'], ['weekdays', 'Every weekday'], ['week', 'Every week'], ['2week', 'Every 2 weeks'], ['month', 'Every month'], ['year', 'Every year']];
+function recurKey(r) { if (!r) return ''; if (r.f === 'week') return r.wd && r.wd.join() === '1,2,3,4,5' ? 'weekdays' : r.n === 2 ? '2week' : 'week'; return r.f; }
+function recurFrom(k, due) {
+  const d = due || now().day;
+  return k === 'day' ? { f: 'day', n: 1 } : k === 'weekdays' ? { f: 'week', n: 1, wd: [1, 2, 3, 4, 5] } : k === 'week' ? { f: 'week', n: 1, wd: [C.dow(d)] } : k === '2week' ? { f: 'week', n: 2, wd: [C.dow(d)] }
+    : k === 'month' ? { f: 'month', n: 1, dom: Number(d.slice(8)) } : k === 'year' ? { f: 'year', n: 1, dom: Number(d.slice(8)) } : null;
+}
+export function openTask(id) {
+  const t0 = A.tasks.find((x) => x.id === id); if (!t0) return;
+  sheet('Task', (b) => {
+    const t = A.tasks.find((x) => x.id === id); if (!t) { b.appendChild(h('p', { class: 'empty', text: 'This task was deleted.' })); return; }
+    const T = now(), set = (patch, what) => { Object.assign(t, patch); C.hist(t, 'edited', what || Object.keys(patch).join(', '), T.ms); save(); A.render(); };
+    const text = h('textarea', { rows: '2', 'aria-label': 'Task', maxlength: '200', style: 'min-height:64px;font-size:17px', value: t.text, onchange: (e) => { const v = C.clip(e.target.value, 200); if (v) set({ text: v }, 'text'); } });
+    b.appendChild(text);
+    b.appendChild(h('div', { class: 'row' }, btn(t.done ? 'Mark not done' : 'Mark done', () => { toggleDone(t.id); repaintSheet(); }, t.done ? '' : 'pri'),
+      btn('Focus on it', () => { closeAll(); A.go('focus', { task: t.id }); }, 'soft'), t.top === T.day ? btn('Unpin from top 3', () => { set({ top: '' }, 'unpinned'); repaintSheet(); }, 'ghost') : btn('Pin to top 3', () => { set({ top: T.day }, 'pinned'); repaintSheet(); }, 'ghost')));
+    const due = h('input', { type: 'date', value: t.due, onchange: (e) => { const v = e.target.value; set({ due: C.validDay(v) ? v : '', block: null, status: v && ['inbox', 'someday', 'today'].includes(t.status) ? '' : t.status, time: v ? t.time : '' }, 'date'); repaintSheet(); } });
+    const time = h('input', { type: 'time', value: t.time, disabled: !t.due, onchange: (e) => set({ time: C.hmOk(e.target.value) ? e.target.value : '' }, 'time') });
+    b.appendChild(h('div', { class: 'f2' }, field('Date', due), field(t.due ? 'Time' : 'Time (set a date first)', time)));
+    b.appendChild(h('div', { class: 'row' }, ...[['Today', T.day], ['Tomorrow', C.addDays(T.day, 1)], ['Next week', C.addDays(C.weekStart(T.day), 7)], ['No date', '']].map(([l, d]) => btn(l, () => { C.moveTasks(A.tasks, [t.id], d, T.ms); save(); A.render(); repaintSheet(); }, 'soft'))));
+    b.appendChild(field('Priority', seg(C.PRIOS.map((p) => [p[0], p[1]]), t.prio, (v) => { set({ prio: Number(v) }, 'priority'); repaintSheet(); }, 'Priority')));
+    b.appendChild(h('div', { class: 'f2' },
+      field('List', select(C.STATUSES, t.status, (v) => { C.setStatus(A.tasks, [t.id], v, T.ms); save(); A.render(); repaintSheet(); })),
+      field('Repeat', select(RECUR_OPTS, recurKey(t.recur), (v) => { set({ recur: C.normRecur(recurFrom(v, t.due)), due: t.due || (v ? T.day : '') }, 'repeat'); repaintSheet(); }))));
+    if (t.status === 'waiting') b.appendChild(field('Waiting on (who / what)', h('input', { type: 'text', maxlength: '80', value: t.waitFor, onchange: (e) => set({ waitFor: C.clip(e.target.value, 80) }, 'waiting on') })));
+    b.appendChild(h('div', { class: 'f2' },
+      field('Estimate (min)', h('input', { type: 'number', inputmode: 'numeric', min: '1', max: '1440', value: t.est == null ? '' : String(t.est), onchange: (e) => set({ est: e.target.value ? Math.max(1, Math.min(1440, Math.round(Number(e.target.value)) || 0)) || null : null }, 'estimate') })),
+      field('Actual (min)', h('input', { type: 'number', inputmode: 'numeric', min: '0', value: t.actual == null ? '' : String(t.actual), onchange: (e) => set({ actual: e.target.value ? Math.max(0, Math.round(Number(e.target.value)) || 0) : null }, 'actual time') }))));
+    b.appendChild(h('div', { class: 'f2' },
+      field('Energy', select(C.ENERGY, t.energy, (v) => set({ energy: v }, 'energy'))),
+      field('Department', select([['', 'None'], ...C.DEPTS], t.dept, (v) => set({ dept: v }, 'department')))));
+    b.appendChild(h('div', { class: 'f2' },
+      field('Project', select([['', 'None'], ...A.st.projects.filter((p) => p.status !== 'archived' || p.id === t.project).map((p) => [p.id, p.name])], t.project, (v) => set({ project: v }, 'project'))),
+      field('Goal', select([['', 'None'], ...A.st.goals.filter((g) => !g.archived || g.id === t.goal).map((g) => [g.id, g.title])], t.goal, (v) => set({ goal: v }, 'goal')))));
+    b.appendChild(field('Tags (#) and contexts (@)', h('input', { type: 'text', value: [...t.tags.map((x) => '#' + x), ...t.ctx.map((x) => '@' + x)].join(' '), placeholder: '#mercury @phone',
+      onchange: (e) => { const w = e.target.value.split(/[\s,]+/).filter(Boolean); set({ tags: C.normTask({ text: 'x', tags: w.filter((x) => !x.startsWith('@')) }).tags, ctx: C.normTask({ text: 'x', ctx: w.filter((x) => x.startsWith('@')) }).ctx }, 'tags'); } })));
+    b.appendChild(field('Notes', h('textarea', { rows: '3', maxlength: '2000', value: t.note, onchange: (e) => set({ note: e.target.value.slice(0, 2000) }, 'notes') })));
+    /* checklist */
+    const cl = h('ul', { class: 'mini' });
+    for (const c of t.checklist) cl.appendChild(h('li', { class: c.done ? 'done' : '' },
+      h('input', { type: 'checkbox', 'aria-label': c.text, checked: c.done, style: 'width:22px;height:22px;accent-color:var(--sage)', onchange: (e) => { c.done = e.target.checked; save(); A.render(); repaintSheet(); } }),
+      h('span', { text: c.text }), iconBtn('x', 'Remove ' + c.text, () => { t.checklist = t.checklist.filter((x) => x !== c); save(); A.render(); repaintSheet(); })));
+    const cin = h('input', { type: 'text', placeholder: 'Add a step', maxlength: '120', 'aria-label': 'Add a checklist step' });
+    const addStep = () => { const v = C.clip(cin.value, 120); if (!v || t.checklist.length >= 40) return; t.checklist.push({ id: 'c' + Date.now().toString(36), text: v, done: false }); save(); A.render(); repaintSheet(); const n = document.querySelector('#sheet [aria-label="Add a checklist step"]'); if (n) n.focus(); };
+    cin.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addStep(); } });
+    b.appendChild(h('div', { class: 'f' }, h('span', { text: `Checklist${t.checklist.length ? ` · ${t.checklist.filter((c) => c.done).length}/${t.checklist.length}` : ''}` }), cl, h('div', { class: 'addrow' }, cin, btn('Add', addStep))));
+    /* dependencies */
+    const byId = C.byIdMap(A.tasks), deps = h('ul', { class: 'mini' });
+    for (const d of t.deps) { const x = byId.get(d); if (x) deps.appendChild(h('li', { class: x.done ? 'done' : '' }, h('span', { text: x.text }), iconBtn('x', 'Remove dependency', () => { t.deps = t.deps.filter((y) => y !== d); save(); A.render(); repaintSheet(); }))); }
+    const cand = A.tasks.filter((x) => !x.done && x.id !== t.id && !t.deps.includes(x.id) && !x.deps.includes(t.id)).sort(C.sortTasks).slice(0, 150);
+    b.appendChild(h('div', { class: 'f' }, h('span', { text: 'Waits on (do these first)' }), t.deps.length ? deps : h('p', { class: 'hint', text: 'No dependencies. A task that waits on another is left out of the day plan until that one is done.' }),
+      cand.length ? select([['', 'Add a task it waits on…'], ...cand.map((x) => [x.id, x.text.slice(0, 60)])], '', (v) => { if (v) { t.deps.push(v); C.hist(t, 'edited', 'dependency', T.ms); save(); A.render(); repaintSheet(); } }, { 'aria-label': 'Add a dependency' }) : null));
+    if (t.block) b.appendChild(h('p', { class: 'hint' }, `Planned: ${C.dayWord(t.block.day, T.day)} ${C.fmtTime(t.block.start)}–${C.fmtTime(t.block.end)} `, h('button', { type: 'button', class: 'btn ghost', onclick: () => { set({ block: null }, 'unplanned'); repaintSheet(); } }, 'Remove from plan')));
+    /* history */
+    const hl = h('ul', { class: 'mini' });
+    for (const x of t.history.slice().reverse()) hl.appendChild(h('li', {}, h('span', {}, `${x.a}${x.d ? ': ' + x.d : ''}`, h('small', { text: new Date(x.t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) }))));
+    b.appendChild(h('details', { class: 'sub' }, h('summary', {}, 'History', h('span', { class: 'n', text: String(t.history.length) })), t.history.length ? hl : h('p', { class: 'hint', text: 'Changes are listed here (the last 20).' })));
+    b.appendChild(h('div', { class: 'sh-foot' },
+      btn('Duplicate', () => { const c = C.normTask({ ...t, id: '', done: false, doneAt: 0, created: T.ms, history: [], block: null }); C.hist(c, 'created', 'copy', T.ms); A.tasks.push(c); commit('Duplicated'); closeSheet(); }),
+      btn('Delete', () => { const undo = snap(); A.tasks = A.tasks.filter((x) => x.id !== t.id); for (const x of A.tasks) x.deps = x.deps.filter((d) => d !== t.id); closeSheet(); commit('Deleted', undo); }, 'danger')));
+  });
+}
