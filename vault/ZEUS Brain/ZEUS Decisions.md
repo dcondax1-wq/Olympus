@@ -6,7 +6,7 @@ type: "decisions"
 
 # ZEUS Decisions
 
-> [!question] 9 open
+> [!question] 12 open
 > Answer on the Decide card (Business app). A yes means Claude tests it; nothing live changes without proof.
 
 ## Open
@@ -64,6 +64,24 @@ type: "decisions"
 > **Impact:** 6 months, after fees: +$13,100 in a Jul-Oct 2026-like market (pass 91% in about 23 sessions, first payout about 2.2 months), +$29,035 Jan-Jun 2026-like; -$607 in a 2021-25 mix and -$303 in a 2025-like market (pass only 14%, 75% blow, 92% never get paid).
 > Added 2026-11-28 · id `rapid-eod-50k`
 > Card: [[Decide rapid-eod-50k|open the card note]]
+
+> [!question] Funded 50K and funded 25K #2: take the FIRST payout at MFFU's minimum ($500 at $2,600 / $250 at $1,350), like ATLAS?
+> **Why:** You said for ATLAS: take it sooner so we can buy more accounts. Same rule on the next two funded Builders, which trade LIT + ATLAS together: the first request on the first day MFFU allows one, then the max ($2,000 / $1,000). Only 4 payouts per Builder, so one of them is small.
+> **Impact:** As they will trade (LIT + ATLAS): 90 days -$13 / -$44 / +$4 on the 25K #2 and -$24 / -$37 / +$2 on the 50K (Jan-Jun-like / Jul-Oct-like / 2021-25) vs waiting for the max; 12 months about -$90 to -$270 for both in 2026; first cash only 1-3 sessions sooner. Same risk of losing the account. (A LIT-only funded 50K would gain +$52 to +$58 in 90 days.)
+> Added 2026-12-03 · id `first-payout-min-50k-25k2`
+> Card: [[Decide first-payout-min-50k-25k2|open the card note]]
+
+> [!question] ATLAS first payout: wait until $1,600 profit (ask $500) instead of today's $1,350 (ask the $250 minimum)?
+> **Why:** ATLAS is at +$867 (room $984). Today the first payout is asked at $1,350 ($483 to go). Waiting for $1,600 ($733 to go) makes the first request bigger; the later ones are the same.
+> **Impact:** 6 months paid to you: $2,441 -> $2,528 Jul-Oct-like (+$87), $2,583 -> $2,731 Jan-Jun-like (+$147), $268 -> $281 2021-25-like (+$13). First payout within 2 weeks 40% -> 33% (Jul-Oct-like); median wait 14 -> 16 sessions; median first payout to you $495 -> $639.
+> Added 2026-12-07 · id `atlas-first-payout`
+> Card: [[Decide atlas-first-payout|open the card note]]
+
+> [!question] Are these your MFFU purchases since Oct 18? ATLAS Builder 25K Oct 26 $43; Zlarior 25K #2 Nov 18 $63; Rapid EOD 25K Nov 19 $97.20; Rapid EOD 25K #2 Dec 3 $97.20; and NO Rapid EOD 50K bought.
+> **Why:** Only the Builder 50K ($91.80, Oct 19) is in the expense log, so 'Spent' and 'Net' on Home count $91.80. The other four are drafted from STATE and the board; nothing is counted until you say yes.
+> **Impact:** On yes: Spent $91.80 -> $392.20 and Net real money -$91.80 -> -$392.20 (payouts so far $0). No live setting changes.
+> Added 2026-12-07 · id `confirm-purchases`
+> Card: [[Decide confirm-purchases|open the card note]]
 
 ## Yes
 

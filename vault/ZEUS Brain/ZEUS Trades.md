@@ -7,20 +7,26 @@ type: "hub"
 
 # ZEUS Trades
 
-> [!money] 632 trade notes
+> [!money] 638 trade notes
 > Every published trade (live, paper, backtest at the account's size) + the 2026 backtests of the loss anatomy. Losers carry reason codes (see the lessons).
 
 | Bot | Source | Trades | Won | PF | Net $ |
 |---|---|---|---|---|---|
-| [[Zlarior (LIT)]] | live | 2 | 0% | 0.00 | -$566 |
+| [[Zlarior (LIT)]] | live | 6 | 33% | 1.36 | +$360 |
 | [[Zlarior (LIT)]] | paper | 3 | 0% | 0.00 | -$1,538 |
 | [[Zlarior (LIT)]] | backtest | 120 | 56% | 4.19 | +$43,820 |
-| [[ATLAS]] | live | 3 | 33% | 6.36 | +$1,510 |
+| [[ATLAS]] | live | 5 | 60% | 9.96 | +$2,525 |
 | [[ATLAS]] | backtest | 175 | 55% | 2.96 | +$67,787 |
 | [[BLITZ (paper)]] | backtest | 329 | 55% | 1.58 | +$7,657 |
 
 ## Live and paper (newest first)
 
+- [[Trade 2026-12-03 0429 LIT long live 2|2026-12-03 04:29 LIT]] · live · STOP · -$213
+- [[Trade 2026-12-03 0429 LIT long live|2026-12-03 04:29 LIT]] · live · STOP · -$213
+- [[Trade 2026-12-02 0230 LIT long live 2|2026-12-02 02:30 LIT]] · live · TARGET · +$1,014
+- [[Trade 2026-12-02 0230 LIT long live|2026-12-02 02:30 LIT]] · live · TARGET · +$338
+- [[Trade 2026-12-02 0230 ATLAS long live 2|2026-12-02 02:30 ATLAS]] · live · TARGET · +$338
+- [[Trade 2026-12-02 0230 ATLAS long live|2026-12-02 02:30 ATLAS]] · live · TARGET · +$676
 - [[Trade 2026-11-18 0450 ATLAS short live|2026-11-18 04:50 ATLAS]] · live · STOP · -$113
 - [[Trade 2026-11-17 0820 ATLAS short live|2026-11-17 08:20 ATLAS]] · live · TARGET · +$1,792
 - [[Trade 2026-11-16 0616 LIT long live|2026-11-16 06:16 LIT]] · live · STOP · -$129
@@ -32,6 +38,6 @@ type: "hub"
 
 ## By week
 
-[[Week 2026-W49|2026-W49]] · [[Week 2026-W48|2026-W48]] · [[Week 2026-W47|2026-W47]] · [[Week 2026-W46|2026-W46]] · [[Week 2026-W45|2026-W45]] · [[Week 2026-W44|2026-W44]] · [[Week 2026-W43|2026-W43]] · [[Week 2026-W42|2026-W42]] · [[Week 2026-W41|2026-W41]] · [[Week 2026-W40|2026-W40]] · [[Week 2026-W39|2026-W39]] · [[Week 2026-W38|2026-W38]] · [[Week 2026-W37|2026-W37]] · [[Week 2026-W36|2026-W36]] · [[Week 2026-W35|2026-W35]] · [[Week 2026-W34|2026-W34]] · [[Week 2026-W33|2026-W33]] · [[Week 2026-W32|2026-W32]] · [[Week 2026-W31|2026-W31]] · [[Week 2026-W30|2026-W30]] · [[Week 2026-W29|2026-W29]] · [[Week 2026-W28|2026-W28]] · [[Week 2026-W27|2026-W27]] · [[Week 2026-W26|2026-W26]] · [[Week 2026-W25|2026-W25]] · [[Week 2026-W24|2026-W24]] · [[Week 2026-W23|2026-W23]] · [[Week 2026-W22|2026-W22]] · [[Week 2026-W21|2026-W21]] · [[Week 2026-W20|2026-W20]] · [[Week 2026-W19|2026-W19]] · [[Week 2026-W18|2026-W18]] · [[Week 2026-W17|2026-W17]] · [[Week 2026-W16|2026-W16]] · [[Week 2026-W15|2026-W15]] · [[Week 2026-W14|2026-W14]] · [[Week 2026-W13|2026-W13]] · [[Week 2026-W12|2026-W12]] · [[Week 2026-W11|2026-W11]] · [[Week 2026-W10|2026-W10]] · [[Week 2026-W09|2026-W09]] · [[Week 2026-W08|2026-W08]] · [[Week 2026-W07|2026-W07]] · [[Week 2026-W06|2026-W06]] · [[Week 2026-W05|2026-W05]] · [[Week 2026-W04|2026-W04]] · [[Week 2026-W03|2026-W03]] · [[Week 2026-W02|2026-W02]] · [[Week 2026-W01|2026-W01]]
+[[Week 2026-W50|2026-W50]] · [[Week 2026-W49|2026-W49]] · [[Week 2026-W48|2026-W48]] · [[Week 2026-W47|2026-W47]] · [[Week 2026-W46|2026-W46]] · [[Week 2026-W45|2026-W45]] · [[Week 2026-W44|2026-W44]] · [[Week 2026-W43|2026-W43]] · [[Week 2026-W42|2026-W42]] · [[Week 2026-W41|2026-W41]] · [[Week 2026-W40|2026-W40]] · [[Week 2026-W39|2026-W39]] · [[Week 2026-W38|2026-W38]] · [[Week 2026-W37|2026-W37]] · [[Week 2026-W36|2026-W36]] · [[Week 2026-W35|2026-W35]] · [[Week 2026-W34|2026-W34]] · [[Week 2026-W33|2026-W33]] · [[Week 2026-W32|2026-W32]] · [[Week 2026-W31|2026-W31]] · [[Week 2026-W30|2026-W30]] · [[Week 2026-W29|2026-W29]] · [[Week 2026-W28|2026-W28]] · [[Week 2026-W27|2026-W27]] · [[Week 2026-W26|2026-W26]] · [[Week 2026-W25|2026-W25]] · [[Week 2026-W24|2026-W24]] · [[Week 2026-W23|2026-W23]] · [[Week 2026-W22|2026-W22]] · [[Week 2026-W21|2026-W21]] · [[Week 2026-W20|2026-W20]] · [[Week 2026-W19|2026-W19]] · [[Week 2026-W18|2026-W18]] · [[Week 2026-W17|2026-W17]] · [[Week 2026-W16|2026-W16]] · [[Week 2026-W15|2026-W15]] · [[Week 2026-W14|2026-W14]] · [[Week 2026-W13|2026-W13]] · [[Week 2026-W12|2026-W12]] · [[Week 2026-W11|2026-W11]] · [[Week 2026-W10|2026-W10]] · [[Week 2026-W09|2026-W09]] · [[Week 2026-W08|2026-W08]] · [[Week 2026-W07|2026-W07]] · [[Week 2026-W06|2026-W06]] · [[Week 2026-W05|2026-W05]] · [[Week 2026-W04|2026-W04]] · [[Week 2026-W03|2026-W03]] · [[Week 2026-W02|2026-W02]] · [[Week 2026-W01|2026-W01]]
 
 Back to [[ZEUS Home]]

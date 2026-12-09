@@ -26,7 +26,7 @@ stage: "eval"
 
 ## Plan
 
-- **bots**: Zlarior only (eval). Once funded: Zlarior + ATLAS + BLITZ (if you say yes)
+- **bots**: Zlarior only (eval). Once funded: Zlarior + ATLAS
 - **payout**: funded ~Dec 28, 1st payout ~Feb 16 (~$1,600 to you; 9 in 10 runs not before Dec 31, and more than 1 in 10 get none by mid-May) - payday plan 2026-11-23, middle case
 - **usd_month**: $1,200
 - **cost**: paid
@@ -56,6 +56,7 @@ _no events yet_
 | [[Month 2026-10\|2026-10]] | live | 1 | -$437 |
 | [[Month 2026-10\|2026-10]] | paper | 3 | -$1,538 |
 | [[Month 2026-11\|2026-11]] | live | 1 | -$129 |
+| [[Month 2026-12\|2026-12]] | live | 4 | +$927 |
 
 _backtest = the bot's rules replayed on futures data (costs in); paper / live = what the bot really did._
 

@@ -7,12 +7,13 @@ type: "hub"
 
 # ZEUS Weeks
 
-> [!abstract] 49 weekly reviews
+> [!abstract] 50 weekly reviews
 > Each week: every bot's trades and $, best and worst trade, the losses' reasons, the news, the research and the decisions.
 
 | Week | Trades | Net $ | Live + paper | Live + paper $ |
 |---|---|---|---|---|
-| [[Week 2026-W49\|2026-W49]] | 0 | $0 | 0 | $0 |
+| [[Week 2026-W50\|2026-W50]] | 0 | $0 | 0 | $0 |
+| [[Week 2026-W49\|2026-W49]] | 6 | +$1,941 | 6 | +$1,941 |
 | [[Week 2026-W48\|2026-W48]] | 0 | $0 | 0 | $0 |
 | [[Week 2026-W47\|2026-W47]] | 3 | +$1,550 | 3 | +$1,550 |
 | [[Week 2026-W46\|2026-W46]] | 0 | $0 | 0 | $0 |

@@ -137,6 +137,7 @@ type: "kalshi"
 
 | Date | Write-up | Verdict |
 |---|---|---|
+| 2026-12-07 | [[kalshi-k8-conditions-2026-12-07\|K8 on its most profitable conditions]] | research |
 | 2026-11-21 | [[kalshi-k8-live-2026-11-21\|K8 goes live Monday]] | research |
 | 2026-11-20 | [[kalshi-k8-monday-2026-11-20\|Kalshi K8 for a $55 account, ready by Monday 6 PM]] | research |
 | 2026-11-19 | [[kalshi-red-team-K8-2026-11-19\|Kalshi red team on K8]] | research |

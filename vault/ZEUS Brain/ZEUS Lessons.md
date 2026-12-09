@@ -17,7 +17,7 @@ Every losing trade gets ONE main cause and the checklist flags; each lesson note
 |---|---|---|---|
 | [[Lesson never worked\|never]] | 1319 | 184 | -$38,515 |
 | [[Lesson worked then turned\|turned]] | 624 | 82 | -$20,656 |
-| [[Lesson shaken out\|wick]] | 186 | 16 | -$3,531 |
+| [[Lesson shaken out\|wick]] | 186 | 18 | -$3,956 |
 | [[Lesson news hit\|news]] | 16 | 3 | -$1,143 |
 | [[Lesson not yet classified\|unclassified]] | 0 | 0 | $0 |
 | [[Lesson against both trends\|against_htf]] | 561 | 76 | -$15,118 |
@@ -71,8 +71,23 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-148 entries from docs/TESTED_AND_REJECTED.md, newest first.
+165 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-08 Money management V1 equity-curve gate ...**
+- **2026-12-08 Money management V2 3 losses in a row -> half risk until a win ...**
+- **2026-12-08 Money management V3 day profit lock**
+- **2026-12-08 Money management V4 target-reach size on the eval**
+- **2026-12-08 Money management V5 cross-bot heat cap on one 50K** · [[ATLAS]]
+- **2026-12-08 Money management V6 funded half risk from the payout line until the ...**
+- **2026-12-08 Atomic Edge round 2** · [[Zlarior (LIT)]]
+- **2026-12-07 Atomic Edge round 1, LIT taken apart** · [[Zlarior (LIT)]]
+- **2026-12-07 ORB grid + ATLAS member angles ...** · [[ATLAS]]
+- **2026-12-07 Quant hunt, 66 textbook ideas in 8 lanes, all REJECTED ...**
+- **2026-12-07 Order flow as a LIT/ATLAS filter ...** · [[Zlarior (LIT)]], [[ATLAS]]
+- **2026-12-07 Factory batch weird-2026-12-07**
+- **2026-12-07 Factory batch weird-2026-12-07: wide_overnight_mid_revert ...**
+- **2026-12-07 Drive-T honest re-pick ...**
+- **2026-12-07 15-minute drive**
 - **2026-12-02 intermarket / regime brain ...**
 - **2026-12-02 Context edge** · [[Zlarior (LIT)]]
 - **2026-12-02 Context edge** · [[Zlarior (LIT)]]
@@ -202,6 +217,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 - **Smart entries** · [[lit-smart-entries-2026-11-17|LIT smart entries]]
 - **Regime sizing** · [[Zlarior (LIT)]] · [[lit-regime-sizing-2026-11-17|LIT regime sizing]]
 - **Learn loop first night** · [[Zlarior (LIT)]], [[ATLAS]]
+- **Kalshi K8 most profitable conditions** · [[Kalshi K8]] · [[kalshi-k8-conditions-2026-12-07|K8 on its most profitable conditions]]
 - ****Kalshi K8 better edge** · [[Kalshi K8]] · [[kalshi-k8-monday-2026-11-20|Kalshi K8 for a $55 account, ready by Monday 6 PM]]
 - **edge2** · [[ATLAS]] · [[edge2-2026-11-21|edge2]]
 - **Holidays / roll / FOMC windows** · [[Zlarior (LIT)]], [[ATLAS]] · [[holidays-2026-11-21|Thanksgiving week, roll weeks, Dec 15]]
@@ -221,6 +237,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 - **2026-11-28 bias as a filter** · [[Zlarior (LIT)]], [[ATLAS]], [[BLITZ (paper)]]
 - **2026-11-28 ATLAS NY pre-market / London** · [[ATLAS]]
 - **2026-11-30 Fleet sizing / timing levers**
+- **2026-12-03 Small-room Builder 25K eval**
 
 ## Rejected in the write-ups
 

@@ -65,6 +65,7 @@ _From research/anatomy/explain.json (costs in)._
 | [[Month 2026-10\|2026-10]] | live | 1 | -$437 |
 | [[Month 2026-10\|2026-10]] | paper | 3 | -$1,538 |
 | [[Month 2026-11\|2026-11]] | live | 1 | -$129 |
+| [[Month 2026-12\|2026-12]] | live | 4 | +$927 |
 
 _backtest = the bot's rules replayed on futures data (costs in); paper / live = what the bot really did._
 
@@ -80,6 +81,15 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 - Known at the entry, nothing separates losers from winners better than chance: 18 of 86 fact buckets were worse (or better) in all three periods, vs 15.4 on average with the results shuffled (p 0.274).
 
 ## Tested and rejected
+
+> [!failure]- 2026-12-08 Atomic Edge round 2
+> 2026-12-08 Atomic Edge round 2 (`research/atomic/ROUND2.md`; `python -X utf8 research/atomic/nemesis.py` then `round2.py`; 553 configurations / 22 tests, BH within the round and across both rounds; NQ 5m + LIT 1m to 2026-12-03, Jan-Jun pick, Jul-Dec check): regime gates for LIT / ATLAS (volatility tercile, 20-day trend tercile, 2-state HMM fitted on Jan-Jun 2026 only) 0 of 6 VALIDATED (LIT's high- vs low-vol effect flips sign 2021-25 +$134 vs 2026 -$455..-$530 a trade; ATLAS +$50 / +$291 / +$217 on high-vol days but Jan-Jun has only 8 low-vol ATLAS trades); ORACLE logistic P(target before stop) for LIT setups (<=5 of 9 entry features, picked on Jan-Jun): worse than the base rate on Jul-Dec ...
+
+> [!failure]- 2026-12-07 Atomic Edge round 1, LIT taken apart
+> 2026-12-07 Atomic Edge round 1, LIT taken apart (`research/atomic/RESULTS.md`, `python -X utf8 research/atomic/experiments.py`, pre-registered PREREG in experiments.py, 204 configurations / 159 tests, BH; NQ 5m 2021-10..2026-12-03, Jan-Jun pick, Jul-Dec 3 check): 0 of 18 pieces VALIDATED. REJECTED: (B) wait for a 0.8 ATR displacement candle after a sweep-reclaim before entering: +0.00 / -0.01 R per sweep Jan-Jun / Jul-Dec (+0.04 2021-25): skipping the sweeps that die first (+0.30-0.36 R) is paid back by entering 37-40 pts later (-0.20-0.30 R), 35-45% fewer trades; (C) LIT skip conditions (VIX band, ATR percentile, weekday, Tier-1 news day, time of day) on LIT's own 80 Jan-Jun trades: none ...
+
+> [!failure]- 2026-12-07 Order flow as a LIT/ATLAS filter ...
+> 2026-12-07 Order flow as a LIT/ATLAS filter (research/handoff/2026-12-07/of2/REPORT.md, 44 sessions): REJECTED again; LIT wins when flow is AGAINST it (+2.19R vs -0.29R), filters cost $3.7-8.8k live. 7 textbook OF strategies: 4 dead, 3 pre-registered for the PC 319-day test (DF, LF, HC vs HP).
 
 > [!failure]- 2026-12-02 Context edge
 > 2026-12-02 Context edge (`research/edge-context-2026-12-02/`, pre-registered DESIGN.md b90f6db2, 12 rules, Holm 1.0 all; $/mo Jan-Jun / Jul-Nov / 2021-25; LIT live $5,456 / $1,698 / -$85, 50K 2-wk pass 42.9 / 33.0%): L-Q1 skip walk-forward P(win) bottom 25% (12 pre-trade facts, logistic) $5,297 / $1,614 / -$127, 1.65 trades/wk H2. NO.

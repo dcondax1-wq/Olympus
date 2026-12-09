@@ -1,12 +1,12 @@
 ---
 tags:
   - zeus/apps
-  - door/data-city
+  - door/cities-research
 type: "apps"
-door: "Data City"
+door: "Cities & Research"
 ---
 
-# Data City
+# Cities & Research
 
 | App | Group | What it is | Data | Test |
 |---|---|---|---|---|

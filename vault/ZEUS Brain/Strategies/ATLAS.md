@@ -47,6 +47,7 @@ _From research/anatomy/explain.json (costs in)._
 | [[Month 2026-09\|2026-09]] | backtest | 17 | -$219 |
 | [[Month 2026-10\|2026-10]] | backtest | 10 | +$5,233 |
 | [[Month 2026-11\|2026-11]] | live | 3 | +$1,510 |
+| [[Month 2026-12\|2026-12]] | live | 2 | +$1,014 |
 
 _backtest = the bot's rules replayed on futures data (costs in); paper / live = what the bot really did._
 
@@ -62,6 +63,15 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 - Known at the entry, nothing separates losers from winners better than chance: 12 of 90 fact buckets were worse (or better) in all three periods, vs 15.7 on average with the results shuffled (p 0.781).
 
 ## Tested and rejected
+
+> [!failure]- 2026-12-08 Money management V5 cross-bot heat cap on one 50K
+> 2026-12-08 Money management V5 cross-bot heat cap on one 50K (second bot's entry at half risk while the other is in a trade) (`research/smartmm-2026-12-08/RESULT.md`, pre-registered DESIGN.md 410c04c, 16 cells Holm, 12-07 golden trades + kit mc.py paths, pass % Jan-Jun / Jul-Oct / 2021-25): 94.6 / 89.3 / 23.2 vs 93.6 / 90.0 / 24.4, base-size -$718 / -$538 a month, funded Jul-Oct -$46 a month. Holm 1.0. NO: the bots barely correlate, halving overlaps cuts winners.
+
+> [!failure]- 2026-12-07 ORB grid + ATLAS member angles ...
+> 2026-12-07 ORB grid + ATLAS member angles (research/handoff/2026-12-07/orbres/, pre-registered DESIGN.md 1fce2ebe0, 62 variants, Jan-Jun pick): ORB 47 (OR 5/15/30 x stop-order / 5m close / retest x window 10:30/11:30; stops other side / mid / breakout bar x 1-3R, 1-2x OR, hold, 5m-swing trail; confirmations ES agrees, RVOL 1.5x, gap agrees, prior-day trend, VIX 15-30). Pick OR15 5m-close-outside by 10:30, stop other side, 1.5R, + gap agrees: PF 1.82 / 0.60 / 1.16, $1,100 / -$497 / $283 a month ($500 risk; Jan-Jun / Jul-Nov / 2021-25), 2025 loses, placebo p 0.06, DSR 0.32. Base without confirmation +$859 / -$999 / +$557 (every 2021-25 year +, every target loses Jul-Nov 2026). Stop-order ...
+
+> [!failure]- 2026-12-07 Order flow as a LIT/ATLAS filter ...
+> 2026-12-07 Order flow as a LIT/ATLAS filter (research/handoff/2026-12-07/of2/REPORT.md, 44 sessions): REJECTED again; LIT wins when flow is AGAINST it (+2.19R vs -0.29R), filters cost $3.7-8.8k live. 7 textbook OF strategies: 4 dead, 3 pre-registered for the PC 319-day test (DF, LF, HC vs HP).
 
 > [!failure]- 2026-12-02 Context edge
 > 2026-12-02 Context edge (`research/edge-context-2026-12-02/`, pre-registered DESIGN.md b90f6db2, 12 rules, Holm 1.0 all; $/mo Jan-Jun / Jul-Nov / 2021-25; ATLAS all 3 at $500 live $7,705 / $3,234 / -$1,514, 25K 2-wk 57.1 / 41.0%): A-Q1 skip P(win) bottom 25% $5,151 / $3,165 / -$1,175 (25K fail+stuck 2021-25 27.8 -> 16.6%, but 2-wk pass 42.9 / 34.0%). NO.
