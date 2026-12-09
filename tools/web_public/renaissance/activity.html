@@ -1,0 +1,90 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<title>Activity · Olympus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="obsidian.css">
+<link rel="stylesheet" href="ob2.css">
+</head>
+<!-- ACTIVITY CENTER (PROJECT ASCEND 2026-12-09): one feed of meaningful events from the feeds the site already publishes (actcore.js lists
+     them). Technical logs stay in diagnostics (nq/pchealth.html). Filters: department, importance, date, status (remembered on this phone). -->
+<body class="t-obsidian ob2" data-page="activity">
+<main class="page">
+  <header class="hq-top">
+    <a class="brand" href="home.html" aria-label="Back to Olympus HQ">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#f1c14b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <span class="wordmark silver">OLYMPUS</span>
+    </a>
+    <a class="btn-ghost" href="../nq/pchealth.html">Diagnostics</a>
+  </header>
+  <section class="stack" style="gap:6px">
+    <h1 class="t-display">Activity</h1>
+    <p class="t-body muted" style="margin:0" id="aLead">Loading the feeds…</p>
+  </section>
+  <section class="stack" style="gap:10px" aria-label="Filters">
+    <div class="fgroup"><span class="t-over">Department</span><div class="fl" data-f="dept" role="group" aria-label="Department"></div></div>
+    <div class="fgroup"><span class="t-over">Importance</span><div class="fl" data-f="imp" role="group" aria-label="Importance"></div></div>
+    <div class="fgroup"><span class="t-over">When</span><div class="fl" data-f="when" role="group" aria-label="When"></div></div>
+    <div class="fgroup"><span class="t-over">Status</span><div class="fl" data-f="status" role="group" aria-label="Status"></div></div>
+  </section>
+  <p class="t-small muted" id="aCount" role="status" aria-live="polite" style="margin:0"></p>
+  <div class="stack" id="aFeed" style="gap:16px"></div>
+  <p class="t-cap muted" style="margin:0">From the PC's live trades (MFFU sim / eval accounts, not cash), the money file, the Decide cards, the research hub, Claude's watch and the bot's calendar.</p>
+</main>
+<nav class="tabbar" aria-label="Departments">
+  <ul>
+    <li><a href="home.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5h13V9"/><path d="M10 19.5v-5h4v5"/></svg><span>Home</span><i class="dot"></i></a></li>
+    <li><a href="trading.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5v3M7 15.5v5"/><rect x="5" y="6.5" width="4" height="9" rx="1"/><path d="M17 3.5v5M17 15.5v5"/><rect x="15" y="8.5" width="4" height="7" rx="1"/></svg><span>Trading</span><i class="dot"></i></a></li>
+    <li><a href="planner.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5l2 2 4-4"/></svg><span>Planner</span><i class="dot"></i></a></li>
+    <li><a href="agency.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="17" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3.5 12.5h17"/></svg><span>Agency</span><i class="dot"></i></a></li>
+    <li><a href="more.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/></svg><span>JARVIS</span><i class="dot"></i></a></li>
+  </ul>
+</nav>
+<script src="names.js"></script>
+<script type="module" src="ren-live.js"></script>
+<script type="module">
+import * as A from './actcore.js?v=1';
+import { el, row } from './ob2ui.js?v=1';
+const $ = (id) => document.getElementById(id), KEY = 'ren.activity.filter';
+const OPTS = { dept: [['all', 'All'], ...Object.entries(A.DEPTS)], imp: [['all', 'All'], ['normal', 'Normal and up'], ['high', 'High only']],
+  when: [['30d', '30 days'], ['7d', '7 days'], ['today', 'Today'], ['all', 'All time']], status: [['all', 'All'], ...Object.entries(A.STATUS)] };
+let F = { dept: 'all', imp: 'normal', when: '30d', status: 'all' };
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') for (const k in F) if (OPTS[k].some((o) => o[0] === s[k])) F[k] = s[k]; } catch (e) { /* private mode */ }
+let M = null, SRC = null;
+document.querySelectorAll('[data-f]').forEach((box) => {
+  const k = box.dataset.f;
+  OPTS[k].forEach(([v, t]) => { const b = el('button', '', t); b.type = 'button'; b.dataset.v = v; b.setAttribute('aria-pressed', String(F[k] === v));
+    b.addEventListener('click', () => { F[k] = v; try { localStorage.setItem(KEY, JSON.stringify(F)); } catch (e) {} box.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.v === v))); draw(); }); box.appendChild(b); });
+});
+const dayLabel = (t, now) => { const f = (x) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(x * 1000)); const d = f(t), td = f(now), yd = f(now - 86400);
+  return d === td ? 'Today' : d === yd ? 'Yesterday' : new Date(t * 1000).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/New_York' }); };
+function draw() {
+  const now = Date.now() / 1000, all = A.build(SRC || {}, M || {}, now), shown = A.filter(all, F, now);
+  $('aLead').textContent = SRC || M ? `${all.length} events from the published feeds. Trades are on MFFU sim / eval accounts: not cash.` : 'Loading the feeds…';
+  $('aCount').textContent = `${shown.length} shown`;
+  const feed = $('aFeed'); feed.textContent = '';
+  const up = shown.filter((x) => x.status === 'upcoming').sort((a, b) => a.t - b.t), past = shown.filter((x) => x.status !== 'upcoming');
+  const groups = []; if (up.length) groups.push(['Coming up', up]);
+  for (const x of past) { const l = dayLabel(x.t, now), g = groups[groups.length - 1]; if (g && g[0] === l) g[1].push(x); else groups.push([l, [x]]); }
+  if (!groups.length) { const p = el('p', 'card empty2', F.dept === 'mercury' ? 'No Mercury activity yet: no real leads, clients or revenue are recorded in Olympus.' : 'Nothing matches these filters.'); feed.appendChild(p); return; }
+  for (const [label, items] of groups.slice(0, 40)) {
+    const s = el('section', 'stack'); s.style.gap = '6px'; s.appendChild(el('h2', 't-over muted', label));
+    const c = el('div', 'card rows');
+    items.slice(0, 60).forEach((x) => c.appendChild(row({ dept: x.dept, status: x.status, title: x.title, sub: `${A.when(x.t, now)} · ${A.DEPTS[x.dept]} · ${A.STATUS[x.status]}${x.imp >= 3 ? ' · high' : ''}${x.sub ? ' · ' + x.sub : ''}`, right: x.kind === 'trade' && x.usd != null ? (x.usd > 0 ? '+' : '−') + '$' + Math.round(Math.abs(x.usd)).toLocaleString('en-US') : '', href: x.href })));
+    s.appendChild(c); feed.appendChild(s);
+  }
+}
+addEventListener('ren:data', (e) => { M = e.detail; draw(); });
+if (window.REN && window.REN.last && window.REN.last.m) M = window.REN.last.m;
+A.load().then((s) => { SRC = s; draw(); });
+draw();
+</script>
+</body>
+</html>
