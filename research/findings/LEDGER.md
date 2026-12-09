@@ -127,3 +127,8 @@ WATCH (not actionable yet), REFUTED (checked, not real). Already-known ideas: re
 - No new trades since 09:31 ET; all flat. Day -$1,094 unchanged. 4th night/day bar-feed blip (11:37 ET) cleared by 11:45; flat each time. Watch push cap (12/day) reached at 11:46 ET: the cleared warn stays on the site until tomorrow's first push.
 - trading/trades.json stale (live rows stop Dec 3): trading_export --fetch says the olympus 'data' branch does not exist, the PC's data push road is off until the owner's one-time GitHub sign-in (already on his list). The page adds the newest PC trades at run time from ntfy, so today's trades still show. Not a new item.
 - Idea (research only, strategy-test protocol + owner yes): ATLAS no entries in the first 5 minutes of RTH (09:30-09:35). Today's MACD short at 09:30 was stopped within a minute in a 178-pt opening spike. Not in TESTED_AND_REJECTED (V1 covered 08:25-09:30 release hour only). Test on 2026 halves + 2021-25, report trades cut, $/mo, 25K pass speed.
+
+## 2026-12-09 15:35 ET finder round (light)
+- No trades since 09:31 ET (FOMC 14:00 passed flat). Day -$1,094 unchanged across the 5 live accounts; all flat, PC fresh, no owner notes.
+- Rapid EOD 50K (#3) slot (owner 12-07: not bought) moved $50,000 -> $49,844.60: the 09:30 ATLAS MACD short (-$155.40) also filled on that slot. Not bought = NinjaTrader Sim / practice money; asked the owner to confirm. If he did buy it, it is a live eval and must show on the board as one.
+- Open from earlier rounds: live_board 'done_today' display (after-hours), ATLAS 09:30-09:35 skip test, per-signal fleet cap test, trades export waits on the data road.
