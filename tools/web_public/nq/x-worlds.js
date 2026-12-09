@@ -7,7 +7,7 @@
   if (W.ready) return;
   var me = document.currentScript && document.currentScript.src;
   if (!me) { var s = document.querySelector('script[src*="x-worlds.js"]'); me = s ? s.src : location.href; }
-  W.ready = import(new URL('./x-worlds-m.js?v=14', me).href).catch(function (e) { try { console.warn('worlds: module did not load', e && e.message); } catch (_) {} return null; });
+  W.ready = import(new URL('./x-worlds-m.js?v=15', me).href).catch(function (e) { try { console.warn('worlds: module did not load', e && e.message); } catch (_) {} return null; });
   W.mount = function (el, ctx) {
     var real = null, dead = false;
     W.ready.then(function (M) {

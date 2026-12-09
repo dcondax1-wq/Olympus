@@ -7,7 +7,7 @@
 // 3D through the ONE shared engine (NQX.gl.view, lane gl); no WebGL / low power / reduced motion -> an SVG poster of the same orbits.
 // Privacy: lane names only (no ids, no last digits, no person), BLITZ / acctc / acctrb never enter. Text only via textContent. Sends nothing.
 // API: window.NQX.worlds.mount(el, ctx) -> { refresh(), model(), destroy() }; ctx = { base?, demo?, feed? } (as NQX.accounts.mount).
-import * as LAND from './x-worlds-landm.js?v=6';
+import * as LAND from './x-worlds-landm.js?v=7';
 
 const NS = (window.NQX = window.NQX || {});
 const HIDE = /blitz|acctc|acctrb/i;

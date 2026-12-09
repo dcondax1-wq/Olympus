@@ -30,7 +30,7 @@
     function go() { if (done || !(window.NQX && window.NQX.chart) || document.readyState !== 'complete') return; done = true; window.NQX.chart.mount(document.getElementById('xchart'), { base: './', demo: demo }); }
     window.addEventListener('nqx-chart-ready', go); window.addEventListener('load', go);   // after design v6 (deferred) so the chart sits in its glass card
     if (demo) { var s = document.createElement('script'); s.src = 'x-chart-demo.js?v=2'; s.onload = add; document.head.appendChild(s); } else add();
-    function add() { var m = document.createElement('script'); m.type = 'module'; m.src = 'x-chart.js?v=1'; document.head.appendChild(m); }
+    function add() { var m = document.createElement('script'); m.type = 'module'; m.src = 'x-chart.js?v=4'; document.head.appendChild(m); }
   })();
 </script>
 </body>

@@ -167,7 +167,7 @@
       return;
     }
     slot.hidden = false; slot.setAttribute('data-nqx-on', '1');
-    if (lane === 'journal' && !demo) addJs(base + 'x-frame-feeds.js?v=2', true).then(null, function () { /* the uploads stay */ });
+    if (lane === 'journal' && !demo) addJs(base + 'x-frame-feeds.js?v=3', true).then(null, function () { /* the uploads stay */ });
     var more = panel('more'), anchor = d.getElementById('moreCard');
     String(slot.getAttribute('data-replaces') || '').split(/\s+/).forEach(function (id) {
       var o = id && d.getElementById(id); if (!o || !more || o.closest('[data-nqf-panel="more"]')) return;

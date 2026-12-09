@@ -23,14 +23,14 @@
 <p class="lab">LAB · lane journal · <a href="?demo=1" style="color:#f1c14b">demo</a> · <a href="?" style="color:#f1c14b">real</a></p>
 <div id="journal"></div>
 <script type="module">
-  import './x-journal.js?v=4';   // x-design.* (lane design, branch dash-design) is optional: without it the module keeps its own look
+  import './x-journal.js?v=5';   // x-design.* (lane design, branch dash-design) is optional: without it the module keeps its own look
   const demo = /[?&]demo=1\b/.test(location.search);
   const boot = (feed) => window.NQX.journal.mount(document.getElementById('journal'), { feed, base: new URL('./', location.href).href, demo, title: true });
   boot(null);   // never blank: the uploads first, then again with the PC feed when it answers
   // the page's own data path (what the frame lane passes): the PC status post + the chart posts (the bot's fills + recent 5-min bars)
   async function chartPosts(lite) {
     try {
-      const B = await import('./nqbars.js?v=b2'), C = await import('./replaycore.js?v=1');
+      const B = await import('./nqbars.js?v=b4'), C = await import('./replaycore.js?v=1');
       const feed = await (await fetch('../status_feed.json', { cache: 'no-cache' })).json(), posts = [];
       for (const u of B.feedUrls(feed)) {
         const r = await fetch(u, { cache: 'no-cache' }).catch(() => null); if (!r || !r.ok) continue;

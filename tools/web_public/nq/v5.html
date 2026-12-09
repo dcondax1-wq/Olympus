@@ -52,7 +52,7 @@
   play: function () { if (!stub.go) { stub.go = 1; try { delete w.OLYMPUS_SFX; } catch (e) { w.OLYMPUS_SFX = undefined; } var s = document.createElement('script'); s.id = 'olySfxJs'; s.async = true; s.src = '../olympus/sfx.js?v=s4'; document.head.appendChild(s); } return false; } };
   w.OLYMPUS_SFX = stub; })();</script>
 <script defer src="../pc_feed.js?v=n12"></script><script defer src="nqfeed.js?v=2"></script><!-- v6: no share button (the old hero is retired) --><script defer src="../business/payoutcoach.js?v=4"></script><!-- night-feedsB: the PC's status post reader and the payout coach, before the kit (a missing file never trips its "could not load") -->
-<script src="../olympus/olympus.js?v=o31" data-app="nq"></script>
+<script src="../olympus/olympus.js?v=o34" data-app="nq"></script>
 <!-- v6: no app intro on the deck (13 KB gz on the first screen) -->
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#c8a24a'); r.setProperty('--oly-accent-rgb', '241, 193, 75'); })();</script>
 <link rel="stylesheet" href="nq.css?v=a12">
@@ -147,8 +147,8 @@ html.nqx-film-on, html.nqx-film-on body { overscroll-behavior: none; }
     </section>
   </div>
   <div class="nqf-panel" id="nqf-trade" data-nqf-panel="trade" role="tabpanel" aria-label="Trade" hidden>
-    <section class="nqx-slot" id="nqx-cockpit" data-nqx="cockpit" data-src="x-cockpit.js?v=9" data-css="x-cockpit.css?v=8" data-module data-h="360" aria-label="Cockpit: the open trade" hidden></section>
-    <section class="nqx-slot" id="nqx-chart" data-nqx="chart" data-src="x-chart.js?v=3" data-css="x-chart.css?v=3" data-module data-h="626" data-h-wide="786" data-replaces="chartCard" aria-label="Chart" hidden></section>
+    <section class="nqx-slot" id="nqx-cockpit" data-nqx="cockpit" data-src="x-cockpit.js?v=10" data-css="x-cockpit.css?v=8" data-module data-h="360" aria-label="Cockpit: the open trade" hidden></section>
+    <section class="nqx-slot" id="nqx-chart" data-nqx="chart" data-src="x-chart.js?v=4" data-css="x-chart.css?v=3" data-module data-h="626" data-h-wide="786" data-replaces="chartCard" aria-label="Chart" hidden></section>
     <!-- day-poseidon 2026-11-27: the live chart sits right under the hero (owner's #1 ask). Was: the live chart (owner 2026-11-18, nqchart.js + nqbars.js): the PC's NinjaTrader 5-minute bars w ... -->
     <section class="ag-card card" id="chartCard" aria-labelledby="chartH">
       <div class="row"><h2 id="chartH">Live chart</h2><span class="ctools"><button type="button" class="btn ctog" id="chart3dBtn" aria-pressed="false" hidden>3D</button><span class="pill" id="chartPill">Loading</span></span></div>
@@ -202,8 +202,8 @@ html.nqx-film-on, html.nqx-film-on body { overscroll-behavior: none; }
     </details>
   </div>
   <div class="nqf-panel" id="nqf-worlds" data-nqf-panel="worlds" role="tabpanel" aria-label="Worlds" hidden>
-    <section class="nqx-slot" id="nqx-city" data-nqx="city" data-src="x-city.js?v=3" data-css="x-city.css?v=3" data-h="860" aria-label="NQ City: the session as a 3D city" hidden></section>
-    <section class="nqx-slot" id="nqx-worlds" data-nqx="worlds" data-src="x-worlds.js?v=4" data-css="x-worlds.css?v=7" data-module data-h="540" aria-label="Worlds: the accounts as planets" hidden></section>
+    <section class="nqx-slot" id="nqx-city" data-nqx="city" data-src="x-city.js?v=4" data-css="x-city.css?v=3" data-h="860" aria-label="NQ City: the session as a 3D city" hidden></section>
+    <section class="nqx-slot" id="nqx-worlds" data-nqx="worlds" data-src="x-worlds.js?v=5" data-css="x-worlds.css?v=7" data-module data-h="540" aria-label="Worlds: the accounts as planets" hidden></section>
   </div>
   <div class="nqf-panel" id="nqf-brain" data-nqf-panel="brain" role="tabpanel" aria-label="Brain" hidden>
     <section class="nqx-slot" id="nqx-brain" data-nqx="brain" data-src="x-brain.js?v=4" data-css="x-brain.css?v=4" data-module data-h="1165" data-replaces="thinkCard" aria-label="Brain: what the bots see and think" hidden></section>
@@ -224,7 +224,7 @@ html.nqx-film-on, html.nqx-film-on body { overscroll-behavior: none; }
     <section class="nqx-slot" id="nqx-ports" data-nqx="ports" data-src="x-ports.js?v=4" data-css="x-ports.css?v=4" data-module data-h="1735" aria-label="Data Ports: every feed and its age" hidden></section>
   </div>
   <div class="nqf-panel" id="nqf-journal" data-nqf-panel="journal" role="tabpanel" aria-label="Journal" hidden>
-    <section class="nqx-slot" id="nqx-journal" data-nqx="journal" data-src="x-journal.js?v=4" data-css="x-journal.css?v=3" data-module data-h="6135" data-replaces="tradesCard pastCard" aria-label="Journal: replay and trade journal" hidden></section>
+    <section class="nqx-slot" id="nqx-journal" data-nqx="journal" data-src="x-journal.js?v=5" data-css="x-journal.css?v=3" data-module data-h="6135" data-replaces="tradesCard pastCard" aria-label="Journal: replay and trade journal" hidden></section>
     <!-- round 3 (Chronos merged here): replay a past day; its trade file (~0.5 MB) loads only when this card comes into view -->
     <section class="ag-card card dk-lazy" id="pastCard" aria-labelledby="pastH">
       <h2 id="pastH">Replay a past day</h2>
@@ -280,7 +280,7 @@ html.nqx-film-on, html.nqx-film-on body { overscroll-behavior: none; }
          brainnow.js + marketcore.js: GETs nq/hubs/*.json, price from NQ_FEED, high / low from the chart's bars; textContent only; nothing trades. -->
     <section class="bn" id="brainNow" data-link="1" aria-label="Market Brain now: what the forecast says against what NQ has done so far" hidden></section>
     <script>addEventListener('load', function () { setTimeout(function () { var a = document.createElement('script'); a.src = 'marketcore.js?v=2';
-    a.onload = function () { var b = document.createElement('script'); b.src = 'brainnow.js?v=1'; document.body.appendChild(b); }; document.body.appendChild(a);   /* v6: no Today card (Command has the day) */
+    a.onload = function () { var b = document.createElement('script'); b.src = 'brainnow.js?v=3'; document.body.appendChild(b); }; document.body.appendChild(a);   /* v6: no Today card (Command has the day) */
     }, 300); });</script><!-- after load: off the eager-JS budget (f2-command: + todaycore / todaycard) -->
     <p id="status" class="note" role="status" aria-live="polite">Loading...</p>
     <p id="src" class="note" data-truth="source"></p>
@@ -413,11 +413,11 @@ html.nqx-film-on, html.nqx-film-on body { overscroll-behavior: none; }
 <script src="../olympus/agora-ui.js?v=19" defer></script>
 <script src="../olympus/gate-nav.js?v=g21" defer></script>
 <link rel="stylesheet" href="brainnow.css?v=1">
-<script type="module" src="nq.js?v=r54"></script>
+<script type="module" src="nq.js?v=r55"></script>
 </template>
 <script type="module" src="nqchartfeed.js?v=m3d2"></script>
 <!-- v6: the old land / bots 3D loaders are gone (ONE WebGL context on the page: x-gl's); those cards keep their 2D pictures -->
 <!-- v6: the Pillars 3D strip (three.js + Cinzel on the Perf tab) is retired on the deck: Perf's lane is the performance view -->
-<script src="nqnav.js?v=9" defer></script><script src="x-frame.js?v=80" defer></script><script src="x-frame-cmd.js?v=80" defer></script>
+<script src="nqnav.js?v=9" defer></script><script src="x-frame.js?v=81" defer></script><script src="x-frame-cmd.js?v=81" defer></script>
 </body>
 </html>

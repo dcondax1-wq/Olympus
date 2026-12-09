@@ -10,8 +10,8 @@
 // Data: x-worlds-landm.js city() (the live bars post, else the dated futures file) + x-worlds-m.js accountsPlanets() (accounts snapshot).
 // 3D: the ONE shared engine (NQX.gl.view); 3D off -> a 2D poster of the same skyline. Text via textContent only. Sends nothing.
 // API: window.NQX.city.mount(el, ctx = { base?, demo? }) -> { refresh(), model(), destroy() }
-import * as LAND from './x-worlds-landm.js?v=6';
-import * as WM from './x-worlds-m.js?v=14';
+import * as LAND from './x-worlds-landm.js?v=7';
+import * as WM from './x-worlds-m.js?v=15';
 
 const NS = (window.NQX = window.NQX || {});
 const DASH = '—';
