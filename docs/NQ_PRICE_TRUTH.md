@@ -145,3 +145,45 @@ delay and say "delayed 10 min" on the public pages). Either is a small `tools/pc
   price truth on the real Dec 8 numbers and across the roll; static page rules; Chromium 390 px public + private (gap refill, quote,
   timeframes, diagnostics, full screen).
 - Both are in `tests/run_area.py` area `nq`.
+
+## 6. Markets + POSEIDON lab (PROJECT ASCEND 3.4 / 3.5, day-ascend-mkt 2026-12-09)
+
+### What the PC really records (checked in the code, not assumed)
+
+| Root | Recorded? | By |
+|---|---|---|
+| NQ, ES | yes, while `engine.tickrec enable` is on (`le_ticks\instruments.txt` = `NQ 12-26`, `ES 12-26`; rolls with `front_names`) | LE_TickRec, every print + the quote at that print |
+| RTY, YM, CL, GC, ZN, 6E, VX | **only after** `python -X utf8 -m engine.wsbrain setup` added the Wall Street pack (`engine/xmkt.py`; STATE 12-07 still lists it as the owner's step). VX only if the prop feed carries CFE. | LE_TickRec, same format |
+| NQ book (top 10, <= 4 rows/s + big-change rows, add / remove flow) | only after the same setup installs **LE_DepthRec** (+ F5) | `le_depth\NQ_<day>.csv` (else LE_TickRec's `le_ticks\depth\` when tick depth is on) |
+| MNQ | not recorded separately: same index as NQ (LIT trades MNQ off the MNQ chart) | |
+
+The pages never assume: the PC's own answer says per root `recorded` (instruments.txt) and whether today's file has a trade; anything else
+is "not connected" with the one line that adds it.
+
+### Built
+
+| Piece | Where | Lands |
+|---|---|---|
+| Markets page: CME status, NY clock, Asia / London / New York session rings (the bot's boxes, `engine/depthrec.SESSIONS`), the NQ roll (= `pricetruth.frontSym`, Thu Dec 10), 9 futures rows, volatility (VIX, VXN, VIX / VIX3M, NQ ATR(14) in pts and $ per NQ / MNQ), liquidity (spread, top-5, imbalance), the high-impact calendar (news_week + econ_calendar, merged), data health, "Not shown, and why" (breadth, headlines, intraday gamma, cross-market) | `nq/markets.html/.js`, `nq/mktcore.js` (pure), `nq/mkt.css` | site |
+| Public daily figures: NQ / ES daily closes of COMPLETE sessions (after 17:10 ET), VIX / VXN / VIX3M closes (after 16:30 ET), NQ ATR(14) | `tools/nqdash_export.markets_daily` -> `nq/markets_daily.json` (each cloud publish build; listed in `engine/generated_files`) | site |
+| POSEIDON lab: DOM ladder, time & sales, CVD, aggressive buy / sell, order-flow imbalance (Cont-Kukanov-Stoikov), depth imbalance, large prints (>= 10 / 20 / 50 in ONE print, stated), trade intensity, volume at price + POC, depth heatmap (unknown outside the top 10 = dark, never 0), spread history, replenishment / withdrawal **estimated from 250 ms snapshots**; each view tagged observed / inferred / estimated; live (30 min) or any recorded day window (<= 120 min); research results (the embedded study list + the status post's `ods` nightly verdicts, private only) | `nq/poseidon-lab.html/.js/.css`, `nq/oflab.js` (pure) | site |
+| PC book stream: `/api/next/depth/status, history, since, days, day` | `engine/depthstream.py` (mounted in `server.py` in a try) | **PC, after hours** |
+| PC markets snapshot: `/api/next/markets/snapshot` (last trade per root from the file tail, the prior close = last trade before 17:00 ET by binary search, not the official settlement; never across the roll; the book; VIX + ATR from `data/`) | `engine/marketsnap.py` (mounted in the same try loop) | **PC, after hours** |
+
+Licensing: the public Markets page shows daily closes of finished sessions only and makes no `/api` request; the public lab makes **no
+request at all** (research list embedded in the page). Real-time prices, prints and depth only over the private link (`/site/...`).
+
+### Red team (tests/test_depthstream.py, 53 checks)
+
+Both modules: read-only (no write mode, no `os.remove`, imports nothing that trades; nothing in `engine/` imports them), GET only, off
+switches `LE_DEPTHSTREAM=0` / `data/depthstream.json`, `LE_MARKETSNAP=0` / `data/marketsnap.json` (a broken file = on), never raise
+(junk args, no folder, failing lookups). Depth stream: lazy thread (stops 2 min after the last ask; never starts when off), a big file is
+entered at its last 384 KB (the ~50 MB day file is never read from the start), <= 512 KB per 250 ms poll, a 7,200-row ring, <= 2,400 rows
+per answer, a rewritten file / new day / other recorder = new epoch. Day windows: one at a time (non-blocking lock -> "busy"), <= 120 min,
+<= 60,000 prints, <= 4,800 snapshots (sampled, flow summed), 3 cached, a raw file > 400 MB never opened, day / start validated (no path
+from the request reaches the disk: only `YYYY-MM-DD`). Snapshot: work only when asked, 3 s cache, <= 64 KB tail per root, <= 40 reads of
+4 KB per prior close. One finding fixed while testing: the prior-close contract was taken from the day AFTER the 17:00 cut, which would
+have compared Dec 9's 12-26 close with Dec 10's 03-27 price as "+300"; it is now the cut day's contract, so the roll is never a change.
+
+Tests: `python -X utf8 -m tests.test_depthstream` (53), `python -X utf8 -m tests.test_nq_markets` (58: node rules, static, Chromium
+390 + 375 public / private on FIXTURE data, a gap refilled, a recorded day). Both in `tests/run_area.py` area `nq` (+ `pc`).

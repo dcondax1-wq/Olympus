@@ -25,6 +25,8 @@ KEEP = ("name", "first_pay_p10", "first_pay_p25", "first_pay_med", "first_pay_p7
 ACCTS = ("Z50", "N25", "A25", "R25")
 NEWS_SRC = os.path.join(ROOT, "data", "news", "events.csv")
 NEWS_OUT = os.path.join(ROOT, "tools", "web_public", "nq", "news_week.json")
+MKT_OUT = os.path.join(ROOT, "tools", "web_public", "nq", "markets_daily.json")   # day-ascend-mkt: the Markets page's DAILY figures
+DATA = os.path.join(ROOT, "data")
 
 
 def build(plan: dict) -> dict:
@@ -53,6 +55,66 @@ def news(path: str, today: dt.date) -> dict:
             "from": lo.isoformat(), "to": hi.isoformat(), "events": ev}
 
 
+def _csv_rows(path: str, keep: int = 60) -> list:
+    try:
+        with open(path, encoding="utf-8") as fh:
+            rows = list(csv.DictReader(fh))
+        return rows[-keep:]
+    except (OSError, ValueError):
+        return []
+
+
+def markets_daily(now: dt.datetime | None = None) -> dict:
+    """day-ascend-mkt (PROJECT ASCEND 3.4): nq/markets_daily.json for the public Markets page: DAILY closes only, every session
+    COMPLETE (NQ / ES after 17:10 ET of their day, CBOE indexes after 16:30 ET): no intraday, no real-time CME figure (licensing:
+    docs/NQ_PRICE_TRUTH.md). Sources: data/NQ_1d.csv + ES_1d.csv (TradingView NQ1! / ES1! exports + the PC's bars), data/VIX_1d.csv,
+    VXN_1d.csv, CBOE_vol_1d.csv (CBOE, free). NQ ATR(14) = the mean true range of the last 14 complete sessions."""
+    now = now or dt.datetime.now(ZoneInfo("America/New_York"))
+    today = now.date()
+    late = now.hour * 60 + now.minute
+
+    def done_fut(d: dt.date) -> bool:
+        return d < today or (d == today and late >= 17 * 60 + 10)
+
+    def done_idx(d: dt.date) -> bool:
+        return d < today or (d == today and late >= 16 * 60 + 30)
+
+    out = {"v": 1, "kind": "markets-daily", "built": now.strftime("%Y-%m-%d %H:%M ET"), "delayed": "daily closes of complete sessions only",
+           "src": {"nq": "data/NQ_1d.csv (TradingView CME NQ1! + the PC's NinjaTrader bars)", "es": "data/ES_1d.csv (TradingView CME ES1!)",
+                   "vix": "data/VIX_1d.csv (CBOE)", "vxn": "data/VXN_1d.csv (CBOE)", "vix3m": "data/CBOE_vol_1d.csv (CBOE)"}}
+    for key, fn in (("nq", "NQ_1d.csv"), ("es", "ES_1d.csv")):
+        rows = []
+        for r in _csv_rows(os.path.join(DATA, fn), 40):
+            try:
+                d = dt.datetime.fromtimestamp(int(float(r["time"])), dt.timezone.utc).date()
+                o, h, lo, c = (round(float(r[k]), 2) for k in ("open", "high", "low", "close"))
+            except (KeyError, ValueError):
+                continue
+            if done_fut(d) and h >= lo > 0:
+                rows.append([d.isoformat(), o, h, lo, c])
+        rows = rows[-30:]
+        blk = {"rows": rows}
+        if len(rows) >= 15:
+            trs = [max(rows[i][2] - rows[i][3], abs(rows[i][2] - rows[i - 1][4]), abs(rows[i][3] - rows[i - 1][4])) for i in range(1, len(rows))]
+            blk["atr14"] = round(sum(trs[-14:]) / 14, 2)
+            blk["atr_prev"] = round(sum(trs[-15:-1]) / 14, 2)
+            blk["last_tr"] = round(trs[-1], 2)
+            blk["atr20_mean"] = round(sum(trs[-20:]) / len(trs[-20:]), 2)
+        out[key] = blk
+    for key, fn, col in (("vix", "VIX_1d.csv", "close"), ("vxn", "VXN_1d.csv", "close"), ("vix3m", "CBOE_vol_1d.csv", "vix3m")):
+        rows = []
+        for r in _csv_rows(os.path.join(DATA, fn), 40):
+            try:
+                d = dt.date.fromisoformat(r["date"])
+                v = float(r[col])
+            except (KeyError, ValueError, TypeError):
+                continue
+            if done_idx(d):
+                rows.append([d.isoformat(), round(v, 2)])
+        out[key] = {"rows": rows[-30:]}
+    return out
+
+
 def _write(path: str, obj: dict, check: bool) -> bool:
     text = json.dumps(obj, indent=1, ensure_ascii=False) + "\n"
     cur = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
@@ -68,6 +130,11 @@ def _write(path: str, obj: dict, check: bool) -> bool:
 
 def main(argv: list[str]) -> int:
     check = "--check" in argv
+    if not check:
+        try:                                              # day-ascend-mkt: the Markets page's daily figures (never blocks the rest)
+            _write(MKT_OUT, markets_daily(), False)
+        except Exception as e:  # noqa: BLE001
+            print(f"markets_daily skipped: {e.__class__.__name__}: {e}")
     with open(SRC, encoding="utf-8") as fh:
         ok = _write(OUT, build(json.load(fh)), check)
     today = dt.datetime.now(ZoneInfo("America/New_York")).date()

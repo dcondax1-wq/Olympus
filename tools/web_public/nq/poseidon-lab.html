@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>POSEIDON Lab</title>
+<meta name="description" content="POSEIDON lab: NQ order flow from your PC's own recorders (every print with its quote, top-10 book snapshots every 250 ms), live or any recorded day, over your private link only. Each view marked observed, inferred or estimated, and the order-flow research results so far.">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- POSEIDON LAB (day-ascend-mkt 2026-12-09, PROJECT ASCEND 3.5; docs/NQ_PRICE_TRUTH.md section 6). Trades come from the PC's tick stream
+     (engine/tickstream.py, /api/next/ticks/*), the book from engine/depthstream.py (/api/next/depth/*), both same origin over the owner's
+     private Tailscale link. On the public site the page makes NO request at all (CME licence): it shows the notice and the research results
+     embedded below. Rules in oflab.js (pure, node-tested). textContent only. Nothing here trades. -->
+<link rel="stylesheet" href="mkt.css?v=1">
+<link rel="stylesheet" href="poseidon-lab.css?v=1">
+<script src="oflab.js?v=1"></script>
+<script type="application/json" id="labResearch">
+{"t": "2026-12-09", "headline": "None has passed. Order flow is research only: nothing here trades.",
+ "rows": [
+  {"name": "First-hour CVD continuation (HC) + 3 pre-registered fixes (C1 breakeven at +1R, C2 skip quiet overnights, C3 strong first-hour close, HC2 = all)", "date": "2026-12-09", "verdict": "REJECTED",
+   "line": "Nothing beats the base out of sample: all 3 fixes and HC2 fail 2025 (C3 and HC2 also fail 2026 H2). Base HP PF 1.22 / 0.96 / 1.35 (2025 / 2026 H1 / 2026 H2). HC stays frozen, not wired.", "src": "research/hcmaster-2026-12-09/RESULT.md"},
+  {"name": "Order flow as a LIT / ATLAS filter (44 sessions)", "date": "2026-12-07", "verdict": "REJECTED",
+   "line": "LIT wins when flow is AGAINST it (+2.19R vs -0.29R); the filters cost $3.7k-8.8k live. 7 textbook order-flow strategies: 4 dead, 3 pre-registered for the PC tick-year test (LF, DF, HC vs HP).", "src": "docs/TESTED_AND_REJECTED.md (of2 report)"},
+  {"name": "Order-flow features on LIT + ATLAS (3 entry filters, 4 in-trade exits, 4 scaled twins: 22 tests)", "date": "2026-12-02", "verdict": "0 of 22 pass",
+   "line": "Holm 1.0, best raw p 0.17. Order-flow exits cut the 5-8R runners (X2: LIT -$6.6k, ATLAS -$3.9k).", "src": "research/ofsignals-2026-12-02/RESULT.md"},
+  {"name": "Night edge hunt: 12 order-flow filters + 6 POSEIDON variants", "date": "2026-11-30", "verdict": "ALL NO",
+   "line": "LIT skips cut the +5R winners; POSEIDON's edge rested on 43 days of absorption data; the 4R + absorption gain was the 4R target, not order flow.", "src": "docs/TESTED_AND_REJECTED.md (research/night-2026-11-30)"},
+  {"name": "Absorption at swept levels (lane A, 51 real tick days)", "date": "2026-11-27", "verdict": "CANDIDATE, unproven",
+   "line": "In sample it separated winners from losers (p 0.0065), but the two halves read 1.40 and 0.11 (the second much weaker). Forward test: 0 of 20 paper trades so far.", "src": "nq/of_room.json"},
+  {"name": "Order-flow program on bars, round 2 (LVN family, volume at price)", "date": "2026-11-23", "verdict": "0 pass",
+   "line": "BVC delta divergence / confirmation, thin sweeps, 1m absorption prints, LVN family: none passes both checks.", "src": "docs/TESTED_AND_REJECTED.md"}
+ ]}
+</script>
+</head>
+<body>
+<main class="mk lab" id="lab" data-state="boot">
+  <header class="mk-top">
+    <a class="mk-back" href="index.html" aria-label="Back to NQ">&#8249; NQ</a>
+    <h1 class="mk-h">POSEIDON <b>lab</b></h1>
+    <span class="mk-mode" id="labMode" role="status" aria-live="polite">Loading</span>
+  </header>
+  <div class="mk-fixture" id="labFixture" hidden>FIXTURE: sample PC data for a screenshot, not real order flow</div>
+
+  <section class="card off" id="labOff" hidden>
+    <h2>Order flow only on your private PC link</h2>
+    <p>Every NQ print and the top-10 book are real-time CME data: they travel only from your PC to your own phone over Tailscale. This public page asks nothing and shows none of it.</p>
+    <p>Open your PC link (the one from <code>LIVE_LINK.bat</code>) and add <code>/site/nq/poseidon-lab.html</code> at the end. Tailscale must be on.</p>
+    <p class="sub">The research results below are past studies (no market data).</p>
+  </section>
+
+  <div id="labPriv" hidden>
+    <section class="card ctl" aria-label="What to show">
+      <div class="seg" role="group" aria-label="Source">
+        <button type="button" class="btn" id="labLive" aria-pressed="true">Live</button>
+        <button type="button" class="btn" id="labDay" aria-pressed="false">Recorded day</button>
+      </div>
+      <div class="ctlrow" id="labDayRow" hidden>
+        <label>Day <select id="labDaySel"><option value="">loading...</option></select></label>
+        <label>From <select id="labStart"></select></label>
+        <label>For <select id="labMins"><option>15</option><option>30</option><option selected>60</option><option>120</option></select> min</label>
+        <button type="button" class="btn" id="labLoad">Load</button>
+      </div>
+      <div class="ctlrow">
+        <label>Bucket <select id="labBucket"><option value="10">10 s</option><option value="30" selected>30 s</option><option value="60">1 min</option><option value="300">5 min</option></select></label>
+        <label>Large print <select id="labLarge"><option value="10">&ge; 10</option><option value="20" selected>&ge; 20</option><option value="50">&ge; 50</option></select> NQ</label>
+      </div>
+      <p class="status" id="labStatus" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card sum" aria-label="Now">
+      <div class="sumrow">
+        <div><span>Last</span><b id="sPx">-</b></div>
+        <div><span>Delta</span><b id="sDelta">-</b></div>
+        <div><span>Trades/s</span><b id="sTps">-</b></div>
+        <div><span>Spread</span><b id="sSpread">-</b></div>
+      </div>
+      <p class="src" id="sSrc"></p>
+    </section>
+
+    <section class="card" aria-labelledby="domH"><h2 id="domH">Depth ladder (DOM) <span class="tag" data-k="obs">observed</span></h2>
+      <p class="sub">The newest top-10 snapshot; bars = resting size; right = traded in the window here.</p>
+      <div class="dom" id="vDom"></div></section>
+
+    <section class="card" aria-labelledby="tsH"><h2 id="tsH">Time &amp; sales <span class="tag" data-k="obs">observed</span></h2>
+      <p class="sub">Each print. Buy / sell = the quote rule (tick rule with no quote): a classification.</p>
+      <ol class="tape" id="vTape"></ol></section>
+
+    <section class="card" aria-labelledby="cvdH"><h2 id="cvdH">CVD <span class="tag" data-k="inf">inferred</span></h2>
+      <p class="sub">Cumulative (classified buy − sell) contracts since the window start.</p>
+      <canvas class="cv" id="cCvd" role="img" aria-label="Cumulative volume delta"></canvas></section>
+
+    <section class="card" aria-labelledby="aggH"><h2 id="aggH">Aggressive buy / sell <span class="tag" data-k="inf">inferred</span></h2>
+      <p class="sub">Contracts that lifted the ask (up, mint) and hit the bid (down, red) per bucket.</p>
+      <canvas class="cv" id="cAgg" role="img" aria-label="Aggressive buy and sell volume"></canvas></section>
+
+    <section class="card" aria-labelledby="ofiH"><h2 id="ofiH">Order-flow imbalance <span class="tag" data-k="inf">inferred</span></h2>
+      <p class="sub">Best bid / ask size and price changes between snapshots (Cont-Kukanov-Stoikov), summed per bucket. From 250 ms snapshots.</p>
+      <canvas class="cv" id="cOfi" role="img" aria-label="Order-flow imbalance"></canvas></section>
+
+    <section class="card" aria-labelledby="imbH"><h2 id="imbH">Bid / ask depth imbalance <span class="tag" data-k="obs">observed</span></h2>
+      <p class="sub">(top-5 bid − top-5 ask) ÷ both, mean per bucket. +1 = all bids.</p>
+      <canvas class="cv" id="cImb" role="img" aria-label="Depth imbalance"></canvas></section>
+
+    <section class="card" aria-labelledby="lgH"><h2 id="lgH">Large prints <span class="tag" data-k="obs">observed</span></h2>
+      <p class="sub" id="lgSub">Prints of 20+ contracts in ONE print. A big order can fill as several smaller prints, so this undercounts.</p>
+      <ol class="tape" id="vLarge"></ol></section>
+
+    <section class="card" aria-labelledby="inH"><h2 id="inH">Trade intensity <span class="tag" data-k="obs">observed</span></h2>
+      <p class="sub">Prints per second, per bucket.</p>
+      <canvas class="cv" id="cInt" role="img" aria-label="Trade intensity"></canvas></section>
+
+    <section class="card" aria-labelledby="vpH"><h2 id="vpH">Volume at price <span class="tag" data-k="obs">observed</span></h2>
+      <p class="sub">Contracts traded at each price in the window (split buy / sell is classified). Gold bar = the most traded price; gold arrow = the last price.</p>
+      <canvas class="cv tall" id="cVap" role="img" aria-label="Volume at price"></canvas></section>
+
+    <section class="card" aria-labelledby="htH"><h2 id="htH">Depth heatmap <span class="tag" data-k="obs">observed</span></h2>
+      <p class="sub">Mean resting size per price and bucket, from the snapshots. Dark = outside the recorded top 10 (unknown, not empty).</p>
+      <canvas class="cv tall" id="cHeat" role="img" aria-label="Depth heatmap"></canvas></section>
+
+    <section class="card" aria-labelledby="spH"><h2 id="spH">Spread history <span class="tag" data-k="obs">observed</span></h2>
+      <p class="sub">Mean and widest spread per bucket, in ticks.</p>
+      <canvas class="cv" id="cSpread" role="img" aria-label="Spread history"></canvas></section>
+
+    <section class="card" aria-labelledby="rpH"><h2 id="rpH">Replenishment / withdrawal <span class="tag" data-k="est">estimated</span></h2>
+      <p class="sub"><b>Estimated from 250 ms snapshots.</b> Size added (up) and taken away without a print there (down) at prices that stayed in the top 10. An add and a pull inside one 250 ms gap are never seen; this cannot tell icebergs or cancellations apart from fills.</p>
+      <canvas class="cv" id="cRep" role="img" aria-label="Estimated liquidity added and withdrawn"></canvas>
+      <p class="src" id="rpSrc"></p></section>
+
+    <section class="card" aria-labelledby="nxH"><h2 id="nxH">Next (the data does not support these yet)</h2>
+      <ul class="hl na">
+        <li data-s="off"><span>Execution quality<small>needs the bots' own fills with exchange timestamps joined to the prints; the fills carry minute times only.</small></span></li>
+        <li data-s="off"><span>Market impact<small>needs our own orders' sizes and times against the book; no bot order is in this data.</small></span></li>
+        <li data-s="off"><span>Cross-market pressure (ES, bonds, dollar)<small>needs the Wall Street pack recording ES / ZN / 6E ticks on the PC; the Markets page shows when it is on.</small></span></li>
+      </ul></section>
+  </div>
+
+  <section class="card" aria-labelledby="rsH">
+    <h2 id="rsH">Research results</h2>
+    <p class="sub" id="rsHead"></p>
+    <ul class="hl" id="rsPc"></ul>
+    <ul class="hl" id="rsList"></ul>
+  </section>
+
+  <section class="card links" aria-label="More">
+    <a class="btn" href="rtchart.html">NQ ticks</a>
+    <a class="btn" href="markets.html">Markets</a>
+    <a class="btn" href="orderflow.html">Order-flow room</a>
+  </section>
+  <footer class="foot"><p>Paper research only: nothing here trades, sizes or arms a bot.</p></footer>
+</main>
+<script src="poseidon-lab.js?v=1"></script>
+</body>
+</html>

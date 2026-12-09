@@ -1330,6 +1330,15 @@ try:   # day-ascend-chart: the NQ tick stream to the owner's phone over the priv
         app.include_router(_ticks_router)
 except Exception as _ticks_err:  # noqa: BLE001
     print(f"[ticks] /api/next/ticks disabled: {_ticks_err.__class__.__name__}: {_ticks_err}", flush=True)
+for _mod_name, _tag in (("engine.depthstream", "depth"), ("engine.marketsnap", "markets")):
+    try:   # day-ascend-mkt: POSEIDON lab book stream (/api/next/depth/*) + Markets snapshot (/api/next/markets/snapshot); read-only GET,
+        # private link only (docs/NQ_PRICE_TRUTH.md section 6); off: LE_DEPTHSTREAM=0 / LE_MARKETSNAP=0
+        import importlib as _il
+        _r = getattr(_il.import_module(_mod_name), "router", None)
+        if _r is not None:
+            app.include_router(_r)
+    except Exception as _mod_err:  # noqa: BLE001
+        print(f"[{_tag}] {_mod_name} disabled: {_mod_err.__class__.__name__}: {_mod_err}", flush=True)
 from engine.holo_api import router as holo_router; app.include_router(holo_router)   # Holodeck (read-only GET /api/next/holo, /api/next/holo/days)
 from engine.mind import router as mind_router; app.include_router(mind_router)   # Mind (read-only GET /api/next/mind: regime, plans, similar setups, reviews, proposals)
 # the PC pages' LIT backtest (/api/next/lit_backtest: LIT replay + levels / session boxes of every 2026 day, ~5-25 s) is built

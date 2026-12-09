@@ -1,0 +1,30 @@
+/* POSEIDON LAB (day-ascend-mkt 2026-12-09): the lab's own pieces on top of mkt.css (OLYMPUS NIGHT). */
+.ctl { display: flex; flex-direction: column; gap: 8px; }
+.seg { display: flex; gap: 8px; }
+.seg .btn { flex: 1 1 0; }
+.ctlrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ctlrow label { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); font-size: 13px; }
+.ctlrow select { min-height: 44px; min-width: 44px; background: var(--card); color: var(--ink); border: 1px solid var(--line2); border-radius: 10px; padding: 0 8px; font: 700 13px/1 var(--mono); }
+.sumrow { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, .9fr) minmax(0, .8fr); gap: 6px; }
+.sumrow div { min-width: 0; } .sumrow span { display: block; color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+.sumrow b { display: block; font: 800 15px/1.25 var(--mono); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cv { display: block; width: 100%; height: 130px; border-radius: 10px; background: rgba(0, 0, 0, .35); border: 1px solid rgba(62, 37, 94, .6); }
+.cv.tall { height: 260px; }
+.dom { display: flex; flex-direction: column; gap: 1px; font: 700 12.5px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.dl { display: grid; grid-template-columns: 1fr 86px 1fr 52px; align-items: center; min-height: 20px; gap: 6px; }
+.dl .bq, .dl .aq { position: relative; height: 18px; display: flex; align-items: center; }
+.dl .bq { justify-content: flex-end; } .dl .aq { justify-content: flex-start; }
+.dl .bq i, .dl .aq i { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; }
+.dl .bq i { right: 0; background: rgba(119, 219, 137, .28); } .dl .aq i { left: 0; background: rgba(255, 93, 115, .28); }
+.dl .bq em, .dl .aq em { position: relative; font-style: normal; padding: 0 4px; }
+.dl .px { text-align: center; color: var(--ink); border-radius: 4px; }
+.dl[data-last] .px { background: rgba(241, 193, 75, .2); color: var(--gold); box-shadow: 0 0 10px rgba(241, 193, 75, .25); }
+.dl .tv { text-align: right; color: var(--dim); }
+.dl[data-best] { border-top: 1px dashed var(--line2); }
+.tape { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; max-height: 300px; overflow-y: auto; font: 600 12.5px/1.5 var(--mono); font-variant-numeric: tabular-nums; }
+.tape li { display: grid; grid-template-columns: 74px 1fr 52px 40px; gap: 6px; padding: 1px 4px; border-radius: 4px; }
+.tape li[data-side="1"] { color: var(--mint); } .tape li[data-side="-1"] { color: var(--red); } .tape li[data-side="0"] { color: var(--dim); }
+.tape li[data-large] { background: rgba(241, 193, 75, .12); font-weight: 800; }
+.tape li span:nth-child(3), .tape li span:nth-child(4) { text-align: right; }
+.rsv { font: 800 11px/1 var(--mono); padding: 3px 6px; border-radius: 6px; border: 1px solid var(--line2); margin-left: 6px; }
+.hl li[data-s="rej"]::before { background: var(--red); } .hl li[data-s="cand"]::before { background: var(--gold); }
