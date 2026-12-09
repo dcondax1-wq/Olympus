@@ -10,7 +10,7 @@
 // Nothing made up: a number no source has is null and drawn as "-" / "not sent"; the bundled fixture is always labelled SAMPLE.
 //   build(src, nowS) -> { mode, pc, price, headline, sample, regions[], pulse }
 import * as W from '../warroom/warcore.js?v=w6e6m';
-import * as NB from '../nq/nqbars.js?v=b3';
+import * as NB from '../nq/nqbars.js?v=b4';
 import * as PF from '../pillars/pillarsfeed.js?v=p12e6m';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);

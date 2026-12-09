@@ -5,7 +5,7 @@
 // already polls it (window.NQCHART from nqchartfeed.js) this module reads that copy and its 'nq-bars' event; alone it polls ntfy itself.
 // TRUTH: every candle, level, trade and $ comes from the post; news times from news_week.json / econ_calendar.json. What the PC does not send
 // (1-minute bars, volume) is said in words, never drawn. Read only: it sends nothing, stores nothing, places nothing. textContent only.
-import * as B from './nqbars.js?v=b3';
+import * as B from './nqbars.js?v=b4';
 
 const NS = (window.NQX = window.NQX || {});
 const POLL_MS = 120000, MIN_BW = 2.2, MAX_BW = 46, PAD_R = 4, LONG_MS = 380, MV_PX = 8;

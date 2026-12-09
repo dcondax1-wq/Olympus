@@ -6,7 +6,7 @@
 // the chart posts of the last 12 h (nqbars.js feedUrls, signed lines only when the feed pins a key) and, for an older day,
 // replay/<day>.json (the theater's bars). Text only through textContent; no storage; nothing here trades. Hook: window.NQTRADES.
 import * as L from './livecore.js?v=3e6';
-import * as B from './nqbars.js?v=b3';
+import * as B from './nqbars.js?v=b4';
 import * as C from './replaycore.js?v=1';
 
 const $ = (id) => document.getElementById(id);

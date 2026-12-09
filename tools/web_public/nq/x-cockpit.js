@@ -7,7 +7,7 @@
 // status-post price (nqbars.pcNow, the chart's own rule); 1R = |entry - stop| while the stop is where it started, else the PC glance's risk $
 // (pc.glance bots[].pos.risk_usd); the VIX band = brief.json market.vix. $ = points x contracts x $2 (MNQ, livecore.js PT_USD).
 // The price's age is always on screen; after 2 minutes it freezes with a STALE badge. BLITZ never shows. Read only: sends nothing, stores nothing.
-import * as B from './nqbars.js?v=b3';
+import * as B from './nqbars.js?v=b4';
 
 export const PT_USD = 2;              // MNQ: $2 a point a contract (the bots trade micros); a row that names its instrument wins (insOf)
 const AT_ID = { z50k: 'mffu50k_eval', z25k2: 'b25k_2', atlas25f: 'atlas', rapid: 'rapid', rapid25: 'rapid', rapid2: 'rapid2', rapid3: 'rapid3' };   // chart key -> the PC's id (nqbars AT_K, reversed)

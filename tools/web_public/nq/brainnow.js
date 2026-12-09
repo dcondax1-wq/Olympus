@@ -45,13 +45,13 @@
   function barsFromChart() {
     var C = window.NQCHART, post = C && C.S && C.S.post;
     if (!post) return false;
-    import('./nqbars.js?v=b3').then(function (B) { S.bars = B.unpack(post); S.barsAt = Date.now(); draw(); }).catch(function () { /* the seen prices */ });
+    import('./nqbars.js?v=b4').then(function (B) { S.bars = B.unpack(post); S.barsAt = Date.now(); draw(); }).catch(function () { /* the seen prices */ });
     return true;
   }
   function barsOwn() {
     if (document.hidden || Date.now() - S.barsAt < BARS_MS / 2) return;
     S.barsAt = Date.now();
-    import('./nqbars.js?v=b3').then(function (B) {
+    import('./nqbars.js?v=b4').then(function (B) {
       var cfg = S.feedCfg !== undefined ? Promise.resolve(S.feedCfg) : getJson('../status_feed.json').then(function (j) { S.feedCfg = j; return j; });
       return cfg.then(function (feed) {
         var u = B.feedUrls(feed)[0]; if (!u) return;
