@@ -115,3 +115,10 @@ WATCH (not actionable yet), REFUTED (checked, not real). Already-known ideas: re
 - Bot running, all 5 accounts armed, no problems (21:30 ET report); feed_stale from 18:30 cleared by itself. truth_check clean. No owner notes.
 - Order-flow harvest 20:07: still 0 pages from the PC (git road off until the owner's one-time GitHub sign-in; ntfy road over its daily cap). Already on the owner's list; nothing new.
 - Open: ATLAS keep-alive Wed Dec 10 15:30-16:00 ET (7-day last day Thu Dec 11); deadman applies Wed 16:00-17:30 ET; 01:30 ET pre-London check scheduled.
+
+## 2026-12-09 09:40 ET finder round (light)
+- Two ATLAS combo losses today on every combo account: 03:05 ET EMA short (all 5 accounts, about -$764) and 09:30 ET MACD short (Zlarior 50K, ATLAS, Zlarior 25K #2, about -$330 more). Day total about -$1,094. Both within the rules (ATLAS max 2 a day; Zlarior 50K day loss $362 of its $1,000). Room: Zlarior 50K $1,486, ATLAS $752 above floor. No action.
+- Display truth (verify after hours, no bot change): live_board marks Zlarior 'done_today' when trades_today (2, the ATLAS combo trades on the 50K) >= LIT max_day 1, but LIT's own state still says 'watching' (lit_live counts only LIT trades). The card may read 'done for today' while LIT can still trade. Fix in engine/live_board.py display only, after-hours landing.
+- Watch: one-off FEED STALE while flat is now a warn (pc 71ac189dd); 03:21, 04:31, 08:33 ET blips each cleared within 15 min.
+- Idea (research only, needs the strategy-test protocol + owner yes): a per-signal fleet risk cap. One ATLAS signal now risks about $760 across 5 accounts at once; test capping total fleet $ per signal (or staggering which accounts take ATLAS) on 2026 halves + 2021-25 for eval pass speed vs blow-up odds.
+- Site files still yellow: home.json 7.9 h, edge.json 36 h, trading/trades.json 4.6 days (live trades stop Dec 3). Next landing: refresh trades export.
