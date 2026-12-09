@@ -234,6 +234,10 @@ def _pc_item(F, now) -> dict:
     if str(V.get("level") or "") == "bad":                 # the PC's own verdict (e.g. BOT DOWN: server not answering) outranks a fresh report
         why = clean(str(V.get("label") or V.get("code") or "PC problem"))
         pos = _d(L.get("pc")).get("position")
+        if str(V.get("code") or "") == "FEED" and pos is False and not F.get("feed_seen_before"):
+            # 12-09: a 5-min bar gap at night flips back on its own (03:21 -> 03:30 ET); flat = no money at risk. Red only if the
+            # next check still sees it.
+            return _it("warn", "pc", "PC bars a few min late (flat, no trade): usually clears itself; if still there next check, re-add LE_BarFeed", now)
         return _it("bad", "pc", f"PC says {why}" + (" (flat, no open trade)" if pos is False else "") + ": restart the bot on the PC (GO_LIVE_EVAL.bat + your phrase)", now)
     rt = _f(_d(L.get("reporter")).get("t")) or _f(L.get("t"))
     a = now - rt if rt else None
@@ -637,6 +641,9 @@ def main(argv=None) -> int:
     F = collect(a.site, now, a.feed, a.offline)
     prev = load(os.path.join(a.pages, PAGES_REL)) if a.push else {}
     prev = prev or load(a.out)
+    F["feed_seen_before"] = any(_d(p).get("k") == "pc" and _d(p).get("lvl") in ("warn", "bad")
+                                and ("FEED" in str(_d(p).get("txt")) or "bars a few minutes late" in str(_d(p).get("txt")))
+                                for p in _l(_d(prev).get("items")))
     cur = items(F)
     doc = merge(prev, cur, now, F.get("unknown"))
     if a.dry_run:

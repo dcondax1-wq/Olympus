@@ -56,6 +56,13 @@ def main():
     pv = W._pc_item(Fv, now)
     check("a. the PC's own BOT DOWN verdict on a fresh report = a bad line with the fix (12-03 18:34 ET: fresh post said 'fine')",
           pv["lvl"] == "bad" and "BOT DOWN" in pv["txt"] and "flat" in pv["txt"] and "GO_LIVE_EVAL" in pv["txt"], pv)
+    Ff = dict(F, post=dict(F["post"], pc_verdict={"code": "FEED", "label": "FEED STALE", "level": "bad"}, pc=dict(F["post"].get("pc") or {}, position=False)))
+    pf = W._pc_item(Ff, now)
+    check("a. first FEED STALE while flat = warn (12-09: 5-min night gaps clear by themselves)", pf["lvl"] == "warn" and "LE_BarFeed" in pf["txt"], pf)
+    pf2 = W._pc_item(dict(Ff, feed_seen_before=True), now)
+    check("a. FEED STALE seen at the last check too = bad with the fix", pf2["lvl"] == "bad" and "FEED STALE" in pf2["txt"], pf2)
+    Fo = dict(Ff, post=dict(Ff["post"], pc=dict(Ff["post"]["pc"], position=True)))
+    check("a. FEED STALE in a trade = bad at once", W._pc_item(Fo, now)["lvl"] == "bad", W._pc_item(Fo, now))
     check("a. 50K: $ to pass + room in whole dollars", K.get("acct:z50k", {}).get("txt") == "Zlarior 50K: $3,807 to pass, room $1,025",
           K.get("acct:z50k"))
     check("a. ATLAS funded: $949 to payout (the payout coach's number), room, today", K.get("acct:atlas", {}).get("txt")
