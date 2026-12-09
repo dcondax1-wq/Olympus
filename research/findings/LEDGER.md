@@ -122,3 +122,8 @@ WATCH (not actionable yet), REFUTED (checked, not real). Already-known ideas: re
 - Watch: one-off FEED STALE while flat is now a warn (pc 71ac189dd); 03:21, 04:31, 08:33 ET blips each cleared within 15 min.
 - Idea (research only, needs the strategy-test protocol + owner yes): a per-signal fleet risk cap. One ATLAS signal now risks about $760 across 5 accounts at once; test capping total fleet $ per signal (or staggering which accounts take ATLAS) on 2026 halves + 2021-25 for eval pass speed vs blow-up odds.
 - Site files still yellow: home.json 7.9 h, edge.json 36 h, trading/trades.json 4.6 days (live trades stop Dec 3). Next landing: refresh trades export.
+
+## 2026-12-09 12:35 ET finder round (light)
+- No new trades since 09:31 ET; all flat. Day -$1,094 unchanged. 4th night/day bar-feed blip (11:37 ET) cleared by 11:45; flat each time. Watch push cap (12/day) reached at 11:46 ET: the cleared warn stays on the site until tomorrow's first push.
+- trading/trades.json stale (live rows stop Dec 3): trading_export --fetch says the olympus 'data' branch does not exist, the PC's data push road is off until the owner's one-time GitHub sign-in (already on his list). The page adds the newest PC trades at run time from ntfy, so today's trades still show. Not a new item.
+- Idea (research only, strategy-test protocol + owner yes): ATLAS no entries in the first 5 minutes of RTH (09:30-09:35). Today's MACD short at 09:30 was stopped within a minute in a 178-pt opening spike. Not in TESTED_AND_REJECTED (V1 covered 08:25-09:30 release hour only). Test on 2026 halves + 2021-25, report trades cut, $/mo, 25K pass speed.
