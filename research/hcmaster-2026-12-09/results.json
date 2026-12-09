@@ -1,0 +1,1211 @@
+{
+ "design": "DESIGN.md (commit 4bef93a09)",
+ "sessions": 1324,
+ "first": "2021-10-18",
+ "last": "2026-12-03",
+ "bars": {
+  "base": {
+   "stats": {
+    "2021-24": {
+     "n": 769,
+     "tpw": 4.64,
+     "pf": 1.33,
+     "net": 18639,
+     "per_month": 488,
+     "max_dd": -1729,
+     "win": 0.492,
+     "mean_R": 0.112,
+     "avg_win": 197,
+     "avg_loss": -143
+    },
+    "2025": {
+     "n": 207,
+     "tpw": 4.03,
+     "pf": 1.22,
+     "net": 3688,
+     "per_month": 311,
+     "max_dd": -3042,
+     "win": 0.493,
+     "mean_R": 0.118,
+     "avg_win": 202,
+     "avg_loss": -161
+    },
+    "2026H1": {
+     "n": 77,
+     "tpw": 3.03,
+     "pf": 0.96,
+     "net": -344,
+     "per_month": -59,
+     "max_dd": -2651,
+     "win": 0.429,
+     "mean_R": -0.069,
+     "avg_win": 230,
+     "avg_loss": -181
+    },
+    "2026H2": {
+     "n": 67,
+     "tpw": 2.99,
+     "pf": 1.35,
+     "net": 2329,
+     "per_month": 451,
+     "max_dd": -1327,
+     "win": 0.493,
+     "mean_R": 0.129,
+     "avg_win": 272,
+     "avg_loss": -196
+    },
+    "all": {
+     "n": 1120,
+     "tpw": 4.23,
+     "pf": 1.28,
+     "net": 24313,
+     "per_month": 398,
+     "max_dd": -3042,
+     "win": 0.487,
+     "mean_R": 0.102,
+     "avg_win": 205,
+     "avg_loss": -152
+    }
+   },
+   "mc_live_size": {
+    "2021-24": {
+     "pass_pct": 35.5,
+     "fail_pct": 57.2,
+     "med_days": 14,
+     "cost_per_pass": 259.0
+    },
+    "2025": {
+     "pass_pct": 41.6,
+     "fail_pct": 45.6,
+     "med_days": 16,
+     "cost_per_pass": 221.0
+    },
+    "2026H1": {
+     "pass_pct": 11.2,
+     "fail_pct": 64.0,
+     "med_days": 14,
+     "cost_per_pass": 820.0
+    },
+    "2026H2": {
+     "pass_pct": 33.0,
+     "fail_pct": 24.2,
+     "med_days": 21,
+     "cost_per_pass": 278.0
+    }
+   },
+   "mc_1mnq": {
+    "2021-24": {
+     "pass_pct": 51.5,
+     "fail_pct": 9.8,
+     "med_days": 77,
+     "cost_per_pass": 178.0
+    },
+    "2025": {
+     "pass_pct": 33.4,
+     "fail_pct": 17.9,
+     "med_days": 76,
+     "cost_per_pass": 275.0
+    },
+    "2026H1": {
+     "pass_pct": 11.1,
+     "fail_pct": 21.4,
+     "med_days": 70,
+     "cost_per_pass": 827.0
+    },
+    "2026H2": {
+     "pass_pct": 44.0,
+     "fail_pct": 9.5,
+     "med_days": 70,
+     "cost_per_pass": 209.0
+    }
+   },
+   "dsr_checks": {
+    "sr_daily": 0.0567,
+    "sr_annual": 0.9,
+    "sr0_daily": 0.0897,
+    "skew": 0.74,
+    "kurt": 4.04,
+    "T": 496,
+    "n_variants": 25,
+    "dsr": 0.2272
+   },
+   "dsr_all": {
+    "sr_daily": 0.0922,
+    "sr_annual": 1.46,
+    "sr0_daily": 0.0549,
+    "skew": 0.59,
+    "kurt": 3.39,
+    "T": 1324,
+    "n_variants": 25,
+    "dsr": 0.9183
+   },
+   "placebo_checks": {
+    "actual": 5673,
+    "dir": {
+     "p": 0.064,
+     "null_mean": -500,
+     "n": 2000
+    },
+    "day": {
+     "p": 0.0938,
+     "null_mean": -129,
+     "n": 500
+    }
+   }
+  },
+  "C1 BE1": {
+   "stats": {
+    "2021-24": {
+     "n": 769,
+     "tpw": 4.64,
+     "pf": 1.39,
+     "net": 19549,
+     "per_month": 512,
+     "max_dd": -1844,
+     "win": 0.447,
+     "mean_R": 0.127,
+     "avg_win": 202,
+     "avg_loss": -118
+    },
+    "2025": {
+     "n": 207,
+     "tpw": 4.03,
+     "pf": 1.26,
+     "net": 3788,
+     "per_month": 319,
+     "max_dd": -3410,
+     "win": 0.43,
+     "mean_R": 0.103,
+     "avg_win": 208,
+     "avg_loss": -125
+    },
+    "2026H1": {
+     "n": 77,
+     "tpw": 3.03,
+     "pf": 1.0,
+     "net": -35,
+     "per_month": -6,
+     "max_dd": -2660,
+     "win": 0.39,
+     "mean_R": -0.039,
+     "avg_win": 246,
+     "avg_loss": -158
+    },
+    "2026H2": {
+     "n": 67,
+     "tpw": 2.99,
+     "pf": 1.44,
+     "net": 2595,
+     "per_month": 502,
+     "max_dd": -851,
+     "win": 0.433,
+     "mean_R": 0.15,
+     "avg_win": 291,
+     "avg_loss": -154
+    },
+    "all": {
+     "n": 1120,
+     "tpw": 4.23,
+     "pf": 1.33,
+     "net": 25897,
+     "per_month": 424,
+     "max_dd": -3410,
+     "win": 0.439,
+     "mean_R": 0.112,
+     "avg_win": 211,
+     "avg_loss": -124
+    }
+   },
+   "beats_base": {
+    "2025": false,
+    "2026H1": false,
+    "2026H2": true
+   },
+   "survives": false,
+   "mc_live_size": {
+    "2021-24": {
+     "pass_pct": 41.7,
+     "fail_pct": 45.9,
+     "med_days": 17,
+     "cost_per_pass": 220.0
+    },
+    "2025": {
+     "pass_pct": 45.3,
+     "fail_pct": 42.5,
+     "med_days": 18,
+     "cost_per_pass": 203.0
+    },
+    "2026H1": {
+     "pass_pct": 13.4,
+     "fail_pct": 52.2,
+     "med_days": 16,
+     "cost_per_pass": 685.0
+    },
+    "2026H2": {
+     "pass_pct": 38.0,
+     "fail_pct": 14.8,
+     "med_days": 23,
+     "cost_per_pass": 242.0
+    }
+   },
+   "mc_1mnq": {
+    "2021-24": {
+     "pass_pct": 55.5,
+     "fail_pct": 5.8,
+     "med_days": 78,
+     "cost_per_pass": 165.0
+    },
+    "2025": {
+     "pass_pct": 37.1,
+     "fail_pct": 16.8,
+     "med_days": 80,
+     "cost_per_pass": 247.0
+    },
+    "2026H1": {
+     "pass_pct": 13.7,
+     "fail_pct": 15.4,
+     "med_days": 70,
+     "cost_per_pass": 670.0
+    },
+    "2026H2": {
+     "pass_pct": 49.0,
+     "fail_pct": 2.8,
+     "med_days": 72,
+     "cost_per_pass": 187.0
+    }
+   },
+   "dsr_checks": {
+    "sr_daily": 0.0657,
+    "sr_annual": 1.04,
+    "sr0_daily": 0.0897,
+    "skew": 0.8,
+    "kurt": 4.47,
+    "T": 496,
+    "n_variants": 25,
+    "dsr": 0.2924
+   },
+   "dsr_all": {
+    "sr_daily": 0.1014,
+    "sr_annual": 1.61,
+    "sr0_daily": 0.0549,
+    "skew": 0.63,
+    "kurt": 3.72,
+    "T": 1324,
+    "n_variants": 25,
+    "dsr": 0.9591
+   }
+  },
+  "C2 QON": {
+   "stats": {
+    "2021-24": {
+     "n": 515,
+     "tpw": 3.11,
+     "pf": 1.45,
+     "net": 17303,
+     "per_month": 453,
+     "max_dd": -2015,
+     "win": 0.518,
+     "mean_R": 0.162,
+     "avg_win": 210,
+     "avg_loss": -156
+    },
+    "2025": {
+     "n": 139,
+     "tpw": 2.7,
+     "pf": 1.19,
+     "net": 2228,
+     "per_month": 188,
+     "max_dd": -2295,
+     "win": 0.482,
+     "mean_R": 0.073,
+     "avg_win": 210,
+     "avg_loss": -165
+    },
+    "2026H1": {
+     "n": 63,
+     "tpw": 2.48,
+     "pf": 1.02,
+     "net": 119,
+     "per_month": 20,
+     "max_dd": -2662,
+     "win": 0.444,
+     "mean_R": -0.048,
+     "avg_win": 228,
+     "avg_loss": -179
+    },
+    "2026H2": {
+     "n": 59,
+     "tpw": 2.63,
+     "pf": 1.46,
+     "net": 2525,
+     "per_month": 489,
+     "max_dd": -1027,
+     "win": 0.508,
+     "mean_R": 0.16,
+     "avg_win": 269,
+     "avg_loss": -191
+    },
+    "all": {
+     "n": 776,
+     "tpw": 2.93,
+     "pf": 1.36,
+     "net": 22175,
+     "per_month": 363,
+     "max_dd": -2662,
+     "win": 0.505,
+     "mean_R": 0.129,
+     "avg_win": 216,
+     "avg_loss": -163
+    }
+   },
+   "beats_base": {
+    "2025": false,
+    "2026H1": true,
+    "2026H2": true
+   },
+   "survives": false,
+   "mc_live_size": {
+    "2021-24": {
+     "pass_pct": 46.5,
+     "fail_pct": 37.5,
+     "med_days": 23,
+     "cost_per_pass": 197.0
+    },
+    "2025": {
+     "pass_pct": 31.4,
+     "fail_pct": 45.9,
+     "med_days": 21,
+     "cost_per_pass": 292.0
+    },
+    "2026H1": {
+     "pass_pct": 20.8,
+     "fail_pct": 59.5,
+     "med_days": 20,
+     "cost_per_pass": 441.0
+    },
+    "2026H2": {
+     "pass_pct": 38.8,
+     "fail_pct": 23.0,
+     "med_days": 23,
+     "cost_per_pass": 237.0
+    }
+   },
+   "mc_1mnq": {
+    "2021-24": {
+     "pass_pct": 46.9,
+     "fail_pct": 4.2,
+     "med_days": 82,
+     "cost_per_pass": 196.0
+    },
+    "2025": {
+     "pass_pct": 17.4,
+     "fail_pct": 15.9,
+     "med_days": 87,
+     "cost_per_pass": 528.0
+    },
+    "2026H1": {
+     "pass_pct": 12.7,
+     "fail_pct": 17.7,
+     "med_days": 79,
+     "cost_per_pass": 723.0
+    },
+    "2026H2": {
+     "pass_pct": 48.0,
+     "fail_pct": 5.7,
+     "med_days": 72,
+     "cost_per_pass": 191.0
+    }
+   },
+   "dsr_checks": {
+    "sr_daily": 0.055,
+    "sr_annual": 0.87,
+    "sr0_daily": 0.0897,
+    "skew": 0.94,
+    "kurt": 5.46,
+    "T": 496,
+    "n_variants": 25,
+    "dsr": 0.2149
+   },
+   "dsr_all": {
+    "sr_daily": 0.0955,
+    "sr_annual": 1.52,
+    "sr0_daily": 0.0549,
+    "skew": 0.79,
+    "kurt": 4.75,
+    "T": 1324,
+    "n_variants": 25,
+    "dsr": 0.9367
+   }
+  },
+  "C3 SCL": {
+   "stats": {
+    "2021-24": {
+     "n": 526,
+     "tpw": 3.18,
+     "pf": 1.36,
+     "net": 14787,
+     "per_month": 387,
+     "max_dd": -1649,
+     "win": 0.523,
+     "mean_R": 0.122,
+     "avg_win": 202,
+     "avg_loss": -163
+    },
+    "2025": {
+     "n": 129,
+     "tpw": 2.51,
+     "pf": 1.12,
+     "net": 1373,
+     "per_month": 116,
+     "max_dd": -3062,
+     "win": 0.512,
+     "mean_R": 0.085,
+     "avg_win": 189,
+     "avg_loss": -176
+    },
+    "2026H1": {
+     "n": 46,
+     "tpw": 1.81,
+     "pf": 1.35,
+     "net": 1382,
+     "per_month": 236,
+     "max_dd": -1122,
+     "win": 0.543,
+     "mean_R": 0.09,
+     "avg_win": 214,
+     "avg_loss": -189
+    },
+    "2026H2": {
+     "n": 38,
+     "tpw": 1.7,
+     "pf": 1.26,
+     "net": 1041,
+     "per_month": 201,
+     "max_dd": -1939,
+     "win": 0.526,
+     "mean_R": 0.04,
+     "avg_win": 253,
+     "avg_loss": -223
+    },
+    "all": {
+     "n": 739,
+     "tpw": 2.79,
+     "pf": 1.31,
+     "net": 18583,
+     "per_month": 304,
+     "max_dd": -3062,
+     "win": 0.522,
+     "mean_R": 0.109,
+     "avg_win": 203,
+     "avg_loss": -170
+    }
+   },
+   "beats_base": {
+    "2025": false,
+    "2026H1": true,
+    "2026H2": false
+   },
+   "survives": false,
+   "mc_live_size": {
+    "2021-24": {
+     "pass_pct": 37.6,
+     "fail_pct": 24.0,
+     "med_days": 28,
+     "cost_per_pass": 244.0
+    },
+    "2025": {
+     "pass_pct": 35.9,
+     "fail_pct": 7.7,
+     "med_days": 31,
+     "cost_per_pass": 256.0
+    },
+    "2026H1": {
+     "pass_pct": 25.5,
+     "fail_pct": 0.0,
+     "med_days": 42,
+     "cost_per_pass": 360.0
+    },
+    "2026H2": {
+     "pass_pct": 23.1,
+     "fail_pct": 0.0,
+     "med_days": 28,
+     "cost_per_pass": 397.0
+    }
+   },
+   "mc_1mnq": {
+    "2021-24": {
+     "pass_pct": 37.2,
+     "fail_pct": 4.5,
+     "med_days": 86,
+     "cost_per_pass": 247.0
+    },
+    "2025": {
+     "pass_pct": 13.4,
+     "fail_pct": 3.8,
+     "med_days": 89,
+     "cost_per_pass": 685.0
+    },
+    "2026H1": {
+     "pass_pct": 17.8,
+     "fail_pct": 0.0,
+     "med_days": 88,
+     "cost_per_pass": 516.0
+    },
+    "2026H2": {
+     "pass_pct": 22.1,
+     "fail_pct": 0.0,
+     "med_days": 68,
+     "cost_per_pass": 415.0
+    }
+   },
+   "dsr_checks": {
+    "sr_daily": 0.0478,
+    "sr_annual": 0.76,
+    "sr0_daily": 0.0897,
+    "skew": 0.94,
+    "kurt": 7.01,
+    "T": 496,
+    "n_variants": 25,
+    "dsr": 0.1704
+   },
+   "dsr_all": {
+    "sr_daily": 0.083,
+    "sr_annual": 1.32,
+    "sr0_daily": 0.0549,
+    "skew": 0.71,
+    "kurt": 4.9,
+    "T": 1324,
+    "n_variants": 25,
+    "dsr": 0.8529
+   }
+  },
+  "HC2": {
+   "stats": {
+    "2021-24": {
+     "n": 366,
+     "tpw": 2.21,
+     "pf": 1.54,
+     "net": 14520,
+     "per_month": 380,
+     "max_dd": -1878,
+     "win": 0.527,
+     "mean_R": 0.191,
+     "avg_win": 214,
+     "avg_loss": -155
+    },
+    "2025": {
+     "n": 88,
+     "tpw": 1.71,
+     "pf": 1.07,
+     "net": 544,
+     "per_month": 46,
+     "max_dd": -1873,
+     "win": 0.477,
+     "mean_R": 0.066,
+     "avg_win": 192,
+     "avg_loss": -163
+    },
+    "2026H1": {
+     "n": 36,
+     "tpw": 1.42,
+     "pf": 1.45,
+     "net": 1263,
+     "per_month": 215,
+     "max_dd": -1122,
+     "win": 0.528,
+     "mean_R": 0.134,
+     "avg_win": 214,
+     "avg_loss": -165
+    },
+    "2026H2": {
+     "n": 34,
+     "tpw": 1.52,
+     "pf": 1.36,
+     "net": 1091,
+     "per_month": 211,
+     "max_dd": -1662,
+     "win": 0.471,
+     "mean_R": 0.065,
+     "avg_win": 258,
+     "avg_loss": -169
+    },
+    "all": {
+     "n": 524,
+     "tpw": 1.98,
+     "pf": 1.43,
+     "net": 17418,
+     "per_month": 285,
+     "max_dd": -2275,
+     "win": 0.515,
+     "mean_R": 0.158,
+     "avg_win": 213,
+     "avg_loss": -158
+    }
+   },
+   "beats_base": {
+    "2025": false,
+    "2026H1": true,
+    "2026H2": false
+   },
+   "survives": false,
+   "mc_live_size": {
+    "2021-24": {
+     "pass_pct": 57.1,
+     "fail_pct": 2.4,
+     "med_days": 36,
+     "cost_per_pass": 161.0
+    },
+    "2025": {
+     "pass_pct": 31.0,
+     "fail_pct": 3.1,
+     "med_days": 41,
+     "cost_per_pass": 296.0
+    },
+    "2026H1": {
+     "pass_pct": 40.0,
+     "fail_pct": 0.0,
+     "med_days": 55,
+     "cost_per_pass": 229.0
+    },
+    "2026H2": {
+     "pass_pct": 25.1,
+     "fail_pct": 0.0,
+     "med_days": 37,
+     "cost_per_pass": 366.0
+    }
+   },
+   "mc_1mnq": {
+    "2021-24": {
+     "pass_pct": 34.0,
+     "fail_pct": 0.6,
+     "med_days": 88,
+     "cost_per_pass": 270.0
+    },
+    "2025": {
+     "pass_pct": 3.3,
+     "fail_pct": 0.5,
+     "med_days": 100,
+     "cost_per_pass": 2782.0
+    },
+    "2026H1": {
+     "pass_pct": 11.0,
+     "fail_pct": 0.0,
+     "med_days": 99,
+     "cost_per_pass": 835.0
+    },
+    "2026H2": {
+     "pass_pct": 22.1,
+     "fail_pct": 0.0,
+     "med_days": 80,
+     "cost_per_pass": 415.0
+    }
+   },
+   "dsr_checks": {
+    "sr_daily": 0.0429,
+    "sr_annual": 0.68,
+    "sr0_daily": 0.0897,
+    "skew": 1.19,
+    "kurt": 10.32,
+    "T": 496,
+    "n_variants": 25,
+    "dsr": 0.143
+   },
+   "dsr_all": {
+    "sr_daily": 0.0901,
+    "sr_annual": 1.43,
+    "sr0_daily": 0.0549,
+    "skew": 0.95,
+    "kurt": 7.21,
+    "T": 1324,
+    "n_variants": 25,
+    "dsr": 0.9081
+   },
+   "placebo_checks": {
+    "actual": 2898,
+    "dir": {
+     "p": 0.0765,
+     "null_mean": -1281,
+     "n": 2000
+    },
+    "day": {
+     "p": 0.1257,
+     "null_mean": -597,
+     "n": 500
+    }
+   },
+   "kit_survivor": false
+  }
+ },
+ "of44": {
+  "sessions": 44,
+  "HC": {
+   "n": 16,
+   "tpw": 1.82,
+   "pf": 2.93,
+   "net": 2098,
+   "per_month": 1033,
+   "max_dd": -292,
+   "win": 0.562,
+   "mean_R": 0.388,
+   "avg_win": 354,
+   "avg_loss": -155,
+   "trades": [
+    {
+     "date": "2026-09-29",
+     "dir": -1,
+     "exit": "target",
+     "usd": 219.1,
+     "R": 1.97
+    },
+    {
+     "date": "2026-09-30",
+     "dir": 1,
+     "exit": "stop",
+     "usd": -292.4,
+     "R": -1.01
+    },
+    {
+     "date": "2026-10-05",
+     "dir": 1,
+     "exit": "close",
+     "usd": 204.6,
+     "R": 0.54
+    },
+    {
+     "date": "2026-10-06",
+     "dir": -1,
+     "exit": "stop",
+     "usd": -168.9,
+     "R": -1.02
+    },
+    {
+     "date": "2026-10-07",
+     "dir": 1,
+     "exit": "close",
+     "usd": 280.6,
+     "R": 1.25
+    },
+    {
+     "date": "2026-10-09",
+     "dir": -1,
+     "exit": "close",
+     "usd": -130.4,
+     "R": -0.54
+    },
+    {
+     "date": "2026-10-12",
+     "dir": -1,
+     "exit": "close",
+     "usd": -1.9,
+     "R": -0.01
+    },
+    {
+     "date": "2026-10-13",
+     "dir": 1,
+     "exit": "close",
+     "usd": 69.6,
+     "R": 0.22
+    },
+    {
+     "date": "2026-10-14",
+     "dir": -1,
+     "exit": "target",
+     "usd": 733.1,
+     "R": 1.99
+    },
+    {
+     "date": "2026-10-15",
+     "dir": 1,
+     "exit": "close",
+     "usd": 651.6,
+     "R": 1.69
+    },
+    {
+     "date": "2026-10-21",
+     "dir": -1,
+     "exit": "stop",
+     "usd": -155.4,
+     "R": -1.02
+    },
+    {
+     "date": "2026-10-23",
+     "dir": 1,
+     "exit": "close",
+     "usd": 61.1,
+     "R": 0.2
+    },
+    {
+     "date": "2026-10-27",
+     "dir": 1,
+     "exit": "target",
+     "usd": 462.1,
+     "R": 1.99
+    },
+    {
+     "date": "2026-10-28",
+     "dir": -1,
+     "exit": "stop",
+     "usd": -219.9,
+     "R": -1.01
+    },
+    {
+     "date": "2026-11-18",
+     "dir": -1,
+     "exit": "target",
+     "usd": 502.1,
+     "R": 1.99
+    },
+    {
+     "date": "2026-11-26",
+     "dir": 1,
+     "exit": "stop",
+     "usd": -116.9,
+     "R": -1.03
+    }
+   ]
+  },
+  "HC2": {
+   "n": 8,
+   "tpw": 0.91,
+   "pf": 6.54,
+   "net": 1643,
+   "per_month": 809,
+   "max_dd": -292,
+   "win": 0.625,
+   "mean_R": 0.584,
+   "avg_win": 388,
+   "avg_loss": -99,
+   "trades": [
+    {
+     "date": "2026-09-30",
+     "dir": 1,
+     "exit": "stop",
+     "usd": -292.4,
+     "R": -1.01
+    },
+    {
+     "date": "2026-10-05",
+     "dir": 1,
+     "exit": "close",
+     "usd": 204.6,
+     "R": 0.54
+    },
+    {
+     "date": "2026-10-07",
+     "dir": 1,
+     "exit": "close",
+     "usd": 280.6,
+     "R": 1.25
+    },
+    {
+     "date": "2026-10-12",
+     "dir": -1,
+     "exit": "close",
+     "usd": -1.9,
+     "R": -0.01
+    },
+    {
+     "date": "2026-10-13",
+     "dir": 1,
+     "exit": "close",
+     "usd": 69.6,
+     "R": 0.22
+    },
+    {
+     "date": "2026-10-14",
+     "dir": -1,
+     "exit": "target",
+     "usd": 733.1,
+     "R": 1.99
+    },
+    {
+     "date": "2026-10-15",
+     "dir": 1,
+     "exit": "close",
+     "usd": 651.6,
+     "R": 1.69
+    },
+    {
+     "date": "2026-10-23",
+     "dir": 1,
+     "exit": "be",
+     "usd": -2.4,
+     "R": -0.01
+    }
+   ]
+  },
+  "HP": {
+   "n": 22,
+   "tpw": 2.5,
+   "pf": 3.25,
+   "net": 3142,
+   "per_month": 1547,
+   "max_dd": -387,
+   "win": 0.591,
+   "mean_R": 0.468,
+   "avg_win": 349,
+   "avg_loss": -155,
+   "trades": [
+    {
+     "date": "2026-09-29",
+     "dir": -1,
+     "exit": "target",
+     "usd": 219.1,
+     "R": 1.97
+    },
+    {
+     "date": "2026-09-30",
+     "dir": 1,
+     "exit": "stop",
+     "usd": -292.4,
+     "R": -1.01
+    },
+    {
+     "date": "2026-10-05",
+     "dir": 1,
+     "exit": "close",
+     "usd": 204.6,
+     "R": 0.54
+    },
+    {
+     "date": "2026-10-06",
+     "dir": -1,
+     "exit": "stop",
+     "usd": -168.9,
+     "R": -1.02
+    },
+    {
+     "date": "2026-10-07",
+     "dir": 1,
+     "exit": "close",
+     "usd": 280.6,
+     "R": 1.25
+    },
+    {
+     "date": "2026-10-09",
+     "dir": -1,
+     "exit": "close",
+     "usd": -130.4,
+     "R": -0.54
+    },
+    {
+     "date": "2026-10-12",
+     "dir": -1,
+     "exit": "close",
+     "usd": -1.9,
+     "R": -0.01
+    },
+    {
+     "date": "2026-10-13",
+     "dir": 1,
+     "exit": "close",
+     "usd": 69.6,
+     "R": 0.22
+    },
+    {
+     "date": "2026-10-14",
+     "dir": -1,
+     "exit": "target",
+     "usd": 733.1,
+     "R": 1.99
+    },
+    {
+     "date": "2026-10-15",
+     "dir": 1,
+     "exit": "close",
+     "usd": 651.6,
+     "R": 1.69
+    },
+    {
+     "date": "2026-10-19",
+     "dir": 1,
+     "exit": "close",
+     "usd": -231.4,
+     "R": -0.62
+    },
+    {
+     "date": "2026-10-21",
+     "dir": -1,
+     "exit": "stop",
+     "usd": -155.4,
+     "R": -1.02
+    },
+    {
+     "date": "2026-10-23",
+     "dir": 1,
+     "exit": "close",
+     "usd": 61.1,
+     "R": 0.2
+    },
+    {
+     "date": "2026-10-26",
+     "dir": 1,
+     "exit": "close",
+     "usd": 173.6,
+     "R": 0.47
+    },
+    {
+     "date": "2026-10-27",
+     "dir": 1,
+     "exit": "target",
+     "usd": 462.1,
+     "R": 1.99
+    },
+    {
+     "date": "2026-10-28",
+     "dir": -1,
+     "exit": "stop",
+     "usd": -219.9,
+     "R": -1.01
+    },
+    {
+     "date": "2026-10-29",
+     "dir": -1,
+     "exit": "target",
+     "usd": 225.1,
+     "R": 1.97
+    },
+    {
+     "date": "2026-10-30",
+     "dir": -1,
+     "exit": "target",
+     "usd": 748.1,
+     "R": 1.99
+    },
+    {
+     "date": "2026-11-03",
+     "dir": 1,
+     "exit": "close",
+     "usd": -79.4,
+     "R": -0.32
+    },
+    {
+     "date": "2026-11-11",
+     "dir": 1,
+     "exit": "close",
+     "usd": 207.6,
+     "R": 0.59
+    },
+    {
+     "date": "2026-11-18",
+     "dir": -1,
+     "exit": "target",
+     "usd": 502.1,
+     "R": 1.99
+    },
+    {
+     "date": "2026-11-26",
+     "dir": 1,
+     "exit": "stop",
+     "usd": -116.9,
+     "R": -1.03
+    }
+   ]
+  },
+  "HP2": {
+   "n": 13,
+   "tpw": 1.48,
+   "pf": 5.05,
+   "net": 2461,
+   "per_month": 1212,
+   "max_dd": -292,
+   "win": 0.615,
+   "mean_R": 0.522,
+   "avg_win": 384,
+   "avg_loss": -121,
+   "trades": [
+    {
+     "date": "2026-09-30",
+     "dir": 1,
+     "exit": "stop",
+     "usd": -292.4,
+     "R": -1.01
+    },
+    {
+     "date": "2026-10-05",
+     "dir": 1,
+     "exit": "close",
+     "usd": 204.6,
+     "R": 0.54
+    },
+    {
+     "date": "2026-10-07",
+     "dir": 1,
+     "exit": "close",
+     "usd": 280.6,
+     "R": 1.25
+    },
+    {
+     "date": "2026-10-12",
+     "dir": -1,
+     "exit": "close",
+     "usd": -1.9,
+     "R": -0.01
+    },
+    {
+     "date": "2026-10-13",
+     "dir": 1,
+     "exit": "close",
+     "usd": 69.6,
+     "R": 0.22
+    },
+    {
+     "date": "2026-10-14",
+     "dir": -1,
+     "exit": "target",
+     "usd": 733.1,
+     "R": 1.99
+    },
+    {
+     "date": "2026-10-15",
+     "dir": 1,
+     "exit": "close",
+     "usd": 651.6,
+     "R": 1.69
+    },
+    {
+     "date": "2026-10-19",
+     "dir": 1,
+     "exit": "close",
+     "usd": -231.4,
+     "R": -0.62
+    },
+    {
+     "date": "2026-10-23",
+     "dir": 1,
+     "exit": "be",
+     "usd": -2.4,
+     "R": -0.01
+    },
+    {
+     "date": "2026-10-26",
+     "dir": 1,
+     "exit": "close",
+     "usd": 173.6,
+     "R": 0.47
+    },
+    {
+     "date": "2026-10-30",
+     "dir": -1,
+     "exit": "target",
+     "usd": 748.1,
+     "R": 1.99
+    },
+    {
+     "date": "2026-11-03",
+     "dir": 1,
+     "exit": "close",
+     "usd": -79.4,
+     "R": -0.32
+    },
+    {
+     "date": "2026-11-11",
+     "dir": 1,
+     "exit": "close",
+     "usd": 207.6,
+     "R": 0.59
+    }
+   ]
+  }
+ }
+}
