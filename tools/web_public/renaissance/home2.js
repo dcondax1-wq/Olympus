@@ -10,7 +10,15 @@ const E = F.load();
 let M = null, SRC = null, ITEMS = [];
 const now = () => Date.now() / 1000;
 const cut = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s; };
-const plannerTasks = () => { try { const t = JSON.parse(localStorage.getItem('ren.planner.tasks') || '[]'); return Array.isArray(t) ? t.filter((x) => x && x.text && !x.done) : []; } catch (e) { return []; } };
+/* the planner's one task list (PROJECT MOMENTUM): today = open, not someday / waiting, due today or earlier, on Today, or the first planner's undated items */
+const plannerTasks = () => {
+  try {
+    const t = JSON.parse(localStorage.getItem('ren.planner.tasks') || '[]'), d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    if (!Array.isArray(t)) return [];
+    return t.filter((x) => x && x.text && !x.done && x.status !== 'someday' && x.status !== 'waiting' && x.status !== 'inbox' && (x.due ? x.due <= day : x.status == null || x.status === 'today' || x.top === day))
+      .map((x) => ({ ...x, late: !!x.due && x.due < day })).sort((a, b) => (b.late - a.late) || ((a.prio || 4) - (b.prio || 4)) || String(a.time || '99').localeCompare(String(b.time || '99')));
+  } catch (e) { return []; }
+};
 function tile(id, a, s, dot) { const t = $(id); if (!t) return; t.querySelector('.a').textContent = a; t.querySelector('.s').textContent = s; t.querySelector('.q i').className = dot || ''; }
 
 try { $('today').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); } catch (e) { /* no Intl */ }
@@ -65,7 +73,7 @@ function draw() {
   const tasks = plannerTasks(), todayEv = M.events.filter((e) => e.dayWord === 'Today'), bills = F.upcoming(E, t, 0);
   const today = [...todayEv.map((e) => ({ dept: 'planner', title: e.title, sub: `${e.at} ET${e.kind === 'own' ? '' : ' · high-impact news'}`, href: 'planner.html' })),
     ...bills.map((b) => ({ dept: 'home', title: `${b.label} due`, sub: `${F.money(b.usd)} · ${b.kind} · entered by you`, href: 'money.html#bills' })),
-    ...tasks.slice(0, 4).map((x) => ({ dept: 'planner', title: x.text, sub: 'Your task (Planner)', href: 'planner.html' }))];
+    ...tasks.slice(0, 4).map((x) => ({ dept: 'planner', status: x.late ? 'problem' : '', title: x.text, sub: `${x.late ? 'Overdue · ' : ''}${x.time ? x.time + ' · ' : ''}Your task (Planner)`, href: 'planner.html#today' }))];
   list($('hToday'), today, row, 'Nothing scheduled today. Add tasks in the Planner.');
   /* coming up: the bot's calendar + bills you entered, next 7 days */
   const up = [...M.events.filter((e) => e.dayWord !== 'Today').map((e) => ({ k: e.date + e.time, dept: e.kind === 'own' ? 'nq' : 'planner', title: e.title, sub: `${e.dayWord} · ${e.at}`, href: 'planner.html' })),

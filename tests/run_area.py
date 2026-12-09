@@ -116,6 +116,7 @@ AREAS["olympus"].append("oly_perf")    # day-olyperf 2026-12-07: OlyPerf governo
 AREAS["olympus"].append("olyfx")       # day-olyfx 2026-12-07: the shared MOTION3D kit (olympus/motion3d.js, iPhone size)
 AREAS["olympus"].append("olympus_org") # day-olyorg 2026-12-07: 8 groups, hub/map.html, gate-nav g17 breadcrumbs, OLYMPUS OS boot
 AREAS["olympus"].append("ascend_home") # day-ascend-home 2026-12-09: Obsidian 2.0 Home, money center + Project Freedom, Activity Center (renaissance/)
+AREAS["olympus"].append("ascend_planner")  # day-ascend-planner 2026-12-09: PROJECT MOMENTUM planner (renaissance/planner.html + plan*.js, one task store)
 AREAS["money"].append("ascend_home")   # the same suite: the money buckets never mixed, Freedom from real income only
 AREAS["nq"].append("hub_news")          # brain-news 2026-12-02: news reaction hub (tools/hubs/build_news.py + grade_news.py -> nq/hubs/news.json); its own line
 AREAS["pc"].append("tickrec")          # day-orderflow 2026-11-23: read-only tick recorder (engine/tickrec.py, ninjatrader/LE_TickRec.cs, OFF)
