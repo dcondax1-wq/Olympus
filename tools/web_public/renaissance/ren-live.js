@@ -78,6 +78,7 @@ export function model(raw, nowS) {
   const R = obj(raw), lite = isObj(R.lite) ? R.lite : null, h = isObj(R.home) ? R.home : {};
   const now = num(nowS) || Date.now() / 1000;
   const out = { now, has: !!(lite || R.home) };
+  out.src = { money: isObj(R.money) ? R.money : null, dec: isObj(R.dec) ? R.dec : null };   // the raw money truth + decisions (money.html, activity.html read them; never re-fetched)
   /* the PC: the newest verdict wins (the live report's when newer than the cloud copy) */
   const ages = T.agesOf(h, now), pc = obj(obj(h.live).pc), lp = obj(obj(lite).pc);
   const verdicts = [obj(obj(h.live).pc_verdict), obj(obj(lite).pc_verdict)].filter((v) => v.code);
@@ -105,7 +106,7 @@ export function model(raw, nowS) {
   const M = obj(R.money), ok = (b) => obj(b).state === 'ok';
   out.money = { has: !!M.kind, paid: ok(M.realized) ? num(M.realized.total) : null, spent: ok(M.spent) ? num(M.spent.total) : null,
     net: ok(M.net) ? num(M.net.usd) : null, sim: ok(M.open) ? num(M.open.total) : null,
-    drafts: { n: arr(obj(M.spent).drafts).length, total: num(obj(M.spent).draft_total) }, recurring: 0,
+    drafts: { n: arr(obj(M.spent).drafts).length, total: num(obj(M.spent).draft_total) }, recurring: null,
     old: num(M.built) != null && now - M.built > (num(M.stale_after_h) || 36) * 3600, asof: num(M.built) };
   /* decisions */
   const items = arr(obj(R.dec).items).filter((i) => i && i.id && i.question && String(i.status || 'open') === 'open');
@@ -114,7 +115,7 @@ export function model(raw, nowS) {
   const names = { lit: 'Zlarior', atlas: 'ATLAS' };
   out.trades = arr(obj(h.board).trades).filter(isObj).slice().sort((a, b) => (num(b.exit_t) || num(b.entry_t) || 0) - (num(a.exit_t) || num(a.entry_t) || 0)).slice(0, 6).map((x) => {
     const t = num(x.exit_t) || num(x.entry_t), e = t ? et(t) : { wd: '', md: '' };
-    return { who: names[x.acct] || String(x.acct || ''), bot: x.acct === 'lit' ? 'lit' : '', side: String(x.side || '').toLowerCase(), qty: num(x.qty), usd: num(x.usd), open: !!x.open,
+    return { t: t || null, who: names[x.acct] || String(x.acct || ''), bot: x.acct === 'lit' ? 'lit' : '', side: String(x.side || '').toLowerCase(), qty: num(x.qty), usd: num(x.usd), open: !!x.open,
       when: `${e.wd} ${e.md}`.trim(), how: x.open ? 'open now' : why(x.exit), tone: tone(x.usd) };
   });
   /* the week: the bot's high-impact calendar from today on + the 7-day clocks (the PC's k7 block) */
@@ -198,7 +199,7 @@ export function flat(m) {
   f['headline'] = m.headline; f['today'] = m.today.text;
   f['nq.price'] = m.nq.price != null ? m.nq.price.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '-';
   f['money.net'] = M.net != null ? usd(M.net) : WAIT; f['money.paid'] = M.paid != null ? usd(M.paid) : WAIT; f['money.spent'] = M.spent != null ? usd(M.spent) : WAIT;
-  f['money.sim'] = M.sim != null ? usd(M.sim, true) : WAIT; f['money.recurring'] = '$0';
+  f['money.sim'] = M.sim != null ? usd(M.sim, true) : WAIT; f['money.recurring'] = M.recurring != null ? usd(M.recurring) : 'none entered';
   f['money.drafts'] = M.drafts.n ? `${M.drafts.n} draft expense${M.drafts.n === 1 ? '' : 's'} to approve` : 'No expenses waiting';
   f['money.draftsBtn'] = M.drafts.n ? `Review ${usd(M.drafts.total)}` : 'Open ledger';
   f['atlas.toGo'] = atl && atl.toGo != null ? usd0(atl.toGo) : '-';

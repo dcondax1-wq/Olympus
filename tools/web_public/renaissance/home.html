@@ -3,113 +3,149 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#090A0C">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
 <title>Olympus HQ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="obsidian.css">
+<link rel="stylesheet" href="ob2.css">
 </head>
-<body class="t-obsidian">
+<!-- OBSIDIAN 2.0 Home (PROJECT ASCEND 2026-12-09): the 6 questions at a glance, then each answer in its own compact section.
+     Every number comes from a published file (ren-live.js, fincore.js, actcore.js) or from what the owner entered on money.html;
+     a part with no data says so. Simulated (MFFU sim / eval) profit has its own box and is never in a money total. -->
+<body class="t-obsidian ob2" data-page="home2">
 <main class="page wide">
   <header class="hq-top span">
     <a class="brand" href="index.html" aria-label="Olympus opener">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 21 20H3z" stroke="#C7CDD6" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 3 9.2 12.5 12 11l2.8 1.5z" fill="#F4F5F7"/><path d="M7.6 12.8 12 20l4.4-7.2" stroke="#C7CDD6" stroke-opacity=".45" stroke-width="1"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 21 20H3z" stroke="#9d59ee" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 3 9.2 12.5 12 11l2.8 1.5z" fill="#f1c14b"/><path d="M7.6 12.8 12 20l4.4-7.2" stroke="#9d59ee" stroke-opacity=".5" stroke-width="1"/></svg>
       <span class="wordmark silver">OLYMPUS</span>
     </a>
     <div class="row" style="gap:8px">
       <a class="iconbtn" href="more.html" aria-label="Ask JARVIS or find a tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></a>
-      <a class="iconbtn" href="../nq/alerts.html" aria-label="Alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></a>
+      <a class="iconbtn" href="activity.html" aria-label="Activity center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></a>
       <a class="avatar" href="more.html#settings" aria-label="Your settings" data-me-initial>O</a>
     </div>
   </header>
 
-  <section class="stack span rise" style="gap:6px">
+  <!-- daily briefing -->
+  <section class="stack span rise" style="gap:8px" aria-labelledby="hh">
     <div class="row" style="gap:8px;flex-wrap:wrap">
       <span class="pill status" data-tone="pc.state"><i class="live"></i><span data-live="pc.label">Checking the PC…</span></span>
       <span class="t-small muted" id="today"></span>
     </div>
-    <h1 class="t-display" data-greet>Good day</h1>
+    <h1 class="t-display" id="hh" data-greet>Good day</h1>
     <p class="t-body muted" style="margin:0" data-live="headline">Loading the latest from your PC…</p>
+    <div class="card rows" id="hBrief" aria-label="Daily briefing"><p class="empty2">Loading the briefing…</p></div>
+  </section>
+
+  <!-- the 6 questions -->
+  <section class="stack span rise" aria-labelledby="gh">
+    <h2 class="sr-only" id="gh">At a glance</h2>
+    <nav class="glance" aria-label="At a glance">
+      <a class="card gq" href="#money" id="gMoney"><span class="q"><i></i>Money</span><span class="a">—</span><span class="s">Loading</span></a>
+      <a class="card gq" href="trading.html" id="gBots"><span class="q"><i></i>Bots</span><span class="a">—</span><span class="s">Loading</span></a>
+      <a class="card gq" href="#today2" id="gToday"><span class="q"><i></i>Today</span><span class="a">—</span><span class="s">Loading</span></a>
+      <a class="card gq" href="#decide" id="gDecide"><span class="q"><i></i>Needs you</span><span class="a">—</span><span class="s">Loading</span></a>
+      <a class="card gq" href="#mercury" id="gMerc"><span class="q"><i></i><span data-agency-name>Mercury</span></span><span class="a">—</span><span class="s">Loading</span></a>
+      <a class="card gq" href="#upcoming" id="gNext"><span class="q"><i></i>Coming up</span><span class="a">—</span><span class="s">Loading</span></a>
+    </nav>
   </section>
 
   <!-- left column -->
-  <div class="stack" style="gap:24px">
-    <section class="card money pad rise" aria-labelledby="mh">
-      <div class="bgart" aria-hidden="true"></div>
-      <div class="stack" style="gap:16px;position:relative">
-        <div class="between">
-          <h2 class="t-h2" id="mh">Financial overview</h2>
-          <span class="tag real">Real money</span>
+  <div class="stack col" style="gap:22px">
+    <section class="card pad rise anchor o2" id="money" aria-labelledby="mh">
+      <div class="stack" style="gap:14px">
+        <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.9-1.5-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2.1 0 3 5.8 1.5 5.8 4.3 0 1.3-1.2 2.1-2.9 2.1-1.4 0-2.5-.6-3-1.6M12 6v1.8M12 16.3V18"/></svg></span>
+          <h2 class="t-h2" id="mh">Money</h2><span class="tag2 real">Real money</span></div>
+        <div class="mo-top">
+          <div class="kp"><span class="l">Paid to you</span><b class="fig" id="mPaid">—</b><span class="n">payouts in your bank</span></div>
+          <div class="kp"><span class="l">Startup &amp; operating costs</span><b class="fig" id="mInv">—</b><span class="n" id="mInvN">invested in the business</span></div>
+          <div class="kp"><span class="l">Net cash</span><b class="fig" id="mNet">—</b><span class="n" id="mNetN">paid − costs</span></div>
         </div>
-        <div class="kpi big"><span class="t-cap muted">Net so far (paid − spent)</span><b data-live="money.net" data-tone="money.net">—</b></div>
-        <div class="row3">
-          <div class="kpi"><span class="t-cap muted">Paid to you</span><b class="tnum" data-live="money.paid">—</b></div>
-          <div class="kpi"><span class="t-cap muted">Spent</span><b class="tnum" data-live="money.spent">—</b></div>
-          <div class="kpi"><span class="t-cap muted">Recurring</span><b class="tnum"><span data-live="money.recurring">$0</span><span class="t-small muted">/mo</span></b></div>
+        <div class="split2">
+          <a class="box" href="../ledger/" id="mWait"><span class="l">Waiting for your yes</span><b class="fig" id="mOps">—</b><span class="n" id="mOpsN">draft expenses, not counted yet</span></a>
+          <div class="box"><span class="l">Trading losses (cash)</span><b class="fig" id="mLoss">$0</b><span class="n">trades run on MFFU sim / eval accounts: a losing trade costs no cash</span></div>
+        </div>
+        <div class="stack" style="gap:8px">
+          <div class="between"><span class="t-small" style="font-weight:600">Last 6 months</span><span class="t-cap muted" id="mAsof"></span></div>
+          <div class="chart" id="mChart" aria-describedby="mChartT"></div>
+          <div class="legend" id="mLegend"></div>
+          <table class="sr-only" id="mChartT"></table>
         </div>
         <hr class="hair">
-        <div class="stack" style="gap:2px"><span class="t-cap muted">Next trading payout</span><span class="t-body">ATLAS is <b class="tnum" data-live="atlas.toGo">—</b> from its first payout ($250 at $1,350)</span></div>
-        <div class="meter" aria-label="ATLAS first payout progress"><i data-meter="atlas" style="width:0%"></i></div>
-        <div class="chip-sim">
-          <div class="stack" style="gap:2px"><span class="t-small" style="font-weight:600">Eval &amp; sim profit</span><span class="t-cap muted">Prop-firm practice balances · not money until paid out</span></div>
-          <span class="tnum" style="font-weight:600;color:#C7CDD6" data-live="money.sim">—</span>
+        <div class="stack" style="gap:6px">
+          <div class="between"><span class="t-small">ATLAS to its first payout</span><span class="t-small tnum gold" id="mAtlas">—</span></div>
+          <div class="meter2" aria-label="ATLAS first payout progress"><i id="mAtlasBar" style="width:0%"></i></div>
+          <span class="t-cap muted">MFFU's minimum first payout: $250 once the funded account is up $1,350 (its balance counts from $0).</span>
         </div>
-        <div class="between">
-          <span class="t-small muted" data-live="money.drafts">—</span>
-          <a class="btn-ghost" href="../ledger/" data-live="money.draftsBtn">Open ledger</a>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <a class="btn-gold" href="money.html">Money center</a>
+          <a class="btn-ghost" href="money.html#freedom">Project Freedom</a>
         </div>
       </div>
     </section>
 
-    <section class="stack rise" aria-labelledby="dh">
-      <h2 class="t-h2" id="dh">Departments</h2>
-      <div class="tiles">
-        <a class="card tile" href="trading.html">
-          <div class="hd"><span class="lbl">NQ Trading</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M7 3.5v3M7 15.5v5"/><rect x="5" y="6.5" width="4" height="9" rx="1"/><path d="M17 5v4M17 17v3"/><rect x="15" y="9" width="4" height="8" rx="1"/></svg></span></div>
-          <div class="v tnum" data-live="nq.price">—</div>
-          <div class="s"><span data-live="pc.label">—</span> · today <span class="tnum" data-live="today" data-tone="today">—</span></div>
-          <svg id="spNQ" class="sp" viewBox="0 0 160 40" preserveAspectRatio="none" aria-hidden="true"></svg>
-        </a>
-        <a class="card tile" href="agency.html">
-          <div class="hd"><span class="lbl" data-agency-name>Agency</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="17" height="12.5" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/></svg></span></div>
-          <div class="v tnum">$0<span class="t-small muted"> / mo</span></div>
-          <div class="s">Pre-launch · 5 demo sites ready</div>
-          <div class="meter" style="margin-top:auto"><i style="width:2%"></i></div>
-        </a>
-        <a class="card tile" href="planner.html">
-          <div class="hd"><span class="lbl">Planner</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></span></div>
-          <div class="v" id="tileWeek">This week</div>
-          <div class="s" id="tileNext">Loading…</div>
-        </a>
-        <a class="card tile" href="../ledger/">
-          <div class="hd"><span class="lbl">Money</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.9-1.5-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2.1 0 3 5.8 1.5 5.8 4.3 0 1.3-1.2 2.1-2.9 2.1-1.4 0-2.5-.6-3-1.6M12 6v1.8M12 16.3V18"/></svg></span></div>
-          <div class="v tnum" data-live="money.net" data-tone="money.net">—</div>
-          <div class="s">Payouts, costs, taxes</div>
-        </a>
-      </div>
+    <section class="simbox rise o3" aria-labelledby="sh">
+      <div class="between"><span class="t-small" id="sh" style="font-weight:600">Simulated profit · not money</span><span class="tag2 sim">Sim / eval</span></div>
+      <div class="between"><span class="t-cap muted">Open profit on the MFFU practice accounts. Real only once a payout reaches your bank.</span><b class="tnum" style="color:#c7cdd6" id="sTot">—</b></div>
+      <div class="hbars" id="sBars"></div>
+    </section>
+
+    <section class="stack rise anchor o5" id="bots" aria-labelledby="bh">
+      <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 3.5v3M7 15.5v5"/><rect x="5" y="6.5" width="4" height="9" rx="1"/><path d="M17 3.5v5M17 15.5v5"/><rect x="15" y="8.5" width="4" height="7" rx="1"/></svg></span>
+        <h2 class="t-h2" id="bh">Bot health</h2><a href="trading.html">NQ Galaxy</a></div>
+      <div class="card rows" id="hBots"><p class="empty2">Loading…</p></div>
+    </section>
+
+    <section class="stack rise anchor o9" id="mercury" aria-labelledby="ch">
+      <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="17" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3.5 12.5h17"/></svg></span>
+        <h2 class="t-h2" id="ch"><span data-agency-name>Mercury</span> activity</h2><a href="agency.html">Agency</a></div>
+      <div class="card rows" id="hMerc"><p class="empty2">Loading…</p></div>
     </section>
   </div>
 
-  <!-- right column -->
-  <div class="stack" style="gap:24px">
-    <section class="stack rise" aria-labelledby="ph">
-      <div class="sechead"><h2 class="t-h2" id="ph">Needs you</h2><a href="../business/plan.html#decide">Decide&nbsp;·&nbsp;<span data-live="dec.n">—</span></a></div>
-      <div class="card list prio" id="rnPriorities"><p class="empty t-small muted">Loading…</p></div>
+  <!-- right column (on a phone both columns melt into one list, ordered by .o1-.o11: what needs you first) -->
+  <div class="stack col" style="gap:22px">
+    <section class="stack rise anchor o1" id="decide" aria-labelledby="dh">
+      <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.5l2.2 2.2L15.5 9"/><circle cx="12" cy="12" r="8.5"/></svg></span>
+        <h2 class="t-h2" id="dh">Waiting on you</h2><a href="../business/plan.html#decide">Decide · <span data-live="dec.n">—</span></a></div>
+      <div class="card rows" id="hDecide"><p class="empty2">Loading…</p></div>
     </section>
 
-    <section class="stack rise" aria-labelledby="bh">
-      <div class="sechead"><h2 class="t-h2" id="bh">Intelligence briefing</h2><span class="t-cap muted" data-live="pc.heard">—</span></div>
-      <div class="card list brief" id="rnBrief"><p class="empty t-small muted">Loading…</p></div>
+    <section class="stack rise anchor o4" id="today2" aria-labelledby="th">
+      <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
+        <h2 class="t-h2" id="th">Today</h2><a href="planner.html">Planner</a></div>
+      <div class="card rows" id="hToday"><p class="empty2">Loading…</p></div>
     </section>
 
-    <section class="stack rise" aria-labelledby="ah">
-      <div class="sechead"><h2 class="t-h2" id="ah">Recent trades</h2><a href="../journal/">Journal</a></div>
-      <div class="card" id="rnTrades"><p class="empty t-small muted">Loading…</p></div>
+    <section class="stack rise anchor o6" id="upcoming" aria-labelledby="uh">
+      <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
+        <h2 class="t-h2" id="uh">Coming up</h2><span class="r">next 7 days</span></div>
+      <div class="card rows" id="hNext"><p class="empty2">Loading…</p></div>
     </section>
 
-    <p class="t-cap muted span" style="margin:0">Live from your PC's report, the money file and the bot's calendar.</p>
+    <section class="stack rise o7" aria-labelledby="jh">
+      <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/></svg></span>
+        <h2 class="t-h2" id="jh">JARVIS recommends</h2><span class="r">from Claude's research</span></div>
+      <div class="card rows" id="hRec"><p class="empty2">Loading…</p></div>
+    </section>
+
+    <section class="stack rise o8" aria-labelledby="wh">
+      <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4.5h8v4a4 4 0 0 1-8 0z"/><path d="M12 12.5v3.5M9 20h6M10 16.5h4"/></svg></span>
+        <h2 class="t-h2" id="wh">Recent wins</h2><span class="r">last 30 days</span></div>
+      <div class="card rows" id="hWins"><p class="empty2">Loading…</p></div>
+    </section>
+
+    <section class="stack rise o10" aria-labelledby="ah">
+      <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 12h3l2.5-6 5 12 2.5-6h3"/></svg></span>
+        <h2 class="t-h2" id="ah">Activity</h2><a href="activity.html">All activity</a></div>
+      <div class="card rows" id="hAct"><p class="empty2">Loading…</p></div>
+    </section>
+
+    <p class="t-cap muted o11" style="margin:0">From your PC's live report, the money file (money/truth.json), the Decide cards, Claude's watch and the research hub. Entries marked "entered by you" live on this phone only.</p>
   </div>
 </main>
 
@@ -123,21 +159,7 @@
   </ul>
 </nav>
 <script src="names.js"></script>
-<script src="chart.js"></script>
 <script type="module" src="ren-live.js"></script>
-<script>
-(function () {
-  try { document.getElementById("today").textContent = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }); } catch (e) {}
-  var M = null;
-  function spark() { var b = M && M.nq.bars; if (b && b.length > 4) RenChart.spark(document.getElementById("spNQ"), b.slice(-78).map(function (x) { return x[4]; }), { stroke: "#C7CDD6", fill: "#C7CDD6", width: 1.5 }); }
-  addEventListener("ren:data", function (e) {
-    M = e.detail; spark();
-    var ev = M.events, nx = ev[0];
-    document.getElementById("tileWeek").textContent = ev.length + " event" + (ev.length === 1 ? "" : "s") + " ahead";
-    document.getElementById("tileNext").textContent = nx ? "Next: " + nx.title.replace(/\s*\(.*\)$/, "") + " · " + nx.dayWord + " " + nx.at : "Nothing high-impact this week";
-  });
-  addEventListener("resize", spark);
-})();
-</script>
+<script type="module" src="home2.js"></script>
 </body>
 </html>

@@ -1,0 +1,215 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<title>Money center · Olympus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="obsidian.css">
+<link rel="stylesheet" href="ob2.css">
+</head>
+<!-- MONEY CENTER + PROJECT FREEDOM (PROJECT ASCEND 2026-12-09, Olympus Home department). Real money from money/truth.json; everything the
+     repo cannot know is entered here by the owner and saved on this phone only (fincore.js, localStorage 'ren.money.v1'), labeled
+     "entered by you", with export / import. Simulated profit and ESTIMATES have their own boxes and never reach a total or Freedom. -->
+<body class="t-obsidian ob2" data-page="money">
+<main class="page">
+  <header class="hq-top">
+    <a class="brand" href="home.html" aria-label="Back to Olympus HQ">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#f1c14b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <span class="wordmark silver">OLYMPUS</span>
+    </a>
+    <span class="tag2 real">Real money</span>
+  </header>
+  <section class="stack" style="gap:6px">
+    <h1 class="t-display">Money center</h1>
+    <p class="t-body muted" style="margin:0" id="lead">Loading your money file…</p>
+  </section>
+
+  <div class="subnav2"><nav class="fl" aria-label="Sections">
+    <a href="#overview">Overview</a><a href="#income">Income</a><a href="#spending">Spending</a><a href="#bills">Bills</a><a href="#tax">Tax</a><a href="#goals">Goals</a><a href="#freedom">Freedom</a><a href="#backup">Backup</a>
+  </nav></div>
+
+  <!-- overview -->
+  <section class="card pad stack anchor" id="overview" aria-labelledby="oh" style="gap:14px">
+    <div class="sh"><h2 class="t-h2" id="oh">Cash flow</h2><span class="r" id="oAsof"></span></div>
+    <div class="mo-top">
+      <div class="kp"><span class="l">In this month</span><b class="fig" id="oIn">—</b><span class="n" id="oInN"></span></div>
+      <div class="kp"><span class="l">Out this month</span><b class="fig" id="oOut">—</b><span class="n" id="oOutN"></span></div>
+      <div class="kp"><span class="l">Net cash flow</span><b class="fig" id="oNet">—</b><span class="n" id="oNetN"></span></div>
+    </div>
+    <div class="split2">
+      <div class="box"><span class="l">Business operating profit, this year</span><b class="fig" id="oOp">—</b><span class="n">payouts + agency revenue − business costs</span></div>
+      <div class="box"><span class="l">Trading losses (cash)</span><b class="fig">$0</b><span class="n">your trades run on MFFU sim / eval accounts; the eval fee is the only cash at risk</span></div>
+    </div>
+    <div class="stack" style="gap:8px">
+      <div class="between"><span class="t-small" style="font-weight:600">Last 12 months</span><span class="t-cap muted">tap a month</span></div>
+      <div class="chart" id="oChart"></div>
+      <div class="legend" id="oLegend"></div>
+    </div>
+    <table class="tbl" aria-label="Month and year comparison">
+      <thead><tr><th>Period</th><th>In</th><th>Out</th><th>Net</th></tr></thead>
+      <tbody id="oCmp"></tbody>
+    </table>
+    <div class="stack" style="gap:6px">
+      <div class="between"><span class="t-small" style="font-weight:600">Actual vs projected</span><span class="tag2 est">Estimates not counted</span></div>
+      <div class="rows" id="oProj"></div>
+    </div>
+  </section>
+
+  <section class="simbox" aria-labelledby="simh">
+    <div class="between"><span class="t-small" id="simh" style="font-weight:600">Simulated profit · not money</span><span class="tag2 sim">Sim / eval</span></div>
+    <div class="between"><span class="t-cap muted">Open profit on the MFFU practice accounts (sim-funded accounts count from $0). Never in a total above.</span><b class="tnum" style="color:#c7cdd6" id="simT">—</b></div>
+    <div class="hbars" id="simB"></div>
+  </section>
+
+  <!-- income -->
+  <section class="card stack anchor" id="income" aria-labelledby="ih" style="gap:0">
+    <div class="pad stack" style="gap:10px">
+      <div class="sh"><h2 class="t-h2" id="ih">Income by source</h2><span class="r" id="iYr"></span></div>
+      <div class="hbars" id="iSrc"></div>
+    </div>
+    <div class="rows" id="iList"></div>
+    <details class="add"><summary>+ Add income you received</summary><div>
+      <form class="frm" id="fIn" autocomplete="off">
+        <div class="fld"><label for="inDate">Date</label><input id="inDate" name="date" type="date" required></div>
+        <div class="fld"><label for="inSrc">Source</label><select id="inSrc" name="src"><option value="job">Job (employment)</option><option value="mercury">Mercury agency</option><option value="biz">Other business</option><option value="other">Other income</option></select></div>
+        <div class="fld"><label for="inLab">What</label><input id="inLab" name="label" maxlength="80" placeholder="e.g. December salary"></div>
+        <div class="fld"><label for="inUsd">Amount ($)</label><input id="inUsd" name="usd" type="number" inputmode="decimal" min="0" step="0.01" required></div>
+        <div class="full"><button class="btn-gold" type="submit">Add income</button></div>
+      </form>
+      <p class="t-cap muted" style="margin:8px 0 0">MFFU payouts come from the money file by themselves once one reaches your bank; do not add them here.</p>
+    </div></details>
+  </section>
+
+  <!-- spending -->
+  <section class="card stack anchor" id="spending" aria-labelledby="xh" style="gap:0">
+    <div class="pad stack" style="gap:10px">
+      <div class="sh"><h2 class="t-h2" id="xh">Business vs personal</h2><span class="r">this year</span></div>
+      <div class="split2">
+        <div class="box"><span class="l">Business (invested)</span><b class="fig" id="xBiz">—</b><span class="n" id="xBizN"></span></div>
+        <div class="box"><span class="l">Personal</span><b class="fig" id="xPer">—</b><span class="n" id="xPerN"></span></div>
+      </div>
+    </div>
+    <div class="rows" id="xList"></div>
+    <details class="add"><summary>+ Add a purchase or expense</summary><div>
+      <form class="frm" id="fOut" autocomplete="off">
+        <div class="fld"><label for="xDate">Date</label><input id="xDate" name="date" type="date" required></div>
+        <div class="fld"><label for="xScope">For</label><select id="xScope" name="scope"><option value="business">Business</option><option value="personal">Personal</option></select></div>
+        <div class="fld"><label for="xLab">What</label><input id="xLab" name="label" maxlength="80" placeholder="e.g. groceries"></div>
+        <div class="fld"><label for="xUsd">Amount ($)</label><input id="xUsd" name="usd" type="number" inputmode="decimal" min="0" step="0.01" required></div>
+        <label class="full row t-small muted" style="gap:8px;min-height:44px"><input type="checkbox" name="essential" class="check"> An essential (rent, food, insurance...)</label>
+        <div class="full"><button class="btn-gold" type="submit">Add expense</button></div>
+      </form>
+    </div></details>
+  </section>
+
+  <!-- bills + subscriptions -->
+  <section class="card stack anchor" id="bills" aria-labelledby="bh" style="gap:0">
+    <div class="pad stack" style="gap:10px">
+      <div class="sh"><h2 class="t-h2" id="bh">Bills &amp; subscriptions</h2><span class="r" id="bSum"></span></div>
+      <span class="t-small muted">Next 31 days</span>
+      <div class="rows card" id="bUp" style="background:none;box-shadow:none"></div>
+    </div>
+    <div class="rows" id="bList"></div>
+    <details class="add"><summary>+ Add a monthly bill or subscription</summary><div>
+      <form class="frm" id="fRec" autocomplete="off">
+        <div class="fld"><label for="rLab">Name</label><input id="rLab" name="label" maxlength="60" required placeholder="e.g. TradingView"></div>
+        <div class="fld"><label for="rUsd">$ a month</label><input id="rUsd" name="usd" type="number" inputmode="decimal" min="0" step="0.01" required></div>
+        <div class="fld"><label for="rKind">Kind</label><select id="rKind" name="kind"><option value="subscription">Subscription</option><option value="bill">Bill</option></select></div>
+        <div class="fld"><label for="rScope">For</label><select id="rScope" name="scope"><option value="business">Business</option><option value="personal">Personal</option></select></div>
+        <div class="fld"><label for="rDay">Due day (1-31)</label><input id="rDay" name="day" type="number" inputmode="numeric" min="1" max="31" value="1" required></div>
+        <div class="fld"><label for="rStart">Since (month)</label><input id="rStart" name="start" type="month" required></div>
+        <label class="full row t-small muted" style="gap:8px;min-height:44px"><input type="checkbox" name="essential" class="check"> An essential</label>
+        <div class="full"><button class="btn-gold" type="submit">Add</button></div>
+      </form>
+    </div></details>
+  </section>
+
+  <!-- tax -->
+  <section class="card pad stack anchor" id="tax" aria-labelledby="th" style="gap:10px">
+    <div class="sh"><h2 class="t-h2" id="th">Tax reserve</h2><a href="../business/taxes.html">Taxes page</a></div>
+    <div class="between"><span class="t-small muted" id="tWhy">—</span><b class="fig" style="font-size:22px" id="tUsd">—</b></div>
+    <form class="row" id="fTax" style="gap:8px"><div class="fld" style="flex:1"><label for="tPct">Set aside (% of business profit)</label><input id="tPct" type="number" inputmode="decimal" min="0" max="70" step="1"></div><button class="btn-ghost" type="submit" style="align-self:flex-end">Save</button></form>
+  </section>
+
+  <!-- goals -->
+  <section class="card stack anchor" id="goals" aria-labelledby="gh" style="gap:0">
+    <div class="pad"><div class="sh"><h2 class="t-h2" id="gh">Savings goals</h2><span class="tag2 you">Entered by you</span></div></div>
+    <div class="rows" id="gList"></div>
+    <details class="add"><summary>+ Add a savings goal</summary><div>
+      <form class="frm" id="fGoal" autocomplete="off">
+        <div class="fld full"><label for="gLab">Goal</label><input id="gLab" name="label" maxlength="60" required placeholder="e.g. Emergency fund"></div>
+        <div class="fld"><label for="gT">Target ($)</label><input id="gT" name="target" type="number" inputmode="decimal" min="1" step="1" required></div>
+        <div class="fld"><label for="gS">Saved so far ($)</label><input id="gS" name="saved" type="number" inputmode="decimal" min="0" step="1" value="0"></div>
+        <div class="full"><button class="btn-gold" type="submit">Add goal</button></div>
+      </form>
+    </div></details>
+  </section>
+
+  <!-- PROJECT FREEDOM -->
+  <section class="card pad stack anchor" id="freedom" aria-labelledby="fh" style="gap:14px">
+    <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 12 4l8 16"/><path d="M8.5 13h7"/></svg></span><h2 class="t-h2" id="fh">Project Freedom</h2><span class="tag2 real">Real income only</span></div>
+    <p class="t-small muted" style="margin:0">When could you leave your job? Measured only on business income that actually reached you (MFFU payouts and the income you entered). Sim profit and estimates are listed below, not counted.</p>
+    <div class="row" style="gap:16px;align-items:center">
+      <div class="ring" aria-hidden="true"><svg viewBox="0 0 112 112"><circle cx="56" cy="56" r="48" stroke="#241d33" stroke-width="9" fill="none"/><circle id="fArc" cx="56" cy="56" r="48" stroke="#f1c14b" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"/></svg><div class="c"><b class="fig" id="fScore">—</b><span>of 100</span></div></div>
+      <div class="stack" style="gap:4px;min-width:0"><span class="verdict" id="fVerdict">—</span><span class="t-small muted" id="fNeed">—</span><span class="t-small muted" id="fAvg">—</span></div>
+    </div>
+    <div class="stack" style="gap:6px">
+      <div class="between"><span class="t-small">The $10k a month milestone</span><span class="t-small tnum gold" id="fMile">—</span></div>
+      <div class="meter2"><i id="fMileBar" style="width:0%"></i></div>
+      <span class="t-cap muted">Average real business income of the last 3 full months.</span>
+    </div>
+    <div class="stack" style="gap:8px">
+      <div class="between"><span class="t-small" style="font-weight:600">Real business income, last 6 full months</span></div>
+      <div class="chart" id="fChart"></div>
+      <div class="legend" id="fLegend"></div>
+    </div>
+    <div id="fParts" aria-label="How the score is made"></div>
+    <form class="frm" id="fPlan" autocomplete="off" aria-label="Your Freedom numbers">
+      <div class="fld"><label for="pJob">Job income to replace ($/mo, after tax)</label><input id="pJob" name="job" type="number" inputmode="decimal" min="0" step="1"></div>
+      <div class="fld"><label for="pEss">Essential expenses ($/mo)</label><input id="pEss" name="essentials" type="number" inputmode="decimal" min="0" step="1"></div>
+      <div class="fld"><label for="pBiz">Business costs ($/mo)</label><input id="pBiz" name="bizCosts" type="number" inputmode="decimal" min="0" step="1"></div>
+      <div class="fld"><label for="pTax">Tax (%)</label><input id="pTax" name="taxPct" type="number" inputmode="decimal" min="0" max="70" step="1"></div>
+      <div class="fld"><label for="pSav">Savings today ($)</label><input id="pSav" name="savings" type="number" inputmode="decimal" min="0" step="1"></div>
+      <div class="fld"><label for="pEm">Emergency fund target ($)</label><input id="pEm" name="emergency" type="number" inputmode="decimal" min="0" step="1"></div>
+      <div class="fld"><label for="pMile">Milestone ($/mo)</label><input id="pMile" name="milestone" type="number" inputmode="decimal" min="1" step="1"></div>
+      <div class="fld" style="justify-content:flex-end"><button class="btn-gold" type="submit">Update</button></div>
+    </form>
+    <div class="simbox"><div class="between"><span class="t-small" style="font-weight:600">Not counted toward readiness</span><span class="tag2 est">Not income</span></div><div class="rows" id="fNot"></div></div>
+  </section>
+
+  <!-- backup -->
+  <section class="card pad stack anchor" id="backup" aria-labelledby="kh" style="gap:10px">
+    <div class="sh"><h2 class="t-h2" id="kh">Your entries</h2><span class="r" id="kN"></span></div>
+    <p class="t-small muted" style="margin:0">Everything marked "entered by you" lives in this phone's browser only. Export a copy to keep it safe or move it to another device.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <button class="btn-gold" type="button" id="kExp">Export JSON</button>
+      <label class="btn-ghost" for="kFile" style="cursor:pointer">Import file</label><input id="kFile" type="file" accept="application/json,.json" class="sr-only">
+      <button class="btn-ghost" type="button" id="kClr">Clear all</button>
+    </div>
+    <details class="add" style="border:0"><summary style="padding:0">Paste an export instead</summary><div style="padding:8px 0 0">
+      <textarea id="kTxt" rows="4" style="width:100%;border-radius:12px;border:1px solid var(--line2);background:#0b0910;color:var(--text);font:13px/1.4 ui-monospace,monospace;padding:10px" aria-label="Paste an Olympus money export"></textarea>
+      <button class="btn-ghost" type="button" id="kImp" style="margin-top:8px">Import pasted text</button>
+    </div></details>
+    <p class="t-small" id="kMsg" role="status" aria-live="polite" style="margin:0;color:var(--gold)"></p>
+  </section>
+  <p class="t-cap muted" style="margin:0">Real money: research/business/payouts.csv and expenses.csv, published as money/truth.json. Draft expenses wait for your yes on the <a href="../ledger/" style="text-decoration:underline">Ledger</a>.</p>
+</main>
+
+<nav class="tabbar" aria-label="Departments">
+  <ul>
+    <li><a href="home.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5h13V9"/><path d="M10 19.5v-5h4v5"/></svg><span>Home</span><i class="dot"></i></a></li>
+    <li><a href="trading.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5v3M7 15.5v5"/><rect x="5" y="6.5" width="4" height="9" rx="1"/><path d="M17 3.5v5M17 15.5v5"/><rect x="15" y="8.5" width="4" height="7" rx="1"/></svg><span>Trading</span><i class="dot"></i></a></li>
+    <li><a href="planner.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5l2 2 4-4"/></svg><span>Planner</span><i class="dot"></i></a></li>
+    <li><a href="agency.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="17" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3.5 12.5h17"/></svg><span>Agency</span><i class="dot"></i></a></li>
+    <li><a href="more.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/></svg><span>JARVIS</span><i class="dot"></i></a></li>
+  </ul>
+</nav>
+<script type="module" src="money.js"></script>
+</body>
+</html>
