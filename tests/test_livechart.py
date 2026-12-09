@@ -262,6 +262,9 @@ def test_page(shots=False):
             check("c. private link: 'LIVE from your PC', the PC's 179 bars + the forming bar (opens at the last close, closes at the PC's price)",
                   s["priv"] and s["stamp"].startswith("LIVE from your PC") and "live" in s["stampCls"] and s["n"] == 180 and abs(s["last"]["close"] - (pb[-1]["close"] + 4.25)) < 1e-6
                   and abs(s["last"]["open"] - pb[-1]["close"]) < 1e-6, (s["stamp"], s["n"], s["last"]))
+            # the PC's next snapshot carries the same new price: the 3 s poll landing inside the wait below must not pull the close back (was flaky)
+            snap2 = json.dumps({"running": True, "state": {"price": pb[-1]["close"] + 9.5}, "last_poll": NOW - 1, "bars": pb})
+            p.route("**/api/live/state*", lambda r: r.fulfill(status=200, content_type="application/json", body=snap2))
             p.evaluate(f"() => {{ const S = window.NQCHART.S; S.privSeen.push({{ t: {NOW}, p: {pb[-1]['close'] + 9.5} }}); window.NQCHART.liveTick(); }}")
             p.wait_for_timeout(800)
             s2 = p.evaluate(SNAP)

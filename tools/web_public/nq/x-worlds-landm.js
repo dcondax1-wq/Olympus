@@ -5,7 +5,7 @@
 // (worlds_bars.json from tools/worlds_bars.py, labelled with its date); neither = no ridges (never fake).
 // API (ES module, also window.NQX.worlds.land): start({ base?, demo? }) -> state(); stop(); state() -> { n, from, to, last, act, clock, why }.
 // Read only: sends nothing, stores nothing. Auto-starts on import unless <html data-nqw-land="0">.
-import * as B from './nqbars.js?v=b3';
+import * as B from './nqbars.js?v=b4';
 
 const NS = (window.NQX = window.NQX || {});
 const POLL_MS = 120000, SESSION_MIN = 23 * 60;

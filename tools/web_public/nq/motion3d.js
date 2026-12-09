@@ -139,6 +139,10 @@
       host.appendChild(tag); watch(tag);
     }
     if (!p) { tag.hidden = true; return; }
+    // day-ascend-chart: when the chart's own badge already says "Chart stopped HH:MM at X · PC price HH:MM Y" (nqchart.js age(), class
+    // pcnow), this second tag only repeated Y on top of it (the owner's 12-08 screenshot: two labels over each other): it steps aside
+    var ag = doc.getElementById('chartAge');
+    if (ag && !ag.hidden && /\bpcnow\b/.test(ag.className)) { tag.hidden = true; return; }
     var msg = doc.getElementById('chartMsg');   // the chart's own message ("Could not reach ...") owns the box: the tag steps aside
     tag.hidden = !!(msg && !msg.hidden && msg.offsetParent !== null);
     var b = tag.querySelector('.m3-pxv'), a = tag.querySelector('.m3-pxa');

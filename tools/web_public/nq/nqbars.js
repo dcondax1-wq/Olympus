@@ -197,10 +197,8 @@ function cleanTrade(r, open) {
 export function whyText(w) { const k = String(w || '').toUpperCase(); return WHY[k] || (k ? `Closed (${k.toLowerCase()})` : 'Closed'); }
 
 // ------------------------------------------------------------------------------------------------ sessions, levels, sweeps (night-nq-chart 2026-11-27)
-// Only what the PC's bars hold: each bar's ET session (Asia 18:00-02:00, London 02:00-08:00, New York 08:00-17:00), the highs / lows of
-// the sessions in the feed ("(part)" when the feed starts after the session began), and a SWEEP = a later bar that trades past a level
-// and closes back inside it (LIT's liquidity grab). Levels the bars cannot show (prior day, the whole Globex night) come only from the
-// PC itself (post.lv = {pdh, pdl, onh, onl}, optional): never guessed.
+// Only what the bars hold: each bar's ET session (Asia 18-02, London 02-08, New York 08-17), session highs / lows ('(part)' = the feed
+// starts later), a SWEEP = a later bar trading past a level and closing back inside; prior-day / night levels only from post.lv, never guessed.
 export const SESS = [{ k: 'asia', name: 'Asia', from: 18 * 60, to: 2 * 60 }, { k: 'london', name: 'London', from: 2 * 60, to: 8 * 60 }, { k: 'ny', name: 'New York', from: 8 * 60, to: 17 * 60 }];
 const minOf = (hmText) => { const [a, b] = String(hmText || '0:0').split(':'); return +a * 60 + +b; };
 export function sessionOf(t) {
@@ -254,30 +252,31 @@ export function levels(bars, post, tick) {
   return { levels: out.slice(0, 8), sweeps: sw };
 }
 
-// ------------------------------------------------------------------------------------------------ which price is current (QA 2026-11-27 #2)
-// The bars come about hourly in the bots' hours only; the PC's status post (pc_feed.js fetchLatest, every 15 min) carries its price at its
-// heartbeat. When that price is newer than the last bar the card must say so: the chart is "stopped at HH:MM", the current price is the PC's.
+// ---- which price is current (QA 11-27; ascend: own time + contract, docs/NQ_PRICE_TRUTH.md): a newer PC price = 'chart stopped HH:MM'
 export const PC_NEWER_S = 10 * 60, PC_MAX_AGE_S = 2 * 3600;
-/** {px, t} of the PC's newest price in its status post (lite), or null */
+/** {px, t, sym} of the PC's newest price in its status post (lite), or null; sym = its psym contract */
 export function pcNow(lite) {
-  const L = obj(lite), c = [];
-  if (num(L.price) != null && num(L.t) != null) c.push({ px: num(L.price), t: num(L.t) });
+  const L = obj(lite), c = [], sym = /^[A-Z]{1,4} \d\d-\d\d$/.test(String(L.psym || '').trim()) ? String(L.psym).trim() : '';
+  if (num(L.price) != null && num(L.t) != null) c.push({ px: num(L.price), t: num(L.t), sym });
   const g = obj(obj(L.pc).glance), gb = arr(g.bots).find((b) => isObj(b) && num(b.px) != null);
-  if (gb && num(g.t) != null) c.push({ px: num(gb.px), t: num(g.t) });
+  if (gb && num(g.t) != null) c.push({ px: num(gb.px), t: num(g.t), sym });
   return c.sort((a, b) => b.t - a.t)[0] || null;
 }
-/** the badge: {cls: live | warm | old | none, text, label, stopped (bool), pc: {px, t, age, diff} | null, tagTitle} for model m */
-export function freshness(m, pc, nowS) {
+/** the badge: {cls: live | warm | old | none, text, label, stopped (bool), pc: {px, t, age, diff} | null, tagTitle} for model m; cmp = pricetruth.compare */
+export function freshness(m, pc, nowS, cmp) {
   const now = num(nowS) != null ? num(nowS) : Date.now() / 1000;
   if (!m || m.state === 'none' || m.dataT == null) return { cls: 'none', text: '', label: '', stopped: false, pc: null, tagTitle: '' };
   const a = Math.max(0, now - m.dataT), mins = Math.floor(a / 60), barHm = hm(m.dataT, now);
   const P = pc && num(pc.px) != null && num(pc.t) != null && now - pc.t <= PC_MAX_AGE_S && pc.t >= m.dataT + PC_NEWER_S
     ? { px: num(pc.px), t: num(pc.t), age: Math.max(0, now - pc.t), diff: num(pc.px) - m.last } : null;
   if (P) {
-    const d = P.diff, dw = `${d >= 0 ? '+' : ''}${px(d)}`;
+    // ascend: across a roll never a difference
+    const C = cmp && cmp({ px: m.last, t: m.dataT, sym: m.sym || '', src: 'chart' }, { px: P.px, t: P.t, sym: pc.sym || '', src: 'pc' }, now);
+    if (C && C.mixed) return { cls: 'old', stopped: true, pc: null, mixed: true, tagTitle: `last bar ${barHm.replace(' ET', '')}`, text: C.text, label: C.label };
+    const d = P.diff, dw = `${d >= 0 ? '+' : ''}${px(d)}`, pcHm = hm(P.t, now), sym = C && C.sym ? ` · ${C.sym}` : '';
     return { cls: 'old', stopped: true, pc: P, tagTitle: `last bar ${barHm.replace(' ET', '')}`,
-      text: `Chart stopped ${barHm} · NQ now ${px(P.px)} (${dw}), PC ${P.age < 90 ? 'just now' : ageWords(P.age) + ' ago'}`,
-      label: `The chart's newest bar is from ${barHm}, ${ageWords(a)} ago. The PC's price now is ${px(P.px)}, ${dw} points from the chart's last close.` };
+      text: `Chart stopped ${barHm} at ${px(m.last)} · PC price ${pcHm} ${px(P.px)} (${dw})${sym}`,
+      label: `The chart's newest bar is from ${barHm}, ${ageWords(a)} ago, closing at ${px(m.last)}. The PC's price at ${pcHm} is ${px(P.px)}, ${dw} points from it${sym}.` };
   }
   const cls = a < 20 * 60 ? 'live' : m.state === 'ok' ? 'warm' : 'old';
   return { cls, stopped: cls === 'old', pc: null, tagTitle: cls === 'live' ? '' : `last bar ${barHm.replace(' ET', '')}`,
@@ -286,9 +285,7 @@ export function freshness(m, pc, nowS) {
 }
 
 /** what the card shows for one account filter ('all' or a key) at nowS (seconds) */
-// day-appqa2: the fast status post (lite.at: [entry_t, exit_t, dir, qty, entry, stop, target, why, usd, r]) names every account's closed trades with
-// prices; the chart post can miss an account (25K #2, Rapid) or an exit price ("Stop hit at -"). Rows the chart post has keep its words; gaps fill.
-// the chart post keys the 1st Rapid 'rapid25' (tools/live_trades.ACCOUNTS via pc_report._chart_accounts): 'rapid' here made every Rapid #1 trade a 2nd row (w8-rapidtonight-rt)
+// day-appqa2: lite.at fills accounts / exit prices the chart post misses (its own rows keep their words); 'rapid25' = the 1st Rapid (w8-rapidtonight-rt)
 const AT_K = { mffu50k_eval: 'z50k', b25k_2: 'z25k2', atlas: 'atlas25f', rapid: 'rapid25', rapid2: 'rapid2', rapid3: 'rapid3' };   // w8-rapidtonight: + Rapid #2 / #3
 const AT_NAME = { rapid25: ['Rapid EOD 25K', 'LIT', 'Rapid'], rapid2: ['Rapid EOD 25K #2', 'LIT', 'Rapid #2'], rapid3: ['Rapid EOD 25K #3', 'LIT', 'Rapid #3'] };
 function withAtClosed(post, lite) {
@@ -387,7 +384,7 @@ export function model(post0, acct, nowS, lite) {
   const message = state === 'ok' ? '' : `These are the PC's last bars (${hm(dataT, now)}, ${ageWords(age)} ago). ${EVERY}.`;
   const none = !op.length && !cl.length ? (want === 'all' ? 'No trade today yet. Quiet days are normal: the plan is 2 to 4 trades a week.'
     : `The chart's post shows no trade on ${A[want] ? A[want].name : 'these accounts'} today (the trades list in the PC's status post can be newer).`) : '';   // day-appqa: never contradict the status tiles
-  return { state, acct: want, chips, candles, markers, lines, extent, list, asOf, age, dataT, message, none, last: lastC, forming: num(post.f) === 1,
+  return { state, acct: want, chips, candles, markers, lines, extent, list, asOf, age, dataT, message, none, last: lastC, forming: num(post.f) === 1, sym,
     view: { from, to: n - 1 }, n, first: bars[0][0], open: op.length, closed: cl.length, sessions: sess, levels: lvls, sweeps,
     zones: op.filter((r) => r.sl != null || r.tp != null).map((r) => ({ k: r.k, s: r.s, e: r.e, sl: r.sl, tp: r.tp, from: barIndex(bars, r.t) >= 0 ? candles[barIndex(bars, r.t)].time : candles[0].time })),
     label: `NQ 5-minute chart, ${n} bars from ${hm(bars[0][0], now)} to ${hm(bars[n - 1][0] + TF, now)}, last price ${px(lastC)}. ${plural(op.length, 'open trade')}, ${plural(cl.length, 'closed trade')}${want === 'all' ? '' : ' on ' + (A[want] ? A[want].name : want)}.` };

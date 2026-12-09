@@ -6,8 +6,9 @@
 // the page is open. The chart: TradingView Lightweight Charts 5.2.1 (Apache-2.0), vendored in vendor/ (no CDN: it works offline),
 // loaded after the page. Its own module and card: a failure here never touches the rest of the NQ page. Text only through textContent.
 // Read only: it sends nothing, stores nothing, places nothing. window.NQCHART is the test hook. ?acct=z50k opens on one account.
-import * as B from './nqbars.js?v=b3';
-import * as L from './lcmodel.js?v=1e6';     // day-livechart 2026-11-27: what the bots see (pure)
+import * as B from './nqbars.js?v=b4';
+import * as L from './lcmodel.js?v=1e6';
+import * as PT from './pricetruth.js?v=1';  // day-ascend-chart: one contract, each figure's own time (docs/NQ_PRICE_TRUTH.md)
 
 const LIB = 'vendor/lightweight-charts.standalone.production.js?v=5.2.1';
 const POLL_MS = 120000;
@@ -335,7 +336,7 @@ function age() {
   const box = $('chartBox'), m = S.model; if (!box) return;
   let el = $('chartAge');
   if (!el) { el = h('div', 'cage'); el.id = 'chartAge'; box.appendChild(el); }
-  const f = B.freshness(m, S.pc, Date.now() / 1000);
+  const f = B.freshness(m, S.pc, Date.now() / 1000, PT.compare);
   if (f.cls === 'none') { el.hidden = true; return; }
   el.hidden = false; el.className = 'cage ' + f.cls + (f.pc ? ' pcnow' : '');
   if (S.stale !== (f.cls !== 'live')) { S.stale = f.cls !== 'live'; placePulse(); }   // the pulsing dot means live: never on old bars
@@ -345,7 +346,16 @@ function age() {
   try { if (S.tag) S.tag.applyOptions({ title: f.tagTitle }); } catch (e) { /* the badge says it */ }
   try {
     if (S.pcLine) { S.series.removePriceLine(S.pcLine); S.pcLine = null; }
-    if (f.pc && S.series && S.lib) S.pcLine = S.series.createPriceLine({ price: f.pc.px, color: '#f1c14b', lineWidth: 1, lineStyle: S.lib.LineStyle.Dashed, axisLabelVisible: true, title: 'NQ now (PC)' });
+    if (f.pc && S.series && S.lib) S.pcLine = S.series.createPriceLine({ price: f.pc.px, color: '#f1c14b', lineWidth: 1, lineStyle: S.lib.LineStyle.Dashed, axisLabelVisible: true, title: 'PC ' + B.hm(f.pc.t, Date.now() / 1000).replace(' ET', '') });
+    // day-ascend-chart: the owner's 12-08 screenshot had the PC's price 300 pts under the bars' range: its line was off the chart and
+    // only the last bar's 26,734 showed on the axis. The price scale now always takes the PC's price in (same contract only: f.pc).
+    const want = f.pc ? f.pc.px : null;
+    if (S.series && S.pcPx !== want) {
+      S.pcPx = want;
+      S.series.applyOptions({ autoscaleInfoProvider: (orig) => { const r = orig(); const v = S.pcPx;
+        if (v == null || !r || !r.priceRange) return r;
+        return { ...r, priceRange: { minValue: Math.min(r.priceRange.minValue, v), maxValue: Math.max(r.priceRange.maxValue, v) } }; } });
+    }
   } catch (e) { /* the badge says it */ }
 }
 function nowBtn() {
@@ -430,7 +440,10 @@ function stampNow() {
   const now = Date.now() / 1000, m = S.model || {};
   if (S.privOn && S.priv) return L.stamp('private', S.priv.t, now);
   const lt = S.pc && S.pc.t != null ? S.pc.t : null, t = Math.max(lt || 0, m.dataT || 0) || null;
-  return L.stamp('public', t, now);
+  const st = L.stamp('public', t, now);
+  // day-ascend-chart: "As of 23:29" sat right above bars that end 15:45 (the owner's 12-08 screenshot): the stamp names the bars' own time too
+  if (st && lt && m.dataT && lt - m.dataT > 600) st.text += ` · bars ${B.hm(m.dataT, now)}`;
+  return st;
 }
 function mk(id, cls, where, ref) {
   let e = $(id); if (e) return e;

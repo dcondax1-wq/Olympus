@@ -96,11 +96,12 @@ export function health(lite, nowS) {
 export function price(lite, bars) {
   const L = obj(lite), c = [];
   const g = obj(obj(L.pc).glance), gb = arr(g.bots).find((b) => isObj(b) && num(b.px) !== null);
-  if (num(L.price) !== null && num(L.t) !== null) c.push({ px: num(L.price), t: num(L.t), src: 'the PC report' });
-  if (gb && num(g.t) !== null) c.push({ px: num(gb.px), t: num(g.t), src: 'the bot' });
-  const B = obj(bars), n = num(B.n), last = B._last;
-  if (Array.isArray(last) && num(last[4]) !== null) c.push({ px: num(last[4]), t: num(last[0]) + 300, src: 'the chart' });
-  else if (n && num(B.t) !== null && num(B.px) !== null) c.push({ px: num(B.px), t: num(B.t), src: 'the chart' });
+  const ps = str(L.psym, 24), B = obj(bars), bs = str(B.sym, 24);
+  if (num(L.price) !== null && num(L.t) !== null) c.push({ px: num(L.price), t: num(L.t), src: 'the PC report', sym: ps });
+  if (gb && num(g.t) !== null) c.push({ px: num(gb.px), t: num(g.t), src: 'the bot', sym: ps });
+  const n = num(B.n), last = B._last;
+  if (Array.isArray(last) && num(last[4]) !== null) c.push({ px: num(last[4]), t: num(last[0]) + 300, src: 'the chart', sym: bs });
+  else if (n && num(B.t) !== null && num(B.px) !== null) c.push({ px: num(B.px), t: num(B.t), src: 'the chart', sym: bs });
   return c.sort((a, b) => b.t - a.t)[0] || null;
 }
 
@@ -191,7 +192,7 @@ export function openTrade(lite, bars, cards, nowS) {
   const bot = lead.bot || (LIT_IDS.includes(lead.acct) || lead.acct === 'rapid' ? 'lit' : 'atlas');
   return {
     bot, botName: BOT_NAME[bot] || bot, side: lead.dir === -1 ? 'SHORT' : 'LONG', dir: lead.dir, qty, entry, stop, target, be: same.some((x) => x.be), t: lead.t,
-    inFor: Math.max(0, nowS - lead.t), px: P ? P.px : null, pxT: P ? P.t : null, pxAge: P ? Math.max(0, nowS - P.t) : null, pxSrc: P ? P.src : '',
+    inFor: Math.max(0, nowS - lead.t), px: P ? P.px : null, pxT: P ? P.t : null, pxAge: P ? Math.max(0, nowS - P.t) : null, pxSrc: P ? P.src : '', pxSym: P ? P.sym || '' : '',
     pts, usd: usdNow, r, risk, riskUsd: risk !== null && qty ? risk * qty * PT_USD : null,
     toStop: P && stop !== null ? Math.abs(P.px - stop) : null, toTarget: P && target !== null ? Math.abs(target - P.px) : null,
     accounts: accts, others, lvl: P ? lvlOf(Math.max(0, nowS - P.t)) : 'bad',

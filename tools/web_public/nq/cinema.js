@@ -40,6 +40,7 @@
     try { var H = window.NQ_HOME; if (H && H.bars && H.bars.length > 3) b = H.bars; } catch (e) { /* none */ }
     if (!b) { try { var m = window.NQCHART.S.model; if (m && m.candles && m.candles.length > 3) b = m.candles.map(function (c) { return [c.time, c.open, c.high, c.low, c.close]; }); } catch (e) { /* no chart */ } }
     if (!b) return null;
+    S.lastT = b === (window.NQ_HOME || {}).bars ? num(b[b.length - 1][0]) : null;   // ascend: the last price + its bar time
     var c = b.map(function (x) { return num(x && x[4]); }).filter(function (v) { return v !== null; });
     if (c.length < 4) return null;
     if (c.length > 260) { var g = c.length / 260, out = []; for (var i = 0; i < 260; i++) out.push(c[Math.min(c.length - 1, Math.round(i * g))]); out[259] = c[c.length - 1]; c = out; }
@@ -344,7 +345,8 @@
         var oc = new T.Mesh(new T.SphereGeometry(0.04, 20, 20), new T.MeshBasicMaterial({ color: up ? 0xeafff0 : 0xffe3e6 })); oc.position.copy(head); G.add(oc);
         ring = new T.Mesh(new T.RingGeometry(0.09, 0.1, 64), new T.MeshBasicMaterial({ color: up ? 0x77db89 : 0xff5d6c, transparent: true, side: T.DoubleSide, blending: T.AdditiveBlending })); ring.position.copy(head); G.add(ring);
         var dl = new T.Line(new T.BufferGeometry().setFromPoints([head.clone(), new T.Vector3(head.x, 0, 0)]), new T.LineDashedMaterial({ color: up ? 0x77db89 : 0xff5d6c, dashSize: 0.03, gapSize: 0.03, transparent: true, opacity: 0.5 })); dl.computeLineDistances(); G.add(dl);
-        var nowTxt = 'NQ ' + px(c[n]) + (Tr && num(Tr.now) !== null ? ' · ' + usd(Tr.now, true) : '');
+        var lhm = ''; try { lhm = S.lastT > 1e9 ? ' · ' + new Date((S.lastT + 300) * 1e3).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) + ' ET' : ''; } catch (e) { /* none */ }
+        var nowTxt = 'NQ ' + px(c[n]) + lhm + (Tr && num(Tr.now) !== null ? ' · ' + usd(Tr.now, true) : '');
         tags.push({ el: tag('lv n' + (Tr && num(Tr.now) !== null && Tr.now < -0.5 ? ' neg' : ''), '', nowTxt), p: W2(head), ox: 14, oy: -34 });
       }
       // the account towers

@@ -5,8 +5,8 @@
 import * as D from './nqdesk.js?v=19e6m';
 import * as K7 from './clock7.js?v=4';
 import * as A from './acctcore.js?v=11';
-import * as B from './nqbars.js?v=b3';
-import * as L from './livecore.js?v=4e6';
+import * as B from './nqbars.js?v=b4';
+import * as L from './livecore.js?v=4e7';
 
 const $ = (id) => document.getElementById(id);
 const S = { home: null, lite: null, biz: null, payday: null, bars: null, feed: null, model: null, ready: false, loaded: false, polls: 0, barsAt: 0, seen: new Set(), fresh: new Map(), seenOnce: false };
@@ -98,7 +98,7 @@ function drawTrade(M) {
   cell('To target', O.toTarget === null ? '-' : L.ptsTxt(O.toTarget));
   cell('Risk', O.riskUsd === null ? '-' : L.usd(O.riskUsd));
   cell('Entered', L.et(O.t) ? `${L.et(O.t).hm} ET` : '-');
-  cell('Price from', O.pxSrc || '-');
+  cell('Price from', O.pxSrc ? `${O.pxSrc}${L.et(O.pxT) ? ' · ' + L.et(O.pxT).hm + ' ET' : ''}${O.pxSym ? ' · ' + O.pxSym : ''}` : '-');   // day-ascend-chart: its own time + contract
   drawChart(O);
 }
 

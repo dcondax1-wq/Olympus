@@ -94,7 +94,7 @@ EXT_LAST = ("pr", "hd", "bf", "glog", "bx", "upd")   # hd (night-holdclose, ~120
                                   # it can move up, with tests.test_updates_feed's "adding upd cuts no block" check kept green)
                                   # bf: the Brain app feed (engine/brain_feed, day-brain-feed 2026-11-24; <= 2 KB, cut 1400/900, then out)     # red-team 2026-11-21: the Brain's long thought stream takes only the room every other block left (cut 5/3, then out)
 # "zl": ZEUS learned, the nightly line (engine/zeus_learn.read_tiny, <= 220 bytes) -> the ZEUS page's "ZEUS learned" card
-CORE_KEYS = ("eh", "v", "kind", "lite", "src", "t", "every_s", "host", "model_state", "price", "day_pnl", "pc_verdict", "pc", "reporter",
+CORE_KEYS = ("eh", "v", "kind", "lite", "src", "t", "every_s", "host", "model_state", "price", "psym", "day_pnl", "pc_verdict", "pc", "reporter",
              "board", "accounts", "trimmed", "wp", "ar", "pulse", "p4", "ab", "df", "nt", "ods", "wb")   # wp: the phone app's push set-up (engine/push.app_block: public keys, ~230 bytes)
 # ods (night-of 2026-12-07): POSEIDON drive-stack verdict computed on the PC (engine/of_drivestack, ~140 B) in the CORE: the 2-part ext is
 #   full (tr, pr, bf, upd ... are cut from every post on 12-06), and this is the only road its full-year answer has to the cloud; it is the
@@ -734,6 +734,10 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
         m5 = read_bar_tail(f["m5"], 300) if f["m5"] else []
         m1 = read_bar_tail(f["m1"], 30) if f["m1"] else []
         snap["bf_bars"], snap["bf_root"] = chart_bars(m5, m1, int(now))[0][-300:], root
+        # day-ascend-chart (docs/NQ_PRICE_TRUTH.md): the contract the status post's "price" is on = the LE_BarFeed / LE_Feed chart LIT
+        # reads (the same files): "psym" in the core post, so the phone never compares a Dec price with a Mar chart across the roll
+        sym = f.get("sym") if f.get("src") == "nt" else None
+        snap["psym"] = str(sym).strip()[:24] if sym and str(sym).strip() else None
     except Exception:  # noqa: BLE001
         snap["bf_bars"], snap["bf_root"] = None, root
     # the order-flow study's one result line (engine/tickrec autopilot writes data/orderflow_note.json; plain JSON, no import)
@@ -924,6 +928,7 @@ def full(snap: dict) -> dict:
     hb = _d(snap.get("hb"))
     out = {"v": 1, "kind": "le-live", "lite": True, "src": "pc_report", "t": snap.get("live_t") or snap.get("hb_t"), "every_s": L.get("every_s") or hb.get("every_s"),
            "host": L.get("host") or hb.get("host"), "model_state": L.get("model_state"), "price": L.get("price"), "day_pnl": L.get("day_pnl"),
+           **({"psym": snap["psym"]} if snap.get("psym") else {}),
            "pc_verdict": verdict_now(snap, L.get("pc_verdict")),
            "pc": {k: pc.get(k) for k in ("running", "adapter", "position", "model_state", "host", "model", "present", "t", "age_s", "silent", "every_s",
                                          "glance")
