@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Markets</title>
+<meta name="description" content="Markets: the futures the owner watches (NQ, ES, RTY, YM, CL, GC, ZN, 6E, VX) with source and age on every figure, the session clocks, the NQ roll, volatility, liquidity, the high-impact calendar and a data-health panel. Live prices only over the private PC link.">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- MARKETS (day-ascend-mkt 2026-12-09, PROJECT ASCEND 3.4; docs/NQ_PRICE_TRUTH.md section 6). Live prices, spread and depth come ONLY
+     from the owner's PC over his private Tailscale link (engine/marketsnap.py, GET /api/next/markets/snapshot, same origin). On the public
+     site the page shows daily closes of complete sessions (nq/markets_daily.json), the calendar and the clocks: no real-time CME figure.
+     Every figure names its source and age; a market the PC does not record says "not connected" and what it needs. textContent only. -->
+<link rel="stylesheet" href="mkt.css?v=1">
+<script src="mktcore.js?v=1"></script>
+<script defer src="../pc_feed.js?v=n14"></script><script defer src="nqfeed.js?v=3"></script><!-- the PC report's age (data health only) -->
+</head>
+<body>
+<main class="mk" id="mk" data-state="boot">
+  <header class="mk-top">
+    <a class="mk-back" href="index.html" aria-label="Back to NQ">&#8249; NQ</a>
+    <h1 class="mk-h">Mar<b>kets</b></h1>
+    <span class="mk-mode" id="mkMode" role="status" aria-live="polite">Loading</span>
+  </header>
+  <div class="mk-fixture" id="mkFixture" hidden>FIXTURE: sample PC answer for a screenshot, not real prices</div>
+
+  <section class="card hero" aria-labelledby="clkH">
+    <div class="hero-in">
+      <div><h2 id="clkH" class="clock"><span id="mkClock">--:--:--</span><small id="mkDay">New York time</small></h2></div>
+      <span class="gx" id="mkGx" data-s="open">CME</span>
+    </div>
+    <p class="roll" id="mkRoll">NQ roll: ...</p>
+  </section>
+
+  <section class="card" aria-labelledby="sessH">
+    <h2 id="sessH">Sessions <span class="tag">clock</span></h2>
+    <p class="sub">The bot’s session boxes, New York time. CME holidays are not known here: a holiday shows as open.</p>
+    <div class="sess" id="mkSess"></div>
+  </section>
+
+  <section class="card" aria-labelledby="insH">
+    <h2 id="insH">Futures <span class="tag" data-k="obs">observed</span></h2>
+    <p class="sub" id="insSub">Price, change and freshness of each market, with its source.</p>
+    <div class="ins" id="mkRows"></div>
+  </section>
+
+  <section class="card" aria-labelledby="volH">
+    <h2 id="volH">Volatility <span class="tag" data-k="obs">observed</span></h2>
+    <p class="sub">Daily closes: CBOE indexes and NQ’s own true range. Context, not a signal.</p>
+    <div class="tiles" id="mkVol"></div>
+  </section>
+
+  <section class="card" aria-labelledby="liqH">
+    <h2 id="liqH">Liquidity <span class="tag" data-k="obs">observed</span></h2>
+    <div class="tiles" id="mkLiq"></div>
+    <p class="src" id="mkLiqSrc"></p>
+  </section>
+
+  <section class="card" aria-labelledby="calH">
+    <h2 id="calH">High-impact calendar <span class="tag">next 7 days</span></h2>
+    <ul class="ev" id="mkCal"></ul>
+    <p class="src" id="mkCalSrc"></p>
+  </section>
+
+  <section class="card" aria-labelledby="hlH">
+    <h2 id="hlH">Data health</h2>
+    <ul class="hl" id="mkHealth"></ul>
+  </section>
+
+  <section class="card" aria-labelledby="naH">
+    <h2 id="naH">Not shown, and why</h2>
+    <ul class="hl na" id="mkNa"></ul>
+  </section>
+
+  <section class="card links" aria-label="More">
+    <a class="btn" href="rtchart.html">NQ ticks (live chart)</a>
+    <a class="btn" href="poseidon-lab.html">POSEIDON lab</a>
+    <a class="btn" href="market.html">Market Brain</a>
+  </section>
+
+  <footer class="foot">
+    <p class="status" id="mkStatus" role="status" aria-live="polite"></p>
+    <p>Real-time CME prices travel only from your PC to your own phone (Tailscale). The public site shows daily closes of finished sessions only.</p>
+    <p>Display only: nothing here trades, sizes or arms a bot.</p>
+  </footer>
+</main>
+<script src="markets.js?v=1"></script>
+</body>
+</html>

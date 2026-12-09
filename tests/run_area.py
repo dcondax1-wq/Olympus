@@ -144,6 +144,8 @@ AREAS["nq"].append("nq_of")             # night-nq-of 2026-11-27: the order-flow
 AREAS["nq"].append("nq_week")           # day-weekreview 2026-11-27: Week in Review (nq/week.*, tools/week_review.py); its own line
 AREAS["nq"].append("nq_chart_pro")      # night-nq-chart 2026-11-27: chart levels / sweeps / honest age
 AREAS["nq"] += ["nq_rtchart", "tickstream"]   # day-ascend-chart 2026-12-09: NQ ticks page + price truth (nq/rtchart.*, tickagg.js, pricetruth.js) + the PC tick stream (engine/tickstream.py)
+AREAS["nq"] += ["nq_markets", "depthstream"]   # day-ascend-mkt 2026-12-09: Markets (nq/markets.*, mktcore.js, markets_daily.json) + POSEIDON lab (nq/poseidon-lab.*, oflab.js) + the PC book stream / markets snapshot (engine/depthstream.py, engine/marketsnap.py)
+AREAS["pc"].append("depthstream")   # the same red team on the PC side
 AREAS["nq"].append("hub_dayplan")       # brain-dayplan 2026-12-02: hub dayplan (tools/hubs/build_dayplan.py: London + NY day plan, walk-forward scored, no look-ahead)
 AREAS["nq"].append("liquidity_draws")   # w8-liquidity 2026-12-03: tools/liquidity_draws.py (pool odds by 16:00 ET, no look-ahead, interpolated + stale-paused odds); its own line
 AREAS["nq"].append("hubs_nightly")   # e5-nightly 2026-12-02: tools/hubs/nightly.py (pull + 7 hubs + grade -> scores.json + index; never touches trading)
