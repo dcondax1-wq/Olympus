@@ -1,0 +1,69 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090812">
+<meta name="color-scheme" content="dark">
+<title>Bots HQ · NQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="galaxy.css">
+<link rel="stylesheet" href="hq.css">
+</head>
+<!-- BOTS HQ (PROJECT ASCEND 3.7, day-ascend-bots 2026-12-09): one page per bot (Zlarior / LIT, ATLAS, the Rapid accounts), chosen with
+     ?b=lit|atlas|rapid. Every line comes from what the bots already publish (hqcore.js lists the sources); a missing source says so. -->
+<body class="t-galaxy hq" data-page="bots">
+<main class="page wide">
+  <header class="gx-hero span">
+    <div class="gx-top">
+      <a class="back" href="trading.html"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>NQ Trading</a>
+      <span class="fresh" id="fresh"><i></i><span id="freshT">Checking the PC…</span></span>
+    </div>
+    <div class="hero-t">
+      <span class="core3d" id="core" aria-hidden="true"><i></i><i></i><b></b></span>
+      <div style="min-width:0">
+        <h1 id="bName">Bots HQ</h1>
+        <p id="bMethod">Every bot, why it trades or waits</p>
+      </div>
+    </div>
+    <div class="hq-tabs" id="bTabs" role="tablist" aria-label="Bots"></div>
+  </header>
+
+  <div class="stack" style="gap:20px">
+    <section class="why rise" id="why" aria-live="polite">
+      <div class="lbl"><i></i><span>Why now</span></div>
+      <h2 id="whyH">Reading the PC…</h2>
+      <p id="whyS"></p>
+      <div class="src" id="whySrc"></div>
+    </section>
+    <section class="card blk rise" aria-labelledby="hSt"><div id="bStatus"><p class="loading">Loading…</p></div></section>
+    <section class="card blk rise" aria-labelledby="hRk"><div id="bRisk"><p class="loading">Loading…</p></div></section>
+    <section class="card blk rise" aria-labelledby="hSs"><div id="bStats"><p class="loading">Loading…</p></div></section>
+  </div>
+  <div class="stack" style="gap:20px">
+    <section class="card blk rise"><div id="bExec"><p class="loading">Loading…</p></div></section>
+    <section class="card blk rise"><div id="bMissed"><p class="loading">Loading…</p></div></section>
+    <section class="card blk rise"><div id="bTrades"><p class="loading">Loading…</p></div></section>
+    <p class="note">Read only: this page never arms, sizes or places a trade. Sim / eval P&amp;L is not money until a payout reaches your bank.</p>
+    <a class="btn-s" href="mffu.html" style="align-self:flex-start">MFFU center: every account, payouts, clocks</a>
+  </div>
+</main>
+
+<nav class="tabbar" aria-label="Departments">
+  <ul>
+    <li><a href="home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5h13V9"/><path d="M10 19.5v-5h4v5"/></svg><span>Home</span><i class="dot"></i></a></li>
+    <li><a href="trading.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5v3M7 15.5v5"/><rect x="5" y="6.5" width="4" height="9" rx="1"/><path d="M17 3.5v5M17 15.5v5"/><rect x="15" y="8.5" width="4" height="7" rx="1"/></svg><span>Trading</span><i class="dot"></i></a></li>
+    <li><a href="planner.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5l2 2 4-4"/></svg><span>Planner</span><i class="dot"></i></a></li>
+    <li><a href="agency.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="17" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3.5 12.5h17"/></svg><span>Agency</span><i class="dot"></i></a></li>
+    <li><a href="more.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/></svg><span>JARVIS</span><i class="dot"></i></a></li>
+  </ul>
+</nav>
+<script src="../pc_feed.js?v=n14"></script>
+<script src="hqcore.js"></script>
+<script src="hqui.js"></script>
+<script src="bots.js"></script>
+</body>
+</html>

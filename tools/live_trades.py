@@ -30,7 +30,7 @@ ATLAS_KEYS = {"ema_lon_vix": "EMA", "macd_sweep": "MACD", "sr_nyreclaim": "S/R"}
 # key: (name, bot or None = from the row, ids that mean it). Order = the order the page shows them.
 ACCOUNTS = {
     "z50k": ("Zlarior 50K", "LIT", ("zlarior", "mffu50k_eval", "lit", "main", "fleet")),
-    "z25k2": ("Zlarior 25K #2", "LIT", ("b25k_2",)),
+    "z25k2": ("Zlarior 25K #2", "LIT", ("b25k_2", "acctb25k_2x", "acctb25k_2", "x:b25k_2")),   # acctb25k_2x = its PC state-file slot
     "atlas25f": ("ATLAS funded 25K", "ATLAS", ("atlas", "acctb", "account_b")),
     "rapid25": ("Rapid 25K", None, ("rapid", "acctr", "rapid25k", "rapid_25k", "rapideod", "rapid_eod")),
     "rapid2": ("Rapid #2", None, ("rapid2", "acctr2")),     # the 2nd Rapid (engine/rapid slot "rapid2"): its own row, never the 1st's
@@ -48,12 +48,29 @@ def acct_key(acct, bot=None) -> str | None:
         if a in ids or (k == "rapid25" and a.startswith("rapid") and a not in ("rapid2", "rapid3")):
             return k
     if re.fullmatch(r"[a-z0-9_]{2,24}", a):
-        return a                                # a new account the PC added: its own key (the page names it by its id)
+        return opaque_key(a)                    # a new account the PC added: its own key, but never its internal slot id (public file)
     return None
 
 
+def opaque_key(a: str) -> str:
+    """ASCEND 3.7 (audit finding 13): an account the table does not know gets a stable key that does not carry its PC slot id
+    ("acctb25k_9z" -> "new_3f2a1c"); the public trades.json names it "New account", never "Account <id>"."""
+    import hashlib
+    return "new_" + hashlib.sha1(str(a).encode("utf-8")).hexdigest()[:6]
+
+
 def acct_name(key: str) -> str:
-    return ACCOUNTS[key][0] if key in ACCOUNTS else f"Account {key}"
+    return ACCOUNTS[key][0] if key in ACCOUNTS else "New account"
+
+
+def public_key(ak) -> str | None:
+    """a key already in a published file -> the key it must have now (known ids -> their account, old raw ids -> opaque)."""
+    a = str(ak or "").strip().lower()
+    if not a:
+        return None
+    if a in ACCOUNTS or re.fullmatch(r"new_[0-9a-f]{6}", a):
+        return a
+    return acct_key(a)
 
 
 def _f(v):

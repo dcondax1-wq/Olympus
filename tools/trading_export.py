@@ -209,8 +209,39 @@ def build(pc_days: str | None = None) -> dict:
                                 "tools/live_trades.py), the old heartbeat snapshot before it, and at run time the PC's 15-minute feed."}}
 
 
+def scrub(bundle: dict) -> dict:
+    """ASCEND 3.7 (audit finding 13, 2026-12-09): the file is public, so no live row may carry a PC slot id. Every live row's "ak" goes
+    through live_trades.public_key (acctb25k_2x -> z25k2; an unknown id -> an opaque "new_xxxxxx"), its "an" / "id" follow, rows that
+    now share an id are kept once, and "accts" is rebuilt from the rows. Also scrubs the account digits (a4). Same input, same output."""
+    b = json.loads(json.dumps(bundle))
+    seen, rows = set(), []
+    for r in b.get("trades") or []:
+        if r.get("src") == "live" and r.get("ak"):
+            nk = LT.public_key(r["ak"]) or "new_000000"
+            if nk != r["ak"]:
+                if str(r.get("id") or "").startswith(f"live.{r['ak']}."):
+                    r["id"] = f"live.{nk}." + str(r["id"])[len(f"live.{r['ak']}."):]
+                r["ak"] = nk
+            r["an"] = LT.acct_name(nk)
+        r.pop("a4", None)
+        if r.get("id") in seen:
+            continue
+        seen.add(r.get("id"))
+        rows.append(r)
+    b["trades"] = rows
+    b["n"] = len(rows)
+    accts = {}
+    for r in rows:
+        if r.get("src") == "live" and r.get("ak"):
+            ac = accts.setdefault(r["ak"], {"name": r.get("an"), "bot": r.get("bot"), "n": 0, "from": r["day"], "to": r["day"]})
+            ac["n"] += 1
+            ac["from"], ac["to"] = min(ac["from"], r["day"]), max(ac["to"], r["day"])
+    b["accts"] = accts
+    return b
+
+
 def dump(bundle: dict) -> str:
-    return json.dumps(bundle, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n"
+    return json.dumps(scrub(bundle), sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n"
 
 
 def main(argv=None) -> int:
