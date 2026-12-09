@@ -255,6 +255,10 @@
 "basis": "docstring",
 "tag": "pc-report"
 },
+"deadman": {
+"basis": "docstring",
+"tag": "pc-report"
+},
 "depthrec": {
 "basis": "docstring",
 "tag": "research"
@@ -708,6 +712,14 @@
 "tag": "pc-report"
 },
 "of_conflog": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"of_cont": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"of_cont_night": {
 "basis": "docstring",
 "tag": "pc-report"
 },

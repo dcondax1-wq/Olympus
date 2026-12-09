@@ -126,13 +126,24 @@ export function model({ room, lite, nowS }) {
 export const OFC_ROWS = [['S', 'TRIDENT: sweep + delta flip (the strategy)', 'at $250 a trade'], ['DF', 'Delta flip after a sweep', 'per micro'],
   ['LF', 'Large-lot fade', 'per micro'], ['HC', 'First-hour CVD (must beat price alone)', 'per micro']];
 const halfWord = (ch) => (ch === '+' ? 'up' : ch === '-' ? 'down' : 'too few');
+// day-ofcont 2026-12-09: the 6 order-flow CONTINUATION rules (engine/of_cont_night.tiny, status core "ods" -> "k"), each one string
+// "<P|F|W><trades> <PF> <net $> <halves +-.><y|n beats its price-only twin>" ("<P|F|W><trades> <net $> ..." when the PF was cut for size)
+export const OFK_ROWS = [['IB', 'Continuation: range break on strong buying / selling'], ['SG', 'Continuation: level sweep that keeps going'],
+  ['OD', 'Continuation: opening drive, first pullback'], ['TD', 'Continuation: trend day at noon'],
+  ['AC', 'Continuation: afternoon trend into the close'], ['VW', 'Continuation: VWAP pullback with the flow']];
+export function ofkCell(x) {
+  const m = typeof x === 'string' ? /^([PFW])(\d+) (?:(-|\d+(?:\.\d+)?) )?(-?\d+) ([+.-]{2})([yn])$/.exec(x) : null;
+  if (!m) return null;
+  return { v: m[1], n: Number(m[2]), pf: m[3] && m[3] !== '-' ? Number(m[3]) : null, net: Number(m[4]), hv: m[5], twin: m[6] === 'y' };
+}
 export function ofcModel(L, nowS) {
   const now = num(nowS) ?? Date.now() / 1000;
   const ods = L && L.ods && typeof L.ods === 'object' ? L.ods : null;
-  const c = ods && ods.c && typeof ods.c === 'object' ? ods.c : null;
+  const k = ods && ods.k && typeof ods.k === 'object' ? ods.k : null;
+  const c = ods && ods.c && typeof ods.c === 'object' ? ods.c : (k || null);
   if (!c) {
     return { pending: true, big: "Runs tonight on the PC's full tick year", chip: 'tonight', level: 'warn', rows: [],
-      note: 'TRIDENT (the order-flow strategy) and 3 order-flow ideas, rules frozen before the data. The PC tests them on its own year of NQ ticks after the close; the verdict shows here the next time it posts. Paper only.' };
+      note: 'TRIDENT (the order-flow strategy), 3 order-flow ideas and 6 continuation ideas (trade WITH the flow, each against the same trade on price alone), rules frozen before the data. The PC tests them on its own year of NQ ticks after the close; the verdict shows here the next time it posts. Paper only.' };
   }
   const p = Array.isArray(c.p) && c.p.length === 2 && num(c.p[0]) !== null && num(c.p[1]) !== null ? c.p : null;
   const rows = [];
@@ -145,6 +156,13 @@ export function ofcModel(L, nowS) {
       name: k === 'S' && typeof pick === 'string' && pick !== '-' ? `${name} · pick ${pick}` : name,
       nums: [num(n) !== null ? `${n} trades` : null, num(pf) !== null ? `PF ${pf.toFixed(2)}` : null, num(net) !== null ? `${fmtUsd(net)} ${unit}` : null,
         typeof hv === 'string' && hv.length === 2 ? `Jan-Jun ${halfWord(hv[0])} · Jul-Dec ${halfWord(hv[1])}` : null].filter(Boolean) });
+  }
+  for (const [key, name] of (k ? OFK_ROWS : [])) {
+    const x = ofkCell(k[key]);
+    if (!x) continue;
+    rows.push({ k: key, kind: x.v === 'P' ? 'yes' : x.v === 'F' ? 'no' : 'few', word: x.v === 'P' ? 'PASS' : x.v === 'F' ? 'FAIL' : 'TOO FEW YET', name,
+      nums: [`${x.n} trades`, x.pf !== null ? `PF ${x.pf.toFixed(2)}` : null, `${fmtUsd(x.net)} per micro`,
+        `Jan-Jun ${halfWord(x.hv[0])} · Jul-Dec ${halfWord(x.hv[1])}`, x.n ? (x.twin ? 'beats price alone' : 'no better than price alone') : null].filter(Boolean) });
   }
   const pass = rows.filter((r) => r.kind === 'yes').length, allNo = rows.length > 0 && rows.every((r) => r.kind === 'no');
   const big = !rows.length ? (p ? `Running: ${p[0]} of ${p[1]} days done` : "Runs tonight on the PC's full tick year")

@@ -663,6 +663,12 @@ def autopilot(now: dt.datetime | None = None, study=None, nd: str | None = None)
             of_cs = of_cands.pc_nightly(_base(), budget_s=max(0.0, min(of_cands.KICK_S, left_now - 900)))
         except Exception as e:  # noqa: BLE001
             of_cs = {"error": e.__class__.__name__}
+        try:                                           # day-ofcont 2026-12-09: the 6 order-flow CONTINUATION rules + price-only twins
+            from . import of_cont_night                # (engine/of_cont.py, research/ofcont-2026-12-09/DESIGN.md: summaries only, paper,
+            left_now = seconds_left(et if now is not None else dt.datetime.now(ET))   # bounded, own cache; LE_OFCONT=0 = off)
+            of_ct = of_cont_night.pc_nightly(_base(), budget_s=max(0.0, min(of_cont_night.KICK_S, left_now - 900)))
+        except Exception as e:  # noqa: BLE001
+            of_ct = {"error": e.__class__.__name__}
         want = None
         if len(days) >= STUDY_DAYS and not runs:
             want = "first look"
@@ -671,7 +677,7 @@ def autopilot(now: dt.datetime | None = None, study=None, nd: str | None = None)
             want = "final look (backfill done)"
         out = {"ran": False, "ingest": {k: ing.get(k) for k in ("ok", "files", "rows")}, "nq_days": len(days),
                "backfill": st.get("backfill"), "oldest": st.get("oldest"), "of_summaries": of_sum, "of_battery": of_bat, "of_journal": of_jr, "of_conflog": of_cl, "of_learn": of_ln, "of_drivestack": of_ds,
-               "of_cands": of_cs}
+               "of_cands": of_cs, "of_cont": of_ct}
         if not want:
             out["why"] = "waiting: %d of %d NQ tick days" % (len(days), STUDY_DAYS) if len(days) < STUDY_DAYS else "already ran"
             return out

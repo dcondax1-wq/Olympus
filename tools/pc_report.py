@@ -744,6 +744,8 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
     # full-year verdict computed ON the PC (engine/of_drivestack.pc_nightly, ~140 B): reaches the cloud even while the tick year cannot
     snap["ofc"] = read_json(os.path.join(root, "logs", "orderflow", "ofcands_tiny.json"), None)   # day-ofstrat: the order-flow
     # strategy test on the PC's tick year (engine/of_cands: of2 candidates + TRIDENT, <= 200 B): rides the core inside "ods" as "c"
+    snap["ofk"] = read_json(os.path.join(root, "logs", "orderflow", "ofcont_tiny.json"), None)   # day-ofcont: the order-flow
+    # CONTINUATION pack on the PC's tick year (engine/of_cont_night, <= 160 B): rides the core inside "ods" as "k"
     snap["wb"] = read_json(os.path.join(root, "data", "wsbrain_tiny.json"), None)   # day-wsbrain: the Market Brain brief (engine/wsbrain.tiny; plain JSON, no import)
     snap["tr"] = read_json(os.path.join(root, "data", "tickrec_tiny.json"), None)   # day-pillars 2026-11-24: the order-flow tick count (engine/tickrec.write_tiny; plain JSON, no import)
     try:                                    # the Kalshi rewards PAPER card (tools/kalshi_rewards_paper.py public summary, < 1 KB)
@@ -1114,6 +1116,10 @@ def full(snap: dict) -> dict:
         out["ods"] = {k: snap["ods"].get(k) for k in ("v", "sd", "s", "n", "pf", "net", "pm", "dd", "fn", "fnet", "l", "t")}   # paper research
     if isinstance(snap.get("ofc"), dict):    # day-ofstrat: the order-flow strategy test verdict (engine/of_cands.tiny, <= 200 B) extends the
         out["ods"] = {**(out.get("ods") or {}), "c": {k: v for k, v in snap["ofc"].items() if k in OFC_KEYS}}   # ods block (no new key)
+    if isinstance(snap.get("ofk"), dict):    # day-ofcont: the continuation pack's verdict (engine/of_cont_night.tiny, <= 160 B), same block
+        ofk = {k: v for k, v in snap["ofk"].items() if k in OFK_KEYS and isinstance(v, (str, int, list))}
+        if ofk and len(json.dumps(ofk, separators=(",", ":"), default=str)) <= 200:    # a damaged file can never fatten the core
+            out["ods"] = {**(out.get("ods") or {}), "k": ofk}
     if isinstance(snap.get("ofl"), dict):    # day-ofready2: the order-flow lane on the Sim account (the OF control room's "ofl")
         out["ofl"] = snap["ofl"]
     if isinstance(snap.get("bzl"), dict):    # day-blitz-sim: BLITZ practice (Sim) lane today + forward n / PF / net / DD / slip / gate state
@@ -1187,6 +1193,7 @@ def _life(b) -> dict | None:
 
 
 OFC_KEYS = ("v", "t", "s", "l", "h", "p", "LF", "DF", "HC", "S")   # engine/of_cands.tiny
+OFK_KEYS = ("v", "t", "s", "l", "p", "IB", "SG", "OD", "TD", "AC", "VW")   # day-ofcont: engine/of_cont_night.tiny
 
 
 def _drop_ofc(o: dict) -> None:
@@ -1194,6 +1201,15 @@ def _drop_ofc(o: dict) -> None:
     ods = o.get("ods")
     if isinstance(ods, dict):
         ods.pop("c", None)
+        if not ods:
+            o.pop("ods", None)
+
+
+def _drop_ofk(o: dict) -> None:
+    """day-ofcont: drop the continuation pack line (core "ods" -> "k") first of all; an "ods" left empty goes with it."""
+    ods = o.get("ods")
+    if isinstance(ods, dict):
+        ods.pop("k", None)
         if not ods:
             o.pop("ods", None)
 
@@ -1220,20 +1236,22 @@ def _refill(out: dict, orig: dict, max_bytes: int) -> None:
     put(out, "df", orig.get("df"))
     ods0 = orig.get("ods") if isinstance(orig.get("ods"), dict) else None
     if ods0:
-        put(out, "ods", {k: v for k, v in ods0.items() if k != "c"} or None)
+        put(out, "ods", {k: v for k, v in ods0.items() if k not in ("c", "k")} or None)
     put(out, "wb", orig.get("wb"))
-    if ods0 and "c" in ods0:
-        if "ods" in out:
-            put(out["ods"], "c", ods0["c"])
-        else:
-            put(out, "ods", {"c": ods0["c"]})
+    for ck in ("c", "k"):                          # day-ofcont: "k" (continuation pack) is put back last: it was cut first
+        if ods0 and ck in ods0:
+            if "ods" in out:
+                put(out["ods"], ck, ods0[ck])
+            else:
+                put(out, "ods", {ck: ods0[ck]})
 
 
 def _fit_core(out: dict, max_bytes: int) -> dict:
     """The core post under max_bytes: board lines, waiting texts, windows go first; the accounts block only after them."""
     nt0 = out.get("nt")                            # day-nttruth: the last-resort core keeps NinjaTrader's rows (lean)
     orig = json.loads(json.dumps(out, default=str))   # day-ofstrat: _refill puts back what fits in the room a later cut left
-    steps = [_drop_ofc,                                # day-ofstrat: the order-flow strategy test line ("ods" -> "c") goes first of all
+    steps = [_drop_ofk,                                # day-ofcont: the continuation pack line ("ods" -> "k") goes first of all
+             _drop_ofc,                                # day-ofstrat: the order-flow strategy test line ("ods" -> "c") goes next
              lambda o: o.pop("wb", None),              # day-wsbrain: the display-only Market Brain brief goes next
              lambda o: o.pop("ods", None),             # night-of: the order-flow research line goes first of all
              lambda o: o.pop("df", None),              # red team #48: the data channel's health goes first (never the money lines)
