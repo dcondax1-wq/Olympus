@@ -118,6 +118,9 @@ AREAS["olympus"].append("olympus_org") # day-olyorg 2026-12-07: 8 groups, hub/ma
 AREAS["olympus"].append("ascend_home") # day-ascend-home 2026-12-09: Obsidian 2.0 Home, money center + Project Freedom, Activity Center (renaissance/)
 AREAS["olympus"].append("ascend_planner")  # day-ascend-planner 2026-12-09: PROJECT MOMENTUM planner (renaissance/planner.html + plan*.js, one task store)
 AREAS["money"].append("ascend_home")   # the same suite: the money buckets never mixed, Freedom from real income only
+AREAS["olympus"].append("ascend_bots") # day-ascend-bots 2026-12-09: PROJECT ASCEND 3.7 Bots HQ + 3.8 MFFU center (renaissance/bots.html, mffu.html, hqcore.js)
+AREAS["trading"].append("ascend_bots") # the same suite: live trades only, no slot id in trading/trades.json (tools/live_trades + trading_export)
+AREAS["fleet"].append("ascend_bots")   # the same suite: MFFU rules = mffu_rules.json, payout checks, keep-alive clocks
 AREAS["nq"].append("hub_news")          # brain-news 2026-12-02: news reaction hub (tools/hubs/build_news.py + grade_news.py -> nq/hubs/news.json); its own line
 AREAS["pc"].append("tickrec")          # day-orderflow 2026-11-23: read-only tick recorder (engine/tickrec.py, ninjatrader/LE_TickRec.cs, OFF)
 AREAS["pc"].append("wsbrain")          # day-wsbrain 2026-12-07: Wall Street pack (engine/xmkt.py), LE_DepthRec.cs + engine/depthrec.py, Market Brain brief (engine/wsbrain.py, nq/wsbrief.js)
