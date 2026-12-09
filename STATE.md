@@ -34,7 +34,9 @@ Updated 2026-11-16 ~04:00 ET (night teams A-E + W1 + W2 merged, shipped beaafb7;
 - PC applies Wed 16:00: engine/tickstream.py (private tick chart nq/rtchart.html, lazy, LE_TICKSTREAM=0 off), psym in status core, of_cont nightly (6 continuation rules, ods.k), deadman.
 - Order flow: HC first-hour CVD master study = nothing beats base out of sample (research/hcmaster-2026-12-09; 4 rejected lines). PF ~1.2 is the rule's real level.
 - ship.py loops on BLITZ (46 public files fail hide_public --check on base; builders keep BLITZ, scrubbed at publish). Landings pushed with plain git push (owner OK 12-09). Fix needed: hide_public should skip the builder-owned PUBLISH_SCRUBBED set (privacy guard: needs owner OK to change).
-- Building: 3.7 bot HQ + 3.8 MFFU center (day-ascend-bots), 3.4 markets + 3.5 POSEIDON lab (day-ascend-mkt). Waiting: Mercury (needs his report), Structural Alpha (needs his report), JARVIS.
+- 02:30-03:00 ET also LIVE: Markets (nq/markets.html; public = finished daily closes only), POSEIDON lab (nq/poseidon-lab.html, private link only), Bots HQ (renaissance/bots.html?b=lit|atlas|rapid, 'why now' from PC state only), MFFU center (renaissance/mffu.html?a=...; ESTIMATE MC on the phone). Public trades.json no longer carries PC slot ids. le-public-v279. PC applies Wed 16:00: engine/depthstream.py + engine/marketsnap.py (LE_DEPTHSTREAM=0 / LE_MARKETSNAP=0 off) + live_trades opaque ids.
+- Not built yet (waiting on the owner): Mercury (his report), Structural Alpha (his report), JARVIS section (message cut off). Planner left: 4.5 wealth, 4.10 notes, 4.11 decisions, 4.13 opportunities, 4.14 analytics, cross-device sync. Chart left: drawing tools, replay, layouts, depth on rtchart.
+- Other instruments (CL GC ZN RTY YM 6E) + NQ book need the owner's `python -X utf8 -m engine.wsbrain setup` + NinjaScript F5.
 
 ## 2026-12-08 ~00:30 ET Project Omega landing (site + research only; no bot, live config or sizing change)
 - Owner 12-07 21:50: front door REPLACED (Immersive Home default, old home = Terminal), blue art kept, Rapid 50K #3 NOT bought,
