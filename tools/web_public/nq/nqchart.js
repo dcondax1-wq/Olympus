@@ -8,7 +8,7 @@
 // Read only: it sends nothing, stores nothing, places nothing. window.NQCHART is the test hook. ?acct=z50k opens on one account.
 import * as B from './nqbars.js?v=b4';
 import * as L from './lcmodel.js?v=1e6';
-import * as PT from './pricetruth.js?v=1';  // day-ascend-chart: one contract, each figure's own time (docs/NQ_PRICE_TRUTH.md)     // day-livechart 2026-11-27: what the bots see (pure)
+import * as PT from './pricetruth.js?v=1';  // day-ascend-chart: one contract, each figure's own time (docs/NQ_PRICE_TRUTH.md)
 
 const LIB = 'vendor/lightweight-charts.standalone.production.js?v=5.2.1';
 const POLL_MS = 120000;
