@@ -458,3 +458,8 @@ data/shadow/
 
 # ASC-124: the history scan maps where ids/emails sit in history; keep it local, never commit
 research/ops/history_scan.md
+
+# night-chronos 2026-12-10: the CHRONOS archive (tools/chronos.py) is per-PC data, never committed; its tiny status line and config too
+data/chronos/
+data/chronos_tiny.json
+data/chronos.json

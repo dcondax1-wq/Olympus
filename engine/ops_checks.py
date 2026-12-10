@@ -1872,6 +1872,13 @@ def tick(now=None, ctx=None, state=None, sender=None, state_path: str = STATE_PA
                     out.append({"key": "pc_dock", "pid": pid})
             except Exception as e:
                 ops_log(f"pc data dock failed: {e.__class__.__name__}")
+            try:                         # night-chronos: the archive (tools/chronos.py) once a night after 17:20 ET; read-only, LE_CHRONOS=0 off
+                from . import chronos_hook
+                pid = chronos_hook.maybe_run(now=now)
+                if pid:
+                    out.append({"key": "chronos", "pid": pid})
+            except Exception as e:
+                ops_log(f"chronos hook failed: {e.__class__.__name__}")
     finally:
         state["last_tick_t"] = int(now)
         save_state(state, state_path)

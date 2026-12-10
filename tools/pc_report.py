@@ -95,10 +95,12 @@ EXT_LAST = ("pr", "hd", "bf", "glog", "bx", "upd")   # hd (night-holdclose, ~120
                                   # bf: the Brain app feed (engine/brain_feed, day-brain-feed 2026-11-24; <= 2 KB, cut 1400/900, then out)     # red-team 2026-11-21: the Brain's long thought stream takes only the room every other block left (cut 5/3, then out)
 # "zl": ZEUS learned, the nightly line (engine/zeus_learn.read_tiny, <= 220 bytes) -> the ZEUS page's "ZEUS learned" card
 CORE_KEYS = ("eh", "v", "kind", "lite", "src", "t", "every_s", "host", "model_state", "price", "psym", "day_pnl", "pc_verdict", "pc", "reporter",
-             "board", "accounts", "trimmed", "wp", "ar", "pulse", "p4", "ab", "df", "nt", "ods", "wb")   # wp: the phone app's push set-up (engine/push.app_block: public keys, ~230 bytes)
+             "board", "accounts", "trimmed", "wp", "ar", "pulse", "p4", "ab", "df", "nt", "ods", "wb", "cv")   # wp: the phone app's push set-up (engine/push.app_block: public keys, ~230 bytes)
 # ods (night-of 2026-12-07): POSEIDON drive-stack verdict computed on the PC (engine/of_drivestack, ~140 B) in the CORE: the 2-part ext is
 #   full (tr, pr, bf, upd ... are cut from every post on 12-06), and this is the only road its full-year answer has to the cloud; it is the
 #   FIRST thing _fit_core drops (never a money line)
+# cv (night-chronos 2026-12-10): the CHRONOS archive's coverage (tools/chronos.read_tiny, ~100 B: dates archived, last date, ok / warn /
+#   missing / gap dates of the last 30, archive GB, paused) in the CORE, so the cloud sees the archive without git; _fit_core drops it FIRST
 # wb (day-wsbrain 2026-12-07): the Market Brain brief (engine/wsbrain.tiny, <= 200 B: slot, session, range label + pts, risk, headline)
 #   in the CORE: DISPLAY ONLY (the bot never reads it); the ext is full, so the core is its only road; _fit_core drops it before ods
 # nt (day-nttruth 2026-12-01): NinjaTrader's OWN word per account (engine/nt_truth.tiny: position, unrealized / cash / today's realized $,
@@ -750,6 +752,7 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
     # strategy test on the PC's tick year (engine/of_cands: of2 candidates + TRIDENT, <= 200 B): rides the core inside "ods" as "c"
     snap["ofk"] = read_json(os.path.join(root, "logs", "orderflow", "ofcont_tiny.json"), None)   # day-ofcont: the order-flow
     # CONTINUATION pack on the PC's tick year (engine/of_cont_night, <= 160 B): rides the core inside "ods" as "k"
+    snap["cv"] = read_json(os.path.join(root, "data", "chronos_tiny.json"), None)   # night-chronos: the archive's coverage line (plain JSON, no import)
     snap["wb"] = read_json(os.path.join(root, "data", "wsbrain_tiny.json"), None)   # day-wsbrain: the Market Brain brief (engine/wsbrain.tiny; plain JSON, no import)
     snap["tr"] = read_json(os.path.join(root, "data", "tickrec_tiny.json"), None)   # day-pillars 2026-11-24: the order-flow tick count (engine/tickrec.write_tiny; plain JSON, no import)
     try:                                    # the Kalshi rewards PAPER card (tools/kalshi_rewards_paper.py public summary, < 1 KB)
@@ -1035,6 +1038,14 @@ def full(snap: dict) -> dict:
                 out["tpa"] = tpa
     except Exception:  # noqa: BLE001
         pass
+    try:                                     # red team 2026-12-10: a damaged archive line never stops the status post
+        cv = snap.get("cv")                  # night-chronos: CHRONOS coverage (core, ~100 B, dropped first); older than 3 days = not posted
+        if isinstance(cv, dict) and cv.get("t") and (snap.get("t") or time.time()) - float(cv["t"]) <= 3 * 86400:
+            cv = {k: cv[k] for k in ("n", "l", "ok", "w", "x", "g", "gb", "p", "e") if k in cv}
+            if len(json.dumps(cv, separators=(",", ":"))) <= 160:
+                out["cv"] = cv
+    except Exception:  # noqa: BLE001
+        pass
     if isinstance(snap.get("wb"), dict) and snap["wb"].get("h"):   # day-wsbrain: the Market Brain brief (core, <= 200 B, dropped first)
         wb = {k: snap["wb"].get(k) for k in ("s", "d", "r", "x", "k", "h", "t") if snap["wb"].get(k) is not None}
         if len(json.dumps(wb, separators=(",", ":"))) <= 220:
@@ -1249,13 +1260,16 @@ def _refill(out: dict, orig: dict, max_bytes: int) -> None:
                 put(out["ods"], ck, ods0[ck])
             else:
                 put(out, "ods", {ck: ods0[ck]})
+    put(out, "cv", orig.get("cv"))                 # red team 2026-12-10: the archive line (cut first) back last, only into room left;
+    #                                                was never put back, and the accounts cut happens in every real post: cv never arrived
 
 
 def _fit_core(out: dict, max_bytes: int) -> dict:
     """The core post under max_bytes: board lines, waiting texts, windows go first; the accounts block only after them."""
     nt0 = out.get("nt")                            # day-nttruth: the last-resort core keeps NinjaTrader's rows (lean)
     orig = json.loads(json.dumps(out, default=str))   # day-ofstrat: _refill puts back what fits in the room a later cut left
-    steps = [_drop_ofk,                                # day-ofcont: the continuation pack line ("ods" -> "k") goes first of all
+    steps = [lambda o: o.pop("cv", None),              # night-chronos: the archive's coverage line goes before anything else
+             _drop_ofk,                                # day-ofcont: the continuation pack line ("ods" -> "k") goes first of all
              _drop_ofc,                                # day-ofstrat: the order-flow strategy test line ("ods" -> "c") goes next
              lambda o: o.pop("wb", None),              # day-wsbrain: the display-only Market Brain brief goes next
              lambda o: o.pop("ods", None),             # night-of: the order-flow research line goes first of all
