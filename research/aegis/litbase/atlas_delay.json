@@ -1,0 +1,463 @@
+{
+ "generated": "2026-12-10T04:19:27Z",
+ "sessions": {
+  "2021-25": 1072,
+  "2026 H1": 128,
+  "2026 Jul 1-Dec 3": 112,
+  "2026 all": 240
+ },
+ "usd_per_trade": 500.0,
+ "members": {
+  "EMA": {
+   "label": "London EMA pullback",
+   "delay": {
+    "0": {
+     "2021-25": {
+      "n": 550,
+      "per_month_n": 10.77,
+      "avg_r": 0.043,
+      "pf": 1.08,
+      "sum_r": 23.77,
+      "r_month": 0.466,
+      "usd_month_500": 233,
+      "win_pct": 48.2
+     },
+     "2026 H1": {
+      "n": 60,
+      "per_month_n": 9.84,
+      "avg_r": 0.73,
+      "pf": 2.76,
+      "sum_r": 43.8,
+      "r_month": 7.187,
+      "usd_month_500": 3593,
+      "win_pct": 60.0
+     },
+     "2026 Jul 1-Dec 3": {
+      "n": 37,
+      "per_month_n": 6.94,
+      "avg_r": 0.847,
+      "pf": 3.31,
+      "sum_r": 31.32,
+      "r_month": 5.873,
+      "usd_month_500": 2937,
+      "win_pct": 64.9
+     },
+     "2026 all": {
+      "n": 97,
+      "per_month_n": 8.49,
+      "avg_r": 0.775,
+      "pf": 2.95,
+      "sum_r": 75.13,
+      "r_month": 6.574,
+      "usd_month_500": 3287,
+      "win_pct": 61.9
+     },
+     "last_trade_day": "2026-12-01"
+    },
+    "1": {
+     "2021-25": {
+      "n": 534,
+      "per_month_n": 10.46,
+      "avg_r": -0.084,
+      "pf": 0.86,
+      "sum_r": -44.95,
+      "r_month": -0.88,
+      "usd_month_500": -440,
+      "win_pct": 43.4,
+      "chg_r_month": -1.346,
+      "chg_usd_month_500": -673
+     },
+     "2026 H1": {
+      "n": 59,
+      "per_month_n": 9.68,
+      "avg_r": 0.401,
+      "pf": 2.0,
+      "sum_r": 23.63,
+      "r_month": 3.877,
+      "usd_month_500": 1939,
+      "win_pct": 61.0,
+      "chg_r_month": -3.31,
+      "chg_usd_month_500": -1654
+     },
+     "2026 Jul 1-Dec 3": {
+      "n": 33,
+      "per_month_n": 6.19,
+      "avg_r": 0.275,
+      "pf": 1.69,
+      "sum_r": 9.07,
+      "r_month": 1.701,
+      "usd_month_500": 851,
+      "win_pct": 60.6,
+      "chg_r_month": -4.172,
+      "chg_usd_month_500": -2086
+     },
+     "2026 all": {
+      "n": 92,
+      "per_month_n": 8.05,
+      "avg_r": 0.355,
+      "pf": 1.89,
+      "sum_r": 32.71,
+      "r_month": 2.862,
+      "usd_month_500": 1431,
+      "win_pct": 60.9,
+      "chg_r_month": -3.712,
+      "chg_usd_month_500": -1856
+     },
+     "last_trade_day": "2026-12-01"
+    },
+    "2": {
+     "2021-25": {
+      "n": 516,
+      "per_month_n": 10.11,
+      "avg_r": 0.072,
+      "pf": 1.13,
+      "sum_r": 37.27,
+      "r_month": 0.73,
+      "usd_month_500": 365,
+      "win_pct": 46.5,
+      "chg_r_month": 0.264,
+      "chg_usd_month_500": 132
+     },
+     "2026 H1": {
+      "n": 57,
+      "per_month_n": 9.35,
+      "avg_r": 0.077,
+      "pf": 1.17,
+      "sum_r": 4.41,
+      "r_month": 0.723,
+      "usd_month_500": 361,
+      "win_pct": 57.9,
+      "chg_r_month": -6.464,
+      "chg_usd_month_500": -3232
+     },
+     "2026 Jul 1-Dec 3": {
+      "n": 31,
+      "per_month_n": 5.81,
+      "avg_r": 0.51,
+      "pf": 2.39,
+      "sum_r": 15.82,
+      "r_month": 2.967,
+      "usd_month_500": 1483,
+      "win_pct": 64.5,
+      "chg_r_month": -2.906,
+      "chg_usd_month_500": -1454
+     },
+     "2026 all": {
+      "n": 88,
+      "per_month_n": 7.7,
+      "avg_r": 0.23,
+      "pf": 1.55,
+      "sum_r": 20.23,
+      "r_month": 1.77,
+      "usd_month_500": 885,
+      "win_pct": 60.2,
+      "chg_r_month": -4.804,
+      "chg_usd_month_500": -2402
+     },
+     "last_trade_day": "2026-12-01"
+    }
+   }
+  },
+  "MD": {
+   "label": "MACD divergence at a sweep",
+   "delay": {
+    "0": {
+     "2021-25": {
+      "n": 343,
+      "per_month_n": 6.72,
+      "avg_r": 0.128,
+      "pf": 1.17,
+      "sum_r": 43.85,
+      "r_month": 0.859,
+      "usd_month_500": 429,
+      "win_pct": 19.0
+     },
+     "2026 H1": {
+      "n": 29,
+      "per_month_n": 4.76,
+      "avg_r": 1.682,
+      "pf": 3.82,
+      "sum_r": 48.77,
+      "r_month": 8.002,
+      "usd_month_500": 4001,
+      "win_pct": 37.9
+     },
+     "2026 Jul 1-Dec 3": {
+      "n": 23,
+      "per_month_n": 4.31,
+      "avg_r": 0.694,
+      "pf": 2.18,
+      "sum_r": 15.96,
+      "r_month": 2.992,
+      "usd_month_500": 1496,
+      "win_pct": 30.4
+     },
+     "2026 all": {
+      "n": 52,
+      "per_month_n": 4.55,
+      "avg_r": 1.245,
+      "pf": 3.1,
+      "sum_r": 64.73,
+      "r_month": 5.664,
+      "usd_month_500": 2832,
+      "win_pct": 34.6
+     },
+     "last_trade_day": "2026-12-02"
+    },
+    "1": {
+     "2021-25": {
+      "n": 331,
+      "per_month_n": 6.48,
+      "avg_r": 0.101,
+      "pf": 1.13,
+      "sum_r": 33.56,
+      "r_month": 0.658,
+      "usd_month_500": 329,
+      "win_pct": 19.9,
+      "chg_r_month": -0.201,
+      "chg_usd_month_500": -100
+     },
+     "2026 H1": {
+      "n": 27,
+      "per_month_n": 4.43,
+      "avg_r": 1.342,
+      "pf": 3.32,
+      "sum_r": 36.25,
+      "r_month": 5.947,
+      "usd_month_500": 2973,
+      "win_pct": 37.0,
+      "chg_r_month": -2.055,
+      "chg_usd_month_500": -1028
+     },
+     "2026 Jul 1-Dec 3": {
+      "n": 20,
+      "per_month_n": 3.75,
+      "avg_r": 1.144,
+      "pf": 2.71,
+      "sum_r": 22.89,
+      "r_month": 4.291,
+      "usd_month_500": 2145,
+      "win_pct": 30.0,
+      "chg_r_month": 1.299,
+      "chg_usd_month_500": 649
+     },
+     "2026 all": {
+      "n": 47,
+      "per_month_n": 4.11,
+      "avg_r": 1.258,
+      "pf": 3.04,
+      "sum_r": 59.13,
+      "r_month": 5.174,
+      "usd_month_500": 2587,
+      "win_pct": 34.0,
+      "chg_r_month": -0.49,
+      "chg_usd_month_500": -245
+     },
+     "last_trade_day": "2026-12-02"
+    },
+    "2": {
+     "2021-25": {
+      "n": 333,
+      "per_month_n": 6.52,
+      "avg_r": 0.024,
+      "pf": 1.03,
+      "sum_r": 7.87,
+      "r_month": 0.154,
+      "usd_month_500": 77,
+      "win_pct": 18.9,
+      "chg_r_month": -0.705,
+      "chg_usd_month_500": -352
+     },
+     "2026 H1": {
+      "n": 23,
+      "per_month_n": 3.77,
+      "avg_r": 0.767,
+      "pf": 2.2,
+      "sum_r": 17.63,
+      "r_month": 2.893,
+      "usd_month_500": 1446,
+      "win_pct": 30.4,
+      "chg_r_month": -5.109,
+      "chg_usd_month_500": -2555
+     },
+     "2026 Jul 1-Dec 3": {
+      "n": 20,
+      "per_month_n": 3.75,
+      "avg_r": 0.35,
+      "pf": 1.47,
+      "sum_r": 7.0,
+      "r_month": 1.312,
+      "usd_month_500": 656,
+      "win_pct": 25.0,
+      "chg_r_month": -1.68,
+      "chg_usd_month_500": -840
+     },
+     "2026 all": {
+      "n": 43,
+      "per_month_n": 3.76,
+      "avg_r": 0.573,
+      "pf": 1.84,
+      "sum_r": 24.63,
+      "r_month": 2.155,
+      "usd_month_500": 1078,
+      "win_pct": 27.9,
+      "chg_r_month": -3.509,
+      "chg_usd_month_500": -1754
+     },
+     "last_trade_day": "2026-12-02"
+    }
+   }
+  },
+  "SR": {
+   "label": "NY sweep-and-reclaim (S/R)",
+   "delay": {
+    "0": {
+     "2021-25": {
+      "n": 327,
+      "per_month_n": 6.41,
+      "avg_r": 0.067,
+      "pf": 1.11,
+      "sum_r": 21.86,
+      "r_month": 0.428,
+      "usd_month_500": 214,
+      "win_pct": 35.8
+     },
+     "2026 H1": {
+      "n": 29,
+      "per_month_n": 4.76,
+      "avg_r": 0.945,
+      "pf": 3.68,
+      "sum_r": 27.4,
+      "r_month": 4.495,
+      "usd_month_500": 2247,
+      "win_pct": 65.5
+     },
+     "2026 Jul 1-Dec 3": {
+      "n": 22,
+      "per_month_n": 4.12,
+      "avg_r": 0.302,
+      "pf": 1.59,
+      "sum_r": 6.64,
+      "r_month": 1.245,
+      "usd_month_500": 623,
+      "win_pct": 45.5
+     },
+     "2026 all": {
+      "n": 51,
+      "per_month_n": 4.46,
+      "avg_r": 0.667,
+      "pf": 2.58,
+      "sum_r": 34.04,
+      "r_month": 2.978,
+      "usd_month_500": 1489,
+      "win_pct": 56.9
+     },
+     "last_trade_day": "2026-11-30"
+    },
+    "1": {
+     "2021-25": {
+      "n": 281,
+      "per_month_n": 5.5,
+      "avg_r": -0.03,
+      "pf": 0.95,
+      "sum_r": -8.54,
+      "r_month": -0.167,
+      "usd_month_500": -84,
+      "win_pct": 33.8,
+      "chg_r_month": -0.595,
+      "chg_usd_month_500": -298
+     },
+     "2026 H1": {
+      "n": 18,
+      "per_month_n": 2.95,
+      "avg_r": 0.425,
+      "pf": 1.83,
+      "sum_r": 7.64,
+      "r_month": 1.254,
+      "usd_month_500": 627,
+      "win_pct": 50.0,
+      "chg_r_month": -3.241,
+      "chg_usd_month_500": -1620
+     },
+     "2026 Jul 1-Dec 3": {
+      "n": 23,
+      "per_month_n": 4.31,
+      "avg_r": -0.075,
+      "pf": 0.89,
+      "sum_r": -1.73,
+      "r_month": -0.324,
+      "usd_month_500": -162,
+      "win_pct": 30.4,
+      "chg_r_month": -1.569,
+      "chg_usd_month_500": -785
+     },
+     "2026 all": {
+      "n": 41,
+      "per_month_n": 3.59,
+      "avg_r": 0.144,
+      "pf": 1.24,
+      "sum_r": 5.92,
+      "r_month": 0.518,
+      "usd_month_500": 259,
+      "win_pct": 39.0,
+      "chg_r_month": -2.46,
+      "chg_usd_month_500": -1230
+     },
+     "last_trade_day": "2026-11-20"
+    },
+    "2": {
+     "2021-25": {
+      "n": 237,
+      "per_month_n": 4.64,
+      "avg_r": -0.014,
+      "pf": 0.98,
+      "sum_r": -3.24,
+      "r_month": -0.064,
+      "usd_month_500": -32,
+      "win_pct": 35.4,
+      "chg_r_month": -0.492,
+      "chg_usd_month_500": -246
+     },
+     "2026 H1": {
+      "n": 21,
+      "per_month_n": 3.45,
+      "avg_r": 0.126,
+      "pf": 1.22,
+      "sum_r": 2.65,
+      "r_month": 0.435,
+      "usd_month_500": 217,
+      "win_pct": 38.1,
+      "chg_r_month": -4.06,
+      "chg_usd_month_500": -2030
+     },
+     "2026 Jul 1-Dec 3": {
+      "n": 23,
+      "per_month_n": 4.31,
+      "avg_r": 0.009,
+      "pf": 1.01,
+      "sum_r": 0.2,
+      "r_month": 0.037,
+      "usd_month_500": 18,
+      "win_pct": 34.8,
+      "chg_r_month": -1.208,
+      "chg_usd_month_500": -605
+     },
+     "2026 all": {
+      "n": 44,
+      "per_month_n": 3.85,
+      "avg_r": 0.065,
+      "pf": 1.11,
+      "sum_r": 2.85,
+      "r_month": 0.249,
+      "usd_month_500": 125,
+      "win_pct": 36.4,
+      "chg_r_month": -2.729,
+      "chg_usd_month_500": -1364
+     },
+     "last_trade_day": "2026-11-30"
+    }
+   }
+  }
+ },
+ "last_day": "2026-12-03"
+}

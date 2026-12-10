@@ -1,0 +1,183 @@
+{
+ "v": 1,
+ "strategy": "LIT",
+ "generated": "2026-12-10T04:57:33Z",
+ "unit": "R = a trade's $ / its planned $ risk; thresholds' $ at the LIT size rule ($800 up to a 20-pt stop); live net_usd = real $ summed over the accounts that took each trade",
+ "status": "RED",
+ "action": "look closer (not a stop)",
+ "probably_broken": false,
+ "say": "10-trade alarm RED (-6.25R); 20-trade watch OK (+12.79R); probably-broken line pending (0 of 10 trades after 2026-12-03)",
+ "statuses": "OK | AMBER (below the higher reference line) | RED (below both) | PENDING (fewer trades than the line needs)",
+ "lines": [
+  {
+   "id": "alarm_10",
+   "kind": "alarm",
+   "label": "Last 10 LIT trades",
+   "n": 10,
+   "red_below_r": -4.19,
+   "amber_below_r": -3.45,
+   "red_below_usd": -1256,
+   "p_one_look": 0.05,
+   "action": "look closer (not a stop)",
+   "fired_in_backtest": "2 times (Jan 1-Oct 16 2026)",
+   "twin": {
+    "trades": 10,
+    "of": 10,
+    "sum_r": -6.25,
+    "net_usd": -1382,
+    "since": "2026-10-26",
+    "status": "RED"
+   },
+   "live": {
+    "trades": 4,
+    "of": 10,
+    "sum_r": -4.08,
+    "net_usd": -1094,
+    "since": "2026-10-28",
+    "status": "PENDING"
+   }
+  },
+  {
+   "id": "watch_20",
+   "kind": "watch",
+   "label": "Last 20 LIT trades",
+   "n": 20,
+   "red_below_r": -1.31,
+   "amber_below_r": -0.96,
+   "red_below_usd": -512,
+   "p_one_look": 0.05,
+   "action": "watch: if RED, look closer; not proof on its own",
+   "fired_in_backtest": "2 times (Jan 1-Oct 16 2026)",
+   "twin": {
+    "trades": 20,
+    "of": 20,
+    "sum_r": 12.79,
+    "net_usd": 5452,
+    "since": "2026-09-28",
+    "status": "OK"
+   },
+   "live": {
+    "trades": 4,
+    "of": 20,
+    "sum_r": -4.08,
+    "net_usd": -1094,
+    "since": "2026-10-28",
+    "status": "PENDING"
+   }
+  },
+  {
+   "id": "confirm_30",
+   "kind": "confirm",
+   "label": "Last 30 LIT trades",
+   "n": 30,
+   "red_below_r": 2.84,
+   "amber_below_r": 2.84,
+   "red_below_usd": 594,
+   "p_one_look": 0.05,
+   "action": "confirms a broken LIT together with broken_next10",
+   "fired_in_backtest": "0 times (Jan 1-Oct 16 2026)",
+   "twin": {
+    "trades": 30,
+    "of": 30,
+    "sum_r": 16.81,
+    "net_usd": 6142,
+    "since": "2026-09-04",
+    "status": "OK"
+   },
+   "live": {
+    "trades": 4,
+    "of": 30,
+    "sum_r": -4.08,
+    "net_usd": -1094,
+    "since": "2026-10-28",
+    "status": "PENDING"
+   }
+  },
+  {
+   "id": "broken_next10",
+   "kind": "probably_broken",
+   "label": "The 10 LIT trades after 2026-12-03",
+   "n": 10,
+   "after": "2026-12-03",
+   "red_below_r": -4.19,
+   "amber_below_r": -4.19,
+   "red_below_usd": -1256,
+   "p_one_look": 0.0025,
+   "action": "probably broken: pausing LIT is the owner's call",
+   "fired_in_backtest": "a second 10-trade block in a row below the 1-in-20 line: about 1 in 400 for a healthy LIT",
+   "twin": {
+    "trades": 0,
+    "of": 10,
+    "sum_r": 0.0,
+    "net_usd": 0,
+    "since": null,
+    "status": "PENDING"
+   },
+   "live": {
+    "trades": 0,
+    "of": 10,
+    "sum_r": 0,
+    "net_usd": 0,
+    "since": null,
+    "status": "PENDING"
+   },
+   "watch_20_trips_if_these_10_below_r": 4.94,
+   "watch_20_trip_chance_healthy": {
+    "2026 H1 (tuned)": 0.378,
+    "2026 Jul 1-Oct 16 (out of sample)": 0.388
+   }
+  }
+ ],
+ "sources": {
+  "twin": "tools/aegis_litbase.py L1 (backtest twin of the live config) to 2026-12-03",
+  "live": "research/aegis/litbase/lit_live_ledger.csv: 4 certain live LIT signals with R (2026-10-28, 2026-11-16, 2026-12-01, 2026-12-03); live sources in the repo end 2026-12-03",
+  "thresholds": "research/aegis/litbase/PREREG.md addendum + LIT_BASELINE.md (5th percentile, 2026 H1 and Jul 1-Oct 16)"
+ },
+ "live_signals": [
+  {
+   "day": "2026-10-28",
+   "entry_et": "03:43",
+   "side": "SHORT",
+   "r": -1.03,
+   "usd": -437.0,
+   "accounts": [
+    "Zlarior 50K"
+   ],
+   "r_from": "live row"
+  },
+  {
+   "day": "2026-11-16",
+   "entry_et": "06:16",
+   "side": "LONG",
+   "r": -1.01,
+   "usd": -129.4,
+   "accounts": [
+    "Zlarior 50K"
+   ],
+   "r_from": "live row"
+  },
+  {
+   "day": "2026-12-01",
+   "entry_et": "09:04",
+   "side": "LONG",
+   "r": -1.02,
+   "usd": -101.9,
+   "accounts": [
+    "Rapid EOD 25K"
+   ],
+   "r_from": "twin (audit: live = twin)"
+  },
+  {
+   "day": "2026-12-03",
+   "entry_et": "04:29",
+   "side": "LONG",
+   "r": -1.02,
+   "usd": -425.6,
+   "accounts": [
+    "Zlarior 25K #2",
+    "Zlarior 50K"
+   ],
+   "r_from": "live row"
+  }
+ ]
+}

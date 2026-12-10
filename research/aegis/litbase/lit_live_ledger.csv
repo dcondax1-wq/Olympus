@@ -1,0 +1,28 @@
+day,entry_et,account,side,qty,entry_px,exit,usd,r,source,source_tag,strategy,confidence,lit_twin,atlas_twin,audit,note
+2026-10-26,08:37,-,SHORT,,,,,,-,-,LIT twin only,no live trade,08:37 BE +0.00R (cloud twin (aegis L1)),,no live record in the repo (live sources end Dec 3; before Oct 28 only the data-branch rows),
+2026-10-27,06:12,-,SHORT,,,,,,-,-,LIT twin only,no live trade,06:12 STOP -1.02R (cloud twin (aegis L1)),,no live record in the repo (live sources end Dec 3; before Oct 28 only the data-branch rows),
+2026-10-28,03:43,Zlarior 50K,SHORT,5,29945.0,STOP,-437.0,-1.03,trades.json (data branch),LIT,LIT,certain,03:43 STOP -1.03R (cloud twin (aegis L1)),,,"account inferred (the row says 'lit', the only LIT account then)"
+2026-11-03,15:39,-,LONG,,,,,,-,-,LIT twin only,no live trade,15:39 EOD +0.20R (cloud twin (aegis L1)),,Zlarior 50K: MISSED (not armed (re-set up by hand)),
+2026-11-06,04:00,ATLAS 25K,SHORT,2,27035.5,STOP,-168.81,-0.98,trades.json (data branch),ATLAS EMA,ATLAS EMA,certain,,EMA 04:00 STOP,,
+2026-11-10,03:33,-,LONG,,,,,,-,-,LIT twin only,no live trade,03:33 STOP -1.02R (cloud twin (aegis L1)),,Zlarior 50K: MISSED (PC bot off),
+2026-11-11,03:56,-,SHORT,,,,,,-,-,LIT twin only,no live trade,03:56 CUT_T15 -0.32R (cloud twin (aegis L1)),,Zlarior 50K: MISSED (PC bot off),
+2026-11-16,06:16,Zlarior 50K,LONG,1,27799.5,STOP,-129.4,-1.01,trades.json (data branch),LIT,LIT,certain,06:16 STOP -1.02R (cloud twin (aegis L1)),,IDENTICAL: live = the lane's twin,
+2026-11-17,08:20,ATLAS 25K,SHORT,2,27364.75,TARGET,1791.89,6.59,trades.json (data branch),ATLAS EMA,ATLAS EMA,certain,,EMA 08:20 TARGET,,
+2026-11-18,04:50,ATLAS 25K,SHORT,2,27391.75,STOP,-112.8,-0.92,trades.json (data branch),ATLAS MACD,ATLAS MACD,certain,,MACD 04:50 stop,,
+2026-11-20,03:45,ATLAS 25K,SHORT,1,,TARGET,514.18,6.635,missed audit (rows.json),ATLAS EMA,ATLAS EMA,certain,,EMA 03:45 TARGET,,live = the lane's twin
+2026-11-27,10:10,Rapid EOD 25K,LONG,1,26287.25,TARGET,304.1,,PC status post (recent_fills.json),none,ATLAS S/R,certain,,S/R 10:10 TARGET,,
+2026-11-27,10:10,Zlarior 50K,LONG,1,,TARGET,304.1,1.988,missed audit (rows.json),ATLAS combo SR,ATLAS S/R,certain,,S/R 10:10 TARGET,,live = the lane's twin
+2026-11-30,02:10,Zlarior 25K #2,SHORT,1,27127.0,STOP,-81.9,,PC status post (recent_fills.json),none,UNCERTAIN (LIT or ATLAS MACD),uncertain,02:10 STOP -1.01R (missed-audit twin),MACD 02:10 stop,TRADED: traded,the cloud twin has no LIT trade here; the missed audit's LIT twin and the ATLAS MACD twin both entered short at this minute
+2026-11-30,02:10,Zlarior 50K,SHORT,3,27126.25,STOP,-245.7,,PC status post (recent_fills.json),none,UNCERTAIN (LIT or ATLAS MACD),uncertain,02:10 STOP -1.01R (missed-audit twin),MACD 02:10 stop,TRADED: traded,the cloud twin has no LIT trade here; the missed audit's LIT twin and the ATLAS MACD twin both entered short at this minute
+2026-11-30,11:25,Rapid EOD 25K,SHORT,1,27072.75,STOP,-140.4,,PC status post (recent_fills.json),none,ATLAS S/R,certain,,S/R 11:25 STOP,,
+2026-12-01,03:00,ATLAS 25K,LONG,1,,OPEN,,,missed audit (rows.json),ATLAS EMA,ATLAS EMA,certain,,EMA 03:00 BE,,traded
+2026-12-01,03:00,Zlarior 25K #2,LONG,1,27176.25,BE,0.1,,PC status post (recent_fills.json),none,ATLAS EMA,certain,,EMA 03:00 BE,,
+2026-12-01,03:00,Zlarior 50K,LONG,2,27172.12,BE,0.21,,PC status post (recent_fills.json),none,ATLAS EMA,certain,,EMA 03:00 BE,,
+2026-12-01,09:04,Rapid EOD 25K,LONG,1,27242.25,,-101.9,,PC status post (recent_fills.json),none,LIT,certain,09:04 STOP -1.02R (cloud twin (aegis L1)),,TRADED: traded,
+2026-12-02,02:30,ATLAS 25K,LONG,2,27258.0,TARGET,676.2,7.77,trades.json (data branch),ATLAS MACD,ATLAS MACD,certain,,MACD 02:30 target,,
+2026-12-02,02:30,Rapid EOD 25K,LONG,1,27256.75,TARGET,338.1,8.25,trades.json (data branch),ATLAS MACD,ATLAS MACD,certain,,MACD 02:30 target,,
+2026-12-02,02:30,Zlarior 25K #2,LONG,1,27257.25,TARGET,338.1,8.05,trades.json (data branch),LIT,ATLAS MACD,certain,,MACD 02:30 target,,tagged LIT by the trades export (ATLAS combo on a LIT account)
+2026-12-02,02:30,Zlarior 50K,LONG,3,27257.25,TARGET,1014.3,8.05,trades.json (data branch),LIT,ATLAS MACD,certain,,MACD 02:30 target,,tagged LIT by the trades export (ATLAS combo on a LIT account)
+2026-12-02,05:34,-,LONG,,,,,,-,-,LIT twin only,no live trade,05:34 BE +0.00R (cloud twin (aegis L1)),,no live record in the repo (live sources end Dec 3; before Oct 28 only the data-branch rows),
+2026-12-03,04:29,Zlarior 25K #2,LONG,2,27386.75,STOP,-212.8,-1.02,trades.json (data branch),LIT,LIT,certain,04:29 STOP -1.02R (cloud twin (aegis L1)),,,
+2026-12-03,04:29,Zlarior 50K,LONG,2,27386.75,STOP,-212.8,-1.02,trades.json (data branch),LIT,LIT,certain,04:29 STOP -1.02R (cloud twin (aegis L1)),,,

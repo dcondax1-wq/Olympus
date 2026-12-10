@@ -1,0 +1,1010 @@
+{
+ "v": 1,
+ "lane": "litbase",
+ "title": "LIT baseline: 1m vs 5m, every year, late entries, slump check",
+ "generated": "2026-12-10T04:56:57Z",
+ "status": "done",
+ "headline": "LIT's 2026 profit comes mostly (82%) from 1-minute entries that cannot be tested before 2026; on 5-minute bars the same rules made +$677/mo in 2026 and -$3/mo in 2021-25.",
+ "verdict": "PROMISING BUT UNVALIDATED",
+ "cards": [
+  {
+   "label": "Live LIT, 1m entries, 2026",
+   "value": "+$42,120 · PF 3.76",
+   "note": "130 trades, 2.71/wk, +$3,685/mo, max DD -$2,266 ($1.90/micro + 1 tick)",
+   "level": "ok"
+  },
+  {
+   "label": "Same LIT on 5m bars only, 2026",
+   "value": "+$7,740 · PF 1.66",
+   "note": "82 trades, 1.71/wk (below the 2-4 rule), +$677/mo",
+   "level": "warn"
+  },
+  {
+   "label": "Same 5m LIT, 2021-25 (5 years)",
+   "value": "-$157 · PF 1.0",
+   "note": "510 trades, max DD -$20,662; 2023 alone -$13,694",
+   "level": "bad"
+  },
+  {
+   "label": "Why 2026 looks better than history",
+   "value": "82% data / 18% market",
+   "note": "1m entries add +$3,008/mo (90% range +$1,530 to +$4,719); 2026 vs 2021-25 on 5m adds +$680/mo, inside the noise",
+   "level": "info"
+  },
+  {
+   "label": "2026 after the tuning (Jul 1-Dec 3)",
+   "value": "+$8,454 · PF 2.27",
+   "note": "50 trades, +$1,585/mo = 29% of the tuned half's +$5,523/mo",
+   "level": "warn"
+  },
+  {
+   "label": "Recent slump (Oct 17-Dec 3)",
+   "value": "-$1,382 · 10 trades, 0 real winners",
+   "note": "a run this bad: 4.1% chance (Jan-Jun picture), 3.9% (Jul-Oct); Jan-Jun itself had a 10-trade run of -$2,213 and recovered",
+   "level": "warn"
+  },
+  {
+   "label": "'LIT is probably broken' line",
+   "value": "next 10 trades < -4.19R (about -$1,256)",
+   "note": "= a 2nd 10-trade block in a row below the 1-in-20 line (about 1 in 400 for a healthy LIT). Watch line: last 20 < -1.31R (about -$512), now +12.79R; it trips if the next 10 make < +4.94R, which a healthy LIT does 38%-39% of the time",
+   "level": "warn"
+  },
+  {
+   "label": "Worst month drawdown to expect (LIT)",
+   "value": "-$1,037 typical",
+   "note": "-$2,206 in a bad month (1 in 20); a losing month about 1 in 6 (LIT size rule)",
+   "level": "info"
+  },
+  {
+   "label": "Entry 2 minutes late (1m)",
+   "value": "-$1,227/mo",
+   "note": "if every 2026 entry were 2 min late; 1 min late -$315/mo (not clear), 5 min late -$2,001/mo",
+   "level": "warn"
+  },
+  {
+   "label": "One 5-minute feed gap",
+   "value": "$20-$80 a month",
+   "note": "the bot skips an entry seen >90 s late, so a gap over the entry = one missed trade ($169-$324 average); 5 gaps a day assumed (ops figure)",
+   "level": "info"
+  },
+  {
+   "label": "ATLAS entry 1 bar (5 min) late",
+   "value": "-$3,331/mo",
+   "note": "of +$7,608/mo on time (2026, $500 a trade, one account): EMA -$1,856, MACD -$245, S/R -$1,230",
+   "level": "warn"
+  },
+  {
+   "label": "What gaps and outages cost the fleet (measured)",
+   "value": "~$1,704 a month",
+   "note": "range $1,129-$4,583 (backtest money). Bot down / frozen in session 12%-17% of the time Oct 19-Dec 9 = ~$1,630; short FEED STALE blips ~$49; 4 s latency ~$25. The 5-gaps-a-day model said $137-$970",
+   "level": "warn"
+  },
+  {
+   "label": "LIT live ledger (real fills, Oct 28 - Dec 3)",
+   "value": "4 LIT trades, -4.08R",
+   "note": "-$1,094 over the accounts that took them; each one = its backtest twin (all stops). 5 ATLAS combo trades sat on the Zlarior accounts (2 tagged LIT by the trades export); lines.json runs the lines on the 4 (pending: 4 of 10)",
+   "level": "info"
+  }
+ ],
+ "tables": [
+  {
+   "title": "Every period: 5m-only LIT vs the live 1m-entry LIT (costs in, LIT size rule)",
+   "columns": [
+    "Period",
+    "Trades (5m)",
+    "Trades/wk (5m)",
+    "PF (5m)",
+    "Net (5m)",
+    "$/mo (5m)",
+    "Max DD (5m)",
+    "PF (1m)",
+    "Net (1m)",
+    "$/mo (1m)"
+   ],
+   "rows": [
+    [
+     "2021 (Nov-Dec)",
+     22,
+     2.82,
+     0.15,
+     "-$3,600",
+     "-$1,939",
+     "-$3,972",
+     "no 1m data",
+     "-",
+     "-"
+    ],
+    [
+     "2022",
+     116,
+     2.25,
+     1.89,
+     "+$13,626",
+     "+$1,109",
+     "-$3,247",
+     "no 1m data",
+     "-",
+     "-"
+    ],
+    [
+     "2023",
+     124,
+     2.4,
+     0.61,
+     "-$13,694",
+     "-$1,115",
+     "-$14,993",
+     "no 1m data",
+     "-",
+     "-"
+    ],
+    [
+     "2024",
+     135,
+     2.61,
+     1.01,
+     "+$181",
+     "+$15",
+     "-$8,759",
+     "no 1m data",
+     "-",
+     "-"
+    ],
+    [
+     "2025",
+     113,
+     2.19,
+     1.2,
+     "+$3,330",
+     "+$271",
+     "-$7,548",
+     "no 1m data",
+     "-",
+     "-"
+    ],
+    [
+     "2026 H1 (tuned)",
+     54,
+     2.11,
+     1.87,
+     "+$6,576",
+     "+$1,079",
+     "-$3,276",
+     4.92,
+     "+$33,666",
+     "+$5,523"
+    ],
+    [
+     "2026 Jul-Oct 16 (check)",
+     23,
+     1.47,
+     1.38,
+     "+$1,474",
+     "+$397",
+     "-$1,367",
+     2.88,
+     "+$9,836",
+     "+$2,648"
+    ],
+    [
+     "2026 Oct 17-Dec 3 (new)",
+     5,
+     0.74,
+     0.0,
+     "-$310",
+     "-$192",
+     "-$345",
+     0.02,
+     "-$1,382",
+     "-$854"
+    ],
+    [
+     "2021-25",
+     510,
+     2.38,
+     1.0,
+     "-$157",
+     "-$3",
+     "-$20,662",
+     "no 1m data",
+     "-",
+     "-"
+    ],
+    [
+     "2026 all",
+     82,
+     1.71,
+     1.66,
+     "+$7,740",
+     "+$677",
+     "-$3,276",
+     3.76,
+     "+$42,120",
+     "+$3,685"
+    ]
+   ]
+  },
+  {
+   "title": "Side by side: 2026 1m vs 2026 5m vs 2021-25 5m",
+   "columns": [
+    "Measure",
+    "1m 2026",
+    "5m 2026",
+    "1m Jul-Dec",
+    "5m Jul-Dec",
+    "5m 2021-25"
+   ],
+   "rows": [
+    [
+     "Signals (limit placed)",
+     248,
+     290,
+     106,
+     125,
+     1739
+    ],
+    [
+     "Trades",
+     130,
+     82,
+     50,
+     28,
+     510
+    ],
+    [
+     "Signals that became trades %",
+     52.4,
+     28.3,
+     47.2,
+     22.4,
+     29.3
+    ],
+    [
+     "Trades / week",
+     2.71,
+     1.71,
+     2.23,
+     1.25,
+     2.38
+    ],
+    [
+     "Minutes from signal to fill (median)",
+     11.0,
+     15.0,
+     11.0,
+     15.0,
+     15.0
+    ],
+    [
+     "Stop, points (median)",
+     47.4,
+     58.0,
+     52.1,
+     65.2,
+     38.2
+    ],
+    [
+     "Target, points (median)",
+     256.9,
+     226.5,
+     249.0,
+     222.6,
+     170.0
+    ],
+    [
+     "Target in R (median)",
+     5.75,
+     4.64,
+     5.29,
+     4.08,
+     4.68
+    ],
+    [
+     "Average R",
+     0.695,
+     0.204,
+     0.465,
+     0.162,
+     0.009
+    ],
+    [
+     "Best move MFE, R (avg)",
+     1.99,
+     1.56,
+     1.71,
+     1.36,
+     1.45
+    ],
+    [
+     "Worst move MAE, R (avg)",
+     0.64,
+     0.71,
+     0.74,
+     0.76,
+     0.7
+    ],
+    [
+     "Win %",
+     53.8,
+     48.8,
+     46.0,
+     42.9,
+     53.7
+    ],
+    [
+     "Costs $ / trade",
+     14,
+     9,
+     10,
+     7,
+     22
+    ],
+    [
+     "PF",
+     3.76,
+     1.66,
+     2.27,
+     1.28,
+     1.0
+    ],
+    [
+     "Net $",
+     "+$42,120",
+     "+$7,740",
+     "+$8,454",
+     "+$1,164",
+     "-$157"
+    ],
+    [
+     "$ / month",
+     "+$3,685",
+     "+$677",
+     "+$1,585",
+     "+$218",
+     "-$3"
+    ],
+    [
+     "Max drawdown $",
+     "-$2,266",
+     "-$3,276",
+     "-$1,577",
+     "-$1,367",
+     "-$20,662"
+    ],
+    [
+     "50K eval passed in 2 wk % (LIT size rule)",
+     23.8,
+     1.7,
+     16.1,
+     0.0,
+     5.8
+    ],
+    [
+     "50K eval failed in 2 wk % (LIT size rule)",
+     0.8,
+     0.0,
+     0.0,
+     0.0,
+     13.5
+    ]
+   ]
+  },
+  {
+   "title": "Where the 2026 vs history gap comes from ($ a month)",
+   "columns": [
+    "Part",
+    "$/mo",
+    "Share",
+    "90% range"
+   ],
+   "rows": [
+    [
+     "1m vs 5m entries, same 2026 days (data resolution)",
+     "+$3,008",
+     "82%",
+     "+$1,530 to +$4,719"
+    ],
+    [
+     "2026 vs 2021-25, both 5m (market / sample)",
+     "+$680",
+     "18%",
+     "PF 0.79-3.04 vs 0.74-1.29 (overlap)"
+    ],
+    [
+     "  of which the 15-minute check (1m only)",
+     "+$102",
+     "-",
+     "-$20 to +$232"
+    ],
+    [
+     "1m effect, tuned half only (Jan-Jun)",
+     "+$4,444",
+     "-",
+     "+$1,939 to +$7,597"
+    ],
+    [
+     "1m effect, after tuning (Jul 1-Dec 3)",
+     "+$1,367",
+     "-",
+     "+$78 to +$2,979"
+    ]
+   ]
+  },
+  {
+   "title": "Late entries: change vs entering on time if every entry came this late (minus = money lost)",
+   "columns": [
+    "Delay",
+    "2026 $/mo",
+    "2026 $/trade",
+    "Jan-Jun $/mo",
+    "Jul-Dec $/mo",
+    "2021-25 $/mo (5m)"
+   ],
+   "rows": [
+    [
+     "1m entry, 1 min late",
+     "-$315",
+     "-$28",
+     "-$1,033",
+     "+$506",
+     "no 1m data"
+    ],
+    [
+     "1m entry, 2 min late",
+     "-$1,227",
+     "-$108",
+     "-$1,315",
+     "-$1,127",
+     "no 1m data"
+    ],
+    [
+     "1m entry, 3 min late",
+     "-$1,131",
+     "-$99",
+     "-$2,589",
+     "+$536",
+     "no 1m data"
+    ],
+    [
+     "1m entry, 5 min late",
+     "-$2,001",
+     "-$176",
+     "-$3,758",
+     "+$7",
+     "no 1m data"
+    ],
+    [
+     "1m entry, 10 min late",
+     "-$2,179",
+     "-$192",
+     "-$4,307",
+     "+$253",
+     "no 1m data"
+    ],
+    [
+     "5m entry, 1 bar (5 min) late",
+     "-$772",
+     "-$108",
+     "-$1,110",
+     "-$386",
+     "+$138"
+    ],
+    [
+     "5m entry, 2 bars late",
+     "-$1,178",
+     "-$164",
+     "-$1,691",
+     "-$592",
+     "+$151"
+    ],
+    [
+     "5m entry, 3 bars late",
+     "-$646",
+     "-$90",
+     "-$998",
+     "-$245",
+     "+$152"
+    ]
+   ]
+  },
+  {
+   "title": "What a 5-minute feed gap costs (the bot skips entries seen > 90 s late)",
+   "columns": [
+    "Span",
+    "Gaps fall",
+    "Chance a gap hides an entry",
+    "Trades/mo",
+    "Missed/mo",
+    "Avg trade",
+    "Cost/mo"
+   ],
+   "rows": [
+    [
+     "2026 all",
+     "spread over the 23-hour Globex day",
+     "1.3%",
+     11.4,
+     0.14,
+     "+$324",
+     "$47"
+    ],
+    [
+     "2026 all",
+     "all inside LIT's 02:00-15:30 window",
+     "2.2%",
+     11.4,
+     0.25,
+     "+$324",
+     "$80"
+    ],
+    [
+     "2026 out-of-sample",
+     "spread over the 23-hour Globex day",
+     "1.3%",
+     9.4,
+     0.12,
+     "+$169",
+     "$20"
+    ],
+    [
+     "2026 out-of-sample",
+     "all inside LIT's 02:00-15:30 window",
+     "2.2%",
+     9.4,
+     0.2,
+     "+$169",
+     "$34"
+    ]
+   ]
+  },
+  {
+   "title": "LIT slump (Oct 17-Dec 3, 10 trades, -$1,382) vs the 2026 backtest",
+   "columns": [
+    "Compared with",
+    "Chance of a run this bad ($)",
+    "By R",
+    "0 real winners",
+    "Worst 10-trade run seen there",
+    "Typical month DD",
+    "Bad month DD (1 in 20)",
+    "Losing months"
+   ],
+   "rows": [
+    [
+     "2026 H1 (tuned)",
+     "4.1%",
+     "1.0%",
+     "7.7%",
+     "-$2,213",
+     "-$1,079",
+     "-$2,206",
+     "12%"
+    ],
+    [
+     "2026 Jul 1-Oct 16 (out of sample)",
+     "3.9%",
+     "1.4%",
+     "2.0%",
+     "+$100",
+     "-$1,037",
+     "-$2,101",
+     "16%"
+    ],
+    [
+     "2026 Jul 1-Dec 3 (incl. the stretch)",
+     "6.8%",
+     "3.3%",
+     "4.9%",
+     "-$1,382",
+     "-$1,003",
+     "-$2,033",
+     "28%"
+    ]
+   ]
+  },
+  {
+   "title": "'LIT is probably broken' lines: sum of the last N trades in R (R = the trade's $ / its planned $ risk)",
+   "columns": [
+    "Last N trades",
+    "RED (probably broken) below",
+    "AMBER below",
+    "RED in $ (LIT size rule)",
+    "RED fired in the Jan 1-Oct 16 backtest",
+    "Now",
+    "Status"
+   ],
+   "rows": [
+    [
+     "10",
+     "-4.19R",
+     "-3.45R",
+     "-$1,256",
+     "2 time(s) (4 of 111 windows)",
+     "-6.25R (-$1,382) since 2026-10-26",
+     "RED"
+    ],
+    [
+     "20",
+     "-1.31R",
+     "-0.96R",
+     "-$512",
+     "2 time(s) (3 of 101 windows)",
+     "+12.79R (+$5,452) since 2026-09-28",
+     "OK"
+    ],
+    [
+     "30",
+     "+2.84R",
+     "+2.84R",
+     "+$594",
+     "0 time(s) (0 of 91 windows)",
+     "+16.81R (+$6,142) since 2026-09-04",
+     "OK"
+    ]
+   ]
+  },
+  {
+   "title": "ATLAS entry delay per member ($ a month at $500 a trade, one account; change vs on time)",
+   "columns": [
+    "Member",
+    "On time 2026",
+    "1 bar late 2026",
+    "2 bars late 2026",
+    "1 bar late Jul-Dec",
+    "1 bar late 2021-25",
+    "PF on time 2021-25"
+   ],
+   "rows": [
+    [
+     "London EMA pullback",
+     "+$3,287",
+     "-$1,856",
+     "-$2,402",
+     "-$2,086",
+     "-$673",
+     1.08
+    ],
+    [
+     "MACD divergence at a sweep",
+     "+$2,832",
+     "-$245",
+     "-$1,754",
+     "+$649",
+     "-$100",
+     1.17
+    ],
+    [
+     "NY sweep-and-reclaim (S/R)",
+     "+$1,489",
+     "-$1,230",
+     "-$1,364",
+     "-$785",
+     "-$298",
+     1.11
+    ]
+   ]
+  },
+  {
+   "title": "Model before measuring (5 five-minute gaps a day): missed trades a month, low case / high case",
+   "columns": [
+    "Strategy",
+    "Trades / month",
+    "Chance a gap hides an entry",
+    "Missed / month",
+    "$ per R",
+    "Cost / month"
+   ],
+   "rows": [
+    [
+     "LIT (Zlarior + 25K #2)",
+     "9.4-11.4",
+     "1.3-5.1%",
+     "0.12-0.58",
+     "$330-$800",
+     "$18-$324"
+    ],
+    [
+     "ATLAS London EMA pullback",
+     "6.9-8.5",
+     "1.5-5.6%",
+     "0.11-0.47",
+     "$760",
+     "$69-$279"
+    ],
+    [
+     "ATLAS MACD divergence at a sweep",
+     "4.3-4.5",
+     "1.5-5.6%",
+     "0.07-0.25",
+     "$760",
+     "$35-$241"
+    ],
+    [
+     "ATLAS NY sweep-and-reclaim (S/R)",
+     "4.1-4.5",
+     "1.5-5.6%",
+     "0.06-0.25",
+     "$760",
+     "$15-$126"
+    ],
+    [
+     "Fleet total",
+     "",
+     "",
+     "",
+     "",
+     "$137-$970"
+    ]
+   ]
+  },
+  {
+   "title": "Measured feed and bot events in the trading window (02:00-15:30 ET), Oct 19 - Dec 9 2026",
+   "columns": [
+    "Day",
+    "What",
+    "Window minutes lost",
+    "Source"
+   ],
+   "rows": [
+    [
+     "2026-11-03",
+     "bot re-set up by hand 20:51 ET, after the 15:39 LIT signal (missed, a +0.21R winner)",
+     "unknown",
+     "research/missed-audit-2026-12-01/RESULT.md"
+    ],
+    [
+     "2026-11-10",
+     "PC bot off Mon Nov 9 15:55 -> Sun Nov 15 20:39 ET: 4 sessions, 7 twin signals missed (all losers: +$1,307 dodged)",
+     810,
+     "research/missed-audit-2026-12-01/RESULT.md"
+    ],
+    [
+     "2026-11-11",
+     "same outage",
+     810,
+     "research/missed-audit-2026-12-01/RESULT.md"
+    ],
+    [
+     "2026-11-12",
+     "same outage",
+     810,
+     "research/missed-audit-2026-12-01/RESULT.md"
+    ],
+    [
+     "2026-11-13",
+     "same outage",
+     810,
+     "research/missed-audit-2026-12-01/RESULT.md"
+    ],
+    [
+     "2026-11-26",
+     "FEED STALE 10:15 ET, gone by 10:30 (one late LE_BarFeed 1m bar; no setup pending)",
+     15,
+     "docs/ERROR_SWEEP_2026-11-26.md"
+    ],
+    [
+     "2026-11-27",
+     "torn NinjaTrader state file -> STARTUP DISARMED: the 10:10 S/R winner missed on 2 accounts (-$605)",
+     "unknown",
+     "research/missed-audit-2026-12-01/RESULT.md"
+    ],
+    [
+     "2026-12-08",
+     "FEED STALE 05:15 ET",
+     "unknown",
+     "research/findings/LEDGER.md (12-08 18:31 round)"
+    ],
+    [
+     "2026-12-08",
+     "FEED STALE 07:15 ET",
+     "unknown",
+     "research/findings/LEDGER.md (12-08 18:31 round)"
+    ],
+    [
+     "2026-12-08",
+     "server froze ~07:36 ET, kept its port, back 16:40 ET: 07:36-15:30 of the window lost",
+     474,
+     "STATE.md (2026-12-08 16:40 ET line)"
+    ],
+    [
+     "2026-12-09",
+     "FEED STALE 03:21 ET, cleared within 15 min",
+     15,
+     "research/findings/LEDGER.md (12-09 09:40 round)"
+    ],
+    [
+     "2026-12-09",
+     "FEED STALE 04:31 ET, cleared within 15 min",
+     15,
+     "research/findings/LEDGER.md (12-09 09:40 round)"
+    ],
+    [
+     "2026-12-09",
+     "FEED STALE 08:33 ET, cleared within 15 min",
+     15,
+     "research/findings/LEDGER.md (12-09 09:40 round)"
+    ],
+    [
+     "2026-12-09",
+     "FEED STALE 11:37 ET, cleared by 11:45",
+     8,
+     "research/findings/LEDGER.md (12-09 12:35 round)"
+    ]
+   ]
+  },
+  {
+   "title": "What gaps and outages cost the fleet a month (measured inputs, backtest money)",
+   "columns": [
+    "Bucket",
+    "Measured",
+    "Cost / month (range)",
+    "Central"
+   ],
+   "rows": [
+    [
+     "Bot down / frozen / not armed in session",
+     "12%-17% of session time",
+     "$1,101-$3,100",
+     "$1,630"
+    ],
+    [
+     "Short FEED STALE blips (7-22 min blind each)",
+     "0.028/day to Dec 7, 3.0/day Dec 8-9",
+     "$3-$1,458",
+     "$49"
+    ],
+    [
+     "Bar / order latency",
+     "median 4 s (3-5 s)",
+     "~$25",
+     "$25"
+    ],
+    [
+     "Total",
+     "",
+     "$1,129-$4,583",
+     "$1,704"
+    ]
+   ]
+  },
+  {
+   "title": "LIT live ledger: every certain live LIT trade (lit_live_ledger.csv has all live rows, ATLAS and uncertain ones too)",
+   "columns": [
+    "Day",
+    "Entry (ET)",
+    "Side",
+    "R",
+    "$ (all accounts)",
+    "Accounts",
+    "R from"
+   ],
+   "rows": [
+    [
+     "2026-10-28",
+     "03:43",
+     "SHORT",
+     -1.03,
+     "-$437",
+     "Zlarior 50K",
+     "live row"
+    ],
+    [
+     "2026-11-16",
+     "06:16",
+     "LONG",
+     -1.01,
+     "-$129",
+     "Zlarior 50K",
+     "live row"
+    ],
+    [
+     "2026-12-01",
+     "09:04",
+     "LONG",
+     -1.02,
+     "-$102",
+     "Rapid EOD 25K",
+     "twin (audit: live = twin)"
+    ],
+    [
+     "2026-12-03",
+     "04:29",
+     "LONG",
+     -1.02,
+     "-$426",
+     "Zlarior 25K #2, Zlarior 50K",
+     "live row"
+    ]
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "kind": "evidence",
+   "text": "Run the same LIT rules on 5m bars only and 2026 drops from +$42,120 (PF 3.76) to +$7,740 (PF 1.66); 2021-25 on 5m is -$157 (PF 1.0). Most of the 2026 edge comes from entering on 1-minute candles, which only exist for 2026."
+  },
+  {
+   "kind": "evidence",
+   "text": "The 1m entry turns 52.4% of setups into trades vs 28.3% on 5m (2021-25 on 5m: 29.3%). On 50 days of 2026 only the 1m entry traded: +$27,802 (36 no 5m close past the CISD level in 20 min: +$19,597; 7 the stop level broke before the 5m confirmation: -$2,230; 7 the later 5m fill left < 1.5R to the target: +$10,435). On 66 same-setup days it filled a median 4.5 pts better and 5.0 min sooner: +$16,912 vs +$9,692."
+  },
+  {
+   "kind": "math",
+   "text": "Gap 2026 vs 2021-25 = +$3,688/mo: +$3,008 data resolution (82%) + +$680 market (18%). Costs are $14-$22 a trade (3-5% of the risk): not the reason."
+  },
+  {
+   "kind": "evidence",
+   "text": "At 5m, 2026 (PF 1.66) looks like a good normal year, not a new market: 2022 was PF 1.89, 2023 0.61, 2024 1.01, 2025 1.2."
+  },
+  {
+   "kind": "evidence",
+   "text": "The 1m edge shrinks after the tuning half: +$4,444/mo in Jan-Jun, +$1,367/mo Jul 1-Dec 3 (still above zero: 90% range +$78 to +$2,979)."
+  },
+  {
+   "kind": "evidence",
+   "text": "Late entries hurt 2026 but not 2021-25: one 5m bar late changes 2026 by -$772/mo and 2021-25 by +$138/mo (late was no worse there). On 1m, 2 min late changes 2026 by -$1,227/mo, but after the tuning half the effect is noisy (1 min late +$506/mo, 5 min late +$7/mo)."
+  },
+  {
+   "kind": "unverified",
+   "text": "Feed-gap cost uses the ops figure of ~5 five-minute FEED STALE gaps a day (not measured here). Because the bot does not chase an entry more than 90 s late, a gap over the entry is a missed trade: about $20-$80 a month on average. A bot that is always 1-2 min slow would cost far more."
+  },
+  {
+   "kind": "hypothesis",
+   "text": "The 1m entry may be a real improvement (it reacts to the sweep sooner with a tighter stop) or a 2026 fit. Only 1m NQ history for 2021-25 (NinjaTrader download) can tell; until then LIT stays unvalidated."
+  },
+  {
+   "kind": "evidence",
+   "text": "The Oct 17-Dec 3 stretch (10 trades, -$1,382, -6.25R, no trade above +0.5R) has about a 4.1% chance under the 2026 backtest (1.0%-1.4% by R): unusual. But the last 20 trades are still +12.79R (+$5,452), and Jan-Jun had a 10-trade run of -$2,213."
+  },
+  {
+   "kind": "math",
+   "text": "Each line is a 1-in-20 line for one look. Checked after every trade it fires more often: on the Jan 1-Oct 16 backtest (+$43,502) the 10-trade line fired 2 times, the 20-trade line 2 times, the 30-trade line 0 times. So: 10-trade RED = look closer (today). Because today's bad block stays inside the 20-trade window, the 20-trade line trips if the next 10 trades make less than +4.94R, which a healthy LIT does 38%-39% of the time: a watch line now, not proof. The probably-broken line: the next 10 trades also below -4.19R (about -$1,256). RED is the lower of the two references' lines (the addendum named them by reference, but they cross)."
+  },
+  {
+   "kind": "evidence",
+   "text": "Correction to round 2: the Nov 30 02:10, Dec 1 03:00 and Dec 2 02:30 fills on the 50K and the 25K #2 are not LIT trades that differ from the twin. Dec 1 03:00 is the ATLAS EMA and Dec 2 02:30 the ATLAS MACD entry (same minute, side and price as each member's twin; the trades export tags every trade on those accounts LIT). Nov 30 02:10 is UNCERTAIN: the missed audit's LIT twin and the ATLAS MACD twin both entered short then. Every certain live LIT trade (Oct 28, Nov 16, Dec 1 09:04 on the Rapid, Dec 3) matched its twin: all stops."
+  },
+  {
+   "kind": "evidence",
+   "text": "ATLAS one 5m bar late loses $3,331/mo of +$7,608/mo (2026, $500 a trade): EMA and S/R lose most of their edge, MACD little. Two bars late loses more. On 2021-25 the members are close to break-even anyway."
+  },
+  {
+   "kind": "evidence",
+   "text": "Measured, 2026-10-19 .. 2026-12-09, 38 sessions, 02:00-15:30 ET: the bot was down or frozen in session 3,714 window minutes (Nov 10-13 off, Dec 8 frozen 07:36-15:30) plus 2 events of unknown length (Nov 3 not armed, Nov 27 disarmed) = 12%-17% of session time. Short FEED STALE blips: 1 in the 36 sessions to Dec 7, then 6 on Dec 8-9. Bar latency: median 4 s. The PC's saved bar archive has no hole in 34 sessions (NinjaTrader reloads history), so it cannot show live gaps."
+  },
+  {
+   "kind": "math",
+   "text": "Cost in backtest money (fleet expectancy $9,122-$17,888/mo): outages $1,101-$3,100/mo, blips $3-$1,458/mo (about $49 on the 38-session average; the high end only if Dec 8-9's 3 a day continues), latency slip ~$25. Central ~$1,704/mo, almost all outages: ARGUS pays when it shortens a down or frozen bot, not by catching 5-minute gaps."
+  },
+  {
+   "kind": "evidence",
+   "text": "Realized, not expected: in Nov 1-Dec 1 the misses left $659 on the table and dodged $1,447 of losers (the Nov 10-13 outage happened to skip 7 losers); the PC audit's 3 missed trades Oct 19-Dec 2 were losers too (-$580 in the backtest). Luck, not a plan; the expected cost above is what to budget."
+  },
+  {
+   "kind": "unverified",
+   "text": "Blips are counted from the cloud's 3-hourly finder rounds and the hourly watch, so short ones before Dec 8 may be missed; the PC's own FEED STALE log is not in the repo."
+  }
+ ],
+ "next": [
+  "Pull NQ 1-minute history 2021-25 on the PC (research/aegis/litbase/DATA_REQUEST.md: contracts, format, checks, fixed verdict rule), then run tools/aegis_litbase.py --ltf NQNT: the only way to validate the 1m entry outside 2026.",
+  "Put the LIT lines on the Board / R04 health monitor (next 10 trades below -4.2R = probably broken, last 20 below -1.3R = watch) and keep a LIT-only live ledger so they run on real fills, not the backtest twin.",
+  "Send the PC's own FEED STALE / uptime log to the repo daily (the cloud only samples it) and let ARGUS page the owner within 5 minutes of a down or frozen bot in session: outages are ~95% of the measured gap cost.",
+  "Paper-track the 5m-only shadow of every live LIT signal (R04 health monitor) so live 1m vs 5m can be compared going forward."
+ ],
+ "files": [
+  "research/aegis/litbase/LIT_BASELINE.md",
+  "research/aegis/litbase/PREREG.md",
+  "research/aegis/litbase/results.json",
+  "research/aegis/litbase/periods.csv",
+  "research/aegis/litbase/delay.csv",
+  "research/aegis/litbase/matched_2026.csv",
+  "research/aegis/litbase/atlas_delay.json",
+  "research/aegis/litbase/DATA_REQUEST.md",
+  "research/aegis/litbase/lit_live_ledger.csv",
+  "research/aegis/litbase/lines.json",
+  "tools/aegis_lit_ledger.py",
+  "tools/nt_hist_1m.py",
+  "tests/test_nt_hist_1m.py",
+  "tools/aegis_litbase.py",
+  "tools/aegis_atlasdelay.py"
+ ]
+}
