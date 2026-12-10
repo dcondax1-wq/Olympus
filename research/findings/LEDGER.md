@@ -138,3 +138,9 @@ WATCH (not actionable yet), REFUTED (checked, not real). Already-known ideas: re
 - Correction to 15:35: the Rapid EOD 50K (#3) slot reads $50,000 again at 18:30 (the -$155.40 was an intraday display of the 09:30 MACD trade on that unbacked slot, not a real account: STATE 12-07 says 6017 is an old October account with no cash row). Nothing to confirm with the owner.
 - Update check: PC posts carry no code version; the proof that today's 16:00 update applied is ods.k after tonight's of_cont run (check scheduled 23:30 ET).
 - Idea (ops, cheap, site/tools only): put the PC's deployed commit (short sha) in the status core so the cloud can verify every update window instead of inferring it from new fields. Bot-side change -> branch + red team + after-hours landing.
+
+## 2026-12-09 21:35 ET finder round (light)
+- LIVE: NinjaTrader closed ~20:10 ET ("NinjaTrader is not running"), bot restarted 20:37 ET, no MNQ bars since (79 min at 21:29). Flat, all 6 slots armed, so no money at risk, but London LIT (02:00) + ATLAS EMA (~03:00) cannot fire until the owner logs NT back in and re-adds LE_BarFeed. Owner told.
+- FIXED (pc): claude_watch red FEED line said "restart the bot (GO_LIVE_EVAL + phrase)", the wrong fix for a NinjaTrader-side gap; now says open NT, log in, LE_BarFeed. Also the 2nd-in-a-row escalation phrase bug (f1b5f092c). 69/69.
+- CONFIRMED: the order-flow continuation pack is live on the PC (ods.k present, 6 rules, s=264); ods.l still 12-08 until tonight's of run.
+- IDEA (not in ledger/TOP25): PC watchdog re-opens NT but cannot log in; a NinjaTrader "auto-connect on startup" setting (Tools > Options > General > Connect on startup) would make a crash/close self-heal without the owner. Hands-only, one-time; candidate for the owner's to-do once the GitHub sign-in is done.

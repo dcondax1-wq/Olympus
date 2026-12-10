@@ -238,6 +238,9 @@ def _pc_item(F, now) -> dict:
             # 12-09: a 5-min bar gap at night flips back on its own (03:21 -> 03:30 ET); flat = no money at risk. Red only if the
             # next check still sees it.
             return _it("warn", "pc", "PC bars a few min late (flat, no trade): usually clears itself; if still there next check, re-add LE_BarFeed", now)
+        if str(V.get("code") or "") == "FEED":   # 12-10: no bars = NinjaTrader side (closed / logged out / chart gone), not the bot
+            return _it("bad", "pc", f"PC says {why}" + (" (flat, no open trade)" if pos is False else "")
+                       + ": open NinjaTrader, log in, put LE_BarFeed back on the MNQ 5-min chart", now)
         return _it("bad", "pc", f"PC says {why}" + (" (flat, no open trade)" if pos is False else "") + ": restart the bot on the PC (GO_LIVE_EVAL.bat + your phrase)", now)
     rt = _f(_d(L.get("reporter")).get("t")) or _f(L.get("t"))
     a = now - rt if rt else None

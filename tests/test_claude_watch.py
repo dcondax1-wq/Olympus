@@ -60,7 +60,7 @@ def main():
     pf = W._pc_item(Ff, now)
     check("a. first FEED STALE while flat = warn (12-09: 5-min night gaps clear by themselves)", pf["lvl"] == "warn" and "LE_BarFeed" in pf["txt"], pf)
     pf2 = W._pc_item(dict(Ff, feed_seen_before=True), now)
-    check("a. FEED STALE seen at the last check too = bad with the fix", pf2["lvl"] == "bad" and "FEED STALE" in pf2["txt"], pf2)
+    check("a. FEED STALE seen at the last check too = bad, pointing at NinjaTrader (not a bot restart)", pf2["lvl"] == "bad" and "FEED STALE" in pf2["txt"] and "LE_BarFeed" in pf2["txt"] and "GO_LIVE" not in pf2["txt"], pf2)
     check("a. the warn just shown counts as seen next check (12-10: phrase must match)", W._feed_seen({"items": [pf]}) is True, pf)
     check("a. a calm last check is not seen", W._feed_seen({"items": [{"k": "pc", "lvl": "ok", "txt": "PC trading"}]}) is False)
     Fo = dict(Ff, post=dict(Ff["post"], pc=dict(Ff["post"]["pc"], position=True)))
