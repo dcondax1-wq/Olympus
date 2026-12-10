@@ -1,0 +1,1557 @@
+{
+ "v": 1,
+ "lane": "regime",
+ "title": "LIT + ATLAS filter tests and robustness scorecard",
+ "generated": "2026-12-10T04:48:26+00:00",
+ "status": "done",
+ "headline": "Tonight's filters are all rejected (live bots unchanged). ATLAS's real entry slippage measures about +5 ticks (9 signals), not +11: at that cost ATLAS 2021-25 is about break-even instead of a big loss; the small-stop rule is rejected.",
+ "verdict": "REJECT (R01, R02, news-day A/B, ATLAS 09:30 skip) / INSUFFICIENT DATA (R03) / SCORECARD: descriptive, nothing to adopt / ATLAS small-stop rule: REJECT",
+ "cards": [
+  {
+   "label": "R01 target too far",
+   "value": "REJECT",
+   "note": "Jan-Jun -$1,627, Jul-Dec -$434, 1.8 trades/wk; it does fix 2021-25 (+$5,405)",
+   "level": "bad"
+  },
+  {
+   "label": "R02 against a clean 2h move",
+   "value": "REJECT",
+   "note": "Fired 2 times in 641 trades, both full-target winners; Jul-Dec -$2,121, 2021-25 -$2,642",
+   "level": "bad"
+  },
+  {
+   "label": "R03 order-flow exhaustion",
+   "value": "NOT ENOUGH DATA",
+   "note": "9 checkable trades on 53 order-flow days, pattern 0 of 9; removing them cost $2,862",
+   "level": "warn"
+  },
+  {
+   "label": "Live LIT (base)",
+   "value": "+$5,456/mo",
+   "note": "Jan-Jun PF 4.74; Jul-Dec 3 +$1,554/mo PF 2.22; 2021-25 -$85/mo",
+   "level": "info"
+  },
+  {
+   "label": "News-day skip (FOMC / CPI / NFP)",
+   "value": "REJECT",
+   "note": "ATLAS Jan-Jun -$4,714, Jul-Dec -$441; LIT Jan-Jun -$6,788. News-day trades made money in 2026, lost in 2021-25",
+   "level": "bad"
+  },
+  {
+   "label": "Skip 30 min around the release",
+   "value": "REJECT",
+   "note": "Almost never fires: ATLAS 0 trades in 2026, LIT 1 trade in 2026 (5 in 5 years, all small losers)",
+   "level": "bad"
+  },
+  {
+   "label": "ATLAS skip 09:30-09:35",
+   "value": "REJECT",
+   "note": "2026: cut one +$851 S/R winner; backtest MACD never entered at 09:30-09:35 in 2026 (Dec 9 live did: autopsy question)",
+   "level": "warn"
+  },
+  {
+   "label": "ATLAS 2021-25",
+   "value": "-$1,514/mo",
+   "note": "PF 0.83, DD -$94,660; every member lost money; no year 2022-25 above PF 1",
+   "level": "bad"
+  },
+  {
+   "label": "LIT with 5-minute entries in 2026",
+   "value": "+$6,398",
+   "note": "Jan-Jun, vs +$33,258 with the 1-minute entry: the 1m entry carries most of the 2026 profit",
+   "level": "info"
+  },
+  {
+   "label": "Scorecard: ATLAS 2021-25 before costs",
+   "value": "+$66,928",
+   "note": "After commission and ATLAS's slippage (12 ticks in, 10 out): -$77,953; with LIT's cost rule +$36,980. Round 4 measured +4.9 ticks per entry over 9 signals, not +11; stops unmeasured.",
+   "level": "warn"
+  },
+  {
+   "label": "Scorecard: calm days (VIX < 15), ATLAS 2021-25",
+   "value": "-$49,620",
+   "note": "333 trades, -$753 before costs; small stops (median 21.5 pts) make the same ticks cost more. 2026 had 15 such trades.",
+   "level": "warn"
+  },
+  {
+   "label": "Scorecard: luck check on Jan-Jun (estimate)",
+   "value": "Not enough alone",
+   "note": "Deflated Sharpe: the Jan-Jun result survives at most 14 (LIT), 1 (EMA London), 2 (MACD), 8 (S/R) independent tries; thousands were made. Jul-Dec 2026 is the real evidence.",
+   "level": "warn"
+  },
+  {
+   "label": "Scorecard: next month, middle case",
+   "value": "LIT +$2,587",
+   "note": "ATLAS +$5,282 at $500 a trade (2026 alone); with the bad years blended in: LIT +$804, ATLAS +$1,626",
+   "level": "info"
+  },
+  {
+   "label": "ATLAS real entry slippage",
+   "value": "+4.9 ticks",
+   "note": "Mean of 9 signals (15 account fills, Nov 6 - Dec 2): median +2.25, P90 +16.2; Nov 6-20 averaged +14, Nov 27 - Dec 2 -2.39. Model today: +11. Stop exits: none measured.",
+   "level": "warn"
+  },
+  {
+   "label": "ATLAS 2021-25 at honest costs",
+   "value": "+$5,294",
+   "note": "PF 1.01, about break-even (today's cost model: -$77,290); 2026 +$75,179. Band -$37,458 to +$36,468.",
+   "level": "info"
+  },
+  {
+   "label": "ATLAS small-stop rule",
+   "value": "REJECT",
+   "note": "Skip / half size under 15-30 pts: none beats today on Jan-Jun 2026 (2026's small-stop trades won); helps 2021-25 only. Holm 1.0.",
+   "level": "bad"
+  },
+  {
+   "label": "Change to the live bot",
+   "value": "None",
+   "note": "Paper research only; nothing for the owner to approve",
+   "level": "ok"
+  }
+ ],
+ "tables": [
+  {
+   "title": "Verdicts (net $ change vs live LIT, next setup may trade)",
+   "columns": [
+    "Rule",
+    "Verdict",
+    "Jan-Jun",
+    "Jul-Dec 3",
+    "2021-25",
+    "Trades/week Jul-Dec"
+   ],
+   "rows": [
+    [
+     "R01 target feasibility",
+     "REJECT",
+     "-$1,627",
+     "-$434",
+     "+$5,405",
+     "1.79"
+    ],
+    [
+     "R02 efficiency regime",
+     "REJECT",
+     "$0",
+     "-$2,121",
+     "-$2,642",
+     "2.23"
+    ],
+    [
+     "R03 sweep exhaustion",
+     "NOT ENOUGH DATA",
+     "$0",
+     "-$2,864",
+     "$0",
+     "1.88"
+    ],
+    [
+     "live LIT",
+     "-",
+     "+$33,258",
+     "+$8,290",
+     "-$4,338",
+     "2.23"
+    ]
+   ]
+  },
+  {
+   "title": "R01: skip when the target is > 1.5x the usual move left in the day (2021-25 pass % = live-size path; no eval model there)",
+   "columns": [
+    "Period",
+    "Version",
+    "Trades/week",
+    "PF",
+    "Net $",
+    "$/month",
+    "Max DD $",
+    "50K pass in 2 wks"
+   ],
+   "rows": [
+    [
+     "Jan-Jun 2026",
+     "live LIT",
+     "3.12",
+     "4.74",
+     "+$33,258",
+     "+$5,456",
+     "-$2,247",
+     "42.9%"
+    ],
+    [
+     "Jan-Jun 2026",
+     "R01 (next setup may trade)",
+     "2.34",
+     "4.58",
+     "+$31,631",
+     "+$5,189",
+     "-$1,874",
+     "36.1%"
+    ],
+    [
+     "Jan-Jun 2026",
+     "R01 (skip only)",
+     "2.27",
+     "5.04",
+     "+$32,428",
+     "+$5,320",
+     "-$1,874",
+     "37.0%"
+    ],
+    [
+     "Jul-Dec 3 2026",
+     "live LIT",
+     "2.23",
+     "2.22",
+     "+$8,290",
+     "+$1,554",
+     "-$1,466",
+     "32.0%"
+    ],
+    [
+     "Jul-Dec 3 2026",
+     "R01 (next setup may trade)",
+     "1.79",
+     "2.24",
+     "+$7,856",
+     "+$1,473",
+     "-$1,465",
+     "31.1%"
+    ],
+    [
+     "Jul-Dec 3 2026",
+     "R01 (skip only)",
+     "1.79",
+     "2.24",
+     "+$7,856",
+     "+$1,473",
+     "-$1,465",
+     "31.1%"
+    ],
+    [
+     "2021-25",
+     "live LIT",
+     "2.38",
+     "0.96",
+     "-$4,338",
+     "-$85",
+     "-$22,222",
+     "5.8%"
+    ],
+    [
+     "2021-25",
+     "R01 (next setup may trade)",
+     "1.94",
+     "1.01",
+     "+$1,067",
+     "+$21",
+     "-$19,217",
+     "6.7%"
+    ],
+    [
+     "2021-25",
+     "R01 (skip only)",
+     "1.94",
+     "1.01",
+     "+$1,377",
+     "+$27",
+     "-$18,907",
+     "6.7%"
+    ]
+   ]
+  },
+  {
+   "title": "R02: skip when fighting a clean 2-hour move (2021-25 pass % = live-size path; no eval model there)",
+   "columns": [
+    "Period",
+    "Version",
+    "Trades/week",
+    "PF",
+    "Net $",
+    "$/month",
+    "Max DD $",
+    "50K pass in 2 wks"
+   ],
+   "rows": [
+    [
+     "Jan-Jun 2026",
+     "live LIT",
+     "3.12",
+     "4.74",
+     "+$33,258",
+     "+$5,456",
+     "-$2,247",
+     "42.9%"
+    ],
+    [
+     "Jan-Jun 2026",
+     "R02 (next setup may trade)",
+     "3.12",
+     "4.74",
+     "+$33,258",
+     "+$5,456",
+     "-$2,247",
+     "42.9%"
+    ],
+    [
+     "Jan-Jun 2026",
+     "R02 (skip only)",
+     "3.12",
+     "4.74",
+     "+$33,258",
+     "+$5,456",
+     "-$2,247",
+     "42.9%"
+    ],
+    [
+     "Jul-Dec 3 2026",
+     "live LIT",
+     "2.23",
+     "2.22",
+     "+$8,290",
+     "+$1,554",
+     "-$1,466",
+     "32.0%"
+    ],
+    [
+     "Jul-Dec 3 2026",
+     "R02 (next setup may trade)",
+     "2.23",
+     "1.91",
+     "+$6,169",
+     "+$1,157",
+     "-$1,466",
+     "31.1%"
+    ],
+    [
+     "Jul-Dec 3 2026",
+     "R02 (skip only)",
+     "2.19",
+     "1.85",
+     "+$5,744",
+     "+$1,077",
+     "-$1,466",
+     "30.1%"
+    ],
+    [
+     "2021-25",
+     "live LIT",
+     "2.38",
+     "0.96",
+     "-$4,338",
+     "-$85",
+     "-$22,222",
+     "5.8%"
+    ],
+    [
+     "2021-25",
+     "R02 (next setup may trade)",
+     "2.38",
+     "0.93",
+     "-$6,980",
+     "-$137",
+     "-$22,222",
+     "5.8%"
+    ],
+    [
+     "2021-25",
+     "R02 (skip only)",
+     "2.38",
+     "0.93",
+     "-$6,980",
+     "-$137",
+     "-$22,222",
+     "5.8%"
+    ]
+   ]
+  },
+  {
+   "title": "Trades the filters removed (live size)",
+   "columns": [
+    "Rule",
+    "Period",
+    "Removed",
+    "Winners / losers",
+    "Their P&L"
+   ],
+   "rows": [
+    [
+     "R01",
+     "Jan-Jun 2026",
+     "22",
+     "4 / 18",
+     "+$2,615"
+    ],
+    [
+     "R01",
+     "Jul-Dec 3 2026",
+     "10",
+     "4 / 6",
+     "+$433"
+    ],
+    [
+     "R01",
+     "2021-25",
+     "95",
+     "25 / 70",
+     "-$4,877"
+    ],
+    [
+     "R02",
+     "Jul-Dec 3 2026",
+     "1",
+     "1 / 0",
+     "+$2,545"
+    ],
+    [
+     "R02",
+     "2021-25",
+     "1",
+     "1 / 0",
+     "+$2,642"
+    ],
+    [
+     "R03",
+     "Jul-Dec 3 2026",
+     "9",
+     "3 / 6",
+     "+$2,862"
+    ]
+   ]
+  },
+  {
+   "title": "R03 order-flow sample (53 days, Sep 27 - Nov 26)",
+   "columns": [
+    "What",
+    "Count"
+   ],
+   "rows": [
+    [
+     "LIT trades on order-flow days",
+     "17"
+    ],
+    [
+     "not checkable (under 10 earlier order-flow days)",
+     "8"
+    ],
+    [
+     "checkable",
+     "9"
+    ],
+    [
+     "heavy sweep flow",
+     "3"
+    ],
+    [
+     "level reclaimed",
+     "4"
+    ],
+    [
+     "flow faded 50%+",
+     "1"
+    ],
+    [
+     "all three (trade allowed)",
+     "0"
+    ]
+   ]
+  },
+  {
+   "title": "Round 2 verdicts: net $ change vs live (A news day, B release +-30 min, C 09:30-09:35)",
+   "columns": [
+    "Bot",
+    "Rule",
+    "Verdict",
+    "Jan-Jun",
+    "Jul-Dec 3",
+    "2021-25"
+   ],
+   "rows": [
+    [
+     "LIT",
+     "A",
+     "REJECT",
+     "-$6,788",
+     "+$572",
+     "+$1,835"
+    ],
+    [
+     "LIT",
+     "B",
+     "REJECT",
+     "+$493",
+     "$0",
+     "+$676"
+    ],
+    [
+     "ATLAS EMA",
+     "A",
+     "REJECT",
+     "+$2",
+     "-$1,296",
+     "+$18,442"
+    ],
+    [
+     "ATLAS EMA",
+     "B",
+     "REJECT",
+     "$0",
+     "$0",
+     "+$2,211"
+    ],
+    [
+     "ATLAS EMA",
+     "C",
+     "REJECT",
+     "$0",
+     "$0",
+     "$0"
+    ],
+    [
+     "ATLAS MACD",
+     "A",
+     "REJECT",
+     "-$1,918",
+     "$0",
+     "+$1,949"
+    ],
+    [
+     "ATLAS MACD",
+     "B",
+     "REJECT",
+     "$0",
+     "$0",
+     "$0"
+    ],
+    [
+     "ATLAS MACD",
+     "C",
+     "REJECT",
+     "$0",
+     "$0",
+     "+$2,551"
+    ],
+    [
+     "ATLAS S/R",
+     "A",
+     "REJECT",
+     "-$2,799",
+     "+$855",
+     "-$466"
+    ],
+    [
+     "ATLAS S/R",
+     "B",
+     "REJECT",
+     "$0",
+     "$0",
+     "$0"
+    ],
+    [
+     "ATLAS S/R",
+     "C",
+     "REJECT",
+     "-$851",
+     "$0",
+     "+$780"
+    ],
+    [
+     "ATLAS combined",
+     "A",
+     "REJECT",
+     "-$4,714",
+     "-$441",
+     "+$19,925"
+    ],
+    [
+     "ATLAS combined",
+     "B",
+     "REJECT",
+     "$0",
+     "$0",
+     "+$2,211"
+    ],
+    [
+     "ATLAS combined",
+     "C",
+     "REJECT",
+     "-$851",
+     "$0",
+     "+$3,330"
+    ]
+   ]
+  },
+  {
+   "title": "ATLAS per year, PF (net $), $500 a trade, costs in",
+   "columns": [
+    "Member",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026 H1",
+    "2026 H2"
+   ],
+   "rows": [
+    [
+     "ATLAS EMA",
+     "1.21 (+$1,429)",
+     "0.51 (-$23,231)",
+     "1.04 (+$1,901)",
+     "0.47 (-$28,443)",
+     "0.82 (-$8,542)",
+     "1.98 (+$15,276)",
+     "2.47 (+$11,994)"
+    ],
+    [
+     "ATLAS MACD",
+     "1.42 (+$2,707)",
+     "1.17 (+$5,246)",
+     "0.57 (-$17,089)",
+     "0.92 (-$3,461)",
+     "1.1 (+$2,882)",
+     "3.21 (+$20,375)",
+     "1.85 (+$6,148)"
+    ],
+    [
+     "ATLAS S/R",
+     "1.12 (+$556)",
+     "0.86 (-$3,917)",
+     "0.84 (-$4,708)",
+     "0.85 (-$4,162)",
+     "1.04 (+$880)",
+     "3.32 (+$11,312)",
+     "1.41 (+$2,272)"
+    ],
+    [
+     "ATLAS combined",
+     "1.26 (+$4,691)",
+     "0.79 (-$21,902)",
+     "0.84 (-$19,896)",
+     "0.71 (-$36,065)",
+     "0.95 (-$4,780)",
+     "2.58 (+$46,963)",
+     "1.98 (+$20,414)"
+    ]
+   ]
+  },
+  {
+   "title": "ATLAS news-day trades removed by year (rule A, all members)",
+   "columns": [
+    "Year",
+    "Trades",
+    "Winners",
+    "Their P&L"
+   ],
+   "rows": [
+    [
+     "2021",
+     "3",
+     "0",
+     "-$1,540"
+    ],
+    [
+     "2022",
+     "6",
+     "1",
+     "-$1,245"
+    ],
+    [
+     "2023",
+     "20",
+     "2",
+     "-$7,640"
+    ],
+    [
+     "2024",
+     "35",
+     "4",
+     "-$3,838"
+    ],
+    [
+     "2025",
+     "35",
+     "6",
+     "-$5,661"
+    ],
+    [
+     "2026",
+     "27",
+     "9",
+     "+$5,156"
+    ]
+   ]
+  },
+  {
+   "title": "R01 on 5-minute-only LIT (is its 2021-25 gain regime or entry resolution?)",
+   "columns": [
+    "Version",
+    "Jan-Jun 2026",
+    "Jul-Dec 3 2026",
+    "2021-25"
+   ],
+   "rows": [
+    [
+     "LIT 1m entries (live)",
+     "80 tr, PF 4.74, +$33,258",
+     "50 tr, PF 2.22, +$8,290",
+     "511 tr, PF 0.96, -$4,338"
+    ],
+    [
+     "LIT 5m-only",
+     "54 tr, PF 1.83, +$6,398",
+     "28 tr, PF 1.26, +$1,102",
+     "510 tr, PF 0.96, -$3,819"
+    ],
+    [
+     "5m-only + R01",
+     "40 tr, PF 1.83, +$5,671",
+     "23 tr, PF 1.31, +$1,232",
+     "416 tr, PF 1.02, +$1,462"
+    ]
+   ]
+  },
+  {
+   "title": "Scorecard: every live member (LIT at LIT size, ATLAS at $500 a trade, after costs)",
+   "columns": [
+    "Member",
+    "2026",
+    "2021-25",
+    "Worst year",
+    "Losing streak 2026 / 2021-25",
+    "Max DD 2026 / 2021-25",
+    "Variants tried",
+    "Survives N tries (DSR 95%, estimate)",
+    "Next month P10/P50/P90 (2026)",
+    "Next month (blend)"
+   ],
+   "rows": [
+    [
+     "LIT",
+     "130 tr, PF 3.65, +$41,548",
+     "511 tr, PF 0.96, -$4,338",
+     "2023 -$14,985",
+     "12 (-$1,858) / 25 (-$9,620)",
+     "-$2,247 / -$22,222",
+     "1,255-6,409",
+     "14 (PSR Jul-Dec 0.982, 2021-25 0.4)",
+     "-$1,043 / +$2,587 / +$8,774",
+     "-$2,088 / +$804 / +$6,520"
+    ],
+    [
+     "ATLAS EMA London",
+     "97 tr, PF 2.15, +$27,270",
+     "555 tr, PF 0.73, -$56,887",
+     "2024 -$28,443",
+     "16 (-$4,764) / 52 (-$20,893)",
+     "-$4,764 / -$60,411",
+     "180,928-373,704",
+     "1 (PSR Jul-Dec 0.984, 2021-25 0.022)",
+     "-$2,227 / +$1,950 / +$7,413",
+     "-$4,144 / +$234 / +$5,966"
+    ],
+    [
+     "ATLAS MACD",
+     "52 tr, PF 2.61, +$26,523",
+     "343 tr, PF 0.93, -$9,715",
+     "2023 -$17,089",
+     "5 (-$3,107) / 17 (-$8,378)",
+     "-$3,107 / -$41,786",
+     "73,728-221,184",
+     "2 (PSR Jul-Dec 0.879, 2021-25 0.369)",
+     "-$1,641 / +$1,885 / +$6,757",
+     "-$2,856 / +$425 / +$6,030"
+    ],
+    [
+     "ATLAS S/R",
+     "51 tr, PF 2.31, +$13,584",
+     "329 tr, PF 0.9, -$11,351",
+     "2023 -$4,708",
+     "6 (-$2,760) / 11 (-$5,533)",
+     "-$3,143 / -$19,850",
+     "184,320-201,600",
+     "8 (PSR Jul-Dec 0.782, 2021-25 0.157)",
+     "-$787 / +$1,160 / +$3,126",
+     "-$1,801 / +$426 / +$2,705"
+    ],
+    [
+     "ATLAS (3 together)",
+     "200 tr, PF 2.33, +$67,377",
+     "1227 tr, PF 0.83, -$77,953",
+     "2024 -$36,065",
+     "7 (-$2,424) / 25 (-$13,051)",
+     "-$5,367 / -$94,660",
+     "-",
+     "-",
+     "-$507 / +$5,282 / +$12,704",
+     "-$5,549 / +$1,626 / +$10,362"
+    ]
+   ]
+  },
+  {
+   "title": "Scorecard: PF (net $, trades) by year",
+   "columns": [
+    "Member",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026 H1",
+    "2026 H2"
+   ],
+   "rows": [
+    [
+     "LIT",
+     "0.14 (-$3,749, 22)",
+     "1.82 (+$13,062, 116)",
+     "0.58 (-$14,985, 124)",
+     "0.97 (-$751, 135)",
+     "1.12 (+$2,085, 114)",
+     "4.74 (+$33,258, 80)",
+     "2.22 (+$8,290, 50)"
+    ],
+    [
+     "ATLAS EMA London",
+     "1.21 (+$1,429, 25)",
+     "0.51 (-$23,231, 125)",
+     "1.04 (+$1,901, 142)",
+     "0.47 (-$28,443, 133)",
+     "0.82 (-$8,542, 130)",
+     "1.98 (+$15,276, 60)",
+     "2.47 (+$11,994, 37)"
+    ],
+    [
+     "ATLAS MACD",
+     "1.42 (+$2,707, 17)",
+     "1.17 (+$5,246, 78)",
+     "0.57 (-$17,089, 84)",
+     "0.92 (-$3,461, 92)",
+     "1.1 (+$2,882, 72)",
+     "3.21 (+$20,375, 29)",
+     "1.85 (+$6,148, 23)"
+    ],
+    [
+     "ATLAS S/R",
+     "1.12 (+$556, 15)",
+     "0.86 (-$3,917, 78)",
+     "0.84 (-$4,708, 85)",
+     "0.85 (-$4,162, 80)",
+     "1.04 (+$880, 71)",
+     "3.32 (+$11,312, 29)",
+     "1.41 (+$2,272, 22)"
+    ],
+    [
+     "ATLAS (3 together)",
+     "1.26 (+$4,691, 57)",
+     "0.79 (-$21,902, 281)",
+     "0.84 (-$19,896, 311)",
+     "0.71 (-$36,065, 305)",
+     "0.95 (-$4,780, 273)",
+     "2.58 (+$46,963, 118)",
+     "1.98 (+$20,414, 82)"
+    ]
+   ]
+  },
+  {
+   "title": "Scorecard: 2026 month by month (net $)",
+   "columns": [
+    "Month",
+    "LIT",
+    "ATLAS EMA London",
+    "ATLAS MACD",
+    "ATLAS S/R",
+    "ATLAS (3 together)"
+   ],
+   "rows": [
+    [
+     "2026-01",
+     "+$9,861",
+     "-$2,270",
+     "-$2,042",
+     "+$1,933",
+     "-$2,378"
+    ],
+    [
+     "2026-02",
+     "+$2,196",
+     "+$1,094",
+     "+$13,765",
+     "+$4,095",
+     "+$18,953"
+    ],
+    [
+     "2026-03",
+     "+$7,398",
+     "+$4,314",
+     "+$743",
+     "+$2,022",
+     "+$7,079"
+    ],
+    [
+     "2026-04",
+     "+$6,560",
+     "+$1,528",
+     "+$1,436",
+     "+$1,094",
+     "+$4,058"
+    ],
+    [
+     "2026-05",
+     "+$5,013",
+     "+$3,376",
+     "+$2,930",
+     "+$2,201",
+     "+$8,508"
+    ],
+    [
+     "2026-06",
+     "+$2,230",
+     "+$7,235",
+     "+$3,543",
+     "-$33",
+     "+$10,744"
+    ],
+    [
+     "2026-07",
+     "+$853",
+     "+$2,363",
+     "+$2,088",
+     "+$1,111",
+     "+$5,562"
+    ],
+    [
+     "2026-08",
+     "+$374",
+     "+$2,818",
+     "-$188",
+     "-$1,319",
+     "+$1,311"
+    ],
+    [
+     "2026-09",
+     "+$1,843",
+     "-$809",
+     "-$387",
+     "-$38",
+     "-$1,234"
+    ],
+    [
+     "2026-10",
+     "+$6,126",
+     "+$3,618",
+     "+$3,104",
+     "+$2,096",
+     "+$8,819"
+    ],
+    [
+     "2026-11",
+     "-$382",
+     "+$4,033",
+     "-$2,126",
+     "+$421",
+     "+$2,329"
+    ],
+    [
+     "2026-12",
+     "-$525",
+     "-$30",
+     "+$3,659",
+     "$0",
+     "+$3,629"
+    ]
+   ]
+  },
+  {
+   "title": "Scorecard: ATLAS 2021-25 before and after costs ($500 a trade)",
+   "columns": [
+    "Member",
+    "Trades",
+    "Median stop pts 2021-25 / 2026",
+    "Before costs",
+    "Costs",
+    "Net",
+    "Net at LIT's cost rule",
+    "2026 net"
+   ],
+   "rows": [
+    [
+     "ATLAS EMA London",
+     "555",
+     "21.8 / 39.8",
+     "+$25,569",
+     "-$82,456",
+     "-$56,887",
+     "+$8,685",
+     "+$27,270"
+    ],
+    [
+     "ATLAS MACD",
+     "343",
+     "32.0 / 41.1",
+     "+$26,329",
+     "-$36,043",
+     "-$9,715",
+     "+$18,931",
+     "+$26,523"
+    ],
+    [
+     "ATLAS S/R",
+     "329",
+     "36.0 / 58.0",
+     "+$15,030",
+     "-$26,382",
+     "-$11,351",
+     "+$9,364",
+     "+$13,584"
+    ],
+    [
+     "ATLAS (3 together)",
+     "1227",
+     "27.5 / 44.4",
+     "+$66,928",
+     "-$144,881",
+     "-$77,953",
+     "+$36,980",
+     "+$67,377"
+    ]
+   ]
+  },
+  {
+   "title": "Scorecard: ATLAS 2021-25 by VIX band (prior close; Athena session table)",
+   "columns": [
+    "VIX band",
+    "Trades",
+    "Median stop pts",
+    "Before costs",
+    "Costs",
+    "Net",
+    "2026 (net)"
+   ],
+   "rows": [
+    [
+     "VIX 15-20",
+     "489",
+     "26.5",
+     "+$54,766",
+     "-$57,819",
+     "-$3,052",
+     "145 tr, +$63,577"
+    ],
+    [
+     "VIX 20-25",
+     "243",
+     "34.0",
+     "+$2,798",
+     "-$24,597",
+     "-$21,799",
+     "25 tr, +$3,532"
+    ],
+    [
+     "VIX 25+",
+     "160",
+     "40.0",
+     "+$10,176",
+     "-$13,455",
+     "-$3,279",
+     "14 tr, +$6,100"
+    ],
+    [
+     "VIX <15",
+     "333",
+     "21.5",
+     "-$753",
+     "-$48,868",
+     "-$49,620",
+     "15 tr, -$5,161"
+    ]
+   ]
+  },
+  {
+   "title": "Scorecard: next month (21 sessions), P10 / P50 / P90 $ (chance of a losing month)",
+   "columns": [
+    "Member",
+    "From 2026 alone",
+    "From 2021-25 alone",
+    "Blend 50/50"
+   ],
+   "rows": [
+    [
+     "LIT",
+     "-$1,043 / +$2,587 / +$8,774 (20.7%)",
+     "-$2,558 / -$418 / +$2,974 (57.5%)",
+     "-$2,088 / +$804 / +$6,520 (39.9%)"
+    ],
+    [
+     "ATLAS EMA London",
+     "-$2,227 / +$1,950 / +$7,413 (28.0%)",
+     "-$4,962 / -$1,490 / +$3,496 (66.8%)",
+     "-$4,144 / +$234 / +$5,966 (47.3%)"
+    ],
+    [
+     "ATLAS MACD",
+     "-$1,641 / +$1,885 / +$6,757 (34.4%)",
+     "-$3,571 / -$652 / +$3,980 (57.5%)",
+     "-$2,856 / +$425 / +$6,030 (45.7%)"
+    ],
+    [
+     "ATLAS S/R",
+     "-$787 / +$1,160 / +$3,126 (24.4%)",
+     "-$2,359 / -$238 / +$2,025 (55.4%)",
+     "-$1,801 / +$426 / +$2,705 (40.4%)"
+    ],
+    [
+     "ATLAS (3 together)",
+     "-$507 / +$5,282 / +$12,704 (12.3%)",
+     "-$7,223 / -$1,892 / +$4,680 (65.9%)",
+     "-$5,549 / +$1,626 / +$10,362 (39.4%)"
+    ]
+   ]
+  },
+  {
+   "title": "Scorecard: bars used (live / 2026 backtest / 2021-25 backtest)",
+   "columns": [
+    "Member",
+    "Live",
+    "2026 backtest",
+    "2021-25 backtest",
+    "Effect"
+   ],
+   "rows": [
+    [
+     "LIT",
+     "1m entries",
+     "1m entries",
+     "5m only",
+     "big: 5m-only LIT Jan-Jun 2026 +$6,398 vs +$33,258"
+    ],
+    [
+     "ATLAS EMA London",
+     "5m",
+     "5m",
+     "5m",
+     "none"
+    ],
+    [
+     "ATLAS S/R",
+     "5m",
+     "5m",
+     "5m",
+     "none"
+    ],
+    [
+     "ATLAS MACD",
+     "5m signals, 1m exit path",
+     "5m signals, 1m exit path",
+     "5m",
+     "none: 2026 on 5m only = same trades and $ (+$20,375 Jan-Jun, +$6,148 Jul-Dec)"
+    ]
+   ]
+  },
+  {
+   "title": "ATLAS live entry fills (ticks worse than the backtest's fill, which already pays 1 tick)",
+   "columns": [
+    "ET minute",
+    "Member",
+    "Account",
+    "Micros",
+    "Ticks"
+   ],
+   "rows": [
+    [
+     "2026-11-06 04:00",
+     "EMA sell",
+     "ATLAS funded 25K",
+     "2",
+     "+9"
+    ],
+    [
+     "2026-11-17 08:20",
+     "EMA sell",
+     "ATLAS funded 25K",
+     "2",
+     "+11"
+    ],
+    [
+     "2026-11-18 04:50",
+     "MACD sell",
+     "ATLAS funded 25K",
+     "2",
+     "+15"
+    ],
+    [
+     "2026-11-20 03:45",
+     "EMA sell",
+     "not named",
+     "1",
+     "+21"
+    ],
+    [
+     "2026-11-27 10:10",
+     "S/R buy",
+     "Rapid 25K",
+     "1",
+     "+0"
+    ],
+    [
+     "2026-11-30 02:10",
+     "MACD sell",
+     "Builder 25K #2 (LIT+ATLAS)",
+     "1",
+     "-0"
+    ],
+    [
+     "2026-11-30 02:10",
+     "MACD sell",
+     "Builder 50K (LIT+ATLAS)",
+     "3",
+     "+3"
+    ],
+    [
+     "2026-11-30 11:25",
+     "S/R sell",
+     "Rapid 25K",
+     "1",
+     "-0"
+    ],
+    [
+     "2026-12-01 03:00",
+     "EMA buy",
+     "Builder 25K #2 (LIT+ATLAS)",
+     "1",
+     "+0"
+    ],
+    [
+     "2026-12-01 03:00",
+     "EMA buy",
+     "Builder 50K (LIT+ATLAS)",
+     "2",
+     "-16.52"
+    ],
+    [
+     "2026-12-01 03:00",
+     "EMA buy",
+     "not named",
+     "1",
+     "-22"
+    ],
+    [
+     "2026-12-02 02:30",
+     "MACD buy",
+     "ATLAS funded 25K",
+     "2",
+     "+2"
+    ],
+    [
+     "2026-12-02 02:30",
+     "MACD buy",
+     "Builder 25K #2 (LIT+ATLAS)",
+     "1",
+     "-1"
+    ],
+    [
+     "2026-12-02 02:30",
+     "MACD buy",
+     "Builder 50K (LIT+ATLAS)",
+     "3",
+     "-1"
+    ],
+    [
+     "2026-12-02 02:30",
+     "MACD buy",
+     "Rapid 25K",
+     "1",
+     "-3"
+    ]
+   ]
+  },
+  {
+   "title": "ATLAS ($500 a trade) under each cost case (extra ticks: entry / stop exit)",
+   "columns": [
+    "Case",
+    "Extra ticks",
+    "Jan-Jun 2026",
+    "Jul-Dec 3 2026",
+    "2021-25",
+    "2021-25 max DD"
+   ],
+   "rows": [
+    [
+     "Today (12 in / 10 out)",
+     "+11 / +9",
+     "+$46,963",
+     "+$20,414",
+     "-$77,290 (PF 0.83, -$1,514/mo)",
+     "-$94,660"
+    ],
+    [
+     "Measured P90 (stress)",
+     "+16.2 / +9",
+     "+$44,808",
+     "+$19,137",
+     "-$110,372 (PF 0.78, -$2,162/mo)",
+     "-$124,422"
+    ],
+    [
+     "Honest band top",
+     "+11.62 / +1",
+     "+$49,058",
+     "+$21,686",
+     "-$37,458 (PF 0.91, -$734/mo)",
+     "-$67,775"
+    ],
+    [
+     "Measured mean (HONEST)",
+     "+4.9 / +1",
+     "+$51,844",
+     "+$23,335",
+     "+$5,294 (PF 1.01, +$104/mo)",
+     "-$42,074"
+    ],
+    [
+     "Measured median",
+     "+2.25 / +1",
+     "+$52,942",
+     "+$23,986",
+     "+$22,153 (PF 1.06, +$434/mo)",
+     "-$36,187"
+    ],
+    [
+     "LIT's rule = band bottom",
+     "+0 / +1",
+     "+$53,875",
+     "+$24,538",
+     "+$36,468 (PF 1.1, +$714/mo)",
+     "-$31,188"
+    ]
+   ]
+  },
+  {
+   "title": "ATLAS small-stop rule at honest costs (pick on Jan-Jun 2026)",
+   "columns": [
+    "Variant",
+    "Jan-Jun 2026",
+    "Jul-Dec 3 2026",
+    "2021-25",
+    "Trades/wk Jul-Dec",
+    "50K 2-wk pass Jan-Jun",
+    "Verdict"
+   ],
+   "rows": [
+    [
+     "Today",
+     "+$51,844",
+     "+$23,335",
+     "+$5,294",
+     "3.66",
+     "57.8%",
+     "-"
+    ],
+    [
+     "SKIP < 15 pts",
+     "+$45,534",
+     "+$20,124",
+     "+$16,747",
+     "3.57",
+     "45.3%",
+     "REJECT"
+    ],
+    [
+     "SKIP < 20 pts",
+     "+$42,562",
+     "+$21,791",
+     "+$25,816",
+     "3.44",
+     "44.5%",
+     "REJECT"
+    ],
+    [
+     "SKIP < 25 pts",
+     "+$41,462",
+     "+$19,184",
+     "+$29,094",
+     "3.26",
+     "44.5%",
+     "REJECT"
+    ],
+    [
+     "SKIP < 30 pts",
+     "+$35,201",
+     "+$20,767",
+     "+$33,686",
+     "3.08",
+     "35.2%",
+     "REJECT"
+    ],
+    [
+     "HALF < 15 pts",
+     "+$48,605",
+     "+$21,680",
+     "+$11,296",
+     "3.66",
+     "48.4%",
+     "REJECT (pick)"
+    ],
+    [
+     "HALF < 20 pts",
+     "+$47,141",
+     "+$22,552",
+     "+$16,209",
+     "3.66",
+     "47.7%",
+     "REJECT"
+    ],
+    [
+     "HALF < 25 pts",
+     "+$46,640",
+     "+$21,106",
+     "+$17,655",
+     "3.66",
+     "47.7%",
+     "REJECT"
+    ],
+    [
+     "HALF < 30 pts",
+     "+$43,484",
+     "+$21,955",
+     "+$20,284",
+     "3.66",
+     "44.5%",
+     "REJECT"
+    ]
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "text": "R01 removes the far-target trades (median target 445 pts vs 240). They hit the target far less often (9% vs 22% Jan-Jun), but in 2026 they still made money (+$2,615 Jan-Jun, +$433 Jul-Dec), so skipping them loses money.",
+   "kind": "evidence"
+  },
+  {
+   "text": "The same R01 trades lost money in every year 2021-2025 (-$4,877 in total): removing them turns 2021-25 from -$4,338 to +$1,067 and cuts the worst drawdown from -$22,222 to -$19,217.",
+   "kind": "evidence"
+  },
+  {
+   "text": "R01 drops LIT to 1.8 trades a week in Jul-Dec (owner rule 2-4) and the 50K 2-week pass from 42.9% to 36.1% in Jan-Jun.",
+   "kind": "evidence"
+  },
+  {
+   "text": "At a LIT signal the 2 hours before are almost never a clean one-way move (median efficiency 0.12, 90th percentile 0.30), so R02 fires twice in 641 trades, and both times it removed a full-target winner.",
+   "kind": "evidence"
+  },
+  {
+   "text": "Order-flow bars are stamped at the bar OPEN and line up with the TradingView bars (91% of closes within 1 point).",
+   "kind": "evidence"
+  },
+  {
+   "text": "9 trades cannot show a real effect; the exhaustion pattern appeared in 1 of 10 checkable LIT setups, so as a keep-only rule it would leave far under 2 trades a week.",
+   "kind": "math"
+  },
+  {
+   "text": "Why the order-flow volume is about a quarter of the TradingView volume was not checked.",
+   "kind": "unverified"
+  },
+  {
+   "text": "ATLAS news-day trades made +$5,156 in 2026 but lost -$19,924 in 2021-25; skipping them costs 2026 money and the 25K 2-week pass falls 57% -> 50% (Jan-Jun).",
+   "kind": "evidence"
+  },
+  {
+   "text": "ATLAS EMA on news days lost $18,442 in 2021-25 (58 trades, 2 winners) but made +$1,294 in 2026: the strongest lead tonight, still a REJECT under the bar.",
+   "kind": "evidence"
+  },
+  {
+   "text": "No ATLAS member made money over 2021-25 (EMA -$56,439, MACD -$9,320, S/R -$11,531 at $500 a trade); 2026 is where they were picked, so overfit vs regime cannot be split from this data.",
+   "kind": "evidence"
+  },
+  {
+   "text": "R01 lowers 5m-only LIT profit in Jan-Jun 2026 too, so its 2021-25 gain fits a regime effect, not entry resolution.",
+   "kind": "evidence"
+  },
+  {
+   "text": "With 5-minute entries LIT 2026 makes $6,398 / $1,102 instead of $33,258 / $8,290: much of the 2026-vs-2021-25 gap is the 1-minute entry, not the market.",
+   "kind": "evidence"
+  },
+  {
+   "text": "The calendar has CPI and NFP only from Sep 2023, so 2021-23 news days are FOMC only and the 2021-25 news test under-counts.",
+   "kind": "evidence"
+  },
+  {
+   "text": "All four members made money in 2026 (LIT +$41,548, EMA +$27,270, MACD +$26,523, S/R +$13,584) and lost in 2021-25 (LIT -$4,338, EMA -$56,887, MACD -$9,715, S/R -$11,351).",
+   "kind": "evidence"
+  },
+  {
+   "text": "ATLAS's 2021-25 loss is mostly costs: +$66,928 before costs, -$24,417 commission, -$120,464 slippage. Median stop 27.5 pts (9 micros) vs 44.4 pts (5 micros) in 2026, so the same ticks cost about twice the share of the risk.",
+   "kind": "evidence"
+  },
+  {
+   "text": "Where the ATLAS 2021-25 loss sits: 2024 46.3%, 2022 28.1%, 2023 25.5%; VIX under 15 63.7%; Fridays 48.1% (Wednesdays made money in every member); worst 5 of 51 months 52.2%.",
+   "kind": "evidence"
+  },
+  {
+   "text": "ATLAS has no LIT-type resolution gap: EMA and S/R are 5m everywhere, and MACD's 2026 replay on 5m only gives the identical trades (0 of 2,638 setups differ). LIT's 2021-25 line is 5m-only entries, a different execution than live.",
+   "kind": "evidence"
+  },
+  {
+   "text": "Picking S/R variants on Jan-Jun did not beat chance in the stored grid (PBO estimate 0.5, rank correlation with Jul-Oct 0.02); MACD's ranking held better (PBO 0.33, the live MACD variant is top-decile in every period).",
+   "kind": "math"
+  },
+  {
+   "text": "The deflated-Sharpe and PBO numbers are estimates: they assume pure-noise tries and use correlated grids, so the true number of independent tries is unknown.",
+   "kind": "hypothesis"
+  },
+  {
+   "text": "ATLAS's 12-tick entry / 10-tick stop slippage came from 3 real fills (round 4: mean +4.9 ticks over 9 signals; stops still unmeasured); the 2021-25 ATLAS result swings from -$77,953 to +$36,980 on it.",
+   "kind": "unverified"
+  },
+  {
+   "text": "ATLAS's 2021-25 result depends on one number, the entry slippage: -$77,290 at today's +11 ticks, +$5,294 at the measured +4.9, +$36,468 at LIT's rule; it breaks even near +5.7 ticks.",
+   "kind": "math"
+  },
+  {
+   "text": "The 4 Nov 6-20 fills on ATLAS's own account were 9-21 ticks worse; the 11 fills since Nov 27 (Rapid and the combo Builder accounts) were 22 ticks better to 3 worse. Why is not recorded in the cloud.",
+   "kind": "evidence"
+  },
+  {
+   "text": "No ATLAS exit fill price exists in the cloud: the ledger books stop exits at the model's prices (Nov 6 / Nov 18 P&Ls match the model within a cent).",
+   "kind": "evidence"
+  },
+  {
+   "text": "Small-stop ATLAS trades made money in 2026 (+$6,310 on 7 trades under 15 pts in Jan-Jun) and lost in 2021-25 (-$11,453 on 197), so a stop-size rule cannot pass the Jan-Jun pick.",
+   "kind": "evidence"
+  },
+  {
+   "text": "Whether the Nov 27 - Dec 2 fills mean ATLAS's slippage really fell (for example fast entry) or were luck cannot be told from 9 signals.",
+   "kind": "hypothesis"
+  }
+ ],
+ "next": [
+  "Run R03 again when the PC's full order-flow year reaches the cloud (pre-registered, nothing to change).",
+  "Record every LIT signal with its F, ER and flow facts in the R04 shadow log, so these rules can be checked forward on live signals without trading them.",
+  "Autopsy lane: why did live MACD enter at 09:30 on Dec 9 when the backtest MACD never entered 09:30-09:35 in 2026 (09:25-09:30 candle?)",
+  "Add 2021-23 CPI / NFP dates from the official BLS archive (PC fetch), then re-run rule A for ATLAS EMA only (pre-registered, forward check).",
+  "Measure ATLAS's real entry and stop slippage on every routed fill (the single number that decides whether ATLAS's history is break-even or a big loss).",
+  "Re-run this scorecard monthly with the new month added (python -X utf8 research/aegis/regime/run_scorecard.py) and compare the month to the P10-P90 range.",
+  "Pull the PC's NinjaTrader exit prices (logs/exec_audit/orders.jsonl) and log ATLAS stop fills; costs.py keeps 10 ticks until about 10 are measured.",
+  "Re-measure ATLAS entries after 20 more signals, split by account (ATLAS's own vs combo / Rapid) before touching engine/costs.py."
+ ],
+ "files": [
+  "research/aegis/regime/PREREG.md",
+  "research/aegis/regime/RESULTS.md",
+  "research/aegis/regime/results.json",
+  "research/aegis/regime/run_regime.py",
+  "research/aegis/regime/PREREG2.md",
+  "research/aegis/regime/RESULTS2.md",
+  "research/aegis/regime/results2.json",
+  "research/aegis/regime/run_round2.py",
+  "research/aegis/regime/PREREG3.md",
+  "research/aegis/regime/SCORECARD.md",
+  "research/aegis/regime/scorecard.json",
+  "research/aegis/regime/run_scorecard.py",
+  "research/aegis/regime/PREREG4.md",
+  "research/aegis/regime/RESULTS4.md",
+  "research/aegis/regime/results4.json",
+  "research/aegis/regime/run_round4.py"
+ ]
+}

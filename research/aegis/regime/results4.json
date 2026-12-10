@@ -1,0 +1,2591 @@
+{
+ "meta": {
+  "run": "2026-12-10T04:46:03+00:00",
+  "prereg": "PREREG4.md",
+  "atlas_identity_mismatches": 0,
+  "sessions": [
+   "2021-11-08",
+   "2026-12-03",
+   1312
+  ],
+  "spans": {
+   "Jan-Jun 2026": [
+    "2026-01-01",
+    "2026-06-30"
+   ],
+   "Jul-Dec 3 2026": [
+    "2026-07-01",
+    "2026-12-31"
+   ],
+   "2026": [
+    "2026-01-01",
+    "2026-12-31"
+   ],
+   "2021-25": [
+    "2021-11-01",
+    "2025-12-31"
+   ]
+  },
+  "costs_now": {
+   "entry_ticks_total": 12.0,
+   "exit_ticks_total": 10.0,
+   "comm": 1.9
+  }
+ },
+ "fills": [
+  {
+   "minute": "2026-11-06 04:00",
+   "member": "EMA",
+   "model": 27037.75,
+   "fill": 27035.5,
+   "dir": -1,
+   "micros": 2,
+   "account": "ATLAS funded 25K",
+   "ticks": 9.0,
+   "src": "research/atlasfill/forensics.json"
+  },
+  {
+   "minute": "2026-11-17 08:20",
+   "member": "EMA",
+   "model": 27367.5,
+   "fill": 27364.75,
+   "dir": -1,
+   "micros": 2,
+   "account": "ATLAS funded 25K",
+   "ticks": 11.0,
+   "src": "research/atlasfill/forensics.json"
+  },
+  {
+   "minute": "2026-11-18 04:50",
+   "member": "MD",
+   "model": 27395.5,
+   "fill": 27391.75,
+   "dir": -1,
+   "micros": 2,
+   "account": "ATLAS funded 25K",
+   "ticks": 15.0,
+   "src": "research/atlasfill/forensics.json"
+  },
+  {
+   "minute": "2026-11-20 03:45",
+   "member": "EMA",
+   "model": 26380.75,
+   "fill": 26375.5,
+   "dir": -1,
+   "micros": 1,
+   "account": "not named",
+   "ticks": 21.0,
+   "src": "research/atlasfill/forensics.json"
+  },
+  {
+   "minute": "2026-11-27 10:10",
+   "member": "SR",
+   "model": 26287.25,
+   "fill": 26287.25,
+   "dir": 1,
+   "micros": 1,
+   "account": "Rapid 25K",
+   "ticks": 0.0,
+   "src": "research/fastentry-2026-12-02/recent_fills.json at_rows"
+  },
+  {
+   "minute": "2026-11-30 02:10",
+   "member": "MD",
+   "model": 27127.0,
+   "fill": 27127.0,
+   "dir": -1,
+   "micros": 1,
+   "account": "Builder 25K #2 (LIT+ATLAS)",
+   "ticks": -0.0,
+   "src": "research/fastentry-2026-12-02/recent_fills.json at_rows"
+  },
+  {
+   "minute": "2026-11-30 02:10",
+   "member": "MD",
+   "model": 27127.0,
+   "fill": 27126.25,
+   "dir": -1,
+   "micros": 3,
+   "account": "Builder 50K (LIT+ATLAS)",
+   "ticks": 3.0,
+   "src": "research/fastentry-2026-12-02/recent_fills.json at_rows"
+  },
+  {
+   "minute": "2026-11-30 11:25",
+   "member": "SR",
+   "model": 27072.75,
+   "fill": 27072.75,
+   "dir": -1,
+   "micros": 1,
+   "account": "Rapid 25K",
+   "ticks": -0.0,
+   "src": "research/fastentry-2026-12-02/recent_fills.json at_rows"
+  },
+  {
+   "minute": "2026-12-01 03:00",
+   "member": "EMA",
+   "model": 27176.25,
+   "fill": 27176.25,
+   "dir": 1,
+   "micros": 1,
+   "account": "Builder 25K #2 (LIT+ATLAS)",
+   "ticks": 0.0,
+   "src": "research/fastentry-2026-12-02/recent_fills.json at_rows"
+  },
+  {
+   "minute": "2026-12-01 03:00",
+   "member": "EMA",
+   "model": 27176.25,
+   "fill": 27172.12,
+   "dir": 1,
+   "micros": 2,
+   "account": "Builder 50K (LIT+ATLAS)",
+   "ticks": -16.52,
+   "src": "research/fastentry-2026-12-02/recent_fills.json at_rows"
+  },
+  {
+   "minute": "2026-12-01 03:00",
+   "member": "EMA",
+   "model": 27176.25,
+   "fill": 27170.75,
+   "dir": 1,
+   "micros": 1,
+   "account": "not named",
+   "ticks": -22.0,
+   "src": "research/fastentry-2026-12-02/recent_fills.json pc_fill_checks"
+  },
+  {
+   "minute": "2026-12-02 02:30",
+   "member": "MD",
+   "model": 27257.5,
+   "fill": 27258.0,
+   "dir": 1,
+   "micros": 2,
+   "account": "ATLAS funded 25K",
+   "ticks": 2.0,
+   "src": "tools/web_public/trading/trades.json"
+  },
+  {
+   "minute": "2026-12-02 02:30",
+   "member": "MD",
+   "model": 27257.5,
+   "fill": 27257.25,
+   "dir": 1,
+   "micros": 1,
+   "account": "Builder 25K #2 (LIT+ATLAS)",
+   "ticks": -1.0,
+   "src": "tools/web_public/trading/trades.json"
+  },
+  {
+   "minute": "2026-12-02 02:30",
+   "member": "MD",
+   "model": 27257.5,
+   "fill": 27257.25,
+   "dir": 1,
+   "micros": 3,
+   "account": "Builder 50K (LIT+ATLAS)",
+   "ticks": -1.0,
+   "src": "tools/web_public/trading/trades.json"
+  },
+  {
+   "minute": "2026-12-02 02:30",
+   "member": "MD",
+   "model": 27257.5,
+   "fill": 27256.75,
+   "dir": 1,
+   "micros": 1,
+   "account": "Rapid 25K",
+   "ticks": -3.0,
+   "src": "tools/web_public/trading/trades.json"
+  }
+ ],
+ "fill_notes": [
+  "at 2026-12-02 02:30 Builder 25K #2 (LIT+ATLAS): status fill 27257.5 vs ledger 27257.25 (ledger kept)",
+  "at 2026-12-01 09:04 Rapid 25K: not an ATLAS minute (LIT or no replay trade)",
+  "at 2026-12-02 02:30 Rapid 25K: status fill 27257.5 vs ledger 27256.75 (ledger kept)",
+  "at 2026-12-02 02:30 ATLAS funded 25K: status fill 27257.5 vs ledger 27258.0 (ledger kept)"
+ ],
+ "fill_crosscheck_pc_days": [
+  {
+   "minute": "2026-11-06 04:00",
+   "ticks": 9.0,
+   "forensics": 9.0,
+   "stop_order_at_model_stop": true
+  },
+  {
+   "minute": "2026-11-17 08:20",
+   "ticks": 11.0,
+   "forensics": 11.0,
+   "stop_order_at_model_stop": true
+  },
+  {
+   "minute": "2026-11-18 04:50",
+   "ticks": 15.0,
+   "forensics": 15.0,
+   "stop_order_at_model_stop": true
+  }
+ ],
+ "fill_stats": {
+  "per_fill": {
+   "n": 15,
+   "median": 0.0,
+   "mean": 1.17,
+   "p90": 13.4,
+   "sd": 10.79,
+   "micro_weighted_mean": 1.75,
+   "micros": 24
+  },
+  "per_signal": {
+   "n": 9,
+   "median": 2.25,
+   "mean": 4.9,
+   "p90": 16.2,
+   "sd": 10.29,
+   "mean_ci95": [
+    -1.82,
+    11.62
+   ]
+  },
+  "signals": [
+   {
+    "minute": "2026-11-06 04:00",
+    "member": "EMA",
+    "fills": 1,
+    "micros": 2,
+    "ticks": 9.0
+   },
+   {
+    "minute": "2026-11-17 08:20",
+    "member": "EMA",
+    "fills": 1,
+    "micros": 2,
+    "ticks": 11.0
+   },
+   {
+    "minute": "2026-11-18 04:50",
+    "member": "MD",
+    "fills": 1,
+    "micros": 2,
+    "ticks": 15.0
+   },
+   {
+    "minute": "2026-11-20 03:45",
+    "member": "EMA",
+    "fills": 1,
+    "micros": 1,
+    "ticks": 21.0
+   },
+   {
+    "minute": "2026-11-27 10:10",
+    "member": "SR",
+    "fills": 1,
+    "micros": 1,
+    "ticks": 0.0
+   },
+   {
+    "minute": "2026-11-30 02:10",
+    "member": "MD",
+    "fills": 2,
+    "micros": 4,
+    "ticks": 2.25
+   },
+   {
+    "minute": "2026-11-30 11:25",
+    "member": "SR",
+    "fills": 1,
+    "micros": 1,
+    "ticks": 0.0
+   },
+   {
+    "minute": "2026-12-01 03:00",
+    "member": "EMA",
+    "fills": 3,
+    "micros": 4,
+    "ticks": -13.76
+   },
+   {
+    "minute": "2026-12-02 02:30",
+    "member": "MD",
+    "fills": 4,
+    "micros": 7,
+    "ticks": -0.43
+   }
+  ],
+  "nov6_20_signals": {
+   "n": 4,
+   "median": 13.0,
+   "mean": 14.0,
+   "p90": 19.2,
+   "sd": 5.29
+  },
+  "nov27_dec2_signals": {
+   "n": 5,
+   "median": 0.0,
+   "mean": -2.39,
+   "p90": 1.35,
+   "sd": 6.44
+  },
+  "by_member": {
+   "EMA": {
+    "n": 4,
+    "median": 10.0,
+    "mean": 6.81,
+    "p90": 18.0,
+    "sd": 14.68
+   },
+   "MD": {
+    "n": 3,
+    "median": 2.25,
+    "mean": 5.61,
+    "p90": 12.45,
+    "sd": 8.24
+   },
+   "SR": {
+    "n": 2,
+    "median": 0.0,
+    "mean": 0.0,
+    "p90": 0.0,
+    "sd": 0.0
+   }
+  }
+ },
+ "exit_fills": {
+  "measured": 0,
+  "why": "the ledger books exits at the model's prices (research/atlasfill/forensics.json 'rests_on'); NinjaTrader's exit order prices (logs/exec_audit/orders.jsonl) stay on the PC"
+ },
+ "cases": {
+  "current (12 in / 10 out)": {
+   "extra_ticks": [
+    11.0,
+    9.0
+   ],
+   "ATLAS": {
+    "Jan-Jun 2026": {
+     "n": 118,
+     "tpw": 4.61,
+     "pf": 2.58,
+     "net": 46963,
+     "per_month": 7705,
+     "max_dd": -3064,
+     "p10": 53.1,
+     "f10": 17.2
+    },
+    "Jul-Dec 3 2026": {
+     "n": 82,
+     "tpw": 3.66,
+     "pf": 1.98,
+     "net": 20414,
+     "per_month": 3828,
+     "max_dd": -5367,
+     "p10": 49.1,
+     "f10": 25.9
+    },
+    "2026": {
+     "n": 200,
+     "tpw": 4.17,
+     "pf": 2.33,
+     "net": 67377,
+     "per_month": 5896,
+     "max_dd": -5367,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 1215,
+     "tpw": 5.67,
+     "pf": 0.83,
+     "net": -77290,
+     "per_month": -1514,
+     "max_dd": -94660,
+     "p10": 17.4,
+     "f10": 70.7
+    }
+   },
+   "EMA": {
+    "Jan-Jun 2026": {
+     "n": 60,
+     "tpw": 2.34,
+     "pf": 1.98,
+     "net": 15276,
+     "per_month": 2506,
+     "max_dd": -4764,
+     "p10": 35.2,
+     "f10": 11.7
+    },
+    "Jul-Dec 3 2026": {
+     "n": 37,
+     "tpw": 1.65,
+     "pf": 2.47,
+     "net": 11994,
+     "per_month": 2249,
+     "max_dd": -2791,
+     "p10": 22.3,
+     "f10": 2.7
+    },
+    "2026": {
+     "n": 97,
+     "tpw": 2.02,
+     "pf": 2.15,
+     "net": 27270,
+     "per_month": 2386,
+     "max_dd": -4764,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 550,
+     "tpw": 2.57,
+     "pf": 0.73,
+     "net": -56439,
+     "per_month": -1106,
+     "max_dd": -60411,
+     "p10": 15.4,
+     "f10": 39.6
+    }
+   },
+   "MD": {
+    "Jan-Jun 2026": {
+     "n": 29,
+     "tpw": 1.13,
+     "pf": 3.21,
+     "net": 20375,
+     "per_month": 3343,
+     "max_dd": -3107,
+     "p10": 40.6,
+     "f10": 3.1
+    },
+    "Jul-Dec 3 2026": {
+     "n": 23,
+     "tpw": 1.03,
+     "pf": 1.85,
+     "net": 6148,
+     "per_month": 1153,
+     "max_dd": -2247,
+     "p10": 12.5,
+     "f10": 0.0
+    },
+    "2026": {
+     "n": 52,
+     "tpw": 1.08,
+     "pf": 2.61,
+     "net": 26523,
+     "per_month": 2321,
+     "max_dd": -3107,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 338,
+     "tpw": 1.58,
+     "pf": 0.94,
+     "net": -9320,
+     "per_month": -183,
+     "max_dd": -41786,
+     "p10": 12.7,
+     "f10": 16.4
+    }
+   },
+   "SR": {
+    "Jan-Jun 2026": {
+     "n": 29,
+     "tpw": 1.13,
+     "pf": 3.32,
+     "net": 11312,
+     "per_month": 1856,
+     "max_dd": -1061,
+     "p10": 3.9,
+     "f10": 0.0
+    },
+    "Jul-Dec 3 2026": {
+     "n": 22,
+     "tpw": 0.98,
+     "pf": 1.41,
+     "net": 2272,
+     "per_month": 426,
+     "max_dd": -3143,
+     "p10": 0.0,
+     "f10": 0.0
+    },
+    "2026": {
+     "n": 51,
+     "tpw": 1.06,
+     "pf": 2.31,
+     "net": 13584,
+     "per_month": 1189,
+     "max_dd": -3143,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 327,
+     "tpw": 1.53,
+     "pf": 0.9,
+     "net": -11531,
+     "per_month": -226,
+     "max_dd": -19850,
+     "p10": 0.1,
+     "f10": 8.9
+    }
+   }
+  },
+  "LIT rule (1 in / 2 out)": {
+   "extra_ticks": [
+    0.0,
+    1.0
+   ],
+   "ATLAS": {
+    "Jan-Jun 2026": {
+     "n": 118,
+     "tpw": 4.61,
+     "pf": 3.22,
+     "net": 53875,
+     "per_month": 8839,
+     "max_dd": -2827,
+     "p10": 58.6,
+     "f10": 11.7
+    },
+    "Jul-Dec 3 2026": {
+     "n": 82,
+     "tpw": 3.66,
+     "pf": 2.39,
+     "net": 24538,
+     "per_month": 4601,
+     "max_dd": -3821,
+     "p10": 50.0,
+     "f10": 11.6
+    },
+    "2026": {
+     "n": 200,
+     "tpw": 4.17,
+     "pf": 2.87,
+     "net": 78413,
+     "per_month": 6861,
+     "max_dd": -3821,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 1215,
+     "tpw": 5.67,
+     "pf": 1.1,
+     "net": 36468,
+     "per_month": 714,
+     "max_dd": -31188,
+     "p10": 23.8,
+     "f10": 55.8
+    }
+   },
+   "EMA": {
+    "Jan-Jun 2026": {
+     "n": 60,
+     "tpw": 2.34,
+     "pf": 2.68,
+     "net": 19662,
+     "per_month": 3226,
+     "max_dd": -3434,
+     "p10": 41.4,
+     "f10": 0.0
+    },
+    "Jul-Dec 3 2026": {
+     "n": 37,
+     "tpw": 1.65,
+     "pf": 3.22,
+     "net": 14204,
+     "per_month": 2663,
+     "max_dd": -2449,
+     "p10": 24.1,
+     "f10": 0.9
+    },
+    "2026": {
+     "n": 97,
+     "tpw": 2.02,
+     "pf": 2.87,
+     "net": 33867,
+     "per_month": 2963,
+     "max_dd": -3434,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 550,
+     "tpw": 2.57,
+     "pf": 1.06,
+     "net": 8619,
+     "per_month": 169,
+     "max_dd": -22664,
+     "p10": 17.0,
+     "f10": 16.6
+    }
+   },
+   "MD": {
+    "Jan-Jun 2026": {
+     "n": 29,
+     "tpw": 1.13,
+     "pf": 3.75,
+     "net": 22020,
+     "per_month": 3613,
+     "max_dd": -2556,
+     "p10": 43.0,
+     "f10": 3.1
+    },
+    "Jul-Dec 3 2026": {
+     "n": 23,
+     "tpw": 1.03,
+     "pf": 2.16,
+     "net": 7309,
+     "per_month": 1370,
+     "max_dd": -1898,
+     "p10": 12.5,
+     "f10": 0.0
+    },
+    "2026": {
+     "n": 52,
+     "tpw": 1.08,
+     "pf": 3.05,
+     "net": 29329,
+     "per_month": 2566,
+     "max_dd": -2556,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 338,
+     "tpw": 1.58,
+     "pf": 1.16,
+     "net": 18851,
+     "per_month": 369,
+     "max_dd": -23114,
+     "p10": 14.6,
+     "f10": 9.3
+    }
+   },
+   "SR": {
+    "Jan-Jun 2026": {
+     "n": 29,
+     "tpw": 1.13,
+     "pf": 3.71,
+     "net": 12193,
+     "per_month": 2000,
+     "max_dd": -976,
+     "p10": 3.9,
+     "f10": 0.0
+    },
+    "Jul-Dec 3 2026": {
+     "n": 22,
+     "tpw": 0.98,
+     "pf": 1.6,
+     "net": 3025,
+     "per_month": 567,
+     "max_dd": -2791,
+     "p10": 0.0,
+     "f10": 0.0
+    },
+    "2026": {
+     "n": 51,
+     "tpw": 1.06,
+     "pf": 2.6,
+     "net": 15218,
+     "per_month": 1332,
+     "max_dd": -2791,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 327,
+     "tpw": 1.53,
+     "pf": 1.09,
+     "net": 8998,
+     "per_month": 176,
+     "max_dd": -7636,
+     "p10": 0.3,
+     "f10": 4.9
+    }
+   }
+  },
+  "measured median": {
+   "extra_ticks": [
+    2.25,
+    1.0
+   ],
+   "ATLAS": {
+    "Jan-Jun 2026": {
+     "n": 118,
+     "tpw": 4.61,
+     "pf": 3.13,
+     "net": 52942,
+     "per_month": 8686,
+     "max_dd": -2855,
+     "p10": 58.6,
+     "f10": 11.7
+    },
+    "Jul-Dec 3 2026": {
+     "n": 82,
+     "tpw": 3.66,
+     "pf": 2.33,
+     "net": 23986,
+     "per_month": 4497,
+     "max_dd": -4008,
+     "p10": 49.1,
+     "f10": 13.4
+    },
+    "2026": {
+     "n": 200,
+     "tpw": 4.17,
+     "pf": 2.79,
+     "net": 76928,
+     "per_month": 6731,
+     "max_dd": -4008,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 1215,
+     "tpw": 5.67,
+     "pf": 1.06,
+     "net": 22153,
+     "per_month": 434,
+     "max_dd": -36187,
+     "p10": 23.4,
+     "f10": 57.9
+    }
+   },
+   "EMA": {
+    "Jan-Jun 2026": {
+     "n": 60,
+     "tpw": 2.34,
+     "pf": 2.57,
+     "net": 19100,
+     "per_month": 3134,
+     "max_dd": -3592,
+     "p10": 37.5,
+     "f10": 0.8
+    },
+    "Jul-Dec 3 2026": {
+     "n": 37,
+     "tpw": 1.65,
+     "pf": 3.11,
+     "net": 13909,
+     "per_month": 2608,
+     "max_dd": -2489,
+     "p10": 24.1,
+     "f10": 0.9
+    },
+    "2026": {
+     "n": 97,
+     "tpw": 2.02,
+     "pf": 2.76,
+     "net": 33008,
+     "per_month": 2888,
+     "max_dd": -3592,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 550,
+     "tpw": 2.57,
+     "pf": 1.0,
+     "net": 619,
+     "per_month": 12,
+     "max_dd": -25463,
+     "p10": 17.0,
+     "f10": 19.2
+    }
+   },
+   "MD": {
+    "Jan-Jun 2026": {
+     "n": 29,
+     "tpw": 1.13,
+     "pf": 3.67,
+     "net": 21797,
+     "per_month": 3576,
+     "max_dd": -2621,
+     "p10": 40.6,
+     "f10": 3.1
+    },
+    "Jul-Dec 3 2026": {
+     "n": 23,
+     "tpw": 1.03,
+     "pf": 2.12,
+     "net": 7161,
+     "per_month": 1343,
+     "max_dd": -1925,
+     "p10": 12.5,
+     "f10": 0.0
+    },
+    "2026": {
+     "n": 52,
+     "tpw": 1.08,
+     "pf": 2.99,
+     "net": 28959,
+     "per_month": 2534,
+     "max_dd": -2621,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 338,
+     "tpw": 1.58,
+     "pf": 1.12,
+     "net": 15366,
+     "per_month": 301,
+     "max_dd": -24270,
+     "p10": 13.9,
+     "f10": 9.8
+    }
+   },
+   "SR": {
+    "Jan-Jun 2026": {
+     "n": 29,
+     "tpw": 1.13,
+     "pf": 3.65,
+     "net": 12045,
+     "per_month": 1976,
+     "max_dd": -986,
+     "p10": 3.9,
+     "f10": 0.0
+    },
+    "Jul-Dec 3 2026": {
+     "n": 22,
+     "tpw": 0.98,
+     "pf": 1.58,
+     "net": 2916,
+     "per_month": 547,
+     "max_dd": -2833,
+     "p10": 0.0,
+     "f10": 0.0
+    },
+    "2026": {
+     "n": 51,
+     "tpw": 1.06,
+     "pf": 2.56,
+     "net": 14961,
+     "per_month": 1309,
+     "max_dd": -2833,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 327,
+     "tpw": 1.53,
+     "pf": 1.06,
+     "net": 6168,
+     "per_month": 121,
+     "max_dd": -8260,
+     "p10": 0.3,
+     "f10": 4.9
+    }
+   }
+  },
+  "measured mean (honest)": {
+   "extra_ticks": [
+    4.9,
+    1.0
+   ],
+   "ATLAS": {
+    "Jan-Jun 2026": {
+     "n": 118,
+     "tpw": 4.61,
+     "pf": 3.02,
+     "net": 51844,
+     "per_month": 8506,
+     "max_dd": -2888,
+     "p10": 57.8,
+     "f10": 11.7
+    },
+    "Jul-Dec 3 2026": {
+     "n": 82,
+     "tpw": 3.66,
+     "pf": 2.26,
+     "net": 23335,
+     "per_month": 4375,
+     "max_dd": -4230,
+     "p10": 49.1,
+     "f10": 15.2
+    },
+    "2026": {
+     "n": 200,
+     "tpw": 4.17,
+     "pf": 2.7,
+     "net": 75179,
+     "per_month": 6578,
+     "max_dd": -4230,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 1215,
+     "tpw": 5.67,
+     "pf": 1.01,
+     "net": 5294,
+     "per_month": 104,
+     "max_dd": -42074,
+     "p10": 22.8,
+     "f10": 59.7
+    }
+   },
+   "EMA": {
+    "Jan-Jun 2026": {
+     "n": 60,
+     "tpw": 2.34,
+     "pf": 2.45,
+     "net": 18437,
+     "per_month": 3025,
+     "max_dd": -3777,
+     "p10": 37.5,
+     "f10": 5.5
+    },
+    "Jul-Dec 3 2026": {
+     "n": 37,
+     "tpw": 1.65,
+     "pf": 2.98,
+     "net": 13560,
+     "per_month": 2543,
+     "max_dd": -2537,
+     "p10": 24.1,
+     "f10": 0.9
+    },
+    "2026": {
+     "n": 97,
+     "tpw": 2.02,
+     "pf": 2.64,
+     "net": 31997,
+     "per_month": 2800,
+     "max_dd": -3777,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 550,
+     "tpw": 2.57,
+     "pf": 0.95,
+     "net": -8803,
+     "per_month": -172,
+     "max_dd": -28759,
+     "p10": 17.0,
+     "f10": 20.1
+    }
+   },
+   "MD": {
+    "Jan-Jun 2026": {
+     "n": 29,
+     "tpw": 1.13,
+     "pf": 3.59,
+     "net": 21535,
+     "per_month": 3533,
+     "max_dd": -2698,
+     "p10": 40.6,
+     "f10": 3.1
+    },
+    "Jul-Dec 3 2026": {
+     "n": 23,
+     "tpw": 1.03,
+     "pf": 2.07,
+     "net": 6988,
+     "per_month": 1310,
+     "max_dd": -1957,
+     "p10": 12.5,
+     "f10": 0.0
+    },
+    "2026": {
+     "n": 52,
+     "tpw": 1.08,
+     "pf": 2.92,
+     "net": 28523,
+     "per_month": 2496,
+     "max_dd": -2698,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 338,
+     "tpw": 1.58,
+     "pf": 1.09,
+     "net": 11261,
+     "per_month": 221,
+     "max_dd": -26602,
+     "p10": 13.9,
+     "f10": 10.5
+    }
+   },
+   "SR": {
+    "Jan-Jun 2026": {
+     "n": 29,
+     "tpw": 1.13,
+     "pf": 3.58,
+     "net": 11872,
+     "per_month": 1948,
+     "max_dd": -998,
+     "p10": 3.9,
+     "f10": 0.0
+    },
+    "Jul-Dec 3 2026": {
+     "n": 22,
+     "tpw": 0.98,
+     "pf": 1.54,
+     "net": 2788,
+     "per_month": 523,
+     "max_dd": -2882,
+     "p10": 0.0,
+     "f10": 0.0
+    },
+    "2026": {
+     "n": 51,
+     "tpw": 1.06,
+     "pf": 2.51,
+     "net": 14659,
+     "per_month": 1283,
+     "max_dd": -2882,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 327,
+     "tpw": 1.53,
+     "pf": 1.03,
+     "net": 2836,
+     "per_month": 56,
+     "max_dd": -9762,
+     "p10": 0.3,
+     "f10": 5.8
+    }
+   }
+  },
+  "honest low (95% band)": {
+   "extra_ticks": [
+    0.0,
+    1.0
+   ],
+   "ATLAS": {
+    "Jan-Jun 2026": {
+     "n": 118,
+     "tpw": 4.61,
+     "pf": 3.22,
+     "net": 53875,
+     "per_month": 8839,
+     "max_dd": -2827,
+     "p10": 58.6,
+     "f10": 11.7
+    },
+    "Jul-Dec 3 2026": {
+     "n": 82,
+     "tpw": 3.66,
+     "pf": 2.39,
+     "net": 24538,
+     "per_month": 4601,
+     "max_dd": -3821,
+     "p10": 50.0,
+     "f10": 11.6
+    },
+    "2026": {
+     "n": 200,
+     "tpw": 4.17,
+     "pf": 2.87,
+     "net": 78413,
+     "per_month": 6861,
+     "max_dd": -3821,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 1215,
+     "tpw": 5.67,
+     "pf": 1.1,
+     "net": 36468,
+     "per_month": 714,
+     "max_dd": -31188,
+     "p10": 23.8,
+     "f10": 55.8
+    }
+   },
+   "EMA": {
+    "Jan-Jun 2026": {
+     "n": 60,
+     "tpw": 2.34,
+     "pf": 2.68,
+     "net": 19662,
+     "per_month": 3226,
+     "max_dd": -3434,
+     "p10": 41.4,
+     "f10": 0.0
+    },
+    "Jul-Dec 3 2026": {
+     "n": 37,
+     "tpw": 1.65,
+     "pf": 3.22,
+     "net": 14204,
+     "per_month": 2663,
+     "max_dd": -2449,
+     "p10": 24.1,
+     "f10": 0.9
+    },
+    "2026": {
+     "n": 97,
+     "tpw": 2.02,
+     "pf": 2.87,
+     "net": 33867,
+     "per_month": 2963,
+     "max_dd": -3434,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 550,
+     "tpw": 2.57,
+     "pf": 1.06,
+     "net": 8619,
+     "per_month": 169,
+     "max_dd": -22664,
+     "p10": 17.0,
+     "f10": 16.6
+    }
+   },
+   "MD": {
+    "Jan-Jun 2026": {
+     "n": 29,
+     "tpw": 1.13,
+     "pf": 3.75,
+     "net": 22020,
+     "per_month": 3613,
+     "max_dd": -2556,
+     "p10": 43.0,
+     "f10": 3.1
+    },
+    "Jul-Dec 3 2026": {
+     "n": 23,
+     "tpw": 1.03,
+     "pf": 2.16,
+     "net": 7309,
+     "per_month": 1370,
+     "max_dd": -1898,
+     "p10": 12.5,
+     "f10": 0.0
+    },
+    "2026": {
+     "n": 52,
+     "tpw": 1.08,
+     "pf": 3.05,
+     "net": 29329,
+     "per_month": 2566,
+     "max_dd": -2556,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 338,
+     "tpw": 1.58,
+     "pf": 1.16,
+     "net": 18851,
+     "per_month": 369,
+     "max_dd": -23114,
+     "p10": 14.6,
+     "f10": 9.3
+    }
+   },
+   "SR": {
+    "Jan-Jun 2026": {
+     "n": 29,
+     "tpw": 1.13,
+     "pf": 3.71,
+     "net": 12193,
+     "per_month": 2000,
+     "max_dd": -976,
+     "p10": 3.9,
+     "f10": 0.0
+    },
+    "Jul-Dec 3 2026": {
+     "n": 22,
+     "tpw": 0.98,
+     "pf": 1.6,
+     "net": 3025,
+     "per_month": 567,
+     "max_dd": -2791,
+     "p10": 0.0,
+     "f10": 0.0
+    },
+    "2026": {
+     "n": 51,
+     "tpw": 1.06,
+     "pf": 2.6,
+     "net": 15218,
+     "per_month": 1332,
+     "max_dd": -2791,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 327,
+     "tpw": 1.53,
+     "pf": 1.09,
+     "net": 8998,
+     "per_month": 176,
+     "max_dd": -7636,
+     "p10": 0.3,
+     "f10": 4.9
+    }
+   }
+  },
+  "honest high (95% band)": {
+   "extra_ticks": [
+    11.62,
+    1.0
+   ],
+   "ATLAS": {
+    "Jan-Jun 2026": {
+     "n": 118,
+     "tpw": 4.61,
+     "pf": 2.78,
+     "net": 49058,
+     "per_month": 8049,
+     "max_dd": -2972,
+     "p10": 53.9,
+     "f10": 16.4
+    },
+    "Jul-Dec 3 2026": {
+     "n": 82,
+     "tpw": 3.66,
+     "pf": 2.1,
+     "net": 21686,
+     "per_month": 4066,
+     "max_dd": -4791,
+     "p10": 49.1,
+     "f10": 17.0
+    },
+    "2026": {
+     "n": 200,
+     "tpw": 4.17,
+     "pf": 2.5,
+     "net": 70744,
+     "per_month": 6190,
+     "max_dd": -4791,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 1215,
+     "tpw": 5.67,
+     "pf": 0.91,
+     "net": -37458,
+     "per_month": -734,
+     "max_dd": -67775,
+     "p10": 20.0,
+     "f10": 65.5
+    }
+   },
+   "EMA": {
+    "Jan-Jun 2026": {
+     "n": 60,
+     "tpw": 2.34,
+     "pf": 2.19,
+     "net": 16757,
+     "per_month": 2749,
+     "max_dd": -4248,
+     "p10": 37.5,
+     "f10": 9.4
+    },
+    "Jul-Dec 3 2026": {
+     "n": 37,
+     "tpw": 1.65,
+     "pf": 2.7,
+     "net": 12676,
+     "per_month": 2377,
+     "max_dd": -2658,
+     "p10": 24.1,
+     "f10": 0.9
+    },
+    "2026": {
+     "n": 97,
+     "tpw": 2.02,
+     "pf": 2.37,
+     "net": 29434,
+     "per_month": 2575,
+     "max_dd": -4248,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 550,
+     "tpw": 2.57,
+     "pf": 0.82,
+     "net": -32696,
+     "per_month": -640,
+     "max_dd": -40349,
+     "p10": 16.1,
+     "f10": 31.4
+    }
+   },
+   "MD": {
+    "Jan-Jun 2026": {
+     "n": 29,
+     "tpw": 1.13,
+     "pf": 3.38,
+     "net": 20870,
+     "per_month": 3424,
+     "max_dd": -2893,
+     "p10": 40.6,
+     "f10": 3.1
+    },
+    "Jul-Dec 3 2026": {
+     "n": 23,
+     "tpw": 1.03,
+     "pf": 1.96,
+     "net": 6548,
+     "per_month": 1228,
+     "max_dd": -2052,
+     "p10": 12.5,
+     "f10": 0.0
+    },
+    "2026": {
+     "n": 52,
+     "tpw": 1.08,
+     "pf": 2.76,
+     "net": 27417,
+     "per_month": 2399,
+     "max_dd": -2893,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 338,
+     "tpw": 1.58,
+     "pf": 1.01,
+     "net": 852,
+     "per_month": 17,
+     "max_dd": -34128,
+     "p10": 12.8,
+     "f10": 15.1
+    }
+   },
+   "SR": {
+    "Jan-Jun 2026": {
+     "n": 29,
+     "tpw": 1.13,
+     "pf": 3.41,
+     "net": 11431,
+     "per_month": 1875,
+     "max_dd": -1028,
+     "p10": 3.9,
+     "f10": 0.0
+    },
+    "Jul-Dec 3 2026": {
+     "n": 22,
+     "tpw": 0.98,
+     "pf": 1.46,
+     "net": 2462,
+     "per_month": 462,
+     "max_dd": -3006,
+     "p10": 0.0,
+     "f10": 0.0
+    },
+    "2026": {
+     "n": 51,
+     "tpw": 1.06,
+     "pf": 2.38,
+     "net": 13893,
+     "per_month": 1216,
+     "max_dd": -3006,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 327,
+     "tpw": 1.53,
+     "pf": 0.95,
+     "net": -5615,
+     "per_month": -110,
+     "max_dd": -15290,
+     "p10": 0.1,
+     "f10": 7.3
+    }
+   }
+  },
+  "measured P90 (stress)": {
+   "extra_ticks": [
+    16.2,
+    9.0
+   ],
+   "ATLAS": {
+    "Jan-Jun 2026": {
+     "n": 118,
+     "tpw": 4.61,
+     "pf": 2.44,
+     "net": 44808,
+     "per_month": 7351,
+     "max_dd": -3194,
+     "p10": 53.1,
+     "f10": 19.5
+    },
+    "Jul-Dec 3 2026": {
+     "n": 82,
+     "tpw": 3.66,
+     "pf": 1.88,
+     "net": 19137,
+     "per_month": 3588,
+     "max_dd": -5801,
+     "p10": 47.3,
+     "f10": 28.6
+    },
+    "2026": {
+     "n": 200,
+     "tpw": 4.17,
+     "pf": 2.21,
+     "net": 63945,
+     "per_month": 5595,
+     "max_dd": -5801,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 1215,
+     "tpw": 5.67,
+     "pf": 0.78,
+     "net": -110372,
+     "per_month": -2162,
+     "max_dd": -124422,
+     "p10": 16.0,
+     "f10": 73.3
+    }
+   },
+   "EMA": {
+    "Jan-Jun 2026": {
+     "n": 60,
+     "tpw": 2.34,
+     "pf": 1.84,
+     "net": 13976,
+     "per_month": 2293,
+     "max_dd": -5128,
+     "p10": 35.2,
+     "f10": 12.5
+    },
+    "Jul-Dec 3 2026": {
+     "n": 37,
+     "tpw": 1.65,
+     "pf": 2.31,
+     "net": 11310,
+     "per_month": 2121,
+     "max_dd": -2884,
+     "p10": 19.6,
+     "f10": 3.6
+    },
+    "2026": {
+     "n": 97,
+     "tpw": 2.02,
+     "pf": 2.0,
+     "net": 25286,
+     "per_month": 2213,
+     "max_dd": -5128,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 550,
+     "tpw": 2.57,
+     "pf": 0.67,
+     "net": -74928,
+     "per_month": -1468,
+     "max_dd": -77740,
+     "p10": 13.6,
+     "f10": 45.4
+    }
+   },
+   "MD": {
+    "Jan-Jun 2026": {
+     "n": 29,
+     "tpw": 1.13,
+     "pf": 3.08,
+     "net": 19860,
+     "per_month": 3258,
+     "max_dd": -3258,
+     "p10": 40.6,
+     "f10": 3.1
+    },
+    "Jul-Dec 3 2026": {
+     "n": 23,
+     "tpw": 1.03,
+     "pf": 1.78,
+     "net": 5808,
+     "per_month": 1089,
+     "max_dd": -2385,
+     "p10": 12.5,
+     "f10": 0.0
+    },
+    "2026": {
+     "n": 52,
+     "tpw": 1.08,
+     "pf": 2.51,
+     "net": 25668,
+     "per_month": 2246,
+     "max_dd": -3258,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 338,
+     "tpw": 1.58,
+     "pf": 0.89,
+     "net": -17375,
+     "per_month": -340,
+     "max_dd": -48166,
+     "p10": 12.6,
+     "f10": 18.6
+    }
+   },
+   "SR": {
+    "Jan-Jun 2026": {
+     "n": 29,
+     "tpw": 1.13,
+     "pf": 3.2,
+     "net": 10972,
+     "per_month": 1800,
+     "max_dd": -1084,
+     "p10": 3.9,
+     "f10": 0.0
+    },
+    "Jul-Dec 3 2026": {
+     "n": 22,
+     "tpw": 0.98,
+     "pf": 1.36,
+     "net": 2020,
+     "per_month": 379,
+     "max_dd": -3239,
+     "p10": 0.0,
+     "f10": 0.0
+    },
+    "2026": {
+     "n": 51,
+     "tpw": 1.06,
+     "pf": 2.22,
+     "net": 12991,
+     "per_month": 1137,
+     "max_dd": -3239,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 327,
+     "tpw": 1.53,
+     "pf": 0.84,
+     "net": -18070,
+     "per_month": -354,
+     "max_dd": -24681,
+     "p10": 0.1,
+     "f10": 9.3
+    }
+   }
+  }
+ },
+ "rule": {
+  "base": {
+   "measured mean (honest)": {
+    "Jan-Jun 2026": {
+     "n": 118,
+     "tpw": 4.61,
+     "pf": 3.02,
+     "net": 51844,
+     "per_month": 8506,
+     "max_dd": -2888,
+     "p10": 57.8,
+     "f10": 11.7
+    },
+    "Jul-Dec 3 2026": {
+     "n": 82,
+     "tpw": 3.66,
+     "pf": 2.26,
+     "net": 23335,
+     "per_month": 4375,
+     "max_dd": -4230,
+     "p10": 49.1,
+     "f10": 15.2
+    },
+    "2026": {
+     "n": 200,
+     "tpw": 4.17,
+     "pf": 2.7,
+     "net": 75179,
+     "per_month": 6578,
+     "max_dd": -4230,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 1215,
+     "tpw": 5.67,
+     "pf": 1.01,
+     "net": 5294,
+     "per_month": 104,
+     "max_dd": -42074,
+     "p10": 22.8,
+     "f10": 59.7
+    }
+   },
+   "current (12 in / 10 out)": {
+    "Jan-Jun 2026": {
+     "n": 118,
+     "tpw": 4.61,
+     "pf": 2.58,
+     "net": 46963,
+     "per_month": 7705,
+     "max_dd": -3064,
+     "p10": 53.1,
+     "f10": 17.2
+    },
+    "Jul-Dec 3 2026": {
+     "n": 82,
+     "tpw": 3.66,
+     "pf": 1.98,
+     "net": 20414,
+     "per_month": 3828,
+     "max_dd": -5367,
+     "p10": 49.1,
+     "f10": 25.9
+    },
+    "2026": {
+     "n": 200,
+     "tpw": 4.17,
+     "pf": 2.33,
+     "net": 67377,
+     "per_month": 5896,
+     "max_dd": -5367,
+     "p10": null,
+     "f10": null
+    },
+    "2021-25": {
+     "n": 1215,
+     "tpw": 5.67,
+     "pf": 0.83,
+     "net": -77290,
+     "per_month": -1514,
+     "max_dd": -94660,
+     "p10": 17.4,
+     "f10": 70.7
+    }
+   }
+  },
+  "variants": {
+   "SKIP < 15 pts": {
+    "measured mean (honest)": {
+     "Jan-Jun 2026": {
+      "n": 111,
+      "tpw": 4.34,
+      "pf": 2.87,
+      "net": 45534,
+      "per_month": 7470,
+      "max_dd": -2888,
+      "p10": 45.3,
+      "f10": 11.7
+     },
+     "Jul-Dec 3 2026": {
+      "n": 80,
+      "tpw": 3.57,
+      "pf": 2.13,
+      "net": 20124,
+      "per_month": 3773,
+      "max_dd": -3608,
+      "p10": 42.9,
+      "f10": 13.4
+     },
+     "2026": {
+      "n": 191,
+      "tpw": 3.98,
+      "pf": 2.56,
+      "net": 65657,
+      "per_month": 5745,
+      "max_dd": -3608,
+      "p10": null,
+      "f10": null
+     },
+     "2021-25": {
+      "n": 1018,
+      "tpw": 4.75,
+      "pf": 1.05,
+      "net": 16747,
+      "per_month": 328,
+      "max_dd": -27217,
+      "p10": 20.6,
+      "f10": 50.4
+     }
+    },
+    "current (12 in / 10 out)": {
+     "Jan-Jun 2026": {
+      "n": 111,
+      "tpw": 4.34,
+      "pf": 2.5,
+      "net": 41511,
+      "per_month": 6810,
+      "max_dd": -3064,
+      "p10": 42.2,
+      "f10": 18.0
+     },
+     "Jul-Dec 3 2026": {
+      "n": 80,
+      "tpw": 3.57,
+      "pf": 1.87,
+      "net": 17473,
+      "per_month": 3276,
+      "max_dd": -4570,
+      "p10": 42.9,
+      "f10": 22.3
+     },
+     "2026": {
+      "n": 191,
+      "tpw": 3.98,
+      "pf": 2.24,
+      "net": 58984,
+      "per_month": 5161,
+      "max_dd": -4570,
+      "p10": null,
+      "f10": null
+     },
+     "2021-25": {
+      "n": 1018,
+      "tpw": 4.75,
+      "pf": 0.9,
+      "net": -35413,
+      "per_month": -694,
+      "max_dd": -59407,
+      "p10": 17.4,
+      "f10": 61.1
+     }
+    },
+    "perm_p": 0.3361,
+    "affected": {
+     "Jan-Jun 2026": {
+      "n": 7,
+      "usd_before": 6310,
+      "usd_after": 0,
+      "change": -6310
+     },
+     "Jul-Dec 3 2026": {
+      "n": 2,
+      "usd_before": 3212,
+      "usd_after": 0,
+      "change": -3212
+     },
+     "2026": {
+      "n": 9,
+      "usd_before": 9522,
+      "usd_after": 0,
+      "change": -9522
+     },
+     "2021-25": {
+      "n": 197,
+      "usd_before": -11453,
+      "usd_after": 0,
+      "change": 11453
+     }
+    }
+   },
+   "SKIP < 20 pts": {
+    "measured mean (honest)": {
+     "Jan-Jun 2026": {
+      "n": 105,
+      "tpw": 4.1,
+      "pf": 2.81,
+      "net": 42562,
+      "per_month": 6983,
+      "max_dd": -2888,
+      "p10": 44.5,
+      "f10": 8.6
+     },
+     "Jul-Dec 3 2026": {
+      "n": 77,
+      "tpw": 3.44,
+      "pf": 2.34,
+      "net": 21791,
+      "per_month": 4086,
+      "max_dd": -2507,
+      "p10": 42.9,
+      "f10": 7.1
+     },
+     "2026": {
+      "n": 182,
+      "tpw": 3.79,
+      "pf": 2.62,
+      "net": 64354,
+      "per_month": 5631,
+      "max_dd": -2888,
+      "p10": null,
+      "f10": null
+     },
+     "2021-25": {
+      "n": 843,
+      "tpw": 3.93,
+      "pf": 1.1,
+      "net": 25816,
+      "per_month": 506,
+      "max_dd": -16867,
+      "p10": 16.5,
+      "f10": 37.4
+     }
+    },
+    "current (12 in / 10 out)": {
+     "Jan-Jun 2026": {
+      "n": 105,
+      "tpw": 4.1,
+      "pf": 2.48,
+      "net": 39083,
+      "per_month": 6412,
+      "max_dd": -3064,
+      "p10": 40.6,
+      "f10": 15.6
+     },
+     "Jul-Dec 3 2026": {
+      "n": 77,
+      "tpw": 3.44,
+      "pf": 2.07,
+      "net": 19437,
+      "per_month": 3644,
+      "max_dd": -3223,
+      "p10": 42.9,
+      "f10": 13.4
+     },
+     "2026": {
+      "n": 182,
+      "tpw": 3.79,
+      "pf": 2.32,
+      "net": 58520,
+      "per_month": 5121,
+      "max_dd": -3223,
+      "p10": null,
+      "f10": null
+     },
+     "2021-25": {
+      "n": 843,
+      "tpw": 3.93,
+      "pf": 0.96,
+      "net": -10466,
+      "per_month": -205,
+      "max_dd": -36300,
+      "p10": 15.1,
+      "f10": 44.5
+     }
+    },
+    "perm_p": 0.1854,
+    "affected": {
+     "Jan-Jun 2026": {
+      "n": 13,
+      "usd_before": 9282,
+      "usd_after": 0,
+      "change": -9282
+     },
+     "Jul-Dec 3 2026": {
+      "n": 5,
+      "usd_before": 1544,
+      "usd_after": 0,
+      "change": -1544
+     },
+     "2026": {
+      "n": 18,
+      "usd_before": 10826,
+      "usd_after": 0,
+      "change": -10826
+     },
+     "2021-25": {
+      "n": 372,
+      "usd_before": -20522,
+      "usd_after": 0,
+      "change": 20522
+     }
+    }
+   },
+   "SKIP < 25 pts": {
+    "measured mean (honest)": {
+     "Jan-Jun 2026": {
+      "n": 98,
+      "tpw": 3.83,
+      "pf": 2.99,
+      "net": 41462,
+      "per_month": 6802,
+      "max_dd": -2888,
+      "p10": 44.5,
+      "f10": 5.5
+     },
+     "Jul-Dec 3 2026": {
+      "n": 73,
+      "tpw": 3.26,
+      "pf": 2.27,
+      "net": 19184,
+      "per_month": 3597,
+      "max_dd": -2488,
+      "p10": 38.4,
+      "f10": 7.1
+     },
+     "2026": {
+      "n": 171,
+      "tpw": 3.56,
+      "pf": 2.69,
+      "net": 60647,
+      "per_month": 5307,
+      "max_dd": -2888,
+      "p10": null,
+      "f10": null
+     },
+     "2021-25": {
+      "n": 688,
+      "tpw": 3.21,
+      "pf": 1.15,
+      "net": 29094,
+      "per_month": 570,
+      "max_dd": -12459,
+      "p10": 13.5,
+      "f10": 25.3
+     }
+    },
+    "current (12 in / 10 out)": {
+     "Jan-Jun 2026": {
+      "n": 98,
+      "tpw": 3.83,
+      "pf": 2.66,
+      "net": 38493,
+      "per_month": 6315,
+      "max_dd": -3064,
+      "p10": 41.4,
+      "f10": 8.6
+     },
+     "Jul-Dec 3 2026": {
+      "n": 73,
+      "tpw": 3.26,
+      "pf": 2.02,
+      "net": 17082,
+      "per_month": 3203,
+      "max_dd": -2788,
+      "p10": 36.6,
+      "f10": 7.1
+     },
+     "2026": {
+      "n": 171,
+      "tpw": 3.56,
+      "pf": 2.39,
+      "net": 55575,
+      "per_month": 4863,
+      "max_dd": -3064,
+      "p10": null,
+      "f10": null
+     },
+     "2021-25": {
+      "n": 688,
+      "tpw": 3.21,
+      "pf": 1.02,
+      "net": 3556,
+      "per_month": 70,
+      "max_dd": -24066,
+      "p10": 12.9,
+      "f10": 34.6
+     }
+    },
+    "perm_p": 0.224,
+    "affected": {
+     "Jan-Jun 2026": {
+      "n": 20,
+      "usd_before": 10382,
+      "usd_after": 0,
+      "change": -10382
+     },
+     "Jul-Dec 3 2026": {
+      "n": 9,
+      "usd_before": 4151,
+      "usd_after": 0,
+      "change": -4151
+     },
+     "2026": {
+      "n": 29,
+      "usd_before": 14533,
+      "usd_after": 0,
+      "change": -14533
+     },
+     "2021-25": {
+      "n": 527,
+      "usd_before": -23800,
+      "usd_after": 0,
+      "change": 23800
+     }
+    }
+   },
+   "SKIP < 30 pts": {
+    "measured mean (honest)": {
+     "Jan-Jun 2026": {
+      "n": 85,
+      "tpw": 3.32,
+      "pf": 2.95,
+      "net": 35201,
+      "per_month": 5775,
+      "max_dd": -2888,
+      "p10": 35.2,
+      "f10": 5.5
+     },
+     "Jul-Dec 3 2026": {
+      "n": 69,
+      "tpw": 3.08,
+      "pf": 2.53,
+      "net": 20767,
+      "per_month": 3894,
+      "max_dd": -2488,
+      "p10": 39.3,
+      "f10": 7.1
+     },
+     "2026": {
+      "n": 154,
+      "tpw": 3.21,
+      "pf": 2.77,
+      "net": 55969,
+      "per_month": 4897,
+      "max_dd": -2888,
+      "p10": null,
+      "f10": null
+     },
+     "2021-25": {
+      "n": 557,
+      "tpw": 2.6,
+      "pf": 1.22,
+      "net": 33686,
+      "per_month": 660,
+      "max_dd": -9813,
+      "p10": 12.2,
+      "f10": 14.3
+     }
+    },
+    "current (12 in / 10 out)": {
+     "Jan-Jun 2026": {
+      "n": 85,
+      "tpw": 3.32,
+      "pf": 2.66,
+      "net": 32886,
+      "per_month": 5395,
+      "max_dd": -3064,
+      "p10": 35.2,
+      "f10": 5.5
+     },
+     "Jul-Dec 3 2026": {
+      "n": 69,
+      "tpw": 3.08,
+      "pf": 2.26,
+      "net": 18905,
+      "per_month": 3545,
+      "max_dd": -2788,
+      "p10": 37.5,
+      "f10": 7.1
+     },
+     "2026": {
+      "n": 154,
+      "tpw": 3.21,
+      "pf": 2.49,
+      "net": 51790,
+      "per_month": 4532,
+      "max_dd": -3064,
+      "p10": null,
+      "f10": null
+     },
+     "2021-25": {
+      "n": 557,
+      "tpw": 2.6,
+      "pf": 1.09,
+      "net": 15650,
+      "per_month": 307,
+      "max_dd": -13405,
+      "p10": 11.3,
+      "f10": 19.8
+     }
+    },
+    "perm_p": 0.1771,
+    "affected": {
+     "Jan-Jun 2026": {
+      "n": 33,
+      "usd_before": 16642,
+      "usd_after": 0,
+      "change": -16642
+     },
+     "Jul-Dec 3 2026": {
+      "n": 13,
+      "usd_before": 2568,
+      "usd_after": 0,
+      "change": -2568
+     },
+     "2026": {
+      "n": 46,
+      "usd_before": 19211,
+      "usd_after": 0,
+      "change": -19211
+     },
+     "2021-25": {
+      "n": 658,
+      "usd_before": -28392,
+      "usd_after": 0,
+      "change": 28392
+     }
+    }
+   },
+   "HALF < 15 pts": {
+    "measured mean (honest)": {
+     "Jan-Jun 2026": {
+      "n": 118,
+      "tpw": 4.61,
+      "pf": 2.95,
+      "net": 48605,
+      "per_month": 7974,
+      "max_dd": -2888,
+      "p10": 48.4,
+      "f10": 11.7
+     },
+     "Jul-Dec 3 2026": {
+      "n": 82,
+      "tpw": 3.66,
+      "pf": 2.19,
+      "net": 21680,
+      "per_month": 4065,
+      "max_dd": -3907,
+      "p10": 45.5,
+      "f10": 13.4
+     },
+     "2026": {
+      "n": 200,
+      "tpw": 4.17,
+      "pf": 2.63,
+      "net": 70285,
+      "per_month": 6150,
+      "max_dd": -3907,
+      "p10": null,
+      "f10": null
+     },
+     "2021-25": {
+      "n": 1215,
+      "tpw": 5.67,
+      "pf": 1.03,
+      "net": 11296,
+      "per_month": 221,
+      "max_dd": -33609,
+      "p10": 20.8,
+      "f10": 56.2
+     }
+    },
+    "current (12 in / 10 out)": {
+     "Jan-Jun 2026": {
+      "n": 118,
+      "tpw": 4.61,
+      "pf": 2.54,
+      "net": 44163,
+      "per_month": 7245,
+      "max_dd": -3064,
+      "p10": 43.8,
+      "f10": 17.2
+     },
+     "Jul-Dec 3 2026": {
+      "n": 82,
+      "tpw": 3.66,
+      "pf": 1.92,
+      "net": 18899,
+      "per_month": 3544,
+      "max_dd": -4952,
+      "p10": 43.8,
+      "f10": 22.3
+     },
+     "2026": {
+      "n": 200,
+      "tpw": 4.17,
+      "pf": 2.29,
+      "net": 63062,
+      "per_month": 5518,
+      "max_dd": -4952,
+      "p10": null,
+      "f10": null
+     },
+     "2021-25": {
+      "n": 1215,
+      "tpw": 5.67,
+      "pf": 0.86,
+      "net": -55760,
+      "per_month": -1092,
+      "max_dd": -76413,
+      "p10": 15.9,
+      "f10": 67.0
+     }
+    },
+    "perm_p": 0.3308,
+    "affected": {
+     "Jan-Jun 2026": {
+      "n": 7,
+      "usd_before": 6310,
+      "usd_after": 3072,
+      "change": -3239
+     },
+     "Jul-Dec 3 2026": {
+      "n": 2,
+      "usd_before": 3212,
+      "usd_after": 1557,
+      "change": -1655
+     },
+     "2026": {
+      "n": 9,
+      "usd_before": 9522,
+      "usd_after": 4628,
+      "change": -4894
+     },
+     "2021-25": {
+      "n": 197,
+      "usd_before": -11453,
+      "usd_after": -5451,
+      "change": 6002
+     }
+    }
+   },
+   "HALF < 20 pts": {
+    "measured mean (honest)": {
+     "Jan-Jun 2026": {
+      "n": 118,
+      "tpw": 4.61,
+      "pf": 2.92,
+      "net": 47141,
+      "per_month": 7734,
+      "max_dd": -2888,
+      "p10": 47.7,
+      "f10": 10.9
+     },
+     "Jul-Dec 3 2026": {
+      "n": 82,
+      "tpw": 3.66,
+      "pf": 2.3,
+      "net": 22552,
+      "per_month": 4228,
+      "max_dd": -3301,
+      "p10": 45.5,
+      "f10": 7.1
+     },
+     "2026": {
+      "n": 200,
+      "tpw": 4.17,
+      "pf": 2.66,
+      "net": 69693,
+      "per_month": 6098,
+      "max_dd": -3301,
+      "p10": null,
+      "f10": null
+     },
+     "2021-25": {
+      "n": 1215,
+      "tpw": 5.67,
+      "pf": 1.05,
+      "net": 16209,
+      "per_month": 318,
+      "max_dd": -27488,
+      "p10": 18.2,
+      "f10": 48.8
+     }
+    },
+    "current (12 in / 10 out)": {
+     "Jan-Jun 2026": {
+      "n": 118,
+      "tpw": 4.61,
+      "pf": 2.54,
+      "net": 42981,
+      "per_month": 7052,
+      "max_dd": -3064,
+      "p10": 43.0,
+      "f10": 17.2
+     },
+     "Jul-Dec 3 2026": {
+      "n": 82,
+      "tpw": 3.66,
+      "pf": 2.03,
+      "net": 19926,
+      "per_month": 3736,
+      "max_dd": -4234,
+      "p10": 45.5,
+      "f10": 17.9
+     },
+     "2026": {
+      "n": 200,
+      "tpw": 4.17,
+      "pf": 2.33,
+      "net": 62906,
+      "per_month": 5504,
+      "max_dd": -4234,
+      "p10": null,
+      "f10": null
+     },
+     "2021-25": {
+      "n": 1215,
+      "tpw": 5.67,
+      "pf": 0.88,
+      "net": -42639,
+      "per_month": -835,
+      "max_dd": -63454,
+      "p10": 15.7,
+      "f10": 61.0
+     }
+    },
+    "perm_p": 0.1773,
+    "affected": {
+     "Jan-Jun 2026": {
+      "n": 13,
+      "usd_before": 9282,
+      "usd_after": 4579,
+      "change": -4703
+     },
+     "Jul-Dec 3 2026": {
+      "n": 5,
+      "usd_before": 1544,
+      "usd_after": 761,
+      "change": -784
+     },
+     "2026": {
+      "n": 18,
+      "usd_before": 10826,
+      "usd_after": 5339,
+      "change": -5486
+     },
+     "2021-25": {
+      "n": 372,
+      "usd_before": -20522,
+      "usd_after": -9608,
+      "change": 10914
+     }
+    }
+   },
+   "HALF < 25 pts": {
+    "measured mean (honest)": {
+     "Jan-Jun 2026": {
+      "n": 118,
+      "tpw": 4.61,
+      "pf": 3.02,
+      "net": 46640,
+      "per_month": 7652,
+      "max_dd": -2888,
+      "p10": 47.7,
+      "f10": 5.5
+     },
+     "Jul-Dec 3 2026": {
+      "n": 82,
+      "tpw": 3.66,
+      "pf": 2.26,
+      "net": 21106,
+      "per_month": 3957,
+      "max_dd": -2748,
+      "p10": 39.3,
+      "f10": 7.1
+     },
+     "2026": {
+      "n": 200,
+      "tpw": 4.17,
+      "pf": 2.7,
+      "net": 67745,
+      "per_month": 5928,
+      "max_dd": -2888,
+      "p10": null,
+      "f10": null
+     },
+     "2021-25": {
+      "n": 1215,
+      "tpw": 5.67,
+      "pf": 1.06,
+      "net": 17655,
+      "per_month": 346,
+      "max_dd": -25757,
+      "p10": 16.9,
+      "f10": 45.1
+     }
+    },
+    "current (12 in / 10 out)": {
+     "Jan-Jun 2026": {
+      "n": 118,
+      "tpw": 4.61,
+      "pf": 2.63,
+      "net": 42741,
+      "per_month": 7012,
+      "max_dd": -3064,
+      "p10": 43.0,
+      "f10": 15.6
+     },
+     "Jul-Dec 3 2026": {
+      "n": 82,
+      "tpw": 3.66,
+      "pf": 1.99,
+      "net": 18611,
+      "per_month": 3489,
+      "max_dd": -3603,
+      "p10": 39.3,
+      "f10": 7.1
+     },
+     "2026": {
+      "n": 200,
+      "tpw": 4.17,
+      "pf": 2.36,
+      "net": 61352,
+      "per_month": 5368,
+      "max_dd": -3603,
+      "p10": null,
+      "f10": null
+     },
+     "2021-25": {
+      "n": 1215,
+      "tpw": 5.67,
+      "pf": 0.89,
+      "net": -35627,
+      "per_month": -698,
+      "max_dd": -57508,
+      "p10": 14.1,
+      "f10": 57.2
+     }
+    },
+    "perm_p": 0.2229,
+    "affected": {
+     "Jan-Jun 2026": {
+      "n": 20,
+      "usd_before": 10382,
+      "usd_after": 5178,
+      "change": -5204
+     },
+     "Jul-Dec 3 2026": {
+      "n": 9,
+      "usd_before": 4151,
+      "usd_after": 1921,
+      "change": -2230
+     },
+     "2026": {
+      "n": 29,
+      "usd_before": 14533,
+      "usd_after": 7099,
+      "change": -7434
+     },
+     "2021-25": {
+      "n": 527,
+      "usd_before": -23800,
+      "usd_after": -11439,
+      "change": 12361
+     }
+    }
+   },
+   "HALF < 30 pts": {
+    "measured mean (honest)": {
+     "Jan-Jun 2026": {
+      "n": 118,
+      "tpw": 4.61,
+      "pf": 3.01,
+      "net": 43484,
+      "per_month": 7134,
+      "max_dd": -2888,
+      "p10": 44.5,
+      "f10": 5.5
+     },
+     "Jul-Dec 3 2026": {
+      "n": 82,
+      "tpw": 3.66,
+      "pf": 2.38,
+      "net": 21955,
+      "per_month": 4117,
+      "max_dd": -2748,
+      "p10": 39.3,
+      "f10": 7.1
+     },
+     "2026": {
+      "n": 200,
+      "tpw": 4.17,
+      "pf": 2.74,
+      "net": 65439,
+      "per_month": 5726,
+      "max_dd": -2888,
+      "p10": null,
+      "f10": null
+     },
+     "2021-25": {
+      "n": 1215,
+      "tpw": 5.67,
+      "pf": 1.08,
+      "net": 20284,
+      "per_month": 397,
+      "max_dd": -24024,
+      "p10": 16.0,
+      "f10": 35.7
+     }
+    },
+    "current (12 in / 10 out)": {
+     "Jan-Jun 2026": {
+      "n": 118,
+      "tpw": 4.61,
+      "pf": 2.63,
+      "net": 39929,
+      "per_month": 6551,
+      "max_dd": -3064,
+      "p10": 39.1,
+      "f10": 10.2
+     },
+     "Jul-Dec 3 2026": {
+      "n": 82,
+      "tpw": 3.66,
+      "pf": 2.1,
+      "net": 19587,
+      "per_month": 3673,
+      "max_dd": -3603,
+      "p10": 39.3,
+      "f10": 7.1
+     },
+     "2026": {
+      "n": 200,
+      "tpw": 4.17,
+      "pf": 2.41,
+      "net": 59516,
+      "per_month": 5208,
+      "max_dd": -3603,
+      "p10": null,
+      "f10": null
+     },
+     "2021-25": {
+      "n": 1215,
+      "tpw": 5.67,
+      "pf": 0.91,
+      "net": -28968,
+      "per_month": -567,
+      "max_dd": -48991,
+      "p10": 13.6,
+      "f10": 51.4
+     }
+    },
+    "perm_p": 0.1727,
+    "affected": {
+     "Jan-Jun 2026": {
+      "n": 33,
+      "usd_before": 16642,
+      "usd_after": 8282,
+      "change": -8360
+     },
+     "Jul-Dec 3 2026": {
+      "n": 13,
+      "usd_before": 2568,
+      "usd_after": 1187,
+      "change": -1381
+     },
+     "2026": {
+      "n": 46,
+      "usd_before": 19211,
+      "usd_after": 9470,
+      "change": -9741
+     },
+     "2021-25": {
+      "n": 658,
+      "usd_before": -28392,
+      "usd_after": -13403,
+      "change": 14989
+     }
+    }
+   }
+  },
+  "pick": "HALF < 15 pts",
+  "holm": {
+   "HALF < 30 pts": 1.0,
+   "SKIP < 30 pts": 1.0,
+   "HALF < 20 pts": 1.0,
+   "SKIP < 20 pts": 1.0,
+   "HALF < 25 pts": 1.0,
+   "SKIP < 25 pts": 1.0,
+   "HALF < 15 pts": 1.0,
+   "SKIP < 15 pts": 1.0
+  },
+  "gates": {
+   "0_beats_base_jan_jun": false,
+   "1_net_up_all_three": false,
+   "2_pf_not_lower_2026": false,
+   "3_dd_2021_25_not_worse": true,
+   "4_two_per_week": true,
+   "5_eval_50k": false,
+   "6_holm_p": false
+  },
+  "verdict": "REJECT"
+ }
+}
