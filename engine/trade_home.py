@@ -524,6 +524,7 @@ MORE_TOOLS = (
     ("43", "Restore on a new PC (from the weekly backup)", "tools/bat/RESTORE_NEW_PC.bat"),   # day-ops2: disaster recovery
     ("44", "GitHub token (private repo, once)", "tools/bat/GITHUB_TOKEN.bat"),   # day-privaterepo: docs/GO_PRIVATE.md
     ("45", "No black window flashes (our scheduled tasks run hidden)", "tools/bat/NO_FLASH.bat"),   # night-noflash 2026-12-05
+    ("46", "Windows audit (read only: sleep, updates, network, disk, clock, OneDrive)", "tools/bat/WINDOWS_AUDIT.bat"),   # night-argus 2026-12-10
 )
 
 

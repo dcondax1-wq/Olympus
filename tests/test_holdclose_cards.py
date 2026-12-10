@@ -95,8 +95,8 @@ def part_b():
         check("b. pc_report.hold_block: an empty root -> None", R.hold_block(os.path.join(td, "none"), now) is None)
     finally:
         shutil.rmtree(td, ignore_errors=True)
-    check("b. pc_report: 'hd' rides EXT_LAST right after 'pr' (bx / upd keep their places); its downtime hours are never news, a hand close is",
-          R.EXT_LAST[:2] == ("pr", "hd") and R.EXT_LAST[-1] == "upd" and R._news_of("hd", HD) == {"hc": [1680, 0, 4]}
+    check("b. pc_report: 'hd' rides EXT_LAST first ('pr' moved up after k7, night-argus; bx / upd keep their places); its downtime hours are never news, a hand close is",
+          R.EXT_LAST[0] == "hd" and "pr" in R.EXT_ORDER and R.EXT_LAST[-1] == "upd" and R._news_of("hd", HD) == {"hc": [1680, 0, 4]}
           and R._news_of("hd", {**HD, "dn": {**HD["dn"], "off_h": 9}}) == R._news_of("hd", HD))
     p = H.panel(AT, 25020.0, TABLE, {"n": 4, "cost": 1680, "open_cost": 0})
     o = {t["name"]: t for t in p["open"]}

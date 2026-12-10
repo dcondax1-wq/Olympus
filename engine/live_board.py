@@ -364,11 +364,21 @@ def lit_now(pc: dict, accounts, now: int, brain: dict | None = None) -> dict:
     out["position"] = {k: pos.get(k) for k in ("side", "dir", "qty", "entry", "stop", "target", "be", "be_trigger", "entry_t", "unrealized_usd",
                                                "unrealized_r", "risk_usd", "target_usd") if pos.get(k) is not None} if pos else None
     today = trading_day(now)
-    n_today = sum(1 for t in _l(a.get("trades")) if isinstance(t, dict) and str(t.get("day")) == today)
-    if out["position"] and _i(out["position"].get("entry_t")) and trading_day(out["position"]["entry_t"]) == today \
-            and not any(isinstance(t, dict) and _i(t.get("entry_t")) == _i(out["position"]["entry_t"]) for t in _l(a.get("trades"))):
-        n_today += 1
-    out["trades_today"] = max(out["trades_today"], n_today)
+    own = _i(br.get("day_trades")) if br and not br.get("error") and str(br.get("day") or today) == today else None
+    if own is not None:
+        # night-argus 2026-12-10 (LEDGER 12-09): LIT's OWN day count (engine/lit_live day_tr via the Brain) + its trade being entered /
+        # managed now. The 50K's ledger also books the ATLAS combo trades (engine/combo50k) without a strategy tag, so counting
+        # its rows marked Zlarior "done for today" while LIT itself was still watching (display only: lit_live decides the trades)
+        n_today = own + int(_d(br.get("stage")).get("key") in ("entry", "trade"))
+        out["trades_today"] = n_today
+    else:                                    # no Brain count for today (cloud twin, an old PC): the account's own rows, as before
+        if br.get("day") and str(br.get("day")) != today:
+            out["trades_today"] = 0          # the Brain's count is an earlier day's (the weekend, a stale heartbeat)
+        n_today = sum(1 for t in _l(a.get("trades")) if isinstance(t, dict) and str(t.get("day")) == today)
+        if out["position"] and _i(out["position"].get("entry_t")) and trading_day(out["position"]["entry_t"]) == today \
+                and not any(isinstance(t, dict) and _i(t.get("entry_t")) == _i(out["position"]["entry_t"]) for t in _l(a.get("trades"))):
+            n_today += 1
+        out["trades_today"] = max(out["trades_today"], n_today)
     blocks = []
     el = _d(_d(pc.get("health")).get("eval_life"))
     if out["status"] in ("passed", "failed"):

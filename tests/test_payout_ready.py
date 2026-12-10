@@ -188,10 +188,21 @@ def pc_report_case():
         txt = json.dumps([core, exts])
         check("e. pr rides an ext post, not the core", "pr" not in core and any("pr" in e.get("x", {}) for e in exts), [list(e.get("x", {})) for e in exts])
         check("e. never a broker name in the posts", A50 not in txt and AF not in txt)
-        check("e. 'pr' takes the leftover room only (first of EXT_LAST, not in EXT_ORDER) and has 3 cuts",
-              "pr" not in P.EXT_ORDER and P.EXT_LAST[0] == "pr" and len(P._cuts("pr")) == 3)
+        # night-argus 2026-12-10 (lead): as the first of EXT_LAST "pr" was cut from 15 of 15 ext posts on Dec 9: the payout card never
+        # rendered. It now rides right after k7, pre-cut to what the cards read (level 1), with 2 more cuts.
+        check("e. 'pr' rides right after k7 in EXT_ORDER (not in EXT_LAST) and has 2 more cuts",
+              "pr" not in P.EXT_LAST and P.EXT_ORDER[P.EXT_ORDER.index("k7") + 1] == "pr" and len(P._cuts("pr")) == 2)
+        e_pr = next((e["x"]["pr"] for e in exts if "pr" in e.get("x", {})), {})
+        check("e. the posted pr keeps every field a phone card reads (nm s lv ln nx ps pa rm), not the PC-only numbers",
+              all(set(r) <= {"nm", "s", "lv", "ln", "nx", "ps", "pn", "rm", "pa", "f"} for r in e_pr.get("a", []))
+              and any(r.get("ps") == 921 for r in e_pr.get("a", [])), e_pr)
+        # red team 2026-12-10: the pre-cut kept "pa" out, but tools/web_public/nq/todaycore.js reads it ("$X payout ready"): with
+        # nx 0 and no pa the Today card said "$0 to the first payout" on a funded account whose payout was ready
+        check("e. the posted pr keeps the funded account's payout-ready $ (pa) for todaycore.js",
+              any(r.get("s") == "funded" and "pa" in r for r in e_pr.get("a", [])), e_pr)
     # red-team wave-mffurules-rt: on a FULL ext (the real 11-30 posts: both parts ~3.8 KB) "pr" placed before "glance" pushed
-    # the payout autopilot (ap), the OF paper bot (ofp), kalshi_live, abl and sg out. Now it never costs a block a card reads.
+    # the payout autopilot (ap), the OF paper bot (ofp), kalshi_live, abl and sg out. night-argus: what pr pushes out of the 2 parts
+    # now rides the ROTATING 3rd part (split3, every 3rd ext post): no block is lost.
     fill = {k: {"f": "x" * n} for k, n in (("rc", 160), ("ck", 590), ("fl", 150), ("brd", 630), ("life", 350), ("mf", 720), ("k7", 660),
                                            ("fq", 300), ("board_trades", 560), ("at", 560), ("glance", 1000), ("kalshi_rewards", 180),
                                            ("kalshi_k1", 110), ("kalshi_live", 480), ("ap", 170), ("ofp", 260))}
@@ -199,10 +210,13 @@ def pc_report_case():
                                                                              "today": 0.0}, None, {"left": 6}, src="nt") for i in range(2, 5)]}
     base = {"t": NOW, "v": 1, "kind": "le-live", **json.loads(json.dumps(fill))}
     _c0, e0 = P.split(json.loads(json.dumps(base)))
-    _c1, e1 = P.split({**json.loads(json.dumps(base)), "pr": pr_full})
+    _c1, e1, r1 = P.split3({**json.loads(json.dumps(base)), "pr": pr_full})
     got0 = {k for e in e0 for k in e.get("x", {})}
     got1 = {k for e in e1 for k in e.get("x", {})}
-    check("e. a full ext: adding pr cuts no block that rode without it", got0 - {"pr"} <= got1, sorted(got0 - got1))
+    rot1 = set((r1 or {}).get("x", {}))
+    check("e. a full ext: pr rides the 2 parts; a block it pushes out rides the rotating 3rd part (none lost)",
+          "pr" in got1 and got0 - {"pr"} <= got1 | rot1 and (not rot1 or (r1.get("rot") == 1 and r1.get("part") == P.EXT_PARTS)),
+          (sorted(got0 - got1), sorted(rot1)))
     small = {"v": 1, "a": [dict(r) for r in pr_full["a"]]}
     PR.cut(small, 3)
     check("e. cut 3 keeps only name / level / a 90-char line", all(set(r) <= {"nm", "lv", "ln", "s"} and len(r["ln"]) <= 90 for r in small["a"]), small)

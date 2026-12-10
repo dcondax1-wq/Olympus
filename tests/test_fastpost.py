@@ -162,7 +162,24 @@ def schedule_tests():
     wk, we = R.day_budget("2026-12-01"), R.day_budget("2026-12-05")
     check(f"d. a weekday's worst case: {wk['core']} core + {wk['ext']} ext + {wk['bars']} chart + {wk['events']} events/pulses + "
           f"{wk['datafeed']} answers = {wk['total']} <= {R.FAST_DAY_CAP}, + {R.TRADE_ALERT_RESERVE} for trade alerts <= {R.NTFY_DAY_CAP}",
-          wk["holds"] and wk["core"] == 110 and wk["ext"] <= 54 and wk["total"] <= R.FAST_DAY_CAP, wk)
+          wk["holds"] and wk["core"] == 110 and wk["ext"] <= 61 and wk["total"] <= R.FAST_DAY_CAP, wk)
+    # night-argus 2026-12-10 (lead): the ROTATING 3rd ext part (the blocks the 2 parts cut whole: pr / upd / sh / hd on Dec 9) rides
+    # every ROT_EVERY-th ext post. The math: 26 ext runs a weekday -> 26 // 3 = 8 rotating posts (9 when the count carries over
+    # midnight): ext 52 + 8 = 60; 110 + 60 + 24 + 24 + 8 = 226 (<= 227 worst case) <= FAST_DAY_CAP 230; + 12 for trade alerts = 238
+    # (<= 239) <= ntfy's 250.
+    rot_math = wk["ext_runs"] * R.EXT_PARTS + wk["ext_runs"] // R.ROT_EVERY
+    check(f"d. the rotating 3rd part: {wk['ext_runs']} ext runs x {R.EXT_PARTS} + {wk['ext_runs']} // {R.ROT_EVERY} = {rot_math} ext posts; "
+          f"total {wk['total']} (+1 worst case) <= {R.FAST_DAY_CAP}, + {R.TRADE_ALERT_RESERVE} = {wk['total'] + 1 + R.TRADE_ALERT_RESERVE} <= {R.NTFY_DAY_CAP}",
+          R.ROT_EVERY == 3 and wk["ext_runs"] == 26 and wk["rot"] == 8 and wk["ext"] == rot_math == 60 and wk["total"] == 226
+          and wk["total"] + 1 <= R.FAST_DAY_CAP and wk["total"] + 1 + R.TRADE_ALERT_RESERVE <= R.NTFY_DAY_CAP, wk)
+    tq = et(2026, 12, 1, 22, 0)                     # Tuesday night: core + ext both due on the cadence
+    lp = {"status_t": tq - 2000, "ext_t": tq - 6000, "ext_h": "a", "fp": "x"}
+    p2 = R.fast_plan({**lp, "x3_n": 1}, "x", "b", tq, {}, 0, True, None, has_rot=True)
+    p3 = R.fast_plan({**lp, "x3_n": 2}, "x", "b", tq, {}, 0, True, None, has_rot=True)
+    p4 = R.fast_plan({**lp, "x3_n": 2}, "x", "b", tq, {}, R.FAST_DAY_CAP - R.TRADE_ALERT_RESERVE - 3, True, None, has_rot=True)
+    check("d. the tick: the 3rd part rides the 3rd ext post (core + 2 + 1), not the 2nd; it waits first when the day's room is short",
+          p2["ext"] and not p2["rot"] and p2["n"] == 3 and p3["rot"] and p3["n"] == 4 and p4["ext"] and not p4["rot"] and p4["n"] == 3,
+          (p2, p3, p4))
     check(f"d. a weekend day: {we['total']} (no RTH)", we["holds"] and we["core"] == 96 and we["total"] < wk["total"], we)
     check("d. the state pulse's budget proof uses these numbers", SP.CORE_DAY >= wk["core"] and SP.EXT_DAY >= wk["ext"] and SP.budget()["holds"],
           (SP.CORE_DAY, SP.EXT_DAY, wk))

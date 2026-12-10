@@ -79,13 +79,19 @@ MAX_STATUS_BYTES = 3800          # ntfy turns a message over 4,096 bytes into a 
 # the split (owner 2026-11-18): the core "le-live" post every run, the extras in "le-live-ext" posts (tools/pc_feed.py merges them)
 EXT_KIND = "le-live-ext"
 EXT_PARTS = 2                    # at most 2 ext posts a run (ntfy.sh free: a few hundred messages a day per IP)
+ROT_EVERY = 3                    # night-argus (lead 2026-12-10): the blocks the 2 parts cut WHOLE (upd / sh / hd ... on Dec 9) ride a 3rd
+                                 # "rotating" ext part (part 2, "rot": 1) on every ROT_EVERY-th ext post: +9 posts a weekday (day_budget)
 EXT_EVERY_S = 2640               # the ext goes every 3rd 15-minute run (44 min), or at once when its news changed (ext_hash). Was every 2nd (29 min) until
                                  # 2026-11-20: 96 core + 96 ext + 24 chart posts a day left no room under ntfy's 250 for the other programs and the alerts
-EXT_ORDER = ("rc", "ck", "bzl", "op", "rd", "fl", "brd", "life", "mf", "k7", "board_trades", "at", "fq", "zl", "learn", "lab", "glance", "pps", "pyc", "recon", "kalshi_rewards", "kalshi_k1", "kalshi_live", "ap", "bg", "ofp", "ofl")   # "at": engine/feed_trades; "ofp": the OF pillar's PAPER bot (engine/oflive.paper_tiny, <= 300 B)
+EXT_ORDER = ("rc", "ck", "bzl", "op", "rd", "fl", "brd", "life", "mf", "k7", "pr", "board_trades", "at", "fq", "zl", "learn", "lab", "glance", "pps", "pyc", "recon", "kalshi_rewards", "kalshi_k1", "kalshi_live", "ap", "bg", "ofp", "ofl")   # "at": engine/feed_trades; "ofp": the OF pillar's PAPER bot (engine/oflive.paper_tiny, <= 300 B)
 # "bzl" rides right after "ck" (research-blitzlab 2026-12-02): it is ~120 B (~400 B once graduated), and in its old place near the end the
 # full 2-part ext dropped it from 8 of 12 posts on 2026-12-02 (from 08:26 ET on, all of them): the cloud never saw BLITZ's forward count
 # and engine.blitz_grad decide (card_from_feed) could never find a graduation. tests.test_blitz_lane f4.
-EXT_LAST = ("pr", "hd", "bf", "glog", "bx", "upd")   # hd (night-holdclose, ~120 B): hand-close $ + downtime this month, after pr (leftover room)   # pr: payout readiness (red-team wave-mffurules-rt 2026-12-02: no phone card reads it yet, so it takes only the room
+# "pr" (payout readiness, engine/payout_ready; the phone's payout card tools/web_public/nq/prcore.js + hcmodel.js rings) rides right
+# after "k7" (night-argus 2026-12-10, lead): as the first of EXT_LAST it was cut from 15 of 15 ext posts on Dec 9, so the payout card
+# never rendered. Its cuts (prc 1-3: numbers, then shorter lines) make room before a later block goes; what no longer fits the 2 parts
+# rides the ROTATING 3rd part (ROT_EVERY below), not nowhere.
+EXT_LAST = ("hd", "bf", "glog", "bx", "upd")   # hd (night-holdclose, ~120 B): hand-close $ + downtime this month (leftover room)   # pr: payout readiness (moved, above) (red-team wave-mffurules-rt 2026-12-02: no phone card reads it yet, so it takes only the room
                                   # the other blocks leave; placed before "glance" it pushed ap / ofp / kalshi_live / abl / sg out of the real 11-30 posts)
                                   # upd (w8-tgquiet 2026-12-03): the dashboard's Updates spot (engine/updates_feed.public: newest first,
                                   # <= 15 lines {t, lvl, k, txt}, an 'ok' line on top when nothing is wrong); cut to 8 / 4 / 2 / 1 lines.
@@ -658,9 +664,10 @@ def hold_block(root: str = ROOT, now=None, op=None) -> dict | None:
         return None
 
 
-def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, feed_problem=None) -> dict:
+def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, feed_problem=None, argus_write: bool = False) -> dict:
     """One look at the PC. Never raises. feed_problem() -> None (fresh) or why (tests pass a fake; default
-    engine/go.feed_problem reads LE_BarFeed's files)."""
+    engine/go.feed_problem reads LE_BarFeed's files). argus_write: a real (not dry) run saves ARGUS's record + incidents
+    (engine/argus.evaluate); --card / --dry-run only read it."""
     now = int(now or time.time())
     hb, push, src = read_heartbeat(root)
     hb_t = int(num(_d(hb).get("t")) or 0) or None
@@ -736,6 +743,9 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
         m5 = read_bar_tail(f["m5"], 300) if f["m5"] else []
         m1 = read_bar_tail(f["m1"], 30) if f["m1"] else []
         snap["bf_bars"], snap["bf_root"] = chart_bars(m5, m1, int(now))[0][-300:], root
+        if f.get("src") == "nt" and snap.get("nt_folder") != "":   # night-argus: the last completed 1m / 5m bar NinjaTrader wrote
+            snap["ag_bars"] = {"m1": m1[-1][0] if m1 else None, "m5": m5[-1][0] if m5 else None, "px": m1[-1][4] if m1 else None,
+                               "src": "nt"}
         # day-ascend-chart (docs/NQ_PRICE_TRUTH.md): the contract the status post's "price" is on = the LE_BarFeed / LE_Feed chart LIT
         # reads (the same files): "psym" in the core post, so the phone never compares a Dec price with a Mar chart across the roll
         sym = f.get("sym") if f.get("src") == "nt" else None
@@ -850,6 +860,11 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
         snap["rd"] = _rd.rd(_rd.read_last(os.path.join(root, "data", "ready_last.json"), now=now))
     except Exception:
         snap["rd"] = None
+    try:                                    # night-argus: ONE health state from separate signals (engine/argus.py; observe + report only):
+        from engine import argus as _ag     # reporter.ag in the core post (~150 bytes), every state change in logs/argus/incidents.jsonl
+        snap["ag"] = _ag.evaluate(root, snap, now, env=env, write=argus_write)
+    except Exception:  # noqa: BLE001
+        snap["ag"] = None
     return snap
 
 
@@ -938,7 +953,8 @@ def full(snap: dict) -> dict:
                   if pc.get(k) is not None} if pc else {"present": False},
            "reporter": {"t": snap["t"], "server": bool(snap.get("server") or snap.get("server_hb")), "nt": snap.get("nt"), "market_open": snap.get("market_open"),
                         "mode": snap.get("mode"), "hb_src": snap.get("hb_src"), "problems": sorted(conditions(snap)),
-                        **({"why": str(snap["why"])[:200]} if snap.get("why") and not snap.get("server") else {})}}
+                        **({"why": str(snap["why"])[:200]} if snap.get("why") and not snap.get("server") else {}),
+                        **({"ag": snap["ag"]} if isinstance(snap.get("ag"), dict) else {})}}   # night-argus: state + signal ages + sha
     if bd and not bd.get("error"):
         b = {k: bd.get(k) for k in ("v", "kind", "t", "data_t", "where", "today", "host", "running", "level") if bd.get(k) is not None}
         for key in ("lit", "atlas", "blitz"):
@@ -1376,12 +1392,24 @@ def _cuts(key: str) -> list:
                     v["k8"].pop(key, None)
         return f
     return {"kalshi_live": [k8("lg", "ls"), k8("e", "dy", "kk", "al", "pn")], "glance": [glance(1000), glance(600)], "glog": [glog(5), glog(3)], "bf": [bfit(1400), bfit(900)], "bx": [bxfit(900), bxfit(500)], "k7": [k7cut], "mf": [eq(4), eq(0)], "brd": [ev(3), ev(1), ev(0)], "life": [ev(0)],
-            "board_trades": [first(1)], "upd": [first(8), first(4), first(2), first(1)], "at": [at(2), at(1)], "fq": [fq(2), fq(0)], "pr": [prc(1), prc(2), prc(3)]}.get(key, [])
+            "board_trades": [first(1)], "upd": [first(8), first(4), first(2), first(1)], "at": [at(2), at(1)], "fq": [fq(2), fq(0)], "pr": [prc(2), prc(3)]}.get(key, [])
 
 
 def split(out: dict, max_bytes: int = MAX_STATUS_BYTES, parts: int | None = None) -> tuple:
     """full() -> (core, [ext ...]), each post under max_bytes, each through the privacy pass. The ext blocks go in EXT_ORDER into
     at most EXT_PARTS posts; a block too big for any is cut (_cuts), then left out ("cut" lists it)."""
+    return _split(out, max_bytes, parts)[:2]
+
+
+def split3(out: dict, max_bytes: int = MAX_STATUS_BYTES) -> tuple:
+    """split() + the ROTATING 3rd ext part: (core, [ext ...], rot | None). rot = {"part": EXT_PARTS, "rot": 1, "x": {...}}: the
+    blocks the 2 parts left out WHOLE ("cut" and in no part), uncut first, then through their own cuts, in post order, under
+    max_bytes. It rides every ROT_EVERY-th ext post (run_once / fast_tick); the readers keep the newest ext of each part
+    (tools/pc_feed.merge, pc_feed.js parseLatest), so its blocks stay until the next one (2 h at most)."""
+    return _split(out, max_bytes, None, rot=True)
+
+
+def _split(out: dict, max_bytes: int = MAX_STATUS_BYTES, parts: int | None = None, rot: bool = False) -> tuple:
     parts = EXT_PARTS if parts is None else parts
     core = json.loads(json.dumps(out, default=str))
     x = {k: core.pop(k) for k in list(core) if k not in CORE_KEYS}
@@ -1394,6 +1422,12 @@ def split(out: dict, max_bytes: int = MAX_STATUS_BYTES, parts: int | None = None
     tr = _d(core.get("board")).pop("trades", None)  # the last 3 trades: history, not the heartbeat (pc_feed lays them back in board)
     if tr:
         x["board_trades"] = tr
+    if isinstance(x.get("pr"), dict):              # night-argus: the posts carry only what a phone card reads (nm, s, lv, ln, nx, ps, pn,
+        for r in _d(x["pr"]).get("a") or []:       # rm, pa: prcore.js, hcmodel.js rings, todaycore.js "$X payout ready" + room): dl / mc /
+            if isinstance(r, dict):                # dy / bd / ef / src go (no phone reads them; the PC's own full block is unchanged).
+                for k in ("dl", "mc", "dy", "bd", "ef", "src"):   # red team 2026-12-10: payout_ready.cut level 1 also dropped "pa",
+                    r.pop(k, None)                 # so a funded account's ready payout read "$0 to the first payout" on the Today card
+    orig = json.loads(json.dumps(x, default=str)) if rot else {}   # the rotating part starts from the uncut blocks
     core = _fit_core(core, max_bytes)
     base = {"v": 1, "kind": EXT_KIND, "src": "pc_report", "t": out.get("t"), "rt": _d(out.get("reporter")).get("t")}
     packs, cut = [{}], []
@@ -1411,7 +1445,8 @@ def split(out: dict, max_bytes: int = MAX_STATUS_BYTES, parts: int | None = None
                 placed = True
             if not placed:
                 if not steps:
-                    cut.append(k)
+                    if k not in cut:                   # night-argus: listed once (a cut-then-dropped block was listed twice)
+                        cut.append(k)
                     break
                 steps.pop(0)(v)
                 if k not in cut:
@@ -1427,9 +1462,23 @@ def split(out: dict, max_bytes: int = MAX_STATUS_BYTES, parts: int | None = None
             exts[-1]["x"].pop(k)
             if k not in cut:
                 cut.append(k)
+    rp = {}
+    if rot:                                        # night-argus: the blocks left out WHOLE ride the rotating 3rd part
+        rbase = {**base, "part": parts, "of": parts + 1, "rot": 1}
+        riding = {k for e in exts for k in _d(e.get("x"))}
+        for k in [k for k in order if k in cut and k not in riding and k in orig]:
+            v, steps = orig[k], _cuts(k)
+            while True:
+                if _size({**rbase, "x": {**rp, k: v}}) <= max_bytes:
+                    rp[k] = v
+                    break
+                if not steps:
+                    break
+                steps.pop(0)(v)
+    rext = {**rbase, "x": rp} if rp else None
     try:                                           # the public labels of every account in the whole post (core + parts): a part's id text
         from tools import site_privacy as _sp      # becomes its label even when its mf rows travel in another part (no last-4 public)
-        labels = _sp._labels({"c": core, "x": exts})
+        labels = _sp._labels({"c": core, "x": exts + ([rext] if rext else [])})
     except Exception:  # noqa: BLE001
         labels = None
     pub = public(core, labels)
@@ -1441,7 +1490,7 @@ def split(out: dict, max_bytes: int = MAX_STATUS_BYTES, parts: int | None = None
                 pub["wp"] = wp
         except Exception:  # noqa: BLE001
             pass
-    return pub, [public(e, labels) for e in exts]
+    return pub, [public(e, labels) for e in exts], (public(rext, labels) if rext else None)
 
 
 def armed_core(glance) -> dict:
@@ -2808,7 +2857,7 @@ def run_once(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, n
     if not dry and http is None:
         tick_autopilot_kick(root)
         wsbrain_kick(root)
-    snap = gather(now, root=root, env=env, http=http, port=port, feed_problem=feed_problem)
+    snap = gather(now, root=root, env=env, http=http, port=port, feed_problem=feed_problem, argus_write=not dry)
     probe_window(snap, work)                 # red team D1: the heartbeat vouches for a failed probe ~5 min at most
     if app_push is None and http is None:           # Olympus phone notifications, the real run: the PC's own push key (made once)
         try:                                        # + its phones ride the core post (wp); the alerts go to the phones first
@@ -2826,7 +2875,7 @@ def run_once(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, n
     if "wp" in snap:                                # the routes a trade alert has (2026-11-20): Olympus phones + the private ntfy topic
         rec["alert_routes"] = {"phones": len(_d(snap.get("wp")).get("d") or []), "ntfy": rec["alerts_on"]}
     out_full = full(snap)
-    status, exts = split(out_full)
+    status, exts, rot = split3(out_full)
     fp = fingerprint(out_full)
     try:                                    # the trade alerts' account names (engine/mffu_view.push_name, engine/notify.entry_message)
         from engine import mffu_view
@@ -2834,7 +2883,7 @@ def run_once(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, n
     except Exception:
         pass
     posted = ext_n = 0                              # this run's public posts / ext posts (the chart's daily ntfy share counts them)
-    for k in ("ext_t", "ext_h", "core_sig", "fp", "ev_t", "tick_t", "ck_s", "ck_t"):   # the fast ticks' record (fast_tick) is kept
+    for k in ("ext_t", "ext_h", "core_sig", "fp", "ev_t", "tick_t", "ck_s", "ck_t", "x3_n", "x3_t"):   # the fast ticks' record (fast_tick) is kept
         rec[k] = last.get(k)
     if snap.get("live"):
         write_json(os.path.join(work, "live.json"), snap["live"], compact=True)
@@ -2850,10 +2899,15 @@ def run_once(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, n
         due = bool(exts) and not quiet and ext_due(last, h, snap["t"], cks)
         quota = None if dry else ntfy_quota(cfg["ntfy"], http=http)
         rec["ntfy_quota"] = quota
+        n3 = int(num(last.get("x3_n")) or 0)          # night-argus: ext posts since the rotating 3rd part last went
+        rot_go = due and rot is not None and n3 + 1 >= ROT_EVERY
+        send = exts + ([rot] if rot_go else [])
+        if rot_go and not dry and (day_used(work, snap["t"]) + len(send) > NTFY_DAY_CAP - TRADE_ALERT_RESERVE or quota_holds(quota, len(send))):
+            rot_go, send = False, exts                # the rotating part is the first to wait
         if due and not dry and (day_used(work, snap["t"]) + len(exts) > NTFY_DAY_CAP - TRADE_ALERT_RESERVE or quota_holds(quota, len(exts))):
             due = False                               # the last room of ntfy's day stays for the trade alerts (this file's count OR ntfy's own)
             rec["ext_held"] = "ntfy budget: the last posts of the day are kept for trade alerts"
-        for e in exts if due else []:
+        for e in send if due else []:
             body = json.dumps(e, separators=(",", ":"), default=str, ensure_ascii=False)
             if dry:
                 say(f"[dry] status ext {e.get('part')} ({len(body.encode('utf-8'))} bytes: {', '.join(_d(e.get('x')))}) -> {cfg['ntfy']}/{cfg['status_topic']}")
@@ -2869,6 +2923,9 @@ def run_once(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, n
             if ck_moved:
                 rec["ck_t"] = snap["t"]
             rec["ext_t"], rec["ext_h"], rec["ck_s"] = snap["t"], h, cks
+            rec["x3_n"] = 0 if rot_go else n3 + 1
+            if rot_go:
+                rec["x3_t"] = snap["t"]
         if num(rec.get("ext_t")):
             status["xt"] = int(rec["ext_t"])         # when the extras last went (readers merge the newest ext with this core)
         body = json.dumps(status, separators=(",", ":"), default=str, ensure_ascii=False)
@@ -3027,9 +3084,10 @@ def count_posts(work: str, now, n: int = 1, kind: str = "pulse") -> None:
 #             (day_used: report + chart + pulses + events + instant trade alerts) or ntfy's own count (GET /v1/account) leaves
 #             fewer than FAST_RESERVE; the full run's core still goes (the PC's sign of life), as before.
 # The day (weekday, UTC day, worst case; day_budget() simulates it, tests/test_fastpost.py):
-#   core 41 (RTH 405 min / 10) + 69 (1,035 min / 15) = 110 | ext 2 parts x 26 runs = 52 | chart 24 | events + pulses 24
-#   = 210 report posts, + 8 data-feed answers (engine/datafeed.DAILY_CAP) = 218 <= FAST_DAY_CAP 230, + 12 kept for trade alerts
-#   = 230 of ntfy's 250. A weekend day: 96 + 48 + 24 + 24 + 8 = 200. (Before: 96 core + ~100 ext measured on the topic
+#   core 41 (RTH 405 min / 10) + 69 (1,035 min / 15) = 110 | ext 2 parts x 26 runs = 52 + the rotating 3rd part on every 3rd
+#   ext run (night-argus 2026-12-10: 26 runs -> 8, 9 when the count carries over midnight) = 60-61 | chart 24 | events + pulses 24
+#   = 218-219 report posts, + 8 data-feed answers (engine/datafeed.DAILY_CAP) = 226-227 <= FAST_DAY_CAP 230, + 12 kept for trade
+#   alerts = 238-239 of ntfy's 250 (was 218 / 230 before the 3rd part). tests.test_fastpost d shows the math. A weekend day: 96 + 48 + 24 + 24 + 8 = 200. (Before: 96 core + ~100 ext measured on the topic
 #   2026-11-30 (52 ext messages in 12 h: the ext's news moved on half the runs) + ~20 chart + pulses + answers ~ 225.)
 RTH_M = (565, 970)               # 09:25-16:10 ET, Monday-Friday
 SCHEDULE = {"rth": {"core": 600, "ext_news": EXT_EVERY_S, "ext_every": EXT_EVERY_S},
@@ -3135,8 +3193,10 @@ def ext_due(last: dict, h: str, now, cks: str | None = None) -> bool:
 
 
 def fast_plan(last: dict, fp: str, h: str, now, pulse_st: dict | None = None, used: int = 0, has_ext: bool = True,
-              cks: str | None = None) -> dict:
-    """What one tick posts: {"post": bool, "why": "event" | "cadence" | why held, "ext": bool, "n": messages}. Pure (tests)."""
+              cks: str | None = None, has_rot: bool = False) -> dict:
+    """What one tick posts: {"post": bool, "why": "event" | "cadence" | why held, "ext": bool, "rot": bool, "n": messages}. Pure (tests).
+    rot (night-argus): the rotating 3rd ext part rides a CADENCE ext post when ROT_EVERY ext posts went without it (never an event
+    post: EVENT_DAY_MAX's count stays as it was); it is the first to wait when the day's room is short."""
     from engine import state_pulse as SP
     last, now = _d(last), int(now)
     cadence = not core_fresh(last, now)
@@ -3161,13 +3221,16 @@ def fast_plan(last: dict, fp: str, h: str, now, pulse_st: dict | None = None, us
             return {"post": False, "why": held, "ext": False, "n": 0}
     if not cadence and not ck_moved:
         return {"post": False, "why": "nothing new", "ext": False, "n": 0}
-    n = 1 + (EXT_PARTS if ext_c else 0)
+    rot = bool(ext_c and has_rot and int(num(last.get("x3_n")) or 0) + 1 >= ROT_EVERY)
+    n = 1 + (EXT_PARTS if ext_c else 0) + int(rot)
+    if room < n and rot:
+        rot, n = False, n - 1
     if room < n and ext_c:
         ext_c, n = False, 1
     if room < n:
         return {"post": False, "why": f"{FAST_DAY_CAP - TRADE_ALERT_RESERVE} posts today: the 15-minute task keeps the core going",
-                "ext": False, "n": 0}
-    return {"post": True, "why": "cadence" if cadence else "checklist", "ext": ext_c, "n": n}
+                "ext": False, "rot": False, "n": 0}
+    return {"post": True, "why": "cadence" if cadence else "checklist", "ext": ext_c, "rot": rot, "n": n}
 
 
 def day_budget(day: str = "2026-12-01", tick_s: int = 60) -> dict:
@@ -3175,19 +3238,26 @@ def day_budget(day: str = "2026-12-01", tick_s: int = 60) -> dict:
     {"core", "ext", "bars", "events", "report", "datafeed", "total", "cap", "holds"}."""
     t0 = int(dt.datetime.fromisoformat(day + "T00:00:00+00:00").timestamp())
     last, core = {}, 0
-    ext = 0
+    ext = rot = runs = 0
     for t in range(t0, t0 + 86400, tick_s):
         if core_fresh(last, t):
             continue
         core += 1
         if ext_due(last, "news" + str(t), t):
+            runs += 1
             ext += EXT_PARTS
+            n3 = int(last.get("x3_n") or 0)
+            if n3 + 1 >= ROT_EVERY:                # night-argus: the rotating 3rd part (worst case: something always overflows)
+                ext, rot, last["x3_n"] = ext + 1, rot + 1, 0
+            else:
+                last["x3_n"] = n3 + 1
             last["ext_t"], last["ext_h"] = t, "news" + str(t)
         last["status_t"] = t
     report = core + ext + BARS_DAY_MAX + EVENT_DAY_MAX
     total = report + DATAFEED_DAY
-    return {"core": core, "ext": ext, "bars": BARS_DAY_MAX, "events": EVENT_DAY_MAX, "report": report, "datafeed": DATAFEED_DAY,
-            "total": total, "cap": FAST_DAY_CAP, "holds": total <= FAST_DAY_CAP and total + TRADE_ALERT_RESERVE <= NTFY_DAY_CAP}
+    return {"core": core, "ext": ext, "ext_runs": runs, "rot": rot, "bars": BARS_DAY_MAX, "events": EVENT_DAY_MAX, "report": report,
+            "datafeed": DATAFEED_DAY, "total": total, "cap": FAST_DAY_CAP,
+            "holds": total <= FAST_DAY_CAP and total + TRADE_ALERT_RESERVE <= NTFY_DAY_CAP}
 
 
 def _post_status(cfg: dict, status: dict, exts: list, with_ext: bool, http=None) -> tuple:
@@ -3217,7 +3287,7 @@ def fast_tick(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, 
         if not cfg["status_topic"]:
             res["held"] = "no status topic"
             return res
-        snap = gather(now, root=root, env=env, http=http, port=port, feed_problem=feed_problem)
+        snap = gather(now, root=root, env=env, http=http, port=port, feed_problem=feed_problem, argus_write=not dry)
         probe_window(snap, work)                 # red team D1: the heartbeat vouches for a failed probe ~5 min at most
         t = snap["t"]
         if http is None:
@@ -3227,7 +3297,7 @@ def fast_tick(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, 
             except Exception:  # noqa: BLE001
                 pass
         out = full(snap)
-        status, exts = split(out)
+        status, exts, rot = split3(out)
         if not status.get("t"):
             res["held"] = "the bot has never reported on this PC"
             return res
@@ -3235,7 +3305,7 @@ def fast_tick(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, 
         fp, h = fingerprint(out), ext_hash(exts)
         pst = SP.read_state(work)
         cks = ck_sig(exts)
-        plan = fast_plan(last, fp, h, t, pst, 0 if dry else day_used(work, t), bool(exts), cks)
+        plan = fast_plan(last, fp, h, t, pst, 0 if dry else day_used(work, t), bool(exts), cks, has_rot=rot is not None)
         res.update(post=plan["post"], why=plan["why"])
         if not plan["post"]:
             res["held"] = plan["why"]
@@ -3251,7 +3321,8 @@ def fast_tick(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, 
         if dry:
             say(f"[dry] tick: {plan['why']} post ({'core + ext' if plan['ext'] else 'core'}) -> {cfg['ntfy']}/{cfg['status_topic']}")
             return res
-        posted, ext_n, err = _post_status(cfg, status, exts, plan["ext"], http=http)
+        send = exts + ([rot] if plan.get("rot") and rot is not None else [])
+        posted, ext_n, err = _post_status(cfg, status, send, plan["ext"], http=http)
         res.update(posted=posted, ext=ext_n)
         if posted:
             count_posts(work, t, posted, "event" if plan["why"] == "event" else "fast")
@@ -3263,8 +3334,10 @@ def fast_tick(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, 
         if err:
             res["held"] = err
         cur = read_json(os.path.join(work, "last.json"), {}) or {}   # the newest file (a full run may have finished meanwhile)
-        if ext_n == len(exts) and plan["ext"]:
+        if ext_n == len(send) and plan["ext"]:
             cur.update(ext_t=t, ext_h=h, ck_s=cks, **({"ck_t": t} if ck_urgent(last, cks, t) else {}))
+            n3 = int(num(cur.get("x3_n")) or 0)            # night-argus: the rotating 3rd part's count (shared with run_once)
+            cur.update(x3_n=0, x3_t=t) if plan.get("rot") and rot is not None else cur.update(x3_n=n3 + 1)
         if not err:
             cur.update(status_t=t, core_sig=core_sig(status), fp=fp, tick_t=t)
             if plan["why"] == "event":
@@ -3300,7 +3373,7 @@ def pulse_once(work: str = WORK_DEFAULT, why: str = "", dry: bool = False, http=
     if quota_holds(quota, 0):
         res["held"] = "ntfy budget (ntfy's own count): the last posts of the day are kept for trade alerts"
         return res
-    snap = gather(t, root=root, env=env, http=http, port=port, feed_problem=feed_problem)
+    snap = gather(t, root=root, env=env, http=http, port=port, feed_problem=feed_problem, argus_write=not dry)
     probe_window(snap, work)                 # red team D1: the heartbeat vouches for a failed probe ~5 min at most
     snap["pulse"] = snap["t"]
     if http is None:
@@ -3588,6 +3661,23 @@ def main(argv=None) -> int:
                                        # server's own report keeper: that child lives in the server's process tree
                 from engine import deadman as _dm
                 _dm.maybe_run(server_up=bool(rec.get("server")) or None, say=None if a.quiet else print)
+            except Exception:  # noqa: BLE001
+                pass
+            try:                       # night-argus: the one ARGUS action, OFF by default (data/argus.json): NinjaTrader OPENED when its
+                                       # process is gone, bars stale >= 10 min and every account proven flat with no working order;
+                                       # with the switch off the same check runs as a shadow ("would open"). Never from the keeper's tick
+                from engine import argus as _ag
+                ag_res = _ag.maybe_recover(say=None if a.quiet else print)
+            except Exception:  # noqa: BLE001
+                ag_res = None
+            try:                       # night-argus: the READ-ONLY Windows audit (tools/win_audit.py: sleep, update hours, network
+                                       # adapter power, disk, time sync, OneDrive), once a day, never 01:50-16:00 ET on a weekday,
+                                       # LE_WIN_AUDIT=0 = off; its short line rides reporter.ag "w" from the next post. Changes nothing.
+                                       # red team 2026-12-10: not in a run where ARGUS just opened NinjaTrader (the task's 10-min time
+                                       # limit stops its process tree: no minutes of PowerShell after the open; the next run audits)
+                if not (isinstance(ag_res, dict) and ag_res.get("act") == "open_nt"):
+                    from tools import win_audit as _wa
+                    _wa.maybe_run(say=None if a.quiet else print)
             except Exception:  # noqa: BLE001
                 pass
     finally:

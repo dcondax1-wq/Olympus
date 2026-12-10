@@ -144,6 +144,38 @@ def windows_checks():
           and mc[0]["close_t"] == ts(2026, 10, 26, 11, 0), mc[:1])
 
 
+def done_today_checks():
+    """night-argus 2026-12-10 (LEDGER 12-09): the 50K's ledger books the ATLAS combo trades too (engine/combo50k, no strategy tag on
+    the account rows); Zlarior's trades today / 'done for today' come from LIT's own count (lit_live day_tr via the Brain)."""
+    now = ts(2026, 10, 26, 10, 0)                              # Monday 10:00 ET, the Brain's day 2026-10-26
+    combo = [{"day": "2026-10-26", "entry_t": ts(2026, 10, 26, 3, 5), "exit_t": ts(2026, 10, 26, 3, 40), "side": "SHORT", "qty": 3, "pnl": -180.0},
+             {"day": "2026-10-26", "entry_t": ts(2026, 10, 26, 9, 31), "exit_t": ts(2026, 10, 26, 9, 50), "side": "SHORT", "qty": 2, "pnl": -113.0}]
+
+    def lit(day_trades, stage="sweep", day="2026-10-26", brain=True):
+        hb = hb_fixture(now)
+        hb["acct"]["trades"] = hb["acct"]["trades"] + copy.deepcopy(combo)
+        if brain:
+            hb["brain"].update(day=day, day_trades=day_trades, stage={"key": stage, "n": 2, "label": stage, "dir": None, "waiting": "x"})
+        else:
+            hb.pop("brain", None)
+        return board_of(hb, now=now)["lit"]
+    L = lit(0)
+    check("b. done_today: 2 ATLAS combo trades on the 50K today, LIT's own count 0 -> 0 trades, NOT done for today",
+          L["trades_today"] == 0 and not L.get("done_today"), {k: L.get(k) for k in ("trades_today", "done_today")})
+    L = lit(1, stage="done")
+    check("b. done_today: LIT's own trade closed today (day_tr 1) -> 1 of 1, done for today", L["trades_today"] == 1 and L.get("done_today") is True,
+          {k: L.get(k) for k in ("trades_today", "done_today")})
+    L = lit(0, stage="trade")
+    check("b. done_today: LIT's trade being managed now counts 1 (not done while it is open)", L["trades_today"] == 1,
+          {k: L.get(k) for k in ("trades_today", "done_today")})
+    L = lit(1, day="2026-10-23")
+    check("b. done_today: a Brain count from an earlier day is not today's: the account rows decide (old behaviour)",
+          L["trades_today"] == 2 and L.get("done_today") is True, {k: L.get(k) for k in ("trades_today", "done_today")})
+    L = lit(None, brain=False)
+    check("b. done_today: no Brain at all (cloud twin / old PC): the account rows as before", L["trades_today"] == 2,
+          {k: L.get(k) for k in ("trades_today", "done_today")})
+
+
 # ------------------------------------------------------------------------------------------------ b-g. the board parts
 def board_checks():
     hb = hb_fixture()
@@ -153,6 +185,7 @@ def board_checks():
           and L["room"] == 1542.6 and abs(L["to_target"] - 3289.2) < 0.01 and L["target_balance"] == 53000.0, L)
     check("b. Zlarior: today $0, session 6 of 10, 0 of 1 trades, room 77% of $2,000", L["today_pnl"] == 0.0 and L["session"] == 6
           and L["sessions"] == 10 and L["trades_today"] == 0 and L["max_day"] == 1 and abs(L["room_frac"] - 0.7713) < 1e-3, L)
+    done_today_checks()
     check("b. Zlarior: waiting text without the BLOCKED tail (the block is listed apart)", "Waiting for price to sweep" in L["waiting"]
           and "BLOCKED" not in L["waiting"], L["waiting"])
     check("b. Zlarior: stage Sweep step 2 of 10 + the stage list", L["stage"]["key"] == "sweep" and L["stage"]["n"] == 2 and L["stage"]["of"] == 10

@@ -41,7 +41,8 @@ START_GRACE_S = 90.0             # the first 90 s of a server start: "stopped" i
 BUSY_RC = 3                      # tools/pc_report.py --pulse: another report run holds the lock
 # the other posts of a day (tools/pc_report.py), for the budget proof
 CORE_DAY = 110                   # day-fastpost: pc_report.day_budget()["core"] (was 96: every 15 min all day)
-EXT_DAY = 52                     # pc_report.day_budget()["ext"] (was 66: every 44 min all day)
+EXT_DAY = 61                     # pc_report.day_budget()["ext"]: 52 (2 parts x 26 runs) + 9 rotating 3rd parts (night-argus
+                                 # 2026-12-10, worst case); was 66 when the ext went every 44 min all day
 BARS_DAY = 24
 NTFY_DAY_CAP = 250
 TRADE_ALERT_RESERVE = 12

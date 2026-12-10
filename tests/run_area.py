@@ -84,6 +84,7 @@ AREAS["pc"] += [m for m in ("start_api", "launch_checklist", "nt_outgoing", "nt_
                              "new_accounts", "go", "nt_roll_guard", "broker_balance", "eval_fix", "fsutil", "account_rename")
                  if m not in AREAS["pc"]]   # night-startfix 2026-11-22 (audit Package D): the PC self-test's suites, run at landing too
 AREAS["pc"].append("pc_dock")     # wave-datadock 2026-12-02: PC -> branch pc-data (engine/pc_dock.py, tools/pc_data.py)
+AREAS["pc"] += ["argus", "win_audit"]   # night-argus 2026-12-10: ARGUS health state (engine/argus.py), the read-only Windows audit
 AREAS["pc"].append("pc_dock_bars")   # e5-datapath 2026-12-02: a pc-data day imports into data/ (rows + chart contract in the dock manifest)
 AREAS["pc"] += ["task_audit"]   # night-tasks 2026-11-23: one report runner (tools/task_audit.py, pc_report's 5-min gap)
 AREAS["pc"] += ["nowindow", "no_flash", "task_hide"]   # night-noflash 2026-12-05: no console flashes (engine/nowindow auto, tools/bat/NO_FLASH.bat, engine/task_hide)
