@@ -77,6 +77,16 @@ def main():
               W._feed_recovered(td, t0 + 1000, t0 + 3700) is False)
         check("a. no archive folder = old rule", W._feed_recovered(None, t0, t0 + 3700) is False
               and W._feed_recovered(os.path.join(td, "none"), t0, t0 + 3700) is False)
+    def _fv(reason, pos=False):
+        return dict(Ff, feed_seen_before=True, post=dict(Ff["post"], pc_verdict=dict(Ff["post"]["pc_verdict"], reason=reason),
+                                                          pc=dict(Ff["post"]["pc"], position=pos)))
+    pa = W._pc_item(_fv("FEED STALE: no fresh NinjaTrader bars (last 1-minute bar 5 min old), no new entries."), now)
+    check("a. 2nd FEED STALE in a row but the last bar only 5 min old = warn (12-10: bars still arriving, ~1 min late)",
+          pa["lvl"] == "warn" and "5 min old" in pa["txt"] and len(pa["txt"]) <= 120 and W._feed_seen({"items": [pa]}), pa)
+    pd = W._pc_item(_fv("FEED STALE: no fresh NinjaTrader bars (last 1-minute bar 22 min old), no new entries."), now)
+    check("a. 2nd FEED STALE with the last bar 22 min old = bad (the feed really stopped)", pd["lvl"] == "bad" and "LE_BarFeed" in pd["txt"], pd)
+    pt = W._pc_item(_fv("FEED STALE: no fresh NinjaTrader bars (last 1-minute bar 5 min old)", pos=True), now)
+    check("a. late bars IN a trade = bad at once", pt["lvl"] == "bad", pt)
     Fo = dict(Ff, post=dict(Ff["post"], pc=dict(Ff["post"]["pc"], position=True)))
     check("a. FEED STALE in a trade = bad at once", W._pc_item(Fo, now)["lvl"] == "bad", W._pc_item(Fo, now))
     check("a. 50K: $ to pass + room in whole dollars", K.get("acct:z50k", {}).get("txt") == "Zlarior 50K: $3,807 to pass, room $1,025",

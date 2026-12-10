@@ -316,6 +316,9 @@ def _it(lvl, k, txt, now) -> dict:
     return {"t": int(now), "lvl": lvl if lvl in LEVELS else "info", "k": k, "txt": clean(txt), "src": "claude"}
 
 
+FEED_ALIVE_MIN = 9   # a FEED STALE post whose last 1-min bar is at most this old = bars still arriving, just late
+
+
 def _pc_item(F, now) -> dict:
     L = F.get("post")
     stop = TC.bot_stopped(L) if L else ""
@@ -335,6 +338,12 @@ def _pc_item(F, now) -> dict:
     if str(V.get("level") or "") == "bad":                 # the PC's own verdict (e.g. BOT DOWN: server not answering) outranks a fresh report
         why = clean(str(V.get("label") or V.get("code") or "PC problem"))
         pos = _d(L.get("pc")).get("position")
+        bar_m = re.search(r"bar (\d+) min old", str(V.get("reason") or ""))
+        if str(V.get("code") or "") == "FEED" and pos is False and bar_m and int(bar_m.group(1)) <= FEED_ALIVE_MIN:
+            # 12-10: posts at 06:30:06 and 06:45:06 ET both said "last 1-minute bar 5 min old": bars kept arriving ~1 min after
+            # each 5-min close (a dead feed shows 15, 30 min...). Late, not stopped: never red while flat.
+            return _it("warn", "pc", f"PC bars a few min late (flat, last bar {bar_m.group(1)} min old, still arriving): "
+                       f"nothing to do unless it passes {FEED_ALIVE_MIN} min", now)
         if str(V.get("code") or "") == "FEED" and pos is False and not F.get("feed_seen_before"):
             # 12-09: a 5-min bar gap at night flips back on its own (03:21 -> 03:30 ET); flat = no money at risk. Red only if the
             # next check still sees it.
