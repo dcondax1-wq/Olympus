@@ -20,7 +20,7 @@
   var q = new URLSearchParams(location.search), now = q.get('now'), d = document;
   function go() { window.XM = window.NQX.market.mount(d.getElementById('deck'), { demo: q.get('demo') === '1', base: '', now: now ? +now : null, feed: {} }); }
   if (q.get('kit') !== '1') { go(); return; }
-  ['https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap', 'x-design.css?v=7', 'x-gl.css?v=3'].forEach(function (h) { var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = h; d.head.insertBefore(l, d.head.querySelector('link')); });
+  ['x-design.css?v=7', 'x-gl.css?v=3'].forEach(function (h) { var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = h; d.head.insertBefore(l, d.head.querySelector('link')); });
   var js = ['x-gl.js?v=1', 'x-icons.js?v=1', 'x-design.js?v=7'];
   (function next(i) { if (i >= js.length) { go(); return; } var s = d.createElement('script'); s.src = js[i]; s.onload = s.onerror = function () { next(i + 1); }; d.head.appendChild(s); })(0);
 })();</script>

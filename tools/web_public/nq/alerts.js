@@ -20,9 +20,9 @@
     Array.prototype.forEach.call(document.querySelectorAll('#chips .chip'), function (b) {
       var f = b.getAttribute('data-f'); b.setAttribute('aria-pressed', String(f === v.filter)); b.querySelector('span').textContent = String(v.counts[f] || 0);
     });
-    var p = v.counts.problems ? list.filter(function (x) { return x.cat === 'problems'; })[0] : null;
+    var op = C.openProblem(list, now()), p = op.open;   // a problem a later "Bot started" answered is not shown as open
     document.getElementById('say').textContent = !list.length ? (loaded ? 'No notices from the PC yet.' : 'Loading the bot\'s notices...')
-      : (list.length > C.SHOW ? 'The last ' + C.SHOW + ' notices' : list.length + ' notice' + (list.length === 1 ? '' : 's')) + (p && now() - p.t < 86400 ? '. A problem ' + C.when(p.t, now()) + ': tap Problems.' : '. No problem in the last 24 hours.');
+      : (list.length > C.SHOW ? 'The last ' + C.SHOW + ' notices' : list.length + ' notice' + (list.length === 1 ? '' : 's')) + (p ? '. A problem ' + C.when(p.t, now()) + ': tap Problems.' : op.fixed ? '. No open problem: the last one (' + C.when(op.fixed.t, now()) + ') was fixed ' + C.when(op.fixed.by, now()) + '.' : '. No problem in the last 24 hours.');
     document.getElementById('meta').textContent = newest ? 'Newest PC post ' + C.when(newest, now()) + '. Kept on this phone: ' + list.length + '.' : (loaded ? 'No PC post read yet.' : '');
   }
   function take(posts) {

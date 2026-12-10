@@ -110,3 +110,5 @@ h3{margin:0;font-size:16px}
 .gn{margin:0 12px 8px;color:#a79fba;font-size:13px}
 .gi{display:flex;gap:8px;margin:0 12px 8px;font-size:14px;overflow-wrap:anywhere;min-width:0}
 .gi .gm{font-weight:900}.gi.hit .gm{color:#77db89}.gi.miss .gm{color:#ff6b81}
+
+.stamp{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--mint)}.stamp.old{color:#ff8a8a;border:1px solid rgba(255,107,129,.5);border-radius:10px;padding:6px 10px;background:rgba(255,107,129,.08)}

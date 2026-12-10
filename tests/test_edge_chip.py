@@ -194,8 +194,8 @@ def part_e():
         if js_name:
             ok = ok and call in read(os.path.join(WEB, js_name))
         else:
-            ok = ok and "data-edge-feed" in html and html.index('id="zeusEdge"') < html.index('id="todayCard"')
-        check(f"e. {page}: loads ../edge_chip.js and shows the chip" + (" (the page hands over its PC status)" if js_name else " (top of the page, reads the PC status itself)"),
+            ok = ok and "data-edge-feed" in html and html.index('id="zeusEdge"') > html.index('id="todayCard"')   # polish 2026-12-10: today's $ first, the chip right under it
+        check(f"e. {page}: loads ../edge_chip.js and shows the chip" + (" (the page hands over its PC status)" if js_name else " (right under today\'s $, reads the PC status itself)"),
               ok)
 
 

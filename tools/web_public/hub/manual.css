@@ -3,7 +3,7 @@
    paints it like every hub page. With the default look: dark like the hubs, light when the phone is light. The page's own switch
    (html[data-mode]) wins over both. Phone first: 390 x 844, taps >= 44 px, no sideways scroll. */
 :root {
-  --bg: var(--oly-th-n3, #14110e); --s1: var(--oly-th-n4, #1b1713); --s2: var(--oly-th-n4, #221d17); --s3: var(--oly-th-n6, #2b241d); --line: var(--oly-th-n8, #3a3228);
+  --bg: var(--oly-th-n3, #000); --s1: var(--oly-th-n4, #0c0a12); --s2: var(--oly-th-n4, #16131e); --s3: var(--oly-th-n6, #1d1830); --line: var(--oly-th-n8, #3e255e);
   --text: var(--oly-th-n37, #f3ece0); --soft: var(--oly-th-n30, #cfc4b2); --muted: var(--oly-th-n24, #a89c88); --gold: var(--oly-th-a8, #c8a24a); --gold-hi: var(--oly-th-a10, #dcbd6e); --on-gold: var(--oly-th-n3, #1b1610);
   --red: var(--oly-th-r10, #e08a6b); --red-bg: rgba(var(--oly-th-r8-rgb, 224, 138, 107), .12); --ok: var(--oly-th-g8, #a0ac6e); --code: var(--oly-th-n2, #0f0d0b);
   --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
@@ -19,10 +19,10 @@
   }
 }
 :root[data-oly-scheme="light"]:not([data-mode="dark"]) { color-scheme: light; }
-:root[data-mode="dark"] {
-  --bg: #14110e; --s1: #1b1713; --s2: #221d17; --s3: #2b241d; --line: #3a3228;
-  --text: #f3ece0; --soft: #cfc4b2; --muted: #a89c88; --gold: #c8a24a; --gold-hi: #dcbd6e; --on-gold: #1b1610;
-  --red: #e08a6b; --red-bg: rgba(224, 138, 107, .12); --ok: #a0ac6e; --code: #0f0d0b; color-scheme: dark;
+:root[data-mode="dark"] {   /* polish 2026-12-10: OLYMPUS NIGHT (was brown) */
+  --bg: #000; --s1: #0c0a12; --s2: #16131e; --s3: #1d1830; --line: #3e255e;
+  --text: #f4f1fa; --soft: #d6cfe4; --muted: #a79fb8; --gold: #f1c14b; --gold-hi: #f1c14b; --on-gold: #000;
+  --red: #ff8a8a; --red-bg: rgba(255, 138, 138, .12); --ok: #77db89; --code: #0c0a12; color-scheme: dark;
 }
 :root[data-mode="light"] {
   --bg: #f6f1e7; --s1: #efe8da; --s2: #fffdf8; --s3: #f3ecdf; --line: #d8ccb6;

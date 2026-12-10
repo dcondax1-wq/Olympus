@@ -13,7 +13,7 @@ button { cursor: pointer; }
 html.framed #app { padding-top: 12px; }
 /* alone (not framed in Jarvis) the corner holds only the 44 px OLYMPUS seal (18 px in): 96 px + the home bar clears it; the 176 px seat (Jarvis's
    80 x 160 orb) stays for the framed page. Owner 2026-11-20: the empty band at the end looked "funky". */
-html:not(.framed) #app { padding-bottom: calc(132px + var(--sb)); }   /* clears the Ask button (its top is 162 px above the bottom with the home bar): QUALITY 2026-11-20, phone_fit 
+html:not(.framed) #app { padding-bottom: calc(132px + var(--sb)); }   /* clears the Ask button (its top is 162 px above the bottom with the home bar): QUALITY 2026-11-20, phone_fit */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; }
 .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .brand img { width: 44px; height: 44px; border-radius: 12px; flex: none; box-shadow: var(--ag-shadow); }
@@ -46,9 +46,10 @@ html:not(.framed) #app { padding-bottom: calc(132px + var(--sb)); }   /* clears 
    until the first draw (html.tr-drawn, trading.js) the status line and the banner hold their usual height and the cards under them wait unseen (the
    kit's veil covers the page until then anyway), so they appear where they stay; the ZEUS edge chip keeps its place until it has drawn or given
    up (html.tr-edge), even while edge_chip.js holds it [hidden] waiting for its data. No browser storage: the same heights on every visit. */
-html:not(.tr-drawn) #status { min-height: 57px; }
-html:not(.tr-drawn) #banner { min-height: 196px; box-sizing: border-box; }
+html:not(.tr-drawn) #banner { min-height: 112px; box-sizing: border-box; }
 html:not(.tr-drawn) #zeusEdge, html:not(.tr-drawn) #todayCard, html:not(.tr-drawn) #todayCard ~ * { visibility: hidden; }
+/* polish 2026-12-10: the status line repeats the banner (screen readers still hear it); the banner is one tight strip; today's $ comes before the edge chip */
+#status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 html:not(.tr-edge) #zeusEdge, html:not(.tr-edge) #zeusEdge[hidden] { display: block !important; min-height: 93px; margin: 8px 0 12px; }
 @media (max-width: 359px) { html:not(.tr-edge) #zeusEdge, html:not(.tr-edge) #zeusEdge[hidden] { min-height: 112px; } }   /* three lines at 320 px */
 /* the banner: last live data */
@@ -56,8 +57,10 @@ html:not(.tr-edge) #zeusEdge, html:not(.tr-edge) #zeusEdge[hidden] { display: bl
 .banner[data-level="bad"] { border-color: var(--oly-th-r3, #6e3424); border-left-color: var(--ag-terra); }
 .banner[data-level="ok"] { border-color: var(--oly-th-n10, #4c5530); border-left-color: var(--ag-olive); }
 .banner p { margin: 0; }
-.btitle { font: 700 clamp(18px, 5.4vw, 22px)/1.25 var(--ag-serif); color: var(--ag-text); }
-.btext { font-size: 0.9375rem; color: var(--ag-soft); }
+.btitle { font: 700 clamp(15px, 4.2vw, 17px)/1.3 var(--ag-serif); color: var(--ag-text); }
+.banner { padding: 10px 14px; gap: 3px; }
+.banner[data-level="bad"] { border-color: #7a2f3a; border-left-color: #ff8a8a; } .banner[data-level="warn"] { border-color: #6e5424; border-left-color: #f1c14b; } .banner[data-level="ok"] { border-color: #2f5a3a; border-left-color: #77db89; }
+.btext { font-size: 0.8125rem; color: var(--ag-soft); }
 
 /* 1. today */
 .clock { margin: 0; font: 600 16px/1.35 var(--ag-serif); color: var(--ag-text); }

@@ -9,8 +9,7 @@
 <!-- DASH v5 lane "journal" lab: mounts nq/x-journal.js alone. ?demo=1 = fixture trades (stamped DEMO); no flag = the real trades
      (../trading/trades.json src "live" + the PC feed when pc_feed.js has one). Not linked from the site; the frame lane wires the module. -->
 <link rel="icon" href="icon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+
 <link rel="stylesheet" href="x-design.css?v=7">
 <script defer src="x-icons.js?v=1"></script><script defer src="x-design.js?v=7"></script>
 <link rel="stylesheet" href="x-gl.css?v=3">
@@ -20,7 +19,7 @@
 <script src="../pc_feed.js?v=n11"></script>
 </head>
 <body>
-<p class="lab">LAB · lane journal · <a href="?demo=1" style="color:#f1c14b">demo</a> · <a href="?" style="color:#f1c14b">real</a></p>
+<p class="lab">LAB · lane journal · <a href="?demo=1" style="color:#f1c14b;display:inline-flex;align-items:center;min-height:44px;min-width:44px">demo</a> · <a href="?" style="color:#f1c14b;display:inline-flex;align-items:center;min-height:44px;min-width:44px">real</a></p>
 <div id="journal"></div>
 <script type="module">
   import './x-journal.js?v=5';   // x-design.* (lane design, branch dash-design) is optional: without it the module keeps its own look

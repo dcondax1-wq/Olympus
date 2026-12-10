@@ -263,7 +263,9 @@
 
   function nowCard(r, now) {
     const box = $('now'); box.textContent = '';
-    box.appendChild(el('h2', null, 'Right now'));
+    const h2 = el('h2', null, 'Right now'); box.appendChild(h2);
+    if (r.feed && r.feed.t) h2.appendChild(el('small', 'mf-asof ' + r.feed.kind, 'as of ' + X.clock(r.feed.t) + ' ET \u00b7 ' + X.ago(now - r.feed.t)));
+    else h2.appendChild(el('small', 'mf-asof none', 'no live time: numbers are not live'));
     const ul = el('ul', 'acct-list');
     for (const a of r.accounts) {
       const li = el('li');
@@ -271,12 +273,18 @@
       link.href = '#acct-' + a.key;
       link.appendChild(el('b', null, a.name));
       link.appendChild(el('span', 'mf-st ' + a.chip.cls, a.chip.text));
-      const ln = (a.money.balance != null ? usd(a.money.balance, true) : 'no balance yet') + ' · today ' + sgn(a.money.today, true)
-        + (a.position ? ' · ' + a.position.side + ' ' + a.position.qty + ' open' + (a.position.pnl_usd != null ? ' ' + sgn(a.position.pnl_usd, true) : '') : '')
-        + goalBit(a) + (a.money.room != null ? ' · room ' + usd(a.money.room) : '')
-        + (a.armed === true ? ' · armed' : a.armed === false ? ' · NOT armed' : '') + (a.running === false ? ' · bot OFF' : '')
-        + ' · ' + watch(a.rules);
-      link.appendChild(el('span', 'acct-line', ln));
+      // polish 2026-12-10: same words (the first-screen test reads them), but the money is the first thing: balance big, today green/red, the goal bold
+      const line = el('span', 'acct-line');
+      const bit = (t, c) => { line.appendChild(el('span', c || null, t)); };
+      const sep = () => line.appendChild(document.createTextNode(' \u00b7 '));
+      bit(a.money.balance != null ? usd(a.money.balance, true) : 'no balance yet', 'al-bal');
+      line.appendChild(document.createTextNode(' \u00b7 today ')); bit(sgn(a.money.today, true), a.money.today > 0 ? 'al-up' : a.money.today < 0 ? 'al-dn' : null);
+      if (a.position) { sep(); bit(a.position.side + ' ' + a.position.qty + ' open' + (a.position.pnl_usd != null ? ' ' + sgn(a.position.pnl_usd, true) : ''), 'al-pos'); }
+      const gb = goalBit(a); if (gb) { line.appendChild(document.createTextNode(' \u00b7 ')); bit(gb.replace(/^ \u00b7 /, ''), 'al-goal'); }
+      if (a.money.room != null) { line.appendChild(document.createTextNode(' \u00b7 room ')); bit(usd(a.money.room), a.money.room < 300 ? 'al-dn' : null); }
+      line.appendChild(document.createTextNode((a.armed === true ? ' \u00b7 armed' : a.armed === false ? ' \u00b7 NOT armed' : '') + (a.running === false ? ' \u00b7 bot OFF' : '') + ' \u00b7 '));
+      bit(watch(a.rules), /BROKEN/.test(watch(a.rules)) ? 'al-dn' : null);
+      link.appendChild(line);
       li.appendChild(link);
       ul.appendChild(li);
     }

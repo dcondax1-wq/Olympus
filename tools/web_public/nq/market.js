@@ -55,6 +55,11 @@
   }
 
   function render(v) {
+    // polish 2026-12-10: an as-of stamp on the headline itself (it used to live only in the footer): newest hub time, red when no hub is fresh
+    var st = $('stamp'), newest = null, fresh = 0;
+    v.cards.forEach(function (c) { if (c.raw && c.age != null && (newest == null || c.age < newest.age)) newest = c; if (c.raw && !c.stale) fresh++; });
+    if (newest) { st.textContent = (fresh ? 'Updated ' : 'OLD, not today\'s read: updated ') + newest.asofText + ' (' + newest.ageText + ') \u00b7 ' + fresh + ' of ' + v.cards.length + ' hubs fresh'; st.className = 'stamp ' + (fresh ? 'ok' : 'old'); }
+    else { st.textContent = 'No hub update yet: nothing below is a live read'; st.className = 'stamp old'; }
     $('say').textContent = v.headline;
     var b = $('bias'); b.textContent = v.bias.text; b.className = 'chip bias ' + (v.bias.word || 'none');
     var r = $('range');

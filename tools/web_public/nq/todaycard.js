@@ -72,7 +72,17 @@
     age.id = 'tdcAge'; h.appendChild(age); box.appendChild(h);
 
     // (4) what to do: first, so it is the first thing read
-    var td = v.todo, tl = el(td.href ? 'a' : 'p', 'tdc-do ' + td.lvl); tl.id = 'tdcDo';
+    var td = v.todo;
+    // polish 2026-12-10: the red order-problem banner (prcore.js) already says it: do not repeat it here
+    try {
+      if (window.NQ_PR && S.lite && window.NQ_PR.opBanner(S.lite, nowS()) && td.all && td.all.some(function (x) { return /^Order problem on /.test(x.text); })) {
+        var rest = td.all.filter(function (x) { return !/^Order problem on /.test(x.text); });
+        td = rest.length ? { lvl: rest[0].lvl, text: rest[0].text, href: rest[0].href, more: rest.length - 1, all: rest }
+          : { lvl: 'ok', text: 'The order problem is in the red box above.', more: 0, all: [] };
+        box.setAttribute('data-todo', td.lvl);
+      }
+    } catch (e) { /* never the card */ }
+    var tl = el(td.href ? 'a' : 'p', 'tdc-do ' + td.lvl); tl.id = 'tdcDo';
     if (td.href) tl.href = td.href;
     tl.appendChild(el('span', 'tdc-doi', td.lvl === 'ok' ? '✓' : td.lvl === 'gold' ? '$' : '!'));
     tl.appendChild(el('span', 'tdc-dot2', td.text + (td.more ? '  (+' + td.more + ' more)' : '')));

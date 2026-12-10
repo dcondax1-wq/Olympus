@@ -36,7 +36,7 @@
   .bz-grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
   .bz-card{padding:14px;border-radius:20px;border:1px solid #4d2e76;background:#0b0912;min-width:0}
   .bz-card[data-on="0"]{display:none}
-  .bz-age{margin:0;font-size:12.5px;color:var(--ag-muted,#a79fb8)}
+  .bz-age{margin:0;font-size:13px;font-weight:700;color:var(--ag-muted,#a79fb8)}.bz-age.ok{color:#77db89}.bz-age.warn{color:#f1c14b}.bz-age.old{color:#ff8a8a}
   @media (min-width:1100px){#app{display:block;max-width:1400px}.bz-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bz-card[data-on="0"]{display:block}.bz-chips{display:none}}
 </style>
 </head>
@@ -46,11 +46,11 @@
     <div class="brand"><img src="icon.svg" alt="" width="44" height="44"><div><h1 class="ag-title">The brains</h1><p class="sub">Inside each strategy: every gate it checks, the number it saw, what it waits for, what it skipped and why.</p></div></div>
   </header>
   <nav class="nqtabs" aria-label="NQ"><a href="./">Desk</a><a href="brains.html" aria-current="page">Brains</a><a href="story.html">Story</a></nav>
-  <div data-ox-brain role="img" aria-label="The bots' neural net: a pulse runs for each new thought" style="height:170px;margin:0 0 12px"></div>
-  <div data-ox-tick style="height:34px;margin:0 0 12px"></div>
   <p class="bz-age" id="brainAge" role="status">Waiting for the PC's report...</p>
   <div class="bz-chips" id="brainChips" role="group" aria-label="Pick a strategy"></div>
   <div class="bz-grid" id="brainGrid"></div>
+  <div data-ox-brain role="img" aria-label="The bots' neural net: a pulse runs for each new thought" style="height:170px;margin:0 0 12px"></div>
+  <div data-ox-tick style="height:34px;margin:0 0 12px"></div>
   <p class="note">Context, never a trade signal. POSEIDON is paper: it never trades an account.</p>
 </main>
 <script type="module" src="brains.js?v=3"></script>

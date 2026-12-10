@@ -37,7 +37,7 @@ def static():
           'src="tour.js' not in html and "./tour.js?v=" in nqjs and "localStorage.getItem('nq.tour')" in nqjs and "navigator.webdriver" in nqjs)
     check("a. text only (no innerHTML / eval / import / fetch); saves 'nq.tour' in try/catch; Skip + Esc; 5 stops",
           not re.search(r"innerHTML|insertAdjacentHTML|\beval\(|\bimport\s*\(|\bfetch\(", js) and "try { localStorage.setItem('nq.tour', 'done'); } catch" in js
-          and "'Skip tour'" in js and "'Escape'" in js and js.count("{ sel: ") == 5)
+          and "'Skip tour'" in js and "'Escape'" in js and js.count("{ sel: ") == 6)   # polish 2026-12-10: + Strategy health (shown only when its data exists, so 5 stops without it)
     check("a. reduced motion = static callouts; the spotlight is an outline (SUNLIGHT MODE removes shadows, not outlines); no cyan",
           "@media (prefers-reduced-motion:reduce){.tr-spot,.tr-card{transition:none}}" in js and "outline:9999px solid" in js and not re.search(r"cyan|#0ff\b|#22d3ee", js, re.I))
 

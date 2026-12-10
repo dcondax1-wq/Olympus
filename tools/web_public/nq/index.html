@@ -97,6 +97,9 @@
   <link rel="stylesheet" href="todaycard.css?v=2" media="print" onload="this.media='all'"><!-- not render-blocking: the card itself draws after load -->
   <style>#todayCard{display:block;box-sizing:border-box;min-height:600px}@media (min-width:900px){#todayCard{min-height:540px}}</style><!-- landing 12-03: the Today card's space is held from the first paint (it draws after load; CLS < 0.05) -->
   <section class="tdc" id="todayCard" aria-labelledby="tdcH" data-todo="wait"><div class="tdc-h"><h2 id="tdcH">Today</h2><span class="tdc-age" id="tdcAge">loading</span></div></section>
+  <!-- night-d-polish 2026-12-10: Strategy health (stratcard.js: ../aegis/data/health.json, else health.fixture.json as EXAMPLE, else hidden) -->
+  <section class="sh" id="stratHealth" aria-label="Strategy health" hidden></section>
+  <style>.sh{padding:12px 14px;border-radius:16px;border:1px solid #4d2e76;background:#16131e;margin:0 0 12px}.sh-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.sh-h h2{margin:0;font-size:1.05rem}.sh-age{font-size:.78rem;font-weight:700;color:#77db89}.sh-age.old{color:#f1c14b}.sh-say{margin:6px 0 8px;font-size:.9rem;line-height:1.35}.sh-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sh-c{padding:8px 10px;border-radius:12px;border:1px solid #3e255e;background:#0c0a12;min-width:0}.sh-l{display:block;font-size:.72rem;opacity:.75}.sh-v{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.sh-n{display:block;font-size:.72rem;opacity:.7}.sh-c.ok .sh-v{color:#77db89}.sh-c.warn .sh-v{color:#f1c14b}.sh-c.bad .sh-v{color:#ff8a8a}.sh-vd{margin:8px 0 0;font-size:.82rem;font-weight:700}.sh-a{display:inline-flex;align-items:center;min-height:44px;color:#f1c14b;font-weight:700;text-decoration:none}</style>
   <!-- day-olymp3d: the activity strip (motion3d.js), height held (no CLS) -->
   <div class="m3-tick" id="m3Tick" role="region" aria-label="Latest activity" style="box-sizing:border-box;height:36px;margin:0 0 12px;overflow:hidden"></div>
   <!-- night-nq-main 2026-11-27: the hero (nqdesk.js hero / drawHero / heroScene; nqhero.css) -->
@@ -328,6 +331,7 @@
 </section>
 <script>addEventListener('load', function () { setTimeout(function () { var n = 1; ['../nqdeep.js?v=1'].forEach(function (u) { var s = document.createElement('script'); s.src = u;
   s.onload = s.onerror = function () { if (--n === 0 && window.NQ && NQ.lazy) NQ.lazy(); }; document.body.appendChild(s); }); }, 200); });</script><!-- fix-nqbudget: news week + fills line (nqdeep) after load: off the eager-JS budget; NQ.lazy re-renders -->
+<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='stratcard.js?v=1';document.body.appendChild(s)},300)})</script><!-- polish 2026-12-10: Strategy health card, off the eager-JS budget -->
 <script type="module" src="nq.js?v=r54d9"></script>
 <script type="module" src="nqchartfeed.js?v=m3d2"></script>
 <!-- QA round 6: the 3D loads after the first paint, and not at all on LITE (olympus/lazy3d.js) -->

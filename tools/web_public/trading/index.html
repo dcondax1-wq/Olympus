@@ -55,16 +55,17 @@
     <p class="btitle" id="bannerTitle">Last live data: loading...</p>
     <p class="btext" id="bannerText"></p>
   </section>
-  <!-- ZEUS edge chip (../edge_chip.js): LIT + ATLAS last 40 sessions vs 2026, from the PC status (pc_feed.js via truth.js) or ../edge.json -->
-  <div id="zeusEdge" data-edge-chip data-edge-src="../edge.json" data-edge-feed></div>
 
   <section class="ag-card card" id="todayCard" aria-labelledby="todayH">
     <h2 id="todayH">1. Today</h2>
     <p class="clock" id="clock"></p>
-    <p class="note">MFFU rule: be flat by 16:10 ET; no orders 16:10-18:00 ET. LIT itself is flat by 15:55 ET. Holidays can close earlier.</p>
     <div class="accts" id="accts"></div>
+    <p class="note">MFFU rule: be flat by 16:10 ET; no orders 16:10-18:00 ET. LIT itself is flat by 15:55 ET. Holidays can close earlier.</p>
     <p class="note" id="todaySrc"></p>
   </section>
+
+  <!-- ZEUS edge chip (../edge_chip.js): LIT + ATLAS last 40 sessions vs 2026, from the PC status (pc_feed.js via truth.js) or ../edge.json -->
+  <div id="zeusEdge" data-edge-chip data-edge-src="../edge.json" data-edge-feed></div>
 
   <!-- nqdash3 2026-11-20 (../nq/nqdesk.js): every MFFU account, its balance, room left, to pass / to payout, today's $, a live / stale dot -->
   <section class="ag-card card" id="acctCard" aria-labelledby="acctH">

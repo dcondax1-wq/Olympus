@@ -30,7 +30,7 @@ html.framed #app { padding-top: 12px; }
 .note:empty { display: none; }
 .lead { margin: 0; font-size: var(--ag-fs-body, 15px); line-height: 1.5; }
 .tabs { display: flex; gap: 6px; }
-.tabs button { min-height: 44px; }
+.tabs button { min-height: 46px; }
 html.framed .tabs { top: 4px; }
 .panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
 /* a segmented picker: one inset rail, a raised gold-lit thumb on the chosen item */

@@ -5,18 +5,18 @@ import * as THREE from '../jarvis/three.module.min.js';
 import { createRenderer } from '../olympus/render.js';
 import { marble, metal } from '../olympus/materials.js';
 
-const GOLD = '#c8a24a', BRONZE = '#9c6b3c', COLORS = ['#c8a24a', '#7f8a52', '#c96a4a'];
+const GOLD = '#f1c14b', BRONZE = '#4d2e76', COLORS = ['#f1c14b', '#77db89', '#9d59ee'];   // polish 2026-12-10: OLYMPUS NIGHT (was bronze / olive / terracotta)
 const SHELF_H = 0.84, BOOK_MAX = 0.7, COL_W = 3.0;
 
 function createLibrary(canvas, opts) {
   const o = opts || {}, O = window.OLYMPUS || null, RM = o.reduced === true;
-  const scene = new THREE.Scene(); scene.background = new THREE.Color('#1a140e');
+  const scene = new THREE.Scene(); scene.background = new THREE.Color('#05030a');
   const camera = new THREE.PerspectiveCamera(36, 1.8, 0.1, 60); camera.position.set(0, 2.9, 11.5); camera.lookAt(0, 2.8, 0);
-  const rc = createRenderer({ canvas, scene, camera, maxDpr: 1.5, tint: GOLD, theme: { sky: '#2b2018', fog: '#2a2018', emissive: GOLD, bloom: '#e0b060', accent: GOLD }, bloom: { strength: 0.2, radius: 0.4, threshold: 1.0 } });
+  const rc = createRenderer({ canvas, scene, camera, maxDpr: 1.5, tint: GOLD, theme: { sky: '#0c0a12', fog: '#0c0a12', emissive: GOLD, bloom: '#9d59ee', accent: GOLD }, bloom: { strength: 0.2, radius: 0.4, threshold: 1.0 } });
   const lite = rc.quality() === 'low' || rc.quality() === 'off';
-  scene.add(new THREE.HemisphereLight(0xf0cf9a, 0x3a2a1a, 1.5));
-  const sun = new THREE.DirectionalLight(0xffd9a0, 2.2); sun.position.set(-3, 6, 6); scene.add(sun);
-  const marbleMat = marble({ color: '#e8e1d2', vein: '#6d6252', roughness: 0.25, clearcoat: 0.6 }), bronzeMat = metal({ kind: 'gold', color: BRONZE });
+  scene.add(new THREE.HemisphereLight(0xcdbcf5, 0x1d1830, 1.5));
+  const sun = new THREE.DirectionalLight(0xe6dcff, 2.2); sun.position.set(-3, 6, 6); scene.add(sun);
+  const marbleMat = marble({ color: '#2a2140', vein: '#4d2e76', roughness: 0.25, clearcoat: 0.6 }), bronzeMat = metal({ kind: 'gold', color: BRONZE });
   const bookGeo = new THREE.BoxGeometry(0.34, 1, 0.62), plankGeo = new THREE.BoxGeometry(COL_W - 0.2, 0.09, 0.8), sideGeo = new THREE.BoxGeometry(0.1, 1, 0.8);
   const mats = COLORS.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, metalness: 0.08 }));
   const planks = [], shelves = [];

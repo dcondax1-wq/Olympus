@@ -124,6 +124,23 @@
     return [...by.values()].sort((a, b) => b.t - a.t).slice(0, KEEP);
   }
 
+  /** the headline's problem (night-d-polish 2026-12-10): the newest problem of the last 24 h that no LATER recovery notice answers.
+   *  A recovery answers a "bot server is down / stopped" problem only when it is a later "Bot started" / "Bot running" notice; every other
+   *  problem (NinjaTrader closed, a rejected order, an account locked...) stays open until it ages out, so nothing real is hidden.
+   *  Returns { open: item | null, fixed: { t: the problem's, by: the recovery's } | null (newest resolved one, only when nothing is open) }. */
+  const DOWN = /bot server is down|bot (?:is )?(?:stopped|down)|bots_back|server (?:is )?down|PC SILENT/i, BACK = /^bot (?:started|running)\b/i;
+  function openProblem(list, nowS) {
+    const now = okN(nowS) ? nowS : Date.now() / 1000, L = arr(list).filter((x) => isObj(x) && okN(x.t) && now - x.t < 86400 && x.t <= now + 600);
+    const back = L.filter((x) => x.cat === 'updates' && BACK.test(String(x.text || ''))).map((x) => x.t);
+    let fixed = null;
+    for (const x of L.filter((y) => y.cat === 'problems').sort((a, b) => b.t - a.t)) {
+      const by = DOWN.test(String(x.text || '')) ? back.filter((t) => t > x.t).sort((a, b) => a - b)[0] : null;
+      if (by == null) return { open: x, fixed: null };
+      if (!fixed) fixed = { t: x.t, by };
+    }
+    return { open: null, fixed };
+  }
+
   const ICON = { trades: '↗', money: '$', problems: '!', updates: '↻' };
   function view(list, filter, nowS) {
     const now = okN(nowS) ? nowS : Date.now() / 1000, L = arr(list).filter((x) => isObj(x) && CATS.includes(x.cat));
@@ -135,7 +152,7 @@
     return { filter: f, rows, counts };
   }
 
-  const API = { KEEP, SHOW, CATS, KIND, nameOf, scrub, when, etParts, posts, extract, merge, view };
+  const API = { KEEP, SHOW, CATS, KIND, nameOf, scrub, when, etParts, posts, extract, merge, view, openProblem };
   root.ALERTS_CORE = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

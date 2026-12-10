@@ -217,4 +217,4 @@ h1 { margin: 0; font: 700 14px var(--display); }
 
 /* phone-fit 2026-11-10 (tap target and clipped text on a 320 px screen) */
 #scrub { min-width: 44px; }
-.demo-bar .tag { white-space: normal; max-width: 100
+.demo-bar .tag { white-space: normal; max-width: 100%; }

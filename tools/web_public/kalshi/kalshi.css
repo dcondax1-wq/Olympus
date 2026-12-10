@@ -1113,3 +1113,9 @@ main > a.olyback { display: flex; align-items: center; min-height: 44px; margin-
 #k8sub b { color: var(--lav, #dacbf0); } #k8sub b.live { color: var(--gold, #f1c14b); } #k8sub b.bad { color: var(--bad); }
 .k8t-c b, .kgo .kgo-n { color: var(--lav, #dacbf0); } .kgo .kgo-n.ok { color: var(--ok); }
 .k8d .k8d-w.paper { border-color: rgba(var(--vio-rgb, 157, 89, 238), .55); }
+
+/* polish 2026-12-10: the as-of stamp is its own full-width line under the title (it was a 13px grey scrap at the right edge), the paper $ is bold */
+.k8t-age { flex: 1 0 100%; margin-left: 0; order: 3; font-size: .875rem; font-weight: 700; color: #77db89; }
+.k8t-age::before { content: "\25CF  "; font-size: .7em; vertical-align: .1em; }
+.k8t-age.old { color: #f1c14b; }
+.k8t-p { font: 800 1.0625rem/1.35 var(--fh); }

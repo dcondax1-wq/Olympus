@@ -1,7 +1,7 @@
 /* CINEMA (owner 12-06 picked look A): the NQ home's first screen = one 3D film set. cinema.js draws it; markup #cine in nq/index.html.
    Black, violet glow #9d59ee, gold #f1c14b, mint #77db89 (the owner's colours). The 3D scene is behind; every number is real HTML on top. */
 .cine{--cv:#9d59ee;--cg:#f1c14b;--cm:#77db89;--cr:#ff5d6c;--ci:#f4f0fa;--cmu:rgba(236,228,250,.6);--cl:rgba(255,255,255,.09);
-  position:relative;display:block;box-sizing:border-box;height:min(780px,calc(100svh - 70px));min-height:600px;margin:0 -16px 18px;overflow:hidden;
+  position:relative;display:block;box-sizing:border-box;height:min(780px,calc(100svh - 140px));min-height:560px;margin:0 -16px 18px;overflow:hidden;
   background:#050308;color:var(--ci);border-radius:0 0 28px 28px;isolation:isolate;touch-action:pan-y;
   font-family:"SF Pro Display",ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
 @media (min-width:760px){.cine{grid-column:1/-1;margin:0 0 22px;border-radius:28px;height:min(720px,calc(100svh - 90px))}

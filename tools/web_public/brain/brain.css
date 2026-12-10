@@ -22,7 +22,7 @@ a { color: var(--lav); }
 .sample { margin: 0 14px 6px; padding: 8px 12px; border-radius: 12px; border: 1px dashed var(--gold); color: var(--gold); background: rgba(241,193,75,.06); font-size: 12.5px; }
 
 /* the brain */
-.stage { position: relative; height: min(60vh, 560px); min-height: 340px; margin: 0 0 4px; overflow: hidden; touch-action: pan-y; background: #050308; }
+.stage { position: relative; height: min(38vh, 330px); min-height: 270px; margin: 0 0 4px; overflow: hidden; touch-action: pan-y; background: #050308; }
 @media (min-width: 900px) { .stage { height: min(72vh, 720px); } }
 .idle { position: absolute; left: 14px; right: 14px; top: 8px; z-index: 2; margin: 0; font-size: 11.5px; color: var(--mut); letter-spacing: .02em; pointer-events: none; text-shadow: 0 0 10px #000; }
 .focus { position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 3; display: grid; gap: 3px; min-height: 44px; padding: 10px 13px; border-radius: 16px; text-align: left; font: inherit; color: var(--tx); cursor: pointer;

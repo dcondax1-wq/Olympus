@@ -33,5 +33,17 @@ function build() {
 }
 build();
 try { const O = window.OLYMPUS; if (O && O.ready) O.ready(); } catch (_) { /* the veil lifts by itself */ }
-const refresh = async () => { const p = await read(); if (p) S.lite = p; const st = $('brainAge'); if (st) st.textContent = S.lite ? 'Live from the PC\'s 15-minute report' : 'Waiting for the PC\'s report...'; for (const v of S.views) v.update(); };
+const ET = (t) => { try { return new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }).format(new Date(t * 1000)) + ' ET'; } catch (_) { return ''; } };
+const agoW = (s) => (s < 90 ? 'just now' : s < 5400 ? Math.round(s / 60) + ' min ago' : s < 172800 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' days ago');
+// polish 2026-12-10: the stamp says WHEN the PC reported (green < 20 min, gold < 1 h, red older), not just "live"
+function stamp() {
+  const st = $('brainAge'); if (!st) return;
+  const t = S.lite && ((S.lite.reporter && Number(S.lite.reporter.t)) || Number(S.lite.t)) || 0;
+  if (!S.lite) { st.textContent = 'Waiting for the PC\'s report...'; st.className = 'bz-age'; return; }
+  if (!t) { st.textContent = 'PC report: time unknown, treat the numbers as old'; st.className = 'bz-age warn'; return; }
+  const age = Math.max(0, Date.now() / 1000 - t);
+  st.textContent = (age < 1200 ? 'Live from the PC' : 'OLD, the PC went quiet') + ' \u00b7 report ' + ET(t) + ' (' + agoW(age) + ')';
+  st.className = 'bz-age ' + (age < 1200 ? 'ok' : age < 3600 ? 'warn' : 'old');
+}
+const refresh = async () => { const p = await read(); if (p) S.lite = p; stamp(); for (const v of S.views) v.update(); };
 refresh(); setInterval(refresh, 60000);

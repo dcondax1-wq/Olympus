@@ -64,7 +64,7 @@ def test_static():
     css = AK.read(os.path.join(D, "trading.css"))
     check("a. no layout jump (night-polish 2026-11-20, CLS was 0.08-0.23): the status line, the banner and the ZEUS edge chip keep their height from the first frame, "
           "the cards under them wait unseen until the first draw; trading.js lets them go after the first draw / the chip's data",
-          "html:not(.tr-drawn) #banner" in css and "html:not(.tr-drawn) #status" in css and "html:not(.tr-edge) #zeusEdge[hidden]" in css
+          "html:not(.tr-drawn) #banner" in css and "#status { position: absolute" in css and "html:not(.tr-edge) #zeusEdge[hidden]" in css
           and "html:not(.tr-drawn) #todayCard" in css and "settleBoxes()" in js and "'tr-drawn'" in js and "'tr-edge'" in js)
 
 

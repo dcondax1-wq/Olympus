@@ -4,11 +4,12 @@
 // A stop whose card is not on the page (e.g. the battle plan before the brief exists) is left out: the tour never points at nothing.
 // textContent / createElement only.
 const STOPS = [
-  { sel: '#hero .hx-big', title: "Today's money", text: "The big number is today's profit or loss across your accounts, from your PC's last report. Green is up, red is down." },
-  { sel: '#hero [data-hx="accts"]', title: 'Each account', text: "The ring fills as an account gets closer to passing (or to its payout). The big $ is what is left to go. The bar is the room left before the account fails." },
+  { sel: '#cineBig', title: "Today's money", text: "The big number is today's profit or loss across your accounts, from your PC's last report. Green is up, red is down." },
+  { sel: '#cineAccs', title: 'Each account', text: "Each card is one account: its balance, the $ still to go to pass (or to its payout), and the room left before it fails. Tap one to zoom in." },
   { sel: '#hero [data-hx="bots"]', title: 'The bots in one word', text: 'LIT and ATLAS each say one word: WATCHING, SETUP FORMING, SETUP ARMED, IN TRADE or DONE TODAY, with what they are waiting for.' },
+  { sel: '#stratHealth', title: 'Strategy health', text: 'How the strategies are doing against their own history, with the time of the check. Tap Full audit for the details. It only shows once a check has been published.' },
   { sel: '#battle', title: "Today's battle plan", text: 'When each bot may trade today, the price levels it watches, and the news pauses. Below it: the alert history and the December plan.' },
-  { sel: '#hero .hx-age', title: 'Is the PC reporting?', text: 'This dot says how fresh the numbers are: green = the PC reported recently, gold = getting old, red = old. If it goes red, the hero shows the steps to bring it back.' },
+  { sel: '#cinePc', title: 'Is the PC reporting?', text: 'This dot says how fresh the numbers are: green = the PC reported recently, gold = getting old, red = old. If it goes red, check the PC.' },
 ];
 const CSS = `.tr-spot{position:fixed;z-index:9998;border-radius:16px;border:2px solid #f1c14b;outline:9999px solid rgba(0,0,0,.72);pointer-events:none;transition:all .35s cubic-bezier(.2,.8,.2,1)}
 .tr-card{position:fixed;z-index:9999;left:16px;right:16px;max-width:380px;margin:0 auto;padding:14px;border-radius:18px;border:2px solid #9d59ee;background:#0d0a14;color:#f4f1fa;display:grid;gap:8px;transition:top .35s cubic-bezier(.2,.8,.2,1)}

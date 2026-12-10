@@ -26,9 +26,6 @@
     <h1><span class="lv-dot" aria-hidden="true"></span>Live</h1>
     <span class="lv-pc" id="pc" data-level="bad" role="status" aria-live="polite">Loading…</span>
   </header>
-  <div data-ox-tick style="height:34px;margin:0 0 12px"></div>
-  <div data-ox-ekg role="img" style="height:64px;margin:0 0 12px"></div>
-  <div data-ox-clock role="img" style="height:150px;margin:0 0 12px"></div>
 
   <section class="lv-health" id="health" data-level="warn" aria-label="PC and bots">
     <p class="lv-ht" id="healthTitle">Looking for your PC's report…</p>
@@ -61,6 +58,11 @@
     <h2 class="lv-h2" id="acctH">Accounts <small id="acctSum"></small></h2>
     <div class="lv-accts" id="accts"></div>
   </section>
+
+  <!-- polish 2026-12-10: the trade and the accounts come first; the activity strip, heartbeat and session clock sit below them -->
+  <div data-ox-tick style="height:34px;margin:0 0 12px"></div>
+  <div data-ox-ekg role="img" style="height:64px;margin:0 0 12px"></div>
+  <div data-ox-clock role="img" style="height:150px;margin:0 0 12px"></div>
 
   <section class="lv-card" aria-labelledby="setupH">
     <div class="lv-trow"><h2 id="setupH">Setup progress</h2><span class="lv-chip" id="setupSrc"></span></div>

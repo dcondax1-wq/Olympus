@@ -91,6 +91,9 @@ out.cap = [C.merge([], many, now).length, C.view(C.merge([], many, now), 'all', 
 out.old = C.merge([], [{ t: now - 15 * 86400, cat: 'money', text: 'old', key: 'o' }, { t: now + 7200, cat: 'money', text: 'future', key: 'f' }, { t: now, cat: 'nope', text: 'x', key: 'n' }], now).length;
 out.empty = [C.extract(null).length, C.extract({ t: now }).length, C.view([], 'trades', now).rows.length, C.posts('').length];
 out.when = [C.when(now - 3600, now), C.when(now - 86400 * 2, now), C.when(now - 86400 * 10, now)];
+const mk = (t, cat, text, key) => ({ t, cat, text, key });
+const DOWN = mk(now - 3200, 'problems', 'Needs you at the PC: Bot server is down: double-click BOTS_BACK.bat', 'p1'), NT = mk(now - 9000, 'problems', 'Needs you at the PC: NinjaTrader is closed: open it', 'p2'), UP = mk(now - 3000, 'updates', 'Bot started.', 'u1'), OLDUP = mk(now - 4000, 'updates', 'Bot started.', 'u2');
+out.op = [C.openProblem([DOWN, UP], now), C.openProblem([DOWN, NT, UP], now), C.openProblem([DOWN, OLDUP], now), C.openProblem([DOWN], now), C.openProblem([mk(now - 90000, 'problems', 'Needs you at the PC: x', 'p3')], now), C.openProblem([], now)];
 out.names = [C.nameOf('b25k_2'), C.nameOf('MFFUSFBLDR1234567350'), C.nameOf('rapid3'), C.nameOf('')];
 console.log(JSON.stringify(out));
 """
@@ -130,6 +133,10 @@ def node():
     check("b. merge: the same post twice = once; a later post keeps the to-do's first time", o["twice"][0] == o["twice"][1] == 13 and o["twice"][2] == NOW - 300, o["twice"])
     check("b. cap: 300 kept as 200, the view shows 50", o["cap"] == [200, 50], o["cap"])
     check("b. 15-day-old, future and unknown-chip notices dropped", o["old"] == 0, o["old"])
+    op = o["op"]
+    check("b. headline problem: a later 'Bot started' answers a 'bot server is down' problem (fixed, not open); another problem stays open; a recovery BEFORE the problem answers nothing; >24 h = none",
+          op[0]["open"] is None and op[0]["fixed"]["t"] == NOW - 3200 and op[0]["fixed"]["by"] == NOW - 3000
+          and op[1]["open"]["key"] == "p2" and op[2]["open"]["key"] == "p1" and op[3]["open"]["key"] == "p1" and op[4] == {"open": None, "fixed": None} and op[5] == {"open": None, "fixed": None}, op)
     check("b. nothing in -> nothing out (no made-up notice)", o["empty"] == [0, 0, 0, 0], o["empty"])
     check("b. times: '8:00 ET' today, weekday 2 days ago, m/d 10 days ago", o["when"][0] == "8:00 ET" and re.match(r"^[A-Z][a-z]{2} \d", o["when"][1]) and o["when"][2].startswith("11/22"), o["when"])
     check("b. names: Zlarior 25K #2, a broker id -> 'An account', rapid3 -> 'Rapid EOD 25K #3' (e6-rapid23: the 3rd Rapid slot), none -> 'The PC'", o["names"] == ["Zlarior 25K #2", "An account", "Rapid EOD 25K #3", "The PC"], o["names"])

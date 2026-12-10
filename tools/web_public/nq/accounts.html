@@ -27,19 +27,21 @@
     <h1>Accounts</h1>
     <span class="ac-pc" id="pc" data-level="bad" role="status" aria-live="polite">Loading…</span>
   </header>
-  <div data-ox-tick style="height:34px;margin:0 0 12px"></div><div data-ox-vault style="height:112px;margin:0 0 12px"></div>
+  <div data-ox-vault style="height:112px;margin:0 0 12px"></div>
 
   <section class="ac-banner" id="banner" role="alert" hidden>
     <p class="ac-bt" id="bannerTitle"></p>
     <p class="ac-bx" id="bannerText"></p>
   </section>
 
-  <section class="ac-hands" id="hands" aria-label="Steps for you at the PC" hidden></section>
-  <p class="ac-sum" id="sum"></p>
   <div class="ac-tot" id="tot" aria-label="All accounts together" hidden></div>
+  <p class="ac-sum" id="sum"></p>
+
+  <div id="cards" class="ac-cards" aria-label="Each account"></div>
+<div data-ox-tick style="height:34px;margin:0 0 12px"></div>
+  <section class="ac-hands" id="hands" aria-label="Steps for you at the PC" hidden></section>
   <section class="pr-card" id="prCard" aria-label="Payout readiness: each account against every MFFU limit" hidden></section>
   <div id="a3Host" class="a3-host" data-label="Accounts" hidden></div><!-- fx10: the 3D account carousel (olympus/acct3d.js via fx10.js, from NQ_ACCOUNTS' own model); swipe, tap the front card to zoom in -->
-  <div id="cards" class="ac-cards" aria-label="Each account"></div>
 
   <section id="pnlcal" aria-label="P&L calendar"></section>
   <a class="ac-roi" id="roiCard" href="roi.html" hidden aria-label="Eval economics: the best next buy"></a>
