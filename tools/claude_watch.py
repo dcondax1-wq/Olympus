@@ -627,6 +627,13 @@ def push(doc: dict, pages: str = PAGES, rel: str = PAGES_REL, run=_git, now: flo
 
 
 # ------------------------------------------------------------------------------------------------ main
+def _feed_seen(prev):
+    """True when the last check already showed the PC's bar feed late (warn or bad), so a 2nd in a row goes red."""
+    return any(_d(p).get("k") == "pc" and _d(p).get("lvl") in ("warn", "bad")
+               and ("FEED" in str(_d(p).get("txt")) or "bars a few min" in str(_d(p).get("txt")))
+               for p in _l(_d(prev).get("items")))
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Claude's health check -> nq/updates.json (the dashboard's Updates spot).")
     ap.add_argument("--dry-run", action="store_true", help="print the items, write nothing")
@@ -641,9 +648,7 @@ def main(argv=None) -> int:
     F = collect(a.site, now, a.feed, a.offline)
     prev = load(os.path.join(a.pages, PAGES_REL)) if a.push else {}
     prev = prev or load(a.out)
-    F["feed_seen_before"] = any(_d(p).get("k") == "pc" and _d(p).get("lvl") in ("warn", "bad")
-                                and ("FEED" in str(_d(p).get("txt")) or "bars a few minutes late" in str(_d(p).get("txt")))
-                                for p in _l(_d(prev).get("items")))
+    F["feed_seen_before"] = _feed_seen(prev)
     cur = items(F)
     doc = merge(prev, cur, now, F.get("unknown"))
     if a.dry_run:
