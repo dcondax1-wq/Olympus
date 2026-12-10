@@ -152,7 +152,8 @@ def _write_json(path, obj) -> None:
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
         json.dump(obj, fh, separators=(",", ":"), default=str)
-    os.replace(tmp, path)
+    from .fsutil import replace as _fs_replace   # retried: Windows / OneDrive lock the target a moment
+    _fs_replace(tmp, path)
 
 
 def enabled(env=None) -> bool:
@@ -653,7 +654,8 @@ def append_incidents(root: str, events: list) -> None:
                 tmp = p + ".tmp"
                 with open(tmp, "w", encoding="utf-8") as fh:
                     fh.writelines(lines[-(INC_KEEP // 2):])
-                os.replace(tmp, p)
+                from .fsutil import replace as _fs_replace   # retried: Windows / OneDrive locks
+                _fs_replace(tmp, p)
     except OSError:
         pass
 
