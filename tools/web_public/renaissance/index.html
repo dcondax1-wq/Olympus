@@ -1,25 +1,44 @@
 <!doctype html>
-<html data-ag-nonav lang="en">
+<html data-ag-nonav lang="en" data-ren-early>
 <head>
 <meta charset="utf-8">
+<script>/* THE OPENING FILM (night-d-intro 2026-12-10): <= 2.2 s, once per launch (sessionStorage), a tap skips it, never with reduced motion
+   (pulse.css html.ri). ?intro=1 plays it again, ?intro=0 never. Without this script the page simply shows. */
+(function () { try {
+  var d = document.documentElement, q = location.search, f = /[?&]intro=1(&|$)/.test(q), S = window.sessionStorage;
+  if (/[?&]intro=0(&|$)/.test(q) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  if (!f && (S.getItem('ren.intro') || navigator.webdriver)) return;
+  S.setItem('ren.intro', '1'); d.classList.add('ri');
+  var t0 = Date.now(), hint = null, done = function () { d.classList.remove('ri'); if (hint && hint.parentNode) hint.parentNode.removeChild(hint); removeEventListener('pointerdown', skip, true); removeEventListener('keydown', skip, true); };
+  var skip = function () { if (!d.classList.contains('ri')) return; done(); var eat = function (e) { if (Date.now() - t0 < 4000) { e.preventDefault(); e.stopPropagation(); } removeEventListener('click', eat, true); }; addEventListener('click', eat, true); setTimeout(function () { removeEventListener('click', eat, true); }, 700); };
+  addEventListener('pointerdown', skip, true); addEventListener('keydown', skip, true);
+  setTimeout(done, 2250);
+  document.addEventListener('DOMContentLoaded', function () { if (!d.classList.contains('ri')) return; hint = document.createElement('div'); hint.className = 'ri-skip'; hint.setAttribute('aria-hidden', 'true'); hint.textContent = 'Tap to skip'; document.body.appendChild(hint); });
+} catch (e) { document.documentElement.classList.remove('ri'); } })();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#090A0C">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
 <title>Olympus</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/olympus-peak-tall.jpg">
+<!-- the launch screen never waits for the font server: Inter swaps in when it lands (the film hides the swap) -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" as="image" href="assets/olympus-peak-tall.jpg" media="(max-width: 899px)">
+<link rel="preload" as="image" href="assets/olympus-peak-wide.jpg" media="(min-width: 900px)">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="obsidian.css">
+<link rel="stylesheet" href="pulse.css?v=1">
 </head>
-<body class="t-obsidian">
+<body class="t-obsidian night">
 <main class="opener">
   <div class="art" role="img" aria-label="A crystalline silver mountain at night with light on its summit"></div>
+  <div class="aura" aria-hidden="true"></div>
   <div class="glint" aria-hidden="true"></div>
   <div class="inner">
     <div class="top">
-      <span class="pill status" data-tone="pc.state"><i class="live"></i><span data-live="pc.label">Checking the PC…</span></span>
-      <span class="t-small muted tnum" id="today"></span>
+      <a class="ops" id="ops" href="../aegis/ops.html" data-lvl="wait" aria-label="Ops health: checking. Open the Ops page."><i class="ops-dot" aria-hidden="true"></i><span class="ops-k">Ops</span><span class="ops-t" id="opsT">checking the PC…</span></a>
+      <span class="t-small muted tnum op-date" id="today"></span>
     </div>
 
     <div class="wmtop silver" aria-hidden="false">OLYMPUS</div>
@@ -28,6 +47,15 @@
       <h1 data-greet>Good day</h1>
       <p id="heroLine">Loading the latest from your PC…</p>
     </div>
+
+    <section class="pulse compact" id="pulse" data-state="wait" data-bots="none" aria-label="Right now: today's money, the bots, the next payout">
+      <a class="pz-today" href="trading.html"><span class="pz-l">Today · sim</span><b class="pz-big"><i class="pmk" id="pzTodayMk" aria-hidden="true"></i><span class="fig" id="pzToday">—</span></b><span class="pz-s" id="pzTodayS">all accounts · sim</span></a>
+      <div class="pz-two">
+        <a class="pz-cell pz-bots" href="trading.html"><span class="pz-l"><i class="pz-dot" aria-hidden="true"></i>Bots</span><b class="pz-v" id="pzBots">—</b><span class="pz-s" id="pzBotsS">checking</span></a>
+        <a class="pz-cell pz-pay" href="../business/mffu.html"><span class="pz-l">Payout</span><b class="pz-v fig" id="pzPay">—</b><span class="pz-s" id="pzPayS">ATLAS first</span><span class="pz-bar" role="img" aria-label="ATLAS first payout: waiting"><i id="pzPayBar"></i></span></a>
+      </div>
+      <span class="sr-only" id="pzNote"></span>
+    </section>
 
     <nav class="doors rise" aria-label="Open a department">
       <a class="door" href="trading.html">
@@ -57,11 +85,12 @@
 
     <a class="btn-silver enter rise" href="home.html">Enter HQ
       <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
-    <div class="foot">Live from your PC</div>
+    <div class="foot" id="foot">Waiting for the PC</div>
   </div>
 </main>
 <script src="names.js"></script>
-<script type="module" src="ren-live.js"></script>
+<script type="module" src="ren-live.js?v=d1"></script>
+<script type="module" src="pulse.js?v=1"></script>
 <script>
 (function () {
   function $(id) { return document.getElementById(id); }
@@ -69,13 +98,16 @@
   addEventListener("ren:data", function (e) {
     var M = e.detail, R = window.REN, bot = (window.OLYMPUS_NAMES || {}).bot || "Zlarior";
     var line = M.pc.state === "down" ? M.pc.label + ". At the PC: double-click BOTS_BACK.bat." : M.pc.state === "trade" ? "A bot is in a trade right now." : M.pc.state === "flat" ? "Bots are live and flat." : "Waiting for the PC.";
-    if (M.lit && M.lit.toGo != null) line += " " + bot + " is " + R.usd0(M.lit.toGo) + " from passing.";
+    if (M.pc.state !== "down" && M.lit && M.lit.toGo != null) line = bot + " is " + R.usd0(M.lit.toGo) + " from passing the 50K.";
     $("heroLine").textContent = line;
     $("dBot").textContent = "NQ bot · " + ({ down: "down", flat: "live, flat", trade: "in a trade", none: "no report" }[M.pc.state] || "");
-    $("dBotV").textContent = M.today.text + " today";
+    $("dBotV").textContent = M.lit && M.lit.today != null ? R.usd(M.lit.today, true) + " today" : "";
     var nx = M.events[0];
     $("dPlan").textContent = nx ? "Next: " + nx.title.replace(/\s*\(.*\)$/, "").replace(/ \+ projections/, "") + " · " + nx.dayWord : "Nothing high-impact this week";
     $("dPlanV").textContent = M.events.length + " ahead";
+    /* truthful stamp (night-d-ops 2026-12-10): was a fixed "Live from your PC" even with no report */
+    var hm = M.pc.heardT && R.et ? R.et(M.pc.heardT).hm : "";
+    $("foot").textContent = M.pc.state === "none" || !M.pc.heardT ? "No PC report yet: the numbers above are blank, not zero." : (M.pc.state === "down" ? "PC silent" : "From the PC") + " · as of " + hm + " ET";
   });
 })();
 </script>

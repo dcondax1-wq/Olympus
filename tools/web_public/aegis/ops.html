@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" data-theme="agora" data-oly-shell="app" data-oly-light>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ops & Data</title>
+<meta name="description" content="Ops and Data: the live state of the PC (ARGUS), the data archive coverage (CHRONOS) and the market state (ATHENA), from real files only.">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ops & Data">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- AEGIS research page: renders real lane files (aegis/data/<lane>.json, the Site JSON contract). Read only, text only through textContent. -->
+<script>(function () { var d = document.documentElement; try { if (window.top !== window) d.classList.add('framed'); } catch (e) { d.classList.add('framed'); } })();</script>
+<link rel="stylesheet" href="../olympus/olympus.css?v=o7">
+<link rel="stylesheet" href="../olympus/agora.css?v=a11">
+<link rel="stylesheet" href="../olympus/pulse.css?v=p8">
+<script src="../olympus/themes.js?v=o11"></script>
+<script src="../olympus/olympus.js?v=o34" data-app="aegis"></script>
+<script src="../olympus/intro-app.js?v=i14" defer></script>
+<script src="../olympus/polis-life.js?v=pl5" defer></script>
+<script src="../olympus/a11y.js" defer></script>
+<script src="../olympus/agora-ui.js?v=19" defer></script>
+<script src="../olympus/gate-nav.js?v=g21" defer></script><!-- the way back to the Gate + Go to (olympus/gate-nav.js) -->
+<script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#c8a24a'); r.setProperty('--oly-accent-rgb', '200, 162, 74'); })();</script>
+<link rel="stylesheet" href="aegis.css?v=a2qdf">
+<link rel="stylesheet" href="research.css?v=r1">
+<link rel="stylesheet" href="../olympus/shell.css?v=s6"><!-- day-arenas: the one design layer, loaded last -->
+</head>
+<body>
+<main id="app">
+  <header class="top">
+    <div class="brand"><img src="icon.svg" alt="" width="44" height="44"><div><h1 class="ag-title">Ops & Data</h1><p class="sub">The real state of the PC and the data, no decoration</p></div></div>
+    <div class="tags"><span id="demo" class="tag demo" hidden>FIXTURE</span></div>
+  </header>
+  <a class="rs-back" href="./">Back to Aegis</a>
+  <p id="status" class="note" role="status" aria-live="polite">Loading...</p>
+  <div class="rs-ops">
+  <h2>ARGUS: the PC right now</h2>
+  <p class="rs-note" id="argusSrc">Reading the PC status feed...</p>
+  <div id="argusFlag" class="rs-flag" hidden></div>
+  <section class="rs-sec"><h3>Health signals (each one separate)</h3><ul class="rs-sig" id="argusRows"></ul></section>
+  <section class="rs-sec"><h3>Armed, per bot</h3><ul class="rs-sig" id="argusArm"></ul></section>
+  <section class="rs-sec" id="argusBox" hidden><h3>ARGUS watchdog</h3><p id="argusState" class="rs-headline"></p><ul class="rs-sig" id="argusInc"></ul></section>
+  <h2>CHRONOS: the data archive</h2><div id="coverage"></div>
+  <h2>ATHENA: market state</h2><div id="market"></div>
+  </div>
+  <p class="foot">ARGUS shows the last post of the PC (public status topic); a signal the post does not carry is marked "not in the post", never guessed. Read only: this page changes nothing and places nothing.</p>
+</main>
+<script src="../pc_feed.js?v=n14" defer></script>
+<script type="module" src="ops.js?v=r1"></script>
+</body>
+</html>

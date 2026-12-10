@@ -8,7 +8,7 @@
 <title>Money center · Olympus</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="obsidian.css">
 <link rel="stylesheet" href="ob2.css">
@@ -37,6 +37,7 @@
   <!-- overview -->
   <section class="card pad stack anchor" id="overview" aria-labelledby="oh" style="gap:14px">
     <div class="sh"><h2 class="t-h2" id="oh">Cash flow</h2><span class="r" id="oAsof"></span></div>
+    <p class="t-cap" id="oStamp" role="status" style="margin:-6px 0 0;min-height:32px;color:var(--muted,#a79fbd)"></p>
     <div class="mo-top">
       <div class="kp"><span class="l">In this month</span><b class="fig" id="oIn">—</b><span class="n" id="oInN"></span></div>
       <div class="kp"><span class="l">Out this month</span><b class="fig" id="oOut">—</b><span class="n" id="oOutN"></span></div>

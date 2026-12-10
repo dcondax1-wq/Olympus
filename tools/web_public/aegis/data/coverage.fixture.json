@@ -1,0 +1,64 @@
+{
+ "v": 1,
+ "lane": "coverage",
+ "title": "FIXTURE: Data coverage",
+ "generated": "2026-12-10T03:00:00Z",
+ "status": "partial",
+ "headline": "(fixture, not real) Which days exist, complete or only bars, and what is estimated.",
+ "verdict": "PARTIAL",
+ "cards": [
+  {
+   "label": "Days in archive",
+   "value": "000",
+   "note": "example",
+   "level": "info"
+  },
+  {
+   "label": "Research subset",
+   "value": "00 days",
+   "note": "example",
+   "level": "warn"
+  }
+ ],
+ "tables": [
+  {
+   "title": "Coverage by month",
+   "columns": [
+    "Month",
+    "Days",
+    "Complete",
+    "Bars only",
+    "Gaps",
+    "Verified?"
+   ],
+   "rows": [
+    [
+     "2026-11",
+     "00",
+     "00",
+     "00",
+     "0",
+     "verified"
+    ],
+    [
+     "2026-12",
+     "00",
+     "00",
+     "00",
+     "0",
+     "ESTIMATED"
+    ]
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "text": "Example: estimated numbers are never shown as verified.",
+   "kind": "evidence"
+  }
+ ],
+ "next": [],
+ "files": [
+  "research/aegis/coverage/REPORT.md"
+ ]
+}

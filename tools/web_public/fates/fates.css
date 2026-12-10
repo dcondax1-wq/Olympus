@@ -227,3 +227,26 @@ button { font: inherit; color: inherit; cursor: pointer; }
    taps on the open sky still go to the threads underneath. */
 #ui { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 #ui::-webkit-scrollbar { display: none; }
+
+/* MONEY FIRST (night-d-intro 2026-12-10): the eval's real $ (the LIVE line with its age, then drawdown left / to target / pass odds)
+   sit right under the verdict; the simulated odds tiles, the caption and the buttons follow. Order only: the DOM (and the nav row
+   gate-nav puts first) is untouched. */
+#weak, #hud { order: 1; }
+#cap, #ui > .bottom, #nogl { order: 2; }
+
+/* OLYMPUS NIGHT (owner 2026-11-20): the night look maps --bg / --panel / --line; these are Fates' own warm AGORA steps it does not
+   (the raised card top, olive "up", tan violet, terracotta), so the cards read black + violet with bright gold, mint and red accents */
+html[data-oly-theme="night"] {
+  --raise: #1c1727; --soft: #c8c3d4; --mut: #8f89a0;
+  --gold: #f1c14b; --gold-rgb: 241, 193, 75; --red: #ef5a5a; --red-rgb: 239, 90, 90; --up: #77db89; --vio: #9d59ee; --vio-rgb: 157, 89, 238;
+}
+html[data-oly-theme="night"] .hud, html[data-oly-theme="night"] .gauge {
+  background: linear-gradient(180deg, #1a1524, #0d0b13); border-color: #4d2e76;
+  box-shadow: 0 0 0 1px rgba(157, 89, 238, .06), 0 10px 28px rgba(0, 0, 0, .55), 0 0 22px rgba(157, 89, 238, .12);
+}
+html[data-oly-theme="night"] .verdict { background: rgba(157, 89, 238, .08); border-color: rgba(157, 89, 238, .38); }
+html[data-oly-theme="night"] .live { background: rgba(13, 11, 19, .92); border-color: #3e255e; }
+html[data-oly-theme="night"] .seg button[aria-selected="true"], html[data-oly-theme="night"] .seg button.on,
+html[data-oly-theme="night"] .seg-in button.on, html[data-oly-theme="night"] .labtabs button[aria-selected="true"] { background: #1a1029; color: #f1c14b; }
+html[data-oly-theme="night"] .switch { background: #0d0b13; border-color: #3e255e; }
+html[data-oly-theme="night"] .switch button[aria-selected="true"] { color: #fff; background: linear-gradient(180deg, #2a1846, #1a1029); box-shadow: inset 0 0 0 1px #4d2e76, 0 0 14px rgba(157, 89, 238, .25); }

@@ -1,6 +1,7 @@
 // LEDGER page (ES module): your real money, on your phone. Loads what the site knows (../home.json, rules.json, the public Kalshi feed: read only), merges it with what you entered
 // (localStorage 'ledger.v1', never sent anywhere), and writes the numbers of ledgercore.js into glass cards over the 3D vault (ledgerscene.js). Text only through textContent
 // (no data ever becomes HTML). window.LG is the test hook; ?today=YYYY-MM-DD pretends it is that day (tests, screenshots).
+import { asOf } from '../olympus/asofline.js';
 import * as C from './ledgercore.js';
 import * as SB from './scoreboardcore.js';
 import * as T from '../olympus/truth.js';
@@ -515,6 +516,7 @@ async function main() {
   S.roadmap = C.roadmapOk(roadmap) ? roadmap : null;       // the Money plan (read only); without it the tracker is as before
   S.home = home && typeof home === 'object' ? home : null; S.rules = rules && rules.plans ? rules : null; S.fixture = fixture && Array.isArray(fixture.entries) ? fixture : null;
   S.feed = feed && feed.kind === 'kalshi' ? feed : null;
+  { const el = document.getElementById('asof'); if (el) el.textContent = S.home ? asOf(S.home.built, 'Accounts file') + ' Entries are the ones saved on this phone.' : 'No accounts file loaded: only what you entered on this phone.'; }
   const route = wire();
   recalc();
   const scene = startScene();

@@ -2,6 +2,7 @@
 // and finds the leaks: fees against payouts, resets and subscriptions that do not pay back, accounts that never covered their cost. Then a generic tax set-aside, the four buckets and a reinvest-or-withdraw projector.
 // Everything is computed here (oikoscore.js), so it works with no feed. Keeps only its own sliders and an imported ledger on this phone ('oikos.v1'); sends nothing. Text only through textContent. window.OIKOS is the test hook.
 // ?demo=1 forces the demo, ?today=YYYY-MM-DD fixes the date (links and tests).
+import { asOf } from '../olympus/asofline.js';
 import * as C from './oikoscore.js';
 
 const O = window.OLYMPUS || null;
@@ -204,6 +205,7 @@ async function boot() {
   let saved = null; try { saved = JSON.parse(store(KEY) || 'null'); } catch (_) { saved = null; }
   if (saved && saved.user && typeof saved.user === 'object' && !S.forced) for (const k of Object.keys(C.DEFAULTS)) { const v = C.num(saved.user[k]); if (v != null) S.user[k] = v; }
   if (saved && C.SCEN.some((s) => s[0] === saved.scen)) S.scen = saved.scen;
+  { const dv = feed && (feed.asof || feed.built || feed.generated || feed.t); $('asof').textContent = feed ? asOf(dv, 'Household file') : 'No household file published: the numbers are the example or what you saved on this phone.'; }
   const [src, led] = chooseSource(saved); S.source = src; S.ledger = led;
   bind();
   S.sceneMode = 'flat';

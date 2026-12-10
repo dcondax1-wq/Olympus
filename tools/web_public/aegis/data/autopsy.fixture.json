@@ -1,0 +1,100 @@
+{
+ "v": 1,
+ "lane": "autopsy",
+ "title": "FIXTURE: Dec 9 autopsy",
+ "generated": "2026-12-10T03:00:00Z",
+ "status": "done",
+ "headline": "(fixture, not real) Both losses were inside the rules; the real concern is how much money one signal puts at risk across all accounts.",
+ "verdict": "VALID STRATEGY LOSS",
+ "cards": [
+  {
+   "label": "Fleet loss, EMA",
+   "value": "-$000",
+   "note": "example",
+   "level": "bad"
+  },
+  {
+   "label": "Fleet loss, MACD",
+   "value": "-$000",
+   "note": "example",
+   "level": "warn"
+  },
+  {
+   "label": "Candles complete",
+   "value": "yes",
+   "note": "example",
+   "level": "ok"
+  },
+  {
+   "label": "Feed fresh",
+   "value": "unverified",
+   "note": "no record kept",
+   "level": "info"
+  }
+ ],
+ "tables": [
+  {
+   "title": "Forensic record",
+   "columns": [
+    "Time (ET)",
+    "Strategy",
+    "Direction",
+    "Entry",
+    "Stop",
+    "Qty per account",
+    "Loss, one account",
+    "Loss, whole fleet",
+    "Exit reason"
+   ],
+   "rows": [
+    [
+     "03:05",
+     "ATLAS EMA",
+     "short",
+     "00000.00",
+     "00000.00",
+     "2",
+     "-$000",
+     "-$000",
+     "stop hit"
+    ],
+    [
+     "09:30",
+     "ATLAS MACD",
+     "short",
+     "00000.00",
+     "00000.00",
+     "1",
+     "-$000",
+     "-$000",
+     "stop hit"
+    ]
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "text": "Example: the 03:05 signal used completed candles only.",
+   "kind": "evidence"
+  },
+  {
+   "text": "Example: one signal across five accounts is about 5 times one account's risk.",
+   "kind": "math"
+  },
+  {
+   "text": "Example: the 09:30 signal may have been carried over from premarket.",
+   "kind": "hypothesis"
+  },
+  {
+   "text": "Example: order acknowledgement latency was not recorded.",
+   "kind": "unverified"
+  }
+ ],
+ "next": [
+  "Example: record the candle open and close time on every signal.",
+  "Example: decide a fleet-wide risk cap (owner yes/no)."
+ ],
+ "files": [
+  "research/aegis/autopsy/REPORT.md"
+ ]
+}

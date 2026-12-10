@@ -1,0 +1,21 @@
+{
+ "v": 1,
+ "lane": "regime",
+ "title": "FIXTURE: LIT regime",
+ "generated": "2026-12-10T03:00:00Z",
+ "status": "partial",
+ "headline": "(fixture, not real) Differences between periods are split into data resolution and market regime.",
+ "verdict": "INSUFFICIENT EVIDENCE",
+ "cards": [],
+ "tables": [],
+ "findings": [
+  {
+   "text": "Example: not enough 1-minute history before 2026.",
+   "kind": "unverified"
+  }
+ ],
+ "next": [],
+ "files": [
+  "research/aegis/regime/REPORT.md"
+ ]
+}

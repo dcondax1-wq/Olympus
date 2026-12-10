@@ -1,5 +1,6 @@
 // CHRYSOS page (ES module): the gold. Fees against payouts for the prop-firm fleet. Reads ../money/chrysos.json (written by tools/money/chrysos.py) and fixture.json (DEMO, never blank).
 // Read only: it sends nothing and keeps nothing. Text only through textContent. window.CHRYSOS is the test hook. ?case=conservative|base|optimistic&month=0..12&demo=1 opens a given view.
+import { asOf } from '../olympus/asofline.js';
 import * as C from './chrysoscore.js';
 import * as HF from '../olympus/hero-flat.js';
 
@@ -175,6 +176,7 @@ async function boot() {
   S.doc = liveOk || S.fixture;
   S.demo = !liveOk || S.forced || live.status === 'sample' || live.demo === true;
   if (!S.doc) { say('Chrysos has no plan to show yet. The fixture is missing.'); try { if (O && O.fail) O.fail('Chrysos could not start'); } catch (_) { /* nothing */ } return; }
+  $('asof').textContent = (S.demo ? 'Example plan, not your numbers. ' : '') + (liveOk ? asOf(liveOk.asof, 'Plan') : 'No published plan file: showing the example.');
   const k = q.get('case'); if (C.CASES.includes(k)) S.key = k;
   const m = parseInt(q.get('month'), 10); if (Number.isFinite(m)) S.month = Math.max(0, Math.min(12, m));
   $('month').addEventListener('input', () => { S.month = parseInt($('month').value, 10) || 0; renderTowers(); say(`Month ${S.month} of 12.`); });

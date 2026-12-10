@@ -23,24 +23,31 @@
       var t = el('div'); t.appendChild(el('b', '', 'Open ' + (F.kind === 'spot' ? F.label : x.name))); t.appendChild(el('small', '', F.line)); f.appendChild(t);
       var ar = el('span', '', '›'); ar.setAttribute('aria-hidden', 'true'); f.appendChild(ar); s.appendChild(f);
     }
+    /* night-d-ops 2026-12-10: the apps and pages of a group fold into one <details> (the page was ~10,000 px); the group of the link's #hash opens */
     var list = g.apps.filter(function (a) { return !F || a.id !== F.id; });
+    var sp = g.spots.filter(function (x2) { return !F || x2.id !== F.id; });
+    var dt = el('details', 'mp-fold'), sm = el('summary', '', 'Show ' + (list.length + sp.length) + ' apps and pages'); dt.appendChild(sm);
+    dt.open = ('#g-' + x.id) === w.location.hash;
+    dt.addEventListener('toggle', function () { sm.textContent = (dt.open ? 'Hide ' : 'Show ') + (list.length + sp.length) + ' apps and pages'; });
+    if (dt.open) sm.textContent = 'Hide ' + (list.length + sp.length) + ' apps and pages';
+    var body = dt;
     if (list.length) {
-      s.appendChild(el('p', 'mp-sub', 'Apps'));
+      body.appendChild(el('p', 'mp-sub', 'Apps'));
       var c1 = el('div', 'mp-chips');
       list.forEach(function (a) { var l = el('a', 'mp-chip', a.label); l.href = href(a); l.title = a.name + ': ' + a.line; l.setAttribute('data-app', a.id); c1.appendChild(l); });
-      s.appendChild(c1);
+      body.appendChild(c1);
     }
-    var sp = g.spots.filter(function (x2) { return !F || x2.id !== F.id; });
     if (sp.length) {
-      s.appendChild(el('p', 'mp-sub', 'Pages inside'));
+      body.appendChild(el('p', 'mp-sub', 'Pages inside'));
       var c2 = el('div', 'mp-chips');
       sp.forEach(function (x2) { var l = el('a', 'mp-chip mp-spot', x2.label); l.href = '../' + x2.path; l.title = x2.line; l.setAttribute('data-spot', x2.id); c2.appendChild(l); });
-      s.appendChild(c2);
+      body.appendChild(c2);
     }
+    if (list.length + sp.length) s.appendChild(dt);
     var all = el('a', 'mp-all', 'The ' + x.name + ' page ›'); all.href = 'arena.html?a=' + x.id; s.appendChild(all);
     total += g.apps.length + g.spots.length;
     box.appendChild(s);
-    var j = el('a', '', x.name); j.href = '#g-' + x.id; jump.appendChild(j);
+    var j = el('a', '', x.name); j.href = '#g-' + x.id; j.addEventListener('click', function () { dt.open = true; }); jump.appendChild(j);
   });
   $('mpLine').textContent = 'Olympus in ' + M.length + ' groups, ' + total + ' apps and pages. Tap any name to open it.';
   /* A to Z: every live app and every page, with its group */

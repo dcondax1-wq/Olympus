@@ -168,7 +168,7 @@ def main() -> int:
     check("e. read only: no POST, no ntfy publish, no key", not re.search(r"method:\s*['\"]POST|\.method\s*=\s*['\"]POST|Authorization", js))
     for f in ("index.html", "setup.html", "glance.html"):
         h = read(os.path.join(WEB, f))
-        check(f"e. {f}: title, viewport-fit=cover, light + dark", "<title>" in h and "viewport-fit=cover" in h and "light dark" in h)
+        check(f"e. {f}: title, viewport-fit=cover, night (dark) only", "<title>" in h and "viewport-fit=cover" in h and "content=\"dark\"" in h)
     gh, gj = read(os.path.join(WEB, "glance.html")), read(os.path.join(WEB, "glance.js"))
     check("e. olympus2: Glance loads the payout coach and the site-wide age chip (age.js / age.css) and uses OLY_AGE.chip for the report age",
           "../business/payoutcoach.js" in gh and "../age.js?v=1" in gh and "../age.css?v=2" in gh and "A.chip(ageEl" in gj)

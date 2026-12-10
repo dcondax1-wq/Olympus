@@ -75,6 +75,7 @@ AREAS["olympus"].append("archive_banners")  # day-archive 2026-11-20: the "Archi
 AREAS["olympus"].append("olympus_nav")     # day-a11y 2026-11-21 ORGANIZE: link crawler (no 404), every app <= 2 taps from Home, Home > arena > app on every page, retired -> replacement
 AREAS["olympus"].append("home_six")        # day-a11y 2026-11-22: the app opens on the 6 main dashboards (gate/), More hides the rest, the installed app's launch lands on Home
 AREAS["olympus"].append("dash3d")         # night-dash3dB 2026-12-07: the 3D dashboards (olympus/dash3d*.js: Data City, the Websites funnel, the arena ring, the header emblem) + jarvis/home-motion.js
+AREAS["olympus"].append("aegis_research")  # night-d-ops 2026-12-10: The Audit + Ops & Data pages (tools/web_public/aegis/audit.html, ops.html)
 AREAS["olympus"].insert(0, "site_sweep")  # night-siteqa 2026-11-20: every href / src of the main pages + doors.js points at a real file (no browser, 1 s); its own line
 AREAS["pc"].append("disk_clean")        # night-clean 2026-11-19: the weekly container clean (tools/disk_clean.py); its own line, no clash with the pc list
 AREAS["pc"].append("make_room")       # day-makeroom 2026-12-02: MAKE ROOM (tools/make_room.py, scripts/make_room.ps1, TRADE HOME 15)
@@ -118,6 +119,7 @@ AREAS["olympus"].append("olyfx")       # day-olyfx 2026-12-07: the shared MOTION
 AREAS["olympus"].append("olympus_org") # day-olyorg 2026-12-07: 8 groups, hub/map.html, gate-nav g17 breadcrumbs, OLYMPUS OS boot
 AREAS["olympus"].append("ascend_home") # day-ascend-home 2026-12-09: Obsidian 2.0 Home, money center + Project Freedom, Activity Center (renaissance/)
 AREAS["olympus"].append("ascend_planner")  # day-ascend-planner 2026-12-09: PROJECT MOMENTUM planner (renaissance/planner.html + plan*.js, one task store)
+AREAS["olympus"].append("ren_intro")     # night-d-intro 2026-12-10: the opener film (<= 2.2 s, once per launch) + the RIGHT NOW money line + Ops pill (renaissance/pulse.*)
 AREAS["money"].append("ascend_home")   # the same suite: the money buckets never mixed, Freedom from real income only
 AREAS["olympus"].append("ascend_bots") # day-ascend-bots 2026-12-09: PROJECT ASCEND 3.7 Bots HQ + 3.8 MFFU center (renaissance/bots.html, mffu.html, hqcore.js)
 AREAS["trading"].append("ascend_bots") # the same suite: live trades only, no slot id in trading/trades.json (tools/live_trades + trading_export)

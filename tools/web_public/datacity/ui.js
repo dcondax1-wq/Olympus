@@ -283,6 +283,13 @@ export function showDistrict(d, onTop) {
 }
 
 // ------------------------------------------------------------------------------------------------ the top bar
+/** '38 days old' for a 'YYYY-MM-DD' last data day (its 4:00 PM ET close), 'today' for today, null when there is no date: never guessed */
+export function dataAge(day, nowMs) {
+  const ms = /^\d{4}-\d\d-\d\d$/.test(String(day || '')) ? Date.parse(day + 'T21:00:00Z') : NaN;
+  if (!Number.isFinite(ms)) return null;
+  const d = Math.floor(((Number.isFinite(nowMs) ? nowMs : Date.now()) - ms) / 864e5);
+  return d <= 0 ? 'today' : d === 1 ? '1 day old' : `${d} days old`;
+}
 export function hud(model, demo) {
   const g = model.guard || {}, c = $('#chips');
   c.replaceChildren();
@@ -293,10 +300,12 @@ export function hud(model, demo) {
     return s;
   };
   if (demo) c.appendChild(el('span', 'chip demo', 'DEMO CITY'));
+  /* as of first (night-d-intro 2026-12-10): how old the city's data is, in plain days, before the counts */
+  const age = dataAge(model.last_day);
+  chip([0, 'data to '], [1, model.last_day || '–'], ...(age ? [[0, ` · ${age}`]] : [])).classList.add('asof');
   chip([1, (g.tried || 0).toLocaleString()], [0, ' tried']);
   chip([1, model.buildings.length.toLocaleString()], [0, ' buildings']);
   chip([1, String(g.fdr_pos ?? 0)], [0, ` pass FDR · placebo ${g.placebo_fdr ?? 0}`]);
-  chip([0, 'data to '], [1, model.last_day || '–']);
   const leg = el('span', 'chip legend');
   for (const [cls, t] of [['gold', 'holds'], ['green', 'both'], ['amber', 'one'], ['grey', 'noise']]) {
     const i = el('i'); i.style.background = cssColor(cls);

@@ -22,7 +22,8 @@ a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 /* day-site5: the Archive door (hub/arena.html?a=archive): where each archived / retired app's content lives now; its chip under "The other arenas" */
 .ar-item small.ar-now { color: var(--gold, #f1c14b); font-weight: 600; margin-top: 2px; }
 .ar-chips a.ar-arch { border-style: dashed; color: var(--muted); }
-.ar-front[hidden] { display: none; }   /* day-site5: an arena with no front page (Everything else, the Archive door) drew an empty card */
+.ar-front[hidden] { display: none; }
+html.has-front .ar-front[hidden] { display: grid; visibility: hidden; }   /* night-d-ops: keep its place until arena.js fills it */   /* day-site5: an arena with no front page (Everything else, the Archive door) drew an empty card */
 
 /* DEPTH PAGE TRANSITIONS (day-olyorg 2026-12-07, owner: "everything 3D, moving"): Home, the group pages and the map slide in depth into each other
    (the View Transitions API across pages: Safari 18.2+ / Chrome 126+; elsewhere a short CSS entrance). Off under reduced motion and OlyPerf lite / off. */

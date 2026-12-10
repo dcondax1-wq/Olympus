@@ -169,6 +169,15 @@ function openReel(id, play) {
   strip.mark(tr.id);
   $('#title').textContent = `${tr.bot === 'ATLAS' ? 'ATLAS · ' + tr.strat : 'LIT'} · ${tr.side}`;
   $('#sub').textContent = `${dayLabel(tr.day)} · ${hhmm(tr.entry.t, tr.off)} ET`;
+  /* money first (night-d-intro 2026-12-10): the trade's own $ result (trades.json usd) beside the clock; never on the demo reel */
+  const ub = $('#usdBadge');
+  if (ub) {
+    const ok = typeof tr.usd === 'number' && Number.isFinite(tr.usd);
+    ub.hidden = !ok || S.demo;
+    ub.textContent = ok ? (tr.usd < -0.5 ? '\u2212' : tr.usd > 0.5 ? '+' : '') + '$' + Math.abs(Math.round(tr.usd)).toLocaleString('en-US') : '';
+    ub.dataset.sign = !ok ? '' : tr.usd > 0.5 ? 'up' : tr.usd < -0.5 ? 'dn' : 'flat';
+    ub.title = ok ? `This trade: ${fmtUsd(tr.usd)} (${fmtR(tr.r)})` : '';
+  }
   const src = $('#srcBadge');
   src.textContent = ({ backtest: 'REPLAY', pc: 'PC BARS' })[tr.src] || tr.src.toUpperCase();
   src.dataset.src = tr.src;

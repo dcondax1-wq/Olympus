@@ -135,7 +135,7 @@ def browser():
             p.on("pageerror", lambda e: errs.append(str(e)[:120]))
             p.goto(f"{origin}/jarvis/", wait_until="load")
             p.wait_for_url(re.compile(r"/renaissance/index\.html"), timeout=15000)   # RENAISSANCE 2026-12-08: the new Olympus is the app's first screen
-            p.wait_for_selector("[data-live]")
+            p.wait_for_selector("#pulse, [data-live]")   # night-d-intro 2026-12-10: the opener's RIGHT NOW strip replaced its [data-live] status pill
             check("b. the installed app opened on the Jarvis page (its saved address) lands on the new Olympus", "/renaissance/index.html" in p.url, p.url)
             p.goto(f"{origin}/renaissance/more.html", wait_until="load")
             p.click("a[href='../jarvis/']")

@@ -1,7 +1,7 @@
 /* Olympus widget pages (widget/index.html = install steps, widget/glance.html = the big Home Screen glance). AGORA colours, own file so
    the pages stay light (no 3D, no intro). Light + dark, motion only on transform / opacity, iPhone safe areas respected. */
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
   --bg: var(--oly-th-n3, #000000); --bg2: var(--oly-th-n3, #020204); --panel: var(--oly-th-n5, #16131e); --raise: var(--oly-th-n6, #1c1726); --line: var(--oly-th-n8, #3e255e);   /* the look's ladder (OLYMPUS NIGHT: violet-black, QA 2026-11-21) */ --line-soft: rgba(243, 236, 224, .08);
   --ink: #f3ece0; --soft: #cfc4b2; --muted: #a89c88; --gold: #dcbd6e; --gold-fill: #c8a24a; --good: #b6c17d; --good-fill: #8d9a55;
   --bad: #e08a6b; --bad-fill: #c96a4a; --warn: #e0b25a; --track: #332b22;
@@ -10,13 +10,7 @@
   --num: 'SF Pro Rounded', -apple-system, system-ui, sans-serif;
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    --bg: #f6f1e7; --bg2: #ece3d2; --panel: #fffaf1; --raise: #f3ead9; --line: #d9ccb4; --line-soft: rgba(29, 25, 20, .08);
-    --ink: #1d1914; --soft: #4a4035; --muted: #6a5f4f; --gold: #7d5f18; --gold-fill: #b88f2e; --good: #4d6b1f; --good-fill: #7f8a52;
-    --bad: #a33f22; --bad-fill: #c96a4a; --warn: #8a5a00; --track: #e4d9c4;
-  }
-}
+/* night-d-ops 2026-12-10: no automatic light mode: OLYMPUS NIGHT is the look on every phone, and the shared Home breadcrumb (gold) was 2.1:1 on the light page */
 :root[data-theme="light"] {
   --bg: #f6f1e7; --bg2: #ece3d2; --panel: #fffaf1; --raise: #f3ead9; --line: #d9ccb4; --line-soft: rgba(29, 25, 20, .08);
   --ink: #1d1914; --soft: #4a4035; --muted: #6a5f4f; --gold: #7d5f18; --gold-fill: #b88f2e; --good: #4d6b1f; --good-fill: #7f8a52;

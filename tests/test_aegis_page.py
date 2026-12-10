@@ -134,9 +134,9 @@ def test_page():
               dd: document.querySelector('#dd').textContent, pill: document.querySelector('#pill').textContent, tiles: document.querySelector('#tiles').textContent, ifl: document.querySelector('#ifLine').textContent,
               locks: document.querySelectorAll('#locks .lock').length, all: document.querySelectorAll('#all .acard').length, rules: document.querySelectorAll('#rules li').length,
               font: getComputedStyle(document.querySelector('h1')).fontFamily, bg: getComputedStyle(document.body).backgroundColor, mode: window.AEGIS.mode, risk: document.querySelector('#risk').value })""")
-            check("c. DEMO (Zlarior): the chip, three accounts, 'Drawdown left $1,420 of $2,000 max loss', a safe-distance pill (71% left), the what-if '$995 left', 6 lock-out rules, 3 shields, 6 rules, risk 425",
-                  d["demo"] and d["chips"] == ["Zlarior 50K", "ATLAS 25K", "BLITZ 25K"] and d["on"] == "Zlarior 50K" and d["dd"] == "Drawdown left $1,420 of $2,000 max loss" and d["pill"] == "Safe distance"
-                  and "If the next trade is a full stop (-$425 (-1.0R)): you will have $995 left of $2,000 max loss" in d["ifl"] and d["locks"] == 6 and d["all"] == 3 and d["rules"] == 6 and d["risk"] == "425" and "Daily loss left$1,000" in d["tiles"], d)
+            check("c. DEMO (Zlarior): the chip, three accounts, 'Drawdown left $1,420 of $2,000 max loss', a safe-distance pill (71% left), the what-if '$995 left', 6 lock-out rules, 2 shields (BLITZ is hidden on the public site), 6 rules, risk 425",
+                  d["demo"] and d["chips"] == ["Zlarior 50K", "ATLAS 25K"] and d["on"] == "Zlarior 50K" and d["dd"] == "Drawdown left $1,420 of $2,000 max loss" and d["pill"] == "Safe distance"
+                  and "If the next trade is a full stop (-$425 (-1.0R)): you will have $995 left of $2,000 max loss" in d["ifl"] and d["locks"] == 6 and d["all"] == 2 and d["rules"] == 6 and d["risk"] == "425" and "Daily loss left$1,000" in d["tiles"], d)
             check("c. AGORA look: serif title, warm dark body", any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")) and d["bg"] == "rgb(20, 17, 14)", d)
             check("c. the shield is 3D or the flat drawing, never nothing: the canvas XOR the svg is visible", d["mode"] in ("3d", "flat") and p.evaluate("() => document.querySelector('#stage').hidden !== document.querySelector('#flat').hasAttribute('hidden')"), d["mode"])
             rim = p.evaluate("() => document.querySelector('#flat path.rim').getAttribute('stroke-dasharray')")
@@ -158,20 +158,16 @@ def test_page():
             p.wait_for_timeout(100)
             v = p.evaluate("() => [document.querySelector('#risk').value, document.querySelector('#ifLine').textContent]")
             check("c. the 'Half stop' chip: $75, you will have $765 left", v[0] == "75" and "you will have $765 left" in v[1], v)
-            p.locator("#all [data-acct=blitz]").click()
-            p.wait_for_timeout(200)
-            bz = p.evaluate("() => document.querySelector('#dd').textContent")
-            check("c. tap BLITZ in the list of three: 'Drawdown left $560 of $1,000 max loss'", bz == "Drawdown left $560 of $1,000 max loss", bz)
             t = AK.taps(p)
             check("c. every tap target is at least 44 x 44 px", not t, t[:5])
             check("c. no sideways scroll; Jarvis's corner is free; no console error; nothing off the origin", AK.no_sideways(p) and not AK.corner(p) and not errs and not off, (errs[:3], off[:3]))
             ctx.close()
 
             ctx, p, errs, seen, off = AK.page(br, origin)
-            AK.open_app(p, origin, APP, "?demo=1&q=high&acct=blitz&risk=300", hook="AEGIS")
+            AK.open_app(p, origin, APP, "?demo=1&q=high&acct=atlas&risk=300", hook="AEGIS")
             hq = p.evaluate("() => [window.AEGIS.mode, getComputedStyle(document.querySelector('#flat')).display, document.querySelector('#risk').value, document.querySelector('#accts [aria-pressed=true]').textContent]")
-            check("c. ?q=high&acct=blitz&risk=300 opens BLITZ with a $300 stop; the 3D shield builds and the flat drawing is hidden (or, with no WebGL, the flat shield stays), no console error",
-                  hq[2] == "300" and hq[3] == "BLITZ 25K" and ((hq[0] == "3d" and hq[1] == "none") or (hq[0] == "flat" and hq[1] != "none")) and not errs, (hq, errs[:2]))
+            check("c. ?q=high&acct=blitz&risk=300 opens ATLAS with a $300 stop; the 3D shield builds and the flat drawing is hidden (or, with no WebGL, the flat shield stays), no console error",
+                  hq[2] == "300" and hq[3] == "ATLAS 25K" and ((hq[0] == "3d" and hq[1] == "none") or (hq[0] == "flat" and hq[1] != "none")) and not errs, (hq, errs[:2]))
             ctx.close()
 
             srv2, origin2 = AK.serve({"/home.json": home_json()})

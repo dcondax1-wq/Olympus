@@ -274,8 +274,9 @@ def browser_checks():
                 check(f"d1 [{tag}] Markets public: no /api request, NQ + ES daily, the 7 others 'private'; the mode chip says daily only",
                       not api and [r["state"] for r in st["rows"]] == ["daily", "daily"] + ["private"] * 7 and "daily" in pg.text_content("#mkMode"), f"{api} {st['rows'][:3]}")
                 txt = pg.text_content("#mk")
+                # the real clock: the front contract changes at each quarterly roll (Thu Dec 10 2026: NQ 12-26 -> NQ 03-27), so any NQ contract label
                 check(f"d2 [{tag}] Markets public: the session clocks, the roll line, the calendar, data health and 'Not shown, and why' are there",
-                      "New York" in txt and "Rolls" in txt and "NQ 12-26" in txt and "Market breadth" in txt and pg.locator("#mkHealth li").count() >= 5, txt[:200])
+                      "New York" in txt and "Rolls" in txt and re.search(r"NQ \d\d-\d\d", txt) and "Market breadth" in txt and pg.locator("#mkHealth li").count() >= 5, txt[:200])
                 check(f"d3 [{tag}] Markets public: taps >= 44 px, no sideways scroll, no console error", AK.no_sideways(pg) and not AK.taps(pg) and not errs, f"{AK.taps(pg)} {errs[:3]}")
                 if w == 390:
                     AK.shot(pg, "markets-public-390")

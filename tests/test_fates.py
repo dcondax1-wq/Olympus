@@ -407,7 +407,10 @@ def test_page():
             pt = None
             for i in range(0, 40):
                 q = p.evaluate(f"__fates.pointOf({i}, 3)")
-                if q and 20 < q["x"] < 370 and 330 < q["y"] < 760:
+                # open sky only: a point under a button / toggle of the overlay is not a tap on the thread (night-d-intro 2026-12-10: money first
+                # moved the 6M / 12M toggle down to where a thread used to be picked)
+                if q and 20 < q["x"] < 370 and 330 < q["y"] < 760 and p.evaluate(
+                        f"(() => {{ const e = document.elementFromPoint({q['x']}, {q['y']}); return !!e && e.id === 'scene'; }})()"):
                     pt = (i, q)
                     break
             if pt:

@@ -1,0 +1,28 @@
+{
+ "v": 1,
+ "lane": "market_state",
+ "title": "FIXTURE: Market state",
+ "generated": "2026-12-10T03:00:00Z",
+ "status": "done",
+ "headline": "(fixture, not real) Today's session state from completed bars only.",
+ "verdict": "INFO",
+ "cards": [
+  {
+   "label": "Efficiency ratio (2 h)",
+   "value": "0.00",
+   "note": "example",
+   "level": "info"
+  }
+ ],
+ "tables": [],
+ "findings": [
+  {
+   "text": "Example: a trending session.",
+   "kind": "hypothesis"
+  }
+ ],
+ "next": [],
+ "files": [
+  "research/aegis/market_state/REPORT.md"
+ ]
+}

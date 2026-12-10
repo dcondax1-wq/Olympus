@@ -39,7 +39,8 @@
     <div class="tags"><span id="demo" class="tag demo" hidden>DEMO</span><span id="snap" class="tag demo" hidden>SNAPSHOT</span></div>
   </header>
   <p id="status" class="note" role="status" aria-live="polite">Loading...</p>
-  <section class="pulse" data-pulse="strip,money" data-pulse-app="business" aria-label="Today, payouts and fees" aria-busy="true"><div class="pu-part pu-strip"></div><div class="pu-part pu-money"></div></section><!-- day-arenas: olympus/pulse.js -->
+  <section class="pulse" data-pulse="strip,money" data-pulse-app="business" aria-label="Today, payouts and fees" aria-busy="true"><div class="pu-part pu-strip"></div><div class="pu-part pu-money"></div></section>
+  <p class="note" id="asof" role="status" style="min-height:2.9em;margin:0" hidden></p>
   <section class="ag-card card" data-dash="cockpit" aria-label="Your accounts now (live)"></section>
   <section class="ag-card card mv3d" id="vault3d" aria-labelledby="vault3dH"><h2 id="vault3dH">The vault</h2><div class="mv3d-stage" role="img" aria-label="The vault" style="position:relative;height:230px;overflow:hidden;border-radius:14px"></div><p class="note mv3d-cap" aria-live="polite">Loading...</p></section>
 
@@ -138,7 +139,7 @@
   </section>
 
   <p class="foot">This page only reads. It never trades, posts, emails or calls anyone.</p>
-  <nav class="folded" aria-label="Money views folded into Business"><a href="../harmonia/">Harmonia: balance</a><a href="../mint/">Mint: five streams</a></nav><!-- day-arenas: the audit's MERGE verdicts -->
+  <nav class="folded" aria-label="Money views folded into Business"><a href="../harmonia/">Harmonia: balance</a><a href="../mint/">Mint: five streams</a></nav>
 </main>
 <script type="module" src="business.js?v=4g"></script>
 <script src="../widget/olympus-widget.js?v=w4"></script><!-- live accounts: the PC post, else the site copy -->

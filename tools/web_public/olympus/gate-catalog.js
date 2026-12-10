@@ -484,6 +484,8 @@
     ['spot-wall', 'omega/wall.html', 'Wall of Screens', 'Every live number on one wall, each with its age', 'nq', 'wall screens monitors everything live omega'],
     ['spot-hades', 'omega/hades.html', 'Hades stress lab', 'How tough are the bots: worse fills, late entries, missed trades', 'nq', 'hades stress test robust overfitting pbo nemesis omega'],
     ['spot-aegis', 'omega/aegis.html', 'Aegis risk', 'Room to each max-loss floor, exposure, open trades', 'nq', 'aegis risk room drawdown exposure omega'],
+    ['spot-audit', 'aegis/audit.html', 'The Audit', 'Real checks of the bots: the Dec 9 autopsy, LIT baseline, regime, fleet exposure, strategy health', 'nq', 'audit aegis autopsy lit baseline regime fleet exposure health evidence findings'],
+    ['spot-ops', 'aegis/ops.html', 'Ops & Data', 'The PC right now (ARGUS), data archive coverage (CHRONOS), market state (ATHENA)', 'data', 'ops data argus chronos athena pc health bars ninjatrader armed coverage archive watchdog'],
     ['spot-autopsy', 'omega/autopsy.html', 'Trade autopsy', 'Every finished real trade, opened up', 'nq', 'autopsy trades trade review entries exits omega'],
     ['spot-mirror', 'omega/mirror.html', 'Mirror: live vs twin', 'Real trades next to the backtest twin on the same days', 'nq', 'mirror twin live backtest missed slippage omega'],
     ['spot-midas', 'omega/midas.html', 'Midas vault', 'Real money in separate boxes: paid, spent, net, open sim profit', 'money', 'midas vault money paid spent net cash omega'],

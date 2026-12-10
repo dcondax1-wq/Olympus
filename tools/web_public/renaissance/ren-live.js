@@ -70,6 +70,30 @@ function accountsOf(h, lite) {
   return out;
 }
 
+/** OPS at a glance (night-d-intro 2026-12-10): bot running / bars fresh / armed, only from the PC's own live report (pc_feed lite: pc.running,
+ *  pc_verdict.code, reporter.nt / market_open / problems, ar = per account [on, armed]). 'Bars fresh' = the PC's reporter raised no FEED STALE /
+ *  NinjaTrader-closed flag (it checks the last 1-minute bar every run); nothing here is guessed: no report = 'no word'. */
+export function ops(lite, pc, nowS) {
+  const L = obj(lite), rep = obj(L.reporter), probs = arr(rep.problems).map(String), P = obj(L.pc), code = String(obj(L.pc_verdict).code || (pc && pc.code) || '');
+  const now = num(nowS) || Date.now() / 1000, heard = pc && pc.heardT ? now - pc.heardT : null;
+  if (!lite) return { has: false, level: 'wait', bot: null, bars: null, armed: null, age: heard, text: 'no PC report yet' };
+  const down = (pc && pc.state === 'down') || probs.includes('bot_down') || probs.includes('bot_stopped') || P.running === false;
+  const bot = down ? { ok: false, text: code === 'OFF' ? 'Bot off' : pc && pc.state === 'down' && !probs.includes('bot_down') && P.running !== false ? 'PC silent' : 'Bot down' } : { ok: true, text: 'Bot running' };
+  let bars;
+  if (probs.includes('nt_down') || rep.nt === false) bars = { lvl: 'bad', text: 'NinjaTrader closed' };
+  else if (probs.includes('feed_stale') || code === 'FEED') bars = { lvl: 'bad', text: 'Bars stale' };
+  else if (rep.market_open === false) bars = { lvl: 'idle', text: 'Market closed' };
+  else if (rep.market_open === true || rep.nt === true) bars = { lvl: 'ok', text: 'Bars fresh' };
+  else bars = { lvl: 'idle', text: 'Bars: no word' };
+  const ar = Object.keys(obj(L.ar)).map((k) => L.ar[k]).filter(Array.isArray), on = ar.filter((a) => a[0]).length, armed = ar.filter((a) => a[0] && a[1]).length;
+  const arm = !ar.length ? { n: null, of: null, text: 'Armed: no word' } : { n: armed, of: on, text: !on ? 'No account on' : armed === on ? `${armed} armed` : `${armed} of ${on} armed` };
+  const old = heard != null && heard > 20 * 60;
+  const level = !bot.ok || bars.lvl === 'bad' ? 'bad' : old || (arm.n != null && arm.n < arm.of) ? 'warn' : 'ok';
+  const parts = bot.ok ? [bot.text, bars.text, arm.text] : [bot.text];
+  if (old) parts.push(`report ${ago(heard)}`);
+  return { has: true, level, bot, bars, armed: arm, age: heard, text: parts.join(' · ') };
+}
+
 const WHY = { TARGET: 'target hit', STOP: 'stopped out', BE: 'break-even', TIME: 'time exit', EOD: 'flat by the close', FLAT: 'flat by the close', MANUAL: 'closed by hand', 'HAND CLOSE': 'closed by hand', KILL: 'kill switch', DLL: 'daily loss limit' };
 function why(x) { const k = String(x || '').toUpperCase(); if (/moved by hand/i.test(String(x))) return 'stop moved by hand'; return WHY[k] || (k ? k.toLowerCase() : 'closed'); }
 
@@ -95,11 +119,19 @@ export function model(raw, nowS) {
   else if (pcT) { state = 'flat'; label = 'Live · flat'; sub = String(lp.model_state || pc.model_state || 'Scanning for a setup'); }
   out.pc = { state, label, sub, code: v.code || '', reason: String(v.reason || ''), t: pcT, heardT, age: heardT ? now - heardT : null,
     price: num(obj(lite).price), modelState: String(lp.model_state || pc.model_state || '') };
+  out.ops = ops(lite, out.pc, now);
   /* accounts */
   out.accounts = accountsOf(h, lite);
   const tdy = out.accounts.map((a) => num(a.today)).filter((x) => x != null);
   const dayPnl = num(obj(lite).day_pnl) != null ? num(obj(lite).day_pnl) : tdy.length ? tdy.reduce((a, b) => a + b, 0) : null;
   out.today = { v: dayPnl, text: dayPnl == null ? '-' : usd(dayPnl, true), tone: tone(dayPnl) };
+  /* NinjaTrader's own word per account (the PC's "nt" block, engine/nt_truth: [l4, id, p, u = open $, c, r = today's realized $, dt]):
+     today's $ across EVERY account it reports, not only the bot's record (night-d-intro; the owner's 11-30 "$0 today while up $1,100") */
+  /* same rules as nq/pnlcore.js: a report under 30 min old, a real account id (no paper/backtest), a row under 10 min old */
+  const ntB = obj(obj(lite).nt), ntT = num(ntB.t);
+  const ntRows = ntT != null && now - ntT <= 1800 ? arr(ntB.a).filter((r) => Array.isArray(r) && r[1] && !/blitz|acct_c|cloud|paper|backtest/i.test(String(r[1]))
+    && num(r[5]) != null && (num(r[6]) || 0) <= 600) : [];
+  out.nt = ntRows.length ? { today: ntRows.reduce((a, r) => a + num(r[5]), 0), open: ntRows.reduce((a, r) => a + (num(r[3]) || 0), 0), n: ntRows.length, t: ntT } : null;
   const lit = out.accounts.find((a) => a.id === 'lit'), atl = out.accounts.find((a) => a.id === 'atlas');
   out.lit = lit || null; out.atlas = atl || null;
   /* money: the four buckets, never added together */
@@ -179,7 +211,8 @@ async function liveBars(feed) {
   } catch (e) { /* no bars: the chart says so */ }
   return [];
 }
-export async function load() {
+/** early(raw) (optional): called once the PC report is in, before the NQ bars (up to 7 s more), so a page can show its numbers at once */
+export async function load(early) {
   const [home, feed, money, dec, news] = await Promise.all([getJSON('home.json', 12000), getJSON('status_feed.json'), getJSON('money/truth.json'), getJSON('business/decisions.json'), getJSON('nq/news_week.json')]);
   let lite = null, h = home;
   const F = await pcFeed();
@@ -187,6 +220,7 @@ export async function load() {
     try { lite = await Promise.race([F.fetchLatest({ feedUrl: ROOT + 'status_feed.json' }), new Promise((r) => setTimeout(() => r(null), 6000))]); } catch (e) { lite = null; }
     if (lite && home && typeof F.overlayHome === 'function') { try { h = F.overlayHome(home, lite, Date.now() / 1000); } catch (e) { h = home; } }
   }
+  if (feed && typeof early === 'function') { try { early({ home: h, lite, money, dec, news, bars: [] }); } catch (e) { /* the full fill below still runs */ } }
   const bars = feed ? await Promise.race([liveBars(feed), new Promise((r) => setTimeout(() => r([]), 7000))]) : [];
   return { home: h, lite, money, dec, news, bars };
 }
@@ -270,11 +304,16 @@ export function brief(m) {
 
 const REFRESH_MS = 60000;
 export const last = { m: null };
+/* pages with <html data-ren-early> (the opener, Home) draw as soon as the PC report is in, then again with the NQ bars */
+const EARLY = typeof document !== 'undefined' && document.documentElement && document.documentElement.hasAttribute('data-ren-early');
 async function run() {
-  try { const raw = await load(); const m = model(raw, Date.now() / 1000); last.m = m; fill(m); } catch (e) { /* the page keeps its "waiting" text */ }
+  try {
+    const raw = await load(EARLY ? (r) => { const m = model(r, Date.now() / 1000); last.m = m; fill(m); } : null);
+    const m = model(raw, Date.now() / 1000); last.m = m; fill(m);
+  } catch (e) { /* the page keeps its "waiting" text */ }
 }
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-  window.REN = { model, load, fill, last, usd, usd0, et, priorities, brief };
+  window.REN = { model, load, fill, last, usd, usd0, et, ago, ops, priorities, brief };
   run(); setInterval(() => { if (!document.hidden) run(); }, REFRESH_MS);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) run(); });
 }

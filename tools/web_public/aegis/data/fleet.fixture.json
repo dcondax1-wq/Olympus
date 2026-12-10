@@ -1,0 +1,51 @@
+{
+ "v": 1,
+ "lane": "fleet",
+ "title": "FIXTURE: Fleet exposure",
+ "generated": "2026-12-10T03:00:00Z",
+ "status": "done",
+ "headline": "(fixture, not real) One signal puts about $760 at risk across the whole fleet.",
+ "verdict": "RISK ALLOCATION ERROR?",
+ "cards": [
+  {
+   "label": "One signal, fleet risk",
+   "value": "$000",
+   "note": "example",
+   "level": "warn"
+  }
+ ],
+ "tables": [
+  {
+   "title": "Risk per account",
+   "columns": [
+    "Account",
+    "Risk per trade",
+    "Room left"
+   ],
+   "rows": [
+    [
+     "Account A",
+     "$000",
+     "$0,000"
+    ],
+    [
+     "Account B",
+     "$000",
+     "$0,000"
+    ]
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "text": "Example: five accounts copy every signal.",
+   "kind": "math"
+  }
+ ],
+ "next": [
+  "Example: stagger or cap the fleet risk (owner yes/no)."
+ ],
+ "files": [
+  "research/aegis/fleet/REPORT.md"
+ ]
+}

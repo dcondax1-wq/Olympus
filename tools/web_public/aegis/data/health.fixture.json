@@ -1,0 +1,34 @@
+{
+ "v": 1,
+ "lane": "health",
+ "title": "FIXTURE: Strategy health",
+ "generated": "2026-12-10T03:00:00Z",
+ "status": "done",
+ "headline": "(fixture, not real) Rolling health of the last 40 signals: warnings only.",
+ "verdict": "HEALTHY",
+ "cards": [
+  {
+   "label": "Expectancy",
+   "value": "+$00",
+   "note": "example",
+   "level": "ok"
+  },
+  {
+   "label": "Signals per week",
+   "value": "0.0",
+   "note": "example",
+   "level": "ok"
+  }
+ ],
+ "tables": [],
+ "findings": [
+  {
+   "text": "Example: shadow signals are recorded even when production is off.",
+   "kind": "evidence"
+  }
+ ],
+ "next": [],
+ "files": [
+  "research/aegis/health/REPORT.md"
+ ]
+}

@@ -28,6 +28,8 @@ function entryRow(kind, r, title, sub, right) {
 function draw() {
   const t = now(), ov = F.overview(T, E, t), R = ov.repo, cur = ov.cur, prev = ov.prev;
   $('lead').textContent = R.has ? `Real money from your money file (${R.asof.slice(0, 10) || 'date unknown'}) plus what you entered on this phone.` : 'The money file did not load: showing only what you entered on this phone.';
+  /* as-of stamp (night-d-ops 2026-12-10): which money these numbers are, and when it was written; a $0 is never presented as a real zero without it */
+  $('oStamp').textContent = R.has ? `Real money file as of ${R.asof.slice(0, 10) || 'a date it does not give'}, plus ${E.income.length + E.spend.length + E.recur.length} rows entered on this phone. Trades are sim, not cash.` : 'The money file did not load, so $0 below means nothing entered on this phone, not a confirmed zero.';
   $('oAsof').textContent = cur.partial ? `${cur.label} so far` : cur.label;
   /* cash flow, this month */
   fig('oIn', cur.allIn); $('oInN').textContent = cur.payout ? `${F.money(cur.payout)} payouts` : cur.allIn ? 'entered by you' : 'no income recorded';

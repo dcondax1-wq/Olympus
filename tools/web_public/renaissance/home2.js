@@ -58,6 +58,7 @@ function draw() {
   ITEMS = SRC || M ? A.build(SRC || {}, M || {}, t) : [];
   if (!M) return;
   const R = window.REN || {}, P = R.priorities ? R.priorities(M) : [];
+  const hl = $('hHead'); if (hl) hl.hidden = M.pc.state !== 'down';   /* the one-line fix, only when the bot is down (night-d-intro) */
   /* briefing */
   list($('hBrief'), (R.brief ? R.brief(M) : []).slice(0, 3), (b) => row({ dept: b.tone === 'warn' ? 'home' : b.tone === 'good' ? 'planner' : 'nq', title: b.t, sub: b.s }), 'Waiting for the PC report.');
   /* bot health */
@@ -100,7 +101,8 @@ function draw() {
   /* the 6 questions */
   const paidTxt = mo.paid ? `${F.money(mo.paid)} paid out` : '$0 paid out yet';
   tile('gMoney', paidTxt, `${F.money(mo.inv.total)} invested${mo.inv.nDrafts ? ` · ${F.money(mo.inv.drafts)} waiting for your yes` : ''}`, mo.inv.nDrafts ? 'warn' : 'ok');
-  tile('gBots', M.pc.label, `${M.accounts.length} account${M.accounts.length === 1 ? '' : 's'} · today ${M.today.text} (sim)`, M.pc.state === 'down' ? 'bad' : M.pc.state === 'trade' ? 'warn' : M.pc.state === 'flat' ? 'ok' : '');
+  const td = M.nt && M.nt.today != null ? M.nt.today + (M.nt.open || 0) : M.today.v;   /* the same today's $ as the money line (NinjaTrader's own when reported) */
+  tile('gBots', M.pc.label, `${M.accounts.length} account${M.accounts.length === 1 ? '' : 's'} · today ${td == null ? '-' : F.money(Math.round(td), true)} (sim)`, M.pc.state === 'down' ? 'bad' : M.pc.state === 'trade' ? 'warn' : M.pc.state === 'flat' ? 'ok' : '');
   tile('gToday', `${tasks.length} task${tasks.length === 1 ? '' : 's'} · ${todayEv.length} event${todayEv.length === 1 ? '' : 's'}`, todayEv[0] ? `${todayEv[0].at} ${cut(todayEv[0].title, 40)}` : tasks[0] ? cut(tasks[0].text, 50) : 'Nothing scheduled today', todayEv.length ? 'warn' : 'ok');
   tile('gDecide', P.length ? `${P.length} waiting` : 'Nothing', P[0] ? cut(P[0].text, 60) : 'Nothing needs you right now', P.some((p) => p.hot) ? 'bad' : P.length ? 'warn' : 'ok');
   tile('gMerc', mRev ? `${F.money(mRev)} this month` : 'Pre-launch', mRev ? 'entered by you' : '$0 revenue recorded · no real leads yet', '');

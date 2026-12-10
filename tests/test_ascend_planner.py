@@ -288,7 +288,16 @@ def browser():
     shots = os.environ.get("AGORA_SHOTS")
     try:
         with AK.browser() as br:
-            br.new_context = functools.partial(br.new_context, timezone_id=TZ, locale="en-US")
+            # night-d-intro 2026-12-10: the browser's clock is pinned to today 12:00 PM New York (it still ticks), so the schedule checks
+            # (free gaps, the 2:00 PM news) mean the same thing whenever the suite runs; late at night the day had no free gap left
+            noon = D.datetime.combine(D.datetime.now(ZoneInfo(TZ)).date(), D.time(12, 0), tzinfo=ZoneInfo(TZ))
+            _ctx = functools.partial(br.new_context, timezone_id=TZ, locale="en-US")
+
+            def _pinned(*a, **k):
+                c = _ctx(*a, **k)
+                c.clock.install(time=noon)
+                return c
+            br.new_context = _pinned
             S = seed()
             for w, h in ((390, 844), (375, 667)):
                 ctx, p, errs, seen, off = AK.page(br, origin, w=w, h=h, storage=S)

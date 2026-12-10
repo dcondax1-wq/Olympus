@@ -8,7 +8,7 @@
 <title>Activity · Olympus</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="obsidian.css">
 <link rel="stylesheet" href="ob2.css">
@@ -26,7 +26,7 @@
   </header>
   <section class="stack" style="gap:6px">
     <h1 class="t-display">Activity</h1>
-    <p class="t-body muted" style="margin:0" id="aLead">Loading the feeds…</p>
+    <p class="t-body muted" style="margin:0;min-height:6.2em" id="aLead">Loading the feeds…</p>
   </section>
   <section class="stack" style="gap:10px" aria-label="Filters">
     <div class="fgroup"><span class="t-over">Department</span><div class="fl" data-f="dept" role="group" aria-label="Department"></div></div>
@@ -67,7 +67,10 @@ const dayLabel = (t, now) => { const f = (x) => new Intl.DateTimeFormat('en-CA',
   return d === td ? 'Today' : d === yd ? 'Yesterday' : new Date(t * 1000).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/New_York' }); };
 function draw() {
   const now = Date.now() / 1000, all = A.build(SRC || {}, M || {}, now), shown = A.filter(all, F, now);
-  $('aLead').textContent = SRC || M ? `${all.length} events from the published feeds. Trades are on MFFU sim / eval accounts: not cash.` : 'Loading the feeds…';
+  const R = window.REN, heard = M && M.pc && M.pc.heardT ? M.pc.heardT : null, mAsof = SRC && SRC.money && SRC.money.asof ? String(SRC.money.asof).slice(0, 10) : '';
+  /* as-of stamps (night-d-ops 2026-12-10): when the PC last spoke and which day the money file is from; nothing guessed */
+  const stamp = M ? ` PC: ${heard ? 'last heard ' + (R && R.et ? R.et(heard).hm + ' ET' : 'recently') : 'no report yet'}. Money file: ${mAsof || 'not loaded'}.` : '';
+  $('aLead').textContent = SRC || M ? `${all.length} events from the published feeds. Trades are on MFFU sim / eval accounts: not cash.${stamp}` : 'Loading the feeds…';
   $('aCount').textContent = `${shown.length} shown`;
   const feed = $('aFeed'); feed.textContent = '';
   const up = shown.filter((x) => x.status === 'upcoming').sort((a, b) => a.t - b.t), past = shown.filter((x) => x.status !== 'upcoming');

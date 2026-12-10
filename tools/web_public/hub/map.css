@@ -64,3 +64,10 @@ html.oly-off .mp-island, html.oly-off .mp-chip, html.oly-off .mp-front { transit
 }
 @keyframes olyVtOut { to { opacity: 0; transform: perspective(900px) translateZ(-90px) scale(.95); } }
 @keyframes olyVtIn { from { opacity: 0; transform: perspective(900px) translateZ(70px) scale(1.04); } }
+
+/* night-d-ops 2026-12-10: folded groups (details) so the page is short; summaries are 44 px taps */
+.mp-fold > summary, .mp-azfold > summary { display: flex; align-items: center; min-height: 44px; padding: 0 4px; cursor: pointer; color: var(--gold); font-weight: 600; font-size: .875rem; list-style: none; }
+.mp-fold > summary::-webkit-details-marker, .mp-azfold > summary::-webkit-details-marker { display: none; }
+.mp-fold > summary::before, .mp-azfold > summary::before { content: "+"; display: inline-block; width: 1.2em; }
+.mp-fold[open] > summary::before, .mp-azfold[open] > summary::before { content: "\2212"; }
+.mp-azfold > summary { font-size: 1.05rem; color: var(--text); }

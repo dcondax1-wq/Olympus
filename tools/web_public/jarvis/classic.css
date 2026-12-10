@@ -93,3 +93,7 @@ html:root[data-jlook="classic"] .tiles { background: rgba(22,13,42,.45); }
 html:root[data-jlook="classic"] .hbody { background: linear-gradient(180deg, rgba(22,13,42,.45) 0, rgba(12,7,26,.62) 220px); }
 html:root[data-jlook="classic"] .ptr { background: rgba(22,13,42,.70); }
 html:root[data-jlook="classic"] .ask input { background: rgba(12,7,26,.88); border-color: rgba(157,89,238,.30); }
+
+/* night-d-ops 2026-12-10: the greeting line was grey (#8a8499) on the pale court backdrop (contrast about 1.5:1): a dark pill behind the hero's text lines, lighter text */
+html:root[data-jlook="classic"] .hero :is(.hsub, .hero-h) { background: rgba(10, 7, 20, .78); border-radius: 10px; padding: 3px 10px; width: fit-content; max-width: 100%; color: #e6e0f3; }
+html:root[data-jlook="classic"] .hero .hsub { color: #cfc8e0; }

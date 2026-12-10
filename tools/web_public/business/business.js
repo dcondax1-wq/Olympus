@@ -242,6 +242,10 @@ function renderProp(p) {
   const built = Date.parse((home && home.built) || '');
   doc.homeHours = Number.isFinite(built) ? Math.max(0, (Date.now() - built) / 3600e3) : null;
   const accts = C.accountsFromHome(home);          // the published evals: the plan follows them live
+  try {   // as-of stamp (home.json built time, ET)
+    const el = $('asof'), n = doc.homeHours, u = n < 1.5 ? Math.max(1, Math.round(n * 60)) + ' min' : n < 48 ? Math.round(n) + ' h' : Math.round(n / 24) + ' days';
+    el.hidden = false; el.textContent = Number.isFinite(built) ? 'Account numbers as of ' + new Date(built).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ' ET (cloud copy, ' + u + ' old). A live PC report is newer.' : 'No accounts file: the numbers above are blank, not zero.';
+  } catch (_) { /* no stamp */ }
   doc.livePlan = accts.length ? C.planPayouts(accts, C.localDay(new Date())) : null;
   render(doc);
   READY = true; lift();

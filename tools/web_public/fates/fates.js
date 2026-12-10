@@ -153,7 +153,7 @@ function renderLive() {
   let txt;
   if (!odds) txt = `${state} · too few futures near this state: rebuild for the odds`;
   else if (odds.done) txt = `this eval is ${odds.done.toUpperCase()}`;
-  else if (odds.sync) txt = `${state} · odds above are for exactly this state`;
+  else if (odds.sync) txt = `${state} · the odds below are for exactly this state`;
   else txt = `${state} · <b>now ${C.fmtPct(odds.pass)} pass · ${C.fmtPct(odds.fail)} fail</b> (the ${odds.k} futures nearest today)`;
   el.className = 'live ' + fresh + (odds && !odds.sync && !odds.done ? ' moved' : '');
   el.innerHTML = `<i class="dot"></i><span><b class="tag-live">${fromFeed ? 'LIVE' : 'TODAY'}</b> ${txt}` +

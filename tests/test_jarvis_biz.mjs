@@ -33,6 +33,13 @@ const store = new Map();
 const storage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) };
 const files = { '../business/payday.json': 'business/payday.json', '../hub/steps.json': 'hub/steps.json', '../business/decisions.json': 'business/decisions.json',
   '../nq/news_week.json': 'nq/news_week.json', '../pythia/events.json': 'pythia/events.json', '../business/dash.json': 'business/dash.json', '../agency/expert/playbook.json': 'agency/expert/playbook.json' };
+/* the news calendar pinned to the test clock (Fri Nov 20): the published nq/news_week.json is rebuilt every week, so its rows roll past NOW
+   (night-d-intro 2026-12-10: "Next big one: CB Consumer Confidence" broke once the Nov 24 row left the live file) */
+const NEWS = { v: 1, src: 'test fixture, pinned to Fri Nov 20 2026', built: '2026-11-19', from: '2026-11-16', to: '2026-12-21', events: [
+  { date: '2026-11-18', time: '14:00', title: 'FOMC minutes (Oct meeting)', impact: 'high', country: 'USD' },
+  { date: '2026-11-24', time: '10:00', title: 'CB Consumer Confidence (Nov)', impact: 'high', country: 'USD' },
+  { date: '2026-11-25', time: '08:30', title: 'GDP Q3 second estimate', impact: 'high', country: 'USD' },
+  { date: '2026-12-04', time: '08:30', title: 'Non-Farm Payrolls (jobs report)', impact: 'high', country: 'USD' }] };
 let offline = false;
 const DECIDE = { v: 1, updated: '2026-11-20', items: [
   { id: 'q1', status: 'open', question: 'Funded 25K: ask for the full $1,000 payout?', recommend: 'no', recommend_why: 'Keep the $750 ping.', usd_month: -9 },
@@ -41,6 +48,7 @@ let decide = DECIDE;
 const fakeFetch = async (u) => {
   if (offline) throw new Error('offline');
   const k = String(u).split('?')[0];
+  if (k === '../nq/news_week.json') return { ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(NEWS)), text: async () => JSON.stringify(NEWS) };
   if (k === '../business/decisions.json') return { ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(decide)), text: async () => JSON.stringify(decide) };
   if (!files[k]) return { ok: false, status: 404, json: async () => null, text: async () => '' };
   const body = fs.readFileSync(path.join(WEB, files[k]), 'utf8');

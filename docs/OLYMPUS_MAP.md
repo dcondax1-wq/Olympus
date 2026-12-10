@@ -28,12 +28,12 @@ Data: apps only read published JSON (and bundled `fixture.json` / demo fallbacks
 
 | Group | Front page (the Home card) | Live apps | Pages inside | Its page |
 |---|---|---|---|---|
-| **Trading** | Bots right now (`nq/`) | 15 | 18 | `hub/arena.html?a=nq` |
+| **Trading** | Bots right now (`nq/`) | 15 | 19 | `hub/arena.html?a=nq` |
 | **Money** | All my businesses (`business/`) | 7 | 7 | `hub/arena.html?a=money` |
 | **Markets & Brain** | Market Brain (`nq/market.html`) | 5 | 8 | `hub/arena.html?a=markets` |
 | **Kalshi** | Kalshi bot (`kalshi/`) | 3 | 1 | `hub/arena.html?a=kalshi` |
 | **Jarvis** | Jarvis (`jarvis/`) | 4 | 0 | `hub/arena.html?a=jarvis` |
-| **Cities & Research** | Cities and Hellas (`cities/`) | 7 | 5 | `hub/arena.html?a=data` |
+| **Cities & Research** | Cities and Hellas (`cities/`) | 7 | 6 | `hub/arena.html?a=data` |
 | **Websites** | Website business (`agency/`) | 1 | 2 | `hub/arena.html?a=agency` |
 | **Settings & Help** | - | 10 | 9 | `hub/arena.html?a=else` |
 
@@ -96,6 +96,8 @@ Data: apps only read published JSON (and bundled `fixture.json` / demo fallbacks
 | Wall of Screens | Trading | `omega/wall.html` | Every live number on one wall, each with its age |
 | Hades stress lab | Trading | `omega/hades.html` | How tough are the bots: worse fills, late entries, missed trades |
 | Aegis risk | Trading | `omega/aegis.html` | Room to each max-loss floor, exposure, open trades |
+| The Audit | Trading | `aegis/audit.html` | Real checks of the bots: the Dec 9 autopsy, LIT baseline, regime, fleet exposure, strategy health |
+| Ops & Data | Cities & Research | `aegis/ops.html` | The PC right now (ARGUS), data archive coverage (CHRONOS), market state (ATHENA) |
 | Trade autopsy | Trading | `omega/autopsy.html` | Every finished real trade, opened up |
 | Mirror: live vs twin | Trading | `omega/mirror.html` | Real trades next to the backtest twin on the same days |
 | Midas vault | Money | `omega/midas.html` | Real money in separate boxes: paid, spent, net, open sim profit |

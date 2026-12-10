@@ -1,0 +1,66 @@
+{
+ "v": 1,
+ "lane": "litbase",
+ "title": "FIXTURE: LIT baseline",
+ "generated": "2026-12-10T03:00:00Z",
+ "status": "done",
+ "headline": "(fixture, not real) LIT is promising but cannot be called proven: 5m-only and 1m entries are not the same test.",
+ "verdict": "PROMISING BUT UNVALIDATED",
+ "cards": [
+  {
+   "label": "2026 Jan-Jun",
+   "value": "PF 0.00",
+   "note": "example",
+   "level": "info"
+  },
+  {
+   "label": "2021-25",
+   "value": "PF 0.00",
+   "note": "example",
+   "level": "warn"
+  }
+ ],
+ "tables": [
+  {
+   "title": "5-minute-only entries by period",
+   "columns": [
+    "Period",
+    "Trades",
+    "Trades/week",
+    "PF",
+    "Net $",
+    "Max DD $"
+   ],
+   "rows": [
+    [
+     "2021-25",
+     "0",
+     "0.0",
+     "0.00",
+     "$0",
+     "-$0"
+    ],
+    [
+     "2026 H1",
+     "0",
+     "0.0",
+     "0.00",
+     "$0",
+     "-$0"
+    ]
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "text": "Example: the entry delay costs most of the profit.",
+   "kind": "evidence"
+  }
+ ],
+ "next": [
+  "Example: re-run on every period with the same entry logic."
+ ],
+ "files": [
+  "research/aegis/litbase/REPORT.md"
+ ]
+}

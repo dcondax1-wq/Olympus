@@ -350,3 +350,17 @@ body[data-reduced] .flare, body[data-lite] .f-ring { display: none; }
   .tick.k-entry::before { left: 18px; top: 31px; }
   .tick::after { content: none; }
 }
+
+/* the trade's $ chip (night-d-intro 2026-12-10): numbers font, mint up / red down */
+.badge.usd { font: 700 14px/1 var(--num); font-variant-numeric: tabular-nums; color: var(--text); border-color: var(--line); }
+.badge.usd[data-sign='up'] { color: var(--green); border-color: rgba(119, 219, 137, .45); }
+.badge.usd[data-sign='dn'] { color: var(--red); border-color: rgba(239, 90, 90, .45); }
+
+/* OLYMPUS NIGHT (owner 2026-11-20): the night look maps --bg / --panel / --line / --text; these are Odeon's own AGORA accents it does
+   not (olive green, terracotta, tan violet / cyan, bronze gold), so the HUD reads black + violet with bright gold, mint and red */
+html[data-oly-theme="night"] { --green: #77db89; --red: #ef5a5a; --gold: #f1c14b; --violet: #9d59ee; --cyan: #c8c3d4; }
+html[data-oly-theme="night"] .badge { font-family: var(--ui); font-weight: 700; font-size: 12px; letter-spacing: .04em; }
+html[data-oly-theme="night"] .badge.usd { font: 700 14px/1 var(--num); letter-spacing: 0; }
+html[data-oly-theme="night"] .badge.demo, html[data-oly-theme="night"] .badge.src[data-src='real'] { border-color: rgba(241, 193, 75, .5); }
+html[data-oly-theme="night"] .badge.lite, html[data-oly-theme="night"] .badge.src[data-src='paper'], html[data-oly-theme="night"] .badge.src[data-src='pc'] { border-color: rgba(157, 89, 238, .5); }
+html[data-oly-theme="night"] .badge.hl { color: #fff; border-color: rgba(241, 193, 75, .7); background: rgba(241, 193, 75, .14); }

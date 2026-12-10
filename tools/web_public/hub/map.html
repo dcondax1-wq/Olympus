@@ -13,11 +13,11 @@
      (ARENAS = the 8 groups, the live apps, SPOTS = the pages inside them), so it never goes stale: a group is an island card (.m3-card, the FX
      layer gives it depth), every app and page inside is one tap; then every place A to Z with a search. Reads nothing else, stores nothing. -->
 <script src="../olympus/perf.js?v=p3"></script>
-<link rel="stylesheet" href="map.css?v=1">
+<link rel="stylesheet" href="map.css?v=2">
 <script src="../olympus/gate-catalog.js?v=nv20"></script>
 <script src="../olympus/a11y.js" defer></script>
 <script src="../olympus/gate-nav.js?v=g21" data-app="map-page" defer></script>
-<script src="map.js?v=1" defer></script>
+<script src="map.js?v=2" defer></script>
 </head>
 <body>
 <main id="app">
@@ -31,8 +31,8 @@
   <nav class="mp-jump" id="mpJump" aria-label="Jump to a group"></nav>
   <section id="mpIslands" class="mp-islands" aria-label="The groups"></section>
   <section class="mp-az" aria-labelledby="mpAzH">
-    <h2 id="mpAzH">Every app and page, A to Z</h2>
-    <div id="mpAz" class="mp-azlist"></div>
+    <details class="mp-azfold"><summary id="mpAzH">Every app and page, A to Z (tap to open)</summary>
+    <div id="mpAz" class="mp-azlist"></div></details>
   </section>
   <p class="mp-foot"><a href="arena.html?a=archive">Archive: old and retired apps (every old link still opens)</a></p>
 </main>
