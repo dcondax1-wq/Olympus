@@ -204,6 +204,10 @@ def already_bumped(repo, refs_of_file):
         m = re.search(r"""(["'])""" + re.escape(r.literal) + r"""\?v=([A-Za-z]*\d+)\1""", bt)
         if m and m.group(2) != r.tag:
             return True
+        # 2026-12-10: the base loaded it with NO tag ("x.js"): any tag now is a new URL, so phones fetch it fresh (was a loop:
+        # every --apply bumped renaissance/index.html's ren-live.js?v=dN again)
+        if not m and re.search(r"""(["'])""" + re.escape(r.literal) + r"""\1""", bt):
+            return True
     return False
 
 

@@ -36,8 +36,9 @@ def main() -> int:
     a = MV.money_view(25883.0, 24401.0, None, True, "Builder 25K ATLAS", first_at_min=True)
     check("a. first at the minimum: $250 at $1,350, $467 to go", (a["payout_ask"], a["payout_at"], a["payout_need"]) == (250.0, 1350.0, 467.0), a)
     b = MV.money_view(25883.0, 24401.0, None, True, "Builder 25K ATLAS")
-    check("a. default: the max request, $1,000 at $2,100 ($1,217 to go)", (b["payout_ask"], b["payout_at"], b["payout_need"])
-          == (1000.0, 2100.0, 1217.0), b)
+    # owner rule 2026-11-23: the FIRST payout is at MFFU's minimum by default ($250 at $1,350), then the max request ($1,000 at $2,100)
+    check("a. default: the minimum first ($250 at $1,350, $467 to go), then the max request $1,000 at $2,100",
+          (b["payout_ask"], b["payout_at"], b["payout_need"], b.get("then_ask"), b.get("then_at")) == (250.0, 1350.0, 467.0, 1000.0, 2100.0), b)
     c = MV.money_view(50500.0, None, 2000.0, True, "Builder 50K", first_at_min=True)
     check("a. a 50K first at the minimum: $500 at $2,600", (c["payout_ask"], c["payout_at"]) == (500.0, 2600.0), c)
 

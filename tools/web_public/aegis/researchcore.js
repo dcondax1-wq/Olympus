@@ -8,8 +8,10 @@ export const STATUSES = ['done', 'partial', 'insufficient_data'];
 export const KIND_WORDS = { evidence: 'Evidence', math: 'Math fact', hypothesis: 'Hypothesis', unverified: 'Unverified' };
 export const STATUS_WORDS = { done: 'Done', partial: 'Partial', insufficient_data: 'Not enough data' };
 export const LANES = [
+  { id: 'summary', name: 'Night summary' },
   { id: 'autopsy', name: 'Dec 9 autopsy' }, { id: 'litbase', name: 'LIT baseline' }, { id: 'regime', name: 'LIT regime' },
   { id: 'fleet', name: 'Fleet exposure' }, { id: 'health', name: 'Strategy health' },
+  { id: 'livegap', name: 'Live vs backtest' }, { id: 'brainacc', name: 'Brain accuracy' },
 ];
 export const dataUrl = (lane, fixture) => `./data/${lane}${fixture ? '.fixture' : ''}.json`;
 export const laneOk = (id) => /^[a-z_]{2,24}$/.test(String(id || ''));

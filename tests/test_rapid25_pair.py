@@ -241,7 +241,7 @@ def part_f():
     check("f. 5 numbered steps", steps[:5] == ["1", "2", "3", "4", "5"], steps)
     check("f. no account id in the guide", not re.search(r"[A-Za-z]{3,}\d{6,}", t))
     check("f. names the add page, the phrase and the 3rd-Rapid limit", "/add-account/" in t and "I ACCEPT LIVE RISK" in t
-          and "2 Rapids" in t)
+          and ("2 Rapids" in t or "3 Rapids" in t))   # find-money-rapid3 2026-12-02: up to 3
 
 
 def main() -> int:

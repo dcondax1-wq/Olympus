@@ -319,6 +319,22 @@ class BumpVersions(unittest.TestCase):
             shutil.rmtree(root, ignore_errors=True)
 
     # ---- m. the Gate's script array
+    def test_n_untagged_at_the_base_then_tagged_is_bumped_once(self):
+        # 2026-12-10: the base loaded ren.js with no tag; the branch changed ren.js and added ?v=d1 = a new URL, already fresh
+        root = make_site({"tools/web_public/ren/index.html": '<script type="module" src="ren.js"></script>\n', "tools/web_public/ren/ren.js": "//r\n"})
+        try:
+            write(root, "tools/web_public/ren/index.html", '<script type="module" src="ren.js?v=d1"></script>\n')
+            write(root, "tools/web_public/ren/ren.js", "//r2\n")
+            ch = ["tools/web_public/ren/ren.js", "tools/web_public/ren/index.html"]
+            code, out = run(root, "--apply", changed=ch)                                    # the root worker moves (a page changed) ...
+            self.assertIn("ren.js: already bumped", out)
+            code, out = run(root, "--check", changed=ch)
+            self.assertEqual(code, 0, out)
+            run(root, "--apply", changed=ch)
+            self.assertIn("ren.js?v=d1", read(root, "tools/web_public/ren/index.html"))     # ... but the tag stays d1 (was d2, d3, ... every run)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
     def test_m_gate_script_array_tags(self):
         root = make_site({"tools/web_public/gate/index.html": "<script>var b = '../';\n['olympus/themes.js?v=o10', 'gate/gate.js?v=g9'].forEach(function (src) {});\n"
                                                               "k.href = b + 'gate/gate.css?v=g11';</script>\n",

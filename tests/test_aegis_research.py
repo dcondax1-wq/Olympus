@@ -19,7 +19,7 @@ from tests import agora_kit as AK  # noqa: E402
 
 check = AK.check
 D = os.path.join(AK.WEB, "aegis")
-LANES = ("autopsy", "litbase", "regime", "fleet", "health", "coverage", "market_state")
+LANES = ("summary", "autopsy", "litbase", "regime", "fleet", "health", "livegap", "brainacc", "coverage", "market_state")
 
 
 def test_static():
@@ -132,7 +132,7 @@ def test_page():
             ctx, p, errs, seen, off = AK.page(br, origin)
             go(p, origin, "audit.html", "?fixture=1", "AUDIT")
             names = p.evaluate("() => [...document.querySelectorAll('#lanes button')].map((b) => b.dataset.lane)")
-            check("c. The Audit (fixture): five lane buttons, each with a verdict chip", names == ["autopsy", "litbase", "regime", "fleet", "health"] and p.evaluate("() => [...document.querySelectorAll('#lanes button')].every((b) => b.querySelector('.rs-chip'))"), names)
+            check("c. The Audit (fixture): eight lane buttons (night summary first), each with a verdict chip", names == ["summary", "autopsy", "litbase", "regime", "fleet", "health", "livegap", "brainacc"] and p.evaluate("() => [...document.querySelectorAll('#lanes button')].every((b) => b.querySelector('.rs-chip'))"), names)
             for lane in names:
                 p.evaluate("(l) => window.AUDIT.show(l)", lane)
                 p.wait_for_timeout(80)

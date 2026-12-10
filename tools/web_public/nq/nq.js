@@ -219,7 +219,7 @@ function loadTour() {
   let seen = false; try { seen = !!localStorage.getItem('nq.tour'); } catch (_) { seen = false; }
   const force = /[?&]tour=1\b/.test(location.search);
   if ((seen || navigator.webdriver) && !force) return;   // an automated browser (the test suites) is not the owner: ?tour=1 only
-  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => { const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./tour.js?v=2', import.meta.url).href; document.head.appendChild(t); }, { timeout: 4000 });
+  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => { const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./tour.js?v=3', import.meta.url).href; document.head.appendChild(t); }, { timeout: 4000 });
 }
 function toolsInit() {
   const b = $('hxBrief'), s = $('hxSun');

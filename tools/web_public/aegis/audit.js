@@ -1,4 +1,4 @@
-// The Audit (ES module): shows the five lane files aegis/data/{autopsy,litbase,regime,fleet,health}.json through the generic renderer (research.js).
+// The Audit (ES module): shows the eight lane files aegis/data/{summary,autopsy,litbase,regime,fleet,health,livegap,brainacc}.json through the generic renderer (research.js).
 // ?fixture=1 reads <lane>.fixture.json instead (labelled FIXTURE). Missing file = a calm "not run yet" card. window.AUDIT is the test hook.
 import * as R from './researchcore.js';
 import { loadLane, renderLane, chip } from './research.js';
