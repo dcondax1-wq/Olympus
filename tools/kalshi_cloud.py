@@ -17,7 +17,8 @@ Real money still needs the owner's key + phrase on the PC (engine/kalshi_live, t
 
   python -X utf8 tools/kalshi_cloud.py --run am|pm [--commit] [--dry-run]   one half day (safe to start early, safe to run twice)
   python -X utf8 tools/kalshi_cloud.py --status                              plain summary
-  python -X utf8 tools/kalshi_cloud.py --commit [--dry-run]                  commit ONLY the ledger + site file onto pc and push
+  python -X utf8 tools/kalshi_cloud.py --commit [--dry-run] [--no-pages]     commit ONLY the ledger + site file onto pc and push,
+                                                                            then put the site file on the live site (kalshi/cloud_paper.json)
 Ledger (append-only rows): research/kalshi_cloud/ledger.json. Site file: tools/web_public/kalshi/cloud_paper.json.
 Tests: python -X utf8 -m tests.test_kalshi_cloud
 """
@@ -28,6 +29,7 @@ import datetime as dt
 import json
 import math
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -48,6 +50,8 @@ STATE_DIR = os.path.join(ROOT, "research", "kalshi_cloud")     # leg_limits look
 API = KL.API_BASE                                              # https://api.elections.kalshi.com/trade-api/v2 (public reads)
 REPO_URL = "https://github.com/dcondax1-wq/Olympus.git"
 BRANCH = "pc"
+PAGES_URL = "https://github.com/dcondax1-wq/dcondax1-wq.github.io.git"   # the live site (the Kalshi page reads only its own copy)
+PAGES_REL = "kalshi/cloud_paper.json"
 UA = "olympus-kalshi-cloud-paper/1"
 HALVES = {"am": (0, 12), "pm": (12, 24)}
 MAX_WAIT_S = 3 * 3600          # a run started more than 3 h before its first window does not wait (start it nearer the time)
@@ -571,12 +575,54 @@ def run_lock(half):
     return fh
 
 
+def pages_push(site=SITE, say=print, run=subprocess.run, url=PAGES_URL) -> bool:
+    """Put the site file on the live site too (kalshi/cloud_paper.json ONLY), so the Kalshi page's cloud card shows today's rows
+    without waiting for a full site publish. A sparse, blob-less shallow clone in a temp folder (the site repo is ~160 MB), commit only
+    that path, push; a refused push: pull --rebase, push once more. Never raises: a failure is one line, pc already has the rows."""
+    if not os.path.exists(site):
+        say(f"site copy: no {os.path.relpath(site, ROOT)} here, nothing to put on the site")
+        return False
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            def g(*a):
+                return run(["git", "-C", d] + list(a), capture_output=True, text=True)
+            c = run(["git", "clone", "-q", "--depth", "1", "--filter=blob:none", "--sparse", url, d], capture_output=True, text=True)
+            if c.returncode != 0:
+                say(f"site copy: clone failed ({(c.stderr or '').strip()[:120]}); the Kalshi page catches up at the next site publish")
+                return False
+            g("sparse-checkout", "set", "--no-cone", PAGES_REL)
+            dst = os.path.join(d, PAGES_REL)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copyfile(site, dst)
+            g("add", "--", PAGES_REL)
+            if not (g("diff", "--cached", "--name-only", "--", PAGES_REL).stdout or "").strip():
+                say("site copy: unchanged, nothing to push")
+                return True
+            who = [] if (g("config", "user.email").stdout or "").strip() else \
+                ["-c", "user.name=Olympus cloud paper", "-c", "user.email=noreply@anthropic.com"]
+            if run(["git", "-C", d] + who + ["commit", "-q", "-m", f"kalshi cloud paper: {PAGES_REL}", "--", PAGES_REL],
+                   capture_output=True, text=True).returncode != 0:
+                say("site copy: commit failed")
+                return False
+            for attempt in (1, 2):
+                if g("push", "-q", "origin", "HEAD").returncode == 0:
+                    say(f"site copy: pushed {PAGES_REL} to the live site")
+                    return True
+                g("pull", "--rebase", "-q")
+            say("site copy: push refused twice; the Kalshi page catches up at the next site publish")
+            return False
+    except Exception as e:  # noqa: BLE001 - the site copy is a convenience; pc already has the rows
+        say(f"site copy failed ({e.__class__.__name__}: {str(e)[:80]})")
+        return False
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Kalshi K8 clock bets in PAPER from the cloud (public data, never an order)")
     ap.add_argument("--run", choices=sorted(HALVES), help="run today's am or pm windows (sleeps until each opens + 20 s)")
     ap.add_argument("--status", action="store_true", help="plain summary")
     ap.add_argument("--commit", action="store_true", help="commit + push ONLY the ledger and the site file onto pc")
     ap.add_argument("--dry-run", action="store_true", help="with --commit: show the commit, do not make or push it")
+    ap.add_argument("--no-pages", action="store_true", help="with --commit: do not also put cloud_paper.json on the live site")
     a = ap.parse_args(argv)
     if not (a.run or a.status or a.commit):
         ap.print_help()
@@ -594,7 +640,10 @@ def main(argv=None) -> int:
         for line in status_lines(load(), cfg, time.time()):
             print(line)
     if a.commit:
-        return 0 if commit(dry=a.dry_run) else 1
+        ok = commit(dry=a.dry_run)
+        if ok and not a.dry_run and not a.no_pages:
+            pages_push()                                   # the live Kalshi page's copy; its failure never fails the run
+        return 0 if ok else 1
     return 0
 
 

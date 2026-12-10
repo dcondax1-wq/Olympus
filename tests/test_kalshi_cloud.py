@@ -468,6 +468,54 @@ def part_files(tmp):
                 pass
 
 
+def part_pages(tmp):
+    """j. the live site's copy: only kalshi/cloud_paper.json, a refused push retried once, a failed clone never raises."""
+    site = os.path.join(tmp, "site_copy.json")
+    with open(site, "w", encoding="utf-8") as f:
+        f.write('{"v": 1, "rows": []}')
+    calls = []
+
+    class P:
+        def __init__(self, rc=0, out=""):
+            self.returncode, self.stdout, self.stderr = rc, out, ""
+
+    def fake(refuse=0, clone_rc=0, changed=True):
+        pushes = []
+
+        def run(cmd, **kw):
+            calls.append(cmd)
+            if cmd[1] == "clone":
+                os.makedirs(cmd[-1], exist_ok=True)
+                return P(clone_rc)
+            a = cmd[3:]
+            if a[:1] == ["diff"]:
+                return P(0, K.PAGES_REL + "\n" if changed else "")
+            if a[:1] == ["push"]:
+                pushes.append(1)
+                return P(1 if len(pushes) <= refuse else 0)
+            return P(0, "")
+        return run
+    said = []
+    ok = K.pages_push(site, say=said.append, run=fake())
+    adds = [c for c in calls if c[3:4] == ["add"]]
+    commits = [c for c in calls if "commit" in c]
+    check("j1. --commit also puts ONLY kalshi/cloud_paper.json on the live site (sparse clone of the site repo, add/commit that path, push)",
+          ok and calls[0][1] == "clone" and K.PAGES_URL in calls[0] and "--sparse" in calls[0]
+          and adds == [adds[0]] and adds[0][-1] == K.PAGES_REL and commits and commits[0][-1] == K.PAGES_REL, (calls, said))
+    calls.clear()
+    ok = K.pages_push(site, say=said.append, run=fake(refuse=1))
+    check("j2. a refused site push: pull --rebase, pushed once more", ok and sum(1 for c in calls if c[3:4] == ["push"]) == 2
+          and any(c[3:5] == ["pull", "--rebase"] for c in calls), calls)
+    calls.clear()
+    said = []
+    ok = K.pages_push(site, say=said.append, run=fake(clone_rc=128))
+    check("j3. no access to the site repo: one plain line, False, nothing pushed, never raises",
+          ok is False and not [c for c in calls if c[3:4] == ["push"]] and "clone failed" in said[-1], said)
+    calls.clear()
+    ok = K.pages_push(site, say=said.append, run=fake(changed=False))
+    check("j4. the site already has these rows: no commit, no push", ok and not [c for c in calls if "commit" in c or c[3:4] == ["push"]], calls)
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix="kalshicloud-")
     try:
@@ -480,6 +528,7 @@ def main():
         part_runs(tmp)
         part_safety(tmp)
         part_files(tmp)
+        part_pages(tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
         shutil.rmtree(NOADAPT, ignore_errors=True)
