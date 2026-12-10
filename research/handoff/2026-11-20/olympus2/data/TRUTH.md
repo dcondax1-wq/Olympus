@@ -1,4 +1,4 @@
-# Truth check (2026-12-10 20:31 UTC)
+# Truth check (2026-12-10 23:31 UTC)
 
 Read only (tools/truth_check.py). TRUTH = the PC's own 15-minute report; every other number is checked against it.
 
@@ -13,13 +13,12 @@ Read only (tools/truth_check.py). TRUTH = the PC's own 15-minute report; every o
 | Rapid EOD 25K #2 | $24,892 | - | - | - | - | - | 1 min |
 | Rapid EOD 50K #3 | $50,000 | - | - | - | - | - | 1 min |
 
-## Problems (3)
+## Problems (2)
 
 | level | where | what | shown | should be |
 |---|---|---|---|---|
-| warn | home.json | 6.8 h old (allowed 6.0 h) |  |  |
-| warn | edge.json | 2.8 days old (allowed 30.0 h) |  |  |
-| warn | trading/trades.json | 5.9 days old (allowed 3.0 days) |  |  |
+| warn | edge.json | 2.9 days old (allowed 30.0 h) |  |  |
+| warn | trading/trades.json | 6.0 days old (allowed 3.0 days) |  |  |
 
 ## Notes (6)
 
