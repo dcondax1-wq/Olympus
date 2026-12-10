@@ -134,6 +134,22 @@ export function model(raw, nowS) {
   out.nt = ntRows.length ? { today: ntRows.reduce((a, r) => a + num(r[5]), 0), open: ntRows.reduce((a, r) => a + (num(r[3]) || 0), 0), n: ntRows.length, t: ntT } : null;
   const lit = out.accounts.find((a) => a.id === 'lit'), atl = out.accounts.find((a) => a.id === 'atlas');
   out.lit = lit || null; out.atlas = atl || null;
+  /* the two bots' own cards (Trading's two words, twowords.js, day-trading2w): what each waits for, trades today, its entry window, an open
+     position, on / armed (the PC's "ar"). The live report's own card first (the site's cloud copy can carry an old 'waiting' line); with a
+     live report but no card, LIT's line is the PC's model state from that same report, never an older copy. */
+  const lb = obj(obj(lite).board), hb = obj(h.board), arB = obj(obj(lite).ar);
+  const cardOf = (k) => {
+    const c = isObj(lb[k]) ? lb[k] : lite ? {} : obj(hb[k]), w = obj(c.window), p = isObj(c.position) && Object.keys(c.position).length ? c.position : null;
+    const ar = Array.isArray(arB[k]) ? arB[k] : null;
+    return { has: Object.keys(c).length > 0, waiting: String(c.waiting || (k === 'lit' ? lp.model_state || obj(lite).model_state || (lite ? '' : pc.model_state) || '' : '')).slice(0, 240),
+      tradesToday: num(c.trades_today), maxDay: num(c.max_day), window: isObj(c.window) ? { open: !!w.open, text: String(w.text || '').slice(0, 80) } : null,
+      position: p ? { side: String(p.side || '').toLowerCase(), qty: num(p.qty), entryT: num(p.entry_t) } : null,
+      on: ar ? !!ar[0] : c.off === true ? false : null, armed: ar ? !!(ar[0] && ar[1]) : null, paused: !!c.paused };
+  };
+  out.cards = { lit: cardOf('lit'), atlas: cardOf('atlas') };
+  if (!out.cards.lit.position && position && position !== false) out.cards.lit.position = { side: '', qty: null, entryT: null };   // the PC's own flag (LIT's live loop)
+  /* every real account's newest trades (the PC's ext "at" block: [entry_t, exit_t, dir, qty, entry, stop, target, kind, usd, r]); null = not in the report */
+  out.at = isObj(obj(lite).at) ? arr(lite.at.a).filter(isObj).map((a) => ({ id: String(a.id || ''), tr: arr(a.tr).filter(Array.isArray) })) : null;
   /* money: the four buckets, never added together */
   const M = obj(R.money), ok = (b) => obj(b).state === 'ok';
   out.money = { has: !!M.kind, paid: ok(M.realized) ? num(M.realized.total) : null, spent: ok(M.spent) ? num(M.spent.total) : null,

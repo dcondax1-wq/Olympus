@@ -129,6 +129,8 @@ AREAS["money"].append("ascend_home")   # the same suite: the money buckets never
 AREAS["olympus"].append("ascend_bots") # day-ascend-bots 2026-12-09: PROJECT ASCEND 3.7 Bots HQ + 3.8 MFFU center (renaissance/bots.html, mffu.html, hqcore.js)
 AREAS["trading"].append("ascend_bots") # the same suite: live trades only, no slot id in trading/trades.json (tools/live_trades + trading_export)
 AREAS["fleet"].append("ascend_bots")   # the same suite: MFFU rules = mffu_rules.json, payout checks, keep-alive clocks
+AREAS["olympus"].append("ren_trading") # day-trading2w 2026-12-10: Trading "Two bots, two words" (renaissance/trading.html + twowords.js/css, ren-live.js model.cards)
+AREAS["trading"].append("ren_trading") # the same suite: the five words from the PC's live report, $ lines, yesterday from the "at" block
 AREAS["fleet"].append("aegis_reserve")   # night-aegis-fleet 2026-12-10: AEGIS risk-reservation check (research only, not wired)
 AREAS["nq"].append("hub_news")          # brain-news 2026-12-02: news reaction hub (tools/hubs/build_news.py + grade_news.py -> nq/hubs/news.json); its own line
 AREAS["pc"].append("chronos")          # night-chronos 2026-12-10: the archive (tools/chronos.py, engine/chronos_hook.py, LE_HistoryGuard.cs)

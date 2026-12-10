@@ -1,105 +1,77 @@
 <!doctype html>
-<html data-ag-nonav lang="en">
+<html data-ag-nonav lang="en" data-ren-early class="tw">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#090812">
+<meta name="theme-color" content="#1a1b1e">
+<meta name="color-scheme" content="dark">
 <title>NQ Trading</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="galaxy.css">
+<link rel="stylesheet" href="twowords.css?v=1">
 </head>
-<body class="t-galaxy">
-<main class="page wide">
-  <header class="gx-hero span">
-    <div class="gx-top">
-      <a class="back" href="home.html"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>Olympus</a>
-      <span class="fresh" id="fresh"><i></i><span id="freshT">Checking the PC…</span></span>
-    </div>
-    <div class="quote rise">
-      <div class="sym"><span class="sess" id="sess">—</span>NQ · Nasdaq-100 futures</div>
-      <div class="row" style="align-items:baseline;gap:12px;flex-wrap:wrap">
-        <span class="px tnum" id="px">—</span>
-        <span class="chg" id="chg"></span>
-      </div>
-    </div>
-    <nav class="subnav" aria-label="Trading sections" style="margin-top:8px">
-      <a href="trading.html" aria-current="page">Overview</a><a href="bots.html">Bots HQ</a><a href="mffu.html">MFFU center</a><a href="../nq/">Bots live</a><a href="../nq/index.html#chartCard">Full chart</a><a href="../nq/market.html">Markets</a><a href="../nq/payouts.html">Payouts</a><a href="../nq/orderflow.html">Order Flow</a><a href="../journal/">Journal</a><a href="../oracle/">Research</a><a href="../nq/brains.html">Bot brains</a>
-    </nav>
-  </header>
+<!-- Trading "Two bots, two words" (day-trading2w 2026-12-10, the owner's pick: "I like two bots two words").
+     First screen (twowords.js): one word per bot from the PC's live report (Wait, Watch, Ready, In, Done), one plain sentence why, the account's $
+     (Zlarior's 50K eval: to pass + room; ATLAS sim-funded, counted from zero: profit, to the first payout, room), the mountain as the horizon between the two,
+     then today / yesterday / bots armed. Below "Show me everything": every other trading door + the other accounts.
+     Every number comes from the live model in ren-live.js (the same one Home uses); a part with no data shows "—" and an old or missing
+     report says so. Nothing here trades, arms or sizes. -->
+<body>
+<main class="tw-page">
+  <h1 class="sr-only">Trading: two bots, two words</h1>
 
-  <!-- left -->
-  <div class="stack" style="gap:24px">
-    <section class="card chartcard rise" aria-labelledby="ch">
-      <div class="between" style="padding:2px 4px 8px">
-        <h2 class="t-h2" id="ch">NQ chart</h2>
-        <div class="tf" role="group" aria-label="Timeframe">
-          <button type="button" data-tf="5" aria-pressed="false">5m</button>
-          <button type="button" data-tf="15" aria-pressed="true">15m</button>
-          <button type="button" data-tf="60" aria-pressed="false">1H</button>
-        </div>
-      </div>
-      <svg class="candles" id="cv" role="img" aria-label="NQ candlestick chart from real futures bars"></svg>
-    </section>
-
-    <div class="kpis rise">
-      <div class="card"><span class="t-cap muted">Today, all accounts</span><b class="tnum" data-live="today" data-tone="today">—</b></div>
-      <div class="card"><span class="t-cap muted">Open P&amp;L</span><b class="tnum" id="kOpen">—</b></div>
-      <div class="card"><span class="t-cap muted">Positions</span><b id="kPos">—</b></div>
+  <div class="tw-sky">
+    <div class="tw-in">
+      <header class="tw-hd"><span id="twPx">NQ —</span><span id="twClock"></span></header>
+      <section class="tw-bot is-loading" data-tw="lit" data-step="1" aria-labelledby="twLitH">
+        <a class="tw-why" href="bots.html">
+          <span class="tw-meta"><span><span id="twLitName" data-bot-name>Zlarior</span> · 50K eval</span><span class="tw-step">1 of 5</span></span>
+          <h2 class="tw-word" id="twLitH">Wait.</h2>
+          <p class="tw-line">Checking the PC report…</p>
+        </a>
+        <a class="tw-money" href="mffu.html" aria-label="Loading. Open the MFFU center."><b class="tnum">—</b><span class="k">&nbsp;to pass</span><span class="dot"> · </span><b class="tnum">—</b><span class="k">&nbsp;room</span></a>
+      </section>
     </div>
-
-    <section class="stack rise" aria-labelledby="bh">
-      <div class="sechead"><h2 class="t-h2" id="bh">Bots</h2><a href="bots.html">Bots HQ: why each bot trades or waits</a></div>
-      <div class="card pad bot">
-        <div class="head">
-          <span class="orb" aria-hidden="true"></span>
-          <div class="stack" style="gap:2px;min-width:0">
-            <span class="nm"><span data-bot-name>Zlarior</span><button class="rename" id="rename" aria-label="Rename this bot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button></span>
-            <span class="t-cap muted">LIT · liquidity sweeps · 50K + 25K evals</span>
-          </div>
-          <span class="state" data-bot-state="lit"><i></i><span>—</span></span>
-        </div>
-        <div class="facts" data-bot-facts="lit">
-          <div><span>Today</span><b>—</b></div>
-          <div><span>To pass</span><b>—</b></div>
-          <div><span>Last trade</span><b>—</b></div>
-        </div>
-      </div>
-      <div class="card pad bot">
-        <div class="head">
-          <span class="orb b2" aria-hidden="true"></span>
-          <div class="stack" style="gap:2px;min-width:0">
-            <span class="nm">ATLAS</span>
-            <span class="t-cap muted">Second strategy · sim-funded 25K</span>
-          </div>
-          <span class="state" data-bot-state="atlas"><i></i><span>—</span></span>
-        </div>
-        <div class="facts" data-bot-facts="atlas">
-          <div><span>Today</span><b>—</b></div>
-          <div><span>Trade by</span><b>—</b></div>
-          <div><span>Last trade</span><b>—</b></div>
-        </div>
-      </div>
-    </section>
   </div>
 
-  <!-- right -->
-  <div class="stack" style="gap:24px">
-    <section class="stack rise" aria-labelledby="ah">
-      <div class="sechead"><h2 class="t-h2" id="ah">Accounts</h2><a href="mffu.html">MFFU center</a></div>
-      <div class="card" id="rnAccounts"><p class="empty t-small muted">Loading accounts…</p></div>
+  <div class="tw-horizon" aria-hidden="true"><img src="assets/olympus-peak-wide.jpg" alt="" width="1600" height="1000" decoding="async"></div>
+
+  <div class="tw-in">
+    <section class="tw-bot tw-low is-loading" data-tw="atlas" data-step="1" aria-labelledby="twAtlasH">
+      <a class="tw-why" href="bots.html">
+        <span class="tw-meta"><span>ATLAS · funded 25K</span><span class="tw-step">1 of 5</span></span>
+        <h2 class="tw-word" id="twAtlasH">Wait.</h2>
+        <p class="tw-line">Checking the PC report…</p>
+      </a>
+      <a class="tw-money" href="mffu.html" aria-label="Loading. Open the MFFU center."><b class="tnum">—</b><span class="k">&nbsp;profit</span><span class="dot"> · </span><b class="tnum">—</b><span class="k">&nbsp;to payout</span><span class="dot"> · </span><b class="tnum">—</b><span class="k">&nbsp;room</span></a>
     </section>
 
-    <section class="stack rise" aria-labelledby="eh">
-      <div class="sechead"><h2 class="t-h2" id="eh">This week</h2><span class="t-cap muted">Eastern time · high-impact + yours</span></div>
-      <div class="card" id="rnEvents"><p class="empty t-small muted">Loading the calendar…</p></div>
-    </section>
+    <dl class="tw-foot">
+      <div><dt>Today</dt><dd id="twToday">—</dd></div>
+      <div><dt id="twYdayK">Yesterday</dt><dd id="twYday">—</dd></div>
+      <div><dt>Bots</dt><dd id="twBots" data-lvl="wait">—</dd></div>
+    </dl>
+    <div class="tw-go"><a href="#more">Show me everything ›</a><span id="twAge">Checking the PC report…</span></div>
 
-    <section class="stack rise" aria-labelledby="th">
-      <div class="sechead"><h2 class="t-h2" id="th">Recent trades</h2><a href="../journal/">Journal</a></div>
-      <div class="card" id="rnTrades" data-row="tr"><p class="empty t-small muted">Loading trades…</p></div>
+    <section class="tw-more" id="more" aria-labelledby="moreH">
+      <h2 class="tw-h" id="moreH">Everything</h2>
+      <nav class="tw-list" aria-label="Trading pages">
+        <a href="bots.html"><span><b>Bots HQ</b><small>Why each bot trades or waits, in full</small></span></a>
+        <a href="../nq/"><span><b>Bots live</b><small>Both bots right now, with the age of the report</small></span></a>
+        <a href="../nq/brains.html"><span><b>Bot brains</b><small>Every rule each bot checks, with the number it saw</small></span></a>
+        <a href="../nq/index.html#chartCard"><span><b>NQ chart</b><small>The live futures chart from your PC</small></span></a>
+        <a href="../nq/market.html"><span><b>Market brain</b><small>What to expect in NQ today: bias, range, news</small></span></a>
+        <a href="../nq/orderflow.html"><span><b>Order flow</b><small>Key levels and the order-flow paper bot</small></span></a>
+        <a href="mffu.html"><span><b>MFFU center</b><small>Every account, its rules and its payouts</small></span></a>
+        <a href="../nq/payouts.html"><span><b>Payouts</b><small>Each funded account: the payout line and the earliest day</small></span></a>
+        <a href="../journal/"><span><b>Journal</b><small>Rate each trade in 10 seconds</small></span></a>
+        <a href="../oracle/"><span><b>Oracle</b><small>NQ in 3D: the levels, the sweeps, the stage</small></span></a>
+      </nav>
+      <h2 class="tw-h" id="othH">Other accounts</h2>
+      <div class="tw-accs" id="twOthers" aria-labelledby="othH"><p class="tw-msg">Waiting for the PC report…</p></div>
+      <p class="tw-note">MFFU sim and eval accounts: their $ are not cash. ATLAS counts from $0, like MFFU shows it.</p>
     </section>
   </div>
 </main>
@@ -114,65 +86,7 @@
   </ul>
 </nav>
 <script src="names.js"></script>
-<script src="nq-snapshot.js"></script>
-<script src="chart.js"></script>
 <script type="module" src="ren-live.js"></script>
-<script>
-(function () {
-  var tf = 15, svg = document.getElementById("cv"), M = null;
-  function $(id) { return document.getElementById(id); }
-  function agg(bars, mins) {   /* 5-minute candles -> mins-minute candles (bucketed on the clock) */
-    if (mins <= 5) return bars.slice();
-    var out = [], step = mins * 60, cur = null;
-    bars.forEach(function (b) { var k = Math.floor(b[0] / step) * step;
-      if (!cur || cur[0] !== k) { cur = [k, b[1], b[2], b[3], b[4]]; out.push(cur); } else { cur[2] = Math.max(cur[2], b[2]); cur[3] = Math.min(cur[3], b[3]); cur[4] = b[4]; } });
-    return out;
-  }
-  function session() {
-    var p = {}; try { new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hourCycle: "h23", weekday: "short", hour: "2-digit", minute: "2-digit" }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; }); } catch (e) { return "—"; }
-    var m = (+p.hour % 24) * 60 + +p.minute, wd = p.weekday;
-    if (wd === "Sat" || (wd === "Sun" && m < 1080) || (wd === "Fri" && m >= 1020) || (m >= 1020 && m < 1080)) return "Closed";
-    return m >= 1080 || m < 180 ? "Asia" : m < 570 ? "London" : "New York";
-  }
-  function draw() {
-    var live = M && M.nq.bars.length > 3, bars = live ? agg(M.nq.bars, tf) : NQ_SNAPSHOT[tf === 60 ? "1h" : "15m"];
-    RenChart.candles(svg, bars.slice(-64), { intraday: true, text: "#8F88A6", grid: "rgba(149,117,234,.09)", accent: "#9575EA", accentInk: "#0B0916" });
-  }
-  function fmtPx(v) { return v == null ? "—" : v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-  addEventListener("ren:data", function (e) {
-    M = e.detail; var R = window.REN, nq = M.nq, b = nq.bars;
-    $("px").textContent = fmtPx(nq.price);
-    var c = $("chg");
-    if (b.length > 1 && nq.price != null) { var o = b[0][1], ch = nq.price - o, et0 = R.et(b[0][0]);
-      c.textContent = (ch >= 0 ? "+" : "−") + fmtPx(Math.abs(ch)) + " (" + (ch >= 0 ? "+" : "−") + Math.abs(ch / o * 100).toFixed(2) + "%) since " + et0.hm + " ET"; c.className = "chg " + (ch >= 0 ? "pos" : "neg"); }
-    else { c.textContent = ""; }
-    var lastHm = nq.lastT ? R.et(nq.lastT).hm + " ET" : "";
-    $("freshT").textContent = nq.live ? "Live bars from your PC · " + lastHm : "No live bars · cloud copy Thu Dec 3";
-    $("fresh").classList.toggle("ok", !!nq.live && M.pc.state !== "down");
-    $("sess").textContent = session();
-    var open = M.trades.filter(function (t) { return t.open; });
-    $("kOpen").textContent = open.length ? R.usd(open.reduce(function (a, t) { return a + (t.usd || 0); }, 0), true) : "$0";
-    $("kPos").textContent = M.pc.state === "down" ? "Unknown" : open.length ? open.length + " open" : "Flat";
-    var label = { down: "Down", flat: "Flat · scanning", trade: "In a trade", none: "No report" }[M.pc.state] || "—";
-    document.querySelectorAll("[data-bot-state]").forEach(function (s) { s.lastElementChild.textContent = label; s.className = "state st-" + M.pc.state; });
-    var wk = M.now - 7 * 86400;
-    ["lit", "atlas"].forEach(function (k) {
-      var f = document.querySelector('[data-bot-facts="' + k + '"]'); if (!f) return;
-      var acc = M[k], tr = M.trades.filter(function (t) { return (k === "lit" ? t.bot === "lit" : t.who === "ATLAS"); }), last = tr[0];
-      var b2 = f.querySelectorAll("b");
-      b2[0].textContent = acc && acc.today != null ? R.usd(acc.today, true) : "—";
-      if (k === "lit") b2[1].textContent = acc && acc.toGo != null ? R.usd0(acc.toGo) + "" : "—";
-      else b2[1].textContent = M.k7 ? R.et(Date.parse(M.k7.hard + "T17:00:00Z") / 1000).wd + " " + R.et(Date.parse(M.k7.hard + "T17:00:00Z") / 1000).md : "—";
-      b2[2].textContent = last ? (last.open ? "open now" : R.usd(last.usd, true)) : "none yet"; b2[2].className = last ? last.tone : "";
-    });
-    draw();
-  });
-  document.querySelectorAll(".tf button").forEach(function (b) {
-    b.addEventListener("click", function () { tf = +b.dataset.tf; document.querySelectorAll(".tf button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); draw(); });
-  });
-  draw(); addEventListener("resize", draw);
-  $("rename").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("bot"); });
-})();
-</script>
+<script type="module" src="twowords.js?v=1"></script>
 </body>
 </html>
