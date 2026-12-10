@@ -833,6 +833,8 @@ AREAS["olympus"].append("art_pages")       # day-art 2026-12-07: painted Home, H
 AREAS.setdefault("research", []).append("athena")   # night-athena 2026-12-10: ATHENA market-state DB + CHRONOS coverage (tools/athena_db.py, research/athena/)
 AREAS.setdefault("nq", []).append("import_roll")   # night-athena 2026-12-10: data/import_futures.py roll (pending Dec 2026 roll, measured gap only)
 
+AREAS["pc"].append("hermes_check")           # night-hermes 2026-12-10: tools/hermes_check.py, the read-only bar-feed audit (docs/HERMES.md)
+
 
 if __name__ == "__main__":
     sys.exit(main())
