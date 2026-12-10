@@ -490,10 +490,10 @@ def brief():
         ok, _why = R.ntfy_post("https://ntfy.example", "topic-test", m[0]["body"], title=m[0]["title"], priority=m[0]["priority"], tags=m[0]["tags"], http=http)
         check("h. the ntfy POST (stub): Title 'ZEUS - Wed Nov 18 - PC ok - <yesterday $>', the 5-line body (night-briefv2), nothing sent for real",
               ok and len(posts) == 1 and posts[0]["h"]["Title"].startswith("ZEUS - Wed Nov 18 - PC ok") and len(posts[0]["body"].split("\n")) == 5
-              and posts[0]["body"].startswith("Yesterday: "), posts)
+              and posts[0]["body"].startswith(("Yesterday: ", "Yesterday (trade list only): ")), posts)   # night-brieftruth: no NinjaTrader day here
         evs = [json.loads(x) for x in open(os.path.join(tmp, "board", "events.jsonl"), encoding="utf-8")]
         check("h. ONE Board event 'brief' for the day (a test board), not again on the later runs", [e["kind"] for e in evs] == ["brief"]
-              and evs[0]["data"]["day"] == "2026-11-18" and evs[0]["text"].startswith("Yesterday: ") and " | Bot: " in evs[0]["text"], evs)
+              and evs[0]["data"]["day"] == "2026-11-18" and evs[0]["text"].startswith(("Yesterday: ", "Yesterday (trade list only): ")) and " | Bot: " in evs[0]["text"], evs)
         os.environ.pop("LE_BOARD_DIR", None)
         check("h. no Board write outside the real report (no LE_PC_REPORT, no test board): a self-test never posts a fake brief",
               MB.board_post(b) is None)

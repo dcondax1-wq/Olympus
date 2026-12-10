@@ -12,6 +12,9 @@ message (tools/pc_guard.day_summary + the payouts ready, the next money move and
   g. de-dup: the brief once a day (guard:brief:<day>), the digest lines carried once
   v. night-briefv2: the PUSHED brief is 5 lines, money first (yesterday $ per account, room to max loss, keep-alive act days,
      news blackout, bot armed / READY); a-e test the detailed build_full
+  t. night-brieftruth 2026-12-10: yesterday's $ = NinjaTrader's balance change per account (engine/nt_recon), a SYNTHETIC replay
+     of 12-09 (-$1,094 over 5 accounts; the trade lists alone said -$672); red team: Monday, Christmas, a payout (not a loss),
+     an eval reset, a new account, a stale store, NinjaTrader's 17:30 realized reset, the overnight $
     python -X utf8 -m tests.test_daily_brief
 """
 from __future__ import annotations
@@ -118,7 +121,8 @@ def part_c():
     check("c. Monday's 'yesterday' = Friday's session (Thu 18:00 -> Fri 17:00)", (e0.strftime("%a %H:%M"), e1.strftime("%a %H:%M")) ==
           ("Thu 18:00", "Fri 17:00"), (e0, e1))
     b = build(mon, trades=lambda t0_, t1_: {"zlarior": (2, 412.5)} if t0_ == t0 else {})
-    check("c. yesterday's $ on the account line", "yesterday +$412 (2 trades)" in b["lines"][1] or "yesterday +$413 (2 trades)" in b["lines"][1], b["lines"][1])
+    check("c. yesterday's $ on the account line (no NinjaTrader day: from the trade list, said so)",
+          "yesterday +$412 (2 trades, trade list only)" in b["lines"][1] or "yesterday +$413 (2 trades, trade list only)" in b["lines"][1], b["lines"][1])
 
 
 def part_d():
@@ -218,9 +222,10 @@ def part_v2():
     b = five(tue, trades=lambda a, n: {"zlarior": (1, 300.0), "atlas": (2, -120.4)} if a == t0 else {})
     L = b["lines"]
     check("v1. exactly 5 lines: Yesterday / Room / Keep-alive / News / Bot, money first", len(L) == 5
-          and [x.split(":")[0] for x in L] == ["Yesterday", "Room to max loss", "Keep-alive today", "News", "Bot"], L)
-    check("v2. yesterday's $ per account + the total (the previous CME session); the title carries the total",
-          L[0] == "Yesterday: Zlarior 50K +$300 · Zlarior 25K #2 +$0 · ATLAS 25K -$120 · Rapid EOD 25K +$0 · total +$180"
+          and [x.split(":")[0].split(" (")[0] for x in L] == ["Yesterday", "Room to max loss", "Keep-alive today", "News", "Bot"], L)
+    check("v2. yesterday's $ per account + the total (the previous CME session); the title carries the total; no NinjaTrader day "
+          "at all: '(trade list only)' said once",
+          L[0] == "Yesterday (trade list only): Zlarior 50K +$300 · Zlarior 25K #2 +$0 · ATLAS 25K -$120 · Rapid EOD 25K +$0 · total +$180"
           and b["title"].endswith("READY - +$180 yesterday"), (L[0], b["title"]))
     low = [row("z", "Zlarior", "MFFU Builder 50K", 49000.0, room=1045.7), row("a", "ATLAS", "MFFU Builder 25K", 25300.0, stage="funded", room=310.0)]
     L = five(tue, rows=low)["lines"]
@@ -260,8 +265,219 @@ def part_v2():
           open(os.path.join(ROOT, "tools", "morning_brief.py"), encoding="utf-8").read().split("def pushes", 1)[1])
 
 
+# ------------------------------------------------------------------------------------------------ t. night-brieftruth 2026-12-10
+# A SYNTHETIC replay of the 2026-12-09 session the way the PC report saw it (the shape of its real posts: NinjaTrader's cash + realized
+# per account every run, its ~17:30 ET realized reset, the trade lists it posted). Made-up NinjaTrader Names (acct_x1..x5), made-up PC
+# ids, balances made up around the real day $: 5 accounts lost -$1,093.54 by their balances (the real day: -$1,094, AEGIS -$1,093.60);
+# the trade lists held only 4 trades of 2 accounts, so the brief that went out said -$672 with "25K #2 +$0" and "Rapid EOD 25K +$0".
+NMS = {"x50": "acct_x1", "atlas": "acct_x2", "x25b": "acct_x3", "xr1": "acct_x4", "xr2": "acct_x5"}
+OPEN = {"x50": 51899.58, "atlas": 869.68, "x25b": 25697.04, "xr1": 25386.06, "xr2": 25018.94}    # the 12-08 close (ATLAS funded: from $0)
+DAY = {"x50": -361.64, "atlas": -231.76, "x25b": -242.84, "xr1": -130.10, "xr2": -127.20}        # 12-09 by NinjaTrader's balance
+ACC = {"x50": ("Zlarior 50K", "MFFU Builder 50K"), "x25b": ("Zlarior Builder 25K #2", "MFFU Builder 25K"),
+       "xr1": ("Rapid EOD 25K", "MFFU Rapid EOD 25K"), "xr2": ("Rapid EOD 25K #2", "MFFU Rapid EOD 25K")}
+TPLAN = {"accounts": [{"key": "zlarior", "name": "Zlarior", "plan": "MFFU Builder 50K", "status": "live", "pc": ["x50", "lit"]},
+                      {"key": "atlas", "name": "ATLAS", "plan": "MFFU Builder 25K (funded)", "status": "live", "pc": ["atlas"]},
+                      {"key": "rapid1", "name": "Rapid EOD 25K", "plan": "MFFU Rapid EOD 25K", "status": "live", "pc": ["xr1"]},
+                      {"key": "fresh25", "name": "Zlarior 25K #2", "plan": "MFFU Builder 25K", "status": "live", "pc": ["x25b"]}]}
+
+
+def tlive(cash: dict, day: str = "2026-12-09", trades=None, extra=()) -> dict:
+    """The PC's live.json (the bot's book) with the given NinjaTrader cash: the two board cards + the accounts block."""
+    d0 = dt.date.fromisoformat(day)
+    t = lambda h, m: ts(d0.year, d0.month, d0.day, h, m)  # noqa: E731
+    tr = [{"acct": "lit", "src": "live", "entry_t": t(3, 5), "exit_t": t(3, 59), "usd": -240.79},
+          {"acct": "lit", "src": "live", "entry_t": t(9, 30), "exit_t": t(9, 31), "usd": -155.40},
+          {"acct": "atlas", "src": "live", "entry_t": t(3, 5), "exit_t": t(4, 0), "usd": -120.39},
+          {"acct": "atlas", "src": "live", "entry_t": t(9, 30), "exit_t": t(9, 35), "usd": -155.40}] if trades is None else trades
+    lit = {"id": "lit", "name": "Zlarior", "plan": "MFFU Builder 50K", "badge": "LIVE", "status": "open", "broker": NMS["x50"],
+           "balance": cash["x50"], "floor": 50079.1, "room": round(cash["x50"] - 50079.1, 2), "to_target": round(53000 - cash["x50"], 2)}
+    atl = {"id": "atlas", "name": "ATLAS", "plan": "MFFU Builder 25K funded", "badge": "LIVE", "status": "funded", "stage": "funded",
+           "broker": NMS["atlas"], "balance": 25000.0 + cash["atlas"], "floor": 24882.96, "room": round(cash["atlas"] + 117.04, 2),
+           "funded": {"to_ask": 715.0, "ready": False}}
+    accts = [{"id": k, "name": n, "kind": "eval", "source": "pc", "plan": p, "broker_account": NMS[k], "trades": [],
+              "eval": {"balance": cash[k], "start_balance": 50000.0 if "50K" in p else 25000.0, "room": 900.0, "to_target": 900.0},
+              "pnl": {"today": 0.0}} for k, (n, p) in ACC.items()] + list(extra)
+    return {"board": {"lit": lit, "atlas": atl, "trades": tr}, "accounts": accts}
+
+
+def tnt(cash: dict, real: dict) -> dict:
+    """NinjaTrader's rows (engine/nt_money.rows) as nt_recon reads them: fresh, cash (ATLAS funded from $0), realized today."""
+    return {NMS[k]: {"fresh": True, "cash": cash[k], "realized": real.get(k, 0.0), "unrealized": 0.0} for k in cash}
+
+
+def treplay(root: str, off_after=None, seed_prev: bool = False) -> dict:
+    """engine/nt_recon.tick through the 12-09 runs (the real report's cadence around the close + the 18:00 roll); returns the last
+    live.json. seed_prev: 12-08 ran too (its close is known, the cash-change path); off_after (h, m): the PC is off from then until
+    the 07:30 brief (no 18:05 reconcile: the brief reads the pending snapshot)."""
+    from engine import nt_recon as R
+    snd = lambda a: True  # noqa: E731
+    if seed_prev:
+        R.tick(now=ts(2026, 12, 8, 16, 30), root=root, sender=snd, inputs=(tlive(OPEN, "2026-12-08", trades=[]), tnt(OPEN, {})))
+        R.tick(now=ts(2026, 12, 8, 18, 5), root=root, sender=snd)
+    close = {k: round(OPEN[k] + DAY[k], 2) for k in OPEN}
+    L = tlive(close)
+    for h, m in ((11, 30), (16, 20), (16, 35), (17, 5), (17, 22), (17, 33), (17, 48), (18, 5), (22, 0)):
+        if off_after and (h, m) > off_after:
+            break
+        real = DAY if (h, m) < (17, 30) else {}          # NinjaTrader's realized today reads $0 after its ~17:30 reset
+        R.tick(now=ts(2026, 12, 9, h, m), root=root, sender=snd, inputs=(L, tnt(close, real)))
+    return L
+
+
+def tsnap(L: dict, now: int, **kw) -> dict:
+    s = {"t": now, "hb_t": now - 30, "hb_age": 30, "cond": {}, "rd": {"s": "ok", "w": "02:00"}, "eh": {"z": ["G"], "a": ["G"]}, "live": L}
+    s.update(kw)
+    return s
+
+
+def part_t():
+    """night-brieftruth: yesterday's $ = NinjaTrader's balance change per account (the 12-09 replay), trades only count."""
+    from engine import nt_recon as R
+    brief_t = ts(2026, 12, 10, 7, 30)
+    want = "Yesterday: Zlarior 50K -$362 · Zlarior 25K #2 -$243 · ATLAS 25K -$232 · Rapid EOD 25K -$130 · Rapid EOD 25K #2 -$127 · total -$1,094"
+    tmp = tempfile.mkdtemp(prefix="brieftruth_")
+    try:
+        old = MB.build(tsnap(tlive({k: OPEN[k] + DAY[k] for k in OPEN}), brief_t), brief_t, TPLAN, [], root=os.path.join(tmp, "none"), lvb={})
+        check("t0. the bug, reproduced (no NinjaTrader day = the trade lists the PC posted): -$672 with '25K #2 +$0', now said "
+              "'(trade list only)'", old["lines"][0] == "Yesterday (trade list only): Zlarior 50K -$396 · Zlarior 25K #2 +$0 · ATLAS 25K -$276"
+              " · Rapid EOD 25K +$0 · Rapid EOD 25K #2 +$0 · total -$672", old["lines"][0])
+        variants = {"t1. PC on all night, 12-08's close unknown (NinjaTrader's realized, kept through its 17:30 reset)": {},
+                    "t2. 12-08's close known (the cash change close to close)": {"seed_prev": True},
+                    "t3. PC off from 17:50 to 07:30 (no 18:05 reconcile: the brief reconciles the pending snapshot itself)": {"off_after": (17, 50)}}
+        for name, kw in variants.items():
+            root = os.path.join(tmp, name[:3])
+            L = treplay(root, **kw)
+            b = MB.build(tsnap(L, brief_t), brief_t, TPLAN, [], root=root, lvb={})
+            tot = sum(v[1] for v in MB.day_pnl(tsnap(L, brief_t), brief_t, MB.rows(tsnap(L, brief_t), brief_t, TPLAN, []), TPLAN,
+                                                *MB.prev_session(brief_t), root).values())
+            check(name + ": Dec 9 = -$1,094 (+-$5), the 5 accounts split as their balances moved; the title says it",
+                  b["lines"][0] == want and abs(tot - (-1093.54)) <= 5 and b["title"].endswith("READY - -$1,094 yesterday"), (b["lines"][0], tot))
+        root = os.path.join(tmp, "t1.")
+        L = tlive({k: round(OPEN[k] + DAY[k], 2) for k in OPEN})
+        full = MB.build_full(tsnap(L, brief_t), brief_t, TPLAN, [], root=root, fleet="", waiting=0, lvb="")
+        acc = " | ".join(full["lines"])
+        check("t4. the detailed brief: NinjaTrader's $ per account line, the trade list only counts ('-$362 (2 trades)', '25K #2 ... "
+              "yesterday -$243')", "Zlarior 50K armed · $51,538 · room $1,459 · yesterday -$362 (2 trades)" in acc
+              and "yesterday -$243 · " in acc and "ATLAS 25K armed · $25,638 · room $755 · yesterday -$232 (2 trades)" in acc, full["lines"])
+        check("t5. privacy: no NinjaTrader Name in the pushed brief or the Board text", not any("acct_x" in x for x in (b["body"], b["title"], full["body"])))
+        # red team: a brand-new account the report has no NinjaTrader day for = the trade list, said; the total adds it
+        L2 = tlive({k: round(OPEN[k] + DAY[k], 2) for k in OPEN}, extra=[
+            {"id": "xr3", "name": "Rapid EOD 50K", "kind": "eval", "source": "pc", "plan": "MFFU Rapid EOD 50K", "broker_account": "acct_x6",
+             "eval": {"balance": 49844.6, "room": 1800.0, "to_target": 3155.4}, "trades": [
+                 {"src": "live", "entry_t": ts(2026, 12, 9, 9, 30), "exit_t": ts(2026, 12, 9, 9, 31), "usd": -155.4}]}])
+        b2 = MB.build(tsnap(L2, brief_t), brief_t, TPLAN, [], root=root, lvb={})
+        check("t6. a new account with no NinjaTrader day: its $ from the trade list, marked '(trade list)'; the total adds it",
+              "Rapid EOD 50K -$155 (trade list)" in b2["lines"][0] and b2["lines"][0].endswith("total -$1,249")
+              and b2["lines"][0].startswith("Yesterday: Zlarior 50K -$362"), b2["lines"][0])
+        # red team: a stale store (the last NinjaTrader day is 12-09) never stands in for 12-10's session
+        b3 = MB.build(tsnap(L, ts(2026, 12, 11, 7, 30)), ts(2026, 12, 11, 7, 30), TPLAN, [], root=root, lvb={})
+        check("t7. 12-11's brief with no 12-10 NinjaTrader day: never 12-09's numbers again (the trade list, said)",
+              b3["lines"][0].startswith("Yesterday (trade list only): ") and "-$362" not in b3["lines"][0], b3["lines"][0])
+        # red team: only post-reset snapshots ($0 realized after 17:30) and no previous close = unknown, never a fake +$0
+        root5 = os.path.join(tmp, "t5")
+        close = {k: round(OPEN[k] + DAY[k], 2) for k in OPEN}
+        R.tick(now=ts(2026, 12, 9, 17, 40), root=root5, sender=lambda a: True, inputs=(tlive(close), tnt(close, {})))
+        b5 = MB.build(tsnap(tlive(close), brief_t), brief_t, TPLAN, [], root=root5, lvb={})
+        check("t8. the PC came on at 17:40 (realized already reset to $0, 12-08's close unknown): the trade list, said (not NinjaTrader $0)",
+              b5["lines"][0].startswith("Yesterday (trade list only): Zlarior 50K -$396"), b5["lines"][0])
+        # the PC's history saved BEFORE this change: rows without the Name / realized: matched by nt_recon's own label
+        root6 = os.path.join(tmp, "t6")
+        os.makedirs(os.path.join(root6, "data"))
+        rows_old = [{"label": lab, "nt_day": DAY[k], "src": "cash", "nt_bal": OPEN[k] + DAY[k]} for k, lab in
+                    (("x50", "Zlarior 50K"), ("x25b", "Zlarior Builder 25K #2"), ("xr1", "Rapid EOD 25K"), ("xr2", "Rapid EOD 25K #2"),
+                     ("atlas", "ATLAS funded 25K"))]
+        with open(os.path.join(root6, "data", R.STATE_NAME), "w", encoding="utf-8") as fh:
+            json.dump({"hist": [{"day": "2026-12-09", "rows": rows_old}]}, fh)
+        b6 = MB.build(tsnap(L, brief_t), brief_t, TPLAN, [], root=root6, lvb={})
+        check("t16. history rows saved before night-brieftruth (no Name): matched by nt_recon's label, the same -$1,094",
+              b6["lines"][0] == want, b6["lines"][0])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def part_t2():
+    """night-brieftruth red team: Monday, a CME holiday, a payout (not a loss), an eval reset, the overnight $ from NinjaTrader."""
+    from engine import nt_recon as R
+    snd = lambda a: True  # noqa: E731
+    tmp = tempfile.mkdtemp(prefix="brieftruth2_")
+    try:
+        # Monday 12-14 reads Friday 12-11 (Thu 18:00 -> Fri 17:00): the weekend runs change nothing
+        root = os.path.join(tmp, "mon")
+        c0 = dict(OPEN)
+        c1 = {**OPEN, "x50": OPEN["x50"] + 410.0, "xr1": OPEN["xr1"] - 75.0}
+        R.tick(now=ts(2026, 12, 10, 16, 30), root=root, sender=snd, inputs=(tlive(c0, "2026-12-10", trades=[]), tnt(c0, {})))
+        R.tick(now=ts(2026, 12, 10, 18, 5), root=root, sender=snd)
+        R.tick(now=ts(2026, 12, 11, 16, 30), root=root, sender=snd, inputs=(tlive(c1, "2026-12-11", trades=[]), tnt(c1, {"x50": 410.0, "xr1": -75.0})))
+        for h in ((2026, 12, 11, 18, 5), (2026, 12, 12, 12, 0), (2026, 12, 13, 19, 0), (2026, 12, 14, 7, 0)):
+            R.tick(now=ts(*h), root=root, sender=snd)
+        mon = ts(2026, 12, 14, 7, 31)
+        L1 = " · ".join(MB.build(tsnap(tlive(c1, "2026-12-11", trades=[]), mon), mon, TPLAN, [], root=root, lvb={})["lines"][:1])
+        check("t9. Monday's brief = Friday's balances: Zlarior 50K +$410, Rapid EOD 25K -$75, total +$335 (no trade in the lists)",
+              L1.startswith("Yesterday: Zlarior 50K +$410 · ") and "Rapid EOD 25K -$75" in L1 and L1.endswith("total +$335"), L1)
+        # a CME holiday: Mon 12-28 reads Thu 12-24 (the 13:15 half day; Fri 12-25 closed)
+        root = os.path.join(tmp, "xmas")
+        c2 = {**OPEN, "x25b": OPEN["x25b"] + 120.0}
+        R.tick(now=ts(2026, 12, 23, 16, 30), root=root, sender=snd, inputs=(tlive(c0, "2026-12-23", trades=[]), tnt(c0, {})))
+        R.tick(now=ts(2026, 12, 23, 18, 5), root=root, sender=snd)
+        R.tick(now=ts(2026, 12, 24, 13, 40), root=root, sender=snd, inputs=(tlive(c2, "2026-12-24", trades=[]), tnt(c2, {"x25b": 120.0})))
+        R.tick(now=ts(2026, 12, 24, 18, 5), root=root, sender=snd)
+        hol = ts(2026, 12, 28, 7, 31)
+        L1 = MB.build(tsnap(tlive(c2, "2026-12-24", trades=[]), hol), hol, TPLAN, [], root=root, lvb={})["lines"][0]
+        check("t10. after Christmas: Monday 12-28's brief = Thu 12-24's half day (Zlarior 25K #2 +$120)",
+              MB.prev_session(hol)[1] == ts(2026, 12, 24, 17, 0) and "Zlarior 25K #2 +$120" in L1 and L1.endswith("total +$120"), L1)
+        # a payout is NOT a loss: ATLAS funded, $250 recorded on 12-08 (payout ledger), MFFU paid it on 12-09: cash -$250 - $50 traded
+        root = os.path.join(tmp, "pay")
+        os.makedirs(os.path.join(root, "data"))
+        with open(os.path.join(root, "data", "payout_ledger.json"), "w", encoding="utf-8") as fh:
+            json.dump({"rows": [{"key": "atlas", "day": "2026-12-08", "gross": 250.0, "to_you": 200.0, "kind": "builder"}]}, fh)
+        p1 = {**OPEN, "atlas": OPEN["atlas"] - 300.0}
+        p2 = {**p1, "atlas": p1["atlas"] + 80.0}
+        R.tick(now=ts(2026, 12, 8, 16, 30), root=root, sender=snd, inputs=(tlive(OPEN, "2026-12-08", trades=[]), tnt(OPEN, {})))
+        R.tick(now=ts(2026, 12, 8, 18, 5), root=root, sender=snd)
+        R.tick(now=ts(2026, 12, 9, 16, 30), root=root, sender=snd, inputs=(tlive(p1, trades=[]), tnt(p1, {"atlas": -50.0})))
+        R.tick(now=ts(2026, 12, 9, 18, 5), root=root, sender=snd)
+        R.tick(now=ts(2026, 12, 10, 16, 30), root=root, sender=snd, inputs=(tlive(p2, "2026-12-10", trades=[]), tnt(p2, {"atlas": 80.0})))
+        R.tick(now=ts(2026, 12, 10, 18, 5), root=root, sender=snd)
+        b = MB.build(tsnap(tlive(p1, trades=[]), ts(2026, 12, 10, 7, 30)), ts(2026, 12, 10, 7, 30), TPLAN, [], root=root, lvb={})
+        b2 = MB.build(tsnap(tlive(p2, "2026-12-10", trades=[]), ts(2026, 12, 11, 7, 30)), ts(2026, 12, 11, 7, 30), TPLAN, [], root=root, lvb={})
+        check("t11. a recorded payout leaving a funded account's cash is not a loss: ATLAS 25K -$50 (payout $250 left out); the next day "
+              "+$80 with no second add-back", "ATLAS 25K -$50 (payout $250 left out)" in b["lines"][0] and b["lines"][0].endswith("total -$50")
+              and "ATLAS 25K +$80 · " in b2["lines"][0] and "left out" not in b2["lines"][0], (b["lines"][0], b2["lines"][0]))
+        os.remove(os.path.join(root, "data", "payout_ledger.json"))
+        b3 = MB.build(tsnap(tlive(p1, trades=[]), ts(2026, 12, 10, 7, 30)), ts(2026, 12, 10, 7, 30), TPLAN, [], root=root, lvb={})
+        check("t12. no payout recorded: the balance drop is shown as it is (-$300), never guessed away", "ATLAS 25K -$300 · " in b3["lines"][0], b3["lines"][0])
+        # an eval reset back to its start is not a $1,200 win
+        root = os.path.join(tmp, "reset")
+        r0 = {**OPEN, "xr2": 23800.0}
+        r1 = {**OPEN, "xr2": 25000.0}
+        R.tick(now=ts(2026, 12, 8, 16, 30), root=root, sender=snd, inputs=(tlive(r0, "2026-12-08", trades=[]), tnt(r0, {})))
+        R.tick(now=ts(2026, 12, 8, 18, 5), root=root, sender=snd)
+        R.tick(now=ts(2026, 12, 9, 16, 30), root=root, sender=snd, inputs=(tlive(r1, trades=[]), tnt(r1, {})))
+        b = MB.build(tsnap(tlive(r1, trades=[]), ts(2026, 12, 10, 7, 30)), ts(2026, 12, 10, 7, 30), TPLAN, [], root=root, lvb={})
+        check("t13. an eval reset to $25,000 is not trading: 'Rapid EOD 25K #2 +$0 (reset left out)'", "Rapid EOD 25K #2 +$0 (reset left out)" in b["lines"][0], b["lines"][0])
+        # the overnight $ (build_full's Today line) = NinjaTrader's realized today: an ATLAS 03:05 loss the trade list does not carry
+        nt_dir = os.path.join(tmp, "nt")
+        os.makedirs(os.path.join(nt_dir, "le_feed"))
+        now = ts(2026, 12, 10, 7, 31)
+        with open(os.path.join(nt_dir, "le_feed", "accounts.csv"), "w", encoding="utf-8") as fh:
+            fh.write("name,time,cash,realized,unrealized,netliq\n")
+            fh.write(f"acct_x2,{now - 30},{OPEN['atlas'] - 120.39:.2f},-120.39,0,\nacct_x3,{now - 30},{OPEN['x25b'] - 120.39:.2f},-120.39,0,\n")
+            fh.write(f"acct_x1,{now - 30},{OPEN['x50']:.2f},0,0,\nSim101,{now - 30},100000,500,0,\n")
+        tr = [{"acct": "atlas", "src": "live", "entry_t": ts(2026, 12, 10, 3, 5), "exit_t": ts(2026, 12, 10, 4, 0), "usd": -100.0}]
+        f = MB.build_full(tsnap(tlive(OPEN, "2026-12-10", trades=tr), now, nt_folder=nt_dir), now, TPLAN, [], root=os.path.join(tmp, "none"),
+                          fleet="", waiting=0, lvb="")
+        today = next(x for x in f["lines"] if x.startswith("Today:"))
+        check("t14. overnight $ = NinjaTrader's realized today: 'ATLAS 25K -$120 (1 trade), 25K #2 -$120' (the copy the list missed)",
+              "overnight ATLAS 25K -$120 (1 trade), 25K #2 -$120" in today and "Sim" not in today, today)
+        f0 = MB.build_full(tsnap(tlive(OPEN, "2026-12-10", trades=tr), now), now, TPLAN, [], root=os.path.join(tmp, "none"), fleet="", waiting=0, lvb="")
+        check("t15. no NinjaTrader folder in the report (a test, the cloud): the trade list as before", "overnight ATLAS 25K -$100 (1 trade)"
+              in next(x for x in f0["lines"] if x.startswith("Today:")))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main() -> int:
-    for f in (part_a, part_b, part_c, part_d, part_e, part_f, part_v2):
+    for f in (part_a, part_b, part_c, part_d, part_e, part_f, part_v2, part_t, part_t2):
         try:
             f()
         except Exception as e:  # noqa: BLE001

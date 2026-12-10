@@ -13,6 +13,10 @@ Every report run (tools/pc_report after_run, every 15 min):
                ONE alert a day (only when something is off) naming each account lane and its $ gap; the "recon" block in the
                status post; 30 days of results in data/nt_recon.json (gitignored).
 Accounts are matched by their NinjaTrader Name inside the PC only; the post and the alert carry labels, never a Name or a number.
+night-brieftruth 2026-12-10: NinjaTrader resets realized-today at about 17:30 ET (12-09: -$362 at 17:22, $0 at 17:33), inside the
+snapshot window: a later snapshot keeps the earlier realized when its own reads exactly $0 with the cash unchanged ("rt" = when it was
+read). The reconciled rows also keep the Name ("nm", this PC-only file) and NinjaTrader's realized ("nt_real", "real_t"), so
+day_rows(day) gives the morning brief (tools/morning_brief) each account's real day $ (its balance change, a detected payout added back).
 
   python -X utf8 -m engine.nt_recon             the last results
 Tests: python -X utf8 -m tests.test_nt_recon
@@ -167,6 +171,22 @@ def snapshot(L: dict | None, nt_rows: dict | None, now) -> dict:
     return out
 
 
+def keep_realized(new: dict, old: dict | None) -> dict:
+    """new snapshot rows with each row's "rt" (when its realized was read); a row whose realized reads exactly $0 while the SAME
+    account's earlier snapshot today had a non-zero realized and the cash did not move keeps the earlier realized + its "rt"
+    (NinjaTrader's ~17:30 ET reset, not a $0 day). Pure."""
+    by_nm = {str(v.get("nm")): v for v in _d(old).values() if isinstance(v, dict) and v.get("nm")}
+    out = {}
+    for lab, v in (new or {}).items():
+        v = {**v, "rt": v.get("t")}
+        o = by_nm.get(str(v.get("nm")))
+        r0, r1 = _f(_d(o).get("nt_real")), _f(v.get("nt_real"))
+        if o and r1 == 0.0 and r0 not in (None, 0.0) and abs((_f(o.get("nt_cash")) or 0.0) - (_f(v.get("nt_cash")) or 0.0)) < 0.5:
+            v.update(nt_real=r0, rt=o.get("rt", o.get("t")))
+        out[lab] = v
+    return out
+
+
 def reconcile(snap: dict, prev_close: dict | None = None, payouts: dict | None = None) -> list:
     """[{label, bot_day, nt_day, day_gap, bal_gap, src, off}] (pure). prev_close = {Name: NinjaTrader cash at the previous close}.
     payouts = {Name: $} a payout that left NinjaTrader's cash this day (engine/payout_detect.drops_on, e2-paydetect): added back, so a
@@ -182,7 +202,9 @@ def reconcile(snap: dict, prev_close: dict | None = None, payouts: dict | None =
         bal_gap = round(s["bot_bal"] - cash, 2)
         off = (day_gap is not None and abs(day_gap) > TOL) or abs(bal_gap) > TOL
         r = {"label": lab, "bot_day": bd, "nt_day": nt_day, "day_gap": day_gap, "bot_bal": s["bot_bal"], "nt_bal": s["nt_cash"],
-             "bal_gap": bal_gap, "src": src, "off": bool(off)}
+             "bal_gap": bal_gap, "src": src, "off": bool(off),
+             # night-brieftruth: PC-only (this file; tiny() / alert_of never carry them): the Name + NinjaTrader's realized and when
+             "nm": s.get("nm"), "nt_real": s.get("nt_real"), "real_t": s.get("rt", s.get("t"))}
         if pay:
             r["pay"] = round(pay, 2)
         rows.append(r)
@@ -269,7 +291,7 @@ def tick(now=None, root: str = ROOT, sender=None, inputs=None) -> dict:
             L, rows = inputs if inputs is not None else _inputs(root, now)
             s = snapshot(L, rows, now)
             if s and day not in done:
-                st["snap"] = {"day": day, "rows": s}
+                st["snap"] = {"day": day, "rows": keep_realized(s, _d(st.get("snap")).get("rows") if _d(st.get("snap")).get("day") == day else None)}
             res["n"] = len(s)
         for h in st["hist"][-1:]:                  # the last day's failed alert send: tried again on the next runs (same key, once)
             if h.get("alert") and not h.get("sent") and h.get("day") != just:
@@ -281,6 +303,30 @@ def tick(now=None, root: str = ROOT, sender=None, inputs=None) -> dict:
         return res
     except Exception as e:  # noqa: BLE001
         return {"error": e.__class__.__name__}
+
+
+def day_rows(day: str, root: str = ROOT) -> list:
+    """night-brieftruth: the reconciled rows of one trading date (data/nt_recon.json "hist"), else that date's pending snapshot
+    reconciled now with the same rules (the report's first run after a night off builds the morning brief BEFORE tick() runs).
+    [] = no NinjaTrader day for that date (no snapshot: the PC was off from the close to the roll). Read only, never raises."""
+    try:
+        st = _rj(os.path.join(root, "data", STATE_NAME), {}) or {}
+        for h in reversed(st.get("hist") or []):
+            if isinstance(h, dict) and h.get("day") == day:
+                return [r for r in h.get("rows") or [] if isinstance(r, dict)]
+        pend = _d(st.get("snap"))
+        if pend.get("day") == day and pend.get("rows"):
+            cl = _d(st.get("closes"))
+            prev = _d(cl.get("last")) if cl.get("day") == prev_trading_day(day) else {}
+            try:
+                from . import payout_detect as _pd
+                pays = _pd.drops_on(day, root)
+            except Exception:  # noqa: BLE001
+                pays = {}
+            return reconcile(pend["rows"], prev, pays)
+    except Exception:  # noqa: BLE001
+        pass
+    return []
 
 
 def tiny(st: dict | None) -> dict | None:

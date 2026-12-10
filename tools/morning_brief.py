@@ -26,6 +26,14 @@ status key "eh"), today's big US news (engine/notify.news_on), the CME calendar 
 an early close shortens the windows), the contract roll (engine/roll_watch) and the PC's problems (tools/pc_report.conditions).
 No account id: names only, any long digit run cut to its last 4.
 
+night-brieftruth 2026-12-10 (12-09: the balances fell -$1,094 over 5 accounts, the brief said -$672 with "25K #2 +$0" and
+"Rapid EOD 25K +$0": the PC posts only some of the combo / copied trades in its trade lists): "yesterday" per account and the total =
+NinjaTrader's own balance change over the previous session (engine/nt_recon.day_rows: the cash at that day's close minus the previous
+close, a detected payout added back; the report keeps it in data/nt_recon.json from 16:12 ET to the 18:00 roll). A payout the owner
+recorded that left a FUNDED account's cash, and an eval reset back to its start, are not trading: left out and said ("payout $250
+left out"). The trade lists only COUNT the trades, and give the $ only for an account with no NinjaTrader day ("trade list", clearly
+so). The overnight $ (build_full's Today line) is NinjaTrader's realized today per account when the report reads its folder.
+
 Called by tools/pc_guard.guard every report run (15 min); the key guard:brief:<day> is sent once (pc_report keeps it in its
 state.json, so a restart never repeats it; a failed POST is retried by the next run). Window: morning_brief_at (07:30) up to
 09:30 ET, weekdays that are not a CME full closure. Also ONE Board event a day (kind "brief", engine/board_events.emit), only
@@ -35,11 +43,13 @@ Read only: it never places, changes or arms anything. Tests: python -X utf8 -m t
 from __future__ import annotations
 
 import datetime as dt
+import json
 import os
 import time
 import re
 from zoneinfo import ZoneInfo
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ET = ZoneInfo("America/New_York")
 PREFIX = "guard:brief:"
 BRIEF_FROM, BRIEF_TO = 7 * 60 + 30, 9 * 60 + 30
@@ -285,19 +295,179 @@ def prev_session(now) -> tuple:
     return t0, int(dt.datetime.combine(p, dt.time(17, 0), ET).timestamp())
 
 
-def day_pnl(snap: dict, now: int, rs: list, plan_doc=None, t0=None, t1=None) -> dict:
-    """{board key: (n trades, $)} of the CLOSED real trades between t0 and t1 (paper left out). Never raises."""
+def day_pnl(snap: dict, now: int, rs: list, plan_doc=None, t0=None, t1=None, root: str | None = None) -> dict:
+    """{board key: (n trades, $, src, note)} of the session between t0 and t1 (prev_session). night-brieftruth: $ = NinjaTrader's
+    balance change of that session (balance_days, src "nt"; note = a payout / reset left out); the trade list (paper left out) only
+    counts the trades, and gives the $ (src "trades") only for an account with no NinjaTrader day. Never raises."""
     try:
         per, _o, _n = _trades(snap, now if t1 is None else t1, rs, plan_doc, t0)
-        return per
+    except Exception:  # noqa: BLE001
+        per = {}
+    out = {k: (int(n), float(v), "trades", "") for k, (n, v) in per.items()}
+    if t1 is not None:
+        for k, (usd, note) in balance_days(snap, rs, plan_doc, _et(t1).date().isoformat(), root).items():
+            out[k] = (out.get(k, (0,))[0], usd, "nt", note)
+    return out
+
+
+def _yd(v) -> tuple:
+    """(n, $, src, note) from a day_pnl value (an older (n, $) pair = the trade list)."""
+    v = tuple(v or ())
+    return (int(v[0]) if v else 0, float(v[1]) if len(v) > 1 and _f(v[1]) is not None else 0.0,
+            str(v[2]) if len(v) > 2 else "trades", str(v[3]) if len(v) > 3 else "")
+
+
+# ------------------------------------------------------------------------------------------------ the real $ (NinjaTrader's balance)
+PAY_LAG_D = 5                     # MFFU pays 6-12 business hours after the request: the cash drop lands up to days after the record
+NON_TRADE = 200.0                 # $: the cash moved this much more than NinjaTrader's realized trading $ = not trading (under
+#                                   MFFU's smallest payout, $250; over a day's commissions at the bot's sizes)
+RESET_MIN = 17 * 60 + 20          # ET: NinjaTrader resets realized-today at about 17:30; a $0 read after this proves nothing
+
+
+def _nm_keys(L: dict, pa: list) -> dict:
+    """{NinjaTrader Name: board key} of the PC's real accounts (the cards first, then the accounts block: the keys of _sources /
+    _trades). PC-only: a Name never leaves this module (the lines carry labels and $ only)."""
+    from engine import board_events as B
+    out: dict = {}
+    bd = _d(L.get("board"))
+    for ck in ("lit", "atlas"):
+        c = _d(bd.get(ck))
+        nm = str(c.get("broker") or "").strip()
+        if ck == "atlas" and not nm:
+            S = _d(_d(L.get("pc")).get("second"))
+            nm = str(_d(_d(S.get("route")).get("account_b")).get("account") or _d(S.get("account_b")).get("account") or "").strip()
+        if nm and c and not c.get("error"):
+            out.setdefault(nm, B.plan_key(pa, ck, "") or {"lit": "zlarior"}.get(ck, ck))
+    for a in _l(L.get("accounts")):
+        a = _d(a)
+        nm = str(a.get("broker_account") or "").strip()
+        if nm and a.get("id") and a.get("source") not in ("cloud", "pc_blitz") and a.get("id") != "acct_c":
+            out.setdefault(nm, B.plan_key(pa, a.get("id"), a.get("name")) or str(a["id"]))
+    return {k: v for k, v in out.items() if not k.lower().startswith(("sim", "playback"))}
+
+
+def _paid(rs: list, pa: list, root: str | None = None) -> dict:
+    """{board key: {day: $}} of the payouts the owner recorded: data/payout_ledger.json (engine/payout_autopilot.record) + each
+    card's / account's own funded record. The same day in both = one payout. Never raises."""
+    from engine import board_events as B
+    out: dict = {}
+
+    def add(k, d, v):
+        v = _f(v)
+        if k and d and v and v > 0:
+            out.setdefault(str(k), {})[str(d)[:10]] = max(v, out.get(str(k), {}).get(str(d)[:10], 0.0))
+    try:
+        with open(os.path.join(root or ROOT, "data", "payout_ledger.json"), encoding="utf-8") as fh:
+            led = json.load(fh)
+        for x in _l(_d(led).get("rows")):
+            pid = str(_d(x).get("key") or "").split(":", 1)[-1]
+            add(B.plan_key(pa, pid, "") or {"lit": "zlarior"}.get(pid, pid), _d(x).get("day"), _d(x).get("gross"))
+    except Exception:  # noqa: BLE001
+        pass
+    for r in rs:
+        for d, v in _d(_d(_d(r.get("_src")).get("funded")).get("payouts")).items():
+            add(r.get("key"), d, v)
+    return out
+
+
+def _start(r: dict):
+    m = re.search(r"(\d+)\s*K\b", f"{r.get('plan') or ''} {r.get('name') or ''}", re.IGNORECASE)
+    return float(m.group(1)) * 1000.0 if m else None
+
+
+def balance_days(snap: dict, rs: list, plan_doc, day: str, root: str | None = None) -> dict:
+    """{board key: ($, note)} of one trading date from NinjaTrader's own balance (engine/nt_recon.day_rows: the cash change since the
+    previous close, a detected Rapid payout added back; NinjaTrader's realized when the previous close is unknown). Not trading, so
+    left out (the note says it): a payout the owner recorded within PAY_LAG_D days that left a FUNDED account's cash (the cash fell
+    more than NinjaTrader's realized trading $, at most the recorded $), an eval reset back to its start. Only the brief's own rows.
+    {} when the PC has no NinjaTrader day for that date. Never raises."""
+    try:
+        from engine import board_events as B
+        from engine import nt_recon as NR
+        L = _d(snap.get("live"))
+        pa = _plan_accounts(plan_doc if plan_doc is not None else B.plan())
+        keys = _nm_keys(L, pa)
+        got = NR.day_rows(day, root or ROOT) if keys else []
+        if not got:
+            return {}
+        by_lab: dict = {}                            # rows saved before night-brieftruth carry no Name: nt_recon's own label
+        for nm, b in NR.bot_rows(L).items():
+            lab = b["label"]
+            while lab in by_lab:
+                lab += "'"
+            by_lab[lab] = nm
+        info = {r.get("key"): r for r in rs}
+        paid = _paid(rs, pa, root)
+        d0 = dt.date.fromisoformat(day)
+        out: dict = {}
+        for x in got:
+            k = keys.get(str(x.get("nm") or by_lab.get(x.get("label")) or "").strip())
+            v = _f(x.get("nt_day"))
+            if k is None or v is None or k not in info:
+                continue
+            r, pay = info[k], _f(x.get("pay")) or 0.0
+            real, rt = _f(x.get("nt_real")), _f(x.get("real_t"))
+            real_ok = real is not None and (real != 0.0 or (rt is not None and _et(rt).hour * 60 + _et(rt).minute < RESET_MIN))
+            if x.get("src") != "cash" and not real_ok:
+                continue                             # no previous close and a $0 realized read after NinjaTrader's reset: unknown
+            reset = False
+            funded = str(r.get("stage")) == "funded" or bool(_d(r.get("_src")).get("funded")) or "funded" in str(r.get("plan") or "").lower()
+            if real_ok and x.get("src") == "cash":
+                gap = v - real                       # cash change - trading $ = money that is not trading
+                if gap <= -NON_TRADE and funded:
+                    rec = 0.0
+                    for d, a in paid.get(k, {}).items():
+                        try:
+                            rec += a if 0 <= (d0 - dt.date.fromisoformat(d)).days <= PAY_LAG_D else 0.0
+                        except ValueError:
+                            pass
+                    back = round(min(-gap, rec), 2)
+                    if back > 0:
+                        v, pay = v + back, pay + back
+                elif gap >= NON_TRADE and not funded:
+                    st, nb = _start(r), _f(x.get("nt_bal"))
+                    reset = st is not None and nb is not None and abs(nb - st) < 1.0
+                    v = real if reset else v
+            note = f"payout {money(pay)} left out" if pay >= 0.5 else ("reset left out" if reset else "")
+            u0, n0 = out.get(k, (0.0, ""))
+            out[k] = (round(u0 + v, 2), "; ".join(t for t in (n0, note) if t))
+        return out
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def nt_today(snap: dict, plan_doc=None) -> dict:
+    """{board key: NinjaTrader's realized $ today} (le_feed/accounts.csv, fresh rows only; NinjaTrader resets it ~17:30 ET, so at
+    the brief it is the session since 18:00). Only when the report reads a NinjaTrader folder (snap "nt_folder" set and not "",
+    tools/pc_report.gather); {} otherwise. Never raises."""
+    try:
+        if "nt_folder" not in snap or snap.get("nt_folder") == "":
+            return {}
+        from engine import board_events as B
+        from engine import nt_money as M
+        pa = _plan_accounts(plan_doc if plan_doc is not None else B.plan())
+        rws = M.rows(snap.get("nt_folder"), snap.get("t"))
+        out: dict = {}
+        for nm, k in _nm_keys(_d(snap.get("live")), pa).items():
+            row = M.find(rws, nm)
+            v = _f(_d(row).get("realized")) if row and row.get("fresh") else None
+            if v is not None:
+                out[k] = round(out.get(k, 0.0) + v, 2)
+        return out
     except Exception:  # noqa: BLE001
         return {}
 
 
 def overnight(snap: dict, now: int, rs: list, plan_doc=None) -> str:
-    """'no trades' / 'Zlarior +$605 (1 trade)' / '... · ATLAS SHORT open' since 18:00 ET (paper left out)."""
+    """'no trades' / 'Zlarior +$605 (1 trade)' / '... · ATLAS SHORT open' since 18:00 ET (paper left out). night-brieftruth: the $
+    is NinjaTrader's realized today for an account the report reads there (nt_today); the trade list counts the trades."""
     per, opened, nm = _trades(snap, now, rs, plan_doc, session_start(now))
-    bits = [f"{nm(k)} {signed(s)} ({n} trade{'s' if n != 1 else ''})" for k, (n, s) in per.items()]
+    real = nt_today(snap, plan_doc)
+    keys = list(per) + [k for k, v in real.items() if k not in per and abs(v) >= 0.5]
+    bits = []
+    for k in keys:
+        n, s = per.get(k, (0, 0.0))
+        bits.append(f"{nm(k)} {signed(real.get(k, s))}" + (f" ({n} trade{'s' if n != 1 else ''})" if n else ""))
     bits += [f"{nm(k)} {side or 'trade'} open".replace("  ", " ") for k, side in opened]
     return ", ".join(bits) if bits else "no trades"
 
@@ -498,7 +668,9 @@ def account_line(r: dict, lab: str, yday, hb_fresh: bool) -> tuple:
     if room is not None and st in ("eval", "funded") and not r.get("locked"):
         bits.append(f"room {money(room)}")
     if yday is not None:
-        bits.append(f"yesterday {signed(yday[1])}" + (f" ({yday[0]} trades)" if yday[0] > 1 else ""))
+        n, usd, ysrc, note = _yd(yday)
+        tail = ([f"{n} trades"] if n > 1 else []) + ([note] if note else []) + (["trade list only"] if ysrc == "trades" else [])
+        bits.append(f"yesterday {signed(usd)}" + (f" ({', '.join(tail)})" if tail else ""))
     if st == "funded":
         tail, need = funded_part(r)
         if tail:
@@ -570,10 +742,12 @@ def build_full(snap: dict, now: int | None = None, plan_doc=None, events=None, r
     fresh = age is not None and age <= HB_FRESH_S
     rl, word = ready_line(snap, pc, needs)
     t0, t1 = prev_session(now)
-    yd = day_pnl(snap, now, rs, plan_doc, t0, t1)
+    yd = day_pnl(snap, now, rs, plan_doc, t0, t1, root)
     acc = []
     for r, lab in zip(rs, short_labels(rs)):
-        ln, n2 = account_line(r, label(r), yd.get(r.get("key")), fresh)
+        y = yd.get(r.get("key"))
+        y = None if y is None or (_yd(y)[0] == 0 and abs(_yd(y)[1]) < 0.5 and not _yd(y)[3]) else y   # a quiet day: no "+$0"
+        ln, n2 = account_line(r, label(r), y, fresh)
         if not fresh and age is not None:        # red team 2: never an old number shown as today's
             ln += f" · as of {int(age) // 3600} h {int(age) % 3600 // 60} min ago"
         acc.append(ln)
@@ -683,16 +857,21 @@ def build(snap: dict, now: int | None = None, plan_doc=None, events=None, root: 
     # 1 money
     t0, t1 = prev_session(now)
     try:
-        yd = day_pnl(snap, now, rs, plan_doc, t0, t1)
+        yd = day_pnl(snap, now, rs, plan_doc, t0, t1, root)
     except Exception:  # noqa: BLE001
         yd = {}
+    # night-brieftruth: $ = NinjaTrader's balance change per account; an account with no NinjaTrader day says "(trade list)", and
+    # when none has one the line says "(trade list only)" once
+    ys = [_yd(yd.get(r.get("key"))) for r in rs]
+    only_tr = all(y[2] == "trades" for y in ys)
     parts, tot = [], 0.0
-    for r, lb in zip(rs, labs):
-        v = yd.get(r.get("key"))
-        usd = float(v[1]) if v else 0.0
+    for y, lb in zip(ys, labs):
+        _n, usd, src, note = y
         tot += usd
-        parts.append(f"{lb} {signed(usd)}")
-    l1 = ("Yesterday: " + " · ".join(parts) + f" · total {signed(tot)}") if parts else "Yesterday: no account numbers in the last report"
+        tail = ([note] if note else []) + (["trade list"] if src == "trades" and not only_tr else [])
+        parts.append(f"{lb} {signed(usd)}" + (f" ({', '.join(tail)})" if tail else ""))
+    l1 = (("Yesterday (trade list only): " if only_tr else "Yesterday: ") + " · ".join(parts) + f" · total {signed(tot)}") if parts \
+        else "Yesterday: no account numbers in the last report"
     # 2 room
     rooms = []
     for r, lb in zip(rs, labs):
