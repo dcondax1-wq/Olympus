@@ -12,6 +12,8 @@
      (a local bare repo), and the real build (tools/build_web_dashboard.py) with and without the branch data
   e. the workflows: valid YAML, the expected crons and timeouts, GitHub's own actions only, no new secrets, never main;
      the minutes budget stays well under the 2,000 free minutes
+  g. the card-less ORACLE task: aegis/data/health.json moved in / kept on failure / pulled by its own time, aegis's card
+     untouched; the real run (not --quick, ~30 s) writes the reports and never a live file
 """
 from __future__ import annotations
 
@@ -63,11 +65,20 @@ def rjson(path):
 # ------------------------------------------------------------------------------------------------------------ a
 def test_registry():
     names = [t.name for t in registry.TASKS]
-    check("a. registry: unique names, the eight research apps", len(names) == len(set(names))
-          and set(names) == {"datacity", "kalshicity", "fates", "odeon", "pantheon", "hermes", "tree", "prometheus"}, names)
-    check("a. groups: nightly = fates + odeon + pantheon, weekly = tree + prometheus, all = both",
-          registry.GROUPS["nightly"] == ("fates", "odeon", "pantheon") and registry.GROUPS["weekly"] == ("tree", "prometheus")
-          and registry.GROUPS["all"] == ("fates", "odeon", "pantheon", "tree", "prometheus"), registry.GROUPS)
+    # pins changed on purpose (night-prometheus 2026-12-10, lead round 2): the card-less ORACLE task joins the nightly group so the
+    # strategy health monitor + PROMETHEUS walk-forward run every weeknight with the rest; it keeps aegis's own card (not stamped).
+    check("a. registry: unique names, the nine research tasks (ORACLE added 2026-12-10)", len(names) == len(set(names))
+          and set(names) == {"datacity", "kalshicity", "fates", "odeon", "pantheon", "oracle", "hermes", "tree", "prometheus"}, names)
+    check("a. groups: nightly = fates + odeon + pantheon + oracle, weekly = tree + prometheus, all = both",
+          registry.GROUPS["nightly"] == ("fates", "odeon", "pantheon", "oracle") and registry.GROUPS["weekly"] == ("tree", "prometheus")
+          and registry.GROUPS["all"] == ("fates", "odeon", "pantheon", "oracle", "tree", "prometheus"), registry.GROUPS)
+    oc = registry.get("oracle")
+    check("a. oracle: nightly, run by CRONOS, light, CARD-LESS (aegis keeps its own card), publishes only aegis/data/health.json, "
+          "writes its reports under research/oracle + research/aegis/health, 10-min timeout, 0.5 billed min",
+          oc.cadence == "nightly" and oc.runner == "cronos" and not oc.heavy and oc.card is False and oc.app == "aegis"
+          and oc.files == ("data/health.json",) and registry.site_files(oc) == [("aegis/data/health.json", "aegis/data/health.json")]
+          and oc.research == ("research/oracle", "research/aegis/health") and oc.timeout_s == 10 * 60 and oc.est_min <= 0.5
+          and all(t.card for t in registry.TASKS if t.name != "oracle"), oc)
     pt = registry.get("pantheon")
     check("a. pantheon: nightly, run by CRONOS, light (not skipped in saver mode), publishes pantheon.json + states.json + card",
           pt.cadence == "nightly" and pt.runner == "cronos" and not pt.heavy and pt.max_age_h == 36
@@ -76,9 +87,12 @@ def test_registry():
     for t in registry.TASKS:
         check(f"a. {t.name}: its page folder and jarvis.json exist", os.path.exists(os.path.join(WEB, t.app, "index.html"))
               and os.path.exists(os.path.join(WEB, t.app, "jarvis.json")))
-        if t.runner == "cronos":
+        if t.runner == "cronos" and t.card:
             check(f"a. {t.name}: publishes jarvis.json last, timeout 1-30 min",
                   t.files and t.files[-1] == "jarvis.json" and 60 <= t.timeout_s <= 30 * 60, t)
+        elif t.runner == "cronos":
+            check(f"a. {t.name}: card-less: publishes no jarvis.json at all (its app's own card stays), timeout 1-30 min",
+                  t.files and "jarvis.json" not in " ".join(t.files) and 60 <= t.timeout_s <= 30 * 60, t)
         check(f"a. {t.name}: max age {t.max_age_h:g} weekday hours fits its cadence",
               t.max_age_h == (36 if t.cadence in ("nightly", "publish", "frequent") else 156), t.max_age_h)
     dc = registry.get("datacity")
@@ -87,7 +101,8 @@ def test_registry():
           and registry.site_files(dc) == [("city.json", "datacity/city.json"), ("jarvis.json", "datacity/jarvis.json")])
     check("a. fates' files come from the cronos branch as fates/...",
           registry.site_files(registry.get("fates")) == [("fates/fates.json", "fates/fates.json"), ("fates/jarvis.json", "fates/jarvis.json")])
-    check("a. hermes is stamped by itself (runs in the build), the others by CRONOS", "hermes" not in registry.STAMPED
+    check("a. hermes is stamped by itself (runs in the build), card-less oracle never, the others by CRONOS",
+          "hermes" not in registry.STAMPED and "oracle" not in registry.STAMPED
           and set(registry.STAMPED) == {"datacity", "kalshicity", "fates", "odeon", "pantheon", "tree", "prometheus"})
     kc = registry.get("kalshicity")
     check("a. kalshicity: every 6 hours in its own workflow, the three site files come from the kalshicity branch into kalshicity/ (ledger.json stays on the branch), not run by CRONOS",
@@ -472,6 +487,68 @@ def test_site(tmp):
                 fh.write(keep)
 
 
+# ------------------------------------------------------------------------------------------------------------ g
+def test_oracle(tmp):
+    """The card-less ORACLE task (night-prometheus 2026-12-10): its file lands in <out>/aegis/data/, no card of its own is required,
+    written or stamped; the site pulls it by the file's own time; the real run (not --quick) writes the reports and no live file."""
+    out = os.path.join(tmp, "oracle_pub")
+    now = time.time()
+    iso = lambda t: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))  # noqa: E731
+
+    def fake(task, tmp_, ctx):
+        wjson(os.path.join(tmp_, "data", "health.json"), {"v": 1, "lane": "health", "generated": iso(now)})
+        return {"ran": True, "note": "fake"}
+    st = run.run(["oracle"], out, now=now, runners={"oracle": fake}, echo=lambda *a: None)
+    e = st["tasks"]["oracle"]
+    check("g. oracle: a good run moves data/health.json into <out>/aegis/data/ (sub-folder made), no card needed or written",
+          e["ok"] and e["ran"] and rjson(os.path.join(out, "aegis", "data", "health.json"))["lane"] == "health"
+          and not os.path.exists(os.path.join(out, "aegis", "jarvis.json")), e)
+
+    def broken(task, tmp_, ctx):
+        os.makedirs(os.path.join(tmp_, "data"), exist_ok=True)
+        with open(os.path.join(tmp_, "data", "health.json"), "w") as fh:
+            fh.write("{half")
+        return {"ran": True}
+    st = run.run(["oracle"], out, now=now + 60, runners={"oracle": broken}, echo=lambda *a: None)
+    check("g. oracle: a broken health.json fails the task and the last good one stays",
+          st["tasks"]["oracle"]["ok"] is False and "not valid JSON" in st["tasks"]["oracle"]["error"]
+          and rjson(os.path.join(out, "aegis", "data", "health.json"))["generated"] == iso(now), st["tasks"]["oracle"])
+
+    check("g. site.doc_time: numeric t, ISO generated (Z or no zone = UTC), else 0",
+          site.doc_time({"t": 1700000000}) == 1700000000 and site.doc_time({"generated": "2026-12-10T04:00:00Z"}) == 1796875200
+          and site.doc_time({"generated": "2026-12-10T04:00:00"}) == 1796875200 and site.doc_time({"generated": "junk"}) == 0
+          and site.doc_time(None) == 0)
+    site_out = _site(tmp, "site_oracle")
+    br = os.path.join(tmp, "oracle_branches")
+    wjson(os.path.join(br, "cronos", "aegis", "data", "health.json"), {"v": 1, "lane": "health", "generated": iso(now)})
+    card_before = rjson(os.path.join(site_out, "aegis", "jarvis.json"))
+    res = site.apply(site_out, now=now, readers={"cronos": site.dir_reader(os.path.join(br, "cronos"))}, log=lambda *a: None)
+    check("g. site: the branch's newer health.json is pulled into aegis/data/, aegis's own card is left exactly as it was",
+          rjson(os.path.join(site_out, "aegis", "data", "health.json"))["generated"] == iso(now)
+          and rjson(os.path.join(site_out, "aegis", "jarvis.json")) == card_before and res["oracle"].startswith("no card; pulled"), res.get("oracle"))
+    wjson(os.path.join(br, "cronos", "aegis", "data", "health.json"), {"v": 1, "lane": "health", "generated": iso(now - 86400), "old": True})
+    site.apply(site_out, now=now, readers={"cronos": site.dir_reader(os.path.join(br, "cronos"))}, log=lambda *a: None)
+    check("g. site: an OLDER branch health.json never overwrites the newer site copy",
+          "old" not in rjson(os.path.join(site_out, "aegis", "data", "health.json")))
+    if QUICK:
+        return
+    import hashlib
+    live = [os.path.join(ROOT, p) for p in ("live_model.json", "live_model_lit.json", "control/command.json") if os.path.exists(os.path.join(ROOT, p))]
+    digest = lambda: [hashlib.sha1(open(p, "rb").read()).hexdigest() for p in live]  # noqa: E731
+    before = digest()
+    out = os.path.join(tmp, "oracle_real")
+    t0 = time.time()
+    st = run.run(["oracle"], out, echo=lambda *a: None)
+    e = st["tasks"]["oracle"]
+    h = rjson(os.path.join(out, "aegis", "data", "health.json")) if os.path.exists(os.path.join(out, "aegis", "data", "health.json")) else {}
+    print(f"   oracle real run: {time.time() - t0:.0f} s, note: {e.get('note') or e.get('error')}")
+    check("g. oracle real run: ok; health.json (lane health) in aegis/data/, PROMETHEUS report + latest.json in research/oracle/, "
+          "HEALTH.md in research/aegis/health/, no live file changed",
+          e["ok"] and e["ran"] and h.get("lane") == "health" and os.path.exists(os.path.join(out, "research", "oracle", "latest.json"))
+          and any(f.endswith(".md") for f in os.listdir(os.path.join(out, "research", "oracle")))
+          and os.path.exists(os.path.join(out, "research", "aegis", "health", "HEALTH.md")) and digest() == before, e)
+
+
 # ------------------------------------------------------------------------------------------------------------ e
 def _wf(name):
     import yaml
@@ -580,6 +657,7 @@ def main():
         test_fresh()
         test_site(tmp)
         test_optional(tmp)
+        test_oracle(tmp)
         test_seed(tmp)
         test_workflows()
     finally:

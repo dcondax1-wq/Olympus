@@ -213,6 +213,7 @@ def main():
         check("e. no Pages checkout: plain 'not pushed', no crash", "not pushed" in W.push(doc1, os.path.join(td, "nope")))
     redteam(post, now, POST)
     keepalive_and_slots()
+    landed()
     n = len(RES)
     print(f"\n{sum(RES)}/{n} passed")
     return 0 if all(RES) else 1
@@ -356,6 +357,14 @@ def redteam(post, now, post_path):
         json.dump({"v": 1, "t": 300, "items": []}, open(os.path.join(out, "nq", "updates.json"), "w"))
         n2 = GP.keep_newer(out, repo)
         t2 = json.load(open(os.path.join(out, "nq", "updates.json")))["t"]
+        os.makedirs(os.path.join(out, "cronos"))
+        os.makedirs(os.path.join(repo, "cronos"))
+        json.dump({"v": 1, "published": False, "tasks": None, "note": "No job log yet"}, open(os.path.join(out, "cronos", "status.json"), "w"))
+        json.dump({"v": 1, "published": True, "t": 500, "tasks": {"fates": {"ok": True}}}, open(os.path.join(repo, "cronos", "status.json"), "w"))
+        nc = GP.keep_newer(out, repo)
+        check("f. gh_publish keeps the Pages copy's real CRONOS run log over a build's 'No job log yet' (2026-12-10)",
+              nc == 1 and json.load(open(os.path.join(out, "cronos", "status.json"))).get("published") is True and "cronos/status.json" in GP.KEEP_NEWER, nc)
+        shutil.rmtree(os.path.join(repo, "cronos"))
         shutil.rmtree(os.path.join(repo, "nq"))
         n3 = GP.keep_newer(out, repo)
     check("f. gh_publish keeps the Pages copy's newer Updates file, the build's newer one wins, no Pages copy is fine",
@@ -389,6 +398,92 @@ def keepalive_and_slots():
     check("g. keep-alive OFF: the warn stays, with the one-trade fix", k4["lvl"] == "warn" and "keep-alive OFF" in k4["txt"], k4)
     k5 = W._k7_item({"now": t_mon, "post": {}, "k7": {"a": [row, empty]}}, t_mon)
     check("g. no NinjaTrader block: nothing is called empty (both clocks counted)", "(+1 more)" in k5["txt"], k5)
+
+
+def landed():
+    """lead 2026-12-10: the nightly fresh-session jobs (Nightly learning, hub keeper) failed to ship for ~13 nights and nothing noticed.
+    A [bad] line when their output did not land: no "Nightly learning" commit on pc in 30 weekday hours, hub scores older than 30,
+    CRONOS's published run log older than 26 or empty. Weekday hours, so a weekend is not an alarm. git log on a local repo only."""
+    import datetime as _dt
+    et = W._et()
+    ts = lambda *a: _dt.datetime(*a, tzinfo=et).timestamp()  # noqa: E731
+    wed = ts(2026, 12, 9, 10, 0)
+    fresh_ = {"learn_t": int(ts(2026, 12, 8, 20, 50)), "hubs_t": int(ts(2026, 12, 8, 21, 45)), "oldest_t": int(ts(2026, 10, 16, 16)),
+              "cronos": {"t": int(ts(2026, 12, 8, 23, 35)), "tasks": 4}}
+    base = {"now": wed, "post": None, "truth": {}, "feed": {}, "board": {}, "k7": None, "errs": []}
+    K = by_k(W.items(dict(base, landed=fresh_)))
+    check("h. everything landed last night: no landed line at all", not [k for k in K if k.startswith("landed:")], list(K))
+    never = dict(fresh_, learn_t=None)
+    old = dict(fresh_, hubs_t=int(ts(2026, 12, 3, 2, 12)), cronos={"t": int(ts(2026, 12, 7, 23, 30)), "tasks": 4})
+    Kn, Ko = by_k(W.items(dict(base, landed=never))), by_k(W.items(dict(base, landed=old)))
+    check("h. no 'Nightly learning' commit ever on pc: a bad line that says so and since when",
+          Kn.get("landed:learn", {}).get("lvl") == "bad" and "never landed on pc (none since Oct 16)" in Kn["landed:learn"]["txt"], Kn.get("landed:learn"))
+    check("h. hub scores 6 days old (Dec 3) and CRONOS last ran Mon night: both bad, with the day",
+          Ko.get("landed:hubs", {}).get("lvl") == "bad" and "Dec 3" in Ko["landed:hubs"]["txt"]
+          and Ko.get("landed:cronos", {}).get("lvl") == "bad" and "Dec 7" in Ko["landed:cronos"]["txt"], [Ko.get("landed:hubs"), Ko.get("landed:cronos")])
+    check("h. the summary line counts them and goes red", Ko["watch"]["lvl"] == "bad")
+    empty = dict(fresh_, cronos={"t": None, "tasks": 0})
+    unread = dict(fresh_, cronos=None, cronos_why="HTTPError: 404")
+    Ke, Ku = by_k(W.items(dict(base, landed=empty))), by_k(W.items(dict(base, landed=unread)))
+    check("h. CRONOS's run log empty ('No job log yet') or unreadable: bad, in plain words",
+          "never published a run log" in Ke.get("landed:cronos", {}).get("txt", "") and "not readable (HTTPError" in Ku.get("landed:cronos", {}).get("txt", ""),
+          [Ke.get("landed:cronos"), Ku.get("landed:cronos")])
+    mon = ts(2026, 12, 14, 10, 0)                                         # Mon 10:00 ET after Fri-night runs: 24-ish weekday hours
+    wk = {"learn_t": int(ts(2026, 12, 11, 20, 50)), "hubs_t": int(ts(2026, 12, 13, 21, 45)), "oldest_t": None,
+          "cronos": {"t": int(ts(2026, 12, 11, 23, 35)), "tasks": 4}}
+    Kw = by_k(W.items(dict(base, now=mon, landed=wk)))
+    check("h. a weekend is not an alarm (weekday hours: Fri-night output still fine on Monday morning)",
+          not [k for k in Kw if k.startswith("landed:")], [(k, v["txt"]) for k, v in Kw.items() if k.startswith("landed:")])
+    allt = [x["txt"] for F_ in (never, old, empty, unread) for x in W.items(dict(base, landed=F_)) if x["k"].startswith("landed:")]
+    check("h. every landed line fits the 120-char limit and keeps its words after clean()",
+          allt and all(len(t) <= W.MAX_TXT and not t.endswith("...") for t in allt), [(len(t), t) for t in allt])
+    d1 = W.merge({}, W.items(dict(base, landed=old)), wed)
+    Fo = W.collect(SITE, wed + 900, POST, offline=True, board={"accounts": [], "open_notes": []})
+    d2 = W.merge(d1, W.items(Fo), wed + 900, Fo["unknown"])
+    check("h. offline (landed not checked): 'landed:' is unknown, so the bad lines stay (never a false 'Fixed')",
+          "landed:" in Fo["unknown"] and Fo["landed"] is None and by_k(d2["items"]).get("landed:hubs", {}).get("lvl") == "bad"
+          and "fixed:landed:hubs" not in by_k(d2["items"]), [x["k"] for x in d2["items"]])
+    d3 = W.merge(d1, W.items(dict(base, now=wed + 900, landed=fresh_)), wed + 900, [])
+    check("h. once the output lands, the bad line leaves a 'Fixed: ...' line", "fixed:landed:hubs" in by_k(d3["items"]), [x["k"] for x in d3["items"]])
+
+    # landed_facts on a real (temporary) git repo: commit dates set, no network
+    with tempfile.TemporaryDirectory() as td:
+        repo, pages = os.path.join(td, "repo"), os.path.join(td, "pages")
+        env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
+
+        def commit(msg, when, path=None):
+            if path:
+                os.makedirs(os.path.dirname(os.path.join(repo, path)), exist_ok=True)
+                with open(os.path.join(repo, path), "a") as fh:
+                    fh.write(msg + "\n")
+            e = dict(env, GIT_AUTHOR_DATE=f"@{int(when)} +0000", GIT_COMMITTER_DATE=f"@{int(when)} +0000")
+            subprocess.run(["git", "-C", repo, "add", "-A"], capture_output=True, env=e)
+            subprocess.run(["git", "-C", repo, "commit", "-q", "--allow-empty", "-m", msg], capture_output=True, env=e)
+        subprocess.run(["git", "init", "-q", repo], capture_output=True, env=env)
+        commit("first", ts(2026, 12, 1, 9), "README")
+        commit("hubs rebuilt + scores row", ts(2026, 12, 3, 2), W.HUB_SCORES)
+        commit("Nightly learning 2026-12-08", ts(2026, 12, 8, 20, 55), "research/learn/x.md")
+        commit("something else", ts(2026, 12, 9, 8))
+        os.makedirs(os.path.join(pages, "cronos"))
+        with open(os.path.join(pages, "cronos", "status.json"), "w") as fh:
+            json.dump({"v": 1, "published": True, "t": int(ts(2026, 12, 8, 23, 40)),
+                       "tasks": {"fates": {"ok": True, "last_run_t": int(ts(2026, 12, 8, 23, 31))}, "oracle": {"ok": True, "last_run_t": int(ts(2026, 12, 8, 23, 33))}}}, fh)
+        f = W.landed_facts(repo, SITE, pages)
+        check("h. landed_facts (real git log): the last 'Nightly learning' commit, the last commit touching the hub scores, the oldest "
+              "commit, CRONOS's newest last_run_t from the Pages copy",
+              f["learn_t"] == int(ts(2026, 12, 8, 20, 55)) and f["hubs_t"] == int(ts(2026, 12, 3, 2)) and f["oldest_t"] == int(ts(2026, 12, 1, 9))
+              and f["cronos"] == {"t": int(ts(2026, 12, 8, 23, 33)), "tasks": 2}, f)
+        Kf = by_k(W.items(dict(base, landed=f)))
+        check("h. ... -> only the hub scores line is bad (learning + CRONOS landed last night)",
+              sorted(k for k in Kf if k.startswith("landed:")) == ["landed:hubs"], [(k, v["txt"]) for k, v in Kf.items() if k.startswith("landed:")])
+        f2 = W.landed_facts(repo, os.path.join(td, "nosite"), os.path.join(td, "nopages"))
+        check("h. no Pages copy and no site file: cronos None with the reason (a bad 'not readable' line, not a crash)",
+              f2["cronos"] is None and f2.get("cronos_why"), f2)
+        try:
+            W.landed_facts(os.path.join(td, "not_a_repo"), SITE, pages)
+            check("h. not a git clone: raises (collect turns it into an info line + unknown)", False)
+        except Exception:  # noqa: BLE001
+            check("h. not a git clone: raises (collect turns it into an info line + unknown)", True)
 
 
 if __name__ == "__main__":

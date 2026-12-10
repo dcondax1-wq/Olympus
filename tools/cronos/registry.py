@@ -9,6 +9,10 @@ runner   cronos    run by tools/cronos/run.py
          build     run by the site build itself
 max_age_h is in weekday hours (tools/cronos/fresh.py business_hours): the nightly jobs do not run on weekends by design,
 so Friday night's data is still "fresh" on Monday morning; after max_age_h the card says "not updated since ...".
+card=False   a card-less task (night-prometheus 2026-12-10, ORACLE): it publishes data files into an app that keeps its OWN
+             jarvis.json (aegis), so CRONOS neither requires nor stamps a card for it (not in STAMPED); the site build pulls its
+             files when the branch copy is newer by the files' own time ("t" or "generated"). `research` names the folders
+             under <out> it also writes reports into (they stay on the cronos branch / in <out>, never in the site).
 """
 from __future__ import annotations
 
@@ -35,6 +39,8 @@ class Task:
     est_min: float = 1.0           # typical billed minutes on a 2-core GitHub runner (docs/CRONOS.md budget)
     workflow: str = ""
     what: str = ""
+    card: bool = True              # False = card-less: no jarvis.json of its own (see the module doc)
+    research: tuple = ()           # folders under <out> it writes reports into (card-less ORACLE: research/oracle, research/aegis/health)
 
     @property
     def every(self) -> str:
@@ -64,6 +70,10 @@ TASKS: tuple = (
          files=("pantheon.json", "states.json", "jarvis.json"), est_min=1.0,
          what="PANTHEON: the eight free data gods (FRED, CBOE, CFTC, SqueezeMetrics, Treasury, calendar) re-read, "
               "the council verdict and the states.json Data City reads"),
+    Task("oracle", "aegis", "nightly", "cronos", 10 * 60, NIGHTLY_MAX_H,
+         files=("data/health.json",), card=False, est_min=0.5, research=("research/oracle", "research/aegis/health"),
+         what="ORACLE: PROMETHEUS nightly walk-forward (LIT + ATLAS re-run on the newest bars, flags vs yesterday) + the strategy "
+              "health monitor (aegis/data/health.json); research only, never a live file"),
     Task("hermes", "hermes", "publish", "build", 60, NIGHTLY_MAX_H, est_min=0.0,
          what="HERMES: OLYMPUS Wrapped, rebuilt from data.json inside every site build"),
     Task("tree", "tree", "weekly", "cronos", 30 * 60, WEEKLY_MAX_H,
@@ -81,7 +91,7 @@ BY_NAME = {t.name: t for t in TASKS}
 GROUPS = {"nightly": tuple(t.name for t in TASKS if t.cadence == "nightly" and t.runner == "cronos"),
           "weekly": tuple(t.name for t in TASKS if t.cadence == "weekly" and t.runner == "cronos")}
 GROUPS["all"] = GROUPS["nightly"] + GROUPS["weekly"]
-STAMPED = tuple(t.name for t in TASKS if t.runner != "build")   # the cards CRONOS stamps at every publish (hermes stamps itself)
+STAMPED = tuple(t.name for t in TASKS if t.runner != "build" and t.card)   # the cards CRONOS stamps at every publish (hermes stamps itself; card-less ORACLE has none)
 
 
 def get(name: str) -> Task:

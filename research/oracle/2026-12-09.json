@@ -1,0 +1,334 @@
+{
+ "v": 1,
+ "kind": "prometheus-nightly",
+ "date": "2026-12-09",
+ "generated": "2026-12-10T04:10:11Z",
+ "data_last_bar": "2026-12-03",
+ "data_last_bar_t": 1796334900,
+ "fingerprint": "41632be95133e5ff",
+ "cached": true,
+ "registered_end": "2026-10-16",
+ "periods": [
+  "2021-25",
+  "2026 H1",
+  "2026 Jul-Oct",
+  "forward"
+ ],
+ "baselines": {
+  "lit": {
+   "label": "LIT / Zlarior (live settings)",
+   "n_trades": 641,
+   "last_trade": "2026-12-03",
+   "periods": {
+    "2021-25": {
+     "trades": 511,
+     "sessions": 1087,
+     "tpw": 2.35,
+     "pf": 1.01,
+     "net": 1265.0,
+     "per_month": 24.0,
+     "max_dd": -19426.0,
+     "mean_r": 0.014,
+     "win_pct": 16.2
+    },
+    "2026 H1": {
+     "trades": 80,
+     "sessions": 128,
+     "tpw": 3.12,
+     "pf": 4.98,
+     "net": 33901.0,
+     "per_month": 5562.0,
+     "max_dd": -2196.0,
+     "mean_r": 0.846,
+     "win_pct": 22.5
+    },
+    "2026 Jul-Oct": {
+     "trades": 40,
+     "sessions": 78,
+     "tpw": 2.56,
+     "pf": 2.91,
+     "net": 9919.0,
+     "per_month": 2670.0,
+     "max_dd": -1396.0,
+     "mean_r": 0.744,
+     "win_pct": 35.0
+    },
+    "forward": {
+     "trades": 10,
+     "sessions": 34,
+     "tpw": 1.47,
+     "pf": 0.02,
+     "net": -1373.0,
+     "per_month": -848.0,
+     "max_dd": -1374.0,
+     "mean_r": -0.621,
+     "win_pct": 10.0
+    },
+    "last 40 trades": {
+     "trades": 40,
+     "sessions": 83,
+     "tpw": 2.41,
+     "pf": 2.68,
+     "net": 8283.0,
+     "per_month": 2096.0,
+     "max_dd": -1374.0,
+     "mean_r": 0.567,
+     "win_pct": 32.5
+    }
+   },
+   "usd_note": "LIT size rule ($800 risk a trade)"
+  },
+  "ema": {
+   "label": "ATLAS EMA (London EMA pullback)",
+   "n_trades": 647,
+   "last_trade": "2026-12-01",
+   "periods": {
+    "2021-25": {
+     "trades": 550,
+     "sessions": 1087,
+     "tpw": 2.53,
+     "pf": 1.08,
+     "net": 5942.0,
+     "per_month": 115.0,
+     "max_dd": -11490.0,
+     "mean_r": 0.043,
+     "win_pct": 10.4
+    },
+    "2026 H1": {
+     "trades": 60,
+     "sessions": 128,
+     "tpw": 2.34,
+     "pf": 2.76,
+     "net": 10951.0,
+     "per_month": 1797.0,
+     "max_dd": -1809.0,
+     "mean_r": 0.73,
+     "win_pct": 20.0
+    },
+    "2026 Jul-Oct": {
+     "trades": 26,
+     "sessions": 78,
+     "tpw": 1.67,
+     "pf": 3.04,
+     "net": 4292.0,
+     "per_month": 1155.0,
+     "max_dd": -790.0,
+     "mean_r": 0.66,
+     "win_pct": 26.9
+    },
+    "forward": {
+     "trades": 11,
+     "sessions": 34,
+     "tpw": 1.62,
+     "pf": 3.75,
+     "net": 3539.0,
+     "per_month": 2186.0,
+     "max_dd": -1287.0,
+     "mean_r": 1.287,
+     "win_pct": 27.3
+    },
+    "last 40 trades": {
+     "trades": 40,
+     "sessions": 117,
+     "tpw": 1.71,
+     "pf": 2.69,
+     "net": 7054.0,
+     "per_month": 1266.0,
+     "max_dd": -1287.0,
+     "mean_r": 0.705,
+     "win_pct": 25.0
+    }
+   },
+   "usd_note": "fixed $250 risk a trade"
+  },
+  "macd": {
+   "label": "ATLAS MACD (divergence at a sweep)",
+   "n_trades": 395,
+   "last_trade": "2026-12-02",
+   "periods": {
+    "2021-25": {
+     "trades": 343,
+     "sessions": 1087,
+     "tpw": 1.58,
+     "pf": 1.17,
+     "net": 10961.0,
+     "per_month": 212.0,
+     "max_dd": -11832.0,
+     "mean_r": 0.128,
+     "win_pct": 18.7
+    },
+    "2026 H1": {
+     "trades": 29,
+     "sessions": 128,
+     "tpw": 1.13,
+     "pf": 3.82,
+     "net": 12194.0,
+     "per_month": 2001.0,
+     "max_dd": -1323.0,
+     "mean_r": 1.682,
+     "win_pct": 37.9
+    },
+    "2026 Jul-Oct": {
+     "trades": 15,
+     "sessions": 78,
+     "tpw": 0.96,
+     "pf": 1.84,
+     "net": 1550.0,
+     "per_month": 417.0,
+     "max_dd": -882.0,
+     "mean_r": 0.413,
+     "win_pct": 33.3
+    },
+    "forward": {
+     "trades": 8,
+     "sessions": 34,
+     "tpw": 1.18,
+     "pf": 2.58,
+     "net": 2439.0,
+     "per_month": 1507.0,
+     "max_dd": -1031.0,
+     "mean_r": 1.22,
+     "win_pct": 25.0
+    },
+    "last 40 trades": {
+     "trades": 40,
+     "sessions": 202,
+     "tpw": 0.99,
+     "pf": 2.94,
+     "net": 11413.0,
+     "per_month": 1186.0,
+     "max_dd": -1219.0,
+     "mean_r": 1.141,
+     "win_pct": 32.5
+    }
+   },
+   "usd_note": "fixed $250 risk a trade"
+  },
+  "sr": {
+   "label": "ATLAS S/R (NY sweep-and-reclaim)",
+   "n_trades": 378,
+   "last_trade": "2026-11-30",
+   "periods": {
+    "2021-25": {
+     "trades": 327,
+     "sessions": 1087,
+     "tpw": 1.5,
+     "pf": 1.11,
+     "net": 5461.0,
+     "per_month": 106.0,
+     "max_dd": -4033.0,
+     "mean_r": 0.067,
+     "win_pct": 35.8
+    },
+    "2026 H1": {
+     "trades": 29,
+     "sessions": 128,
+     "tpw": 1.13,
+     "pf": 3.68,
+     "net": 6849.0,
+     "per_month": 1124.0,
+     "max_dd": -514.0,
+     "mean_r": 0.945,
+     "win_pct": 65.5
+    },
+    "2026 Jul-Oct": {
+     "trades": 16,
+     "sessions": 78,
+     "tpw": 1.03,
+     "pf": 1.94,
+     "net": 1692.0,
+     "per_month": 455.0,
+     "max_dd": -1520.0,
+     "mean_r": 0.423,
+     "win_pct": 50.0
+    },
+    "forward": {
+     "trades": 6,
+     "sessions": 34,
+     "tpw": 0.88,
+     "pf": 0.97,
+     "net": -31.0,
+     "per_month": -19.0,
+     "max_dd": -510.0,
+     "mean_r": -0.021,
+     "win_pct": 33.3
+    },
+    "last 40 trades": {
+     "trades": 40,
+     "sessions": 204,
+     "tpw": 0.98,
+     "pf": 2.15,
+     "net": 5317.0,
+     "per_month": 547.0,
+     "max_dd": -1520.0,
+     "mean_r": 0.532,
+     "win_pct": 52.5
+    }
+   },
+   "usd_note": "fixed $250 risk a trade"
+  }
+ },
+ "flags": [
+  {
+   "level": "warn",
+   "code": "data_stale",
+   "text": "Newest bar 2026-12-03: 4 weekday sessions behind 2026-12-09. The PC's bars or a TradingView export are missing; every number below stops there."
+  },
+  {
+   "level": "warn",
+   "code": "forward_pf",
+   "strategy": "lit",
+   "text": "LIT / Zlarior (live settings): forward (after 2026-10-16) PF 0.02 on 10 trades, net $-1,373."
+  },
+  {
+   "level": "info",
+   "code": "no_previous",
+   "text": "No earlier report to compare with: this run is the first reference."
+  }
+ ],
+ "checks": {
+  "lit_reproduction": {
+   "checked": true,
+   "same": true,
+   "stored_trades": 631,
+   "rerun_trades": 631,
+   "to": "2026-10-14",
+   "first_differences": []
+  },
+  "atlas_parity": {
+   "ema": {
+    "from": "2026-08-25",
+    "to": "2026-10-09",
+    "stored": 12,
+    "replay": 12,
+    "same": 11,
+    "share": 0.917
+   },
+   "macd": {
+    "from": "2026-08-31",
+    "to": "2026-10-09",
+    "stored": 10,
+    "replay": 10,
+    "same": 10,
+    "share": 1.0
+   },
+   "sr": {
+    "from": "2026-08-27",
+    "to": "2026-10-09",
+    "stored": 8,
+    "replay": 8,
+    "same": 8,
+    "share": 1.0
+   }
+  },
+  "atlas_replay_cuts": 4,
+  "atlas_stored_last": {
+   "ema": "2026-10-13",
+   "macd": "2026-10-09",
+   "sr": "2026-10-13"
+  }
+ },
+ "live_files_unchanged": true,
+ "seconds": 0.2,
+ "note": "Research only: flags, never actions. Backtest numbers on TradingView NQ1! futures bars, costs in; not money made."
+}

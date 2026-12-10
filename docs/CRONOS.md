@@ -13,6 +13,7 @@ fresh it is. Research and paper only: it never touches trading logic, `live_mode
 | FATES | 1,000 futures of today's evals from the latest `live.json` state | Mon-Fri nights, 23:07 / 00:07 | Actions saver mode | 15 min | 36 weekday hours |
 | ODEON | the replay reels, with the PC's NinjaTrader bars (heartbeat branch) + the paper ledger | Mon-Fri nights, with FATES | no new PC bars since the last run | 5 min | 36 weekday hours |
 | PANTHEON | the eight free data gods re-read (FRED, CBOE, CFTC, SqueezeMetrics, US Treasury, the calendar: key-less public files), the council verdict, `states.json` for Data City (`docs/PANTHEON.md`) | Mon-Fri nights, with FATES | never (light: also in saver mode) | 8 min | 36 weekday hours |
+| ORACLE (card-less, 2026-12-10) | PROMETHEUS nightly walk-forward (`tools/prometheus_nightly.py`: LIT + the 3 ATLAS members re-run on the newest bars, flags vs yesterday -> `research/oracle/<date>.md/json`) + the strategy health monitor (`tools/strategy_health.py` -> `aegis/data/health.json`, `research/aegis/health/`). No card of its own: AEGIS keeps its jarvis.json, CRONOS never stamps it; the site pulls `aegis/data/health.json` when its `generated` time is newer. Research only, never a live file | Mon-Fri nights, with FATES (~10-30 s) | never (light: also in saver mode) | 10 min | 36 weekday hours |
 | HERMES | OLYMPUS Wrapped | inside every site publish | never | - | (always fresh: rebuilt each publish) |
 | DAPHNE (tree) | the strategy-tree search | Sundays 14:17 / 15:17 | its data or code did not change; saver mode | 30 min | a week + 36 h (156 weekday hours) |
 | PROMETHEUS | the LIT evolution forge | Sundays, with DAPHNE | its data, LIT or code did not change; saver mode | 30 min | 156 weekday hours |
@@ -45,10 +46,10 @@ Estimated on a 2-core GitHub runner, each job rounded up to the minute; ~22 week
 
 | Job | Per run | Runs a month | Minutes a month |
 |---|---|---|---|
-| CRONOS nightly (setup 1.5 + FATES 5.5 + ODEON 0.5 + PANTHEON 1) | ~8.5 | 22 | ~187 |
+| CRONOS nightly (setup 1.5 + FATES 5.5 + ODEON 0.5 + PANTHEON 1 + ORACLE 0.5) | ~9 | 22 | ~198 |
 | CRONOS weekly, nothing changed (setup + two quick checks) | ~2 | 4.35 | ~9 |
 | CRONOS weekly, data changed (setup + DAPHNE 11 + PROMETHEUS 9) | ~21.5 | at most 4.35 | at most ~94 |
-| **CRONOS total** | | | **~196, at most ~281** |
+| **CRONOS total** | | | **~207, at most ~292** |
 | Data City (`datacity.yml`) | ~3 | 22 | ~66 |
 | Kalshi City (`kalshicity.yml`, stdlib Python, a commit only when something changed) | ~1 | 120 | ~120 |
 | Cloud monitor + watcher (measured Oct 27-31: 219 min in 5 weekdays) | | | ~960 (cap ~1,850) |

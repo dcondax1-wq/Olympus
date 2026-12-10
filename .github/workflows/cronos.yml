@@ -2,7 +2,8 @@
 # Research and paper only: it never touches live_model*.json, trading code or an order.
 #   nightly  Mon-Fri nights after the CME close (after datacity.yml): FATES (1,000 futures from the latest live.json state),
 #            ODEON (the reels, only when the PC pushed new NinjaTrader bars to the heartbeat branch) and PANTHEON (the free
-#            data gods: FRED, CBOE, CFTC, SqueezeMetrics, US Treasury, the calendar; key-less public files)
+#            data gods: FRED, CBOE, CFTC, SqueezeMetrics, US Treasury, the calendar; key-less public files) and ORACLE
+#            (card-less: PROMETHEUS nightly walk-forward -> research/oracle/, strategy health -> aegis/data/health.json; ~30 s)
 #   weekly   Sunday afternoon, before the Sunday 17:47 ET monitor publish: DAPHNE (strategy tree) and PROMETHEUS (forge),
 #            each rerun only when its data or code changed
 # Outputs: ONE force-pushed commit on the `cronos` branch (small JSON laid out like the site + cronos/status.json); main
@@ -26,7 +27,7 @@ on:
         options: [nightly, weekly, all]
         default: nightly
       task:
-        description: "Only these tasks (comma separated: fates, odeon, pantheon, tree, prometheus); empty = the group"
+        description: "Only these tasks (comma separated: fates, odeon, pantheon, oracle, tree, prometheus); empty = the group"
         type: string
         default: ""
       force:

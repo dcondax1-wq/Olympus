@@ -208,6 +208,28 @@ def run_pantheon(task, tmp, ctx):
     return {"ran": True, "note": up[len("PANTHEON: "):][:120] if up else "rebuilt"}
 
 
+def run_oracle(task, tmp, ctx):
+    """ORACLE (card-less, night-prometheus 2026-12-10): PROMETHEUS nightly (tools/prometheus_nightly.py: LIT + ATLAS re-run on the
+    newest bars, compared with yesterday's report) into <out>/research/oracle/, then the strategy health monitor
+    (tools/strategy_health.py) -> tmp/data/health.json (moved to <out>/aegis/data/ once it parses) + <out>/research/aegis/health/.
+    Yesterday = <out>/research/oracle/latest.json, seeded once from the repo's copy when <out> has none. Research only: both
+    tools hash the live files before and after and never write them."""
+    out = os.path.abspath(ctx["out"])                           # the tools run from the repo root: absolute paths only
+    rdir = os.path.join(out, "research", "oracle")
+    os.makedirs(rdir, exist_ok=True)
+    cmd = py("tools/prometheus_nightly.py", "--out-dir", rdir)
+    seed = os.path.join(ROOT, "research", "oracle", "latest.json")
+    if not os.path.exists(os.path.join(rdir, "latest.json")) and os.path.exists(seed):
+        cmd += ["--prev", seed]
+    sub(cmd, task.timeout_s, ctx["log"])
+    sub(py("tools/strategy_health.py", "--out", os.path.join(os.path.abspath(tmp), "data", "health.json"),
+           "--research-dir", os.path.join(out, "research", "aegis", "health")), task.timeout_s, ctx["log"])
+    pn = next((x for x in reversed(ctx["log"]) if x.startswith("PROMETHEUS nightly:")), "")
+    hl = next((x for x in reversed(ctx["log"]) if x.startswith("ORACLE health:")), "")
+    note = "; ".join(x.split(":", 1)[1].strip() for x in (pn, hl) if x)
+    return {"ran": True, "note": note[:200] or "rebuilt"}
+
+
 def _weekly(cmd_args):
     def runner(task, tmp, ctx):
         fp = fingerprint(task.inputs)
@@ -225,6 +247,7 @@ RUNNERS = {
     "fates": run_fates,
     "odeon": run_odeon,
     "pantheon": run_pantheon,
+    "oracle": run_oracle,
     "tree": _weekly(("-m", "tools.strategytree", "--no-runs", "--procs", str(max(1, min(4, os.cpu_count() or 1))))),
     "prometheus": _weekly(("-m", "tools.prometheus.forge", "--no-runs")),
 }
@@ -296,7 +319,9 @@ def run(names, out=DEFAULT_OUT, now=None, force=False, saver=False, runners=None
                 check_outputs(task, tmp)
                 os.makedirs(os.path.join(out, task.app), exist_ok=True)
                 for f in task.files:
-                    os.replace(os.path.join(tmp, f), os.path.join(out, task.app, f))
+                    dst = os.path.join(out, task.app, f)
+                    os.makedirs(os.path.dirname(dst), exist_ok=True)      # card-less ORACLE publishes aegis/data/health.json
+                    os.replace(os.path.join(tmp, f), dst)
                 entry["data_t"] = int(t_start)
             entry.update(ok=True, ran=bool(res.get("ran")), last_ok_t=int(t_start), note=str(res.get("note") or "")[:200],
                          error="")

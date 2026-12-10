@@ -1,0 +1,92 @@
+{
+ "v": 1,
+ "strategy": "LIT",
+ "generated": "2026-12-10T04:57:33Z",
+ "status": "RED",
+ "action": "look closer (not a stop)",
+ "probably_broken": false,
+ "say": "10-trade alarm RED (-6.25R); 20-trade watch OK (+12.79R); probably-broken line pending (0 of 10 trades after 2026-12-03)",
+ "statuses": "OK | AMBER (below the higher reference line) | RED (below both) | PENDING (fewer trades than the line needs)",
+ "lines": [
+  {
+   "id": "alarm_10",
+   "kind": "alarm",
+   "label": "Last 10 LIT trades",
+   "n": 10,
+   "red_below_r": -4.19,
+   "amber_below_r": -3.45,
+   "red_below_usd": -1256,
+   "action": "look closer (not a stop)",
+   "twin": {
+    "trades": 10,
+    "of": 10,
+    "sum_r": -6.25,
+    "net_usd": -1382,
+    "since": "2026-10-26",
+    "status": "RED"
+   },
+   "live": {
+    "trades": 4,
+    "of": 10,
+    "sum_r": -4.08,
+    "net_usd": -1094,
+    "since": "2026-10-28",
+    "status": "PENDING"
+   }
+  },
+  {
+   "id": "watch_20",
+   "kind": "watch",
+   "label": "Last 20 LIT trades",
+   "n": 20,
+   "red_below_r": -1.31,
+   "amber_below_r": -0.96,
+   "red_below_usd": -512,
+   "action": "watch: if RED, look closer; not proof on its own",
+   "twin": {
+    "trades": 20,
+    "of": 20,
+    "sum_r": 12.79,
+    "net_usd": 5452,
+    "since": "2026-09-28",
+    "status": "OK"
+   },
+   "live": {
+    "trades": 4,
+    "of": 20,
+    "sum_r": -4.08,
+    "net_usd": -1094,
+    "since": "2026-10-28",
+    "status": "PENDING"
+   }
+  },
+  {
+   "id": "broken_next10",
+   "kind": "probably_broken",
+   "label": "The 10 LIT trades after 2026-12-03",
+   "n": 10,
+   "after": "2026-12-03",
+   "red_below_r": -4.19,
+   "amber_below_r": -4.19,
+   "red_below_usd": -1256,
+   "action": "probably broken: pausing LIT is the owner's call",
+   "twin": {
+    "trades": 0,
+    "of": 10,
+    "sum_r": 0.0,
+    "net_usd": 0,
+    "since": null,
+    "status": "PENDING"
+   },
+   "live": {
+    "trades": 0,
+    "of": 10,
+    "sum_r": 0,
+    "net_usd": 0,
+    "since": null,
+    "status": "PENDING"
+   }
+  }
+ ],
+ "_fixture": "trimmed copy of night-aegis-litbase e2ac20aa6 research/aegis/litbase/lines.json (3 of 4 lines, no live_signals / sources)"
+}

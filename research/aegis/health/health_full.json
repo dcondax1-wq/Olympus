@@ -1,0 +1,893 @@
+{
+ "v": 1,
+ "date": "2026-12-10",
+ "generated": "2026-12-10T05:03:31Z",
+ "data_last_bar": "2026-12-03",
+ "spec": "research/aegis/health/SPEC.md",
+ "strategies": {
+  "lit": {
+   "name": "LIT (Zlarior)",
+   "reference": {
+    "from": "2026-01-01",
+    "to": "2026-10-16",
+    "trades": 120,
+    "sessions": 206,
+    "mfe_p25_r": 1.109,
+    "freq_p10_per_week": 2.0
+   },
+   "backtest": {
+    "n": 40,
+    "from": "2026-08-11",
+    "to": "2026-12-03",
+    "net_usd": 8283.0,
+    "checks": {
+     "expectancy": {
+      "level": "ok",
+      "value": 0.567,
+      "rule": "mean R < 0",
+      "note": ""
+     },
+     "pf": {
+      "level": "ok",
+      "value": 2.15,
+      "rule": "PF < 1.0",
+      "note": ""
+     },
+     "mfe": {
+      "level": "warn",
+      "value": 0.831,
+      "rule": "median MFE < P25 1.109 R",
+      "note": ""
+     },
+     "frequency": {
+      "level": "warn",
+      "value": 1.5,
+      "rule": "signals/week < P10 2.0",
+      "note": ""
+     }
+    }
+   },
+   "live": {
+    "n_total": 3,
+    "n": 3,
+    "from": "2026-10-28",
+    "to": "2026-12-03",
+    "net_usd": -992.0,
+    "accounts_copies": 4,
+    "relabelled_from_lit_accounts": 0,
+    "checks": {
+     "expectancy": {
+      "level": "insufficient",
+      "value": -1.02,
+      "rule": "mean R < 0",
+      "note": "only 3 signal(s) of the 10 needed"
+     },
+     "pf": {
+      "level": "insufficient",
+      "value": null,
+      "rule": "PF < 1.0",
+      "note": "only 3 signal(s) of the 10 needed"
+     },
+     "mfe": {
+      "level": "insufficient",
+      "value": 0.697,
+      "rule": "median MFE < P25 1.109",
+      "note": "only 3 signal(s) of the 10 needed"
+     },
+     "frequency": {
+      "level": "insufficient",
+      "value": 0.38,
+      "rule": "signals/week < P10 2.0",
+      "note": "this stream does not cover the last 40 sessions"
+     },
+     "latency": {
+      "level": "ok",
+      "value": 0,
+      "rule": "> 1 bar after the twin",
+      "note": "0 of 3 matched signals late; worst 0 s on 2026-10-28; entry price vs twin: 0.0, 3.0, 0.0 ticks"
+     },
+     "live_vs_backtest": {
+      "level": "insufficient",
+      "value": -0.002,
+      "rule": ">= 5 pairs, mean live-twin R <= -0.25, >= 60% worse",
+      "note": "3 matched pair(s)"
+     },
+     "unmatched": {
+      "live_without_twin": 0,
+      "twin_without_live": 5,
+      "twin_without_live_days": [
+       "2026-11-03",
+       "2026-11-10",
+       "2026-11-11",
+       "2026-12-01",
+       "2026-12-02"
+      ]
+     }
+    },
+    "pairs": [
+     {
+      "day": "2026-10-28",
+      "live_t": 1793173380,
+      "twin_t": 1793173380,
+      "latency_s": 0,
+      "tol_s": 60,
+      "slip_ticks": 0.0,
+      "live_r": -1.03,
+      "twin_r": -1.022,
+      "diff_r": -0.008,
+      "live_usd": -437.0,
+      "accounts": 1
+     },
+     {
+      "day": "2026-11-16",
+      "live_t": 1794827760,
+      "twin_t": 1794827760,
+      "latency_s": 0,
+      "tol_s": 60,
+      "slip_ticks": 3.0,
+      "live_r": -1.01,
+      "twin_r": -1.015,
+      "diff_r": 0.005,
+      "live_usd": -129.4,
+      "accounts": 1
+     },
+     {
+      "day": "2026-12-03",
+      "live_t": 1796290140,
+      "twin_t": 1796290140,
+      "latency_s": 0,
+      "tol_s": 60,
+      "slip_ticks": 0.0,
+      "live_r": -1.02,
+      "twin_r": -1.018,
+      "diff_r": -0.002,
+      "live_usd": -425.6,
+      "accounts": 2
+     }
+    ]
+   },
+   "warnings": [
+    "backtest mfe",
+    "backtest frequency"
+   ]
+  },
+  "ema": {
+   "name": "ATLAS EMA",
+   "reference": {
+    "from": "2021-10-01",
+    "to": "2026-10-16",
+    "trades": 636,
+    "sessions": 1293,
+    "mfe_p25_r": 0.829,
+    "freq_p10_per_week": 2.0
+   },
+   "backtest": {
+    "n": 40,
+    "from": "2026-06-24",
+    "to": "2026-12-01",
+    "net_usd": 7054.0,
+    "checks": {
+     "expectancy": {
+      "level": "ok",
+      "value": 0.705,
+      "rule": "mean R < 0",
+      "note": ""
+     },
+     "pf": {
+      "level": "ok",
+      "value": 2.69,
+      "rule": "PF < 1.0",
+      "note": ""
+     },
+     "mfe": {
+      "level": "ok",
+      "value": 1.274,
+      "rule": "median MFE < P25 0.829 R",
+      "note": ""
+     },
+     "frequency": {
+      "level": "warn",
+      "value": 1.5,
+      "rule": "signals/week < P10 2.0",
+      "note": ""
+     }
+    }
+   },
+   "live": {
+    "n_total": 2,
+    "n": 2,
+    "from": "2026-11-06",
+    "to": "2026-11-17",
+    "net_usd": 1623.0,
+    "accounts_copies": 2,
+    "relabelled_from_lit_accounts": 0,
+    "checks": {
+     "expectancy": {
+      "level": "insufficient",
+      "value": 2.805,
+      "rule": "mean R < 0",
+      "note": "only 2 signal(s) of the 10 needed"
+     },
+     "pf": {
+      "level": "insufficient",
+      "value": null,
+      "rule": "PF < 1.0",
+      "note": "only 2 signal(s) of the 10 needed"
+     },
+     "mfe": {
+      "level": "insufficient",
+      "value": 4.107,
+      "rule": "median MFE < P25 0.829",
+      "note": "only 2 signal(s) of the 10 needed"
+     },
+     "frequency": {
+      "level": "insufficient",
+      "value": 0.25,
+      "rule": "signals/week < P10 2.0",
+      "note": "this stream does not cover the last 40 sessions"
+     },
+     "latency": {
+      "level": "ok",
+      "value": 0,
+      "rule": "> 1 bar after the twin",
+      "note": "0 of 2 matched signals late; worst 0 s on 2026-11-06; entry price vs twin: 9.0, 11.0 ticks"
+     },
+     "live_vs_backtest": {
+      "level": "insufficient",
+      "value": -0.114,
+      "rule": ">= 5 pairs, mean live-twin R <= -0.25, >= 60% worse",
+      "note": "2 matched pair(s)"
+     },
+     "unmatched": {
+      "live_without_twin": 0,
+      "twin_without_live": 4,
+      "twin_without_live_days": [
+       "2026-11-10",
+       "2026-11-13",
+       "2026-11-20",
+       "2026-12-01"
+      ]
+     }
+    },
+    "pairs": [
+     {
+      "day": "2026-11-06",
+      "live_t": 1793955600,
+      "twin_t": 1793955600,
+      "latency_s": 0,
+      "tol_s": 300,
+      "slip_ticks": 9.0,
+      "live_r": -0.98,
+      "twin_r": -1.0293,
+      "diff_r": 0.049,
+      "live_usd": -168.81,
+      "accounts": 1
+     },
+     {
+      "day": "2026-11-17",
+      "live_t": 1794921600,
+      "twin_t": 1794921600,
+      "latency_s": 0,
+      "tol_s": 300,
+      "slip_ticks": 11.0,
+      "live_r": 6.59,
+      "twin_r": 6.8655,
+      "diff_r": -0.276,
+      "live_usd": 1791.89,
+      "accounts": 1
+     }
+    ]
+   },
+   "warnings": [
+    "backtest frequency"
+   ]
+  },
+  "macd": {
+   "name": "ATLAS MACD",
+   "reference": {
+    "from": "2021-10-01",
+    "to": "2026-10-16",
+    "trades": 387,
+    "sessions": 1293,
+    "mfe_p25_r": 0.639,
+    "freq_p10_per_week": 0.75
+   },
+   "backtest": {
+    "n": 40,
+    "from": "2026-02-25",
+    "to": "2026-12-02",
+    "net_usd": 11413.0,
+    "checks": {
+     "expectancy": {
+      "level": "ok",
+      "value": 1.141,
+      "rule": "mean R < 0",
+      "note": ""
+     },
+     "pf": {
+      "level": "ok",
+      "value": 2.94,
+      "rule": "PF < 1.0",
+      "note": ""
+     },
+     "mfe": {
+      "level": "ok",
+      "value": 0.919,
+      "rule": "median MFE < P25 0.639 R",
+      "note": ""
+     },
+     "frequency": {
+      "level": "ok",
+      "value": 1.12,
+      "rule": "signals/week < P10 0.75",
+      "note": ""
+     }
+    }
+   },
+   "live": {
+    "n_total": 2,
+    "n": 2,
+    "from": "2026-11-18",
+    "to": "2026-12-02",
+    "net_usd": 2254.0,
+    "accounts_copies": 5,
+    "relabelled_from_lit_accounts": 1,
+    "checks": {
+     "expectancy": {
+      "level": "insufficient",
+      "value": 3.555,
+      "rule": "mean R < 0",
+      "note": "only 2 signal(s) of the 10 needed"
+     },
+     "pf": {
+      "level": "insufficient",
+      "value": null,
+      "rule": "PF < 1.0",
+      "note": "only 2 signal(s) of the 10 needed"
+     },
+     "mfe": {
+      "level": "insufficient",
+      "value": 4.497,
+      "rule": "median MFE < P25 0.639",
+      "note": "only 2 signal(s) of the 10 needed"
+     },
+     "frequency": {
+      "level": "insufficient",
+      "value": 0.25,
+      "rule": "signals/week < P10 0.75",
+      "note": "this stream does not cover the last 40 sessions"
+     },
+     "latency": {
+      "level": "ok",
+      "value": 0,
+      "rule": "> 1 bar after the twin",
+      "note": "0 of 2 matched signals late; worst 0 s on 2026-11-18; entry price vs twin: 15.0, 2.0 ticks"
+     },
+     "live_vs_backtest": {
+      "level": "insufficient",
+      "value": 0.1,
+      "rule": ">= 5 pairs, mean live-twin R <= -0.25, >= 60% worse",
+      "note": "2 matched pair(s)"
+     },
+     "unmatched": {
+      "live_without_twin": 0,
+      "twin_without_live": 1,
+      "twin_without_live_days": [
+       "2026-11-30"
+      ]
+     }
+    },
+    "pairs": [
+     {
+      "day": "2026-11-18",
+      "live_t": 1794995400,
+      "twin_t": 1794995400,
+      "latency_s": 0,
+      "tol_s": 300,
+      "slip_ticks": 15.0,
+      "live_r": -0.92,
+      "twin_r": -1.044,
+      "diff_r": 0.124,
+      "live_usd": -112.8,
+      "accounts": 1
+     },
+     {
+      "day": "2026-12-02",
+      "live_t": 1796196600,
+      "twin_t": 1796196600,
+      "latency_s": 0,
+      "tol_s": 300,
+      "slip_ticks": 2.0,
+      "live_r": 8.03,
+      "twin_r": 7.955,
+      "diff_r": 0.075,
+      "live_usd": 2366.7,
+      "accounts": 4
+     }
+    ]
+   },
+   "warnings": []
+  },
+  "sr": {
+   "name": "ATLAS S/R",
+   "reference": {
+    "from": "2021-10-01",
+    "to": "2026-10-16",
+    "trades": 372,
+    "sessions": 1293,
+    "mfe_p25_r": 0.896,
+    "freq_p10_per_week": 1.0
+   },
+   "backtest": {
+    "n": 40,
+    "from": "2026-02-23",
+    "to": "2026-11-30",
+    "net_usd": 5317.0,
+    "checks": {
+     "expectancy": {
+      "level": "ok",
+      "value": 0.532,
+      "rule": "mean R < 0",
+      "note": ""
+     },
+     "pf": {
+      "level": "ok",
+      "value": 2.15,
+      "rule": "PF < 1.0",
+      "note": ""
+     },
+     "mfe": {
+      "level": "ok",
+      "value": 1.853,
+      "rule": "median MFE < P25 0.896 R",
+      "note": ""
+     },
+     "frequency": {
+      "level": "warn",
+      "value": 0.88,
+      "rule": "signals/week < P10 1.0",
+      "note": ""
+     }
+    }
+   },
+   "live": {
+    "n_total": 0,
+    "n": 0,
+    "from": null,
+    "to": null,
+    "net_usd": 0,
+    "accounts_copies": 0,
+    "relabelled_from_lit_accounts": 0,
+    "checks": {
+     "expectancy": {
+      "level": "insufficient",
+      "value": null,
+      "rule": "mean R < 0",
+      "note": "only 0 signal(s) of the 10 needed"
+     },
+     "pf": {
+      "level": "insufficient",
+      "value": null,
+      "rule": "PF < 1.0",
+      "note": "only 0 signal(s) of the 10 needed"
+     },
+     "mfe": {
+      "level": "insufficient",
+      "value": null,
+      "rule": "median MFE < P25 0.896",
+      "note": "only 0 signal(s) of the 10 needed"
+     },
+     "frequency": {
+      "level": "insufficient",
+      "value": 0.0,
+      "rule": "signals/week < P10 1.0",
+      "note": "this stream does not cover the last 40 sessions"
+     },
+     "latency": {
+      "level": "insufficient",
+      "value": null,
+      "rule": "> 1 bar after the twin",
+      "note": "no matched live signal"
+     },
+     "live_vs_backtest": {
+      "level": "insufficient",
+      "value": null,
+      "rule": ">= 5 pairs, mean live-twin R <= -0.25, >= 60% worse",
+      "note": "0 matched pair(s)"
+     },
+     "unmatched": {
+      "live_without_twin": 0,
+      "twin_without_live": 0,
+      "twin_without_live_days": []
+     }
+    },
+    "pairs": []
+   },
+   "warnings": [
+    "backtest frequency"
+   ]
+  },
+  "atlas": {
+   "name": "ATLAS (3 members pooled)",
+   "reference": {
+    "from": "2021-10-01",
+    "to": "2026-10-16",
+    "trades": 1395,
+    "sessions": 1293,
+    "mfe_p25_r": 0.813,
+    "freq_p10_per_week": 4.38
+   },
+   "backtest": {
+    "n": 40,
+    "from": "2026-09-23",
+    "to": "2026-12-02",
+    "net_usd": 9477.0,
+    "checks": {
+     "expectancy": {
+      "level": "ok",
+      "value": 0.948,
+      "rule": "mean R < 0",
+      "note": ""
+     },
+     "pf": {
+      "level": "ok",
+      "value": 3.01,
+      "rule": "PF < 1.0",
+      "note": ""
+     },
+     "mfe": {
+      "level": "ok",
+      "value": 2.146,
+      "rule": "median MFE < P25 0.813 R",
+      "note": ""
+     },
+     "frequency": {
+      "level": "warn",
+      "value": 3.5,
+      "rule": "signals/week < P10 4.38",
+      "note": ""
+     }
+    }
+   },
+   "live": {
+    "n_total": 4,
+    "n": 4,
+    "from": "2026-11-06",
+    "to": "2026-12-02",
+    "net_usd": 3877.0,
+    "accounts_copies": 7,
+    "relabelled_from_lit_accounts": 1,
+    "checks": {
+     "expectancy": {
+      "level": "insufficient",
+      "value": 3.18,
+      "rule": "mean R < 0",
+      "note": "only 4 signal(s) of the 10 needed"
+     },
+     "pf": {
+      "level": "insufficient",
+      "value": null,
+      "rule": "PF < 1.0",
+      "note": "only 4 signal(s) of the 10 needed"
+     },
+     "mfe": {
+      "level": "insufficient",
+      "value": 4.237,
+      "rule": "median MFE < P25 0.813",
+      "note": "only 4 signal(s) of the 10 needed"
+     },
+     "frequency": {
+      "level": "insufficient",
+      "value": 0.5,
+      "rule": "signals/week < P10 4.38",
+      "note": "this stream does not cover the last 40 sessions"
+     },
+     "latency": {
+      "level": "ok",
+      "value": 0,
+      "rule": "> 1 bar after the twin",
+      "note": "0 of 4 matched signals late; worst 0 s on 2026-11-06; entry price vs twin: 9.0, 11.0, 15.0, 2.0 ticks"
+     },
+     "live_vs_backtest": {
+      "level": "insufficient",
+      "value": -0.007,
+      "rule": ">= 5 pairs, mean live-twin R <= -0.25, >= 60% worse",
+      "note": "4 matched pair(s)"
+     },
+     "unmatched": {
+      "live_without_twin": 0,
+      "twin_without_live": 11,
+      "twin_without_live_days": [
+       "2026-11-11",
+       "2026-11-12",
+       "2026-11-13",
+       "2026-11-13",
+       "2026-11-17",
+       "2026-11-20",
+       "2026-11-27",
+       "2026-11-30",
+       "2026-11-30",
+       "2026-12-01"
+      ]
+     }
+    },
+    "pairs": [
+     {
+      "day": "2026-11-06",
+      "live_t": 1793955600,
+      "twin_t": 1793955600,
+      "latency_s": 0,
+      "tol_s": 300,
+      "slip_ticks": 9.0,
+      "live_r": -0.98,
+      "twin_r": -1.0293,
+      "diff_r": 0.049,
+      "live_usd": -168.81,
+      "accounts": 1
+     },
+     {
+      "day": "2026-11-17",
+      "live_t": 1794921600,
+      "twin_t": 1794921600,
+      "latency_s": 0,
+      "tol_s": 300,
+      "slip_ticks": 11.0,
+      "live_r": 6.59,
+      "twin_r": 6.8655,
+      "diff_r": -0.276,
+      "live_usd": 1791.89,
+      "accounts": 1
+     },
+     {
+      "day": "2026-11-18",
+      "live_t": 1794995400,
+      "twin_t": 1794995400,
+      "latency_s": 0,
+      "tol_s": 300,
+      "slip_ticks": 15.0,
+      "live_r": -0.92,
+      "twin_r": -1.044,
+      "diff_r": 0.124,
+      "live_usd": -112.8,
+      "accounts": 1
+     },
+     {
+      "day": "2026-12-02",
+      "live_t": 1796196600,
+      "twin_t": 1796196600,
+      "latency_s": 0,
+      "tol_s": 300,
+      "slip_ticks": 2.0,
+      "live_r": 8.03,
+      "twin_r": 7.955,
+      "diff_r": 0.075,
+      "live_usd": 2366.7,
+      "accounts": 4
+     }
+    ]
+   },
+   "warnings": [
+    "backtest frequency"
+   ]
+  }
+ },
+ "live_notes": [
+  "trades.json: 11 live account fills (built 2026-10-25 15:38, data branch to 2026-12-04)",
+  "data/pc_days: none pulled in this checkout",
+  "lit_journal.jsonl: 0 non-backtest rows",
+  "board: 0 trade rows"
+ ],
+ "live_signals_total": 7,
+ "live_account_fills": 11,
+ "unattributed": [],
+ "attribution": {
+  "record": 4,
+  "lit twin": 3,
+  "ATLAS": 0,
+  "no backtest twin": 0
+ },
+ "litbase": [
+  {
+   "id": "alarm_10",
+   "label": "Last 10 LIT trades",
+   "n": 10.0,
+   "red_r": -4.19,
+   "amber_r": -3.45,
+   "red_usd": -1256.0,
+   "action": "look closer (not a stop)",
+   "twin": {
+    "trades": 10.0,
+    "of": 10.0,
+    "sum_r": -6.25,
+    "net_usd": -1382.0,
+    "since": "2026-10-26",
+    "status": "RED"
+   },
+   "live": {
+    "trades": 4.0,
+    "of": 10.0,
+    "sum_r": -4.08,
+    "net_usd": -1094.0,
+    "since": "2026-10-28",
+    "status": "PENDING"
+   },
+   "status": "RED",
+   "level": "warn",
+   "generated": "2026-12-10T04:57:33Z"
+  },
+  {
+   "id": "watch_20",
+   "label": "Last 20 LIT trades",
+   "n": 20.0,
+   "red_r": -1.31,
+   "amber_r": -0.96,
+   "red_usd": -512.0,
+   "action": "watch: if RED, look closer; not proof on its own",
+   "twin": {
+    "trades": 20.0,
+    "of": 20.0,
+    "sum_r": 12.79,
+    "net_usd": 5452.0,
+    "since": "2026-09-28",
+    "status": "OK"
+   },
+   "live": {
+    "trades": 4.0,
+    "of": 20.0,
+    "sum_r": -4.08,
+    "net_usd": -1094.0,
+    "since": "2026-10-28",
+    "status": "PENDING"
+   },
+   "status": "OK",
+   "level": "ok",
+   "generated": "2026-12-10T04:57:33Z"
+  },
+  {
+   "id": "confirm_30",
+   "label": "Last 30 LIT trades",
+   "n": 30.0,
+   "red_r": 2.84,
+   "amber_r": 2.84,
+   "red_usd": 594.0,
+   "action": "confirms a broken LIT together with broken_next10",
+   "twin": {
+    "trades": 30.0,
+    "of": 30.0,
+    "sum_r": 16.81,
+    "net_usd": 6142.0,
+    "since": "2026-09-04",
+    "status": "OK"
+   },
+   "live": {
+    "trades": 4.0,
+    "of": 30.0,
+    "sum_r": -4.08,
+    "net_usd": -1094.0,
+    "since": "2026-10-28",
+    "status": "PENDING"
+   },
+   "status": "OK",
+   "level": "ok",
+   "generated": "2026-12-10T04:57:33Z"
+  },
+  {
+   "id": "broken_next10",
+   "label": "The 10 LIT trades after 2026-12-03",
+   "n": 10.0,
+   "red_r": -4.19,
+   "amber_r": -4.19,
+   "red_usd": -1256.0,
+   "action": "probably broken: pausing LIT is the owner's call",
+   "twin": {
+    "trades": 0.0,
+    "of": 10.0,
+    "sum_r": 0.0,
+    "net_usd": 0.0,
+    "since": null,
+    "status": "PENDING"
+   },
+   "live": {
+    "trades": 0.0,
+    "of": 10.0,
+    "sum_r": 0.0,
+    "net_usd": 0.0,
+    "since": null,
+    "status": "PENDING"
+   },
+   "status": "PENDING",
+   "level": "info",
+   "generated": "2026-12-10T04:57:33Z"
+  }
+ ],
+ "litbase_overall": {
+  "generated": "2026-12-10T04:57:33Z",
+  "status": "RED",
+  "level": "warn",
+  "action": "look closer (not a stop)",
+  "probably_broken": false,
+  "say": "10-trade alarm RED (-6.25R); 20-trade watch OK (+12.79R); probably-broken line pending (0 of 10 trades after 2026-12-03)"
+ },
+ "archive_trades": [
+  {
+   "acct": "lit",
+   "day": "2026-12-09",
+   "entry_t": 1796803500,
+   "exit": "STOP",
+   "exit_t": 1796806800,
+   "key": "lit",
+   "open": false,
+   "qty": 2,
+   "r": -0.981,
+   "side": "SHORT",
+   "src": "live",
+   "usd": -240.79,
+   "as_strategy": "ema",
+   "why": "the PC's ATLAS board line says EMA went short at 03:05 ET that day"
+  },
+  {
+   "acct": "atlas",
+   "day": "2026-12-09",
+   "entry_t": 1796826600,
+   "exit": "STOP",
+   "exit_t": 1796826904,
+   "key": "macd_sweep",
+   "member": "MACD",
+   "open": false,
+   "qty": 1,
+   "r": -1.016,
+   "side": "SHORT",
+   "src": "live",
+   "usd": -155.4,
+   "as_strategy": "macd",
+   "why": "the record names the ATLAS member"
+  },
+  {
+   "acct": "lit",
+   "day": "2026-12-09",
+   "entry_t": 1796826600,
+   "exit": "STOP",
+   "exit_t": 1796826660,
+   "key": "lit",
+   "open": false,
+   "qty": 1,
+   "r": -1.406,
+   "side": "SHORT",
+   "src": "live",
+   "usd": -155.4,
+   "as_strategy": "macd",
+   "why": "ATLAS MACD opened the same minute and side on the ATLAS account"
+  }
+ ],
+ "archive_where": "the scratchpad copy; the repo is public",
+ "eval_pass": {
+  "src": "night-aegis-fleet 2a962d81f (pinned copy)",
+  "generated": "2026-12-10T04:24:28Z",
+  "n": 1000,
+  "H1": {
+   "pass21": 84.9,
+   "pass42": 93.5,
+   "fail21": 4.3,
+   "fail42": 5.7,
+   "pass_6mo": 94.1,
+   "med_pass": 8.0
+  },
+  "H2": {
+   "pass21": 79.4,
+   "pass42": 86.9,
+   "fail21": 8.0,
+   "fail42": 11.4,
+   "pass_6mo": 88.2,
+   "med_pass": 7.0
+  },
+  "REF": {
+   "pass21": 30.9,
+   "pass42": 36.8,
+   "fail21": 42.5,
+   "fail42": 57.8,
+   "pass_6mo": 37.9,
+   "med_pass": 10.0
+  }
+ },
+ "fingerprint": "41632be95133e5ff"
+}

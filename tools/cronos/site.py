@@ -7,6 +7,7 @@
             with CRONOS_FETCH=1. CRONOS_DIR=<folder> reads a local copy laid out like the branches (<dir>/cronos/...,
             <dir>/datacity/...). A missing branch or file is skipped. Optional files (registry optional_files: kalshicity's
             whatif.json and forward.json) are copied when the branch has them as valid JSON and never decide whether the app is pulled.
+            A card-less task (ORACLE: aegis/data/health.json) is pulled when its files' own time ("t" / "generated") is newer.
   2. stamp  every research app's jarvis.json (registry.STAMPED) gets t = this publish and its freshness (tools/cronos/fresh.py).
 Never raises into the build (the caller wraps it too); returns a short summary per app.
 """
@@ -22,6 +23,7 @@ try:  # no black console flashes from its git children on Windows (engine/nowind
 except Exception:  # noqa: BLE001
     pass
 
+import datetime as _dt
 import json
 import os
 import subprocess
@@ -133,6 +135,26 @@ def _load_bytes(path):
         return None
 
 
+def doc_time(doc) -> int:
+    """A card-less data file's own time: a numeric t, else an ISO 'generated' / 'updated' stamp (UTC when it has no zone); 0 when none."""
+    if not isinstance(doc, dict):
+        return 0
+    t = doc.get("t")
+    if isinstance(t, (int, float)) and t > 0:
+        return int(t)
+    for k in ("generated", "updated"):
+        v = doc.get(k)
+        if isinstance(v, str) and v:
+            try:
+                d = _dt.datetime.fromisoformat(v.replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            if d.tzinfo is None:
+                d = d.replace(tzinfo=_dt.timezone.utc)
+            return int(d.timestamp())
+    return 0
+
+
 def pull(out: str, readers: dict, log=print) -> tuple:
     """Copy each app's branch files into the site when newer. Returns ({app: note}, status or None)."""
     notes, status = {}, None
@@ -168,9 +190,13 @@ def pull(out: str, readers: dict, log=print) -> tuple:
                 continue
             if _load_bytes(os.path.join(out, *dst.split("/"))) != raw:
                 extra[dst] = raw
-        card_dst = next(dst for _, dst in pairs if dst.endswith("jarvis.json"))
-        new_t = fresh.data_time(_json(blobs[card_dst])) or 0
-        old_t = fresh.data_time(_load(os.path.join(out, *card_dst.split("/")))) or 0
+        card_dst = next((dst for _, dst in pairs if dst.endswith("jarvis.json")), None)
+        if card_dst:
+            new_t = fresh.data_time(_json(blobs[card_dst])) or 0
+            old_t = fresh.data_time(_load(os.path.join(out, *card_dst.split("/")))) or 0
+        else:                                            # card-less (ORACLE -> aegis/data/health.json): the files' own time
+            new_t = max(doc_time(_json(raw)) for raw in blobs.values())
+            old_t = max(doc_time(_load(os.path.join(out, *dst.split("/")))) for dst in blobs)
         if new_t <= old_t:
             blobs = {}                                   # the required copy is as new: only the optional ones may still move
         for dst, raw in {**blobs, **extra}.items():
@@ -222,5 +248,6 @@ def apply(out: str, now: float | None = None, readers: dict | None = None, log=p
     placeholders(out)
     states = stamp_all(out, status, now)
     res = {name: f"{states.get(name, 'not stamped')}; {notes.get(name, '-')}" for name in registry.STAMPED}
+    res.update({t.name: f"no card; {notes.get(t.name, '-')}" for t in registry.TASKS if not t.card and t.runner != "build"})
     log("  cronos: " + "; ".join(f"{k} {v}" for k, v in res.items()))
     return res

@@ -16,6 +16,15 @@ A previous item with the same k is replaced; a warn / bad one that is gone (or n
     python -X utf8 tools/claude_watch.py --push             + commit ONLY nq/updates.json in the GitHub Pages checkout and push it
     --site DIR|URL (default the live site), --feed FILE (a saved PC post instead of ntfy), --offline (no board git fetch / ntfy),
     --pages DIR (the Pages checkout, default /home/user/dcondax1-wq.github.io)
+    --archive-dir DIR   also copy the ntfy status topic (last 12 h) into DIR's ET day files (tools/feed_archive.py; hourly, so no
+                        post is lost to ntfy's 12-hour cache between the nightly merges into research/feed_archive/, which
+                        happen only while the repo is private; a DIR inside a git checkout of a public repo is skipped, one line why)
+
+"Output landed" (lead 2026-12-10: the nightly fresh-session jobs failed to ship for ~13 nights and nothing noticed): a [bad] line
+when the pc branch (this clone's HEAD, git log only: no fetch of its own) has no "Nightly learning" commit in 30 weekday hours,
+when the Market Brain hub scores (tools/web_public/nq/hubs/scores.json) last landed over 30 weekday hours ago, or when CRONOS's
+published run log (cronos/status.json: the Pages checkout's copy, else the site's) is over 26 weekday hours old or empty.
+Weekday hours (tools/cronos/fresh.business_hours) because those jobs do not run on weekends.
 
 Read only everywhere else: never trades, arms, routes, never runs gh_publish, never touches another file of the Pages repo.
 Privacy: engine/hidden_bots.scrub_public + tools/site_privacy.clean_string on every line, no account ids / last-4 digits.
@@ -56,6 +65,10 @@ FIXED_KEEP_S = 24 * 3600            # a "Fixed: ..." line leaves after a day (rt
 # always goes). Committed as the same author as gh_publish.
 HEARTBEAT_S, MAX_PUSHES_DAY = 3 * 3600, 12
 GIT_NAME, GIT_EMAIL = "dcondax1-wq", "dcondax1-wq@users.noreply.github.com"
+# "output landed" checks (lead 2026-12-10): weekday hours since the nightly job's output last reached pc / the site
+LANDED_LEARN_H, LANDED_HUBS_H, LANDED_CRONOS_H = 30.0, 30.0, 26.0
+LEARN_RX = "^Nightly learning"                      # the 20:47 ET job's commit subject ("Nightly learning <date>", via ship.py)
+HUB_SCORES = "tools/web_public/nq/hubs/scores.json"  # the 21:41 ET hub keeper's running scores (its branch lands on pc)
 # accounts.json keys of truth_check's account keys (the board rows the truth already covers)
 BIZ = {k: s["biz"] for k, s in TC.ACCTS.items()}
 # truth_check problems this watch already says in its own words (the PC line)
@@ -140,17 +153,20 @@ def scrub_doc(doc: dict) -> dict:
 
 
 # ------------------------------------------------------------------------------------------------ gather
-def collect(site: str = SITE, now: float | None = None, feed_file: str | None = None, offline: bool = False, board=None) -> dict:
+def collect(site: str = SITE, now: float | None = None, feed_file: str | None = None, offline: bool = False, board=None,
+            pages: str = PAGES) -> dict:
     """Every source, each failure written down instead of raised. board: a ready board dict (tests) or None to gather it."""
     now = float(now or time.time())
     errs = []
     L, why = None, ""
+    feed_cfg = {}
     if feed_file:
         L, why = TC.pc_post(None, feed_file)
     elif offline:
         why = "offline"
     else:
         cfg, err = TC.get(site, "status_feed.json")
+        feed_cfg = _d(cfg)
         if err:
             errs.append(f"status_feed.json: {err}")
         L, why = TC.pc_post(cfg)
@@ -205,8 +221,93 @@ def collect(site: str = SITE, now: float | None = None, feed_file: str | None = 
     except Exception as e:  # noqa: BLE001
         errs.append(f"7-day clocks: {e.__class__.__name__}")
         unknown.append("k7")
+    landed = None
+    if offline:
+        unknown.append("landed:")
+    else:
+        try:
+            landed = landed_facts(ROOT, site, pages)
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"the landed checks: {e.__class__.__name__}")
+            unknown.append("landed:")
     return {"now": now, "post": L, "why": why, "truth": T, "feed": _d(R), "board": _d(board), "k7": k7, "errs": errs,
+            "landed": landed, "feed_cfg": feed_cfg,
             "unknown": list(dict.fromkeys(unknown))}
+
+
+# ------------------------------------------------------------------------------------------------ output landed (lead 2026-12-10)
+def _int_out(r):
+    out = (getattr(r, "stdout", "") or "").strip()
+    return int(out) if getattr(r, "returncode", 1) == 0 and out.isdigit() else None
+
+
+def landed_facts(root: str = ROOT, site: str = SITE, pages: str = PAGES, run=None) -> dict:
+    """When the nightly jobs' output last landed: {learn_t, hubs_t, oldest_t (this clone's oldest commit: how far back "never" means),
+    cronos: {t, tasks} | None, cronos_why}. git log on this clone only (the hourly watch fetched pc already), no fetch here."""
+    run = run or _git
+    out = {"learn_t": _int_out(run(root, "log", "-1", "--format=%ct", "-i", f"--grep={LEARN_RX}", "HEAD", check=False)),
+           "hubs_t": _int_out(run(root, "log", "-1", "--format=%ct", "HEAD", "--", HUB_SCORES, check=False))}
+    r = run(root, "log", "--format=%ct", "--reverse", "HEAD", check=False)
+    first = (getattr(r, "stdout", "") or "").split("\n", 1)[0].strip()
+    out["oldest_t"] = int(first) if first.isdigit() else None
+    if getattr(r, "returncode", 1) != 0:
+        raise RuntimeError("not a git clone")
+    st, why = None, ""
+    local = os.path.join(pages, "cronos", "status.json")
+    if os.path.exists(local):
+        st = load(local) or None
+        why = "" if st else "the Pages copy is unreadable"
+    else:
+        st, why = TC.get(site, "cronos/status.json")
+    if isinstance(st, dict):
+        tasks = _d(st.get("tasks"))
+        ts = [_f(_d(v).get("last_run_t")) for v in tasks.values()]
+        t = max([x for x in ts if x] + [0]) or (_f(st.get("t")) if tasks else 0)
+        out["cronos"] = {"t": int(t) if t else None, "tasks": len(tasks)}
+    else:
+        out["cronos"] = None
+        out["cronos_why"] = str(why or "not readable")[:60]
+    return out
+
+
+def _wk_h(a, b) -> float:
+    try:
+        from tools.cronos.fresh import business_hours
+        return business_hours(a, b)
+    except Exception:  # noqa: BLE001
+        return (b - a) / 3600.0
+
+
+def _when(t) -> str:
+    d = dt.datetime.fromtimestamp(t, _et())
+    return f"{d:%b} {d.day}"
+
+
+def _landed_items(F, now) -> list:
+    """The [bad] lines for nightly output that did not land (nothing when all landed: a gone bad line leaves "Fixed: ...")."""
+    L = F.get("landed")
+    if not isinstance(L, dict):
+        return []
+    out = []
+    since = f" (none since {_when(L['oldest_t'])})" if L.get("oldest_t") else ""
+    t = L.get("learn_t")
+    if not t:
+        out.append(_it("bad", "landed:learn", f"Nightly learning never landed on pc{since}: the 20:47 ET job is not shipping", now))
+    elif _wk_h(t, now) > LANDED_LEARN_H:
+        out.append(_it("bad", "landed:learn", f"Nightly learning last landed on pc {_when(t)} ({ago(now - t)} ago): the 20:47 ET job is not shipping", now))
+    t = L.get("hubs_t")
+    if not t:
+        out.append(_it("bad", "landed:hubs", f"Market Brain hub scores never landed on pc{since}: the hub keeper's branch is not landed", now))
+    elif _wk_h(t, now) > LANDED_HUBS_H:
+        out.append(_it("bad", "landed:hubs", f"Market Brain hub scores last landed {_when(t)} ({ago(now - t)} ago): the hub keeper's branch is not landed", now))
+    c = L.get("cronos")
+    if not isinstance(c, dict):
+        out.append(_it("bad", "landed:cronos", f"CRONOS run log not readable ({L.get('cronos_why') or '?'}): research cards may be stale", now))
+    elif not c.get("tasks") or not c.get("t"):
+        out.append(_it("bad", "landed:cronos", "CRONOS has never published a run log (cronos/status.json empty): research cards not refreshed", now))
+    elif _wk_h(c["t"], now) > LANDED_CRONOS_H:
+        out.append(_it("bad", "landed:cronos", f"CRONOS last ran {_when(c['t'])} ({ago(now - c['t'])} ago): the nightly research refresh is not running", now))
+    return out
 
 
 # ------------------------------------------------------------------------------------------------ the lines
@@ -465,6 +566,7 @@ def items(F: dict) -> list:
                        ": not bought (you said so 12-07). Its PC slot is still set up, so its keep-alive may ask for a hand trade: ignore it", now))
     covered = [TC.ACCTS[k]["name"] for k in T if k in TC.ACCTS] + [it["txt"].split(":")[0] for it in cur if it["k"].startswith("acct:")]
     cur += _l(part("feed:", "the site checks", _feed_items, F, now, covered))
+    cur += _l(part("landed:", "the landed checks", _landed_items, F, now))
     on = _l(_d(F.get("board")).get("open_notes"))
     if on:
         cur.append(_it("info", "notes", f"{len(on)} note{'s' if len(on) > 1 else ''} from you waiting for Claude", now))
@@ -637,6 +739,23 @@ def _feed_seen(prev):
                for p in _l(_d(prev).get("items")))
 
 
+def archive_feed(d: str, F: dict | None = None, offline: bool = False, check=None) -> str:
+    """tools/feed_archive.py into d (the topic from the site's status_feed.json, else the known one). Never raises: one line.
+    A folder inside a git checkout is written only while the repo is private (feed_archive.gate; check = a fake for tests)."""
+    if offline:
+        return "feed archive: skipped (offline)"
+    try:
+        from tools import feed_archive as FA
+        why = FA.gate(d, check=check)
+        if why:
+            return why
+        topic = _d(_d(F).get("feed_cfg")).get("topic") or FA.TOPIC
+        base = _d(_d(F).get("feed_cfg")).get("ntfy") or FA.NTFY
+        return FA._say(FA.archive(d, topic=topic, base=base), d)
+    except Exception as e:  # noqa: BLE001 - the watch carries on whatever the archive does
+        return f"feed archive failed ({e.__class__.__name__}: {str(e)[:80]}): the watch carries on"
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Claude's health check -> nq/updates.json (the dashboard's Updates spot).")
     ap.add_argument("--dry-run", action="store_true", help="print the items, write nothing")
@@ -646,9 +765,11 @@ def main(argv=None) -> int:
     ap.add_argument("--offline", action="store_true", help="no ntfy, no board git fetch")
     ap.add_argument("--pages", default=PAGES)
     ap.add_argument("--out", default=OUT)
+    ap.add_argument("--archive-dir", default=None, help="also archive the ntfy status topic (last 12 h) into this folder's ET day "
+                    "files (tools/feed_archive.py); every run, so nothing is lost between the nightly merges")
     a = ap.parse_args(argv)
     now = time.time()
-    F = collect(a.site, now, a.feed, a.offline)
+    F = collect(a.site, now, a.feed, a.offline, pages=a.pages)
     prev = load(os.path.join(a.pages, PAGES_REL)) if a.push else {}
     prev = prev or load(a.out)
     F["feed_seen_before"] = _feed_seen(prev)
@@ -659,6 +780,8 @@ def main(argv=None) -> int:
             print(f"[{it['lvl']:4}] {it['txt']}")
         return 0
     write(doc, a.out)
+    if a.archive_dir:
+        print(archive_feed(a.archive_dir, F, a.offline))
     print(f"wrote {os.path.relpath(a.out, ROOT)}: {len(doc['items'])} items, "
           f"{sum(1 for x in doc['items'] if x['lvl'] in ('warn', 'bad') and x['k'] != 'watch' and not x['k'].startswith('fixed:'))} to look at")
     if a.push:

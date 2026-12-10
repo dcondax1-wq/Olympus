@@ -834,6 +834,9 @@ AREAS.setdefault("research", []).append("athena")   # night-athena 2026-12-10: A
 AREAS.setdefault("nq", []).append("import_roll")   # night-athena 2026-12-10: data/import_futures.py roll (pending Dec 2026 roll, measured gap only)
 
 AREAS["pc"].append("hermes_check")           # night-hermes 2026-12-10: tools/hermes_check.py, the read-only bar-feed audit (docs/HERMES.md)
+AREAS["oracle"] = ["strategy_health", "mnemosyne", "prometheus_nightly"]   # night-prometheus 2026-12-10: ORACLE health (aegis/data/health.json), MNEMOSYNE memory, PROMETHEUS nightly; its own line
+AREAS["oracle"] += ["feed_archive", "claude_watch", "cronos"]   # night-prometheus round 2: ntfy feed archive, watch's landed checks + --archive-dir, CRONOS card-less ORACLE task; its own line
+AREAS["oracle"] += ["brain_accuracy"]   # night-prometheus round 3: Market Brain accuracy (aegis/data/brainacc.json), offline ~1 s; its own line
 
 
 if __name__ == "__main__":

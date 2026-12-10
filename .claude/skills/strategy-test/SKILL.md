@@ -5,7 +5,7 @@ description: The proof protocol before ANY change to a live strategy (LIT/Zlario
 
 # Strategy test protocol (CLAUDE.md hard rules, short form)
 
-1. **Check first:** `grep -i "<idea>" docs/TESTED_AND_REJECTED.md` and STATE.md "Tested and rejected". Already rejected = say so, stop.
+1. **Check first:** `python tools/mnemosyne.py search <words>` (MNEMOSYNE: every rejected idea, version, incident and owner decision; a CAREFUL line = it was tried), then `grep -i "<idea>" docs/TESTED_AND_REJECTED.md` and STATE.md "Tested and rejected". Already rejected = say so, stop.
 2. **Data:** futures only (TradingView NQ1!/ES1! exports in `data/`, NinjaTrader bars). Never Yahoo, never CFD. Costs in (commission + 1 tick slippage).
 3. **Splits (both must be better than the live model):**
    - LIT: pick on 2026 Jan-Jun, check on 2026 Jul-Oct.

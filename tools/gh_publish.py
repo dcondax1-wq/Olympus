@@ -92,7 +92,9 @@ def mirror(out, repo, skip=SKIP):
     return copied, removed
 
 
-KEEP_NEWER = ("nq/updates.json",)    # w8-watch rt 2026-12-03: tools/claude_watch.py --push refreshes it in the Pages copy between publishes
+KEEP_NEWER = ("nq/updates.json",    # w8-watch rt 2026-12-03: tools/claude_watch.py --push refreshes it in the Pages copy between publishes
+              "cronos/status.json")  # night-prometheus 2026-12-10: a publish that cannot read the cronos branch wrote "No job log yet" over
+                                     # the CRONOS nightly's real run log (the site said "no job log" while the nightly ran); the newer "t" wins
 
 
 def keep_newer(out, repo, rels=KEEP_NEWER):
