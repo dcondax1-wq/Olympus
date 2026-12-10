@@ -29,7 +29,8 @@ from tools import site_privacy as SP  # noqa: E402
 RES: list = []
 
 # ------------------------------------------------------------------------------------------------ allowlists (placeholders only)
-EMAIL_OK = {"demo.owner@gmail.com", "jane.doe@gmail.com"}            # a calendar fixture's name, the mask_emails docstring
+EMAIL_OK = {"demo.owner@gmail.com", "jane.doe@gmail.com",           # a calendar fixture's name, the mask_emails docstring
+            "zorblax.trader@gmail.com"}                               # test_deadman h1: the fake user the deadman mask must hide
 PATH_OK = {                                                          # kind -> path prefixes where a match is not the owner's
     "email": ("tools/web_public/olympus/three-addons/",),            # a vendored library's author line
     "phone": ("tests/test_agency", "money_machines/fonts/", "research/design/icon_concepts/", "tests/fixtures/money_import/"),
