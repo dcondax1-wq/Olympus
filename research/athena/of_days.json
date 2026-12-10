@@ -1,0 +1,1176 @@
+{
+ "v": 1,
+ "branch": "of-days",
+ "commit": "255488edb4f2039b1cc54fdc550d24499e3e1689",
+ "dir": "research/orderflow/real_days",
+ "listed": "2026-12-10T04:24:25Z",
+ "of_store_branch": "absent (404)",
+ "days": [
+  {
+   "day": "2026-09-27",
+   "bars": 72,
+   "ticks": 51158,
+   "fp_rows": 6583,
+   "t0_ns": 1790546400064000000,
+   "t1_ns": 1790567999620000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 2346,
+    "NQ_fp5m.csv.gz": 23527,
+    "NQ_meta.json": 790,
+    "manifest.json": 489
+   }
+  },
+  {
+   "day": "2026-09-28",
+   "bars": 276,
+   "ticks": 608466,
+   "fp_rows": 31293,
+   "t0_ns": 1790568000028000000,
+   "t1_ns": 1790654397372000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 8987,
+    "NQ_fp5m.csv.gz": 120553,
+    "NQ_meta.json": 817,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-09-29",
+   "bars": 276,
+   "ticks": 528749,
+   "fp_rows": 27038,
+   "t0_ns": 1790654400040000000,
+   "t1_ns": 1790740799360000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 8862,
+    "NQ_fp5m.csv.gz": 104647,
+    "NQ_meta.json": 814,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-09-30",
+   "bars": 276,
+   "ticks": 548706,
+   "fp_rows": 29120,
+   "t0_ns": 1790740800400000000,
+   "t1_ns": 1790827199964000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 9003,
+    "NQ_fp5m.csv.gz": 112575,
+    "NQ_meta.json": 819,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-10-01",
+   "bars": 276,
+   "ticks": 728623,
+   "fp_rows": 37196,
+   "t0_ns": 1790827200040000000,
+   "t1_ns": 1790913598708000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 9183,
+    "NQ_fp5m.csv.gz": 144587,
+    "NQ_meta.json": 817,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-10-02",
+   "bars": 204,
+   "ticks": 497186,
+   "fp_rows": 22947,
+   "t0_ns": 1790913600044000000,
+   "t1_ns": 1790974798696000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 6774,
+    "NQ_fp5m.csv.gz": 90805,
+    "NQ_meta.json": 812,
+    "manifest.json": 489
+   }
+  },
+  {
+   "day": "2026-10-04",
+   "bars": 72,
+   "ticks": 39882,
+   "fp_rows": 5115,
+   "t0_ns": 1791151200064000000,
+   "t1_ns": 1791172799120000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 2290,
+    "NQ_fp5m.csv.gz": 18236,
+    "NQ_meta.json": 787,
+    "manifest.json": 489
+   }
+  },
+  {
+   "day": "2026-10-05",
+   "bars": 276,
+   "ticks": 420567,
+   "fp_rows": 22163,
+   "t0_ns": 1791172804588000000,
+   "t1_ns": 1791259193676000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 8813,
+    "NQ_fp5m.csv.gz": 84930,
+    "NQ_meta.json": 811,
+    "manifest.json": 489
+   }
+  },
+  {
+   "day": "2026-10-06",
+   "bars": 276,
+   "ticks": 436946,
+   "fp_rows": 18446,
+   "t0_ns": 1791259200872000000,
+   "t1_ns": 1791345599512000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 8677,
+    "NQ_fp5m.csv.gz": 72201,
+    "NQ_meta.json": 811,
+    "manifest.json": 489
+   }
+  },
+  {
+   "day": "2026-10-07",
+   "bars": 276,
+   "ticks": 467876,
+   "fp_rows": 21571,
+   "t0_ns": 1791345600244000000,
+   "t1_ns": 1791431999372000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 8848,
+    "NQ_fp5m.csv.gz": 84245,
+    "NQ_meta.json": 812,
+    "manifest.json": 489
+   }
+  },
+  {
+   "day": "2026-10-08",
+   "bars": 276,
+   "ticks": 636076,
+   "fp_rows": 30155,
+   "t0_ns": 1791432000572000000,
+   "t1_ns": 1791518398436000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 9113,
+    "NQ_fp5m.csv.gz": 118231,
+    "NQ_meta.json": 818,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-10-09",
+   "bars": 204,
+   "ticks": 400644,
+   "fp_rows": 17107,
+   "t0_ns": 1791518400072000000,
+   "t1_ns": 1791579599828000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 6661,
+    "NQ_fp5m.csv.gz": 67917,
+    "NQ_meta.json": 812,
+    "manifest.json": 489
+   }
+  },
+  {
+   "day": "2026-10-11",
+   "bars": 72,
+   "ticks": 46073,
+   "fp_rows": 5071,
+   "t0_ns": 1791756000084000000,
+   "t1_ns": 1791777593412000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 2307,
+    "NQ_fp5m.csv.gz": 18375,
+    "NQ_meta.json": 790,
+    "manifest.json": 489
+   }
+  },
+  {
+   "day": "2026-10-12",
+   "bars": 276,
+   "ticks": 434499,
+   "fp_rows": 23649,
+   "t0_ns": 1791777600380000000,
+   "t1_ns": 1791863998944000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 8716,
+    "NQ_fp5m.csv.gz": 90814,
+    "NQ_meta.json": 808,
+    "manifest.json": 489
+   }
+  },
+  {
+   "day": "2026-10-13",
+   "bars": 276,
+   "ticks": 462251,
+   "fp_rows": 23714,
+   "t0_ns": 1791864000048000000,
+   "t1_ns": 1791950399920000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 8787,
+    "NQ_fp5m.csv.gz": 91764,
+    "NQ_meta.json": 814,
+    "manifest.json": 489
+   }
+  },
+  {
+   "day": "2026-10-14",
+   "bars": 276,
+   "ticks": 719704,
+   "fp_rows": 35382,
+   "t0_ns": 1791950400268000000,
+   "t1_ns": 1792036798752000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 9228,
+    "NQ_fp5m.csv.gz": 138163,
+    "NQ_meta.json": 818,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-10-15",
+   "bars": 276,
+   "ticks": 714544,
+   "fp_rows": 36848,
+   "t0_ns": 1792036800432000000,
+   "t1_ns": 1792123197456000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 9110,
+    "NQ_fp5m.csv.gz": 142892,
+    "NQ_meta.json": 814,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-10-16",
+   "bars": 204,
+   "ticks": 691213,
+   "fp_rows": 28919,
+   "t0_ns": 1792123200044000000,
+   "t1_ns": 1792184399604000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 6898,
+    "NQ_fp5m.csv.gz": 115474,
+    "NQ_meta.json": 817,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-10-18",
+   "bars": 72,
+   "ticks": 60610,
+   "fp_rows": 7039,
+   "t0_ns": 1792360800116000000,
+   "t1_ns": 1792382398928000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 2438,
+    "NQ_fp5m.csv.gz": 25388,
+    "NQ_meta.json": 790,
+    "manifest.json": 489
+   }
+  },
+  {
+   "day": "2026-10-19",
+   "bars": 276,
+   "ticks": 573122,
+   "fp_rows": 29621,
+   "t0_ns": 1792382402092000000,
+   "t1_ns": 1792468799816000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 8884,
+    "NQ_fp5m.csv.gz": 115112,
+    "NQ_meta.json": 813,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-10-20",
+   "bars": 276,
+   "ticks": 651109,
+   "fp_rows": 35502,
+   "t0_ns": 1792468800100000000,
+   "t1_ns": 1792555199320000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 9218,
+    "NQ_fp5m.csv.gz": 136770,
+    "NQ_meta.json": 816,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-10-21",
+   "bars": 276,
+   "ticks": 605573,
+   "fp_rows": 33153,
+   "t0_ns": 1792555200024000000,
+   "t1_ns": 1792641599988000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 9137,
+    "NQ_fp5m.csv.gz": 127590,
+    "NQ_meta.json": 814,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-10-22",
+   "bars": 276,
+   "ticks": 766179,
+   "fp_rows": 37638,
+   "t0_ns": 1792641600900000000,
+   "t1_ns": 1792727999424000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 9307,
+    "NQ_fp5m.csv.gz": 146486,
+    "NQ_meta.json": 819,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-10-23",
+   "bars": 204,
+   "ticks": 561144,
+   "fp_rows": 26117,
+   "t0_ns": 1792728000012000000,
+   "t1_ns": 1792789199936000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 0.9999,
+    "unknown": 0.0,
+    "tick_rule": 0.0001,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 6898,
+    "NQ_fp5m.csv.gz": 102538,
+    "NQ_meta.json": 821,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-10-25",
+   "bars": 72,
+   "ticks": 70071,
+   "fp_rows": 10394,
+   "t0_ns": 1792965600084000000,
+   "t1_ns": 1792987199544000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 2417,
+    "NQ_fp5m.csv.gz": 36358,
+    "NQ_meta.json": 790,
+    "manifest.json": 489
+   }
+  },
+  {
+   "day": "2026-10-26",
+   "bars": 276,
+   "ticks": 604596,
+   "fp_rows": 33324,
+   "t0_ns": 1792987200204000000,
+   "t1_ns": 1793073598948000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 9071,
+    "NQ_fp5m.csv.gz": 127618,
+    "NQ_meta.json": 819,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-10-27",
+   "bars": 276,
+   "ticks": 533193,
+   "fp_rows": 27962,
+   "t0_ns": 1793073600376000000,
+   "t1_ns": 1793159996216000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 9022,
+    "NQ_fp5m.csv.gz": 107567,
+    "NQ_meta.json": 813,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-10-28",
+   "bars": 276,
+   "ticks": 594366,
+   "fp_rows": 34710,
+   "t0_ns": 1793160000016000000,
+   "t1_ns": 1793246399928000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 8984,
+    "NQ_fp5m.csv.gz": 133450,
+    "NQ_meta.json": 814,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-10-29",
+   "bars": 276,
+   "ticks": 751926,
+   "fp_rows": 41247,
+   "t0_ns": 1793246400036000000,
+   "t1_ns": 1793332799196000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 9353,
+    "NQ_fp5m.csv.gz": 159491,
+    "NQ_meta.json": 818,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-10-30",
+   "bars": 204,
+   "ticks": 867676,
+   "fp_rows": 29651,
+   "t0_ns": 1793332800152000000,
+   "t1_ns": 1793393999992000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 7157,
+    "NQ_fp5m.csv.gz": 120554,
+    "NQ_meta.json": 818,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-11-01",
+   "bars": 72,
+   "ticks": 55521,
+   "fp_rows": 6687,
+   "t0_ns": 1793574000068000000,
+   "t1_ns": 1793595599928000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 2375,
+    "NQ_fp5m.csv.gz": 24058,
+    "NQ_meta.json": 790,
+    "manifest.json": 489
+   }
+  },
+  {
+   "day": "2026-11-02",
+   "bars": 276,
+   "ticks": 676122,
+   "fp_rows": 36184,
+   "t0_ns": 1793595600228000000,
+   "t1_ns": 1793681999996000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 9044,
+    "NQ_fp5m.csv.gz": 140214,
+    "NQ_meta.json": 815,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-11-03",
+   "bars": 276,
+   "ticks": 684695,
+   "fp_rows": 46207,
+   "t0_ns": 1793682000020000000,
+   "t1_ns": 1793768399244000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 9471,
+    "NQ_fp5m.csv.gz": 173852,
+    "NQ_meta.json": 820,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-11-04",
+   "bars": 276,
+   "ticks": 844462,
+   "fp_rows": 51564,
+   "t0_ns": 1793768400384000000,
+   "t1_ns": 1793854799920000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 9577,
+    "NQ_fp5m.csv.gz": 197626,
+    "NQ_meta.json": 822,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-11-05",
+   "bars": 276,
+   "ticks": 1179618,
+   "fp_rows": 70796,
+   "t0_ns": 1793854800260000000,
+   "t1_ns": 1793941198128000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 9692,
+    "NQ_fp5m.csv.gz": 268404,
+    "NQ_meta.json": 828,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-11-06",
+   "bars": 204,
+   "ticks": 689431,
+   "fp_rows": 43834,
+   "t0_ns": 1793941200376000000,
+   "t1_ns": 1794002399924000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 7115,
+    "NQ_fp5m.csv.gz": 165971,
+    "NQ_meta.json": 814,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-11-08",
+   "bars": 72,
+   "ticks": 84396,
+   "fp_rows": 14822,
+   "t0_ns": 1794178800000000000,
+   "t1_ns": 1794200397980000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 2426,
+    "NQ_fp5m.csv.gz": 50547,
+    "NQ_meta.json": 790,
+    "manifest.json": 489
+   }
+  },
+  {
+   "day": "2026-11-09",
+   "bars": 276,
+   "ticks": 689612,
+   "fp_rows": 41191,
+   "t0_ns": 1794200400324000000,
+   "t1_ns": 1794286799472000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 9312,
+    "NQ_fp5m.csv.gz": 155467,
+    "NQ_meta.json": 819,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-11-10",
+   "bars": 276,
+   "ticks": 637516,
+   "fp_rows": 41401,
+   "t0_ns": 1794286800400000000,
+   "t1_ns": 1794373198972000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 9239,
+    "NQ_fp5m.csv.gz": 157552,
+    "NQ_meta.json": 816,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-11-11",
+   "bars": 276,
+   "ticks": 595239,
+   "fp_rows": 33756,
+   "t0_ns": 1794373200304000000,
+   "t1_ns": 1794459598556000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 9221,
+    "NQ_fp5m.csv.gz": 129099,
+    "NQ_meta.json": 818,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-11-12",
+   "bars": 276,
+   "ticks": 638628,
+   "fp_rows": 41228,
+   "t0_ns": 1794459600084000000,
+   "t1_ns": 1794545993852000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 0.9999,
+    "unknown": 0.0,
+    "tick_rule": 0.0001,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 9105,
+    "NQ_fp5m.csv.gz": 156128,
+    "NQ_meta.json": 822,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-11-13",
+   "bars": 204,
+   "ticks": 678240,
+   "fp_rows": 34824,
+   "t0_ns": 1794546009720000000,
+   "t1_ns": 1794607199052000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 6896,
+    "NQ_fp5m.csv.gz": 135294,
+    "NQ_meta.json": 814,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-11-15",
+   "bars": 72,
+   "ticks": 86355,
+   "fp_rows": 12380,
+   "t0_ns": 1794783600112000000,
+   "t1_ns": 1794805198644000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 2483,
+    "NQ_fp5m.csv.gz": 43436,
+    "NQ_meta.json": 792,
+    "manifest.json": 489
+   }
+  },
+  {
+   "day": "2026-11-16",
+   "bars": 276,
+   "ticks": 807875,
+   "fp_rows": 46492,
+   "t0_ns": 1794805200128000000,
+   "t1_ns": 1794891598508000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 9284,
+    "NQ_fp5m.csv.gz": 176498,
+    "NQ_meta.json": 817,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-11-17",
+   "bars": 276,
+   "ticks": 914053,
+   "fp_rows": 55996,
+   "t0_ns": 1794891600352000000,
+   "t1_ns": 1794977999092000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 9523,
+    "NQ_fp5m.csv.gz": 212381,
+    "NQ_meta.json": 821,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-11-18",
+   "bars": 276,
+   "ticks": 841573,
+   "fp_rows": 51730,
+   "t0_ns": 1794978000736000000,
+   "t1_ns": 1795064397812000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 9321,
+    "NQ_fp5m.csv.gz": 195929,
+    "NQ_meta.json": 818,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-11-19",
+   "bars": 276,
+   "ticks": 919195,
+   "fp_rows": 64595,
+   "t0_ns": 1795064400104000000,
+   "t1_ns": 1795150799524000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 9489,
+    "NQ_fp5m.csv.gz": 242506,
+    "NQ_meta.json": 821,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-11-20",
+   "bars": 204,
+   "ticks": 1208225,
+   "fp_rows": 56691,
+   "t0_ns": 1795150800096000000,
+   "t1_ns": 1795211999332000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 7286,
+    "NQ_fp5m.csv.gz": 221651,
+    "NQ_meta.json": 823,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-11-22",
+   "bars": 72,
+   "ticks": 96574,
+   "fp_rows": 15221,
+   "t0_ns": 1795388400100000000,
+   "t1_ns": 1795409999356000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 2522,
+    "NQ_fp5m.csv.gz": 52883,
+    "NQ_meta.json": 793,
+    "manifest.json": 489
+   }
+  },
+  {
+   "day": "2026-11-23",
+   "bars": 276,
+   "ticks": 960254,
+   "fp_rows": 62277,
+   "t0_ns": 1795410000056000000,
+   "t1_ns": 1795496389732000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 9321,
+    "NQ_fp5m.csv.gz": 234357,
+    "NQ_meta.json": 822,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-11-24",
+   "bars": 276,
+   "ticks": 847739,
+   "fp_rows": 61226,
+   "t0_ns": 1795496400228000000,
+   "t1_ns": 1795582799964000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 9314,
+    "NQ_fp5m.csv.gz": 228009,
+    "NQ_meta.json": 818,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-11-25",
+   "bars": 204,
+   "ticks": 979287,
+   "fp_rows": 53780,
+   "t0_ns": 1795582800020000000,
+   "t1_ns": 1795643998980000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 7178,
+    "NQ_fp5m.csv.gz": 207227,
+    "NQ_meta.json": 818,
+    "manifest.json": 490
+   }
+  },
+  {
+   "day": "2026-11-26",
+   "bars": 160,
+   "ticks": 72419,
+   "fp_rows": 15849,
+   "t0_ns": 1795670211563000000,
+   "t1_ns": 1795755596841000000,
+   "partial": false,
+   "sides": {
+    "quote_rule": 1.0,
+    "unknown": 0.0,
+    "tick_rule": 0.0,
+    "filled_in": false
+   },
+   "depth": false,
+   "files": {
+    "NQ_bars5m.csv.gz": 4896,
+    "NQ_fp5m.csv.gz": 53445,
+    "NQ_meta.json": 792,
+    "manifest.json": 489
+   }
+  }
+ ]
+}

@@ -1,0 +1,341 @@
+{
+ "outputs": {
+  "research/athena/coverage.parquet": {
+   "sha256": "965dc9b54839a684e7dab5df78322d2191766a9a26b356233483ca6a52c5e81f",
+   "bytes": 44261,
+   "rows": 27863,
+   "columns": 25,
+   "source": "data/ bar + daily files, research/athena/of_days.json",
+   "schema_version": 1,
+   "compression": "zstd",
+   "validation": "written to a temp file, read back by pyarrow, then atomically renamed; tests/test_athena.py",
+   "first_date": "2021-01-01",
+   "last_date": "2026-12-03"
+  },
+  "research/athena/market_state.parquet": {
+   "sha256": "8b5681a3a4a935bfd06c597cf68665f8722b942120cdbc2aa181dcd744f1edc4",
+   "bytes": 595021,
+   "rows": 3978,
+   "columns": 83,
+   "source": "data/NQ_5m.csv + VIX/VXN/GEX daily + data/news/events.csv + runs lit_live, atlas_fresh_fixed",
+   "schema_version": 1,
+   "compression": "zstd",
+   "validation": "written to a temp file, read back by pyarrow, then atomically renamed; tests/test_athena.py",
+   "first_ts": 1634508000,
+   "last_ts": 1796331600,
+   "first_date": "2021-10-18",
+   "last_date": "2026-12-03"
+  },
+  "research/athena/liquidity_events.parquet": {
+   "sha256": "68043bcd8d709f602cffa4fc85fd7ac167a1373fb3a985c79891138933619d0b",
+   "bytes": 62265,
+   "rows": 3120,
+   "columns": 12,
+   "source": "derived from market_state (NQ_5m)",
+   "schema_version": 1,
+   "compression": "zstd",
+   "validation": "written to a temp file, read back by pyarrow, then atomically renamed; tests/test_athena.py"
+  },
+  "research/athena/of_bars5m.parquet": {
+   "sha256": "cda0dde2edba0b9a06ce70459b9b6f3d1b9b9d1b6d554306775efdbd9f2e3c2a",
+   "bytes": 277292,
+   "rows": 12028,
+   "columns": 10,
+   "source": "branch of-days research/orderflow/real_days/<day>/NQ_bars5m.csv.gz (tools/athena_db.py of-refresh)",
+   "schema_version": 1,
+   "compression": "zstd",
+   "validation": "written to a temp file, read back by pyarrow, then atomically renamed; tests/test_athena.py"
+  },
+  "research/athena/trade_features.parquet": {
+   "sha256": "38b9673ee98e1795b8753081a0b3828b262ebe68362aa61e56ad01e1b17732f7",
+   "bytes": 136112,
+   "rows": 1802,
+   "columns": 26,
+   "source": "runs lit_live + atlas_fresh_fixed x data/NQ_5m.csv (completed bars before each entry)",
+   "schema_version": 1,
+   "compression": "zstd",
+   "validation": "written to a temp file, read back by pyarrow, then atomically renamed; tests/test_athena.py"
+  },
+  "research/athena/slump_check.json": {
+   "sha256": "6e0656bca454260719b2833244bcfb8c4620b4d2c865695c8500a26199c57188",
+   "bytes": 24043,
+   "source": "tools/athena_slump.py",
+   "note": "LIT / ATLAS since 2026-10-17 on the files vs NQ tick bars (round 2)"
+  }
+ },
+ "schema_version": 1,
+ "builder": "tools/athena_db.py",
+ "inputs": {
+  "data/NQ_1m.csv": {
+   "rows": 332958,
+   "first_ts": 1766962800,
+   "last_ts": 1796335140,
+   "first_trading_date": "2025-12-29",
+   "last_trading_date": "2026-12-03",
+   "sha256": "138c660edb356fdb2838d125f8499db8f02c818d083f9368581dda685ff88136",
+   "bytes": 16274543
+  },
+  "data/NQ_5m.csv": {
+   "rows": 363624,
+   "first_ts": 1634508000,
+   "last_ts": 1796334900,
+   "first_trading_date": "2021-10-18",
+   "last_trading_date": "2026-12-03",
+   "sha256": "92957babfe772d3f956ff95b8a69e3f6652ada3c19f2042014c8c30865682a02",
+   "bytes": 17987107
+  },
+  "data/NQ_15m.csv": {
+   "rows": 121208,
+   "first_ts": 1634508000,
+   "last_ts": 1796334300,
+   "first_trading_date": "2021-10-18",
+   "last_trading_date": "2026-12-03",
+   "sha256": "018bd6104da65c2f83cbcc3f69bce1cc16e2a87456b2fa6c11042870cdea0c99",
+   "bytes": 6065644
+  },
+  "data/NQ_1h.csv": {
+   "rows": 30313,
+   "first_ts": 1634508000,
+   "last_ts": 1796331600,
+   "first_trading_date": "2021-10-18",
+   "last_trading_date": "2026-12-03",
+   "sha256": "bf5bf9b0f27692a852a356073d98c5f953e761fcd901a530e70bd833e7b328f6",
+   "bytes": 1532709
+  },
+  "data/NQ_1d.csv": {
+   "rows": 1327,
+   "first_ts": 1634515200,
+   "last_ts": 1796256000,
+   "first_trading_date": "2021-10-18",
+   "last_trading_date": "2026-12-03",
+   "sha256": "149d482c7525828fe62e3cb873263e735611c2fc7ef54f0f4da871cad43a6a81",
+   "bytes": 69104
+  },
+  "data/ES_5m.csv": {
+   "rows": 115494,
+   "first_ts": 1744581600,
+   "last_ts": 1796334900,
+   "first_trading_date": "2025-04-14",
+   "last_trading_date": "2026-12-03",
+   "sha256": "8d5bc994d5337ce6fdc54e206c89e581b2c0f0b91cc1c69f487de44449decd8a",
+   "bytes": 5280340
+  },
+  "data/ES_15m.csv": {
+   "rows": 38498,
+   "first_ts": 1744581600,
+   "last_ts": 1796334300,
+   "first_trading_date": "2025-04-14",
+   "last_trading_date": "2026-12-03",
+   "sha256": "561010469f46852995a8e51889cbdb00514a9dcad6fd9c808dc743ae9c396701",
+   "bytes": 1780275
+  },
+  "data/ES_1h.csv": {
+   "rows": 9629,
+   "first_ts": 1744581600,
+   "last_ts": 1796331600,
+   "first_trading_date": "2025-04-14",
+   "last_trading_date": "2026-12-03",
+   "sha256": "f0b77ea10aaacca9f89d2245d053dfb493db331d970ed7709969936bde252897",
+   "bytes": 451544
+  },
+  "data/ES_1d.csv": {
+   "rows": 422,
+   "first_ts": 1744588800,
+   "last_ts": 1796256000,
+   "first_trading_date": "2025-04-14",
+   "last_trading_date": "2026-12-03",
+   "sha256": "4efaabe56f801a4932b79cb04047aee9df0cef5a11b9d43f062b94d73c59f7b5",
+   "bytes": 20562
+  },
+  "data/clean/raw/NQ_5m_unadjusted.csv": {
+   "rows": 354333,
+   "first_ts": 1634508000,
+   "last_ts": 1792184100,
+   "first_trading_date": "2021-10-18",
+   "last_trading_date": "2026-10-16",
+   "sha256": "bba7d264a0960ea1bc807e9047b6b357974914537e6694cfa2e02caa7aaeff05",
+   "bytes": 22438401
+  },
+  "data/clean/raw/ES_5m_unadjusted_tv.csv": {
+   "rows": 107307,
+   "first_ts": 1744581600,
+   "last_ts": 1792184100,
+   "first_trading_date": "2025-04-14",
+   "last_trading_date": "2026-10-16",
+   "sha256": "2df4c370739041797a0f3e1be7385a9723827dc85b199a470db5989239a652f2",
+   "bytes": 6405421
+  },
+  "data/pc_live/NQ_5m.csv": {
+   "rows": 267,
+   "first_ts": 1796134500,
+   "last_ts": 1796217900,
+   "first_trading_date": "2026-12-01",
+   "last_trading_date": "2026-12-02",
+   "sha256": "f859b1131644c0a396d02679ddbc75344f20c035f7fceda2c8d3d32db71100c0",
+   "bytes": 14150
+  },
+  "data/ltf/NQJ_1m.csv": {
+   "rows": 11664,
+   "first_ts": 1768405860,
+   "last_ts": 1791404040,
+   "first_trading_date": "2026-01-14",
+   "last_trading_date": "2026-10-07",
+   "sha256": "412c82e949dec851d2f77cbde4c890fc6447f1af1db58775af8497436c7f5d94",
+   "bytes": 574829
+  },
+  "data/ltf/NQJ_5m.csv": {
+   "rows": 2333,
+   "first_ts": 1768405800,
+   "last_ts": 1791403800,
+   "first_trading_date": "2026-01-14",
+   "last_trading_date": "2026-10-07",
+   "sha256": "697c82899bce8b15b86340a7fb90a151e8e3eb0e722e727cbfe24f266a5b136b",
+   "bytes": 116753
+  },
+  "data/VIX_1d.csv": {
+   "rows": 1292,
+   "first_date": "2021-10-15",
+   "last_date": "2026-12-03",
+   "sha256": "3867005acb49e1a5b62d4cc7cd7e766caf114940757882851949dea70bb376ef",
+   "bytes": 44757
+  },
+  "data/VXN_1d.csv": {
+   "rows": 1288,
+   "first_date": "2021-10-18",
+   "last_date": "2026-12-03",
+   "sha256": "eaa14c69a6e051f4cbc7f662668e46ec2a19357b3263d7f8bb7cb2dc80f4d8b7",
+   "bytes": 44598
+  },
+  "data/GEX_1d.csv": {
+   "rows": 3922,
+   "first_date": "2011-05-02",
+   "last_date": "2026-12-03",
+   "sha256": "657dc6aed8291c22422597652e1dffc63158f459b72aba3df190d0d49c903a90",
+   "bytes": 225050
+  },
+  "data/CBOE_vol_1d.csv": {
+   "rows": 2998,
+   "first_date": "2015-01-02",
+   "last_date": "2026-12-03",
+   "sha256": "ce665426ff65aff716a8e73ef71e7a524f27658edd74e6631d98fae3b4534952",
+   "bytes": 119086
+  },
+  "research/orderflow/real_days (branch of-days)": {
+   "days": 53
+  },
+  "research/athena/of_days.json": {
+   "sha256": "54ee96a06bda698e1e594e28eb556b85812738be41dc02c6e432ae18babbb298",
+   "bytes": 23136
+  }
+ },
+ "columns": {
+  "trading_date": "id",
+  "session": "id",
+  "dow": "id",
+  "start_utc": "id",
+  "end_utc": "id",
+  "contract": "id",
+  "source": "id",
+  "holiday": "id",
+  "expected_bars": "id",
+  "bars": "eos",
+  "complete": "eos",
+  "open": "pit",
+  "gap_pts": "pit",
+  "datr14_prev": "pit",
+  "atr5_start": "pit",
+  "er24_pre": "pit",
+  "net2h_pre_pts": "pit",
+  "rv24_pre_pct": "pit",
+  "vix_prev": "pit",
+  "vix_band": "pit",
+  "vxn_prev": "pit",
+  "vxn_band": "pit",
+  "vix_move_pts": "pit",
+  "gex_prev": "pit",
+  "gex_sign_prev": "pit",
+  "dix_prev": "pit",
+  "fomc": "pit",
+  "cpi": "pit",
+  "nfp": "pit",
+  "ppi": "pit",
+  "events": "pit",
+  "pdh": "pit",
+  "pdl": "pit",
+  "pdc": "pit",
+  "asia_hi": "pit",
+  "asia_lo": "pit",
+  "london_hi": "pit",
+  "london_lo": "pit",
+  "pdh_taken_pre": "pit",
+  "pdl_taken_pre": "pit",
+  "open_in_pdr": "pit",
+  "high": "eos",
+  "low": "eos",
+  "close": "eos",
+  "range_pts": "eos",
+  "range_datr": "eos",
+  "body_pts": "eos",
+  "eff_session": "eos",
+  "er24_end": "eos",
+  "rv_pct": "eos",
+  "high_et": "eos",
+  "low_et": "eos",
+  "volume_raw": "eos",
+  "volume_units": "id",
+  "vix_close_eod": "eod",
+  "pdh_swept": "eos",
+  "pdl_swept": "eos",
+  "asia_hi_swept": "eos",
+  "asia_lo_swept": "eos",
+  "london_hi_swept": "eos",
+  "london_lo_swept": "eos",
+  "liq_n": "eos",
+  "liq_first_level": "eos",
+  "liq_first_et": "eos",
+  "liq_first_depth_pts": "eos",
+  "liq_first_reclaim_bars": "eos",
+  "liq_first_rev_pts": "eos",
+  "liq_first_rev_atr": "eos",
+  "lit_n": "label",
+  "lit_r": "label",
+  "lit_pnl": "label",
+  "lit_exit": "label",
+  "lit_trigger": "label",
+  "atlas_n": "label",
+  "atlas_r": "label",
+  "atlas_pnl": "label",
+  "atlas_setups": "label",
+  "lit_day_n": "label",
+  "lit_day_r": "label",
+  "lit_day_pnl": "label",
+  "atlas_day_n": "label",
+  "atlas_day_r": "label",
+  "atlas_day_pnl": "label"
+ },
+ "trades": {
+  "lit_live": {
+   "source": "research/runs/lit_live.json (git HEAD)",
+   "sha256": "7063de7a1ac02f8802c891b55527d9acd8ab26879b43fa66f298be878a878917",
+   "built": "2026-11-14 19:01",
+   "trades": 631,
+   "last_day": "2026-10-14",
+   "covers_to": "2026-10-16"
+  },
+  "edge_health_fresh": {
+   "source": "research/lab/edge_health.json",
+   "sha256": "e49b5c922e408ed0376a5bcf7494f3de6b16660cf2de0f98ff89b7398b26c4c8",
+   "built": "2026-12-08T02:20:51+00:00",
+   "trades": 10,
+   "covers_to": "2026-12-07"
+  },
+  "atlas_fresh_fixed": {
+   "source": "research/runs/atlas_fresh_fixed.json (git HEAD)",
+   "sha256": "c5923da3d05e5d6a7c867717a409b7f7441245abecaae3887d2e5e7b34eceaa3",
+   "built": "2026-12-03 23:36",
+   "trades": 1171,
+   "last_day": "2026-12-02",
+   "covers_to": "2026-12-03"
+  }
+ }
+}

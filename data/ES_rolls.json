@@ -178,5 +178,39 @@
   "ES1_5m_chunk_2026-07-06.csv",
   "ES1_5m_chunk_2026-08-24.csv",
   "ES1_5m_chunk_2026-10-16_regular.csv"
- ]
+ ],
+ "next_roll": {
+  "from": "ESZ26",
+  "to": "ESH27",
+  "ltd": "2026-12-18",
+  "switch_day": "2026-12-10",
+  "switch_t": 1796857200,
+  "switch_et": "2026-12-09 18:00:00-05:00",
+  "weekend_switch": false,
+  "source_at_switch": "pc-ninjatrader",
+  "status": "PENDING: the gap is not measured yet, so this roll is NOT applied (data/import_futures.load_rolls reads 'rolls' only)",
+  "why_not_yet": "no new-contract bars in the cloud: data/ ends 2026-12-03 (the old contract's Dec 4-9 still to import first) and the PC's signed chart posts were still on MNQ 12-26 at 2026-12-09 20:21 ET",
+  "carry_estimate": {
+   "pct": 0.856,
+   "price_ref": 7411.0,
+   "price_ref_at": "2026-12-03 16:55 ET, last ES_5m bar on file",
+   "gap": 63.5,
+   "gap_range": [
+    58.0,
+    65.0
+   ],
+   "range_from": "the last 4 rolls' gap / price (0.784% .. 0.878%)",
+   "use": "a sanity check of the measured gap only; never applied"
+  },
+  "record_with": [
+   "python data/import_futures.py roll ES <measured gap> --method <open_jump|settle_spread|manual> --unc <pts>",
+   "python data/import_futures.py roll ES --measure <new-contract bars CSV overlapping data/ES_5m.csv>"
+  ],
+  "measured_by_any_of": [
+   "the PC re-sends a pre-roll day from its March chart: tools/data_pull.py --latest records the roll by itself (roll_from_pc)",
+   "a TradingView export after Mon 2026-12-14: tools/import_tv.py <folder> --roll (docs/ROLL_DEC_2026.md)",
+   "a NinjaTrader export of the March contract for days already on file: --measure"
+  ],
+  "order": "1) import the old contract up to 2026-12-09 17:00 ET, 2) record the roll, 3) import the new contract's days"
+ }
 }

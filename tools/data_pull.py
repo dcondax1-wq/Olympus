@@ -184,7 +184,8 @@ def gather(out_dir: str, sym: str, days: list | None = None, data_dir: str = DAT
                 continue
             if anchor and code and code != anchor:
                 notes.append(f"{sym} {day}: chart on {man['chart'][root]} but data/{sym}_rolls.json is anchored to {anchor}: "
-                             f"record the roll first (docs/ROLL_DEC_2026.md), nothing imported for this day")
+                             f"record the roll first (docs/ROLL_DEC_2026.md; with a measured gap: python data/import_futures.py roll {sym} <gap>), "
+                             f"nothing imported for this day")
                 continue
             with open(os.path.join(d, "bars", f"{root}_{tf}.csv.gz"), "rb") as fh:
                 frames[tf].append(pcbars.decode(fh.read()))
@@ -294,6 +295,8 @@ def roll_from_pc(sym: str, out_dir: str = OUT, data_dir: str = DATA, days: list 
     doc = json.load(open(rp, encoding="utf-8"))
     doc["rolls"] = (doc.get("rolls") or []) + [roll]
     doc["anchor"] = full_new
+    if (doc.get("next_roll") or {}).get("to") == full_new:      # the pending entry (data/import_futures.py roll) is now done
+        doc.pop("next_roll")
     with open(rp, "w", encoding="utf-8") as fh:
         json.dump(doc, fh, indent=1, default=str)
     return [line + f" (backup {os.path.relpath(bdir, ROOT)})"], roll

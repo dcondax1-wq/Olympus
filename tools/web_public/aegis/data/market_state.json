@@ -1,0 +1,1006 @@
+{
+ "v": 1,
+ "lane": "market_state",
+ "title": "ATHENA market state",
+ "generated": "2026-12-10T04:56:18Z",
+ "status": "done",
+ "headline": "One row per session since Oct 2021: what the market did, what was known at the start, and how LIT and ATLAS did in it.",
+ "verdict": "HYPOTHESES ONLY (in-sample sorting, nothing to switch on)",
+ "cards": [
+  {
+   "label": "Sessions in the DB",
+   "value": "3,978",
+   "note": "2021-10-18 .. 2026-12-03, 3 per day",
+   "level": "info"
+  },
+  {
+   "label": "LIT 2026 (run lit_live)",
+   "value": "PF 2.72 on 130 trades",
+   "note": "+$22,804 at $250/trade; 2021-25 PF 1.03",
+   "level": "info"
+  },
+  {
+   "label": "ATLAS all (fixed $250)",
+   "value": "PF 1.3 on 1171 trades",
+   "note": "2026 PF 2.94, 2021-25 PF 1.09",
+   "level": "info"
+  },
+  {
+   "label": "NY trades beyond London H/L",
+   "value": "99.1%",
+   "note": "of complete NY sessions: taking a level is normal, not a signal",
+   "level": "info"
+  },
+  {
+   "label": "FOMC-day NY range",
+   "value": "1.054 x ATR",
+   "note": "vs 0.728 on other days (41 FOMC days)",
+   "level": "info"
+  }
+ ],
+ "tables": [
+  {
+   "title": "LIT by VIX band (prev close), 2026",
+   "columns": [
+    "bucket",
+    "trades",
+    "win",
+    "PF (R)",
+    "avg R",
+    "$ at $250/trade"
+   ],
+   "rows": [
+    [
+     "VIX <15",
+     "14 (few)",
+     "64.3%",
+     "5.06",
+     "+1.48R",
+     "+$5,178"
+    ],
+    [
+     "VIX 15-20",
+     "94",
+     "48.9%",
+     "2.06",
+     "+0.47R",
+     "+$11,097"
+    ],
+    [
+     "VIX 20-25",
+     "16 (few)",
+     "68.8%",
+     "2.98",
+     "+0.57R",
+     "+$2,299"
+    ],
+    [
+     "VIX 25+",
+     "6 (few)",
+     "66.7%",
+     "13.52",
+     "+2.82R",
+     "+$4,230"
+    ]
+   ]
+  },
+  {
+   "title": "LIT by ER 24 x 5m before the session, 2026",
+   "columns": [
+    "bucket",
+    "trades",
+    "win",
+    "PF (R)",
+    "avg R",
+    "$ at $250/trade"
+   ],
+   "rows": [
+    [
+     "ER <0.20 (chop)",
+     "65",
+     "50.8%",
+     "2.83",
+     "+0.82R",
+     "+$13,289"
+    ],
+    [
+     "ER 0.20-0.35",
+     "33",
+     "54.5%",
+     "3.36",
+     "+0.85R",
+     "+$7,052"
+    ],
+    [
+     "ER 0.35-0.55",
+     "20 (few)",
+     "70.0%",
+     "2.85",
+     "+0.53R",
+     "+$2,633"
+    ],
+    [
+     "ER 0.55+ (trend)",
+     "2 (few)",
+     "100.0%",
+     "-",
+     "+2.77R",
+     "+$1,383"
+    ]
+   ]
+  },
+  {
+   "title": "LIT by weekday, 2026",
+   "columns": [
+    "bucket",
+    "trades",
+    "win",
+    "PF (R)",
+    "avg R",
+    "$ at $250/trade"
+   ],
+   "rows": [
+    [
+     "Mon",
+     "22 (few)",
+     "54.5%",
+     "2.49",
+     "+0.66R",
+     "+$3,626"
+    ],
+    [
+     "Tue",
+     "30",
+     "40.0%",
+     "1.99",
+     "+0.48R",
+     "+$3,631"
+    ],
+    [
+     "Wed",
+     "34",
+     "67.6%",
+     "4.32",
+     "+0.95R",
+     "+$8,056"
+    ],
+    [
+     "Thu",
+     "20 (few)",
+     "40.0%",
+     "1.64",
+     "+0.36R",
+     "+$1,794"
+    ],
+    [
+     "Fri",
+     "24 (few)",
+     "62.5%",
+     "3.95",
+     "+0.95R",
+     "+$5,696"
+    ]
+   ]
+  },
+  {
+   "title": "LIT on event days, 2026",
+   "columns": [
+    "bucket",
+    "trades",
+    "win",
+    "PF (R)",
+    "avg R",
+    "$ at $250/trade"
+   ],
+   "rows": [
+    [
+     "FOMC day",
+     "6 (few)",
+     "66.7%",
+     "3.93",
+     "+1.00R",
+     "+$1,494"
+    ],
+    [
+     "no FOMC",
+     "124",
+     "53.2%",
+     "2.67",
+     "+0.69R",
+     "+$21,310"
+    ],
+    [
+     "CPI day",
+     "6 (few)",
+     "50.0%",
+     "2.94",
+     "+0.62R",
+     "+$930"
+    ],
+    [
+     "no CPI",
+     "124",
+     "54.0%",
+     "2.71",
+     "+0.71R",
+     "+$21,874"
+    ],
+    [
+     "NFP day",
+     "7 (few)",
+     "42.9%",
+     "0.84",
+     "-0.09R",
+     "-$159"
+    ],
+    [
+     "no NFP",
+     "123",
+     "54.5%",
+     "2.88",
+     "+0.75R",
+     "+$22,964"
+    ]
+   ]
+  },
+  {
+   "title": "LIT by VIX band (prev close), 2021-25",
+   "columns": [
+    "bucket",
+    "trades",
+    "win",
+    "PF (R)",
+    "avg R",
+    "$ at $250/trade"
+   ],
+   "rows": [
+    [
+     "VIX <15",
+     "129",
+     "51.2%",
+     "0.95",
+     "-0.02R",
+     "-$709"
+    ],
+    [
+     "VIX 15-20",
+     "211",
+     "54.0%",
+     "0.95",
+     "-0.02R",
+     "-$1,197"
+    ],
+    [
+     "VIX 20-25",
+     "101",
+     "47.5%",
+     "0.84",
+     "-0.09R",
+     "-$2,146"
+    ],
+    [
+     "VIX 25+",
+     "70",
+     "67.1%",
+     "2.0",
+     "+0.34R",
+     "+$5,877"
+    ]
+   ]
+  },
+  {
+   "title": "LIT by ER 24 x 5m before the session, 2021-25",
+   "columns": [
+    "bucket",
+    "trades",
+    "win",
+    "PF (R)",
+    "avg R",
+    "$ at $250/trade"
+   ],
+   "rows": [
+    [
+     "ER <0.20 (chop)",
+     "296",
+     "53.7%",
+     "0.81",
+     "-0.09R",
+     "-$6,372"
+    ],
+    [
+     "ER 0.20-0.35",
+     "139",
+     "55.4%",
+     "1.41",
+     "+0.18R",
+     "+$6,395"
+    ],
+    [
+     "ER 0.35-0.55",
+     "62",
+     "51.6%",
+     "1.13",
+     "+0.06R",
+     "+$999"
+    ],
+    [
+     "ER 0.55+ (trend)",
+     "14 (few)",
+     "50.0%",
+     "1.51",
+     "+0.23R",
+     "+$804"
+    ]
+   ]
+  },
+  {
+   "title": "LIT by weekday, 2021-25",
+   "columns": [
+    "bucket",
+    "trades",
+    "win",
+    "PF (R)",
+    "avg R",
+    "$ at $250/trade"
+   ],
+   "rows": [
+    [
+     "Mon",
+     "91",
+     "52.7%",
+     "0.74",
+     "-0.12R",
+     "-$2,830"
+    ],
+    [
+     "Tue",
+     "123",
+     "52.0%",
+     "1.25",
+     "+0.12R",
+     "+$3,692"
+    ],
+    [
+     "Wed",
+     "111",
+     "54.1%",
+     "1.36",
+     "+0.17R",
+     "+$4,706"
+    ],
+    [
+     "Thu",
+     "91",
+     "50.5%",
+     "0.42",
+     "-0.28R",
+     "-$6,278"
+    ],
+    [
+     "Fri",
+     "95",
+     "60.0%",
+     "1.27",
+     "+0.11R",
+     "+$2,535"
+    ]
+   ]
+  },
+  {
+   "title": "LIT on event days, 2021-25",
+   "columns": [
+    "bucket",
+    "trades",
+    "win",
+    "PF (R)",
+    "avg R",
+    "$ at $250/trade"
+   ],
+   "rows": [
+    [
+     "FOMC day",
+     "20 (few)",
+     "60.0%",
+     "0.44",
+     "-0.23R",
+     "-$1,154"
+    ],
+    [
+     "no FOMC",
+     "491",
+     "53.6%",
+     "1.05",
+     "+0.02R",
+     "+$2,978"
+    ],
+    [
+     "CPI day",
+     "12 (few)",
+     "50.0%",
+     "0.83",
+     "-0.09R",
+     "-$268"
+    ],
+    [
+     "no CPI",
+     "270",
+     "55.2%",
+     "1.02",
+     "+0.01R",
+     "+$597"
+    ],
+    [
+     "NFP day",
+     "11 (few)",
+     "63.6%",
+     "1.63",
+     "+0.19R",
+     "+$522"
+    ],
+    [
+     "no NFP",
+     "271",
+     "54.6%",
+     "0.99",
+     "-0.00R",
+     "-$193"
+    ]
+   ]
+  },
+  {
+   "title": "ATLAS by VIX band (prev close), 2026",
+   "columns": [
+    "bucket",
+    "trades",
+    "win",
+    "PF (R)",
+    "avg R",
+    "$ at $250/trade"
+   ],
+   "rows": [
+    [
+     "VIX <15",
+     "11 (few)",
+     "18.2%",
+     "0.41",
+     "-0.43R",
+     "-$1,197"
+    ],
+    [
+     "VIX 15-20",
+     "125",
+     "55.2%",
+     "3.45",
+     "+1.06R",
+     "+$33,082"
+    ],
+    [
+     "VIX 20-25",
+     "22 (few)",
+     "50.0%",
+     "1.84",
+     "+0.43R",
+     "+$2,390"
+    ],
+    [
+     "VIX 25+",
+     "14 (few)",
+     "64.3%",
+     "4.01",
+     "+1.10R",
+     "+$3,856"
+    ]
+   ]
+  },
+  {
+   "title": "ATLAS by ER 24 x 5m before the session, 2026",
+   "columns": [
+    "bucket",
+    "trades",
+    "win",
+    "PF (R)",
+    "avg R",
+    "$ at $250/trade"
+   ],
+   "rows": [
+    [
+     "ER <0.20 (chop)",
+     "102",
+     "53.9%",
+     "3.38",
+     "+1.09R",
+     "+$27,891"
+    ],
+    [
+     "ER 0.20-0.35",
+     "40",
+     "45.0%",
+     "1.47",
+     "+0.24R",
+     "+$2,451"
+    ],
+    [
+     "ER 0.35-0.55",
+     "27 (few)",
+     "63.0%",
+     "4.63",
+     "+1.23R",
+     "+$8,303"
+    ],
+    [
+     "ER 0.55+ (trend)",
+     "3 (few)",
+     "33.3%",
+     "0.0",
+     "-0.68R",
+     "-$512"
+    ]
+   ]
+  },
+  {
+   "title": "ATLAS by weekday, 2026",
+   "columns": [
+    "bucket",
+    "trades",
+    "win",
+    "PF (R)",
+    "avg R",
+    "$ at $250/trade"
+   ],
+   "rows": [
+    [
+     "Mon",
+     "20 (few)",
+     "55.0%",
+     "4.38",
+     "+1.34R",
+     "+$6,691"
+    ],
+    [
+     "Tue",
+     "41",
+     "56.1%",
+     "2.91",
+     "+0.84R",
+     "+$8,592"
+    ],
+    [
+     "Wed",
+     "39",
+     "43.6%",
+     "1.79",
+     "+0.44R",
+     "+$4,320"
+    ],
+    [
+     "Thu",
+     "33",
+     "51.5%",
+     "2.75",
+     "+0.86R",
+     "+$7,080"
+    ],
+    [
+     "Fri",
+     "39",
+     "59.0%",
+     "4.12",
+     "+1.17R",
+     "+$11,450"
+    ]
+   ]
+  },
+  {
+   "title": "ATLAS on event days, 2026",
+   "columns": [
+    "bucket",
+    "trades",
+    "win",
+    "PF (R)",
+    "avg R",
+    "$ at $250/trade"
+   ],
+   "rows": [
+    [
+     "FOMC day",
+     "7 (few)",
+     "57.1%",
+     "2.86",
+     "+0.74R",
+     "+$1,298"
+    ],
+    [
+     "no FOMC",
+     "165",
+     "52.7%",
+     "2.94",
+     "+0.89R",
+     "+$36,835"
+    ],
+    [
+     "CPI day",
+     "10 (few)",
+     "50.0%",
+     "1.91",
+     "+0.45R",
+     "+$1,128"
+    ],
+    [
+     "no CPI",
+     "162",
+     "53.1%",
+     "3.01",
+     "+0.91R",
+     "+$37,004"
+    ],
+    [
+     "NFP day",
+     "6 (few)",
+     "50.0%",
+     "3.01",
+     "+1.02R",
+     "+$1,535"
+    ],
+    [
+     "no NFP",
+     "166",
+     "53.0%",
+     "2.93",
+     "+0.88R",
+     "+$36,598"
+    ]
+   ]
+  },
+  {
+   "title": "ATLAS by VIX band (prev close), 2021-25",
+   "columns": [
+    "bucket",
+    "trades",
+    "win",
+    "PF (R)",
+    "avg R",
+    "$ at $250/trade"
+   ],
+   "rows": [
+    [
+     "VIX <15",
+     "272",
+     "34.9%",
+     "0.79",
+     "-0.13R",
+     "-$8,597"
+    ],
+    [
+     "VIX 15-20",
+     "387",
+     "38.8%",
+     "1.29",
+     "+0.17R",
+     "+$16,657"
+    ],
+    [
+     "VIX 20-25",
+     "202",
+     "35.6%",
+     "1.06",
+     "+0.04R",
+     "+$1,952"
+    ],
+    [
+     "VIX 25+",
+     "138",
+     "40.6%",
+     "1.2",
+     "+0.12R",
+     "+$4,062"
+    ]
+   ]
+  },
+  {
+   "title": "ATLAS by ER 24 x 5m before the session, 2021-25",
+   "columns": [
+    "bucket",
+    "trades",
+    "win",
+    "PF (R)",
+    "avg R",
+    "$ at $250/trade"
+   ],
+   "rows": [
+    [
+     "ER <0.20 (chop)",
+     "539",
+     "37.5%",
+     "1.03",
+     "+0.02R",
+     "+$2,611"
+    ],
+    [
+     "ER 0.20-0.35",
+     "287",
+     "38.7%",
+     "1.27",
+     "+0.16R",
+     "+$11,407"
+    ],
+    [
+     "ER 0.35-0.55",
+     "143",
+     "37.1%",
+     "1.05",
+     "+0.03R",
+     "+$983"
+    ],
+    [
+     "ER 0.55+ (trend)",
+     "30",
+     "23.3%",
+     "0.84",
+     "-0.12R",
+     "-$928"
+    ]
+   ]
+  },
+  {
+   "title": "ATLAS by weekday, 2021-25",
+   "columns": [
+    "bucket",
+    "trades",
+    "win",
+    "PF (R)",
+    "avg R",
+    "$ at $250/trade"
+   ],
+   "rows": [
+    [
+     "Mon",
+     "120",
+     "29.2%",
+     "0.97",
+     "-0.02R",
+     "-$483"
+    ],
+    [
+     "Tue",
+     "217",
+     "33.6%",
+     "0.97",
+     "-0.02R",
+     "-$1,083"
+    ],
+    [
+     "Wed",
+     "205",
+     "41.0%",
+     "1.69",
+     "+0.41R",
+     "+$20,838"
+    ],
+    [
+     "Thu",
+     "226",
+     "42.0%",
+     "1.17",
+     "+0.09R",
+     "+$5,233"
+    ],
+    [
+     "Fri",
+     "231",
+     "37.2%",
+     "0.71",
+     "-0.18R",
+     "-$10,433"
+    ]
+   ]
+  },
+  {
+   "title": "ATLAS on event days, 2021-25",
+   "columns": [
+    "bucket",
+    "trades",
+    "win",
+    "PF (R)",
+    "avg R",
+    "$ at $250/trade"
+   ],
+   "rows": [
+    [
+     "FOMC day",
+     "30",
+     "33.3%",
+     "0.57",
+     "-0.30R",
+     "-$2,274"
+    ],
+    [
+     "no FOMC",
+     "969",
+     "37.5%",
+     "1.11",
+     "+0.07R",
+     "+$16,347"
+    ],
+    [
+     "CPI day",
+     "26 (few)",
+     "34.6%",
+     "1.01",
+     "+0.01R",
+     "+$58"
+    ],
+    [
+     "no CPI",
+     "515",
+     "36.3%",
+     "1.01",
+     "+0.01R",
+     "+$765"
+    ],
+    [
+     "NFP day",
+     "25 (few)",
+     "36.0%",
+     "0.27",
+     "-0.47R",
+     "-$2,918"
+    ],
+    [
+     "no NFP",
+     "516",
+     "36.2%",
+     "1.05",
+     "+0.03R",
+     "+$3,740"
+    ]
+   ]
+  },
+  {
+   "title": "Sessions (complete, 2021-10 .. now)",
+   "columns": [
+    "session",
+    "sessions",
+    "median range pts",
+    "range / daily ATR",
+    "PDH/PDL swept",
+    "clean sweep+reclaim"
+   ],
+   "rows": [
+    [
+     "asia",
+     1326,
+     92.0,
+     0.275,
+     "41.8%",
+     "25.9%"
+    ],
+    [
+     "london",
+     1326,
+     114.9,
+     0.336,
+     "52.2%",
+     "72.6%"
+    ],
+    [
+     "ny",
+     1324,
+     249.6,
+     0.735,
+     "83.3%",
+     "70.7%"
+    ]
+   ]
+  },
+  {
+   "title": "Clean sweep + reclaim events by level (NQ 5m)",
+   "columns": [
+    "level",
+    "events",
+    "extreme taken again same session",
+    "median move back (x 5m ATR)"
+   ],
+   "rows": [
+    [
+     "asia_hi",
+     738,
+     "80.5%",
+     4.22
+    ],
+    [
+     "asia_lo",
+     705,
+     "76.3%",
+     4.83
+    ],
+    [
+     "london_hi",
+     406,
+     "82.5%",
+     4.71
+    ],
+    [
+     "london_lo",
+     431,
+     "80.7%",
+     5.39
+    ],
+    [
+     "pdh",
+     436,
+     "74.1%",
+     2.74
+    ],
+    [
+     "pdl",
+     404,
+     "69.6%",
+     3.38
+    ]
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "kind": "evidence",
+   "text": "NY is where the day moves: median NY range 249.6 pts (0.735x the daily ATR) vs London 114.9 and Asia 92.0 pts (1326 complete days each, Oct 2021 - Dec 2026)."
+  },
+  {
+   "kind": "evidence",
+   "text": "Event days widen NY: FOMC 1.054x daily ATR vs 0.728x on other days (41 FOMC days); jobs report 0.859x vs 0.707x (36 days since Oct 2023); CPI 0.735x vs 0.71x: CPI days are NOT wider."
+  },
+  {
+   "kind": "evidence",
+   "text": "VIX sets the size in points, not in ATR: median NY range 182.0 pts at VIX <15 vs 333.5 pts at VIX 25+, but 0.72x vs 0.767x the daily ATR. The ATR already carries the VIX information."
+  },
+  {
+   "kind": "evidence",
+   "text": "A sweep plus a close back inside is not a reversal by itself: in 3,120 clean events (a fresh PDH/PDL or Asia/London high-low taken by >= 1 tick, closed back inside within 30 min) the sweep's extreme was traded through again before the session ended 77.5% of the time (the median move back after the reclaim was 4.22x the 5m ATR, so both happen)."
+  },
+  {
+   "kind": "evidence",
+   "text": "Taking a session's high or low is the norm, not a signal: London trades beyond the Asia high or low on 90.6% of days, NY beyond the London high or low on 99.1%."
+  },
+  {
+   "kind": "math",
+   "text": "Strategy tables use R (every trade the same size, costs in) and $ = R x $250; PF is on R. The runs' own $ (LIT's size rule) differ. Buckets under 30 trades are marked 'few' and prove nothing."
+  },
+  {
+   "kind": "hypothesis",
+   "text": "LIT 2021-25 (5m entries) made its money only when the prior VIX was 25+ (PF 2.0, 70 trades, +$5,877); below 25 it lost (PF 0.92, 441 trades, -$4,052). Known since 2026-11-24 ('VIX 25+ is LIT's best band'). Not a filter: in 2026 LIT earned below 25 (PF 2.44, 124 trades, +$18,574) and had only 6 trades at 25+."
+  },
+  {
+   "kind": "hypothesis",
+   "text": "LIT after a choppy 2 hours (ER < 0.20 on the 24 bars before the session): 2021-25 PF 0.81, 296 trades, -$6,372, but 2026 PF 2.83, 65 trades, +$13,289. The sign flips between periods: fails the both-periods rule, nothing to test."
+  },
+  {
+   "kind": "hypothesis",
+   "text": "ATLAS does worst when the prior VIX was under 15: 2021-25 PF 0.79, 272 trades, -$8,597, 2026 PF 0.41, 11 trades, -$1,197. Same direction in both periods, but already tested and rejected (2026-11-18 / 11-23: post-hoc and a $ knife edge around 15). No new test from this alone."
+  },
+  {
+   "kind": "hypothesis",
+   "text": "Weekdays flip: LIT Thursday 2021-25 PF 0.42, 91 trades, -$6,278 vs 2026 PF 1.64, 20 trades, +$1,794; ATLAS Friday 2021-25 PF 0.71, 231 trades, -$10,433 vs 2026 PF 4.12, 39 trades, +$11,450. Noise, as the 2026-12-02 intermarket study found."
+  },
+  {
+   "kind": "hypothesis",
+   "text": "FOMC days: LIT 2021-25 PF 0.44, 20 trades, -$1,154, 2026 PF 3.93, 6 trades, +$1,494; ATLAS 2021-25 PF 0.57, 30 trades, -$2,274, 2026 PF 2.86, 7 trades, +$1,298. Too few trades and the sign flips; ATLAS's news-hour skip was already rejected (2026-12-02). Dec 9 (FOMC) is after this data."
+  },
+  {
+   "kind": "unverified",
+   "text": "LIT since 2026-10-19 (edge-health replay on the PC-era bars, entry times not stored in the cloud): 10 trades, -6.2R (-$1,373 at the run's size), winners above +0.1R: 1. Counted in the 2026 rows above at day level only."
+  }
+ ],
+ "next": [
+  "Use this DB as the shared input of R02 (efficiency regime): er24_pre / net2h_pre_pts are its features at the session start; the test itself needs them at each signal's bar (next build: a per-signal point-in-time snapshot).",
+  "Add ES (from 2025-04) and order-flow columns (53 days only) to the session rows, flagged by coverage, and re-run this look on 2027 data as an out-of-sample check of the evidence lines.",
+  "Nothing here is a rule. Any filter idea from these tables must be written down with its threshold, committed, then tested on 2026 halves + 2021-25 (strategy-test protocol)."
+ ],
+ "files": [
+  "research/athena/FIRST_LOOK.md",
+  "research/athena/market_state.parquet",
+  "research/athena/liquidity_events.parquet",
+  "research/athena/trade_features.parquet",
+  "research/athena/first_look.json",
+  "tools/athena_db.py"
+ ]
+}

@@ -11,6 +11,14 @@ Sources supported
               any CSV with columns time|datetime|timestamp, open, high, low, close, volume (bar OPEN time).
               TradingView "Export chart data" files work here too (export with B-ADJ OFF, see research/DATA_AUDIT.md).
 
+  roll        python import_futures.py roll NQ <gap pts> [--method open_jump|settle_spread|pc_merge_basis|manual] [--unc pts] [--dry]
+              python import_futures.py roll NQ --measure path/to/new_contract_bars.csv [--dry]
+              records the quarterly roll in <SYM>_rolls.json (its "next_roll" entry: contracts, switch time) AND moves every bar
+              before the switch onto the new contract (+gap, backup first) in one step. The gap is never guessed: give the measured
+              one, or a CSV (time,open,high,low,close, bar OPEN stamps) of the NEW contract's bars that overlap bars on file.
+              Run it after the old contract's last day is imported and before the first new-contract day (the importers refuse a
+              chart on a contract other than the anchor, and every bar on file must be older than the switch).
+
 Rules (see research/DATA_AUDIT.md)
   * The source bar interval is detected from the median timestamp spacing. A source only writes its own interval and
     coarser ones: a 5m export writes 5m/15m/1h, never 1m (that is how NQ_1m.csv got 5-minute rows on 2026-10-16).
@@ -22,6 +30,8 @@ Rules (see research/DATA_AUDIT.md)
 
 Imported bars are merged with existing files (imported data wins on overlap).
 """
+from __future__ import annotations
+
 import base64
 import io
 import json
@@ -160,6 +170,127 @@ def build_daily(sym: str, out_dir: str = HERE) -> int:
     return len(out)
 
 
+# ------------------------------------------------------------------------------------------------ the quarterly roll (night-athena 2026-12-10)
+ROLL_TFS = ("1m", "5m", "15m", "1h", "1d")
+NEXT_MONTH = {"H": ("M", 0), "M": ("U", 0), "U": ("Z", 0), "Z": ("H", 1)}
+
+
+def next_code(code: str) -> str | None:
+    """'NQZ26' -> 'NQH27' (the quarterly contract after it)."""
+    try:
+        m, dy = NEXT_MONTH[code[-3]]
+        return f"{code[:-3]}{m}{(int(code[-2:]) + dy) % 100:02d}"
+    except (KeyError, ValueError, IndexError):
+        return None
+
+
+def measure_gap(sym: str, path: str, out_dir: str = HERE, min_shared: int = 20, steady_pts: float = 2.0) -> dict:
+    """The roll gap from NEW-contract bars that overlap bars on file: median of new - old close over the shared bar times (the
+    interval found from the file). Refuses fewer than min_shared shared bars or a p90 scatter above steady_pts (not one constant
+    offset: another market, or another vendor's noise). -> {"gap", "uncertainty", "shared", "tf"}."""
+    new = _frame_from_table(pd.read_csv(path))
+    src = detect_interval(new["time"])
+    tf = next(k for k, v in TFS if v == src)
+    old = pd.read_csv(os.path.join(out_dir, f"{sym}_{tf}.csv"))
+    m = old.merge(new[["time", "close"]], on="time", suffixes=("_o", "_n"))
+    if len(m) < min_shared:
+        raise ValueError(f"{sym}: only {len(m)} bars of {os.path.basename(path)} overlap {sym}_{tf}.csv (need {min_shared}): no gap measured")
+    d = m["close_n"] - m["close_o"]
+    gap = float(d.median())
+    unc = float((d - gap).abs().quantile(0.9))
+    if unc > steady_pts:
+        raise ValueError(f"{sym}: the offset is not steady (median {gap:+.2f}, p90 scatter {unc:.2f} pts > {steady_pts}): no gap measured")
+    return {"gap": round(gap * 4) / 4, "uncertainty": round(unc, 2), "shared": int(len(m)), "tf": tf}
+
+
+def record_roll(sym: str, gap, out_dir: str = HERE, method: str = "manual", uncertainty=None, note: str = "", dry: bool = False,
+                stamp: str | None = None) -> dict:
+    """Record <SYM>_rolls.json's "next_roll" with a MEASURED gap and move the files onto the new contract, in one step (what
+    tools/import_tv.py --roll and tools/data_pull.roll_from_pc do for their sources): every <SYM>_{1m,5m,15m,1h,1d}.csv bar before
+    the switch gets +gap (a backup of each file first, in data/_import_backup/<stamp>/), the roll is appended, the anchor moves.
+    Refused (nothing written): no next_roll entry or it does not follow the anchor; a gap that is not a number or above 5% of the
+    price; the roll already recorded; a bar on file at or after the switch (import the old contract up to the switch first)."""
+    import datetime as _dt
+    import math
+    import shutil
+    rp = os.path.join(out_dir, f"{sym}_rolls.json")
+    with open(rp, encoding="utf-8") as fh:
+        doc = json.load(fh)
+    nr = doc.get("next_roll") or {}
+    anchor = doc.get("anchor")
+    if not nr or nr.get("from") != anchor or nr.get("to") != next_code(anchor or ""):
+        raise ValueError(f"{sym}: no next_roll entry that follows the anchor {anchor} in {sym}_rolls.json: nothing recorded")
+    if any(r.get("to") == nr["to"] for r in doc.get("rolls", [])):
+        raise ValueError(f"{sym}: the roll to {nr['to']} is already recorded: nothing changed")
+    try:
+        gap = float(gap)
+    except (TypeError, ValueError):
+        gap = float("nan")
+    t0 = int(nr["switch_t"])
+    paths = {tf: os.path.join(out_dir, f"{sym}_{tf}.csv") for tf in ROLL_TFS if os.path.exists(os.path.join(out_dir, f"{sym}_{tf}.csv"))}
+    frames = {tf: pd.read_csv(p) for tf, p in paths.items()}
+    last_px = float(frames["5m"]["close"].iloc[-1]) if "5m" in frames and len(frames["5m"]) else None
+    if not math.isfinite(gap) or (last_px and abs(gap) > 0.05 * last_px):
+        raise ValueError(f"{sym}: gap {gap!r} is not a measured roll gap (a number under 5% of the price): nothing recorded")
+    for tf, df in frames.items():
+        late = df[df["time"] >= t0]                     # (a daily bar is stamped 00:00 UTC of its day: the switch day's is after t0)
+        if len(late):
+            raise ValueError(f"{sym}_{tf}.csv already has {len(late)} bar(s) at or after the switch ({nr.get('switch_et')}): on which contract? "
+                             f"Import only the old contract up to the switch, record the roll, then the new contract's days. Nothing recorded")
+    roll = {k: nr[k] for k in ("from", "to", "ltd", "switch_day", "switch_t", "switch_et", "weekend_switch") if k in nr}
+    roll.update({"source_at_switch": nr.get("source_at_switch", "pc-ninjatrader"), "check": "ok", "method": method, "gap": gap,
+                 "uncertainty": None if uncertainty is None else float(uncertainty), "price_before": last_px,
+                 "recorded_by": "data/import_futures.py roll" + (f" ({note})" if note else "")})
+    out = {"sym": sym, "roll": roll, "files": {tf: int((df["time"] < t0).sum()) for tf, df in frames.items()}}
+    if dry:
+        return {**out, "dry": True}
+    bdir = os.path.join(out_dir, "_import_backup", stamp or _dt.datetime.now().strftime("%Y%m%d-%H%M%S"))
+    os.makedirs(bdir, exist_ok=True)
+    shutil.copy2(rp, os.path.join(bdir, os.path.basename(rp)))
+    for tf, p in paths.items():
+        shutil.copy2(p, os.path.join(bdir, os.path.basename(p)))
+    for tf, p in paths.items():
+        df = frames[tf]
+        pre = df["time"] < t0
+        for c in ("open", "high", "low", "close"):
+            df.loc[pre, c] = df.loc[pre, c] + gap
+        tmp = p + ".tmp"
+        df.to_csv(tmp, index=False)
+        os.replace(tmp, p)
+    doc["rolls"] = list(doc.get("rolls", [])) + [roll]
+    doc["anchor"] = nr["to"]
+    doc.pop("next_roll", None)
+    tmp = rp + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(doc, fh, indent=1, default=str)
+    os.replace(tmp, rp)
+    return {**out, "backup": bdir}
+
+
+def roll_cli(sym: str, args: list) -> int:
+    import argparse
+    ap = argparse.ArgumentParser(prog=f"import_futures.py roll {sym}")
+    ap.add_argument("gap", nargs="?", default=None)
+    ap.add_argument("--measure", default=None, help="CSV of NEW-contract bars overlapping the file: the gap is measured from it")
+    ap.add_argument("--method", default=None)
+    ap.add_argument("--unc", type=float, default=None)
+    ap.add_argument("--dry", action="store_true")
+    a = ap.parse_args(args)
+    unc, method, note = a.unc, a.method or "manual", ""
+    if a.measure:
+        m = measure_gap(sym, a.measure)
+        gap, unc, method = m["gap"], m["uncertainty"], a.method or "overlap_median"
+        note = f"{m['shared']} shared {m['tf']} bars of {os.path.basename(a.measure)}"
+    elif a.gap is None:
+        sys.exit("give the measured gap in points, or --measure FILE")
+    else:
+        gap = a.gap
+    r = record_roll(sym, gap, method=method, uncertainty=unc, note=note, dry=a.dry)
+    print(("would record " if a.dry else "recorded ") + f"{r['roll']['from']} -> {r['roll']['to']} gap {float(r['roll']['gap']):+.2f} pts "
+          f"({r['roll']['method']}), switch {r['roll'].get('switch_et')}; bars moved: {r['files']}" + (f"; backup {r['backup']}" if r.get("backup") else ""))
+    return 0
+
+
 def _epoch(series):
     return (series - pd.Timestamp("1970-01-01", tz="UTC")) // pd.Timedelta(seconds=1)
 
@@ -232,9 +363,11 @@ def tradingview_text(sym, text, out_dir: str = HERE):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 4:
+    if len(sys.argv) < 4 and not (len(sys.argv) == 3 and sys.argv[1] == "roll"):
         sys.exit(__doc__)
     kind, sym = sys.argv[1], sys.argv[2].upper()
+    if kind == "roll":
+        sys.exit(roll_cli(sym, sys.argv[3:]))
     if kind == "databento":
         databento(sym, sys.argv[3], sys.argv[4])
     elif kind == "ninjatrader":

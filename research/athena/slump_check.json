@@ -1,0 +1,1276 @@
+{
+ "v": 1,
+ "built_by": "tools/athena_slump.py",
+ "window": [
+  "2026-10-17",
+  "2026-12-03"
+ ],
+ "nq_window": [
+  "2026-10-19",
+  "2026-11-25"
+ ],
+ "nq_sessions_full": 28,
+ "info": {
+  "replaced_bars": 7888,
+  "offset_pts": {
+   "min": -0.25,
+   "median": 0.0,
+   "max": 0.25
+  },
+  "nq_trading_dates_full": [
+   "2026-10-19",
+   "2026-10-20",
+   "2026-10-21",
+   "2026-10-22",
+   "2026-10-23",
+   "2026-10-26",
+   "2026-10-27",
+   "2026-10-28",
+   "2026-10-29",
+   "2026-10-30",
+   "2026-11-02",
+   "2026-11-03",
+   "2026-11-04",
+   "2026-11-05",
+   "2026-11-06",
+   "2026-11-09",
+   "2026-11-10",
+   "2026-11-11",
+   "2026-11-12",
+   "2026-11-13",
+   "2026-11-16",
+   "2026-11-17",
+   "2026-11-18",
+   "2026-11-19",
+   "2026-11-20",
+   "2026-11-23",
+   "2026-11-24",
+   "2026-11-25"
+  ],
+  "nq_trading_dates_any": [
+   "2026-10-19",
+   "2026-10-20",
+   "2026-10-21",
+   "2026-10-22",
+   "2026-10-23",
+   "2026-10-26",
+   "2026-10-27",
+   "2026-10-28",
+   "2026-10-29",
+   "2026-10-30",
+   "2026-11-02",
+   "2026-11-03",
+   "2026-11-04",
+   "2026-11-05",
+   "2026-11-06",
+   "2026-11-09",
+   "2026-11-10",
+   "2026-11-11",
+   "2026-11-12",
+   "2026-11-13",
+   "2026-11-16",
+   "2026-11-17",
+   "2026-11-18",
+   "2026-11-19",
+   "2026-11-20",
+   "2026-11-23",
+   "2026-11-24",
+   "2026-11-25",
+   "2026-11-26",
+   "2026-11-27"
+  ]
+ },
+ "parity_edge_health": true,
+ "pre_seam_identical": true,
+ "lit": {
+  "all": {
+   "v0_1m": {
+    "n": 10,
+    "sum_r": -6.21,
+    "usd": -1373.2,
+    "pf": 0.02
+   },
+   "v0_5m": {
+    "n": 5,
+    "sum_r": -2.01,
+    "usd": -308.0,
+    "pf": 0.01
+   },
+   "v1_1m": {
+    "n": 6,
+    "sum_r": -4.05,
+    "usd": -819.5,
+    "pf": 0.0
+   },
+   "v1_5m": {
+    "n": 4,
+    "sum_r": -2.02,
+    "usd": -304.1,
+    "pf": 0.0
+   }
+  },
+  "nq_window": {
+   "v0_1m": {
+    "n": 7,
+    "sum_r": -4.18,
+    "usd": -858.4,
+    "pf": 0.03
+   },
+   "v0_5m": {
+    "n": 4,
+    "sum_r": -2.02,
+    "usd": -308.6,
+    "pf": 0.0
+   },
+   "v1_1m": {
+    "n": 3,
+    "sum_r": -2.02,
+    "usd": -304.7,
+    "pf": 0.0
+   },
+   "v1_5m": {
+    "n": 3,
+    "sum_r": -2.02,
+    "usd": -304.7,
+    "pf": 0.0
+   }
+  },
+  "rows": [
+   {
+    "day": "2026-10-26",
+    "v0_1m": {
+     "entry_et": "08:37",
+     "side": "short",
+     "entry": 29285.75,
+     "stop": 29354.25,
+     "exit": "BE",
+     "trigger": "LIT-1m",
+     "r": 0.004,
+     "pnl": 0.6
+    },
+    "v1_1m": null,
+    "v0_5m": {
+     "entry_et": "08:45",
+     "side": "short",
+     "entry": 29276.25,
+     "stop": 29354.25,
+     "exit": "BE",
+     "trigger": "LIT-5m",
+     "r": 0.004,
+     "pnl": 0.6
+    },
+    "v1_5m": null,
+    "nq_covered": true
+   },
+   {
+    "day": "2026-10-27",
+    "v0_1m": {
+     "entry_et": "06:12",
+     "side": "short",
+     "entry": 29412.0,
+     "stop": 29479.75,
+     "exit": "STOP",
+     "trigger": "LIT-1m",
+     "r": -1.014,
+     "pnl": -137.4
+    },
+    "v1_1m": {
+     "entry_et": "06:20",
+     "side": "short",
+     "entry": 29410.5,
+     "stop": 29479.25,
+     "exit": "STOP",
+     "trigger": "LIT-5m",
+     "r": -1.014,
+     "pnl": -139.4
+    },
+    "v0_5m": {
+     "entry_et": "06:20",
+     "side": "short",
+     "entry": 29410.25,
+     "stop": 29479.75,
+     "exit": "STOP",
+     "trigger": "LIT-5m",
+     "r": -1.014,
+     "pnl": -140.9
+    },
+    "v1_5m": {
+     "entry_et": "06:20",
+     "side": "short",
+     "entry": 29410.5,
+     "stop": 29479.25,
+     "exit": "STOP",
+     "trigger": "LIT-5m",
+     "r": -1.014,
+     "pnl": -139.4
+    },
+    "nq_covered": true
+   },
+   {
+    "day": "2026-10-28",
+    "v0_1m": {
+     "entry_et": "03:43",
+     "side": "short",
+     "entry": 29945.0,
+     "stop": 29987.5,
+     "exit": "STOP",
+     "trigger": "LIT-1m",
+     "r": -1.022,
+     "pnl": -347.6
+    },
+    "v1_1m": null,
+    "v0_5m": null,
+    "v1_5m": null,
+    "nq_covered": true
+   },
+   {
+    "day": "2026-10-29",
+    "v0_1m": null,
+    "v1_1m": {
+     "entry_et": "07:45",
+     "side": "short",
+     "entry": 29658.25,
+     "stop": 29735.25,
+     "exit": "BE",
+     "trigger": "LIT-5m",
+     "r": 0.004,
+     "pnl": 0.6
+    },
+    "v0_5m": {
+     "entry_et": "07:45",
+     "side": "short",
+     "entry": 29658.75,
+     "stop": 29735.5,
+     "exit": "BE",
+     "trigger": "LIT-5m",
+     "r": 0.004,
+     "pnl": 0.6
+    },
+    "v1_5m": {
+     "entry_et": "07:45",
+     "side": "short",
+     "entry": 29658.25,
+     "stop": 29735.25,
+     "exit": "BE",
+     "trigger": "LIT-5m",
+     "r": 0.004,
+     "pnl": 0.6
+    },
+    "nq_covered": true
+   },
+   {
+    "day": "2026-11-03",
+    "v0_1m": {
+     "entry_et": "15:39",
+     "side": "long",
+     "entry": 28303.5,
+     "stop": 28235.5,
+     "exit": "EOD",
+     "trigger": "LIT-1m",
+     "r": 0.203,
+     "pnl": 27.6
+    },
+    "v1_1m": null,
+    "v0_5m": null,
+    "v1_5m": null,
+    "nq_covered": true
+   },
+   {
+    "day": "2026-11-10",
+    "v0_1m": {
+     "entry_et": "03:33",
+     "side": "long",
+     "entry": 27984.0,
+     "stop": 27927.25,
+     "exit": "STOP",
+     "trigger": "LIT-1m",
+     "r": -1.017,
+     "pnl": -230.8
+    },
+    "v1_1m": null,
+    "v0_5m": null,
+    "v1_5m": null,
+    "nq_covered": true
+   },
+   {
+    "day": "2026-11-11",
+    "v0_1m": {
+     "entry_et": "03:56",
+     "side": "short",
+     "entry": 28261.25,
+     "stop": 28327.75,
+     "exit": "CUT_T15",
+     "trigger": "LIT-1m",
+     "r": -0.315,
+     "pnl": -41.9
+    },
+    "v1_1m": null,
+    "v0_5m": null,
+    "v1_5m": null,
+    "nq_covered": true
+   },
+   {
+    "day": "2026-11-16",
+    "v0_1m": {
+     "entry_et": "06:16",
+     "side": "long",
+     "entry": 27798.75,
+     "stop": 27735.25,
+     "exit": "STOP",
+     "trigger": "LIT-1m",
+     "r": -1.015,
+     "pnl": -128.9
+    },
+    "v1_1m": {
+     "entry_et": "06:20",
+     "side": "long",
+     "entry": 27817.25,
+     "stop": 27735.25,
+     "exit": "STOP",
+     "trigger": "LIT-5m",
+     "r": -1.012,
+     "pnl": -165.9
+    },
+    "v0_5m": {
+     "entry_et": "06:20",
+     "side": "long",
+     "entry": 27818.75,
+     "stop": 27735.25,
+     "exit": "STOP",
+     "trigger": "LIT-5m",
+     "r": -1.011,
+     "pnl": -168.9
+    },
+    "v1_5m": {
+     "entry_et": "06:20",
+     "side": "long",
+     "entry": 27817.25,
+     "stop": 27735.25,
+     "exit": "STOP",
+     "trigger": "LIT-5m",
+     "r": -1.012,
+     "pnl": -165.9
+    },
+    "nq_covered": true
+   },
+   {
+    "day": "2026-12-01",
+    "v0_1m": {
+     "entry_et": "09:04",
+     "side": "long",
+     "entry": 27242.25,
+     "stop": 27192.5,
+     "exit": "STOP",
+     "trigger": "LIT-1m",
+     "r": -1.019,
+     "pnl": -304.2
+    },
+    "v1_1m": {
+     "entry_et": "09:04",
+     "side": "long",
+     "entry": 27242.25,
+     "stop": 27192.5,
+     "exit": "STOP",
+     "trigger": "LIT-1m",
+     "r": -1.019,
+     "pnl": -304.2
+    },
+    "v0_5m": null,
+    "v1_5m": null,
+    "nq_covered": false
+   },
+   {
+    "day": "2026-12-02",
+    "v0_1m": {
+     "entry_et": "05:34",
+     "side": "long",
+     "entry": 27295.25,
+     "stop": 27242.5,
+     "exit": "BE",
+     "trigger": "LIT-1m",
+     "r": 0.006,
+     "pnl": 1.2
+    },
+    "v1_1m": {
+     "entry_et": "05:34",
+     "side": "long",
+     "entry": 27295.25,
+     "stop": 27242.5,
+     "exit": "BE",
+     "trigger": "LIT-1m",
+     "r": 0.006,
+     "pnl": 1.2
+    },
+    "v0_5m": {
+     "entry_et": "09:10",
+     "side": "short",
+     "entry": 27443.25,
+     "stop": 27510.0,
+     "exit": "BE",
+     "trigger": "LIT-5m",
+     "r": 0.004,
+     "pnl": 0.6
+    },
+    "v1_5m": {
+     "entry_et": "09:10",
+     "side": "short",
+     "entry": 27443.25,
+     "stop": 27510.0,
+     "exit": "BE",
+     "trigger": "LIT-5m",
+     "r": 0.004,
+     "pnl": 0.6
+    },
+    "nq_covered": false
+   },
+   {
+    "day": "2026-12-03",
+    "v0_1m": {
+     "entry_et": "04:29",
+     "side": "long",
+     "entry": 27386.75,
+     "stop": 27334.75,
+     "exit": "STOP",
+     "trigger": "LIT-1m",
+     "r": -1.018,
+     "pnl": -211.8
+    },
+    "v1_1m": {
+     "entry_et": "04:29",
+     "side": "long",
+     "entry": 27386.75,
+     "stop": 27334.75,
+     "exit": "STOP",
+     "trigger": "LIT-1m",
+     "r": -1.018,
+     "pnl": -211.8
+    },
+    "v0_5m": null,
+    "v1_5m": null,
+    "nq_covered": false
+   }
+  ],
+  "nq_outcome": [
+   {
+    "day": "2026-10-26",
+    "entry_et": "08:37",
+    "side": "short",
+    "exit": "BE",
+    "r": 0.004,
+    "pnl": 0.6,
+    "nq_bars": 13,
+    "file_bars": 13,
+    "entry_traded_on_nq": true,
+    "nq_past_stop_ticks": -71,
+    "file_past_stop_ticks": -78,
+    "nq_short_of_target_ticks": 1021,
+    "same_outcome_on_nq": true
+   },
+   {
+    "day": "2026-10-27",
+    "entry_et": "06:12",
+    "side": "short",
+    "exit": "STOP",
+    "r": -1.014,
+    "pnl": -137.4,
+    "nq_bars": 7,
+    "file_bars": 7,
+    "entry_traded_on_nq": true,
+    "nq_past_stop_ticks": 225,
+    "file_past_stop_ticks": 223,
+    "nq_short_of_target_ticks": 1015,
+    "same_outcome_on_nq": true
+   },
+   {
+    "day": "2026-10-28",
+    "entry_et": "03:43",
+    "side": "short",
+    "exit": "STOP",
+    "r": -1.022,
+    "pnl": -347.6,
+    "nq_bars": 5,
+    "file_bars": 5,
+    "entry_traded_on_nq": true,
+    "nq_past_stop_ticks": 7,
+    "file_past_stop_ticks": 6,
+    "nq_short_of_target_ticks": 955,
+    "same_outcome_on_nq": true
+   },
+   {
+    "day": "2026-11-03",
+    "entry_et": "15:39",
+    "side": "long",
+    "exit": "EOD",
+    "r": 0.203,
+    "pnl": 27.6,
+    "nq_bars": 5,
+    "file_bars": 5,
+    "entry_traded_on_nq": true,
+    "nq_past_stop_ticks": -185,
+    "file_past_stop_ticks": -182,
+    "nq_short_of_target_ticks": 886,
+    "same_outcome_on_nq": true
+   },
+   {
+    "day": "2026-11-10",
+    "entry_et": "03:33",
+    "side": "long",
+    "exit": "STOP",
+    "r": -1.017,
+    "pnl": -230.8,
+    "nq_bars": 7,
+    "file_bars": 7,
+    "entry_traded_on_nq": true,
+    "nq_past_stop_ticks": 180,
+    "file_past_stop_ticks": 159,
+    "nq_short_of_target_ticks": 1526,
+    "same_outcome_on_nq": true
+   },
+   {
+    "day": "2026-11-11",
+    "entry_et": "03:56",
+    "side": "short",
+    "exit": "CUT_T15",
+    "r": -0.315,
+    "pnl": -41.9,
+    "nq_bars": 4,
+    "file_bars": 4,
+    "entry_traded_on_nq": true,
+    "nq_past_stop_ticks": -31,
+    "file_past_stop_ticks": -31,
+    "nq_short_of_target_ticks": 2015,
+    "same_outcome_on_nq": true
+   },
+   {
+    "day": "2026-11-16",
+    "entry_et": "06:16",
+    "side": "long",
+    "exit": "STOP",
+    "r": -1.015,
+    "pnl": -128.9,
+    "nq_bars": 10,
+    "file_bars": 10,
+    "entry_traded_on_nq": true,
+    "nq_past_stop_ticks": 248,
+    "file_past_stop_ticks": 248,
+    "nq_short_of_target_ticks": 1404,
+    "same_outcome_on_nq": true
+   },
+   {
+    "day": "2026-12-01",
+    "entry_et": "09:04",
+    "side": "long",
+    "exit": "STOP",
+    "r": -1.019,
+    "pnl": -304.2,
+    "nq_bars": 0,
+    "file_bars": 3
+   },
+   {
+    "day": "2026-12-02",
+    "entry_et": "05:34",
+    "side": "long",
+    "exit": "BE",
+    "r": 0.006,
+    "pnl": 1.2,
+    "nq_bars": 0,
+    "file_bars": 51
+   },
+   {
+    "day": "2026-12-03",
+    "entry_et": "04:29",
+    "side": "long",
+    "exit": "STOP",
+    "r": -1.018,
+    "pnl": -211.8,
+    "nq_bars": 0,
+    "file_bars": 6
+   }
+  ]
+ },
+ "atlas": {
+  "sessions": [
+   "2026-10-19",
+   "2026-10-20",
+   "2026-10-21",
+   "2026-10-22",
+   "2026-10-23",
+   "2026-10-26",
+   "2026-10-27",
+   "2026-10-28",
+   "2026-10-29",
+   "2026-10-30",
+   "2026-11-02",
+   "2026-11-03",
+   "2026-11-04",
+   "2026-11-05",
+   "2026-11-06",
+   "2026-11-09",
+   "2026-11-10",
+   "2026-11-11",
+   "2026-11-12",
+   "2026-11-13",
+   "2026-11-16",
+   "2026-11-17",
+   "2026-11-18",
+   "2026-11-19",
+   "2026-11-20",
+   "2026-11-23",
+   "2026-11-24",
+   "2026-11-25",
+   "2026-11-26",
+   "2026-11-27",
+   "2026-11-30",
+   "2026-12-01",
+   "2026-12-02",
+   "2026-12-03"
+  ],
+  "usd_250": {
+   "v0_1m": {
+    "EMA": {
+     "n": 11,
+     "usd": 2659.46
+    },
+    "MD": {
+     "n": 8,
+     "usd": 2098.8
+    },
+    "SR": {
+     "n": 6,
+     "usd": 96.0
+    },
+    "ATLAS": {
+     "n": 25,
+     "usd": 4854.26
+    }
+   },
+   "v0_no1m": {
+    "EMA": {
+     "n": 11,
+     "usd": 2659.46
+    },
+    "MD": {
+     "n": 8,
+     "usd": 2098.8
+    },
+    "SR": {
+     "n": 6,
+     "usd": 96.0
+    },
+    "ATLAS": {
+     "n": 25,
+     "usd": 4854.26
+    }
+   },
+   "v1_1m": {
+    "EMA": {
+     "n": 11,
+     "usd": 2185.0
+    },
+    "MD": {
+     "n": 8,
+     "usd": 2051.8
+    },
+    "SR": {
+     "n": 7,
+     "usd": 374.6
+    },
+    "ATLAS": {
+     "n": 26,
+     "usd": 4611.4
+    }
+   },
+   "v1_no1m": {
+    "EMA": {
+     "n": 11,
+     "usd": 2185.0
+    },
+    "MD": {
+     "n": 8,
+     "usd": 2051.8
+    },
+    "SR": {
+     "n": 7,
+     "usd": 374.6
+    },
+    "ATLAS": {
+     "n": 26,
+     "usd": 4611.4
+    }
+   }
+  },
+  "rows": [
+   {
+    "member": "EMA",
+    "day": "2026-10-20",
+    "v0_1m": {
+     "entry_et": "09:25",
+     "side": "short",
+     "entry": 29601.25,
+     "stop": 29636.0,
+     "exit": "TARGET",
+     "usd": 1209.36
+    },
+    "v1_1m": {
+     "entry_et": "09:25",
+     "side": "short",
+     "entry": 29601.5,
+     "stop": 29636.25,
+     "exit": "TARGET",
+     "usd": 1203.48
+    },
+    "same": true
+   },
+   {
+    "member": "EMA",
+    "day": "2026-10-21",
+    "v0_1m": {
+     "entry_et": "04:25",
+     "side": "long",
+     "entry": 29897.25,
+     "stop": 29854.25,
+     "exit": "STOP",
+     "usd": -176.8
+    },
+    "v1_1m": {
+     "entry_et": "04:25",
+     "side": "long",
+     "entry": 29898.25,
+     "stop": 29855.5,
+     "exit": "STOP",
+     "usd": -175.8
+    },
+    "same": true
+   },
+   {
+    "member": "MD",
+    "day": "2026-10-21",
+    "v0_1m": {
+     "entry_et": "03:10",
+     "side": "long",
+     "entry": 29854.0,
+     "stop": 29807.5,
+     "exit": "STOP",
+     "usd": -190.8
+    },
+    "v1_1m": {
+     "entry_et": "03:10",
+     "side": "long",
+     "entry": 29854.0,
+     "stop": 29808.0,
+     "exit": "STOP",
+     "usd": -188.8
+    },
+    "same": true
+   },
+   {
+    "member": "MD",
+    "day": "2026-10-22",
+    "v0_1m": {
+     "entry_et": "04:45",
+     "side": "long",
+     "entry": 29503.75,
+     "stop": 29450.0,
+     "exit": "STOP",
+     "usd": -219.8
+    },
+    "v1_1m": {
+     "entry_et": "04:45",
+     "side": "long",
+     "entry": 29503.5,
+     "stop": 29450.0,
+     "exit": "STOP",
+     "usd": -218.8
+    },
+    "same": true
+   },
+   {
+    "member": "EMA",
+    "day": "2026-10-23",
+    "v0_1m": {
+     "entry_et": "08:10",
+     "side": "short",
+     "entry": 29078.0,
+     "stop": 29145.25,
+     "exit": "BE",
+     "usd": 0.1
+    },
+    "v1_1m": {
+     "entry_et": "08:10",
+     "side": "short",
+     "entry": 29077.75,
+     "stop": 29145.25,
+     "exit": "BE",
+     "usd": 0.1
+    },
+    "same": true
+   },
+   {
+    "member": "SR",
+    "day": "2026-10-26",
+    "v0_1m": {
+     "entry_et": "10:25",
+     "side": "short",
+     "entry": 29341.25,
+     "stop": 29383.25,
+     "exit": "STOP",
+     "usd": -172.8
+    },
+    "v1_1m": {
+     "entry_et": "10:25",
+     "side": "short",
+     "entry": 29340.75,
+     "stop": 29383.25,
+     "exit": "STOP",
+     "usd": -174.8
+    },
+    "same": true
+   },
+   {
+    "member": "MD",
+    "day": "2026-10-27",
+    "v0_1m": {
+     "entry_et": "03:30",
+     "side": "long",
+     "entry": 29323.25,
+     "stop": 29288.5,
+     "exit": "TARGET",
+     "usd": 1662.3
+    },
+    "v1_1m": {
+     "entry_et": "03:30",
+     "side": "long",
+     "entry": 29321.25,
+     "stop": 29287.75,
+     "exit": "TARGET",
+     "usd": 1602.3
+    },
+    "same": true
+   },
+   {
+    "member": "EMA",
+    "day": "2026-10-28",
+    "v0_1m": {
+     "entry_et": "06:00",
+     "side": "long",
+     "entry": 29950.25,
+     "stop": 29920.25,
+     "exit": "STOP",
+     "usd": -249.6
+    },
+    "v1_1m": {
+     "entry_et": "06:00",
+     "side": "long",
+     "entry": 29950.25,
+     "stop": 29921.0,
+     "exit": "STOP",
+     "usd": -243.6
+    },
+    "same": true
+   },
+   {
+    "member": "EMA",
+    "day": "2026-11-03",
+    "v0_1m": {
+     "entry_et": "03:05",
+     "side": "short",
+     "entry": 28120.0,
+     "stop": 28167.5,
+     "exit": "STOP",
+     "usd": -194.8
+    },
+    "v1_1m": {
+     "entry_et": "03:05",
+     "side": "short",
+     "entry": 28119.25,
+     "stop": 28167.25,
+     "exit": "STOP",
+     "usd": -196.8
+    },
+    "same": true
+   },
+   {
+    "member": "SR",
+    "day": "2026-11-03",
+    "v0_1m": {
+     "entry_et": "11:10",
+     "side": "short",
+     "entry": 28405.5,
+     "stop": 28444.0,
+     "exit": "TARGET",
+     "usd": 456.3
+    },
+    "v1_1m": {
+     "entry_et": "11:10",
+     "side": "short",
+     "entry": 28405.75,
+     "stop": 28443.75,
+     "exit": "TARGET",
+     "usd": 450.3
+    },
+    "same": true
+   },
+   {
+    "member": "EMA",
+    "day": "2026-11-06",
+    "v0_1m": {
+     "entry_et": "04:00",
+     "side": "short",
+     "entry": 27037.75,
+     "stop": 27078.75,
+     "exit": "STOP",
+     "usd": -168.8
+    },
+    "v1_1m": {
+     "entry_et": "04:00",
+     "side": "short",
+     "entry": 27037.5,
+     "stop": 27078.5,
+     "exit": "STOP",
+     "usd": -168.8
+    },
+    "same": true
+   },
+   {
+    "member": "EMA",
+    "day": "2026-11-10",
+    "v0_1m": {
+     "entry_et": "03:55",
+     "side": "long",
+     "entry": 28011.0,
+     "stop": 27962.5,
+     "exit": "STOP",
+     "usd": -198.8
+    },
+    "v1_1m": {
+     "entry_et": "03:55",
+     "side": "long",
+     "entry": 28011.75,
+     "stop": 27962.5,
+     "exit": "STOP",
+     "usd": -201.8
+    },
+    "same": true
+   },
+   {
+    "member": "SR",
+    "day": "2026-11-10",
+    "v0_1m": null,
+    "v1_1m": {
+     "entry_et": "10:15",
+     "side": "short",
+     "entry": 28018.25,
+     "stop": 28090.25,
+     "exit": "TARGET",
+     "usd": 286.1
+    },
+    "same": false
+   },
+   {
+    "member": "MD",
+    "day": "2026-11-11",
+    "v0_1m": {
+     "entry_et": "09:40",
+     "side": "short",
+     "entry": 28356.25,
+     "stop": 28426.5,
+     "exit": "STOP",
+     "usd": -142.9
+    },
+    "v1_1m": {
+     "entry_et": "09:40",
+     "side": "short",
+     "entry": 28356.5,
+     "stop": 28426.25,
+     "exit": "STOP",
+     "usd": -141.9
+    },
+    "same": true
+   },
+   {
+    "member": "SR",
+    "day": "2026-11-12",
+    "v0_1m": {
+     "entry_et": "09:45",
+     "side": "short",
+     "entry": 28328.25,
+     "stop": 28392.25,
+     "exit": "STOP",
+     "usd": -130.4
+    },
+    "v1_1m": {
+     "entry_et": "09:45",
+     "side": "short",
+     "entry": 28327.5,
+     "stop": 28391.25,
+     "exit": "STOP",
+     "usd": -129.9
+    },
+    "same": true
+   },
+   {
+    "member": "EMA",
+    "day": "2026-11-13",
+    "v0_1m": {
+     "entry_et": "08:05",
+     "side": "long",
+     "entry": 28412.25,
+     "stop": 28356.0,
+     "exit": "BE",
+     "usd": 0.2
+    },
+    "v1_1m": {
+     "entry_et": "08:05",
+     "side": "long",
+     "entry": 28412.25,
+     "stop": 28356.5,
+     "exit": "BE",
+     "usd": 0.2
+    },
+    "same": true
+   },
+   {
+    "member": "MD",
+    "day": "2026-11-13",
+    "v0_1m": {
+     "entry_et": "03:40",
+     "side": "long",
+     "entry": 28289.25,
+     "stop": 28252.25,
+     "exit": "STOP",
+     "usd": -229.2
+    },
+    "v1_1m": {
+     "entry_et": "03:40",
+     "side": "long",
+     "entry": 28288.0,
+     "stop": 28252.5,
+     "exit": "STOP",
+     "usd": -220.2
+    },
+    "same": true
+   },
+   {
+    "member": "EMA",
+    "day": "2026-11-17",
+    "v0_1m": {
+     "entry_et": "08:20",
+     "side": "short",
+     "entry": 27367.5,
+     "stop": 27432.75,
+     "exit": "TARGET",
+     "usd": 895.96
+    },
+    "v1_1m": {
+     "entry_et": "08:20",
+     "side": "short",
+     "entry": 27368.0,
+     "stop": 27432.5,
+     "exit": "TARGET",
+     "usd": 893.0
+    },
+    "same": true
+   },
+   {
+    "member": "SR",
+    "day": "2026-11-17",
+    "v0_1m": {
+     "entry_et": "10:15",
+     "side": "long",
+     "entry": 27199.5,
+     "stop": 27145.5,
+     "exit": "STOP",
+     "usd": -220.8
+    },
+    "v1_1m": {
+     "entry_et": "10:15",
+     "side": "long",
+     "entry": 27199.5,
+     "stop": 27145.5,
+     "exit": "STOP",
+     "usd": -220.8
+    },
+    "same": true
+   },
+   {
+    "member": "MD",
+    "day": "2026-11-18",
+    "v0_1m": {
+     "entry_et": "04:50",
+     "side": "short",
+     "entry": 27395.5,
+     "stop": 27422.5,
+     "exit": "STOP",
+     "usd": -225.6
+    },
+    "v1_1m": {
+     "entry_et": "04:50",
+     "side": "short",
+     "entry": 27395.25,
+     "stop": 27422.25,
+     "exit": "STOP",
+     "usd": -225.6
+    },
+    "same": true
+   },
+   {
+    "member": "EMA",
+    "day": "2026-11-20",
+    "v0_1m": {
+     "entry_et": "03:45",
+     "side": "short",
+     "entry": 26380.75,
+     "stop": 26419.5,
+     "exit": "TARGET",
+     "usd": 1542.54
+    },
+    "v1_1m": {
+     "entry_et": "03:35",
+     "side": "short",
+     "entry": 26393.25,
+     "stop": 26448.0,
+     "exit": "TARGET",
+     "usd": 1074.92
+    },
+    "same": false
+   },
+   {
+    "member": "SR",
+    "day": "2026-11-27",
+    "v0_1m": {
+     "entry_et": "10:10",
+     "side": "long",
+     "entry": 26287.25,
+     "stop": 26210.75,
+     "exit": "TARGET",
+     "usd": 304.1
+    },
+    "v1_1m": {
+     "entry_et": "10:10",
+     "side": "long",
+     "entry": 26287.25,
+     "stop": 26210.75,
+     "exit": "TARGET",
+     "usd": 304.1
+    },
+    "same": true
+   },
+   {
+    "member": "MD",
+    "day": "2026-11-30",
+    "v0_1m": {
+     "entry_et": "02:10",
+     "side": "short",
+     "entry": 27127.0,
+     "stop": 27166.75,
+     "exit": "STOP",
+     "usd": -245.7
+    },
+    "v1_1m": {
+     "entry_et": "02:10",
+     "side": "short",
+     "entry": 27127.0,
+     "stop": 27166.75,
+     "exit": "STOP",
+     "usd": -245.7
+    },
+    "same": true
+   },
+   {
+    "member": "SR",
+    "day": "2026-11-30",
+    "v0_1m": {
+     "entry_et": "11:25",
+     "side": "short",
+     "entry": 27072.75,
+     "stop": 27141.75,
+     "exit": "STOP",
+     "usd": -140.4
+    },
+    "v1_1m": {
+     "entry_et": "11:25",
+     "side": "short",
+     "entry": 27072.75,
+     "stop": 27141.75,
+     "exit": "STOP",
+     "usd": -140.4
+    },
+    "same": true
+   },
+   {
+    "member": "EMA",
+    "day": "2026-12-01",
+    "v0_1m": {
+     "entry_et": "03:00",
+     "side": "long",
+     "entry": 27176.25,
+     "stop": 27112.5,
+     "exit": "BE",
+     "usd": 0.1
+    },
+    "v1_1m": {
+     "entry_et": "03:00",
+     "side": "long",
+     "entry": 27176.25,
+     "stop": 27112.5,
+     "exit": "BE",
+     "usd": 0.1
+    },
+    "same": true
+   },
+   {
+    "member": "MD",
+    "day": "2026-12-02",
+    "v0_1m": {
+     "entry_et": "02:30",
+     "side": "long",
+     "entry": 27257.5,
+     "stop": 27236.25,
+     "exit": "TARGET",
+     "usd": 1690.5
+    },
+    "v1_1m": {
+     "entry_et": "02:30",
+     "side": "long",
+     "entry": 27257.5,
+     "stop": 27236.25,
+     "exit": "TARGET",
+     "usd": 1690.5
+    },
+    "same": true
+   }
+  ],
+  "errors": [],
+  "no1m_same": true,
+  "no1m_note": "With vs without the 1m bars: the same trades, prices and $; only MACD's exit minute can differ (1m vs 5m exit stamp)"
+ },
+ "causes": [
+  {
+   "cause": "bar time stamps (open vs close, one-bar or one-minute shift)",
+   "usd": 0.0,
+   "how": "measured: tools/athena_db.py stamp scan, best shift 0 in both eras"
+  },
+  {
+   "cause": "price source on levels / sweeps / the 5m model (MNQ chart vs NQ ticks)",
+   "usd": -3.9,
+   "how": "measured: LIT 5m executor on the files vs on NQ tick bars, 28 fully NQ-covered sessions 2026-10-19 .. 2026-11-25"
+  },
+  {
+   "cause": "fills and exits (entry traded, stop / target reached) on NQ ticks",
+   "usd": 0.0,
+   "how": "measured: 7 of 7 checkable LIT trades end the same on NQ ticks"
+  },
+  {
+   "cause": "1m entry triggers on the MNQ 1m chart instead of NQ 1m",
+   "usd": null,
+   "estimate": {
+    "med": -371,
+    "p10": -1875,
+    "p90": 730
+   },
+   "how": "NOT measurable (no NQ 1m bars after 2026-10-16). Exposed: the 1m-only trades in the NQ window $-593 (4) and the 3 trades after 2026-11-25 $-515. The 2026-10-26 noise study puts the MNQ feed at $-371 (p10 $-1,875, p90 $+730) over these 34 sessions; the live bot decides on the same MNQ chart (signal_root MNQ), so this part is real money either way."
+  }
+ ],
+ "verdict": "REAL",
+ "verdict_text": "REAL, not a data artifact: the measured data effect is $-4 of LIT's $-1,373 (stamps $0, NQ-tick 5m model $-305 vs files $-309, every checkable exit the same on NQ). Open: the 1m triggers (MNQ 1m vs NQ 1m), which the live bot trades as they are."
+}
