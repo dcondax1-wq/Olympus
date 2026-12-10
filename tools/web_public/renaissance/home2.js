@@ -1,10 +1,15 @@
-/* OBSIDIAN 2.0 Home (PROJECT ASCEND 2026-12-09). Reads only: the live model from ren-live.js ('ren:data'), the activity feeds (actcore.js)
- * and the owner's own entries (fincore.js, this phone's localStorage). Writes text only. Nothing here is a made-up number: a part with no
- * data says what is missing. Simulated (MFFU sim / eval) $ are labeled and never counted as money. */
+/* Olympus Home (day-home8 2026-12-10: the owner's design "8 · Today's timeline", gray theme with a mountain; before: OBSIDIAN 2.0, PROJECT
+ * ASCEND 2026-12-09). The first screen (banner, today's $, the ET day as a timeline, the accounts, Needs you) is home8.js; this file draws
+ * the sections below it (money center, simulated profit, bot health, waiting on you, today, coming up, Mercury, recommendations, wins,
+ * activity). Reads only: the live model from ren-live.js ('ren:data'), the activity feeds (actcore.js) and the owner's own entries
+ * (fincore.js, this phone's localStorage). Writes text only. Nothing here is a made-up number: a part with no data says what is missing.
+ * Simulated (MFFU sim / eval) $ are labeled and never counted as money. */
 import * as F from './fincore.js?v=1';
 import * as A from './actcore.js?v=1';
-import { el, row, list, monthBars, legend, hbars } from './ob2ui.js?v=1';
+import { el, row, list, monthBars, legend, hbars, C } from './ob2ui.js?v=1';
+import * as TOP from './home8.js?v=1';
 
+C.out = '#8f97a3';   /* the gray look (owner 2026-12-10): business costs in cool gray beside the emerald money in (this page only) */
 const $ = (id) => document.getElementById(id);
 const E = F.load();
 let M = null, SRC = null, ITEMS = [];
@@ -19,10 +24,6 @@ const plannerTasks = () => {
       .map((x) => ({ ...x, late: !!x.due && x.due < day })).sort((a, b) => (b.late - a.late) || ((a.prio || 4) - (b.prio || 4)) || String(a.time || '99').localeCompare(String(b.time || '99')));
   } catch (e) { return []; }
 };
-function tile(id, a, s, dot) { const t = $(id); if (!t) return; t.querySelector('.a').textContent = a; t.querySelector('.s').textContent = s; t.querySelector('.q i').className = dot || ''; }
-
-try { $('today').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); } catch (e) { /* no Intl */ }
-
 function money() {
   const T = M && M.src ? M.src.money : null, ov = F.overview(T, E, now()), R = ov.repo;
   const entBizIn = E.income.filter((i) => F.BIZ_SOURCES.includes(i.src)).reduce((a, i) => a + i.usd, 0);
@@ -41,7 +42,7 @@ function money() {
   const rows = six.map((m) => ({ label: m.label, inn: m.allIn, out: m.bizCost, draft: m.draft,
     tip: [`${m.label} ${yr(m.ym)}${m.partial ? ' (so far)' : ''}`, `Money in: ${F.money(m.allIn)}`, `Business costs: ${F.money(m.bizCost)}`, ...(m.draft ? [`Waiting for your yes: ${F.money(m.draft)}`] : [])] }));
   monthBars($('mChart'), rows, { id: 'h', label: 'Last 6 months: real money in and business costs' });
-  legend($('mLegend'), [['#4aa85f', 'Money in (real)'], ['#9d59ee', 'Business costs'], ['hatch', 'Waiting for your yes']]);
+  legend($('mLegend'), [['#4aa85f', 'Money in (real)'], [C.out, 'Business costs'], ['hatch', 'Waiting for your yes']]);
   const tb = $('mChartT'); tb.textContent = ''; const hr = el('tr'); ['Month', 'Money in', 'Business costs', 'Waiting'].forEach((h) => hr.appendChild(el('th', '', h))); tb.appendChild(hr);
   six.forEach((m) => { const r = el('tr'); [m.label, F.money(m.allIn), F.money(m.bizCost), F.money(m.draft)].forEach((v) => r.appendChild(el('td', '', v))); tb.appendChild(r); });
   const at = M && M.atlas; if (at && at.profit != null) { $('mAtlas').textContent = at.toGo > 0 ? `${F.money(Math.round(at.toGo))} to go` : 'ready to ask'; $('mAtlasBar').style.width = Math.max(0, Math.min(100, Math.round(at.profit / at.goal * 100))) + '%'; }
@@ -54,8 +55,9 @@ function money() {
 }
 
 function draw() {
-  const t = now(), mo = money();
+  const t = now(); money();
   ITEMS = SRC || M ? A.build(SRC || {}, M || {}, t) : [];
+  try { TOP.draw(M, ITEMS); } catch (e) { /* the first screen keeps what it shows */ }
   if (!M) return;
   const R = window.REN || {}, P = R.priorities ? R.priorities(M) : [];
   const hl = $('hHead'); if (hl) hl.hidden = M.pc.state !== 'down';   /* the one-line fix, only when the bot is down (night-d-intro) */
@@ -98,19 +100,11 @@ function draw() {
   ], row, '');
   /* activity: newest 5 that happened */
   list($('hAct'), ITEMS.filter((x) => x.status !== 'upcoming').slice(0, 5), (x) => row({ dept: x.dept, status: x.status, title: x.title, sub: `${A.when(x.t, t)} · ${A.DEPTS[x.dept]}${x.sim ? ' · sim' : ''}`, right: x.usd != null && x.kind === 'trade' ? F.money(Math.round(x.usd), true) : '', href: x.href }), 'No activity in the feeds yet.');
-  /* the 6 questions */
-  const paidTxt = mo.paid ? `${F.money(mo.paid)} paid out` : '$0 paid out yet';
-  tile('gMoney', paidTxt, `${F.money(mo.inv.total)} invested${mo.inv.nDrafts ? ` · ${F.money(mo.inv.drafts)} waiting for your yes` : ''}`, mo.inv.nDrafts ? 'warn' : 'ok');
-  const td = M.nt && M.nt.today != null ? M.nt.today + (M.nt.open || 0) : M.today.v;   /* the same today's $ as the money line (NinjaTrader's own when reported) */
-  tile('gBots', M.pc.label, `${M.accounts.length} account${M.accounts.length === 1 ? '' : 's'} · today ${td == null ? '-' : F.money(Math.round(td), true)} (sim)`, M.pc.state === 'down' ? 'bad' : M.pc.state === 'trade' ? 'warn' : M.pc.state === 'flat' ? 'ok' : '');
-  tile('gToday', `${tasks.length} task${tasks.length === 1 ? '' : 's'} · ${todayEv.length} event${todayEv.length === 1 ? '' : 's'}`, todayEv[0] ? `${todayEv[0].at} ${cut(todayEv[0].title, 40)}` : tasks[0] ? cut(tasks[0].text, 50) : 'Nothing scheduled today', todayEv.length ? 'warn' : 'ok');
-  tile('gDecide', P.length ? `${P.length} waiting` : 'Nothing', P[0] ? cut(P[0].text, 60) : 'Nothing needs you right now', P.some((p) => p.hot) ? 'bad' : P.length ? 'warn' : 'ok');
-  tile('gMerc', mRev ? `${F.money(mRev)} this month` : 'Pre-launch', mRev ? 'entered by you' : '$0 revenue recorded · no real leads yet', '');
-  const nx = M.events.find((e) => e.dayWord !== 'Today') || M.events[0];
-  tile('gNext', nx ? cut(nx.title.replace(/\s*\(.*\)$/, '').replace(/ \+ projections/, ''), 34) : 'Quiet week', nx ? `${nx.dayWord} · ${nx.at}` : 'No high-impact events ahead', nx && nx.kind === 'own' ? 'warn' : '');
 }
 
 addEventListener('ren:data', (e) => { M = e.detail; draw(); });
 if (window.REN && window.REN.last && window.REN.last.m) M = window.REN.last.m;
+try { TOP.start(); } catch (e) { /* the first screen keeps its loading text */ }
 A.load().then((s) => { SRC = s; draw(); });
 try { money(); } catch (e) { /* the page keeps its loading text */ }
+if (M) draw();

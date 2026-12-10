@@ -1,68 +1,80 @@
 <!doctype html>
-<html data-ag-nonav lang="en" data-ren-early>
+<html data-ag-nonav lang="en" data-ren-early class="h8">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0e0f11">
 <meta name="color-scheme" content="dark">
 <title>Olympus HQ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="obsidian.css">
 <link rel="stylesheet" href="ob2.css">
 <link rel="stylesheet" href="pulse.css?v=1">
+<link rel="stylesheet" href="home8.css?v=1">
 </head>
-<!-- OBSIDIAN 2.0 Home (PROJECT ASCEND 2026-12-09): the 6 questions at a glance, then each answer in its own compact section.
+<!-- Home "8 · Today's timeline" (day-home8 2026-12-10, the owner's pick; gray theme with a mountain, this page only).
+     First screen (home8.js): the mountain banner + accounts armed, today's $ so far, the ET day as a timeline with NOW placed by the clock,
+     the accounts with $ to go, Needs you + Open Trading. Below it (home2.js, pulse.js): right now, waiting on you, money, simulated profit,
+     bot health, today, coming up, Mercury, recommendations, wins, activity.
      Every number comes from a published file (ren-live.js, fincore.js, actcore.js) or from what the owner entered on money.html;
      a part with no data says so. Simulated (MFFU sim / eval) profit has its own box and is never in a money total. -->
-<body class="t-obsidian ob2" data-page="home2">
-<main class="page wide">
-  <header class="hq-top span">
-    <a class="brand" href="index.html" aria-label="Olympus opener">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 21 20H3z" stroke="#9d59ee" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 3 9.2 12.5 12 11l2.8 1.5z" fill="#f1c14b"/><path d="M7.6 12.8 12 20l4.4-7.2" stroke="#9d59ee" stroke-opacity=".5" stroke-width="1"/></svg>
-      <span class="wordmark silver">OLYMPUS</span>
-    </a>
-    <div class="row" style="gap:8px">
-      <a class="iconbtn" href="more.html" aria-label="Ask JARVIS or find a tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></a>
-      <a class="iconbtn" href="activity.html" aria-label="Activity center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></a>
-      <a class="avatar" href="more.html#settings" aria-label="Your settings" data-me-initial>O</a>
+<body class="t-obsidian ob2" data-page="home8">
+<main class="h8-page">
+
+  <!-- FIRST SCREEN -->
+  <section class="h8-hero" aria-labelledby="h8T">
+    <div class="h8-banner" aria-hidden="true"><img src="assets/olympus-peak-wide.jpg" alt="" width="1600" height="1000" decoding="async" fetchpriority="high"></div>
+    <header class="h8-top">
+      <a class="h8-brand" href="index.html" aria-label="Olympus opener">OLYMPUS</a>
+      <a class="h8-arm" id="h8Arm" href="../aegis/ops.html" data-lvl="wait" aria-label="Checking the PC report. Open the Ops page."><span class="pl"><i aria-hidden="true"></i><span id="h8ArmT">Checking…</span></span></a>
+    </header>
+    <div class="h8-head">
+      <h1 id="h8T">Today's plan</h1>
+      <span class="h8-sofar" id="h8Sofar"><b id="h8Today" class="tnum">—</b> <span id="h8TodayW">so far</span></span>
     </div>
-  </header>
+    <ol class="h8-tl" id="h8Tl" aria-label="The trading day, New York time">
+      <li class="is-past"><span class="tm"><b>03:00</b><small></small></span><span class="rail" aria-hidden="true"><i></i></span><span class="tx"><b>London open</b><span>LIT's main window</span></span></li>
+      <li class="is-now"><span class="tm"><b>NOW</b><small></small></span><span class="rail" aria-hidden="true"><i></i></span><span class="tx"><b>Waiting for the PC report</b><span>Nothing heard from the PC yet</span></span></li>
+      <li class="is-next"><span class="tm"><b>09:30</b><small></small></span><span class="rail" aria-hidden="true"><i></i></span><span class="tx"><b>NY open</b><span>ATLAS window opens</span></span></li>
+      <li class="is-next"><span class="tm"><b>15:30</b><small></small></span><span class="rail" aria-hidden="true"><i></i></span><span class="tx"><b>Last LIT entry</b><span>No new trades after this</span></span></li>
+      <li class="is-next is-end"><span class="tm"><b>16:00</b><small></small></span><span class="rail" aria-hidden="true"><i></i></span><span class="tx"><b>PC updates itself</b><span>Automatic, nothing to do</span></span></li>
+    </ol>
+    <a class="h8-acc" href="../business/mffu.html" aria-label="Accounts and the dollars to go. Open My MFFU accounts.">
+      <span class="hd"><span>Accounts</span><span>To go</span></span>
+      <span class="h8-rows" id="h8Acc"><p class="h8-msg">Waiting for the PC report…</p></span>
+    </a>
+    <div class="h8-btns">
+      <a class="h8-need" id="h8Need" href="#decide" aria-label="Needs you: loading"><span>Needs you · <span id="h8NeedN">—</span></span></a>
+      <a class="h8-open" href="trading.html">Open Trading</a>
+    </div>
+  </section>
 
-  <!-- RIGHT NOW first (night-d-intro 2026-12-10): the money line (today's $, the bots, the next payout) + Ops health, then the briefing -->
-  <section class="stack span rise" style="gap:12px" aria-labelledby="hh">
-    <div class="hx-greet"><h1 id="hh" data-greet>Good day</h1><span class="t-small muted" id="today"></span></div>
-    <section class="pulse home" id="pulse" data-state="wait" data-bots="none" aria-labelledby="pzH">
-      <div class="pz-head"><h2 class="pz-h" id="pzH">Right now</h2><span class="pz-note" id="pzNote">Waiting for the PC report</span></div>
-      <a class="pz-today" href="trading.html"><span class="pz-l">Today · all accounts</span><b class="pz-big"><i class="pmk" id="pzTodayMk" aria-hidden="true"></i><span class="fig" id="pzToday">—</span></b><span class="pz-s" id="pzTodayS">waiting for the PC report</span></a>
-      <div class="pz-two">
-        <a class="pz-cell pz-bots" href="trading.html"><span class="pz-l"><i class="pz-dot" aria-hidden="true"></i>Bots</span><b class="pz-v" id="pzBots">—</b><span class="pz-s" id="pzBotsS">not heard yet</span></a>
-        <a class="pz-cell pz-pay" href="../business/mffu.html"><span class="pz-l">Next payout</span><b class="pz-v fig" id="pzPay">—</b><span class="pz-s" id="pzPayS">waiting for ATLAS numbers</span><span class="pz-bar" role="img" aria-label="ATLAS first payout: waiting"><i id="pzPayBar"></i></span></a>
-      </div>
-      <a class="ops" id="ops" href="../aegis/ops.html" data-lvl="wait" aria-label="Ops health: waiting for the PC report. Open the Ops page."><i class="ops-dot" aria-hidden="true"></i><span class="ops-k">Ops</span><span class="ops-t" id="opsT">waiting for the PC report</span><svg class="ops-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a>
+  <!-- BELOW THE FOLD: what the old Home had, compact, in the same gray look -->
+  <div class="h8-more">
+    <div class="stack h8-sec" id="now">
+      <section class="pulse home" id="pulse" data-state="wait" data-bots="none" aria-labelledby="pzH">
+        <div class="pz-head"><h2 class="pz-h" id="pzH">Right now</h2><span class="pz-note" id="pzNote">Waiting for the PC report</span></div>
+        <a class="pz-today" href="trading.html"><span class="pz-l">Today · all accounts</span><b class="pz-big"><i class="pmk" id="pzTodayMk" aria-hidden="true"></i><span class="fig" id="pzToday">—</span></b><span class="pz-s" id="pzTodayS">waiting for the PC report</span></a>
+        <div class="pz-two">
+          <a class="pz-cell pz-bots" href="trading.html"><span class="pz-l"><i class="pz-dot" aria-hidden="true"></i>Bots</span><b class="pz-v" id="pzBots">—</b><span class="pz-s" id="pzBotsS">not heard yet</span></a>
+          <a class="pz-cell pz-pay" href="../business/mffu.html"><span class="pz-l">Next payout</span><b class="pz-v fig" id="pzPay">—</b><span class="pz-s" id="pzPayS">waiting for ATLAS numbers</span><span class="pz-bar" role="img" aria-label="ATLAS first payout: waiting"><i id="pzPayBar"></i></span></a>
+        </div>
+        <a class="ops" id="ops" href="../aegis/ops.html" data-lvl="wait" aria-label="Ops health: waiting for the PC report. Open the Ops page."><i class="ops-dot" aria-hidden="true"></i><span class="ops-k">Ops</span><span class="ops-t" id="opsT">waiting for the PC report</span><svg class="ops-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a>
+      </section>
+      <p class="t-body hx-alert" id="hHead" style="margin:0" data-live="headline" role="status" hidden>Loading the latest from your PC…</p><!-- shown only when the bot is down: the fix in one line -->
+      <div class="card rows" id="hBrief" aria-label="Daily briefing"><p class="empty2">Loading the briefing…</p></div>
+    </div>
+
+    <section class="stack h8-sec anchor" id="decide" aria-labelledby="dh">
+      <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.5l2.2 2.2L15.5 9"/><circle cx="12" cy="12" r="8.5"/></svg></span>
+        <h2 class="t-h2" id="dh">Waiting on you</h2><a href="../business/plan.html#decide"><span>Decide · <span data-live="dec.n">—</span></span></a></div>
+      <div class="card rows" id="hDecide"><p class="empty2">Loading…</p></div>
     </section>
-    <p class="t-body hx-alert" id="hHead" style="margin:0" data-live="headline" role="status" hidden>Loading the latest from your PC…</p><!-- shown only when the bot is down: the fix in one line (the money line above already says live / flat / in a trade) -->
-    <div class="card rows" id="hBrief" aria-label="Daily briefing"><p class="empty2">Loading the briefing…</p></div>
-  </section>
 
-  <!-- the 6 questions -->
-  <section class="stack span rise" aria-labelledby="gh">
-    <h2 class="sr-only" id="gh">At a glance</h2>
-    <nav class="glance" aria-label="At a glance">
-      <a class="card gq" href="#money" id="gMoney"><span class="q"><i></i>Money</span><span class="a">—</span><span class="s">Loading</span></a>
-      <a class="card gq" href="trading.html" id="gBots"><span class="q"><i></i>Bots</span><span class="a">—</span><span class="s">Loading</span></a>
-      <a class="card gq" href="#today2" id="gToday"><span class="q"><i></i>Today</span><span class="a">—</span><span class="s">Loading</span></a>
-      <a class="card gq" href="#decide" id="gDecide"><span class="q"><i></i>Needs you</span><span class="a">—</span><span class="s">Loading</span></a>
-      <a class="card gq" href="#mercury" id="gMerc"><span class="q"><i></i><span data-agency-name>Mercury</span></span><span class="a">—</span><span class="s">Loading</span></a>
-      <a class="card gq" href="#upcoming" id="gNext"><span class="q"><i></i>Coming up</span><span class="a">—</span><span class="s">Loading</span></a>
-    </nav>
-  </section>
-
-  <!-- left column -->
-  <div class="stack col" style="gap:22px">
-    <section class="card pad rise anchor o2" id="money" aria-labelledby="mh">
+    <section class="card pad h8-sec anchor" id="money" aria-labelledby="mh">
       <div class="stack" style="gap:14px">
         <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.9-1.5-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2.1 0 3 5.8 1.5 5.8 4.3 0 1.3-1.2 2.1-2.9 2.1-1.4 0-2.5-.6-3-1.6M12 6v1.8M12 16.3V18"/></svg></span>
           <h2 class="t-h2" id="mh">Money</h2><span class="tag2 real">Real money</span></div>
@@ -94,64 +106,55 @@
       </div>
     </section>
 
-    <section class="simbox rise o3" aria-labelledby="sh">
+    <section class="simbox h8-sec" aria-labelledby="sh">
       <div class="between"><span class="t-small" id="sh" style="font-weight:600">Simulated profit · not money</span><span class="tag2 sim">Sim / eval</span></div>
-      <div class="between"><span class="t-cap muted">Open profit on the MFFU practice accounts. Real only once a payout reaches your bank.</span><b class="tnum" style="color:#c7cdd6" id="sTot">—</b></div>
+      <div class="between"><span class="t-cap muted">Open profit on the MFFU practice accounts. Real only once a payout reaches your bank.</span><b class="tnum" style="color:#d6dae0" id="sTot">—</b></div>
       <div class="hbars" id="sBars"></div>
     </section>
 
-    <section class="stack rise anchor o5" id="bots" aria-labelledby="bh">
+    <section class="stack h8-sec anchor" id="bots" aria-labelledby="bh">
       <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 3.5v3M7 15.5v5"/><rect x="5" y="6.5" width="4" height="9" rx="1"/><path d="M17 3.5v5M17 15.5v5"/><rect x="15" y="8.5" width="4" height="7" rx="1"/></svg></span>
         <h2 class="t-h2" id="bh">Bot health</h2><a href="trading.html">NQ Galaxy</a></div>
       <div class="card rows" id="hBots"><p class="empty2">Loading…</p></div>
     </section>
 
-    <section class="stack rise anchor o9" id="mercury" aria-labelledby="ch">
-      <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="17" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3.5 12.5h17"/></svg></span>
-        <h2 class="t-h2" id="ch"><span data-agency-name>Mercury</span> activity</h2><a href="agency.html">Agency</a></div>
-      <div class="card rows" id="hMerc"><p class="empty2">Loading…</p></div>
-    </section>
-  </div>
-
-  <!-- right column (on a phone both columns melt into one list, ordered by .o1-.o11: what needs you first) -->
-  <div class="stack col" style="gap:22px">
-    <section class="stack rise anchor o1" id="decide" aria-labelledby="dh">
-      <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.5l2.2 2.2L15.5 9"/><circle cx="12" cy="12" r="8.5"/></svg></span>
-        <h2 class="t-h2" id="dh">Waiting on you</h2><a href="../business/plan.html#decide">Decide · <span data-live="dec.n">—</span></a></div>
-      <div class="card rows" id="hDecide"><p class="empty2">Loading…</p></div>
-    </section>
-
-    <section class="stack rise anchor o4" id="today2" aria-labelledby="th">
+    <section class="stack h8-sec anchor" id="today2" aria-labelledby="th">
       <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
         <h2 class="t-h2" id="th">Today</h2><a href="planner.html">Planner</a></div>
       <div class="card rows" id="hToday"><p class="empty2">Loading…</p></div>
     </section>
 
-    <section class="stack rise anchor o6" id="upcoming" aria-labelledby="uh">
+    <section class="stack h8-sec anchor" id="upcoming" aria-labelledby="uh">
       <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
         <h2 class="t-h2" id="uh">Coming up</h2><span class="r">next 7 days</span></div>
       <div class="card rows" id="hNext"><p class="empty2">Loading…</p></div>
     </section>
 
-    <section class="stack rise o7" aria-labelledby="jh">
+    <section class="stack h8-sec anchor" id="mercury" aria-labelledby="ch">
+      <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="17" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3.5 12.5h17"/></svg></span>
+        <h2 class="t-h2" id="ch"><span data-agency-name>Mercury</span> activity</h2><a href="agency.html">Agency</a></div>
+      <div class="card rows" id="hMerc"><p class="empty2">Loading…</p></div>
+    </section>
+
+    <section class="stack h8-sec" aria-labelledby="jh">
       <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/></svg></span>
         <h2 class="t-h2" id="jh">JARVIS recommends</h2><span class="r">from Claude's research</span></div>
       <div class="card rows" id="hRec"><p class="empty2">Loading…</p></div>
     </section>
 
-    <section class="stack rise o8" aria-labelledby="wh">
+    <section class="stack h8-sec" aria-labelledby="wh">
       <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4.5h8v4a4 4 0 0 1-8 0z"/><path d="M12 12.5v3.5M9 20h6M10 16.5h4"/></svg></span>
         <h2 class="t-h2" id="wh">Recent wins</h2><span class="r">last 30 days</span></div>
       <div class="card rows" id="hWins"><p class="empty2">Loading…</p></div>
     </section>
 
-    <section class="stack rise o10" aria-labelledby="ah">
+    <section class="stack h8-sec" aria-labelledby="ah">
       <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 12h3l2.5-6 5 12 2.5-6h3"/></svg></span>
         <h2 class="t-h2" id="ah">Activity</h2><a href="activity.html">All activity</a></div>
       <div class="card rows" id="hAct"><p class="empty2">Loading…</p></div>
     </section>
 
-    <p class="t-cap muted o11" style="margin:0">From your PC's live report, the money file (money/truth.json), the Decide cards, Claude's watch and the research hub. Entries marked "entered by you" live on this phone only.</p>
+    <p class="t-cap muted h8-foot">From your PC's live report, the money file (money/truth.json), the Decide cards, Claude's watch and the research hub. Times are New York time. Entries marked "entered by you" live on this phone only.</p>
   </div>
 </main>
 
@@ -165,8 +168,9 @@
   </ul>
 </nav>
 <script src="names.js"></script>
+<script src="../sessioncore.js?v=2" defer></script>
 <script type="module" src="ren-live.js?v=d2"></script>
 <script type="module" src="pulse.js?v=1"></script>
-<script type="module" src="home2.js"></script>
+<script type="module" src="home2.js?v=2"></script>
 </body>
 </html>

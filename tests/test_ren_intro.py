@@ -58,8 +58,8 @@ def static():
         check(f"a. {name}: pulse.css + pulse.js + ren-live (early draw), the money line slots, Ops -> ../aegis/ops.html",
               'href="pulse.css?v=' in h and 'src="pulse.js?v=' in h and "data-ren-early" in h and 'id="pulse"' in h and 'id="pzToday"' in h
               and 'id="pzBots"' in h and 'id="pzPay"' in h and re.search(r'<a class="ops" id="ops" href="\.\./aegis/ops\.html"', h))
-    check("a. Home: the money line comes before the briefing and the 6 tiles; the headline only shows when the bot is down",
-          home.find('id="pulse"') < home.find('id="hBrief"') < home.find('id="gMoney"') and 'id="hHead"' in home and "hidden>" in home[home.find('id="hHead"'):home.find('id="hHead"') + 200])
+    check("a. Home (design 8, day-home8 2026-12-10): the timeline first screen, then the money line, then the briefing; the headline only shows when the bot is down",
+          0 < home.find('id="h8Tl"') < home.find('id="pulse"') < home.find('id="hBrief"') and 'id="hHead"' in home and "hidden>" in home[home.find('id="hHead"'):home.find('id="hHead"') + 200])
     hosts = sorted(set(u for t in (js, css) for u in re.findall(r"https?://[^\s\"'`)<>]+", t)))
     check("a. pulse.js: text only (no innerHTML), storage in try / catch, no outside host", "innerHTML" not in js and "try { localStorage.setItem(KEY" in js and not hosts, hosts)
     bad = []

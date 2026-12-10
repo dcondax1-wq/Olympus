@@ -1,0 +1,152 @@
+/* Home "8 · Today's timeline" (day-home8 2026-12-10). The owner, today: "Gray theme with a mountain". It replaces the OLYMPUS NIGHT violet
+   look on Home only (html.h8): bg #0e0f11, cards #16181b / #1b1d20, borders #2a2d31 / #34373c, text #f1f2f4, muted #a1a6ae,
+   faint #7d838c, silver #d6dae0, gold #f1c14b (accents only), mint #77db89. Inter. Phone first (390 wide, 16 px gutter); on a wide screen the
+   first screen is a phone-width column on the left and the rest sits beside it. Every slot on the first screen has a fixed size,
+   so nothing jumps when the numbers land. Layered on base.css + obsidian.css + ob2.css + pulse.css (their components, these colors). */
+html.h8 body.ob2 {
+  --bg: #0e0f11; --s1: #16181b; --s2: #1b1d20; --s3: #202327;
+  --text: #f1f2f4; --muted: #a1a6ae; --faint: #7d838c; --accent: #d6dae0; --silver: #d6dae0;
+  --line: #2a2d31; --line2: #34373c; --vio: #34373c; --glow: #c3c8cf;
+  --gold: #f1c14b; --mint: #77db89; --pos: #77db89; --neg: #d79a95; --emerald: #4aa85f;
+  --tab-bg: rgba(14, 15, 17, .9); --tab-line: #2a2d31; --tab-on: #f1c14b; --tab-off: #7d838c;
+  --pad: 16px;
+  background: #0e0f11;
+  color: var(--text);
+}
+html.h8 { background: #0e0f11; }
+html.h8 .h8-page { width: 100%; max-width: 600px; margin: 0 auto; padding: 0 var(--pad) calc(var(--tab-h) + var(--safe-b) + 28px); display: flex; flex-direction: column; gap: 22px; }
+
+/* ------------------------------------------------------------------ the first screen */
+.h8-hero { position: relative; display: flex; flex-direction: column; padding-top: calc(var(--safe-t) + 98px); }
+.h8-banner { position: absolute; top: 0; left: calc(var(--pad) * -1); right: calc(var(--pad) * -1); height: calc(var(--safe-t) + 150px); overflow: hidden; pointer-events: none; }
+.h8-banner img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; filter: grayscale(.3) brightness(.85); display: block; }
+.h8-banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14, 15, 17, .25) 0%, rgba(14, 15, 17, .2) 45%, #0e0f11 100%); }
+.h8-top { position: absolute; left: 0; right: 0; top: calc(var(--safe-t) + 12px); display: flex; justify-content: space-between; align-items: center; gap: 10px; z-index: 1; }
+.h8-brand { min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 700; letter-spacing: .3em; color: #e4e7eb; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
+.h8-arm { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: flex-end; -webkit-tap-highlight-color: transparent; }
+.h8-arm .pl { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: rgba(14, 15, 17, .7); border: 1px solid #3a3e44; font-size: 12px; line-height: 16px; font-weight: 600; color: #f1f2f4; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.h8-arm i { width: 7px; height: 7px; border-radius: 50%; background: #7d838c; flex: none; }
+.h8-arm[data-lvl="ok"] i { background: #77db89; box-shadow: 0 0 8px rgba(119, 219, 137, .6); }
+.h8-arm[data-lvl="warn"] i { background: #f1c14b; }
+.h8-arm[data-lvl="bad"] i { background: #e0918a; box-shadow: 0 0 8px rgba(224, 145, 138, .6); }
+.h8-arm[data-lvl="bad"] .pl { border-color: rgba(224, 145, 138, .6); }
+.h8-arm:active .pl { background: #1b1d20; }
+.cached { opacity: .62; }
+
+.h8-head { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; min-height: 30px; }
+.h8-head h1 { margin: 0; font-size: 24px; line-height: 30px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+.h8-sofar { font-size: 14px; font-weight: 700; white-space: nowrap; }
+.h8-sofar > span { font-weight: 500; color: #7d838c; }
+
+/* the day: 5 slots of the same height (the 4 events + NOW); only their text and colors change */
+.h8-tl { list-style: none; margin: 18px 0 0; padding: 0; }
+.h8-tl > li { position: relative; height: 62px; display: grid; grid-template-columns: 52px 24px minmax(0, 1fr); align-items: start; }
+.h8-tl .tm { display: flex; flex-direction: column; padding-top: 2px; font-variant-numeric: tabular-nums; }
+.h8-tl .tm b { font-size: 13px; line-height: 16px; font-weight: 600; color: #d6dae0; }
+.h8-tl .tm small { font-size: 11px; line-height: 14px; color: #7d838c; margin-top: 2px; }
+.h8-tl .rail { position: relative; height: 62px; }
+.h8-tl .rail::before { content: ""; position: absolute; left: 11px; top: 0; bottom: 0; width: 2px; background: #5b6068; }
+.h8-tl > li:first-child .rail::before { top: 12px; }
+.h8-tl > li.is-end .rail::before { display: none; }
+.h8-tl .rail i { position: absolute; left: 6px; top: 4px; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; background: #0e0f11; border: 2px solid #d6dae0; }
+.h8-tl .tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.h8-tl .tx b { font-size: 15px; line-height: 18px; font-weight: 700; color: #f1f2f4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.h8-tl .tx span { font-size: 13px; line-height: 16px; color: #a1a6ae; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* past: dimmed */
+.h8-tl > li.is-past .tm b { color: #7d838c; }
+.h8-tl > li.is-past .rail::before { background: #3a3e44; }
+.h8-tl > li.is-past .rail i { background: #3a3e44; border: 0; }
+.h8-tl > li.is-past .tx b { color: #a1a6ae; }
+.h8-tl > li.is-past .tx span { color: #7d838c; }
+/* NOW: the gold dot + a small card */
+.h8-tl > li.is-now .tm b { color: #f1c14b; font-weight: 700; }
+.h8-tl > li.is-now .rail::before { background: linear-gradient(180deg, #3a3e44, #5b6068); }
+.h8-tl > li.is-now:first-child .rail::before { background: #5b6068; }
+.h8-tl > li.is-now .rail i { left: 7px; top: 5px; width: 10px; height: 10px; border: 0; background: #f1c14b; box-shadow: 0 0 0 4px rgba(241, 193, 75, .22); }
+.h8-tl > li.is-now .tx { padding: 8px 12px; margin-top: -6px; border-radius: 14px; background: #1b1d20; border: 1px solid #34373c; }
+.h8-tl > li.is-now.t-bad .tx { border-color: rgba(224, 145, 138, .65); }
+.h8-tl > li.is-now.t-bad .rail i { background: #e0918a; box-shadow: 0 0 0 4px rgba(224, 145, 138, .22); }
+.h8-tl > li.is-now.t-warn .tx { border-color: rgba(241, 193, 75, .45); }
+
+/* accounts: one card, one row each (name, a thin bar, $ to go); the funded one in gold */
+.h8-acc { display: block; margin-top: 14px; padding: 12px 14px; border-radius: 20px; background: #16181b; border: 1px solid #2a2d31; color: #f1f2f4; -webkit-tap-highlight-color: transparent; }
+.h8-acc:active { background: #1b1d20; }
+.h8-acc .hd { display: flex; justify-content: space-between; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #8c9199; margin-bottom: 4px; }
+.h8-rows { display: block; }
+.h8-ar { display: grid; grid-template-columns: minmax(0, 1fr) 80px 74px; align-items: center; gap: 10px; height: 38px; border-top: 1px solid #23262a; }
+.h8-ar .nm { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.h8-ar .nm small { font-size: 12px; font-weight: 600; color: #a1a6ae; margin-left: 6px; font-variant-numeric: tabular-nums; }
+.h8-ar .br { display: block; height: 5px; border-radius: 3px; background: #2a2d31; overflow: hidden; }
+.h8-ar .br i { display: block; height: 100%; border-radius: 3px; background: #d6dae0; }
+.h8-ar .go { font-size: 14px; font-weight: 700; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.h8-ar.gold .nm, .h8-ar.gold .go { color: #f1c14b; }
+.h8-ar.gold .br i { background: #f1c14b; }
+.h8-msg { margin: 0; height: 38px; display: flex; align-items: center; border-top: 1px solid #23262a; font-size: 13px; color: #a1a6ae; }
+
+.h8-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 13px; }
+.h8-btns a { height: 54px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 15px; white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: transform .18s cubic-bezier(.2, .7, .2, 1); }
+.h8-need { background: #f1c14b; color: #1a1408; font-weight: 800; font-variant-numeric: tabular-nums; }
+.h8-open { background: #1b1d20; border: 1px solid #34373c; color: #f1f2f4; font-weight: 700; }
+.h8-btns a:active { transform: scale(.985); }
+html.h8 :focus-visible { outline: 2px solid #f1c14b; outline-offset: 2px; }
+
+/* ------------------------------------------------------------------ below the fold: the old Home's sections, compact, in gray */
+.h8-more { display: flex; flex-direction: column; gap: 22px; padding-top: 8px; }
+.h8-sec { margin: 0; }
+.h8-foot { margin: 0; }
+html.h8 .ob2 .card, html.h8 .card { background: #16181b; border: 1px solid #2a2d31; border-radius: 18px; box-shadow: none; }
+html.h8 .sh { min-height: 30px; }
+html.h8 .sh .ic2 { width: 26px; height: 26px; border-radius: 8px; color: #d6dae0; background: #1b1d20; border: 1px solid #2a2d31; }
+html.h8 .sh .ic2 svg { width: 15px; height: 15px; }
+html.h8 .t-h2 { font-size: 16px; line-height: 22px; font-weight: 700; }
+html.h8 .rw { min-height: 48px; padding: 8px 14px; }
+html.h8 .rw + .rw { border-top: 1px solid #23262a; }
+html.h8 a.rw:active { background: #1b1d20; }
+html.h8 .rw .dt.jarvis { background: #c3c8cf; }
+html.h8 .rw .dt.nq { background: #8f97a3; }
+html.h8 .empty2 { padding: 12px 14px; }
+html.h8 .box { background: #121316; border-color: #2a2d31; }
+html.h8 a.box:active { background: #1b1d20; }
+html.h8 .simbox { border-color: rgba(214, 218, 224, .26); background: repeating-linear-gradient(135deg, rgba(214, 218, 224, .035) 0 6px, transparent 6px 12px), #121316; }
+html.h8 .meter2 { background: #2a2d31; }
+html.h8 .hbar .bar { background: #2a2d31; }
+html.h8 .hbar .bar i { background: #d6dae0; }
+html.h8 .chart .ax { stroke: rgba(161, 166, 174, .22); }
+html.h8 .chart .tip { background: #1b1d20; border-color: #34373c; }
+html.h8 .legend i.hatch { background: repeating-linear-gradient(135deg, #8f97a3 0 2px, transparent 2px 4px); border-color: #8f97a3; }
+html.h8 .tag2.you { color: #d6dae0; border-color: #34373c; }
+html.h8 .btn-ghost:active { background: #1b1d20; }
+html.h8 #hBrief { min-height: 0; }
+html.h8 #hDecide, html.h8 #hToday, html.h8 #hNext, html.h8 #hBots { min-height: 0; }
+
+/* the RIGHT NOW block (pulse.js) in gray: same slots, same sizes */
+html.h8 .pulse { --pz-card: #16181b; --pz-vio: #2a2d31; --pz-vio2: #34373c; --pz-glow: #d6dae0; --pz-text: #f1f2f4; --pz-muted: #a1a6ae; --pz-faint: #7d838c;
+  background: #16181b; border: 1px solid #2a2d31; box-shadow: none; border-radius: 20px; }
+html.h8 .pulse::before { display: none; }
+html.h8 .pz-h { color: #8c9199; }
+html.h8 .pz-cell { background: #1b1d20; border-color: #2a2d31; box-shadow: none; }
+html.h8 .pz-bar { background: #2a2d31; }
+html.h8 .pz-big .fig, html.h8 .pz-v.fig { background: linear-gradient(180deg, #fff 0%, #e4e7eb 55%, #a1a6ae 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html.h8 .pz-big { font-size: 40px; height: 46px; line-height: 46px; }
+html.h8 .ops { background: #1b1d20; border-color: #34373c; color: #e4e7eb; }
+html.h8 .ops-t { color: #d6dae0; }
+html.h8 .ops-chev { color: #7d838c; }
+html.h8 .ops:active { background: #202327; }
+html.h8 .ops[data-lvl="bad"] { background: rgba(40, 14, 14, .55); border-color: rgba(224, 145, 138, .65); }
+html.h8 .ops[data-lvl="warn"] { border-color: rgba(241, 193, 75, .5); }
+html.h8 #pulse { view-transition-name: none; }   /* the opener's strip glides into nothing here: Home's money line is below the fold now */
+
+/* a wide screen: the first screen on the left, the rest beside it */
+@media (min-width: 1000px) {
+  html.h8 .h8-page { max-width: 1120px; padding-left: 32px; padding-right: 32px; display: grid; grid-template-columns: 420px minmax(0, 1fr); column-gap: 32px; align-items: start; }
+  .h8-hero { padding-bottom: 24px; }
+  .h8-banner { left: 0; right: 0; border-radius: 0 0 22px 22px; }
+  .h8-top { padding: 0 14px; }
+  .h8-more { padding-top: calc(var(--safe-t) + 24px); }
+}
+@media (max-width: 380px) { .h8-ar { grid-template-columns: minmax(0, 1fr) 64px 70px; } }
+@media (max-width: 359px) {
+  .h8-head h1 { font-size: 21px; }
+  .h8-ar { grid-template-columns: minmax(0, 1fr) 52px 68px; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .h8-btns a { transition: none; } .h8-btns a:active { transform: none; } }

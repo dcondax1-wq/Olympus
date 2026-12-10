@@ -30,7 +30,7 @@ WEB = AK.WEB
 check = AK.check
 REN = os.path.join(WEB, "renaissance")
 PAGES = ["home.html", "money.html", "activity.html"]
-MINE = PAGES + ["home2.js", "money.js", "fincore.js", "actcore.js", "ob2ui.js", "ob2.css"]
+MINE = PAGES + ["home2.js", "home8.js", "home8.css", "money.js", "fincore.js", "actcore.js", "ob2ui.js", "ob2.css"]
 FONTS = ("https://fonts.googleapis.com", "https://fonts.gstatic.com")
 SVGNS = "http://www.w3.org/2000/svg"
 
@@ -47,8 +47,9 @@ def static():
           and not re.search(r"#(8b5a2b|a0522d|6b8e23|808000|556b2f)", css, re.I))
     for rel in PAGES:
         h = read(rel)
-        check(f"a. {rel}: data-ag-nonav, charset, viewport-fit=cover, theme-color #000000, base + obsidian + ob2 css, body t-obsidian ob2, the 5-tab bar",
-              re.search(r"<html[^>]*data-ag-nonav", h) and '<meta charset="utf-8">' in h and "viewport-fit=cover" in h and '<meta name="theme-color" content="#000000">' in h
+        tc = "#0e0f11" if rel == "home.html" else "#000000"   # day-home8 2026-12-10: Home is the owner's gray look (html.h8), the other two stay OLYMPUS NIGHT
+        check(f"a. {rel}: data-ag-nonav, charset, viewport-fit=cover, theme-color {tc}, base + obsidian + ob2 css, body t-obsidian ob2, the 5-tab bar",
+              re.search(r"<html[^>]*data-ag-nonav", h) and '<meta charset="utf-8">' in h and "viewport-fit=cover" in h and f'<meta name="theme-color" content="{tc}">' in h
               and h.find("base.css") < h.find("obsidian.css") < h.find("ob2.css") and 'class="t-obsidian ob2"' in h and h.count('<li><a href="') == 5)
     for rel in MINE:
         t = read(rel)
@@ -58,9 +59,15 @@ def static():
     home = read("home.html")
     check("a. home.html: no red money headline (the old data-tone=\"money.net\" figure is gone), money figures are silver (.fig), the sim box is its own section",
           'data-tone="money.net"' not in home and 'class="fig"' in home and 'class="simbox' in home and "Simulated profit" in home)
-    check("a. home.html: answers the 6 questions (Money, Bots, Today, Needs you, Mercury, Coming up) + bot health, decisions, today, coming up, JARVIS recommends, wins, activity",
-          all(x in home for x in ('id="gMoney"', 'id="gBots"', 'id="gToday"', 'id="gDecide"', 'id="gMerc"', 'id="gNext"', 'id="hBots"', 'id="hDecide"',
-                                   'id="hToday"', 'id="hNext"', 'id="hRec"', 'id="hWins"', 'id="hAct"', 'href="money.html#freedom"', 'href="activity.html"')))
+    check("a. home.html (design 8, day-home8): the first screen (banner + armed pill, today's $, the 5-slot ET timeline, accounts, Needs you + Open Trading), "
+          "then bot health, decisions, today, coming up, Mercury, JARVIS recommends, wins, activity",
+          all(x in home for x in ('assets/olympus-peak-wide.jpg', 'id="h8Arm"', 'id="h8Today"', 'id="h8Tl"', 'id="h8Acc"', 'id="h8Need"', 'class="h8-open" href="trading.html"',
+                                   'id="hBots"', 'id="hDecide"', 'id="hToday"', 'id="hNext"', 'id="hMerc"', 'id="hRec"', 'id="hWins"', 'id="hAct"', 'href="money.html#freedom"', 'href="activity.html"'))
+          and home.count('<li class="is-') == 5 and home.find('id="h8Tl"') < home.find('id="h8Acc"') < home.find('id="h8Need"') < home.find('id="money"'))
+    h8 = read("home8.css")
+    check("a. home8.css: the owner's gray look on Home only (html.h8: bg #0e0f11, cards #16181b / #1b1d20, borders #2a2d31 / #34373c, text #f1f2f4, gold #f1c14b, mint #77db89), no violet card, no brown / olive",
+          all(c in h8.lower() for c in ("#0e0f11", "#16181b", "#1b1d20", "#2a2d31", "#34373c", "#f1f2f4", "#a1a6ae", "#7d838c", "#d6dae0", "#f1c14b", "#77db89"))
+          and "html.h8 body.ob2" in h8 and 'class="h8"' in home and not re.search(r"#(8b5a2b|a0522d|6b8e23|808000|556b2f|16131e|9d59ee)", h8, re.I))
     rl = read("ren-live.js")
     check("a. ren-live.js: 'Recurring' is no longer a hard-coded $0 (null until the owner enters subscriptions)",
           "f['money.recurring'] = '$0'" not in rl and "recurring: null" in rl)
@@ -69,7 +76,7 @@ def static():
           "try { const s = store || globalThis.localStorage" in fc and "KEY = 'ren.money.v1'" in fc and "m.bizIn = m.payout + m.mercury + m.biz;" in fc
           and "sim" not in fc[fc.find("m.bizIn ="):fc.find("m.bizIn =") + 80])
     mj = read("money.js")
-    check("a. money.js / home2.js / activity.html: text only (no innerHTML)", "innerHTML" not in mj + read("home2.js") + read("activity.html") + read("ob2ui.js"))
+    check("a. money.js / home2.js / home8.js / activity.html: text only (no innerHTML)", "innerHTML" not in mj + read("home2.js") + read("home8.js") + read("activity.html") + read("ob2ui.js"))
 
 
 # ------------------------------------------------------------------------------------------------ fixtures (made up, clearly not real)
@@ -135,6 +142,74 @@ out.act = { n: items.length, kinds: [...new Set(items.map((x) => x.kind))].sort(
   waiting: A.filter(items, { status: 'waiting' }, now).map((x) => x.kind).sort(), today: A.filter(items, { when: 'today' }, now).length };
 console.log(JSON.stringify(out));
 """
+
+
+HARNESS8 = r"""
+const [h8] = process.argv.slice(2);
+const T = await import(h8), out = {};
+const at = (y, mo, d, h, mi) => Date.UTC(y, mo - 1, d, h + 5, mi) / 1000;   // December: New York = UTC-5
+const P = (t, hol) => { const x = T.plan(t, hol); return [x.mode, x.title, x.nowAt, x.past.join(','), x.phase, x.holiday || '']; };
+out.plan = { thu10: P(at(2026, 12, 10, 10, 0)), thu01: P(at(2026, 12, 10, 1, 0)), thu1540: P(at(2026, 12, 10, 15, 40)), mon17: P(at(2026, 12, 14, 17, 0)),
+  fri1730: P(at(2026, 12, 11, 17, 30)), sat: P(at(2026, 12, 12, 12, 0)), sun19: P(at(2026, 12, 13, 19, 0)), hol: P(at(2026, 12, 24, 10, 0), (d) => (d === '2026-12-24' ? 'Christmas Eve' : null)) };
+const M = { has: true, pc: { state: 'flat', heardT: at(2026, 12, 10, 9, 58) }, ops: { has: true, bot: { ok: true }, armed: { n: 5, of: 5 } }, nq: { price: 26917.25 }, events: [], trades: [],
+  accounts: [{ id: 'lit', name: 'Zlarior 50K', bot: 'lit', kind: 'eval', profit: 1565, goal: 3000, toGo: 1435 }, { id: 'atlas', name: 'ATLAS funded', bot: 'atlas', kind: 'funded', profit: 635, balance: 635, goal: 1350, toGo: 715 },
+             { id: 'r1', name: 'Rapid 25K', bot: '', kind: 'eval', profit: -108, goal: 1500, toGo: 1608 }, { id: 'r2', name: 'Rapid 25K #2', bot: '', kind: 'eval', profit: 1600, goal: 1500, toGo: 0 }],
+  nt: { today: 100, open: -15 }, today: { v: 3 } };
+out.rows = T.rowsOf(M, 'Hermes');
+out.pill = [T.pill(M), T.pill({ ...M, ops: { has: true, bot: { ok: true }, armed: { n: 4, of: 5 } } }), T.pill({ ...M, ops: { has: true, bot: { ok: false, text: 'Bot down' } } }), T.pill(null)];
+out.today = [T.todayOf(M), T.todayOf({ today: { v: 3 } }), T.todayOf(null), T.usdC(0, true), T.usdC(123.4, true), T.usdC(-1500.2, true), T.usd0(635, true)];
+const t10 = at(2026, 12, 10, 10, 0), p10 = T.plan(t10);
+out.now = [T.nowCard(M, p10, t10, 'Zlarior'), T.nowCard({ ...M, pc: { state: 'down', code: 'DOWN', label: 'Bot down on the PC' } }, p10, t10),
+  T.nowCard({ ...M, pc: { state: 'trade', heardT: t10 - 60 }, trades: [{ open: true, bot: 'lit', side: 'long', t: t10 - 600 }] }, p10, t10, 'Zlarior'), T.nowCard(null, p10, t10)];
+const lon = [{ kind: 'trade', t: at(2026, 12, 10, 5, 0), usd: 420, title: 'Zlarior short · target hit' }];
+const sl = (m, items) => T.slots(p10, m, items, t10, 'Zlarior').map((x) => x.k + '|' + x.cls + '|' + x.sub);
+out.slots = { traded: sl(M, lon), quiet: sl(M, []), noreport: sl({ ...M, has: false, pc: { state: 'none' } }, []) };
+console.log(JSON.stringify(out));
+"""
+
+
+def node_home8():
+    exe = shutil.which("node")
+    if not exe:
+        return
+    tmp = tempfile.mkdtemp(prefix="asc-h8-")
+    try:
+        h8 = os.path.join(tmp, "home8.mjs")
+        shutil.copy(os.path.join(REN, "home8.js"), h8)
+        h = os.path.join(tmp, "harness.mjs")
+        with open(h, "w", encoding="utf-8") as fh:
+            fh.write(HARNESS8)
+        r = subprocess.run([exe, h, "file://" + h8], capture_output=True, text=True, timeout=60)
+        if r.returncode:
+            check("b8. node harness (home8.js) runs", False, r.stderr[-800:])
+            return
+        o = json.loads(r.stdout)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    pl = o["plan"]
+    check("b8. timeline: Thu 10:00 ET = today, NOW after London + NY open; 01:00 = NOW first; 15:40 = after the last LIT entry",
+          pl["thu10"][:4] == ["today", "Today's plan", 2, "london,ny"] and pl["thu01"][2] == 0 and pl["thu01"][4] == "pre" and pl["thu1540"][2] == 3 and pl["thu1540"][4] == "late", pl)
+    check("b8. timeline: after 16:00 and on the weekend it shows the next session (Mon 17:00 -> tomorrow, Fri 17:30 / Sat -> Monday's plan, Sun 19:00 futures open again), NOW first",
+          pl["mon17"][:3] == ["next", "Tomorrow's plan", 0] and pl["fri1730"][:2] == ["next", "Monday's plan"] and pl["fri1730"][4] == "weekend"
+          and pl["sat"][1] == "Monday's plan" and pl["sun19"][1] == "Tomorrow's plan" and pl["sun19"][4] == "reopen" and pl["hol"][5] == "Christmas Eve", pl)
+    rows = o["rows"]
+    check("b8. accounts: the funded ATLAS row = 'ATLAS payout', gold, its profit as the balance (+$635 from $0, never $25,635), $715 to the payout; the bot's name follows names.js; an eval at target says so",
+          rows[0]["name"] == "Hermes 50K" and rows[0]["go"] == "$1,435" and rows[0]["pct"] == 52 and rows[1] == {"name": "ATLAS payout", "gold": True, "bal": "+$635", "pct": 47, "go": "$715"}
+          and rows[2]["pct"] == 0 and rows[2]["go"] == "$1,608" and rows[3]["go"] == "At target" and "25,635" not in json.dumps(rows), rows)
+    pi = o["pill"]
+    check("b8. armed pill: '5 armed' (mint), '4 of 5 armed' (amber), 'Bot down' (red), no report -> 'No report yet' (never a guessed count)",
+          [x["text"] for x in pi] == ["5 armed", "4 of 5 armed", "Bot down", "No report yet"] and [x["lvl"] for x in pi] == ["ok", "warn", "bad", "wait"], pi)
+    td = o["today"]
+    check("b8. today's $: NinjaTrader's realized + open (100 - 15 = 85) like the money line, else the bot's record, else nothing; $0.00 / +$123.40 / −$1,500",
+          td[:3] == [85, 3, None] and td[3:] == ["$0.00", "+$123.40", "−$1,500", "+$635"], td)
+    nw = o["now"]
+    check("b8. NOW card: 'All 5 armed and flat' + NQ in whole points; bot down -> the fix (BOTS_BACK.bat); in a trade -> who and which side; no model -> waiting, nothing invented",
+          nw[0]["title"] == "All 5 armed and flat" and "NQ 26,917" in nw[0]["sub"] and "BOTS_BACK.bat" in nw[1]["sub"] and nw[1]["tone"] == "bad"
+          and nw[2]["title"] == "In a trade · Zlarior long" and nw[3]["title"] == "Waiting for the PC report", nw)
+    sl = o["slots"]
+    check("b8. London row: today's London trade result when the data has it, 'Watched · no trade' only while the PC reports, 'No PC report yet' when it does not; 5 slots, one NOW",
+          sl["traded"][0] == "london|is-past|Zlarior short · +$420 · target hit" and sl["quiet"][0] == "london|is-past|Watched · no trade"
+          and sl["noreport"][0] == "london|is-past|No PC report yet" and len(sl["quiet"]) == 5 and sum("|is-now|" in x for x in sl["quiet"]) == 1 and sl["quiet"][2].startswith("now|"), sl)
 
 
 def node_part():
@@ -221,7 +296,7 @@ def browser():
                           const reds = [...document.querySelectorAll('main *')].filter((e) => { if (e.children.length) return false; const c = getComputedStyle(e).color.match(/\\d+/g) || [];
                             const fs = parseFloat(getComputedStyle(e).fontSize); return fs >= 18 && +c[0] > 180 && +c[1] < 140 && +c[2] < 140; }).map((e) => e.textContent.slice(0, 30));
                           return { paid: t('mPaid'), inv: t('mInv'), net: t('mNet'), wait: t('mOps'), sim: t('sTot'), simBox: document.querySelector('.simbox').innerText,
-                            money: document.getElementById('money').innerText, glance: document.querySelector('.glance').innerText, wins: t('hWins'), act: t('hAct'), rec: t('hRec'),
+                            money: document.getElementById('money').innerText, wins: t('hWins'), act: t('hAct'), rec: t('hRec'),
                             merc: t('hMerc'), netColor: cs.color, reds, body: document.body.innerText }; }""")
                         check("c. Home money: $700 paid, $120 costs (confirmed), net +$580 (paid - costs), $55.50 waiting for your yes, cash lost to trading $0",
                               r["paid"] == "$700" and r["inv"] == "$120" and r["net"].endswith("$580") and r["wait"] == "$55.50" and "Trading losses (cash)\n$0" in r["money"], r)
@@ -231,6 +306,18 @@ def browser():
                               "640" in r["wins"] and "not cash" in r["wins"] and "9,999" not in r["body"] and "8,888" not in r["body"] and "acctx25k" not in r["body"], r["wins"])
                         check("c. Home: JARVIS recommends the open decision's own recommendation (labeled estimate); Mercury says nothing real is recorded",
                               "YES: Fixture question" in r["rec"] and "estimate" in r["rec"] and "No real leads or clients" in r["merc"], (r["rec"], r["merc"]))
+                    if rel == "home.html":
+                        f = p.evaluate("""() => ({ slots: [...document.querySelectorAll('#h8Tl > li')].map((l) => l.className), acc: document.getElementById('h8Acc').innerText,
+                          pill: document.getElementById('h8ArmT').textContent, today: document.getElementById('h8Today').textContent, need: document.getElementById('h8NeedN').textContent,
+                          decide: document.querySelectorAll('#hDecide .rw').length, btn: document.querySelector('.h8-btns').getBoundingClientRect().bottom,
+                          acct: document.querySelector('.h8-acc').getBoundingClientRect().bottom, tab: document.querySelector('.tabbar').getBoundingClientRect().top,
+                          tl: document.getElementById('h8Tl').getBoundingClientRect().bottom, head: document.querySelector('.h8-head').getBoundingClientRect().bottom }) """)
+                        check(f"c. Home {w}x{h} first screen (no PC report in this fixture): 5 timeline slots with one NOW, the accounts say they are waiting (no $ invented), "
+                              "the pill says 'No report yet', today's $ a dash, Needs you = the rows of Waiting on you, the parts in order without overlap"
+                              + (", the two buttons above the tab bar" if h >= 844 else ""),
+                              len(f["slots"]) == 5 and sum("is-now" in c for c in f["slots"]) == 1 and "Waiting for the PC report" in f["acc"] and "$" not in f["acc"]
+                              and f["pill"] == "No report yet" and f["today"] == "—" and f["need"] == str(f["decide"]) and f["head"] <= f["tl"] - 300 and f["tl"] < f["acct"] < f["btn"]
+                              and (f["btn"] <= f["tab"] or h < 844), f)
                     if rel == "money.html" and w == 390:
                         p.evaluate("() => { document.querySelector('#income details').open = true; }")
                         p.fill("#inLab", "fixture agency job"); p.select_option("#inSrc", "mercury"); p.fill("#inUsd", "1234")
@@ -286,5 +373,6 @@ def browser():
 if __name__ == "__main__":
     static()
     node_part()
+    node_home8()
     browser()
     AK.finish()
