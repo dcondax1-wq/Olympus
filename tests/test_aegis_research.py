@@ -102,7 +102,7 @@ def test_cores():
     a = o["argus"]
     check("b. ARGUS signals are separate: reporter 1.7 min, bot running, beat, bars FEED STALE (bad), NinjaTrader no (bad), version 'not in the post' (warn), armed per bot",
           a[0][1] == "ok" and a[1] == ["running", "ok"] and a[2][1] == "ok" and a[3] == ["FEED STALE", "bad"] and a[4] == ["no", "bad"] and a[5] == ["not in the post", "warn"]
-          and a[6] == [["ar_lit", "armed"], ["ar_atlas", "on, not armed"], ["ar_blitz", "off"]], a)
+          and a[6] == [["ar_lit", "armed"], ["ar_atlas", "on, not armed"]], a)   # 2026-12-10: a hidden bot (BLITZ) never gets a row
     e = o["empty"]
     check("b. an empty post never invents a signal: every one says 'not in the post'; no post at all = none", e[:5] == ["not in the post"] * 5 and e[5] is True, e)
     check("b. the watchdog state is checked against the nine known words; unknown words are flagged", o["watch"] == ["RECOVERING", "warn", True, 1, False], o["watch"])
@@ -127,6 +127,8 @@ def test_page():
         check("c. page tests skipped: no Playwright", True)
         return
     srv, origin = AK.serve()
+    NOREAL = {f"/aegis/data/{l}.json": None for l in LANES}   # 2026-12-10: the real lane files exist now; these checks lay in their absence (404)
+    srvN, oN = AK.serve(NOREAL)
     try:
         with AK.browser() as br:
             ctx, p, errs, seen, off = AK.page(br, origin)
@@ -150,8 +152,8 @@ def test_page():
             ctx.close()
 
             # real names missing -> calm "not run yet" cards, never an error
-            ctx, p, errs, seen, off = AK.page(br, origin)
-            go(p, origin, "audit.html", "", "AUDIT")
+            ctx, p, errs, seen, off = AK.page(br, oN)
+            go(p, oN, "audit.html", "", "AUDIT")
             pr = lane_probe(p)
             nav = p.evaluate("() => [...document.querySelectorAll('#lanes button')].map((b) => b.textContent)")
             check("c. no real lane file yet: every lane shows a calm 'not run yet' card, the fixture is NOT used, no console error", pr["st"] == "missing" and pr["empty"] == 1 and not pr["fixture"] and all("not run yet" in n for n in nav) and AK.no_sideways(p) and not errs, (pr, nav, errs[:2]))
@@ -159,7 +161,7 @@ def test_page():
 
             # a real-name file is shown without the FIXTURE label
             body = open(os.path.join(D, "data", "fleet.fixture.json"), encoding="utf-8").read().replace("FIXTURE: ", "")
-            srv2, o2 = AK.serve({"/aegis/data/fleet.json": body})
+            srv2, o2 = AK.serve({**NOREAL, "/aegis/data/fleet.json": body})
             ctx, p, errs, seen, off = AK.page(br, o2)
             go(p, o2, "audit.html", "?lane=fleet", "AUDIT")
             pr = lane_probe(p)
@@ -168,7 +170,7 @@ def test_page():
             srv2.shutdown()
 
             junk = {f"/aegis/data/{k}.json": v for k, v in (("autopsy", "not json"), ("litbase", '{"v":1,"cards":"x","findings":[{"text":"<b>hi</b>","kind":"math"}]}'))}
-            srv3, o3 = AK.serve(junk)
+            srv3, o3 = AK.serve({**NOREAL, **junk})
             ctx, p, errs, seen, off = AK.page(br, o3)
             go(p, o3, "audit.html", "?lane=litbase", "AUDIT")
             tx = p.evaluate("() => [document.querySelector('.rs-find > span:not(.rs-chip)').textContent, !!document.querySelector('.rs-find b')]")
@@ -193,8 +195,8 @@ def test_page():
             check("c. no post at all: 'no post reachable', nothing guessed", "no post reachable" in nn and AK.no_sideways(p), nn)
             ctx.close()
 
-            ctx, p, errs, seen, off = AK.page(br, origin)
-            go(p, origin, "ops.html", "", "OPS")
+            ctx, p, errs, seen, off = AK.page(br, oN)
+            go(p, oN, "ops.html", "", "OPS")
             miss = p.evaluate("() => document.querySelectorAll('.rs-empty').length")
             check("c. Ops with no real files and the feed unreachable: two calm 'not run yet' cards, ARGUS says no post reachable, no sideways scroll, no console error", miss == 2 and AK.no_sideways(p) and not errs and "no post reachable" in p.evaluate("() => document.querySelector('#argusRows').textContent"), (miss, errs[:2]))
             ctx.close()
@@ -206,6 +208,7 @@ def test_page():
             ctx.close()
     finally:
         srv.shutdown()
+        srvN.shutdown()
 
 
 if __name__ == "__main__":

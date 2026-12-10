@@ -66,7 +66,8 @@ CODE_BASELINE = {
     "nq/acctcore.js": 5, "nq/alerts_core.js": 2, "nq/ask.js": 4, "nq/brainmind.js": 3, "nq/brains.js": 1, "nq/brainview.js": 1,
     "nq/brainviewcore.js": 21, "nq/clock7.js": 1, "nq/dol_core.js": 3, "nq/livecore.js": 9, "nq/nqchart.js": 2,
     "nq/nqchartfeed.js": 1, "nq/nqcore.js": 21, "nq/nqdesk.js": 5, "nq/nqnav.js": 3, "nq/payoutscore.js": 3, "nq/payready.js": 1,
-    "nq/plancore.js": 5, "nq/pnlcal.js": 1, "nq/pnlcore.js": 2, "nq/prcore.js": 10, "nq/ready_core.js": 18,
+    "nq/plancore.js": 5, "aegis/opscore.js": 1, "renaissance/ren-live.js": 1,   # 2026-12-10: hide filters only (hidden ids skipped / pnlcore's PAPER rows dropped), never a label
+    "nq/pnlcal.js": 1, "nq/pnlcore.js": 2, "nq/prcore.js": 10, "nq/ready_core.js": 18,
     "nq/replaycore.js": 4, "nq/sharebtn.js": 2, "nq/storycore.js": 3, "nq/strat.css": 1, "nq/strat.js": 14,
     "nq/strategies_core.js": 15, "nq/todaycore.js": 2, "nq/trading_home_core.js": 5, "nq/week.js": 8, "nq/weekahead.js": 2,
     "nq/x-accounts.js": 8, "nq/x-brain.js": 4, "nq/x-cockpit.js": 5, "nq/x-frame.js": 1, "nq/x-journal.js": 8,

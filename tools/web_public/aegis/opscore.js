@@ -5,7 +5,9 @@ const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const str = (v, n) => (typeof v === 'string' ? v : typeof v === 'number' && Number.isFinite(v) ? String(v) : '').replace(/\s+/g, ' ').trim().slice(0, n || 160);
 export const WATCHDOG = ['HEALTHY', 'DEGRADED', 'DATA_STALE', 'ORDER_CONNECTION_LOST', 'RECOVERY_PENDING', 'RECOVERING', 'RECONCILING', 'TRADING_BLOCKED', 'HUMAN_ACTION_REQUIRED'];
-const BOT_NAMES = { lit: 'LIT (Zlarior)', atlas: 'ATLAS', blitz: 'BLITZ', of: 'Order flow' };
+const BOT_NAMES = { lit: 'LIT (Zlarior)', atlas: 'ATLAS', of: 'Order flow' };
+// hidden bots never get a row (engine/hidden_bots.py ids; the site is public)
+const HIDDEN_AR = new Set(['blitz', 'acct_c', 'account_c', 'scalp']);
 
 export function span(s) {
   const v = num(s); if (v == null) return 'unknown';
@@ -43,7 +45,7 @@ export function argusSignals(lite, nowS) {
   // armed per account: lite.ar = { bot id: [on, armed] }
   const arm = [];
   if (isObj(lite.ar)) for (const k of Object.keys(lite.ar).slice(0, 12)) {
-    const v = lite.ar[k]; if (!Array.isArray(v)) continue;
+    const v = lite.ar[k]; if (!Array.isArray(v) || HIDDEN_AR.has(String(k).toLowerCase())) continue;
     const on = !!+v[0], armed = !!+v[1];
     arm.push(sig('ar_' + k, BOT_NAMES[k] || str(k, 20), armed ? 'armed' : on ? 'on, not armed' : 'off', armed ? 'ok' : on ? 'warn' : 'info', 'on = the bot runs; armed = it may place orders on its account.'));
   }
