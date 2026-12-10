@@ -72,7 +72,7 @@ def static():
           tr.count('href="bots.html"') >= 2 and tr.count('href="mffu.html"') >= 2)
     core = read("hqcore.js")
     check("a. hqcore.js: rapid3 (Rapid EOD 50K, never bought) and BLITZ hidden; the owner's prices ($91.80 / $63 / $97.20); first payout $250 at $1,350, max $1,000 at $2,100",
-          "NOT_BOUGHT = new Set(['rapid3'])" in core and "blitz" in core and "price: 91.8" in core and "price: 63" in core and "price: 97.2" in core
+          "NOT_BOUGHT = new Set(['rapid3'])" in core and "blitz" not in core.lower() and "hidden_bots" in core and "SHOWN_BOTS" in core and "price: 91.8" in core and "price: 63" in core and "price: 97.2" in core
           and "builder25k: { at: 1350, ask: 250 }" in core and "builder25k: { at: 2100, ask: 1000 }" in core)
 
 
@@ -202,9 +202,12 @@ out.mcNone = H.mc({ rs: [1, 2], riskUsd: 100, perDay: 0.5, toGo: 100, room: 100 
 out.fleet = H.fleetMffu(ctx);
 out.fleet.exposure = { shared: out.fleet.exposure.shared, maxAccts: out.fleet.exposure.maxAccts, known: out.fleet.exposure.known, signals: out.fleet.exposure.signals };
 out.clocks = H.clocks(ctx.accounts, now).map((c) => [c.slug, c.daysLeft, c.lvl]);
+H.hide(['blitz']);   // the owner's switch, as a page gets it (window.OLY_HIDDEN / a "hidden_bots" stamp / hqui's last list)
 out.clean = H.clean('Sim101 acctb25k_2x on 123456 ok. BLITZ took a fixture trade. Fine line.');
 out.ampm = H.ampm('next entry window Thu 02:00-15:30 ET');
 out.noFeed = { accts: C(null).accounts.length, feed: C(null).feed.state, view: H.botView('lit', C(null)).why.head };
+H.hide([]);          // the switch emptied: the sentence comes back (BLITZ shown again with one switch)
+out.cleanShown = H.clean('BLITZ took a fixture trade. Fine line.');
 console.log(JSON.stringify(out));
 """
 
@@ -311,7 +314,9 @@ def node_part():
           fl["exposure"]["shared"] == 2 and fl["exposure"]["maxAccts"] == 2 and fl["exposure"]["known"], fl["exposure"])
     check("b. keep-alive clocks: ATLAS 2 days left (warn) first, then the two Zlarior accounts (7 days); rapid3 never listed",
           o["clocks"][0] == ["atlas", 2, "warn"] and sorted(c[0] for c in o["clocks"]) == ["atlas", "z25k2", "z50k"], o["clocks"])
-    check("b. clean(): account ids and 5+ digit numbers never reach the screen, a BLITZ sentence is dropped",
+    check("b. clean(): an empty switch keeps the sentence (hqcore names no bot itself; the list is the owner's switch)",
+          o.get("cleanShown") == "BLITZ took a fixture trade. Fine line.", o.get("cleanShown"))
+    check("b. clean(): account ids and 5+ digit numbers never reach the screen, a BLITZ sentence is dropped (switch says hidden)",
           "acct" not in o["clean"] and "Sim101" not in o["clean"] and "123456" not in o["clean"] and "BLITZ" not in o["clean"] and "Fine line." in o["clean"], o["clean"])
     check("b. 24 h -> 12 h times ('02:00-15:30' -> '2:00 AM-3:30 PM')", o["ampm"] == "next entry window Thu 2:00 AM-3:30 PM ET", o["ampm"])
 

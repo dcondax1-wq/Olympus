@@ -1,6 +1,9 @@
 """Market Brain nightly (e5-nightly 2026-12-02, tools/hubs/nightly.py). Offline, fixtures, fake children (no data, no network):
   a. every hub rebuilt in index order; a hub that leaves a broken file gets its OLD file back byte for byte; the index lists the 7 ids
-  b. grade -> scores.json: one row a day, re-grading a day replaces it, totals summed
+  b. grade -> scores.json: one row a day, re-grading a day replaces it, totals summed; each row carries score_detail.py's per-hub
+     detail (hits, tries, Brier vs baseline), no temp file left
+  e. order-flow restore (tools/of_backfill.py --restore-only) runs before the hubs so the orderflow hub is never stuck on an old
+     file in a fresh container (data/pc_days is gitignored); skipped when orderflow is not built; a failed restore stops nothing
   c. a failing pull / grade never stops the other steps; the leak ledger runs only when its script exists
   d. static: nightly.py never touches trading (no control/, command.json, live_model, engine.live / ninjatrader / server import)
 
@@ -34,7 +37,10 @@ def grade(day, right, calls):
             "hubs": [{"id": "dayplan", "right": right, "calls": calls}]}
 
 
-def fake_child(hubs_dir, log, pull_ok=True, grade_fix=None):
+DETAIL = {"liquidity": {"hits": 1, "tries": 1, "brier": 0.12, "base": 0.13}}
+
+
+def fake_child(hubs_dir, log, pull_ok=True, grade_fix=None, restore_ok=True, detail_ok=True):
     def child(args, timeout):
         name = os.path.basename(args[0])
         log.append(name)
@@ -48,6 +54,15 @@ def fake_child(hubs_dir, log, pull_ok=True, grade_fix=None):
             return {"ok": True, "rc": 0, "s": 0, "tail": "graded"}
         if name == "leak_ledger.py":
             return {"ok": True, "rc": 0, "s": 0, "tail": "leaks.json"}
+        if name == "of_backfill.py":
+            ok = restore_ok and args[1:] == ["--restore-only"]           # never an ask to the PC, never a push
+            return {"ok": ok, "rc": 0 if ok else 1, "s": 0, "tail": "57 order-flow days here" if ok else "branch of-store missing"}
+        if name == "score_detail.py":
+            if not detail_ok:
+                return {"ok": False, "rc": 1, "s": 0, "tail": "grader crashed"}
+            out = args[args.index("--out") + 1]
+            json.dump(DETAIL, open(out, "w", encoding="utf-8"))
+            return {"ok": True, "rc": 0, "s": 0, "tail": "detail"}
         return {"ok": False, "rc": 2, "s": 0, "tail": "unexpected"}
     return child
 
@@ -60,6 +75,43 @@ def runner(hubs_dir, log, broken=("news",)):
             fh.write("{not json" if hid in broken else json.dumps({"id": hid, "asof": "2026-12-02T17:00", "v": 2}))
         return {"ok": hid not in broken, "rc": 0, "s": 0.1, "tail": "built"}
     return run
+
+
+def check_score_detail(tmp):
+    """tools/hubs/score_detail.py on fake graders (no data): each hub's hits / tries / error vs baseline; a crashing grader = error"""
+    import types
+    from tools.hubs import score_detail as SD
+    fake = {
+        "grade_dayplan": {"pieces": {"a": {"hit": True, "brier": 0.1, "brier_base": 0.2}, "b": {"hit": False, "brier": 0.3, "brier_base": 0.2},
+                                     "c": {"text": "no yes/no"}}},
+        "grade_liquidity": {"draw": {"reached": True, "p": 0.7}, "brier": 0.12, "brier_dist_only": 0.13},
+        "grade_intermarket": {"range_in_band": True, "range_err": 120.0, "avg20_err": 300.0},
+        "grade_news": {"hits": 3, "tries": 4},
+        "grade_edge": {"range_ratio": 1.2, "range_inside": True, "dir_hit": None},
+        "grade_twins": {"right": 2, "graded": 3, "naive_right": 1.5},
+    }
+    saved = {k: sys.modules.get(k) for k in list(fake) + ["grade_orderflow"]}
+    try:
+        for k, g in fake.items():
+            sys.modules[k] = types.SimpleNamespace(grade=lambda day, g=g: g)
+        sys.modules["grade_orderflow"] = types.SimpleNamespace(grade=lambda day: 1 / 0)
+        d = SD.detail("2026-12-09")
+        check("b. score_detail: dayplan 1 of 2 yes/no pieces, Brier 0.2 vs base 0.2; liquidity draw hit, Brier 0.12 vs 0.13",
+              d["dayplan"]["hits"] == 1 and d["dayplan"]["tries"] == 2 and d["dayplan"]["brier"] == 0.2 and d["dayplan"]["base"] == 0.2
+              and d["liquidity"] == {"hits": 1, "tries": 1, "brier": 0.12, "base": 0.13, "metric": "brier"}, d)
+        check("b. score_detail: news 3/4 vs 3.2 expected, intermarket error 120 vs 300, edge |1.2-1| = 0.2 (no bias call), twins 2/3 vs 1.5",
+              d["news"]["base_hits"] == 3.2 and d["intermarket"]["err"] == 120.0 and d["intermarket"]["base"] == 300.0
+              and d["edge"]["err"] == 0.2 and d["edge"]["tries"] == 1 and d["twins"]["base_hits"] == 1.5, d)
+        check("b. score_detail: a crashing grader gives {error}, never raises", set(d["orderflow"]) == {"error"} and "ZeroDivision" in d["orderflow"]["error"], d["orderflow"])
+        p = os.path.join(tmp, "det.json")
+        SD.main(["--day", "2026-12-09", "--out", p])
+        check("b. score_detail --out writes the JSON nightly.py reads", json.load(open(p, encoding="utf-8"))["news"]["hits"] == 3)
+    finally:
+        for k, v in saved.items():
+            if v is None:
+                sys.modules.pop(k, None)
+            else:
+                sys.modules[k] = v
 
 
 def main() -> int:
@@ -75,8 +127,10 @@ def main() -> int:
         open(ls, "w").write("# fixture\n")
         st = N.nightly(pull=True, hubs_dir=hd, runner=runner(hd, log), child=fake_child(hd, log, grade_fix=grade("2026-12-02", 7, 10)),
                        now=NOW, leaks_script=ls, say=out.append)
-        check("a. steps in order: pull, the 7 hubs (index order), grade, leak ledger",
-              log == ["data_pull.py", *N.IDS, "grade_all.py", "leak_ledger.py"], log)
+        check("a. steps in order: pull, order-flow restore, the 7 hubs (index order), grade, score detail, leak ledger",
+              log == ["data_pull.py", "of_backfill.py", *N.IDS, "grade_all.py", "score_detail.py", "leak_ledger.py"], log)
+        check("e. order-flow restore ran read-only (--restore-only) and its status is in the index",
+              st["steps"]["ofrestore"]["ok"] is True and "order-flow days" in st["steps"]["ofrestore"]["tail"], st["steps"].get("ofrestore"))
         check("a. a hub that wrote a broken file: its old file is back byte for byte, status says kept old",
               open(os.path.join(hd, "news.json"), "rb").read() == old_news and st["steps"]["hubs"]["news"].get("kept_old")
               and st["failed"] == ["news"], st["steps"]["hubs"]["news"])
@@ -85,8 +139,9 @@ def main() -> int:
         check("a. index.json: the 7 ids in market.html's order + asof + nightly status", ix["hubs"] == N.IDS and ix["asof"].startswith("2026-12-02T20:00")
               and ix["nightly"]["failed"] == ["news"], ix)
         sc = json.load(open(os.path.join(hd, "scores.json")))
-        check("b. scores.json: yesterday's row (7 of 10)", sc["days"] == [{"day": "2026-12-02", "right": 7, "calls": 10, "hubs": {"dayplan": [7, 10]}}]
-              and sc["right"] == 7, sc)
+        check("b. scores.json: yesterday's row (7 of 10) + per-hub detail (Brier vs baseline), no temp file left",
+              sc["days"] == [{"day": "2026-12-02", "right": 7, "calls": 10, "hubs": {"dayplan": [7, 10]}, "detail": DETAIL}]
+              and sc["right"] == 7 and not os.path.exists(os.path.join(hd, ".score_detail.tmp.json")), sc)
         N.add_score(grade("2026-12-01", 3, 4), os.path.join(hd, "scores.json"))
         sc = N.add_score(grade("2026-12-02", 8, 10), os.path.join(hd, "scores.json"))
         check("b. re-grading a day replaces its row; days sorted; totals summed", [r["day"] for r in sc["days"]] == ["2026-12-01", "2026-12-02"]
@@ -105,6 +160,19 @@ def main() -> int:
               and "not in this checkout" in st2["steps"]["leaks"]["tail"], st2["steps"]["leaks"])
         sc2 = json.load(open(os.path.join(hd, "scores.json")))
         check("c. a failed grade never adds a scores row", len(sc2["days"]) == 2, sc2["days"])
+        log3 = []
+        st3 = N.nightly(pull=False, day="2026-12-03", hubs_dir=hd, runner=runner(hd, log3, broken=()), now=NOW, leaks_script="", say=out.append,
+                        child=fake_child(hd, log3, grade_fix=grade("2026-12-03", 2, 3), restore_ok=False, detail_ok=False))
+        sc3 = json.load(open(os.path.join(hd, "scores.json")))
+        row3 = [r for r in sc3["days"] if r["day"] == "2026-12-03"]
+        check("e. a failed restore stops nothing: every hub built, the day graded; a failed detail = the row without it",
+              log3[0] == "of_backfill.py" and all(h in log3 for h in N.IDS) and "score_detail.py" in log3 and st3["steps"]["ofrestore"]["ok"] is False
+              and row3 and "detail" not in row3[0] and not os.path.exists(os.path.join(hd, ".score_detail.tmp.json")), (log3, row3))
+        log4 = []
+        N.nightly(pull=False, only=["dayplan"], hubs_dir=hd, runner=runner(hd, log4, broken=()), now=NOW, leaks_script="", say=out.append,
+                  child=fake_child(hd, log4, grade_fix=grade("2026-12-03", 2, 3)))
+        check("e. --only without orderflow: no restore", "of_backfill.py" not in log4 and log4[0] == "dayplan", log4)
+        check_score_detail(tmp)
         r = N.run_child(["-c", "import sys; print('hi'); sys.exit(3)"], 30)
         check("c. run_child: rc + last line, never raises", r["rc"] == 3 and r["tail"] == "hi" and not r["ok"], r)
         src = open(os.path.join(ROOT, "tools", "hubs", "nightly.py"), encoding="utf-8").read()

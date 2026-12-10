@@ -8,10 +8,15 @@
 Steps (each one in its own child process with a time limit; one failing never stops the next; never raises):
   1. pull    tools/data_pull.py --nightly: the PC's NinjaTrader bars (ntfy answer + branch pc-data), its chart posts, CBOE / GEX /
              VIX, data/pull_status.json. Futures only (the PC's own bars), never Yahoo / CFD.
+  1b. ofrestore  tools/of_backfill.py --restore-only (night-shipfix 2026-12-10, redoing the lost hubs-nightly fix): data/pc_days is
+             gitignored, so a fresh cloud container had no order-flow days and the orderflow hub kept its 11-26 file. Unpacks the
+             of-store / of-days branches into data/pc_days first (read-only on the repo: no ask to the PC, no push). Only when the
+             orderflow hub is built.
   2. hubs    tools/hubs/build_<id>.py for the 7 hubs. A hub whose new file is missing / not JSON / the wrong id gets its OLD file
              back (the phone never shows a broken hub); its status says "kept old".
   3. grade   tools/hubs/grade_all.py --day <the last finished session> -> nq/hubs/today_grade.json, then that day's line is
-             added to nq/hubs/scores.json (history: one row a day, newest last, 120 days, re-grading a day replaces its row).
+             added to nq/hubs/scores.json (history: one row a day, newest last, 120 days, re-grading a day replaces its row),
+             with tools/hubs/score_detail.py's per-hub detail (hits, tries, Brier / error and its baseline) as row["detail"].
   4. leaks   tools/leak_ledger.py when it is in this checkout (branch find-leak-ledger) -> trading/leaks.json.
   5. index   nq/hubs/index.json: the 7 hub ids (fixed order, what market.html reads), asof, and "nightly" = each step's status.
 Read-only on trading: it reads data/ and writes only data/ (step 1), tools/web_public/nq/hubs/*.json and trading/leaks.json.
@@ -35,7 +40,7 @@ HUBS_DIR = os.path.join(ROOT, "tools", "web_public", "nq", "hubs")
 ET = ZoneInfo("America/New_York")
 IDS = ["dayplan", "news", "liquidity", "twins", "intermarket", "orderflow", "edge"]      # the order nq/hubs/index.json has
 SCORES_KEEP = 120
-LIMITS = {"pull": 1500, "hub": 900, "grade": 900, "leaks": 600}                          # seconds per child
+LIMITS = {"pull": 1500, "ofrestore": 600, "hub": 900, "grade": 900, "detail": 900, "leaks": 600}                          # seconds per child
 
 
 def _now_et(now=None) -> dt.datetime:
@@ -104,8 +109,26 @@ def last_finished_day(now=None) -> str:
     return d.isoformat()
 
 
-def add_score(grade: dict, scores_path: str, keep: int = SCORES_KEEP) -> dict:
-    """today_grade.json -> one row in scores.json (re-grading a day replaces its row). -> the scores dict written."""
+def score_detail(day: str, hubs_dir: str, child) -> dict | None:
+    """tools/hubs/score_detail.py for that day in a child (time limit) -> its dict, or None when it failed. No temp file is left."""
+    dp = os.path.join(hubs_dir, ".score_detail.tmp.json")
+    rd = child([os.path.join("tools", "hubs", "score_detail.py"), "--day", day, "--out", dp], LIMITS["detail"])
+    try:
+        if rd.get("ok"):
+            with open(dp, encoding="utf-8") as fh:
+                det = json.load(fh)
+            return det if isinstance(det, dict) and det else None
+    except (OSError, ValueError):
+        pass
+    finally:
+        if os.path.exists(dp):
+            os.remove(dp)
+    return None
+
+
+def add_score(grade: dict, scores_path: str, keep: int = SCORES_KEEP, detail: dict | None = None) -> dict:
+    """today_grade.json -> one row in scores.json (re-grading a day replaces its row). -> the scores dict written.
+    detail = tools/hubs/score_detail.py for that day (all 7 hubs: hits, tries, Brier / error, baseline): stored as row["detail"]."""
     try:
         with open(scores_path, encoding="utf-8") as fh:
             sc = json.load(fh)
@@ -119,6 +142,8 @@ def add_score(grade: dict, scores_path: str, keep: int = SCORES_KEEP) -> dict:
     row = {"day": day, "right": int(grade.get("right") or 0), "calls": int(grade.get("calls") or 0),
            "hubs": {h.get("id"): [int(h.get("right") or 0), int(h.get("calls") or 0)] for h in grade.get("hubs") or []
                     if isinstance(h, dict) and h.get("id")}}
+    if isinstance(detail, dict) and detail:
+        row["detail"] = detail
     days = [r for r in sc["days"] if isinstance(r, dict) and r.get("day") != day] + [row]
     days = sorted(days, key=lambda r: r["day"])[-keep:]
     right, calls = sum(r["right"] for r in days), sum(r["calls"] for r in days)
@@ -152,6 +177,9 @@ def nightly(pull=True, only=None, day=None, hubs_dir: str = HUBS_DIR, runner=Non
     if pull:
         st["steps"]["pull"] = r = child([os.path.join("tools", "data_pull.py"), "--nightly"], LIMITS["pull"])
         say(f"pull: {'ok' if r['ok'] else 'FAILED'} ({r.get('tail')})")
+    if not only or "orderflow" in only:
+        st["steps"]["ofrestore"] = r = child([os.path.join("tools", "of_backfill.py"), "--restore-only"], LIMITS["ofrestore"])
+        say(f"order-flow restore: {'ok' if r['ok'] else 'FAILED'} ({r.get('tail')})")
     hubs = {}
     for hid in IDS:
         if only and hid not in only:
@@ -167,7 +195,7 @@ def nightly(pull=True, only=None, day=None, hubs_dir: str = HUBS_DIR, runner=Non
         with open(gp, encoding="utf-8") as fh:
             g = json.load(fh)
         if r["ok"] and g.get("day") == gday:
-            sc = add_score(g, os.path.join(hubs_dir, "scores.json"))
+            sc = add_score(g, os.path.join(hubs_dir, "scores.json"), detail=score_detail(gday, hubs_dir, child))
             r["text"] = f"{gday}: {g.get('text')} ({sc.get('text')})"
         else:
             r.update(ok=False, text=f"{gday}: not graded")
@@ -200,8 +228,9 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     only = [x.strip() for x in a.only.split(",")] if a.only else None
     if a.dry_run:
-        print("steps: " + ("pull (data_pull --nightly), " if not a.no_pull else "") + "hubs " + ",".join(only or IDS)
-              + f", grade {a.day or last_finished_day()}, leak ledger (if present), index")
+        print("steps: " + ("pull (data_pull --nightly), " if not a.no_pull else "")
+              + ("order-flow restore (of_backfill --restore-only), " if not only or "orderflow" in only else "") + "hubs " + ",".join(only or IDS)
+              + f", grade {a.day or last_finished_day()} + score detail, leak ledger (if present), index")
         return 0
     st = nightly(pull=not a.no_pull, only=only, day=a.day)
     return 0 if st["ok"] else 1

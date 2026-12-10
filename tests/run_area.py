@@ -703,6 +703,7 @@ AREAS["pc"] += ["rollback_rt"]      # red team night-rollback: owner / 16:00 res
 AREAS["pc"].append("faststart")   # night-faststart 2026-11-23: START BOT looks sooner and more often (same limits), on a fake clock
 AREAS["pc"].append("faststart_rt")   # red team 2026-11-23: stop_server keeps its old limit on a slow-answering server; checklist only after the bot start
 AREAS["pc"] += ["ship_vault"]   # night-reds2 2026-11-23: ship.py rebuilds + commits a stale generated vault/ before the push
+AREAS["pc"] += ["ship_blitz"]; AREAS["privacy"].append("ship_blitz")   # night-shipfix 2026-12-10: ship.py rebuild -> hide -> check once (no BLITZ loop), public copies BLITZ-free
 
 AREAS["pc"].append("add_account")   # night-addacct 2026-11-23: TRADE_HOME 4 = Name -> guessed plan -> HELD -> paper check; ADD_ACCOUNT.bat 6 = Lucid
 

@@ -5,7 +5,7 @@
 // ../nq/week_review.json; ../nq/news_week.json; ../money/truth.json). Nothing here decides, sizes, arms or routes a trade.
 // Honest by construction: a number with no source is null and the page says so; every block carries the time of its source;
 // sim / eval P&L is labeled sim (MFFU sim-funded accounts start at $0 and show the profit as the balance); the Monte Carlo is an
-// ESTIMATE resampled from real trades with its assumptions listed. the hidden paper bot and the Rapid EOD 50K #3 slot (not bought,
+// ESTIMATE resampled from real trades with its assumptions listed. a hidden bot (the owner's switch) and the Rapid EOD 50K #3 slot (not bought,
 // owner 2026-12-07) never appear. Never an account id or number: accounts are named by the owner's names.
 //   slugOf(id) / BOTS / ACCOUNTS / RULES / RULE_HISTORY
 //   feed(lite, now)                      -> {t, age, state: live|old|none, verdict, heard, server, nt, market}
@@ -31,7 +31,21 @@
                  fresh25: 'z25k2', acctb25k_2x: 'z25k2', atlas: 'atlas', atlas25f: 'atlas', acct_b: 'atlas', acctb: 'atlas', rapid: 'rapid1',
                  rapid25: 'rapid1', acctr: 'rapid1', rapid2: 'rapid2', acctr2: 'rapid2', rapid3: 'rapid3', acctr3: 'rapid3' };
   const NOT_BOUGHT = new Set(['rapid3']);           // owner 2026-12-07 21:50 ET: the Rapid EOD 50K #3 slot was never bought (STATE.md)
-  const HIDDEN = /blitz|acctc|acct_c|atlas_v2|sim\s*1\d\d|\bpaper\b/i;
+  // hidden bots (the owner's switch: dashboard_view.json "hidden_bots", engine/hidden_bots.py). This file never names one: accounts
+  // and trades are an ALLOW list (only the bots in ACCOUNTS are drawn, so a hidden or unknown bot never shows), and free text drops the
+  // sentences that name a bot on the switch's list: window.OLY_HIDDEN, the "hidden_bots" stamp a source carries (context() reads
+  // each), or the list hqui.js hands over (hide(): the last list an Olympus page saw).
+  const SHOWN_BOTS = new Set(['lit', 'zlarior', 'atlas', 'rapid']);
+  let HIDE = null;
+  const listOf = (v) => (Array.isArray(v) ? v.map((x) => String(x == null ? '' : x).trim().toLowerCase()).filter(Boolean) : null);
+  function hidden() { const O = root.OLY_HIDDEN, L = O ? listOf(O.list) : null; return L || HIDE || []; }
+  function hide(v) { const L = listOf(v); if (L) HIDE = L; return hidden(); }
+  function seenHidden(doc) { if (isObj(doc)) hide(Array.isArray(doc.hidden_bots) ? doc.hidden_bots : isObj(doc.board) ? doc.board.hidden_bots : null); }
+  function hiddenRx() {
+    const L = hidden();
+    return L.length ? new RegExp('(?<![a-z])(?:' + L.map((b) => b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'i') : null;
+  }
+  function botShown(b) { const s = String(b == null ? '' : b).trim().toLowerCase(); return !s || (SHOWN_BOTS.has(s) && !hidden().includes(s)); }
   // the account table: owner names (engine/mffu_view.owner_name), which bot trades it, which MFFU plan (docs/ACCOUNT_RULES.md)
   const ACCOUNTS = {
     z50k: { name: 'Zlarior 50K', bot: 'lit', plan: 'builder50k', card: 'lit', ids: ['mffu50k_eval', 'lit'] },
@@ -43,7 +57,7 @@
   const ORDER = ['z50k', 'z25k2', 'atlas', 'rapid1', 'rapid2'];
   function slugOf(id) {
     const s = String(id == null ? '' : id).trim().toLowerCase();
-    if (!s || HIDDEN.test(s)) return null;
+    if (!s) return null;
     if (SLUG[s]) return SLUG[s];
     if (/^rapid/.test(s)) return null;               // a Rapid slot the table does not know: never guessed onto another account
     return null;
@@ -129,7 +143,8 @@
   function clean(s, n) {
     let t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
     if (!t) return '';
-    t = t.split(/(?<=[.;])\s+/).filter((x) => !/blitz/i.test(x)).join(' ');
+    const hx = hiddenRx();
+    if (hx) t = t.split(/(?<=[.;])\s+/).filter((x) => !hx.test(x)).join(' ');
     t = t.replace(/\b(?:sim|acct|account)[ _-]?[a-z]*\d[\w-]*/gi, 'an account').replace(/(?<![\d.,$])\d{5,}(?![\d.,])/g, '…');
     return n && t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t;
   }
@@ -232,7 +247,7 @@
     const add = (x) => { if (!x || !x.slug || !num(x.t)) return; const k = x.slug + ':' + Math.floor(x.t / 60); const o = m.get(k); m.set(k, o ? { ...o, ...Object.fromEntries(Object.entries(x).filter(([, v]) => v != null && v !== '')) } : x); };
     for (const r of arr(isObj(file) ? file.trades : null)) {
       if (!isObj(r) || r.src !== 'live') continue; const slug = slugOf(r.ak) || (r.bot === 'ATLAS' && !r.ak ? 'atlas' : !r.ak ? 'z50k' : null);
-      if (!slug || NOT_BOUGHT.has(slug) || HIDDEN.test(String(r.bot || ''))) continue;
+      if (!slug || NOT_BOUGHT.has(slug) || !botShown(r.bot)) continue;
       const risk = num(r.risk_usd) != null ? num(r.risk_usd) : num(r.risk) != null ? num(r.risk) : null;
       add({ slug, bot: ACCOUNTS[slug] ? ACCOUNTS[slug].bot : 'lit', t: num(r.t), xt: num(r.xt), side: String(r.side || '').toUpperCase() === 'SHORT' ? 'SHORT' : 'LONG', qty: num(r.q),
             entry: num(r.e), stop: num(r.s), target: num(r.tg), exit: num(r.x), kind: String(r.k || '').toUpperCase(), usd: num(r.usd), r: num(r.r), risk, member: String(r.m || ''),
@@ -522,6 +537,7 @@
   /** everything the two pages need from the raw sources */
   function context(raw, nowS) {
     const R = isObj(raw) ? raw : {}, now = num(nowS) || Date.now() / 1000;
+    for (const k of ['lite', 'trades', 'review', 'news', 'money', 'replay']) seenHidden(R[k]);
     const lite = isObj(R.lite) && (R.lite.kind === 'le-live' || R.lite.lite) ? R.lite : null;
     const F = feed(lite, now), A = lite ? accounts(lite, now) : [];
     return { now, lite, feed: F, accounts: A, trades: trades(lite, R.trades), file: isObj(R.trades) ? R.trades : null, review: isObj(R.review) ? R.review : null,
@@ -532,7 +548,7 @@
 
   const api = { ampm, SLUG, NOT_BOUGHT, ACCOUNTS, ORDER, BOTS, RULES, FIRST_PAYOUT, MAX_PAYOUT, RULE_HISTORY, RULES_CHECKED, slugOf, clean, usd, tone, pct, ago, when, clock, dayText, etDate,
                 tradingDay, diffDays, weekStart, feed, accounts, trades, explain, stats, freq, pnl, newsAhead, litWindow, why, botView, fleetBots, payout, fees, payoutsPaid,
-                lifecycle, clocks, exposure, mc, mcInputs, mffuView, fleetMffu, context, floorFromCloses };
+                lifecycle, clocks, exposure, mc, mcInputs, mffuView, fleetMffu, context, floorFromCloses, hide, hidden };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HQ_CORE = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,9 +1,13 @@
 // BOTS HQ + MFFU CENTER: the shared page part (fetch + small DOM helpers). Text only (textContent, never HTML from data); GET only;
-// no storage. The pure numbers are hqcore.js (window.HQ_CORE). Loads the PC's status post with ../pc_feed.js (the same reader every page
+// no storage writes. The pure numbers are hqcore.js (window.HQ_CORE). Loads the PC's status post with ../pc_feed.js (the same reader every page
 // uses) and the published files; each can be missing: the page then says so.
 (function (root) {
   'use strict';
   const H = root.HQ_CORE;
+  try {   // the hidden bots: the last list an Olympus page saw (main.js keeps it in localStorage 'oly.hiddenBots'; read only here)
+    const s = root.localStorage && root.localStorage.getItem('oly.hiddenBots');
+    if (s && H && H.hide) H.hide(JSON.parse(s));
+  } catch (e) { /* none known: the accounts / trades allow list still keeps every hidden bot off */ }
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
   function clear(e) { while (e && e.firstChild) e.removeChild(e.firstChild); return e; }
   const $ = (id) => document.getElementById(id);
