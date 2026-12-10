@@ -1,4 +1,4 @@
-# Truth check (2026-12-10 14:31 UTC)
+# Truth check (2026-12-10 17:34 UTC)
 
 Read only (tools/truth_check.py). TRUTH = the PC's own 15-minute report; every other number is checked against it.
 
@@ -6,19 +6,19 @@ Read only (tools/truth_check.py). TRUTH = the PC's own 15-minute report; every o
 
 | account | balance | room | to pass | to payout (coach) | today | last trade | age |
 |---|---|---|---|---|---|---|---|
-| Zlarior 50K | $51,564.94 | $1,485.84 | $1,435.06 | - | $0 | - | 1 min |
-| Zlarior 25K #2 | $25,454 | - | - | - | - | - | 1 min |
-| ATLAS 25K | $25,635.32 | $752.36 | - | $714.68 | $0 | - | 1 min |
-| Rapid EOD 25K | $25,256 | - | - | - | - | - | 1 min |
-| Rapid EOD 25K #2 | $24,892 | - | - | - | - | - | 1 min |
-| Rapid EOD 50K #3 | $50,000 | - | - | - | - | - | 1 min |
+| Zlarior 50K | $51,564.94 | $1,485.84 | $1,435.06 | - | $0 | - | 9 min |
+| Zlarior 25K #2 | $25,454 | - | - | - | - | - | 9 min |
+| ATLAS 25K | $25,635.32 | $752.36 | - | $714.68 | $0 | - | 9 min |
+| Rapid EOD 25K | $25,256 | - | - | - | - | - | 9 min |
+| Rapid EOD 25K #2 | $24,892 | - | - | - | - | - | 9 min |
+| Rapid EOD 50K #3 | $50,000 | - | - | - | - | - | 9 min |
 
 ## Problems (2)
 
 | level | where | what | shown | should be |
 |---|---|---|---|---|
-| warn | edge.json | 2.5 days old (allowed 30.0 h) |  |  |
-| warn | trading/trades.json | 5.6 days old (allowed 3.0 days) |  |  |
+| warn | edge.json | 2.6 days old (allowed 30.0 h) |  |  |
+| warn | trading/trades.json | 5.7 days old (allowed 3.0 days) |  |  |
 
 ## Notes (6)
 
