@@ -183,6 +183,9 @@ def main(argv=None):
     sha = run("git", "rev-parse", "--short", "HEAD", cwd=ROOT).stdout.strip()
     run("git", "-c", f"user.name={NAME}", "-c", f"user.email={EMAIL}", "commit", "-qm", f"Olympus phone site ({sha})", cwd=REPO)
     p = run("git", "-c", "push.negotiate=true", "push", "origin", "HEAD:main", cwd=REPO, check=False)
+    if p.returncode:                                  # the site moved on (the watch's nq/updates.json, the Kalshi cloud run's
+        run("git", "pull", "--rebase", "-q", "origin", "main", cwd=REPO, check=False)   # kalshi/cloud_paper.json): rebase, push once more
+        p = run("git", "-c", "push.negotiate=true", "push", "origin", "HEAD:main", cwd=REPO, check=False)
     if p.returncode:
         print("[FIX] push failed:\n" + p.stderr[-600:])
         return 1
