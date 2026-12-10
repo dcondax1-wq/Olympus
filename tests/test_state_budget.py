@@ -110,7 +110,7 @@ def main() -> int:
             f.write(text)
         with contextlib.redirect_stdout(io.StringIO()):
             SC.main(["--state", rs, "--history", rh, "--apply", "--deep"])
-        kept, histr = collections.Counter(open(rs, encoding="utf-8", newline="").read().splitlines()), collections.Counter(open(rh, encoding="utf-8", newline="").read().splitlines())
+        kept, histr = collections.Counter(open(rs, encoding="utf-8", newline="").read().splitlines()), collections.Counter(open(rh, encoding="utf-8", newline="").read().splitlines() if os.path.isfile(rh) else [])   # under budget: nothing moved, no history file
         lost = [ln for ln, n in collections.Counter(text.splitlines()).items() if ln.strip() and kept[ln] + histr[ln] < n]
         check("b. the real STATE.md, applied with --deep on a temp copy: every non-blank line is in the kept file or the history (nothing lost)", not lost, lost[:2])
         check("b. ... and the copy shrank to the planned size", abs(os.path.getsize(rs) - p["after"]) < 400, (os.path.getsize(rs), p["after"]))
