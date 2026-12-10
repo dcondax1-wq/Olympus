@@ -1,0 +1,393 @@
+{
+ "generated": "2026-12-10T04:46:46Z",
+ "oos_from": "2026-10-17",
+ "oos_to": "2026-12-02",
+ "bars_end": "2026-12-03",
+ "overlap": {
+  "span": "2026-07-01 - 2026-10-16",
+  "sim_n": 46,
+  "twin_n": 50,
+  "matched": 45,
+  "sim_sum_R": 24.05,
+  "twin_sum_R": 25.51,
+  "matched_mean_abs_diff_R": 0.148
+ },
+ "in_sample_2026": {
+  "n": 150,
+  "sum_R": 102.75,
+  "mean_R": 0.685,
+  "pf": 2.32,
+  "win_pct": 36.7
+ },
+ "oos": {
+  "n": 22,
+  "sum_R": 25.9,
+  "mean_R": 1.177,
+  "pf": 3.16,
+  "win_pct": 45.5
+ },
+ "oos_by_member": {
+  "EMA": {
+   "n": 10,
+   "sum_R": 14.79,
+   "mean_R": 1.479,
+   "pf": 4.7,
+   "win_pct": 60.0
+  },
+  "MACD": {
+   "n": 8,
+   "sum_R": 9.24,
+   "mean_R": 1.155,
+   "pf": 2.54,
+   "win_pct": 25.0
+  },
+  "S/R": {
+   "n": 4,
+   "sum_R": 1.87,
+   "mean_R": 0.468,
+   "pf": 1.94,
+   "win_pct": 50.0
+  }
+ },
+ "oos_trades": [
+  {
+   "et": "2026-10-20 09:25",
+   "member": "EMA",
+   "dir": -1,
+   "exit": "TARGET",
+   "risk_pts": 34.75,
+   "r": 5.61
+  },
+  {
+   "et": "2026-10-21 03:10",
+   "member": "MACD",
+   "dir": 1,
+   "exit": "stop",
+   "risk_pts": 46.5,
+   "r": -1.0
+  },
+  {
+   "et": "2026-10-22 04:45",
+   "member": "MACD",
+   "dir": 1,
+   "exit": "stop",
+   "risk_pts": 53.75,
+   "r": -1.0
+  },
+  {
+   "et": "2026-10-23 08:10",
+   "member": "EMA",
+   "dir": -1,
+   "exit": "BE",
+   "risk_pts": 67.25,
+   "r": 0.0
+  },
+  {
+   "et": "2026-10-26 10:25",
+   "member": "S/R",
+   "dir": -1,
+   "exit": "STOP",
+   "risk_pts": 42.0,
+   "r": -1.0
+  },
+  {
+   "et": "2026-10-27 03:30",
+   "member": "MACD",
+   "dir": 1,
+   "exit": "target",
+   "risk_pts": 34.75,
+   "r": 7.71
+  },
+  {
+   "et": "2026-10-28 06:00",
+   "member": "EMA",
+   "dir": 1,
+   "exit": "STOP",
+   "risk_pts": 30.0,
+   "r": -1.0
+  },
+  {
+   "et": "2026-11-03 03:05",
+   "member": "EMA",
+   "dir": -1,
+   "exit": "STOP",
+   "risk_pts": 47.5,
+   "r": -1.0
+  },
+  {
+   "et": "2026-11-03 11:10",
+   "member": "S/R",
+   "dir": -1,
+   "exit": "TARGET",
+   "risk_pts": 38.5,
+   "r": 1.92
+  },
+  {
+   "et": "2026-11-06 04:00",
+   "member": "EMA",
+   "dir": -1,
+   "exit": "STOP",
+   "risk_pts": 41.0,
+   "r": -1.0
+  },
+  {
+   "et": "2026-11-10 03:55",
+   "member": "EMA",
+   "dir": 1,
+   "exit": "STOP",
+   "risk_pts": 48.5,
+   "r": -1.0
+  },
+  {
+   "et": "2026-11-11 09:40",
+   "member": "MACD",
+   "dir": -1,
+   "exit": "stop",
+   "risk_pts": 70.25,
+   "r": -1.0
+  },
+  {
+   "et": "2026-11-12 09:45",
+   "member": "S/R",
+   "dir": -1,
+   "exit": "STOP",
+   "risk_pts": 64.0,
+   "r": -1.0
+  },
+  {
+   "et": "2026-11-13 03:40",
+   "member": "MACD",
+   "dir": 1,
+   "exit": "stop",
+   "risk_pts": 37.0,
+   "r": -1.0
+  },
+  {
+   "et": "2026-11-13 08:05",
+   "member": "EMA",
+   "dir": 1,
+   "exit": "BE",
+   "risk_pts": 56.25,
+   "r": 0.0
+  },
+  {
+   "et": "2026-11-17 08:20",
+   "member": "EMA",
+   "dir": -1,
+   "exit": "TARGET",
+   "risk_pts": 65.25,
+   "r": 6.74
+  },
+  {
+   "et": "2026-11-18 04:50",
+   "member": "MACD",
+   "dir": -1,
+   "exit": "stop",
+   "risk_pts": 27.0,
+   "r": -1.0
+  },
+  {
+   "et": "2026-11-20 03:45",
+   "member": "EMA",
+   "dir": -1,
+   "exit": "TARGET",
+   "risk_pts": 38.75,
+   "r": 6.44
+  },
+  {
+   "et": "2026-11-27 10:10",
+   "member": "S/R",
+   "dir": 1,
+   "exit": "TARGET",
+   "risk_pts": 76.5,
+   "r": 1.96
+  },
+  {
+   "et": "2026-11-30 02:10",
+   "member": "MACD",
+   "dir": -1,
+   "exit": "stop",
+   "risk_pts": 39.75,
+   "r": -1.0
+  },
+  {
+   "et": "2026-12-01 03:00",
+   "member": "EMA",
+   "dir": 1,
+   "exit": "BE",
+   "risk_pts": 63.75,
+   "r": 0.0
+  },
+  {
+   "et": "2026-12-02 02:30",
+   "member": "MACD",
+   "dir": 1,
+   "exit": "target",
+   "risk_pts": 21.25,
+   "r": 7.53
+  }
+ ],
+ "t2_extra": [
+  {
+   "et": "2026-12-09 03:05",
+   "member": "EMA",
+   "dir": -1,
+   "real_r": -1.02,
+   "src": "PC status feed (le-live-ext 'at', Dec 9)"
+  },
+  {
+   "et": "2026-12-09 09:30",
+   "member": "MD",
+   "dir": -1,
+   "real_r": -1.016,
+   "src": "PC status feed (board_trades, Dec 9)"
+  }
+ ],
+ "lines": {
+  "W40": {
+   "N": 40,
+   "threshold_R": -1.58,
+   "T1": {
+    "windows": 22,
+    "min_sum_R": 9.46,
+    "last_sum_R": 34.09,
+    "fired": false,
+    "fired_at_trade": null,
+    "gap_to_line_R": 11.04,
+    "outcome": "correct quiet",
+    "r_after_alarm": 0.0,
+    "n_after_alarm": 0
+   },
+   "T2": {
+    "windows": 24,
+    "min_sum_R": 9.46,
+    "last_sum_R": 30.66,
+    "fired": false,
+    "fired_at_trade": null,
+    "gap_to_line_R": 11.04,
+    "outcome": "correct quiet"
+   }
+  },
+  "W20": {
+   "N": 20,
+   "threshold_R": -9.44,
+   "T1": {
+    "windows": 22,
+    "min_sum_R": 7.58,
+    "last_sum_R": 21.29,
+    "fired": false,
+    "fired_at_trade": null,
+    "gap_to_line_R": 17.02,
+    "outcome": "correct quiet",
+    "r_after_alarm": 0.0,
+    "n_after_alarm": 0
+   },
+   "T2": {
+    "windows": 24,
+    "min_sum_R": 7.58,
+    "last_sum_R": 20.25,
+    "fired": false,
+    "fired_at_trade": null,
+    "gap_to_line_R": 17.02,
+    "outcome": "correct quiet"
+   }
+  }
+ },
+ "world": "good",
+ "w40_path": [
+  18.69,
+  17.81,
+  16.92,
+  15.01,
+  15.11,
+  18.54,
+  17.63,
+  14.78,
+  13.13,
+  12.57,
+  12.63,
+  13.09,
+  12.5,
+  9.46,
+  10.53,
+  17.41,
+  17.48,
+  23.98,
+  27.03,
+  27.24,
+  25.95,
+  34.09
+ ],
+ "live_vs_twin": [
+  {
+   "et": "2026-11-06 04:00",
+   "member": "EMA",
+   "dir": -1,
+   "real_r": -1.06,
+   "src": "research/lab/reconcile.json",
+   "twin": {
+    "et": "2026-11-06 04:00",
+    "member": "EMA",
+    "r": -1.0,
+    "exit": "STOP"
+   }
+  },
+  {
+   "et": "2026-11-17 08:20",
+   "member": "EMA",
+   "dir": -1,
+   "real_r": 6.84,
+   "src": "research/lab/reconcile.json",
+   "twin": {
+    "et": "2026-11-17 08:20",
+    "member": "EMA",
+    "r": 6.74,
+    "exit": "TARGET"
+   }
+  },
+  {
+   "et": "2026-11-18 04:50",
+   "member": "MD",
+   "dir": -1,
+   "real_r": -1.15,
+   "src": "research/lab/reconcile.json",
+   "twin": {
+    "et": "2026-11-18 04:50",
+    "member": "MACD",
+    "r": -1.0,
+    "exit": "stop"
+   }
+  },
+  {
+   "et": "2026-12-02 02:30",
+   "member": null,
+   "dir": 1,
+   "real_r": null,
+   "usd": 676.2,
+   "exit": "TARGET",
+   "src": "research/fastentry-2026-12-02/recent_fills.json (ATLAS funded, 2 micros)",
+   "twin": {
+    "et": "2026-12-02 02:30",
+    "member": "MACD",
+    "r": 7.53,
+    "exit": "target"
+   }
+  },
+  {
+   "et": "2026-12-09 03:05",
+   "member": "EMA",
+   "dir": -1,
+   "real_r": -1.02,
+   "src": "PC status feed (le-live-ext 'at', Dec 9)",
+   "twin": null
+  },
+  {
+   "et": "2026-12-09 09:30",
+   "member": "MD",
+   "dir": -1,
+   "real_r": -1.016,
+   "src": "PC status feed (board_trades, Dec 9)",
+   "twin": null
+  }
+ ]
+}

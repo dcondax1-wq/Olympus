@@ -1,0 +1,92 @@
+{
+ "b50|first_in=False|H1": {
+  "pass": 88.0,
+  "fail": 10.7,
+  "med_days": 7.0
+ },
+ "b50|first_in=False|H2": {
+  "pass": 86.6,
+  "fail": 11.7,
+  "med_days": 8.0
+ },
+ "b50|first_in=False|REF": {
+  "pass": 22.7,
+  "fail": 75.0,
+  "med_days": 8.0
+ },
+ "b25|first_in=False|H1": {
+  "pass": 89.7,
+  "fail": 2.0,
+  "med_days": 8.0
+ },
+ "b25|first_in=False|H2": {
+  "pass": 83.0,
+  "fail": 1.8,
+  "med_days": 10.0
+ },
+ "b25|first_in=False|REF": {
+  "pass": 21.2,
+  "fail": 52.5,
+  "med_days": 9.0
+ },
+ "r25|first_in=False|H1": {
+  "pass": 78.4,
+  "fail": 0.4,
+  "med_days": 33.0
+ },
+ "r25|first_in=False|H2": {
+  "pass": 85.0,
+  "fail": 2.2,
+  "med_days": 26.0
+ },
+ "r25|first_in=False|REF": {
+  "pass": 6.5,
+  "fail": 79.3,
+  "med_days": 30.0
+ },
+ "b50|first_in=True|H1": {
+  "pass": 88.4,
+  "fail": 9.6,
+  "med_days": 9.0
+ },
+ "b50|first_in=True|H2": {
+  "pass": 79.4,
+  "fail": 16.0,
+  "med_days": 10.0
+ },
+ "b50|first_in=True|REF": {
+  "pass": 18.5,
+  "fail": 77.0,
+  "med_days": 9.0
+ },
+ "b25|first_in=True|H1": {
+  "pass": 87.0,
+  "fail": 2.1,
+  "med_days": 9.0
+ },
+ "b25|first_in=True|H2": {
+  "pass": 78.5,
+  "fail": 2.0,
+  "med_days": 12.0
+ },
+ "b25|first_in=True|REF": {
+  "pass": 17.5,
+  "fail": 53.2,
+  "med_days": 11.0
+ },
+ "r25|first_in=True|H1": {
+  "pass": 80.4,
+  "fail": 0.1,
+  "med_days": 35.0
+ },
+ "r25|first_in=True|H2": {
+  "pass": 81.7,
+  "fail": 2.7,
+  "med_days": 26.0
+ },
+ "r25|first_in=True|REF": {
+  "pass": 6.9,
+  "fail": 76.3,
+  "med_days": 33.0
+ }
+}

@@ -1,0 +1,1174 @@
+{
+ "v": 1,
+ "lane": "fleet",
+ "title": "AEGIS fleet: exposure, prop economics, payouts",
+ "generated": "2026-12-10T05:02:23Z",
+ "status": "done",
+ "headline": "With the PC's real balances and floors your 5 accounts make about $2,975 a month in cash in a Jul-Oct-like market. Every fleet cap still cuts cash more than blow-ups, so keep today's sizing. Month 1 over the holidays: about $674, or -$47 if the holiday weeks trade like 2021-25. The ATLAS warning line stayed quiet out of sample.",
+ "verdict": "KEEP TODAY'S FLEET (0 of 10 caps pass) / FIRST PAYOUT STAYS $1,350 (your rule)",
+ "cards": [
+  {
+   "label": "Fleet cash, today's policy (Jul-Oct-like)",
+   "value": "$2,975/mo",
+   "note": "real PC floors; cash after split minus new eval fees, 6-month average; worst 10% of paths $6,091 over 6 months",
+   "level": "ok"
+  },
+  {
+   "label": "Same, Jan-Jun-like / 2021-25-like",
+   "value": "$5,302 / -$108 a month",
+   "note": "2021-25 LIT is 5m-only entries; that market loses the fees",
+   "level": "warn"
+  },
+  {
+   "label": "Month 1 with the holidays (Dec 10 - Jan 8)",
+   "value": "$674 / -$47",
+   "note": "Jul-Oct-like, cash minus fees: CME calendar (Dec 25 + Jan 1 shut, Dec 24 half) / plus 2021-25-like holiday weeks; without the calendar $749",
+   "level": "warn"
+  },
+  {
+   "label": "Worst fleet day (1 in 20 paths, Jul-Oct-like)",
+   "value": "-$2,482",
+   "note": "one signal alone: -$2,598; the accounts move together",
+   "level": "warn"
+  },
+  {
+   "label": "An account blows up within 60 days",
+   "value": "37.3% (Jul-Oct) / 95.3% (2021-25)",
+   "note": "eval fail, stuck under the room line, or funded account lost; re-bought at your price",
+   "level": "warn"
+  },
+  {
+   "label": "Fleet caps / fewer accounts per signal",
+   "value": "NO",
+   "note": "10 rules re-tested on the real floors; every cap cuts cash more than it cuts blow-ups in 2026-like markets",
+   "level": "info"
+  },
+  {
+   "label": "ATLAS first payout",
+   "value": "$1,350 (your rule)",
+   "note": "$1,600 would add only $13 a month (Jul-Oct-like): not worth a change",
+   "level": "info"
+  },
+  {
+   "label": "If ATLAS trades like 2021-25 from tomorrow",
+   "value": "$775/mo, 7.94 blow-ups / 6 mo",
+   "note": "ATLAS on 1 account then: $1,510/mo, 3.1 blow-ups",
+   "level": "bad"
+  },
+  {
+   "label": "Early-warning line (ATLAS)",
+   "value": "last 40 trades < -1.58R",
+   "note": "~-$474 on the ATLAS 25K; catches 2021-25 in 99.2%, false alarm 8.2% (post-hoc line)",
+   "level": "info"
+  },
+  {
+   "label": "Warning line, out of sample (Oct 17 - Dec 9)",
+   "value": "quiet: lowest +9.5R",
+   "note": "22 ATLAS trades, +25.9R, PF 3.16: a good market, so quiet is right; switch impact $0",
+   "level": "ok"
+  }
+ ],
+ "tables": [
+  {
+   "title": "Fleet policies: cash to you a month after MFFU's split, minus new eval fees (6 months)",
+   "columns": [
+    "policy",
+    "Jan-Jun 2026 net $/mo",
+    "Jul-Oct 2026 net $/mo",
+    "2021-25 net $/mo",
+    "Jan-Jun 2026 blow-up in 60 d",
+    "Jul-Oct 2026 blow-up in 60 d",
+    "2021-25 blow-up in 60 d",
+    "worst fleet day p5, Jul-Oct",
+    "ATLAS signals taken, Jul-Oct"
+   ],
+   "rows": [
+    [
+     "P0 today: every account takes every signal",
+     "$5,302",
+     "$2,975",
+     "-$108",
+     "24.9%",
+     "37.3%",
+     "95.3%",
+     "-$2,482",
+     "99.3%"
+    ],
+    [
+     "CA300 ATLAS signal fleet cap $300",
+     "$2,212",
+     "$1,514",
+     "-$65",
+     "17.8%",
+     "26.7%",
+     "77.9%",
+     "-$2,127",
+     "47.9%"
+    ],
+    [
+     "CA500 ATLAS signal fleet cap $500",
+     "$3,072",
+     "$1,784",
+     "-$95",
+     "23.3%",
+     "27.9%",
+     "87.9%",
+     "-$2,127",
+     "78.1%"
+    ],
+    [
+     "CX300 every signal fleet cap $300",
+     "$1,099",
+     "$195",
+     "-$46",
+     "6.4%",
+     "5.4%",
+     "53.2%",
+     "-$610",
+     "48.3%"
+    ],
+    [
+     "CX500 every signal fleet cap $500",
+     "$2,237",
+     "$1,063",
+     "-$90",
+     "21.0%",
+     "12.8%",
+     "83.3%",
+     "-$1,092",
+     "78.4%"
+    ],
+    [
+     "N1 ATLAS on 1 account per signal",
+     "$2,236",
+     "$1,957",
+     "-$23",
+     "23.6%",
+     "22.2%",
+     "86.1%",
+     "-$2,411",
+     "99.5%"
+    ],
+    [
+     "N2 ATLAS on 2 accounts per signal",
+     "$2,874",
+     "$2,261",
+     "-$52",
+     "22.1%",
+     "25.4%",
+     "91.0%",
+     "-$2,340",
+     "99.4%"
+    ],
+    [
+     "N3 ATLAS on 3 accounts per signal",
+     "$3,733",
+     "$2,600",
+     "-$73",
+     "22.8%",
+     "33.5%",
+     "93.3%",
+     "-$2,411",
+     "99.4%"
+    ],
+    [
+     "STAG ATLAS staggered (ATLAS 25K always, the other 4 alternate in pairs)",
+     "$3,659",
+     "$2,544",
+     "-$48",
+     "24.9%",
+     "30.8%",
+     "92.9%",
+     "-$2,340",
+     "98.7%"
+    ],
+    [
+     "H500 half size on evals under $500 room",
+     "$5,276",
+     "$2,972",
+     "-$93",
+     "23.6%",
+     "36.4%",
+     "94.9%",
+     "-$2,482",
+     "99.4%"
+    ],
+    [
+     "H800 half size on evals under $800 room",
+     "$5,165",
+     "$2,965",
+     "-$75",
+     "21.3%",
+     "33.1%",
+     "93.2%",
+     "-$2,482",
+     "99.4%"
+    ],
+    [
+     "CP500 post-hoc: $500 per ATLAS signal filled in order (ATLAS 25K, funded, then evals by room)",
+     "$3,478",
+     "$2,261",
+     "-$98",
+     "24.8%",
+     "31.0%",
+     "93.2%",
+     "-$2,411",
+     "99.5%"
+    ]
+   ]
+  },
+  {
+   "title": "Today's policy: fleet $ at risk on ONE signal (every account that takes it stopped out)",
+   "columns": [
+    "market",
+    "ATLAS, next month",
+    "ATLAS, 6 months",
+    "LIT, next month",
+    "LIT, 6 months"
+   ],
+   "rows": [
+    [
+     "Jan-Jun 2026",
+     "$435 (p90 $728, 3.56 accts)",
+     "$637 (p90 $1,012, 4.06 accts)",
+     "$393 (p90 $626, 2.5 accts)",
+     "$586 (p90 $939, 3.46 accts)"
+    ],
+    [
+     "Jul-Oct 2026",
+     "$504 (p90 $807, 3.68 accts)",
+     "$664 (p90 $1,055, 4.02 accts)",
+     "$457 (p90 $767, 2.6 accts)",
+     "$619 (p90 $1,022, 3.25 accts)"
+    ],
+    [
+     "2021-25",
+     "$375 (p90 $671, 3.79 accts)",
+     "$333 (p90 $599, 3.25 accts)",
+     "$502 (p90 $818, 3.05 accts)",
+     "$530 (p90 $906, 3.11 accts)"
+    ]
+   ]
+  },
+  {
+   "title": "Today's 4 evals, pass / fail within 60 days, Jul-Oct 2026-like market, per policy",
+   "columns": [
+    "policy",
+    "50K eval pass / fail in 60 d",
+    "25K #2 eval pass / fail in 60 d",
+    "Rapid eval pass / fail in 60 d",
+    "Rapid #2 eval pass / fail in 60 d"
+   ],
+   "rows": [
+    [
+     "P0",
+     "87.0% / 11.3%",
+     "72.8% / 1.5%",
+     "76.5% / 1.3%",
+     "64.5% / 1.4%"
+    ],
+    [
+     "CA300",
+     "83.7% / 13.9%",
+     "65.7% / 2.3%",
+     "47.2% / 0.0%",
+     "30.2% / 0.0%"
+    ],
+    [
+     "CA500",
+     "85.8% / 11.1%",
+     "70.4% / 2.3%",
+     "63.0% / 0.2%",
+     "45.1% / 0.3%"
+    ],
+    [
+     "CX300",
+     "61.2% / 3.3%",
+     "30.2% / 0.9%",
+     "1.7% / 0.0%",
+     "0.1% / 0.0%"
+    ],
+    [
+     "CX500",
+     "88.8% / 7.4%",
+     "71.0% / 1.1%",
+     "32.8% / 0.1%",
+     "15.3% / 0.1%"
+    ],
+    [
+     "N1",
+     "85.0% / 10.6%",
+     "70.6% / 1.9%",
+     "35.3% / 0.0%",
+     "19.4% / 0.0%"
+    ],
+    [
+     "N2",
+     "87.4% / 10.1%",
+     "70.1% / 2.0%",
+     "41.6% / 0.0%",
+     "22.8% / 0.0%"
+    ],
+    [
+     "N3",
+     "86.2% / 11.8%",
+     "70.1% / 2.8%",
+     "59.6% / 0.0%",
+     "35.6% / 0.2%"
+    ],
+    [
+     "STAG",
+     "85.5% / 11.2%",
+     "71.5% / 1.9%",
+     "60.6% / 0.0%",
+     "46.7% / 0.2%"
+    ],
+    [
+     "H500",
+     "87.6% / 11.2%",
+     "72.9% / 1.9%",
+     "76.7% / 0.7%",
+     "64.9% / 0.7%"
+    ],
+    [
+     "H800",
+     "89.4% / 7.8%",
+     "74.9% / 1.5%",
+     "74.4% / 0.4%",
+     "63.0% / 0.6%"
+    ]
+   ]
+  },
+  {
+   "title": "Today's policy: each eval's pass / fail within 30 and 60 days, median sessions to pass",
+   "columns": [
+    "eval",
+    "Jan-Jun 2026",
+    "Jul-Oct 2026",
+    "2021-25"
+   ],
+   "rows": [
+    [
+     "Builder 50K eval",
+     "30 d 84.9% / 4.3%, 60 d 93.5% / 5.7%, median 8.0",
+     "30 d 79.4% / 7.9%, 60 d 87.0% / 11.3%, median 7.0",
+     "30 d 30.9% / 42.5%, 60 d 36.8% / 57.8%, median 10.0"
+    ],
+    [
+     "Builder 25K #2 eval",
+     "30 d 68.4% / 2.3%, 60 d 79.4% / 4.0%, median 10.0",
+     "30 d 61.1% / 0.3%, 60 d 72.8% / 1.5%, median 10.0",
+     "30 d 15.7% / 17.5%, 60 d 19.6% / 42.9%, median 12.0"
+    ],
+    [
+     "Rapid EOD 25K eval",
+     "30 d 21.4% / 0.1%, 60 d 69.1% / 0.2%, median 32.0",
+     "30 d 42.6% / 0.0%, 60 d 76.5% / 1.3%, median 24.0",
+     "30 d 5.1% / 21.8%, 60 d 11.3% / 60.8%, median 25.0"
+    ],
+    [
+     "Rapid EOD 25K #2 eval",
+     "30 d 8.3% / 0.1%, 60 d 52.5% / 0.2%, median 41.0",
+     "30 d 25.1% / 0.0%, 60 d 64.5% / 1.4%, median 31.0",
+     "30 d 2.0% / 21.6%, 60 d 6.1% / 62.6%, median 34.0"
+    ]
+   ]
+  },
+  {
+   "title": "Today's policy: where the money comes from (6 months)",
+   "columns": [
+    "market",
+    "cash $/mo",
+    "fees $/mo",
+    "net $/mo",
+    "net 6 mo, worst 10%",
+    "net 6 mo below $0",
+    "net, month 1",
+    "net, first 2 months",
+    "first cash (median session)",
+    "blow-ups per 6 mo",
+    "3+ blow-ups in 2 weeks",
+    "worst fleet day p5 / worst",
+    "worst single signal p5"
+   ],
+   "rows": [
+    [
+     "Jan-Jun 2026",
+     "$5,353",
+     "$50",
+     "$5,302",
+     "$13,526",
+     "0.1%",
+     "$1,083",
+     "$4,815",
+     "13.0",
+     "1.38",
+     "9.4%",
+     "-$2,351 / -$2,684",
+     "-$2,011"
+    ],
+    [
+     "Jul-Oct 2026",
+     "$3,034",
+     "$59",
+     "$2,975",
+     "$6,091",
+     "0.6%",
+     "$749",
+     "$3,210",
+     "18.0",
+     "2.43",
+     "20.8%",
+     "-$2,482 / -$2,601",
+     "-$2,598"
+    ],
+    [
+     "2021-25",
+     "$96",
+     "$203",
+     "-$108",
+     "-$1,615",
+     "84.1%",
+     "-$20",
+     "-$110",
+     "23.0",
+     "14.44",
+     "97.9%",
+     "-$2,531 / -$3,020",
+     "-$2,102"
+    ]
+   ]
+  },
+  {
+   "title": "ATLAS 25K first payout: $1,350 (your rule, kept) vs $1,600 / $2,100 (info only)",
+   "columns": [
+    "first payout at",
+    "horizon",
+    "market",
+    "first cash within 60 d",
+    "median session",
+    "median 1st payout (gross)",
+    "lost before the first payout",
+    "ATLAS slot cash",
+    "ATLAS slot worst 10%",
+    "fleet net $/mo"
+   ],
+   "rows": [
+    [
+     "$1,350 (your rule, kept)",
+     "6 mo",
+     "Jan-Jun 2026",
+     "87.7%",
+     "12.0",
+     "$707",
+     "8.7%",
+     "$3,367",
+     "$2,016",
+     "$5,302"
+    ],
+    [
+     "$1,350 (your rule, kept)",
+     "6 mo",
+     "Jul-Oct 2026",
+     "80.7%",
+     "19.0",
+     "$712",
+     "7.4%",
+     "$2,643",
+     "$1,242",
+     "$2,975"
+    ],
+    [
+     "$1,350 (your rule, kept)",
+     "6 mo",
+     "2021-25",
+     "20.8%",
+     "14.0",
+     "$749",
+     "76.2%",
+     "$212",
+     "$0",
+     "-$108"
+    ],
+    [
+     "$1,350 (your rule, kept)",
+     "12 mo",
+     "Jan-Jun 2026",
+     "88.6%",
+     "11.0",
+     "$682",
+     "7.4%",
+     "$7,220",
+     "$4,800",
+     "$6,398"
+    ],
+    [
+     "$1,350 (your rule, kept)",
+     "12 mo",
+     "Jul-Oct 2026",
+     "79.2%",
+     "19.0",
+     "$712",
+     "8.5%",
+     "$5,615",
+     "$2,976",
+     "$3,505"
+    ],
+    [
+     "$1,350 (your rule, kept)",
+     "12 mo",
+     "2021-25",
+     "22.0%",
+     "14.0",
+     "$788",
+     "76.4%",
+     "$297",
+     "$0",
+     "-$117"
+    ],
+    [
+     "$1,600 (info)",
+     "6 mo",
+     "Jan-Jun 2026",
+     "86.2%",
+     "15.0",
+     "$869",
+     "8.9%",
+     "$3,391",
+     "$2,098",
+     "$5,309"
+    ],
+    [
+     "$1,600 (info)",
+     "6 mo",
+     "Jul-Oct 2026",
+     "77.5%",
+     "21.0",
+     "$879",
+     "7.4%",
+     "$2,680",
+     "$1,337",
+     "$2,988"
+    ],
+    [
+     "$1,600 (info)",
+     "6 mo",
+     "2021-25",
+     "17.4%",
+     "16.5",
+     "$878",
+     "79.3%",
+     "$211",
+     "$0",
+     "-$108"
+    ],
+    [
+     "$1,600 (info)",
+     "12 mo",
+     "Jan-Jun 2026",
+     "86.4%",
+     "14.0",
+     "$842",
+     "7.7%",
+     "$7,266",
+     "$4,795",
+     "$6,404"
+    ],
+    [
+     "$1,600 (info)",
+     "12 mo",
+     "Jul-Oct 2026",
+     "76.0%",
+     "21.0",
+     "$882",
+     "8.5%",
+     "$5,696",
+     "$3,056",
+     "$3,519"
+    ],
+    [
+     "$1,600 (info)",
+     "12 mo",
+     "2021-25",
+     "19.5%",
+     "18.0",
+     "$875",
+     "78.3%",
+     "$296",
+     "$0",
+     "-$117"
+    ],
+    [
+     "$2,100 (info)",
+     "6 mo",
+     "Jan-Jun 2026",
+     "79.2%",
+     "20.0",
+     "$1,000",
+     "9.1%",
+     "$3,391",
+     "$2,400",
+     "$5,311"
+    ],
+    [
+     "$2,100 (info)",
+     "6 mo",
+     "Jul-Oct 2026",
+     "67.0%",
+     "28.0",
+     "$1,000",
+     "7.4%",
+     "$2,685",
+     "$1,600",
+     "$2,999"
+    ],
+    [
+     "$2,100 (info)",
+     "6 mo",
+     "2021-25",
+     "12.4%",
+     "23.0",
+     "$1,000",
+     "83.1%",
+     "$188",
+     "$0",
+     "-$112"
+    ],
+    [
+     "$2,100 (info)",
+     "12 mo",
+     "Jan-Jun 2026",
+     "80.5%",
+     "20.0",
+     "$1,000",
+     "7.7%",
+     "$7,194",
+     "$4,800",
+     "$6,401"
+    ],
+    [
+     "$2,100 (info)",
+     "12 mo",
+     "Jul-Oct 2026",
+     "69.0%",
+     "28.0",
+     "$1,000",
+     "8.5%",
+     "$5,724",
+     "$3,200",
+     "$3,541"
+    ],
+    [
+     "$2,100 (info)",
+     "12 mo",
+     "2021-25",
+     "12.6%",
+     "22.0",
+     "$1,000",
+     "83.9%",
+     "$254",
+     "$0",
+     "-$121"
+    ]
+   ]
+  },
+  {
+   "title": "STRESS: ATLAS trades like 2021-25 from tomorrow, LIT like Jul-Oct 2026 (6 months, 1,000 paths)",
+   "columns": [
+    "policy",
+    "net $/mo",
+    "net 6 mo, worst 10%",
+    "blow-ups per 6 mo",
+    "blow-up in 60 d",
+    "50K pass / fail 60 d",
+    "25K #2 pass / fail",
+    "Rapid pass / fail",
+    "Rapid #2 pass / fail",
+    "ATLAS 25K lost before 1st payout",
+    "Jan-Jun / Jul-Oct 2026 $/mo"
+   ],
+   "rows": [
+    [
+     "P0 today",
+     "$775",
+     "-$843",
+     "7.94",
+     "87.7%",
+     "73.2 / 25.8%",
+     "48.9 / 4.0%",
+     "28.5 / 32.8%",
+     "18.2 / 35.0%",
+     "77.9%",
+     "$5,302 / $2,975"
+    ],
+    [
+     "CA300 ATLAS fleet cap $300",
+     "$1,138",
+     "$880",
+     "3.71",
+     "51.6%",
+     "78.2 / 20.3%",
+     "62.4 / 2.0%",
+     "29.6 / 6.3%",
+     "15.2 / 6.8%",
+     "60.9%",
+     "$2,212 / $1,514"
+    ],
+    [
+     "CA500 ATLAS fleet cap $500",
+     "$965",
+     "-$162",
+     "5.93",
+     "73.8%",
+     "74.9 / 23.4%",
+     "54.7 / 3.5%",
+     "28.0 / 22.1%",
+     "16.5 / 23.1%",
+     "72.3%",
+     "$3,072 / $1,784"
+    ],
+    [
+     "CX500 every-signal cap $500",
+     "$409",
+     "-$693",
+     "5.84",
+     "70.7%",
+     "73.2 / 22.3%",
+     "47.2 / 3.2%",
+     "8.5 / 26.4%",
+     "2.8 / 26.5%",
+     "74.2%",
+     "$2,237 / $1,063"
+    ],
+    [
+     "N1 ATLAS on 1 account",
+     "$1,510",
+     "$982",
+     "3.1",
+     "78.9%",
+     "84.5 / 11.0%",
+     "70.3 / 1.8%",
+     "35.1 / 0.0%",
+     "20.0 / 0.0%",
+     "78.1%",
+     "$2,236 / $1,957"
+    ],
+    [
+     "N2 ATLAS on 2 accounts",
+     "$1,227",
+     "-$317",
+     "4.14",
+     "80.4%",
+     "80.1 / 16.5%",
+     "70.5 / 2.1%",
+     "35.1 / 1.0%",
+     "19.8 / 1.2%",
+     "78.0%",
+     "$2,874 / $2,261"
+    ],
+    [
+     "STAG ATLAS staggered",
+     "$1,110",
+     "$451",
+     "5.09",
+     "84.2%",
+     "78.9 / 19.4%",
+     "60.7 / 3.3%",
+     "32.8 / 7.9%",
+     "19.2 / 8.4%",
+     "77.9%",
+     "$3,659 / $2,544"
+    ],
+    [
+     "H800 half size evals < $800 room",
+     "$769",
+     "-$659",
+     "6.7",
+     "85.6%",
+     "74.3 / 22.1%",
+     "52.3 / 2.6%",
+     "29.2 / 16.9%",
+     "18.5 / 17.5%",
+     "77.9%",
+     "$5,165 / $2,965"
+    ],
+    [
+     "AF ATLAS only on funded accounts",
+     "$951",
+     "-$380",
+     "5.38",
+     "84.1%",
+     "85.3 / 10.5%",
+     "70.6 / 1.9%",
+     "35.2 / 0.0%",
+     "19.5 / 0.0%",
+     "78.1%",
+     "$3,606 / $2,454"
+    ],
+    [
+     "A0 ATLAS off (reference)",
+     "$1,490",
+     "$1,537",
+     "0.99",
+     "17.2%",
+     "85.3 / 10.5%",
+     "70.6 / 1.9%",
+     "35.2 / 0.0%",
+     "19.5 / 0.0%",
+     "0.0%",
+     "$1,598 / $1,490"
+    ]
+   ]
+  },
+  {
+   "title": "Early-warning line on ATLAS (size-free R per trade; $ at today's ~$300 ATLAS 25K trade)",
+   "columns": [
+    "line",
+    "how it was set",
+    "$ on the ATLAS 25K",
+    "false alarm in 6 mo, Jul-Oct-like",
+    "false alarm, Jan-Jun-like",
+    "alarm in 6 mo, 2021-25-like",
+    "median wait to the alarm, 2021-25"
+   ],
+   "rows": [
+    [
+     "last 20 ATLAS trades sum < -1.42R",
+     "pre-registered: 5th percentile of all 20/40-trade sums on H1",
+     "-$426",
+     "48.9%",
+     "57.6%",
+     "100.0%",
+     "20.0 trades / 24.0 sessions"
+    ],
+    [
+     "last 40 ATLAS trades sum < 6.64R",
+     "pre-registered: 5th percentile of all 20/40-trade sums on H1",
+     "$1,992",
+     "34.7%",
+     "31.7%",
+     "100.0%",
+     "40.0 trades / 44.0 sessions"
+    ],
+    [
+     "last 20 ATLAS trades sum < -9.44R",
+     "post-hoc (labelled): calibrated on H1 so at most 10% of 6-month H1 paths ever alarm",
+     "-$2,832",
+     "2.9%",
+     "8.5%",
+     "97.4%",
+     "31.0 trades / 34.0 sessions"
+    ],
+    [
+     "last 40 ATLAS trades sum < -1.58R",
+     "post-hoc (labelled): calibrated on H1 so at most 10% of 6-month H1 paths ever alarm",
+     "-$474",
+     "8.2%",
+     "9.7%",
+     "99.2%",
+     "40.0 trades / 45.0 sessions"
+    ]
+   ]
+  },
+  {
+   "title": "Post-hoc candidate: today's fleet until the line fires, then ATLAS on 1 account (net $/mo)",
+   "columns": [
+    "rule",
+    "Jan-Jun-like",
+    "Jul-Oct-like",
+    "2021-25-like",
+    "STRESS",
+    "STRESS blow-ups per 6 mo",
+    "fires by mistake, Jul-Oct-like"
+   ],
+   "rows": [
+    [
+     "W20 (20-trade line)",
+     "$5,233 (today $5,302)",
+     "$2,966 (today $2,975)",
+     "-$57 (today -$108)",
+     "$1,068 (today $775)",
+     "4.96 (today 7.94)",
+     "2.7%"
+    ],
+    [
+     "W40 (40-trade line)",
+     "$5,213 (today $5,302)",
+     "$2,951 (today $2,975)",
+     "-$61 (today -$108)",
+     "$1,044 (today $775)",
+     "5.22 (today 7.94)",
+     "7.8%"
+    ]
+   ]
+  },
+  {
+   "title": "Month 1 (Dec 10 - Jan 8): cash minus fees with the holiday calendar, today's policy",
+   "columns": [
+    "market",
+    "no calendar (21 sessions)",
+    "CME calendar (20 sessions)",
+    "calendar + 2021-25 holiday weeks",
+    "6-mo net $/mo: none / cal / weak",
+    "blow-up in 60 d: none / cal / weak"
+   ],
+   "rows": [
+    [
+     "Jan-Jun 2026",
+     "$1,083 (71.4% get a payout)",
+     "$971 (69.3%)",
+     "$28 (21.3%)",
+     "$5,302 / $5,221 / $3,939",
+     "24.9 / 25.1 / 70.8%"
+    ],
+    [
+     "Jul-Oct 2026",
+     "$749 (57.9% get a payout)",
+     "$674 (55.1%)",
+     "-$47 (8.7%)",
+     "$2,975 / $2,938 / $2,239",
+     "37.3 / 37.5 / 75.2%"
+    ],
+    [
+     "2021-25",
+     "-$20 (16.4% get a payout)",
+     "-$19 (15.6%)",
+     "-$106 (8.9%)",
+     "-$108 / -$112 / -$141",
+     "95.3 / 95.6 / 97.1%"
+    ]
+   ]
+  },
+  {
+   "title": "Early-warning line, out of sample: ATLAS Oct 17 - Dec 3 (research twin) + Dec 9 live",
+   "columns": [
+    "line",
+    "window trades",
+    "window result",
+    "lowest sum in window",
+    "fired? twin / + live",
+    "outcome",
+    "$ impact of the switch",
+    "ATLAS on 1 account all window"
+   ],
+   "rows": [
+    [
+     "last 40 trades < -1.58R",
+     "22 + 2 live",
+     "PF 3.16, +25.9R",
+     "+9.46R (11.0R above)",
+     "no / no",
+     "correct quiet",
+     "$0",
+     "-$4,868"
+    ],
+    [
+     "last 20 trades < -9.44R",
+     "22 + 2 live",
+     "PF 3.16, +25.9R",
+     "+7.58R (17.0R above)",
+     "no / no",
+     "correct quiet",
+     "$0",
+     "-$4,868"
+    ]
+   ]
+  },
+  {
+   "title": "What changed: round 1 (estimated floors) vs round 2 (the PC's real numbers), same paths",
+   "columns": [
+    "number",
+    "round 1 (estimates)",
+    "round 2 (PC feed)",
+    "change"
+   ],
+   "rows": [
+    [
+     "today's fleet net $/mo, Jul-Oct 2026",
+     "$2,978",
+     "$2,975",
+     "-$3"
+    ],
+    [
+     "today's fleet net $/mo, Jan-Jun 2026",
+     "$5,310",
+     "$5,302",
+     "-$8"
+    ],
+    [
+     "today's fleet net $/mo, 2021-25",
+     "-$109",
+     "-$108",
+     "$1"
+    ],
+    [
+     "blow-up in 60 d, Jul-Oct 2026",
+     "37.6%",
+     "37.3%",
+     "-0.3 pts"
+    ],
+    [
+     "blow-up in 60 d, Jan-Jun 2026",
+     "23.8%",
+     "24.9%",
+     "+1.1 pts"
+    ],
+    [
+     "blow-up in 60 d, 2021-25",
+     "95.5%",
+     "95.3%",
+     "-0.2 pts"
+    ],
+    [
+     "Builder 50K eval pass / fail 60 d, Jul-Oct",
+     "86.9 / 11.4%",
+     "87.0 / 11.3%",
+     "+0.1 / -0.1 pts"
+    ],
+    [
+     "Builder 25K #2 eval pass / fail 60 d, Jul-Oct",
+     "73.2 / 1.7%",
+     "72.8 / 1.5%",
+     "-0.4 / -0.2 pts"
+    ],
+    [
+     "Rapid EOD 25K eval pass / fail 60 d, Jul-Oct",
+     "76.3 / 1.1%",
+     "76.5 / 1.3%",
+     "+0.2 / +0.2 pts"
+    ],
+    [
+     "Rapid EOD 25K #2 eval pass / fail 60 d, Jul-Oct",
+     "64.3 / 1.2%",
+     "64.5 / 1.4%",
+     "+0.2 / +0.2 pts"
+    ],
+    [
+     "Builder 25K #2 eval pass / fail 60 d, Jan-Jun",
+     "83.0 / 2.6%",
+     "79.4 / 4.0%",
+     "-3.6 / +1.4 pts"
+    ],
+    [
+     "ATLAS 25K first payout, median session (Jul-Oct)",
+     "19.0",
+     "19.0",
+     "+0"
+    ],
+    [
+     "worst fleet day p5, Jul-Oct",
+     "-$2,482",
+     "-$2,482",
+     "$0"
+    ],
+    [
+     "fleet policies passing the rules",
+     "0 of 10",
+     "0 of 10",
+     "same"
+    ],
+    [
+     "STRESS today's fleet net $/mo",
+     "$782",
+     "$775",
+     "-$7"
+    ],
+    [
+     "STRESS ATLAS on 1 account net $/mo",
+     "$1,519",
+     "$1,510",
+     "-$9"
+    ],
+    [
+     "W40 switch, STRESS net $/mo",
+     "$1,053",
+     "$1,044",
+     "-$9"
+    ],
+    [
+     "$1,600 vs $1,350 first payout, fleet $/mo Jul-Oct",
+     "$13",
+     "$13",
+     "$0"
+    ]
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "kind": "evidence",
+   "text": "Start state from the PC's status feed (Dec 9-10 ET): 50K eval $51,565, floor $50,079 and ATLAS 25K +$635, floor $24,883 (both from NinjaTrader); 25K #2 $25,454, floor $24,914 (room $540, was estimated $572); Rapid $25,256, floor $24,376 (room $880, est. $887); Rapid #2 $24,892, floor $24,012 (room $880, est. $892). ATLAS 25K payout cycle: best day $676 (Dec 2) over 7 days, so its first $250 at $1,350 needs $1,352 (50% best-day rule)."
+  },
+  {
+   "kind": "evidence",
+   "text": "Today's fleet on those numbers (1,000 paths x 6 months, every account on the same market days): cash after MFFU's split minus new eval fees = $2,975/mo Jul-Oct-like, $5,302/mo Jan-Jun-like, -$108/mo 2021-25-like. Round 1 (estimated floors): $2,978 / $5,310 / -$109: the real floors change little (table 'What changed')."
+  },
+  {
+   "kind": "evidence",
+   "text": "One ATLAS signal puts about $504 of the fleet at risk next month (1 in 10: $807, on 3.68 accounts); one LIT signal $457 (1 in 10: $767). Worst fleet day (1 path in 20): -$2,482."
+  },
+  {
+   "kind": "evidence",
+   "text": "Fleet caps per signal ($300 / $500, ATLAS only or every signal), ATLAS on 1 / 2 / 3 accounts, staggering: each loses $375 to $2,780 a month Jul-Oct-like. Nearest miss, half size on evals under $800 room: $5,165 / $2,965 / -$75 a month, blow-ups in 60 days 37.3 -> 33.1% Jul-Oct-like: under the 5-point bar written before the run, so NO."
+  },
+  {
+   "kind": "evidence",
+   "text": "Holidays, month 1 (Dec 10 - Jan 8, Jul-Oct-like, cash minus fees): $749 without a calendar; $674 with the bot's CME calendar (Dec 25 and Jan 1 shut, Dec 24 entries to 13:00); -$47 if the Dec 15 - Jan 5 sessions also trade like that window did in 2021-25 (ATLAS PF 0.51 there). A payout in month 1: 57.9% / 55.1% / 8.7% of paths. The truth is likely between the last two."
+  },
+  {
+   "kind": "math",
+   "text": "ATLAS first payout: your rule stays ($250 at $1,350). $1,600 would change the fleet by $7 / $13 a month (Jan-Jun / Jul-Oct-like) and move the first cash from session 19 to 21: not worth a change. MFFU pays only 5 sim payouts (the bot stops at 4)."
+  },
+  {
+   "kind": "math",
+   "text": "Sim profit is not cash: only payouts after the 80% (Builder) / 90% (Rapid) split count, above the $1,100 / $2,100 buffers, $250 / $500 made since the last payout, the 50% best-day rule, 4 Builder payouts at most; dead accounts re-bought at your prices ($91.80 / $63 / $97.20)."
+  },
+  {
+   "kind": "evidence",
+   "text": "STRESS (ATLAS like 2021-25 from tomorrow, LIT like Jul-Oct): today's fleet $775/mo, 7.94 blow-ups per 6 months, the ATLAS 25K lost before its first payout 77.9%. ATLAS on 1 account: $1,510/mo, 3.1 blow-ups; only on funded: $951/mo; off: $1,490/mo. In a Jul-Oct-like market those switches cost $1,018 (1 account) to $1,485 (off) a month."
+  },
+  {
+   "kind": "math",
+   "text": "Early warning: the last 40 ATLAS trades summing below -1.58R (about -$474 on the ATLAS 25K) fires in 99.2% of 2021-25-like half-years (median ~45 sessions) and by mistake in 8.2% of Jul-Oct-like ones. Set after seeing Jan-Jun (post-hoc); the pre-registered 5th-percentile line misfires in 48.9%."
+  },
+  {
+   "kind": "hypothesis",
+   "text": "Post-hoc switch 'ATLAS to 1 account when the 40-trade line fires': $1,044/mo in the stress vs $775 today; $2,951 vs $2,975 Jul-Oct-like (it rarely fires there). A candidate, not a rule: it needs a pre-registered re-test."
+  },
+  {
+   "kind": "evidence",
+   "text": "Out of sample (pre-registered, addendum B3): ATLAS Oct 17 - Dec 3 re-made by its own research code = 22 trades, +25.9R, PF 3.16 (a good market). The 40-trade line never fired: lowest sum +9.5R, 11.0R (~$3,312 on the ATLAS 25K) above the line; with the Dec 9 live losses last value +30.7R. Outcome: correct quiet; $ impact of the switch $0. ATLAS on 1 account for the whole window would have cost about $4,868 at today's sizes."
+  },
+  {
+   "kind": "evidence",
+   "text": "Twin vs live: every live ATLAS fill the cloud can see before Dec 4 has the same signal in the twin (11-06 EMA live -1.06R vs twin -1.00R; 11-17 EMA live +6.84R vs twin +6.74R; 11-18 MACD live -1.15R vs twin -1.00R; 12-02 MACD live +$676 vs twin +7.53R). Overlap check Jul 1 - Oct 16: twin 50 trades vs the sim's 46, 45 matched, +25.5R vs +24.1R. Dec 9's two losses (-1.02R each) are after the bars end (Dec 3)."
+  },
+  {
+   "kind": "hypothesis",
+   "text": "In a 2021-25-like market ATLAS on 1 account loses -$23/mo vs -$108 today: a cap is worth having as a switch for a bad market (the warning line), not as a permanent rule. Untested beyond this window."
+  },
+  {
+   "kind": "unverified",
+   "text": "The 25K #2 / Rapid peaks come from the PC's day-by-day P&L (last 8 traded days); for the 50K that record reads $34 above NinjaTrader's own peak, so these floors can be off by a few tens of $. A 6th account (Rapid EOD 50K, $50,000, no trades yet) shows on the PC and is not in this simulation. Dec 24 trades still open at 13:10 are booked at 0 points (real exit unknown)."
+  }
+ ],
+ "next": [
+  "Put the 40-trade ATLAS line on the PC's health post (observe only: one line a day with the current sum, no action), and re-test the 'ATLAS to 1 account when it fires' switch pre-registered on Dec 2026 - Feb 2027 trades.",
+  "Shadow the AEGIS reservation check on the PC in observe-only mode (log ALLOW/REDUCE/BLOCK per order, change nothing) for 2 weeks.",
+  "Add the Rapid EOD 50K (#6) to the fleet model once it trades, and read real floors for every account from NinjaTrader instead of the day-by-day P&L."
+ ],
+ "files": [
+  "research/aegis/fleet/FLEET.md",
+  "research/aegis/fleet/PREREG.md",
+  "research/aegis/fleet/tables.md",
+  "research/aegis/fleet/results_pc.json",
+  "research/aegis/fleet/results_stress_pc.json",
+  "research/aegis/fleet/results_warn_pc.json",
+  "research/aegis/fleet/results_hol_pc.json",
+  "research/aegis/fleet/ew_oos.json",
+  "research/aegis/fleet/fleet_sim.py",
+  "research/aegis/fleet/ew_oos.py",
+  "research/aegis/fleet/aegis_reserve.py",
+  "tests/test_aegis_reserve.py"
+ ]
+}

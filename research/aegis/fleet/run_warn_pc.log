@@ -1,0 +1,9 @@
+W20  H2     net $2966/mo p10 $5768 blow42 37.3% blow/6mo 2.42 alarm {'pct': 2.7, 'med_session': 82.0} [30s]
+W20  H1     net $5233/mo p10 $12877 blow42 24.8% blow/6mo 1.36 alarm {'pct': 7.4, 'med_session': 86.0} [36s]
+W20  REF    net $-57/mo p10 $-1163 blow42 95.2% blow/6mo 10.4 alarm {'pct': 97.0, 'med_session': 34.0} [40s]
+W40  H2     net $2951/mo p10 $5683 blow42 37.3% blow/6mo 2.42 alarm {'pct': 7.8, 'med_session': 92.0} [74s]
+W20  STRESS net $1068/mo p10 $-329 blow42 87.2% blow/6mo 4.96 alarm {'pct': 97.5, 'med_session': 37.0} [75s]
+W40  H1     net $5213/mo p10 $12714 blow42 24.9% blow/6mo 1.36 alarm {'pct': 9.0, 'med_session': 81.0} [79s]
+W40  STRESS net $1044/mo p10 $-380 blow42 87.7% blow/6mo 5.22 alarm {'pct': 98.7, 'med_session': 46.0} [98s]
+W40  REF    net $-61/mo p10 $-1192 blow42 95.3% blow/6mo 10.79 alarm {'pct': 99.2, 'med_session': 45.0} [98s]
+ALLDONE

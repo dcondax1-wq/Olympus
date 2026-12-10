@@ -1,0 +1,120 @@
+P0     STRESS net $782/mo cash $898 fees $115.9 p10 $-819 blow42 87.9% blow/6mo 7.94 | Z50 73.2/25.8 Z25 53.9/5.0 R1 28.4/32.1 R2 18.1/34.1 | A25 lost<1st 78.0% [45s]
+CA300  STRESS net $1132/mo cash $1192 fees $59.2 p10 $809 blow42 51.1% blow/6mo 3.73 | Z50 78.0/20.2 Z25 62.8/2.6 R1 29.9/6.8 R2 14.9/7.1 | A25 lost<1st 61.4% [46s]
+CA500  STRESS net $959/mo cash $1047 fees $88.3 p10 $-160 blow42 73.5% blow/6mo 5.88 | Z50 74.8/23.4 Z25 57.3/3.5 R1 27.4/22.1 R2 16.3/23.4 | A25 lost<1st 72.7% [46s]
+CX500  STRESS net $413/mo cash $497 fees $83.6 p10 $-698 blow42 71.1% blow/6mo 5.81 | Z50 72.8/22.9 Z25 49.4/2.5 R1 7.8/25.6 R2 2.6/25.6 | A25 lost<1st 72.9% [47s]
+N1     STRESS net $1519/mo cash $1566 fees $46.6 p10 $995 blow42 78.9% blow/6mo 3.11 | Z50 84.7/11.1 Z25 72.4/1.8 R1 34.5/0.0 R2 20.2/0.0 | A25 lost<1st 78.2% [63s]
+N2     STRESS net $1232/mo cash $1290 fees $58.4 p10 $-291 blow42 79.8% blow/6mo 4.13 | Z50 80.5/15.8 Z25 72.2/1.9 R1 35.3/0.7 R2 20.1/1.6 | A25 lost<1st 78.1% [64s]
+H800   STRESS net $776/mo cash $873 fees $96.3 p10 $-722 blow42 86.0% blow/6mo 6.71 | Z50 74.3/22.2 Z25 52.8/4.0 R1 29.1/16.8 R2 18.7/17.6 | A25 lost<1st 78.0% [65s]
+STAG   STRESS net $1116/mo cash $1190 fees $74.0 p10 $387 blow42 84.2% blow/6mo 5.06 | Z50 78.9/19.4 Z25 61.5/3.8 R1 32.8/7.9 R2 19.2/8.4 | A25 lost<1st 78.0% [65s]
+AF     H2     net $2463/mo cash $2512 fees $48.8 p10 $4674 blow42 30.9% blow/6mo 1.78 | Z50 85.3/10.5 Z25 72.7/1.8 R1 35.2/0.0 R2 19.5/0.0 | A25 lost<1st 7.3% [80s]
+A0     STRESS net $1498/mo cash $1522 fees $23.8 p10 $1537 blow42 17.2% blow/6mo 0.99 | Z50 85.3/10.5 Z25 72.7/1.8 R1 35.2/0.0 R2 19.5/0.0 | A25 lost<1st 0.0% [82s]
+AF     STRESS net $958/mo cash $1033 fees $75.6 p10 $-373 blow42 84.3% blow/6mo 5.39 | Z50 85.3/10.5 Z25 72.7/1.8 R1 35.2/0.0 R2 19.5/0.0 | A25 lost<1st 78.2% [82s]
+AF     H1     net $3611/mo cash $3655 fees $44.7 p10 $9279 blow42 24.3% blow/6mo 1.09 | Z50 87.2/8.9 Z25 79.1/1.9 R1 22.2/0.0 R2 10.9/0.0 | A25 lost<1st 8.7% [86s]
+A0     H2     net $1498/mo cash $1522 fees $23.8 p10 $1537 blow42 17.2% blow/6mo 0.99 | Z50 85.3/10.5 Z25 72.7/1.8 R1 35.2/0.0 R2 19.5/0.0 | A25 lost<1st 0.0% [98s]
+A0     H1     net $1600/mo cash $1618 fees $18.5 p10 $2160 blow42 15.4% blow/6mo 0.68 | Z50 87.2/8.9 Z25 79.1/1.9 R1 22.2/0.0 R2 10.9/0.0 | A25 lost<1st 0.0% [108s]
+AF     REF    net $1/mo cash $93 fees $92.7 p10 $-785 blow42 89.6% blow/6mo 7.18 | Z50 40.8/35.1 Z25 23.2/24.2 R1 2.7/1.0 R2 0.8/1.1 | A25 lost<1st 76.2% [109s]
+A0     REF    net $-16/mo cash $43 fees $59.2 p10 $-596 blow42 48.0% blow/6mo 4.26 | Z50 40.8/35.1 Z25 23.2/24.2 R1 2.7/1.0 R2 0.8/1.1 | A25 lost<1st 0.0% [110s]
+{
+ "N20": {
+  "N": 20,
+  "threshold_R": -1.42,
+  "how": "pre-registered: 5th percentile of all 20/40-trade sums on H1",
+  "jul_oct_2026": {
+   "alarm_6mo_pct": 48.9,
+   "median_trades": 42.0,
+   "median_sessions": 70.0
+  },
+  "y2021_25": {
+   "alarm_6mo_pct": 100.0,
+   "median_trades": 20.0,
+   "median_sessions": 24.0
+  },
+  "jan_jun_2026": {
+   "alarm_6mo_pct": 57.6,
+   "median_trades": 49.0,
+   "median_sessions": 60.0
+  }
+ },
+ "N20_fa10": {
+  "N": 20,
+  "threshold_R": -9.44,
+  "how": "post-hoc (labelled): calibrated on H1 so at most 10% of 6-month H1 paths ever alarm",
+  "jul_oct_2026": {
+   "alarm_6mo_pct": 2.9,
+   "median_trades": 51.0,
+   "median_sessions": 82.0
+  },
+  "y2021_25": {
+   "alarm_6mo_pct": 97.4,
+   "median_trades": 31.0,
+   "median_sessions": 34.0
+  },
+  "jan_jun_2026": {
+   "alarm_6mo_pct": 8.5,
+   "median_trades": 63.0,
+   "median_sessions": 78.0
+  }
+ },
+ "N40": {
+  "N": 40,
+  "threshold_R": 6.64,
+  "how": "pre-registered: 5th percentile of all 20/40-trade sums on H1",
+  "jul_oct_2026": {
+   "alarm_6mo_pct": 34.7,
+   "median_trades": 50.0,
+   "median_sessions": 82.0
+  },
+  "y2021_25": {
+   "alarm_6mo_pct": 100.0,
+   "median_trades": 40.0,
+   "median_sessions": 44.0
+  },
+  "jan_jun_2026": {
+   "alarm_6mo_pct": 31.7,
+   "median_trades": 63.0,
+   "median_sessions": 78.0
+  }
+ },
+ "N40_fa10": {
+  "N": 40,
+  "threshold_R": -1.58,
+  "how": "post-hoc (labelled): calibrated on H1 so at most 10% of 6-month H1 paths ever alarm",
+  "jul_oct_2026": {
+   "alarm_6mo_pct": 8.2,
+   "median_trades": 56.5,
+   "median_sessions": 90.5
+  },
+  "y2021_25": {
+   "alarm_6mo_pct": 99.2,
+   "median_trades": 40.0,
+   "median_sessions": 45.0
+  },
+  "jan_jun_2026": {
+   "alarm_6mo_pct": 9.7,
+   "median_trades": 66.0,
+   "median_sessions": 78.0
+  }
+ },
+ "per_trade": {
+  "H1": {
+   "n": 104,
+   "mean_R": 0.757,
+   "pf": 2.38
+  },
+  "H2": {
+   "n": 46,
+   "mean_R": 0.523,
+   "pf": 2.17
+  },
+  "REF": {
+   "n": 994,
+   "mean_R": -0.138,
+   "pf": 0.82
+  }
+ },
+ "trades_per_week": {
+  "H1": 4.06,
+  "H2": 2.95,
+  "REF": 4.61
+ }
+}

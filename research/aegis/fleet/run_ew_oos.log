@@ -1,0 +1,110 @@
+EMA 647 trades 3 s
+MD 395 trades 4 s
+SR 378 trades 11 s
+{
+ "overlap": {
+  "span": "2026-07-01 - 2026-10-16",
+  "sim_n": 46,
+  "twin_n": 50,
+  "matched": 45,
+  "sim_sum_R": 24.05,
+  "twin_sum_R": 25.51,
+  "matched_mean_abs_diff_R": 0.148
+ },
+ "in_sample_2026": {
+  "n": 150,
+  "sum_R": 102.75,
+  "mean_R": 0.685,
+  "pf": 2.32,
+  "win_pct": 36.7
+ },
+ "oos": {
+  "n": 22,
+  "sum_R": 25.9,
+  "mean_R": 1.177,
+  "pf": 3.16,
+  "win_pct": 45.5
+ },
+ "oos_by_member": {
+  "EMA": {
+   "n": 10,
+   "sum_R": 14.79,
+   "mean_R": 1.479,
+   "pf": 4.7,
+   "win_pct": 60.0
+  },
+  "MACD": {
+   "n": 8,
+   "sum_R": 9.24,
+   "mean_R": 1.155,
+   "pf": 2.54,
+   "win_pct": 25.0
+  },
+  "S/R": {
+   "n": 4,
+   "sum_R": 1.87,
+   "mean_R": 0.468,
+   "pf": 1.94,
+   "win_pct": 50.0
+  }
+ },
+ "world": "good",
+ "lines": {
+  "W40": {
+   "N": 40,
+   "threshold_R": -1.58,
+   "T1": {
+    "windows": 22,
+    "min_sum_R": 9.46,
+    "last_sum_R": 34.09,
+    "fired": false,
+    "fired_at_trade": null,
+    "gap_to_line_R": 11.04,
+    "outcome": "correct quiet",
+    "r_after_alarm": 0.0,
+    "n_after_alarm": 0
+   },
+   "T2": {
+    "windows": 24,
+    "min_sum_R": 9.46,
+    "last_sum_R": 30.66,
+    "fired": false,
+    "fired_at_trade": null,
+    "gap_to_line_R": 11.04,
+    "outcome": "correct quiet"
+   }
+  },
+  "W20": {
+   "N": 20,
+   "threshold_R": -9.44,
+   "T1": {
+    "windows": 22,
+    "min_sum_R": 7.58,
+    "last_sum_R": 21.29,
+    "fired": false,
+    "fired_at_trade": null,
+    "gap_to_line_R": 17.02,
+    "outcome": "correct quiet",
+    "r_after_alarm": 0.0,
+    "n_after_alarm": 0
+   },
+   "T2": {
+    "windows": 24,
+    "min_sum_R": 7.58,
+    "last_sum_R": 20.25,
+    "fired": false,
+    "fired_at_trade": null,
+    "gap_to_line_R": 17.02,
+    "outcome": "correct quiet"
+   }
+  }
+ }
+}
+live vs twin:
+  2026-11-06 04:00 EMA -1 -1.06 -> {'et': '2026-11-06 04:00', 'member': 'EMA', 'r': -1.0, 'exit': 'STOP'}
+  2026-11-17 08:20 EMA -1 6.84 -> {'et': '2026-11-17 08:20', 'member': 'EMA', 'r': 6.74, 'exit': 'TARGET'}
+  2026-11-18 04:50 MD -1 -1.15 -> {'et': '2026-11-18 04:50', 'member': 'MACD', 'r': -1.0, 'exit': 'stop'}
+  2026-12-02 02:30 None 1 None -> {'et': '2026-12-02 02:30', 'member': 'MACD', 'r': 7.53, 'exit': 'target'}
+  2026-12-09 03:05 EMA -1 -1.02 -> None
+  2026-12-09 09:30 MD -1 -1.016 -> None
+wrote /tmp/claude-0/-home-user/1c5df1a3-c52b-5e3b-a05e-7ae8d672b70d/scratchpad/wt/aegis-fleet/research/aegis/fleet/ew_oos.json 18 s

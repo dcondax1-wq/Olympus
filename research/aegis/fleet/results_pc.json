@@ -1,0 +1,5141 @@
+{
+ "n": 1000,
+ "start": "pc",
+ "generated": "2026-12-10T04:57:44Z",
+ "rows": {
+  "P0|fp250|h126": {
+   "REF": {
+    "n": 1000,
+    "cash_mo": 96,
+    "fees_mo": 203.4,
+    "net_mo": -108,
+    "net_total": -645,
+    "net_p10": -1615,
+    "net_p50": -1074,
+    "p_net_below_0": 84.1,
+    "net_2mo": -110,
+    "net_m1": -20,
+    "net_m1_p10": -349,
+    "m1_sessions": 21,
+    "cash_m1_any": 16.4,
+    "worst_day_p5": -2531,
+    "worst_day_min": -3020,
+    "worst_sig_p5": -2102,
+    "blow_mean": 14.44,
+    "blow_42": 95.3,
+    "blow3_10": 97.9,
+    "atlas_taken_pct": 96.6,
+    "first_cash_med": 23.0,
+    "no_cash_42": 76.5,
+    "evals": {
+     "Z50": {
+      "pass21": 30.9,
+      "pass42": 36.8,
+      "fail21": 42.5,
+      "fail42": 57.8,
+      "pass_6mo": 37.9,
+      "med_pass": 10.0
+     },
+     "Z25": {
+      "pass21": 15.7,
+      "pass42": 19.6,
+      "fail21": 17.5,
+      "fail42": 42.9,
+      "pass_6mo": 21.1,
+      "med_pass": 12.0
+     },
+     "R1": {
+      "pass21": 5.1,
+      "pass42": 11.3,
+      "fail21": 21.8,
+      "fail42": 60.8,
+      "pass_6mo": 13.8,
+      "med_pass": 25.0
+     },
+     "R2": {
+      "pass21": 2.0,
+      "pass42": 6.1,
+      "fail21": 21.6,
+      "fail42": 62.6,
+      "pass_6mo": 8.4,
+      "med_pass": 34.0
+     }
+    },
+    "a25": {
+     "first21": 16.1,
+     "first42": 20.8,
+     "first_med": 14.0,
+     "first_amt_med": 748.58,
+     "lost_before_first": 76.2,
+     "slot_cash": 212,
+     "slot_cash_p10": 0
+    },
+    "slot_cash": {
+     "Z50": 224,
+     "A25": 212,
+     "Z25": 61,
+     "R1": 41,
+     "R2": 36
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 502,
+      "p90": 818,
+      "max": 1570,
+      "accts": 3.05
+     },
+     "LIT_all": {
+      "mean": 530,
+      "p90": 906,
+      "max": 2576,
+      "accts": 3.11
+     },
+     "ATLAS_m1": {
+      "mean": 375,
+      "p90": 671,
+      "max": 2117,
+      "accts": 3.79
+     },
+     "ATLAS_all": {
+      "mean": 333,
+      "p90": 599,
+      "max": 2421,
+      "accts": 3.25
+     }
+    }
+   },
+   "H1": {
+    "n": 1000,
+    "cash_mo": 5353,
+    "fees_mo": 50.2,
+    "net_mo": 5302,
+    "net_total": 31814,
+    "net_p10": 13526,
+    "net_p50": 31343,
+    "p_net_below_0": 0.1,
+    "net_2mo": 4815,
+    "net_m1": 1083,
+    "net_m1_p10": 0,
+    "m1_sessions": 21,
+    "cash_m1_any": 71.4,
+    "worst_day_p5": -2351,
+    "worst_day_min": -2684,
+    "worst_sig_p5": -2011,
+    "blow_mean": 1.38,
+    "blow_42": 24.9,
+    "blow3_10": 9.4,
+    "atlas_taken_pct": 97.4,
+    "first_cash_med": 13.0,
+    "no_cash_42": 5.6,
+    "evals": {
+     "Z50": {
+      "pass21": 84.9,
+      "pass42": 93.5,
+      "fail21": 4.3,
+      "fail42": 5.7,
+      "pass_6mo": 94.1,
+      "med_pass": 8.0
+     },
+     "Z25": {
+      "pass21": 68.4,
+      "pass42": 79.4,
+      "fail21": 2.3,
+      "fail42": 4.0,
+      "pass_6mo": 88.4,
+      "med_pass": 10.0
+     },
+     "R1": {
+      "pass21": 21.4,
+      "pass42": 69.1,
+      "fail21": 0.1,
+      "fail42": 0.2,
+      "pass_6mo": 97.4,
+      "med_pass": 32.0
+     },
+     "R2": {
+      "pass21": 8.3,
+      "pass42": 52.5,
+      "fail21": 0.1,
+      "fail42": 0.2,
+      "pass_6mo": 96.1,
+      "med_pass": 41.0
+     }
+    },
+    "a25": {
+     "first21": 69.0,
+     "first42": 87.7,
+     "first_med": 12.0,
+     "first_amt_med": 706.92,
+     "lost_before_first": 8.7,
+     "slot_cash": 3367,
+     "slot_cash_p10": 2016
+    },
+    "slot_cash": {
+     "Z50": 7162,
+     "A25": 3367,
+     "Z25": 3390,
+     "R1": 9725,
+     "R2": 8472
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 393,
+      "p90": 626,
+      "max": 1260,
+      "accts": 2.5
+     },
+     "LIT_all": {
+      "mean": 586,
+      "p90": 939,
+      "max": 1982,
+      "accts": 3.46
+     },
+     "ATLAS_m1": {
+      "mean": 435,
+      "p90": 728,
+      "max": 2067,
+      "accts": 3.56
+     },
+     "ATLAS_all": {
+      "mean": 637,
+      "p90": 1012,
+      "max": 2112,
+      "accts": 4.06
+     }
+    }
+   },
+   "H2": {
+    "n": 1000,
+    "cash_mo": 3034,
+    "fees_mo": 59.1,
+    "net_mo": 2975,
+    "net_total": 17849,
+    "net_p10": 6091,
+    "net_p50": 16668,
+    "p_net_below_0": 0.6,
+    "net_2mo": 3210,
+    "net_m1": 749,
+    "net_m1_p10": -63,
+    "m1_sessions": 21,
+    "cash_m1_any": 57.9,
+    "worst_day_p5": -2482,
+    "worst_day_min": -2601,
+    "worst_sig_p5": -2598,
+    "blow_mean": 2.43,
+    "blow_42": 37.3,
+    "blow3_10": 20.8,
+    "atlas_taken_pct": 99.3,
+    "first_cash_med": 18.0,
+    "no_cash_42": 11.9,
+    "evals": {
+     "Z50": {
+      "pass21": 79.4,
+      "pass42": 87.0,
+      "fail21": 7.9,
+      "fail42": 11.3,
+      "pass_6mo": 88.3,
+      "med_pass": 7.0
+     },
+     "Z25": {
+      "pass21": 61.1,
+      "pass42": 72.8,
+      "fail21": 0.3,
+      "fail42": 1.5,
+      "pass_6mo": 81.9,
+      "med_pass": 10.0
+     },
+     "R1": {
+      "pass21": 42.6,
+      "pass42": 76.5,
+      "fail21": 0.0,
+      "fail42": 1.3,
+      "pass_6mo": 95.2,
+      "med_pass": 24.0
+     },
+     "R2": {
+      "pass21": 25.1,
+      "pass42": 64.5,
+      "fail21": 0.0,
+      "fail42": 1.4,
+      "pass_6mo": 93.6,
+      "med_pass": 31.0
+     }
+    },
+    "a25": {
+     "first21": 53.4,
+     "first42": 80.7,
+     "first_med": 19.0,
+     "first_amt_med": 711.94,
+     "lost_before_first": 7.4,
+     "slot_cash": 2643,
+     "slot_cash_p10": 1242
+    },
+    "slot_cash": {
+     "Z50": 5994,
+     "A25": 2643,
+     "Z25": 2561,
+     "R1": 3676,
+     "R2": 3331
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 457,
+      "p90": 767,
+      "max": 2112,
+      "accts": 2.6
+     },
+     "LIT_all": {
+      "mean": 619,
+      "p90": 1022,
+      "max": 2534,
+      "accts": 3.25
+     },
+     "ATLAS_m1": {
+      "mean": 504,
+      "p90": 807,
+      "max": 2395,
+      "accts": 3.68
+     },
+     "ATLAS_all": {
+      "mean": 664,
+      "p90": 1055,
+      "max": 2395,
+      "accts": 4.02
+     }
+    }
+   }
+  },
+  "CA300|fp250|h126": {
+   "H1": {
+    "n": 1000,
+    "cash_mo": 2233,
+    "fees_mo": 21.7,
+    "net_mo": 2212,
+    "net_total": 13270,
+    "net_p10": 4654,
+    "net_p50": 12169,
+    "p_net_below_0": 0.1,
+    "net_2mo": 2048,
+    "net_m1": 539,
+    "net_m1_p10": 0,
+    "m1_sessions": 21,
+    "cash_m1_any": 51.2,
+    "worst_day_p5": -1208,
+    "worst_day_min": -1643,
+    "worst_sig_p5": -1205,
+    "blow_mean": 0.76,
+    "blow_42": 17.8,
+    "blow3_10": 2.0,
+    "atlas_taken_pct": 63.9,
+    "first_cash_med": 21.0,
+    "no_cash_42": 16.4,
+    "evals": {
+     "Z50": {
+      "pass21": 78.2,
+      "pass42": 89.1,
+      "fail21": 5.9,
+      "fail42": 7.9,
+      "pass_6mo": 91.4,
+      "med_pass": 9.0
+     },
+     "Z25": {
+      "pass21": 68.2,
+      "pass42": 83.9,
+      "fail21": 1.3,
+      "fail42": 2.3,
+      "pass_6mo": 91.8,
+      "med_pass": 11.0
+     },
+     "R1": {
+      "pass21": 8.2,
+      "pass42": 34.2,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 91.7,
+      "med_pass": 53.0
+     },
+     "R2": {
+      "pass21": 2.8,
+      "pass42": 18.9,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 85.6,
+      "med_pass": 66.0
+     }
+    },
+    "a25": {
+     "first21": 42.2,
+     "first42": 62.7,
+     "first_med": 21.0,
+     "first_amt_med": 578.4,
+     "lost_before_first": 3.7,
+     "slot_cash": 931,
+     "slot_cash_p10": 0
+    },
+    "slot_cash": {
+     "Z50": 4920,
+     "A25": 931,
+     "Z25": 2084,
+     "R1": 3233,
+     "R2": 2232
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 394,
+      "p90": 625,
+      "max": 1260,
+      "accts": 2.51
+     },
+     "LIT_all": {
+      "mean": 521,
+      "p90": 818,
+      "max": 1744,
+      "accts": 3.01
+     },
+     "ATLAS_m1": {
+      "mean": 168,
+      "p90": 274,
+      "max": 300,
+      "accts": 2.16
+     },
+     "ATLAS_all": {
+      "mean": 158,
+      "p90": 250,
+      "max": 300,
+      "accts": 2.03
+     }
+    }
+   },
+   "H2": {
+    "n": 1000,
+    "cash_mo": 1544,
+    "fees_mo": 30.6,
+    "net_mo": 1514,
+    "net_total": 9082,
+    "net_p10": 1193,
+    "net_p50": 8254,
+    "p_net_below_0": 5.0,
+    "net_2mo": 1096,
+    "net_m1": 174,
+    "net_m1_p10": -6,
+    "m1_sessions": 21,
+    "cash_m1_any": 11.9,
+    "worst_day_p5": -2127,
+    "worst_day_min": -2552,
+    "worst_sig_p5": -2127,
+    "blow_mean": 1.61,
+    "blow_42": 26.7,
+    "blow3_10": 8.3,
+    "atlas_taken_pct": 47.9,
+    "first_cash_med": 42.0,
+    "no_cash_42": 51.7,
+    "evals": {
+     "Z50": {
+      "pass21": 74.3,
+      "pass42": 83.7,
+      "fail21": 8.1,
+      "fail42": 13.9,
+      "pass_6mo": 84.9,
+      "med_pass": 7.0
+     },
+     "Z25": {
+      "pass21": 52.4,
+      "pass42": 65.7,
+      "fail21": 0.3,
+      "fail42": 2.3,
+      "pass_6mo": 77.6,
+      "med_pass": 14.0
+     },
+     "R1": {
+      "pass21": 12.6,
+      "pass42": 47.2,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 95.9,
+      "med_pass": 43.0
+     },
+     "R2": {
+      "pass21": 4.7,
+      "pass42": 30.2,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 91.7,
+      "med_pass": 53.0
+     }
+    },
+    "a25": {
+     "first21": 1.6,
+     "first42": 5.8,
+     "first_med": 52.0,
+     "first_amt_med": 968.58,
+     "lost_before_first": 8.9,
+     "slot_cash": 143,
+     "slot_cash_p10": 0
+    },
+    "slot_cash": {
+     "Z50": 4160,
+     "A25": 143,
+     "Z25": 1543,
+     "R1": 1872,
+     "R2": 1547
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 451,
+      "p90": 751,
+      "max": 1971,
+      "accts": 2.57
+     },
+     "LIT_all": {
+      "mean": 584,
+      "p90": 953,
+      "max": 2534,
+      "accts": 3.1
+     },
+     "ATLAS_m1": {
+      "mean": 175,
+      "p90": 263,
+      "max": 299,
+      "accts": 2.14
+     },
+     "ATLAS_all": {
+      "mean": 169,
+      "p90": 258,
+      "max": 299,
+      "accts": 2.06
+     }
+    }
+   },
+   "REF": {
+    "n": 1000,
+    "cash_mo": 64,
+    "fees_mo": 129.7,
+    "net_mo": -65,
+    "net_total": -392,
+    "net_p10": -1192,
+    "net_p50": -659,
+    "p_net_below_0": 81.8,
+    "net_2mo": -51,
+    "net_m1": -2,
+    "net_m1_p10": -155,
+    "m1_sessions": 21,
+    "cash_m1_any": 10.3,
+    "worst_day_p5": -1749,
+    "worst_day_min": -2610,
+    "worst_sig_p5": -1591,
+    "blow_mean": 9.37,
+    "blow_42": 77.9,
+    "blow3_10": 81.6,
+    "atlas_taken_pct": 85.0,
+    "first_cash_med": 36.0,
+    "no_cash_42": 79.9,
+    "evals": {
+     "Z50": {
+      "pass21": 29.3,
+      "pass42": 35.6,
+      "fail21": 33.4,
+      "fail42": 53.1,
+      "pass_6mo": 37.9,
+      "med_pass": 11.0
+     },
+     "Z25": {
+      "pass21": 15.0,
+      "pass42": 19.2,
+      "fail21": 11.9,
+      "fail42": 35.6,
+      "pass_6mo": 21.5,
+      "med_pass": 16.0
+     },
+     "R1": {
+      "pass21": 0.6,
+      "pass42": 3.8,
+      "fail21": 3.9,
+      "fail42": 21.9,
+      "pass_6mo": 9.8,
+      "med_pass": 51.0
+     },
+     "R2": {
+      "pass21": 0.1,
+      "pass42": 1.6,
+      "fail21": 3.9,
+      "fail42": 22.3,
+      "pass_6mo": 5.5,
+      "med_pass": 59.0
+     }
+    },
+    "a25": {
+     "first21": 9.7,
+     "first42": 17.5,
+     "first_med": 28.0,
+     "first_amt_med": 477.8,
+     "lost_before_first": 67.7,
+     "slot_cash": 148,
+     "slot_cash_p10": 0
+    },
+    "slot_cash": {
+     "Z50": 170,
+     "A25": 148,
+     "Z25": 38,
+     "R1": 21,
+     "R2": 11
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 504,
+      "p90": 799,
+      "max": 1570,
+      "accts": 3.09
+     },
+     "LIT_all": {
+      "mean": 540,
+      "p90": 907,
+      "max": 2420,
+      "accts": 3.16
+     },
+     "ATLAS_m1": {
+      "mean": 186,
+      "p90": 272,
+      "max": 300,
+      "accts": 2.86
+     },
+     "ATLAS_all": {
+      "mean": 185,
+      "p90": 270,
+      "max": 300,
+      "accts": 2.62
+     }
+    }
+   }
+  },
+  "CA500|fp250|h126": {
+   "H1": {
+    "n": 1000,
+    "cash_mo": 3103,
+    "fees_mo": 30.5,
+    "net_mo": 3072,
+    "net_total": 18433,
+    "net_p10": 7503,
+    "net_p50": 17809,
+    "p_net_below_0": 0.0,
+    "net_2mo": 3055,
+    "net_m1": 843,
+    "net_m1_p10": 0,
+    "m1_sessions": 21,
+    "cash_m1_any": 64.0,
+    "worst_day_p5": -1493,
+    "worst_day_min": -2058,
+    "worst_sig_p5": -1255,
+    "blow_mean": 1.03,
+    "blow_42": 23.3,
+    "blow3_10": 4.1,
+    "atlas_taken_pct": 87.9,
+    "first_cash_med": 16.0,
+    "no_cash_42": 10.4,
+    "evals": {
+     "Z50": {
+      "pass21": 81.2,
+      "pass42": 90.5,
+      "fail21": 5.9,
+      "fail42": 7.7,
+      "pass_6mo": 91.8,
+      "med_pass": 8.0
+     },
+     "Z25": {
+      "pass21": 63.5,
+      "pass42": 77.3,
+      "fail21": 2.4,
+      "fail42": 4.3,
+      "pass_6mo": 87.1,
+      "med_pass": 11.0
+     },
+     "R1": {
+      "pass21": 9.7,
+      "pass42": 40.8,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 93.3,
+      "med_pass": 47.0
+     },
+     "R2": {
+      "pass21": 3.9,
+      "pass42": 23.1,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 86.8,
+      "med_pass": 61.0
+     }
+    },
+    "a25": {
+     "first21": 60.3,
+     "first42": 79.8,
+     "first_med": 15.0,
+     "first_amt_med": 741.62,
+     "lost_before_first": 9.4,
+     "slot_cash": 1872,
+     "slot_cash_p10": 434
+    },
+    "slot_cash": {
+     "Z50": 5621,
+     "A25": 1872,
+     "Z25": 2379,
+     "R1": 4910,
+     "R2": 3834
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 386,
+      "p90": 625,
+      "max": 1260,
+      "accts": 2.46
+     },
+     "LIT_all": {
+      "mean": 528,
+      "p90": 848,
+      "max": 1938,
+      "accts": 3.07
+     },
+     "ATLAS_m1": {
+      "mean": 278,
+      "p90": 443,
+      "max": 499,
+      "accts": 2.85
+     },
+     "ATLAS_all": {
+      "mean": 284,
+      "p90": 439,
+      "max": 499,
+      "accts": 2.66
+     }
+    }
+   },
+   "H2": {
+    "n": 1000,
+    "cash_mo": 1818,
+    "fees_mo": 34.7,
+    "net_mo": 1784,
+    "net_total": 10701,
+    "net_p10": 3029,
+    "net_p50": 9913,
+    "p_net_below_0": 1.1,
+    "net_2mo": 1596,
+    "net_m1": 377,
+    "net_m1_p10": 0,
+    "m1_sessions": 21,
+    "cash_m1_any": 37.2,
+    "worst_day_p5": -2127,
+    "worst_day_min": -2552,
+    "worst_sig_p5": -2127,
+    "blow_mean": 1.74,
+    "blow_42": 27.9,
+    "blow3_10": 11.5,
+    "atlas_taken_pct": 78.1,
+    "first_cash_med": 27.0,
+    "no_cash_42": 26.6,
+    "evals": {
+     "Z50": {
+      "pass21": 76.3,
+      "pass42": 85.8,
+      "fail21": 7.5,
+      "fail42": 11.1,
+      "pass_6mo": 87.6,
+      "med_pass": 7.0
+     },
+     "Z25": {
+      "pass21": 58.4,
+      "pass42": 70.4,
+      "fail21": 0.5,
+      "fail42": 2.3,
+      "pass_6mo": 80.1,
+      "med_pass": 11.0
+     },
+     "R1": {
+      "pass21": 19.9,
+      "pass42": 63.0,
+      "fail21": 0.0,
+      "fail42": 0.2,
+      "pass_6mo": 97.0,
+      "med_pass": 33.0
+     },
+     "R2": {
+      "pass21": 7.7,
+      "pass42": 45.1,
+      "fail21": 0.0,
+      "fail42": 0.3,
+      "pass_6mo": 95.0,
+      "med_pass": 44.0
+     }
+    },
+    "a25": {
+     "first21": 26.7,
+     "first42": 48.8,
+     "first_med": 31.0,
+     "first_amt_med": 864.05,
+     "lost_before_first": 6.9,
+     "slot_cash": 875,
+     "slot_cash_p10": 0
+    },
+    "slot_cash": {
+     "Z50": 4393,
+     "A25": 875,
+     "Z25": 1825,
+     "R1": 2052,
+     "R2": 1764
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 451,
+      "p90": 767,
+      "max": 1971,
+      "accts": 2.56
+     },
+     "LIT_all": {
+      "mean": 585,
+      "p90": 953,
+      "max": 2534,
+      "accts": 3.1
+     },
+     "ATLAS_m1": {
+      "mean": 298,
+      "p90": 448,
+      "max": 497,
+      "accts": 2.8
+     },
+     "ATLAS_all": {
+      "mean": 292,
+      "p90": 440,
+      "max": 497,
+      "accts": 2.63
+     }
+    }
+   },
+   "REF": {
+    "n": 1000,
+    "cash_mo": 81,
+    "fees_mo": 176.5,
+    "net_mo": -95,
+    "net_total": -571,
+    "net_p10": -1478,
+    "net_p50": -945,
+    "p_net_below_0": 82.2,
+    "net_2mo": -104,
+    "net_m1": -14,
+    "net_m1_p10": -286,
+    "m1_sessions": 21,
+    "cash_m1_any": 13.0,
+    "worst_day_p5": -2015,
+    "worst_day_min": -2782,
+    "worst_sig_p5": -1673,
+    "blow_mean": 12.6,
+    "blow_42": 87.9,
+    "blow3_10": 94.7,
+    "atlas_taken_pct": 94.9,
+    "first_cash_med": 26.0,
+    "no_cash_42": 79.2,
+    "evals": {
+     "Z50": {
+      "pass21": 30.2,
+      "pass42": 35.9,
+      "fail21": 40.4,
+      "fail42": 56.4,
+      "pass_6mo": 37.7,
+      "med_pass": 10.0
+     },
+     "Z25": {
+      "pass21": 15.7,
+      "pass42": 21.5,
+      "fail21": 14.0,
+      "fail42": 38.4,
+      "pass_6mo": 23.4,
+      "med_pass": 14.0
+     },
+     "R1": {
+      "pass21": 2.1,
+      "pass42": 6.0,
+      "fail21": 12.9,
+      "fail42": 47.7,
+      "pass_6mo": 10.0,
+      "med_pass": 33.0
+     },
+     "R2": {
+      "pass21": 0.3,
+      "pass42": 2.0,
+      "fail21": 12.7,
+      "fail42": 47.9,
+      "pass_6mo": 4.9,
+      "med_pass": 48.0
+     }
+    },
+    "a25": {
+     "first21": 12.3,
+     "first42": 18.1,
+     "first_med": 19.0,
+     "first_amt_med": 653.32,
+     "lost_before_first": 76.4,
+     "slot_cash": 187,
+     "slot_cash_p10": 0
+    },
+    "slot_cash": {
+     "Z50": 218,
+     "A25": 187,
+     "Z25": 53,
+     "R1": 19,
+     "R2": 12
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 506,
+      "p90": 809,
+      "max": 1617,
+      "accts": 3.08
+     },
+     "LIT_all": {
+      "mean": 539,
+      "p90": 915,
+      "max": 2420,
+      "accts": 3.16
+     },
+     "ATLAS_m1": {
+      "mean": 288,
+      "p90": 428,
+      "max": 500,
+      "accts": 3.48
+     },
+     "ATLAS_all": {
+      "mean": 273,
+      "p90": 431,
+      "max": 500,
+      "accts": 3.1
+     }
+    }
+   }
+  },
+  "CX300|fp250|h126": {
+   "H1": {
+    "n": 1000,
+    "cash_mo": 1111,
+    "fees_mo": 11.9,
+    "net_mo": 1099,
+    "net_total": 6594,
+    "net_p10": 2440,
+    "net_p50": 6958,
+    "p_net_below_0": 1.0,
+    "net_2mo": 960,
+    "net_m1": 240,
+    "net_m1_p10": 0,
+    "m1_sessions": 21,
+    "cash_m1_any": 40.1,
+    "worst_day_p5": -642,
+    "worst_day_min": -799,
+    "worst_sig_p5": -367,
+    "blow_mean": 0.26,
+    "blow_42": 6.4,
+    "blow3_10": 0.2,
+    "atlas_taken_pct": 66.7,
+    "first_cash_med": 27.0,
+    "no_cash_42": 26.8,
+    "evals": {
+     "Z50": {
+      "pass21": 58.1,
+      "pass42": 88.4,
+      "fail21": 0.9,
+      "fail42": 2.2,
+      "pass_6mo": 97.0,
+      "med_pass": 18.0
+     },
+     "Z25": {
+      "pass21": 58.5,
+      "pass42": 84.1,
+      "fail21": 0.3,
+      "fail42": 0.5,
+      "pass_6mo": 95.0,
+      "med_pass": 17.0
+     },
+     "R1": {
+      "pass21": 0.2,
+      "pass42": 1.9,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 27.7,
+      "med_pass": 93.0
+     },
+     "R2": {
+      "pass21": 0.0,
+      "pass42": 0.0,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 9.0,
+      "med_pass": 100.0
+     }
+    },
+    "a25": {
+     "first21": 37.9,
+     "first42": 61.3,
+     "first_med": 25.0,
+     "first_amt_med": 563.01,
+     "lost_before_first": 8.3,
+     "slot_cash": 1114,
+     "slot_cash_p10": 0
+    },
+    "slot_cash": {
+     "Z50": 3903,
+     "A25": 1114,
+     "Z25": 1393,
+     "R1": 239,
+     "R2": 17
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 186,
+      "p90": 267,
+      "max": 300,
+      "accts": 1.71
+     },
+     "LIT_all": {
+      "mean": 178,
+      "p90": 264,
+      "max": 300,
+      "accts": 1.5
+     },
+     "ATLAS_m1": {
+      "mean": 180,
+      "p90": 280,
+      "max": 300,
+      "accts": 2.48
+     },
+     "ATLAS_all": {
+      "mean": 174,
+      "p90": 271,
+      "max": 300,
+      "accts": 2.34
+     }
+    }
+   },
+   "H2": {
+    "n": 1000,
+    "cash_mo": 202,
+    "fees_mo": 6.9,
+    "net_mo": 195,
+    "net_total": 1172,
+    "net_p10": -63,
+    "net_p50": 614,
+    "p_net_below_0": 20.1,
+    "net_2mo": 45,
+    "net_m1": 5,
+    "net_m1_p10": 0,
+    "m1_sessions": 21,
+    "cash_m1_any": 1.1,
+    "worst_day_p5": -610,
+    "worst_day_min": -642,
+    "worst_sig_p5": -415,
+    "blow_mean": 0.58,
+    "blow_42": 5.4,
+    "blow3_10": 0.1,
+    "atlas_taken_pct": 48.3,
+    "first_cash_med": 75.0,
+    "no_cash_42": 92.0,
+    "evals": {
+     "Z50": {
+      "pass21": 20.6,
+      "pass42": 61.2,
+      "fail21": 0.6,
+      "fail42": 3.3,
+      "pass_6mo": 93.7,
+      "med_pass": 33.0
+     },
+     "Z25": {
+      "pass21": 10.4,
+      "pass42": 30.2,
+      "fail21": 0.0,
+      "fail42": 0.9,
+      "pass_6mo": 60.4,
+      "med_pass": 42.5
+     },
+     "R1": {
+      "pass21": 0.0,
+      "pass42": 1.7,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 41.3,
+      "med_pass": 93.0
+     },
+     "R2": {
+      "pass21": 0.0,
+      "pass42": 0.1,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 19.1,
+      "med_pass": 97.0
+     }
+    },
+    "a25": {
+     "first21": 1.1,
+     "first42": 3.9,
+     "first_med": 62.0,
+     "first_amt_med": 1000.0,
+     "lost_before_first": 26.3,
+     "slot_cash": 115,
+     "slot_cash_p10": 0
+    },
+    "slot_cash": {
+     "Z50": 1049,
+     "A25": 115,
+     "Z25": 36,
+     "R1": 11,
+     "R2": 3
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 173,
+      "p90": 257,
+      "max": 300,
+      "accts": 1.52
+     },
+     "LIT_all": {
+      "mean": 173,
+      "p90": 257,
+      "max": 300,
+      "accts": 1.41
+     },
+     "ATLAS_m1": {
+      "mean": 195,
+      "p90": 290,
+      "max": 299,
+      "accts": 2.72
+     },
+     "ATLAS_all": {
+      "mean": 179,
+      "p90": 263,
+      "max": 299,
+      "accts": 2.27
+     }
+    }
+   },
+   "REF": {
+    "n": 1000,
+    "cash_mo": 26,
+    "fees_mo": 71.6,
+    "net_mo": -46,
+    "net_total": -274,
+    "net_p10": -727,
+    "net_p50": -355,
+    "p_net_below_0": 80.4,
+    "net_2mo": -2,
+    "net_m1": 25,
+    "net_m1_p10": -92,
+    "m1_sessions": 21,
+    "cash_m1_any": 8.6,
+    "worst_day_p5": -902,
+    "worst_day_min": -1005,
+    "worst_sig_p5": -473,
+    "blow_mean": 5.09,
+    "blow_42": 53.2,
+    "blow3_10": 47.1,
+    "atlas_taken_pct": 85.3,
+    "first_cash_med": 33.0,
+    "no_cash_42": 84.0,
+    "evals": {
+     "Z50": {
+      "pass21": 3.4,
+      "pass42": 11.1,
+      "fail21": 13.1,
+      "fail42": 40.1,
+      "pass_6mo": 23.0,
+      "med_pass": 43.0
+     },
+     "Z25": {
+      "pass21": 3.4,
+      "pass42": 7.5,
+      "fail21": 1.6,
+      "fail42": 8.0,
+      "pass_6mo": 15.3,
+      "med_pass": 46.0
+     },
+     "R1": {
+      "pass21": 0.0,
+      "pass42": 0.7,
+      "fail21": 0.7,
+      "fail42": 6.6,
+      "pass_6mo": 2.5,
+      "med_pass": 63.0
+     },
+     "R2": {
+      "pass21": 0.0,
+      "pass42": 0.2,
+      "fail21": 0.7,
+      "fail42": 6.5,
+      "pass_6mo": 0.7,
+      "med_pass": 105.0
+     }
+    },
+    "a25": {
+     "first21": 8.6,
+     "first42": 16.0,
+     "first_med": 31.0,
+     "first_amt_med": 464.70000000000005,
+     "lost_before_first": 64.4,
+     "slot_cash": 132,
+     "slot_cash_p10": 0
+    },
+    "slot_cash": {
+     "Z50": 15,
+     "A25": 132,
+     "Z25": 9,
+     "R1": 0,
+     "R2": 0
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 174,
+      "p90": 255,
+      "max": 300,
+      "accts": 1.69
+     },
+     "LIT_all": {
+      "mean": 178,
+      "p90": 258,
+      "max": 300,
+      "accts": 1.65
+     },
+     "ATLAS_m1": {
+      "mean": 187,
+      "p90": 276,
+      "max": 300,
+      "accts": 3.03
+     },
+     "ATLAS_all": {
+      "mean": 188,
+      "p90": 272,
+      "max": 300,
+      "accts": 2.62
+     }
+    }
+   }
+  },
+  "CX500|fp250|h126": {
+   "H1": {
+    "n": 1000,
+    "cash_mo": 2261,
+    "fees_mo": 24.5,
+    "net_mo": 2237,
+    "net_total": 13420,
+    "net_p10": 6202,
+    "net_p50": 12377,
+    "p_net_below_0": 0.1,
+    "net_2mo": 2599,
+    "net_m1": 737,
+    "net_m1_p10": 0,
+    "m1_sessions": 21,
+    "cash_m1_any": 62.2,
+    "worst_day_p5": -1214,
+    "worst_day_min": -1430,
+    "worst_sig_p5": -622,
+    "blow_mean": 0.63,
+    "blow_42": 21.0,
+    "blow3_10": 1.4,
+    "atlas_taken_pct": 88.3,
+    "first_cash_med": 17.0,
+    "no_cash_42": 12.6,
+    "evals": {
+     "Z50": {
+      "pass21": 79.2,
+      "pass42": 91.4,
+      "fail21": 4.8,
+      "fail42": 6.5,
+      "pass_6mo": 93.1,
+      "med_pass": 9.0
+     },
+     "Z25": {
+      "pass21": 61.4,
+      "pass42": 76.3,
+      "fail21": 1.2,
+      "fail42": 3.0,
+      "pass_6mo": 88.1,
+      "med_pass": 13.0
+     },
+     "R1": {
+      "pass21": 2.4,
+      "pass42": 18.5,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 76.8,
+      "med_pass": 64.0
+     },
+     "R2": {
+      "pass21": 0.4,
+      "pass42": 6.7,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 62.0,
+      "med_pass": 79.5
+     }
+    },
+    "a25": {
+     "first21": 58.8,
+     "first42": 79.3,
+     "first_med": 15.0,
+     "first_amt_med": 745.9100000000001,
+     "lost_before_first": 10.6,
+     "slot_cash": 1959,
+     "slot_cash_p10": 571
+    },
+    "slot_cash": {
+     "Z50": 5280,
+     "A25": 1959,
+     "Z25": 2113,
+     "R1": 2724,
+     "R2": 1491
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 317,
+      "p90": 448,
+      "max": 499,
+      "accts": 2.12
+     },
+     "LIT_all": {
+      "mean": 318,
+      "p90": 452,
+      "max": 499,
+      "accts": 2.19
+     },
+     "ATLAS_m1": {
+      "mean": 275,
+      "p90": 432,
+      "max": 499,
+      "accts": 2.9
+     },
+     "ATLAS_all": {
+      "mean": 285,
+      "p90": 444,
+      "max": 500,
+      "accts": 2.78
+     }
+    }
+   },
+   "H2": {
+    "n": 1000,
+    "cash_mo": 1078,
+    "fees_mo": 15.2,
+    "net_mo": 1063,
+    "net_total": 6377,
+    "net_p10": 1860,
+    "net_p50": 6592,
+    "p_net_below_0": 1.9,
+    "net_2mo": 993,
+    "net_m1": 212,
+    "net_m1_p10": 0,
+    "m1_sessions": 21,
+    "cash_m1_any": 30.0,
+    "worst_day_p5": -1092,
+    "worst_day_min": -1155,
+    "worst_sig_p5": -702,
+    "blow_mean": 0.59,
+    "blow_42": 12.8,
+    "blow3_10": 1.4,
+    "atlas_taken_pct": 78.4,
+    "first_cash_med": 31.0,
+    "no_cash_42": 32.9,
+    "evals": {
+     "Z50": {
+      "pass21": 70.6,
+      "pass42": 88.8,
+      "fail21": 4.0,
+      "fail42": 7.4,
+      "pass_6mo": 91.1,
+      "med_pass": 12.0
+     },
+     "Z25": {
+      "pass21": 54.3,
+      "pass42": 71.0,
+      "fail21": 0.0,
+      "fail42": 1.1,
+      "pass_6mo": 82.3,
+      "med_pass": 14.0
+     },
+     "R1": {
+      "pass21": 6.8,
+      "pass42": 32.8,
+      "fail21": 0.0,
+      "fail42": 0.1,
+      "pass_6mo": 89.9,
+      "med_pass": 54.0
+     },
+     "R2": {
+      "pass21": 1.7,
+      "pass42": 15.3,
+      "fail21": 0.0,
+      "fail42": 0.1,
+      "pass_6mo": 78.8,
+      "med_pass": 67.0
+     }
+    },
+    "a25": {
+     "first21": 26.7,
+     "first42": 49.4,
+     "first_med": 34.0,
+     "first_amt_med": 896.62,
+     "lost_before_first": 4.8,
+     "slot_cash": 968,
+     "slot_cash_p10": 0
+    },
+    "slot_cash": {
+     "Z50": 3548,
+     "A25": 968,
+     "Z25": 1320,
+     "R1": 390,
+     "R2": 242
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 314,
+      "p90": 452,
+      "max": 499,
+      "accts": 2.04
+     },
+     "LIT_all": {
+      "mean": 311,
+      "p90": 460,
+      "max": 499,
+      "accts": 2.13
+     },
+     "ATLAS_m1": {
+      "mean": 296,
+      "p90": 448,
+      "max": 497,
+      "accts": 2.88
+     },
+     "ATLAS_all": {
+      "mean": 295,
+      "p90": 442,
+      "max": 497,
+      "accts": 2.71
+     }
+    }
+   },
+   "REF": {
+    "n": 1000,
+    "cash_mo": 52,
+    "fees_mo": 142.5,
+    "net_mo": -90,
+    "net_total": -543,
+    "net_p10": -1260,
+    "net_p50": -772,
+    "p_net_below_0": 85.0,
+    "net_2mo": -85,
+    "net_m1": -1,
+    "net_m1_p10": -218,
+    "m1_sessions": 21,
+    "cash_m1_any": 12.7,
+    "worst_day_p5": -1508,
+    "worst_day_min": -1755,
+    "worst_sig_p5": -772,
+    "blow_mean": 10.05,
+    "blow_42": 83.3,
+    "blow3_10": 87.3,
+    "atlas_taken_pct": 95.7,
+    "first_cash_med": 24.0,
+    "no_cash_42": 80.6,
+    "evals": {
+     "Z50": {
+      "pass21": 18.4,
+      "pass42": 28.8,
+      "fail21": 34.6,
+      "fail42": 55.7,
+      "pass_6mo": 32.5,
+      "med_pass": 19.0
+     },
+     "Z25": {
+      "pass21": 10.6,
+      "pass42": 17.4,
+      "fail21": 6.9,
+      "fail42": 23.1,
+      "pass_6mo": 20.5,
+      "med_pass": 20.0
+     },
+     "R1": {
+      "pass21": 1.3,
+      "pass42": 3.7,
+      "fail21": 9.1,
+      "fail42": 40.2,
+      "pass_6mo": 7.7,
+      "med_pass": 43.0
+     },
+     "R2": {
+      "pass21": 0.2,
+      "pass42": 1.4,
+      "fail21": 9.1,
+      "fail42": 40.6,
+      "pass_6mo": 4.1,
+      "med_pass": 55.0
+     }
+    },
+    "a25": {
+     "first21": 12.3,
+     "first42": 18.4,
+     "first_med": 20.5,
+     "first_amt_med": 710.11,
+     "lost_before_first": 75.6,
+     "slot_cash": 183,
+     "slot_cash_p10": 0
+    },
+    "slot_cash": {
+     "Z50": 95,
+     "A25": 183,
+     "Z25": 19,
+     "R1": 11,
+     "R2": 5
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 329,
+      "p90": 454,
+      "max": 500,
+      "accts": 2.36
+     },
+     "LIT_all": {
+      "mean": 324,
+      "p90": 449,
+      "max": 500,
+      "accts": 2.31
+     },
+     "ATLAS_m1": {
+      "mean": 291,
+      "p90": 427,
+      "max": 500,
+      "accts": 3.57
+     },
+     "ATLAS_all": {
+      "mean": 275,
+      "p90": 430,
+      "max": 500,
+      "accts": 3.1
+     }
+    }
+   }
+  },
+  "N1|fp250|h126": {
+   "H1": {
+    "n": 1000,
+    "cash_mo": 2268,
+    "fees_mo": 31.6,
+    "net_mo": 2236,
+    "net_total": 13419,
+    "net_p10": 5369,
+    "net_p50": 11873,
+    "p_net_below_0": 0.0,
+    "net_2mo": 2435,
+    "net_m1": 730,
+    "net_m1_p10": 0,
+    "m1_sessions": 21,
+    "cash_m1_any": 72.3,
+    "worst_day_p5": -1617,
+    "worst_day_min": -1949,
+    "worst_sig_p5": -1331,
+    "blow_mean": 0.93,
+    "blow_42": 23.6,
+    "blow3_10": 2.0,
+    "atlas_taken_pct": 97.7,
+    "first_cash_med": 13.0,
+    "no_cash_42": 4.3,
+    "evals": {
+     "Z50": {
+      "pass21": 75.9,
+      "pass42": 87.0,
+      "fail21": 5.2,
+      "fail42": 8.4,
+      "pass_6mo": 90.1,
+      "med_pass": 7.0
+     },
+     "Z25": {
+      "pass21": 59.5,
+      "pass42": 77.8,
+      "fail21": 1.0,
+      "fail42": 2.1,
+      "pass_6mo": 90.6,
+      "med_pass": 14.0
+     },
+     "R1": {
+      "pass21": 6.0,
+      "pass42": 22.5,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 82.0,
+      "med_pass": 65.0
+     },
+     "R2": {
+      "pass21": 2.2,
+      "pass42": 11.1,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 69.8,
+      "med_pass": 77.0
+     }
+    },
+    "a25": {
+     "first21": 69.0,
+     "first42": 87.7,
+     "first_med": 12.0,
+     "first_amt_med": 706.92,
+     "lost_before_first": 8.7,
+     "slot_cash": 3306,
+     "slot_cash_p10": 2005
+    },
+    "slot_cash": {
+     "Z50": 4935,
+     "A25": 3306,
+     "Z25": 2023,
+     "R1": 2007,
+     "R2": 1338
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 405,
+      "p90": 629,
+      "max": 1385,
+      "accts": 2.53
+     },
+     "LIT_all": {
+      "mean": 541,
+      "p90": 881,
+      "max": 2035,
+      "accts": 3.18
+     },
+     "ATLAS_m1": {
+      "mean": 119,
+      "p90": 162,
+      "max": 827,
+      "accts": 1.0
+     },
+     "ATLAS_all": {
+      "mean": 139,
+      "p90": 240,
+      "max": 896,
+      "accts": 1.0
+     }
+    }
+   },
+   "H2": {
+    "n": 1000,
+    "cash_mo": 1989,
+    "fees_mo": 32.6,
+    "net_mo": 1957,
+    "net_total": 11740,
+    "net_p10": 4040,
+    "net_p50": 10984,
+    "p_net_below_0": 0.1,
+    "net_2mo": 2041,
+    "net_m1": 572,
+    "net_m1_p10": 0,
+    "m1_sessions": 21,
+    "cash_m1_any": 60.3,
+    "worst_day_p5": -2411,
+    "worst_day_min": -2552,
+    "worst_sig_p5": -2411,
+    "blow_mean": 1.19,
+    "blow_42": 22.2,
+    "blow3_10": 5.4,
+    "atlas_taken_pct": 99.5,
+    "first_cash_med": 18.0,
+    "no_cash_42": 9.6,
+    "evals": {
+     "Z50": {
+      "pass21": 74.6,
+      "pass42": 85.0,
+      "fail21": 5.4,
+      "fail42": 10.6,
+      "pass_6mo": 87.8,
+      "med_pass": 6.0
+     },
+     "Z25": {
+      "pass21": 56.9,
+      "pass42": 70.6,
+      "fail21": 0.2,
+      "fail42": 1.9,
+      "pass_6mo": 82.7,
+      "med_pass": 14.0
+     },
+     "R1": {
+      "pass21": 7.2,
+      "pass42": 35.3,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 91.0,
+      "med_pass": 52.0
+     },
+     "R2": {
+      "pass21": 1.9,
+      "pass42": 19.4,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 83.2,
+      "med_pass": 63.0
+     }
+    },
+    "a25": {
+     "first21": 53.4,
+     "first42": 80.7,
+     "first_med": 19.0,
+     "first_amt_med": 711.94,
+     "lost_before_first": 7.4,
+     "slot_cash": 2627,
+     "slot_cash_p10": 1242
+    },
+    "slot_cash": {
+     "Z50": 4852,
+     "A25": 2627,
+     "Z25": 1760,
+     "R1": 1549,
+     "R2": 1146
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 458,
+      "p90": 767,
+      "max": 1830,
+      "accts": 2.59
+     },
+     "LIT_all": {
+      "mean": 606,
+      "p90": 992,
+      "max": 2534,
+      "accts": 3.21
+     },
+     "ATLAS_m1": {
+      "mean": 126,
+      "p90": 158,
+      "max": 527,
+      "accts": 1.0
+     },
+     "ATLAS_all": {
+      "mean": 152,
+      "p90": 268,
+      "max": 958,
+      "accts": 1.0
+     }
+    }
+   },
+   "REF": {
+    "n": 1000,
+    "cash_mo": 80,
+    "fees_mo": 102.6,
+    "net_mo": -23,
+    "net_total": -138,
+    "net_p10": -906,
+    "net_p50": -496,
+    "p_net_below_0": 71.5,
+    "net_2mo": 82,
+    "net_m1": 56,
+    "net_m1_p10": -155,
+    "m1_sessions": 21,
+    "cash_m1_any": 16.6,
+    "worst_day_p5": -1802,
+    "worst_day_min": -2788,
+    "worst_sig_p5": -1662,
+    "blow_mean": 7.79,
+    "blow_42": 86.1,
+    "blow3_10": 65.1,
+    "atlas_taken_pct": 97.3,
+    "first_cash_med": 25.0,
+    "no_cash_42": 75.1,
+    "evals": {
+     "Z50": {
+      "pass21": 30.7,
+      "pass42": 39.9,
+      "fail21": 13.3,
+      "fail42": 37.7,
+      "pass_6mo": 42.8,
+      "med_pass": 11.0
+     },
+     "Z25": {
+      "pass21": 13.9,
+      "pass42": 21.0,
+      "fail21": 6.8,
+      "fail42": 26.7,
+      "pass_6mo": 26.5,
+      "med_pass": 20.0
+     },
+     "R1": {
+      "pass21": 0.5,
+      "pass42": 3.0,
+      "fail21": 0.2,
+      "fail42": 2.4,
+      "pass_6mo": 14.5,
+      "med_pass": 67.0
+     },
+     "R2": {
+      "pass21": 0.0,
+      "pass42": 0.9,
+      "fail21": 0.3,
+      "fail42": 2.3,
+      "pass_6mo": 8.2,
+      "med_pass": 82.0
+     }
+    },
+    "a25": {
+     "first21": 16.1,
+     "first42": 20.8,
+     "first_med": 14.0,
+     "first_amt_med": 748.58,
+     "lost_before_first": 76.2,
+     "slot_cash": 222,
+     "slot_cash_p10": 0
+    },
+    "slot_cash": {
+     "Z50": 176,
+     "A25": 222,
+     "Z25": 56,
+     "R1": 19,
+     "R2": 5
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 551,
+      "p90": 837,
+      "max": 2027,
+      "accts": 3.35
+     },
+     "LIT_all": {
+      "mean": 567,
+      "p90": 931,
+      "max": 2681,
+      "accts": 3.49
+     },
+     "ATLAS_m1": {
+      "mean": 102,
+      "p90": 161,
+      "max": 1106,
+      "accts": 1.0
+     },
+     "ATLAS_all": {
+      "mean": 119,
+      "p90": 228,
+      "max": 1106,
+      "accts": 1.0
+     }
+    }
+   }
+  },
+  "N2|fp250|h126": {
+   "H2": {
+    "n": 1000,
+    "cash_mo": 2302,
+    "fees_mo": 41.3,
+    "net_mo": 2261,
+    "net_total": 13564,
+    "net_p10": 5177,
+    "net_p50": 12385,
+    "p_net_below_0": 0.5,
+    "net_2mo": 2515,
+    "net_m1": 685,
+    "net_m1_p10": 0,
+    "m1_sessions": 21,
+    "cash_m1_any": 58.5,
+    "worst_day_p5": -2340,
+    "worst_day_min": -2552,
+    "worst_sig_p5": -2340,
+    "blow_mean": 1.42,
+    "blow_42": 25.4,
+    "blow3_10": 8.3,
+    "atlas_taken_pct": 99.4,
+    "first_cash_med": 18.0,
+    "no_cash_42": 10.1,
+    "evals": {
+     "Z50": {
+      "pass21": 80.3,
+      "pass42": 87.4,
+      "fail21": 6.5,
+      "fail42": 10.1,
+      "pass_6mo": 88.8,
+      "med_pass": 7.0
+     },
+     "Z25": {
+      "pass21": 56.5,
+      "pass42": 70.1,
+      "fail21": 0.2,
+      "fail42": 2.0,
+      "pass_6mo": 82.6,
+      "med_pass": 14.0
+     },
+     "R1": {
+      "pass21": 12.1,
+      "pass42": 41.6,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 92.3,
+      "med_pass": 46.0
+     },
+     "R2": {
+      "pass21": 2.3,
+      "pass42": 22.8,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 84.5,
+      "med_pass": 61.0
+     }
+    },
+    "a25": {
+     "first21": 53.4,
+     "first42": 80.7,
+     "first_med": 19.0,
+     "first_amt_med": 711.94,
+     "lost_before_first": 7.4,
+     "slot_cash": 2633,
+     "slot_cash_p10": 1278
+    },
+    "slot_cash": {
+     "Z50": 5917,
+     "A25": 2633,
+     "Z25": 2012,
+     "R1": 1899,
+     "R2": 1350
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 438,
+      "p90": 751,
+      "max": 1760,
+      "accts": 2.56
+     },
+     "LIT_all": {
+      "mean": 587,
+      "p90": 986,
+      "max": 2534,
+      "accts": 3.14
+     },
+     "ATLAS_m1": {
+      "mean": 290,
+      "p90": 417,
+      "max": 1437,
+      "accts": 1.95
+     },
+     "ATLAS_all": {
+      "mean": 353,
+      "p90": 602,
+      "max": 1437,
+      "accts": 1.96
+     }
+    }
+   },
+   "H1": {
+    "n": 1000,
+    "cash_mo": 2914,
+    "fees_mo": 40.0,
+    "net_mo": 2874,
+    "net_total": 17243,
+    "net_p10": 8752,
+    "net_p50": 15659,
+    "p_net_below_0": 0.0,
+    "net_2mo": 3304,
+    "net_m1": 949,
+    "net_m1_p10": 0,
+    "m1_sessions": 21,
+    "cash_m1_any": 71.7,
+    "worst_day_p5": -1689,
+    "worst_day_min": -2159,
+    "worst_sig_p5": -1329,
+    "blow_mean": 0.95,
+    "blow_42": 22.1,
+    "blow3_10": 2.7,
+    "atlas_taken_pct": 97.6,
+    "first_cash_med": 13.0,
+    "no_cash_42": 5.1,
+    "evals": {
+     "Z50": {
+      "pass21": 84.7,
+      "pass42": 94.0,
+      "fail21": 3.4,
+      "fail42": 4.7,
+      "pass_6mo": 94.9,
+      "med_pass": 8.0
+     },
+     "Z25": {
+      "pass21": 61.3,
+      "pass42": 78.5,
+      "fail21": 0.9,
+      "fail42": 2.3,
+      "pass_6mo": 90.8,
+      "med_pass": 12.0
+     },
+     "R1": {
+      "pass21": 7.9,
+      "pass42": 30.2,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 89.9,
+      "med_pass": 59.0
+     },
+     "R2": {
+      "pass21": 2.3,
+      "pass42": 13.1,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 75.4,
+      "med_pass": 74.0
+     }
+    },
+    "a25": {
+     "first21": 69.0,
+     "first42": 87.7,
+     "first_med": 12.0,
+     "first_amt_med": 706.92,
+     "lost_before_first": 8.7,
+     "slot_cash": 3311,
+     "slot_cash_p10": 2016
+    },
+    "slot_cash": {
+     "Z50": 6804,
+     "A25": 3311,
+     "Z25": 2532,
+     "R1": 3014,
+     "R2": 1823
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 372,
+      "p90": 612,
+      "max": 1357,
+      "accts": 2.45
+     },
+     "LIT_all": {
+      "mean": 520,
+      "p90": 855,
+      "max": 1858,
+      "accts": 3.1
+     },
+     "ATLAS_m1": {
+      "mean": 262,
+      "p90": 398,
+      "max": 1267,
+      "accts": 1.91
+     },
+     "ATLAS_all": {
+      "mean": 315,
+      "p90": 532,
+      "max": 1267,
+      "accts": 1.93
+     }
+    }
+   },
+   "REF": {
+    "n": 1000,
+    "cash_mo": 83,
+    "fees_mo": 135.1,
+    "net_mo": -52,
+    "net_total": -314,
+    "net_p10": -1163,
+    "net_p50": -693,
+    "p_net_below_0": 77.9,
+    "net_2mo": 37,
+    "net_m1": 43,
+    "net_m1_p10": -155,
+    "m1_sessions": 21,
+    "cash_m1_any": 16.4,
+    "worst_day_p5": -1938,
+    "worst_day_min": -2874,
+    "worst_sig_p5": -1700,
+    "blow_mean": 9.97,
+    "blow_42": 91.0,
+    "blow3_10": 81.2,
+    "atlas_taken_pct": 97.0,
+    "first_cash_med": 23.0,
+    "no_cash_42": 76.2,
+    "evals": {
+     "Z50": {
+      "pass21": 30.1,
+      "pass42": 37.1,
+      "fail21": 25.1,
+      "fail42": 48.8,
+      "pass_6mo": 38.9,
+      "med_pass": 10.0
+     },
+     "Z25": {
+      "pass21": 14.7,
+      "pass42": 21.6,
+      "fail21": 7.3,
+      "fail42": 28.0,
+      "pass_6mo": 25.7,
+      "med_pass": 18.0
+     },
+     "R1": {
+      "pass21": 2.1,
+      "pass42": 5.7,
+      "fail21": 1.5,
+      "fail42": 11.9,
+      "pass_6mo": 14.9,
+      "med_pass": 53.0
+     },
+     "R2": {
+      "pass21": 0.1,
+      "pass42": 1.6,
+      "fail21": 1.7,
+      "fail42": 12.0,
+      "pass_6mo": 9.0,
+      "med_pass": 72.5
+     }
+    },
+    "a25": {
+     "first21": 16.1,
+     "first42": 20.8,
+     "first_med": 14.0,
+     "first_amt_med": 748.58,
+     "lost_before_first": 76.2,
+     "slot_cash": 212,
+     "slot_cash_p10": 0
+    },
+    "slot_cash": {
+     "Z50": 185,
+     "A25": 212,
+     "Z25": 63,
+     "R1": 26,
+     "R2": 11
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 500,
+      "p90": 798,
+      "max": 1817,
+      "accts": 3.25
+     },
+     "LIT_all": {
+      "mean": 533,
+      "p90": 900,
+      "max": 2681,
+      "accts": 3.29
+     },
+     "ATLAS_m1": {
+      "mean": 219,
+      "p90": 357,
+      "max": 1597,
+      "accts": 1.97
+     },
+     "ATLAS_all": {
+      "mean": 218,
+      "p90": 369,
+      "max": 1644,
+      "accts": 1.9
+     }
+    }
+   }
+  },
+  "N3|fp250|h126": {
+   "H2": {
+    "n": 1000,
+    "cash_mo": 2649,
+    "fees_mo": 48.9,
+    "net_mo": 2600,
+    "net_total": 15601,
+    "net_p10": 5892,
+    "net_p50": 14624,
+    "p_net_below_0": 0.6,
+    "net_2mo": 2877,
+    "net_m1": 752,
+    "net_m1_p10": 0,
+    "m1_sessions": 21,
+    "cash_m1_any": 58.6,
+    "worst_day_p5": -2411,
+    "worst_day_min": -2552,
+    "worst_sig_p5": -2411,
+    "blow_mean": 1.82,
+    "blow_42": 33.5,
+    "blow3_10": 11.6,
+    "atlas_taken_pct": 99.4,
+    "first_cash_med": 18.0,
+    "no_cash_42": 11.3,
+    "evals": {
+     "Z50": {
+      "pass21": 79.4,
+      "pass42": 86.2,
+      "fail21": 7.9,
+      "fail42": 11.8,
+      "pass_6mo": 87.2,
+      "med_pass": 7.0
+     },
+     "Z25": {
+      "pass21": 59.4,
+      "pass42": 70.1,
+      "fail21": 0.7,
+      "fail42": 2.8,
+      "pass_6mo": 80.6,
+      "med_pass": 10.0
+     },
+     "R1": {
+      "pass21": 26.3,
+      "pass42": 59.6,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 94.9,
+      "med_pass": 32.0
+     },
+     "R2": {
+      "pass21": 7.4,
+      "pass42": 35.6,
+      "fail21": 0.1,
+      "fail42": 0.2,
+      "pass_6mo": 90.8,
+      "med_pass": 51.0
+     }
+    },
+    "a25": {
+     "first21": 53.4,
+     "first42": 80.7,
+     "first_med": 19.0,
+     "first_amt_med": 711.94,
+     "lost_before_first": 7.4,
+     "slot_cash": 2630,
+     "slot_cash_p10": 1242
+    },
+    "slot_cash": {
+     "Z50": 6037,
+     "A25": 2630,
+     "Z25": 2339,
+     "R1": 2818,
+     "R2": 2070
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 440,
+      "p90": 751,
+      "max": 1901,
+      "accts": 2.55
+     },
+     "LIT_all": {
+      "mean": 589,
+      "p90": 989,
+      "max": 2534,
+      "accts": 3.12
+     },
+     "ATLAS_m1": {
+      "mean": 395,
+      "p90": 584,
+      "max": 1916,
+      "accts": 2.77
+     },
+     "ATLAS_all": {
+      "mean": 493,
+      "p90": 807,
+      "max": 1916,
+      "accts": 2.86
+     }
+    }
+   },
+   "H1": {
+    "n": 1000,
+    "cash_mo": 3779,
+    "fees_mo": 45.2,
+    "net_mo": 3733,
+    "net_total": 22400,
+    "net_p10": 11280,
+    "net_p50": 21347,
+    "p_net_below_0": 0.1,
+    "net_2mo": 3919,
+    "net_m1": 1052,
+    "net_m1_p10": 0,
+    "m1_sessions": 21,
+    "cash_m1_any": 71.4,
+    "worst_day_p5": -2012,
+    "worst_day_min": -2320,
+    "worst_sig_p5": -1554,
+    "blow_mean": 1.08,
+    "blow_42": 22.8,
+    "blow3_10": 3.8,
+    "atlas_taken_pct": 97.6,
+    "first_cash_med": 13.0,
+    "no_cash_42": 5.9,
+    "evals": {
+     "Z50": {
+      "pass21": 85.1,
+      "pass42": 94.5,
+      "fail21": 3.4,
+      "fail42": 4.5,
+      "pass_6mo": 95.1,
+      "med_pass": 8.0
+     },
+     "Z25": {
+      "pass21": 71.1,
+      "pass42": 82.7,
+      "fail21": 1.3,
+      "fail42": 2.7,
+      "pass_6mo": 90.9,
+      "med_pass": 9.0
+     },
+     "R1": {
+      "pass21": 11.7,
+      "pass42": 39.5,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 92.9,
+      "med_pass": 48.0
+     },
+     "R2": {
+      "pass21": 3.5,
+      "pass42": 22.1,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 88.9,
+      "med_pass": 65.0
+     }
+    },
+    "a25": {
+     "first21": 69.0,
+     "first42": 87.7,
+     "first_med": 12.0,
+     "first_amt_med": 706.92,
+     "lost_before_first": 8.7,
+     "slot_cash": 3335,
+     "slot_cash_p10": 2005
+    },
+    "slot_cash": {
+     "Z50": 7071,
+     "A25": 3335,
+     "Z25": 3252,
+     "R1": 5226,
+     "R2": 3787
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 378,
+      "p90": 620,
+      "max": 1260,
+      "accts": 2.46
+     },
+     "LIT_all": {
+      "mean": 532,
+      "p90": 887,
+      "max": 1938,
+      "accts": 3.16
+     },
+     "ATLAS_m1": {
+      "mean": 348,
+      "p90": 532,
+      "max": 1594,
+      "accts": 2.71
+     },
+     "ATLAS_all": {
+      "mean": 447,
+      "p90": 704,
+      "max": 1690,
+      "accts": 2.81
+     }
+    }
+   },
+   "REF": {
+    "n": 1000,
+    "cash_mo": 96,
+    "fees_mo": 169.1,
+    "net_mo": -73,
+    "net_total": -440,
+    "net_p10": -1420,
+    "net_p50": -911,
+    "p_net_below_0": 80.7,
+    "net_2mo": -19,
+    "net_m1": 25,
+    "net_m1_p10": -218,
+    "m1_sessions": 21,
+    "cash_m1_any": 16.4,
+    "worst_day_p5": -2114,
+    "worst_day_min": -2842,
+    "worst_sig_p5": -1856,
+    "blow_mean": 12.2,
+    "blow_42": 93.3,
+    "blow3_10": 91.2,
+    "atlas_taken_pct": 96.8,
+    "first_cash_med": 24.0,
+    "no_cash_42": 76.3,
+    "evals": {
+     "Z50": {
+      "pass21": 30.4,
+      "pass42": 36.6,
+      "fail21": 33.7,
+      "fail42": 54.5,
+      "pass_6mo": 38.3,
+      "med_pass": 10.0
+     },
+     "Z25": {
+      "pass21": 17.4,
+      "pass42": 23.1,
+      "fail21": 10.7,
+      "fail42": 33.3,
+      "pass_6mo": 25.6,
+      "med_pass": 13.0
+     },
+     "R1": {
+      "pass21": 3.7,
+      "pass42": 8.0,
+      "fail21": 5.9,
+      "fail42": 32.2,
+      "pass_6mo": 14.0,
+      "med_pass": 35.5
+     },
+     "R2": {
+      "pass21": 0.7,
+      "pass42": 4.8,
+      "fail21": 6.1,
+      "fail42": 31.2,
+      "pass_6mo": 9.6,
+      "med_pass": 43.0
+     }
+    },
+    "a25": {
+     "first21": 16.1,
+     "first42": 20.8,
+     "first_med": 14.0,
+     "first_amt_med": 748.58,
+     "lost_before_first": 76.2,
+     "slot_cash": 217,
+     "slot_cash_p10": 0
+    },
+    "slot_cash": {
+     "Z50": 215,
+     "A25": 217,
+     "Z25": 74,
+     "R1": 42,
+     "R2": 26
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 498,
+      "p90": 805,
+      "max": 1817,
+      "accts": 3.16
+     },
+     "LIT_all": {
+      "mean": 527,
+      "p90": 900,
+      "max": 2485,
+      "accts": 3.17
+     },
+     "ATLAS_m1": {
+      "mean": 297,
+      "p90": 482,
+      "max": 2130,
+      "accts": 2.83
+     },
+     "ATLAS_all": {
+      "mean": 283,
+      "p90": 477,
+      "max": 2130,
+      "accts": 2.62
+     }
+    }
+   }
+  },
+  "STAG|fp250|h126": {
+   "H2": {
+    "n": 1000,
+    "cash_mo": 2591,
+    "fees_mo": 47.1,
+    "net_mo": 2544,
+    "net_total": 15261,
+    "net_p10": 5189,
+    "net_p50": 14575,
+    "p_net_below_0": 0.4,
+    "net_2mo": 2606,
+    "net_m1": 655,
+    "net_m1_p10": 0,
+    "m1_sessions": 21,
+    "cash_m1_any": 60.6,
+    "worst_day_p5": -2340,
+    "worst_day_min": -2552,
+    "worst_sig_p5": -2340,
+    "blow_mean": 1.88,
+    "blow_42": 30.8,
+    "blow3_10": 9.4,
+    "atlas_taken_pct": 98.7,
+    "first_cash_med": 18.0,
+    "no_cash_42": 10.0,
+    "evals": {
+     "Z50": {
+      "pass21": 78.5,
+      "pass42": 85.5,
+      "fail21": 7.0,
+      "fail42": 11.2,
+      "pass_6mo": 87.6,
+      "med_pass": 7.0
+     },
+     "Z25": {
+      "pass21": 58.1,
+      "pass42": 71.5,
+      "fail21": 0.6,
+      "fail42": 1.9,
+      "pass_6mo": 82.8,
+      "med_pass": 12.0
+     },
+     "R1": {
+      "pass21": 22.8,
+      "pass42": 60.6,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 95.3,
+      "med_pass": 34.0
+     },
+     "R2": {
+      "pass21": 12.6,
+      "pass42": 46.7,
+      "fail21": 0.0,
+      "fail42": 0.2,
+      "pass_6mo": 92.2,
+      "med_pass": 42.0
+     }
+    },
+    "a25": {
+     "first21": 53.4,
+     "first42": 80.7,
+     "first_med": 19.0,
+     "first_amt_med": 711.94,
+     "lost_before_first": 7.4,
+     "slot_cash": 2643,
+     "slot_cash_p10": 1242
+    },
+    "slot_cash": {
+     "Z50": 5515,
+     "A25": 2643,
+     "Z25": 2137,
+     "R1": 2834,
+     "R2": 2415
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 438,
+      "p90": 751,
+      "max": 1830,
+      "accts": 2.51
+     },
+     "LIT_all": {
+      "mean": 596,
+      "p90": 989,
+      "max": 2534,
+      "accts": 3.15
+     },
+     "ATLAS_m1": {
+      "mean": 319,
+      "p90": 500,
+      "max": 1581,
+      "accts": 2.38
+     },
+     "ATLAS_all": {
+      "mean": 401,
+      "p90": 638,
+      "max": 1676,
+      "accts": 2.52
+     }
+    }
+   },
+   "H1": {
+    "n": 1000,
+    "cash_mo": 3700,
+    "fees_mo": 40.5,
+    "net_mo": 3659,
+    "net_total": 21955,
+    "net_p10": 9884,
+    "net_p50": 21270,
+    "p_net_below_0": 0.0,
+    "net_2mo": 3427,
+    "net_m1": 897,
+    "net_m1_p10": 0,
+    "m1_sessions": 21,
+    "cash_m1_any": 72.8,
+    "worst_day_p5": -1802,
+    "worst_day_min": -2062,
+    "worst_sig_p5": -1409,
+    "blow_mean": 1.12,
+    "blow_42": 24.9,
+    "blow3_10": 3.1,
+    "atlas_taken_pct": 96.7,
+    "first_cash_med": 13.0,
+    "no_cash_42": 5.2,
+    "evals": {
+     "Z50": {
+      "pass21": 80.6,
+      "pass42": 91.4,
+      "fail21": 4.5,
+      "fail42": 6.5,
+      "pass_6mo": 93.2,
+      "med_pass": 7.0
+     },
+     "Z25": {
+      "pass21": 63.1,
+      "pass42": 78.8,
+      "fail21": 1.4,
+      "fail42": 2.4,
+      "pass_6mo": 90.4,
+      "med_pass": 12.0
+     },
+     "R1": {
+      "pass21": 13.7,
+      "pass42": 48.1,
+      "fail21": 0.0,
+      "fail42": 0.1,
+      "pass_6mo": 96.7,
+      "med_pass": 43.0
+     },
+     "R2": {
+      "pass21": 5.0,
+      "pass42": 30.1,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 91.8,
+      "med_pass": 55.0
+     }
+    },
+    "a25": {
+     "first21": 69.0,
+     "first42": 87.7,
+     "first_med": 12.0,
+     "first_amt_med": 706.92,
+     "lost_before_first": 8.7,
+     "slot_cash": 3367,
+     "slot_cash_p10": 2016
+    },
+    "slot_cash": {
+     "Z50": 6009,
+     "A25": 3367,
+     "Z25": 2721,
+     "R1": 5549,
+     "R2": 4554
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 376,
+      "p90": 619,
+      "max": 1260,
+      "accts": 2.36
+     },
+     "LIT_all": {
+      "mean": 543,
+      "p90": 886,
+      "max": 1938,
+      "accts": 3.16
+     },
+     "ATLAS_m1": {
+      "mean": 278,
+      "p90": 468,
+      "max": 1401,
+      "accts": 2.29
+     },
+     "ATLAS_all": {
+      "mean": 371,
+      "p90": 609,
+      "max": 1516,
+      "accts": 2.5
+     }
+    }
+   },
+   "REF": {
+    "n": 1000,
+    "cash_mo": 99,
+    "fees_mo": 146.3,
+    "net_mo": -48,
+    "net_total": -287,
+    "net_p10": -1197,
+    "net_p50": -756,
+    "p_net_below_0": 77.1,
+    "net_2mo": -3,
+    "net_m1": 27,
+    "net_m1_p10": -218,
+    "m1_sessions": 21,
+    "cash_m1_any": 16.3,
+    "worst_day_p5": -2052,
+    "worst_day_min": -2762,
+    "worst_sig_p5": -1671,
+    "blow_mean": 10.76,
+    "blow_42": 92.9,
+    "blow3_10": 86.4,
+    "atlas_taken_pct": 92.5,
+    "first_cash_med": 26.0,
+    "no_cash_42": 75.9,
+    "evals": {
+     "Z50": {
+      "pass21": 31.1,
+      "pass42": 39.1,
+      "fail21": 29.5,
+      "fail42": 51.9,
+      "pass_6mo": 40.4,
+      "med_pass": 11.0
+     },
+     "Z25": {
+      "pass21": 14.7,
+      "pass42": 20.0,
+      "fail21": 13.8,
+      "fail42": 38.0,
+      "pass_6mo": 21.9,
+      "med_pass": 14.0
+     },
+     "R1": {
+      "pass21": 2.5,
+      "pass42": 9.1,
+      "fail21": 6.0,
+      "fail42": 31.8,
+      "pass_6mo": 15.2,
+      "med_pass": 36.5
+     },
+     "R2": {
+      "pass21": 1.0,
+      "pass42": 3.7,
+      "fail21": 5.7,
+      "fail42": 29.2,
+      "pass_6mo": 9.3,
+      "med_pass": 52.0
+     }
+    },
+    "a25": {
+     "first21": 16.1,
+     "first42": 20.8,
+     "first_med": 14.0,
+     "first_amt_med": 748.58,
+     "lost_before_first": 76.2,
+     "slot_cash": 212,
+     "slot_cash_p10": 0
+    },
+    "slot_cash": {
+     "Z50": 224,
+     "A25": 212,
+     "Z25": 60,
+     "R1": 67,
+     "R2": 28
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 497,
+      "p90": 804,
+      "max": 1720,
+      "accts": 3.07
+     },
+     "LIT_all": {
+      "mean": 528,
+      "p90": 898,
+      "max": 2485,
+      "accts": 3.11
+     },
+     "ATLAS_m1": {
+      "mean": 249,
+      "p90": 426,
+      "max": 1585,
+      "accts": 2.49
+     },
+     "ATLAS_all": {
+      "mean": 216,
+      "p90": 390,
+      "max": 1772,
+      "accts": 2.11
+     }
+    }
+   }
+  },
+  "H500|fp250|h126": {
+   "H2": {
+    "n": 1000,
+    "cash_mo": 3031,
+    "fees_mo": 58.6,
+    "net_mo": 2972,
+    "net_total": 17833,
+    "net_p10": 5745,
+    "net_p50": 16654,
+    "p_net_below_0": 0.6,
+    "net_2mo": 3197,
+    "net_m1": 746,
+    "net_m1_p10": 0,
+    "m1_sessions": 21,
+    "cash_m1_any": 57.8,
+    "worst_day_p5": -2482,
+    "worst_day_min": -2601,
+    "worst_sig_p5": -2599,
+    "blow_mean": 2.4,
+    "blow_42": 36.4,
+    "blow3_10": 19.6,
+    "atlas_taken_pct": 99.4,
+    "first_cash_med": 18.0,
+    "no_cash_42": 12.3,
+    "evals": {
+     "Z50": {
+      "pass21": 79.5,
+      "pass42": 87.6,
+      "fail21": 7.6,
+      "fail42": 11.2,
+      "pass_6mo": 88.4,
+      "med_pass": 7.0
+     },
+     "Z25": {
+      "pass21": 60.6,
+      "pass42": 72.9,
+      "fail21": 0.2,
+      "fail42": 1.9,
+      "pass_6mo": 80.7,
+      "med_pass": 11.0
+     },
+     "R1": {
+      "pass21": 42.6,
+      "pass42": 76.7,
+      "fail21": 0.0,
+      "fail42": 0.7,
+      "pass_6mo": 95.5,
+      "med_pass": 24.0
+     },
+     "R2": {
+      "pass21": 25.1,
+      "pass42": 64.9,
+      "fail21": 0.0,
+      "fail42": 0.7,
+      "pass_6mo": 93.9,
+      "med_pass": 31.0
+     }
+    },
+    "a25": {
+     "first21": 53.4,
+     "first42": 80.7,
+     "first_med": 19.0,
+     "first_amt_med": 711.94,
+     "lost_before_first": 7.4,
+     "slot_cash": 2645,
+     "slot_cash_p10": 1220
+    },
+    "slot_cash": {
+     "Z50": 6022,
+     "A25": 2645,
+     "Z25": 2530,
+     "R1": 3671,
+     "R2": 3316
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 455,
+      "p90": 767,
+      "max": 2112,
+      "accts": 2.61
+     },
+     "LIT_all": {
+      "mean": 618,
+      "p90": 1022,
+      "max": 2534,
+      "accts": 3.26
+     },
+     "ATLAS_m1": {
+      "mean": 504,
+      "p90": 807,
+      "max": 2395,
+      "accts": 3.69
+     },
+     "ATLAS_all": {
+      "mean": 664,
+      "p90": 1061,
+      "max": 2395,
+      "accts": 4.03
+     }
+    }
+   },
+   "H1": {
+    "n": 1000,
+    "cash_mo": 5326,
+    "fees_mo": 49.8,
+    "net_mo": 5276,
+    "net_total": 31655,
+    "net_p10": 13092,
+    "net_p50": 31233,
+    "p_net_below_0": 0.1,
+    "net_2mo": 4792,
+    "net_m1": 1072,
+    "net_m1_p10": 0,
+    "m1_sessions": 21,
+    "cash_m1_any": 71.4,
+    "worst_day_p5": -2349,
+    "worst_day_min": -2684,
+    "worst_sig_p5": -1992,
+    "blow_mean": 1.36,
+    "blow_42": 23.6,
+    "blow3_10": 9.4,
+    "atlas_taken_pct": 97.4,
+    "first_cash_med": 13.0,
+    "no_cash_42": 5.8,
+    "evals": {
+     "Z50": {
+      "pass21": 84.7,
+      "pass42": 93.1,
+      "fail21": 4.0,
+      "fail42": 5.6,
+      "pass_6mo": 94.0,
+      "med_pass": 8.0
+     },
+     "Z25": {
+      "pass21": 66.3,
+      "pass42": 80.2,
+      "fail21": 1.6,
+      "fail42": 3.4,
+      "pass_6mo": 89.0,
+      "med_pass": 11.0
+     },
+     "R1": {
+      "pass21": 21.4,
+      "pass42": 68.7,
+      "fail21": 0.1,
+      "fail42": 0.2,
+      "pass_6mo": 97.2,
+      "med_pass": 32.0
+     },
+     "R2": {
+      "pass21": 8.3,
+      "pass42": 52.5,
+      "fail21": 0.1,
+      "fail42": 0.2,
+      "pass_6mo": 95.7,
+      "med_pass": 41.0
+     }
+    },
+    "a25": {
+     "first21": 69.0,
+     "first42": 87.7,
+     "first_med": 12.0,
+     "first_amt_med": 706.92,
+     "lost_before_first": 8.7,
+     "slot_cash": 3367,
+     "slot_cash_p10": 2016
+    },
+    "slot_cash": {
+     "Z50": 7128,
+     "A25": 3367,
+     "Z25": 3387,
+     "R1": 9655,
+     "R2": 8417
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 387,
+      "p90": 622,
+      "max": 1260,
+      "accts": 2.5
+     },
+     "LIT_all": {
+      "mean": 583,
+      "p90": 938,
+      "max": 1982,
+      "accts": 3.46
+     },
+     "ATLAS_m1": {
+      "mean": 435,
+      "p90": 730,
+      "max": 1992,
+      "accts": 3.58
+     },
+     "ATLAS_all": {
+      "mean": 636,
+      "p90": 1006,
+      "max": 2112,
+      "accts": 4.07
+     }
+    }
+   },
+   "REF": {
+    "n": 1000,
+    "cash_mo": 93,
+    "fees_mo": 185.9,
+    "net_mo": -93,
+    "net_total": -556,
+    "net_p10": -1489,
+    "net_p50": -978,
+    "p_net_below_0": 82.7,
+    "net_2mo": -84,
+    "net_m1": 0,
+    "net_m1_p10": -349,
+    "m1_sessions": 21,
+    "cash_m1_any": 16.4,
+    "worst_day_p5": -2493,
+    "worst_day_min": -3020,
+    "worst_sig_p5": -2064,
+    "blow_mean": 13.26,
+    "blow_42": 94.9,
+    "blow3_10": 96.0,
+    "atlas_taken_pct": 96.7,
+    "first_cash_med": 23.0,
+    "no_cash_42": 76.6,
+    "evals": {
+     "Z50": {
+      "pass21": 30.7,
+      "pass42": 36.6,
+      "fail21": 39.5,
+      "fail42": 57.9,
+      "pass_6mo": 37.8,
+      "med_pass": 10.0
+     },
+     "Z25": {
+      "pass21": 15.8,
+      "pass42": 19.7,
+      "fail21": 13.0,
+      "fail42": 38.2,
+      "pass_6mo": 21.7,
+      "med_pass": 12.0
+     },
+     "R1": {
+      "pass21": 5.0,
+      "pass42": 11.2,
+      "fail21": 14.8,
+      "fail42": 53.9,
+      "pass_6mo": 13.6,
+      "med_pass": 26.0
+     },
+     "R2": {
+      "pass21": 2.0,
+      "pass42": 5.7,
+      "fail21": 14.8,
+      "fail42": 55.4,
+      "pass_6mo": 8.0,
+      "med_pass": 33.5
+     }
+    },
+    "a25": {
+     "first21": 16.1,
+     "first42": 20.8,
+     "first_med": 14.0,
+     "first_amt_med": 748.58,
+     "lost_before_first": 76.2,
+     "slot_cash": 213,
+     "slot_cash_p10": 0
+    },
+    "slot_cash": {
+     "Z50": 216,
+     "A25": 213,
+     "Z25": 59,
+     "R1": 41,
+     "R2": 30
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 483,
+      "p90": 799,
+      "max": 1806,
+      "accts": 3.1
+     },
+     "LIT_all": {
+      "mean": 503,
+      "p90": 877,
+      "max": 2576,
+      "accts": 3.14
+     },
+     "ATLAS_m1": {
+      "mean": 367,
+      "p90": 667,
+      "max": 2226,
+      "accts": 3.86
+     },
+     "ATLAS_all": {
+      "mean": 321,
+      "p90": 583,
+      "max": 2421,
+      "accts": 3.29
+     }
+    }
+   }
+  },
+  "H800|fp250|h126": {
+   "H2": {
+    "n": 1000,
+    "cash_mo": 3022,
+    "fees_mo": 56.5,
+    "net_mo": 2965,
+    "net_total": 17792,
+    "net_p10": 5659,
+    "net_p50": 16683,
+    "p_net_below_0": 1.0,
+    "net_2mo": 3156,
+    "net_m1": 734,
+    "net_m1_p10": 0,
+    "m1_sessions": 21,
+    "cash_m1_any": 57.3,
+    "worst_day_p5": -2482,
+    "worst_day_min": -2601,
+    "worst_sig_p5": -2599,
+    "blow_mean": 2.25,
+    "blow_42": 33.1,
+    "blow3_10": 19.6,
+    "atlas_taken_pct": 99.4,
+    "first_cash_med": 18.0,
+    "no_cash_42": 12.1,
+    "evals": {
+     "Z50": {
+      "pass21": 79.0,
+      "pass42": 89.4,
+      "fail21": 4.4,
+      "fail42": 7.8,
+      "pass_6mo": 91.1,
+      "med_pass": 7.0
+     },
+     "Z25": {
+      "pass21": 60.5,
+      "pass42": 74.9,
+      "fail21": 0.2,
+      "fail42": 1.5,
+      "pass_6mo": 83.8,
+      "med_pass": 13.0
+     },
+     "R1": {
+      "pass21": 40.9,
+      "pass42": 74.4,
+      "fail21": 0.0,
+      "fail42": 0.4,
+      "pass_6mo": 95.5,
+      "med_pass": 24.0
+     },
+     "R2": {
+      "pass21": 24.5,
+      "pass42": 63.0,
+      "fail21": 0.0,
+      "fail42": 0.6,
+      "pass_6mo": 93.9,
+      "med_pass": 32.0
+     }
+    },
+    "a25": {
+     "first21": 53.4,
+     "first42": 80.7,
+     "first_med": 19.0,
+     "first_amt_med": 711.94,
+     "lost_before_first": 7.4,
+     "slot_cash": 2643,
+     "slot_cash_p10": 1251
+    },
+    "slot_cash": {
+     "Z50": 5996,
+     "A25": 2643,
+     "Z25": 2588,
+     "R1": 3651,
+     "R2": 3254
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 442,
+      "p90": 767,
+      "max": 2112,
+      "accts": 2.64
+     },
+     "LIT_all": {
+      "mean": 614,
+      "p90": 1001,
+      "max": 2534,
+      "accts": 3.3
+     },
+     "ATLAS_m1": {
+      "mean": 501,
+      "p90": 803,
+      "max": 2395,
+      "accts": 3.77
+     },
+     "ATLAS_all": {
+      "mean": 666,
+      "p90": 1055,
+      "max": 2395,
+      "accts": 4.09
+     }
+    }
+   },
+   "H1": {
+    "n": 1000,
+    "cash_mo": 5212,
+    "fees_mo": 47.9,
+    "net_mo": 5165,
+    "net_total": 30987,
+    "net_p10": 12905,
+    "net_p50": 30105,
+    "p_net_below_0": 0.1,
+    "net_2mo": 4688,
+    "net_m1": 1038,
+    "net_m1_p10": 0,
+    "m1_sessions": 21,
+    "cash_m1_any": 71.5,
+    "worst_day_p5": -2349,
+    "worst_day_min": -2684,
+    "worst_sig_p5": -2011,
+    "blow_mean": 1.23,
+    "blow_42": 21.3,
+    "blow3_10": 8.8,
+    "atlas_taken_pct": 97.5,
+    "first_cash_med": 13.0,
+    "no_cash_42": 6.1,
+    "evals": {
+     "Z50": {
+      "pass21": 84.4,
+      "pass42": 93.9,
+      "fail21": 2.9,
+      "fail42": 3.8,
+      "pass_6mo": 95.8,
+      "med_pass": 8.0
+     },
+     "Z25": {
+      "pass21": 66.3,
+      "pass42": 84.0,
+      "fail21": 1.2,
+      "fail42": 2.2,
+      "pass_6mo": 92.3,
+      "med_pass": 13.0
+     },
+     "R1": {
+      "pass21": 19.6,
+      "pass42": 64.4,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 97.0,
+      "med_pass": 33.0
+     },
+     "R2": {
+      "pass21": 7.9,
+      "pass42": 48.5,
+      "fail21": 0.0,
+      "fail42": 0.0,
+      "pass_6mo": 95.7,
+      "med_pass": 42.0
+     }
+    },
+    "a25": {
+     "first21": 69.0,
+     "first42": 87.7,
+     "first_med": 12.0,
+     "first_amt_med": 706.92,
+     "lost_before_first": 8.7,
+     "slot_cash": 3357,
+     "slot_cash_p10": 2019
+    },
+    "slot_cash": {
+     "Z50": 7088,
+     "A25": 3357,
+     "Z25": 3398,
+     "R1": 9388,
+     "R2": 8044
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 374,
+      "p90": 598,
+      "max": 1254,
+      "accts": 2.52
+     },
+     "LIT_all": {
+      "mean": 575,
+      "p90": 933,
+      "max": 1982,
+      "accts": 3.47
+     },
+     "ATLAS_m1": {
+      "mean": 433,
+      "p90": 719,
+      "max": 2067,
+      "accts": 3.62
+     },
+     "ATLAS_all": {
+      "mean": 633,
+      "p90": 998,
+      "max": 2112,
+      "accts": 4.1
+     }
+    }
+   },
+   "REF": {
+    "n": 1000,
+    "cash_mo": 88,
+    "fees_mo": 162.3,
+    "net_mo": -75,
+    "net_total": -448,
+    "net_p10": -1328,
+    "net_p50": -853,
+    "p_net_below_0": 81.3,
+    "net_2mo": -36,
+    "net_m1": 20,
+    "net_m1_p10": -218,
+    "m1_sessions": 21,
+    "cash_m1_any": 16.4,
+    "worst_day_p5": -2429,
+    "worst_day_min": -2868,
+    "worst_sig_p5": -2045,
+    "blow_mean": 11.65,
+    "blow_42": 93.2,
+    "blow3_10": 92.7,
+    "atlas_taken_pct": 97.1,
+    "first_cash_med": 22.0,
+    "no_cash_42": 76.7,
+    "evals": {
+     "Z50": {
+      "pass21": 29.5,
+      "pass42": 36.3,
+      "fail21": 31.8,
+      "fail42": 52.1,
+      "pass_6mo": 37.6,
+      "med_pass": 10.0
+     },
+     "Z25": {
+      "pass21": 13.2,
+      "pass42": 18.3,
+      "fail21": 11.0,
+      "fail42": 36.0,
+      "pass_6mo": 20.9,
+      "med_pass": 17.0
+     },
+     "R1": {
+      "pass21": 4.6,
+      "pass42": 9.7,
+      "fail21": 10.4,
+      "fail42": 45.3,
+      "pass_6mo": 13.0,
+      "med_pass": 26.0
+     },
+     "R2": {
+      "pass21": 1.7,
+      "pass42": 5.1,
+      "fail21": 10.4,
+      "fail42": 45.5,
+      "pass_6mo": 8.2,
+      "med_pass": 37.5
+     }
+    },
+    "a25": {
+     "first21": 16.1,
+     "first42": 20.8,
+     "first_med": 14.0,
+     "first_amt_med": 748.58,
+     "lost_before_first": 76.2,
+     "slot_cash": 214,
+     "slot_cash_p10": 0
+    },
+    "slot_cash": {
+     "Z50": 189,
+     "A25": 214,
+     "Z25": 50,
+     "R1": 48,
+     "R2": 25
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 445,
+      "p90": 742,
+      "max": 2084,
+      "accts": 3.2
+     },
+     "LIT_all": {
+      "mean": 466,
+      "p90": 833,
+      "max": 2576,
+      "accts": 3.27
+     },
+     "ATLAS_m1": {
+      "mean": 353,
+      "p90": 627,
+      "max": 2117,
+      "accts": 3.99
+     },
+     "ATLAS_all": {
+      "mean": 309,
+      "p90": 560,
+      "max": 2422,
+      "accts": 3.46
+     }
+    }
+   }
+  },
+  "CP500|fp250|h126": {
+   "H2": {
+    "n": 1000,
+    "cash_mo": 2306,
+    "fees_mo": 45.4,
+    "net_mo": 2261,
+    "net_total": 13564,
+    "net_p10": 4854,
+    "net_p50": 12636,
+    "p_net_below_0": 0.5,
+    "net_2mo": 2417,
+    "net_m1": 656,
+    "net_m1_p10": 0,
+    "m1_sessions": 21,
+    "cash_m1_any": 58.6,
+    "worst_day_p5": -2411,
+    "worst_day_min": -2552,
+    "worst_sig_p5": -2411,
+    "blow_mean": 1.89,
+    "blow_42": 31.0,
+    "blow3_10": 11.0,
+    "atlas_taken_pct": 99.5,
+    "first_cash_med": 18.0,
+    "no_cash_42": 11.2,
+    "evals": {
+     "Z50": {
+      "pass21": 79.2,
+      "pass42": 87.3,
+      "fail21": 7.0,
+      "fail42": 10.3,
+      "pass_6mo": 89.0,
+      "med_pass": 7.0
+     },
+     "Z25": {
+      "pass21": 58.4,
+      "pass42": 69.0,
+      "fail21": 0.6,
+      "fail42": 2.1,
+      "pass_6mo": 78.9,
+      "med_pass": 10.0
+     },
+     "R1": {
+      "pass21": 25.1,
+      "pass42": 60.3,
+      "fail21": 0.0,
+      "fail42": 0.4,
+      "pass_6mo": 94.6,
+      "med_pass": 33.0
+     },
+     "R2": {
+      "pass21": 5.3,
+      "pass42": 34.9,
+      "fail21": 0.0,
+      "fail42": 0.4,
+      "pass_6mo": 91.4,
+      "med_pass": 51.0
+     }
+    },
+    "a25": {
+     "first21": 53.4,
+     "first42": 80.7,
+     "first_med": 19.0,
+     "first_amt_med": 711.94,
+     "lost_before_first": 7.4,
+     "slot_cash": 2622,
+     "slot_cash_p10": 1186
+    },
+    "slot_cash": {
+     "Z50": 5199,
+     "A25": 2622,
+     "Z25": 1953,
+     "R1": 2276,
+     "R2": 1786
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 442,
+      "p90": 767,
+      "max": 1760,
+      "accts": 2.54
+     },
+     "LIT_all": {
+      "mean": 595,
+      "p90": 989,
+      "max": 2534,
+      "accts": 3.14
+     },
+     "ATLAS_m1": {
+      "mean": 375,
+      "p90": 479,
+      "max": 497,
+      "accts": 2.89
+     },
+     "ATLAS_all": {
+      "mean": 409,
+      "p90": 482,
+      "max": 497,
+      "accts": 2.76
+     }
+    }
+   },
+   "H1": {
+    "n": 1000,
+    "cash_mo": 3521,
+    "fees_mo": 43.1,
+    "net_mo": 3478,
+    "net_total": 20867,
+    "net_p10": 9405,
+    "net_p50": 19806,
+    "p_net_below_0": 0.0,
+    "net_2mo": 3602,
+    "net_m1": 974,
+    "net_m1_p10": 0,
+    "m1_sessions": 21,
+    "cash_m1_any": 71.4,
+    "worst_day_p5": -1721,
+    "worst_day_min": -2264,
+    "worst_sig_p5": -1315,
+    "blow_mean": 1.19,
+    "blow_42": 24.8,
+    "blow3_10": 4.9,
+    "atlas_taken_pct": 97.6,
+    "first_cash_med": 13.0,
+    "no_cash_42": 5.6,
+    "evals": {
+     "Z50": {
+      "pass21": 84.9,
+      "pass42": 92.8,
+      "fail21": 5.1,
+      "fail42": 6.1,
+      "pass_6mo": 93.7,
+      "med_pass": 8.0
+     },
+     "Z25": {
+      "pass21": 64.6,
+      "pass42": 76.9,
+      "fail21": 2.6,
+      "fail42": 3.9,
+      "pass_6mo": 87.3,
+      "med_pass": 11.0
+     },
+     "R1": {
+      "pass21": 12.3,
+      "pass42": 46.8,
+      "fail21": 0.0,
+      "fail42": 0.1,
+      "pass_6mo": 93.0,
+      "med_pass": 42.0
+     },
+     "R2": {
+      "pass21": 3.3,
+      "pass42": 22.0,
+      "fail21": 0.0,
+      "fail42": 0.1,
+      "pass_6mo": 86.8,
+      "med_pass": 63.0
+     }
+    },
+    "a25": {
+     "first21": 69.0,
+     "first42": 87.7,
+     "first_med": 12.0,
+     "first_amt_med": 706.92,
+     "lost_before_first": 8.7,
+     "slot_cash": 3304,
+     "slot_cash_p10": 2005
+    },
+    "slot_cash": {
+     "Z50": 6447,
+     "A25": 3304,
+     "Z25": 2687,
+     "R1": 5144,
+     "R2": 3544
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 384,
+      "p90": 625,
+      "max": 1357,
+      "accts": 2.45
+     },
+     "LIT_all": {
+      "mean": 540,
+      "p90": 888,
+      "max": 1938,
+      "accts": 3.19
+     },
+     "ATLAS_m1": {
+      "mean": 349,
+      "p90": 485,
+      "max": 499,
+      "accts": 2.97
+     },
+     "ATLAS_all": {
+      "mean": 400,
+      "p90": 488,
+      "max": 499,
+      "accts": 2.9
+     }
+    }
+   },
+   "REF": {
+    "n": 1000,
+    "cash_mo": 90,
+    "fees_mo": 188.3,
+    "net_mo": -98,
+    "net_total": -591,
+    "net_p10": -1546,
+    "net_p50": -1008,
+    "p_net_below_0": 82.1,
+    "net_2mo": -88,
+    "net_m1": -5,
+    "net_m1_p10": -315,
+    "m1_sessions": 21,
+    "cash_m1_any": 16.4,
+    "worst_day_p5": -2036,
+    "worst_day_min": -2690,
+    "worst_sig_p5": -1585,
+    "blow_mean": 13.47,
+    "blow_42": 93.2,
+    "blow3_10": 96.2,
+    "atlas_taken_pct": 97.0,
+    "first_cash_med": 23.0,
+    "no_cash_42": 76.4,
+    "evals": {
+     "Z50": {
+      "pass21": 30.1,
+      "pass42": 36.8,
+      "fail21": 41.4,
+      "fail42": 56.9,
+      "pass_6mo": 38.0,
+      "med_pass": 10.0
+     },
+     "Z25": {
+      "pass21": 16.0,
+      "pass42": 20.5,
+      "fail21": 14.2,
+      "fail42": 38.8,
+      "pass_6mo": 22.3,
+      "med_pass": 13.0
+     },
+     "R1": {
+      "pass21": 2.3,
+      "pass42": 8.0,
+      "fail21": 14.2,
+      "fail42": 52.4,
+      "pass_6mo": 11.4,
+      "med_pass": 33.0
+     },
+     "R2": {
+      "pass21": 0.5,
+      "pass42": 3.0,
+      "fail21": 14.5,
+      "fail42": 50.3,
+      "pass_6mo": 5.4,
+      "med_pass": 37.5
+     }
+    },
+    "a25": {
+     "first21": 16.2,
+     "first42": 20.9,
+     "first_med": 14.0,
+     "first_amt_med": 749.46,
+     "lost_before_first": 76.1,
+     "slot_cash": 217,
+     "slot_cash_p10": 0
+    },
+    "slot_cash": {
+     "Z50": 209,
+     "A25": 217,
+     "Z25": 60,
+     "R1": 34,
+     "R2": 18
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 505,
+      "p90": 814,
+      "max": 1766,
+      "accts": 3.1
+     },
+     "LIT_all": {
+      "mean": 532,
+      "p90": 902,
+      "max": 2158,
+      "accts": 3.15
+     },
+     "ATLAS_m1": {
+      "mean": 331,
+      "p90": 478,
+      "max": 500,
+      "accts": 3.52
+     },
+     "ATLAS_all": {
+      "mean": 301,
+      "p90": 474,
+      "max": 500,
+      "accts": 3.07
+     }
+    }
+   }
+  },
+  "P0|fp500|h126": {
+   "H2": {
+    "n": 1000,
+    "cash_mo": 3046,
+    "fees_mo": 58.7,
+    "net_mo": 2988,
+    "net_total": 17927,
+    "net_p10": 5945,
+    "net_p50": 16944,
+    "p_net_below_0": 0.6,
+    "net_2mo": 3261,
+    "net_m1": 769,
+    "net_m1_p10": -63,
+    "m1_sessions": 21,
+    "cash_m1_any": 52.9,
+    "worst_day_p5": -2482,
+    "worst_day_min": -2601,
+    "worst_sig_p5": -2598,
+    "blow_mean": 2.44,
+    "blow_42": 37.1,
+    "blow3_10": 20.8,
+    "atlas_taken_pct": 99.4,
+    "first_cash_med": 20.0,
+    "no_cash_42": 13.8,
+    "evals": {
+     "Z50": {
+      "pass21": 79.4,
+      "pass42": 87.0,
+      "fail21": 7.9,
+      "fail42": 11.3,
+      "pass_6mo": 88.3,
+      "med_pass": 7.0
+     },
+     "Z25": {
+      "pass21": 61.1,
+      "pass42": 72.8,
+      "fail21": 0.3,
+      "fail42": 1.5,
+      "pass_6mo": 81.9,
+      "med_pass": 10.0
+     },
+     "R1": {
+      "pass21": 42.6,
+      "pass42": 76.5,
+      "fail21": 0.0,
+      "fail42": 1.3,
+      "pass_6mo": 95.2,
+      "med_pass": 24.0
+     },
+     "R2": {
+      "pass21": 25.1,
+      "pass42": 64.5,
+      "fail21": 0.0,
+      "fail42": 1.4,
+      "pass_6mo": 93.6,
+      "med_pass": 31.0
+     }
+    },
+    "a25": {
+     "first21": 47.9,
+     "first42": 77.5,
+     "first_med": 21.0,
+     "first_amt_med": 878.76,
+     "lost_before_first": 7.4,
+     "slot_cash": 2680,
+     "slot_cash_p10": 1337
+    },
+    "slot_cash": {
+     "Z50": 5994,
+     "A25": 2680,
+     "Z25": 2599,
+     "R1": 3676,
+     "R2": 3331
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 457,
+      "p90": 767,
+      "max": 2112,
+      "accts": 2.6
+     },
+     "LIT_all": {
+      "mean": 617,
+      "p90": 1022,
+      "max": 2534,
+      "accts": 3.24
+     },
+     "ATLAS_m1": {
+      "mean": 504,
+      "p90": 807,
+      "max": 2395,
+      "accts": 3.68
+     },
+     "ATLAS_all": {
+      "mean": 664,
+      "p90": 1055,
+      "max": 2395,
+      "accts": 4.02
+     }
+    }
+   },
+   "H1": {
+    "n": 1000,
+    "cash_mo": 5359,
+    "fees_mo": 49.9,
+    "net_mo": 5309,
+    "net_total": 31857,
+    "net_p10": 13647,
+    "net_p50": 31466,
+    "p_net_below_0": 0.1,
+    "net_2mo": 4862,
+    "net_m1": 1112,
+    "net_m1_p10": 0,
+    "m1_sessions": 21,
+    "cash_m1_any": 67.0,
+    "worst_day_p5": -2404,
+    "worst_day_min": -2684,
+    "worst_sig_p5": -2011,
+    "blow_mean": 1.39,
+    "blow_42": 25.1,
+    "blow3_10": 9.3,
+    "atlas_taken_pct": 97.5,
+    "first_cash_med": 15.0,
+    "no_cash_42": 5.9,
+    "evals": {
+     "Z50": {
+      "pass21": 84.9,
+      "pass42": 93.5,
+      "fail21": 4.3,
+      "fail42": 5.7,
+      "pass_6mo": 94.1,
+      "med_pass": 8.0
+     },
+     "Z25": {
+      "pass21": 68.4,
+      "pass42": 79.4,
+      "fail21": 2.3,
+      "fail42": 4.0,
+      "pass_6mo": 88.4,
+      "med_pass": 10.0
+     },
+     "R1": {
+      "pass21": 21.4,
+      "pass42": 69.1,
+      "fail21": 0.1,
+      "fail42": 0.2,
+      "pass_6mo": 97.4,
+      "med_pass": 32.0
+     },
+     "R2": {
+      "pass21": 8.3,
+      "pass42": 52.5,
+      "fail21": 0.1,
+      "fail42": 0.2,
+      "pass_6mo": 96.1,
+      "med_pass": 41.0
+     }
+    },
+    "a25": {
+     "first21": 63.2,
+     "first42": 86.2,
+     "first_med": 15.0,
+     "first_amt_med": 868.92,
+     "lost_before_first": 8.9,
+     "slot_cash": 3391,
+     "slot_cash_p10": 2098
+    },
+    "slot_cash": {
+     "Z50": 7162,
+     "A25": 3391,
+     "Z25": 3406,
+     "R1": 9725,
+     "R2": 8472
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 393,
+      "p90": 626,
+      "max": 1260,
+      "accts": 2.5
+     },
+     "LIT_all": {
+      "mean": 585,
+      "p90": 938,
+      "max": 1982,
+      "accts": 3.45
+     },
+     "ATLAS_m1": {
+      "mean": 435,
+      "p90": 730,
+      "max": 2067,
+      "accts": 3.56
+     },
+     "ATLAS_all": {
+      "mean": 637,
+      "p90": 1012,
+      "max": 2112,
+      "accts": 4.06
+     }
+    }
+   },
+   "REF": {
+    "n": 1000,
+    "cash_mo": 96,
+    "fees_mo": 203.3,
+    "net_mo": -108,
+    "net_total": -646,
+    "net_p10": -1615,
+    "net_p50": -1097,
+    "p_net_below_0": 83.9,
+    "net_2mo": -114,
+    "net_m1": -24,
+    "net_m1_p10": -349,
+    "m1_sessions": 21,
+    "cash_m1_any": 13.2,
+    "worst_day_p5": -2531,
+    "worst_day_min": -3020,
+    "worst_sig_p5": -2102,
+    "blow_mean": 14.43,
+    "blow_42": 95.2,
+    "blow3_10": 97.9,
+    "atlas_taken_pct": 96.6,
+    "first_cash_med": 25.0,
+    "no_cash_42": 80.0,
+    "evals": {
+     "Z50": {
+      "pass21": 30.9,
+      "pass42": 36.8,
+      "fail21": 42.5,
+      "fail42": 57.8,
+      "pass_6mo": 37.9,
+      "med_pass": 10.0
+     },
+     "Z25": {
+      "pass21": 15.7,
+      "pass42": 19.6,
+      "fail21": 17.5,
+      "fail42": 42.9,
+      "pass_6mo": 21.1,
+      "med_pass": 12.0
+     },
+     "R1": {
+      "pass21": 5.1,
+      "pass42": 11.3,
+      "fail21": 21.8,
+      "fail42": 60.8,
+      "pass_6mo": 13.8,
+      "med_pass": 25.0
+     },
+     "R2": {
+      "pass21": 2.0,
+      "pass42": 6.1,
+      "fail21": 21.6,
+      "fail42": 62.6,
+      "pass_6mo": 8.4,
+      "med_pass": 34.0
+     }
+    },
+    "a25": {
+     "first21": 12.9,
+     "first42": 17.4,
+     "first_med": 16.5,
+     "first_amt_med": 878.37,
+     "lost_before_first": 79.3,
+     "slot_cash": 211,
+     "slot_cash_p10": 0
+    },
+    "slot_cash": {
+     "Z50": 224,
+     "A25": 211,
+     "Z25": 62,
+     "R1": 41,
+     "R2": 36
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 502,
+      "p90": 818,
+      "max": 1570,
+      "accts": 3.05
+     },
+     "LIT_all": {
+      "mean": 530,
+      "p90": 906,
+      "max": 2576,
+      "accts": 3.11
+     },
+     "ATLAS_m1": {
+      "mean": 375,
+      "p90": 671,
+      "max": 2146,
+      "accts": 3.79
+     },
+     "ATLAS_all": {
+      "mean": 333,
+      "p90": 599,
+      "max": 2421,
+      "accts": 3.25
+     }
+    }
+   }
+  },
+  "P0|fp1000|h126": {
+   "H2": {
+    "n": 1000,
+    "cash_mo": 3056,
+    "fees_mo": 57.1,
+    "net_mo": 2999,
+    "net_total": 17994,
+    "net_p10": 6062,
+    "net_p50": 16956,
+    "p_net_below_0": 0.6,
+    "net_2mo": 3216,
+    "net_m1": 679,
+    "net_m1_p10": -63,
+    "m1_sessions": 21,
+    "cash_m1_any": 40.7,
+    "worst_day_p5": -2482,
+    "worst_day_min": -2601,
+    "worst_sig_p5": -2599,
+    "blow_mean": 2.37,
+    "blow_42": 36.7,
+    "blow3_10": 19.7,
+    "atlas_taken_pct": 99.4,
+    "first_cash_med": 25.0,
+    "no_cash_42": 19.0,
+    "evals": {
+     "Z50": {
+      "pass21": 79.4,
+      "pass42": 87.0,
+      "fail21": 7.9,
+      "fail42": 11.3,
+      "pass_6mo": 88.3,
+      "med_pass": 7.0
+     },
+     "Z25": {
+      "pass21": 61.1,
+      "pass42": 72.8,
+      "fail21": 0.3,
+      "fail42": 1.5,
+      "pass_6mo": 81.9,
+      "med_pass": 10.0
+     },
+     "R1": {
+      "pass21": 42.6,
+      "pass42": 76.5,
+      "fail21": 0.0,
+      "fail42": 1.3,
+      "pass_6mo": 95.2,
+      "med_pass": 24.0
+     },
+     "R2": {
+      "pass21": 25.1,
+      "pass42": 64.5,
+      "fail21": 0.0,
+      "fail42": 1.4,
+      "pass_6mo": 93.6,
+      "med_pass": 31.0
+     }
+    },
+    "a25": {
+     "first21": 32.7,
+     "first42": 67.0,
+     "first_med": 28.0,
+     "first_amt_med": 1000.0,
+     "lost_before_first": 7.4,
+     "slot_cash": 2685,
+     "slot_cash_p10": 1600
+    },
+    "slot_cash": {
+     "Z50": 6033,
+     "A25": 2685,
+     "Z25": 2613,
+     "R1": 3676,
+     "R2": 3331
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 458,
+      "p90": 767,
+      "max": 2112,
+      "accts": 2.6
+     },
+     "LIT_all": {
+      "mean": 614,
+      "p90": 1000,
+      "max": 2534,
+      "accts": 3.23
+     },
+     "ATLAS_m1": {
+      "mean": 506,
+      "p90": 809,
+      "max": 2395,
+      "accts": 3.68
+     },
+     "ATLAS_all": {
+      "mean": 668,
+      "p90": 1070,
+      "max": 2395,
+      "accts": 4.03
+     }
+    }
+   },
+   "H1": {
+    "n": 1000,
+    "cash_mo": 5360,
+    "fees_mo": 48.8,
+    "net_mo": 5311,
+    "net_total": 31868,
+    "net_p10": 13717,
+    "net_p50": 31437,
+    "p_net_below_0": 0.1,
+    "net_2mo": 4800,
+    "net_m1": 1031,
+    "net_m1_p10": -63,
+    "m1_sessions": 21,
+    "cash_m1_any": 55.6,
+    "worst_day_p5": -2349,
+    "worst_day_min": -2684,
+    "worst_sig_p5": -2011,
+    "blow_mean": 1.35,
+    "blow_42": 24.4,
+    "blow3_10": 8.0,
+    "atlas_taken_pct": 97.8,
+    "first_cash_med": 20.0,
+    "no_cash_42": 9.3,
+    "evals": {
+     "Z50": {
+      "pass21": 84.9,
+      "pass42": 93.5,
+      "fail21": 4.3,
+      "fail42": 5.7,
+      "pass_6mo": 94.1,
+      "med_pass": 8.0
+     },
+     "Z25": {
+      "pass21": 68.4,
+      "pass42": 79.4,
+      "fail21": 2.3,
+      "fail42": 4.0,
+      "pass_6mo": 88.4,
+      "med_pass": 10.0
+     },
+     "R1": {
+      "pass21": 21.4,
+      "pass42": 69.1,
+      "fail21": 0.1,
+      "fail42": 0.2,
+      "pass_6mo": 97.4,
+      "med_pass": 32.0
+     },
+     "R2": {
+      "pass21": 8.3,
+      "pass42": 52.5,
+      "fail21": 0.1,
+      "fail42": 0.2,
+      "pass_6mo": 96.1,
+      "med_pass": 41.0
+     }
+    },
+    "a25": {
+     "first21": 48.8,
+     "first42": 79.2,
+     "first_med": 20.0,
+     "first_amt_med": 1000.0,
+     "lost_before_first": 9.1,
+     "slot_cash": 3391,
+     "slot_cash_p10": 2400
+    },
+    "slot_cash": {
+     "Z50": 7173,
+     "A25": 3391,
+     "Z25": 3400,
+     "R1": 9725,
+     "R2": 8472
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 393,
+      "p90": 626,
+      "max": 1260,
+      "accts": 2.5
+     },
+     "LIT_all": {
+      "mean": 581,
+      "p90": 934,
+      "max": 1938,
+      "accts": 3.42
+     },
+     "ATLAS_m1": {
+      "mean": 436,
+      "p90": 733,
+      "max": 1992,
+      "accts": 3.56
+     },
+     "ATLAS_all": {
+      "mean": 638,
+      "p90": 1013,
+      "max": 2112,
+      "accts": 4.06
+     }
+    }
+   },
+   "REF": {
+    "n": 1000,
+    "cash_mo": 91,
+    "fees_mo": 203.0,
+    "net_mo": -112,
+    "net_total": -674,
+    "net_p10": -1615,
+    "net_p50": -1134,
+    "p_net_below_0": 84.0,
+    "net_2mo": -138,
+    "net_m1": -46,
+    "net_m1_p10": -349,
+    "m1_sessions": 21,
+    "cash_m1_any": 8.2,
+    "worst_day_p5": -2539,
+    "worst_day_min": -3020,
+    "worst_sig_p5": -2102,
+    "blow_mean": 14.4,
+    "blow_42": 95.0,
+    "blow3_10": 97.9,
+    "atlas_taken_pct": 96.6,
+    "first_cash_med": 35.0,
+    "no_cash_42": 84.9,
+    "evals": {
+     "Z50": {
+      "pass21": 30.9,
+      "pass42": 36.8,
+      "fail21": 42.5,
+      "fail42": 57.8,
+      "pass_6mo": 37.9,
+      "med_pass": 10.0
+     },
+     "Z25": {
+      "pass21": 15.7,
+      "pass42": 19.6,
+      "fail21": 17.5,
+      "fail42": 42.9,
+      "pass_6mo": 21.1,
+      "med_pass": 12.0
+     },
+     "R1": {
+      "pass21": 5.1,
+      "pass42": 11.3,
+      "fail21": 21.8,
+      "fail42": 60.8,
+      "pass_6mo": 13.8,
+      "med_pass": 25.0
+     },
+     "R2": {
+      "pass21": 2.0,
+      "pass42": 6.1,
+      "fail21": 21.6,
+      "fail42": 62.6,
+      "pass_6mo": 8.4,
+      "med_pass": 34.0
+     }
+    },
+    "a25": {
+     "first21": 7.6,
+     "first42": 12.4,
+     "first_med": 23.0,
+     "first_amt_med": 1000.0,
+     "lost_before_first": 83.1,
+     "slot_cash": 188,
+     "slot_cash_p10": 0
+    },
+    "slot_cash": {
+     "Z50": 224,
+     "A25": 188,
+     "Z25": 54,
+     "R1": 41,
+     "R2": 36
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 502,
+      "p90": 818,
+      "max": 1570,
+      "accts": 3.05
+     },
+     "LIT_all": {
+      "mean": 529,
+      "p90": 902,
+      "max": 2616,
+      "accts": 3.1
+     },
+     "ATLAS_m1": {
+      "mean": 376,
+      "p90": 674,
+      "max": 2146,
+      "accts": 3.79
+     },
+     "ATLAS_all": {
+      "mean": 334,
+      "p90": 600,
+      "max": 2421,
+      "accts": 3.26
+     }
+    }
+   }
+  },
+  "P0|fp250|h252": {
+   "H2": {
+    "n": 1000,
+    "cash_mo": 3571,
+    "fees_mo": 66.6,
+    "net_mo": 3505,
+    "net_total": 42058,
+    "net_p10": 21084,
+    "net_p50": 40797,
+    "p_net_below_0": 0.0,
+    "net_2mo": 3288,
+    "net_m1": 795,
+    "net_m1_p10": -63,
+    "m1_sessions": 21,
+    "cash_m1_any": 58.4,
+    "worst_day_p5": -2601,
+    "worst_day_min": -2701,
+    "worst_sig_p5": -2599,
+    "blow_mean": 5.04,
+    "blow_42": 35.5,
+    "blow3_10": 42.0,
+    "atlas_taken_pct": 98.6,
+    "first_cash_med": 19.0,
+    "no_cash_42": 12.0,
+    "evals": {
+     "Z50": {
+      "pass21": 78.2,
+      "pass42": 85.7,
+      "fail21": 8.9,
+      "fail42": 12.2,
+      "pass_6mo": 87.0,
+      "med_pass": 7.0
+     },
+     "Z25": {
+      "pass21": 59.2,
+      "pass42": 70.1,
+      "fail21": 0.4,
+      "fail42": 1.4,
+      "pass_6mo": 80.0,
+      "med_pass": 10.5
+     },
+     "R1": {
+      "pass21": 41.5,
+      "pass42": 76.0,
+      "fail21": 0.0,
+      "fail42": 0.4,
+      "pass_6mo": 95.1,
+      "med_pass": 24.0
+     },
+     "R2": {
+      "pass21": 24.8,
+      "pass42": 63.0,
+      "fail21": 0.0,
+      "fail42": 0.7,
+      "pass_6mo": 93.4,
+      "med_pass": 32.0
+     }
+    },
+    "a25": {
+     "first21": 51.8,
+     "first42": 79.2,
+     "first_med": 19.0,
+     "first_amt_med": 711.94,
+     "lost_before_first": 8.5,
+     "slot_cash": 5615,
+     "slot_cash_p10": 2976
+    },
+    "slot_cash": {
+     "Z50": 12670,
+     "A25": 5615,
+     "Z25": 5519,
+     "R1": 9759,
+     "R2": 9294
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 455,
+      "p90": 767,
+      "max": 2112,
+      "accts": 2.59
+     },
+     "LIT_all": {
+      "mean": 688,
+      "p90": 1112,
+      "max": 2534,
+      "accts": 3.64
+     },
+     "ATLAS_m1": {
+      "mean": 506,
+      "p90": 809,
+      "max": 2395,
+      "accts": 3.68
+     },
+     "ATLAS_all": {
+      "mean": 690,
+      "p90": 1079,
+      "max": 2395,
+      "accts": 4.08
+     }
+    }
+   },
+   "H1": {
+    "n": 1000,
+    "cash_mo": 6457,
+    "fees_mo": 58.5,
+    "net_mo": 6398,
+    "net_total": 76778,
+    "net_p10": 46740,
+    "net_p50": 75944,
+    "p_net_below_0": 0.0,
+    "net_2mo": 4449,
+    "net_m1": 1101,
+    "net_m1_p10": 0,
+    "m1_sessions": 21,
+    "cash_m1_any": 74.6,
+    "worst_day_p5": -2459,
+    "worst_day_min": -2684,
+    "worst_sig_p5": -2102,
+    "blow_mean": 2.9,
+    "blow_42": 25.7,
+    "blow3_10": 21.8,
+    "atlas_taken_pct": 95.0,
+    "first_cash_med": 12.0,
+    "no_cash_42": 5.3,
+    "evals": {
+     "Z50": {
+      "pass21": 84.8,
+      "pass42": 93.7,
+      "fail21": 3.7,
+      "fail42": 5.6,
+      "pass_6mo": 94.1,
+      "med_pass": 8.0
+     },
+     "Z25": {
+      "pass21": 70.6,
+      "pass42": 81.7,
+      "fail21": 2.5,
+      "fail42": 4.7,
+      "pass_6mo": 90.4,
+      "med_pass": 10.0
+     },
+     "R1": {
+      "pass21": 22.1,
+      "pass42": 73.2,
+      "fail21": 0.0,
+      "fail42": 0.2,
+      "pass_6mo": 98.6,
+      "med_pass": 31.0
+     },
+     "R2": {
+      "pass21": 8.1,
+      "pass42": 53.6,
+      "fail21": 0.0,
+      "fail42": 0.3,
+      "pass_6mo": 98.2,
+      "med_pass": 41.0
+     }
+    },
+    "a25": {
+     "first21": 71.1,
+     "first42": 88.6,
+     "first_med": 11.0,
+     "first_amt_med": 681.5699999999999,
+     "lost_before_first": 7.4,
+     "slot_cash": 7220,
+     "slot_cash_p10": 4800
+    },
+    "slot_cash": {
+     "Z50": 14955,
+     "A25": 7220,
+     "Z25": 7405,
+     "R1": 24497,
+     "R2": 23402
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 392,
+      "p90": 625,
+      "max": 1260,
+      "accts": 2.5
+     },
+     "LIT_all": {
+      "mean": 659,
+      "p90": 1013,
+      "max": 2035,
+      "accts": 3.91
+     },
+     "ATLAS_m1": {
+      "mean": 434,
+      "p90": 728,
+      "max": 1998,
+      "accts": 3.56
+     },
+     "ATLAS_all": {
+      "mean": 693,
+      "p90": 1028,
+      "max": 2112,
+      "accts": 4.26
+     }
+    }
+   },
+   "REF": {
+    "n": 1000,
+    "cash_mo": 93,
+    "fees_mo": 209.8,
+    "net_mo": -117,
+    "net_total": -1405,
+    "net_p10": -3087,
+    "net_p50": -2189,
+    "p_net_below_0": 85.1,
+    "net_2mo": -112,
+    "net_m1": -14,
+    "net_m1_p10": -349,
+    "m1_sessions": 21,
+    "cash_m1_any": 16.2,
+    "worst_day_p5": -2689,
+    "worst_day_min": -3032,
+    "worst_sig_p5": -2326,
+    "blow_mean": 29.75,
+    "blow_42": 93.9,
+    "blow3_10": 99.6,
+    "atlas_taken_pct": 95.9,
+    "first_cash_med": 39.0,
+    "no_cash_42": 75.8,
+    "evals": {
+     "Z50": {
+      "pass21": 29.1,
+      "pass42": 36.4,
+      "fail21": 43.5,
+      "fail42": 58.7,
+      "pass_6mo": 37.6,
+      "med_pass": 10.0
+     },
+     "Z25": {
+      "pass21": 14.3,
+      "pass42": 17.7,
+      "fail21": 18.6,
+      "fail42": 43.4,
+      "pass_6mo": 19.1,
+      "med_pass": 13.0
+     },
+     "R1": {
+      "pass21": 4.3,
+      "pass42": 8.8,
+      "fail21": 19.0,
+      "fail42": 58.5,
+      "pass_6mo": 12.2,
+      "med_pass": 29.0
+     },
+     "R2": {
+      "pass21": 1.3,
+      "pass42": 3.6,
+      "fail21": 19.2,
+      "fail42": 60.0,
+      "pass_6mo": 6.9,
+      "med_pass": 40.0
+     }
+    },
+    "a25": {
+     "first21": 15.8,
+     "first42": 22.0,
+     "first_med": 14.0,
+     "first_amt_med": 787.81,
+     "lost_before_first": 76.4,
+     "slot_cash": 297,
+     "slot_cash_p10": 0
+    },
+    "slot_cash": {
+     "Z50": 478,
+     "A25": 297,
+     "Z25": 129,
+     "R1": 108,
+     "R2": 99
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 497,
+      "p90": 810,
+      "max": 1747,
+      "accts": 3.02
+     },
+     "LIT_all": {
+      "mean": 539,
+      "p90": 936,
+      "max": 2596,
+      "accts": 3.17
+     },
+     "ATLAS_m1": {
+      "mean": 375,
+      "p90": 664,
+      "max": 2201,
+      "accts": 3.8
+     },
+     "ATLAS_all": {
+      "mean": 329,
+      "p90": 598,
+      "max": 2614,
+      "accts": 3.19
+     }
+    }
+   }
+  },
+  "P0|fp500|h252": {
+   "H2": {
+    "n": 1000,
+    "cash_mo": 3585,
+    "fees_mo": 66.2,
+    "net_mo": 3519,
+    "net_total": 42225,
+    "net_p10": 21259,
+    "net_p50": 40885,
+    "p_net_below_0": 0.0,
+    "net_2mo": 3328,
+    "net_m1": 815,
+    "net_m1_p10": -63,
+    "m1_sessions": 21,
+    "cash_m1_any": 53.8,
+    "worst_day_p5": -2601,
+    "worst_day_min": -2701,
+    "worst_sig_p5": -2599,
+    "blow_mean": 5.04,
+    "blow_42": 35.5,
+    "blow3_10": 41.8,
+    "atlas_taken_pct": 98.7,
+    "first_cash_med": 20.0,
+    "no_cash_42": 13.7,
+    "evals": {
+     "Z50": {
+      "pass21": 78.2,
+      "pass42": 85.7,
+      "fail21": 8.9,
+      "fail42": 12.2,
+      "pass_6mo": 87.0,
+      "med_pass": 7.0
+     },
+     "Z25": {
+      "pass21": 59.2,
+      "pass42": 70.1,
+      "fail21": 0.4,
+      "fail42": 1.4,
+      "pass_6mo": 80.0,
+      "med_pass": 10.5
+     },
+     "R1": {
+      "pass21": 41.5,
+      "pass42": 76.0,
+      "fail21": 0.0,
+      "fail42": 0.4,
+      "pass_6mo": 95.1,
+      "med_pass": 24.0
+     },
+     "R2": {
+      "pass21": 24.8,
+      "pass42": 63.0,
+      "fail21": 0.0,
+      "fail42": 0.7,
+      "pass_6mo": 93.4,
+      "med_pass": 32.0
+     }
+    },
+    "a25": {
+     "first21": 46.3,
+     "first42": 76.0,
+     "first_med": 21.0,
+     "first_amt_med": 882.4,
+     "lost_before_first": 8.5,
+     "slot_cash": 5696,
+     "slot_cash_p10": 3056
+    },
+    "slot_cash": {
+     "Z50": 12670,
+     "A25": 5696,
+     "Z25": 5600,
+     "R1": 9759,
+     "R2": 9294
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 455,
+      "p90": 767,
+      "max": 2112,
+      "accts": 2.59
+     },
+     "LIT_all": {
+      "mean": 687,
+      "p90": 1112,
+      "max": 2534,
+      "accts": 3.63
+     },
+     "ATLAS_m1": {
+      "mean": 506,
+      "p90": 809,
+      "max": 2395,
+      "accts": 3.68
+     },
+     "ATLAS_all": {
+      "mean": 690,
+      "p90": 1079,
+      "max": 2395,
+      "accts": 4.08
+     }
+    }
+   },
+   "H1": {
+    "n": 1000,
+    "cash_mo": 6462,
+    "fees_mo": 58.3,
+    "net_mo": 6404,
+    "net_total": 76849,
+    "net_p10": 46576,
+    "net_p50": 76033,
+    "p_net_below_0": 0.0,
+    "net_2mo": 4502,
+    "net_m1": 1131,
+    "net_m1_p10": 0,
+    "m1_sessions": 21,
+    "cash_m1_any": 70.3,
+    "worst_day_p5": -2459,
+    "worst_day_min": -2684,
+    "worst_sig_p5": -2102,
+    "blow_mean": 2.92,
+    "blow_42": 25.9,
+    "blow3_10": 21.7,
+    "atlas_taken_pct": 95.0,
+    "first_cash_med": 14.0,
+    "no_cash_42": 6.4,
+    "evals": {
+     "Z50": {
+      "pass21": 84.8,
+      "pass42": 93.7,
+      "fail21": 3.7,
+      "fail42": 5.6,
+      "pass_6mo": 94.1,
+      "med_pass": 8.0
+     },
+     "Z25": {
+      "pass21": 70.6,
+      "pass42": 81.7,
+      "fail21": 2.5,
+      "fail42": 4.7,
+      "pass_6mo": 90.4,
+      "med_pass": 10.0
+     },
+     "R1": {
+      "pass21": 22.1,
+      "pass42": 73.2,
+      "fail21": 0.0,
+      "fail42": 0.2,
+      "pass_6mo": 98.6,
+      "med_pass": 31.0
+     },
+     "R2": {
+      "pass21": 8.1,
+      "pass42": 53.6,
+      "fail21": 0.0,
+      "fail42": 0.3,
+      "pass_6mo": 98.2,
+      "med_pass": 41.0
+     }
+    },
+    "a25": {
+     "first21": 65.7,
+     "first42": 86.4,
+     "first_med": 14.0,
+     "first_amt_med": 841.7,
+     "lost_before_first": 7.7,
+     "slot_cash": 7266,
+     "slot_cash_p10": 4795
+    },
+    "slot_cash": {
+     "Z50": 14955,
+     "A25": 7266,
+     "Z25": 7429,
+     "R1": 24497,
+     "R2": 23402
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 392,
+      "p90": 625,
+      "max": 1260,
+      "accts": 2.5
+     },
+     "LIT_all": {
+      "mean": 658,
+      "p90": 1013,
+      "max": 2035,
+      "accts": 3.91
+     },
+     "ATLAS_m1": {
+      "mean": 434,
+      "p90": 728,
+      "max": 1998,
+      "accts": 3.56
+     },
+     "ATLAS_all": {
+      "mean": 692,
+      "p90": 1028,
+      "max": 2112,
+      "accts": 4.26
+     }
+    }
+   },
+   "REF": {
+    "n": 1000,
+    "cash_mo": 93,
+    "fees_mo": 209.8,
+    "net_mo": -117,
+    "net_total": -1407,
+    "net_p10": -3098,
+    "net_p50": -2203,
+    "p_net_below_0": 85.3,
+    "net_2mo": -113,
+    "net_m1": -20,
+    "net_m1_p10": -349,
+    "m1_sessions": 21,
+    "cash_m1_any": 13.5,
+    "worst_day_p5": -2689,
+    "worst_day_min": -3032,
+    "worst_sig_p5": -2336,
+    "blow_mean": 29.77,
+    "blow_42": 93.9,
+    "blow3_10": 99.6,
+    "atlas_taken_pct": 95.9,
+    "first_cash_med": 45.0,
+    "no_cash_42": 78.3,
+    "evals": {
+     "Z50": {
+      "pass21": 29.1,
+      "pass42": 36.4,
+      "fail21": 43.5,
+      "fail42": 58.7,
+      "pass_6mo": 37.6,
+      "med_pass": 10.0
+     },
+     "Z25": {
+      "pass21": 14.3,
+      "pass42": 17.7,
+      "fail21": 18.6,
+      "fail42": 43.4,
+      "pass_6mo": 19.1,
+      "med_pass": 13.0
+     },
+     "R1": {
+      "pass21": 4.3,
+      "pass42": 8.8,
+      "fail21": 19.0,
+      "fail42": 58.5,
+      "pass_6mo": 12.2,
+      "med_pass": 29.0
+     },
+     "R2": {
+      "pass21": 1.3,
+      "pass42": 3.6,
+      "fail21": 19.2,
+      "fail42": 60.0,
+      "pass_6mo": 6.9,
+      "med_pass": 40.0
+     }
+    },
+    "a25": {
+     "first21": 13.0,
+     "first42": 19.5,
+     "first_med": 18.0,
+     "first_amt_med": 874.56,
+     "lost_before_first": 78.3,
+     "slot_cash": 296,
+     "slot_cash_p10": 0
+    },
+    "slot_cash": {
+     "Z50": 478,
+     "A25": 296,
+     "Z25": 130,
+     "R1": 108,
+     "R2": 99
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 497,
+      "p90": 809,
+      "max": 1747,
+      "accts": 3.02
+     },
+     "LIT_all": {
+      "mean": 539,
+      "p90": 936,
+      "max": 2596,
+      "accts": 3.17
+     },
+     "ATLAS_m1": {
+      "mean": 375,
+      "p90": 664,
+      "max": 2201,
+      "accts": 3.8
+     },
+     "ATLAS_all": {
+      "mean": 329,
+      "p90": 598,
+      "max": 2614,
+      "accts": 3.19
+     }
+    }
+   }
+  },
+  "P0|fp1000|h252": {
+   "H2": {
+    "n": 1000,
+    "cash_mo": 3606,
+    "fees_mo": 65.0,
+    "net_mo": 3541,
+    "net_total": 42493,
+    "net_p10": 21049,
+    "net_p50": 41060,
+    "p_net_below_0": 0.0,
+    "net_2mo": 3300,
+    "net_m1": 729,
+    "net_m1_p10": -63,
+    "m1_sessions": 21,
+    "cash_m1_any": 42.5,
+    "worst_day_p5": -2601,
+    "worst_day_min": -2651,
+    "worst_sig_p5": -2599,
+    "blow_mean": 4.93,
+    "blow_42": 35.1,
+    "blow3_10": 40.6,
+    "atlas_taken_pct": 98.7,
+    "first_cash_med": 24.0,
+    "no_cash_42": 17.7,
+    "evals": {
+     "Z50": {
+      "pass21": 78.2,
+      "pass42": 85.7,
+      "fail21": 8.9,
+      "fail42": 12.2,
+      "pass_6mo": 87.0,
+      "med_pass": 7.0
+     },
+     "Z25": {
+      "pass21": 59.2,
+      "pass42": 70.1,
+      "fail21": 0.4,
+      "fail42": 1.4,
+      "pass_6mo": 80.0,
+      "med_pass": 10.5
+     },
+     "R1": {
+      "pass21": 41.5,
+      "pass42": 76.0,
+      "fail21": 0.0,
+      "fail42": 0.4,
+      "pass_6mo": 95.1,
+      "med_pass": 24.0
+     },
+     "R2": {
+      "pass21": 24.8,
+      "pass42": 63.0,
+      "fail21": 0.0,
+      "fail42": 0.7,
+      "pass_6mo": 93.4,
+      "med_pass": 32.0
+     }
+    },
+    "a25": {
+     "first21": 32.6,
+     "first42": 69.0,
+     "first_med": 28.0,
+     "first_amt_med": 1000.0,
+     "lost_before_first": 8.5,
+     "slot_cash": 5724,
+     "slot_cash_p10": 3200
+    },
+    "slot_cash": {
+     "Z50": 12788,
+     "A25": 5724,
+     "Z25": 5707,
+     "R1": 9759,
+     "R2": 9294
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 455,
+      "p90": 767,
+      "max": 2112,
+      "accts": 2.59
+     },
+     "LIT_all": {
+      "mean": 686,
+      "p90": 1109,
+      "max": 2534,
+      "accts": 3.62
+     },
+     "ATLAS_m1": {
+      "mean": 509,
+      "p90": 813,
+      "max": 2395,
+      "accts": 3.68
+     },
+     "ATLAS_all": {
+      "mean": 694,
+      "p90": 1079,
+      "max": 2395,
+      "accts": 4.09
+     }
+    }
+   },
+   "H1": {
+    "n": 1000,
+    "cash_mo": 6458,
+    "fees_mo": 57.1,
+    "net_mo": 6401,
+    "net_total": 76814,
+    "net_p10": 46822,
+    "net_p50": 76151,
+    "p_net_below_0": 0.0,
+    "net_2mo": 4456,
+    "net_m1": 1069,
+    "net_m1_p10": 0,
+    "m1_sessions": 21,
+    "cash_m1_any": 59.0,
+    "worst_day_p5": -2459,
+    "worst_day_min": -2684,
+    "worst_sig_p5": -2102,
+    "blow_mean": 2.83,
+    "blow_42": 25.0,
+    "blow3_10": 21.6,
+    "atlas_taken_pct": 95.2,
+    "first_cash_med": 19.0,
+    "no_cash_42": 9.1,
+    "evals": {
+     "Z50": {
+      "pass21": 84.8,
+      "pass42": 93.7,
+      "fail21": 3.7,
+      "fail42": 5.6,
+      "pass_6mo": 94.1,
+      "med_pass": 8.0
+     },
+     "Z25": {
+      "pass21": 70.6,
+      "pass42": 81.7,
+      "fail21": 2.5,
+      "fail42": 4.7,
+      "pass_6mo": 90.4,
+      "med_pass": 10.0
+     },
+     "R1": {
+      "pass21": 22.1,
+      "pass42": 73.2,
+      "fail21": 0.0,
+      "fail42": 0.2,
+      "pass_6mo": 98.6,
+      "med_pass": 31.0
+     },
+     "R2": {
+      "pass21": 8.1,
+      "pass42": 53.6,
+      "fail21": 0.0,
+      "fail42": 0.3,
+      "pass_6mo": 98.2,
+      "med_pass": 41.0
+     }
+    },
+    "a25": {
+     "first21": 51.2,
+     "first42": 80.5,
+     "first_med": 20.0,
+     "first_amt_med": 1000.0,
+     "lost_before_first": 7.7,
+     "slot_cash": 7194,
+     "slot_cash_p10": 4800
+    },
+    "slot_cash": {
+     "Z50": 14978,
+     "A25": 7194,
+     "Z25": 7428,
+     "R1": 24497,
+     "R2": 23402
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 392,
+      "p90": 625,
+      "max": 1260,
+      "accts": 2.5
+     },
+     "LIT_all": {
+      "mean": 654,
+      "p90": 1011,
+      "max": 2132,
+      "accts": 3.88
+     },
+     "ATLAS_m1": {
+      "mean": 436,
+      "p90": 730,
+      "max": 2042,
+      "accts": 3.56
+     },
+     "ATLAS_all": {
+      "mean": 693,
+      "p90": 1028,
+      "max": 2112,
+      "accts": 4.25
+     }
+    }
+   },
+   "REF": {
+    "n": 1000,
+    "cash_mo": 88,
+    "fees_mo": 209.5,
+    "net_mo": -121,
+    "net_total": -1454,
+    "net_p10": -3122,
+    "net_p50": -2247,
+    "p_net_below_0": 85.8,
+    "net_2mo": -148,
+    "net_m1": -42,
+    "net_m1_p10": -349,
+    "m1_sessions": 21,
+    "cash_m1_any": 8.5,
+    "worst_day_p5": -2719,
+    "worst_day_min": -3032,
+    "worst_sig_p5": -2349,
+    "blow_mean": 29.71,
+    "blow_42": 93.6,
+    "blow3_10": 99.7,
+    "atlas_taken_pct": 95.9,
+    "first_cash_med": 68.0,
+    "no_cash_42": 85.2,
+    "evals": {
+     "Z50": {
+      "pass21": 29.1,
+      "pass42": 36.4,
+      "fail21": 43.5,
+      "fail42": 58.7,
+      "pass_6mo": 37.6,
+      "med_pass": 10.0
+     },
+     "Z25": {
+      "pass21": 14.3,
+      "pass42": 17.7,
+      "fail21": 18.6,
+      "fail42": 43.4,
+      "pass_6mo": 19.1,
+      "med_pass": 13.0
+     },
+     "R1": {
+      "pass21": 4.3,
+      "pass42": 8.8,
+      "fail21": 19.0,
+      "fail42": 58.5,
+      "pass_6mo": 12.2,
+      "med_pass": 29.0
+     },
+     "R2": {
+      "pass21": 1.3,
+      "pass42": 3.6,
+      "fail21": 19.2,
+      "fail42": 60.0,
+      "pass_6mo": 6.9,
+      "med_pass": 40.0
+     }
+    },
+    "a25": {
+     "first21": 7.8,
+     "first42": 12.6,
+     "first_med": 22.0,
+     "first_amt_med": 1000.0,
+     "lost_before_first": 83.9,
+     "slot_cash": 254,
+     "slot_cash_p10": 0
+    },
+    "slot_cash": {
+     "Z50": 483,
+     "A25": 254,
+     "Z25": 118,
+     "R1": 108,
+     "R2": 99
+    },
+    "sig_risk": {
+     "LIT_m1": {
+      "mean": 497,
+      "p90": 809,
+      "max": 1747,
+      "accts": 3.02
+     },
+     "LIT_all": {
+      "mean": 539,
+      "p90": 935,
+      "max": 2616,
+      "accts": 3.17
+     },
+     "ATLAS_m1": {
+      "mean": 375,
+      "p90": 666,
+      "max": 2290,
+      "accts": 3.8
+     },
+     "ATLAS_all": {
+      "mean": 330,
+      "p90": 598,
+      "max": 2614,
+      "accts": 3.2
+     }
+    }
+   }
+  }
+ }
+}
