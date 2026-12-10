@@ -7,6 +7,7 @@
   d. tick: the snapshot taken before the roll, ONE alert after it (only when off), never twice, a failed send retried, PC off at
      18:05 = reconciled on the next run; a missing NinjaTrader row = that account skipped; 30 days kept
   e. the recon block: labels only (no Name / number), <= 300 bytes; pc_report carries it and runs the tick
+  f. night-brieftruth: NinjaTrader's ~17:30 realized reset never wipes the day; rows keep the Name (PC-only); day_rows for the brief
     python -X utf8 -m tests.test_nt_recon
 """
 from __future__ import annotations
@@ -172,8 +173,42 @@ def part_e():
     check("e4 reporting only: never writes control/command.json or a book", "command.json" not in me and "live_state" not in me)
 
 
+def part_f():
+    """night-brieftruth: NinjaTrader's ~17:30 realized reset never wipes the day; the rows keep the Name (PC-only); day_rows."""
+    old = {"Zlarior 50K": {"nm": A50, "nt_real": -361.64, "nt_cash": 51538.0, "t": 100, "rt": 100}}
+    new = {"Zlarior 50K": {"nm": A50, "nt_real": 0.0, "nt_cash": 51538.0, "t": 200}}
+    k = R.keep_realized(new, old)["Zlarior 50K"]
+    check("f1 a $0 realized after a non-zero one, cash unchanged = the reset: the earlier realized + its time kept",
+          k["nt_real"] == -361.64 and k["rt"] == 100 and k["t"] == 200, k)
+    moved = R.keep_realized({"Zlarior 50K": {**new["Zlarior 50K"], "nt_cash": 51600.0}}, old)["Zlarior 50K"]
+    check("f2 the cash moved (a real flat-to-$0 day is impossible without it, a new trade is): the new reading stands",
+          moved["nt_real"] == 0.0 and moved["rt"] == 200, moved)
+    check("f3 no earlier snapshot: unchanged + rt", R.keep_realized(new, None)["Zlarior 50K"]["rt"] == 200)
+    rr = R.reconcile({"Zlarior 50K": {**k, "bot_day": -396.19, "bot_bal": 51538.0}})
+    check("f4 a reconciled row keeps the Name + NinjaTrader's realized and its time (this PC-only file)",
+          rr[0]["nm"] == A50 and rr[0]["nt_real"] == -361.64 and rr[0]["real_t"] == 100 and rr[0]["nt_day"] == -361.64, rr)
+    raw = json.dumps(R.tiny({"hist": [{"day": "2026-12-09", "rows": rr}]}))
+    check("f5 ... and the status post's recon block still has no Name", "TEST" not in raw and "1188" not in raw, raw)
+    tmp = tempfile.mkdtemp(prefix="recon_f_")
+    try:
+        snd = lambda a: True  # noqa: E731
+        R.tick(now=ts(2026, 12, 9, 17, 20), root=tmp, sender=snd, inputs=(live(), nt(r50=-361.64, c50=51538.0)))
+        R.tick(now=ts(2026, 12, 9, 17, 40), root=tmp, sender=snd, inputs=(live(), nt(r50=0.0, c50=51538.0, r25=0.0, rf=0.0)))
+        pend = R.day_rows("2026-12-09", tmp)
+        z = [r for r in pend if r["nm"] == A50]
+        check("f6 day_rows before the 18:05 reconcile: the pending snapshot reconciled now, realized kept through the reset",
+              z and z[0]["nt_day"] == -361.64 and z[0]["src"] == "realized", pend)
+        R.tick(now=ts(2026, 12, 9, 18, 5), root=tmp, sender=snd)
+        z = [r for r in R.day_rows("2026-12-09", tmp) if r["nm"] == A50]
+        check("f7 after it: the same row from the history", z and z[0]["nt_day"] == -361.64, z)
+        check("f8 another day / no file: [] (never another day's numbers)", R.day_rows("2026-12-08", tmp) == []
+              and R.day_rows("2026-12-09", os.path.join(tmp, "nope")) == [])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main():
-    for part in (part_a, part_b, part_c, part_d, part_e):
+    for part in (part_a, part_b, part_c, part_d, part_e, part_f):
         try:
             part()
         except Exception as e:  # noqa: BLE001
