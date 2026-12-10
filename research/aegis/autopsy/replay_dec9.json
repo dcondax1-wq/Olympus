@@ -1,0 +1,152 @@
+{
+ "generated": "2026-12-10T04:31:46+00:00",
+ "limits": [
+  "no Dec 8 VIX close: 2R target in place of the VIX band (entry time / price / stop unaffected)",
+  "5m execution"
+ ],
+ "sets": {
+  "chart": {
+   "history_end_et": "12-03 16:55",
+   "pc_bars_from_et": "12-08 21:00",
+   "cases": [
+    {
+     "case": "EMA probe at the 03:05 open (closed bars up to the 03:00-03:05 bar)",
+     "open_t": 1796803500,
+     "open_et": "12-09 03:05",
+     "signals": {
+      "ema_lon_vix": null,
+      "macd_sweep": null
+     }
+    },
+    {
+     "case": "EMA probe one bar EARLIER, 03:00 open (closed bars up to 02:55)",
+     "open_t": 1796803200,
+     "open_et": "12-09 03:00",
+     "signals": {
+      "ema_lon_vix": null,
+      "macd_sweep": null
+     }
+    },
+    {
+     "case": "EMA probe one bar LATER, 03:10 open",
+     "open_t": 1796803800,
+     "open_et": "12-09 03:10",
+     "signals": {
+      "ema_lon_vix": null,
+      "macd_sweep": null
+     }
+    },
+    {
+     "case": "MACD probe at the 09:30 open (closed bars up to the 09:25-09:30 bar)",
+     "open_t": 1796826600,
+     "open_et": "12-09 09:30",
+     "signals": {
+      "ema_lon_vix": null,
+      "macd_sweep": {
+       "dir": -1,
+       "entry": 26589.0,
+       "stop": 26665.5,
+       "risk_pts": 76.5,
+       "qty_at_500": 3,
+       "setup": "MACD divergence at a sweep + 5m CISD"
+      }
+     }
+    },
+    {
+     "case": "MACD probe one bar EARLIER, 09:25 open (closed bars up to 09:20)",
+     "open_t": 1796826300,
+     "open_et": "12-09 09:25",
+     "signals": {
+      "ema_lon_vix": null,
+      "macd_sweep": null
+     }
+    },
+    {
+     "case": "MACD probe one bar LATER, 09:35 open (the 09:30 bar complete)",
+     "open_t": 1796826900,
+     "open_et": "12-09 09:35",
+     "signals": {
+      "ema_lon_vix": null,
+      "macd_sweep": null
+     }
+    }
+   ],
+   "note": "the PC's chart posts: first-seen bars from Dec 8 21:00 ET; Dec 4-8 missing (trend / levels not the PC's)"
+  },
+  "pack": {
+   "history_end_et": "12-02 16:55",
+   "pc_bars_from_et": "12-02 18:00",
+   "cases": [
+    {
+     "case": "EMA probe at the 03:05 open (closed bars up to the 03:00-03:05 bar)",
+     "open_t": 1796803500,
+     "open_et": "12-09 03:05",
+     "signals": {
+      "ema_lon_vix": {
+       "dir": -1,
+       "entry": 26460.0,
+       "stop": 26519.0,
+       "risk_pts": 59.0,
+       "qty_at_500": 4,
+       "setup": "EMA trend pullback short: sweep + 5m CISD"
+      },
+      "macd_sweep": null
+     }
+    },
+    {
+     "case": "EMA probe one bar EARLIER, 03:00 open (closed bars up to 02:55)",
+     "open_t": 1796803200,
+     "open_et": "12-09 03:00",
+     "signals": {
+      "ema_lon_vix": null,
+      "macd_sweep": null
+     }
+    },
+    {
+     "case": "EMA probe one bar LATER, 03:10 open",
+     "open_t": 1796803800,
+     "open_et": "12-09 03:10",
+     "signals": {
+      "ema_lon_vix": null,
+      "macd_sweep": null
+     }
+    },
+    {
+     "case": "MACD probe at the 09:30 open (closed bars up to the 09:25-09:30 bar)",
+     "open_t": 1796826600,
+     "open_et": "12-09 09:30",
+     "signals": {
+      "ema_lon_vix": null,
+      "macd_sweep": {
+       "dir": -1,
+       "entry": 26588.75,
+       "stop": 26665.5,
+       "risk_pts": 76.75,
+       "qty_at_500": 3,
+       "setup": "MACD divergence at a sweep + 5m CISD"
+      }
+     }
+    },
+    {
+     "case": "MACD probe one bar EARLIER, 09:25 open (closed bars up to 09:20)",
+     "open_t": 1796826300,
+     "open_et": "12-09 09:25",
+     "signals": {
+      "ema_lon_vix": null,
+      "macd_sweep": null
+     }
+    },
+    {
+     "case": "MACD probe one bar LATER, 09:35 open (the 09:30 bar complete)",
+     "open_t": 1796826900,
+     "open_et": "12-09 09:35",
+     "signals": {
+      "ema_lon_vix": null,
+      "macd_sweep": null
+     }
+    }
+   ],
+   "note": "the PC's day packs: every bar of Dec 3-9 (the complete history the decisions had)"
+  }
+ }
+}

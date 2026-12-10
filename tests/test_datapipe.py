@@ -91,6 +91,8 @@ def make_pc(tmp, contract="MNQ 12-26"):
         {"t": ts(DAY, 11, 0), "side": "exit", "qty": 1, "entry_t": ts(DAY, 10, 0), "reason": "STOP", "pnl": -80.0, "result": {"ok": True}}]})
     wjson(os.path.join(root, "data", "live_state_accounts.json"), {"accounts": {"b25k_2": {"nt_account": ACCT_B, "ledger": [
         {"t": e1 + 6, "side": "buy", "qty": 1, "entry_t": e1, "result": {"ok": True, "adapter": "ninjatrader", "account": ACCT_B}},
+        {"t": e1 + 800, "side": "exit", "qty": 1, "entry_t": e1, "reason": "HAND CLOSE", "pnl": 28.56, "pnl_src": "nt_realized",
+         "exit_t": e1 + 800},
         {"t": e1 + 1001, "side": "sell", "qty": 1, "entry_t": e1 + 990, "result": {"ok": False, "adapter": "ninjatrader",
                                                                                    "error": f"{ACCT_B} Limit 0"}}]}}})
     os.makedirs(os.path.join(root, "data", "brain"), exist_ok=True)
@@ -126,6 +128,17 @@ def privacy_checks():
           ACCT_A not in s and "MFFUFOO55554444" not in s and "...4444" in s and o["entry"] == 21000.25 and "<path>" in o["text"], s)
 
 
+def exit_mode_edges():
+    rows = [{"side": "exit", "mode": "paper", "entry_t": [1], "src": "a", "acct": "x"},
+            {"side": "buy", "mode": "live", "entry_t": [1], "src": "a", "acct": "x", "adapter": "n"},
+            {"side": "exit", "mode": "paper", "entry_t": None, "src": "a", "acct": "x"},
+            {"side": "buy", "mode": "live", "entry_t": 5, "src": "b", "acct": "x", "adapter": "n"},
+            {"side": "exit", "mode": "paper", "entry_t": 5, "src": "a", "acct": "x"}]
+    out = DP._exit_modes(rows)
+    check("b. exit mode: odd entry_t never raises, another src's entry is not borrowed",
+          [r["mode"] for r in out] == ["live", "live", "paper", "live", "paper"], out)
+
+
 def pack_checks(tmp, root, nt):
     frames = DP.bar_frames(nt, os.path.join(tmp, "arc"))
     files = DP.pack_day(DAY, frames, DP.ledger_rows(root), DP.known_names(root, nt), root, now=ts(DAY, 17, 30), build_twin=False,
@@ -139,6 +152,11 @@ def pack_checks(tmp, root, nt):
     bots = {(r["bot"], r["acct"], r["mode"]) for r in tr}
     check("b. pack: every ledger (Zlarior main, extra account b25k_2, ATLAS paper) tagged bot / acct / mode",
           {("zlarior", "zlarior", "live"), ("zlarior", "b25k_2", "live"), ("atlas", "atlas", "paper")} <= bots, bots)
+    hc = [r for r in tr if r["acct"] == "b25k_2" and r.get("side") == "exit"]
+    pe = [r for r in tr if r["acct"] == "atlas" and r.get("side") == "exit"]
+    check("b. pack: a hand close with no adapter of its own takes its LIVE entry's mode (2026-12-04 was packed as paper); "
+          "a paper book's exit stays paper",
+          [r["mode"] for r in hc] == ["live"] and [r["mode"] for r in pe] == ["paper"], (hc, pe))
     allb = b"".join(gzip.decompress(v) if v[:2] == b"\x1f\x8b" else v for v in files.values())
     check("b. pack: no full account name / balance / Windows path anywhere in the day",
           ACCT_A.encode() not in allb and ACCT_B.encode() not in allb and b"49192" not in allb and b"Users" not in allb)
@@ -327,6 +345,7 @@ def main():
     try:
         root, nt = make_pc(tmp)
         privacy_checks()
+        exit_mode_edges()
         pack_checks(tmp, root, nt)
         remote = push_checks(tmp, root, nt)
         review_checks()

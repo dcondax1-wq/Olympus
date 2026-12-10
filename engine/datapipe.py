@@ -474,7 +474,34 @@ def ledger_rows(root: str = ROOT, exec_store: str | None = None) -> list:
     for r in _jl_read(ep):
         if r.get("t") is not None:
             out.append({**r, "src": "main", "bot": "zlarior", "acct": "zlarior", "mode": _mode(r, r.get("adapter"), None)})
-    return out
+    return _exit_modes(out)
+
+
+def _exit_modes(rows: list) -> list:
+    """An exit row that carries no adapter of its own takes its entry's mode (same src / acct / entry_t). 2026-12-04: four hand
+    closes of LIVE S/R entries (combo ledgers, no adapter at the top of the file) were packed as "paper". Never raises (an odd
+    row is left as it was); the mode is a label only."""
+    try:
+        def own(r):
+            res = r.get("result") if isinstance(r.get("result"), dict) else {}
+            return bool(res.get("adapter") or r.get("adapter"))
+
+        def key(r):
+            k = (str(r.get("src")), str(r.get("acct")), str(r.get("entry_t")))
+            return None if r.get("entry_t") is None else k
+        ent = {}
+        for r in rows:
+            k = key(r)
+            if k and str(r.get("side")) != "exit" and own(r):
+                ent.setdefault(k, r.get("mode"))
+        for r in rows:
+            if str(r.get("side")) == "exit" and r.get("mode") == "paper" and not own(r):
+                m = ent.get(key(r)) if key(r) else None
+                if m and m != "paper":
+                    r["mode"] = m
+    except Exception:
+        pass
+    return rows
 
 
 KEYS = ARCHIVE + ".keys"                               # one short hash of _rkey per archived row (collect's index)

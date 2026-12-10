@@ -1,0 +1,292 @@
+{
+ "v": 1,
+ "kind": "aegis-forensics",
+ "date": "2026-12-03",
+ "generated": "2026-12-10T04:55:42+00:00",
+ "root": "aegis-autopsy",
+ "pack": true,
+ "sources": {
+  "books": [
+   "2026-12-03/trades.jsonl.gz"
+  ],
+  "fills": 8,
+  "bars_5m": "MNQ_5m",
+  "bars_1m": "MNQ_1m"
+ },
+ "trades": [
+  {
+   "entry_t": 1796290140,
+   "entry_et": "2026-12-03 04:29:00",
+   "day": "2026-12-03",
+   "dir": 1,
+   "strategy": "lit",
+   "member": "LIT",
+   "accounts": 1,
+   "fields": {
+    "signal_time": {
+     "value": "2026-12-03 04:29:00",
+     "status": "computed",
+     "source": "the signal is the close of the 5m bar before the entry open (engine/account_b.entry: tb = last closed 5m bar + 300; LIT 1m entries: see candle_times)"
+    },
+    "candle_times": {
+     "value": {
+      "signal_bar_open_et": "2026-12-03 04:24:00",
+      "signal_bar_close_et": "2026-12-03 04:29:00",
+      "entry_bar_open_et": "2026-12-03 04:29:00"
+     },
+     "status": "computed",
+     "source": "bar times = bar OPEN (LE_BarFeed / LE_Feed)"
+    },
+    "contract": {
+     "value": [
+      "MNQ 12-26"
+     ],
+     "status": "evidence",
+     "source": "logs/ninjatrader_oif*.log PLACE lines"
+    },
+    "strategy_version": {
+     "value": {
+      "strategy": "lit",
+      "member": "LIT",
+      "pc_code_at_pack": "e0a698908"
+     },
+     "status": "evidence",
+     "source": "git HEAD + sha256 of second_model.json / live_model.json; the bot runs what it imported at its start"
+    },
+    "liquidity_level": {
+     "value": null,
+     "status": "insufficient",
+     "settle": "no replay for lit (LIT: data/lit_journal.jsonl; S/R: tools/second_sr); settle: re-run on the PC's le_feed MNQ_5m.csv (29 days) with this tool"
+    },
+    "sweep_extreme": {
+     "value": null,
+     "status": "insufficient",
+     "settle": "no replay for lit (LIT: data/lit_journal.jsonl; S/R: tools/second_sr); settle: re-run on the PC's le_feed MNQ_5m.csv (29 days) with this tool"
+    },
+    "sweep_distance": {
+     "value": null,
+     "status": "insufficient",
+     "settle": "no replay for lit (LIT: data/lit_journal.jsonl; S/R: tools/second_sr); settle: re-run on the PC's le_feed MNQ_5m.csv (29 days) with this tool"
+    },
+    "atr": {
+     "value": null,
+     "status": "insufficient",
+     "settle": "no replay for lit (LIT: data/lit_journal.jsonl; S/R: tools/second_sr); settle: re-run on the PC's le_feed MNQ_5m.csv (29 days) with this tool"
+    },
+    "cisd_level": {
+     "value": null,
+     "status": "insufficient",
+     "settle": "no replay for lit (LIT: data/lit_journal.jsonl; S/R: tools/second_sr); settle: re-run on the PC's le_feed MNQ_5m.csv (29 days) with this tool"
+    },
+    "conditions": {
+     "value": null,
+     "status": "insufficient",
+     "settle": "no replay for lit (LIT: data/lit_journal.jsonl; S/R: tools/second_sr); settle: re-run on the PC's le_feed MNQ_5m.csv (29 days) with this tool"
+    },
+    "intended_entry": {
+     "value": {
+      "50K bot": 27386.75
+     },
+     "status": "evidence",
+     "source": "ledger entry rows (model price at the probe)"
+    },
+    "fill": {
+     "value": {
+      "50K bot": 27386.75
+     },
+     "status": "evidence",
+     "source": "ledger legs fill_px / logs/exec_audit"
+    },
+    "stop": {
+     "value": 27334.75,
+     "status": "evidence",
+     "source": "ledger entry rows (the routed stop)"
+    },
+    "target": {
+     "value": 27685.5,
+     "status": "evidence",
+     "source": "ledger entry rows (the routed target)"
+    },
+    "risk_per_contract": {
+     "value": {
+      "50K bot": {
+       "pts": 52.0,
+       "usd_per_micro": 105.9,
+       "from": "fill"
+      }
+     },
+     "status": "computed",
+     "source": "|entry - stop| x $2 + $1.90"
+    },
+    "qty_per_account": {
+     "value": {
+      "50K bot": {
+       "qty": 2,
+       "account": "50K bot (account)"
+      }
+     },
+     "status": "evidence",
+     "source": "ledger entry rows"
+    },
+    "fees_slippage": {
+     "value": {
+      "50K bot": {
+       "fees_usd": 3.8,
+       "entry_slip_ticks_vs_model": -0.0,
+       "exit_slip_ticks": null,
+       "exit_fill_px": null
+      }
+     },
+     "status": "computed",
+     "source": "+ ticks = worse than the model; exit from logs/exec_audit stop / target fills"
+    },
+    "mfe": {
+     "value": {
+      "mfe_pts": 36.0,
+      "bars": 23,
+      "tf": "1m",
+      "stop_reached_bar_et": "04:51",
+      "mfe_r": 0.692
+     },
+     "status": "computed",
+     "source": "bars from the entry to the stop / exit, from the first fill 27386.75 (the order of high / low inside the first and last bar is unknown)"
+    },
+    "mae": {
+     "value": {
+      "mae_pts": 52.0,
+      "bars": 23,
+      "tf": "1m",
+      "stop_reached_bar_et": "04:51",
+      "mae_r": 1.0
+     },
+     "status": "computed",
+     "source": "bars from the entry to the stop / exit (capped at the stop once a bar reaches it)"
+    },
+    "exit_reason": {
+     "value": {
+      "50K bot": "STOP"
+     },
+     "status": "evidence",
+     "source": "ledger exit rows"
+    },
+    "account_loss": {
+     "value": {
+      "50K bot": {
+       "booked_usd": -212.8,
+       "booked_is_model": true,
+       "fills_usd": null,
+       "fill_to_stop_usd": -211.8
+      }
+     },
+     "status": "evidence",
+     "source": "closes / exit rows (booked) + entry / exit fills (price x qty - fees)"
+    },
+    "fleet_loss": {
+     "value": {
+      "accounts": 1,
+      "micros": 2,
+      "risk_at_stop_usd": 211.8,
+      "booked_usd": -212.8,
+      "fills_usd": null,
+      "fill_to_stop_usd": -211.8
+     },
+     "status": "computed",
+     "source": "sum over every book that took this signal"
+    },
+    "feed_freshness": {
+     "value": {
+      "signal_bar_in_5m_file": false,
+      "bar_file_5m": "MNQ_5m",
+      "missing_1m_last_hour": 0,
+      "order_out_s_after_open": {
+       "50K bot": 4.0
+      },
+      "bot_uptime_near_entry": [
+       {
+        "et": "04:21",
+        "running": true,
+        "blocked": false,
+        "feed_block": null,
+        "kill": false
+       },
+       {
+        "et": "04:25",
+        "running": true,
+        "blocked": false,
+        "feed_block": null,
+        "kill": false
+       },
+       {
+        "et": "04:29",
+        "running": true,
+        "blocked": false,
+        "feed_block": null,
+        "kill": false
+       },
+       {
+        "et": "04:33",
+        "running": true,
+        "blocked": false,
+        "feed_block": null,
+        "kill": false
+       }
+      ]
+     },
+     "status": "computed",
+     "source": "bar files + ledger route times"
+    },
+    "order_ack_latency": {
+     "value": {
+      "LIT on 25K #2 (account)": {
+       "sent_s_after_open": 2.408,
+       "ack_s_after_send": 0.051,
+       "fill_s_after_sent": 1.245
+      },
+      "50K bot (account)": {
+       "sent_s_after_open": 2.408,
+       "ack_s_after_send": 0.053,
+       "fill_s_after_sent": 1.556
+      }
+     },
+     "status": "evidence",
+     "source": "engine/datapipe.day_fills (OIF audit log + exec_audit)"
+    },
+    "live_vs_backtest": {
+     "value": [
+      "50K bot: booked $ is the MODEL's exit, not the broker's"
+     ],
+     "status": "computed",
+     "source": "fills vs model, replay vs routed levels"
+    }
+   },
+   "insufficient": [
+    "liquidity_level",
+    "sweep_extreme",
+    "sweep_distance",
+    "atr",
+    "cisd_level",
+    "conditions"
+   ],
+   "flags": [
+    "1 filled entry with no ledger row in these books (LIT on 25K #2): real exposure the books do not show"
+   ],
+   "replay": {
+    "found": null,
+    "why": "STOP"
+   },
+   "not_routed": [
+    "[Rapid EOD 25K] entry at 04:29 ET at 0 instead of 2: two week: one winner passes: 2 micros x 298.9 pts target covers $1,131; skip: best-day rule 30%: 1 micro's winner pays more than $428: no trade",
+    "[Rapid EOD 25K] entry at 04:29 ET NOT routed on this account: two week: one winner passes: 2 micros x 298.9 pts target covers $1,131; skip: best-day rule 30%: 1 micro's winner pays more than $428: no trade"
+   ],
+   "unbooked_fills": [
+    {
+     "book": "LIT on 25K #2",
+     "qty": 2,
+     "fill_px": 27386.75,
+     "account": "LIT on 25K #2 (account)"
+    }
+   ]
+  }
+ ],
+ "sanitized": "account numbers replaced by lane names; the ntfy topics are not named"
+}

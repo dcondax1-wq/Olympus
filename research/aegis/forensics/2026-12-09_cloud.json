@@ -1,0 +1,791 @@
+{
+ "v": 1,
+ "kind": "aegis-forensics",
+ "date": "2026-12-09",
+ "generated": "2026-12-10T04:32:19+00:00",
+ "root": "aegis-autopsy",
+ "pack": true,
+ "sources": {
+  "books": [
+   "2026-12-09/trades.jsonl.gz"
+  ],
+  "fills": 31,
+  "bars_5m": "MNQ_5m",
+  "bars_1m": "MNQ_1m"
+ },
+ "trades": [
+  {
+   "entry_t": 1796803500,
+   "entry_et": "2026-12-09 03:05:00",
+   "day": "2026-12-09",
+   "dir": -1,
+   "strategy": "ema_lon_vix",
+   "member": "EMA",
+   "accounts": 5,
+   "fields": {
+    "signal_time": {
+     "value": "2026-12-09 03:05:00",
+     "status": "computed",
+     "source": "the signal is the close of the 5m bar before the entry open (engine/account_b.entry: tb = last closed 5m bar + 300; LIT 1m entries: see candle_times)"
+    },
+    "candle_times": {
+     "value": {
+      "signal_bar_open_et": "2026-12-09 03:00:00",
+      "signal_bar_close_et": "2026-12-09 03:05:00",
+      "entry_bar_open_et": "2026-12-09 03:05:00"
+     },
+     "status": "computed",
+     "source": "bar times = bar OPEN (LE_BarFeed / LE_Feed)"
+    },
+    "contract": {
+     "value": [
+      "MNQ 12-26"
+     ],
+     "status": "evidence",
+     "source": "logs/ninjatrader_oif*.log PLACE lines"
+    },
+    "strategy_version": {
+     "value": {
+      "strategy": "ema_lon_vix",
+      "member": "EMA",
+      "pc_code_at_pack": "e0a698908"
+     },
+     "status": "evidence",
+     "source": "git HEAD + sha256 of second_model.json / live_model.json; the bot runs what it imported at its start"
+    },
+    "liquidity_level": {
+     "value": {
+      "swing_swept": true
+     },
+     "status": "computed",
+     "source": "replay of the bot's research code on the bot's bars"
+    },
+    "sweep_extreme": {
+     "value": {
+      "price": 26518.75,
+      "bar_open_et": "2026-12-09 02:50:00"
+     },
+     "status": "computed",
+     "source": "replay"
+    },
+    "sweep_distance": {
+     "value": {
+      "atr": 0.428
+     },
+     "status": "computed",
+     "source": "replay"
+    },
+    "atr": {
+     "value": 29.23,
+     "status": "computed",
+     "source": "ATR(14) 5m at the signal bar, replay"
+    },
+    "cisd_level": {
+     "value": 26479.25,
+     "status": "computed",
+     "source": "replay"
+    },
+    "conditions": {
+     "value": {
+      "trend_15m_with_trade": true,
+      "trend_1h_with_trade": true,
+      "pullback_reached_ema50": true,
+      "swing_swept": true,
+      "sweep_depth_atr": 0.428,
+      "cisd_body_atr": 1.557,
+      "weekday": 2,
+      "all_entry_rules_pass": true
+     },
+     "status": "computed",
+     "source": "replay"
+    },
+    "intended_entry": {
+     "value": {
+      "50K bot": 26460.0,
+      "ATLAS account B": 26460.0,
+      "Rapid EOD #2 lane": 26460.0,
+      "Rapid EOD lane": 26460.0,
+      "combo lane b25k_2": 26460.0
+     },
+     "status": "evidence",
+     "source": "ledger entry rows (model price at the probe)"
+    },
+    "fill": {
+     "value": {
+      "50K bot": 26457.625,
+      "ATLAS account B": 26452.5,
+      "Rapid EOD #2 lane": 26456.5,
+      "Rapid EOD lane": 26455.0,
+      "combo lane b25k_2": 26458.25
+     },
+     "status": "evidence",
+     "source": "ledger legs fill_px / logs/exec_audit"
+    },
+    "stop": {
+     "value": 26519.0,
+     "status": "evidence",
+     "source": "ledger entry rows (the routed stop)"
+    },
+    "target": {
+     "value": 26325.25,
+     "status": "evidence",
+     "source": "ledger entry rows (the routed target)"
+    },
+    "risk_per_contract": {
+     "value": {
+      "50K bot": {
+       "pts": 61.38,
+       "usd_per_micro": 124.65,
+       "from": "fill"
+      },
+      "ATLAS account B": {
+       "pts": 66.5,
+       "usd_per_micro": 134.9,
+       "from": "fill"
+      },
+      "Rapid EOD #2 lane": {
+       "pts": 62.5,
+       "usd_per_micro": 126.9,
+       "from": "fill"
+      },
+      "Rapid EOD lane": {
+       "pts": 64.0,
+       "usd_per_micro": 129.9,
+       "from": "fill"
+      },
+      "combo lane b25k_2": {
+       "pts": 60.75,
+       "usd_per_micro": 123.4,
+       "from": "fill"
+      }
+     },
+     "status": "computed",
+     "source": "|entry - stop| x $2 + $1.90"
+    },
+    "qty_per_account": {
+     "value": {
+      "50K bot": {
+       "qty": 2,
+       "account": "50K bot"
+      },
+      "ATLAS account B": {
+       "qty": 1,
+       "account": "ATLAS account B"
+      },
+      "Rapid EOD #2 lane": {
+       "qty": 1,
+       "account": "Rapid EOD #2 lane"
+      },
+      "Rapid EOD lane": {
+       "qty": 1,
+       "account": "Rapid EOD lane"
+      },
+      "combo lane b25k_2": {
+       "qty": 1,
+       "account": "combo lane b25k_2"
+      }
+     },
+     "status": "evidence",
+     "source": "ledger entry rows"
+    },
+    "fees_slippage": {
+     "value": {
+      "50K bot": {
+       "fees_usd": 3.8,
+       "entry_slip_ticks_vs_model": 9.5,
+       "exit_slip_ticks": null,
+       "exit_fill_px": null
+      },
+      "ATLAS account B": {
+       "fees_usd": 1.9,
+       "entry_slip_ticks_vs_model": 30.0,
+       "exit_slip_ticks": null,
+       "exit_fill_px": null
+      },
+      "Rapid EOD #2 lane": {
+       "fees_usd": 1.9,
+       "entry_slip_ticks_vs_model": 14.0,
+       "exit_slip_ticks": null,
+       "exit_fill_px": null
+      },
+      "Rapid EOD lane": {
+       "fees_usd": 1.9,
+       "entry_slip_ticks_vs_model": 20.0,
+       "exit_slip_ticks": null,
+       "exit_fill_px": null
+      },
+      "combo lane b25k_2": {
+       "fees_usd": 1.9,
+       "entry_slip_ticks_vs_model": 7.0,
+       "exit_slip_ticks": null,
+       "exit_fill_px": null
+      }
+     },
+     "status": "computed",
+     "source": "+ ticks = worse than the model; exit from logs/exec_audit stop / target fills"
+    },
+    "mfe": {
+     "value": {
+      "mfe_pts": 20.62,
+      "bars": 53,
+      "tf": "1m",
+      "stop_reached_bar_et": "03:57",
+      "mfe_r": 0.336
+     },
+     "status": "computed",
+     "source": "bars from the entry to the stop / exit, from the first fill 26457.625 (the order of high / low inside the first and last bar is unknown)"
+    },
+    "mae": {
+     "value": {
+      "mae_pts": 61.38,
+      "bars": 53,
+      "tf": "1m",
+      "stop_reached_bar_et": "03:57",
+      "mae_r": 1.0
+     },
+     "status": "computed",
+     "source": "bars from the entry to the stop / exit (capped at the stop once a bar reaches it)"
+    },
+    "exit_reason": {
+     "value": {
+      "50K bot": "STOP",
+      "ATLAS account B": "STOP",
+      "Rapid EOD #2 lane": "STOP",
+      "Rapid EOD lane": "STOP",
+      "combo lane b25k_2": "STOP"
+     },
+     "status": "evidence",
+     "source": "ledger exit rows"
+    },
+    "account_loss": {
+     "value": {
+      "50K bot": {
+       "booked_usd": -240.79,
+       "booked_is_model": true,
+       "fills_usd": null,
+       "fill_to_stop_usd": -249.3
+      },
+      "ATLAS account B": {
+       "booked_usd": -120.39,
+       "booked_is_model": true,
+       "fills_usd": null,
+       "fill_to_stop_usd": -134.9
+      },
+      "Rapid EOD #2 lane": {
+       "booked_usd": -120.39,
+       "booked_is_model": true,
+       "fills_usd": null,
+       "fill_to_stop_usd": -126.9
+      },
+      "Rapid EOD lane": {
+       "booked_usd": -120.39,
+       "booked_is_model": true,
+       "fills_usd": null,
+       "fill_to_stop_usd": -129.9
+      },
+      "combo lane b25k_2": {
+       "booked_usd": -120.39,
+       "booked_is_model": true,
+       "fills_usd": null,
+       "fill_to_stop_usd": -123.4
+      }
+     },
+     "status": "evidence",
+     "source": "closes / exit rows (booked) + entry / exit fills (price x qty - fees)"
+    },
+    "fleet_loss": {
+     "value": {
+      "accounts": 5,
+      "micros": 6,
+      "risk_at_stop_usd": 764.4,
+      "booked_usd": -722.35,
+      "fills_usd": null,
+      "fill_to_stop_usd": -764.4
+     },
+     "status": "computed",
+     "source": "sum over every book that took this signal"
+    },
+    "feed_freshness": {
+     "value": {
+      "signal_bar_in_5m_file": true,
+      "bar_file_5m": "MNQ_5m",
+      "missing_1m_last_hour": 0,
+      "order_out_s_after_open": {
+       "50K bot": 4.0,
+       "ATLAS account B": 5.0,
+       "Rapid EOD #2 lane": 7.0,
+       "Rapid EOD lane": 6.0,
+       "combo lane b25k_2": 15.0
+      },
+      "bot_uptime_near_entry": [
+       {
+        "et": "02:58",
+        "running": true,
+        "blocked": false,
+        "feed_block": null,
+        "kill": false
+       },
+       {
+        "et": "03:02",
+        "running": true,
+        "blocked": false,
+        "feed_block": null,
+        "kill": false
+       },
+       {
+        "et": "03:06",
+        "running": true,
+        "blocked": false,
+        "feed_block": null,
+        "kill": false
+       }
+      ]
+     },
+     "status": "computed",
+     "source": "bar files + ledger route times"
+    },
+    "order_ack_latency": {
+     "value": {
+      "Rapid EOD lane": {
+       "sent_s_after_open": 6.092,
+       "ack_s_after_send": 0.0,
+       "fill_s_after_sent": 0.115
+      },
+      "Rapid EOD #2 lane": {
+       "sent_s_after_open": 6.853,
+       "ack_s_after_send": 0.0,
+       "fill_s_after_sent": 0.119
+      },
+      "Rapid EOD #3 lane": {
+       "sent_s_after_open": 7.674,
+       "ack_s_after_send": 0.0,
+       "fill_s_after_sent": null
+      },
+      "combo lane b25k_2": {
+       "sent_s_after_open": 14.76,
+       "ack_s_after_send": 0.0,
+       "fill_s_after_sent": 0.145
+      },
+      "50K bot": {
+       "sent_s_after_open": 3.171,
+       "ack_s_after_send": 0.101,
+       "fill_s_after_sent": 1.355
+      }
+     },
+     "status": "evidence",
+     "source": "engine/datapipe.day_fills (OIF audit log + exec_audit)"
+    },
+    "live_vs_backtest": {
+     "value": [
+      "50K bot: fill 26,457.62 vs model 26,460.00 (+9.5 ticks, + = worse than the model)",
+      "50K bot: booked $ is the MODEL's exit, not the broker's",
+      "ATLAS account B: fill 26,452.50 vs model 26,460.00 (+30.0 ticks, + = worse than the model)",
+      "ATLAS account B: booked $ is the MODEL's exit, not the broker's",
+      "Rapid EOD #2 lane: fill 26,456.50 vs model 26,460.00 (+14.0 ticks, + = worse than the model)",
+      "Rapid EOD #2 lane: booked $ is the MODEL's exit, not the broker's",
+      "Rapid EOD lane: fill 26,455.00 vs model 26,460.00 (+20.0 ticks, + = worse than the model)",
+      "Rapid EOD lane: booked $ is the MODEL's exit, not the broker's",
+      "combo lane b25k_2: fill 26,458.25 vs model 26,460.00 (+7.0 ticks, + = worse than the model)",
+      "combo lane b25k_2: booked $ is the MODEL's exit, not the broker's"
+     ],
+     "status": "computed",
+     "source": "fills vs model, replay vs routed levels"
+    }
+   },
+   "insufficient": [],
+   "flags": [
+    "50K bot: entry +9.5 ticks vs the model, + = worse (execution)",
+    "ATLAS account B: entry +30.0 ticks vs the model, + = worse (execution)",
+    "Rapid EOD #2 lane: entry +14.0 ticks vs the model, + = worse (execution)",
+    "Rapid EOD lane: entry +20.0 ticks vs the model, + = worse (execution)",
+    "one signal on 5 accounts: $764 at the stop across the fleet (risk allocation)",
+    "1 more entry sent but never filled (Rapid EOD #3 lane)"
+   ],
+   "replay": {
+    "found": true,
+    "signal_bar_open": 1796803200,
+    "entry_model": 26460.0,
+    "stop": 26519.0,
+    "risk_pts": 59.0,
+    "atr_5m": 29.23,
+    "cisd": 26479.25,
+    "extreme": 26518.75,
+    "extreme_bar_open": 1796802600,
+    "conditions": {
+     "trend_15m_with_trade": true,
+     "trend_1h_with_trade": true,
+     "pullback_reached_ema50": true,
+     "swing_swept": true,
+     "sweep_depth_atr": 0.428,
+     "cisd_body_atr": 1.557,
+     "weekday": 2,
+     "all_entry_rules_pass": true
+    },
+    "ema50_5m_at_signal": 26468.33
+   },
+   "not_filled": [
+    {
+     "book": "Rapid EOD #3 lane",
+     "qty": 3,
+     "account": "Rapid EOD #3 lane",
+     "why": "MNQ 12-26: fill not reported yet: the stop and target go in the moment NinjaTrader reports it (next poll)"
+    }
+   ]
+  },
+  {
+   "entry_t": 1796826600,
+   "entry_et": "2026-12-09 09:30:00",
+   "day": "2026-12-09",
+   "dir": -1,
+   "strategy": "macd_sweep",
+   "member": "MACD",
+   "accounts": 3,
+   "fields": {
+    "signal_time": {
+     "value": "2026-12-09 09:30:00",
+     "status": "computed",
+     "source": "the signal is the close of the 5m bar before the entry open (engine/account_b.entry: tb = last closed 5m bar + 300; LIT 1m entries: see candle_times)"
+    },
+    "candle_times": {
+     "value": {
+      "signal_bar_open_et": "2026-12-09 09:25:00",
+      "signal_bar_close_et": "2026-12-09 09:30:00",
+      "entry_bar_open_et": "2026-12-09 09:30:00"
+     },
+     "status": "computed",
+     "source": "bar times = bar OPEN (LE_BarFeed / LE_Feed)"
+    },
+    "contract": {
+     "value": [
+      "MNQ 12-26"
+     ],
+     "status": "evidence",
+     "source": "logs/ninjatrader_oif*.log PLACE lines"
+    },
+    "strategy_version": {
+     "value": {
+      "strategy": "macd_sweep",
+      "member": "MACD",
+      "pc_code_at_pack": "e0a698908"
+     },
+     "status": "evidence",
+     "source": "git HEAD + sha256 of second_model.json / live_model.json; the bot runs what it imported at its start"
+    },
+    "liquidity_level": {
+     "value": {
+      "level": 26527.25,
+      "swept_at_et": "2026-12-09 07:35:00"
+     },
+     "status": "computed",
+     "source": "replay of the bot's research code on the bot's bars"
+    },
+    "sweep_extreme": {
+     "value": {
+      "price": 26665.25,
+      "bar_open_et": "2026-12-09 09:15:00"
+     },
+     "status": "computed",
+     "source": "replay"
+    },
+    "sweep_distance": {
+     "value": {
+      "pts": 138.0,
+      "atr": 4.25,
+      "min_atr": 0.5
+     },
+     "status": "computed",
+     "source": "replay"
+    },
+    "atr": {
+     "value": 37.22,
+     "status": "computed",
+     "source": "ATR(14) 5m at the signal bar, replay"
+    },
+    "cisd_level": {
+     "value": 26602.5,
+     "status": "computed",
+     "source": "replay"
+    },
+    "conditions": {
+     "value": {
+      "line_at_extreme": 36.122,
+      "line_at_prior_swing": 38.492,
+      "prior_swing_px": 26657.5,
+      "prior_swing_open": 1796823900,
+      "divergence": "bearish"
+     },
+     "status": "computed",
+     "source": "replay"
+    },
+    "intended_entry": {
+     "value": {
+      "50K bot": 26589.0,
+      "ATLAS account B": 26589.0,
+      "combo lane b25k_2": 26589.0
+     },
+     "status": "evidence",
+     "source": "ledger entry rows (model price at the probe)"
+    },
+    "fill": {
+     "value": {
+      "50K bot": 26610.25,
+      "ATLAS account B": 26618.0,
+      "combo lane b25k_2": 26606.5
+     },
+     "status": "evidence",
+     "source": "ledger legs fill_px / logs/exec_audit"
+    },
+    "stop": {
+     "value": 26665.5,
+     "status": "evidence",
+     "source": "ledger entry rows (the routed stop)"
+    },
+    "target": {
+     "value": 26325.25,
+     "status": "evidence",
+     "source": "ledger entry rows (the routed target)"
+    },
+    "risk_per_contract": {
+     "value": {
+      "50K bot": {
+       "pts": 55.25,
+       "usd_per_micro": 112.4,
+       "from": "fill"
+      },
+      "ATLAS account B": {
+       "pts": 47.5,
+       "usd_per_micro": 96.9,
+       "from": "fill"
+      },
+      "combo lane b25k_2": {
+       "pts": 59.0,
+       "usd_per_micro": 119.9,
+       "from": "fill"
+      }
+     },
+     "status": "computed",
+     "source": "|entry - stop| x $2 + $1.90"
+    },
+    "qty_per_account": {
+     "value": {
+      "50K bot": {
+       "qty": 1,
+       "account": "50K bot"
+      },
+      "ATLAS account B": {
+       "qty": 1,
+       "account": "ATLAS account B"
+      },
+      "combo lane b25k_2": {
+       "qty": 1,
+       "account": "combo lane b25k_2"
+      }
+     },
+     "status": "evidence",
+     "source": "ledger entry rows"
+    },
+    "fees_slippage": {
+     "value": {
+      "50K bot": {
+       "fees_usd": 1.9,
+       "entry_slip_ticks_vs_model": -85.0,
+       "exit_slip_ticks": null,
+       "exit_fill_px": null
+      },
+      "ATLAS account B": {
+       "fees_usd": 1.9,
+       "entry_slip_ticks_vs_model": -116.0,
+       "exit_slip_ticks": null,
+       "exit_fill_px": null
+      },
+      "combo lane b25k_2": {
+       "fees_usd": 1.9,
+       "entry_slip_ticks_vs_model": -70.0,
+       "exit_slip_ticks": null,
+       "exit_fill_px": null
+      }
+     },
+     "status": "computed",
+     "source": "+ ticks = worse than the model; exit from logs/exec_audit stop / target fills"
+    },
+    "mfe": {
+     "value": {
+      "mfe_pts": 31.0,
+      "bars": 1,
+      "tf": "1m",
+      "stop_reached_bar_et": "09:30",
+      "mfe_r": 0.561
+     },
+     "status": "computed",
+     "source": "bars from the entry to the stop / exit, from the first fill 26610.25 (the order of high / low inside the first and last bar is unknown)"
+    },
+    "mae": {
+     "value": {
+      "mae_pts": 55.25,
+      "bars": 1,
+      "tf": "1m",
+      "stop_reached_bar_et": "09:30",
+      "mae_r": 1.0
+     },
+     "status": "computed",
+     "source": "bars from the entry to the stop / exit (capped at the stop once a bar reaches it)"
+    },
+    "exit_reason": {
+     "value": {
+      "50K bot": "STOP",
+      "ATLAS account B": "STOP",
+      "combo lane b25k_2": "STOP"
+     },
+     "status": "evidence",
+     "source": "ledger exit rows"
+    },
+    "account_loss": {
+     "value": {
+      "50K bot": {
+       "booked_usd": -155.4,
+       "booked_is_model": true,
+       "fills_usd": null,
+       "fill_to_stop_usd": -112.4
+      },
+      "ATLAS account B": {
+       "booked_usd": -155.4,
+       "booked_is_model": true,
+       "fills_usd": null,
+       "fill_to_stop_usd": -96.9
+      },
+      "combo lane b25k_2": {
+       "booked_usd": -155.4,
+       "booked_is_model": true,
+       "fills_usd": null,
+       "fill_to_stop_usd": -119.9
+      }
+     },
+     "status": "evidence",
+     "source": "closes / exit rows (booked) + entry / exit fills (price x qty - fees)"
+    },
+    "fleet_loss": {
+     "value": {
+      "accounts": 3,
+      "micros": 3,
+      "risk_at_stop_usd": 329.2,
+      "booked_usd": -466.2,
+      "fills_usd": null,
+      "fill_to_stop_usd": -329.2
+     },
+     "status": "computed",
+     "source": "sum over every book that took this signal"
+    },
+    "feed_freshness": {
+     "value": {
+      "signal_bar_in_5m_file": true,
+      "bar_file_5m": "MNQ_5m",
+      "missing_1m_last_hour": 0,
+      "order_out_s_after_open": {
+       "50K bot": 4.0,
+       "ATLAS account B": 5.0,
+       "combo lane b25k_2": 15.0
+      },
+      "bot_uptime_near_entry": [
+       {
+        "et": "09:23",
+        "running": true,
+        "blocked": false,
+        "feed_block": null,
+        "kill": false
+       },
+       {
+        "et": "09:27",
+        "running": true,
+        "blocked": false,
+        "feed_block": null,
+        "kill": false
+       },
+       {
+        "et": "09:31",
+        "running": true,
+        "blocked": false,
+        "feed_block": null,
+        "kill": false
+       }
+      ]
+     },
+     "status": "computed",
+     "source": "bar files + ledger route times"
+    },
+    "order_ack_latency": {
+     "value": {
+      "ATLAS account B": {
+       "sent_s_after_open": 5.115,
+       "ack_s_after_send": 0.0,
+       "fill_s_after_sent": 0.081
+      },
+      "50K bot": {
+       "sent_s_after_open": 3.706,
+       "ack_s_after_send": 0.252,
+       "fill_s_after_sent": 0.364
+      }
+     },
+     "status": "evidence",
+     "source": "engine/datapipe.day_fills (OIF audit log + exec_audit)"
+    },
+    "live_vs_backtest": {
+     "value": [
+      "50K bot: fill 26,610.25 vs model 26,589.00 (-85.0 ticks, + = worse than the model)",
+      "50K bot: booked $ is the MODEL's exit, not the broker's",
+      "ATLAS account B: fill 26,618.00 vs model 26,589.00 (-116.0 ticks, + = worse than the model)",
+      "ATLAS account B: booked $ is the MODEL's exit, not the broker's",
+      "combo lane b25k_2: fill 26,606.50 vs model 26,589.00 (-70.0 ticks, + = worse than the model)",
+      "combo lane b25k_2: booked $ is the MODEL's exit, not the broker's"
+     ],
+     "status": "computed",
+     "source": "fills vs model, replay vs routed levels"
+    }
+   },
+   "insufficient": [],
+   "flags": [
+    "50K bot: entry -85.0 ticks vs the model, + = worse (execution)",
+    "ATLAS account B: entry -116.0 ticks vs the model, + = worse (execution)",
+    "combo lane b25k_2: entry -70.0 ticks vs the model, + = worse (execution)",
+    "one signal on 3 accounts: $329 at the stop across the fleet (risk allocation)",
+    "the 'sweep' ran 4.2 ATR past the level: a trend leg more than a stop run",
+    "1 more entry sent but never filled (Rapid EOD #3 lane)"
+   ],
+   "replay": {
+    "found": true,
+    "signal_bar_open": 1796826300,
+    "level": 26527.25,
+    "sweep_bar_open": 1796819700,
+    "extreme": 26665.25,
+    "extreme_bar_open": 1796825700,
+    "cisd": 26602.5,
+    "stop": 26665.5,
+    "atr_5m": 37.22,
+    "atr_at_sweep": 32.47,
+    "depth_atr": 4.25,
+    "depth_min": 0.5,
+    "sweep_distance_pts": 138.0,
+    "macd": {
+     "line_at_extreme": 36.122,
+     "line_at_prior_swing": 38.492,
+     "prior_swing_px": 26657.5,
+     "prior_swing_open": 1796823900,
+     "divergence": "bearish"
+    },
+    "entry_model": 26588.75
+   },
+   "not_filled": [
+    {
+     "book": "Rapid EOD #3 lane",
+     "qty": 1,
+     "account": "Rapid EOD #3 lane",
+     "why": "MNQ 12-26: fill not reported yet: the stop and target go in the moment NinjaTrader reports it (next poll)"
+    }
+   ],
+   "not_routed": [
+    "[ATLAS Rapid Rapid EOD lane] MACD SHORT at the 09:30 ET open NOT routed on account B: size 0 ($250 risk (min $250, 30% of the $870 room, the day left) / $160 a micro -> 1; best-day rule 30%: a winner pays <= $428 -> 0)",
+    "[ATLAS Rapid Rapid EOD #2 lane] MACD SHORT at the 09:30 ET open NOT routed on account B: size 0 ($250 risk (min $250, 30% of the $872 room, the day left) / $160 a micro -> 1; best-day rule 30%: a winner pays <= $428 -> 0)"
+   ]
+  }
+ ],
+ "note": "Built in the cloud on 2026-12-10 from the PC's own datapipe day packs (--pack): account names replaced by their lane. Booked $ = the model's exit; fill_to_stop_usd = the fill to the stop price (the NinjaTrader day P&L of every account matches it within $0.40). Named _cloud so that a PC run of the tool (default out research/aegis/forensics/<date>.json, an untracked file) never edits a tracked file and never holds back the auto-update."
+}

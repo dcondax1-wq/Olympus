@@ -1,0 +1,307 @@
+{
+ "v": 1,
+ "kind": "aegis-real-vs-booked",
+ "generated": "2026-12-10T05:00:25Z",
+ "flag_usd": 50.0,
+ "days": [
+  {
+   "day": "2026-12-01",
+   "rows": [
+    {
+     "account": "50K",
+     "booked": 0.21,
+     "booked_src": "state: hand close booked by the old code",
+     "real": 662.0,
+     "real_src": "state: NinjaTrader realized; status: balance $50,401.00 (Nov 30) -> $51,063 (Dec 1 close)",
+     "real_kind": "evidence",
+     "diff": -661.79,
+     "flag": true
+    },
+    {
+     "account": "1-micro lane (account not named in the source)",
+     "booked": 0.1,
+     "booked_src": "state: hand close booked by the old code",
+     "real": 333.0,
+     "real_src": "state: NinjaTrader realized",
+     "real_kind": "evidence",
+     "diff": -332.9,
+     "flag": true
+    },
+    {
+     "account": "1-micro lane (account not named in the source)",
+     "booked": 0.1,
+     "booked_src": "state: hand close booked by the old code",
+     "real": 335.0,
+     "real_src": "state: NinjaTrader realized",
+     "real_kind": "evidence",
+     "diff": -334.9,
+     "flag": true
+    }
+   ],
+   "booked_all": 0.41,
+   "booked_known": 0.41,
+   "real_known": 1330.0,
+   "diff_known": -1329.59,
+   "unknown_accounts": 0,
+   "flag": true,
+   "why": "The old code booked hand closes at about $0. Fixed that evening (engine/hand_truth.py, NinjaTrader's realized $)."
+  },
+  {
+   "day": "2026-12-02",
+   "rows": [
+    {
+     "account": "50K",
+     "booked": 1014.3,
+     "booked_src": "export: 02:30 long, 3 micros, TARGET",
+     "real": 1015.8,
+     "real_src": "fill 27,257.25 to the 27,427.50 target; balance $51,063 -> $51,867 over Dec 2-3 agrees",
+     "real_kind": "math",
+     "diff": -1.5,
+     "flag": false
+    },
+    {
+     "account": "ATLAS funded",
+     "booked": 676.2,
+     "booked_src": "export: 02:30 long, 2 micros, TARGET",
+     "real": 674.2,
+     "real_src": "fill 27,258.00 to the 27,427.50 target",
+     "real_kind": "math",
+     "diff": 2.0,
+     "flag": false
+    },
+    {
+     "account": "Rapid",
+     "booked": 338.1,
+     "booked_src": "export: 02:30 long, 1 micro, TARGET",
+     "real": 339.6,
+     "real_src": "fill 27,256.75 to the 27,427.50 target",
+     "real_kind": "math",
+     "diff": -1.5,
+     "flag": false
+    },
+    {
+     "account": "25K #2",
+     "booked": 338.1,
+     "booked_src": "export: 02:30 long, 1 micro, TARGET",
+     "real": 338.6,
+     "real_src": "fill 27,257.25 to the 27,427.50 target",
+     "real_kind": "math",
+     "diff": -0.5,
+     "flag": false
+    }
+   ],
+   "booked_all": 2366.7,
+   "booked_known": 2366.7,
+   "real_known": 2368.2,
+   "diff_known": -1.5,
+   "unknown_accounts": 0,
+   "flag": false,
+   "why": ""
+  },
+  {
+   "day": "2026-12-03",
+   "rows": [
+    {
+     "account": "50K",
+     "booked": -212.8,
+     "booked_src": "pack ledger: 04:29 LIT long, 2 micros, STOP",
+     "real": -211.8,
+     "real_src": "fill 27,386.75 to the 27,334.75 stop; ledger truth_check 'today -$212'",
+     "real_kind": "math",
+     "diff": -1.0,
+     "flag": false
+    },
+    {
+     "account": "25K #2",
+     "booked": -212.8,
+     "booked_src": "export only: the pack ledger has NO row for this lane (its fill is in the pack)",
+     "real": -211.8,
+     "real_src": "pack fill 2 micros at 27,386.75 to the 27,334.75 stop",
+     "real_kind": "math",
+     "diff": -1.0,
+     "flag": false
+    }
+   ],
+   "booked_all": -425.6,
+   "booked_known": -425.6,
+   "real_known": -423.6,
+   "diff_known": -2.0,
+   "unknown_accounts": 0,
+   "flag": false,
+   "why": "The 25K #2 LIT lane filled 2 micros but has no row in the pack's ledger (it is in the export)."
+  },
+  {
+   "day": "2026-12-04",
+   "rows": [
+    {
+     "account": "50K",
+     "booked": 61.12,
+     "booked_src": "pack ledger: 10:15 S/R long, HAND CLOSE",
+     "real": 59.58,
+     "real_src": "balance $51,867 (ledger, rounded) -> $51,926.58 (status Dec 6 and Dec 8)",
+     "real_kind": "evidence",
+     "diff": 1.54,
+     "flag": false
+    },
+    {
+     "account": "ATLAS funded",
+     "booked": -15.9,
+     "booked_src": "pack exit row labelled 'paper': STOP moved by hand",
+     "real": -15.92,
+     "real_src": "balance $25,883 (ledger, rounded) -> $25,867.08 (status Dec 6 and Dec 8)",
+     "real_kind": "evidence",
+     "diff": 0.02,
+     "flag": false
+    },
+    {
+     "account": "25K #2",
+     "booked": 28.56,
+     "booked_src": "pack exit row labelled 'paper': HAND CLOSE",
+     "real": 27.0,
+     "real_src": "balance $25,670 (ledger) -> $25,697 (Dec 9 NinjaTrader $25,454 + $243); both rounded to $1",
+     "real_kind": "evidence",
+     "diff": 1.56,
+     "flag": false
+    },
+    {
+     "account": "Rapid",
+     "booked": 18.06,
+     "booked_src": "pack exit row labelled 'paper': HAND CLOSE",
+     "real": 18.06,
+     "real_src": "the exit row's own NinjaTrader realized $ (pnl_src nt_realized); no balance in the sources to cross-check",
+     "real_kind": "evidence (not cross-checked)",
+     "diff": 0.0,
+     "flag": false
+    },
+    {
+     "account": "Rapid #2",
+     "booked": 19.56,
+     "booked_src": "pack exit row labelled 'paper': HAND CLOSE",
+     "real": 19.56,
+     "real_src": "the exit row's own NinjaTrader realized $ (pnl_src nt_realized); no balance in the sources to cross-check",
+     "real_kind": "evidence (not cross-checked)",
+     "diff": 0.0,
+     "flag": false
+    }
+   ],
+   "booked_all": 111.4,
+   "booked_known": 111.4,
+   "real_known": 108.28,
+   "diff_known": 3.12,
+   "unknown_accounts": 0,
+   "flag": false,
+   "why": "Hand closes booked at NinjaTrader's realized $ (the Dec 1 fix working). Four of the five exit rows were packed with mode 'paper' for LIVE entries (fixed in engine/datapipe.py on this branch); the Rapid #3 slot sent 2 micros that never filled."
+  },
+  {
+   "day": "2026-12-07",
+   "rows": [
+    {
+     "account": "all",
+     "booked": 0.0,
+     "booked_src": "pack: no entries",
+     "real": 0.0,
+     "real_src": "pack: no fills; status: 50K and ATLAS balances unchanged",
+     "real_kind": "evidence",
+     "diff": 0.0,
+     "flag": false
+    }
+   ],
+   "booked_all": 0.0,
+   "booked_known": 0.0,
+   "real_known": 0.0,
+   "diff_known": 0.0,
+   "unknown_accounts": 0,
+   "flag": false,
+   "why": ""
+  },
+  {
+   "day": "2026-12-08",
+   "rows": [
+    {
+     "account": "all",
+     "booked": 0.0,
+     "booked_src": "pack: no entries",
+     "real": 0.0,
+     "real_src": "pack: no fills; status: 50K and ATLAS balances unchanged",
+     "real_kind": "evidence",
+     "diff": 0.0,
+     "flag": false
+    }
+   ],
+   "booked_all": 0.0,
+   "booked_known": 0.0,
+   "real_known": 0.0,
+   "diff_known": 0.0,
+   "unknown_accounts": 0,
+   "flag": false,
+   "why": ""
+  },
+  {
+   "day": "2026-12-09",
+   "rows": [
+    {
+     "account": "50K",
+     "booked": -396.19,
+     "booked_src": "pack ledger: EMA -240.79 + MACD -155.40",
+     "real": -361.64,
+     "real_src": "nt: NinjaTrader day",
+     "real_kind": "evidence",
+     "diff": -34.55,
+     "flag": false
+    },
+    {
+     "account": "ATLAS funded",
+     "booked": -275.79,
+     "booked_src": "pack ledger: EMA -120.39 + MACD -155.40",
+     "real": -231.76,
+     "real_src": "nt: NinjaTrader day",
+     "real_kind": "evidence",
+     "diff": -44.03,
+     "flag": false
+    },
+    {
+     "account": "25K #2",
+     "booked": -275.79,
+     "booked_src": "pack ledger: EMA -120.39 + MACD -155.40",
+     "real": -243.0,
+     "real_src": "nt: NinjaTrader day",
+     "real_kind": "evidence",
+     "diff": -32.79,
+     "flag": false
+    },
+    {
+     "account": "Rapid",
+     "booked": -120.39,
+     "booked_src": "pack ledger: EMA -120.39 (MACD not routed)",
+     "real": -130.0,
+     "real_src": "nt: NinjaTrader day",
+     "real_kind": "evidence",
+     "diff": 9.61,
+     "flag": false
+    },
+    {
+     "account": "Rapid #2",
+     "booked": -120.39,
+     "booked_src": "pack ledger: EMA -120.39 (MACD not routed)",
+     "real": -127.0,
+     "real_src": "nt: NinjaTrader day",
+     "real_kind": "evidence",
+     "diff": 6.61,
+     "flag": false
+    }
+   ],
+   "booked_all": -1188.55,
+   "booked_known": -1188.55,
+   "real_known": -1093.4,
+   "diff_known": -95.15,
+   "unknown_accounts": 0,
+   "flag": true,
+   "why": "Booked $ is the MODEL's entry and stop, not the fills: the EMA fills were worse than the model (real loss bigger), the MACD fills better (real loss smaller)."
+  }
+ ],
+ "no_source": [
+  "2026-12-01: which accounts the two 1-micro hand closes were on, and any other Dec 1 trade (no pack, no export rows)",
+  "2026-12-04: a balance to cross-check Rapid and Rapid #2 (their real $ is the exit row's NinjaTrader number)",
+  "2026-12-05 / 06 are not sessions (weekend); 2026-12-10 pack partial, no trades in it"
+ ]
+}

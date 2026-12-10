@@ -1,0 +1,735 @@
+{
+ "v": 1,
+ "lane": "autopsy",
+ "title": "Dec 9 ATLAS trades: the autopsy, the 3 MACD filters, booked vs real",
+ "generated": "2026-12-10T05:01:05Z",
+ "status": "done",
+ "headline": "Both Dec 9 ATLAS losses were real strategy losses, not timing bugs ($1,094 across 5 accounts). None of the 3 MACD filters drawn from that loss passes the test. The bots' books missed the real $ by more than $50 on Dec 1 and Dec 9.",
+ "verdict": "EMA 03:05 short: VALID STRATEGY LOSS (every rule re-proven on the PC's own bars). MACD 09:30 short: VALID STRATEGY LOSS (the same trade to the tick; not an unfinished, late or misread bar). The day: RISK ALLOCATION concern. One decision went to 5 accounts, and nothing caps the fleet per signal. That is a design choice to test, not a bug. Round 2: the three MACD filters (no 09:30-bar entry, no sweep over 2.5 ATR, LIT's inducement) were pre-registered and tested on 2026 H1 / H2 and 2021-25: 0 of 3 pass, no owner card, nothing live changes. Booked vs real Dec 1-9: Dec 1 off by $1,330 (old hand-close bug, fixed Dec 1) and Dec 9 off by $95 (model exits); the other days within $3.",
+ "cards": [
+  {
+   "label": "Real loss, Dec 9",
+   "value": "-$1,094",
+   "note": "5 accounts; NinjaTrader agrees within $0.40. The dashboards showed -$1,189 (model exits).",
+   "level": "bad"
+  },
+  {
+   "label": "EMA 03:05 short",
+   "value": "-$764",
+   "note": "6 micros on 5 accounts; stop hit at 03:57 after +23 pts (0.39R) at best",
+   "level": "bad"
+  },
+  {
+   "label": "MACD 09:30 short",
+   "value": "-$329",
+   "note": "3 micros on 3 accounts; stop hit inside the first minute of the cash open",
+   "level": "bad"
+  },
+  {
+   "label": "Timing bug?",
+   "value": "No",
+   "note": "Bars are stamped at the open and only closed bars count; orders went out 3-15 s after the open (limit 45 s)",
+   "level": "ok"
+  },
+  {
+   "label": "Replay vs the PC",
+   "value": "Exact",
+   "note": "The bot's own code on the PC's own bars gives the same two trades, entries and stops to the tick",
+   "level": "ok"
+  },
+  {
+   "label": "Fleet cap per signal",
+   "value": "None",
+   "note": "Each account sizes on its own room, so one signal hits every account the same day. The fleet lane tested 11 caps tonight; none passed.",
+   "level": "warn"
+  },
+  {
+   "label": "Fills at the open",
+   "value": "-15 / +90 ticks",
+   "note": "EMA entries averaged 15 ticks worse; MACD entries 70-116 ticks better (fast cash open)",
+   "level": "info"
+  },
+  {
+   "label": "Unbacked Rapid #3 slot",
+   "value": "Still sent orders",
+   "note": "3 + 1 micros sent, never filled, cancelled; its book showed a phantom -$155. It did the same on Dec 4 (2 micros). The pcfix lane owns this.",
+   "level": "warn"
+  },
+  {
+   "label": "MACD filters tested",
+   "value": "0 of 3 pass",
+   "note": "09:30 bar: never trades in 2026 (already rejected). Depth cap: -$5,658 in H1. LIT inducement: -$3,129 in H1.",
+   "level": "info"
+  },
+  {
+   "label": "Booked vs real, Dec 1-9",
+   "value": "2 days off by > $50",
+   "note": "Dec 1: booked $0.41, real +$1,330 (hand closes, fixed). Dec 9: booked -$1,189, real -$1,093.",
+   "level": "bad"
+  },
+  {
+   "label": "Other days, Dec 2-8",
+   "value": "Within $3",
+   "note": "Dec 2 +$2,368, Dec 3 -$424, Dec 4 +$108 real; Dec 7-8 no trades",
+   "level": "ok"
+  }
+ ],
+ "tables": [
+  {
+   "title": "The two trades",
+   "columns": [
+    "",
+    "EMA London short",
+    "MACD sweep short"
+   ],
+   "rows": [
+    [
+     "Entry time (ET)",
+     "03:05:00 (signal bar 03:00-03:05)",
+     "09:30:00 (signal bar 09:25-09:30)"
+    ],
+    [
+     "Model entry / stop / target",
+     "26,460.00 / 26,519.00 / 26,325.25",
+     "26,589.00 / 26,665.50 / 26,325.25"
+    ],
+    [
+     "Risk per micro (model)",
+     "59 pts = $119.90",
+     "76.5 pts = $154.90"
+    ],
+    [
+     "Setup",
+     "Trend down on 15m and 1h; pullback to the 5m EMA50; swing high 26,506.25 taken; CISD 26,479.25",
+     "Frankfurt high 26,527.25 taken at 07:35; high 26,665.25 at 09:15; CISD 26,602.50; MACD lower at the higher high"
+    ],
+    [
+     "Sweep depth",
+     "0.43 ATR",
+     "4.25 ATR (no maximum in the rules)"
+    ],
+    [
+     "Real fills",
+     "26,452.50 to 26,458.25 (7-30 ticks worse)",
+     "26,606.50 to 26,618.00 (70-116 ticks better)"
+    ],
+    [
+     "Best move for the trade",
+     "+23 pts (0.39R)",
+     "about 0 after the fills"
+    ],
+    [
+     "Stop reached",
+     "03:57 (52 min in)",
+     "09:30 minute"
+    ],
+    [
+     "Accounts / micros",
+     "5 / 6",
+     "3 / 3 (Rapid lanes: best-day rule, size 0)"
+    ],
+    [
+     "Real / booked",
+     "-$764.40 / -$722.35",
+     "-$329.20 / -$466.20"
+    ],
+    [
+     "Verdict",
+     "VALID STRATEGY LOSS",
+     "VALID STRATEGY LOSS"
+    ]
+   ]
+  },
+  {
+   "title": "Per account (fill to stop; NinjaTrader day in the last column)",
+   "columns": [
+    "Account",
+    "EMA",
+    "MACD",
+    "Day",
+    "NinjaTrader"
+   ],
+   "rows": [
+    [
+     "50K eval",
+     "-$249.30",
+     "-$112.40",
+     "-$361.70",
+     "-$361.64"
+    ],
+    [
+     "ATLAS funded",
+     "-$134.90",
+     "-$96.90",
+     "-$231.80",
+     "-$231.76"
+    ],
+    [
+     "25K #2",
+     "-$123.40",
+     "-$119.90",
+     "-$243.30",
+     "-$243"
+    ],
+    [
+     "Rapid",
+     "-$129.90",
+     "not routed",
+     "-$129.90",
+     "-$130"
+    ],
+    [
+     "Rapid #2",
+     "-$126.90",
+     "not routed",
+     "-$126.90",
+     "-$127"
+    ],
+    [
+     "Fleet",
+     "-$764.40",
+     "-$329.20",
+     "-$1,093.60",
+     "-$1,093.40"
+    ]
+   ]
+  },
+  {
+   "title": "Could the 09:30 MACD be a timing error?",
+   "columns": [
+    "Possibility",
+    "Result",
+    "Why"
+   ],
+   "rows": [
+    [
+     "Unfinished candle",
+     "Ruled out",
+     "3 code guards; the replay with closed bars only gives the same entry and stop"
+    ],
+    [
+     "Late or delayed bar",
+     "Ruled out",
+     "Orders 3.7-15 s after the open (limit 45 s); bot running, no feed block at 09:27 and 09:31"
+    ],
+    [
+     "Open vs close stamp mix-up",
+     "Ruled out",
+     "Close-stamped files are refused; a one-bar shift gives no signal at all"
+    ],
+    [
+     "Old premarket signal carried in",
+     "Ruled out",
+     "No carry in the code; the CISD closed on the 09:25 bar itself (the sweep at 07:35 is allowed)"
+    ],
+    [
+     "Bars revised afterwards",
+     "Seen, no effect",
+     "24 bars changed later that day; the final bars give the same trade"
+    ],
+    [
+     "Valid per the backtest rules",
+     "Yes",
+     "The research code reproduces it to the tick"
+    ]
+   ]
+  },
+  {
+   "title": "MACD filters (MACD member alone, $500 a trade, costs in; pre-registered)",
+   "columns": [
+    "Split",
+    "Rule",
+    "Trades",
+    "Per week",
+    "PF",
+    "Net $",
+    "$ per month",
+    "Max DD $",
+    "50K pass / fail in 10 sessions",
+    "Verdict"
+   ],
+   "rows": [
+    [
+     "2026 Jan-Jun (pick)",
+     "Live MACD (base)",
+     29,
+     1.13,
+     3.21,
+     "+20,375",
+     "+3,343",
+     "-3,107",
+     "40.6% / 3.1%",
+     ""
+    ],
+    [
+     "2026 Jan-Jun (pick)",
+     "No 09:30-bar entry",
+     29,
+     1.13,
+     3.21,
+     "+20,375",
+     "+3,343",
+     "-3,107",
+     "40.6% / 3.1%",
+     "ALREADY REJECTED"
+    ],
+    [
+     "2026 Jan-Jun (pick)",
+     "No sweep > 2.5 ATR",
+     20,
+     0.78,
+     3.22,
+     "+14,717",
+     "+2,414",
+     "-2,674",
+     "27.3% / 0.8%",
+     "REJECT"
+    ],
+    [
+     "2026 Jan-Jun (pick)",
+     "LIT inducement required",
+     27,
+     1.05,
+     2.97,
+     "+17,246",
+     "+2,829",
+     "-3,107",
+     "39.8% / 3.1%",
+     "REJECT"
+    ],
+    [
+     "2026 Jul-Dec 3",
+     "Live MACD (base)",
+     23,
+     1.03,
+     1.85,
+     "+6,148",
+     "+1,153",
+     "-2,247",
+     "12.5% / 0.0%",
+     ""
+    ],
+    [
+     "2026 Jul-Dec 3",
+     "No 09:30-bar entry",
+     23,
+     1.03,
+     1.85,
+     "+6,148",
+     "+1,153",
+     "-2,247",
+     "12.5% / 0.0%",
+     "ALREADY REJECTED"
+    ],
+    [
+     "2026 Jul-Dec 3",
+     "No sweep > 2.5 ATR",
+     19,
+     0.85,
+     1.78,
+     "+5,316",
+     "+997",
+     "-3,017",
+     "12.5% / 0.0%",
+     "REJECT"
+    ],
+    [
+     "2026 Jul-Dec 3",
+     "LIT inducement required",
+     20,
+     0.89,
+     2.26,
+     "+7,450",
+     "+1,397",
+     "-1,746",
+     "12.5% / 0.0%",
+     "REJECT"
+    ],
+    [
+     "2021-25",
+     "Live MACD (base)",
+     338,
+     1.58,
+     0.94,
+     "-9,320",
+     "-183",
+     "-41,786",
+     "12.7% / 16.4%",
+     ""
+    ],
+    [
+     "2021-25",
+     "No 09:30-bar entry",
+     335,
+     1.56,
+     0.97,
+     "-4,507",
+     "-88",
+     "-37,528",
+     "12.8% / 15.5%",
+     "ALREADY REJECTED"
+    ],
+    [
+     "2021-25",
+     "No sweep > 2.5 ATR",
+     233,
+     1.09,
+     0.91,
+     "-9,410",
+     "-184",
+     "-34,206",
+     "10.1% / 6.4%",
+     "REJECT"
+    ],
+    [
+     "2021-25",
+     "LIT inducement required",
+     262,
+     1.22,
+     0.89,
+     "-12,959",
+     "-254",
+     "-37,332",
+     "11.5% / 10.1%",
+     "REJECT"
+    ]
+   ]
+  },
+  {
+   "title": "Booked vs real per day, Dec 1-9 (flag = more than $50 apart)",
+   "columns": [
+    "Day",
+    "Booked $",
+    "Real $",
+    "Booked - real",
+    "Flag",
+    "Why"
+   ],
+   "rows": [
+    [
+     "2026-12-01",
+     "+0.41",
+     "+1,330.00",
+     "-1,329.59",
+     "YES",
+     "The old code booked hand closes at about $0. Fixed that evening (engine/hand_truth.py, NinjaTrader's realized $)."
+    ],
+    [
+     "2026-12-02",
+     "+2,366.70",
+     "+2,368.20",
+     "-1.50",
+     "no",
+     "-"
+    ],
+    [
+     "2026-12-03",
+     "-425.60",
+     "-423.60",
+     "-2.00",
+     "no",
+     "The 25K #2 LIT lane filled 2 micros but has no row in the pack's ledger (it is in the export)."
+    ],
+    [
+     "2026-12-04",
+     "+111.40",
+     "+108.28",
+     "+3.12",
+     "no",
+     "Hand closes booked at NinjaTrader's realized $ (the Dec 1 fix working). Four of the five exit rows were packed with mode 'paper' for LIVE entries (fixed in engine/datapipe.py on this branch); the Rapid #3 slot sent 2 micros that never filled."
+    ],
+    [
+     "2026-12-07",
+     "+0.00",
+     "+0.00",
+     "+0.00",
+     "no",
+     "-"
+    ],
+    [
+     "2026-12-08",
+     "+0.00",
+     "+0.00",
+     "+0.00",
+     "no",
+     "-"
+    ],
+    [
+     "2026-12-09",
+     "-1,188.55",
+     "-1,093.40",
+     "-95.15",
+     "YES",
+     "Booked $ is the MODEL's entry and stop, not the fills: the EMA fills were worse than the model (real loss bigger), the MACD fills better (real loss smaller)."
+    ]
+   ]
+  },
+  {
+   "title": "Booked vs real per account",
+   "columns": [
+    "Day",
+    "Account",
+    "Booked $",
+    "Real $",
+    "Booked - real",
+    "Real from"
+   ],
+   "rows": [
+    [
+     "2026-12-01",
+     "50K",
+     "+0.21",
+     "+662.00",
+     "-661.79",
+     "evidence"
+    ],
+    [
+     "2026-12-01",
+     "1-micro lane (account not named in the source)",
+     "+0.10",
+     "+333.00",
+     "-332.90",
+     "evidence"
+    ],
+    [
+     "2026-12-01",
+     "1-micro lane (account not named in the source)",
+     "+0.10",
+     "+335.00",
+     "-334.90",
+     "evidence"
+    ],
+    [
+     "2026-12-02",
+     "50K",
+     "+1,014.30",
+     "+1,015.80",
+     "-1.50",
+     "math"
+    ],
+    [
+     "2026-12-02",
+     "ATLAS funded",
+     "+676.20",
+     "+674.20",
+     "+2.00",
+     "math"
+    ],
+    [
+     "2026-12-02",
+     "Rapid",
+     "+338.10",
+     "+339.60",
+     "-1.50",
+     "math"
+    ],
+    [
+     "2026-12-02",
+     "25K #2",
+     "+338.10",
+     "+338.60",
+     "-0.50",
+     "math"
+    ],
+    [
+     "2026-12-03",
+     "50K",
+     "-212.80",
+     "-211.80",
+     "-1.00",
+     "math"
+    ],
+    [
+     "2026-12-03",
+     "25K #2",
+     "-212.80",
+     "-211.80",
+     "-1.00",
+     "math"
+    ],
+    [
+     "2026-12-04",
+     "50K",
+     "+61.12",
+     "+59.58",
+     "+1.54",
+     "evidence"
+    ],
+    [
+     "2026-12-04",
+     "ATLAS funded",
+     "-15.90",
+     "-15.92",
+     "+0.02",
+     "evidence"
+    ],
+    [
+     "2026-12-04",
+     "25K #2",
+     "+28.56",
+     "+27.00",
+     "+1.56",
+     "evidence"
+    ],
+    [
+     "2026-12-04",
+     "Rapid",
+     "+18.06",
+     "+18.06",
+     "+0.00",
+     "evidence (not cross-checked)"
+    ],
+    [
+     "2026-12-04",
+     "Rapid #2",
+     "+19.56",
+     "+19.56",
+     "+0.00",
+     "evidence (not cross-checked)"
+    ],
+    [
+     "2026-12-09",
+     "50K",
+     "-396.19",
+     "-361.64",
+     "-34.55",
+     "evidence"
+    ],
+    [
+     "2026-12-09",
+     "ATLAS funded",
+     "-275.79",
+     "-231.76",
+     "-44.03",
+     "evidence"
+    ],
+    [
+     "2026-12-09",
+     "25K #2",
+     "-275.79",
+     "-243.00",
+     "-32.79",
+     "evidence"
+    ],
+    [
+     "2026-12-09",
+     "Rapid",
+     "-120.39",
+     "-130.00",
+     "+9.61",
+     "evidence"
+    ],
+    [
+     "2026-12-09",
+     "Rapid #2",
+     "-120.39",
+     "-127.00",
+     "+6.61",
+     "evidence"
+    ]
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "text": "NinjaTrader bars are written once the next bar starts, stamped at the bar open; the bot drops any bar still forming and refuses files stamped at the close.",
+   "kind": "evidence"
+  },
+  {
+   "text": "An ATLAS entry can only come from the bar that closed right before the open, and only within 45 s of it. The MACD's earliest New York entry is the 09:30 open, from a CISD on the 09:25 premarket candle; an earlier CISD expires.",
+   "kind": "evidence"
+  },
+  {
+   "text": "On the PC's complete Dec 3-9 bars every EMA rule passed at 03:05 (15m and 1h trend down, pullback to the EMA50, swing taken). The bot's own log says 'EMA: 03:05 CISD short: TRADE'.",
+   "kind": "evidence"
+  },
+  {
+   "text": "Every account's real loss, fill to stop, matches NinjaTrader's day P&L within $0.40, so the stops filled at their price. The bots booked $95 more loss than real, because they book the model's exit.",
+   "kind": "math"
+  },
+  {
+   "text": "The EMA signal sent 6 micros to 5 accounts ($719 at the model stop) from one decision. No fleet-wide cap per signal exists.",
+   "kind": "math"
+  },
+  {
+   "text": "Rapid and Rapid #2 skipped the MACD because of MFFU's 30% best-day rule: a winner would pay more than $428, so the size was 0.",
+   "kind": "evidence"
+  },
+  {
+   "text": "Zlarior's LIT rejected the same 09:30 setup ('no inducement swing taken first'). ATLAS's MACD member has no such filter.",
+   "kind": "evidence"
+  },
+  {
+   "text": "The unbacked Rapid #3 slot still gets orders (3 micros on the EMA). They are never filled, but its book showed a phantom -$155.40.",
+   "kind": "evidence"
+  },
+  {
+   "text": "Tested (round 2, pre-registered): MACD entries at the 09:30 cash open, sweeps deeper than 2.5 ATR, setups without LIT's inducement. None of the three improves the MACD member on 2026 and 2021-25.",
+   "kind": "math"
+  },
+  {
+   "text": "Accounts that all take the same signal fail together in a losing streak. A fleet cap may keep more evals alive; this is a research test, not a live change.",
+   "kind": "hypothesis"
+  },
+  {
+   "text": "The 09:30-bar filter never fires in 2026: the backtest MACD member never entered on the 09:30 bar (0 of 52 trades), the same finding as the regime lane's rejected 09:30-09:35 skip. It differs only by being MACD-only and skipping inside the member; its +$4,813 in 2021-25 comes from 5 trades in 5 years.",
+   "kind": "math"
+  },
+  {
+   "text": "A sweep-depth cap of 2.5 ATR cuts the member's biggest 2026 winners (+$3,648 Apr 16, +$3,543 Jun 17): 2026 H1 net +$20,375 -> +$14,717, H2 +$6,148 -> +$5,316, 50K pass in 10 sessions 40.6% -> 27.3% in H1.",
+   "kind": "math"
+  },
+  {
+   "text": "LIT's inducement rule copied verbatim (0 mismatches on 8,923 LIT setups) and applied to the MACD setup's own level cuts a +$3,621 H1 winner (H1 -$3,129) and loses $3,639 more in 2021-25. Only H2 is better (+$1,302).",
+   "kind": "math"
+  },
+  {
+   "text": "On Dec 9 itself that inducement rule would not have skipped the MACD trade: one swing was taken first above MACD's level (the Frankfurt high 26,527.25). LIT measures from its nearest swept level (a build-up high at 26,504.5) and found none. Using LIT's nearest level for MACD is a separate idea and was not tested.",
+   "kind": "evidence"
+  },
+  {
+   "text": "Dec 1: three hand closes were booked at $0.21 / $0.10 / $0.10 but NinjaTrader made +$662 / +$333 / +$335 (50K balance $50,401 -> $51,063). The hand-close fix landed the same evening; the Dec 4 hand closes were booked at NinjaTrader's realized $.",
+   "kind": "evidence"
+  },
+  {
+   "text": "Dec 9: the books show -$1,188.55 but NinjaTrader -$1,093.40, because booked $ uses the model's entry, not the fills (EMA fills worse, MACD fills better).",
+   "kind": "evidence"
+  },
+  {
+   "text": "Dec 4: four of the five hand closes were packed with mode 'paper' although the entries were live, so the forensics tool dropped them. Fixed on this branch in engine/datapipe.py (reporting only) and tools/trade_forensics.py.",
+   "kind": "evidence"
+  },
+  {
+   "text": "Dec 3: the LIT trade also filled 2 micros on the 25K #2 (pack fills, and the bots' export books -$212.80), but that day's pack ledger has no row for it. The tool now lists such fills as unbooked exposure; the cause on the PC is not known from the cloud.",
+   "kind": "unverified"
+  }
+ ],
+ "next": [
+  "No owner card from round 2: the three MACD filters are rejected (lines added to docs/TESTED_AND_REJECTED.md).",
+  "Lead: land night-aegis-autopsy: the tool fixes (trade_forensics, datapipe exit mode) with their tests.",
+  "Later, only if wanted: pre-register 'LIT's nearest-level inducement for MACD' as a new idea (not run tonight, to avoid tuning after the result).",
+  "After each session on the PC: python -X utf8 tools/trade_forensics.py --date <day> --pack logs/datapipe/days (read-only), so no autopsy depends on a 3-hour cache again."
+ ],
+ "files": [
+  "research/aegis/autopsy/DEC9_AUTOPSY.md",
+  "research/aegis/forensics/2026-12-09_cloud.json",
+  "research/aegis/autopsy/replay_dec9.py",
+  "research/aegis/autopsy/replay_dec9.json",
+  "research/aegis/autopsy/pc_pack_mnq_5m_2026-12-03_09.csv",
+  "research/aegis/autopsy/pc_pack_mnq_1m_2026-12-09.csv",
+  "research/aegis/autopsy/pc_bars_mnq_5m_2026-12-09.csv",
+  "research/aegis/autopsy/pc_bar_revisions_2026-12-09.csv",
+  "tools/trade_forensics.py",
+  "tests/test_trade_forensics.py",
+  "research/aegis/autopsy/MACD_FILTERS_PREREG.md",
+  "research/aegis/autopsy/MACD_FILTERS_RESULTS.md",
+  "research/aegis/autopsy/run_macd_filters.py",
+  "research/aegis/autopsy/macd_filters.json",
+  "research/aegis/autopsy/real_vs_booked.py",
+  "research/aegis/forensics/real_vs_booked_2026-12-01_09.json",
+  "research/aegis/forensics/2026-12-03_cloud.json",
+  "research/aegis/forensics/2026-12-04_cloud.json",
+  "engine/datapipe.py",
+  "docs/TESTED_AND_REJECTED.md"
+ ]
+}
