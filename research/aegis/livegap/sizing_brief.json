@@ -1,0 +1,656 @@
+{
+ "made": "2026-12-10",
+ "trades": [
+  {
+   "account": "z50k",
+   "day": "2026-10-28",
+   "hm": "03:43",
+   "lane": "LIT",
+   "member": "lit",
+   "risk_pts": 42.5,
+   "live_q": 5,
+   "rule_q_real": 6,
+   "real_profit_before": 168.0,
+   "inferred": true,
+   "room_real": 2000.0,
+   "ledger_only_q": null,
+   "ledger_gap_usd": null,
+   "book_range_for_live_q": [
+    220,
+    770
+   ],
+   "book_lag_for_plus1": 508,
+   "extra_micros": -1,
+   "extra_risk_usd": -87.9,
+   "usd": -437.0,
+   "extra_usd_result": 87.4,
+   "src": "trades.json (sizer then: room_f 0.8) ~real",
+   "verdict": "undersized (book above real, or a room / older cap)"
+  },
+  {
+   "account": "atlas25",
+   "day": "2026-11-06",
+   "hm": "04:00",
+   "lane": "ATLAS eval",
+   "member": "ema_lon_vix",
+   "risk_pts": 43.25,
+   "live_q": 2,
+   "rule_q_real": 2,
+   "real_profit_before": 323.0,
+   "inferred": true,
+   "room_real": 1000.0,
+   "ledger_only_q": null,
+   "ledger_gap_usd": null,
+   "book_range_for_live_q": [
+    210,
+    850
+   ],
+   "book_lag_for_plus1": 123,
+   "extra_micros": 0,
+   "extra_risk_usd": 0.0,
+   "usd": -168.81,
+   "extra_usd_result": -0.0,
+   "src": "trades.json ~real",
+   "verdict": "= the rule on the real balance"
+  },
+  {
+   "account": "z50k",
+   "day": "2026-11-16",
+   "hm": "06:16",
+   "lane": "LIT",
+   "member": "lit",
+   "risk_pts": 64.25,
+   "live_q": 1,
+   "rule_q_real": 3,
+   "real_profit_before": -678.0,
+   "inferred": true,
+   "room_real": 1154.0,
+   "ledger_only_q": null,
+   "ledger_gap_usd": null,
+   "book_range_for_live_q": [
+    2260,
+    2900
+   ],
+   "book_lag_for_plus1": null,
+   "extra_micros": -2,
+   "extra_risk_usd": -262.8,
+   "usd": -129.4,
+   "extra_usd_result": 258.8,
+   "src": "trades.json ~real",
+   "verdict": "undersized (book above real, or a room / older cap)"
+  },
+  {
+   "account": "atlas25",
+   "day": "2026-11-17",
+   "hm": "08:20",
+   "lane": "ATLAS eval",
+   "member": "ema_lon_vix",
+   "risk_pts": 68.0,
+   "live_q": 2,
+   "rule_q_real": 2,
+   "real_profit_before": 154.0,
+   "inferred": true,
+   "room_real": 831.0,
+   "ledger_only_q": null,
+   "ledger_gap_usd": null,
+   "book_range_for_live_q": [
+    -1900,
+    600
+   ],
+   "book_lag_for_plus1": null,
+   "extra_micros": 0,
+   "extra_risk_usd": 0.0,
+   "usd": 1791.89,
+   "extra_usd_result": 0.0,
+   "src": "trades.json (passed) ~real",
+   "verdict": "= the rule on the real balance"
+  },
+  {
+   "account": "z50k",
+   "day": "2026-11-27",
+   "hm": "10:10",
+   "lane": "ATLAS combo",
+   "member": "sr_nyreclaim",
+   "risk_pts": 76.5,
+   "live_q": 1,
+   "rule_q_real": 1,
+   "real_profit_before": -786.0,
+   "inferred": false,
+   "room_real": 1046.0,
+   "ledger_only_q": null,
+   "ledger_gap_usd": null,
+   "book_range_for_live_q": [
+    -1900,
+    2900
+   ],
+   "book_lag_for_plus1": null,
+   "extra_micros": 0,
+   "extra_risk_usd": 0.0,
+   "usd": 304.1,
+   "extra_usd_result": 0.0,
+   "src": "STATE_HISTORY 11-27 (combo +$304.10)",
+   "verdict": "= the rule on the real balance"
+  },
+  {
+   "account": "z50k",
+   "day": "2026-11-30",
+   "hm": "02:10",
+   "lane": "ATLAS combo",
+   "member": "macd_sweep",
+   "risk_pts": 40.5,
+   "live_q": 3,
+   "rule_q_real": 3,
+   "real_profit_before": -482.0,
+   "inferred": false,
+   "room_real": 1350.0,
+   "ledger_only_q": null,
+   "ledger_gap_usd": null,
+   "book_range_for_live_q": [
+    -1900,
+    -170
+   ],
+   "book_lag_for_plus1": null,
+   "extra_micros": 0,
+   "extra_risk_usd": 0.0,
+   "usd": -245.7,
+   "extra_usd_result": -0.0,
+   "src": "12-01 post 'at' (hand-closed ~+$900)",
+   "verdict": "= the rule on the real balance"
+  },
+  {
+   "account": "z50k",
+   "day": "2026-12-01",
+   "hm": "03:00",
+   "lane": "ATLAS combo",
+   "member": "ema_lon_vix",
+   "risk_pts": 63.75,
+   "live_q": 2,
+   "rule_q_real": 2,
+   "real_profit_before": 437.0,
+   "inferred": false,
+   "room_real": 2000.0,
+   "ledger_only_q": 3,
+   "ledger_gap_usd": 1164.7,
+   "book_range_for_live_q": [
+    210,
+    1320
+   ],
+   "book_lag_for_plus1": 231,
+   "extra_micros": 0,
+   "extra_risk_usd": 0.0,
+   "usd": 662.0,
+   "extra_usd_result": 0.0,
+   "src": "12-01 post 'at' + NinjaTrader realized",
+   "verdict": "= the rule on the real balance"
+  },
+  {
+   "account": "z50k",
+   "day": "2026-12-02",
+   "hm": "02:30",
+   "lane": "ATLAS combo",
+   "member": "macd_sweep",
+   "risk_pts": 21.25,
+   "live_q": 3,
+   "rule_q_real": 3,
+   "real_profit_before": 1099.0,
+   "inferred": false,
+   "room_real": 2000.0,
+   "ledger_only_q": 6,
+   "ledger_gap_usd": 1826.7,
+   "book_range_for_live_q": [
+    640,
+    1300
+   ],
+   "book_lag_for_plus1": 466,
+   "extra_micros": 0,
+   "extra_risk_usd": 0.0,
+   "usd": 1014.3,
+   "extra_usd_result": 0.0,
+   "src": "trades.json",
+   "verdict": "= the rule on the real balance"
+  },
+  {
+   "account": "z50k",
+   "day": "2026-12-03",
+   "hm": "04:29",
+   "lane": "LIT",
+   "member": "lit",
+   "risk_pts": 52.0,
+   "live_q": 2,
+   "rule_q_real": 2,
+   "real_profit_before": 2113.0,
+   "inferred": false,
+   "room_real": 2013.0,
+   "ledger_only_q": null,
+   "ledger_gap_usd": null,
+   "book_range_for_live_q": [
+    1810,
+    2400
+   ],
+   "book_lag_for_plus1": 305,
+   "extra_micros": 0,
+   "extra_risk_usd": 0.0,
+   "usd": -212.8,
+   "extra_usd_result": -0.0,
+   "src": "trades.json + 12-09 post 'at'",
+   "verdict": "= the rule on the real balance"
+  },
+  {
+   "account": "z50k",
+   "day": "2026-12-09",
+   "hm": "03:05",
+   "lane": "ATLAS combo",
+   "member": "ema_lon_vix",
+   "risk_pts": 59.0,
+   "live_q": 2,
+   "rule_q_real": 2,
+   "real_profit_before": 1961.0,
+   "inferred": false,
+   "room_real": 1861.0,
+   "ledger_only_q": null,
+   "ledger_gap_usd": null,
+   "book_range_for_live_q": [
+    1670,
+    2190
+   ],
+   "book_lag_for_plus1": 300,
+   "extra_micros": 0,
+   "extra_risk_usd": 0.0,
+   "usd": -240.79,
+   "extra_usd_result": -0.0,
+   "src": "12-09 post 'at'",
+   "verdict": "= the rule on the real balance"
+  },
+  {
+   "account": "z50k",
+   "day": "2026-12-09",
+   "hm": "09:30",
+   "lane": "ATLAS combo",
+   "member": "macd_sweep",
+   "risk_pts": 76.5,
+   "live_q": 1,
+   "rule_q_real": 1,
+   "real_profit_before": 1961.0,
+   "inferred": false,
+   "room_real": 1861.0,
+   "ledger_only_q": null,
+   "ledger_gap_usd": null,
+   "book_range_for_live_q": [
+    1670,
+    2900
+   ],
+   "book_lag_for_plus1": 298,
+   "extra_micros": 0,
+   "extra_risk_usd": 0.0,
+   "usd": -155.4,
+   "extra_usd_result": -0.0,
+   "src": "12-09 post 'at' (2nd trade of the day)",
+   "verdict": "= the rule on the real balance"
+  },
+  {
+   "account": "z25k2",
+   "day": "2026-11-30",
+   "hm": "02:10",
+   "lane": "ATLAS combo",
+   "member": "macd_sweep",
+   "risk_pts": 39.75,
+   "live_q": 1,
+   "rule_q_real": 1,
+   "real_profit_before": 24.0,
+   "inferred": false,
+   "room_real": 1000.0,
+   "ledger_only_q": null,
+   "ledger_gap_usd": null,
+   "book_range_for_live_q": [
+    -400,
+    1490
+   ],
+   "book_lag_for_plus1": 427,
+   "extra_micros": 0,
+   "extra_risk_usd": 0.0,
+   "usd": -81.9,
+   "extra_usd_result": -0.0,
+   "src": "12-01 post 'at' (hand-closed ~+$217)",
+   "verdict": "= the rule on the real balance"
+  },
+  {
+   "account": "z25k2",
+   "day": "2026-12-01",
+   "hm": "03:00",
+   "lane": "ATLAS combo",
+   "member": "ema_lon_vix",
+   "risk_pts": 63.75,
+   "live_q": 1,
+   "rule_q_real": 1,
+   "real_profit_before": 241.0,
+   "inferred": false,
+   "room_real": 1000.0,
+   "ledger_only_q": 1,
+   "ledger_gap_usd": 298.9,
+   "book_range_for_live_q": [
+    -1900,
+    1490
+   ],
+   "book_lag_for_plus1": null,
+   "extra_micros": 0,
+   "extra_risk_usd": 0.0,
+   "usd": 335.0,
+   "extra_usd_result": 0.0,
+   "src": "12-01 post 'at' + NinjaTrader realized",
+   "verdict": "= the rule on the real balance"
+  },
+  {
+   "account": "z25k2",
+   "day": "2026-12-02",
+   "hm": "02:30",
+   "lane": "ATLAS combo",
+   "member": "macd_sweep",
+   "risk_pts": 21.25,
+   "live_q": 1,
+   "rule_q_real": 1,
+   "real_profit_before": 576.0,
+   "inferred": false,
+   "room_real": 1000.0,
+   "ledger_only_q": 2,
+   "ledger_gap_usd": 633.9,
+   "book_range_for_live_q": [
+    490,
+    1490
+   ],
+   "book_lag_for_plus1": 91,
+   "extra_micros": 0,
+   "extra_risk_usd": 0.0,
+   "usd": 338.1,
+   "extra_usd_result": 0.0,
+   "src": "trades.json",
+   "verdict": "= the rule on the real balance"
+  },
+  {
+   "account": "z25k2",
+   "day": "2026-12-03",
+   "hm": "04:29",
+   "lane": "LIT",
+   "member": "lit",
+   "risk_pts": 52.0,
+   "live_q": 2,
+   "rule_q_real": 1,
+   "real_profit_before": 914.0,
+   "inferred": false,
+   "room_real": 1000.0,
+   "ledger_only_q": 3,
+   "ledger_gap_usd": 634.0,
+   "book_range_for_live_q": [
+    310,
+    900
+   ],
+   "book_lag_for_plus1": 10,
+   "extra_micros": 1,
+   "extra_risk_usd": 106.9,
+   "usd": -212.8,
+   "extra_usd_result": -106.4,
+   "src": "trades.json + 12-09 post 'at'",
+   "verdict": "book BELOW real: oversized"
+  },
+  {
+   "account": "z25k2",
+   "day": "2026-12-04",
+   "hm": "10:15",
+   "lane": "ATLAS combo",
+   "member": "sr_nyreclaim",
+   "risk_pts": 73.25,
+   "live_q": 1,
+   "rule_q_real": 1,
+   "real_profit_before": 701.0,
+   "inferred": false,
+   "room_real": 787.0,
+   "ledger_only_q": 1,
+   "ledger_gap_usd": 634.0,
+   "book_range_for_live_q": [
+    -1900,
+    1490
+   ],
+   "book_lag_for_plus1": null,
+   "extra_micros": 0,
+   "extra_risk_usd": 0.0,
+   "usd": 28.56,
+   "extra_usd_result": 0.0,
+   "src": "12-09 post 'at' (hand close)",
+   "verdict": "= the rule on the real balance"
+  },
+  {
+   "account": "z25k2",
+   "day": "2026-12-09",
+   "hm": "03:05",
+   "lane": "ATLAS combo",
+   "member": "ema_lon_vix",
+   "risk_pts": 59.0,
+   "live_q": 1,
+   "rule_q_real": 1,
+   "real_profit_before": 730.0,
+   "inferred": false,
+   "room_real": 816.0,
+   "ledger_only_q": 1,
+   "ledger_gap_usd": 634.0,
+   "book_range_for_live_q": [
+    -1900,
+    1490
+   ],
+   "book_lag_for_plus1": null,
+   "extra_micros": 0,
+   "extra_risk_usd": 0.0,
+   "usd": -120.39,
+   "extra_usd_result": -0.0,
+   "src": "12-09 post 'at'",
+   "verdict": "= the rule on the real balance"
+  },
+  {
+   "account": "z25k2",
+   "day": "2026-12-09",
+   "hm": "09:30",
+   "lane": "ATLAS combo",
+   "member": "macd_sweep",
+   "risk_pts": 76.5,
+   "live_q": 1,
+   "rule_q_real": 1,
+   "real_profit_before": 730.0,
+   "inferred": false,
+   "room_real": 816.0,
+   "ledger_only_q": 1,
+   "ledger_gap_usd": 634.0,
+   "book_range_for_live_q": [
+    -1900,
+    1620
+   ],
+   "book_lag_for_plus1": null,
+   "extra_micros": 0,
+   "extra_risk_usd": 0.0,
+   "usd": -155.4,
+   "extra_usd_result": -0.0,
+   "src": "12-09 post 'at' (2nd trade of the day)",
+   "verdict": "= the rule on the real balance"
+  }
+ ],
+ "today": [
+  {
+   "account": "z50k",
+   "trade": "LIT (52-pt stop, 5.6R)",
+   "real_profit": 1564.94,
+   "real_room": 1464.94,
+   "q_with_change": 3,
+   "risk_with_change_usd": 320.7,
+   "lag": {
+    "0": {
+     "q_now": 3,
+     "risk_now_usd": 320.7,
+     "extra_risk_usd": 0.0
+    },
+    "150": {
+     "q_now": 3,
+     "risk_now_usd": 320.7,
+     "extra_risk_usd": 0.0
+    },
+    "300": {
+     "q_now": 4,
+     "risk_now_usd": 427.6,
+     "extra_risk_usd": 106.9
+    },
+    "634": {
+     "q_now": 4,
+     "risk_now_usd": 427.6,
+     "extra_risk_usd": 106.9
+    }
+   }
+  },
+  {
+   "account": "z50k",
+   "trade": "ATLAS EMA (60-pt stop, 2.2R)",
+   "real_profit": 1564.94,
+   "real_room": 1464.94,
+   "q_with_change": 2,
+   "risk_with_change_usd": 245.8,
+   "lag": {
+    "0": {
+     "q_now": 2,
+     "risk_now_usd": 245.8,
+     "extra_risk_usd": 0.0
+    },
+    "150": {
+     "q_now": 2,
+     "risk_now_usd": 245.8,
+     "extra_risk_usd": 0.0
+    },
+    "300": {
+     "q_now": 2,
+     "risk_now_usd": 245.8,
+     "extra_risk_usd": 0.0
+    },
+    "634": {
+     "q_now": 2,
+     "risk_now_usd": 245.8,
+     "extra_risk_usd": 0.0
+    }
+   }
+  },
+  {
+   "account": "z50k",
+   "trade": "ATLAS MACD (40-pt stop, 7.5R)",
+   "real_profit": 1564.94,
+   "real_room": 1464.94,
+   "q_with_change": 1,
+   "risk_with_change_usd": 82.9,
+   "lag": {
+    "0": {
+     "q_now": 1,
+     "risk_now_usd": 82.9,
+     "extra_risk_usd": 0.0
+    },
+    "150": {
+     "q_now": 1,
+     "risk_now_usd": 82.9,
+     "extra_risk_usd": 0.0
+    },
+    "300": {
+     "q_now": 1,
+     "risk_now_usd": 82.9,
+     "extra_risk_usd": 0.0
+    },
+    "634": {
+     "q_now": 2,
+     "risk_now_usd": 165.8,
+     "extra_risk_usd": 82.9
+    }
+   }
+  },
+  {
+   "account": "z25k2",
+   "trade": "LIT (52-pt stop, 5.6R)",
+   "real_profit": 454.0,
+   "real_room": 540.0,
+   "q_with_change": 2,
+   "risk_with_change_usd": 213.8,
+   "lag": {
+    "0": {
+     "q_now": 2,
+     "risk_now_usd": 213.8,
+     "extra_risk_usd": 0.0
+    },
+    "150": {
+     "q_now": 2,
+     "risk_now_usd": 213.8,
+     "extra_risk_usd": 0.0
+    },
+    "300": {
+     "q_now": 2,
+     "risk_now_usd": 213.8,
+     "extra_risk_usd": 0.0
+    },
+    "634": {
+     "q_now": 2,
+     "risk_now_usd": 213.8,
+     "extra_risk_usd": 0.0
+    }
+   }
+  },
+  {
+   "account": "z25k2",
+   "trade": "ATLAS EMA (60-pt stop, 2.2R)",
+   "real_profit": 454.0,
+   "real_room": 540.0,
+   "q_with_change": 1,
+   "risk_with_change_usd": 122.9,
+   "lag": {
+    "0": {
+     "q_now": 1,
+     "risk_now_usd": 122.9,
+     "extra_risk_usd": 0.0
+    },
+    "150": {
+     "q_now": 1,
+     "risk_now_usd": 122.9,
+     "extra_risk_usd": 0.0
+    },
+    "300": {
+     "q_now": 1,
+     "risk_now_usd": 122.9,
+     "extra_risk_usd": 0.0
+    },
+    "634": {
+     "q_now": 1,
+     "risk_now_usd": 122.9,
+     "extra_risk_usd": 0.0
+    }
+   }
+  },
+  {
+   "account": "z25k2",
+   "trade": "ATLAS MACD (40-pt stop, 7.5R)",
+   "real_profit": 454.0,
+   "real_room": 540.0,
+   "q_with_change": 1,
+   "risk_with_change_usd": 82.9,
+   "lag": {
+    "0": {
+     "q_now": 1,
+     "risk_now_usd": 82.9,
+     "extra_risk_usd": 0.0
+    },
+    "150": {
+     "q_now": 1,
+     "risk_now_usd": 82.9,
+     "extra_risk_usd": 0.0
+    },
+    "300": {
+     "q_now": 1,
+     "risk_now_usd": 82.9,
+     "extra_risk_usd": 0.0
+    },
+    "634": {
+     "q_now": 1,
+     "risk_now_usd": 82.9,
+     "extra_risk_usd": 0.0
+    }
+   }
+  }
+ ],
+ "note": "rule_q_real = the live sizer on the real (NinjaTrader) profit and room; book_range = book profits (same room) that give the live micros; book_lag_for_plus1 = $ the book must lag the real balance before the sizer adds a micro. Reconstructed balances carry about +/-$40 (hand-close $ approximate); rows marked inferred more."
+}

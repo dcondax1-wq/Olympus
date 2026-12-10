@@ -813,6 +813,7 @@ AREAS["pc"].append("nt_modify_reset")   # e7 2026-12-02: a stop move after a Nin
 AREAS["fleet"].append("payout_detect")   # e2-paydetect 2026-12-03: a Rapid funded payout from NinjaTrader's cash drop, asked once (engine/payout_detect)
 AREAS["nq"].append("prop_cards")   # e6-prop 2026-12-03: Payout readiness card ("pr") on NQ Accounts + the red order-problem banner ("op" < 24 h) on the NQ home
 AREAS["nq"].append("rapid_slots_e6")   # e6-rapid23 2026-12-03: the 2nd / 3rd Rapid EOD 25K named + their own cards on every page, money_audit / livegap / truth_check know them
+AREAS["nq"].append("livegap_daily")      # night-livegap 2026-12-10: the nightly live-vs-twin audit (account by key, COMBO / ONE_POSITION / UNSEEN / SIZE_TWIN)
 AREAS["nq"].append("nq_walk390")   # e6-walk 2026-12-03: every NQ page at 390 px with 3 Rapids + a passed 50K (no overflow, counts, passed card)
 AREAS["nq"] += [x for x in ("dash_design", "dash_system", "dash_chart", "dash_accounts", "dash_perf", "dash_cockpit", "dash_journal") if x not in AREAS["nq"]]   # DASH v5 2026-12-03: lab pages nq/lab-<lane>.html (x-<lane>.js/.css); nq/index.html untouched
 

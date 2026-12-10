@@ -1,0 +1,571 @@
+{
+ "v": 1,
+ "lane": "livegap",
+ "title": "Live vs backtest gap: the 12-10 nightly rows, checked",
+ "generated": "2026-12-10T05:30:00Z",
+ "status": "partial",
+ "headline": "No double-size bug: the 50K's 2 micros on Dec 3 is exactly the sizing rule on its real balance; the 'extra' Dec 2 trade was ATLAS's MACD signal (+$1,014 on the 50K); of 9 'missed' trades only 2 were real misses. Oversize risk: 1 of 18 eval trades was sized from a low book (-$106.40); owner yes/no on sizing from NinjaTrader cash.",
+ "verdict": "SIZE: EXPECTED (rule says 2) · EXTRA: ATLAS combo trade, tool mislabel · MISSED: 2 real, 4 traded, 2 by rule, 1 unknown",
+ "cards": [
+  {
+   "label": "Dec 3 size on the 50K",
+   "value": "2 micros = rule",
+   "note": "real profit +$2,113 -> $887 still needed -> 2 micros; the twin's own book (-$1,693) gave 1",
+   "level": "ok"
+  },
+  {
+   "label": "Dec 3 size on the 25K #2",
+   "value": "2 vs rule 1?",
+   "note": "knife edge: rule on the real +$914 = 1; a book just $10 lower gives 2; its book was +$310..+$900. Extra micro lost $106.40",
+   "level": "warn"
+  },
+  {
+   "label": "Dec 2 02:30 'extra'",
+   "value": "+$1,014.30",
+   "note": "ATLAS MACD via the 50K combo (3 micros); the reported +$338 was the 25K #2's row",
+   "level": "info"
+  },
+  {
+   "label": "Real misses (9 rows)",
+   "value": "2",
+   "note": "Nov 27 stuck record -$243.75 (fixed); Dec 8 bot freeze +$124 (dodged a loser)",
+   "level": "warn"
+  },
+  {
+   "label": "'Missed' but traded",
+   "value": "4",
+   "note": "Nov 30, Dec 1, Dec 9 x2: the cloud just lacks those ledgers",
+   "level": "ok"
+  },
+  {
+   "label": "Stale cause label",
+   "value": "fixed",
+   "note": "'auto-update HELD BACK' ran to 'now'; PC ran current code Dec 1 + Dec 9",
+   "level": "ok"
+  },
+  {
+   "label": "Oversized by a low book (18 eval trades)",
+   "value": "1 of 18 (-$106.40)",
+   "note": "25K #2 Dec 3 LIT only; the day-close anchor already stopped 3 bigger entries (50K Dec 1 + Dec 2, 25K #2 Dec 2)",
+   "level": "warn"
+  },
+  {
+   "label": "Change today: size from NinjaTrader cash",
+   "value": "0 micros today",
+   "note": "books = cash after the Dec 9 close; after a $300 hand-close lag the 50K would take LIT 4 not 3 (+$106.90 risk). Owner yes/no",
+   "level": "info"
+  }
+ ],
+ "tables": [
+  {
+   "title": "The 9 'missed' rows, cause by cause ($ = minus the twin's $; + = the miss dodged a loser)",
+   "columns": [
+    "When (ET)",
+    "Account",
+    "Twin",
+    "$",
+    "Cause",
+    "Evidence"
+   ],
+   "rows": [
+    [
+     "Fri Nov 27 10:10 S/R LONG",
+     "ATLAS funded",
+     "target +1.99R",
+     "-$243.75",
+     "REAL MISS: stuck position record, disarmed (fixed)",
+     "missed-audit-2026-12-01; 50K combo + Rapid took it"
+    ],
+    [
+     "Mon Nov 30 02:10 MACD SHORT",
+     "ATLAS funded",
+     "stop",
+     "+$126.29",
+     "NOT MISSED: traded, owner hand-closed ~+$180",
+     "missed-audit-2026-12-01"
+    ],
+    [
+     "Tue Dec 1 03:00 EMA LONG",
+     "ATLAS funded",
+     "break-even",
+     "-$0.12",
+     "NOT MISSED: traded, owner closed ~+$333",
+     "missed-audit-2026-12-01"
+    ],
+    [
+     "Tue Dec 1 09:04 LIT LONG",
+     "50K",
+     "stop",
+     "+$101.90",
+     "ONE POSITION RULE: EMA combo record still open",
+     "missed-audit-2026-12-01; Rapid took it -$101.90"
+    ],
+    [
+     "Wed Dec 2 05:34 LIT LONG",
+     "50K",
+     "break-even",
+     "-$0.10",
+     "ONE POSITION RULE: MACD combo open 02:30-07:22",
+     "trades.json 50K row"
+    ],
+    [
+     "Fri Dec 4 ~10:15 S/R? LONG",
+     "ATLAS funded",
+     "~+2R (inferred)",
+     "~-$244",
+     "UNKNOWN (3 other accounts took it)",
+     "PC feed trade list (trimmed)"
+    ],
+    [
+     "Tue Dec 8 S/R",
+     "ATLAS funded",
+     "stop",
+     "+$124",
+     "REAL MISS: PC bot froze 07:36-16:40",
+     "STATE.md Dec 8"
+    ],
+    [
+     "Wed Dec 9 03:05 EMA SHORT",
+     "ATLAS funded",
+     "stop",
+     "+$125",
+     "NOT MISSED: traded on all 5 accounts",
+     "PC feed: ATLAS -$120.39"
+    ],
+    [
+     "Wed Dec 9 09:30 MACD SHORT",
+     "ATLAS funded",
+     "stop",
+     "+$125",
+     "NOT MISSED: traded",
+     "PC feed: ATLAS -$155.40"
+    ]
+   ]
+  },
+  {
+   "title": "$ by cause (the 9 rows)",
+   "columns": [
+    "Cause",
+    "Rows",
+    "$"
+   ],
+   "rows": [
+    [
+     "Not missed: traded, the cloud lacks the ledger",
+     "4",
+     "+$376.17"
+    ],
+    [
+     "One-position rule (by design)",
+     "2",
+     "+$101.80"
+    ],
+    [
+     "Real misses (stuck record, Dec 8 freeze)",
+     "2",
+     "-$119.75"
+    ],
+    [
+     "Unknown (inferred row)",
+     "1",
+     "~-$244"
+    ],
+    [
+     "Total",
+     "9",
+     "~+$114"
+    ]
+   ]
+  },
+  {
+   "title": "Dec 3 04:29 LONG sizing, step by step (engine/sizing.two_week_qty)",
+   "columns": [
+    "Step",
+    "50K (real)",
+    "Twin's own book"
+   ],
+   "rows": [
+    [
+     "Profit before the trade",
+     "+$2,113 (PC feed balance curve)",
+     "-$1,693"
+    ],
+    [
+     "Still needed to +$3,000",
+     "$887",
+     "$4,693"
+    ],
+    [
+     "One micro at target (298.9 pts x $2 - $1.90)",
+     "$595.86",
+     "$595.86"
+    ],
+    [
+     "Need-based micros",
+     "2",
+     "8"
+    ],
+    [
+     "Cap: 40% of room / $106.40",
+     "7 (room $2,013)",
+     "1 (room $306)"
+    ],
+    [
+     "Cap: $1,000 soft day / $106.90",
+     "9",
+     "9"
+    ],
+    [
+     "Micros",
+     "2 (live traded 2)",
+     "1"
+    ]
+   ]
+  },
+  {
+   "title": "Book vs NinjaTrader real balance: every eval trade since Oct 19 the evidence covers",
+   "columns": [
+    "Day (ET)",
+    "Account",
+    "Trade",
+    "Live",
+    "Rule on real",
+    "Real profit",
+    "Book vs real",
+    "Extra $ risk",
+    "$ effect"
+   ],
+   "rows": [
+    [
+     "10-28 03:43",
+     "50K",
+     "LIT",
+     "5",
+     "6",
+     "~+$168",
+     "book >= +$220 (above) or older sizer",
+     "-87.90",
+     "lost: saved $87.40"
+    ],
+    [
+     "11-06 04:00",
+     "ATLAS 25K eval",
+     "ATLAS EMA",
+     "2",
+     "2",
+     "~+$323",
+     "equal",
+     "+0.00",
+     "-"
+    ],
+    [
+     "11-16 06:16",
+     "50K",
+     "LIT",
+     "1",
+     "3",
+     "~-$678",
+     "room cap (bot room < ~$657 vs real $1,154)",
+     "-262.80",
+     "lost: saved $258.80"
+    ],
+    [
+     "11-17 08:20",
+     "ATLAS 25K eval",
+     "ATLAS EMA",
+     "2",
+     "2",
+     "~+$154",
+     "equal",
+     "+0.00",
+     "-"
+    ],
+    [
+     "11-27 10:10",
+     "50K",
+     "ATLAS S/R",
+     "1",
+     "1",
+     "-$786",
+     "equal",
+     "+0.00",
+     "-"
+    ],
+    [
+     "11-30 02:10",
+     "50K",
+     "ATLAS MACD",
+     "3",
+     "3",
+     "-$482",
+     "equal",
+     "+0.00",
+     "-"
+    ],
+    [
+     "12-01 03:00",
+     "50K",
+     "ATLAS EMA",
+     "2",
+     "2",
+     "+$437",
+     "equal (ledger alone: 3)",
+     "+0.00",
+     "-"
+    ],
+    [
+     "12-02 02:30",
+     "50K",
+     "ATLAS MACD",
+     "3",
+     "3",
+     "+$1,099",
+     "equal (ledger alone: 6)",
+     "+0.00",
+     "-"
+    ],
+    [
+     "12-03 04:29",
+     "50K",
+     "LIT",
+     "2",
+     "2",
+     "+$2,113",
+     "equal",
+     "+0.00",
+     "-"
+    ],
+    [
+     "12-09 03:05",
+     "50K",
+     "ATLAS EMA",
+     "2",
+     "2",
+     "+$1,961",
+     "equal",
+     "+0.00",
+     "-"
+    ],
+    [
+     "12-09 09:30",
+     "50K",
+     "ATLAS MACD",
+     "1",
+     "1",
+     "+$1,961",
+     "equal",
+     "+0.00",
+     "-"
+    ],
+    [
+     "11-30 02:10",
+     "25K #2",
+     "ATLAS MACD",
+     "1",
+     "1",
+     "+$24",
+     "equal",
+     "+0.00",
+     "-"
+    ],
+    [
+     "12-01 03:00",
+     "25K #2",
+     "ATLAS EMA",
+     "1",
+     "1",
+     "+$241",
+     "equal",
+     "+0.00",
+     "-"
+    ],
+    [
+     "12-02 02:30",
+     "25K #2",
+     "ATLAS MACD",
+     "1",
+     "1",
+     "+$576",
+     "equal (ledger alone: 2)",
+     "+0.00",
+     "-"
+    ],
+    [
+     "12-03 04:29",
+     "25K #2",
+     "LIT",
+     "2",
+     "1",
+     "+$914",
+     "BELOW: book +$310..+$900",
+     "+106.90",
+     "lost: cost $106.40"
+    ],
+    [
+     "12-04 10:15",
+     "25K #2",
+     "ATLAS S/R",
+     "1",
+     "1",
+     "+$701",
+     "equal",
+     "+0.00",
+     "-"
+    ],
+    [
+     "12-09 03:05",
+     "25K #2",
+     "ATLAS EMA",
+     "1",
+     "1",
+     "+$730",
+     "equal",
+     "+0.00",
+     "-"
+    ],
+    [
+     "12-09 09:30",
+     "25K #2",
+     "ATLAS MACD",
+     "1",
+     "1",
+     "+$730",
+     "equal",
+     "+0.00",
+     "-"
+    ]
+   ]
+  },
+  {
+   "title": "Today: micros and $ risk now vs with 'size from NinjaTrader cash when above the book'",
+   "columns": [
+    "Account",
+    "Typical trade",
+    "Real profit / room",
+    "Now",
+    "With the change",
+    "Book lags $300",
+    "Book lags $634"
+   ],
+   "rows": [
+    [
+     "50K",
+     "LIT (52-pt stop, 5.6R)",
+     "+$1,564.94 / $1,464.94",
+     "3 ($320.70)",
+     "3 ($320.70)",
+     "4 ($427.60)",
+     "4 ($427.60)"
+    ],
+    [
+     "50K",
+     "ATLAS EMA (60-pt stop, 2.2R)",
+     "+$1,564.94 / $1,464.94",
+     "2 ($245.80)",
+     "2 ($245.80)",
+     "2 ($245.80)",
+     "2 ($245.80)"
+    ],
+    [
+     "50K",
+     "ATLAS MACD (40-pt stop, 7.5R)",
+     "+$1,564.94 / $1,464.94",
+     "1 ($82.90)",
+     "1 ($82.90)",
+     "1 ($82.90)",
+     "2 ($165.80)"
+    ],
+    [
+     "25K #2",
+     "LIT (52-pt stop, 5.6R)",
+     "+$454.00 / $540.00",
+     "2 ($213.80)",
+     "2 ($213.80)",
+     "2 ($213.80)",
+     "2 ($213.80)"
+    ],
+    [
+     "25K #2",
+     "ATLAS EMA (60-pt stop, 2.2R)",
+     "+$454.00 / $540.00",
+     "1 ($122.90)",
+     "1 ($122.90)",
+     "1 ($122.90)",
+     "1 ($122.90)"
+    ],
+    [
+     "25K #2",
+     "ATLAS MACD (40-pt stop, 7.5R)",
+     "+$454.00 / $540.00",
+     "1 ($82.90)",
+     "1 ($82.90)",
+     "1 ($82.90)",
+     "1 ($82.90)"
+    ]
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "text": "Dec 3 50K: one entry row, one fill at 27,386.75 for 2 micros, exit STOP 04:52, -$212.80; the LIT twin has the same trade. No ATLAS signal that day, so not two strategies.",
+   "kind": "evidence"
+  },
+  {
+   "text": "With the 50K at +$2,113 the two_week rule gives ceil($887 / $595.86) = 2 micros; any real profit from $1,809 to $2,404 gives 2.",
+   "kind": "math"
+  },
+  {
+   "text": "The audit's twin size comes from the twin's own pretend balance, which sat $3,806 below the real 50K (ATLAS combo wins, hand closes, missed losers), so its SIZE rows are not bug evidence.",
+   "kind": "math"
+  },
+  {
+   "text": "Dec 2 02:30: the same entry/stop/target on all 4 accounts, MACD-tagged on ATLAS funded and the Rapid; the ATLAS twin has MACD 02:30 LONG +7.96R. It was ATLAS's combo lane on the 50K (3 micros, +$1,014.30) and 25K #2 (1 micro, +$338.10).",
+   "kind": "evidence"
+  },
+  {
+   "text": "The '+$338 on the 50K' was the 25K #2's row filed on the 50K (both rows say 'zlarior'); the 50K's own +$1,014.30 line was dropped by a repeated journal key.",
+   "kind": "evidence"
+  },
+  {
+   "text": "The 25K #2 also traded 2 micros on Dec 3; on its real +$914 the rule gives 1. The same sizer gives 2 for any book from +$310 to +$900, so its book lagged NinjaTrader by $14-$604; a $10 lag flips it (knife edge: $586 needed vs $595.86 per micro). Extra micro: +$106.90 risk, lost $106.40.",
+   "kind": "hypothesis"
+  },
+  {
+   "text": "Sizing caps the room by NinjaTrader's real number but never corrects the profit the 'need' rule uses: a book below the real balance sizes bigger than the rule (bounded by the 40% room and day caps).",
+   "kind": "evidence"
+  },
+  {
+   "text": "'+$1,641' is the running MISSED total since Oct 19 (same code to Dec 3 = +$1,510.83; the 4 later rows add ~$130), not the 9 new rows (net ~+$114).",
+   "kind": "hypothesis"
+  },
+  {
+   "text": "The Dec 4 ATLAS funded S/R row and the Dec 4-9 twins could not be rebuilt: cloud bars end Dec 3 16:59 ET.",
+   "kind": "unverified"
+  },
+  {
+   "text": "Oversize risk, 18 eval trades Oct 28 - Dec 9 replayed through the live sizers on NinjaTrader's real balance: 15 equal, 1 oversized (25K #2 Dec 3 LIT: 2 vs 1, +$106.90 risk, lost $106.40; a $10 book lag flips it), 2 smaller than the rule (50K Oct 28 / Nov 16, inferred balances, $346.20 less lost). research/aegis/livegap/SIZING_BRIEF.md",
+   "kind": "math"
+  },
+  {
+   "text": "The day-close anchor works: the bot's own ledger (hand closes booked at the stop / $0) would have sized 50K Dec 1 at 3 (live 2), 50K Dec 2 at 6 (live 3), 25K #2 Dec 2 at 2 (live 1). cap_state caps only the room, so a same-day hand close still leaves the profit low until the close.",
+   "kind": "evidence"
+  }
+ ],
+ "next": [
+  "OWNER yes/no: eval sizing uses fresh NinjaTrader cash when it is above the bot's book (can only make trades smaller; today 0 change; after a $300+ hand-close lag the 50K LIT stays 3 micros not 4 = -$106.90 risk). Yes = lead builds it on a branch + red-team.",
+  "Pull the PC's Dec 3-9 day folders and bars, rerun tools/livegap_daily.py (settles Dec 4 + the 25K #2 book).",
+  "Owner yes/no: let the eval 'need' size use fresh NinjaTrader cash when it is above the bot's book (at most 1 micro, ~$106 a trade).",
+  "Save the PC feed's trade list nightly (research/livegap/feed_at_<day>.json): the feed keeps only 12 hours."
+ ],
+ "files": [
+  "research/aegis/livegap/LIVEGAP.md",
+  "research/aegis/livegap/SIZING_BRIEF.md",
+  "research/aegis/livegap/sizing_brief.json",
+  "research/aegis/livegap/sizing_brief.py",
+  "research/livegap/daily.json",
+  "research/livegap/journal.jsonl",
+  "research/livegap/feed_at_2026-12-09.json",
+  "tools/livegap.py",
+  "tools/livegap_daily.py"
+ ]
+}

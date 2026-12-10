@@ -1,0 +1,61 @@
+{
+ "v": 1,
+ "lane": "livegap",
+ "title": "FIXTURE: Live vs backtest",
+ "generated": "2026-12-10T03:00:00Z",
+ "status": "partial",
+ "headline": "(fixture, not real) Every live trade matched to its backtest twin; the gaps get a cause and a $ amount.",
+ "verdict": "SIZE: EXPECTED?",
+ "cards": [
+  {
+   "label": "Missed trades",
+   "value": "0",
+   "note": "example",
+   "level": "ok"
+  },
+  {
+   "label": "Oversized by a low book",
+   "value": "0 of 0",
+   "note": "example",
+   "level": "warn"
+  }
+ ],
+ "tables": [
+  {
+   "title": "Missed rows by cause",
+   "columns": [
+    "Cause",
+    "Rows",
+    "$"
+   ],
+   "rows": [
+    [
+     "Example cause A",
+     "0",
+     "$000"
+    ],
+    [
+     "Example cause B",
+     "0",
+     "$000"
+    ]
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "text": "Example: a trade the bot did not take, with its cause.",
+   "kind": "evidence"
+  },
+  {
+   "text": "Example: the sizer re-run on the real balance.",
+   "kind": "math"
+  }
+ ],
+ "next": [
+  "Example: an owner yes/no on a sizing change."
+ ],
+ "files": [
+  "research/aegis/livegap/LIVEGAP.md"
+ ]
+}

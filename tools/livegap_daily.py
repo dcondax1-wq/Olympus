@@ -6,6 +6,12 @@ data/pc_days) and turns it into one row per account per day, so drift is caught 
   research/livegap/journal.jsonl   ONE line per difference, appended once (key = account | day | when | kind; re-runs never
                                    duplicate): MISSED (twin traded, live did not), SLIPPED ($ vs the twin at the live size, >= $5),
                                    SIZE (live micros != the twin's eval-path micros), EXTRA (a live trade with no twin trade)
+                                   night-livegap 2026-12-10: UNSEEN (twin traded, the cloud has no live ledger of that account that
+                                   day: not a proven miss), ONE_POSITION (skipped by the ATLAS combo's one-position rule on the 50K /
+                                   25K #2), COMBO (a LIT-tagged live trade that is ATLAS's combo lane: matches the ATLAS twin)
+  SIZE caveat: the twin's eval-path micros come from the twin's OWN simulated eval balance (LIT twin trades only, from eval_start),
+  not the account's real balance (ATLAS combo P&L, hand closes, missed days): on 2026-12-03 the twin sat at -$1,693 (room $306 ->
+  1 micro) while the 50K was at +$2,113 (need $887 -> 2 micros, the rule). Check the live sizer's state before calling SIZE a bug.
 
     python -X utf8 tools/livegap_daily.py              # after tools/data_pull.py --latest (learn_night's "livegap" step)
     python -X utf8 tools/livegap_daily.py --dry-run    # print the new journal lines, write nothing
@@ -30,10 +36,16 @@ BOT_ACCT = {"LIT": "z50k", "ATLAS": "atlas25"}
 ACCT_OF_ROW = {"zlarior": "z50k", "acctb": "atlas25", "atlas": "atlas25"}
 
 
-def acct_of_row(acct, bot) -> str:
+AK_KEY = {"z50k": "z50k", "z25k2": "z25k2", "atlas25f": "atlas25", "rapid25": "rapid25k", "rapid2": "rapid2_25k", "rapid3": "rapid3_25k"}
+
+
+def acct_of_row(acct, bot, ak=None) -> str:
     """A live row's account id -> the livegap account key. e6-rapid23: a Rapid's (rapid / rapid2 / rapid3, acctr*) or the 25K #2's row
-    is that account (was: the bot's default, so a Rapid LIT trade read as an EXTRA on the 50K)."""
+    is that account (was: the bot's default, so a Rapid LIT trade read as an EXTRA on the 50K). night-livegap 2026-12-10: the row's
+    trades.json key "ak" wins (the 25K #2's rows carry acct "zlarior" too: they were filed on the 50K)."""
     import re
+    if str(ak or "").strip().lower() in AK_KEY:
+        return AK_KEY[str(ak).strip().lower()]
     a = str(acct or "").strip().lower()
     if a in ACCT_OF_ROW:
         return ACCT_OF_ROW[a]
@@ -54,27 +66,48 @@ def diffs_of(key, r):
     for c, v in parts.items():
         if c.startswith("MISSED"):
             out.append(("MISSED", round(float(v), 2), r.get("cause", "")))
+        elif c in ("UNSEEN", "ONE_POSITION"):         # night-livegap: no ledger in the cloud / skipped by the combo's one-position rule
+            out.append((c, round(float(v), 2), r.get("cause", "")))
     if r.get("live_qty"):
         s = float(parts.get("SLIPPED") or 0.0)
         if abs(s) >= SLIP_MIN:
             out.append(("SLIPPED", round(s, 2), f"live ${r.get('live_usd')} vs twin at the live size; entry slip "
                                                 f"${r.get('entry_slip_usd', 'n/a')}"))
         tq = r.get("twin_qty")
-        if tq is not None and int(r["live_qty"]) != int(tq):
-            out.append(("SIZE", round(float(parts.get("SIZE") or 0.0), 2), f"live {r['live_qty']} micros vs twin {tq}"))
+        if tq is not None and int(r["live_qty"]) != int(tq) and r.get("rule_qty_real") == int(r["live_qty"]):
+            # night-livegap: the live micros ARE the rule on the account's real balance; only the twin's own eval book differs
+            out.append(("SIZE_TWIN", round(float(parts.get("SIZE") or 0.0), 2),
+                        f"live {r['live_qty']} micros = the rule on the real +${r.get('real_profit_before', 0):,.0f} (twin book: {tq})"))
+        elif tq is not None and int(r["live_qty"]) != int(tq):
+            out.append(("SIZE", round(float(parts.get("SIZE") or 0.0), 2), f"live {r['live_qty']} micros vs twin {tq} (the twin's own "
+                                                                              "eval balance, not the account's: check the live state)"))
         elif tq is None and "SIZE" in parts and abs(float(parts["SIZE"])) >= SLIP_MIN:
             out.append(("SIZE", round(float(parts["SIZE"]), 2), r.get("cause", "")))
     return out
 
 
-def extras(live_rows, twins, window=900):
-    """Live trades with no twin trade of the same bot and direction within `window` seconds of the entry."""
+def _near(r, tws, window):
+    d = 1 if r.get("side") == "LONG" else -1
+    return next((t for t in tws if abs(int(r["t"]) - int(t["entry_t"])) <= window and t["dir"] == d), None)
+
+
+def extras(live_rows, twins, window=900, combos=None, upto=None):
+    """Live trades with no twin trade of the same bot and direction within `window` seconds of the entry. night-livegap 2026-12-10:
+    a LIT-labelled row (every 50K / 25K #2 trade is tagged LIT) that matches an ATLAS twin trade is ATLAS's combo lane on that
+    account, not an EXTRA: it goes to `combos` (a list) as (row, the ATLAS twin trade) when one is given. upto = the last day the
+    twins have bars for: a live trade after it can not have a twin yet (the PC feed reaches further than the cloud's bars)."""
     out = []
     for r in live_rows:
         if r.get("src") != "live" or r.get("bot") not in twins:
             continue
-        d = 1 if r.get("side") == "LONG" else -1
-        if any(abs(int(r["t"]) - int(t["entry_t"])) <= window and t["dir"] == d for t in twins[r["bot"]]):
+        if upto and str(r.get("day") or "") > str(upto):
+            continue
+        if _near(r, twins[r["bot"]], window):
+            continue
+        a = _near(r, twins.get("ATLAS") or [], window) if r.get("bot") != "ATLAS" else None
+        if a is not None:
+            if combos is not None:
+                combos.append((r, a))
             continue
         out.append(r)
     return out
@@ -99,13 +132,24 @@ def build(R, live_rows, twins, today=None):
                      "bot": r.get("member") or "LIT", "side": r.get("side"), "detail": why}
                 D["diffs"].append(j)
                 lines.append(j)
-    for r in extras(live_rows, twins):
-        key = acct_of_row(r.get("acct", ""), r["bot"])
+    combos = []
+    for r in extras(live_rows, twins, combos=combos, upto=R.get("bars_to")):
+        key = acct_of_row(r.get("acct", ""), r["bot"], r.get("ak"))
         D = days[(key, r["day"])]
         D["live_trades"] += 1
         D["live_usd"] += float(r.get("usd") or 0.0)
         j = {"account": key, "day": r["day"], "when": r.get("hm", ""), "kind": "EXTRA", "usd": round(float(r.get("usd") or 0.0), 2),
              "bot": r["bot"], "side": r.get("side"), "detail": f"live {r.get('q')} micros, no twin trade within 15 min"}
+        D["diffs"].append(j)
+        lines.append(j)
+    for r, a in combos:                # ATLAS's combo trade on a LIT account: the LIT twin has no such trade, the ATLAS twin does
+        key = acct_of_row(r.get("acct", ""), r["bot"], r.get("ak"))
+        D = days[(key, r["day"])]
+        D["live_trades"] += 1
+        D["live_usd"] += float(r.get("usd") or 0.0)
+        j = {"account": key, "day": r["day"], "when": r.get("hm", ""), "kind": "COMBO", "usd": round(float(r.get("usd") or 0.0), 2),
+             "bot": "ATLAS", "side": r.get("side"), "detail": f"ATLAS {a.get('member', '')} combo lane: live {r.get('q')} micros "
+                                                               f"(the ATLAS twin {a.get('exit')} {a.get('r')}R)"}
         D["diffs"].append(j)
         lines.append(j)
     rows = []
@@ -121,7 +165,9 @@ def build(R, live_rows, twins, today=None):
              "pc_days_pulled": len(R.get("pc_days_pulled") or []), "last_day": last,
              "totals_usd_by_kind": {k: round(v, 2) for k, v in tot.items()},
              "accounts": {k: a.get("name") for k, a in R["accounts"].items()}, "rows": rows,
-             "note": "gap_usd = live - twin; MISSED $ = minus the twin's $; EXTRA $ = the live trade's $. Read only."}
+             "note": "gap_usd = live - twin; MISSED / UNSEEN / ONE_POSITION $ = minus the twin's $ (UNSEEN = the cloud has no "
+                     "live ledger that day, ONE_POSITION = skipped by the combo's one-position rule: neither is a proven miss); EXTRA / "
+                     "COMBO $ = the live trade's $ (COMBO = ATLAS's combo lane on a LIT account). Read only."}
     return daily, lines
 
 

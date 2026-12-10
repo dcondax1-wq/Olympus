@@ -71,9 +71,50 @@ PC_GAPS = [
      "20:39 ET (the day folders' gaps.json; the report task was not installed either, so nobody saw it)",
      "src": "data/pc_days/2026-11-09 and 2026-11-16 gaps.json uptime; no trade rows Nov 10-13; balance $49,313.54 (Nov 6) -> "
             "$49,192.78 (Nov 17) = only Nov 16's -$129"},
-    {"from": "2026-11-24 00:45", "to": "now", "what": "auto-update HELD BACK by a local change on the PC (self-heal could not fix): "
-     "the bot runs the code it had before", "src": "board self_heal events Nov 24 00:45-01:45 ET"},
+    # night-livegap 2026-12-10: specific causes first (in_gap returns the first match); "accts" = only those accounts
+    {"from": "2026-11-27 09:30", "to": "2026-11-27 13:15", "accts": ["atlas25", "z25k2"],
+     "what": "a stuck / torn position record left the account STARTUP DISARMED and skipped the S/R signal silently (the 50K combo "
+     "and the Rapid took it, +$304 each); fixed (day-atlasmiss-bot heal_stale, day-moneyaudit-bot)",
+     "src": "research/missed-audit-2026-12-01/RESULT.md; engine/account_b.py STALE_OPEN_S comment; docs/STATE_HISTORY.md 2026-11-27"},
+    {"from": "2026-12-08 07:36", "to": "2026-12-08 16:40", "what": "PC bot FROZE (the server hung but kept port 8766 / the supervisor "
+     "mutex, so the restart scripts started nothing); back 16:40 ET, deadman watchdog landed after",
+     "src": "STATE.md 2026-12-08 16:40 ET"},
+    {"from": "2026-12-09 20:10", "to": "2026-12-09 22:35", "what": "NinjaTrader closed: no bars (outside every LIT / ATLAS entry window)",
+     "src": "night brief 12-10; PC feed verdicts FEED STALE / DOWN 12-09 evening"},
+    # was "to": "now" and labelled every miss after Nov 24 "auto-update HELD BACK": a held-back update leaves the bot trading the
+    # code it had, it never skips a trade by itself, and the PC ran current code by Dec 1 09:25 ET (its post: version 3ff3275 =
+    # pc of Nov 30 23:32 ET) and on Dec 9 (version e0a6989). Info only: never a MISSED cause (cause False).
+    {"from": "2026-11-24 00:45", "to": "2026-12-01 09:25", "cause": False,
+     "what": "auto-update HELD BACK by a local change on the PC (self-heal could not fix): the bot ran the code it had before",
+     "src": "board self_heal events Nov 24 00:45-01:45 ET; over by Dec 1 09:25 ET (research/missed-audit-2026-12-01/"
+            "evidence_pc_post_2026-12-01.json ck.up.v 3ff3275)"},
 ]
+# night-livegap 2026-12-10: the account of a live row = its trades.json / live_trades key "ak" (was: the row's "acct", and the 25K #2's
+# rows say "zlarior" too, so they landed on the 50K: the 12-03 SIZE row and the 12-02 EXTRA row were the 25K #2's)
+AK_KEY = {"z50k": "z50k", "z25k2": "z25k2", "atlas25f": "atlas25", "rapid25": "rapid25k", "rapid2": "rapid2_25k", "rapid3": "rapid3_25k"}
+# ATLAS's combo lane on a LIT account (engine/combo50k.py on the 50K, engine/combo25.py on the 25K #2): ON by Nov 27 (the first
+# combo trades: 50K S/R Nov 27 +$304.10, docs/STATE_HISTORY.md). Its rule: ONE position, first in keeps the account, so a LIT
+# signal while ATLAS's trade is open is skipped BY RULE (not a miss)
+COMBO_FROM = {"z50k": "2026-11-27", "z25k2": "2026-11-27"}
+FEED_GLOB = os.path.join(ROOT, "research", "livegap", "feed_at_*.json")   # the PC feed's trades block saved as evidence (12 h feed)
+# the PC day folders the earlier audits read reached Nov 26 (research/missed-audit-2026-12-01/RESULT.md "Gaps in the records"):
+# days up to it keep their MISSED label (and their journal keys); later days with no ledger in the cloud are UNSEEN
+PULLED_TO = "2026-11-26"
+# the account's REAL profit (NinjaTrader cash - start) before a day's first trade, where the PC proved it: (account, day) -> ($, src).
+# Used to size the live trade by the live rule (engine/sizing.two_week_qty) on the real balance, next to the twin's own eval book.
+REAL_PROFIT_BEFORE = {
+    ("z50k", "2026-12-03"): (2113.0, "PC feed 2026-12-09 16:04 ET, x.mf 50K eq [.., 1099, 2113, 1900, 1961, 1565]: +$1,014 on Dec 2 "
+                                     "(its best day) -> +$2,113 at the Dec 2 close; NinjaTrader cash $51,565 now (x.nt)"),
+}
+# what other audits PROVED about a twin trade the cloud ledger lacks: (account key, day, HH:MM ET of the twin entry) -> text
+EVIDENCE = {
+    ("atlas25", "2026-11-30", "02:10"): "TRADED: the PC's fill check lists the 02:10 SHORT on ATLAS funded (1 micro); the owner closed it "
+                                        "by hand ~10:05 ET at about +$180 (research/missed-audit-2026-12-01/RESULT.md)",
+    ("atlas25", "2026-12-01", "03:00"): "TRADED: ATLAS funded took the 03:00 EMA (1 micro); the owner closed it with NinjaTrader's Close, "
+                                        "realized about +$333 (research/missed-audit-2026-12-01/RESULT.md)",
+    ("z50k", "2026-12-01", "09:04"): "the 03:00 EMA combo trade (2 micros, hand-closed ~+$662) was still OPEN in the bot's book at 09:04 "
+                                     "(research/missed-audit-2026-12-01/RESULT.md); the Rapid's LIT lane took it: 1 micro -$101.90 (PC feed)",
+}
 
 
 def _et(ts):
@@ -84,11 +125,64 @@ def _hm(ts):
     return _et(ts).strftime("%a %b %d %H:%M")
 
 
-def in_gap(ts):
+def in_gap(ts, acct=None):
+    """The first PC gap that explains a missed entry at ts on account `acct` (None = any); info-only gaps (cause False) never do."""
     s = _et(ts).strftime("%Y-%m-%d %H:%M")
     for g in PC_GAPS:
+        if g.get("cause") is False or (acct and g.get("accts") and acct not in g["accts"]):
+            continue
         if g["from"] <= s <= (g["to"] if g["to"] != "now" else "9999"):
             return g
+    return None
+
+
+def key_of(r) -> str | None:
+    """A live row -> its livegap account key (z50k / z25k2 / atlas25 / rapid*): the row's "ak" first, else its "acct"."""
+    ak = str(r.get("ak") or "").strip().lower()
+    if ak in AK_KEY:
+        return AK_KEY[ak]
+    a = str(r.get("acct") or "").strip().lower()
+    if a in ("zlarior", "mffu50k_eval", "lit", "main"):
+        return "z50k"
+    if a in ("atlas", "acctb", "account_b"):
+        return "atlas25"
+    try:
+        from tools import live_trades as LT
+        k = LT.acct_key(a)
+    except Exception:
+        k = None
+    return AK_KEY.get(k or "")
+
+
+def ledger_cover(T: dict | None, pulled=()) -> set:
+    """Trading days for which the cloud holds the PC's WHOLE live ledger: trades.json's data-branch days (from..to) + the pulled
+    data/pc_days. A twin trade on any other day with no live row is UNSEEN (no record), not MISSED."""
+    out = {str(d) for d in pulled}
+    d = dt.date(2026, 10, 19)
+    while d.isoformat() <= PULLED_TO:
+        out.add(d.isoformat())
+        d += dt.timedelta(days=1)
+    db = (T or {}).get("data_branch") or {}
+    a, b = db.get("from"), db.get("to")
+    if a and b:
+        d = dt.date.fromisoformat(a)
+        while d <= dt.date.fromisoformat(b):
+            if d.weekday() < 5:
+                out.add(d.isoformat())
+            d += dt.timedelta(days=1)
+    return out
+
+
+def holder(key, t_entry, rows, atl, day):
+    """ATLAS's combo trade holding LIT account `key` at t_entry (engine/combo50k.py first_in: the later signal is skipped by rule):
+    ("live", row) = a live trade on the account open then; ("twin", trade) = the ATLAS twin open then, once the combo runs there."""
+    for r in rows:
+        if r.get("src") == "live" and key_of(r) == key and int(r["t"]) < t_entry - 60 and int(r.get("xt") or 0) > t_entry:
+            return "live", r
+    if day >= COMBO_FROM.get(key, "9999"):
+        for a in atl:
+            if not a.get("one_position_skip") and a["entry_t"] < t_entry < a.get("exit_t", 0):
+                return "twin", a
     return None
 
 
@@ -169,25 +263,78 @@ def eval_size(twin, A, start, sessions):
     return out
 
 
+def rule_qty(t, profit, A):
+    """Micros the live two_week rule gives twin trade t at the account's real profit (no trade yet that day; the floor trails the
+    EOD peak, taken = this profit, locked at start + lock): engine/sizing.two_week_qty with live_model.json lit_sizing.two_week."""
+    from engine import sizing as S
+    lm = json.load(open(os.path.join(ROOT, "live_model.json"), encoding="utf-8"))["lit_sizing"]
+    floor = min(max(-A["mll"], profit - A["mll"]), A["lock"])
+    st = {"profit": profit, "cum": 0.0, "room": profit - floor, "session": 30, "n_today": 0, "days_traded": 5}
+    return S.two_week_qty({"risk_pts": t["risk"], "tgt_pts": t["tgt"]}, st, {**lm["two_week"]}, acct=A)
+
+
 # ================================================================================================ the live side
+def _trade_row(p: dict, how: str) -> dict:
+    """A closed live trade (tools/live_trades.pair shape, or a saved feed row) -> a trades.json-like live row (no account digits)."""
+    t = int(p["t"])
+    ak = p.get("ak")
+    bot = p.get("bot") or ("ATLAS" if ak == "atlas25f" else "LIT")
+    return {"src": "live", "from": how, "ak": ak, "acct": ak, "bot": bot, "m": p.get("m") or "", "t": t, "xt": p.get("xt"),
+            "side": p.get("side"), "q": p.get("q"), "e": p.get("e"), "s": p.get("s"), "tg": p.get("tg"), "x": p.get("x"),
+            "k": p.get("k"), "usd": float(p.get("usd") or 0.0), "r": p.get("r"), "day": p.get("day") or _sday(t),
+            "hm": _et(t).strftime("%H:%M")}
+
+
+def _sday(t) -> str:
+    """The CME session day of a timestamp (18:00 ET opens the next day; a weekend rolls to Monday), as tools/live_trades."""
+    d = _et(t)
+    if d.hour >= 18:
+        d += dt.timedelta(days=1)
+    while d.weekday() >= 5:
+        d += dt.timedelta(days=1)
+    return d.strftime("%Y-%m-%d")
+
+
 def live_rows():
+    """trades.json's live / paper rows + (night-livegap 2026-12-10) the pulled data/pc_days ledgers PAIRED into closed trades
+    (tools/live_trades.pair; they were appended raw with src "pc_days" and so never matched a twin) + the PC feed's trades saved
+    under research/livegap/feed_at_*.json. One row per (account, entry time): trades.json first."""
     T = json.load(open(os.path.join(ROOT, "tools", "web_public", "trading", "trades.json"), encoding="utf-8"))
     rows = [t for t in T["trades"] if t["src"] in ("live", "paper")]
+    seen = {(key_of(r), int(r["t"])) for r in rows if r.get("src") == "live"}
+    raw = []
     for d in sorted(glob.glob(os.path.join(ROOT, "data", "pc_days", "????-??-??"))):
         p = os.path.join(d, "trades.jsonl.gz")
         if os.path.exists(p):
             with gzip.open(p, "rt", encoding="utf-8") as fh:
                 for line in fh:
                     try:
-                        rows.append({**json.loads(line), "src": "pc_days"})
+                        raw.append(json.loads(line))
                     except ValueError:
                         pass
+    extra = []
+    if raw:
+        from tools import live_trades as LT
+        extra += [_trade_row(p, "pc_days") for p in LT.pair(raw)]
+    for f in sorted(glob.glob(FEED_GLOB)):
+        try:
+            extra += [_trade_row(p, os.path.basename(f)) for p in json.load(open(f, encoding="utf-8")).get("rows") or []
+                      if p.get("t") and p.get("side")]
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+    for r in extra:
+        k = (key_of(r), int(r["t"]))
+        if k[0] and k not in seen:
+            seen.add(k)
+            rows.append(r)
     return rows, T.get("built_from")
 
 
-def match(tw, rows, bot, window=900):
+def match(tw, rows, bot, window=900, key=None):
+    """The live row of twin trade tw: same bot, same direction, entry within `window` s; key = only that account's rows (was any
+    account: the 50K matched the 25K #2's row first)."""
     for r in rows:
-        if r.get("src") != "live" or r.get("bot") != bot:
+        if r.get("src") != "live" or (bot and r.get("bot") != bot) or (key and key_of(r) != key):
             continue
         if abs(int(r["t"]) - tw["entry_t"]) <= window and (1 if r["side"] == "LONG" else -1) == tw["dir"]:
             return r
@@ -208,6 +355,12 @@ def audit():
     rows, built = live_rows()
     bars_to = sess[-1]
     pulled = sorted(os.path.basename(d) for d in glob.glob(os.path.join(ROOT, "data", "pc_days", "????-??-??")))
+    try:
+        TJ = json.load(open(os.path.join(ROOT, "tools", "web_public", "trading", "trades.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        TJ = {}
+    cover = ledger_cover(TJ, pulled)
+    live_days = {(key_of(r), r.get("day")) for r in rows if r.get("src") == "live"}
     res = {"made": dt.date.today().isoformat(), "bars_to": bars_to, "pc_days_pulled": pulled,
            "live_source": "tools/web_public/trading/trades.json (data-pipe ledger rows, built "
                           f"{built}) + data/pc_days ({len(pulled)} days) + owner / PC balances on the board",
@@ -218,9 +371,10 @@ def audit():
     L = []
     for t in [t for t in lit if t["day"] >= A["start"]]:
         e = sz.get(t["entry_t"], {})
-        lv = match(t, rows, "LIT")
+        lv = match(t, rows, "LIT", key="z50k")
         pp = paper_of(t, rows, "LIT")
-        g = in_gap(t["entry_t"])
+        g = in_gap(t["entry_t"], "z50k")
+        hd = None if lv else holder("z50k", t["entry_t"], rows, atl, t["day"])
         row = {"when": _hm(t["entry_t"]), "day": t["day"], "side": "LONG" if t["dir"] > 0 else "SHORT", "twin_exit": t["exit"],
                "twin_r": t["r"], "twin_qty": e.get("qty"), "twin_usd": e.get("usd"), "live_qty": None, "live_usd": 0.0}
         if lv:
@@ -231,13 +385,32 @@ def audit():
                             "SLIPPED": round(lv["usd"] - (t["pts"] * PV * lv["q"] - ECOMM * lv["q"]), 2)}
             row["cause"] = "traded (SIZE + SLIPPED)"
             row["entry_slip_usd"] = round(slip, 2)
+            rp = REAL_PROFIT_BEFORE.get(("z50k", t["day"]))
+            if rp:                          # the live rule on the REAL balance (the twin's eval book is its own simulation)
+                q_real = rule_qty(t, rp[0], A["acct"])
+                row["rule_qty_real"], row["real_profit_before"], row["real_src"] = q_real, rp[0], rp[1]
+                if q_real == int(lv["q"]):
+                    row["cause"] = (f"traded: live {lv['q']} micros = the two_week rule on the account's real +${rp[0]:,.0f} (the twin's "
+                                    f"own eval book gives {e.get('qty')}): SIZE vs the twin is the twin's book, not a bug")
+        elif hd:
+            # night-livegap: ATLAS's combo trade held the 50K (engine/combo50k.py first_in): skipped BY RULE, not a miss
+            src, h = hd
+            hw = _hm(h["t"] if src == "live" else h["entry_t"])
+            row["parts"] = {"ONE_POSITION": round(-(e.get("usd") or 0.0), 2)}
+            row["cause"] = (f"ONE POSITION (rule): ATLAS's combo trade from {hw} was still open on the 50K "
+                            + ("(live row)" if src == "live" else "(the ATLAS twin; the cloud has no live ledger that day)"))
         else:
-            row["parts"] = {"MISSED": round(-(e.get("usd") or 0.0), 2)}
+            unseen = not g and t["day"] not in cover and ("z50k", t["day"]) not in live_days
+            row["parts"] = {"UNSEEN" if unseen else "MISSED": round(-(e.get("usd") or 0.0), 2)}
             why = g["what"] if g else ("no live row; the balance did not move that day" if t["day"] in ("2026-11-10", "2026-11-11")
                                        else "no live row found (pull data/pc_days to see the bot's 'why no trade')")
             if pp and t["day"] == "2026-10-27":
                 why = PC_GAPS[1]["what"] + f" (the bot booked {pp['q']} MNQ {pp['usd']:+.0f} that was voided)"
-            row["cause"] = "MISSED: " + why
+            row["cause"] = ("UNSEEN: the cloud has no live ledger of this account for that day (not proof of a miss)" if unseen
+                            else "MISSED: " + why)
+        ev = EVIDENCE.get(("z50k", t["day"], _et(t["entry_t"]).strftime("%H:%M")))
+        if ev:
+            row["cause"] += f" | evidence: {ev}"
         L.append(row)
     live_known = sum(r["live_usd"] for r in L)
     bal_now, bal_src = 49214.0, "PC live via ntfy, 2026-11-24 11:00 ET (board)"
@@ -260,7 +433,7 @@ def audit():
     med = risk_usd[len(risk_usd) // 2] if risk_usd else 170.0
     AL = []
     for t in [t for t in atl if t["day"] >= B["start"]]:
-        lv = match(t, rows, "ATLAS", window=600)
+        lv = match(t, rows, "ATLAS", window=600, key="atlas25")
         row = {"when": _hm(t["entry_t"]), "day": t["day"], "member": t["member"], "side": "LONG" if t["dir"] > 0 else "SHORT",
                "twin_exit": t["exit"], "twin_r": t["r"], "twin_usd_est": round(t["r"] * med, 2), "one_position_skip": t["one_position_skip"],
                "live_usd": lv["usd"] if lv else 0.0, "live_r": lv.get("r") if lv else None, "live_qty": lv.get("q") if lv else None}
@@ -277,9 +450,14 @@ def audit():
             row["cause"] = "traded (SLIPPED = live R vs twin R x risk)"
             row["parts"] = {"SLIPPED": round(lv["usd"] - t["r"] * abs(lv["usd"] / lv["r"]), 2) if lv.get("r") else 0.0}
         else:
-            g = in_gap(t["entry_t"])
-            row["cause"] = "MISSED: " + (g["what"] if g else "no live row in data/pc_days")
-            row["parts"] = {"MISSED_or_unseen": round(-t["r"] * med, 2)}
+            g = in_gap(t["entry_t"], "atlas25")
+            unseen = not g and t["day"] not in cover and ("atlas25", t["day"]) not in live_days
+            row["cause"] = ("UNSEEN: the cloud has no live ledger of this account for that day (not proof of a miss)" if unseen
+                            else "MISSED: " + (g["what"] if g else "no live row in data/pc_days"))
+            row["parts"] = {"UNSEEN" if unseen else "MISSED_or_unseen": round(-t["r"] * med, 2)}
+        ev = EVIDENCE.get(("atlas25", t["day"], _et(t["entry_t"]).strftime("%H:%M")))
+        if ev:
+            row["cause"] += f" | evidence: {ev}"
         AL.append(row)
     res["accounts"]["atlas25"] = {
         "name": B["name"], "start": B["start"], "bars_to": bars_to, "median_live_risk_usd": round(med, 2),
@@ -317,6 +495,8 @@ def audit():
                 if c.startswith("MISSED"):
                     cc = r["cause"]
                     tag = ("MISSED: PC bot OFF Nov 9-15" if "BOT OFF" in cc or "SILENT" in cc or "balance did not move" in cc else
+                           "MISSED: PC bot froze Dec 8" if "FROZE" in cc else
+                           "MISSED: stuck position record (disarmed, fixed)" if "STARTUP DISARMED" in cc else
                            "MISSED: order refused (account Name, fixed)" if "refused" in cc else
                            "MISSED: bot / feed gap" if "gap" in cc else
                            "MISSED: bot re-set up by hand" if "re-set up" in cc else "MISSED or unseen: no live row")
