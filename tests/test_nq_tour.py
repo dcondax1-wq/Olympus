@@ -2,7 +2,7 @@
 playwright; skipped without it), ~10 s.
   a. static: tour.js is code-split (nq.js adds it only when localStorage 'nq.tour' is unset, or ?tour=1; an automated browser only with
      ?tour=1); text only; saves 'nq.tour' in try/catch; Skip + Esc; reduced motion = no transitions; the spotlight is an outline (Sunlight-safe)
-  b. browser: an automated visit without ?tour=1 gets no tour; ?tour=1: the 5 stops in order (today's $, accounts, bots, battle plan, PC freshness),
+  b. browser: an automated visit without ?tour=1 gets no tour; ?tour=1: the 5-6 stops in order (today's $, accounts, bots, strategy health once published, battle plan, PC freshness),
      buttons >= 44 px, the callout inside the screen at 390 px, Done saves 'nq.tour' and removes it; Esc skips + saves; reduced motion = static
     python -X utf8 -m tests.test_nq_tour
 """
@@ -102,9 +102,13 @@ def browser():
         return
     check("b. an automated visit without ?tour=1: no tour (the suites are not the owner)", o["auto"] is False, o["auto"])
     st = o["stops"]
-    check("b. ?tour=1: the 5 stops in order (today's $, accounts, bots, battle plan, PC freshness), 'n of 5'",
-          [s["t"] for s in st] == ["Today's money", "Each account", "The bots in one word", "Today's battle plan", "Is the PC reporting?"]
-          and all(s["n"].endswith(f"{i + 1} of 5") for i, s in enumerate(st)), [(s["n"], s["t"]) for s in st])
+    # polish 2026-12-10: + Strategy health between the bots and the battle plan, only once a check is published (nq/ has it now)
+    names = [s["t"] for s in st]
+    want = (["Today's money", "Each account", "The bots in one word"] + (["Strategy health"] if "Strategy health" in names else [])
+            + ["Today's battle plan", "Is the PC reporting?"])
+    k = len(want)
+    check(f"b. ?tour=1: the stops in order (today's $, accounts, bots, strategy health once published, battle plan, PC freshness), 'n of {k}'",
+          names == want and all(s["n"].endswith(f"{i + 1} of {k}") for i, s in enumerate(st)), [(s["n"], s["t"]) for s in st])
     check("b. every button >= 44 px, the callout inside the 390 x 844 screen, a spotlight on each stop, focus on Next, no sideways scroll",
           all(h >= 44 and w >= 44 for s in st for _, h, w in s["btns"]) and all(s["top"] >= 0 and s["bottom"] <= 844 and s["left"] >= 0 and s["right"] <= 390 for s in st)
           and all(s["spotH"] > 10 for s in st) and all(s["focus"] in ("Next", "Done") for s in st) and all(s["sw"] <= 0 for s in st), st)

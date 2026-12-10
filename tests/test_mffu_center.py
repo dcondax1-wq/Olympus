@@ -414,6 +414,8 @@ def part_e():
         check("e. first screen ran", False, (p.stdout[-300:], p.stderr[-300:]))
         return
     t = o.get("first", "")
+    # polish 2026-12-10: each $ is its own bold span now, and first_screen.mjs joins text runs with " | ": read the runs as one line
+    t = re.sub(r" {2,}", " ", re.sub(r"\s*\|\s*", " ", t))
     check("e. 390x844 first screen, no scroll: Zlarior 50K $49,192.78 · today $0.00 · $3,807 to pass · room $1,025 · armed",
           "$49,192.78 · today $0.00" in t and "$3,807 to pass · room $1,025 · armed" in t, t[:700])
     check("e. first screen: ATLAS funded the MFFU way $73.20 · today +$186.00 · $1,277 to the payout · room $1,073 · armed; the 25K #2 $1,500 to pass",

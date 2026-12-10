@@ -1180,63 +1180,67 @@
    "best": "1h|atr_band|with|nypm|no_fri|atr|R3"
   },
   "livegap": {
-   "to": "2026-11-20",
+   "to": "2026-12-03",
    "totals": {
-    "MISSED": 1729.77,
-    "SLIPPED": -51.14,
-    "SIZE": -630.6
+    "MISSED": 1282.86,
+    "ONE_POSITION": 101.8,
+    "SIZE_TWIN": -104.52,
+    "SLIPPED": -67.24,
+    "SIZE": -301.2,
+    "UNSEEN": 126.17,
+    "COMBO": 1352.4
    },
    "recent": [
     {
-     "day": "2026-11-20",
-     "when": "Fri Nov 20 03:45",
-     "kind": "SIZE",
-     "bot": "EMA",
-     "usd": -630.6,
-     "detail": "traded (confirmed by the day folder): SIZE vs the usual risk"
+     "day": "2026-12-03",
+     "when": "Thu Dec 03 04:29",
+     "kind": "SIZE_TWIN",
+     "bot": "LIT",
+     "usd": -104.52,
+     "detail": "live 2 micros = the rule on the real +$2,113 (twin book: 1)"
     },
     {
-     "day": "2026-11-18",
-     "when": "Wed Nov 18 04:50",
+     "day": "2026-12-02",
+     "when": "Wed Dec 02 05:34",
+     "kind": "ONE_POSITI",
+     "bot": "LIT",
+     "usd": -0.1,
+     "detail": "ONE POSITION (rule): ATLAS's combo trade from Wed Dec 02 02:30 was still open on the 50K (live row)"
+    },
+    {
+     "day": "2026-12-02",
+     "when": "Wed Dec 02 02:30",
      "kind": "SLIPPED",
      "bot": "MACD",
-     "usd": 15.2,
-     "detail": "live $-112.8 vs twin at the live size; entry slip $n/a"
+     "usd": -16.1,
+     "detail": "live $676.2 vs twin at the live size; entry slip $n/a"
     },
     {
-     "day": "2026-11-17",
-     "when": "Tue Nov 17 08:20",
-     "kind": "SLIPPED",
-     "bot": "EMA",
-     "usd": -74.78,
-     "detail": "live $1791.89 vs twin at the live size; entry slip $n/a"
+     "day": "2026-12-02",
+     "when": "02:30",
+     "kind": "COMBO",
+     "bot": "ATLAS",
+     "usd": 338.1,
+     "detail": "ATLAS MACD combo lane: live 1 micros (the ATLAS twin TARGET 7.955R)"
     },
     {
-     "day": "2026-11-13",
-     "when": "Fri Nov 13 08:05",
-     "kind": "MISSED",
-     "bot": "EMA",
-     "usd": -0.17,
-     "detail": "MISSED: PC BOT OFF: no uptime sample from Nov 9 15:55 ET to Sun Nov 15 20:39 ET (the day folders' gaps.json; the report task was not install"
+     "day": "2026-12-02",
+     "when": "02:30",
+     "kind": "COMBO",
+     "bot": "ATLAS",
+     "usd": 1014.3,
+     "detail": "ATLAS MACD combo lane: live 3 micros (the ATLAS twin TARGET 7.955R)"
     },
     {
-     "day": "2026-11-13",
-     "when": "Fri Nov 13 03:40",
-     "kind": "MISSED",
-     "bot": "MACD",
-     "usd": 177.77,
-     "detail": "MISSED: PC BOT OFF: no uptime sample from Nov 9 15:55 ET to Sun Nov 15 20:39 ET (the day folders' gaps.json; the report task was not install"
-    },
-    {
-     "day": "2026-11-12",
-     "when": "Thu Nov 12 09:45",
-     "kind": "MISSED",
-     "bot": "SR",
-     "usd": 175.53,
-     "detail": "MISSED: PC BOT OFF: no uptime sample from Nov 9 15:55 ET to Sun Nov 15 20:39 ET (the day folders' gaps.json; the report task was not install"
+     "day": "2026-12-01",
+     "when": "Tue Dec 01 09:04",
+     "kind": "ONE_POSITI",
+     "bot": "LIT",
+     "usd": 101.9,
+     "detail": "ONE POSITION (rule): ATLAS's combo trade from Tue Dec 01 03:00 was still open on the 50K (the ATLAS twin; the cloud has no live ledger that "
     }
    ],
-   "count": 14
+   "count": 23
   },
   "health": {
    "window": 20,
