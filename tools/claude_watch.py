@@ -739,6 +739,23 @@ def _feed_seen(prev):
                for p in _l(_d(prev).get("items")))
 
 
+def _feed_recovered(d, since, now) -> bool:
+    """True when a PC status post in the archive folder d, newer than the last check (since), said TRADING / good. 12-10: the
+    PC samples its feed right on the 5-min boundary, so a FEED STALE post at 05:30 / 05:59 / 06:30 ET was each followed by
+    TRADING YOUR EVAL a minute later; an hourly check that hit two such samples went red on a feed that was working."""
+    if not d or not since:
+        return False
+    try:
+        from tools import feed_archive as FA
+        rows = []
+        for day in sorted({FA.day_of(since), FA.day_of(now)}):
+            rows += FA.read_day(FA.day_path(d, day))
+    except Exception:  # noqa: BLE001 - no archive = the old rule (2nd sight in a row goes red)
+        return False
+    return any(_d(r).get("kind") == "le-live" and _f(_d(r).get("time")) > since
+               and str(_d(_d(_d(r).get("msg")).get("pc_verdict")).get("level") or "") == "good" for r in rows)
+
+
 def archive_feed(d: str, F: dict | None = None, offline: bool = False, check=None) -> str:
     """tools/feed_archive.py into d (the topic from the site's status_feed.json, else the known one). Never raises: one line.
     A folder inside a git checkout is written only while the repo is private (feed_archive.gate; check = a fake for tests)."""
@@ -772,7 +789,9 @@ def main(argv=None) -> int:
     F = collect(a.site, now, a.feed, a.offline, pages=a.pages)
     prev = load(os.path.join(a.pages, PAGES_REL)) if a.push else {}
     prev = prev or load(a.out)
-    F["feed_seen_before"] = _feed_seen(prev)
+    if a.archive_dir and not a.dry_run:                     # first, so the feed rule below sees the newest PC posts
+        print(archive_feed(a.archive_dir, F, a.offline))
+    F["feed_seen_before"] = _feed_seen(prev) and not _feed_recovered(a.archive_dir, _f(_d(prev).get("t")), now)
     cur = items(F)
     doc = merge(prev, cur, now, F.get("unknown"))
     if a.dry_run:
@@ -780,8 +799,6 @@ def main(argv=None) -> int:
             print(f"[{it['lvl']:4}] {it['txt']}")
         return 0
     write(doc, a.out)
-    if a.archive_dir:
-        print(archive_feed(a.archive_dir, F, a.offline))
     print(f"wrote {os.path.relpath(a.out, ROOT)}: {len(doc['items'])} items, "
           f"{sum(1 for x in doc['items'] if x['lvl'] in ('warn', 'bad') and x['k'] != 'watch' and not x['k'].startswith('fixed:'))} to look at")
     if a.push:

@@ -63,6 +63,20 @@ def main():
     check("a. FEED STALE seen at the last check too = bad, pointing at NinjaTrader (not a bot restart)", pf2["lvl"] == "bad" and "FEED STALE" in pf2["txt"] and "LE_BarFeed" in pf2["txt"] and "GO_LIVE" not in pf2["txt"], pf2)
     check("a. the warn just shown counts as seen next check (12-10: phrase must match)", W._feed_seen({"items": [pf]}) is True, pf)
     check("a. a calm last check is not seen", W._feed_seen({"items": [{"k": "pc", "lvl": "ok", "txt": "PC trading"}]}) is False)
+    with tempfile.TemporaryDirectory() as td:      # 12-10: FEED STALE at 05:30 + 06:30 ET, TRADING at 05:45 / 06:00 / 06:16 between
+        from tools import feed_archive as FA
+        t0 = 1796898606.0
+
+        def _fp(t, lvl):
+            return {"id": str(int(t)), "kind": "le-live", "time": int(t), "msg": {"pc_verdict": {"level": lvl}}}
+        with open(FA.day_path(td, FA.day_of(t0)), "wb") as fh:
+            fh.write(FA.encode([_fp(t0, "bad"), _fp(t0 + 909, "good"), _fp(t0 + 3600, "bad")]))
+        check("a. a TRADING post since the last check = the feed recovered (no red on a working feed)",
+              W._feed_recovered(td, t0 + 60, t0 + 3700) is True)
+        check("a. only stale posts since the last check = not recovered (2nd sight still goes red)",
+              W._feed_recovered(td, t0 + 1000, t0 + 3700) is False)
+        check("a. no archive folder = old rule", W._feed_recovered(None, t0, t0 + 3700) is False
+              and W._feed_recovered(os.path.join(td, "none"), t0, t0 + 3700) is False)
     Fo = dict(Ff, post=dict(Ff["post"], pc=dict(Ff["post"]["pc"], position=True)))
     check("a. FEED STALE in a trade = bad at once", W._pc_item(Fo, now)["lvl"] == "bad", W._pc_item(Fo, now))
     check("a. 50K: $ to pass + room in whole dollars", K.get("acct:z50k", {}).get("txt") == "Zlarior 50K: $3,807 to pass, room $1,025",
