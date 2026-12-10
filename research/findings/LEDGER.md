@@ -144,3 +144,12 @@ WATCH (not actionable yet), REFUTED (checked, not real). Already-known ideas: re
 - FIXED (pc): claude_watch red FEED line said "restart the bot (GO_LIVE_EVAL + phrase)", the wrong fix for a NinjaTrader-side gap; now says open NT, log in, LE_BarFeed. Also the 2nd-in-a-row escalation phrase bug (f1b5f092c). 69/69.
 - CONFIRMED: the order-flow continuation pack is live on the PC (ods.k present, 6 rules, s=264); ods.l still 12-08 until tonight's of run.
 - IDEA (not in ledger/TOP25): PC watchdog re-opens NT but cannot log in; a NinjaTrader "auto-connect on startup" setting (Tools > Options > General > Connect on startup) would make a crash/close self-heal without the owner. Hands-only, one-time; candidate for the owner's to-do once the GitHub sign-in is done.
+
+## 2026-12-10 01:30 ET AEGIS + DATA INTELLIGENCE night (12 agents; details research/aegis/AEGIS_SUMMARY.md)
+- CONFIRMED: Dec 9 real -$1,093.60 = 2 valid ATLAS losses (EMA 03:05 -$764 on 5 accts, MACD 09:30 -$329 on 3), bot code on the PC's bars gives the same trades to the tick; bots book model entries (-$1,188.55), within $50 of real every day except Dec 1 (old code) and Dec 9 (-$95).
+- CONFIRMED: NinjaTrader 'Connect on startup' is OFF; self-heal reopened NT ~20:44 Dec 9 but never logged in (blind 20:14-22:36). Owner to-do #1. Roll to MNQ 03-27 done 00:00 ET Dec 10, TRADING 00:15 ET.
+- RISK: LIT 2026 profit is 82% 1-minute entries ($3,008 of $3,685/mo) never tested before 2026 (5m 2021-25 PF 1.00). Needs NQ 1m 2021-25 from the PC.
+- RISK: ATLAS 2021-25 = -$77,290 at today's cost model, +$5,294 at the measured +4.9 ticks (9 signals, 95% band -1.8..+11.6). Keep costs.py until 20 signals + exit fills.
+- MONEY: feed gaps ~$137-970/mo (backtest), 3 missed LIT trades ~$580 (Oct 19-Dec 2). Fleet ~$2,978/mo (Jul-Oct-like) / $782 if ATLAS turns 2021-25-like; 37.6% blow-up in 60 days; 0/11 fleet caps pass. $1,600 first payout = +$7-13/mo only (keep $1,350).
+- REJECTED (TESTED_AND_REJECTED): LIT R01 target feasibility, R02 efficiency regime, R03 sweep exhaustion (insufficient, leaning no), ATLAS small-stop skip/half, news-day rules A/B, ATLAS no entries 09:30-09:35, 3 MACD filters.
+- FIXED (pc): ship.py BLITZ deadlock (since 12-03), ARGUS state saves via fsutil.replace, bump_versions loop on untagged base refs, 4 stale tests (payout minimum first, 3 Rapids, bridge MNQ 03-27). Nightly jobs could not push (environment has no repo): prompts now add_repo first + SHIPPED/NOT SHIPPED.
