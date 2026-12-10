@@ -164,3 +164,8 @@ WATCH (not actionable yet), REFUTED (checked, not real). Already-known ideas: re
 - FIXED (cloud only): board.py read showed 11 "PC server down since 07:30/08:15/10:30/13:30 ET ... self_heal" events stamped 00:58 ET Dec 10. They were test residue: the pre-fix tests/test_deadman.py wrote to this clone's data/board/events.jsonl at 05:58Z, 17 min before night-pcfix's isolation (36a6cc787, LE_BOARD_DIR temp dir + a2b check) landed. Local gitignored file cleared; not on the live site; the PC never had them. Not a real outage.
 - Known, not repeated: cloud bars/fills end Dec 3 (AEGIS #7); Rapid EOD 50K #3 slot still on the PC at $50,000 (owner to-do).
 - NQ page design: owner asked for more "One word" takes; 10 published (claude.ai/artifact/B92TRHE4v5nKZXYiveABH7). The word can come from the PC's existing LIT 'waiting' text (swept / no inducement / in trade), no bot change needed.
+
+## 2026-12-10 15:30 ET finder round (light)
+- Bot flat, $0 today (LIT: 8:30 high swept, no trap, no trade by 15:30), PC report fresh, 0 owner notes, 7-day clocks OK (next Dec 16), ATLAS $715 to first payout. truth_check: known warns + home.json 6.8 h (only refreshed by a site publish; pages read the PC post live).
+- FIXED (tools, pc): the watch's 12-pushes-a-day cap counts from 00:00 UTC (19:00 ET), so a churny night used it all by 10:41 ET and the phone's updates line said "Claude checked at 9:41 AM" through the whole session (2nd time: also 12-09 11:46 ET). Now the 3-hour heartbeat always goes (max 8/day), only changed-line pushes are capped; site never more than 3 h behind. test_claude_watch 90/90 (+1 check).
+- Watch for 16:00-17:30 ET: today's PC auto-update carries the 12-10 night bot code (night-pcfix etc.); the 16:41/17:41 hourly watch checks the bot comes back.

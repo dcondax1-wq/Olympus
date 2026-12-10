@@ -330,6 +330,7 @@ def redteam(post, now, post_path):
     chg["items"].append({"t": int(now), "lvl": "warn", "k": "feed:new", "txt": "new problem", "src": "claude"})
     check("f. a new problem line: pushed", W.should_push(chg, base, now + 600) == (True, "a problem line changed"))
     check("f. 12 pushes today: a warn waits", W.should_push(chg, base, now + 600, 12)[0] is False)
+    check("f. 12 pushes today: the 3-hour heartbeat still goes (never frozen all afternoon)", W.should_push(chg, base, now + 3 * 3600 + 1, 12) == (True, "heartbeat"))
     badd = copy.deepcopy(later)
     badd["items"].append({"t": int(now), "lvl": "bad", "k": "k7", "txt": "7-day clock: TODAY", "src": "claude"})
     check("f. a NEW bad line goes even past the daily cap", W.should_push(badd, base, now + 600, 40) == (True, "a new bad line"))

@@ -695,18 +695,20 @@ def material(doc) -> list:
 
 
 def should_push(doc: dict, pushed: dict, now: float, pushes_today: int = 0) -> tuple:
-    """(push?, why). A NEW bad line always goes; else a changed problem line or a 3-hour heartbeat, at most MAX_PUSHES_DAY a day."""
+    """(push?, why). A NEW bad line always goes; a 3-hour heartbeat always goes (at most 8 a day: 12-10, a night of changed lines
+    used the cap by 10:41 ET and the phone showed 'Claude checked at 9:41 AM' all afternoon); else a changed problem line, at most
+    MAX_PUSHES_DAY a day (a capped change waits for the next heartbeat, so the site is never more than 3 h behind)."""
     pushed = _d(pushed)
     old_bad = {x.get("k") for x in _l(pushed.get("items")) if isinstance(x, dict) and x.get("lvl") == "bad"}
     if any(x.get("lvl") == "bad" and x.get("k") not in old_bad and not str(x.get("k")).startswith("fixed:") for x in _l(doc.get("items"))):
         return True, "a new bad line"
-    if pushes_today >= MAX_PUSHES_DAY:
-        return False, f"already {pushes_today} pushes today (max {MAX_PUSHES_DAY}, a new bad line still goes)"
-    if material(doc) != material(pushed):
-        return True, "a problem line changed"
     age = now - (_f(pushed.get("t")) or 0)
     if age >= HEARTBEAT_S:
         return True, "heartbeat"
+    if pushes_today >= MAX_PUSHES_DAY:
+        return False, f"already {pushes_today} pushes today (max {MAX_PUSHES_DAY}; a new bad line still goes, the 3-hour heartbeat too)"
+    if material(doc) != material(pushed):
+        return True, "a problem line changed"
     return False, f"nothing new (last push {ago(age)} ago)"
 
 
