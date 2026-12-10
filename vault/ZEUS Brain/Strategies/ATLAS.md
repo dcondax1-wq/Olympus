@@ -64,6 +64,15 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-10 AEGIS ATLAS small-stop rule, SKIP or HALF size when the stop is ...
+> 2026-12-10 AEGIS ATLAS small-stop rule, SKIP or HALF size when the stop is under 15 / 20 / 25 / 30 pts, one X for all members (`research/aegis/regime/RESULTS4.md`, pre-registered PREREG4.md c2c3ac5d8, $500 a trade, honest measured costs: entry +4.9 ticks, exits +1; data to 2026-12-03): no variant beats today on Jan-Jun 2026 (best HALF < 15: -$3,239; SKIP < 30: -$16,642), because 2026's small-stop trades were winners (+$6,310 on 7 trades under 15 pts Jan-Jun) while 2021-25's lost (-$11,453 on 197; -$28,392 on 658 under 30 pts). Every variant helps 2021-25 (+$6.0k to +$28.4k) and costs 2026 (also the 50K 2-week pass, 57.8% -> 35-48% Jan-Jun); Holm 1.0. REJECT. Same regime split as the 12-08 ...
+
+> [!failure]- 2026-12-10 AEGIS news-day rules, CPI / NFP / FOMC only, per ATLAS member + LIT ...
+> 2026-12-10 AEGIS news-day rules, CPI / NFP / FOMC only, per ATLAS member + LIT (`research/aegis/regime/RESULTS2.md`, pre-registered PREREG2.md a1591b802, data to 2026-12-03, calendar events.csv: CPI/NFP only from Sep 2023): A no entries on the day: ATLAS Jan-Jun / Jul-Dec / 2021-25 -$4,714 / -$441 / +$19,925, 25K 2-wk pass 57 -> 50%; LIT -$6,788 / +$572 / +$1,835, 1.9 trades/wk Jul-Dec; B no entries release -30/+30 min: fires 0 ATLAS / 1 LIT trades in 2026. NO (= the 12-02 V1-V6 answer; 2026 news-day trades made money). Lead only: ATLAS EMA news days -$18,442 in 2021-25 (58 trades, 2 winners) but +$1,294 in 2026 (Holm 0.046, fails both 2026 halves).
+
+> [!failure]- 2026-12-10 AEGIS ATLAS no entries 09:30-09:35 ET
+> 2026-12-10 AEGIS ATLAS no entries 09:30-09:35 ET (idea from the 12-09 LEDGER after the Dec 9 MACD loss; same files): 2026 cuts one S/R winner (+$851), 0 MACD trades (backtest MACD never entered 09:30-09:35 in 2026); 2021-25 5 losers -$3,330. NO (cannot be measured in 2026); the Dec 9 09:30 MACD entry is an autopsy question, not a filter question.
+
 > [!failure]- 2026-12-08 Money management V5 cross-bot heat cap on one 50K
 > 2026-12-08 Money management V5 cross-bot heat cap on one 50K (second bot's entry at half risk while the other is in a trade) (`research/smartmm-2026-12-08/RESULT.md`, pre-registered DESIGN.md 410c04c, 16 cells Holm, 12-07 golden trades + kit mc.py paths, pass % Jan-Jun / Jul-Oct / 2021-25): 94.6 / 89.3 / 23.2 vs 93.6 / 90.0 / 24.4, base-size -$718 / -$538 a month, funded Jul-Oct -$46 a month. Holm 1.0. NO: the bots barely correlate, halving overlaps cuts winners.
 
@@ -243,6 +252,9 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 > [!failure]- 2026-11-28 ATLAS NY pre-market / London
 > 2026-11-28 ATLAS NY pre-market / London (research/atlas/pre-2026-11-28, 3 pre-registered): EMA x1.25 08:00-09:30, skip MACD+S/R in London, both: 0 of 3 (London skip -$6..10k across spans; funded first payout slower). ATLAS unchanged.
+
+> [!failure]- 2026-12-10 AEGIS fleet per-signal caps
+> 2026-12-10 AEGIS fleet per-signal caps (research/aegis/fleet, PREREG 5710a1f43, today's 5 accounts on the same 1,000 paths): CA300/CA500 (ATLAS $ cap per signal), CX300/CX500 (every signal), N1/N2/N3 (max accounts per ATLAS signal), STAG, H500/H800 vs today, net $/mo Jan-Jun / Jul-Oct / 2021-25: today $5,310 / $2,978 / -$109; CA500 $3,069 / $1,779 / -$94; N3 $3,735 / $2,597 / -$72; H800 $5,176 / $2,968 / -$74 (blow-ups -2.7 / -4.6 / -1.8 pts, under the 5-pt bar). 0 of 10 alternatives pass: NO, keep today's sizing (re-run on the PC's real floors the same night: $5,302 / $2,975 / -$108 today, still 0 of 10). Stress (ATLAS like 2021-25): ATLAS on 1 account $1,519 vs $782/mo, kept as a switch ...
 
 
 ## Write-ups

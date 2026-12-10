@@ -71,8 +71,21 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-165 entries from docs/TESTED_AND_REJECTED.md, newest first.
+179 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-10 AEGIS ATLAS small-stop rule, SKIP or HALF size when the stop is ...** · [[ATLAS]]
+- **2026-12-10 AEGIS news-day rules, CPI / NFP / FOMC only, per ATLAS member + LIT ...** · [[Zlarior (LIT)]], [[ATLAS]]
+- **2026-12-10 AEGIS ATLAS no entries 09:30-09:35 ET** · [[ATLAS]]
+- **2026-12-10 AEGIS LIT R01 target feasibility, skip a signal when target ...** · [[Zlarior (LIT)]]
+- **2026-12-10 AEGIS LIT R02 efficiency regime, skip a signal against the prior ...** · [[Zlarior (LIT)]]
+- **2026-12-10 AEGIS LIT R03 sweep exhaustion from order flow** · [[Zlarior (LIT)]]
+- **2026-12-09 Order-flow HC first-hour CVD continuation, change C1 breakeven at ...**
+- **2026-12-09 Order-flow HC change C2 skip quiet overnights, overnight range < ...**
+- **2026-12-09 Order-flow HC change C3 strong first-hour close, last first-hour ...**
+- **2026-12-09 Order-flow HC2 = HC + C1 + C2 + C3 ...**
+- **2026-12-10 AEGIS MACD member F1 no entry on the 09:30 cash-open bar, skipped ...**
+- **2026-12-10 AEGIS MACD member F2 skip sweeps deeper than 2.5 ATR ...**
+- **2026-12-10 AEGIS MACD member F3 require LIT's I-a inducement** · [[Zlarior (LIT)]]
 - **2026-12-08 Money management V1 equity-curve gate ...**
 - **2026-12-08 Money management V2 3 losses in a row -> half risk until a win ...**
 - **2026-12-08 Money management V3 day profit lock**
@@ -238,6 +251,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 - **2026-11-28 ATLAS NY pre-market / London** · [[ATLAS]]
 - **2026-11-30 Fleet sizing / timing levers**
 - **2026-12-03 Small-room Builder 25K eval**
+- **2026-12-10 AEGIS fleet per-signal caps** · [[ATLAS]]
 
 ## Rejected in the write-ups
 

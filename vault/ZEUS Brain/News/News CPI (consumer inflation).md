@@ -55,7 +55,7 @@ last: "2027-12-10"
 - 2027-03-10 08:30 ET · CPI (consumer inflation)
 - 2027-02-11 08:30 ET · CPI (consumer inflation)
 - 2027-01-13 08:30 ET · CPI (consumer inflation)
-- 2026-12-10 08:30 ET · CPI (consumer inflation)
+- [[Day 2026-12-10|2026-12-10]] 08:30 ET · CPI (consumer inflation)
 - [[Day 2026-11-10|2026-11-10]] 08:30 ET · CPI (consumer inflation)
 - [[Day 2026-10-14|2026-10-14]] 08:30 ET · Core CPI m/m
 - [[Day 2026-09-11|2026-09-11]] 08:30 ET · CPI (consumer inflation)

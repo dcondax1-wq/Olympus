@@ -35,69 +35,13 @@ Updated 2026-11-16 ~04:00 ET (night teams A-E + W1 + W2 merged, shipped beaafb7;
   pc/control.html: checklist + Status / Update now / Restart / Pause today / Resume (one Commit tap via control/inbox/). PC post
   carries ck (checklist) + p4 (LIT/ATLAS/BLITZ/Order Flow states). Lead wires: LEAD_WIRES.md there.
 
-## 2026-12-08 ~00:30 ET Project Omega landing (site + research only; no bot, live config or sizing change)
-- Owner 12-07 21:50: front door REPLACED (Immersive Home default, old home = Terminal), blue art kept, Rapid 50K #3 NOT bought,
-  screens first. omega branch -> pc; publish le-public-v270 (sw: omega/ + research/ own folders; build publishes both; research/hub.json was 404).
-- 17 Immersive screens on the omega kit (tools/web_public/omega/: kit.css/kit.js, art/, data/): Home (gate/omega-home.*), Gateway,
-  Development Center (omega.html: 512-item plan, 6,025 h ESTIMATE, 19 done), Titan (+3D ribbon), Capital, Wall, Hades (stress lab),
-  Midas, Briefing, Equinox, Athena, Aegis, Autopsy, Mirror, Prometheus (3D brain), Poseidon, Genesis, Reactor. Every number from a
-  published file with its age; no file = "waiting for data". Tests: test_omega_{home,trade,trade2,vault,vault2,brain} (run_area olympus).
-- Research (research/atomic/, ROUND2.md): 0 validated, 2 rejected, 16 inconclusive; NEMESIS: LIT 2 bars late = Jul-Dec $8,454 -> $2,443,
-  plan on ~half the backtest live; ATLAS robust (200/200 exit tweaks profitable both halves). No live change recommended.
-- Rapid 50K #3 hidden everywhere (truth_check NOT_BOUGHT, claude_watch slot:notbought, money truth_build skip). Its PC slot still exists.
-- Known source gaps (pages guard): week_review.json 5 d old, Zlarior ledger ~+$1,937 above listed trades, no ES price published,
-  hub.biz.payouts 25K row "planned/not_funded", PC lite post lists 2 of 5 accounts, of_strip newest day Nov 26.
-- 02:30 QA (full olympus area vs a base checkout 51fb1f9f4): every failure left also fails on the base (pre-existing / headless GPU /
-  data), except fixed tonight: Hephaestus title + Go to pushed off-screen at 390 (row now wraps), Fates Spin again / Next 10 / Lab
-  below the screen (overlay scrolls), hub 404s for pillars/brain/warroom/kalshi jarvis.json, Atlas nav gutter, Board 2 px sideways,
-  module_map 3 untagged of_* modules, truth_check Rapid #3 "not in report" now info. Still pre-existing (not touched): app_intro film
-  timeouts, olympus_render quality low (no GPU here), tyche focus ring, mind skin accent, brain3d/vault_never_blank/nqfx dispose checks.
-- LIVE 02:58 ET: pc 17338d4e2 published (Pages 0251962a, 3rd publish of Dec 8 UTC): le-public-v270 / jarvis-v122 / kalshi-k75; 27 omega +
-  fix URLs 200; cronos/status.json published (fates/odeon/pantheon from the 23:52 ET run); Immersive gate/ renders at 390 with no
-  sideways scroll. Old-home 404s kalshi.json + money/scoreboard.json still fire on gate/ (pre-existing, harmless, next landing).
-
-## 2026-12-07 21:30 health watch: all fine (owner: "all of the health check shit, figure out and fix without me")
-- pc 0c5c4d35f + 9076b3751 (+ the data_pull retry): watch went from 4 warns to 0. Real causes: truth_check read only 2 of 6 accounts
-  from the lite PC post (now NinjaTrader nt rows / life), Rapid #3 is the 50K; the home.json live.eval paper twin is by design
-  (info); trades.json judged by "every PC fill day is in it"; fleet plan monthly (freshness.SLA); a keep-alive-covered 7-day
-  clock is info (red if keep-alive off at <= 1 day, missed its day, or MFFU's last day); the Rapid 50K #3 slot has NO NinjaTrader
-  account (6017 is an old October account, no cash row): one honest info line (owner asked 21:35 ET whether he bought it: if yes, NinjaTrader can't see it, last day Dec 10; keep-alive
-  ON for it will fail and push "place 1 MNQ by hand" on Dec 9).
-- Nightly learning (20:47 ET) never shipped since 11-28: build_research_hub KeyError usd_month (fixed) + one ntfy 429 on the ask
-  (data_pull now retries 30/90/240 s). PC data pulled 21:20 ET: bars to 12-08, edge.json live (LIT AMBER, ATLAS GREEN); trades
-  complete (no fill since Dec 4). Keep-alive trades 1 micro Dec 10 15:30-16:00 ET on all 5 real accounts unless a bot trades first.
-
-## 2026-12-07 17:05 ASCENSION landing (site + research + order-flow paper; bot code only day-ofstrat, landed flat after 16:10)
-- 16:00 lag hotfix live (pc 8058fb00a, v266): Market Brain scroll 47 -> 63 fps, map scroll work -38%, NQ brain 50 -> 55. 17:05: perf.js p3
-  (lite rests btn3d's coin) + the gate-nav coin turns once then rests (was ~300 ms/s GPU on nq/live).
-- Home = the owner's ChatGPT mockup look (day-art phase 1, `olympus/art/*.webp`, light theme keeps the old look) + real-money line
-  (`money/truth.json`, built each publish: Paid / Spent / Net / Open sim, never mixed) + as-of stamps (`olympus/asof.js`, `olympus/sla.json`
-  built each publish) + the painted hero opens Olympus HQ (`world/`, 3D city, 6 landmarks with real numbers).
-- A: freshness SLA, module map, data catalog, risk register, missed-trade ledger (empty until day bundles carry thoughts.jsonl.gz),
-  compliance ledger (0 violations, ATLAS 3 payout-hold days), perf budget (5 of 10 pages baselined).
-- B: Money Truth page `business/truth.html`; Decide cards `confirm-purchases` ($300.40 draft) and `atlas-first-payout` ($1,350 vs $1,600).
-- C: `research/kit` + registry + decay (`research/handoff/2026-12-07/fresh/DECAY.md`): LIT's slump is unusual per trade (worst 4-7%) and
-  thin (10 trades in 37 sessions) but no SPRT/CUSUM alarm yet (~14-20 more such trades to call it). ATLAS +$10,133 in the same weeks.
-- D: history scan (report stays OUT of git, .gitignore; 0 live credentials), CRONOS revive (nightly task), STATE compaction
-  (this file; old text in docs/STATE_HISTORY.md), roll report (run Fri Dec 11 evening).
-- day-ofstrat: order-flow candidates scored nightly in the tick autopilot (paper only, quiet 9:25-16:10 ET, `LE_OFCANDS=0` = off) + PC post refill.
-- LIVE 17:17 ET (pc 794628efa, le-public-v268 / jarvis-v120 / kalshi-k73). Fixes at landing: Olympus HQ in gate-catalog (nv19), world/ pages
-  data-ag-nonav (own Home button), history_scan imports engine (no console flash), zenith/render tests know world/ + p3.
-- ART phase 2 landed ~17:45 ET (v269): `world/hq.html` = the owner's painted HQ City, 6 live labels (Vault room left, Brain, Reactor, Archive,
-  Portal, Wall $ today), 6 interiors (#screens #brain #vault #archive #reactor #portal), Home hero -> world/hq.html, Money Truth wears the
-  money hall (`business/truth-art.css`). 3D city stays at world/index.html ("3D" button).
-- Known test notes: olympus_render i. (Jarvis backdrop "high" comes up low on the 4-core test box even forced full; phone unaffected);
-  gate_page c. nq crumb, hubs 92/100, site_sweep gate dir links, olympus_sfx pillars bed, alert_audit LEAD_WIRES patches: all as on base.
-- CRONOS nightly scheduled task trig_018DVXwS4aPcvbEZxRgChFzY (weeknights 23:30 ET, site data only). Next: Dec 11 roll report.
-
-## 2026-12-07 14:00 landing (Olympus organize + no-lag + 3D motion + ASCENSION audit; site only, no bot code)
-- ORGANIZE: Home = 8 groups (Trading, Money, Markets & Brain, Cities & Research, ...), new map `hub/map.html` (old `atlas` opens it), Go to /
-  breadcrumbs on every page (gate-nav g17), search finds pages inside apps, OLYMPUS OS boot film once a day (skip on tap, off on lite).
-- PERF: `olympus/perf.js` (OlyPerf) = one shared animation loop, tier full / lite / off by device + frame rate, max 2 live 3D canvases,
-  no blur on lite. Force with `?oly-tier=lite`.
-- FX: `olympus/motion3d.js` kit = 3D count-up numbers, tilting cards, live bars on gate, hub, NQ, Money, Planner, Trading, Kalshi, Jarvis.
-- ASCENSION: docs/ASCENSION.md (61 concepts merged), research/backlog/ (AUDIT.md, BACKLOG.json 213 items, QUEUE.md top 20 waits on owner "approve").
-- Next tonight: day-olyworld (HQ city), day-ofstrat (order-flow paper strategy; bot code = red team + after-hours).
+## 2026-12-10 ~01:30 ET AEGIS + DATA INTELLIGENCE night (12 agents; pc cbe130db4 batch 1 + 7de066620 batch 2, site published ~02:55 ET; NO live strategy, sizing or arming change; bot code applies Thu 16:00-17:30 ET)
+- Roll done: orders on MNQ 03-27 since 00:00 ET Dec 10, TRADING, 6 armed at 00:15 ET. NinjaTrader 'Connect on startup' is OFF: the self-heal reopened NT at ~20:44 Dec 9 but it never logged in (bots blind 20:14-22:36). Owner 1-min step (list below).
+- Research (research/aegis/AEGIS_SUMMARY.md, phone: aegis/audit.html, 8 lanes): Dec 9 real -$1,093.60 = valid strategy losses (EMA 03:05 -$764, MACD 09:30 -$329), not bugs. LIT slump Oct 17-Dec 3 -$1,382 / 10 trades (~4% chance, real). LIT 2026 edge is 82% 1-minute entries never tested before 2026 (5m: 2021-25 PF 1.00) -> owner pulls NQ 1m 2021-25 on the PC (research/aegis/litbase/DATA_REQUEST.md). ATLAS 2021-25 = -$77k at today's cost model vs ~break-even at the measured +4.9 ticks (9 signals; re-measure at 20). Fleet ~$2,978/mo (Jul-Oct-like), $782 if ATLAS turns 2021-25-like; 0/11 fleet caps pass. Rejected: LIT R01/R02/R03, ATLAS small-stop, news-day rules, 3 MACD filters (TESTED_AND_REJECTED).
+- PC code landed (red-teamed, LAND-WITH-FIXES): ARGUS (engine/argus.py: one PC health state + cause, reporter.ag; auto-reopen of NinjaTrader OFF until owner yes), CHRONOS (engine/chronos_hook.py: bar/fill archive after 17:20 ET, LE_CHRONOS=0 off), PCFIX (selector loop + listener guard, ATLAS combo label, half-day halt backstop, slot quarantine ALERT-ONLY by default: LE_SLOT_QUARANTINE=block to block), autopsy datapipe mode fix, HERMES read-only bar audit, ship.py BLITZ deadlock fixed (ship works again).
+- Tools: livegap (no double-size bug), athena market DB, strategy_health + MNEMOSYNE + brain accuracy (CRONOS oracle task), feed_archive (repo-private gated). Nightly jobs (learning, hub keeper, weekly) now add_repo first and end SHIPPED/NOT SHIPPED (they could not push: environment has no repo).
+- Site: AEGIS Audit + Ops pages, Olympus intro film (renaissance), as-of lines, dashboard polish (Kalshi/Trading/Market/NQ/Oracle/Journal/Brain/Alerts/Accounts/PC health/lab pages), LIVE le-public-v281 / jarvis-v125 / kalshi-k77.
+- Known red, SAME on the base before tonight (fix in a day wave): app_intro (intro-app.js 40,117 B > 40 KB; archived moirai film never ends), brain3d dispose canvas, kalshi_page v3 calibration + x month '—', nq_accounts_night text < 12 px, mffu_center d + 2x e, trading_page c account filter, journal_page storage keys (theme paint key), olympus_shell settings sheet order, privacy repo_secrets (.claude false positive).
 
 ## Owner rule (2026-11-26)
 - Everything must reach the dashboard automatically: every landing ends with ship + publish; the owner never touches code or CMD (except the one-time unblock line on old PC code).
@@ -129,15 +73,12 @@ Rules: MFFU ONLY ("We stick with MFFU"). Limits: max 5 sim-funded, Builder 1x50K
 - Yes/no: delete ~7 GB of old test leftovers in the container (python tools/disk_clean.py --apply; blocked for Claude by the safety check).
 - Business: fill agency/config.json (name, city, phone, address), then tools/bat/AGENCY_DAY.bat; list the 8 products, the 4 trading ones first (docs/BUSINESS_LISTING_KIT.md). $0 earned so far.
 
-## Waiting on the owner (newest first)
-- 2026-12-08 16:40 ET BOT BACK, all 5 accounts armed (Zlarior 50K, ATLAS, 25K #2, Rapid #1, Rapid #2; status TRADING YOUR EVAL). Cause of the long outage: the server froze at ~07:36 ET but kept port 8766 / the supervisor mutex, so BOTS_BACK + GO_LIVE_EVAL started nothing (run_bot.ps1 exits silently) and the hang guard did not act; STOP_BOT (force kill) + GO_LIVE_EVAL fixed it. Freeze cause still unknown (no PC logs). Branch day-deadman (helper): report task restarts a dead/frozen server when flat, BOTS_BACK clears a frozen listener, crash line in the status post. LANDED 17:31 ET (red-team: LAND, 2 fixes; test_deadman 92/92, smoke 11/11, go/bots_back/faststart/selfheal/zeroerr2 green); PC applies Wed 16:00-17:30 ET. Next freeze: reporter.why names the cause.
-- 2026-12-08 ~10:30 ET RENAISSANCE LIVE (owner: 'go'): https://dcondax1-wq.github.io/renaissance/ (HQ, Trading, Planner, Agency 'Mercury', JARVIS) on live PC data (renaissance/ren-live.js: home.json, PC feed, money truth, decisions, news week, live NQ bars; no sample numbers). Classic Home kept, with a 'The new Olympus' card (Immersive + Terminal). pc 7c3edc6e6 + build fix (renaissance/ added to build_web_dashboard.py app list) + price fix, sw le-public-v272. Owner name only on the phone (More > Your name). Old failures seen on base, not from this: site_sweep ../warroom/ ../brain/ ../pillars/ links on gate, settings shell.css order, home_fx Gate hero 'oly-lite'. Still open for the owner: $300.40 expenses yes/no; ATLAS first payout $1,350 vs $1,600.
-- 2026-12-08 ~11:00 ET NEW OLYMPUS = EVERYTHING (owner: "all of the old shit gone, just the new Olympus as everything"): root, gate/, Omega worlds, HQ City and every old app open /renaissance/ (gate-nav KEEP list = the tool pages it links into: nq, journal, ledger, business, agency, oracle, planner, jarvis, kalshi, settings, alerts, widget, pc); installed app launch -> renaissance/index.html; Home crumb -> renaissance/home.html. Nothing deleted: ?stay=1 opens any old page. pc ed02047c0, le-public-v273. Next: restyle the kept tool pages (NQ, journal, payouts, ledger) in the Renaissance look.
-- 2026-12-08 00:30 ET: (1) Rapid 50K #3 not bought: untick its slot on the PC (Remove on /add-account/) or ignore its Dec 9 keep-alive push (2) yes/no: confirm the 4 draft expenses ($300.40) (3) yes/no: ATLAS first payout at $1,600 instead of $1,350
-- 2026-12-07 17:30 ET: (1) yes/no: confirm the 4 draft expenses ($300.40, Decide `confirm-purchases`) (2) yes/no: ATLAS first payout at $1,600 instead of $1,350 (3) yes/no: paper-run ATLAS on the 50K settings next to LIT (no live change) (4) repo private steps (ASC-123) when ready; re-run history_scan first.
-- 2026-12-07 15:00 ET: (1) after 16:00 ET, flat: `python -X utf8 -m engine.wsbrain setup`, then NinjaScript Editor > F5 (order book + Wall Street pack; data only) (2) if FEED STALE again: re-add LE_BarFeed on the MNQ 5m chart (3) yes/no: "paper MACD VIX" (4) switch off empty Rapid 50K #3 slot (5) ATLAS first payout $1,600 or $1,350.
-- 2026-12-07 06:00 ET: (BLITZ retired by the owner 01:00 ET: off the pillars, paper log keeps running) (2) switch off the empty Rapid 50K #3 slot (6017) (3) ATLAS first payout at $1,600 instead of $1,350? (+$87-147 per 6 mo, owner's call) (4) optional OF sign-in: `python -X utf8 -m engine.ofgitpush --signin` (5) never hand-close: check the Hold or close? card.
-- 2026-12-04 04:30 ET: landed pc ab577c6f7 (night-nocmd: phone/Telegram /accounts, /remove, /keepalive, /alerts, /clock + Remove/Control list on /add-account/; no-window fix 5917fbc9b) + site dash8 fixes. (1) ONE last UPDATE.bat at the PC (eval bots only self-update at the weekend); after that /update on Telegram does it. (2) NinjaTrader > Connect on startup. (3) Remove the leftover "Rapid EOD 50K" slot with the new Remove button. Only PC things left: docs/NO_CMD_MAP.md top list (FIX_CLOCK.bat admin, ROLL.bat before Dec 9).
+## Waiting on the owner (newest first; max 5, 2026-12-10)
+1. **NinjaTrader > Connections > Configure > the MFFU connection > tick 'Connect on startup' > OK** (1 min; without it a reopened NT never logs in: 2h22m blind on Dec 9).
+2. Make the repo private (GitHub > dcondax1-wq/Olympus > Settings > Change visibility > Private; public since 11-20) + in claude.ai Settings > the 'Jarvis cloudd' environment > Repositories: add dcondax1-wq/Olympus (nightly jobs can then push).
+3. PC: free ~15 GB disk, then pull NQ 1-minute history 2021-25 in NinjaTrader (research/aegis/litbase/DATA_REQUEST.md): the one test that says if LIT's 2026 edge is real.
+4. Yes/no: (a) ARGUS may reopen a closed NinjaTrader by itself (flat only) (b) eval sizing uses fresh NinjaTrader cash when it is higher (can only shrink a trade; 0 change today) (c) $300.40 expenses (d) NQ prices on the public site delayed >=10 min (A) or private link only (B).
+5. Rapid #3 slot (never bought) still gets orders that never fill (phantom -$155): Remove it on /add-account/. ATLAS first payout stays at MFFU's minimum ($250 at $1,350); $1,600 adds only +$7-13/mo (fleet study): no answer needed.
 
 ## Built, waiting for the PC
 - Obsidian living sync (tools/obsidian_sync.py, docs/OBSIDIAN_SYNC.md): the PC report writes <vault>/OLYMPUS/Sync every 15 min (bots' day, trades + pictures,

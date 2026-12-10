@@ -82,6 +82,21 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-10 AEGIS news-day rules, CPI / NFP / FOMC only, per ATLAS member + LIT ...
+> 2026-12-10 AEGIS news-day rules, CPI / NFP / FOMC only, per ATLAS member + LIT (`research/aegis/regime/RESULTS2.md`, pre-registered PREREG2.md a1591b802, data to 2026-12-03, calendar events.csv: CPI/NFP only from Sep 2023): A no entries on the day: ATLAS Jan-Jun / Jul-Dec / 2021-25 -$4,714 / -$441 / +$19,925, 25K 2-wk pass 57 -> 50%; LIT -$6,788 / +$572 / +$1,835, 1.9 trades/wk Jul-Dec; B no entries release -30/+30 min: fires 0 ATLAS / 1 LIT trades in 2026. NO (= the 12-02 V1-V6 answer; 2026 news-day trades made money). Lead only: ATLAS EMA news days -$18,442 in 2021-25 (58 trades, 2 winners) but +$1,294 in 2026 (Holm 0.046, fails both 2026 halves).
+
+> [!failure]- 2026-12-10 AEGIS LIT R01 target feasibility, skip a signal when target ...
+> 2026-12-10 AEGIS LIT R01 target feasibility, skip a signal when target distance > 1.5 x P75 of the favorable move left to 15:55 (same 30-min bucket + direction, prior 60 sessions) (`research/aegis/regime/RESULTS.md`, pre-registered PREREG.md 9f132deed, live LIT H1 / Jul-Dec 3 / 2021-25 5m-only, next setup may trade): net $31,631 / $7,856 / +$1,067 vs live $33,258 / $8,290 / -$4,338, PF 4.58 / 2.24 / 1.01, 1.79 trades/wk Jul-Dec, 50K 2-wk pass 36.1 vs 42.9% Jan-Jun, Holm p 0.12. NO (loses both 2026 halves; removed trades lost every year 2021-25 but made +$3,048 in 2026; a 5m-entry vs regime question for litbase).
+
+> [!failure]- 2026-12-10 AEGIS LIT R02 efficiency regime, skip a signal against the prior ...
+> 2026-12-10 AEGIS LIT R02 efficiency regime, skip a signal against the prior 2-hour move when the 24-bar 5m efficiency ratio > 0.55 (`research/aegis/regime/RESULTS.md`, PREREG.md 9f132deed): fires 2 times in 641 trades (2-hour ER at a LIT signal: median 0.12, P90 0.30), both full-target winners (+$2,545 Oct 1 2026, +$2,642 Jan 3 2022); Jul-Dec $6,169 vs $8,290, 2021-25 -$6,980 vs -$4,338. NO.
+
+> [!failure]- 2026-12-10 AEGIS LIT R03 sweep exhaustion from order flow
+> 2026-12-10 AEGIS LIT R03 sweep exhaustion from order flow (heavy sweep-side aggression > P75, level reclaimed, fades >= 50% by the CISD; keep only those) (`research/aegis/regime/RESULTS.md`, PREREG.md 9f132deed, 53 order-flow days): 17 LIT trades, 9 checkable, pattern 0 of 9; removing them cost +$2,862 of profit. INSUFFICIENT DATA, leaning no (4th order-flow LIT filter that removes winners); re-test only on the PC's full order-flow year.
+
+> [!failure]- 2026-12-10 AEGIS MACD member F3 require LIT's I-a inducement
+> 2026-12-10 AEGIS MACD member F3 require LIT's I-a inducement (1.0 ATR, 36 bars, >= 1) on the MACD candidate's own swept level (`research/aegis/autopsy/MACD_FILTERS_RESULTS.md`, pre-registered MACD_FILTERS_PREREG.md 0ffea2239, live macd_sweep identity copy, $500 a trade, costs in, NQ1! to 2026-12-03, H1 2026 pick / H2 2026 + 2021-25 check, Holm over 3; base MACD H1 29 trades PF 3.21 +$20,375, H2 23 PF 1.85 +$6,148, 2021-25 338 PF 0.94 -$9,320 DD -$41,786): H1 27 PF 2.97 +$17,246 (-$3,129, cuts a +$3,621 winner), H2 20 PF 2.26 +$7,450 (+$1,302), 2021-25 -$12,959 (-$3,639), Holm 1.0. NO. It would not even have skipped Dec 9 (1 inducement above MACD's Frankfurt-high level; LIT's 0 came from ...
+
 > [!failure]- 2026-12-08 Atomic Edge round 2
 > 2026-12-08 Atomic Edge round 2 (`research/atomic/ROUND2.md`; `python -X utf8 research/atomic/nemesis.py` then `round2.py`; 553 configurations / 22 tests, BH within the round and across both rounds; NQ 5m + LIT 1m to 2026-12-03, Jan-Jun pick, Jul-Dec check): regime gates for LIT / ATLAS (volatility tercile, 20-day trend tercile, 2-state HMM fitted on Jan-Jun 2026 only) 0 of 6 VALIDATED (LIT's high- vs low-vol effect flips sign 2021-25 +$134 vs 2026 -$455..-$530 a trade; ATLAS +$50 / +$291 / +$217 on high-vol days but Jan-Jun has only 8 low-vol ATLAS trades); ORACLE logistic P(target before stop) for LIT setups (<=5 of 9 entry features, picked on Jan-Jun): worse than the base rate on Jul-Dec ...
 
