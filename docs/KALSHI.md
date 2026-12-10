@@ -83,6 +83,17 @@ the last 5 bets, the day / week / peak stops as bars, and edge health (win rate 
 | Thu Nov 26 (Thanksgiving), Fri Nov 27 | 05:15 gold only (the CME closes early: the evening skips) |
 | Dec 24, Dec 25, Jan 1, Mar 26 | evening skips; Dec 25, Dec 28, Jan 1, Mar 26, Mar 29: morning skips (no London auction) |
 
+## Cloud paper runner (no PC)
+
+Since 2026-12-10 the K8 bets also run in PAPER from a Claude cloud session, with no PC and no key: `tools/kalshi_cloud.py`.
+`--run am` (start 04:58 ET) does the 05:15 window, `--run pm` (start 15:50 ET) the 16:00 and 16:45 windows, weekdays, the PC's holiday skips.
+It reads Kalshi's public prices at open + 20 s, sizes the bet with kalshi_clock's own code ($2.50, real ask, 70c cap, exact fee),
+puts the live legs through the same $55 stops (day -$8, week -$13.75, -$19.25 from the best, 3 a day) and records won/lost after the close.
+Safe to start early or twice (a leg already in the ledger is never bet again); network trouble = a 'no data' row, never a crash.
+Ledger: `research/kalshi_cloud/ledger.json` (append-only); site file: `tools/web_public/kalshi/cloud_paper.json` (last 30 rows, totals, stops).
+`--status` prints the summary; `--commit` pushes ONLY those two files onto `pc` (`--dry-run` shows the commit).
+It never sends an order or touches the live switch. Real money still needs the owner's key + phrase on the PC; Claude never arms live.
+
 ## Checks (Claude)
 
 `python tests/run_area.py kalshi` (includes `tests/test_kalshi_k8_day.py`: Monday rehearsal, every stop, restarts, no order without
