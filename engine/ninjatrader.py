@@ -1222,9 +1222,25 @@ class NinjaTraderAdapter:
         (tools/pc_report.order_problems) shows it to the cloud. The account name and long digit runs are masked. Never raises."""
         try:
             t = re.sub(r"\s+", " ", str(text or "")).strip()
-            if self.account:
-                t = t.replace(str(self.account), "<account>")
+            acct = str(self.account or "").strip()
+            if acct:                          # night-pcfix: the Name as a whole word only; a plain replace ate a short Name
+                # inside other words / numbers (a live line read "within <account>5s")
+                t = re.sub(r"(?<![A-Za-z0-9])" + re.escape(acct) + r"(?![A-Za-z0-9])", "<account>", t, flags=re.I)
             self.order_problem = {"t": int(self.clock()), "text": re.sub(r"\d{6,}", "#", t)[:160]}
+        except Exception:
+            pass
+
+    def _quarantine_miss(self, now):
+        """night-pcfix (engine/slot_quarantine): an entry got NO answer at all from NinjaTrader. The 2nd such miss today, with no
+        answer for this account today while NinjaTrader answers another account = ONE loud line (order problem for the status
+        post + a phone alert). Alert only by default; LE_SLOT_QUARANTINE=block also refuses THIS account's new entries for the
+        day (exits / stops untouched). Never raises."""
+        try:
+            from . import slot_quarantine as _sq
+            q = _sq.note_miss(self.account, now, _trading_day(self.clock()))
+            if q:
+                self._note_problem(q)
+                self._risk(q, alert=True)
         except Exception:
             pass
 
@@ -1501,6 +1517,11 @@ class NinjaTraderAdapter:
             st["mtime"] = os.path.getmtime(path)
         except OSError:
             st["mtime"] = None
+        try:                             # night-pcfix: NinjaTrader answered this account (engine/slot_quarantine)
+            from . import slot_quarantine as _sq
+            _sq.note_answer(self.account, st["mtime"] if st["mtime"] is not None else self.clock(), _trading_day(self.clock()))
+        except Exception:
+            pass
         return st
 
     def positions(self) -> dict:
@@ -1615,6 +1636,13 @@ class NinjaTraderAdapter:
         if self.readonly:
             return {"ok": False, "error": "REFUSED: read-only adapter"}
         if kind == "entry":
+            try:                              # night-pcfix: an account NinjaTrader never answers today (a phantom slot): entries only
+                from . import slot_quarantine as _sq
+                q = _sq.quarantined(self.account, _trading_day(self.clock()))
+            except Exception:
+                q = None
+            if q:
+                return {"ok": False, "error": "REFUSED: " + q}
             if self.killed:
                 return {"ok": False, "error": "REFUSED: kill switch is engaged"}
             try:
@@ -2927,6 +2955,8 @@ class NinjaTraderAdapter:
             elif lg.get("entry_limit") and now - lg["sent_at"] > float(lg.get("entry_wait_s") or self.pending_timeout):
                 self._send_lines([cancel_line(lg["entry_id"])], "CANCEL (limit entry not filled in time)")
                 lg["status"], lg["cancel_sent"] = "cancel_pending", now
+                if st is None:
+                    self._quarantine_miss(now)
                 self._save()
                 self._log("system", f"NinjaTrader: limit entry {lg['entry_id']} at {lg['entry_limit']} not filled in "
                                     f"{float(lg.get('entry_wait_s') or self.pending_timeout):.0f} s: cancelled")
@@ -2938,6 +2968,8 @@ class NinjaTraderAdapter:
                 self._risk(f"entry {lg['entry_id']} not confirmed by NinjaTrader within {self.pending_timeout:.0f}s: "
                            f"cancel sent (CANCEL PENDING: a late fill is still protected). Check NinjaTrader's Orders and Log tabs "
                            f"(is the account name '{self.account}' and the instrument '{lg['instrument']}' right?).", alert=True)
+                if st is None:
+                    self._quarantine_miss(now)
             return
         if lg["status"] == "cancel_pending":
             if lg["filled"] > 0:
@@ -3420,7 +3452,16 @@ class NinjaTraderAdapter:
                 "withdrawn": self.withdrawn, "history": list(self.history)[-5:], "unparsed": dict(list(self.unparsed.items())[-5:]),
                 "last_error": self.last_error, "order_problem": self.order_problem, "killed": self.killed, "max_micros": self.max_micros, "flat_mod": self.flat_mod,
                 "nt_reset": self.nt_reset, "state_problem": self.state_problem, "lock_problem": self.lock_problem,
-                "audit_log": self.audit_path, "state_file": self.state_path}
+                "audit_log": self.audit_path, "state_file": self.state_path, "quarantined": self._quarantined(), "no_answer": self._quarantined(flag=True)}
+
+    def _quarantined(self, flag=False):
+        """The slot-quarantine line of this account today: blocked entries (block mode), or with flag=True the alert-only line too."""
+        try:
+            from . import slot_quarantine as _sq
+            day = _trading_day(self.clock())
+            return _sq.flagged(self.account, day) if flag else _sq.quarantined(self.account, day)
+        except Exception:
+            return None
 
     def startup_problems(self) -> list:
         """What the PC bot's startup reconcile (engine/guards.startup_problems) needs from NinjaTrader before the first entry:

@@ -279,6 +279,13 @@ def why_down(root: str = ROOT, now: float | None = None, env=None, sup=None) -> 
             where = ""
         if where:
             parts.append("stuck: " + os.path.basename(where.replace("\\", "/"))[:60])
+        try:                                 # night-pcfix: the web listener closed by a failed accept (engine/listener_guard.py)
+            from . import listener_guard as _lg
+            lf = _lg.last(root, now, since=now - 3600)
+        except Exception:  # noqa: BLE001
+            lf = None
+        if lf:
+            parts.insert(0, f"{'port closed' if lf.get('closed') else 'accept err'} {_hm(lf['t'])}: {str(lf.get('exc') or '')[:70]}")
         q = log_quiet_s(root, now)
         if q is not None and q >= 120:
             parts.append(f"log quiet {int(q // 60)}m")

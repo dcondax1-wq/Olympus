@@ -245,6 +245,9 @@ def trade_row(t: dict) -> dict:
     for k in ("grade", "cause", "trigger"):
         if t.get(k):
             row[k] = clean_text(t[k], 60)
+    for k in ("member", "combo"):                     # night-pcfix: the strategy of a non-LIT trade on this account (ATLAS combo)
+        if t.get(k) and isinstance(t[k], str):
+            row[k] = clean_text(t[k], 24)
     if t.get("mfe") is not None:
         row["mfe"] = _f(t.get("mfe"), 2)
     return {k: v for k, v in row.items() if v is not None}
@@ -270,7 +273,10 @@ def _ledger_trades(ledger: list) -> list:
         rr = (pnl / (risk * 2.0 * qty)) if (pnl is not None and risk and qty) else None
         out.append(trade_row({"entry_t": e["entry_t"], "exit_t": r.get("exit_t") or r.get("t"), "side": "LONG" if d == 1 else "SHORT",
                               "qty": qty, "entry": entry, "stop": e.get("stop"), "target": e.get("target"), "exit": r.get("reason"),
-                              "pnl": pnl, "r": rr, "risk_pts": risk}))
+                              "pnl": pnl, "r": rr, "risk_pts": risk,
+                              # night-pcfix: an ATLAS trade on Zlarior's 50K (engine/combo50k: ledger src = the ATLAS member,
+                              # combo "atlas50k") keeps its real strategy; LIT's own rows have no src (unchanged)
+                              "member": e.get("src") or r.get("src"), "combo": e.get("combo") or r.get("combo")}))
     return out
 
 

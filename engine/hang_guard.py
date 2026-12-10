@@ -52,6 +52,33 @@ def enabled(env=None) -> bool:
     return str(e.get("LE_HANG_GUARD", "1")).strip().lower() not in ("0", "off", "false")
 
 
+def port_refused(port: int, timeout: float = 3.0) -> bool:
+    """night-pcfix: True when 127.0.0.1:<port> REFUSES a connection (nothing listens) - with the server process alive that is a
+    closed web listener (engine/listener_guard.py: the proactor loop closed it after a failed accept), not a frozen event loop.
+    False on a timeout / an accepted connection / anything else."""
+    import socket
+    try:
+        with socket.create_connection(("127.0.0.1", int(port)), timeout=timeout):
+            return False
+    except ConnectionRefusedError:
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def cause_line(root: str, since: float, refused: bool) -> str:
+    """night-pcfix: the named cause when no stack names one: the listener's own record (logs/listener_fault.json, written by the
+    server's loop exception handler), else 'web port closed' when the port refuses while the process lives. '' = unknown."""
+    try:
+        from . import listener_guard as _lg
+        d = _lg.describe(root, since=since)
+        if d:
+            return d
+    except Exception:  # noqa: BLE001
+        pass
+    return "web port closed while the server process runs (event loop alive, no stack)" if refused else ""
+
+
 def ping(port: int, timeout: float = PING_TIMEOUT_S) -> bool:
     try:
         req = urllib.request.Request(f"http://127.0.0.1:{port}/api/health/alive", headers={"User-Agent": "olympus-hang-guard/1"})
@@ -184,8 +211,11 @@ class Guard:
     """One guard for one server pid. step() is one check (tests drive it with fakes)."""
 
     def __init__(self, pid: int, port: int, root: str = ROOT, clock=time.time, ping_fn=None, alive_fn=None, kill_fn=None,
-                 flat_fn=None, notify=None, state_path: str = STATE_PATH, stacks: str = STACKS, log=None):
+                 flat_fn=None, notify=None, state_path: str = STATE_PATH, stacks: str = STACKS, log=None, refused_fn=None):
         self.pid, self.port, self.root, self.clock = int(pid), int(port), root, clock
+        if refused_fn is None:                     # a faked ping (tests) never probes a real port
+            refused_fn = (lambda: port_refused(self.port)) if ping_fn is None else (lambda: False)
+        self.refused_fn = refused_fn
         self.ping_fn = ping_fn or (lambda: ping(self.port))
         self.alive_fn = alive_fn or (lambda: alive(self.pid))
         self.kill_fn = kill_fn or (lambda: kill_tree(self.pid))
@@ -222,6 +252,15 @@ class Guard:
         if now - self.down_since < HANG_S:
             return "waiting"
         where = where_stuck(self.down_since, self.stacks)
+        if not where:                              # night-pcfix: the loop runs but the port is closed -> name THAT cause
+            try:
+                where = cause_line(self.root, self.down_since - 300, bool(self.refused_fn()))
+            except Exception:  # noqa: BLE001
+                where = ""
+            stack = ""
+        else:
+            stack = where
+        said = ((f" Stuck at {where}." if stack else f" Cause: {where}.") if where else "")
         try:
             why = self.flat_fn()
         except Exception as e:  # noqa: BLE001
@@ -231,7 +270,7 @@ class Guard:
                 self.told_open = True
                 self.notify("PC server hung: NOT restarted", f"The bot server has not answered since {_hm(self.down_since)} ET. "
                             f"{why}: it is not restarted while a trade may be open (the stop and target sit at the broker). It "
-                            "restarts by itself as soon as it is flat." + (f" Stuck at {where}." if where else ""),
+                            "restarts by itself as soon as it is flat." + said,
                             f"hang:open:{int(self.down_since)}")
             return "open"
         n_k = recent_kills(self.state_path, now)
@@ -240,10 +279,10 @@ class Guard:
                 self.told_open = True
                 self.notify("PC server hangs again: NOT restarted", f"The bot server has not answered since {_hm(self.down_since)} ET "
                             f"and was already restarted {n_k} times in the last 2 h, so it is left as it is (no restart loop). On the PC: "
-                            "STOP_BOT.bat, then START_BOT.bat, and send Claude logs/hang_stacks.txt." + (f" Stuck at {where}." if where else ""),
+                            "STOP_BOT.bat, then START_BOT.bat, and send Claude logs/hang_stacks.txt." + said,
                             f"hang:loop:{int(self.down_since)}")
             return "open"
-        self._keep(where)
+        self._keep(stack)
         ok = self.kill_fn()
         rec = {"t": int(now), "pid": self.pid, "since": int(self.down_since), "min": round(mins, 1), "where": where, "killed": ok}
         hist = []
@@ -255,7 +294,7 @@ class Guard:
         try:
             from . import board_events
             board_events.emit("self_heal", "pc", f"PC server hung {int(mins)} min (no answer since {_hm(self.down_since)} ET): "
-                              + ("restarted" if ok else "restart FAILED") + (f"; stuck at {where}" if where else "")[:200],
+                              + ("restarted" if ok else "restart FAILED") + (f"; {'stuck at' if stack else 'cause:'} {where}" if where else "")[:200],
                               {"fault": "server_hang", "key": "server_hang"})
         except Exception:  # noqa: BLE001
             pass
@@ -263,7 +302,7 @@ class Guard:
                     f"The bot server did not answer for {int(mins)} min (since {_hm(self.down_since)} ET). "
                     + ("It was flat, so it was restarted; your eval comes back armed by itself (auto-resume)." if ok else
                        "It could not be stopped: on the PC double-click STOP_BOT.bat, then START_BOT.bat.")
-                    + (f" Stuck at {where}." if where else ""), f"hang:restart:{int(self.down_since)}")
+                    + said, f"hang:restart:{int(self.down_since)}")
         self.done = True
         return "restarted" if ok else "failed"
 

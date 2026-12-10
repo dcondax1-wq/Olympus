@@ -2002,6 +2002,11 @@ def main(argv=None) -> int:
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     if a.tick:
+        try:                         # night-pcfix: the half-day halt backstop (engine/halfday_guard.py), outside the server, alert only
+            from . import halfday_guard as _hdg
+            _hdg.maybe_run(by="ops")
+        except Exception:  # noqa: BLE001
+            pass
         res = tick()
         ops_log(f"tick: {json.dumps(res, default=str)[:600]}")
         return 0

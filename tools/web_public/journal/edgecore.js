@@ -122,7 +122,8 @@ export function realRows(trading, odeon, lite, nowS) {
     }
     for (const b of arr(isObj(l.board) ? l.board.trades : null)) {
       if (!isObj(b) || b.open || num(b.entry_t) == null) continue;
-      const bot = botOfAcct(b.acct); if (!bot) continue;
+      const bot0 = botOfAcct(b.acct); if (!bot0) continue;
+      const bot = String(b.bot || '').toLowerCase() === 'atlas' ? 'ATLAS' : bot0;   // night-pcfix: ATLAS's combo trade on the 50K
       const p = etOf(b.entry_t) || {};
       rows.push(realRow({ bot, day: b.day || p.day, hm: p.hm, side: b.side, qty: b.qty, r: b.r, usd: b.usd, exit: b.exit, src: b.src === 'paper' ? 'paper' : 'live', t: b.entry_t,
         held: num(b.exit_t) && (b.exit_t - b.entry_t) / 60, acct: str(b.acct, 24), setup: bot === 'ATLAS' ? SETUP_OF_MEMBER[b.member] || SETUP_OF_MEMBER[b.key] : null, feed: true }));

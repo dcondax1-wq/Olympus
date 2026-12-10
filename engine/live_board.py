@@ -912,7 +912,12 @@ def trade_log(accounts=None, second: dict | None = None, atlas_ledger=None, clou
     for a in A:
         if a.get("source") == "pc":
             for t in _l(a.get("trades")):
-                add(_row("lit", "live", t, "lit"))
+                mk = _d(t).get("member")      # night-pcfix: an ATLAS trade on Zlarior's 50K (engine/combo50k) is ATLAS's member, not
+                if mk in ATLAS_KEYS:          # LIT (Dec 9: two ATLAS combo losses showed as "LIT"); acct stays the 50K's ("lit")
+                    r = _row("lit", "live", t, mk, ATLAS_NAMES.get(mk, mk))
+                    add({**r, "bot": "atlas"} if r else None)
+                else:
+                    add(_row("lit", "live", t, "lit"))
     for a in A:
         if a.get("source") == "cloud":
             for t in _l(a.get("trades")):

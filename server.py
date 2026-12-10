@@ -966,6 +966,17 @@ def _hang_guard_start():
         print(f"[hang guard] off: {e.__class__.__name__}: {e}", flush=True)
 
 
+def _listener_watch():
+    """night-pcfix: the server loop's exception handler also records a failed accept (logs/listener_fault.json) so the hang guard
+    and the dead-man's "why" name a closed web port by its cause (engine/listener_guard.py). Never raises, never trading."""
+    try:
+        import asyncio
+        from engine import listener_guard as _lg
+        _lg.install(asyncio.get_event_loop())
+    except Exception as e:
+        print(f"[listener] fault recorder off: {e.__class__.__name__}: {e}", flush=True)
+
+
 def _autostart_startup():
     WATCHDOG.server_started_at = int(time.time())
     # the crash-loop net FIRST (engine/autoupdate.DailyUpdater.crash_start, redteam 2026-11-21): this start is counted before any
@@ -973,6 +984,7 @@ def _autostart_startup():
     # push goes out and the server exits (75), the supervisor starts the old code
     if AUTOUPDATE.crash_start() == "rolled_back":
         return
+    _listener_watch()                    # night-pcfix: a closed web port names its own cause (engine/listener_guard.py)
     _poll_timing()                       # before the bot can start
     if os.environ.get("LE_NO_AUTOSTART") == "1":
         WATCHDOG.autostart_info = {"disabled": "LE_NO_AUTOSTART=1"}
@@ -1401,4 +1413,13 @@ if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8765))
     host = os.environ.get("HOST", "0.0.0.0")     # reachable from your phone on the LAN / Tailscale; set HOST=127.0.0.1 to keep it local
     print(f"NQ Liquidity Bot dashboard -> http://127.0.0.1:{port}  (phone: Settings > Open on your phone)")
-    uvicorn.run(app, host=host, port=port, log_level="warning")
+    _loop = "auto"                     # night-pcfix (engine/listener_guard.py): on Windows the selector loop, whose failed accept
+    try:                               # never closes the web port (the proactor's did: Dec 9 22:28 "WinError 64"). LE_SELECTOR_LOOP=0 = old.
+        from engine import listener_guard as _lg
+        _loop, _loop_note = _lg.loop_choice()
+        if _loop_note:
+            print(f"[listener] {_loop_note}", flush=True)
+    except Exception as _lg_err:
+        _loop = "auto"
+        print(f"[listener] uvicorn's own loop: {_lg_err.__class__.__name__}: {_lg_err}", flush=True)
+    uvicorn.run(app, host=host, port=port, log_level="warning", loop=_loop)

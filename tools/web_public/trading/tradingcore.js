@@ -114,10 +114,12 @@ export function homeRows(home) {
   const out = [];
   for (const x of arr(obj(obj(home).board).trades)) {
     if (!isObj(x) || hidden(x)) continue;
-    const s = String(x.acct || x.key || '').toLowerCase(), bot = ATLAS_RX.test(s) ? 'ATLAS' : 'LIT', t = num(x.entry_t) != null ? num(x.entry_t) : num(x.exit_t);
+    // night-pcfix: an ATLAS trade on Zlarior's 50K (engine/combo50k; the board row says bot "atlas", acct "lit") is ATLAS's, on the 50K
+    const s = String(x.acct || x.key || '').toLowerCase(), combo = String(x.bot || '').toLowerCase() === 'atlas' && !ATLAS_RX.test(s);
+    const bot = ATLAS_RX.test(s) || combo ? 'ATLAS' : 'LIT', t = num(x.entry_t) != null ? num(x.entry_t) : num(x.exit_t);
     if (t == null) continue;
     const p = etParts(t) || {}, side = String(x.side || (num(x.dir) != null ? (num(x.dir) > 0 ? 'LONG' : 'SHORT') : '')).toUpperCase(), src = String(x.src || '') === 'paper' ? 'paper' : 'live';
-    const ak = src === 'live' ? acctKey(x.aid || (bot === 'ATLAS' ? 'atlas' : 'zlarior'), bot) : null;
+    const ak = src === 'live' ? acctKey(x.aid || (bot === 'ATLAS' && !combo ? 'atlas' : 'zlarior'), bot) : null;
     const r = clean({ id: `${src}.home.${ak || bot.toLowerCase()}.${t}`, bot, src, ak, m: str(x.member, 8), day: isDay(x.day) ? x.day : sessionDay(p), hm: p.hm, t, xt: num(x.exit_t), side, q: num(x.qty),
       e: num(x.entry != null ? x.entry : x.entry_px), s: num(x.stop != null ? x.stop : x.stop_px), tg: num(x.target != null ? x.target : x.target_px), x: num(x.exit_px),
       k: typeof x.exit === 'string' ? x.exit : x.exit_kind, usd: num(x.usd != null ? x.usd : x.pnl), r: num(x.r != null ? x.r : x.R), open: x.open === true || String(x.exit || '').toUpperCase() === 'OPEN', feed: x.feed === true });

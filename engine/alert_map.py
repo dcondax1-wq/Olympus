@@ -40,6 +40,10 @@ EVENTS = (
     {"id": "breach_risk", "what": "Breach risk: 50 / 75% of max drawdown used, an open trade into a halt, a trade with no stop",
      "senders": ("tools.pc_guard:account_pushes", "engine.fast_alarm:evaluate"),
      "zero": BOTH, "type": "room_low", "key": "guard:dd:", "critical": True},
+    {"id": "halt_backstop", "what": "A trade still open 20 / 10 min before a CME half-day halt, seen from OUTSIDE the bot server "
+     "(the 15-minute report + the 5-minute helper; alert only)",
+     "senders": ("engine.halfday_guard:check", "engine.halfday_guard:maybe_run"),
+     "zero": BOTH, "type": "problems", "key": "cond:halt_open", "critical": True},
     {"id": "payout_ready", "what": "Payout can be requested: after the close, $ + the MFFU clicks (and PASSED / FAILED / LOCKED)",
      "senders": ("engine.payout_autopilot:tick", "engine.lifecycle:detect", "tools.pc_report:run_once"),
      "zero": BOTH, "type": "account_status", "key": "payout:", "critical": True},

@@ -3630,6 +3630,16 @@ def main(argv=None) -> int:
             print(f"  [{'OK' if r.get('posted') else '..'}]  NQ chart: " + (f"posted {r.get('n')} bars ({r.get('bytes')} bytes)"
                                                                          if r.get("posted") else r.get("why") or "nothing to do"))
         return 0
+    # ---- HALF-DAY BACKSTOP ---- (night-pcfix 2026-12-10, engine/halfday_guard.py): a position open just before a CME half-day halt
+    # = ONE loud alert per slot, from OUTSIDE the bot server; alert only, never an order. Before the lock / 5-min gap (a skipped run
+    # still looks). Any other day: returns at once, nothing read.
+    if not a.dry_run:
+        try:
+            from engine import halfday_guard as _hdg
+            _hdg.maybe_run(by=a.by)
+        except Exception:  # noqa: BLE001
+            pass
+    # ---- END HALF-DAY BACKSTOP ----
     lk = None if a.dry_run else run_lock(a.work)
     if not a.dry_run and lk is None:
         if not a.quiet:

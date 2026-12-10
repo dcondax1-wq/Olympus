@@ -94,6 +94,11 @@ AREAS["pc"] += ["arm_report", "arm_rt"]   # day-armfix 2026-11-22 + red team 202
 AREAS["pc"] += ["nt_socket", "le_bridge_cs"]   # big-execution 2026-11-26: socket order bridge prototype (paper only; engine/nt_socket.py + ninjatrader/LE_Bridge.cs)
 AREAS["pc"].append("self_heal_pc")    # night-selfheal 2026-11-20: the PC self-heal (engine/self_heal.py, docs/SELF_HEAL.md); its own line
 AREAS["pc"].append("deadman")         # day-deadman 2026-12-08: the dead-man restart from the 15-minute report (engine/deadman.py)
+AREAS["pc"].append("listener_guard")  # night-pcfix 2026-12-10: the web port never dies silently (selector loop, engine/listener_guard.py)
+AREAS["pc"].append("combo_tag")       # night-pcfix 2026-12-10: ATLAS combo trades on the 50K keep their strategy on the board (not "LIT")
+AREAS["pc"].append("halfday_guard")   # night-pcfix 2026-12-10: the half-day halt backstop from outside the server (engine/halfday_guard.py)
+AREAS["pc"].append("slot_quarantine") # night-pcfix 2026-12-10: an account NinjaTrader never answers = one line + one alert (blocking only with LE_SLOT_QUARANTINE=block; engine/slot_quarantine.py)
+AREAS["pc"].append("nt_problem_mask") # night-pcfix 2026-12-10: the order-problem line masks the account Name as a whole word only
 AREAS["pc"].append("remote_ctl")
 AREAS["pc"].append("gh_auth")         # day-privaterepo 2026-12-02: the private-repo token (engine/gh_auth.py, docs/GO_PRIVATE.md)      # night-phonectl 2026-11-20: phone remote through the backup repo (olympus/control, engine/remote_ctl.py)
 AREAS["pc"] += ["trading_home"]   # 2026-11-22: TRADE_HOME.bat menu (engine/trade_home.py), add-account prices, nq/trading_home.html at 390x844

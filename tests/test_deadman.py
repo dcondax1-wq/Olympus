@@ -102,6 +102,12 @@ def write_log(root, lines, mtime=None):
 
 def main() -> int:
     tmp = []
+    # night-pcfix: deadman.step emits board events (engine/board_events); without its own LE_BOARD_DIR every run wrote fake
+    # "self_heal" lines into the checkout's REAL data/board/events.jsonl (311 of them by 2026-12-09). A temp board, restored after.
+    bd = tempfile.mkdtemp(prefix="le_deadman_board_"); tmp.append(bd)
+    keep_env = {k: os.environ.get(k) for k in ("LE_BOARD_DIR", "LE_INBOX_DIR")}
+    os.environ.update(LE_BOARD_DIR=os.path.join(bd, "board"), LE_INBOX_DIR=os.path.join(bd, "inbox"))
+    T_START = time.time() - 1
     try:
         # a. ------------------------------------------------------------------------------------------------
         d = fresh(); tmp.append(d)
@@ -110,6 +116,10 @@ def main() -> int:
         check("a1 1st silent run waits, 2nd (15 min later) starts the supervisor once", acts == ["waiting", "started"] and f.starts == 1, acts)
         check("a2 one phone line, a 'restarted' line (clears the bot-down topic)", len(f.told) == 1 and f.told[0][0].endswith(": restarted")
               and f.told[0][2].startswith("hang:restart:dm:"), f.told)
+        real_ev = os.path.join(ROOT, "data", "board", "events.jsonl")
+        check("a2b the start's board event went to the test's own board (never the checkout's data/board)",
+              os.path.isfile(os.path.join(bd, "board", "events.jsonl")) and (not os.path.isfile(real_ev) or os.path.getmtime(real_ev) < T_START),
+              os.listdir(bd))
         acts = run(f, 960)
         check("a3 after the start: a fresh wait (no second start on the next run)", acts[0] == "waiting" and f.starts == 1, (acts, f.starts))
         acts = run(f, 1800)
@@ -487,6 +497,11 @@ def main() -> int:
     finally:
         for d in tmp:
             shutil.rmtree(d, ignore_errors=True)
+        for k, v in keep_env.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
     n_ok = sum(RES)
     print(f"\n{n_ok}/{len(RES)} passed")
     return 0 if n_ok == len(RES) else 1
