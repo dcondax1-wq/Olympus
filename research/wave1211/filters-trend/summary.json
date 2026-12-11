@@ -1,0 +1,5 @@
+{"lane": "filters-trend", "verdict": "REJECT",
+ "headline": "0 of 24 EMA/MACD/ADX filters pass. LIT: every trend filter cuts Jan-Jun 2026 by $9-31k. ATLAS 'skip when 5m ADX < 20' helps Jul-Dec ($20.4k -> $24.6k) and 2021-25 (-$77.3k -> -$0.3k, Holm 0.0024) but fails the Jan-Jun pick ($47.0k -> $27.6k)",
+ "usd_month": 0, "trades_week": null, "pf": null, "oos_ok": false,
+ "proposal": "No live change. Paper watch: log 5m ADX14 at every ATLAS entry; pre-register 'ATLAS ADX<20 skip or half size' for a forward re-test on 2026-12-04 onward (40+ ATLAS trades).",
+ "needs_owner": false}
