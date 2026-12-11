@@ -31,7 +31,8 @@ with tempfile.TemporaryDirectory() as t:
           (c, r) == (1, 1) and got == [".git/HEAD", ".nojekyll", "a.html", "sub/b.json"] and open(os.path.join(repo, "sub/b.json")).read() == "B", (c, r, got))
     check("mirror: an unchanged file keeps its mtime (git does not re-hash it)", os.path.getmtime(os.path.join(repo, "a.html")) == 1000)
 src = open(G.__file__, encoding="utf-8").read()
-check("never touches the bot or live models", "from engine" not in src and "import engine" not in src and "open(\"live_model" not in src)
+src_ = src.replace("import engine.nowindow", "")   # night-noflash 2026-12-05: the console-window guard is the one engine import allowed
+check("never touches the bot or live models", "from engine" not in src_ and "import engine" not in src_ and "open(\"live_model" not in src_)
 check("uses pc_publish's privacy-checked folder build", '"--provider", "folder"' in src and "site_privacy.private_file" in src)
 print(f"{ok}/{ok + bad} passed")
 sys.exit(1 if bad else 0)

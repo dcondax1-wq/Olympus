@@ -1586,7 +1586,8 @@ def of_lane_seed(now, root: str | None = None) -> str | None:
             tmp = p + ".tmp"
             with open(tmp, "w", encoding="utf-8") as fh:
                 json.dump(obj, fh, indent=1)
-            os.replace(tmp, p)
+            from .fsutil import replace as _fs_replace   # retried: Windows / OneDrive lock the target a moment
+            _fs_replace(tmp, p)
         return "seeded"
     except Exception as e:  # noqa: BLE001
         return f"error {e.__class__.__name__}"

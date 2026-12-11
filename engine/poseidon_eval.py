@@ -61,7 +61,8 @@ def _wj(p, obj):
     tmp = p + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
         json.dump(obj, fh, indent=1, default=float)
-    os.replace(tmp, p)
+    from .fsutil import replace as _fs_replace           # retried: Windows / OneDrive lock the target a moment
+    _fs_replace(tmp, p)
 
 
 def _day(t) -> str:
