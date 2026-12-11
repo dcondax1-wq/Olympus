@@ -78,7 +78,8 @@ def closed_trades(data_dir: str | None = None) -> list:
     seen, rows = set(), []
     for p in state_files(data_dir):
         try:
-            b = json.load(open(p, encoding="utf-8"))
+            with open(p, encoding="utf-8") as fh:            # closed at once (Windows: a held handle delays the bot's own replace)
+                b = json.load(fh)
         except Exception:  # noqa: BLE001
             continue
         if not isinstance(b, dict):

@@ -338,6 +338,15 @@ def main():
     with redirect_stdout(io.StringIO()):
         rc = PE.main(["--status"])
     check("f. CLI --status works and never needs the phrase", rc == 0)
+    import subprocess                              # w1211 botland red team: the switch can never arrive through git (public repo)
+    names = ["data/poseidon_eval.json", "data/poseidon_signal.json", "data/poseidon_state_acc1.json", "data/of_lane_seed.json",
+             "data/of_lane.json"]
+    try:
+        out = subprocess.run(["git", "check-ignore"] + names, cwd=ROOT, capture_output=True, text=True, timeout=30).stdout.split()
+    except Exception as e:  # noqa: BLE001
+        out = [f"git failed: {e}"]
+    check("g. POSEIDON's switch / signal / book and the Sim lane seed are gitignored (never pulled onto the PC, never pushed)",
+          sorted(out) == sorted(names), out)
     print(f"\n{sum(RES)}/{len(RES)} passed")
     return 0 if all(RES) else 1
 
