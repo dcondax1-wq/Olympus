@@ -72,9 +72,10 @@ stop/BE/EOD/15-min exits. Size = the LIT size rule of the run ($800 risk to a 20
 "into_level" tops the list only because a round 100 or VWAP sits inside 1R of almost every LIT entry (stops are 40-60 pts) - winners
 too. Medians of 13 numeric features (stop/ATR, room, minutes since sweep, ATR, ADX, RSI, VIX, sweep depth, EMA slopes, MACD, ATR
 percentile, stop size) are within noise between losers and winners in every period (`causes.json` "medians").
-The 20 biggest losers bar by bar: `big20.md`. Reading them: 12 of 20 went against us from the first 1-3 bars (sweep did not hold),
-6 went +0.5-0.96R and rolled over before the 1R BE move, 2 were London-open sweeps taken 60-100 min late. None was a data or
-execution error; none had a big news release; the stop was 1.4-4.2x the 5m ATR every time (not inside noise).
+The 20 biggest losers bar by bar: `big20.md`. Reading them: 10 of 20 never got +0.25R (the sweep did not hold, against us from
+the first bars), 2 got +0.3-0.4R, 8 got +0.5 to +0.96R and rolled over just before the 1R BE move; 3 were entered 65-100 min after
+the sweep; 1 (May 8 08:23 short) sat within 30 min of a tier-1 release. None was a data or execution error; the stop was 1.4-4.2x
+the 5m ATR every time (never inside noise); all 20 lost -1.0 to -1.1R (the $ size is the micros, set by the stop).
 
 ## The 14 pre-registered skip rules (Mode A: skipped setup leaves the day free, fixed point; Bonferroni alpha 0.0036)
 
