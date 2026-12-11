@@ -1,0 +1,5 @@
+{"lane": "ml-meta", "verdict": "REJECT",
+ "headline": "No model picks LIT/ATLAS losers out of sample. LIT AUC 0.50-0.51 (p 0.31-0.42); ATLAS AUC 0.60 is only the member mix (member-only 0.63), and the skip gate cuts $6.1k from ATLAS 2026 H1 and $2.3k from LIT Jul-Oct. No gate passes evals faster.",
+ "usd_month": 0, "trades_week": null, "pf": null, "oos_ok": false,
+ "proposal": "none; do not wire. Re-run after ~150 more LIT 1m trades; future ML must label $ (R), not win/lose, and beat a member-only baseline.",
+ "needs_owner": false}
