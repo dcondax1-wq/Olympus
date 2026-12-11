@@ -185,12 +185,19 @@
       const o = num(ab.o), h = Array.isArray(ab.h) ? ab.h.filter((r) => Array.isArray(r)) : [], last = h.length ? h[h.length - 1] : null;
       const stuck = o && etDay(o) !== etDay(now), dis = last && /^STARTUP DISARMED/.test(String(last[2] || ''));
       const cb = Array.isArray(ab.cb) ? ab.cb.map((x) => '…' + String(x).slice(-4)) : null;
+      // wave1211 shield-shadow: ab.sw = the ATLAS shield SW1 PAPER shadow (engine/atlas_shield.tiny: on, l = last-40-trades line R,
+      // n trades in it, t tagged, w would skip, u their $). Display only: it never changes this check's colour.
+      const sw = isObj(ab.sw) ? ab.sw : null, swl = sw ? num(sw.l) : null, swu = sw ? num(sw.u) : null;
+      const swTxt = !sw ? '' : ' Shield (paper shadow): ' + (sw.on ? 'ON' : 'off') + ', last ' + (num(sw.n) || 0) + ' ATLAS trades ' +
+        (swl == null ? '?' : (swl >= 0 ? '+' : '') + swl.toFixed(2) + 'R') + ((num(sw.n) || 0) < 40 ? ' (warming up, 40 needed)' : '') +
+        '; ' + (num(sw.t) || 0) + ' signal(s) tagged, ' + (num(sw.w) || 0) + ' it would have skipped' +
+        (num(sw.w) && swu != null ? ' (' + (swu <= 0 ? 'saving $' + Math.abs(swu).toLocaleString('en-US') : 'costing $' + swu.toLocaleString('en-US')) + ' so far)' : '') + '.';
       add('atlasrec', 'ATLAS funded record', stuck || dis ? 'red' : ab.oc ? 'amber' : 'green',
         (o ? (stuck ? 'A trade of ' + etDay(o) + ' is still marked OPEN (a stuck record: it blocks new entries; the bot clears it once NinjaTrader shows the account flat).'
           : 'One trade open now' + (ab.oc ? ', its close not confirmed yet' : '') + '.') : 'No open trade.') +
           ' Today: ' + (num(ab.hn) || 0) + ' signal(s) not taken' + (last ? ', last: ' + mask(String(last[2] || '')) : '') + '.' +
           (Array.isArray(ab.sc) && num(ab.sc[0]) ? ' Cleared a stuck record ' + ageText(now - num(ab.sc[0])) + ' ago.' : '') +
-          (cb ? (cb.length ? ' ATLAS combo on: ' + cb.join(', ') + '.' : ' ATLAS combo: off.') : ''),
+          (cb ? (cb.length ? ' ATLAS combo on: ' + cb.join(', ') + '.' : ' ATLAS combo: off.') : '') + swTxt,
         dis ? 'Nothing to type: the bot clears the hold itself once NinjaTrader shows the account flat (about 5 minutes after the open).' : null);
     }
     // 14 not in the public post yet (honest): Telegram alerts, OneDrive, last update time
