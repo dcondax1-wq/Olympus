@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Planner · One next thing</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#c3c7cd;text-decoration:none}a:hover{color:#ffffff}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #101113; color: #eef0f3; font-family: Inter, system-ui, sans-serif">
+<img src="MOUNTAIN_IMAGE" alt="" style="position: absolute; left: 0; top: 0; width: 390px; height: 470px; object-fit: cover; object-position: 50% 35%; opacity: .42; filter: grayscale(1)">
+<div style="position: absolute; left: 0; right: 0; top: 0; height: 470px; background: linear-gradient(180deg, rgba(16,17,19,.55) 0%, rgba(16,17,19,0) 30%, rgba(16,17,19,.2) 60%, #101113 100%)"></div>
+<header style="position: absolute; left: 24px; right: 24px; top: 20px; display: flex; justify-content: space-between; font-size: 12px; letter-spacing: .2em; color: #c3c7cd"><span>THU · DEC 10</span><span>11:35 AM ET</span></header>
+<div style="position: absolute; left: 24px; top: 312px; display: flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 600; letter-spacing: .24em; color: #f1c14b"><span style="width: 8px; height: 8px; border-radius: 50%; background: #f1c14b"></span>ONE NEXT THING</div>
+<h1 style="position: absolute; left: 22px; right: 24px; top: 336px; margin: 0; font-size: 44px; font-weight: 300; letter-spacing: -.03em; line-height: 1.08">[YOUR NEXT TASK]</h1>
+<p style="position: absolute; left: 24px; right: 24px; top: 452px; margin: 0; font-size: 17px; line-height: 1.5; color: #b4b9c0">at [TIME] · in [X] min · [LENGTH]</p>
+<a href="#" style="position: absolute; left: 24px; right: 24px; top: 504px; height: 56px; border-radius: 28px; background: #f1c14b; color: #141414; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 16px; font-weight: 600">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2M9.5 2.5h5"></path></svg>Start focus · 25 min</a>
+<div style="position: absolute; left: 24px; right: 24px; top: 572px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+  <button type="button" style="height: 48px; border-radius: 24px; border: 1px solid #3a3e44; background: transparent; color: #eef0f3; font: 500 15px Inter, system-ui, sans-serif">Done</button>
+  <button type="button" style="height: 48px; border-radius: 24px; border: 1px solid #3a3e44; background: transparent; color: #eef0f3; font: 500 15px Inter, system-ui, sans-serif">Later today</button>
+</div>
+<div style="position: absolute; left: 24px; top: 656px; font-size: 11px; font-weight: 600; letter-spacing: .24em; color: #8c9199">AFTER THAT</div>
+<ul style="position: absolute; left: 24px; right: 24px; top: 678px; margin: 0; padding: 0; list-style: none">
+  <li style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #22252a; font-size: 15px"><span>[YOUR TASK]</span><span style="color: #a7acb3">[TIME]</span></li>
+  <li style="display: flex; justify-content: space-between; padding: 10px 0; font-size: 15px"><span>Cash session ends · bots flat</span><span style="color: #a7acb3">4:00 PM ET</span></li>
+</ul>
+<a href="#" style="position: absolute; left: 24px; bottom: 28px; font-size: 13px; letter-spacing: .08em">See the whole day ›</a>
+<span style="position: absolute; right: 24px; bottom: 28px; font-size: 13px; color: #8c9199">Top 3 · [n] of 3 done</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

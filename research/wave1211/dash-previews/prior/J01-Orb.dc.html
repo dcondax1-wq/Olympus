@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JARVIS · Listening orb</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#c3c7cd;text-decoration:none}a:hover{color:#ffffff}
+.breathe{transform-box:fill-box;transform-origin:center;animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.06);opacity:.5}}
+@media (prefers-reduced-motion:reduce){.breathe{animation:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0e0f11; color: #eef0f3; font-family: Inter, system-ui, sans-serif">
+<img src="MOUNTAIN_IMAGE" alt="" style="position: absolute; left: 0; top: 0; width: 390px; height: 400px; object-fit: cover; object-position: 50% 30%; opacity: .14; filter: grayscale(1)">
+<div style="position: absolute; left: 0; right: 0; top: 0; height: 400px; background: linear-gradient(180deg, rgba(14,15,17,.3) 0%, #0e0f11 100%)"></div>
+<header style="position: absolute; left: 24px; right: 24px; top: 20px; display: flex; justify-content: space-between; font-size: 12px; letter-spacing: .2em; color: #8c9199"><span>JARVIS</span><span>11:35 AM ET</span></header>
+<svg width="280" height="280" viewBox="0 0 280 280" aria-hidden="true" style="position: absolute; left: 55px; top: 96px">
+  <circle class="breathe" cx="140" cy="140" r="132" fill="none" stroke="#24262a" stroke-width="1"></circle>
+  <circle cx="140" cy="140" r="104" fill="none" stroke="#2f3237" stroke-width="1"></circle>
+  <circle cx="140" cy="140" r="78" fill="none" stroke="#4a4e55" stroke-width="1" stroke-dasharray="2 6"></circle>
+  <circle class="breathe" cx="140" cy="140" r="50" fill="rgba(241,193,75,.08)"></circle>
+  <circle cx="140" cy="140" r="38" fill="#17181b" stroke="#f1c14b" stroke-width="1.5"></circle>
+  <circle cx="140" cy="140" r="7" fill="#f1c14b"></circle>
+</svg>
+<p style="position: absolute; left: 32px; right: 32px; top: 400px; margin: 0; text-align: center; font-size: 22px; font-weight: 300; line-height: 1.35; letter-spacing: -.01em">Ask me about your bots, accounts, money or the week.</p>
+<p style="position: absolute; left: 24px; right: 24px; top: 470px; margin: 0; text-align: center; font-size: 13px; color: #8c9199">I answer from your live PC report.</p>
+<a href="#" style="position: absolute; left: 24px; right: 24px; top: 520px; height: 48px; padding: 0 16px 0 18px; border-radius: 24px; border: 1px solid #2c2f34; background: #141518; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; font-size: 15px; color: #eef0f3">Any trades today?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8c9199" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></a><a href="#" style="position: absolute; left: 24px; right: 24px; top: 578px; height: 48px; padding: 0 16px 0 18px; border-radius: 24px; border: 1px solid #2c2f34; background: #141518; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; font-size: 15px; color: #eef0f3">How close is ATLAS to payout?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8c9199" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></a><a href="#" style="position: absolute; left: 24px; right: 24px; top: 636px; height: 48px; padding: 0 16px 0 18px; border-radius: 24px; border: 1px solid #2c2f34; background: #141518; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; font-size: 15px; color: #eef0f3">What&#39;s on this week?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8c9199" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></a>
+<div style="position: absolute; left: 24px; right: 24px; bottom: 34px; height: 56px; border-radius: 28px; background: #17181b; border: 1px solid #34373c; display: flex; align-items: center; padding: 0 6px 0 20px; box-sizing: border-box">
+  <span style="flex: 1; font-size: 16px; color: #8c9199">Ask anything…</span>
+  <a href="#" aria-label="Talk to JARVIS" style="width: 44px; height: 44px; border-radius: 50%; background: #f1c14b; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"></path></svg></a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

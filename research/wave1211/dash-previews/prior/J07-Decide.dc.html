@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JARVIS · Decide</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#c3c7cd;text-decoration:none}a:hover{color:#ffffff}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #101113; color: #eef0f3; font-family: Inter, system-ui, sans-serif">
+<header style="position: absolute; left: 24px; right: 24px; top: 20px; display: flex; justify-content: space-between; font-size: 12px; letter-spacing: .2em; color: #8c9199"><span>JARVIS ASKS</span><span>1 OF 12 OPEN</span></header><div style="position: absolute; left: 24px; top: 62px; font-size: 11px; font-weight: 600; letter-spacing: .24em; color: #8c9199">DECISION · FAST ENTRY</div>
+<h1 style="position: absolute; left: 22px; right: 22px; top: 84px; margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 34px; line-height: 1.12">Send Zlarior&#39;s and ATLAS&#39;s orders on the minute&#39;s first trade, instead of waiting 2 seconds?</h1>
+<p style="position: absolute; left: 24px; right: 24px; top: 268px; margin: 0; font-size: 15px; line-height: 1.55; color: #b4b9c0">Every real entry so far filled worse than the backtest (ATLAS 10&#8211;16 ticks, Zlarior 4), because price runs in the 2.7 s before the order arrives. 2.0 s of that is a built-in wait.</p>
+<dl style="position: absolute; left: 24px; right: 24px; top: 398px; margin: 0; display: grid; gap: 14px">
+  <div style="padding: 14px 16px; border-radius: 14px; background: #17181b; border: 1px solid #2a2d31"><dt style="font-size: 11px; letter-spacing: .16em; color: #8c9199">WORTH</dt><dd style="margin: 4px 0 0; font-size: 17px">$0 to ~$160 a month <span style="color: #a7acb3">· ~$100 in the middle</span></dd></div>
+  <div style="padding: 14px 16px; border-radius: 14px; background: #17181b; border: 1px solid #2a2d31"><dt style="font-size: 11px; letter-spacing: .16em; color: #8c9199">JARVIS SAYS</dt><dd style="margin: 4px 0 0; font-size: 17px; line-height: 1.4"><span style="color: #77db89; font-weight: 600">Yes.</span> Free to try and undo. Check ATLAS&#39;s next ~8 fills.</dd></div>
+</dl>
+<div style="position: absolute; left: 24px; right: 24px; top: 604px; display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px">
+  <button type="button" style="height: 54px; border-radius: 27px; border: 0; background: #f1c14b; color: #141414; font: 600 16px Inter, system-ui, sans-serif">Yes</button>
+  <button type="button" style="height: 54px; border-radius: 27px; border: 1px solid #3a3e44; background: transparent; color: #eef0f3; font: 500 15px Inter, system-ui, sans-serif">Later</button>
+  <button type="button" style="height: 54px; border-radius: 27px; border: 1px solid #3a3e44; background: transparent; color: #eef0f3; font: 500 15px Inter, system-ui, sans-serif">No</button>
+</div>
+<p style="position: absolute; left: 24px; right: 24px; top: 680px; margin: 0; font-size: 12px; line-height: 1.5; color: #8c9199">A tap only posts a note. Claude applies it next session; nothing here changes a live setting.</p>
+<div style="position: absolute; left: 24px; right: 24px; bottom: 28px; display: flex; justify-content: space-between; font-size: 13px"><span style="color: #8c9199">11 more after this</span><a href="#">Skip ›</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
