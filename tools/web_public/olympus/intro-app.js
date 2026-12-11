@@ -114,7 +114,6 @@
   // film clock tt runs 0 -> 2.6; the film starts at 0.55 (the glyph gathering)
   var tt0 = mode === 'full' ? 0.55 : mode === 'short' ? 1.55 : 1.75, ttK = (2.6 - tt0) / LEN_S;
 
-  // --- small helpers
   var cl = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
   var ramp = function (t, a, b) { return cl((t - a) / (b - a)); };
   var ease = function (x) { return 1 - Math.pow(1 - x, 3); };
@@ -197,7 +196,6 @@
     cx = VW / 2; cy = VH * 0.4;
   }
 
-  // --- the glyph, formed from particles
   function makeParts() {
     var n = O.fx() === 'ultra' ? 1100 : 760, S = 120, g = d.createElement('canvas'); g.width = S; g.height = S;
     var x = g.getContext('2d'); if (!x) return [];
@@ -325,7 +323,6 @@
       c.beginPath(); c.moveTo(cx, horizon); c.lineTo(VW * 0.68, VH); c.lineTo(VW * 0.32, VH); c.closePath(); c.fill();
       c.strokeStyle = rgba(mixc(COL, WHITE, 0.55), 0.34 * a * reveal); c.lineWidth = 1.5;
       c.beginPath(); c.moveTo(cx, horizon); c.lineTo(VW * 0.32, VH); c.moveTo(cx, horizon); c.lineTo(VW * 0.68, VH); c.stroke();
-      // far towers first; roofs and sides move at different speeds
       for (i = s.b.length - 1; i >= 0; i--) {
         b = s.b[i]; z = b.z - travel; if (z < 0.25) z += 2.75;
         sc = 1 / (z + 0.55); by = horizon + 245 * sc;
@@ -508,7 +505,6 @@
         c.restore();
       }
       if (mode === 'full') cue('start', FL[2]);
-      // the glyph: particles fly in, then the crisp glyph takes over
       if (parts) {
         c.globalCompositeOperation = 'lighter';
         for (i = 0; i < parts.length; i++) {
@@ -526,11 +522,9 @@
         c.fillText(O.glyph || 'Ο', cx, cy + glyphPx * 0.03);
         c.restore();
       }
-      // the name: letters one by one, a light sweep
       var fs = Math.min(30, VW * 0.84 / ((O.name || '').length * 0.95 + (O.name || '').length * TRACK)), name = String(O.name || 'OLYMPUS').toUpperCase(), ny = cy + glyphPx * 0.5 + 44;
       c.font = '700 ' + fs + 'px ' + DISPLAY;
       var sweep = ramp(tt, 1.25, 1.95), sweepX;
-      // a dark pool under the words: no streak crosses them (FX)
       var pa = ramp(tt, 0.7, 1.1), pr = Math.min(VW * 0.62, 260);
       if (pa > 0.001) {
         c.save(); c.translate(VW / 2, ny + fs * 0.7); c.scale(1, 0.42);
@@ -549,7 +543,6 @@
         c.shadowColor = rgba(COL, 0.8); c.shadowBlur = 8 + b * 16; c.fillText(ch, xc, y2 + (1 - k2) * 10); c.globalAlpha = 1; c.shadowBlur = 0;
       });
       c.restore();
-      // the tagline, and a small hint
       k = sm(ramp(tt, 1.45, 1.95));
       if (k > 0.001) { c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.globalAlpha = k * 0.8; c.fillStyle = rgba([243, 236, 224], 1); c.font = '600 14px ' + UI; c.fillText(FL[1].toUpperCase().split('').join(' '), VW / 2, ny + fs * 1.3); c.restore(); }
       if (mode === 'full') {

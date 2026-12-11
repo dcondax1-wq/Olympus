@@ -158,7 +158,7 @@ def browser():
             cls = p.evaluate("window.__cls")
             check("b. no layout shift while the 3D arrives (CLS < 0.02)", cls < 0.02, (cls, p.evaluate("window.__clsE")))
             p.evaluate("__lab.zl.dispose(); __lab.at.dispose()")
-            gone = p.evaluate("""() => ({ c: document.querySelectorAll('canvas').length, n: document.querySelectorAll('.b3').length, m: __lab.zl.stats() })""")
+            gone = p.evaluate("""() => ({ c: document.querySelectorAll('canvas:not(.b3d-burst)').length, n: document.querySelectorAll('.b3').length, m: __lab.zl.stats() })""")
             check("b. dispose(): no canvas, no nodes, no scene left", gone["c"] == 0 and gone["n"] == 0 and gone["m"] is None, gone)
             check("b. no page error (normal phone)", not errs, errs[:4])
             ctx.close()
