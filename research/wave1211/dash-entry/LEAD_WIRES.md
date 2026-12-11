@@ -7,6 +7,6 @@
    site_checks complains after a bump; optionally add `./manifest.webmanifest?v=h1` to SHELL.
 3. New files the build publishes whole with `renaissance/` (already in the build_web_dashboard.py tuple): `renaissance/manifest.webmanifest`,
    `renaissance/fullscreen.js`. Nothing to add.
-4. Owner's one phone step (needed once): delete the old Olympus/Zenith icon, open https://dcondax1-wq.github.io/jarvis/renaissance/home.html
+4. Owner's one phone step (needed once): delete the old Olympus/Zenith icon, open https://dcondax1-wq.github.io/renaissance/home.html
    (or the usual address, it now lands on Home) in Safari, Share > Add to Home Screen. iOS keeps an old icon's saved address and its
    browser-bar mode, so the old icon cannot become full screen by itself.
