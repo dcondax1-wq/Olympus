@@ -42,6 +42,7 @@ PING_TIMEOUT_S = 10
 HANG_S = 150                 # 2.5 min of no answer -> act (detected <= 2.5 min + one check, restarted within ~5 min)
 DUMP_S = 120                 # server.py: the event loop frozen this long -> stacks to logs/hang_stacks.txt
 START_GRACE_S = 120          # a server that is still starting (imports, the auto-resume) is not "hung"
+SLEEP_GAP_S = 180            # 12-11: two checks this far apart (they run every ~20-60 s) = the PC slept with the guard frozen: not a hang
 MAX_KILLS, KILL_WINDOW_S = 3, 2 * 3600   # red team 2026-11-26: a server that hangs again and again is not killed a 4th time in 2 h
 OPEN_LEG = ("entry_sent", "pending", "cancel_pending", "protected", "unprotected", "closing")   # = engine/ninjatrader.OPEN_STATUSES
 SKIP_STATE = ("ninjatrader_state_simcheck.json", "_nt_probe_state.json")
@@ -230,11 +231,29 @@ class Guard:
         self.down_since = None
         self.told_open = False
         self.done = False
+        self.last_step = None
+
+    def _nap(self, t0, t1) -> None:
+        """12-11: the PC slept (the 12-10 20:36 ET "hung 3 min ... restart FAILED" at 20:59 was a sleep: 23 min passed inside one
+        ~1-min check). Recorded in data/hang_guard.json "naps" (last 20) for Claude; never a kill, never an alarm."""
+        try:
+            d = json.load(open(self.state_path, encoding="utf-8")) or {}
+        except Exception:  # noqa: BLE001
+            d = {}
+        if not isinstance(d, dict):
+            d = {}
+        d["naps"] = (list(d.get("naps") or []) + [{"from": int(t0), "to": int(t1), "min": round((t1 - t0) / 60.0, 1)}])[-20:]
+        _save(self.state_path, d)
+        self.log(f"PC asleep {_hm(t0)}-{_hm(t1)} ET: hang timer reset")
 
     def step(self) -> str:
         """'ok' | 'gone' (the server exited: the guard ends) | 'waiting' | 'open' (hung, a trade may be open) | 'restarted' |
         'failed'."""
         now = self.clock()
+        prev, self.last_step = self.last_step, now
+        if prev is not None and now - prev > SLEEP_GAP_S:   # 12-11: the PC slept: the time asleep is not "no answer"
+            self._nap(prev, now)
+            self.down_since = None
         if not self.alive_fn():
             self.done = True
             return "gone"
@@ -282,6 +301,14 @@ class Guard:
                             "STOP_BOT.bat, then START_BOT.bat, and send Claude logs/hang_stacks.txt." + said,
                             f"hang:loop:{int(self.down_since)}")
             return "open"
+        t_kill = self.clock()
+        if t_kill - now > SLEEP_GAP_S:             # 12-11: the PC slept inside this check (12-10 20:39 -> 20:59 ET): start over
+            self._nap(now, t_kill)
+            self.down_since, self.last_step = None, t_kill
+            return "waiting"
+        if self.ping_fn():                         # 12-11: one last ask right before the kill (a server back after a wake lives)
+            self.down_since = None
+            return "ok"
         self._keep(stack)
         ok = self.kill_fn()
         rec = {"t": int(now), "pid": self.pid, "since": int(self.down_since), "min": round(mins, 1), "where": where, "killed": ok}

@@ -254,6 +254,75 @@ def test_rt22_followups(tmp):
         check("f7. the real app answers /api/health/alive", False, f"{e.__class__.__name__}: {e}")
 
 
+def test_sleep(tmp):
+    """12-11: the 12-10 'PC server hung 3 min (no answer since 20:36 ET): restart FAILED' at 20:59 ET was the PC going to sleep:
+    23 minutes passed inside one ~1-minute check. A sleep is never a hang: no kill, no alarm, the gap is logged as a nap."""
+    import engine.board_events as BE
+    keep = BE.emit
+    boards = []
+    BE.emit = lambda *a, **k: boards.append(a)
+    try:
+        # 1. the PC sleeps BETWEEN checks while the server does not answer: the time asleep is not "no answer"
+        sp = os.path.join(tmp, "hg_sleep1.json")
+        w = World(tmp, et(2026, 12, 10, 20, 0))
+        w.g.state_path = sp
+        w.run(1800)
+        w.up = False
+        w.run(60)
+        w.t[0] += 20 * 60                                   # asleep 20 min
+        r = w.g.step()
+        naps = json.load(open(sp)).get("naps") or []
+        check("s1. asleep 20 min between checks -> no kill, no line, the nap logged", r == "waiting" and not w.kills and not w.sent
+              and not boards and len(naps) == 1 and naps[0]["min"] >= 20, (r, w.kills, w.sent, naps))
+        w.up = True
+        w.t[0] += HG.CHECK_S
+        check("s2. ... and the server answers after the wake -> ok, nothing sent", w.g.step() == "ok" and not w.sent and not w.kills)
+        # 3. a REAL hang after a wake is still restarted (within ~5 min of real no-answer)
+        w.up = False
+        t_h = w.t[0]
+        w.run(400)
+        check("s3. a real hang after the wake is still restarted, one line", len(w.kills) == 1 and w.kills[0] - t_h <= 300
+              and len(w.sent) == 1 and "restarted" in w.sent[0][0], (w.kills, w.sent))
+        # 4. the 12-10 case: the PC sleeps INSIDE the check (between 'hung 2.5 min' and the kill) -> start over, no kill
+        sp4 = os.path.join(tmp, "hg_sleep4.json")
+        w4 = World(tmp, et(2026, 12, 10, 20, 0))
+        w4.g.state_path = sp4
+        w4.run(1800)
+        w4.up = False
+        slept = []
+        def flat_then_sleep():
+            if not slept:
+                slept.append(1)
+                w4.t[0] += 20 * 60                          # the PC sleeps while the guard reads the trade files
+            return None
+        w4.g.flat_fn = flat_then_sleep
+        out = w4.run(HG.HANG_S + 3 * HG.CHECK_S)
+        check("s4. asleep inside the check (12-10 20:39 -> 20:59 ET) -> no kill, no 'restart FAILED', the nap logged",
+              slept and not w4.kills and not w4.sent and "waiting" in out and len(json.load(open(sp4)).get("naps") or []) == 1,
+              (out, w4.kills, w4.sent))
+        # 5. one last ask right before the kill: a server that answers again then is left alone
+        w5 = World(tmp, et(2026, 12, 10, 20, 0))
+        w5.g.state_path = os.path.join(tmp, "hg_sleep5.json")
+        w5.run(1800)
+        n = [0]
+        def ping5():
+            n[0] += 1
+            return n[0] > 1 + HG.HANG_S // HG.CHECK_S + 1   # down for the whole hang window, answers on the pre-kill ask
+        w5.g.ping_fn = ping5
+        out5 = w5.run(HG.HANG_S + 2 * HG.CHECK_S)
+        check("s5. the server answers on the last ask before the kill -> not killed, nothing sent", not w5.kills and not w5.sent
+              and "ok" in out5, (out5, n[0]))
+        # 6. normal checks (20-60 s apart) never count as a nap
+        w6 = World(tmp, et(2026, 12, 10, 20, 0))
+        w6.g.state_path = os.path.join(tmp, "hg_sleep6.json")
+        for _ in range(30):
+            w6.g.step()
+            w6.t[0] += 60
+        check("s6. checks 60 s apart are not a sleep (no nap file written)", not os.path.exists(w6.g.state_path))
+    finally:
+        BE.emit = keep
+
+
 def main() -> int:
     tmp = tempfile.mkdtemp(prefix="le_zeroerr2_")
     try:
@@ -262,6 +331,7 @@ def main() -> int:
         test_wiring()
         test_clusters()
         test_rt22_followups(tmp)
+        test_sleep(tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print(f"\n{sum(RES)}/{len(RES)} passed")
