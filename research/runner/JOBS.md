@@ -1,0 +1,77 @@
+# olympus-runner jobs (lead 2026-12-11)
+
+The scheduled jobs fire into ONE long-lived cloud session ("olympus-runner") that has this repo attached with push.
+(A fresh scheduled session has no repo and cannot push: that is why nightly learning never landed Oct 16 - Dec 10.)
+Each trigger prompt says: fetch pc, read this file from origin/pc, run the named section. Edit a job = commit here.
+A manual "run now" of a trigger starts a separate fresh session (no repo): send the job text to the runner with send_message instead.
+
+Rules for every job: CLAUDE.md hard rules (paper only, never arm, never place orders, public repo: no account ids, never touch
+live_model*.json, sizing, arming or bot code). Keep it cheap: no helpers, no workflows. Never edit tool code to get past a crash:
+report it. When done, send the final reply text with send_message to the lead session named in the trigger prompt.
+
+## start (every job, NON-destructive: the session's permission check blocks resets and discards)
+
+    git fetch -q origin pc
+    git stash push -u -q -m "runner-$(date -u +%Y%m%dT%H%M)" || true      # park leftovers from an earlier job (kept, not lost)
+    git switch -q pc 2>/dev/null || git switch -q -c pc --track origin/pc
+    git merge -q --ff-only origin/pc
+
+If `merge --ff-only` fails (local commits not on pc): `git switch -q -c runner-old-$(date -u +%Y%m%d%H%M)` to keep them, then
+`git switch -q -c pc-$(date -u +%Y%m%d%H%M) origin/pc` and work there (push with `python tools/ship.py`, it pushes HEAD to pc).
+Files a job's scripts rewrite but must not be committed (data/*.csv, docs/shots, tools/web_hub_snapshot.json): park them with
+`git stash push -q -m parked -- <paths>` before committing; never `git checkout -- .` or `git reset --hard`.
+
+## kalshi-am
+PAPER ONLY: never use a Kalshi key, never place a real order.
+1. Start in the background with the Bash tool (run_in_background true, timeout 7200000): `python -X utf8 tools/kalshi_cloud.py --run am --commit`.
+   It waits for the 05:15 ET window, reads Kalshi's public prices, records paper bets, settles them from public results, commits ONLY
+   research/kalshi_cloud/ledger.json + tools/web_public/kalshi/cloud_paper.json onto pc, pushes, and copies kalshi/cloud_paper.json to the
+   live site (the Pages repo dcondax1-wq/dcondax1-wq.github.io; if it is not attached, add_repo it with access push; if that is refused,
+   the lead's next publish carries the file). Wait for the background-task notification; do not poll with sleep.
+2. `python -X utf8 tools/kalshi_cloud.py --status`. Reply: one short table: window, bet, result $, day total $, pc push OK?, site copy OK?.
+   If the run errors, do not fix code: reply with the last 15 lines of its output.
+
+## kalshi-pm
+Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds week total $.
+
+## nightly-learning
+1. `python tools/data_pull.py --latest` (futures data only).
+2. `python -X utf8 tools/livegap_daily.py` (live vs backtest twin audit; read only).
+3. `pip install -q numba` if missing, then `python -X utf8 tools/market_learn_weekly.py --nightly --ideamill 200 --forecast --health --litlearn`.
+4. `python -X utf8 tools/forward_paper.py`.
+5. `python -X utf8 tools/build_brain_learn.py` and `python -X utf8 tools/build_money_health.py`.
+6. NQ site data: `python -X utf8 tools/trading_export.py --fetch` (check no real account last-4 / id lands in it: public repo), then
+   `python -X utf8 tools/learn_night.py --fetch --skip pull,backfill,oos,ofgrad,livegap,edge,costs,anatomy,lab,learned,decide,hub,blitz,forward,oflearn,brain`,
+   then `python -X utf8 tools/econ_calendar.py`, `python -X utf8 tools/data_health.py --page`, `python -X utf8 tools/premarket_brief.py`,
+   `python -X utf8 tools/hubs/build_liquidity.py` (each: if it fails, note it and go on; never fake data).
+7. `python -X utf8 tools/build_brain_hub.py`, `python -X utf8 tools/build_research_hub.py`, and `python -X utf8 tools/prometheus_nightly.py` if it exists.
+8. Park data/*.csv the pull rewrote (start section), then commit only research/learn/*, research/ideamill/*, research/livegap/*,
+   research/forecast/*, research/health/*, research/forward/*, tools/web_public/brain/learn.json, tools/web_public/trading/bands.json,
+   tools/web_public/business/forecast.json, tools/web_public/aegis/data/*.json (not *.fixture.json), the hub files step 7 rebuilt, and
+   the files step 6 changed under tools/web_public/ (nq/*.json, nq/hubs/liquidity.json, trading/*.json; never a bot file, never
+   live_model*) as "Nightly learning <ET date>", and push with `python tools/ship.py` (if ship stops on a stale hub file, rebuild it as
+   it says, commit, ship again; never ship with smoke red).
+9. Reply starts with `SHIPPED <commit>` or `NOT SHIPPED: <why>`, then one line: new journal lines, livegap differences
+   (MISSED/SLIPPED/SIZE/EXTRA with $), each account's pass %, bots vs health band, forward-paper rules near promote/demote, ideas tested
+   + survivors, the market read, which site data files were rebuilt / failed. Say loudly if an idea reaches the forward-paper gate or
+   promote bar, livegap shows a MISSED trade, a bot is outside its health band, or a LIT suggestion needs the owner's yes.
+
+## hub-keeper
+Never push to pc: work on a NEW branch `hubs-nightly-<YYYYMMDD>` (ET trading date): after the start section,
+`git switch -q -c hubs-nightly-<YYYYMMDD>`. Hubs: tools/hubs/ (build_<id>.py, grade_<id>.py) -> tools/web_public/nq/hubs/<id>.json;
+ids dayplan, news, liquidity, twins, intermarket, orderflow, edge.
+1. Build every hub with the latest data; fix a small cause of a failure or stale input.
+2. Grade the previous trading day with each grade_<id>; append to tools/web_public/nq/hubs/scores.json (date, hits, tries, Brier or
+   error, baseline). Never rewrite past entries.
+3. Improve ONE thing: the hub weakest vs its baseline out of sample; walk-forward only, before/after OOS numbers. Anything that would
+   change what the live bot trades is research only (.claude/skills/strategy-test).
+4. Gates: `python tests/smoke.py` and `python tests/run_area.py nq --only <the hub tests>`.
+5. Commit, `git push -u origin hubs-nightly-<YYYYMMDD>`. Reply starts with `SHIPPED <branch> <commit>` or `NOT SHIPPED: <why>`, then
+   under 150 words: each hub's last-day grade, 20-day hit rate vs baseline, the improvement with OOS numbers (the lead lands it).
+
+## weekly-learning
+1. `pip install -q numba` if missing, then `python -X utf8 tools/market_learn_weekly.py`.
+2. Rebuild site data (python tools/build_pillars.py, build_brain_hub.py, build_research_hub.py, build_strategy_lab.py), run
+   `python tests/smoke.py` and `python -X utf8 -m tests.test_market_learn`; if green, park data/*.csv and ship with `python tools/ship.py`.
+3. Reply starts with `SHIPPED <commit>` or `NOT SHIPPED: <why>`; then 'Market learning: <pillar> learned <what>, +$X/mo, fails Y% -
+   Decide card waiting' or 'Market learning: no proven change this week (N candidates tested)'.
