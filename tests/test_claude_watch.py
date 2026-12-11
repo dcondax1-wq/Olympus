@@ -537,6 +537,7 @@ def power_events():
     check("j. watch: an unplug in 24 h -> the power line says 'unplugged (on battery)'", ia and "unplugged (on battery)" in ia["txt"]
           and "plugged back in" in ia["txt"], ia)
     check("j. watch: only a plug-in -> no power line", W._pw_item({"post": {"pw": [[now - 600, "a1"]]}}, now) is None)
+    check("j. watch: unplugged then plugged back in -> no power line", W._pw_item({"post": {"pw": [[now - 500, "a1"], [now - 600, "a0"]]}}, now) is None)
     cpw = PR.full({**snap, "pw": [[now - 600, "a0"], [now - 4000, "a1"]]})
     check("j. pc_report: a0 / a1 codes pass the pw shape check", cpw.get("pw") == [[now - 600, "a0"], [now - 4000, "a1"]], cpw.get("pw"))
     cpb, _ = PR.split(PR.full({**snap, "pb": [0, 15]}))

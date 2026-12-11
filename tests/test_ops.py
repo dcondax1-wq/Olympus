@@ -232,8 +232,8 @@ def main() -> int:
         n0 = len(seen)
         t1 = oc.power_tiny(now=1796960000, path=pwf, run=wrun, is_windows=True)
         t2 = oc.power_tiny(now=1796960300, path=pwf, run=wrun, is_windows=True)
-        check("power tiny: <= 4, last 3 days, cached 10 min (one wevtutil call)", t1 == t2 == [[1796952672, "s12"],
-              [1796893200, "uTrustedInstaller"], [1796803200, "x"], [1796796000, "b"]] and len(seen) == n0 + 1, (t1, len(seen) - n0))
+        check("power tiny: <= 4, last 3 days, cached 10 min (one read = 2 wevtutil calls)", t1 == t2 == [[1796952672, "s12"],
+              [1796893200, "uTrustedInstaller"], [1796803200, "x"], [1796796000, "b"]] and len(seen) == n0 + 2, (t1, len(seen) - n0))
         lockd = os.path.join(tmp, "locked_dir_is_a_file")
         open(lockd, "w").close()
         tl = oc.power_tiny(now=1796960000, path=os.path.join(lockd, "power_events.json"), run=wrun, is_windows=True)
@@ -262,7 +262,22 @@ def main() -> int:
         pa = oc.power_events(run=lambda a: (seen_a.append(a) or (0, xa)), is_windows=True)
         check("power events: charger events -> a0 / a1 (twin unplug kept once, no-data 105 skipped)",
               pa == [[1797027000, "s0"], [1797024600, "a0"], [1797019200, "a1"]], pa)
-        check("power events: Kernel-Power 105 is in the query", "EventID=105" in seen_a[0][3], seen_a[0][3])
+        check("power events: the charger has its own read (105 not in the main query, so its flaps take no main slots)",
+              "EventID=105" not in seen_a[0][3] and "EventID=105" in seen_a[1][3] and "/c:12" in seen_a[1], seen_a)
+        xi = "".join([ev("Microsoft-Windows-Kernel-Power", 506, "2026-12-11T22:10:01Z"),
+                      ev("Microsoft-Windows-Kernel-Power", 105, "2026-12-11T22:10:00Z", "<Data Name='AcOnline'>false</Data>"),
+                      ev("Microsoft-Windows-Kernel-Power", 42, "2026-12-11T22:10:00Z", "<Data Name='Reason'>7</Data>")])
+        pi = oc.power_events(run=lambda a: (0, xi), is_windows=True)
+        check("power events: an unplug between the two halves of one sleep -> the sleep counts once (rt 12-11)",
+              [r[1][:1] for r in pi].count("s") == 1 and [r[1] for r in pi].count("a0") == 1 and len(pi) == 2, pi)
+        flap = "".join(ev("Microsoft-Windows-Kernel-Power", 105, f"2026-12-11T21:{59 - k:02d}:00Z",
+                          f"<Data Name='AcOnline'>{'true' if k % 2 else 'false'}</Data>") for k in range(20))
+        main_x = ev("EventLog", 6006, "2026-12-11T20:00:00Z") + ev("Microsoft-Windows-Kernel-Power", 41, "2026-12-11T19:00:00Z")
+        pf = oc.power_events(run=lambda a: (0, flap if "EventID=105" in a[3] and "6006" not in a[3] else main_x), is_windows=True)
+        check("power events: a flapping charger keeps only its newest a0 + a1; the shutdown / power cut stay",
+              [r[1] for r in pf] == ["a0", "a1", "d", "x"], pf)
+        pz = oc.power_events(run=lambda a: (0, main_x) if "6006" in a[3] else 1 / 0, is_windows=True)
+        check("power events: the charger read failing never costs the main list", [r[1] for r in pz] == ["d", "x"], pz)
         pwa = os.path.join(tmp, "logs", "power_a.json")
         open(pwa, "w").write(json.dumps({"t": 1796990000, "ev": [[1796989000 - k * 300, "w"] for k in range(5)] + [[1796981400, "a0"]]}))
         ta = oc.power_tiny(now=1796990100, path=pwa, run=wrun, is_windows=True)
@@ -271,6 +286,9 @@ def main() -> int:
         ca = oc.check_power_events(1796990100, run=wrun, is_windows=True, path=pwa)
         check("power events check: an unplug in 24 h -> WARN 'unplugged'", ca["level"] == oc.WARN and "unplugged" in ca["text"]
               and "plugged back in" not in ca["text"], ca)
+        open(pwa, "w").write(json.dumps({"t": 1796990000, "ev": [[1796981500, "a1"], [1796981400, "a0"]]}))
+        cu = oc.check_power_events(1796990100, run=wrun, is_windows=True, path=pwa)
+        check("power events check: unplugged then plugged back in -> OK (the Charger check has the state)", cu["level"] == oc.OK, cu)
         check("power source: charger in 80% -> [1, 80]; on battery 15% -> [0, 15]",
               oc.power_source(api=lambda: (1, 0, 80), is_windows=True) == [1, 80]
               and oc.power_source(api=lambda: (0, 0, 15), is_windows=True) == [0, 15])

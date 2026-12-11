@@ -550,8 +550,9 @@ def _pw_item(F, now) -> dict | None:
     pw = _l(_d(F.get("post")).get("pw"))
     rows = [r for r in pw if isinstance(r, list) and len(r) == 2 and isinstance(r[0], (int, float)) and isinstance(r[1], str)
             and _pw_w(r[1]) and 0 <= now - r[0] <= 86400]
-    if not any(r[1][:1] in "sxud" or r[1] == "a0" for r in rows):
-        return None
+    a1 = [r[0] for r in rows if r[1] == "a1"]
+    if not any(r[1][:1] in "sxud" or (r[1] == "a0" and not any(t > r[0] for t in a1)) for r in rows):
+        return None                                       # an unplug already undid by a newer plug-in alone says nothing
     def one(r):
         c, rest = r[1][:1], r[1][1:]
         extra = f" {clean(rest)[:20]}" if c == "u" and rest else (f" (Windows reason {rest})" if c == "s" and rest.isdigit() else "")

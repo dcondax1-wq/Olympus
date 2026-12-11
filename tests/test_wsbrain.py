@@ -420,7 +420,7 @@ def part_f():
     # stream): allowed, but held to the same rule: they import nothing that trades
     for f in ("engine/marketsnap.py", "engine/depthstream.py"):
         src = open(os.path.join(ROOT, f), encoding="utf-8").read()
-        ok(not TRADING.search(src), f + ": a display-only reader of the pack / book that imports nothing that trades")
+        ok(not TRADING.search(src) and "incoming" not in src, f + ": a display-only reader of the pack / book that imports nothing that trades, never writes incoming\\")
     bot = [p for p in glob.glob(os.path.join(ROOT, "engine", "*.py")) + [os.path.join(ROOT, "server.py")]
            if os.path.basename(p) not in ("xmkt.py", "depthrec.py", "wsbrain.py", "tickrec.py", "ns_sync.py", "marketsnap.py", "depthstream.py")]
     hits = [os.path.basename(p) for p in bot if re.search(r"\b(?:xmkt|depthrec|wsbrain)\b", open(p, encoding="utf-8", errors="replace").read())]

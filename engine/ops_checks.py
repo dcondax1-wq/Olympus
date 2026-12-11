@@ -557,11 +557,15 @@ PW_WORDS = {"s": "went to sleep", "w": "woke up", "x": "restarted without a clea
             "u": "was restarted or shut down by", "d": "was shut down", "b": "started up",
             "a0": "was unplugged (on battery)", "a1": "was plugged back in"}
 PW_CODE = re.compile(r"[swxdb]\d{0,3}|a[01]|u[A-Za-z0-9_.-]{0,20}")
-PW_WHY = ("x", "u", "s", "a0")                            # the events that say WHY the PC went quiet (kept ahead of wakes / boots)
-
-
 def _pw_why(code: str) -> bool:
     return code == "a0" or code[:1] in "xus"
+
+
+def _pw_open_a0(ev: list) -> list:
+    """The events minus an unplug that a newer plug-in already undid (a0 then a1 = nothing to warn about; the Charger check has the
+    state now)."""
+    a1 = [e[0] for e in ev if e[1] == "a1"]
+    return [e for e in ev if not (e[1] == "a0" and any(t > e[0] for t in a1))]
 
 
 def _pw_word(code: str) -> str:
@@ -574,22 +578,8 @@ def _ts_utc(s) -> int | None:
     return int(dt.datetime.fromisoformat(f"{m.group(1)}T{m.group(2)}+00:00").timestamp()) if m else None
 
 
-def power_events(run=None, is_windows=None, n: int = 8) -> list:
-    """Newest first, at most n: [t, code]. code: s = sleep (+ Windows' reason number, s7), w = woke, x = restarted without a clean
-    shutdown, u<program> = a program asked for a restart / shutdown (uTrustedInstaller = Windows Update; the program's file name
-    only, never a path), d = clean shutdown, b = started. One sleep logs two events (42 + 506), a power cut two (41 + 6008): the
-    same code within 120 s counts once. [] off Windows or when the log cannot be read. Read only (wevtutil qe)."""
-    if not (os.name == "nt" if is_windows is None else is_windows):
-        return []
-    run = run or (lambda args: _run(args, timeout=8))     # never holds the PC report up for long
-    by_prov = {}
-    for (prov, i), _c0 in PW_EVENTS.items():
-        by_prov.setdefault(prov, []).append(i)
-    q = " or ".join(f"(Provider[@Name='{prov}'] and ({' or '.join(f'EventID={i}' for i in sorted(ids))}))"
-                    for prov, ids in sorted(by_prov.items()))     # provider in the query: other providers' 12 / 42 / 107 take no slots
-    code, out = run(["wevtutil", "qe", "System", f"/q:*[System[{q}]]", f"/c:{n * 4}", "/rd:true", "/f:xml"])
-    if code != 0:
-        return []
+def _pw_parse(out: str, want_a: bool) -> list:
+    """wevtutil XML -> [t, code] in the order given (newest first). want_a: only the charger events (a0 / a1), else all but them."""
     rows = []
     for ev in re.findall(r"<Event[\s>].*?</Event>", out or "", flags=re.S):
         prov = re.search(r"<Provider Name=['\"]([^'\"]+)['\"]", ev)
@@ -597,22 +587,14 @@ def power_events(run=None, is_windows=None, n: int = 8) -> list:
         tc = re.search(r"<TimeCreated SystemTime=['\"]([^'\"]+)['\"]", ev)
         c = PW_EVENTS.get((prov.group(1), int(eid.group(1)))) if prov and eid else None
         t = _ts_utc(tc.group(1)) if tc else None
-        if not c or not t:
+        if not c or not t or (c == "a") != want_a:
             continue
         if c == "a":                                      # charger: AcOnline true / false (no data = nothing to say)
             ac = re.search(r"<Data Name=['\"]AcOnline['\"]>(true|false)</Data>", ev, flags=re.I)
             if not ac:
                 continue
             c = "a1" if ac.group(1).lower() == "true" else "a0"
-            if rows and rows[-1][1] == c and abs(rows[-1][0] - t) <= 120:
-                continue
-            rows.append([t, c])
-            if len(rows) >= n:
-                break
-            continue
-        if rows and rows[-1][1][:1] == c and abs(rows[-1][0] - t) <= 120:
-            continue                                      # the twin of the event just kept (42 + 506, 107 + 507, 41 + 6008)
-        if c == "s":
+        elif c == "s":
             r = re.search(r"<Data Name=['\"]Reason['\"]>(\d{1,3})</Data>", ev)
             c += r.group(1) if r else ""
         elif c == "u":
@@ -620,9 +602,52 @@ def power_events(run=None, is_windows=None, n: int = 8) -> list:
             exe = re.split(r"[\\/]", (p.group(1) if p else "").rsplit(" (", 1)[0].strip())[-1]   # "...\\x.exe (HOST)": file name only
             c += re.sub(r"(?i)\.exe$", "", re.sub(r"[^A-Za-z0-9_.-]", "", exe))[:20]
         rows.append([t, c])
-        if len(rows) >= n:
-            break
     return rows
+
+
+def power_events(run=None, is_windows=None, n: int = 8) -> list:
+    """Newest first, at most n: [t, code]. code: s = sleep (+ Windows' reason number, s7), w = woke, x = restarted without a clean
+    shutdown, u<program> = a program asked for a restart / shutdown (uTrustedInstaller = Windows Update; the program's file name
+    only, never a path), d = clean shutdown, b = started, a0 / a1 = charger out / in. One sleep logs two events (42 + 506), a power
+    cut two (41 + 6008): the same letter within 120 s counts once, even with another event between them (an unplug that triggers a
+    sleep logs 506, 105, 42). The charger has its own read and keeps only its newest a0 and newest a1, so a loose connector's many
+    events never push out the sleep / restart that explains a quiet night. [] off Windows or when the log cannot be read.
+    Read only (wevtutil qe)."""
+    if not (os.name == "nt" if is_windows is None else is_windows):
+        return []
+    run = run or (lambda args: _run(args, timeout=8))     # never holds the PC report up for long
+    by_prov = {}
+    for (prov, i), c0 in PW_EVENTS.items():
+        if c0 != "a":
+            by_prov.setdefault(prov, []).append(i)
+    q = " or ".join(f"(Provider[@Name='{prov}'] and ({' or '.join(f'EventID={i}' for i in sorted(ids))}))"
+                    for prov, ids in sorted(by_prov.items()))     # provider in the query: other providers' 12 / 42 / 107 take no slots
+    code, out = run(["wevtutil", "qe", "System", f"/q:*[System[{q}]]", f"/c:{n * 4}", "/rd:true", "/f:xml"])
+    if code != 0:
+        return []
+    rows = _pw_parse(out, False)
+    aq = " or ".join(f"(Provider[@Name='{prov}'] and (EventID={i}))" for (prov, i), c0 in sorted(PW_EVENTS.items()) if c0 == "a")
+    try:
+        acode, aout = run(["wevtutil", "qe", "System", f"/q:*[System[{aq}]]", "/c:12", "/rd:true", "/f:xml"])
+    except Exception:  # noqa: BLE001 - the charger read is extra: never costs the main list
+        acode, aout = 1, ""
+    if acode == 0:
+        got = set()
+        for r in _pw_parse(aout, True):
+            if r[1] not in got:                           # newest a0 and newest a1 only (flaps collapse)
+                got.add(r[1])
+                rows.append(r)
+    rows.sort(key=lambda r: -r[0])
+    kept, last = [], {}
+    for t, c in rows:
+        k = c if c[:1] == "a" else c[:1]
+        if k in last and abs(last[k] - t) <= 120:
+            continue                                      # the twin of a kept event (42 + 506, 107 + 507, 41 + 6008)
+        last[k] = t
+        kept.append([t, c])
+        if len(kept) >= n:
+            break
+    return kept
 
 
 def _power_cached(now, path: str = PW_PATH, run=None, max_age_s: int = 600) -> list:
@@ -665,7 +690,7 @@ def check_power_events(now, run=None, is_windows=None, path: str = PW_PATH) -> d
         ev = []
     if not ev:
         return _c("powerlog", "Sleep / restarts", SKIP, "the Windows event log could not be read")
-    day = [e for e in ev if 0 <= now - e[0] <= 86400 and _pw_why(e[1])]
+    day = [e for e in _pw_open_a0(ev) if 0 <= now - e[0] <= 86400 and _pw_why(e[1])]
     if not day:
         return _c("powerlog", "Sleep / restarts", OK, "no sleep, restart or power cut in the last 24 h")
     words = "; ".join(f"{_pw_word(e[1])}{(' ' + e[1][1:]) if e[1][0] == 'u' and e[1][1:] else ''} {_et(e[0]):%a %I:%M %p} ET"
