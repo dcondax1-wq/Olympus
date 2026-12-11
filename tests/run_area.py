@@ -856,6 +856,7 @@ AREAS["pc"] += ["of_hc", "poseidon_eval", "of_lane_hd"]   # w1211 of-live: live 
 AREAS["nq"] += ["poseidon_eval", "poseidon_live"]                  # w1211: the eval-lane suite + the real-LiveBot rehearsal (8 days, ~7 min)
 AREAS["pc"] += ["atlas_shield", "exec_failures"]   # w1211 botland: ATLAS shield PAPER shadow (account_b / combo25 hook) + NinjaTrader failure drills (_never_listed) were in no area
 AREAS["nq"] += ["atlas_shield"]
+AREAS["pc"] += ["w1211_combo"]   # w1211 botland: the four branches' report blocks in one post (ab.sw + yd + ofl/hd + ofe)
 
 
 if __name__ == "__main__":
