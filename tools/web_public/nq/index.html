@@ -35,7 +35,7 @@
 <script src="../olympus/olympus.js?v=o34" data-app="nq"></script>
 <script>(function () { var t = ''; try { t = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { /* old browser */ }
   var q = location.search, f = /[?&]intro=(1|again)(&|$)/.test(q), seen = false; try { seen = localStorage.getItem('oly.intro.d.nq') === t || sessionStorage.getItem('oly.intro.nq') === '1'; } catch (e) { /* private mode */ }
-  if (f || !(seen || navigator.webdriver || /[?&](intro=0|q=off)(&|$)/.test(q))) { var s = document.createElement('script'); s.src = '../olympus/intro-app.js?v=i14'; document.head.appendChild(s); } })();</script><!-- fix-nqbudget: the daily intro film loads only when it will play (not seen today); its own rules still decide -->
+  if (f || !(seen || navigator.webdriver || /[?&](intro=0|q=off)(&|$)/.test(q))) { var s = document.createElement('script'); s.src = '../olympus/intro-app.js?v=i15'; document.head.appendChild(s); } })();</script><!-- fix-nqbudget: the daily intro film loads only when it will play (not seen today); its own rules still decide -->
 <script src="../olympus/a11y.js" defer></script>
 <script src="../olympus/agora-ui.js?v=20" defer></script><!-- stays eager: its shell() adds the header back link (late = a layout jump) -->
 <script src="../olympus/gate-nav.js?v=g22" defer></script><!-- the way back to the Gate + Go to (olympus/gate-nav.js) -->
