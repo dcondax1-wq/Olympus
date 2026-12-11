@@ -4,7 +4,7 @@ Branch `day-w1211-botland` = origin/pc (50f3c9b7) + day-w1211-bot-errors (8b1cc2
 + day-w1211-of-edge (175f6aa6) + day-w1211-of-live (998df11a). One conflict: `docs/ENGINE_MAP.md` (generated), rebuilt with
 `python tools/module_map.py --write`. bot-errors' site commits d4de63d2 / 8b1cc276 merged as no-ops (already on pc).
 
-**Verdict: see `summary.json` (LAND unless a red below says otherwise).**
+**Verdict: LAND.** 3 MED + 5 LOW findings fixed with tests (+1 merge regression: account_b_start); 2 LOW left as design notes. update_gate SAME on the final code (d0bc846a: 7,680 polls, 10 sessions, 1,448 news probes). No HIGH.
 
 ## Findings
 
@@ -77,7 +77,23 @@ both suites green. pc_report: ab.sw (core) + yd (core) + ofl with HC/DF rows + o
 them in. Nothing found that breaks only when combined.
 
 ## Checks on the merged head
-See summary.json "suites" (counts) and "update_gate".
+- smoke 11/11; test_lit_live --quick OK (120/120 trades identical); engine.ninjatrader --selftest 82/82
+- update_gate --base origin/pc --candidate HEAD --sessions 10: **SAME** (no trade differs on 7,680 polls; news window identical on
+  1,448 probes) on d0bc846a (= final code) and earlier on d6f912cc
+- Branch suites (final head): exec_failures 60/60, poseidon_eval 39/39, poseidon_live 5/5, of_lane_hd 11/11, of_lane 45/45, of_hc 6/6,
+  of_edge 35/35, atlas_shield 29/29, of_grad 66/66, of_lane_ready 30/30 (+rt 34/34), multi_account 55/55 (needs fastapi), rapid 61/61,
+  rapid_blitz 44/44, combo25_rt 9/9, ntfy_budget 8/8, state_budget 14/14, pc_report_sign 21/21, noleak 20/20 (+rt 10/10),
+  pchealth_df 7/7, account_b_start 32/32, selfheal 14/14, module_map 5/5, w1211_combo 6/6
+- run_area pc: 264/278 at the run; since fixed: gh_publish 8/8, state_pulse 58/58, selfheal 14/14, account_b_start 32/32 (merge
+  regression: a FakeBot borrowing the poll lacked _poseidon_switch), module_map 5/5, handsfree (of-edge row). Left red, ALSO red on
+  untouched origin/pc: update_from_zip 1 (research/handoff shots), no_flash 1 (tools without engine.nowindow), alert_audit 4
+  (LEAD_WIRES patch texts 2/3 stale: the lead's), deadman 2 (psutil in the cloud), tickrec 1 (ofgitpush / depthrec / xmkt import
+  tickrec; the base run hid it: its "/scratch" path filter), wsbrain 1 (depthstream / marketsnap), depthstream (no pyarrow here),
+  bat_menu 1 (old .bat paths), handsfree c1 (holdclose_table.json, business/pass.json), tg_pretty 2
+- run_area nq: 159/172. Reds: combo_50k:sep 2 (ATLAS 3 vs 2 micros on 2 trades) and combo_25k:sep 16/17 = the known base reds
+  (strategy sizing vs the study: not quick-safe, gate SAME proves no change from these branches); nq_live 1 + nqdeep 1 = same on
+  base; dash_* / nq_markets / nq_rtchart / nq_live_trades / pillars = browser suites (no python playwright in this container;
+  no screen these branches touch besides pchealth_core.js, covered by pchealth_df 7/7)
 
 ## Web files changed vs pc (need ?v= bumps by the lead)
 - tools/web_public/nq/pchealth_core.js (shield-shadow: one PC-health line for ab.sw)
