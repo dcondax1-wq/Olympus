@@ -31,6 +31,9 @@ html.framed #app { padding-top: 12px; }
 .lead { margin: 0; font-size: var(--ag-fs-body, 15px); line-height: 1.5; }
 .tabs { display: flex; gap: 6px; }
 .tabs button { min-height: 46px; }
+/* wave1211: agora.css (main#app > [role=tablist] > [role=tab], 44 px) out-ranked the 46 px above; the tab press scale .97 then
+   measured 42-43 px. Same weight, later file: 46 px x .97 = 44.6 px >= 44 while pressed */
+main#app > .tabs > [role="tab"] { min-height: 46px; }
 html.framed .tabs { top: 4px; }
 .panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
 /* a segmented picker: one inset rail, a raised gold-lit thumb on the chosen item */
