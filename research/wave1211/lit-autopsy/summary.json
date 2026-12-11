@@ -1,0 +1,5 @@
+{"lane": "lit-autopsy", "verdict": "REJECT",
+ "headline": "142 LIT trades in 12 months (+$40,815, PF 3.36): losers look like winners at entry on every feature; all 14 pre-registered skip rules (trend, EMA, MACD, levels, late entry, chop, news, stop size) rejected - they cut winner $ more than loser $. Every loser is a plain -1R stop or a 15-min cut; none was +1R first. Leak is after entry: 43 trades hit +1R then scratched at BE.",
+ "usd_month": 3271, "trades_week": 2.71, "pf": 3.36, "oos_ok": false,
+ "proposal": "No change to LIT entries. Hand the 43 BE-scratch trades (+1R then $0) to the exits lane; keep the AEGIS 'LIT broken' line (next 10 trades below -4.2R) as the trigger for the Oct 17-Dec 3 slump.",
+ "needs_owner": false}
