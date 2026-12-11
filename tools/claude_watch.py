@@ -536,6 +536,25 @@ def _age_s(words: str) -> float:
     return float(m.group(1)) * {"min": 60, "h": 3600, "days": 86400}[m.group(2)] if m else 0.0
 
 
+PW_WORDS = {"s": "slept", "w": "woke", "x": "restarted without a clean shutdown (power cut / crash / held button)",
+            "u": "restarted by", "d": "shut down", "b": "started"}
+
+
+def _pw_item(F, now) -> dict | None:
+    """12-11: the PC report's "pw" (engine/ops_checks.power_tiny: its newest power events, [t, code]) as one info line, so a quiet
+    night says WHY (sleep, Windows Update restart, power cut). Only when something in the last 24 h slept / restarted the PC."""
+    pw = _l(_d(F.get("post")).get("pw"))
+    rows = [r for r in pw if isinstance(r, list) and len(r) == 2 and isinstance(r[0], (int, float)) and isinstance(r[1], str)
+            and r[1][:1] in PW_WORDS and 0 <= now - r[0] <= 86400]
+    if not any(r[1][:1] in "sxud" for r in rows):
+        return None
+    def one(r):
+        c, rest = r[1][:1], r[1][1:]
+        extra = f" {clean(rest)[:20]}" if c == "u" and rest else (f" (Windows reason {rest})" if c == "s" and rest.isdigit() else "")
+        return f"{PW_WORDS[c]}{extra} {dt.datetime.fromtimestamp(r[0], _et()):%a %-I:%M %p} ET"
+    return _it("info", "pw", "PC power: " + "; ".join(one(r) for r in sorted(rows)[-4:]), now)
+
+
 def items(F: dict) -> list:
     """This run's lines, worst first (the summary line on top)."""
     now = F["now"]
@@ -553,6 +572,9 @@ def items(F: dict) -> list:
             return None
 
     cur = [part("pc", "the PC report", _pc_item, F, now) or _it("warn", "pc", "Claude could not check the PC report this time", now)]
+    pw = part("pc", "the PC power events", _pw_item, F, now)
+    if pw:
+        cur.append(pw)
     T = _d(F.get("truth"))
     for k in TC.ACCTS:
         if k in T and _d(T[k]).get("src") not in ("nt", "life"):   # a balance-only row (NinjaTrader / last live): the Board line says more

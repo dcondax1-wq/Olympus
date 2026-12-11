@@ -238,6 +238,7 @@ def main():
     redteam(post, now, POST)
     keepalive_and_slots()
     landed()
+    power_events()
     n = len(RES)
     print(f"\n{sum(RES)}/{n} passed")
     return 0 if all(RES) else 1
@@ -509,6 +510,28 @@ def landed():
             check("h. not a git clone: raises (collect turns it into an info line + unknown)", False)
         except Exception:  # noqa: BLE001
             check("h. not a git clone: raises (collect turns it into an info line + unknown)", True)
+
+
+def power_events():
+    """12-11: the PC report's "pw" (engine/ops_checks.power_tiny) rides the core post and the watch turns it into one info line."""
+    from tools import pc_report as PR
+    now = 1796960000                                   # Fri Dec 11 2026 05:33 ET
+    pw = [[1796952672, "s12"], [1796893200, "uTrustedInstaller"], [1796803200, "x"]]
+    snap = {"t": now, "hb": {}, "nt_folder": "", "pw": [list(r) for r in pw]}
+    core, exts = PR.split(PR.full(snap))
+    check("i. pc_report: 'pw' is a core key and rides the core post as is", "pw" in PR.CORE_KEYS and core.get("pw") == pw
+          and not any("pw" in e.get("x", {}) for e in exts), core.get("pw"))
+    bad = [[[1796952672, "went to sleep at C:\\Users\\me"]], [["t", "s"]], "slept", [[1.5, "s"]], [[1, "u" + "x" * 30]]]
+    check("i. pc_report: a damaged 'pw' never reaches the post (shape-checked codes only)",
+          all("pw" not in PR.full({**snap, "pw": b}) for b in bad), [PR.full({**snap, "pw": b}).get("pw") for b in bad])
+    it = W._pw_item({"post": {"pw": pw}}, now)
+    check("i. watch: one info line naming the sleep (Windows reason) and the Windows Update restart, oldest first, last 24 h only",
+          it and it["lvl"] == "info" and it["k"] == "pw" and "slept" in it["txt"] and "reason 12" in it["txt"]
+          and "TrustedInstaller" in it["txt"] and it["txt"].index("TrustedInstaller") < it["txt"].index("slept")
+          and "clean shutdown" not in it["txt"], it)
+    check("i. watch: only wakes / boots, or nothing in 24 h, or no pw -> no line",
+          W._pw_item({"post": {"pw": [[now - 60, "w"], [now - 120, "b"]]}}, now) is None
+          and W._pw_item({"post": {"pw": pw}}, now + 3 * 86400) is None and W._pw_item({"post": {}}, now) is None)
 
 
 if __name__ == "__main__":

@@ -546,6 +546,113 @@ def check_power(run=_run, is_windows=None) -> dict:
     return _c("power", "Power / sleep", OK, "never sleeps when plugged in")
 
 
+# 12-11: the PC went quiet at 20:30 ET and missed the 02:00 window; nothing said why. The Windows System log knows (read only):
+# these power events become tiny codes for the PC report ("pw") and one health-screen line.
+PW_EVENTS = {("Microsoft-Windows-Kernel-Power", 42): "s", ("Microsoft-Windows-Kernel-Power", 506): "s",      # sleep / modern standby
+             ("Microsoft-Windows-Kernel-Power", 107): "w", ("Microsoft-Windows-Kernel-Power", 507): "w",     # woke
+             ("Microsoft-Windows-Kernel-Power", 41): "x", ("EventLog", 6008): "x",                            # unclean restart
+             ("User32", 1074): "u", ("EventLog", 6006): "d", ("Microsoft-Windows-Kernel-General", 12): "b"}  # asked / shut down / boot
+PW_WORDS = {"s": "went to sleep", "w": "woke up", "x": "restarted without a clean shutdown (power cut, crash or a held power button)",
+            "u": "was restarted or shut down by", "d": "was shut down", "b": "started up"}
+PW_CODE = re.compile(r"[swxdb]\d{0,3}|u[A-Za-z0-9_.-]{0,20}")
+PW_PATH = os.path.join(LOG_DIR, "power_events.json")      # gitignored (logs/): the 10-minute cache of power_events()
+
+
+def _ts_utc(s) -> int | None:
+    m = re.match(r"(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})(?:\.\d+)?Z?$", str(s or "").strip())
+    return int(dt.datetime.fromisoformat(f"{m.group(1)}T{m.group(2)}+00:00").timestamp()) if m else None
+
+
+def power_events(run=None, is_windows=None, n: int = 8) -> list:
+    """Newest first, at most n: [t, code]. code: s = sleep (+ Windows' reason number, s7), w = woke, x = restarted without a clean
+    shutdown, u<program> = a program asked for a restart / shutdown (uTrustedInstaller = Windows Update; the program's file name
+    only, never a path), d = clean shutdown, b = started. One sleep logs two events (42 + 506), a power cut two (41 + 6008): the
+    same code within 120 s counts once. [] off Windows or when the log cannot be read. Read only (wevtutil qe)."""
+    if not (os.name == "nt" if is_windows is None else is_windows):
+        return []
+    run = run or (lambda args: _run(args, timeout=8))     # never holds the PC report up for long
+    by_prov = {}
+    for (prov, i), _c0 in PW_EVENTS.items():
+        by_prov.setdefault(prov, []).append(i)
+    q = " or ".join(f"(Provider[@Name='{prov}'] and ({' or '.join(f'EventID={i}' for i in sorted(ids))}))"
+                    for prov, ids in sorted(by_prov.items()))     # provider in the query: other providers' 12 / 42 / 107 take no slots
+    code, out = run(["wevtutil", "qe", "System", f"/q:*[System[{q}]]", f"/c:{n * 4}", "/rd:true", "/f:xml"])
+    if code != 0:
+        return []
+    rows = []
+    for ev in re.findall(r"<Event[\s>].*?</Event>", out or "", flags=re.S):
+        prov = re.search(r"<Provider Name=['\"]([^'\"]+)['\"]", ev)
+        eid = re.search(r"<EventID[^>]*>(\d+)</EventID>", ev)
+        tc = re.search(r"<TimeCreated SystemTime=['\"]([^'\"]+)['\"]", ev)
+        c = PW_EVENTS.get((prov.group(1), int(eid.group(1)))) if prov and eid else None
+        t = _ts_utc(tc.group(1)) if tc else None
+        if not c or not t:
+            continue
+        if rows and rows[-1][1][:1] == c and abs(rows[-1][0] - t) <= 120:
+            continue                                      # the twin of the event just kept (42 + 506, 107 + 507, 41 + 6008)
+        if c == "s":
+            r = re.search(r"<Data Name=['\"]Reason['\"]>(\d{1,3})</Data>", ev)
+            c += r.group(1) if r else ""
+        elif c == "u":
+            p = re.search(r"<Data Name=['\"]param1['\"]>([^<]*)</Data>", ev)
+            exe = re.split(r"[\\/]", (p.group(1) if p else "").rsplit(" (", 1)[0].strip())[-1]   # "...\\x.exe (HOST)": file name only
+            c += re.sub(r"(?i)\.exe$", "", re.sub(r"[^A-Za-z0-9_.-]", "", exe))[:20]
+        rows.append([t, c])
+        if len(rows) >= n:
+            break
+    return rows
+
+
+def _power_cached(now, path: str = PW_PATH, run=None, max_age_s: int = 600) -> list:
+    """power_events() through the 10-minute cache (logs/power_events.json). A cache that cannot be written still returns the rows."""
+    c = _read_json(path)
+    if isinstance(c.get("t"), (int, float)) and 0 <= now - c["t"] < max_age_s and isinstance(c.get("ev"), list):
+        ev = c["ev"]
+    else:
+        ev = power_events(run, True)
+        try:
+            _write_json(path, {"t": int(now), "ev": ev})
+        except Exception:  # noqa: BLE001 - a locked file (OneDrive, a second writer): the rows still count
+            pass
+    return [r for r in ev if isinstance(r, list) and len(r) == 2 and isinstance(r[0], int) and isinstance(r[1], str)
+            and PW_CODE.fullmatch(r[1])]
+
+
+def power_tiny(now=None, path: str = PW_PATH, run=None, is_windows=None, max_age_s: int = 600) -> list | None:
+    """The PC report's "pw": <= 4 power events of the last 3 days ([t, code], ~80 B), newest first; sleeps, unclean restarts and a
+    program's restart are kept ahead of wakes / boots / shutdowns (they say WHY). wevtutil runs at most every 10 minutes.
+    None off Windows / nothing to say. Never raises."""
+    try:
+        if not (os.name == "nt" if is_windows is None else is_windows):
+            return None
+        now = time.time() if now is None else now
+        rows = [r for r in _power_cached(now, path, run, max_age_s) if 0 <= now - r[0] <= 3 * 86400]
+        why = [r for r in rows if r[1][:1] in "xus"]
+        pick = why[:4] + [r for r in rows if r[1][:1] not in "xus"][:max(0, 4 - len(why))]
+        return [list(r) for r in sorted(pick, key=lambda r: -r[0])] or None
+    except Exception:  # noqa: BLE001 - a report line, never a reason for the report to fail
+        return None
+
+
+def check_power_events(now, run=None, is_windows=None, path: str = PW_PATH) -> dict:
+    if not (os.name == "nt" if is_windows is None else is_windows):
+        return _c("powerlog", "Sleep / restarts", SKIP, "Windows only")
+    try:
+        ev = _power_cached(now, path, run)               # the same 10-minute cache as the PC report: no extra 8 s wait
+    except Exception:  # noqa: BLE001
+        ev = []
+    if not ev:
+        return _c("powerlog", "Sleep / restarts", SKIP, "the Windows event log could not be read")
+    day = [e for e in ev if 0 <= now - e[0] <= 86400 and e[1][:1] in "sxu"]
+    if not day:
+        return _c("powerlog", "Sleep / restarts", OK, "no sleep, restart or power cut in the last 24 h")
+    words = "; ".join(f"{PW_WORDS[e[1][0]]}{(' ' + e[1][1:]) if e[1][0] == 'u' and e[1][1:] else ''} {_et(e[0]):%a %I:%M %p} ET"
+                      for e in day[:3])
+    return _c("powerlog", "Sleep / restarts", WARN, "the PC " + words,
+              "If you did not do it: Settings > System > Power: screen off and sleep 'Never' when plugged in; keep the charger in; "
+              "pause Windows Update (restarts).")
+
+
 def check_windows_update(now, reg=_reg, key_exists=_reg_key_exists, is_windows=None) -> dict:
     if not (os.name == "nt" if is_windows is None else is_windows):
         return _c("winupdate", "Windows Update", SKIP, "Windows only")
@@ -847,6 +954,7 @@ def run_checks(ctx: dict) -> list:
         pass
     if not ctx.get("light"):
         checks.append(check_power())
+        checks.append(check_power_events(now))
         checks.append(check_windows_update(now))
         checks.append(check_onedrive(folder))
         checks.append(check_cfa(folder))
