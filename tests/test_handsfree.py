@@ -326,6 +326,7 @@ def test_writers_sandbox():
 # Module-level paths in engine/ + server.py that name a TRACKED file: each is READ on the PC; the writer (if any) is a cloud /
 # manual build named here. A new path constant to a tracked file fails c1 until it is a generated file or listed with its reason.
 READ_ONLY = {
+    "research/wave1211/of-edge/entries.json": "the FROZEN LIT / ATLAS backtest entry ledger (pre-registered, sha256-checked by engine/of_edge_night; cloud)",
     "tools/bat/hidden.vbs": "the no-window launcher (engine/task_hide points scheduled tasks at it; never written)",
     "research/planner/lit_r_seed.json": "LIT R seed for the buy gate (research/planner, cloud; engine/buy_gate reads it)",
     "research/setupscore/pool.json": "similar-setup pool (big-setupscore build, cloud; engine/setup_score reads it)",
