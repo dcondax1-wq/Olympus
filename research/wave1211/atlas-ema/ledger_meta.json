@@ -1,0 +1,27 @@
+{
+ "pack": {
+  "overlap_bars": 276,
+  "offset_mean": -0.027,
+  "offset_sd": 0.306,
+  "appended_bars": 1104
+ },
+ "dec9_vix_implied": 21.83,
+ "n": 648,
+ "first": "2021-11-03",
+ "last": "2026-12-09",
+ "entry": {
+  "win": "lon",
+  "trend": "t15_60",
+  "pull": "e50",
+  "sweep": 1,
+  "disp": 0.0,
+  "reg": "nomon"
+ },
+ "exit": {
+  "tgt": "vix",
+  "be": 1.0,
+  "beo": 1.25,
+  "tchk": null,
+  "ride": null
+ }
+}
