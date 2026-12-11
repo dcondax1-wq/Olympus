@@ -1654,6 +1654,11 @@ class AccountB:
             self._drop_unplaced(tb, rr, now)
         else:
             self._unconfirmed(tb, rr)
+        try:                                              # wave1211 shield-shadow: PAPER log of what the ATLAS shield (SW1) would have
+            from . import atlas_shield as _ash            # done; AFTER the order went out, in its own thread, nothing here reads it back
+            _ash.hook(self, k, tb, d, df5)
+        except Exception:  # noqa: BLE001
+            pass
 
     def size(self, trade: dict, state, key=None) -> dict:
         """Micros for one entry (module qty(); engine/rapid.RapidAtlas sizes its own way)."""

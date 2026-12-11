@@ -1036,6 +1036,13 @@ def full(snap: dict) -> dict:
         lt = _ab.lanes_tiny(snap.get("ab_dir"), now=snap.get("t"), root=snap.get("ab_root"))   # day-moneyaudit: every ATLAS lane
         if lt and "cb" in lt:
             ab = {**(ab or {}), "cb": lt.pop("cb")}         # the combo switch's accounts (last 4): core, ~20 bytes
+        try:                                 # wave1211 shield-shadow: ATLAS shield SW1 PAPER shadow (engine/atlas_shield.tiny, <= 60 B:
+            from engine import atlas_shield as _ash          # on, 40-trade line R, n, tagged, would-skip, their $); core with ab
+            sw = _ash.tiny(snap.get("ab_dir"), path=snap.get("ash_log"), now=snap.get("t"))
+            if sw:
+                ab = {**(ab or {}), "sw": sw}
+        except Exception:  # noqa: BLE001
+            pass
         if ab:
             out["ab"] = ab
         if lt and lt.get("ln"):

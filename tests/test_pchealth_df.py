@@ -7,6 +7,8 @@
   c. df failed + 247 of 250: red, the error in plain words, "nothing to do: the budget resets by itself"
   d. ab: no open trade, today's skips + the last reason, the combo accounts as last 4: green
   e. ab: a trade of an EARLIER day still open, or STARTUP DISARMED: red with the plain fix
+  f. ab.sw (wave1211 shield-shadow, engine/atlas_shield.tiny): one plain line "Shield (paper shadow): ON, last 40 ATLAS trades -2.31R;
+     5 signal(s) tagged, 2 it would have skipped (saving $640 so far)"; warming up under 40; never changes the check's colour
 """
 from __future__ import annotations
 
@@ -25,6 +27,8 @@ const pick = (L) => Object.fromEntries(P.checks(L, { now }).checks.filter((c) =>
 console.log(JSON.stringify({
   none: pick(base),
   ok: pick({ ...base, df: { p: [now - 200, 1, 3], s: now - 4000, nu: [180, now + 7200] }, ab: { o: null, hn: 1, h: [[now - 3600, 'sr_nyreclaim', 'size 0 (soft daily loss)']], cb: ['7316', '7361'] } }),
+  sw: pick({ ...base, ab: { o: null, hn: 0, h: [], sw: { on: 1, l: -2.31, n: 40, t: 5, w: 2, u: -640 } } }),
+  swarm: pick({ ...base, ab: { o: null, hn: 0, h: [], sw: { on: 0, l: 1.2, n: 12, t: 1, w: 0, u: 0 } } }),
   bad: pick({ ...base, df: { p: [now - 200, 0, 0], e: [now - 500, 'ntfy.sh rate limit'], nu: [247, now + 3600] }, ab: { o: 1795164300, hn: 3, h: [[now - 600, '', 'STARTUP DISARMED until reconciled: x']], cb: [] } }),
 }));
 """
@@ -53,6 +57,13 @@ def main():
           and "No open trade" in k["atlasrec"]["say"] and "size 0" in k["atlasrec"]["say"] and "…7316, …7361" in k["atlasrec"]["say"], k["atlasrec"])
     check("e. a trade of 2026-11-20 still open + STARTUP DISARMED: red, plain fix, combo off", b["atlasrec"]["state"] == "red"
           and "2026-11-20 is still marked OPEN" in b["atlasrec"]["say"] and "combo: off" in b["atlasrec"]["say"] and "Nothing to type" in (b["atlasrec"]["fix"] or ""), b["atlasrec"])
+    w, wa = o["sw"]["atlasrec"], o["swarm"]["atlasrec"]
+    check("f. shield shadow ON: 'Shield (paper shadow): ON, last 40 ATLAS trades -2.31R; 5 signal(s) tagged, 2 it would have skipped "
+          "(saving $640 so far)', still green", w["state"] == "green" and "Shield (paper shadow): ON, last 40 ATLAS trades -2.31R; 5 signal(s) "
+          "tagged, 2 it would have skipped (saving $640 so far)." in w["say"], w)
+    check("f. shield warming: 'off, last 12 ATLAS trades +1.20R (warming up, 40 needed)'; no sw = no shield words",
+          "off, last 12 ATLAS trades +1.20R (warming up, 40 needed); 1 signal(s) tagged, 0 it would have skipped." in wa["say"]
+          and "Shield" not in k["atlasrec"]["say"], wa)
     print(f"{sum(RES)}/{len(RES)} passed")
     return 0 if all(RES) else 1
 
