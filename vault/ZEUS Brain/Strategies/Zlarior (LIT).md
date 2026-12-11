@@ -82,6 +82,27 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-11 WAVE 1211 reentry, one second chance after a stop from the bot's ...
+> 2026-12-11 WAVE 1211 reentry, one second chance after a stop from the bot's own entry logic (`research/wave1211/reentry/`, DESIGN 9cb24b74, 9 variants: LIT strict/loose, EMA/MACD/NY strict/loose, ATLAS stack, Holm): 0 pass (Holm 1.0). Best EMA strict 12m +$31/mo, 2021-25 -$315/mo (PF 0.28); LIT strict 2021-25 15 of 15 lost; MACD/NY re-trigger after only 7-9% of stops. Blind re-entry was already rejected 10-31.
+
+> [!failure]- 2026-12-11 WAVE 1211 lit-autopsy, every LIT trade Dec 2025-Dec 3 2026
+> 2026-12-11 WAVE 1211 lit-autopsy, every LIT trade Dec 2025-Dec 3 2026 (142, +$40,815, PF 3.36) + 511 on 5m 2021-25, shared feature ledger (`research/wave1211/lit-autopsy/`, DESIGN 182ac8a5): losers look like winners at entry on every tag (Fisher p 0.14-1.0); 14 skip rules (1h/1d trend, EMA stack, MACD 15m, EMA50/200, levels/room, late entry, chop, news, stop/ATR) all cut more winner $ than loser $ (Jan-Jun -$163..-$4,551/mo; best in-sample S2c +$237/mo loses $2,523/mo out of sample). Leak is after entry (43 trades +1R then BE ~$0), but BE timing is already rejected (12-08). 0 pass.
+
+> [!failure]- 2026-12-11 WAVE 1211 filters-trend
+> 2026-12-11 WAVE 1211 filters-trend (`research/wave1211/filters-trend/`, DESIGN 949fc409, 12 EMA/MACD/ADX rules x LIT/ATLAS, Holm 24): 0 pass. LIT's 2026 money is counter-trend sweeps (every trend filter cuts Jan-Jun $9-31k). ATLAS F09 skip 5m ADX14<20: Jul-Dec $20.4k -> $24.6k, 2021-25 -$77.3k -> -$0.3k (backtest cost), but Jan-Jun $47.0k -> $27.6k = fails the pick.
+
+> [!failure]- 2026-12-11 WAVE 1211 filters-levels
+> 2026-12-11 WAVE 1211 filters-levels (`research/wave1211/filters-levels/`, DESIGN 192f3eff, 23 S/R rules, Holm 23): 0 pass. LIT V06 (prior-day value-area edge within 1R ahead) Jul-Oct gain = 1 replaced trade; ATLAS V09 (don't fade an accepted break-and-retest of PDH/PDL/PWH/PWL/ONH/ONL) 2021-25 +$21,281, Jul-Dec +$312, Jan-Jun -$1,269 (fails pick); next-liquidity targets cut the 5-8R days.
+
+> [!failure]- 2026-12-11 WAVE 1211 exits
+> 2026-12-11 WAVE 1211 exits (`research/wave1211/exits/`, DESIGN aec6d7e2, 8 target-relative profit locks TL50_25..TL90_50 on LIT + ATLAS, Holm 8): 0 pass (LIT best -$80/mo, ATLAS best -$142/mo on Jan-Jun). MFE/MAE ledger for 641 LIT + 1,427 ATLAS trades.
+
+> [!failure]- 2026-12-11 WAVE 1211 ml-meta
+> 2026-12-11 WAVE 1211 ml-meta (`research/wave1211/ml-meta/`, DESIGN 9c2415aa, logistic + boosting, purged monthly walk-forward, 6 variants): no model picks losers out of sample (LIT AUC 0.50-0.51; ATLAS 0.60 = only which member fired). Win % works against $ (ATLAS with the 1h trend wins 55% vs 49% but pays $195 vs $266 a trade).
+
+> [!failure]- 2026-12-11 WAVE 1211 freq-c more trades from what we have ...
+> 2026-12-11 WAVE 1211 freq-c more trades from what we have (`research/wave1211/freq-c/`, DESIGN a17e30f0): LIT all hours (+286 trades -$13.2k), LIT more levels (~0 added), ATLAS any time (+1,425 trades -$20.6k), +BLITZ (+$2.40/trade, p 0.18), everything all hours (-$22.5k Jan-Jun): 0 of 6. Today's LIT+ATLAS stack on one 25K already passes in median 5 / 10.5 / 5 trading days in 2026 (fails 70% in a 2021-25 market).
+
 > [!failure]- 2026-12-10 AEGIS news-day rules, CPI / NFP / FOMC only, per ATLAS member + LIT ...
 > 2026-12-10 AEGIS news-day rules, CPI / NFP / FOMC only, per ATLAS member + LIT (`research/aegis/regime/RESULTS2.md`, pre-registered PREREG2.md a1591b802, data to 2026-12-03, calendar events.csv: CPI/NFP only from Sep 2023): A no entries on the day: ATLAS Jan-Jun / Jul-Dec / 2021-25 -$4,714 / -$441 / +$19,925, 25K 2-wk pass 57 -> 50%; LIT -$6,788 / +$572 / +$1,835, 1.9 trades/wk Jul-Dec; B no entries release -30/+30 min: fires 0 ATLAS / 1 LIT trades in 2026. NO (= the 12-02 V1-V6 answer; 2026 news-day trades made money). Lead only: ATLAS EMA news days -$18,442 in 2021-25 (58 trades, 2 winners) but +$1,294 in 2026 (Holm 0.046, fails both 2026 halves).
 

@@ -71,8 +71,20 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-179 entries from docs/TESTED_AND_REJECTED.md, newest first.
+191 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-11 WAVE 1211 reentry, one second chance after a stop from the bot's ...** · [[Zlarior (LIT)]], [[ATLAS]]
+- **2026-12-11 WAVE 1211 atlas-shield** · [[ATLAS]]
+- **2026-12-11 WAVE 1211 lit-autopsy, every LIT trade Dec 2025-Dec 3 2026** · [[Zlarior (LIT)]]
+- **2026-12-11 WAVE 1211 atlas-ema / atlas-macd / atlas-ny member autopsies ...** · [[ATLAS]]
+- **2026-12-11 WAVE 1211 filters-trend** · [[Zlarior (LIT)]], [[ATLAS]]
+- **2026-12-11 WAVE 1211 filters-levels** · [[Zlarior (LIT)]], [[ATLAS]]
+- **2026-12-11 WAVE 1211 exits** · [[Zlarior (LIT)]], [[ATLAS]]
+- **2026-12-11 WAVE 1211 ml-meta** · [[Zlarior (LIT)]], [[ATLAS]]
+- **2026-12-11 WAVE 1211 freq-a any-hour families**
+- **2026-12-11 WAVE 1211 freq-b EMA / MACD / S-R at any hour ...**
+- **2026-12-11 WAVE 1211 freq-c more trades from what we have ...** · [[Zlarior (LIT)]], [[ATLAS]], [[BLITZ (paper)]]
+- **2026-12-11 WAVE 1211 eval-speed** · [[50K combo]]
 - **2026-12-10 AEGIS ATLAS small-stop rule, SKIP or HALF size when the stop is ...** · [[ATLAS]]
 - **2026-12-10 AEGIS news-day rules, CPI / NFP / FOMC only, per ATLAS member + LIT ...** · [[Zlarior (LIT)]], [[ATLAS]]
 - **2026-12-10 AEGIS ATLAS no entries 09:30-09:35 ET** · [[ATLAS]]

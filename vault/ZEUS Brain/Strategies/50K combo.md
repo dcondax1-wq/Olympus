@@ -18,6 +18,9 @@ _No period table published for this one yet; see the write-ups._
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-11 WAVE 1211 eval-speed
+> 2026-12-11 WAVE 1211 eval-speed (`research/wave1211/eval-speed/`, DESIGN 38a585d0, 11 plans x 9 combos, Bonferroni 90): keep two_week room_f 0.4; bigger / fixed / sprint / fail-fast sizing add 15-25 pts of fails and lose in 2021-25. Only E7 (LIT 50K anti-martingale 30% room, x2 after a win capped 80%) survives 2026 (10-day pass 36->49%) but 2021-25 30-day fails 2->8%: owner yes/no, not adopted.
+
 > [!failure]- BLITZ v2 rebuild
 > 8 structural versions (noise-area band/VWAP exit, no time exit, cost gate stop >= 0.25% of price, opening-drive checks, limit at the band, first break only, 2 combos) vs today $912 / $688 / $89 a month (H1 / Jul-Nov / 2021-25). Best = V1 noise-area exit: 2021-25 PF 1.34, $352/mo, every year +, walk-forward 14/19, but 2026 $671 / $231 and on the shared 50K with LIT + ATLAS the 2026 pass falls 95 -> 87 / 88 -> 82. BLITZ today on the shared 50K: Jul-Nov pass 88.2 -> 82.5. Correlation ~0 does not help. 25K at $400: fail 43-76%; Rapid pass 0-28%. Verdict: retire BLITZ as a pillar; V1 is the only base worth reviving.
 > Write-ups: [[blitz-v2-2026-11-26|BLITZ v2]]

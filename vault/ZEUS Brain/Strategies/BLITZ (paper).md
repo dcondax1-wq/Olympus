@@ -61,6 +61,9 @@ _No trades in the published trade list._
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-11 WAVE 1211 freq-c more trades from what we have ...
+> 2026-12-11 WAVE 1211 freq-c more trades from what we have (`research/wave1211/freq-c/`, DESIGN a17e30f0): LIT all hours (+286 trades -$13.2k), LIT more levels (~0 added), ATLAS any time (+1,425 trades -$20.6k), +BLITZ (+$2.40/trade, p 0.18), everything all hours (-$22.5k Jan-Jun): 0 of 6. Today's LIT+ATLAS stack on one 25K already passes in median 5 / 10.5 / 5 trading days in 2026 (fails 70% in a 2021-25 market).
+
 > [!failure]- BLITZ more tests
 > 12 single changes (max 3 a day, 2-loss pause, no entry after 14:30, morning only, afternoon only, daily-trend aligned, prior VIX >= 18, stop > 0.40% skipped, stop 1.0 / 2.0 ATR, 2R target, 60-minute hold) + a combination; pick Jan-Jun 2026, check Jul-Nov + 2021-25, costs in, Holm over 13. 0 of 12 beat today on Jan-Jun ($912 / month); best 2021-25 = 60-minute hold PF 1.10 $160 and afternoon only PF 1.16 $150 (today $89) but both give up Jan-Jun; all Holm p = 1.0; reverse pick on 2021-24 (hold 60 + wider stop) also fails 2025 / Jan-Jun. Verdict: nothing makes 2021-25 hold up; BLITZ stays paper.
 > Write-ups: [[blitz-more-2026-11-27|BLITZ more tests]]

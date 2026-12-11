@@ -64,6 +64,30 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-11 WAVE 1211 reentry, one second chance after a stop from the bot's ...
+> 2026-12-11 WAVE 1211 reentry, one second chance after a stop from the bot's own entry logic (`research/wave1211/reentry/`, DESIGN 9cb24b74, 9 variants: LIT strict/loose, EMA/MACD/NY strict/loose, ATLAS stack, Holm): 0 pass (Holm 1.0). Best EMA strict 12m +$31/mo, 2021-25 -$315/mo (PF 0.28); LIT strict 2021-25 15 of 15 lost; MACD/NY re-trigger after only 7-9% of stops. Blind re-entry was already rejected 10-31.
+
+> [!failure]- 2026-12-11 WAVE 1211 atlas-shield
+> 2026-12-11 WAVE 1211 atlas-shield (`research/wave1211/atlas-shield/`, DESIGN 9f4f33d1): ALWAYS-ON shield (ADX chop + V09 + EMA 03h) rejected: fleet -$490/mo in good markets for +$664/mo in stress (~$180 after hindsight discount; H2 placebo Holm 0.069). SWITCH SW1 (shield on while ATLAS's last 40 trades < -1.58R, off at >= 0R) passed its 6 pre-registered gates: 2026 cost $0, stress fleet $775 -> $1,114/mo (planning ~+$90/mo): PAPER SHADOW only (lane shield-shadow), live = owner yes after 2 weeks.
+
+> [!failure]- 2026-12-11 WAVE 1211 atlas-ema / atlas-macd / atlas-ny member autopsies ...
+> 2026-12-11 WAVE 1211 atlas-ema / atlas-macd / atlas-ny member autopsies (`research/wave1211/atlas-*/`, pre-registered): EMA 10 skips 0 eligible (every one removes 5-8R targets; K5 noise-stop = the rejected small-stop rule); MACD 36 skips (14 features x terciles + 8 causes) 0 pass, the divergence IS the edge (without it PF 0.75/1.21/0.78), nearest ADX<18 skip H1 -$6,598 / H2 +$2,001 / 2021-25 +$20,505; NY reclaim 12 skips 0 pass (nearest no entries from 11:00: 2021-25 -$11.5k -> +$445, Jul-Dec -$351). Watch: NY reclaim Jul-Dec PF < 1.2 by Dec 31 -> owner yes/no to drop it; EMA 03h-only (post-hoc) paper tag.
+
+> [!failure]- 2026-12-11 WAVE 1211 filters-trend
+> 2026-12-11 WAVE 1211 filters-trend (`research/wave1211/filters-trend/`, DESIGN 949fc409, 12 EMA/MACD/ADX rules x LIT/ATLAS, Holm 24): 0 pass. LIT's 2026 money is counter-trend sweeps (every trend filter cuts Jan-Jun $9-31k). ATLAS F09 skip 5m ADX14<20: Jul-Dec $20.4k -> $24.6k, 2021-25 -$77.3k -> -$0.3k (backtest cost), but Jan-Jun $47.0k -> $27.6k = fails the pick.
+
+> [!failure]- 2026-12-11 WAVE 1211 filters-levels
+> 2026-12-11 WAVE 1211 filters-levels (`research/wave1211/filters-levels/`, DESIGN 192f3eff, 23 S/R rules, Holm 23): 0 pass. LIT V06 (prior-day value-area edge within 1R ahead) Jul-Oct gain = 1 replaced trade; ATLAS V09 (don't fade an accepted break-and-retest of PDH/PDL/PWH/PWL/ONH/ONL) 2021-25 +$21,281, Jul-Dec +$312, Jan-Jun -$1,269 (fails pick); next-liquidity targets cut the 5-8R days.
+
+> [!failure]- 2026-12-11 WAVE 1211 exits
+> 2026-12-11 WAVE 1211 exits (`research/wave1211/exits/`, DESIGN aec6d7e2, 8 target-relative profit locks TL50_25..TL90_50 on LIT + ATLAS, Holm 8): 0 pass (LIT best -$80/mo, ATLAS best -$142/mo on Jan-Jun). MFE/MAE ledger for 641 LIT + 1,427 ATLAS trades.
+
+> [!failure]- 2026-12-11 WAVE 1211 ml-meta
+> 2026-12-11 WAVE 1211 ml-meta (`research/wave1211/ml-meta/`, DESIGN 9c2415aa, logistic + boosting, purged monthly walk-forward, 6 variants): no model picks losers out of sample (LIT AUC 0.50-0.51; ATLAS 0.60 = only which member fired). Win % works against $ (ATLAS with the 1h trend wins 55% vs 49% but pays $195 vs $266 a trade).
+
+> [!failure]- 2026-12-11 WAVE 1211 freq-c more trades from what we have ...
+> 2026-12-11 WAVE 1211 freq-c more trades from what we have (`research/wave1211/freq-c/`, DESIGN a17e30f0): LIT all hours (+286 trades -$13.2k), LIT more levels (~0 added), ATLAS any time (+1,425 trades -$20.6k), +BLITZ (+$2.40/trade, p 0.18), everything all hours (-$22.5k Jan-Jun): 0 of 6. Today's LIT+ATLAS stack on one 25K already passes in median 5 / 10.5 / 5 trading days in 2026 (fails 70% in a 2021-25 market).
+
 > [!failure]- 2026-12-10 AEGIS ATLAS small-stop rule, SKIP or HALF size when the stop is ...
 > 2026-12-10 AEGIS ATLAS small-stop rule, SKIP or HALF size when the stop is under 15 / 20 / 25 / 30 pts, one X for all members (`research/aegis/regime/RESULTS4.md`, pre-registered PREREG4.md c2c3ac5d8, $500 a trade, honest measured costs: entry +4.9 ticks, exits +1; data to 2026-12-03): no variant beats today on Jan-Jun 2026 (best HALF < 15: -$3,239; SKIP < 30: -$16,642), because 2026's small-stop trades were winners (+$6,310 on 7 trades under 15 pts Jan-Jun) while 2021-25's lost (-$11,453 on 197; -$28,392 on 658 under 30 pts). Every variant helps 2021-25 (+$6.0k to +$28.4k) and costs 2026 (also the 50K 2-week pass, 57.8% -> 35-48% Jan-Jun); Holm 1.0. REJECT. Same regime split as the 12-08 ...
 
