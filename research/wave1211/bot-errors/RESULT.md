@@ -52,5 +52,17 @@ Twin trades with no live row (19). Nov 1 - Dec 1 causes are research/missed-audi
 Net Nov 1 - Dec 3: execution +$29 vs twin; misses -$659 left on the table / +$1,447 dodged by luck; 0 unfixed causes.
 Not measurable from the cloud: Rapid LIT lane on Dec 2 05:34 / Dec 3 04:29 (no row, PC day folders end Nov 26 here).
 
+## Extra (lead): PC status posts stopped 20:30 ET Dec 10, read-only look
+- No code path found that silences BOTH posters at once. Two independent senders: the Windows task OlympusPCReport (every 15 min)
+  and the bot server's report keeper (engine/report_keeper.py: runs pc_report itself when last.json is > 20 min old, child timeout
+  300 s, loop catches every exception). A hung run holds data/pc_report/run.lock at most LOCK_STALE_S = 600 s, then the next run
+  takes it over. A hung task run (IgnoreNew) would still be backed up by the keeper while the server lives.
+- So "both silent" = the server AND the task stopped together: PC asleep / off / offline. Precedent: owner 2026-10-20, "the Surface
+  slept at 20:46 ET" (engine/push.py). engine/keepawake.py holds ES_SYSTEM_REQUIRED only (display may turn off, by design): on a
+  Modern Standby laptop (Surface) Windows can still go to standby when the screen turns off; not provable from the cloud.
+- The cloud's "PC offline" push only runs 01:30-16:00 ET (PC_OFFLINE_WINDOW), so an evening silence alerts nobody before 01:30.
+- No fix shipped (no test possible from here). Check on the PC: Event Viewer > System, Kernel-Power 42 / 506 near 20:30 ET Dec 10,
+  or `powercfg /sleepstudy`. If it was standby: `python -X utf8 tools/pc_always_on.py --check`.
+
 ## Known reds
 (filled after the helper reports)
