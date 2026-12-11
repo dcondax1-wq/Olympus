@@ -1,0 +1,8 @@
+{"lane": "eval-speed", "verdict": "PARTIAL",
+ "headline": "7-10 day pass is 64%/32% (Jan-Jun/Jul-Oct) only with LIT+ATLAS on one 50K at today's size; bigger eval sizing buys speed with 15-25 pt more fails and loses 2021-25; 0/9 pre-registered candidates pass; only LIT-50K anti-martingale (E7) survives: +11-13 pts 10-day pass, +$12-20/mo",
+ "usd_month": {"STACK-50K_E0": [711, 572, -36], "LIT-50K_E0": [337, 241, -23], "LIT-50K_E7": [349, 262, -25], "STACK-R25_E0": [2684, 1101, -61]},
+ "trades_week": {"LIT": [3.12, 2.56, 2.36], "ATLAS": [4.38, 3.27, 5.2], "STACK": [7.5, 5.83, 7.57]},
+ "pf": {"LIT": [2.72, 2.49, 1.01], "ATLAS": [2.83, 3.14, 1.17], "STACK": [2.79, 2.79, 1.12]},
+ "oos_ok": "E7 on LIT-50K: yes on Jul-Oct (p<0.0001 Bonferroni 90); 2021-25 30-day fails 2->8%; every other plan: no",
+ "proposal": "Keep today's eval sizing (two_week room_f 0.4). Optional owner yes/no: LIT 50K eval anti-martingale (30% of room, x2 after a winning trade capped at 80%, back to 30% after a loser). Speed comes from putting LIT+ATLAS on one 50K, not from more risk.",
+ "needs_owner": "yes/no on E7 anti-martingale for Zlarior's 50K eval (paper-proven only in 2026; 2021-25 fails 2->8%)"}
