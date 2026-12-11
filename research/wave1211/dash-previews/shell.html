@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0e">
+<title>Olympus previews</title>
+<style>
+:root{--bg:#0b0c0e;--ink:#eef0f3;--mute:#8c9199;--line:#22252a;--gold:#f1c14b}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.top{position:sticky;top:0;z-index:5;background:rgba(11,12,14,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:12px 16px 10px}
+.brand{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;letter-spacing:.22em;color:var(--mute);font-weight:600}
+.brand b{color:var(--gold);font-weight:600}
+h1.tt{margin:6px 0 0;font-size:30px;font-weight:300;letter-spacing:-.02em}
+.row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:10px;padding-bottom:2px}
+.row::-webkit-scrollbar{display:none}
+.chip{flex:none;min-width:40px;height:36px;padding:0 13px;border-radius:18px;border:1px solid #2c2f34;font-size:14px;color:#c3c7cd;display:flex;align-items:center;justify-content:center}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#141414;font-weight:600}
+.sub[hidden]{display:none}
+.sub .chip{height:34px}
+.sub .chip.on{background:#eef0f3;border-color:#eef0f3;color:#141414}
+main{padding:8px 0 120px}
+.list{display:flex;flex-direction:column;align-items:center;gap:30px}
+.it{width:min(390px,100vw)}
+.lab{display:flex;gap:14px;align-items:flex-start;padding:16px 16px 12px}
+.num{font-size:56px;font-weight:200;line-height:.9;color:var(--gold);letter-spacing:-.04em;min-width:44px}
+.lab h2{margin:0;font-size:19px;font-weight:500}
+.lab p{margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--mute)}
+.tag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:10px;background:#1d2b21;color:#77db89;font-size:12px;font-weight:600;vertical-align:2px}
+.frame{width:390px;height:844px;border-radius:30px;overflow:hidden;border:1px solid #26292e;box-shadow:0 30px 60px rgba(0,0,0,.5);margin:0 auto;background:#101113}
+.tip{margin:28px 16px 0;padding:16px;border:1px dashed #2c2f34;border-radius:16px;color:var(--mute);font-size:14px;line-height:1.5;text-align:center;max-width:390px}
+.tip b{color:var(--ink)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(14,15,17,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar ul{display:flex;margin:0 auto;padding:0;list-style:none;max-width:520px}
+.tabbar li{flex:1}
+.tabbar button{width:100%;padding:9px 0 10px;display:flex;flex-direction:column;align-items:center;gap:3px;color:#8c9199;font-size:12px}
+.tabbar svg{width:24px;height:24px}
+.tabbar button[aria-current=page]{color:var(--gold)}
+.tabbar .d{width:4px;height:4px;border-radius:50%;background:transparent}
+.tabbar button[aria-current=page] .d{background:var(--gold)}
+@media (min-width:900px){.list{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:40px 32px;padding:0 24px}.top{padding:14px 32px 12px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span>OLYMPUS · <b>PREVIEWS</b></span><span id="count"></span></div>
+  <h1 class="tt" id="tt">Home</h1>
+  <div class="row sub" id="sub" hidden></div>
+  <div class="row" id="jump"></div>
+</header>
+<main><div class="list" id="list"></div>
+<div class="tip" id="tip"></div></main>
+<nav class="tabbar" aria-label="Tabs"><ul>
+ <li><button data-t="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5h13V9"/><path d="M10 19.5v-5h4v5"/></svg><span>Home</span><i class="d"></i></button></li>
+ <li><button data-t="trading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5v3M7 15.5v5"/><rect x="5" y="6.5" width="4" height="9" rx="1"/><path d="M17 3.5v5M17 15.5v5"/><rect x="15" y="8.5" width="4" height="7" rx="1"/></svg><span>Trading</span><i class="d"></i></button></li>
+ <li><button data-t="planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5l2 2 4-4"/></svg><span>Planner</span><i class="d"></i></button></li>
+ <li><button data-t="agency"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="17" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3.5 12.5h17"/></svg><span>Agency</span><i class="d"></i></button></li>
+ <li><button data-t="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/></svg><span>More</span><i class="d"></i></button></li>
+</ul></nav>
+<!--TEMPLATES-->
+<script>
+const BASE=/*BASE_CSS*/;
+const META=/*META*/;
+const TABS={home:"Home",trading:"Trading",planner:"Planner",agency:"Agency",more:"More"};
+const SUBS=[["activity","Activity"],["bots","Bots"],["mffu","MFFU"],["money","Money"],["jarvis","JARVIS"]];
+let tab="home",sub="activity";
+const $=id=>document.getElementById(id);
+function label(m){return m.t==="more"?SUBS.find(s=>s[0]===m.s)[1]:TABS[m.t]}
+function fit(){const w=Math.min(innerWidth,390);document.querySelectorAll(".frame").forEach(f=>{f.style.zoom=w<390?(w/390):""})}
+function render(){
+  $("tt").textContent=TABS[tab];
+  const sb=$("sub");sb.hidden=tab!=="more";
+  sb.innerHTML=SUBS.map(s=>`<button class="chip${s[0]===sub?" on":""}" data-s="${s[0]}">${s[1]}</button>`).join("");
+  const rows=META.map((m,i)=>[m,i]).filter(([m])=>m.t===tab&&(tab!=="more"||m.s===sub));
+  $("jump").innerHTML=rows.map(([m])=>`<button class="chip" data-j="${m.n}">${m.n}</button>`).join("");
+  const L=$("list");L.innerHTML="";
+  rows.forEach(([m,i])=>{
+    const el=document.createElement("section");el.className="it";el.id="d"+m.n;
+    el.innerHTML=`<div class="lab"><div class="num">${m.n}</div><div><h2>${m.name}${m.live?'<span class="tag">LIVE</span>':""}</h2><p>${m.line}</p></div></div><div class="frame"></div>`;
+    const sh=el.querySelector(".frame").attachShadow({mode:"open"});
+    const st=document.createElement("style");st.textContent=BASE;sh.appendChild(st);
+    sh.appendChild(document.getElementById("t"+i).content.cloneNode(true));
+    L.appendChild(el);
+  });
+  const nm=label(rows[0][0]);
+  $("count").textContent=rows.length+" DESIGNS";
+  $("tip").innerHTML=`Reply with the numbers you like, e.g. <b>${tab==="more"?nm+" 2":nm+" 3"}</b>, <b>Planner 7</b>, <b>Bots 4</b>.`;
+  document.querySelectorAll(".tabbar button").forEach(b=>{if(b.dataset.t===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  fit();scrollTo(0,0);
+}
+document.querySelector(".tabbar").addEventListener("click",e=>{const b=e.target.closest("button");if(b){tab=b.dataset.t;render()}});
+$("sub").addEventListener("click",e=>{const b=e.target.closest("button");if(b){sub=b.dataset.s;render()}});
+$("jump").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const t=$("d"+b.dataset.j);
+  const y=t.getBoundingClientRect().top+scrollY-document.querySelector(".top").offsetHeight;scrollTo({top:y,behavior:"smooth"})});
+addEventListener("resize",fit);
+render();
+</script>
+</body>
+</html>
