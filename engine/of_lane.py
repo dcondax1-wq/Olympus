@@ -391,7 +391,7 @@ def entry_guards(S, cfg, ad, row, now, est, killed, news_events=None, skip_late:
         why.append(f"after the entry cut {cut // 60:02d}:{cut % 60:02d} ET" + (" (CME early close)" if cut < FLAT_MOD else ""))
     late = now - (int(row["t_sig"]) + 300)
     if late > (HD_LATE_S if rule else MAX_LATE_S) and not skip_late:
-        why.append(f"decision {late:.0f} s after the signal bar closed (max {MAX_LATE_S} s): not chased")
+        why.append(f"decision {late:.0f} s after the signal bar closed (max {HD_LATE_S if rule else MAX_LATE_S} s): not chased")
     nm = cfg.get("news_min")
     if nm:
         hit = guards.news_hit(int(now), int(nm), events=news_events)
