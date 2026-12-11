@@ -164,7 +164,7 @@ def main():
         check("a. the same block in a temp-folder harness is honoured (the rehearsals)", PE.harness_ok(bot))
     src = open(os.path.join(ROOT, "engine", "live.py"), encoding="utf-8").read()
     check("a. live.py: the hook runs only when a lane exists or the switch file exists (real bot) / the harness block (others)",
-          'if getattr(self, "poseidon", None) or self._poseidon_switch():' in src
+          'if getattr(self, "poseidon", None) or _poseidon_switch(self):' in src
           and 'os.path.exists(os.path.join(DATA_DIR, "poseidon_eval.json"))' in src)
     # ---- b. one fresh HC signal -> one bracket
     with tempfile.TemporaryDirectory() as td:

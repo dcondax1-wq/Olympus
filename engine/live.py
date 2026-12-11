@@ -354,6 +354,16 @@ def blitz_lanes_of(bot) -> list:
     return [x for x in (getattr(bot, "acct_c", None),) if x is not None] + rapid_blitzes_of(bot)
 
 
+def _poseidon_switch(bot) -> bool:
+    """w1211 of-live: the owner's POSEIDON switch file exists (the real bot), or the harness block (others). Cheap. Never raises."""
+    try:
+        if getattr(bot, "state_path", None) == STATE_PATH:
+            return os.path.exists(os.path.join(DATA_DIR, "poseidon_eval.json"))
+        return isinstance((getattr(bot, "cfg", None) or {}).get("poseidon"), dict)
+    except Exception:
+        return False
+
+
 class LiveBot:
     """Same Engine as the backtester, re-run on a rolling window every poll; decisions are a pure function of the bars.
 
@@ -3289,18 +3299,15 @@ class LiveBot:
                 ar.tick(df5, df1, sym, now)
             except Exception as e:
                 self._note_error(f"Rapid EOD ATLAS failed: {e.__class__.__name__}: {e}")
-        if getattr(self, "poseidon", None) or self._poseidon_switch():   # w1211: POSEIDON (engine/poseidon_eval.py), OFF = skipped
-            from . import poseidon_eval as _pe
-            _pe.sync_and_tick(self, sym, now)
+        try:                                                     # w1211: POSEIDON (engine/poseidon_eval.py), OFF = skipped; never
+            if getattr(self, "poseidon", None) or _poseidon_switch(self):   # breaks this poll (botland: a module function, so a
+                from . import poseidon_eval as _pe                  # bot-like object borrowing this method needs nothing new)
+                _pe.sync_and_tick(self, sym, now)
+        except Exception as e:
+            self._note_error(f"POSEIDON failed: {e.__class__.__name__}: {e}")
 
     def _poseidon_switch(self) -> bool:
-        """w1211 of-live: the owner's POSEIDON switch file exists and says on (real bot), or the harness block (others). Cheap."""
-        try:
-            if self.state_path == STATE_PATH:
-                return os.path.exists(os.path.join(DATA_DIR, "poseidon_eval.json"))
-            return isinstance((self.cfg or {}).get("poseidon"), dict)
-        except Exception:
-            return False
+        return _poseidon_switch(self)
 
     # ------------------------------------------------------------------ account C (engine/account_c.py, off by default)
     def _account_c_block(self):
