@@ -335,6 +335,54 @@ def case_e():
         check("e3 no account list at all (chart mode / old LE_BarFeed): never blocks (unknown is not 'missing')", rr["ok"], rr)
         ad.send({"sym": "NQ", "side": "exit", "reason": "TEST", "entry_t": T(r)})
         r.close()
+        # wave1211 bot-errors: a slot NinjaTrader has NEVER listed (the never-bought Rapid #3): refused after 24 h, kept across a restart
+        r = Rig(account="MFFUEVTEST3")
+        allow = os.path.join(r.tmp, "allow.json")
+        extra = {"confirm": N.LIVE_PHRASE, "nt_allow_path": allow}
+        with open(allow, "w", encoding="utf-8") as fh:
+            json.dump({"accounts": ["MFFUEVTEST3"]}, fh)
+        feed = os.path.join(r.folder, "le_feed")
+        os.makedirs(feed, exist_ok=True)
+        rows(["Sim101"])
+        ad = r.make(extra)
+        rr = buy(ad, r)
+        check("e4 only Sim accounts listed: proves nothing, the entry goes, no clock started", rr["ok"] and not ad.unlisted_since, rr)
+        ad.send({"sym": "NQ", "side": "exit", "reason": "TEST", "entry_t": T(r)})
+        r.now[0] += 600
+        rows(["Sim101", "MFFUEVOTHER2", "MFFUEVOTHER4"])
+        rr = buy(ad, r)
+        check("e5 never listed, first look: still sent (a Rapid bought today trades), the clock starts", rr["ok"] and ad.unlisted_since, rr)
+        ad.send({"sym": "NQ", "side": "exit", "reason": "TEST", "entry_t": T(r)})
+        r.now[0] += 25 * 3600
+        rows(["Sim101", "MFFUEVOTHER2", "MFFUEVOTHER4"])
+        ad = r.make(extra)                      # across a restart (unlisted_since is in the state file)
+        n_orders = len(r.fake.orders)
+        rr = buy(ad, r, et=T(r))
+        check("e6 never listed for 25 h while 2 other real accounts are: refused, nothing sent, no account id in the text",
+              rr["ok"] is False and "never listed" in str(rr.get("error")) and len(r.fake.orders) == n_orders
+              and "MFFUEVTEST3" not in str(rr.get("error")), rr)
+        rows(["Sim101", "MFFUEVTEST3"])
+        rr = buy(ad, r, et=T(r) + 60)
+        check("e7 NinjaTrader lists it at last: the entry goes and the clock clears", rr["ok"] and not ad.unlisted_since, rr)
+        ad.send({"sym": "NQ", "side": "exit", "reason": "TEST", "entry_t": T(r)})
+        r.close()
+        r = Rig(account="MFFUEVTEST5")
+        allow = os.path.join(r.tmp, "allow.json")
+        extra = {"confirm": N.LIVE_PHRASE, "nt_allow_path": allow}
+        with open(allow, "w", encoding="utf-8") as fh:
+            json.dump({"accounts": ["MFFUEVTEST5"]}, fh)
+        feed = os.path.join(r.folder, "le_feed")
+        os.makedirs(feed, exist_ok=True)
+        rows(["MFFUEVOTHER2"])
+        ad = r.make({**extra, "nt_unlisted_block_h": 0})
+        buy(ad, r)
+        ad.send({"sym": "NQ", "side": "exit", "reason": "TEST", "entry_t": T(r)})
+        r.now[0] += 48 * 3600
+        rows(["MFFUEVOTHER2"])
+        rr = buy(ad, r, et=T(r))
+        check("e8 nt_unlisted_block_h 0 = off: the old behaviour (never refused for never-listed)", rr["ok"], rr)
+        ad.send({"sym": "NQ", "side": "exit", "reason": "TEST", "entry_t": T(r)})
+        r.close()
     finally:
         os.environ.pop(N.LIVE_ENV, None)
 
@@ -402,8 +450,12 @@ def case_h():
     r.fake.running = False
     rr = buy(ad2, r, et=t + 600)
     r.fake.running = True
+    rr_wait = buy(ad2, r, et=t + 600)            # find-bot 2026-12-02: a withdrawn entry may still run -> no 2nd entry for 45 s
+    r.now[0] += ad2.pending_timeout + 5
+    r.step(ad2)
     rr2 = buy(ad2, r, et=t + 600)
-    check("h3 an entry withdrawn unprocessed (NinjaTrader frozen) can be sent again for the same signal", rr["ok"] is False and rr2["ok"],
+    check("h3 an entry withdrawn unprocessed (NinjaTrader frozen) can be sent again for the same signal once its 45 s double-size "
+          "guard has passed", rr["ok"] is False and rr_wait["ok"] is False and rr2["ok"],
           (rr.get("error"), rr2))
     ad2.send({"sym": "NQ", "side": "exit", "reason": "TEST", "entry_t": t + 600})
     r.close()
