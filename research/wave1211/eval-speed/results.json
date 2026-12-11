@@ -1,0 +1,7520 @@
+{
+ "n": 2000,
+ "alpha": 0.0005555555555555556,
+ "combos": {
+  "LIT-50K": {
+   "stream": {
+    "2026H1": {
+     "trades": 80,
+     "trades_week": 3.12,
+     "win_pct": 22.5,
+     "pf": 2.72,
+     "net_1mnq": 4754,
+     "usd_month_1mnq": 780,
+     "max_dd_1mnq": 781,
+     "net_base": 35100,
+     "usd_month_base": 5759
+    },
+    "2026H2": {
+     "trades": 40,
+     "trades_week": 2.56,
+     "win_pct": 35.0,
+     "pf": 2.49,
+     "net_1mnq": 2838,
+     "usd_month_1mnq": 764,
+     "max_dd_1mnq": 537,
+     "net_base": 9601,
+     "usd_month_base": 2585
+    },
+    "2021-25": {
+     "trades": 511,
+     "trades_week": 2.36,
+     "win_pct": 16.2,
+     "pf": 1.01,
+     "net_1mnq": 154,
+     "usd_month_1mnq": 3,
+     "max_dd_1mnq": 3229,
+     "net_base": -1372,
+     "usd_month_base": -27
+    }
+   },
+   "cells": {
+    "2026H1|E0": {
+     "pass7": 26.9,
+     "pass10": 36.1,
+     "pass30": 74.8,
+     "pass60": 88.6,
+     "fail10": 0.0,
+     "fail30": 0.1,
+     "med_days": 13.0,
+     "net_month": 337,
+     "net_p10_6mo": -92,
+     "fees_6mo": 106,
+     "usd_per_fee_usd": 20.14,
+     "evals_bought": 1.02,
+     "no_pay_pct": 18.9,
+     "med_first_pay": 56.0
+    },
+    "2026H1|E1": {
+     "pass7": 26.8,
+     "pass10": 36.6,
+     "pass30": 70.8,
+     "pass60": 87.3,
+     "fail10": 0.0,
+     "fail30": 0.0,
+     "med_days": 13.0,
+     "net_month": 333,
+     "net_p10_6mo": -92,
+     "fees_6mo": 104,
+     "usd_per_fee_usd": 20.2,
+     "evals_bought": 1.0,
+     "no_pay_pct": 19.1,
+     "med_first_pay": 56.0
+    },
+    "2026H1|E2": {
+     "pass7": 43.6,
+     "pass10": 52.0,
+     "pass30": 76.0,
+     "pass60": 84.5,
+     "fail10": 0.8,
+     "fail30": 7.0,
+     "med_days": 7.0,
+     "net_month": 358,
+     "net_p10_6mo": -92,
+     "fees_6mo": 119,
+     "usd_per_fee_usd": 19.06,
+     "evals_bought": 1.14,
+     "no_pay_pct": 17.0,
+     "med_first_pay": 52.0
+    },
+    "2026H1|E3": {
+     "pass7": 44.1,
+     "pass10": 52.8,
+     "pass30": 75.2,
+     "pass60": 80.2,
+     "fail10": 4.8,
+     "fail30": 16.1,
+     "med_days": 6.0,
+     "net_month": 372,
+     "net_p10_6mo": -92,
+     "fees_6mo": 131,
+     "usd_per_fee_usd": 18.0,
+     "evals_bought": 1.27,
+     "no_pay_pct": 15.3,
+     "med_first_pay": 51.0
+    },
+    "2026H1|E4": {
+     "pass7": 44.4,
+     "pass10": 53.0,
+     "pass30": 73.2,
+     "pass60": 76.2,
+     "fail10": 12.7,
+     "fail30": 22.8,
+     "med_days": 6.0,
+     "net_month": 387,
+     "net_p10_6mo": -92,
+     "fees_6mo": 142,
+     "usd_per_fee_usd": 17.35,
+     "evals_bought": 1.38,
+     "no_pay_pct": 13.6,
+     "med_first_pay": 49.0
+    },
+    "2026H1|E5": {
+     "pass7": 19.9,
+     "pass10": 30.4,
+     "pass30": 73.5,
+     "pass60": 82.8,
+     "fail10": 2.5,
+     "fail30": 13.9,
+     "med_days": 14.0,
+     "net_month": 346,
+     "net_p10_6mo": -92,
+     "fees_6mo": 121,
+     "usd_per_fee_usd": 18.19,
+     "evals_bought": 1.19,
+     "no_pay_pct": 14.5,
+     "med_first_pay": 56.0
+    },
+    "2026H1|E6": {
+     "pass7": 45.1,
+     "pass10": 53.5,
+     "pass30": 72.5,
+     "pass60": 74.6,
+     "fail10": 16.1,
+     "fail30": 24.8,
+     "med_days": 6.0,
+     "net_month": 390,
+     "net_p10_6mo": -92,
+     "fees_6mo": 144,
+     "usd_per_fee_usd": 17.21,
+     "evals_bought": 1.4,
+     "no_pay_pct": 13.9,
+     "med_first_pay": 48.0
+    },
+    "2026H1|E7": {
+     "pass7": 39.3,
+     "pass10": 48.8,
+     "pass30": 78.0,
+     "pass60": 86.7,
+     "fail10": 0.0,
+     "fail30": 1.3,
+     "med_days": 9.0,
+     "net_month": 349,
+     "net_p10_6mo": -92,
+     "fees_6mo": 112,
+     "usd_per_fee_usd": 19.75,
+     "evals_bought": 1.06,
+     "no_pay_pct": 19.1,
+     "med_first_pay": 51.0
+    },
+    "2026H1|E8": {
+     "pass7": 44.1,
+     "pass10": 52.8,
+     "pass30": 73.6,
+     "pass60": 82.1,
+     "fail10": 4.8,
+     "fail30": 5.6,
+     "med_days": 7.0,
+     "net_month": 347,
+     "net_p10_6mo": -92,
+     "fees_6mo": 114,
+     "usd_per_fee_usd": 19.25,
+     "evals_bought": 1.09,
+     "no_pay_pct": 20.9,
+     "med_first_pay": 50.0
+    },
+    "2026H1|E9": {
+     "pass7": 37.9,
+     "pass10": 45.3,
+     "pass30": 64.3,
+     "pass60": 66.0,
+     "fail10": 23.8,
+     "fail30": 33.3,
+     "med_days": 6.0,
+     "net_month": 377,
+     "net_p10_6mo": -92,
+     "fees_6mo": 165,
+     "usd_per_fee_usd": 14.68,
+     "evals_bought": 1.64,
+     "no_pay_pct": 14.3,
+     "med_first_pay": 50.0
+    },
+    "2026H1|E10": {
+     "pass7": 43.8,
+     "pass10": 50.9,
+     "pass30": 64.0,
+     "pass60": 65.0,
+     "fail10": 28.5,
+     "fail30": 34.8,
+     "med_days": 5.0,
+     "net_month": 391,
+     "net_p10_6mo": -92,
+     "fees_6mo": 174,
+     "usd_per_fee_usd": 14.51,
+     "evals_bought": 1.72,
+     "no_pay_pct": 14.0,
+     "med_first_pay": 47.5
+    },
+    "2026H2|E0": {
+     "pass7": 11.8,
+     "pass10": 17.4,
+     "pass30": 56.1,
+     "pass60": 81.3,
+     "fail10": 0.0,
+     "fail30": 0.0,
+     "med_days": 21.0,
+     "net_month": 241,
+     "net_p10_6mo": -92,
+     "fees_6mo": 99,
+     "usd_per_fee_usd": 15.62,
+     "evals_bought": 1.02,
+     "no_pay_pct": 27.4,
+     "med_first_pay": 63.0
+    },
+    "2026H2|E1": {
+     "pass7": 12.6,
+     "pass10": 20.3,
+     "pass30": 58.4,
+     "pass60": 81.4,
+     "fail10": 0.0,
+     "fail30": 0.0,
+     "med_days": 19.0,
+     "net_month": 249,
+     "net_p10_6mo": -92,
+     "fees_6mo": 98,
+     "usd_per_fee_usd": 16.27,
+     "evals_bought": 1.0,
+     "no_pay_pct": 26.5,
+     "med_first_pay": 63.0
+    },
+    "2026H2|E2": {
+     "pass7": 21.9,
+     "pass10": 32.8,
+     "pass30": 67.3,
+     "pass60": 81.3,
+     "fail10": 0.1,
+     "fail30": 6.8,
+     "med_days": 13.0,
+     "net_month": 282,
+     "net_p10_6mo": -92,
+     "fees_6mo": 114,
+     "usd_per_fee_usd": 15.91,
+     "evals_bought": 1.15,
+     "no_pay_pct": 21.3,
+     "med_first_pay": 58.0
+    },
+    "2026H2|E3": {
+     "pass7": 22.1,
+     "pass10": 33.2,
+     "pass30": 67.7,
+     "pass60": 78.2,
+     "fail10": 3.6,
+     "fail30": 16.5,
+     "med_days": 13.0,
+     "net_month": 299,
+     "net_p10_6mo": -92,
+     "fees_6mo": 126,
+     "usd_per_fee_usd": 15.22,
+     "evals_bought": 1.28,
+     "no_pay_pct": 18.4,
+     "med_first_pay": 57.0
+    },
+    "2026H2|E4": {
+     "pass7": 22.1,
+     "pass10": 33.4,
+     "pass30": 66.0,
+     "pass60": 73.5,
+     "fail10": 11.4,
+     "fail30": 24.9,
+     "med_days": 12.0,
+     "net_month": 309,
+     "net_p10_6mo": -92,
+     "fees_6mo": 135,
+     "usd_per_fee_usd": 14.67,
+     "evals_bought": 1.38,
+     "no_pay_pct": 17.2,
+     "med_first_pay": 55.0
+    },
+    "2026H2|E5": {
+     "pass7": 8.0,
+     "pass10": 15.8,
+     "pass30": 60.1,
+     "pass60": 80.3,
+     "fail10": 1.2,
+     "fail30": 13.7,
+     "med_days": 20.0,
+     "net_month": 270,
+     "net_p10_6mo": -92,
+     "fees_6mo": 118,
+     "usd_per_fee_usd": 14.74,
+     "evals_bought": 1.22,
+     "no_pay_pct": 19.7,
+     "med_first_pay": 63.0
+    },
+    "2026H2|E6": {
+     "pass7": 22.1,
+     "pass10": 34.2,
+     "pass30": 64.5,
+     "pass60": 70.6,
+     "fail10": 19.4,
+     "fail30": 28.4,
+     "med_days": 11.0,
+     "net_month": 316,
+     "net_p10_6mo": -92,
+     "fees_6mo": 142,
+     "usd_per_fee_usd": 14.35,
+     "evals_bought": 1.44,
+     "no_pay_pct": 16.4,
+     "med_first_pay": 54.0
+    },
+    "2026H2|E7": {
+     "pass7": 17.1,
+     "pass10": 27.8,
+     "pass30": 65.8,
+     "pass60": 80.8,
+     "fail10": 0.0,
+     "fail30": 0.6,
+     "med_days": 15.0,
+     "net_month": 262,
+     "net_p10_6mo": -92,
+     "fees_6mo": 105,
+     "usd_per_fee_usd": 16.03,
+     "evals_bought": 1.06,
+     "no_pay_pct": 27.8,
+     "med_first_pay": 57.0
+    },
+    "2026H2|E8": {
+     "pass7": 22.1,
+     "pass10": 33.2,
+     "pass30": 64.7,
+     "pass60": 77.7,
+     "fail10": 3.6,
+     "fail30": 4.2,
+     "med_days": 13.0,
+     "net_month": 267,
+     "net_p10_6mo": -92,
+     "fees_6mo": 106,
+     "usd_per_fee_usd": 16.13,
+     "evals_bought": 1.07,
+     "no_pay_pct": 28.6,
+     "med_first_pay": 55.0
+    },
+    "2026H2|E9": {
+     "pass7": 16.5,
+     "pass10": 27.7,
+     "pass30": 57.8,
+     "pass60": 62.8,
+     "fail10": 24.8,
+     "fail30": 36.0,
+     "med_days": 12.0,
+     "net_month": 304,
+     "net_p10_6mo": -92,
+     "fees_6mo": 160,
+     "usd_per_fee_usd": 12.44,
+     "evals_bought": 1.64,
+     "no_pay_pct": 16.8,
+     "med_first_pay": 57.0
+    },
+    "2026H2|E10": {
+     "pass7": 22.1,
+     "pass10": 33.1,
+     "pass30": 58.9,
+     "pass60": 62.8,
+     "fail10": 29.1,
+     "fail30": 36.5,
+     "med_days": 10.0,
+     "net_month": 315,
+     "net_p10_6mo": -92,
+     "fees_6mo": 167,
+     "usd_per_fee_usd": 12.31,
+     "evals_bought": 1.72,
+     "no_pay_pct": 16.1,
+     "med_first_pay": 54.0
+    },
+    "2021-25|E0": {
+     "pass7": 1.6,
+     "pass10": 2.5,
+     "pass30": 9.8,
+     "pass60": 18.8,
+     "fail10": 0.0,
+     "fail30": 2.0,
+     "med_days": 30.0,
+     "net_month": -23,
+     "net_p10_6mo": -184,
+     "fees_6mo": 149,
+     "usd_per_fee_usd": 0.09,
+     "evals_bought": 1.62,
+     "no_pay_pct": 97.6,
+     "med_first_pay": 93.0
+    },
+    "2021-25|E1": {
+     "pass7": 1.6,
+     "pass10": 2.2,
+     "pass30": 8.0,
+     "pass60": 15.0,
+     "fail10": 0.0,
+     "fail30": 0.0,
+     "med_days": 29.0,
+     "net_month": -14,
+     "net_p10_6mo": -92,
+     "fees_6mo": 94,
+     "usd_per_fee_usd": 0.1,
+     "evals_bought": 1.02,
+     "no_pay_pct": 98.0,
+     "med_first_pay": 89.5
+    },
+    "2021-25|E2": {
+     "pass7": 3.9,
+     "pass10": 5.6,
+     "pass30": 15.2,
+     "pass60": 24.5,
+     "fail10": 0.9,
+     "fail30": 22.9,
+     "med_days": 24.0,
+     "net_month": -30,
+     "net_p10_6mo": -367,
+     "fees_6mo": 204,
+     "usd_per_fee_usd": 0.1,
+     "evals_bought": 2.22,
+     "no_pay_pct": 95.5,
+     "med_first_pay": 87.5
+    },
+    "2021-25|E3": {
+     "pass7": 3.9,
+     "pass10": 5.6,
+     "pass30": 15.6,
+     "pass60": 25.4,
+     "fail10": 5.2,
+     "fail30": 39.3,
+     "med_days": 24.5,
+     "net_month": -35,
+     "net_p10_6mo": -459,
+     "fees_6mo": 233,
+     "usd_per_fee_usd": 0.1,
+     "evals_bought": 2.54,
+     "no_pay_pct": 94.9,
+     "med_first_pay": 88.5
+    },
+    "2021-25|E4": {
+     "pass7": 3.9,
+     "pass10": 5.8,
+     "pass30": 16.6,
+     "pass60": 26.4,
+     "fail10": 15.9,
+     "fail30": 52.0,
+     "med_days": 24.0,
+     "net_month": -37,
+     "net_p10_6mo": -459,
+     "fees_6mo": 250,
+     "usd_per_fee_usd": 0.11,
+     "evals_bought": 2.73,
+     "no_pay_pct": 94.1,
+     "med_first_pay": 88.5
+    },
+    "2021-25|E5": {
+     "pass7": 0.2,
+     "pass10": 0.9,
+     "pass30": 7.9,
+     "pass60": 18.4,
+     "fail10": 1.3,
+     "fail30": 31.7,
+     "med_days": 35.0,
+     "net_month": -35,
+     "net_p10_6mo": -367,
+     "fees_6mo": 226,
+     "usd_per_fee_usd": 0.06,
+     "evals_bought": 2.46,
+     "no_pay_pct": 96.8,
+     "med_first_pay": 93.0
+    },
+    "2021-25|E6": {
+     "pass7": 4.0,
+     "pass10": 6.0,
+     "pass30": 16.7,
+     "pass60": 26.6,
+     "fail10": 22.6,
+     "fail30": 53.9,
+     "med_days": 23.0,
+     "net_month": -37,
+     "net_p10_6mo": -459,
+     "fees_6mo": 251,
+     "usd_per_fee_usd": 0.12,
+     "evals_bought": 2.73,
+     "no_pay_pct": 93.8,
+     "med_first_pay": 89.0
+    },
+    "2021-25|E7": {
+     "pass7": 3.0,
+     "pass10": 4.5,
+     "pass30": 13.1,
+     "pass60": 22.5,
+     "fail10": 0.0,
+     "fail30": 7.8,
+     "med_days": 26.0,
+     "net_month": -25,
+     "net_p10_6mo": -275,
+     "fees_6mo": 164,
+     "usd_per_fee_usd": 0.09,
+     "evals_bought": 1.79,
+     "no_pay_pct": 97.0,
+     "med_first_pay": 89.0
+    },
+    "2021-25|E8": {
+     "pass7": 3.9,
+     "pass10": 5.6,
+     "pass30": 14.2,
+     "pass60": 23.4,
+     "fail10": 5.2,
+     "fail30": 10.6,
+     "med_days": 24.0,
+     "net_month": -24,
+     "net_p10_6mo": -275,
+     "fees_6mo": 161,
+     "usd_per_fee_usd": 0.09,
+     "evals_bought": 1.76,
+     "no_pay_pct": 96.7,
+     "med_first_pay": 86.5
+    },
+    "2021-25|E9": {
+     "pass7": 3.0,
+     "pass10": 4.5,
+     "pass30": 12.1,
+     "pass60": 18.9,
+     "fail10": 27.5,
+     "fail30": 66.8,
+     "med_days": 22.0,
+     "net_month": -52,
+     "net_p10_6mo": -643,
+     "fees_6mo": 335,
+     "usd_per_fee_usd": 0.07,
+     "evals_bought": 3.65,
+     "no_pay_pct": 94.5,
+     "med_first_pay": 90.0
+    },
+    "2021-25|E10": {
+     "pass7": 3.9,
+     "pass10": 5.5,
+     "pass30": 13.8,
+     "pass60": 21.4,
+     "fail10": 39.1,
+     "fail30": 67.5,
+     "med_days": 22.0,
+     "net_month": -51,
+     "net_p10_6mo": -734,
+     "fees_6mo": 338,
+     "usd_per_fee_usd": 0.09,
+     "evals_bought": 3.69,
+     "no_pay_pct": 93.8,
+     "med_first_pay": 90.0
+    }
+   },
+   "candidate": "E10",
+   "candidate_passes": false,
+   "checks": {
+    "E1": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": -4,
+      "p": 0.93647
+     },
+     "2026H2": {
+      "diff_month": 7,
+      "p": 0.00184
+     }
+    },
+    "E2": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 21,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 41,
+      "p": 0.0
+     }
+    },
+    "E3": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 36,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 57,
+      "p": 0.0
+     }
+    },
+    "E4": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 50,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 67,
+      "p": 0.0
+     }
+    },
+    "E5": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 9,
+      "p": 0.00095
+     },
+     "2026H2": {
+      "diff_month": 29,
+      "p": 0.0
+     }
+    },
+    "E6": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 53,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 74,
+      "p": 0.0
+     }
+    },
+    "E7": {
+     "passes_rule": true,
+     "2026H1": {
+      "diff_month": 12,
+      "p": 0.00015
+     },
+     "2026H2": {
+      "diff_month": 20,
+      "p": 0.0
+     }
+    },
+    "E8": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 10,
+      "p": 0.00139
+     },
+     "2026H2": {
+      "diff_month": 25,
+      "p": 0.0
+     }
+    },
+    "E9": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 40,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 63,
+      "p": 0.0
+     }
+    },
+    "E10": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 55,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 74,
+      "p": 0.0
+     }
+    }
+   },
+   "speed_pick": "E7"
+  },
+  "LIT-25K": {
+   "stream": {
+    "2026H1": {
+     "trades": 80,
+     "trades_week": 3.12,
+     "win_pct": 22.5,
+     "pf": 2.72,
+     "net_1mnq": 4754,
+     "usd_month_1mnq": 780,
+     "max_dd_1mnq": 781,
+     "net_base": 35100,
+     "usd_month_base": 5759
+    },
+    "2026H2": {
+     "trades": 40,
+     "trades_week": 2.56,
+     "win_pct": 35.0,
+     "pf": 2.49,
+     "net_1mnq": 2838,
+     "usd_month_1mnq": 764,
+     "max_dd_1mnq": 537,
+     "net_base": 9601,
+     "usd_month_base": 2585
+    },
+    "2021-25": {
+     "trades": 511,
+     "trades_week": 2.36,
+     "win_pct": 16.2,
+     "pf": 1.01,
+     "net_1mnq": 154,
+     "usd_month_1mnq": 3,
+     "max_dd_1mnq": 3229,
+     "net_base": -1372,
+     "usd_month_base": -27
+    }
+   },
+   "cells": {
+    "2026H1|E0": {
+     "pass7": 33.3,
+     "pass10": 42.9,
+     "pass30": 75.0,
+     "pass60": 86.6,
+     "fail10": 0.1,
+     "fail30": 0.5,
+     "med_days": 11.0,
+     "net_month": 170,
+     "net_p10_6mo": -63,
+     "fees_6mo": 71,
+     "usd_per_fee_usd": 15.34,
+     "evals_bought": 1.03,
+     "no_pay_pct": 19.8,
+     "med_first_pay": 55.0
+    },
+    "2026H1|E1": {
+     "pass7": 24.6,
+     "pass10": 34.5,
+     "pass30": 69.2,
+     "pass60": 85.8,
+     "fail10": 0.0,
+     "fail30": 0.0,
+     "med_days": 14.0,
+     "net_month": 161,
+     "net_p10_6mo": -63,
+     "fees_6mo": 69,
+     "usd_per_fee_usd": 15.0,
+     "evals_bought": 1.0,
+     "no_pay_pct": 21.1,
+     "med_first_pay": 58.0
+    },
+    "2026H1|E2": {
+     "pass7": 44.4,
+     "pass10": 52.6,
+     "pass30": 75.0,
+     "pass60": 82.6,
+     "fail10": 2.5,
+     "fail30": 10.4,
+     "med_days": 7.0,
+     "net_month": 182,
+     "net_p10_6mo": -63,
+     "fees_6mo": 79,
+     "usd_per_fee_usd": 14.87,
+     "evals_bought": 1.19,
+     "no_pay_pct": 16.4,
+     "med_first_pay": 53.0
+    },
+    "2026H1|E3": {
+     "pass7": 44.9,
+     "pass10": 53.2,
+     "pass30": 72.5,
+     "pass60": 75.8,
+     "fail10": 10.7,
+     "fail30": 21.4,
+     "med_days": 6.0,
+     "net_month": 190,
+     "net_p10_6mo": -63,
+     "fees_6mo": 86,
+     "usd_per_fee_usd": 14.25,
+     "evals_bought": 1.35,
+     "no_pay_pct": 14.5,
+     "med_first_pay": 51.0
+    },
+    "2026H1|E4": {
+     "pass7": 45.0,
+     "pass10": 52.9,
+     "pass30": 69.6,
+     "pass60": 71.0,
+     "fail10": 19.1,
+     "fail30": 28.3,
+     "med_days": 5.0,
+     "net_month": 195,
+     "net_p10_6mo": -63,
+     "fees_6mo": 91,
+     "usd_per_fee_usd": 13.78,
+     "evals_bought": 1.47,
+     "no_pay_pct": 13.6,
+     "med_first_pay": 50.0
+    },
+    "2026H1|E5": {
+     "pass7": 19.2,
+     "pass10": 29.6,
+     "pass30": 72.7,
+     "pass60": 83.5,
+     "fail10": 1.6,
+     "fail30": 12.8,
+     "med_days": 15.0,
+     "net_month": 173,
+     "net_p10_6mo": -63,
+     "fees_6mo": 77,
+     "usd_per_fee_usd": 14.54,
+     "evals_bought": 1.18,
+     "no_pay_pct": 14.9,
+     "med_first_pay": 58.0
+    },
+    "2026H1|E6": {
+     "pass7": 45.2,
+     "pass10": 53.8,
+     "pass30": 71.2,
+     "pass60": 72.5,
+     "fail10": 17.9,
+     "fail30": 26.9,
+     "med_days": 6.0,
+     "net_month": 197,
+     "net_p10_6mo": -63,
+     "fees_6mo": 90,
+     "usd_per_fee_usd": 14.17,
+     "evals_bought": 1.43,
+     "no_pay_pct": 13.6,
+     "med_first_pay": 49.0
+    },
+    "2026H1|E7": {
+     "pass7": 39.4,
+     "pass10": 48.4,
+     "pass30": 76.7,
+     "pass60": 85.7,
+     "fail10": 0.0,
+     "fail30": 2.7,
+     "med_days": 9.0,
+     "net_month": 175,
+     "net_p10_6mo": -63,
+     "fees_6mo": 74,
+     "usd_per_fee_usd": 15.22,
+     "evals_bought": 1.09,
+     "no_pay_pct": 18.4,
+     "med_first_pay": 53.0
+    },
+    "2026H1|E8": {
+     "pass7": 44.9,
+     "pass10": 53.2,
+     "pass30": 70.6,
+     "pass60": 78.3,
+     "fail10": 10.7,
+     "fail30": 11.6,
+     "med_days": 6.0,
+     "net_month": 176,
+     "net_p10_6mo": -63,
+     "fees_6mo": 78,
+     "usd_per_fee_usd": 14.52,
+     "evals_bought": 1.19,
+     "no_pay_pct": 19.5,
+     "med_first_pay": 51.0
+    },
+    "2026H1|E9": {
+     "pass7": 38.1,
+     "pass10": 45.7,
+     "pass30": 64.6,
+     "pass60": 66.2,
+     "fail10": 22.2,
+     "fail30": 33.2,
+     "med_days": 6.0,
+     "net_month": 189,
+     "net_p10_6mo": -63,
+     "fees_6mo": 98,
+     "usd_per_fee_usd": 12.6,
+     "evals_bought": 1.63,
+     "no_pay_pct": 13.6,
+     "med_first_pay": 52.0
+    },
+    "2026H1|E10": {
+     "pass7": 44.5,
+     "pass10": 51.3,
+     "pass30": 62.9,
+     "pass60": 63.5,
+     "fail10": 29.7,
+     "fail30": 36.2,
+     "med_days": 5.0,
+     "net_month": 197,
+     "net_p10_6mo": -63,
+     "fees_6mo": 105,
+     "usd_per_fee_usd": 12.27,
+     "evals_bought": 1.78,
+     "no_pay_pct": 12.8,
+     "med_first_pay": 48.0
+    },
+    "2026H2|E0": {
+     "pass7": 18.9,
+     "pass10": 31.2,
+     "pass30": 65.5,
+     "pass60": 79.8,
+     "fail10": 0.0,
+     "fail30": 0.5,
+     "med_days": 13.0,
+     "net_month": 121,
+     "net_p10_6mo": -63,
+     "fees_6mo": 68,
+     "usd_per_fee_usd": 11.7,
+     "evals_bought": 1.04,
+     "no_pay_pct": 33.0,
+     "med_first_pay": 53.0
+    },
+    "2026H2|E1": {
+     "pass7": 12.7,
+     "pass10": 21.8,
+     "pass30": 58.2,
+     "pass60": 77.8,
+     "fail10": 0.0,
+     "fail30": 0.0,
+     "med_days": 18.0,
+     "net_month": 109,
+     "net_p10_6mo": -63,
+     "fees_6mo": 66,
+     "usd_per_fee_usd": 10.94,
+     "evals_bought": 1.0,
+     "no_pay_pct": 35.6,
+     "med_first_pay": 57.0
+    },
+    "2026H2|E2": {
+     "pass7": 29.1,
+     "pass10": 39.3,
+     "pass30": 70.6,
+     "pass60": 79.5,
+     "fail10": 1.0,
+     "fail30": 10.2,
+     "med_days": 11.0,
+     "net_month": 134,
+     "net_p10_6mo": -63,
+     "fees_6mo": 77,
+     "usd_per_fee_usd": 11.49,
+     "evals_bought": 1.23,
+     "no_pay_pct": 25.9,
+     "med_first_pay": 52.0
+    },
+    "2026H2|E3": {
+     "pass7": 29.1,
+     "pass10": 40.0,
+     "pass30": 69.0,
+     "pass60": 75.2,
+     "fail10": 7.2,
+     "fail30": 20.9,
+     "med_days": 10.0,
+     "net_month": 141,
+     "net_p10_6mo": -63,
+     "fees_6mo": 82,
+     "usd_per_fee_usd": 11.32,
+     "evals_bought": 1.34,
+     "no_pay_pct": 24.3,
+     "med_first_pay": 52.0
+    },
+    "2026H2|E4": {
+     "pass7": 29.2,
+     "pass10": 40.3,
+     "pass30": 67.8,
+     "pass60": 71.3,
+     "fail10": 15.3,
+     "fail30": 27.2,
+     "med_days": 9.0,
+     "net_month": 147,
+     "net_p10_6mo": -63,
+     "fees_6mo": 86,
+     "usd_per_fee_usd": 11.24,
+     "evals_bought": 1.43,
+     "no_pay_pct": 22.7,
+     "med_first_pay": 50.0
+    },
+    "2026H2|E5": {
+     "pass7": 3.5,
+     "pass10": 11.2,
+     "pass30": 55.8,
+     "pass60": 79.3,
+     "fail10": 0.0,
+     "fail30": 10.8,
+     "med_days": 22.0,
+     "net_month": 119,
+     "net_p10_6mo": -63,
+     "fees_6mo": 75,
+     "usd_per_fee_usd": 10.57,
+     "evals_bought": 1.21,
+     "no_pay_pct": 26.7,
+     "med_first_pay": 62.0
+    },
+    "2026H2|E6": {
+     "pass7": 29.2,
+     "pass10": 40.4,
+     "pass30": 66.8,
+     "pass60": 70.2,
+     "fail10": 18.8,
+     "fail30": 28.6,
+     "med_days": 9.0,
+     "net_month": 149,
+     "net_p10_6mo": -63,
+     "fees_6mo": 87,
+     "usd_per_fee_usd": 11.22,
+     "evals_bought": 1.46,
+     "no_pay_pct": 22.6,
+     "med_first_pay": 49.0
+    },
+    "2026H2|E7": {
+     "pass7": 18.1,
+     "pass10": 28.9,
+     "pass30": 63.9,
+     "pass60": 77.4,
+     "fail10": 0.1,
+     "fail30": 1.1,
+     "med_days": 14.0,
+     "net_month": 118,
+     "net_p10_6mo": -63,
+     "fees_6mo": 70,
+     "usd_per_fee_usd": 11.05,
+     "evals_bought": 1.09,
+     "no_pay_pct": 33.4,
+     "med_first_pay": 54.0
+    },
+    "2026H2|E8": {
+     "pass7": 29.1,
+     "pass10": 40.0,
+     "pass30": 66.0,
+     "pass60": 73.8,
+     "fail10": 7.2,
+     "fail30": 7.5,
+     "med_days": 10.0,
+     "net_month": 121,
+     "net_p10_6mo": -63,
+     "fees_6mo": 72,
+     "usd_per_fee_usd": 11.11,
+     "evals_bought": 1.11,
+     "no_pay_pct": 35.6,
+     "med_first_pay": 49.0
+    },
+    "2026H2|E9": {
+     "pass7": 24.6,
+     "pass10": 35.2,
+     "pass30": 59.9,
+     "pass60": 62.9,
+     "fail10": 21.8,
+     "fail30": 36.0,
+     "med_days": 9.0,
+     "net_month": 142,
+     "net_p10_6mo": -63,
+     "fees_6mo": 95,
+     "usd_per_fee_usd": 9.97,
+     "evals_bought": 1.64,
+     "no_pay_pct": 23.0,
+     "med_first_pay": 51.0
+    },
+    "2026H2|E10": {
+     "pass7": 29.0,
+     "pass10": 39.5,
+     "pass30": 59.2,
+     "pass60": 60.5,
+     "fail10": 31.4,
+     "fail30": 39.0,
+     "med_days": 8.0,
+     "net_month": 147,
+     "net_p10_6mo": -63,
+     "fees_6mo": 102,
+     "usd_per_fee_usd": 9.65,
+     "evals_bought": 1.79,
+     "no_pay_pct": 22.1,
+     "med_first_pay": 48.0
+    },
+    "2021-25|E0": {
+     "pass7": 3.6,
+     "pass10": 5.3,
+     "pass30": 14.6,
+     "pass60": 22.7,
+     "fail10": 0.1,
+     "fail30": 7.6,
+     "med_days": 23.0,
+     "net_month": -15,
+     "net_p10_6mo": -149,
+     "fees_6mo": 99,
+     "usd_per_fee_usd": 0.07,
+     "evals_bought": 1.84,
+     "no_pay_pct": 97.5,
+     "med_first_pay": 98.0
+    },
+    "2021-25|E1": {
+     "pass7": 1.4,
+     "pass10": 2.1,
+     "pass30": 8.2,
+     "pass60": 14.6,
+     "fail10": 0.0,
+     "fail30": 0.0,
+     "med_days": 27.0,
+     "net_month": -10,
+     "net_p10_6mo": -63,
+     "fees_6mo": 65,
+     "usd_per_fee_usd": 0.07,
+     "evals_bought": 1.04,
+     "no_pay_pct": 98.7,
+     "med_first_pay": 92.0
+    },
+    "2021-25|E2": {
+     "pass7": 5.7,
+     "pass10": 7.5,
+     "pass30": 18.6,
+     "pass60": 26.8,
+     "fail10": 3.1,
+     "fail30": 33.4,
+     "med_days": 20.0,
+     "net_month": -20,
+     "net_p10_6mo": -235,
+     "fees_6mo": 129,
+     "usd_per_fee_usd": 0.08,
+     "evals_bought": 2.53,
+     "no_pay_pct": 96.4,
+     "med_first_pay": 82.0
+    },
+    "2021-25|E3": {
+     "pass7": 5.8,
+     "pass10": 7.8,
+     "pass30": 19.6,
+     "pass60": 27.9,
+     "fail10": 9.2,
+     "fail30": 48.9,
+     "med_days": 20.0,
+     "net_month": -21,
+     "net_p10_6mo": -235,
+     "fees_6mo": 139,
+     "usd_per_fee_usd": 0.08,
+     "evals_bought": 2.77,
+     "no_pay_pct": 95.6,
+     "med_first_pay": 84.0
+    },
+    "2021-25|E4": {
+     "pass7": 5.8,
+     "pass10": 7.9,
+     "pass30": 20.1,
+     "pass60": 27.9,
+     "fail10": 22.4,
+     "fail30": 57.2,
+     "med_days": 19.0,
+     "net_month": -22,
+     "net_p10_6mo": -278,
+     "fees_6mo": 147,
+     "usd_per_fee_usd": 0.08,
+     "evals_bought": 2.95,
+     "no_pay_pct": 95.0,
+     "med_first_pay": 84.0
+    },
+    "2021-25|E5": {
+     "pass7": 0.6,
+     "pass10": 1.1,
+     "pass30": 7.7,
+     "pass60": 18.6,
+     "fail10": 1.0,
+     "fail30": 29.8,
+     "med_days": 35.0,
+     "net_month": -20,
+     "net_p10_6mo": -192,
+     "fees_6mo": 127,
+     "usd_per_fee_usd": 0.05,
+     "evals_bought": 2.49,
+     "no_pay_pct": 97.2,
+     "med_first_pay": 98.0
+    },
+    "2021-25|E6": {
+     "pass7": 5.8,
+     "pass10": 7.8,
+     "pass30": 20.5,
+     "pass60": 28.7,
+     "fail10": 24.1,
+     "fail30": 57.3,
+     "med_days": 20.0,
+     "net_month": -22,
+     "net_p10_6mo": -278,
+     "fees_6mo": 146,
+     "usd_per_fee_usd": 0.09,
+     "evals_bought": 2.92,
+     "no_pay_pct": 94.8,
+     "med_first_pay": 85.0
+    },
+    "2021-25|E7": {
+     "pass7": 3.6,
+     "pass10": 5.3,
+     "pass30": 16.4,
+     "pass60": 24.2,
+     "fail10": 0.1,
+     "fail30": 12.7,
+     "med_days": 22.0,
+     "net_month": -16,
+     "net_p10_6mo": -149,
+     "fees_6mo": 101,
+     "usd_per_fee_usd": 0.05,
+     "evals_bought": 1.89,
+     "no_pay_pct": 97.9,
+     "med_first_pay": 82.0
+    },
+    "2021-25|E8": {
+     "pass7": 5.8,
+     "pass10": 7.8,
+     "pass30": 17.7,
+     "pass60": 24.7,
+     "fail10": 9.2,
+     "fail30": 19.2,
+     "med_days": 18.0,
+     "net_month": -16,
+     "net_p10_6mo": -149,
+     "fees_6mo": 105,
+     "usd_per_fee_usd": 0.07,
+     "evals_bought": 1.99,
+     "no_pay_pct": 97.5,
+     "med_first_pay": 82.0
+    },
+    "2021-25|E9": {
+     "pass7": 4.0,
+     "pass10": 5.7,
+     "pass30": 14.2,
+     "pass60": 19.4,
+     "fail10": 28.2,
+     "fail30": 69.6,
+     "med_days": 18.0,
+     "net_month": -30,
+     "net_p10_6mo": -364,
+     "fees_6mo": 189,
+     "usd_per_fee_usd": 0.06,
+     "evals_bought": 3.92,
+     "no_pay_pct": 95.8,
+     "med_first_pay": 82.5
+    },
+    "2021-25|E10": {
+     "pass7": 5.8,
+     "pass10": 7.7,
+     "pass30": 17.2,
+     "pass60": 22.7,
+     "fail10": 44.8,
+     "fail30": 69.9,
+     "med_days": 16.5,
+     "net_month": -29,
+     "net_p10_6mo": -364,
+     "fees_6mo": 188,
+     "usd_per_fee_usd": 0.07,
+     "evals_bought": 3.91,
+     "no_pay_pct": 94.7,
+     "med_first_pay": 82.0
+    }
+   },
+   "candidate": "E6",
+   "candidate_passes": false,
+   "checks": {
+    "E1": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": -9,
+      "p": 1.0
+     },
+     "2026H2": {
+      "diff_month": -12,
+      "p": 1.0
+     }
+    },
+    "E2": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 12,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 13,
+      "p": 0.0
+     }
+    },
+    "E3": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 20,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 20,
+      "p": 0.0
+     }
+    },
+    "E4": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 25,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 26,
+      "p": 0.0
+     }
+    },
+    "E5": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 3,
+      "p": 0.03324
+     },
+     "2026H2": {
+      "diff_month": -2,
+      "p": 0.87745
+     }
+    },
+    "E6": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 27,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 28,
+      "p": 0.0
+     }
+    },
+    "E7": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 5,
+      "p": 0.00061
+     },
+     "2026H2": {
+      "diff_month": -3,
+      "p": 0.97638
+     }
+    },
+    "E8": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 6,
+      "p": 2e-05
+     },
+     "2026H2": {
+      "diff_month": 0,
+      "p": 0.58411
+     }
+    },
+    "E9": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 19,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 21,
+      "p": 0.0
+     }
+    },
+    "E10": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 27,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 26,
+      "p": 0.0
+     }
+    }
+   },
+   "speed_pick": "E0"
+  },
+  "ATLAS-25K": {
+   "stream": {
+    "2026H1": {
+     "trades": 112,
+     "trades_week": 4.38,
+     "win_pct": 37.5,
+     "pf": 2.83,
+     "net_1mnq": 8161,
+     "usd_month_1mnq": 1339,
+     "max_dd_1mnq": 714,
+     "net_base": 37339,
+     "usd_month_base": 6126
+    },
+    "2026H2": {
+     "trades": 51,
+     "trades_week": 3.27,
+     "win_pct": 37.3,
+     "pf": 3.14,
+     "net_1mnq": 3546,
+     "usd_month_1mnq": 955,
+     "max_dd_1mnq": 539,
+     "net_base": 6178,
+     "usd_month_base": 1663
+    },
+    "2021-25": {
+     "trades": 1125,
+     "trades_week": 5.2,
+     "win_pct": 20.1,
+     "pf": 1.17,
+     "net_1mnq": 6993,
+     "usd_month_1mnq": 136,
+     "max_dd_1mnq": 2843,
+     "net_base": 14752,
+     "usd_month_base": 287
+    }
+   },
+   "cells": {
+    "2026H1|E0": {
+     "pass7": 39.6,
+     "pass10": 49.0,
+     "pass30": 76.7,
+     "pass60": 83.7,
+     "fail10": 0.4,
+     "fail30": 7.5,
+     "med_days": 8.0,
+     "net_month": 207,
+     "net_p10_6mo": -63,
+     "fees_6mo": 83,
+     "usd_per_fee_usd": 15.92,
+     "evals_bought": 1.19,
+     "no_pay_pct": 22.8,
+     "med_first_pay": 42.0
+    },
+    "2026H1|E1": {
+     "pass7": 30.8,
+     "pass10": 42.4,
+     "pass30": 79.0,
+     "pass60": 90.2,
+     "fail10": 0.0,
+     "fail30": 0.0,
+     "med_days": 11.0,
+     "net_month": 201,
+     "net_p10_6mo": -63,
+     "fees_6mo": 75,
+     "usd_per_fee_usd": 17.16,
+     "evals_bought": 1.0,
+     "no_pay_pct": 24.1,
+     "med_first_pay": 44.0
+    },
+    "2026H1|E2": {
+     "pass7": 44.9,
+     "pass10": 52.9,
+     "pass30": 70.0,
+     "pass60": 71.7,
+     "fail10": 10.6,
+     "fail30": 25.6,
+     "med_days": 5.0,
+     "net_month": 218,
+     "net_p10_6mo": -63,
+     "fees_6mo": 96,
+     "usd_per_fee_usd": 14.68,
+     "evals_bought": 1.47,
+     "no_pay_pct": 20.6,
+     "med_first_pay": 41.0
+    },
+    "2026H1|E3": {
+     "pass7": 46.8,
+     "pass10": 54.1,
+     "pass30": 63.5,
+     "pass60": 63.8,
+     "fail10": 26.6,
+     "fail30": 36.0,
+     "med_days": 4.0,
+     "net_month": 226,
+     "net_p10_6mo": -63,
+     "fees_6mo": 106,
+     "usd_per_fee_usd": 13.75,
+     "evals_bought": 1.69,
+     "no_pay_pct": 19.6,
+     "med_first_pay": 39.0
+    },
+    "2026H1|E4": {
+     "pass7": 47.0,
+     "pass10": 53.4,
+     "pass30": 57.8,
+     "pass60": 57.8,
+     "fail10": 37.5,
+     "fail30": 42.1,
+     "med_days": 4.0,
+     "net_month": 231,
+     "net_p10_6mo": -63,
+     "fees_6mo": 115,
+     "usd_per_fee_usd": 13.03,
+     "evals_bought": 1.88,
+     "no_pay_pct": 19.6,
+     "med_first_pay": 36.0
+    },
+    "2026H1|E5": {
+     "pass7": 28.0,
+     "pass10": 42.0,
+     "pass30": 83.8,
+     "pass60": 89.4,
+     "fail10": 2.4,
+     "fail30": 9.4,
+     "med_days": 11.0,
+     "net_month": 221,
+     "net_p10_6mo": -63,
+     "fees_6mo": 81,
+     "usd_per_fee_usd": 17.31,
+     "evals_bought": 1.13,
+     "no_pay_pct": 19.7,
+     "med_first_pay": 43.0
+    },
+    "2026H1|E6": {
+     "pass7": 51.1,
+     "pass10": 58.9,
+     "pass30": 66.9,
+     "pass60": 66.9,
+     "fail10": 27.6,
+     "fail30": 33.1,
+     "med_days": 4.0,
+     "net_month": 232,
+     "net_p10_6mo": -63,
+     "fees_6mo": 103,
+     "usd_per_fee_usd": 14.48,
+     "evals_bought": 1.6,
+     "no_pay_pct": 19.5,
+     "med_first_pay": 36.0
+    },
+    "2026H1|E7": {
+     "pass7": 45.0,
+     "pass10": 54.2,
+     "pass30": 73.4,
+     "pass60": 78.7,
+     "fail10": 0.6,
+     "fail30": 7.9,
+     "med_days": 6.0,
+     "net_month": 203,
+     "net_p10_6mo": -63,
+     "fees_6mo": 85,
+     "usd_per_fee_usd": 15.27,
+     "evals_bought": 1.24,
+     "no_pay_pct": 24.2,
+     "med_first_pay": 42.0
+    },
+    "2026H1|E8": {
+     "pass7": 46.8,
+     "pass10": 54.1,
+     "pass30": 63.5,
+     "pass60": 65.5,
+     "fail10": 26.6,
+     "fail30": 30.2,
+     "med_days": 4.0,
+     "net_month": 221,
+     "net_p10_6mo": -63,
+     "fees_6mo": 101,
+     "usd_per_fee_usd": 14.14,
+     "evals_bought": 1.57,
+     "no_pay_pct": 20.1,
+     "med_first_pay": 39.0
+    },
+    "2026H1|E9": {
+     "pass7": 43.9,
+     "pass10": 51.6,
+     "pass30": 60.0,
+     "pass60": 60.1,
+     "fail10": 32.8,
+     "fail30": 39.9,
+     "med_days": 4.0,
+     "net_month": 228,
+     "net_p10_6mo": -63,
+     "fees_6mo": 112,
+     "usd_per_fee_usd": 13.27,
+     "evals_bought": 1.79,
+     "no_pay_pct": 19.7,
+     "med_first_pay": 37.0
+    },
+    "2026H1|E10": {
+     "pass7": 45.4,
+     "pass10": 49.5,
+     "pass30": 51.8,
+     "pass60": 51.8,
+     "fail10": 46.2,
+     "fail30": 48.2,
+     "med_days": 3.0,
+     "net_month": 230,
+     "net_p10_6mo": -63,
+     "fees_6mo": 127,
+     "usd_per_fee_usd": 11.86,
+     "evals_bought": 2.15,
+     "no_pay_pct": 19.4,
+     "med_first_pay": 36.0
+    },
+    "2026H2|E0": {
+     "pass7": 15.5,
+     "pass10": 24.9,
+     "pass30": 63.2,
+     "pass60": 76.0,
+     "fail10": 0.0,
+     "fail30": 3.0,
+     "med_days": 16.0,
+     "net_month": 110,
+     "net_p10_6mo": -106,
+     "fees_6mo": 77,
+     "usd_per_fee_usd": 9.5,
+     "evals_bought": 1.24,
+     "no_pay_pct": 35.2,
+     "med_first_pay": 58.0
+    },
+    "2026H2|E1": {
+     "pass7": 10.7,
+     "pass10": 18.9,
+     "pass30": 61.0,
+     "pass60": 77.5,
+     "fail10": 0.0,
+     "fail30": 0.0,
+     "med_days": 18.0,
+     "net_month": 103,
+     "net_p10_6mo": -63,
+     "fees_6mo": 67,
+     "usd_per_fee_usd": 10.18,
+     "evals_bought": 1.01,
+     "no_pay_pct": 41.3,
+     "med_first_pay": 57.0
+    },
+    "2026H2|E2": {
+     "pass7": 32.7,
+     "pass10": 41.0,
+     "pass30": 66.0,
+     "pass60": 71.2,
+     "fail10": 2.6,
+     "fail30": 18.2,
+     "med_days": 8.0,
+     "net_month": 129,
+     "net_p10_6mo": -106,
+     "fees_6mo": 86,
+     "usd_per_fee_usd": 10.03,
+     "evals_bought": 1.42,
+     "no_pay_pct": 31.6,
+     "med_first_pay": 52.0
+    },
+    "2026H2|E3": {
+     "pass7": 38.0,
+     "pass10": 46.5,
+     "pass30": 66.0,
+     "pass60": 68.3,
+     "fail10": 9.2,
+     "fail30": 27.2,
+     "med_days": 6.0,
+     "net_month": 138,
+     "net_p10_6mo": -106,
+     "fees_6mo": 89,
+     "usd_per_fee_usd": 10.32,
+     "evals_bought": 1.47,
+     "no_pay_pct": 30.4,
+     "med_first_pay": 48.0
+    },
+    "2026H2|E4": {
+     "pass7": 40.0,
+     "pass10": 48.4,
+     "pass30": 62.7,
+     "pass60": 63.2,
+     "fail10": 21.9,
+     "fail30": 36.5,
+     "med_days": 5.5,
+     "net_month": 142,
+     "net_p10_6mo": -106,
+     "fees_6mo": 94,
+     "usd_per_fee_usd": 10.04,
+     "evals_bought": 1.58,
+     "no_pay_pct": 30.0,
+     "med_first_pay": 45.0
+    },
+    "2026H2|E5": {
+     "pass7": 6.5,
+     "pass10": 15.2,
+     "pass30": 67.0,
+     "pass60": 90.7,
+     "fail10": 0.0,
+     "fail30": 2.5,
+     "med_days": 20.0,
+     "net_month": 121,
+     "net_p10_6mo": -63,
+     "fees_6mo": 70,
+     "usd_per_fee_usd": 11.47,
+     "evals_bought": 1.06,
+     "no_pay_pct": 29.5,
+     "med_first_pay": 59.0
+    },
+    "2026H2|E6": {
+     "pass7": 30.9,
+     "pass10": 42.6,
+     "pass30": 70.0,
+     "pass60": 72.3,
+     "fail10": 10.8,
+     "fail30": 26.7,
+     "med_days": 9.0,
+     "net_month": 140,
+     "net_p10_6mo": -63,
+     "fees_6mo": 86,
+     "usd_per_fee_usd": 10.7,
+     "evals_bought": 1.41,
+     "no_pay_pct": 29.4,
+     "med_first_pay": 48.0
+    },
+    "2026H2|E7": {
+     "pass7": 30.9,
+     "pass10": 38.8,
+     "pass30": 62.0,
+     "pass60": 69.5,
+     "fail10": 0.0,
+     "fail30": 3.2,
+     "med_days": 9.0,
+     "net_month": 106,
+     "net_p10_6mo": -106,
+     "fees_6mo": 78,
+     "usd_per_fee_usd": 9.17,
+     "evals_bought": 1.25,
+     "no_pay_pct": 42.2,
+     "med_first_pay": 50.0
+    },
+    "2026H2|E8": {
+     "pass7": 38.0,
+     "pass10": 46.5,
+     "pass30": 65.2,
+     "pass60": 70.6,
+     "fail10": 9.2,
+     "fail30": 14.8,
+     "med_days": 7.0,
+     "net_month": 128,
+     "net_p10_6mo": -106,
+     "fees_6mo": 85,
+     "usd_per_fee_usd": 10.01,
+     "evals_bought": 1.4,
+     "no_pay_pct": 33.0,
+     "med_first_pay": 50.0
+    },
+    "2026H2|E9": {
+     "pass7": 25.9,
+     "pass10": 35.0,
+     "pass30": 60.7,
+     "pass60": 63.5,
+     "fail10": 18.4,
+     "fail30": 35.1,
+     "med_days": 9.0,
+     "net_month": 133,
+     "net_p10_6mo": -106,
+     "fees_6mo": 96,
+     "usd_per_fee_usd": 9.33,
+     "evals_bought": 1.64,
+     "no_pay_pct": 29.6,
+     "med_first_pay": 50.0
+    },
+    "2026H2|E10": {
+     "pass7": 37.9,
+     "pass10": 45.8,
+     "pass30": 58.1,
+     "pass60": 58.4,
+     "fail10": 31.9,
+     "fail30": 41.6,
+     "med_days": 5.0,
+     "net_month": 140,
+     "net_p10_6mo": -106,
+     "fees_6mo": 102,
+     "usd_per_fee_usd": 9.21,
+     "evals_bought": 1.77,
+     "no_pay_pct": 30.0,
+     "med_first_pay": 45.0
+    },
+    "2021-25|E0": {
+     "pass7": 15.8,
+     "pass10": 18.6,
+     "pass30": 24.8,
+     "pass60": 25.2,
+     "fail10": 13.8,
+     "fail30": 66.0,
+     "med_days": 5.0,
+     "net_month": -24,
+     "net_p10_6mo": -321,
+     "fees_6mo": 167,
+     "usd_per_fee_usd": 0.13,
+     "evals_bought": 3.42,
+     "no_pay_pct": 94.4,
+     "med_first_pay": 63.0
+    },
+    "2021-25|E1": {
+     "pass7": 12.0,
+     "pass10": 15.0,
+     "pass30": 24.6,
+     "pass60": 27.7,
+     "fail10": 0.0,
+     "fail30": 9.3,
+     "med_days": 10.0,
+     "net_month": -16,
+     "net_p10_6mo": -149,
+     "fees_6mo": 110,
+     "usd_per_fee_usd": 0.12,
+     "evals_bought": 2.09,
+     "no_pay_pct": 96.8,
+     "med_first_pay": 51.0
+    },
+    "2021-25|E2": {
+     "pass7": 17.4,
+     "pass10": 20.2,
+     "pass30": 23.7,
+     "pass60": 23.7,
+     "fail10": 47.1,
+     "fail30": 75.8,
+     "med_days": 4.0,
+     "net_month": -27,
+     "net_p10_6mo": -364,
+     "fees_6mo": 189,
+     "usd_per_fee_usd": 0.15,
+     "evals_bought": 3.92,
+     "no_pay_pct": 93.3,
+     "med_first_pay": 56.0
+    },
+    "2021-25|E3": {
+     "pass7": 19.4,
+     "pass10": 21.6,
+     "pass30": 23.9,
+     "pass60": 23.9,
+     "fail10": 65.8,
+     "fail30": 76.0,
+     "med_days": 3.0,
+     "net_month": -28,
+     "net_p10_6mo": -407,
+     "fees_6mo": 195,
+     "usd_per_fee_usd": 0.15,
+     "evals_bought": 4.08,
+     "no_pay_pct": 92.5,
+     "med_first_pay": 49.0
+    },
+    "2021-25|E4": {
+     "pass7": 19.8,
+     "pass10": 21.9,
+     "pass30": 23.8,
+     "pass60": 23.8,
+     "fail10": 72.7,
+     "fail30": 76.2,
+     "med_days": 3.0,
+     "net_month": -27,
+     "net_p10_6mo": -364,
+     "fees_6mo": 194,
+     "usd_per_fee_usd": 0.17,
+     "evals_bought": 4.05,
+     "no_pay_pct": 92.5,
+     "med_first_pay": 46.0
+    },
+    "2021-25|E5": {
+     "pass7": 9.7,
+     "pass10": 14.1,
+     "pass30": 27.6,
+     "pass60": 29.6,
+     "fail10": 27.6,
+     "fail30": 67.7,
+     "med_days": 11.0,
+     "net_month": -23,
+     "net_p10_6mo": -321,
+     "fees_6mo": 161,
+     "usd_per_fee_usd": 0.14,
+     "evals_bought": 3.27,
+     "no_pay_pct": 94.2,
+     "med_first_pay": 62.0
+    },
+    "2021-25|E6": {
+     "pass7": 18.9,
+     "pass10": 21.2,
+     "pass30": 23.2,
+     "pass60": 23.2,
+     "fail10": 68.9,
+     "fail30": 76.8,
+     "med_days": 3.0,
+     "net_month": -26,
+     "net_p10_6mo": -364,
+     "fees_6mo": 184,
+     "usd_per_fee_usd": 0.17,
+     "evals_bought": 3.82,
+     "no_pay_pct": 92.6,
+     "med_first_pay": 46.5
+    },
+    "2021-25|E7": {
+     "pass7": 16.4,
+     "pass10": 19.4,
+     "pass30": 25.0,
+     "pass60": 25.4,
+     "fail10": 14.6,
+     "fail30": 67.2,
+     "med_days": 5.0,
+     "net_month": -24,
+     "net_p10_6mo": -321,
+     "fees_6mo": 169,
+     "usd_per_fee_usd": 0.15,
+     "evals_bought": 3.48,
+     "no_pay_pct": 94.3,
+     "med_first_pay": 62.0
+    },
+    "2021-25|E8": {
+     "pass7": 19.4,
+     "pass10": 21.6,
+     "pass30": 23.8,
+     "pass60": 23.9,
+     "fail10": 65.8,
+     "fail30": 74.8,
+     "med_days": 3.0,
+     "net_month": -28,
+     "net_p10_6mo": -407,
+     "fees_6mo": 195,
+     "usd_per_fee_usd": 0.15,
+     "evals_bought": 4.06,
+     "no_pay_pct": 92.8,
+     "med_first_pay": 49.0
+    },
+    "2021-25|E9": {
+     "pass7": 15.4,
+     "pass10": 17.2,
+     "pass30": 18.6,
+     "pass60": 18.6,
+     "fail10": 74.7,
+     "fail30": 81.3,
+     "med_days": 3.0,
+     "net_month": -33,
+     "net_p10_6mo": -450,
+     "fees_6mo": 226,
+     "usd_per_fee_usd": 0.13,
+     "evals_bought": 4.8,
+     "no_pay_pct": 92.5,
+     "med_first_pay": 47.0
+    },
+    "2021-25|E10": {
+     "pass7": 17.6,
+     "pass10": 18.9,
+     "pass30": 20.0,
+     "pass60": 20.0,
+     "fail10": 78.3,
+     "fail30": 80.0,
+     "med_days": 2.0,
+     "net_month": -31,
+     "net_p10_6mo": -450,
+     "fees_6mo": 220,
+     "usd_per_fee_usd": 0.16,
+     "evals_bought": 4.66,
+     "no_pay_pct": 92.2,
+     "med_first_pay": 46.0
+    }
+   },
+   "candidate": "E6",
+   "candidate_passes": false,
+   "checks": {
+    "E1": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": -5,
+      "p": 0.99373
+     },
+     "2026H2": {
+      "diff_month": -7,
+      "p": 0.99998
+     },
+     "2021-25": {
+      "diff_month": 8,
+      "p": 0.0
+     }
+    },
+    "E2": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 12,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 20,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -3,
+      "p": 1.0
+     }
+    },
+    "E3": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 19,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 28,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -3,
+      "p": 1.0
+     }
+    },
+    "E4": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 24,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 32,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -3,
+      "p": 0.99993
+     }
+    },
+    "E5": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 14,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 12,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": 1,
+      "p": 0.0089
+     }
+    },
+    "E6": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 25,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 30,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -1,
+      "p": 0.98545
+     }
+    },
+    "E7": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": -4,
+      "p": 0.93895
+     },
+     "2026H2": {
+      "diff_month": -3,
+      "p": 0.92804
+     },
+     "2021-25": {
+      "diff_month": 0,
+      "p": 0.41609
+     }
+    },
+    "E8": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 14,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 18,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -3,
+      "p": 1.0
+     }
+    },
+    "E9": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 22,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 24,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -9,
+      "p": 1.0
+     }
+    },
+    "E10": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 24,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 31,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -7,
+      "p": 1.0
+     }
+    }
+   },
+   "speed_pick": "E0"
+  },
+  "ATLAS-50K": {
+   "stream": {
+    "2026H1": {
+     "trades": 112,
+     "trades_week": 4.38,
+     "win_pct": 37.5,
+     "pf": 2.83,
+     "net_1mnq": 8161,
+     "usd_month_1mnq": 1339,
+     "max_dd_1mnq": 714,
+     "net_base": 37339,
+     "usd_month_base": 6126
+    },
+    "2026H2": {
+     "trades": 51,
+     "trades_week": 3.27,
+     "win_pct": 37.3,
+     "pf": 3.14,
+     "net_1mnq": 3546,
+     "usd_month_1mnq": 955,
+     "max_dd_1mnq": 539,
+     "net_base": 6178,
+     "usd_month_base": 1663
+    },
+    "2021-25": {
+     "trades": 1125,
+     "trades_week": 5.2,
+     "win_pct": 20.1,
+     "pf": 1.17,
+     "net_1mnq": 6993,
+     "usd_month_1mnq": 136,
+     "max_dd_1mnq": 2843,
+     "net_base": 14752,
+     "usd_month_base": 287
+    }
+   },
+   "cells": {
+    "2026H1|E0": {
+     "pass7": 31.9,
+     "pass10": 43.5,
+     "pass30": 77.8,
+     "pass60": 89.7,
+     "fail10": 0.0,
+     "fail30": 2.6,
+     "med_days": 11.0,
+     "net_month": 473,
+     "net_p10_6mo": -92,
+     "fees_6mo": 131,
+     "usd_per_fee_usd": 22.6,
+     "evals_bought": 1.08,
+     "no_pay_pct": 21.2,
+     "med_first_pay": 43.0
+    },
+    "2026H1|E1": {
+     "pass7": 34.2,
+     "pass10": 46.6,
+     "pass30": 82.5,
+     "pass60": 94.3,
+     "fail10": 0.0,
+     "fail30": 0.0,
+     "med_days": 11.0,
+     "net_month": 480,
+     "net_p10_6mo": -92,
+     "fees_6mo": 125,
+     "usd_per_fee_usd": 24.1,
+     "evals_bought": 1.0,
+     "no_pay_pct": 20.8,
+     "med_first_pay": 42.0
+    },
+    "2026H1|E2": {
+     "pass7": 46.5,
+     "pass10": 55.1,
+     "pass30": 74.7,
+     "pass60": 77.9,
+     "fail10": 4.0,
+     "fail30": 17.7,
+     "med_days": 6.0,
+     "net_month": 496,
+     "net_p10_6mo": -92,
+     "fees_6mo": 156,
+     "usd_per_fee_usd": 20.04,
+     "evals_bought": 1.32,
+     "no_pay_pct": 19.7,
+     "med_first_pay": 41.0
+    },
+    "2026H1|E3": {
+     "pass7": 48.2,
+     "pass10": 55.5,
+     "pass30": 68.4,
+     "pass60": 69.0,
+     "fail10": 16.9,
+     "fail30": 30.2,
+     "med_days": 4.0,
+     "net_month": 508,
+     "net_p10_6mo": -92,
+     "fees_6mo": 176,
+     "usd_per_fee_usd": 18.34,
+     "evals_bought": 1.52,
+     "no_pay_pct": 19.2,
+     "med_first_pay": 38.0
+    },
+    "2026H1|E4": {
+     "pass7": 50.0,
+     "pass10": 55.1,
+     "pass30": 61.5,
+     "pass60": 61.5,
+     "fail10": 30.6,
+     "fail30": 38.3,
+     "med_days": 4.0,
+     "net_month": 526,
+     "net_p10_6mo": -92,
+     "fees_6mo": 202,
+     "usd_per_fee_usd": 16.64,
+     "evals_bought": 1.78,
+     "no_pay_pct": 18.1,
+     "med_first_pay": 36.0
+    },
+    "2026H1|E5": {
+     "pass7": 30.8,
+     "pass10": 46.1,
+     "pass30": 84.0,
+     "pass60": 87.4,
+     "fail10": 3.8,
+     "fail30": 11.9,
+     "med_days": 10.0,
+     "net_month": 510,
+     "net_p10_6mo": -92,
+     "fees_6mo": 142,
+     "usd_per_fee_usd": 22.48,
+     "evals_bought": 1.17,
+     "no_pay_pct": 17.8,
+     "med_first_pay": 41.0
+    },
+    "2026H1|E6": {
+     "pass7": 50.8,
+     "pass10": 58.3,
+     "pass30": 66.7,
+     "pass60": 66.7,
+     "fail10": 26.6,
+     "fail30": 33.3,
+     "med_days": 4.0,
+     "net_month": 527,
+     "net_p10_6mo": -92,
+     "fees_6mo": 183,
+     "usd_per_fee_usd": 18.24,
+     "evals_bought": 1.58,
+     "no_pay_pct": 19.0,
+     "med_first_pay": 36.0
+    },
+    "2026H1|E7": {
+     "pass7": 45.6,
+     "pass10": 56.5,
+     "pass30": 77.7,
+     "pass60": 82.5,
+     "fail10": 0.1,
+     "fail30": 4.0,
+     "med_days": 7.0,
+     "net_month": 467,
+     "net_p10_6mo": -92,
+     "fees_6mo": 140,
+     "usd_per_fee_usd": 20.96,
+     "evals_bought": 1.17,
+     "no_pay_pct": 23.2,
+     "med_first_pay": 40.0
+    },
+    "2026H1|E8": {
+     "pass7": 48.2,
+     "pass10": 55.5,
+     "pass30": 68.5,
+     "pass60": 73.2,
+     "fail10": 16.9,
+     "fail30": 21.1,
+     "med_days": 5.0,
+     "net_month": 492,
+     "net_p10_6mo": -92,
+     "fees_6mo": 161,
+     "usd_per_fee_usd": 19.33,
+     "evals_bought": 1.38,
+     "no_pay_pct": 20.6,
+     "med_first_pay": 39.0
+    },
+    "2026H1|E9": {
+     "pass7": 42.1,
+     "pass10": 49.9,
+     "pass30": 57.2,
+     "pass60": 57.2,
+     "fail10": 37.6,
+     "fail30": 42.8,
+     "med_days": 5.0,
+     "net_month": 520,
+     "net_p10_6mo": -92,
+     "fees_6mo": 215,
+     "usd_per_fee_usd": 15.53,
+     "evals_bought": 1.92,
+     "no_pay_pct": 18.3,
+     "med_first_pay": 37.0
+    },
+    "2026H1|E10": {
+     "pass7": 46.6,
+     "pass10": 50.9,
+     "pass30": 53.8,
+     "pass60": 53.8,
+     "fail10": 44.3,
+     "fail30": 46.2,
+     "med_days": 3.0,
+     "net_month": 527,
+     "net_p10_6mo": -92,
+     "fees_6mo": 230,
+     "usd_per_fee_usd": 14.76,
+     "evals_bought": 2.07,
+     "no_pay_pct": 18.6,
+     "med_first_pay": 35.0
+    },
+    "2026H2|E0": {
+     "pass7": 4.9,
+     "pass10": 8.8,
+     "pass30": 49.4,
+     "pass60": 77.7,
+     "fail10": 0.0,
+     "fail30": 0.1,
+     "med_days": 25.0,
+     "net_month": 211,
+     "net_p10_6mo": -92,
+     "fees_6mo": 106,
+     "usd_per_fee_usd": 13.01,
+     "evals_bought": 1.08,
+     "no_pay_pct": 31.6,
+     "med_first_pay": 71.0
+    },
+    "2026H2|E1": {
+     "pass7": 16.1,
+     "pass10": 25.4,
+     "pass30": 68.4,
+     "pass60": 87.2,
+     "fail10": 0.0,
+     "fail30": 0.0,
+     "med_days": 17.0,
+     "net_month": 265,
+     "net_p10_6mo": -92,
+     "fees_6mo": 101,
+     "usd_per_fee_usd": 16.74,
+     "evals_bought": 1.0,
+     "no_pay_pct": 26.2,
+     "med_first_pay": 62.0
+    },
+    "2026H2|E2": {
+     "pass7": 33.5,
+     "pass10": 42.9,
+     "pass30": 71.8,
+     "pass60": 79.5,
+     "fail10": 0.3,
+     "fail30": 8.6,
+     "med_days": 9.0,
+     "net_month": 290,
+     "net_p10_6mo": -92,
+     "fees_6mo": 126,
+     "usd_per_fee_usd": 14.83,
+     "evals_bought": 1.25,
+     "no_pay_pct": 21.9,
+     "med_first_pay": 56.0
+    },
+    "2026H2|E3": {
+     "pass7": 35.9,
+     "pass10": 45.0,
+     "pass30": 70.5,
+     "pass60": 73.8,
+     "fail10": 3.7,
+     "fail30": 20.6,
+     "med_days": 8.0,
+     "net_month": 307,
+     "net_p10_6mo": -92,
+     "fees_6mo": 138,
+     "usd_per_fee_usd": 14.38,
+     "evals_bought": 1.37,
+     "no_pay_pct": 20.1,
+     "med_first_pay": 54.0
+    },
+    "2026H2|E4": {
+     "pass7": 38.3,
+     "pass10": 47.3,
+     "pass30": 66.2,
+     "pass60": 67.1,
+     "fail10": 12.5,
+     "fail30": 31.9,
+     "med_days": 6.0,
+     "net_month": 314,
+     "net_p10_6mo": -92,
+     "fees_6mo": 149,
+     "usd_per_fee_usd": 13.64,
+     "evals_bought": 1.49,
+     "no_pay_pct": 19.6,
+     "med_first_pay": 53.0
+    },
+    "2026H2|E5": {
+     "pass7": 8.8,
+     "pass10": 17.9,
+     "pass30": 68.7,
+     "pass60": 90.0,
+     "fail10": 0.0,
+     "fail30": 3.1,
+     "med_days": 19.0,
+     "net_month": 273,
+     "net_p10_6mo": -92,
+     "fees_6mo": 108,
+     "usd_per_fee_usd": 16.18,
+     "evals_bought": 1.08,
+     "no_pay_pct": 21.9,
+     "med_first_pay": 63.0
+    },
+    "2026H2|E6": {
+     "pass7": 35.2,
+     "pass10": 46.4,
+     "pass30": 71.3,
+     "pass60": 73.3,
+     "fail10": 10.2,
+     "fail30": 25.4,
+     "med_days": 8.0,
+     "net_month": 321,
+     "net_p10_6mo": -92,
+     "fees_6mo": 141,
+     "usd_per_fee_usd": 14.68,
+     "evals_bought": 1.39,
+     "no_pay_pct": 19.0,
+     "med_first_pay": 52.0
+    },
+    "2026H2|E7": {
+     "pass7": 29.1,
+     "pass10": 38.1,
+     "pass30": 67.8,
+     "pass60": 76.2,
+     "fail10": 0.0,
+     "fail30": 1.4,
+     "med_days": 10.0,
+     "net_month": 251,
+     "net_p10_6mo": -184,
+     "fees_6mo": 117,
+     "usd_per_fee_usd": 13.84,
+     "evals_bought": 1.17,
+     "no_pay_pct": 32.2,
+     "med_first_pay": 56.0
+    },
+    "2026H2|E8": {
+     "pass7": 35.9,
+     "pass10": 45.0,
+     "pass30": 69.2,
+     "pass60": 77.7,
+     "fail10": 3.7,
+     "fail30": 8.0,
+     "med_days": 8.0,
+     "net_month": 281,
+     "net_p10_6mo": -92,
+     "fees_6mo": 125,
+     "usd_per_fee_usd": 14.51,
+     "evals_bought": 1.24,
+     "no_pay_pct": 24.9,
+     "med_first_pay": 56.0
+    },
+    "2026H2|E9": {
+     "pass7": 27.0,
+     "pass10": 35.4,
+     "pass30": 60.5,
+     "pass60": 62.6,
+     "fail10": 19.9,
+     "fail30": 36.5,
+     "med_days": 9.0,
+     "net_month": 298,
+     "net_p10_6mo": -92,
+     "fees_6mo": 164,
+     "usd_per_fee_usd": 11.89,
+     "evals_bought": 1.66,
+     "no_pay_pct": 20.3,
+     "med_first_pay": 55.0
+    },
+    "2026H2|E10": {
+     "pass7": 35.7,
+     "pass10": 43.6,
+     "pass30": 59.0,
+     "pass60": 59.3,
+     "fail10": 30.6,
+     "fail30": 40.5,
+     "med_days": 6.0,
+     "net_month": 321,
+     "net_p10_6mo": -92,
+     "fees_6mo": 171,
+     "usd_per_fee_usd": 12.25,
+     "evals_bought": 1.72,
+     "no_pay_pct": 18.8,
+     "med_first_pay": 51.0
+    },
+    "2021-25|E0": {
+     "pass7": 14.6,
+     "pass10": 18.2,
+     "pass30": 26.1,
+     "pass60": 27.7,
+     "fail10": 3.9,
+     "fail30": 52.1,
+     "med_days": 7.0,
+     "net_month": -36,
+     "net_p10_6mo": -551,
+     "fees_6mo": 278,
+     "usd_per_fee_usd": 0.21,
+     "evals_bought": 3.02,
+     "no_pay_pct": 92.4,
+     "med_first_pay": 66.0
+    },
+    "2021-25|E1": {
+     "pass7": 12.8,
+     "pass10": 15.8,
+     "pass30": 25.1,
+     "pass60": 29.2,
+     "fail10": 0.0,
+     "fail30": 4.3,
+     "med_days": 10.0,
+     "net_month": -23,
+     "net_p10_6mo": -275,
+     "fees_6mo": 174,
+     "usd_per_fee_usd": 0.22,
+     "evals_bought": 1.89,
+     "no_pay_pct": 95.3,
+     "med_first_pay": 58.0
+    },
+    "2021-25|E2": {
+     "pass7": 18.1,
+     "pass10": 21.1,
+     "pass30": 25.1,
+     "pass60": 25.1,
+     "fail10": 32.6,
+     "fail30": 73.2,
+     "med_days": 4.0,
+     "net_month": -41,
+     "net_p10_6mo": -734,
+     "fees_6mo": 338,
+     "usd_per_fee_usd": 0.27,
+     "evals_bought": 3.68,
+     "no_pay_pct": 89.1,
+     "med_first_pay": 60.0
+    },
+    "2021-25|E3": {
+     "pass7": 19.1,
+     "pass10": 21.8,
+     "pass30": 24.6,
+     "pass60": 24.6,
+     "fail10": 55.8,
+     "fail30": 75.3,
+     "med_days": 3.0,
+     "net_month": -40,
+     "net_p10_6mo": -734,
+     "fees_6mo": 341,
+     "usd_per_fee_usd": 0.29,
+     "evals_bought": 3.71,
+     "no_pay_pct": 88.9,
+     "med_first_pay": 55.0
+    },
+    "2021-25|E4": {
+     "pass7": 20.3,
+     "pass10": 22.2,
+     "pass30": 24.2,
+     "pass60": 24.2,
+     "fail10": 69.6,
+     "fail30": 75.8,
+     "med_days": 3.0,
+     "net_month": -42,
+     "net_p10_6mo": -734,
+     "fees_6mo": 361,
+     "usd_per_fee_usd": 0.29,
+     "evals_bought": 3.93,
+     "no_pay_pct": 88.0,
+     "med_first_pay": 50.0
+    },
+    "2021-25|E5": {
+     "pass7": 11.1,
+     "pass10": 15.9,
+     "pass30": 29.4,
+     "pass60": 30.7,
+     "fail10": 29.3,
+     "fail30": 66.4,
+     "med_days": 10.0,
+     "net_month": -35,
+     "net_p10_6mo": -643,
+     "fees_6mo": 291,
+     "usd_per_fee_usd": 0.27,
+     "evals_bought": 3.16,
+     "no_pay_pct": 90.8,
+     "med_first_pay": 58.0
+    },
+    "2021-25|E6": {
+     "pass7": 19.4,
+     "pass10": 21.9,
+     "pass30": 24.4,
+     "pass60": 24.4,
+     "fail10": 66.3,
+     "fail30": 75.5,
+     "med_days": 4.0,
+     "net_month": -41,
+     "net_p10_6mo": -734,
+     "fees_6mo": 345,
+     "usd_per_fee_usd": 0.29,
+     "evals_bought": 3.76,
+     "no_pay_pct": 88.0,
+     "med_first_pay": 53.0
+    },
+    "2021-25|E7": {
+     "pass7": 16.5,
+     "pass10": 20.0,
+     "pass30": 26.4,
+     "pass60": 26.6,
+     "fail10": 5.8,
+     "fail30": 59.8,
+     "med_days": 6.0,
+     "net_month": -37,
+     "net_p10_6mo": -551,
+     "fees_6mo": 294,
+     "usd_per_fee_usd": 0.24,
+     "evals_bought": 3.2,
+     "no_pay_pct": 91.5,
+     "med_first_pay": 63.5
+    },
+    "2021-25|E8": {
+     "pass7": 19.1,
+     "pass10": 21.8,
+     "pass30": 24.1,
+     "pass60": 24.5,
+     "fail10": 55.8,
+     "fail30": 71.9,
+     "med_days": 3.0,
+     "net_month": -42,
+     "net_p10_6mo": -734,
+     "fees_6mo": 341,
+     "usd_per_fee_usd": 0.26,
+     "evals_bought": 3.72,
+     "no_pay_pct": 89.7,
+     "med_first_pay": 55.0
+    },
+    "2021-25|E9": {
+     "pass7": 15.4,
+     "pass10": 17.1,
+     "pass30": 19.0,
+     "pass60": 19.0,
+     "fail10": 76.2,
+     "fail30": 81.0,
+     "med_days": 3.0,
+     "net_month": -57,
+     "net_p10_6mo": -918,
+     "fees_6mo": 444,
+     "usd_per_fee_usd": 0.23,
+     "evals_bought": 4.84,
+     "no_pay_pct": 88.8,
+     "med_first_pay": 51.0
+    },
+    "2021-25|E10": {
+     "pass7": 17.9,
+     "pass10": 19.4,
+     "pass30": 20.7,
+     "pass60": 20.7,
+     "fail10": 77.6,
+     "fail30": 79.3,
+     "med_days": 2.0,
+     "net_month": -49,
+     "net_p10_6mo": -826,
+     "fees_6mo": 397,
+     "usd_per_fee_usd": 0.26,
+     "evals_bought": 4.33,
+     "no_pay_pct": 88.1,
+     "med_first_pay": 48.0
+    }
+   },
+   "candidate": "E6",
+   "candidate_passes": false,
+   "checks": {
+    "E1": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 7,
+      "p": 0.03108
+     },
+     "2026H2": {
+      "diff_month": 54,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": 14,
+      "p": 0.0
+     }
+    },
+    "E2": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 23,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 79,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -5,
+      "p": 0.99988
+     }
+    },
+    "E3": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 35,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 95,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -4,
+      "p": 0.99611
+     }
+    },
+    "E4": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 53,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 103,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -6,
+      "p": 0.99991
+     }
+    },
+    "E5": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 37,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 61,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": 1,
+      "p": 0.19867
+     }
+    },
+    "E6": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 54,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 109,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -4,
+      "p": 0.99899
+     }
+    },
+    "E7": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": -6,
+      "p": 0.85138
+     },
+     "2026H2": {
+      "diff_month": 40,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -1,
+      "p": 0.70456
+     }
+    },
+    "E8": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 20,
+      "p": 9e-05
+     },
+     "2026H2": {
+      "diff_month": 70,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -5,
+      "p": 0.99993
+     }
+    },
+    "E9": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 47,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 86,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -21,
+      "p": 1.0
+     }
+    },
+    "E10": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 55,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 110,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -12,
+      "p": 1.0
+     }
+    }
+   },
+   "speed_pick": "E0"
+  },
+  "STACK-50K": {
+   "stream": {
+    "2026H1": {
+     "trades": 192,
+     "trades_week": 7.5,
+     "win_pct": 31.2,
+     "pf": 2.79,
+     "net_1mnq": 12914,
+     "usd_month_1mnq": 2119,
+     "max_dd_1mnq": 903,
+     "net_base": 72439,
+     "usd_month_base": 11885
+    },
+    "2026H2": {
+     "trades": 91,
+     "trades_week": 5.83,
+     "win_pct": 36.3,
+     "pf": 2.79,
+     "net_1mnq": 6384,
+     "usd_month_1mnq": 1719,
+     "max_dd_1mnq": 717,
+     "net_base": 15779,
+     "usd_month_base": 4248
+    },
+    "2021-25": {
+     "trades": 1636,
+     "trades_week": 7.57,
+     "win_pct": 18.9,
+     "pf": 1.12,
+     "net_1mnq": 7147,
+     "usd_month_1mnq": 139,
+     "max_dd_1mnq": 4902,
+     "net_base": 13380,
+     "usd_month_base": 260
+    }
+   },
+   "cells": {
+    "2026H1|E0": {
+     "pass7": 51.5,
+     "pass10": 64.0,
+     "pass30": 88.2,
+     "pass60": 92.5,
+     "fail10": 0.5,
+     "fail30": 4.5,
+     "med_days": 7.0,
+     "net_month": 711,
+     "net_p10_6mo": -92,
+     "fees_6mo": 164,
+     "usd_per_fee_usd": 27.09,
+     "evals_bought": 1.09,
+     "no_pay_pct": 16.4,
+     "med_first_pay": 32.0
+    },
+    "2026H1|E1": {
+     "pass7": 52.6,
+     "pass10": 65.0,
+     "pass30": 90.2,
+     "pass60": 96.7,
+     "fail10": 0.0,
+     "fail30": 0.1,
+     "med_days": 7.0,
+     "net_month": 716,
+     "net_p10_6mo": -92,
+     "fees_6mo": 155,
+     "usd_per_fee_usd": 28.66,
+     "evals_bought": 1.0,
+     "no_pay_pct": 17.0,
+     "med_first_pay": 31.0
+    },
+    "2026H1|E2": {
+     "pass7": 60.4,
+     "pass10": 67.7,
+     "pass30": 79.8,
+     "pass60": 81.2,
+     "fail10": 9.7,
+     "fail30": 18.2,
+     "med_days": 4.0,
+     "net_month": 734,
+     "net_p10_6mo": -92,
+     "fees_6mo": 193,
+     "usd_per_fee_usd": 23.8,
+     "evals_bought": 1.39,
+     "no_pay_pct": 16.2,
+     "med_first_pay": 30.0
+    },
+    "2026H1|E3": {
+     "pass7": 61.5,
+     "pass10": 67.2,
+     "pass30": 74.1,
+     "pass60": 74.2,
+     "fail10": 18.9,
+     "fail30": 25.7,
+     "med_days": 3.0,
+     "net_month": 747,
+     "net_p10_6mo": -92,
+     "fees_6mo": 210,
+     "usd_per_fee_usd": 22.34,
+     "evals_bought": 1.56,
+     "no_pay_pct": 15.8,
+     "med_first_pay": 29.0
+    },
+    "2026H1|E4": {
+     "pass7": 58.1,
+     "pass10": 63.3,
+     "pass30": 66.5,
+     "pass60": 66.5,
+     "fail10": 30.8,
+     "fail30": 33.5,
+     "med_days": 3.0,
+     "net_month": 744,
+     "net_p10_6mo": -92,
+     "fees_6mo": 235,
+     "usd_per_fee_usd": 20.02,
+     "evals_bought": 1.82,
+     "no_pay_pct": 16.4,
+     "med_first_pay": 28.0
+    },
+    "2026H1|E5": {
+     "pass7": 53.1,
+     "pass10": 66.6,
+     "pass30": 85.2,
+     "pass60": 85.3,
+     "fail10": 9.2,
+     "fail30": 14.6,
+     "med_days": 6.0,
+     "net_month": 744,
+     "net_p10_6mo": -92,
+     "fees_6mo": 183,
+     "usd_per_fee_usd": 25.38,
+     "evals_bought": 1.27,
+     "no_pay_pct": 15.5,
+     "med_first_pay": 30.0
+    },
+    "2026H1|E6": {
+     "pass7": 60.4,
+     "pass10": 66.0,
+     "pass30": 69.4,
+     "pass60": 69.4,
+     "fail10": 28.9,
+     "fail30": 30.6,
+     "med_days": 3.0,
+     "net_month": 753,
+     "net_p10_6mo": -92,
+     "fees_6mo": 228,
+     "usd_per_fee_usd": 20.82,
+     "evals_bought": 1.75,
+     "no_pay_pct": 15.7,
+     "med_first_pay": 28.0
+    },
+    "2026H1|E7": {
+     "pass7": 60.8,
+     "pass10": 68.5,
+     "pass30": 80.7,
+     "pass60": 82.5,
+     "fail10": 1.6,
+     "fail30": 10.9,
+     "med_days": 4.0,
+     "net_month": 717,
+     "net_p10_6mo": -92,
+     "fees_6mo": 177,
+     "usd_per_fee_usd": 25.32,
+     "evals_bought": 1.23,
+     "no_pay_pct": 16.2,
+     "med_first_pay": 30.5
+    },
+    "2026H1|E8": {
+     "pass7": 61.5,
+     "pass10": 67.2,
+     "pass30": 75.8,
+     "pass60": 77.2,
+     "fail10": 18.9,
+     "fail30": 20.9,
+     "med_days": 3.0,
+     "net_month": 735,
+     "net_p10_6mo": -92,
+     "fees_6mo": 201,
+     "usd_per_fee_usd": 22.99,
+     "evals_bought": 1.47,
+     "no_pay_pct": 16.2,
+     "med_first_pay": 29.0
+    },
+    "2026H1|E9": {
+     "pass7": 53.8,
+     "pass10": 60.2,
+     "pass30": 64.7,
+     "pass60": 64.7,
+     "fail10": 33.6,
+     "fail30": 35.3,
+     "med_days": 3.0,
+     "net_month": 745,
+     "net_p10_6mo": -92,
+     "fees_6mo": 248,
+     "usd_per_fee_usd": 19.02,
+     "evals_bought": 1.97,
+     "no_pay_pct": 15.8,
+     "med_first_pay": 29.0
+    },
+    "2026H1|E10": {
+     "pass7": 55.8,
+     "pass10": 59.2,
+     "pass30": 60.9,
+     "pass60": 60.9,
+     "fail10": 38.0,
+     "fail30": 39.1,
+     "med_days": 3.0,
+     "net_month": 749,
+     "net_p10_6mo": -92,
+     "fees_6mo": 264,
+     "usd_per_fee_usd": 18.01,
+     "evals_bought": 2.14,
+     "no_pay_pct": 16.2,
+     "med_first_pay": 28.0
+    },
+    "2026H2|E0": {
+     "pass7": 20.0,
+     "pass10": 31.7,
+     "pass30": 79.8,
+     "pass60": 89.9,
+     "fail10": 0.1,
+     "fail30": 2.6,
+     "med_days": 14.0,
+     "net_month": 572,
+     "net_p10_6mo": -92,
+     "fees_6mo": 147,
+     "usd_per_fee_usd": 24.44,
+     "evals_bought": 1.11,
+     "no_pay_pct": 15.4,
+     "med_first_pay": 43.0
+    },
+    "2026H2|E1": {
+     "pass7": 34.9,
+     "pass10": 50.4,
+     "pass30": 84.3,
+     "pass60": 92.8,
+     "fail10": 0.0,
+     "fail30": 0.0,
+     "med_days": 10.0,
+     "net_month": 581,
+     "net_p10_6mo": -92,
+     "fees_6mo": 139,
+     "usd_per_fee_usd": 26.09,
+     "evals_bought": 1.0,
+     "no_pay_pct": 18.6,
+     "med_first_pay": 37.5
+    },
+    "2026H2|E2": {
+     "pass7": 51.0,
+     "pass10": 63.4,
+     "pass30": 81.7,
+     "pass60": 83.7,
+     "fail10": 3.4,
+     "fail30": 14.1,
+     "med_days": 6.0,
+     "net_month": 618,
+     "net_p10_6mo": -92,
+     "fees_6mo": 169,
+     "usd_per_fee_usd": 22.91,
+     "evals_bought": 1.29,
+     "no_pay_pct": 15.8,
+     "med_first_pay": 35.0
+    },
+    "2026H2|E3": {
+     "pass7": 52.0,
+     "pass10": 63.5,
+     "pass30": 78.5,
+     "pass60": 78.8,
+     "fail10": 10.5,
+     "fail30": 20.9,
+     "med_days": 5.0,
+     "net_month": 631,
+     "net_p10_6mo": -92,
+     "fees_6mo": 183,
+     "usd_per_fee_usd": 21.63,
+     "evals_bought": 1.43,
+     "no_pay_pct": 15.2,
+     "med_first_pay": 33.0
+    },
+    "2026H2|E4": {
+     "pass7": 54.4,
+     "pass10": 64.8,
+     "pass30": 74.0,
+     "pass60": 74.0,
+     "fail10": 19.4,
+     "fail30": 25.9,
+     "med_days": 5.0,
+     "net_month": 638,
+     "net_p10_6mo": -92,
+     "fees_6mo": 195,
+     "usd_per_fee_usd": 20.63,
+     "evals_bought": 1.54,
+     "no_pay_pct": 15.6,
+     "med_first_pay": 33.0
+    },
+    "2026H2|E5": {
+     "pass7": 29.6,
+     "pass10": 47.8,
+     "pass30": 82.5,
+     "pass60": 84.3,
+     "fail10": 8.0,
+     "fail30": 15.3,
+     "med_days": 9.0,
+     "net_month": 613,
+     "net_p10_6mo": -92,
+     "fees_6mo": 165,
+     "usd_per_fee_usd": 23.29,
+     "evals_bought": 1.25,
+     "no_pay_pct": 14.8,
+     "med_first_pay": 38.0
+    },
+    "2026H2|E6": {
+     "pass7": 52.6,
+     "pass10": 64.8,
+     "pass30": 75.9,
+     "pass60": 76.0,
+     "fail10": 19.4,
+     "fail30": 23.9,
+     "med_days": 5.0,
+     "net_month": 635,
+     "net_p10_6mo": -92,
+     "fees_6mo": 190,
+     "usd_per_fee_usd": 21.03,
+     "evals_bought": 1.49,
+     "no_pay_pct": 15.8,
+     "med_first_pay": 33.0
+    },
+    "2026H2|E7": {
+     "pass7": 47.4,
+     "pass10": 59.0,
+     "pass30": 80.3,
+     "pass60": 83.2,
+     "fail10": 0.3,
+     "fail30": 5.1,
+     "med_days": 7.0,
+     "net_month": 580,
+     "net_p10_6mo": -92,
+     "fees_6mo": 157,
+     "usd_per_fee_usd": 23.16,
+     "evals_bought": 1.2,
+     "no_pay_pct": 18.4,
+     "med_first_pay": 36.0
+    },
+    "2026H2|E8": {
+     "pass7": 52.0,
+     "pass10": 63.5,
+     "pass30": 78.4,
+     "pass60": 80.0,
+     "fail10": 10.5,
+     "fail30": 14.3,
+     "med_days": 5.0,
+     "net_month": 620,
+     "net_p10_6mo": -92,
+     "fees_6mo": 176,
+     "usd_per_fee_usd": 22.19,
+     "evals_bought": 1.36,
+     "no_pay_pct": 15.6,
+     "med_first_pay": 34.0
+    },
+    "2026H2|E9": {
+     "pass7": 46.4,
+     "pass10": 56.6,
+     "pass30": 65.0,
+     "pass60": 65.0,
+     "fail10": 31.5,
+     "fail30": 35.0,
+     "med_days": 5.0,
+     "net_month": 630,
+     "net_p10_6mo": -92,
+     "fees_6mo": 221,
+     "usd_per_fee_usd": 18.13,
+     "evals_bought": 1.82,
+     "no_pay_pct": 15.8,
+     "med_first_pay": 33.0
+    },
+    "2026H2|E10": {
+     "pass7": 49.3,
+     "pass10": 56.5,
+     "pass30": 60.4,
+     "pass60": 60.5,
+     "fail10": 37.5,
+     "fail30": 39.5,
+     "med_days": 4.0,
+     "net_month": 634,
+     "net_p10_6mo": -92,
+     "fees_6mo": 235,
+     "usd_per_fee_usd": 17.19,
+     "evals_bought": 1.97,
+     "no_pay_pct": 16.0,
+     "med_first_pay": 32.0
+    },
+    "2021-25|E0": {
+     "pass7": 17.8,
+     "pass10": 21.6,
+     "pass30": 29.2,
+     "pass60": 30.2,
+     "fail10": 8.9,
+     "fail30": 59.5,
+     "med_days": 6.0,
+     "net_month": -36,
+     "net_p10_6mo": -551,
+     "fees_6mo": 285,
+     "usd_per_fee_usd": 0.25,
+     "evals_bought": 3.1,
+     "no_pay_pct": 90.2,
+     "med_first_pay": 67.0
+    },
+    "2021-25|E1": {
+     "pass7": 16.3,
+     "pass10": 19.6,
+     "pass30": 28.3,
+     "pass60": 31.5,
+     "fail10": 0.0,
+     "fail30": 9.4,
+     "med_days": 7.0,
+     "net_month": -24,
+     "net_p10_6mo": -275,
+     "fees_6mo": 187,
+     "usd_per_fee_usd": 0.23,
+     "evals_bought": 2.04,
+     "no_pay_pct": 93.9,
+     "med_first_pay": 61.0
+    },
+    "2021-25|E2": {
+     "pass7": 21.6,
+     "pass10": 24.4,
+     "pass30": 28.0,
+     "pass60": 28.0,
+     "fail10": 44.0,
+     "fail30": 71.8,
+     "med_days": 4.0,
+     "net_month": -38,
+     "net_p10_6mo": -643,
+     "fees_6mo": 314,
+     "usd_per_fee_usd": 0.27,
+     "evals_bought": 3.42,
+     "no_pay_pct": 88.8,
+     "med_first_pay": 52.0
+    },
+    "2021-25|E3": {
+     "pass7": 22.1,
+     "pass10": 24.7,
+     "pass30": 27.2,
+     "pass60": 27.2,
+     "fail10": 61.0,
+     "fail30": 72.8,
+     "med_days": 3.0,
+     "net_month": -40,
+     "net_p10_6mo": -643,
+     "fees_6mo": 330,
+     "usd_per_fee_usd": 0.28,
+     "evals_bought": 3.59,
+     "no_pay_pct": 88.0,
+     "med_first_pay": 51.0
+    },
+    "2021-25|E4": {
+     "pass7": 22.2,
+     "pass10": 24.6,
+     "pass30": 26.6,
+     "pass60": 26.6,
+     "fail10": 69.3,
+     "fail30": 73.4,
+     "med_days": 3.0,
+     "net_month": -39,
+     "net_p10_6mo": -643,
+     "fees_6mo": 335,
+     "usd_per_fee_usd": 0.31,
+     "evals_bought": 3.65,
+     "no_pay_pct": 87.2,
+     "med_first_pay": 47.0
+    },
+    "2021-25|E5": {
+     "pass7": 14.2,
+     "pass10": 19.8,
+     "pass30": 30.2,
+     "pass60": 30.6,
+     "fail10": 43.6,
+     "fail30": 68.4,
+     "med_days": 8.0,
+     "net_month": -36,
+     "net_p10_6mo": -643,
+     "fees_6mo": 303,
+     "usd_per_fee_usd": 0.29,
+     "evals_bought": 3.3,
+     "no_pay_pct": 88.2,
+     "med_first_pay": 53.0
+    },
+    "2021-25|E6": {
+     "pass7": 22.6,
+     "pass10": 25.1,
+     "pass30": 27.6,
+     "pass60": 27.6,
+     "fail10": 67.4,
+     "fail30": 72.4,
+     "med_days": 3.0,
+     "net_month": -38,
+     "net_p10_6mo": -643,
+     "fees_6mo": 326,
+     "usd_per_fee_usd": 0.3,
+     "evals_bought": 3.55,
+     "no_pay_pct": 87.5,
+     "med_first_pay": 49.0
+    },
+    "2021-25|E7": {
+     "pass7": 20.4,
+     "pass10": 23.4,
+     "pass30": 27.7,
+     "pass60": 27.9,
+     "fail10": 18.5,
+     "fail30": 67.8,
+     "med_days": 4.0,
+     "net_month": -40,
+     "net_p10_6mo": -643,
+     "fees_6mo": 314,
+     "usd_per_fee_usd": 0.23,
+     "evals_bought": 3.42,
+     "no_pay_pct": 90.5,
+     "med_first_pay": 60.0
+    },
+    "2021-25|E8": {
+     "pass7": 22.1,
+     "pass10": 24.7,
+     "pass30": 27.1,
+     "pass60": 27.2,
+     "fail10": 61.0,
+     "fail30": 71.5,
+     "med_days": 3.0,
+     "net_month": -39,
+     "net_p10_6mo": -643,
+     "fees_6mo": 329,
+     "usd_per_fee_usd": 0.28,
+     "evals_bought": 3.58,
+     "no_pay_pct": 88.4,
+     "med_first_pay": 51.0
+    },
+    "2021-25|E9": {
+     "pass7": 18.4,
+     "pass10": 20.3,
+     "pass30": 21.6,
+     "pass60": 21.6,
+     "fail10": 76.2,
+     "fail30": 78.4,
+     "med_days": 3.0,
+     "net_month": -56,
+     "net_p10_6mo": -918,
+     "fees_6mo": 428,
+     "usd_per_fee_usd": 0.21,
+     "evals_bought": 4.66,
+     "no_pay_pct": 88.5,
+     "med_first_pay": 48.0
+    },
+    "2021-25|E10": {
+     "pass7": 20.0,
+     "pass10": 21.3,
+     "pass30": 22.2,
+     "pass60": 22.2,
+     "fail10": 76.6,
+     "fail30": 77.8,
+     "med_days": 2.0,
+     "net_month": -51,
+     "net_p10_6mo": -826,
+     "fees_6mo": 400,
+     "usd_per_fee_usd": 0.24,
+     "evals_bought": 4.36,
+     "no_pay_pct": 88.0,
+     "med_first_pay": 45.0
+    }
+   },
+   "candidate": "E6",
+   "candidate_passes": false,
+   "checks": {
+    "E1": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 4,
+      "p": 0.2162
+     },
+     "2026H2": {
+      "diff_month": 9,
+      "p": 0.04567
+     },
+     "2021-25": {
+      "diff_month": 12,
+      "p": 0.0
+     }
+    },
+    "E2": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 22,
+      "p": 0.00028
+     },
+     "2026H2": {
+      "diff_month": 45,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -2,
+      "p": 0.9521
+     }
+    },
+    "E3": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 35,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 58,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -4,
+      "p": 0.9952
+     }
+    },
+    "E4": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 33,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 65,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -3,
+      "p": 0.96281
+     }
+    },
+    "E5": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 33,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 41,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": 0,
+      "p": 0.57274
+     }
+    },
+    "E6": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 42,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 62,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -2,
+      "p": 0.93941
+     }
+    },
+    "E7": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 6,
+      "p": 0.20369
+     },
+     "2026H2": {
+      "diff_month": 7,
+      "p": 0.13524
+     },
+     "2021-25": {
+      "diff_month": -5,
+      "p": 0.99976
+     }
+    },
+    "E8": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 24,
+      "p": 0.00021
+     },
+     "2026H2": {
+      "diff_month": 48,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -4,
+      "p": 0.99354
+     }
+    },
+    "E9": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 34,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 57,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -21,
+      "p": 1.0
+     }
+    },
+    "E10": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 37,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 61,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -15,
+      "p": 1.0
+     }
+    }
+   },
+   "speed_pick": "E0"
+  },
+  "STACK-25K": {
+   "stream": {
+    "2026H1": {
+     "trades": 192,
+     "trades_week": 7.5,
+     "win_pct": 31.2,
+     "pf": 2.79,
+     "net_1mnq": 12914,
+     "usd_month_1mnq": 2119,
+     "max_dd_1mnq": 903,
+     "net_base": 72439,
+     "usd_month_base": 11885
+    },
+    "2026H2": {
+     "trades": 91,
+     "trades_week": 5.83,
+     "win_pct": 36.3,
+     "pf": 2.79,
+     "net_1mnq": 6384,
+     "usd_month_1mnq": 1719,
+     "max_dd_1mnq": 717,
+     "net_base": 15779,
+     "usd_month_base": 4248
+    },
+    "2021-25": {
+     "trades": 1636,
+     "trades_week": 7.57,
+     "win_pct": 18.9,
+     "pf": 1.12,
+     "net_1mnq": 7147,
+     "usd_month_1mnq": 139,
+     "max_dd_1mnq": 4902,
+     "net_base": 13380,
+     "usd_month_base": 260
+    }
+   },
+   "cells": {
+    "2026H1|E0": {
+     "pass7": 53.3,
+     "pass10": 62.8,
+     "pass30": 83.7,
+     "pass60": 87.0,
+     "fail10": 2.1,
+     "fail30": 9.5,
+     "med_days": 5.0,
+     "net_month": 334,
+     "net_p10_6mo": -63,
+     "fees_6mo": 98,
+     "usd_per_fee_usd": 21.37,
+     "evals_bought": 1.19,
+     "no_pay_pct": 15.8,
+     "med_first_pay": 34.0
+    },
+    "2026H1|E1": {
+     "pass7": 48.6,
+     "pass10": 60.0,
+     "pass30": 87.2,
+     "pass60": 95.0,
+     "fail10": 0.0,
+     "fail30": 0.0,
+     "med_days": 7.0,
+     "net_month": 327,
+     "net_p10_6mo": -63,
+     "fees_6mo": 90,
+     "usd_per_fee_usd": 22.9,
+     "evals_bought": 1.0,
+     "no_pay_pct": 16.4,
+     "med_first_pay": 35.0
+    },
+    "2026H1|E2": {
+     "pass7": 57.0,
+     "pass10": 64.8,
+     "pass30": 76.0,
+     "pass60": 76.3,
+     "fail10": 14.7,
+     "fail30": 23.3,
+     "med_days": 4.0,
+     "net_month": 345,
+     "net_p10_6mo": -63,
+     "fees_6mo": 112,
+     "usd_per_fee_usd": 19.47,
+     "evals_bought": 1.48,
+     "no_pay_pct": 14.8,
+     "med_first_pay": 33.0
+    },
+    "2026H1|E3": {
+     "pass7": 60.3,
+     "pass10": 65.3,
+     "pass30": 71.0,
+     "pass60": 71.0,
+     "fail10": 23.9,
+     "fail30": 28.9,
+     "med_days": 3.0,
+     "net_month": 350,
+     "net_p10_6mo": -63,
+     "fees_6mo": 121,
+     "usd_per_fee_usd": 18.35,
+     "evals_bought": 1.67,
+     "no_pay_pct": 14.8,
+     "med_first_pay": 31.0
+    },
+    "2026H1|E4": {
+     "pass7": 58.8,
+     "pass10": 62.6,
+     "pass30": 64.5,
+     "pass60": 64.5,
+     "fail10": 34.1,
+     "fail30": 35.5,
+     "med_days": 3.0,
+     "net_month": 353,
+     "net_p10_6mo": -63,
+     "fees_6mo": 131,
+     "usd_per_fee_usd": 17.12,
+     "evals_bought": 1.9,
+     "no_pay_pct": 15.3,
+     "med_first_pay": 29.0
+    },
+    "2026H1|E5": {
+     "pass7": 49.1,
+     "pass10": 64.2,
+     "pass30": 85.2,
+     "pass60": 85.5,
+     "fail10": 8.1,
+     "fail30": 14.2,
+     "med_days": 7.0,
+     "net_month": 346,
+     "net_p10_6mo": -63,
+     "fees_6mo": 102,
+     "usd_per_fee_usd": 21.26,
+     "evals_bought": 1.25,
+     "no_pay_pct": 15.0,
+     "med_first_pay": 33.0
+    },
+    "2026H1|E6": {
+     "pass7": 61.5,
+     "pass10": 66.3,
+     "pass30": 69.5,
+     "pass60": 69.5,
+     "fail10": 29.3,
+     "fail30": 30.5,
+     "med_days": 3.0,
+     "net_month": 357,
+     "net_p10_6mo": -63,
+     "fees_6mo": 123,
+     "usd_per_fee_usd": 18.48,
+     "evals_bought": 1.7,
+     "no_pay_pct": 14.8,
+     "med_first_pay": 30.0
+    },
+    "2026H1|E7": {
+     "pass7": 57.6,
+     "pass10": 64.4,
+     "pass30": 75.6,
+     "pass60": 78.6,
+     "fail10": 2.8,
+     "fail30": 14.9,
+     "med_days": 4.0,
+     "net_month": 323,
+     "net_p10_6mo": -63,
+     "fees_6mo": 103,
+     "usd_per_fee_usd": 19.8,
+     "evals_bought": 1.32,
+     "no_pay_pct": 17.0,
+     "med_first_pay": 34.0
+    },
+    "2026H1|E8": {
+     "pass7": 60.3,
+     "pass10": 65.3,
+     "pass30": 71.7,
+     "pass60": 73.0,
+     "fail10": 23.9,
+     "fail30": 25.6,
+     "med_days": 3.0,
+     "net_month": 344,
+     "net_p10_6mo": -63,
+     "fees_6mo": 117,
+     "usd_per_fee_usd": 18.6,
+     "evals_bought": 1.6,
+     "no_pay_pct": 15.6,
+     "med_first_pay": 31.0
+    },
+    "2026H1|E9": {
+     "pass7": 55.0,
+     "pass10": 60.1,
+     "pass30": 64.3,
+     "pass60": 64.3,
+     "fail10": 33.5,
+     "fail30": 35.7,
+     "med_days": 3.0,
+     "net_month": 353,
+     "net_p10_6mo": -63,
+     "fees_6mo": 132,
+     "usd_per_fee_usd": 17.0,
+     "evals_bought": 1.93,
+     "no_pay_pct": 14.5,
+     "med_first_pay": 30.0
+    },
+    "2026H1|E10": {
+     "pass7": 56.4,
+     "pass10": 58.5,
+     "pass30": 60.0,
+     "pass60": 60.0,
+     "fail10": 39.1,
+     "fail30": 40.0,
+     "med_days": 2.0,
+     "net_month": 353,
+     "net_p10_6mo": -63,
+     "fees_6mo": 140,
+     "usd_per_fee_usd": 16.11,
+     "evals_bought": 2.11,
+     "no_pay_pct": 15.1,
+     "med_first_pay": 29.0
+    },
+    "2026H2|E0": {
+     "pass7": 37.5,
+     "pass10": 53.4,
+     "pass30": 80.5,
+     "pass60": 84.0,
+     "fail10": 0.3,
+     "fail30": 7.0,
+     "med_days": 8.0,
+     "net_month": 249,
+     "net_p10_6mo": -63,
+     "fees_6mo": 91,
+     "usd_per_fee_usd": 17.38,
+     "evals_bought": 1.23,
+     "no_pay_pct": 25.1,
+     "med_first_pay": 36.0
+    },
+    "2026H2|E1": {
+     "pass7": 31.2,
+     "pass10": 44.6,
+     "pass30": 78.0,
+     "pass60": 86.5,
+     "fail10": 0.0,
+     "fail30": 0.0,
+     "med_days": 10.0,
+     "net_month": 226,
+     "net_p10_6mo": -63,
+     "fees_6mo": 80,
+     "usd_per_fee_usd": 17.9,
+     "evals_bought": 1.02,
+     "no_pay_pct": 31.6,
+     "med_first_pay": 36.0
+    },
+    "2026H2|E2": {
+     "pass7": 54.4,
+     "pass10": 65.0,
+     "pass30": 77.5,
+     "pass60": 78.5,
+     "fail10": 8.6,
+     "fail30": 19.9,
+     "med_days": 5.0,
+     "net_month": 262,
+     "net_p10_6mo": -63,
+     "fees_6mo": 100,
+     "usd_per_fee_usd": 16.75,
+     "evals_bought": 1.39,
+     "no_pay_pct": 25.1,
+     "med_first_pay": 32.0
+    },
+    "2026H2|E3": {
+     "pass7": 55.2,
+     "pass10": 65.2,
+     "pass30": 73.6,
+     "pass60": 73.8,
+     "fail10": 17.0,
+     "fail30": 25.9,
+     "med_days": 4.0,
+     "net_month": 265,
+     "net_p10_6mo": -63,
+     "fees_6mo": 108,
+     "usd_per_fee_usd": 15.72,
+     "evals_bought": 1.57,
+     "no_pay_pct": 25.1,
+     "med_first_pay": 31.0
+    },
+    "2026H2|E4": {
+     "pass7": 57.5,
+     "pass10": 66.2,
+     "pass30": 71.5,
+     "pass60": 71.5,
+     "fail10": 24.4,
+     "fail30": 28.5,
+     "med_days": 4.0,
+     "net_month": 269,
+     "net_p10_6mo": -63,
+     "fees_6mo": 111,
+     "usd_per_fee_usd": 15.57,
+     "evals_bought": 1.61,
+     "no_pay_pct": 25.5,
+     "med_first_pay": 30.0
+    },
+    "2026H2|E5": {
+     "pass7": 25.8,
+     "pass10": 42.4,
+     "pass30": 83.3,
+     "pass60": 86.2,
+     "fail10": 5.2,
+     "fail30": 12.9,
+     "med_days": 11.0,
+     "net_month": 252,
+     "net_p10_6mo": -63,
+     "fees_6mo": 91,
+     "usd_per_fee_usd": 17.68,
+     "evals_bought": 1.21,
+     "no_pay_pct": 24.8,
+     "med_first_pay": 36.0
+    },
+    "2026H2|E6": {
+     "pass7": 52.1,
+     "pass10": 65.0,
+     "pass30": 74.2,
+     "pass60": 74.2,
+     "fail10": 21.9,
+     "fail30": 25.8,
+     "med_days": 5.0,
+     "net_month": 269,
+     "net_p10_6mo": -63,
+     "fees_6mo": 106,
+     "usd_per_fee_usd": 16.18,
+     "evals_bought": 1.53,
+     "no_pay_pct": 24.3,
+     "med_first_pay": 31.0
+    },
+    "2026H2|E7": {
+     "pass7": 45.5,
+     "pass10": 56.0,
+     "pass30": 73.7,
+     "pass60": 77.0,
+     "fail10": 1.2,
+     "fail30": 9.2,
+     "med_days": 6.0,
+     "net_month": 232,
+     "net_p10_6mo": -63,
+     "fees_6mo": 93,
+     "usd_per_fee_usd": 16.02,
+     "evals_bought": 1.29,
+     "no_pay_pct": 29.2,
+     "med_first_pay": 35.0
+    },
+    "2026H2|E8": {
+     "pass7": 55.2,
+     "pass10": 65.2,
+     "pass30": 73.5,
+     "pass60": 74.8,
+     "fail10": 17.0,
+     "fail30": 21.7,
+     "med_days": 4.0,
+     "net_month": 262,
+     "net_p10_6mo": -63,
+     "fees_6mo": 105,
+     "usd_per_fee_usd": 15.93,
+     "evals_bought": 1.51,
+     "no_pay_pct": 24.9,
+     "med_first_pay": 31.0
+    },
+    "2026H2|E9": {
+     "pass7": 46.1,
+     "pass10": 56.5,
+     "pass30": 64.5,
+     "pass60": 64.5,
+     "fail10": 30.4,
+     "fail30": 35.4,
+     "med_days": 5.0,
+     "net_month": 263,
+     "net_p10_6mo": -63,
+     "fees_6mo": 116,
+     "usd_per_fee_usd": 14.63,
+     "evals_bought": 1.75,
+     "no_pay_pct": 25.4,
+     "med_first_pay": 31.0
+    },
+    "2026H2|E10": {
+     "pass7": 54.2,
+     "pass10": 61.5,
+     "pass30": 63.5,
+     "pass60": 63.5,
+     "fail10": 34.6,
+     "fail30": 36.5,
+     "med_days": 4.0,
+     "net_month": 266,
+     "net_p10_6mo": -106,
+     "fees_6mo": 126,
+     "usd_per_fee_usd": 13.64,
+     "evals_bought": 1.98,
+     "no_pay_pct": 25.7,
+     "med_first_pay": 29.0
+    },
+    "2021-25|E0": {
+     "pass7": 19.9,
+     "pass10": 22.6,
+     "pass30": 27.4,
+     "pass60": 27.6,
+     "fail10": 23.4,
+     "fail30": 67.8,
+     "med_days": 4.0,
+     "net_month": -22,
+     "net_p10_6mo": -321,
+     "fees_6mo": 164,
+     "usd_per_fee_usd": 0.18,
+     "evals_bought": 3.35,
+     "no_pay_pct": 92.7,
+     "med_first_pay": 55.0
+    },
+    "2021-25|E1": {
+     "pass7": 15.7,
+     "pass10": 18.8,
+     "pass30": 26.5,
+     "pass60": 28.9,
+     "fail10": 0.1,
+     "fail30": 16.4,
+     "med_days": 6.0,
+     "net_month": -16,
+     "net_p10_6mo": -192,
+     "fees_6mo": 115,
+     "usd_per_fee_usd": 0.15,
+     "evals_bought": 2.21,
+     "no_pay_pct": 95.9,
+     "med_first_pay": 65.0
+    },
+    "2021-25|E2": {
+     "pass7": 21.9,
+     "pass10": 24.4,
+     "pass30": 26.5,
+     "pass60": 26.6,
+     "fail10": 56.1,
+     "fail30": 73.4,
+     "med_days": 3.0,
+     "net_month": -24,
+     "net_p10_6mo": -364,
+     "fees_6mo": 183,
+     "usd_per_fee_usd": 0.2,
+     "evals_bought": 3.79,
+     "no_pay_pct": 91.5,
+     "med_first_pay": 52.0
+    },
+    "2021-25|E3": {
+     "pass7": 22.7,
+     "pass10": 24.4,
+     "pass30": 26.0,
+     "pass60": 26.0,
+     "fail10": 68.1,
+     "fail30": 74.0,
+     "med_days": 3.0,
+     "net_month": -25,
+     "net_p10_6mo": -364,
+     "fees_6mo": 187,
+     "usd_per_fee_usd": 0.19,
+     "evals_bought": 3.89,
+     "no_pay_pct": 91.8,
+     "med_first_pay": 45.0
+    },
+    "2021-25|E4": {
+     "pass7": 22.9,
+     "pass10": 24.7,
+     "pass30": 25.4,
+     "pass60": 25.4,
+     "fail10": 73.0,
+     "fail30": 74.5,
+     "med_days": 2.0,
+     "net_month": -24,
+     "net_p10_6mo": -364,
+     "fees_6mo": 185,
+     "usd_per_fee_usd": 0.22,
+     "evals_bought": 3.85,
+     "no_pay_pct": 90.2,
+     "med_first_pay": 44.0
+    },
+    "2021-25|E5": {
+     "pass7": 12.8,
+     "pass10": 18.4,
+     "pass30": 29.2,
+     "pass60": 29.8,
+     "fail10": 42.5,
+     "fail30": 69.1,
+     "med_days": 9.0,
+     "net_month": -22,
+     "net_p10_6mo": -321,
+     "fees_6mo": 167,
+     "usd_per_fee_usd": 0.2,
+     "evals_bought": 3.42,
+     "no_pay_pct": 92.3,
+     "med_first_pay": 54.0
+    },
+    "2021-25|E6": {
+     "pass7": 23.5,
+     "pass10": 25.4,
+     "pass30": 26.8,
+     "pass60": 26.8,
+     "fail10": 70.3,
+     "fail30": 73.2,
+     "med_days": 3.0,
+     "net_month": -23,
+     "net_p10_6mo": -321,
+     "fees_6mo": 174,
+     "usd_per_fee_usd": 0.2,
+     "evals_bought": 3.58,
+     "no_pay_pct": 91.0,
+     "med_first_pay": 45.0
+    },
+    "2021-25|E7": {
+     "pass7": 20.6,
+     "pass10": 22.9,
+     "pass30": 26.2,
+     "pass60": 26.4,
+     "fail10": 28.0,
+     "fail30": 70.6,
+     "med_days": 4.0,
+     "net_month": -24,
+     "net_p10_6mo": -364,
+     "fees_6mo": 176,
+     "usd_per_fee_usd": 0.18,
+     "evals_bought": 3.64,
+     "no_pay_pct": 92.2,
+     "med_first_pay": 63.0
+    },
+    "2021-25|E8": {
+     "pass7": 22.7,
+     "pass10": 24.4,
+     "pass30": 26.1,
+     "pass60": 26.1,
+     "fail10": 68.1,
+     "fail30": 73.2,
+     "med_days": 3.0,
+     "net_month": -26,
+     "net_p10_6mo": -364,
+     "fees_6mo": 186,
+     "usd_per_fee_usd": 0.17,
+     "evals_bought": 3.85,
+     "no_pay_pct": 92.3,
+     "med_first_pay": 45.0
+    },
+    "2021-25|E9": {
+     "pass7": 18.6,
+     "pass10": 20.1,
+     "pass30": 21.1,
+     "pass60": 21.1,
+     "fail10": 75.4,
+     "fail30": 78.8,
+     "med_days": 3.0,
+     "net_month": -30,
+     "net_p10_6mo": -450,
+     "fees_6mo": 217,
+     "usd_per_fee_usd": 0.17,
+     "evals_bought": 4.59,
+     "no_pay_pct": 91.1,
+     "med_first_pay": 47.0
+    },
+    "2021-25|E10": {
+     "pass7": 20.4,
+     "pass10": 21.2,
+     "pass30": 21.7,
+     "pass60": 21.7,
+     "fail10": 77.7,
+     "fail30": 78.3,
+     "med_days": 2.0,
+     "net_month": -31,
+     "net_p10_6mo": -450,
+     "fees_6mo": 219,
+     "usd_per_fee_usd": 0.16,
+     "evals_bought": 4.63,
+     "no_pay_pct": 90.9,
+     "med_first_pay": 42.5
+    }
+   },
+   "candidate": "E6",
+   "candidate_passes": false,
+   "checks": {
+    "E1": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": -7,
+      "p": 0.99754
+     },
+     "2026H2": {
+      "diff_month": -23,
+      "p": 1.0
+     },
+     "2021-25": {
+      "diff_month": 6,
+      "p": 0.0
+     }
+    },
+    "E2": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 11,
+      "p": 2e-05
+     },
+     "2026H2": {
+      "diff_month": 13,
+      "p": 3e-05
+     },
+     "2021-25": {
+      "diff_month": -2,
+      "p": 0.99948
+     }
+    },
+    "E3": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 16,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 16,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -3,
+      "p": 0.99999
+     }
+    },
+    "E4": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 19,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 19,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -2,
+      "p": 0.99353
+     }
+    },
+    "E5": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 12,
+      "p": 4e-05
+     },
+     "2026H2": {
+      "diff_month": 2,
+      "p": 0.19871
+     },
+     "2021-25": {
+      "diff_month": 0,
+      "p": 0.41569
+     }
+    },
+    "E6": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 23,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 20,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -1,
+      "p": 0.9124
+     }
+    },
+    "E7": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": -11,
+      "p": 0.9999
+     },
+     "2026H2": {
+      "diff_month": -18,
+      "p": 1.0
+     },
+     "2021-25": {
+      "diff_month": -2,
+      "p": 0.99624
+     }
+    },
+    "E8": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 10,
+      "p": 0.00028
+     },
+     "2026H2": {
+      "diff_month": 13,
+      "p": 5e-05
+     },
+     "2021-25": {
+      "diff_month": -3,
+      "p": 1.0
+     }
+    },
+    "E9": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 19,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 13,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -8,
+      "p": 1.0
+     }
+    },
+    "E10": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 19,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 16,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -8,
+      "p": 1.0
+     }
+    }
+   },
+   "speed_pick": "E0"
+  },
+  "LIT-R25": {
+   "stream": {
+    "2026H1": {
+     "trades": 80,
+     "trades_week": 3.12,
+     "win_pct": 22.5,
+     "pf": 2.72,
+     "net_1mnq": 4754,
+     "usd_month_1mnq": 780,
+     "max_dd_1mnq": 781,
+     "net_base": 35100,
+     "usd_month_base": 5759
+    },
+    "2026H2": {
+     "trades": 40,
+     "trades_week": 2.56,
+     "win_pct": 35.0,
+     "pf": 2.49,
+     "net_1mnq": 2838,
+     "usd_month_1mnq": 764,
+     "max_dd_1mnq": 537,
+     "net_base": 9601,
+     "usd_month_base": 2585
+    },
+    "2021-25": {
+     "trades": 511,
+     "trades_week": 2.36,
+     "win_pct": 16.2,
+     "pf": 1.01,
+     "net_1mnq": 154,
+     "usd_month_1mnq": 3,
+     "max_dd_1mnq": 3229,
+     "net_base": -1372,
+     "usd_month_base": -27
+    }
+   },
+   "cells": {
+    "2026H1|E0": {
+     "pass7": 0.1,
+     "pass10": 0.1,
+     "pass30": 17.1,
+     "pass60": 55.6,
+     "fail10": 0.0,
+     "fail30": 0.3,
+     "med_days": 39.0,
+     "net_month": 1091,
+     "net_p10_6mo": -97,
+     "fees_6mo": 99,
+     "usd_per_fee_usd": 66.87,
+     "evals_bought": 1.02,
+     "no_pay_pct": 28.1,
+     "med_first_pay": 72.0
+    },
+    "2026H1|E1": {
+     "pass7": 0.1,
+     "pass10": 0.1,
+     "pass30": 16.8,
+     "pass60": 54.8,
+     "fail10": 0.0,
+     "fail30": 0.0,
+     "med_days": 39.0,
+     "net_month": 1072,
+     "net_p10_6mo": -97,
+     "fees_6mo": 97,
+     "usd_per_fee_usd": 67.19,
+     "evals_bought": 1.0,
+     "no_pay_pct": 29.6,
+     "med_first_pay": 72.0
+    },
+    "2026H1|E2": {
+     "pass7": 0.1,
+     "pass10": 0.1,
+     "pass30": 17.1,
+     "pass60": 55.9,
+     "fail10": 0.1,
+     "fail30": 2.5,
+     "med_days": 39.0,
+     "net_month": 1112,
+     "net_p10_6mo": -97,
+     "fees_6mo": 106,
+     "usd_per_fee_usd": 64.0,
+     "evals_bought": 1.09,
+     "no_pay_pct": 26.7,
+     "med_first_pay": 72.0
+    },
+    "2026H1|E3": {
+     "pass7": 0.1,
+     "pass10": 0.1,
+     "pass30": 17.1,
+     "pass60": 55.5,
+     "fail10": 0.1,
+     "fail30": 4.7,
+     "med_days": 38.0,
+     "net_month": 1128,
+     "net_p10_6mo": -97,
+     "fees_6mo": 109,
+     "usd_per_fee_usd": 63.34,
+     "evals_bought": 1.12,
+     "no_pay_pct": 25.4,
+     "med_first_pay": 72.0
+    },
+    "2026H1|E4": {
+     "pass7": 0.1,
+     "pass10": 0.1,
+     "pass30": 17.1,
+     "pass60": 55.5,
+     "fail10": 0.1,
+     "fail30": 5.3,
+     "med_days": 38.0,
+     "net_month": 1134,
+     "net_p10_6mo": -97,
+     "fees_6mo": 110,
+     "usd_per_fee_usd": 62.97,
+     "evals_bought": 1.13,
+     "no_pay_pct": 25.1,
+     "med_first_pay": 72.0
+    },
+    "2026H1|E5": {
+     "pass7": 0.1,
+     "pass10": 0.1,
+     "pass30": 17.1,
+     "pass60": 55.5,
+     "fail10": 0.1,
+     "fail30": 5.4,
+     "med_days": 38.0,
+     "net_month": 1135,
+     "net_p10_6mo": -97,
+     "fees_6mo": 110,
+     "usd_per_fee_usd": 62.83,
+     "evals_bought": 1.13,
+     "no_pay_pct": 25.0,
+     "med_first_pay": 72.0
+    },
+    "2026H1|E6": {
+     "pass7": 0.1,
+     "pass10": 0.1,
+     "pass30": 17.1,
+     "pass60": 55.5,
+     "fail10": 0.1,
+     "fail30": 5.4,
+     "med_days": 38.0,
+     "net_month": 1135,
+     "net_p10_6mo": -97,
+     "fees_6mo": 110,
+     "usd_per_fee_usd": 62.83,
+     "evals_bought": 1.13,
+     "no_pay_pct": 25.0,
+     "med_first_pay": 72.0
+    },
+    "2026H1|E7": {
+     "pass7": 0.1,
+     "pass10": 0.1,
+     "pass30": 17.1,
+     "pass60": 55.2,
+     "fail10": 0.0,
+     "fail30": 0.2,
+     "med_days": 39.0,
+     "net_month": 1092,
+     "net_p10_6mo": -97,
+     "fees_6mo": 100,
+     "usd_per_fee_usd": 66.43,
+     "evals_bought": 1.03,
+     "no_pay_pct": 27.9,
+     "med_first_pay": 72.0
+    },
+    "2026H1|E8": {
+     "pass7": 0.1,
+     "pass10": 0.1,
+     "pass30": 17.1,
+     "pass60": 55.6,
+     "fail10": 0.1,
+     "fail30": 0.5,
+     "med_days": 39.0,
+     "net_month": 1091,
+     "net_p10_6mo": -97,
+     "fees_6mo": 99,
+     "usd_per_fee_usd": 66.83,
+     "evals_bought": 1.02,
+     "no_pay_pct": 28.2,
+     "med_first_pay": 71.0
+    },
+    "2026H1|E9": {
+     "pass7": 0.1,
+     "pass10": 0.1,
+     "pass30": 17.0,
+     "pass60": 51.5,
+     "fail10": 4.2,
+     "fail30": 20.1,
+     "med_days": 37.0,
+     "net_month": 1140,
+     "net_p10_6mo": -194,
+     "fees_6mo": 135,
+     "usd_per_fee_usd": 51.79,
+     "evals_bought": 1.39,
+     "no_pay_pct": 24.6,
+     "med_first_pay": 72.0
+    },
+    "2026H1|E10": {
+     "pass7": 0.1,
+     "pass10": 0.1,
+     "pass30": 17.0,
+     "pass60": 51.5,
+     "fail10": 4.2,
+     "fail30": 20.1,
+     "med_days": 37.0,
+     "net_month": 1140,
+     "net_p10_6mo": -194,
+     "fees_6mo": 135,
+     "usd_per_fee_usd": 51.8,
+     "evals_bought": 1.39,
+     "no_pay_pct": 24.6,
+     "med_first_pay": 72.0
+    },
+    "2026H2|E0": {
+     "pass7": 0.1,
+     "pass10": 0.9,
+     "pass30": 21.9,
+     "pass60": 60.2,
+     "fail10": 0.0,
+     "fail30": 0.1,
+     "med_days": 36.0,
+     "net_month": 594,
+     "net_p10_6mo": -97,
+     "fees_6mo": 100,
+     "usd_per_fee_usd": 36.67,
+     "evals_bought": 1.03,
+     "no_pay_pct": 38.1,
+     "med_first_pay": 72.0
+    },
+    "2026H2|E1": {
+     "pass7": 0.1,
+     "pass10": 0.9,
+     "pass30": 21.9,
+     "pass60": 58.9,
+     "fail10": 0.0,
+     "fail30": 0.0,
+     "med_days": 36.0,
+     "net_month": 575,
+     "net_p10_6mo": -97,
+     "fees_6mo": 97,
+     "usd_per_fee_usd": 36.47,
+     "evals_bought": 1.0,
+     "no_pay_pct": 40.2,
+     "med_first_pay": 71.0
+    },
+    "2026H2|E2": {
+     "pass7": 0.1,
+     "pass10": 0.9,
+     "pass30": 21.9,
+     "pass60": 60.5,
+     "fail10": 0.0,
+     "fail30": 2.1,
+     "med_days": 36.5,
+     "net_month": 623,
+     "net_p10_6mo": -97,
+     "fees_6mo": 107,
+     "usd_per_fee_usd": 35.84,
+     "evals_bought": 1.1,
+     "no_pay_pct": 34.2,
+     "med_first_pay": 73.0
+    },
+    "2026H2|E3": {
+     "pass7": 0.1,
+     "pass10": 0.9,
+     "pass30": 21.9,
+     "pass60": 60.5,
+     "fail10": 0.0,
+     "fail30": 4.3,
+     "med_days": 36.5,
+     "net_month": 634,
+     "net_p10_6mo": -97,
+     "fees_6mo": 111,
+     "usd_per_fee_usd": 35.23,
+     "evals_bought": 1.14,
+     "no_pay_pct": 33.1,
+     "med_first_pay": 73.0
+    },
+    "2026H2|E4": {
+     "pass7": 0.1,
+     "pass10": 0.9,
+     "pass30": 22.0,
+     "pass60": 60.4,
+     "fail10": 0.0,
+     "fail30": 5.3,
+     "med_days": 36.0,
+     "net_month": 636,
+     "net_p10_6mo": -97,
+     "fees_6mo": 112,
+     "usd_per_fee_usd": 35.22,
+     "evals_bought": 1.15,
+     "no_pay_pct": 32.8,
+     "med_first_pay": 73.0
+    },
+    "2026H2|E5": {
+     "pass7": 0.1,
+     "pass10": 0.9,
+     "pass30": 22.0,
+     "pass60": 60.4,
+     "fail10": 0.0,
+     "fail30": 5.5,
+     "med_days": 36.0,
+     "net_month": 636,
+     "net_p10_6mo": -97,
+     "fees_6mo": 111,
+     "usd_per_fee_usd": 35.24,
+     "evals_bought": 1.15,
+     "no_pay_pct": 32.8,
+     "med_first_pay": 73.0
+    },
+    "2026H2|E6": {
+     "pass7": 0.1,
+     "pass10": 0.9,
+     "pass30": 22.0,
+     "pass60": 60.4,
+     "fail10": 0.0,
+     "fail30": 5.5,
+     "med_days": 36.0,
+     "net_month": 636,
+     "net_p10_6mo": -97,
+     "fees_6mo": 111,
+     "usd_per_fee_usd": 35.24,
+     "evals_bought": 1.15,
+     "no_pay_pct": 32.8,
+     "med_first_pay": 73.0
+    },
+    "2026H2|E7": {
+     "pass7": 0.1,
+     "pass10": 0.9,
+     "pass30": 21.9,
+     "pass60": 60.2,
+     "fail10": 0.0,
+     "fail30": 0.1,
+     "med_days": 36.0,
+     "net_month": 591,
+     "net_p10_6mo": -97,
+     "fees_6mo": 101,
+     "usd_per_fee_usd": 36.12,
+     "evals_bought": 1.04,
+     "no_pay_pct": 38.3,
+     "med_first_pay": 72.0
+    },
+    "2026H2|E8": {
+     "pass7": 0.1,
+     "pass10": 0.9,
+     "pass30": 21.9,
+     "pass60": 60.2,
+     "fail10": 0.0,
+     "fail30": 0.1,
+     "med_days": 36.0,
+     "net_month": 594,
+     "net_p10_6mo": -97,
+     "fees_6mo": 100,
+     "usd_per_fee_usd": 36.67,
+     "evals_bought": 1.03,
+     "no_pay_pct": 38.1,
+     "med_first_pay": 72.0
+    },
+    "2026H2|E9": {
+     "pass7": 0.1,
+     "pass10": 0.9,
+     "pass30": 21.8,
+     "pass60": 54.5,
+     "fail10": 2.1,
+     "fail30": 21.2,
+     "med_days": 35.0,
+     "net_month": 636,
+     "net_p10_6mo": -194,
+     "fees_6mo": 138,
+     "usd_per_fee_usd": 28.61,
+     "evals_bought": 1.42,
+     "no_pay_pct": 32.0,
+     "med_first_pay": 72.0
+    },
+    "2026H2|E10": {
+     "pass7": 0.1,
+     "pass10": 0.9,
+     "pass30": 21.8,
+     "pass60": 54.5,
+     "fail10": 2.1,
+     "fail30": 21.2,
+     "med_days": 35.0,
+     "net_month": 637,
+     "net_p10_6mo": -194,
+     "fees_6mo": 138,
+     "usd_per_fee_usd": 28.66,
+     "evals_bought": 1.42,
+     "no_pay_pct": 32.0,
+     "med_first_pay": 72.0
+    },
+    "2021-25|E0": {
+     "pass7": 0.0,
+     "pass10": 0.0,
+     "pass30": 0.3,
+     "pass60": 1.4,
+     "fail10": 0.0,
+     "fail30": 1.3,
+     "med_days": 44.5,
+     "net_month": -23,
+     "net_p10_6mo": -194,
+     "fees_6mo": 151,
+     "usd_per_fee_usd": 0.08,
+     "evals_bought": 1.55,
+     "no_pay_pct": 99.4,
+     "med_first_pay": 102.0
+    },
+    "2021-25|E1": {
+     "pass7": 0.0,
+     "pass10": 0.0,
+     "pass30": 0.3,
+     "pass60": 1.4,
+     "fail10": 0.0,
+     "fail30": 0.0,
+     "med_days": 44.0,
+     "net_month": -15,
+     "net_p10_6mo": -97,
+     "fees_6mo": 100,
+     "usd_per_fee_usd": 0.08,
+     "evals_bought": 1.03,
+     "no_pay_pct": 99.6,
+     "med_first_pay": 93.0
+    },
+    "2021-25|E2": {
+     "pass7": 0.0,
+     "pass10": 0.0,
+     "pass30": 0.3,
+     "pass60": 1.4,
+     "fail10": 0.0,
+     "fail30": 4.2,
+     "med_days": 44.5,
+     "net_month": -28,
+     "net_p10_6mo": -292,
+     "fees_6mo": 177,
+     "usd_per_fee_usd": 0.07,
+     "evals_bought": 1.82,
+     "no_pay_pct": 99.4,
+     "med_first_pay": 102.0
+    },
+    "2021-25|E3": {
+     "pass7": 0.0,
+     "pass10": 0.0,
+     "pass30": 0.3,
+     "pass60": 1.4,
+     "fail10": 0.0,
+     "fail30": 6.7,
+     "med_days": 44.5,
+     "net_month": -29,
+     "net_p10_6mo": -292,
+     "fees_6mo": 184,
+     "usd_per_fee_usd": 0.06,
+     "evals_bought": 1.89,
+     "no_pay_pct": 99.4,
+     "med_first_pay": 102.0
+    },
+    "2021-25|E4": {
+     "pass7": 0.0,
+     "pass10": 0.0,
+     "pass30": 0.3,
+     "pass60": 1.4,
+     "fail10": 0.0,
+     "fail30": 7.0,
+     "med_days": 44.5,
+     "net_month": -29,
+     "net_p10_6mo": -292,
+     "fees_6mo": 185,
+     "usd_per_fee_usd": 0.07,
+     "evals_bought": 1.91,
+     "no_pay_pct": 99.3,
+     "med_first_pay": 98.0
+    },
+    "2021-25|E5": {
+     "pass7": 0.0,
+     "pass10": 0.0,
+     "pass30": 0.3,
+     "pass60": 1.4,
+     "fail10": 0.0,
+     "fail30": 7.0,
+     "med_days": 44.5,
+     "net_month": -29,
+     "net_p10_6mo": -292,
+     "fees_6mo": 186,
+     "usd_per_fee_usd": 0.07,
+     "evals_bought": 1.91,
+     "no_pay_pct": 99.3,
+     "med_first_pay": 98.0
+    },
+    "2021-25|E6": {
+     "pass7": 0.0,
+     "pass10": 0.0,
+     "pass30": 0.3,
+     "pass60": 1.4,
+     "fail10": 0.0,
+     "fail30": 7.0,
+     "med_days": 44.5,
+     "net_month": -29,
+     "net_p10_6mo": -292,
+     "fees_6mo": 186,
+     "usd_per_fee_usd": 0.07,
+     "evals_bought": 1.91,
+     "no_pay_pct": 99.3,
+     "med_first_pay": 98.0
+    },
+    "2021-25|E7": {
+     "pass7": 0.0,
+     "pass10": 0.0,
+     "pass30": 0.3,
+     "pass60": 1.4,
+     "fail10": 0.0,
+     "fail30": 0.3,
+     "med_days": 44.5,
+     "net_month": -22,
+     "net_p10_6mo": -194,
+     "fees_6mo": 143,
+     "usd_per_fee_usd": 0.08,
+     "evals_bought": 1.47,
+     "no_pay_pct": 99.4,
+     "med_first_pay": 103.0
+    },
+    "2021-25|E8": {
+     "pass7": 0.0,
+     "pass10": 0.0,
+     "pass30": 0.3,
+     "pass60": 1.4,
+     "fail10": 0.0,
+     "fail30": 1.2,
+     "med_days": 44.5,
+     "net_month": -23,
+     "net_p10_6mo": -194,
+     "fees_6mo": 151,
+     "usd_per_fee_usd": 0.08,
+     "evals_bought": 1.55,
+     "no_pay_pct": 99.4,
+     "med_first_pay": 102.0
+    },
+    "2021-25|E9": {
+     "pass7": 0.0,
+     "pass10": 0.0,
+     "pass30": 0.3,
+     "pass60": 1.4,
+     "fail10": 1.3,
+     "fail30": 30.4,
+     "med_days": 44.0,
+     "net_month": -44,
+     "net_p10_6mo": -389,
+     "fees_6mo": 276,
+     "usd_per_fee_usd": 0.05,
+     "evals_bought": 2.83,
+     "no_pay_pct": 99.3,
+     "med_first_pay": 100.0
+    },
+    "2021-25|E10": {
+     "pass7": 0.0,
+     "pass10": 0.0,
+     "pass30": 0.3,
+     "pass60": 1.4,
+     "fail10": 1.3,
+     "fail30": 30.4,
+     "med_days": 44.0,
+     "net_month": -44,
+     "net_p10_6mo": -389,
+     "fees_6mo": 276,
+     "usd_per_fee_usd": 0.05,
+     "evals_bought": 2.84,
+     "no_pay_pct": 99.3,
+     "med_first_pay": 100.0
+    }
+   },
+   "candidate": "E9",
+   "candidate_passes": false,
+   "checks": {
+    "E1": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": -19,
+      "p": 0.99996
+     },
+     "2026H2": {
+      "diff_month": -19,
+      "p": 0.99999
+     }
+    },
+    "E2": {
+     "passes_rule": true,
+     "2026H1": {
+      "diff_month": 21,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 29,
+      "p": 0.0
+     }
+    },
+    "E3": {
+     "passes_rule": true,
+     "2026H1": {
+      "diff_month": 36,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 40,
+      "p": 0.0
+     }
+    },
+    "E4": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 43,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 42,
+      "p": 0.0
+     }
+    },
+    "E5": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 44,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 42,
+      "p": 0.0
+     }
+    },
+    "E6": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 44,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 42,
+      "p": 0.0
+     }
+    },
+    "E7": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 1,
+      "p": 0.39312
+     },
+     "2026H2": {
+      "diff_month": -3,
+      "p": 0.80184
+     }
+    },
+    "E8": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 0,
+      "p": 0.61733
+     },
+     "2026H2": {
+      "diff_month": 0,
+      "p": 1.0
+     }
+    },
+    "E9": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 49,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 42,
+      "p": 0.0
+     }
+    },
+    "E10": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 49,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 43,
+      "p": 0.0
+     }
+    }
+   },
+   "speed_pick": "E2"
+  },
+  "ATLAS-R25": {
+   "stream": {
+    "2026H1": {
+     "trades": 112,
+     "trades_week": 4.38,
+     "win_pct": 37.5,
+     "pf": 2.83,
+     "net_1mnq": 8161,
+     "usd_month_1mnq": 1339,
+     "max_dd_1mnq": 714,
+     "net_base": 37339,
+     "usd_month_base": 6126
+    },
+    "2026H2": {
+     "trades": 51,
+     "trades_week": 3.27,
+     "win_pct": 37.3,
+     "pf": 3.14,
+     "net_1mnq": 3546,
+     "usd_month_1mnq": 955,
+     "max_dd_1mnq": 539,
+     "net_base": 6178,
+     "usd_month_base": 1663
+    },
+    "2021-25": {
+     "trades": 1125,
+     "trades_week": 5.2,
+     "win_pct": 20.1,
+     "pf": 1.17,
+     "net_1mnq": 6993,
+     "usd_month_1mnq": 136,
+     "max_dd_1mnq": 2843,
+     "net_base": 14752,
+     "usd_month_base": 287
+    }
+   },
+   "cells": {
+    "2026H1|E0": {
+     "pass7": 0.1,
+     "pass10": 1.2,
+     "pass30": 32.4,
+     "pass60": 69.6,
+     "fail10": 0.2,
+     "fail30": 6.6,
+     "med_days": 32.0,
+     "net_month": 1211,
+     "net_p10_6mo": -97,
+     "fees_6mo": 114,
+     "usd_per_fee_usd": 64.99,
+     "evals_bought": 1.17,
+     "no_pay_pct": 26.4,
+     "med_first_pay": 59.0
+    },
+    "2026H1|E1": {
+     "pass7": 0.1,
+     "pass10": 0.8,
+     "pass30": 30.6,
+     "pass60": 71.2,
+     "fail10": 0.0,
+     "fail30": 0.0,
+     "med_days": 33.0,
+     "net_month": 1179,
+     "net_p10_6mo": -97,
+     "fees_6mo": 98,
+     "usd_per_fee_usd": 73.46,
+     "evals_bought": 1.0,
+     "no_pay_pct": 27.2,
+     "med_first_pay": 60.0
+    },
+    "2026H1|E2": {
+     "pass7": 0.1,
+     "pass10": 1.1,
+     "pass30": 34.3,
+     "pass60": 69.7,
+     "fail10": 4.2,
+     "fail30": 18.8,
+     "med_days": 31.0,
+     "net_month": 1290,
+     "net_p10_6mo": -97,
+     "fees_6mo": 125,
+     "usd_per_fee_usd": 63.19,
+     "evals_bought": 1.28,
+     "no_pay_pct": 22.4,
+     "med_first_pay": 58.0
+    },
+    "2026H1|E3": {
+     "pass7": 0.1,
+     "pass10": 1.1,
+     "pass30": 34.2,
+     "pass60": 66.7,
+     "fail10": 12.2,
+     "fail30": 24.9,
+     "med_days": 30.0,
+     "net_month": 1322,
+     "net_p10_6mo": -97,
+     "fees_6mo": 131,
+     "usd_per_fee_usd": 61.44,
+     "evals_bought": 1.35,
+     "no_pay_pct": 21.2,
+     "med_first_pay": 56.0
+    },
+    "2026H1|E4": {
+     "pass7": 0.1,
+     "pass10": 1.1,
+     "pass30": 34.8,
+     "pass60": 66.2,
+     "fail10": 14.2,
+     "fail30": 26.2,
+     "med_days": 30.0,
+     "net_month": 1333,
+     "net_p10_6mo": -97,
+     "fees_6mo": 133,
+     "usd_per_fee_usd": 61.35,
+     "evals_bought": 1.36,
+     "no_pay_pct": 21.4,
+     "med_first_pay": 55.0
+    },
+    "2026H1|E5": {
+     "pass7": 0.2,
+     "pass10": 1.2,
+     "pass30": 38.2,
+     "pass60": 79.2,
+     "fail10": 2.4,
+     "fail30": 9.9,
+     "med_days": 31.0,
+     "net_month": 1340,
+     "net_p10_6mo": -97,
+     "fees_6mo": 109,
+     "usd_per_fee_usd": 74.83,
+     "evals_bought": 1.12,
+     "no_pay_pct": 20.6,
+     "med_first_pay": 55.0
+    },
+    "2026H1|E6": {
+     "pass7": 0.1,
+     "pass10": 1.1,
+     "pass30": 34.6,
+     "pass60": 66.2,
+     "fail10": 14.7,
+     "fail30": 26.4,
+     "med_days": 30.0,
+     "net_month": 1340,
+     "net_p10_6mo": -97,
+     "fees_6mo": 133,
+     "usd_per_fee_usd": 61.36,
+     "evals_bought": 1.37,
+     "no_pay_pct": 21.2,
+     "med_first_pay": 55.0
+    },
+    "2026H1|E7": {
+     "pass7": 0.1,
+     "pass10": 0.9,
+     "pass30": 33.1,
+     "pass60": 72.2,
+     "fail10": 0.2,
+     "fail30": 4.0,
+     "med_days": 32.0,
+     "net_month": 1205,
+     "net_p10_6mo": -97,
+     "fees_6mo": 111,
+     "usd_per_fee_usd": 66.39,
+     "evals_bought": 1.14,
+     "no_pay_pct": 25.4,
+     "med_first_pay": 59.0
+    },
+    "2026H1|E8": {
+     "pass7": 0.1,
+     "pass10": 1.1,
+     "pass30": 34.1,
+     "pass60": 67.0,
+     "fail10": 12.2,
+     "fail30": 16.4,
+     "med_days": 30.0,
+     "net_month": 1265,
+     "net_p10_6mo": -97,
+     "fees_6mo": 125,
+     "usd_per_fee_usd": 61.96,
+     "evals_bought": 1.28,
+     "no_pay_pct": 23.6,
+     "med_first_pay": 57.0
+    },
+    "2026H1|E9": {
+     "pass7": 0.1,
+     "pass10": 1.1,
+     "pass30": 31.3,
+     "pass60": 55.6,
+     "fail10": 29.1,
+     "fail30": 39.3,
+     "med_days": 28.0,
+     "net_month": 1322,
+     "net_p10_6mo": -97,
+     "fees_6mo": 161,
+     "usd_per_fee_usd": 50.12,
+     "evals_bought": 1.66,
+     "no_pay_pct": 21.5,
+     "med_first_pay": 56.0
+    },
+    "2026H1|E10": {
+     "pass7": 0.1,
+     "pass10": 1.1,
+     "pass30": 30.8,
+     "pass60": 55.0,
+     "fail10": 31.8,
+     "fail30": 40.7,
+     "med_days": 28.0,
+     "net_month": 1338,
+     "net_p10_6mo": -97,
+     "fees_6mo": 162,
+     "usd_per_fee_usd": 50.64,
+     "evals_bought": 1.66,
+     "no_pay_pct": 20.8,
+     "med_first_pay": 55.0
+    },
+    "2026H2|E0": {
+     "pass7": 0.1,
+     "pass10": 0.8,
+     "pass30": 17.1,
+     "pass60": 50.0,
+     "fail10": 0.0,
+     "fail30": 2.4,
+     "med_days": 37.0,
+     "net_month": 298,
+     "net_p10_6mo": -194,
+     "fees_6mo": 118,
+     "usd_per_fee_usd": 16.1,
+     "evals_bought": 1.22,
+     "no_pay_pct": 50.3,
+     "med_first_pay": 80.0
+    },
+    "2026H2|E1": {
+     "pass7": 0.1,
+     "pass10": 1.3,
+     "pass30": 18.1,
+     "pass60": 49.2,
+     "fail10": 0.0,
+     "fail30": 0.0,
+     "med_days": 36.0,
+     "net_month": 277,
+     "net_p10_6mo": -97,
+     "fees_6mo": 99,
+     "usd_per_fee_usd": 17.83,
+     "evals_bought": 1.02,
+     "no_pay_pct": 55.2,
+     "med_first_pay": 79.0
+    },
+    "2026H2|E2": {
+     "pass7": 0.1,
+     "pass10": 1.1,
+     "pass30": 18.1,
+     "pass60": 49.5,
+     "fail10": 1.1,
+     "fail30": 12.9,
+     "med_days": 37.0,
+     "net_month": 324,
+     "net_p10_6mo": -194,
+     "fees_6mo": 129,
+     "usd_per_fee_usd": 16.02,
+     "evals_bought": 1.33,
+     "no_pay_pct": 46.0,
+     "med_first_pay": 81.0
+    },
+    "2026H2|E3": {
+     "pass7": 0.1,
+     "pass10": 1.1,
+     "pass30": 19.2,
+     "pass60": 51.1,
+     "fail10": 3.5,
+     "fail30": 18.2,
+     "med_days": 36.0,
+     "net_month": 341,
+     "net_p10_6mo": -194,
+     "fees_6mo": 131,
+     "usd_per_fee_usd": 16.64,
+     "evals_bought": 1.35,
+     "no_pay_pct": 44.1,
+     "med_first_pay": 80.0
+    },
+    "2026H2|E4": {
+     "pass7": 0.1,
+     "pass10": 1.1,
+     "pass30": 19.1,
+     "pass60": 50.5,
+     "fail10": 5.2,
+     "fail30": 22.0,
+     "med_days": 36.0,
+     "net_month": 350,
+     "net_p10_6mo": -194,
+     "fees_6mo": 132,
+     "usd_per_fee_usd": 16.91,
+     "evals_bought": 1.36,
+     "no_pay_pct": 42.6,
+     "med_first_pay": 79.0
+    },
+    "2026H2|E5": {
+     "pass7": 0.1,
+     "pass10": 0.7,
+     "pass30": 18.6,
+     "pass60": 57.5,
+     "fail10": 0.0,
+     "fail30": 2.5,
+     "med_days": 39.0,
+     "net_month": 344,
+     "net_p10_6mo": -97,
+     "fees_6mo": 103,
+     "usd_per_fee_usd": 21.02,
+     "evals_bought": 1.06,
+     "no_pay_pct": 43.7,
+     "med_first_pay": 81.0
+    },
+    "2026H2|E6": {
+     "pass7": 0.1,
+     "pass10": 1.1,
+     "pass30": 19.2,
+     "pass60": 50.6,
+     "fail10": 5.5,
+     "fail30": 22.0,
+     "med_days": 36.0,
+     "net_month": 352,
+     "net_p10_6mo": -194,
+     "fees_6mo": 132,
+     "usd_per_fee_usd": 17.01,
+     "evals_bought": 1.36,
+     "no_pay_pct": 42.1,
+     "med_first_pay": 79.0
+    },
+    "2026H2|E7": {
+     "pass7": 0.1,
+     "pass10": 0.9,
+     "pass30": 16.7,
+     "pass60": 49.0,
+     "fail10": 0.0,
+     "fail30": 1.4,
+     "med_days": 37.0,
+     "net_month": 288,
+     "net_p10_6mo": -194,
+     "fees_6mo": 115,
+     "usd_per_fee_usd": 16.05,
+     "evals_bought": 1.18,
+     "no_pay_pct": 53.6,
+     "med_first_pay": 80.0
+    },
+    "2026H2|E8": {
+     "pass7": 0.1,
+     "pass10": 1.1,
+     "pass30": 18.4,
+     "pass60": 50.4,
+     "fail10": 3.5,
+     "fail30": 8.2,
+     "med_days": 36.5,
+     "net_month": 306,
+     "net_p10_6mo": -194,
+     "fees_6mo": 124,
+     "usd_per_fee_usd": 15.75,
+     "evals_bought": 1.28,
+     "no_pay_pct": 50.2,
+     "med_first_pay": 80.0
+    },
+    "2026H2|E9": {
+     "pass7": 0.1,
+     "pass10": 1.1,
+     "pass30": 16.9,
+     "pass60": 43.4,
+     "fail10": 15.9,
+     "fail30": 35.0,
+     "med_days": 36.0,
+     "net_month": 343,
+     "net_p10_6mo": -194,
+     "fees_6mo": 159,
+     "usd_per_fee_usd": 14.0,
+     "evals_bought": 1.63,
+     "no_pay_pct": 43.2,
+     "med_first_pay": 80.0
+    },
+    "2026H2|E10": {
+     "pass7": 0.1,
+     "pass10": 1.1,
+     "pass30": 17.6,
+     "pass60": 43.9,
+     "fail10": 22.0,
+     "fail30": 36.9,
+     "med_days": 35.0,
+     "net_month": 359,
+     "net_p10_6mo": -194,
+     "fees_6mo": 161,
+     "usd_per_fee_usd": 14.36,
+     "evals_bought": 1.66,
+     "no_pay_pct": 41.6,
+     "med_first_pay": 78.0
+    },
+    "2021-25|E0": {
+     "pass7": 0.1,
+     "pass10": 0.2,
+     "pass30": 1.9,
+     "pass60": 5.8,
+     "fail10": 9.4,
+     "fail30": 65.5,
+     "med_days": 37.0,
+     "net_month": -49,
+     "net_p10_6mo": -680,
+     "fees_6mo": 416,
+     "usd_per_fee_usd": 0.29,
+     "evals_bought": 4.28,
+     "no_pay_pct": 95.0,
+     "med_first_pay": 85.0
+    },
+    "2021-25|E1": {
+     "pass7": 0.1,
+     "pass10": 0.1,
+     "pass30": 1.1,
+     "pass60": 4.5,
+     "fail10": 0.0,
+     "fail30": 9.2,
+     "med_days": 39.0,
+     "net_month": -25,
+     "net_p10_6mo": -292,
+     "fees_6mo": 223,
+     "usd_per_fee_usd": 0.33,
+     "evals_bought": 2.3,
+     "no_pay_pct": 97.2,
+     "med_first_pay": 82.0
+    },
+    "2021-25|E2": {
+     "pass7": 0.1,
+     "pass10": 0.1,
+     "pass30": 2.0,
+     "pass60": 5.5,
+     "fail10": 32.4,
+     "fail30": 78.2,
+     "med_days": 37.0,
+     "net_month": -59,
+     "net_p10_6mo": -875,
+     "fees_6mo": 508,
+     "usd_per_fee_usd": 0.31,
+     "evals_bought": 5.23,
+     "no_pay_pct": 94.5,
+     "med_first_pay": 83.0
+    },
+    "2021-25|E3": {
+     "pass7": 0.1,
+     "pass10": 0.1,
+     "pass30": 1.9,
+     "pass60": 5.5,
+     "fail10": 45.4,
+     "fail30": 80.2,
+     "med_days": 36.5,
+     "net_month": -61,
+     "net_p10_6mo": -1069,
+     "fees_6mo": 546,
+     "usd_per_fee_usd": 0.33,
+     "evals_bought": 5.62,
+     "no_pay_pct": 93.4,
+     "med_first_pay": 80.0
+    },
+    "2021-25|E4": {
+     "pass7": 0.1,
+     "pass10": 0.1,
+     "pass30": 2.1,
+     "pass60": 5.8,
+     "fail10": 51.8,
+     "fail30": 80.0,
+     "med_days": 36.0,
+     "net_month": -60,
+     "net_p10_6mo": -1069,
+     "fees_6mo": 560,
+     "usd_per_fee_usd": 0.36,
+     "evals_bought": 5.76,
+     "no_pay_pct": 93.3,
+     "med_first_pay": 76.0
+    },
+    "2021-25|E5": {
+     "pass7": 0.1,
+     "pass10": 0.2,
+     "pass30": 1.9,
+     "pass60": 6.5,
+     "fail10": 27.4,
+     "fail30": 72.0,
+     "med_days": 36.5,
+     "net_month": -44,
+     "net_p10_6mo": -778,
+     "fees_6mo": 445,
+     "usd_per_fee_usd": 0.4,
+     "evals_bought": 4.58,
+     "no_pay_pct": 93.8,
+     "med_first_pay": 79.0
+    },
+    "2021-25|E6": {
+     "pass7": 0.1,
+     "pass10": 0.1,
+     "pass30": 2.1,
+     "pass60": 5.8,
+     "fail10": 52.4,
+     "fail30": 79.5,
+     "med_days": 36.0,
+     "net_month": -58,
+     "net_p10_6mo": -1069,
+     "fees_6mo": 556,
+     "usd_per_fee_usd": 0.37,
+     "evals_bought": 5.72,
+     "no_pay_pct": 93.2,
+     "med_first_pay": 76.0
+    },
+    "2021-25|E7": {
+     "pass7": 0.1,
+     "pass10": 0.1,
+     "pass30": 1.6,
+     "pass60": 5.2,
+     "fail10": 6.3,
+     "fail30": 60.6,
+     "med_days": 37.0,
+     "net_month": -43,
+     "net_p10_6mo": -583,
+     "fees_6mo": 396,
+     "usd_per_fee_usd": 0.35,
+     "evals_bought": 4.08,
+     "no_pay_pct": 95.0,
+     "med_first_pay": 82.0
+    },
+    "2021-25|E8": {
+     "pass7": 0.1,
+     "pass10": 0.1,
+     "pass30": 1.9,
+     "pass60": 5.4,
+     "fail10": 45.4,
+     "fail30": 71.8,
+     "med_days": 36.5,
+     "net_month": -57,
+     "net_p10_6mo": -875,
+     "fees_6mo": 488,
+     "usd_per_fee_usd": 0.3,
+     "evals_bought": 5.02,
+     "no_pay_pct": 94.3,
+     "med_first_pay": 75.0
+    },
+    "2021-25|E9": {
+     "pass7": 0.1,
+     "pass10": 0.1,
+     "pass30": 1.5,
+     "pass60": 3.5,
+     "fail10": 70.7,
+     "fail30": 88.0,
+     "med_days": 35.0,
+     "net_month": -103,
+     "net_p10_6mo": -1555,
+     "fees_6mo": 797,
+     "usd_per_fee_usd": 0.22,
+     "evals_bought": 8.2,
+     "no_pay_pct": 93.8,
+     "med_first_pay": 80.0
+    },
+    "2021-25|E10": {
+     "pass7": 0.1,
+     "pass10": 0.1,
+     "pass30": 1.6,
+     "pass60": 4.0,
+     "fail10": 70.2,
+     "fail30": 86.2,
+     "med_days": 36.0,
+     "net_month": -89,
+     "net_p10_6mo": -1458,
+     "fees_6mo": 745,
+     "usd_per_fee_usd": 0.28,
+     "evals_bought": 7.67,
+     "no_pay_pct": 93.0,
+     "med_first_pay": 77.0
+    }
+   },
+   "candidate": "E5",
+   "candidate_passes": false,
+   "checks": {
+    "E1": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": -32,
+      "p": 0.99601
+     },
+     "2026H2": {
+      "diff_month": -21,
+      "p": 0.99996
+     },
+     "2021-25": {
+      "diff_month": 24,
+      "p": 0.0
+     }
+    },
+    "E2": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 80,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 26,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -10,
+      "p": 0.99982
+     }
+    },
+    "E3": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 111,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 43,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -12,
+      "p": 0.99998
+     }
+    },
+    "E4": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 123,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 52,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -11,
+      "p": 0.99944
+     }
+    },
+    "E5": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 129,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 46,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": 5,
+      "p": 0.03201
+     }
+    },
+    "E6": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 129,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 54,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -9,
+      "p": 0.99731
+     }
+    },
+    "E7": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": -5,
+      "p": 0.66985
+     },
+     "2026H2": {
+      "diff_month": -10,
+      "p": 0.96287
+     },
+     "2021-25": {
+      "diff_month": 6,
+      "p": 0.01079
+     }
+    },
+    "E8": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 54,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 7,
+      "p": 0.0986
+     },
+     "2021-25": {
+      "diff_month": -8,
+      "p": 0.99845
+     }
+    },
+    "E9": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 111,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 45,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -54,
+      "p": 1.0
+     }
+    },
+    "E10": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 127,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 60,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": -40,
+      "p": 1.0
+     }
+    }
+   },
+   "speed_pick": "E0"
+  },
+  "STACK-R25": {
+   "stream": {
+    "2026H1": {
+     "trades": 192,
+     "trades_week": 7.5,
+     "win_pct": 31.2,
+     "pf": 2.79,
+     "net_1mnq": 12914,
+     "usd_month_1mnq": 2119,
+     "max_dd_1mnq": 903,
+     "net_base": 72439,
+     "usd_month_base": 11885
+    },
+    "2026H2": {
+     "trades": 91,
+     "trades_week": 5.83,
+     "win_pct": 36.3,
+     "pf": 2.79,
+     "net_1mnq": 6384,
+     "usd_month_1mnq": 1719,
+     "max_dd_1mnq": 717,
+     "net_base": 15779,
+     "usd_month_base": 4248
+    },
+    "2021-25": {
+     "trades": 1636,
+     "trades_week": 7.57,
+     "win_pct": 18.9,
+     "pf": 1.12,
+     "net_1mnq": 7147,
+     "usd_month_1mnq": 139,
+     "max_dd_1mnq": 4902,
+     "net_base": 13380,
+     "usd_month_base": 260
+    }
+   },
+   "cells": {
+    "2026H1|E0": {
+     "pass7": 0.2,
+     "pass10": 1.6,
+     "pass30": 38.3,
+     "pass60": 74.8,
+     "fail10": 1.4,
+     "fail30": 8.2,
+     "med_days": 30.0,
+     "net_month": 2684,
+     "net_p10_6mo": -97,
+     "fees_6mo": 114,
+     "usd_per_fee_usd": 142.17,
+     "evals_bought": 1.17,
+     "no_pay_pct": 17.1,
+     "med_first_pay": 52.0
+    },
+    "2026H1|E1": {
+     "pass7": 0.2,
+     "pass10": 2.5,
+     "pass30": 42.1,
+     "pass60": 80.2,
+     "fail10": 0.0,
+     "fail30": 0.0,
+     "med_days": 30.0,
+     "net_month": 2707,
+     "net_p10_6mo": -97,
+     "fees_6mo": 98,
+     "usd_per_fee_usd": 167.36,
+     "evals_bought": 1.0,
+     "no_pay_pct": 18.2,
+     "med_first_pay": 49.0
+    },
+    "2026H1|E2": {
+     "pass7": 0.2,
+     "pass10": 2.2,
+     "pass30": 40.4,
+     "pass60": 72.2,
+     "fail10": 7.7,
+     "fail30": 20.5,
+     "med_days": 28.0,
+     "net_month": 2840,
+     "net_p10_6mo": -97,
+     "fees_6mo": 125,
+     "usd_per_fee_usd": 136.84,
+     "evals_bought": 1.29,
+     "no_pay_pct": 15.1,
+     "med_first_pay": 49.0
+    },
+    "2026H1|E3": {
+     "pass7": 0.2,
+     "pass10": 2.2,
+     "pass30": 40.0,
+     "pass60": 68.2,
+     "fail10": 14.2,
+     "fail30": 26.1,
+     "med_days": 27.0,
+     "net_month": 2863,
+     "net_p10_6mo": -97,
+     "fees_6mo": 135,
+     "usd_per_fee_usd": 128.62,
+     "evals_bought": 1.39,
+     "no_pay_pct": 15.2,
+     "med_first_pay": 48.0
+    },
+    "2026H1|E4": {
+     "pass7": 0.2,
+     "pass10": 2.2,
+     "pass30": 39.7,
+     "pass60": 66.5,
+     "fail10": 19.1,
+     "fail30": 28.7,
+     "med_days": 27.0,
+     "net_month": 2867,
+     "net_p10_6mo": -97,
+     "fees_6mo": 141,
+     "usd_per_fee_usd": 122.98,
+     "evals_bought": 1.45,
+     "no_pay_pct": 15.6,
+     "med_first_pay": 47.0
+    },
+    "2026H1|E5": {
+     "pass7": 0.3,
+     "pass10": 3.1,
+     "pass30": 52.5,
+     "pass60": 82.8,
+     "fail10": 5.7,
+     "fail30": 13.6,
+     "med_days": 26.0,
+     "net_month": 2998,
+     "net_p10_6mo": -97,
+     "fees_6mo": 113,
+     "usd_per_fee_usd": 159.5,
+     "evals_bought": 1.17,
+     "no_pay_pct": 14.5,
+     "med_first_pay": 43.0
+    },
+    "2026H1|E6": {
+     "pass7": 0.2,
+     "pass10": 2.2,
+     "pass30": 39.4,
+     "pass60": 65.5,
+     "fail10": 20.8,
+     "fail30": 29.9,
+     "med_days": 27.0,
+     "net_month": 2877,
+     "net_p10_6mo": -97,
+     "fees_6mo": 143,
+     "usd_per_fee_usd": 121.91,
+     "evals_bought": 1.47,
+     "no_pay_pct": 15.3,
+     "med_first_pay": 47.0
+    },
+    "2026H1|E7": {
+     "pass7": 0.2,
+     "pass10": 1.8,
+     "pass30": 39.4,
+     "pass60": 76.8,
+     "fail10": 0.9,
+     "fail30": 7.7,
+     "med_days": 30.0,
+     "net_month": 2741,
+     "net_p10_6mo": -97,
+     "fees_6mo": 112,
+     "usd_per_fee_usd": 147.82,
+     "evals_bought": 1.15,
+     "no_pay_pct": 16.5,
+     "med_first_pay": 50.0
+    },
+    "2026H1|E8": {
+     "pass7": 0.2,
+     "pass10": 2.2,
+     "pass30": 39.5,
+     "pass60": 70.8,
+     "fail10": 14.2,
+     "fail30": 18.5,
+     "med_days": 28.0,
+     "net_month": 2787,
+     "net_p10_6mo": -97,
+     "fees_6mo": 124,
+     "usd_per_fee_usd": 135.4,
+     "evals_bought": 1.28,
+     "no_pay_pct": 16.2,
+     "med_first_pay": 48.0
+    },
+    "2026H1|E9": {
+     "pass7": 0.2,
+     "pass10": 2.1,
+     "pass30": 35.3,
+     "pass60": 56.5,
+     "fail10": 31.3,
+     "fail30": 40.0,
+     "med_days": 26.0,
+     "net_month": 2857,
+     "net_p10_6mo": -97,
+     "fees_6mo": 172,
+     "usd_per_fee_usd": 100.49,
+     "evals_bought": 1.77,
+     "no_pay_pct": 15.6,
+     "med_first_pay": 47.0
+    },
+    "2026H1|E10": {
+     "pass7": 0.2,
+     "pass10": 2.2,
+     "pass30": 34.9,
+     "pass60": 55.6,
+     "fail10": 34.5,
+     "fail30": 41.2,
+     "med_days": 26.0,
+     "net_month": 2894,
+     "net_p10_6mo": -97,
+     "fees_6mo": 177,
+     "usd_per_fee_usd": 99.36,
+     "evals_bought": 1.82,
+     "no_pay_pct": 15.0,
+     "med_first_pay": 46.0
+    },
+    "2026H2|E0": {
+     "pass7": 0.8,
+     "pass10": 2.5,
+     "pass30": 38.6,
+     "pass60": 73.5,
+     "fail10": 0.2,
+     "fail30": 5.3,
+     "med_days": 29.0,
+     "net_month": 1101,
+     "net_p10_6mo": -97,
+     "fees_6mo": 115,
+     "usd_per_fee_usd": 58.41,
+     "evals_bought": 1.18,
+     "no_pay_pct": 27.4,
+     "med_first_pay": 56.0
+    },
+    "2026H2|E1": {
+     "pass7": 1.3,
+     "pass10": 3.2,
+     "pass30": 40.2,
+     "pass60": 76.0,
+     "fail10": 0.0,
+     "fail30": 0.0,
+     "med_days": 29.0,
+     "net_month": 1023,
+     "net_p10_6mo": -97,
+     "fees_6mo": 99,
+     "usd_per_fee_usd": 62.98,
+     "evals_bought": 1.02,
+     "no_pay_pct": 33.3,
+     "med_first_pay": 53.0
+    },
+    "2026H2|E2": {
+     "pass7": 1.2,
+     "pass10": 4.2,
+     "pass30": 37.9,
+     "pass60": 72.3,
+     "fail10": 3.1,
+     "fail30": 14.8,
+     "med_days": 30.0,
+     "net_month": 1110,
+     "net_p10_6mo": -97,
+     "fees_6mo": 120,
+     "usd_per_fee_usd": 56.58,
+     "evals_bought": 1.23,
+     "no_pay_pct": 25.9,
+     "med_first_pay": 56.0
+    },
+    "2026H2|E3": {
+     "pass7": 1.2,
+     "pass10": 4.3,
+     "pass30": 37.8,
+     "pass60": 71.3,
+     "fail10": 7.2,
+     "fail30": 18.6,
+     "med_days": 29.0,
+     "net_month": 1115,
+     "net_p10_6mo": -97,
+     "fees_6mo": 123,
+     "usd_per_fee_usd": 55.51,
+     "evals_bought": 1.26,
+     "no_pay_pct": 26.1,
+     "med_first_pay": 55.0
+    },
+    "2026H2|E4": {
+     "pass7": 1.2,
+     "pass10": 4.3,
+     "pass30": 37.8,
+     "pass60": 71.0,
+     "fail10": 9.6,
+     "fail30": 20.4,
+     "med_days": 29.0,
+     "net_month": 1130,
+     "net_p10_6mo": -97,
+     "fees_6mo": 124,
+     "usd_per_fee_usd": 55.5,
+     "evals_bought": 1.28,
+     "no_pay_pct": 25.9,
+     "med_first_pay": 55.0
+    },
+    "2026H2|E5": {
+     "pass7": 0.9,
+     "pass10": 4.0,
+     "pass30": 45.7,
+     "pass60": 81.0,
+     "fail10": 3.1,
+     "fail30": 10.3,
+     "med_days": 28.0,
+     "net_month": 1197,
+     "net_p10_6mo": -97,
+     "fees_6mo": 111,
+     "usd_per_fee_usd": 65.8,
+     "evals_bought": 1.14,
+     "no_pay_pct": 24.9,
+     "med_first_pay": 51.0
+    },
+    "2026H2|E6": {
+     "pass7": 1.2,
+     "pass10": 4.3,
+     "pass30": 37.8,
+     "pass60": 71.1,
+     "fail10": 10.3,
+     "fail30": 20.1,
+     "med_days": 29.0,
+     "net_month": 1135,
+     "net_p10_6mo": -97,
+     "fees_6mo": 125,
+     "usd_per_fee_usd": 55.43,
+     "evals_bought": 1.29,
+     "no_pay_pct": 25.4,
+     "med_first_pay": 55.0
+    },
+    "2026H2|E7": {
+     "pass7": 0.9,
+     "pass10": 3.2,
+     "pass30": 35.8,
+     "pass60": 72.0,
+     "fail10": 0.1,
+     "fail30": 4.4,
+     "med_days": 31.0,
+     "net_month": 1007,
+     "net_p10_6mo": -97,
+     "fees_6mo": 114,
+     "usd_per_fee_usd": 53.94,
+     "evals_bought": 1.17,
+     "no_pay_pct": 31.1,
+     "med_first_pay": 57.0
+    },
+    "2026H2|E8": {
+     "pass7": 1.2,
+     "pass10": 4.3,
+     "pass30": 37.4,
+     "pass60": 71.0,
+     "fail10": 7.2,
+     "fail30": 11.2,
+     "med_days": 29.0,
+     "net_month": 1092,
+     "net_p10_6mo": -97,
+     "fees_6mo": 120,
+     "usd_per_fee_usd": 55.52,
+     "evals_bought": 1.24,
+     "no_pay_pct": 27.2,
+     "med_first_pay": 56.0
+    },
+    "2026H2|E9": {
+     "pass7": 1.1,
+     "pass10": 3.6,
+     "pass30": 33.8,
+     "pass60": 60.0,
+     "fail10": 18.8,
+     "fail30": 33.2,
+     "med_days": 28.0,
+     "net_month": 1132,
+     "net_p10_6mo": -194,
+     "fees_6mo": 147,
+     "usd_per_fee_usd": 47.05,
+     "evals_bought": 1.52,
+     "no_pay_pct": 26.1,
+     "med_first_pay": 55.0
+    },
+    "2026H2|E10": {
+     "pass7": 1.2,
+     "pass10": 4.3,
+     "pass30": 33.5,
+     "pass60": 59.8,
+     "fail10": 21.6,
+     "fail30": 33.6,
+     "med_days": 28.0,
+     "net_month": 1139,
+     "net_p10_6mo": -97,
+     "fees_6mo": 150,
+     "usd_per_fee_usd": 46.57,
+     "evals_bought": 1.54,
+     "no_pay_pct": 25.6,
+     "med_first_pay": 54.0
+    },
+    "2021-25|E0": {
+     "pass7": 0.1,
+     "pass10": 0.2,
+     "pass30": 1.4,
+     "pass60": 4.4,
+     "fail10": 16.1,
+     "fail30": 73.2,
+     "med_days": 36.0,
+     "net_month": -61,
+     "net_p10_6mo": -778,
+     "fees_6mo": 487,
+     "usd_per_fee_usd": 0.25,
+     "evals_bought": 5.01,
+     "no_pay_pct": 95.9,
+     "med_first_pay": 84.0
+    },
+    "2021-25|E1": {
+     "pass7": 0.1,
+     "pass10": 0.1,
+     "pass30": 1.1,
+     "pass60": 3.5,
+     "fail10": 0.1,
+     "fail30": 15.6,
+     "med_days": 35.5,
+     "net_month": -33,
+     "net_p10_6mo": -389,
+     "fees_6mo": 252,
+     "usd_per_fee_usd": 0.23,
+     "evals_bought": 2.6,
+     "no_pay_pct": 97.8,
+     "med_first_pay": 91.0
+    },
+    "2021-25|E2": {
+     "pass7": 0.0,
+     "pass10": 0.2,
+     "pass30": 1.5,
+     "pass60": 4.0,
+     "fail10": 40.5,
+     "fail30": 83.0,
+     "med_days": 36.0,
+     "net_month": -72,
+     "net_p10_6mo": -1069,
+     "fees_6mo": 600,
+     "usd_per_fee_usd": 0.28,
+     "evals_bought": 6.18,
+     "no_pay_pct": 94.7,
+     "med_first_pay": 81.0
+    },
+    "2021-25|E3": {
+     "pass7": 0.0,
+     "pass10": 0.2,
+     "pass30": 1.5,
+     "pass60": 3.8,
+     "fail10": 51.4,
+     "fail30": 84.5,
+     "med_days": 36.0,
+     "net_month": -76,
+     "net_p10_6mo": -1166,
+     "fees_6mo": 648,
+     "usd_per_fee_usd": 0.29,
+     "evals_bought": 6.67,
+     "no_pay_pct": 94.0,
+     "med_first_pay": 82.0
+    },
+    "2021-25|E4": {
+     "pass7": 0.0,
+     "pass10": 0.2,
+     "pass30": 1.6,
+     "pass60": 3.9,
+     "fail10": 57.0,
+     "fail30": 84.2,
+     "med_days": 35.5,
+     "net_month": -80,
+     "net_p10_6mo": -1264,
+     "fees_6mo": 665,
+     "usd_per_fee_usd": 0.28,
+     "evals_bought": 6.84,
+     "no_pay_pct": 94.0,
+     "med_first_pay": 80.0
+    },
+    "2021-25|E5": {
+     "pass7": 0.1,
+     "pass10": 0.2,
+     "pass30": 2.0,
+     "pass60": 5.2,
+     "fail10": 37.0,
+     "fail30": 77.7,
+     "med_days": 35.0,
+     "net_month": -55,
+     "net_p10_6mo": -972,
+     "fees_6mo": 536,
+     "usd_per_fee_usd": 0.39,
+     "evals_bought": 5.51,
+     "no_pay_pct": 93.7,
+     "med_first_pay": 84.0
+    },
+    "2021-25|E6": {
+     "pass7": 0.0,
+     "pass10": 0.2,
+     "pass30": 1.6,
+     "pass60": 4.0,
+     "fail10": 57.5,
+     "fail30": 84.0,
+     "med_days": 36.0,
+     "net_month": -79,
+     "net_p10_6mo": -1166,
+     "fees_6mo": 663,
+     "usd_per_fee_usd": 0.29,
+     "evals_bought": 6.82,
+     "no_pay_pct": 93.9,
+     "med_first_pay": 79.5
+    },
+    "2021-25|E7": {
+     "pass7": 0.0,
+     "pass10": 0.2,
+     "pass30": 1.3,
+     "pass60": 3.9,
+     "fail10": 12.4,
+     "fail30": 70.5,
+     "med_days": 37.5,
+     "net_month": -59,
+     "net_p10_6mo": -778,
+     "fees_6mo": 469,
+     "usd_per_fee_usd": 0.24,
+     "evals_bought": 4.82,
+     "no_pay_pct": 96.2,
+     "med_first_pay": 89.0
+    },
+    "2021-25|E8": {
+     "pass7": 0.0,
+     "pass10": 0.2,
+     "pass30": 1.4,
+     "pass60": 3.8,
+     "fail10": 51.4,
+     "fail30": 78.0,
+     "med_days": 36.0,
+     "net_month": -66,
+     "net_p10_6mo": -972,
+     "fees_6mo": 575,
+     "usd_per_fee_usd": 0.31,
+     "evals_bought": 5.92,
+     "no_pay_pct": 94.8,
+     "med_first_pay": 83.0
+    },
+    "2021-25|E9": {
+     "pass7": 0.0,
+     "pass10": 0.2,
+     "pass30": 1.4,
+     "pass60": 3.1,
+     "fail10": 73.5,
+     "fail30": 90.0,
+     "med_days": 35.0,
+     "net_month": -124,
+     "net_p10_6mo": -1652,
+     "fees_6mo": 935,
+     "usd_per_fee_usd": 0.21,
+     "evals_bought": 9.62,
+     "no_pay_pct": 93.9,
+     "med_first_pay": 80.0
+    },
+    "2021-25|E10": {
+     "pass7": 0.0,
+     "pass10": 0.2,
+     "pass30": 1.4,
+     "pass60": 3.1,
+     "fail10": 74.6,
+     "fail30": 89.0,
+     "med_days": 34.0,
+     "net_month": -115,
+     "net_p10_6mo": -1652,
+     "fees_6mo": 906,
+     "usd_per_fee_usd": 0.24,
+     "evals_bought": 9.32,
+     "no_pay_pct": 94.0,
+     "med_first_pay": 79.0
+    }
+   },
+   "candidate": "E5",
+   "candidate_passes": false,
+   "checks": {
+    "E1": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 23,
+      "p": 0.18671
+     },
+     "2026H2": {
+      "diff_month": -77,
+      "p": 1.0
+     },
+     "2021-25": {
+      "diff_month": 28,
+      "p": 0.0
+     }
+    },
+    "E2": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 156,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 9,
+      "p": 0.26206
+     },
+     "2021-25": {
+      "diff_month": -11,
+      "p": 0.99995
+     }
+    },
+    "E3": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 180,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 14,
+      "p": 0.1659
+     },
+     "2021-25": {
+      "diff_month": -16,
+      "p": 1.0
+     }
+    },
+    "E4": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 183,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 29,
+      "p": 0.02331
+     },
+     "2021-25": {
+      "diff_month": -19,
+      "p": 1.0
+     }
+    },
+    "E5": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 314,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 96,
+      "p": 0.0
+     },
+     "2021-25": {
+      "diff_month": 6,
+      "p": 0.0349
+     }
+    },
+    "E6": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 194,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 35,
+      "p": 0.00927
+     },
+     "2021-25": {
+      "diff_month": -18,
+      "p": 1.0
+     }
+    },
+    "E7": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 57,
+      "p": 0.01026
+     },
+     "2026H2": {
+      "diff_month": -93,
+      "p": 1.0
+     },
+     "2021-25": {
+      "diff_month": 1,
+      "p": 0.32397
+     }
+    },
+    "E8": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 103,
+      "p": 1e-05
+     },
+     "2026H2": {
+      "diff_month": -8,
+      "p": 0.723
+     },
+     "2021-25": {
+      "diff_month": -6,
+      "p": 0.97551
+     }
+    },
+    "E9": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 173,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 31,
+      "p": 0.01304
+     },
+     "2021-25": {
+      "diff_month": -63,
+      "p": 1.0
+     }
+    },
+    "E10": {
+     "passes_rule": false,
+     "2026H1": {
+      "diff_month": 210,
+      "p": 0.0
+     },
+     "2026H2": {
+      "diff_month": 39,
+      "p": 0.00477
+     },
+     "2021-25": {
+      "diff_month": -55,
+      "p": 1.0
+     }
+    }
+   },
+   "speed_pick": "E0"
+  }
+ },
+ "of_sensitivity": {
+  "STACK-50K": {
+   "stream": {
+    "2026H1": {
+     "trades": 192,
+     "trades_week": 7.5,
+     "win_pct": 31.2,
+     "pf": 2.79,
+     "net_1mnq": 12914,
+     "usd_month_1mnq": 2119,
+     "max_dd_1mnq": 903,
+     "net_base": 72439,
+     "usd_month_base": 11885
+    },
+    "2026H2": {
+     "trades": 91,
+     "trades_week": 5.83,
+     "win_pct": 36.3,
+     "pf": 2.79,
+     "net_1mnq": 6384,
+     "usd_month_1mnq": 1719,
+     "max_dd_1mnq": 717,
+     "net_base": 15779,
+     "usd_month_base": 4248
+    },
+    "2021-25": {
+     "trades": 1636,
+     "trades_week": 7.57,
+     "win_pct": 18.9,
+     "pf": 1.12,
+     "net_1mnq": 7147,
+     "usd_month_1mnq": 139,
+     "max_dd_1mnq": 4902,
+     "net_base": 13380,
+     "usd_month_base": 260
+    }
+   },
+   "cells": {
+    "2026H1|E0": {
+     "pass7": 53.0,
+     "pass10": 64.3,
+     "pass30": 84.7,
+     "pass60": 86.5,
+     "fail10": 2.3,
+     "fail30": 11.3,
+     "med_days": 6.0,
+     "net_month": 713,
+     "net_p10_6mo": -92,
+     "fees_6mo": 178,
+     "usd_per_fee_usd": 25.01,
+     "evals_bought": 1.23,
+     "no_pay_pct": 22.4,
+     "med_first_pay": 29.0
+    },
+    "2026H1|E1": {
+     "pass7": 53.5,
+     "pass10": 64.0,
+     "pass30": 87.5,
+     "pass60": 93.4,
+     "fail10": 0.0,
+     "fail30": 0.0,
+     "med_days": 6.0,
+     "net_month": 695,
+     "net_p10_6mo": -92,
+     "fees_6mo": 155,
+     "usd_per_fee_usd": 27.82,
+     "evals_bought": 1.01,
+     "no_pay_pct": 23.9,
+     "med_first_pay": 28.0
+    },
+    "2026H1|E2": {
+     "pass7": 61.2,
+     "pass10": 67.8,
+     "pass30": 73.1,
+     "pass60": 73.1,
+     "fail10": 20.4,
+     "fail30": 26.7,
+     "med_days": 3.0,
+     "net_month": 733,
+     "net_p10_6mo": -92,
+     "fees_6mo": 207,
+     "usd_per_fee_usd": 22.23,
+     "evals_bought": 1.52,
+     "no_pay_pct": 22.7,
+     "med_first_pay": 26.0
+    },
+    "2026H1|E3": {
+     "pass7": 61.1,
+     "pass10": 67.2,
+     "pass30": 70.0,
+     "pass60": 70.0,
+     "fail10": 27.9,
+     "fail30": 29.9,
+     "med_days": 3.0,
+     "net_month": 739,
+     "net_p10_6mo": -92,
+     "fees_6mo": 222,
+     "usd_per_fee_usd": 20.99,
+     "evals_bought": 1.68,
+     "no_pay_pct": 22.7,
+     "med_first_pay": 25.0
+    },
+    "2026H1|E4": {
+     "pass7": 58.0,
+     "pass10": 62.2,
+     "pass30": 63.5,
+     "pass60": 63.5,
+     "fail10": 35.4,
+     "fail30": 36.5,
+     "med_days": 3.0,
+     "net_month": 742,
+     "net_p10_6mo": -92,
+     "fees_6mo": 249,
+     "usd_per_fee_usd": 18.88,
+     "evals_bought": 1.97,
+     "no_pay_pct": 22.7,
+     "med_first_pay": 25.0
+    },
+    "2026H1|E5": {
+     "pass7": 56.4,
+     "pass10": 69.1,
+     "pass30": 81.1,
+     "pass60": 81.2,
+     "fail10": 15.2,
+     "fail30": 18.9,
+     "med_days": 5.0,
+     "net_month": 741,
+     "net_p10_6mo": -92,
+     "fees_6mo": 194,
+     "usd_per_fee_usd": 23.87,
+     "evals_bought": 1.38,
+     "no_pay_pct": 21.5,
+     "med_first_pay": 27.0
+    },
+    "2026H1|E6": {
+     "pass7": 58.0,
+     "pass10": 62.5,
+     "pass30": 64.0,
+     "pass60": 64.0,
+     "fail10": 35.4,
+     "fail30": 36.0,
+     "med_days": 3.0,
+     "net_month": 746,
+     "net_p10_6mo": -92,
+     "fees_6mo": 245,
+     "usd_per_fee_usd": 19.25,
+     "evals_bought": 1.92,
+     "no_pay_pct": 22.8,
+     "med_first_pay": 25.0
+    },
+    "2026H1|E7": {
+     "pass7": 60.1,
+     "pass10": 65.5,
+     "pass30": 73.4,
+     "pass60": 74.2,
+     "fail10": 6.0,
+     "fail30": 20.3,
+     "med_days": 3.0,
+     "net_month": 691,
+     "net_p10_6mo": -92,
+     "fees_6mo": 195,
+     "usd_per_fee_usd": 22.28,
+     "evals_bought": 1.44,
+     "no_pay_pct": 23.5,
+     "med_first_pay": 27.0
+    },
+    "2026H1|E8": {
+     "pass7": 61.1,
+     "pass10": 67.2,
+     "pass30": 70.4,
+     "pass60": 70.7,
+     "fail10": 27.9,
+     "fail30": 29.1,
+     "med_days": 3.0,
+     "net_month": 736,
+     "net_p10_6mo": -92,
+     "fees_6mo": 218,
+     "usd_per_fee_usd": 21.29,
+     "evals_bought": 1.64,
+     "no_pay_pct": 22.8,
+     "med_first_pay": 25.0
+    },
+    "2026H1|E9": {
+     "pass7": 56.4,
+     "pass10": 61.0,
+     "pass30": 62.3,
+     "pass60": 62.3,
+     "fail10": 37.4,
+     "fail30": 37.7,
+     "med_days": 3.0,
+     "net_month": 737,
+     "net_p10_6mo": -92,
+     "fees_6mo": 267,
+     "usd_per_fee_usd": 17.59,
+     "evals_bought": 2.16,
+     "no_pay_pct": 22.9,
+     "med_first_pay": 25.0
+    },
+    "2026H1|E10": {
+     "pass7": 57.2,
+     "pass10": 60.8,
+     "pass30": 61.2,
+     "pass60": 61.2,
+     "fail10": 38.6,
+     "fail30": 38.8,
+     "med_days": 3.0,
+     "net_month": 742,
+     "net_p10_6mo": -92,
+     "fees_6mo": 268,
+     "usd_per_fee_usd": 17.61,
+     "evals_bought": 2.17,
+     "no_pay_pct": 23.2,
+     "med_first_pay": 24.0
+    },
+    "2026H2|E0": {
+     "pass7": 29.8,
+     "pass10": 44.5,
+     "pass30": 82.8,
+     "pass60": 89.0,
+     "fail10": 0.1,
+     "fail30": 6.2,
+     "med_days": 10.5,
+     "net_month": 679,
+     "net_p10_6mo": -92,
+     "fees_6mo": 165,
+     "usd_per_fee_usd": 25.68,
+     "evals_bought": 1.15,
+     "no_pay_pct": 18.7,
+     "med_first_pay": 35.0
+    },
+    "2026H2|E1": {
+     "pass7": 42.9,
+     "pass10": 56.2,
+     "pass30": 86.1,
+     "pass60": 94.2,
+     "fail10": 0.0,
+     "fail30": 0.0,
+     "med_days": 8.0,
+     "net_month": 679,
+     "net_p10_6mo": -92,
+     "fees_6mo": 153,
+     "usd_per_fee_usd": 27.58,
+     "evals_bought": 1.01,
+     "no_pay_pct": 21.0,
+     "med_first_pay": 32.0
+    },
+    "2026H2|E2": {
+     "pass7": 50.3,
+     "pass10": 61.0,
+     "pass30": 77.2,
+     "pass60": 77.9,
+     "fail10": 7.3,
+     "fail30": 21.1,
+     "med_days": 5.0,
+     "net_month": 719,
+     "net_p10_6mo": -92,
+     "fees_6mo": 196,
+     "usd_per_fee_usd": 23.04,
+     "evals_bought": 1.44,
+     "no_pay_pct": 19.6,
+     "med_first_pay": 30.0
+    },
+    "2026H2|E3": {
+     "pass7": 52.1,
+     "pass10": 61.6,
+     "pass30": 71.8,
+     "pass60": 71.9,
+     "fail10": 19.3,
+     "fail30": 28.1,
+     "med_days": 4.0,
+     "net_month": 724,
+     "net_p10_6mo": -92,
+     "fees_6mo": 214,
+     "usd_per_fee_usd": 21.3,
+     "evals_bought": 1.62,
+     "no_pay_pct": 20.5,
+     "med_first_pay": 29.0
+    },
+    "2026H2|E4": {
+     "pass7": 53.5,
+     "pass10": 61.6,
+     "pass30": 67.7,
+     "pass60": 67.7,
+     "fail10": 29.1,
+     "fail30": 32.3,
+     "med_days": 4.0,
+     "net_month": 742,
+     "net_p10_6mo": -92,
+     "fees_6mo": 230,
+     "usd_per_fee_usd": 20.37,
+     "evals_bought": 1.77,
+     "no_pay_pct": 20.2,
+     "med_first_pay": 28.0
+    },
+    "2026H2|E5": {
+     "pass7": 37.9,
+     "pass10": 54.5,
+     "pass30": 80.2,
+     "pass60": 80.8,
+     "fail10": 11.7,
+     "fail30": 19.1,
+     "med_days": 8.0,
+     "net_month": 711,
+     "net_p10_6mo": -92,
+     "fees_6mo": 188,
+     "usd_per_fee_usd": 23.69,
+     "evals_bought": 1.36,
+     "no_pay_pct": 19.5,
+     "med_first_pay": 32.0
+    },
+    "2026H2|E6": {
+     "pass7": 53.4,
+     "pass10": 63.8,
+     "pass30": 71.4,
+     "pass60": 71.4,
+     "fail10": 24.9,
+     "fail30": 28.6,
+     "med_days": 4.0,
+     "net_month": 744,
+     "net_p10_6mo": -92,
+     "fees_6mo": 219,
+     "usd_per_fee_usd": 21.36,
+     "evals_bought": 1.66,
+     "no_pay_pct": 19.8,
+     "med_first_pay": 28.0
+    },
+    "2026H2|E7": {
+     "pass7": 49.7,
+     "pass10": 60.2,
+     "pass30": 79.2,
+     "pass60": 81.3,
+     "fail10": 0.7,
+     "fail30": 6.8,
+     "med_days": 6.0,
+     "net_month": 657,
+     "net_p10_6mo": -92,
+     "fees_6mo": 175,
+     "usd_per_fee_usd": 23.47,
+     "evals_bought": 1.28,
+     "no_pay_pct": 22.6,
+     "med_first_pay": 31.0
+    },
+    "2026H2|E8": {
+     "pass7": 52.1,
+     "pass10": 61.6,
+     "pass30": 72.8,
+     "pass60": 74.4,
+     "fail10": 19.3,
+     "fail30": 23.4,
+     "med_days": 4.0,
+     "net_month": 719,
+     "net_p10_6mo": -92,
+     "fees_6mo": 206,
+     "usd_per_fee_usd": 21.92,
+     "evals_bought": 1.55,
+     "no_pay_pct": 19.8,
+     "med_first_pay": 29.0
+    },
+    "2026H2|E9": {
+     "pass7": 49.4,
+     "pass10": 56.0,
+     "pass30": 60.0,
+     "pass60": 60.0,
+     "fail10": 38.2,
+     "fail30": 40.0,
+     "med_days": 4.0,
+     "net_month": 730,
+     "net_p10_6mo": -92,
+     "fees_6mo": 252,
+     "usd_per_fee_usd": 18.39,
+     "evals_bought": 2.02,
+     "no_pay_pct": 20.0,
+     "med_first_pay": 28.0
+    },
+    "2026H2|E10": {
+     "pass7": 47.5,
+     "pass10": 51.1,
+     "pass30": 52.9,
+     "pass60": 52.9,
+     "fail10": 46.4,
+     "fail30": 47.1,
+     "med_days": 3.0,
+     "net_month": 738,
+     "net_p10_6mo": -92,
+     "fees_6mo": 280,
+     "usd_per_fee_usd": 16.83,
+     "evals_bought": 2.31,
+     "no_pay_pct": 20.1,
+     "med_first_pay": 27.0
+    },
+    "2021-25|E0": {
+     "pass7": 20.0,
+     "pass10": 24.1,
+     "pass30": 30.9,
+     "pass60": 31.6,
+     "fail10": 18.9,
+     "fail30": 64.1,
+     "med_days": 5.0,
+     "net_month": -31,
+     "net_p10_6mo": -551,
+     "fees_6mo": 279,
+     "usd_per_fee_usd": 0.34,
+     "evals_bought": 3.04,
+     "no_pay_pct": 88.8,
+     "med_first_pay": 57.0
+    },
+    "2021-25|E1": {
+     "pass7": 18.0,
+     "pass10": 22.1,
+     "pass30": 31.1,
+     "pass60": 33.7,
+     "fail10": 0.0,
+     "fail30": 13.9,
+     "med_days": 7.0,
+     "net_month": -23,
+     "net_p10_6mo": -275,
+     "fees_6mo": 194,
+     "usd_per_fee_usd": 0.3,
+     "evals_bought": 2.12,
+     "no_pay_pct": 92.8,
+     "med_first_pay": 60.0
+    },
+    "2021-25|E2": {
+     "pass7": 23.7,
+     "pass10": 26.8,
+     "pass30": 29.1,
+     "pass60": 29.1,
+     "fail10": 54.4,
+     "fail30": 70.8,
+     "med_days": 3.0,
+     "net_month": -33,
+     "net_p10_6mo": -643,
+     "fees_6mo": 310,
+     "usd_per_fee_usd": 0.35,
+     "evals_bought": 3.37,
+     "no_pay_pct": 87.2,
+     "med_first_pay": 46.0
+    },
+    "2021-25|E3": {
+     "pass7": 24.7,
+     "pass10": 26.7,
+     "pass30": 28.2,
+     "pass60": 28.2,
+     "fail10": 66.2,
+     "fail30": 71.8,
+     "med_days": 3.0,
+     "net_month": -33,
+     "net_p10_6mo": -643,
+     "fees_6mo": 315,
+     "usd_per_fee_usd": 0.37,
+     "evals_bought": 3.43,
+     "no_pay_pct": 86.4,
+     "med_first_pay": 42.0
+    },
+    "2021-25|E4": {
+     "pass7": 24.7,
+     "pass10": 26.4,
+     "pass30": 27.2,
+     "pass60": 27.2,
+     "fail10": 70.8,
+     "fail30": 72.8,
+     "med_days": 3.0,
+     "net_month": -33,
+     "net_p10_6mo": -643,
+     "fees_6mo": 320,
+     "usd_per_fee_usd": 0.38,
+     "evals_bought": 3.49,
+     "no_pay_pct": 86.0,
+     "med_first_pay": 40.0
+    },
+    "2021-25|E5": {
+     "pass7": 16.9,
+     "pass10": 22.6,
+     "pass30": 31.0,
+     "pass60": 31.3,
+     "fail10": 50.9,
+     "fail30": 68.7,
+     "med_days": 7.0,
+     "net_month": -31,
+     "net_p10_6mo": -643,
+     "fees_6mo": 293,
+     "usd_per_fee_usd": 0.37,
+     "evals_bought": 3.19,
+     "no_pay_pct": 87.7,
+     "med_first_pay": 48.0
+    },
+    "2021-25|E6": {
+     "pass7": 24.3,
+     "pass10": 27.1,
+     "pass30": 28.6,
+     "pass60": 28.6,
+     "fail10": 68.8,
+     "fail30": 71.5,
+     "med_days": 3.0,
+     "net_month": -32,
+     "net_p10_6mo": -643,
+     "fees_6mo": 315,
+     "usd_per_fee_usd": 0.39,
+     "evals_bought": 3.43,
+     "no_pay_pct": 86.8,
+     "med_first_pay": 41.0
+    },
+    "2021-25|E7": {
+     "pass7": 23.4,
+     "pass10": 26.7,
+     "pass30": 29.9,
+     "pass60": 30.1,
+     "fail10": 26.4,
+     "fail30": 67.8,
+     "med_days": 4.0,
+     "net_month": -33,
+     "net_p10_6mo": -643,
+     "fees_6mo": 302,
+     "usd_per_fee_usd": 0.35,
+     "evals_bought": 3.29,
+     "no_pay_pct": 88.5,
+     "med_first_pay": 53.0
+    },
+    "2021-25|E8": {
+     "pass7": 24.7,
+     "pass10": 26.7,
+     "pass30": 28.4,
+     "pass60": 28.6,
+     "fail10": 66.2,
+     "fail30": 71.3,
+     "med_days": 3.0,
+     "net_month": -32,
+     "net_p10_6mo": -643,
+     "fees_6mo": 314,
+     "usd_per_fee_usd": 0.38,
+     "evals_bought": 3.42,
+     "no_pay_pct": 86.5,
+     "med_first_pay": 42.5
+    },
+    "2021-25|E9": {
+     "pass7": 20.1,
+     "pass10": 22.0,
+     "pass30": 22.9,
+     "pass60": 22.9,
+     "fail10": 76.0,
+     "fail30": 77.0,
+     "med_days": 3.0,
+     "net_month": -48,
+     "net_p10_6mo": -826,
+     "fees_6mo": 398,
+     "usd_per_fee_usd": 0.28,
+     "evals_bought": 4.33,
+     "no_pay_pct": 87.2,
+     "med_first_pay": 41.0
+    },
+    "2021-25|E10": {
+     "pass7": 21.6,
+     "pass10": 22.9,
+     "pass30": 23.4,
+     "pass60": 23.4,
+     "fail10": 75.9,
+     "fail30": 76.5,
+     "med_days": 2.0,
+     "net_month": -43,
+     "net_p10_6mo": -734,
+     "fees_6mo": 377,
+     "usd_per_fee_usd": 0.32,
+     "evals_bought": 4.1,
+     "no_pay_pct": 87.0,
+     "med_first_pay": 38.0
+    }
+   }
+  },
+  "STACK-25K": {
+   "stream": {
+    "2026H1": {
+     "trades": 192,
+     "trades_week": 7.5,
+     "win_pct": 31.2,
+     "pf": 2.79,
+     "net_1mnq": 12914,
+     "usd_month_1mnq": 2119,
+     "max_dd_1mnq": 903,
+     "net_base": 72439,
+     "usd_month_base": 11885
+    },
+    "2026H2": {
+     "trades": 91,
+     "trades_week": 5.83,
+     "win_pct": 36.3,
+     "pf": 2.79,
+     "net_1mnq": 6384,
+     "usd_month_1mnq": 1719,
+     "max_dd_1mnq": 717,
+     "net_base": 15779,
+     "usd_month_base": 4248
+    },
+    "2021-25": {
+     "trades": 1636,
+     "trades_week": 7.57,
+     "win_pct": 18.9,
+     "pf": 1.12,
+     "net_1mnq": 7147,
+     "usd_month_1mnq": 139,
+     "max_dd_1mnq": 4902,
+     "net_base": 13380,
+     "usd_month_base": 260
+    }
+   },
+   "cells": {
+    "2026H1|E0": {
+     "pass7": 53.4,
+     "pass10": 61.1,
+     "pass30": 75.5,
+     "pass60": 77.2,
+     "fail10": 10.2,
+     "fail30": 20.9,
+     "med_days": 4.0,
+     "net_month": 316,
+     "net_p10_6mo": -63,
+     "fees_6mo": 107,
+     "usd_per_fee_usd": 18.8,
+     "evals_bought": 1.39,
+     "no_pay_pct": 25.7,
+     "med_first_pay": 30.0
+    },
+    "2026H1|E1": {
+     "pass7": 49.0,
+     "pass10": 58.4,
+     "pass30": 84.0,
+     "pass60": 91.5,
+     "fail10": 0.0,
+     "fail30": 0.3,
+     "med_days": 7.0,
+     "net_month": 293,
+     "net_p10_6mo": -63,
+     "fees_6mo": 88,
+     "usd_per_fee_usd": 20.92,
+     "evals_bought": 1.02,
+     "no_pay_pct": 28.1,
+     "med_first_pay": 31.0
+    },
+    "2026H1|E2": {
+     "pass7": 60.3,
+     "pass10": 65.8,
+     "pass30": 69.7,
+     "pass60": 69.7,
+     "fail10": 25.9,
+     "fail30": 30.3,
+     "med_days": 3.0,
+     "net_month": 327,
+     "net_p10_6mo": -63,
+     "fees_6mo": 119,
+     "usd_per_fee_usd": 17.57,
+     "evals_bought": 1.64,
+     "no_pay_pct": 25.6,
+     "med_first_pay": 28.0
+    },
+    "2026H1|E3": {
+     "pass7": 60.9,
+     "pass10": 64.7,
+     "pass30": 67.2,
+     "pass60": 67.2,
+     "fail10": 31.1,
+     "fail30": 32.8,
+     "med_days": 3.0,
+     "net_month": 327,
+     "net_p10_6mo": -63,
+     "fees_6mo": 127,
+     "usd_per_fee_usd": 16.48,
+     "evals_bought": 1.82,
+     "no_pay_pct": 26.2,
+     "med_first_pay": 27.0
+    },
+    "2026H1|E4": {
+     "pass7": 59.5,
+     "pass10": 61.5,
+     "pass30": 62.0,
+     "pass60": 62.0,
+     "fail10": 37.6,
+     "fail30": 38.0,
+     "med_days": 2.0,
+     "net_month": 329,
+     "net_p10_6mo": -63,
+     "fees_6mo": 137,
+     "usd_per_fee_usd": 15.44,
+     "evals_bought": 2.05,
+     "no_pay_pct": 26.4,
+     "med_first_pay": 25.0
+    },
+    "2026H1|E5": {
+     "pass7": 53.0,
+     "pass10": 65.8,
+     "pass30": 80.3,
+     "pass60": 80.3,
+     "fail10": 14.1,
+     "fail30": 19.6,
+     "med_days": 5.0,
+     "net_month": 320,
+     "net_p10_6mo": -63,
+     "fees_6mo": 106,
+     "usd_per_fee_usd": 19.03,
+     "evals_bought": 1.37,
+     "no_pay_pct": 25.5,
+     "med_first_pay": 29.0
+    },
+    "2026H1|E6": {
+     "pass7": 59.4,
+     "pass10": 62.8,
+     "pass30": 63.9,
+     "pass60": 63.9,
+     "fail10": 36.0,
+     "fail30": 36.1,
+     "med_days": 3.0,
+     "net_month": 330,
+     "net_p10_6mo": -63,
+     "fees_6mo": 130,
+     "usd_per_fee_usd": 16.24,
+     "evals_bought": 1.89,
+     "no_pay_pct": 25.9,
+     "med_first_pay": 26.0
+    },
+    "2026H1|E7": {
+     "pass7": 54.5,
+     "pass10": 58.5,
+     "pass30": 65.0,
+     "pass60": 65.8,
+     "fail10": 12.2,
+     "fail30": 28.2,
+     "med_days": 3.0,
+     "net_month": 304,
+     "net_p10_6mo": -63,
+     "fees_6mo": 114,
+     "usd_per_fee_usd": 17.0,
+     "evals_bought": 1.58,
+     "no_pay_pct": 25.6,
+     "med_first_pay": 31.0
+    },
+    "2026H1|E8": {
+     "pass7": 60.9,
+     "pass10": 64.7,
+     "pass30": 67.7,
+     "pass60": 67.8,
+     "fail10": 31.1,
+     "fail30": 32.1,
+     "med_days": 3.0,
+     "net_month": 325,
+     "net_p10_6mo": -63,
+     "fees_6mo": 126,
+     "usd_per_fee_usd": 16.53,
+     "evals_bought": 1.8,
+     "no_pay_pct": 26.4,
+     "med_first_pay": 26.0
+    },
+    "2026H1|E9": {
+     "pass7": 55.6,
+     "pass10": 59.7,
+     "pass30": 61.1,
+     "pass60": 61.1,
+     "fail10": 38.4,
+     "fail30": 38.9,
+     "med_days": 3.0,
+     "net_month": 329,
+     "net_p10_6mo": -63,
+     "fees_6mo": 138,
+     "usd_per_fee_usd": 15.31,
+     "evals_bought": 2.08,
+     "no_pay_pct": 25.1,
+     "med_first_pay": 27.0
+    },
+    "2026H1|E10": {
+     "pass7": 58.2,
+     "pass10": 60.5,
+     "pass30": 61.0,
+     "pass60": 61.0,
+     "fail10": 38.9,
+     "fail30": 39.0,
+     "med_days": 2.0,
+     "net_month": 327,
+     "net_p10_6mo": -63,
+     "fees_6mo": 141,
+     "usd_per_fee_usd": 14.88,
+     "evals_bought": 2.16,
+     "no_pay_pct": 26.7,
+     "med_first_pay": 25.0
+    },
+    "2026H2|E0": {
+     "pass7": 45.5,
+     "pass10": 58.2,
+     "pass30": 81.8,
+     "pass60": 84.5,
+     "fail10": 2.7,
+     "fail30": 12.7,
+     "med_days": 7.0,
+     "net_month": 293,
+     "net_p10_6mo": -63,
+     "fees_6mo": 97,
+     "usd_per_fee_usd": 19.17,
+     "evals_bought": 1.25,
+     "no_pay_pct": 21.0,
+     "med_first_pay": 32.5
+    },
+    "2026H2|E1": {
+     "pass7": 41.2,
+     "pass10": 53.4,
+     "pass30": 81.6,
+     "pass60": 89.2,
+     "fail10": 0.0,
+     "fail30": 0.1,
+     "med_days": 8.0,
+     "net_month": 271,
+     "net_p10_6mo": -63,
+     "fees_6mo": 85,
+     "usd_per_fee_usd": 20.05,
+     "evals_bought": 1.02,
+     "no_pay_pct": 26.2,
+     "med_first_pay": 33.0
+    },
+    "2026H2|E2": {
+     "pass7": 52.3,
+     "pass10": 60.3,
+     "pass30": 70.3,
+     "pass60": 70.5,
+     "fail10": 19.2,
+     "fail30": 29.4,
+     "med_days": 4.0,
+     "net_month": 306,
+     "net_p10_6mo": -63,
+     "fees_6mo": 113,
+     "usd_per_fee_usd": 17.23,
+     "evals_bought": 1.59,
+     "no_pay_pct": 21.8,
+     "med_first_pay": 30.0
+    },
+    "2026H2|E3": {
+     "pass7": 53.1,
+     "pass10": 59.6,
+     "pass30": 65.4,
+     "pass60": 65.4,
+     "fail10": 29.0,
+     "fail30": 34.6,
+     "med_days": 4.0,
+     "net_month": 307,
+     "net_p10_6mo": -63,
+     "fees_6mo": 119,
+     "usd_per_fee_usd": 16.48,
+     "evals_bought": 1.72,
+     "no_pay_pct": 21.6,
+     "med_first_pay": 29.0
+    },
+    "2026H2|E4": {
+     "pass7": 55.3,
+     "pass10": 61.6,
+     "pass30": 64.6,
+     "pass60": 64.6,
+     "fail10": 32.6,
+     "fail30": 35.4,
+     "med_days": 3.0,
+     "net_month": 310,
+     "net_p10_6mo": -63,
+     "fees_6mo": 123,
+     "usd_per_fee_usd": 16.11,
+     "evals_bought": 1.81,
+     "no_pay_pct": 21.6,
+     "med_first_pay": 27.0
+    },
+    "2026H2|E5": {
+     "pass7": 35.5,
+     "pass10": 51.4,
+     "pass30": 80.0,
+     "pass60": 81.0,
+     "fail10": 10.8,
+     "fail30": 18.6,
+     "med_days": 8.0,
+     "net_month": 296,
+     "net_p10_6mo": -63,
+     "fees_6mo": 101,
+     "usd_per_fee_usd": 18.66,
+     "evals_bought": 1.32,
+     "no_pay_pct": 21.1,
+     "med_first_pay": 33.0
+    },
+    "2026H2|E6": {
+     "pass7": 54.6,
+     "pass10": 63.5,
+     "pass30": 68.0,
+     "pass60": 68.0,
+     "fail10": 28.6,
+     "fail30": 31.9,
+     "med_days": 4.0,
+     "net_month": 311,
+     "net_p10_6mo": -63,
+     "fees_6mo": 117,
+     "usd_per_fee_usd": 16.9,
+     "evals_bought": 1.67,
+     "no_pay_pct": 21.4,
+     "med_first_pay": 29.0
+    },
+    "2026H2|E7": {
+     "pass7": 52.2,
+     "pass10": 61.5,
+     "pass30": 76.8,
+     "pass60": 79.0,
+     "fail10": 1.3,
+     "fail30": 9.1,
+     "med_days": 5.0,
+     "net_month": 274,
+     "net_p10_6mo": -63,
+     "fees_6mo": 98,
+     "usd_per_fee_usd": 17.85,
+     "evals_bought": 1.3,
+     "no_pay_pct": 25.1,
+     "med_first_pay": 32.0
+    },
+    "2026H2|E8": {
+     "pass7": 53.1,
+     "pass10": 59.6,
+     "pass30": 66.2,
+     "pass60": 66.7,
+     "fail10": 29.0,
+     "fail30": 32.4,
+     "med_days": 4.0,
+     "net_month": 305,
+     "net_p10_6mo": -63,
+     "fees_6mo": 117,
+     "usd_per_fee_usd": 16.62,
+     "evals_bought": 1.68,
+     "no_pay_pct": 21.4,
+     "med_first_pay": 29.0
+    },
+    "2026H2|E9": {
+     "pass7": 49.9,
+     "pass10": 57.1,
+     "pass30": 61.1,
+     "pass60": 61.1,
+     "fail10": 35.8,
+     "fail30": 38.9,
+     "med_days": 3.0,
+     "net_month": 306,
+     "net_p10_6mo": -63,
+     "fees_6mo": 130,
+     "usd_per_fee_usd": 15.11,
+     "evals_bought": 1.98,
+     "no_pay_pct": 21.9,
+     "med_first_pay": 29.0
+    },
+    "2026H2|E10": {
+     "pass7": 50.5,
+     "pass10": 53.9,
+     "pass30": 55.4,
+     "pass60": 55.4,
+     "fail10": 44.0,
+     "fail30": 44.6,
+     "med_days": 3.0,
+     "net_month": 308,
+     "net_p10_6mo": -63,
+     "fees_6mo": 140,
+     "usd_per_fee_usd": 14.26,
+     "evals_bought": 2.19,
+     "no_pay_pct": 21.7,
+     "med_first_pay": 27.0
+    },
+    "2021-25|E0": {
+     "pass7": 21.0,
+     "pass10": 24.6,
+     "pass30": 29.2,
+     "pass60": 29.4,
+     "fail10": 34.1,
+     "fail30": 68.8,
+     "med_days": 4.0,
+     "net_month": -22,
+     "net_p10_6mo": -321,
+     "fees_6mo": 166,
+     "usd_per_fee_usd": 0.21,
+     "evals_bought": 3.39,
+     "no_pay_pct": 91.3,
+     "med_first_pay": 54.0
+    },
+    "2021-25|E1": {
+     "pass7": 17.6,
+     "pass10": 21.2,
+     "pass30": 29.6,
+     "pass60": 31.5,
+     "fail10": 0.5,
+     "fail30": 22.5,
+     "med_days": 6.0,
+     "net_month": -16,
+     "net_p10_6mo": -192,
+     "fees_6mo": 120,
+     "usd_per_fee_usd": 0.18,
+     "evals_bought": 2.33,
+     "no_pay_pct": 94.4,
+     "med_first_pay": 69.0
+    },
+    "2021-25|E2": {
+     "pass7": 23.9,
+     "pass10": 26.1,
+     "pass30": 27.8,
+     "pass60": 27.8,
+     "fail10": 63.9,
+     "fail30": 72.2,
+     "med_days": 3.0,
+     "net_month": -22,
+     "net_p10_6mo": -321,
+     "fees_6mo": 175,
+     "usd_per_fee_usd": 0.25,
+     "evals_bought": 3.61,
+     "no_pay_pct": 90.1,
+     "med_first_pay": 45.0
+    },
+    "2021-25|E3": {
+     "pass7": 24.9,
+     "pass10": 26.6,
+     "pass30": 27.4,
+     "pass60": 27.4,
+     "fail10": 70.1,
+     "fail30": 72.6,
+     "med_days": 3.0,
+     "net_month": -22,
+     "net_p10_6mo": -321,
+     "fees_6mo": 178,
+     "usd_per_fee_usd": 0.25,
+     "evals_bought": 3.67,
+     "no_pay_pct": 89.4,
+     "med_first_pay": 40.0
+    },
+    "2021-25|E4": {
+     "pass7": 24.9,
+     "pass10": 26.1,
+     "pass30": 26.4,
+     "pass60": 26.4,
+     "fail10": 73.1,
+     "fail30": 73.6,
+     "med_days": 2.0,
+     "net_month": -22,
+     "net_p10_6mo": -364,
+     "fees_6mo": 179,
+     "usd_per_fee_usd": 0.25,
+     "evals_bought": 3.7,
+     "no_pay_pct": 89.4,
+     "med_first_pay": 38.5
+    },
+    "2021-25|E5": {
+     "pass7": 15.0,
+     "pass10": 20.3,
+     "pass30": 29.6,
+     "pass60": 29.9,
+     "fail10": 49.3,
+     "fail30": 70.0,
+     "med_days": 7.0,
+     "net_month": -21,
+     "net_p10_6mo": -321,
+     "fees_6mo": 162,
+     "usd_per_fee_usd": 0.22,
+     "evals_bought": 3.29,
+     "no_pay_pct": 90.8,
+     "med_first_pay": 51.0
+    },
+    "2021-25|E6": {
+     "pass7": 24.9,
+     "pass10": 26.9,
+     "pass30": 27.5,
+     "pass60": 27.5,
+     "fail10": 71.2,
+     "fail30": 72.5,
+     "med_days": 3.0,
+     "net_month": -21,
+     "net_p10_6mo": -321,
+     "fees_6mo": 171,
+     "usd_per_fee_usd": 0.26,
+     "evals_bought": 3.51,
+     "no_pay_pct": 89.6,
+     "med_first_pay": 40.0
+    },
+    "2021-25|E7": {
+     "pass7": 24.4,
+     "pass10": 27.4,
+     "pass30": 29.8,
+     "pass60": 29.9,
+     "fail10": 35.5,
+     "fail30": 68.5,
+     "med_days": 4.0,
+     "net_month": -22,
+     "net_p10_6mo": -321,
+     "fees_6mo": 168,
+     "usd_per_fee_usd": 0.23,
+     "evals_bought": 3.45,
+     "no_pay_pct": 91.0,
+     "med_first_pay": 53.0
+    },
+    "2021-25|E8": {
+     "pass7": 24.9,
+     "pass10": 26.6,
+     "pass30": 27.6,
+     "pass60": 27.6,
+     "fail10": 70.1,
+     "fail30": 72.4,
+     "med_days": 3.0,
+     "net_month": -22,
+     "net_p10_6mo": -321,
+     "fees_6mo": 178,
+     "usd_per_fee_usd": 0.25,
+     "evals_bought": 3.67,
+     "no_pay_pct": 89.5,
+     "med_first_pay": 41.0
+    },
+    "2021-25|E9": {
+     "pass7": 20.9,
+     "pass10": 22.9,
+     "pass30": 23.2,
+     "pass60": 23.2,
+     "fail10": 75.3,
+     "fail30": 76.8,
+     "med_days": 3.0,
+     "net_month": -28,
+     "net_p10_6mo": -407,
+     "fees_6mo": 207,
+     "usd_per_fee_usd": 0.19,
+     "evals_bought": 4.35,
+     "no_pay_pct": 89.6,
+     "med_first_pay": 42.0
+    },
+    "2021-25|E10": {
+     "pass7": 22.3,
+     "pass10": 23.4,
+     "pass30": 23.6,
+     "pass60": 23.6,
+     "fail10": 75.9,
+     "fail30": 76.3,
+     "med_days": 2.0,
+     "net_month": -26,
+     "net_p10_6mo": -407,
+     "fees_6mo": 203,
+     "usd_per_fee_usd": 0.24,
+     "evals_bought": 4.25,
+     "no_pay_pct": 89.2,
+     "med_first_pay": 37.0
+    }
+   }
+  }
+ }
+}
