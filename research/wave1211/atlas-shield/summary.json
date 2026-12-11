@@ -1,0 +1,9 @@
+{"lane": "atlas-shield", "verdict": "PARTIAL",
+ "headline": "ATLAS shield as insurance: always-on costs the fleet ~$490/mo in good markets for +$664/mo in a 2021-25-like ATLAS market (~$180 after hindsight discount) = no; switch SW1 (shield only when ATLAS's last 40 trades < -1.58R) passed 6/6 pre-registered gates, cost $0 in 2026 (+$2,595 Jan, never fired Jul-Dec), fleet STRESS $775 -> $1,114/mo, blow-ups 7.9 -> 5.6 per 6 mo; planning ~+$90/mo after discount",
+ "usd_month": {"fleet_jan_jun_like": {"today": 5302, "SH": 4813, "SW1": 5600}, "fleet_jul_oct_like": {"today": 2975, "SH": 2487, "SW1": 2975},
+               "fleet_stress": {"today": 775, "SH": 1439, "SW1": 1114}, "atlas_alone_2021_25_bt": {"today": -1514, "SW1": -219}},
+ "trades_week": {"today_2026H1": 4.61, "SW1_2026H1": 4.14, "SW1_2026H2": 3.66, "SW1_2021_25": 3.77},
+ "pf": {"SW1_bt": {"2026H1": 2.95, "2026H2": 1.98, "2021-25": 0.96}, "SW1_meas": {"2026H1": 3.44, "2026H2": 2.26, "2021-25": 1.16}},
+ "oos_ok": "partial: switch rule fixed before results and passes year by year, but the 3 shield rules were found post-hoc on the same 2021-25 / Jul-Dec data; about half the saving is trade-less (placebo); gain leans on 2022",
+ "proposal": "Paper-shadow SW1 now (log the 40-trade line + which ATLAS signals the shield would skip); live only by the owner's phrase after 2 weeks of shadow. Always-on shield: no.",
+ "needs_owner": "yes/no: run SW1 as a paper shadow, then live by his phrase"}
