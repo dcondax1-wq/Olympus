@@ -1,0 +1,7 @@
+{"lane": "atlas-macd", "verdict": "REJECT",
+ "headline": "MACD member autopsy: 0 of 36 pre-registered fixes pass; the MACD divergence IS the edge (without it PF 0.75/1.21/0.78 vs 3.21/1.85/0.94); losers cluster in late signals, chop and no room, but the 8R winners come from the same spots. Keep the member unchanged.",
+ "usd_month": 2412, "trades_week": 1.13, "pf": 2.64, "oos_ok": false,
+ "proposal": "No live change. Paper-shadow the ADX<18 chop skip from 2027-01 (H2 +$2.0k, 2021-25 +$20.5k, Holm 0.004, but H1 -$6.6k). Next round: pre-register a single same-day re-entry after a stop (25-31% of stops reach +1R from the original entry within 2h).",
+ "needs_owner": false,
+ "base_12mo": {"trades": 59, "pf": 2.64, "net": 30093, "per_month": 2412, "max_dd": -4439},
+ "base_2021_25": {"trades": 338, "pf": 0.94, "net": -9320, "net_at_measured_4p9_ticks": 129}}
