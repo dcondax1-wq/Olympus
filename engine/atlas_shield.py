@@ -320,6 +320,8 @@ def hook(acct, key, entry_t, d, df5):
         cols = _cols(df5, int(entry_t))
         args = (str(key), int(entry_t), int(d))
         kw = {"lane": lane, "now": now, "data_dir": dd, "cols": cols}
+        if dd and os.path.normcase(os.path.realpath(dd)) != os.path.normcase(os.path.realpath(os.path.join(ROOT, "data"))):
+            kw["path"] = os.path.join(dd, "atlas_shield_shadow.jsonl")   # a replay / test bot in a temp folder: never the PC's log
         if SYNC:
             return tag(*args, **kw)
         th = threading.Thread(target=tag, args=args, kwargs=kw, name="atlas-shield-shadow", daemon=True)

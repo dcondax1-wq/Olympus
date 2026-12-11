@@ -277,7 +277,7 @@ def one_entry(tmp, tag_, mode, et_, side):
     strip = lambda L: [{k: v for k, v in r.items()} for r in L]
     return {"sent": B.adapter.sent, "ledger": strip(B.ledger), "prov": copy.deepcopy(B.prov), "open_t": B.open_t,
             "seen": sorted(map(str, B.seen)), "held": dict(B.held), "logs": [x for x in fb.logs],
-            "shadow": S._read_log(os.path.join(d, "logs", "shadow.jsonl"))}
+            "shadow": S._read_log(os.path.join(d, "atlas_shield_shadow.jsonl"))}
 
 
 def part_f(tmp):
@@ -287,6 +287,8 @@ def part_f(tmp):
     check(f"f. shadow off: the {day} EMA {'LONG' if side == 1 else 'SHORT'} is routed (1 order, 4 micros) and nothing is logged",
           len(base["sent"]) == 1 and base["sent"][0]["qty"] == 4 and base["open_t"] == et_ and not R["off"]["shadow"], base["sent"])
     sh = R["sync"]["shadow"]
+    check("f. a bot in a temp folder (replays, tests) logs next to its own state, never into the PC's logs/atlas_shield log",
+          len(sh) == 1 and not os.path.exists(os.path.join(tmp, "f_sync", "logs", "shadow.jsonl")))
     check("f. shadow on: the shield is ON and WOULD SKIP this signal (ema03) ...", len(sh) == 1 and sh[0]["on"] and sh[0]["would_skip"], sh)
     for m in ("sync", "thread", "crash"):
         got = {k: v for k, v in R[m].items() if k != "shadow"}
