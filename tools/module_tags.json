@@ -723,6 +723,14 @@
 "basis": "docstring",
 "tag": "pc-report"
 },
+"of_edge": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"of_edge_night": {
+"basis": "docstring",
+"tag": "pc-report"
+},
 "of_drivestack": {
 "basis": "docstring",
 "tag": "pc-report"

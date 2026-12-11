@@ -83,6 +83,7 @@ ROT_EVERY = 3                    # night-argus (lead 2026-12-10): the blocks the
                                  # "rotating" ext part (part 2, "rot": 1) on every ROT_EVERY-th ext post: +9 posts a weekday (day_budget)
 EXT_EVERY_S = 2640               # the ext goes every 3rd 15-minute run (44 min), or at once when its news changed (ext_hash). Was every 2nd (29 min) until
                                  # 2026-11-20: 96 core + 96 ext + 24 chart posts a day left no room under ntfy's 250 for the other programs and the alerts
+EXT_TAIL = ("ofe",)               # wave1211 of-edge (<= 90 B, nightly): after even EXT_LAST, so it never moves a block; cut -> the rotating part
 EXT_ORDER = ("rc", "ck", "bzl", "op", "rd", "fl", "brd", "life", "mf", "k7", "pr", "board_trades", "at", "fq", "zl", "learn", "lab", "glance", "pps", "pyc", "recon", "kalshi_rewards", "kalshi_k1", "kalshi_live", "ap", "bg", "ofp", "ofl")   # "at": engine/feed_trades; "ofp": the OF pillar's PAPER bot (engine/oflive.paper_tiny, <= 300 B)
 # "bzl" rides right after "ck" (research-blitzlab 2026-12-02): it is ~120 B (~400 B once graduated), and in its old place near the end the
 # full 2-part ext dropped it from 8 of 12 posts on 2026-12-02 (from 08:26 ET on, all of them): the cloud never saw BLITZ's forward count
@@ -767,6 +768,8 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
     # strategy test on the PC's tick year (engine/of_cands: of2 candidates + TRIDENT, <= 200 B): rides the core inside "ods" as "c"
     snap["ofk"] = read_json(os.path.join(root, "logs", "orderflow", "ofcont_tiny.json"), None)   # day-ofcont: the order-flow
     # CONTINUATION pack on the PC's tick year (engine/of_cont_night, <= 160 B): rides the core inside "ods" as "k"
+    snap["ofe"] = read_json(os.path.join(root, "logs", "orderflow", "ofedge_tiny.json"), None)   # wave1211 of-edge: order flow at every
+    # LIT / ATLAS backtest entry + 6 HC / DF variants on the PC's tick year (engine/of_edge_night, <= 90 B): ext block "ofe" (leftover room)
     snap["cv"] = read_json(os.path.join(root, "data", "chronos_tiny.json"), None)   # night-chronos: the archive's coverage line (plain JSON, no import)
     snap["wb"] = read_json(os.path.join(root, "data", "wsbrain_tiny.json"), None)   # day-wsbrain: the Market Brain brief (engine/wsbrain.tiny; plain JSON, no import)
     snap["tr"] = read_json(os.path.join(root, "data", "tickrec_tiny.json"), None)   # day-pillars 2026-11-24: the order-flow tick count (engine/tickrec.write_tiny; plain JSON, no import)
@@ -1169,6 +1172,10 @@ def full(snap: dict) -> dict:
         ofk = {k: v for k, v in snap["ofk"].items() if k in OFK_KEYS and isinstance(v, (str, int, list))}
         if ofk and len(json.dumps(ofk, separators=(",", ":"), default=str)) <= 200:    # a damaged file can never fatten the core
             out["ods"] = {**(out.get("ods") or {}), "k": ofk}
+    if isinstance(snap.get("ofe"), dict):    # wave1211 of-edge (engine/of_edge_night.tiny, <= 90 B): rides an ext post (not EXT_ORDER: leftover
+        ofe = {k: v for k, v in snap["ofe"].items() if k in OFE_KEYS and isinstance(v, (str, int, list))}   # room, else the rotating part)
+        if ofe and len(json.dumps(ofe, separators=(",", ":"), default=str)) <= 120:    # a damaged file can never fatten the post
+            out["ofe"] = ofe
     if isinstance(snap.get("ofl"), dict):    # day-ofready2: the order-flow lane on the Sim account (the OF control room's "ofl")
         out["ofl"] = snap["ofl"]
     if isinstance(snap.get("bzl"), dict):    # day-blitz-sim: BLITZ practice (Sim) lane today + forward n / PF / net / DD / slip / gate state
@@ -1246,6 +1253,7 @@ def _life(b) -> dict | None:
 
 
 OFC_KEYS = ("v", "t", "s", "l", "h", "p", "LF", "DF", "HC", "S")   # engine/of_cands.tiny
+OFE_KEYS = ("n", "e", "v", "p")   # wave1211 of-edge: engine/of_edge_night.tiny
 OFK_KEYS = ("v", "t", "s", "l", "p", "IB", "SG", "OD", "TD", "AC", "VW")   # day-ofcont: engine/of_cont_night.tiny
 
 
@@ -1453,8 +1461,8 @@ def _split(out: dict, max_bytes: int = MAX_STATUS_BYTES, parts: int | None = Non
     core = _fit_core(core, max_bytes)
     base = {"v": 1, "kind": EXT_KIND, "src": "pc_report", "t": out.get("t"), "rt": _d(out.get("reporter")).get("t")}
     packs, cut = [{}], []
-    order = ([k for k in EXT_ORDER if k in x] + sorted(k for k in x if k not in EXT_ORDER + EXT_LAST)
-             + [k for k in EXT_LAST if k in x])
+    order = ([k for k in EXT_ORDER if k in x] + sorted(k for k in x if k not in EXT_ORDER + EXT_LAST + EXT_TAIL)
+             + [k for k in EXT_LAST if k in x] + [k for k in EXT_TAIL if k in x])
     for k in order:
         v, steps, placed = x[k], _cuts(k), False
         while not placed:
@@ -1556,6 +1564,8 @@ def _news_of(k, v):
                 row = {**row, "tr": [(x[:8] if isinstance(x, list) and len(x) >= 2 and x[1] is None else x) for x in row.get("tr") or []]}
             a.append(row)
         return {**{x: y for x, y in v.items() if x != "t"}, "a": a}
+    if k == "ofe" and isinstance(v, dict):                    # wave1211 of-edge: a finished nightly answer is news; its progress "p" never is
+        return {x: y for x, y in v.items() if x != "p"}
     if k == "hd" and isinstance(v, dict):                     # night-holdclose: a new hand close is news; the downtime hours (they grow every
         return {"hc": v.get("hc")}                            # run) never are (ntfy's day quota)
     if k == "board_trades" and isinstance(v, list):

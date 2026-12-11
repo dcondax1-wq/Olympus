@@ -1,0 +1,244 @@
+{
+ "label": "IN-SAMPLE smoke test (53 cloud days 2026-09-27..11-26), not a verdict",
+ "sessions": 44,
+ "first": "2026-09-28",
+ "last": "2026-11-26",
+ "entries": {
+  "ledger": 324,
+  "with_data": 19,
+  "oos": 0,
+  "in_sample": 19
+ },
+ "variants": {
+  "HS": {
+   "trades": {
+    "n": 3,
+    "tpw": 0.34,
+    "pf": 5.55,
+    "net": 769,
+    "per_month": 379,
+    "max_dd": -169,
+    "mean_R": 0.506,
+    "win": 0.667
+   },
+   "base": "HC"
+  },
+  "HT": {
+   "trades": {
+    "n": 17,
+    "tpw": 1.93,
+    "pf": 1.27,
+    "net": 327,
+    "per_month": 161,
+    "max_dd": -338,
+    "mean_R": -0.055,
+    "win": 0.353
+   },
+   "base": "HC"
+  },
+  "HO": {
+   "trades": {
+    "n": 7,
+    "tpw": 0.8,
+    "pf": 3.07,
+    "net": 877,
+    "per_month": 432,
+    "max_dd": -292,
+    "mean_R": 0.483,
+    "win": 0.714
+   },
+   "base": "HC"
+  },
+  "H2": {
+   "trades": {
+    "n": 6,
+    "tpw": 0.68,
+    "pf": 0.56,
+    "net": -253,
+    "per_month": -125,
+    "max_dd": -383,
+    "mean_R": -0.276,
+    "win": 0.333
+   },
+   "base": "HC"
+  },
+  "DH": {
+   "trades": {
+    "n": 0,
+    "pf": null,
+    "net": 0,
+    "mean_R": null
+   },
+   "base": "DF"
+  },
+  "HE": {
+   "trades": {
+    "n": 16,
+    "tpw": 1.82,
+    "pf": 2.18,
+    "net": 1280,
+    "per_month": 630,
+    "max_dd": -326,
+    "mean_R": 0.161,
+    "win": 0.562
+   },
+   "base": "HC"
+  }
+ },
+ "features": {
+  "n": 19,
+  "groups": {
+   "ALL": {
+    "n": 19,
+    "mean_R": 1.435,
+    "usd": 2901
+   },
+   "LIT": {
+    "n": 10,
+    "mean_R": 1.924,
+    "usd": 1882
+   },
+   "ATLAS": {
+    "n": 9,
+    "mean_R": 0.893,
+    "usd": 1019
+   }
+  },
+  "D1": {
+   "yes": {
+    "n": 14,
+    "mean_R": 0.785,
+    "usd": 1267,
+    "win": 0.571
+   },
+   "no": {
+    "n": 5,
+    "mean_R": 3.256,
+    "usd": 1633,
+    "win": 1.0
+   },
+   "diff": -2.471,
+   "p": 0.027,
+   "p_holm": 0.135,
+   "LIT_diff": -3.329,
+   "ATLAS_diff": -1.112
+  },
+  "D6": {
+   "yes": {
+    "n": 11,
+    "mean_R": 1.338,
+    "usd": 1528,
+    "win": 0.636
+   },
+   "no": {
+    "n": 8,
+    "mean_R": 1.57,
+    "usd": 1372,
+    "win": 0.75
+   },
+   "diff": -0.232,
+   "p": 0.8215,
+   "p_holm": 1.0,
+   "LIT_diff": -0.173,
+   "ATLAS_diff": 0.084
+  },
+  "GS": {
+   "yes": {
+    "n": 5,
+    "mean_R": -0.697,
+    "usd": -361,
+    "win": 0.2
+   },
+   "no": {
+    "n": 14,
+    "mean_R": 2.197,
+    "usd": 3262,
+    "win": 0.857
+   },
+   "diff": -2.894,
+   "p": 0.006,
+   "p_holm": 0.036,
+   "LIT_diff": -3.661,
+   "ATLAS_diff": -2.078
+  },
+  "AB": {
+   "yes": {
+    "n": 4,
+    "mean_R": 2.014,
+    "usd": 644,
+    "win": 0.75
+   },
+   "no": {
+    "n": 15,
+    "mean_R": 1.281,
+    "usd": 2257,
+    "win": 0.667
+   },
+   "diff": 0.733,
+   "p": 0.5445,
+   "p_holm": 1.0,
+   "LIT_diff": 4.024,
+   "ATLAS_diff": -0.084
+  },
+  "LL": {
+   "yes": {
+    "n": 4,
+    "mean_R": -0.027,
+    "usd": 72,
+    "win": 0.25
+   },
+   "no": {
+    "n": 15,
+    "mean_R": 1.826,
+    "usd": 2829,
+    "win": 0.8
+   },
+   "diff": -1.853,
+   "p": 0.134,
+   "p_holm": 0.536,
+   "LIT_diff": -3.661,
+   "ATLAS_diff": 0.073
+  },
+  "EF": {
+   "yes": {
+    "n": 8,
+    "mean_R": 1.278,
+    "usd": 1316,
+    "win": 0.625
+   },
+   "no": {
+    "n": 11,
+    "mean_R": 1.55,
+    "usd": 1585,
+    "win": 0.727
+   },
+   "diff": -0.272,
+   "p": 0.7985,
+   "p_holm": 1.0,
+   "LIT_diff": -1.629,
+   "ATLAS_diff": 1.812
+  }
+ },
+ "bases": {
+  "HC": {
+   "n": 16,
+   "tpw": 1.82,
+   "pf": 2.93,
+   "net": 2098,
+   "per_month": 1033,
+   "max_dd": -292,
+   "mean_R": 0.388,
+   "win": 0.562
+  },
+  "DF": {
+   "n": 11,
+   "tpw": 1.25,
+   "pf": 2.08,
+   "net": 681,
+   "per_month": 335,
+   "max_dd": -392,
+   "mean_R": 0.61,
+   "win": 0.545
+  }
+ }
+}
