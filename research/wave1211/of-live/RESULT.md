@@ -154,3 +154,13 @@ The rehearsal also caught a bug, now fixed and tested: a signal could be read BE
   the typed phrase, and `NINJATRADER_LIVE=1`, exactly like LIT on that account.
 - Not done: no end-to-end replay through the real LiveBot with a POSEIDON trade (the combo_25k-style harness). The lane is
   tested on fakes. Recommend the lead runs `tests.test_combo_25k` (nq) once as a regression check before landing.
+
+## Test counts (this branch)
+- New suites: test_of_hc 9/9, test_of_lane_hd 11/11, test_poseidon_eval 36/36, test_poseidon_live 5/5 (real LiveBot, 8 days).
+- Existing suites, all green: smoke 11/11, of_lane 45/45, of_lane_ready 30/30, of_lane_ready_rt 34/34, of_daycap, oflane_kill 9/9,
+  of_grad 66/66, ops, ops2 44/44, ops2_rt, multi_account, hedge_unconfirmed_close, combo25_rt, rapid 61/61, lit25 28/28,
+  account_b_local.
+- Already red on base `pc` (the same result on an untouched checkout of pc; not from this branch):
+  - combo_50k 54/56 (ATLAS qty 3 vs 2 at 02:30 / 11:20, segment 2026-09-02)
+  - module_map (8 untagged engine modules from other work)
+- Installed `fastapi` in this container: it is in requirements.txt, and multi_account and ops need it.
