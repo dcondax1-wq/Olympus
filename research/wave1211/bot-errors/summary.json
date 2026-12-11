@@ -1,0 +1,5 @@
+{"lane": "bot-errors", "verdict": "FIX",
+ "headline": "Never-bought Rapid #3 slot now refused after 24 h unlisted (no more phantom -$155); live = backtest within +$29 on 10 trades Nov 1-Dec 3; 0 unfixed miss causes; Dec 2 MACD combo +$1,352 mislabelled LIT (code fixed Dec 10)",
+ "usd_month": null, "trades_week": null, "pf": null, "oos_ok": null,
+ "proposal": "Land engine/ninjatrader.py _never_listed (default 24 h, nt_unlisted_block_h 0 = off) + tests; owner may still remove the Rapid #3 slot on /add-account/",
+ "needs_owner": false}

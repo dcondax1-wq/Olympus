@@ -66,7 +66,16 @@ ACCOUNT_HOWTO = "Accounts tab > Add Sim account"
 RUN_NAME, STOP_NAME = "of_lane_run.json", "of_lane_stop"   # the loop's heartbeat / the 16:15 stop flag (engine/ops_checks.of_lane_kick)
 FALLBACK = "Sim101"
 DEFAULT_CFG = {"on": False, "account": "Sim102", "auto_account": True, "risk_usd": 200.0, "max_micros": 10, "plan": "mffu_builder_50k",
-               "stage": "eval", "news_min": 2, "max_per_day": 1}
+               "stage": "eval", "news_min": 2, "max_per_day": 1, "hd_on": False, "hd_risk_usd": 410.0}
+# w1211 of-live: the lane ALSO practises POSEIDON's eval rules on the same Sim account (engine/of_hc.py = engine/of_candidates,
+# FROZEN, bar-for-bar parity tests/test_of_hc.py): HC (first-hour CVD continuation, 10:30 entry) first, DF (delta flip after a
+# sweep) second, ONE of them a day, market at the bar open, stop 1 tick beyond the rule's structure, 2R, flat 15:55. Its own day
+# count (lane A's max_per_day / first-signal rank are lane A's tested book and never see these rows). hd_risk_usd $410 = 1 micro
+# fits every HC stop (<= 200 pts); hd_on false = lane A only. Same switch, same Sim account, same guards (one position, news,
+# kill, pause, hedge, firm rules). Closes carry "rule" so the lane A graduation counts only lane A (engine/of_grad).
+# hd_on is False by default (every existing switch file = lane A only, byte for byte); the one-time w1211 switch-on
+# (engine/ops_checks.of_lane_seed) writes hd_on true; `--hd on|off` sets it.
+HD_LATE_S = 60              # an HC / DF decision acted on only within 60 s of the signal bar's close (the rule enters at the open)
 E5_WAIT_S = 300             # E5 entry (research/writeups/ofexec-2026-11-27.md, engine/of_paper._fill_e5 on night-of-paperv2):
 E5_RR = 2.0                 # a resting limit AT the swept level for 300 s, cancelled if the stop trades first, else market; 2R from the fill
 MAX_LATE_S = 120            # act on a decision only within 2 min of the signal bar's close
@@ -247,6 +256,16 @@ def set_switch(on: bool, account: str | None = None, root: str = ROOT) -> tuple[
     return True, "Order-flow lane OFF: no new trades. An open simulation trade keeps its stop and target and the 15:55 close."
 
 
+def set_hd(on: bool, root: str = ROOT) -> str:
+    """w1211: POSEIDON's HC / DF practice rows on the lane's Sim account on / off (the lane's own switch is unchanged)."""
+    c = _rj(_p(root, "data", CFG_NAME))
+    c = c if isinstance(c, dict) else {}
+    c["hd_on"] = bool(on)
+    _wj(_p(root, "data", CFG_NAME), c)
+    return (f"HC / DF practice {'ON' if on else 'OFF'} on the order-flow lane's Sim account"
+            + ("" if load_cfg(root)["on"] else " (the lane itself is OFF: python -X utf8 -m engine.of_lane --sim on)") + ".")
+
+
 # ------------------------------------------------------------------------------------------------ the book
 def new_state(day=None) -> dict:
     return {"v": 1, "lane": LANE, "day": day, "paper": OP.new_state(day), "last_step": 0, "trades": [], "closes": [],
@@ -339,8 +358,10 @@ def flatten_day(root: str = ROOT) -> str | None:
     return str(d.get("day")) if isinstance(d, dict) and d.get("day") else None
 
 
-def entry_guards(S, cfg, ad, row, now, est, killed, news_events=None, skip_late: bool = False, self_entry_t=None) -> tuple[list, int, dict]:
-    """(reasons not to route, micros, the firm check) for one taken paper row. Pure reads."""
+def entry_guards(S, cfg, ad, row, now, est, killed, news_events=None, skip_late: bool = False, self_entry_t=None,
+                 rule: str | None = None) -> tuple[list, int, dict]:
+    """(reasons not to route, micros, the firm check) for one taken paper row (rule = "HC" / "DF": POSEIDON's practice row: its
+    own one-a-day count instead of lane A's cap / rank, its own lateness, hd_risk_usd). Pure reads."""
     from . import cme_calendar as CAL, firms, guards, sizing
     why = []
     d = int(row["d"])
@@ -369,8 +390,8 @@ def entry_guards(S, cfg, ad, row, now, est, killed, news_events=None, skip_late:
     if mod >= cut:
         why.append(f"after the entry cut {cut // 60:02d}:{cut % 60:02d} ET" + (" (CME early close)" if cut < FLAT_MOD else ""))
     late = now - (int(row["t_sig"]) + 300)
-    if late > MAX_LATE_S and not skip_late:
-        why.append(f"decision {late:.0f} s after the signal bar closed (max {MAX_LATE_S} s): not chased")
+    if late > (HD_LATE_S if rule else MAX_LATE_S) and not skip_late:
+        why.append(f"decision {late:.0f} s after the signal bar closed (max {HD_LATE_S if rule else MAX_LATE_S} s): not chased")
     nm = cfg.get("news_min")
     if nm:
         hit = guards.news_hit(int(now), int(nm), events=news_events)
@@ -382,7 +403,9 @@ def entry_guards(S, cfg, ad, row, now, est, killed, news_events=None, skip_late:
     cap = day_cap(cfg)
     used = day_entries(S, day, ad, exclude=self_entry_t)
     rank = signal_rank(S, row, day)
-    if used >= cap:
+    if rule:
+        pass                                       # POSEIDON's HC / DF: one a day by of_hc.day_pick + S["hd_done"]
+    elif used >= cap:
         why.insert(0, f"skipped: day cap ({used} of {cap} entr{'y' if cap == 1 else 'ies'} today; data/of_lane.json max_per_day)")
     elif rank >= cap:
         # red team #37: the tested book is the paper bot's FIRST taken signal of the day, whatever happened to it. A first signal
@@ -404,7 +427,8 @@ def entry_guards(S, cfg, ad, row, now, est, killed, news_events=None, skip_late:
     if risk <= 0:
         why.append("price is already through the stop")
         return why, 0, {}
-    sz = sizing.second_qty(risk, usd=float(cfg.get("risk_usd") or 200.0), cfg={"mode": "normal"},
+    usd_r = float((cfg.get("hd_risk_usd") or DEFAULT_CFG["hd_risk_usd"]) if rule else (cfg.get("risk_usd") or 200.0))
+    sz = sizing.second_qty(risk, usd=usd_r, cfg={"mode": "normal"},
                            max_micros=int(cfg.get("max_micros") or 10))
     q = int(sz.get("qty") or 0)
     if q < 1:
@@ -456,7 +480,10 @@ def day_entries(S: dict, day: str, ad=None, exclude=None) -> int:
     that never filled is no entry), plus the adapter's saved legs / history that filled that day. exclude = one trade's
     entry_t (its own market fallback is not a second entry)."""
     keys = set()
+    hd = {_ekey(t["entry_t"]) for t in S.get("trades") or [] if t.get("rule") and t.get("entry_t") is not None}
     for t in S.get("trades") or []:
+        if t.get("rule"):
+            continue                               # w1211: POSEIDON's HC / DF rows have their own one-a-day count
         if t.get("day") == day and (t.get("filled") or t.get("status") in ENTRY_STATUSES) and t.get("entry_t") is not None:
             keys.add(_ekey(t["entry_t"]))
     for lg in list(getattr(ad, "legs", None) or []) + list(getattr(ad, "history", None) or []):
@@ -468,7 +495,7 @@ def day_entries(S: dict, day: str, ad=None, exclude=None) -> int:
             keys.add(_ekey(et_))
     if exclude is not None:
         keys.discard(_ekey(exclude))
-    return len(keys)
+    return len(keys - hd)
 
 
 # ------------------------------------------------------------------------------------------------ one run
@@ -522,13 +549,17 @@ def _sync_trades(S, ad, now, last_px):
         tr.update(status="closed", exit_px=round(ex, 2), exit_est=est, why=why, pnl=pnl, exit_t=int(now),
                   R=round((ex - float(tr["fill_px"])) * tr["d"] / max(1e-9, abs(float(tr["fill_px"]) - float(tr["stop"]))), 3))
         S["closes"].append({"day": tr["day"], "t": int(now), "pnl": pnl, "id": tr["id"], "R": tr["R"], "q": q,
-                            "gap": _model_gap(S, tr)})   # day-of-ready: the graduation tracker's R + fill vs model (engine/of_grad)
+                            "gap": _model_gap(S, tr), **({"rule": tr["rule"]} if tr.get("rule") else {})})   # day-of-ready: the graduation tracker's R + fill vs model (engine/of_grad)
         _note(S, now, f"closed {tr['id']} ({why}{', price est.' if est else ''}): {'+' if pnl >= 0 else '-'}${abs(pnl):,.0f}")
 
 
 def _model_gap(S: dict, tr: dict):
     """The Sim fill vs the paper bot's E5 model fill (else its original fill) in ticks, + = worse; None when unknown."""
     try:
+        if tr.get("rule"):                         # w1211: POSEIDON's rows: vs the rule's model entry (the bar open at the decision)
+            if tr.get("model_px") is None or tr.get("fill_px") is None:
+                return None
+            return round((float(tr["fill_px"]) - float(tr["model_px"])) * int(tr["d"]) / OP.TICK, 1)
         row = next((r for r in ((S.get("paper") or {}).get("rows") or []) if r.get("id") == tr.get("row_id")), None) or {}
         mf = row.get("fill_e5") if row.get("fill_e5") is not None else row.get("fill")
         if mf is None or tr.get("fill_px") is None:
@@ -605,7 +636,7 @@ def tick(now: float | None = None, root: str = ROOT, nd: str | None = None, ad=N
             S["last_step"] = int(now)
             stepped = True
     if stepped:
-        done = {t["row_id"] for t in S["trades"]}
+        done = {t.get("row_id") for t in S["trades"]}
         for row in S["paper"]["rows"]:
             if row.get("lane") != "A" or row.get("day") != day or not row.get("taken") or row["id"] in done:
                 continue
@@ -627,6 +658,11 @@ def tick(now: float | None = None, root: str = ROOT, nd: str | None = None, ad=N
             S["trades"].append(tr)                          # _send saves it "sending" first: a restart never sends it twice
             _send(S, ad, tr, cfg, now, out)
             _sync_trades(S, ad, now, last_px)
+        if cfg.get("hd_on") is True:
+            try:
+                hd_step(S, cfg, ad, R, Rp, day, now, last_px, killed, news_events, out)
+            except Exception as e:  # noqa: BLE001        never costs lane A its run
+                _note(S, now, f"HC / DF practice step failed ({e.__class__.__name__}: {str(e)[:80]}): no HC / DF entry this bar")
     # E5: the stop traded before the resting limit filled -> cancel it (no trade); a timed-out limit -> one market entry
     if x is not None and len(x):
         tt_ms = x.t_ns.to_numpy(np.int64) // 1_000_000
@@ -664,6 +700,68 @@ def tick(now: float | None = None, root: str = ROOT, nd: str | None = None, ad=N
     export_day(S, cfg, root)
     save_state(S, root)
     return out
+
+
+def hd_frames(R, Rp) -> list:
+    """The 5m bar frames for engine/of_hc.session: the Globex-only days before the previous RTH day, that day, today."""
+    fr = [x[1].get("bars") for x in ((Rp or {}).get("extra") or []) if isinstance(x, (list, tuple)) and len(x) > 1 and x[1]]
+    return fr + [(Rp or {}).get("bars"), (R or {}).get("bars")]
+
+
+def hd_step(S, cfg, ad, R, Rp, day, now, last_px, killed, news_events, out):
+    """w1211 of-live: POSEIDON's HC / DF practice decision right after a 5m bar close (engine/of_hc.day_pick on the bars CLOSED
+    by now; the entry = the market at the next bar's open, never chased: HD_LATE_S). Decided once per rule a day (S["hd_done"]),
+    traded or not; one trade a day across both rules (HC first)."""
+    from . import of_hc
+    if not R or R.get("bars") is None or last_px is None:
+        return
+    import pandas as pd
+    b = R["bars"]
+    b = b[pd.to_numeric(b["t"], errors="coerce") + 300 <= int(now)]
+    s = of_hc.session(hd_frames({"bars": b}, Rp), day)
+    if s is None:
+        return
+    k = len(s["o"]) - 1
+    t_k = int(b["t"].max())
+    hdd = S.setdefault("hd_done", {})
+    done = set(hdd.get(day) or [])
+    r = of_hc.day_pick(s, k, float(last_px), done)
+    if r is None:
+        return
+    rule = r["rule"]
+    hdd.clear()
+    hdd[day] = sorted(done | {rule})
+    d = int(r.get("d") or 0)
+    tid = f"H|{day}|{rule}"
+    if "skip" in r:
+        S["trades"].append({"id": tid, "rule": rule, "row_id": None, "day": day, "d": d, "t_sig": t_k, "entry_t": t_k + 300,
+                            "level": rule, "how": "market", "qty": 0, "status": "refused",
+                            "why": r["skip"], "decided_t": int(now)})
+        _note(S, now, f"not routed {tid}: {r['skip']}")
+        return
+    try:                                           # engine/poseidon_eval (the eval lane, OFF unless the owner's phrase) reads it
+        from . import poseidon_eval as PE
+        PE.write_signal(cfg.get("_root") or ROOT, {"day": day, "rule": rule, "d": d, "stop": r["stop"], "t_sig": t_k,
+                                                   "entry_t": t_k + 300, "decided_t": int(now), "model_px": float(last_px),
+                                                   "risk_pts": r["risk_pts"]})
+    except Exception:  # noqa: BLE001
+        pass
+    est = round(float(last_px) + OP.SLIP * d, 2)
+    row = {"d": d, "stop": r["stop"], "day": day, "t_sig": t_k}
+    why, q, _fc = entry_guards(S, cfg, ad, row, now, est, killed, news_events, rule=rule)
+    risk = (est - float(r["stop"])) * d
+    tr = {"id": tid, "rule": rule, "row_id": None, "day": day, "d": d, "t_sig": t_k, "entry_t": t_k + 300, "level": rule,
+          "stop": r["stop"], "est": est, "model_px": float(last_px), "how": "market", "limit": None,
+          "target": round(est + OP.RR * risk * d, 2) if risk > 0 else None, "qty": q, "decided_t": int(now)}
+    if why:
+        tr.update(status="refused", why="; ".join(why))
+        S["trades"].append(tr)
+        _note(S, now, f"not routed {tid}: {tr['why']}")
+        return
+    hdd[day] = sorted(set(hdd[day]) | {rule + "+"})
+    S["trades"].append(tr)
+    _send(S, ad, tr, cfg, now, out)
+    _sync_trades(S, ad, now, last_px)
 
 
 def _send(S, ad, tr, cfg, now, out):
@@ -738,7 +836,10 @@ def public_view(S: dict, cfg: dict) -> dict:
                 "sim": not sim_problem(acct), "day": day, "t": S.get("t"), "line": ln,
                 "today": {"signals": len(tr), "filled": len(filled), "closed": len(done), "won": sum(1 for t in done if t["R"] > 0),
                           "R": rr, "open": sum(1 for t in tr if t["status"] in ("sending", "open"))}, "trades": rows[-12:],
-                "sim_rows": sim_rows(S, day)}
+                "sim_rows": sim_rows(S, day),
+                "hd": [{"rule": t["rule"], "dir": "long" if t.get("d") == 1 else "short", "status": t["status"], "R": t.get("R"),
+                        "gap": _model_gap(S, t) if t.get("filled") else None, "why": _oflive_why(t.get("why"))}
+                       for t in tr if t.get("rule")][-4:]}
     except Exception as e:  # noqa: BLE001
         return {"on": bool(cfg.get("on")), "line": f"order-flow lane: unreadable ({e.__class__.__name__})"}
 
@@ -750,8 +851,8 @@ def sim_rows(S: dict, day: str) -> list:
     paper = {r["id"]: r for r in ((S.get("paper") or {}).get("rows") or [])}
     out = []
     for t in S.get("trades") or []:
-        if t.get("day") != day:
-            continue
+        if t.get("day") != day or t.get("rule"):
+            continue                               # w1211: the ladder is lane A's; POSEIDON's rows ride public_view "hd"
         why = str(t.get("why") or "")
         if t["status"] == "refused" and ("hedging" in why or "one position per account" in why):
             # a guard REFUSAL (the conflict was prevented): logged, not the ladder's "conflict" (an actual opposite position)
@@ -1003,7 +1104,11 @@ def main(argv=None) -> int:
     ap.add_argument("cmd", nargs="?", choices=("tick", "loop", "status"), default="status")
     ap.add_argument("--sim", choices=("on", "off", "status"))
     ap.add_argument("--account")
+    ap.add_argument("--hd", choices=("on", "off"), help="POSEIDON's HC / DF practice on the same Sim account (w1211)")
     a = ap.parse_args(argv)
+    if a.hd:
+        print(set_hd(a.hd == "on"))
+        return 0
     if a.sim in ("on", "off"):
         ok, msg = set_switch(a.sim == "on", a.account)
         print(msg)

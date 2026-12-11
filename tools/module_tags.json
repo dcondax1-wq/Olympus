@@ -67,6 +67,10 @@
 "basis": "name",
 "tag": "site"
 },
+"argus": {
+"basis": "default",
+"tag": "research"
+},
 "arm_report": {
 "basis": "name",
 "tag": "pc-report"
@@ -74,6 +78,10 @@
 "atlas_exec": {
 "basis": "docstring",
 "tag": "pc-report"
+},
+"atlas_shield": {
+"basis": "closure",
+"tag": "live"
 },
 "atlas_v2": {
 "basis": "closure",
@@ -175,6 +183,10 @@
 "basis": "docstring",
 "tag": "pc-report"
 },
+"chronos_hook": {
+"basis": "default",
+"tag": "research"
+},
 "circuit_breaker": {
 "basis": "default",
 "tag": "research"
@@ -262,6 +274,10 @@
 "depthrec": {
 "basis": "docstring",
 "tag": "research"
+},
+"depthstream": {
+"basis": "docstring",
+"tag": "pc-report"
 },
 "discovery": {
 "basis": "name",
@@ -374,6 +390,10 @@
 "guards": {
 "basis": "closure",
 "tag": "live"
+},
+"halfday_guard": {
+"basis": "default",
+"tag": "research"
 },
 "hand_hedge": {
 "basis": "closure",
@@ -495,6 +515,10 @@
 "basis": "default",
 "tag": "research"
 },
+"listener_guard": {
+"basis": "name",
+"tag": "site"
+},
 "lit": {
 "basis": "closure",
 "tag": "live"
@@ -590,6 +614,10 @@
 "markets": {
 "basis": "name",
 "tag": "site"
+},
+"marketsnap": {
+"basis": "docstring",
+"tag": "pc-report"
 },
 "memory": {
 "basis": "closure",
@@ -727,8 +755,20 @@
 "basis": "docstring",
 "tag": "pc-report"
 },
+"of_edge": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"of_edge_night": {
+"basis": "docstring",
+"tag": "pc-report"
+},
 "of_grad": {
 "basis": "name",
+"tag": "research"
+},
+"of_hc": {
+"basis": "w1211 of-live: the live HC / DF decision (read-only)",
 "tag": "research"
 },
 "of_lane": {
@@ -875,6 +915,10 @@
 "basis": "docstring",
 "tag": "pc-report"
 },
+"poseidon_eval": {
+"basis": "w1211 of-live: trades an eval account (OFF, owner phrase)",
+"tag": "live"
+},
 "post_update_check": {
 "basis": "docstring",
 "tag": "pc-report"
@@ -983,6 +1027,10 @@
 "basis": "closure",
 "tag": "live"
 },
+"slot_quarantine": {
+"basis": "closure",
+"tag": "live"
+},
 "start_api": {
 "basis": "docstring",
 "tag": "pc-report"
@@ -1028,6 +1076,10 @@
 "tag": "research"
 },
 "tickrec": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"tickstream": {
 "basis": "docstring",
 "tag": "pc-report"
 },

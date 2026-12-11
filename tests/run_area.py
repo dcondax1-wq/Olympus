@@ -568,6 +568,7 @@ AREAS["pc"].append("of_gitpush")          # wave-ofgit 2026-12-02: the order-flo
 AREAS["pc"].append("of_drivestack")       # night-of 2026-12-07: POSEIDON drive-stack rule + PC nightly verdict ("ods" core) + transport diagnosis
 AREAS["pc"].append("of_cands")            # day-ofstrat 2026-12-07: the PC's nightly order-flow strategy test (of2 candidates + TRIDENT, "ods" -> "c")
 AREAS["pc"].append("of_cont")             # day-ofcont 2026-12-09: the order-flow CONTINUATION pack (6 rules + price-only twins) + PC nightly ("ods" -> "k")
+AREAS["pc"].append("of_edge")             # wave1211 of-edge 2026-12-10: order flow at LIT / ATLAS backtest entries + 6 HC / DF variants, PC nightly (ext "ofe")
 AREAS["pc"].append("of_strat")            # day-ofstrat 2026-12-07: TRIDENT rules on synthetic tick days (SPEC.md, paper, OFF)
 AREAS["pc"].append("of_lastcall")         # day-335-ofyear 2026-12-01: standing order + last call before ntfy's reset, OFP2, cloud harvest
 AREAS["pc"].append("of_paper")            # day-oflearn 2026-11-26: the Order Flow pillar PAPER bot (engine/of_paper.py; synthetic live CSVs, ~4 min)
@@ -850,6 +851,12 @@ AREAS["pc"].append("hermes_check")           # night-hermes 2026-12-10: tools/he
 AREAS["oracle"] = ["strategy_health", "mnemosyne", "prometheus_nightly"]   # night-prometheus 2026-12-10: ORACLE health (aegis/data/health.json), MNEMOSYNE memory, PROMETHEUS nightly; its own line
 AREAS["oracle"] += ["feed_archive", "claude_watch", "cronos"]   # night-prometheus round 2: ntfy feed archive, watch's landed checks + --archive-dir, CRONOS card-less ORACLE task; its own line
 AREAS["oracle"] += ["brain_accuracy"]   # night-prometheus round 3: Market Brain accuracy (aegis/data/brainacc.json), offline ~1 s; its own line
+
+AREAS["pc"] += ["of_hc", "poseidon_eval", "of_lane_hd"]   # w1211 of-live: live HC / DF parity (~5 s), POSEIDON eval lane OFF (~5 s), HC / DF on the Sim lane (~10 min)
+AREAS["nq"] += ["poseidon_eval", "poseidon_live"]                  # w1211: the eval-lane suite + the real-LiveBot rehearsal (8 days, ~7 min)
+AREAS["pc"] += ["atlas_shield", "exec_failures"]   # w1211 botland: ATLAS shield PAPER shadow (account_b / combo25 hook) + NinjaTrader failure drills (_never_listed) were in no area
+AREAS["nq"] += ["atlas_shield"]
+AREAS["pc"] += ["w1211_combo"]   # w1211 botland: the four branches' report blocks in one post (ab.sw + yd + ofl/hd + ofe)
 
 
 if __name__ == "__main__":

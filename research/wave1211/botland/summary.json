@@ -1,0 +1,133 @@
+{
+ "verdict": "LAND",
+ "branch": "day-w1211-botland",
+ "base": "origin/pc 50f3c9b7",
+ "merged": {
+  "bot-errors": "8b1cc276",
+  "shield-shadow": "808cc383",
+  "of-edge": "175f6aa6",
+  "of-live": "998df11a"
+ },
+ "findings": [
+  {
+   "sev": "MED",
+   "where": "engine/ninjatrader.py:1911 _never_listed",
+   "what": "blocked a real account LE_BarFeed omits after 24 h",
+   "fix": "3c22cbb5",
+   "test": "test_exec_failures e9"
+  },
+  {
+   "sev": "MED",
+   "where": ".gitignore",
+   "what": "POSEIDON switch (account Name) trackable: via git it would arm without the phrase + leak the Name",
+   "fix": "c0c191bd",
+   "test": "test_poseidon_eval g"
+  },
+  {
+   "sev": "MED",
+   "where": "engine/poseidon_eval.py:255,484",
+   "what": "start-cfg harness block could arm POSEIDON on a real-folder bot",
+   "fix": "d6f912cc",
+   "test": "test_poseidon_eval a"
+  },
+  {
+   "sev": "LOW",
+   "where": "engine/live.py POSEIDON hook",
+   "what": "bot-like objects borrowing the poll crashed (account_b_start); hook now a guarded module function",
+   "fix": "f52d02fd",
+   "test": "test_account_b_start f"
+  },
+  {
+   "sev": "LOW",
+   "where": "engine/ops_checks.py of_lane_seed, engine/poseidon_eval.py _wj",
+   "what": "bare os.replace on state files",
+   "fix": "77305372",
+   "test": "test_selfheal"
+  },
+  {
+   "sev": "LOW",
+   "where": "engine/atlas_shield.py:81",
+   "what": "open handle in shadow thread",
+   "fix": "c0c191bd",
+   "test": "test_atlas_shield"
+  },
+  {
+   "sev": "LOW",
+   "where": "tests/run_area.py",
+   "what": "atlas_shield / exec_failures in no area",
+   "fix": "89466014",
+   "test": "run_area pc --list"
+  },
+  {
+   "sev": "LOW",
+   "where": "engine/of_lane.py:394",
+   "what": "HC/DF late refusal said 120 s (is 60 s)",
+   "fix": "89466014",
+   "test": "of_lane_hd"
+  },
+  {
+   "sev": "LOW",
+   "where": "multi_account.py:1211, live.py:3706",
+   "what": "POSEIDON ON: LIT skipped if POSEIDON close unconfirmed in 90 s (same rule as ATLAS/BLITZ)",
+   "fix": null,
+   "test": "test_poseidon_live c/d"
+  },
+  {
+   "sev": "LOW",
+   "where": "account_b.py:1654",
+   "what": "shadow also tags never-placed entries (paper only)",
+   "fix": null,
+   "test": null
+  }
+ ],
+ "update_gate": {
+  "verdict": "SAME",
+  "candidate": "d0bc846a",
+  "polls": 7680,
+  "sessions": 10,
+  "news_probes": 1448
+ },
+ "suites": {
+  "smoke": "11/11",
+  "lit_live_quick": "OK 120/120",
+  "nt_selftest": "82/82",
+  "exec_failures": "60/60",
+  "poseidon_eval": "39/39",
+  "poseidon_live": "5/5",
+  "of_lane_hd": "11/11",
+  "of_lane": "45/45",
+  "of_hc": "6/6",
+  "of_edge": "35/35",
+  "atlas_shield": "29/29",
+  "of_grad": "66/66",
+  "multi_account": "55/55",
+  "rapid": "61/61",
+  "combo25_rt": "9/9",
+  "ntfy_budget": "8/8",
+  "state_budget": "14/14",
+  "pc_report_sign": "21/21",
+  "noleak": "20/20",
+  "w1211_combo": "6/6",
+  "run_area_pc": "264/278 at run, 6 fixed after; rest red on base too",
+  "run_area_nq": "159/172; reds = base reds or browser suites (no playwright here)"
+ },
+ "red_left_also_on_base": [
+  "combo_50k:sep 2",
+  "combo_25k:sep 1",
+  "alert_audit 4 (LEAD_WIRES)",
+  "deadman 2",
+  "no_flash 1",
+  "update_from_zip 1",
+  "tickrec 1",
+  "wsbrain 1",
+  "bat_menu 1",
+  "handsfree c1",
+  "tg_pretty 2",
+  "nq_live 1",
+  "nqdeep 1",
+  "depthstream (pyarrow)"
+ ],
+ "web_files_need_v_bump": [
+  "tools/web_public/nq/pchealth_core.js"
+ ]
+}

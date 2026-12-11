@@ -1010,6 +1010,7 @@ class NinjaTraderAdapter:
         self.env = "demo" if self.sim else "live"      # LiveBot._remember: memory source paper / live
         self.state_problem = None                      # the state file was unreadable: entries blocked until the account is flat
         self.listed_seen = None                        # last time le_feed\\accounts.csv listed this account fresh (_account_not_listed)
+        self.unlisted_since = None                     # first look at a fresh list WITHOUT this never-listed account (_never_listed)
         self._global_kill = False                      # True only inside kill(scope="global"): FLATTENEVERYTHING may be written
         self._stopped = False                          # release_lock() ran: the bot that owned this adapter stopped
         self.disabled = self._live_gate()
@@ -1892,18 +1893,57 @@ class NinjaTraderAdapter:
             row = (r.get("rows") or {}).get(self.account)
             if row and row.get("fresh"):
                 self.listed_seen = float(self.clock())
+                self.unlisted_since = None
                 return None
             # wave-execfail-rt: LE_BarFeed's "Accounts to write" may list only some Names (ninjatrader/SETUP.md): an account
             # that was never in the file (a new Rapid bought today) is unknown, never "missing". Refused only when it WAS listed
             # within the last 7 days and is gone now
-            if not self.listed_seen or float(self.clock()) - float(self.listed_seen) > 7 * 86400:
-                return None
             listed = sorted(n for n, x in (r.get("rows") or {}).items() if x.get("fresh"))
+            if not self.listed_seen or float(self.clock()) - float(self.listed_seen) > 7 * 86400:
+                return self._never_listed(listed)
+            self.unlisted_since = None
             return (f"NinjaTrader no longer lists the {self._push_account()} account (it lists {len(listed)} other account(s)): its "
                     "connection is down (Connect on startup off?) or the account Name changed. Connect it in NinjaTrader "
                     "(Connections), or fix the Name on the Start page (or add it to LE_BarFeed's Accounts to write)")
         except Exception:
             return None
+
+    def _never_listed(self, listed) -> str | None:
+        """wave1211 bot-errors: a slot NinjaTrader has NEVER listed (the Rapid #3 that was never bought: data/rapid3.json kept its
+        Name, every entry went out, never filled, and the ledger booked a phantom -$155). The fresh account list shows other real
+        accounts but never this one: the first such look starts a clock (unlisted_since, kept in the state file); still never
+        listed nt_unlisted_block_h later (default 24 h; 0 = off) = refused. Inside that grace a Rapid bought today still trades
+        the moment NinjaTrader connects it. A list with only Sim accounts proves nothing (None, clock untouched)."""
+        try:
+            h = float(self.cfg.get("nt_unlisted_block_h", 24))
+        except (TypeError, ValueError):
+            h = 24.0
+        from .broker_balance import SIM as _SIM
+        real = [n for n in listed if not _SIM.match(n)]
+        if h <= 0 or not real or self._ever_traded():
+            return None
+        now = float(self.clock())
+        if not self.unlisted_since:
+            self.unlisted_since = now
+            return None
+        if now - float(self.unlisted_since) < h * 3600:
+            return None
+        return (f"NinjaTrader has never listed the {self._push_account()} account in {(now - float(self.unlisted_since)) / 3600:.0f} h "
+                f"(it lists {len(real)} other real account(s)): this slot was probably never bought or its Name is wrong. Remove "
+                "the slot on /add-account/ (or fix its Name), or add it to LE_BarFeed's Accounts to write")
+
+    def _ever_traded(self) -> bool:
+        """w1211 botland red team: proof the account EXISTS in NinjaTrader although LE_BarFeed's "Accounts to write" leaves it out
+        (a typed subset, ninjatrader/SETUP.md): a fill this adapter saw (legs / history), or NinjaTrader's own position file for
+        it in outgoing\\. A never-bought slot has neither (its orders never fill), so _never_listed may refuse only then."""
+        try:
+            for lg in list(self.legs or []) + list(self.history or []):
+                if isinstance(lg, dict) and int(lg.get("filled") or 0) > 0:
+                    return True
+            suffix = f"_{str(self.account).lower()}_position.txt"
+            return any(n.lower().endswith(suffix) and "_" not in n[:-len(suffix)] for n in self._listing())
+        except Exception:
+            return True                  # unknown = never block a possibly real account
 
     def _fill_gap(self, lg):
         """The roll guard's backstop: pts between the entry fill and the chart price the stop / target were computed on
@@ -3207,6 +3247,7 @@ class NinjaTraderAdapter:
                 "legs": self.legs, "withdrawn": self.withdrawn, "watch": self.watch, "killed": self.killed,
                 "seen_pos": self.seen_pos, "nt_reset": self.nt_reset, "state_problem": self.state_problem,
                 "entries_day": self.entries_day, "order_problem": self.order_problem, "listed_seen": self.listed_seen,
+                "unlisted_since": self.unlisted_since,
                 "history": self._hist_today()}
         try:
             key = json.dumps({k: v for k, v in blob.items() if k != "saved_at"}, sort_keys=True, default=str)
@@ -3331,6 +3372,8 @@ class NinjaTraderAdapter:
             self.order_problem = {"t": int(op.get("t") or 0), "text": str(op["text"])[:160]}   # kept across days (status post)
         if isinstance(s.get("listed_seen"), (int, float)):
             self.listed_seen = float(s["listed_seen"])
+        if isinstance(s.get("unlisted_since"), (int, float)):
+            self.unlisted_since = float(s["unlisted_since"])
         if s.get("day") != _trading_day(self.clock()):
             self._carry_over(s)
             return

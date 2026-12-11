@@ -1557,6 +1557,42 @@ OF_LANE_BEAT_S, OF_LANE_START_S = 120, 180
 OF_LANE_LAST_START = 16 * 60          # red team #34: no NEW start from 16:00 ET (the lane is flat by 15:55; the PC update window opens)
 
 
+OF_LANE_SEED_NAME = "of_lane_seed.json"     # w1211 of-live: the one-time switch-on marker (never seeded twice)
+
+
+def of_lane_seed(now, root: str | None = None) -> str | None:
+    """w1211 of-live (owner 2026-12-10 "start getting order flow ready, push it, we get it done tomorrow"): WHY the Sim practice
+    lane never traded since 2026-11-28 (ck.og on=0 n=0): its switch file data/of_lane.json was never written (nobody sent
+    /oflane on), and absent = OFF. This switches it ON ONCE, for a NinjaTrader SIMULATION account only (Sim102; the runner's
+    morning re-pick falls back to a free Sim101), when the switch file does not exist at all and it was never seeded before.
+    An owner OFF (/oflane off writes on:false) is never overridden: the file exists then. LE_OFLANE_SEED=0 or
+    data/of_lane_seed_off = never seed. Plain JSON (no numpy). Returns what it did (None = nothing to do). Never raises."""
+    try:
+        root = root or ROOT
+        d = os.path.join(root, "data")
+        if os.environ.get("LE_OFLANE_SEED") == "0" or os.path.exists(os.path.join(d, "of_lane_seed_off")):
+            return None
+        cfg_p, mark_p = os.path.join(d, "of_lane.json"), os.path.join(d, OF_LANE_SEED_NAME)
+        if os.path.exists(cfg_p) or os.path.exists(mark_p):
+            return None
+        os.makedirs(d, exist_ok=True)
+        stamp = _et(now).strftime("%Y-%m-%d %H:%M ET")
+        cfg = {"on": True, "account": "Sim102", "auto_account": True, "risk_usd": 200.0, "max_micros": 10,
+               "plan": "mffu_builder_50k", "stage": "eval", "news_min": 2, "max_per_day": 1, "hd_on": True,
+               "hd_risk_usd": 410.0, "set_at": stamp,
+               "account_note": "switched on once by the 2026-12-11 update (simulation money; /oflane off stops it for good)"}
+        for p, obj in ((mark_p, {"t": int(now), "at": stamp, "why": "w1211 of-live: the Sim lane was never switched on"}),
+                       (cfg_p, cfg)):
+            tmp = p + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as fh:
+                json.dump(obj, fh, indent=1)
+            from .fsutil import replace as _fs_replace   # retried: Windows / OneDrive lock the target a moment
+            _fs_replace(tmp, p)
+        return "seeded"
+    except Exception as e:  # noqa: BLE001
+        return f"error {e.__class__.__name__}"
+
+
 def of_lane_kick(now, real: bool = True, root: str | None = None, popen=None) -> str | None:
     """night-of-lane-ready 2026-11-27: start the order-flow LANE runner (`-m engine.of_lane loop`, engine/of_lane.py) detached at
     BELOW_NORMAL on weekdays 09:20-16:15 ET, ONLY when data/of_lane.json says on and names a NinjaTrader SIMULATION account; never
@@ -1757,6 +1793,7 @@ def tick(now=None, ctx=None, state=None, sender=None, state_path: str = STATE_PA
     now = time.time() if now is None else now
     if ctx is None:                          # day-oflearn: the OF paper bot (scheduled runs only, never a replay / test ctx)
         of_paper_kick(now)
+        of_lane_seed(now)                    # w1211 of-live: the Sim lane's switch ON once (never written before = why it never traded)
         of_lane_kick(now)                    # night-of-lane-ready: the order-flow lane runner (Sim only, OFF unless switched on)
         blitz_paper_kick(now)                # day-blitzready: the BLITZ PAPER lane (never an order)
         blitz_lane_kick(now)                 # day-blitz-sim: the BLITZ practice lane (Sim only, OFF unless switched on)

@@ -354,6 +354,16 @@ def blitz_lanes_of(bot) -> list:
     return [x for x in (getattr(bot, "acct_c", None),) if x is not None] + rapid_blitzes_of(bot)
 
 
+def _poseidon_switch(bot) -> bool:
+    """w1211 of-live: the owner's POSEIDON switch file exists (the real bot), or the harness block (others). Cheap. Never raises."""
+    try:
+        if getattr(bot, "state_path", None) == STATE_PATH:
+            return os.path.exists(os.path.join(DATA_DIR, "poseidon_eval.json"))
+        return isinstance((getattr(bot, "cfg", None) or {}).get("poseidon"), dict)
+    except Exception:
+        return False
+
+
 class LiveBot:
     """Same Engine as the backtester, re-run on a rolling window every poll; decisions are a pure function of the bars.
 
@@ -792,7 +802,8 @@ class LiveBot:
                    getattr(getattr(self, "acct_rb2", None), "adapter", None),
                    getattr(getattr(self, "acct_rb3", None), "adapter", None)] + \
                 [getattr(a, "adapter", None) for a in (getattr(self.accts, "accounts", None) or [])] + \
-                [getattr(x, "adapter", None) for x in (getattr(self, "acct_x", None) or {}).values()]:
+                [getattr(x, "adapter", None) for x in (getattr(self, "acct_x", None) or {}).values()] + \
+                [getattr(x, "adapter", None) for x in (getattr(self, "poseidon", None) or {}).values()]:
             try:
                 if callable(getattr(ad, "release_lock", None)):
                     ad.release_lock()
@@ -893,6 +904,13 @@ class LiveBot:
                 sl = str(getattr(ar, "slot", "rapid") or "rapid")
                 extras.append({"id": f"{sl}_atlas" if sl in ("rapid2", "rapid3") else sl if sl.startswith("combo:") else "rapid_atlas",
                                "ok": bool(r.get("ok")), "error": r.get("error")})
+        for px_ in list((getattr(self, "poseidon", None) or {}).values()):  # w1211: POSEIDON on an eval (engine/poseidon_eval.py)
+            if px_.open_t is not None and px_.adapter is not None:
+                try:
+                    r = px_.adapter.kill(scope="account")
+                except Exception as e:
+                    r = {"ok": False, "error": f"{e.__class__.__name__}: {e}"}
+                extras.append({"id": f"poseidon:{px_.acc_id}", "ok": bool(r.get("ok")), "error": r.get("error")})
         ac = getattr(self, "acct_c", None)
         if ac is not None and ac.open_t is not None:                       # account C (engine/account_c.py, BLITZ)
             r = ac.kill(sym)
@@ -3281,6 +3299,15 @@ class LiveBot:
                 ar.tick(df5, df1, sym, now)
             except Exception as e:
                 self._note_error(f"Rapid EOD ATLAS failed: {e.__class__.__name__}: {e}")
+        try:                                                     # w1211: POSEIDON (engine/poseidon_eval.py), OFF = skipped; never
+            if getattr(self, "poseidon", None) or _poseidon_switch(self):   # breaks this poll (botland: a module function, so a
+                from . import poseidon_eval as _pe                  # bot-like object borrowing this method needs nothing new)
+                _pe.sync_and_tick(self, sym, now)
+        except Exception as e:
+            self._note_error(f"POSEIDON failed: {e.__class__.__name__}: {e}")
+
+    def _poseidon_switch(self) -> bool:
+        return _poseidon_switch(self)
 
     # ------------------------------------------------------------------ account C (engine/account_c.py, off by default)
     def _account_c_block(self):
@@ -3683,8 +3710,8 @@ class LiveBot:
         wait (this poll routes nothing; the entry deadline decides on later polls). An error while B holds a position fails
         closed (LIT's opposite entry is not routed); with B flat or off, LIT is never held back."""
         wait_r = False
-        for ar in self._rapid_atlases():               # ATLAS on each Rapid EOD holds the other side: closed first
-            try:                                        # (every Rapid is asked in the same poll; LIT waits for all of them)
+        for ar in self._rapid_atlases() + list((getattr(self, "poseidon", None) or {}).values()):   # + POSEIDON (w1211, OFF = none)
+            try:                                        # ATLAS on each Rapid EOD holds the other side: closed first (every one is asked in the same poll; LIT waits for all)
                 ok_r = ar.yield_to_lit(1 if int(ent.get("dir") or 1) == 1 else -1, sym, now, px=ent.get("entry")) is not False
             except Exception as e:
                 self._note_error(f"Rapid EOD ATLAS hedge close failed: {e.__class__.__name__}: {e}")

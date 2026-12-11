@@ -328,7 +328,8 @@ def zero_tests():
     check("$0 view: print time only: the stored board row keeps the PC's 25,401.38", brd["accounts"][0]["balance"] == 25401.38)
     at = next(x for x in lines if x.strip().startswith("ATLAS"))
     zl = next(x for x in lines if x.strip().startswith("Zlarior"))
-    check("$0 view: board.py read shows ATLAS funded as '$401 ... payout +$1,699', not $25,401", "$401 (MFFU from $0, floor -$599, payout +$1,699" in at
+    check("$0 view: board.py read shows ATLAS funded as '$401 ... first payout $250 at $1,350 ($949 to go)', not $25,401 (owner 2026-11-23: "
+          "MFFU's minimum first, then the max)", "$401 (MFFU from $0, floor -$599. First payout: $250 at $1,350 ($949 to go)" in at
           and "25,401" not in at, at)
     check("$0 view: board.py keeps the eval's balance", "$49,214" in zl, zl)
 

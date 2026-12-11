@@ -465,3 +465,10 @@ research/ops/history_scan.md
 data/chronos/
 data/chronos_tiny.json
 data/chronos.json
+# w1211 botland red team: POSEIDON's owner switch (an account Name; armed only by the owner's typed phrase: a copy that
+# arrived through git would arm it without him and leak the Name into the PUBLIC repo), its signal / book, the Sim lane seed
+data/poseidon_eval.json
+data/poseidon_eval.json.tmp
+data/poseidon_signal.json*
+data/poseidon_state_*.json*
+data/of_lane_seed.json*
