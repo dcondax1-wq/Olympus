@@ -103,6 +103,7 @@ Rules: MFFU ONLY ("We stick with MFFU"). Limits: max 5 sim-funded, Builder 1x50K
 - Safety S1: missing-stop close, save-before-send, no duplicate bracket after crash, 8 entries/day cap (all merged).
 
 ## Known reds / environment notes
+- 12-11 02:02 ET PC SILENT since 20:30 ET 12-10 and the 01:30 ET wake task did NOT bring it back (no post by 02:02): missed the 02:00 LIT/ATLAS window (no money at risk if flat). Fix lane needed: why the PC sleeps in the evening (keepawake is ES_SYSTEM_REQUIRED only; Surface modern standby can ignore it and wake timers) and why the Wake task did not fire; candidate fixes: keep the display/system awake while armed, powercfg standby-timeout-ac 0 at START, a wake check in the cloud PC-silent push. Owner checked the PC: pending.
 - Data City 3 red (706k tris > 700k, phone far view 68 calls vs < 60, LITE towers order-dependent); Daphne verdict hides hold-rate line (design call); Prometheus money banner covers live flame.
 - test_lit_oif 117/120: research 1m cleaner drops real windows on 2026-03-23 / 05-05 (needs a strategy check). Old reds: cities_page 6, oracle_page dead-export, planner .oly-home 36 px, test_jarvis_hub 260/262.
 - Netlify phone site ships AGORA Planner without a worker (blank offline inside Jarvis); GitHub Pages fine.
