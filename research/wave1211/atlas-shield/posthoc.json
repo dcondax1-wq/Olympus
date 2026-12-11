@@ -1,0 +1,150 @@
+{
+ "backtest": {
+  "2026H1": {
+   "on_day_trades": 27,
+   "on_day_net": 3184,
+   "ATLAS_off_saves": -3184,
+   "shield_saves": 2595,
+   "shield_skips": 12,
+   "random_same_count_saves": -1490,
+   "p_shield_vs_random_in_on_days": 0.0665
+  },
+  "2026H2": {
+   "on_day_trades": 0,
+   "on_day_net": 0,
+   "ATLAS_off_saves": 0,
+   "shield_saves": 0,
+   "shield_skips": 0,
+   "random_same_count_saves": 0,
+   "p_shield_vs_random_in_on_days": 1.0
+  },
+  "2021-25": {
+   "on_day_trades": 758,
+   "on_day_net": -54176,
+   "ATLAS_off_saves": 54176,
+   "shield_saves": 66113,
+   "shield_skips": 406,
+   "random_same_count_saves": 28584,
+   "p_shield_vs_random_in_on_days": 0.003
+  },
+  "2021": {
+   "on_day_trades": 0,
+   "on_day_net": 0,
+   "ATLAS_off_saves": 0,
+   "shield_saves": 0,
+   "shield_skips": 0,
+   "random_same_count_saves": 0,
+   "p_shield_vs_random_in_on_days": 1.0
+  },
+  "2022": {
+   "on_day_trades": 170,
+   "on_day_net": -18437,
+   "ATLAS_off_saves": 18437,
+   "shield_saves": 29987,
+   "shield_skips": 87,
+   "random_same_count_saves": 9250,
+   "p_shield_vs_random_in_on_days": 0.0005
+  },
+  "2023": {
+   "on_day_trades": 224,
+   "on_day_net": -16598,
+   "ATLAS_off_saves": 16598,
+   "shield_saves": 10112,
+   "shield_skips": 120,
+   "random_same_count_saves": 8811,
+   "p_shield_vs_random_in_on_days": 0.4363
+  },
+  "2024": {
+   "on_day_trades": 239,
+   "on_day_net": -23960,
+   "ATLAS_off_saves": 23960,
+   "shield_saves": 21471,
+   "shield_skips": 122,
+   "random_same_count_saves": 12172,
+   "p_shield_vs_random_in_on_days": 0.1069
+  },
+  "2025": {
+   "on_day_trades": 125,
+   "on_day_net": 4820,
+   "ATLAS_off_saves": -4820,
+   "shield_saves": 4544,
+   "shield_skips": 77,
+   "random_same_count_saves": -3036,
+   "p_shield_vs_random_in_on_days": 0.1004
+  }
+ },
+ "measured": {
+  "2026H1": {
+   "on_day_trades": 27,
+   "on_day_net": 4582,
+   "ATLAS_off_saves": -4582,
+   "shield_saves": 1889,
+   "shield_skips": 12,
+   "random_same_count_saves": -2108,
+   "p_shield_vs_random_in_on_days": 0.0675
+  },
+  "2026H2": {
+   "on_day_trades": 0,
+   "on_day_net": 0,
+   "ATLAS_off_saves": 0,
+   "shield_saves": 0,
+   "shield_skips": 0,
+   "random_same_count_saves": 0,
+   "p_shield_vs_random_in_on_days": 1.0
+  },
+  "2021-25": {
+   "on_day_trades": 758,
+   "on_day_net": -474,
+   "ATLAS_off_saves": 474,
+   "shield_saves": 35088,
+   "shield_skips": 406,
+   "random_same_count_saves": -181,
+   "p_shield_vs_random_in_on_days": 0.005
+  },
+  "2021": {
+   "on_day_trades": 0,
+   "on_day_net": 0,
+   "ATLAS_off_saves": 0,
+   "shield_saves": 0,
+   "shield_skips": 0,
+   "random_same_count_saves": 0,
+   "p_shield_vs_random_in_on_days": 1.0
+  },
+  "2022": {
+   "on_day_trades": 170,
+   "on_day_net": -8535,
+   "ATLAS_off_saves": 8535,
+   "shield_saves": 24380,
+   "shield_skips": 87,
+   "random_same_count_saves": 4182,
+   "p_shield_vs_random_in_on_days": 0.0005
+  },
+  "2023": {
+   "on_day_trades": 224,
+   "on_day_net": 1811,
+   "ATLAS_off_saves": -1811,
+   "shield_saves": -38,
+   "shield_skips": 120,
+   "random_same_count_saves": -1055,
+   "p_shield_vs_random_in_on_days": 0.4543
+  },
+  "2024": {
+   "on_day_trades": 239,
+   "on_day_net": -6446,
+   "ATLAS_off_saves": 6446,
+   "shield_saves": 11597,
+   "shield_skips": 122,
+   "random_same_count_saves": 3231,
+   "p_shield_vs_random_in_on_days": 0.1239
+  },
+  "2025": {
+   "on_day_trades": 125,
+   "on_day_net": 12696,
+   "ATLAS_off_saves": -12696,
+   "shield_saves": -851,
+   "shield_skips": 77,
+   "random_same_count_saves": -7894,
+   "p_shield_vs_random_in_on_days": 0.1109
+  }
+ }
+}

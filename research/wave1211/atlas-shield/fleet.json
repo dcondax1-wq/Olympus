@@ -1,0 +1,675 @@
+{
+ "n": 1000,
+ "start": "pc",
+ "policy": "P0",
+ "generated": "2026-12-11T02:34:13Z",
+ "note": "OFF_SW1 is a comparison only (not pre-registered)",
+ "rows": {
+  "base": {
+   "atlas_trades": 1144,
+   "H2": {
+    "net_mo": 2975,
+    "cash_mo": 3034,
+    "fees_mo": 59.1,
+    "net_p10": 6091,
+    "blow_mean": 2.43,
+    "blow_42": 37.3,
+    "worst_day_p5": -2482,
+    "evals42": {
+     "Z50": {
+      "pass": 87.0,
+      "fail": 11.3
+     },
+     "Z25": {
+      "pass": 72.8,
+      "fail": 1.5
+     },
+     "R1": {
+      "pass": 76.5,
+      "fail": 1.3
+     },
+     "R2": {
+      "pass": 64.5,
+      "fail": 1.4
+     }
+    }
+   },
+   "H1": {
+    "net_mo": 5302,
+    "cash_mo": 5353,
+    "fees_mo": 50.2,
+    "net_p10": 13526,
+    "blow_mean": 1.38,
+    "blow_42": 24.9,
+    "worst_day_p5": -2351,
+    "evals42": {
+     "Z50": {
+      "pass": 93.5,
+      "fail": 5.7
+     },
+     "Z25": {
+      "pass": 79.4,
+      "fail": 4.0
+     },
+     "R1": {
+      "pass": 69.1,
+      "fail": 0.2
+     },
+     "R2": {
+      "pass": 52.5,
+      "fail": 0.2
+     }
+    }
+   },
+   "REF": {
+    "net_mo": -108,
+    "cash_mo": 96,
+    "fees_mo": 203.4,
+    "net_p10": -1615,
+    "blow_mean": 14.44,
+    "blow_42": 95.3,
+    "worst_day_p5": -2531,
+    "evals42": {
+     "Z50": {
+      "pass": 36.8,
+      "fail": 57.8
+     },
+     "Z25": {
+      "pass": 19.6,
+      "fail": 42.9
+     },
+     "R1": {
+      "pass": 11.3,
+      "fail": 60.8
+     },
+     "R2": {
+      "pass": 6.1,
+      "fail": 62.6
+     }
+    }
+   },
+   "STRESS": {
+    "net_mo": 775,
+    "cash_mo": 891,
+    "fees_mo": 115.9,
+    "net_p10": -843,
+    "blow_mean": 7.94,
+    "blow_42": 87.7,
+    "worst_day_p5": -2812,
+    "evals42": {
+     "Z50": {
+      "pass": 73.2,
+      "fail": 25.8
+     },
+     "Z25": {
+      "pass": 48.9,
+      "fail": 4.0
+     },
+     "R1": {
+      "pass": 28.5,
+      "fail": 32.8
+     },
+     "R2": {
+      "pass": 18.2,
+      "fail": 35.0
+     }
+    }
+   }
+  },
+  "SH": {
+   "atlas_trades": 518,
+   "H2": {
+    "net_mo": 2487,
+    "cash_mo": 2524,
+    "fees_mo": 36.5,
+    "net_p10": 3470,
+    "blow_mean": 1.61,
+    "blow_42": 26.5,
+    "worst_day_p5": -2127,
+    "evals42": {
+     "Z50": {
+      "pass": 86.1,
+      "fail": 12.1
+     },
+     "Z25": {
+      "pass": 71.3,
+      "fail": 1.4
+     },
+     "R1": {
+      "pass": 56.2,
+      "fail": 0.0
+     },
+     "R2": {
+      "pass": 39.4,
+      "fail": 0.0
+     }
+    }
+   },
+   "H1": {
+    "net_mo": 4813,
+    "cash_mo": 4847,
+    "fees_mo": 33.8,
+    "net_p10": 12424,
+    "blow_mean": 0.41,
+    "blow_42": 9.6,
+    "worst_day_p5": -2102,
+    "evals42": {
+     "Z50": {
+      "pass": 95.1,
+      "fail": 3.1
+     },
+     "Z25": {
+      "pass": 87.3,
+      "fail": 2.8
+     },
+     "R1": {
+      "pass": 51.1,
+      "fail": 0.0
+     },
+     "R2": {
+      "pass": 35.2,
+      "fail": 0.0
+     }
+    }
+   },
+   "STRESS": {
+    "net_mo": 1439,
+    "cash_mo": 1500,
+    "fees_mo": 61.6,
+    "net_p10": 796,
+    "blow_mean": 3.92,
+    "blow_42": 57.2,
+    "worst_day_p5": -2811,
+    "evals42": {
+     "Z50": {
+      "pass": 82.0,
+      "fail": 16.1
+     },
+     "Z25": {
+      "pass": 63.4,
+      "fail": 3.3
+     },
+     "R1": {
+      "pass": 38.3,
+      "fail": 5.7
+     },
+     "R2": {
+      "pass": 23.7,
+      "fail": 6.2
+     }
+    }
+   },
+   "REF": {
+    "net_mo": 37,
+    "cash_mo": 159,
+    "fees_mo": 122.4,
+    "net_p10": -1071,
+    "blow_mean": 8.84,
+    "blow_42": 78.9,
+    "worst_day_p5": -2518,
+    "evals42": {
+     "Z50": {
+      "pass": 43.5,
+      "fail": 47.1
+     },
+     "Z25": {
+      "pass": 25.2,
+      "fail": 36.2
+     },
+     "R1": {
+      "pass": 11.7,
+      "fail": 25.7
+     },
+     "R2": {
+      "pass": 5.2,
+      "fail": 26.2
+     }
+    }
+   }
+  },
+  "SW1": {
+   "atlas_trades": 808,
+   "H2": {
+    "net_mo": 2975,
+    "cash_mo": 3034,
+    "fees_mo": 59.1,
+    "net_p10": 6091,
+    "blow_mean": 2.43,
+    "blow_42": 37.3,
+    "worst_day_p5": -2482,
+    "evals42": {
+     "Z50": {
+      "pass": 87.0,
+      "fail": 11.3
+     },
+     "Z25": {
+      "pass": 72.8,
+      "fail": 1.5
+     },
+     "R1": {
+      "pass": 76.5,
+      "fail": 1.3
+     },
+     "R2": {
+      "pass": 64.5,
+      "fail": 1.4
+     }
+    }
+   },
+   "STRESS": {
+    "net_mo": 1114,
+    "cash_mo": 1197,
+    "fees_mo": 82.8,
+    "net_p10": -308,
+    "blow_mean": 5.56,
+    "blow_42": 76.0,
+    "worst_day_p5": -2788,
+    "evals42": {
+     "Z50": {
+      "pass": 77.9,
+      "fail": 19.5
+     },
+     "Z25": {
+      "pass": 56.6,
+      "fail": 4.3
+     },
+     "R1": {
+      "pass": 34.1,
+      "fail": 15.9
+     },
+     "R2": {
+      "pass": 21.8,
+      "fail": 16.5
+     }
+    }
+   },
+   "REF": {
+    "net_mo": -21,
+    "cash_mo": 133,
+    "fees_mo": 154.7,
+    "net_p10": -1294,
+    "blow_mean": 11.14,
+    "blow_42": 88.6,
+    "worst_day_p5": -2521,
+    "evals42": {
+     "Z50": {
+      "pass": 40.9,
+      "fail": 51.7
+     },
+     "Z25": {
+      "pass": 22.6,
+      "fail": 39.6
+     },
+     "R1": {
+      "pass": 12.2,
+      "fail": 39.6
+     },
+     "R2": {
+      "pass": 5.9,
+      "fail": 40.8
+     }
+    }
+   },
+   "H1": {
+    "net_mo": 5600,
+    "cash_mo": 5645,
+    "fees_mo": 45.4,
+    "net_p10": 14707,
+    "blow_mean": 0.95,
+    "blow_42": 17.3,
+    "worst_day_p5": -2302,
+    "evals42": {
+     "Z50": {
+      "pass": 95.2,
+      "fail": 3.8
+     },
+     "Z25": {
+      "pass": 83.6,
+      "fail": 3.2
+     },
+     "R1": {
+      "pass": 67.6,
+      "fail": 0.0
+     },
+     "R2": {
+      "pass": 50.6,
+      "fail": 0.0
+     }
+    }
+   }
+  },
+  "SW2": {
+   "atlas_trades": 1011,
+   "H2": {
+    "net_mo": 3410,
+    "cash_mo": 3461,
+    "fees_mo": 50.7,
+    "net_p10": 7841,
+    "blow_mean": 1.71,
+    "blow_42": 27.4,
+    "worst_day_p5": -2482,
+    "evals42": {
+     "Z50": {
+      "pass": 89.1,
+      "fail": 9.2
+     },
+     "Z25": {
+      "pass": 76.2,
+      "fail": 0.4
+     },
+     "R1": {
+      "pass": 81.8,
+      "fail": 0.3
+     },
+     "R2": {
+      "pass": 69.8,
+      "fail": 0.3
+     }
+    }
+   },
+   "REF": {
+    "net_mo": -85,
+    "cash_mo": 100,
+    "fees_mo": 184.2,
+    "net_p10": -1489,
+    "blow_mean": 13.17,
+    "blow_42": 93.1,
+    "worst_day_p5": -2560,
+    "evals42": {
+     "Z50": {
+      "pass": 38.2,
+      "fail": 56.5
+     },
+     "Z25": {
+      "pass": 20.1,
+      "fail": 40.7
+     },
+     "R1": {
+      "pass": 11.4,
+      "fail": 52.3
+     },
+     "R2": {
+      "pass": 6.4,
+      "fail": 52.8
+     }
+    }
+   },
+   "H1": {
+    "net_mo": 5382,
+    "cash_mo": 5432,
+    "fees_mo": 50.5,
+    "net_p10": 13666,
+    "blow_mean": 1.37,
+    "blow_42": 24.6,
+    "worst_day_p5": -2404,
+    "evals42": {
+     "Z50": {
+      "pass": 93.5,
+      "fail": 5.6
+     },
+     "Z25": {
+      "pass": 79.7,
+      "fail": 3.9
+     },
+     "R1": {
+      "pass": 70.0,
+      "fail": 0.2
+     },
+     "R2": {
+      "pass": 53.6,
+      "fail": 0.2
+     }
+    }
+   },
+   "STRESS": {
+    "net_mo": 901,
+    "cash_mo": 1003,
+    "fees_mo": 101.3,
+    "net_p10": -699,
+    "blow_mean": 6.95,
+    "blow_42": 83.7,
+    "worst_day_p5": -2855,
+    "evals42": {
+     "Z50": {
+      "pass": 74.7,
+      "fail": 23.8
+     },
+     "Z25": {
+      "pass": 51.7,
+      "fail": 4.1
+     },
+     "R1": {
+      "pass": 28.6,
+      "fail": 24.4
+     },
+     "R2": {
+      "pass": 18.8,
+      "fail": 25.5
+     }
+    }
+   }
+  },
+  "SW3": {
+   "atlas_trades": 765,
+   "H2": {
+    "net_mo": 3410,
+    "cash_mo": 3461,
+    "fees_mo": 50.7,
+    "net_p10": 7841,
+    "blow_mean": 1.71,
+    "blow_42": 27.4,
+    "worst_day_p5": -2482,
+    "evals42": {
+     "Z50": {
+      "pass": 89.1,
+      "fail": 9.2
+     },
+     "Z25": {
+      "pass": 76.2,
+      "fail": 0.4
+     },
+     "R1": {
+      "pass": 81.8,
+      "fail": 0.3
+     },
+     "R2": {
+      "pass": 69.8,
+      "fail": 0.3
+     }
+    }
+   },
+   "REF": {
+    "net_mo": -13,
+    "cash_mo": 135,
+    "fees_mo": 148.2,
+    "net_p10": -1265,
+    "blow_mean": 10.67,
+    "blow_42": 86.9,
+    "worst_day_p5": -2497,
+    "evals42": {
+     "Z50": {
+      "pass": 40.3,
+      "fail": 50.2
+     },
+     "Z25": {
+      "pass": 22.1,
+      "fail": 39.8
+     },
+     "R1": {
+      "pass": 12.4,
+      "fail": 35.8
+     },
+     "R2": {
+      "pass": 5.7,
+      "fail": 36.8
+     }
+    }
+   },
+   "STRESS": {
+    "net_mo": 1184,
+    "cash_mo": 1261,
+    "fees_mo": 77.0,
+    "net_p10": -206,
+    "blow_mean": 5.14,
+    "blow_42": 72.9,
+    "worst_day_p5": -2830,
+    "evals42": {
+     "Z50": {
+      "pass": 78.9,
+      "fail": 18.8
+     },
+     "Z25": {
+      "pass": 57.4,
+      "fail": 4.0
+     },
+     "R1": {
+      "pass": 34.6,
+      "fail": 12.3
+     },
+     "R2": {
+      "pass": 22.2,
+      "fail": 12.9
+     }
+    }
+   },
+   "H1": {
+    "net_mo": 5600,
+    "cash_mo": 5645,
+    "fees_mo": 45.4,
+    "net_p10": 14707,
+    "blow_mean": 0.95,
+    "blow_42": 17.3,
+    "worst_day_p5": -2302,
+    "evals42": {
+     "Z50": {
+      "pass": 95.2,
+      "fail": 3.8
+     },
+     "Z25": {
+      "pass": 83.6,
+      "fail": 3.2
+     },
+     "R1": {
+      "pass": 67.6,
+      "fail": 0.0
+     },
+     "R2": {
+      "pass": 50.6,
+      "fail": 0.0
+     }
+    }
+   }
+  },
+  "OFF_SW1": {
+   "atlas_trades": 508,
+   "REF": {
+    "net_mo": -15,
+    "cash_mo": 98,
+    "fees_mo": 113.3,
+    "net_p10": -1020,
+    "blow_mean": 8.26,
+    "blow_42": 75.6,
+    "worst_day_p5": -2394,
+    "evals42": {
+     "Z50": {
+      "pass": 38.8,
+      "fail": 47.9
+     },
+     "Z25": {
+      "pass": 20.3,
+      "fail": 34.0
+     },
+     "R1": {
+      "pass": 7.6,
+      "fail": 16.6
+     },
+     "R2": {
+      "pass": 3.0,
+      "fail": 16.9
+     }
+    }
+   },
+   "STRESS": {
+    "net_mo": 1258,
+    "cash_mo": 1316,
+    "fees_mo": 57.9,
+    "net_p10": 740,
+    "blow_mean": 3.74,
+    "blow_42": 52.3,
+    "worst_day_p5": -2706,
+    "evals42": {
+     "Z50": {
+      "pass": 81.3,
+      "fail": 15.9
+     },
+     "Z25": {
+      "pass": 63.0,
+      "fail": 3.3
+     },
+     "R1": {
+      "pass": 33.4,
+      "fail": 3.0
+     },
+     "R2": {
+      "pass": 21.4,
+      "fail": 3.0
+     }
+    }
+   },
+   "H2": {
+    "net_mo": 2975,
+    "cash_mo": 3034,
+    "fees_mo": 59.1,
+    "net_p10": 6091,
+    "blow_mean": 2.43,
+    "blow_42": 37.3,
+    "worst_day_p5": -2482,
+    "evals42": {
+     "Z50": {
+      "pass": 87.0,
+      "fail": 11.3
+     },
+     "Z25": {
+      "pass": 72.8,
+      "fail": 1.5
+     },
+     "R1": {
+      "pass": 76.5,
+      "fail": 1.3
+     },
+     "R2": {
+      "pass": 64.5,
+      "fail": 1.4
+     }
+    }
+   },
+   "H1": {
+    "net_mo": 5005,
+    "cash_mo": 5050,
+    "fees_mo": 45.4,
+    "net_p10": 12244,
+    "blow_mean": 1.17,
+    "blow_42": 20.8,
+    "worst_day_p5": -2302,
+    "evals42": {
+     "Z50": {
+      "pass": 92.9,
+      "fail": 5.3
+     },
+     "Z25": {
+      "pass": 82.2,
+      "fail": 2.6
+     },
+     "R1": {
+      "pass": 64.4,
+      "fail": 0.0
+     },
+     "R2": {
+      "pass": 48.0,
+      "fail": 0.0
+     }
+    }
+   }
+  }
+ }
+}
