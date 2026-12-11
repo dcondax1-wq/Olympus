@@ -1,0 +1,5 @@
+{"lane": "freq-c", "verdict": "REJECT",
+ "headline": "LIT all hours, LIT more levels, ATLAS any time and the full stack add 1-12 trades/week but the added trades lose or have no proven edge (best: +BLITZ +$2.40/trade, p 0.18); today's LIT+ATLAS stack stays best: 6.1/5.1/4.1 trades/wk, PF 3.8/2.6/3.0, 25K median 5/10.5/5 days to pass in 2026, but 70% fail in 2021-25",
+ "usd_month": 5299, "trades_week": 5.06, "pf": 2.55, "oos_ok": false,
+ "proposal": "No change. More trades must come from new strategies (freq-a/b) or order flow after the PC full-year run; lead to check: BLITZ next to LIT+ATLAS helps the 25K eval only at ATLAS's measured +4.9 tick fills (94/6 vs 89/11) - paper",
+ "needs_owner": false}

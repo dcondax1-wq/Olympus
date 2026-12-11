@@ -1,0 +1,2490 @@
+{
+ "made": "2026-12-11",
+ "design": "research/wave1211/freq-c/DESIGN.md",
+ "data_end": "2026-12-03",
+ "note": "BLITZ store ends 2026-10-16 (no BLITZ trades Oct17-Dec3); OF only 2026-09-28..11-26 (53 in-sample days)",
+ "streams": {
+  "L0": {
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 511,
+    "tpw": 2.38,
+    "win": 53.8,
+    "pf": 1.01,
+    "net": 1265,
+    "per_month": 25,
+    "max_dd": -19426,
+    "evals": {
+     "Builder 25K": {
+      "starts": 1043,
+      "pass10": 6.3,
+      "fail10": 14.6,
+      "pass30": 19.1,
+      "fail30": 46.8,
+      "med_days_pass": 15.0,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 1043,
+      "pass10": 6.3,
+      "fail10": 14.7,
+      "pass30": 19.6,
+      "fail30": 46.8,
+      "med_days_pass": 15.0,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 80,
+    "tpw": 3.12,
+    "win": 58.8,
+    "pf": 4.98,
+    "net": 33901,
+    "per_month": 5562,
+    "max_dd": -2196,
+    "evals": {
+     "Builder 25K": {
+      "starts": 104,
+      "pass10": 45.2,
+      "fail10": 1.9,
+      "pass30": 83.7,
+      "fail30": 16.3,
+      "med_days_pass": 10.0,
+      "med_days_all": 12
+     },
+     "Builder 50K": {
+      "starts": 104,
+      "pass10": 45.2,
+      "fail10": 1.9,
+      "pass30": 83.7,
+      "fail30": 16.3,
+      "med_days_pass": 10.0,
+      "med_days_all": 12
+     }
+    }
+   },
+   "Jul-Oct16 2026": {
+    "sessions": 78,
+    "trades": 40,
+    "tpw": 2.56,
+    "win": 50.0,
+    "pf": 2.91,
+    "net": 9919,
+    "per_month": 2670,
+    "max_dd": -1396,
+    "evals": {
+     "Builder 25K": {
+      "starts": 75,
+      "pass10": 24.0,
+      "fail10": 0.0,
+      "pass30": 60.0,
+      "fail30": 0.0,
+      "med_days_pass": 14.0,
+      "med_days_all": 21
+     },
+     "Builder 50K": {
+      "starts": 75,
+      "pass10": 24.0,
+      "fail10": 0.0,
+      "pass30": 60.0,
+      "fail30": 0.0,
+      "med_days_pass": 14.0,
+      "med_days_all": 21
+     }
+    }
+   },
+   "Oct17-Dec3 2026": {
+    "sessions": 34,
+    "trades": 10,
+    "tpw": 1.47,
+    "win": 30.0,
+    "pf": 0.02,
+    "net": -1373,
+    "per_month": -848,
+    "max_dd": -1374,
+    "evals": {
+     "Builder 25K": {
+      "starts": 5,
+      "pass10": 0.0,
+      "fail10": 0.0,
+      "pass30": 0.0,
+      "fail30": 0.0,
+      "med_days_pass": null,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 5,
+      "pass10": 0.0,
+      "fail10": 0.0,
+      "pass30": 0.0,
+      "fail30": 0.0,
+      "med_days_pass": null,
+      "med_days_all": ">30"
+     }
+    }
+   }
+  },
+  "L1": {
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 641,
+    "tpw": 2.99,
+    "win": 51.3,
+    "pf": 0.92,
+    "net": -12832,
+    "per_month": -251,
+    "max_dd": -19368,
+    "evals": {
+     "Builder 25K": {
+      "starts": 1068,
+      "pass10": 9.1,
+      "fail10": 27.5,
+      "pass30": 14.3,
+      "fail30": 71.8,
+      "med_days_pass": 8.0,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 1068,
+      "pass10": 9.2,
+      "fail10": 27.5,
+      "pass30": 14.5,
+      "fail30": 72.5,
+      "med_days_pass": 8.0,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 95,
+    "tpw": 3.71,
+    "win": 61.1,
+    "pf": 3.5,
+    "net": 27471,
+    "per_month": 4507,
+    "max_dd": -3388,
+    "evals": {
+     "Builder 25K": {
+      "starts": 99,
+      "pass10": 39.4,
+      "fail10": 2.0,
+      "pass30": 74.7,
+      "fail30": 15.2,
+      "med_days_pass": 10.0,
+      "med_days_all": 14
+     },
+     "Builder 50K": {
+      "starts": 99,
+      "pass10": 39.4,
+      "fail10": 2.0,
+      "pass30": 74.7,
+      "fail30": 15.2,
+      "med_days_pass": 10.0,
+      "med_days_all": 14
+     }
+    }
+   },
+   "Jul-Oct16 2026": {
+    "sessions": 78,
+    "trades": 50,
+    "tpw": 3.21,
+    "win": 44.0,
+    "pf": 2.03,
+    "net": 9568,
+    "per_month": 2576,
+    "max_dd": -1726,
+    "evals": {
+     "Builder 25K": {
+      "starts": 69,
+      "pass10": 26.1,
+      "fail10": 0.0,
+      "pass30": 73.9,
+      "fail30": 0.0,
+      "med_days_pass": 14.0,
+      "med_days_all": 18
+     },
+     "Builder 50K": {
+      "starts": 69,
+      "pass10": 26.1,
+      "fail10": 0.0,
+      "pass30": 73.9,
+      "fail30": 0.0,
+      "med_days_pass": 14.0,
+      "med_days_all": 18
+     }
+    }
+   },
+   "Oct17-Dec3 2026": {
+    "sessions": 34,
+    "trades": 14,
+    "tpw": 2.06,
+    "win": 42.9,
+    "pf": 0.89,
+    "net": -249,
+    "per_month": -154,
+    "max_dd": -2190,
+    "evals": {
+     "Builder 25K": {
+      "starts": 17,
+      "pass10": 0.0,
+      "fail10": 0.0,
+      "pass30": 0.0,
+      "fail30": 100.0,
+      "med_days_pass": null,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 17,
+      "pass10": 0.0,
+      "fail10": 0.0,
+      "pass30": 0.0,
+      "fail30": 100.0,
+      "med_days_pass": null,
+      "med_days_all": ">30"
+     }
+    }
+   }
+  },
+  "L2": {
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 508,
+    "tpw": 2.37,
+    "win": 52.8,
+    "pf": 1.01,
+    "net": 583,
+    "per_month": 11,
+    "max_dd": -18924,
+    "evals": {
+     "Builder 25K": {
+      "starts": 1043,
+      "pass10": 6.5,
+      "fail10": 14.6,
+      "pass30": 17.9,
+      "fail30": 48.7,
+      "med_days_pass": 14.0,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 1043,
+      "pass10": 6.5,
+      "fail10": 14.7,
+      "pass30": 18.4,
+      "fail30": 48.7,
+      "med_days_pass": 14.0,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 80,
+    "tpw": 3.12,
+    "win": 58.8,
+    "pf": 4.98,
+    "net": 33901,
+    "per_month": 5562,
+    "max_dd": -2196,
+    "evals": {
+     "Builder 25K": {
+      "starts": 104,
+      "pass10": 45.2,
+      "fail10": 1.9,
+      "pass30": 83.7,
+      "fail30": 16.3,
+      "med_days_pass": 10.0,
+      "med_days_all": 12
+     },
+     "Builder 50K": {
+      "starts": 104,
+      "pass10": 45.2,
+      "fail10": 1.9,
+      "pass30": 83.7,
+      "fail30": 16.3,
+      "med_days_pass": 10.0,
+      "med_days_all": 12
+     }
+    }
+   },
+   "Jul-Oct16 2026": {
+    "sessions": 78,
+    "trades": 41,
+    "tpw": 2.63,
+    "win": 48.8,
+    "pf": 2.78,
+    "net": 9683,
+    "per_month": 2607,
+    "max_dd": -1396,
+    "evals": {
+     "Builder 25K": {
+      "starts": 75,
+      "pass10": 24.0,
+      "fail10": 0.0,
+      "pass30": 60.0,
+      "fail30": 0.0,
+      "med_days_pass": 14.0,
+      "med_days_all": 21
+     },
+     "Builder 50K": {
+      "starts": 75,
+      "pass10": 24.0,
+      "fail10": 0.0,
+      "pass30": 60.0,
+      "fail30": 0.0,
+      "med_days_pass": 14.0,
+      "med_days_all": 21
+     }
+    }
+   },
+   "Oct17-Dec3 2026": {
+    "sessions": 34,
+    "trades": 10,
+    "tpw": 1.47,
+    "win": 30.0,
+    "pf": 0.02,
+    "net": -1373,
+    "per_month": -848,
+    "max_dd": -1374,
+    "evals": {
+     "Builder 25K": {
+      "starts": 5,
+      "pass10": 0.0,
+      "fail10": 0.0,
+      "pass30": 0.0,
+      "fail30": 0.0,
+      "med_days_pass": null,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 5,
+      "pass10": 0.0,
+      "fail10": 0.0,
+      "pass30": 0.0,
+      "fail30": 0.0,
+      "med_days_pass": null,
+      "med_days_all": ">30"
+     }
+    }
+   }
+  },
+  "A0": {
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 1082,
+    "tpw": 5.05,
+    "win": 37.0,
+    "pf": 1.14,
+    "net": 44066,
+    "per_month": 863,
+    "max_dd": -25831,
+    "evals": {
+     "Builder 25K": {
+      "starts": 1064,
+      "pass10": 24.9,
+      "fail10": 43.7,
+      "pass30": 32.4,
+      "fail30": 66.6,
+      "med_days_pass": 6.0,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 1063,
+      "pass10": 25.1,
+      "fail10": 43.1,
+      "pass30": 32.8,
+      "fail30": 66.1,
+      "med_days_pass": 6.0,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 109,
+    "tpw": 4.26,
+    "win": 54.1,
+    "pf": 3.13,
+    "net": 49081,
+    "per_month": 8052,
+    "max_dd": -2385,
+    "evals": {
+     "Builder 25K": {
+      "starts": 119,
+      "pass10": 63.0,
+      "fail10": 5.9,
+      "pass30": 94.1,
+      "fail30": 5.9,
+      "med_days_pass": 7.0,
+      "med_days_all": 8
+     },
+     "Builder 50K": {
+      "starts": 119,
+      "pass10": 63.0,
+      "fail10": 5.9,
+      "pass30": 94.1,
+      "fail30": 5.9,
+      "med_days_pass": 7.0,
+      "med_days_all": 8
+     }
+    }
+   },
+   "Jul-Oct16 2026": {
+    "sessions": 78,
+    "trades": 50,
+    "tpw": 3.21,
+    "win": 54.0,
+    "pf": 2.28,
+    "net": 12105,
+    "per_month": 3259,
+    "max_dd": -2831,
+    "evals": {
+     "Builder 25K": {
+      "starts": 68,
+      "pass10": 36.8,
+      "fail10": 0.0,
+      "pass30": 76.5,
+      "fail30": 10.3,
+      "med_days_pass": 11.5,
+      "med_days_all": 16
+     },
+     "Builder 50K": {
+      "starts": 68,
+      "pass10": 36.8,
+      "fail10": 0.0,
+      "pass30": 76.5,
+      "fail30": 10.3,
+      "med_days_pass": 11.5,
+      "med_days_all": 16
+     }
+    }
+   },
+   "Oct17-Dec3 2026": {
+    "sessions": 34,
+    "trades": 22,
+    "tpw": 3.24,
+    "win": 45.5,
+    "pf": 3.21,
+    "net": 12403,
+    "per_month": 7661,
+    "max_dd": -2355,
+    "evals": {
+     "Builder 25K": {
+      "starts": 33,
+      "pass10": 72.7,
+      "fail10": 15.2,
+      "pass30": 72.7,
+      "fail30": 27.3,
+      "med_days_pass": 5.0,
+      "med_days_all": 7
+     },
+     "Builder 50K": {
+      "starts": 33,
+      "pass10": 72.7,
+      "fail10": 15.2,
+      "pass30": 75.8,
+      "fail30": 24.2,
+      "med_days_pass": 5.0,
+      "med_days_all": 7
+     }
+    }
+   }
+  },
+  "A1": {
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 1972,
+    "tpw": 9.2,
+    "win": 31.7,
+    "pf": 1.02,
+    "net": 9290,
+    "per_month": 182,
+    "max_dd": -60403,
+    "evals": {
+     "Builder 25K": {
+      "starts": 1071,
+      "pass10": 25.9,
+      "fail10": 63.5,
+      "pass30": 28.7,
+      "fail30": 71.3,
+      "med_days_pass": 4.0,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 1071,
+      "pass10": 26.1,
+      "fail10": 62.9,
+      "pass30": 29.0,
+      "fail30": 71.0,
+      "med_days_pass": 4.0,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 217,
+    "tpw": 8.48,
+    "win": 35.9,
+    "pf": 1.41,
+    "net": 21261,
+    "per_month": 3488,
+    "max_dd": -7350,
+    "evals": {
+     "Builder 25K": {
+      "starts": 123,
+      "pass10": 38.2,
+      "fail10": 52.0,
+      "pass30": 43.9,
+      "fail30": 56.1,
+      "med_days_pass": 4.0,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 123,
+      "pass10": 38.2,
+      "fail10": 51.2,
+      "pass30": 43.9,
+      "fail30": 56.1,
+      "med_days_pass": 4.0,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Jul-Oct16 2026": {
+    "sessions": 78,
+    "trades": 138,
+    "tpw": 8.85,
+    "win": 34.1,
+    "pf": 0.82,
+    "net": -5661,
+    "per_month": -1524,
+    "max_dd": -10762,
+    "evals": {
+     "Builder 25K": {
+      "starts": 71,
+      "pass10": 7.0,
+      "fail10": 63.4,
+      "pass30": 16.9,
+      "fail30": 83.1,
+      "med_days_pass": 12.0,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 71,
+      "pass10": 7.0,
+      "fail10": 62.0,
+      "pass30": 16.9,
+      "fail30": 83.1,
+      "med_days_pass": 12.0,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Oct17-Dec3 2026": {
+    "sessions": 34,
+    "trades": 46,
+    "tpw": 6.76,
+    "win": 32.6,
+    "pf": 1.97,
+    "net": 11266,
+    "per_month": 6958,
+    "max_dd": -7653,
+    "evals": {
+     "Builder 25K": {
+      "starts": 33,
+      "pass10": 48.5,
+      "fail10": 51.5,
+      "pass30": 48.5,
+      "fail30": 51.5,
+      "med_days_pass": 4.0,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 33,
+      "pass10": 48.5,
+      "fail10": 51.5,
+      "pass30": 48.5,
+      "fail30": 51.5,
+      "med_days_pass": 4.0,
+      "med_days_all": ">30"
+     }
+    }
+   }
+  },
+  "B0": {
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 1841,
+    "tpw": 8.59,
+    "win": 50.1,
+    "pf": 1.05,
+    "net": 3765,
+    "per_month": 74,
+    "max_dd": -5084,
+    "evals": {
+     "Builder 25K": {
+      "starts": 1043,
+      "pass10": 0.0,
+      "fail10": 0.0,
+      "pass30": 0.0,
+      "fail30": 0.8,
+      "med_days_pass": null,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 1043,
+      "pass10": 0.0,
+      "fail10": 0.0,
+      "pass30": 0.0,
+      "fail30": 0.8,
+      "med_days_pass": null,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 217,
+    "tpw": 8.48,
+    "win": 56.7,
+    "pf": 1.7,
+    "net": 5873,
+    "per_month": 963,
+    "max_dd": -952,
+    "evals": {
+     "Builder 25K": {
+      "starts": 111,
+      "pass10": 0.0,
+      "fail10": 0.0,
+      "pass30": 18.0,
+      "fail30": 0.0,
+      "med_days_pass": 24.5,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 111,
+      "pass10": 0.0,
+      "fail10": 0.0,
+      "pass30": 18.0,
+      "fail30": 0.0,
+      "med_days_pass": 24.5,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Jul-Oct16 2026": {
+    "sessions": 78,
+    "trades": 106,
+    "tpw": 6.79,
+    "win": 56.6,
+    "pf": 1.62,
+    "net": 2478,
+    "per_month": 667,
+    "max_dd": -646,
+    "evals": {
+     "Builder 25K": {
+      "starts": 49,
+      "pass10": 0.0,
+      "fail10": 0.0,
+      "pass30": 0.0,
+      "fail30": 0.0,
+      "med_days_pass": null,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 49,
+      "pass10": 0.0,
+      "fail10": 0.0,
+      "pass30": 0.0,
+      "fail30": 0.0,
+      "med_days_pass": null,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Oct17-Dec3 2026": {
+    "sessions": 34,
+    "trades": 0,
+    "tpw": 0.0,
+    "win": null,
+    "pf": null,
+    "net": 0,
+    "per_month": 0,
+    "max_dd": 0,
+    "evals": {
+     "Builder 25K": {
+      "starts": 5,
+      "pass10": 0.0,
+      "fail10": 0.0,
+      "pass30": 0.0,
+      "fail30": 0.0,
+      "med_days_pass": null,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 5,
+      "pass10": 0.0,
+      "fail10": 0.0,
+      "pass30": 0.0,
+      "fail30": 0.0,
+      "med_days_pass": null,
+      "med_days_all": ">30"
+     }
+    }
+   }
+  },
+  "OF": {
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 0,
+    "tpw": 0.0,
+    "win": null,
+    "pf": null,
+    "net": 0,
+    "per_month": 0,
+    "max_dd": 0,
+    "evals": {
+     "Builder 25K": {
+      "starts": 1043,
+      "pass10": 0.0,
+      "fail10": 0.0,
+      "pass30": 0.0,
+      "fail30": 0.0,
+      "med_days_pass": null,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 1043,
+      "pass10": 0.0,
+      "fail10": 0.0,
+      "pass30": 0.0,
+      "fail30": 0.0,
+      "med_days_pass": null,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 0,
+    "tpw": 0.0,
+    "win": null,
+    "pf": null,
+    "net": 0,
+    "per_month": 0,
+    "max_dd": 0,
+    "evals": {
+     "Builder 25K": {
+      "starts": 99,
+      "pass10": 0.0,
+      "fail10": 0.0,
+      "pass30": 0.0,
+      "fail30": 0.0,
+      "med_days_pass": null,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 99,
+      "pass10": 0.0,
+      "fail10": 0.0,
+      "pass30": 0.0,
+      "fail30": 0.0,
+      "med_days_pass": null,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Jul-Oct16 2026": {
+    "sessions": 78,
+    "trades": 15,
+    "tpw": 0.96,
+    "win": 53.3,
+    "pf": 2.6,
+    "net": 3158,
+    "per_month": 850,
+    "max_dd": -1018,
+    "evals": {
+     "Builder 25K": {
+      "starts": 73,
+      "pass10": 9.6,
+      "fail10": 0.0,
+      "pass30": 34.2,
+      "fail30": 0.0,
+      "med_days_pass": 18.0,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 73,
+      "pass10": 9.6,
+      "fail10": 0.0,
+      "pass30": 34.2,
+      "fail30": 0.0,
+      "med_days_pass": 18.0,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Oct17-Dec3 2026": {
+    "sessions": 34,
+    "trades": 12,
+    "tpw": 1.76,
+    "win": 58.3,
+    "pf": 2.65,
+    "net": 2400,
+    "per_month": 1483,
+    "max_dd": -426,
+    "evals": {
+     "Builder 25K": {
+      "starts": 5,
+      "pass10": 0.0,
+      "fail10": 0.0,
+      "pass30": 40.0,
+      "fail30": 0.0,
+      "med_days_pass": 19.5,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 5,
+      "pass10": 0.0,
+      "fail10": 0.0,
+      "pass30": 40.0,
+      "fail30": 0.0,
+      "med_days_pass": 19.5,
+      "med_days_all": ">30"
+     }
+    }
+   }
+  }
+ },
+ "stacks": {
+  "S0": {
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 1419,
+    "tpw": 6.62,
+    "win": 41.6,
+    "pf": 1.07,
+    "net": 25152,
+    "per_month": 493,
+    "max_dd": -36593,
+    "evals": {
+     "Builder 25K": {
+      "starts": 1068,
+      "pass10": 24.3,
+      "fail10": 54.0,
+      "pass30": 30.1,
+      "fail30": 69.9,
+      "med_days_pass": 5.0,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 1067,
+      "pass10": 24.3,
+      "fail10": 53.5,
+      "pass30": 29.8,
+      "fail30": 70.2,
+      "med_days_pass": 5.0,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 157,
+    "tpw": 6.13,
+    "win": 56.7,
+    "pf": 3.76,
+    "net": 72392,
+    "per_month": 11877,
+    "max_dd": -2534,
+    "evals": {
+     "Builder 25K": {
+      "starts": 119,
+      "pass10": 78.2,
+      "fail10": 5.0,
+      "pass30": 95.0,
+      "fail30": 5.0,
+      "med_days_pass": 5.0,
+      "med_days_all": 6
+     },
+     "Builder 50K": {
+      "starts": 119,
+      "pass10": 78.2,
+      "fail10": 5.0,
+      "pass30": 95.0,
+      "fail30": 5.0,
+      "med_days_pass": 5.0,
+      "med_days_all": 6
+     }
+    }
+   },
+   "Jul-Oct16 2026": {
+    "sessions": 78,
+    "trades": 79,
+    "tpw": 5.06,
+    "win": 53.2,
+    "pf": 2.55,
+    "net": 19683,
+    "per_month": 5299,
+    "max_dd": -2210,
+    "evals": {
+     "Builder 25K": {
+      "starts": 68,
+      "pass10": 47.1,
+      "fail10": 4.4,
+      "pass30": 94.1,
+      "fail30": 4.4,
+      "med_days_pass": 10.5,
+      "med_days_all": 12
+     },
+     "Builder 50K": {
+      "starts": 68,
+      "pass10": 47.1,
+      "fail10": 4.4,
+      "pass30": 94.1,
+      "fail30": 4.4,
+      "med_days_pass": 10.5,
+      "med_days_all": 12
+     }
+    }
+   },
+   "Oct17-Dec3 2026": {
+    "sessions": 34,
+    "trades": 28,
+    "tpw": 4.12,
+    "win": 42.9,
+    "pf": 2.97,
+    "net": 11967,
+    "per_month": 7391,
+    "max_dd": -2580,
+    "evals": {
+     "Builder 25K": {
+      "starts": 33,
+      "pass10": 72.7,
+      "fail10": 15.2,
+      "pass30": 72.7,
+      "fail30": 27.3,
+      "med_days_pass": 5.0,
+      "med_days_all": 7
+     },
+     "Builder 50K": {
+      "starts": 33,
+      "pass10": 72.7,
+      "fail10": 15.2,
+      "pass30": 72.7,
+      "fail30": 27.3,
+      "med_days_pass": 5.0,
+      "med_days_all": 7
+     }
+    }
+   },
+   "_mix": {
+    "ATLAS": 1165,
+    "LIT": 518
+   }
+  },
+  "S1": {
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 3152,
+    "tpw": 14.7,
+    "win": 46.3,
+    "pf": 1.07,
+    "net": 30482,
+    "per_month": 597,
+    "max_dd": -38963,
+    "evals": {
+     "Builder 25K": {
+      "starts": 1068,
+      "pass10": 25.6,
+      "fail10": 56.6,
+      "pass30": 31.7,
+      "fail30": 68.3,
+      "med_days_pass": 5.0,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 1067,
+      "pass10": 24.5,
+      "fail10": 56.9,
+      "pass30": 30.6,
+      "fail30": 69.4,
+      "med_days_pass": 5.0,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 367,
+    "tpw": 14.34,
+    "win": 56.7,
+    "pf": 3.28,
+    "net": 78247,
+    "per_month": 12837,
+    "max_dd": -2230,
+    "evals": {
+     "Builder 25K": {
+      "starts": 119,
+      "pass10": 81.5,
+      "fail10": 5.9,
+      "pass30": 94.1,
+      "fail30": 5.9,
+      "med_days_pass": 5.0,
+      "med_days_all": 5
+     },
+     "Builder 50K": {
+      "starts": 119,
+      "pass10": 80.7,
+      "fail10": 5.9,
+      "pass30": 94.1,
+      "fail30": 5.9,
+      "med_days_pass": 5.0,
+      "med_days_all": 5
+     }
+    }
+   },
+   "Jul-Oct16 2026": {
+    "sessions": 78,
+    "trades": 183,
+    "tpw": 11.73,
+    "win": 54.6,
+    "pf": 2.27,
+    "net": 21162,
+    "per_month": 5697,
+    "max_dd": -2210,
+    "evals": {
+     "Builder 25K": {
+      "starts": 68,
+      "pass10": 47.1,
+      "fail10": 7.4,
+      "pass30": 89.7,
+      "fail30": 7.4,
+      "med_days_pass": 10.0,
+      "med_days_all": 13
+     },
+     "Builder 50K": {
+      "starts": 68,
+      "pass10": 47.1,
+      "fail10": 7.4,
+      "pass30": 89.7,
+      "fail30": 7.4,
+      "med_days_pass": 10.0,
+      "med_days_all": 13
+     }
+    }
+   },
+   "Oct17-Dec3 2026": {
+    "sessions": 34,
+    "trades": 28,
+    "tpw": 4.12,
+    "win": 42.9,
+    "pf": 2.97,
+    "net": 11967,
+    "per_month": 7391,
+    "max_dd": -2580,
+    "evals": {
+     "Builder 25K": {
+      "starts": 33,
+      "pass10": 72.7,
+      "fail10": 15.2,
+      "pass30": 72.7,
+      "fail30": 27.3,
+      "med_days_pass": 5.0,
+      "med_days_all": 7
+     },
+     "Builder 50K": {
+      "starts": 33,
+      "pass10": 72.7,
+      "fail10": 15.2,
+      "pass30": 72.7,
+      "fail30": 27.3,
+      "med_days_pass": 5.0,
+      "med_days_all": 7
+     }
+    }
+   },
+   "_mix": {
+    "ATLAS": 1156,
+    "LIT": 510,
+    "BLITZ": 2064
+   }
+  },
+  "S2": {
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 4040,
+    "tpw": 18.84,
+    "win": 41.6,
+    "pf": 0.99,
+    "net": -9343,
+    "per_month": -183,
+    "max_dd": -67162,
+    "evals": {
+     "Builder 25K": {
+      "starts": 1068,
+      "pass10": 24.8,
+      "fail10": 69.5,
+      "pass30": 26.4,
+      "fail30": 73.6,
+      "med_days_pass": 3.0,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 1068,
+      "pass10": 26.1,
+      "fail10": 67.5,
+      "pass30": 28.2,
+      "fail30": 71.8,
+      "med_days_pass": 4.0,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 476,
+    "tpw": 18.59,
+    "win": 48.7,
+    "pf": 1.8,
+    "net": 49867,
+    "per_month": 8181,
+    "max_dd": -4721,
+    "evals": {
+     "Builder 25K": {
+      "starts": 123,
+      "pass10": 55.3,
+      "fail10": 35.0,
+      "pass30": 63.4,
+      "fail30": 36.6,
+      "med_days_pass": 4.0,
+      "med_days_all": 8
+     },
+     "Builder 50K": {
+      "starts": 123,
+      "pass10": 55.3,
+      "fail10": 36.6,
+      "pass30": 63.4,
+      "fail30": 36.6,
+      "med_days_pass": 4.0,
+      "med_days_all": 8
+     }
+    }
+   },
+   "Jul-Oct16 2026": {
+    "sessions": 78,
+    "trades": 267,
+    "tpw": 17.12,
+    "win": 45.3,
+    "pf": 1.28,
+    "net": 10384,
+    "per_month": 2796,
+    "max_dd": -4928,
+    "evals": {
+     "Builder 25K": {
+      "starts": 75,
+      "pass10": 33.3,
+      "fail10": 45.3,
+      "pass30": 33.3,
+      "fail30": 66.7,
+      "med_days_pass": 5.0,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 75,
+      "pass10": 34.7,
+      "fail10": 45.3,
+      "pass30": 36.0,
+      "fail30": 64.0,
+      "med_days_pass": 5.0,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Oct17-Dec3 2026": {
+    "sessions": 34,
+    "trades": 56,
+    "tpw": 8.24,
+    "win": 35.7,
+    "pf": 1.97,
+    "net": 12256,
+    "per_month": 7570,
+    "max_dd": -7618,
+    "evals": {
+     "Builder 25K": {
+      "starts": 33,
+      "pass10": 45.5,
+      "fail10": 54.5,
+      "pass30": 45.5,
+      "fail30": 54.5,
+      "med_days_pass": 4.0,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 33,
+      "pass10": 45.5,
+      "fail10": 54.5,
+      "pass30": 45.5,
+      "fail30": 54.5,
+      "med_days_pass": 4.0,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "_mix": {
+    "ATLAS": 2134,
+    "LIT": 641,
+    "BLITZ": 2064
+   }
+  },
+  "S3": {
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 3144,
+    "tpw": 14.66,
+    "win": 46.2,
+    "pf": 1.06,
+    "net": 27898,
+    "per_month": 547,
+    "max_dd": -39600,
+    "evals": {
+     "Builder 25K": {
+      "starts": 1068,
+      "pass10": 25.5,
+      "fail10": 56.6,
+      "pass30": 31.5,
+      "fail30": 68.5,
+      "med_days_pass": 5.0,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 1067,
+      "pass10": 24.5,
+      "fail10": 56.8,
+      "pass30": 30.4,
+      "fail30": 69.6,
+      "med_days_pass": 5.0,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 367,
+    "tpw": 14.34,
+    "win": 56.7,
+    "pf": 3.28,
+    "net": 78247,
+    "per_month": 12837,
+    "max_dd": -2230,
+    "evals": {
+     "Builder 25K": {
+      "starts": 119,
+      "pass10": 81.5,
+      "fail10": 5.9,
+      "pass30": 94.1,
+      "fail30": 5.9,
+      "med_days_pass": 5.0,
+      "med_days_all": 5
+     },
+     "Builder 50K": {
+      "starts": 119,
+      "pass10": 80.7,
+      "fail10": 5.9,
+      "pass30": 94.1,
+      "fail30": 5.9,
+      "med_days_pass": 5.0,
+      "med_days_all": 5
+     }
+    }
+   },
+   "Jul-Oct16 2026": {
+    "sessions": 78,
+    "trades": 184,
+    "tpw": 11.79,
+    "win": 54.3,
+    "pf": 2.23,
+    "net": 20926,
+    "per_month": 5634,
+    "max_dd": -2210,
+    "evals": {
+     "Builder 25K": {
+      "starts": 68,
+      "pass10": 47.1,
+      "fail10": 10.3,
+      "pass30": 86.8,
+      "fail30": 10.3,
+      "med_days_pass": 10.0,
+      "med_days_all": 13
+     },
+     "Builder 50K": {
+      "starts": 68,
+      "pass10": 47.1,
+      "fail10": 10.3,
+      "pass30": 86.8,
+      "fail30": 10.3,
+      "med_days_pass": 10.0,
+      "med_days_all": 13
+     }
+    }
+   },
+   "Oct17-Dec3 2026": {
+    "sessions": 34,
+    "trades": 28,
+    "tpw": 4.12,
+    "win": 42.9,
+    "pf": 2.97,
+    "net": 11967,
+    "per_month": 7391,
+    "max_dd": -2580,
+    "evals": {
+     "Builder 25K": {
+      "starts": 33,
+      "pass10": 72.7,
+      "fail10": 15.2,
+      "pass30": 72.7,
+      "fail30": 27.3,
+      "med_days_pass": 5.0,
+      "med_days_all": 7
+     },
+     "Builder 50K": {
+      "starts": 33,
+      "pass10": 72.7,
+      "fail10": 15.2,
+      "pass30": 72.7,
+      "fail30": 27.3,
+      "med_days_pass": 5.0,
+      "med_days_all": 7
+     }
+    }
+   },
+   "_mix": {
+    "ATLAS": 1153,
+    "LIT": 508,
+    "BLITZ": 2062
+   }
+  },
+  "S4": {
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 3152,
+    "tpw": 14.7,
+    "win": 46.3,
+    "pf": 1.07,
+    "net": 30482,
+    "per_month": 597,
+    "max_dd": -38963,
+    "evals": {
+     "Builder 25K": {
+      "starts": 1068,
+      "pass10": 25.6,
+      "fail10": 56.6,
+      "pass30": 31.7,
+      "fail30": 68.3,
+      "med_days_pass": 5.0,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 1067,
+      "pass10": 24.5,
+      "fail10": 56.9,
+      "pass30": 30.6,
+      "fail30": 69.4,
+      "med_days_pass": 5.0,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 367,
+    "tpw": 14.34,
+    "win": 56.7,
+    "pf": 3.28,
+    "net": 78247,
+    "per_month": 12837,
+    "max_dd": -2230,
+    "evals": {
+     "Builder 25K": {
+      "starts": 119,
+      "pass10": 81.5,
+      "fail10": 5.9,
+      "pass30": 94.1,
+      "fail30": 5.9,
+      "med_days_pass": 5.0,
+      "med_days_all": 5
+     },
+     "Builder 50K": {
+      "starts": 119,
+      "pass10": 80.7,
+      "fail10": 5.9,
+      "pass30": 94.1,
+      "fail30": 5.9,
+      "med_days_pass": 5.0,
+      "med_days_all": 5
+     }
+    }
+   },
+   "Jul-Oct16 2026": {
+    "sessions": 78,
+    "trades": 181,
+    "tpw": 11.6,
+    "win": 53.0,
+    "pf": 2.23,
+    "net": 22294,
+    "per_month": 6002,
+    "max_dd": -2210,
+    "evals": {
+     "Builder 25K": {
+      "starts": 76,
+      "pass10": 51.3,
+      "fail10": 6.6,
+      "pass30": 90.8,
+      "fail30": 6.6,
+      "med_days_pass": 9.0,
+      "med_days_all": 10
+     },
+     "Builder 50K": {
+      "starts": 76,
+      "pass10": 51.3,
+      "fail10": 6.6,
+      "pass30": 90.8,
+      "fail30": 6.6,
+      "med_days_pass": 9.0,
+      "med_days_all": 10
+     }
+    }
+   },
+   "Oct17-Dec3 2026": {
+    "sessions": 34,
+    "trades": 36,
+    "tpw": 5.29,
+    "win": 47.2,
+    "pf": 3.09,
+    "net": 14236,
+    "per_month": 8793,
+    "max_dd": -2186,
+    "evals": {
+     "Builder 25K": {
+      "starts": 33,
+      "pass10": 75.8,
+      "fail10": 15.2,
+      "pass30": 75.8,
+      "fail30": 24.2,
+      "med_days_pass": 5.0,
+      "med_days_all": 6
+     },
+     "Builder 50K": {
+      "starts": 33,
+      "pass10": 75.8,
+      "fail10": 15.2,
+      "pass30": 75.8,
+      "fail30": 24.2,
+      "med_days_pass": 5.0,
+      "med_days_all": 6
+     }
+    }
+   },
+   "_mix": {
+    "ATLAS": 1156,
+    "LIT": 509,
+    "BLITZ": 2053,
+    "OF": 18
+   }
+  }
+ },
+ "atlas_measured_cost": {
+  "A0": {
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 1082,
+    "tpw": 5.05,
+    "win": 19.2,
+    "pf": 1.05,
+    "net": 16530,
+    "per_month": 324,
+    "max_dd": -35506,
+    "evals": {
+     "Builder 25K": {
+      "starts": 1064,
+      "pass10": 24.1,
+      "fail10": 49.1,
+      "pass30": 30.0,
+      "fail30": 68.9,
+      "med_days_pass": 5.0,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 1064,
+      "pass10": 24.5,
+      "fail10": 48.1,
+      "pass30": 30.5,
+      "fail30": 68.3,
+      "med_days_pass": 5.0,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 109,
+    "tpw": 4.26,
+    "win": 35.8,
+    "pf": 2.95,
+    "net": 47258,
+    "per_month": 7753,
+    "max_dd": -2439,
+    "evals": {
+     "Builder 25K": {
+      "starts": 119,
+      "pass10": 63.0,
+      "fail10": 9.2,
+      "pass30": 89.1,
+      "fail30": 10.9,
+      "med_days_pass": 7.0,
+      "med_days_all": 8
+     },
+     "Builder 50K": {
+      "starts": 119,
+      "pass10": 63.0,
+      "fail10": 9.2,
+      "pass30": 89.1,
+      "fail30": 10.9,
+      "med_days_pass": 7.0,
+      "med_days_all": 8
+     }
+    }
+   },
+   "Jul-Oct16 2026": {
+    "sessions": 78,
+    "trades": 50,
+    "tpw": 3.21,
+    "win": 34.0,
+    "pf": 2.14,
+    "net": 11341,
+    "per_month": 3053,
+    "max_dd": -3124,
+    "evals": {
+     "Builder 25K": {
+      "starts": 68,
+      "pass10": 36.8,
+      "fail10": 0.0,
+      "pass30": 76.5,
+      "fail30": 10.3,
+      "med_days_pass": 11.5,
+      "med_days_all": 16
+     },
+     "Builder 50K": {
+      "starts": 68,
+      "pass10": 36.8,
+      "fail10": 0.0,
+      "pass30": 76.5,
+      "fail30": 10.3,
+      "med_days_pass": 11.5,
+      "med_days_all": 16
+     }
+    }
+   },
+   "Oct17-Dec3 2026": {
+    "sessions": 34,
+    "trades": 22,
+    "tpw": 3.24,
+    "win": 31.8,
+    "pf": 3.09,
+    "net": 12114,
+    "per_month": 7482,
+    "max_dd": -2468,
+    "evals": {
+     "Builder 25K": {
+      "starts": 33,
+      "pass10": 69.7,
+      "fail10": 15.2,
+      "pass30": 72.7,
+      "fail30": 27.3,
+      "med_days_pass": 5.5,
+      "med_days_all": 7
+     },
+     "Builder 50K": {
+      "starts": 33,
+      "pass10": 69.7,
+      "fail10": 15.2,
+      "pass30": 72.7,
+      "fail30": 27.3,
+      "med_days_pass": 5.5,
+      "med_days_all": 7
+     }
+    }
+   }
+  },
+  "A1": {
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 1972,
+    "tpw": 9.2,
+    "win": 17.5,
+    "pf": 0.91,
+    "net": -53690,
+    "per_month": -1052,
+    "max_dd": -86660,
+    "evals": {
+     "Builder 25K": {
+      "starts": 1071,
+      "pass10": 23.2,
+      "fail10": 67.9,
+      "pass30": 25.6,
+      "fail30": 74.4,
+      "med_days_pass": 3.0,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 1071,
+      "pass10": 24.0,
+      "fail10": 66.3,
+      "pass30": 26.5,
+      "fail30": 73.5,
+      "med_days_pass": 3.5,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 217,
+    "tpw": 8.48,
+    "win": 21.7,
+    "pf": 1.3,
+    "net": 16518,
+    "per_month": 2710,
+    "max_dd": -8092,
+    "evals": {
+     "Builder 25K": {
+      "starts": 125,
+      "pass10": 36.8,
+      "fail10": 54.4,
+      "pass30": 42.4,
+      "fail30": 57.6,
+      "med_days_pass": 4.0,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 125,
+      "pass10": 37.6,
+      "fail10": 53.6,
+      "pass30": 43.2,
+      "fail30": 56.8,
+      "med_days_pass": 4.0,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Jul-Oct16 2026": {
+    "sessions": 78,
+    "trades": 138,
+    "tpw": 8.85,
+    "win": 18.1,
+    "pf": 0.76,
+    "net": -8036,
+    "per_month": -2163,
+    "max_dd": -12604,
+    "evals": {
+     "Builder 25K": {
+      "starts": 70,
+      "pass10": 5.7,
+      "fail10": 68.6,
+      "pass30": 14.3,
+      "fail30": 85.7,
+      "med_days_pass": 11.5,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 70,
+      "pass10": 5.7,
+      "fail10": 68.6,
+      "pass30": 15.7,
+      "fail30": 84.3,
+      "med_days_pass": 12.0,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Oct17-Dec3 2026": {
+    "sessions": 34,
+    "trades": 46,
+    "tpw": 6.76,
+    "win": 21.7,
+    "pf": 1.87,
+    "net": 10587,
+    "per_month": 6539,
+    "max_dd": -8104,
+    "evals": {
+     "Builder 25K": {
+      "starts": 33,
+      "pass10": 45.5,
+      "fail10": 54.5,
+      "pass30": 45.5,
+      "fail30": 54.5,
+      "med_days_pass": 4.0,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 33,
+      "pass10": 45.5,
+      "fail10": 54.5,
+      "pass30": 45.5,
+      "fail30": 54.5,
+      "med_days_pass": 4.0,
+      "med_days_all": ">30"
+     }
+    }
+   }
+  },
+  "S0": {
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 1419,
+    "tpw": 6.62,
+    "win": 29.3,
+    "pf": 1.0,
+    "net": 61,
+    "per_month": 1,
+    "max_dd": -51902,
+    "evals": {
+     "Builder 25K": {
+      "starts": 1068,
+      "pass10": 23.7,
+      "fail10": 58.5,
+      "pass30": 28.6,
+      "fail30": 71.4,
+      "med_days_pass": 5.0,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 1067,
+      "pass10": 23.8,
+      "fail10": 56.2,
+      "pass30": 29.1,
+      "fail30": 70.9,
+      "med_days_pass": 5.0,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 157,
+    "tpw": 6.13,
+    "win": 46.5,
+    "pf": 3.59,
+    "net": 70780,
+    "per_month": 11612,
+    "max_dd": -2588,
+    "evals": {
+     "Builder 25K": {
+      "starts": 119,
+      "pass10": 77.3,
+      "fail10": 8.4,
+      "pass30": 89.1,
+      "fail30": 10.9,
+      "med_days_pass": 5.0,
+      "med_days_all": 6
+     },
+     "Builder 50K": {
+      "starts": 119,
+      "pass10": 77.3,
+      "fail10": 8.4,
+      "pass30": 89.1,
+      "fail30": 10.9,
+      "med_days_pass": 5.0,
+      "med_days_all": 6
+     }
+    }
+   },
+   "Jul-Oct16 2026": {
+    "sessions": 78,
+    "trades": 79,
+    "tpw": 5.06,
+    "win": 41.8,
+    "pf": 2.45,
+    "net": 18995,
+    "per_month": 5114,
+    "max_dd": -2306,
+    "evals": {
+     "Builder 25K": {
+      "starts": 68,
+      "pass10": 47.1,
+      "fail10": 8.8,
+      "pass30": 77.9,
+      "fail30": 19.1,
+      "med_days_pass": 9.0,
+      "med_days_all": 12
+     },
+     "Builder 50K": {
+      "starts": 68,
+      "pass10": 47.1,
+      "fail10": 8.8,
+      "pass30": 79.4,
+      "fail30": 17.6,
+      "med_days_pass": 9.0,
+      "med_days_all": 12
+     }
+    }
+   },
+   "Oct17-Dec3 2026": {
+    "sessions": 34,
+    "trades": 28,
+    "tpw": 4.12,
+    "win": 32.1,
+    "pf": 2.87,
+    "net": 11690,
+    "per_month": 7220,
+    "max_dd": -2680,
+    "evals": {
+     "Builder 25K": {
+      "starts": 33,
+      "pass10": 69.7,
+      "fail10": 15.2,
+      "pass30": 72.7,
+      "fail30": 27.3,
+      "med_days_pass": 5.5,
+      "med_days_all": 7
+     },
+     "Builder 50K": {
+      "starts": 33,
+      "pass10": 69.7,
+      "fail10": 15.2,
+      "pass30": 72.7,
+      "fail30": 27.3,
+      "med_days_pass": 5.5,
+      "med_days_all": 7
+     }
+    }
+   }
+  },
+  "S1": {
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 3152,
+    "tpw": 14.7,
+    "win": 40.8,
+    "pf": 1.01,
+    "net": 5551,
+    "per_month": 109,
+    "max_dd": -50580,
+    "evals": {
+     "Builder 25K": {
+      "starts": 1068,
+      "pass10": 23.9,
+      "fail10": 60.7,
+      "pass30": 28.8,
+      "fail30": 71.2,
+      "med_days_pass": 5.0,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 1067,
+      "pass10": 23.6,
+      "fail10": 59.3,
+      "pass30": 29.1,
+      "fail30": 70.9,
+      "med_days_pass": 5.0,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 367,
+    "tpw": 14.34,
+    "win": 52.3,
+    "pf": 3.17,
+    "net": 76635,
+    "per_month": 12573,
+    "max_dd": -2284,
+    "evals": {
+     "Builder 25K": {
+      "starts": 119,
+      "pass10": 79.8,
+      "fail10": 5.9,
+      "pass30": 94.1,
+      "fail30": 5.9,
+      "med_days_pass": 5.0,
+      "med_days_all": 6
+     },
+     "Builder 50K": {
+      "starts": 119,
+      "pass10": 79.8,
+      "fail10": 5.9,
+      "pass30": 94.1,
+      "fail30": 5.9,
+      "med_days_pass": 5.0,
+      "med_days_all": 6
+     }
+    }
+   },
+   "Jul-Oct16 2026": {
+    "sessions": 78,
+    "trades": 183,
+    "tpw": 11.73,
+    "win": 49.7,
+    "pf": 2.19,
+    "net": 20488,
+    "per_month": 5516,
+    "max_dd": -2306,
+    "evals": {
+     "Builder 25K": {
+      "starts": 68,
+      "pass10": 45.6,
+      "fail10": 7.4,
+      "pass30": 89.7,
+      "fail30": 7.4,
+      "med_days_pass": 10.0,
+      "med_days_all": 13
+     },
+     "Builder 50K": {
+      "starts": 68,
+      "pass10": 45.6,
+      "fail10": 7.4,
+      "pass30": 89.7,
+      "fail30": 7.4,
+      "med_days_pass": 10.0,
+      "med_days_all": 13
+     }
+    }
+   },
+   "Oct17-Dec3 2026": {
+    "sessions": 34,
+    "trades": 28,
+    "tpw": 4.12,
+    "win": 32.1,
+    "pf": 2.87,
+    "net": 11690,
+    "per_month": 7220,
+    "max_dd": -2680,
+    "evals": {
+     "Builder 25K": {
+      "starts": 33,
+      "pass10": 69.7,
+      "fail10": 15.2,
+      "pass30": 72.7,
+      "fail30": 27.3,
+      "med_days_pass": 5.5,
+      "med_days_all": 7
+     },
+     "Builder 50K": {
+      "starts": 33,
+      "pass10": 69.7,
+      "fail10": 15.2,
+      "pass30": 72.7,
+      "fail30": 27.3,
+      "med_days_pass": 5.5,
+      "med_days_all": 7
+     }
+    }
+   }
+  },
+  "S2": {
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 4040,
+    "tpw": 18.84,
+    "win": 35.7,
+    "pf": 0.91,
+    "net": -65440,
+    "per_month": -1282,
+    "max_dd": -91131,
+    "evals": {
+     "Builder 25K": {
+      "starts": 1068,
+      "pass10": 22.5,
+      "fail10": 72.8,
+      "pass30": 23.7,
+      "fail30": 76.3,
+      "med_days_pass": 3.0,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 1068,
+      "pass10": 23.5,
+      "fail10": 70.9,
+      "pass30": 25.2,
+      "fail30": 74.7,
+      "med_days_pass": 3.0,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 476,
+    "tpw": 18.59,
+    "win": 43.3,
+    "pf": 1.69,
+    "net": 45641,
+    "per_month": 7488,
+    "max_dd": -5527,
+    "evals": {
+     "Builder 25K": {
+      "starts": 123,
+      "pass10": 54.5,
+      "fail10": 36.6,
+      "pass30": 61.8,
+      "fail30": 38.2,
+      "med_days_pass": 4.0,
+      "med_days_all": 9
+     },
+     "Builder 50K": {
+      "starts": 123,
+      "pass10": 54.5,
+      "fail10": 36.6,
+      "pass30": 61.8,
+      "fail30": 38.2,
+      "med_days_pass": 4.0,
+      "med_days_all": 9
+     }
+    }
+   },
+   "Jul-Oct16 2026": {
+    "sessions": 78,
+    "trades": 267,
+    "tpw": 17.12,
+    "win": 38.6,
+    "pf": 1.22,
+    "net": 8373,
+    "per_month": 2254,
+    "max_dd": -5967,
+    "evals": {
+     "Builder 25K": {
+      "starts": 75,
+      "pass10": 28.0,
+      "fail10": 50.7,
+      "pass30": 29.3,
+      "fail30": 70.7,
+      "med_days_pass": 4.5,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 75,
+      "pass10": 29.3,
+      "fail10": 56.0,
+      "pass30": 30.7,
+      "fail30": 69.3,
+      "med_days_pass": 5.0,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Oct17-Dec3 2026": {
+    "sessions": 34,
+    "trades": 56,
+    "tpw": 8.24,
+    "win": 26.8,
+    "pf": 1.89,
+    "net": 11600,
+    "per_month": 7164,
+    "max_dd": -8047,
+    "evals": {
+     "Builder 25K": {
+      "starts": 33,
+      "pass10": 45.5,
+      "fail10": 54.5,
+      "pass30": 45.5,
+      "fail30": 54.5,
+      "med_days_pass": 4.0,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 33,
+      "pass10": 45.5,
+      "fail10": 54.5,
+      "pass30": 45.5,
+      "fail30": 54.5,
+      "med_days_pass": 4.0,
+      "med_days_all": ">30"
+     }
+    }
+   }
+  },
+  "S3": {
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 3144,
+    "tpw": 14.66,
+    "win": 40.6,
+    "pf": 1.01,
+    "net": 3050,
+    "per_month": 60,
+    "max_dd": -51203,
+    "evals": {
+     "Builder 25K": {
+      "starts": 1068,
+      "pass10": 23.7,
+      "fail10": 60.7,
+      "pass30": 28.5,
+      "fail30": 71.5,
+      "med_days_pass": 5.0,
+      "med_days_all": ">30"
+     },
+     "Builder 50K": {
+      "starts": 1067,
+      "pass10": 23.5,
+      "fail10": 59.2,
+      "pass30": 28.8,
+      "fail30": 71.1,
+      "med_days_pass": 5.0,
+      "med_days_all": ">30"
+     }
+    }
+   },
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 367,
+    "tpw": 14.34,
+    "win": 52.3,
+    "pf": 3.17,
+    "net": 76635,
+    "per_month": 12573,
+    "max_dd": -2284,
+    "evals": {
+     "Builder 25K": {
+      "starts": 119,
+      "pass10": 79.8,
+      "fail10": 5.9,
+      "pass30": 94.1,
+      "fail30": 5.9,
+      "med_days_pass": 5.0,
+      "med_days_all": 6
+     },
+     "Builder 50K": {
+      "starts": 119,
+      "pass10": 79.8,
+      "fail10": 5.9,
+      "pass30": 94.1,
+      "fail30": 5.9,
+      "med_days_pass": 5.0,
+      "med_days_all": 6
+     }
+    }
+   },
+   "Jul-Oct16 2026": {
+    "sessions": 78,
+    "trades": 184,
+    "tpw": 11.79,
+    "win": 49.5,
+    "pf": 2.16,
+    "net": 20252,
+    "per_month": 5453,
+    "max_dd": -2306,
+    "evals": {
+     "Builder 25K": {
+      "starts": 68,
+      "pass10": 45.6,
+      "fail10": 10.3,
+      "pass30": 86.8,
+      "fail30": 10.3,
+      "med_days_pass": 10.0,
+      "med_days_all": 13
+     },
+     "Builder 50K": {
+      "starts": 68,
+      "pass10": 45.6,
+      "fail10": 10.3,
+      "pass30": 86.8,
+      "fail30": 10.3,
+      "med_days_pass": 10.0,
+      "med_days_all": 13
+     }
+    }
+   },
+   "Oct17-Dec3 2026": {
+    "sessions": 34,
+    "trades": 28,
+    "tpw": 4.12,
+    "win": 32.1,
+    "pf": 2.87,
+    "net": 11690,
+    "per_month": 7220,
+    "max_dd": -2680,
+    "evals": {
+     "Builder 25K": {
+      "starts": 33,
+      "pass10": 69.7,
+      "fail10": 15.2,
+      "pass30": 72.7,
+      "fail30": 27.3,
+      "med_days_pass": 5.5,
+      "med_days_all": 7
+     },
+     "Builder 50K": {
+      "starts": 33,
+      "pass10": 69.7,
+      "fail10": 15.2,
+      "pass30": 72.7,
+      "fail30": 27.3,
+      "med_days_pass": 5.5,
+      "med_days_all": 7
+     }
+    }
+   }
+  }
+ },
+ "corr": {
+  "2021-25": {
+   "LIT~ATLAS-EMA": 0.047,
+   "LIT~ATLAS-MACD": 0.117,
+   "LIT~ATLAS-SR": 0.018,
+   "LIT~ATLAS": 0.113,
+   "LIT~BLITZ": 0.01,
+   "ATLAS-EMA~ATLAS-MACD": -0.005,
+   "ATLAS-EMA~ATLAS-SR": 0.003,
+   "ATLAS-EMA~ATLAS": 0.683,
+   "ATLAS-EMA~BLITZ": 0.001,
+   "ATLAS-MACD~ATLAS-SR": 0.016,
+   "ATLAS-MACD~ATLAS": 0.645,
+   "ATLAS-MACD~BLITZ": 0.045,
+   "ATLAS-SR~ATLAS": 0.349,
+   "ATLAS-SR~BLITZ": 0.048,
+   "ATLAS~BLITZ": 0.046
+  },
+  "2026 to Dec 3": {
+   "LIT~ATLAS-EMA": 0.208,
+   "LIT~ATLAS-MACD": -0.059,
+   "LIT~ATLAS-SR": -0.08,
+   "LIT~ATLAS": 0.081,
+   "LIT~BLITZ": -0.058,
+   "ATLAS-EMA~ATLAS-MACD": -0.056,
+   "ATLAS-EMA~ATLAS-SR": -0.077,
+   "ATLAS-EMA~ATLAS": 0.646,
+   "ATLAS-EMA~BLITZ": 0.039,
+   "ATLAS-MACD~ATLAS-SR": -0.071,
+   "ATLAS-MACD~ATLAS": 0.67,
+   "ATLAS-MACD~BLITZ": 0.008,
+   "ATLAS-SR~ATLAS": 0.182,
+   "ATLAS-SR~BLITZ": -0.062,
+   "ATLAS~BLITZ": 0.016
+  },
+  "OF days": {
+   "LIT~ATLAS": -0.012,
+   "LIT~BLITZ": -0.095,
+   "LIT~OF": 0.048,
+   "ATLAS~BLITZ": -0.042,
+   "ATLAS~OF": 0.132,
+   "BLITZ~OF": 0.106
+  }
+ },
+ "judged": {
+  "L1": {
+   "base": "L0",
+   "verdict": "REJECT",
+   "why": [
+    "net lower in Jan-Jun 2026 ($27,471 vs $33,901)",
+    "net lower in Jul-Oct16 2026 ($9,568 vs $9,919)",
+    "2021-25 $/month lower by > $50 (-251 vs 25)",
+    "25K eval worse in Jan-Jun 2026 (pass/fail 74.7/15.2 vs 83.7/16.3)",
+    "added trades not proven (n 286, mean $-46.2, p 0.795 vs 0.0083)"
+   ],
+   "added": {
+    "added": 286,
+    "added_net": -13215,
+    "mean_added": -46.2,
+    "dropped": 142,
+    "dropped_net": 1007,
+    "p": 0.795
+   }
+  },
+  "L2": {
+   "base": "L0",
+   "verdict": "REJECT",
+   "why": [
+    "not more trades/week in every span",
+    "net lower in Jul-Oct16 2026 ($9,683 vs $9,919)",
+    "added trades not proven (n 14, mean $-197.6, p 1.0 vs 0.0083)"
+   ],
+   "added": {
+    "added": 14,
+    "added_net": -2766,
+    "mean_added": -197.6,
+    "dropped": 16,
+    "dropped_net": -1850,
+    "p": 1.0
+   }
+  },
+  "A1": {
+   "base": "A0",
+   "verdict": "REJECT",
+   "why": [
+    "net lower in Jan-Jun 2026 ($21,261 vs $49,081)",
+    "net lower in Jul-Oct16 2026 ($-5,661 vs $12,105)",
+    "net lower in 2021-25 ($9,290 vs $44,066)",
+    "Oct17-Dec3 lower by > $500 ($11,266 vs $12,403)",
+    "25K eval worse in Jan-Jun 2026 (pass/fail 43.9/56.1 vs 94.1/5.9)",
+    "25K eval worse in Jul-Oct16 2026 (pass/fail 16.9/83.1 vs 76.5/10.3)",
+    "added trades not proven (n 1425, mean $-14.4, p 0.7537 vs 0.0083)"
+   ],
+   "added": {
+    "added": 1425,
+    "added_net": -20572,
+    "mean_added": -14.4,
+    "dropped": 423,
+    "dropped_net": 33229,
+    "p": 0.7537
+   }
+  },
+  "S1": {
+   "base": "S0",
+   "verdict": "REJECT",
+   "why": [
+    "not more trades/week in every span",
+    "25K eval worse in Jan-Jun 2026 (pass/fail 94.1/5.9 vs 95.0/5.0)",
+    "25K eval worse in Jul-Oct16 2026 (pass/fail 89.7/7.4 vs 94.1/4.4)",
+    "added trades not proven (n 1854, mean $2.4, p 0.1789 vs 0.0083)"
+   ],
+   "added": {
+    "added": 1854,
+    "added_net": 4517,
+    "mean_added": 2.4,
+    "dropped": 17,
+    "dropped_net": -2292,
+    "p": 0.1789
+   }
+  },
+  "S2": {
+   "base": "S0",
+   "verdict": "REJECT",
+   "why": [
+    "net lower in Jan-Jun 2026 ($49,867 vs $72,392)",
+    "net lower in Jul-Oct16 2026 ($10,384 vs $19,683)",
+    "net lower in 2021-25 ($-9,343 vs $25,152)",
+    "25K eval worse in Jan-Jun 2026 (pass/fail 63.4/36.6 vs 95.0/5.0)",
+    "25K eval worse in Jul-Oct16 2026 (pass/fail 33.3/66.7 vs 94.1/4.4)",
+    "added trades not proven (n 3441, mean $-5.4, p 0.7108 vs 0.0083)"
+   ],
+   "added": {
+    "added": 3441,
+    "added_net": -18532,
+    "mean_added": -5.4,
+    "dropped": 604,
+    "dropped_net": 25084,
+    "p": 0.7108
+   }
+  },
+  "S3": {
+   "base": "S0",
+   "verdict": "REJECT",
+   "why": [
+    "not more trades/week in every span",
+    "25K eval worse in Jan-Jun 2026 (pass/fail 94.1/5.9 vs 95.0/5.0)",
+    "25K eval worse in Jul-Oct16 2026 (pass/fail 86.8/10.3 vs 94.1/4.4)",
+    "added trades not proven (n 1862, mean $1.5, p 0.2907 vs 0.0083)"
+   ],
+   "added": {
+    "added": 1862,
+    "added_net": 2723,
+    "mean_added": 1.5,
+    "dropped": 32,
+    "dropped_net": -1266,
+    "p": 0.2907
+   }
+  }
+ },
+ "of_window": {
+  "OF": {
+   "OF days Sep28-Nov26": {
+    "sessions": 44,
+    "trades": 27,
+    "tpw": 3.07,
+    "win": 55.6,
+    "pf": 2.62,
+    "net": 5558,
+    "per_month": 2653,
+    "max_dd": -1018,
+    "evals": {
+     "Builder 25K": {
+      "starts": 17,
+      "pass10": 41.2,
+      "fail10": 0.0,
+      "pass30": 100.0,
+      "fail30": 0.0,
+      "med_days_pass": 11.0,
+      "med_days_all": 11
+     },
+     "Builder 50K": {
+      "starts": 17,
+      "pass10": 41.2,
+      "fail10": 0.0,
+      "pass30": 100.0,
+      "fail30": 0.0,
+      "med_days_pass": 11.0,
+      "med_days_all": 11
+     }
+    }
+   }
+  },
+  "S1": {
+   "OF days Sep28-Nov26": {
+    "sessions": 44,
+    "trades": 60,
+    "tpw": 6.82,
+    "win": 55.0,
+    "pf": 3.03,
+    "net": 15332,
+    "per_month": 7318,
+    "max_dd": -2580,
+    "evals": {
+     "Builder 25K": {
+      "starts": 39,
+      "pass10": 71.8,
+      "fail10": 12.8,
+      "pass30": 76.9,
+      "fail30": 23.1,
+      "med_days_pass": 5.0,
+      "med_days_all": 7
+     },
+     "Builder 50K": {
+      "starts": 39,
+      "pass10": 71.8,
+      "fail10": 12.8,
+      "pass30": 76.9,
+      "fail30": 23.1,
+      "med_days_pass": 5.0,
+      "med_days_all": 7
+     }
+    }
+   }
+  },
+  "S4": {
+   "OF days Sep28-Nov26": {
+    "sessions": 44,
+    "trades": 66,
+    "tpw": 7.5,
+    "win": 51.5,
+    "pf": 2.94,
+    "net": 18733,
+    "per_month": 8941,
+    "max_dd": -2186,
+    "evals": {
+     "Builder 25K": {
+      "starts": 39,
+      "pass10": 79.5,
+      "fail10": 12.8,
+      "pass30": 79.5,
+      "fail30": 20.5,
+      "med_days_pass": 4.0,
+      "med_days_all": 6
+     },
+     "Builder 50K": {
+      "starts": 39,
+      "pass10": 79.5,
+      "fail10": 12.8,
+      "pass30": 79.5,
+      "fail30": 20.5,
+      "med_days_pass": 4.0,
+      "med_days_all": 6
+     }
+    }
+   }
+  }
+ }
+}
