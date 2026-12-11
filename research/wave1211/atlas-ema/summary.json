@@ -1,0 +1,9 @@
+{"lane": "atlas-ema",
+ "verdict": "REJECT",
+ "headline": "No skip rule passes (0 of 10 eligible on 2026 H1). In the last 12 months the EMA losers look like the winners at entry; 4 in 5 trades lose and 1 in 5 hits a ~5.6R target. 12 months: 107 trades, PF 1.78, +$22,363 at $500 risk. Dec 9 03:05 short = a valid loss with no warning sign. Post-hoc lead: the 03:00 hour makes the money (+$24,621 vs -$2,258 at 04:00-09:30 in 12 months; +$14,238 vs -$70,677 in 2021-25) but it fails Jul-Dec 2026 (+$5,117 from the later hours), so it stays a paper shadow tag only.",
+ "usd_month": 1765,
+ "trades_week": 2.01,
+ "pf": 1.78,
+ "oos_ok": false,
+ "proposal": "No live change. Paper shadow only: tag every EMA trade 03h vs 04:00-09:30 from Dec 10 and re-test pre-registered after 40 new later-hour trades.",
+ "needs_owner": false}
