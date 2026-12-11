@@ -319,7 +319,7 @@ def test_page():
             ctx, p, errs, seen, off = page(br, origin)
             open_(p, origin, "?demo=1")
             d = p.evaluate("""() => ({ demo: !document.querySelector('#demo').hidden, trades: document.querySelectorAll('#tlist .trade').length, hero: document.querySelector('#hero').innerText, week: document.querySelector('#week').innerText,
-              keys: Object.keys(localStorage).filter((k) => /journal/i.test(k)), src: window.JOURNAL.S.demo, tInt: document.querySelector('#tInt').textContent, ruleText: document.querySelector('#ruleText').textContent.length }) """)
+              keys: Object.keys(localStorage).filter((k) => /journal/i.test(k) && !/^olympus[.]theme[.]/.test(k)), src: window.JOURNAL.S.demo, tInt: document.querySelector('#tInt').textContent, ruleText: document.querySelector('#ruleText').textContent.length }) """)
             check(f"c. DEMO (?demo=1): the chip says DEMO, {d['trades']} made-up trades, the dollars and a weekly rule are filled in (never blank), the real file is never read",
                   d["demo"] and d["trades"] >= 10 and "$" in d["hero"] and "$" in d["week"] and d["ruleText"] > 20 and d["tInt"].startswith("-$") and not any("odeon/trades" in u for u in seen), d)
             check("c. the only storage key of the journal is 'journal.v1', and nothing was requested off the page's origin", d["keys"] == ["journal.v1"] and not off, (d["keys"], off[:3]))
@@ -342,7 +342,7 @@ def test_page():
             p.click(f"{first} [role=radiogroup][aria-label='How did you feel?'] button[data-v=fomo]")
             p.fill(f"{first} input", "Moved my stop because I was scared " + "x" * 200)
             p.wait_for_timeout(700)
-            s = p.evaluate("""() => ({ ls: JSON.parse(localStorage.getItem('journal.v1')), keys: Object.keys(localStorage).filter((k) => /journal/i.test(k)), tInt: document.querySelector('#tInt').textContent, tIntN: document.querySelector('#tIntN').textContent,
+            s = p.evaluate("""() => ({ ls: JSON.parse(localStorage.getItem('journal.v1')), keys: Object.keys(localStorage).filter((k) => /journal/i.test(k) && !/^olympus[.]theme[.]/.test(k)), tInt: document.querySelector('#tInt').textContent, tIntN: document.querySelector('#tIntN').textContent,
               lead: document.querySelector('#lead').textContent, pressed: [...document.querySelectorAll('#tlist .trade:nth-child(1) [aria-checked=true]')].map((b) => b.dataset.v), status: document.querySelector('#status').textContent,
               cnt: document.querySelector('#tlist .trade:nth-child(1) .cnt').textContent, val: document.querySelector('#tlist .trade:nth-child(1) input').value.length }) """)
             e = list(s["ls"]["entries"].values())[0]
@@ -395,7 +395,7 @@ def test_page():
             p.wait_for_timeout(500)
             check("c. hostile text is only ever text: an imported <img onerror> / <script> note and an id with markup do nothing (no element made, no script run, the bad id is dropped)",
                   p.evaluate("window.__pwned") is None and p.evaluate("document.querySelectorAll('#app img, #app script').length") == 0 and p.evaluate("Object.keys(JSON.parse(localStorage.getItem('journal.v1')).entries).includes('<b>bad</b>')") is False)
-            check("c. no console error, nothing off the page's origin, the only storage keys are 'journal.v1' and the Jarvis card 'journal.card.v1'", not errs and not off and sorted(p.evaluate("Object.keys(localStorage).filter((k) => /journal/i.test(k))")) == ["journal.card.v1", "journal.v1"], (errs[:3], off[:3]))
+            check("c. no console error, nothing off the page's origin, the only storage keys are 'journal.v1' and the Jarvis card 'journal.card.v1'", not errs and not off and sorted(p.evaluate("Object.keys(localStorage).filter((k) => /journal/i.test(k) && !/^olympus[.]theme[.]/.test(k))")) == ["journal.card.v1", "journal.v1"], (errs[:3], off[:3]))
             tb = p.evaluate(TAPS)
             check("c. every tap target is at least 44 px with 24 real trades on the page", not tb, tb[:5])
             ctx.close()
@@ -478,7 +478,7 @@ def test_page():
             p.wait_for_function("window.JOURNAL && window.JOURNAL.ready()", timeout=120000, polling=300)
             p.wait_for_timeout(300)
             check("c. #check opens it too", not p.evaluate("document.querySelector('#sheet').hidden"))
-            check("c. the check: no console error, nothing off the page's origin, only the journal's two keys", not errs and not off and sorted(p.evaluate("Object.keys(localStorage).filter((k) => /journal/i.test(k))")) == ["journal.card.v1", "journal.v1"], (errs[:3], off[:3]))
+            check("c. the check: no console error, nothing off the page's origin, only the journal's two keys", not errs and not off and sorted(p.evaluate("Object.keys(localStorage).filter((k) => /journal/i.test(k) && !/^olympus[.]theme[.]/.test(k))")) == ["journal.card.v1", "journal.v1"], (errs[:3], off[:3]))
             ctx.close()
             ctx, p, errs, seen, off = page(br, origin, w=375, h=667)
             open_(p, origin, "?demo=1")

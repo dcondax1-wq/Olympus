@@ -337,10 +337,10 @@ def part_d():
             check("d. the page fed the fixture: 'Live from your PC' (green), 3 cards Zlarior 50K / ATLAS 25K funded / Zlarior 25K #2 with MFFU's chips",
                   "Live from your PC" in o["st"] and "live" in o["stc"] and o["keys"] == ["zlarior", "atlas", "fresh25"]
                   and o["h"] == ["Zlarior 50K", "ATLAS 25K funded", "Zlarior 25K #2"] and o["chips"] == ["Evaluation", "Sim Funded", "Evaluation"], o)
-            check("d. Right now: each account one tap away (+ the rule to watch), the 2 open longs with live $, the newest trades by account, which-account-is-which (...7316 = Zlarior 50K)",
+            check("d. Right now: each account one tap away (+ the rule to watch), the 2 open longs with live $, the newest trades by account, no last-4 decoder (lead 2026-12-03: never an account's last 4 digits on a page)",
                   o["rows"] == ["#acct-zlarior", "#acct-atlas", "#acct-fresh25"] and "Zlarior 50K · 9:42 AM · LONG 6 micros at 27,390" in o["now"]
                   and "+$144.00 now" in o["now"] and "+$70.50 now" in o["now"] and "watch: Holiday hours" in o["now"]
-                  and "ATLAS 25K funded · 3:05 AM · SHORT 2 micros at 27,420" in o["now"] and "…7316 = Zlarior 50K" in o["now"]
+                  and "ATLAS 25K funded · 3:05 AM · SHORT 2 micros at 27,420" in o["now"] and "7316" not in o["now"]
                   and "ends at 4:10 PM ET" in o["now"], o["now"][:600])
             check("d. the cards: 2 open trades (+$144.00 now at NQ 27,402), MFFU balance +$73.20 from $0, the payout checklist, the rules (holiday = close), equity lines",
                   o["pos"] == 2 and "+$144.00" in o["txt"] and "NQ 27,402" in o["txt"] and "+$73.20" in o["txt"] and "bot ledger $25,073.20" in o["txt"]

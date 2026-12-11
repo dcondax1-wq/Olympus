@@ -187,8 +187,8 @@ def test_page():
             font = p.evaluate("() => [getComputedStyle(document.querySelector('h1')).fontFamily, getComputedStyle(document.body).backgroundColor]")
             check("c. AGORA look: serif title, warm dark body", any(f in font[0] for f in ("Palatino", "Iowan", "Georgia")) and font[1] == "rgb(20, 17, 14)", font)
             rb = p.evaluate("() => ({ plans: [...document.querySelectorAll('#plans button')].map((b) => b.textContent), on: document.querySelector('#plans [aria-pressed=true]').textContent, bit: [...document.querySelectorAll('#bit li')].map((l) => l.textContent), md: document.querySelector('#minDays [aria-pressed=true]').textContent, mt: document.querySelector('#maxTrades [aria-pressed=true]').textContent, cons: document.querySelector('#consBox [aria-pressed=true]').textContent })")
-            check("c. the rules card: three accounts (Builder 50K on), 2-day minimum, one trade a day, best-day rule off; 'Which rules bit' says in words what each rule did, including that the lockout blocked nothing and the overstated pass chance",
-                  rb["plans"] == ["Builder 50K", "ATLAS 25K", "BLITZ 25K"] and rb["on"] == "Builder 50K" and rb["md"] == "2 days" and rb["mt"] == "One" and rb["cons"].startswith("Off") and len(rb["bit"]) >= 4
+            check("c. the rules card: two accounts, BLITZ hidden (Builder 50K on), 2-day minimum, one trade a day, best-day rule off; 'Which rules bit' says in words what each rule did, including that the lockout blocked nothing and the overstated pass chance",
+                  rb["plans"] == ["Builder 50K", "ATLAS 25K"] and rb["on"] == "Builder 50K" and rb["md"] == "2 days" and rb["mt"] == "One" and rb["cons"].startswith("Off") and len(rb["bit"]) >= 4
                   and any("minimum" in x for x in rb["bit"]) and any("blocked nothing" in x for x in rb["bit"]) and any("overstates it by" in x for x in rb["bit"]), rb)
             p.locator("#consBox button").nth(1).click()
             settle(p, "m.S.p.cons_on === 1")

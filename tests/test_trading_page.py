@@ -481,7 +481,9 @@ def test_browser():
             try:
                 tb, _ob = live_bundle(tmp)
                 from tools import trading_export as TE
-                srv2, origin2 = AK.serve({"/home.json": home_json(10 * 86400), f"/{APP}/trades.json": TE.dump(tb)})
+                # the home.json ATLAS trade must close BEFORE ATLAS was funded (2026-11-17) to be the eval's: a fixed "10 days ago" drifted past it as the calendar moved
+                old = max(10 * 86400, int(time.time()) - ts("2026-11-10", 12, 0))
+                srv2, origin2 = AK.serve({"/home.json": home_json(old), f"/{APP}/trades.json": TE.dump(tb)})
                 try:
                     nd, _c, _e = feed_posts(int(time.time()))
                     ctx, p, errs, seen, off = AK.page(br, origin2, w=390, h=844)

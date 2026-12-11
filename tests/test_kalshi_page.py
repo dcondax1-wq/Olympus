@@ -979,7 +979,7 @@ def run_browser(url, tmp):
               and "+$61.20" in bk3 and p.locator("#sec-bk tbody tr").count() == 3, bk3)
         cb3 = p.inner_text("#sec-cb")
         check("v3. calibration: a dot per group, the diagonal, the bot's own chance named, the weighted gap in points",
-              p.locator("#sec-cb circle").count() == 3 and p.locator("#sec-cb .cb-d").count() == 1 and "the bot's own chance" in cb3
+              p.locator("#sec-cb circle.cb-p, #sec-cb circle.cb-n").count() == 3 and p.locator("#sec-cb .cb-d").count() == 1 and "the bot's own chance" in cb3
               and "pts" in cb3, cb3)
         stt3 = p.inner_text("#sec-stats")
         check("v3. stats: all-time win rate and ROI from the bot's totals (34-19 = 64%; $112.34 on $542.50 = +21%)",
@@ -1044,9 +1044,10 @@ def run_browser(url, tmp):
               ids == ["g-today", "g-edge", "g-perf", "g-alerts"] and where == {"sec-kpi": "g-today", "sec-pos": "g-today", "sec-edge": "g-edge", "sec-kelly": "g-edge",
               "sec-eq": "g-perf", "sec-cal": "g-perf", "sec-bk": "g-perf", "sec-cb": "g-perf", "sec-al": "g-alerts", "sec-tr": "g-alerts"}, (ids, where))
         tiles = {t.locator(".lab").inner_text().strip().upper(): t.text_content() for t in p.locator("#sec-kpi .kpi").all()}
-        mon = sum(x for d, x in raw3["days"] if d[:7] == dt.datetime.now(NY).date().isoformat()[:7])
+        mdays = [x for d, x in raw3["days"] if d[:7] == dt.datetime.now(NY).date().isoformat()[:7]]
+        mon_txt = usd(sum(mdays), True) if mdays else "—"   # no day in this month (the sample's days are fixed dates): the page honestly shows a dash, never a made-up $0.00
         check("x. money: balance, today, week, month (the days since the 1st, ET), all time, ROI on the money bet, open bets",
-              set(tiles) == {"TODAY", "WEEK", "MONTH", "ALL TIME", "ROI", "OPEN BETS"} and usd(mon, True) in tiles["MONTH"] and "+21%" in tiles["ROI"]
+              set(tiles) == {"TODAY", "WEEK", "MONTH", "ALL TIME", "ROI", "OPEN BETS"} and mon_txt in tiles["MONTH"] and "+21%" in tiles["ROI"]
               and "on $542.50 bet" in tiles["ROI"] and "$9.20" in tiles["OPEN BETS"] and "$100.00" in p.locator("#sec-kpi .bal").text_content(), tiles)
         edge = p.inner_text("#sec-edge")
         check("x. the live edge card: EV, the average edge, EV on the money at risk, a bar per bet", "+$0.50 EV" in edge and "+5.0¢" in edge

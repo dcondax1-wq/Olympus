@@ -26,11 +26,11 @@ function limits() {
   for (const k of C.PLAN_ORDER) o[k] = { ...(fx[k] || {}) };
   const lim = r && r.limits ? r.limits : {}, pl = r && r.plans ? r.plans : {};
   for (const [k, src] of [['b50', 'builder_50k'], ['atlas', 'builder_25k'], ['blitz', 'builder_25k']]) {
-    if (lim[src]) for (const f of ['target', 'mll', 'lock', 'dll']) if (lim[src][f] > 0) o[k][f] = lim[src][f];
+    if (o[k] && lim[src]) for (const f of ['target', 'mll', 'lock', 'dll']) if (lim[src][f] > 0) o[k][f] = lim[src][f];
   }
-  if (pl.builder_50k && pl.builder_50k.price_owner > 0) o.b50.price = pl.builder_50k.price_owner;
-  if (pl.builder_25k && pl.builder_25k.price_owner_atlas > 0) o.atlas.price = pl.builder_25k.price_owner_atlas;
-  if (pl.builder_25k && pl.builder_25k.price_owner > 0) o.blitz.price = pl.builder_25k.price_owner;
+  if (o.b50 && pl.builder_50k && pl.builder_50k.price_owner > 0) o.b50.price = pl.builder_50k.price_owner;
+  if (o.atlas && pl.builder_25k && pl.builder_25k.price_owner_atlas > 0) o.atlas.price = pl.builder_25k.price_owner_atlas;
+  if (o.blitz && pl.builder_25k && pl.builder_25k.price_owner > 0) o.blitz.price = pl.builder_25k.price_owner;
   return o;
 }
 function renderRules(p) {
