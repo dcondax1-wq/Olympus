@@ -1,0 +1,21 @@
+{
+ "id": "poseidon-eval-25k2",
+ "question": "Order flow (POSEIDON: HC first-hour flow, DF sweep flip) on the Zlarior 25K #2 eval? Recommended: LATER (practice first, ~Jan 11-15)",
+ "why": "Built and OFF. The PC's full year of real tick data: HC 96 trades, PF 1.22, +$1,973 at 1 micro (~$156 a month, 1.8 trades a week), both 2026 halves positive; DF 69 trades, PF 1.44, +$1,650 (~$131 a month) but one half lost. Honest catch: neither passed its own pre-set bar (PF 1.30, both halves up). HC's stops are wide (56-192 points = $115-$390 a micro), so at the planned $100 a trade it NEVER fits (0 of 16 trades); 1 micro needs up to $400. Simulated 25K eval, HC + DF at $400 a trade (max 3 micros): 17% pass / 21% fail within 10 trading days, 46% pass / 54% fail within 60. It cannot pass an eval in 7-10 days.",
+ "impact": "Today $0: the practice (Sim) account starts trading HC / DF by itself after Friday's PC update, next to the old order-flow practice. The eval switch stays OFF until you type the phrase.",
+ "impact_usd": 0,
+ "options": [
+  "yes",
+  "no",
+  "later"
+ ],
+ "status": "open",
+ "source": "research/wave1211/of-live/RESULT.md; research/wave1211/of-live/eval_speed.json; research/ofcont-2026-12-09 (PC year); engine/poseidon_eval.py; engine/of_hc.py; tests/test_of_hc.py",
+ "applies": "YES = at the PC: python -X utf8 -m engine.poseidon_eval --on --account \"<your 25K #2 Name>\" --risk 400 and type I ACCEPT LIVE RISK (1 micro, quiet days only, 1 a day / 3 a week, stops itself at -$300 or room under $400). LATER = it keeps practising on Sim; the faster gate (10 practice trades with good fills, about Jan 11-15) asks again. NO = practice only.",
+ "added": "2026-12-11",
+ "usd_month": 156,
+ "risk": "Real eval money if YES: one full HC loss is up to ~$390 on a 25K with $1,000 of drawdown room. Only the 25K #2; LIT / ATLAS keep priority (one position, never against another account).",
+ "recommend": "later",
+ "recommend_why": "PF 1.22 is a thin edge with wide stops: on a 25K it fails more evals than it passes. Let the free practice account prove the fills first (about 10 trades, mid-January), then decide with real numbers.",
+ "answered": null
+}

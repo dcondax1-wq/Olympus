@@ -202,7 +202,8 @@ def main():
         check("c. kill switch on -> not started; a real account in the switch -> refused", r8 == "kill" and r9.startswith("refused"), (r8, r9))
         src = open(os.path.join(ROOT, "engine", "ops_checks.py"), encoding="utf-8").read()
         check("c. the scheduled ops tick calls of_lane_kick (scheduled runs only, like of_paper_kick)",
-              "        of_paper_kick(now)\n        of_lane_kick(now)" in src)
+              "        of_paper_kick(now)\n        of_lane_seed(now)" in src and "        of_lane_seed(now)" in src
+              and "        of_lane_kick(now)" in src.split("        of_lane_seed(now)")[1][:400])   # w1211: the one-time seed first
         check("c. the Windows start is BELOW_NORMAL + DETACHED + NO_WINDOW", "0x00004000" in src.split("def of_lane_kick")[1].split("def of_paper_line")[0])
         # ---- d. the loop
         with tempfile.TemporaryDirectory() as td:

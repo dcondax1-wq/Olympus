@@ -24,7 +24,7 @@ SIZES = (100.0, 200.0, 400.0)
 PATHS, DAYS = 5000, 60
 
 
-def qty(risk_pts, usd, maxq=10):
+def qty(risk_pts, usd, maxq=3):                     # = engine/poseidon_eval DEFAULTS max_micros
     l1 = risk_pts * PV + COST
     return 0 if l1 > usd else min(maxq, int(usd // l1))
 

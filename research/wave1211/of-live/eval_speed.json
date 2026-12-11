@@ -164,13 +164,13 @@
    "acct": "25K",
    "risk_usd": 400.0,
    "share_of_trades_that_fit": 1.0,
-   "median_days_to_pass": 23,
-   "pass10": 6.2,
-   "fail10": 5.7,
-   "pass30": 32.3,
-   "fail30": 34.3,
-   "pass60": 47.0,
-   "fail60": 47.8
+   "median_days_to_pass": 27,
+   "pass10": 4.5,
+   "fail10": 3.5,
+   "pass30": 27.4,
+   "fail30": 28.5,
+   "pass60": 46.8,
+   "fail60": 44.3
   },
   {
    "rule": "DF",
@@ -190,7 +190,7 @@
    "acct": "50K",
    "risk_usd": 200.0,
    "share_of_trades_that_fit": 1.0,
-   "median_days_to_pass": 57,
+   "median_days_to_pass": 55,
    "pass10": 0.0,
    "fail10": 0.0,
    "pass30": 0.0,
@@ -203,13 +203,13 @@
    "acct": "50K",
    "risk_usd": 400.0,
    "share_of_trades_that_fit": 1.0,
-   "median_days_to_pass": 42,
-   "pass10": 0.2,
-   "fail10": 0.1,
-   "pass30": 5.8,
-   "fail30": 4.9,
-   "pass60": 23.7,
-   "fail60": 17.0
+   "median_days_to_pass": 43,
+   "pass10": 0.1,
+   "fail10": 0.0,
+   "pass30": 3.6,
+   "fail30": 2.8,
+   "pass60": 18.1,
+   "fail60": 12.7
   },
   {
    "rule": "HC+DF",
@@ -232,10 +232,10 @@
    "median_days_to_pass": 44,
    "pass10": 0.0,
    "fail10": 0.0,
-   "pass30": 2.3,
-   "fail30": 2.3,
+   "pass30": 2.5,
+   "fail30": 2.1,
    "pass60": 13.5,
-   "fail60": 11.8
+   "fail60": 11.6
   },
   {
    "rule": "HC+DF",
@@ -243,12 +243,12 @@
    "risk_usd": 400.0,
    "share_of_trades_that_fit": 1.0,
    "median_days_to_pass": 13,
-   "pass10": 18.0,
-   "fail10": 23.6,
-   "pass30": 42.5,
-   "fail30": 52.2,
-   "pass60": 45.3,
-   "fail60": 54.7
+   "pass10": 16.7,
+   "fail10": 21.4,
+   "pass30": 42.6,
+   "fail30": 51.1,
+   "pass60": 45.9,
+   "fail60": 54.0
   },
   {
    "rule": "HC+DF",
@@ -268,12 +268,12 @@
    "acct": "50K",
    "risk_usd": 200.0,
    "share_of_trades_that_fit": 0.56,
-   "median_days_to_pass": 57,
+   "median_days_to_pass": 54,
    "pass10": 0.0,
    "fail10": 0.0,
    "pass30": 0.0,
    "fail30": 0.0,
-   "pass60": 0.3,
+   "pass60": 0.2,
    "fail60": 0.1
   },
   {
@@ -283,11 +283,11 @@
    "share_of_trades_that_fit": 1.0,
    "median_days_to_pass": 33,
    "pass10": 1.0,
-   "fail10": 1.1,
-   "pass30": 17.6,
-   "fail30": 19.2,
-   "pass60": 40.1,
-   "fail60": 38.1
+   "fail10": 0.7,
+   "pass30": 17.0,
+   "fail30": 18.0,
+   "pass60": 38.9,
+   "fail60": 36.3
   }
  ]
 }

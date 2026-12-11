@@ -1,0 +1,5 @@
+{"lane": "of-live", "verdict": "FIX",
+ "headline": "Sim order-flow lane never traded because its switch file was never written; Friday's update now switches it on once (Sim only) and it also practises HC/DF. POSEIDON eval lane built, OFF, owner phrase only. HC ~$156/month per micro, PF 1.22 (failed its own 1.30 bar); at $100 it never trades; cannot pass an eval in 7-10 days.",
+ "usd_month": 156, "trades_week": 1.81, "pf": 1.22, "oos_ok": false,
+ "proposal": "Land the seed + HC/DF practice; keep POSEIDON eval OFF; adopt G10 (10 Sim trades with good fills, ~Jan 11-15) instead of 30 (~Feb 1-15) as the point where the owner is asked; Decide card poseidon-eval-25k2 recommends LATER.",
+ "needs_owner": "Nothing now. Only if the PC's Saturday post still shows og.on=0: send /oflane on in Telegram."}
