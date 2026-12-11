@@ -1,9 +1,9 @@
 {
  "v": 1,
  "kind": "econ-calendar",
- "built": "2026-12-02 08:53 ET",
- "from": "2026-12-02",
- "to": "2026-12-15",
+ "built": "2026-12-10 23:55 ET",
+ "from": "2026-12-10",
+ "to": "2026-12-23",
  "tz": "ET",
  "sources": {
   "events_csv": {
@@ -13,7 +13,7 @@
   },
   "federal_reserve": {
    "ok": true,
-   "rows": 870,
+   "rows": 875,
    "url": "https://www.federalreserve.gov/json/calendar.json"
   },
   "census": {
@@ -23,7 +23,7 @@
   },
   "forexfactory": {
    "ok": true,
-   "rows": 8,
+   "rows": 10,
    "url": "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
   },
   "claims_derived": {
@@ -32,62 +32,6 @@
   }
  },
  "events": [
-  {
-   "date": "2026-12-03",
-   "time": "08:30",
-   "title": "Jobless claims (weekly)",
-   "kind": "claims",
-   "impact": "medium",
-   "src": "DOL weekly schedule (derived: every Thursday, Wednesday on a holiday)"
-  },
-  {
-   "date": "2026-12-03",
-   "time": "10:00",
-   "title": "ISM Services PMI",
-   "kind": "ism",
-   "impact": "medium",
-   "src": "ForexFactory week calendar"
-  },
-  {
-   "date": "2026-12-04",
-   "time": "08:30",
-   "title": "Non-Farm Payrolls (jobs report)",
-   "kind": "nfp",
-   "impact": "high",
-   "src": "bls.gov release schedule (fetched 2026-11-17)"
-  },
-  {
-   "date": "2026-12-04",
-   "time": "10:00",
-   "title": "Prelim UoM Consumer Sentiment",
-   "kind": "other",
-   "impact": "medium",
-   "src": "ForexFactory week calendar"
-  },
-  {
-   "date": "2026-12-04",
-   "time": "10:00",
-   "title": "Prelim UoM Inflation Expectations",
-   "kind": "other",
-   "impact": "medium",
-   "src": "ForexFactory week calendar"
-  },
-  {
-   "date": "2026-12-09",
-   "time": "14:00",
-   "title": "FOMC rate decision",
-   "kind": "fomc",
-   "impact": "high",
-   "src": "federalreserve.gov calendar"
-  },
-  {
-   "date": "2026-12-09",
-   "time": "14:30",
-   "title": "FOMC press conference",
-   "kind": "fomc",
-   "impact": "high",
-   "src": "federalreserve.gov calendar"
-  },
   {
    "date": "2026-12-10",
    "time": "08:30",
@@ -105,12 +49,68 @@
    "src": "DOL weekly schedule (derived: every Thursday, Wednesday on a holiday)"
   },
   {
+   "date": "2026-12-11",
+   "time": "14:00",
+   "title": "Discussion: Governor Christopher J. Waller",
+   "kind": "speech",
+   "impact": "medium",
+   "src": "federalreserve.gov calendar"
+  },
+  {
+   "date": "2026-12-11",
+   "time": "14:00",
+   "title": "FOMC Member Waller Speaks",
+   "kind": "fomc",
+   "impact": "medium",
+   "src": "ForexFactory week calendar"
+  },
+  {
+   "date": "2026-12-11",
+   "time": "14:15",
+   "title": "Speech: Governor Lisa D. Cook",
+   "kind": "speech",
+   "impact": "medium",
+   "src": "federalreserve.gov calendar"
+  },
+  {
+   "date": "2026-12-15",
+   "time": "07:00",
+   "title": "Speech: Vice Chair for Supervision Michelle W. Bowman",
+   "kind": "speech",
+   "impact": "medium",
+   "src": "federalreserve.gov calendar"
+  },
+  {
    "date": "2026-12-15",
    "time": "08:30",
    "title": "PPI (producer inflation)",
    "kind": "ppi",
    "impact": "medium",
    "src": "bls.gov release schedule (fetched 2026-11-17)"
+  },
+  {
+   "date": "2026-12-15",
+   "time": "10:00",
+   "title": "Testimony: Vice Chair for Supervision Michelle W. Bowman",
+   "kind": "speech",
+   "impact": "medium",
+   "src": "federalreserve.gov calendar"
+  },
+  {
+   "date": "2026-12-16",
+   "time": "09:00",
+   "title": "Speech: Vice Chair for Supervision Michelle W. Bowman",
+   "kind": "speech",
+   "impact": "medium",
+   "src": "federalreserve.gov calendar"
+  },
+  {
+   "date": "2026-12-17",
+   "time": "08:30",
+   "title": "Jobless claims (weekly)",
+   "kind": "claims",
+   "impact": "medium",
+   "src": "DOL weekly schedule (derived: every Thursday, Wednesday on a holiday)"
   }
  ],
  "note": "US events that move NQ. High = CPI, jobs report, FOMC, retail sales, GDP / PCE, the Fed Chair. Times ET."

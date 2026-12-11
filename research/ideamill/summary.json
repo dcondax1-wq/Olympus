@@ -1,13 +1,13 @@
 {
- "made": "2026-11-25 01:21 UTC",
- "data_end": "2026-11-20",
+ "made": "2026-12-11 04:53 UTC",
+ "data_end": "2026-12-03",
  "design": "research/ideamill/DESIGN.md",
  "counts": {
-  "trials_total": 56160,
-  "scored": 31724,
+  "trials_total": 56360,
+  "scored": 31924,
   "too_few": 22276,
   "untestable": 2160,
-  "discovery_mean_positive": 5385,
+  "discovery_mean_positive": 5431,
   "raw_p_below_0.05": 410,
   "G1_bh": 0,
   "G2_dsr": 0,
@@ -17,7 +17,7 @@
   "placebo_G2": 0,
   "placebo_G3": 0,
   "expected_false_G1_bh_bound": 0.0,
-  "expected_raw_p05_by_luck": 1586.0,
+  "expected_raw_p05_by_luck": 1596.0,
   "v3_families": 52,
   "v3_stageA": 0,
   "v3_stageB": 0,
@@ -30,8 +30,8 @@
    0
   ],
   "confirm_track": "rejected",
-  "tested_this_run": 0,
-  "seconds": 8
+  "tested_this_run": 200,
+  "seconds": 11
  },
  "families": [
   {
@@ -340,11 +340,11 @@
   },
   {
    "family": "pd_sweep|with",
-   "variants": 1056,
+   "variants": 1256,
    "simes_p": 1.0,
    "stageA": false,
    "best_p": 0.02571,
-   "positive": 221
+   "positive": 267
   },
   {
    "family": "pm_break|fade",
@@ -674,9 +674,9 @@
   }
  ],
  "week": {
-  "week_from": "2026-11-23",
-  "tested_this_week": 56160,
-  "tested_total": 56160,
+  "week_from": "2026-12-07",
+  "tested_this_week": 200,
+  "tested_total": 56360,
   "survived_total": 0
  },
  "of": {

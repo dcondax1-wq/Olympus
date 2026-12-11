@@ -1,10 +1,10 @@
 {
  "v": 1,
- "built": "2026-11-27 05:16 UTC",
+ "built": "2026-12-11 04:54 UTC",
  "design": "research/forward/DESIGN.md",
  "fwd_from": "2026-11-23",
- "data_end": "2026-11-26",
- "forward_sessions": 4,
+ "data_end": "2026-12-03",
+ "forward_sessions": 9,
  "bars": {
   "promote": "n >= 20 and z >= -1.0 and sum > 0",
   "demote": "(n >= 10 and z <= -2.0) or sum <= -8.0 R"
@@ -27,13 +27,21 @@
      "2026-10-22"
     ]
    },
-   "n": 0,
-   "mean": null,
-   "sum": 0,
-   "z": null,
+   "n": 1,
+   "mean": 3.2849,
+   "sum": 3.28,
+   "z": 1.66,
    "status": "watching",
-   "days_in": 4,
-   "events": [],
+   "days_in": 9,
+   "events": [
+    {
+     "day": "2026-12-01",
+     "t": 1796137800,
+     "v": 3.2849,
+     "side": 1,
+     "exit": "TARGET"
+    }
+   ],
    "error": null
   },
   "ict_mmbm_week": {
@@ -53,13 +61,21 @@
      "2026-11-16"
     ]
    },
-   "n": 0,
-   "mean": null,
-   "sum": 0,
-   "z": null,
+   "n": 1,
+   "mean": 6.4608,
+   "sum": 6.46,
+   "z": 3.5,
    "status": "watching",
-   "days_in": 4,
-   "events": [],
+   "days_in": 9,
+   "events": [
+    {
+     "day": "2026-12-03",
+     "t": 1796305500,
+     "v": 6.4608,
+     "side": 1,
+     "exit": "TARGET"
+    }
+   ],
    "error": null
   },
   "atlas_skip_news": {
@@ -84,7 +100,7 @@
    "sum": 0,
    "z": null,
    "status": "watching",
-   "days_in": 4,
+   "days_in": 9,
    "events": [],
    "error": null
   },
@@ -105,13 +121,24 @@
      "2026-10-13"
     ]
    },
-   "n": 0,
-   "mean": null,
-   "sum": 0,
-   "z": null,
+   "n": 2,
+   "mean": -1.7096,
+   "sum": -3.42,
+   "z": -2.58,
    "status": "watching",
-   "days_in": 4,
-   "events": [],
+   "days_in": 9,
+   "events": [
+    {
+     "day": "2026-11-30",
+     "t": 1796022600,
+     "v": 0.5301
+    },
+    {
+     "day": "2026-12-02",
+     "t": 1796196600,
+     "v": -3.9493
+    }
+   ],
    "error": null
   },
   "blitz_v1_noise": {
@@ -136,7 +163,7 @@
    "sum": 0,
    "z": null,
    "status": "watching",
-   "days_in": 4,
+   "days_in": 9,
    "events": [],
    "error": null
   },
@@ -162,7 +189,7 @@
    "sum": 0,
    "z": null,
    "status": "watching",
-   "days_in": 4,
+   "days_in": 9,
    "events": [],
    "error": null
   },
@@ -183,13 +210,20 @@
      "2026-11-16"
     ]
    },
-   "n": 0,
-   "mean": null,
-   "sum": 0,
-   "z": null,
+   "n": 1,
+   "mean": 0.0028,
+   "sum": 0.0,
+   "z": -0.24,
    "status": "watching",
-   "days_in": 4,
-   "events": [],
+   "days_in": 9,
+   "events": [
+    {
+     "day": "2026-12-02",
+     "t": 1796207640,
+     "v": 0.0028,
+     "pos": 0.193
+    }
+   ],
    "error": null
   },
   "atlas_s1_gate": {
@@ -214,10 +248,154 @@
    "sum": 0,
    "z": null,
    "status": "watching",
-   "days_in": 4,
+   "days_in": 9,
    "events": [],
    "error": null
   }
  },
- "note": "Paper research only: a 'promote' is a request for an owner yes/no card, never a live change."
+ "note": "Paper research only: a 'promote' is a request for an owner yes/no card, never a live change.",
+ "s1_forward": {
+  "design": "research/regime2026/DESIGN_forward.md",
+  "fwd_from": "2026-11-23",
+  "costs": "atlas_twin_r = calibrated fills (entry 12 ticks, stop / market exit 2, target 0, $1.90), JUDGED; atlas_twin_r_1tick = recorded only",
+  "rejudge": "2027-02-26",
+  "need_sessions": 60,
+  "sessions": 9,
+  "progress": "9 / 60 sessions",
+  "due": false,
+  "atlas_twin": {
+   "on_n": 4,
+   "on_sum_r": 8.495,
+   "on_mean_r": 2.1237,
+   "off_n": 0,
+   "off_sum_r": 0,
+   "off_mean_r": null,
+   "ungated_sum_r": 8.495
+  },
+  "checks": {
+   "off_trades_ge_10": false,
+   "off_sum_lt_0": false,
+   "on_mean_gt_off_mean": false,
+   "keeps_80pct": true
+  },
+  "verdict": "watching"
+ },
+ "of_ladder": {
+  "v": 1,
+  "paper_only": true,
+  "plan": "research/evalplan/PLAN.md",
+  "fwd_from": "2026-11-27",
+  "step": 0,
+  "step_name": "paper forward",
+  "status": "watching",
+  "why": "0 / 30 forward trades, +0.00R avg (needs >= +0.20R)",
+  "stats": {
+   "n": 0,
+   "won": 0,
+   "sum_R": 0,
+   "mean_R": null,
+   "pf": null,
+   "usd_1": 0,
+   "orig_sum_R": 0,
+   "e5_n": 0,
+   "e5_sum_R": null
+  },
+  "gate": "30 forward trades: mean >= +0.20R after costs, PF ($) >= 1.30, taken > skipped, both halves >= 0R, max DD <= 6R",
+  "stop_rule": "after 10 forward trades <= 2 won, or the forward sum <= -6R, or max DD > 6R (after >= 10 trades) at any time",
+  "next": {
+   "step": 1,
+   "name": "Sim101",
+   "gate": "10 Sim101 trades, fills within 2 ticks of paper on average, 0 hedge / one-position conflicts",
+   "stop": "any hedge conflict, or fills worse than paper by > 4 ticks on average"
+  },
+  "stopped": null,
+  "card_due": false,
+  "passed_gate": -1,
+  "passed_why": null,
+  "judged_on": "first trade of each day",
+  "stats_later": null,
+  "stats_all": {
+   "n": 0,
+   "won": 0,
+   "sum_R": 0,
+   "mean_R": null,
+   "pf": null,
+   "usd_1": 0,
+   "orig_sum_R": 0,
+   "e5_n": 0,
+   "e5_sum_R": null
+  },
+  "cap_one_a_day": false,
+  "card_held": false,
+  "later_need": 15,
+  "line": "Order flow ladder step 0 (paper forward): watching. 0 / 30 forward trades, +0.00R avg (needs >= +0.20R). Forward so far: 0 trades, 0 won, +0.0R (1 micro $+0).",
+  "sources": [],
+  "built": "2026-12-11 04:54 UTC"
+ },
+ "of_confluence": {
+  "fwd_from": "2026-11-28",
+  "rows": 0,
+  "ideas": {
+   "lit:a": {
+    "name": "C-a absorbed-bar entry",
+    "n": 0,
+    "need": 30,
+    "gain_usd": 0,
+    "gain_wo_best": 0,
+    "half_old": 0,
+    "half_new": 0,
+    "state": "logging (0 of 30)"
+   },
+   "lit:b": {
+    "name": "C-b 1.5x when absorbed",
+    "n": 0,
+    "need": 30,
+    "gain_usd": 0,
+    "gain_wo_best": 0,
+    "half_old": 0,
+    "half_new": 0,
+    "state": "logging (0 of 30)"
+   },
+   "lit:c": {
+    "name": "C-c hard-flip exit",
+    "n": 0,
+    "need": 30,
+    "gain_usd": 0,
+    "gain_wo_best": 0,
+    "half_old": 0,
+    "half_new": 0,
+    "state": "logging (0 of 30)"
+   },
+   "atlas:b": {
+    "name": "C-b 1.5x when absorbed",
+    "n": 0,
+    "need": 20,
+    "gain_usd": 0,
+    "gain_wo_best": 0,
+    "half_old": 0,
+    "half_new": 0,
+    "state": "logging (0 of 20)"
+   },
+   "atlas:c": {
+    "name": "C-c hard-flip exit",
+    "n": 0,
+    "need": 20,
+    "gain_usd": 0,
+    "gain_wo_best": 0,
+    "half_old": 0,
+    "half_new": 0,
+    "state": "logging (0 of 20)"
+   },
+   "atlas:d": {
+    "name": "C-d non-adverse entry",
+    "n": 0,
+    "need": 20,
+    "gain_usd": 0,
+    "gain_wo_best": 0,
+    "half_old": 0,
+    "half_new": 0,
+    "state": "logging (0 of 20)"
+   }
+  }
+ }
 }

@@ -3,8 +3,8 @@
  "kind": "weekahead",
  "start": "2026-11-30",
  "end": "2026-12-04",
- "made": "2026-12-03 15:31 UTC",
- "bars_to": 1796248500,
+ "made": "2026-12-11 04:55 UTC",
+ "bars_to": 1796334900,
  "paper_only": true,
  "note": "A plan to read: nothing here changes a bot, a size or an account.",
  "days": [
@@ -66,8 +66,8 @@
    "name": "LIT (Zlarior)",
    "emoji": "⚡",
    "state": "ok",
-   "need": "5m ATR now 26.27 pts; a stop over 80 pts is skipped. A sweep + 5m CISD needs a stop of 8-80 pts.",
-   "atr": 26.27,
+   "need": "5m ATR now 26.62 pts; a stop over 80 pts is skipped. A sweep + 5m CISD needs a stop of 8-80 pts.",
+   "atr": 26.62,
    "cap": 80.0
   },
   {
