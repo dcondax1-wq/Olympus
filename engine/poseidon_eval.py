@@ -22,7 +22,12 @@ the account <= -$300, or 10 eval trades with <= 2 won, or the account's room und
 and at most 40% of the room (the owner's eval sizing room_f 0.4), 1 micro's stop-out above that = skip, max_micros.
 Exits: the adapter's OCO bracket (stop = the rule's stop, ONE target 2R from the actual fill), the adapter's flat time (15:55 /
 early close), kill / phone FLATTEN close it. Its closes join the account's book (engine/multi_account.Account.sharers): one
-balance, one trailing floor, one day $; LIT sees it as the other strategy on the account (first_in, one position).
+balance, one trailing floor, one day $.
+Priority LIT > ATLAS > POSEIDON (it is the lowest): LIT entering ITS account (multi_account.sharers -> yield_to_lit any side),
+LIT entering the other side on ANY account (live._hedge_clear), and ATLAS entering (account_b._c_yield: its account any side,
+another account the other side) all close POSEIDON at market FIRST and route only once that close is confirmed;
+multi_account.others_opposite sees it as a holder (prov). Not wired: BLITZ and fleet followers (both off today; POSEIDON's own
+entry refuses when any account holds the other side).
 """
 from __future__ import annotations
 
@@ -186,6 +191,39 @@ class PoseidonLane:
     def closing_open(self) -> bool:
         return False
 
+    @property
+    def prov(self) -> dict:
+        """{entry_t: {"dir"}} of the open trade (engine/multi_account.others_opposite reads the side this way)."""
+        o = next((t for t in self.trades if t.get("status") in ("sending", "open")), None)
+        return {int(o["entry_t"]): {"dir": int(o["d"])}} if o else {}
+
+    def yield_to_lit(self, d: int, sym: str, now: int, px=None, any_side: bool = False) -> bool:
+        """engine/multi_account (LIT's entry on this account, LIT has priority): POSEIDON's position here is closed at market
+        first; True = LIT may route now (flat, or the close confirmed). A close not confirmed yet = False (LIT waits and asks
+        again next poll; the exit is re-sent at most every 20 s). Never raises."""
+        try:
+            from .ninjatrader import OPEN_STATUSES
+            self._sync(now)
+            o = next((t for t in self.trades if t.get("status") in ("sending", "open")), None)
+            working = [lg for lg in (getattr(self.adapter, "legs", None) or []) if lg.get("status") in OPEN_STATUSES]
+            if o is None and not working:
+                return True
+            if o is not None and not any_side and int(o.get("d") or 0) == int(d):
+                return True                                  # the same side on another account: no hedge, nothing to close
+            if o is not None and int(now) - int(o.get("yield_sent") or 0) >= 20:
+                o["yield_sent"] = int(now)
+                r = self.adapter.send({"side": "exit", "sym": sym or "NQ", "qty": int(o.get("filled") or o.get("qty") or 1),
+                                       "reason": "LIT has priority on this account", "entry_t": int(o["entry_t"])})
+                self.log("risk", f"Zlarior (LIT) enters this account: POSEIDON's {o.get('rule')} closed at market first "
+                                 f"({'sent' if r.get('ok') else r.get('error')})")
+                self._sync(now)
+            self.save()
+            return self.open_t is None and not [lg for lg in (getattr(self.adapter, "legs", None) or [])
+                                                 if lg.get("status") in OPEN_STATUSES]
+        except Exception as e:  # noqa: BLE001
+            self.log("error", f"close for LIT failed: {e.__class__.__name__}: {e}")
+            return False
+
     def entries_today(self, day: str) -> int:
         return sum(1 for t in self.trades if t.get("day") == day and t.get("status") in ("sending", "open", "closed", "unknown")
                    and (t.get("filled") or t.get("status") != "closed"))
@@ -244,11 +282,16 @@ class PoseidonLane:
                 o = ad.read_order(tr[k]) if tr.get(k) and callable(getattr(ad, "read_order", None)) else None
                 if o and o.get("state") == "FILLED" and o.get("avg"):
                     ex, why = float(o["avg"]), nm
-            if ex is None:
-                ex = float((h or {}).get("exit_px") or tr["fill_px"])
+            est = False
+            if ex is None:                           # a market close (15:55 / kill / LIT priority): the bot's last price, marked est
+                try:
+                    lp = (getattr(self.bot, "state", None) or {}).get("price")
+                except Exception:  # noqa: BLE001
+                    lp = None
+                ex, est = float((h or {}).get("exit_px") or lp or tr["fill_px"]), True
             q = int(tr["filled"])
             pnl = round((ex - float(tr["fill_px"])) * tr["d"] * q * PV - COMM * q, 2)
-            tr.update(status="closed", exit_px=ex, why=why, pnl=pnl, exit_t=int(now))
+            tr.update(status="closed", exit_px=ex, exit_est=est, why=why, pnl=pnl, exit_t=int(now))
             self.closes.append([tr["day"], int(now), pnl, "poseidon", tr.get("rule")])
             self.log("system", f"{tr.get('rule')} closed ({why}): {'+' if pnl >= 0 else '-'}${abs(pnl):,.0f}")
 

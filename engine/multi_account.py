@@ -1504,6 +1504,7 @@ class AccountRouter:
                  ("acct_c", "BLITZ (account C)"), ("acct_rb", "BLITZ on the Rapid EOD"),
                  ("acct_rb2", "BLITZ on the Rapid EOD #2"), ("acct_rb3", "BLITZ on the Rapid EOD #3"))]
         rows += [(o, getattr(o, "label", "ATLAS on an extra account")) for o in (getattr(b, "acct_x", None) or {}).values()]
+        rows += [(o, getattr(o, "label", "POSEIDON")) for o in (getattr(b, "poseidon", None) or {}).values()]   # w1211 (OFF = none)
         for o, who in rows:
             if o is None or o is same or getattr(o, "open_t", None) is None:
                 continue

@@ -279,15 +279,59 @@ def main():
         check("e. the kill switch closes POSEIDON's open trade (NinjaTrader flat, the trade booked)",
               was_open and x.open_t is None and not pos and x.trades[-1]["status"] == "closed", (was_open, x.trades[-1], pos))
         x.adapter.release_lock()
+    # ---- e. LIT has priority: a LIT entry on the account closes POSEIDON first (multi_account calls yield_to_lit)
+    with tempfile.TemporaryDirectory() as td:
+        bot, fake, now, fac = rig(td)
+        bot.state["price"] = 21000.0
+        signal(td)
+        x = step(bot, fake, now, fac, wed(10, 30, 5))
+        was_open = x.open_t is not None
+        now[0] = wed(10, 50)
+        bot.state["price"] = 21010.0
+        ok1 = x.yield_to_lit(-1, "NQ", wed(10, 50), any_side=True)
+        fake.process()
+        ok2 = ok1 or x.yield_to_lit(-1, "NQ", wed(10, 50, 30), any_side=True)
+        pos = [v for v in fake.pos.values() if v[0]]
+        tr = x.trades[-1]
+        check("e. LIT has priority: yield_to_lit closes POSEIDON's position at market, True once flat, booked at the bot's price",
+              was_open and ok2 and not pos and tr["status"] == "closed" and tr.get("exit_est") and abs(tr["exit_px"] - 21010.0) < 1e-9,
+              (was_open, ok1, ok2, pos, tr))
+        check("e. yield_to_lit with nothing open -> True at once (LIT never waits on a flat POSEIDON)",
+              x.yield_to_lit(1, "NQ", wed(11, 0)) is True)
+        x.adapter.release_lock()
+    with tempfile.TemporaryDirectory() as td:
+        bot, fake, now, fac = rig(td)
+        bot.state["price"] = 21000.0
+        signal(td)
+        x = step(bot, fake, now, fac, wed(10, 30, 5))
+        same_side = x.yield_to_lit(1, "NQ", wed(10, 40))            # a LONG elsewhere while POSEIDON is LONG: no hedge
+        still = x.open_t is not None and [v for v in fake.pos.values() if v[0]]
+        pv = x.prov
+        check("e. another account entering the SAME side (any_side false) -> True, POSEIDON kept; prov gives its side",
+              same_side is True and still and list(pv.values()) == [{"dir": 1}], (same_side, still, pv))
+        x.adapter.release_lock()
     # ---- f. wiring
     ma = open(os.path.join(ROOT, "engine", "multi_account.py"), encoding="utf-8").read()
     check("f. multi_account.sharers adds POSEIDON on its account (one position, one shared book for LIT)",
           'getattr(getattr(self.router, "bot", None), "poseidon", None)' in ma)
     check("f. live.py: POSEIDON's adapter lock released on stop; its open trade closed by the kill / phone flatten",
           '(getattr(self, "poseidon", None) or {}).values()]:' in src and 'px_.adapter.kill(scope="account")' in src)
+    ab = open(os.path.join(ROOT, "engine", "account_b.py"), encoding="utf-8").read()
+    check("f. priority LIT > ATLAS > POSEIDON wired: live._hedge_clear asks POSEIDON, ATLAS's _c_yield closes it first, "
+          "multi_account.others_opposite sees it", 'self._rapid_atlases() + list((getattr(self, "poseidon", None) or {}).values())' in src
+          and 'px_.yield_to_lit(d, sym, now, px=px, any_side=same)' in ab
+          and 'rows += [(o, getattr(o, "label", "POSEIDON")) for o in (getattr(b, "poseidon", None) or {}).values()]' in ma)
     lane = open(os.path.join(ROOT, "engine", "of_lane.py"), encoding="utf-8").read()
     check("f. the signal comes from engine/of_lane.hd_step (its own process); the server never summarizes ticks",
           "PE.write_signal(" in lane and "summary_of" not in open(os.path.join(ROOT, "engine", "poseidon_eval.py")).read())
+    from engine import of_grad as G
+    with tempfile.TemporaryDirectory() as td:
+        os.makedirs(os.path.join(td, "data"))
+        json.dump({"closes": [{"day": "2026-12-14", "t": 1, "pnl": -150.0, "R": -1.0, "id": "H|x|HC", "rule": "HC"}]},
+                  open(os.path.join(td, "data", "of_lane_state.json"), "w"))
+        og = G.tiny(td)
+    check("f. the PC status block ck.og counts POSEIDON's practice trades apart (h = 1, lane A n = 0), still small",
+          og.get("h") == 1 and og.get("n") == 0 and len(json.dumps(og, separators=(",", ":"))) <= 160, og)
     with redirect_stdout(io.StringIO()):
         rc = PE.main(["--status"])
     check("f. CLI --status works and never needs the phrase", rc == 0)

@@ -276,6 +276,9 @@ def tiny(root: str = ROOT, now: float | None = None) -> dict | None:
         td = today_words(S, now)
         if td:
             out["td"] = td
+        hn = len(hd_sim(S))                       # w1211: POSEIDON's HC / DF practice trades (G10 counts the first 10)
+        if hn:
+            out["h"] = hn
         return {k: v for k, v in out.items() if v is not None}
     except Exception as e:  # noqa: BLE001
         return zero_block(e.__class__.__name__)

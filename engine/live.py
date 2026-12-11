@@ -3703,8 +3703,8 @@ class LiveBot:
         wait (this poll routes nothing; the entry deadline decides on later polls). An error while B holds a position fails
         closed (LIT's opposite entry is not routed); with B flat or off, LIT is never held back."""
         wait_r = False
-        for ar in self._rapid_atlases():               # ATLAS on each Rapid EOD holds the other side: closed first
-            try:                                        # (every Rapid is asked in the same poll; LIT waits for all of them)
+        for ar in self._rapid_atlases() + list((getattr(self, "poseidon", None) or {}).values()):   # + POSEIDON (w1211, OFF = none)
+            try:                                        # ATLAS on each Rapid EOD holds the other side: closed first (every one is asked in the same poll; LIT waits for all)
                 ok_r = ar.yield_to_lit(1 if int(ent.get("dir") or 1) == 1 else -1, sym, now, px=ent.get("entry")) is not False
             except Exception as e:
                 self._note_error(f"Rapid EOD ATLAS hedge close failed: {e.__class__.__name__}: {e}")
