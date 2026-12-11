@@ -1,7 +1,8 @@
 /* Trading "Two bots, two words" (day-trading2w 2026-12-10, the owner's pick: "I like two bots two words").
  * One word per bot from the PC's live report, Wait -> Watch -> Ready -> In -> Done, one plain sentence why, and the account's $ line.
  * Reads only the live model from ren-live.js (m.pc, m.cards = board.lit / board.atlas of the live report: waiting, trades_today, window,
- * position, on / armed; m.lit, m.atlas, m.accounts, m.at, m.nq) and Home's shared rules (home8.js) for today's $ and the armed count.
+ * position, on / armed; m.lit, m.atlas, m.accounts, m.yday, m.nq) and Home's shared rules (home8.js) for today's $ and the armed count.
+ * Yesterday's $ = the PC's own "yd" (night-ydtruth: NinjaTrader's balance change per account, the morning brief's total), never a sum of trade lists.
  * Conservative by construction:
  *   In     only with an open position in the report (the bot's card, or the PC's own position flag for LIT).
  *   Done   it took its trades for the day and is flat, the bot says "Done for today", or its entry window is over (LIT: 15:30 ET).
@@ -9,7 +10,7 @@
  *   Watch  the bot's line starts "Swept ..." (a level taken, no trap yet).
  *   Wait   everything else: no sweep yet, outside its hours, market closed, switched off, no report, a report over 30 min old, the PC down
  *          (then the sentence says so, with the age; nothing is invented).
- * wordOf / stepOfText / levelsOf / moneyOf / footerOf / othersOf are pure (tests/test_ren_trading.py runs them in node); start() writes
+ * wordOf / stepOfText / levelsOf / moneyOf / ydayOf / footerOf / othersOf are pure (tests/test_ren_trading.py runs them in node); start() writes
  * text only (textContent, never HTML from data). */
 import { etParts, usd0, usdC, todayOf, pill } from './home8.js?v=1';
 
@@ -137,23 +138,31 @@ export function moneyOf(key, m) {
   return [{ v: usd0(a ? a.profit : null), k: 'profit' }, go != null && go <= 0 ? { v: 'Payout', k: 'ready' } : { v: usd0(go), k: 'to payout' }, { v: usd0(a ? a.room : null), k: 'room' }];
 }
 
-/** the previous weekday (ET) and its label: 'Yesterday', or the day's name when the market was shut in between (Monday -> 'Friday') */
+/** today's CME trading date by the 18:00 ET roll (the PC's morning_brief.trading_date): Tue 8 PM = Wed; Sat / Sun before 6 PM = that day */
+export function tradingDate(nowS) { const e = etParts(num(nowS) || Date.now() / 1000); return e.min >= REOPEN ? addDays(e.ymd, 1) : e.ymd; }
+const dayLabel = (d, today) => (d === addDays(today, -1) ? 'Yesterday' : WD[wdOf(d)]);
+/** the session before today's (the weekday before tradingDate) and its label: 'Yesterday', else the day's name (Monday -> 'Friday';
+ *  after the 6 PM roll the day that just closed: Tue 8 PM -> 'Tuesday'). A CME holiday is not known here: the PC's own day decides (ydayOf) */
 export function prevDay(nowS) {
-  const e = etParts(num(nowS) || Date.now() / 1000);
-  let d = addDays(e.ymd, -1); while ([0, 6].includes(wdOf(d))) d = addDays(d, -1);
-  return { ymd: d, label: d === addDays(e.ymd, -1) ? 'Yesterday' : WD[wdOf(d)] };
+  const now = num(nowS) || Date.now() / 1000;
+  let d = addDays(tradingDate(now), -1); while ([0, 6].includes(wdOf(d))) d = addDays(d, -1);
+  return { ymd: d, label: dayLabel(d, etParts(now).ymd) };
 }
-/** $ closed on that ET day over every real account (the PC's "at" block); null when the report has no "at" block */
-export function dayOf(m, ymd) {
-  if (!m || !Array.isArray(m.at)) return null;
-  let s = 0;
-  for (const a of m.at) for (const r of (a && Array.isArray(a.tr) ? a.tr : [])) if (num(r[1]) && num(r[8]) != null && etParts(r[1]).ymd === ymd) s += r[8];
-  return Math.round(s * 100) / 100;
+/** YESTERDAY (night-ydtruth): the PC's "yd" (m.yday: the morning brief's total = NinjaTrader's balance change per account), never a sum of trade
+ *  lists (they undercount: Dec 9 -$672 vs -$1,094). Shown only for the right day: the session before today's, or the PC's day worked out on
+ *  today's trading date (a CME holiday in between: Mon after Christmas -> Thursday). 'b' = every account by its balance; 'm' = some from their
+ *  trade list ('≈'); 't' (no NinjaTrader day: the trade lists only), missing or another day = '—'.  -> { ymd, label, text, src } */
+export function ydayOf(m, nowS) {
+  const now = num(nowS) || Date.now() / 1000, p = prevDay(now), T = tradingDate(now), y = m && m.yday;
+  const day = y && /^\d{4}-\d{2}-\d{2}$/.test(String(y.day)) ? y.day : '';
+  const right = day && (day === p.ymd || (y.from === T && day < T && day >= addDays(T, -7)));
+  if (!right || num(y.usd) == null || !(y.src === 'b' || y.src === 'm')) return { ymd: p.ymd, label: p.label, text: '—', src: right ? String(y.src || '') : '' };
+  return { ymd: day, label: dayLabel(day, etParts(now).ymd), text: (y.src === 'm' ? '≈' : '') + usd0(y.usd, true), src: y.src };
 }
-/** the footer row: TODAY (Home's rule: NinjaTrader's realized + open, else the bot's record), YESTERDAY, BOTS (the armed count) */
+/** the footer row: TODAY (Home's rule: NinjaTrader's realized + open, else the bot's record), YESTERDAY (ydayOf), BOTS (the armed count) */
 export function footerOf(m, nowS) {
-  const p = prevDay(nowS), y = dayOf(m, p.ymd), b = m ? pill(m) : { text: '—', lvl: 'wait' };
-  return { today: m ? usdC(todayOf(m), true) : '—', yLabel: p.label, yday: y == null ? '—' : usdC(y, true), bots: b.text, lvl: b.lvl };
+  const y = ydayOf(m, nowS), b = m ? pill(m) : { text: '—', lvl: 'wait' };
+  return { today: m ? usdC(todayOf(m), true) : '—', yLabel: y.label, yday: y.text, bots: b.text, lvl: b.lvl };
 }
 /** the other accounts (Zlarior 25K #2, the Rapids ...) as small rows: name + '$X to pass · +$Y since start' */
 export function othersOf(m, bot) {

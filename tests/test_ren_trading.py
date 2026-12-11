@@ -1,5 +1,5 @@
 """Trading "Two bots, two words" (day-trading2w 2026-12-10, the owner's pick: "I like two bots two words"): renaissance/trading.html +
-twowords.js + twowords.css, the bots' live cards in ren-live.js (model.cards, model.at).
+twowords.js + twowords.css, the bots' live cards in ren-live.js (model.cards, model.yday).
 
     python -X utf8 -m tests.test_ren_trading            (about 1 min; no network: every request off the local port is aborted or mocked)
 
@@ -12,6 +12,9 @@ b. node (twowords.js on ren-live.js's model, the PC post laid over home.json by 
    In only with a position, Done after its trade or after 15:30 / its window, Ready only with the sweep AND the trap, Watch on a sweep;
    the levels in plain words; every sentence <= 80 characters with no jargon; the $ lines (LIT to pass + room, ATLAS from $0: profit, to the
    $1,350 first payout, room; missing = "—", never a made-up number); today / yesterday (Monday -> "Friday") / bots armed; other accounts.
+   night-ydtruth: YESTERDAY = the PC's "yd" (the morning brief's total: NinjaTrader's balance change per account), never a sum of the "at"
+   trade lists (they undercount); missing, another day or "trade list only" = "—"; some accounts from their list = "≈"; Monday -> Friday,
+   after Christmas -> Thursday (the PC's own day, worked out today), after the 6 PM roll -> the day that just closed.
 c. browser on a FIXTURE PC report (made-up numbers, the page clock fixed at Thu 11:35 ET): 390 x 844 and 375 x 667: 0 page errors, no sideways
    scroll, only local requests, 44 px taps, no text under 12 px, the words + $ + footer of the fixture, the first screen (both bots, the
    footer, "Show me everything") above the tab bar at 390 x 844; a 45-minute-old report says so (Wait); a down bot says so (Wait).
@@ -69,13 +72,14 @@ def static():
     hosts = sorted(set(u for t in (js, css) for u in re.findall(r"https?://[^\s\"'`)<>]+", t)))
     check("a. twowords.js / css: text only (no innerHTML), no outside host, no hidden bot named, the pure parts exported",
           "innerHTML" not in js and not hosts and "blitz" not in (js + css + h).lower()
-          and all(f"export function {f}(" in js for f in ("wordOf", "stepOfText", "levelsOf", "moneyOf", "footerOf", "othersOf", "prevDay", "dayOf")), hosts)
+          and all(f"export function {f}(" in js for f in ("wordOf", "stepOfText", "levelsOf", "moneyOf", "footerOf", "othersOf", "prevDay", "ydayOf", "tradingDate"))
+          and "export function dayOf(" not in js and not re.search(r"\bm\.at\b", js), hosts)
     sizes = [int(x) for x in re.findall(r"font-size:\s*(\d+)px", css)]
     check("a. twowords.css: the gray look (#1a1b1e top, #0f1012 bottom, #2a2d31 lines), gold #f1c14b accents (the step, the Trading tab), no text under 12 px, no brown / olive",
           all(c in css for c in ("#1a1b1e", "#0f1012", "#2a2d31", "#f1c14b")) and min(sizes) >= 12 and not re.search(r"#(8b5a2b|a0522d|6b8e23|808000|556b2f)", css, re.I), min(sizes))
     rl = read("ren-live.js")
-    check("a. ren-live.js: the bots' live cards (model.cards from the live report first) and the accounts' newest trades (model.at)",
-          "out.cards = { lit: cardOf('lit'), atlas: cardOf('atlas') }" in rl and "out.at = " in rl and "isObj(lb[k]) ? lb[k] : lite ? {} : obj(hb[k])" in rl)
+    check("a. ren-live.js: the bots' live cards (model.cards from the live report first), the accounts' newest trades (model.at) and yesterday's $ (model.yday)",
+          "out.cards = { lit: cardOf('lit'), atlas: cardOf('atlas') }" in rl and "out.at = " in rl and "out.yday = " in rl and "isObj(lb[k]) ? lb[k] : lite ? {} : obj(hb[k])" in rl)
 
 
 # ------------------------------------------------------------------------------------------------ fixtures (made up, clearly not real)
@@ -97,7 +101,8 @@ def fixture_lite(t=NOW - 120, **x):
                       "atlas": {"id": "atlas", "name": "ATLAS", "source": "PC bot (account B)", "badge": "LIVE", "balance": 635, "start_balance": 0, "floor": -117,
                                 "room": 752, "mll": 1000, "profit": 635, "today_pnl": 0, "status": "funded", "trades_today": 0, "max_day": 2,
                                 "waiting": ATLAS_WAIT, "window": {"open": True, "text": "entry window open until 12:00 ET"}}},
-            "at": {"t": t, "a": [{"id": "mffu50k_eval", "tr": [[YDAY - 2100, YDAY, -1, 2, 26700, 26725, 26600, "STOP", -1094.0, -1.0]]},
+            "yd": {"d": "2026-12-09", "f": "2026-12-10", "u": -1094, "n": 5, "s": "b"},   # night-ydtruth: the balances (made-up shape of the 12-09 day)
+            "at": {"t": t, "a": [{"id": "mffu50k_eval", "tr": [[YDAY - 2100, YDAY, -1, 2, 26700, 26725, 26600, "STOP", -551.59, -1.0]]},
                                  {"id": "atlas", "tr": [[YDAY - 86400 * 2, YDAY - 86400 * 2 + 600, 1, 1, 26500, 26490, 26520, "TARGET", 80.0, 2.0]]}]},
             "mf": {"t": t, "a": [{"id": "b25k_2", "nm": "Zlarior 25K #2", "eq": [100, 444]}, {"id": "rapid", "nm": "Rapid EOD 25K", "eq": [50, 111]}]}}
     for k, v in x.items():
@@ -170,9 +175,35 @@ o.homeOnly = [T.wordOf('lit', mHome, now).word, T.wordOf('atlas', mHome, now).wo
 /* the $ lines with no numbers / at target / payout ready */
 o.money = { none: [T.moneyOf('lit', null), T.moneyOf('atlas', null)], target: T.moneyOf('lit', { lit: { toGo: 0, room: 900 } }), ready: T.moneyOf('atlas', { atlas: { profit: 1400, toGo: 0, room: 1000 } }),
   neg: T.moneyOf('atlas', { atlas: { profit: -120, toGo: 1470, room: 380 } }) };
-/* yesterday: Monday reads Friday; no "at" block = '—'; no trade that day = $0.00 */
-o.prev = { mon: T.prevDay(ET(2026, 12, 14, 10, 0)), sat: T.prevDay(ET(2026, 12, 12, 10, 0)), thu: T.prevDay(now) };
-o.yday = { none: T.footerOf(R.model({ lite: { ...LITE, at: undefined }, home: {} }, now), now).yday, zero: T.dayOf({ at: [{ id: 'x', tr: [] }] }, '2026-12-09') };
+/* yesterday: Monday reads Friday, Saturday reads Friday as 'Yesterday', after the 6 PM roll the day that just closed */
+o.prev = { mon: T.prevDay(ET(2026, 12, 14, 10, 0)), sat: T.prevDay(ET(2026, 12, 12, 10, 0)), thu: T.prevDay(now), tue8pm: T.prevDay(ET(2026, 12, 15, 20, 0)),
+  fri8pm: T.prevDay(ET(2026, 12, 11, 20, 0)), sun7pm: T.prevDay(ET(2026, 12, 13, 19, 0)), sun1pm: T.prevDay(ET(2026, 12, 13, 13, 0)) };
+o.td = [T.tradingDate(ET(2026, 12, 15, 17, 59)), T.tradingDate(ET(2026, 12, 15, 18, 0)), T.tradingDate(ET(2026, 12, 12, 10, 0))];
+/* night-ydtruth: YESTERDAY = the PC's "yd" (a tiny block in the PC report's core: every post), shown only for the right day */
+const yd = (d, f, u, s, n) => ({ d, f, u, n: n == null ? 5 : n, s: s || 'b' });
+const Y = (y, at) => { const t = at || now; const r = T.ydayOf(R.model({ lite: { ...LITE, yd: y }, home: {} }, t), t); return [r.label, r.text]; };
+o.yd = {
+  present: Y(LITE.yd),
+  missing: T.footerOf(R.model({ lite: { ...LITE, yd: undefined }, home: {} }, now), now).yday,      // the "at" lists still carry a Wednesday trade: never summed
+  oldPc: T.footerOf(R.model({ lite: (() => { const L = JSON.parse(liteS); delete L.yd; return L; })(), home: {} }, now), now),
+  wrongDay: Y(yd('2026-12-08', '2026-12-09', -300)),                 // Tuesday's figure (the PC off since Wednesday 17:00) on Thursday
+  futureDay: Y(yd('2026-12-10', '2026-12-11', 120)),                // a PC clock ahead: never today's session as yesterday
+  mixed: Y(yd('2026-12-09', '2026-12-10', -1094, 'm', 6)),
+  tradeOnly: Y(yd('2026-12-09', '2026-12-10', -672, 't', 2)),
+  badSrc: Y(yd('2026-12-09', '2026-12-10', -1094, 'x')),
+  noUsd: Y({ d: '2026-12-09', f: '2026-12-10', n: 5, s: 'b' }),
+  mon: Y(yd('2026-12-11', '2026-12-14', 335), ET(2026, 12, 14, 10, 0)),
+  monFriPost: Y(yd('2026-12-11', '2026-12-12', 335), ET(2026, 12, 14, 10, 0)),   // posted Friday 8 PM (the PC quiet all weekend): still Friday's day
+  monStale: Y(yd('2026-12-10', '2026-12-11', -50), ET(2026, 12, 14, 10, 0)),     // posted Friday before the roll: Thursday's day
+  sat: Y(yd('2026-12-11', '2026-12-12', 335), ET(2026, 12, 12, 10, 0)),
+  xmas: Y(yd('2026-12-24', '2026-12-28', 120), ET(2026, 12, 28, 10, 0)),          // Fri 12-25 closed: the PC's day (Thursday), worked out today
+  xmasNextDay: Y(yd('2026-12-24', '2026-12-28', 120), ET(2026, 12, 29, 10, 0)),   // the same post read Tuesday (the PC off since): '—'
+  xmasNoFrom: Y({ d: '2026-12-24', u: 120, n: 5, s: 'b' }, ET(2026, 12, 28, 10, 0)),
+  tue8pm: Y(yd('2026-12-15', '2026-12-16', -240), ET(2026, 12, 15, 20, 0)),       // after the roll: the day that just closed
+  tue8pmOld: Y(yd('2026-12-14', '2026-12-15', 90), ET(2026, 12, 15, 20, 0)),      // the post from before the roll (Monday's): '—' until the next
+  zero: Y(yd('2026-12-09', '2026-12-10', 0)),
+  noModel: T.footerOf(null, now).yday,
+};
 o.levels = ['Swept NY 09:30-10 high, London 03-04 low: waiting for a run of candles', 'Swept PWL, NDOG by 0.8 ATR', 'Swept Premarket high, NY 1st hour low by 0.6', 'Swept weird_thing by 1.0 ATR']
   .map((t) => T.levelsOf(t));
 /* every sentence any rule can say: short, plain */
@@ -206,7 +237,7 @@ def node_part():
     check("b. $ lines: Zlarior $1,435 to pass · $1,486 room; ATLAS from $0 (MFFU's way): $635 profit · $715 to payout ($1,350 first payout) · $752 room",
           e["litMoney"] == [{"v": "$1,435", "k": "to pass"}, {"v": "$1,486", "k": "room"}]
           and e["atlasMoney"] == [{"v": "$635", "k": "profit"}, {"v": "$715", "k": "to payout"}, {"v": "$752", "k": "room"}] and "25,635" not in json.dumps(e), (e["litMoney"], e["atlasMoney"]))
-    check("b. footer: today $0.00 (NinjaTrader's realized + open), yesterday −$1,094 (the PC's 'at' trades closed Wednesday), bots '5 armed'; top: NQ 26,682 · 11:35 AM ET",
+    check("b. footer: today $0.00 (NinjaTrader's realized + open), yesterday −$1,094 (the PC's 'yd': balances, never the −$551.59 'at' list), bots '5 armed'; top: NQ 26,682 · 11:35 AM ET",
           e["foot"] == {"today": "$0.00", "yLabel": "Yesterday", "yday": "−$1,094", "bots": "5 armed", "lvl": "ok"} and e["top"] == {"px": "NQ 26,682", "clock": "11:35 AM ET"}
           and e["age"] == "PC report 2 min ago", (e["foot"], e["top"], e["age"]))
     check("b. other accounts: Zlarior 25K #2 (named by names.js) and the Rapid EOD 25K, $ to pass + since start",
@@ -241,9 +272,27 @@ def node_part():
     check("b. $ with no numbers = '—' (never a made-up number); LIT at target = 'Target reached'; ATLAS $1,400 = 'Payout ready'; a loss shows −$120",
           m["none"] == [[{"v": "—", "k": "to pass"}, {"v": "—", "k": "room"}], [{"v": "—", "k": "profit"}, {"v": "—", "k": "to payout"}, {"v": "—", "k": "room"}]]
           and m["target"][0] == {"v": "Target", "k": "reached"} and m["ready"][1] == {"v": "Payout", "k": "ready"} and m["neg"][0] == {"v": "−$120", "k": "profit"}, m)
-    check("b. yesterday: Monday reads 'Friday', Saturday reads 'Yesterday' (Friday); no 'at' block = '—'; a day with no trade = $0",
-          o["prev"]["mon"] == {"ymd": "2026-12-11", "label": "Friday"} and o["prev"]["sat"] == {"ymd": "2026-12-11", "label": "Yesterday"} and o["prev"]["thu"]["ymd"] == "2026-12-09"
-          and o["yday"] == {"none": "—", "zero": 0}, (o["prev"], o["yday"]))
+    p = o["prev"]
+    check("b. the day before: Monday reads 'Friday', Saturday reads 'Yesterday' (Friday), Thursday Wednesday; after the 6 PM roll the day that just "
+          "closed (Tue 8 PM 'Tuesday', Fri 8 PM 'Friday', Sun 7 PM 'Friday'); trading date by the roll (17:59 Tue, 18:00 Wed, Sat = Sat)",
+          p["mon"] == {"ymd": "2026-12-11", "label": "Friday"} and p["sat"] == {"ymd": "2026-12-11", "label": "Yesterday"} and p["thu"] == {"ymd": "2026-12-09", "label": "Yesterday"}
+          and p["tue8pm"] == {"ymd": "2026-12-15", "label": "Tuesday"} and p["fri8pm"] == {"ymd": "2026-12-11", "label": "Friday"}
+          and p["sun7pm"] == {"ymd": "2026-12-11", "label": "Friday"} and p["sun1pm"] == {"ymd": "2026-12-11", "label": "Friday"}
+          and o["td"] == ["2026-12-15", "2026-12-16", "2026-12-12"], (p, o["td"]))
+    y = o["yd"]
+    check("b. night-ydtruth: yesterday = the PC's 'yd' (−$1,094 by the balances); missing (an old PC) = '—' though the 'at' lists hold a Wednesday "
+          "trade (never summed: the undercount); no model = '—'", y["present"] == ["Yesterday", "−$1,094"] and y["missing"] == "—"
+          and y["oldPc"]["yday"] == "—" and y["oldPc"]["yLabel"] == "Yesterday" and y["noModel"] == "—", y)
+    check("b. ... for the wrong day = '—' (Tuesday's figure on Thursday, a PC clock ahead, Monday reading Thursday's figure posted Friday before the roll)",
+          y["wrongDay"] == ["Yesterday", "—"] and y["futureDay"] == ["Yesterday", "—"] and y["monStale"] == ["Friday", "—"], y)
+    check("b. ... 'trade list only' (no NinjaTrader day) = '—'; some accounts from their list = '≈−$1,094'; an unknown source / no $ = '—'; $0 day = '$0'",
+          y["tradeOnly"] == ["Yesterday", "—"] and y["mixed"] == ["Yesterday", "≈−$1,094"] and y["badSrc"] == ["Yesterday", "—"]
+          and y["noUsd"] == ["Yesterday", "—"] and y["zero"] == ["Yesterday", "$0"], y)
+    check("b. ... Monday -> 'Friday' +$335 (also from a Friday-evening post, the PC quiet all weekend); Saturday -> 'Yesterday'; after Christmas "
+          "Monday -> 'Thursday' (the PC's own day, worked out today; read Tuesday or with no 'f' = '—'); Tue 8 PM -> 'Tuesday' (the post from "
+          "before the roll = '—')", y["mon"] == ["Friday", "+$335"] and y["monFriPost"] == ["Friday", "+$335"] and y["sat"] == ["Yesterday", "+$335"]
+          and y["xmas"] == ["Thursday", "+$120"] and y["xmasNextDay"] == ["Yesterday", "—"] and y["xmasNoFrom"] == ["Friday", "—"]
+          and y["tue8pm"] == ["Tuesday", "−$240"] and y["tue8pmOld"] == ["Tuesday", "—"], y)
     check("b. levels in plain words (times as AM / PM, PWL = last week's low, the gap, the first hour); an unknown level is left out ('a key level')",
           o["levels"] == ["the 9:30-10 AM high and the 3-4 AM low", "last week's low and the daily opening gap", "the premarket high and the first-hour low", ""], o["levels"])
     bad = [x for x in o["lines"] if len(x) > 80 or JARGON.search(x)]
