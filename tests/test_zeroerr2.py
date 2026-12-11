@@ -319,6 +319,40 @@ def test_sleep(tmp):
             w6.g.step()
             w6.t[0] += 60
         check("s6. checks 60 s apart are not a sleep (no nap file written)", not os.path.exists(w6.g.state_path))
+        # 7. rt: a nap while the owner was told "NOT restarted" (trade open) keeps the hang open: the "answers again" line still comes
+        w7 = World(tmp, et(2026, 12, 10, 20, 0), flat="LIT trade open")
+        w7.g.state_path = os.path.join(tmp, "hg_sleep7.json")
+        w7.run(300)
+        w7.up = False
+        w7.run(300)
+        w7.t[0] += 20 * 60
+        w7.g.step()
+        w7.up = True
+        w7.t[0] += HG.CHECK_S
+        w7.g.step()
+        check("s7. trade open, NOT restarted, then a sleep, then it answers -> 'answers again' still sent, never killed",
+              [x[0] for x in w7.sent] == ["PC server hung: NOT restarted", "PC server answers again"] and not w7.kills, w7.sent)
+        # 8. rt: an unreadable state file is never overwritten by a nap (it holds the kill history the restart-loop guard reads)
+        sp8 = os.path.join(tmp, "hg_sleep8.json")
+        open(sp8, "w").write("{not json")
+        w8 = World(tmp, et(2026, 12, 10, 20, 0))
+        w8.g.state_path = sp8
+        w8.g.step()
+        w8.t[0] += 20 * 60
+        w8.g.step()
+        check("s8. a damaged state file is left as it is by a nap", open(sp8).read() == "{not json")
+        # 9. rt: a trade opened while the PC slept inside the check -> the kill re-reads flat and does not kill
+        w9 = World(tmp, et(2026, 12, 10, 20, 0))
+        w9.g.state_path = os.path.join(tmp, "hg_sleep9.json")
+        w9.run(1800)
+        w9.up = False
+        calls = []
+        def flat9():
+            calls.append(1)
+            return None if len(calls) == 1 else "LIT trade open"
+        w9.g.flat_fn = flat9
+        w9.run(HG.HANG_S + 2 * HG.CHECK_S)
+        check("s9. flat re-read right before the kill: a trade open by then -> not killed", not w9.kills and len(calls) >= 2, (w9.kills, calls))
     finally:
         BE.emit = keep
 

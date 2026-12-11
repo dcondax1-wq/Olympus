@@ -238,10 +238,13 @@ class Guard:
         ~1-min check). Recorded in data/hang_guard.json "naps" (last 20) for Claude; never a kill, never an alarm."""
         try:
             d = json.load(open(self.state_path, encoding="utf-8")) or {}
-        except Exception:  # noqa: BLE001
+        except FileNotFoundError:
             d = {}
+        except Exception:  # noqa: BLE001 - rt 12-11: a locked / damaged file is never overwritten (it holds the kill history)
+            self.log(f"PC asleep {_hm(t0)}-{_hm(t1)} ET (nap not saved: state file unreadable)")
+            return
         if not isinstance(d, dict):
-            d = {}
+            return
         d["naps"] = (list(d.get("naps") or []) + [{"from": int(t0), "to": int(t1), "min": round((t1 - t0) / 60.0, 1)}])[-20:]
         _save(self.state_path, d)
         self.log(f"PC asleep {_hm(t0)}-{_hm(t1)} ET: hang timer reset")
@@ -253,15 +256,14 @@ class Guard:
         prev, self.last_step = self.last_step, now
         if prev is not None and now - prev > SLEEP_GAP_S:   # 12-11: the PC slept: the time asleep is not "no answer"
             self._nap(prev, now)
-            self.down_since = None
+            if self.down_since is not None:
+                self.down_since = now                       # the server gets a full HANG_S after the wake (kept set, so a
+                #                                             "NOT restarted" still gets its "answers again")
         if not self.alive_fn():
             self.done = True
             return "gone"
         if self.ping_fn():
-            if self.down_since and self.told_open:
-                self.notify("PC server answers again", f"The bot server came back by itself at {_hm(now)} ET (it did not answer for "
-                            f"{int((now - self.down_since) // 60)} min). Nothing to do.", f"hang:back:{int(self.down_since)}")
-            self.down_since, self.told_open = None, False
+            self._back(now)
             return "ok"
         if now - self.started < START_GRACE_S:
             return "waiting"
@@ -301,14 +303,19 @@ class Guard:
                             "STOP_BOT.bat, then START_BOT.bat, and send Claude logs/hang_stacks.txt." + said,
                             f"hang:loop:{int(self.down_since)}")
             return "open"
-        t_kill = self.clock()
+        if self.ping_fn():                         # 12-11: one last ask right before the kill (a server back after a wake lives)
+            self._back(self.clock())
+            return "ok"
+        t_kill = self.clock()                      # rt 12-11: read AFTER that ping (a sleep during it counts too)
         if t_kill - now > SLEEP_GAP_S:             # 12-11: the PC slept inside this check (12-10 20:39 -> 20:59 ET): start over
             self._nap(now, t_kill)
-            self.down_since, self.last_step = None, t_kill
+            self.down_since, self.last_step = t_kill, t_kill
             return "waiting"
-        if self.ping_fn():                         # 12-11: one last ask right before the kill (a server back after a wake lives)
-            self.down_since = None
-            return "ok"
+        try:                                       # rt 12-11: flat again right before the kill (never on a stale answer)
+            if self.flat_fn():
+                return "waiting"                   # the next check takes the trade-open road (its one line)
+        except Exception:  # noqa: BLE001
+            return "waiting"
         self._keep(stack)
         ok = self.kill_fn()
         rec = {"t": int(now), "pid": self.pid, "since": int(self.down_since), "min": round(mins, 1), "where": where, "killed": ok}
@@ -332,6 +339,13 @@ class Guard:
                     + said, f"hang:restart:{int(self.down_since)}")
         self.done = True
         return "restarted" if ok else "failed"
+
+    def _back(self, now) -> None:
+        """The server answers: one "answers again" line if the owner was told it was NOT restarted, then the hang state clears."""
+        if self.down_since and self.told_open:
+            self.notify("PC server answers again", f"The bot server came back by itself at {_hm(now)} ET (it did not answer for "
+                        f"{int((now - self.down_since) // 60)} min). Nothing to do.", f"hang:back:{int(self.down_since)}")
+        self.down_since, self.told_open = None, False
 
     def _keep(self, where):
         try:
