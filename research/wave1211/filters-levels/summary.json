@@ -1,0 +1,11 @@
+{
+ "lane": "filters-levels",
+ "verdict": "REJECT",
+ "headline": "0 of 23 level filters pass. Closest LIT V06 (skip when the prior-day value-area edge is within 1R ahead): +$1,745 Jan-Jun, +$4,299 Jul-Oct, but the Jul-Oct gain is ONE replacement trade (+$4,304); as a pure skip Jul-Oct is -$5. ATLAS V09 (don't fade an accepted break) is the only significant one (Holm p 0.014, +$21k 2021-25) but loses $1,269 in Jan-Jun, so not picked.",
+ "usd_month": 0,
+ "trades_week": 1.88,
+ "pf": 3.48,
+ "oos_ok": false,
+ "proposal": "none live; LIT V06 = a lead to re-test on 1m 2027 forward data / pre-registered 5m 2021-25 replication",
+ "needs_owner": false
+}
