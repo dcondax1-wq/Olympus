@@ -1,0 +1,32 @@
+{
+  "name": "Olympus",
+  "short_name": "Olympus",
+  "description": "OLYMPUS: Home, Trading, Planner, Agency and every app in one full-screen home screen app.",
+  "id": "home.html",
+  "start_url": "home.html",
+  "scope": "../",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "../jarvis/icon-192.png?v=j6",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../jarvis/icon-512.png?v=j6",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../jarvis/icon-maskable-512.png?v=j6",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

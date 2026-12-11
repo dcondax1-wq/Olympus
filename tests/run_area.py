@@ -125,6 +125,7 @@ AREAS["olympus"].append("olympus_org") # day-olyorg 2026-12-07: 8 groups, hub/ma
 AREAS["olympus"].append("ascend_home") # day-ascend-home 2026-12-09: Obsidian 2.0 Home, money center + Project Freedom, Activity Center (renaissance/)
 AREAS["olympus"].append("ascend_planner")  # day-ascend-planner 2026-12-09: PROJECT MOMENTUM planner (renaissance/planner.html + plan*.js, one task store)
 AREAS["olympus"].append("ren_intro")     # night-d-intro 2026-12-10: the opener film (<= 2.2 s, once per launch) + the RIGHT NOW money line + Ops pill (renaissance/pulse.*)
+AREAS["olympus"].append("dash_entry")    # day-w1211-dash-entry 2026-12-11: every way in lands on Home (renaissance/home.html) + iPhone full screen (manifest, hint)
 AREAS["money"].append("ascend_home")   # the same suite: the money buckets never mixed, Freedom from real income only
 AREAS["olympus"].append("ascend_bots") # day-ascend-bots 2026-12-09: PROJECT ASCEND 3.7 Bots HQ + 3.8 MFFU center (renaissance/bots.html, mffu.html, hqcore.js)
 AREAS["trading"].append("ascend_bots") # the same suite: live trades only, no slot id in trading/trades.json (tools/live_trades + trading_export)

@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>/* HOME FIRST (2026-11-22, owner: "when I open Olympus it goes to More... I want 6 main dashboards"): the Olympus icon on the phone keeps the
-   address it was saved with (this page), so a fresh launch of the installed app goes to Home (gate/: the 6 dashboards) once per launch.
-   Not in a browser tab, not when Home already opened this session (its Jarvis tile), not with a #app link or ?stay=1, never in a frame. */
+<script>/* HOME FIRST (2026-11-22, owner: "when I open Olympus it goes to More... I want 6 main dashboards"; 2026-12-10: "when I open it, it should open on
+   the home page"): the site address (this page) and the installed icon's saved address both land on the new Olympus Home, renaissance/home.html, once per
+   launch. Not when Home already opened this launch ('olympus.home.v1', set by every renaissance page: its "Full JARVIS" link opens Jarvis), not with a
+   #app link or ?stay=1, never in a frame, and an automated browser in a normal tab (Jarvis's own tests) keeps Jarvis. */
 (function () { try {
   var sa = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-  if (!sa || window.top !== window || location.hash || /[?&]stay=1/.test(location.search)) return;
+  if (window.top !== window || location.hash || /[?&]stay=1/.test(location.search) || (!sa && navigator.webdriver)) return;
   if (sessionStorage.getItem('olympus.home.v1')) return;
-  sessionStorage.setItem('olympus.home.v1', '1'); location.replace('../renaissance/index.html');   // RENAISSANCE 2026-12-08: the new Olympus is the app
+  sessionStorage.setItem('olympus.home.v1', '1'); location.replace('../renaissance/home.html');   // RENAISSANCE 2026-12-08: the new Olympus is the app
 } catch (e) { /* stay on Jarvis */ } })();</script>
 <title>Jarvis</title>
 <meta name="description" content="J.A.R.V.I.S.: your assistant and the home screen for all your projects. Switch between Jarvis and Zenith in one tap, plus the Planner, Kalshi and the rest.">
@@ -19,7 +20,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olympus">
-<link rel="manifest" href="manifest.webmanifest?v=j9">
+<link rel="manifest" href="manifest.webmanifest?v=j10">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=j6">
 <link rel="icon" href="icon-192.png?v=j6">
 <!-- dark from the first paint, even before (or without) the stylesheet: never a white screen -->

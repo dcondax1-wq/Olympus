@@ -1,9 +1,9 @@
 {
-  "name": "Zenith",
-  "short_name": "Zenith",
-  "description": "NQ futures paper bot on the LIT strategy: cloud paper bot, MFFU eval tracker, USD news and blackouts, trades, replays, backtest results and the research lab (the previous strategy in the Archive). Works with the PC off.",
+  "name": "Olympus",
+  "short_name": "Olympus",
+  "description": "OLYMPUS: Home, Trading, Planner, Agency and every app in one full-screen home screen app (the NQ paper bot, MFFU evals, research).",
   "id": "./",
-  "start_url": "./#/today",
+  "start_url": "./renaissance/home.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
@@ -27,32 +27,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "Today",
-      "url": "./#/today"
-    },
-    {
-      "name": "Activity",
-      "url": "./#/activity"
-    },
-    {
-      "name": "News",
-      "url": "./#/news"
-    },
-    {
-      "name": "Trades",
-      "url": "./#/trades"
-    },
-    {
-      "name": "Lab",
-      "url": "./#/lab"
-    },
-    {
-      "name": "Strategy",
-      "url": "./#/strategy"
     }
   ]
 }

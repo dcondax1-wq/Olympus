@@ -1,0 +1,36 @@
+/* FULL SCREEN (day-w1211-dash-entry 2026-12-11, owner: "get that full screen mode in, I see the dcondax github one, I don't want to see that").
+   iPhone Safari only goes full screen from a Home Screen icon (manifest.webmanifest + apple-mobile-web-app-capable on every page).
+   1) marks Home as opened this launch (sessionStorage 'olympus.home.v1'), so ../jarvis/ never bounces back to Home;
+   2) on an iPhone/iPad in Safari's browser (not standalone): one small dismissable hint, "Full screen: tap Share, then Add to Home Screen".
+      Dismissed = localStorage 'olympus.a2hs.off' (try/catch: private mode just shows it again next time). */
+(function () {
+  try { sessionStorage.setItem('olympus.home.v1', '1'); } catch (e) { /* private mode */ }
+  try {
+    var n = navigator, ua = n.userAgent || '';
+    var ios = /iPhone|iPod|iPad/.test(ua) || (n.platform === 'MacIntel' && n.maxTouchPoints > 1);
+    var sa = n.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    if (!ios || sa || window.top !== window || /[?&]stay=1/.test(location.search)) return;
+    try { if (localStorage.getItem('olympus.a2hs.off')) return; } catch (e) { /* no storage: show it */ }
+    var show = function () {
+      if (document.getElementById('a2hs')) return;
+      var st = document.createElement('style');
+      st.textContent = '#a2hs{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:70;max-width:460px;margin:0 auto;'
+        + 'display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-radius:16px;background:#16131e;color:#f3ecff;'
+        + 'border:1px solid #4d2e76;box-shadow:0 0 18px rgba(157,89,238,.35),0 10px 30px rgba(0,0,0,.5);font:500 13px/1.35 Inter,-apple-system,system-ui,sans-serif}'
+        + '#a2hs b{color:#f1c14b;font-weight:600}#a2hs svg{flex:none;color:#f1c14b}#a2hs span{flex:1}'
+        + '#a2hs button{flex:none;width:32px;height:32px;border:0;border-radius:10px;background:rgba(157,89,238,.18);color:#f3ecff;font:600 16px/1 system-ui;cursor:pointer}';
+      document.head.appendChild(st);
+      var d = document.createElement('div');
+      d.id = 'a2hs'; d.setAttribute('role', 'note');
+      d.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'
+        + '<path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>'
+        + '<span><b>Full screen:</b> tap Share, then Add to Home Screen</span><button type="button" aria-label="Hide this hint">×</button>';
+      d.querySelector('button').addEventListener('click', function () {
+        try { localStorage.setItem('olympus.a2hs.off', '1'); } catch (e) { /* private mode */ }
+        if (d.parentNode) d.parentNode.removeChild(d);
+      });
+      document.body.appendChild(d);
+    };
+    if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
+  } catch (e) { /* never break a page */ }
+})();

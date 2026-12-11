@@ -43,9 +43,15 @@ def read(rel):
 def static():
     idx, home, css, js, rl = read("index.html"), read("home.html"), read("pulse.css"), read("pulse.js"), read("ren-live.js")
     head = idx[idx.find("<head>"):idx.find("</head>")]
-    first = head[head.find("<script"):head.find("</script>")]
-    check("a. opener: the film's script is the first script in <head>, before any stylesheet (no flash of the plain page)",
-          head.find("<script") < head.find("<link") and "classList.add('ri')" in first)
+    go = head[head.find("<script"):head.find("</script>")]
+    f0 = head.find("<script", head.find("</script>"))
+    first = head[f0:head.find("</script>", f0)]
+    # day-w1211-dash-entry 2026-12-11 (owner: "when I open it, it should open on the home page"): the opener's first script sends every launch to Home
+    # (home.html) before anything paints; ?stay=1 / ?intro=1 keep the opener, and the film never runs on the way to Home
+    check("a. opener: the first script in <head> goes straight to Home (location.replace home.html), not with ?stay=1 / ?intro=1, never in a frame",
+          "location.replace('home.html'" in go and "(stay|intro)=1" in go and "window.top !== window" in go and "window.__renHome = 1" in go)
+    check("a. opener: the film's script is the next script in <head>, before any stylesheet (no flash of the plain page), and skips itself on the way to Home",
+          f0 < head.find("<link") and "classList.add('ri')" in first and "if (window.__renHome) return;" in first)
     check("a. opener film: once per launch (sessionStorage 'ren.intro'), never with reduced motion or ?intro=0, an automated browser only with ?intro=1, over by 2.25 s",
           "S.getItem('ren.intro')" in first and "S.setItem('ren.intro', '1')" in first and "prefers-reduced-motion: reduce" in first and "intro=0" in first
           and "navigator.webdriver" in first and "intro=1" in first and "setTimeout(done, 2250)" in first)
@@ -182,7 +188,7 @@ def browser():
         with AK.browser() as br:
             kept = None
             for w, h in ((390, 844), (375, 667)):
-                for rel in ("index.html", "home.html"):
+                for rel in ("index.html?stay=1", "home.html"):   # ?stay=1: the opener itself (w1211 dash-entry: a plain launch goes on to Home)
                     ctx, p, errs, seen, off = AK.page(br, origin, w=w, h=h, mock={TOPIC: good})
                     p.goto(f"{origin}/renaissance/{rel}", wait_until="load")
                     p.wait_for_function("document.getElementById('ops').getAttribute('data-lvl') !== 'wait'", timeout=20000)

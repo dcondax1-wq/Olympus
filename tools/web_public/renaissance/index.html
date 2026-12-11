@@ -2,10 +2,15 @@
 <html data-ag-nonav lang="en" data-ren-early>
 <head>
 <meta charset="utf-8">
+<script>/* HOME FIRST (day-w1211-dash-entry 2026-12-11, owner: "when I open it, it should open on the home page, and then I can go"): this opener page goes
+   straight to Home (home.html) and the opening film never delays it. ?stay=1 keeps the opener, ?intro=1 plays the film here; never inside a frame. */
+(function () { try { if (window.top !== window || /[?&](stay|intro)=1(&|$)/.test(location.search)) return;
+  window.__renHome = 1; location.replace('home.html' + location.hash); } catch (e) {} })();</script>
 <script>/* THE OPENING FILM (night-d-intro 2026-12-10): <= 2.2 s, once per launch (sessionStorage), a tap skips it, never with reduced motion
    (pulse.css html.ri). ?intro=1 plays it again, ?intro=0 never. Without this script the page simply shows. */
 (function () { try {
   var d = document.documentElement, q = location.search, f = /[?&]intro=1(&|$)/.test(q), S = window.sessionStorage;
+  if (window.__renHome) return;   // on its way to Home (the script above)
   if (/[?&]intro=0(&|$)/.test(q) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
   if (!f && (S.getItem('ren.intro') || navigator.webdriver)) return;
   S.setItem('ren.intro', '1'); d.classList.add('ri');
@@ -16,6 +21,13 @@
   document.addEventListener('DOMContentLoaded', function () { if (!d.classList.contains('ri')) return; hint = document.createElement('div'); hint.className = 'ri-skip'; hint.setAttribute('aria-hidden', 'true'); hint.textContent = 'Tap to skip'; document.body.appendChild(hint); });
 } catch (e) { document.documentElement.classList.remove('ri'); } })();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest?v=1"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
+<link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<script src="fullscreen.js?v=1" defer></script>
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <title>Olympus</title>
