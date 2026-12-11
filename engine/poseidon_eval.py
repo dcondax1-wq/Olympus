@@ -116,7 +116,8 @@ def read_signal(root: str, now: float) -> dict | None:
     if not isinstance(s, dict) or s.get("day") != _day(now):
         return None
     try:
-        if int(now) - (int(s["t_sig"]) + 300) > SIGNAL_MAX_S or int(s["d"]) not in (1, -1):
+        age = int(now) - (int(s["t_sig"]) + 300)
+        if not (0 <= age <= SIGNAL_MAX_S) or int(s["d"]) not in (1, -1):    # never before its bar closed, never chased
             return None
         float(s["stop"])
     except (KeyError, TypeError, ValueError):
@@ -149,8 +150,11 @@ class PoseidonLane:
                    "nt_audit_log": os.path.join(os.path.dirname(c["nt_audit_log"]), f"ninjatrader_oif_{t}.log")}
             cfg["params"] = {**(cfg.get("params") or {}), "max_micros": min(int(self.spec["max_micros"]),
                                                                             int((cfg.get("params") or {}).get("max_micros", 40) or 40))}
+            from . import multi_account as _ma
             if adapter_factory is not None:
                 self.adapter = adapter_factory(cfg)
+            elif getattr(_ma, "ADAPTER_FACTORY", None) is not None:      # test harnesses only (the extra accounts' own hook)
+                self.adapter = _ma.ADAPTER_FACTORY(self, cfg)
             else:
                 from .live import ADAPTERS
                 self.adapter = ADAPTERS[cfg.get("adapter") or "ninjatrader"](cfg)

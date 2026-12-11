@@ -198,6 +198,9 @@ def main():
         x = step(bot, fake, now, fac, wed(10, 30, 5))
         check("c. a stale signal (> 75 s after the bar close) or yesterday's -> nothing (never chased)", not a and not x.trades
               and not fake.files[1:], (a, x.trades))
+        signal(td)
+        x = step(bot, fake, now, fac, wed(9, 0))                     # rehearsal find: a signal read BEFORE its bar closed
+        check("c. a signal whose bar has not closed yet (now before 10:30) -> nothing", not x.trades, x.trades)
     # ---- d. the guards
     cases = []
 
