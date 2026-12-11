@@ -611,6 +611,9 @@ class Account:
         """Every other strategy on this SAME account: shared() + BLITZ's lane on the Rapid EOD 25K eval
         (engine/rapid_blitz.py; LIT > ATLAS > BLITZ, one position on the account)."""
         out = [x for x in (self.shared(),) if x is not None]
+        px_ = (getattr(getattr(self.router, "bot", None), "poseidon", None) or {}).get(self.id)   # w1211: POSEIDON (OFF = none)
+        if px_ is not None:
+            out.append(px_)
         if self.spec.get("lane") == "rapid":
             bot = getattr(self.router, "bot", None)
             from .rapid import rb_attr
@@ -1501,6 +1504,7 @@ class AccountRouter:
                  ("acct_c", "BLITZ (account C)"), ("acct_rb", "BLITZ on the Rapid EOD"),
                  ("acct_rb2", "BLITZ on the Rapid EOD #2"), ("acct_rb3", "BLITZ on the Rapid EOD #3"))]
         rows += [(o, getattr(o, "label", "ATLAS on an extra account")) for o in (getattr(b, "acct_x", None) or {}).values()]
+        rows += [(o, getattr(o, "label", "POSEIDON")) for o in (getattr(b, "poseidon", None) or {}).values()]   # w1211 (OFF = none)
         for o, who in rows:
             if o is None or o is same or getattr(o, "open_t", None) is None:
                 continue

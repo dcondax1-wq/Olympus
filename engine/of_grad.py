@@ -176,12 +176,66 @@ def lane_sim(S: dict | None) -> list:
     for c in (S or {}).get("closes") or []:
         if not isinstance(c, dict) or str(c.get("day") or "") < FWD_FROM or c.get("pnl") is None:
             continue
+        if c.get("rule"):
+            continue                                      # w1211: POSEIDON's HC / DF practice rows are judged by g10_gate, not here
         usd = _f(c.get("pnl"))
         if usd is None or usd != usd:
             continue                                      # a bad row is skipped, never the whole block lost
         out.append({"day": str(c["day"]), "usd": usd, "R": c.get("R"), "gap": c.get("gap"), "id": c.get("id"), "t": c.get("t")})
     out.sort(key=lambda t: (t["day"], _f(t.get("t")) or 0))
     return out
+
+
+# ------------------------------------------------------------------------------------------------ G10 (w1211 of-live, PROPOSAL)
+# research/wave1211/of-live/DESIGN.md (pre-registered before any HC / DF Sim trade): Sim proves EXECUTION, the PC's year proves
+# EDGE. Honest flag: written AFTER seeing HC's year PF 1.22 (its own frozen bar was 1.30), so a pass is an owner risk decision,
+# not proof. Counted here, never acted on: the owner's yes on the Decide card + his own live phrase are always the next step.
+G10_N, G10_GAP, G10_LOSS_MULT = 10, 2.0, 3.0
+G10_YEAR = {"n": 60, "pf": 1.15}           # the PC's full-year out-of-sample HC: >= 60 trades, PF >= 1.15, each 2026 half >= 0
+HD_RISK_DEFAULT = 410.0
+
+
+def hd_sim(S: dict | None) -> list:
+    """POSEIDON's HC / DF practice closes (engine/of_lane hd_step), oldest first: [{"day", "usd", "R", "gap", "id", "rule"}]."""
+    out = []
+    for c in (S or {}).get("closes") or []:
+        if not isinstance(c, dict) or not c.get("rule") or c.get("pnl") is None:
+            continue
+        usd = _f(c.get("pnl"))
+        if usd is None or usd != usd:
+            continue
+        out.append({"day": str(c.get("day") or ""), "usd": usd, "R": c.get("R"), "gap": c.get("gap"), "id": c.get("id"),
+                    "rule": c.get("rule"), "t": c.get("t")})
+    out.sort(key=lambda t: (t["day"], _f(t.get("t")) or 0))
+    return out
+
+
+def g10_gate(sim: list, year: dict | None, errors: int = 0, ladder_stopped: bool = False,
+             risk_usd: float = HD_RISK_DEFAULT) -> tuple[str, str]:
+    """("watching" | "passed" | "failed", why). year = the PC's HC out-of-sample {"n", "pf", "h1", "h2"} ($ per half) or None
+    (= pending). Judged ONCE on the first G10_N practice trades; errors = order errors seen by the lane (unprotected position,
+    missed flat, double send)."""
+    if ladder_stopped:
+        return "failed", "the paper ladder is stopped"
+    if errors:
+        return "failed", f"{errors} order error(s) on the practice account"
+    sim = list(sim or [])[:G10_N]
+    st = stats(sim)
+    lim = G10_LOSS_MULT * float(risk_usd or HD_RISK_DEFAULT)
+    if len(sim) >= 1 and st["usd"] <= -lim:
+        return "failed", f"practice net ${st['usd']:,.0f} <= -${lim:,.0f} (3 full losses)"
+    if len(sim) < G10_N:
+        return "watching", f"{len(sim)} of {G10_N} HC / DF practice trades"
+    if st["gap_n"] >= 1 and (st["gap"] or 0) > G10_GAP:
+        return "failed", f"fills {st['gap']:.1f} ticks worse than the model on average (max {G10_GAP:g})"
+    y = year or {}
+    if not y:
+        return "watching", "the PC's full-year HC numbers are not in"
+    ok_y = (int(y.get("n") or 0) >= G10_YEAR["n"] and float(y.get("pf") or 0) >= G10_YEAR["pf"]
+            and float(y.get("h1") or 0) >= 0 and float(y.get("h2") or 0) >= 0)
+    if not ok_y:
+        return "failed", "the full-year HC check is under the G10 bar (>= 60 trades, PF >= 1.15, both halves >= 0)"
+    return "passed", f"{G10_N} practice trades, fills ok, net ${st['usd']:,.0f}; year HC {y.get('n')} trades PF {y.get('pf')}"
 
 
 ST_CODE = {"watching": "w", "graduated": "g", "failed": "f"}
@@ -222,6 +276,9 @@ def tiny(root: str = ROOT, now: float | None = None) -> dict | None:
         td = today_words(S, now)
         if td:
             out["td"] = td
+        hn = len(hd_sim(S))                       # w1211: POSEIDON's HC / DF practice trades (G10 counts the first 10)
+        if hn:
+            out["h"] = hn
         return {k: v for k, v in out.items() if v is not None}
     except Exception as e:  # noqa: BLE001
         return zero_block(e.__class__.__name__)

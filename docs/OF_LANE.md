@@ -67,3 +67,19 @@ Tests: `python tests/run_area.py pc` (suite `of_lane`, ~6 min, fake NinjaTrader,
 - Day file `NQ_lane.json.gz` (engine/of_lane.export_day) rides the nightly 'of' answer + the backfill: the public view (R only)
   + `sim_rows` = the forward ladder's step-1 rows (tools/of_ladder.lane_sim_rows: R, usd_1, fill_gap_ticks vs paper).
 - Telegram `/oflane on|off|status`: short lines with emojis (engine/of_lane.tg_text); the CLI `--sim status` keeps the detail.
+
+## WAVE 1211 (of-live, 2026-12-11): why it never traded + POSEIDON live
+- **Why on=0 n=0 since Nov 28:** `data/of_lane.json` was never written (nobody sent `/oflane on`); absent = OFF. Fix:
+  `engine/ops_checks.of_lane_seed` (the ops tick, right before `of_lane_kick`) writes ONE switch-on when the file does not
+  exist and was never seeded (marker `data/of_lane_seed.json`): Sim102 (auto re-pick -> free Sim101), lane A $200, `hd_on` true.
+  An existing switch (an owner OFF) is never touched. Off: `LE_OFLANE_SEED=0` or `data/of_lane_seed_off`.
+- **HC / DF practice** on the same Sim account (`hd_on`, default false for every existing switch; `--hd on|off`):
+  `engine/of_hc.py` = `engine/of_candidates` HC / DF bar for bar (tests/test_of_hc.py, 53 real days), one a day (first event,
+  HC wins a tie), market at the next bar's open, the rule's stop, 2R from the fill, 15:55; `hd_risk_usd` $410 (1 micro fits
+  every HC stop). Its own day count (lane A's cap / rank untouched); closes carry `rule`; lane A's graduation skips them,
+  `of_grad.g10_gate` counts them (proposal G10: 10 trades, fills <= 2 ticks vs the model, 0 order errors).
+- **POSEIDON eval lane** `engine/poseidon_eval.py`: OFF; `python -X utf8 -m engine.poseidon_eval --on --account "<Name>"
+  [--risk N]` + the typed phrase (the owner only). Reads `data/poseidon_signal.json` (written by `hd_step`; <= 75 s old),
+  routes inside the bot server on that account's adapter config (tag `<id>p_`), one position with LIT / ATLAS, quiet days,
+  no hedge, news, entry cut, 1 a day / 3 a week, PLAN.md stop rule, min($ risk, 40% room). Tests: test_poseidon_eval (30),
+  test_of_lane_hd (11, ~7 min). Detail + money: research/wave1211/of-live/RESULT.md.

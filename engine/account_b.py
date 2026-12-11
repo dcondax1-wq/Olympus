@@ -1705,6 +1705,16 @@ class AccountB:
             if not ok:
                 return (f"one position per account: BLITZ's close on {who} is not confirmed yet" if same else
                         f"no hedging: BLITZ's ({who}) opposite close is not confirmed yet")
+        for px_ in list((getattr(self.bot, "poseidon", None) or {}).values()):   # w1211: POSEIDON (OFF = none) yields to ATLAS
+            same = bool(mine) and str(getattr(px_, "name", "") or "").strip().lower() == mine
+            try:
+                ok = px_.yield_to_lit(d, sym, now, px=px, any_side=same) is not False
+            except Exception as e:
+                self.log("error", f"POSEIDON close failed: {e.__class__.__name__}: {e}")
+                ok = getattr(px_, "open_t", None) is None
+            if not ok:
+                return (f"one position per account: POSEIDON's close on {px_.name} is not confirmed yet" if same else
+                        f"no hedging: POSEIDON's ({px_.name}) opposite close is not confirmed yet")
         return self._fleet_yield(d, sym, now)
 
     def _fleet_yield(self, d, sym, now):
