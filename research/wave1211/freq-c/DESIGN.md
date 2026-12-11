@@ -57,3 +57,9 @@ A variant (L1, L2, A1, S1, S2, S3) "PASSES" only if vs its base (L1/L2 vs L0, A1
 Otherwise REJECT (in-sample-only gains are a rejection). S4 / OF is reported, never judged (53 in-sample days).
 Correlation: Pearson of daily $ between every pair of streams on all shared sessions, reported per span.
 Variants counted: 6 judged + 1 flag = 7. No tuning after the first run; a bug fix is logged in RESULT.md.
+
+## Design fixes (logged before any L2 / stack number was seen)
+- 2026-12-11: live_model.json lit already has sweep_names None (every session box, PD/PW/PM, gaps, build-ups count), so the
+  first L2 was identical to L0 (641 = 641 trades, checked, no P&L looked at). L2 is now the only levels the engine has left:
+  extra box ny8_830 (08:00-08:30) + extra_levels mon / d10 / d20 (Monday high/low, 10/20-day highs/lows). Same rules otherwise.
+- L0 parity: L0 up to 2026-10-16 == stored run lit_live trade for trade (631 trades, $ identical).
