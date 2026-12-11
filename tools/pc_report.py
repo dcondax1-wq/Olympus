@@ -101,12 +101,17 @@ EXT_LAST = ("hd", "bf", "glog", "bx", "upd")   # hd (night-holdclose, ~120 B): h
                                   # bf: the Brain app feed (engine/brain_feed, day-brain-feed 2026-11-24; <= 2 KB, cut 1400/900, then out)     # red-team 2026-11-21: the Brain's long thought stream takes only the room every other block left (cut 5/3, then out)
 # "zl": ZEUS learned, the nightly line (engine/zeus_learn.read_tiny, <= 220 bytes) -> the ZEUS page's "ZEUS learned" card
 CORE_KEYS = ("eh", "v", "kind", "lite", "src", "t", "every_s", "host", "model_state", "price", "psym", "day_pnl", "pc_verdict", "pc", "reporter",
-             "board", "accounts", "trimmed", "wp", "ar", "pulse", "p4", "ab", "df", "nt", "ods", "wb", "cv")   # wp: the phone app's push set-up (engine/push.app_block: public keys, ~230 bytes)
+             "board", "accounts", "trimmed", "wp", "ar", "pulse", "p4", "ab", "df", "nt", "ods", "wb", "cv", "yd")   # wp: the phone app's push set-up (engine/push.app_block: public keys, ~230 bytes)
 # ods (night-of 2026-12-07): POSEIDON drive-stack verdict computed on the PC (engine/of_drivestack, ~140 B) in the CORE: the 2-part ext is
 #   full (tr, pr, bf, upd ... are cut from every post on 12-06), and this is the only road its full-year answer has to the cloud; it is the
 #   FIRST thing _fit_core drops (never a money line)
 # cv (night-chronos 2026-12-10): the CHRONOS archive's coverage (tools/chronos.read_tiny, ~100 B: dates archived, last date, ok / warn /
 #   missing / gap dates of the last 30, archive GB, paused) in the CORE, so the cloud sees the archive without git; _fit_core drops it FIRST
+# yd (night-ydtruth 2026-12-10): yesterday's $ (tools/morning_brief.yday_tiny, ~64 B: {d, f, u, n, s}, no label / id) for the phone's
+#   Trading footer, which summed the ext "at" trade lists (cut from every ext post on Dec 10; and they undercount: Dec 9 -$672 vs -$1,094
+#   by the balances). In the CORE, not the ext: the ext goes every 90 min off-hours and the site polls a 70-minute window (no ext merged
+#   ~20 min of every 90 in the evening / weekend), and ext part 0 was full to ~8 B on Dec 10 (+64 B there moved abl / hd out). Never in
+#   _fit_core's steps (a money line): the 64 B come out of the refill's last room (ods "k" / cv first); the last-resort core keeps it
 # wb (day-wsbrain 2026-12-07): the Market Brain brief (engine/wsbrain.tiny, <= 200 B: slot, session, range label + pts, risk, headline)
 #   in the CORE: DISPLAY ONLY (the bot never reads it); the ext is full, so the core is its only road; _fit_core drops it before ods
 # nt (day-nttruth 2026-12-01): NinjaTrader's OWN word per account (engine/nt_truth.tiny: position, unrealized / cash / today's realized $,
@@ -815,6 +820,11 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
         snap["recon"] = _rec.read_tiny(root, now=now)
     except Exception:
         snap["recon"] = None
+    try:                                    # night-ydtruth: yesterday's $ = the morning brief's total (NinjaTrader's balance change per
+        from tools import morning_brief as _mb   # account, engine/nt_recon.day_rows), core block "yd" (~64 B, every post): the phone's
+        snap["yd"] = _mb.yday_tiny(snap, now, root=root)   # Trading footer (read only, ~15 ms with a full board log)
+    except Exception:  # noqa: BLE001
+        snap["yd"] = None
     try:                                    # day-of-ready: POSEIDON's Sim lane + graduation progress (engine/of_grad.tiny, stdlib, <= ~160 B):
         from engine import of_grad as _ofg     # rides ck (never cut), because "ofl" is the last ext block and gets cut
         snap["og"] = _ofg.tiny(root, now=now)
@@ -1162,6 +1172,10 @@ def full(snap: dict) -> dict:
         out["pps"] = snap["pps"]
     if isinstance(snap.get("recon"), dict):  # h2-reconcile: last night's bot-vs-NinjaTrader $ check per account (labels only): rides an ext post
         out["recon"] = snap["recon"]
+    yd = snap.get("yd")                      # night-ydtruth: yesterday's $ (tools/morning_brief.yday_tiny): only its 5 known fields, no text
+    if isinstance(yd, dict) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(yd.get("d"))) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(yd.get("f"))) \
+            and isinstance(yd.get("u"), int) and isinstance(yd.get("n"), int) and yd.get("s") in ("b", "m", "t"):
+        out["yd"] = {k: yd[k] for k in ("d", "f", "u", "n", "s")}
     if isinstance(snap.get("rd"), dict):     # READY / NOT READY verdict (engine/readiness.rd, <= 200 bytes; no time inside: the ext hash stays still)
         out["rd"] = snap["rd"]
     if isinstance(snap.get("fl"), dict):     # the Fleet line (engine/fleet_mgr.tiny): rides an ext post (EXT_ORDER)
@@ -1311,6 +1325,7 @@ def _fit_core(out: dict, max_bytes: int) -> dict:
                "pc_verdict": {k: _d(out.get("pc_verdict")).get(k) for k in ("code", "label", "level")},
                "reporter": out.get("reporter"), **({"wp": out["wp"]} if out.get("wp") else {}),
                **({"ar": out["ar"]} if out.get("ar") else {}), **({"pulse": out["pulse"]} if out.get("pulse") else {}),
+               **({"yd": out["yd"]} if isinstance(out.get("yd"), dict) else {}),
                **({"nt": nt0} if isinstance(nt0, dict) else {}),
                "board": {"t": bb.get("t"), "data_t": bb.get("data_t"),
                          **{k: {x: _d(bb.get(k)).get(x) for x in ("id", "name", "room", "mll", "balance", "today_pnl", "status", "profit", "src")}

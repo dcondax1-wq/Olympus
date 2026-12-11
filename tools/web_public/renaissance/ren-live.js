@@ -148,8 +148,14 @@ export function model(raw, nowS) {
   };
   out.cards = { lit: cardOf('lit'), atlas: cardOf('atlas') };
   if (!out.cards.lit.position && position && position !== false) out.cards.lit.position = { side: '', qty: null, entryT: null };   // the PC's own flag (LIT's live loop)
-  /* every real account's newest trades (the PC's ext "at" block: [entry_t, exit_t, dir, qty, entry, stop, target, kind, usd, r]); null = not in the report */
+  /* every real account's newest trades (the PC's ext "at" block: [entry_t, exit_t, dir, qty, entry, stop, target, kind, usd, r]); null = not in the report.
+     Never summed for a day's $: the lists carry only some copied / combo trades (Dec 9: -$672 there, -$1,094 by the balances) */
   out.at = isObj(obj(lite).at) ? arr(lite.at.a).filter(isObj).map((a) => ({ id: String(a.id || ''), tr: arr(a.tr).filter(Array.isArray) })) : null;
+  /* yesterday's $ (night-ydtruth: the PC's core "yd" = the morning brief's total, tools/morning_brief.yday_tiny): day = the previous CME trading
+     date, from = the trading date the PC worked it out on, usd = whole $ over n accounts, src 'b' NinjaTrader's balance change / 'm' some from the
+     trade list / 't' the trade list only; null = not in the report (an old PC: twowords.js shows '—') */
+  const yd = obj(obj(lite).yd), DAY = /^\d{4}-\d{2}-\d{2}$/;
+  out.yday = DAY.test(String(yd.d)) && num(yd.u) != null ? { day: String(yd.d), from: DAY.test(String(yd.f)) ? String(yd.f) : '', usd: num(yd.u), n: num(yd.n), src: String(yd.s || '') } : null;
   /* money: the four buckets, never added together */
   const M = obj(R.money), ok = (b) => obj(b).state === 'ok';
   out.money = { has: !!M.kind, paid: ok(M.realized) ? num(M.realized.total) : null, spent: ok(M.spent) ? num(M.spent.total) : null,

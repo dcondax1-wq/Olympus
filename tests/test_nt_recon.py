@@ -8,6 +8,9 @@
      18:05 = reconciled on the next run; a missing NinjaTrader row = that account skipped; 30 days kept
   e. the recon block: labels only (no Name / number), <= 300 bytes; pc_report carries it and runs the tick
   f. night-brieftruth: NinjaTrader's ~17:30 realized reset never wipes the day; rows keep the Name (PC-only); day_rows for the brief
+  g. night-ydtruth: the status post's "yd" (yesterday's $ = the brief's total from day_rows): in the CORE (every post), <= 80 bytes, only
+     its 5 fields (a Name / text never rides), never cut by the core's trims (the last-resort core keeps it), costs only the research
+     lines the core drops first, moves no post signature; the 12-09 replay end to end -> the reader's merge says -$1,094
     python -X utf8 -m tests.test_nt_recon
 """
 from __future__ import annotations
@@ -207,8 +210,76 @@ def part_f():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def part_g():
+    """night-ydtruth: pc_report carries yesterday's $ ("yd", tools/morning_brief.yday_tiny) in the core post."""
+    from tools import pc_report as PR, pc_feed
+    YD = {"d": "2026-12-09", "f": "2026-12-10", "u": -1094, "n": 5, "s": "b"}
+    snap = {"t": int(ts(2026, 12, 10, 7, 30)), "hb": {}, "nt_folder": "", "yd": dict(YD)}
+    core, exts = PR.split(PR.full(snap))
+    raw = json.dumps({"yd": core.get("yd")}, separators=(",", ":"))
+    check("g1 full() + split(): 'yd' rides the CORE post (every run), never an ext part; <= 80 bytes; the public pass leaves it as is",
+          core.get("yd") == YD and "yd" in PR.CORE_KEYS and "yd" not in PR.EXT_ORDER and not any("yd" in e.get("x", {}) for e in exts)
+          and len(raw) <= 80, (core.get("yd"), raw))
+    check("g2 the reader's merge (tools/pc_feed.merge) keeps it top level", pc_feed.merge(core, exts).get("yd") == YD)
+    bad = [{**YD, "nm": A50}, {**YD, "d": "MFFU 1188"}, {**YD, "u": -1094.37}, {**YD, "s": "x"}, {**YD, "f": None}, "Yesterday -$1,094", None]
+    got = [PR.full({**snap, "yd": b}).get("yd") for b in bad]
+    check("g3 only the 5 known fields with their shapes go out: a Name, a text day, cents, an unknown source, no trading date -> extra key "
+          "dropped / not posted", got[0] == YD and all(g is None for g in got[1:]), got)
+    big = {**json.loads(json.dumps(core)), "model_state": "m" * 4000, "accounts": [{"id": f"a{i}", "name": "n" * 300} for i in range(12)]}
+    small = PR._fit_core(big, PR.MAX_STATUS_BYTES)
+    check("g4 an over-full core (a 4 KB model line no trim removes): the last-resort essentials, and 'yd' is still in",
+          small.get("yd") == YD and small.get("trimmed") and "model_state" not in small and PR._size(small) <= PR.MAX_STATUS_BYTES, sorted(small))
+    # the real 12-10 core's shape (block sizes from the public topic, research lines included) with the accounts block cut every time
+    # (55 of 55 posts to 12-07, every post on 12-10): +64 B of yd costs only what the refill puts back LAST (cv, the order-flow research
+    # lines ods / "k" / "c", the display-only wb brief), never a board line, a waiting text, a window, eh, df or NinjaTrader's rows
+    lost, pads = {}, list(range(0, 1400, 50))
+    for pad in pads:
+        o = {"v": 1, "kind": "le-live", "lite": True, "src": "pc_report", "t": 1796944504, "every_s": 300, "price": 21000.25, "day_pnl": 0.0,
+             "model_state": "s" * 60, "pc_verdict": {"code": "TRADING", "label": "TRADING", "level": "good", "t": 1796944504},
+             "pc": {"running": True, "position": False, "model_state": "s" * 120, "t": 1796944504}, "reporter": {"t": 1796944504, "x": "r" * 60},
+             "board": {"t": 1, "data_t": 1, "lines": [{"level": "ok", "text": "l" * 110}] * 3,
+                       "lit": {"id": "lit", "balance": 51565.0, "room": 1486.0, "waiting": "w" * 80, "today_pnl": 0.0},
+                       "atlas": {"id": "atlas", "balance": 635.0, "room": 752.0, "waiting": "w" * 80, "window": {"open": True, "text": "o" * 40}}},
+             "ab": {"x": "a" * 290}, "p4": [1, 1, 0, 1], "nt": {"t": 1, "a": [["1111", "lit", "F", 0, 51565, 0, 30]] * 5}, "wp": {"x": "p" * 190},
+             "ar": {"lit": [1, 1], "atlas": [1, 1], "rapid": [1, 1], "rapid2": [1, 1], "rapid3": [1, 1], "b25k_2": [1, 1]}, "df": {"x": "d" * 45},
+             "ods": {"v": "W", "x": "o" * 150, "c": {"x": "c" * 120}, "k": {"x": "k" * 120}}, "wb": {"h": "b" * 120},
+             "cv": {"n": 120, "l": "2026-12-09", "ok": 28}, "eh": {"z": ["G"]}, "accounts": [{"id": f"a{i}", "x": "z" * 400} for i in range(12)],
+             "zz": "q" * pad}
+        shape = lambda c: ({k for k in c if k not in ("trimmed",)} | {f"ods.{k}" for k in (c.get("ods") or {})} | ({"lines"} if "lines" in c.get("board", {}) else set())
+                           | {f"waiting.{k}" for k in ("lit", "atlas") if "waiting" in c.get("board", {}).get(k, {})} | ({"window"} if "window" in c.get("board", {}).get("atlas", {}) else set()))
+        a = shape(PR._fit_core(json.loads(json.dumps(o)), PR.MAX_STATUS_BYTES))
+        b = shape(PR._fit_core({**json.loads(json.dumps(o)), "yd": dict(YD)}, PR.MAX_STATUS_BYTES))
+        if a - b:
+            lost[pad] = sorted(a - b)
+    first = {"cv", "ods", "ods.v", "ods.x", "ods.c", "ods.k", "wb"}
+    check("g5 on the real core's shape (accounts cut every post) yd costs only the research lines the refill puts back last (cv, ods, wb), "
+          "never the board lines / waiting / window / eh / df / NinjaTrader rows; most fills cost nothing",
+          all(set(v) <= first for v in lost.values()) and len(lost) < len(pads) // 2, lost)
+    o = PR.full(snap)
+    sig, fp = PR.core_sig(core), PR.fingerprint(o)
+    o2 = PR.full({**snap, "yd": {**YD, "u": 500, "d": "2026-12-10", "f": "2026-12-11"}})
+    check("g6 a new yd moves no post signature (core_sig / fingerprint): no extra post, it rides the next one",
+          PR.core_sig(PR.split(o2)[0]) == sig and PR.fingerprint(o2) == fp)
+    src = open(os.path.join(ROOT, "tools", "pc_report.py"), encoding="utf-8").read()
+    check("g7 gather() fills it from the brief's own rule (morning_brief.yday_tiny, this report's root)", 'snap["yd"] = _mb.yday_tiny(snap, now, root=root)' in src)
+    # end to end on the synthetic 12-09 replay (tests.test_daily_brief: made-up Names / ids)
+    from tests import test_daily_brief as TB
+    from tools import morning_brief as MB
+    tmp = tempfile.mkdtemp(prefix="recon_g_")
+    try:
+        L = TB.treplay(tmp)
+        now = TB.ts(2026, 12, 10, 7, 30)
+        s2 = {**TB.tsnap(L, now), "hb": {}, "nt_folder": "", "yd": MB.yday_tiny(TB.tsnap(L, now), now, TB.TPLAN, [], tmp)}
+        c2, e2 = PR.split(PR.full(s2))
+        m = pc_feed.merge(c2, e2)
+        check("g8 the 12-09 replay end to end (NinjaTrader snapshots -> nt_recon -> the brief's rule -> the core post -> the reader): "
+              "yesterday -$1,094 over 5 accounts by the balances, no Name on the post", m.get("yd") == YD and "acct_x" not in json.dumps(c2), m.get("yd"))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main():
-    for part in (part_a, part_b, part_c, part_d, part_e, part_f):
+    for part in (part_a, part_b, part_c, part_d, part_e, part_f, part_g):
         try:
             part()
         except Exception as e:  # noqa: BLE001

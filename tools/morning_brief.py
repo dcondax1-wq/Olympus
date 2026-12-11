@@ -33,6 +33,7 @@ close, a detected payout added back; the report keeps it in data/nt_recon.json f
 recorded that left a FUNDED account's cash, and an eval reset back to its start, are not trading: left out and said ("payout $250
 left out"). The trade lists only COUNT the trades, and give the $ only for an account with no NinjaTrader day ("trade list", clearly
 so). The overnight $ (build_full's Today line) is NinjaTrader's realized today per account when the report reads its folder.
+night-ydtruth 2026-12-10: yday_tiny() = the same Yesterday total for the status post (pc_report core "yd"; the phone's Trading footer).
 
 Called by tools/pc_guard.guard every report run (15 min); the key guard:brief:<day> is sent once (pc_report keeps it in its
 state.json, so a restart never repeats it; a failed POST is retried by the next run). Window: morning_brief_at (07:30) up to
@@ -315,6 +316,43 @@ def _yd(v) -> tuple:
     v = tuple(v or ())
     return (int(v[0]) if v else 0, float(v[1]) if len(v) > 1 and _f(v[1]) is not None else 0.0,
             str(v[2]) if len(v) > 2 else "trades", str(v[3]) if len(v) > 3 else "")
+
+
+# ------------------------------------------------------------------------------------------------ the phone's "yesterday" (night-ydtruth)
+def trading_date(now) -> str:
+    """Today's CME trading date by the 18:00 ET roll (prev_session's "today"): Tue 20:00 ET = Wed; Sat / Sun before 18:00 = that day."""
+    return (dt.datetime.fromtimestamp(session_start(now), ET).date() + dt.timedelta(days=1)).isoformat()
+
+
+def yday_sum(rs: list, yd: dict) -> tuple:
+    """(total $, accounts from NinjaTrader's balance, accounts from their trade list) of the pushed brief's Yesterday line: every brief
+    row with its day_pnl $ (build()'s loop, the same total). An account with no NinjaTrader day AND no trade in its list (a slot not in
+    NinjaTrader yet, the Rapid 50K #3 on 12-10) adds $0 and counts in neither: it never turns a balance day into "some from the list"."""
+    ys = [_yd(yd.get(r.get("key"))) for r in rs]
+    return (round(sum(y[1] for y in ys), 2), sum(1 for y in ys if y[2] == "nt"),
+            sum(1 for y in ys if y[2] != "nt" and (y[0] > 0 or abs(y[1]) >= 0.5)))
+
+
+def yday_tiny(snap: dict, now=None, plan_doc=None, events=None, root: str | None = None) -> dict | None:
+    """night-ydtruth 2026-12-10: the brief's Yesterday total for the status post (tools/pc_report core block "yd", ~64 bytes), so the
+    phone's Trading footer shows the real day (it summed the ext "at" trade lists: missing almost always, an undercount when there):
+      {"d": the previous CME trading date (prev_session: Monday = Friday, a full closure skipped, after the 18:00 roll = the day that
+             just closed), "f": the trading date it was worked out on (trading_date; the phone shows it only while that is its own),
+       "u": the total $ over the brief's accounts (whole $), "n": how many accounts make it up (yday_sum), "s": "b" every one from
+             NinjaTrader's balance change (engine/nt_recon) / "m" some from their trade list / "t" no NinjaTrader day at all (the trade
+             lists only: the undercount; the phone shows "—")}
+    No label, Name or id. None when the report has no account row. Read only, never raises."""
+    try:
+        now = int(now if now is not None else snap.get("t"))
+        rs = rows(snap, now, plan_doc, events)
+        if not rs:
+            return None
+        t0, t1 = prev_session(now)
+        tot, nb, ntl = yday_sum(rs, day_pnl(snap, now, rs, plan_doc, t0, t1, root))
+        return {"d": _et(t1).date().isoformat(), "f": trading_date(now), "u": int(round(tot)), "n": nb + ntl,
+                "s": "t" if nb == 0 else "m" if ntl else "b"}
+    except Exception:  # noqa: BLE001
+        return None
 
 
 # ------------------------------------------------------------------------------------------------ the real $ (NinjaTrader's balance)

@@ -15,6 +15,10 @@ message (tools/pc_guard.day_summary + the payouts ready, the next money move and
   t. night-brieftruth 2026-12-10: yesterday's $ = NinjaTrader's balance change per account (engine/nt_recon), a SYNTHETIC replay
      of 12-09 (-$1,094 over 5 accounts; the trade lists alone said -$672); red team: Monday, Christmas, a payout (not a loss),
      an eval reset, a new account, a stale store, NinjaTrader's 17:30 realized reset, the overnight $
+  y. night-ydtruth 2026-12-10: yday_tiny = the same Yesterday total for the status post ("yd": day, trading date, $, n, source; the
+     phone's Trading footer): the 12-09 replay -$1,094 "b"; the trade lists only "t"; a new account from its list "m"; a slot with no
+     NinjaTrader day and no trade stays "b"; Monday -> Friday, Christmas -> 12-24, after the 18:00 roll the day that just closed, a
+     payout day; <= 80 bytes, no label / Name / id
     python -X utf8 -m tests.test_daily_brief
 """
 from __future__ import annotations
@@ -476,8 +480,98 @@ def part_t2():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def part_y():
+    """night-ydtruth: the brief's Yesterday total for the status post (tools/pc_report core "yd" -> the phone's Trading footer)."""
+    from engine import nt_recon as R
+    snd = lambda a: True  # noqa: E731
+    brief_t = ts(2026, 12, 10, 7, 30)
+    want = {"d": "2026-12-09", "f": "2026-12-10", "u": -1094, "n": 5, "s": "b"}
+    close = {k: round(OPEN[k] + DAY[k], 2) for k in OPEN}
+    tmp = tempfile.mkdtemp(prefix="ydtruth_")
+    try:
+        for name, kw in (("y1 PC on all night", {}), ("y1 12-08's close known", {"seed_prev": True}), ("y1 PC off 17:50 -> 07:30", {"off_after": (17, 50)})):
+            root = os.path.join(tmp, name[-6:].replace(" ", "_").replace(":", ""))
+            L = treplay(root, **kw)
+            y = MB.yday_tiny(tsnap(L, brief_t), brief_t, TPLAN, [], root)
+            b = MB.build(tsnap(L, brief_t), brief_t, TPLAN, [], root=root, lvb={})
+            check(f"{name}: yd = Dec 9, worked out on Dec 10, -$1,094 over 5 accounts, all by NinjaTrader's balance (= the brief's total)",
+                  y == want and b["title"].endswith("-$1,094 yesterday"), (y, b["title"]))
+        root = os.path.join(tmp, "all_night")
+        L = treplay(root)
+        raw = json.dumps({"yd": MB.yday_tiny(tsnap(L, brief_t), brief_t, TPLAN, [], root)}, separators=(",", ":"))
+        check("y2 tiny: the 5 keys only, <= 80 bytes on the post, no label / NinjaTrader Name / id", len(raw) <= 80
+              and not any(x in raw for x in ("acct_x", "Zlarior", "ATLAS", "Rapid", "x50")), raw)
+        y = MB.yday_tiny(tsnap(tlive(close), brief_t), brief_t, TPLAN, [], os.path.join(tmp, "none"))
+        check("y3 no NinjaTrader day at all (the old bug): the trade lists only, said 't' (-$672 over the 2 accounts that traded; the phone "
+              "shows '—')", y == {"d": "2026-12-09", "f": "2026-12-10", "u": -672, "n": 2, "s": "t"}, y)
+        L2 = tlive(close, extra=[{"id": "xr3", "name": "Rapid EOD 50K", "kind": "eval", "source": "pc", "plan": "MFFU Rapid EOD 50K",
+                                  "broker_account": "acct_x6", "eval": {"balance": 49844.6, "room": 1800.0, "to_target": 3155.4},
+                                  "trades": [{"src": "live", "entry_t": ts(2026, 12, 9, 9, 30), "exit_t": ts(2026, 12, 9, 9, 31), "usd": -155.4}]}])
+        y = MB.yday_tiny(tsnap(L2, brief_t), brief_t, TPLAN, [], root)
+        check("y4 a new account with no NinjaTrader day but a trade in its list: 'm' (some from the list), -$1,249 over 6", y == {**want, "u": -1249, "n": 6, "s": "m"}, y)
+        L3 = tlive(close, extra=[{"id": "xr3", "name": "Rapid EOD 50K", "kind": "eval", "source": "pc", "plan": "MFFU Rapid EOD 50K",
+                                  "broker_account": "acct_x6", "eval": {"balance": 50000.0, "room": 2000.0, "to_target": 3000.0}, "trades": []}])
+        b3 = MB.build(tsnap(L3, brief_t), brief_t, TPLAN, [], root=root, lvb={})
+        y = MB.yday_tiny(tsnap(L3, brief_t), brief_t, TPLAN, [], root)
+        check("y5 a slot not in NinjaTrader yet and no trade (the Rapid 50K #3 on 12-10): $0, counts in neither, the day stays 'b' over 5 "
+              "(the brief still says '+$0 (trade list)')", y == want and "Rapid EOD 50K +$0 (trade list)" in b3["lines"][0], (y, b3["lines"][0]))
+        y = MB.yday_tiny(tsnap(L, ts(2026, 12, 11, 7, 30)), ts(2026, 12, 11, 7, 30), TPLAN, [], root)
+        check("y6 the next morning with no 12-10 NinjaTrader day: Dec 10 from the trade lists = 't', never Dec 9's numbers again",
+              y["d"] == "2026-12-10" and y["f"] == "2026-12-11" and y["s"] == "t" and y["u"] != -1094, y)
+        # after the 18:00 roll: the day that just closed (from the pending snapshot, before the 18:05 reconcile) / no snapshot = 't'
+        r9 = os.path.join(tmp, "roll")
+        L9 = treplay(r9, off_after=(17, 50))
+        y = MB.yday_tiny(tsnap(L9, ts(2026, 12, 9, 18, 2)), ts(2026, 12, 9, 18, 2), TPLAN, [], r9)
+        y0 = MB.yday_tiny(tsnap(L9, ts(2026, 12, 9, 17, 58)), ts(2026, 12, 9, 17, 58), TPLAN, [], r9)
+        y1 = MB.yday_tiny(tsnap(L9, ts(2026, 12, 10, 18, 1)), ts(2026, 12, 10, 18, 1), TPLAN, [], r9)
+        check("y7 18:02 (after the roll, before the 18:05 reconcile): Dec 9 itself, worked out on Dec 10's trading date, -$1,094; 17:58 = "
+              "still Dec 8; Dec 10 18:01 with no Dec 10 snapshot = 't'", y == want and y0["d"] == "2026-12-08" and y0["f"] == "2026-12-09"
+              and y1["d"] == "2026-12-10" and y1["s"] == "t", (y, y0, y1))
+        # Monday reads Friday; after Christmas Monday 12-28 reads Thursday 12-24 (the 13:15 half day; Fri 12-25 closed)
+        root = os.path.join(tmp, "mon")
+        c1 = {**OPEN, "x50": OPEN["x50"] + 410.0, "xr1": OPEN["xr1"] - 75.0}
+        R.tick(now=ts(2026, 12, 10, 16, 30), root=root, sender=snd, inputs=(tlive(OPEN, "2026-12-10", trades=[]), tnt(OPEN, {})))
+        R.tick(now=ts(2026, 12, 10, 18, 5), root=root, sender=snd)
+        R.tick(now=ts(2026, 12, 11, 16, 30), root=root, sender=snd, inputs=(tlive(c1, "2026-12-11", trades=[]), tnt(c1, {"x50": 410.0, "xr1": -75.0})))
+        R.tick(now=ts(2026, 12, 11, 18, 5), root=root, sender=snd)
+        mon = ts(2026, 12, 14, 7, 31)
+        y = MB.yday_tiny(tsnap(tlive(c1, "2026-12-11", trades=[]), mon), mon, TPLAN, [], root)
+        sun = MB.yday_tiny(tsnap(tlive(c1, "2026-12-11", trades=[]), ts(2026, 12, 13, 12, 0)), ts(2026, 12, 13, 12, 0), TPLAN, [], root)
+        check("y8 Monday: Friday 12-11 +$335 by the balances, worked out on Monday's date; Sunday noon: Friday too (on Sunday's date)",
+              y == {"d": "2026-12-11", "f": "2026-12-14", "u": 335, "n": 5, "s": "b"} and sun["d"] == "2026-12-11" and sun["f"] == "2026-12-13", (y, sun))
+        root = os.path.join(tmp, "xmas")
+        c2 = {**OPEN, "x25b": OPEN["x25b"] + 120.0}
+        R.tick(now=ts(2026, 12, 23, 16, 30), root=root, sender=snd, inputs=(tlive(OPEN, "2026-12-23", trades=[]), tnt(OPEN, {})))
+        R.tick(now=ts(2026, 12, 23, 18, 5), root=root, sender=snd)
+        R.tick(now=ts(2026, 12, 24, 13, 40), root=root, sender=snd, inputs=(tlive(c2, "2026-12-24", trades=[]), tnt(c2, {"x25b": 120.0})))
+        R.tick(now=ts(2026, 12, 24, 18, 5), root=root, sender=snd)
+        hol = ts(2026, 12, 28, 7, 31)
+        y = MB.yday_tiny(tsnap(tlive(c2, "2026-12-24", trades=[]), hol), hol, TPLAN, [], root)
+        check("y9 after Christmas: Monday 12-28 = Thu 12-24's half day (+$120), worked out on 12-28 (the phone trusts the PC's day then)",
+              y == {"d": "2026-12-24", "f": "2026-12-28", "u": 120, "n": 5, "s": "b"}, y)
+        # a payout day: ATLAS funded, $250 recorded, MFFU paid it: -$50 traded, not -$300
+        root = os.path.join(tmp, "pay")
+        os.makedirs(os.path.join(root, "data"))
+        with open(os.path.join(root, "data", "payout_ledger.json"), "w", encoding="utf-8") as fh:
+            json.dump({"rows": [{"key": "atlas", "day": "2026-12-08", "gross": 250.0, "to_you": 200.0, "kind": "builder"}]}, fh)
+        p1 = {**OPEN, "atlas": OPEN["atlas"] - 300.0}
+        R.tick(now=ts(2026, 12, 8, 16, 30), root=root, sender=snd, inputs=(tlive(OPEN, "2026-12-08", trades=[]), tnt(OPEN, {})))
+        R.tick(now=ts(2026, 12, 8, 18, 5), root=root, sender=snd)
+        R.tick(now=ts(2026, 12, 9, 16, 30), root=root, sender=snd, inputs=(tlive(p1, trades=[]), tnt(p1, {"atlas": -50.0})))
+        R.tick(now=ts(2026, 12, 9, 18, 5), root=root, sender=snd)
+        y = MB.yday_tiny(tsnap(tlive(p1, trades=[]), brief_t), brief_t, TPLAN, [], root)
+        check("y10 a payout day: the $250 payout is left out (-$50 traded, never -$300)", y == {**want, "u": -50}, y)
+        check("y11 no account row / a broken snapshot: None (no figure, never a made-up one)",
+              MB.yday_tiny({"t": brief_t, "live": {}}, brief_t, {"accounts": []}, [], root) is None and MB.yday_tiny(None, brief_t) is None)
+        check("y12 the trading date rolls at 18:00 ET (Tue 17:59 = Tue, 18:00 = Wed; Sat = Sat, Sun 18:00 = Mon)",
+              [MB.trading_date(ts(2026, 12, 15, 17, 59)), MB.trading_date(ts(2026, 12, 15, 18, 0)), MB.trading_date(ts(2026, 12, 12, 10, 0)),
+               MB.trading_date(ts(2026, 12, 13, 18, 0))] == ["2026-12-15", "2026-12-16", "2026-12-12", "2026-12-14"])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main() -> int:
-    for f in (part_a, part_b, part_c, part_d, part_e, part_f, part_v2, part_t, part_t2):
+    for f in (part_a, part_b, part_c, part_d, part_e, part_f, part_v2, part_t, part_t2, part_y):
         try:
             f()
         except Exception as e:  # noqa: BLE001
