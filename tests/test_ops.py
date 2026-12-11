@@ -198,6 +198,42 @@ def main() -> int:
         check("power: sleeps after 30 min + lid -> WARN with the Power fix", c["level"] == oc.WARN and "30 min" in c["text"] and "lid" in c["text"]
               and "Never" in c["fix"], c)
         check("power: not Windows -> SKIP", oc.check_power(is_windows=False)["level"] == oc.SKIP)
+        # 12-11: the power events (why the PC went quiet): wevtutil XML -> [t, code], newest first, file names only
+        def ev(prov, eid, when, data=""):
+            return (f"<Event xmlns='x'><System><Provider Name='{prov}' Guid='{{g}}'/><EventID>{eid}</EventID>"
+                    f"<TimeCreated SystemTime='{when}'/></System><EventData>{data}</EventData></Event>")
+        xml = "".join([ev("Microsoft-Windows-Kernel-Power", 506, "2026-12-11T01:31:12.1234567Z", "<Data Name='Reason'>12</Data>"),
+                       ev("User32", 1074, "2026-12-10T09:00:00.0000000Z",
+                          "<Data Name='param1'>C:\\WINDOWS\\servicing\\TrustedInstaller.exe (PC1)</Data><Data Name='param6'>someone</Data>"),
+                       ev("Microsoft-Windows-Kernel-Power", 41, "2026-12-09T08:00:00Z"),
+                       ev("Some-Other-Provider", 42, "2026-12-09T07:00:00Z"),
+                       ev("Microsoft-Windows-Kernel-General", 12, "2026-12-09T06:00:00Z")])
+        seen = []
+        def wrun(args):
+            seen.append(args)
+            return 0, xml
+        pe = oc.power_events(run=wrun, is_windows=True)
+        check("power events: codes + times, other providers skipped", pe == [[1796952672, "s12"], [1796893200, "uTrustedInstaller"],
+              [1796803200, "x"], [1796796000, "b"]], pe)
+        check("power events: wevtutil qe System, newest first, read only", seen and seen[0][:3] == ["wevtutil", "qe", "System"]
+              and "/rd:true" in seen[0], seen)
+        check("power events: no user name / path leaks", "someone" not in json.dumps(pe) and "WINDOWS" not in json.dumps(pe))
+        check("power events: not Windows / wevtutil fails -> []", oc.power_events(is_windows=False) == []
+              and oc.power_events(run=lambda a: (1, "error"), is_windows=True) == [])
+        pwf = os.path.join(tmp, "logs", "power_events.json")
+        n0 = len(seen)
+        t1 = oc.power_tiny(now=1796960000, path=pwf, run=wrun, is_windows=True)
+        t2 = oc.power_tiny(now=1796960300, path=pwf, run=wrun, is_windows=True)
+        check("power tiny: <= 4, last 3 days, cached 10 min (one wevtutil call)", t1 == t2 == [[1796952672, "s12"],
+              [1796893200, "uTrustedInstaller"], [1796803200, "x"], [1796796000, "b"]] and len(seen) == n0 + 1, (t1, len(seen) - n0))
+        check("power tiny: not Windows -> None, never raises", oc.power_tiny(is_windows=False) is None
+              and oc.power_tiny(now=1, path=pwf, run=lambda a: 1 / 0, is_windows=True) is None)
+        c = oc.check_power_events(1796960000, run=wrun, is_windows=True)
+        check("power events check: a sleep in the last 24 h -> WARN naming it", c["level"] == oc.WARN and "went to sleep" in c["text"]
+              and "TrustedInstaller" in c["text"] and "Never" in c["fix"], c)
+        check("power events check: nothing in 24 h -> OK; not Windows -> SKIP",
+              oc.check_power_events(1796960000 + 5 * 86400, run=wrun, is_windows=True)["level"] == oc.OK
+              and oc.check_power_events(1, is_windows=False)["level"] == oc.SKIP)
         reg = lambda vals: (lambda hive, key, value: vals.get(value))
         nokey = lambda hive, key: False
         later = dt.datetime.fromtimestamp(now + 20 * 86400, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
