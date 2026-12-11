@@ -203,9 +203,11 @@ def main() -> int:
             return (f"<Event xmlns='x'><System><Provider Name='{prov}' Guid='{{g}}'/><EventID>{eid}</EventID>"
                     f"<TimeCreated SystemTime='{when}'/></System><EventData>{data}</EventData></Event>")
         xml = "".join([ev("Microsoft-Windows-Kernel-Power", 506, "2026-12-11T01:31:12.1234567Z", "<Data Name='Reason'>12</Data>"),
+                       ev("Microsoft-Windows-Kernel-Power", 42, "2026-12-11T01:31:10Z", "<Data Name='Reason'>7</Data>"),
                        ev("User32", 1074, "2026-12-10T09:00:00.0000000Z",
                           "<Data Name='param1'>C:\\WINDOWS\\servicing\\TrustedInstaller.exe (PC1)</Data><Data Name='param6'>someone</Data>"),
                        ev("Microsoft-Windows-Kernel-Power", 41, "2026-12-09T08:00:00Z"),
+                       ev("EventLog", 6008, "2026-12-09T07:59:30Z"),
                        ev("Some-Other-Provider", 42, "2026-12-09T07:00:00Z"),
                        ev("Microsoft-Windows-Kernel-General", 12, "2026-12-09T06:00:00Z")])
         seen = []
@@ -218,6 +220,12 @@ def main() -> int:
         check("power events: wevtutil qe System, newest first, read only", seen and seen[0][:3] == ["wevtutil", "qe", "System"]
               and "/rd:true" in seen[0], seen)
         check("power events: no user name / path leaks", "someone" not in json.dumps(pe) and "WINDOWS" not in json.dumps(pe))
+        check("power events: provider in the query (other providers' 12 / 42 take no slots)",
+              "Provider[@Name='Microsoft-Windows-Kernel-Power']" in seen[0][3] and "Provider[@Name='User32'] and (EventID=1074)" in seen[0][3],
+              seen[0][3])
+        pf86 = oc.power_events(run=lambda a: (0, ev("User32", 1074, "2026-12-10T09:00:00Z",
+                                                     "<Data Name='param1'>C:\\Program Files (x86)\\Foo\\foo.exe (PC1)</Data>")), is_windows=True)
+        check("power events: 'Program Files (x86)' path -> the real file name", pf86 == [[1796893200, "ufoo"]], pf86)
         check("power events: not Windows / wevtutil fails -> []", oc.power_events(is_windows=False) == []
               and oc.power_events(run=lambda a: (1, "error"), is_windows=True) == [])
         pwf = os.path.join(tmp, "logs", "power_events.json")
@@ -226,13 +234,23 @@ def main() -> int:
         t2 = oc.power_tiny(now=1796960300, path=pwf, run=wrun, is_windows=True)
         check("power tiny: <= 4, last 3 days, cached 10 min (one wevtutil call)", t1 == t2 == [[1796952672, "s12"],
               [1796893200, "uTrustedInstaller"], [1796803200, "x"], [1796796000, "b"]] and len(seen) == n0 + 1, (t1, len(seen) - n0))
+        lockd = os.path.join(tmp, "locked_dir_is_a_file")
+        open(lockd, "w").close()
+        tl = oc.power_tiny(now=1796960000, path=os.path.join(lockd, "power_events.json"), run=wrun, is_windows=True)
+        check("power tiny: a cache that cannot be written still returns the rows", tl and tl[0] == [1796952672, "s12"], tl)
+        many = [[1796959000 - k * 600, "w"] for k in range(6)] + [[1796950000, "x"]]
+        open(pwf, "w").write(json.dumps({"t": 1796959900, "ev": many}))
+        tw = oc.power_tiny(now=1796960000, path=pwf, run=wrun, is_windows=True)
+        check("power tiny: the unclean restart is kept ahead of 6 newer wakes", len(tw) == 4 and [1796950000, "x"] in tw
+              and tw == sorted(tw, key=lambda r: -r[0]), tw)
+        os.remove(pwf)
         check("power tiny: not Windows -> None, never raises", oc.power_tiny(is_windows=False) is None
               and oc.power_tiny(now=1, path=pwf, run=lambda a: 1 / 0, is_windows=True) is None)
-        c = oc.check_power_events(1796960000, run=wrun, is_windows=True)
+        c = oc.check_power_events(1796960000, run=wrun, is_windows=True, path=os.path.join(tmp, "logs", "pw_check.json"))
         check("power events check: a sleep in the last 24 h -> WARN naming it", c["level"] == oc.WARN and "went to sleep" in c["text"]
               and "TrustedInstaller" in c["text"] and "Never" in c["fix"], c)
         check("power events check: nothing in 24 h -> OK; not Windows -> SKIP",
-              oc.check_power_events(1796960000 + 5 * 86400, run=wrun, is_windows=True)["level"] == oc.OK
+              oc.check_power_events(1796960000 + 5 * 86400, run=wrun, is_windows=True, path=os.path.join(tmp, "logs", "pw_check2.json"))["level"] == oc.OK
               and oc.check_power_events(1, is_windows=False)["level"] == oc.SKIP)
         reg = lambda vals: (lambda hive, key, value: vals.get(value))
         nokey = lambda hive, key: False
