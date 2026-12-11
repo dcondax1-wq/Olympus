@@ -126,6 +126,17 @@ kill), `engine/multi_account.py` (sharers). Tests: `tests/test_of_hc.py` 9/9, `t
 `tests/test_poseidon_eval.py` 30/30, registered in run_area (pc + nq). Decide card: `DECIDE_CARD.json` (the lead adds it).
 
 ## Red team notes for the lead
+- **Priority LIT > ATLAS > POSEIDON.** A self red-team found a real bug: without `yield_to_lit`, a LIT entry on the 25K #2 would
+  have waited on POSEIDON's position until LIT's deadline and then been skipped. Fixed and tested. POSEIDON is now closed at
+  market FIRST in four cases:
+  - LIT enters its account (`multi_account.sharers` -> `yield_to_lit`, any side)
+  - LIT enters the other side on any account (`live._hedge_clear`)
+  - ATLAS enters (`account_b._c_yield`: its own account any side, another account the other side)
+  - `multi_account.others_opposite` lists it as a holder (`prov`)
+
+  Not wired: BLITZ and fleet followers (both off today). POSEIDON's own entry already refuses when any account holds the
+  other side.
+- POSEIDON gets its signal from the Sim lane's runner. Sim lane OFF (or `hd_on` false) = no signal = the eval lane never trades.
 - `live.py` is touched in 3 places, all no-ops while OFF: the tick hook is gated on `self.poseidon` or the switch file existing;
   the lock-release list and the kill loop iterate an empty dict.
 - `multi_account.sharers` appends POSEIDON only when `bot.poseidon` has this account's id.
