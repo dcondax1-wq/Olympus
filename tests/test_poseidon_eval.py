@@ -153,6 +153,15 @@ def main():
         check("a. ON needs the exact typed phrase; then the switch names the account at $100 (PLAN.md step 2); OFF writes on:false",
               not r0["ok"] and no_file and r1["ok"] and sw.get("account") == "MFFU25K2" and sw.get("risk_usd") == 100.0
               and PE.read_switch(td) == {} and r2["ok"], (r0, r1, sw))
+    with tempfile.TemporaryDirectory() as td:          # w1211 botland red team: a cfg key never arms a real-folder bot
+        bot = Bot(td, os.path.join(td, "nt"), {"on": True, "account": "Sim101"})
+        bot.cfg["poseidon"]["account"] = bot.acc.name
+        bot.state_path = os.path.join(ROOT, "data", "live_state_tool_copy.json")   # a tool's bot in the PC's data folder
+        PE.sync_and_tick(bot, "NQ", wed(10, 30))
+        check("a. a start-cfg 'poseidon' block on a bot whose state is in the real data/ folder starts NO lane (only the owner's "
+              "phrase-written switch can)", not bot.poseidon and not PE.harness_ok(bot), (bot.poseidon, bot.logs))
+        bot.state_path = os.path.join(td, "live_state.json")
+        check("a. the same block in a temp-folder harness is honoured (the rehearsals)", PE.harness_ok(bot))
     src = open(os.path.join(ROOT, "engine", "live.py"), encoding="utf-8").read()
     check("a. live.py: the hook runs only when a lane exists or the switch file exists (real bot) / the harness block (others)",
           'if getattr(self, "poseidon", None) or self._poseidon_switch():' in src

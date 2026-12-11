@@ -253,7 +253,7 @@ class PoseidonLane:
             self.save()
 
     def _harness_on(self) -> bool:
-        return (not self._real()) and isinstance((getattr(self.bot, "cfg", None) or {}).get("poseidon"), dict) \
+        return (not self._real()) and harness_ok(self.bot) and isinstance((getattr(self.bot, "cfg", None) or {}).get("poseidon"), dict) \
             and (self.bot.cfg["poseidon"].get("on") is True)
 
     def _sync(self, now):
@@ -484,7 +484,7 @@ def sync_and_tick(bot, sym, now):
         if real:
             sw = read_switch()
         else:
-            blk = (getattr(bot, "cfg", None) or {}).get("poseidon")
+            blk = (getattr(bot, "cfg", None) or {}).get("poseidon") if harness_ok(bot) else None
             sw = blk if isinstance(blk, dict) and blk.get("on") is True else {}
         if not sw and not lanes:
             return
@@ -515,6 +515,17 @@ def sync_and_tick(bot, sym, now):
             bot._note_error(f"POSEIDON failed: {e.__class__.__name__}: {e}")
         except Exception:  # noqa: BLE001
             pass
+
+
+def harness_ok(bot) -> bool:
+    """w1211 botland red team: the start cfg's "poseidon" block (a test harness's switch) counts only for a bot whose state file is
+    OUTSIDE this repo's data/ folder (a temp dir). A real-folder bot (the PC's, or a tool's copy) is switched only by the owner's
+    data/poseidon_eval.json (set_on: the typed phrase), never by a cfg key. Never raises."""
+    try:
+        sp = os.path.normcase(os.path.realpath(os.path.dirname(str(getattr(bot, "state_path", "") or ""))))
+        return bool(sp) and sp != os.path.normcase(os.path.realpath(os.path.join(ROOT, "data")))
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def lane_for(bot, acc_id):
