@@ -851,7 +851,7 @@ AREAS["oracle"] += ["feed_archive", "claude_watch", "cronos"]   # night-promethe
 AREAS["oracle"] += ["brain_accuracy"]   # night-prometheus round 3: Market Brain accuracy (aegis/data/brainacc.json), offline ~1 s; its own line
 
 AREAS["pc"] += ["of_hc", "poseidon_eval", "of_lane_hd"]   # w1211 of-live: live HC / DF parity (~5 s), POSEIDON eval lane OFF (~5 s), HC / DF on the Sim lane (~10 min)
-AREAS["nq"] += ["poseidon_eval"]                         # the same eval-lane suite with the live bot's area (live.py hook, multi_account.sharers)
+AREAS["nq"] += ["poseidon_eval", "poseidon_live"]                  # w1211: the eval-lane suite + the real-LiveBot rehearsal (8 days, ~7 min)
 
 
 if __name__ == "__main__":

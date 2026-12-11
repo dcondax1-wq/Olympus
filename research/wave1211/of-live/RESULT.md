@@ -125,6 +125,16 @@ outcome chosen from it).
 kill), `engine/multi_account.py` (sharers). Tests: `tests/test_of_hc.py` 9/9, `tests/test_of_lane_hd.py` 11/11,
 `tests/test_poseidon_eval.py` 30/30, registered in run_area (pc + nq). Decide card: `DECIDE_CARD.json` (the lead adds it).
 
+## Rehearsal through the real live bot (`tests/test_poseidon_live.py`, 5/5, ~7 min)
+The real LiveBot ran 8 replayed 2026 days: the 50K on LIT, plus the 25K #2 with its LIT lane and POSEIDON switched on (harness
+block, $400), on a fake NinjaTrader with a planted HC-shaped signal at 10:25.
+- 2 trades routed and closed at 15:55: +$364 and -$140.
+- 6 refused, each with a plain reason: 5 x "quiet days only: LIT already traded", 1 x "size 0: $342 > 40% of a $523 room".
+- LIT and POSEIDON never held the 25K at the same time. POSEIDON never held the opposite side of the 50K's LIT. Both closes
+  were booked in the 25K's shared book. No poll errors.
+
+The rehearsal also caught a bug, now fixed and tested: a signal could be read BEFORE its bar closed (01:52 on a replayed day).
+
 ## Red team notes for the lead
 - **Priority LIT > ATLAS > POSEIDON.** A self red-team found a real bug: without `yield_to_lit`, a LIT entry on the 25K #2 would
   have waited on POSEIDON's position until LIT's deadline and then been skipped. Fixed and tested. POSEIDON is now closed at
