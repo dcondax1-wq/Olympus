@@ -1,0 +1,7 @@
+{"lane": "exits", "verdict": "REJECT",
+ "headline": "0 of 8 target-relative profit locks beat today's exits on Jan-Jun 2026 (LIT best -$80/mo, ATLAS best -$142/mo); keep LIT and ATLAS exits unchanged. LIT's +1R-first losers already cost only -$213 in 2026 (BE works); the leak is full-stop entries.",
+ "usd_month": 0, "trades_week": {"LIT": [3.12, 2.23], "ATLAS": [4.61, 3.66]},
+ "pf": {"LIT_today": [4.74, 2.22], "ATLAS_today": [2.58, 1.98]},
+ "oos_ok": false,
+ "proposal": "none: keep exits; route loss work to entry autopsy/filter lanes (LIT Oct17-Dec3 10 trades 1 winner -$1,400)",
+ "needs_owner": false}
