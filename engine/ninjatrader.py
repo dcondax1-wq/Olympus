@@ -1920,7 +1920,7 @@ class NinjaTraderAdapter:
             h = 24.0
         from .broker_balance import SIM as _SIM
         real = [n for n in listed if not _SIM.match(n)]
-        if h <= 0 or not real:
+        if h <= 0 or not real or self._ever_traded():
             return None
         now = float(self.clock())
         if not self.unlisted_since:
@@ -1931,6 +1931,19 @@ class NinjaTraderAdapter:
         return (f"NinjaTrader has never listed the {self._push_account()} account in {(now - float(self.unlisted_since)) / 3600:.0f} h "
                 f"(it lists {len(real)} other real account(s)): this slot was probably never bought or its Name is wrong. Remove "
                 "the slot on /add-account/ (or fix its Name), or add it to LE_BarFeed's Accounts to write")
+
+    def _ever_traded(self) -> bool:
+        """w1211 botland red team: proof the account EXISTS in NinjaTrader although LE_BarFeed's "Accounts to write" leaves it out
+        (a typed subset, ninjatrader/SETUP.md): a fill this adapter saw (legs / history), or NinjaTrader's own position file for
+        it in outgoing\\. A never-bought slot has neither (its orders never fill), so _never_listed may refuse only then."""
+        try:
+            for lg in list(self.legs or []) + list(self.history or []):
+                if isinstance(lg, dict) and int(lg.get("filled") or 0) > 0:
+                    return True
+            suffix = f"_{str(self.account).lower()}_position.txt"
+            return any(n.lower().endswith(suffix) and "_" not in n[:-len(suffix)] for n in self._listing())
+        except Exception:
+            return True                  # unknown = never block a possibly real account
 
     def _fill_gap(self, lg):
         """The roll guard's backstop: pts between the entry fill and the chart price the stop / target were computed on
