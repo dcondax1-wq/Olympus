@@ -176,3 +176,4 @@ WATCH (not actionable yet), REFUTED (checked, not real). Already-known ideas: re
 - CHECKED, known: rapid3 (Rapid EOD 50K #3) armed since Dec 9 11:26 while NinjaTrader lists no such account (masked row, no balance): signals there just fail; the buy is the owner's to-do (slot:notbought). Unarming it needs the owner's yes.
 - FIXED: gh_publish pushed onto a stale site checkout after the Kalshi cloud run pushed kalshi/cloud_paper.json from a temp clone; it now rebases and pushes once more (pc 3514ae965 range).
 - 12-10 19:30 ET: night-ydtruth LANDED (pc 11b551e74, le-public-v284). yd rides the CORE, not ext (ext part 0 was full; the site's 70-min poll misses the 90-min off-hours ext). PC applies Fri 16:00-17:30.
+- 12-10 21:30 ET finder round SKIPPED: wave 1211 running (17 cloud sessions + 2 follow-ups; 12 research lanes landed 753476bdb, 0 live changes; of-live / bot-errors / dash-entry pending, red-team Fri noon).
