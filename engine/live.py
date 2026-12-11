@@ -792,7 +792,8 @@ class LiveBot:
                    getattr(getattr(self, "acct_rb2", None), "adapter", None),
                    getattr(getattr(self, "acct_rb3", None), "adapter", None)] + \
                 [getattr(a, "adapter", None) for a in (getattr(self.accts, "accounts", None) or [])] + \
-                [getattr(x, "adapter", None) for x in (getattr(self, "acct_x", None) or {}).values()]:
+                [getattr(x, "adapter", None) for x in (getattr(self, "acct_x", None) or {}).values()] + \
+                [getattr(x, "adapter", None) for x in (getattr(self, "poseidon", None) or {}).values()]:
             try:
                 if callable(getattr(ad, "release_lock", None)):
                     ad.release_lock()
@@ -893,6 +894,13 @@ class LiveBot:
                 sl = str(getattr(ar, "slot", "rapid") or "rapid")
                 extras.append({"id": f"{sl}_atlas" if sl in ("rapid2", "rapid3") else sl if sl.startswith("combo:") else "rapid_atlas",
                                "ok": bool(r.get("ok")), "error": r.get("error")})
+        for px_ in list((getattr(self, "poseidon", None) or {}).values()):  # w1211: POSEIDON on an eval (engine/poseidon_eval.py)
+            if px_.open_t is not None and px_.adapter is not None:
+                try:
+                    r = px_.adapter.kill(scope="account")
+                except Exception as e:
+                    r = {"ok": False, "error": f"{e.__class__.__name__}: {e}"}
+                extras.append({"id": f"poseidon:{px_.acc_id}", "ok": bool(r.get("ok")), "error": r.get("error")})
         ac = getattr(self, "acct_c", None)
         if ac is not None and ac.open_t is not None:                       # account C (engine/account_c.py, BLITZ)
             r = ac.kill(sym)
@@ -3281,6 +3289,18 @@ class LiveBot:
                 ar.tick(df5, df1, sym, now)
             except Exception as e:
                 self._note_error(f"Rapid EOD ATLAS failed: {e.__class__.__name__}: {e}")
+        if getattr(self, "poseidon", None) or self._poseidon_switch():   # w1211: POSEIDON (engine/poseidon_eval.py), OFF = skipped
+            from . import poseidon_eval as _pe
+            _pe.sync_and_tick(self, sym, now)
+
+    def _poseidon_switch(self) -> bool:
+        """w1211 of-live: the owner's POSEIDON switch file exists and says on (real bot), or the harness block (others). Cheap."""
+        try:
+            if self.state_path == STATE_PATH:
+                return os.path.exists(os.path.join(DATA_DIR, "poseidon_eval.json"))
+            return isinstance((self.cfg or {}).get("poseidon"), dict)
+        except Exception:
+            return False
 
     # ------------------------------------------------------------------ account C (engine/account_c.py, off by default)
     def _account_c_block(self):

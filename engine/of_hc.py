@@ -8,8 +8,8 @@ first_event + of_candidates.trade == of_candidates.signal (same day, side, entry
 pre-registration, never an edit here.
 
 Live: after every 5m bar close k, decide(s, k) says whether the rule's first event of the day completes AT bar k (entry at the
-open of bar k + 1). One trade a day across both rules: HC's event (10:25 bar close) comes before nearly every DF event; a DF
-event is only taken when HC did not trade that day (the eval lane's pre-registered order, research/wave1211/of-live/DESIGN.md).
+open of bar k + 1). One trade a day across both rules, the first event to come (HC wins a tie); RESULT.md says how this reads the
+DESIGN's "HC first, DF only if HC did not trade" (a DF before 10:30 is taken, then HC that day is not).
 
     session(frames, day)  -> the of_candidates session dict for `day` (partial: the bars closed so far) or None
     first_event(name, s)  -> (entry_index, dir, stop) of the day's first event, or None (no risk filter)
@@ -110,16 +110,17 @@ def decide(name: str, s: dict, k: int, entry_px: float) -> dict | None:
 
 
 def day_pick(s: dict, k: int, entry_px: float, done: set) -> dict | None:
-    """One trade a day across the rules, HC first: the first rule (in RULES order) whose event completes at bar k and that is
-    not in `done` (rules already decided today, traded or skipped). A DF event on a day HC already traded is reported as
-    {"skip": ...} so the log says why."""
+    """One trade a day across the rules: the first rule (in RULES order, so HC wins a tie at the same bar) whose event completes
+    at bar k and that is not in `done` (rules already decided today; "<rule>+" = that rule TRADED). The first event to come
+    trades (a DF before 10:30 takes the day; an HC risk-skip leaves the day to DF); a later event is {"skip": ...} with why."""
     for nm in RULES:
         if nm in done:
             continue
         r = decide(nm, s, k, entry_px)
         if r is None:
             continue
-        if nm == "DF" and "HC+" in done:
-            return {"skip": "DF: HC already traded today (one trade a day)", "rule": "DF", "d": r.get("d")}
+        traded = sorted(x[:-1] for x in done if x.endswith("+"))
+        if traded:
+            return {"skip": f"{nm}: {traded[0]} already traded today (one trade a day)", "rule": nm, "d": r.get("d")}
         return r
     return None

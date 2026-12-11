@@ -1578,7 +1578,8 @@ def of_lane_seed(now, root: str | None = None) -> str | None:
         os.makedirs(d, exist_ok=True)
         stamp = _et(now).strftime("%Y-%m-%d %H:%M ET")
         cfg = {"on": True, "account": "Sim102", "auto_account": True, "risk_usd": 200.0, "max_micros": 10,
-               "plan": "mffu_builder_50k", "stage": "eval", "news_min": 2, "max_per_day": 1, "set_at": stamp,
+               "plan": "mffu_builder_50k", "stage": "eval", "news_min": 2, "max_per_day": 1, "hd_on": True,
+               "hd_risk_usd": 410.0, "set_at": stamp,
                "account_note": "switched on once by the 2026-12-11 update (simulation money; /oflane off stops it for good)"}
         for p, obj in ((mark_p, {"t": int(now), "at": stamp, "why": "w1211 of-live: the Sim lane was never switched on"}),
                        (cfg_p, cfg)):

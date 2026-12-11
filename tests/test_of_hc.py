@@ -136,8 +136,11 @@ def main():
         sk = {kk: (v[:12] if hasattr(v, "__len__") and not isinstance(v, (dict, str)) else v) for kk, v in s.items()}
         r1 = H.day_pick(sk, 11, float(s["o"][12]), set())
         r2 = H.day_pick(sk, 11, float(s["o"][12]), {"HC", "HC+"})
+        r3 = H.day_pick(sk, 11, float(s["o"][12]), {"DF", "DF+"})
         check("d. day_pick at 10:25's close: HC's trade (or its risk skip); with HC done nothing more from HC",
-              r1 is not None and r1.get("rule") == "HC" and (r2 is None or r2.get("rule") == "DF"), (r1, r2))
+              r1 is not None and r1.get("rule") == "HC" and (r2 is None or "skip" in r2), (r1, r2))
+        check("d. a DF that traded earlier today -> HC's event is skipped (one trade a day), with the reason",
+              r3 is not None and r3.get("skip", "").startswith("HC: DF already traded"), r3)
         fake = {"o": [1.0] * 5, "h": [1.0] * 5, "l": [1.0] * 5, "c": [1.0] * 5, "delta": [0.0] * 5, "hm": [930, 935, 940, 945, 950],
                 "lv": {}}
         check("d. decide() on a session whose length is not k + 1 -> None (never a stale decision)",
