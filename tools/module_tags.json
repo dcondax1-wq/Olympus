@@ -731,6 +731,10 @@
 "basis": "name",
 "tag": "research"
 },
+"of_hc": {
+"basis": "w1211 of-live: the live HC / DF decision (read-only)",
+"tag": "research"
+},
 "of_lane": {
 "basis": "name",
 "tag": "research"
@@ -874,6 +878,10 @@
 "poll_timing": {
 "basis": "docstring",
 "tag": "pc-report"
+},
+"poseidon_eval": {
+"basis": "w1211 of-live: trades an eval account (OFF, owner phrase)",
+"tag": "live"
 },
 "post_update_check": {
 "basis": "docstring",
