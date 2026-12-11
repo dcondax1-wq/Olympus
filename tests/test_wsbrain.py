@@ -416,8 +416,13 @@ def part_f():
     for f in ("engine/xmkt.py", "engine/depthrec.py", "engine/wsbrain.py"):
         src = open(os.path.join(ROOT, f), encoding="utf-8").read()
         ok(not TRADING.search(src) and "incoming" not in src.replace("incoming\\\\ folder", ""), f + ": imports nothing that trades, never writes incoming\\")
+    # 12-11: ASCEND 3.4 (12-09) added two display-only readers of the pack / the book (the Markets page snapshot and the PC book
+    # stream): allowed, but held to the same rule: they import nothing that trades
+    for f in ("engine/marketsnap.py", "engine/depthstream.py"):
+        src = open(os.path.join(ROOT, f), encoding="utf-8").read()
+        ok(not TRADING.search(src), f + ": a display-only reader of the pack / book that imports nothing that trades")
     bot = [p for p in glob.glob(os.path.join(ROOT, "engine", "*.py")) + [os.path.join(ROOT, "server.py")]
-           if os.path.basename(p) not in ("xmkt.py", "depthrec.py", "wsbrain.py", "tickrec.py", "ns_sync.py")]
+           if os.path.basename(p) not in ("xmkt.py", "depthrec.py", "wsbrain.py", "tickrec.py", "ns_sync.py", "marketsnap.py", "depthstream.py")]
     hits = [os.path.basename(p) for p in bot if re.search(r"\b(?:xmkt|depthrec|wsbrain)\b", open(p, encoding="utf-8", errors="replace").read())]
     ok(not hits, "no bot / engine module reads the brief, the book or the pack (only tickrec routes the pack's raw files): %s" % hits)
     pr = open(os.path.join(ROOT, "tools", "pc_report.py"), encoding="utf-8").read()

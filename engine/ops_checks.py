@@ -551,10 +551,21 @@ def check_power(run=_run, is_windows=None) -> dict:
 PW_EVENTS = {("Microsoft-Windows-Kernel-Power", 42): "s", ("Microsoft-Windows-Kernel-Power", 506): "s",      # sleep / modern standby
              ("Microsoft-Windows-Kernel-Power", 107): "w", ("Microsoft-Windows-Kernel-Power", 507): "w",     # woke
              ("Microsoft-Windows-Kernel-Power", 41): "x", ("EventLog", 6008): "x",                            # unclean restart
-             ("User32", 1074): "u", ("EventLog", 6006): "d", ("Microsoft-Windows-Kernel-General", 12): "b"}  # asked / shut down / boot
+             ("User32", 1074): "u", ("EventLog", 6006): "d", ("Microsoft-Windows-Kernel-General", 12): "b",  # asked / shut down / boot
+             ("Microsoft-Windows-Kernel-Power", 105): "a"}     # 12-11 evening: charger in / out (a1 / a0): the "on AC" never-sleep rules stop on battery
 PW_WORDS = {"s": "went to sleep", "w": "woke up", "x": "restarted without a clean shutdown (power cut, crash or a held power button)",
-            "u": "was restarted or shut down by", "d": "was shut down", "b": "started up"}
-PW_CODE = re.compile(r"[swxdb]\d{0,3}|u[A-Za-z0-9_.-]{0,20}")
+            "u": "was restarted or shut down by", "d": "was shut down", "b": "started up",
+            "a0": "was unplugged (on battery)", "a1": "was plugged back in"}
+PW_CODE = re.compile(r"[swxdb]\d{0,3}|a[01]|u[A-Za-z0-9_.-]{0,20}")
+PW_WHY = ("x", "u", "s", "a0")                            # the events that say WHY the PC went quiet (kept ahead of wakes / boots)
+
+
+def _pw_why(code: str) -> bool:
+    return code == "a0" or code[:1] in "xus"
+
+
+def _pw_word(code: str) -> str:
+    return PW_WORDS.get(code) or PW_WORDS[code[:1]]
 PW_PATH = os.path.join(LOG_DIR, "power_events.json")      # gitignored (logs/): the 10-minute cache of power_events()
 
 
@@ -587,6 +598,17 @@ def power_events(run=None, is_windows=None, n: int = 8) -> list:
         c = PW_EVENTS.get((prov.group(1), int(eid.group(1)))) if prov and eid else None
         t = _ts_utc(tc.group(1)) if tc else None
         if not c or not t:
+            continue
+        if c == "a":                                      # charger: AcOnline true / false (no data = nothing to say)
+            ac = re.search(r"<Data Name=['\"]AcOnline['\"]>(true|false)</Data>", ev, flags=re.I)
+            if not ac:
+                continue
+            c = "a1" if ac.group(1).lower() == "true" else "a0"
+            if rows and rows[-1][1] == c and abs(rows[-1][0] - t) <= 120:
+                continue
+            rows.append([t, c])
+            if len(rows) >= n:
+                break
             continue
         if rows and rows[-1][1][:1] == c and abs(rows[-1][0] - t) <= 120:
             continue                                      # the twin of the event just kept (42 + 506, 107 + 507, 41 + 6008)
@@ -627,8 +649,8 @@ def power_tiny(now=None, path: str = PW_PATH, run=None, is_windows=None, max_age
             return None
         now = time.time() if now is None else now
         rows = [r for r in _power_cached(now, path, run, max_age_s) if 0 <= now - r[0] <= 3 * 86400]
-        why = [r for r in rows if r[1][:1] in "xus"]
-        pick = why[:4] + [r for r in rows if r[1][:1] not in "xus"][:max(0, 4 - len(why))]
+        why = [r for r in rows if _pw_why(r[1])]
+        pick = why[:4] + [r for r in rows if not _pw_why(r[1])][:max(0, 4 - len(why))]
         return [list(r) for r in sorted(pick, key=lambda r: -r[0])] or None
     except Exception:  # noqa: BLE001 - a report line, never a reason for the report to fail
         return None
@@ -643,14 +665,58 @@ def check_power_events(now, run=None, is_windows=None, path: str = PW_PATH) -> d
         ev = []
     if not ev:
         return _c("powerlog", "Sleep / restarts", SKIP, "the Windows event log could not be read")
-    day = [e for e in ev if 0 <= now - e[0] <= 86400 and e[1][:1] in "sxu"]
+    day = [e for e in ev if 0 <= now - e[0] <= 86400 and _pw_why(e[1])]
     if not day:
         return _c("powerlog", "Sleep / restarts", OK, "no sleep, restart or power cut in the last 24 h")
-    words = "; ".join(f"{PW_WORDS[e[1][0]]}{(' ' + e[1][1:]) if e[1][0] == 'u' and e[1][1:] else ''} {_et(e[0]):%a %I:%M %p} ET"
+    words = "; ".join(f"{_pw_word(e[1])}{(' ' + e[1][1:]) if e[1][0] == 'u' and e[1][1:] else ''} {_et(e[0]):%a %I:%M %p} ET"
                       for e in day[:3])
     return _c("powerlog", "Sleep / restarts", WARN, "the PC " + words,
               "If you did not do it: Settings > System > Power: screen off and sleep 'Never' when plugged in; keep the charger in; "
               "pause Windows Update (restarts).")
+
+
+def _power_status_win():
+    """GetSystemPowerStatus (kernel32, read only): (ACLineStatus, BatteryFlag, BatteryLifePercent) or None."""
+    import ctypes
+
+    class _SPS(ctypes.Structure):
+        _fields_ = [("ac", ctypes.c_ubyte), ("flag", ctypes.c_ubyte), ("pct", ctypes.c_ubyte), ("saver", ctypes.c_ubyte),
+                    ("life", ctypes.c_ulong), ("full", ctypes.c_ulong)]
+    st = _SPS()
+    if not ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(st)):
+        return None
+    return st.ac, st.flag, st.pct
+
+
+def power_source(api=None, is_windows=None) -> list | None:
+    """12-11 evening: the PC report's "pb" = [ac, pct]: ac 1 = charger in, 0 = on battery, None = unknown; pct = battery % (None:
+    no battery / unknown). The never-sleep settings are "when plugged in" only: on battery Windows sleeps it (or it dies), which
+    looks exactly like the quiet nights. None off Windows. Never raises."""
+    try:
+        if not (os.name == "nt" if is_windows is None else is_windows):
+            return None
+        r = (api or _power_status_win)()
+        if not r:
+            return None
+        ac, flag, pct = (int(x) for x in r)
+        ac = ac if ac in (0, 1) else None
+        pct = pct if 0 <= pct <= 100 and not (flag & 128) else None   # 128 = no system battery; 255 % = unknown
+        return None if ac is None and pct is None else [ac, pct]
+    except Exception:  # noqa: BLE001 - a report line, never a reason for the report to fail
+        return None
+
+
+def check_power_source(api=None, is_windows=None) -> dict:
+    if not (os.name == "nt" if is_windows is None else is_windows):
+        return _c("powersrc", "Charger", SKIP, "Windows only")
+    pb = power_source(api, True)
+    if not pb or pb[0] is None:
+        return _c("powersrc", "Charger", SKIP, "Windows did not say")
+    if pb[0] == 1:
+        return _c("powersrc", "Charger", OK, "plugged in" + (f" (battery {pb[1]}%)" if pb[1] is not None else ""))
+    return _c("powersrc", "Charger", WARN, "ON BATTERY" + (f" ({pb[1]}% left)" if pb[1] is not None else "")
+              + ": the never-sleep settings only hold when plugged in, so it will sleep or run flat",
+              "Plug the charger in and leave it in (Surface: the magnetic connector, light on).")
 
 
 def check_windows_update(now, reg=_reg, key_exists=_reg_key_exists, is_windows=None) -> dict:
@@ -955,6 +1021,7 @@ def run_checks(ctx: dict) -> list:
     if not ctx.get("light"):
         checks.append(check_power())
         checks.append(check_power_events(now))
+        checks.append(check_power_source())
         checks.append(check_windows_update(now))
         checks.append(check_onedrive(folder))
         checks.append(check_cfa(folder))

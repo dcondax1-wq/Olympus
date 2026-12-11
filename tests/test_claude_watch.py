@@ -532,6 +532,31 @@ def power_events():
     check("i. watch: only wakes / boots, or nothing in 24 h, or no pw -> no line",
           W._pw_item({"post": {"pw": [[now - 60, "w"], [now - 120, "b"]]}}, now) is None
           and W._pw_item({"post": {"pw": pw}}, now + 3 * 86400) is None and W._pw_item({"post": {}}, now) is None)
+    # 12-11 evening: the charger (pw "a0" / "a1") and the "pb" = [ac, battery %] core line
+    ia = W._pw_item({"post": {"pw": [[now - 600, "a0"], [now - 4000, "a1"]]}}, now)
+    check("j. watch: an unplug in 24 h -> the power line says 'unplugged (on battery)'", ia and "unplugged (on battery)" in ia["txt"]
+          and "plugged back in" in ia["txt"], ia)
+    check("j. watch: only a plug-in -> no power line", W._pw_item({"post": {"pw": [[now - 600, "a1"]]}}, now) is None)
+    cpw = PR.full({**snap, "pw": [[now - 600, "a0"], [now - 4000, "a1"]]})
+    check("j. pc_report: a0 / a1 codes pass the pw shape check", cpw.get("pw") == [[now - 600, "a0"], [now - 4000, "a1"]], cpw.get("pw"))
+    cpb, _ = PR.split(PR.full({**snap, "pb": [0, 15]}))
+    check("j. pc_report: 'pb' is a core key and rides the core post", "pb" in PR.CORE_KEYS and cpb.get("pb") == [0, 15], cpb.get("pb"))
+    badpb = [[True, 50], [0, 101], [0, -1], [0, 1.5], [2, 50], [None, None], [0], "battery", [0, "15%"], [1, True]]
+    check("j. pc_report: a damaged 'pb' never reaches the post", all("pb" not in PR.full({**snap, "pb": b}) for b in badpb),
+          [PR.full({**snap, "pb": b}).get("pb") for b in badpb])
+    check("j. pc_report: plugged in / unknown % shapes pass", PR.full({**snap, "pb": [1, None]}).get("pb") == [1, None]
+          and PR.full({**snap, "pb": [None, 40]}).get("pb") == [None, 40])
+    ib = W._pb_item({"post": {"pb": [0, 15], "t": now - 60}}, now)
+    check("j. watch: on battery -> one warn line 'PC was on battery (15% left)' + plug in", ib and ib["lvl"] == "warn" and ib["k"] == "pb"
+          and "on battery (15% left)" in ib["txt"] and "charger" in ib["txt"] and "report" not in ib["txt"], ib)
+    io = W._pb_item({"post": {"pb": [0, None], "t": now - 7200}}, now)
+    check("j. watch: an old report on battery names the report's time", io and "on battery:" not in io["txt"] and "ET report" in io["txt"]
+          and "% left" not in io["txt"], io)
+    check("j. watch: plugged in / unknown / damaged / none -> no line",
+          all(W._pb_item({"post": {"pb": b, "t": now}}, now) is None for b in ([1, 80], [None, 40], [False, 10], "x", None))
+          and W._pb_item({"post": None}, now) is None)
+    its = W.items({"now": now, "post": {"pb": [0, 30], "t": now}})
+    check("j. watch: items() carries the battery line", any(i.get("k") == "pb" and i["lvl"] == "warn" for i in its), [i.get("k") for i in its])
 
 
 if __name__ == "__main__":

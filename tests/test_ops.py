@@ -252,6 +252,42 @@ def main() -> int:
         check("power events check: nothing in 24 h -> OK; not Windows -> SKIP",
               oc.check_power_events(1796960000 + 5 * 86400, run=wrun, is_windows=True, path=os.path.join(tmp, "logs", "pw_check2.json"))["level"] == oc.OK
               and oc.check_power_events(1, is_windows=False)["level"] == oc.SKIP)
+        # 12-11 evening: charger in / out (Kernel-Power 105, AcOnline) -> a1 / a0; the unplug is a "why" (kept, warned)
+        xa = "".join([ev("Microsoft-Windows-Kernel-Power", 42, "2026-12-11T22:10:00Z", "<Data Name='Reason'>0</Data>"),
+                      ev("Microsoft-Windows-Kernel-Power", 105, "2026-12-11T21:30:00Z", "<Data Name='AcOnline'>false</Data>"),
+                      ev("Microsoft-Windows-Kernel-Power", 105, "2026-12-11T21:29:30Z", "<Data Name='AcOnline'>false</Data>"),
+                      ev("Microsoft-Windows-Kernel-Power", 105, "2026-12-11T20:00:00Z", "<Data Name='AcOnline'>true</Data>"),
+                      ev("Microsoft-Windows-Kernel-Power", 105, "2026-12-11T19:00:00Z", "<Data Name='Other'>1</Data>")])
+        seen_a = []
+        pa = oc.power_events(run=lambda a: (seen_a.append(a) or (0, xa)), is_windows=True)
+        check("power events: charger events -> a0 / a1 (twin unplug kept once, no-data 105 skipped)",
+              pa == [[1797027000, "s0"], [1797024600, "a0"], [1797019200, "a1"]], pa)
+        check("power events: Kernel-Power 105 is in the query", "EventID=105" in seen_a[0][3], seen_a[0][3])
+        pwa = os.path.join(tmp, "logs", "power_a.json")
+        open(pwa, "w").write(json.dumps({"t": 1796990000, "ev": [[1796989000 - k * 300, "w"] for k in range(5)] + [[1796981400, "a0"]]}))
+        ta = oc.power_tiny(now=1796990100, path=pwa, run=wrun, is_windows=True)
+        check("power tiny: the unplug is kept ahead of newer wakes", [1796981400, "a0"] in ta and len(ta) == 4, ta)
+        open(pwa, "w").write(json.dumps({"t": 1796990000, "ev": [[1796981400, "a0"], [1796976000, "a1"]]}))
+        ca = oc.check_power_events(1796990100, run=wrun, is_windows=True, path=pwa)
+        check("power events check: an unplug in 24 h -> WARN 'unplugged'", ca["level"] == oc.WARN and "unplugged" in ca["text"]
+              and "plugged back in" not in ca["text"], ca)
+        check("power source: charger in 80% -> [1, 80]; on battery 15% -> [0, 15]",
+              oc.power_source(api=lambda: (1, 0, 80), is_windows=True) == [1, 80]
+              and oc.power_source(api=lambda: (0, 0, 15), is_windows=True) == [0, 15])
+        check("power source: no battery / unknown % -> pct None; unknown AC -> None; both unknown -> None",
+              oc.power_source(api=lambda: (1, 128, 255), is_windows=True) == [1, None]
+              and oc.power_source(api=lambda: (255, 0, 50), is_windows=True) == [None, 50]
+              and oc.power_source(api=lambda: (255, 128, 255), is_windows=True) is None)
+        check("power source: not Windows / API fails / API raises -> None",
+              oc.power_source(is_windows=False) is None and oc.power_source(api=lambda: None, is_windows=True) is None
+              and oc.power_source(api=lambda: 1 / 0, is_windows=True) is None)
+        cb = oc.check_power_source(api=lambda: (0, 0, 15), is_windows=True)
+        check("charger check: on battery -> WARN 'ON BATTERY (15% left)' + plug-in fix", cb["level"] == oc.WARN
+              and "ON BATTERY (15% left)" in cb["text"] and "charger" in cb["fix"], cb)
+        check("charger check: plugged in -> OK; unknown -> SKIP; not Windows -> SKIP",
+              oc.check_power_source(api=lambda: (1, 0, 99), is_windows=True)["level"] == oc.OK
+              and oc.check_power_source(api=lambda: (255, 128, 255), is_windows=True)["level"] == oc.SKIP
+              and oc.check_power_source(is_windows=False)["level"] == oc.SKIP)
         reg = lambda vals: (lambda hive, key, value: vals.get(value))
         nokey = lambda hive, key: False
         later = dt.datetime.fromtimestamp(now + 20 * 86400, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")

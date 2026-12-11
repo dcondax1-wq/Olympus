@@ -537,7 +537,11 @@ def _age_s(words: str) -> float:
 
 
 PW_WORDS = {"s": "slept", "w": "woke", "x": "restarted without a clean shutdown (power cut / crash / held button)",
-            "u": "restarted by", "d": "shut down", "b": "started"}
+            "u": "restarted by", "d": "shut down", "b": "started", "a0": "unplugged (on battery)", "a1": "plugged back in"}
+
+
+def _pw_w(code: str) -> str:
+    return PW_WORDS.get(code) or ("" if code[:1] == "a" else PW_WORDS.get(code[:1], ""))
 
 
 def _pw_item(F, now) -> dict | None:
@@ -545,14 +549,28 @@ def _pw_item(F, now) -> dict | None:
     night says WHY (sleep, Windows Update restart, power cut). Only when something in the last 24 h slept / restarted the PC."""
     pw = _l(_d(F.get("post")).get("pw"))
     rows = [r for r in pw if isinstance(r, list) and len(r) == 2 and isinstance(r[0], (int, float)) and isinstance(r[1], str)
-            and r[1][:1] in PW_WORDS and 0 <= now - r[0] <= 86400]
-    if not any(r[1][:1] in "sxud" for r in rows):
+            and _pw_w(r[1]) and 0 <= now - r[0] <= 86400]
+    if not any(r[1][:1] in "sxud" or r[1] == "a0" for r in rows):
         return None
     def one(r):
         c, rest = r[1][:1], r[1][1:]
         extra = f" {clean(rest)[:20]}" if c == "u" and rest else (f" (Windows reason {rest})" if c == "s" and rest.isdigit() else "")
-        return f"{PW_WORDS[c]}{extra} {dt.datetime.fromtimestamp(r[0], _et()):%a %-I:%M %p} ET"
+        return f"{_pw_w(r[1])}{extra} {dt.datetime.fromtimestamp(r[0], _et()):%a %-I:%M %p} ET"
     return _it("info", "pw", "PC power: " + "; ".join(one(r) for r in sorted(rows)[-4:]), now)
+
+
+def _pb_item(F, now) -> dict | None:
+    """12-11 evening: the PC report's "pb" = [ac, battery %]. On battery = the "plugged in" never-sleep settings do not hold, so the
+    PC sleeps or runs flat (the quiet nights). One warn line, with the report's time (a quiet PC's LAST report says why it went quiet)."""
+    L = _d(F.get("post"))
+    pb = _l(L.get("pb"))
+    if len(pb) != 2 or pb[0] != 0 or isinstance(pb[0], bool):
+        return None
+    pct = pb[1] if isinstance(pb[1], int) and not isinstance(pb[1], bool) and 0 <= pb[1] <= 100 else None
+    rt = _f(_d(L.get("reporter")).get("t")) or _f(L.get("t"))
+    when = f" at its {dt.datetime.fromtimestamp(rt, _et()):%a %-I:%M %p} ET report" if rt and now - rt > 1200 else ""
+    return _it("warn", "pb", f"PC was on battery{f' ({pct}% left)' if pct is not None else ''}{when}: plug the charger in and leave it in "
+               "(the never-sleep settings only hold when plugged in)", now)
 
 
 def items(F: dict) -> list:
@@ -575,6 +593,9 @@ def items(F: dict) -> list:
     pw = part("pc", "the PC power events", _pw_item, F, now)
     if pw:
         cur.append(pw)
+    pb = part("pc", "the PC charger line", _pb_item, F, now)
+    if pb:
+        cur.append(pb)
     T = _d(F.get("truth"))
     for k in TC.ACCTS:
         if k in T and _d(T[k]).get("src") not in ("nt", "life"):   # a balance-only row (NinjaTrader / last live): the Board line says more

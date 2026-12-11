@@ -102,7 +102,7 @@ EXT_LAST = ("hd", "bf", "glog", "bx", "upd")   # hd (night-holdclose, ~120 B): h
                                   # bf: the Brain app feed (engine/brain_feed, day-brain-feed 2026-11-24; <= 2 KB, cut 1400/900, then out)     # red-team 2026-11-21: the Brain's long thought stream takes only the room every other block left (cut 5/3, then out)
 # "zl": ZEUS learned, the nightly line (engine/zeus_learn.read_tiny, <= 220 bytes) -> the ZEUS page's "ZEUS learned" card
 CORE_KEYS = ("eh", "v", "kind", "lite", "src", "t", "every_s", "host", "model_state", "price", "psym", "day_pnl", "pc_verdict", "pc", "reporter",
-             "board", "accounts", "trimmed", "wp", "ar", "pulse", "p4", "ab", "df", "nt", "ods", "wb", "cv", "yd", "pw")   # wp: the phone app's push set-up (engine/push.app_block: public keys, ~230 bytes)
+             "board", "accounts", "trimmed", "wp", "ar", "pulse", "p4", "ab", "df", "nt", "ods", "wb", "cv", "yd", "pw", "pb")   # wp: the phone app's push set-up (engine/push.app_block: public keys, ~230 bytes)
 # ods (night-of 2026-12-07): POSEIDON drive-stack verdict computed on the PC (engine/of_drivestack, ~140 B) in the CORE: the 2-part ext is
 #   full (tr, pr, bf, upd ... are cut from every post on 12-06), and this is the only road its full-year answer has to the cloud; it is the
 #   FIRST thing _fit_core drops (never a money line)
@@ -833,6 +833,11 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
         snap["pw"] = _opc.power_tiny(now, path=os.path.join(root, "logs", "power_events.json"))
     except Exception:  # noqa: BLE001
         snap["pw"] = None
+    try:                                    # 12-11 evening: charger in or on battery + battery % (core "pb" = [ac, pct], ~12 B):
+        from engine import ops_checks as _opc  # the never-sleep settings are "plugged in" only, so this says if the quiet nights are
+        snap["pb"] = _opc.power_source()       # the battery (GetSystemPowerStatus, read only, instant; None off Windows)
+    except Exception:  # noqa: BLE001
+        snap["pb"] = None
     try:                                    # day-of-ready: POSEIDON's Sim lane + graduation progress (engine/of_grad.tiny, stdlib, <= ~160 B):
         from engine import of_grad as _ofg     # rides ck (never cut), because "ofl" is the last ext block and gets cut
         snap["og"] = _ofg.tiny(root, now=now)
@@ -1197,8 +1202,12 @@ def full(snap: dict) -> dict:
         out["yd"] = {k: yd[k] for k in ("d", "f", "u", "n", "s")}
     pw = snap.get("pw")                      # 12-11: the PC's last power events (shape-checked: [int, short code] only, no text)
     if isinstance(pw, list) and pw and all(isinstance(r, list) and len(r) == 2 and isinstance(r[0], int) and isinstance(r[1], str)
-                                           and re.fullmatch(r"[swxdb]\d{0,3}|u[A-Za-z0-9_.-]{0,20}", r[1]) for r in pw[:4]):
+                                           and re.fullmatch(r"[swxdb]\d{0,3}|a[01]|u[A-Za-z0-9_.-]{0,20}", r[1]) for r in pw[:4]):
         out["pw"] = [list(r) for r in pw[:4]]
+    pb = snap.get("pb")                      # 12-11 evening: [ac 0/1/None, battery % 0-100/None] only (shape-checked)
+    if isinstance(pb, list) and len(pb) == 2 and pb[0] in (0, 1, None) and not isinstance(pb[0], bool) \
+            and (pb[1] is None or (isinstance(pb[1], int) and not isinstance(pb[1], bool) and 0 <= pb[1] <= 100)) and pb != [None, None]:
+        out["pb"] = [pb[0], pb[1]]
     if isinstance(snap.get("rd"), dict):     # READY / NOT READY verdict (engine/readiness.rd, <= 200 bytes; no time inside: the ext hash stays still)
         out["rd"] = snap["rd"]
     if isinstance(snap.get("fl"), dict):     # the Fleet line (engine/fleet_mgr.tiny): rides an ext post (EXT_ORDER)
@@ -1314,6 +1323,7 @@ def _refill(out: dict, orig: dict, max_bytes: int) -> None:
                 put(out["ods"], ck, ods0[ck])
             else:
                 put(out, "ods", {ck: ods0[ck]})
+    put(out, "pb", orig.get("pb"))                 # 12-11 evening: charger / battery (~12 B) back first: the likeliest answer
     put(out, "pw", orig.get("pw"))                 # 12-11: the power-events line (cut first) back into room left
     put(out, "cv", orig.get("cv"))                 # red team 2026-12-10: the archive line (cut first) back last, only into room left;
     #                                                was never put back, and the accounts cut happens in every real post: cv never arrived
@@ -1325,6 +1335,7 @@ def _fit_core(out: dict, max_bytes: int) -> dict:
     orig = json.loads(json.dumps(out, default=str))   # day-ofstrat: _refill puts back what fits in the room a later cut left
     steps = [lambda o: o.pop("pw", None),              # 12-11: the power-events line (a diagnosis aid) goes first
              lambda o: o.pop("cv", None),              # night-chronos: the archive's coverage line goes before anything else
+             lambda o: o.pop("pb", None),              # 12-11 evening: charger / battery (~12 B) after the bigger diagnosis lines
              _drop_ofk,                                # day-ofcont: the continuation pack line ("ods" -> "k") goes first of all
              _drop_ofc,                                # day-ofstrat: the order-flow strategy test line ("ods" -> "c") goes next
              lambda o: o.pop("wb", None),              # day-wsbrain: the display-only Market Brain brief goes next
