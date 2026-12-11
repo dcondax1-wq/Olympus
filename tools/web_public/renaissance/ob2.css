@@ -140,7 +140,7 @@ details.add > div { padding: 4px 14px 14px; }
 .part .meter2 { grid-column: 1 / -1; }
 .verdict { font-size: 18px; font-weight: 600; }
 .verdict.good { color: var(--mint); } .verdict.warn { color: var(--gold); } .verdict.idle { color: var(--text); }
-.subnav2 { position: sticky; top: 0; z-index: 20; background: rgba(0, 0, 0, .86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); margin: 0 calc(var(--pad) * -1); padding: 8px var(--pad); border-bottom: 1px solid rgba(77, 46, 118, .35); }
+.subnav2 { position: sticky; top: var(--safe-t); z-index: 20; background: rgba(0, 0, 0, .86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); margin: 0 calc(var(--pad) * -1); padding: 8px var(--pad); border-bottom: 1px solid rgba(77, 46, 118, .35); }
 .subnav2 .fl { margin: 0; padding: 0; }
 .subnav2 a { flex: none; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line2); color: var(--muted); font-size: 13px; display: inline-flex; align-items: center; }
 .anchor { scroll-margin-top: 64px; }

@@ -242,7 +242,7 @@ def part_a():
     # top and buttons at the bottom, because it was outside the app's ./ scope); start_url and id stay ./ (Jarvis opens first)
     check("a. manifest: Olympus, standalone, the whole site in scope (../), black like the old Jarvis, icons j6 (the 3D gold temple, 2026-12-06)",
           m["name"] == "Olympus" and m["short_name"] == "Olympus" and m["display"] == "standalone" and m["scope"] == "../"
-          and m["start_url"] == "./" and m["id"] == "./"
+          and m["start_url"] == "../renaissance/home.html" and m["id"] == "./"   # w1211 dash-entry: the icon opens Home
           and m["theme_color"] == "#000000" and all(i["src"].endswith("?v=j6") for i in m["icons"]), m)
     b = open(os.path.join(ROOT, "tools", "build_web_dashboard.py"), encoding="utf-8").read()
     tup = re.search(r'for app in \(([^)]*)\):', b)

@@ -39,14 +39,17 @@ def static():
     jm, gm = json.loads(text("jarvis/manifest.webmanifest")), json.loads(text("gate/manifest.webmanifest"))
     # the Jarvis manifest keeps start_url ./ (its own folder: tests.test_homescreen / test_jarvis_hub), and an icon already on the phone keeps the address
     # it was saved with anyway: the launch guard below is what sends the installed app to Home
-    check("a. the 'Olympus' apps: Home's manifest starts at Home; Jarvis's stays in its folder (the launch guard moves it)",
-          gm["start_url"] == "./" and jm["start_url"] == "./" and jm.get("scope") == "../", (jm.get("start_url"), gm.get("start_url")))
+    # day-w1211-dash-entry 2026-12-11: Jarvis's manifest starts at the new Olympus Home (renaissance/home.html), whose own manifest is the app now
+    rm = json.loads(text("renaissance/manifest.webmanifest"))
+    check("a. the 'Olympus' apps: gate's manifest starts in gate; Jarvis's and the new Olympus's start at renaissance/home.html, scope = the whole site",
+          gm["start_url"] == "./" and jm["start_url"] == "../renaissance/home.html" and jm.get("scope") == "../"
+          and rm["start_url"] == "home.html" and rm["scope"] == "../" and rm["name"] == "Olympus" and rm["display"] == "standalone", (jm.get("start_url"), gm.get("start_url"), rm))
     j = text("jarvis/index.html")
     head = j.split("</head>")[0]
     g = head.find("olympus.home.v1"), head.find("<script")
-    check("a. Jarvis's launch guard: the first script in <head>; only standalone, never in a frame, not with a #link or ?stay=1, once per launch, location.replace to ../renaissance/index.html (the new Olympus)",
+    check("a. Jarvis's launch guard: the first script in <head>; installed app or browser tab (an automated browser tab keeps Jarvis), never in a frame, not with a #link or ?stay=1, once per launch, location.replace to ../renaissance/home.html (Home)",
           g[0] > 0 and head.find("<script") == head.rfind("<script", 0, g[0]) and "display-mode: standalone" in head and "window.top !== window" in head
-          and "location.hash" in head and "stay=1" in head and "location.replace('../renaissance/index.html')" in head)
+          and "location.hash" in head and "stay=1" in head and "location.replace('../renaissance/home.html')" in head and "!sa && navigator.webdriver" in head)
     h = text("gate/index.html")
     tiles = re.findall(r'<div class="g-arena" data-arena="([a-z]+)"[^>]*><a class="g-amain" data-to="([^"]+)"', h)
     check("a. Home: exactly 8 group cards in order (Trading, Money, Markets & Brain, Kalshi, Jarvis, Cities & Research, Websites, Settings & Help)", [t[0] for t in tiles] == ORDER, tiles)
@@ -134,9 +137,9 @@ def browser():
             errs = []
             p.on("pageerror", lambda e: errs.append(str(e)[:120]))
             p.goto(f"{origin}/jarvis/", wait_until="load")
-            p.wait_for_url(re.compile(r"/renaissance/index\.html"), timeout=15000)   # RENAISSANCE 2026-12-08: the new Olympus is the app's first screen
+            p.wait_for_url(re.compile(r"/renaissance/home\.html"), timeout=15000)   # RENAISSANCE 2026-12-08 / w1211 dash-entry: Home is the app's first screen
             p.wait_for_selector("#pulse, [data-live]")   # night-d-intro 2026-12-10: the opener's RIGHT NOW strip replaced its [data-live] status pill
-            check("b. the installed app opened on the Jarvis page (its saved address) lands on the new Olympus", "/renaissance/index.html" in p.url, p.url)
+            check("b. the installed app opened on the Jarvis page (its saved address) lands on the new Olympus Home", "/renaissance/home.html" in p.url, p.url)
             p.goto(f"{origin}/renaissance/more.html", wait_until="load")
             p.click("a[href='../jarvis/']")
             p.wait_for_url(re.compile(r"/jarvis/"), timeout=15000)

@@ -125,10 +125,10 @@ def main():
             c.close()
             c, pg = jarvis(IPHONE_UA, True, fresh=True)             # a fresh Home Screen launch lands on Home, not on Jarvis
             try:
-                pg.wait_for_url(re.compile(r".*/gate/$"), timeout=15000)
+                pg.wait_for_url(re.compile(r".*/renaissance/home\.html$"), timeout=15000)   # w1211 dash-entry: Home = renaissance/home.html (was gate/)
             except Exception:                               # noqa: BLE001 - reported
                 pass
-            check("c. a fresh Home Screen launch goes to Home (gate/) first, as HOME FIRST says", pg.url.endswith("/gate/"), pg.url)
+            check("c. a fresh Home Screen launch goes to Home (renaissance/home.html) first, as HOME FIRST says", pg.url.endswith("/renaissance/home.html"), pg.url)
             c.close()
             for label, ua, standalone, seen in (("seen before", IPHONE_UA, False, True), ("opened from the Home Screen", IPHONE_UA, True, False), ("a computer", None, False, False)):
                 c, pg = jarvis(ua or "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36", standalone, seen)
