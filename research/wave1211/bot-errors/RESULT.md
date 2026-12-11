@@ -3,7 +3,7 @@
 2. Live vs backtest Nov 1 - Dec 3: execution is clean. 10 live trades matched their backtest twin within $29 in total (live $3,322 vs twin $3,293: live was $29 BETTER).
 3. Missed trades Nov 1 - Dec 1: 11 (prior audit): -$659 left on the table (Nov 27 torn state file -$605, Nov 3 not armed -$54), +$1,447 dodged by luck (PC off Nov 9-15). Every cause is fixed on pc. Dec 1-3: 0 new misses (Dec 1 09:04 and Dec 2 05:34 LIT were skipped by the one-position rule, as designed; those twins made -$408 and ~$0).
 4. Wrong label: Dec 2 02:30 the ATLAS MACD combo trade on Zlarior 50K + 25K #2 (+$1,352) is shown as LIT. Fixed in code Dec 10 (night-pcfix, tests/test_combo_tag), reaches the PC in Friday's update; the 2 old rows stay labelled LIT (LIT's live record looks $1,352 better than it is).
-5. Known reds (STATE line 37): see the "Known reds" section below (helper branch, merged here).
+5. Known reds (STATE line 37): 8 of 9 fixed (4 real page bugs incl. Moirai crashing since BLITZ was hidden, 5 stale tests); the privacy red does not reproduce (14/14, 6/6, 14/14).
 
 ## 1. Rapid #3 slot fix (engine/ninjatrader.py)
 - Cause: `_account_not_listed` refused only an account NinjaTrader listed within 7 days and then lost. A Name that was NEVER
@@ -64,5 +64,18 @@ Not measurable from the cloud: Rapid LIT lane on Dec 2 05:34 / Dec 3 04:29 (no r
 - No fix shipped (no test possible from here). Check on the PC: Event Viewer > System, Kernel-Power 42 / 506 near 20:30 ET Dec 10,
   or `powercfg /sleepstudy`. If it was standby: `python -X utf8 tools/pc_always_on.py --check`.
 
-## Known reds
-(filled after the helper reports)
+## Known reds (STATE line 37), commit "Known reds fixed at the root"
+| Suite | Before -> after | Cause | Kind |
+|---|---|---|---|
+| app_intro | 318/320 + size red -> 320/320 | moirai.js limits() crashed with BLITZ hidden (no blitz in PLAN_ORDER) -> Moirai never started, film never ended; intro-app.js 40,117 -> 39,756 B (comments) | real bug |
+| brain3d | 22/24 -> 23/24 | leftover canvas was the kit's .b3d-burst overlay, not brain3d's (left: CLS 0.06 flaky, red before too) | stale test |
+| kalshi_page | 346/348 -> 348/348 | calibration counted ox-dot circles; month '—' is right (fixed Nov sample days, now Dec) | stale test |
+| nq_accounts_night | 33/34 -> 34/34 | motion3d.css labels 10-11.5 px -> 12 px | real bug |
+| mffu_center | 46/49 -> 49/49 | d: last-4 decoder removed on purpose (lead 12-03); e x2: ox tick + vault pushed accounts / next payout off the 390x844 first screen (moved below "Right now") | stale + real |
+| trading_page | 70/71 -> 71/71 | fixture "10 days ago" drifted past the funded date | stale test |
+| journal_page | 82/86 -> 86/86 | key filter caught olympus.theme.paint.page.journal | stale test |
+| olympus_shell | 5/6 -> 6/6 (browser 42/42) | settings/index.html: shell.css not the last stylesheet | real bug |
+| privacy repo_secrets | 14/14 before and after | does not reproduce in the cloud (PC-only?) | none |
+| (extra) moirai_page | -> 60/60 | expected 3 accounts incl. hidden BLITZ | stale test |
+Lead on landing: bump the ?v= tags of moirai.js, intro-app.js, motion3d.css and the mffu / settings pages (not done here).
+Still red, same before: motion3d m3-sweep 12/13, dash3d 4 (feeds / apps / ring), brain3d CLS flaky.
