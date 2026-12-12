@@ -239,6 +239,7 @@ def main():
     keepalive_and_slots()
     landed()
     power_events()
+    pc_last()
     n = len(RES)
     print(f"\n{sum(RES)}/{n} passed")
     return 0 if all(RES) else 1
@@ -563,6 +564,32 @@ def power_events():
           and W._pb_item({"post": None}, now) is None)
     its = W.items({"now": now, "post": {"pb": [0, 30], "t": now}})
     check("j. watch: items() carries the battery line", any(i.get("k") == "pb" and i["lvl"] == "warn" for i in its), [i.get("k") for i in its])
+
+
+def pc_last():
+    """12-12: past ntfy's 12-hour cache the PC line names the last post from the archive folder, not "in the last 70 min"."""
+    import gzip
+    import tempfile
+    import datetime as _dt
+    from tools import feed_archive as FA
+    ts = lambda *a: _dt.datetime(*a, tzinfo=W._et()).timestamp()  # noqa: E731
+    now = ts(2026, 12, 12, 4, 44)
+    last = ts(2026, 12, 11, 16, 19)
+    with tempfile.TemporaryDirectory() as td:
+        p = FA.day_path(td, FA.day_of(last))
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        rows = [{"kind": "le-live", "time": int(last) - 900, "msg": {}}, {"kind": "le-live-ext", "time": int(last), "msg": {}},
+                {"kind": "other", "time": int(last) + 60}]
+        op = gzip.open if p.endswith(".gz") else open
+        with op(p, "wt", encoding="utf-8") as f:
+            f.write("".join(json.dumps(r) + "\n" for r in rows))
+        t = W._archive_last_t(td, now)
+        check("k. archive: the newest PC post time (le-live / le-live-ext only)", t == int(last), t)
+        it = W._pc_item({"post": None, "board": {}, "why": "offline", "pc_last_t": t}, now)
+        check("k. no post in ntfy's cache -> 'No PC report since Fri 4:19 PM ET (12.4 h ago)', still bad",
+              it["lvl"] == "bad" and "since Fri 4:19 PM ET" in it["txt"] and "12.4 h" in it["txt"], it)
+    check("k. no archive folder -> None, the old line", W._archive_last_t(None, now) is None and W._archive_last_t("/nope", now) is None
+          and "last 70 min" in W._pc_item({"post": None, "board": {}, "why": "offline"}, now)["txt"])
 
 
 if __name__ == "__main__":

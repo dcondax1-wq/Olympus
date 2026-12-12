@@ -350,6 +350,10 @@ def _pc_item(F, now) -> dict:
         why = str(F.get("why") or "")
         if why and why != "offline" and not why.startswith("no status post"):   # rt: Claude's read failed, not the PC
             return _it("warn", "pc", f"Claude could not read the PC report ({why[:40]}): it tries again next check", now)
+        lt = _f(F.get("pc_last_t"))                  # 12-12: the archive keeps the last post past ntfy's 12-hour cache
+        if lt and 0 < now - lt:
+            return _it("bad", "pc", f"No PC report since {dt.datetime.fromtimestamp(lt, _et()):%a %-I:%M %p} ET ({ago(now - lt)} ago): "
+                       "is the PC on and the bot running?", now)
         return _it("bad", "pc", "No PC report in the last 70 min: is the PC on and the bot running?", now)
     if stop:
         return _it("warn", "pc", f"PC says: {stop}. Accounts show the last live balances", now)
@@ -813,6 +817,25 @@ def _feed_seen(prev):
                for p in _l(_d(prev).get("items")))
 
 
+def _archive_last_t(d, now) -> float | None:
+    """12-12: the newest PC status post time in the archive folder d (today and the 3 days before), or None. Never raises."""
+    if not d:
+        return None
+    try:
+        from tools import feed_archive as FA
+        best = None
+        for k in range(4):
+            for r in FA.read_day(FA.day_path(d, FA.day_of(now - k * 86400))):
+                t = _f(_d(r).get("time"))
+                if str(_d(r).get("kind") or "").startswith("le-live") and t and t <= now + 300 and (best is None or t > best):
+                    best = t
+            if best:
+                return best
+        return None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def _feed_recovered(d, since, now) -> bool:
     """True when a PC status post in the archive folder d, newer than the last check (since), said TRADING / good. 12-10: the
     PC samples its feed right on the 5-min boundary, so a FEED STALE post at 05:30 / 05:59 / 06:30 ET was each followed by
@@ -865,6 +888,7 @@ def main(argv=None) -> int:
     prev = prev or load(a.out)
     if a.archive_dir and not a.dry_run:                     # first, so the feed rule below sees the newest PC posts
         print(archive_feed(a.archive_dir, F, a.offline))
+    F["pc_last_t"] = _archive_last_t(a.archive_dir, now)
     F["feed_seen_before"] = _feed_seen(prev) and not _feed_recovered(a.archive_dir, _f(_d(prev).get("t")), now)
     cur = items(F)
     doc = merge(prev, cur, now, F.get("unknown"))
