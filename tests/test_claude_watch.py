@@ -240,6 +240,7 @@ def main():
     landed()
     power_events()
     pc_last()
+    k7_silent()
     n = len(RES)
     print(f"\n{sum(RES)}/{n} passed")
     return 0 if all(RES) else 1
@@ -590,6 +591,64 @@ def pc_last():
               it["lvl"] == "bad" and "since Fri 4:19 PM ET" in it["txt"] and "12.4 h" in it["txt"], it)
     check("k. no archive folder -> None, the old line", W._archive_last_t(None, now) is None and W._archive_last_t("/nope", now) is None
           and "last 70 min" in W._pc_item({"post": None, "board": {}, "why": "offline"}, now)["txt"])
+
+
+def k7_silent():
+    """12-12: PC silent past ntfy's cache -> the 7-day clocks come from the archived post (core + ext k7), re-dated to now,
+    keep-alive never counts as cover, warn 5 days out, bad on the clock's own red; a never-bought slot stays out."""
+    import gzip
+    import tempfile
+    import datetime as _dt
+    from tools import feed_archive as FA
+    ts = lambda *a: _dt.datetime(*a, tzinfo=W._et()).timestamp()  # noqa: E731
+    last = ts(2026, 12, 11, 16, 19)
+    k7 = {"a": [{"id": "rapid3", "nm": "Rapid EOD 50K", "base": "start", "dl": "2026-12-09", "hard": "2026-12-10", "left": -1,
+                 "lvl": "bad", "on": True},
+                {"id": "atlas", "nm": "ATLAS 25K funded", "base": "fill", "lf": "2026-12-09", "dl": "2026-12-15",
+                 "hard": "2026-12-16", "left": 5, "lvl": "ok", "on": True, "act": "2026-12-15"},
+                {"id": "mffu50k_eval", "nm": "Zlarior 50K", "base": "fill", "lf": "2026-12-09", "dl": "2026-12-15",
+                 "hard": "2026-12-16", "left": 5, "lvl": "ok", "on": True, "act": "2026-12-15"}]}
+    core = {"kind": "le-live", "t": int(last), "src": "pc", "nt": {"a": [["x", "atlas"], ["x", "mffu50k_eval"]]}}
+    ext = {"kind": "le-live-ext", "t": int(last) - 60, "part": 1, "of": 1, "rt": int(last) - 60, "x": {"k7": k7}}
+    with tempfile.TemporaryDirectory() as td:
+        p = FA.day_path(td, FA.day_of(last))
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with gzip.open(p, "wt", encoding="utf-8") as f:
+            f.write(json.dumps({"kind": "le-live-ext", "time": int(last) - 60, "msg": ext}) + "\n"
+                    + json.dumps({"kind": "le-live", "time": int(last), "msg": core}) + "\n")
+        def run(now):
+            F = {"post": None, "k7": None, "unknown": ["acct:", "k7", "feed:PC status post"]}
+            W.k7_from_archive(F, td, now)
+            return F, W._k7_item(F, now)
+        F, it = run(ts(2026, 12, 12, 9, 34))
+        check("l. Sat: clocks rebuilt from the archive, 'k7' no longer unknown, re-dated (4 days, not the post's 5)",
+              F["k7"] and "k7" not in F["unknown"] and it and "(in 4 days)" in it["txt"], (F.get("unknown"), it))
+        check("l. Sat: warn (PC off, 4 days out), both accounts named as '2 accounts', keep-alive day + PC off since",
+              it["lvl"] == "warn" and "2 accounts last day Dec 16" in it["txt"] and "on by Dec 15 3 PM ET" in it["txt"]
+              and "PC off since Fri 4:19 PM" in it["txt"], it)
+        check("l. the never-bought slot (no NinjaTrader row in the archived post) stays out of the clock line",
+              "Rapid EOD 50K" not in it["txt"] and [r["id"] for r in W._empty_slots(F)] == ["rapid3"], W._empty_slots(F))
+        check("l. the line fits the public 120 chars uncut", W.clean(it["txt"]) == it["txt"], len(it["txt"]))
+        _, it = run(ts(2026, 12, 15, 9, 34))
+        check("l. Tue (last day tomorrow): bad, keep-alive still named (Tue 3 PM)", it["lvl"] == "bad" and "(in 1 day)" in it["txt"]
+              and "on by Dec 15" in it["txt"], it)
+        _, it = run(ts(2026, 12, 16, 10, 0))
+        check("l. Wed (last day): bad, 'turn it on so a trade can keep it open'", it["lvl"] == "bad" and "(TODAY)" in it["txt"]
+              and "so a trade" in it["txt"], it)
+        F, it = run(ts(2026, 12, 11, 20, 0))
+        check("l. Fri night, 5 days out: warn already (the owner has to get to the PC)", it["lvl"] == "warn", it)
+        F = {"post": {"t": 1}, "k7": None, "unknown": []}
+        W.k7_from_archive(F, td, ts(2026, 12, 12, 9, 34))
+        check("l. a live post -> the archive is not used", F["k7"] is None and "k7_old" not in F)
+    F = {"post": None, "k7": None, "unknown": ["k7"]}
+    W.k7_from_archive(F, None, ts(2026, 12, 12, 9, 34))
+    W.k7_from_archive(F, "/nope", ts(2026, 12, 12, 9, 34))
+    check("l. no archive folder -> nothing changes ('k7' stays unknown)", F["k7"] is None and F["unknown"] == ["k7"])
+    far = ts(2026, 12, 20, 9, 0)
+    check("l. ARCHIVE_DAYS reaches back past a Fri -> Tue silence", W.ARCHIVE_DAYS >= 8)
+    rows = {"a": [{"id": "a", "nm": "A", "base": "fill", "lf": "2026-12-09", "hard": "2026-12-16", "on": False}]}
+    check("l. re-date: a stale 'left' is recomputed from the last fill", W._k7_redate(rows, far)["a"][0]["left"] < 0
+          and W._k7_redate({"a": [{"id": "x"}]}, far) is None and W._k7_redate(None, far) is None)
 
 
 if __name__ == "__main__":

@@ -444,7 +444,8 @@ def _board_accts(F, now) -> list:
 def _empty_slots(F) -> list:
     """lead 12-07: the k7 rows of slots with no account behind them: never traded (clock from the slot's start) and NinjaTrader,
     which reports the PC's accounts, has no row for them. Nothing there can be closed for inactivity: one info line, never a warn."""
-    nt = [r for r in _l(_d(_d(F.get("post")).get("nt")).get("a")) if isinstance(r, list) and len(r) > 1]
+    post = _d(F.get("post")) or _d(F.get("k7_post"))       # 12-12: PC silent -> the archived post's NinjaTrader block
+    nt = [r for r in _l(_d(post.get("nt")).get("a")) if isinstance(r, list) and len(r) > 1]
     if not nt:
         return []                                         # no NinjaTrader block: nothing is called empty
     known = {r[1] for r in nt if r[1]}
@@ -464,12 +465,42 @@ def _ka_covers(r, now) -> bool:
     return today < act or (today == act and (t.hour, t.minute) < (16, 15))
 
 
+SILENT_WARN_LEFT = 5          # 12-12: PC silent -> warn 5 days out (the owner has to get to the PC; keep-alive needs it on)
+
+
+def _k7_silent(rows, old, now) -> dict:
+    """12-12: the 7-day clocks while the PC is silent (rows rebuilt from its last archived post, re-dated to now). The keep-alive
+    and the bots run on the PC, so nothing covers a clock until it is back: warn from SILENT_WARN_LEFT days out, bad from the
+    clock's own red (last day tomorrow / today / passed). Names the keep-alive's session: the PC has to be on before it."""
+    r = min(rows, key=lambda x: (x.get("left") if x.get("left") is not None else 99, str(x.get("id"))))
+    left = r.get("left")
+    same = [x for x in rows if x.get("hard") == r.get("hard")]
+    who = r.get("nm") if len(same) == 1 else f"{len(same)} accounts"
+    when = "TODAY" if left == 0 else "PASSED" if left is not None and left < 0 else f"in {left} day{'s' if left != 1 else ''}"
+    lvl = "bad" if any(x.get("lvl") == "bad" for x in rows) else \
+        "warn" if any(x.get("lvl") == "warn" or (x.get("left") is not None and x["left"] <= SILENT_WARN_LEFT) for x in rows) else "ok"
+    at = dt.datetime.fromtimestamp(old, _et())
+    since = f"{at:%a} {at.hour % 12 or 12}:{at:%M} {'AM' if at.hour < 12 else 'PM'}"
+    today = dt.datetime.fromtimestamp(now, _et()).date().isoformat()
+    act = str(r.get("act") or "")[:10]
+    if r.get("on") is True and act and act >= today and (left or 0) > 0:
+        tail = f"on by {day_words(act)} 3 PM ET for keep-alive"
+    else:
+        tail = "turn it on so a trade can keep it open"
+    if lvl == "ok":
+        return _it("ok", "k7", f"7-day clocks: all OK, next {day_words(r['hard'])} (PC's last report {since} ET)", now)
+    return _it(lvl, "k7", f"7-day clock: {who} last day {day_words(r['hard'])} ({when}). PC off since {since}: {tail}", now)
+
+
 def _k7_item(F, now) -> dict | None:
     k7 = _d(F.get("k7"))
     empty = {r["id"] for r in _empty_slots(F)}
     rows = [r for r in _l(k7.get("a")) if isinstance(r, dict) and r.get("hard") and r.get("id") not in empty]
     if not rows:
         return None
+    old = _f(F.get("k7_old"))                             # 12-12: clocks from the archived post (PC silent): nothing can trade
+    if old:
+        return _k7_silent(rows, old, now)
     worst = [r for r in rows if r.get("lvl") in ("warn", "bad")]
     if not worst:
         nxt = min(r["hard"] for r in rows)
@@ -817,14 +848,17 @@ def _feed_seen(prev):
                for p in _l(_d(prev).get("items")))
 
 
+ARCHIVE_DAYS = 10             # 12-12: day files read back (was 4: a PC off from Fri lost its last post by Tue, when the 7-day clocks bite)
+
+
 def _archive_last_t(d, now) -> float | None:
-    """12-12: the newest PC status post time in the archive folder d (today and the 3 days before), or None. Never raises."""
+    """12-12: the newest PC status post time in the archive folder d (today and the ARCHIVE_DAYS - 1 before), or None. Never raises."""
     if not d:
         return None
     try:
         from tools import feed_archive as FA
         best = None
-        for k in range(4):
+        for k in range(ARCHIVE_DAYS):
             for r in FA.read_day(FA.day_path(d, FA.day_of(now - k * 86400))):
                 t = _f(_d(r).get("time"))
                 if str(_d(r).get("kind") or "").startswith("le-live") and t and t <= now + 300 and (best is None or t > best):
@@ -834,6 +868,68 @@ def _archive_last_t(d, now) -> float | None:
         return None
     except Exception:  # noqa: BLE001
         return None
+
+
+def _archive_post(d, now) -> dict | None:
+    """12-12: the PC's newest status post rebuilt from the archive folder d (its core + ext parts, tools/pc_feed.pick over today
+    and the ARCHIVE_DAYS - 1 before), or None. For the 7-day clocks while the PC is silent: past ntfy's 12-hour cache the live read has
+    nothing, yet the clocks (last fill days) cannot have moved since. Never raises."""
+    if not d:
+        return None
+    try:
+        from tools import feed_archive as FA, pc_feed as PF
+        rows = []
+        for k in range(ARCHIVE_DAYS):
+            rows += FA.read_day(FA.day_path(d, FA.day_of(now - k * 86400)))
+        msgs = [{"event": "message", "time": int(_f(r.get("time"))), "message": json.dumps(r["msg"])} for r in rows
+                if isinstance(r, dict) and isinstance(r.get("msg"), dict) and str(r.get("kind") or "").startswith("le-live")
+                and _f(r.get("time")) and _f(r.get("time")) <= now + 300]
+        L = PF.pick(msgs)
+        return L if isinstance(L, dict) else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _k7_redate(k7, now) -> dict | None:
+    """12-12: an old post's 7-day block re-dated to now (left / sessions / level recomputed by engine/clock7.row from each row's
+    last fill, or its start for a never-traded slot). None when no row survives. Never raises."""
+    try:
+        from engine import clock7
+        out = []
+        for r in _l(_d(k7).get("a")):
+            if not isinstance(r, dict) or not r.get("id") or not r.get("hard"):
+                continue
+            try:
+                lim = int(r.get("lim") or clock7.LIMIT_DAYS)
+                base = dt.date.fromisoformat(str(r["hard"])[:10]) - dt.timedelta(days=lim)
+            except (TypeError, ValueError):
+                continue
+            if r.get("base") == "fill" and r.get("lf"):
+                n = clock7.row(r["id"], r.get("nm") or r["id"], r["lf"], None, now, r.get("on"))
+            else:
+                n = clock7.row(r["id"], r.get("nm") or r["id"], None, (base + dt.timedelta(days=1)).isoformat(), now, r.get("on"))
+            if n:
+                out.append(n)
+        return {"t": int(now), "a": sorted(out, key=lambda x: (x["left"], x["id"]))} if out else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def k7_from_archive(F: dict, d, now) -> None:
+    """12-12: no live post -> the 7-day clocks from the archive (F["k7"], F["k7_old"] = that post's time, F["k7_post"] for the
+    empty-slot check) and 'k7' leaves F["unknown"]. Nothing changes when a live post exists or the archive has no clocks."""
+    if F.get("post") or F.get("k7") or not d:
+        return
+    AP = _archive_post(d, now)
+    try:
+        from engine import clock7
+        k7 = _k7_redate(clock7.from_post(AP, now), now) if AP else None
+    except Exception:  # noqa: BLE001
+        k7 = None
+    if not k7:
+        return
+    F["k7"], F["k7_old"], F["k7_post"] = k7, _f(_d(AP.get("reporter")).get("t")) or _f(AP.get("t")), AP
+    F["unknown"] = [u for u in _l(F.get("unknown")) if u != "k7"]
 
 
 def _feed_recovered(d, since, now) -> bool:
@@ -889,6 +985,7 @@ def main(argv=None) -> int:
     if a.archive_dir and not a.dry_run:                     # first, so the feed rule below sees the newest PC posts
         print(archive_feed(a.archive_dir, F, a.offline))
     F["pc_last_t"] = _archive_last_t(a.archive_dir, now)
+    k7_from_archive(F, a.archive_dir, now)
     F["feed_seen_before"] = _feed_seen(prev) and not _feed_recovered(a.archive_dir, _f(_d(prev).get("t")), now)
     cur = items(F)
     doc = merge(prev, cur, now, F.get("unknown"))
