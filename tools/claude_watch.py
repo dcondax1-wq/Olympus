@@ -926,21 +926,48 @@ def _k7_redate(k7, now) -> dict | None:
         return None
 
 
-def k7_from_archive(F: dict, d, now) -> None:
+SEED_MAX_AGE_S = 14 * 86400   # a k7 seed older than this is not used (the clocks it knew have long run out)
+
+
+def k7_from_archive(F: dict, d, now, seed=None) -> None:
     """12-12: no live post -> the 7-day clocks from the archive (F["k7"], F["k7_old"] = that post's time, F["k7_post"] for the
-    empty-slot check) and 'k7' leaves F["unknown"]. Nothing changes when a live post exists or the archive has no clocks."""
-    if F.get("post") or F.get("k7") or not d:
+    empty-slot check) and 'k7' leaves F["unknown"]. No archive clocks (a new container wiped the scratchpad folder) -> from
+    seed, the last run's public-safe rows in nq/updates.json "k7seed" (k7_seed). Nothing changes when a live post exists."""
+    if F.get("post") or F.get("k7"):
         return
-    AP = _archive_post(d, now)
+    AP = _archive_post(d, now) if d else None
     try:
         from engine import clock7
         k7 = _k7_redate(clock7.from_post(AP, now), now) if AP else None
     except Exception:  # noqa: BLE001
         k7 = None
-    if not k7:
-        return
-    F["k7"], F["k7_old"], F["k7_post"] = k7, _f(_d(AP.get("reporter")).get("t")) or _f(AP.get("t")), AP
+    if k7:
+        F["k7"], F["k7_old"], F["k7_post"] = k7, _f(_d(AP.get("reporter")).get("t")) or _f(AP.get("t")), AP
+    else:
+        sd = _d(seed)
+        st = _f(sd.get("t"))
+        rows = [dict(r, id=r["nm"]) for r in _l(sd.get("a")) if isinstance(r, dict) and r.get("nm") and r.get("hard")]
+        k7 = _k7_redate({"a": rows}, now) if rows and st and 0 <= now - st <= SEED_MAX_AGE_S else None
+        if not k7:
+            return
+        F["k7"], F["k7_old"], F["k7_post"] = k7, st, None
     F["unknown"] = [u for u in _l(F.get("unknown")) if u != "k7"]
+
+
+def k7_seed(F: dict) -> dict | None:
+    """12-12: this run's 7-day rows, public-safe (account names + days: no ids, no $; never-bought empty slots left out), for
+    nq/updates.json "k7seed", so a run whose scratchpad archive is gone can still count the clocks of a silent PC. None when
+    this run knows no clocks."""
+    try:
+        empty = {r.get("id") for r in _empty_slots(F)}
+        rows = [{k: r[k] for k in ("nm", "base", "lf", "hard", "lim", "on", "act") if r.get(k) is not None}
+                for r in _l(_d(F.get("k7")).get("a")) if isinstance(r, dict) and r.get("hard") and r.get("nm")
+                and r.get("id") not in empty]
+        post = _d(F.get("post"))
+        t = _f(F.get("k7_old")) or _f(_d(post.get("reporter")).get("t")) or _f(post.get("t"))
+        return {"t": int(t), "a": [dict(r, nm=clean(r["nm"])[:40]) for r in rows[:12]]} if rows and t else None
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def _feed_recovered(d, since, now) -> bool:
@@ -996,10 +1023,13 @@ def main(argv=None) -> int:
     if a.archive_dir and not a.dry_run:                     # first, so the feed rule below sees the newest PC posts
         print(archive_feed(a.archive_dir, F, a.offline))
     F["pc_last_t"] = _archive_last_t(a.archive_dir, now)
-    k7_from_archive(F, a.archive_dir, now)
+    k7_from_archive(F, a.archive_dir, now, _d(prev).get("k7seed"))
     F["feed_seen_before"] = _feed_seen(prev) and not _feed_recovered(a.archive_dir, _f(_d(prev).get("t")), now)
     cur = items(F)
     doc = merge(prev, cur, now, F.get("unknown"))
+    seed = k7_seed(F) or _d(prev).get("k7seed")
+    if isinstance(seed, dict) and seed.get("a"):
+        doc["k7seed"] = seed
     if a.dry_run:
         for it in doc["items"]:
             print(f"[{it['lvl']:4}] {it['txt']}")

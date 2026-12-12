@@ -647,6 +647,20 @@ def k7_silent():
         F = {"post": {"t": 1}, "k7": None, "unknown": []}
         W.k7_from_archive(F, td, ts(2026, 12, 12, 9, 34))
         check("l. a live post -> the archive is not used", F["k7"] is None and "k7_old" not in F)
+        F, it = run(ts(2026, 12, 12, 9, 34))
+        seed = W.k7_seed(F)
+        check("l. seed: names + days only (no ids, no $), the never-bought slot left out, the post's time",
+              seed and seed["t"] == int(last) and sorted(r["nm"] for r in seed["a"]) == ["ATLAS 25K funded", "Zlarior 50K"]
+              and all("id" not in r for r in seed["a"]) and "$" not in json.dumps(seed), seed)
+    for when, want in ((ts(2026, 12, 12, 9, 34), ("warn", "(in 4 days)")), (ts(2026, 12, 15, 9, 34), ("bad", "(in 1 day)"))):
+        F = {"post": None, "k7": None, "unknown": ["k7"]}
+        W.k7_from_archive(F, "/nope", when, seed)
+        it = W._k7_item(F, when)
+        check(f"l. archive gone (new container) -> clocks from the seed, re-dated: {want}",
+              it and it["lvl"] == want[0] and want[1] in it["txt"] and "2 accounts" in it["txt"] and "k7" not in F["unknown"], it)
+    F = {"post": None, "k7": None, "unknown": ["k7"]}
+    W.k7_from_archive(F, None, ts(2026, 12, 30, 9, 0), seed)
+    check("l. a seed older than 14 days is not used", F["k7"] is None and F["unknown"] == ["k7"])
     F = {"post": None, "k7": None, "unknown": ["k7"]}
     W.k7_from_archive(F, None, ts(2026, 12, 12, 9, 34))
     W.k7_from_archive(F, "/nope", ts(2026, 12, 12, 9, 34))
