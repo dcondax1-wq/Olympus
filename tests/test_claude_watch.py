@@ -171,7 +171,7 @@ def main():
     # ------------------------------------------------------------------ d
     Fn = W.collect(SITE, now, None, offline=True, board={})
     cn = by_k(W.items(Fn))
-    check("d. no PC post: a bad 'No PC report' line, no account lines", cn.get("pc", {}).get("lvl") == "bad" and "No PC report" in cn["pc"]["txt"]
+    check("d. no PC post: a bad 'No PC report' line, no account lines", cn.get("pc", {}).get("lvl") == "bad" and "o PC report" in cn["pc"]["txt"]
           and not any(k.startswith("acct:") for k in cn), cn)
     Fb = W.collect(SITE, now, None, offline=True, board={"pc": {"t": now - 300}})
     check("d. no ntfy but a fresh heartbeat: PC fine via heartbeat", by_k(W.items(Fb)).get("pc", {}).get("lvl") == "ok", by_k(W.items(Fb)).get("pc"))
@@ -591,6 +591,13 @@ def pc_last():
               it["lvl"] == "bad" and "since Fri 4:19 PM ET" in it["txt"] and "12.4 h" in it["txt"], it)
     check("k. no archive folder -> None, the old line", W._archive_last_t(None, now) is None and W._archive_last_t("/nope", now) is None
           and "last 70 min" in W._pc_item({"post": None, "board": {}, "why": "offline"}, now)["txt"])
+    mon = ts(2026, 12, 14, 2, 41)
+    it = W._pc_item({"post": None, "board": {}, "why": "offline", "pc_last_t": last}, mon)
+    check("k. Mon 02:41 ET (trading hours) the same silence reads 'PC SILENT IN TRADING HOURS' (a NEW line, not the weekend's)",
+          it["lvl"] == "bad" and it["txt"].startswith("PC SILENT IN TRADING HOURS: no PC report since Fri 4:19 PM ET"), it)
+    check("k. Sat (no trading) keeps the plain line", W._pc_item({"post": None, "board": {}, "why": "offline", "pc_last_t": last},
+                                                                 ts(2026, 12, 12, 13, 0))["txt"].startswith("No PC report since"))
+    check("k. trading-hours line fits 120 chars uncut", W.clean(it["txt"]) == it["txt"], len(it["txt"]))
 
 
 def k7_silent():

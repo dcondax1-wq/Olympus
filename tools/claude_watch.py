@@ -338,6 +338,15 @@ def _it(lvl, k, txt, now) -> dict:
 FEED_ALIVE_MIN = 9   # a FEED STALE post whose last 1-min bar is at most this old = bars still arriving, just late
 
 
+def _trading_hours(now) -> bool:
+    """12-12: the bots' live window (weekdays 01:30-16:00 ET, no CME full closure: engine/notify.silent_window). Never raises."""
+    try:
+        from engine import notify
+        return bool(notify.silent_window(now))
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def _pc_item(F, now) -> dict:
     L = F.get("post")
     stop = TC.bot_stopped(L) if L else ""
@@ -351,10 +360,12 @@ def _pc_item(F, now) -> dict:
         if why and why != "offline" and not why.startswith("no status post"):   # rt: Claude's read failed, not the PC
             return _it("warn", "pc", f"Claude could not read the PC report ({why[:40]}): it tries again next check", now)
         lt = _f(F.get("pc_last_t"))                  # 12-12: the archive keeps the last post past ntfy's 12-hour cache
+        hot = _trading_hours(now)                    # 12-12: a weekend-long red line read the same on Monday 02:00 ET: say it
+        lead = "PC SILENT IN TRADING HOURS: no" if hot else "No"
         if lt and 0 < now - lt:
-            return _it("bad", "pc", f"No PC report since {dt.datetime.fromtimestamp(lt, _et()):%a %-I:%M %p} ET ({ago(now - lt)} ago): "
+            return _it("bad", "pc", f"{lead} PC report since {dt.datetime.fromtimestamp(lt, _et()):%a %-I:%M %p} ET ({ago(now - lt)} ago): "
                        "is the PC on and the bot running?", now)
-        return _it("bad", "pc", "No PC report in the last 70 min: is the PC on and the bot running?", now)
+        return _it("bad", "pc", f"{lead} PC report in the last 70 min: is the PC on and the bot running?", now)
     if stop:
         return _it("warn", "pc", f"PC says: {stop}. Accounts show the last live balances", now)
     V = _d(L.get("pc_verdict"))
