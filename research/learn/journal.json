@@ -99,7 +99,7 @@
   },
   "status": "rejected",
   "key": "variant|F4 ATLAS skip middle of the range",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-24",
@@ -191,7 +191,7 @@
   },
   "status": "rejected",
   "key": "trial|blitz|half|pd_room=far",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-24",
@@ -205,7 +205,7 @@
   },
   "status": "rejected",
   "key": "variant|F5 BLITZ skip half-used day",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-24",
@@ -232,7 +232,7 @@
   },
   "status": "rejected",
   "key": "variant|F1 LIT skip late chase",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-24",
@@ -246,7 +246,7 @@
   },
   "status": "rejected",
   "key": "variant|F2 LIT skip mid-retrace fade",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-24",
@@ -260,7 +260,7 @@
   },
   "status": "rejected",
   "key": "variant|F3 LIT x1.5 at the day's extreme",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-24",
@@ -278,7 +278,7 @@
   },
   "status": "confirmed",
   "key": "market|after|big_day_before",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-24",
@@ -296,7 +296,7 @@
   },
   "status": "confirmed",
   "key": "market|after|big_overnight",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-24",
@@ -314,7 +314,7 @@
   },
   "status": "watching",
   "key": "market|after|inside_day_before",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-24",
@@ -332,7 +332,7 @@
   },
   "status": "watching",
   "key": "market|after|nr7_before",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-24",
@@ -350,7 +350,7 @@
   },
   "status": "confirmed",
   "key": "market|after|quiet_day_before",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-24",
@@ -368,7 +368,7 @@
   },
   "status": "confirmed",
   "key": "market|after|small_overnight",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-24",
@@ -381,7 +381,7 @@
   },
   "status": "confirmed",
   "key": "market|back_to_open",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-24",
@@ -394,7 +394,7 @@
   },
   "status": "confirmed",
   "key": "market|fib_no_free_edge",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-24",
@@ -407,7 +407,7 @@
   },
   "status": "confirmed",
   "key": "market|fvg_fill",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-24",
@@ -420,7 +420,7 @@
   },
   "status": "confirmed",
   "key": "market|measured_move",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-24",
@@ -433,7 +433,7 @@
   },
   "status": "confirmed",
   "key": "market|retrace|shallow_vs_deep",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-24",
@@ -447,7 +447,7 @@
   },
   "status": "rejected",
   "key": "variant|S1 expansion pullback 0.5 -> extreme",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-24",
@@ -461,7 +461,7 @@
   },
   "status": "rejected",
   "key": "variant|S2 deep pullback 0.79 -> 1.272",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-24",
@@ -475,7 +475,7 @@
   },
   "status": "rejected",
   "key": "variant|S3 expansion follows expansion (first 5m displacement)",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-25",
@@ -947,19 +947,19 @@
   "evidence": {},
   "status": "rejected",
   "key": "ideamill|confirm|1h vwap momentum",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-25",
   "pillar": "market",
   "lens": "idea mill",
-  "noticed": "idea mill: 56360 ideas tested so far; 0 passed discovery (FDR), 0 the many-tests haircut, 0 all 3 hold-outs; a random-sign placebo gives 0 / 0 / 0; family-first (v3): 0 of 52 families passed, 0 variants survived the hold-outs",
+  "noticed": "idea mill: 56560 ideas tested so far; 0 passed discovery (FDR), 0 the many-tests haircut, 0 all 3 hold-outs; a random-sign placebo gives 0 / 0 / 0; family-first (v3): 0 of 52 families passed, 0 variants survived the hold-outs",
   "evidence": {
-   "n": 56360
+   "n": 56560
   },
   "status": "watching",
   "key": "ideamill|summary",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-26",
@@ -1085,7 +1085,7 @@
   },
   "status": "watching",
   "key": "regime2026|s1_forward",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-26",
@@ -1296,7 +1296,7 @@
   },
   "status": "watching",
   "key": "litlearn|gate|cisd1m",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-26",
@@ -1311,7 +1311,7 @@
   },
   "status": "confirmed",
   "key": "litlearn|gate|depth",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-26",
@@ -1326,7 +1326,7 @@
   },
   "status": "confirmed",
   "key": "litlearn|gate|disp",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-26",
@@ -1341,7 +1341,7 @@
   },
   "status": "watching",
   "key": "litlearn|gate|inducement",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-26",
@@ -1356,7 +1356,7 @@
   },
   "status": "confirmed",
   "key": "litlearn|gate|limit_wait",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-26",
@@ -1371,7 +1371,7 @@
   },
   "status": "watching",
   "key": "litlearn|gate|monday",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-26",
@@ -1386,7 +1386,7 @@
   },
   "status": "watching",
   "key": "litlearn|gate|one_a_day",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-26",
@@ -1401,7 +1401,7 @@
   },
   "status": "confirmed",
   "key": "litlearn|gate|stop_size",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-26",
@@ -1416,7 +1416,7 @@
   },
   "status": "watching",
   "key": "litlearn|gate|target",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-26",
@@ -1431,7 +1431,7 @@
   },
   "status": "watching",
   "key": "litlearn|gate|window",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-26",
@@ -1446,7 +1446,7 @@
   },
   "status": "watching",
   "key": "litlearn|gate|wk_stop",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-26",
@@ -1462,7 +1462,7 @@
   },
   "status": "watching",
   "key": "litlearn|prop|cisd1m_15",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-26",
@@ -1478,7 +1478,7 @@
   },
   "status": "watching",
   "key": "litlearn|prop|depth_0.3",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-26",
@@ -1494,7 +1494,7 @@
   },
   "status": "watching",
   "key": "litlearn|prop|depth_0.75",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-26",
@@ -1510,7 +1510,7 @@
   },
   "status": "watching",
   "key": "litlearn|prop|disp_0.6",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-26",
@@ -1526,7 +1526,7 @@
   },
   "status": "watching",
   "key": "litlearn|prop|disp_1.0",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-26",
@@ -1542,7 +1542,7 @@
   },
   "status": "watching",
   "key": "litlearn|prop|idm_2",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-26",
@@ -1558,7 +1558,7 @@
   },
   "status": "watching",
   "key": "litlearn|prop|no_idm",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-26",
@@ -1574,7 +1574,7 @@
   },
   "status": "watching",
   "key": "litlearn|prop|no_monday",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-26",
@@ -1590,7 +1590,7 @@
   },
   "status": "watching",
   "key": "litlearn|prop|sb_only",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-26",
@@ -1606,7 +1606,7 @@
   },
   "status": "watching",
   "key": "litlearn|prop|skip_vix25",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-26",
@@ -1622,7 +1622,7 @@
   },
   "status": "watching",
   "key": "litlearn|prop|tdo_side",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-26",
@@ -1638,7 +1638,7 @@
   },
   "status": "watching",
   "key": "litlearn|prop|two_a_day",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-11-26",
@@ -1654,7 +1654,7 @@
   },
   "status": "watching",
   "key": "litlearn|prop|wait_12",
-  "checked": "2026-12-11"
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-12-01",
@@ -1666,7 +1666,8 @@
    "taken": 1
   },
   "status": "watching",
-  "key": "litlearn|day|2026-12-01"
+  "key": "litlearn|day|2026-12-01",
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-12-02",
@@ -1678,7 +1679,8 @@
    "taken": 1
   },
   "status": "watching",
-  "key": "litlearn|day|2026-12-02"
+  "key": "litlearn|day|2026-12-02",
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-12-03",
@@ -1690,7 +1692,8 @@
    "taken": 1
   },
   "status": "watching",
-  "key": "litlearn|day|2026-12-03"
+  "key": "litlearn|day|2026-12-03",
+  "checked": "2026-12-12"
  },
  {
   "date": "2026-12-11",
@@ -1988,6 +1991,314 @@
  },
  {
   "date": "2026-12-11",
+  "pillar": "lit",
+  "lens": "structure",
+  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.576 / 0.455 / -0.141 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+  "evidence": {
+   "n": 143,
+   "usd": -11183,
+   "z": -1.22
+  },
+  "status": "rejected",
+  "key": "lesson|lit|st_used=half",
+  "was": "watching"
+ },
+ {
+  "date": "2026-12-12",
+  "pillar": "atlas",
+  "lens": "context",
+  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+  "evidence": {
+   "n": 226,
+   "usd": 13770,
+   "z": 1.74
+  },
+  "status": "watching",
+  "key": "lesson|atlas|regime=mixed & session=London 02-05",
+  "was": "rejected"
+ },
+ {
+  "date": "2026-12-12",
+  "pillar": "atlas",
+  "lens": "context",
+  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+  "evidence": {
+   "n": 226,
+   "usd": 13770,
+   "z": 1.74
+  },
+  "status": "rejected",
+  "key": "lesson|atlas|regime=mixed & session=London 02-05",
+  "was": "watching"
+ },
+ {
+  "date": "2026-12-12",
+  "pillar": "atlas",
+  "lens": "structure",
+  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+  "evidence": {
+   "n": 376,
+   "usd": -13641,
+   "z": -1.36
+  },
+  "status": "watching",
+  "key": "lesson|atlas|st_pos=high",
+  "was": "rejected"
+ },
+ {
+  "date": "2026-12-12",
+  "pillar": "atlas",
+  "lens": "structure",
+  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+  "evidence": {
+   "n": 376,
+   "usd": -13641,
+   "z": -1.36
+  },
+  "status": "rejected",
+  "key": "lesson|atlas|st_pos=high",
+  "was": "watching"
+ },
+ {
+  "date": "2026-12-12",
+  "pillar": "atlas",
+  "lens": "context",
+  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+  "evidence": {
+   "n": 563,
+   "usd": 16207,
+   "z": 1.29
+  },
+  "status": "watching",
+  "key": "lesson|atlas|vix_band=VIX 15-20",
+  "was": "rejected"
+ },
+ {
+  "date": "2026-12-12",
+  "pillar": "atlas",
+  "lens": "context",
+  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+  "evidence": {
+   "n": 563,
+   "usd": 16207,
+   "z": 1.29
+  },
+  "status": "rejected",
+  "key": "lesson|atlas|vix_band=VIX 15-20",
+  "was": "watching"
+ },
+ {
+  "date": "2026-12-12",
+  "pillar": "atlas",
+  "lens": "context",
+  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+  "evidence": {
+   "n": 266,
+   "usd": 29694,
+   "z": 3.4
+  },
+  "status": "confirmed",
+  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
+  "was": "rejected"
+ },
+ {
+  "date": "2026-12-12",
+  "pillar": "atlas",
+  "lens": "context",
+  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+  "evidence": {
+   "n": 266,
+   "usd": 29694,
+   "z": 3.4
+  },
+  "status": "rejected",
+  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
+  "was": "confirmed"
+ },
+ {
+  "date": "2026-12-12",
+  "pillar": "blitz",
+  "lens": "context",
+  "noticed": "BLITZ does worse when: Tuesdays. avg R 0.059 / 0.016 / -0.042 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+  "evidence": {
+   "n": 413,
+   "usd": -3809,
+   "z": -1.53
+  },
+  "status": "watching",
+  "key": "lesson|blitz|dow=Tue",
+  "was": "rejected"
+ },
+ {
+  "date": "2026-12-12",
+  "pillar": "blitz",
+  "lens": "context",
+  "noticed": "BLITZ does worse when: Tuesdays. avg R 0.059 / 0.016 / -0.042 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+  "evidence": {
+   "n": 413,
+   "usd": -3809,
+   "z": -1.53
+  },
+  "status": "rejected",
+  "key": "lesson|blitz|dow=Tue",
+  "was": "watching"
+ },
+ {
+  "date": "2026-12-12",
+  "pillar": "blitz",
+  "lens": "context",
+  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+  "evidence": {
+   "n": 123,
+   "usd": -2449,
+   "z": -2.04
+  },
+  "status": "confirmed",
+  "key": "lesson|blitz|prior_day=big & dow=Tue",
+  "was": "rejected"
+ },
+ {
+  "date": "2026-12-12",
+  "pillar": "blitz",
+  "lens": "context",
+  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+  "evidence": {
+   "n": 123,
+   "usd": -2449,
+   "z": -2.04
+  },
+  "status": "rejected",
+  "key": "lesson|blitz|prior_day=big & dow=Tue",
+  "was": "confirmed"
+ },
+ {
+  "date": "2026-12-12",
+  "pillar": "blitz",
+  "lens": "context",
+  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.271 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+  "evidence": {
+   "n": 159,
+   "usd": -4611,
+   "z": -2.19
+  },
+  "status": "confirmed",
+  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
+  "was": "rejected"
+ },
+ {
+  "date": "2026-12-12",
+  "pillar": "blitz",
+  "lens": "context",
+  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.271 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+  "evidence": {
+   "n": 159,
+   "usd": -4611,
+   "z": -2.19
+  },
+  "status": "rejected",
+  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
+  "was": "confirmed"
+ },
+ {
+  "date": "2026-12-12",
+  "pillar": "blitz",
+  "lens": "structure",
+  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+  "evidence": {
+   "n": 167,
+   "usd": 3203,
+   "z": 1.41
+  },
+  "status": "watching",
+  "key": "lesson|blitz|st_disp=yes",
+  "was": "rejected"
+ },
+ {
+  "date": "2026-12-12",
+  "pillar": "blitz",
+  "lens": "structure",
+  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+  "evidence": {
+   "n": 167,
+   "usd": 3203,
+   "z": 1.41
+  },
+  "status": "rejected",
+  "key": "lesson|blitz|st_disp=yes",
+  "was": "watching"
+ },
+ {
+  "date": "2026-12-12",
+  "pillar": "blitz",
+  "lens": "structure",
+  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.046 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+  "evidence": {
+   "n": 281,
+   "usd": -4709,
+   "z": -2.45
+  },
+  "status": "confirmed",
+  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
+  "was": "rejected"
+ },
+ {
+  "date": "2026-12-12",
+  "pillar": "blitz",
+  "lens": "structure",
+  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.046 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+  "evidence": {
+   "n": 281,
+   "usd": -4709,
+   "z": -2.45
+  },
+  "status": "rejected",
+  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
+  "was": "confirmed"
+ },
+ {
+  "date": "2026-12-12",
+  "pillar": "blitz",
+  "lens": "structure",
+  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+  "evidence": {
+   "n": 480,
+   "usd": -4742,
+   "z": -1.7
+  },
+  "status": "watching",
+  "key": "lesson|blitz|st_used=half",
+  "was": "rejected"
+ },
+ {
+  "date": "2026-12-12",
+  "pillar": "blitz",
+  "lens": "structure",
+  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+  "evidence": {
+   "n": 480,
+   "usd": -4742,
+   "z": -1.7
+  },
+  "status": "rejected",
+  "key": "lesson|blitz|st_used=half",
+  "was": "watching"
+ },
+ {
+  "date": "2026-12-12",
+  "pillar": "lit",
+  "lens": "structure",
+  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.576 / 0.455 / -0.141 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+  "evidence": {
+   "n": 143,
+   "usd": -11183,
+   "z": -1.22
+  },
+  "status": "watching",
+  "key": "lesson|lit|st_used=half",
+  "was": "rejected"
+ },
+ {
+  "date": "2026-12-12",
   "pillar": "lit",
   "lens": "structure",
   "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.576 / 0.455 / -0.141 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",

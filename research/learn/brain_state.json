@@ -1,7 +1,7 @@
 {
  "v": 1,
  "kind": "brain-state",
- "built": "2026-12-11 04:53 UTC",
+ "built": "2026-12-12 02:01 UTC",
  "paper_only": true,
  "market": {
   "regime": "trend",
@@ -33,11 +33,11 @@
    "name": "LIT (Zlarior)",
    "confidence": 87,
    "lessons": 4,
-   "watching": 24,
+   "watching": 27,
    "rejected": 3,
    "needs_owner_yes": 0,
    "last_learned": {
-    "date": "2026-12-11",
+    "date": "2026-12-12",
     "what": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.576 / 0.455 / -0.141 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
     "status": "watching"
    },
@@ -118,7 +118,7 @@
    "rejected": 1,
    "needs_owner_yes": 0,
    "last_learned": {
-    "date": "2026-12-11",
+    "date": "2026-12-12",
     "what": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
     "status": "confirmed"
    },
@@ -134,7 +134,7 @@
    "rejected": 2,
    "needs_owner_yes": 0,
    "last_learned": {
-    "date": "2026-12-11",
+    "date": "2026-12-12",
     "what": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
     "status": "watching"
    },
@@ -163,7 +163,7 @@
    "needs_owner_yes": 0,
    "last_learned": {
     "date": "2026-11-25",
-    "what": "idea mill: 56360 ideas tested so far; 0 passed discovery (FDR), 0 the many-tests haircut, 0 all 3 hold-outs; a random-sign placebo gives 0 / 0 / 0; family-first (v3): 0 of 52 families passed, 0 variants survived the hold-outs",
+    "what": "idea mill: 56560 ideas tested so far; 0 passed discovery (FDR), 0 the many-tests haircut, 0 all 3 hold-outs; a random-sign placebo gives 0 / 0 / 0; family-first (v3): 0 of 52 families passed, 0 variants survived the hold-outs",
     "status": "watching"
    },
    "testing_next": "watching: the day after an inside day: an expansion day (1.5+ ATR) 15.0%, 21.4%, 0.0% of the time (2021-25 / Jan-Jun / Jul-now) vs 13.0%, 17.2%, 12.6% normally - mixed",
@@ -173,10 +173,10 @@
  },
  "added_today": 11,
  "ideamill": {
-  "made": "2026-12-11 04:53 UTC",
+  "made": "2026-12-12 02:00 UTC",
   "data_end": "2026-12-03",
-  "tested_this_week": 200,
-  "tested_total": 56360,
+  "tested_this_week": 400,
+  "tested_total": 56560,
   "passed_discovery": 0,
   "passed_haircut": 0,
   "passed_holdouts": 0,

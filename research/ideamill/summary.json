@@ -1,13 +1,13 @@
 {
- "made": "2026-12-11 04:53 UTC",
+ "made": "2026-12-12 02:00 UTC",
  "data_end": "2026-12-03",
  "design": "research/ideamill/DESIGN.md",
  "counts": {
-  "trials_total": 56360,
-  "scored": 31924,
-  "too_few": 22276,
+  "trials_total": 56560,
+  "scored": 32112,
+  "too_few": 22288,
   "untestable": 2160,
-  "discovery_mean_positive": 5431,
+  "discovery_mean_positive": 5462,
   "raw_p_below_0.05": 410,
   "G1_bh": 0,
   "G2_dsr": 0,
@@ -17,7 +17,7 @@
   "placebo_G2": 0,
   "placebo_G3": 0,
   "expected_false_G1_bh_bound": 0.0,
-  "expected_raw_p05_by_luck": 1596.0,
+  "expected_raw_p05_by_luck": 1606.0,
   "v3_families": 52,
   "v3_stageA": 0,
   "v3_stageB": 0,
@@ -31,7 +31,7 @@
   ],
   "confirm_track": "rejected",
   "tested_this_run": 200,
-  "seconds": 11
+  "seconds": 10
  },
  "families": [
   {
@@ -332,19 +332,19 @@
   },
   {
    "family": "pd_sweep|fade",
-   "variants": 1000,
+   "variants": 1028,
    "simes_p": 1.0,
    "stageA": false,
    "best_p": 0.02691,
-   "positive": 100
+   "positive": 103
   },
   {
    "family": "pd_sweep|with",
-   "variants": 1256,
+   "variants": 1416,
    "simes_p": 1.0,
    "stageA": false,
    "best_p": 0.02571,
-   "positive": 267
+   "positive": 295
   },
   {
    "family": "pm_break|fade",
@@ -675,8 +675,8 @@
  ],
  "week": {
   "week_from": "2026-12-07",
-  "tested_this_week": 200,
-  "tested_total": 56360,
+  "tested_this_week": 400,
+  "tested_total": 56560,
   "survived_total": 0
  },
  "of": {

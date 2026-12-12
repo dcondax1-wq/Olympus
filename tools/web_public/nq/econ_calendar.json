@@ -1,9 +1,9 @@
 {
  "v": 1,
  "kind": "econ-calendar",
- "built": "2026-12-10 23:55 ET",
- "from": "2026-12-10",
- "to": "2026-12-23",
+ "built": "2026-12-11 21:03 ET",
+ "from": "2026-12-11",
+ "to": "2026-12-24",
  "tz": "ET",
  "sources": {
   "events_csv": {
@@ -32,22 +32,6 @@
   }
  },
  "events": [
-  {
-   "date": "2026-12-10",
-   "time": "08:30",
-   "title": "CPI (consumer inflation)",
-   "kind": "cpi",
-   "impact": "high",
-   "src": "bls.gov release schedule (fetched 2026-11-17)"
-  },
-  {
-   "date": "2026-12-10",
-   "time": "08:30",
-   "title": "Jobless claims (weekly)",
-   "kind": "claims",
-   "impact": "medium",
-   "src": "DOL weekly schedule (derived: every Thursday, Wednesday on a holiday)"
-  },
   {
    "date": "2026-12-11",
    "time": "14:00",
@@ -106,6 +90,14 @@
   },
   {
    "date": "2026-12-17",
+   "time": "08:30",
+   "title": "Jobless claims (weekly)",
+   "kind": "claims",
+   "impact": "medium",
+   "src": "DOL weekly schedule (derived: every Thursday, Wednesday on a holiday)"
+  },
+  {
+   "date": "2026-12-24",
    "time": "08:30",
    "title": "Jobless claims (weekly)",
    "kind": "claims",

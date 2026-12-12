@@ -1,14 +1,14 @@
 {
  "v": 1,
  "kind": "data-health",
- "built": "2026-12-10 23:55 ET",
- "built_t": 1796964947,
+ "built": "2026-12-11 21:03 ET",
+ "built_t": 1797040996,
  "status": "red",
- "say": "3 red, 10 amber of 15 checks. NQ_1m.csv: 5 sessions behind.",
+ "say": "3 red, 10 amber of 15 checks. NQ_1m.csv: 6 sessions behind.",
  "sessions": 30,
- "from": "2026-10-30",
- "to": "2026-12-10",
- "last_session": "2026-12-10",
+ "from": "2026-11-02",
+ "to": "2026-12-11",
+ "last_session": "2026-12-11",
  "files": [
   {
    "file": "NQ_1m.csv",
@@ -22,10 +22,10 @@
    "gap_sessions": 0,
    "worst": [],
    "day": "2026-12-03",
-   "behind": 5,
+   "behind": 6,
    "stale": true,
    "status": "red",
-   "say": "5 sessions behind"
+   "say": "6 sessions behind"
   },
   {
    "file": "NQ_5m.csv",
@@ -39,10 +39,10 @@
    "gap_sessions": 0,
    "worst": [],
    "day": "2026-12-03",
-   "behind": 5,
+   "behind": 6,
    "stale": true,
    "status": "red",
-   "say": "5 sessions behind"
+   "say": "6 sessions behind"
   },
   {
    "file": "VIX_1d.csv",
@@ -56,10 +56,10 @@
    "worst": [],
    "bad_ohlc": 0,
    "day": "2026-12-03",
-   "behind": 5,
+   "behind": 6,
    "stale": true,
    "status": "red",
-   "say": "5 sessions behind"
+   "say": "6 sessions behind"
   },
   {
    "file": "CBOE_vol_1d.csv",
@@ -73,10 +73,10 @@
    "worst": [],
    "bad_ohlc": 0,
    "day": "2026-12-03",
-   "behind": 5,
+   "behind": 6,
    "stale": true,
    "status": "amber",
-   "say": "5 sessions behind"
+   "say": "6 sessions behind"
   },
   {
    "file": "ES_15m.csv",
@@ -90,10 +90,10 @@
    "gap_sessions": 0,
    "worst": [],
    "day": "2026-12-03",
-   "behind": 5,
+   "behind": 6,
    "stale": true,
    "status": "amber",
-   "say": "5 sessions behind"
+   "say": "6 sessions behind"
   },
   {
    "file": "ES_1d.csv",
@@ -107,10 +107,10 @@
    "gap_sessions": 0,
    "worst": [],
    "day": "2026-12-03",
-   "behind": 5,
+   "behind": 6,
    "stale": true,
    "status": "amber",
-   "say": "5 sessions behind"
+   "say": "6 sessions behind"
   },
   {
    "file": "ES_1h.csv",
@@ -124,10 +124,10 @@
    "gap_sessions": 0,
    "worst": [],
    "day": "2026-12-03",
-   "behind": 5,
+   "behind": 6,
    "stale": true,
    "status": "amber",
-   "say": "5 sessions behind"
+   "say": "6 sessions behind"
   },
   {
    "file": "ES_5m.csv",
@@ -141,10 +141,10 @@
    "gap_sessions": 0,
    "worst": [],
    "day": "2026-12-03",
-   "behind": 5,
+   "behind": 6,
    "stale": true,
    "status": "amber",
-   "say": "5 sessions behind"
+   "say": "6 sessions behind"
   },
   {
    "file": "GEX_1d.csv",
@@ -158,10 +158,10 @@
    "worst": [],
    "bad_ohlc": 0,
    "day": "2026-12-03",
-   "behind": 5,
+   "behind": 6,
    "stale": true,
    "status": "amber",
-   "say": "5 sessions behind"
+   "say": "6 sessions behind"
   },
   {
    "file": "NQ_15m.csv",
@@ -175,10 +175,10 @@
    "gap_sessions": 0,
    "worst": [],
    "day": "2026-12-03",
-   "behind": 5,
+   "behind": 6,
    "stale": true,
    "status": "amber",
-   "say": "5 sessions behind"
+   "say": "6 sessions behind"
   },
   {
    "file": "NQ_1d.csv",
@@ -192,10 +192,10 @@
    "gap_sessions": 0,
    "worst": [],
    "day": "2026-12-03",
-   "behind": 5,
+   "behind": 6,
    "stale": true,
    "status": "amber",
-   "say": "5 sessions behind"
+   "say": "6 sessions behind"
   },
   {
    "file": "NQ_1h.csv",
@@ -209,10 +209,10 @@
    "gap_sessions": 0,
    "worst": [],
    "day": "2026-12-03",
-   "behind": 5,
+   "behind": 6,
    "stale": true,
    "status": "amber",
-   "say": "5 sessions behind"
+   "say": "6 sessions behind"
   },
   {
    "file": "VXN_1d.csv",
@@ -226,20 +226,20 @@
    "worst": [],
    "bad_ohlc": 0,
    "day": "2026-12-03",
-   "behind": 5,
+   "behind": 6,
    "stale": true,
    "status": "amber",
-   "say": "5 sessions behind"
+   "say": "6 sessions behind"
   }
  ],
  "cross": [
   {
    "what": "NQ 5m vs NQ 1m resampled",
    "status": "green",
-   "n": 6807,
+   "n": 6531,
    "off": 0,
    "max_pts": 0.0,
-   "say": "6,807 common bars; 0 closes differ by more than 1 tick"
+   "say": "6,531 common bars; 0 closes differ by more than 1 tick"
   },
   {
    "what": "NQ 5m vs the PC's chart bars",
