@@ -447,6 +447,11 @@ def landed():
     check("h. hub scores 6 days old (Dec 3) and CRONOS last ran Mon night: both bad, with the day",
           Ko.get("landed:hubs", {}).get("lvl") == "bad" and "Dec 3" in Ko["landed:hubs"]["txt"]
           and Ko.get("landed:cronos", {}).get("lvl") == "bad" and "Dec 7" in Ko["landed:cronos"]["txt"], [Ko.get("landed:hubs"), Ko.get("landed:cronos")])
+    Kb = by_k(W.items(dict(base, landed=dict(old, bars_t=int(ts(2026, 12, 3, 16, 59))))))
+    check("h. hub scores stale but the cloud's bars end the same day -> a warn naming the bars, not a bad",
+          Kb.get("landed:hubs", {}).get("lvl") == "warn" and "bars end Dec 3" in Kb["landed:hubs"]["txt"], Kb.get("landed:hubs"))
+    Kz = by_k(W.items(dict(base, landed=dict(old, bars_t=int(ts(2026, 12, 8, 16, 59))))))
+    check("h. new bars since the last scores -> still bad (the keeper did not land)", Kz.get("landed:hubs", {}).get("lvl") == "bad", Kz.get("landed:hubs"))
     check("h. the summary line counts them and goes red", Ko["watch"]["lvl"] == "bad")
     empty = dict(fresh_, cronos={"t": None, "tasks": 0})
     unread = dict(fresh_, cronos=None, cronos_why="HTTPError: 404")

@@ -241,12 +241,26 @@ def _int_out(r):
     return int(out) if getattr(r, "returncode", 1) == 0 and out.isdigit() else None
 
 
+def _bars_end(path: str) -> int | None:
+    """12-11: the last bar time (epoch s) in the cloud's NQ 1-minute file (its last line, ~200 bytes read), or None."""
+    try:
+        with open(path, "rb") as f:
+            f.seek(0, 2)
+            f.seek(max(0, f.tell() - 400))
+            last = [ln for ln in f.read().decode("utf-8", "replace").splitlines() if ln.strip()][-1]
+        t = int(float(last.split(",", 1)[0]))
+        return t if 1_500_000_000 < t < 4_000_000_000 else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def landed_facts(root: str = ROOT, site: str = SITE, pages: str = PAGES, run=None) -> dict:
     """When the nightly jobs' output last landed: {learn_t, hubs_t, oldest_t (this clone's oldest commit: how far back "never" means),
     cronos: {t, tasks} | None, cronos_why}. git log on this clone only (the hourly watch fetched pc already), no fetch here."""
     run = run or _git
     out = {"learn_t": _int_out(run(root, "log", "-1", "--format=%ct", "-i", f"--grep={LEARN_RX}", "HEAD", check=False)),
            "hubs_t": _int_out(run(root, "log", "-1", "--format=%ct", "HEAD", "--", HUB_SCORES, check=False))}
+    out["bars_t"] = _bars_end(os.path.join(root, "data", "NQ_1m.csv"))
     r = run(root, "log", "--format=%ct", "--reverse", "HEAD", check=False)
     first = (getattr(r, "stdout", "") or "").split("\n", 1)[0].strip()
     out["oldest_t"] = int(first) if first.isdigit() else None
@@ -299,7 +313,12 @@ def _landed_items(F, now) -> list:
     if not t:
         out.append(_it("bad", "landed:hubs", f"Market Brain hub scores never landed on pc{since}: the hub keeper's branch is not landed", now))
     elif _wk_h(t, now) > LANDED_HUBS_H:
-        out.append(_it("bad", "landed:hubs", f"Market Brain hub scores last landed {_when(t)} ({ago(now - t)} ago): the hub keeper's branch is not landed", now))
+        b = L.get("bars_t")
+        if isinstance(b, (int, float)) and not isinstance(b, bool) and b <= t + 86400:   # 12-11: no new bars since = nothing to score
+            out.append(_it("warn", "landed:hubs", f"Market Brain hub scores last landed {_when(t)}: they wait on new NQ bars (the cloud's "
+                           f"bars end {_when(b)}: the PC's data push)", now))
+        else:
+            out.append(_it("bad", "landed:hubs", f"Market Brain hub scores last landed {_when(t)} ({ago(now - t)} ago): the hub keeper's branch is not landed", now))
     c = L.get("cronos")
     if not isinstance(c, dict):
         out.append(_it("bad", "landed:cronos", f"CRONOS run log not readable ({L.get('cronos_why') or '?'}): research cards may be stale", now))
