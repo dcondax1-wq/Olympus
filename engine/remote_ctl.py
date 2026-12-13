@@ -31,8 +31,10 @@ own git credentials (the same ones the heartbeat pushes with), reads the file an
             (engine/presence.py). With the optional presence_required guard (OFF) it lets entries through again.
   remove    {"cmd": "remove", "slot": "rapid3"}: switch ONE Rapid EOD slot off (rapid / rapid2 / rapid3: data/<slot>.json
             enabled + armed false, engine/account_cli's own Rapid off switch; owner 2026-12-13, the never-bought Rapid 50K).
-            Only when flat. It only ever takes an account AWAY (like stop): never arms, never sends or cancels an order. The
-            running bot read its accounts at its start: the slot leaves at the next start; send "restart" right after it.
+            Only when flat, and only a slot NinjaTrader has NEVER seen (not in its fresh account list, no position file;
+            unknown = refused): a real account is removed on the PC's Start page. It only ever takes an account AWAY (like
+            stop): never arms, never sends or cancels an order. The running bot read its accounts at its start: the slot
+            leaves at the next start; send "restart" right after it.
 kill / stop / flatten / pause are also logged for the weekly hands-off score (engine/handsoff.py).
 
 Never accepted: a start on a real account, any change of config / strategy / sizing / switches (no such command exists);
@@ -46,6 +48,7 @@ Every command gets a phone notice with its result (engine/push.py pc notices) an
 
 Security: anyone with write access to the repo can write the file. kill / stop / flatten / status only reduce risk or
 read; update and restart are gated to flat + the auto-update checks; nothing here can open a trade on a real account.
+remove is the one account change: a Rapid slot OFF only, refused for any account NinjaTrader lists or ever traded on.
 """
 from __future__ import annotations
 
@@ -620,6 +623,16 @@ class RemoteControl:
             return "refused", f"not flat ({why}): send it again after the trade"
         from . import account_cli as AC
         fn = self.hooks.get("remove_slot")
+        if not callable(fn):
+            try:
+                row = next((x for x in AC.inventory() if x.get("role") == "rapid" and x.get("id") == slot), None)
+            except Exception as e:  # noqa: BLE001
+                return "failed", f"{slot} NOT removed (accounts unreadable: {e.__class__.__name__}): use the PC's Start page"
+            if row is not None:
+                real = self._real_account(str(row.get("name") or ""))
+                if real:
+                    return "refused", f"{slot} NOT removed: {real}. Only a slot NinjaTrader has never seen can go from the phone; " \
+                                      "a real account: the PC's Start page"
         try:
             if callable(fn):
                 r = dict(fn(slot) or {})
@@ -643,6 +656,34 @@ class RemoteControl:
         tail = (" The running bot still has it until it restarts: send restart." if getattr(self.bot, "running", False)
                 else " It is gone at the next start.")
         return "done", f"{slot} switched off (disarmed, no new trades on it).{tail}"
+
+    def _real_account(self, name: str) -> str | None:
+        """Red team 2026-12-13 (a typo "rapid" for "rapid3" would switch a bought account off with no alarm, and re-adding it
+        restarts the eval): why this Name is (or may be) a real NinjaTrader account, None only when NinjaTrader is up, lists its
+        accounts (le_feed accounts.csv fresh) WITHOUT this one, and has no position file for it (it never traded there).
+        Unknown = refused (fails closed). Never raises."""
+        try:
+            if not name:
+                return "the slot has no account Name"
+            from .broker_balance import read as _bb_read
+            from .ninjatrader import default_folder
+            folder = (getattr(self.bot, "cfg", None) or {}).get("nt_folder") or default_folder()
+            r = _bb_read(folder)
+            if not r.get("ok"):
+                return f"cannot check NinjaTrader's account list ({str(r.get('why') or 'not fresh')[:80]})"
+            low = name.strip().lower()
+            if any(n.strip().lower() == low and x.get("fresh") for n, x in (r.get("rows") or {}).items()):
+                return "NinjaTrader lists this account right now (it exists)"
+            try:
+                files = os.listdir(os.path.join(folder, "outgoing"))
+            except OSError:
+                files = []
+            suffix = f"_{low}_position.txt"
+            if any(f.lower().endswith(suffix) for f in files):
+                return "NinjaTrader has a position file for this account (it traded there)"
+            return None
+        except Exception as e:  # noqa: BLE001
+            return f"cannot check NinjaTrader ({e.__class__.__name__})"
 
     def _switch(self, c: dict, now: float) -> tuple:
         from . import pending_switch

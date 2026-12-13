@@ -4,7 +4,8 @@ own", the Rapid EOD 50K slot rapid3 that was never bought). Temp files only: the
     python -X utf8 -m tests.test_remote_remove          (~1 s)
 
 Covers: "remove" passes the command screen; a bad / non-Rapid slot is refused; refused while not flat (nothing written); the
-real off switch on a temp rapid3.json (enabled + armed false, read() None, the other slots untouched, the Name leaves the
+guard (a Name NinjaTrader lists or has a position file for, or an unreadable
+list = refused); the real off switch on a temp rapid3.json (enabled + armed false, read() None, the other slots untouched, the Name leaves the
 allowlist); a second remove = done, nothing changed; the message never carries the account Name; "remove" never arms.
 """
 from __future__ import annotations
@@ -20,6 +21,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from engine import account_cli as AC  # noqa: E402
+from engine import broker_balance as BB  # noqa: E402
 from engine import rapid as rp  # noqa: E402
 from engine import remote_ctl as rc  # noqa: E402
 
@@ -35,11 +37,12 @@ def check(name, ok, info=""):
 class Bot:
     running = True
     state = {}
+    cfg = {}
 
 
 def main():
     tmp = tempfile.mkdtemp(prefix="rmslot-")
-    old = (rp.PATH, rp.PATH2, rp.PATH3, AC._allow)
+    old = (rp.PATH, rp.PATH2, rp.PATH3, AC._allow, BB.read)
     allowed = []
     try:
         rp.PATH = os.path.join(tmp, "rapid.json")
@@ -48,6 +51,11 @@ def main():
             with open(p, "w", encoding="utf-8") as fh:
                 json.dump({"account": nm, "enabled": True, "armed": True, "plan": "rapid_eod_50k"}, fh)
         AC._allow = lambda name, remove=False: allowed.append((name, remove))
+        nt = os.path.join(tmp, "nt")
+        os.makedirs(os.path.join(nt, "outgoing"))
+        Bot.cfg = {"nt_folder": nt}
+        listed = {"ok": True, "rows": {NAME2: {"fresh": True}, "Sim101": {"fresh": True}}}
+        BB.read = lambda folder=None, **kw: dict(listed, rows=dict(listed["rows"]))
         done = os.path.join(tmp, "remote_done.json")
         notes = []
         ctl = rc.RemoteControl(Bot(), {}, done_path=done, notify=lambda *a: notes.append(a), log=lambda *a: None)
@@ -74,6 +82,22 @@ def main():
               out[2] == "refused" and "not flat" in out[3] and (rp.read(rp.PATH3) or {}).get("armed") is True, out)
 
         ctl._flat = lambda: None
+        # red team 2026-12-13: a typo ("rapid2" / "rapid" for "rapid3") must never switch a real account off
+        out = send(slot="rapid2")
+        check("a slot whose Name NinjaTrader lists right now (a real account): refused, still on and armed",
+              out[2] == "refused" and "lists this account" in out[3] and (rp.read(rp.PATH2) or {}).get("armed") is True, out)
+        check("the refusal never carries the Name", NAME2 not in out[3], out)
+        listed["ok"] = False
+        out = send(slot="rapid3")
+        check("NinjaTrader's account list unreadable / stale: refused (fails closed), rapid3 still on",
+              out[2] == "refused" and "cannot check" in out[3] and rp.read(rp.PATH3) is not None, out)
+        listed["ok"] = True
+        pos = os.path.join(nt, "outgoing", f"MNQ 03-27_{NAME3}_position.txt")
+        open(pos, "w").close()
+        out = send(slot="rapid3")
+        check("a position file for the Name (it traded there): refused, rapid3 still on",
+              out[2] == "refused" and "position file" in out[3] and rp.read(rp.PATH3) is not None, out)
+        os.remove(pos)
         out = send(slot="rapid3")
         blk3 = rp.load(rp.PATH3)
         check("flat: rapid3 switched off (enabled false, armed false, read() None)",
@@ -101,7 +125,7 @@ def main():
         check("never arms: no slot file ends armed true after removes",
               all(rp.load(p).get("armed") is not True for p in (rp.PATH3,)) and rp.read(rp.PATH3) is None)
     finally:
-        rp.PATH, rp.PATH2, rp.PATH3, AC._allow = old
+        rp.PATH, rp.PATH2, rp.PATH3, AC._allow, BB.read = old
     bad = [n for n, ok in RES if not ok]
     print(f"\n{len(RES) - len(bad)}/{len(RES)} passed")
     return 0 if not bad else 1

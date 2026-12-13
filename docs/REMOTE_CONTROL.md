@@ -61,7 +61,10 @@ Example: `{"id": "kill-1760983320-ab12", "ts": 1760983320, "cmd": "kill"}`. Seve
   in the future for a phone clock that runs fast). An id runs once: done ids are kept in `data/remote_done.json`
   (gitignored), written **before** the command runs, so a crash or the restart itself never runs it twice.
 - There is no command that changes the config, the strategy, the size or a switch; anything else is refused with a
-  notice.
+  notice. The one account change is `remove` (2026-12-13): `{"cmd": "remove", "slot": "rapid3"}` switches ONE Rapid EOD
+  slot OFF (never on), only when flat and only for a slot NinjaTrader has never seen (not in its fresh account list, no
+  position file; unknown = refused). A real account is removed on the PC's Start page. The running bot drops the slot at
+  its next start: send `restart` right after it.
 - **No remote start on a real account** (MFFU: live trading only with you present). The start body is built on the PC
   from scratch: `adapter`, `confirm`, `nt_account`, `present` or any other field in the command are never used.
 - The PC fetches the branch into a private ref (`refs/le/control`): your working tree, index and branch are never touched.
