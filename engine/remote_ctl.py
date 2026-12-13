@@ -29,9 +29,14 @@ own git credentials (the same ones the heartbeat pushes with), reads the file an
   resume_entries   lift the pause (it does not undo a remote flatten's "no new entry today", nor start a stopped bot)
   present   "I'm at the desk" check-in from the phone ({"hours": N} optional, default 4): one line in data/presence.jsonl
             (engine/presence.py). With the optional presence_required guard (OFF) it lets entries through again.
+  remove    {"cmd": "remove", "slot": "rapid3"}: switch ONE Rapid EOD slot off (rapid / rapid2 / rapid3: data/<slot>.json
+            enabled + armed false, engine/account_cli's own Rapid off switch; owner 2026-12-13, the never-bought Rapid 50K).
+            Only when flat. It only ever takes an account AWAY (like stop): never arms, never sends or cancels an order. The
+            running bot read its accounts at its start: the slot leaves at the next start; send "restart" right after it.
 kill / stop / flatten / pause are also logged for the weekly hands-off score (engine/handsoff.py).
 
-Never accepted: a start on a real account, any change of config / strategy / sizing / switches (no such command exists).
+Never accepted: a start on a real account, any change of config / strategy / sizing / switches (no such command exists);
+the one account change is remove, which only switches a Rapid EOD slot OFF.
 
 Rules: each command needs a unique `id` (1-64 of A-Z a-z 0-9 . _ : -) and a `ts` (unix seconds, ms, or an ISO time);
 anything older than 15 min (or > 5 min in the future: a wrong clock) is ignored, and every id is handled once: done ids
@@ -74,7 +79,8 @@ INBOX_MAX = 12
 INBOX_QUIET_S = 3600
 TS_IN_NAME = re.compile(r"(?:^|[-_.])(\d{10})(?:[-_.]|$)")     # the epoch seconds in an inbox file name (pccore.build ids)
 COMMANDS = ("kill", "stop", "flatten", "update", "restart", "status", "start", "pause", "resume_entries", "present",
-            "add_account", "switch")
+            "add_account", "switch", "remove")
+REMOVE_SLOTS = ("rapid", "rapid2", "rapid3")      # remove: the Rapid EOD slots only (other accounts: the PC's Start page)
 # day-zerotouch2: add_account = engine/account_cli.add (TRADE_HOME 4's own path): the account is added HELD (never armed; it joins the
 # next START + phrase). switch = engine/pending_switch.request: only QUEUES a switch for the next START's phrase. Neither arms.
 ADD_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._-]{2,59}$")
@@ -541,6 +547,8 @@ class RemoteControl:
             return self._add_account(c)
         if cmd == "switch":
             return self._switch(c, now)
+        if cmd == "remove":
+            return self._remove(c)
         if cmd in ("update", "restart"):
             # day-handsfree: 'force' (also park strategy / account / rule files: git stash) only from the owner's own Telegram chat
             return self._gated(cmd, now, force=c.get("force") is True and getattr(self, "_via_tg", False))
@@ -597,6 +605,44 @@ class RemoteControl:
             return "refused", f"not added: {str(r.get('error'))[:200]}"
         return "done", (f"[OK] added {short} ({AC.PLANS[plan]['label']}{' funded' if funded else ''}), held: arm it at the PC "
                         "with START + the phrase (it joins the next START by itself)")
+
+    def _remove(self, c: dict) -> tuple:
+        """{"cmd": "remove", "slot": "rapid3"} (owner 2026-12-13: "you need to remove it on your own", the Rapid EOD 50K slot that
+        was never bought). The same off switch as account_cli.remove's Rapid branch, by SLOT (never by Name: a Name could match
+        another row): data/<slot>.json enabled + armed false, the Name leaves the allowlist when no other row uses it. Refused
+        while not flat (an open trade there keeps being managed until it is closed). Idempotent: an off slot = done, nothing
+        changed. The message never carries the account Name (the heartbeat line reaches the public site)."""
+        slot = str(c.get("slot") or "").strip().lower()
+        if slot not in REMOVE_SLOTS:
+            return "refused", f"slot must be one of {', '.join(REMOVE_SLOTS)} (a Rapid EOD slot); other accounts: the PC's Start page"
+        why = self._flat()
+        if why:
+            return "refused", f"not flat ({why}): send it again after the trade"
+        from . import account_cli as AC
+        fn = self.hooks.get("remove_slot")
+        try:
+            if callable(fn):
+                r = dict(fn(slot) or {})
+            else:
+                rows = AC.inventory()
+                row = next((x for x in rows if x.get("role") == "rapid" and x.get("id") == slot), None)
+                if row is None:
+                    return "done", f"the {slot} slot is already off (nothing changed)"
+                rp = AC._rapid()
+                rp.off(None if slot == "rapid" else rp.slot_path(slot))
+                nm = str(row.get("name") or "")
+                if nm and not any(x.get("name") == nm for x in AC.inventory()):
+                    AC._allow(nm, remove=True)
+                r = {"ok": rp.read(None if slot == "rapid" else rp.slot_path(slot)) is None}
+        except Exception as e:  # noqa: BLE001
+            return "failed", f"{slot} NOT removed ({e.__class__.__name__}): use the PC's Start page"
+        if r.get("already"):
+            return "done", f"the {slot} slot is already off (nothing changed)"
+        if not r.get("ok"):
+            return "failed", f"{slot} NOT removed ({str(r.get('error') or 'still on')[:120]}): use the PC's Start page"
+        tail = (" The running bot still has it until it restarts: send restart." if getattr(self.bot, "running", False)
+                else " It is gone at the next start.")
+        return "done", f"{slot} switched off (disarmed, no new trades on it).{tail}"
 
     def _switch(self, c: dict, now: float) -> tuple:
         from . import pending_switch

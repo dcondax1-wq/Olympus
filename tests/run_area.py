@@ -100,6 +100,7 @@ AREAS["pc"].append("halfday_guard")   # night-pcfix 2026-12-10: the half-day hal
 AREAS["pc"].append("slot_quarantine") # night-pcfix 2026-12-10: an account NinjaTrader never answers = one line + one alert (blocking only with LE_SLOT_QUARANTINE=block; engine/slot_quarantine.py)
 AREAS["pc"].append("nt_problem_mask") # night-pcfix 2026-12-10: the order-problem line masks the account Name as a whole word only
 AREAS["pc"].append("remote_ctl")
+AREAS["pc"].append("remote_remove")    # owner 2026-12-13: the phone / cloud "remove" of a Rapid EOD slot (engine/remote_ctl._remove)
 AREAS["pc"].append("gh_auth")         # day-privaterepo 2026-12-02: the private-repo token (engine/gh_auth.py, docs/GO_PRIVATE.md)      # night-phonectl 2026-11-20: phone remote through the backup repo (olympus/control, engine/remote_ctl.py)
 AREAS["pc"] += ["trading_home"]   # 2026-11-22: TRADE_HOME.bat menu (engine/trade_home.py), add-account prices, nq/trading_home.html at 390x844
 AREAS["pc"] += ["nqops", "pc_always_on"]   # day-nqops 2026-11-21: Sunday/daily preflight, cloud pre-open push, the MFFU 7-day clock (engine/preflight.py, engine/clock7.py, nq/clock7.js); the PC always-on tool (tools/pc_always_on.py)
