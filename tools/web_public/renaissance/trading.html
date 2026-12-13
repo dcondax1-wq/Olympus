@@ -17,20 +17,22 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="twowords.css?v=1">
+<link rel="stylesheet" href="twowords.css?v=2">
 </head>
 <!-- Trading "Two bots, two words" (day-trading2w 2026-12-10, the owner's pick: "I like two bots two words").
      First screen (twowords.js): one word per bot from the PC's live report (Wait, Watch, Ready, In, Done), one plain sentence why, the account's $
-     (Zlarior's 50K eval: to pass + room; ATLAS sim-funded, counted from zero: profit, to the first payout, room), the mountain as the horizon between the two,
-     then today / yesterday / bots armed. Below "Show me everything": every other trading door + the other accounts.
+     (Zlarior's 50K eval: to pass + room; ATLAS sim-funded, counted from zero: profit, to the first payout, room) on glass cards,
+     then today / yesterday / bots armed. Look = "Summit" (owner's pick 6 of the 8 NQ previews, 2026-12-13): the whole mountain behind the first
+     screen, Zlarior above the peak, ATLAS at its foot. Below "Show me everything": every other trading door + the other accounts.
      Every number comes from the live model in ren-live.js (the same one Home uses); a part with no data shows "—" and an old or missing
      report says so. Nothing here trades, arms or sizes. -->
 <body>
 <main class="tw-page">
   <h1 class="sr-only">Trading: two bots, two words</h1>
 
-  <div class="tw-sky">
-    <div class="tw-in">
+  <div class="tw-stage">
+    <div class="tw-summit" aria-hidden="true"><picture><source media="(min-width: 900px)" srcset="assets/olympus-peak-wide.jpg"><img src="assets/olympus-peak-tall.jpg" alt="" width="1170" height="1500" decoding="async" fetchpriority="high"></picture></div>
+    <div class="tw-in tw-top">
       <header class="tw-hd"><span id="twPx">NQ —</span><span id="twClock"></span></header>
       <section class="tw-bot is-loading" data-tw="lit" data-step="1" aria-labelledby="twLitH">
         <a class="tw-why" href="bots.html">
@@ -38,30 +40,30 @@
           <h2 class="tw-word" id="twLitH">Wait.</h2>
           <p class="tw-line">Checking the PC report…</p>
         </a>
-        <a class="tw-money" href="mffu.html" aria-label="Loading. Open the MFFU center."><b class="tnum">—</b><span class="k">&nbsp;to pass</span><span class="dot"> · </span><b class="tnum">—</b><span class="k">&nbsp;room</span></a>
+        <a class="tw-money" href="mffu.html" aria-label="Loading. Open the MFFU center."><span class="cell c0"><b class="tnum">—</b><span class="k"> to pass</span></span><span class="dot"> · </span><span class="cell c1"><b class="tnum">—</b><span class="k"> room</span></span></a>
       </section>
+    </div>
+    <div class="tw-gap" aria-hidden="true"></div>
+    <div class="tw-in tw-bottom">
+      <section class="tw-bot tw-low is-loading" data-tw="atlas" data-step="1" aria-labelledby="twAtlasH">
+        <a class="tw-why" href="bots.html">
+          <span class="tw-meta"><span>ATLAS · funded 25K</span><span class="tw-step">1 of 5</span></span>
+          <h2 class="tw-word" id="twAtlasH">Wait.</h2>
+          <p class="tw-line">Checking the PC report…</p>
+        </a>
+        <a class="tw-money" href="mffu.html" aria-label="Loading. Open the MFFU center."><span class="cell c0"><b class="tnum">—</b><span class="k"> profit</span></span><span class="dot"> · </span><span class="cell c1"><b class="tnum">—</b><span class="k"> to payout</span></span><span class="dot"> · </span><span class="cell c2"><b class="tnum">—</b><span class="k"> room</span></span></a>
+      </section>
+
+      <dl class="tw-foot">
+        <div><dt>Today</dt><dd id="twToday">—</dd></div>
+        <div><dt id="twYdayK">Yesterday</dt><dd id="twYday">—</dd></div>
+        <div><dt>Bots</dt><dd id="twBots" data-lvl="wait">—</dd></div>
+      </dl>
+      <div class="tw-go"><a href="#more">Show me everything ›</a><span id="twAge">Checking the PC report…</span></div>
     </div>
   </div>
 
-  <div class="tw-horizon" aria-hidden="true"><img src="assets/olympus-peak-wide.jpg" alt="" width="1600" height="1000" decoding="async"></div>
-
   <div class="tw-in">
-    <section class="tw-bot tw-low is-loading" data-tw="atlas" data-step="1" aria-labelledby="twAtlasH">
-      <a class="tw-why" href="bots.html">
-        <span class="tw-meta"><span>ATLAS · funded 25K</span><span class="tw-step">1 of 5</span></span>
-        <h2 class="tw-word" id="twAtlasH">Wait.</h2>
-        <p class="tw-line">Checking the PC report…</p>
-      </a>
-      <a class="tw-money" href="mffu.html" aria-label="Loading. Open the MFFU center."><b class="tnum">—</b><span class="k">&nbsp;profit</span><span class="dot"> · </span><b class="tnum">—</b><span class="k">&nbsp;to payout</span><span class="dot"> · </span><b class="tnum">—</b><span class="k">&nbsp;room</span></a>
-    </section>
-
-    <dl class="tw-foot">
-      <div><dt>Today</dt><dd id="twToday">—</dd></div>
-      <div><dt id="twYdayK">Yesterday</dt><dd id="twYday">—</dd></div>
-      <div><dt>Bots</dt><dd id="twBots" data-lvl="wait">—</dd></div>
-    </dl>
-    <div class="tw-go"><a href="#more">Show me everything ›</a><span id="twAge">Checking the PC report…</span></div>
-
     <section class="tw-more" id="more" aria-labelledby="moreH">
       <h2 class="tw-h" id="moreH">Everything</h2>
       <nav class="tw-list" aria-label="Trading pages">
@@ -94,6 +96,6 @@
 </nav>
 <script src="names.js"></script>
 <script type="module" src="ren-live.js"></script>
-<script type="module" src="twowords.js?v=2"></script>
+<script type="module" src="twowords.js?v=3"></script>
 </body>
 </html>

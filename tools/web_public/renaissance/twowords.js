@@ -199,7 +199,7 @@ function paintBot(key, m, now) {
   const mo = box.querySelector('.tw-money'), parts = moneyOf(key, m), sig = parts.map((x) => x.v + ' ' + x.k).join(' · ');
   if (mo.getAttribute('aria-label') !== sig) {
     mo.textContent = '';
-    parts.forEach((x, i) => { if (i) mo.appendChild(el('span', 'dot', ' · ')); mo.appendChild(el('b', 'tnum', x.v)); mo.appendChild(el('span', 'k', ' ' + x.k)); });
+    parts.forEach((x, i) => { if (i) mo.appendChild(el('span', 'dot', ' · ')); const c = el('span', 'cell c' + i); c.append(el('b', 'tnum', x.v), el('span', 'k', ' ' + x.k)); mo.appendChild(c); });   // Summit: one glass cell per number
     mo.setAttribute('aria-label', sig + '. Open the MFFU center.');
   }
 }
