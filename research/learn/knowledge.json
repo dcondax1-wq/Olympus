@@ -1,6 +1,6 @@
 {
  "v": 1,
- "built": "2026-11-24 11:49 UTC",
+ "built": "2026-12-13 23:42 UTC",
  "paper_only": true,
  "pillars": {
   "lit": {
@@ -78,11 +78,47 @@
    },
    "chance": {
     "real": 0,
-    "chance_mean": 0.5,
+    "chance_mean": 0.6,
     "p": 1.0,
     "draws": 100
    },
    "worst": [
+    {
+     "bucket": "st_used=half",
+     "n": 143,
+     "sign": -1,
+     "z": -1.22,
+     "delta_r": {
+      "H1": -0.27,
+      "H2": -0.289,
+      "2021-25": -0.156
+     },
+     "spans": {
+      "H1": {
+       "n": 24,
+       "win": 62.5,
+       "avg_r": 0.576,
+       "pf": 3.81,
+       "usd": 4234
+      },
+      "H2": {
+       "n": 14,
+       "win": 42.9,
+       "avg_r": 0.455,
+       "pf": 2.85,
+       "usd": 3498
+      },
+      "2021-25": {
+       "n": 105,
+       "win": 51.4,
+       "avg_r": -0.141,
+       "pf": 0.73,
+       "usd": -5014
+      }
+     },
+     "usd_vs_avg": -11183,
+     "losing_all": false
+    },
     {
      "bucket": "vix_band=VIX 15-20",
      "n": 297,
@@ -226,42 +262,6 @@
      },
      "usd_vs_avg": -2252,
      "losing_all": false
-    },
-    {
-     "bucket": "pd_room=near",
-     "n": 211,
-     "sign": -1,
-     "z": -0.56,
-     "delta_r": {
-      "H1": -0.306,
-      "H2": -0.263,
-      "2021-25": -0.032
-     },
-     "spans": {
-      "H1": {
-       "n": 18,
-       "win": 44.4,
-       "avg_r": 0.54,
-       "pf": 2.97,
-       "usd": 4295
-      },
-      "H2": {
-       "n": 9,
-       "win": 44.4,
-       "avg_r": 0.481,
-       "pf": 1.32,
-       "usd": 502
-      },
-      "2021-25": {
-       "n": 184,
-       "win": 52.2,
-       "avg_r": -0.018,
-       "pf": 0.9,
-       "usd": -3431
-      }
-     },
-     "usd_vs_avg": -8948,
-     "losing_all": false
     }
    ],
    "best": [
@@ -299,6 +299,42 @@
       }
      },
      "usd_vs_avg": 10320,
+     "losing_all": false
+    },
+    {
+     "bucket": "st_used=quiet",
+     "n": 423,
+     "sign": 1,
+     "z": 0.61,
+     "delta_r": {
+      "H1": 0.18,
+      "H2": 0.101,
+      "2021-25": 0.032
+     },
+     "spans": {
+      "H1": {
+       "n": 48,
+       "win": 60.4,
+       "avg_r": 1.026,
+       "pf": 6.28,
+       "usd": 29235
+      },
+      "H2": {
+       "n": 21,
+       "win": 47.6,
+       "avg_r": 0.844,
+       "pf": 2.36,
+       "usd": 4029
+      },
+      "2021-25": {
+       "n": 354,
+       "win": 54.2,
+       "avg_r": 0.046,
+       "pf": 1.05,
+       "usd": 4117
+      }
+     },
+     "usd_vs_avg": 10957,
      "losing_all": false
     },
     {
@@ -579,32 +615,32 @@
    },
    "live": null,
    "read": {
-    "bucket": "regime=trend & vix_band=VIX 25+",
-    "n": 25,
-    "avg_r": 0.495,
-    "pf": 3.14,
+    "bucket": "regime=trend & vix_band=VIX 15-20",
+    "n": 123,
+    "avg_r": 0.374,
+    "pf": 2.01,
     "base_avg_r": 0.166,
     "spans": {
      "H1": {
-      "n": 2,
+      "n": 26,
       "win": 50.0,
-      "avg_r": 2.905,
-      "pf": 18.13,
-      "usd": 932
+      "avg_r": 0.705,
+      "pf": 4.15,
+      "usd": 10433
      },
      "H2": {
-      "n": 0,
-      "win": null,
-      "avg_r": null,
-      "pf": null,
-      "usd": 0
+      "n": 10,
+      "win": 50.0,
+      "avg_r": 1.326,
+      "pf": 4.42,
+      "usd": 3948
      },
      "2021-25": {
-      "n": 23,
-      "win": 78.3,
-      "avg_r": 0.286,
-      "pf": 2.56,
-      "usd": 2167
+      "n": 87,
+      "win": 62.1,
+      "avg_r": 0.165,
+      "pf": 1.33,
+      "usd": 4698
      }
     }
    },
@@ -685,11 +721,47 @@
    },
    "chance": {
     "real": 1,
-    "chance_mean": 0.5,
-    "p": 0.337,
+    "chance_mean": 0.6,
+    "p": 0.396,
     "draws": 100
    },
    "worst": [
+    {
+     "bucket": "st_pos=high",
+     "n": 376,
+     "sign": -1,
+     "z": -1.36,
+     "delta_r": {
+      "H1": -0.035,
+      "H2": -0.039,
+      "2021-25": -0.159
+     },
+     "spans": {
+      "H1": {
+       "n": 28,
+       "win": 57.1,
+       "avg_r": 0.884,
+       "pf": 3.1,
+       "usd": 6187
+      },
+      "H2": {
+       "n": 15,
+       "win": 66.7,
+       "avg_r": 0.606,
+       "pf": 2.98,
+       "usd": 2273
+      },
+      "2021-25": {
+       "n": 333,
+       "win": 37.5,
+       "avg_r": -0.105,
+       "pf": 0.83,
+       "usd": -8758
+      }
+     },
+     "usd_vs_avg": -13641,
+     "losing_all": false
+    },
     {
      "bucket": "dow=Tue",
      "n": 290,
@@ -724,6 +796,42 @@
       }
      },
      "usd_vs_avg": -7171,
+     "losing_all": false
+    },
+    {
+     "bucket": "st_used=half",
+     "n": 317,
+     "sign": -1,
+     "z": -0.29,
+     "delta_r": {
+      "H1": -0.127,
+      "H2": -0.143,
+      "2021-25": -0.013
+     },
+     "spans": {
+      "H1": {
+       "n": 34,
+       "win": 52.9,
+       "avg_r": 0.793,
+       "pf": 2.64,
+       "usd": 6736
+      },
+      "H2": {
+       "n": 22,
+       "win": 63.6,
+       "avg_r": 0.503,
+       "pf": 2.39,
+       "usd": 2764
+      },
+      "2021-25": {
+       "n": 261,
+       "win": 38.3,
+       "avg_r": 0.041,
+       "pf": 1.07,
+       "usd": 2651
+      }
+     },
+     "usd_vs_avg": -2729,
      "losing_all": false
     },
     {
@@ -1114,32 +1222,32 @@
    },
    "live": null,
    "read": {
-    "bucket": "regime=trend & vix_band=VIX 25+",
-    "n": 52,
-    "avg_r": 0.085,
-    "pf": 1.16,
+    "bucket": "regime=trend & vix_band=VIX 15-20",
+    "n": 246,
+    "avg_r": 0.445,
+    "pf": 1.87,
     "base_avg_r": 0.153,
     "spans": {
      "H1": {
-      "n": 2,
-      "win": 100.0,
-      "avg_r": 3.958,
-      "pf": null,
-      "usd": 1979
+      "n": 43,
+      "win": 48.8,
+      "avg_r": 0.769,
+      "pf": 2.55,
+      "usd": 8265
      },
      "H2": {
-      "n": 0,
-      "win": null,
-      "avg_r": null,
-      "pf": null,
-      "usd": 0
+      "n": 16,
+      "win": 68.8,
+      "avg_r": 0.862,
+      "pf": 5.42,
+      "usd": 3448
      },
      "2021-25": {
-      "n": 50,
-      "win": 44.0,
-      "avg_r": -0.07,
-      "pf": 0.87,
-      "usd": -879
+      "n": 187,
+      "win": 42.8,
+      "avg_r": 0.335,
+      "pf": 1.62,
+      "usd": 15643
      }
     }
    },
@@ -1219,12 +1327,48 @@
     }
    },
    "chance": {
-    "real": 2,
-    "chance_mean": 1.3,
-    "p": 0.307,
+    "real": 3,
+    "chance_mean": 1.6,
+    "p": 0.248,
     "draws": 100
    },
    "worst": [
+    {
+     "bucket": "st_swing=against_broken & st_used=half",
+     "n": 281,
+     "sign": -1,
+     "z": -2.45,
+     "delta_r": {
+      "H1": -0.138,
+      "H2": -0.083,
+      "2021-25": -0.13
+     },
+     "spans": {
+      "H1": {
+       "n": 43,
+       "win": 48.8,
+       "avg_r": 0.009,
+       "pf": 1.1,
+       "usd": 177
+      },
+      "H2": {
+       "n": 26,
+       "win": 50.0,
+       "avg_r": 0.046,
+       "pf": 1.27,
+       "usd": 259
+      },
+      "2021-25": {
+       "n": 212,
+       "win": 44.3,
+       "avg_r": -0.115,
+       "pf": 0.69,
+       "usd": -3052
+      }
+     },
+     "usd_vs_avg": -4709,
+     "losing_all": false
+    },
     {
      "bucket": "regime=trend & session=NY AM 09:30-11:30",
      "n": 159,
@@ -1298,6 +1442,42 @@
      "losing_all": true
     },
     {
+     "bucket": "st_used=half",
+     "n": 480,
+     "sign": -1,
+     "z": -1.7,
+     "delta_r": {
+      "H1": -0.041,
+      "H2": -0.245,
+      "2021-25": -0.05
+     },
+     "spans": {
+      "H1": {
+       "n": 49,
+       "win": 55.1,
+       "avg_r": 0.106,
+       "pf": 1.57,
+       "usd": 1000
+      },
+      "H2": {
+       "n": 45,
+       "win": 40.0,
+       "avg_r": -0.117,
+       "pf": 0.64,
+       "usd": -798
+      },
+      "2021-25": {
+       "n": 386,
+       "win": 47.2,
+       "avg_r": -0.035,
+       "pf": 0.88,
+       "usd": -1910
+      }
+     },
+     "usd_vs_avg": -4742,
+     "losing_all": false
+    },
+    {
      "bucket": "dow=Tue",
      "n": 413,
      "sign": -1,
@@ -1332,81 +1512,45 @@
      },
      "usd_vs_avg": -3809,
      "losing_all": false
-    },
-    {
-     "bucket": "vix_band=VIX 15-20 & prior_day=big",
-     "n": 314,
-     "sign": -1,
-     "z": -1.36,
-     "delta_r": {
-      "H1": -0.132,
-      "H2": -0.17,
-      "2021-25": -0.041
-     },
-     "spans": {
-      "H1": {
-       "n": 44,
-       "win": 45.5,
-       "avg_r": 0.015,
-       "pf": 1.25,
-       "usd": 745
-      },
-      "H2": {
-       "n": 32,
-       "win": 37.5,
-       "avg_r": -0.042,
-       "pf": 1.06,
-       "usd": 133
-      },
-      "2021-25": {
-       "n": 238,
-       "win": 50.4,
-       "avg_r": -0.025,
-       "pf": 0.89,
-       "usd": -1097
-      }
-     },
-     "usd_vs_avg": -2517,
-     "losing_all": false
-    },
-    {
-     "bucket": "d1=against",
-     "n": 1076,
-     "sign": -1,
-     "z": -1.27,
-     "delta_r": {
-      "H1": -0.025,
-      "H2": -0.089,
-      "2021-25": -0.029
-     },
-     "spans": {
-      "H1": {
-       "n": 103,
-       "win": 49.5,
-       "avg_r": 0.123,
-       "pf": 1.85,
-       "usd": 3208
-      },
-      "H2": {
-       "n": 89,
-       "win": 47.2,
-       "avg_r": 0.039,
-       "pf": 0.96,
-       "usd": -146
-      },
-      "2021-25": {
-       "n": 884,
-       "win": 48.2,
-       "avg_r": -0.013,
-       "pf": 0.99,
-       "usd": -247
-      }
-     },
-     "usd_vs_avg": -3633,
-     "losing_all": false
     }
    ],
    "best": [
+    {
+     "bucket": "st_disp=yes",
+     "n": 167,
+     "sign": 1,
+     "z": 1.41,
+     "delta_r": {
+      "H1": 0.397,
+      "H2": 0.681,
+      "2021-25": 0.024
+     },
+     "spans": {
+      "H1": {
+       "n": 16,
+       "win": 62.5,
+       "avg_r": 0.544,
+       "pf": 3.77,
+       "usd": 1714
+      },
+      "H2": {
+       "n": 9,
+       "win": 88.9,
+       "avg_r": 0.81,
+       "pf": 26.28,
+       "usd": 983
+      },
+      "2021-25": {
+       "n": 142,
+       "win": 50.0,
+       "avg_r": 0.04,
+       "pf": 1.22,
+       "usd": 1426
+      }
+     },
+     "usd_vs_avg": 3203,
+     "losing_all": false
+    },
     {
      "bucket": "d1=with",
      "n": 1189,
@@ -1478,45 +1622,9 @@
      },
      "usd_vs_avg": 5240,
      "losing_all": false
-    },
-    {
-     "bucket": "on_rng=big",
-     "n": 785,
-     "sign": 1,
-     "z": 0.84,
-     "delta_r": {
-      "H1": 0.082,
-      "H2": 0.044,
-      "2021-25": 0.013
-     },
-     "spans": {
-      "H1": {
-       "n": 118,
-       "win": 60.2,
-       "avg_r": 0.23,
-       "pf": 1.93,
-       "usd": 4193
-      },
-      "H2": {
-       "n": 72,
-       "win": 51.4,
-       "avg_r": 0.173,
-       "pf": 1.55,
-       "usd": 1906
-      },
-      "2021-25": {
-       "n": 595,
-       "win": 51.1,
-       "avg_r": 0.028,
-       "pf": 1.09,
-       "usd": 2462
-      }
-     },
-     "usd_vs_avg": 2768,
-     "losing_all": false
     }
    ],
-   "strong_n": 2,
+   "strong_n": 3,
    "by": {
     "regime": {
      "mixed": {
@@ -1757,46 +1865,45 @@
    },
    "live": null,
    "read": {
-    "bucket": "regime=trend & vix_band=VIX 25+",
-    "n": 185,
-    "avg_r": 0.153,
-    "pf": 1.54,
+    "bucket": "regime=trend & vix_band=VIX 15-20",
+    "n": 415,
+    "avg_r": 0.042,
+    "pf": 1.14,
     "base_avg_r": 0.037,
     "spans": {
      "H1": {
-      "n": 20,
-      "win": 65.0,
-      "avg_r": 0.379,
-      "pf": 2.81,
-      "usd": 1039
+      "n": 56,
+      "win": 55.4,
+      "avg_r": 0.062,
+      "pf": 1.23,
+      "usd": 503
      },
      "H2": {
-      "n": 5,
-      "win": 100.0,
-      "avg_r": 1.132,
-      "pf": null,
-      "usd": 1698
+      "n": 52,
+      "win": 44.2,
+      "avg_r": 0.048,
+      "pf": 1.25,
+      "usd": 826
      },
      "2021-25": {
-      "n": 160,
-      "win": 55.6,
-      "avg_r": 0.094,
-      "pf": 1.27,
-      "usd": 2487
+      "n": 307,
+      "win": 51.1,
+      "avg_r": 0.037,
+      "pf": 1.1,
+      "usd": 1231
      }
     }
    },
    "last_fix": {
-    "key": "blitz|half|pd_room=far",
+    "key": "blitz|half|st_used=half",
     "kind": "half",
-    "bucket": "pd_room=far",
+    "bucket": "st_used=half",
     "status": "rejected",
-    "registered": "2026-11-24",
-    "tested": "2026-11-24",
+    "registered": "2026-12-13",
+    "tested": "2026-12-13",
     "why": [
-     "hold-out weeks -$633",
-     "2021-25 net -$1,112",
-     "2021-25 PF 1.06 -> 1.05"
+     "hold-out weeks -$43",
+     "Jan-Jun 2026 net -$500"
     ]
    }
   },
@@ -1809,16 +1916,36 @@
   }
  },
  "current": {
-  "for": "2026-11-21",
-  "data_to": "2026-11-20",
+  "for": "2026-12-04",
+  "data_to": "2026-12-03",
   "regime": "trend",
-  "er5": 0.962,
-  "prior_day": "big",
-  "vix": 35.89,
-  "vix_day": "2026-11-20",
-  "vix_band": "VIX 25+"
+  "er5": 0.81,
+  "prior_day": "normal",
+  "vix": 18.46,
+  "vix_day": "2026-12-03",
+  "vix_band": "VIX 15-20"
  },
  "shared": [
+  {
+   "bucket": "st_used=half",
+   "sign": -1,
+   "pillars": [
+    "lit",
+    "atlas",
+    "blitz"
+   ],
+   "z": {
+    "lit": -1.22,
+    "atlas": -0.29,
+    "blitz": -1.7
+   },
+   "usd_vs_avg": {
+    "lit": -11183,
+    "atlas": -2729,
+    "blitz": -4742
+   },
+   "strong_in": []
+  },
   {
    "bucket": "dow=Tue",
    "sign": -1,

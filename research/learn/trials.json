@@ -2,7 +2,7 @@
  "v": 1,
  "kind": "market-learn-trials",
  "note": "Every candidate fix ever registered (pre-registered BEFORE its test). Count = the Bonferroni divisor. A key here is never tried again.",
- "count": 1,
+ "count": 3,
  "trials": [
   {
    "key": "blitz|half|pd_room=far",
@@ -96,6 +96,201 @@
        "tpw": 8.79,
        "usd_mo": 71,
        "maxdd": -5217
+      }
+     }
+    },
+    "caveat": "trade-list test: a full backtest re-run is the yes step"
+   }
+  },
+  {
+   "key": "blitz|skip|st_swing=against_broken & st_used=half",
+   "pillar": "blitz",
+   "kind": "skip",
+   "bucket": "st_swing=against_broken & st_used=half",
+   "find_z": -2.17,
+   "find_n": 118,
+   "registered": "2026-12-13",
+   "n_at_registration": 2,
+   "status": "rejected",
+   "plan": "hold-out odd ISO weeks + each full span; Bonferroni 0.05 / running count",
+   "tested": "2026-12-13",
+   "result": {
+    "passed": false,
+    "why": [
+     "hold-out p 0.10161 > bar 0.0167 (0.05 / 3 tries)",
+     "Jan-Jun 2026 net -$177",
+     "Jul-Oct 2026 net -$260"
+    ],
+    "hold": {
+     "n": 1218,
+     "k": 163,
+     "gain_usd": 989,
+     "z": 1.27,
+     "p": 0.10161
+    },
+    "bar": 0.01667,
+    "spans": {
+     "H1": {
+      "before": {
+       "n": 220,
+       "win": 55.5,
+       "avg_r": 0.148,
+       "pf": 1.63,
+       "usd": 5513,
+       "tpw": 9.57,
+       "usd_mo": 1041,
+       "maxdd": -1314
+      },
+      "after": {
+       "n": 177,
+       "win": 57.1,
+       "avg_r": 0.181,
+       "pf": 1.76,
+       "usd": 5336,
+       "tpw": 7.7,
+       "usd_mo": 1008,
+       "maxdd": -931
+      }
+     },
+     "H2": {
+      "before": {
+       "n": 176,
+       "win": 53.4,
+       "avg_r": 0.129,
+       "pf": 1.41,
+       "usd": 3375,
+       "tpw": 9.62,
+       "usd_mo": 802,
+       "maxdd": -1254
+      },
+      "after": {
+       "n": 150,
+       "win": 54.0,
+       "avg_r": 0.143,
+       "pf": 1.42,
+       "usd": 3115,
+       "tpw": 8.2,
+       "usd_mo": 740,
+       "maxdd": -1254
+      }
+     },
+     "2021-25": {
+      "before": {
+       "n": 1869,
+       "win": 50.3,
+       "avg_r": 0.016,
+       "pf": 1.06,
+       "usd": 4570,
+       "tpw": 8.79,
+       "usd_mo": 93,
+       "maxdd": -4783
+      },
+      "after": {
+       "n": 1657,
+       "win": 51.1,
+       "avg_r": 0.032,
+       "pf": 1.11,
+       "usd": 7621,
+       "tpw": 7.8,
+       "usd_mo": 156,
+       "maxdd": -2529
+      }
+     }
+    },
+    "caveat": "trade-list test: a full backtest re-run is the yes step"
+   }
+  },
+  {
+   "key": "blitz|half|st_used=half",
+   "pillar": "blitz",
+   "kind": "half",
+   "bucket": "st_used=half",
+   "find_z": -1.9,
+   "find_n": 214,
+   "registered": "2026-12-13",
+   "n_at_registration": 3,
+   "status": "rejected",
+   "plan": "hold-out odd ISO weeks + each full span; Bonferroni 0.05 / running count",
+   "tested": "2026-12-13",
+   "result": {
+    "passed": false,
+    "why": [
+     "hold-out weeks -$43",
+     "Jan-Jun 2026 net -$500"
+    ],
+    "hold": {
+     "n": 1218,
+     "k": 266,
+     "gain_usd": -43,
+     "z": 0.77,
+     "p": 0.21944
+    },
+    "bar": 0.01667,
+    "spans": {
+     "H1": {
+      "before": {
+       "n": 220,
+       "win": 55.5,
+       "avg_r": 0.148,
+       "pf": 1.63,
+       "usd": 5513,
+       "tpw": 9.57,
+       "usd_mo": 1041,
+       "maxdd": -1314
+      },
+      "after": {
+       "n": 220,
+       "win": 55.5,
+       "avg_r": 0.136,
+       "pf": 1.63,
+       "usd": 5013,
+       "tpw": 9.57,
+       "usd_mo": 947,
+       "maxdd": -978
+      }
+     },
+     "H2": {
+      "before": {
+       "n": 176,
+       "win": 53.4,
+       "avg_r": 0.129,
+       "pf": 1.41,
+       "usd": 3375,
+       "tpw": 9.62,
+       "usd_mo": 802,
+       "maxdd": -1254
+      },
+      "after": {
+       "n": 176,
+       "win": 53.4,
+       "avg_r": 0.143,
+       "pf": 1.53,
+       "usd": 3774,
+       "tpw": 9.62,
+       "usd_mo": 897,
+       "maxdd": -1089
+      }
+     },
+     "2021-25": {
+      "before": {
+       "n": 1869,
+       "win": 50.3,
+       "avg_r": 0.016,
+       "pf": 1.06,
+       "usd": 4570,
+       "tpw": 8.79,
+       "usd_mo": 93,
+       "maxdd": -4783
+      },
+      "after": {
+       "n": 1869,
+       "win": 50.3,
+       "avg_r": 0.019,
+       "pf": 1.08,
+       "usd": 5525,
+       "tpw": 8.79,
+       "usd_mo": 113,
+       "maxdd": -4334
       }
      }
     },
