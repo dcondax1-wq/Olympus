@@ -1,1 +1,1 @@
-{"id":"update-1797195329-claude","ts":1797195329,"cmd":"update"}
+{"commands":[{"id":"remove-1797197144-claude","ts":1797197144,"cmd":"remove","slot":"rapid3"},{"id":"restart-1797197144-claude","ts":1797197144,"cmd":"restart"}]}
