@@ -11,41 +11,60 @@
 //     A.nodes = [nid] (the genuinely retrieved vault notes)  A.edges = [[nid, nid]] (real kgraph links between them)
 //     A.sources = [{ src, records, newest }]  A.trace = [{ step, detail }]  A.speech = what the voice says
 //   assignment({ to, title, question, evidence, created }) -> the bridge file (handoff/inbox/, same format dp-ops documents)
-//   nidOf(row, groupKey): THE one place a vault note's graph id is made (kgraph.json "nid" when dp-graph ships it, else the slug of its path)
+//   nidOf(row, groupKey, given, folder): THE one place a vault note's graph id is made (kgraph.json's "nid" column, else the per-part path slug)
 
 // ---------------------------------------------------------------------------------------------------- node ids
 // kgraph_build.GROUPS: group key -> vault folder ("" = the ZEUS hubs at the vault's top)
 export const GROUP_FOLDERS = { hub: '', strategy: 'Strategies', account: 'Accounts', lesson: 'Lessons', rule: 'Rules', decide: 'Decide',
   family: 'Families', research: 'Research', news: 'News', month: 'Months', week: 'Weeks', day: 'Days', trade: 'Trades', app: 'Apps' };
 
+// tools/kgraph_build.slug: lower case, every run of other characters one "-", "note" when nothing is left
 export function slug(s) {
-  let t = String(s == null ? '' : s);
-  try { t = t.normalize('NFKD').replace(/[̀-ͯ]/g, ''); } catch (e) { /* old engine: as is */ }
-  return t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'note';
 }
 
-// The graph id of one kgraph.json note row. dp-graph adds a stable "nid": a row object's .nid, a 9th column, or kgraph.nid[i]
-// (notesFromKgraph passes that one in). Until then: the slug of the note's vault path (folder/file name), unique across the vault
-// (the bare file names are not: the write-up "atlas" and the strategy "ATLAS").
-export function nidOf(row, groupKey, given) {
+// The graph id of one note. kgraph.json carries it (dp-graph, column "nid" of "cols"; notesFromKgraph passes it in as `given`);
+// without it, the same rule kgraph_build uses: the slug of EACH part of the note's vault path, joined with "/"
+// ("accounts/account-atlas", "trades/trade-2026-01-02-0200-atlas-short", "zeus-home" for a hub at the vault's top).
+export function nidOf(row, groupKey, given, folder) {
   if (given) return String(given);
   if (row && !Array.isArray(row) && row.nid) return String(row.nid);
-  if (Array.isArray(row) && typeof row[8] === 'string' && row[8]) return row[8];
-  const id = Array.isArray(row) ? row[0] : (row && row.id);
-  const folder = GROUP_FOLDERS[groupKey] || '';
-  return slug(folder ? `${folder}/${id}` : id);
+  const id = String(Array.isArray(row) ? row[0] : (row && (row.name || row.id)));
+  const dir = folder != null ? folder : (GROUP_FOLDERS[groupKey] || '');
+  return (dir ? `${dir}/${id}` : id).split('/').map(slug).join('/');
+}
+
+// kgraph.json's row fields, read BY NAME from kg.cols (dp-graph: name, title, g, deg, x, y, summary, date, nid, c);
+// without "cols", the first eight in the original order. A title "" means the same as the name.
+const OLD_COLS = ['name', 'title', 'g', 'deg', 'x', 'y', 'summary', 'date'];
+export function colsOf(kg) {
+  const cols = (kg && Array.isArray(kg.cols) && kg.cols.length) ? kg.cols : OLD_COLS;
+  const at = {};
+  cols.forEach((c, i) => { if (!(c in at)) at[c] = i; });
+  return at;
 }
 
 // kgraph.json -> { notes: [{ i, id, nid, title, group, groupLabel, deg, x, y, summary, date }], adj: [[neighbour index]] }
 export function notesFromKgraph(kg) {
-  const g = (kg && kg.g) || [], rows = (kg && kg.n) || [], given = (kg && Array.isArray(kg.nid)) ? kg.nid : null;
+  const g = (kg && kg.g) || [], rows = (kg && kg.n) || [], gdir = (kg && Array.isArray(kg.gdir)) ? kg.gdir : null;
+  const at = colsOf(kg);
+  const col = (r, k, d) => { const j = at[k]; const v = j == null ? undefined : r[j]; return v == null ? d : v; };
+  const seen = new Map();
   const notes = rows.map((r, i) => {
     const o = Array.isArray(r)
-      ? { id: String(r[0]), title: r[1] || String(r[0]), gi: r[2], deg: r[3] || 0, x: +r[4] || 0, y: +r[5] || 0, summary: r[6] || '', date: r[7] || '' }
-      : { id: String(r.id), title: r.title || String(r.id), gi: r.g != null ? r.g : r.gi, deg: r.deg || 0, x: +r.x || 0, y: +r.y || 0, summary: r.summary || '', date: r.date || '' };
+      ? { id: String(col(r, 'name', '')), title: '', gi: col(r, 'g', -1), deg: +col(r, 'deg', 0) || 0, x: +col(r, 'x', 0) || 0, y: +col(r, 'y', 0) || 0,
+        summary: col(r, 'summary', '') || '', date: col(r, 'date', '') || '' }
+      : { id: String(r.name || r.id), title: '', gi: r.g != null ? r.g : r.gi, deg: r.deg || 0, x: +r.x || 0, y: +r.y || 0, summary: r.summary || '', date: r.date || '' };
+    o.title = String((Array.isArray(r) ? col(r, 'title', '') : r.title) || o.id);
     const gr = g[o.gi] || [];
     o.i = i; o.group = gr[0] || ''; o.groupLabel = gr[1] || o.group;
-    o.nid = nidOf(r, o.group, given && given[i]);
+    const given = Array.isArray(r) ? col(r, 'nid', '') : '';
+    o.nid = nidOf({ name: o.id }, o.group, given, gdir && gdir[o.gi] != null ? gdir[o.gi] : null);
+    if (!given) {                                   // derived ids: a clash gets -2, -3 as in kgraph_build
+      const k = seen.get(o.nid) || 0;
+      seen.set(o.nid, k + 1);
+      if (k) o.nid = `${o.nid}-${k + 1}`;
+    }
     return o;
   });
   const adj = notes.map(() => []);

@@ -180,6 +180,22 @@ def kgraph():
         return {"n": [], "e": [], "g": [], "asof": ""}
 
 
+COLS = ["name", "title", "g", "deg", "x", "y", "summary", "date"]     # kgraph.json's row fields before dp-graph named them in "cols"
+
+
+def note_rows(kg) -> list:
+    """kgraph.json's rows as dicts, read by the field names in kg["cols"] (dp-graph: name, title, g, deg, x, y, summary, date, nid, c);
+    without "cols", the first 8 fields in that order. A title "" means the same as the name."""
+    cols = kg.get("cols") or COLS
+    at = {c: i for i, c in enumerate(cols)}
+    out = []
+    for r in kg.get("n", []):
+        get = (lambda k, d="", r=r: r[at[k]] if k in at and at[k] < len(r) and r[at[k]] is not None else d)
+        name = str(get("name"))
+        out.append({"name": name, "title": get("title") or name, "g": get("g", -1), "summary": get("summary"), "date": get("date")})
+    return out
+
+
 def research_notes(ids: set) -> dict:
     """research/writeups/<file>.md -> the vault Research note made from it (its front matter `source:`), only notes kgraph.json has"""
     out = {}
@@ -354,7 +370,7 @@ SOURCES = [  # (kind, label, where): ORACLE's authorized sources, in this order
 
 def collect():
     kg = kgraph()
-    ids = {r[0] for r in kg.get("n", [])}
+    ids = {r["name"] for r in note_rows(kg)}
     rnotes = research_notes(ids)
     recs = writeups(rnotes) + reports() + rejected(rnotes) + ledger() + strategy() + decisions(ids)
     seen, out = set(), []
@@ -372,7 +388,7 @@ def sources_of(kg, recs):
     rows = []
     for kind, label, where in SOURCES:
         if kind == "note":
-            dates = [r[7] for r in kg.get("n", []) if len(r) > 7 and r[7]]
+            dates = [r["date"] for r in note_rows(kg) if r["date"]]
             n = len(kg.get("n", []))
         else:
             mine = [r for r in recs if r["kind"] == kind]
@@ -410,14 +426,14 @@ def build_briefing(index=None):
     linked = {r["note"] for r in recs if r.get("note")}
     groups = {k: lab for k, lab, _n in kg.get("g", [])}
     gkeys = [g[0] for g in kg.get("g", [])]
-    for row in kg.get("n", []):          # dated vault notes that are events (trades, days, news): not the ones a record already covers
-        if len(row) < 8 or not row[7] or row[0] in linked:
+    for row in note_rows(kg):            # dated vault notes that are events (trades, days, news): not the ones a record already covers
+        if not row["date"] or row["name"] in linked:
             continue
-        gk = gkeys[row[2]] if 0 <= row[2] < len(gkeys) else ""
+        gk = gkeys[row["g"]] if isinstance(row["g"], int) and 0 <= row["g"] < len(gkeys) else ""
         if gk not in ("trade", "day", "news"):
             continue
-        r = {"id": "n:" + row[0], "kind": "note", "title": row[1] or row[0], "text": row[6] or row[1] or row[0], "date": row[7],
-             "src": "vault/ZEUS Brain", "note": row[0], "status": groups.get(gk, gk), "group": gk}
+        r = {"id": "n:" + row["name"], "kind": "note", "title": row["title"], "text": row["summary"] or row["title"], "date": row["date"],
+             "src": "vault/ZEUS Brain", "note": row["name"], "status": groups.get(gk, gk), "group": gk}
         recs.append(r)
     out, windows = [], {}
     for kind in KIND_ORDER:

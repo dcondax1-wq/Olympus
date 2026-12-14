@@ -7,11 +7,14 @@ with the pure retrieval module renaissance/dp/oraclecore.js (BM25 + 1-2 hop grap
 a. data + code: --check in step; the index's shape (every record cut from a real repo file, kinds, sources, kg = kgraph.json); the
    briefing = the index's newest records per source window; the hidden bot nowhere; site_privacy --scan 0; ?v= tags; no outside host;
    oraclecore.js pure; never a confidence decimal or an "Uncertainty" number in the page.
-b. node, oraclecore.js against the real files: one graph id per note (the vault path slug), every intent answers, group counts = the
+b. node, oraclecore.js against the real files: one graph id per note (kgraph.json's nid column read by name from cols, else each vault
+   path part slugged and joined by "/", as kgraph_build does; a fixture in another column order), every intent answers, group counts = the
    distinct records in them, every line is cut word for word from its record, every gold node a real note and every edge a real kgraph
    link, relationships walk real links, date filters hold, unknown words land in Insufficient Evidence, the assignment file format.
 c. browser (393 x 852 + 375 / 390 / 402 / 430 / 1200): 0 console errors, the briefing renders from real records, the still graph draws
-   (no kg-ready within 3 s), a kg-ready graph frame gets kg-focus with exactly the answer's ids + edges, typing a question re-answers,
+   (no kg-ready within 3 s), a kg-ready graph frame gets kg-focus with exactly the answer's ids + edges, its kg-focused "missing" is
+   said in one line, its kg-select opens that note's records, ref-09 density (44 px header, chips in one row, 2 groups on the first
+   screen), typing a question re-answers,
    chips / panels / related nodes / show-all / item details work, the assignment sheet downloads the bridge format, taps >= 44 px, no
    sideways scroll, nothing under the tab bar, reduced + static motion, no idle frame loop.
 ORACLE_SHOTS=<dir> also writes oracle_<width>.png at 2x.
@@ -67,6 +70,13 @@ def data_checks():
           br.get("v") == 1 and br.get("asof") == ix["asof"] and len(bdocs) >= 10
           and all(d["id"] in ids or d["kind"] == "note" for d in bdocs)
           and all(br["windows"][d["kind"]]["from"] <= d["date"] <= br["windows"][d["kind"]]["to"] for d in bdocs if d["kind"] in br["windows"]))
+    sys.path.insert(0, os.path.join(ROOT, "tools", "dp"))
+    import oracle_build as OB
+    rows = OB.note_rows({"cols": ["nid", "name", "g", "deg", "x", "y", "title", "summary", "date", "c"], "n": [["a/b", "Note B", 3, 1, 0, 0, "", "s", "2026-12-01", 0]]})
+    old = OB.note_rows({"n": [["Note C", "Title C", 2, 1, 0, 0, "s2", "2026-12-02"]]})
+    check("a. the builder reads kgraph.json rows by the names in cols (dp-graph's order or the old one; title '' = name)",
+          rows == [{"name": "Note B", "title": "Note B", "g": 3, "summary": "s", "date": "2026-12-01"}]
+          and old == [{"name": "Note C", "title": "Title C", "g": 2, "summary": "s2", "date": "2026-12-02"}], (rows, old))
     gz = len(gzip.compress(raw.encode("utf-8"), 9))
     check(f"a. small: {len(raw) // 1024} KB, {gz // 1024} KB gzipped (< 300 KB)", gz < 300 * 1024)
     from engine import hidden_bots as HB
@@ -116,9 +126,19 @@ const fs = require('fs');
   const out = { buildMs, N: C.N, notes: C.notes.length, asks: {} };
   const nids = C.notes.map((n) => n.nid);
   out.nidUnique = new Set(nids).size === nids.length;
-  // dp-graph's own stable id when kgraph.json carries one (a 9th column or kgraph.nid), else the slug of the vault path
-  const given = (n) => (typeof (kgraph.n[n.i] || [])[8] === 'string' && kgraph.n[n.i][8]) || (Array.isArray(kgraph.nid) && kgraph.nid[n.i]) || '';
-  out.nidSlug = C.notes.every((n) => n.nid === (given(n) || OC.slug((OC.GROUP_FOLDERS[n.group] ? OC.GROUP_FOLDERS[n.group] + '/' : '') + n.id)));
+  // dp-graph's own id when kgraph.json carries the "nid" column (read by name from cols), else each vault path part slugged, joined by "/"
+  const at = OC.colsOf(kgraph);
+  const part = (n) => (kgraph.gdir ? kgraph.gdir[n.gi] : OC.GROUP_FOLDERS[n.group]) || '';
+  out.nidSlug = C.notes.every((n) => n.nid === ((at.nid != null && kgraph.n[n.i][at.nid]) || (part(n) ? part(n) + '/' + n.id : n.id).split('/').map(OC.slug).join('/')));
+  // fixtures: dp-graph's columns in ANOTHER order (so only by-name reading passes), an empty nid (the fallback), the old 8-field rows
+  const fx = { cols: ['nid', 'name', 'g', 'deg', 'x', 'y', 'title', 'summary', 'date', 'c'], g: [['hub', 'Hubs', 1], ['account', 'Accounts', 1], ['trade', 'Trades', 1]],
+    gdir: ['', 'Accounts', 'Trades'], e: [0, 1, 0, 2],
+    n: [['custom/zeus', 'ZEUS Home', 0, 2, 0, 0, '', 'the hub', '', -1], ['accounts/account-atlas', 'Account ATLAS', 1, 1, 10, 0, '', '', '', 0],
+      ['', 'Trade 2026-01-02 0200 ATLAS short', 2, 1, 5, 5, '', 'Trade: ATLAS short', '2026-01-02', 0]] };
+  const fn = OC.notesFromKgraph(fx);
+  const old = OC.notesFromKgraph({ g: fx.g, e: [0, 1], n: [['ZEUS Home', '', 0, 1, 0, 0, '', ''], ['Account ATLAS', '', 1, 1, 1, 1, '', '']] });
+  out.fixture = { nids: fn.notes.map((n) => n.nid), ids: fn.notes.map((n) => n.id), titles: fn.notes.map((n) => n.title), dates: fn.notes.map((n) => n.date),
+    groups: fn.notes.map((n) => n.group), adj: fn.adj, oldNids: old.notes.map((n) => n.nid), direct: OC.nidOf(['Account ATLAS'], 'account') };
   const links = new Set();
   for (let k = 0; k < kgraph.e.length; k += 2) { const a = kgraph.n[kgraph.e[k]], b = kgraph.n[kgraph.e[k + 1]]; links.add(a[0] + '\n' + b[0]); links.add(b[0] + '\n' + a[0]); }
   const norm = (s) => String(s).replace(/\s+/g, ' ').trim();
@@ -189,7 +209,14 @@ def node_checks(ix):
     A = out["asks"]
     print(f"   corpus {out['N']} records ({out['notes']} notes) built in {out['buildMs']:.0f} ms; asks: "
           + ", ".join(f"{k} {v['ms']:.0f} ms" for k, v in A.items()))
-    check("b. one graph id per note: kgraph.json's own nid when it has one, else the slug of its vault path (Folder/name); unique across all notes", out["nidUnique"] and out["nidSlug"])
+    check("b. one graph id per note: kgraph.json's nid column when it has one, else each vault path part slugged and joined by '/' (kgraph_build's rule); unique",
+          out["nidUnique"] and out["nidSlug"])
+    f = out["fixture"]
+    check("b. fixture with dp-graph's nid column in another order: ids read BY NAME from cols, an empty nid falls back to the per-part '/' slug, title '' = name, old rows still work",
+          f["nids"] == ["custom/zeus", "accounts/account-atlas", "trades/trade-2026-01-02-0200-atlas-short"]
+          and f["ids"] == ["ZEUS Home", "Account ATLAS", "Trade 2026-01-02 0200 ATLAS short"] and f["titles"] == f["ids"] and f["dates"] == ["", "", "2026-01-02"]
+          and f["groups"] == ["hub", "account", "trade"] and f["adj"] == [[1, 2], [0], [0]]
+          and f["oldNids"] == ["zeus-home", "accounts/account-atlas"] and f["direct"] == "accounts/account-atlas", f)
     check("b. fast on a laptop: corpus < 1.5 s, every question < 600 ms", out["buildMs"] < 1500 and all(v["ms"] < 600 for v in A.values()), {k: round(v["ms"]) for k, v in A.items()})
     check("b. every intent is read as meant", [A[k]["intent"] for k in QUESTIONS] ==
           ["briefing", "relationships", "contradictions", "stale", "missing", "repeated", "compare", "explain", "opportunity", "assignment", "research", "search"],
@@ -227,6 +254,10 @@ def node_checks(ix):
 # ------------------------------------------------------------------------------------------------ c. browser
 RAF = """window.__raf = 0; const _r = window.requestAnimationFrame.bind(window);
 window.requestAnimationFrame = (f) => { window.__raf++; return _r(f); };"""
+DENSE = """() => { const r = (e) => e.getBoundingClientRect();
+  return { head: Math.round(r(document.querySelector('.dp-head')).height), ask: Math.round(r(document.getElementById('orAsk')).height),
+    chipTops: [...document.querySelectorAll('.or-chip')].map((b) => Math.round(r(b).top)), chipH: [...document.querySelectorAll('.or-chip .or-cv')].map((v) => Math.round(r(v).height)),
+    groupTops: [...document.querySelectorAll('.or-gh')].map((b) => Math.round(r(b).top)), tab: Math.round(r(document.querySelector('nav.tabbar')).top) }; }"""
 UNDER_BAR = """() => { const bar = document.querySelector('nav.tabbar'); if (!bar) return ['no tab bar'];
   window.scrollTo(0, document.documentElement.scrollHeight); const top = bar.getBoundingClientRect().top, bad = [];
   const last = document.getElementById('orSrcLine'); const r = last.getBoundingClientRect();
@@ -236,7 +267,14 @@ STILL = """() => { const c = document.getElementById('orCanvas'); const x = c.ge
   let lit = 0, gold = 0; for (let i = 0; i < d.length; i += 16) { if (d[i] + d[i + 1] + d[i + 2] > 60) lit++; if (d[i] > 180 && d[i + 1] > 140 && d[i + 2] < 120) gold++; }
   return { lit, gold }; }"""
 STUB = """<!doctype html><meta charset="utf-8"><title>graph stub</title><script>
-window.got = []; addEventListener('message', (e) => { if (e.source === parent) window.got.push(e.data); });
+// dp-graph's embed contract, as graph.js answers it: kg-ready once, kg-focused after each kg-focus (here: the first id is "not on the map")
+window.got = [];
+addEventListener('message', (e) => {
+  if (e.source !== parent || e.origin !== location.origin) return;
+  window.got.push(e.data);
+  const d = e.data || {};
+  if (d.type === 'kg-focus') parent.postMessage({ type: 'kg-focused', found: (d.ids || []).slice(1), missing: (d.ids || []).slice(0, 1), edges: (d.edges || []).length, dropped: [] }, location.origin);
+});
 parent.postMessage({ type: 'kg-ready', notes: 1023, links: 7062 }, location.origin);
 </script>"""
 
@@ -272,6 +310,12 @@ def browser_checks(ix):
             check("c. 393: 0 console errors, nothing fetched from outside", not errs and not off, (errs[:3], off[:3]))
             check("c. 393: every tap >= 44 px, no sideways scroll, nothing under the tab bar", not AK.taps(p) and AK.no_sideways(p) and not p.evaluate(UNDER_BAR),
                   (AK.taps(p)[:6], p.evaluate(UNDER_BAR)))
+            p.evaluate("window.scrollTo(0, 0)")
+            p.wait_for_timeout(200)
+            dense = p.evaluate(DENSE)
+            check("c. 393 density (ref 09): header <= 48 px, the 4 chips in ONE row (30 px visual), search <= 40 px, the first 2 result groups start on the first screen",
+                  dense["head"] <= 48 and len(set(dense["chipTops"])) == 1 and len(dense["chipTops"]) == 4 and dense["chipH"] == [30] * 4 and dense["ask"] <= 40
+                  and len(dense["groupTops"]) >= 2 and dense["groupTops"][1] < dense["tab"], dense)
             p.evaluate("window.scrollTo(0, 0)")
             p.wait_for_timeout(300)
             if shots:
@@ -353,6 +397,14 @@ def browser_checks(ix):
                   and sorted(map(tuple, last[-1]["edges"])) == sorted(map(tuple, a["edges"])), (p.evaluate("ORACLE.graph()"), last[-1:] if last else got))
             p.wait_for_timeout(3000)
             check("c. a live frame is not replaced by the still canvas after 3 s; 0 errors", p.evaluate("ORACLE.graph().mode") == "live" and not errs, errs[:3])
+            g = p.evaluate("ORACLE.graph()")
+            check("c. kg-focused: the notes the map could not show are said in one honest line", g["offMap"] == 1 and "1 note not on the map" in g["legend"], g)
+            pick = next((nid for nid, name in zip(a["nodes"], a["noteIds"]) if name.startswith("Kalshi")), a["nodes"][0])
+            fr.evaluate("(id) => parent.postMessage({ type: 'kg-select', id, title: 'ignored text' }, location.origin)", pick)
+            p.wait_for_function("ORACLE.answer().q.startsWith('Tell me about ')", timeout=10000)
+            a3 = p.evaluate("ORACLE.answer()")
+            check("c. kg-select: a note tapped in the live graph opens its own records (Tell me about <its kgraph title>, never the message's text)",
+                  a3["records"] > 0 and "ignored text" not in a3["q"] and not errs, (a3["q"], a3["records"]))
             ctx.close()
 
             # the other phone widths + 1200
@@ -360,12 +412,14 @@ def browser_checks(ix):
                 ctx, p, errs, seen, off = AK.page(br, origin, w, h)
                 open_oracle(p, origin)
                 side = p.evaluate("(() => { const s = document.getElementById('orSide'); return [getComputedStyle(s).display !== 'none', s.textContent.length]; })()")
-                ok = not errs and AK.no_sideways(p) and not AK.taps(p) and not p.evaluate(UNDER_BAR) and p.evaluate("ORACLE.answer().records") >= 10
+                dense = p.evaluate(DENSE)
+                ok = not errs and AK.no_sideways(p) and not AK.taps(p) and not p.evaluate(UNDER_BAR) and p.evaluate("ORACLE.answer().records") >= 10 \
+                    and len(set(dense["chipTops"])) == 1
                 if w >= 900:
                     ok = ok and side[0] and side[1] > 80
-                check(f"c. {w}: 0 errors, no sideways scroll, taps >= 44 px, nothing under the tab bar, real answer" + (" , the side panel shows the sources" if w >= 900 else ""),
-                      ok, (errs[:2], AK.taps(p)[:5], p.evaluate(UNDER_BAR), side))
-                if shots and w in (375, 430, 1200):
+                check(f"c. {w}: 0 errors, no sideways scroll, taps >= 44 px, nothing under the tab bar, real answer, chips in one row" + (" , the side panel shows the sources" if w >= 900 else ""),
+                      ok, (errs[:2], AK.taps(p)[:5], p.evaluate(UNDER_BAR), side, dense["chipTops"]))
+                if shots and w in (375, 430):
                     p.evaluate("window.scrollTo(0, 0)")
                     p.wait_for_timeout(3400)
                     p.screenshot(path=os.path.join(shots, f"oracle_{w}.png"))
