@@ -1,115 +1,35 @@
 {
  "id": "today_grade",
- "day": "2026-12-02",
- "asof": "2026-12-03T02:11:26+00:00",
- "right": 4,
- "calls": 13,
- "text": "the brain called 4 of 13 right",
+ "day": "2026-12-11",
+ "asof": "2026-12-14T02:43:11+00:00",
+ "right": 0,
+ "calls": 0,
+ "text": "no scored calls",
  "note": "Only calls proven to beat a naive guess out of sample count. Direction is a coin flip and is never graded as a call.",
  "hubs": [
   {
    "id": "dayplan",
    "title": "Day plan",
-   "right": 4,
-   "calls": 11,
-   "items": [
-    {
-     "name": "London takes the Asia high",
-     "call": "no (36%)",
-     "got": "no",
-     "hit": true
-    },
-    {
-     "name": "London takes the Asia low",
-     "call": "yes (68%)",
-     "got": "yes",
-     "hit": true
-    },
-    {
-     "name": "PDH taken 02:00-16:00",
-     "call": "yes (56%)",
-     "got": "no",
-     "hit": false
-    },
-    {
-     "name": "PDL taken 02:00-16:00",
-     "call": "yes (55%)",
-     "got": "no",
-     "hit": false
-    },
-    {
-     "name": "NY RTH range (from London)",
-     "call": "440-718 pts",
-     "got": "314 pts",
-     "hit": false
-    },
-    {
-     "name": "NY RTH range",
-     "call": "408-668 pts",
-     "got": "314 pts",
-     "hit": false
-    },
-    {
-     "name": "PDH taken in RTH",
-     "call": "yes (70%)",
-     "got": "no",
-     "hit": false
-    },
-    {
-     "name": "PDL taken in RTH",
-     "call": "no (34%)",
-     "got": "no",
-     "hit": true
-    },
-    {
-     "name": "Overnight high taken in RTH",
-     "call": "yes (78%)",
-     "got": "yes",
-     "hit": true
-    },
-    {
-     "name": "Overnight low taken in RTH",
-     "call": "yes (66%)",
-     "got": "no",
-     "hit": false
-    },
-    {
-     "name": "Gap fill (touch prior close)",
-     "call": "yes (72%)",
-     "got": "no",
-     "hit": false
-    }
-   ]
+   "right": 0,
+   "calls": 0,
+   "items": [],
+   "note": "not graded: day not finished or not in the data"
   },
   {
    "id": "liquidity",
    "title": "Liquidity",
    "right": 0,
-   "calls": 1,
-   "items": [
-    {
-     "name": "Draw to VWAP -1 sigma 27270.5",
-     "call": "not reached (40%)",
-     "got": "reached",
-     "hit": false
-    }
-   ],
-   "note": "9 of 48 levels touched (model expected 15.8)"
+   "calls": 0,
+   "items": [],
+   "note": "not graded: no bars for that session"
   },
   {
    "id": "intermarket",
    "title": "Other markets",
    "right": 0,
-   "calls": 1,
-   "items": [
-    {
-     "name": "Day range in its 80% band",
-     "call": "400-1016 pts (~642)",
-     "got": "317 pts",
-     "hit": false
-    }
-   ],
-   "note": "regime and direction calls do not beat a naive guess: not counted"
+   "calls": 0,
+   "items": [],
+   "note": "not graded: no session in the data"
   },
   {
    "id": "news",

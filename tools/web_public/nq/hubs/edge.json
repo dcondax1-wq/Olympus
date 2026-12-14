@@ -1,39 +1,39 @@
 {
  "id": "edge",
  "title": "Edge: does context make money?",
- "asof": "2026-12-02T17:00-05:00",
- "headline": "Context ranks setups (ATLAS top-third trades won 2.2x as often as the bottom third, out of sample) but no skip or size rule made more money: 0 of 12 passed, so this is watch only; LIT longs low (11% vs 17% usual); LIT shorts low (11% vs 17% usual) today.",
+ "asof": "2026-12-03T17:00-05:00",
+ "headline": "Context ranks setups (ATLAS top-third trades won 2.2x as often as the bottom third, out of sample) but no skip or size rule made more money: 0 of 12 passed, so this is watch only; LIT longs low (10% vs 17% usual); LIT shorts low (8% vs 17% usual); ATLAS longs low (10% vs 21% usual); ATLAS shorts low (12% vs 21% usual) today.",
  "status": "watch only",
- "session": "2026-12-03",
+ "session": "2026-12-04",
  "today": [
   {
    "k": "LIT long quality",
-   "v": "11% win chance (low)",
-   "why": "typical LIT setup near 05:17 ET, target 262 pts; bot average 17%; bias +0, room 3.61x target. watch only: do not change size on this"
+   "v": "10% win chance (low)",
+   "why": "typical LIT setup near 05:17 ET, target 262 pts; bot average 17%; bias +1, room 3.57x target. watch only: do not change size on this"
   },
   {
    "k": "LIT short quality",
-   "v": "11% win chance (low)",
-   "why": "typical LIT setup near 05:17 ET, target 262 pts; bot average 17%; bias +0, room 3.61x target. watch only: do not change size on this"
+   "v": "8% win chance (low)",
+   "why": "typical LIT setup near 05:17 ET, target 262 pts; bot average 17%; bias -1, room 3.57x target. watch only: do not change size on this"
   },
   {
    "k": "ATLAS long quality",
-   "v": "15% win chance (normal)",
-   "why": "typical ATLAS setup near 05:22 ET, target 202 pts; bot average 21%; bias +0, room 4.68x target. watch only: do not change size on this"
+   "v": "10% win chance (low)",
+   "why": "typical ATLAS setup near 05:22 ET, target 202 pts; bot average 21%; bias +1, room 4.63x target. watch only: do not change size on this"
   },
   {
    "k": "ATLAS short quality",
-   "v": "15% win chance (normal)",
-   "why": "typical ATLAS setup near 05:22 ET, target 202 pts; bot average 21%; bias +0, room 4.68x target. watch only: do not change size on this"
+   "v": "12% win chance (low)",
+   "why": "typical ATLAS setup near 05:22 ET, target 202 pts; bot average 21%; bias -1, room 4.63x target. watch only: do not change size on this"
   },
   {
    "k": "Higher-timeframe lean",
-   "v": "no lean (+0)",
-   "why": "prior close location +0 + overnight inventory +0; graded below vs 'always up'"
+   "v": "up (+1)",
+   "why": "prior close location +1 + overnight inventory +0; graded below vs 'always up'"
   },
   {
    "k": "Expected range",
-   "v": "944 pts",
+   "v": "934 pts",
    "why": "average of the last 14 sessions; the room rule uses session extreme +/- this"
   }
  ],
@@ -80,8 +80,8 @@
   },
   {
    "k": "Lean called the 09:30-16:00 direction",
-   "v": "52% vs 48% for 'always up'",
-   "n": 164
+   "v": "53% vs 47% for 'always up'",
+   "n": 163
   },
   {
    "k": "Session range inside 0.6-1.4x expected",
