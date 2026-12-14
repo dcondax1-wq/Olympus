@@ -12,7 +12,7 @@
  *          (then the sentence says so, with the age; nothing is invented).
  * wordOf / stepOfText / levelsOf / moneyOf / ydayOf / footerOf / othersOf are pure (tests/test_ren_trading.py runs them in node); start() writes
  * text only (textContent, never HTML from data). */
-import { etParts, usd0, usdC, todayOf, pill } from './home8.js?v=1';
+import { etParts, usd0, usdC, todayOf, pill } from './home8.js?v=2';
 
 export const WORDS = ['Wait', 'Watch', 'Ready', 'In', 'Done'];
 export const STALE_S = 30 * 60;               // the PC posts every 15 min: quiet for 30 min = not fresh (pc_feed.js boardOver)

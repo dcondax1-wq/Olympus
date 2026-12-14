@@ -3,12 +3,12 @@
  * Reads: his entries on this phone (plancore.js keys), the live model from ren-live.js ('ren:data': the bot's high-impact news, the 7-day
  * rule, accounts), nq/news_week.json (the economic calendar, its age shown), his Money entries (fincore.js, savings goals).
  * Writes: only this phone's storage (planui.js). No sample data: every empty part says how to add the first entry. */
-import * as C from './plancore.js?v=1';
+import * as C from './plancore.js?v=2';
 import * as F from './fincore.js?v=1';
-import { A, h, $, clear, now, load, save, backup, commit, snap, btn, iconBtn, field, select, seg, bar, sheet, closeSheet, closeAll, toast, icon, quickAdd, taskList, taskRow, savedEl, savedNote, localEpoch, openTask, themePref, setThemePref, THEME_KEY } from './planui.js?v=1';
-import { renderCal, itemsFor, openPlan, openReplan, openEvent, openItem, econInfo } from './plancal.js?v=1';
-import { renderGoals, renderProjects, openGoal, openProject } from './plangoal.js?v=1';
-import { renderFocus, renderHabits, renderReview, habitsToday, tick, focusTask } from './planlife.js?v=1';
+import { A, h, $, clear, now, load, save, backup, commit, snap, btn, iconBtn, field, select, seg, bar, sheet, closeSheet, closeAll, toast, icon, quickAdd, taskList, taskRow, savedEl, savedNote, localEpoch, openTask, themePref, setThemePref, THEME_KEY } from './planui.js?v=2';
+import { renderCal, itemsFor, openPlan, openReplan, openEvent, openItem, econInfo } from './plancal.js?v=2';
+import { renderGoals, renderProjects, openGoal, openProject } from './plangoal.js?v=2';
+import { renderFocus, renderHabits, renderReview, habitsToday, tick, focusTask } from './planlife.js?v=2';
 
 const VIEWS = {
   today: { label: 'Today', render: renderToday }, tasks: { label: 'Tasks', render: renderTasks }, cal: { label: 'Calendar', render: renderCal }, goals: { label: 'Goals', render: renderGoals },

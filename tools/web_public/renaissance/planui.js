@@ -1,6 +1,6 @@
 /* PROJECT MOMENTUM: the shared planner UI (store on this phone, DOM helpers, the sheet, the task row, the task editor, quick add).
  * Text only: every value from the owner or a data file goes in with textContent / value, never as HTML. */
-import * as C from './plancore.js?v=1';
+import * as C from './plancore.js?v=2';
 
 export const A = { tasks: [], st: C.blank(), M: null, econ: null, fin: [], savedAt: 0, saveOk: true, render: () => {}, go: () => {} };
 
