@@ -732,6 +732,21 @@ class LiveBot:
             if sh:
                 self._nt_note(f"basis:{sym}:{tf}:feed", "warn", f"{sym} {tf}: the stored history sits {-sh:+.2f} pts from the "
                               "feed's contract (a roll): back-adjusted onto the feed's prices", every_s=86400)
+            # day-rollfix 2026-12-14: a roll step NinjaTrader left INSIDE its own history (chart on the new month, older bars
+            # still the old month's prices) -> move the older bars up by the measured spread (engine/pcbars.roll_repair; fails
+            # closed: no step, two steps, wrong size or the chart not on the new month = nothing changes)
+            if tf in ("1m", "5m") and df is not None and len(df):
+                try:
+                    contract = self._nt_feed.chart_instrument(sym) if self._nt_feed is not None else None
+                    df, rr = pcbars.roll_repair(df, sym, contract)
+                except Exception:
+                    rr = None
+                self.health.setdefault("roll_repair", {})[f"{sym}_{tf}"] = rr
+                if rr:
+                    self._nt_note(f"rollfix:{sym}:{tf}", "warn", f"{sym} {tf}: NinjaTrader's history before {_et(rr['t']):%a %m-%d %H:%M} ET "
+                                  f"was still the old contract (a {rr['step']:+.2f}-pt step at that open): moved {rr['bars']} older bars "
+                                  f"{rr['gap']:+.2f} pts onto {contract} (the measured spread), so every level is on the traded "
+                                  "contract", every_s=86400)
         else:
             frames = [f for f in (hist, recent) if f is not None and len(f)]
             df = pd.concat(frames) if frames else pd.DataFrame(columns=["time", "open", "high", "low", "close", "volume"])

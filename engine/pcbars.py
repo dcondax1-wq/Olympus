@@ -194,6 +194,70 @@ def hist_gap(hist, fresh, secs: int):
     return (h1 + secs, f0, len(slots))
 
 
+# ---------------------------------------------------------------------- a roll step NinjaTrader left in its own history
+# day-rollfix 2026-12-14 (owner: "fix it on your own, no other way"): after the Dec 2026 roll the LE_BarFeed chart named
+# MNQ 03-27 but its history up to Fri 12-11 was still December's own prices (NinjaTrader did not merge back-adjusted), so the
+# bot's series stepped up ~1% at the Sun 12-13 18:00 ET open and every level from before it (PDH/PDL, PWH/PWL, PMH/PML) sat
+# ~275 pts low (LIT said "Friday's high taken, shorts only" at 26,697; March's Friday high was ~26,797). merge_basis cannot see
+# it (no two sources disagree: one series jumps). This finds that ONE step and moves every bar before it by the spread
+# MEASURED on the PC's own data (not the open jump, which also holds the weekend's move):
+#   NQ +275.50: the order-flow recorder (MNQ 03-27 from 12-11) minus the chart (Dec) on the same 5m bars, Fri 12-11
+#               14:00-16:25 ET median (30 bars, sd 2.8; whole day 273.75); BLITZ's March paper entries vs the chart agree
+#               (+268..+282). ES +65.00: Fri MES close 7,083.25 x NQ's 1.046% x the ES/NQ ratio of the 4 measured 2025-26 rolls (0.87-0.90).
+# It fires only when ALL hold, else it changes nothing (fails closed): the chart's contract file names the new month; exactly
+# one session-open step (>= 45 min since the bar before) inside the roll week whose size is the gap +- tol (NQ 185-365 pts:
+# tonight's ~300 = spread + the weekend's move; the real +87.25 gap of Wed 12-09 18:00 is not one; ES 40-90). Once NinjaTrader's
+# history is back-adjusted (a chart reload), the step is gone and this does nothing. Never touches the files on disk.
+ROLL_REPAIRS = {
+    "NQ": {"to": "03-27", "gap": 275.5, "tol": 90.0, "from_et": "2026-12-09", "until_et": "2026-12-19"},
+    "ES": {"to": "03-27", "gap": 65.0, "tol": 25.0, "from_et": "2026-12-09", "until_et": "2026-12-19"},
+}
+ROLL_STEP_MIN_PAUSE_S = 45 * 60       # a session open: the 17:00-18:00 ET break, a weekend or a holiday
+
+
+def _et_midnight_ts(day: str) -> int:
+    import datetime as _dt
+    from zoneinfo import ZoneInfo
+    d = _dt.date.fromisoformat(day)
+    return int(_dt.datetime(d.year, d.month, d.day, tzinfo=ZoneInfo("America/New_York")).timestamp())
+
+
+def roll_step(df, sym: str, contract: str | None, table: dict | None = None):
+    """(bar time of the step, measured step, gap to apply) when df holds the known roll step for `sym`, else None."""
+    r = (ROLL_REPAIRS if table is None else table).get(sym)
+    if not r or df is None or not len(df) or not contract or not str(contract).strip().endswith(r["to"]):
+        return None
+    try:
+        t = df["time"].to_numpy(dtype=np.int64)
+        o = df["open"].to_numpy(dtype=float)
+        c = df["close"].to_numpy(dtype=float)
+        if len(t) < 2:
+            return None
+        a, z = _et_midnight_ts(r["from_et"]), _et_midnight_ts(r["until_et"])
+        idx = np.nonzero((t[1:] - t[:-1] >= ROLL_STEP_MIN_PAUSE_S) & (t[1:] >= a) & (t[1:] < z))[0] + 1
+        gap, tol = float(r["gap"]), float(r["tol"])
+        hits = [int(i) for i in idx if abs((o[i] - c[i - 1]) - gap) <= tol]
+        if len(hits) != 1:                               # none (already adjusted) or ambiguous: change nothing
+            return None
+        i = hits[0]
+        return int(t[i]), round(float(o[i] - c[i - 1]), 2), gap
+    except Exception:
+        return None
+
+
+def roll_repair(df, sym: str, contract: str | None, table: dict | None = None):
+    """(df with every bar before the known roll step moved up by the measured gap, info or None). A copy; df is untouched."""
+    st = roll_step(df, sym, contract, table)
+    if st is None:
+        return df, None
+    t0, step, gap = st
+    out = df.copy()
+    m = out["time"].to_numpy(dtype=np.int64) < t0
+    for col in ("open", "high", "low", "close"):
+        out.loc[m, col] = out.loc[m, col].astype(float) + gap
+    return out, {"t": t0, "step": step, "gap": gap, "bars": int(m.sum())}
+
+
 # ---------------------------------------------------------------------- compact transport (heartbeat branch)
 def _num(x: float) -> str:
     s = f"{x:.2f}"
