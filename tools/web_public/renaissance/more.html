@@ -17,6 +17,21 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="obsidian.css">
+<link rel="stylesheet" href="../jarvis/hud.css?v=1">
+<style>/* night-jarvis 2026-12-13: the JARVIS card looks like Jarvis (the holographic HUD, ice blue on black, the Olympus gold accent) */
+  .jv.jvh { background: #000; border-color: rgba(95, 214, 255, .22); padding: 12px 12px 16px; gap: 12px; }
+  .jv.jvh::before { background: radial-gradient(closest-side, rgba(42, 168, 255, .14), transparent); }
+  .jvh #jhud { min-height: calc(min(100vw - 72px, 300px) * 1.46 + 46px); border: 0; padding: 0; background: transparent; }
+  .jvh #jh { font-family: ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .32em; color: #d8f4ff; font-size: 20px; }
+  .jvh .ask { border-color: rgba(95, 214, 255, .35); background: #03090d; }
+  .jvh .mic { background: linear-gradient(180deg, #8ee6ff, #2aa8ff); }
+  .jvh .sugg button { min-height: 44px; border-color: rgba(95, 214, 255, .3); color: #bfeeff; background: rgba(42, 168, 255, .06); }
+  .jvh .answer { background: #03090d; border-color: rgba(95, 214, 255, .25); }
+  .jvh .answer .q { color: #7fb6cc; }
+  .jvh #ansa { white-space: pre-line; }
+  .jvh #ansMore { min-height: 44px; display: inline-flex; align-items: center; color: #5fd6ff; }
+  .jvh #ansMore[hidden] { display: none; }
+</style>
 </head>
 <body class="t-obsidian">
 <main class="page">
@@ -29,11 +44,11 @@
   </header>
   <div data-botlight style="min-height:44px"></div><!-- the bot light (botlight.js, night-botlight) -->
 
-  <section class="card jv rise" aria-labelledby="jh">
-    <div class="core" aria-hidden="true"></div>
-    <div class="stack" style="gap:4px;align-items:center">
+  <section class="card jv jvh rise" aria-labelledby="jh">
+    <div id="jhud" class="jhud-host" aria-label="JARVIS heads-up display: your accounts, the bots and what is next"></div>
+    <div class="stack" style="gap:2px;align-items:center">
       <h1 class="t-title" id="jh">JARVIS</h1>
-      <span class="t-small muted">Your assistant across trading, money, planner and agency</span>
+      <span class="t-small muted">Ask anything: trading, money, planner, agency</span>
     </div>
     <form class="ask" id="ask" role="search">
       <label class="sr-only" for="q">Ask JARVIS</label>
@@ -44,10 +59,12 @@
       <button type="button" data-a="trades">Any trades today?</button>
       <button type="button" data-a="payout">How close is ATLAS to payout?</button>
       <button type="button" data-a="week">What's on this week?</button>
+      <button type="button">How many hot leads?</button>
     </div>
     <div class="answer" id="ans" aria-live="polite">
-      <span class="q" id="ansq">Ask me about your bots, accounts, money or the week.</span>
-      <span class="t-body" id="ansa">I answer from your live PC report.</span>
+      <span class="q" id="ansq">Ask me about your bots, accounts, money, the planner or the agency.</span>
+      <span class="t-body" id="ansa">I answer from the same live files your dashboards read.</span>
+      <span class="jlinks" id="ansLinks"></span>
       <a class="t-small" id="ansMore" href="../jarvis/" hidden>Open full JARVIS</a>
     </div>
   </section>
@@ -87,6 +104,11 @@
 </nav>
 <script src="names.js"></script>
 <script type="module" src="ren-live.js"></script>
+<script type="module" src="../jarvis/answers.js?v=1"></script>
+<script type="module">/* night-jarvis: the compact holographic HUD (../jarvis/hud.js), fed by this page's live model (ren-live.js 'ren:data') */
+import { mountHud } from '../jarvis/hud.js?v=1';
+try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if (h) window.__jhud = h; } catch (e) { /* the card keeps its ask box */ }
+</script>
 <script>
 (function () {
   function $(id) { return document.getElementById(id); }
@@ -116,9 +138,42 @@
     if (/trade|position|today|pnl|p&l/.test(x)) return "trades";
     return null;
   }
-  function show(q, kind) { $("ansq").textContent = q; var a = kind && answer(kind); $("ansa").textContent = a || "That one needs the full JARVIS: it can search, talk and open any app."; $("ansMore").hidden = !!a; }
+  function old(q, kind) { var a = kind && answer(kind); $("ansa").textContent = a || "That one needs the full JARVIS: it can search, talk and open any app."; $("ansMore").hidden = !!a; }
+  /* night-jarvis 2026-12-13: the SAME answer engine as the full JARVIS (../jarvis/answers.js): the exact number + one-tap "Open <page>" links;
+     unsure = the closest pages from Jarvis's search index. Without it (an old copy offline): the six answers above. */
+  var box = $("ans"), seq = 0;
+  function links(list) {
+    var L = $("ansLinks"); L.textContent = "";
+    (list || []).slice(0, 3).forEach(function (l) {
+      if (!l || typeof l.href !== "string" || l.href.indexOf(location.origin + "/") !== 0) return;
+      var a = document.createElement("a"); a.className = "jlink"; a.href = l.href; a.textContent = "Open " + String(l.label || "page").slice(0, 40); L.appendChild(a);
+    });
+  }
+  function done() { box.dataset.n = String(+(box.dataset.n || 0) + 1); if (window.__jhud) window.__jhud.setState("idle"); }
+  function show(q, kind) {
+    var my = ++seq, E = window.JARVIS_ANSWERS;
+    $("ansq").textContent = q; links([]); $("ansMore").hidden = true;
+    if (!E) { old(q, kind || route(q)); done(); return; }
+    $("ansa").textContent = "Thinking…"; if (window.__jhud) window.__jhud.setState("thinking");
+    E.ask(q).then(function (r) {
+      if (my !== seq) return;
+      $("ansa").textContent = r && r.text ? r.text : "I could not answer that one.";
+      links(r && r.links); $("ansMore").hidden = !(r && r.intent === "search");
+      if (window.__jhud) { window.__jhud.setState("speaking"); setTimeout(function () { if (my === seq) done(); else box.dataset.n = String(+(box.dataset.n || 0) + 1); }, 900); } else done();
+    }, function () { if (my !== seq) return; old(q, kind || route(q)); done(); });
+  }
   document.querySelectorAll("#sugg button").forEach(function (b) { b.addEventListener("click", function () { show(b.textContent, b.dataset.a); }); });
-  $("ask").addEventListener("submit", function (e) { e.preventDefault(); var v = $("q").value.trim(); if (v) show(v, route(v)); });
+  $("ask").addEventListener("submit", function (e) { e.preventDefault(); var v = $("q").value.trim(); if (v) show(v, null); });
+  /* more.html?q=<text> (the Agency tab's AI Assistant box, the lead wires it): asked once at load, the address cleaned */
+  function ready() {
+    box.dataset.ready = "1";
+    try {
+      var u = new URL(location.href), q = String(u.searchParams.get("q") || "").replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, 200);
+      if (u.searchParams.has("q")) { u.searchParams.delete("q"); history.replaceState(history.state, "", u.pathname + (u.searchParams.toString() ? "?" + u.searchParams.toString() : "") + u.hash); }
+      if (q) { $("q").value = q; show(q, null); }
+    } catch (e) { /* an odd address: nothing asked */ }
+  }
+  if (window.JARVIS_ANSWERS) ready(); else { addEventListener("jarvis:answers", ready, { once: true }); setTimeout(function () { if (!box.dataset.ready) ready(); }, 6000); }
   $("nb").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("bot"); });
   $("na").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("agency"); });
   $("nm").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("me"); });

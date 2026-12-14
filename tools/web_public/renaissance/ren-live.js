@@ -325,7 +325,7 @@ export function brief(m) {
 }
 
 const REFRESH_MS = 60000;
-export const last = { m: null };
+export const last = { m: null, raw: null };
 /* INSTANT TAB SWITCH (12-13 night, owner: "a lot of lag when I switch screens"): every tab used to wait for the network (home.json, the PC's
    ntfy post, money, decisions, news, NQ bars: up to 6-7 s on a phone) before it showed a number. The last good load is kept on this phone
    ('ren.raw.v1': sessionStorage, else localStorage for a cold launch; <= 30 min old) and a page draws from it at once: model() reads every age
@@ -349,13 +349,13 @@ const EARLY = typeof document !== 'undefined' && document.documentElement && doc
 async function run() {
   if (!snapDrawn) {                                                   // the first run of this page: draw the kept copy before any network,
     snapDrawn = true;                                                 // once the page's own scripts listen ('ren:data' after DOMContentLoaded)
-    const draw = () => { if (last.m) return; try { const snap = snapGet(Date.now() / 1000); if (snap) { const m = model(snap, Date.now() / 1000); if (!last.m) { last.m = m; fill(m); } } } catch (e) { /* no copy */ } };
+    const draw = () => { if (last.m) return; try { const snap = snapGet(Date.now() / 1000); if (snap) { const m = model(snap, Date.now() / 1000); if (!last.m) { last.m = m; last.raw = snap; fill(m); } } } catch (e) { /* no copy */ } };
     if (document.readyState === 'complete') setTimeout(draw, 0);
     else { addEventListener('DOMContentLoaded', () => setTimeout(draw, 0), { once: true }); setTimeout(draw, 1500); }
   }
   try {
-    const raw = await load(EARLY ? (r) => { const m = model(r, Date.now() / 1000); last.m = m; fill(m); } : null);
-    const m = model(raw, Date.now() / 1000); last.m = m; fill(m);
+    const raw = await load(EARLY ? (r) => { const m = model(r, Date.now() / 1000); last.m = m; last.raw = r; fill(m); } : null);
+    const m = model(raw, Date.now() / 1000); last.m = m; last.raw = raw; fill(m);   // raw kept for JARVIS (jarvis/answers.js: armed, levels, Kalshi)
     snapPut(raw, Date.now() / 1000);
   } catch (e) { /* the page keeps its "waiting" text (or the kept copy) */ }
 }

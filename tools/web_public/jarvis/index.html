@@ -123,7 +123,8 @@ window.addEventListener('error', function (e) {
 <link rel="stylesheet" id="jsheets" href="sheets.css?v=s1" media="print" onload="this.media='all'"><!-- f2-budget: the sheets + toasts (tap / event only): not render-blocking -->
 <!-- JARVIS FX (day-jarvis 2026-11-20, owner: "3D, effects, no gold"): after the first paint, never holding the start -->
 <link rel="stylesheet" href="../olympus/dashfx.css?v=d1" media="print" onload="this.media='all'"><script>addEventListener('load',function(){var s=document.createElement('script');s.src='../olympus/perf.js?v=p3';document.head.appendChild(s)})</script><!-- day-olyperf: OlyPerf after load (eager-JS budget); the globe + frame probe use it --><script src="../olympus/dashfx.js?v=d1" async></script><!-- the DESIGN kit (OLYMPUS NIGHT glass); async, never defer: outside Jarvis's saved copy, a slow line must not hold the start -->
-<link rel="stylesheet" id="jfx" href="jfx.css?v=3" media="print" onload="this.media='all'"><script src="jfx.js?v=2" async></script>
+<link rel="stylesheet" id="jfx" href="jfx.css?v=3" media="print" onload="this.media='all'">
+<link rel="stylesheet" id="jhudcss" href="hud.css?v=1" media="print" onload="this.media='all'"><!-- night-jarvis: the holographic HUD (hud.js); not render-blocking --><script src="jfx.js?v=2" async></script>
 <!-- quiet-net (night-bugsweep 2026-11-19): Kalshi's state comes from the PC feed first (data.js: when the PC carries Kalshi, kalshi.json
      is not asked at all); the old kalshi-feed repo is on the suspended account and is never asked. data-fresh="site:kalshi.json"
      (night-jarvisfix 2026-11-20): otherwise this site's kalshi.json is asked once per Jarvis load, as data.js promises ("opening Jarvis
@@ -1057,6 +1058,12 @@ html[data-bg3d="on"] .bgfx > .jposter { opacity: 0; }
       <!-- Jarvis home v2 (2026-11-11): ONE first screen = the hero (greeting, one sentence of what matters now), three tiles, the Ask bar and the orb.
            Everything else lives in the named sections below the fold. Nothing overlaps: the orb and the search button sit in the row above the Ask bar. -->
       <div class="ptr" id="ptr" data-state="idle" aria-hidden="true"><i class="ptr-i"></i><span id="ptrT">Pull to refresh</span></div>
+      <!-- THE HUD (night-jarvis 2026-12-13, owner: "Jarvis should look like actual Jarvis"): hud.js draws the holographic core, the turning rings,
+           the radar sweep, the waveform ring (it moves while Jarvis listens / speaks) and the live arcs (Zlarior 50K, ATLAS to its first payout,
+           the bots armed, what is next) from the dashboards' own model; tap the core to talk. The room is held from the first frame. -->
+      <style>.home-in > #jhudHost { order: -1; margin: 0 var(--gxr, 16px) 14px var(--gx, 16px); min-height: calc((min(100vw, 472px) - 32px) * 1.36 + 56px); background: #000; border-radius: 22px; }
+        @media (min-width: 700px) { .home-in > #jhudHost { min-height: 0; } }</style>
+      <section class="jhud-host" id="jhudHost" aria-label="JARVIS heads-up display: your accounts, the bots and what is next"></section>
       <section class="hero" id="hero" aria-labelledby="hello">
         <div class="court" id="court">
           <!-- LITE / before the 3D scene is up: a painted golden-hour sky (CSS gradient) and five SVG doorways, one per rail column -->
@@ -1485,6 +1492,11 @@ ready.vault = Promise.all([load('obsidian', './obsidian.js', (m) => typeof m.cre
     todos: () => (assistant ? assistant.todos() : []) }); } return vault; }).catch(() => null);
 // the business answers (biz.js, day-jarvis 2026-11-20): accounts, trades, room, payout, news, to-do, Kalshi from the real feeds, before the brain
 ready.biz = load('biz', './biz.js?v=b14', (m) => typeof m.ask === 'function' && typeof m.match === 'function');
+// the dashboards' answers (night-jarvis 2026-12-13, answers.js): the same files Trading / MFFU / Planner / Agency / Money read, the exact number
+// and a one-tap "Open <page>" link, asked FIRST for what they own; unsure = the search index's top hits instead of "I don't know"
+ready.answers = load('answers', './answers.js', (m) => typeof m.createAnswers === 'function');
+let jAns = null;
+const answersOf = async (ms) => { const am = mods.answers || (await within(ready.answers, ms || 2500)); return am ? (jAns || (jAns = am.createAnswers())) : null; };
 ready.assist = load('assist', './assist-ui.js', (m) => typeof m.mountObsidianSheet === 'function').then((m) => { assist = m; return m; });
 // the voice (tts.js) and the personal assistant (assistant.js), 2026-11-03: each optional (absent = the old voice, the brain alone)
 let tts = null, assistant = null;
@@ -1988,11 +2000,12 @@ function setState(s) {
   root.dataset.state = state;                           // the 2D reactor follows html[data-state] in the CSS
   $('#state').textContent = STATE_WORD[state];
   if (core) safe(() => core.setState(state));           // a broken visual never stops Jarvis
+  if (window.__jhud) safe(() => window.__jhud.setState(state));
   $('#vbars').classList.toggle('live', state === 'listening' || state === 'speaking');
   hudTick();
   fx.restart();
 }
-function setLevel(v) { if (core) safe(() => core.setLevel(v)); }
+function setLevel(v) { if (core) safe(() => core.setLevel(v)); if (window.__jhud) safe(() => window.__jhud.setLevel(v)); }
 function coreDesign() { const d = raw('jcorestyle'); return CORE_DESIGNS.find((x) => x[0] === d) ? d : 'reactor'; }
 function setCoreDesign(d) {
   rawSet('jcorestyle', d); $('#orb').dataset.design = d;
@@ -2597,15 +2610,27 @@ function renderSugs() {
 }
 const bizDeps = { facts: D.getFacts, refreshLive: D.refreshLive, refreshKalshi: D.refreshKalshi, kalshiView: D.kalshiView };
 async function think(text, voice) {                    // the brain's answer; any error or a 25 s silence = the built-in answer
+  let noData = null, navA = null;                      // night-jarvis: the dashboards' own answers first (answers.js), with their Open link;
+  try {                                                // "no data here" (r.nodata) lets biz.js / the brain (Jarvis's own data layer) try first
+    const A = await answersOf(2500), id = A ? A.match(text) : null;
+    if (id) { const r = await within(A.ask(text), 15e3); if (r && typeof r.text === 'string' && r.text) { if (id === 'nav') navA = r; else if (!r.nodata) return r; else noData = r; } }
+  } catch (_) { /* biz.js and the brain answer */ }
+  if (navA) {                                          // "open X": the brain opens the app right here when it knows it (+ the Open link), else the link
+    try { const r = await within(Promise.resolve().then(() => brain.ask(text, { voice: !!voice })), 8e3); if (r && r.open && typeof r.text === 'string') return { ...r, links: navA.links }; } catch (_) { /* the link */ }
+    return navA;
+  }
   try {                                                // the business questions first (biz.js): the real feeds, $ first, source + age
     const bm = mods.biz || (await within(ready.biz, 2500));
     if (bm && bm.match(text)) { const r = await within(bm.ask(text, bizDeps), 15e3); if (r && typeof r.text === 'string' && r.text) return r; }
   } catch (_) { /* the brain answers */ }
   try {
     const r = await within(Promise.resolve().then(() => brain.ask(text, { voice: !!voice })), 25e3);
-    if (r && typeof r.text === 'string' && r.text) return r;
+    if (r && (r.intent === 'fallback' || r.intent === 'assistant_offline')) {    // "pardon me": the closest pages / write-ups instead
+      try { const A = await answersOf(800); const s = A && (await within(A.ask(text), 9000)); if (s && s.text && s.links && s.links.length) return s; } catch (_) { /* the brain's line */ }
+    }
+    if (r && typeof r.text === 'string' && r.text && !(noData && (r.intent === 'fallback' || r.intent === 'assistant_offline'))) return r;
   } catch (_) { /* fall through */ }
-  return builtinBrain.ask(text);
+  return noData || builtinBrain.ask(text);
 }
 const smartInfo = () => safe(() => brain.smart || null);
 const smartCapable = () => !brain.fallback && typeof brain.setSmart === 'function';
@@ -2678,6 +2703,15 @@ function sayCards(cards) {
   $('#talk').appendChild(box);
   while ($('#talk').children.length > 8) $('#talk').removeChild($('#talk').firstChild);
 }
+// night-jarvis: "Open <page>" under an answer (answers.js links: this site's own pages only), plain anchors, one tap
+function sayLinks(m, links) {
+  const box = document.createElement('span'); box.className = 'jlinks';
+  for (const l of links.slice(0, 3)) {
+    if (!l || typeof l.href !== 'string' || !l.href.startsWith(location.origin + '/')) continue;
+    const a = document.createElement('a'); a.className = 'jlink'; a.href = l.href; a.textContent = 'Open ' + String(l.label || 'page').slice(0, 40); box.appendChild(a);
+  }
+  if (box.firstChild) { m.appendChild(document.createTextNode('\n')); m.appendChild(box); }
+}
 function headline(text) { const t = String(text || '').split('\n')[0]; return t.length > 160 ? t.slice(0, 157) + '…' : t; }
 // one turn, shared by the Jarvis screen and voice mode: the brain's answer, kept in the chat, its control acted on -> {r, quiet}
 async function answer(t, voice) {
@@ -2692,7 +2726,8 @@ async function answer(t, voice) {
   else if (/\b(bitcoin|btc|ethereum|eth|solana|crypto)\b/i.test(t) && !(F.extras && F.extras.crypto)) await within(D.refreshCrypto(), 6000);
   else await new Promise((ok) => setTimeout(ok, 220));
   const r = await think(t, voice);
-  say('j', r.text);
+  const jm = say('j', r.text);
+  if (Array.isArray(r.links) && r.links.length) safe(() => sayLinks(jm, r.links));
   $('#says').textContent = headline(r.text);
   sayCards(r.cards);
   if (modesUI && Array.isArray(r.items) && r.items.length) safe(() => modesUI.show(r));     // "Here's what I'd do" with its one-tap actions
@@ -3687,6 +3722,18 @@ safe(boot);
 clearTimeout(window.__jarvisBoot); const bootNote = document.getElementById('boot'); if (bootNote) bootNote.remove();
 root.dataset.ready = '1';
 window.__jarvisReadyMs = Math.round(performance.now());     // when the start finished, on the page's own clock (tests)
+// night-jarvis: the HUD (hud.js) once the start is done; its numbers = the dashboards' live model (answers.js -> renaissance/ren-live.js 'ren:data')
+safe(() => {
+  const host = $('#jhudHost'); if (!host) return;
+  import('./hud.js').then((m) => {
+    const h = m.mountHud(host, {}); if (!h) return;
+    window.__jhud = h; h.setState(state);
+    const tap = document.createElement('button'); tap.type = 'button'; tap.className = 'jhud-tap'; tap.setAttribute('aria-label', 'Talk to Jarvis');
+    tap.addEventListener('click', () => { const b = $('#stageTap'); if (b) b.click(); });
+    const st = host.querySelector('.jhud-stage'); if (st) st.appendChild(tap);
+    answersOf(6000).then((A) => (A ? A.live() : null)).then((W) => { if (W && W.m) h.setData(m.dataOf(W.m)); }).catch(() => {});
+  }).catch(() => { host.hidden = true; });
+});
 // the start guard (<head>): this start finished once Jarvis has run for 4 s or the owner leaves it normally
 const finishStart = () => { if (started) return; started = true; rawSet('jarvis.unfinished', '0'); rawSet('jarvis.core3d', null); };
 setTimeout(finishStart, 4000);
