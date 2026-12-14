@@ -65,7 +65,7 @@ const BASE=/*BASE_CSS*/;
 const META=/*META*/;
 const TABS={home:"Home",trading:"Trading",planner:"Planner",agency:"Agency",more:"More"};
 const SUBS=[["activity","Activity"],["bots","Bots"],["mffu","MFFU"],["money","Money"],["payouts","Payouts"],["pc","PC health"],["decide","Needs you"],["menu","Menu"],["jarvis","JARVIS"]];
-let tab="home",sub="activity";
+let tab="more",sub="payouts";
 const $=id=>document.getElementById(id);
 function label(m){return m.t==="more"?SUBS.find(s=>s[0]===m.s)[1]:TABS[m.t]}
 function fit(){const w=Math.min(innerWidth,390);document.querySelectorAll(".frame").forEach(f=>{f.style.zoom=w<390?(w/390):""})}
@@ -89,6 +89,7 @@ function render(){
   $("tip").innerHTML=`Reply with the numbers you like, e.g. <b>${tab==="more"?nm+" 2":nm+" 3"}</b>, <b>Planner 7</b>, <b>Bots 4</b>.`;
   document.querySelectorAll(".tabbar button").forEach(b=>{if(b.dataset.t===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   fit();scrollTo(0,0);
+  const on=sb.querySelector(".on");if(on&&!sb.hidden){sb.scrollLeft=Math.max(0,on.offsetLeft-sb.clientWidth/2+on.offsetWidth/2)}
 }
 document.querySelector(".tabbar").addEventListener("click",e=>{const b=e.target.closest("button");if(b){tab=b.dataset.t;render()}});
 $("sub").addEventListener("click",e=>{const b=e.target.closest("button");if(b){sub=b.dataset.s;render()}});
