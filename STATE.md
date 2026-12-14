@@ -83,7 +83,7 @@ Rules: MFFU ONLY ("We stick with MFFU"). Limits: max 5 sim-funded, Builder 1x50K
 - Business: fill agency/config.json (name, city, phone, address), then tools/bat/AGENCY_DAY.bat; list the 8 products, the 4 trading ones first (docs/BUSINESS_LISTING_KIT.md). $0 earned so far.
 
 ## Waiting on the owner (newest first; max 5, 2026-12-11)
-1. (on hold, owner 12-14: Data Port's 16 screens stored on branch day-dp-land; he says when to put them live.)
+1. Pick the app-opening intro, 1-5 (videos sent 12-14 ~16:05 ET: Summit Light / Into the Icon / Alpenglow / Contours / Your Climb; sources on branch day-intros, research/previews/intros_2026-12-14). Data Port still on hold (branch day-dp-land; he says when).
 2. Keep the PC on and plugged in, Windows sleep "Never" (keep-alive trades Tue Dec 15 3:30 PM ET, 5 accounts). NinjaTrader auto-login: no Connections > Configure in single-provider mode; tick "Remember me" on NT's log-in window; multi-provider NOT advised this week.
 3. Make the repo private (GitHub > dcondax1-wq/Olympus > Settings > Change visibility > Private; public since 11-20) + in claude.ai Settings > the 'Jarvis cloudd' environment > Repositories: add dcondax1-wq/Olympus (nightly jobs can then push).
 4. PC: free ~15 GB disk, then pull NQ 1-minute history 2021-25 in NinjaTrader (research/aegis/litbase/DATA_REQUEST.md): the one test that says if LIT's 2026 edge is real.
