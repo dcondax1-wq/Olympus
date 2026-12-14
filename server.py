@@ -404,12 +404,23 @@ def _handsoff(kind, detail):
         pass
 
 
+def _pulse_stopping(why: str, once: bool = False):
+    """night-botlight: the stopping bot's last post to the phone (engine/state_pulse.Pulse.stopping, a detached report child: STOP_BOT.bat
+    kills this server a second after the API stop). Reporting only, after the stop itself; never raises."""
+    try:
+        PULSE.stopping(why, once=once)
+    except Exception:
+        pass
+
+
 @app.post("/api/live/stop")
 def live_stop():
     _autostart_clear("stop")             # AUTOSTART block: an intentional stop stays stopped
     if BOT.running:
         _handsoff("stop", "Stop on the PC dashboard")
-    return J(BOT.stop())
+    res = BOT.stop()
+    _pulse_stopping("stopped on the PC (Stop or STOP_BOT)")
+    return J(res)
 
 
 @app.post("/api/live/kill")
@@ -1016,6 +1027,7 @@ def _autostart_startup():
 
 
 app.router.add_event_handler("startup", _autostart_startup)
+app.router.add_event_handler("shutdown", lambda: _pulse_stopping("the bot server is shutting down", once=True))   # night-botlight
 
 
 # ---- BOT CONTROL ----
