@@ -27,7 +27,7 @@ WEB = os.path.join(ROOT, "tools", "web_public")
 RES: list = []
 W, H, SAT, SAB = 393, 852, 59, 34
 UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1"
-INIT = ("try { sessionStorage.setItem('jarvis.booted', '1'); localStorage.setItem('jarvis.intro', 'off'); localStorage.setItem('jarvis.seen', JSON.stringify('j9'));"
+INIT = ("try { sessionStorage.setItem('jarvis.booted', '1'); sessionStorage.setItem('olympus.home.v1', '1'); localStorage.setItem('jarvis.intro', 'off'); localStorage.setItem('jarvis.seen', JSON.stringify('j9'));"
         " localStorage.setItem('jarvis.tour.seen', '1'); localStorage.setItem('jarvis.orb.tips', '3'); localStorage.setItem('olympus.welcome.v1', '1');"
         " Object.defineProperty(navigator, 'standalone', { get: () => true }); } catch (e) {}")
 R = """(q) => { const e = typeof q === 'string' ? document.querySelector(q) : q; if (!e) return null; const cs = getComputedStyle(e);

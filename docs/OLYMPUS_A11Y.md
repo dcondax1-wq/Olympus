@@ -23,3 +23,19 @@ Demo / test page: `olympus/a11y-demo.html`; test `python -X utf8 -m tests.test_o
 Worst offenders found and fixed: `tree/tree.css` `--faint` 2.09 (now 4.9) and `--dim` 4.19 (now 6.2); Zenith `index.html` `--muted` 4.19 on
 `--surface` (now 5.3); Athena theme `accent2` 4.19 on marble (now 4.78). Not ink (dark fills, left as they are): Jarvis `--dim`, Kalshi `--dim`.
 Decorative edges (the 1px glass rim, `--oly-edge`) are below 3:1 by design and not text.
+
+
+## What a11y.js does (moved from its header comment 12-13)
+
+What it does:
+  - Dynamic Type: reads the iPhone's text size (font: -apple-system-body) and sets --oly-text-scale and the root font size, so every
+    rem / em size follows it; on a touch phone iOS text-size-adjust does the growing (px text too); elsewhere the root font size does. Big text is a local toggle:
+    <html data-oly-text="big">; any element with data-oly-a11y="big-text" is a ready-made toggle button (aria-pressed kept).
+  - ink: the muted ink token --oly-dim is raised to 4.5:1 on the page background when a theme makes it weaker (the audit lives in
+    tests/test_olympus_a11y.py); prefers-contrast: more or the contrast choice stronger lines and ink (a11y.css)
+  - names: icon-only buttons / links / role=button get an aria-label from their title, their glyph (x, +, back arrow, gear ...), their
+    id / class / data-* words (close, menu, search, settings ...), never over an existing name; data-oly-skip on the element or an
+    ancestor opts out. Unlabelled form fields take their placeholder or name.
+  - live regions: toasts (.toast, #toast, [class*=toast], .oly-toast) get role=status + aria-live=polite, error toasts and .oly-err
+    role=alert, so VoiceOver reads them
+  - motion: prefers-reduced-motion or the motion choice = html[data-oly-motion="reduce"] (a11y.css stops the loops)

@@ -12,6 +12,8 @@ b. browser at 390x844: the site root, jarvis/ (a browser tab and the installed a
    ./#/today all end on renaissance/home.html; ?stay=1 keeps the opener and the root page; after Home, Full JARVIS opens Jarvis (no bounce);
    the iPhone hint "Full screen: tap Share, then Add to Home Screen" shows in Safari's browser only, sits above the tab bar, its x hides it for
    good (localStorage), never in the installed app, never on a desktop browser; 0 page errors, no sideways scroll.
+c. (12-13) the installed app always opens on Home: a fresh launch on a tab or an old app page goes Home, pages opened from Home stay put,
+   back after 10+ min away goes Home (2 min stays); Safari tabs, ?stay=1 and Kalshi keep their page.
 """
 from __future__ import annotations
 
@@ -58,7 +60,11 @@ def static():
     fs = rd(REN, "fullscreen.js")
     check("a. fullscreen.js: Home marks the launch (olympus.home.v1), the hint only on iOS outside standalone, the words, the dismiss kept in localStorage inside try/catch",
           "sessionStorage.setItem('olympus.home.v1', '1')" in fs and "navigator" in fs and "standalone" in fs and "Add to Home Screen" in fs and "tap Share" in fs
-          and "localStorage.setItem('olympus.a2hs.off', '1')" in fs and fs.count("try {") >= 3)
+          and "localStorage.setItem('olympus.a2hs.off2', '1')" in fs and fs.count("try {") >= 3)
+    a11 = rd(WEB, "olympus", "a11y.js")
+    check("a. always opens on Home (12-13): fullscreen.js and olympus/a11y.js send a fresh launch / a 10+ min return in the installed app to Home, never in a frame, ?stay=1 or Kalshi",
+          "olympus.away.at" in fs and "10 * 60 * 1000" in fs and "location.replace('home.html')" in fs and "window.top === window" in fs
+          and "olympus.away.at" in a11 and "../renaissance/home.html" in a11 and "kalshi|renaissance" in a11 and "window.top !== window" in a11 and "stay=1" in a11)
     rm, jm = json.loads(rd(WEB, "manifest.webmanifest")), json.loads(rd(WEB, "jarvis", "manifest.webmanifest"))
     check("a. the root manifest (an old Zenith icon) is Olympus and starts at Home; Jarvis's manifest starts at Home",
           rm["name"] == "Olympus" and rm["start_url"] == "./renaissance/home.html" and jm["start_url"] == "../renaissance/home.html", (rm.get("start_url"), jm.get("start_url")))
@@ -125,6 +131,51 @@ def browser():
                 p.wait_for_timeout(900)
                 check(f"b. {path} keeps its page (the escape tests rely on)", keep in p.url and "home.html" not in p.url, p.url)
                 c.close()
+            # always opens on Home in the installed app (owner 12-13: "open on the main page and not the wrong one")
+            for name, path in (("a fresh launch on the MFFU tab", "/renaissance/mffu.html"), ("a fresh launch on an old app page (nq/)", "/nq/"),
+                               ("a fresh launch on the opener", "/renaissance/")):
+                c, p, errs = ctx(br, ua=IPHONE, app=True)
+                u = land(p, origin + path)
+                check(f"b. the installed app: {name} lands on Home", "/renaissance/home.html" in u, u)
+                c.close()
+            c, p, errs = ctx(br, ua=IPHONE, app=True)
+            land(p, origin + "/renaissance/home.html")
+            p.goto(f"{origin}/renaissance/mffu.html", wait_until="load")
+            p.wait_for_timeout(600)
+            stay_tab = "/renaissance/mffu.html" in p.url
+            p.goto(f"{origin}/nq/", wait_until="load")
+            p.wait_for_timeout(900)
+            stay_app = "/nq/" in p.url
+            check("b. the installed app, after Home: the MFFU tab and an app page (nq/) opened in the same launch stay put", stay_tab and stay_app, p.url)
+            away = """(m) => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
+              sessionStorage.setItem('olympus.away.at', String(Date.now() - m * 60000)); document.dispatchEvent(new Event('visibilitychange')); }"""
+            p.goto(f"{origin}/renaissance/mffu.html", wait_until="load")
+            p.evaluate(away, 2)
+            p.wait_for_timeout(700)
+            short = "/renaissance/mffu.html" in p.url
+            p.evaluate(away, 11)
+            try:
+                p.wait_for_url(re.compile(r"/renaissance/home\.html"), timeout=8000)
+            except Exception:
+                pass
+            check("b. the installed app: back after 2 min stays on the MFFU tab, back after 11 min goes to Home", short and "/renaissance/home.html" in p.url, p.url)
+            p.goto(f"{origin}/nq/", wait_until="load")
+            p.wait_for_timeout(600)
+            p.evaluate(away, 11)
+            try:
+                p.wait_for_url(re.compile(r"/renaissance/home\.html"), timeout=8000)
+            except Exception:
+                pass
+            check("b. the installed app: back after 11 min on an app page (nq/) goes to Home", "/renaissance/home.html" in p.url, p.url)
+            c.close()
+            for name, path, app, keep in (("Safari's browser tab, fresh on the MFFU tab", "/renaissance/mffu.html", False, "/renaissance/mffu.html"),
+                                          ("the installed app with ?stay=1", "/renaissance/mffu.html?stay=1", True, "/renaissance/mffu.html"),
+                                          ("Kalshi (its own app), fresh", "/kalshi/", True, "/kalshi/")):
+                c, p, errs = ctx(br, ua=IPHONE, app=app, human=not app)
+                p.goto(origin + path, wait_until="load")
+                p.wait_for_timeout(1200)
+                check(f"b. {name} keeps its page", keep in p.url and "home.html" not in p.url, p.url)
+                c.close()
             # the full screen hint
             c, p, errs = ctx(br, ua=IPHONE)
             p.goto(f"{origin}/renaissance/home.html", wait_until="load")
@@ -140,7 +191,7 @@ def browser():
             gone = p.evaluate("!document.getElementById('a2hs')")
             p.goto(f"{origin}/renaissance/trading.html", wait_until="load")
             p.wait_for_timeout(500)
-            check("b. its x hides it, and it stays hidden on the next page (localStorage olympus.a2hs.off)", gone and p.evaluate("!document.getElementById('a2hs')"))
+            check("b. its x hides it, and it stays hidden on the next page (localStorage olympus.a2hs.off2)", gone and p.evaluate("!document.getElementById('a2hs')"))
             c.close()
             c, p, errs = ctx(br, ua=IPHONE, app=True)
             p.goto(f"{origin}/renaissance/home.html", wait_until="load")

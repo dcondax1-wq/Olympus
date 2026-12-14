@@ -9,18 +9,8 @@
  *   scan(root)         label what is unlabeled now (it also runs by itself on every DOM change)
  *   unlabeled          [elements still without a name after a scan] (tests, the console)
  *   ink(bg, fg)        the contrast ratio of two CSS colours (#rgb / #rrggbb / rgb() / rgba()), or 0
- * What it does:
- *   - Dynamic Type: reads the iPhone's text size (font: -apple-system-body) and sets --oly-text-scale and the root font size, so every
- *     rem / em size follows it; on a touch phone iOS text-size-adjust does the growing (px text too); elsewhere the root font size does. Big text is a local toggle:
- *     <html data-oly-text="big">; any element with data-oly-a11y="big-text" is a ready-made toggle button (aria-pressed kept).
- *   - ink: the muted ink token --oly-dim is raised to 4.5:1 on the page background when a theme makes it weaker (the audit lives in
- *     tests/test_olympus_a11y.py); prefers-contrast: more or the contrast choice stronger lines and ink (a11y.css)
- *   - names: icon-only buttons / links / role=button get an aria-label from their title, their glyph (x, +, back arrow, gear ...), their
- *     id / class / data-* words (close, menu, search, settings ...), never over an existing name; data-oly-skip on the element or an
- *     ancestor opts out. Unlabelled form fields take their placeholder or name.
- *   - live regions: toasts (.toast, #toast, [class*=toast], .oly-toast) get role=status + aria-live=polite, error toasts and .oly-err
- *     role=alert, so VoiceOver reads them
- *   - motion: prefers-reduced-motion or the motion choice = html[data-oly-motion="reduce"] (a11y.css stops the loops)
+ * What it does (Dynamic Type + big text, ink raised to 4.5:1, names for icon-only controls, live regions for toasts, reduced motion):
+ *   docs/OLYMPUS_A11Y.md (the full list moved there 12-13 to keep the NQ page inside its 640 KB eager-JS budget).
  */
 (function () {
   'use strict';
@@ -318,3 +308,10 @@
   try { load(); root.setAttribute('data-oly-text', state.text); applyMode(); } catch (e) { /* later */ }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, false); else start();
 }());
+
+/* Always opens on Home in the installed app (day-w1213-entry; see renaissance/fullscreen.js 3): fresh launch / 10+ min away -> Home. */
+(function(){try{if(window.__olyHG)return;window.__olyHG=1;var L=location,S=sessionStorage,K='olympus.away.at',s=(document.currentScript||{}).src;
+if(!s||!(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches)||window.top !== window||/[?&]stay=1/.test(L.search)||/\/(kalshi|renaissance)\//.test(L.pathname))return;
+var go=function(){L.replace(new URL('../renaissance/home.html',s).href)};
+if(!S.getItem('olympus.home.v1')){S.setItem('olympus.home.v1','1');if(!L.hash&&!/\/jarvis\//.test(L.pathname))return go()}
+document.addEventListener('visibilitychange',function(){try{if(document.visibilityState==='hidden')return S.setItem(K,''+Date.now());var t=+S.getItem(K)||0;S.removeItem(K);if(t&&Date.now()-t>=6e5)go()}catch(e){}})}catch(e){}}());

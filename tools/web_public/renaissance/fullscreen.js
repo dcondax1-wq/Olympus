@@ -2,15 +2,35 @@
    iPhone Safari only goes full screen from a Home Screen icon (manifest.webmanifest + apple-mobile-web-app-capable on every page).
    1) marks Home as opened this launch (sessionStorage 'olympus.home.v1'), so ../jarvis/ never bounces back to Home;
    2) on an iPhone/iPad in Safari's browser (not standalone): one small dismissable hint, "Full screen: tap Share, then Add to Home Screen".
-      Dismissed = localStorage 'olympus.a2hs.off' (try/catch: private mode just shows it again next time). */
+      Dismissed = localStorage 'olympus.a2hs.off2' (try/catch: private mode just shows it again next time). The key moved from 'olympus.a2hs.off'
+      on 12-13 so the hint shows once more to a phone still opening the site in Safari (owner: "no safari search thing or GitHub").
+   3) ALWAYS OPENS ON HOME (day-w1213-entry 2026-12-13, owner: "Make sure I open on the main page and not the wrong one when the app opens"):
+      in the installed app only (standalone; never in a frame, never with ?stay=1): a fresh launch on any page but Home goes to Home
+      ('olympus.home.v1' not set yet = iOS started the app on an old page), and so does coming back after 10+ minutes away
+      (sessionStorage 'olympus.away.at', set when the app goes to the background). ../olympus/a11y.js does the same on every other page. */
 (function () {
-  try { sessionStorage.setItem('olympus.home.v1', '1'); } catch (e) { /* private mode */ }
+  var fresh = false, sa = false;
+  try { fresh = !sessionStorage.getItem('olympus.home.v1'); sessionStorage.setItem('olympus.home.v1', '1'); } catch (e) { /* private mode */ }
+  try {
+    sa = navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    if (sa && window.top === window && !/[?&]stay=1/.test(location.search)) {
+      var home = function () { if (!/\/home\.html$/.test(location.pathname)) location.replace('home.html'); };
+      if (fresh) home();
+      document.addEventListener('visibilitychange', function () {
+        try {
+          if (document.visibilityState === 'hidden') { sessionStorage.setItem('olympus.away.at', String(Date.now())); return; }
+          var t = +sessionStorage.getItem('olympus.away.at') || 0;
+          sessionStorage.removeItem('olympus.away.at');
+          if (t && Date.now() - t >= 10 * 60 * 1000) home();
+        } catch (e) { /* no storage */ }
+      });
+    }
+  } catch (e) { /* never break a page */ }
   try {
     var n = navigator, ua = n.userAgent || '';
     var ios = /iPhone|iPod|iPad/.test(ua) || (n.platform === 'MacIntel' && n.maxTouchPoints > 1);
-    var sa = n.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
     if (!ios || sa || window.top !== window || /[?&]stay=1/.test(location.search)) return;
-    try { if (localStorage.getItem('olympus.a2hs.off')) return; } catch (e) { /* no storage: show it */ }
+    try { if (localStorage.getItem('olympus.a2hs.off2')) return; } catch (e) { /* no storage: show it */ }
     var show = function () {
       if (document.getElementById('a2hs')) return;
       var st = document.createElement('style');
@@ -24,9 +44,9 @@
       d.id = 'a2hs'; d.setAttribute('role', 'note');
       d.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'
         + '<path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>'
-        + '<span><b>Full screen:</b> tap Share, then Add to Home Screen</span><button type="button" aria-label="Hide this hint">×</button>';
+        + '<span><b>Full screen:</b> tap Share, then Add to Home Screen, and open Olympus from that icon (delete any old one)</span><button type="button" aria-label="Hide this hint">×</button>';
       d.querySelector('button').addEventListener('click', function () {
-        try { localStorage.setItem('olympus.a2hs.off', '1'); } catch (e) { /* private mode */ }
+        try { localStorage.setItem('olympus.a2hs.off2', '1'); } catch (e) { /* private mode */ }
         if (d.parentNode) d.parentNode.removeChild(d);
       });
       document.body.appendChild(d);
