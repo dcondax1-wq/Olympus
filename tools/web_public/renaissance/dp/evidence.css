@@ -1,0 +1,35 @@
+/* Evidence Explorer (dp-research 2026-12-14): a field of claims (dot = claim, lane = kind, colour = evidence state) with fine strands
+   to the files they come from and rose strands to the records that disagree; a searchable claim list; a sheet per claim. */
+.ev-stage { position: relative; border: 1px solid var(--dp-line); border-radius: var(--dp-r-lg); background: radial-gradient(120% 80% at 50% 30%, #0a0f14 0, var(--dp-bg) 75%);
+  overflow: hidden; margin-bottom: 10px; }
+.ev-stage canvas { display: block; width: 100%; cursor: pointer; }
+.ev-stage .rg-sel { top: auto; bottom: 6px; }
+.ev-fil { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 6px; font-size: var(--dp-fs-xs); color: var(--dp-text2); }
+.ev-fil .n { margin-right: 4px; font-variant-numeric: tabular-nums; }
+.ev-fil .dp-chip { min-height: 44px; }
+.ev-fil .dp-chip .dp-ic { width: 14px; height: 14px; }
+.ev-listp .mx-chips .dp-chip small { color: var(--dp-text2); font-variant-numeric: tabular-nums; }
+.ev-cards { list-style: none; margin: 0; padding: 0; }
+.ev-cards li + li { border-top: 1px solid var(--dp-line); }
+.ev-cards button { display: flex; flex-direction: column; gap: 3px; width: 100%; min-height: 44px; padding: 9px 2px; text-align: left; }
+.ev-cards .hd { display: flex; align-items: center; gap: 8px; font-size: var(--dp-fs-xs); }
+.ev-cards .hd .k { color: var(--dp-text2); letter-spacing: .1em; text-transform: uppercase; font-size: 10px; }
+.ev-cards .hd .d { margin-left: auto; color: var(--dp-text3); font-variant-numeric: tabular-nums; }
+.ev-cards .tx { font-size: var(--dp-fs-sm); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.ev-cards .ft { font-family: var(--dp-mono); font-size: 10.5px; color: var(--dp-text3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-why { margin: 6px 0 0; font-size: var(--dp-fs-xs); color: var(--dp-text2); }
+.ev-q { margin: 6px 0 0; padding: 6px 10px; border-left: 2px solid rgba(141, 215, 234, .45); background: rgba(141, 215, 234, .04); font-size: var(--dp-fs-sm);
+  color: var(--dp-text); line-height: 1.45; overflow-wrap: anywhere; border-radius: 0 6px 6px 0; }
+.ev-recs .rr { display: flex; flex-direction: column; gap: 2px; padding: 6px 0; min-width: 0; }
+.ev-recs .kk { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--dp-text3); }
+.ev-recs .lb { font-size: var(--dp-fs-sm); overflow-wrap: anywhere; }
+.ev-recs.con .kk { color: #e07a6f; }
+.ev-recs .lk { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.ev-recs .lk a, .ev-recs .lk button { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; width: auto; padding: 0 2px; font-size: var(--dp-fs-xs);
+  color: var(--dp-ice); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.rg-kv td.l { text-align: left; }
+
+@media (min-width: 900px) {
+  .ev-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .ev-listp { max-width: 820px; }
+}
