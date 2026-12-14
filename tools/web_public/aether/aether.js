@@ -6,7 +6,7 @@
  * (inside the Claude app through the artifact runtime's `sample`; on the website by handing the question and the data to claude.ai).
  * Nothing here places trades, changes risk, spends money or contacts anyone. Texts from data are set with textContent only. */
 import { drawReticle, drawState, setLevels, node } from './core.js?v=a1';
-import { answer, packet } from './brain.js?v=a1';
+import { answer, packet, searchKnow, readKnow } from './brain.js?v=a2';
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -118,7 +118,8 @@ function live() {
     src.hidden = !src.childNodes.length;
   }
   const hm = (t) => (window.REN && t ? window.REN.et(t).hm + ' ET' : '');
-  const asOf = () => (M && M.pc ? `${M.pc.label} · data ${M.pc.heardT ? window.REN.ago(M.now - M.pc.heardT) : 'not heard yet'}` : 'Loading your Olympus data');
+  let fromSnap = false;   // inside the Claude app the page has no network: it shows the snapshot it was built with, and says so
+  const asOf = () => (M && M.pc ? `${fromSnap ? 'Snapshot · ' : ''}${M.pc.label} · data ${M.pc.heardT ? window.REN.ago(M.now - M.pc.heardT) : 'not heard yet'}` : 'Loading your Olympus data');
 
   /* -------- history on this phone (Memory tab can show and forget it) */
   const hist = () => { try { const h = JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); return Array.isArray(h) ? h : []; } catch (e) { return []; } };
@@ -195,11 +196,12 @@ function live() {
   }
 
   /* -------- ask: the data first (free, instant), then Claude on the owner's plan */
-  const RULES = 'You are AETHER, the assistant inside Olympus, the owner\'s trading-and-business app. Answer in plain words for a non-coder, short (under 120 words unless asked), dollars not jargon. Use ONLY the Olympus data below for any fact about his accounts, bots, money or calendar, and say how old it is; if the data does not have it, say so. Never invent numbers. You cannot place trades, change risk, spend money or contact anyone: if asked, say the owner does that himself. Sim/eval profit is not real money until paid out. For general questions (markets, ideas, how-to) answer from your own knowledge and say it is general.';
-  function claudeLink(q) {
+  const RULES = 'You are AETHER, the assistant inside Olympus, the owner\'s trading-and-business app. Answer in plain words for a non-coder, short (under 120 words unless asked), dollars not jargon. Use ONLY the Olympus data below for any fact about his accounts, bots, money or calendar, and say how old it is; if the data does not have it, say so. Never invent numbers. You cannot place trades, change risk, spend money or contact anyone: if asked, say the owner does that himself. Sim/eval profit is not real money until paid out. For questions about rules, plans, strategy, payouts, the agency or how Olympus works, search the Olympus docs first (search_olympus_docs, then read_olympus_doc) and name the doc you used. For general questions (markets, ideas, how-to) answer from your own knowledge and say it is general; if it needs today\'s web, say so.';
+  const KNOW = Array.isArray(window.AETHER_KNOW) ? window.AETHER_KNOW : null;   // the Olympus docs, embedded in the Claude-app build
+  function claudeLink(q, label) {
     const prompt = `${RULES}\n\n${packet(M, window.REN, names()).slice(0, 4500)}\n\nQuestion: ${q}`;
     const a = document.createElement('a'); a.href = 'https://claude.ai/new?q=' + encodeURIComponent(prompt); a.target = '_blank'; a.rel = 'noopener';
-    a.textContent = 'Ask Claude with your Olympus data attached (free on your Claude plan) ›'; a.style.color = '#b7c9e8';
+    a.textContent = label || 'Ask Claude with your Olympus data attached (free on your Claude plan) ›'; a.style.color = '#b7c9e8';
     return a;
   }
   async function ask(q, voice) {
@@ -220,7 +222,7 @@ function live() {
     say('Your Olympus data does not answer that directly. Claude can: tap below and it opens with your question and your live data attached.', [], claudeLink(q));
   }
   /* Think: Claude answers (inside the Claude app). Tools let Claude look things up in the live data itself. */
-  async function think(q, voice) {
+  async function think(q, voice, deep) {
     q = String(q || lastQ || '').trim();
     if (!q) { say('Ask a question first (mic or keyboard), then tap Think to have Claude dig deeper.', []); return; }
     if (!claude) { setState('IDLE', 'This one needs Claude', asOf()); say('Deep thinking runs on your Claude plan inside the Claude app. Tap below to ask Claude with your data attached.', [], claudeLink(q)); return; }
@@ -231,14 +233,19 @@ function live() {
       { name: 'olympus_records', description: 'Get the latest Olympus facts (accounts, bots, trades, money, calendar, decisions) with sources and age.', execute: () => packet(M, window.REN, names()) },
       { name: 'records_answer', description: 'Answer a narrow question (bot status, payouts, accounts, money, calendar, decisions, what needs attention) straight from the records.', inputSchema: { type: 'object', properties: { question: { type: 'string' } }, required: ['question'] }, execute: (i) => { const r = answer(String(i.question || ''), M, window.REN, names()); return r ? r.text + ' (sources: ' + r.sources.join('; ') + ')' : 'The records do not answer that directly.'; } },
     ];
+    if (KNOW) {
+      tools.push({ name: 'search_olympus_docs', description: `Search the owner's Olympus docs (${new Set(KNOW.map((k) => k.d)).size} docs: account and payout rules, live state, strategy and tested-and-rejected ideas, plans, the agency business, how each screen works). Returns the best sections with doc path, heading and a snippet.`, inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'keywords, e.g. "payout 25K minimum"' } }, required: ['query'] }, execute: (i) => { const r = searchKnow(String(i.query || ''), KNOW, 6); return r.length ? r : 'Nothing in the docs matches; try other words.'; } });
+      tools.push({ name: 'read_olympus_doc', description: 'Read one doc section in full (up to 6,000 characters). Pass the doc path from search_olympus_docs and optionally part of a heading.', inputSchema: { type: 'object', properties: { doc: { type: 'string' }, heading: { type: 'string' } }, required: ['doc'] }, execute: (i) => readKnow(String(i.doc || ''), String(i.heading || ''), KNOW) });
+    }
     try {
       const lim = await claude.limits().catch(() => null);
       const opt = { signal: ctl.signal, cache: false, onText: ({ text }) => say(text, []) };
+      if (deep) opt.modelTier = 'complex';
       if (lim && lim.tools) opt.tools = tools;
       const input = `${RULES}\n\n${packet(M, window.REN, names())}\n\nQuestion: ${q}`;
       const { text } = await claude(input, opt);
       busy = false; lastA = text; remember(q, text, 'claude');
-      setState('IDLE', 'From Claude', asOf()); say(text, ['Claude, from your Olympus data', asOf()]);
+      setState('IDLE', 'From Claude', asOf()); say(text, [deep ? 'Claude, deep thinking, from your Olympus data and docs' : 'Claude, from your Olympus data' + (KNOW ? ' and docs' : ''), asOf()], claudeLink(q, 'Need today\'s web? Continue in a Claude chat with Research on ›'));
       if (voice) speak(text);
     } catch (e) {
       busy = false;
@@ -254,7 +261,7 @@ function live() {
       if (m === 'Idle') stopAll();
       else if (m === 'Listening') listen();
       else if (m === 'Speaking') speak(lastA || $('transcript').textContent);
-      else if (m === 'Researching') think(lastQ, false);
+      else if (m === 'Researching') think(lastQ, false, true);
     };
   });
   $('mic').onclick = () => (rec || document.documentElement.dataset.state === 'LISTENING' ? stopAll() : listen());
@@ -319,12 +326,12 @@ function live() {
   const SNAP = window.AETHER_SNAPSHOT || null;
   addEventListener('ren:data', (e) => {
     const m = e.detail; if (!m || (!m.has && M && M.has)) return;   // never let an empty reload wipe good data
-    M = m; views(); idle();
+    M = m; fromSnap = false; views(); idle();
   });
   idle();
   import('../renaissance/ren-live.js?v=d4').then(() => {
     if (SNAP && window.REN && window.REN.model) {
-      try { const m = window.REN.model(SNAP.raw, SNAP.t || Date.now() / 1000); m.now = Date.now() / 1000; M = m; views(); idle(); } catch (e) { /* the live load may still answer */ }
+      try { const m = window.REN.model(SNAP.raw, SNAP.t || Date.now() / 1000); m.now = Date.now() / 1000; M = m; fromSnap = true; views(); idle(); } catch (e) { /* the live load may still answer */ }
     }
   }).catch(() => { setState('DISCONNECTED', 'Olympus data unreachable', 'Check your connection'); say('I cannot reach your Olympus data right now.', []); });
 

@@ -121,3 +121,38 @@ export function packet(m, R, names) {
   L.push('Account rules: MFFU sim-funded accounts start at $0; ATLAS (25K funded) first payout $250 at $1,350, then up to $1,000 at $2,100, at most 5 sim payouts. The bot trades on paper/eval accounts the owner arms himself; AETHER never places trades.');
   return L.join('\n');
 }
+
+/* -------- the Olympus docs (rules, plans, strategy, agency, how things work), embedded in the Claude-app build of AETHER.
+   know = [{d: doc path, h: heading, x: text}]. Plain keyword search with rarer words weighted higher; no network, no guessing. */
+const STOP = new Set('the and for with that this what when where which who how why are was were you your our his her its can could should would will from into about have has had not but all any one get got does did out just than then them they there their more most much many some also only very'.split(' '));
+const words = (s) => (String(s || '').toLowerCase().match(/[a-z0-9$][a-z0-9$.%-]*[a-z0-9%]|[a-z0-9]/g) || []).filter((w) => w.length > 2 && !STOP.has(w));
+export function searchKnow(query, know, n = 6) {
+  const q = [...new Set(words(query))]; know = arr(know);
+  if (!q.length || !know.length) return [];
+  const df = {}; const low = know.map((s) => ({ h: String(s.h || '').toLowerCase(), x: String(s.x || '').toLowerCase() }));
+  for (const w of q) df[w] = low.reduce((c, s) => c + (s.h.includes(w) || s.x.includes(w) ? 1 : 0), 0);
+  const scored = know.map((s, i) => {
+    let score = 0, hits = 0;
+    for (const w of q) {
+      if (!df[w]) continue;
+      const idf = Math.log(1 + know.length / df[w]);
+      const inH = low[i].h.includes(w) ? 1 : 0, inX = Math.min(5, low[i].x.split(w).length - 1);
+      if (inH || inX) hits++;
+      score += idf * (inH * 3 + Math.log(1 + inX));
+    }
+    return { i, score: score * (hits / q.length) };
+  }).filter((r) => r.score > 0).sort((a, b) => b.score - a.score).slice(0, n);
+  return scored.map(({ i }) => {
+    const s = know[i], x = String(s.x || ''), lx = low[i].x;
+    let at = -1; for (const w of q) { const k = lx.indexOf(w); if (k >= 0 && (at < 0 || k < at)) at = k; }
+    const from = Math.max(0, at - 160);
+    return { doc: s.d, heading: s.h, snippet: (from ? '…' : '') + cut(x.slice(from), 700) };
+  });
+}
+export function readKnow(doc, heading, know, max = 6000) {
+  const d = String(doc || '').toLowerCase(), h = String(heading || '').toLowerCase();
+  const hit = arr(know).filter((s) => String(s.d).toLowerCase().includes(d) && (!h || String(s.h).toLowerCase().includes(h)));
+  if (!hit.length) return 'No such doc or section. Use search_olympus_docs first; it lists the doc paths and headings.';
+  let out = ''; for (const s of hit) { const part = `## ${s.h} (${s.d})\n${s.x}\n\n`; if (out.length + part.length > max) { out += part.slice(0, Math.max(0, max - out.length)); break; } out += part; }
+  return out.trim();
+}

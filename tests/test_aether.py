@@ -119,6 +119,25 @@ def brain(p):
     p.click("[data-tab=memory]")
     mm = p.evaluate("document.getElementById('memory').innerText")
     check("d. Memory: the questions asked are kept on this phone and can be forgotten", "Should I buy a second prop account" in mm and "Forget my history" in mm, mm[:200])
+    K = [{"d": "docs/ACCOUNT_RULES.md", "h": "Payouts", "x": "First payout at MFFU's minimum: $250 at $1,350 on a 25K."},
+         {"d": "STATE.md", "h": "Live", "x": "LIT trades the Builder 50K."}]
+    r = p.evaluate("async (K) => { const b = await import(new URL('brain.js?v=a2', location.href).href); return [b.searchKnow('when is the first payout on my 25K', K), b.readKnow('ACCOUNT_RULES', 'pay', K), b.searchKnow('zzz', K)]; }", K)
+    check("d. docs search (Claude-app build): the payout question finds the payout rule, read_olympus_doc returns it, nonsense finds nothing",
+          r[0] and r[0][0]["doc"] == "docs/ACCOUNT_RULES.md" and "$1,350" in r[1] and r[2] == [], str(r)[:200])
+
+
+def docs_pack():
+    """the docs AETHER carries into the Claude app: privacy-masked, nothing private, under the cap"""
+    sys.path.insert(0, AK.ROOT)
+    from tools import aether_artifact as A, site_privacy as sp
+    know, left_out = A.knowledge()
+    text = " ".join(k["x"] for k in know).lower()
+    vals = [v for _, v in sp.canaries(git=True)]
+    vals += [v.split("@")[0] for v in vals if "@" in v and len(v.split("@")[0]) >= 6]
+    check("e. docs pack: 100+ docs, under 1.4 MB, the coders' manual left out", len({k["d"] for k in know}) >= 100 and len(text) <= A.KNOW_CAP
+          and not any(k["d"] == "docs/CLAUDE_REFERENCE.md" for k in know), f"{len(know)} sections")
+    check("e. docs pack: no owner name, email or handle (git canaries + the email user part), no private file",
+          not any(v and len(v) >= 4 and v.lower() in text for v in vals) and not any(sp.private_file(k["d"]) for k in know), f"left out {left_out}")
 
 
 def fixture_never_live(br, origin, feed):
@@ -134,6 +153,7 @@ def fixture_never_live(br, origin, feed):
 def main():
     from tests.test_ascend_bots import fixtures, ndjson
     static()
+    docs_pack()
     now = int(time.time()) - 60
     lite, trades, review, news, money, replay = fixtures(now)
     srv, origin = AK.serve(overrides={"/money/truth.json": json.dumps(money), "/nq/news_week.json": json.dumps(news), "/home.json": json.dumps({"v": 1})})   # home.json is built at publish; the PC post fills it
