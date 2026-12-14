@@ -1,4 +1,4 @@
-/* PROJECT MOMENTUM: goals (vision -> annual -> quarterly -> monthly -> weekly -> daily, as a tree) and projects (list, board, milestones,
+/* PROJECT MOMENTUM, restyled for WEEKLY COMMAND (wc-depts 2026-12-14; wcgoals.js is the page): goals (vision -> annual -> quarterly -> monthly -> weekly -> daily, as a tree) and projects (list, board, milestones,
  * decision log, risk register, budget entered by him, time tracked from focus sessions + actual minutes, archive). Only his own entries;
  * money progress comes from his Money entries (fincore.js) or the real payouts in money/truth.json, live account progress from the PC. */
 import * as C from './plancore.js?v=2';
@@ -9,40 +9,48 @@ const LV = (id) => (C.LEVELS.find((l) => l[0] === id) || [, ''])[1];
 const lvIdx = (id) => C.LEVELS.findIndex((l) => l[0] === id);
 const mini = (items) => h('ul', { class: 'mini' }, items);
 
-/* ------------------------------------------------------------------ goals */
-function gcard(g, T) {
+/* ------------------------------------------------------------------ goals (Weekly Command look, wc-depts 2026-12-14: rows in white panels, blue bars) */
+const wsvg = (d) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '1.8');
+  s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'wc-ico'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); s.appendChild(p); return s; };
+const I_TARGET = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM12 12.6a.6.6 0 1 0 0-1.2.6.6 0 0 0 0 1.2z', I_FOLDER = 'M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z';
+const I_COIN = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM14.8 9.3c-.5-.9-1.5-1.4-2.8-1.4-1.6 0-2.7.8-2.7 2s1 1.7 2.7 2.1 2.9.9 2.9 2.2-1.2 2.1-2.9 2.1c-1.4 0-2.5-.6-3-1.6M12 6.4v1.5M12 16.2v1.5';
+const wpanel = (title, icon, side, ...kids) => h('section', { class: 'wc-panel' }, h('div', { class: 'wc-ph' }, wsvg(icon), h('h3', { text: title }), side ? h('span', { class: 'side', text: side }) : null), kids);
+const wbar = (pct, label) => { const b = h('div', { class: 'wc-bar', role: 'progressbar', 'aria-label': label, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct || 0) }, h('i')); b.firstChild.style.width = Math.max(0, Math.min(100, pct || 0)) + '%'; return b; };
+function gcard(g, T, depth) {
   const p = C.goalProgress(g, gctx()), pace = C.goalPace(g, p.pct, T.day), due = g.review && g.review <= T.day && !g.done;
-  return h('button', { type: 'button', class: 'gcard' + (g.level === 'vision' ? ' vision' : ''), onclick: () => openGoal(g.id) },
-    h('span', { class: 't' }, h('span', { class: 'lv', text: LV(g.level) }), h('b', { text: g.title })),
-    g.level !== 'vision' || p.pct != null ? bar(p.pct || 0, g.title) : null,
-    h('small', { text: [p.pct != null ? `${p.pct}%` : '', p.text, g.deadline ? `by ${C.dayShort(g.deadline)}` : ''].filter(Boolean).join(' · ') }),
-    g.next ? h('small', { text: 'Next: ' + g.next }) : null,
-    pace ? h('small', { text: pace.text }) : null,
-    due ? h('span', { class: 'chip warn', text: 'Review due' }) : null);
+  const li = h('li', { class: 'wc-row wd-grow' + (g.done ? ' done' : ''), style: `--d:${Math.min(depth || 0, 4)}` },
+    h('button', { type: 'button', class: 'main', onclick: () => openGoal(g.id) },
+      h('span', { class: 'wd-gl' }, h('span', { class: 'wc-chip' + (g.level === 'vision' ? ' black' : ' line'), text: LV(g.level) }), due ? h('span', { class: 'wc-chip amber', text: 'Review due' }) : null),
+      h('span', { class: 't b', text: g.title }),
+      g.level !== 'vision' || p.pct != null ? wbar(p.pct || 0, g.title) : null,
+      h('span', { class: 'wc-meta', text: [p.pct != null ? `${p.pct}%` : '', p.text, g.deadline ? `by ${C.dayShort(g.deadline)}` : ''].filter(Boolean).join(' · ') }),
+      g.next ? h('span', { class: 'wc-meta', text: 'Next: ' + g.next }) : null,
+      pace ? h('span', { class: 'wc-meta' + (pace.ok ? '' : ' wd-warn'), text: pace.text }) : null));
+  return li;
 }
 export function renderGoals(root) {
   const T = now(), goals = A.st.goals;
-  root.appendChild(h('div', { class: 'sec-h' }, h('h2', { class: 'view-t', text: 'Goals' }), btn('+ Goal', () => openGoal(null, { level: goals.some((g) => g.level === 'vision') ? 'year' : 'vision' }), 'soft')));
   const M = A.M;
   if (M && (M.lit || M.atlas)) {
     const rows = [];
     if (M.lit && M.lit.goal) rows.push([`${(window.OLYMPUS_NAMES && window.OLYMPUS_NAMES.bot) || 'Zlarior'} 50K: pass the eval`, Math.max(0, M.lit.profit || 0), M.lit.goal, `${money(M.lit.toGo)} to go`]);
     if (M.atlas && M.atlas.goal) rows.push(['ATLAS: first payout ($250 at $1,350)', Math.max(0, M.atlas.profit || 0), M.atlas.goal, M.atlas.toGo > 0 ? `${money(M.atlas.toGo)} to go` : 'ready to ask']);
-    root.appendChild(h('section', { class: 'card' }, h('div', { class: 'sec-h' }, h('h2', { text: 'Live from your accounts' }), h('span', { class: 'note', text: 'MFFU sim $' })),
-      rows.map(([t, v, g, s]) => h('div', { class: 'f', style: 'margin:6px 0 10px' }, h('div', { class: 'row nowrap', style: 'justify-content:space-between' }, h('span', { class: 'wrap', style: 'font-size:14px;font-weight:600', text: t }), h('span', { class: 'muted', style: 'font-size:13px;white-space:nowrap', text: s })), bar(Math.round((v / g) * 100), t))),
-      h('p', { class: 'src', text: 'From the live PC report. Simulated account profit, not cash. Link a goal to these with "Measure: Zlarior 50K / ATLAS".' })));
+    root.appendChild(wpanel('Live from your accounts', I_COIN, 'MFFU sim $',
+      h('ul', { class: 'wc-list' }, rows.map(([t, v, g, s]) => h('li', { class: 'wc-row wd-acct' }, h('div', { class: 'main' }, h('span', { class: 'wd-ar' }, h('span', { class: 't', text: t }), h('span', { class: 'r tnum', text: s })), wbar(Math.round((v / g) * 100), t))))),
+      h('p', { class: 'wc-src', text: 'From the live PC report. Simulated account profit, not cash. Link a goal to these with "Measure: Zlarior 50K / ATLAS".' })));
   }
   const tree = C.goalTree(goals.filter((g) => !g.done));
+  const add = h('div', { class: 'wc-btns' }, h('button', { type: 'button', class: 'wc-btn', onclick: () => openGoal(null, { level: goals.some((g) => g.level === 'vision') ? 'year' : 'vision' }) }, '+ Goal'),
+    goals.some((g) => g.level === 'vision') ? null : h('button', { type: 'button', class: 'wc-btn soft', onclick: () => openGoal(null, { level: 'vision' }) }, 'Write my vision'));
   if (!tree.length) {
-    root.appendChild(h('section', { class: 'card' }, h('h2', { class: 'view-t', style: 'font-size:20px', text: 'Start with one line' }),
-      h('p', { class: 'empty' }, 'Write your vision in a sentence (where you want to be in 3 to 5 years), then add an annual goal under it, a quarterly goal under that, and so on down to this week. Each goal gets a why, a deadline, a measure and a next action.'),
-      h('p', { class: 'empty' }, 'Money goals can follow a savings goal you entered in Money, or your real payouts. Nothing is filled in for you.'),
-      h('div', { class: 'row' }, btn('Write my vision', () => openGoal(null, { level: 'vision' }), 'pri'), btn('Add a goal', () => openGoal(null, { level: 'quarter' })))));
+    root.appendChild(wpanel('Goal tree', I_TARGET, '', h('div', { class: 'wc-empty' },
+      h('p', { text: 'Write your vision in a sentence (where you want to be in 3 to 5 years), then an annual goal under it, a quarterly goal under that, and so on down to this week. Each goal gets a why, a deadline, a measure and a next action.' }),
+      h('p', { text: 'Money goals can follow a savings goal you entered in Money, or your real payouts. Nothing is filled in for you.' }), add)));
   } else {
-    root.appendChild(h('ul', { class: 'tree', 'aria-label': 'Goal tree' }, tree.map(({ g, depth }) => h('li', { style: `--d:${Math.min(depth, 3)}` }, gcard(g, T)))));
+    root.appendChild(wpanel('Goal tree', I_TARGET, `${tree.length} live`, h('ul', { class: 'wc-list wd-tree', 'aria-label': 'Goal tree' }, tree.map(({ g, depth }) => gcard(g, T, depth))), add));
   }
   const done = goals.filter((g) => g.done && !g.archived);
-  if (done.length) root.appendChild(h('details', { class: 'sub' }, h('summary', {}, 'Done', h('span', { class: 'n', text: String(done.length) })), h('ul', { class: 'tree' }, done.map((g) => h('li', {}, gcard(g, T))))));
+  if (done.length) root.appendChild(h('p', { class: 'wc-src', text: `${done.length} finished goal${done.length === 1 ? '' : 's'} in Archive.` }));
 }
 export function openGoal(id, preset) {
   if (!id) {
@@ -98,7 +106,7 @@ export function openGoal(id, preset) {
     /* linked work */
     const kids = A.st.goals.filter((x) => x.parent === g.id && !x.archived);
     b.appendChild(h('details', { class: 'sub', open: kids.length > 0 }, h('summary', {}, 'Sub-goals', h('span', { class: 'n', text: String(kids.length) })),
-      kids.length ? h('ul', { class: 'tree' }, kids.map((k) => h('li', {}, gcard(k, T)))) : null,
+      kids.length ? h('ul', { class: 'wc-list wd-tree' }, kids.map((k) => gcard(k, T, 0))) : null,
       btn('+ Sub-goal', () => openGoal(null, { parent: g.id, level: (C.LEVELS[Math.min(C.LEVELS.length - 1, lvIdx(g.level) + 1)] || [])[0] }), 'ghost')));
     const linked = A.tasks.filter((t) => t.goal === g.id && !t.done), projs = A.st.projects.filter((x) => x.goal === g.id);
     b.appendChild(h('details', { class: 'sub', open: linked.length > 0 }, h('summary', {}, 'Tasks', h('span', { class: 'n', text: String(linked.length) })),
@@ -130,34 +138,33 @@ function board(tasks, T, showProj) {
 }
 export function renderProjects(root) {
   const T = now(), P = A.st.projects;
-  root.appendChild(h('div', { class: 'sec-h' }, h('h2', { class: 'view-t', text: 'Projects' }), btn('+ Project', () => openProject(null), 'soft')));
   if (!P.length) {
-    root.appendChild(h('section', { class: 'card' }, h('p', { class: 'empty' }, 'A project is an outcome with several steps, like "Mercury: first paying client" or "Move to a new flat". Add one, then add its tasks, milestones, a deadline and notes. Tasks you type with ', h('code', { text: '+name' }), ' join the project.'),
-      btn('Add my first project', () => openProject(null), 'pri')));
+    root.appendChild(wpanel('Projects', I_FOLDER, '', h('div', { class: 'wc-empty' }, h('p', {}, 'A project is an outcome with several steps, like "Mercury: first paying client" or "Move to a new flat". Add one, then its tasks, milestones, a deadline and notes. Tasks you type with ', h('code', { text: '+name' }), ' join the project.'),
+      h('button', { type: 'button', class: 'wc-btn', onclick: () => openProject(null) }, '+ Add my first project'))));
     return;
   }
-  root.appendChild(seg([['list', 'List'], ['board', 'Board']], pMode, (v) => { pMode = v; A.render(); }, 'Projects view'));
+  const counts = {}; for (const [s] of C.PROJECT_STATUS) counts[s] = P.filter((p) => p.status === s).length;
+  const modes = [['active', `Active ${counts.active || ''}`.trim()], ['paused', `Paused ${counts.paused || ''}`.trim()], ['done', `Done ${counts.done || ''}`.trim()], ['board', 'Board']];
+  const cur = pMode === 'board' ? 'board' : pFilter === 'archived' ? 'active' : pFilter;
+  root.appendChild(h('div', { class: 'wc-seg-row' }, h('div', { class: 'wc-seg', role: 'group', 'aria-label': 'Projects view' }, modes.map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(cur === k), onclick: () => { if (k === 'board') pMode = 'board'; else { pMode = 'list'; pFilter = k; } A.render(); } }, l)))));
   if (pMode === 'board') {
     const ids = new Set(P.filter((p) => p.status === 'active').map((p) => p.id)), all = A.tasks.filter((t) => ids.has(t.project));
     const k = { todo: [], doing: [], waiting: [], done: [] };
     for (const p of ids) { const x = C.kanban(all, p); for (const c of Object.keys(k)) k[c].push(...x[c]); }
     k.done = k.done.filter((t) => t.doneAt && T.ms - t.doneAt < 7 * 864e5).sort((a, b) => b.doneAt - a.doneAt);
-    root.appendChild(h('p', { class: 'hint', text: 'All active projects. Done shows the last 7 days.' }));
+    root.appendChild(h('p', { class: 'wc-src', text: 'All active projects. Done shows the last 7 days.' }));
     root.appendChild(board(k, T, true));
     return;
   }
-  const counts = {}; for (const [s] of C.PROJECT_STATUS) counts[s] = P.filter((p) => p.status === s).length;
-  const pills = h('div', { class: 'pills', role: 'group', 'aria-label': 'Project status' });
-  for (const [s, l] of C.PROJECT_STATUS) pills.appendChild(h('button', { type: 'button', 'aria-pressed': String(pFilter === s), onclick: () => { pFilter = s; A.render(); } }, l, h('span', { class: 'n', text: String(counts[s]) })));
-  root.appendChild(pills);
-  const L = P.filter((p) => p.status === pFilter).sort((a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999') || a.name.localeCompare(b.name));
-  if (!L.length) { root.appendChild(h('p', { class: 'empty', text: `No ${pFilter} projects.` })); return; }
-  root.appendChild(h('div', {}, L.map((p) => {
+  const L = P.filter((p) => p.status === cur).sort((a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999') || a.name.localeCompare(b.name));
+  if (!L.length) { root.appendChild(wpanel('Projects', I_FOLDER, '', h('div', { class: 'wc-empty' }, h('p', { text: `No ${cur} projects.` }), cur === 'active' ? h('button', { type: 'button', class: 'wc-btn', onclick: () => openProject(null) }, '+ New project') : null))); return; }
+  root.appendChild(h('div', { class: 'wc-stack' }, L.map((p) => {
     const s = C.projectStats(p, A.tasks, A.st.focus, T.day);
-    return h('button', { type: 'button', class: 'pcard', onclick: () => openProject(p.id) },
-      h('span', { class: 't' }, h('b', { text: p.name }), p.dept ? h('span', { class: 'chip', text: deptName(p.dept) }) : null),
-      bar(s.pct || 0, p.name),
-      h('small', { text: [`${s.open} open`, s.doing ? `${s.doing} doing` : '', s.overdue ? `${s.overdue} overdue` : '', p.deadline ? `${s.late ? 'was due' : 'due'} ${C.dayWord(p.deadline, T.day)}` : 'no deadline', s.mins ? `${C.fmtDur(s.mins)} tracked` : ''].filter(Boolean).join(' · ') }));
+    return h('button', { type: 'button', class: 'wc-panel wd-pcard', onclick: () => openProject(p.id) },
+      h('span', { class: 'wd-pt' }, wsvg(I_FOLDER), h('b', { text: p.name }), p.dept ? h('span', { class: 'wc-chip line', text: deptName(p.dept) }) : null),
+      h('span', { class: 'wc-prog' }, h('span', { text: `${s.done} of ${s.total} tasks${p.milestones.length ? ` · ${p.milestones.filter((m) => m.done).length} of ${p.milestones.length} milestones` : ''}` }), h('b', { text: s.pct == null ? '—' : s.pct + '%' })),
+      wbar(s.pct || 0, p.name),
+      h('span', { class: 'wc-meta', text: [`${s.open} open`, s.doing ? `${s.doing} doing` : '', s.overdue ? `${s.overdue} overdue` : '', p.deadline ? `${s.late ? 'was due' : 'due'} ${C.dayWord(p.deadline, T.day)}` : 'no deadline', s.mins ? `${C.fmtDur(s.mins)} tracked` : ''].filter(Boolean).join(' · ') }));
   })));
 }
 export function openProject(id) {

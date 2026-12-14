@@ -5,7 +5,6 @@
  *   decisions   his decision log: question, options, chosen, why, review date, outcome
  *   opps        his opportunity pipeline: title, $ value, chance %, stage, next step, due
  *   dev         personal development: skills / courses / books with progress and a short log
- *   weekHabits  which habits Weekly Command shows (habit ids, at most 5; empty = the first active ones)
  *   main        the goal or project the Goals overview leads with ({ kind: 'goal' | 'project', id })
  * normExec() is the only way in (load and import): odd rows are dropped, text is clipped, every list is capped. Nothing is ever invented. */
 
@@ -13,7 +12,7 @@ export const EXEC_KEY = 'ren.planner.exec';
 export const EXEC_KIND = 'olympus-planner-exec';
 export const ALL_KIND = 'olympus-planner-all';
 export const EXEC_V = 1;
-export const CAPS = { decisions: 300, opps: 300, dev: 200, weekHabits: 5, options: 6, log: 50, text: 160, note: 1500 };
+export const CAPS = { decisions: 300, opps: 300, dev: 200, options: 6, log: 50, text: 160, note: 1500 };
 export const OPP_STAGES = [['idea', 'Idea'], ['lead', 'Lead'], ['talking', 'Talking'], ['proposal', 'Proposal'], ['won', 'Won'], ['lost', 'Lost']];
 export const OPEN_STAGES = ['idea', 'lead', 'talking', 'proposal'];
 export const DEV_KINDS = [['skill', 'Skill'], ['course', 'Course'], ['book', 'Book']];
@@ -61,7 +60,7 @@ export function left(due, today) { if (!validDay(due)) return ''; const n = days
 
 /* ------------------------------------------------------------------ the store: normalizers + caps */
 export function blankExec() {
-  return { kind: EXEC_KIND, v: EXEC_V, decisions: [], opps: [], dev: [], weekHabits: [], main: null, updated: 0 };
+  return { kind: EXEC_KIND, v: EXEC_V, decisions: [], opps: [], dev: [], main: null, updated: 0 };
 }
 export function normDecision(d, used) {
   if (!isObj(d) || !clip(d.q, CAPS.text)) return null;
@@ -87,15 +86,13 @@ export function normDev(x, used) {
     cur: cur == null ? 0 : total ? Math.min(cur, total) : cur, status: DEV_STATUS.some((s) => s[0] === x.status) ? x.status : 'active',
     note: clipMulti(x.note, CAPS.note), started: day(x.started), finished: day(x.finished), log };
 }
-/** any object -> the exec store. habitIds (a Set, optional) drops weekly-habit picks of habits that are gone. */
-export function normExec(raw, habitIds) {
+/** any object -> the exec store (the weekly-habit pick lives in the plan itself: plancore weeks[monday].habitsShown) */
+export function normExec(raw) {
   const o = blankExec(); if (!isObj(raw)) return o;
   const uD = new Set(), uO = new Set(), uV = new Set();
   o.decisions = arr(raw.decisions).map((d) => normDecision(d, uD)).filter(Boolean).slice(-CAPS.decisions);
   o.opps = arr(raw.opps).map((x) => normOpp(x, uO)).filter(Boolean).slice(-CAPS.opps);
   o.dev = arr(raw.dev).map((x) => normDev(x, uV)).filter(Boolean).slice(-CAPS.dev);
-  const wh = []; for (const x of arr(raw.weekHabits)) { const k = idOk(x); if (k && !wh.includes(k) && (!habitIds || habitIds.has(k))) wh.push(k); }
-  o.weekHabits = wh.slice(0, CAPS.weekHabits);
   o.main = isObj(raw.main) && (raw.main.kind === 'goal' || raw.main.kind === 'project') && idOk(raw.main.id) ? { kind: raw.main.kind, id: idOk(raw.main.id) } : null;
   o.updated = num(raw.updated) || 0;
   return o;
@@ -130,13 +127,6 @@ export function importAll(x) {
   for (const k of Object.keys(x.keys)) { if (keyOk(k, x.keys[k])) keys[k] = x.keys[k]; else skipped++; }
   const n = Object.keys(keys).length;
   return n ? { ok: true, keys, n, skipped } : { ok: false, why: 'The file holds no planner data.' };
-}
-
-/* ------------------------------------------------------------------ weekly habits: his pick, or the first active ones */
-export function weekHabits(exec, habits) {
-  const live = arr(habits).filter((h) => isObj(h) && !h.archived), byId = new Map(live.map((h) => [h.id, h]));
-  const pick = arr(exec && exec.weekHabits).map((id) => byId.get(id)).filter(Boolean);
-  return { list: pick.length ? pick.slice(0, CAPS.weekHabits) : live.slice(0, 4), chosen: pick.length > 0 };
 }
 
 /* ------------------------------------------------------------------ opportunities */

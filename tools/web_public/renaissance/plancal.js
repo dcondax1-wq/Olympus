@@ -1,4 +1,5 @@
-/* PROJECT MOMENTUM: the calendar (day, 3 days, week, month, agenda), events, and the planning sheets (plan my day, re-plan missed).
+/* PROJECT MOMENTUM, restyled for WEEKLY COMMAND (wc-depts 2026-12-14: More > Calendar calls renderCal(root, { bare: true }); the shell's header
+ * names the page): the calendar (day, 3 days, week, month, agenda), events, and the planning sheets (plan my day, re-plan missed).
  * Calendars: his own (work, business, personal, fitness, trading) + read-only ones from real sources: economic news (the bot's high-impact
  * US calendar, nq/news_week.json), the NQ cash session (trading hours), deadlines (his tasks / projects / goals + the MFFU 7-day rule). */
 import * as C from './plancore.js?v=2';
@@ -244,10 +245,11 @@ function agendaView(root, T) {
   if (!n) box.appendChild(h('p', { class: 'empty', text: 'Nothing in the next 30 days. Add an event with + Event, or type one in quick add with a date and time.' }));
   root.appendChild(box);
 }
-export function renderCal(root) {
+export function renderCal(root, o) {
   const T = now(), P = A.st.prefs; if (!cur) cur = T.day;
   const v = P.calView;
-  root.appendChild(h('div', { class: 'sec-h' }, h('h2', { class: 'view-t', text: 'Calendar' }), h('div', { class: 'row nowrap' }, btn('Plan', () => openPlan(cur >= T.day && cur <= C.addDays(T.day, 1) ? cur : T.day), 'ghost'), btn('+ Event', () => openEvent(null, { day: cur }), 'soft'))));
+  const acts = h('div', { class: 'row nowrap' }, btn('Plan my day', () => openPlan(cur >= T.day && cur <= C.addDays(T.day, 1) ? cur : T.day), 'ghost'), btn('+ Event', () => openEvent(null, { day: cur }), o && o.bare ? 'pri' : 'soft'));
+  root.appendChild(o && o.bare ? h('div', { class: 'wd-acts end' }, acts) : h('div', { class: 'sec-h' }, h('h2', { class: 'view-t', text: 'Calendar' }), acts));
   root.appendChild(seg([['day', 'Day'], ['3day', '3 days'], ['week', 'Week'], ['month', 'Month'], ['agenda', 'Agenda']], v, (x) => { P.calView = x; save(); A.render(); }, 'Calendar view'));
   const step = v === 'day' ? 1 : v === '3day' ? 3 : v === 'week' ? 7 : v === 'agenda' ? 30 : 0;
   const move = (k) => { cur = step ? C.addDays(cur, k * step) : C.addMonths(cur.slice(0, 8) + '01', k); A.render(); };

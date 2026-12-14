@@ -1,4 +1,5 @@
-/* PROJECT MOMENTUM: focus (a timer on the current task: objective, distraction capture, notes, history; the week counts FINISHED work),
+/* PROJECT MOMENTUM, restyled for WEEKLY COMMAND (wc-depts 2026-12-14: More > Focus / Habits / Reviews call these with { bare: true }, the
+ * shell's header names the page): focus (a timer on the current task: objective, distraction capture, notes, history; the week counts FINISHED work),
  * habits (daily or N a week, gentle runs where one missed day is forgiven, never two; yesterday can be filled in) and reviews
  * (morning, evening, weekly prompts saved as entries, with facts computed from his own entries). */
 import * as C from './plancore.js?v=2';
@@ -39,9 +40,9 @@ export function tick() {
     A.render();
   }
 }
-export function renderFocus(root) {
+export function renderFocus(root, o) {
   const T = now(), tm = A.st.timer, P = A.st.prefs, open = A.tasks.filter((t) => !t.done && t.status !== 'someday');
-  root.appendChild(h('div', { class: 'sec-h' }, h('h2', { class: 'view-t', text: 'Focus' })));
+  if (!(o && o.bare)) root.appendChild(h('div', { class: 'sec-h' }, h('h2', { class: 'view-t', text: 'Focus' })));
   const card = h('section', { class: 'card' });
   if (tm) {
     const left = timerLeft(tm, T.ms), t = A.tasks.find((x) => x.id === tm.task), over = left <= 0;
@@ -86,7 +87,7 @@ export function renderFocus(root) {
   const hist = A.st.focus.filter((s) => !s.imported).slice(-12).reverse();
   root.appendChild(h('section', { class: 'card' }, h('div', { class: 'sec-h' }, h('h2', { text: 'History' })),
     hist.length ? h('ul', { class: 'mini' }, hist.map((s) => h('li', {}, h('span', {}, s.title, h('small', { text: [new Date(s.start).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }), C.fmtDur(s.mins) + (s.full ? '' : ' (early)'), s.outcome === 'done' ? 'task done' : s.outcome === 'stuck' ? 'got stuck' : s.outcome === 'progress' ? 'progress' : '', s.objective ? 'aim: ' + s.objective : '', s.distractions.length ? `${s.distractions.length} parked` : ''].filter(Boolean).join(' · ') }), s.notes ? h('small', { text: s.notes }) : null))))
-      : h('p', { class: 'empty', text: 'No sessions yet. Pick a task, write what will be finished, and start the timer. Finished sessions and tasks show here.' })));
+      : h('div', { class: 'wc-empty' }, h('p', { text: 'No sessions yet. Pick a task, write what will be finished, and start the timer. Finished sessions and tasks show here.' }))));
 }
 
 /* ------------------------------------------------------------------ habits */
@@ -105,10 +106,11 @@ export function habitsToday(T) {
   const H = A.st.habits.filter((x) => !x.archived); if (!H.length) return null;
   return h('div', {}, H.map((x) => hrow(x, T)));
 }
-export function renderHabits(root) {
+export function renderHabits(root, o) {
   const T = now(), H = A.st.habits.filter((x) => !x.archived);
-  root.appendChild(h('div', { class: 'sec-h' }, h('h2', { class: 'view-t', text: 'Habits' })));
-  root.appendChild(h('section', { class: 'card' }, H.length ? H.map((x) => hrow(x, T)) : h('p', { class: 'empty', text: 'No habits yet. Add one small thing you want to keep doing, like "Walk 20 min" or "Journal 3 lines". Tick it here (or on Today) when it is done.' })));
+  if (!(o && o.bare)) root.appendChild(h('div', { class: 'sec-h' }, h('h2', { class: 'view-t', text: 'Habits' })));
+  root.appendChild(h('section', { class: 'card' }, H.length ? [h('div', { class: 'sec-h' }, h('h2', { text: 'Today' }), h('span', { class: 'note', text: `${H.filter((x) => A.st.habitLog[T.day] && A.st.habitLog[T.day][x.id]).length} of ${H.length} done` })), ...H.map((x) => hrow(x, T))]
+    : h('div', { class: 'wc-empty' }, h('p', { text: 'No habits yet. Add one small thing you want to keep doing, like "Walk 20 min" or "Journal 3 lines", below. Tick it here (or on Weekly and Daily) when it is done.' }))));
   let per = 'day', target = 3;
   const name = h('input', { type: 'text', maxlength: '80', placeholder: 'New habit', 'aria-label': 'New habit name' });
   const tsel = select([1, 2, 3, 4, 5, 6].map((n) => [n, `${n}× a week`]), target, (v) => { target = Number(v); }, { 'aria-label': 'Times a week' }); tsel.hidden = true;
@@ -137,6 +139,8 @@ function openHabit(id) {
 
 /* ------------------------------------------------------------------ reviews */
 let rKind = '';
+/** Weekly's "Detailed review" link can open a kind directly: reviewKind('weekly') before A.go('more/reviews') */
+export function reviewKind(k) { if (C.PROMPTS[k]) rKind = k; }
 function facts(kind, T) {
   const L = C.lists(A.tasks, T.day), out = [], doneOn = (d) => A.tasks.filter((t) => t.done && t.doneAt && C.dayOf(new Date(t.doneAt)) === d);
   const H = A.st.habits.filter((x) => !x.archived);
@@ -145,7 +149,7 @@ function facts(kind, T) {
     const tp = C.top3(A.tasks, T.day); out.push(tp.pinned.length ? `Top 3: ${tp.pinned.map((t) => t.text).join(', ')}` : 'No top 3 pinned yet (Today screen)');
     const ev = C.expand(A.st.events, T.day, T.day); if (ev.length) out.push(`${ev.length} event${ev.length === 1 ? '' : 's'}: ${ev.slice(0, 3).map((e) => `${e.start ? C.fmtTime(e.start) + ' ' : ''}${e.title}`).join(', ')}`);
     const nx = A.M && A.M.events ? A.M.events.filter((e) => e.kind === 'news' && e.dayWord === 'Today') : []; if (nx.length) out.push(`High-impact news today: ${nx.map((e) => `${e.title.replace(/\s*\(.*\)$/, '')} ${e.at} ET`).join(', ')}`);
-  } else if (kind === 'evening') {
+  } else if (kind === 'evening' || kind === 'daily') {
     const d = doneOn(T.day); out.push(`${d.length} task${d.length === 1 ? '' : 's'} done today${d.length ? ': ' + d.slice(0, 4).map((t) => t.text).join(', ') : ''}`);
     out.push(`${L.today.length} still open for today${L.overdue.length ? `, ${L.overdue.length} overdue` : ''}`);
     const f = A.st.focus.filter((s) => !s.imported && C.dayOf(new Date(s.start)) === T.day); if (f.length) out.push(`Focus: ${f.length} session${f.length === 1 ? '' : 's'}, ${C.fmtDur(f.reduce((a, s) => a + s.mins, 0))}`);
@@ -158,12 +162,16 @@ function facts(kind, T) {
   }
   return out;
 }
-export function renderReview(root) {
-  const T = now(), hr = new Date().getHours();
-  if (!rKind) rKind = C.dow(T.day) === 0 || (C.dow(T.day) === 5 && hr >= 15) ? 'weekly' : hr < 12 ? 'morning' : 'evening';
+export function renderReview(root, o) {
+  const T = now(), hr = new Date().getHours(), hasDaily = !!C.PROMPTS.daily;
+  if (!rKind || !C.PROMPTS[rKind]) rKind = C.dow(T.day) === 0 || (C.dow(T.day) === 5 && hr >= 15) ? 'weekly' : hr < 12 ? 'morning' : hasDaily ? 'daily' : 'evening';
   const day = rKind === 'weekly' ? C.weekStart(T.day) : T.day, ex = A.st.reviews.find((r) => r.kind === rKind && r.day === day);
-  root.appendChild(h('div', { class: 'sec-h' }, h('h2', { class: 'view-t', text: 'Reviews' })));
-  root.appendChild(seg([['morning', 'Morning'], ['evening', 'Evening'], ['weekly', 'Weekly']], rKind, (v) => { rKind = v; A.render(); }, 'Review'));
+  if (!(o && o.bare)) root.appendChild(h('div', { class: 'sec-h' }, h('h2', { class: 'view-t', text: 'Reviews' })));
+  root.appendChild(seg([...(hasDaily ? [['daily', 'Daily']] : []), ['weekly', 'Weekly'], ['morning', 'Morning'], ['evening', 'Evening']], rKind, (v) => { rKind = v; A.render(); }, 'Review'));
+  /* Weekly Command's compact summary of this week (written on Weekly), shown here next to the detailed prompts */
+  const wk = rKind === 'weekly' && A.st.weeks && A.st.weeks[day] ? A.st.weeks[day].review : null;
+  if (wk && (wk.done || wk.problems || wk.next)) root.appendChild(h('section', { class: 'card' }, h('div', { class: 'sec-h' }, h('h2', { text: 'This week on Weekly' }), A.go ? btn('Edit on Weekly', () => A.go('weekly'), 'ghost') : null),
+    h('dl', {}, [['Accomplishments', wk.done], ['Problems', wk.problems], ['Next actions', wk.next]].filter(([, v]) => v && v.trim()).map(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })]))));
   const F = facts(rKind, T), boxes = {};
   const card = h('section', { class: 'card' }, h('div', { class: 'sec-h' }, h('h2', { text: rKind === 'weekly' ? `Week of ${C.dayShort(day)}` : C.dayLong(day) }), ex ? h('span', { class: 'chip ok', text: 'saved' }) : null),
     h('div', { class: 'facts' }, h('span', { class: 'over', text: 'From your entries' }), F.map((x) => h('span', { text: x }))));
@@ -184,6 +192,6 @@ export function renderReview(root) {
   root.appendChild(h('section', { class: 'card' }, h('div', { class: 'sec-h' }, h('h2', { text: 'Past entries' }), h('span', { class: 'note', text: String(A.st.reviews.filter((r) => r.kind === rKind).length) })),
     past.length ? past.map((r) => h('details', { class: 'entry' }, h('summary', {}, h('span', { text: rKind === 'weekly' ? `Week of ${C.dayShort(r.day)}` : C.dayLong(r.day) }), r.imported ? h('span', { class: 'chip', text: 'old planner' }) : null),
       h('dl', {}, Object.keys(r.a).map((k) => [h('dt', { text: Q[k] || k }), h('dd', { text: r.a[k] })]))))
-      : h('p', { class: 'empty', text: `Your ${rKind} entries collect here. Two minutes is enough.` })));
+      : h('div', { class: 'wc-empty' }, h('p', { text: `Your ${rKind} entries collect here. Two minutes is enough.` }))));
 }
 export { clear, iconBtn };
