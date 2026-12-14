@@ -33,7 +33,7 @@ const GSTYLE = {
   trade: { c: '#86d3ea', i: 'M4 17l5-5 3 3 8-8M15 7h5v5' },
   app: { c: '#b0c4f2', i: 'M5 5h6v6H5zM13 5h6v6h-6zM5 13h6v6H5zM13 13h6v6h-6z' },
 };
-let TRADE_G = -1, HUB_G = 0;
+let TRADE_G = -1, HUB_G = 0, STAR = new Float32Array(0);   // STAR: the top 25 hubs by links get a star flare (1 = the 7 mega hubs, .7 the rest)
 const ICE = [0.56, 0.84, 0.93];
 
 function hex(c) { const v = parseInt(c.slice(1), 16); return [(v >> 16 & 255) / 255, (v >> 8 & 255) / 255, (v & 255) / 255]; }
@@ -92,12 +92,13 @@ async function load() {
   TRADE_G = d.g.findIndex((g) => g[0] === 'trade'); HUB_G = d.g.findIndex((g) => g[0] === 'hub');
   S.grp = new Uint8Array(S.N); S.deg = new Uint16Array(S.N); S.dx = new Float32Array(S.N); S.dy = new Float32Array(S.N);
   S.X = new Float32Array(S.N); S.Y = new Float32Array(S.N);
+  const yr = (S.asof || '').slice(0, 4);
   for (let i = 0; i < S.N; i++) {
     const row = n[i];
     S.id.push(row[0]); S.title.push(row[1] || row[0]); S.grp[i] = row[2]; S.deg[i] = row[3]; S.dx[i] = row[4]; S.dy[i] = row[5];
     S.sum.push(row[6] || ''); S.date.push(row[7] || '');
     const t = row[1] || row[0];
-    const lt = row[2] === TRADE_G ? t.replace(/\s\d{2}:\d{2}$/, '') : t;                          // a trade's label drops the clock time
+    const lt = shortName(row[2] === TRADE_G ? t.replace(/\s\d{2}:\d{2}$/, '') : t, yr);       // a trade's label drops the clock time
     S.label.push(lt.length > 30 ? lt.slice(0, 28).trimEnd() + '…' : lt);
   }
   S.ea = new Uint32Array(S.E); S.eb = new Uint32Array(S.E);
@@ -107,9 +108,20 @@ async function load() {
     S.ea[k] = a; S.eb[k] = b; S.adj[a].push(b); S.adj[b].push(a);
   }
   S.order = Array.from({ length: S.N }, (_, i) => i).sort((a, b) => S.deg[b] - S.deg[a] || (a - b));
+  STAR = new Float32Array(S.N); S.order.slice(0, 25).forEach((i, r) => { STAR[i] = r < 7 ? 1 : 0.7; });
   S.visG = S.groups.map(() => true);
   S.vis = new Uint8Array(S.N).fill(1); S.evis = new Uint8Array(S.E).fill(1);
   return d;
+}
+// the name on the graph only (search and the details keep the full title): dates of the current year short, like the reference's
+// tiny names: 'Day 2026-05-14' -> 'May 14', 'Week 2026-W21' -> 'W21', 'Month 2026-05' -> 'May', 'ATLAS long · 2026-02-25' -> 'ATLAS long · Feb 25'
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function shortName(t, yr) {
+  if (!/^\d{4}$/.test(yr || '')) return t;
+  return t.replace(new RegExp(`^Day ${yr}-(\\d{2})-(\\d{2})$`), (_m, mo, d) => `${MON[+mo - 1]} ${+d}`)
+    .replace(new RegExp(`^Week ${yr}-W(\\d{2})$`), 'W$1')
+    .replace(new RegExp(`^Month ${yr}-(\\d{2})$`), (_m, mo) => MON[+mo - 1])
+    .replace(new RegExp(`${yr}-(\\d{2})-(\\d{2})`), (_m, mo, d) => `${MON[+mo - 1]} ${+d}`);
 }
 const gkey = (i) => S.groups[S.grp[i]][0];
 const glabel = (i) => S.groups[S.grp[i]][1];
@@ -154,9 +166,12 @@ function edgeAlpha(k) {
   if (sa && sb) return 0.05;
   return clamp(0.75 / Math.pow(m, 0.5), 0.06, 0.16);
 }
-function edgeEnd(k, v) {
-  if (!isMega(v) || (isMega(S.ea[k]) && isMega(S.eb[k]))) return 1;
-  return isSat(v === S.ea[k] ? S.eb[k] : S.ea[k]) ? 0.12 : 0.5;
+function edgeEnd(k, v) {                                         // the light at one end of a link: a star's rays a touch brighter at the star
+  const o = v === S.ea[k] ? S.eb[k] : S.ea[k];
+  if (isMega(v) && isMega(o)) return 1;
+  if (isMega(v)) return isSat(o) ? 0.12 : 0.72;
+  if (STAR[v] && !isSat(o)) return 1.35;
+  return 1;
 }   // the mega-hub end of a crumb: dark
 function phase(i) { return ((i * 2654435761) >>> 0) / 4294967296; }
 
@@ -178,15 +193,16 @@ const FS_EDGE = `
 varying vec3 vC; varying float vA;
 void main() { gl_FragColor = vec4(vC * vA, 0.0); }`;
 const VS_NODE = `
-attribute vec2 iPos; attribute float iSize; attribute vec3 iCol; attribute float iA; attribute float iHL; attribute float iVis; attribute float iPh;
+attribute vec2 iPos; attribute float iSize; attribute vec3 iCol; attribute float iA; attribute float iHL; attribute float iVis; attribute float iPh; attribute float iStar;
 uniform vec2 uC; uniform vec2 uK; uniform float uT; uniform float uDim; uniform float uDrift; uniform vec2 uRes; uniform float uPx; uniform float uZ; uniform float uTw;
-varying vec2 vUv; varying vec3 vCol; varying float vA; varying float vCore; varying float vAA; varying float vHalo; varying float vWhite;
+varying vec2 vUv; varying vec3 vCol; varying float vA; varying float vCore; varying float vAA; varying float vHalo; varying float vWhite; varying float vStar; varying float vR;
 void main() {
   vec2 p = iPos + uDrift * vec2(sin(uT * 0.37 + iPh * 6.2832), cos(uT * 0.29 + iPh * 4.7));
   float sel = step(1.5, iHL), on = step(0.5, iHL);
   float r = iSize * uZ * (1.0 + 0.35 * sel * uDim);
   float halo = clamp((iSize - 1.6) / 3.4, 0.0, 1.0);
   float R = r * (2.2 + 2.6 * halo) + 2.0 + sel * uDim * r * 2.0;
+  R = max(R, iStar * r * (4.5 + 3.5 * iStar));                          // room for the star's flare
   vUv = position.xy;
   gl_Position = vec4((p - uC) * uK + position.xy * R * uPx * 2.0 / uRes, 0.0, 1.0);
   vCore = r / R; vAA = 1.1 / max(R * uPx, 1.0);
@@ -194,11 +210,12 @@ void main() {
   vA = iA * iVis * mix(1.0, mix(0.11, 1.0, on), uDim) * tw;
   vHalo = halo * (0.55 + 0.45 * on * uDim) + sel * uDim * 0.6;
   vWhite = clamp(halo * 0.9 + 0.1, 0.1, 0.9) + sel * uDim * 0.3;
-  vCol = iCol;
+  vCol = iCol; vR = R;
+  vStar = iStar * mix(1.0, mix(0.15, 1.0, on), uDim);
   if (iVis < 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }`;
 const FS_NODE = `
-varying vec2 vUv; varying vec3 vCol; varying float vA; varying float vCore; varying float vAA; varying float vHalo; varying float vWhite;
+varying vec2 vUv; varying vec3 vCol; varying float vA; varying float vCore; varying float vAA; varying float vHalo; varying float vWhite; varying float vStar; varying float vR;
 void main() {
   float d = length(vUv);
   if (d > 1.0) discard;
@@ -207,6 +224,11 @@ void main() {
   vec3 coreCol = mix(vCol, vec3(1.0), vWhite * clamp(1.0 - q * q, 0.0, 1.0));
   float glow = vHalo * (0.55 * exp(-q * q * 0.9) + 0.45 * exp(-q * 0.85)) * (1.0 - d) ;
   vec3 rgb = coreCol * core + vCol * glow * (1.0 - core);
+  if (vStar > 0.0) {                                                       // a soft 4-point flare: two thin spikes, fading out
+    float th = 0.75 / max(vR, 1.0), sx = abs(vUv.x), sy = abs(vUv.y);
+    float sp = exp(-sy / th) * pow(max(1.0 - sx, 0.0), 2.4) + exp(-sx / th) * pow(max(1.0 - sy, 0.0), 2.4);
+    rgb += mix(vCol, vec3(1.0), 0.55) * vStar * sp * 0.5 * (1.0 - core);
+  }
   gl_FragColor = vec4(rgb * vA, core * vA);
 }`;
 
@@ -252,10 +274,10 @@ function makeGL() {
   ng.setIndex([0, 1, 2, 0, 2, 3]);
   const up = [...S.order].reverse();
   GL.slot = new Uint32Array(S.N); up.forEach((i, s) => { GL.slot[i] = s; });
-  const iPos = new Float32Array(S.N * 2), iSize = new Float32Array(S.N), iCol = new Float32Array(S.N * 3), iA = new Float32Array(S.N), iPh = new Float32Array(S.N);
+  const iPos = new Float32Array(S.N * 2), iSize = new Float32Array(S.N), iCol = new Float32Array(S.N * 3), iA = new Float32Array(S.N), iPh = new Float32Array(S.N), iStar = new Float32Array(S.N);
   GL.iHL = new Float32Array(S.N); GL.iVis = new Float32Array(S.N).fill(1);
   up.forEach((i, s) => {
-    iSize[s] = nodeSize(i); iCol.set(ncol[i], 3 * s); iA[s] = nodeAlpha(i); iPh[s] = phase(i);
+    iSize[s] = nodeSize(i); iCol.set(ncol[i], 3 * s); iA[s] = nodeAlpha(i); iPh[s] = phase(i); iStar[s] = STAR[i];
   });
   GL.iPos = iPos;
   ng.setAttribute('iPos', new THREE.InstancedBufferAttribute(iPos, 2));
@@ -263,6 +285,7 @@ function makeGL() {
   ng.setAttribute('iCol', new THREE.InstancedBufferAttribute(iCol, 3));
   ng.setAttribute('iA', new THREE.InstancedBufferAttribute(iA, 1));
   ng.setAttribute('iPh', new THREE.InstancedBufferAttribute(iPh, 1));
+  ng.setAttribute('iStar', new THREE.InstancedBufferAttribute(iStar, 1));
   ng.setAttribute('iHL', new THREE.InstancedBufferAttribute(GL.iHL, 1));
   ng.setAttribute('iVis', new THREE.InstancedBufferAttribute(GL.iVis, 1));
   ng.instanceCount = S.N;
@@ -501,7 +524,14 @@ function frame(now) {
   if (ambient) S.tFrozen = t;
   const j0 = performance.now();
   R.draw(t);
-  if (S.dirtyLabels) { drawLabels(); S.dirtyLabels = false; status(); }
+  if (S.dirtyLabels) {
+    const sig = `${S.sel}|${S.hover}|${S.visVer || 0}|${S.labels}|${S.W}x${S.H}|${S.dim > 0.01}`;
+    const moving = busy || S.dragging || now - (S.lastWheel || 0) < 150;
+    const follow = moving && S.placedPrev && sig === S.labelSig;
+    drawLabels(follow); S.dirtyLabels = false; status();
+    if (!follow) S.labelSig = sig;
+    if (follow) { clearTimeout(S.fullT); S.fullT = setTimeout(() => { S.dirtyLabels = true; kick(); }, 160); }
+  }
   const js = performance.now() - j0;
   if (S.lastFrame) { S.frames.push([dt, js]); if (S.frames.length > 600) S.frames.shift(); }
   S.lastFrame = now; S.lastDraw = now;
@@ -512,76 +542,104 @@ function frame(now) {
 // ------------------------------------------------------------------------------------------------ labels (2D overlay, level of detail)
 const LW = new Map();
 const FONT = ' -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif';
-const FONTS = ['500 9.5px' + FONT, '400 8.5px' + FONT, '400 8px' + FONT, '600 11.5px' + FONT];   // tiny and thin like the reference; [3] = the picked note
-const FONT_PX = [9.5, 8.5, 8, 11.5];
+// tiny and thin like the reference ([3] = the picked note); the phone a size smaller, it is the more crowded screen
+const FONT_PX = { desk: [9, 8, 7.5, 11.5], phone: [8.5, 7.5, 7.5, 11] };
+const fontOf = (t, phone) => `${t === 3 ? 600 : t === 0 ? 500 : 400} ${(phone ? FONT_PX.phone : FONT_PX.desk)[t]}px` + FONT;
 function tier(i) { const d = S.deg[i]; return d >= 70 ? 0 : d >= 14 ? 1 : 2; }
-function textW(i, t) {
-  const key = i * 4 + t;
+function textW(i, t, phone) {
+  const key = (i * 4 + t) * 2 + (phone ? 1 : 0);
   let w = LW.get(key);
-  if (w == null) { lctx.font = FONTS[t]; w = lctx.measureText(S.label[i]).width; LW.set(key, w); }
+  if (w == null) { lctx.font = fontOf(t, phone); w = lctx.measureText(S.label[i]).width; LW.set(key, w); }
   return w;
 }
-function drawLabels() {
+// The labels, placed greedily by links: a name is kept only if its box (2 px apart) touches no name already placed and does not lie
+// on a brighter dot (a hub with as many links or more). While the view moves, the names already placed just follow (any that would
+// now collide drop out); the full pass runs again once the pan / zoom / flight ends (throttled, ~160 ms after the last move).
+function drawLabels(follow) {
   const W = S.W, H = S.H, k = S.s, ox = W / 2 - S.cx * k, oy = H / 2 - S.cy * k;
   lctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
   lctx.clearRect(0, 0, W, H);
-  if (!S.labels || !S.ready) return;
-  const zf = S.s / S.fitS, z = clamp(Math.pow(zf, 0.42), 0.7, 3.2) * (isPhone() ? 0.92 : 1);
-  const phone = isPhone();
-  const minDeg = Math.max(0, Math.round((phone ? 8 : 2) / Math.pow(zf, 1.25)));
-  const budget = Math.round(W * H / (phone ? 1200 : 700));
-  const cell = 48, cols = Math.ceil(W / cell) + 1, grid = new Map();
-  const placed = [];
-  const hit = (x0, y0, x1, y1) => {
-    for (let gx = Math.floor(x0 / cell); gx <= Math.floor(x1 / cell); gx++) for (let gy = Math.floor(y0 / cell); gy <= Math.floor(y1 / cell); gy++) {
-      const list = grid.get(gy * cols + gx); if (!list) continue;
-      for (const r of list) if (x0 < r[2] && x1 > r[0] && y0 < r[3] && y1 > r[1]) return true;
-    }
-    return false;
+  if (!S.labels || !S.ready) { S.labelCount = 0; S.placedPrev = null; return; }
+  const phone = isPhone(), FP = phone ? FONT_PX.phone : FONT_PX.desk;
+  const zf = S.s / S.fitS, z = clamp(Math.pow(zf, 0.42), 0.7, 3.2) * (phone ? 0.92 : 1);
+  const minDeg = Math.max(0, Math.round((phone ? 12 : 1) / Math.pow(zf, 1.25)));      // the phone names hub-size notes at fit, more as you zoom
+  const budget = Math.round(W * H / (phone ? 1200 : 600));
+  const PAD = 2, cell = 40, cols = Math.ceil(W / cell) + 2, grid = new Map();
+  const cellsOf = (b, fn) => {
+    for (let gx = Math.floor(b[0] / cell); gx <= Math.floor(b[2] / cell); gx++) for (let gy = Math.floor(b[1] / cell); gy <= Math.floor(b[3] / cell); gy++) fn(gy * cols + gx);
   };
-  const put = (x0, y0, x1, y1) => {
-    const r = [x0, y0, x1, y1];
-    for (let gx = Math.floor(x0 / cell); gx <= Math.floor(x1 / cell); gx++) for (let gy = Math.floor(y0 / cell); gy <= Math.floor(y1 / cell); gy++) {
-      const key = gy * cols + gx; let list = grid.get(key); if (!list) grid.set(key, (list = [])); list.push(r);
-    }
+  // 0 = free, 1 = only over smaller dots, 2 = blocked (a name, or a dot as bright as this note or brighter)
+  const hit = (b, owner, d) => {
+    let worst = 0;
+    cellsOf(b, (key) => {
+      if (worst === 2) return; const list = grid.get(key); if (!list) return;
+      for (const r of list) {
+        if (r[4] === owner || !(b[0] < r[2] && b[2] > r[0] && b[1] < r[3] && b[3] > r[1])) continue;
+        if (r[5] < 0 || r[5] >= d) { worst = 2; return; }
+        worst = 1;
+      }
+    });
+    return worst;
   };
+  const put = (b, owner, d) => { const r = [b[0], b[1], b[2], b[3], owner, d]; cellsOf(b, (key) => { let l = grid.get(key); if (!l) grid.set(key, (l = [])); l.push(r); }); };
   const sel = S.sel, focus = sel >= 0 && S.dim > 0.01;
+  // the dots a name must not sit on: every hub-size note on screen (satellite specks may be covered)
+  for (const i of S.order) {
+    if (S.deg[i] < SAT) break;
+    if (!S.vis[i] || (focus && i !== sel && !(S.hl && S.hl[i]))) continue;
+    const x = S.X[i] * k + ox, y = S.Y[i] * k + oy, r = nodeSize(i) * z * (STAR[i] ? 2.2 + 1.6 * STAR[i] : 1.1) + 1;   // a star: its glow too
+    if (x < -r || y < -r || x > W + r || y > H + r) continue;
+    put([x - r, y - r, x + r, y + r], i, STAR[i] ? 1e9 : S.deg[i]);                    // no name ever sits on a star (its glow)
+  }
   let cand;
-  if (focus) cand = [sel, ...S.adj[sel].slice().sort((a, b) => S.deg[b] - S.deg[a])];
+  if (follow && S.placedPrev) cand = S.placedPrev;
+  else if (focus) cand = [sel, ...S.adj[sel].slice().sort((a, b) => S.deg[b] - S.deg[a])];
   else cand = S.order;
-  if (S.hover >= 0 && S.hover !== sel) cand = [S.hover, ...cand];
+  if (S.hover >= 0 && S.hover !== sel && !(follow && S.placedPrev)) cand = [S.hover, ...cand];
+  const placed = [], seen = new Set();                                                 // the hover/selected note can sit twice in cand
   let n = 0, hubs = 0;
-  const yTop = phone ? insets().t - 12 : -10;                                          // never under the phone's see-through header
+  const ins = phone ? insets() : null;
+  const yTop = phone ? ins.t - 12 : -10, yBot = phone ? S.H - ins.b + 8 : S.H + 10;    // never under the phone's header or its bottom chip
   for (const i of cand) {
     if (n >= budget) break;
-    if (!S.vis[i]) continue;
+    if (!S.vis[i] || seen.has(i)) continue;
+    seen.add(i);
     const x = S.X[i] * k + ox, y = S.Y[i] * k + oy;
     if (x < -40 || y < yTop || x > W + 10 || y > H + 10) continue;
     const isSel = i === sel, isHover = i === S.hover;
     const always = isSel || isHover || (focus ? true : hubs < (phone ? 7 : 12) && S.deg[i] >= 60);
-    if (!always && S.deg[i] < minDeg && !(focus && zf > 1.6)) continue;
+    if (!follow && !always && S.deg[i] < minDeg && !(focus && zf > 1.6)) continue;
     let t = tier(i);
     if (isSel || isHover) t = 3;
-    const tw = textW(i, t), th = FONT_PX[t];
-    const r = nodeSize(i) * z + 3;
-    let lx = x + r, ly = y + th * 0.36;
-    if (lx + tw > W - 4) lx = x - r - tw;
-    if (lx < 2) continue;
-    const box = [lx - 1, ly - th + 1, lx + tw + 1, ly + 2.5];
-    if (hit(box[0], box[1], box[2], box[3])) { if (!isSel && !isHover) continue; }
-    put(box[0], box[1], box[2], box[3]);
+    const tw = textW(i, t, phone), th = FP[t];
+    const r = nodeSize(i) * z * (STAR[i] ? 2.2 : 1) + 3;                                     // a star: clear of its own glow
+    // six spots round the dot (right, left, above, below, up-right, down-right): the first clear one; a hub may cover smaller dots
+    let pick = null, soft = null;
+    const q = r * 0.72;
+    for (const [lx, ly] of [[x + r, y + th * 0.36], [x - r - tw, y + th * 0.36], [x - tw / 2, y - r - 2], [x - tw / 2, y + r + th], [x + q, y - q - 1], [x + q, y + q + th - 1]]) {
+      if (lx < 2 || lx + tw > W - 2 || ly - th < yTop || ly > yBot) continue;
+      const box = [lx - PAD, ly - th + 1 - PAD, lx + tw + PAD, ly + 2.5 + PAD];
+      const v = isSel || isHover ? 0 : hit(box, i, S.deg[i]);
+      if (v === 0) { pick = [lx, ly, box]; break; }
+      if (v === 1 && !soft) soft = [lx, ly, box];
+    }
+    if (!pick && soft && S.deg[i] >= (phone ? 60 : 14)) pick = soft;
+    if (!pick) continue;
+    const [lx, ly, box] = pick;
+    put(box, -1, -1);
     placed.push([i, lx, ly, t, isSel || isHover]);
     n++; if (S.deg[i] >= 60) hubs++;
   }
-  lctx.lineJoin = 'round';
   for (const [i, lx, ly, t, strong] of placed) {
-    lctx.font = FONTS[t];
-    if (strong) { lctx.lineWidth = 3; lctx.strokeStyle = 'rgba(4,4,7,.85)'; lctx.strokeText(S.label[i], lx, ly); lctx.fillStyle = '#f4fbff'; }
+    lctx.font = fontOf(t, phone);
+    if (strong) { lctx.lineJoin = 'round'; lctx.lineWidth = 3; lctx.strokeStyle = 'rgba(4,4,7,.85)'; lctx.strokeText(S.label[i], lx, ly); lctx.fillStyle = '#f4fbff'; }
     else if (focus) lctx.fillStyle = 'rgba(184,200,210,.92)';
     else lctx.fillStyle = t === 0 ? '#c6ced6' : t === 1 ? '#9aa3ad' : '#7f8791';                  // light grey, no outline; hubs a shade brighter
     lctx.fillText(S.label[i], lx, ly);
   }
   S.labelCount = placed.length;
+  if (!follow) S.placedPrev = placed.map((p) => p[0]);
+  S.labelBoxes = placed.map(([i, lx, ly, t]) => [i, lx, ly - FP[t] + 1, lx + textW(i, t, phone), ly + 2.5]);   // for the test hook
 }
 
 // ------------------------------------------------------------------------------------------------ selection, visibility, views
@@ -589,7 +647,7 @@ function setVisible() {
   let nv = 0, ne = 0;
   for (let i = 0; i < S.N; i++) { S.vis[i] = S.visG[S.grp[i]] && (!S.pred || S.pred(i)) ? 1 : 0; nv += S.vis[i]; }
   for (let k = 0; k < S.E; k++) { S.evis[k] = S.vis[S.ea[k]] && S.vis[S.eb[k]] ? 1 : 0; ne += S.evis[k]; }
-  S.shown = [nv, ne];
+  S.shown = [nv, ne]; S.visVer = (S.visVer || 0) + 1;
   if (S.sel >= 0 && !S.vis[S.sel]) select(-1, { quiet: true });
   R.flags(); syncTree(); changed(); legend();
   if (S.sel < 0) renderOverview();
@@ -906,6 +964,7 @@ function onWheel(e) {
   e.preventDefault();
   const p = pt(e);
   const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+  S.lastWheel = performance.now();
   zoomAt(Math.exp(-dy * (e.ctrlKey ? 0.012 : 0.0016)), p.x, p.y, false);
 }
 
@@ -1022,6 +1081,8 @@ window.KGRAPH = {
     shown: S.shown, labels: S.labelCount || 0 }),
   select: (id) => { const i = S.id.indexOf(id); if (i >= 0) select(i); return i; },
   selected: () => (S.sel >= 0 ? S.id[S.sel] : null),
+  labelBoxes: () => (S.labelBoxes || []).map((b) => b.slice()),           // [node, x0, y0, x1, y1] of every name on screen
+  stars: () => S.order.filter((i) => STAR[i] > 0).map((i) => S.id[i]),
   view: () => ({ cx: S.cx, cy: S.cy, s: S.s, fit: S.fitS, W: S.W, H: S.H, dpr: S.dpr, portrait: S.portrait, motion: S.motion, labels: S.labels }),
   screenOf: (id) => { const i = S.id.indexOf(id); return i < 0 ? null : { x: (S.X[i] - S.cx) * S.s + S.W / 2, y: (S.Y[i] - S.cy) * S.s + S.H / 2 }; },
   probe: () => R.probe(),

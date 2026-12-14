@@ -214,6 +214,24 @@ def browser_checks(d):
                 pr = p.evaluate("KGRAPH.probe()")
                 check(f"b. {name}: the WebGL canvas draws non-black pixels", pr["lit"] >= 8 and pr["rowSum"] > 2000, pr)
                 check(f"b. {name}: labels drawn", c["labels"] >= 10, c)
+                lap = """() => { const b = KGRAPH.labelBoxes(); let n = 0;
+                    for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) {
+                      const p = b[i], q = b[j]; if (p[1] < q[3] + 2 && q[1] < p[3] + 2 && p[2] < q[4] + 2 && q[2] < p[4] + 2) n++; }
+                    return [b.length, n]; }"""
+                nb, over = p.evaluate(lap)
+                check(f"b. {name}: names never pile up: {nb} on screen, none within 2 px of another" + (" (about 250 on desktop)" if name == "desktop" else ""),
+                      over == 0 and (nb >= 180 if name == "desktop" else 40 <= nb <= 220), (nb, over))
+                check(f"b. {name}: the top 25 hubs are star hubs", len(p.evaluate("KGRAPH.stars()")) == 25 and p.evaluate("KGRAPH.stars()")[0] == n[best][0])
+                box = p.locator("#kgGL").bounding_box()
+                p.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+                p.mouse.down()
+                for k in range(8):
+                    p.mouse.move(box["x"] + box["width"] / 2 + 12 * k, box["y"] + box["height"] / 2 + 5 * k)
+                    p.wait_for_timeout(30)
+                p.mouse.up()
+                p.wait_for_timeout(600)
+                nb2, over2 = p.evaluate(lap)
+                check(f"b. {name}: after a pan the names are placed again (still none within 2 px)", over2 == 0 and nb2 >= 10, (nb2, over2))
                 # search -> select -> details
                 if name == "phone":
                     p.click("#kgSearchBtn")
