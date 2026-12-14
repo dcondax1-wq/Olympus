@@ -293,6 +293,10 @@ def browser_checks(ix):
             # 393 x 852: the primary phone
             ctx, p, errs, seen, off = AK.page(br, origin, 393, 852)
             ctx.add_init_script(RAF)
+            # this context tests the still fallback: a graph page that never says kg-ready (since the landing, the real graph.html
+            # does say it; that path is checked below with the real page and with the contract stub)
+            p.route("**/renaissance/graph.html*", lambda r: r.fulfill(status=200, content_type="text/html; charset=utf-8",
+                                                                       body="<!doctype html><meta charset=utf-8><title>silent graph</title>"))
             open_oracle(p, origin)
             a = p.evaluate("ORACLE.answer()")
             ui = p.evaluate("""() => ({ groups: [...document.querySelectorAll('.or-g')].map((g) => [g.dataset.g, g.querySelector('.or-nrec').textContent]),
@@ -381,6 +385,20 @@ def browser_checks(ix):
             p.click("#orSheet [data-close]")
             p.wait_for_timeout(400)
             check("c. after all that: still 0 console errors", not errs, errs[:3])
+            ctx.close()
+
+            # the REAL graph.html (dp-graph's embed mode, landed together 2026-12-14): it says kg-ready, ORACLE stays live, and every
+            # note of the answer is on the map (same nid scheme on both sides)
+            ctx, p, errs, seen, off = AK.page(br, origin, 393, 852)
+            open_oracle(p, origin)
+            try:
+                p.wait_for_function("ORACLE.graph().mode === 'live' && ORACLE.graph().kgReady", timeout=20000, polling=250)
+            except Exception:
+                pass
+            p.wait_for_timeout(1500)
+            g = p.evaluate("ORACLE.graph()")
+            check("c. the real graph.html answers kg-ready: ORACLE shows the live graph, every answer note on the map, 0 errors",
+                  g["mode"] == "live" and g["kgReady"] and g["offMap"] == 0 and not errs, (g, errs[:3]))
             ctx.close()
 
             # the live graph contract: a frame that says kg-ready gets kg-focus with exactly the answer's ids and edges

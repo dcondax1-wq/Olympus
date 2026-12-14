@@ -142,6 +142,8 @@ html[data-dp-motion="static"]::view-transition-old(root), html[data-dp-motion="s
 html[data-dp-full] .tabbar { display: none; }
 /* desktop: the tab bar floats as a centred pill, as on every other Olympus tab (base.css) */
 @media (min-width: 900px) {
+  /* the floating pill sits 16 px up and is 62 px tall: every sheet, bar and page bottom clears 80 px, not the phone's 64 */
+  :root { --dp-tab-h: 80px; }
   .tabbar { left: 50%; right: auto; transform: translateX(-50%); bottom: 16px; width: min(560px, 92vw); border-radius: 22px;
     border: 1px solid rgba(199, 205, 214, .08); padding: 4px 8px; box-shadow: 0 12px 40px rgba(0, 0, 0, .18); }
 }
