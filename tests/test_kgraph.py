@@ -61,7 +61,7 @@ def data_checks():
     hide = HB.hidden() or ("blitz",)
     check("a. the hidden bot is left out by the builder itself: ship's hidden-bot pass changes nothing (else it drops a row's "
           "id / title and shifts its fields: the live graph did not load, 2026-12-14)",
-          HB.scrub(d, hide) == d and all(isinstance(r[0], str) and isinstance(r[1], str) and isinstance(r[2], int) for r in n))
+          HB.scrub(d, hide) == d and HB.scrub_public(d, hide) == d and all(isinstance(r[0], str) and isinstance(r[1], str) and isinstance(r[2], int) for r in n))
     check("a. the groups' counts add up to the nodes; positions are integers within +-2000",
           sum(x[2] for x in g) == len(n) and all(isinstance(r[4], int) and isinstance(r[5], int) and abs(r[4]) < 2000 and abs(r[5]) < 2000 for r in n))
     notes = set()

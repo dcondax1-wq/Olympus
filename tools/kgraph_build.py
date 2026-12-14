@@ -277,23 +277,24 @@ def asof(vault=VAULT):
 
 def public_only(nodes, edges, hide=None):
     """The public form, made here (not by ship's hidden-bot pass, which drops a row's id / title strings and so shifts the
-    row's fields: the graph then did not load, 2026-12-14): notes whose id or title names a hidden bot are left out with
-    their links, and summary parts that name one are cut (engine/hidden_bots, the same rules as every publisher)."""
+    row's fields: the live graph did not load, 2026-12-14). engine/hidden_bots.scrub_public (what ship and every publisher
+    use) is the judge, note by note: a note whose own name it would drop is left out with its links; its title / summary /
+    date are taken as it cleans them. -> nodes, edges (re-indexed), the kept indexes"""
     if ROOT not in sys.path:
         sys.path.insert(0, ROOT)
     from engine import hidden_bots as HB
     hide = HB.hidden() if hide is None else tuple(hide)
     if not hide:
         return nodes, edges, list(range(len(nodes)))
-    _keys, ids, pre = HB._rules(hide)
-    keep = [i for i, nd in enumerate(nodes) if not (HB._hit(nd["id"], ids, pre) or HB._hit(nd["title"], ids, pre))]
+    keep, out = [], []
+    for i, nd in enumerate(nodes):
+        row = [nd["id"], nd["title"], nd["summary"], nd["date"]]
+        pub = HB.scrub_public(row, hide)
+        if len(pub) != len(row) or pub[0] != row[0]:
+            continue
+        keep.append(i)
+        out.append(dict(nd, title=pub[1], summary=pub[2], date=pub[3]))
     new_ix = {old: k for k, old in enumerate(keep)}
-    out = []
-    for i in keep:
-        nd = dict(nodes[i])
-        sm = HB._text(nd["summary"], ids, pre)
-        nd["summary"] = "" if HB._hit(sm, ids, pre) else sm
-        out.append(nd)
     return out, [(new_ix[a], new_ix[b]) for a, b in edges if a in new_ix and b in new_ix], keep
 
 
