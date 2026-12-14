@@ -1,9 +1,11 @@
 {
- "made": "2026-12-03T23:35:27+00:00",
- "tick_days": 1,
- "dropped_thin": [],
+ "made": "2026-12-14T21:36:01+00:00",
+ "tick_days": 6,
+ "dropped_thin": [
+  "2026-12-11"
+ ],
  "need": 40,
- "first": "2026-12-02",
- "last": "2026-12-02",
- "state": "waiting: 1 of 40 tick days"
+ "first": "2026-12-03",
+ "last": "2026-12-10",
+ "state": "waiting: 6 of 40 tick days"
 }

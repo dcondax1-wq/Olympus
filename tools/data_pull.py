@@ -219,6 +219,108 @@ def same_basis_days(sym: str, out_dir: str = OUT, data_dir: str = DATA, days: li
     return ok, note
 
 
+ROLL_JUMP_MAX_PCT = 0.02     # a carry is ~0.9-1.1% of the price a quarter: a bigger "jump" is not a roll
+ROLL_JUMP_NOISE_PTS = 2.0    # bar-to-bar open-vs-previous-close noise (p90) in continuous trading must stay under this
+
+
+def rollover_jump(sym: str, out_dir: str = OUT, data_dir: str = DATA, days: list | None = None) -> dict | None:
+    """The roll measured at NinjaTrader's own rollover inside a session (cloud 2026-12-14): the merged MNQ 03-27 chart showed
+    December's prices up to Thu 12-10 23:59 ET and March's from Fri 12-11 00:00 ET, a +276.75 step between two CONSECUTIVE
+    1-minute bars (no break, so no market move inside it: the bar-to-bar noise there is ~1 pt). That step is the spread at the
+    switch, measured, not guessed. Needs ALL of: same_basis_days proved the days before it are the anchor's prices; the first
+    roll-sized jump (>= ROLL_JUMP_PCT) of the new-contract days sits between consecutive bars (a session-open jump also holds
+    the break's move: those days keep waiting); no second mid-session roll-sized jump; 1m and 5m measure the same step
+    (within ROLL_STEADY_PTS); the step is under ROLL_JUMP_MAX_PCT of the price; the noise is under ROLL_JUMP_NOISE_PTS.
+    -> {t, gap, gap_1m, uncertainty, day, days} or None."""
+    import numpy as np
+    import pandas as pd
+    from engine import pcbars
+    anchor = anchor_code(sym, data_dir)
+    nxt = _next_code(anchor) if anchor else None
+    if not nxt:
+        return None
+    ok, _note = same_basis_days(sym, out_dir, data_dir, days)
+    if not ok:
+        return None
+    frames, got_days = {"1m": [], "5m": []}, []
+    for day in sorted(days if days is not None else complete_days(out_dir)):
+        d = os.path.join(out_dir, day)
+        try:
+            man = json.load(open(os.path.join(d, "manifest.json"), encoding="utf-8"))
+        except Exception:
+            continue
+        files = man.get("files") or {}
+        for tf in ("1m", "5m"):
+            root = next((r for r in PREFER[sym] if _has_rows(files, d, f"bars/{r}_{tf}.csv.gz")), None)
+            if root is None or _contract_code((man.get("chart") or {}).get(root)) != nxt:
+                continue
+            with open(os.path.join(d, "bars", f"{root}_{tf}.csv.gz"), "rb") as fh:
+                frames[tf].append(pcbars.decode(fh.read()))
+            if day not in got_days:
+                got_days.append(day)
+    if not frames["5m"]:
+        return None
+
+    def steps(df, secs):
+        x = pcbars.tidy(pd.concat(df)).sort_values("time").reset_index(drop=True)
+        t = x["time"].to_numpy(dtype=np.int64)
+        st = (x["open"] - x["close"].shift(1)).to_numpy(dtype=float)
+        cont = np.r_[False, (t[1:] - t[:-1]) == secs]                  # consecutive bars: no break between them
+        big = np.abs(st) >= ROLL_JUMP_PCT * x["close"].shift(1).to_numpy(dtype=float)
+        return x, t, st, cont, big
+
+    x5, t5, st5, cont5, big5 = steps(frames["5m"], 300)
+    first = np.nonzero(big5)[0]
+    if not len(first):
+        return None
+    i = int(first[0])
+    if not cont5[i] or int((big5 & cont5).sum()) != 1:                 # at a session open, or two mid-session steps: wait
+        return None
+    tj, gap5, px = int(t5[i]), float(st5[i]), float(x5["close"].iloc[i - 1])
+    if not abs(gap5) <= ROLL_JUMP_MAX_PCT * px:
+        return None
+    gap1, noise = None, None
+    if frames["1m"]:
+        x1, t1, st1, cont1, _b1 = steps(frames["1m"], 60)
+        k = np.nonzero(t1 == tj)[0]
+        if len(k) and cont1[int(k[0])]:
+            gap1 = float(st1[int(k[0])])
+            if abs(gap1 - gap5) > ROLL_STEADY_PTS:
+                return None
+        rest = np.abs(st1[cont1 & (t1 != tj)])
+        noise = float(np.quantile(rest, 0.9)) if len(rest) >= 50 else None
+    if noise is None:
+        rest = np.abs(st5[cont5 & (t5 != tj)])
+        noise = float(np.quantile(rest, 0.9)) if len(rest) >= 20 else None
+    if noise is None or noise > ROLL_JUMP_NOISE_PTS:
+        return None
+    return {"t": tj, "gap": round(gap5 * 4) / 4, "gap_1m": gap1, "uncertainty": round(noise, 2), "day": trading_day_str(tj),
+            "days": got_days, "price_before": px}
+
+
+def pc_old_price_rolls(sym: str, data_dir: str = DATA) -> list:
+    """[(to-contract code 'H27', switch_t, gap)] of the rolls recorded at NinjaTrader's rollover jump: the PC's bars of a day
+    named with that contract are still the old contract's prices before switch_t (NinjaTrader keeps them so). New bars get
+    the gap in import_futures._finish (apply_rolls, like any raw bar before a switch); import_bars lifts the bars it only
+    compares with the file (lift_old_prices) so the price-space check sees one basis."""
+    try:
+        doc = json.load(open(os.path.join(data_dir, f"{sym}_rolls.json"), encoding="utf-8"))
+    except Exception:
+        return []
+    return [(str(r["to"])[len(sym):], int(r["switch_t"]), float(r["gap"])) for r in doc.get("rolls") or []
+            if r.get("method") == "nt_rollover_jump" and r.get("to") and r.get("switch_t") is not None]
+
+
+def lift_old_prices(df, lifts: list):
+    """df with every bar before each pc_old_price_rolls switch moved up by its gap (a copy)."""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import import_tv as TV
+    for _to3, t_sw, g in lifts:
+        if len(df) and int(df["time"].min()) < t_sw:
+            df = TV.shift_before(df, t_sw, g)
+    return df
+
+
 def gather(out_dir: str, sym: str, days: list | None = None, data_dir: str = DATA) -> tuple:
     """({tf: frame of the preferred root}, [notes]) over every pulled day."""
     import pandas as pd
@@ -330,6 +432,20 @@ def roll_from_pc(sym: str, out_dir: str = OUT, data_dir: str = DATA, days: list 
         if int(old1["time"].isin(new1["time"]).sum()) >= 20:
             sh1 = pcbars.basis_shift(old1, new1)
     full_old, full_new = f"{sym}{anchor}", f"{sym}{nxt}"
+    jr = None
+    if shared < 20:                                     # no re-sent day on March prices: NinjaTrader's own rollover step?
+        try:
+            jr = rollover_jump(sym, out_dir, data_dir, days)
+        except Exception:  # noqa: BLE001
+            jr = None
+    if jr is not None:
+        return _record_pc_roll(sym, data_dir, old5, full_old, full_new, jr["t"], jr["gap"], {
+            "method": "nt_rollover_jump", "uncertainty": jr["uncertainty"], "gap_1m": jr["gap_1m"], "days": jr["days"],
+            "price_before": jr["price_before"], "note": "the PC's bars before switch_t on these days are the old contract's "
+            "prices (NinjaTrader keeps them): data_pull.gather lifts them by the gap"},
+            f"{sym}: NEW roll {full_old} -> {full_new} at NinjaTrader's rollover {_et_str(jr['t'])}: the PC's bars step "
+            f"{jr['gap']:+.2f} pts between two consecutive bars there" + (f" (1m {jr['gap_1m']:+.2f})" if jr["gap_1m"] is not None else "")
+            + f", bar-to-bar noise +-{jr['uncertainty']}: the {sym} history is re-anchored on {full_new}", dry)
     if abs(sh5) < pcbars.ROLL_MIN or (sh1 is not None and abs(sh1 - sh5) > ROLL_STEADY_PTS):
         why = ("no bars shared with data/ yet (the PC must re-send a day it already sent, on the new contract)" if shared < 20
                else f"the offset is not steady (5m {sh5:+.2f}" + (f", 1m {sh1:+.2f}" if sh1 is not None else "") + ")")
@@ -344,13 +460,25 @@ def roll_from_pc(sym: str, out_dir: str = OUT, data_dir: str = DATA, days: list 
     if os.path.exists(os.path.join(data_dir, f"{sym}_1m.csv")):
         ends.append(int(pd.read_csv(os.path.join(data_dir, f"{sym}_1m.csv"), usecols=["time"])["time"].max()))
     t0 = max(ends) + 60
-    roll = {"from": full_old, "to": full_new, "switch_t": t0,
-            "switch_et": str(pd.Timestamp(t0, unit="s", tz="UTC").tz_convert("America/New_York")),
-            "switch_day": trading_day_str(t0),
-            "source_at_switch": "pc-ninjatrader", "check": "ok", "method": "pc_merge_basis", "gap": float(sh5),
-            "uncertainty": unc, "shared_bars_5m": shared, "gap_1m": sh1, "days": roll_days}
     line = (f"{sym}: NEW roll {full_old} -> {full_new} from the PC's bars, gap {sh5:+.2f} pts (5m, {shared} shared bars"
             + (f"; 1m {sh1:+.2f}" if sh1 is not None else "") + f"; +-{unc}): the {sym} history is re-anchored on {full_new}")
+    return _record_pc_roll(sym, data_dir, old5, full_old, full_new, t0, float(sh5), {
+        "method": "pc_merge_basis", "uncertainty": unc, "shared_bars_5m": shared, "gap_1m": sh1, "days": roll_days}, line, dry)
+
+
+def _record_pc_roll(sym, data_dir, old5, full_old, full_new, t0, gap, extra, line, dry):
+    """Write a roll measured on the PC's bars: every data/<sym>_{1m,5m,15m,1h,1d}.csv bar before t0 gets +gap (a backup first),
+    the roll is appended to <sym>_rolls.json, the anchor moves. Refused when a bar on file is at or after the switch."""
+    import pandas as pd
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import import_tv as TV
+    late = int((old5["time"] >= t0).sum())
+    if late:
+        return [f"{sym}: roll {full_old} -> {full_new} NOT recorded: data/{sym}_5m.csv already has {late} bar(s) at or after the "
+                f"switch {_et_str(t0)} (on which contract?)"], None
+    roll = {"from": full_old, "to": full_new, "switch_t": int(t0),
+            "switch_et": str(pd.Timestamp(int(t0), unit="s", tz="UTC").tz_convert("America/New_York")),
+            "switch_day": trading_day_str(t0), "source_at_switch": "pc-ninjatrader", "check": "ok", "gap": float(gap), **extra}
     if dry:
         return ["would record: " + line], roll
     import shutil
@@ -359,12 +487,16 @@ def roll_from_pc(sym: str, out_dir: str = OUT, data_dir: str = DATA, days: list 
     os.makedirs(bdir, exist_ok=True)
     rp = os.path.join(data_dir, f"{sym}_rolls.json")
     shutil.copy2(rp, os.path.join(bdir, f"{sym}_rolls.json"))
-    for tf in ("1m", "5m", "15m", "1h"):
-        fp = os.path.join(data_dir, f"{sym}_{tf}.csv")
+    from engine.data import LTF_EXTRA
+    files = [f"{sym}_{tf}.csv" for tf in ("1m", "5m", "15m", "1h", "1d")]   # 1d too (12-14: ES_1d kept a 67-pt step on Dec 4)
+    files += [os.path.join("ltf", f"{x}_{tf}.csv") for x in LTF_EXTRA.get(sym, []) for tf in ("1m", "5m", "15m", "1h")]
+    for name in files:                               # ltf/ too: LIT checks those 1-minute bars against the 5-minute file
+        fp = os.path.join(data_dir, name)
         if not os.path.exists(fp):
             continue
-        shutil.copy2(fp, os.path.join(bdir, f"{sym}_{tf}.csv"))
-        df = TV.shift_before(pd.read_csv(fp), t0, float(sh5))
+        os.makedirs(os.path.dirname(os.path.join(bdir, name)), exist_ok=True)
+        shutil.copy2(fp, os.path.join(bdir, name))
+        df = TV.shift_before(pd.read_csv(fp), t0, float(gap))
         df.assign(time=df["time"].astype("int64")).to_csv(fp, index=False)
     doc = json.load(open(rp, encoding="utf-8"))
     doc["rolls"] = (doc.get("rolls") or []) + [roll]
@@ -396,6 +528,7 @@ def import_bars(out_dir: str = OUT, data_dir: str = DATA, days: list | None = No
             lines.append(f"{sym}: roll check failed ({e.__class__.__name__}: {e}); nothing recorded")
         F, notes = gather(out_dir, sym, days, data_dir)
         lines += notes
+        lifts = pc_old_price_rolls(sym, data_dir)       # read after roll_from_pc: a roll it just recorded counts
         for tf in ("5m", "1m"):             # 5m first: the PC's whole 5m bar is on file before 1m rebuilds the coarser files
             # (import_futures._finish keeps an old bar for a 5m bucket the new 1m bars cover only in part)
             new = F[tf]
@@ -411,7 +544,7 @@ def import_bars(out_dir: str = OUT, data_dir: str = DATA, days: list | None = No
             add = new[new["time"] > last]
             try:
                 if len(ov):
-                    IF._check_price_space(sym, tf, old[old["time"] >= int(ov["time"].min())], ov)
+                    IF._check_price_space(sym, tf, old[old["time"] >= int(ov["time"].min())], lift_old_prices(ov, lifts))
             except ValueError as e:
                 lines.append(f"{sym} {tf}: REFUSED, {e}")
                 continue

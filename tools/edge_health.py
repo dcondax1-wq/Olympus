@@ -148,12 +148,27 @@ def extended_dir(hb, vix):
     from engine import pcbars
     d = os.path.join(CACHE, "data")
     os.makedirs(d, exist_ok=True)
+    back = ref_basis_gap()                          # the reference run's price basis (see ref_basis_gap)
+    own = {"NQ_5m.csv", "NQ_1m.csv", "VIX_1d.csv"} | ({f for f in os.listdir(DATA) if f.startswith("NQ_") and f.endswith(".csv")}
+                                                      | {"ltf"} if back else set())
     for f in os.listdir(DATA):
-        if f in ("NQ_5m.csv", "NQ_1m.csv", "VIX_1d.csv"):
-            continue
         p = os.path.join(d, f)
+        if f in own:
+            if os.path.islink(p):                   # a link from an earlier run: this run writes its own copy
+                os.unlink(p)
+            continue
         if not os.path.lexists(p):
             os.symlink(os.path.join(DATA, f), p)
+    if back:                                        # every other NQ file (and the ltf/ 1-minute sets) on the reference basis
+        for f in own - {"NQ_5m.csv", "NQ_1m.csv", "VIX_1d.csv", "ltf"}:
+            _shift_csv(os.path.join(DATA, f), os.path.join(d, f), -back)
+        os.makedirs(os.path.join(d, "ltf"), exist_ok=True)
+        for f in os.listdir(os.path.join(DATA, "ltf")):
+            src, dst = os.path.join(DATA, "ltf", f), os.path.join(d, "ltf", f)
+            if f.startswith("NQ") and f.endswith(".csv"):
+                _shift_csv(src, dst, -back)
+            elif not os.path.lexists(dst):
+                os.symlink(src, dst)
     shifts = {}
     for tf in ("5m", "1m"):
         old = pd.read_csv(os.path.join(DATA, f"NQ_{tf}.csv"))
@@ -165,9 +180,45 @@ def extended_dir(hb, vix):
             for c in ("open", "high", "low", "close"):
                 new[c] = new[c] - sh                 # onto the back-adjusted TradingView basis (0.0 when the same contract)
             old = pd.concat([old, new[old.columns]], ignore_index=True)
+        if back:
+            for c in ("open", "high", "low", "close"):
+                old[c] = old[c] - back
         old.to_csv(os.path.join(d, f"NQ_{tf}.csv"), index=False)
     vix.to_csv(os.path.join(d, "VIX_1d.csv"), index=False)
+    shifts["ref_basis"] = -back
     return d, shifts
+
+
+def ref_basis_gap() -> float:
+    """Points to take off every NQ bar so the run sits on the price basis the reference runs (runlib 'lit_live', 'baseline')
+    were made on (cloud 2026-12-14). data/NQ_*.csv is back-adjusted onto the NEWEST contract: each quarterly roll after the
+    reference window adds its gap to the whole history, and LIT is not exactly shift-proof (its size and target use the price
+    level, its 1-minute set is checked against the 5-minute bars), so after the Dec 2026 roll (+276.75) the reference no longer
+    reproduced (632 vs 631 trades). The gaps of the rolls whose switch is after the window's last day are taken off again:
+    the run is the reference's own basis, bar for bar, and the later days follow on it."""
+    import json as _json
+    from tools import runlib as rl
+    try:
+        end = [x[0] for x in rl.load("baseline")["days"]][-1]
+        rolls = _json.load(open(os.path.join(DATA, "NQ_rolls.json"), encoding="utf-8")).get("rolls") or []
+    except Exception:
+        return 0.0
+    import datetime as _dt
+    from zoneinfo import ZoneInfo
+    d = _dt.date.fromisoformat(end) + _dt.timedelta(days=1)
+    t_end = int(_dt.datetime(d.year, d.month, d.day, 0, 0, tzinfo=ZoneInfo("America/New_York")).timestamp())
+    return float(sum(float(r.get("gap") or 0) for r in rolls if int(r.get("switch_t") or 0) >= t_end))
+
+
+def _shift_csv(src: str, dst: str, delta: float):
+    df = pd.read_csv(src)
+    if len(df) and delta:
+        for c in ("open", "high", "low", "close"):
+            if c in df.columns:
+                df[c] = df[c] + delta
+    tmp = dst + ".tmp"
+    df.to_csv(tmp, index=False)
+    os.replace(tmp, dst)
 
 
 def lit_trades(xdir):

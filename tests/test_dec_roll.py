@@ -347,6 +347,14 @@ def accounts_part():
         check("D. the same pin on Wed 12-09 (before the roll) is still allowed", r_pre["ok"], r_pre)
 
 
+def pre_dec_rolls(doc):
+    """data/NQ_rolls.json as it was before the Z26 -> H27 roll was recorded: anchored on NQZ26, without that roll."""
+    doc = dict(doc)
+    doc["rolls"] = [r for r in doc.get("rolls") or [] if r.get("to") != "NQH27"]
+    doc["anchor"] = "NQZ26"
+    return doc
+
+
 def pull_part(tmp):
     """E. tools/data_pull: the roll recorded from the PC's own bars (day-brief 2026-11-20). The cloud's data/NQ files are on
     the anchor (NQZ26); the PC's chart moved to NQ 03-27 and re-sent Wednesday (already on file) plus Thursday on March
@@ -367,18 +375,21 @@ def pull_part(tmp):
             sdf[(sdf["time"] >= lo) & (sdf["time"] < thu0)].to_csv(os.path.join(dd, f"NQ_{tf}.csv"), index=False)
         with open(os.path.join(ROOT, "data", "NQ_rolls.json"), encoding="utf-8") as fh:
             doc = _json.load(fh)
+        doc = pre_dec_rolls(doc)                     # the fixture is the history BEFORE the Dec roll (recorded 12-14)
         with open(os.path.join(dd, "NQ_rolls.json"), "w", encoding="utf-8") as fh:
             _json.dump(doc, fh)
         rng = __import__("numpy").random.default_rng(7)
         for day, a, z, *off in send_days:
             off = off[0] if off else D               # the bars' offset from the truth (0 = still the old contract's prices)
+            spl = off if isinstance(off, tuple) else None   # (t, offset from t on), 0 before: NinjaTrader's rollover inside the day
             os.makedirs(os.path.join(od, day, "bars"))
             files = {}
             for tf, sdf in (("5m", src5), ("1m", src1)):
                 b = sdf[(sdf["time"] >= a) & (sdf["time"] < z)].copy()
                 k = rng.normal(0, noise, len(b)) if noise else 0.0
+                add = __import__("numpy").where(b["time"] >= spl[0], spl[1], spl[2] if len(spl) > 2 else 0.0) if spl else off
                 for c in ("open", "high", "low", "close"):
-                    b[c] = b[c] + off + k
+                    b[c] = b[c] + add + k
                 with open(os.path.join(od, day, "bars", f"NQ_{tf}.csv.gz"), "wb") as fh:
                     fh.write(pcbars.encode(b))
                 files[f"bars/NQ_{tf}.csv.gz"] = {"rows": int(len(b))}
@@ -434,7 +445,7 @@ def pull_part(tmp):
     got = f5.set_index("time")["close"].reindex(tr5.index)
     check("E. chart says 03-27 but the bars are still Z26 prices (Wed equals data/ to the tick): Thursday imported as NQZ26, "
           "the file = truth bar for bar, no roll recorded, the line says why",
-          doc["anchor"] == "NQZ26" and len(doc.get("rolls") or []) == len(_json.load(open(os.path.join(ROOT, "data", "NQ_rolls.json")))["rolls"])
+          doc["anchor"] == "NQZ26" and len(doc.get("rolls") or []) == len(pre_dec_rolls(_json.load(open(os.path.join(ROOT, "data", "NQ_rolls.json"))))["rolls"])
           and got.notna().all() and float((got - tr5).abs().max()) <= 0.25
           and any("still NQZ26 prices" in x for x in lines) and not any("NOT recorded" in x for x in lines), lines)
     dd, od = setup("oldthenjump", [("2026-11-18", wed0, thu0, 0.0), ("2026-11-19", thu0, thu1, D)])
@@ -443,6 +454,37 @@ def pull_part(tmp):
     n5 = pd.read_csv(os.path.join(dd, "NQ_5m.csv"))
     check("E. old prices on Wed, then a roll-sized jump on Thu: Thursday waits for the roll (nothing shifted on a guess)",
           doc["anchor"] == "NQZ26" and int(n5["time"].max()) < thu0 and any("jump" in x and "wait for the roll" in x for x in lines), lines)
+
+    # cloud 2026-12-14 (the real Dec roll): old prices up to Thu 23:59 ET, March's from Fri 00:00 ET, a +D step between two
+    # CONSECUTIVE bars (no break): that step is the spread, measured -> the roll is recorded there, Thursday's bars before it
+    # are lifted like the history, the rest imported as they are: the file = truth + D bar for bar
+    mid = at(2026, 11, 19, 0)
+    dd, od = setup("midjump", [("2026-11-18", wed0, thu0, 0.0), ("2026-11-19", thu0, thu1, (mid, D))])
+    lines = DP.import_bars(od, dd)
+    doc = _json.load(open(os.path.join(dd, "NQ_rolls.json"), encoding="utf-8"))
+    last = (doc.get("rolls") or [{}])[-1]
+    check("E. NinjaTrader's rollover inside a session: the roll is recorded from the step between two consecutive bars "
+          "(method nt_rollover_jump, gap ~D, switch at the step), anchor moved",
+          doc.get("anchor") == "NQH27" and last.get("method") == "nt_rollover_jump" and abs(float(last.get("gap", 0)) - D) <= 2.0
+          and int(last.get("switch_t", 0)) == mid and any("at NinjaTrader's rollover" in x for x in lines), (last, lines))
+    f5 = pd.read_csv(os.path.join(dd, "NQ_5m.csv"))
+    tr5 = src5[(src5["time"] >= lo) & (src5["time"] < thu1)].set_index("time")["close"] + D
+    got = f5.set_index("time")["close"].reindex(tr5.index)
+    g = float(last.get("gap", 0))
+    check("E. after it the 5m file = truth + D bar for bar (history and Thursday's pre-step bars lifted by the measured gap)",
+          got.notna().all() and float((got - tr5).abs().max()) <= abs(g - D) + 0.25 and int(f5["time"].max()) >= thu1 - 300,
+          (int(got.isna().sum()), float((got - tr5).abs().max()) if got.notna().any() else None))
+    b5 = open(os.path.join(dd, "NQ_5m.csv")).read()
+    again = DP.import_bars(od, dd)
+    doc2 = _json.load(open(os.path.join(dd, "NQ_rolls.json"), encoding="utf-8"))
+    check("E. a second pull of the same days records nothing new and leaves the 5m file as it was",
+          len(doc2["rolls"]) == len(doc["rolls"]) and not any("NEW roll" in x for x in again)
+          and open(os.path.join(dd, "NQ_5m.csv")).read() == b5, again)
+    dd, od = setup("midjump2", [("2026-11-18", wed0, thu0, 0.0), ("2026-11-19", thu0, thu1, (mid, D)),
+                                ("2026-11-20", thu1 + 3600, at(2026, 11, 20, 17), (at(2026, 11, 20, 2), D + 150.0, D))])
+    lines = DP.import_bars(od, dd)
+    doc = _json.load(open(os.path.join(dd, "NQ_rolls.json"), encoding="utf-8"))
+    check("E. two mid-session roll-sized steps: ambiguous, nothing recorded (waits)", doc["anchor"] == "NQZ26", lines)
 
     dd, od = setup("dry", both)
     b5 = open(os.path.join(dd, "NQ_5m.csv")).read()

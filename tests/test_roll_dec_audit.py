@@ -159,8 +159,14 @@ def thanksgiving():
 def research():
     for sym, anchor in (("NQ", "NQZ26"), ("ES", "ESZ26")):
         d = json.load(open(os.path.join(ROOT, "data", f"{sym}_rolls.json"), encoding="utf-8"))
-        check(f"F1. data/{sym}_rolls.json anchored on {anchor} (so the PC's 03-27 bars are detected as the next roll)",
-              d.get("anchor") == anchor, d.get("anchor"))
+        # before the roll: anchored on Z26 (so the PC's 03-27 bars are detected as the next roll); after it (recorded 12-14):
+        # anchored on H27 with the Z26 -> H27 roll measured on the PC's bars (a small uncertainty, a carry-sized gap)
+        r = [x for x in d.get("rolls") or [] if x.get("from") == anchor and x.get("to") == f"{sym}H27"]
+        done = (d.get("anchor") == f"{sym}H27" and len(r) == 1 and r[0].get("method") in ("pc_merge_basis", "nt_rollover_jump")
+                and float(r[0].get("uncertainty") or 0) <= 2.0 and 0.005 <= float(r[0]["gap"]) / float(
+                    r[0].get("price_before") or (25000 if sym == "NQ" else 7000)) <= 0.02)
+        check(f"F1. data/{sym}_rolls.json anchored on {anchor}, or the {anchor} -> {sym}H27 roll recorded from measured PC bars",
+              d.get("anchor") == anchor or done, (d.get("anchor"), r[-1] if r else None))
     src = open(os.path.join(ROOT, "tools", "data_pull.py"), encoding="utf-8").read()
     check("F2. tools/data_pull records the roll from the PC's bars for NQ and ES (roll_from_pc in the import loop)",
           'for sym in ("NQ", "ES"):' in src and "roll_from_pc(sym, out_dir, data_dir, days, dry=dry)" in src)
