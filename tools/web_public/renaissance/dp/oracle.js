@@ -65,42 +65,41 @@ main.insertAdjacentHTML('beforeend', `
   <div class="or-gload" id="orGload">Loading the knowledge graph…</div>
   <div class="or-gtop"><span class="or-gstat" id="orGstat"></span></div>
   <div class="or-gtools">
-    <a class="or-gbtn" id="orGopen" href="../graph.html" aria-label="Open the Knowledge Universe">${ic('expand')}</a>
-    <button class="or-gbtn" id="orGfit" type="button" aria-pressed="false" aria-label="Zoom to the retrieved notes">${ic('focus')}</button>
+    <a class="or-gbtn" id="orGopen" href="../graph.html" aria-label="Open the Knowledge Universe"><span class="or-iv">${ic('expand')}</span></a>
+    <button class="or-gbtn" id="orGfit" type="button" aria-pressed="false" aria-label="Zoom to the retrieved notes"><span class="or-iv">${ic('focus')}</span></button>
   </div>
   <div class="or-gfoot"><i class="or-dot" aria-hidden="true"></i><span id="orGlegend">gold = notes this answer stands on</span>
-    <a class="or-gpick" id="orGpick" href="../graph.html"><span id="orGpickT"></span>${ic('open')}</a></div>
+    <a class="or-gpick" id="orGpick" href="../graph.html"><span class="or-cv"><span id="orGpickT"></span>${ic('open')}</span></a></div>
 </section>
 <section class="or-ws dp-panel" aria-label="ORACLE workspace">
   <div class="or-brand">
-    <span class="or-mark">${ic('oracle')}</span>
-    <div class="or-name"><b>ORACLE</b><span>Intelligence Workspace</span></div>
+    <span class="or-mark">${ic('oracle')}</span><b class="or-nm">ORACLE</b><span class="or-sub">Intelligence Workspace</span>
     <div class="or-voice">
       <span class="or-vstate" id="orVstate" role="status"></span>
       <canvas class="or-wave" id="orWave" width="144" height="48" aria-hidden="true"></canvas>
-      <button class="or-ibtn" id="orSpeak" type="button" aria-pressed="false" aria-label="Read the answer aloud">${ic('speak')}</button>
-      <button class="or-ibtn" id="orMic" type="button" aria-pressed="false" aria-label="Ask by voice" hidden>${ic('mic')}</button>
+      <button class="or-ibtn" id="orSpeak" type="button" aria-pressed="false" aria-label="Read the answer aloud"><span class="or-iv">${ic('speak')}</span></button>
+      <button class="or-ibtn" id="orMic" type="button" aria-pressed="false" aria-label="Ask by voice" hidden><span class="or-iv">${ic('mic')}</span></button>
     </div>
   </div>
   <form class="or-ask" id="orAsk" role="search" autocomplete="off">
     ${ic('search')}
     <label class="dp-sr" for="orQ">Ask ORACLE</label>
     <input id="orQ" type="search" enterkeyhint="search" spellcheck="false" placeholder="Ask about Olympus’s records" value="${esc(QS.get('q') || DEFAULT_Q)}">
-    <button class="or-send" type="submit" aria-label="Ask">${ic('send')}</button>
+    <button class="or-send" type="submit" aria-label="Ask"><span class="or-iv">${ic('send')}</span></button>
   </form>
   <div class="or-chips" role="toolbar" aria-label="Evidence tools">
-    <button class="or-chip" type="button" data-panel="sources" aria-pressed="false">${ic('sources')}<span id="orSrcN">Sources</span></button>
-    <button class="or-chip" type="button" data-panel="trace" aria-pressed="false">${ic('trace')}<span>Trace Evidence</span></button>
-    <button class="or-chip" type="button" id="orFocus" aria-pressed="false">${ic('focus')}<span>Focus Graph</span></button>
-    <button class="or-chip" type="button" data-panel="auth" aria-pressed="false">${ic('shield')}<span>Search Authorized</span></button>
+    <button class="or-chip" type="button" data-panel="sources" aria-pressed="false"><span class="or-cv">${ic('sources')}<span id="orSrcN">Sources</span></span></button>
+    <button class="or-chip" type="button" data-panel="trace" aria-pressed="false"><span class="or-cv">${ic('trace')}<span>Trace Evidence</span></span></button>
+    <button class="or-chip" type="button" id="orFocus" aria-pressed="false"><span class="or-cv">${ic('focus')}<span>Focus Graph</span></span></button>
+    <button class="or-chip" type="button" data-panel="auth" aria-pressed="false"><span class="or-cv">${ic('shield')}<span>Search Authorized</span></span></button>
   </div>
   <div class="or-body">
     <div class="or-main" id="orMain">
       <div class="or-resh"><h2 id="orTitle">Results</h2><span class="or-count" id="orCount"></span></div>
-      <p class="or-info">${ic('info')}<span>ORACLE searches and connects Olympus’s own records; it does not make things up.</span></p>
       <p class="or-lead" id="orLead" aria-live="polite"></p>
       <div class="or-groups" id="orGroups"></div>
       <div class="or-rel" id="orRel"></div>
+      <p class="or-info">${ic('info')}<span>ORACLE searches and connects Olympus’s own records; it does not make things up.</span></p>
       <div class="or-actions">
         <button class="dp-btn" type="button" id="orAssign">${ic('task')}Prepare research assignment</button>
       </div>
@@ -110,7 +109,7 @@ main.insertAdjacentHTML('beforeend', `
 </section>
 <section class="dp-panel or-suggest" aria-label="Questions ORACLE can answer">
   <h2 class="dp-h">${ic('oracle')}Ask ORACLE about</h2>
-  <div class="or-sq" id="orSq">${SUGGEST.map((q) => `<button type="button">${esc(q)}</button>`).join('')}</div>
+  <div class="or-sq" id="orSq">${SUGGEST.map((q) => `<button type="button"><span class="or-cv"><span>${esc(q)}</span></span></button>`).join('')}</div>
   <div id="orSrcLine"></div>
 </section>
 <div class="dp-sheet or-sheet" id="orSheet" role="dialog" aria-modal="true" aria-labelledby="orSheetT"></div>`);
@@ -121,7 +120,7 @@ const el = { graph: $('orGraph'), wrap: $('orGwrap'), canvas: $('orCanvas'), glo
   side: $('orSide'), srcN: $('orSrcN'), focus: $('orFocus'), sheet: $('orSheet'), speak: $('orSpeak'), mic: $('orMic'), vstate: $('orVstate'), wave: $('orWave') };
 
 // ---------------------------------------------------------------------------------------------------- the graph (live iframe or still canvas)
-const G = { notes: [], adj: [], e: [], frame: null, W: 0, H: 0, dpr: 1, view: null, target: null, base: null, baseKey: '', focusIdx: [], focusEdges: [],
+const G = { notes: [], adj: [], e: [], frame: null, W: 0, H: 0, dpr: 1, kx: 1, fit0: 0, box: [0, 0, 1, 1], view: null, target: null, base: null, baseKey: '', focusIdx: [], focusEdges: [],
   sel: -1, k: 1, raf: 0, timer: 0, labels: [] };
 
 function startFrame() {
@@ -134,15 +133,31 @@ function startFrame() {
     setTimeout(() => { if (!S.kgReady && G.frame) { G.frame.remove(); G.frame = null; } }, 9000);   // a late answer is still taken for 9 s
   }, 3000);
 }
+// dp-graph's embed contract (graph.js): kg-ready {notes, links} once; kg-focused {found, missing, edges, dropped} after each kg-focus;
+// kg-select {id, title} when a note is tapped in the embed. Only from this origin and from our own frame.
 window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || !G.frame || e.source !== G.frame.contentWindow) return;
   const m = e.data;
-  if (!m || m.type !== 'kg-ready') return;
-  S.kgReady = true;
-  clearTimeout(G.timer);
-  setMode('live', m);
-  sendFocus();
+  if (!m || typeof m !== 'object') return;
+  if (m.type === 'kg-ready') {
+    S.kgReady = true;
+    clearTimeout(G.timer);
+    setMode('live', m);
+    sendFocus();
+  } else if (m.type === 'kg-focused' && S.kgReady) {
+    S.offMap = Array.isArray(m.missing) ? m.missing.filter((x) => typeof x === 'string') : [];
+    legend();
+  } else if (m.type === 'kg-select' && S.kgReady && typeof m.id === 'string') {
+    const n = S.corpus && S.corpus.notes.find((x) => x.nid === m.id);
+    if (n) ask(`Tell me about ${n.title}`);              // the tapped note's own records (a real note of kgraph.json, never the message's text)
+  }
 });
+// the line under the graph: how many gold notes and links, and (live graph) how many of them the map could not show
+function legend() {
+  const idx = G.focusIdx, off = S.mode === 'live' ? (S.offMap || []).length : 0;
+  el.legend.textContent = (idx.length ? `gold = ${idx.length} note${idx.length > 1 ? 's' : ''} this answer stands on · ${G.focusEdges.length} link${G.focusEdges.length === 1 ? '' : 's'}`
+    : 'no vault note in this answer') + (off ? ` · ${off} note${off > 1 ? 's' : ''} not on the map` : '');
+}
 function setMode(mode, ready) {
   S.mode = mode;
   el.graph.dataset.mode = mode;
@@ -161,9 +176,9 @@ function sendFocus(one) {
 function graphInit(kg) {
   const { notes, adj } = OC.notesFromKgraph(kg);
   G.notes = notes; G.adj = adj; G.e = kg.e || [];
-  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  for (const n of notes) { if (n.x < x0) x0 = n.x; if (n.x > x1) x1 = n.x; if (n.y < y0) y0 = n.y; if (n.y > y1) y1 = n.y; }
-  G.box = [x0, y0, x1, y1];
+  // the view's box: trimmed bounds (the 1% strays may touch the rim), as the Data home preview does
+  const xs = Float32Array.from(notes, (n) => n.x).sort(), ys = Float32Array.from(notes, (n) => n.y).sort(), c = Math.floor(notes.length * 0.01);
+  G.box = notes.length ? [xs[c], ys[c], xs[notes.length - 1 - c], ys[notes.length - 1 - c]] : [0, 0, 1, 1];
   G.hubs = notes.slice().sort((a, b) => b.deg - a.deg).slice(0, 14).map((n) => n.i);
   new ResizeObserver(() => resize()).observe(el.wrap);
   resize();
@@ -183,15 +198,18 @@ function fitOf(idx, pad) {
     const w = Math.max(220, x1 - x0), hh = Math.max(160, y1 - y0), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
     x0 = cx - w / 2; x1 = cx + w / 2; y0 = cy - hh / 2; y1 = cy + hh / 2;
   }
-  const W = G.W - pad * 2, H = G.H - pad * 2 - 22;
-  const s = Math.min(W / Math.max(1, x1 - x0), H / Math.max(1, y1 - y0));
-  return { s, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 - 11 / s };
+  const W = G.W - pad * 2, H = G.H - pad * 2 - 40;            // 40: the count line on top and the legend below
+  const s = Math.min(W / (Math.max(1, x1 - x0) * G.kx), H / Math.max(1, y1 - y0));
+  return { s, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 - 3 / s };
 }
 function resize() {
   const r = el.wrap.getBoundingClientRect();
   if (!r.width || !r.height) return;
   G.W = r.width; G.H = r.height; G.dpr = Math.min(2, window.devicePixelRatio || 1);
   el.canvas.width = Math.round(G.W * G.dpr); el.canvas.height = Math.round(G.H * G.dpr);
+  const [x0, y0, x1, y1] = G.box;                          // a wide card stretches x a little (up to 1.3x) to fill it, as the Data home does
+  G.kx = Math.min(1.3, Math.max(1, ((G.W - 28) / (G.H - 68)) / ((x1 - x0) / Math.max(1, y1 - y0))));
+  G.fit0 = fitOf(null, 14).s;
   G.view = currentTarget(); G.base = null;
   draw();
 }
@@ -199,11 +217,22 @@ function currentTarget() {
   if (G.sel >= 0) { const f = fitOf(null, 14), n = G.notes[G.sel]; return { s: f.s * 2.6, cx: n.x, cy: n.y }; }
   return S.focusZoom && G.focusIdx.length ? fitOf(G.focusIdx, 34) : fitOf(null, 14);
 }
-const sx = (x) => (x - G.view.cx) * G.view.s + G.W / 2;
+const sx = (x) => (x - G.view.cx) * G.view.s * G.kx + G.W / 2;
 const sy = (y) => (y - G.view.cy) * G.view.s + G.H / 2;
-const nodeR = (n) => Math.min(5.2, 0.55 + Math.sqrt(n.deg) * 0.3) * Math.min(1.8, Math.max(0.8, G.view.s / 0.17));
+const zoomR = () => Math.min(2.2, Math.max(1, G.view.s / (G.fit0 || G.view.s)));
+const nodeR = (n) => (0.5 + 0.24 * Math.pow(n.deg, 0.33)) * zoomR();      // small points; the hubs a little larger
 
-// the still drawing in the look of reference 00: fine translucent ice-blue links, brighter hubs, small muted labels
+// the still drawing in the look of reference 00 / 09 (the Data home preview's approach): hundreds of fine translucent ice-blue links
+// (#8DD7EA, 0.5-0.6px, additive, batched by brightness), small blue-white points, a soft white glow only on the high-degree hubs
+let SPRITE = null;
+function glowSprite() {            // one soft halo drawn once and stamped per hub (a gradient per node is slow)
+  if (SPRITE) return SPRITE;
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(236,251,255,.8)'); g.addColorStop(0.16, 'rgba(176,232,248,.45)'); g.addColorStop(0.42, 'rgba(124,206,235,.12)'); g.addColorStop(1, 'rgba(110,200,235,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  return (SPRITE = c);
+}
 function baseLayer() {
   const key = `${G.W}x${G.H}@${G.dpr}:${G.view.s.toFixed(5)},${G.view.cx.toFixed(1)},${G.view.cy.toFixed(1)}`;
   if (G.base && G.baseKey === key) return G.base;
@@ -212,26 +241,45 @@ function baseLayer() {
   const x = c.getContext('2d');
   x.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
   x.clearRect(0, 0, G.W, G.H);
+  const N = G.notes, e = G.e, M = e.length >> 1, phone = G.W < 600, zr = zoomR();
+  const PX = new Float32Array(N.length), PY = new Float32Array(N.length);
+  for (let i = 0; i < N.length; i++) { PX[i] = sx(N[i].x); PY[i] = sy(N[i].y); }
+  const sat = (n) => n.deg < 12 && n.group !== 'hub', mega = (n) => n.deg > 300;
+  // 1. links: additive, so busy hubs glow from their own links; hub-to-hub lines brightest, satellite spokes faintest
   x.globalCompositeOperation = 'lighter';
-  x.lineWidth = 0.55;
-  x.strokeStyle = 'rgba(141, 215, 234, 0.12)';
-  x.beginPath();
-  const e = G.e, N = G.notes;
-  for (let k = 0; k + 1 < e.length; k += 2) { const a = N[e[k]], b = N[e[k + 1]]; x.moveTo(sx(a.x), sy(a.y)); x.lineTo(sx(b.x), sy(b.y)); }
-  x.stroke();
-  for (const n of N) {
-    if (n.deg < 40) continue;
-    const X = sx(n.x), Y = sy(n.y), r = nodeR(n) * 5;
-    const g = x.createRadialGradient(X, Y, 0, X, Y, r);
-    g.addColorStop(0, 'rgba(141, 215, 234, 0.26)'); g.addColorStop(1, 'rgba(141, 215, 234, 0)');
-    x.fillStyle = g; x.beginPath(); x.arc(X, Y, r, 0, Math.PI * 2); x.fill();
+  x.lineWidth = phone ? 0.5 : 0.6;
+  const AL = [0.016, 0.05, 0.1, 0.2], buckets = [[], [], [], []];
+  for (let k = 0; k < M; k++) {
+    const A = N[e[2 * k]], B = N[e[2 * k + 1]];
+    if (!A || !B) continue;
+    const ma = mega(A), mb = mega(B), sa = sat(A), sb = sat(B);
+    const al = ma && mb ? 0.45 : (ma || mb) ? ((ma ? sb : sa) ? 0.012 : 0.08) : (!sa && !sb) ? 0.16 : (sa && sb) ? 0.05 : 0.06;
+    buckets[al >= 0.15 ? 3 : al >= 0.07 ? 2 : al >= 0.04 ? 1 : 0].push(k);
   }
+  buckets.forEach((list, bi) => {
+    x.strokeStyle = `rgba(141, 215, 234, ${Math.min(0.6, AL[bi] * (phone ? 1.1 : 1.7)).toFixed(3)})`;
+    x.beginPath();
+    for (const k of list) { const a = e[2 * k], b = e[2 * k + 1]; x.moveTo(PX[a], PY[a]); x.lineTo(PX[b], PY[b]); }
+    x.stroke();
+  });
+  // 2. the soft white glow: only the high-degree hubs
+  const spr = glowSprite();
+  for (let i = 0; i < N.length; i++) {
+    const d = N[i].deg;
+    if (d <= 60) continue;
+    const gr = nodeR(N[i]) * (d > 300 ? 7.5 : 6);
+    x.drawImage(spr, PX[i] - gr, PY[i] - gr, 2 * gr, 2 * gr);
+  }
+  // 3. the points: satellites one pixel, the rest small dots, hubs brighter
+  x.fillStyle = 'rgba(196, 238, 250, .78)';
+  const px = Math.max(1, zr * 0.9);
+  for (let i = 0; i < N.length; i++) if (sat(N[i])) x.fillRect(PX[i] - px / 2, PY[i] - px / 2, px, px);
   x.globalCompositeOperation = 'source-over';
-  for (const n of N) {
-    const X = sx(n.x), Y = sy(n.y);
-    if (X < -6 || Y < -6 || X > G.W + 6 || Y > G.H + 6) continue;
-    x.fillStyle = n.deg >= 24 ? `rgba(216, 248, 255, ${(0.6 + Math.min(0.35, n.deg / 160)).toFixed(3)})` : `rgba(141, 215, 234, ${(0.5 + Math.min(0.3, n.deg / 40)).toFixed(3)})`;
-    x.beginPath(); x.arc(X, Y, nodeR(n), 0, Math.PI * 2); x.fill();
+  for (let i = 0; i < N.length; i++) {
+    const n = N[i];
+    if (sat(n)) continue;
+    x.fillStyle = n.deg > 60 ? '#f4fdff' : 'rgba(216, 248, 255, .9)';
+    x.beginPath(); x.arc(PX[i], PY[i], nodeR(n), 0, Math.PI * 2); x.fill();
   }
   G.baseKey = key; G.base = c;
   return c;
@@ -243,22 +291,22 @@ function draw() {
   x.setTransform(1, 0, 0, 1, 0, 0);
   x.fillStyle = '#030405'; x.fillRect(0, 0, el.canvas.width, el.canvas.height);
   const has = G.focusIdx.length > 0, k = G.k;
-  x.globalAlpha = has ? 1 - 0.4 * k : 1;
+  x.globalAlpha = has ? 1 - 0.55 * k : 1;            // everything else dimmed under the gold
   x.drawImage(baseLayer(), 0, 0);
   x.globalAlpha = 1;
   x.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
   const boxes = [];
   if (has) {
-    x.lineWidth = 1.1;
-    x.strokeStyle = `rgba(241, 193, 75, ${(0.75 * k).toFixed(3)})`;
+    x.lineWidth = 1;
+    x.strokeStyle = `rgba(241, 193, 75, ${(0.85 * k).toFixed(3)})`;
     x.beginPath();
     for (const [a, b] of G.focusEdges) { const A = G.notes[a], Bn = G.notes[b]; x.moveTo(sx(A.x), sy(A.y)); x.lineTo(sx(Bn.x), sy(Bn.y)); }
     x.stroke();
     for (const i of G.focusIdx) {
-      const n = G.notes[i], X = sx(n.x), Y = sy(n.y), r = nodeR(n) + 1.6;
-      const g = x.createRadialGradient(X, Y, 0, X, Y, r * 3.2);
-      g.addColorStop(0, `rgba(241, 193, 75, ${(0.38 * k).toFixed(3)})`); g.addColorStop(1, 'rgba(241, 193, 75, 0)');
-      x.fillStyle = g; x.beginPath(); x.arc(X, Y, r * 3.2, 0, Math.PI * 2); x.fill();
+      const n = G.notes[i], X = sx(n.x), Y = sy(n.y), r = nodeR(n) + 1.4;
+      const g = x.createRadialGradient(X, Y, 0, X, Y, r * 4);
+      g.addColorStop(0, `rgba(241, 193, 75, ${(0.42 * k).toFixed(3)})`); g.addColorStop(1, 'rgba(241, 193, 75, 0)');
+      x.fillStyle = g; x.beginPath(); x.arc(X, Y, r * 4, 0, Math.PI * 2); x.fill();
       x.fillStyle = `rgba(241, 193, 75, ${k.toFixed(3)})`;
       x.beginPath(); x.arc(X, Y, i === G.sel ? r + 1.8 : r, 0, Math.PI * 2); x.fill();
       if (i === G.sel) { x.strokeStyle = '#f1f4f8'; x.lineWidth = 1.2; x.beginPath(); x.arc(X, Y, r + 4, 0, Math.PI * 2); x.stroke(); }
@@ -313,8 +361,8 @@ function setGraphFocus(a) {
   const same = idx.join(',') === G.focusIdx.join(',') && G.sel < 0;      // the same notes again (e.g. the full index arrived): no new fade
   G.focusIdx = idx; G.focusEdges = a.edgeIdx || []; G.sel = -1;
   el.pick.classList.remove('on');
-  el.legend.textContent = idx.length ? `gold = ${idx.length} note${idx.length > 1 ? 's' : ''} this answer stands on · ${G.focusEdges.length} link${G.focusEdges.length === 1 ? '' : 's'}`
-    : 'no vault note in this answer';
+  S.offMap = [];
+  legend();
   if (G.notes.length) { if (same) draw(); else animateTo('focus'); }
   sendFocus();
 }
@@ -344,15 +392,15 @@ function tapAt(px, py) {
 
 // ---------------------------------------------------------------------------------------------------- the answer
 const plural = (n, w) => `${fmt(n)} ${w}${n === 1 ? '' : 's'}`;
-const SHOW = () => (isWide() ? 6 : 4);
+const SHOW = () => (isWide() ? 5 : 2);
 function itemHTML(it, gi, k) {
   const d = it.doc;
   if (!d) {
     const nodes = (it.records || []).map((id) => S.corpus.byId.get(id)).filter((x) => x && x.note);
     const tag = it.stale ? '<span class="or-tag stale">stale</span>' : '';
     const meta = `${tag}${esc(it.via || (it.source ? 'file dates' : 'ORACLE’s search'))}${it.source ? ` · ${esc(it.source)}` : ''}`;
-    if (!nodes.length) return `<li class="or-it plain"><div class="or-ib">${esc(it.text)}<span class="or-meta">${meta}</span></div></li>`;
-    return `<li class="or-it"><button class="or-ib" type="button" data-show="${esc(nodes.map((x) => x.note).join('\n'))}">${esc(it.text)}<span class="or-meta">${meta} · show in graph</span></button></li>`;
+    if (!nodes.length) return `<li class="or-it plain"><div class="or-ib"><span class="or-tx">${esc(it.text)}</span><span class="or-meta">${meta}</span></div></li>`;
+    return `<li class="or-it"><button class="or-ib" type="button" data-show="${esc(nodes.map((x) => x.note).join('\n'))}"><span class="or-tx">${esc(it.text)}</span><span class="or-meta">${meta} · show in graph</span></button></li>`;
   }
   const tags = (d.date && d.date === S.answer.today ? '<span class="or-tag today">today</span>' : '');
   const via = it.via && /^linked to /.test(it.via) ? ` · ${esc(it.via)}` : '';
@@ -360,10 +408,10 @@ function itemHTML(it, gi, k) {
   const meta = `${tags}${esc(OC.labelOf(d))} · ${d.date ? esc(OC.fmtDay(d.date)) : 'undated'}${sim.length ? ` · +${sim.length} similar` : ''}${via} · ${esc(d.src)}`;
   const href = OC.hrefOf(d);
   const acts = [];
-  if (d.note) acts.push(`<button type="button" data-node="${esc(d.note)}">${ic('focus')}Show in graph</button>`);
-  if (href) acts.push(`<a href="${esc(href)}">${ic('open')}${d.note ? 'Open note' : d.kind === 'decision' ? 'Open Decide cards' : 'Open'}</a>`);
+  if (d.note) acts.push(`<button type="button" data-node="${esc(d.note)}"><span class="or-cv">${ic('focus')}<span>Show in graph</span></span></button>`);
+  if (href) acts.push(`<a href="${esc(href)}"><span class="or-cv">${ic('open')}<span>${d.note ? 'Open note' : d.kind === 'decision' ? 'Open Decide cards' : 'Open'}</span></span></a>`);
   const refs = (d.refs || []).length ? `<p>Cites: ${d.refs.map((r) => `<code>${esc(r)}</code>`).join(', ')}</p>` : '';
-  return `<li class="or-it" data-g="${gi}" data-k="${k}"><button class="or-ib" type="button" aria-expanded="false">${esc(it.text)}<span class="or-meta">${meta}</span></button>
+  return `<li class="or-it" data-g="${gi}" data-k="${k}"><button class="or-ib" type="button" aria-expanded="false"><span class="or-tx">${esc(it.text)}</span><span class="or-meta">${meta}</span></button>
     <div class="or-det"><p>${esc(d.text || d.title)}</p>${d.status ? `<p>Status: ${esc(d.status)}</p>` : ''}${refs}${sim.length ? `<p>Similar records in the same file:</p><ul class="or-sim">${sim.map((x) => `<li>${x.date ? `${esc(OC.fmtDay(x.date))} · ` : ''}${esc(x.text)}</li>`).join('')}</ul>` : ''}<div class="or-acts">${acts.join('')}</div></div></li>`;
 }
 function render(a) {
@@ -384,8 +432,8 @@ function render(a) {
   }).join('');
   const notes = (a.nodeIdx || []).map((i) => S.corpus.notes[i]).filter(Boolean);
   el.rel.innerHTML = notes.length ? `<h3>Related Nodes (${notes.length})</h3><div class="or-nodes">
-      <button class="or-node" type="button" data-node="" aria-pressed="true"><span>All ${notes.length}</span></button>
-      ${notes.map((n) => `<button class="or-node" type="button" data-node="${esc(n.id)}" aria-pressed="false" title="${esc(n.groupLabel)}"><span>${esc(n.title.length > 30 ? n.title.slice(0, 29) + '…' : n.title)}</span></button>`).join('')}</div>`
+      <button class="or-node" type="button" data-node="" aria-pressed="true"><span class="or-cv"><span>All ${notes.length}</span></span></button>
+      ${notes.map((n) => `<button class="or-node" type="button" data-node="${esc(n.id)}" aria-pressed="false" title="${esc(n.groupLabel)}"><span class="or-cv"><span>${esc(n.title.length > 30 ? n.title.slice(0, 29) + '…' : n.title)}</span></span></button>`).join('')}</div>`
     : '<h3>Related Nodes (0)</h3><p class="dp-muted" style="margin:0;font-size:12.5px">No vault note is part of this answer.</p>';
   el.srcN.textContent = `Sources (${a.sources.length})`;
   renderSide();
@@ -467,6 +515,11 @@ document.querySelector('.or-chips').addEventListener('click', (e) => {
   renderSide();
 });
 el.fit.addEventListener('click', () => el.focus.click());
+// the chip row scrolls sideways on a narrow phone: a soft fade on the right edge while more chips are out of view
+const chipRow = document.querySelector('.or-chips');
+const chipFade = () => chipRow.classList.toggle('more', chipRow.scrollLeft + chipRow.clientWidth < chipRow.scrollWidth - 2);
+chipRow.addEventListener('scroll', chipFade, { passive: true });
+new ResizeObserver(chipFade).observe(chipRow);
 el.groups.addEventListener('click', (e) => {
   const more = e.target.closest('[data-more]');
   if (more) { const g = more.dataset.more; el.groups.querySelector(`[data-rest="${g}"]`).hidden = false; more.parentElement.remove(); return; }
@@ -594,7 +647,7 @@ function setSpeaking(on) {
   S.speaking = on;
   el.speak.setAttribute('aria-pressed', String(on));
   el.speak.setAttribute('aria-label', on ? 'Stop reading' : 'Read the answer aloud');
-  el.speak.innerHTML = ic(on ? 'stop' : 'speak');
+  el.speak.firstElementChild.innerHTML = ic(on ? 'stop' : 'speak');
   el.vstate.textContent = on ? 'Speaking' : '';
   el.vstate.classList.toggle('on', on && !S.listening);
   if (!on) stopWave();
@@ -671,7 +724,7 @@ window.ORACLE = {
   answer: () => S.answer && { q: S.answer.q, intent: S.answer.intent, label: S.answer.label, records: S.answer.records, counts: S.answer.counts,
     groups: Object.fromEntries(OC.GROUPS.map((g) => [g.key, S.answer.groups[g.key].map((x) => ({ text: x.text, id: x.doc ? x.doc.id : null, src: x.doc ? x.doc.src : null, records: x.records }))])),
     nodes: S.answer.nodes.slice(), noteIds: S.answer.noteIds.slice(), edges: S.answer.edges.slice(), sources: S.answer.sources.slice(), trace: S.answer.trace.slice(), speech: S.answer.speech, ms: S.answer.ms },
-  graph: () => ({ mode: S.mode, kgReady: S.kgReady, notes: G.notes.length, links: G.e.length / 2, focus: G.focusIdx.map((i) => G.notes[i].nid), labels: G.labels.map((i) => G.notes[i].nid), sel: G.sel >= 0 ? G.notes[G.sel].nid : null }),
+  graph: () => ({ mode: S.mode, kgReady: S.kgReady, offMap: (S.offMap || []).length, legend: el.legend.textContent, notes: G.notes.length, links: G.e.length / 2, focus: G.focusIdx.map((i) => G.notes[i].nid), labels: G.labels.map((i) => G.notes[i].nid), sel: G.sel >= 0 ? G.notes[G.sel].nid : null }),
   corpus: () => S.corpus && { N: S.corpus.N, full: S.corpus.full, extras: S.corpus.extras, asof: S.corpus.asof },
   extrasLoaded: () => !!S.extras,
   assignment: () => (el.sheet.classList.contains('open') ? current() : null),
