@@ -15,10 +15,43 @@
   }
   function mffuBal(a) { return a.stage === 'funded' ? H.usd(a.profit) : a.balance ? H.usd(a.balance.v) : '-'; }
 
+
+  // payout thermometer (owner 2026-12-13 picked "Payouts 1, Thermometer" from the previews): a funded Builder's sim profit as a
+  // glowing tube, the first-payout line (MFFU's minimum) and the max-request line drawn on it. Numbers: hqcore FIRST_PAYOUT /
+  // MAX_PAYOUT + the PC post's profit; nothing here is cash until MFFU pays.
+  function thermo(col, a) {
+    const first = H.FIRST_PAYOUT[a.plan], mx = H.MAX_PAYOUT[a.plan];
+    if (a.stage !== 'funded' || !first || !mx) return null;
+    const p = a.profit, s = card(col, 'thermo-' + a.slug); s.classList.add('thermo-card');
+    U.head(s, 'Payout thermometer', U.badge('sim', a.name));
+    const known = p != null && isFinite(p);
+    const top = el('div', 'th-top');
+    const ready = known && p >= mx.at ? 'max' : known && p >= first.at ? 'first' : null;
+    top.appendChild(el('div', 'th-k', ready ? 'Ready to ask' : 'To the first payout'));
+    top.appendChild(el('div', 'th-big tnum', !known ? '-' : ready === 'max' ? H.usd(mx.ask) : ready === 'first' ? H.usd(first.ask) : H.usd(first.at - p)));
+    top.appendChild(el('div', 'th-sub', !known ? 'profit not in the PC post yet' : 'profit now ' + H.usd(p) + ' · ' + (ready ? 'ask MFFU (80% comes to you)' : 'need ' + H.usd(first.at))));
+    s.appendChild(top);
+    const row = el('div', 'th-row'); const tube = el('div', 'th-tube'); tube.setAttribute('role', 'img');
+    const frac = known ? Math.max(0, Math.min(1, p / mx.at)) : 0;
+    tube.setAttribute('aria-label', known ? H.usd(p) + ' of ' + H.usd(mx.at) : 'profit unknown');
+    const fill = el('i', 'th-fill'); fill.style.height = Math.round(frac * 1000) / 10 + '%'; tube.appendChild(fill); row.appendChild(tube);
+    const marks = el('div', 'th-marks');
+    const mark = (at, cls, t1, t2) => { const m = el('div', 'th-mark ' + cls); m.style.top = Math.round((1 - at / mx.at) * 1000) / 10 + '%';
+      m.appendChild(el('b', '', t1)); m.appendChild(el('span', '', t2)); marks.appendChild(m); };
+    mark(mx.at, 'mx', H.usd(mx.at) + ' · ask ' + H.usd(mx.ask), 'the most one request can be');
+    mark(first.at, 'fst', H.usd(first.at) + ' · ask ' + H.usd(first.ask), 'the first, at MFFU\'s minimum');
+    if (known) { const h = el('div', 'th-here'); h.style.bottom = Math.round(frac * 1000) / 10 + '%'; h.appendChild(el('span', 'dot', '●'));
+      h.appendChild(el('span', '', ' you are here · ' + H.usd(p))); marks.appendChild(h); }
+    row.appendChild(marks); s.appendChild(row);
+    s.appendChild(el('p', 'note', 'Sim profit, not cash: MFFU shows a funded account from $0. ' + H.usd(first.ask) + ' at ' + H.usd(first.at) + ', then up to ' + H.usd(mx.ask) + ' at ' + H.usd(mx.at) + '; you keep 80%.'));
+    return s;
+  }
+
   // ---------------------------------------------------------------------------------------------- fleet
   function fleet(ctx) {
     const A = U.clear($('colA')), B = U.clear($('colB')), F = H.fleetMffu(ctx);
     $('mName').textContent = 'MFFU center'; $('mSub').textContent = F.n + ' account' + (F.n === 1 ? '' : 's') + ' · ' + F.evals + ' eval' + (F.evals === 1 ? '' : 's') + ' · ' + F.funded + ' sim funded';
+    for (const a of ctx.accounts) thermo(A, a);
     const s1 = card(A); U.head(s1, 'Fleet', U.badge('sim', 'sim / eval'));
     if (!F.n) { s1.appendChild(el('p', 'empty2', ctx.feed.state === 'none' ? 'No PC report reached this phone, so no account numbers. The rules and fees below still hold.' : 'The PC post lists no account.')); }
     const t = el('div', 'tiles');
@@ -112,6 +145,7 @@
     const a = v.account, R = a.rules;
     $('mName').textContent = a.name; $('mSub').textContent = R.label + ' · ' + stageWord(a) + (a.bot === 'lit' ? ' · Zlarior (LIT)' : a.bot === 'atlas' ? ' · ATLAS' : ' · LIT + ATLAS lanes');
 
+    thermo(A, a);
     const s1 = card(A); U.head(s1, 'Progress', U.badge('sim', a.stage === 'funded' ? 'sim funded' : 'eval'));
     const big = el('div', 'tiles');
     U.tile(big, a.stage === 'funded' ? 'MFFU balance' : 'Balance', mffuBal(a), a.stage === 'funded' && a.profit != null ? H.tone(a.profit) : '', a.balance ? (a.stage === 'funded' ? 'counts from $0 · ' : '') + a.balance.src : 'not in the PC post');

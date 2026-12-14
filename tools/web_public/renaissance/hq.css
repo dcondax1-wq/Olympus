@@ -116,3 +116,20 @@ details.more > summary::-webkit-details-marker { display: none; }
 }
 @media (max-width: 360px) { .tile b { font-size: 16px; } .hq .hero-t h1 { font-size: 25px; } }
 @media (prefers-reduced-motion: reduce) { .hq .core3d i { animation: none; } .why { transform: none; } }
+
+/* payout thermometer (owner 2026-12-13 pick, previews "Payouts 1") */
+.thermo-card .th-top { margin: 4px 0 14px; }
+.thermo-card .th-k { font-size: 13px; color: #a79fba; letter-spacing: .02em; }
+.thermo-card .th-big { font-size: clamp(48px, 13vw, 72px); font-weight: 300; line-height: 1.02; color: #f1c14b; text-shadow: 0 0 24px rgba(241, 193, 75, .45); letter-spacing: -.02em; }
+.thermo-card .th-sub { font-size: 15px; color: #d6cfe5; margin-top: 4px; }
+.thermo-card .th-row { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; height: 300px; margin: 6px 0 10px; }
+.thermo-card .th-tube { position: relative; border-radius: 22px; background: #16131e; border: 1px solid #4d2e76; box-shadow: 0 0 30px rgba(157, 89, 238, .35), inset 0 0 12px #000; overflow: hidden; }
+.thermo-card .th-fill { position: absolute; left: 5px; right: 5px; bottom: 5px; max-height: calc(100% - 10px); border-radius: 16px; background: linear-gradient(0deg, #9d59ee, #f1c14b); box-shadow: 0 0 18px #f1c14b; }
+.thermo-card .th-marks { position: relative; }
+.thermo-card .th-mark { position: absolute; left: 0; right: 0; border-top: 1px dashed; padding-top: 4px; }
+.thermo-card .th-mark b { display: block; font-size: 16px; font-weight: 600; }
+.thermo-card .th-mark span { display: block; font-size: 12.5px; color: #a79fba; }
+.thermo-card .th-mark.mx { border-color: #f1c14b; } .thermo-card .th-mark.mx b { color: #f1c14b; }
+.thermo-card .th-mark.fst { border-color: #77db89; } .thermo-card .th-mark.fst b { color: #77db89; }
+.thermo-card .th-here { position: absolute; left: 0; font-size: 14px; color: #f2eefa; transform: translateY(50%); white-space: nowrap; }
+.thermo-card .th-here .dot { color: #f1c14b; text-shadow: 0 0 10px #f1c14b; }
