@@ -370,14 +370,15 @@ def pull_part(tmp):
         with open(os.path.join(dd, "NQ_rolls.json"), "w", encoding="utf-8") as fh:
             _json.dump(doc, fh)
         rng = __import__("numpy").random.default_rng(7)
-        for day, a, z in send_days:
+        for day, a, z, *off in send_days:
+            off = off[0] if off else D               # the bars' offset from the truth (0 = still the old contract's prices)
             os.makedirs(os.path.join(od, day, "bars"))
             files = {}
             for tf, sdf in (("5m", src5), ("1m", src1)):
                 b = sdf[(sdf["time"] >= a) & (sdf["time"] < z)].copy()
                 k = rng.normal(0, noise, len(b)) if noise else 0.0
                 for c in ("open", "high", "low", "close"):
-                    b[c] = b[c] + D + k
+                    b[c] = b[c] + off + k
                 with open(os.path.join(od, day, "bars", f"NQ_{tf}.csv.gz"), "wb") as fh:
                     fh.write(pcbars.encode(b))
                 files[f"bars/NQ_{tf}.csv.gz"] = {"rows": int(len(b))}
@@ -421,6 +422,27 @@ def pull_part(tmp):
     lines = DP.import_bars(od, dd)
     doc = _json.load(open(os.path.join(dd, "NQ_rolls.json"), encoding="utf-8"))
     check("E. noisy offset (not one contract shift): not recorded", doc["anchor"] == "NQZ26" and any("NOT recorded" in x for x in lines), lines)
+
+    # cloud 2026-12-14: NinjaTrader's merged March chart still shows the old contract's own bars before its rollover date
+    # (offset 0): the days import as the anchor, no roll is recorded on a 0 offset, the anchor stays
+    old_px = [("2026-11-18", wed0, thu0, 0.0), ("2026-11-19", thu0, thu1, 0.0)]
+    dd, od = setup("oldprices", old_px)
+    lines = DP.import_bars(od, dd)
+    doc = _json.load(open(os.path.join(dd, "NQ_rolls.json"), encoding="utf-8"))
+    f5 = pd.read_csv(os.path.join(dd, "NQ_5m.csv"))
+    tr5 = src5[(src5["time"] >= lo) & (src5["time"] < thu1)].set_index("time")["close"]
+    got = f5.set_index("time")["close"].reindex(tr5.index)
+    check("E. chart says 03-27 but the bars are still Z26 prices (Wed equals data/ to the tick): Thursday imported as NQZ26, "
+          "the file = truth bar for bar, no roll recorded, the line says why",
+          doc["anchor"] == "NQZ26" and len(doc.get("rolls") or []) == len(_json.load(open(os.path.join(ROOT, "data", "NQ_rolls.json")))["rolls"])
+          and got.notna().all() and float((got - tr5).abs().max()) <= 0.25
+          and any("still NQZ26 prices" in x for x in lines) and not any("NOT recorded" in x for x in lines), lines)
+    dd, od = setup("oldthenjump", [("2026-11-18", wed0, thu0, 0.0), ("2026-11-19", thu0, thu1, D)])
+    lines = DP.import_bars(od, dd)
+    doc = _json.load(open(os.path.join(dd, "NQ_rolls.json"), encoding="utf-8"))
+    n5 = pd.read_csv(os.path.join(dd, "NQ_5m.csv"))
+    check("E. old prices on Wed, then a roll-sized jump on Thu: Thursday waits for the roll (nothing shifted on a guess)",
+          doc["anchor"] == "NQZ26" and int(n5["time"].max()) < thu0 and any("jump" in x and "wait for the roll" in x for x in lines), lines)
 
     dd, od = setup("dry", both)
     b5 = open(os.path.join(dd, "NQ_5m.csv")).read()

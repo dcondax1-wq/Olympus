@@ -159,6 +159,66 @@ def _has_rows(files: dict, day_dir: str, path: str) -> bool:
         return False
 
 
+ROLL_JUMP_PCT = 0.005    # a bar-to-bar jump this big (0.5% of the price: ~135 NQ pts, ~37 ES pts) = the chart reached its rollover
+
+
+def same_basis_days(sym: str, out_dir: str = OUT, data_dir: str = DATA, days: list | None = None) -> tuple:
+    """(days, note) (cloud 2026-12-14): pulled days whose manifest names the contract AFTER data/<sym>_rolls.json's anchor but
+    whose bars are still the anchor's prices. NinjaTrader's merged chart (MNQ 03-27, rollover offset 0) shows the old contract's
+    own bars until ITS rollover date: the Dec 3 overlap equalled data/NQ_5m.csv to the tick while the PC's live MNQ 03-27 price
+    sat ~270 pts higher. Proof needed: >= 20 bars shared with data/<sym>_5m.csv, >= 90% of them equal to the tick, and no
+    bar-to-bar jump of a roll's size (ROLL_JUMP_PCT) after them. Those days import as the anchor; the day of the first such
+    jump and every day after wait for the roll (never shifted on a guess). ([], None) when nothing qualifies."""
+    import numpy as np
+    import pandas as pd
+    from engine import pcbars
+    anchor = anchor_code(sym, data_dir)
+    nxt = _next_code(anchor) if anchor else None
+    p5 = os.path.join(data_dir, f"{sym}_5m.csv")
+    if not nxt or not os.path.exists(p5):
+        return [], None
+    got = []
+    for day in sorted(days if days is not None else complete_days(out_dir)):
+        d = os.path.join(out_dir, day)
+        try:
+            man = json.load(open(os.path.join(d, "manifest.json"), encoding="utf-8"))
+        except Exception:
+            continue
+        files = man.get("files") or {}
+        root = next((r for r in PREFER[sym] if _has_rows(files, d, f"bars/{r}_5m.csv.gz")), None)
+        if root is None or _contract_code((man.get("chart") or {}).get(root)) != nxt:
+            continue
+        with open(os.path.join(d, "bars", f"{root}_5m.csv.gz"), "rb") as fh:
+            got.append((day, pcbars.decode(fh.read())))
+    if not got:
+        return [], None
+    new5 = pcbars.tidy(pd.concat([f for _d, f in got]))
+    old5 = pd.read_csv(p5)
+    m = old5[["time", "close"]].drop_duplicates("time", keep="last").merge(new5[["time", "close"]], on="time", suffixes=("_o", "_n"))
+    if len(m) < 20:
+        return [], None
+    diff = (m["close_n"] - m["close_o"]).to_numpy(dtype=float)
+    if float(np.mean(np.abs(diff) <= 0.25)) < 0.9:
+        return [], None
+    x = new5.sort_values("time").reset_index(drop=True)
+    jump = (x["open"] - x["close"].shift(1)).abs()
+    big = x[jump >= ROLL_JUMP_PCT * x["close"].shift(1)]
+    stop_day = trading_day_str(int(big["time"].iloc[0])) if len(big) else None
+    ok = [d for d, _f in got if stop_day is None or d < stop_day]
+    if not ok:
+        return [], None
+    full_a, full_n = f"{sym}{anchor}", f"{sym}{nxt}"
+    note = (f"{sym}: chart says {full_n} but its bars {ok[0]} .. {ok[-1]} are still {full_a} prices (NinjaTrader shows the old "
+            f"contract until its rollover date: {len(m)} bars shared with data/, equal to the tick): imported as {full_a}")
+    if stop_day:
+        j = big.iloc[0]
+        note += (f"; a {float(j['open'] - x['close'].shift(1)[big.index[0]]):+.2f} pt jump at {_et_str(int(j['time']))}: from "
+                 f"{stop_day} on the days wait for the roll {full_a} -> {full_n}")
+    else:
+        note += f"; the roll {full_a} -> {full_n} is recorded once the switch shows in the PC's bars or a TradingView export"
+    return ok, note
+
+
 def gather(out_dir: str, sym: str, days: list | None = None, data_dir: str = DATA) -> tuple:
     """({tf: frame of the preferred root}, [notes]) over every pulled day."""
     import pandas as pd
@@ -166,6 +226,12 @@ def gather(out_dir: str, sym: str, days: list | None = None, data_dir: str = DAT
     frames = {"1m": [], "5m": []}
     notes = []
     anchor = anchor_code(sym, data_dir)
+    try:
+        same, note = same_basis_days(sym, out_dir, data_dir, days)
+    except Exception as e:  # noqa: BLE001
+        same, note = [], f"{sym}: old-price check of the new-contract days failed ({e.__class__.__name__}: {e}); they wait"
+    if note:
+        notes.append(note)
     for day in sorted(days if days is not None else complete_days(out_dir)):
         d = os.path.join(out_dir, day)
         try:
@@ -182,6 +248,8 @@ def gather(out_dir: str, sym: str, days: list | None = None, data_dir: str = DAT
                 notes.append(f"{sym} {day}: {root} {tf} chart contract unknown (no 'chart' in its manifest): nothing imported "
                              f"for this day (fails closed at the roll); the PC's next pack carries it")
                 continue
+            if anchor and code and code != anchor and day in same and code == _next_code(anchor):
+                code = anchor                           # still the anchor's own prices (same_basis_days)
             if anchor and code and code != anchor:
                 notes.append(f"{sym} {day}: chart on {man['chart'][root]} but data/{sym}_rolls.json is anchored to {anchor}: "
                              f"record the roll first (docs/ROLL_DEC_2026.md; with a measured gap: python data/import_futures.py roll {sym} <gap>), "
@@ -225,7 +293,13 @@ def roll_from_pc(sym: str, out_dir: str = OUT, data_dir: str = DATA, days: list 
         return [], None
     frames = {"1m": [], "5m": []}
     roll_days = []
+    try:
+        same = set(same_basis_days(sym, out_dir, data_dir, days)[0])   # still old prices: imported by gather, never a roll
+    except Exception:  # noqa: BLE001
+        same = set()
     for day in sorted(days if days is not None else complete_days(out_dir)):
+        if day in same:
+            continue
         d = os.path.join(out_dir, day)
         try:
             man = json.load(open(os.path.join(d, "manifest.json"), encoding="utf-8"))
