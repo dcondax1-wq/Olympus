@@ -178,6 +178,15 @@ def open_page(p, origin, q=""):
     p.wait_for_timeout(500)
 
 
+DENSITY = """() => { const r = (s) => document.querySelector(s).getBoundingClientRect(), chips = [...document.querySelectorAll('#kgChips .ku-chip')].filter((c) => c.offsetParent);
+  const cb = r('#kgChips'), ins = r('#kgInsp'), acts = r('.ku-acts'), cards = [...document.querySelectorAll('.ku-cards > .ku-card')].map((c) => c.getBoundingClientRect());
+  return { head: Math.round(r('.ku-head').height), tools: Math.round(r('.ku-tools').height), chips: chips.map((c) => c.id),
+    chipsFit: chips.length === 3 && chips.every((c) => c.getBoundingClientRect().right <= cb.right + 0.5) && r('#kgFullBtn').left >= cb.right - 1,
+    fade: document.querySelector('#kgChips').classList.contains('more'), sheetBot: Math.round(ins.bottom), playTop: Math.round(r('#kgPlay').top),
+    sideBySide: cards.length === 2 && Math.abs(cards[0].top - cards[1].top) < 1 && cards[1].left > cards[0].right,
+    ciSeen: [...document.querySelectorAll('.ku-ci')].filter((c) => { const b = c.getBoundingClientRect(), m = (b.top + b.bottom) / 2; return m > ins.top && m < acts.top - 8; }).length,
+    actsIn: acts.top >= ins.top && acts.bottom <= ins.bottom + 0.5 && acts.height <= 52, actsTop: Math.round(acts.top), sumTop: Math.round(cards[0] ? cards[0].top : 9999),
+    mapH: Math.round(ins.top - r('#kgStage').top) }; }"""
 LAP = """() => { const b = KGRAPH.labelBoxes(); let n = 0;
   for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) {
     const p = b[i], q = b[j]; if (p[1] < q[3] + 2 && q[1] < p[3] + 2 && p[2] < q[4] + 2 && q[2] < p[4] + 2) n++; }
@@ -243,6 +252,11 @@ def phone_checks(br, origin, d):
           ("Date:" in body) == bool(n[atlas][7]) and f"{n[atlas][3]:,} linked notes" in body and "ZEUS Brain/" in body, body[:300])
     bad = AK.taps(p)
     check("b. phone: taps >= 44 px with the inspector open", not bad, bad)
+    dn = p.evaluate(DENSITY)
+    check("b. 393 px density (reference 08): header <= 46 px, tools <= 92 px, the 3 filter chips + full screen on one row (none hidden), "
+          "the sheet above the playback bar, Summary and Connected Intelligence side by side, 3+ of its rows and the action row in the first view",
+          dn["head"] <= 46 and dn["tools"] <= 92 and dn["chipsFit"] and not dn["fade"] and dn["sheetBot"] <= dn["playTop"] + 1 and dn["sideBySide"]
+          and dn["ciSeen"] >= 3 and dn["actsIn"] and dn["sumTop"] < dn["actsTop"] - 60 and dn["mapH"] >= 180, dn)
     p.click("#kgGrab")
     p.wait_for_timeout(400)
     check("b. phone: the handle pulls the sheet up", p.evaluate("document.querySelector('#kgInsp').classList.contains('full')"))
@@ -329,7 +343,7 @@ def phone_checks(br, origin, d):
           st["kinds"] == len(kinds) and s0 == [len(n), 0] and 0 < s1[1] < s2[1] == len(d["e"]) // 2 and not bad, [st["kinds"], len(kinds), s0, s1, s2, bad])
     p.click("#kgPopX")
     # clusters
-    p.click("#kgClusterBtn")
+    p.click("#kgClusterIc")                                               # on a phone: the map's right rail (the chip from 900 px)
     wait_still(p)
     st = p.evaluate("KGRAPH.state()")
     check(f"b. phone: clusters: {len(d['c'])} closed clusters", st["clusterMode"] and st["collapsed"] == len(d["c"]) and p.evaluate("KGRAPH.counts().clusters") == len(d["c"]), st)
@@ -343,12 +357,12 @@ def phone_checks(br, origin, d):
             break
     wait_still(p)
     check("b. phone: a tap on a cluster opens it", ck is not None and p.evaluate("KGRAPH.state().collapsed") == len(d["c"]) - 1, [ck, p.evaluate("KGRAPH.state().collapsed")])
-    p.click("#kgClusterBtn")
+    p.click("#kgClusterIc")
     wait_still(p, 400)
     # saved views
     p.evaluate("KGRAPH.select('strategies/atlas')")
     wait_still(p, 700)
-    p.click("#kgViewsBtn")
+    p.click("#kgViewsIc")
     p.wait_for_selector("#kgPop:not([hidden])")
     p.click("#kgPop button:has-text('Save this view')")
     p.wait_for_timeout(300)
@@ -357,7 +371,7 @@ def phone_checks(br, origin, d):
     p.click("#kgPopX")
     p.click("[aria-label='Close the inspector']")
     wait_still(p, 500)
-    p.click("#kgViewsBtn")
+    p.click("#kgViewsIc")
     p.wait_for_selector("#kgPop .ku-view")
     p.click("#kgPop .ku-view .ku-row")
     wait_still(p)
@@ -484,6 +498,9 @@ def width_checks(br, origin, d):
         bad = AK.taps(p) if w < 1000 else []
         check(f"b. {w} px: no sideways scroll, the tools above the graph, the playback above the tab bar, names apart ({nb}), taps >= 44",
               AK.no_sideways(p) and lay["chips"] and lay["play"] and over == 0 and nb >= 20 and not bad, [lay, nb, over, bad])
+        if w < 1000:
+            ch = p.evaluate("(() => { const c = document.querySelector('#kgChips'); return [c.scrollWidth > c.clientWidth + 1, c.classList.contains('more')]; })()")
+            check(f"b. {w} px: the filter chips either fit or scroll with a fade at the edge (never clipped silently)", ch[0] == ch[1], ch)
         p.evaluate("KGRAPH.select('strategies/atlas')")
         wait_still(p, 900)
         if w > 1000:
