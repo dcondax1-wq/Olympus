@@ -675,6 +675,12 @@ def autopilot(now: dt.datetime | None = None, study=None, nd: str | None = None)
             of_eg = of_edge_night.pc_nightly(_base(), budget_s=max(0.0, min(of_edge_night.KICK_S, left_now - 900)))
         except Exception as e:  # noqa: BLE001
             of_eg = {"error": e.__class__.__name__}
+        try:                                           # night-ofhunt 2026-12-14: 6 practitioner order-flow / footprint rules + price twins
+            from . import of_hunt_night                # (engine/of_hunt.py, research/ofhunt-2026-12-14/DESIGN.md: summaries + footprint
+            left_now = seconds_left(et if now is not None else dt.datetime.now(ET))   # only, paper, bounded, own cache; LE_OFHUNT=0 = off)
+            of_ht = of_hunt_night.pc_nightly(_base(), budget_s=max(0.0, min(of_hunt_night.KICK_S, left_now - 900)))
+        except Exception as e:  # noqa: BLE001
+            of_ht = {"error": e.__class__.__name__}
         want = None
         if len(days) >= STUDY_DAYS and not runs:
             want = "first look"
@@ -683,7 +689,7 @@ def autopilot(now: dt.datetime | None = None, study=None, nd: str | None = None)
             want = "final look (backfill done)"
         out = {"ran": False, "ingest": {k: ing.get(k) for k in ("ok", "files", "rows")}, "nq_days": len(days),
                "backfill": st.get("backfill"), "oldest": st.get("oldest"), "of_summaries": of_sum, "of_battery": of_bat, "of_journal": of_jr, "of_conflog": of_cl, "of_learn": of_ln, "of_drivestack": of_ds,
-               "of_cands": of_cs, "of_cont": of_ct, "of_edge": of_eg}
+               "of_cands": of_cs, "of_cont": of_ct, "of_edge": of_eg, "of_hunt": of_ht}
         if not want:
             out["why"] = "waiting: %d of %d NQ tick days" % (len(days), STUDY_DAYS) if len(days) < STUDY_DAYS else "already ran"
             return out

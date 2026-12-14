@@ -1,0 +1,1584 @@
+{
+ "label": "IN-SAMPLE SMOKE ONLY (every cloud order-flow day is in-sample forever; the verdict is the PC's full year)",
+ "rules": "engine/of_hunt.py (pre-registered research/ofhunt-2026-12-14/DESIGN.md, commit ff16cffa7)",
+ "smoke": {
+  "sessions": 50,
+  "first": "2026-09-28",
+  "last": "2026-12-10",
+  "half_split": "2026-11-02",
+  "thin": [
+   "2026-12-11"
+  ],
+  "AB": {
+   "cand": {
+    "n": 7,
+    "tpw": 0.7,
+    "pf": 0.49,
+    "net": -215,
+    "per_month": -93,
+    "max_dd": -420,
+    "mean_R": -0.19,
+    "win": 0.286
+   },
+   "twin": {
+    "n": 34,
+    "tpw": 3.4,
+    "pf": 1.01,
+    "net": 15,
+    "per_month": 7,
+    "max_dd": -544,
+    "mean_R": 0.1,
+    "win": 0.382
+   },
+   "flow_against": {
+    "n": 27,
+    "tpw": 2.7,
+    "pf": 1.01,
+    "net": 7,
+    "per_month": 3,
+    "max_dd": -425,
+    "mean_R": 0.064,
+    "win": 0.37
+   },
+   "halves": {
+    "A": {
+     "n": 4,
+     "tpw": 0.8,
+     "pf": 0.0,
+     "net": -315,
+     "per_month": -273,
+     "max_dd": -315,
+     "mean_R": -1.044,
+     "win": 0.0
+    },
+    "B": {
+     "n": 3,
+     "tpw": 0.6,
+     "pf": 1.95,
+     "net": 99,
+     "per_month": 86,
+     "max_dd": -105,
+     "mean_R": 0.95,
+     "win": 0.667
+    }
+   },
+   "twin_halves": {
+    "A": {
+     "n": 20,
+     "tpw": 4.0,
+     "pf": 1.49,
+     "net": 389,
+     "per_month": 337,
+     "max_dd": -368,
+     "mean_R": 0.449,
+     "win": 0.5
+    },
+    "B": {
+     "n": 14,
+     "tpw": 2.8,
+     "pf": 0.55,
+     "net": -374,
+     "per_month": -324,
+     "max_dd": -544,
+     "mean_R": -0.4,
+     "win": 0.214
+    }
+   },
+   "pool_n": 109,
+   "pool_mean_R": 0.042,
+   "pool_flow_n": 8,
+   "pool_flow_mean_R": 0.076,
+   "placebo_p": 0.559,
+   "trades": [
+    {
+     "c": "AB",
+     "date": "2026-10-02",
+     "dir": -1,
+     "entry": 31209.75,
+     "stop": 31259.75,
+     "risk_pts": 50.0,
+     "exit": "stop",
+     "usd": -102.9,
+     "R": -1.029
+    },
+    {
+     "c": "AB",
+     "date": "2026-10-05",
+     "dir": -1,
+     "entry": 31299.75,
+     "stop": 31319.0,
+     "risk_pts": 19.25,
+     "exit": "stop",
+     "usd": -41.4,
+     "R": -1.075
+    },
+    {
+     "c": "AB",
+     "date": "2026-10-21",
+     "dir": -1,
+     "entry": 29933.75,
+     "stop": 29981.75,
+     "risk_pts": 48.0,
+     "exit": "stop",
+     "usd": -98.9,
+     "R": -1.03
+    },
+    {
+     "c": "AB",
+     "date": "2026-10-22",
+     "dir": 1,
+     "entry": 29284.0,
+     "stop": 29249.75,
+     "risk_pts": 34.25,
+     "exit": "stop",
+     "usd": -71.4,
+     "R": -1.042
+    },
+    {
+     "c": "AB",
+     "date": "2026-11-02",
+     "dir": 1,
+     "entry": 28535.75,
+     "stop": 28484.75,
+     "risk_pts": 51.0,
+     "exit": "stop",
+     "usd": -104.9,
+     "R": -1.028
+    },
+    {
+     "c": "AB",
+     "date": "2026-11-11",
+     "dir": -1,
+     "entry": 28679.25,
+     "stop": 28697.25,
+     "risk_pts": 18.0,
+     "exit": "target",
+     "usd": 69.1,
+     "R": 1.919
+    },
+    {
+     "c": "AB",
+     "date": "2026-12-03",
+     "dir": -1,
+     "entry": 27758.5,
+     "stop": 27793.0,
+     "risk_pts": 34.5,
+     "exit": "target",
+     "usd": 135.1,
+     "R": 1.958
+    }
+   ],
+   "eval": {
+    "builder50k": {
+     "starts": 50,
+     "pass_pct": 0.0,
+     "fail_pct": 0.0,
+     "open_pct": 100.0,
+     "median_sessions_to_pass": null
+    },
+    "builder25k": {
+     "starts": 50,
+     "pass_pct": 0.0,
+     "fail_pct": 0.0,
+     "open_pct": 100.0,
+     "median_sessions_to_pass": null
+    },
+    "rapid25k": {
+     "starts": 50,
+     "pass_pct": 0.0,
+     "fail_pct": 0.0,
+     "open_pct": 100.0,
+     "median_sessions_to_pass": null
+    }
+   }
+  },
+  "DE": {
+   "cand": {
+    "n": 9,
+    "tpw": 0.9,
+    "pf": 0.79,
+    "net": -111,
+    "per_month": -48,
+    "max_dd": -411,
+    "mean_R": -0.044,
+    "win": 0.333
+   },
+   "twin": {
+    "n": 40,
+    "tpw": 4.0,
+    "pf": 0.96,
+    "net": -103,
+    "per_month": -45,
+    "max_dd": -900,
+    "mean_R": 0.07,
+    "win": 0.375
+   },
+   "flow_against": {
+    "n": 31,
+    "tpw": 3.1,
+    "pf": 1.02,
+    "net": 47,
+    "per_month": 20,
+    "max_dd": -737,
+    "mean_R": 0.099,
+    "win": 0.387
+   },
+   "halves": {
+    "A": {
+     "n": 6,
+     "tpw": 1.2,
+     "pf": 0.3,
+     "net": -258,
+     "per_month": -224,
+     "max_dd": -302,
+     "mean_R": -0.548,
+     "win": 0.167
+    },
+    "B": {
+     "n": 3,
+     "tpw": 0.6,
+     "pf": 1.96,
+     "net": 147,
+     "per_month": 127,
+     "max_dd": -153,
+     "mean_R": 0.964,
+     "win": 0.667
+    }
+   },
+   "twin_halves": {
+    "A": {
+     "n": 24,
+     "tpw": 4.8,
+     "pf": 0.94,
+     "net": -110,
+     "per_month": -95,
+     "max_dd": -900,
+     "mean_R": 0.08,
+     "win": 0.375
+    },
+    "B": {
+     "n": 16,
+     "tpw": 3.2,
+     "pf": 1.01,
+     "net": 7,
+     "per_month": 6,
+     "max_dd": -866,
+     "mean_R": 0.055,
+     "win": 0.375
+    }
+   },
+   "pool_n": 107,
+   "pool_mean_R": -0.048,
+   "pool_flow_n": 9,
+   "pool_flow_mean_R": -0.044,
+   "placebo_p": 0.5555,
+   "trades": [
+    {
+     "c": "DE",
+     "date": "2026-10-01",
+     "dir": -1,
+     "entry": 30820.25,
+     "stop": 30866.75,
+     "risk_pts": 46.5,
+     "exit": "stop",
+     "usd": -95.9,
+     "R": -1.031
+    },
+    {
+     "c": "DE",
+     "date": "2026-10-07",
+     "dir": -1,
+     "entry": 31375.25,
+     "stop": 31391.0,
+     "risk_pts": 15.75,
+     "exit": "stop",
+     "usd": -34.4,
+     "R": -1.092
+    },
+    {
+     "c": "DE",
+     "date": "2026-10-14",
+     "dir": 1,
+     "entry": 30144.25,
+     "stop": 30103.0,
+     "risk_pts": 41.25,
+     "exit": "stop",
+     "usd": -85.4,
+     "R": -1.035
+    },
+    {
+     "c": "DE",
+     "date": "2026-10-22",
+     "dir": 1,
+     "entry": 29135.75,
+     "stop": 29094.0,
+     "risk_pts": 41.75,
+     "exit": "stop",
+     "usd": -86.4,
+     "R": -1.035
+    },
+    {
+     "c": "DE",
+     "date": "2026-10-27",
+     "dir": -1,
+     "entry": 29846.75,
+     "stop": 29875.75,
+     "risk_pts": 29.0,
+     "exit": "target",
+     "usd": 113.1,
+     "R": 1.95
+    },
+    {
+     "c": "DE",
+     "date": "2026-10-30",
+     "dir": 1,
+     "entry": 28523.75,
+     "stop": 28490.75,
+     "risk_pts": 33.0,
+     "exit": "stop",
+     "usd": -68.9,
+     "R": -1.044
+    },
+    {
+     "c": "DE",
+     "date": "2026-11-16",
+     "dir": 1,
+     "entry": 27310.5,
+     "stop": 27235.25,
+     "risk_pts": 75.25,
+     "exit": "stop",
+     "usd": -153.4,
+     "R": -1.019
+    },
+    {
+     "c": "DE",
+     "date": "2026-11-26",
+     "dir": -1,
+     "entry": 26299.25,
+     "stop": 26322.25,
+     "risk_pts": 23.0,
+     "exit": "target",
+     "usd": 89.1,
+     "R": 1.937
+    },
+    {
+     "c": "DE",
+     "date": "2026-12-04",
+     "dir": 1,
+     "entry": 26933.5,
+     "stop": 26880.0,
+     "risk_pts": 53.5,
+     "exit": "target",
+     "usd": 211.1,
+     "R": 1.973
+    }
+   ],
+   "eval": {
+    "builder50k": {
+     "starts": 50,
+     "pass_pct": 0.0,
+     "fail_pct": 0.0,
+     "open_pct": 100.0,
+     "median_sessions_to_pass": null
+    },
+    "builder25k": {
+     "starts": 50,
+     "pass_pct": 0.0,
+     "fail_pct": 16.0,
+     "open_pct": 84.0,
+     "median_sessions_to_pass": null
+    },
+    "rapid25k": {
+     "starts": 50,
+     "pass_pct": 0.0,
+     "fail_pct": 16.0,
+     "open_pct": 84.0,
+     "median_sessions_to_pass": null
+    }
+   }
+  },
+  "SZ": {
+   "cand": {
+    "n": 9,
+    "tpw": 0.9,
+    "pf": 0.43,
+    "net": -153,
+    "per_month": -66,
+    "max_dd": -199,
+    "mean_R": -0.101,
+    "win": 0.333
+   },
+   "twin": {
+    "n": 19,
+    "tpw": 1.9,
+    "pf": 0.28,
+    "net": -406,
+    "per_month": -176,
+    "max_dd": -412,
+    "mean_R": -0.525,
+    "win": 0.211
+   },
+   "flow_against": {
+    "n": 10,
+    "tpw": 1.0,
+    "pf": 0.13,
+    "net": -253,
+    "per_month": -110,
+    "max_dd": -283,
+    "mean_R": -0.906,
+    "win": 0.1
+   },
+   "halves": {
+    "A": {
+     "n": 5,
+     "tpw": 1.0,
+     "pf": 0.56,
+     "net": -57,
+     "per_month": -50,
+     "max_dd": -132,
+     "mean_R": 0.086,
+     "win": 0.4
+    },
+    "B": {
+     "n": 4,
+     "tpw": 0.8,
+     "pf": 0.31,
+     "net": -95,
+     "per_month": -82,
+     "max_dd": -137,
+     "mean_R": -0.335,
+     "win": 0.25
+    }
+   },
+   "twin_halves": {
+    "A": {
+     "n": 11,
+     "tpw": 2.2,
+     "pf": 0.29,
+     "net": -180,
+     "per_month": -156,
+     "max_dd": -215,
+     "mean_R": -0.634,
+     "win": 0.182
+    },
+    "B": {
+     "n": 8,
+     "tpw": 1.6,
+     "pf": 0.26,
+     "net": -226,
+     "per_month": -196,
+     "max_dd": -268,
+     "mean_R": -0.375,
+     "win": 0.25
+    }
+   },
+   "pool_n": 25,
+   "pool_mean_R": -0.579,
+   "pool_flow_n": 11,
+   "pool_flow_mean_R": -0.018,
+   "placebo_p": 0.047,
+   "trades": [
+    {
+     "c": "SZ",
+     "date": "2026-10-02",
+     "dir": -1,
+     "entry": 31118.25,
+     "stop": 31130.5,
+     "risk_pts": 12.25,
+     "exit": "target",
+     "usd": 46.1,
+     "R": 1.882
+    },
+    {
+     "c": "SZ",
+     "date": "2026-10-05",
+     "dir": -1,
+     "entry": 31203.75,
+     "stop": 31217.0,
+     "risk_pts": 13.25,
+     "exit": "stop",
+     "usd": -29.4,
+     "R": -1.109
+    },
+    {
+     "c": "SZ",
+     "date": "2026-10-13",
+     "dir": -1,
+     "entry": 30752.25,
+     "stop": 30787.5,
+     "risk_pts": 35.25,
+     "exit": "stop",
+     "usd": -73.4,
+     "R": -1.041
+    },
+    {
+     "c": "SZ",
+     "date": "2026-10-21",
+     "dir": 1,
+     "entry": 30016.75,
+     "stop": 30003.75,
+     "risk_pts": 13.0,
+     "exit": "stop",
+     "usd": -28.9,
+     "R": -1.112
+    },
+    {
+     "c": "SZ",
+     "date": "2026-10-27",
+     "dir": -1,
+     "entry": 29790.25,
+     "stop": 29798.0,
+     "risk_pts": 7.75,
+     "exit": "target",
+     "usd": 28.1,
+     "R": 1.813
+    },
+    {
+     "c": "SZ",
+     "date": "2026-11-09",
+     "dir": 1,
+     "entry": 27902.75,
+     "stop": 27891.5,
+     "risk_pts": 11.25,
+     "exit": "target",
+     "usd": 42.1,
+     "R": 1.871
+    },
+    {
+     "c": "SZ",
+     "date": "2026-11-10",
+     "dir": -1,
+     "entry": 27694.5,
+     "stop": 27719.5,
+     "risk_pts": 25.0,
+     "exit": "stop",
+     "usd": -52.9,
+     "R": -1.058
+    },
+    {
+     "c": "SZ",
+     "date": "2026-11-18",
+     "dir": 1,
+     "entry": 27262.5,
+     "stop": 27246.75,
+     "risk_pts": 15.75,
+     "exit": "stop",
+     "usd": -34.4,
+     "R": -1.092
+    },
+    {
+     "c": "SZ",
+     "date": "2026-12-04",
+     "dir": -1,
+     "entry": 27055.5,
+     "stop": 27079.0,
+     "risk_pts": 23.5,
+     "exit": "stop",
+     "usd": -49.9,
+     "R": -1.062
+    }
+   ],
+   "eval": {
+    "builder50k": {
+     "starts": 50,
+     "pass_pct": 0.0,
+     "fail_pct": 0.0,
+     "open_pct": 100.0,
+     "median_sessions_to_pass": null
+    },
+    "builder25k": {
+     "starts": 50,
+     "pass_pct": 0.0,
+     "fail_pct": 0.0,
+     "open_pct": 100.0,
+     "median_sessions_to_pass": null
+    },
+    "rapid25k": {
+     "starts": 50,
+     "pass_pct": 0.0,
+     "fail_pct": 0.0,
+     "open_pct": 100.0,
+     "median_sessions_to_pass": null
+    }
+   }
+  },
+  "VB": {
+   "cand": {
+    "n": 15,
+    "tpw": 1.5,
+    "pf": 0.62,
+    "net": -233,
+    "per_month": -101,
+    "max_dd": -296,
+    "mean_R": -0.216,
+    "win": 0.267
+   },
+   "twin": {
+    "n": 31,
+    "tpw": 3.1,
+    "pf": 0.75,
+    "net": -365,
+    "per_month": -158,
+    "max_dd": -546,
+    "mean_R": -0.159,
+    "win": 0.29
+   },
+   "flow_against": {
+    "n": 16,
+    "tpw": 1.6,
+    "pf": 1.72,
+    "net": 401,
+    "per_month": 174,
+    "max_dd": -212,
+    "mean_R": 0.257,
+    "win": 0.438
+   },
+   "halves": {
+    "A": {
+     "n": 11,
+     "tpw": 2.2,
+     "pf": 0.64,
+     "net": -135,
+     "per_month": -117,
+     "max_dd": -198,
+     "mean_R": -0.188,
+     "win": 0.273
+    },
+    "B": {
+     "n": 4,
+     "tpw": 0.8,
+     "pf": 0.57,
+     "net": -98,
+     "per_month": -85,
+     "max_dd": -136,
+     "mean_R": -0.291,
+     "win": 0.25
+    }
+   },
+   "twin_halves": {
+    "A": {
+     "n": 21,
+     "tpw": 4.2,
+     "pf": 0.65,
+     "net": -325,
+     "per_month": -282,
+     "max_dd": -502,
+     "mean_R": -0.165,
+     "win": 0.286
+    },
+    "B": {
+     "n": 10,
+     "tpw": 2.0,
+     "pf": 0.92,
+     "net": -40,
+     "per_month": -35,
+     "max_dd": -304,
+     "mean_R": -0.148,
+     "win": 0.3
+    }
+   },
+   "pool_n": 96,
+   "pool_mean_R": 0.006,
+   "pool_flow_n": 21,
+   "pool_flow_mean_R": -0.18,
+   "placebo_p": 0.6945,
+   "trades": [
+    {
+     "c": "VB",
+     "date": "2026-09-29",
+     "dir": 1,
+     "entry": 30529.5,
+     "stop": 30513.0,
+     "risk_pts": 16.5,
+     "exit": "target",
+     "usd": 63.1,
+     "R": 1.912
+    },
+    {
+     "c": "VB",
+     "date": "2026-10-02",
+     "dir": 1,
+     "entry": 31073.75,
+     "stop": 31036.75,
+     "risk_pts": 37.0,
+     "exit": "stop",
+     "usd": -76.9,
+     "R": -1.039
+    },
+    {
+     "c": "VB",
+     "date": "2026-10-05",
+     "dir": -1,
+     "entry": 31275.75,
+     "stop": 31288.5,
+     "risk_pts": 12.75,
+     "exit": "stop",
+     "usd": -28.4,
+     "R": -1.114
+    },
+    {
+     "c": "VB",
+     "date": "2026-10-07",
+     "dir": -1,
+     "entry": 31272.25,
+     "stop": 31294.25,
+     "risk_pts": 22.0,
+     "exit": "stop",
+     "usd": -46.9,
+     "R": -1.066
+    },
+    {
+     "c": "VB",
+     "date": "2026-10-09",
+     "dir": -1,
+     "entry": 31114.5,
+     "stop": 31145.5,
+     "risk_pts": 31.0,
+     "exit": "close",
+     "usd": -20.4,
+     "R": -0.329
+    },
+    {
+     "c": "VB",
+     "date": "2026-10-12",
+     "dir": 1,
+     "entry": 30858.0,
+     "stop": 30844.0,
+     "risk_pts": 14.0,
+     "exit": "target",
+     "usd": 53.1,
+     "R": 1.896
+    },
+    {
+     "c": "VB",
+     "date": "2026-10-14",
+     "dir": 1,
+     "entry": 30146.5,
+     "stop": 30133.25,
+     "risk_pts": 13.25,
+     "exit": "stop",
+     "usd": -29.4,
+     "R": -1.109
+    },
+    {
+     "c": "VB",
+     "date": "2026-10-15",
+     "dir": -1,
+     "entry": 30069.75,
+     "stop": 30102.5,
+     "risk_pts": 32.75,
+     "exit": "target",
+     "usd": 128.1,
+     "R": 1.956
+    },
+    {
+     "c": "VB",
+     "date": "2026-10-19",
+     "dir": -1,
+     "entry": 29827.25,
+     "stop": 29862.5,
+     "risk_pts": 35.25,
+     "exit": "stop",
+     "usd": -73.4,
+     "R": -1.041
+    },
+    {
+     "c": "VB",
+     "date": "2026-10-22",
+     "dir": 1,
+     "entry": 29284.0,
+     "stop": 29249.75,
+     "risk_pts": 34.25,
+     "exit": "stop",
+     "usd": -71.4,
+     "R": -1.042
+    },
+    {
+     "c": "VB",
+     "date": "2026-10-30",
+     "dir": 1,
+     "entry": 28602.75,
+     "stop": 28587.75,
+     "risk_pts": 15.0,
+     "exit": "stop",
+     "usd": -32.9,
+     "R": -1.097
+    },
+    {
+     "c": "VB",
+     "date": "2026-11-06",
+     "dir": 1,
+     "entry": 27095.25,
+     "stop": 27050.75,
+     "risk_pts": 44.5,
+     "exit": "stop",
+     "usd": -91.9,
+     "R": -1.033
+    },
+    {
+     "c": "VB",
+     "date": "2026-11-18",
+     "dir": -1,
+     "entry": 27288.75,
+     "stop": 27322.0,
+     "risk_pts": 33.25,
+     "exit": "target",
+     "usd": 130.1,
+     "R": 1.956
+    },
+    {
+     "c": "VB",
+     "date": "2026-11-20",
+     "dir": 1,
+     "entry": 25643.0,
+     "stop": 25610.75,
+     "risk_pts": 32.25,
+     "exit": "stop",
+     "usd": -67.4,
+     "R": -1.045
+    },
+    {
+     "c": "VB",
+     "date": "2026-12-07",
+     "dir": 1,
+     "entry": 26493.75,
+     "stop": 26461.0,
+     "risk_pts": 32.75,
+     "exit": "stop",
+     "usd": -68.4,
+     "R": -1.044
+    }
+   ],
+   "eval": {
+    "builder50k": {
+     "starts": 50,
+     "pass_pct": 0.0,
+     "fail_pct": 0.0,
+     "open_pct": 100.0,
+     "median_sessions_to_pass": null
+    },
+    "builder25k": {
+     "starts": 50,
+     "pass_pct": 0.0,
+     "fail_pct": 12.0,
+     "open_pct": 88.0,
+     "median_sessions_to_pass": null
+    },
+    "rapid25k": {
+     "starts": 50,
+     "pass_pct": 0.0,
+     "fail_pct": 12.0,
+     "open_pct": 88.0,
+     "median_sessions_to_pass": null
+    }
+   }
+  },
+  "PD": {
+   "cand": {
+    "n": 4,
+    "tpw": 0.4,
+    "pf": 0.77,
+    "net": -130,
+    "per_month": -56,
+    "max_dd": -558,
+    "mean_R": -0.165,
+    "win": 0.25
+   },
+   "twin": {
+    "n": 13,
+    "tpw": 1.3,
+    "pf": 0.51,
+    "net": -864,
+    "per_month": -374,
+    "max_dd": -1371,
+    "mean_R": -0.328,
+    "win": 0.231
+   },
+   "flow_against": {
+    "n": 9,
+    "tpw": 0.9,
+    "pf": 0.4,
+    "net": -734,
+    "per_month": -318,
+    "max_dd": -813,
+    "mean_R": -0.401,
+    "win": 0.222
+   },
+   "halves": {
+    "A": {
+     "n": 2,
+     "tpw": 0.4,
+     "pf": 2.43,
+     "net": 252,
+     "per_month": 218,
+     "max_dd": -176,
+     "mean_R": 0.686,
+     "win": 0.5
+    },
+    "B": {
+     "n": 2,
+     "tpw": 0.4,
+     "pf": 0.0,
+     "net": -382,
+     "per_month": -331,
+     "max_dd": -382,
+     "mean_R": -1.016,
+     "win": 0.0
+    }
+   },
+   "twin_halves": {
+    "A": {
+     "n": 10,
+     "tpw": 2.0,
+     "pf": 0.81,
+     "net": -213,
+     "per_month": -185,
+     "max_dd": -720,
+     "mean_R": -0.123,
+     "win": 0.3
+    },
+    "B": {
+     "n": 3,
+     "tpw": 0.6,
+     "pf": 0.0,
+     "net": -651,
+     "per_month": -564,
+     "max_dd": -651,
+     "mean_R": -1.014,
+     "win": 0.0
+    }
+   },
+   "pool_n": 13,
+   "pool_mean_R": -0.328,
+   "pool_flow_n": 4,
+   "pool_flow_mean_R": -0.165,
+   "placebo_p": 0.3275,
+   "trades": [
+    {
+     "c": "PD",
+     "date": "2026-10-01",
+     "dir": -1,
+     "entry": 30748.5,
+     "stop": 30856.25,
+     "risk_pts": 107.75,
+     "exit": "target",
+     "usd": 428.1,
+     "R": 1.987
+    },
+    {
+     "c": "PD",
+     "date": "2026-10-09",
+     "dir": -1,
+     "entry": 31036.5,
+     "stop": 31180.25,
+     "risk_pts": 143.75,
+     "exit": "close",
+     "usd": -176.4,
+     "R": -0.614
+    },
+    {
+     "c": "PD",
+     "date": "2026-12-07",
+     "dir": -1,
+     "entry": 26534.0,
+     "stop": 26640.75,
+     "risk_pts": 106.75,
+     "exit": "stop",
+     "usd": -216.4,
+     "R": -1.014
+    },
+    {
+     "c": "PD",
+     "date": "2026-12-08",
+     "dir": 1,
+     "entry": 26624.25,
+     "stop": 26543.0,
+     "risk_pts": 81.25,
+     "exit": "stop",
+     "usd": -165.4,
+     "R": -1.018
+    }
+   ],
+   "eval": {
+    "builder50k": {
+     "starts": 50,
+     "pass_pct": 0.0,
+     "fail_pct": 0.0,
+     "open_pct": 100.0,
+     "median_sessions_to_pass": null
+    },
+    "builder25k": {
+     "starts": 50,
+     "pass_pct": 0.0,
+     "fail_pct": 0.0,
+     "open_pct": 100.0,
+     "median_sessions_to_pass": null
+    },
+    "rapid25k": {
+     "starts": 50,
+     "pass_pct": 0.0,
+     "fail_pct": 0.0,
+     "open_pct": 100.0,
+     "median_sessions_to_pass": null
+    }
+   }
+  },
+  "LV": {
+   "cand": {
+    "n": 10,
+    "tpw": 1.0,
+    "pf": 0.08,
+    "net": -468,
+    "per_month": -203,
+    "max_dd": -468,
+    "mean_R": -0.767,
+    "win": 0.1
+   },
+   "twin": {
+    "n": 25,
+    "tpw": 2.5,
+    "pf": 0.58,
+    "net": -511,
+    "per_month": -222,
+    "max_dd": -853,
+    "mean_R": -0.339,
+    "win": 0.24
+   },
+   "flow_against": {
+    "n": 15,
+    "tpw": 1.5,
+    "pf": 1.0,
+    "net": -1,
+    "per_month": 0,
+    "max_dd": -442,
+    "mean_R": -0.055,
+    "win": 0.333
+   },
+   "halves": {
+    "A": {
+     "n": 7,
+     "tpw": 1.4,
+     "pf": 0.12,
+     "net": -290,
+     "per_month": -252,
+     "max_dd": -290,
+     "mean_R": -0.644,
+     "win": 0.143
+    },
+    "B": {
+     "n": 3,
+     "tpw": 0.6,
+     "pf": 0.0,
+     "net": -178,
+     "per_month": -154,
+     "max_dd": -178,
+     "mean_R": -1.052,
+     "win": 0.0
+    }
+   },
+   "twin_halves": {
+    "A": {
+     "n": 13,
+     "tpw": 2.6,
+     "pf": 0.63,
+     "net": -181,
+     "per_month": -157,
+     "max_dd": -309,
+     "mean_R": -0.149,
+     "win": 0.308
+    },
+    "B": {
+     "n": 12,
+     "tpw": 2.4,
+     "pf": 0.54,
+     "net": -331,
+     "per_month": -287,
+     "max_dd": -544,
+     "mean_R": -0.545,
+     "win": 0.167
+    }
+   },
+   "pool_n": 77,
+   "pool_mean_R": -0.044,
+   "pool_flow_n": 20,
+   "pool_flow_mean_R": -0.308,
+   "placebo_p": 0.978,
+   "trades": [
+    {
+     "c": "LV",
+     "date": "2026-10-07",
+     "dir": 1,
+     "entry": 31336.5,
+     "stop": 31321.5,
+     "risk_pts": 15.0,
+     "exit": "stop",
+     "usd": -32.9,
+     "R": -1.097
+    },
+    {
+     "c": "LV",
+     "date": "2026-10-12",
+     "dir": -1,
+     "entry": 30897.75,
+     "stop": 30922.0,
+     "risk_pts": 24.25,
+     "exit": "stop",
+     "usd": -51.4,
+     "R": -1.06
+    },
+    {
+     "c": "LV",
+     "date": "2026-10-13",
+     "dir": 1,
+     "entry": 30735.0,
+     "stop": 30724.75,
+     "risk_pts": 10.25,
+     "exit": "target",
+     "usd": 38.1,
+     "R": 1.859
+    },
+    {
+     "c": "LV",
+     "date": "2026-10-15",
+     "dir": 1,
+     "entry": 29986.25,
+     "stop": 29946.25,
+     "risk_pts": 40.0,
+     "exit": "stop",
+     "usd": -82.9,
+     "R": -1.036
+    },
+    {
+     "c": "LV",
+     "date": "2026-10-16",
+     "dir": -1,
+     "entry": 29721.0,
+     "stop": 29741.25,
+     "risk_pts": 20.25,
+     "exit": "stop",
+     "usd": -43.4,
+     "R": -1.072
+    },
+    {
+     "c": "LV",
+     "date": "2026-10-23",
+     "dir": 1,
+     "entry": 29256.25,
+     "stop": 29226.25,
+     "risk_pts": 30.0,
+     "exit": "stop",
+     "usd": -62.9,
+     "R": -1.048
+    },
+    {
+     "c": "LV",
+     "date": "2026-10-26",
+     "dir": 1,
+     "entry": 29532.5,
+     "stop": 29506.5,
+     "risk_pts": 26.0,
+     "exit": "stop",
+     "usd": -54.9,
+     "R": -1.056
+    },
+    {
+     "c": "LV",
+     "date": "2026-11-04",
+     "dir": 1,
+     "entry": 28734.25,
+     "stop": 28702.5,
+     "risk_pts": 31.75,
+     "exit": "stop",
+     "usd": -66.4,
+     "R": -1.046
+    },
+    {
+     "c": "LV",
+     "date": "2026-11-10",
+     "dir": -1,
+     "entry": 27694.5,
+     "stop": 27719.5,
+     "risk_pts": 25.0,
+     "exit": "stop",
+     "usd": -52.9,
+     "R": -1.058
+    },
+    {
+     "c": "LV",
+     "date": "2026-11-16",
+     "dir": -1,
+     "entry": 27503.5,
+     "stop": 27531.25,
+     "risk_pts": 27.75,
+     "exit": "stop",
+     "usd": -58.4,
+     "R": -1.052
+    }
+   ],
+   "eval": {
+    "builder50k": {
+     "starts": 50,
+     "pass_pct": 0.0,
+     "fail_pct": 16.0,
+     "open_pct": 84.0,
+     "median_sessions_to_pass": null
+    },
+    "builder25k": {
+     "starts": 50,
+     "pass_pct": 0.0,
+     "fail_pct": 30.0,
+     "open_pct": 70.0,
+     "median_sessions_to_pass": null
+    },
+    "rapid25k": {
+     "starts": 50,
+     "pass_pct": 0.0,
+     "fail_pct": 30.0,
+     "open_pct": 70.0,
+     "median_sessions_to_pass": null
+    }
+   }
+  },
+  "holm": {
+   "SZ": 0.282,
+   "PD": 1.0,
+   "DE": 1.0,
+   "AB": 1.0,
+   "VB": 1.0,
+   "LV": 1.0
+  }
+ },
+ "twins_2021_2026_bars": {
+  "sessions": 1324,
+  "first": "2021-10-18",
+  "last": "2026-12-03",
+  "AP": {
+   "2021": {
+    "n": 47,
+    "tpw": 4.35,
+    "pf": 0.62,
+    "net": -637,
+    "per_month": -256,
+    "max_dd": -791,
+    "mean_R": -0.32,
+    "win": 0.255
+   },
+   "2022": {
+    "n": 236,
+    "tpw": 4.57,
+    "pf": 1.1,
+    "net": 862,
+    "per_month": 72,
+    "max_dd": -841,
+    "mean_R": -0.001,
+    "win": 0.356
+   },
+   "2023": {
+    "n": 245,
+    "tpw": 4.77,
+    "pf": 0.9,
+    "net": -723,
+    "per_month": -61,
+    "max_dd": -1997,
+    "mean_R": -0.061,
+    "win": 0.343
+   },
+   "2024": {
+    "n": 247,
+    "tpw": 4.77,
+    "pf": 0.86,
+    "net": -1287,
+    "per_month": -108,
+    "max_dd": -2212,
+    "mean_R": -0.144,
+    "win": 0.316
+   },
+   "2025": {
+    "n": 231,
+    "tpw": 4.49,
+    "pf": 0.99,
+    "net": -76,
+    "per_month": -6,
+    "max_dd": -1583,
+    "mean_R": -0.074,
+    "win": 0.333
+   },
+   "2021-25": {
+    "n": 1006,
+    "tpw": 4.64,
+    "pf": 0.95,
+    "net": -1862,
+    "per_month": -37,
+    "max_dd": -4236,
+    "mean_R": -0.082,
+    "win": 0.333
+   },
+   "2026H1": {
+    "n": 109,
+    "tpw": 4.29,
+    "pf": 0.88,
+    "net": -614,
+    "per_month": -105,
+    "max_dd": -1634,
+    "mean_R": -0.12,
+    "win": 0.312
+   },
+   "2026H2": {
+    "n": 91,
+    "tpw": 4.06,
+    "pf": 0.63,
+    "net": -1793,
+    "per_month": -347,
+    "max_dd": -2267,
+    "mean_R": -0.226,
+    "win": 0.275
+   }
+  },
+  "DP": {
+   "2021": {
+    "n": 52,
+    "tpw": 4.81,
+    "pf": 0.63,
+    "net": -921,
+    "per_month": -369,
+    "max_dd": -1152,
+    "mean_R": -0.277,
+    "win": 0.269
+   },
+   "2022": {
+    "n": 249,
+    "tpw": 4.83,
+    "pf": 0.92,
+    "net": -1072,
+    "per_month": -90,
+    "max_dd": -3160,
+    "mean_R": -0.054,
+    "win": 0.329
+   },
+   "2023": {
+    "n": 251,
+    "tpw": 4.88,
+    "pf": 0.8,
+    "net": -2020,
+    "per_month": -170,
+    "max_dd": -2815,
+    "mean_R": -0.102,
+    "win": 0.331
+   },
+   "2024": {
+    "n": 253,
+    "tpw": 4.88,
+    "pf": 0.79,
+    "net": -2596,
+    "per_month": -217,
+    "max_dd": -2841,
+    "mean_R": -0.179,
+    "win": 0.304
+   },
+   "2025": {
+    "n": 241,
+    "tpw": 4.69,
+    "pf": 1.09,
+    "net": 1047,
+    "per_month": 88,
+    "max_dd": -2123,
+    "mean_R": -0.045,
+    "win": 0.349
+   },
+   "2021-25": {
+    "n": 1046,
+    "tpw": 4.82,
+    "pf": 0.89,
+    "net": -5562,
+    "per_month": -111,
+    "max_dd": -7989,
+    "mean_R": -0.105,
+    "win": 0.325
+   },
+   "2026H1": {
+    "n": 116,
+    "tpw": 4.57,
+    "pf": 0.71,
+    "net": -2214,
+    "per_month": -378,
+    "max_dd": -3162,
+    "mean_R": -0.23,
+    "win": 0.267
+   },
+   "2026H2": {
+    "n": 93,
+    "tpw": 4.15,
+    "pf": 0.97,
+    "net": -199,
+    "per_month": -38,
+    "max_dd": -1533,
+    "mean_R": 0.005,
+    "win": 0.355
+   }
+  },
+  "BP": {
+   "2021": {
+    "n": 43,
+    "tpw": 3.98,
+    "pf": 0.78,
+    "net": -297,
+    "per_month": -119,
+    "max_dd": -556,
+    "mean_R": -0.292,
+    "win": 0.279
+   },
+   "2022": {
+    "n": 202,
+    "tpw": 3.91,
+    "pf": 0.91,
+    "net": -658,
+    "per_month": -55,
+    "max_dd": -1067,
+    "mean_R": -0.041,
+    "win": 0.347
+   },
+   "2023": {
+    "n": 212,
+    "tpw": 4.12,
+    "pf": 0.77,
+    "net": -1318,
+    "per_month": -111,
+    "max_dd": -1537,
+    "mean_R": -0.176,
+    "win": 0.311
+   },
+   "2024": {
+    "n": 209,
+    "tpw": 4.03,
+    "pf": 0.95,
+    "net": -362,
+    "per_month": -30,
+    "max_dd": -1076,
+    "mean_R": -0.159,
+    "win": 0.311
+   },
+   "2025": {
+    "n": 197,
+    "tpw": 3.83,
+    "pf": 0.89,
+    "net": -809,
+    "per_month": -68,
+    "max_dd": -1196,
+    "mean_R": -0.107,
+    "win": 0.335
+   },
+   "2021-25": {
+    "n": 863,
+    "tpw": 3.98,
+    "pf": 0.88,
+    "net": -3444,
+    "per_month": -69,
+    "max_dd": -3918,
+    "mean_R": -0.13,
+    "win": 0.323
+   },
+   "2026H1": {
+    "n": 91,
+    "tpw": 3.58,
+    "pf": 0.73,
+    "net": -1179,
+    "per_month": -201,
+    "max_dd": -1687,
+    "mean_R": -0.154,
+    "win": 0.308
+   },
+   "2026H2": {
+    "n": 83,
+    "tpw": 3.71,
+    "pf": 0.84,
+    "net": -621,
+    "per_month": -120,
+    "max_dd": -1349,
+    "mean_R": -0.139,
+    "win": 0.313
+   }
+  },
+  "PP": {
+   "2021": {
+    "n": 33,
+    "tpw": 3.06,
+    "pf": 0.8,
+    "net": -646,
+    "per_month": -259,
+    "max_dd": -1630,
+    "mean_R": -0.012,
+    "win": 0.394
+   },
+   "2022": {
+    "n": 139,
+    "tpw": 2.69,
+    "pf": 1.21,
+    "net": 2663,
+    "per_month": 224,
+    "max_dd": -1528,
+    "mean_R": 0.092,
+    "win": 0.453
+   },
+   "2023": {
+    "n": 187,
+    "tpw": 3.64,
+    "pf": 1.12,
+    "net": 1503,
+    "per_month": 127,
+    "max_dd": -1677,
+    "mean_R": 0.033,
+    "win": 0.417
+   },
+   "2024": {
+    "n": 156,
+    "tpw": 3.01,
+    "pf": 1.38,
+    "net": 4357,
+    "per_month": 364,
+    "max_dd": -1251,
+    "mean_R": 0.176,
+    "win": 0.468
+   },
+   "2025": {
+    "n": 144,
+    "tpw": 2.8,
+    "pf": 1.18,
+    "net": 2273,
+    "per_month": 192,
+    "max_dd": -1567,
+    "mean_R": 0.119,
+    "win": 0.458
+   },
+   "2021-25": {
+    "n": 659,
+    "tpw": 3.04,
+    "pf": 1.19,
+    "net": 10150,
+    "per_month": 203,
+    "max_dd": -1944,
+    "mean_R": 0.096,
+    "win": 0.445
+   },
+   "2026H1": {
+    "n": 44,
+    "tpw": 1.73,
+    "pf": 0.99,
+    "net": -44,
+    "per_month": -7,
+    "max_dd": -1481,
+    "mean_R": 0.003,
+    "win": 0.432
+   },
+   "2026H2": {
+    "n": 30,
+    "tpw": 1.34,
+    "pf": 0.73,
+    "net": -1133,
+    "per_month": -219,
+    "max_dd": -1258,
+    "mean_R": -0.165,
+    "win": 0.333
+   }
+  }
+ }
+}

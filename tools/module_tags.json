@@ -771,6 +771,14 @@
 "basis": "w1211 of-live: the live HC / DF decision (read-only)",
 "tag": "research"
 },
+"of_hunt": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"of_hunt_night": {
+"basis": "docstring",
+"tag": "pc-report"
+},
 "of_lane": {
 "basis": "name",
 "tag": "research"
