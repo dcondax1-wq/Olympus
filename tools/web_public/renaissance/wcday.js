@@ -5,10 +5,10 @@
  * Task Checklist, the page's last section (the owner: the spec ends there).
  * Focus Day (#daily/focus): the time-blocked day with the current block highlighted, priority tasks, habit check-ins, focus metrics and
  * the upcoming block. Only his entries + read-only rows that say their source. No sample data. */
-import * as C from './plancore.js?v=2';
+import * as C from './plancore.js?v=3';
 import { A, h, now, save, commit, snap, sheet, toast, icon, ico, openTask, toggleDone,
-  wcPanel, wcCheck, wcNum, wcBar, wcProg, wcChip, wcBtn, wcEmpty, wcMore, wcStrip, textSheet, CAT_ICON, catColor, whereOf } from './planui.js?v=2';
-import { itemsFor, openItem, openEvent, openPlan } from './plancal.js?v=2';
+  wcPanel, wcCheck, wcNum, wcBar, wcProg, wcChip, wcBtn, wcEmpty, wcMore, wcStrip, textSheet, CAT_ICON, catColor, whereOf } from './planui.js?v=3';
+import { itemsFor, openItem, openEvent, openPlan } from './plancal.js?v=3';
 import { dateBar, stripMarks, apptRow, newHabit } from './wcweek.js?v=1';
 
 const md = (d) => `${C.WD[C.dow(d)]}, ${C.MON[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8))}`;

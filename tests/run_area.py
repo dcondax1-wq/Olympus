@@ -874,6 +874,10 @@ AREAS["board"].append("botlight_pc")
 AREAS["olympus"] += ["aether"]   # 12-14 AETHER: pixel parity with the package baselines + live brain/telemetry on fixture data
 AREAS["olympus"].append("kgraph")   # day-kgraph 2026-12-14: the Knowledge Graph (renaissance/graph.html + kgraph.json from tools/kgraph_build.py; browser, ~2 min)
 SLOW.add("kgraph")
+AREAS["olympus"].append("weekly_command")  # day-wcmd 2026-12-14: Weekly Command planner (renaissance/planner.html + wc*.js, refs 01-04; browser)
+AREAS["olympus"].append("wc_depts")        # day-wcmd 2026-12-14: Weekly Command Tasks / Goals (ref 05) / More + 12 departments (wctasks/wcgoals/wcmore.js; browser)
+SLOW.add("weekly_command")
+SLOW.add("wc_depts")
 
 
 if __name__ == "__main__":

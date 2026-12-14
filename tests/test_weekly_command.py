@@ -104,7 +104,7 @@ def static():
           "import(`./${name}?v=1`)" in pj and all(f"'{m}.js'" in pj for m in ("wctasks", "wcgoals", "wcmore")) and re.search(r"today:\s*'daily'", pj)
           and re.search(r"cal:\s*'more/calendar'", pj) and re.search(r"review:\s*'more/reviews'", pj), None)
     check("a. Daily ends with the task checklist (owner 2026-12-14: nothing invented after it)", re.search(r"root\.appendChild\(checklist\([^)]*\)\);\s*//[^\n]*\n\}", js["wcday.js"]) is not None)
-    check("a. WC_UI.md: the module contract names the routes, the exact imports and the class names", all(x in read("WC_UI.md") for x in ("#more/", "plancore.js?v=2", ".wc-panel", "renderTasks")))
+    check("a. WC_UI.md: the module contract names the routes, the exact imports and the class names", all(x in read("WC_UI.md") for x in ("#more/", "plancore.js?v=3", ".wc-panel", "renderTasks")))
 
 
 # ------------------------------------------------------------------------------------------------ b. node

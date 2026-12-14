@@ -4,9 +4,9 @@
  * The kit: monochrome line icons, the page title row (back, title, + New), panels, rows, checkboxes, bars, tabs, empty states, and the
  * exec store of this phone ('ren.planner.exec', wccore.js normExec; every storage access in try/catch).
  * Text only: every value goes in with textContent (planui h()), never as HTML. */
-import * as C from './plancore.js?v=2';
+import * as C from './plancore.js?v=3';
 import * as W from './wccore.js?v=1';
-import { A, h, clear, now, sheet, closeAll, commit, snap, toast, quickAdd, openTask, toggleDone, deptName, projName, goalName, ico, wcPanel, wcCheck, wcBar, wcChip } from './planui.js?v=2';
+import { A, h, clear, now, sheet, closeAll, commit, snap, toast, quickAdd, openTask, toggleDone, deptName, projName, goalName, ico, wcPanel, wcCheck, wcBar, wcChip } from './planui.js?v=3';
 
 /* ------------------------------------------------------------------ icons (24 px grid, 1.8 stroke, currentColor) */
 const SVG = 'http://www.w3.org/2000/svg';
