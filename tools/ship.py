@@ -103,7 +103,9 @@ def vault_sync() -> bool:
 BUILDERS = (("tools/build_brain_hub.py", "tools/web_public/cities/brain-data.json"),
             ("tools/build_research_hub.py", "tools/web_public/cities/hub-data.json"),
             ("tools/build_strategy_lab.py", "tools/web_public/cities/lab-data.json"),
-            ("tools/build_pillars.py", "tools/web_public/pillars/pillars-data.json"))
+            ("tools/build_pillars.py", "tools/web_public/pillars/pillars-data.json"),
+            ("tools/kgraph_build.py", "tools/web_public/renaissance/kgraph.json"),        # Knowledge Graph (from vault/, after vault_sync)
+            ("tools/data_brain_build.py", "tools/web_public/renaissance/databrain.json"))  # the Data tab's source counts
 SITE_REL = "tools/web_public"
 FIXTURE_RX = re.compile(r"(^|/)[\w-]*fixture\.json$")
 
