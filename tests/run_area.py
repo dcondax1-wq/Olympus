@@ -878,6 +878,10 @@ AREAS["olympus"].append("weekly_command")  # day-wcmd 2026-12-14: Weekly Command
 AREAS["olympus"].append("wc_depts")        # day-wcmd 2026-12-14: Weekly Command Tasks / Goals (ref 05) / More + 12 departments (wctasks/wcgoals/wcmore.js; browser)
 SLOW.add("weekly_command")
 SLOW.add("wc_depts")
+# day-dp 2026-12-14: Data Port Infinity (renaissance/data.html + dp/*.html, builders tools/dp/*; docs/DATAPORT.md). All browser suites.
+for _dp in ("dp_home", "dp_ingest", "dp_ops", "dp_research", "dp_strategy", "dp_oracle"):
+    AREAS["olympus"].append(_dp)
+    SLOW.add(_dp)
 
 
 if __name__ == "__main__":

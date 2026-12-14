@@ -105,7 +105,27 @@ BUILDERS = (("tools/build_brain_hub.py", "tools/web_public/cities/brain-data.jso
             ("tools/build_strategy_lab.py", "tools/web_public/cities/lab-data.json"),
             ("tools/build_pillars.py", "tools/web_public/pillars/pillars-data.json"),
             ("tools/kgraph_build.py", "tools/web_public/renaissance/kgraph.json"),        # Knowledge Graph (from vault/, after vault_sync)
-            ("tools/data_brain_build.py", "tools/web_public/renaissance/databrain.json"))  # the Data tab's source counts
+            ("tools/data_brain_build.py", "tools/web_public/renaissance/databrain.json"),  # the Data tab's source counts
+            # Data Port (day-dp 2026-12-14, docs/DATAPORT.md). Order matters: learn + oracle read kgraph.json; market + evidence read
+            # genome.json; timeline reads git + vault/ (after vault_sync); compute reads every other builder's output, so it runs last.
+            ("tools/dp/learn.py", "tools/web_public/renaissance/dp/data/streams.json"),     # the learning pipeline (+ ledger, see EXTRAS)
+            ("tools/dp/genome_build.py", "tools/web_public/renaissance/dp/data/genome.json"),
+            ("tools/dp/matrix_build.py", "tools/web_public/renaissance/dp/data/matrix.json"),
+            ("tools/dp/market_build.py", "tools/web_public/renaissance/dp/data/market.json"),
+            ("tools/dp/evidence_build.py", "tools/web_public/renaissance/dp/data/evidence.json"),
+            ("tools/dp/capital_build.py", "tools/web_public/renaissance/dp/data/capital.json"),
+            ("tools/dp/opportunity_build.py", "tools/web_public/renaissance/dp/data/opportunity.json"),
+            ("tools/dp/decision_build.py", "tools/web_public/renaissance/dp/data/decision.json"),
+            ("tools/dp/timeline_build.py", "tools/web_public/renaissance/dp/data/timeline.json"),
+            ("tools/dp/oracle_build.py", "tools/web_public/renaissance/dp/data/oracle_index.json"),
+            ("tools/dp/bridge_build.py", "tools/web_public/renaissance/dp/data/bridge.json"),
+            ("tools/dp/compute_build.py", "tools/web_public/renaissance/dp/data/compute.json"))
+# Other files a builder writes besides its main output: committed with it (its own --check covers them). learn.py keeps the
+# permanent learning history in research/dataport/ (ledger, state, daily reports); genome_build keeps the permanent rejection ledger.
+BUILDER_EXTRAS = {"tools/dp/learn.py": ("research/dataport", "tools/web_public/renaissance/dp/data/sources.json",
+                                        "tools/web_public/renaissance/dp/data/journal.json"),
+                  "tools/dp/genome_build.py": ("research/dataport/genome_seen.json", "tools/web_public/renaissance/dp/data/genome_detail.json"),
+                  "tools/dp/oracle_build.py": ("tools/web_public/renaissance/dp/data/briefing.json",)}
 SITE_REL = "tools/web_public"
 FIXTURE_RX = re.compile(r"(^|/)[\w-]*fixture\.json$")
 
@@ -219,7 +239,9 @@ def site_data_sync(root=ROOT, builders=BUILDERS, hide=None, owned=None) -> list:
     for rel in fix:
         HP.clean_file(os.path.join(site, *rel.split("/")), rel, hide)
         print(f"  [..] hidden bot taken out of {rel}")
-    paths = [out for _t, out in builders] + [f"{SITE_REL}/{rel}" for rel in fix]
+    paths = ([out for _t, out in builders] + [x for t, _o in builders for x in BUILDER_EXTRAS.get(t, ())
+                                               if os.path.exists(os.path.join(root, *x.split("/")))]
+             + [f"{SITE_REL}/{rel}" for rel in fix])
     done = []
     if git("status", "--porcelain", "--", *paths).strip():                        # 3 commit, then check once
         git("add", "--", *paths)
