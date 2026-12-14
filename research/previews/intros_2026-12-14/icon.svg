@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><defs><radialGradient id="glow"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".9"/><stop offset=".22" stop-color="#f1c14b" stop-opacity=".42"/><stop offset=".6" stop-color="#f1c14b" stop-opacity=".08"/><stop offset="1" stop-color="#f1c14b" stop-opacity="0"/></radialGradient><radialGradient id="starfill"><stop offset="0" stop-color="#fffdf4"/><stop offset=".45" stop-color="#ffe9a8"/><stop offset="1" stop-color="#f1c14b"/></radialGradient>
+<radialGradient id="bg" cx="50%" cy="26%" r="85%"><stop offset="0" stop-color="#1b1922"/><stop offset=".5" stop-color="#09080c"/><stop offset="1" stop-color="#000"/></radialGradient>
+<linearGradient id="lit" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#3d3947"/><stop offset=".55" stop-color="#1d1b23"/><stop offset="1" stop-color="#0a090c"/></linearGradient>
+<linearGradient id="dark" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121116"/><stop offset="1" stop-color="#020203"/></linearGradient>
+<linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="0" y1="232" x2="0" y2="904"><stop offset="0" stop-color="#fff6dc"/><stop offset=".35" stop-color="#e9d6a4" stop-opacity=".5"/><stop offset="1" stop-color="#f1c14b" stop-opacity="0"/></linearGradient>
+<linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="0" y1="232" x2="0" y2="760"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f0f8"/><stop offset="1" stop-color="#8a8494"/></linearGradient>
+<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".92"/></linearGradient></defs><rect width="1024" height="1024" fill="url(#bg)"/>
+<path d="M0 1024 L0 720 L150 610 L262 476 L352 566 L420 540 L640 1024 Z" fill="#0d0c10"/>
+<path d="M0 720 L150 610 L262 476 L352 566 L420 540" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="3"/>
+<path d="M1024 1024 L1024 700 L900 600 L800 498 L700 600 L640 580 L420 1024 Z" fill="#0e0d12"/>
+<path d="M1024 700 L900 600 L800 498 L700 600 L640 580" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="3"/>
+<polygon points="512,232 546,402 512,540 566,716 540,904 96,904" fill="url(#dark)"/>
+<polygon points="512,232 928,904 540,904 566,716 512,540 546,402" fill="url(#lit)"/>
+<polygon points="512,232 599,372 578,400 563,386 546,402" fill="url(#snow)" opacity=".8"/>
+<polygon points="512,232 546,402 528,396 510,424 488,394 432,362" fill="#6f6a78" opacity=".33"/>
+<path d="M512 232 L928 904" stroke="url(#edge)" stroke-width="5" fill="none"/>
+<path d="M512 232 L96 904" stroke="url(#rim)" stroke-width="3" fill="none"/>
+<path d="M512 232 L546 402 L512 540 L566 716 L540 904" stroke="#fff" stroke-opacity=".06" stroke-width="3" fill="none"/>
+<rect y="740" width="1024" height="284" fill="url(#fade)"/>
+<circle cx="512" cy="226" r="190" fill="url(#glow)"/>
+<path d="M512 148 Q521 217 570 226 Q521 235 512 304 Q503 235 454 226 Q503 217 512 148 Z" fill="url(#starfill)"/></svg>

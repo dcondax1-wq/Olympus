@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><title>Into the Icon</title><link rel="stylesheet" href="base.css">
+<style>
+#box { position: absolute; overflow: hidden; background: #000; box-shadow: 0 30px 80px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.06); }
+#art { position: absolute; display: block; }
+#glowA { position: absolute; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,246,220,.95) 0%, rgba(241,193,75,.55) 18%, rgba(241,193,75,.12) 45%, rgba(241,193,75,0) 70%); }
+#home { opacity: 1; clip-path: circle(0px at 195px 186px); }
+#ring { position: absolute; border-radius: 50%; border: 1.5px solid rgba(255,233,168,.9); box-shadow: 0 0 24px rgba(241,193,75,.7), inset 0 0 24px rgba(241,193,75,.35); pointer-events: none; }
+#wall { position: absolute; inset: 0; background: radial-gradient(120% 90% at 30% 10%, #2a2140 0%, #0d0c16 45%, #050508 100%); }
+</style>
+<div id="stage">
+ <div id="wall"></div>
+ <div id="box"><img id="art" src="icon.svg"></div>
+ <div id="glowA"></div>
+ <img id="home" src="home.png"><div id="ring"></div>
+</div>
+<script src="lib.js"></script>
+<script>
+window.T = 2.9;
+const SX = 195, SY = 186;            // the star's place once the art fills the screen (art 844 px square, centred)
+function render(t) {
+  // 1. the icon you tapped (120 px, centred) opens to the full screen
+  const e = eo4(seg(t, .12, .72));
+  const w = lerp(120, 390, e), h = lerp(120, 844, e), x = (390 - w) / 2, y = (844 - h) / 2;
+  Object.assign($('#box').style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: lerp(27, 0, e) + 'px' });
+  $('#wall').style.opacity = 1 - seg(t, .3, .7);
+  // the art covers the box; then the camera dives into the star (kept at its place on screen)
+  const base = Math.max(w, h), zoom = 1 + 7 * ei3(seg(t, .72, 1.62));
+  const size = base * zoom;
+  const starBoxX = base / 2 - (base - w) / 2, starBoxY = base * 226 / 1024 - (base - h) / 2;   // where the star sits in the box before the dive
+  const ax = starBoxX - (base / 2) * zoom, ay = starBoxY - (base * 226 / 1024) * zoom;
+  Object.assign($('#art').style, { width: size + 'px', height: size + 'px', left: ax + 'px', top: ay + 'px' });
+  // 2. the star's light grows as we dive
+  const sx = x + starBoxX, sy = y + starBoxY, g = lerp(60, 900, ei3(seg(t, .75, 1.7))) * (t < .15 ? .9 + .1 * Math.sin(t * 20) : 1);
+  Object.assign($('#glowA').style, { left: sx - g / 2 + 'px', top: sy - g / 2 + 'px', width: g + 'px', height: g + 'px', opacity: seg(t, .55, .9) * (1 - seg(t, 1.9, 2.3)) });
+  // 3. Home opens out of the star (a circle of light)
+  const r = lerp(0, 980, eio3(seg(t, 1.45, 2.2)));
+  $('#home').style.clipPath = `circle(${r}px at ${SX}px ${SY}px)`;
+  $('#home').style.transform = `scale(${lerp(1.06, 1, eo3(seg(t, 1.45, 2.3)))})`;
+  Object.assign($('#ring').style, { left: SX - r + 'px', top: SY - r + 'px', width: 2 * r + 'px', height: 2 * r + 'px', opacity: r > 2 ? 1 - seg(t, 1.8, 2.2) : 0 });
+}
+render(0);
+</script>

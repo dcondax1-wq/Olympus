@@ -1,0 +1,105 @@
+<!doctype html><meta charset="utf-8"><title>Your Climb</title><link rel="stylesheet" href="base.css">
+<style>
+#vig { position: absolute; inset: 0; background: radial-gradient(100% 70% at 50% 30%, rgba(77,46,118,.20) 0%, rgba(22,19,30,.3) 45%, #000 85%); }
+#top { position: absolute; top: 62px; left: 0; right: 0; text-align: center; font: 600 10.5px Inter, sans-serif; letter-spacing: .32em; color: #b9a6d8; text-transform: uppercase; }
+#top b { color: #f1c14b; font-weight: 700; }
+#big { position: absolute; top: 664px; left: 0; right: 0; text-align: center; font: 700 40px Inter, sans-serif; letter-spacing: -.01em; color: #fff; font-variant-numeric: tabular-nums; }
+#big small { font-size: 22px; color: #cfc6dd; font-weight: 600; }
+#sub { position: absolute; top: 716px; left: 0; right: 0; text-align: center; font: 600 13px Inter, sans-serif; color: #cfc6dd; }
+#sub b { color: #f1c14b; }
+#atlas { position: absolute; top: 760px; left: 50%; width: 290px; margin-left: -145px; padding: 10px 14px; border-radius: 14px; background: #16131e; border: 1px solid #3e255e;
+  box-shadow: 0 0 22px rgba(157,89,238,.18); font: 600 12px Inter, sans-serif; color: #e9e3f3; }
+#atlas .row { display: flex; justify-content: space-between; }
+#atlas .row span:last-child { color: #77db89; }
+#atlas .bar { margin-top: 8px; height: 5px; border-radius: 3px; background: #2a2236; overflow: hidden; }
+#atlas .bar i { display: block; height: 100%; width: 0; border-radius: 3px; background: linear-gradient(90deg, #4d2e76, #77db89); box-shadow: 0 0 8px #77db89; }
+.lbl { position: absolute; font: 700 9.5px Inter, sans-serif; letter-spacing: .18em; text-transform: uppercase; white-space: nowrap; }
+#lstart { color: #9c92ad; } #lpass { color: #f1c14b; }
+#lstart b, #lpass b { display: block; font-size: 12.5px; letter-spacing: .02em; margin-top: 2px; }
+#lpass b { color: #fff2cf; } #lstart b { color: #d9d2e4; }
+</style>
+<div id="stage">
+ <img id="home" src="home.png">
+ <div id="scene">
+  <div id="vig"></div>
+  <svg class="full" id="sv" viewBox="0 0 390 844"><defs></defs><g id="mtn"></g>
+   <rect y="560" width="390" height="284" fill="url(#fade)"/><g id="trail"></g><g id="fx"></g></svg>
+  <div id="top">The climb · <b>Zlarior 50K</b></div>
+  <div class="lbl" id="lstart">Start<b>$50,000</b></div>
+  <div class="lbl" id="lpass">Pass<b>$53,000</b></div>
+  <div id="big">$51,565</div>
+  <div id="sub">52% of the climb · <b>$1,435 to pass</b></div>
+  <div id="atlas"><div class="row"><span>ATLAS funded · $635</span><span>$715 to first payout</span></div><div class="bar"><i></i></div></div>
+ </div>
+</div>
+<script src="lib.js"></script>
+<script>
+window.T = 3.45;
+// real numbers (board 15:31 ET, 2026-12-14); when wired these come from the live feed
+const START = 50000, PASS = 53000, NOW = 51564.94, ATLAS_K = 635 / 1350;
+const PROG = (NOW - START) / (PASS - START);
+const Y = 250, K = .58;
+const sv = $('#sv');
+sv.querySelector('defs').innerHTML = mountainDefs('m') + STARDEFS +
+ `<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".45" stop-color="#000" stop-opacity=".9"/><stop offset="1" stop-color="#000"/></linearGradient>
+  <linearGradient id="trailg" gradientUnits="userSpaceOnUse" x1="0" y1="900" x2="0" y2="236"><stop offset="0" stop-color="#9d59ee"/><stop offset=".5" stop-color="#f1c14b"/><stop offset="1" stop-color="#fff2cf"/></linearGradient>
+  <filter id="tglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+// switchback trail up the face, corners rounded
+const PTS = [[520, 900], [380, 800], [660, 720], [430, 640], [610, 560], [470, 480], [575, 410], [512, 300], [512, 236]];
+function rounded(pts, r) {
+  let d = `M${pts[0]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i - 1], [bx, by] = pts[i], [cx, cy] = pts[i + 1];
+    const l1 = Math.hypot(bx - ax, by - ay), l2 = Math.hypot(cx - bx, cy - by), rr = Math.min(r, l1 / 2, l2 / 2);
+    d += ` L${bx - (bx - ax) / l1 * rr} ${by - (by - ay) / l1 * rr} Q${bx} ${by} ${bx + (cx - bx) / l2 * rr} ${by + (cy - by) / l2 * rr}`;
+  }
+  return d + ` L${pts[pts.length - 1]}`;
+}
+const TD = rounded(PTS, 46);
+$('#mtn').innerHTML = `<g id="mt" transform="${PLACE(Y, K)}">${mountainBody('m')}
+ </g>`;
+$('#trail').innerHTML = `<g id="tg" transform="${PLACE(Y, K)}">  <path id="tfull" d="${TD}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 14" pathLength="400"/>
+  <path id="tprog" d="${TD}" fill="none" stroke="url(#trailg)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" filter="url(#tglow)"/>
+</g>`;
+const tp = $('#tprog'), LEN = tp.getTotalLength();
+tp.setAttribute('stroke-dasharray', `0 ${LEN + 10}`);
+const [sx, sy] = toPhone(512, 226, Y, K);
+$('#fx').innerHTML = `<g transform="translate(${sx} ${sy})"><circle r="60" fill="url(#glow)" id="sglow"/><path id="star" d="${starPath(13, 8.5, 2.3)}" fill="url(#starfill)"/>
+   <circle id="sring" r="15" fill="none" stroke="#f1c14b" stroke-width="1"/></g>
+  <g id="dot"><circle r="16" fill="url(#glow)"/><circle r="5.5" fill="#fff8e6" stroke="#f1c14b" stroke-width="2"/></g>`;
+const [bx, by] = toPhone(520, 900, Y, K);
+Object.assign($('#lstart').style, { left: bx - 112 + 'px', top: by - 20 + 'px', textAlign: 'right' });
+Object.assign($('#lpass').style, { left: sx + 26 + 'px', top: sy - 14 + 'px' });
+const fmt = v => '$' + Math.round(v).toLocaleString('en-US');
+function render(t) {
+  const m = eo3(seg(t, 0, .7));
+  $('#mt').style.opacity = m;
+  $('#mt').setAttribute('transform', `translate(0 ${lerp(18, 0, m)}) ` + PLACE(Y, K));
+  // the dotted trail appears, then the gold climb grows to where you are
+  $('#tfull').style.opacity = eo3(seg(t, .15, .6));
+  $('#tg').setAttribute('transform', `translate(0 ${lerp(18, 0, m)}) ` + PLACE(Y, K));
+  const p = PROG * eio3(seg(t, .45, 1.85)), L = LEN * p;
+  tp.setAttribute('stroke-dasharray', `${L.toFixed(2)} ${LEN + 10}`);
+  const pt = tp.getPointAtLength(Math.max(L, .01)), [dx, dy] = toPhone(pt.x, pt.y, Y, K);
+  $('#dot').setAttribute('transform', `translate(${dx.toFixed(2)} ${dy.toFixed(2)}) scale(${(eo3(seg(t, .4, .6)) * (1 + .12 * Math.sin(t * 7))).toFixed(3)})`);
+  // the summit waits: a dim star with a slow pulse ring
+  const sIn = eo3(seg(t, .5, 1.1));
+  $('#star').setAttribute('opacity', (sIn * (.55 + .2 * Math.sin(t * 3.2))).toFixed(3));
+  $('#sglow').setAttribute('opacity', (sIn * .45).toFixed(3));
+  const ring = (t * .9) % 1; $('#sring').setAttribute('r', lerp(10, 34, ring)); $('#sring').setAttribute('opacity', (sIn * (1 - ring) * .7).toFixed(3));
+  // words + numbers
+  const a = eo3(seg(t, .2, .75)); Object.assign($('#top').style, { opacity: a, letterSpacing: lerp(.5, .32, a) + 'em' });
+  const l1 = eo3(seg(t, .45, .9)); $('#lstart').style.opacity = l1 * .9;
+  const l2 = eo3(seg(t, .8, 1.25)); Object.assign($('#lpass').style, { opacity: l2, transform: `translateX(${lerp(-8, 0, l2)}px)` });
+  const c = eo3(seg(t, .35, .8)); Object.assign($('#big').style, { opacity: c, transform: `translateY(${lerp(10, 0, c)}px)` });
+  $('#big').textContent = fmt(START + (NOW - START) * eio3(seg(t, .45, 1.85)));
+  const s = eo3(seg(t, 1.6, 2.0)); Object.assign($('#sub').style, { opacity: s, transform: `translateY(${lerp(8, 0, s)}px)` });
+  const at = eo3(seg(t, 1.8, 2.25)); Object.assign($('#atlas').style, { opacity: at, transform: `translateY(${lerp(10, 0, at)}px)` });
+  $('#atlas .bar i').style.width = (100 * ATLAS_K * eio3(seg(t, 1.95, 2.6))).toFixed(1) + '%';
+  // exit
+  const x = seg(t, 2.85, 3.35);
+  Object.assign($('#scene').style, { opacity: 1 - eo3(x), transform: `scale(${lerp(1, 1.05, ei3(x))})` });
+  homeReveal(seg(t, 2.95, 3.45));
+}
+render(0);
+</script>

@@ -1,0 +1,78 @@
+<!doctype html><meta charset="utf-8"><title>Contours</title><link rel="stylesheet" href="base.css">
+<style>
+#vig { position: absolute; inset: 0; background: radial-gradient(90% 60% at 50% 48%, rgba(77,46,118,.22) 0%, rgba(22,19,30,.35) 45%, #000 85%); }
+.wm { top: 742px; font-size: 22px; letter-spacing: .46em; padding-left: .46em; }
+.cap { top: 784px; font: 600 10.5px Inter, sans-serif; letter-spacing: .34em; color: #b9a6d8; }
+.cap b { color: #f1c14b; font-weight: 700; }
+</style>
+<div id="stage">
+ <img id="home" src="home.png">
+ <div id="scene">
+  <div id="vig"></div>
+  <svg class="full" id="sv" viewBox="0 0 390 844"><defs></defs><g id="mtn"></g><g id="rings"></g><g id="fx"></g>
+   <rect y="690" width="390" height="154" fill="url(#fade)"/></svg>
+  <div class="wm" id="wm">OLYMPUS</div>
+  <div class="cap" id="cap">2,917 m · <b>the top</b></div>
+ </div>
+</div>
+<script src="lib.js"></script>
+<script>
+window.T = 2.75;
+const sv = $('#sv');
+sv.querySelector('defs').innerHTML = mountainDefs('m') + STARDEFS +
+ `<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000"/></linearGradient>
+  <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+const N = 13, CX = 195, CY0 = 486, TOP = 296;
+// one shared wobble so the rings nest like real contour lines; outer rings wobble more
+const shape = (th, k) => 1 + k * (.07 * Math.sin(2 * th + .9) + .05 * Math.sin(3 * th + 2.1) + .03 * Math.sin(5 * th + .4) + .018 * Math.sin(8 * th + 1.7));
+const mix = (a, b, k) => { const pa = a.match(/\w\w/g).map(h => parseInt(h, 16)), pb = b.match(/\w\w/g).map(h => parseInt(h, 16));
+  return '#' + pa.map((v, i) => Math.round(lerp(v, pb[i], k)).toString(16).padStart(2, '0')).join(''); };
+const RG = $('#rings'), rings = [];
+for (let i = 0; i < N; i++) {             // i = 0 outermost
+  const f = i / (N - 1), r = lerp(232, 16, Math.pow(f, .85)), idx = i === 4 || i === 9, inner = f;
+  let d = '';
+  for (let s = 0; s <= 160; s++) { const th = (i % 2 ? -1 : 1) * s / 160 * Math.PI * 2 + 2.4 + i * 1.37, rr = r * shape(th, lerp(1, .35, f));
+    d += (s ? 'L' : 'M') + (Math.cos(th) * rr).toFixed(2) + ' ' + (Math.sin(th) * rr * .58).toFixed(2); }
+  const g = el('g', {}, RG);
+  const col = f < .62 ? mix('4d2e76', '9d59ee', f / .62) : mix('9d59ee', 'f1c14b', (f - .62) / .38);
+  const p = el('path', { d: d + 'Z', fill: 'none', stroke: col, 'stroke-width': idx ? 1.9 : 1.05, 'stroke-opacity': idx ? 1 : .78, pathLength: 1, 'stroke-dasharray': '1 1', 'stroke-linejoin': 'round' }, g);
+  if (idx) p.setAttribute('filter', 'url(#soft)');
+  let lab = null;
+  if (idx) { lab = el('g', {}, g); const th = .2 + (i === 9 ? .3 : 0), rr = r * shape(th, lerp(1, .35, f));
+    const lx = Math.cos(th) * rr, ly = Math.sin(th) * rr * .58;
+    el('rect', { x: lx - 19, y: ly - 7, width: 38, height: 14, rx: 3, fill: '#000' }, lab);
+    const tx = el('text', { x: lx, y: ly + 3.4, 'text-anchor': 'middle', fill: col, 'font-family': 'Inter', 'font-size': 9, 'font-weight': 600, 'letter-spacing': '.06em' }, lab);
+    tx.textContent = i === 4 ? '1,000' : '2,000'; }
+  rings.push({ g, p, lab, f });
+}
+$('#mtn').innerHTML = `<g id="mt" transform="${PLACE(300, .62)}">${mountainBody('m')}</g>`;
+const [sx, sy] = toPhone(512, 226);
+$('#fx').innerHTML = `<g transform="translate(${sx} ${sy})"><circle r="78" fill="url(#glow)" id="sglow"/><path id="star" d="${starPath(16, 10.5, 2.7)}" fill="url(#starfill)"/></g>`;
+function render(t) {
+  const lift = eio3(seg(t, .55, 1.3)), fadeR = seg(t, 1.3, 1.85);
+  rings.forEach((R, i) => {
+    const draw = eo3(seg(t, .05 + i * .045, .55 + i * .045));
+    R.p.setAttribute('stroke-dashoffset', (1 - draw).toFixed(4));
+    // the stack lifts: inner rings rise to the summit (a flat map becomes a mountain)
+    const cy = lerp(CY0, lerp(CY0, TOP, Math.pow(R.f, 1.25)), lift);
+    // the last rings close into the star
+    const close = i >= N - 3 ? eo3(seg(t, 1.0 + (i - (N - 3)) * .05, 1.32)) : 0;
+    R.g.setAttribute('transform', `translate(${CX} ${cy.toFixed(2)}) scale(${(1 - close * .95).toFixed(4)})`);
+    R.g.setAttribute('opacity', ((1 - eo3(fadeR) * (R.f > .62 ? 1 : .92)) * (1 - close)).toFixed(3));
+    if (R.lab) R.lab.setAttribute('opacity', (eo3(seg(t, .45 + i * .03, .8 + i * .03)) * (1 - seg(t, .95, 1.25))).toFixed(3));
+  });
+  const m = eo3(seg(t, 1.25, 1.95));
+  $('#mt').style.opacity = m;
+  $('#mt').setAttribute('transform', `translate(195 300) scale(${lerp(.95, 1, m)}) translate(-195 -300) ` + PLACE(300, .62));
+  const ig = seg(t, 1.12, 1.42), pop = ig < 1 ? eo3(ig) * 1.3 : 1.3 - .3 * eo3(seg(t, 1.42, 1.75));
+  $('#star').setAttribute('transform', `scale(${pop.toFixed(3)}) rotate(${lerp(90, 0, eo4(ig))})`);
+  $('#sglow').setAttribute('opacity', (ig * (.85 + .15 * Math.sin(t * 6))).toFixed(3));
+  const w = eo3(seg(t, 1.35, 1.95));
+  Object.assign($('#wm').style, { opacity: w, letterSpacing: lerp(.8, .46, w) + 'em', filter: `blur(${lerp(5, 0, w)}px)` });
+  const c = eo3(seg(t, 1.6, 2.0)); Object.assign($('#cap').style, { opacity: c, transform: `translateY(${lerp(8, 0, c)}px)` });
+  const x = seg(t, 2.2, 2.7);
+  Object.assign($('#scene').style, { opacity: 1 - eo3(x), transform: `scale(${lerp(1, 1.06, ei3(x))})` });
+  homeReveal(seg(t, 2.32, 2.75));
+}
+render(0);
+</script>

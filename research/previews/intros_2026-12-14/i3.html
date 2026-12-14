@@ -1,0 +1,89 @@
+<!doctype html><meta charset="utf-8"><title>Alpenglow</title><link rel="stylesheet" href="base.css">
+<style>
+#sky { position: absolute; inset: 0; background: linear-gradient(#04030b 0%, #07060f 38%, #000 70%); }
+#warm { position: absolute; left: -200px; top: -100px; width: 790px; height: 790px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(255,150,110,.28) 0%, rgba(241,140,90,.12) 28%, rgba(157,89,238,.07) 50%, rgba(0,0,0,0) 70%); }
+.wm { top: 64px; font-size: 13px; letter-spacing: .62em; padding-left: .62em; }
+#hello { position: absolute; top: 612px; left: 0; right: 0; text-align: center; font: 600 12px Inter, sans-serif; letter-spacing: .34em; color: #f3e6c4; text-transform: uppercase; }
+#bot { position: absolute; top: 640px; left: 0; right: 0; display: flex; justify-content: center; }
+#bot span { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; font: 600 12.5px Inter, sans-serif; color: #77db89;
+  background: rgba(119,219,137,.08); border: 1px solid rgba(119,219,137,.28); }
+#bot i { width: 7px; height: 7px; border-radius: 50%; background: #77db89; box-shadow: 0 0 10px #77db89; }
+</style>
+<div id="stage">
+ <img id="home" src="home.png">
+ <div id="scene">
+  <div id="sky"></div><div id="warm"></div>
+  <svg class="full" id="sv" viewBox="0 0 390 844"><defs>
+   <g id="dd"></g>
+  </defs><g id="stars"></g><g id="mtn"></g><rect y="560" width="390" height="284" fill="url(#fade)"/><g id="fx"></g></svg>
+  <div class="wm" id="wm">OLYMPUS</div>
+  <div id="hello">Good afternoon</div>
+  <div id="bot"><span><i></i>Bot on · 5 of 5 armed</span></div>
+ </div>
+</div>
+<script src="lib.js"></script>
+<script>
+window.T = 2.85;
+const sv = $('#sv');
+sv.querySelector('defs').innerHTML = mountainDefs('m') + STARDEFS + `
+ <linearGradient id="alp" gradientUnits="userSpaceOnUse" x1="0" y1="232" x2="0" y2="700">
+  <stop id="a0" offset="0" stop-color="#ffd9a8" stop-opacity=".85"/><stop id="a1" offset=".2" stop-color="#ff9e7a" stop-opacity=".42"/>
+  <stop id="a2" offset=".3" stop-color="#9d59ee" stop-opacity=".0"/></linearGradient>
+ <linearGradient id="streak" x1="0" x2="1"><stop offset="0" stop-color="#ffe9a8" stop-opacity="0"/><stop offset=".5" stop-color="#fff8e6"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></linearGradient>
+ <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".45" stop-color="#000" stop-opacity=".85"/><stop offset="1" stop-color="#000"/></linearGradient>
+ <radialGradient id="peakglow"><stop offset="0" stop-color="#ffb98a" stop-opacity=".55"/><stop offset=".4" stop-color="#ff8f6a" stop-opacity=".16"/><stop offset="1" stop-color="#ff8f6a" stop-opacity="0"/></radialGradient>`;
+// deterministic stars
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const STARS = Array.from({ length: 80 }, () => ({ x: rnd() * 390, y: rnd() * 430, r: .35 + rnd() * rnd() * 1.3, ph: rnd() * 6.28, sp: 2 + rnd() * 5, a: .25 + rnd() * .75 }));
+const sg = $('#stars');
+STARS.forEach(s => el('circle', { cx: s.x.toFixed(1), cy: s.y.toFixed(1), r: s.r.toFixed(2), fill: '#fff' }, sg));
+const M = $('#mtn');
+M.innerHTML = `<g id="mt" transform="${PLACE(300, .62)}">
+  <circle cx="512" cy="300" r="520" fill="url(#peakglow)" id="pg"/>
+  ${mountainBody('m')}
+  <polygon id="lightR" points="512,232 ${P([...RIDGE].reverse().reverse())} 928,904" fill="url(#alp)" style="mix-blend-mode:screen"/>
+  <polygon id="lightL" points="512,232 ${P(RIDGE)} 96,904" fill="url(#alp)" opacity=".38" style="mix-blend-mode:screen"/>
+ </g>`;
+// lit face polygon order: summit, right base, ridge reversed
+$('#lightR').setAttribute('points', P([[512, 232], [928, 904], ...RIDGE.slice().reverse()]));
+$('#lightL').setAttribute('points', P([[512, 232], ...RIDGE, [96, 904]]));
+const fx = $('#fx'), [sx, sy] = toPhone(512, 226);
+fx.innerHTML = `<g transform="translate(${sx} ${sy})"><circle r="70" fill="url(#glow)" id="sglow"/>
+  <rect id="stk" x="-150" y="-1.2" width="300" height="2.4" rx="1.2" fill="url(#streak)"/>
+  <path id="star" d="${starPath(15, 10, 2.6)}" fill="url(#starfill)"/></g>`;
+function render(t) {
+  // stars twinkle, fade in
+  const sIn = seg(t, 0, .5);
+  sg.childNodes.forEach((c, i) => { const s = STARS[i]; c.setAttribute('opacity', (sIn * s.a * (.55 + .45 * Math.sin(s.ph + t * s.sp))).toFixed(3)); });
+  // the mountain rises out of the dark slightly
+  const mIn = eo3(seg(t, 0, .9));
+  $('#mt').setAttribute('transform', `translate(0 ${lerp(26, 0, mIn)}) ` + PLACE(300, .62));
+  $('#mt').style.opacity = lerp(.25, 1, mIn);
+  // first light creeps down from the summit
+  const L = eio3(seg(t, .3, 1.55));
+  const y2 = lerp(240, 980, L);
+  set($('#alp'), { y2 });
+  $('#a0').setAttribute('stop-opacity', (.85 * seg(t, .3, .6)).toFixed(3));
+  $('#a1').setAttribute('offset', lerp(.25, .5, L)); $('#a2').setAttribute('offset', lerp(.3, .78, L));
+  $('#pg').setAttribute('opacity', (seg(t, .4, 1.4) * (.85 + .15 * Math.sin(t * 3))).toFixed(3));
+  $('#warm').style.opacity = eo3(seg(t, .3, 1.6));
+  $('#warm').style.transform = `scale(${lerp(.7, 1.05, eo3(seg(t, .3, 2)))})`;
+  // the summit star: ignites, then a glint across the sky
+  const ig = seg(t, .85, 1.25), pop = ig < 1 ? eo3(ig) * 1.25 : 1.25 - .25 * eo3(seg(t, 1.25, 1.6));
+  $('#star').setAttribute('transform', `scale(${pop.toFixed(3)}) rotate(${lerp(-45, 0, eo4(ig))})`);
+  $('#sglow').setAttribute('opacity', (ig * (.85 + .15 * Math.sin(t * 6))).toFixed(3));
+  const gl = seg(t, 1.1, 1.55); $('#stk').setAttribute('opacity', Math.sin(gl * Math.PI).toFixed(3));
+  $('#stk').setAttribute('transform', `scale(${lerp(.2, 1.15, eo3(gl))} 1)`);
+  // words
+  const w = eo3(seg(t, .25, 1.1));
+  Object.assign($('#wm').style, { opacity: w, letterSpacing: lerp(.9, .62, w) + 'em', filter: `blur(${lerp(5, 0, w)}px)` });
+  const h = eo3(seg(t, 1.15, 1.6)); Object.assign($('#hello').style, { opacity: h, transform: `translateY(${lerp(10, 0, h)}px)` });
+  const b = eo3(seg(t, 1.35, 1.8)); Object.assign($('#bot').style, { opacity: b, transform: `translateY(${lerp(10, 0, b)}px)` });
+  // exit: the scene sinks and fades, Home comes up
+  const x = seg(t, 2.2, 2.75);
+  Object.assign($('#scene').style, { opacity: 1 - eo3(x), transform: `translateY(${lerp(0, 30, ei3(x))}px) scale(${lerp(1, 1.04, eo3(x))})` });
+  homeReveal(seg(t, 2.35, 2.85));
+}
+render(0);
+</script>
