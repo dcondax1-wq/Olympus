@@ -813,6 +813,11 @@ function drawLabels(follow) {
     return worst;
   };
   const put = (b, owner, d) => { const r = [b[0], b[1], b[2], b[3], owner, d]; cellsOf(b, (key) => { let l = grid.get(key); if (!l) grid.set(key, (l = [])); l.push(r); }); };
+  const o = el.wrap.getBoundingClientRect();                         // names never sit under the map's own buttons, the legend or the banner
+  for (const c of document.querySelectorAll('.ku-ctl, .ku-legend, .ku-banner')) {
+    const a = c.getBoundingClientRect();
+    if (a.width && !c.hidden) put([a.left - o.left - 3, a.top - o.top - 3, a.right - o.left + 3, a.bottom - o.top + 3], -9, -1);
+  }
   const focus = S.dim > 0.01 && (S.sel >= 0 || S.gold);
   for (const i of S.order) {                                       // the dots a name must not sit on: every hub-size note on screen
     if (S.deg[i] < SAT) break;
@@ -1011,6 +1016,11 @@ function select(i, opt = {}) {
 
 // ------------------------------------------------------------------------------------------------ the inspector (bottom sheet / side panel)
 function openInspector() { if (el.insp.hidden) { el.insp.hidden = false; el.insp.classList.remove('full'); $('#kgGrab').setAttribute('aria-expanded', 'false'); } }
+function sheetCover() {                                            // the phone's map controls ride just above the inspector sheet
+  const c = isWide() || EMBED || el.insp.hidden ? 0 : Math.max(0, el.stage.getBoundingClientRect().bottom - el.insp.getBoundingClientRect().top);
+  el.kg.style.setProperty('--sheet-cover', `${Math.round(c)}px`);
+  el.kg.classList.toggle('ku-sheet-tall', c > el.stage.getBoundingClientRect().height - 130);
+}
 function closeInspector() { el.insp.hidden = true; el.insp.classList.remove('full'); }
 function kv(icon, k, v) { const row = h('div', { class: 'ku-kv' }); row.append(svg(ICON[icon]), h('span', { text: k }), v && v.nodeType ? v : h('b', { text: v })); return row; }
 function nbByGroup(i) {
@@ -1053,7 +1063,7 @@ function renderInspector(i) {
     for (const [g, list] of groups) {
       const btn = h('button', { type: 'button', class: 'ku-ci' + (S.focusG === g ? ' on' : ''), 'aria-label': `${S.groups[g][1]}: ${list.length} linked notes, show them on the graph`,
         onclick: () => { S.focusG = S.focusG === g ? -1 : g; S.itab = S.focusG >= 0 ? String(g) : 'overview'; relight(); renderInspector(i); } },
-      gIcon(S.groups[g][0]), h('span', { class: 't' }, h('b', { text: S.groups[g][1] }), h('small', { text: `${fmt(list.length)} linked ${list.length === 1 ? 'note' : 'notes'}` })));
+      gIcon(S.groups[g][0]), h('span', { class: 't', text: S.groups[g][1] }), h('span', { class: 'n', text: fmt(list.length) }));
       btn.append(svg(ICON.chev)); ci.append(btn);
     }
     cards.append(ci);
@@ -1076,7 +1086,7 @@ function renderInspector(i) {
     b.append(h('p', { class: 'ku-note', text: `Lit on the graph: ${S.title[i]} and its ${fmt(list.length)} linked ${S.groups[g][1].toLowerCase()}.` }));
   }
   const acts = h('div', { class: 'ku-acts' });
-  const ex = h('button', { type: 'button', class: 'ku-btn', id: 'kgExplore', 'aria-pressed': String(!!S.explore), onclick: () => explore(i) }); ex.append(svg(ICON.net), h('span', { text: S.explore ? 'Show all' : isWide() ? 'Explore connections' : 'Explore' }));
+  const ex = h('button', { type: 'button', class: 'ku-btn', id: 'kgExplore', 'aria-pressed': String(!!S.explore), onclick: () => explore(i) }); ex.append(svg(ICON.net), h('span', { text: S.explore ? 'Show all' : 'Explore' }));
   if (!S.explore) ex.setAttribute('aria-label', 'Explore connections');
   const cp = h('button', { type: 'button', class: 'ku-btn', id: 'kgCompare', onclick: () => { S.cmpPick = true; toast(`Compare: tap another note, or search for it.`, 6000); } }); cp.append(svg(ICON.cmp), h('span', { text: 'Compare' }));
   const ask = h('a', { class: 'ku-btn gold', id: 'kgAsk', href: `dp/oracle.html?q=${encodeURIComponent(S.title[i])}&focus=${encodeURIComponent(S.nid[i])}` }); ask.append(svg(ICON.oracle), h('span', { text: 'Ask ORACLE' }));
@@ -1207,7 +1217,7 @@ function applyView(v) {
   S.relOn = new Uint8Array(S.kinds.map((k) => ((v.rels || []).includes(k.key) ? 0 : 1)));
   S.depth = clamp(+v.depth || 1, 1, 3); S.viaHubs = !!v.viaHubs; S.explore = null; banner();
   S.clusterMode = !!v.clusters; S.collapsed = new Set(S.clusterMode ? S.clusters.map((c, k) => k).filter((k) => !(v.open || []).includes(S.clusters[k].label)) : []);
-  $('#kgClusterBtn').setAttribute('aria-pressed', String(S.clusterMode));
+  for (const b of document.querySelectorAll('[data-clusters]')) b.setAttribute('aria-pressed', String(S.clusterMode));
   const i = v.sel ? S.nid.indexOf(v.sel) : -1;
   select(i, { fly: false });
   if (i >= 0 && v.explore) explore(i);
@@ -1231,7 +1241,7 @@ function popViews() {
 function setClusters(on) {
   S.clusterMode = on;
   S.collapsed = new Set(on ? S.clusters.map((c, k) => k).filter((k) => !(S.sel >= 0 && S.cl[S.sel] === k)) : []);
-  $('#kgClusterBtn').setAttribute('aria-pressed', String(on));
+  for (const b of document.querySelectorAll('[data-clusters]')) b.setAttribute('aria-pressed', String(on));
   recompute();
   if (on) toast(`${fmt(S.clusters.length)} clusters (a seeded grouping of the links). Tap one to open it.`);
 }
@@ -1565,7 +1575,10 @@ function wire() {
   for (const b of document.querySelectorAll('[data-pop]')) b.addEventListener('click', () => openPop(b.dataset.pop, b));
   $('#kgPopX').addEventListener('click', closePop);
   el.scrim.addEventListener('click', closePop);
-  $('#kgClusterBtn').addEventListener('click', () => setClusters(!S.clusterMode));
+  for (const b of document.querySelectorAll('[data-clusters]')) b.addEventListener('click', () => setClusters(!S.clusterMode));
+  const chips = $('#kgChips'), more = () => chips.classList.toggle('more', chips.scrollLeft + chips.clientWidth < chips.scrollWidth - 2);
+  chips.addEventListener('scroll', more, { passive: true }); new ResizeObserver(more).observe(chips);   // the fade only when more chips hide
+  new MutationObserver(sheetCover).observe(el.insp, { attributes: true, attributeFilter: ['hidden', 'class'] }); new ResizeObserver(sheetCover).observe(el.insp);
   $('#kgFullBtn').addEventListener('click', () => setFull(!document.documentElement.dataset.dpFull));
   $('#kgExitFull').addEventListener('click', () => setFull(false));
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.documentElement.dataset.dpFull) setFull(false); });
