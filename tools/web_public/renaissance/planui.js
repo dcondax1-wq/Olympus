@@ -31,6 +31,12 @@ export function save() {
   return A.saveOk;
 }
 export function backup() { lsSet(C.BACKUP_KEY, JSON.stringify(C.exportObj(A.tasks, A.st, Date.now()))); }
+/* the theme on this phone (night-planner 2026-12-13): 'dark' (OLYMPUS NIGHT, the default) | 'light' | 'auto' (like the phone).
+   The head script of planner.html reads the same key before the first paint; private mode keeps the choice for this visit only. */
+export const THEME_KEY = 'ren.planner.theme';
+let themeMem = null;
+export function themePref() { const v = themeMem || lsGet(THEME_KEY); return v === 'light' || v === 'auto' ? v : 'dark'; }
+export function setThemePref(v) { const x = v === 'light' || v === 'auto' ? v : 'dark'; themeMem = lsSet(THEME_KEY, x) ? null : x; }
 export function commit(msg, undo) { save(); A.render(); if (msg) toast(msg, undo); }
 /** snapshot for one-tap undo */
 export function snap() { const t = JSON.stringify(A.tasks), s = JSON.stringify(A.st); return () => { A.tasks = C.normTasks(JSON.parse(t)); A.st = C.normState(JSON.parse(s)); commit('Undone'); }; }
@@ -57,6 +63,7 @@ const ICONS = {
   folder: 'M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z', timer: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 1.5M9.5 2.5h5',
   leaf: 'M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l6-6', pen: 'M4.5 19.5l1-4L15.5 5.5a2.1 2.1 0 0 1 3 3L8.5 18.5zM13.5 7.5l3 3', sliders: 'M5 7h9M18 7h1M5 17h3M12 17h7M16 5v4M10 15v4',
   repeat: 'M17 2.5l3 3-3 3M4 11v-1a4.5 4.5 0 0 1 4.5-4.5H20M7 21.5l-3-3 3-3M20 13v1a4.5 4.5 0 0 1-4.5 4.5H4', link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  coin: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM14.8 9.3c-.5-.9-1.5-1.4-2.8-1.4-1.6 0-2.7.8-2.7 2s1 1.7 2.7 2.1 2.9.9 2.9 2.2-1.2 2.1-2.9 2.1c-1.4 0-2.5-.6-3-1.6M12 6.4v1.5M12 16.2v1.5',
   phone: 'M8 3.5h8a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 19V5A1.5 1.5 0 0 1 8 3.5zM11 17.5h2', sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4',
 };
 export function icon(name) {

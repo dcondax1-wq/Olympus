@@ -111,7 +111,7 @@ export function openEvent(id, preset, occ) {
       const undo = snap();
       if (old) A.st.events = A.st.events.map((x) => (x.id === old.id ? e : x)); else A.st.events.push(e);
       if (e.remind && A.st.prefs.notify && 'Notification' in window && Notification.permission === 'default') toast('Allow alerts in My day to get reminders as notifications');
-      closeSheet(); commit(old ? 'Event saved' : `Added to ${C.dayWord(e.day, T.day)}`, undo);
+      closeSheet(); commit(old ? 'Event saved' : `Added to ${C.dayWordLc(e.day, T.day)}`, undo);
     };
     const foot = h('div', { class: 'sh-foot' }, btn(old ? 'Save' : 'Add event', saveIt, 'pri'));
     if (old) {
@@ -134,7 +134,7 @@ export function openPlan(day0) {
     b.appendChild(h('label', { class: 'ck' }, h('input', { type: 'checkbox', checked: fill, onchange: (e) => { fill = e.target.checked; repaintSheet(); } }), 'Also fill free time with tasks due this week'));
     if (r.blocks.length) {
       b.appendChild(h('ul', { class: 'prop' }, r.blocks.map((x) => h('li', {}, h('span', { class: 'tm' }, C.fmtTime(x.start), h('br'), h('small', { text: 'to ' + C.fmtTime(x.end) })), h('div', {}, h('b', { text: byId.get(x.id).text }), h('small', { text: x.why }))))));
-    } else b.appendChild(h('p', { class: 'empty', text: `Nothing to plan for ${C.dayWord(day, T.day).toLowerCase()}: no open task due by then without a set time. Give tasks a date (or put them on Today) and an estimate like 30m, and they show up here.` }));
+    } else b.appendChild(h('p', { class: 'empty', text: `Nothing to plan for ${C.dayWordLc(day, T.day)}: no open task due by then without a set time. Give tasks a date (or put them on Today) and an estimate like 30m, and they show up here.` }));
     if (r.unplaced.length) b.appendChild(h('div', { class: 'f' }, h('span', { text: 'Not placed' }), h('ul', { class: 'mini' }, r.unplaced.map((u) => h('li', {}, h('span', {}, byId.get(u.id).text, h('small', { text: u.why })))))));
     b.appendChild(h('p', { class: 'hint', text: `${C.fmtDur(r.free)} stays free after this plan. Rules: pinned, overdue, due, then priority; high-focus tasks go in your ${P.peak} hours; ${P.buffer} min between blocks.` }));
     b.appendChild(h('div', { class: 'sh-foot' }, btn(`Accept plan${r.blocks.length ? ` (${r.blocks.length})` : ''}`, () => {
@@ -201,7 +201,7 @@ function gridView(root, days, T, weekMode) {
       else if (x.bg) { e.style.left = '0'; e.style.right = '0'; e.style.pointerEvents = 'none'; }
       else if (n > 1 && y.of > 1) { const o = y.lane * 12; e.style.left = `${o + 2}px`; e.style.width = `calc(100% - ${o + 4}px)`; e.style.zIndex = String(2 + y.lane); e.style.boxShadow = y.lane ? '-2px 0 0 var(--surface)' : ''; }
       else { const w = 100 / y.of; e.style.left = `calc(${y.lane * w}% + 2px)`; e.style.width = `calc(${w}% - 4px)`; }
-      if (x.done || x.missed) e.style.opacity = '.55';
+      if (x.done || x.missed) e.classList.add('dim');
       col.appendChild(e);
     }
     if (d === T.day && T.min >= H0 * 60 && T.min <= H1 * 60) { const nl = h('div', { class: 'nowl' }); nl.style.top = top(T.min) + 'px'; col.appendChild(nl); }
@@ -218,7 +218,7 @@ function agendaRows(day, T) {
   for (const x of it.timed) out.push({ x, tm: C.fmtTime(x.start) });
   return out.map(({ x, tm }) => {
     const b = h('button', { type: 'button', class: 'ag', onclick: () => openItem(x) }, h('span', { class: 'tm', text: tm }), h('span', {}, h('b', { text: x.title }), x.sub ? h('small', { text: x.sub }) : null));
-    b.style.setProperty('--c', COLOR(x.color || (x.kind === 'fixed' ? 'deadlines' : x.cal))); if (x.done || (x.missed)) b.style.opacity = '.6'; return b;
+    b.style.setProperty('--c', COLOR(x.color || (x.kind === 'fixed' ? 'deadlines' : x.cal))); if (x.done || (x.missed)) b.classList.add('dim'); return b;
   });
 }
 function monthView(root, T) {

@@ -84,13 +84,15 @@ export const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export const WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 export const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-export function dayShort(day) { const [, m, d] = day.split('-').map(Number); return `${WD[dow(day)]} ${d} ${MON[m - 1]}`; }
+export function dayShort(day) { const [, m, d] = day.split('-').map(Number); return `${WD[dow(day)]} ${MON[m - 1]} ${d}`; }   // US order, as the rest of Olympus: 'Fri Dec 11'
 export function dayLong(day) { const [, m, d] = day.split('-').map(Number); return `${WDL[dow(day)]}, ${MONL[m - 1]} ${d}`; }
 /** 'Today' / 'Tomorrow' / 'Yesterday' / 'Fri 12 Dec' */
 export function dayWord(day, today) {
   if (!validDay(day)) return ''; const k = daysBetween(today, day);
   return k === 0 ? 'Today' : k === 1 ? 'Tomorrow' : k === -1 ? 'Yesterday' : dayShort(day);
 }
+/** the same inside a sentence: 'overdue since yesterday', 'due Fri Dec 11' */
+export const dayWordLc = (day, today) => { const w = dayWord(day, today); return /^(Today|Tomorrow|Yesterday)$/.test(w) ? w.toLowerCase() : w; };
 /* New York wall-clock time -> the phone's local day and time (the US daylight rule, no Intl: the same on every phone) */
 function nthSunday(y, m0, n) { const dw = new Date(Date.UTC(y, m0, 1)).getUTCDay(); return 1 + ((7 - dw) % 7) + (n - 1) * 7; }
 function etOffsetMin(ms) { const y = new Date(ms).getUTCFullYear(), a = Date.UTC(y, 2, nthSunday(y, 2, 2), 7), b = Date.UTC(y, 10, nthSunday(y, 10, 1), 6); return ms >= a && ms < b ? -240 : -300; }
@@ -269,10 +271,10 @@ export function top3(tasks, today) {
 }
 export function reason(t, today) {
   const bits = [];
-  if (t.due && t.due < today) bits.push(`overdue since ${dayWord(t.due, today)}`);
+  if (t.due && t.due < today) bits.push(`overdue since ${dayWordLc(t.due, today)}`);
   else if (t.due === today) bits.push(t.time ? `due today at ${fmtTime(t.time)}` : 'due today');
   else if (t.status === 'today') bits.push('you put it on today');
-  else if (t.due) bits.push(`due ${dayWord(t.due, today)}`);
+  else if (t.due) bits.push(`due ${dayWordLc(t.due, today)}`);
   if (t.prio) bits.push(`priority ${t.prio}`);
   return bits.join(' · ') || 'open task';
 }
@@ -804,7 +806,7 @@ export function suggestions(st, tasks, today, nowMin, extra) {
   for (const g of st.goals.filter((g) => !g.done && !g.archived && g.review && g.review <= today).slice(0, 1)) out.push({ id: 'goal:' + g.id, text: `Review goal "${g.title}"`, why: `You set its review for ${dayWord(g.review, today)}.`, act: { kind: 'goal', id: g.id, label: 'Review' } });
   for (const p of st.projects.filter((p) => p.status === 'active' && p.deadline && p.deadline >= today && daysBetween(today, p.deadline) <= 7)) {
     const open = tasks.filter((t) => t.project === p.id && !t.done).length;
-    if (open) { out.push({ id: 'proj:' + p.id, text: `${p.name}: deadline ${dayWord(p.deadline, today)}, ${open} task${open === 1 ? '' : 's'} open`, why: 'The project deadline is within a week.', act: { kind: 'project', id: p.id, label: 'Open project' } }); break; }
+    if (open) { out.push({ id: 'proj:' + p.id, text: `${p.name}: deadline ${dayWordLc(p.deadline, today)}, ${open} task${open === 1 ? '' : 's'} open`, why: 'The project deadline is within a week.', act: { kind: 'project', id: p.id, label: 'Open project' } }); break; }
   }
   if (!st.prefs.daySet && (T.length || st.events.length)) out.push({ id: 'day', text: 'Set your day: wake, sleep and work hours', why: 'The free time and the planner use 7 AM to 10 PM until you set yours.', act: { kind: 'settings', label: 'Set my day' } });
   return out.slice(0, 6);
