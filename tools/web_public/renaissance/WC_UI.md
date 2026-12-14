@@ -8,10 +8,10 @@ wccore.js, wcdepts.css) and the older department views (plancal.js, plangoal.js,
 ## Imports (exact URLs: a different ?v makes a second copy of the store)
 
 ```js
-import * as C from './plancore.js?v=2';
+import * as C from './plancore.js?v=3';
 import { A, h, clear, now, save, commit, snap, sheet, closeSheet, closeAll, repaintSheet, toast, icon, ico, btn, field, select,
   taskRow, taskList, openTask, toggleDone, quickAdd, wcPanel, wcCheck, wcNum, wcBar, wcProg, wcChip, wcMeta, wcBtn, wcEmpty, wcMore,
-  wcTabs, wcStrip, textSheet, CAT_ICON, catColor, whereOf } from './planui.js?v=2';
+  wcTabs, wcStrip, textSheet, CAT_ICON, catColor, whereOf } from './planui.js?v=3';
 ```
 Never bump these tags by hand (the lead's tools/bump_versions.py bumps every reference together). New files start at `?v=1`.
 

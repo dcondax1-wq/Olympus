@@ -6,7 +6,7 @@ renaissance/planner.html + planner.js (the shell) + wcweek.js (Weekly) + wcday.j
 
 a. static: the page (light only, wc.css after plan.css, Inter, the header with search + quick create, the 5-destination nav, the ONE
    bottom bar = the site's 6-tab bar, botlight), the SPEC colour tokens and their contrast, no outside host but Google Fonts, no innerHTML,
-   no 'BLITZ', no account-like number, no sample entries, storage only in planui.js, one copy of the store (every import ?v=2).
+   no 'BLITZ', no account-like number, no sample entries, storage only in planui.js, one copy of the store (every import of a module carries the same ?v).
 b. node (plancore.js): a blank plan has no weeks / days / wins / waiting; the old one-line day focus is copied into the day plan and
    kept; bad weeks / wins / waiting rows are dropped; week labels across months and years; key deadlines (overdue / today / soon);
    the day's top 3 (set slots, then pinned tasks, never more than 3); the suggested focus carries a reason; habits shown carry forward.
@@ -98,13 +98,13 @@ def static():
     check("a. storage only through planui.js (exactly 2 localStorage uses, both inside try); the shell, Weekly and Daily never touch it",
           len(re.findall(r"localStorage\.", read("planui.js"))) == 2 and all("localStorage" not in t for t in js.values()))
     imps = [m for t in js.values() for m in re.findall(r"from '\./(plancore|planui)\.js(\?v=\d+)?'", t)]
-    check("a. one copy of the store: every import of plancore / planui uses ?v=2 (a different URL would load a second store)", imps and all(v == "?v=2" for _, v in imps), imps)
+    check("a. one copy of the store: every import of plancore / planui uses ONE tag per module (a different URL would load a second store)", imps and all(len({v for m, v in imps if m == mod}) == 1 for mod in ("plancore", "planui")), imps)
     pj = js["planner.js"]
     check("a. the shell: the departments load by dynamic import with a placeholder when missing (wctasks / wcgoals / wcmore ?v=1), old hashes redirect (today, cal, review, settings)",
           "import(`./${name}?v=1`)" in pj and all(f"'{m}.js'" in pj for m in ("wctasks", "wcgoals", "wcmore")) and re.search(r"today:\s*'daily'", pj)
           and re.search(r"cal:\s*'more/calendar'", pj) and re.search(r"review:\s*'more/reviews'", pj), None)
     check("a. Daily ends with the task checklist (owner 2026-12-14: nothing invented after it)", re.search(r"root\.appendChild\(checklist\([^)]*\)\);\s*//[^\n]*\n\}", js["wcday.js"]) is not None)
-    check("a. WC_UI.md: the module contract names the routes, the exact imports and the class names", all(x in read("WC_UI.md") for x in ("#more/", "plancore.js?v=3", ".wc-panel", "renderTasks")))
+    check("a. WC_UI.md: the module contract names the routes, the exact imports and the class names", all(x in read("WC_UI.md") for x in ("#more/", "plancore.js?v=", ".wc-panel", "renderTasks")))
 
 
 # ------------------------------------------------------------------------------------------------ b. node
