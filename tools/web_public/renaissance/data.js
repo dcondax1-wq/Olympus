@@ -205,7 +205,7 @@ function drawUniverse(G, cv, W, H) {
   // fit: trimmed bounds (the 1% strays may touch the rim), a little wider than the layout to fill a wide card, between contain and cover
   const xs = Float32Array.from(X).sort(), ys = Float32Array.from(Y).sort(), c = Math.floor(N * 0.01);      // typed sorts: numeric and fast
   const x0 = xs[c], x1 = xs[N - 1 - c], y0 = ys[c], y1 = ys[N - 1 - c];
-  const padX = phone ? 14 : 28, padT = 44, padB = 32, aw = W - 2 * padX, ah = H - padT - padB;
+  const short = H < 300, padX = phone ? 12 : 28, padT = short ? 32 : 44, padB = short ? 22 : 32, aw = W - 2 * padX, ah = H - padT - padB;   // a short phone card: thinner title and foot bars
   const kx = clamp((aw / ah) / ((x1 - x0) / (y1 - y0 || 1)), 1, 1.3);
   const sx = aw / ((x1 - x0 || 1) * kx), sy = ah / (y1 - y0 || 1), s = Math.min(sx, sy) * 1.04;      // contain: the whole universe in the card
   const ox = W / 2 - ((x0 + x1) / 2) * kx * s, oy = padT + ah / 2 - ((y0 + y1) / 2) * s;
@@ -284,7 +284,6 @@ function drawUniverse(G, cv, W, H) {
   const tD = performance.now();
   PERF.split = { setup: Math.round(tA - t0), links: Math.round(tB - tA), nodes: Math.round(tC - tB), labels: Math.round(tD - tC) };
   return { ms: tD - t0 };
-  return performance.now() - t0;
 }
 
 let lastW = 0;

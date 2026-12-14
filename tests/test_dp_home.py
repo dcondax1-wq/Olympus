@@ -231,10 +231,17 @@ def browser_checks(db, kg):
                     s = p.evaluate("DATAPAGE.sources().summary")
                     check("d. 393: the Source Health card = the states computed now", hl.startswith(f"{len(db['cards'])} sources") and (f"{s['stale']} stale" in hl if s["stale"] else True), [hl, s])
                     check("d. 393: the Knowledge Base card shows the vault's real as-of", db["graph"]["asof"] in p.text_content("#dhKbT"), p.text_content("#dhKbT"))
-                    ui = p.evaluate("""() => { const r = (s) => document.querySelector(s).getBoundingClientRect();
-                        return {uni: r('#dtHero').top, strip: r('#dhStrip').top, grp: r('#dhGroups').top, src: r('#dtCards').top, h: innerHeight}; }""")
-                    check("d. 393: first screen = heading, search, counts, health, the preview; the source list below the fold",
-                          ui["strip"] < ui["uni"] < ui["grp"] < ui["src"] and ui["uni"] < 400 and ui["src"] > ui["h"], ui)
+                    ui = p.evaluate("""() => { const r = (s) => document.querySelector(s).getBoundingClientRect(), H = (s) => Math.round(r(s).height);
+                        const rows = [...document.querySelectorAll('.dh-grp li')].map((e) => Math.round(e.getBoundingClientRect().height));
+                        return {uni: r('#dtHero').top, strip: r('#dhStrip').top, grp: r('#dhGroups').top, grpEnd: r('#dhGroups').bottom, disc: r('#dhDisc').top,
+                          src: r('#dtCards').top, tab: r('nav.tabbar').top, h: innerHeight, title: Math.abs(r('.dh-title h1').top - r('.dh-tag').top) < 14,
+                          search: H('.dh-search'), strip_h: H('#dhStrip'), card: H('#dhHealth'), uni_h: H('#dtHero'), rows: [Math.min(...rows), Math.max(...rows)]}; }""")
+                    check("d. 393: first screen (ref 07 density) = heading and tagline on one row, search, counts, the 2 cards, the preview, "
+                          "all 4 groups and Latest Discoveries above the tab bar; the source list below it",
+                          ui["strip"] < ui["uni"] < ui["grp"] < ui["disc"] < ui["src"] and ui["title"] and ui["grpEnd"] <= ui["tab"] and ui["disc"] < ui["tab"] - 24
+                          and ui["src"] > ui["tab"], ui)
+                    check("d. 393: the density scale (search 38, strip <= 48, cards <= 50, preview 200 - 236, group rows 30 - 34 visual)",
+                          ui["search"] <= 40 and ui["strip_h"] <= 48 and ui["card"] <= 50 and 200 <= ui["uni_h"] <= 236 and ui["rows"][0] >= 30 and ui["rows"][1] <= 34, ui)
                     pf = p.evaluate("DATAPAGE.perf()")
                     check("d. 393: the preview is drawn once, fast (< 250 ms here)", 0 < pf.get("drawMs", 0) < 250, pf)
                 check(f"d. {w}: no sideways scroll", AK.no_sideways(p), p.evaluate("[document.documentElement.scrollWidth, innerWidth]"))

@@ -3,57 +3,69 @@
    (393 x 852), 375 - 430 and desktop. Every tap >= 44 px (its own box). The Knowledge Universe preview is a still drawing (data.js). */
 body.dh { background: var(--dp-bg); }
 .dh-page { padding-top: calc(env(safe-area-inset-top, 0px) + 2px); }
+/* Density (lead 2026-12-14, the Weekly Command planner scale): title 26 px, panel heads 13 px caps, rows 13 px, meta 11.5 px, 8 px gaps,
+   30 - 38 px visual rows. Every tap target stays a REAL 44 px box: a 44 px element with negative margins (the pill or row is drawn
+   inside it), never a ::after hit area. At 393 x 852 the whole first screen (heading to Latest Discoveries) sits above the tab bar. */
 
 /* top bar: back to HQ · the Olympus mark · Ask JARVIS */
-.dh-top { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; min-height: 50px; margin: 0 -6px; }
+.dh-top { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; min-height: 44px; margin: 0 -6px; }
 .dh-ic-btn { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--dp-r); color: #c9d1da; }
-.dh-ic-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.dh-ic-btn svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .dh-ic-btn:first-child svg { stroke: var(--dp-gold); stroke-width: 2; }
 .dh-brand { justify-self: center; display: inline-flex; align-items: center; gap: 10px; color: #e7eaee; }
-.dh-brand svg { width: 24px; height: 24px; fill: none; stroke: var(--dp-gold); stroke-width: 1.6; stroke-linejoin: round; }
-.dh-brand span { font-size: 13px; font-weight: 600; letter-spacing: .42em; text-indent: .42em; }
+.dh-brand svg { width: 22px; height: 22px; fill: none; stroke: var(--dp-gold); stroke-width: 1.6; stroke-linejoin: round; }
+.dh-brand span { font-size: 12.5px; font-weight: 600; letter-spacing: .42em; text-indent: .42em; }
 
-/* heading + tagline */
-.dh-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 4px 0 10px; }
-.dh-title h1 { margin: 0; font-size: 25px; line-height: 30px; font-weight: 700; letter-spacing: .055em; color: var(--dp-text); }
-.dh-tag { margin: 0; display: flex; flex-wrap: wrap; gap: 0 2px; font-size: 12px; line-height: 18px; color: var(--dp-text2); }
-.dh-tag span + span::before { content: "·"; margin: 0 6px 0 4px; color: var(--dp-text3); }
+/* heading + tagline on one 30 px row. The full tagline needs ~420 px beside the 26 px title; a phone gives 347 - 402, so below 460 px
+   it sits as a two-line block at the right of the title (still one row), from 460 px as one line */
+.dh-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 10px; margin: 0 0 6px; }
+.dh-title h1 { margin: 0; font-size: 26px; line-height: 30px; font-weight: 700; letter-spacing: .04em; color: var(--dp-text); white-space: nowrap; }
+.dh-tag { margin: 0; display: flex; flex-wrap: nowrap; white-space: nowrap; font-size: 11.5px; line-height: 16px; color: var(--dp-text2); }
+.dh-tag span + span::before { content: "·"; margin: 0 4px 0 3px; color: var(--dp-text3); }
+@media (max-width: 459px) {
+  .dh-title { align-items: center; flex-wrap: nowrap; }
+  .dh-tag { display: grid; grid-template-columns: auto auto; line-height: 14px; }
+  .dh-tag span:nth-child(3)::before { content: none; }
+}
 
-/* search + Ask ORACLE */
-.dh-search { display: flex; gap: 8px; align-items: stretch; }
-.dh-q { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: var(--dp-hit); padding: 0 12px;
-  border: 1px solid var(--dp-line2); border-radius: var(--dp-r-lg); background: var(--dp-panel); }
-.dh-q:focus-within { border-color: rgba(141, 215, 234, .6); }
-.dh-q svg { width: 19px; height: 19px; flex: none; fill: none; stroke: var(--dp-text2); stroke-width: 1.7; stroke-linecap: round; }
-.dh-q input { flex: 1; min-width: 0; height: 44px; border: 0; outline: 0; background: transparent; color: var(--dp-text); font: 400 16px/1 var(--dp-font); }
-.dh-q input::placeholder { color: var(--dp-text2); }
+/* search + Ask ORACLE: 38 px pills drawn inside 44 px boxes (margin -3 px) */
+.dh-search { display: flex; gap: 8px; align-items: center; }
+.dh-q, .dh-oracle { position: relative; z-index: 0; min-height: var(--dp-hit); margin: -3px 0; }
+.dh-q::before, .dh-oracle::before { content: ""; position: absolute; z-index: -1; inset: 3px 0; border-radius: 11px; pointer-events: none; }
+.dh-q { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 7px; padding: 0 11px; }
+.dh-q::before { border: 1px solid var(--dp-line2); background: var(--dp-panel); }
+.dh-q:focus-within::before { border-color: rgba(141, 215, 234, .6); }
+.dh-q svg { width: 17px; height: 17px; flex: none; fill: none; stroke: var(--dp-text2); stroke-width: 1.7; stroke-linecap: round; }
+/* typed text stays 16 px (iOS zooms the page into smaller inputs); only the placeholder is 14 px */
+.dh-q input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; outline: 0; background: transparent; color: var(--dp-text); font: 400 16px/1 var(--dp-font); }
+.dh-q input::placeholder { color: var(--dp-text2); font-size: 14px; }
 .dh-q input::-webkit-search-cancel-button { -webkit-appearance: none; }
-.dh-oracle { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: var(--dp-hit); padding: 0 14px;
-  border: 1px solid rgba(241, 193, 75, .8); border-radius: var(--dp-r-lg); color: var(--dp-gold); font-size: 14px; font-weight: 600; white-space: nowrap;
-  background: rgba(241, 193, 75, .04); }
-.dh-oracle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
-.dh-oracle:active, .dh-mini:active, .dh-disc:active, .dh-grp a:active { background-color: rgba(141, 215, 234, .06); }
+.dh-oracle { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 13px;
+  color: var(--dp-gold); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.dh-oracle::before { border: 1px solid rgba(241, 193, 75, .8); background: rgba(241, 193, 75, .04); }
+.dh-oracle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.dh-oracle:active::before, .dh-mini:active, .dh-disc:active, .dh-grp a:active { background-color: rgba(141, 215, 234, .06); }
 
-/* the count strip */
-.dh-strip { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+/* the count strip: 46 px */
+.dh-strip { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
   border: 1px solid var(--dp-line); border-radius: var(--dp-r); background: var(--dp-panel); }
-.dh-strip li { min-width: 0; padding: 8px 2px 7px; text-align: center; display: flex; flex-direction: column; gap: 1px; }
+.dh-strip li { min-width: 0; padding: 6px 2px 5px; text-align: center; display: flex; flex-direction: column; }
 .dh-strip li + li { border-left: 1px solid var(--dp-line); }
-.dh-strip b { font-size: 16.5px; line-height: 21px; font-weight: 650; color: var(--dp-text); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-.dh-strip span { font-size: 10.5px; line-height: 14px; color: var(--dp-text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dh-strip b { font-size: 17px; line-height: 20px; font-weight: 650; color: var(--dp-text); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.dh-strip span { font-size: 11px; line-height: 13px; color: var(--dp-text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dh-strip li.missing b { color: var(--dp-text3); }
 
-/* Source Health + Knowledge Base, then Latest Discoveries: one-line cards */
-.dh-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-.dh-mini, .dh-disc { display: flex; align-items: center; gap: 8px; min-height: 56px; min-width: 0; padding: 7px 8px 7px 11px;
+/* Source Health + Knowledge Base, then Latest Discoveries: 48 px cards, a 13 px title over one 11.5 px meta line */
+.dh-pair { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; }   /* the health line is the longer one */
+.dh-mini, .dh-disc { display: flex; align-items: center; gap: 7px; min-height: 48px; min-width: 0; padding: 5px 7px 5px 10px;
   border: 1px solid var(--dp-line); border-radius: var(--dp-r); background: var(--dp-panel); }
-.dh-mini-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.dh-mini-t b { font-size: 13px; line-height: 17px; font-weight: 600; color: var(--dp-text); overflow-wrap: anywhere; }
-.dh-mini-t small { font-size: 11.5px; line-height: 15px; color: var(--dp-text2); font-variant-numeric: tabular-nums; }
+.dh-mini-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.dh-mini-t b { font-size: 13px; line-height: 17px; font-weight: 600; color: var(--dp-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dh-mini-t small { font-size: 11.5px; line-height: 15px; color: var(--dp-text2); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dh-mini-t .nb { white-space: nowrap; }
-.dh-chev { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--dp-text3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.dh-mini-ic { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--dp-ice); stroke-width: 1.5; stroke-linejoin: round; }
-.dh-led { width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--dp-text3); margin: 0 2px; }
+.dh-chev { width: 13px; height: 13px; flex: none; fill: none; stroke: var(--dp-text3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dh-mini-ic { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--dp-ice); stroke-width: 1.5; stroke-linejoin: round; }
+.dh-led { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--dp-text3); margin: 0 1px; }
 .dh-led[data-s="current"], [data-lvl="ok"] > .dh-led { background: var(--dp-ok); box-shadow: 0 0 0 3px rgba(111, 211, 160, .12); }
 .dh-led[data-s="stale"], [data-lvl="warn"] > .dh-led { background: var(--dp-warn); box-shadow: 0 0 0 3px rgba(224, 180, 90, .12); }
 .dh-led[data-s="fault"], [data-lvl="bad"] > .dh-led { background: var(--dp-bad); box-shadow: 0 0 0 3px rgba(224, 122, 111, .14); }
@@ -61,42 +73,44 @@ body.dh { background: var(--dp-bg); }
 .dh-led[data-s="undated"] { background: transparent; border: 1.5px solid var(--dp-text3); }
 
 /* the Knowledge Universe preview: a still canvas drawing of kgraph.json; the whole card opens the full graph */
-.dh-uni { position: relative; display: block; margin-top: 8px; height: clamp(280px, 80vw, 340px); border-radius: var(--dp-r-lg); overflow: hidden;
+.dh-uni { position: relative; display: block; margin-top: 8px; height: clamp(200px, 54.5vw, 236px); border-radius: var(--dp-r-lg); overflow: hidden;
   border: 1px solid var(--dp-line); background: #040507; isolation: isolate; -webkit-tap-highlight-color: transparent; }
 .dh-uni canvas { position: absolute; inset: 0; z-index: 0; display: block; opacity: 1; }
 html[data-dp-motion="full"] .dh-uni canvas.fresh { animation: dhIn 500ms var(--dp-ease) both; }
 @keyframes dhIn { from { opacity: 0; } to { opacity: 1; } }
-.dh-uni-top { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 42px; display: flex; align-items: center; gap: 9px; padding: 0 10px 0 12px;
+.dh-uni-top { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 11px;
   font-size: 11.5px; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; color: #e4f2f7;
   background: linear-gradient(180deg, rgba(4, 5, 7, .82), rgba(4, 5, 7, 0)); }
-.dh-uni-ic { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--dp-ice); stroke-width: 1.5; stroke-linecap: round; }
-.dh-exp { width: 20px; height: 20px; margin-left: auto; flex: none; fill: none; stroke: #cfd8e0; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.dh-uni-foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; display: flex; align-items: baseline; gap: 8px; padding: 18px 12px 9px;
+.dh-uni-ic { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--dp-ice); stroke-width: 1.5; stroke-linecap: round; }
+.dh-exp { width: 17px; height: 17px; margin-left: auto; flex: none; fill: none; stroke: #cfd8e0; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.dh-uni-foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; display: flex; align-items: baseline; gap: 8px; padding: 12px 11px 6px;
   background: linear-gradient(180deg, rgba(4, 5, 7, 0), rgba(4, 5, 7, .86) 55%); min-width: 0; }
-.dh-uni-foot strong { flex: none; font-size: 12.5px; font-weight: 600; color: var(--dp-text); font-variant-numeric: tabular-nums; }
+.dh-uni-foot strong { flex: none; font-size: 12px; font-weight: 600; color: var(--dp-text); font-variant-numeric: tabular-nums; }
 .dh-uni-foot span { min-width: 0; font-size: 11px; color: var(--dp-text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* the four workspace groups, 2 x 2 */
+/* the four workspace groups, 2 x 2: a 13 px caps head and three 32 px rows, each row a 44 px link (margin -6 px) */
 .dh-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-.dh-grp { min-width: 0; border: 1px solid var(--dp-line); border-radius: var(--dp-r); background: var(--dp-panel); padding: 0 9px 2px 10px; }
-.dh-grp h2 { margin: 0; display: flex; align-items: center; gap: 8px; height: 38px; font-size: 11.5px; font-weight: 650; letter-spacing: .14em;
+.dh-grp { min-width: 0; border: 1px solid var(--dp-line); border-radius: var(--dp-r); background: var(--dp-panel); padding: 0 8px 0 10px; }
+.dh-grp h2 { margin: 0; display: flex; align-items: center; gap: 8px; height: 31px; font-size: 13px; font-weight: 650; letter-spacing: .12em;
   text-transform: uppercase; color: var(--dp-text); border-bottom: 1px solid var(--dp-line); }
-.dh-grp h2 svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--dp-ice); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.dh-grp h2 svg { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--dp-ice); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .dh-grp ul { list-style: none; margin: 0; padding: 0; }
+.dh-grp li { display: flow-root; }                     /* the row's -6 px margins stay inside its own li (no collapsing into the head) */
 .dh-grp li + li { border-top: 1px solid var(--dp-line); }
-.dh-grp a { display: flex; align-items: center; gap: 9px; min-height: var(--dp-hit); padding: 4px 0; font-size: 13px; line-height: 16px; color: #dce3ea; }
-.dh-grp a svg { width: 18px; height: 18px; flex: none; fill: none; stroke: #9db6c4; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
+.dh-grp a { position: relative; display: flex; align-items: center; gap: 8px; min-height: var(--dp-hit); margin: -6px 0; padding: 4px 0;
+  font-size: 13px; line-height: 16px; color: #dce3ea; }
+.dh-grp a svg { width: 16px; height: 16px; flex: none; fill: none; stroke: #9db6c4; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
 .dh-grp a span { min-width: 0; overflow-wrap: anywhere; }
 
-.dh-disc { margin-top: 8px; min-height: 60px; }
-.dh-disc-ic { width: 24px; height: 24px; flex: none; margin: 0 3px 0 1px; fill: none; stroke: var(--dp-ice); stroke-width: 1.5; stroke-linejoin: round; }
+.dh-disc { margin-top: 8px; }
+.dh-disc-ic { width: 20px; height: 20px; flex: none; margin: 0 2px 0 0; fill: none; stroke: var(--dp-ice); stroke-width: 1.5; stroke-linejoin: round; }
 .dh-disc[data-empty] small { color: var(--dp-text3); }
 
 /* below the fold */
-.dh-below { margin-top: 26px; display: grid; gap: 22px; }
+.dh-below { margin-top: 20px; display: grid; gap: 16px; }
 .dh-sec { min-width: 0; }
 .dh-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
-.dh-sec-head h2 { margin: 0; font-size: 15px; font-weight: 600; color: var(--dp-text); }
+.dh-sec-head h2 { margin: 0; font-size: 13px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: var(--dp-text); }
 .dh-all { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; min-width: 44px; padding: 0 0 0 8px; font-size: 12.5px; color: var(--dp-text2); }
 .dh-all svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .dh-cap { font-size: 11.5px; color: var(--dp-text3); }
@@ -106,10 +120,10 @@ html[data-dp-motion="full"] .dh-uni canvas.fresh { animation: dhIn 500ms var(--d
 
 /* every source: state, title, times, count (a.dt-card = the source's own page, the order of databrain.json) */
 .dh-src { border: 1px solid var(--dp-line); border-radius: var(--dp-r); background: var(--dp-panel); overflow: hidden; }
-.dh-src .dt-card { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 10px 6px 12px; }
+.dh-src .dt-card { display: flex; align-items: center; gap: 10px; min-height: var(--dp-hit); padding: 5px 10px 5px 12px; }
 .dh-src .dt-card + .dt-card { border-top: 1px solid var(--dp-line); }
 .dh-src-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.dh-src-t b { font-size: 13.5px; line-height: 18px; font-weight: 550; color: var(--dp-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dh-src-t b { font-size: 13px; line-height: 17px; font-weight: 550; color: var(--dp-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dh-src-t small { font-size: 11px; line-height: 15px; color: var(--dp-text2); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .dh-src-r { flex: 0 1 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; max-width: 44%; }
 .dh-src-r b { font-size: 11.5px; line-height: 15px; font-weight: 600; letter-spacing: .02em; }
@@ -122,10 +136,10 @@ html[data-dp-motion="full"] .dh-uni canvas.fresh { animation: dhIn 500ms var(--d
 /* recent updates: newest first, from each source's own dates */
 .dh-new { list-style: none; margin: 0; padding: 0; border: 1px solid var(--dp-line); border-radius: var(--dp-r); background: var(--dp-panel); overflow: hidden; }
 .dh-new li + li { border-top: 1px solid var(--dp-line); }
-.dh-new a { display: flex; align-items: flex-start; gap: 11px; min-height: 52px; padding: 9px 12px; }
+.dh-new a { display: flex; align-items: flex-start; gap: 11px; min-height: var(--dp-hit); padding: 7px 12px; }
 .dh-new time { flex: 0 0 46px; padding-top: 1px; font: 500 11px/15px var(--dp-mono); color: var(--dp-ice); text-transform: uppercase; }
-.dh-new-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.dh-new-t b { font-size: 13px; line-height: 17px; font-weight: 550; color: var(--dp-text); }
+.dh-new-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.dh-new-t b { font-size: 13px; line-height: 16px; font-weight: 550; color: var(--dp-text); }
 .dh-new-t small { font-size: 11.5px; line-height: 15px; color: var(--dp-text2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 
 /* the vault's note kinds */
@@ -137,35 +151,42 @@ html[data-dp-motion="full"] .dh-uni canvas.fresh { animation: dhIn 500ms var(--d
 .dh-set .dh-cap { margin: 0; flex: 1 1 220px; line-height: 16px; }
 .dh-foot { margin: 22px 2px 0; font-size: 11.5px; line-height: 16px; color: var(--dp-text3); }
 
-@media (max-width: 400px) {           /* 375 - 400: room for the whole "Search knowledge" and "Knowledge Base" */
-  .dh-oracle { padding: 0 11px; gap: 6px; }
-  .dh-oracle svg { width: 17px; height: 17px; }
+@media (max-width: 400px) {           /* 375 - 400: room for the whole "Search knowledge", both card lines and the group rows */
+  .dh-oracle { padding: 0 11px; gap: 5px; }
   .dh-q { padding: 0 10px; gap: 6px; }
-  .dh-mini { padding: 7px 6px 7px 9px; gap: 7px; }
-  .dh-chev { width: 14px; height: 14px; }
+  .dh-mini, .dh-disc { padding: 5px 6px 5px 9px; gap: 6px; }
+  .dh-grp { padding: 0 6px 0 9px; }
+  .dh-grp a { gap: 7px; }
+}
+@media (max-width: 699px) {           /* phones: the two small cards give the chevron's room to their one meta line (the whole card is the link) */
+  .dh-mini .dh-chev { display: none; }
+}
+@media (max-width: 380px) {           /* 375: the state light moves to the card's top corner, the vault icon steps aside */
+  .dh-mini { position: relative; padding-left: 9px; }
+  .dh-mini .dh-led { position: absolute; top: 9px; right: 8px; margin: 0; }
+  .dh-mini .dh-mini-ic { display: none; }
 }
 @media (max-width: 374px) {
-  .dh-title h1 { font-size: 22px; }
-  .dh-oracle { padding: 0 9px; font-size: 13.5px; }
+  .dh-title h1 { font-size: 23px; }
+  .dh-oracle { padding: 0 9px; font-size: 13px; }
   .dh-strip b { font-size: 15px; }
   .dh-strip span { font-size: 10px; }
 }
 @media (min-width: 700px) {
-  .dh-uni { height: 400px; }
-  .dh-strip b { font-size: 20px; line-height: 25px; }
+  .dh-uni { height: 340px; }
+  .dh-strip b { font-size: 19px; line-height: 23px; }
   .dh-strip span { font-size: 11.5px; }
-  .dh-grp a { font-size: 14px; }
 }
 @media (min-width: 960px) {
   .dh-page { padding-left: 28px; padding-right: 28px; padding-bottom: 120px; }
   .dh-top { margin: 4px -6px 0; }
-  .dh-title { margin: 8px 0 14px; }
+  .dh-title { justify-content: flex-start; gap: 0 18px; margin: 6px 0 12px; }
   .dh-title h1 { font-size: 30px; line-height: 36px; }
-  .dh-tag { font-size: 13px; }
+  .dh-tag { font-size: 12.5px; }
   .dh-search { max-width: 760px; }
-  .dh-uni { height: 470px; margin-top: 12px; }
+  .dh-uni { height: 420px; margin-top: 12px; }
   .dh-groups { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 12px; gap: 12px; }
-  .dh-pair { gap: 12px; margin-top: 12px; }
+  .dh-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
   .dh-below { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; column-gap: 28px; }
   .dh-sec-src { grid-row: span 3; }
 }
