@@ -205,14 +205,15 @@ def hist_gap(hist, fresh, secs: int):
 #               14:00-16:25 ET median (30 bars, sd 2.8; whole day 273.75); BLITZ's March paper entries vs the chart agree
 #               (+268..+282). ES +65.00: Fri MES close 7,083.25 x NQ's 1.046% x the ES/NQ ratio of the 4 measured 2025-26 rolls (0.87-0.90).
 # It fires only when ALL hold, else it changes nothing (fails closed): the chart's contract file names the new month; exactly
-# one session-open step (>= 45 min since the bar before) inside the roll week whose size is the gap +- tol (NQ 185-365 pts:
+# one WEEKEND-open step (>= 24 h since the bar before: mid-week opens and data holes under a day never count) inside the roll week whose size is the gap +- tol (NQ 185-365 pts:
 # tonight's ~300 = spread + the weekend's move; the real +87.25 gap of Wed 12-09 18:00 is not one; ES 40-90). Once NinjaTrader's
 # history is back-adjusted (a chart reload), the step is gone and this does nothing. Never touches the files on disk.
 ROLL_REPAIRS = {
     "NQ": {"to": "03-27", "gap": 275.5, "tol": 90.0, "from_et": "2026-12-09", "until_et": "2026-12-19"},
     "ES": {"to": "03-27", "gap": 65.0, "tol": 25.0, "from_et": "2026-12-09", "until_et": "2026-12-19"},
 }
-ROLL_STEP_MIN_PAUSE_S = 45 * 60       # a session open: the 17:00-18:00 ET break, a weekend or a holiday
+ROLL_STEP_MIN_PAUSE_S = 24 * 3600     # the weekend open only (red-team 12-13: a mid-week FOMC gap after a feed hole must not
+                                      # make it ambiguous and silently switch the repair off)
 
 
 def _et_midnight_ts(day: str) -> int:

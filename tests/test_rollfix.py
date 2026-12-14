@@ -101,9 +101,14 @@ def unit():
     check("U5. a step of the wrong size (120 pts: not this roll) changes nothing (fails closed)",
           pcbars.roll_repair(wrong, "NQ", "MNQ 03-27")[1] is None)
     t_wed = at(2026, 12, 9, 18, 0)
-    two = plus(plus(T5, -GAP, before=STEP_T), -GAP, before=t_wed)
-    check("U6. two roll-sized steps in the roll week: ambiguous, nothing changes",
-          pcbars.roll_repair(two, "NQ", "MNQ 03-27")[1] is None)
+    wed = plus(plus(T5, -GAP, before=STEP_T), -GAP, before=t_wed)
+    check("U6a. a roll-sized jump at a mid-week open (1 h pause) is never a candidate: only the weekend step is repaired",
+          (pcbars.roll_repair(wed, "NQ", "MNQ 03-27")[1] or {}).get("t") == STEP_T)
+    tt, h0, h1 = T5["time"].to_numpy(), at(2026, 12, 9, 9, 0), at(2026, 12, 10, 14, 0)   # a 29-h feed hole Wed-Thu
+    move = float(T5["open"][tt >= h1].iloc[0] - T5["close"][tt < h0].iloc[-1])     # the market's own move over the hole
+    hole = plus(plus(T5, -GAP, before=STEP_T), -(GAP - move), before=h1)[(tt < h0) | (tt >= h1)].reset_index(drop=True)
+    check("U6b. two roll-sized steps after >= 24 h pauses in the roll week (a feed hole): ambiguous, nothing changes",
+          pcbars.roll_repair(hole, "NQ", "MNQ 03-27")[1] is None)
     early = plus(T5, -GAP, before=at(2026, 12, 6, 18, 0))
     check("U7. the same step before the roll week (Sun 12-06) changes nothing",
           pcbars.roll_repair(early, "NQ", "MNQ 03-27")[1] is None)

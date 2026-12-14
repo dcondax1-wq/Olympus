@@ -736,12 +736,25 @@ class LiveBot:
             # still the old month's prices) -> move the older bars up by the measured spread (engine/pcbars.roll_repair; fails
             # closed: no step, two steps, wrong size or the chart not on the new month = nothing changes)
             if tf in ("1m", "5m") and df is not None and len(df):
+                contract, err = None, None
                 try:
                     contract = self._nt_feed.chart_instrument(sym) if self._nt_feed is not None else None
+                    if not contract and sym in ("NQ", "ES"):         # no NinjaTrader feed (cloud watcher, NT down): the
+                        from engine.ninjatrader import nt_instrument  # date's front month; step size + window still gate it
+                        contract = nt_instrument("MNQ" if sym == "NQ" else "MES")
                     df, rr = pcbars.roll_repair(df, sym, contract)
-                except Exception:
-                    rr = None
-                self.health.setdefault("roll_repair", {})[f"{sym}_{tf}"] = rr
+                except Exception as e:
+                    rr, err = None, e
+                rk = f"{sym}_{tf}"
+                was = self.health.setdefault("roll_repair", {}).get(rk)
+                self.health["roll_repair"][rk] = rr
+                if err is not None:
+                    self._nt_note(f"rollfix-err:{sym}:{tf}", "warn", f"{sym} {tf}: the roll repair failed ({type(err).__name__}: "
+                                  f"{str(err)[:120]}); bars used as they came", every_s=6 * 3600)
+                elif was and not rr:
+                    self._nt_note(f"rollfix-off:{sym}:{tf}", "warn", f"{sym} {tf}: the roll repair stopped (the step left the "
+                                  "bars, the chart was reloaded back-adjusted, or a second step made it ambiguous): bars used "
+                                  "as they came", every_s=6 * 3600)
                 if rr:
                     self._nt_note(f"rollfix:{sym}:{tf}", "warn", f"{sym} {tf}: NinjaTrader's history before {_et(rr['t']):%a %m-%d %H:%M} ET "
                                   f"was still the old contract (a {rr['step']:+.2f}-pt step at that open): moved {rr['bars']} older bars "
