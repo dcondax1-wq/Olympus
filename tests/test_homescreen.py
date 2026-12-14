@@ -132,7 +132,7 @@ def audit(app_dir, name, root_icons=None):
 def published():
     """The folders tools/build_web_dashboard.py copies whole (the `for app in (...)` tuple)."""
     src = rd(ROOT, "tools", "build_web_dashboard.py")
-    m = re.search(r'for app in \(([^)]*)\):\s*\n\s*src_dir = os\.path\.join\(WEB, app\)', src)
+    m = re.search(r'for app in \(([^)]*)\):[^\n]*\n\s*src_dir = os\.path\.join\(WEB, app\)', src)   # a trailing # comment is fine (12-08 omega note)
     return set(re.findall(r'"([a-z0-9_]+)"', m.group(1))) if m else set()
 
 
