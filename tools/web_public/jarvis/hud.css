@@ -1,0 +1,49 @@
+/* JARVIS HUD (night-jarvis 2026-12-13): the holographic heads-up display of jarvis/hud.js. Ice blue on black, the Olympus gold as the accent.
+   Used by the full JARVIS (jarvis/index.html) and the JARVIS tab (renaissance/more.html). Text >= 12 px, transforms / opacity only. */
+.jhud { --hi: #5fd6ff; --hd: #2aa8ff; --hg: #f1c14b; --hm: #77db89; --hr: #ff6b6b; --ht: #d8f4ff; --hmu: #7fb6cc;
+  position: relative; display: block; width: 100%; box-sizing: border-box; color: var(--ht); background: #000;
+  background-image: radial-gradient(120% 70% at 50% 42%, rgba(42, 168, 255, .16), rgba(0, 0, 0, 0) 62%), repeating-linear-gradient(0deg, rgba(95, 214, 255, .035) 0 1px, transparent 1px 4px);
+  border: 1px solid rgba(95, 214, 255, .22); border-radius: 22px; padding: 10px 10px 12px; overflow: hidden;
+  font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.jhud *, .jhud *::before, .jhud *::after { box-sizing: border-box; }
+.jhud-stage { position: relative; width: 100%; max-width: 440px; margin: 0 auto; aspect-ratio: 1 / 1.36; }
+.jhud-cv { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.jhud-mid { position: absolute; left: 0; right: 0; top: 66.5%; display: flex; flex-direction: column; align-items: center; gap: 0; pointer-events: none; text-align: center; }
+.jhud-k { font-size: 12px; letter-spacing: .22em; color: var(--hmu); }
+.jhud-v { font-size: 17px; font-weight: 600; color: var(--ht); letter-spacing: .04em; line-height: 1.15; }
+.jhud-s { font-size: 12px; letter-spacing: .24em; color: var(--hi); }
+.jhud[data-state="speaking"] .jhud-s { color: var(--hg); }
+.jhud-panels { position: absolute; left: 0; right: 0; top: 0; bottom: 0; pointer-events: none; }
+.jhud-p { position: absolute; width: calc(50% - 4px); min-height: 56px; padding: 5px 9px 6px; display: flex; flex-direction: column; gap: 1px; pointer-events: auto;
+  background: linear-gradient(180deg, rgba(8, 26, 38, .72), rgba(2, 10, 16, .55)); border: 1px solid rgba(95, 214, 255, .34);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+.jhud-p::before { content: ""; position: absolute; left: 0; top: 0; width: 18px; height: 2px; background: var(--hi); }
+.jhud-p[data-tone="gold"]::before, .jhud-p[data-tone="warn"]::before { background: var(--hg); }
+.jhud-p[data-tone="bad"]::before { background: var(--hr); }
+.jhud-p[data-tone="off"] { opacity: .7; }
+.jhud-p-z, .jhud-p-a { top: 0; } .jhud-p-b, .jhud-p-n { bottom: 0; }
+.jhud-p-z, .jhud-p-n { left: 0; text-align: left; } .jhud-p-a, .jhud-p-b { right: 0; text-align: right; align-items: flex-end; }
+.jhud-p-a::before, .jhud-p-b::before { left: auto; right: 0; }
+.jhud-pl { font-size: 12px; letter-spacing: .16em; color: var(--hmu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.jhud-pv { font-size: 16px; font-weight: 600; color: var(--ht); line-height: 1.2; white-space: nowrap; }
+.jhud-p[data-tone="gold"] .jhud-pv { color: var(--hg); } .jhud-p[data-tone="bad"] .jhud-pv { color: var(--hr); }
+.jhud-ps { font-size: 12px; color: var(--hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.jhud-boot { margin: 6px 4px 0; min-height: 18px; font-size: 13px; letter-spacing: .04em; color: var(--hi); text-align: center; }
+.jhud-caret { display: inline-block; width: 7px; height: 13px; margin-left: 3px; vertical-align: -2px; background: var(--hg); animation: jhudBlink 1s steps(1) infinite; }
+@keyframes jhudBlink { 50% { opacity: 0; } }
+.jhud[data-motion="off"] .jhud-caret { animation: none; }
+@media (prefers-reduced-motion: reduce) { .jhud-caret { animation: none; } }
+.jhud-tap { position: absolute; left: 30%; right: 30%; top: 30%; bottom: 42%; border: 0; background: transparent; border-radius: 50%; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.jhud-tap:focus-visible { outline: 2px solid var(--hg); outline-offset: 2px; }
+/* the JARVIS tab (renaissance/more.html): the compact HUD (narrower; the subs may take two lines) */
+.jhud-compact { padding: 8px 8px 10px; }
+.jhud-compact .jhud-stage { max-width: 300px; aspect-ratio: 1 / 1.46; }
+.jhud-compact .jhud-p { min-height: 0; padding: 4px 7px 5px; }
+.jhud-compact .jhud-ps { white-space: normal; }
+.jhud-compact .jhud-pv { font-size: 15px; }
+/* an answer's one-tap "Open <page>" links (Jarvis's chat and the JARVIS tab) */
+.jlinks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.jlink { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(95, 214, 255, .5);
+  background: rgba(42, 168, 255, .08); color: #5fd6ff; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.jlink:first-child { border-color: rgba(241, 193, 75, .7); color: #f1c14b; background: rgba(241, 193, 75, .08); }
+.jlink:focus-visible { outline: 2px solid #f1c14b; outline-offset: 2px; }

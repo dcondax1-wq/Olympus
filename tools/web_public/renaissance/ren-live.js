@@ -325,13 +325,13 @@ export function brief(m) {
 }
 
 const REFRESH_MS = 60000;
-export const last = { m: null };
+export const last = { m: null, raw: null };
 /* pages with <html data-ren-early> (the opener, Home) draw as soon as the PC report is in, then again with the NQ bars */
 const EARLY = typeof document !== 'undefined' && document.documentElement && document.documentElement.hasAttribute('data-ren-early');
 async function run() {
   try {
-    const raw = await load(EARLY ? (r) => { const m = model(r, Date.now() / 1000); last.m = m; fill(m); } : null);
-    const m = model(raw, Date.now() / 1000); last.m = m; fill(m);
+    const raw = await load(EARLY ? (r) => { const m = model(r, Date.now() / 1000); last.m = m; last.raw = r; fill(m); } : null);
+    const m = model(raw, Date.now() / 1000); last.m = m; last.raw = raw; fill(m);   // raw kept for JARVIS (jarvis/answers.js: armed, levels, Kalshi)
   } catch (e) { /* the page keeps its "waiting" text */ }
 }
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {
