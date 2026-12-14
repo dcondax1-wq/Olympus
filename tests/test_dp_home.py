@@ -6,17 +6,21 @@ dp/envs.js (the frozen shell API), tools/data_brain_build.py -> renaissance/data
     python -X utf8 -m tests.test_dp_home --no-browser
 
 a. data: data_brain_build --check in step; the count strip (notes, links, trades, research, decisions, strategies) = kgraph.json, a
-   missing count is null (never 0); every source states observed / processed / its schedule (tools/freshness.py limits); privacy 0.
+   missing count is null (never 0); every source states observed / processed / its schedule (tools/freshness.py limits); every card's
+   page and its source files exist on disk; privacy 0.
 b. static: the home links dp.css / data.css / data.js with ?v=, preloads its modules, search submits to dp/oracle.html?q=, Ask ORACLE,
    Source Health, Learning Journal, the graph; the global 6-tab bar with Data current; no outside host, no markup from data
    (no innerHTML in data.js / sources.js / sourcecore.js); the shell API (dpshell + envs exports) still has every frozen name;
-   no hidden bot named anywhere in these files.
+   no hidden bot named anywhere in these files; every Renaissance page with a tab bar (and _tabbar.html) has the same 6 tabs, Data right
+   after JARVIS, Data current only on data.html; base.css lays out 6.
 c. node: sourcecore.js: times, weekday ages over a weekend, states (fault / stale / current / on change / no date), the health line,
    rows from databrain.json, the Learning Journal digest (missing = null).
 d. browser at 393 x 852 (and 375 / 390 / 402 / 430 / 1200): 0 console errors, no sideways scroll, taps >= 44 px, nothing under the tab
    bar, the real numbers shown (strip = databrain, preview = kgraph and it draws, a row per source in databrain order with its page),
    the 4 groups x 3 workspaces linking dp/<id>.html (Knowledge Universe -> graph.html), "No learning report yet" when journal.json is
    missing and its line when it is there, search -> dp/oracle.html?q=, the motion setting (static = nothing animates);
+   the 6 tabs at 375 / 390 / 430 (and home.html at 390): each >= 44 px wide, its label inside (not clipped); a tap on the preview really
+   opens graph.html and the graph loads with kgraph.json's notes / links;
    dp/sources.html: a card per source, the freshness chart, the vault row, 0 errors, taps, no sideways scroll.
 """
 from __future__ import annotations
@@ -69,6 +73,13 @@ def data_checks():
     check("a. a source's limit is the site's own freshness limit for its file (tools/freshness.py)",
           all(c["max_h"] is None or any(f in t and round(t[f]["max_h"], 1) == c["max_h"] for f in c["src"]) or c["id"] == "hubs" for c in cards),
           [(c["id"], c["max_h"]) for c in cards])
+    def target(href):
+        path = os.path.normpath(os.path.join(REN, href.split("?")[0].split("#")[0]))
+        return os.path.join(path, "index.html") if href.endswith("/") else path
+    missing = [(c["id"], c["href"]) for c in cards if not os.path.isfile(target(c["href"]))] \
+        + [(c["id"], f) for c in cards for f in c.get("src", []) if not os.path.isfile(os.path.join(AK.WEB, f))]
+    check("a. every source card's page (its link) and its source files exist on disk",
+          cards and all(c.get("href") and c.get("src") for c in cards) and not missing, missing)
     check("a. databrain.json carries v / asof / src", db.get("v") == 1 and re.fullmatch(r"\d{4}-\d{2}-\d{2}", db.get("asof", "")) and "renaissance/kgraph.json" in db.get("src", []))
     tmp = tempfile.mkdtemp(prefix="dphome-privacy-")
     try:
@@ -111,6 +122,23 @@ def static_checks():
           all(re.search(r"export (?:async )?(?:function|const) " + n + r"\b", shell) for n in frozen)
           and re.search(r"export \{ ENVS, GROUPS, ALWAYS, ICONS, (?:[A-Z_, ]+, )?byId \}", shell)
           and all(re.search(r"export const " + n + r"\b", envs) for n in ("ICONS", "ENVS", "GROUPS", "ALWAYS", "byId")))
+    tabs, bars, badbars = ["home.html", "trading.html", "planner.html", "agency.html", "more.html", "data.html"], [], []
+    for f in sorted(os.listdir(REN)):
+        if not f.endswith(".html"):
+            continue
+        t = read(f)
+        if '<nav class="tabbar"' not in t:
+            continue
+        i = t.index('<nav class="tabbar"')
+        nav = t[i:t.index("</nav>", i)]
+        bars.append(f)
+        hrefs, labels = re.findall(r'<li><a href="([^"]+)"', nav), re.findall(r"<span>([^<]+)</span>", nav)
+        if hrefs != tabs or labels != ["Home", "Trading", "Planner", "Agency", "JARVIS", "Data"] \
+                or (f == "data.html") != ('<a href="data.html" aria-current="page">' in nav):
+            badbars.append([f, hrefs, labels])
+    check(f"b. every Renaissance tab bar ({len(bars)} files with _tabbar.html) = the same 6 tabs, Data right after JARVIS (current only on data.html); "
+          "base.css lays out 6", "_tabbar.html" in bars and "data.html" in bars and "home.html" in bars and len(bars) >= 10 and not badbars
+          and "grid-template-columns: repeat(6, minmax(0, 1fr))" in read("base.css"), badbars or bars)
     try:
         from engine import hidden_bots as HB
         hide = HB.hidden() or ("blitz",)
@@ -196,6 +224,10 @@ def node_checks(db):
 
 
 # ------------------------------------------------------------------------------------------------ d. browser
+TABS = """() => [...document.querySelectorAll('nav.tabbar a')].map((a) => { const r = a.getBoundingClientRect(), s = a.querySelector('span'), q = s.getBoundingClientRect();
+  return {t: s.textContent.trim(), w: Math.round(r.width), h: Math.round(r.height), sw: s.scrollWidth, cw: s.clientWidth,
+    fits: s.clientWidth > 0 && s.scrollWidth <= s.clientWidth && q.left >= r.left - 0.5 && q.right <= r.right + 0.5}; })"""
+TAB_LABELS = ["Home", "Trading", "Planner", "Agency", "JARVIS", "Data"]
 UNDER = """() => { const nav = document.querySelector('nav.tabbar'); if (!nav) return 'no tab bar';
   window.scrollTo(0, document.documentElement.scrollHeight); const top = nav.getBoundingClientRect().top; const bad = [];
   for (const e of document.querySelectorAll('main a[href], main button, main input, main p, main h2, main li')) {
@@ -249,13 +281,34 @@ def browser_checks(db, kg):
                 check(f"d. {w}: every tap >= 44 px", not bad, bad)
                 under = p.evaluate(UNDER)
                 check(f"d. {w}: nothing ends under the tab bar", under == [], under)
+                if w in (375, 390, 430):
+                    tb = p.evaluate(TABS)
+                    check(f"d. {w}: the 6 tabs, each >= 44 px wide, every label fits (not clipped), Data the current one",
+                          [t["t"] for t in tb] == TAB_LABELS and all(t["w"] >= 44 and t["h"] >= 44 and t["fits"] for t in tb)
+                          and p.evaluate("document.querySelector('nav.tabbar a[aria-current=page]').getAttribute('href')") == "data.html", tb)
                 check(f"d. {w}: 0 console errors, nothing fetched off the site", not errs and not off, errs[:3] + off[:3])
+                if w == 390:
+                    p.click("#dtHero")
+                    p.wait_for_url("**/renaissance/graph.html", timeout=15000)
+                    p.wait_for_function("window.KGRAPH && KGRAPH.ready()", timeout=120000, polling=200)
+                    c = p.evaluate("KGRAPH.counts()")
+                    check("d. 390: a tap on the preview opens graph.html and the full graph loads with kgraph.json's notes / links",
+                          p.url.endswith("/renaissance/graph.html") and c["nodes"] == len(kg["n"]) and c["edges"] == len(kg["e"]) // 2, [p.url, c])
                 if w == 393:
                     p.fill(".dh-q input", "liquidity sweep")
                     p.press(".dh-q input", "Enter")
                     p.wait_for_url("**/dp/oracle.html?q=*", timeout=15000)
                     check("d. search submits to dp/oracle.html?q=<words>", "dp/oracle.html?q=liquidity+sweep" in p.url, p.url)
                 ctx.close()
+            # the Home tab's bar: the same 6 tabs fit there too
+            ctx, p, errs, _s, _o = AK.page(br, origin, w=390, h=844)
+            p.goto(f"{origin}/renaissance/home.html")
+            p.wait_for_selector("nav.tabbar a", timeout=30000)
+            p.wait_for_timeout(800)
+            tb = p.evaluate(TABS)
+            check("d. home.html 390: the same 6 tabs, each >= 44 px wide, every label fits (not clipped)",
+                  [t["t"] for t in tb] == TAB_LABELS and all(t["w"] >= 44 and t["h"] >= 44 and t["fits"] for t in tb), tb)
+            ctx.close()
             # with a Learning Journal report published
             ctx, p, errs, _s, _o = AK.page(br, origin, w=393, h=852, mock={"/dp/data/journal.json": json.dumps(jr)})
             p.goto(f"{origin}/renaissance/data.html")
