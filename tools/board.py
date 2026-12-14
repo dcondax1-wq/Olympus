@@ -288,6 +288,9 @@ def gather(offline: bool = False, hb=None, lite=None, now=None) -> dict:
         board["bot_stopped"] = stop
     board["sources"] = {"heartbeat_t": int(hb_t) if hb_t else None, "ntfy_t": int(rep_t or lite_t) if (rep_t or lite_t) else None,
                         "plan_updated": plan_doc.get("updated"), "notes": notes}
+    if lite is not None:                                     # night-botlight: the phone's bot light, same rules (tools/pc_feed.light)
+        from tools import pc_feed
+        board["light"] = pc_feed.light(lite, now)
     return board
 
 
@@ -319,6 +322,9 @@ def lines(board: dict, now=None) -> list:
     if board.get("bot_stopped"):
         head += f" | {str(board['bot_stopped']).upper()}: not the accounts' truth; the last LIVE numbers are shown"
     out.append(head)
+    bl = B._d(board.get("light"))
+    if bl.get("text"):                                       # night-botlight: what the pill on every Olympus page shows
+        out.append(f"BOT LIGHT [{bl.get('lvl')}] {bl['text']}")
     for n in B._d(board.get("sources")).get("notes") or []:
         out.append("  (" + n + ")")
     out.append("ACCOUNTS  name | plan | stage | balance | room | to pass | source, age | last event")
@@ -395,7 +401,7 @@ def write_note(text: str, kind: str = "claude_note", acct: str = "", answers=Non
 
 def publish(board: dict, path: str = PUBLISHED) -> str:
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    doc = {k: v for k, v in board.items() if k != "sources"}
+    doc = {k: v for k, v in board.items() if k not in ("sources", "light")}   # the light is "now" only (the pill reads ntfy live)
     doc["about"] = "The Board: what the bot, the owner and Claude know. Privacy-safe copy (python tools/board.py publish)."
     with open(path + ".tmp", "w", encoding="utf-8") as fh:
         json.dump(doc, fh, ensure_ascii=False, indent=1)

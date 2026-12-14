@@ -2189,6 +2189,17 @@ towards orders: none places, sizes, arms or routes anything, and none requests a
 - A bot-state change (running, armed, an entry block, a trade) reaches the phone in seconds: a debounced (30 s) fresh heartbeat +
   live.json + `pc_report --pulse` (core post only), at most 24 pulses a UTC day inside ntfy's 250 budget (the trade-alert reserve kept).
 
+### bot light (`renaissance/botlight.js`, `pc_report` light posts, night-botlight 2026-12-13)
+- The pill on every Olympus page (Home, Trading, Planner, Agency, More, MFFU, Money, Activity, Bots): green "Bot ON · 5/5 armed ·
+  heard 3 min ago", amber "Late" (no post for nx + 5 min), red "Bot OFF" (stop / bot / server / NinjaTrader closed or disconnected /
+  nothing armed) or "Not heard for 40+ min". It streams the ntfy topic (fetch NDJSON, since = the last id; 60 s poll fallback; closed
+  while the page is hidden) and checks the pinned vk like pc_feed.js. Tap = the detail sheet. Twin: `tools/pc_feed.light` (board read's
+  BOT LIGHT line). Tests: tests/test_botlight.py (browser, fake ntfy), tests/test_botlight_pc.py.
+- PC: every core post carries `nx` (s to the next scheduled post), `reporter.nc` (NinjaTrader connected) and, from a stopping bot,
+  `stop` [t, why]. fast_tick posts a core "light" post within 2 min when the light changes (bot / server / NinjaTrader / feed stale in
+  session / armed set): confirmed 50 s, 2 min apart, at most 8 a day INSIDE the 24 event posts. The Stop route and the server's shutdown
+  spawn `pc_report --pulse --stopping` (detached, so STOP_BOT's kill does not cut it): at most 2 a day. Worst day 229 <= FAST_DAY_CAP 230.
+
 ### task_audit (`tools/task_audit.py`, night-tasks)
 - Keeps exactly ONE 15-minute phone-report runner (OlympusPCReport from this folder). Deletes only tasks our scripts named; a
   foreign task that runs pc_report is reported (TRADE_HOME line + the exact command), never touched.

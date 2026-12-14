@@ -27,6 +27,7 @@
     </a>
     <button class="avatar" type="button" id="meBtn" aria-label="What Olympus calls you" data-me-initial>O</button>
   </header>
+  <div data-botlight style="min-height:44px"></div><!-- the bot light (botlight.js, night-botlight) -->
 
   <section class="card jv rise" aria-labelledby="jh">
     <div class="core" aria-hidden="true"></div>
@@ -124,5 +125,6 @@
   $("meBtn").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("me"); });
 })();
 </script>
+<script src="botlight.js?v=1" defer></script>
 </body>
 </html>

@@ -31,6 +31,7 @@
     </a>
     <a class="btn-ghost" href="../nq/pchealth.html">Diagnostics</a>
   </header>
+  <div data-botlight style="min-height:44px"></div><!-- the bot light (botlight.js, night-botlight) -->
   <section class="stack" style="gap:6px">
     <h1 class="t-display">Activity</h1>
     <p class="t-body muted" style="margin:0;min-height:6.2em" id="aLead">Loading the feeds…</p>
@@ -96,5 +97,6 @@ if (window.REN && window.REN.last && window.REN.last.m) M = window.REN.last.m;
 A.load().then((s) => { SRC = s; draw(); });
 draw();
 </script>
+<script src="botlight.js?v=1" defer></script>
 </body>
 </html>

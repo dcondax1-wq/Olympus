@@ -42,6 +42,7 @@ soft (logged, exit 0). Tests: tests/test_bots_back.py (fake http, fake files, ne
   python tools/pc_report.py --test       send one test push to your alert topic
   python tools/pc_report.py --tick       the 60-s fast tick: an event post when money changed, else the cadence post when due
   python tools/pc_report.py --bars       only the NQ chart post (from the last run's live.json; same pacing; for a 5-minute task)
+  python tools/pc_report.py --pulse --stopping --why "..."   the stopping bot's last post (the phone's bot light turns red at once)
 Local files (gitignored): data/pc_report/ (last.json, state.json, status.json, status_ext.json, live.json, bars.json, report_log.jsonl).
 """
 from __future__ import annotations
@@ -103,7 +104,8 @@ EXT_LAST = ("hd", "bf", "glog", "bx", "upd")   # hd (night-holdclose, ~120 B): h
                                   # bf: the Brain app feed (engine/brain_feed, day-brain-feed 2026-11-24; <= 2 KB, cut 1400/900, then out)     # red-team 2026-11-21: the Brain's long thought stream takes only the room every other block left (cut 5/3, then out)
 # "zl": ZEUS learned, the nightly line (engine/zeus_learn.read_tiny, <= 220 bytes) -> the ZEUS page's "ZEUS learned" card
 CORE_KEYS = ("eh", "v", "kind", "lite", "src", "t", "every_s", "host", "model_state", "price", "psym", "day_pnl", "pc_verdict", "pc", "reporter",
-             "board", "accounts", "trimmed", "wp", "ar", "pulse", "p4", "ab", "df", "nt", "ods", "wb", "cv", "yd", "pw", "pb")   # wp: the phone app's push set-up (engine/push.app_block: public keys, ~230 bytes)
+             "board", "accounts", "trimmed", "wp", "ar", "pulse", "p4", "ab", "df", "nt", "ods", "wb", "cv", "yd", "pw", "pb",
+             "nx", "stop")   # wp: the phone app's push set-up (engine/push.app_block: public keys, ~230 bytes)
 # ods (night-of 2026-12-07): POSEIDON drive-stack verdict computed on the PC (engine/of_drivestack, ~140 B) in the CORE: the 2-part ext is
 #   full (tr, pr, bf, upd ... are cut from every post on 12-06), and this is the only road its full-year answer has to the cloud; it is the
 #   FIRST thing _fit_core drops (never a money line)
@@ -121,6 +123,8 @@ CORE_KEYS = ("eh", "v", "kind", "lite", "src", "t", "every_s", "host", "model_st
 # ab (day-atlasmiss 2026-11-27): ATLAS's account B position record + today's skip reasons (engine/account_b.status_tiny, <= ~320 bytes)
 #   in the CORE, so every 15-minute post says why ATLAS's own account did not take a member's signal
 # p4 (day-zerotouch2): the four pillars' states [LIT, ATLAS, BLITZ, Order Flow] in the CORE (~40 bytes: the phone always knows what runs)
+# nx / stop (night-botlight 2026-12-13): seconds to the next scheduled post / [t, why] on a stopping bot's last post (the phone's bot light,
+#   "bot light" section below); reporter.nc = NinjaTrader connected 1 / 0 (absent = unknown)
 # ar: {glance bot id: [on, armed]} in the CORE (split(): the glance itself rides the ext, up to 44 min old); pulse: the time of a state-change post (engine/state_pulse.py)
 BRD_BYTES = 1200
 HB_STALE_S = 900                 # the bot beats every 5 min: older than 15 min = the bot is not reporting
@@ -980,6 +984,8 @@ def full(snap: dict) -> dict:
            "reporter": {"t": snap["t"], "server": bool(snap.get("server") or snap.get("server_hb")), "nt": snap.get("nt"), "market_open": snap.get("market_open"),
                         "mode": snap.get("mode"), "hb_src": snap.get("hb_src"), "problems": sorted(conditions(snap)),
                         **({"why": str(snap["why"])[:200]} if snap.get("why") and not snap.get("server") else {}),
+                        **({"nc": int(bool(_d(snap.get("ck_local")).get("nt_conn")))}       # night-botlight: NinjaTrader connected (1 / 0)
+                           if _d(snap.get("ck_local")).get("nt_conn") in (True, False) else {}),
                         **({"ag": snap["ag"]} if isinstance(snap.get("ag"), dict) else {})}}   # night-argus: state + signal ages + sha
     if bd and not bd.get("error"):
         b = {k: bd.get(k) for k in ("v", "kind", "t", "data_t", "where", "today", "host", "running", "level") if bd.get(k) is not None}
@@ -1234,6 +1240,9 @@ def full(snap: dict) -> dict:
             out[k] = snap[k]
     if snap.get("pulse"):                          # a state-change post (engine/state_pulse.py): when, so readers know it is one
         out["pulse"] = int(snap["pulse"])
+    st = snap.get("stop")                          # night-botlight: the stopping bot's last post ([t, plain why <= 60 chars], pulse_once stopping)
+    if isinstance(st, list) and len(st) == 2 and num(st[0]):
+        out["stop"] = [int(st[0]), re.sub(r"[^A-Za-z0-9 _.,:()'/+-]", "", str(st[1] or ""))[:60]]
     try:                                           # w8-tgquiet: the Updates spot (what the alert bus keeps off Telegram + what this
         from engine import updates_feed as _uf     # reporter sees wrong right now; privacy: ids / hidden bots / BLITZ out)
         upd = _uf.public(_uf.read(path=snap.get("upd_path")) if snap.get("upd_path") is not False else [],
@@ -1370,6 +1379,7 @@ def _fit_core(out: dict, max_bytes: int) -> dict:
                "pc_verdict": {k: _d(out.get("pc_verdict")).get(k) for k in ("code", "label", "level")},
                "reporter": out.get("reporter"), **({"wp": out["wp"]} if out.get("wp") else {}),
                **({"ar": out["ar"]} if out.get("ar") else {}), **({"pulse": out["pulse"]} if out.get("pulse") else {}),
+               **({"stop": out["stop"]} if out.get("stop") else {}),
                **({"yd": out["yd"]} if isinstance(out.get("yd"), dict) else {}),
                **({"nt": nt0} if isinstance(nt0, dict) else {}),
                "board": {"t": bb.get("t"), "data_t": bb.get("data_t"),
@@ -2945,7 +2955,7 @@ def run_once(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, n
     except Exception:
         pass
     posted = ext_n = 0                              # this run's public posts / ext posts (the chart's daily ntfy share counts them)
-    for k in ("ext_t", "ext_h", "core_sig", "fp", "ev_t", "tick_t", "ck_s", "ck_t", "x3_n", "x3_t"):   # the fast ticks' record (fast_tick) is kept
+    for k in ("ext_t", "ext_h", "core_sig", "fp", "ev_t", "tick_t", "ck_s", "ck_t", "x3_n", "x3_t") + LIGHT_KEYS:   # the fast ticks' record (fast_tick) is kept
         rec[k] = last.get(k)
     if snap.get("live"):
         write_json(os.path.join(work, "live.json"), snap["live"], compact=True)
@@ -2990,6 +3000,8 @@ def run_once(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, n
                 rec["x3_t"] = snap["t"]
         if num(rec.get("ext_t")):
             status["xt"] = int(rec["ext_t"])         # when the extras last went (readers merge the newest ext with this core)
+        # night-botlight: the next scheduled post (the server's 60-s tick keeps the cadence; without the server only this task, 15 min)
+        status["nx"] = next_post_s(snap["t"], tick_alive=bool(snap.get("server") or snap.get("server_hb")))
         body = json.dumps(status, separators=(",", ":"), default=str, ensure_ascii=False)
         repeat = not due and quiet                    # night-truth 2026-11-22 (pairs ~2 min apart), day-fastpost: the cadence's core is fresh
         if dry:
@@ -3003,6 +3015,7 @@ def run_once(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, n
                 rec["unsigned"] = SIGN_STATE["why"]  # posted all the same; the run record says why it went unsigned
             if ok:
                 rec["status_t"], rec["core_sig"], rec["fp"] = snap["t"], sig, fp
+                light_mark(rec, status, snap["t"])    # night-botlight: the phone has this light state now
                 posted += 1
             else:
                 rec["errors"].append("status: " + why)
@@ -3322,6 +3335,133 @@ def day_budget(day: str = "2026-12-01", tick_s: int = 60) -> dict:
             "holds": total <= FAST_DAY_CAP and total + TRADE_ALERT_RESERVE <= NTFY_DAY_CAP}
 
 
+# ------------------------------------------------------------------------------------------------ the bot light (night-botlight 2026-12-13)
+# Owner 2026-12-13 21:40 ET: "I need a way to see at all times whether it's on, not just every hour or every time it checks in". The
+# phone's bot light (tools/web_public/renaissance/botlight.js, on every Olympus page) LISTENS to the status topic (ntfy's live stream), so a
+# post shows the second it lands. Every core post carries:
+#   nx            seconds until this PC's next scheduled post (next_post_s: the cadence above; 900 when only the 15-minute task posts,
+#                 i.e. the bot server and its 60-s tick are down): the light turns amber "Late" when nx + 5 min pass with nothing new
+#   reporter.nc   NinjaTrader connected (1 / 0, engine/autoresume.nt_connected via pc_checklist.local; absent = unknown)
+#   stop          [t, why] on the LAST post of a stopping bot (pulse_once stopping=True: Stop on the dashboard / STOP_BOT.bat, the kill
+#                 switch, the bot server shutting down; engine/state_pulse.Pulse.stopping starts it as a detached child)
+# Light posts (fast_tick -> light_plan): the light's state (light_sig: bot running, server answers, NinjaTrader open / connected, bars
+# stale in the session, every account's on / armed) changed and no event / cadence post carried it: posted once the new state held
+# LIGHT_CONFIRM_S (two 60-s ticks: a feed flapping around the 5-minute line never posts), at most one per LIGHT_GAP_S (2 min, any event /
+# pulse / light post counts), LIGHT_DAY_MAX a UTC day, INSIDE the shared EVENT_DAY_MAX pool (state_pulse.DAY_MAX); a state the phone
+# already got is never posted again (last.json "lsig" = the light state of the last core post that went, whoever sent it).
+# Budget (ntfy.sh free: 250 a UTC day per IP): light posts share the 24 event + pulse posts (no new worst case); a stopping post may go
+# GASP_DAY_MAX (2) past that pool, at most one per LIGHT_GAP_S: weekday worst case 227 -> 229 <= FAST_DAY_CAP 230, + 12 kept for trade
+# alerts = 241 <= 250 (tests/test_botlight_pc.py). Nothing here reads or changes an order, a size, a stop or the arming.
+LIGHT_GAP_S = 120                # at most one light post (and one stopping post) per 2 minutes
+LIGHT_CONFIRM_S = 50             # a new light state is posted once it held this long (2 ticks)
+LIGHT_DAY_MAX = 8                # light posts a UTC day (inside EVENT_DAY_MAX)
+GASP_DAY_MAX = 2                 # stopping posts a UTC day past the EVENT_DAY_MAX pool
+TASK_EVERY_S = 900               # the 15-minute task (OlympusPCReport): the next post when the bot server's tick is down
+LIGHT_KEYS = ("lsig", "lsig_p", "lsig_pt", "light_t", "light_d")   # last.json: the light's record (kept by every writer of last.json)
+
+
+def next_post_s(now, tick_alive: bool = True) -> int:
+    """Seconds from a core post at `now` to the next scheduled one: the first minute at which core_fresh() is over (the cadence of
+    THAT minute: an RTH post at 16:05 is next at 16:20, not 16:15), or the 15-minute task's when the 60-s tick is not running."""
+    if not tick_alive:
+        return TASK_EVERY_S
+    now = int(now)
+    for k in range(60, TASK_EVERY_S + 60, 60):
+        if k >= schedule(now + k)["core"] - TICK_SLACK_S:
+            return k
+    return TASK_EVERY_S
+
+
+def light_sig(status: dict) -> dict:
+    """What the phone's bot light shows of a core post (status = the core as posted, after split): {run, srv, nt, nc, stale, ar}.
+    Small, stable while nothing changes (no times, no $). Pure."""
+    st = _d(status)
+    rp, pc = _d(st.get("reporter")), _d(st.get("pc"))
+    probs = [str(x) for x in (rp.get("problems") or [])]
+    ar = {str(k): [int(bool(v[0])), int(bool(v[1]))] for k, v in sorted(_d(st.get("ar")).items()) if isinstance(v, list) and len(v) >= 2}
+    return {"run": pc.get("running") if pc.get("running") in (True, False) else None, "srv": rp.get("server"),
+            "nt": rp.get("nt") if rp.get("nt") in (True, False) else None, "nc": rp.get("nc"),
+            "stale": bool(rp.get("market_open")) and ("feed_stale" in probs or "nt_down" in probs), "ar": ar}
+
+
+def light_words(old: dict | None, new: dict) -> str:
+    """Plain words of a light change (the run record): 'NinjaTrader disconnected; bars stale'."""
+    o, n, out = _d(old), _d(new), []
+    if o.get("run") != n.get("run"):
+        out.append("bot " + ("running" if n.get("run") else "stopped"))
+    if o.get("srv") != n.get("srv"):
+        out.append("bot server " + ("answers" if n.get("srv") else "down"))
+    if o.get("nt") != n.get("nt"):
+        out.append("NinjaTrader " + ("open" if n.get("nt") else "closed"))
+    if o.get("nc") != n.get("nc"):
+        out.append("NinjaTrader " + ("connected" if n.get("nc") else "disconnected" if n.get("nc") == 0 else "connection unknown"))
+    if o.get("stale") != n.get("stale"):
+        out.append("bars " + ("stale" if n.get("stale") else "fresh"))
+    if o.get("ar") != n.get("ar"):
+        on = [k for k, v in _d(n.get("ar")).items() if v[0]]
+        out.append(f"armed {sum(1 for k in on if _d(n.get('ar'))[k][1])}/{len(on)}")
+    return "; ".join(out)[:120] or "no change"
+
+
+def light_day(last: dict, now) -> int:
+    """Light posts this UTC day (last.json light_d = [utc day, n])."""
+    d = _d(last).get("light_d")
+    return int(d[1]) if isinstance(d, list) and len(d) == 2 and d[0] == _utc_day(now) and num(d[1]) else 0
+
+
+def light_plan(last: dict, lsig: dict, now, n_today: int = 0, used: int = 0, pulse_t=None) -> dict:
+    """Should this tick post the core for the bot light alone? Pure (tests). -> {"post": bool, "why": str, "pend": [sig, t] | None}
+    last: last.json (lsig = the light state the phone last got, lsig_p / lsig_pt = a new state waiting for its confirm, light_t /
+    ev_t = the last light / event post); n_today = the shared event + pulse count today (state_pulse.day_count); used = day_used();
+    pulse_t = the state pulse's last post time. 'pend' = what to keep in last.json (None = clear it)."""
+    last, now = _d(last), int(now)
+    prev = last.get("lsig")
+    if not isinstance(prev, dict):
+        return {"post": False, "why": "light: first look (recorded at the next post)", "pend": None}
+    if prev == lsig:
+        return {"post": False, "why": "light: the phone has this state", "pend": None}
+    p, pt = last.get("lsig_p"), int(num(last.get("lsig_pt")) or 0)
+    if p != lsig or not pt:
+        return {"post": False, "why": "light: a new state, waiting for it to hold", "pend": [lsig, now]}
+    pend = [lsig, pt]
+    if now - pt < LIGHT_CONFIRM_S:
+        return {"post": False, "why": f"light: confirm in {LIGHT_CONFIRM_S - (now - pt)} s", "pend": pend}
+    ago = now - max(int(num(last.get("light_t")) or 0), int(num(last.get("ev_t")) or 0), int(num(pulse_t) or 0))
+    if ago < LIGHT_GAP_S:
+        return {"post": False, "why": f"light: at most one post per {LIGHT_GAP_S // 60} min (next in {LIGHT_GAP_S - ago} s)", "pend": pend}
+    if light_day(last, now) >= LIGHT_DAY_MAX:
+        return {"post": False, "why": f"light: {LIGHT_DAY_MAX} light posts today (the cadence carries it)", "pend": pend}
+    if int(n_today or 0) >= EVENT_DAY_MAX:
+        return {"post": False, "why": f"light: {EVENT_DAY_MAX} event posts today (the cadence carries it)", "pend": pend}
+    if FAST_DAY_CAP - TRADE_ALERT_RESERVE - int(used or 0) < 1:
+        return {"post": False, "why": f"light: {FAST_DAY_CAP - TRADE_ALERT_RESERVE} posts today: the rest of the day is kept", "pend": pend}
+    return {"post": True, "why": "light: " + light_words(prev, lsig), "pend": None}
+
+
+def gasp_plan(pst: dict, now) -> dict:
+    """May a stopping post go now? Pure. pst = state_pulse's pulse.json (days = event + pulse counts, gasp_t = the last stopping post,
+    gasp_d = [utc day, n]). At most one per LIGHT_GAP_S, GASP_DAY_MAX a day, never past EVENT_DAY_MAX + GASP_DAY_MAX in the shared count."""
+    from engine import state_pulse as SP
+    pst, now = _d(pst), int(now)
+    ago = now - int(num(pst.get("gasp_t")) or 0)
+    if ago < LIGHT_GAP_S:
+        return {"post": False, "why": f"stopping post: one went {ago} s ago"}
+    gd = pst.get("gasp_d")
+    n = int(gd[1]) if isinstance(gd, list) and len(gd) == 2 and gd[0] == _utc_day(now) and num(gd[1]) else 0
+    if n >= GASP_DAY_MAX:
+        return {"post": False, "why": f"stopping post: {GASP_DAY_MAX} today already"}
+    if SP.day_count(pst, now) >= SP.DAY_MAX + GASP_DAY_MAX:
+        return {"post": False, "why": "stopping post: the day's event posts are spent"}
+    return {"post": True, "why": "stopping", "n": n + 1}
+
+
+def light_mark(rec: dict, status: dict, now) -> None:
+    """A core post went: the phone now has this light state (whoever sent it); a waiting state is settled."""
+    rec["lsig"] = light_sig(status)
+    rec.pop("lsig_p", None)
+    rec.pop("lsig_pt", None)
+
+
 def _post_status(cfg: dict, status: dict, exts: list, with_ext: bool, http=None) -> tuple:
     """The ext part(s) (when with_ext) then the core, as run_once posts them. -> (posted, ext_posted, error or None)."""
     posted = ext_n = 0
@@ -3368,6 +3508,18 @@ def fast_tick(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, 
         pst = SP.read_state(work)
         cks = ck_sig(exts)
         plan = fast_plan(last, fp, h, t, pst, 0 if dry else day_used(work, t), bool(exts), cks, has_rot=rot is not None)
+        if not plan["post"]:                     # night-botlight: the light's state alone (NinjaTrader, bars, armed) may still post
+            lp = light_plan(last, light_sig(status), t, SP.day_count(pst, t), 0 if dry else day_used(work, t), _d(pst).get("post_t"))
+            res["light"] = lp["why"]
+            if lp["post"]:
+                plan = {"post": True, "why": "light", "ext": False, "rot": False, "n": 1, "words": lp["why"]}
+            elif not dry and [last.get("lsig_p"), last.get("lsig_pt")] != (lp["pend"] or [None, None]):
+                cur = read_json(os.path.join(work, "last.json"), {}) or {}
+                cur.pop("lsig_p", None)
+                cur.pop("lsig_pt", None)
+                if lp["pend"]:
+                    cur["lsig_p"], cur["lsig_pt"] = lp["pend"]
+                write_json(os.path.join(work, "last.json"), cur)
         res.update(post=plan["post"], why=plan["why"])
         if not plan["post"]:
             res["held"] = plan["why"]
@@ -3380,6 +3532,7 @@ def fast_tick(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, 
         ext_t = t if plan["ext"] else num(last.get("ext_t"))
         if ext_t:
             status["xt"] = int(ext_t)
+        status["nx"] = next_post_s(t)            # night-botlight: when the phone may expect the next post (this tick keeps the cadence)
         if dry:
             say(f"[dry] tick: {plan['why']} post ({'core + ext' if plan['ext'] else 'core'}) -> {cfg['ntfy']}/{cfg['status_topic']}")
             return res
@@ -3387,8 +3540,8 @@ def fast_tick(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, 
         posted, ext_n, err = _post_status(cfg, status, send, plan["ext"], http=http)
         res.update(posted=posted, ext=ext_n)
         if posted:
-            count_posts(work, t, posted, "event" if plan["why"] == "event" else "fast")
-        if plan["why"] == "event" and posted:
+            count_posts(work, t, posted, plan["why"] if plan["why"] in ("event", "light") else "fast")
+        if plan["why"] in ("event", "light") and posted:       # a light post counts in the shared event + pulse pool too
             st = SP.read_state(work)
             for _ in range(posted):
                 st = SP.count_one(st, t)
@@ -3404,6 +3557,9 @@ def fast_tick(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, 
             cur.update(status_t=t, core_sig=core_sig(status), fp=fp, tick_t=t)
             if plan["why"] == "event":
                 cur["ev_t"] = t
+            if plan["why"] == "light":
+                cur.update(light_t=t, light_d=[_utc_day(t), light_day(cur, t) + 1])
+            light_mark(cur, status, t)
             write_json(os.path.join(work, "status.json"), status, compact=True)
         write_json(os.path.join(work, "last.json"), cur)
     except Exception as e:  # noqa: BLE001
@@ -3412,11 +3568,14 @@ def fast_tick(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, 
 
 
 def pulse_once(work: str = WORK_DEFAULT, why: str = "", dry: bool = False, http=None, env=None, now=None, root: str = ROOT,
-               port=PORT_DEFAULT, feed_problem=None, say=print, feed_path: str | None = None) -> dict:
+               port=PORT_DEFAULT, feed_problem=None, say=print, feed_path: str | None = None, stopping: bool = False) -> dict:
     """A state-change post (engine/state_pulse.py, `--pulse`): ONLY the core status post, at once; no ext, no chart, no alerts
     (the trade alerts go at once from the bot itself), last.json "t" untouched (the 15-minute cadence and the keeper go on as
     before). Held, never sent, when this PC already sent state_pulse.DAY_MAX pulses today or ntfy's day is down to the trade
-    alert reserve (this PC's count or ntfy's own). -> {"posted", "held", "bytes"}"""
+    alert reserve (this PC's count or ntfy's own). -> {"posted", "held", "bytes"}
+    stopping (night-botlight, `--pulse --stopping`): the LAST post of a stopping bot (engine/state_pulse.Pulse.stopping: Stop on the
+    dashboard, the kill switch, the server shutting down): the core carries "stop" [t, why] and the phone's light turns red at once;
+    gasp_plan's own limits (one per 2 min, GASP_DAY_MAX a day past the shared pool) instead of the pulse's."""
     from engine import state_pulse as SP
     res = {"posted": False, "held": None}
     cfg = load_cfg(env, feed_path)
@@ -3425,7 +3584,11 @@ def pulse_once(work: str = WORK_DEFAULT, why: str = "", dry: bool = False, http=
         return res
     t = int(now or time.time())
     pst = SP.read_state(work)
-    if SP.day_count(pst, t) >= SP.DAY_MAX:
+    gp = gasp_plan(pst, t) if stopping else None
+    if gp is not None and not gp["post"]:
+        res["held"] = gp["why"]
+        return res
+    if gp is None and SP.day_count(pst, t) >= SP.DAY_MAX:
         res["held"] = f"ntfy budget: {SP.DAY_MAX} pulses today already"
         return res
     if not dry and day_used(work, t) + 1 > NTFY_DAY_CAP - TRADE_ALERT_RESERVE:
@@ -3438,6 +3601,8 @@ def pulse_once(work: str = WORK_DEFAULT, why: str = "", dry: bool = False, http=
     snap = gather(t, root=root, env=env, http=http, port=port, feed_problem=feed_problem, argus_write=not dry)
     probe_window(snap, work)                 # red team D1: the heartbeat vouches for a failed probe ~5 min at most
     snap["pulse"] = snap["t"]
+    if stopping:
+        snap["stop"] = [t, why or "the bot is stopping"]
     if http is None:
         try:                                        # the phone app's push set-up rides every core post (as in run_once)
             from engine import push as _push
@@ -3449,6 +3614,7 @@ def pulse_once(work: str = WORK_DEFAULT, why: str = "", dry: bool = False, http=
     last = read_json(os.path.join(work, "last.json"), {}) or {}
     if num(last.get("ext_t")):
         status["xt"] = int(last["ext_t"])
+    status["nx"] = next_post_s(t, tick_alive=not stopping)   # night-botlight: a stopping server's tick stops too: the task's 15 min
     if not status.get("t"):
         res["held"] = "the bot has never reported on this PC"
         return res
@@ -3462,9 +3628,12 @@ def pulse_once(work: str = WORK_DEFAULT, why: str = "", dry: bool = False, http=
         res["held"] = "status: " + w
         return res
     res["posted"] = True
-    SP.write_state({**SP.count_one(SP.read_state(work), t), "post_t": t, "post_why": str(why)[:120]}, work)
-    count_posts(work, t, 1, "pulse")
+    SP.write_state({**SP.count_one(SP.read_state(work), t), "post_t": t, "post_why": str(why)[:120],
+                    **({"gasp_t": t, "gasp_d": [_utc_day(t), gp["n"]]} if gp else {})}, work)
+    count_posts(work, t, 1, "gasp" if gp else "pulse")
+    last = read_json(os.path.join(work, "last.json"), {}) or last   # the newest file (a tick may have written it meanwhile)
     last.update(status_t=snap["t"], core_sig=core_sig(status), fp=fingerprint(out_full), pulse_t=snap["t"])   # "t" (the run's time) is kept: the cadence
+    light_mark(last, status, t)
     write_json(os.path.join(work, "last.json"), last)
     write_json(os.path.join(work, "status.json"), status, compact=True)
     return res
@@ -3631,15 +3800,23 @@ def main(argv=None) -> int:
     ap.add_argument("--tick", action="store_true", help="the 60-s fast tick (engine/report_keeper.py): an event post at once when an "
                     "account's position / $ / armed changed, else the hour's cadence post when due (fast_tick)")
     ap.add_argument("--why", default="", help="with --pulse: what changed (plain words, for the record)")
+    ap.add_argument("--stopping", action="store_true", help="with --pulse: the stopping bot's last post (engine/state_pulse.Pulse.stopping): "
+                    "the core carries 'stop' and the phone's bot light turns red at once; waits up to 45 s for a busy report run")
     ap.add_argument("--by", default="?", help="who starts this run (task | keeper): logged in data/pc_report/runs.jsonl")
     ap.add_argument("--force", action="store_true", help="run even when the last full run started under 5 min ago")
     a = ap.parse_args(argv)
     if a.pulse:                        # exit 3 = another report run is busy: the pulse tries again after its debounce
         lk = None if a.dry_run else run_lock(a.work)
+        for _ in range(15 if a.stopping and not a.dry_run else 0):   # night-botlight: a stopping post has no "next time": wait for the lock
+            if lk is not None:
+                break
+            time.sleep(3)
+            lk = run_lock(a.work)
         if not a.dry_run and lk is None:
             return 3
         try:
-            r = pulse_once(work=a.work, why=a.why, dry=a.dry_run, port=a.port, say=(lambda *_: None) if a.quiet else print)
+            r = pulse_once(work=a.work, why=a.why, dry=a.dry_run, port=a.port, say=(lambda *_: None) if a.quiet else print,
+                           stopping=a.stopping)
         finally:
             run_unlock(lk)
         if not a.quiet:

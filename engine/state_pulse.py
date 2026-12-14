@@ -22,6 +22,11 @@ tools/pc_report.day_budget simulates it):
     = 210, + 12 kept for trade alerts (pc_report.TRADE_ALERT_RESERVE) = 222 <= 250 (budget(); tests/test_state_pulse.py).
   The pulse is also held when this PC's own count or ntfy's own count (GET /v1/account) leaves less than the reserve.
 Off: LE_STATE_PULSE=0, a dev / test server (LE_NO_AUTOSTART=1), the self-test's children (LE_SELFTEST_CHILD=1). Never raises.
+Stopping post (night-botlight 2026-12-13, the phone's bot light): Pulse.stopping(why) = the LAST word of a stopping bot (Stop on the
+dashboard, the kill switch, the bot server shutting down: server.py). STOP_BOT.bat stops the bot over the API and kills the server a
+second later, before this thread's next look, so a fresh heartbeat is written at once and `tools/pc_report.py --pulse --stopping` runs
+as a DETACHED child (it outlives the server): the core carries "stop" [t, why] and the light turns red the second it lands. Its own
+limits (pc_report.gasp_plan: one per 2 min, 2 a day past this pool). Once per server life for the shutdown path. Nothing else changes.
 """
 from __future__ import annotations
 
@@ -198,6 +203,26 @@ def _python() -> str:
         return sys.executable or "python"
 
 
+def spawn_detached(argv) -> bool:
+    """Start argv as a child that outlives this process (Windows: its own process group, no console, out of the server's job when
+    the job allows it; elsewhere: its own session). Never waits, never raises. -> started"""
+    import subprocess
+    kw = {"cwd": ROOT, "stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL, "close_fds": True}
+    if os.name == "nt":
+        base = (getattr(subprocess, "DETACHED_PROCESS", 0x8) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x200)
+                | getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000))
+        tries = [base | 0x01000000, base]          # CREATE_BREAKAWAY_FROM_JOB first; a job that forbids it refuses -> without
+    else:
+        tries = [None]
+    for fl in tries:
+        try:
+            subprocess.Popen(argv, **kw, **({"creationflags": fl} if fl is not None else {"start_new_session": True}))
+            return True
+        except Exception:  # noqa: BLE001
+            continue
+    return False
+
+
 def default_run(argv, timeout):
     try:
         from .report_keeper import default_run as r
@@ -296,6 +321,35 @@ class Pulse:
         except Exception:  # noqa: BLE001
             pass
         return rc == 0
+
+    def stopping(self, why: str = "", once: bool = False, spawn=None) -> bool:
+        """The stopping bot's last post (module doc): a fresh heartbeat now, then `pc_report.py --pulse --stopping` detached. once =
+        the shutdown path (at most once per server life). The posted signature becomes what the bot is now, so this thread does not
+        post the same stop again. Off like the thread (LE_STATE_PULSE=0, LE_NO_AUTOSTART=1, LE_SELFTEST_CHILD=1). Never raises."""
+        try:
+            if os.environ.get("LE_STATE_PULSE") == "0" or os.environ.get("LE_NO_AUTOSTART") == "1" \
+                    or os.environ.get("LE_SELFTEST_CHILD") == "1":
+                return False
+            now = float(self.clock())
+            if once and (getattr(self, "_gasp_once", False) or now - float(getattr(self, "_gasp_t", 0.0)) < 300):
+                return False                      # the shutdown path: once per server life, never right after a Stop's post
+            if once:
+                self._gasp_once = True
+            self._gasp_t = now
+            if self.hb is not None:
+                _call(self.hb, "beat")            # the report reads the heartbeat: running False after a Stop
+            why = (" ".join(str(why or "the bot is stopping").split()))[:60]
+            ok = (spawn or spawn_detached)([_python(), "-X", "utf8", os.path.join(ROOT, "tools", "pc_report.py"), "--pulse", "--stopping",
+                                            "--quiet", "--why", why])
+            self.posted_sig = signature(self.bot, now)
+            self.pending = None
+            try:
+                self.log(f"[pulse] stopping post: {why}" + ("" if ok else " (could not start the report child)"))
+            except Exception:  # noqa: BLE001
+                pass
+            return bool(ok)
+        except Exception:  # noqa: BLE001
+            return False
 
     def _loop(self):
         while not self._stop.wait(TICK_S):
