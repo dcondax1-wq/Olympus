@@ -27,7 +27,10 @@ Never bump these tags by hand (the lead's tools/bump_versions.py bumps every ref
 Department ids: `calendar projects focus habits finance notes decisions reviews opportunities analytics growth settings`.
 `root` is an empty `<div id="view">`; the shell has already drawn the header ("Tasks", "Goals", "More" or the department's
 name from `DEPT_TITLES` below) and the department nav. A module that is missing or throws gets a clean placeholder; errors
-are logged, the page keeps working. Re-render happens through `A.render()` (after `commit()`), so render functions must be
+are logged, the page keeps working. When `DEPTS[id]` is missing, the older views draw instead (calendar = plancal
+`renderCal`, projects = plangoal `renderProjects`, focus / habits / reviews = planlife, settings = the shell's own), so no
+department is ever blank while wcmore.js is being built. The department nav is plain `<a>` links (no `<ul><li>`): the
+site's 6-tab bar stays the page's only list bar and the only bottom bar. Rows (`.wc-row .main`) are 44 px tall. Re-render happens through `A.render()` (after `commit()`), so render functions must be
 pure "draw from A" functions. The shell's header title per department comes from `export const DEPT_TITLES = { id: 'Title' }`
 in wcmore.js if present (else the id capitalised), subtitle from `DEPT_SUBS` (optional).
 

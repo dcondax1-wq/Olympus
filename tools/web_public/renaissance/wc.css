@@ -161,7 +161,7 @@ button.wc-num.on, button.wc-num.ok { background: none; color: var(--wc-text); }
 .wc-btn.ghost { background: none; border-color: transparent; color: var(--wc-blue); padding: 0 8px; }
 .wc-btn.danger { background: none; border-color: color-mix(in srgb, var(--wc-red) 50%, transparent); color: var(--wc-red-t); }
 .wc-btn.sm { min-height: 44px; padding: 0 12px; font-size: 13px; }
-.wc-btn svg { width: 18px; height: 18px; stroke-width: 2; }
+.wc-btn svg { width: 18px; height: 18px; stroke-width: 2; flex: 0 0 auto; }
 .wc-btn:active { transform: scale(.98); }
 .wc-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .wc-more { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; margin: 4px 0 -4px; border-top: 1px solid var(--wc-hair); font-size: 13.5px; font-weight: 600; color: var(--wc-blue);
@@ -198,7 +198,8 @@ button.wc-num.on, button.wc-num.ok { background: none; color: var(--wc-text); }
 /* ---------- empty state (.wc-empty): honest, finished-looking, with its add button ---------- */
 .wc-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 6px 0 4px; }
 .wc-empty p { margin: 0; font-size: 13.5px; line-height: 19px; color: var(--wc-text2); }
-.wc-empty .wc-btn { min-height: 44px; padding: 0 12px; font-size: 13.5px; }
+.wc-empty .wc-btn { min-height: 44px; padding: 0 12px; font-size: 13.5px; max-width: 100%; white-space: normal; text-align: left; line-height: 18px; }
+.wc-grid2 .wc-empty .wc-btn, .wc-grid3 .wc-empty .wc-btn { padding: 0 10px; gap: 4px; }
 .wc-empty.center { align-items: center; text-align: center; }
 
 /* ---------- sub-tabs (.wc-tabs, reference 05: Overview selected black + a thin blue underline) ---------- */
