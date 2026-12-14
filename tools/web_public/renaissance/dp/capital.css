@@ -1,0 +1,90 @@
+/* Capital Network (dp-strategy 2026-12-14): the measured cash-flow network (real money only) + the separate sim / eval block.
+   Look: dp.css tokens; flows are fine ice-blue strands (1 strand = a fixed $ unit), drafts dashed, unrecorded flows dotted hairlines. */
+.cap-kicker { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 8px; }
+.cap-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--dp-line); border-radius: var(--dp-r-lg);
+  background: var(--dp-panel); overflow: hidden; }
+.cap-kpi { padding: 9px 8px 8px; border-left: 1px solid var(--dp-line); min-width: 0; }
+.cap-kpi:first-child { border-left: 0; }
+.cap-kpi b { display: block; font-size: 17px; font-weight: 640; letter-spacing: -.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cap-kpi span { display: block; font-size: 10.5px; line-height: 1.25; color: var(--dp-text2); margin-top: 2px; }
+.cap-kpi.neg b { color: var(--dp-text); }
+.cap-kpi.none b { color: var(--dp-text3); font-size: 13px; font-weight: 560; padding: 3px 0 1px; }
+@media (max-width: 380px) { .cap-kpi b { font-size: 15px; } .cap-kpi { padding: 8px 6px; } }
+
+.cap-flowpanel { margin-top: var(--dp-gap); padding: 10px 10px 8px; }
+.cap-flowpanel h2 { margin-bottom: 2px; }
+.cap-sub { margin: 0 0 6px; font-size: var(--dp-fs-xs); color: var(--dp-text2); }
+.cap-svgwrap { position: relative; width: 100%; }
+.cap-svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: manipulation; }
+.cap-svg .lbl { font: 600 11.5px var(--dp-font); fill: var(--dp-text); }
+.cap-svg .sub { font: 400 10px var(--dp-font); fill: var(--dp-text2); }
+.cap-svg .amt { font: 600 10.5px var(--dp-font); fill: var(--dp-node); font-variant-numeric: tabular-nums; }
+.cap-svg .nr { font: italic 400 10px var(--dp-font); fill: var(--dp-text3); }
+.cap-svg .colh { font: 600 9.5px var(--dp-font); letter-spacing: .12em; fill: var(--dp-text3); }
+.cap-svg .strand { fill: none; stroke: var(--dp-edge); stroke-width: .7; stroke-opacity: .5; }
+.cap-svg .strand.draft { stroke-dasharray: 3 2.2; stroke-opacity: .34; }
+.cap-svg .hair { fill: none; stroke: var(--dp-text3); stroke-width: 1; stroke-dasharray: 1.5 3.5; }
+.cap-svg .node { fill: var(--dp-edge); }
+.cap-svg .node.draft { fill: none; stroke: var(--dp-edge); stroke-width: 1; stroke-dasharray: 2 2; }
+.cap-svg .node.none, .cap-svg .node.not_recorded { fill: none; stroke: var(--dp-text3); stroke-width: 1; stroke-dasharray: 1.5 2.5; }
+.cap-svg .hit { fill: transparent; stroke: transparent; cursor: pointer; }
+.cap-svg .hitline { fill: none; stroke: transparent; stroke-width: 22; cursor: pointer; }
+.cap-svg g.flow { transition: opacity var(--dp-dur) var(--dp-ease); }
+.cap-svg.focus g.flow { opacity: .22; }
+.cap-svg.focus g.flow.on { opacity: 1; }
+.cap-svg.focus g.flow.on .strand { stroke-opacity: .85; }
+
+.cap-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 2px 2px; font-size: var(--dp-fs-xs); color: var(--dp-text2); }
+.cap-legend i { display: inline-block; width: 22px; height: 0; border-top: 1px solid var(--dp-edge); vertical-align: middle; margin-right: 6px; }
+.cap-legend i.d { border-top-style: dashed; opacity: .7; }
+.cap-legend i.n { border-top: 1px dotted var(--dp-text3); }
+
+.cap-list { margin-top: var(--dp-gap); }
+.cap-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--dp-hit); padding: 4px 0; border-top: 1px solid var(--dp-line); text-align: left; }
+.cap-row:first-of-type { border-top: 0; }
+.cap-row .g { flex: 1; min-width: 0; }
+.cap-row .t { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--dp-fs-sm); }
+.cap-row .s { display: block; font-size: var(--dp-fs-xs); color: var(--dp-text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cap-row .v { font-variant-numeric: tabular-nums; font-weight: 600; font-size: var(--dp-fs-sm); white-space: nowrap; }
+.cap-row .v.muted { color: var(--dp-text3); font-weight: 500; }
+.cap-row .dp-ic { width: 16px; height: 16px; color: var(--dp-text3); }
+.cap-swatch { width: 14px; height: 2px; flex: none; background: var(--dp-edge); }
+.cap-swatch.draft { background: repeating-linear-gradient(90deg, var(--dp-edge) 0 3px, transparent 3px 5px); opacity: .7; }
+.cap-swatch.none, .cap-swatch.not_recorded { background: repeating-linear-gradient(90deg, var(--dp-text3) 0 1.5px, transparent 1.5px 4px); }
+
+/* the sim / eval block: a different frame, never next to a real-money number */
+.cap-sim { margin-top: 18px; border: 1px dashed var(--dp-line2); border-radius: var(--dp-r-lg); padding: 10px 12px 10px; background: #080a0e; }
+.cap-sim h2 { margin: 0; font-size: var(--dp-fs-h); font-weight: 600; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cap-sim h2 .dp-ic { color: var(--dp-ice); width: 18px; height: 18px; }
+.cap-simtag { white-space: nowrap; flex: none; font-size: 10px; letter-spacing: .14em; font-weight: 700; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--dp-line2); color: var(--dp-text2); }
+.cap-acct { padding: 8px 0 9px; border-top: 1px solid var(--dp-line); }
+.cap-acct:first-of-type { border-top: 0; }
+.cap-acct .top { display: flex; align-items: baseline; gap: 8px; }
+.cap-acct .nm { flex: 1; min-width: 0; font-size: var(--dp-fs-sm); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cap-acct .bal { font-variant-numeric: tabular-nums; font-weight: 650; font-size: 15px; white-space: nowrap; }
+.cap-acct .meta { font-size: var(--dp-fs-xs); color: var(--dp-text2); margin-top: 2px; }
+.cap-track { position: relative; height: 3px; margin-top: 7px; background: var(--dp-line); border-radius: 2px; overflow: hidden; }
+.cap-track i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--dp-text2); border-radius: 2px; }
+.cap-est { font-size: var(--dp-fs-xs); color: var(--dp-text2); padding: 6px 0; border-top: 1px solid var(--dp-line); }
+.cap-est b { color: var(--dp-text); font-weight: 560; }
+
+/* inspector sheet: above the tab bar while open (a modal), its own close button */
+.dp-sheet { z-index: 60; padding-bottom: calc(18px + var(--dp-safe-b)); visibility: hidden;
+  transition: transform var(--dp-dur) var(--dp-ease), visibility 0s linear var(--dp-dur); }
+.dp-sheet.open { visibility: visible; transition: transform var(--dp-dur) var(--dp-ease), visibility 0s; }
+.cap-shead { display: flex; align-items: flex-start; gap: 8px; }
+.cap-shead h3 { flex: 1; margin: 6px 0 2px; font-size: 16px; line-height: 1.25; }
+.cap-close { min-width: var(--dp-hit); min-height: var(--dp-hit); display: inline-flex; align-items: center; justify-content: center; border-radius: var(--dp-r); }
+.cap-rec { padding: 8px 0; border-top: 1px solid var(--dp-line); font-size: var(--dp-fs-sm); }
+.cap-rec .k { color: var(--dp-text2); font-size: var(--dp-fs-xs); }
+.cap-rec code, .cap-note code { font: 11px var(--dp-mono); color: var(--dp-text2); word-break: break-all; }
+.cap-note { font-size: var(--dp-fs-sm); color: var(--dp-text2); margin: 6px 0; }
+.dp-scrim { position: fixed; inset: 0; z-index: 55; background: rgba(0, 0, 0, .45); opacity: 0; pointer-events: none; transition: opacity var(--dp-dur) var(--dp-ease); }
+.dp-scrim.on { opacity: 1; pointer-events: auto; }
+
+@media (min-width: 900px) {
+  .cap-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .cap-grid .cap-sim { margin-top: 0; }
+  .cap-kpi b { font-size: 22px; }
+  .cap-kpi span { font-size: 11.5px; }
+}
