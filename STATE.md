@@ -1,6 +1,6 @@
 # STATE (read first in every chat, update at the end; owner's words in quotes)
 
-Updated 2026-12-14 ~02:05 ET (night 12-13/14 landing: pc 6a5d0ea90 pushed 01:57 ET Mon, PC applies Mon 16:00-17:30; site LIVE le-public-v292 / jarvis-v128 / kalshi-k80; AETHER artifact v3; see the 2026-12-14 section).
+Updated 2026-12-14 ~07:45 ET (owner "ship it": Knowledge Graph + 6th bottom tab "Data" LIVE, pc 9352323ee, site le-public-v293; earlier: night 12-13/14 landing: pc 6a5d0ea90 pushed 01:57 ET Mon, PC applies Mon 16:00-17:30; site LIVE le-public-v292 / jarvis-v128 / kalshi-k80; AETHER artifact v3; see the 2026-12-14 section).
 
 Updated 2026-11-23 ~04:00 ET (night 2026-11-22/23: alerts, payouts, Rapid 50K, rule watch, fleet manager, brief, Decide triage; see Recent findings). Older detail and superseded lines: docs/STATE_HISTORY.md (full previous STATE.md verbatim, 2026-11-16 snapshot).
 Owner wants SHORT replies ("be simple and to the point. You send too much info."): a few lines, one small table max.
@@ -28,6 +28,10 @@ Updated 2026-11-16 ~04:00 ET (night teams A-E + W1 + W2 merged, shipped beaafb7;
   prints "Auto-resume ON for ...". MONDAY_SETUP prints NinjaTrader start/connect + auto-sign-in (owner's choice). New phone page
   pc/control.html: checklist + Status / Update now / Restart / Pause today / Resume (one Commit tap via control/inbox/). PC post
   carries ck (checklist) + p4 (LIT/ATLAS/BLITZ/Order Flow states). Lead wires: LEAD_WIRES.md there.
+
+## 2026-12-14 morning: Knowledge Graph + Data tab (owner reference screenshot 12-14; "I need this exactly the same" + a bottom tab "Data" that holds all our data "like a brain")
+- LIVE: renaissance/graph.html (WebGL graph of vault/ZEUS Brain: 1,362 notes, 9,760 links, 14 groups, top 25 hubs as stars; desktop 3 panes, phone full-screen + sheets) and renaissance/data.html (graph hero + 11 data-source cards). 6th tab "Data" on all 10 tab pages. Builders tools/kgraph_build.py + tools/data_brain_build.py run in ship.py BUILDERS after vault_sync (ship's privacy pass strips the hidden bot from kgraph.json). Tests: tests/test_kgraph.py 85/85 (area run_area), tab suites green. pc 9352323ee, le-public-v293.
+- Owner saw rounds 4, 8, 9 before "ship it". Known small gaps vs reference: low end a bit brighter, a few centre hub names hidden at phone fit zoom.
 
 ## 2026-12-14 night (owner 12-13 21:20/21:45 ET + AETHER package; landed after 01:50 ET Mon so the PC applies it Mon 16:00-17:30 ET; NO strategy, sizing or arming change)
 - Site: bot light (renaissance/botlight.js: Bot ON / Late / Bot OFF pill + detail sheet on every Olympus page, streamed from ntfy), payout thermometer v2, fast tabs (ren.raw.v1 + site worker on Olympus pages), Planner executive Today + light/dark, Agency calm (no effects), JARVIS tab brain (night-jarvis), mountain app icon, Home ATLAS hours, night report page renaissance/night.html (linked from the JARVIS tab).
