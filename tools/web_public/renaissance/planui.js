@@ -114,7 +114,7 @@ export function bar(pct, label) { const b = h('div', { class: 'bar', role: 'prog
 export function savedNote(e) {
   clear(e); e.className = 'saved' + (A.saveOk ? '' : ' bad');
   const t = A.savedAt ? new Date(A.savedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
-  e.append(icon('phone'), h('span', { text: A.saveOk ? `Saved on this phone${t ? ' · ' + t : ''} · not synced · back up in My day` : 'Could not save on this phone (storage full or private mode): export a backup' }));
+  e.append(icon('phone'), h('span', { text: A.saveOk ? `Saved on this phone${t ? ' · ' + t : ''} · not synced · back up in More › Settings` : 'Could not save on this phone (storage full or private mode): export a backup' }));
 }
 export const savedEl = () => { const e = h('p', { 'data-saved': '' }); savedNote(e); return e; };
 export const money = (v) => (v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US'));

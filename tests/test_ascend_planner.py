@@ -2,7 +2,7 @@
 planlife.js, planner.js, plan.css), day-ascend-planner 2026-12-09.
 
     python -X utf8 -m tests.test_ascend_planner            (about 2 min; no network: every request off the local port is aborted)
-    AGORA_SHOTS=<dir> python -X utf8 -m tests.test_ascend_planner      also saves a screenshot of each view at 390, light and dark
+    AGORA_SHOTS=<dir> python -X utf8 -m tests.test_ascend_planner      also saves a screenshot of each view at 390
 
 a. static: the page (Zen, data-ag-nonav, the 6-tab bar, ren-live.js + planner.js), text only (no innerHTML), localStorage only inside try,
    no outside host but Google Fonts, no 'BLITZ', no account-like number, no sample entries shipped; Home still reads ren.planner.tasks.
@@ -10,9 +10,12 @@ b. node (plancore.js): the natural-language parser, recurrence, the one store (o
    never touched), the deterministic scheduler (never over fixed time or events, dependencies, energy, missed-block re-plan), lists and
    the query language, gentle habit runs, focus = finished work, goal progress, rule suggestions with reasons, export / import.
 c. browser at 390x844 and 375x667 (New York time, FIXTURE entries clearly made up): every view with 0 page errors, no sideways scroll,
-   taps >= 44 px, only local requests; quick add never covers the schedule; quick add parses and saves; plan my day proposes and only
-   changes after Accept; search, bulk move, events, goals, focus, habits, reviews, export / import, the old planner migrated in the
-   browser, Home's Today shows only today's planner tasks; dark mode is dark.
+   taps >= 44 px, only local requests; nothing fixed over the page but the tab bar; quick create parses and saves; plan my day proposes
+   and only changes after Accept; search, the task editor, a new event, a habit check-in, export / import, the old planner migrated in
+   the browser, Home's Today shows only today's planner tasks; the page is light only (Executive Monochrome).
+   Weekly Command (2026-12-14) replaced the Today / Tasks / Calendar screens: their screen checks moved to tests/test_weekly_command.py
+   (Weekly, Daily, Focus Day) and tests/test_wc_depts.py (Tasks, Goals, More); every data check here (keys, shape, migration, no data
+   lost, Home's read, backup) stays.
 """
 from __future__ import annotations
 
@@ -34,7 +37,7 @@ from tests import agora_kit as AK  # noqa: E402
 WEB = AK.WEB
 check = AK.check
 REN = os.path.join(WEB, "renaissance")
-MINE = ["planner.html", "plancore.js", "planui.js", "plancal.js", "plangoal.js", "planlife.js", "planner.js", "plan.css"]
+MINE = ["planner.html", "plancore.js", "planui.js", "plancal.js", "plangoal.js", "planlife.js", "planner.js", "plan.css", "wc.css", "wcweek.js", "wcday.js"]
 FONTS = ("https://fonts.googleapis.com", "https://fonts.gstatic.com")
 SVGNS = "http://www.w3.org/2000/svg"
 TZ = "America/New_York"
@@ -47,9 +50,9 @@ def read(rel):
 
 def static():
     h = read("planner.html")
-    check("a. planner.html: data-ag-nonav, charset, viewport-fit=cover, base.css + plan.css, body t-zen pl, ren-live.js + planner.js modules, the 6-tab bar (+ Data; Planner current)",
-          re.search(r"<html[^>]*data-ag-nonav", h) and '<meta charset="utf-8">' in h and "viewport-fit=cover" in h and h.find("base.css") < h.find("plan.css")
-          and 'class="t-zen pl"' in h and 'src="ren-live.js"' in h and 'src="planner.js?v=' in h and h.count('<li><a href="') == 6 and '<a href="planner.html" aria-current="page">' in h)
+    check("a. planner.html: data-ag-nonav, charset, viewport-fit=cover, base.css + plan.css + wc.css, body t-zen pl wc, ren-live.js + planner.js modules, the 6-tab bar (+ Data; Planner current)",
+          re.search(r"<html[^>]*data-ag-nonav", h) and '<meta charset="utf-8">' in h and "viewport-fit=cover" in h and h.find('href="base.css') < h.find('href="plan.css') < h.find('href="wc.css')
+          and 'class="t-zen pl wc"' in h and 'src="ren-live.js"' in h and 'src="planner.js?v=' in h and h.count('<li><a href="') == 6 and '<a href="planner.html" aria-current="page">' in h)
     for rel in MINE:
         t = read(rel)
         hosts = sorted(set(u for u in re.findall(r"https?://[^\s\"'`)<>]+", t) if not u.startswith(FONTS) and u != SVGNS))
@@ -58,19 +61,19 @@ def static():
               and not re.search(r"\b(sample|demo) (task|goal|habit)s?\b", t, re.I), hosts[:4])
     ui = read("planui.js")
     uses = [m.start() for m in re.finditer(r"localStorage\.", ui)]
-    check("a. planui.js: every localStorage access is inside try { } (lsGet / lsSet), the page's head script too; the other modules never touch storage",
-          len(uses) == 2 and all("try {" in ui[max(0, u - 40):u] for u in uses) and all("localStorage." not in read(x) for x in ("plancore.js", "plancal.js", "plangoal.js", "planlife.js", "planner.js"))
-          and "try { var s = localStorage.getItem('ren.planner.theme')" in read("planner.html"), len(uses))
+    check("a. planui.js: every localStorage access is inside try { } (lsGet / lsSet); the page and the other modules never touch storage",
+          len(uses) == 2 and all("try {" in ui[max(0, u - 40):u] for u in uses) and all("localStorage." not in read(x) for x in ("plancore.js", "plancal.js", "plangoal.js", "planlife.js", "planner.js", "wcweek.js", "wcday.js"))
+          and "localStorage" not in read("planner.html"), len(uses))
     core = read("plancore.js")
     check("a. plancore.js: the one task key 'ren.planner.tasks', the plan key 'ren.planner.v2', the old planner key read only ('planner.agora.v2'), versioned kind 'olympus-planner'",
           "TASKS_KEY = 'ren.planner.tasks'" in core and "KEY = 'ren.planner.v2'" in core and "OLD_KEY = 'planner.agora.v2'" in core and "KIND = 'olympus-planner'" in core and "V = 2" in core)
     home = read("home2.js")
     check("a. home2.js: Home still reads ren.planner.tasks (today's and overdue open tasks, never someday / waiting / inbox / future)",
           "localStorage.getItem('ren.planner.tasks')" in home and "x.status !== 'someday'" in home and "x.due <= day" in home)
-    css = read("plan.css")
-    check("a. plan.css: OLYMPUS NIGHT by default (black, #16131e cards, gold + mint) and a designed light theme (#f6f4fa) the header switch picks, quick add is not position:fixed",
-          "--bg: #000000" in css and "--surface: #16131e" in css and "--sage:" in css and ':root[data-theme="light"] body.pl' in css and "#f6f4fa" in css
-          and not re.search(r"\.qa[^{]*\{[^}]*position:\s*fixed", css))
+    css, wc = read("plan.css"), read("wc.css")
+    check("a. plan.css still styles the shared sheets / editors (quick add not position:fixed); wc.css re-points its tokens to Executive Monochrome on body.pl.wc (light only, #FAFAFA page)",
+          "--sage:" in css and not re.search(r"\.qa[^{]*\{[^}]*position:\s*fixed", css) and "body.pl.wc" in wc and "--wc-bg: #FAFAFA" in wc and "--text: #111111" in wc
+          and "prefers-color-scheme" not in wc)
 
 
 # ------------------------------------------------------------------------------------------------ node: the pure core
@@ -273,7 +276,7 @@ def news():
                                                                                                          {"date": ny_day(2), "time": "08:30", "title": "FIXTURE jobs report", "impact": "high", "country": "USD"}]})
 
 
-VIEWS = ["today", "tasks", "cal", "goals", "projects", "focus", "habits", "review", "settings"]
+VIEWS = ["weekly", "daily", "daily/focus", "tasks", "goals", "more", "more/calendar", "more/projects", "more/focus", "more/habits", "more/reviews", "more/settings"]
 LS = "() => ({ t: JSON.parse(localStorage.getItem('ren.planner.tasks') || '[]'), s: JSON.parse(localStorage.getItem('ren.planner.v2') || '{}') })"
 
 
@@ -304,52 +307,47 @@ def browser():
                 for v in VIEWS:
                     opened(p, origin, v)
                     offs = [u for u in off if not u.startswith(FONTS)]
-                    for cv in (["day", "3day", "week", "month", "agenda"] if v == "cal" else [None]):
-                        if cv:
-                            p.evaluate(f"() => {{ const b = [...document.querySelectorAll('.seg button')].find((x) => x.textContent === {json.dumps({'day': 'Day', '3day': '3 days', 'week': 'Week', 'month': 'Month', 'agenda': 'Agenda'}[cv])}); b.click(); }}")
-                            p.wait_for_timeout(250)
-                        pe = [x for x in errs if "Failed to load" not in x]
-                        tp = AK.taps(p)
-                        check(f"c. {v}{' ' + cv if cv else ''} {w}x{h}: 0 page errors, no sideways scroll, taps >= 44 px, only local requests (+ Google Fonts)",
-                              not pe and AK.no_sideways(p) and not tp and not offs, (pe[:3], tp[:5], offs[:3]))
+                    pe = [x for x in errs if "Failed to load" not in x]
+                    tp = AK.taps(p)
+                    check(f"c. {v} {w}x{h}: 0 page errors, no sideways scroll, taps >= 44 px, only local requests (+ Google Fonts)",
+                          not pe and AK.no_sideways(p) and not tp and not offs, (pe[:3], tp[:5], offs[:3]))
                     if shots and w == 390:
-                        for scheme in ("light", "dark"):
-                            p.evaluate("(t) => document.documentElement.setAttribute('data-theme', t)", scheme); p.wait_for_timeout(150)
-                            p.screenshot(path=os.path.join(shots, f"planner-{v}-{scheme}.png"), full_page=True)
+                        p.screenshot(path=os.path.join(shots, f"planner-{v.replace('/', '_')}.png"), full_page=True)
                 if w == 390:
                     flows(p, origin)
                 ctx.close()
             migration(br, origin)
             home(br, origin, S)
-            dark(br, origin, S)
+            light(br, origin, S)
     finally:
         srv.shutdown()
 
 
 def flows(p, origin):
-    opened(p, origin, "today")
-    r = p.evaluate("""() => { const q = document.querySelector('.qa-box').getBoundingClientRect(), s = [...document.querySelectorAll('.card')].find((c) => /Schedule/.test(c.querySelector('h2') ? c.querySelector('h2').textContent : ''));
-      const sr = s.getBoundingClientRect(); s.scrollIntoView({ block: 'start' }); const s2 = s.getBoundingClientRect(), add = document.getElementById('addBtn').getBoundingClientRect(), nav = document.querySelector('.nav').getBoundingClientRect();
-      const fixed = [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).position === 'fixed' && !e.closest('.tabbar') && e.getBoundingClientRect().height > 0).map((e) => e.className);
-      return { qBottom: q.bottom, sTop: sr.top, overlap: !(q.bottom <= sr.top || q.top >= sr.bottom), addOver: add.bottom > s2.top + 1 && add.top < s2.bottom && s2.top < add.bottom, navBottom: nav.bottom, s2top: s2.top, fixed,
-        text: s.innerText, top3: document.querySelector('.card').innerText, body: document.getElementById('view').innerText }; }""")
-    check("c. Today: quick add sits above the schedule and never covers it; the add button lives in the planner bar, not floating over the schedule (no fixed element but the tab bar)",
-          not r["overlap"] and r["qBottom"] <= r["sTop"] and not r["fixed"], r)
-    check("c. Today: the schedule shows his fixed work, his event, the timed task, the bot's high-impact news (FIXTURE CPI at 2:00 PM, from nq/news_week.json), free gaps and a Plan button",
-          "FIXTURE Work" in r["text"] and "FIXTURE dentist" in r["text"] and "FIXTURE call Joe" in r["text"] and "FIXTURE CPI release" in r["text"] and "2:00 PM" in r["text"] and "Free" in r["text"], r["text"][:600])
-    check("c. Today: top 3 suggestions carry their reason; overdue listed with 'All to today'; the dependent task waits; JARVIS suggests with 'Why:'",
-          "Suggested ·" in r["top3"] and "Overdue" in r["body"] and "All to today" in r["body"] and "JARVIS suggests" in r["body"] and "Why:" in r["body"], r["body"][:900])
-    p.fill("#qaToday", "call Joe tomorrow 3pm 30m #mercury !1")
-    chips = p.inner_text(".qa-prev")
-    p.press("#qaToday", "Enter"); p.wait_for_timeout(300)
+    opened(p, origin, "daily")
+    r = p.evaluate("""() => { const fixed = [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).position === 'fixed' && !e.closest('.tabbar') && e.getBoundingClientRect().height > 0).map((e) => e.className);
+      const t = (id) => (document.getElementById(id) || { innerText: '' }).innerText;
+      return { fixed, sched: t('wcSched'), top3: t('wcTop3'), focus: t('wcFocus'), list: t('wcChecklist') }; }""")
+    check("c. Daily: nothing fixed over the page but the tab bar (quick create lives in the header, never floating over the schedule)", not r["fixed"], r["fixed"])
+    check("c. Daily: the schedule shows his event, the timed task, the bot's high-impact news (FIXTURE CPI at 2:00 PM, from nq/news_week.json) and a Plan my day button",
+          "FIXTURE dentist" in r["sched"] and "FIXTURE call Joe" in r["sched"] and "FIXTURE CPI release" in r["sched"] and "2:00 PM" in r["sched"] and "Plan my day" in r["sched"], r["sched"][:600])
+    check("c. Daily: top 3 suggestions carry their reason ('Suggested ·'), the suggested focus says 'Why:', the overdue task is on the checklist marked Overdue",
+          "Suggested ·" in r["top3"] and "Why:" in r["focus"] and "FIXTURE pay invoice" in r["list"] and "Overdue" in r["list"], r)
+    # quick create > Task: the parser, then ONE task on the phone
+    p.click("#wcAdd"); p.wait_for_timeout(300)
+    p.click("#sheet .wc-qc button:has-text('Task')"); p.wait_for_timeout(300)
+    p.fill("#qaSheet", "call Joe tomorrow 3pm 30m #mercury !1")
+    chips = p.inner_text("#sheet .qa-prev")
+    p.press("#qaSheet", "Enter"); p.wait_for_timeout(300)
     t = [x for x in p.evaluate(LS)["t"] if x["text"] == "call Joe"]
-    check("c. quick add: the preview chips show what was understood, then it saves ONE task: tomorrow 15:00, 30 min, #mercury, P1, on this phone",
+    check("c. quick create: the preview chips show what was understood, then it saves ONE task: tomorrow 15:00, 30 min, #mercury, P1, on this phone",
           "Tomorrow" in chips and "3:00 PM" in chips and "30 min" in chips and "#mercury" in chips and "P1" in chips and len(t) == 1 and t[0]["due"] == ny_day(1) and t[0]["time"] == "15:00"
           and t[0]["est"] == 30 and t[0]["prio"] == 1 and t[0]["tags"] == ["mercury"], (chips, t))
     check("c. the saved note says 'Saved on this phone'", "Saved on this phone" in p.inner_text("[data-saved]"))
     # plan my day: a proposal, nothing changes until Accept
+    opened(p, origin, "daily")
     before = p.evaluate(LS)["t"]
-    p.click("text=Plan my day"); p.wait_for_timeout(300)
+    p.click("#wcSched >> text=Plan my day"); p.wait_for_timeout(300)
     prop = p.inner_text("#sheet")
     mid = p.evaluate(LS)["t"]
     p.click("#sheet >> text=/^Accept plan/"); p.wait_for_timeout(300)
@@ -360,56 +358,33 @@ def flows(p, origin):
     clash = [b["text"] for b in blocks if m(b["block"]["start"]) < work[1] and m(b["block"]["end"]) > work[0] and b["block"]["day"] == ny_day(0)]
     check("c. Plan my day: a proposal with reasons; nothing saved until Accept; then planned blocks that never sit on the fixed work hours; events never moved",
           "Accept plan" in prop and "Fixed:" in prop and mid == before and blocks and not clash and after["s"]["events"][0]["start"] == "17:00", (prop[:300], clash))
-    # tasks: search + bulk move
-    opened(p, origin, "tasks")
-    p.fill("input[type=search]", "#mercury"); p.wait_for_timeout(200)
-    found = p.inner_text("#view")
-    check("c. Tasks: '#mercury' finds the Mercury tasks only", "FIXTURE call Joe" in found and "FIXTURE pay invoice" not in found, found[:400])
-    p.fill("input[type=search]", ""); p.wait_for_timeout(100)
-    p.click(".lists >> text=Inbox"); p.wait_for_timeout(150)
-    p.click("text=Select"); p.wait_for_timeout(150)
-    p.check(".sel input"); p.click(".bulk >> text=Tomorrow"); p.wait_for_timeout(250)
-    idea = [x for x in p.evaluate(LS)["t"] if x["text"] == "FIXTURE inbox idea"][0]
-    check("c. Tasks: bulk edit moves the selected inbox task to tomorrow and records it in its history", idea["due"] == ny_day(1) and any(h["a"] == "moved" for h in idea["history"]), idea)
-    # task editor
-    p.click(".lists >> text=Tomorrow"); p.wait_for_timeout(150)
-    p.click("text=FIXTURE send contract"); p.wait_for_timeout(250)
+    # search, then the task editor from a result
+    p.click("#wcSearch"); p.wait_for_timeout(250)
+    p.fill("#sheet input[type=search]", "#mercury"); p.wait_for_timeout(250)
+    found = p.inner_text("#sheet")
+    check("c. search: '#mercury' finds the Mercury tasks only", "FIXTURE call Joe" in found and "FIXTURE pay invoice" not in found, found[:400])
+    p.fill("#sheet input[type=search]", "send contract"); p.wait_for_timeout(250)
+    p.click("#sheet .wc-sr >> text=FIXTURE send contract"); p.wait_for_timeout(300)
     ed = p.inner_text("#sheet")
     check("c. the task editor: date, time, priority, list, repeat, estimate / actual, energy, department, project, goal, tags, notes, checklist, dependencies (waits on the proposal draft), history",
           all(k in ed for k in ("Date", "Priority", "Repeat", "Estimate", "Actual", "Energy", "Department", "Project", "Goal", "Tags", "Checklist", "Waits on", "FIXTURE write proposal draft", "History")), ed[:500])
     p.keyboard.press("Escape"); p.wait_for_timeout(150)
-    # calendar: a new event
-    opened(p, origin, "cal")
-    p.click("text=+ Event"); p.wait_for_timeout(200)
+    # quick create > Event
+    opened(p, origin, "weekly")
+    p.click("#wcAdd"); p.wait_for_timeout(300)
+    p.click("#sheet .wc-qc button:has-text('Event')"); p.wait_for_timeout(300)
     p.fill("#sheet input[aria-label=Title]", "FIXTURE new event"); p.click("#sheet >> text=Add event"); p.wait_for_timeout(250)
     ev = [e for e in p.evaluate(LS)["s"]["events"] if e["title"] == "FIXTURE new event"]
-    check("c. Calendar: + Event saves an event on this phone; economic news is labeled with its source and age", len(ev) == 1 and "high-impact US calendar" in p.inner_text("#view"), ev)
-    # goals: tree
-    opened(p, origin, "goals")
-    gt = p.inner_text("#view")
-    check("c. Goals: the tree vision > annual > quarterly with progress (30% set by you, 1 of 2 milestones) and the next action", "FIXTURE vision line" in gt and "30%" in gt and "1 of 2 milestones" in gt and "Next: FIXTURE next step" in gt, gt[:500])
-    # focus: start + cancel
-    opened(p, origin, "focus")
-    p.select_option("#view select", "x2"); p.click("text=/^Start \\d+ min/"); p.wait_for_timeout(1300)
-    tm = p.evaluate(LS)["s"].get("timer")
-    clock = p.inner_text("#fClock")
-    p.click("text=Cancel"); p.wait_for_timeout(200)
-    check("c. Focus: a timer on the chosen task survives on this phone (it ticks), Cancel drops it unsaved", tm and tm["task"] == "x2" and re.match(r"\d+:\d\d", clock) and not p.evaluate(LS)["s"].get("timer") and not [s for s in p.evaluate(LS)["s"]["focus"]], (tm, clock))
-    # habits
-    opened(p, origin, "habits")
-    p.click("[aria-label='Done today: FIXTURE walk']"); p.wait_for_timeout(200)
+    check("c. quick create > Event saves an event on this phone", len(ev) == 1, ev)
+    # a habit check-in on Focus Day
+    opened(p, origin, "daily/focus")
+    p.click("#wcHabitsDay [aria-label='Done: FIXTURE walk']"); p.wait_for_timeout(250)
     hl = p.evaluate(LS)["s"]["habitLog"]
-    check("c. Habits: ticking today saves it; a missed yesterday offers 'I did it yesterday' gently", hl.get(ny_day(0), {}).get("h1") == 1 and "I did it yesterday" in p.inner_text("#view"), (hl, p.inner_text("#view")[:300]))
-    # reviews
-    opened(p, origin, "review")
-    p.click(".seg >> text=Morning"); p.wait_for_timeout(150)
-    p.fill("#view textarea >> nth=0", "FIXTURE ship the proposal"); p.click("text=Save entry"); p.wait_for_timeout(200)
-    s = p.evaluate(LS)["s"]
-    check("c. Reviews: a morning entry is saved and its line becomes today's focus", len(s["reviews"]) == 1 and s["dayFocus"].get(ny_day(0)) == "FIXTURE ship the proposal", s["reviews"])
-    # backup
-    opened(p, origin, "settings")
+    check("c. Focus Day: a habit check-in saves today's tick on this phone", hl.get(ny_day(0), {}).get("h1") == 1, hl)
+    # backup (More > Settings): every planner key out; a foreign file refused
+    opened(p, origin, "more/settings")
     with p.expect_download(timeout=5000) as d:
-        p.click("text=Export backup")
+        p.click("[data-act=export]")
     tmpd = tempfile.mkdtemp(prefix="asc-plan-dl-")
     try:
         fp = os.path.join(tmpd, "x.json"); d.value.save_as(fp)
@@ -417,9 +392,11 @@ def flows(p, origin):
             exp = json.load(fh)
     finally:
         shutil.rmtree(tmpd, ignore_errors=True)
-    check("c. Export: a JSON file of kind olympus-planner with every task and the plan", exp.get("kind") == "olympus-planner" and len(exp.get("tasks", [])) >= 9 and exp["state"]["events"], list(exp)[:5])
+    keys = exp.get("keys") or {}
+    check("c. Export: one JSON file with every planner key, the task list and the plan included",
+          len(json.loads(keys.get("ren.planner.tasks", "[]"))) >= 10 and json.loads(keys.get("ren.planner.v2", "{}")).get("events"), list(keys)[:6])
     p.click("text=Import a backup"); p.fill("textarea[aria-label='Paste a backup']", '{"kind":"olympus-money-entries"}'); p.click("text=Import pasted text"); p.wait_for_timeout(200)
-    check("c. Import: a foreign file is refused with a plain message and nothing changes", "not an Olympus planner export" in p.inner_text("#backup") and len(p.evaluate(LS)["t"]) >= 9)
+    check("c. Import: a foreign file is refused with a plain message and nothing changes", "not an Olympus planner export" in p.inner_text("#view") and len(p.evaluate(LS)["t"]) >= 10)
     # the plan in memory is the plan on the phone (the kit re-seeds storage on every load, so no reload here)
     check("c. what the page shows is what is saved on this phone (tasks + the new event)",
           p.evaluate("() => window.PLANNER.A.tasks.length") == len(p.evaluate(LS)["t"]) >= 10 and "FIXTURE new event" in json.dumps(p.evaluate(LS)["s"]["events"]))
@@ -430,7 +407,7 @@ def migration(br, origin):
            "habits": [{"id": "h1", "name": "Journal the day", "perWeek": 7}], "habitLog": {}, "notes": []}
     raw = json.dumps(old)
     ctx, p, errs, seen, off = AK.page(br, origin, storage={"planner.agora.v2": raw})
-    opened(p, origin, "today")
+    opened(p, origin, "today")        # the old address: lands on Daily
     r = p.evaluate("() => ({ t: JSON.parse(localStorage.getItem('ren.planner.tasks') || '[]'), s: JSON.parse(localStorage.getItem('ren.planner.v2') || '{}'), old: localStorage.getItem('planner.agora.v2') })")
     p.reload(wait_until="load"); p.wait_for_timeout(700)
     n2 = len(p.evaluate(LS)["t"])
@@ -449,16 +426,12 @@ def home(br, origin, S):
     ctx.close()
 
 
-def dark(br, origin, S):
-    ctx, p, errs, seen, off = AK.page(br, origin, storage=S)
-    p.emulate_media(color_scheme="light")
-    opened(p, origin, "today")
-    bg = p.evaluate("() => getComputedStyle(document.body).backgroundColor")
-    nums = [int(x) for x in re.findall(r"\d+", bg)[:3]]
-    opened(p, origin, "settings")
-    p.click("[aria-label=Theme] >> text=Light"); p.wait_for_timeout(300)
-    bg2 = [int(x) for x in re.findall(r"\d+", p.evaluate("() => getComputedStyle(document.body).backgroundColor"))[:3]]
-    check("c. dark (OLYMPUS NIGHT) by default even on a light phone, and 'Light' in My day switches it", sum(nums) < 120 and sum(bg2) > 600, (bg, bg2))
+def light(br, origin, S):
+    ctx, p, errs, seen, off = AK.page(br, origin, storage={**S, "ren.planner.theme": "dark"})
+    p.emulate_media(color_scheme="dark")
+    opened(p, origin, "weekly")
+    bg = p.evaluate("() => [document.documentElement.getAttribute('data-theme'), getComputedStyle(document.body).backgroundColor]")
+    check("c. Executive Monochrome is light only: a dark phone with an old saved 'dark' choice still opens the light page (#FAFAFA)", bg == ["light", "rgb(250, 250, 250)"], bg)
     ctx.close()
 
 

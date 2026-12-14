@@ -56,7 +56,7 @@ body.pl.wc :focus-visible { outline: 2px solid var(--wc-blue); outline-offset: 2
 /* ---------- the department nav: Weekly · Daily · Tasks · Goals · More (the references' nav, compact, under the header) ---------- */
 .wc .wc-dnav { position: sticky; top: 0; z-index: 30; margin: 0 calc(var(--pad) * -1); padding: calc(var(--safe-t) + 4px) var(--pad) 6px; background: rgba(250, 250, 250, .96);
   -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); border-bottom: 1px solid var(--wc-border); }
-.wc .wc-dnav ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.wc .wc-dnav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }   /* plain links, no list: the site's tab bar is the page's only <li><a> list */
 .wc .wc-dnav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 50px; border-radius: 10px; color: var(--wc-text2);
   font-size: 12px; line-height: 14px; font-weight: 550; text-align: center; transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
 .wc .wc-dnav a svg { width: 22px; height: 22px; stroke-width: 1.7; }
