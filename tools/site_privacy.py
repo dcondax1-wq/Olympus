@@ -656,9 +656,31 @@ def hide_bots_doc(rel: str, doc, hide=None):
         return doc
     try:
         from engine import hidden_bots as HB
-        return HB.scrub_public(doc, hide)
+        return HB.scrub_public(_drop_hidden_rows(doc, hide, HB), hide)
     except Exception:  # noqa: BLE001
         return doc
+
+
+def _drop_hidden_rows(doc, hide, HB):
+    """Tables of positional rows (a list of same-length lists, like the archive's runs [id, title, family, ...] or the
+    Knowledge Graph's nodes): a row that names a hidden bot goes WHOLE. scrub_public alone drops just the string that names
+    it, so every later field of that row moves one place left (2026-12-14: the archive showed 'filters' as a BLITZ test's
+    title, the graph did not load). Other lists are left to scrub_public."""
+    def is_table(o) -> bool:
+        if len(o) < 2 or not all(isinstance(x, list) for x in o):
+            return False
+        n = max(((sum(1 for y in o if len(y) == len(x)), len(x)) for x in o))[1]
+        return n >= 3 and sum(1 for x in o if len(x) == n) * 2 > len(o)
+
+    def go(o):
+        if isinstance(o, dict):
+            return {k: go(v) for k, v in o.items()}
+        if isinstance(o, list):
+            if is_table(o):
+                return [go(r) for r in o if not any(isinstance(v, str) for v in r) or len(HB.scrub_public(r, hide)) == len(r)]
+            return [go(x) for x in o]
+        return o
+    return go(doc)
 
 
 def _scrub_key(vals) -> str:

@@ -40,7 +40,7 @@ function renderRules(p) {
   chips('maxTrades', [[1, 'One'], [2, 'Two'], [3, 'Three']], p.max_trades, (v) => { S.inp.max_trades = v; }, 'Most trades a day');
   chips('consBox', [[0, 'Off (MFFU eval has none)'], [1, 'On: 50% best day']], p.cons_on, (v) => { S.inp.cons_on = v; }, 'Best-day rule');
   const R = p.rules, n = S.fixture && S.fixture.rules && S.fixture.rules.notes ? S.fixture.rules.notes : {};
-  $('planNote').textContent = `${R.plan}: start ${C.money(R.start)}, target ${C.moneyS(R.target)}, trailing max loss ${C.money(R.mll)} (locks ${C.money(R.lock)} above the start), daily loss ${C.money(R.dll)}, your price ${C.money(R.price)}. ${R.key === 'b50' ? '' : 'The odds below are LIT\'s until you change them: ATLAS and BLITZ have their own.'}`;
+  $('planNote').textContent = `${R.plan}: start ${C.money(R.start)}, target ${C.moneyS(R.target)}, trailing max loss ${C.money(R.mll)} (locks ${C.money(R.lock)} above the start), daily loss ${C.money(R.dll)}, your price ${C.money(R.price)}. ${R.key === 'b50' ? '' : 'The odds below are LIT\'s until you change them: each bot has its own.'}`;
   $('rulesNote').textContent = [n.min_days, n.consistency, n.dll].filter(Boolean).join(' ');
 }
 

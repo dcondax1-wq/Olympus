@@ -255,6 +255,12 @@ def sources() -> None:
         import apps_list_build as AL
         txt = AL._public_text("LIT, ATLAS, BLITZ, ORDER FLOW: status, accounts, edge, next")
         check("d. apps_list_build: the app list's purpose lines leave BLITZ out", txt == "LIT, ATLAS, ORDER FLOW: status, accounts, edge, next", txt)
+        import site_privacy as SPV
+        tbl = {"runs": [["lit_a", "LIT gap filter", "filters", 0, 1], ["bzx_b", "BLITZ momentum gate", "filters", 0, 1],
+                        ["atl_c", "ATLAS window", "timing", 2, 0]], "threads": [[1, 2], [3, 4, 5]]}
+        out = SPV.hide_bots_doc("archive/runs-1.json", tbl, ("blitz",))
+        check("d. hide_bots_doc: a positional row naming BLITZ goes WHOLE (its other fields never shift left; 2026-12-14 archive / graph)",
+              out["runs"] == [tbl["runs"][0], tbl["runs"][2]] and out["threads"] == tbl["threads"], out)
     finally:
         HB.FORCE = None
 
