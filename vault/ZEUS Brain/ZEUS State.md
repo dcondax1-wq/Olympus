@@ -81,6 +81,15 @@ Rules: MFFU ONLY ("We stick with MFFU"). Limits: max 5 sim-funded, Builder 1x50K
 4. PC: free ~15 GB disk, then pull NQ 1-minute history 2021-25 in NinjaTrader (research/aegis/litbase/DATA_REQUEST.md): the one test that says if LIT's 2026 edge is real.
 5. Yes/no: (a) ARGUS may reopen a closed NinjaTrader by itself (flat only) (b) eval sizing uses fresh NinjaTrader cash when it is higher (can only shrink a trade; 0 change today) (c) $300.40 expenses (d) NQ prices on the public site delayed >=10 min (A) or private link only (B).
 
+## Phone app entry + thermometer (12-13 night, live le-public-v291 / jarvis-v127)
+- Payout thermometer (owner liked preview "Payouts 1") is on the MFFU center: gold $ to the first payout, $1,350 / $2,100 marks, you-are-here line.
+- The installed app now ALWAYS opens on Home: a fresh launch on any other page (old icon address, iOS restoring a tab) goes to Home, and so does
+  coming back after 10+ min away (renaissance/fullscreen.js + olympus/a11y.js; Safari tabs, ?stay=1, #notification links and Kalshi keep their page).
+  tests.test_dash_entry 30/30, test_home_six 18/18, smoke 11/11. a11y.js header notes moved to docs/OLYMPUS_A11Y.md (NQ page eager-JS budget 640 KB).
+- Safari address bar ("github" bar): only an icon added with Add to Home Screen opens full screen; an old icon that opens Safari can't be changed by
+  code. The Safari hint shows again once (new key olympus.a2hs.off2): "tap Share, then Add to Home Screen, and open Olympus from that icon".
+- Known red, not from this: test_olympus_a11y 19/20 (muted ink tokens under 4.5:1 in jarvis/classic.css, nq/*.css, renaissance/ob2/obsidian/plan.css).
+
 ## Money plan + previews (12-13 night)
 - research/money/PLAN_6K.md (also sent to the owner as a private page): $6,000 kept/month (~$8,000 before tax) is reachable ~June 2027 ONLY in the good market + agency sales; today's 5 accounts top out ~$3,500/mo. Gate Jan 15-20 = 4 checks (A LIT 1m 2021-25, B LIT next 10 trades > -$1,256, C ATLAS cost < +5.7 ticks at 20 signals, D ATLAS first payout). No eval buys before then. Claude's week: re-run the scale path as ONE fleet run, write the Jan decision card, ATLAS payout steps, 20 agency concept sites.
 - research/wave1211/dash-previews: 86 designs (new: Payouts, PC health, Needs you, Menu x6 in OLYMPUS NIGHT); sent as a private page; owner replies picks like 'Payouts 3'.
