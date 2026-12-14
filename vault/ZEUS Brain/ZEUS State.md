@@ -8,7 +8,7 @@ source: "STATE.md"
 
 # STATE (read first in every chat, update at the end; owner's words in quotes)
 
-Updated 2026-12-14 ~02:00 ET (night 12-13/14 landing pushed to pc after 01:50 ET Mon, see the 2026-12-14 section).
+Updated 2026-12-14 ~02:05 ET (night 12-13/14 landing: pc 6a5d0ea90 pushed 01:57 ET Mon, PC applies Mon 16:00-17:30; site LIVE le-public-v292 / jarvis-v128 / kalshi-k80; AETHER artifact v3; see the 2026-12-14 section).
 
 Updated 2026-11-23 ~04:00 ET (night 2026-11-22/23: alerts, payouts, Rapid 50K, rule watch, fleet manager, brief, Decide triage; see Recent findings). Older detail and superseded lines: docs/STATE_HISTORY.md (full previous STATE.md verbatim, 2026-11-16 snapshot).
 Owner wants SHORT replies ("be simple and to the point. You send too much info."): a few lines, one small table max.
