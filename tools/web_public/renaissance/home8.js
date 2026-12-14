@@ -139,8 +139,8 @@ export function slots(P, m, items, nowS, bot) {
   const T = P.mode === 'today' ? tradesToday(m, items, P.ymd) : [], lon = T.filter((x) => x.min < 570), ny = T.filter((x) => x.min >= 570);
   const quiet = (none) => (heard ? none : st === 'down' ? 'No word from the PC' : 'No PC report yet');
   const sub = {
-    london: P.past.includes('london') ? lineOf(lon, bot) || quiet('Watched · no trade') : "LIT's main window",
-    ny: P.past.includes('ny') ? lineOf(ny, bot) || quiet(P.min < 955 ? 'ATLAS window open · no trade yet' : 'No trade') : 'ATLAS window opens',
+    london: P.past.includes('london') ? lineOf(lon, bot) || quiet('Watched · no trade') : "LIT's main window · ATLAS 2-5 AM",   // ATLAS (macd_sweep): 02:00-05:00 + 09:30-11:00 ET (engine/live_board.ATLAS_WINDOWS)
+    ny: P.past.includes('ny') ? lineOf(ny, bot) || quiet(P.min < 660 ? 'ATLAS window open · no trade yet' : 'No trade') : "ATLAS's 2nd window, to 11 AM",
     last: P.past.includes('last') ? 'Passed · flat by 15:55' : 'No new trades after this',
     pc: 'Automatic, nothing to do',
   };
