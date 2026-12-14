@@ -11,9 +11,10 @@ number and a short name, so the owner replies like "Home 3, Planner 7, Bots 2". 
 | Planner | 10 | the earlier P01-P10 (P01 = prior/Main.dc.html) |
 | Agency | 10 | the earlier A01-A10 |
 | More · Activity / Bots / MFFU / Money | 5 each | new |
+| More · Payouts / PC health / Needs you (Decide cards) / Menu | 6 each | `designs2.py`, OLYMPUS NIGHT look (black, violet glow, gold, mint); real Dec 10 numbers, ACCOUNT_RULES payout rules, the open cards in business/decisions.json |
 | More · JARVIS | 10 | the earlier J01-J10 |
 
-62 designs. Numbers = what the live site showed Thu Dec 10 evening (PC report 8:30 PM ET); MFFU sim/eval $ labelled not cash.
+86 designs (62 + the 24 in designs2.py). Numbers = what the live site showed Thu Dec 10 evening (PC report 8:30 PM ET); MFFU sim/eval $ labelled not cash.
 Earlier takes: MOUNTAIN_IMAGE -> inline SVG peak, placeholders filled (no names, phone = 555-01xx fictional), text raised to >= 12 px.
 
 Rebuild: `python research/wave1211/dash-previews/build.py`. Check: `node check.js out/index.html <dir>` (no cut-off / overlap / <12 px

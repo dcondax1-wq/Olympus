@@ -4,7 +4,7 @@ const OUT=process.argv[2]; const SHOTS=process.argv[3];
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});
 const errs=[];p.on('pageerror',e=>errs.push(String(e)));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
 await p.goto('file://'+path.resolve(OUT));await p.waitForTimeout(300);
-const tabs=['home','trading','planner','agency','more'];const subs=['activity','bots','mffu','money','jarvis'];
+const tabs=['home','trading','planner','agency','more'];const subs=['activity','bots','mffu','money','payouts','pc','decide','menu','jarvis'];
 const report=[];const list=[];
 for(const t of tabs){for(const s of (t==='more'?subs:[null])){
   await p.evaluate(()=>{document.querySelectorAll('style[data-h]').forEach(x=>x.remove())});await p.evaluate(t=>document.querySelector(`.tabbar button[data-t="${t}"]`).click(),t); if(s) await p.evaluate(s=>document.querySelector(`#sub button[data-s="${s}"]`).click(),s); await p.waitForTimeout(200);

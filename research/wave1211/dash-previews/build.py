@@ -8,6 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from mtn import peak  # noqa: E402
 import designs  # noqa: E402
+import designs2  # noqa: E402
 
 BASE_CSS = r"""
 *{box-sizing:border-box}
@@ -56,6 +57,18 @@ a{color:#c3c7cd;text-decoration:none}
 .six .v{font-size:40px;font-weight:200;letter-spacing:-.03em;margin-top:6px;white-space:nowrap}.six .m{font-size:13px;margin-top:2px}
 .acc{padding:14px 0;border-bottom:1px solid #22252a}
 .chip{display:block;flex:1;height:8px;border-radius:4px;background:#2a2d31}.chip.w{background:#77db89}.chip.l{background:#ff8a7a}
+
+.s.n{background:#000;color:#f2eefa}
+.n .aur{position:absolute;inset:0;background:radial-gradient(120% 55% at 50% -8%,rgba(157,89,238,.30),rgba(0,0,0,0) 62%),radial-gradient(80% 30% at 100% 100%,rgba(61,37,94,.35),rgba(0,0,0,0) 70%);pointer-events:none}
+.n .card{background:#16131e;border:1px solid #3e255e;box-shadow:0 0 22px rgba(157,89,238,.16),inset 0 1px 0 rgba(255,255,255,.05)}
+.n .card.hi{border-color:#4d2e76;box-shadow:0 0 34px rgba(157,89,238,.34),inset 0 1px 0 rgba(255,255,255,.07)}
+.n .k,.n .hd{color:#a89cc2}.n .m{color:#9d93b3}.n .m2{color:#cfc6e2}
+.n .gold{color:#f1c14b}.n .mint{color:#77db89}.n .red{color:#ff8a7a}
+.n .glow{text-shadow:0 0 30px rgba(241,193,75,.35)}.n .mint.glow{text-shadow:0 0 30px rgba(119,219,137,.4)}
+.n .bar{background:#241a35}.n .bar i{background:#f1c14b}
+.n .btn{background:#f1c14b;box-shadow:0 0 22px rgba(241,193,75,.28)}.n .gh{border-color:#4d2e76;color:#f2eefa;background:#16131e}
+.n .list li,.n .steps li,.n .lights li{border-bottom-color:#2a1f3d}
+.n .steps b{border-color:#4d2e76}.n .pill{border-color:#4d2e76;color:#cfc6e2;background:#16131e}
 """
 
 # placeholders in the earlier takes -> realistic content (no names, no real phone numbers)
@@ -144,7 +157,7 @@ def build():
     items.append(dict(tab="trading", sub=None, n=1, name="Two bots, two words (live now)",
                       line="What's on your phone today. It says 'Wait.' with dashes because the PC report was 47 min old.",
                       css="img{display:block}", html=f'<img src="{jpg("trading_live.jpg")}" width="390" height="844" alt="Live Trading today">', live=True))
-    for d in designs.D:
+    for d in designs.D + designs2.D:
         items.append(dict(tab=d["tab"], sub=d["sub"], n=d["n"], name=d["name"], line=d["line"], css="", html=d["html"]))
     pdir = os.path.join(HERE, "prior")
     pl = [("planner", None, "P", ["Main.dc.html"] + sorted(f for f in os.listdir(pdir) if f.startswith("P"))),
@@ -158,7 +171,7 @@ def build():
 
     tpls, meta = [], []
     for i, it in enumerate(items):
-        inner = it["html"] if it["html"].lstrip().startswith('<div style="width: 390px') else f'<div class="s">{it["html"]}</div>'
+        inner = it["html"] if it["html"].lstrip().startswith(('<div style="width: 390px', '<div class="s n"')) else f'<div class="s">{it["html"]}</div>'
         tpls.append(f'<template id="t{i}"><style>{it["css"]}</style>{inner}</template>')
         meta.append(dict(t=it["tab"], s=it["sub"], n=it["n"], name=it["name"], line=it["line"], live=it.get("live", False)))
     page = open(os.path.join(HERE, "shell.html"), encoding="utf-8").read()
