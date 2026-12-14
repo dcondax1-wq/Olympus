@@ -82,7 +82,7 @@
 
     <!-- KPI row (real values) -->
     <section class="m-kpis" aria-label="Key numbers">
-      <article class="m-card m-kpi rise">
+      <article class="m-card m-kpi">
         <span class="m-badge purple" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v17"/><path d="M16.5 7.5c-.6-1.4-2.3-2.2-4.5-2.2-2.6 0-4.3 1.3-4.3 3.1 0 4.3 9 2.2 9 6.6 0 1.9-1.9 3.2-4.7 3.2-2.4 0-4.2-.9-4.8-2.5"/></svg></span>
         <span class="m-kpi-label">Collected</span>
         <div class="m-kpi-line">
@@ -91,7 +91,7 @@
         </div>
         <span class="m-kpi-cap">this month · goal <b class="tnum">$5,000</b></span>
       </article>
-      <article class="m-card m-kpi rise">
+      <article class="m-card m-kpi">
         <span class="m-badge blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L19.5 9"/><path d="M19.5 4.5V9H15"/><path d="M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4.5 15"/><path d="M4.5 19.5V15H9"/></svg></span>
         <span class="m-kpi-label">MRR</span>
         <div class="m-kpi-line">
@@ -100,7 +100,7 @@
         </div>
         <span class="m-kpi-cap">care plans · per month</span>
       </article>
-      <article class="m-card m-kpi rise">
+      <article class="m-card m-kpi">
         <span class="m-badge green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.6-3.3 3.2-5.3 6.5-5.3s5.9 2 6.5 5.3"/><path d="M15.5 5.3a3.5 3.5 0 0 1 0 6.4"/><path d="M18 14.6c1.9.7 3.2 2.4 3.5 4.9"/></svg></span>
         <span class="m-kpi-label">Active clients</span>
         <div class="m-kpi-line">
@@ -109,7 +109,7 @@
         </div>
         <span class="m-kpi-cap">no one signed yet</span>
       </article>
-      <article class="m-card m-kpi rise">
+      <article class="m-card m-kpi">
         <span class="m-badge orange" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg></span>
         <span class="m-kpi-label">Prospects</span>
         <div class="m-kpi-line">
@@ -205,16 +205,16 @@
           <button class="m-iconbtn ghost" type="button" aria-label="Assistant options"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg></button>
         </div>
         <div class="m-ai-body">
-          <div class="m-orb-stage" aria-hidden="true"><span class="m-orb-halo"></span><span class="m-orb"></span><span class="m-orb-shadow"></span></div>
+          <div class="m-ai-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z"/><path d="M18.5 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/></svg></div>
           <p class="m-ai-q">What can I help with?</p>
           <p class="m-ai-sub">Ask about leads, offers or what to say on a call.</p>
           <div class="m-chips">
             <button class="m-chip" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>Draft a cold email</button>
             <button class="m-chip" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4h3l1.5 4-2 1.2a11 11 0 0 0 6.8 6.8L16 14l4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 3.5 6.2 2 2 0 0 1 5.5 4Z"/></svg>Who should I call first?</button>
           </div>
-          <form class="m-ask" onsubmit="return false">
+          <form class="m-ask" id="ask-form" action="more.html" method="get">
             <label class="sr-only" for="ask">Ask the assistant</label>
-            <input id="ask" type="text" placeholder="Ask anything…" autocomplete="off">
+            <input id="ask" name="q" type="text" placeholder="Ask anything…" autocomplete="off" enterkeyhint="send">
             <button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg></button>
           </form>
         </div>
@@ -266,6 +266,14 @@
 </div>
 
 <script>
+/* the AI Assistant box asks JARVIS (the JARVIS tab answers more.html?q=...; 12-13 night: it used to do nothing) */
+(function () {
+  var f = document.getElementById('ask-form'), box = document.getElementById('ask');
+  function go(q) { q = (q || '').trim(); if (q) location.href = 'more.html?q=' + encodeURIComponent(q); else box.focus(); }
+  f.addEventListener('submit', function (e) { e.preventDefault(); go(box.value); });
+  document.querySelectorAll('.m-ai .m-chip').forEach(function (b) { b.addEventListener('click', function () { go(b.textContent); }); });
+})();
+
 /* name: one place (body data-agency) -> every [data-agency-name] */
 (function () {
   var n = document.body.getAttribute('data-agency') || 'Your agency';

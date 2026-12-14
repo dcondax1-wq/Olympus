@@ -129,6 +129,7 @@ AREAS["olympus"].append("ren_intro")     # night-d-intro 2026-12-10: the opener 
 AREAS["olympus"].append("dash_entry")    # day-w1211-dash-entry 2026-12-11: every way in lands on Home (renaissance/home.html) + iPhone full screen (manifest, hint)
 AREAS["olympus"].append("fast_tabs")     # 12-13 night: instant tab switches (ren-live kept copy, the site worker on Olympus pages, the cross-fade)
 AREAS["olympus"].append("thermo")        # 12-13 night: payout thermometer v2 (tags never overlap, right step words, liquid on the scale)
+AREAS["olympus"].append("agency_calm")   # 12-13 night: the Agency has no effects; its assistant box asks JARVIS
 AREAS["money"].append("ascend_home")   # the same suite: the money buckets never mixed, Freedom from real income only
 AREAS["olympus"].append("ascend_bots") # day-ascend-bots 2026-12-09: PROJECT ASCEND 3.7 Bots HQ + 3.8 MFFU center (renaissance/bots.html, mffu.html, hqcore.js)
 AREAS["trading"].append("ascend_bots") # the same suite: live trades only, no slot id in trading/trades.json (tools/live_trades + trading_export)
