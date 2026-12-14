@@ -1,6 +1,17 @@
 /* Olympus Renaissance - shared foundation.
    Every page links base.css + its own theme file. A theme only sets the tokens below
    and styles its own components; layout rules here stay the same everywhere. */
+
+/* TAB SWITCH (12-13 night, owner: "a lot of lag when I switch screens, I want the effects very clean"): a short cross-fade between the
+   Olympus pages instead of a blank frame (a cross-document view transition: iOS 18.2+ / Chrome 126+; elsewhere a normal page load),
+   the tab bar held still. Never with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .tabbar { view-transition-name: rn-tabbar; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; animation-timing-function: ease-out; }
+  ::view-transition-group(rn-tabbar) { animation-duration: 0s; }
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {

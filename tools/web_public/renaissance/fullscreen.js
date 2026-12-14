@@ -54,3 +54,42 @@
     if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
   } catch (e) { /* never break a page */ }
 })();
+
+/* 4) FAST TABS (12-13 night, owner: "a lot of lag when I switch screens"): once the page is up and idle,
+   a) register the site's worker (../sw.js, scope = the whole site) when none controls this page, exactly as every kit app does
+      (olympus/olympus.js afterLoad): a Home Screen app keeps its own storage, so an icon added fresh never had it, and every tab
+      fetched every file again over the network; https only (never in tests on http://127.0.0.1);
+   b) warm the other tabs once per launch: fetch their pages and the scripts/styles they name, so the first tap is served from cache. */
+(function () {
+  try {
+    if (window.top !== window) return;
+    var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 1200); };
+    var go = function () {
+      try {
+        var sw = navigator.serviceWorker;
+        if (sw && location.protocol === 'https:' && !sw.controller) {
+          var base = new URL('../', location.href).href;
+          sw.getRegistration(base).then(function (r) { return r || sw.register(base + 'sw.js'); }).catch(function () { return null; });
+        }
+      } catch (e) { /* no worker on this browser */ }
+      try {
+        if (sessionStorage.getItem('olympus.warm.v1')) return;
+        sessionStorage.setItem('olympus.warm.v1', '1');
+      } catch (e) { return; }
+      var here = location.pathname.split('/').pop() || 'home.html';
+      ['home.html', 'trading.html', 'planner.html', 'agency.html', 'more.html'].forEach(function (pg, i) {
+        if (pg === here) return;
+        setTimeout(function () {
+          fetch(pg, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
+            var seen = {}, re = /(?:src|href)="([^"#]+\.(?:js|css)(?:\?[^"]*)?)"/g, m;
+            while ((m = re.exec(html))) {
+              var u = new URL(m[1], location.href);
+              if (u.origin === location.origin && !seen[u.href]) { seen[u.href] = 1; fetch(u.href, { credentials: 'same-origin' }).catch(function () { return null; }); }
+            }
+          }).catch(function () { return null; });
+        }, 400 * i);
+      });
+    };
+    if (document.readyState === 'complete') idle(go); else addEventListener('load', function () { idle(go); });
+  } catch (e) { /* never break a page */ }
+})();

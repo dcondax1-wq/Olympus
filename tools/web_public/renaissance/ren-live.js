@@ -326,13 +326,38 @@ export function brief(m) {
 
 const REFRESH_MS = 60000;
 export const last = { m: null };
+/* INSTANT TAB SWITCH (12-13 night, owner: "a lot of lag when I switch screens"): every tab used to wait for the network (home.json, the PC's
+   ntfy post, money, decisions, news, NQ bars: up to 6-7 s on a phone) before it showed a number. The last good load is kept on this phone
+   ('ren.raw.v1': sessionStorage, else localStorage for a cold launch; <= 30 min old) and a page draws from it at once: model() reads every age
+   against the clock now, so nothing looks fresher than it is (the PC line says "heard 9 min ago"). The network load then redraws it. */
+const SNAP_KEY = 'ren.raw.v1', SNAP_MAX_S = 30 * 60;
+function stores() { const out = []; for (const n of ['sessionStorage', 'localStorage']) { try { const st = window[n]; if (st) out.push(st); } catch (e) { /* blocked */ } } return out; }
+export function snapGet(nowS) {
+  for (const st of stores()) {
+    try { const j = JSON.parse(st.getItem(SNAP_KEY) || 'null'); if (j && j.raw && j.t && nowS - j.t >= 0 && nowS - j.t < SNAP_MAX_S) return j.raw; } catch (e) { /* bad copy: skip */ }
+  }
+  return null;
+}
+function snapPut(raw, nowS) {
+  if (!raw || !(raw.home || raw.lite)) return;                        // only a load that got something real
+  let s; try { s = JSON.stringify({ t: nowS, raw }); } catch (e) { return; }
+  for (const st of stores()) { try { st.setItem(SNAP_KEY, s); } catch (e) { /* full or private: fine */ } }
+}
+let snapDrawn = false;
 /* pages with <html data-ren-early> (the opener, Home) draw as soon as the PC report is in, then again with the NQ bars */
 const EARLY = typeof document !== 'undefined' && document.documentElement && document.documentElement.hasAttribute('data-ren-early');
 async function run() {
+  if (!snapDrawn) {                                                   // the first run of this page: draw the kept copy before any network,
+    snapDrawn = true;                                                 // once the page's own scripts listen ('ren:data' after DOMContentLoaded)
+    const draw = () => { if (last.m) return; try { const snap = snapGet(Date.now() / 1000); if (snap) { const m = model(snap, Date.now() / 1000); if (!last.m) { last.m = m; fill(m); } } } catch (e) { /* no copy */ } };
+    if (document.readyState === 'complete') setTimeout(draw, 0);
+    else { addEventListener('DOMContentLoaded', () => setTimeout(draw, 0), { once: true }); setTimeout(draw, 1500); }
+  }
   try {
     const raw = await load(EARLY ? (r) => { const m = model(r, Date.now() / 1000); last.m = m; fill(m); } : null);
     const m = model(raw, Date.now() / 1000); last.m = m; fill(m);
-  } catch (e) { /* the page keeps its "waiting" text */ }
+    snapPut(raw, Date.now() / 1000);
+  } catch (e) { /* the page keeps its "waiting" text (or the kept copy) */ }
 }
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   window.REN = { model, load, fill, last, usd, usd0, et, ago, ops, priorities, brief };
