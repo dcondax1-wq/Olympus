@@ -83,7 +83,8 @@ ROT_EVERY = 3                    # night-argus (lead 2026-12-10): the blocks the
                                  # "rotating" ext part (part 2, "rot": 1) on every ROT_EVERY-th ext post: +9 posts a weekday (day_budget)
 EXT_EVERY_S = 2640               # the ext goes every 3rd 15-minute run (44 min), or at once when its news changed (ext_hash). Was every 2nd (29 min) until
                                  # 2026-11-20: 96 core + 96 ext + 24 chart posts a day left no room under ntfy's 250 for the other programs and the alerts
-EXT_TAIL = ("ofe",)               # wave1211 of-edge (<= 90 B, nightly): after even EXT_LAST, so it never moves a block; cut -> the rotating part
+EXT_TAIL = ("ofh", "ofe")        # wave1211 of-edge (<= 90 B, nightly): after even EXT_LAST, so it never moves a block; cut -> the rotating part
+                                 # night-ofhunt 2026-12-14: "ofh" (the hunt pack, <= 160 B, nightly) the same way, just before "ofe"
 EXT_ORDER = ("rc", "ck", "bzl", "op", "rd", "fl", "brd", "life", "mf", "k7", "pr", "board_trades", "at", "fq", "zl", "learn", "lab", "glance", "pps", "pyc", "recon", "kalshi_rewards", "kalshi_k1", "kalshi_live", "ap", "bg", "ofp", "ofl")   # "at": engine/feed_trades; "ofp": the OF pillar's PAPER bot (engine/oflive.paper_tiny, <= 300 B)
 # "bzl" rides right after "ck" (research-blitzlab 2026-12-02): it is ~120 B (~400 B once graduated), and in its old place near the end the
 # full 2-part ext dropped it from 8 of 12 posts on 2026-12-02 (from 08:26 ET on, all of them): the cloud never saw BLITZ's forward count
@@ -770,6 +771,8 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
     # CONTINUATION pack on the PC's tick year (engine/of_cont_night, <= 160 B): rides the core inside "ods" as "k"
     snap["ofe"] = read_json(os.path.join(root, "logs", "orderflow", "ofedge_tiny.json"), None)   # wave1211 of-edge: order flow at every
     # LIT / ATLAS backtest entry + 6 HC / DF variants on the PC's tick year (engine/of_edge_night, <= 90 B): ext block "ofe" (leftover room)
+    snap["ofh"] = read_json(os.path.join(root, "logs", "orderflow", "ofhunt_tiny.json"), None)   # night-ofhunt: 6 practitioner order-flow
+    # rules + price twins on the PC's tick year (engine/of_hunt_night, <= 160 B; "dp" = days with a DOM file): ext block "ofh" (leftover room)
     snap["cv"] = read_json(os.path.join(root, "data", "chronos_tiny.json"), None)   # night-chronos: the archive's coverage line (plain JSON, no import)
     snap["wb"] = read_json(os.path.join(root, "data", "wsbrain_tiny.json"), None)   # day-wsbrain: the Market Brain brief (engine/wsbrain.tiny; plain JSON, no import)
     snap["tr"] = read_json(os.path.join(root, "data", "tickrec_tiny.json"), None)   # day-pillars 2026-11-24: the order-flow tick count (engine/tickrec.write_tiny; plain JSON, no import)
@@ -1186,6 +1189,10 @@ def full(snap: dict) -> dict:
         ofe = {k: v for k, v in snap["ofe"].items() if k in OFE_KEYS and isinstance(v, (str, int, list))}   # room, else the rotating part)
         if ofe and len(json.dumps(ofe, separators=(",", ":"), default=str)) <= 120:    # a damaged file can never fatten the post
             out["ofe"] = ofe
+    if isinstance(snap.get("ofh"), dict):    # night-ofhunt (engine/of_hunt_night.tiny, <= 160 B): rides an ext post like "ofe" (leftover
+        ofh = {k: v for k, v in snap["ofh"].items() if k in OFH_KEYS and isinstance(v, (str, int, list))}   # room, else the rotating part)
+        if ofh and len(json.dumps(ofh, separators=(",", ":"), default=str)) <= 200:    # a damaged file can never fatten the post
+            out["ofh"] = ofh
     if isinstance(snap.get("ofl"), dict):    # day-ofready2: the order-flow lane on the Sim account (the OF control room's "ofl")
         out["ofl"] = snap["ofl"]
     if isinstance(snap.get("bzl"), dict):    # day-blitz-sim: BLITZ practice (Sim) lane today + forward n / PF / net / DD / slip / gate state
@@ -1272,6 +1279,7 @@ def _life(b) -> dict | None:
 
 OFC_KEYS = ("v", "t", "s", "l", "h", "p", "LF", "DF", "HC", "S")   # engine/of_cands.tiny
 OFE_KEYS = ("n", "e", "v", "p")   # wave1211 of-edge: engine/of_edge_night.tiny
+OFH_KEYS = ("v", "s", "o", "dp", "p", "AB", "DE", "SZ", "VB", "PD", "LV")   # night-ofhunt: engine/of_hunt_night.tiny
 OFK_KEYS = ("v", "t", "s", "l", "p", "IB", "SG", "OD", "TD", "AC", "VW")   # day-ofcont: engine/of_cont_night.tiny
 
 
@@ -1586,8 +1594,8 @@ def _news_of(k, v):
                 row = {**row, "tr": [(x[:8] if isinstance(x, list) and len(x) >= 2 and x[1] is None else x) for x in row.get("tr") or []]}
             a.append(row)
         return {**{x: y for x, y in v.items() if x != "t"}, "a": a}
-    if k == "ofe" and isinstance(v, dict):                    # wave1211 of-edge: a finished nightly answer is news; its progress "p" never is
-        return {x: y for x, y in v.items() if x != "p"}
+    if k in ("ofe", "ofh") and isinstance(v, dict):           # wave1211 of-edge / night-ofhunt: a finished nightly answer is news; its
+        return {x: y for x, y in v.items() if x != "p"}       # progress "p" never is
     if k == "hd" and isinstance(v, dict):                     # night-holdclose: a new hand close is news; the downtime hours (they grow every
         return {"hc": v.get("hc")}                            # run) never are (ntfy's day quota)
     if k == "board_trades" and isinstance(v, list):
