@@ -1,6 +1,6 @@
 # STATE (read first in every chat, update at the end; owner's words in quotes)
 
-Updated 2026-12-14 ~05:00 ET (night 12-13/14 landing, see the 2026-12-14 section).
+Updated 2026-12-14 ~02:00 ET (night 12-13/14 landing pushed to pc after 01:50 ET Mon, see the 2026-12-14 section).
 
 Updated 2026-11-23 ~04:00 ET (night 2026-11-22/23: alerts, payouts, Rapid 50K, rule watch, fleet manager, brief, Decide triage; see Recent findings). Older detail and superseded lines: docs/STATE_HISTORY.md (full previous STATE.md verbatim, 2026-11-16 snapshot).
 Owner wants SHORT replies ("be simple and to the point. You send too much info."): a few lines, one small table max.
@@ -33,7 +33,8 @@ Updated 2026-11-16 ~04:00 ET (night teams A-E + W1 + W2 merged, shipped beaafb7;
 - Site: bot light (renaissance/botlight.js: Bot ON / Late / Bot OFF pill + detail sheet on every Olympus page, streamed from ntfy), payout thermometer v2, fast tabs (ren.raw.v1 + site worker on Olympus pages), Planner executive Today + light/dark, Agency calm (no effects), JARVIS tab brain (night-jarvis), mountain app icon, Home ATLAS hours, night report page renaissance/night.html (linked from the JARVIS tab).
 - PC (botlight, applies Mon 16:00-17:30): status posts carry nx (next post due), reporter.nc (NinjaTrader connected), stop [t, why] (Stop route + server shutdown, detached child); light posts within ~2 min when bot/NT/bars/armed change, inside the 24 event posts (worst day 229/230). board.py read prints BOT LIGHT.
 - Order-flow hunt (research/ofhunt-2026-12-14/RESULT.md): 17 pro methods, 11 already failed here, 2 need depth data, 6 new pre-registered rules ALL LOSE in-sample (-$1,310/micro over 10 weeks, best PF 0.79). PC nightly OOS grading engine/of_hunt_night.py (ext 'ofh', after 16:10 ET, LE_OFHUNT=0 off). Add to TESTED_AND_REJECTED only after the PC verdict. DOM: 0 depth days; recorder needs `engine.wsbrain setup` + F5.
-- AETHER preview (docs/AETHER.md): /aether/ (unlinked) + private Claude artifact built by tools/aether_artifact.py (free Claude on the owner's plan, 151 docs). JARVIS stays main until the owner says replace. 3D art BLOCKED (package art missing).
+- JARVIS: one shared answer engine (jarvis/answers.js) answers 189/189 test questions on /jarvis/ and the JARVIS tab (was ~22%), exact $ + an Open link; HUD on top (clears the sticky bar). JARVIS tab links Night report (renaissance/night.html) + AETHER (preview).
+- AETHER preview (docs/AETHER.md): /aether/ (linked from the JARVIS tab as preview only) + private Claude artifact built by tools/aether_artifact.py (free Claude on the owner's plan, 151 docs). JARVIS stays main until the owner says replace. 3D art BLOCKED (package art missing).
 - Data: price files still end 12-03 (H27/Z26 roll gap, docs/ROLL_DEC_2026.md): hubs nightly graded nothing; nightly learning waits.
 
 ## 2026-12-10 ~01:30 ET AEGIS + DATA INTELLIGENCE night (12 agents; pc cbe130db4 batch 1 + 7de066620 batch 2, site published ~02:55 ET; NO live strategy, sizing or arming change; bot code applies Thu 16:00-17:30 ET)
