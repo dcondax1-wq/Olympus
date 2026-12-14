@@ -15,6 +15,12 @@ const md = (d) => `${C.WD[C.dow(d)]}, ${C.MON[Number(d.slice(5, 7)) - 1]} ${Numb
 const dismissed = new Set();   // suggestions he waved away (this visit only)
 const endOf = (x) => { const s = C.toMin(x.start), e = x.end ? C.toMin(x.end) : s + 30; return e > s ? e : s + 30; };
 const span = (x) => `${C.fmtTime(x.start)} – ${C.fmtTime(C.toHm(Math.min(1439, endOf(x))))} (${C.fmtDurS(endOf(x) - C.toMin(x.start))})`;
+/** the compact span of ref 04: "7:00–8:00 AM (1h)"; across noon "11:30 AM–12 PM (30m)". The range never breaks; the duration may go under it */
+const spanC = (x) => {
+  const a = C.fmtTime(x.start), b = C.fmtTime(C.toHm(Math.min(1439, endOf(x)))), d = C.fmtDurS(endOf(x) - C.toMin(x.start));
+  const r = a.slice(-2) === b.slice(-2) ? `${a.slice(0, -3)}–${b}` : `${a.replace(':00 ', ' ')}–${b.replace(':00 ', ' ')}`;
+  return h('span', { class: 'wc-meta' }, h('span', { class: 'nw', text: r }), ` (${d})`);
+};
 
 /** the tasks of a day: today = the Today list (overdue first) + what he finished today; another day = what is due or pinned there */
 export function dayTasks(day, T) {
@@ -86,7 +92,7 @@ function focusPanel(day, T) {
   p.appendChild(h('p', { class: 'wc-focus' + (f ? '' : ' none'), text: f || 'No focus set: the one outcome that would make this day count.' }));
   const sug = day >= T.day ? C.suggestFocus(A.st, A.tasks, day, f) : null;
   if (sug && !dismissed.has(day + '|f|' + sug.task)) {
-    p.appendChild(h('div', { class: 'wc-sug', role: 'group', 'aria-label': 'Suggested focus' }, h('span', { class: 'k', text: f ? 'Another option' : 'Suggested from your entries' }), h('b', { text: sug.text }), h('span', { class: 'why', text: 'Why: ' + sug.why }),
+    p.appendChild(h('div', { class: 'wc-sug', role: 'group', 'aria-label': 'Suggested focus' }, h('span', { class: 'k', text: f ? 'Another option' : 'Suggested' }), h('b', { text: sug.text }), h('span', { class: 'why', text: 'Why: ' + sug.why }),
       h('div', { class: 'wc-btns' }, wcBtn(f ? 'Replace' : 'Accept', () => { const u = snap(); C.setDayFocus(A.st, day, sug.text); commit('Focus set', u); }), wcBtn('Not now', () => { dismissed.add(day + '|f|' + sug.task); A.render(); }, 'soft'))));
   } else if (!f) p.appendChild(wcBtn('Set focus', () => editFocus(day), 'soft sm', 'pen'));
   return p;
@@ -189,7 +195,8 @@ function focusDay(root, day, T) {
   root.appendChild(grid);
 }
 function blockSchedule(day, T, blocks) {
-  const isT = day === T.day, p = wcPanel({ icon: 'calendar', title: 'Time-Blocked Schedule', add: () => openEvent(null, { day: day < T.day ? T.day : day, start: isT ? C.toHm(Math.min(1380, Math.ceil((T.min + 1) / 60) * 60)) : '09:00' }), addLabel: 'Add a block', id: 'wcBlocks' });
+  const isT = day === T.day, addBlock = () => openEvent(null, { day: day < T.day ? T.day : day, start: isT ? C.toHm(Math.min(1380, Math.ceil((T.min + 1) / 60) * 60)) : '09:00' });
+  const p = wcPanel({ icon: 'calendar', title: 'Time-Blocked Schedule', id: 'wcBlocks' });   // ref 04: the title alone; "Add block" sits under the blocks
   p.appendChild(h('p', { class: 'wc-meta', style: 'margin:-4px 0 8px 30px', text: `Focus Day · ${blocks.length} Block${blocks.length === 1 ? '' : 's'}` }));
   if (!blocks.length) {
     p.appendChild(wcEmpty('No time blocks for this day. Add events, or let the planner place your tasks around your commitments.', 'Add block', () => openEvent(null, { day: day < T.day ? T.day : day, start: '09:00' }), day >= T.day ? wcBtn('Plan my day', () => openPlan(day), 'ghost', 'layers') : null));
@@ -203,12 +210,13 @@ function blockSchedule(day, T, blocks) {
     const cur = isT && T.min >= s && T.min < e, past = day < T.day || (isT && e <= T.min);
     const b = h('button', { type: 'button', class: 'blk' + (cur ? ' cur' : '') + (past ? ' past' : ''), onclick: () => openItem(x), 'aria-label': `${x.title}, ${span(x)}${cur ? ', current block' : ''}` },
       icon(x.kind === 'fixed' ? 'clock' : x.kind === 'task' ? 'checkbox' : x.kind === 'block' ? 'layers' : CAT_ICON[x.cal] || 'calendar'),
-      h('b', { text: x.title }), h('span', { class: 'wc-meta', text: span(x) }), cur ? wcChip('Current Block', 'solid') : null);
+      h('b', { text: x.title }), spanC(x), cur ? wcChip('Current Block', 'solid') : null);
     ul.appendChild(h('li', {}, lbl(s), h('i', { class: 'o' }), b));
     prevEnd = Math.max(prevEnd == null ? 0 : prevEnd, e);
   }
   ul.appendChild(h('li', {}, lbl(prevEnd), h('i', { class: 'o' }), h('span')));
   p.appendChild(ul);
+  p.appendChild(h('button', { type: 'button', class: 'wc-more', onclick: addBlock }, icon('plus'), 'Add block'));
   return p;
 }
 function priorityTasks(day, T) {
@@ -234,7 +242,7 @@ function habitCheckins(day, T) {
       const u = snap(), log = A.st.habitLog;
       if (on) { delete log[day][x.id]; if (!Object.keys(log[day]).length) delete log[day]; } else { log[day] = log[day] || {}; log[day][x.id] = 1; }
       commit(on ? 'Unchecked' : 'Checked in', u);
-    }), h('span', { class: 'main' }, h('span', { class: 't', text: x.name }), x.per === 'week' ? h('span', { class: 'wc-meta', text: `${x.target}× a week` }) : null));
+    }), h('span', { class: 'main' }, h('span', { class: 't', text: x.name })));   // one line like ref 04 (the weekly target lives in Habits)
   })));
   return p;
 }
@@ -258,6 +266,6 @@ function upcomingBlock(day, T, blocks) {
   const isT = day === T.day, nx = isT ? blocks.find((x) => C.toMin(x.start) > T.min) : day > T.day ? blocks[0] : null;
   const p = wcPanel({ icon: 'calendar', title: 'Upcoming Block', id: 'wcUpBlock' });
   if (!nx) { p.appendChild(h('p', { class: 'wc-meta', text: day < T.day ? 'This day is over.' : blocks.length ? 'No more blocks today.' : 'No blocks planned yet.' })); return p; }
-  p.appendChild(h('button', { type: 'button', class: 'wc-up', onclick: () => openItem(nx) }, h('i', { class: 'cb', 'aria-hidden': 'true' }), icon(CAT_ICON[nx.cal] || 'calendar'), h('span', {}, h('b', { text: nx.title }), h('span', { class: 'wc-meta', style: 'display:block;color:var(--wc-text)', text: span(nx) }))));
+  p.appendChild(h('button', { type: 'button', class: 'wc-up', onclick: () => openItem(nx) }, h('i', { class: 'cb', 'aria-hidden': 'true' }), icon(CAT_ICON[nx.cal] || 'calendar'), h('span', {}, h('b', { text: nx.title }), Object.assign(spanC(nx), { style: 'display:block;color:var(--wc-text)' }))));
   return p;
 }

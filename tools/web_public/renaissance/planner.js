@@ -102,6 +102,7 @@ function head() {
 function render() {
   head();
   const root = $('view'), y = window.scrollY; clear(root);
+  root.classList.toggle('wc-dense', A.route === 'weekly' || A.route === 'daily');   // the 32 px rows of refs 01-04 (taps stay 44 px wide x the row)
   if (entering) { entering = false; root.classList.add('enter'); setTimeout(() => root.classList.remove('enter'), 400); }
   try {
     if (A.route === 'weekly') renderWeekly(root);

@@ -260,8 +260,11 @@ function appointments(T) {
   if (all.length) p.appendChild(h('div', { class: 'wc-alld' }, all.slice(0, 6).map((x) => { const b = h('button', { type: 'button', onclick: () => openItem(x), title: x.title }, x.title); b.style.setProperty('--cat', x.kind === 'event' ? catColor(x) : 'var(--c-deadlines)'); return b; })));
   if (!rows.length) p.appendChild(wcEmpty(`No appointments on ${md(day)}.`, 'Add appointment', () => openEvent(null, { day: day < T.day ? T.day : day, start: '09:00' })));
   else {
-    p.appendChild(h('ul', { class: 'wc-list' }, rows.slice(0, 8).map((x) => h('li', {}, apptRow(x, day, T)))));
-    if (rows.length > 8) p.appendChild(wcMore(`${rows.length - 8} more on this day`, () => A.go('daily', { day })));
+    /* five rows like ref 01 (the page stays one screen); today starts at what has not ended yet; the full day is on Daily */
+    const MAX = 5; let from = 0;
+    if (day === T.day && rows.length > MAX) { const i = rows.findIndex((x) => (x.end ? C.toMin(x.end) : C.toMin(x.start) + 30) > T.min); from = i < 0 ? rows.length - MAX : Math.min(i, rows.length - MAX); }
+    p.appendChild(h('ul', { class: 'wc-list' }, rows.slice(from, from + MAX).map((x) => h('li', {}, apptRow(x, day, T)))));
+    if (rows.length > MAX) p.appendChild(wcMore(`All ${rows.length} on this day`, () => A.go('daily', { day })));
     p.appendChild(h('button', { type: 'button', class: 'wc-more', onclick: () => openEvent(null, { day: day < T.day ? T.day : day, start: '09:00' }) }, icon('plus'), 'Add appointment'));
     if (rows.some((x) => x.kind === 'econ')) p.appendChild(h('p', { class: 'wc-src', text: 'News rows: the bots\' high-impact calendar (nq/news_week.json), in your phone\'s time.' }));
   }
@@ -273,9 +276,10 @@ function goalsPanel(T, ws) {
   if (!G.length) { p.appendChild(wcEmpty('No weekly goals yet. Up to five outcomes for this week, each tied to a bigger goal.', 'Add weekly goal', () => addWeeklyGoal(ws))); return p; }
   const ctx = { tasks: A.tasks, goals: A.st.goals, fin: A.fin, paid: A.paid, accts: { lit: A.M && A.M.lit, atlas: A.M && A.M.atlas } };
   p.appendChild(h('ul', { class: 'wc-list' }, G.map((g) => {
-    const chain = C.goalChain(A.st.goals, g), pr = C.goalProgress(g, ctx), meta = [chain.length ? '↳ ' + chain[0].title : '', !g.done && pr.pct != null ? pr.pct + '%' : ''].filter(Boolean).join(' · ');
+    // one line per goal like refs 01-02; the bigger goal it serves (and its %) is read out and shown in Goals
+    const chain = C.goalChain(A.st.goals, g), pr = C.goalProgress(g, ctx), meta = [chain.length ? 'for ' + chain[0].title : '', !g.done && pr.pct != null ? pr.pct + '%' : ''].filter(Boolean).join(', ');
     return h('li', { class: 'wc-row' + (g.done ? ' done' : '') }, wcCheck(g.done, (g.done ? 'Not done: ' : 'Done: ') + g.title, () => { const u = snap(); g.done = !g.done; commit(g.done ? 'Weekly goal done' : 'Goal reopened', u); }),
-      h('button', { type: 'button', class: 'main', onclick: () => A.openGoal && A.openGoal(g.id) }, h('span', { class: 't', text: g.title }), meta ? h('span', { class: 'wc-meta', text: meta }) : null));
+      h('button', { type: 'button', class: 'main', onclick: () => A.openGoal && A.openGoal(g.id), 'aria-label': meta ? `${g.title}, ${meta}` : g.title }, h('span', { class: 't', text: g.title })));
   })));
   p.append(...wcProg(done, G.length, 'completed'));
   if (G.length < 5) p.appendChild(h('button', { type: 'button', class: 'wc-more', onclick: () => addWeeklyGoal(ws) }, icon('plus'), 'Add weekly goal'));
@@ -301,7 +305,7 @@ function upcoming(T, ws, we, cur) {
   else p.appendChild(h('ul', { class: 'wc-list' }, L.slice(0, 5).map((t) => {
     const late = C.isOverdue(t, T.day);
     return h('li', { class: 'wc-row' }, wcCheck(false, 'Done: ' + t.text, () => toggleDone(t.id)),
-      h('button', { type: 'button', class: 'main', onclick: () => openTask(t.id) }, h('span', { class: 't', text: t.text }), t.prio ? h('span', { class: 'wc-meta', text: 'P' + t.prio + (t.time ? ' · ' + C.fmtTime(t.time) : '') }) : t.time ? h('span', { class: 'wc-meta', text: C.fmtTime(t.time) }) : null),
+      h('button', { type: 'button', class: 'main', onclick: () => openTask(t.id) }, h('span', { class: 't', text: t.text })),   // one line like ref 01: the name, and the day on the right (the editor has the rest)
       t.due ? h('span', { class: 'r' + (late ? ' late' : ' m'), text: late ? 'Late · ' + md(t.due).slice(5) : md(t.due) }) : h('span', { class: 'r m', text: 'Anytime' }));
   })));
   p.appendChild(wcMore(`All tasks (${open.length})`, () => A.go('tasks')));

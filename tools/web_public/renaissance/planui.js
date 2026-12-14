@@ -318,7 +318,7 @@ export function ico(name, size) { const s = icon(name); s.setAttribute('class', 
 export function wcPanel(o) {
   const p = o || {}, ph = h('div', { class: 'wc-ph' });
   if (p.icon) ph.appendChild(ico(p.icon));
-  ph.appendChild(h('h3', {}, p.title || '', p.q ? h('span', { class: 'q', text: ' ' + p.q }) : null));
+  ph.appendChild(h('h3', {}, h('span', { class: 'tt', text: p.title || '' }), p.q ? h('span', { class: 'q', text: ' ' + p.q }) : null));   // .q drops whole when the column is narrow (wc.css)
   if (p.side != null) ph.appendChild(typeof p.side === 'string' ? h('span', { class: 'side', text: p.side }) : p.side);
   if (p.add) ph.appendChild(h('button', { type: 'button', class: 'add', 'aria-label': p.addLabel || 'Add', title: p.addLabel || 'Add', onclick: p.add }, ico('plus')));
   if (p.go) {

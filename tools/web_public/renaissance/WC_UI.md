@@ -30,7 +30,8 @@ name from `DEPT_TITLES` below) and the department nav. A module that is missing 
 are logged, the page keeps working. When `DEPTS[id]` is missing, the older views draw instead (calendar = plancal
 `renderCal`, projects = plangoal `renderProjects`, focus / habits / reviews = planlife, settings = the shell's own), so no
 department is ever blank while wcmore.js is being built. The department nav is plain `<a>` links (no `<ul><li>`): the
-site's 6-tab bar stays the page's only list bar and the only bottom bar. Rows (`.wc-row .main`) are 44 px tall. Re-render happens through `A.render()` (after `commit()`), so render functions must be
+site's 6-tab bar stays the page's only list bar and the only bottom bar. Rows (`.wc-row .main`) are 44 px tall; on Weekly and Daily
+the shell puts `.wc-dense` on `#view` and rows look 32 px (see Density). Re-render happens through `A.render()` (after `commit()`), so render functions must be
 pure "draw from A" functions. The shell's header title per department comes from `export const DEPT_TITLES = { id: 'Title' }`
 in wcmore.js if present (else the id capitalised), subtitle from `DEPT_SUBS` (optional).
 
@@ -51,8 +52,8 @@ in wcmore.js if present (else the id capitalised), subtitle from `DEPT_SUBS` (op
 
 | Builder | Makes |
 |---|---|
-| `wcPanel({ icon, title, q, go, goLabel, side, add, addLabel, cls, id })` | `section.wc-panel` + `.wc-ph` (icon, h3, `.q` "(This Week)", side text/node, + add, chevron). Append your body. |
-| `wcCheck(on, label, onclick, { round, blue })` | `button.wc-check` (21 px box in a 44 px tap; `.on` black filled) |
+| `wcPanel({ icon, title, q, go, goLabel, side, add, addLabel, cls, id })` | `section.wc-panel` + `.wc-ph` (icon, `h3 > span.tt + span.q` "(This Week)", side text/node, + add, chevron). One line: the `.q` drops whole when the column is narrow, the title ends in ... Append your body. |
+| `wcCheck(on, label, onclick, { round, blue })` | `button.wc-check` (16 px box in a 44 x 44 button; `.on` black filled) |
 | `wcNum(n, on, onclick?, label?, ok?)` | `.wc-num` badge (1 black `.on`, others light grey); a 44 px button with onclick |
 | `wcBar(pct, label, tone)` | `.wc-bar > i` (tone '' blue, green, amber, red, black) |
 | `wcProg(done, total, word, tone)` | "2 of 3 completed .... 67%" + bar (returns an array of nodes) |
@@ -78,12 +79,26 @@ Tokens: `--wc-bg #FAFAFA --wc-surface #FFF --wc-surface2 #F3F4F5 --wc-text #111 
 shades `--wc-green-t --wc-amber-t --wc-red-t`, `--wc-hair`, `--wc-track`. Event categories: `var(--c-<cal>)` for every
 `C.CALS` id (work business personal fitness trading appointments meetings focus research travel breaks sleep economic deadlines).
 plan.css still loads first (its tokens are re-pointed to monochrome), so `.card .btn .seg .pills .f .f2` keep working.
+planner.html loads base.css, plan.css, wc.css, then wcdepts.css (Tasks, Goals, More).
+
+## Density (lead 2026-12-14, measured on the references: 852 px @2x = 426 px)
+
+Tokens on `:root` in wc.css (wcdepts.css uses the same names): `--wc-fs-page 26px` (h1), `--wc-fs-sub 13px`, `--wc-fs-range 17px`
+(date bar), `--wc-fs-panel 15px` (panel h3; 14 px in a phone's two-column grids), `--wc-fs-row 13px`, `--wc-fs-meta 11.5px`,
+`--wc-pad 10px` (panel padding), `--wc-gap 8px`, `--wc-row 32px` (how a row looks), `--wc-hit 44px` (every tap). Page gutter `--pad` 8 px.
+Nav: 44 px links, 18 px icons, 11 px labels. Names stay on one line where the references have one (nowrap + ellipsis; Focus Day
+blocks and deadlines may take 2 lines). Taps: every control is a real 44 px box; a compact one borrows the space around it with
+negative margins (`.wc-dense` rows: `.wc-check`, `button.wc-num` and `.main` are 44 px tall with `margin-block: -6px`, so the row
+is 32 px; the Daily | Focus Day switch draws its pill inside 7 px transparent borders). No invisible `::after` hit boxes: the
+shared AK.taps check measures each control's own box.
 
 ## Rules
 
 - Light only. Black and white dominate; blue = selection / progress / scheduling; green = completion; red only for real problems.
-- Headings 17-19 px bold (panel h3 is 17), body 14-16, meta 12-13, numbers tabular. No serif, no letter-spaced caps headings.
+- Sizes come from the density tokens above (page title 26, panel title 15, rows 13, meta 11.5), numbers tabular. No serif.
 - Values from data go in with textContent (`h(..., { text })`), never innerHTML. Storage only through planui (`save()`).
+  The one exception: wctasks.js and wcmore.js read and write `ren.planner.exec` themselves (and wcmore's Settings export /
+  import / backup reads and writes the `ren.planner.*` keys), every access inside try/catch.
 - No sample data. Every empty panel: `wcEmpty(...)` with its add button. Read-only real rows (A.M, A.econ, money) say their source.
 - Never show account ids or the owner's name; never name the hidden bot.
 - 390 px: no sideways scroll, every tap >= 44 px. One bottom bar only (the global one); the department nav sits under the header.
