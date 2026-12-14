@@ -1061,7 +1061,7 @@ html[data-bg3d="on"] .bgfx > .jposter { opacity: 0; }
       <!-- THE HUD (night-jarvis 2026-12-13, owner: "Jarvis should look like actual Jarvis"): hud.js draws the holographic core, the turning rings,
            the radar sweep, the waveform ring (it moves while Jarvis listens / speaks) and the live arcs (Zlarior 50K, ATLAS to its first payout,
            the bots armed, what is next) from the dashboards' own model; tap the core to talk. The room is held from the first frame. -->
-      <style>.home-in > #jhudHost { order: -1; margin: 0 var(--gxr, 16px) 14px var(--gx, 16px); min-height: calc((min(100vw, 472px) - 32px) * 1.36 + 56px); background: #000; border-radius: 22px; }
+      <style>.home-in > #jhudHost { order: -1; margin: 0 var(--gxr, 16px) 14px var(--gx, 16px); width: calc(100% - var(--gx, 16px) - var(--gxr, 16px)); min-height: calc((min(100vw, 472px) - 32px) * 1.36 + 56px); background: #000; border-radius: 22px; }
         @media (min-width: 700px) { .home-in > #jhudHost { min-height: 0; } }</style>
       <section class="jhud-host" id="jhudHost" aria-label="JARVIS heads-up display: your accounts, the bots and what is next"></section>
       <section class="hero" id="hero" aria-labelledby="hello">
@@ -1494,7 +1494,7 @@ ready.vault = Promise.all([load('obsidian', './obsidian.js', (m) => typeof m.cre
 ready.biz = load('biz', './biz.js?v=b14', (m) => typeof m.ask === 'function' && typeof m.match === 'function');
 // the dashboards' answers (night-jarvis 2026-12-13, answers.js): the same files Trading / MFFU / Planner / Agency / Money read, the exact number
 // and a one-tap "Open <page>" link, asked FIRST for what they own; unsure = the search index's top hits instead of "I don't know"
-ready.answers = load('answers', './answers.js', (m) => typeof m.createAnswers === 'function');
+ready.answers = load('answers', './answers.js?v=1', (m) => typeof m.createAnswers === 'function');
 let jAns = null;
 const answersOf = async (ms) => { const am = mods.answers || (await within(ready.answers, ms || 2500)); return am ? (jAns || (jAns = am.createAnswers())) : null; };
 ready.assist = load('assist', './assist-ui.js', (m) => typeof m.mountObsidianSheet === 'function').then((m) => { assist = m; return m; });
@@ -3725,9 +3725,17 @@ window.__jarvisReadyMs = Math.round(performance.now());     // when the start fi
 // night-jarvis: the HUD (hud.js) once the start is done; its numbers = the dashboards' live model (answers.js -> renaissance/ren-live.js 'ren:data')
 safe(() => {
   const host = $('#jhudHost'); if (!host) return;
-  import('./hud.js').then((m) => {
+  import('./hud.js?v=1').then((m) => {
     const h = m.mountHud(host, {}); if (!h) return;
     window.__jhud = h; h.setState(state);
+    // keep the HUD's top panels clear of the sticky header + app chips (12-14 landing: the chips covered them)
+    const clearBar = () => safe(() => {
+      const bar = [...document.querySelectorAll('.bar')].find((e) => /sticky|fixed/.test(getComputedStyle(e).position)); if (!bar) return;
+      const cur = parseFloat(host.style.marginTop) || 0, top = host.getBoundingClientRect().top + scrollY - cur;
+      const need = Math.max(0, Math.ceil(bar.offsetHeight + 8 - top));
+      if (need !== cur) host.style.marginTop = need ? need + 'px' : '';
+    });
+    clearBar(); setTimeout(clearBar, 600); addEventListener('resize', clearBar, { passive: true });
     const tap = document.createElement('button'); tap.type = 'button'; tap.className = 'jhud-tap'; tap.setAttribute('aria-label', 'Talk to Jarvis');
     tap.addEventListener('click', () => { const b = $('#stageTap'); if (b) b.click(); });
     const st = host.querySelector('.jhud-stage'); if (st) st.appendChild(tap);

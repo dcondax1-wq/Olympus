@@ -45,7 +45,7 @@ def static():
           all(c in css for c in ("#5fd6ff", "#2aa8ff", "#f1c14b", "background: #000")) and sizes and min(sizes) >= 12 and "prefers-reduced-motion" in css, min(sizes) if sizes else None)
     check("a. original artwork: no film / comic names or logos in the HUD files", not NAMES.search(js + css))
     check("a. jarvis/index.html: the HUD host first on the home (room held from the first frame), hud.css not render-blocking, hud.js + answers.js by import() only",
-          'id="jhudHost"' in ix and 'href="hud.css?v=1" media="print"' in ix and "import('./hud.js')" in ix and "load('answers', './answers.js'" in ix
+          'id="jhudHost"' in ix and 'href="hud.css?v=1" media="print"' in ix and re.search(r"import\('\./hud\.js(\?v=\w+)?'\)", ix) and re.search(r"load\('answers', '\./answers\.js(\?v=\w+)?'", ix)
           and '<script type="module" src="./hud.js' not in ix and '<script type="module" src="./answers.js' not in ix and ix.find('id="jhudHost"') < ix.find('id="hero"'))
     check("a. more.html: fullscreen.js kept, the 5-tab bar (JARVIS current), the HUD host + hud.css + hud.js + answers.js, ?q= read and cleaned",
           "fullscreen.js" in more and 'href="more.html" aria-current="page"' in more and 'id="jhud"' in more and "../jarvis/hud.css" in more
@@ -53,8 +53,8 @@ def static():
 
 
 READ = """() => { const h = document.querySelector('.jhud'); if (!h) return null; const t = (s) => [...h.querySelectorAll(s)].map((e) => e.textContent).join(' | ');
-  const r = h.getBoundingClientRect(), cv = h.querySelector('canvas');
-  return { panels: t('.jhud-p'), boot: t('.jhud-bt'), mid: t('.jhud-mid'), state: h.dataset.state, motion: h.dataset.motion, top: Math.round(r.top), h: Math.round(r.height),
+  const r = h.getBoundingClientRect(), cv = h.querySelector('canvas'), card = h.closest('section'), ct = card ? card.getBoundingClientRect().top : 0;
+  return { panels: t('.jhud-p'), boot: t('.jhud-bt'), mid: t('.jhud-mid'), state: h.dataset.state, motion: h.dataset.motion, top: Math.round(r.top), intop: Math.round(r.top - ct), h: Math.round(r.height),
     cv: cv ? [cv.width, cv.height] : null, frames: window.__jhud ? window.__jhud.frames : -1 }; }"""
 
 
@@ -133,7 +133,7 @@ def more(br, origin):
     a = p.evaluate(READ)
     need = [r"\$49,19\d", r"\$3,807 to pass", r"\+\$401", r"\$949 to 1st payout", r"2/3 armed"]
     check("d. more.html: the compact HUD at the top of the JARVIS card with the live numbers, canvas drawing",
-          a and a["top"] <= 160 and a["cv"] and all(re.search(x, a["panels"]) for x in need) and a["frames"] > 0, a)
+          a and a["intop"] <= 40 and a["top"] <= 230 and a["cv"] and all(re.search(x, a["panels"]) for x in need) and a["frames"] > 0, a)
     box = p.evaluate("(() => { const i = document.getElementById('q').getBoundingClientRect(), t = document.querySelector('.tabbar').getBoundingClientRect(); return [Math.round(i.bottom), Math.round(t.top)]; })()")
     check("d. more.html: the ask box is on the first screen, above the tab bar (390 x 844)", box[0] < box[1], box)
     shot(p, "more_idle")
