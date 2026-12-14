@@ -5,7 +5,7 @@
  * Writes: only this phone's storage (planui.js). No sample data: every empty part says how to add the first entry. */
 import * as C from './plancore.js?v=1';
 import * as F from './fincore.js?v=1';
-import { A, h, $, clear, now, load, save, backup, commit, snap, btn, iconBtn, field, select, seg, bar, sheet, closeSheet, closeAll, toast, icon, quickAdd, taskList, taskRow, savedEl, savedNote, localEpoch, openTask } from './planui.js?v=1';
+import { A, h, $, clear, now, load, save, backup, commit, snap, btn, iconBtn, field, select, seg, bar, sheet, closeSheet, closeAll, toast, icon, quickAdd, taskList, taskRow, savedEl, savedNote, localEpoch, openTask, themePref, setThemePref, THEME_KEY } from './planui.js?v=1';
 import { renderCal, itemsFor, openPlan, openReplan, openEvent, openItem, econInfo } from './plancal.js?v=1';
 import { renderGoals, renderProjects, openGoal, openProject } from './plangoal.js?v=1';
 import { renderFocus, renderHabits, renderReview, habitsToday, tick, focusTask } from './planlife.js?v=1';
@@ -15,21 +15,27 @@ const VIEWS = {
   projects: { label: 'Projects', render: renderProjects, more: true }, focus: { label: 'Focus', render: renderFocus, more: true }, habits: { label: 'Habits', render: renderHabits, more: true },
   review: { label: 'Reviews', render: renderReview, more: true }, settings: { label: 'My day & backup', render: renderSettings, more: true },
 };
-let view = 'today';
+let view = 'today', entering = false;
 
-/* ------------------------------------------------------------------ the shell */
-function applyTheme() {
-  const t = A.st.prefs.theme, r = document.documentElement;
-  if (t === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', t);
-  const dark = t === 'dark' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
-  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', dark ? '#121413' : '#F7F6F2');
+/* ------------------------------------------------------------------ the shell: theme (dark = OLYMPUS NIGHT by default, light, or like the phone) */
+const MQ = (() => { try { return window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null; } catch (e) { return null; } })();
+let fadeT = 0;
+const shownTheme = () => { const p = themePref(); return p === 'auto' ? (MQ && MQ.matches ? 'light' : 'dark') : p; };
+function applyTheme(animate) {
+  const t = shownTheme(), r = document.documentElement;
+  let calm = false; try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* old Safari */ }
+  if (animate && !calm) { r.classList.add('theme-fade'); clearTimeout(fadeT); fadeT = setTimeout(() => r.classList.remove('theme-fade'), 420); }
+  if (r.getAttribute('data-theme') !== t) r.setAttribute('data-theme', t);
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', t === 'light' ? '#f6f4fa' : '#000000');
+  const b = $('themeBtn'); if (b) { b.setAttribute('aria-pressed', String(t === 'dark')); b.title = t === 'dark' ? 'Switch to light' : 'Switch to dark'; }
 }
+function toggleTheme() { setThemePref(shownTheme() === 'dark' ? 'light' : 'dark'); applyTheme(true); if (view === 'settings') render(); }
 function greet() { try { return (window.OLYMPUS_NAMES && window.OLYMPUS_NAMES.greet()) || 'Hello'; } catch (e) { return 'Hello'; } }
+const botName = () => (window.OLYMPUS_NAMES && window.OLYMPUS_NAMES.bot) || 'Zlarior';
 function helloLine() {
   const T = now(), L = C.lists(A.tasks, T.day), free = C.freeLeft(T.day, A.st, A.tasks, T.min, T.day), bits = [];
-  const n = L.today.length + L.overdue.length; bits.push(n ? `${n} task${n === 1 ? '' : 's'} today` : 'No tasks for today');
-  if (T.min < C.dayWindow(A.st.prefs).sleep) bits.push(`${C.fmtDur(free)} free`);
-  const nx = nextUp(T); if (nx) bits.push(`next: ${nx.title.replace(/\s*\(.*\)$/, '').replace(/ \+ projections/, '')} ${C.fmtTime(nx.start)}`);
+  const n = L.today.length + L.overdue.length; bits.push(n ? `${n} open task${n === 1 ? '' : 's'} today` : 'No tasks for today');
+  bits.push(T.min < C.dayWindow(A.st.prefs).sleep ? `${C.fmtDur(free)} free until ${C.fmtTime(A.st.prefs.sleep)}` : 'the day is over');
   return bits.join(' · ');
 }
 function nav() {
@@ -45,7 +51,7 @@ function openMore() {
 export function go(k, params) {
   if (!VIEWS[k]) k = 'today';
   if (k === 'focus' && params && params.task) focusTask(params.task);
-  view = k; if (location.hash !== '#' + k) history.replaceState(null, '', '#' + k);
+  entering = k !== view; view = k; if (location.hash !== '#' + k) history.replaceState(null, '', '#' + k);
   render(); window.scrollTo({ top: 0, behavior: 'instant' });
 }
 function render() {
@@ -53,7 +59,9 @@ function render() {
   const hello = document.querySelector('.hello'); if (hello) hello.hidden = view !== 'today';
   const sub = $('pSub'); if (sub && view === 'today') sub.textContent = helloLine();
   const g = $('pGreet'); if (g && view === 'today') g.textContent = greet();
+  try { const d = $('pDate'); if (d) d.textContent = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); } catch (e) { /* no Intl */ }
   const root = $('view'); const y = window.scrollY; clear(root);
+  if (entering) { entering = false; root.classList.add('enter'); setTimeout(() => root.classList.remove('enter'), 600); }
   try { VIEWS[view].render(root); } catch (e) { root.appendChild(h('p', { class: 'empty', text: 'This part could not be drawn: ' + (e && e.message ? e.message : 'error') + '. Your entries are safe on this phone.' })); console.error(e); }
   root.appendChild(savedEl());
   window.scrollTo({ top: y, behavior: 'instant' });
@@ -90,8 +98,79 @@ function timeline(T) {
   const ad = allDay.length ? h('div', { class: 'alld' }, allDay.map((x) => { const b = h('button', { type: 'button', onclick: () => openItem(x) }, x.title); b.style.setProperty('--c', `var(--c-${x.color || x.cal})`); return b; })) : null;
   return { ol, ad, count: timed.filter((x) => !x.bg).length + allDay.length };
 }
+/* ------------------------------------------------------------------ Today at a glance: what is due, what is next, the bots' hours (ET), the money line.
+ * Four tiles, read in three seconds; each one opens the place that holds the detail. Live parts come from the PC report (ren-live.js), never invented. */
+const ETZ = 'America/New_York';
+function etNow() {
+  try {
+    const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: ETZ, weekday: 'short', hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).forEach((x) => { p[x.type] = x.value; });
+    return { wd: C.WD.indexOf(p.weekday), min: (Number(p.hour) % 24) * 60 + Number(p.minute) };
+  } catch (e) { const d = new Date(); return { wd: d.getDay(), min: d.getHours() * 60 + d.getMinutes() }; }
+}
+const usd0 = (x) => (x < 0 ? '−' : '') + '$' + Math.round(Math.abs(x)).toLocaleString('en-US');
+/* the PC's window line in 12-hour time: "next entry window Thu 02:00-15:30 ET" -> "next Thu 2:00 AM–3:30 PM ET" */
+const tidyWin = (t) => String(t || '').replace(/\b(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\b/g, (m, a, b, c, d) => `${C.fmtTime(a.padStart(2, '0') + ':' + b)}–${C.fmtTime(c.padStart(2, '0') + ':' + d)}`)
+  .replace(/^next (entry |ATLAS )?window /i, 'next ').replace(/^(entry |ATLAS )?window /i, '').replace(/\s+ET$/, '').slice(0, 80);
+function botsTile() {
+  const M = A.M, e = etNow(), wk = e.wd >= 1 && e.wd <= 5, cash = wk && e.min >= 570 && e.min < 960;
+  const cards = (M && M.cards) || {}, lit = cards.lit && cards.lit.window ? cards.lit : null, atl = cards.atlas && cards.atlas.window ? cards.atlas : null;
+  let v, tone;
+  if (M && M.pc && M.pc.state === 'down') { v = M.pc.code === 'OFF' ? 'Bot off' : M.pc.code === 'DOWN' ? 'Bot down' : 'PC silent'; tone = 'warn'; }
+  else if (M && M.pc && M.pc.state === 'trade') { v = 'In a trade'; tone = 'ok'; }
+  else if (lit) { v = lit.window.open ? 'Window open' : 'Window shut'; tone = lit.window.open ? 'ok' : 'vio'; }
+  else { v = cash ? 'Session open' : wk && e.min < 570 ? 'Opens 9:30 AM' : wk ? 'Session closed' : 'Weekend'; tone = cash ? 'ok' : 'vio'; }
+  const s = lit ? `${botName()}: ${tidyWin(lit.window.text) || (lit.window.open ? 'open' : 'shut')}` : 'NQ cash session 9:30 AM–4:00 PM';
+  const s2 = atl ? `ATLAS: ${tidyWin(atl.window.text) || (atl.window.open ? 'open' : 'shut')}` : M ? '' : 'Waiting for the PC report';
+  return { k: 'bots', icon: 'pulse', l: 'Bots · ET', v, s, s2, tone, href: 'trading.html' };
+}
+function moneyTile() {
+  const M = A.M, a = M && M.atlas, z = M && M.lit;
+  const zl = z && z.toGo != null ? `${botName()} 50K: ${z.toGo > 0 ? usd0(z.toGo) + ' to pass' : 'target reached'}` : '';
+  if (a && a.toGo != null) return { k: 'money', l: 'Next payout', v: a.toGo > 0 ? usd0(a.toGo) : 'Ready', s: a.toGo > 0 ? 'ATLAS to its first ($250 at $1,350)' : 'ATLAS can ask for its first payout', s2: zl, tone: a.toGo > 0 ? 'gold' : 'ok', href: 'mffu.html' };
+  if (z && z.toGo != null) return { k: 'money', l: 'Eval', v: z.toGo > 0 ? usd0(z.toGo) : 'Passed', s: `${botName()} 50K to pass`, s2: z.room != null ? `${usd0(z.room)} drawdown room` : '', tone: 'gold', href: 'mffu.html' };
+  return { k: 'money', l: 'Next payout', v: '—', s: M ? 'No account numbers in the PC report' : 'Waiting for the PC report', s2: 'MFFU accounts', tone: '', href: 'mffu.html' };
+}
+function glance(T, L, doneN, nx) {
+  const open = L.today.length + L.overdue.length, free = C.freeLeft(T.day, A.st, A.tasks, T.min, T.day), over = L.overdue.length;
+  const tiles = [
+    { k: 'due', l: 'Due today', v: String(open), s: over ? `${over} overdue` : open ? 'none overdue' : 'all clear', sCls: over ? 'late' : 'good', s2: `${doneN} done today`, tone: over ? 'warn' : 'ok',
+      go: () => { A.st.prefs.list = over ? 'overdue' : 'today'; save(); go('tasks'); } },
+    nx ? { k: 'next', l: 'Next', v: C.fmtTime(nx.start), s: nx.title, s2: `${nx.day === T.day ? '' : 'tomorrow · '}in ${C.fmtDur((nx.day === T.day ? 0 : 1440) + C.toMin(nx.start) - T.min)}`, tone: 'vio', go: () => openItem(nx) }
+      : { k: 'next', l: 'Next', v: 'Clear', s: 'Nothing else on today', s2: T.min < C.dayWindow(A.st.prefs).sleep ? `${C.fmtDur(free)} free` : 'Day is over', tone: 'vio', go: () => openPlan(T.day) },
+    botsTile(), moneyTile(),
+  ];
+  const ICON = { due: 'check', next: 'timer', bots: 'pulse', money: 'coin' };
+  return h('section', { class: 'glance', 'aria-label': 'Today at a glance' }, tiles.map((t) => {
+    const kids = [h('span', { class: 'k-l' }, t.k === 'bots' ? h('i', { class: 'pulse', 'aria-hidden': 'true' }) : icon(ICON[t.k]), t.l), h('b', { class: 'k-v', text: t.v }),
+      t.s ? h('span', { class: 'k-s' + (t.sCls ? ' ' + t.sCls : ''), text: t.s }) : null, t.s2 ? h('span', { class: 'k-s k-s2', text: t.s2 }) : null];
+    return t.href ? h('a', { class: 'kpi ' + (t.tone || ''), href: t.href, 'data-k': t.k }, kids) : h('button', { type: 'button', class: 'kpi ' + (t.tone || ''), 'data-k': t.k, onclick: t.go }, kids);
+  }));
+}
+/* the next 7 days, one line each: his events, deadlines, the bot's high-impact news, the MFFU 7-day rule */
+function comingUp(T) {
+  const rows = [];
+  for (let k = 1; k <= 7 && rows.length < 6; k++) {
+    const d = C.addDays(T.day, k), it = itemsFor(d);
+    for (const x of it.allDay) rows.push({ d, tm: 'All day', x });
+    for (const x of it.timed) if (!x.bg && x.kind !== 'block') rows.push({ d, tm: C.fmtTime(x.start), x });
+  }
+  const what = (x) => x.kind === 'econ' ? 'high-impact news' : x.kind === 'k7' ? 'MFFU 7-day rule' : x.kind === 'task' ? 'task' : (C.CALS.find((c) => c.id === x.cal) || { label: '' }).label;
+  const card = h('section', { class: 'card' }, h('div', { class: 'sec-h' }, h('h2', { text: 'Next 7 days' }), btn('Calendar', () => { A.st.prefs.calView = 'agenda'; save(); go('cal'); }, 'ghost')));
+  if (!rows.length) { card.appendChild(h('p', { class: 'empty', text: 'Nothing in the next 7 days yet. Type a date in quick add ("dentist fri 2pm") or add an event in the Calendar.' })); return card; }
+  card.appendChild(h('ul', { class: 'upc' }, rows.slice(0, 6).map(({ d, tm, x }) => {
+    const b = h('button', { type: 'button', onclick: () => openItem(x), 'aria-label': `${C.dayLong(d)}, ${tm}: ${x.title}` },
+      h('span', { class: 'd' }, h('b', { text: C.daysBetween(T.day, d) === 1 ? 'Tomorrow' : C.WD[C.dow(d)] }), h('span', { text: `${C.MON[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8))}` })),
+      h('span', { class: 'w' }, h('b', { text: x.title }), h('small', { text: [tm, what(x)].filter(Boolean).join(' · ') })));
+    b.querySelector('.w').style.setProperty('--c', `var(--c-${x.color || (x.kind === 'fixed' ? 'deadlines' : x.cal)})`);
+    return h('li', {}, b);
+  })));
+  return card;
+}
 function renderToday(root) {
   const T = now(), st = A.st, L = C.lists(A.tasks, T.day), byId = C.byIdMap(A.tasks);
+  /* 0. at a glance */
+  const doneToday = A.tasks.filter((t) => t.done && t.doneAt && C.dayOf(new Date(t.doneAt)) === T.day);
+  root.appendChild(glance(T, L, doneToday.length, nextUp(T)));
   /* 1. quick add + daily focus */
   root.appendChild(quickAdd({ status: 'today', id: 'qaToday', placeholder: 'Add a task, e.g. call Joe 3pm 30m' }));
   if (!A.tasks.length) root.appendChild(h('p', { class: 'hint' }, 'Type the way you talk: ', h('code', { text: 'gym every mon wed fri 7am 1h #fitness' }), ' or ', h('code', { text: 'tax filing jan 15 !2' }), '. A task without a date lands on Today.'));
@@ -129,13 +208,15 @@ function renderToday(root) {
   }
   /* 5. the rest of today + progress */
   const pinned = new Set(tp.pinned.map((t) => t.id)), rest = L.today.filter((t) => !pinned.has(t.id));
-  const doneToday = A.tasks.filter((t) => t.done && t.doneAt && C.dayOf(new Date(t.doneAt)) === T.day), total = doneToday.length + L.today.length + L.overdue.length, pct = total ? Math.round((doneToday.length / total) * 100) : 0;
+  const total = doneToday.length + L.today.length + L.overdue.length, pct = total ? Math.round((doneToday.length / total) * 100) : 0;
   const tc = h('section', { class: 'card' }, h('div', { class: 'sec-h' }, h('h2', { text: 'Today' }), h('span', { class: 'note', text: total ? `${doneToday.length} of ${total} done` : '' })));
   if (total) tc.appendChild(h('div', { style: 'margin:0 0 6px' }, bar(pct, "Today's progress")));
   tc.appendChild(taskList(rest, T.day, { noDay: true }, pinned.size ? 'Everything for today is in your top 3.' : 'No other tasks for today.'));
   if (doneToday.length) tc.appendChild(h('details', { class: 'sub', style: 'margin-top:6px' }, h('summary', {}, 'Done today', h('span', { class: 'n', text: String(doneToday.length) })), taskList(doneToday, T.day, { noDay: true })));
   const tm = L.tomorrow.length; if (tm) tc.appendChild(h('p', { class: 'hint' }, `${tm} task${tm === 1 ? '' : 's'} tomorrow. `, h('button', { type: 'button', class: 'btn ghost', onclick: () => { A.st.prefs.list = 'tomorrow'; go('tasks'); } }, 'See tomorrow')));
   root.appendChild(tc);
+  /* 5b. the next 7 days */
+  root.appendChild(comingUp(T));
   /* 6. JARVIS suggestions: rules over his entries */
   const S = C.suggestions(st, A.tasks, T.day, T.min, { nowMs: T.ms });
   if (S.length) {
@@ -157,7 +238,7 @@ function renderToday(root) {
     h('div', { class: 'stat' }, h('b', { text: C.fmtDurS(free) }), h('span', { text: 'free left' })), h('div', { class: 'stat' }, h('b', { text: C.fmtDurS(W.mins) }), h('span', { text: 'deep work this week' }))));
 }
 function act(a, T) {
-  if (a.kind === 'move') { const u = snap(); const n = C.moveTasks(A.tasks, a.ids, a.to, T.ms); commit(`Moved ${n} to ${C.dayWord(a.to, T.day).toLowerCase()}`, u); }
+  if (a.kind === 'move') { const u = snap(); const n = C.moveTasks(A.tasks, a.ids, a.to, T.ms); commit(`Moved ${n} to ${C.dayWordLc(a.to, T.day)}`, u); }
   else if (a.kind === 'pin') { const u = snap(); for (const t of A.tasks) if (a.ids.includes(t.id)) { t.top = T.day; C.hist(t, 'pinned', '', T.ms); } commit('Pinned to top 3', u); }
   else if (a.kind === 'replan') openReplan();
   else if (a.kind === 'plan') openPlan(T.day);
@@ -263,7 +344,7 @@ function renderSettings(root) {
   /* look + alerts */
   const canN = typeof window !== 'undefined' && 'Notification' in window;
   root.appendChild(h('section', { class: 'card' }, h('div', { class: 'sec-h' }, h('h2', { text: 'Look and alerts' })), h('div', { class: 'form' },
-    field('Theme', seg([['auto', 'Like the phone'], ['light', 'Light'], ['dark', 'Dark']], P.theme, (v) => { P.theme = v; commit(''); }, 'Theme')),
+    field('Theme', seg([['dark', 'Dark'], ['light', 'Light'], ['auto', 'Like the phone']], themePref(), (v) => { setThemePref(v); applyTheme(true); render(); }, 'Theme')),
     canN ? h('div', { class: 'row' }, btn(P.notify && Notification.permission === 'granted' ? 'Alerts on' : 'Allow alerts', async () => { try { const r = await Notification.requestPermission(); P.notify = r === 'granted'; commit(r === 'granted' ? 'Alerts on while the Planner is open' : 'Alerts not allowed'); } catch (e) { toast('Alerts are not available here'); } }, P.notify ? 'soft' : ''), P.notify ? btn('Turn off', () => { P.notify = false; commit('Alerts off'); }, 'ghost') : null) : null,
     h('p', { class: 'hint', text: 'Event reminders and timed tasks alert you while this page is open (a banner, plus a phone notification if allowed). Nothing is sent from a server yet.' }))));
   /* backup */
@@ -305,7 +386,11 @@ function boot() {
   load();
   try { A.fin = (F.load().goals || []); } catch (e) { A.fin = []; }
   const h0 = (location.hash || '').slice(1); view = VIEWS[h0] ? h0 : 'today';
-  try { const d = $('pDate'); d.textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); } catch (e) { /* no Intl */ }
+  applyTheme(); $('themeBtn').addEventListener('click', toggleTheme);
+  /* the view bar is clear at the top (no band over the glow) and frosted once it sticks */
+  const navEl = document.querySelector('.nav'); let navQ = false;
+  const navStuck = () => { navQ = false; if (navEl) navEl.classList.toggle('stuck', navEl.getBoundingClientRect().top <= 1 && window.scrollY > 4); };
+  addEventListener('scroll', () => { if (!navQ) { navQ = true; requestAnimationFrame(navStuck); } }, { passive: true });
   $('addBtn').addEventListener('click', () => sheet('Add', (b) => {
     const T = now();
     b.appendChild(quickAdd({ status: view === 'tasks' && ['someday', 'waiting', 'inbox'].includes(A.st.prefs.list) ? A.st.prefs.list : 'inbox', id: 'qaSheet', onadd: () => closeAll() }));
@@ -315,12 +400,12 @@ function boot() {
     setTimeout(() => { const i = $('qaSheet'); if (i) i.focus(); }, 60);
   }));
   $('setBtn').addEventListener('click', () => go('settings'));
-  addEventListener('hashchange', () => { const k = (location.hash || '').slice(1); if (VIEWS[k] && k !== view) { view = k; render(); } });
+  addEventListener('hashchange', () => { const k = (location.hash || '').slice(1); if (VIEWS[k] && k !== view) go(k); });
   addEventListener('ren:data', (e) => onLive(e.detail));
   if (window.REN && window.REN.last && window.REN.last.m) onLive(window.REN.last.m);
-  addEventListener('storage', (e) => { if (e.key === C.TASKS_KEY || e.key === C.KEY) { load(); render(); } });
-  if (window.matchMedia) { try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) { /* old Safari */ } }
-  render();
+  addEventListener('storage', (e) => { if (e.key === C.TASKS_KEY || e.key === C.KEY) { load(); render(); } else if (e.key === THEME_KEY) applyTheme(true); });
+  if (MQ) { try { MQ.addEventListener('change', () => { if (themePref() === 'auto') applyTheme(true); }); } catch (e) { /* old Safari */ } }
+  render(); navStuck();
   getJSON('../nq/news_week.json').then((j) => { A.econ = j; if (['today', 'cal'].includes(view) && !document.querySelector('#sheet[open]')) render(); });
   setInterval(() => { tick(); }, 1000);
   setInterval(reminders, 20000);

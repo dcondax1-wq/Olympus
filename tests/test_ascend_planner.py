@@ -60,7 +60,7 @@ def static():
     uses = [m.start() for m in re.finditer(r"localStorage\.", ui)]
     check("a. planui.js: every localStorage access is inside try { } (lsGet / lsSet), the page's head script too; the other modules never touch storage",
           len(uses) == 2 and all("try {" in ui[max(0, u - 40):u] for u in uses) and all("localStorage." not in read(x) for x in ("plancore.js", "plancal.js", "plangoal.js", "planlife.js", "planner.js"))
-          and "try { var t = JSON.parse(localStorage.getItem('ren.planner.v2')" in read("planner.html"), len(uses))
+          and "try { var s = localStorage.getItem('ren.planner.theme')" in read("planner.html"), len(uses))
     core = read("plancore.js")
     check("a. plancore.js: the one task key 'ren.planner.tasks', the plan key 'ren.planner.v2', the old planner key read only ('planner.agora.v2'), versioned kind 'olympus-planner'",
           "TASKS_KEY = 'ren.planner.tasks'" in core and "KEY = 'ren.planner.v2'" in core and "OLD_KEY = 'planner.agora.v2'" in core and "KIND = 'olympus-planner'" in core and "V = 2" in core)
@@ -68,8 +68,8 @@ def static():
     check("a. home2.js: Home still reads ren.planner.tasks (today's and overdue open tasks, never someday / waiting / inbox / future)",
           "localStorage.getItem('ren.planner.tasks')" in home and "x.status !== 'someday'" in home and "x.due <= day" in home)
     css = read("plan.css")
-    check("a. plan.css: warm white + sage tokens, a dark mode for the phone setting AND a manual one, quick add is not position:fixed",
-          "#F7F6F2" in css and "--sage:" in css and "prefers-color-scheme: dark" in css and ':root[data-theme="dark"] body.pl' in css
+    check("a. plan.css: OLYMPUS NIGHT by default (black, #16131e cards, gold + mint) and a designed light theme (#f6f4fa) the header switch picks, quick add is not position:fixed",
+          "--bg: #000000" in css and "--surface: #16131e" in css and "--sage:" in css and ':root[data-theme="light"] body.pl' in css and "#f6f4fa" in css
           and not re.search(r"\.qa[^{]*\{[^}]*position:\s*fixed", css))
 
 
@@ -314,9 +314,8 @@ def browser():
                               not pe and AK.no_sideways(p) and not tp and not offs, (pe[:3], tp[:5], offs[:3]))
                     if shots and w == 390:
                         for scheme in ("light", "dark"):
-                            p.emulate_media(color_scheme=scheme); p.wait_for_timeout(150)
+                            p.evaluate("(t) => document.documentElement.setAttribute('data-theme', t)", scheme); p.wait_for_timeout(150)
                             p.screenshot(path=os.path.join(shots, f"planner-{v}-{scheme}.png"), full_page=True)
-                        p.emulate_media(color_scheme="light")
                 if w == 390:
                     flows(p, origin)
                 ctx.close()
@@ -452,14 +451,14 @@ def home(br, origin, S):
 
 def dark(br, origin, S):
     ctx, p, errs, seen, off = AK.page(br, origin, storage=S)
-    p.emulate_media(color_scheme="dark")
+    p.emulate_media(color_scheme="light")
     opened(p, origin, "today")
     bg = p.evaluate("() => getComputedStyle(document.body).backgroundColor")
     nums = [int(x) for x in re.findall(r"\d+", bg)[:3]]
     opened(p, origin, "settings")
     p.click("[aria-label=Theme] >> text=Light"); p.wait_for_timeout(300)
     bg2 = [int(x) for x in re.findall(r"\d+", p.evaluate("() => getComputedStyle(document.body).backgroundColor"))[:3]]
-    check("c. dark mode follows the phone (dark background), and 'Light' in My day wins over it", sum(nums) < 120 and sum(bg2) > 600, (bg, bg2))
+    check("c. dark (OLYMPUS NIGHT) by default even on a light phone, and 'Light' in My day switches it", sum(nums) < 120 and sum(bg2) > 600, (bg, bg2))
     ctx.close()
 
 
