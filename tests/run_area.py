@@ -872,6 +872,8 @@ AREAS["pc"].append("botlight_pc")        # night-botlight: nx / nc / stop, light
 AREAS["board"].append("botlight_pc")
 
 AREAS["olympus"] += ["aether"]   # 12-14 AETHER: pixel parity with the package baselines + live brain/telemetry on fixture data
+AREAS["olympus"].append("kgraph")   # day-kgraph 2026-12-14: the Knowledge Graph (renaissance/graph.html + kgraph.json from tools/kgraph_build.py; browser, ~2 min)
+SLOW.add("kgraph")
 
 
 if __name__ == "__main__":

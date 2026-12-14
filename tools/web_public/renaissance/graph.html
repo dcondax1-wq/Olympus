@@ -1,0 +1,109 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<title>Knowledge Graph</title>
+<!-- day-kgraph 2026-12-14 (owner: "a knowledge graph like my picture, to the tee"): every note of the ZEUS Brain vault and its links,
+     drawn with WebGL (three r160). Data: kgraph.json (tools/kgraph_build.py: positions precomputed, the phone never runs the layout). -->
+<link rel="preload" href="kgraph.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="../jarvis/three.module.min.js">
+<link rel="stylesheet" href="graph.css?v=1">
+</head>
+<body>
+<div class="kg" id="kg">
+  <header class="kg-top">
+    <a class="kg-back" href="more.html" aria-label="Back to JARVIS"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <span class="kg-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 21 20H3z" fill="none" stroke="#f1c14b" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 3 9.2 12.5 12 11l2.8 1.5z" fill="#f1c14b"/></svg></span>
+    <h1 class="kg-title">Knowledge Graph</h1>
+    <span class="kg-sub" id="kgSub">ZEUS Brain</span>
+    <span class="kg-spacer"></span>
+    <form class="kg-search" id="kgSearch" role="search" autocomplete="off">
+      <svg class="kg-search-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <label class="kg-sr" for="kgQ">Search the notes</label>
+      <input id="kgQ" type="search" placeholder="Search notes" enterkeyhint="search" spellcheck="false">
+      <button class="kg-search-x" type="button" id="kgQx" aria-label="Close search">Cancel</button>
+      <ul class="kg-results" id="kgResults" role="listbox" aria-label="Matching notes" hidden></ul>
+    </form>
+    <button class="kg-icon kg-only-phone" type="button" id="kgSearchBtn" aria-label="Search the notes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+    <button class="kg-icon kg-only-phone" type="button" id="kgTreeBtn" aria-label="Groups and display" aria-controls="kgLeft" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h9M5 18h12"/><circle cx="18" cy="12" r="1.6"/></svg></button>
+  </header>
+
+  <nav class="kg-tabs" id="kgTabs" role="tablist" aria-label="Views">
+    <button type="button" role="tab" data-view="all" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="17" r="2.4"/><path d="M7.6 8.2 10.6 15M16.6 7.5 13.3 15M8 7h8"/></svg>Graph</button>
+    <button type="button" role="tab" data-view="hubs" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.6 5.6l3.3 3.3M15.1 15.1l3.3 3.3M5.6 18.4l3.3-3.3M15.1 8.9l3.3-3.3"/></svg>Hubs</button>
+    <button type="button" role="tab" data-view="recent" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>Recent</button>
+    <button type="button" role="tab" data-view="trades" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 9 12l4 3 7-9"/></svg>Trades</button>
+    <button type="button" role="tab" data-view="research" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3.5h5M10.5 3.5v6L5 18.5a1.5 1.5 0 0 0 1.3 2.2h11.4a1.5 1.5 0 0 0 1.3-2.2l-5.5-9v-6"/></svg>Research</button>
+    <span class="kg-spacer"></span>
+    <span class="kg-tools kg-only-desk">
+      <button type="button" class="kg-tool" data-act="labels" aria-pressed="true">Labels</button>
+      <button type="button" class="kg-tool" data-act="motion" aria-pressed="true">Motion</button>
+    </span>
+  </nav>
+
+  <aside class="kg-rail kg-only-desk" aria-label="View tools">
+    <button type="button" data-act="fit" aria-label="Fit the whole graph" title="Fit the whole graph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    <button type="button" data-act="zin" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>
+    <button type="button" data-act="zout" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+    <button type="button" data-act="clear" aria-label="Clear the selection" title="Clear the selection"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m9 9 6 6M15 9l-6 6"/></svg></button>
+    <span class="kg-rail-gap"></span>
+    <a href="more.html" aria-label="JARVIS" title="JARVIS"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg></a>
+    <a href="home.html" aria-label="Olympus home" title="Olympus home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H4z"/></svg></a>
+  </aside>
+
+  <aside class="kg-left" id="kgLeft" aria-label="Groups">
+    <div class="kg-pane-head">
+      <b>Groups</b>
+      <span class="kg-spacer"></span>
+      <button type="button" class="kg-link" data-act="all">All</button>
+      <button type="button" class="kg-link" data-act="none">None</button>
+      <button type="button" class="kg-icon kg-only-phone" id="kgTreeClose" aria-label="Close groups"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <ul class="kg-tree" id="kgTree" role="tree" aria-label="Note groups"></ul>
+    <div class="kg-display kg-only-phone">
+      <div class="kg-pane-head"><b>Display</b></div>
+      <button type="button" class="kg-row-btn" data-act="labels" aria-pressed="true">Labels<span class="kg-switch" aria-hidden="true"></span></button>
+      <button type="button" class="kg-row-btn" data-act="motion" aria-pressed="true">Motion<span class="kg-switch" aria-hidden="true"></span></button>
+    </div>
+  </aside>
+  <div class="kg-scrim" id="kgScrim" hidden></div>
+
+  <main class="kg-stage" id="kgStage">
+    <div class="kg-stage-head kg-only-desk">
+      <span class="kg-crumb" id="kgCrumb">All notes</span>
+      <span class="kg-count" id="kgCount"></span>
+      <span class="kg-spacer"></span>
+      <span class="kg-legend" id="kgLegend" aria-label="Colours"></span>
+    </div>
+    <div class="kg-canvas" id="kgCanvasWrap">
+      <canvas id="kgGL" aria-label="Knowledge graph: every note of the ZEUS Brain and its links. Use search or the lists to pick a note." role="img"></canvas>
+      <canvas id="kgLabels" aria-hidden="true"></canvas>
+      <div class="kg-loading" id="kgLoading">Loading the graph…</div>
+      <button type="button" class="kg-fab kg-only-phone" data-act="fit" aria-label="Fit the whole graph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      <span class="kg-chip kg-only-phone" id="kgChip"></span>
+    </div>
+  </main>
+
+  <aside class="kg-right" id="kgRight" aria-label="Details">
+    <button type="button" class="kg-grab kg-only-phone" id="kgGrab" aria-label="Show more of the details"><span></span></button>
+    <div class="kg-right-body" id="kgRightBody"></div>
+  </aside>
+
+  <footer class="kg-status kg-only-desk">
+    <span id="kgSource">Source: the ZEUS Brain vault</span>
+    <span class="kg-spacer"></span>
+    <span id="kgZoom"></span>
+    <span id="kgMode"></span>
+  </footer>
+</div>
+<script type="module" src="graph.js?v=1"></script>
+</body>
+</html>
