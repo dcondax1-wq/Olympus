@@ -19,31 +19,116 @@
   // payout thermometer (owner 2026-12-13 picked "Payouts 1, Thermometer" from the previews): a funded Builder's sim profit as a
   // glowing tube, the first-payout line (MFFU's minimum) and the max-request line drawn on it. Numbers: hqcore FIRST_PAYOUT /
   // MAX_PAYOUT + the PC post's profit; nothing here is cash until MFFU pays.
+  // PAYOUT THERMOMETER v2 (owner 12-13 night: "we should make the thermometer really high quality"): an SVG glass thermometer (bulb,
+  // shine, a $ scale), the liquid rises to the profit with a lit surface and a few bubbles, milestone tags that never overlap, the big
+  // number counts up. Sim profit only (MFFU shows a funded account from $0). Reduced motion: drawn at rest, no rise, no bubbles.
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const sv = (tag, at) => { const e = document.createElementNS(SVGNS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
+  const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  const TH = { H: 340, top: 28, zero: 268 };                          // the scale: y of the most one request can be, y of $0
   function thermo(col, a) {
     const first = H.FIRST_PAYOUT[a.plan], mx = H.MAX_PAYOUT[a.plan];
     if (a.stage !== 'funded' || !first || !mx) return null;
-    const p = a.profit, s = card(col, 'thermo-' + a.slug); s.classList.add('thermo-card');
+    const p = a.profit, known = p != null && isFinite(p), s = card(col, 'thermo-' + a.slug); s.classList.add('thermo-card');
     U.head(s, 'Payout thermometer', U.badge('sim', a.name));
-    const known = p != null && isFinite(p);
-    const top = el('div', 'th-top');
     const ready = known && p >= mx.at ? 'max' : known && p >= first.at ? 'first' : null;
-    top.appendChild(el('div', 'th-k', ready ? 'Ready to ask' : 'To the first payout'));
-    top.appendChild(el('div', 'th-big tnum', !known ? '-' : ready === 'max' ? H.usd(mx.ask) : ready === 'first' ? H.usd(first.ask) : H.usd(first.at - p)));
-    top.appendChild(el('div', 'th-sub', !known ? 'profit not in the PC post yet' : 'profit now ' + H.usd(p) + ' · ' + (ready ? 'ask MFFU (80% comes to you)' : 'need ' + H.usd(first.at))));
+    const bigV = !known ? null : ready === 'max' ? mx.ask : ready === 'first' ? first.ask : first.at - p;
+    const top = el('div', 'th-top' + (ready ? ' ready' : ''));
+    top.appendChild(el('div', 'th-k', ready ? 'Ready to ask MFFU' : 'To the first payout'));
+    const big = el('div', 'th-big tnum', bigV == null ? '-' : H.usd(bigV)); top.appendChild(big);
+    top.appendChild(el('div', 'th-sub', !known ? 'profit not in the PC post yet' : 'profit now ' + H.usd(p) + ' · ' + (ready ? 'ask now: you keep 80% (' + H.usd((ready === 'max' ? mx.ask : first.ask) * 0.8) + ')' : 'the line is ' + H.usd(first.at))));
     s.appendChild(top);
-    const row = el('div', 'th-row'); const tube = el('div', 'th-tube'); tube.setAttribute('role', 'img');
-    const frac = known ? Math.max(0, Math.min(1, p / mx.at)) : 0;
-    tube.setAttribute('aria-label', known ? H.usd(p) + ' of ' + H.usd(mx.at) : 'profit unknown');
-    const fill = el('i', 'th-fill'); fill.style.height = Math.round(frac * 1000) / 10 + '%'; tube.appendChild(fill); row.appendChild(tube);
-    const marks = el('div', 'th-marks');
-    const mark = (at, cls, t1, t2) => { const m = el('div', 'th-mark ' + cls); m.style.top = Math.round((1 - at / mx.at) * 1000) / 10 + '%';
-      m.appendChild(el('b', '', t1)); m.appendChild(el('span', '', t2)); marks.appendChild(m); };
-    mark(mx.at, 'mx', H.usd(mx.at) + ' · ask ' + H.usd(mx.ask), 'the most one request can be');
-    mark(first.at, 'fst', H.usd(first.at) + ' · ask ' + H.usd(first.ask), 'the first, at MFFU\'s minimum');
-    if (known) { const h = el('div', 'th-here'); h.style.bottom = Math.round(frac * 1000) / 10 + '%'; h.appendChild(el('span', 'dot', '●'));
-      h.appendChild(el('span', '', ' you are here · ' + H.usd(p))); marks.appendChild(h); }
-    row.appendChild(marks); s.appendChild(row);
+
+    const y = (v) => TH.zero - Math.max(0, Math.min(1, v / mx.at)) * (TH.zero - TH.top);
+    const lvl = known ? y(Math.max(0, p)) : TH.zero;
+    const row = el('div', 'th-row'), uid = 'th' + a.slug.replace(/\W/g, '');
+    const g = sv('svg', { viewBox: '0 0 100 ' + TH.H, width: 100, height: TH.H, class: 'th-svg', role: 'img',
+      'aria-label': known ? 'Sim profit ' + H.usd(p) + '; first payout at ' + H.usd(first.at) + ', the most one request can be at ' + H.usd(mx.at) : 'profit unknown' });
+    const defs = sv('defs', {});
+    const lg = (id, x2, y2, stops) => { const l = sv('linearGradient', { id: uid + id, x1: 0, y1: 0, x2, y2 }); for (const [o, c, op] of stops) l.appendChild(sv('stop', { offset: o, 'stop-color': c, 'stop-opacity': op == null ? 1 : op })); defs.appendChild(l); };
+    lg('liq', 0, 1, [[0, '#ffe39a'], [0.18, '#f1c14b'], [0.6, '#b46cf2'], [1, '#7a3fd0']]);
+    lg('glass', 1, 0, [[0, '#ffffff', 0.10], [0.35, '#ffffff', 0.02], [0.7, '#ffffff', 0.0], [1, '#ffffff', 0.06]]);
+    lg('shine', 1, 0, [[0, '#ffffff', 0], [0.5, '#ffffff', 0.55], [1, '#ffffff', 0]]);
+    const rg = sv('radialGradient', { id: uid + 'bulb', cx: 0.38, cy: 0.35, r: 0.75 });
+    for (const [o, c] of [[0, '#e9c8ff'], [0.3, '#a768ee'], [0.72, '#7a3fd0'], [1, '#55279c']]) rg.appendChild(sv('stop', { offset: o, 'stop-color': c }));
+    defs.appendChild(rg);
+    const clip = sv('clipPath', { id: uid + 'clip' });
+    clip.appendChild(sv('rect', { x: 42, y: 16, width: 16, height: 270, rx: 8 })); clip.appendChild(sv('circle', { cx: 50, cy: 298, r: 22 }));
+    defs.appendChild(clip);
+    const blur = sv('filter', { id: uid + 'glow', x: -1, y: -1, width: 3, height: 3 }); blur.appendChild(sv('feGaussianBlur', { stdDeviation: 4 })); defs.appendChild(blur);
+    g.appendChild(defs);
+    // the scale: a tick every $100 (long every $500, labelled), on the left of the glass
+    for (let v = 0; v <= mx.at + 1; v += 100) {
+      const yy = y(v), major = v % 500 === 0;
+      g.appendChild(sv('line', { x1: major ? 22 : 27, x2: 32, y1: yy, y2: yy, class: major ? 'tk mj' : 'tk' }));
+      if (major) { const t = sv('text', { x: 19, y: yy + 3.5, class: 'tl', 'text-anchor': 'end' }); t.textContent = v >= 1000 ? '$' + (v / 1000) + 'k' : '$' + v; g.appendChild(t); }
+    }
+    // the glass: tube + bulb, a soft violet glow behind it
+    g.appendChild(sv('rect', { x: 33, y: 8, width: 34, height: 286, rx: 17, class: 'gl-glow', filter: 'url(#' + uid + 'glow)' }));
+    g.appendChild(sv('circle', { cx: 50, cy: 298, r: 31, class: 'gl-glow', filter: 'url(#' + uid + 'glow)' }));
+    g.appendChild(sv('rect', { x: 34, y: 8, width: 32, height: 286, rx: 16, class: 'gl' }));
+    g.appendChild(sv('circle', { cx: 50, cy: 298, r: 30, class: 'gl' }));
+    g.appendChild(sv('rect', { x: 34.6, y: 270, width: 30.8, height: 26, class: 'gl-neck' }));
+    // the liquid (clipped to the bore): the bulb is always full, the column rises to the profit
+    const liq = sv('g', { 'clip-path': 'url(#' + uid + 'clip)' });
+    const col2 = sv('g', { class: 'th-col' });
+    col2.appendChild(sv('rect', { x: 40, y: lvl, width: 20, height: 292 - lvl, fill: 'url(#' + uid + 'liq)' }));
+    col2.appendChild(sv('ellipse', { cx: 50, cy: lvl, rx: 8, ry: 2.2, class: 'men' }));
+    if (known && !still()) for (const [bx, d, dl] of [[46, 3.2, 0], [53, 2.6, 1.1], [49, 2.1, 2.3]]) {
+      const bb = sv('circle', { cx: bx, cy: 292, r: d / 2, class: 'bub' }); bb.style.animationDelay = dl + 's'; bb.style.setProperty('--rise', (lvl - 292) + 'px'); col2.appendChild(bb);
+    }
+    // the bulb over the column's foot (one round body of liquid, no square edge), lit from the top left like the glass
+    liq.appendChild(col2); liq.appendChild(sv('circle', { cx: 50, cy: 298, r: 22, fill: 'url(#' + uid + 'bulb)' })); g.appendChild(liq);
+    if (known) g.appendChild(sv('ellipse', { cx: 50, cy: lvl, rx: 13, ry: 6, class: 'men-glow', filter: 'url(#' + uid + 'glow)' }));
+    // milestone lines across the glass
+    for (const [at, cls] of [[mx.at, 'mx'], [first.at, 'fst']]) g.appendChild(sv('line', { x1: 30, x2: 100, y1: y(at), y2: y(at), class: 'ml ' + cls }));
+    // the glass highlights (over the liquid): a long shine down the left, a spot on the bulb
+    g.appendChild(sv('rect', { x: 34, y: 8, width: 32, height: 286, rx: 16, fill: 'url(#' + uid + 'glass)' }));
+    g.appendChild(sv('rect', { x: 38.5, y: 20, width: 3.2, height: 240, rx: 1.6, fill: 'url(#' + uid + 'shine)', opacity: 0.7 }));
+    g.appendChild(sv('ellipse', { cx: 40.5, cy: 288, rx: 5, ry: 7, class: 'spot', transform: 'rotate(-30 40.5 288)' }));
+    row.appendChild(g);
+
+    // the tags on the right: never overlap (34 px apart), each points at its line
+    const tags = el('div', 'th-tags');
+    const items = [
+      { y: y(mx.at), cls: 'mx', b: H.usd(mx.at) + ' · ask ' + H.usd(mx.ask), t: 'the most one request can be' },
+      { y: y(first.at), cls: 'fst', b: H.usd(first.at) + ' · ask ' + H.usd(first.ask), t: 'first payout, MFFU\'s minimum' },
+      { y: TH.zero, cls: 'zero', b: '$0', t: 'start (MFFU counts from $0)' },
+    ];
+    if (known) items.push({ y: lvl, cls: 'you', b: 'You · ' + H.usd(p), t: p < 0 ? 'below $0: room left ' + (a.room != null ? H.usd(a.room) : '-') : Math.round(Math.max(0, p) / first.at * 100) + '% of the way to the first' });
+    items.sort((u, v) => u.y - v.y);
+    for (const it of items) { it.el = el('div', 'th-tag ' + it.cls); it.el.appendChild(el('b', 'tnum', it.b)); it.el.appendChild(el('span', '', it.t)); tags.appendChild(it.el); }
+    row.appendChild(tags); s.appendChild(row);
+    // lay the tags out by their real height (a tag is centred on its top): push down past the one above, then up from the
+    // bottom if the last one runs off; the dashed connector bends back to the line it names
+    const GAP = 6, LIM = TH.H + 8;
+    for (const it of items) it.h = it.el.offsetHeight || 46;
+    items.forEach((it, i) => { it.ty = i ? Math.max(it.y, items[i - 1].ty + (items[i - 1].h + it.h) / 2 + GAP) : Math.max(it.y, it.h / 2 - 6); });
+    for (let i = items.length - 1; i >= 0; i--) { const lim = i === items.length - 1 ? LIM - items[i].h / 2 : items[i + 1].ty - (items[i + 1].h + items[i].h) / 2 - GAP; if (items[i].ty > lim) items[i].ty = lim; }
+    for (const it of items) {
+      it.el.style.top = Math.round(it.ty) + 'px';
+      if (Math.abs(it.ty - it.y) > 2) { it.el.classList.add('bent'); it.el.style.setProperty('--dy', Math.round(it.y - it.ty) + 'px'); }
+    }
+    if (known) {
+      // the bar runs to the NEXT line: $0 -> the first payout, then the first -> the most one request can be
+      const pct = ready === 'max' ? 1 : ready === 'first' ? (p - first.at) / (mx.at - first.at) : Math.max(0, Math.min(1, p / first.at));
+      const bar = el('div', 'th-path' + (ready ? ' ready' : '')); const fillb = el('i'); fillb.style.width = Math.round(pct * 1000) / 10 + '%'; bar.appendChild(fillb);
+      s.appendChild(bar);
+      s.appendChild(el('p', 'th-pathl', ready === 'max' ? 'Past both lines: ask MFFU for the most, ' + H.usd(mx.ask) + ' (' + H.usd(mx.ask * 0.8) + ' lands)'
+        : ready === 'first' ? 'Past the first line: ask MFFU for ' + H.usd(first.ask) + ' now · ' + H.usd(mx.at - p) + ' more to ' + H.usd(mx.at) + ' (ask ' + H.usd(mx.ask) + ')'
+        : Math.round(pct * 100) + '% of the way to ' + H.usd(first.at) + ' · ' + H.usd(first.at - p) + ' to go'));
+    }
     s.appendChild(el('p', 'note', 'Sim profit, not cash: MFFU shows a funded account from $0. ' + H.usd(first.ask) + ' at ' + H.usd(first.at) + ', then up to ' + H.usd(mx.ask) + ' at ' + H.usd(mx.at) + '; you keep 80%.'));
+    // motion: the liquid rises once and the number counts up (never with reduced motion)
+    if (known && !still()) {
+      s.classList.add('th-anim');
+      if (bigV != null && bigV > 0) {
+        const t0 = performance.now(), D = 1100;
+        const step = (now) => { const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3); big.textContent = H.usd(Math.round(bigV * e)); if (k < 1) requestAnimationFrame(step); };
+        big.textContent = H.usd(0); requestAnimationFrame(step);
+      }
+      col2.style.setProperty('--from', (TH.zero + 6 - lvl) + 'px');
+    }
     return s;
   }
 
