@@ -472,3 +472,4 @@ data/poseidon_eval.json.tmp
 data/poseidon_signal.json*
 data/poseidon_state_*.json*
 data/of_lane_seed.json*
+tests/out/

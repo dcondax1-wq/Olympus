@@ -860,6 +860,8 @@ AREAS["pc"] += ["atlas_shield", "exec_failures"]   # w1211 botland: ATLAS shield
 AREAS["nq"] += ["atlas_shield"]
 AREAS["pc"] += ["w1211_combo"]   # w1211 botland: the four branches' report blocks in one post (ab.sw + yd + ofl/hd + ofe)
 
+AREAS["olympus"] += ["aether"]   # 12-14 AETHER: pixel parity with the package baselines + live brain/telemetry on fixture data
+
 
 if __name__ == "__main__":
     sys.exit(main())
