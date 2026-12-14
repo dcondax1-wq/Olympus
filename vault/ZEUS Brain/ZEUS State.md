@@ -8,7 +8,7 @@ source: "STATE.md"
 
 # STATE (read first in every chat, update at the end; owner's words in quotes)
 
-Updated 2026-12-14 ~07:45 ET (owner "ship it": Knowledge Graph + 6th bottom tab "Data" LIVE, pc 9352323ee, site le-public-v293; earlier: night 12-13/14 landing: pc 6a5d0ea90 pushed 01:57 ET Mon, PC applies Mon 16:00-17:30; site LIVE le-public-v292 / jarvis-v128 / kalshi-k80; AETHER artifact v3; see the 2026-12-14 section).
+Updated 2026-12-14 ~07:45 ET (owner "ship it": Knowledge Graph + 6th bottom tab "Data" LIVE, pc 5b97f2787, site le-public-v294; earlier: night 12-13/14 landing: pc 6a5d0ea90 pushed 01:57 ET Mon, PC applies Mon 16:00-17:30; site LIVE le-public-v292 / jarvis-v128 / kalshi-k80; AETHER artifact v3; see the 2026-12-14 section).
 
 Updated 2026-11-23 ~04:00 ET (night 2026-11-22/23: alerts, payouts, Rapid 50K, rule watch, fleet manager, brief, Decide triage; see Recent findings). Older detail and superseded lines: docs/STATE_HISTORY.md (full previous STATE.md verbatim, 2026-11-16 snapshot).
 Owner wants SHORT replies ("be simple and to the point. You send too much info."): a few lines, one small table max.
@@ -38,7 +38,7 @@ Updated 2026-11-16 ~04:00 ET (night teams A-E + W1 + W2 merged, shipped beaafb7;
   carries ck (checklist) + p4 (LIT/ATLAS/BLITZ/Order Flow states). Lead wires: LEAD_WIRES.md there.
 
 ## 2026-12-14 morning: Knowledge Graph + Data tab (owner reference screenshot 12-14; "I need this exactly the same" + a bottom tab "Data" that holds all our data "like a brain")
-- LIVE: renaissance/graph.html (WebGL graph of vault/ZEUS Brain: 1,362 notes, 9,760 links, 14 groups, top 25 hubs as stars; desktop 3 panes, phone full-screen + sheets) and renaissance/data.html (graph hero + 11 data-source cards). 6th tab "Data" on all 10 tab pages. Builders tools/kgraph_build.py + tools/data_brain_build.py run in ship.py BUILDERS after vault_sync (ship's privacy pass strips the hidden bot from kgraph.json). Tests: tests/test_kgraph.py 85/85 (area run_area), tab suites green. pc 9352323ee, le-public-v293.
+- LIVE: renaissance/graph.html (WebGL graph of vault/ZEUS Brain: 1,362 notes, 9,760 links, 14 groups, top 25 hubs as stars; desktop 3 panes, phone full-screen + sheets) and renaissance/data.html (graph hero + 11 data-source cards). 6th tab "Data" on all 10 tab pages. Builders tools/kgraph_build.py + tools/data_brain_build.py run in ship.py BUILDERS after vault_sync (the builder leaves the hidden bot out ITSELF via engine/hidden_bots.scrub_public, laid out with every note first so the approved look stays; first ship 07:40 let ship's pass cut fields out of rows -> live graph 'did not load' until the fix 5b97f2787; test_kgraph now guards scrub_public = no-op). Tests: tests/test_kgraph.py 86/86 (area run_area), tab suites green. pc 5b97f2787, le-public-v294 (1,023 public notes, 7,062 links).
 - Owner saw rounds 4, 8, 9 before "ship it". Known small gaps vs reference: low end a bit brighter, a few centre hub names hidden at phone fit zoom.
 
 ## 2026-12-14 night (owner 12-13 21:20/21:45 ET + AETHER package; landed after 01:50 ET Mon so the PC applies it Mon 16:00-17:30 ET; NO strategy, sizing or arming change)
