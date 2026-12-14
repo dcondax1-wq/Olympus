@@ -10,6 +10,6 @@
 <link rel="stylesheet" href="dp.css?v=1"><link rel="stylesheet" href="sources.css?v=1"></head>
 <!-- SOURCE HEALTH (day-dp-a 2026-12-14, docs/DATAPORT.md): every data source the site publishes, with its real counts, the newest data
      in it (observed), when it was built (processed), when it reached the site (synced, where a file records it), its schedule from the
-     site's own freshness limits (tools/freshness.py) and its state now. Reads dp/data/sources.json (dp-ingest's pipeline) when it is
-     published, else ../databrain.json (tools/data_brain_build.py). Missing is said, never 0. -->
+     site's own freshness limits (tools/freshness.py) and its state now. Reads ../databrain.json (tools/data_brain_build.py), the same
+     list as the Data home card; dp/data/sources.json (dp-ingest's pipeline inputs) only when databrain is missing. Missing is said, never 0. -->
 <body><main class="dp-page src-page"></main><script type="module" src="sources.js?v=1"></script></body></html>

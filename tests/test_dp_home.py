@@ -280,7 +280,7 @@ def browser_checks(db, kg):
                 p.wait_for_timeout(300)
                 if w == 393:
                     ids = p.evaluate("[...document.querySelectorAll('.src-card')].map((a) => a.dataset.id)")
-                    check("d. sources 393: a card per source (databrain order, until dp/data/sources.json is published)",
+                    check("d. sources 393: a card per source, databrain order (databrain wins even when dp/data/sources.json is published)",
                           p.evaluate("SRCPAGE.from()") == "databrain.json" and ids == [c["id"] for c in db["cards"]], ids)
                     hrefs = p.evaluate("[...document.querySelectorAll('a.src-card')].map((a) => a.getAttribute('href'))")
                     check("d. sources 393: each card opens its source's page (from dp/)", hrefs == ["../" + c["href"] for c in db["cards"]], hrefs)

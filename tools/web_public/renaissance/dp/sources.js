@@ -1,5 +1,5 @@
-// SOURCE HEALTH (day-dp-a 2026-12-14, docs/DATAPORT.md): every data source the site publishes. dp/data/sources.json (dp-ingest) when
-// it is published, else ../databrain.json (tools/data_brain_build.py). Per source: real counts, observed (newest data in it), processed
+// SOURCE HEALTH (day-dp-a 2026-12-14, docs/DATAPORT.md): every data source the site publishes. ../databrain.json
+// (tools/data_brain_build.py); dp/data/sources.json (dp-ingest) only when databrain is missing. Per source: real counts, observed (newest data in it), processed
 // (when it was built), synced (when it reached the site: shown only where a file records it), the schedule from the site's own
 // freshness limits and the state now (dp/sourcecore.js). A freshness chart draws each source's age against its limit, in real time.
 // No markup from data: text goes in with textContent. Test hook: window.SRCPAGE.
@@ -117,8 +117,11 @@ function card(r) {
 
 // ------------------------------------------------------------------------------------------------ start
 const { main } = mountShell({ id: 'sources', title: 'Source Health', sub: 'Every data source the site publishes' });
-const [sj, db] = await Promise.all([load('sources'), load('../databrain.json')]);
-const fromIngest = rows(sj, '../').length > 0;
+// databrain.json first, always: it judges the site's own data files against tools/freshness.py (the same list and states as the Data
+// home's Source Health card). dp/data/sources.json is a different list (the learning pipeline's 14 inputs, shown on Neural Streams); it
+// is only a fallback here, so a merge can never turn a stale or faulty price file into "none overdue" (lead fix 2026-12-14).
+const [db, sj] = await Promise.all([load('../databrain.json'), load('sources')]);
+const fromIngest = !(rows(db, '../').length > 0) && rows(sj, '../').length > 0;
 const doc = fromIngest ? sj : db;
 S.from = fromIngest ? 'dp/data/sources.json' : (db ? 'databrain.json' : '');
 const now = Date.now();
