@@ -1,6 +1,6 @@
 # STATE (read first in every chat, update at the end; owner's words in quotes)
 
-Updated 2026-12-14 ~12:45 ET: Weekly Command planner in pc 18ab13a37 (le-public-v296), goes on the phone with the 19:05 ET publish (gh_publish daily cap hit today). Data Port Infinity (13 new Data screens + ORACLE + Learning Journal, 7 helpers) is READY on the LOCAL branch day-dp-land 09b3c3b33 in this cloud session (scratchpad/wt-dp-land; 7 suites 916/0, smoke 11/11; ship.py builders wired, sw le-public-v297): NOT in pc until the owner says yes (his brief: no-mockup screens need his visual OK; screenshots sent 12-14). On yes: merge into pc, bump_versions --apply --base, site_checks, smoke, ship.py, publish.
+Updated 2026-12-14 ~12:45 ET: Weekly Command planner in pc 18ab13a37 (le-public-v296), goes on the phone with the 19:05 ET publish (gh_publish daily cap hit today). Data Port Infinity (13 new Data screens + ORACLE + Learning Journal, 7 helpers) is READY on the LOCAL branch day-dp-land 09b3c3b33 in this cloud session (scratchpad/wt-dp-land; 7 suites 916/0, smoke 11/11; ship.py builders wired, sw le-public-v297): NOT in pc. Owner 12-14 ~1 PM ET after seeing all 16 screens: "Hold on that just store it for now": parked on GitHub as Olympus branch day-dp-land (do NOT land or publish until he asks). When he asks: merge into pc, bump_versions --apply --base, site_checks, smoke, ship.py, publish.
 
 Updated 2026-12-14 ~07:45 ET (owner "ship it": Knowledge Graph + 6th bottom tab "Data" LIVE, pc 5b97f2787, site le-public-v294; earlier: night 12-13/14 landing: pc 6a5d0ea90 pushed 01:57 ET Mon, PC applies Mon 16:00-17:30; site LIVE le-public-v292 / jarvis-v128 / kalshi-k80; AETHER artifact v3; see the 2026-12-14 section).
 
@@ -83,7 +83,7 @@ Rules: MFFU ONLY ("We stick with MFFU"). Limits: max 5 sim-funded, Builder 1x50K
 - Business: fill agency/config.json (name, city, phone, address), then tools/bat/AGENCY_DAY.bat; list the 8 products, the 4 trading ones first (docs/BUSINESS_LISTING_KIT.md). $0 earned so far.
 
 ## Waiting on the owner (newest first; max 5, 2026-12-11)
-1. Yes/no: put the 13 new Data Port screens live on the phone (screenshots sent 12-14; built on day-dp-land, see the top line).
+1. (on hold, owner 12-14: Data Port's 16 screens stored on branch day-dp-land; he says when to put them live.)
 2. Keep the PC on and plugged in, Windows sleep "Never" (keep-alive trades Tue Dec 15 3:30 PM ET, 5 accounts). NinjaTrader auto-login: no Connections > Configure in single-provider mode; tick "Remember me" on NT's log-in window; multi-provider NOT advised this week.
 3. Make the repo private (GitHub > dcondax1-wq/Olympus > Settings > Change visibility > Private; public since 11-20) + in claude.ai Settings > the 'Jarvis cloudd' environment > Repositories: add dcondax1-wq/Olympus (nightly jobs can then push).
 4. PC: free ~15 GB disk, then pull NQ 1-minute history 2021-25 in NinjaTrader (research/aegis/litbase/DATA_REQUEST.md): the one test that says if LIT's 2026 edge is real.
