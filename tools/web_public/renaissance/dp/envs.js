@@ -28,6 +28,12 @@ export const ICONS = {
   close: 'M6 6l12 12M18 6 6 18',
   expand: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
   motion: 'M3 12h3l3-7 4 14 3-7h5',
+  // added day-dp-a (home + Source Health)
+  sources: 'M3 12h4l2-5 4 10 2-5h6M5 5.5h14M5 18.5h14',
+  knowledge: 'M12 3.5 20.5 8 12 12.5 3.5 8zM3.5 12 12 16.5 20.5 12M3.5 16 12 20.5 20.5 16',
+  brand: 'M12 3.5 21 20H3zM12 9.5 16.6 18H7.4z',
+  jarvis: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17M12 8.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4',
+  clock: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17M12 7.5V12l3 2',
 };
 
 // id = the page name (dp/<id>.html) and the data-file stem the page owns (dp/data/<id>.json, may be several: see DATAPORT.md)
@@ -59,4 +65,9 @@ export const ALWAYS = [
   { id: 'journal', title: 'Learning Journal', sub: 'What Olympus acquired, checked, corrected and learned', href: 'journal.html', icon: 'journal' },
 ];
 
-export const byId = (id) => ENVS.find((e) => e.id === id) || ALWAYS.find((e) => e.id === id) || null;
+// Data Port pages that are not workspaces (added day-dp-a): reached from the home, not listed in the four groups
+export const PAGES = [
+  { id: 'sources', title: 'Source Health', sub: 'Every data source the site publishes: counts, times, schedule', href: 'sources.html', icon: 'sources' },
+];
+
+export const byId = (id) => ENVS.find((e) => e.id === id) || ALWAYS.find((e) => e.id === id) || PAGES.find((e) => e.id === id) || null;

@@ -115,12 +115,17 @@ svg.dp-ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-
 
 /* motion setting control (shell) */
 .dp-motion { display: inline-flex; border: 1px solid var(--dp-line2); border-radius: 999px; overflow: hidden; }
-.dp-motion button { min-height: 36px; padding: 0 12px; font-size: var(--dp-fs-xs); color: var(--dp-text2); }
+.dp-motion button { min-height: var(--dp-hit); min-width: var(--dp-hit); padding: 0 14px; font-size: var(--dp-fs-sm); color: var(--dp-text2); }   /* 44 px taps (day-dp-a) */
 .dp-motion button[aria-pressed="true"] { color: var(--dp-node); background: rgba(141, 215, 234, .1); }
 
-/* cross-page transition (View Transitions where supported) */
-@view-transition { navigation: auto; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 260ms; }
+/* cross-page transition (View Transitions where supported): the same short cross-fade as the other Olympus tabs (base.css), the tab
+   bar held still; never with the phone's Reduce Motion (day-dp-a: 260 -> 160 ms, the owner's "very clean" tab switch) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .tabbar { view-transition-name: rn-tabbar; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; animation-timing-function: ease-out; }
+  ::view-transition-group(rn-tabbar) { animation-duration: 0s; }
+}
 html[data-dp-motion="static"]::view-transition-old(root), html[data-dp-motion="static"]::view-transition-new(root) { animation: none; }
 
 /* the global Olympus tab bar (same markup as ../_tabbar.html, injected by dpshell.mountTabbar; same look as base.css + obsidian.css) */
@@ -131,7 +136,12 @@ html[data-dp-motion="static"]::view-transition-old(root), html[data-dp-motion="s
 .tabbar a { height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   font-size: 11px; font-weight: 500; color: #7d838e; border-radius: 14px; }
 .tabbar a svg { width: 24px; height: 24px; }
-.tabbar a[aria-current="page"] { color: #f4f5f7; }
+.tabbar a[aria-current="page"] { color: var(--dp-gold); }   /* gold current tab, as Home / Trading / Planner (day-dp-a) */
 .tabbar .dot { width: 4px; height: 4px; border-radius: 2px; background: currentColor; opacity: 0; margin-top: -1px; }
 .tabbar a[aria-current="page"] .dot { opacity: 1; }
 html[data-dp-full] .tabbar { display: none; }
+/* desktop: the tab bar floats as a centred pill, as on every other Olympus tab (base.css) */
+@media (min-width: 900px) {
+  .tabbar { left: 50%; right: auto; transform: translateX(-50%); bottom: 16px; width: min(560px, 92vw); border-radius: 22px;
+    border: 1px solid rgba(199, 205, 214, .08); padding: 4px 8px; box-shadow: 0 12px 40px rgba(0, 0, 0, .18); }
+}

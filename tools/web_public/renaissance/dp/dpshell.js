@@ -4,9 +4,9 @@
 //   const doc = await load('genome');                         // dp/data/genome.json, or null (never throws: show an honest empty state)
 // The API below is FROZEN for the Data Port helpers: add, never rename or remove. Owner rules it serves: real data only (missing is
 // shown as missing, never as 0), ORACLE + Learning Journal on every page, full / reduced / static motion, the global 6-tab bar kept.
-import { ENVS, GROUPS, ALWAYS, ICONS, byId } from './envs.js?v=1';
+import { ENVS, GROUPS, ALWAYS, ICONS, PAGES, byId } from './envs.js?v=1';
 
-export { ENVS, GROUPS, ALWAYS, ICONS, byId };
+export { ENVS, GROUPS, ALWAYS, ICONS, PAGES, byId };
 
 const RM = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 const store = {
@@ -109,17 +109,24 @@ export function mountShell(opts = {}) {
   return { main, head, env };
 }
 
-// the global 6-tab bar, Data current (markup = ../_tabbar.html, hrefs made relative to dp/)
+// the global 6-tab bar, Data current (markup = ../_tabbar.html, hrefs made relative to dp/). Perf (day-dp-a): the snippet is kept
+// for the session (sessionStorage 'dp.tabbar.v1'; the home ../data.js seeds it from its own bar), so the bar is there at first paint.
+const TKEY = 'dp.tabbar.v1';
 export async function mountTabbar() {
   if (document.querySelector('nav.tabbar')) return;
   let html = '';
-  try {
-    const r = await fetch('../_tabbar.html');
-    if (r.ok) html = (await r.text()).match(/<nav class="tabbar"[\s\S]*?<\/nav>/)?.[0] || '';
-  } catch (e) { /* offline: fallback below */ }
+  try { html = sessionStorage.getItem(TKEY) || ''; } catch (e) { html = ''; }
+  if (!html) {
+    try {
+      const r = await fetch('../_tabbar.html');
+      if (r.ok) html = (await r.text()).match(/<nav class="tabbar"[\s\S]*?<\/nav>/)?.[0] || '';
+      if (html) { try { sessionStorage.setItem(TKEY, html); } catch (e) { /* private mode */ } }
+    } catch (e) { /* offline: fallback below */ }
+    if (document.querySelector('nav.tabbar')) return;     // a second caller won the race
+  }
   if (!html) {
     html = '<nav class="tabbar" aria-label="Departments"><ul>' + [['home', 'Home'], ['trading', 'Trading'], ['planner', 'Planner'], ['agency', 'Agency'], ['more', 'JARVIS'], ['data', 'Data']]
-      .map(([p, t]) => `<li><a href="${p}.html">${t}<span class="dot"></span></a></li>`).join('') + '</ul></nav>';
+      .map(([p, t]) => `<li><a href="${p}.html"><span>${t}</span><i class="dot"></i></a></li>`).join('') + '</ul></nav>';   // same parts as the real bar
   }
   const wrap = h('div', {}, html);
   const nav = wrap.firstElementChild;
