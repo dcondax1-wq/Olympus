@@ -1,0 +1,102 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<title>Night report</title>
+<!-- Claude's night report (12-14, owner 12-13: "a full report ... push to the dashboard"). Static, plain words, $; linked from the JARVIS tab. -->
+<style>
+:root{--bg:#000;--card:#16131e;--line:#3e255e;--line2:#4d2e76;--glow:#9d59ee;--gold:#f1c14b;--mint:#77db89;--red:#e07a7a;--text:#ece8f4;--mute:#a59fb4}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Inter,-apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:720px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+a{color:var(--gold)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--mute);text-decoration:none;font-weight:600}
+h1{font-size:28px;line-height:1.15;margin:8px 0 4px;letter-spacing:-.01em}
+.when{color:var(--mute);font-size:14px;margin:0 0 16px}
+h2{font-size:18px;margin:26px 0 10px;color:var(--gold)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0}
+.lead{border-color:var(--line2);box-shadow:0 0 0 1px rgba(157,89,238,.15)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 8px;border-top:1px solid #2a2236}
+th{color:var(--mute);font-weight:600;font-size:13px;border-top:0}
+td:first-child{font-weight:600;width:34%}
+.ok{color:var(--mint);font-weight:600}.no{color:var(--red);font-weight:600}.wait{color:var(--gold);font-weight:600}
+ol,ul{padding-left:20px;margin:6px 0}li{margin:6px 0}
+.small{font-size:14px;color:var(--mute)}
+code{background:#221c2d;border-radius:6px;padding:1px 6px;font-size:14px;word-break:break-all}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a class="back" href="more.html">‹ JARVIS</a></div>
+  <div data-botlight style="min-height:44px"></div>
+  <h1>Night report</h1>
+  <p class="when">Monday December 14, 5 AM ET · by Claude · your bot and accounts were not touched</p>
+
+  <div class="card lead">
+    <b>In one line:</b> every screen you asked for is better and on your phone; the order-flow hunt found <b>no</b> strategy that makes money;
+    AETHER now answers anything for <b>$0</b> on your Claude plan; ATLAS is <b>$715</b> from its first payout ($635 now, $250 payout at $1,350).
+  </div>
+
+  <h2>What changed on your phone</h2>
+  <div class="card"><table>
+    <tr><th>What</th><th>Result</th></tr>
+    <tr><td>Bot light (see it at all times)</td><td>A pill on every Olympus page: green <b>Bot ON · 5/5 armed · heard 3 min ago</b>, amber <b>Late</b>, red <b>Bot OFF</b> with the reason (stopped, NinjaTrader closed, ...). Tap it for the details. It turns red within about 2 minutes once the PC takes today's update (Mon 4:00-5:30 PM ET); until then it follows the 15-minute reports.</td></tr>
+    <tr><td>Payout thermometer</td><td>New glass tube with a $ scale, rising liquid and the next step in words; labels never overlap.</td></tr>
+    <tr><td>Lag between screens</td><td>Tabs now show your last numbers instantly (no blank screen) with a short fade; the other tabs load in the background.</td></tr>
+    <tr><td>Planner</td><td>A cleaner, executive "Today" and a light / dark switch.</td></tr>
+    <tr><td>Agency</td><td>All effects removed, as you asked. Its assistant box now asks JARVIS.</td></tr>
+    <tr><td>JARVIS tab</td><td data-jarvis-row>JARVIS answers questions across your dashboards and the agency from your live data.</td></tr>
+    <tr><td>App icon</td><td>The mountain with a gold star. iPhone keeps old icons: remove Olympus from the Home Screen and add it again to see it.</td></tr>
+    <tr><td>Home timeline</td><td>Now says ATLAS trades 2-5 AM and 9:30-11 AM ET (it said 9:30 only).</td></tr>
+  </table></div>
+
+  <h2>Order flow / DOM strategy: the honest result</h2>
+  <div class="card">
+    <ul>
+      <li>Checked 17 methods pro order-flow traders teach (Jigsaw, Axia, Bookmap, Dalton...). <b>11 were already tested here and failed</b> on a full year of PC ticks.</li>
+      <li>Built the <b>6 new ones</b> as exact rules, written down before looking at any result. <span class="no">All 6 lost money</span> on the last 10 weeks: together <b>-$1,310 per micro</b>; best profit factor 0.79 (1.3+ needed). None passes an eval.</li>
+      <li>Useful lesson: NQ tends to <b>keep going</b> with heavy buying or selling, not reverse. The fade setups lost; the trades going <i>with</i> the flow made +$401. Same as the Dec 2 and Dec 7 studies.</li>
+      <li>The real test on ~200 older sessions now runs on the PC each night (outside trading hours, no orders, no account). Verdict shows in the PC report under "ofh". I do not expect a pass.</li>
+      <li>DOM (the order book): we have <b>0 days</b> of depth data. The recorder is built but off; it needs a one-time PC setup (on your list when you want it).</li>
+    </ul>
+  </div>
+
+  <h2>AETHER (the new assistant): free</h2>
+  <div class="card">
+    <ul>
+      <li>Lives as a <b>private page in your Claude app</b> (the link is in my message). It runs on your own Claude plan: <b>$0</b>, no API bill, no new service.</li>
+      <li>It answers from your live Olympus numbers and <b>151 Olympus docs</b> (rules, payouts, plans, strategy, agency). "Think" uses Claude's deepest mode. Voice in and out.</li>
+      <li>If we ever ran it outside Claude on the paid API: about $3 a month (Haiku) to $54-105 a month (Opus) at 45 questions a day. Not needed.</li>
+      <li>Limits: inside the Claude app it shows a snapshot of your data (it says how old); questions that need today's web open a full Claude chat. JARVIS stays your main assistant until you say AETHER replaces it. The package's 3D art was missing, so its final look needs your reference images.</li>
+    </ul>
+  </div>
+
+  <h2>Money: the biggest yes / no on your Decisions</h2>
+  <div class="card"><table>
+    <tr><th>Decision</th><th>What it's worth</th></tr>
+    <tr><td>Rapid EOD 50K ($165), at most 2 re-buys ($495 max at risk)</td><td>About <b>+$2,282 a month</b> in a Jul-Oct-like market (+$5,001 Jan-Jun-like). The biggest lever. Risk: in a 2025-like market it passes only 14% (about -$300 to -$600 over 6 months), which the 2-re-buy stop caps at $495.</td></tr>
+    <tr><td>Zlarior also trades ATLAS's funded 25K (card 2: same 40% risk, never 2 trades at once)</td><td><b>+$1,099 to +$2,097 over 6 months</b> in a 2026-like market (-$36 in 2021-25-like); chance of no payout in 6 months 8.2% → 0.6%. Cost: the chance of losing that funded account roughly doubles (about 11-16% → 23-25%). Needs your phrase.</td></tr>
+    <tr><td>Fast entry (orders on the minute's first trade)</td><td>$0 to $160 a month (about <b>$100</b>). Cannot be proven from 1-minute bars.</td></tr>
+    <tr><td>ATLAS's first payout</td><td>$715 to go. Waiting until $1,600 (ask $500) instead of $1,350 (ask $250): +$87 over 6 months. Small; today's plan is fine.</td></tr>
+  </table>
+  <p class="small">All four are on Home → Decisions with yes / no / later. Backtests, not promises. Sim profit is not real money until paid out.</p></div>
+
+  <h2>Honest limits</h2>
+  <div class="card"><ul>
+    <li>Your price files stop at Dec 3: the PC now charts the March contract and the December-to-March gap can't be measured from March bars alone. The bot trades fine; the nightly learning and hub scores wait on it.</li>
+    <li>The bot-light "instant OFF" and the order-flow nightly test start only after the PC's 4:00-5:30 PM ET update today.</li>
+    <li>Nothing here changes strategy, size or arming. Those stay your yes.</li>
+  </ul></div>
+</main>
+<script src="botlight.js?v=1" defer></script>
+</body>
+</html>

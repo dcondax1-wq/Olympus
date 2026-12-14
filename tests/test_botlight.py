@@ -282,7 +282,7 @@ def browser():
     def page(br, org=origin, theme=None):
         ctx = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, ignore_https_errors=True)
         if theme:
-            ctx.add_init_script("try { localStorage.setItem('ren.planner.v2', JSON.stringify({prefs: {theme: '%s'}})); } catch (e) {}" % theme)
+            ctx.add_init_script("try { localStorage.setItem('ren.planner.v2', JSON.stringify({prefs: {theme: '%s'}})); localStorage.setItem('ren.planner.theme', '%s'); } catch (e) {}" % (theme, theme))   # night-planner keeps the theme in ren.planner.theme
         off = []
 
         def route(r):
