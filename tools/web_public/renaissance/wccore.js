@@ -64,7 +64,7 @@ export function blankExec() {
 }
 export function normDecision(d, used) {
   if (!isObj(d) || !clip(d.q, CAPS.text)) return null;
-  let id = idOk(d.id); if (!id || (used && used.has(id))) id = newId('d'); if (used) used.add(id);
+  let id = idOk(d.id); if (!id || (used instanceof Set && used.has(id))) id = newId('d'); if (used instanceof Set) used.add(id);
   const options = arr(d.options).map((o) => clip(o, 80)).filter(Boolean).slice(0, CAPS.options);
   const chosen = clip(d.chosen, 80);
   const status = DEC_STATUS.some((s) => s[0] === d.status) ? d.status : chosen ? 'decided' : 'open';
@@ -73,13 +73,13 @@ export function normDecision(d, used) {
 }
 export function normOpp(o, used) {
   if (!isObj(o) || !clip(o.title, CAPS.text)) return null;
-  let id = idOk(o.id); if (!id || (used && used.has(id))) id = newId('o'); if (used) used.add(id);
+  let id = idOk(o.id); if (!id || (used instanceof Set && used.has(id))) id = newId('o'); if (used instanceof Set) used.add(id);
   return { id, title: clip(o.title, CAPS.text), value: usdIn(o.value), chance: intIn(o.chance, 0, 100), stage: OPP_STAGES.some((s) => s[0] === o.stage) ? o.stage : 'lead',
     next: clip(o.next, CAPS.text), due: day(o.due), who: clip(o.who, 80), note: clipMulti(o.note, CAPS.note), created: day(o.created), closed: day(o.closed) };
 }
 export function normDev(x, used) {
   if (!isObj(x) || !clip(x.title, CAPS.text)) return null;
-  let id = idOk(x.id); if (!id || (used && used.has(id))) id = newId('v'); if (used) used.add(id);
+  let id = idOk(x.id); if (!id || (used instanceof Set && used.has(id))) id = newId('v'); if (used instanceof Set) used.add(id);
   const total = usdIn(x.total), cur = usdIn(x.cur);
   const log = arr(x.log).filter((l) => isObj(l) && validDay(l.day)).slice(-CAPS.log).map((l) => ({ day: l.day, amt: num(l.amt) != null ? Math.max(-1e6, Math.min(1e6, Math.round(l.amt * 100) / 100)) : 0, note: clip(l.note, 120) }));
   return { id, kind: DEV_KINDS.some((k) => k[0] === x.kind) ? x.kind : 'skill', title: clip(x.title, CAPS.text), unit: clip(x.unit, 16), total: total || null,

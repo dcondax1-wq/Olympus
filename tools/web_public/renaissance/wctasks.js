@@ -64,6 +64,7 @@ export function head(title, o) {
 export function panel(o, ...kids) {
   const x = o || {};
   const side = x.right || (x.note != null && x.note !== '' ? String(x.note) : null);
+  if (x.right && x.right.classList) x.right.classList.add('side');   // wc.css orders .side last (after the title)
   const p = wcPanel({ title: x.title, q: x.sub, side, go: x.more || null, goLabel: x.moreLabel, cls: 'wd-panel' + (x.cls ? ' ' + x.cls : ''), id: x.id });
   if (x.icon) { const ph = p.querySelector('.wc-ph'); if (ph) ph.insertBefore(wico(x.icon), ph.firstChild); }   // planui's set + this file's extra paths
   for (const k of kids.flat(3)) if (k) p.appendChild(k);
