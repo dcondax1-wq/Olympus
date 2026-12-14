@@ -316,6 +316,49 @@ def static_tests():
           a and a.get("t") == 90 and b and b.get("nx") == 900 and b.get("stop") == [190, "x"] and b["reporter"].get("nc") == 0, (a, b))
 
 
+def cloud_tests():
+    """the cloud's twin of the phone's light (tools/pc_feed.light) and its line in python tools/board.py read"""
+    from tools import pc_feed as PF
+    now = 1_000_000
+    ar = {"lit": [1, 1], "b25k_2": [1, 1], "atlas": [1, 1], "blitz": [1, 0]}
+    on = PF.light({"t": now - 180, "reporter": {"t": now - 180, "nc": 1, "nt": True, "server": True}, "pc": {"running": True}, "ar": ar, "nx": 600}, now)
+    check("j. light: a fresh post with every account armed = ok 'Bot ON | 3/3 armed | heard 3 min ago' (BLITZ never counts)",
+          on["lvl"] == "ok" and on["text"] == "Bot ON | 3/3 armed | heard 3 min ago" and on["nx"] == 600, on)
+    old = PF.light({"t": now - 600, "reporter": {"t": now - 600}, "pc": {"running": True}}, now)
+    check("j. light: an old post without nx / nc / ar still reads (nx 900, ok)", old["lvl"] == "ok" and old["nx"] == 900, old)
+    late = PF.light({"t": now - 1260, "reporter": {"t": now - 1260}, "pc": {"running": True}, "nx": 900}, now)
+    check("j. light: 21 min since a 15-min check-in = late", late["lvl"] == "late" and "21 min ago" in late["text"], late)
+    sil = PF.light({"t": now - 2500, "reporter": {"t": now - 2500}, "pc": {"running": True}}, now)
+    check("j. light: 41 min = bad 'Not heard'", sil["lvl"] == "bad" and sil["text"].startswith("Not heard for 41 min"), sil)
+    stp = PF.light({"t": now - 60, "reporter": {"t": now - 60}, "pc": {"running": False}, "stop": [now - 60, "stopped on the PC"], "ar": ar}, now)
+    check("j. light: a stopping post = bad 'Bot OFF: stopped (...)'", stp["lvl"] == "bad" and stp["text"].startswith("Bot OFF: stopped (stopped on the PC)"), stp)
+    nc0 = PF.light({"t": now - 60, "reporter": {"t": now - 60, "nt": True, "nc": 0}, "pc": {"running": True}, "ar": ar}, now)
+    ncf = PF.light({"t": now - 60, "reporter": {"t": now - 60, "nt": True, "nc": False}, "pc": {"running": True}, "ar": ar}, now)
+    check("j. light: NinjaTrader open but disconnected (nc 0) = bad; a non-number nc is ignored",
+          nc0["lvl"] == "bad" and "NinjaTrader disconnected" in nc0["why"] and ncf["lvl"] == "ok", (nc0, ncf))
+    part = PF.light({"t": now - 60, "reporter": {"t": now - 60, "market_open": True, "problems": ["feed_stale"]}, "pc": {"running": True},
+                     "ar": {"lit": [1, 1], "atlas": [1, 0]}}, now)
+    none = PF.light({"t": now - 60, "reporter": {"t": now - 60}, "pc": {"running": True}, "ar": {"lit": [1, 0], "atlas": [1, 0]}}, now)
+    check("j. light: some armed + stale bars = warn; none armed = bad",
+          part["lvl"] == "warn" and part["why"] == ["1/2 armed", "bars stale"] and none["lvl"] == "bad" and "0/2 armed" in none["why"], (part, none))
+    check("j. light: no post = wait", PF.light(None, now)["lvl"] == "wait" and PF.light({}, now)["lvl"] == "wait")
+    from tools import board as BD
+    b = BD.gather(offline=False, hb={"present": False, "reason": "test"}, now=now,
+                  lite={"kind": "le-live", "t": now - 60, "reporter": {"t": now - 60}, "pc": {"running": False}, "stop": [now - 60, "STOP_BOT"], "ar": ar})
+    ls = BD.lines(b, now=now)
+    check("j. board read: line 2 is the bot light", len(ls) > 1 and ls[1].startswith("BOT LIGHT [bad] Bot OFF: stopped (STOP_BOT)"), ls[:3])
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        pth = BD.publish(b, os.path.join(d, "board.json"))
+        pub = json.load(open(pth, encoding="utf-8"))
+    check("j. board publish: the light stays out of the published board.json (it is 'now' only)", "light" not in pub and "accounts" in pub)
+    b0 = BD.gather(offline=True, now=now)
+    b1 = BD.gather(offline=False, hb={"present": False, "reason": "test"}, now=now, lite={})
+    check("j. board read offline: no light line (the head says PC SILENT); an empty post reads 'wait', nothing breaks",
+          not any(x.startswith("BOT LIGHT") for x in BD.lines(b0, now=now)) and "BOT LIGHT [wait] no PC post" in BD.lines(b1, now=now),
+          BD.lines(b1, now=now)[:2])
+
+
 def main() -> int:
     next_tests()
     sig_tests()
@@ -325,6 +368,7 @@ def main() -> int:
     e2e_tests()
     pulse_tests()
     static_tests()
+    cloud_tests()
     n = len(RESULTS)
     ok = sum(RESULTS)
     print(f"\nbot light (PC): {ok}/{n} {'ALL PASS' if ok == n else 'FAILURES'}")

@@ -859,6 +859,9 @@ AREAS["nq"] += ["poseidon_eval", "poseidon_live"]                  # w1211: the 
 AREAS["pc"] += ["atlas_shield", "exec_failures"]   # w1211 botland: ATLAS shield PAPER shadow (account_b / combo25 hook) + NinjaTrader failure drills (_never_listed) were in no area
 AREAS["nq"] += ["atlas_shield"]
 AREAS["pc"] += ["w1211_combo"]   # w1211 botland: the four branches' report blocks in one post (ab.sw + yd + ofl/hd + ofe)
+AREAS["olympus"].append("botlight")      # night-botlight 2026-12-13: the bot light pill on every Olympus page (renaissance/botlight.js; browser, fake ntfy)
+AREAS["pc"].append("botlight_pc")        # night-botlight: nx / nc / stop, light posts on change, the stopping post, board read's BOT LIGHT line
+AREAS["board"].append("botlight_pc")
 
 
 if __name__ == "__main__":
