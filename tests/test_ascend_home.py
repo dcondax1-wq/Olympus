@@ -48,9 +48,9 @@ def static():
     for rel in PAGES:
         h = read(rel)
         tc = "#0e0f11" if rel == "home.html" else "#000000"   # day-home8 2026-12-10: Home is the owner's gray look (html.h8), the other two stay OLYMPUS NIGHT
-        check(f"a. {rel}: data-ag-nonav, charset, viewport-fit=cover, theme-color {tc}, base + obsidian + ob2 css, body t-obsidian ob2, the 5-tab bar",
+        check(f"a. {rel}: data-ag-nonav, charset, viewport-fit=cover, theme-color {tc}, base + obsidian + ob2 css, body t-obsidian ob2, the 6-tab bar (+ Data)",
               re.search(r"<html[^>]*data-ag-nonav", h) and '<meta charset="utf-8">' in h and "viewport-fit=cover" in h and f'<meta name="theme-color" content="{tc}">' in h
-              and h.find("base.css") < h.find("obsidian.css") < h.find("ob2.css") and 'class="t-obsidian ob2"' in h and h.count('<li><a href="') == 5)
+              and h.find("base.css") < h.find("obsidian.css") < h.find("ob2.css") and 'class="t-obsidian ob2"' in h and h.count('<li><a href="') == 6)
     for rel in MINE:
         t = read(rel)
         hosts = sorted(set(u for u in re.findall(r"https?://[^\s\"'`)<>]+", t) if not u.startswith(FONTS) and u != SVGNS))

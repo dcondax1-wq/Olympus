@@ -4,7 +4,7 @@ planlife.js, planner.js, plan.css), day-ascend-planner 2026-12-09.
     python -X utf8 -m tests.test_ascend_planner            (about 2 min; no network: every request off the local port is aborted)
     AGORA_SHOTS=<dir> python -X utf8 -m tests.test_ascend_planner      also saves a screenshot of each view at 390, light and dark
 
-a. static: the page (Zen, data-ag-nonav, the 5-tab bar, ren-live.js + planner.js), text only (no innerHTML), localStorage only inside try,
+a. static: the page (Zen, data-ag-nonav, the 6-tab bar, ren-live.js + planner.js), text only (no innerHTML), localStorage only inside try,
    no outside host but Google Fonts, no 'BLITZ', no account-like number, no sample entries shipped; Home still reads ren.planner.tasks.
 b. node (plancore.js): the natural-language parser, recurrence, the one store (old {text, done} items, the old planner migrated once and
    never touched), the deterministic scheduler (never over fixed time or events, dependencies, energy, missed-block re-plan), lists and
@@ -47,9 +47,9 @@ def read(rel):
 
 def static():
     h = read("planner.html")
-    check("a. planner.html: data-ag-nonav, charset, viewport-fit=cover, base.css + plan.css, body t-zen pl, ren-live.js + planner.js modules, the 5-tab bar (Planner current)",
+    check("a. planner.html: data-ag-nonav, charset, viewport-fit=cover, base.css + plan.css, body t-zen pl, ren-live.js + planner.js modules, the 6-tab bar (+ Data; Planner current)",
           re.search(r"<html[^>]*data-ag-nonav", h) and '<meta charset="utf-8">' in h and "viewport-fit=cover" in h and h.find("base.css") < h.find("plan.css")
-          and 'class="t-zen pl"' in h and 'src="ren-live.js"' in h and 'src="planner.js?v=' in h and h.count('<li><a href="') == 5 and '<a href="planner.html" aria-current="page">' in h)
+          and 'class="t-zen pl"' in h and 'src="ren-live.js"' in h and 'src="planner.js?v=' in h and h.count('<li><a href="') == 6 and '<a href="planner.html" aria-current="page">' in h)
     for rel in MINE:
         t = read(rel)
         hosts = sorted(set(u for u in re.findall(r"https?://[^\s\"'`)<>]+", t) if not u.startswith(FONTS) and u != SVGNS))

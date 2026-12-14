@@ -77,7 +77,7 @@
         sessionStorage.setItem('olympus.warm.v1', '1');
       } catch (e) { return; }
       var here = location.pathname.split('/').pop() || 'home.html';
-      ['home.html', 'trading.html', 'planner.html', 'agency.html', 'more.html'].forEach(function (pg, i) {
+      ['home.html', 'trading.html', 'planner.html', 'agency.html', 'more.html', 'data.html'].forEach(function (pg, i) {
         if (pg === here) return;
         setTimeout(function () {
           fetch(pg, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {

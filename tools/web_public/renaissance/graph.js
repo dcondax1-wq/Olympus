@@ -71,7 +71,7 @@ const S = {
   cx: 0, cy: 0, s: 1, fitS: 1, W: 1, H: 1, dpr: 1, portrait: false,
   labels: store.get('kgraph.labels') !== '0', motion: store.get('kgraph.motion') !== '0' && !RM.matches,
   dim: 0, dimTo: 0, frames: [], lastFrame: 0, t0: performance.now(), tFrozen: 0,
-  dirtyLabels: true, fly: null, coast: null, bloomK: +(QS.get('bk') || 0.42),
+  dirtyLabels: true, fly: null, coast: null, bloomK: +(QS.get('bk') || 0.6),
 };
 const el = {
   kg: $('#kg'), wrap: $('#kgCanvasWrap'), gl: $('#kgGL'), lab: $('#kgLabels'), loading: $('#kgLoading'), tree: $('#kgTree'), right: $('#kgRightBody'),
@@ -119,25 +119,45 @@ function orient() {
   const portrait = S.H > S.W * 1.05;
   if (S.oriented && portrait === S.portrait) return false;
   S.portrait = portrait; S.oriented = true;
+  let k = 1;                                                     // upright on a phone: stretch the long axis to the screen's shape (up to 1.45x)
+  if (portrait) {
+    const span = (arr) => { const v = Array.from(arr).sort((p, q) => p - q), c = Math.floor(v.length * 0.006); return Math.max(1, v[v.length - 1 - c] - v[c]); };
+    const ins = insets(), want = (S.H - ins.t - ins.b) / Math.max(1, S.W - ins.l - ins.r);
+    k = clamp(want / (span(S.dx) / span(S.dy)), 1, 1.45);
+  }
+  S.stretch = k;
   for (let i = 0; i < S.N; i++) {
-    if (portrait) { S.X[i] = -S.dy[i]; S.Y[i] = S.dx[i]; } else { S.X[i] = S.dx[i]; S.Y[i] = S.dy[i]; }
+    if (portrait) { S.X[i] = -S.dy[i]; S.Y[i] = S.dx[i] * k; } else { S.X[i] = S.dx[i]; S.Y[i] = S.dy[i]; }
   }
   return true;
 }
 
 // ------------------------------------------------------------------------------------------------ sizes and colours
-function nodeSize(i) { return 1.1 + 0.38 * Math.pow(S.deg[i], 0.42); }      // core radius, CSS px at fit
+const SAT = 12, MEGA = 300;                                                     // satellites: < 12 links (trades, days, papers); mega hubs: > 300
+const isSat = (i) => S.deg[i] < SAT && S.grp[i] !== HUB_G;
+const isMega = (i) => S.deg[i] > MEGA;
+function nodeSize(i) { return isSat(i) ? 0.85 + 0.16 * Math.pow(S.deg[i], 0.42) : 1.15 + 0.5 * Math.pow(S.deg[i], 0.32); }   // core radius, CSS px at fit
 function nodeColor(i) {
   const c = hex((GSTYLE[gkey(i)] || GSTYLE.hub).c), d = S.deg[i];
   const w = clamp((Math.log2(d + 1) - 3) / 6, 0, 0.85);                                                    // the hubs burn white
   return [c[0] + (1 - c[0]) * w, c[1] + (1 - c[1]) * w, c[2] + (1 - c[2]) * w];
 }
-function nodeAlpha(i) { return clamp(0.62 + 0.1 * Math.log2(S.deg[i] + 1), 0.7, 1); }
+function nodeAlpha(i) { return isSat(i) ? 0.62 : clamp(0.62 + 0.1 * Math.log2(S.deg[i] + 1), 0.7, 1); }
+// edge light, by the kind of link: the hub-to-hub web bright, a satellite's spoke faint, the crumb every note carries to a mega hub
+// fainter still and fading out toward the mega hub (thousands meet there: without the fade the core burns white)
 function edgeAlpha(k) {
   const a = S.ea[k], b = S.eb[k], m = Math.max(S.deg[a], S.deg[b]);
-  if (m > 300 && (S.grp[a] === HUB_G && S.deg[a] > 300 || S.grp[b] === HUB_G && S.deg[b] > 300)) return 0.024;   // the ZEUS crumbs every note carries: a faint haze
-  return clamp(1.6 / Math.pow(m, 0.5), 0.045, 0.66);
+  const ma = isMega(a), mb = isMega(b), sa = isSat(a), sb = isSat(b);
+  if (ma && mb) return 0.5;
+  if (ma || mb) return (ma ? sb : sa) ? 0.016 : 0.13;                          // a mega hub's rays to the web's hubs: its starburst
+  if (!sa && !sb) return clamp(3.2 / Math.pow(m, 0.5), 0.28, 0.75);
+  if (sa && sb) return 0.05;
+  return clamp(0.75 / Math.pow(m, 0.5), 0.06, 0.16);
 }
+function edgeEnd(k, v) {
+  if (!isMega(v) || (isMega(S.ea[k]) && isMega(S.eb[k]))) return 1;
+  return isSat(v === S.ea[k] ? S.eb[k] : S.ea[k]) ? 0.12 : 0.5;
+}   // the mega-hub end of a crumb: dark
 function phase(i) { return ((i * 2654435761) >>> 0) / 4294967296; }
 
 // ------------------------------------------------------------------------------------------------ WebGL renderer (three r160)
@@ -165,7 +185,7 @@ void main() {
   vec2 p = iPos + uDrift * vec2(sin(uT * 0.37 + iPh * 6.2832), cos(uT * 0.29 + iPh * 4.7));
   float sel = step(1.5, iHL), on = step(0.5, iHL);
   float r = iSize * uZ * (1.0 + 0.35 * sel * uDim);
-  float halo = clamp((iSize - 1.75) / 4.2, 0.07, 1.0);
+  float halo = clamp((iSize - 1.6) / 3.4, 0.0, 1.0);
   float R = r * (2.2 + 2.6 * halo) + 2.0 + sel * uDim * r * 2.0;
   vUv = position.xy;
   gl_Position = vec4((p - uC) * uK + position.xy * R * uPx * 2.0 / uRes, 0.0, 1.0);
@@ -173,7 +193,7 @@ void main() {
   float tw = 1.0 - uTw * (0.5 + 0.5 * sin(uT * (0.6 + iPh * 0.9) + iPh * 37.0));
   vA = iA * iVis * mix(1.0, mix(0.11, 1.0, on), uDim) * tw;
   vHalo = halo * (0.55 + 0.45 * on * uDim) + sel * uDim * 0.6;
-  vWhite = clamp(halo * 0.9, 0.15, 0.9) + sel * uDim * 0.3;
+  vWhite = clamp(halo * 0.9 + 0.1, 0.1, 0.9) + sel * uDim * 0.3;
   vCol = iCol;
   if (iVis < 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }`;
@@ -212,7 +232,7 @@ function makeGL() {
     for (let j = 0; j < 2; j++) {
       const v = j ? b : a, o = 2 * k + j, c = ncol[v];
       col[3 * o] = c[0] * 0.3 + ICE[0] * 0.7; col[3 * o + 1] = c[1] * 0.3 + ICE[1] * 0.7; col[3 * o + 2] = c[2] * 0.3 + ICE[2] * 0.7;
-      ea[o] = al; ph[o] = phase(v);
+      ea[o] = al * edgeEnd(k, v); ph[o] = phase(v);
     }
   }
   GL.ePos = pos;
@@ -491,9 +511,9 @@ function frame(now) {
 
 // ------------------------------------------------------------------------------------------------ labels (2D overlay, level of detail)
 const LW = new Map();
-const FONTS = ['600 11px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif',
-  '500 9.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif',
-  '400 8.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif'];
+const FONT = ' -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif';
+const FONTS = ['500 9.5px' + FONT, '400 8.5px' + FONT, '400 8px' + FONT, '600 11.5px' + FONT];   // tiny and thin like the reference; [3] = the picked note
+const FONT_PX = [9.5, 8.5, 8, 11.5];
 function tier(i) { const d = S.deg[i]; return d >= 70 ? 0 : d >= 14 ? 1 : 2; }
 function textW(i, t) {
   const key = i * 4 + t;
@@ -508,8 +528,8 @@ function drawLabels() {
   if (!S.labels || !S.ready) return;
   const zf = S.s / S.fitS, z = clamp(Math.pow(zf, 0.42), 0.7, 3.2) * (isPhone() ? 0.92 : 1);
   const phone = isPhone();
-  const minDeg = Math.max(0, Math.round((phone ? 12 : 4) / Math.pow(zf, 1.25)));
-  const budget = Math.round(W * H / (phone ? 1900 : 1500));
+  const minDeg = Math.max(0, Math.round((phone ? 8 : 2) / Math.pow(zf, 1.25)));
+  const budget = Math.round(W * H / (phone ? 1200 : 700));
   const cell = 48, cols = Math.ceil(W / cell) + 1, grid = new Map();
   const placed = [];
   const hit = (x0, y0, x1, y1) => {
@@ -541,8 +561,8 @@ function drawLabels() {
     const always = isSel || isHover || (focus ? true : hubs < (phone ? 7 : 12) && S.deg[i] >= 60);
     if (!always && S.deg[i] < minDeg && !(focus && zf > 1.6)) continue;
     let t = tier(i);
-    if (isSel) t = 0;
-    const tw = textW(i, t), th = t === 0 ? 11 : t === 1 ? 9.5 : 8.5;
+    if (isSel || isHover) t = 3;
+    const tw = textW(i, t), th = FONT_PX[t];
     const r = nodeSize(i) * z + 3;
     let lx = x + r, ly = y + th * 0.36;
     if (lx + tw > W - 4) lx = x - r - tw;
@@ -556,11 +576,9 @@ function drawLabels() {
   lctx.lineJoin = 'round';
   for (const [i, lx, ly, t, strong] of placed) {
     lctx.font = FONTS[t];
-    lctx.lineWidth = strong ? 4 : 2; lctx.strokeStyle = strong ? 'rgba(4,4,7,.9)' : 'rgba(5,4,7,.55)';
-    lctx.strokeText(S.label[i], lx, ly);
-    if (strong) lctx.fillStyle = '#f4fbff';
-    else if (focus) lctx.fillStyle = i === sel ? '#f4fbff' : 'rgba(205,224,234,.9)';
-    else lctx.fillStyle = t === 0 ? 'rgba(228,238,244,.94)' : t === 1 ? 'rgba(160,168,178,.82)' : 'rgba(122,128,138,.76)';
+    if (strong) { lctx.lineWidth = 3; lctx.strokeStyle = 'rgba(4,4,7,.85)'; lctx.strokeText(S.label[i], lx, ly); lctx.fillStyle = '#f4fbff'; }
+    else if (focus) lctx.fillStyle = 'rgba(184,200,210,.92)';
+    else lctx.fillStyle = t === 0 ? '#c6ced6' : t === 1 ? '#9aa3ad' : '#7f8791';                  // light grey, no outline; hubs a shade brighter
     lctx.fillText(S.label[i], lx, ly);
   }
   S.labelCount = placed.length;

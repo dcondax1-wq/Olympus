@@ -27,7 +27,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VAULT = os.path.join(ROOT, "vault", "ZEUS Brain")
 OUT = os.path.join(ROOT, "tools", "web_public", "renaissance", "kgraph.json")
-LAYOUT_VERSION = "kg-6"          # bump when the layout or the row format changes: --check then says stale
+LAYOUT_VERSION = "kg-9"          # bump when the layout or the row format changes: --check then says stale
 SEED = 1214
 
 # the sidebar's groups, in its order: (key, label, vault folder or None for the ZEUS *.md hubs at the top)
@@ -161,7 +161,8 @@ def read_notes(vault=VAULT):
 
 
 # ------------------------------------------------------------------------------------------------ the layout (numpy, seeded)
-P = {"mass_exp": 0.6, "kr": 4.0, "kg": 0.9, "iters": 900, "hub_pull": 1.5, "gap": 6.0, "gap_deg": 1.5, "stretch": 1.12}
+P = {"mass_exp": 0.6, "kr": 4.0, "kg": 0.9, "iters": 900, "hub_pull": 1.5, "gap": 6.0, "gap_deg": 1.5, "stretch": 1.12,
+     "sat_deg": 12, "sat_mass": 0.35, "sat_gap": 3.0}   # satellites (< 12 links): light, so they sit tight round their hub and the hub-to-hub web shows
 TX = 0.3            # a trade's pull to its bot / lesson / account / news (x the base below): weak, so it stays in its week's cluster
 PAIR = {("day", "trade"): 0.1, ("trade", "week"): 0.5, ("strategy", "trade"): 0.018 * TX, ("lesson", "trade"): 0.012 * TX,
         ("account", "trade"): 0.01 * TX, ("news", "trade"): 0.02 * TX, ("day", "week"): 0.5, ("day", "day"): 0.25, ("day", "month"): 0.35,
@@ -192,7 +193,9 @@ def layout(nodes, edges):
     eb = np.array([b for _, b in edges], dtype=np.int64)
     deg = np.bincount(np.concatenate([ea, eb]), minlength=n).astype(np.float64)
     w = np.array([pair_weight(gk[a], gk[b], int(deg[a] if gk[a] == "hub" else deg[b])) for a, b in edges], dtype=np.float64)
-    mass = (deg + 1.0) ** P["mass_exp"]
+    sat = (deg < P["sat_deg"]) & np.array([k != "hub" for k in gk])
+    gmass = (deg + 1.0) ** P["mass_exp"]                            # gravity: by links (so light satellites never drift off)
+    mass = gmass * np.where(sat, P["sat_mass"], 1.0)                # repulsion: satellites light
     # start: each group on its own sector of a disc, so the run settles the same way every time
     ang0 = np.array([nd["g"] for nd in nodes], dtype=np.float64) / len(GROUPS) * 2 * np.pi
     r0 = 400 * np.sqrt(rng.random(n))
@@ -215,7 +218,7 @@ def layout(nodes, edges):
         rep = M / d2                                                # FA2 repulsion k * m_i * m_j / dist, as a vector: / dist^2 * (p_i - p_j)
         f = pos * rep.sum(1)[:, None] - rep @ pos
         f += spring((pos[eb] - pos[ea]) * w[:, None])               # attraction: linear in distance, weighted (hub crumbs barely pull)
-        f -= kg * 0.01 * mass[:, None] * pos                        # gravity toward the centre, by mass, growing with distance
+        f -= kg * 0.01 * gmass[:, None] * pos                        # gravity toward the centre, by mass, growing with distance
         sw = np.sqrt(((f - prev) ** 2).sum(1))                      # FA2 adaptive speed (global swing / traction)
         swing = (mass * sw).sum()
         trac = (mass * np.sqrt(((f + prev) ** 2).sum(1))).sum() / 2
@@ -236,7 +239,12 @@ def layout(nodes, edges):
     pos *= np.array([P["stretch"], 1.0 / P["stretch"]])            # a wide ellipse like the reference (fills a desktop pane, and a phone upright)
     r = np.sqrt((pos ** 2).sum(1))
     pos *= 1000.0 / max(np.percentile(r, 99.5), 1e-9)
-    rad = P["gap"] + P["gap_deg"] * np.sqrt(deg)
+    # the few far strays (a small cluster on one hub) come in toward the rim, so a fit fills the screen with everything on it
+    sx, sy = np.percentile(np.abs(pos[:, 0]), 97), np.percentile(np.abs(pos[:, 1]), 97)
+    q = np.sqrt((pos[:, 0] / sx) ** 2 + (pos[:, 1] / sy) ** 2)
+    far = q > 1.0
+    pos[far] *= ((1.0 + 0.3 * (q[far] - 1.0)) / q[far])[:, None]
+    rad = np.where(sat, P["sat_gap"], P["gap"]) + P["gap_deg"] * np.sqrt(deg)
     need = rad[:, None] + rad[None, :]
     for _ in range(30):
         d = pos[:, None, :] - pos[None, :, :]

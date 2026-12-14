@@ -35,11 +35,11 @@ def static():
     vt = css.split("@media (prefers-reduced-motion: no-preference)")
     check("a. base.css: @view-transition navigation auto + the tab bar held still (view-transition-name), only without reduced motion",
           len(vt) > 1 and "@view-transition { navigation: auto; }" in vt[1].split("\n}\n")[0] and ".tabbar { view-transition-name: rn-tabbar; }" in css)
-    check("a. fullscreen.js: registers ../sw.js on https only when no worker controls the page; warms the other 4 tabs once per launch",
+    check("a. fullscreen.js: registers ../sw.js on https only when no worker controls the page; warms the other 5 tabs once per launch",
           "location.protocol === 'https:' && !sw.controller" in fs and "sw.register(base + 'sw.js')" in fs and "olympus.warm.v1" in fs
-          and all(t in fs for t in ("'home.html'", "'trading.html'", "'planner.html'", "'agency.html'", "'more.html'")))
+          and all(t in fs for t in ("'home.html'", "'trading.html'", "'planner.html'", "'agency.html'", "'more.html'", "'data.html'")))
     check("a. ren-live.js: the kept copy (ren.raw.v1, 30 min) is drawn first, only from a load that got something, never over newer data",
-          "SNAP_KEY = 'ren.raw.v1', SNAP_MAX_S = 30 * 60" in rl and "if (!raw || !(raw.home || raw.lite)) return;" in rl and "if (!last.m) { last.m = m; fill(m); }" in rl)
+          "SNAP_KEY = 'ren.raw.v1', SNAP_MAX_S = 30 * 60" in rl and "if (!raw || !(raw.home || raw.lite)) return;" in rl and "if (!last.m) { last.m = m; last.raw = snap; fill(m); }" in rl)
 
 
 def browser():

@@ -60,10 +60,10 @@ def static():
               and not hosts and "innerHTML" not in t, hosts[:4])
     for rel in PAGES:
         h = read(rel)
-        check(f"a. {rel}: data-ag-nonav, charset, viewport-fit=cover, base + galaxy + hq css, pc_feed + hqcore + hqui before the page script, the 5-tab bar",
+        check(f"a. {rel}: data-ag-nonav, charset, viewport-fit=cover, base + galaxy + hq css, pc_feed + hqcore + hqui before the page script, the 6-tab bar (+ Data)",
               re.search(r"<html[^>]*data-ag-nonav", h) and '<meta charset="utf-8">' in h and "viewport-fit=cover" in h
               and h.find("base.css") < h.find("galaxy.css") < h.find("hq.css") and 0 < h.find('<script src="../pc_feed.js') < h.find('<script src="hqcore.js"') < h.find('<script src="hqui.js"')
-              < h.find('<script src="' + rel.replace(".html", ".js") + '"') and h.count('<li><a href="') == 5)
+              < h.find('<script src="' + rel.replace(".html", ".js") + '"') and h.count('<li><a href="') == 6)
     b, m, tr = read("bots.html"), read("mffu.html"), read("trading.html")
     check("a. bots.html: the why card + the six sections (status, risk, stats, execution, missed, trades) and the link to the MFFU center",
           all(x in b for x in ('id="whyH"', 'id="whyS"', 'id="whySrc"', 'id="bStatus"', 'id="bRisk"', 'id="bStats"', 'id="bExec"', 'id="bMissed"', 'id="bTrades"', 'href="mffu.html"')))

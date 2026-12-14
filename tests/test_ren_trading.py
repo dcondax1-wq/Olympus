@@ -58,7 +58,7 @@ def static():
           and 0 < h.find('href="base.css"') < h.find('href="twowords.css?v=') and h.find('<script src="names.js">') < h.find('<script type="module" src="ren-live.js">')
           < h.find('<script type="module" src="twowords.js?v='))
     nav = tab[tab.index('<nav class="tabbar"'):tab.index("</nav>") + 6].replace('<a href="trading.html">', '<a href="trading.html" aria-current="page">')
-    check("a. trading.html: the shared 5-tab bar (renaissance/_tabbar.html) unchanged, Trading the current tab", nav in h and h.count('aria-current="page"') == 1)
+    check("a. trading.html: the shared 6-tab bar (renaissance/_tabbar.html: + Data) unchanged, Trading the current tab", nav in h and h.count('aria-current="page"') == 1)
     check("a. trading.html: the two bots (data-tw lit / atlas: label, word, sentence, $ card), the Summit stage (the tall mountain, the wide one from 900 px), the footer (today / yesterday / bots), 'Show me everything' -> #more",
           all(x in h for x in ('data-tw="lit"', 'data-tw="atlas"', 'id="twLitName" data-bot-name', 'ATLAS · funded 25K', 'class="tw-stage"', 'class="tw-summit"', 'assets/olympus-peak-tall.jpg',
                                'media="(min-width: 900px)" srcset="assets/olympus-peak-wide.jpg"',

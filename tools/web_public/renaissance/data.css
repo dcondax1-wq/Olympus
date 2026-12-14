@@ -1,0 +1,97 @@
+/* DATA tab (day-kgraph 2026-12-14). OLYMPUS NIGHT: black, cards #16131e, violet outlines #3e255e / #4d2e76 with a #9d59ee glow,
+   gold accents #f1c14b, mint #77db89; the graph itself ice blue on near-black like the full Knowledge Graph. */
+body.dt {
+  --bg: #000; --card: #16131e; --vl: #3e255e; --vl2: #4d2e76; --glow: #9d59ee; --gold: #f1c14b; --mint: #77db89; --ice: #8fd6ed;
+  --red: #ff8a80; --text: #f4f5f7; --muted: #a39fb0; --faint: #77728a;
+  --tab-bg: rgba(8, 6, 12, .86); --tab-line: rgba(77, 46, 118, .55); --tab-on: #f1c14b; --tab-off: #8b8698;
+  background: #000;
+  overflow-x: hidden;
+}
+.dt-page { max-width: 1180px; gap: 18px; }
+.dt .hq-top .brand { min-height: 44px; }
+.dt-ask {
+  min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 22px; display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--vl); background: rgba(22, 19, 30, .8); color: #e9e3f6; font-size: 14px; font-weight: 500;
+}
+.dt-ask svg { width: 18px; height: 18px; }
+.dt-head { display: flex; flex-direction: column; gap: 6px; }
+.dt-head p { margin: 0; }
+
+/* the hero: the graph, a link to the full screen graph */
+.dt-hero {
+  position: relative; display: block; height: 330px; border-radius: 22px; overflow: hidden; isolation: isolate;
+  background: radial-gradient(120% 90% at 50% 45%, #0b1218 0%, #05070a 60%, #020203 100%);
+  border: 1px solid var(--vl2);
+  box-shadow: 0 0 0 1px rgba(157, 89, 238, .08), 0 10px 40px rgba(157, 89, 238, .16), inset 0 1px 0 rgba(255, 255, 255, .04);
+}
+.dt-hero canvas { position: absolute; inset: 0; z-index: 0; transform-origin: 50% 46%; }
+.dt-hero.drift canvas { animation: dtDrift 28s ease-in-out infinite alternate; }
+@keyframes dtDrift { from { transform: scale(1.0) translate(0, 0); } to { transform: scale(1.07) translate(-1.2%, .8%); } }
+.dt-hero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 110px; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(2, 2, 3, 0), rgba(2, 2, 3, .88) 70%); }
+.dt-hero-top { position: absolute; z-index: 2; left: 14px; right: 10px; top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dt-kicker { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: #e8f6fb; }
+.dt-kicker svg { width: 14px; height: 14px; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linejoin: round; }
+.dt-hero-txt { position: absolute; z-index: 2; left: 14px; right: 14px; bottom: 13px; display: flex; flex-direction: column; gap: 2px; }
+.dt-hero-txt strong { font-size: 20px; line-height: 25px; font-weight: 650; color: #fff; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.dt-hero-txt span { font-size: 12.5px; line-height: 17px; color: #b9c4cc; }
+.dt-open { flex: 0 0 auto; min-height: 44px; padding: 0 14px 0 16px; border-radius: 22px; display: inline-flex; align-items: center; gap: 7px;
+  font-size: 13px; font-weight: 600; color: #1a1305; background: linear-gradient(180deg, #ffd978, var(--gold)); box-shadow: 0 6px 22px rgba(241, 193, 75, .28); }
+.dt-open svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.dt-hero:active { transform: scale(.995); }
+
+.dt-groups { list-style: none; margin: -6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.dt-groups li { font-size: 12px; color: var(--muted); padding: 4px 10px; border-radius: 999px; background: rgba(22, 19, 30, .7); border: 1px solid rgba(62, 37, 94, .6); }
+.dt-groups b { color: #e6f6fb; font-weight: 600; }
+
+/* the sources */
+.dt-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.dt-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.dt-wait { margin: 8px 2px; }
+.dt-card {
+  position: relative; display: flex; flex-direction: column; gap: 8px; min-height: 44px; padding: 12px 13px 11px; border-radius: 18px;
+  background: linear-gradient(180deg, #1a1624 0%, var(--card) 100%); border: 1px solid var(--vl);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03), 0 0 0 0 rgba(157, 89, 238, 0); transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.dt-card:hover, .dt-card:focus-visible { border-color: var(--vl2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03), 0 0 22px rgba(157, 89, 238, .22); }
+.dt-card:active { transform: scale(.992); }
+.dt-card-head { display: flex; align-items: flex-start; gap: 11px; }
+.dt-ic { flex: 0 0 34px; width: 34px; height: 34px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(157, 89, 238, .12); border: 1px solid rgba(157, 89, 238, .32); color: #d9c6ff; }
+.dt-ic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.dt-card-title { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dt-card-title strong { font-size: 15.5px; line-height: 20px; font-weight: 600; color: var(--text); }
+.dt-what { font-size: 12.5px; line-height: 17px; color: var(--muted); }
+.dt-chev { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 2px; fill: none; stroke: var(--faint); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dt-big { display: flex; align-items: baseline; gap: 7px; }
+.dt-big b { font-size: 25px; line-height: 30px; font-weight: 650; letter-spacing: -.02em; color: var(--gold); }
+.dt-big span { font-size: 13px; color: #d7d2e2; }
+.dt-stats { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.dt-stats div { min-width: 0; padding: 6px 8px; border-radius: 11px; background: rgba(0, 0, 0, .32); border: 1px solid rgba(62, 37, 94, .45); }
+.dt-stats dt { font-size: 10px; line-height: 13px; color: var(--faint); text-transform: uppercase; letter-spacing: .05em; overflow-wrap: anywhere; }
+.dt-stats dd { margin: 2px 0 0; font-size: 13.5px; line-height: 18px; font-weight: 600; color: #ece8f5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dt-line { font-size: 12.5px; line-height: 17px; color: #c5c0d2; overflow-wrap: anywhere; }
+.dt-card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; padding-top: 2px; }
+.dt-age { font-size: 11.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+.dt-age::before { content: ""; width: 7px; height: 7px; border-radius: 4px; background: var(--faint); flex: 0 0 auto; }
+.dt-age.a-fresh::before { background: var(--mint); box-shadow: 0 0 0 3px rgba(119, 219, 137, .14); }
+.dt-age.a-aging::before { background: var(--gold); }
+.dt-age.a-old::before { background: var(--red); }
+.dt-src { font-size: 10.5px; color: var(--faint); font-family: ui-monospace, "SF Mono", Menlo, monospace; overflow-wrap: anywhere; }
+.dt-card.st-bad { border-color: rgba(255, 138, 128, .45); }
+.dt-card.st-bad .dt-big b { color: #ffb3ab; }
+.dt-foot { margin: 4px 2px 0; }
+
+@media (min-width: 700px) {
+  .dt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dt-hero { height: 380px; }
+}
+@media (min-width: 1024px) {
+  .dt-page { padding-left: 32px; padding-right: 32px; }
+  .dt-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dt-hero { height: 440px; }
+  .dt-hero-txt strong { font-size: 26px; line-height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dt-hero.drift canvas, .dt-hero canvas { animation: none !important; transform: none; }
+}

@@ -11,6 +11,10 @@ b. browser, desktop 1280 x 800 and phone 390 x 844: 0 console errors, the JSON l
    that jump, Ask JARVIS = more.html?q=<title>), a tap on a dot selects it, double click / wheel / drag move the view, the tabs and the
    group checkboxes change what is shown, no sideways scroll at 375 / 390 / 430 / 1280, phone taps >= 44 px (closed, details open,
    groups open), reduced motion = no motion and no idle frame loop, ?gl=0 draws with Canvas 2D, ?n=<note> opens on that note.
+c. the Data tab (renaissance/data.html + data.js / data.css, databrain.json from tools/data_brain_build.py): --check in step, every card's
+   count is a number and its link and source files exist, privacy 0; every Renaissance tab bar has 6 tabs with Data after JARVIS; in the
+   browser 0 errors, the hero graph draws (kgraph.json counts) and opens graph.html, a card per source, 6 tabs >= 44 px wide with their
+   labels inside at 375 / 390 / 430, taps >= 44 px, no sideways scroll at 375 / 390 / 430 / 1280, reduced motion = a still hero.
 """
 from __future__ import annotations
 
@@ -82,6 +86,109 @@ def data_checks():
     check("a. reduced motion honoured in the code (matchMedia + the CSS block)",
           "prefers-reduced-motion: reduce" in js and "@media (prefers-reduced-motion: reduce)" in css)
     return d
+
+
+def data_tab_checks():
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "data_brain_build.py"), "--check"], capture_output=True, text=True, timeout=120)
+    check("c. data_brain_build.py --check: databrain.json is in step with the site's files", r.returncode == 0 and "in step" in r.stdout, r.stdout + r.stderr)
+    db = json.loads(read("databrain.json"))
+    cards = db.get("cards", [])
+
+    def target(href):
+        path = os.path.normpath(os.path.join(REN, href.split("?")[0]))
+        return os.path.join(path, "index.html") if href.endswith("/") else path
+    check("c. databrain.json: 8+ sources, each with a numeric count, a real as-of date (or none), its page and its source files on the site",
+          db.get("kind") == "olympus-databrain" and len(cards) >= 8 and len({c["id"] for c in cards}) == len(cards)
+          and all(isinstance(c["big"][0], int) and c["big"][0] > 0 for c in cards)
+          and all(re.fullmatch(r"(\d{4}-\d{2}-\d{2})?", c.get("asof", "")) for c in cards)
+          and all(os.path.isfile(target(c["href"])) for c in cards)
+          and all(os.path.isfile(os.path.join(AK.WEB, f)) for c in cards for f in c["src"]),
+          [(c["id"], c["href"], c["big"]) for c in cards if not (os.path.isfile(target(c["href"])) and isinstance(c["big"][0], int))])
+    kg = json.loads(read("kgraph.json"))
+    check("c. the hero's numbers = kgraph.json", db["graph"]["notes"] == len(kg["n"]) and db["graph"]["links"] == len(kg["e"]) // 2, db["graph"])
+    tmp = tempfile.mkdtemp(prefix="databrain-privacy-")
+    try:
+        for f in ("databrain.json", "data.html", "data.js", "data.css"):
+            shutil.copy(os.path.join(REN, f), tmp)
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "site_privacy.py"), "--scan", tmp], capture_output=True, text=True, timeout=120)
+        check("c. site_privacy --scan of the Data tab + its index: 0 findings", r.returncode == 0 and "0 findings" in r.stdout, r.stdout[-600:])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    html, js, css = read("data.html"), read("data.js"), read("data.css")
+    check("c. data.html: data.css?v= and data.js?v= (module), the home-screen meta, no outside host, no markup from data",
+          re.search(r'href="data\.css\?v=\d+"', html) and re.search(r'<script type="module" src="data\.js\?v=\d+"', html)
+          and "apple-mobile-web-app-capable" in html and "viewport-fit=cover" in html
+          and not re.search(r"https?://", re.sub(r"http://www\.w3\.org/2000/svg", "", js + css + html))
+          and "innerHTML" not in js and "insertAdjacentHTML" not in js)
+    bars, bad = 0, []
+    for f in sorted(os.listdir(REN)):
+        if not f.endswith(".html"):
+            continue
+        t = read(f)
+        if '<nav class="tabbar"' not in t:
+            continue
+        nav = t[t.index('<nav class="tabbar"'):t.index("</nav>", t.index('<nav class="tabbar"'))]
+        hrefs = re.findall(r'<li><a href="([^"]+)"', nav)
+        labels = re.findall(r"<span>([^<]+)</span>", nav)
+        bars += 1
+        if hrefs != ["home.html", "trading.html", "planner.html", "agency.html", "more.html", "data.html"] or labels[-2:] != ["JARVIS", "Data"] \
+                or (f == "data.html") != ('<a href="data.html" aria-current="page">' in nav):
+            bad.append(f)
+    check(f"c. every Renaissance tab bar ({bars} files, the shared snippet too) has 6 tabs, Data right after JARVIS; base.css lays out 6",
+          bars >= 10 and not bad and "grid-template-columns: repeat(6, minmax(0, 1fr))" in read("base.css"), bad)
+    return db
+
+
+def data_tab_browser(db, kg_n):
+    srv, origin = AK.serve()
+    tabs_js = """() => [...document.querySelectorAll('.tabbar a')].map((a) => { const r = a.getBoundingClientRect(), s = a.querySelector('span');
+        return {t: s.textContent, w: Math.round(r.width), h: Math.round(r.height), fits: s.scrollWidth <= s.clientWidth + 1 && s.getBoundingClientRect().right <= r.right + 1}; })"""
+    try:
+        with AK.browser() as br:
+            for w in (375, 390, 430, 1280):
+                ctx, p, errs, _seen, off = AK.page(br, origin, w=w, h=844 if w < 1000 else 800)
+                p.goto(f"{origin}/renaissance/data.html")
+                p.wait_for_function("window.DATAPAGE && DATAPAGE.ready()", timeout=60000, polling=200)
+                p.wait_for_timeout(400)
+                if w == 390:
+                    g = p.evaluate("DATAPAGE.graph()")
+                    check("c. phone: the Data tab loads: a card per source, the hero graph = kgraph.json and it draws",
+                          p.evaluate("DATAPAGE.cards()") == len(db["cards"]) == p.locator(".dt-card").count() and g and g["notes"] == kg_n
+                          and p.evaluate("DATAPAGE.heroLit()") > 0.05, [p.evaluate("DATAPAGE.cards()"), g, p.evaluate("DATAPAGE.heroLit()")])
+                    hrefs = p.evaluate("[...document.querySelectorAll('.dt-card')].map((a) => a.getAttribute('href'))")
+                    check("c. phone: each card links to its own page", hrefs == [c["href"] for c in db["cards"]], hrefs)
+                    bad = AK.taps(p)
+                    check("c. phone: taps >= 44 px", not bad, bad)
+                if w < 1000:
+                    tb = p.evaluate(tabs_js)
+                    check(f"c. {w} px: 6 tabs, each >= 44 px wide and tall, the labels inside, Data the current one",
+                          [t["t"] for t in tb] == ["Home", "Trading", "Planner", "Agency", "JARVIS", "Data"] and all(t["w"] >= 44 and t["h"] >= 44 and t["fits"] for t in tb)
+                          and p.evaluate("document.querySelector('.tabbar a[aria-current=page]').getAttribute('href')") == "data.html", tb)
+                check(f"c. {w} px: no sideways scroll", AK.no_sideways(p), p.evaluate("[document.documentElement.scrollWidth, innerWidth]"))
+                check(f"c. {w} px: 0 console errors, nothing fetched off the site", not errs and not off, errs[:3] + off[:3])
+                if w == 390:
+                    p.click("#dtHero")
+                    p.wait_for_url("**/renaissance/graph.html", timeout=15000)
+                    p.wait_for_function("window.KGRAPH && KGRAPH.ready()", timeout=120000, polling=200)
+                    check("c. phone: tapping the hero opens the full Knowledge Graph", p.evaluate("KGRAPH.counts().nodes") == kg_n)
+                ctx.close()
+            ctx, p, errs, _s, _o = AK.page(br, origin, w=390, h=844)
+            p.goto(f"{origin}/renaissance/home.html")
+            p.wait_for_timeout(1200)
+            tb = p.evaluate(tabs_js)
+            check("c. home.html (390 px): the same 6 tabs, each >= 44 px, labels inside", [t["t"] for t in tb][-2:] == ["JARVIS", "Data"] and len(tb) == 6
+                  and all(t["w"] >= 44 and t["fits"] for t in tb), tb)
+            ctx.close()
+            ctx, p, errs, _s, _o = AK.page(br, origin, w=390, h=844, reduced=True)
+            p.goto(f"{origin}/renaissance/data.html")
+            p.wait_for_function("window.DATAPAGE && DATAPAGE.ready()", timeout=60000, polling=200)
+            p.wait_for_timeout(300)
+            check("c. reduced motion: the hero graph stands still", p.evaluate("document.querySelector('#dtGraph').getAnimations().length") == 0
+                  and not p.evaluate("document.querySelector('#dtHero').classList.contains('drift')"))
+            check("c. reduced motion: 0 console errors", not errs, errs[:3])
+            ctx.close()
+    finally:
+        srv.shutdown()
 
 
 def open_page(p, origin, q=""):
@@ -242,5 +349,7 @@ def browser_checks(d):
 
 if __name__ == "__main__":
     data = data_checks()
+    dbrain = data_tab_checks()
     browser_checks(data)
+    data_tab_browser(dbrain, len(data["n"]))
     AK.finish()
