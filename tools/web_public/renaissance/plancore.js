@@ -4,7 +4,10 @@
  *   ren.planner.tasks   the ONE task list, an array. Home (renaissance/home2.js) reads it: text, done, due, status, prio.
  *                       The first planner's items { text, done } stay valid: normTask() fills the new fields around them.
  *   ren.planner.v2      everything else: { kind, v, events, goals, projects, habits, habitLog, focus, reviews, notes, filters, dayFocus,
- *                       prefs, timer, migrated, updated }.
+ *                       prefs, timer, migrated, updated, weeks, days, wins, waiting }.
+ *                       WEEKLY COMMAND (2026-12-14): weeks { 'Monday': { priorities[3] {text, done}, review {done, problems, next}, habitsShown[] | null } },
+ *                       days { day: { focus, top3[3] {text, done, task} } } (dayFocus copied in, never removed), wins [{ id, day, text, kind, source }],
+ *                       waiting [{ id, text, who, since, due, done, doneAt }].
  *   ren.planner.backup  the previous copy, written before an import replaces anything.
  *   planner.agora.v2    the OLD planner's plan (planner/plannercore.js): read once by migrateAgora(), never changed or deleted.
  * Days are the phone's local calendar days 'YYYY-MM-DD'; times 'HH:MM' local. The bot's economic calendar is New York time: etToLocal().
@@ -16,7 +19,7 @@ export const BACKUP_KEY = 'ren.planner.backup';
 export const OLD_KEY = 'planner.agora.v2';
 export const KIND = 'olympus-planner';
 export const V = 2;
-export const MAX = { tasks: 2000, text: 200, note: 2000, events: 1000, goals: 120, projects: 60, habits: 30, focus: 1500, reviews: 800, notes: 800, check: 40, tags: 8, hist: 20, filters: 20 };
+export const MAX = { tasks: 2000, text: 200, note: 2000, events: 1000, goals: 120, projects: 60, habits: 30, focus: 1500, reviews: 800, notes: 800, check: 40, tags: 8, hist: 20, filters: 20, weeks: 104, days: 400, wins: 500, waiting: 300 };
 
 export const DEPTS = [['trading', 'Trading'], ['mercury', 'Mercury'], ['business', 'Business'], ['money', 'Money'], ['work', 'Work'], ['personal', 'Personal'], ['fitness', 'Fitness']];
 export const STATUSES = [['inbox', 'Inbox'], ['', 'Active'], ['today', 'Today'], ['someday', 'Someday'], ['waiting', 'Waiting']];
@@ -24,7 +27,11 @@ export const PRIOS = [[1, 'P1', 'Highest'], [2, 'P2', 'High'], [3, 'P3', 'Medium
 export const ENERGY = [['', 'Any'], ['high', 'High focus'], ['med', 'Medium'], ['low', 'Low energy']];
 export const CALS = [
   { id: 'work', label: 'Work', own: true }, { id: 'business', label: 'Business', own: true }, { id: 'personal', label: 'Personal', own: true },
-  { id: 'fitness', label: 'Fitness', own: true }, { id: 'trading', label: 'Trading', own: true },
+  { id: 'fitness', label: 'Gym / fitness', own: true }, { id: 'trading', label: 'Trading', own: true },
+  /* Weekly Command categories (2026-12-14): the day's timeline supports every kind of block */
+  { id: 'appointments', label: 'Appointments', own: true }, { id: 'meetings', label: 'Meetings', own: true }, { id: 'focus', label: 'Focus / deep work', own: true },
+  { id: 'research', label: 'Research', own: true }, { id: 'travel', label: 'Travel', own: true }, { id: 'breaks', label: 'Breaks', own: true },
+  { id: 'sleep', label: 'Sleep / recovery', own: true },
   { id: 'economic', label: 'Economic news', own: false }, { id: 'deadlines', label: 'Deadlines', own: false },
 ];
 export const REPEATS = [['none', 'Does not repeat'], ['daily', 'Every day'], ['weekdays', 'Every weekday'], ['weekly', 'Every week'], ['biweekly', 'Every 2 weeks'], ['monthly', 'Every month'], ['yearly', 'Every year']];
@@ -37,7 +44,9 @@ export const PROMPTS = {
   morning: [['focus', 'One word or line for today'], ['top', 'What would make today a win?'], ['energy', 'Energy right now (low, ok, high) and why'], ['risk', 'What could get in the way?']],
   evening: [['wins', 'What went well today?'], ['miss', "What didn't happen, and why?"], ['lesson', 'One lesson for tomorrow'], ['first', "Tomorrow's first task"]],
   weekly: [['done', 'The work that really moved this week'], ['loops', 'Open loops to close or drop'], ['next', 'Next week: the three outcomes that matter'], ['goals', 'Goals: on track, behind, change?']],
+  daily: [['well', 'What went well today?'], ['improve', 'What could be improved?'], ['tomorrow', 'Key focus for tomorrow?']],
 };
+export const WIN_KINDS = [['milestone', 'Milestone'], ['payout', 'Payout'], ['business', 'Business'], ['money', 'Savings / money'], ['research', 'Research'], ['infra', 'Infrastructure'], ['other', 'Other']];
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = (x) => (Array.isArray(x) ? x : []);
@@ -693,7 +702,8 @@ export function prefsBlank() {
   return { wake: '07:00', sleep: '22:00', daySet: false, fixed: [], buffer: 5, peak: 'morning', defEst: 30, theme: 'auto', calView: 'day', calsOff: [], pomo: 25, brk: 5, notify: false, list: 'today', name: '' };
 }
 export function blank() {
-  return { kind: KIND, v: V, events: [], goals: [], projects: [], habits: [], habitLog: {}, focus: [], reviews: [], notes: [], filters: [], dayFocus: {}, prefs: prefsBlank(), timer: null, migrated: {}, updated: 0 };
+  return { kind: KIND, v: V, events: [], goals: [], projects: [], habits: [], habitLog: {}, focus: [], reviews: [], notes: [], filters: [], dayFocus: {}, prefs: prefsBlank(), timer: null, migrated: {}, updated: 0,
+    weeks: {}, days: {}, wins: [], waiting: [] };
 }
 export function normState(raw) {
   const o = blank(); if (!isObj(raw)) return o;
@@ -722,7 +732,150 @@ export function normState(raw) {
     task: idOk(raw.timer.task), objective: clip(raw.timer.objective, 160), notes: clipMulti(raw.timer.notes, 1000), distractions: arr(raw.timer.distractions).map((x) => clip(x, 120)).filter(Boolean).slice(0, 30), phase: raw.timer.phase === 'break' ? 'break' : 'work' } : null;
   o.migrated = isObj(raw.migrated) ? { agora: num(raw.migrated.agora) || 0, n: isObj(raw.migrated.n) ? raw.migrated.n : {} } : {};
   o.updated = num(raw.updated) || 0;
+  /* Weekly Command: per-week plans, per-day plans, wins, waiting-on (absent in older saves: they start empty, nothing else changes) */
+  if (isObj(raw.weeks)) for (const k of Object.keys(raw.weeks).filter((d) => validDay(d) && dow(d) === 1).sort().slice(-MAX.weeks)) { const w = normWeekPlan(raw.weeks[k], hids); if (w) o.weeks[k] = w; }
+  if (isObj(raw.days)) for (const k of Object.keys(raw.days).filter(validDay).sort().slice(-MAX.days)) { const d = normDayPlan(raw.days[k]); if (d) o.days[k] = d; }
+  for (const d of Object.keys(o.dayFocus)) { if (!o.days[d]) o.days[d] = blankDay(); if (!o.days[d].focus) o.days[d].focus = o.dayFocus[d]; }   // the old one-line focus, copied (dayFocus itself is kept)
+  const uW = new Set(), uX = new Set();
+  o.wins = arr(raw.wins).map((w) => normWin(w, uW)).filter(Boolean).slice(-MAX.wins);
+  o.waiting = arr(raw.waiting).map((w) => normWaiting(w, uX)).filter(Boolean).slice(-MAX.waiting);
   return o;
+}
+
+/* ------------------------------------------------------------------ WEEKLY COMMAND: weeks, days, wins, waiting-on (2026-12-14) */
+const slot3 = (a, f) => { const x = arr(a).slice(0, 3).map(f); while (x.length < 3) x.push(f(null)); return x; };
+const prioItem = (p) => (isObj(p) ? { text: clip(p.text, 140), done: p.done === true && !!clip(p.text, 140) } : typeof p === 'string' ? { text: clip(p, 140), done: false } : { text: '', done: false });
+export function blankWeek() { return { priorities: slot3([], prioItem), review: { done: '', problems: '', next: '' }, habitsShown: null, at: 0 }; }
+export function blankDay() { return { focus: '', top3: slot3([], (p) => ({ ...prioItem(p), task: '' })), at: 0 }; }
+/** one week's plan (key = its Monday); null when nothing in it is set */
+export function normWeekPlan(w, habitIds) {
+  if (!isObj(w)) return null;
+  const o = blankWeek(), r = isObj(w.review) ? w.review : {};
+  o.priorities = slot3(w.priorities, prioItem);
+  o.review = { done: clipMulti(r.done, 1500), problems: clipMulti(r.problems, 1500), next: clipMulti(r.next, 1500) };
+  o.habitsShown = Array.isArray(w.habitsShown) ? [...new Set(w.habitsShown.map(idOk).filter((id) => id && (!habitIds || habitIds.has(id))))].slice(0, 8) : null;
+  o.at = num(w.at) || 0;
+  const any = o.priorities.some((p) => p.text) || o.review.done.trim() || o.review.problems.trim() || o.review.next.trim() || o.habitsShown;
+  return any ? o : null;
+}
+export function normDayPlan(d) {
+  if (!isObj(d)) return null;
+  const o = blankDay();
+  o.focus = clip(d.focus, 140);
+  o.top3 = slot3(d.top3, (p) => ({ ...prioItem(p), task: isObj(p) ? idOk(p.task) : '' })).map((p) => (p.text ? p : { text: '', done: false, task: '' }));
+  o.at = num(d.at) || 0;
+  return o.focus || o.top3.some((p) => p.text) ? o : null;
+}
+export function normWin(w, used) {
+  if (!isObj(w) || !clip(w.text, 160) || !validDay(w.day)) return null;
+  let id = idOk(w.id); if (!id || (used && used.has(id))) id = newId('w'); if (used) used.add(id);
+  return { id, day: w.day, text: clip(w.text, 160), kind: WIN_KINDS.some((k) => k[0] === w.kind) ? w.kind : 'other', source: clip(w.source, 24) || 'manual' };
+}
+export function normWaiting(x, used) {
+  if (!isObj(x) || !clip(x.text, 160)) return null;
+  let id = idOk(x.id); if (!id || (used && used.has(id))) id = newId('x'); if (used) used.add(id);
+  return { id, text: clip(x.text, 160), who: clip(x.who, 60), since: validDay(x.since) ? x.since : '', due: validDay(x.due) ? x.due : '', done: x.done === true, doneAt: num(x.doneAt) || 0 };
+}
+/** the plan of a week (a fresh blank one when nothing is saved; call weekRef to get one you can write to) */
+export const weekPlan = (st, ws) => st.weeks[ws] || blankWeek();
+export function weekRef(st, ws) { if (!st.weeks[ws]) st.weeks[ws] = blankWeek(); return st.weeks[ws]; }
+export const dayPlan = (st, day) => st.days[day] || blankDay();
+export function dayRef(st, day) { if (!st.days[day]) st.days[day] = blankDay(); return st.days[day]; }
+/** the day's one primary outcome (the new per-day plan, else the old dayFocus line) */
+export const dayFocusOf = (st, day) => (st.days[day] && st.days[day].focus) || st.dayFocus[day] || '';
+/** sets it in both places (the reviews page and older readers use dayFocus) */
+export function setDayFocus(st, day, text) {
+  const v = clip(text, 140); dayRef(st, day).focus = v;
+  if (v) st.dayFocus[day] = v; else delete st.dayFocus[day];
+  return v;
+}
+/** the habits shown on Weekly for a week: this week's choice, else the latest earlier week's (carried forward); null = never chosen */
+export function habitsShownFor(st, ws) {
+  const live = new Set(st.habits.filter((h) => !h.archived).map((h) => h.id));
+  const ks = Object.keys(st.weeks).filter((k) => k <= ws && Array.isArray(st.weeks[k].habitsShown)).sort();
+  if (!ks.length) return null;
+  return st.weeks[ks[ks.length - 1]].habitsShown.filter((id) => live.has(id));
+}
+/** 'Dec 14 – 20, 2026' / 'Dec 28 – Jan 3, 2027' */
+export function weekLabel(ws) {
+  const we = addDays(ws, 6), [y1, m1, d1] = ws.split('-').map(Number), [y2, m2, d2] = we.split('-').map(Number);
+  if (y1 !== y2) return `${MON[m1 - 1]} ${d1}, ${y1} – ${MON[m2 - 1]} ${d2}, ${y2}`;
+  return m1 === m2 ? `${MON[m1 - 1]} ${d1} – ${d2}, ${y1}` : `${MON[m1 - 1]} ${d1} – ${MON[m2 - 1]} ${d2}, ${y2}`;
+}
+/** 'Thu, Jan 23, 2025' */
+export function dayTitle(day) { const [y, m, d] = day.split('-').map(Number); return `${WD[dow(day)]}, ${MON[m - 1]} ${d}, ${y}`; }
+/** the weekly goals of a week: level 'week', due in that week (or undated and still open / made that week) */
+export function weekGoals(goals, ws) {
+  const we = addDays(ws, 6);
+  return goals.filter((g) => !g.archived && g.level === 'week' && (g.deadline ? g.deadline >= ws && g.deadline <= we : !g.done || (g.created >= ws && g.created <= we) || !g.created));
+}
+/** a goal's parent chain, nearest first (the larger objective it serves) */
+export function goalChain(goals, g) {
+  const byId = new Map(goals.map((x) => [x.id, x])), out = [], seen = new Set([g.id]);
+  let p = g.parent && byId.get(g.parent);
+  while (p && !seen.has(p.id) && out.length < 6) { out.push(p); seen.add(p.id); p = p.parent && byId.get(p.parent); }
+  return out;
+}
+/** the next meaningful deadlines: his goals, projects, milestones, important tasks (P1 / P2 or tied to a goal or project), plus outside ones
+ *  passed in (extra: [{ title, day, kind, src }], e.g. the MFFU 7-day rule from the PC report). Overdue first, then by day. */
+export function keyDeadlines(st, tasks, today, extra, opts) {
+  const o = opts || {}, out = [], horizon = addDays(today, o.days || 60);
+  for (const g of st.goals) if (g.deadline && !g.done && !g.archived && g.deadline <= horizon) out.push({ title: g.title, day: g.deadline, kind: 'goal', id: g.id });
+  for (const p of st.projects) {
+    if (p.status === 'archived' || p.status === 'done') continue;
+    if (p.deadline && p.deadline <= horizon) out.push({ title: p.name, day: p.deadline, kind: 'project', id: p.id });
+    for (const m of p.milestones) if (m.due && !m.done && m.due <= horizon) out.push({ title: m.text, day: m.due, kind: 'milestone', id: p.id, sub: p.name });
+  }
+  for (const t of tasks) if (!t.done && t.due && t.due <= horizon && t.status !== 'someday' && (t.prio === 1 || t.prio === 2 || t.goal || t.project)) out.push({ title: t.text, day: t.due, time: t.time, kind: 'task', id: t.id });
+  for (const x of arr(extra)) if (isObj(x) && validDay(x.day) && clip(x.title, 160) && x.day <= horizon) out.push({ title: clip(x.title, 160), day: x.day, time: hmOk(x.time) ? x.time : '', kind: 'live', src: clip(x.src, 60) });
+  const oldest = addDays(today, -(o.back == null ? 14 : o.back));
+  return out.filter((x) => x.day >= oldest).map((x) => {
+    const left = daysBetween(today, x.day);
+    return { ...x, left, status: left < 0 ? 'overdue' : left === 0 ? 'today' : left <= 2 ? 'soon' : 'ok', leftText: left < 0 ? `${-left}d late` : left === 0 ? 'Today' : `${left}d` };
+  }).sort((a, b) => a.day.localeCompare(b.day) || (a.time || '99').localeCompare(b.time || '99') || a.title.localeCompare(b.title));
+}
+/** what he is waiting on: his waiting-on list, plus tasks he marked Waiting (they stay tasks) */
+export function waitingOpen(st, tasks) {
+  const a = st.waiting.filter((x) => !x.done).map((x) => ({ ...x, kind: 'waiting' }));
+  const b = tasks.filter((t) => !t.done && t.status === 'waiting').map((t) => ({ id: t.id, text: t.text, who: t.waitFor, since: '', due: t.due, done: false, kind: 'task' }));
+  return a.concat(b).sort((x, y) => (x.due || '9999').localeCompare(y.due || '9999') || (x.since || '').localeCompare(y.since || ''));
+}
+export const winsOfWeek = (st, ws) => { const we = addDays(ws, 6); return st.wins.filter((w) => w.day >= ws && w.day <= we).sort((a, b) => a.day.localeCompare(b.day)); };
+/** the day's top three: what he set (a line, or a task linked to it), then tasks he pinned to that day; never more than three */
+export function dayTop3(st, tasks, day) {
+  const byId = byIdMap(tasks), P = dayPlan(st, day), out = [], used = new Set();
+  P.top3.forEach((p, i) => {
+    if (!p.text) return; const t = p.task && byId.get(p.task);
+    if (t) used.add(t.id);
+    out.push({ slot: i, text: t ? t.text : p.text, done: t ? t.done : p.done, task: t ? t.id : '' });
+  });
+  for (const t of tasks) if (out.length < 3 && t.top === day && !used.has(t.id) && t.status !== 'someday') { out.push({ slot: -1, text: t.text, done: t.done, task: t.id }); used.add(t.id); }
+  return out.slice(0, 3);
+}
+/** the one task that would move the most today, with its reason: overdue / due / pinned / priority (score) plus the nearest goal or project
+ *  deadline it serves. A suggestion only: the page shows it and he must accept it. null when nothing qualifies. */
+export function suggestFocus(st, tasks, day, current) {
+  const byId = byIdMap(tasks), goals = new Map(st.goals.map((g) => [g.id, g])), projs = new Map(st.projects.map((p) => [p.id, p])), cur = clip(current, 140).toLowerCase();
+  let best = null;
+  for (const t of tasks) {
+    if (t.done || t.status === 'someday' || t.status === 'waiting' || blockers(t, byId).length || t.text.toLowerCase() === cur) continue;
+    const near = isToday(t, day) || isOverdue(t, day) || t.prio === 1 || (t.due && daysBetween(day, t.due) <= 3);
+    const g = t.goal && goals.get(t.goal), p = t.project && projs.get(t.project);
+    const gd = g && !g.done && g.deadline ? daysBetween(day, g.deadline) : null, pd = p && p.deadline && p.status === 'active' ? daysBetween(day, p.deadline) : null;
+    const dl = [gd, pd].filter((x) => x != null && x >= 0);
+    if (!near && !dl.length) continue;
+    let s = score(t, day); if (dl.length) s += Math.max(0, 60 - Math.min(...dl)) * 4;
+    if (!best || s > best.s || (s === best.s && t.created < best.t.created)) best = { s, t, g: gd != null && gd >= 0 ? g : null, p: pd != null && pd >= 0 ? p : null };
+  }
+  if (!best) return null;
+  const bits = [reason(best.t, day)];
+  if (best.g) bits.push(`moves your goal "${best.g.title}" (deadline ${dayWordLc(best.g.deadline, day)})`);
+  else if (best.p) bits.push(`moves the project "${best.p.name}" (due ${dayWordLc(best.p.deadline, day)})`);
+  return { text: best.t.text, task: best.t.id, why: bits.filter((b) => b && b !== 'open task').join(' · ') || 'your highest-ranked open task' };
+}
+/** the habits whose day counts today (daily ones, and weekly ones not yet at their target this week) */
+export function habitsDue(st, day) {
+  return st.habits.filter((h) => !h.archived && (h.per === 'day' || habitStats(h, st.habitLog, day).week < h.target || (st.habitLog[day] && st.habitLog[day][h.id])));
 }
 
 /* ------------------------------------------------------------------ export / import */

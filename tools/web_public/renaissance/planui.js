@@ -1,8 +1,10 @@
 /* PROJECT MOMENTUM: the shared planner UI (store on this phone, DOM helpers, the sheet, the task row, the task editor, quick add).
+ * WEEKLY COMMAND (2026-12-14): plus the Executive Monochrome builders (wcPanel, wcCheck, wcNum, wcBar, wcChip, wcEmpty, wcTabs, wcStrip ...)
+ * every Planner module uses, the monochrome icon set, and the routing state (A.route, A.day). The contract: renaissance/WC_UI.md.
  * Text only: every value from the owner or a data file goes in with textContent / value, never as HTML. */
 import * as C from './plancore.js?v=2';
 
-export const A = { tasks: [], st: C.blank(), M: null, econ: null, fin: [], savedAt: 0, saveOk: true, render: () => {}, go: () => {} };
+export const A = { tasks: [], st: C.blank(), M: null, econ: null, fin: [], paid: null, savedAt: 0, saveOk: true, render: () => {}, go: () => {}, route: 'weekly', sub: '', day: '', openGoal: null, openProject: null };
 
 /* ------------------------------------------------------------------ clock */
 export function now() { const d = new Date(); return { ms: d.getTime(), ...C.nowOf(d) }; }
@@ -65,6 +67,30 @@ const ICONS = {
   repeat: 'M17 2.5l3 3-3 3M4 11v-1a4.5 4.5 0 0 1 4.5-4.5H20M7 21.5l-3-3 3-3M20 13v1a4.5 4.5 0 0 1-4.5 4.5H4', link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   coin: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM14.8 9.3c-.5-.9-1.5-1.4-2.8-1.4-1.6 0-2.7.8-2.7 2s1 1.7 2.7 2.1 2.9.9 2.9 2.2-1.2 2.1-2.9 2.1c-1.4 0-2.5-.6-3-1.6M12 6.4v1.5M12 16.2v1.5',
   phone: 'M8 3.5h8a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 19V5A1.5 1.5 0 0 1 8 3.5zM11 17.5h2', sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4',
+  /* WEEKLY COMMAND: one consistent monochrome line set (24 grid, 1.8 stroke, currentColor) */
+  calendar: 'M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5zM4 10h16M8 3v4M16 3v4', calgrid: 'M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5zM4 10h16M8 3v4M16 3v4M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17h.01M12 17h.01M16 17h.01', calplus: 'M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5zM4 10h16M8 3v4M16 3v4M12 12.5v5M9.5 15h5', calcheck: 'M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5zM4 10h16M8 3v4M16 3v4M9 14.8l2 2 4-4',
+  search: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.4 15.4 20 20', target: 'M20 12a8 8 0 1 1-8-8M16 12a4 4 0 1 1-4-4M12 12l7-7M16 5h3v3',
+  bullseye: 'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12.01v-.02', bolt: 'M13 3 5 13.5h6L10 21l8-10.5h-6z',
+  checklist: 'M9 4.5h6v3H9zM9 6H6.5A1.5 1.5 0 0 0 5 7.5v11A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-11A1.5 1.5 0 0 0 17.5 6H15M9 13.5l2 2 4-4',
+  checkbox: 'M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM8.5 12.5l2.5 2.5 5-5.5',
+  layers: 'M12 4l8.5 4.5L12 13 3.5 8.5zM3.5 12.5 12 17l8.5-4.5M3.5 16.5 12 21l8.5-4.5', trophy: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9.5 17h5v3h-5z',
+  flag: 'M5.5 21V4M5.5 4.5h11l-2 4 2 4h-11', hourglass: 'M7 3.5h10M7 20.5h10M8 3.5c0 4 4 5.5 4 8.5s-4 4.5-4 8.5M16 3.5c0 4-4 5.5-4 8.5s4 4.5 4 8.5',
+  doc: 'M6.5 4h11A1.5 1.5 0 0 1 19 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-13A1.5 1.5 0 0 1 6.5 4zM8.5 8.5h7M8.5 12h7M8.5 15.5h4',
+  chart: 'M5 20v-4M10 20V11M15 20V7M20 20V4', play: 'M7 4.5v15l12-7.5z', note: 'M5 4.5h14v10l-5 5H5zM14 19.5v-5h5',
+  clock: 'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM12 7.5V12l3 2', pin: 'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+  video: 'M4 7.5A1.5 1.5 0 0 1 5.5 6h8A1.5 1.5 0 0 1 15 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 4 16.5zM15 10.5l5-3v9l-5-3',
+  people: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.4-3.6 3-5.5 6.5-5.5s6.1 1.9 6.5 5.5M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .7 3.3 2.4 3.5 5.2',
+  laptop: 'M5.5 5.5h13a1 1 0 0 1 1 1V15h-15V6.5a1 1 0 0 1 1-1zM3 18.5h18', dumbbell: 'M6.5 7.5v9M17.5 7.5v9M3.5 10v4M20.5 10v4M6.5 12h11',
+  book: 'M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5c-3.5-.5-6.5 0-8.5 1.5zM12 6.5v13',
+  bed: 'M3 7v12M3 15h18v4M21 15v-2.5a3 3 0 0 0-3-3h-7.5V15M7 13a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2z', warn: 'M12 4l9 15.5H3zM12 10v4M12 17h.01',
+  crosshair: 'M12 19.5a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4', 'chev-l': 'M14.5 6l-6 6 6 6', 'chev-r': 'M9.5 6l6 6-6 6', 'chev-d': 'M6.5 9.5l5.5 5.5 5.5-5.5',
+  circle: 'M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', checkcircle: 'M20.5 12a8.5 8.5 0 1 1-4-7.2M8.5 11.5l3 3 8.5-9',
+  coffee: 'M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v2.5M11.5 3.5v2.5', fork: 'M7 3.5v7M5 3.5v5a2 2 0 0 0 4 0v-5M7 10.5v10M16.5 20.5v-17c-2 1-3.5 3.5-3.5 7h3.5',
+  plane: 'M10.5 13.5 4 11l1.5-1.5 7 1 4-4.5c1-1 2.5-1.5 3-1s0 2-1 3l-4.5 4 1 7L13.5 21 11 14.5l-3 2.5v2.5l-1.5 1-1-3-3-1 1-1.5H6z',
+  info: 'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM12 11v5.5M12 7.8h.01', trash: 'M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13',
+  bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z', scale: 'M12 4v16M8 20h8M5 7h14M5 7l-2.5 6a2.8 2.8 0 0 0 5 0zM19 7l-2.5 6a2.8 2.8 0 0 0 5 0z',
+  trend: 'M4 18l6-6 4 4 6-8M15 8h5v5', grid: 'M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z', briefcase: 'M4 8h16v11H4zM9 8V5.5h6V8M4 13h16',
+  refresh: 'M19.5 12a7.5 7.5 0 0 1-13 5M4.5 12a7.5 7.5 0 0 1 13-5M17.5 3.5V7H14M6.5 20.5V17H10', dots: 'M6 12h.01M12 12h.01M18 12h.01',
 };
 export function icon(name) {
   const s = document.createElementNS(SVG, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor');
@@ -281,5 +307,100 @@ export function openTask(id) {
     b.appendChild(h('div', { class: 'sh-foot' },
       btn('Duplicate', () => { const c = C.normTask({ ...t, id: '', done: false, doneAt: 0, created: T.ms, history: [], block: null }); C.hist(c, 'created', 'copy', T.ms); A.tasks.push(c); commit('Duplicated'); closeSheet(); }),
       btn('Delete', () => { const undo = snap(); A.tasks = A.tasks.filter((x) => x.id !== t.id); for (const x of A.tasks) x.deps = x.deps.filter((d) => d !== t.id); closeSheet(); commit('Deleted', undo); }, 'danger')));
+  });
+}
+
+/* ------------------------------------------------------------------ WEEKLY COMMAND builders (Executive Monochrome, wc.css; contract: WC_UI.md) */
+/** an icon with the wc-ico class ('sm' | 'lg' | 'xl' sizes) */
+export function ico(name, size) { const s = icon(name); s.setAttribute('class', 'wc-ico' + (size ? ' ' + size : '')); return s; }
+/** a panel: o = { icon, title, q ('(This Week)'), go (fn | '#route'), goLabel, side (node or text), add (fn), addLabel, cls, id, label }.
+ *  Returns the <section>; append the body to it. */
+export function wcPanel(o) {
+  const p = o || {}, ph = h('div', { class: 'wc-ph' });
+  if (p.icon) ph.appendChild(ico(p.icon));
+  ph.appendChild(h('h3', {}, p.title || '', p.q ? h('span', { class: 'q', text: ' ' + p.q }) : null));
+  if (p.side != null) ph.appendChild(typeof p.side === 'string' ? h('span', { class: 'side', text: p.side }) : p.side);
+  if (p.add) ph.appendChild(h('button', { type: 'button', class: 'add', 'aria-label': p.addLabel || 'Add', title: p.addLabel || 'Add', onclick: p.add }, ico('plus')));
+  if (p.go) {
+    const lbl = p.goLabel || 'Open ' + (p.title || '');
+    ph.appendChild(typeof p.go === 'string' ? h('a', { class: 'go', href: p.go, 'aria-label': lbl, title: lbl }, ico('chev-r')) : h('button', { type: 'button', class: 'go', 'aria-label': lbl, title: lbl, onclick: p.go }, ico('chev-r')));
+  }
+  return h('section', { class: 'wc-panel' + (p.cls ? ' ' + p.cls : ''), id: p.id || null, 'aria-label': p.label || p.title || null }, ph);
+}
+/** a clear checkbox button (aria-pressed); opts: { round, blue, disabled } */
+export function wcCheck(on, label, onclick, opts) {
+  const o = opts || {};
+  return h('button', { type: 'button', class: 'wc-check' + (on ? ' on' : '') + (o.round ? ' round' : '') + (o.blue ? ' blue' : ''), 'aria-pressed': String(!!on), 'aria-label': label, title: label, disabled: !!o.disabled, onclick }, h('i', {}, icon('check')));
+}
+/** a numbered badge: 1 black (on), others light grey; with onclick it is a 44 px button (ok = done, green) */
+export function wcNum(n, on, onclick, label, ok) {
+  if (!onclick) return h('span', { class: 'wc-num' + (on ? ' on' : ''), 'aria-hidden': 'true', text: String(n) });
+  return h('button', { type: 'button', class: 'wc-num' + (on ? ' on' : '') + (ok ? ' ok' : ''), 'aria-pressed': String(!!ok), 'aria-label': label || `Priority ${n}`, title: label || `Priority ${n}`, onclick }, h('span', { text: ok ? '✓' : String(n) }));
+}
+/** a compact progress bar (tone: '' blue | 'green' | 'amber' | 'red' | 'black') */
+export function wcBar(pct, label, tone) {
+  const v = Math.max(0, Math.min(100, Math.round(pct || 0))), i = h('i');
+  i.style.width = v + '%';
+  return h('div', { class: 'wc-bar' + (tone ? ' ' + tone : ''), role: 'progressbar', 'aria-label': label || 'progress', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(v) }, i);
+}
+/** '2 of 3 completed ........ 67%' + its bar */
+export function wcProg(done, total, word, tone) {
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  return [h('div', { class: 'wc-prog' }, h('span', { text: `${done} of ${total} ${word || 'completed'}` }), h('b', { text: pct + '%' })), wcBar(pct, `${done} of ${total} ${word || 'completed'}`, tone)];
+}
+export const wcChip = (text, tone) => h('span', { class: 'wc-chip' + (tone ? ' ' + tone : ''), text });
+export const wcMeta = (...kids) => h('span', { class: 'wc-meta' }, ...kids);
+/** a black primary button (cls 'soft' | 'ghost' | 'danger' | 'sm'), optional leading icon */
+export const wcBtn = (label, onclick, cls, iconName, extra) => h('button', { type: 'button', class: 'wc-btn' + (cls ? ' ' + cls : ''), onclick, ...(extra || {}) }, iconName ? icon(iconName) : null, label);
+/** an honest empty state with its add button: text, button label, onclick (button optional) */
+export function wcEmpty(text, label, onclick, extra) {
+  return h('div', { class: 'wc-empty' }, h('p', { text }), label && onclick ? wcBtn(label, onclick, 'soft', 'plus') : null, extra || null);
+}
+/** the footer link of a panel ('All tasks (12) ›') */
+export const wcMore = (label, onclick) => h('button', { type: 'button', class: 'wc-more', onclick }, label, icon('chev-r'));
+/** sub-tabs like reference 05 (Overview Projects Goals ...): opts [[value, label]], the selected one black + a thin blue underline */
+export function wcTabs(opts, value, onpick, label) {
+  return h('div', { class: 'wc-tabs', role: 'group', 'aria-label': label || 'Sections' }, opts.map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(String(v) === String(value)), onclick: () => onpick(v) }, l)));
+}
+/** the 7-day strip: days ['YYYY-MM-DD' x7], sel (selected day), onpick(day), marks(day) -> { ev: bool, dl: '' | 'soon' | 'late' } */
+export function wcStrip(days, sel, onpick, marks, today) {
+  const T = today || now().day;
+  return h('div', { class: 'wc-strip', role: 'group', 'aria-label': 'Days of the week' }, days.map((d) => {
+    const m = (marks && marks(d)) || {}, bits = [C.dayLong(d)];
+    if (m.ev) bits.push('has appointments'); if (m.dl) bits.push(m.dl === 'late' ? 'a deadline passed' : 'a deadline');
+    return h('button', { type: 'button', class: d === T ? 'today' : '', 'aria-pressed': String(d === sel), 'aria-label': bits.join(', '), onclick: () => onpick(d) },
+      h('span', { class: 'wd', text: C.WD[C.dow(d)].toUpperCase() }), h('span', { class: 'dn', text: String(Number(d.slice(8))) }),
+      m.ev ? h('i', { class: 'ev', 'aria-hidden': 'true' }) : null, m.dl ? h('i', { class: 'dl' + (m.dl === 'late' ? ' late' : ''), 'aria-hidden': 'true' }) : null);
+  }));
+}
+/** the category of an event / item -> its icon (monochrome) and colour token */
+export const CAT_ICON = { work: 'laptop', business: 'briefcase', personal: 'leaf', fitness: 'dumbbell', trading: 'chart', appointments: 'calendar', meetings: 'people', focus: 'laptop',
+  research: 'search', travel: 'plane', breaks: 'coffee', sleep: 'bed', economic: 'warn', deadlines: 'flag', fixed: 'clock', task: 'checkbox', block: 'layers' };
+export const catColor = (x) => `var(--c-${(x && (x.color || x.cal)) || 'appointments'})`;
+/** where / what an appointment is: 'Online' (a link or a call word) with the video icon, a place with the pin, else its category */
+export function whereOf(x) {
+  const loc = String((x && x.loc) || '').trim();
+  if (loc && /^(https?:|www\.)|\b(online|zoom|meet|teams|video|call|webex|facetime|skype)\b/i.test(loc)) return { icon: 'video', text: /^(https?:|www\.)/i.test(loc) ? 'Online' : loc.slice(0, 60) };
+  if (loc) return { icon: 'pin', text: loc.slice(0, 60) };
+  const cal = C.CALS.find((c) => c.id === (x && x.cal));
+  return { icon: CAT_ICON[(x && x.kind === 'task') ? 'task' : (x && x.cal)] || 'calendar', text: x && x.kind === 'econ' ? 'High-impact news' : x && x.kind === 'k7' ? 'MFFU 7-day rule (PC report)' : x && x.kind === 'task' ? 'Task' : x && x.kind === 'block' ? 'Planned block' : cal ? cal.label : '' };
+}
+/** a text sheet: fields [{ k, label, value, rows, max, placeholder }] -> onsave(values) */
+export function textSheet(title, fields, onsave, opts) {
+  const o = opts || {};
+  sheet(title, (b) => {
+    const els = {};
+    if (o.lead) b.appendChild(h('p', { class: 'lead', text: o.lead }));
+    for (const f of fields) {
+      const el = f.rows ? h('textarea', { rows: String(f.rows), maxlength: String(f.max || 1500), value: f.value || '', placeholder: f.placeholder || '', 'aria-label': f.label })
+        : f.type === 'date' ? h('input', { type: 'date', value: f.value || '', 'aria-label': f.label })
+        : f.options ? select(f.options, f.value || '', null, { 'aria-label': f.label })
+        : h('input', { type: 'text', maxlength: String(f.max || 160), value: f.value || '', placeholder: f.placeholder || '', 'aria-label': f.label, enterkeyhint: 'done' });
+      els[f.k] = el; b.appendChild(field(f.label, el));
+    }
+    const go = () => { const v = {}; for (const f of fields) v[f.k] = els[f.k].value; if (onsave(v) !== false) closeSheet(); };
+    for (const f of fields) if (!f.rows && !f.options && f.type !== 'date') els[f.k].addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+    b.appendChild(h('div', { class: 'sh-foot' }, btn(o.saveLabel || 'Save', go, 'pri'), o.extra || null));
+    setTimeout(() => { const first = fields.length && els[fields[0].k]; if (first && !o.noFocus) try { first.focus(); } catch (e) { /* ok */ } }, 80);
   });
 }
