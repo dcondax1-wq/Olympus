@@ -73,6 +73,10 @@ Rules: MFFU ONLY ("We stick with MFFU"). Limits: max 5 sim-funded, Builder 1x50K
 4. PC: free ~15 GB disk, then pull NQ 1-minute history 2021-25 in NinjaTrader (research/aegis/litbase/DATA_REQUEST.md): the one test that says if LIT's 2026 edge is real.
 5. Yes/no: (a) ARGUS may reopen a closed NinjaTrader by itself (flat only) (b) eval sizing uses fresh NinjaTrader cash when it is higher (can only shrink a trade; 0 change today) (c) $300.40 expenses (d) NQ prices on the public site delayed >=10 min (A) or private link only (B).
 
+## Money plan + previews (12-13 night)
+- research/money/PLAN_6K.md (also sent to the owner as a private page): \$6,000 kept/month (~\$8,000 before tax) is reachable ~June 2027 ONLY in the good market + agency sales; today's 5 accounts top out ~\$3,500/mo. Gate Jan 15-20 = 4 checks (A LIT 1m 2021-25, B LIT next 10 trades > -\$1,256, C ATLAS cost < +5.7 ticks at 20 signals, D ATLAS first payout). No eval buys before then. Claude's week: re-run the scale path as ONE fleet run, write the Jan decision card, ATLAS payout steps, 20 agency concept sites.
+- research/wave1211/dash-previews: 86 designs (new: Payouts, PC health, Needs you, Menu x6 in OLYMPUS NIGHT); sent as a private page; owner replies picks like 'Payouts 3'.
+
 ## Built, waiting for the PC
 - 12-13 night rollfix (pc, 'day-rollfix'): engine/pcbars.roll_repair + LiveBot._merged: when the chart is on MNQ/MES 03-27 and its history holds ONE weekend step of ~+275.5 NQ / +65 ES (the Dec->Mar spread, window 12-09..12-19), the older bars are moved onto March before LIT reads them (fail-closed: 0 or 2+ steps = no change; the archive keeps raw bars). Fixes 'Friday's high taken, shorts only' (Dec Friday high 26,527.75 vs March ~26,803) and PDH/PWH ~275 low. tests/test_rollfix 19/19 + dec_roll/roll/roll_guard/lit_live green. Remote update sent by Claude before 01:50 ET 12-14.
 - APPLIED 12-13 15:56 ET (remote update by Claude): PC on pc d1bf36f = the 12-11 landing (botland, powerwhy, charger report) + remote 'remove'. ARGUS HEALTHY, auto-resume brought all accounts back armed after BOTH restarts (15:56 update, 16:26 restart).
