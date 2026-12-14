@@ -127,13 +127,15 @@ def pushes_today(log_path, today):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--owner-asked", action="store_true",
+                    help="the owner asked for this publish now (12-14): allowed past the daily pace, still logged")
     a = ap.parse_args(argv)
     if not os.path.isdir(os.path.join(REPO, ".git")):
         print(f"[FIX] no clone at {REPO}: add_repo dcondax1-wq/dcondax1-wq.github.io, then clone it there")
         return 1
     today = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
     log_path = os.path.join(WORK, "pushes.log")
-    if not a.dry_run and pushes_today(log_path, today) >= MAX_PER_DAY:
+    if not a.dry_run and not a.owner_asked and pushes_today(log_path, today) >= MAX_PER_DAY:
         print(f"[SKIP] already {MAX_PER_DAY} publishes today (paced so GitHub never sees a bot)")
         return 0
     out = os.path.join(WORK, "out")
