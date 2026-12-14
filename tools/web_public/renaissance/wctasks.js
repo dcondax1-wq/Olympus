@@ -53,11 +53,13 @@ export function wico(name, cls) {
 /* ------------------------------------------------------------------ the kit */
 /** go to a route of the shell: '#tasks', '#more/habits' (A.go keeps the hash and the nav in step) */
 export const go = (hash) => A.go(String(hash).replace(/^#/, ''));
+/** a 44 px tap even before wcdepts.css loads (the head row is the first thing on Goals) */
+export const TAP = 'min-width:44px;min-height:44px';
 /** the page title row of ref 05: back chevron, the title in the middle, an action button ('+ New') on the right */
 export function head(title, o) {
   const x = o || {};
-  const back = x.back ? h('button', { type: 'button', class: 'wd-back', 'aria-label': x.backLabel || 'Back', onclick: () => (typeof x.back === 'function' ? x.back() : go(x.back)) }, wico('chev-l')) : h('span', { class: 'wd-back-sp', 'aria-hidden': 'true' });
-  const act = x.action ? h('button', { type: 'button', class: 'wd-new', onclick: x.action[1], 'aria-label': x.action[2] || null }, wico('plus'), x.action[0]) : h('span', { class: 'wd-back-sp', 'aria-hidden': 'true' });
+  const back = x.back ? h('button', { type: 'button', class: 'wd-back', style: TAP, 'aria-label': x.backLabel || 'Back', onclick: () => (typeof x.back === 'function' ? x.back() : go(x.back)) }, wico('chev-l')) : h('span', { class: 'wd-back-sp', 'aria-hidden': 'true' });
+  const act = x.action ? h('button', { type: 'button', class: 'wd-new', style: TAP, onclick: x.action[1], 'aria-label': x.action[2] || null }, h('span', {}, wico('plus'), x.action[0])) : h('span', { class: 'wd-back-sp', 'aria-hidden': 'true' });
   return h('div', { class: 'wd-head' }, back, h('h2', { class: 'wd-title', text: title }), act);
 }
 /** a panel (planui wcPanel): o = { title, icon, sub ('(This Week)'), note (side text), right (node), more (fn: the chevron), cls, id } + body nodes */
@@ -84,7 +86,7 @@ export function empty(icon, text, add, sub) {
 /** tabs like planui wcTabs (ref 05: the selected one black with a blue underline), with an optional small count */
 export function tabs(opts, value, onpick, label) {
   return h('div', { class: 'wc-tabs wd-tabs', role: 'group', 'aria-label': label || null }, opts.map(([v, l, n]) =>
-    h('button', { type: 'button', 'aria-pressed': String(v === value), 'data-v': v, onclick: () => onpick(v) }, l, n ? h('span', { class: 'wd-n', text: String(n) }) : null)));
+    h('button', { type: 'button', 'aria-pressed': String(v === value), 'data-v': v, onclick: () => onpick(v) }, h('span', { class: 'wd-tl' }, l, n ? h('span', { class: 'wd-n', text: String(n) }) : null))));
 }
 export const money0 = (v) => (v == null ? '—' : (v < 0 ? '−' : '') + '$' + Math.round(Math.abs(v)).toLocaleString('en-US'));
 export const money2 = (v) => (v == null ? '—' : (v < 0 ? '−' : '') + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: Math.round(v) === v ? 0 : 2, maximumFractionDigits: 2 }));

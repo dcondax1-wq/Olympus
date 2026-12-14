@@ -7,7 +7,7 @@ import * as C from './plancore.js?v=2';
 import * as W from './wccore.js?v=1';
 import { A, h, now, sheet, closeSheet, closeAll, commit, save, snap, toast, quickAdd, openTask, toggleDone, field } from './planui.js?v=2';
 import { openGoal, openProject, gctx, renderGoals as goalTree, renderProjects as projectList } from './plangoal.js?v=2';
-import { wico, head, panel, check, wbar, chip, meta, wbtn, empty, tabs, page, exec, execCommit, go } from './wctasks.js?v=1';
+import { wico, head, panel, check, wbar, chip, meta, wbtn, empty, tabs, page, exec, execCommit, go, TAP } from './wctasks.js?v=1';
 
 const LV = (id) => (C.LEVELS.find((l) => l[0] === id) || [, ''])[1];
 const TABS = [['overview', 'Overview'], ['projects', 'Projects'], ['goals', 'Goals'], ['roadmap', 'Roadmap'], ['archive', 'Archive']];
@@ -118,10 +118,10 @@ function mainCard(v, today) {
 function milestonesPanel(v, today) {
   const ms = v.item.milestones.slice().map((m, i) => ({ m, i })).sort((a, b) => (a.m.due || '9999').localeCompare(b.m.due || '9999') || a.i - b.i).map((x) => x.m);
   const done = ms.filter((m) => m.done).length;
-  const p = panel({ title: 'Milestones', icon: 'layers', sub: ms.length ? `${done} of ${ms.length}` : '', more: v.open, moreLabel: 'Open ' + (v.item.name || v.item.title) });
+  const p = panel({ title: 'Milestones', icon: 'layers', note: ms.length ? `${done} of ${ms.length}` : '', more: v.open, moreLabel: 'Open ' + (v.item.name || v.item.title) });
   if (!ms.length) { p.appendChild(empty(null, 'No milestones yet.', ['Add milestone', () => addMilestone(v)])); return p; }
   p.appendChild(h('ol', { class: 'wd-ms' }, ms.map((m) => h('li', { class: m.done ? 'done' : '' },
-    h('button', { type: 'button', class: 'wd-dot', role: 'checkbox', 'aria-checked': String(m.done), 'aria-label': (m.done ? 'Not done: ' : 'Done: ') + m.text, onclick: () => { m.done = !m.done; commit(m.done ? 'Milestone done' : 'Milestone reopened'); } }, h('i', {}, wico('check'))),
+    h('button', { type: 'button', class: 'wd-dot', style: TAP, role: 'checkbox', 'aria-checked': String(m.done), 'aria-label': (m.done ? 'Not done: ' : 'Done: ') + m.text, onclick: () => { m.done = !m.done; commit(m.done ? 'Milestone done' : 'Milestone reopened'); } }, h('i', {}, wico('check'))),
     h('div', { class: 'wd-mst' }, h('span', { class: 't', text: m.text }), m.due ? meta(W.md(m.due, today), m.due < today && !m.done ? 'late' : '') : null)))));
   p.appendChild(h('button', { type: 'button', class: 'wc-more', onclick: () => addMilestone(v) }, wico('plus'), 'Add milestone'));
   return p;
@@ -130,7 +130,7 @@ function actionsPanel(v, today) {
   const open = v.tasks.filter((t) => !t.done).sort((a, b) => C.score(b, today) - C.score(a, today) || C.sortTasks(a, b));
   const doneRecent = v.tasks.filter((t) => t.done && t.doneAt && Date.now() - t.doneAt < 3 * 864e5).sort((a, b) => b.doneAt - a.doneAt);
   const shown = [...doneRecent.slice(0, 1), ...open].slice(0, 3);
-  const p = panel({ title: 'Next Actions', icon: 'clip', sub: open.length ? `${open.length} item${open.length === 1 ? '' : 's'}` : '', moreLabel: 'All tasks', more: () => { A.st.prefs.list = 'today'; save(); go('tasks'); } });
+  const p = panel({ title: 'Next Actions', icon: 'clip', cls: 'wd-actp', note: open.length ? `${open.length} item${open.length === 1 ? '' : 's'}` : '', moreLabel: 'All tasks', more: () => { A.st.prefs.list = 'today'; save(); go('tasks'); } });
   if (!shown.length) {
     const g = v.kind === 'goal' ? v.item : v.goal;
     if (g && g.next) {
@@ -157,7 +157,7 @@ function deadlinesPanel(v, today) {
 }
 function roadmapPanel(v, today) {
   const R = W.roadmap(v.item.milestones, v.item.created);
-  const p = panel({ title: 'Roadmap / Dependencies', icon: 'nodes', moreLabel: 'The whole roadmap', more: () => { tab = 'roadmap'; A.render(); } });
+  const p = panel({ title: 'Roadmap', sub: '/ Dependencies', icon: 'nodes', cls: 'wd-roadp', moreLabel: 'The whole roadmap', more: () => { tab = 'roadmap'; A.render(); } });
   if (!R.length) { p.appendChild(empty(null, 'Milestones in date order become numbered steps here, each one depending on the step before.', ['Add milestone', () => addMilestone(v)])); return p; }
   p.appendChild(h('ol', { class: 'wd-road' }, R.map((s) => h('li', { class: 'st-' + s.state },
     h('span', { class: 'wc-num' + (s.done ? ' on' : ''), text: String(s.n) }),
@@ -178,8 +178,10 @@ function alignPanel(v, today) {
   return panel({ title: 'Weekly Alignment', icon: 'target' },
     sec('cross', "Today's Focus", focus ? line(focus) : line('Not set: pick one on Daily', true), focus ? null : wbtn('Daily', () => go('daily'), 'ghost sm')),
     sec('warn', 'Blockers', blk.length ? h('div', {}, blk.slice(0, 3).map((x) => line(x))) : line('Nothing blocked', true)),
-    sec('cal', 'Review Date', line(v.review ? W.wmd(v.review) + ', ' + v.review.slice(0, 4) + (v.review < today ? ' · due' : '') : `Weekly review: ${W.wmd(nextSun)}`, !v.review),
-      v.goal ? wbtn(v.review ? 'Change' : 'Set', () => setReview(v), 'ghost sm') : null));
+    sec('cal', 'Review Date', v.goal
+      ? h('button', { type: 'button', class: 'wd-alt wd-altb' + (v.review ? '' : ' m'), onclick: () => setReview(v), 'aria-label': (v.review ? 'Change the review date: ' : 'Set a review date') + (v.review ? W.wmd(v.review) : '') },
+        v.review ? W.wmd(v.review) + ', ' + v.review.slice(0, 4) + (v.review < today ? ' · due' : '') : 'Set a date', wico('pen', 'sm'))
+      : line(`Weekly review: ${W.wmd(nextSun)}`, true)));
 }
 function overview(box, T) {
   const m = W.pickMain(A.st, exec());
