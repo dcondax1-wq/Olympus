@@ -1,4 +1,4 @@
-# Truth check (2026-12-14 20:31 UTC)
+# Truth check (2026-12-14 23:31 UTC)
 
 Read only (tools/truth_check.py). TRUTH = the PC's own 15-minute report; every other number is checked against it.
 
@@ -13,14 +13,13 @@ Read only (tools/truth_check.py). TRUTH = the PC's own 15-minute report; every o
 | Rapid EOD 25K #2 | $24,892 | - | - | - | - | 2026-12-09 -$120.39 | 1 min |
 | Rapid EOD 50K #3 | $50,000 | - | - | - | - | - | 1 min |
 
-## Problems (4)
+## Problems (3)
 
 | level | where | what | shown | should be |
 |---|---|---|---|---|
-| warn | edge.json | 6.8 days old (allowed 30.0 h) |  |  |
-| warn | trading/trades.json | 9.9 days old (allowed 3.0 days) |  |  |
-| warn | business/payday.json | 6.9 days old (allowed 3.0 days) |  |  |
-| warn | edge.json eh.a | ATLAS's edge light uses data to 2026-12-03 (10.9 days old): LEAD_WIRES nqdash3 F |  |  |
+| warn | trading/trades.json | 10.0 days old (allowed 3.0 days) |  |  |
+| warn | business/payday.json | 7.0 days old (allowed 3.0 days) |  |  |
+| warn | edge.json eh.a | ATLAS's edge light uses data to 2026-12-03 (11.0 days old): LEAD_WIRES nqdash3 F |  |  |
 
 ## Notes (10)
 
@@ -33,4 +32,4 @@ Read only (tools/truth_check.py). TRUTH = the PC's own 15-minute report; every o
 - trading/trades.json: Rapid EOD 25K: the 2026-12-09 trade (-$120.39) is not in the file yet (newest 2026-12-02); pages must add the PC post's trades (Trading does: feedRows)
 - trading/trades.json: Rapid EOD 25K #2: the 2026-12-09 trade (-$120.39) is not in the file yet (newest none); pages must add the PC post's trades (Trading does: feedRows)
 - kalshi/k8.json: no build time in the file
-- nq/brief.json data.stale: NQ bars end 2026-12-03 16:55 ET: today's session is not in the cloud data yet (the PC pushes its bars after 17:05 ET)
+- nq/brief.json data.stale: NQ bars end 2026-12-11 16:55 ET: today's session is not in the cloud data yet (the PC pushes its bars after 17:05 ET)

@@ -2,7 +2,7 @@
  "v": 1,
  "kind": "le-edge",
  "src": "tools/edge_health.py",
- "built": "2026-12-14T21:51:51+00:00",
+ "built": "2026-12-14T23:32:21+00:00",
  "eh": {
   "d": "2026-12-11",
   "z": [
@@ -12,11 +12,11 @@
   ],
   "a": [
    "G",
-   2.9,
+   2.7,
    2.8,
-   "2026-12-03"
+   "2026-12-11"
   ],
-  "t": 1797285111
+  "t": 1797291141
  },
  "bots": {
   "lit": {
@@ -35,13 +35,13 @@
   "atlas": {
    "name": "ATLAS",
    "sessions": 40,
-   "to": "2026-12-03",
-   "n": 24,
-   "tpw": 3.0,
-   "win": 45.8,
-   "pf": 2.97,
-   "pf_r": 2.93,
-   "usd_month": 2701,
+   "to": "2026-12-11",
+   "n": 26,
+   "tpw": 3.25,
+   "win": 42.3,
+   "pf": 2.77,
+   "pf_r": 2.69,
+   "usd_month": 2723,
    "light": "GREEN",
    "basis": "the stored ATLAS run at eval size (not re-run on the newest bars)"
   }
