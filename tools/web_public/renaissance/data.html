@@ -10,52 +10,102 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olympus">
 <script src="fullscreen.js?v=4" defer></script>
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#050608">
 <meta name="color-scheme" content="dark">
-<title>Data · Olympus</title>
+<title>Data Port · Olympus</title>
 <link rel="preload" href="databrain.json" as="fetch" crossorigin>
-<link rel="preload" href="kgraph.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="obsidian.css">
+<link rel="preload" href="kgraph.json" as="fetch" crossorigin fetchpriority="low">
+<link rel="modulepreload" href="dp/dpshell.js?v=1">
+<link rel="modulepreload" href="dp/envs.js?v=1">
+<link rel="modulepreload" href="dp/sourcecore.js?v=1">
+<link rel="stylesheet" href="dp/dp.css?v=1">
 <link rel="stylesheet" href="data.css?v=1">
 </head>
-<!-- DATA (day-kgraph 2026-12-14): everything Olympus knows, "like a brain". The Knowledge Graph of the ZEUS Brain vault is the hero
-     (a live compact copy of graph.html: tap = the full graph); below it a card per data source the site publishes, each with its real
-     counts, its as-of date and a link to its own page. Counts come from databrain.json (tools/data_brain_build.py), never typed in. -->
-<body class="t-obsidian dt" data-page="data">
-<main class="page dt-page">
-  <header class="hq-top">
-    <a class="brand" href="home.html" aria-label="Back to Olympus HQ">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#f1c14b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-      <span class="wordmark silver">OLYMPUS</span>
-    </a>
-    <a class="dt-ask" href="more.html" aria-label="Ask JARVIS about the data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Ask</span></a>
+<!-- DATA PORT home (day-dp-a 2026-12-14, owner's reference 07 + ideas from 04, docs/DATAPORT.md). The Data tab: heading, search and
+     Ask ORACLE, the knowledge base's real counts, source health and the vault's as-of, a still drawing of the Knowledge Universe from
+     kgraph.json (tap = the full graph), the four workspace groups (dp/envs.js), the latest discoveries (dp/data/journal.json), and
+     below the fold every source with its state, the recent updates, what the vault holds and the motion setting.
+     Every number comes from a published file (databrain.json from tools/data_brain_build.py, kgraph.json); missing is said, never 0. -->
+<body class="dt dh" data-page="data">
+<main class="dp-page dh-page" id="dhMain">
+  <header class="dh-top">
+    <a class="dh-ic-btn" href="home.html" aria-label="Back to Olympus HQ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <span class="dh-brand" aria-label="Olympus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 21 20H3zM12 9.5 16.6 18H7.4z"/></svg><span>OLYMPUS</span></span>
+    <a class="dh-ic-btn" href="more.html" aria-label="Ask JARVIS about the data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17M12 8.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4"/></svg></a>
   </header>
 
-  <section class="dt-head">
-    <h1 class="t-display">Data</h1>
-    <p class="t-body muted" id="dtLead">Everything Olympus knows, in one place.</p>
+  <section class="dh-title">
+    <h1>DATA PORT</h1>
+    <p class="dh-tag"><span>Intelligence</span><span>Research</span><span>Knowledge</span><span>Learning</span></p>
   </section>
 
-  <a class="dt-hero" id="dtHero" href="graph.html" aria-label="Open the Knowledge Graph full screen">
+  <form class="dh-search" action="dp/oracle.html" method="get" role="search">
+    <label class="dh-q"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M16 16l4.5 4.5"/></svg>
+      <input type="search" name="q" placeholder="Search knowledge" aria-label="Search knowledge" enterkeyhint="search" autocomplete="off" spellcheck="false"></label>
+    <a class="dh-oracle" href="dp/oracle.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 4c2.5 2.5 2.5 13.5 0 16M12 4c-2.5 2.5-2.5 13.5 0 16M4.5 9.5h15M4.5 14.5h15"/></svg><span>Ask ORACLE</span></a>
+  </form>
+
+  <ul class="dh-strip" id="dhStrip" aria-label="What the knowledge base holds">
+    <li><b>…</b><span>Notes</span></li><li><b>…</b><span>Links</span></li><li><b>…</b><span>Trades</span></li>
+    <li><b>…</b><span>Research</span></li><li><b>…</b><span>Decisions</span></li><li><b>…</b><span>Strategies</span></li>
+  </ul>
+
+  <div class="dh-pair">
+    <a class="dh-mini" id="dhHealth" href="dp/sources.html" data-lvl="wait">
+      <i class="dh-led" aria-hidden="true"></i>
+      <span class="dh-mini-t"><b>Source Health</b><small id="dhHealthT">Reading the sources…</small></span>
+      <svg class="dh-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </a>
+    <a class="dh-mini" id="dhKb" href="graph.html">
+      <svg class="dh-mini-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 20.5 8 12 12.5 3.5 8zM3.5 12 12 16.5 20.5 12M3.5 16 12 20.5 20.5 16"/></svg>
+      <span class="dh-mini-t"><b>Knowledge Base</b><small id="dhKbT">Reading the vault…</small></span>
+      <svg class="dh-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+
+  <a class="dt-hero dh-uni" id="dtHero" href="graph.html" aria-label="Open the Knowledge Universe full screen">
     <canvas id="dtGraph" aria-hidden="true"></canvas>
-    <span class="dt-hero-top"><span class="dt-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 21 20H3z"/></svg>Knowledge Graph</span>
-      <span class="dt-open">Open<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span></span>
-    <span class="dt-hero-txt">
-      <strong id="dtHeroBig">The ZEUS Brain</strong>
-      <span id="dtHeroSub">Every note of the vault and its links</span>
+    <span class="dh-uni-top" aria-hidden="true">
+      <svg class="dh-uni-ic" viewBox="0 0 24 24"><path d="M6 6.5m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M18 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M6 17.5m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7.8 7.4 16.2 11M7.8 16.6 16.2 13"/></svg>
+      <span>Knowledge Universe</span>
+      <svg class="dh-exp" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
     </span>
+    <span class="dh-uni-foot"><strong id="dtHeroBig">The ZEUS Brain</strong><span id="dtHeroSub">Every note of the vault and its links</span></span>
   </a>
-  <ul class="dt-groups" id="dtGroups" aria-label="What the graph holds"></ul>
 
-  <section class="dt-sources" aria-labelledby="dtSrcH">
-    <div class="dt-sec-head">
-      <h2 class="t-h2" id="dtSrcH">Sources</h2>
-      <span class="t-cap muted" id="dtSrcN"></span>
-    </div>
-    <div class="dt-grid" id="dtCards" aria-live="polite"><p class="dt-wait muted">Reading the site's data…</p></div>
-  </section>
-  <p class="dt-foot t-cap muted" id="dtFoot">Counts and dates come from the site's own published files. Nothing here is typed in.</p>
+  <div class="dh-groups" id="dhGroups" aria-label="Data Port workspaces"></div>
+
+  <a class="dh-disc" id="dhDisc" href="dp/journal.html">
+    <svg class="dh-disc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0zM12 5.5V19"/></svg>
+    <span class="dh-mini-t"><b>Latest Discoveries</b><small id="dhDiscT">Reading the Learning Journal…</small></span>
+    <svg class="dh-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+  </a>
+
+  <!-- below the fold -->
+  <div class="dh-below">
+    <section class="dh-sec dh-sec-src" aria-labelledby="dhSrcH">
+      <div class="dh-sec-head"><h2 id="dhSrcH">Source health</h2><a class="dh-all" href="dp/sources.html">All details<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></div>
+      <div class="dh-src" id="dtCards" aria-live="polite"><p class="dh-wait">Reading the site's data…</p></div>
+      <p class="dh-note" id="dhSrcNote"></p>
+    </section>
+
+    <section class="dh-sec dh-sec-new" aria-labelledby="dhNewH">
+      <div class="dh-sec-head"><h2 id="dhNewH">Recent updates</h2><span class="dh-cap" id="dhNewCap"></span></div>
+      <ol class="dh-new" id="dhNew"></ol>
+    </section>
+
+    <section class="dh-sec dh-sec-vault" aria-labelledby="dhVaultH">
+      <div class="dh-sec-head"><h2 id="dhVaultH">What the vault holds</h2><span class="dh-cap" id="dhVaultCap"></span></div>
+      <ul class="dt-groups" id="dtGroups" aria-label="Note kinds in the ZEUS Brain vault"></ul>
+    </section>
+
+    <section class="dh-sec dh-sec-set" aria-labelledby="dhSetH">
+      <div class="dh-sec-head"><h2 id="dhSetH">Motion</h2></div>
+      <div class="dh-set" id="dhMotion"><p class="dh-cap">Full: graphs move only for real events. Reduced: shorter fades. Static: nothing moves.</p></div>
+    </section>
+  </div>
+
+  <p class="dh-foot" id="dtFoot">Counts and dates come from the site's own published files. Nothing here is typed in.</p>
 </main>
 
 <nav class="tabbar" aria-label="Departments">

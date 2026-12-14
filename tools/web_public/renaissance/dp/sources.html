@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050608"><meta name="color-scheme" content="dark"><meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Olympus">
+<link rel="manifest" href="../manifest.webmanifest?v=1">
+<title>Source Health · Data Port</title>
+<link rel="preload" href="../databrain.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="dpshell.js?v=1"><link rel="modulepreload" href="envs.js?v=1"><link rel="modulepreload" href="sourcecore.js?v=1">
+<link rel="stylesheet" href="dp.css?v=1"><link rel="stylesheet" href="sources.css?v=1"></head>
+<!-- SOURCE HEALTH (day-dp-a 2026-12-14, docs/DATAPORT.md): every data source the site publishes, with its real counts, the newest data
+     in it (observed), when it was built (processed), when it reached the site (synced, where a file records it), its schedule from the
+     site's own freshness limits (tools/freshness.py) and its state now. Reads dp/data/sources.json (dp-ingest's pipeline) when it is
+     published, else ../databrain.json (tools/data_brain_build.py). Missing is said, never 0. -->
+<body><main class="dp-page src-page"></main><script type="module" src="sources.js?v=1"></script></body></html>
