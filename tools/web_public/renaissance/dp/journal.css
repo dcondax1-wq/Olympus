@@ -1,0 +1,48 @@
+/* Learning Journal (dp-ingest 2026-12-14): the shared Data Port look (dp.css) + the journal's parts. Calm, dense, readable:
+   near-black, thin separators, ice-blue data marks; colours only mark the kind of event. */
+.jr-lead { margin: 6px 0 10px; font-size: 14px; line-height: 1.45; color: var(--dp-text); }
+.jr-lead b { color: var(--dp-node); font-weight: 650; }
+.jr-kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+@media (min-width: 560px) { .jr-kinds { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .jr-kinds { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.jr-kind { min-height: var(--dp-hit); display: flex; align-items: center; gap: 8px; padding: 6px 10px; text-align: left; border: 1px solid var(--dp-line);
+  border-radius: var(--dp-r-sm); background: var(--dp-panel2); }
+.jr-kind .jr-kn { min-width: 2.6em; font-size: 14px; font-weight: 650; color: var(--dp-node); }
+.jr-kind .jr-kl { min-width: 0; font-size: 12px; line-height: 1.2; color: var(--dp-text2); }
+.jr-kind[aria-pressed="true"] { border-color: var(--dp-ice); background: rgba(141, 215, 234, .08); }
+.jr-kind[aria-pressed="true"] .jr-kl { color: var(--dp-text); }
+.jr-kind:disabled { opacity: .45; cursor: default; }
+.jr-note { margin: 10px 0 0; font-size: var(--dp-fs-xs); color: var(--dp-text3); line-height: 1.4; }
+
+.jr-stripbox { margin-top: var(--dp-gap); }
+.jr-strip { display: block; width: 100%; min-height: 64px; padding: 0; border-radius: var(--dp-r-sm); }
+.jr-strip canvas { display: block; }
+.jr-strip-l { margin: 6px 0 0; font-size: var(--dp-fs-xs); color: var(--dp-text3); line-height: 1.4; }
+
+.jr-days { margin-top: var(--dp-gap); }
+.jr-day { scroll-margin-top: 10px; transition: border-color var(--dp-dur) var(--dp-ease); }
+.jr-day.jr-hit { border-color: var(--dp-ice); }
+.jr-dh h2 { margin: 0; font-size: var(--dp-fs-h); font-weight: 600; }
+.jr-dh p { margin: 2px 0 0; font-size: 12px; color: var(--dp-text2); line-height: 1.35; }
+.jr-srcs, .jr-old, .jr-cls, .jr-moreline { margin: 4px 0 0; font-size: var(--dp-fs-xs); color: var(--dp-text3); line-height: 1.4; overflow-wrap: anywhere; }
+.jr-old code, .jr-moreline code, .jr-m code { font: 10.5px var(--dp-mono); color: var(--dp-text3); overflow-wrap: anywhere; }
+.jr-sec { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--dp-line); }
+.jr-sec h3 { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--dp-text2); font-weight: 600; }
+.jr-sec h3 .dp-num { color: var(--dp-text); letter-spacing: 0; }
+.jr-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dp-ice); flex: none; opacity: .8; }
+.k-link .jr-dot { background: transparent; border: 1px solid var(--dp-ice); }
+.k-rejected .jr-dot, .k-contradiction .jr-dot { background: var(--dp-bad); }
+.k-correction .jr-dot, .k-question .jr-dot, .k-proposal .jr-dot { background: var(--dp-warn); }
+.k-discovery .jr-dot, .k-tested .jr-dot { background: var(--dp-ok); }
+.jr-items { list-style: none; margin: 6px 0 0; padding: 0; }
+.jr-items li { padding: 6px 0; border-top: 1px solid rgba(32, 39, 48, .6); }
+.jr-items li:first-child { border-top: 0; }
+.jr-t { display: block; font-size: 13px; line-height: 1.35; color: var(--dp-text); overflow-wrap: anywhere; }
+.jr-arrow { color: var(--dp-ice); }
+.jr-o { display: inline-block; margin-top: 3px; padding: 0 6px; border: 1px solid var(--dp-line2); border-radius: 6px; font-size: 11px; color: var(--dp-text2); }
+.k-rejected .jr-o, .k-contradiction .jr-o { color: #e9a196; border-color: rgba(224, 122, 111, .35); }
+.k-discovery .jr-o, .k-tested .jr-o { color: #8fdcb4; border-color: rgba(111, 211, 160, .3); }
+.k-correction .jr-o, .k-question .jr-o, .k-proposal .jr-o { color: #e6c27c; border-color: rgba(224, 180, 90, .3); }
+.jr-m { display: block; margin-top: 2px; font-size: 11px; color: var(--dp-text2); overflow-wrap: anywhere; }
+.jr-more { width: 100%; margin-top: var(--dp-gap); font-size: var(--dp-fs-sm); }
+.jr-more[hidden] { display: none; }
