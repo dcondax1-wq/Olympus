@@ -21,6 +21,14 @@
 <link rel="stylesheet" href="ob2.css">
 <link rel="stylesheet" href="pulse.css?v=1">
 <link rel="stylesheet" href="home8.css?v=1">
+<style>/* THE OPENING FILM (owner's "Olympus Forge", 2026-12-14): full screen over Home, then fades to Home. */
+#forge{position:fixed;inset:0;z-index:2147483000;background:#000;opacity:1;transition:opacity .45s ease;cursor:pointer}
+#forge[hidden]{display:none}
+#forge video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#forge.out{opacity:0;pointer-events:none}
+#forge .fg-skip{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);text-align:center;font:500 10px/1 system-ui,-apple-system,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.34)}
+html.forge-on,html.forge-on body{overflow:hidden}
+</style>
 </head>
 <!-- Home "8 · Today's timeline" (day-home8 2026-12-10, the owner's pick; gray theme with a mountain, this page only).
      First screen (home8.js): the mountain banner + accounts armed, today's $ so far, the ET day as a timeline with NOW placed by the clock,
@@ -29,6 +37,36 @@
      Every number comes from a published file (ren-live.js, fincore.js, actcore.js) or from what the owner entered on money.html;
      a part with no data says so. Simulated (MFFU sim / eval) profit has its own box and is never in a money total. -->
 <body class="t-obsidian ob2" data-page="home8">
+<div id="forge" hidden aria-hidden="true"><video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback></video><span class="fg-skip">Tap to skip</span></div>
+<script>/* THE OPENING FILM (owner's "Olympus Forge", 2026-12-14): 7 s, once per launch (sessionStorage ren.forge), a tap skips it,
+   never with reduced motion, never inside a frame or under automation; ?intro=1 plays it again, ?intro=0 never.
+   It never holds Home back: autoplay refused (Low Power Mode), a load error or not started in 2.5 s = straight to Home; hard stop 9 s. */
+(function () {
+  var d = document, el = d.getElementById('forge'), q = location.search, S = null;
+  if (!el) return;
+  try { S = window.sessionStorage; } catch (e) {}
+  try {
+    var force = /[?&]intro=1(&|$)/.test(q);
+    if (/[?&]intro=0(&|$)/.test(q) || window.top !== window) return;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!force && (navigator.webdriver || (S && S.getItem('ren.forge')))) return;
+    if (S) S.setItem('ren.forge', '1');
+  } catch (e) { return; }
+  var v = el.querySelector('video'), done = false;
+  function end() {
+    if (done) return; done = true; el.classList.add('out');
+    setTimeout(function () { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} if (el.parentNode) el.parentNode.removeChild(el); d.documentElement.classList.remove('forge-on'); }, 460);
+  }
+  el.hidden = false; d.documentElement.classList.add('forge-on');
+  v.addEventListener('ended', end); v.addEventListener('error', end);
+  el.addEventListener('click', end); el.addEventListener('touchstart', end, { passive: true });
+  d.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') end(); });
+  v.src = 'assets/olympus-forge.mp4?v=1';
+  try { var p = v.play(); if (p && p.catch) p.catch(end); } catch (e) { end(); }
+  setTimeout(function () { if (!done && (v.paused || v.currentTime < 0.05)) end(); }, 2500);
+  setTimeout(end, 9000);
+})();
+</script>
 <main class="h8-page">
 
   <!-- FIRST SCREEN -->
