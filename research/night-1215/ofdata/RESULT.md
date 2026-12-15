@@ -68,7 +68,9 @@ because the proxy is mostly the price move itself (the 2026-11-30 verify lane fo
 | `tests.test_wsbrain` (C# compiled with mono: LE_DepthRec + LE_TickRec in one assembly, driver 26 checks incl. 5 new day-cap checks) | 79/79 |
 | `tests.test_tickrec` | 19/20: the 1 failure (ofgitpush / depthrec / xmkt import tickrec) is PRE-EXISTING, same without this branch |
 | `tests/smoke.py` | 10/11: test_atlas_deep d. (ATLAS last_bullet 0.8 sizer) fails the same without this branch |
-| pc area / test_lit_live --quick / ninjatrader --selftest | see the lead message (run at the end) |
+| `tests.test_selfheal` | 14/14 (it caught a bare os.replace in of1m.extract: now fsutil.replace) |
+| `tests.test_lit_live --quick` / `python -m engine.ninjatrader --selftest` | OK / OK |
+| `run_area.py pc` (win_scripts skipped) | every failing suite fails the same on the base commit 14da3897 (checked: ops, pc_selftest, board, deadman, update_from_zip, trade_watch_atlas, no_flash, obsidian_brain, alert_audit, tickrec) or needs packages this container lacks (fastapi, pyarrow: the "0 ok / 0 bad" ones). No new failure from this branch |
 
 ## What is left
 1. Lead: commit `data/of1m.on` to pc (turns on the 1m build + answers); add runner jobs: `python -X utf8 tools/data_pull.py --of`
