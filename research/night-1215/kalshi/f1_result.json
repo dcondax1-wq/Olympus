@@ -1,0 +1,83 @@
+{
+ "new": {
+  "span": "2026-12-05 - 2026-12-14",
+  "bets": 18,
+  "won": 11,
+  "won_pct": 61.1,
+  "net": 7.63,
+  "usd_bet": 0.424,
+  "usd_month": 19.29,
+  "max_dd": 7.83,
+  "legs": {
+   "gold_0530_down": {
+    "bets": 6,
+    "won": 4,
+    "net": 2.93
+   },
+   "gold_1700_up": {
+    "bets": 6,
+    "won": 5,
+    "net": 8.57
+   },
+   "silver_1700_up": {
+    "bets": 6,
+    "won": 2,
+    "net": -3.87
+   }
+  }
+ },
+ "forward_all": {
+  "span": "2026-11-19 - 2026-12-14",
+  "bets": 50,
+  "won": 32,
+  "won_pct": 64.0,
+  "net": 26.56,
+  "usd_bet": 0.531,
+  "usd_month": 28.77,
+  "max_dd": 7.83,
+  "legs": {
+   "gold_0530_down": {
+    "bets": 18,
+    "won": 10,
+    "net": 1.08
+   },
+   "gold_1700_up": {
+    "bets": 16,
+    "won": 13,
+    "net": 23.29
+   },
+   "silver_1700_up": {
+    "bets": 16,
+    "won": 9,
+    "net": 2.19
+   }
+  }
+ },
+ "check_half_again": {
+  "span": "2026-10-05 - 2026-12-04",
+  "bets": 131,
+  "won": 99,
+  "won_pct": 75.6,
+  "net": 132.72,
+  "usd_bet": 1.013,
+  "usd_month": 63.9,
+  "max_dd": 15.09,
+  "legs": {
+   "gold_0530_down": {
+    "bets": 45,
+    "won": 34,
+    "net": 40.85
+   },
+   "gold_1700_up": {
+    "bets": 43,
+    "won": 34,
+    "net": 55.14
+   },
+   "silver_1700_up": {
+    "bets": 43,
+    "won": 31,
+    "net": 36.73
+   }
+  }
+ }
+}
