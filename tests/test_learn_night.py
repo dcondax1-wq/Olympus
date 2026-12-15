@@ -390,7 +390,7 @@ def part_g(tmp, dd_c):
           and P[1][1] == [["tools/of_backfill.py", "--push", "--wait", "0.0"]]          # night-of-backfill
           and P[2][1] == [["tools/of_oos_night.py"]]                                    # day-hygiene
           and P[3][1] == [["tools/of_graduate.py"]]                                     # day-of-ready
-          and P[4][1] == [["tools/livegap_daily.py"]] and P[6][1] == [["tools/cost_alarm.py"]] and [c[1] for c in P[7][1]] == ["build", "explain", "page"], P)
+          and P[4][1] == [["tools/livegap_daily.py"], ["tools/missed_ledger.py"]] and P[6][1] == [["tools/cost_alarm.py"]] and [c[1] for c in P[7][1]] == ["build", "explain", "page"], P)
     root = os.path.join(tmp, "groot")
     for rel in ("tools/web_public/business/decisions.json", "live_model.json", "live_model_lit.json", "dashboard_view.json"):
         os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
@@ -411,7 +411,7 @@ def part_g(tmp, dd_c):
     out = LN.run(a, runner=fake, say=lambda *_: None, root=root, days_dir=days, card_path=card, decisions=dec, report=rep)
     c = ZL._read_json(card, {})
     check("g. fake steps run in order (pull, edge, costs, 3 anatomy, lab, hub); the card learned.json = the PC's line + date, no BLITZ",
-          [x[0] for x in calls] == ["tools/data_pull.py", "tools/of_backfill.py", "tools/of_oos_night.py", "tools/of_graduate.py", "tools/livegap_daily.py", "tools/atlas_more.py", "tools/atlas_edge_fresh.py", "tools/edge_health.py", "tools/cost_alarm.py"] + ["tools/win_loss_anatomy.py"] * 3
+          [x[0] for x in calls] == ["tools/data_pull.py", "tools/of_backfill.py", "tools/of_oos_night.py", "tools/of_graduate.py", "tools/livegap_daily.py", "tools/missed_ledger.py", "tools/atlas_more.py", "tools/atlas_edge_fresh.py", "tools/edge_health.py", "tools/cost_alarm.py"] + ["tools/win_loss_anatomy.py"] * 3
           + ["tools/zeus_lab.py", "tools/research_hub.py", "research/blitz/learn.py", "tools/forward_paper.py", "research/orderflow/of_learn.py"]
           + ["tools/nq_ports.py", "tools/nq_thoughts.py", "tools/build_replay.py", "tools/build_of_room.py", "tools/week_review.py", "tools/roi_build.py", "tools/refresh_backtests.py", "tools/build_strats.py", "tools/trading_export.py", "tools/weekahead.py", "tools/lit_regime.py", "tools/payfan_build.py", "tools/core_build.py", "tools/bias_build.py"]   # afternoon landing 2026-11-27: step nqsite
           and c.get("day") == DAY and c.get("line", "").startswith("ZEUS learned Nov 19") and "blitz" not in json.dumps(c).lower()

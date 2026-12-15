@@ -1,7 +1,7 @@
 # Where the money goes: every backtest signal since Oct 19 vs live (night-1215-missedledger)
 
-Research only: nothing live was touched. New tool: `python -X utf8 tools/missed_ledger.py` (nightly step `missedledger` in
-`tools/learn_night.py`, right after `livegap`). It writes `research/missedledger/ledger.json` (every row + evidence) and
+Research only: nothing live was touched. New tool: `python -X utf8 tools/missed_ledger.py` (nightly: the 2nd command of the `livegap` step in
+`tools/learn_night.py`, after livegap_daily). It writes `research/missedledger/ledger.json` (every row + evidence) and
 `tools/web_public/nq/missed_ledger.json` (the small card the dashboard can read: totals, weeks, one row per signal, no evidence text, no ids).
 It reuses the livegap / money_audit twins, lane sizes and PC-off windows, plus the stored day-folder audits (livegap `daily.json`,
 `missed-audit-2026-12-01`). Covered: Oct 19 to Dec 11 (where the futures bars stop). The cloud's live records stop Dec 9.
