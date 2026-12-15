@@ -155,8 +155,8 @@ def test_static():
           "g('jfx')" in jarvis and "rawSet('jfx', level)" in jarvis and "['ultra', 'high', 'low', 'off']" in jarvis)
     bad = [p for p in (r"color-mix\(", r":has\(", r"\(\?<[=!]", r"\.at\(", r"\?\.", r"\?\?") if re.search(p, js + css)]
     check("a. the kit is Safari 16 safe (no color-mix, :has, lookbehind, .at(), and ES5-only syntax in the classic script)", not bad, bad)
-    check("a. the kit: AGORA's system fonts (serif display, no Orbitron), the type scale, 44 px taps, safe areas, the orb's 80 x 160, dvh with a vh fallback, reduced motion",
-          "Iowan Old Style" in css and "--oly-display" in css and "@font-face" not in css and "--oly-t-label" in css and "--oly-tap: 44px" in css
+    check("a. the kit: the Renaissance fonts (Inter display, no Greek serif, no Orbitron; owner 2026-12-15), the type scale, 44 px taps, safe areas, the orb's 80 x 160, dvh with a vh fallback, reduced motion",
+          "Iowan Old Style" not in css and "Inter" in css and "--oly-display" in css and "@font-face" not in css and "--oly-t-label" in css and "--oly-tap: 44px" in css
           and all(f"safe-area-inset-{e}" in css for e in ("top", "right", "bottom", "left")) and "--oly-orb-w: 80px; --oly-orb-h: 160px" in css
           and "--oly-vh: 100vh" in css and "@supports (height: 100dvh)" in css and "prefers-reduced-motion: reduce" in css)
     check("a. the veil never takes a tap", re.search(r"\.oly-veil \{[^}]*pointer-events: none", css))
