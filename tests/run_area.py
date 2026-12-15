@@ -882,6 +882,7 @@ AREAS["olympus"].append("wc_depts")        # day-wcmd 2026-12-14: Weekly Command
 SLOW.add("weekly_command")
 SLOW.add("wc_depts")
 
+AREAS["pc"].append("of1m")                 # night-1215-ofdata: engine/of1m (1-minute order flow, OFF) + datafeed "of1m" asks + data_pull --of-harvest
 
 if __name__ == "__main__":
     sys.exit(main())

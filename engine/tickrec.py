@@ -639,6 +639,11 @@ def autopilot(now: dt.datetime | None = None, study=None, nd: str | None = None)
         # before the bot's 02:00 ET (a kick at 01:39 ET with a 10-min budget plus the ingest ran up to 01:50+)
         of_root = os.path.join(_base(), "logs", "datapipe", "days")      # day-ofmax: derived from CFG_PATH (tests stay in their temp dir)
         of_sum = build_summaries(budget_s=max(0.0, min(OF_BUDGET_S, seconds_left(et) - 900)), out_root=of_root)
+        try:                                           # night-1215-ofdata: 1-minute order flow (engine/of1m; OFF unless LE_OF1M=1 /
+            from . import of1m                         # data/of1m.on; in_window only, budget-bound, never raises)
+            of_1m = of1m.build_1m(budget_s=max(0.0, min(of1m.BUDGET_S, seconds_left(et) - 900)), out_root=of_root, now=et)
+        except Exception as e:  # noqa: BLE001
+            of_1m = {"error": e.__class__.__name__}
         of_bat = battery_kick(et, of_root, battery_dir=os.path.join(_base(), "logs", "orderflow"),
                               note=os.path.join(_base(), "data", "orderflow_battery_note.json"))   # day-ofmax: looks 40/60/120/250
         try:                                           # day-ofmax: one journal line per finished day (what flow said vs result)
@@ -688,7 +693,7 @@ def autopilot(now: dt.datetime | None = None, study=None, nd: str | None = None)
                 and runs[-1]["days"] < KEEP_FOR_FINAL:       # day-pcdisk: engine/tick_retention keeps ~400 days; a first look at that many has nothing new to add
             want = "final look (backfill done)"
         out = {"ran": False, "ingest": {k: ing.get(k) for k in ("ok", "files", "rows")}, "nq_days": len(days),
-               "backfill": st.get("backfill"), "oldest": st.get("oldest"), "of_summaries": of_sum, "of_battery": of_bat, "of_journal": of_jr, "of_conflog": of_cl, "of_learn": of_ln, "of_drivestack": of_ds,
+               "backfill": st.get("backfill"), "oldest": st.get("oldest"), "of_summaries": of_sum, "of_1m": of_1m, "of_battery": of_bat, "of_journal": of_jr, "of_conflog": of_cl, "of_learn": of_ln, "of_drivestack": of_ds,
                "of_cands": of_cs, "of_cont": of_ct, "of_edge": of_eg, "of_hunt": of_ht}
         if not want:
             out["why"] = "waiting: %d of %d NQ tick days" % (len(days), STUDY_DAYS) if len(days) < STUDY_DAYS else "already ran"
