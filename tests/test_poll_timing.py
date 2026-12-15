@@ -114,7 +114,7 @@ def timer_part(base):
     ps = bt.health.get("poll_stages") or {}
     names = [s["name"] for s in ps.get("stages") or []]
     want = ["adapter tick (NinjaTrader files)", "news + VIX refresh", "bars: merge", "1m bars", "LIT model (lit_live.run)",
-            "route", "guards", "alerts + AI watch", "save state"]
+            "route", "guards", "save state", "alerts + AI watch"]   # night-1215-loopspeed: alerts after the orders (read-only tail)
     check("health.poll_stages: every main stage, in poll order", all(w in names for w in want)
           and [n for n in names if n in want] == [w for w in want], names)
     check("nested stages: the 1m bars' file parse and feed checks under their parent",
