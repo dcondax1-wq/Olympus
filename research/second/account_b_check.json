@@ -8,13 +8,13 @@
      "entry": "03:10:00",
      "key": "ema_lon_vix",
      "routed": true,
-     "qty": 4,
+     "qty": 3,
      "exit": "TARGET",
-     "pnl": 1546.05
+     "pnl": 1159.54
     }
    ],
    "lit": 1,
-   "seconds": 309
+   "seconds": 177
   },
   {
    "day": "2026-08-19",
@@ -30,7 +30,7 @@
     }
    ],
    "lit": 1,
-   "seconds": 317
+   "seconds": 155
   },
   {
    "day": "2026-09-04",
@@ -44,7 +44,7 @@
     }
    ],
    "lit": 1,
-   "seconds": 309
+   "seconds": 168
   },
   {
    "day": "2026-10-06",
@@ -74,7 +74,7 @@
     }
    ],
    "lit": 1,
-   "seconds": 486
+   "seconds": 271
   },
   {
    "day": "2026-09-18",
@@ -96,7 +96,7 @@
     }
    ],
    "lit": 1,
-   "seconds": 815
+   "seconds": 294
   },
   {
    "day": "2026-10-07",
@@ -118,7 +118,7 @@
     }
    ],
    "lit": 1,
-   "seconds": 443
+   "seconds": 199
   }
  ],
  "results": [
@@ -139,19 +139,27 @@
    "ok": true
   },
   {
-   "name": "sizing 25K need: one winner passes capped at 50% of the $1,000 room and 20 micros -> 20",
+   "name": "sizing 25K need: one winner passes capped at 40% of the $1,000 room (room_f 0.4) and 20 micros -> 17",
    "ok": true
   },
   {
-   "name": "sizing 50K need: capped at 60% of the $2,000 room, the $1,000 soft loss, 40 micros -> 40",
+   "name": "sizing 50K need: capped at 40% of the $2,000 room (owner 'yes 40%' 2026-11-14), the $1,000 soft loss, 40 micros -> 35",
    "ok": true
   },
   {
-   "name": "sizing 30-pt stop: 25K 8 (50% x $1,000 / $60 = 8) vs 50K 15 (min(26 need, 20 room, 15 dll))",
+   "name": "sizing 30-pt stop: 25K 6 (40% x $1,000 / $60 + costs = 6) vs 50K 12 (min(26 need, 40% room 12, 15 dll))",
    "ok": true
   },
   {
    "name": "sizing 25K: the $600 soft daily loss (today -$500: $100 left) -> 2",
+   "ok": true
+  },
+  {
+   "name": "sizing 50K session 11: -$200 today, $800 left / $22.90 a micro full stop-out -> 34 (was 40 = $916)",
+   "ok": true
+  },
+  {
+   "name": "sizing: one full stop-out never exceeds the rest of the soft daily loss (25K / 50K, need / safe, sessions 1-25; 0 breaches)",
    "ok": true
   },
   {
@@ -175,7 +183,7 @@
    "ok": true
   },
   {
-   "name": "eval: 'Account B Sim102 EVAL PASSED' pushed once",
+   "name": "eval: 'ATLAS Sim102 EVAL PASSED' pushed once",
    "ok": true
   },
   {
@@ -215,11 +223,23 @@
    "ok": true
   },
   {
-   "name": "switch: refused when engine.ninjatrader --selftest fails (file untouched), refused for an invalid name",
+   "name": "startup: account B DISARMED while its own NinjaTrader account does not reconcile, then latched once it does",
    "ok": true
   },
   {
-   "name": "switch: --account-b Sim102 --plan builder25k --start sets the one account_b line; B's strategies route off on LIT's account",
+   "name": "startup: a failing check keeps account B disarmed (fails closed); a paper bot has no gate",
+   "ok": true
+  },
+  {
+   "name": "startup: the entry path asks startup_block before routing",
+   "ok": true
+  },
+  {
+   "name": "switch: refused when engine.ninjatrader --selftest fails (nothing written), refused for an invalid name",
+   "ok": true
+  },
+  {
+   "name": "switch: --account-b Sim102 --plan builder25k --start writes the LOCAL data/account_b.json (second_model.json keeps account_b null, so it never blocks an update); B's strategies route off on LIT's account",
    "ok": true
   },
   {
@@ -227,7 +247,7 @@
    "ok": true
   },
   {
-   "name": "switch: --account-b off restores the file byte for byte",
+   "name": "switch: --account-b off: the local file says off, second_model.json byte for byte as shipped",
    "ok": true
   },
   {
@@ -251,11 +271,11 @@
    "ok": true
   },
   {
-   "name": "b. 2026-10-02 builder25k: B ema_lon_vix 03:10:00 routed on Sim102 like the research trade (4 micros on B's eval, stop, target) 3.0 s after its 5m open",
+   "name": "b. 2026-10-02 builder25k: B ema_lon_vix 03:10:00 routed on Sim102 like the research trade (3 micros on B's eval, stop, target) 2.0 s after its 5m open",
    "ok": true
   },
   {
-   "name": "b. 2026-10-02 builder25k: B ema_lon_vix 03:10:00 exit TARGET with the research $ (+1,546.05) booked on B's eval",
+   "name": "b. 2026-10-02 builder25k: B ema_lon_vix 03:10:00 exit TARGET with the research $ (+1,159.54) booked on B's eval",
    "ok": true
   },
   {
@@ -275,11 +295,19 @@
    "ok": true
   },
   {
-   "name": "b. 2026-10-02 builder25k: heartbeat / dashboards show 'Account B Sim102' with its eval tracker",
+   "name": "b. 2026-10-02 builder25k: trade watch: each blocked B signal has its reason in B's state (0)",
    "ok": true
   },
   {
-   "name": "b. 2026-10-02 builder25k: second.compact labels B's strategies 'ROUTED on Account B Sim102'",
+   "name": "b. 2026-10-02 builder25k: trade watch: the ATLAS twin finds no missed entry and no stop mismatch on B's day",
+   "ok": true
+  },
+  {
+   "name": "b. 2026-10-02 builder25k: heartbeat / dashboards show 'ATLAS Sim102' with its eval tracker",
+   "ok": true
+  },
+  {
+   "name": "b. 2026-10-02 builder25k: second.compact labels B's strategies 'ROUTED on ATLAS Sim102'",
    "ok": true
   },
   {
@@ -291,7 +319,7 @@
    "ok": true
   },
   {
-   "name": "b. 2026-08-19 builder50k: B ema_lon_vix 05:45:00 routed on Sim102 like the research trade (6 micros on B's eval, stop, target) 3.0 s after its 5m open",
+   "name": "b. 2026-08-19 builder50k: B ema_lon_vix 05:45:00 routed on Sim102 like the research trade (6 micros on B's eval, stop, target) 2.0 s after its 5m open",
    "ok": true
   },
   {
@@ -299,7 +327,7 @@
    "ok": true
   },
   {
-   "name": "b. 2026-08-19 builder50k: B ema_lon_vix 05:45:00 breakeven move routed on Sim102 (stop -> 29,846.25)",
+   "name": "b. 2026-08-19 builder50k: B ema_lon_vix 05:45:00 breakeven move routed on Sim102 (stop -> 29,845.25)",
    "ok": true
   },
   {
@@ -319,11 +347,19 @@
    "ok": true
   },
   {
-   "name": "b. 2026-08-19 builder50k: heartbeat / dashboards show 'Account B Sim102' with its eval tracker",
+   "name": "b. 2026-08-19 builder50k: trade watch: each blocked B signal has its reason in B's state (0)",
    "ok": true
   },
   {
-   "name": "b. 2026-08-19 builder50k: second.compact labels B's strategies 'ROUTED on Account B Sim102'",
+   "name": "b. 2026-08-19 builder50k: trade watch: the ATLAS twin finds no missed entry and no stop mismatch on B's day",
+   "ok": true
+  },
+  {
+   "name": "b. 2026-08-19 builder50k: heartbeat / dashboards show 'ATLAS Sim102' with its eval tracker",
+   "ok": true
+  },
+  {
+   "name": "b. 2026-08-19 builder50k: second.compact labels B's strategies 'ROUTED on ATLAS Sim102'",
    "ok": true
   },
   {
@@ -351,11 +387,19 @@
    "ok": true
   },
   {
-   "name": "b. 2026-09-04 builder25k: heartbeat / dashboards show 'Account B Sim102' with its eval tracker",
+   "name": "b. 2026-09-04 builder25k: trade watch: each blocked B signal has its reason in B's state (1)",
    "ok": true
   },
   {
-   "name": "b. 2026-09-04 builder25k: second.compact labels B's strategies 'ROUTED on Account B Sim102'",
+   "name": "b. 2026-09-04 builder25k: trade watch: the ATLAS twin finds no missed entry and no stop mismatch on B's day",
+   "ok": true
+  },
+  {
+   "name": "b. 2026-09-04 builder25k: heartbeat / dashboards show 'ATLAS Sim102' with its eval tracker",
+   "ok": true
+  },
+  {
+   "name": "b. 2026-09-04 builder25k: second.compact labels B's strategies 'ROUTED on ATLAS Sim102'",
    "ok": true
   },
   {
@@ -367,7 +411,7 @@
    "ok": true
   },
   {
-   "name": "b. 2026-10-06 builder50k: B ema_lon_vix 04:10:00 routed on Sim102 like the research trade (6 micros on B's eval, stop, target) 3.0 s after its 5m open",
+   "name": "b. 2026-10-06 builder50k: B ema_lon_vix 04:10:00 routed on Sim102 like the research trade (6 micros on B's eval, stop, target) 2.0 s after its 5m open",
    "ok": true
   },
   {
@@ -379,7 +423,7 @@
    "ok": true
   },
   {
-   "name": "b. 2026-10-06 builder50k: B sr_nyreclaim 10:15:00 routed on Sim102 like the research trade (9 micros on B's eval, stop, target) 3.0 s after its 5m open",
+   "name": "b. 2026-10-06 builder50k: B sr_nyreclaim 10:15:00 routed on Sim102 like the research trade (9 micros on B's eval, stop, target) 2.0 s after its 5m open",
    "ok": true
   },
   {
@@ -403,11 +447,19 @@
    "ok": true
   },
   {
-   "name": "b. 2026-10-06 builder50k: heartbeat / dashboards show 'Account B Sim102' with its eval tracker",
+   "name": "b. 2026-10-06 builder50k: trade watch: each blocked B signal has its reason in B's state (0)",
    "ok": true
   },
   {
-   "name": "b. 2026-10-06 builder50k: second.compact labels B's strategies 'ROUTED on Account B Sim102'",
+   "name": "b. 2026-10-06 builder50k: trade watch: the ATLAS twin finds no missed entry and no stop mismatch on B's day",
+   "ok": true
+  },
+  {
+   "name": "b. 2026-10-06 builder50k: heartbeat / dashboards show 'ATLAS Sim102' with its eval tracker",
+   "ok": true
+  },
+  {
+   "name": "b. 2026-10-06 builder50k: second.compact labels B's strategies 'ROUTED on ATLAS Sim102'",
    "ok": true
   },
   {
@@ -419,7 +471,7 @@
    "ok": true
   },
   {
-   "name": "b. 2026-09-18 builder25k: B macd_sweep 04:10:00 routed on Sim102 like the research trade (2 micros on B's eval, stop, target) 3.0 s after its 5m open",
+   "name": "b. 2026-09-18 builder25k: B macd_sweep 04:10:00 routed on Sim102 like the research trade (2 micros on B's eval, stop, target) 2.0 s after its 5m open",
    "ok": true
   },
   {
@@ -447,11 +499,19 @@
    "ok": true
   },
   {
-   "name": "b. 2026-09-18 builder25k: heartbeat / dashboards show 'Account B Sim102' with its eval tracker",
+   "name": "b. 2026-09-18 builder25k: trade watch: each blocked B signal has its reason in B's state (0)",
    "ok": true
   },
   {
-   "name": "b. 2026-09-18 builder25k: second.compact labels B's strategies 'ROUTED on Account B Sim102'",
+   "name": "b. 2026-09-18 builder25k: trade watch: the ATLAS twin finds no missed entry and no stop mismatch on B's day",
+   "ok": true
+  },
+  {
+   "name": "b. 2026-09-18 builder25k: heartbeat / dashboards show 'ATLAS Sim102' with its eval tracker",
+   "ok": true
+  },
+  {
+   "name": "b. 2026-09-18 builder25k: second.compact labels B's strategies 'ROUTED on ATLAS Sim102'",
    "ok": true
   },
   {
@@ -463,7 +523,7 @@
    "ok": true
   },
   {
-   "name": "b. 2026-10-07 builder50k: B macd_sweep 09:55:00 routed on Sim102 like the research trade (3 micros on B's eval, stop, target) 3.0 s after its 5m open",
+   "name": "b. 2026-10-07 builder50k: B macd_sweep 09:55:00 routed on Sim102 like the research trade (3 micros on B's eval, stop, target) 2.0 s after its 5m open",
    "ok": true
   },
   {
@@ -491,11 +551,19 @@
    "ok": true
   },
   {
-   "name": "b. 2026-10-07 builder50k: heartbeat / dashboards show 'Account B Sim102' with its eval tracker",
+   "name": "b. 2026-10-07 builder50k: trade watch: each blocked B signal has its reason in B's state (0)",
    "ok": true
   },
   {
-   "name": "b. 2026-10-07 builder50k: second.compact labels B's strategies 'ROUTED on Account B Sim102'",
+   "name": "b. 2026-10-07 builder50k: trade watch: the ATLAS twin finds no missed entry and no stop mismatch on B's day",
+   "ok": true
+  },
+  {
+   "name": "b. 2026-10-07 builder50k: heartbeat / dashboards show 'ATLAS Sim102' with its eval tracker",
+   "ok": true
+  },
+  {
+   "name": "b. 2026-10-07 builder50k: second.compact labels B's strategies 'ROUTED on ATLAS Sim102'",
    "ok": true
   },
   {
@@ -515,7 +583,7 @@
    "ok": true
   }
  ],
- "passed": 98,
- "total": 98,
- "seconds": 4719
+ "passed": 115,
+ "total": 115,
+ "seconds": 2132
 }

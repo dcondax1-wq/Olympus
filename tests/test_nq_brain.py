@@ -54,11 +54,14 @@ JS = r"""
 const path = require('path'), W = process.argv[2], NOW = +process.argv[3];
 global.PC_FEED = require(path.join(W, 'pc_feed.js'));
 const COACH = require(path.join(W, 'business', 'payoutcoach.js')), PC = require(path.join(W, '..', '..', 'tests', 'fixtures', 'truth', 'pc_post.json'));
+// redtests 2026-12-15: the published trade file keeps growing (live rows to 12-09 now); the fixture's day is 2026-11-20, so the brain
+// sees the file as it was then (rows opened by NOW), never trades from after the PC post
+const asOf = (f) => ({ ...f, trades: (f.trades || []).filter((t) => +t.t <= NOW) });
 (async () => {
   const BC = await import(path.join(W, 'nq', 'braincore.js'));
   const home = PC_FEED.homeOver({}, PC, NOW, COACH);
   const src = { lite: PC, home, biz: require(path.join(W, 'business', 'accounts.json')), goals: require(path.join(W, 'business', 'goals.json')), brief: require(path.join(W, 'nq', 'brief.json')),
-    news: require(path.join(W, 'nq', 'news_week.json')), edge: require(path.join(W, 'edge.json')), file: require(path.join(W, 'trading', 'trades.json')) };
+    news: require(path.join(W, 'nq', 'news_week.json')), edge: require(path.join(W, 'edge.json')), file: asOf(require(path.join(W, 'trading', 'trades.json'))) };
   const z = BC.brain('lit', src, NOW), a = BC.brain('atlas', src, NOW);
   const stopped = JSON.parse(JSON.stringify(PC)); stopped.pc.running = false;
   const zs = BC.brain('lit', { ...src, lite: stopped }, NOW), none = BC.brain('lit', { home: {}, biz: src.biz }, NOW);
@@ -143,8 +146,10 @@ def test_node():
     check("b. the risk ring: drawdown left $1,401 above the floor, best day 128% of the cycle (max 50%) = amber, the 7-day clock, the price limit and hedge guard say 'not sent by the PC yet'",
           R["dd"]["value"].startswith("$1,401 above the floor") and R["best"]["value"] == "128% of the cycle (max 50%)" and R["best"]["level"] == "warn"
           and R["idle"]["value"] == "0 days since the last trade" and R["limit"]["value"] == "not sent by the PC yet" and R["hedge"]["level"] == "unknown", a["risk"])
-    check("b. ATLAS's payout ring in MFFU's terms: $1,699 to $2,100 (19%); Zlarior has none; accounts: ATLAS funded at MFFU $401",
-          a["payout"]["big"] == "$1,699" and a["payout"]["unit"] == "to $2,100" and abs(a["payout"]["frac"] - 0.191) < 0.01 and z["payout"] is None
+    # owner 2026-11-23: the first payout is MFFU's minimum ($250 at $1,350), then the $1,000 max at $2,100 (CLAUDE.md, payoutcoach.js);
+    # this check still said $2,100 first (redtests 2026-12-15); nq_goals c. already reads $949 to $1,350
+    check("b. ATLAS's payout ring in MFFU's terms: $949 to the first payout at $1,350 (30%); Zlarior has none; accounts: ATLAS funded at MFFU $401",
+          a["payout"]["big"] == "$949" and a["payout"]["unit"] == "to $1,350" and abs(a["payout"]["frac"] - 401.38 / 1350) < 0.01 and z["payout"] is None
           and any(x["key"] == "atlas" and abs(x["balance"] - 401.38) < 0.01 for x in a["accounts"]), (a["payout"], a["accounts"]))
     check("b. plan for today: ATLAS's lobe windows from the brief (EMA 03:00-09:30, MACD 02:00-05:00 + 09:30-11:00, S/R 09:30-12:00), open / over at 10:30 ET",
           [(x["who"], x["from"], x["state"]) for x in a["plan"]["windows"]][:2] == [("ATLAS EMA", "03:00", "over"), ("ATLAS MACD", "02:00", "over")]

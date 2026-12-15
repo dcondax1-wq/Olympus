@@ -145,8 +145,15 @@ def test_node():
           and op[1]["sub"] == "stop moved: +$4 locked in", op)
     v = o["vix"]
     check("b. the brief's VIX (its value, band, date) and the LIT target size = one VIX day move (+/- that many pts, banked at 8R); no brief = no line",
-          v["text"] == f"VIX {v['value']:.1f} ({v['band']})" and f"+/- {round(v['move'])} pts" in v["target"] and "banked at 8R" in v["target"]
+          v["text"] == f"VIX {_js_fixed1(v['value'])} ({v['band']})" and f"+/- {round(v['move'])} pts" in v["target"] and "banked at 8R" in v["target"]
           and re.fullmatch(r"\d{4}-\d\d-\d\d", str(v["date"])) and o["none"] is None, v)
+
+
+def _js_fixed1(x) -> str:
+    """JS Number.toFixed(1) (rounds a .x5 half up when exact: 23.25 -> '23.3'); Python's f'{:.1f}' rounds half to even ('23.2').
+    redtests 2026-12-15: the brief's VIX 23.25 (2026-12-11) turned this check red on the format alone."""
+    import decimal
+    return str(decimal.Decimal(float(x)).quantize(decimal.Decimal("0.1"), rounding=decimal.ROUND_HALF_UP))
 
 
 def test_static():

@@ -216,7 +216,8 @@ def b_day(H, day, plan, label, sizing="need", prior=0.0, expect_hedge=False, exp
             json.dump(B.blob(), fh, default=str)
         with open(os.path.join(wr, "data", "account_b.json"), "w", encoding="utf-8") as fh:
             json.dump({"account_b": {"account": B.name, "strategies": list(B.spec["keys"])}}, fh)
-        fl = TW.atlas_flags(wr, at(day, 16, 10))
+        with TR.ref_basis_bars(H.ref):                 # the twin on the bars the replay ran on (the reference's price basis)
+            fl = TW.atlas_flags(wr, at(day, 16, 10))
     finally:
         shutil.rmtree(wr, ignore_errors=True)
     # the fake Sim102 fills at the bot's mark (the last close), not at the 5m open the research fills at, so a "slip" here is
