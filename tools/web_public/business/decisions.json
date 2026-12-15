@@ -488,9 +488,9 @@
     "no",
     "later"
    ],
-   "status": "open",
+   "status": "yes",
    "source": "research/writeups/nq-speed-fills-2026-11-20.md",
-   "applies": "On the PC, once: python -X utf8 -m engine.fast_entry --on (off again: --off). No code change; the bot picks it up within 30 s.",
+   "applies": "Done by Claude 2026-12-15: engine/fast_entry.py now ships ON (DEFAULT_ON); the PC takes it with the 16:00-17:30 ET update. Off again on the PC: python -X utf8 -m engine.fast_entry --off. Check ATLAS's next ~8 fills vs 10-16 ticks.",
    "added": "2026-11-20",
    "usd_month": 100,
    "usd_month_by": {
@@ -503,7 +503,8 @@
    "recommend_why": "Free to try and undo; the only way to measure it. Check ATLAS's next ~8 fills: if they are not clearly better than 10-16 ticks, switch it off.",
    "valued": "2026-11-20 4 real fills, research/speed/fast_entry_value.py (jump / sqrt / linear price paths)",
    "triage": "2026-11-23",
-   "live_rank": 2
+   "live_rank": 2,
+   "answered": "2026-12-15 ~08:00 ET in chat (\"Both yes\": fast entry + ATLAS late entry E4)"
   },
   {
    "id": "buy-rapid50-now",

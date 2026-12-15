@@ -33,7 +33,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 REPO = os.environ.get("LE_GH_SITE_DIR", "/home/user/dcondax1-wq.github.io")
 WORK = os.environ.get("LE_GH_SITE_WORK", os.path.join(ROOT, "data", "gh_publish"))
-MAX_PER_DAY = 6                     # 4 -> 6 (2026-11-19): a morning fix for the owner; still far from bot-like
+MAX_PER_DAY = 10                    # 4 -> 6 (2026-11-19) -> 10 (owner 2026-12-15 "get updates on the site, now": the UTC day
+#                                    counts the night's landings too, so 6 ran out by 7 AM ET); GitHub Pages allows ~10 builds an HOUR
 SKIP = ("runs/",)
 NAME, EMAIL = "dcondax1-wq", "dcondax1-wq@users.noreply.github.com"
 

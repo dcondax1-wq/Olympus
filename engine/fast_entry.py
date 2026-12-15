@@ -1,4 +1,5 @@
-"""Poll on the first tick (night-nqlive 2026-11-20, owner: "read data faster, better fills, better timing"). BUILT, OFF BY DEFAULT.
+"""Poll on the first tick (night-nqlive 2026-11-20, owner: "read data faster, better fills, better timing"). ON BY DEFAULT since the
+owner's yes 2026-12-15 (Decide card fast-entry: "Both yes"); before that it shipped OFF.
 
 Today the PC bot polls 2 s after each minute boundary (engine/live.next_wake offsets 2 s / 32 s): NinjaTrader's LE_BarFeed
 writes the closed 1m bar AND the new minute's open (<ROOT>_1m_open.csv, which LIT sizes an entry from: the backtest fills at
@@ -12,8 +13,8 @@ file too; checked every 50 ms), at the latest at the usual +2 s. Same bars, same
 earlier, by up to ~1.8 s on an active minute. The +32 s poll, the 1m-bar re-poll (engine/live._await_nt_bar), paper / Yahoo
 / Tradovate feeds are unchanged. Only with data_source "ninjatrader".
 
-Switch (any one turns it on; absent everywhere = OFF = exactly today's timing):
-  the start cfg {"poll_on_tick": true} | env LE_POLL_ON_TICK=1 | data/fast_entry.json {"poll_on_tick": true}
+Switch, first one set wins: the start cfg "poll_on_tick" true/false | env LE_POLL_ON_TICK=1/0 | data/fast_entry.json
+{"poll_on_tick": true/false} | else DEFAULT_ON (True since 2026-12-15 = the owner's yes; the old +2 s timing = --off)
   python -X utf8 -m engine.fast_entry --on | --off | --status      (writes / reads data/fast_entry.json, PC-local, gitignored)
 Takes effect at the next poll (read at most every 30 s). Never routes, arms or sizes anything.
 Tests: python -X utf8 -m tests.test_fast_entry
@@ -28,22 +29,30 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PATH = os.path.join(ROOT, "data", "fast_entry.json")
 MARGIN_S, LIMIT_S, STEP_S = 0.15, 2.0, 0.05
-_CACHE = {"t": 0.0, "path": None, "on": False}
+DEFAULT_ON = True               # owner 2026-12-15 "Both yes" (fast entry + ATLAS late entry); nothing set anywhere = ON
+_CACHE = {"t": 0.0, "path": None, "on": None}
 
 
-def file_on(path: str | None = None, now=None) -> bool:
-    """data/fast_entry.json {"poll_on_tick": true} (re-read at most every 30 s). Never raises."""
+def file_state(path: str | None = None, now=None):
+    """data/fast_entry.json "poll_on_tick": True / False, or None = no file / no usable key (re-read at most every 30 s).
+    Never raises."""
     p = path or PATH
     t = time.time() if now is None else float(now)
     if _CACHE["path"] == p and t - _CACHE["t"] < 30.0:
         return _CACHE["on"]
     try:
         with open(p, encoding="utf-8") as fh:
-            on = (json.load(fh) or {}).get("poll_on_tick") is True
+            v = (json.load(fh) or {}).get("poll_on_tick")
+        on = v if isinstance(v, bool) else None
     except Exception:
-        on = False
+        on = None
     _CACHE.update(t=t, path=p, on=on)
     return on
+
+
+def file_on(path: str | None = None, now=None) -> bool:
+    """data/fast_entry.json {"poll_on_tick": true} (re-read at most every 30 s). Never raises."""
+    return file_state(path, now) is True
 
 
 def enabled(cfg: dict | None, env=None, path: str | None = None) -> bool:
@@ -53,9 +62,11 @@ def enabled(cfg: dict | None, env=None, path: str | None = None) -> bool:
     if c.get("poll_on_tick") is not None:
         return c.get("poll_on_tick") is True
     e = os.environ if env is None else env
-    if str(e.get("LE_POLL_ON_TICK", "")).strip() == "1":
-        return True
-    return file_on(path)
+    ev = str(e.get("LE_POLL_ON_TICK", "")).strip()
+    if ev in ("1", "0"):
+        return ev == "1"
+    f = file_state(path)
+    return DEFAULT_ON if f is None else f
 
 
 def set_on(on: bool, path: str | None = None) -> str:
@@ -127,8 +138,10 @@ def main(argv=None) -> int:
         p = set_on(bool(a.on))
         print(f"  [OK]  poll on the first tick: {'ON' if a.on else 'OFF'} ({p}); the bot picks it up within 30 s")
         return 0
-    print(f"  poll on the first tick: {'ON' if file_on(now=time.time() + 60) else 'OFF'} (data/fast_entry.json; "
-          "env LE_POLL_ON_TICK=1 or the start cfg poll_on_tick also turn it on)")
+    f = file_state(now=time.time() + 60)
+    on = DEFAULT_ON if f is None else f
+    print(f"  poll on the first tick: {'ON' if on else 'OFF'} ({'data/fast_entry.json' if f is not None else 'the default'}; "
+          "env LE_POLL_ON_TICK=1/0 or the start cfg poll_on_tick true/false win over both)")
     return 0
 
 

@@ -59,7 +59,8 @@ LEGS = (   # id, series, window open (local time of tz), side bought (yes = UP, 
 # red team 2026-11-19: no LBMA auction on UK bank holidays (the morning legs skip); CME holidays / early closes (the evening legs skip)
 UK_SKIP = {"2026-12-25", "2026-12-28", "2027-01-01", "2027-03-26", "2027-03-29"}
 CME_SKIP = {"2026-11-26", "2026-11-27", "2026-12-24", "2026-12-25", "2027-01-01", "2027-03-26"}
-STAKES = (1.0, 2.5, 5.0, 8.0, 10.0, 15.0)   # the bet sizes the phone page offers (the bankroll rule marks the one that fits)
+STAKES = (1.0, 1.5, 2.5, 5.0, 8.0, 10.0, 15.0)   # the bet sizes the phone page offers (the bankroll rule marks the one that fits;
+#                                               1.5 = the rule at $30, owner 2026-12-15)
 # THE BANKROLL RULE (night-kalshi8 2026-11-20, owner: "I have $55 and I'm not adding anymore for a while";
 # research/kalshi_k8_monday/size55.py): a quarter of Kelly at a planning win rate 10 points under the friend's months
 # (63% vs 73%, price + fee 53.5c: full Kelly 20%) = about 4.5% of the bankroll a bet; a WEEK stop of 25% of the bankroll
@@ -137,7 +138,12 @@ def load_config(path=None, state_dir=None) -> tuple:
     pick = KL._f((KL._jread(stake_path(state_dir), {}) or {}).get("stake"))
     if pick is not None:
         if pick in STAKES:
+            base = cfg["stake_usd"]
             cfg["stake_usd"] = pick
+            if pick < base - 1e-9:      # owner 2026-12-15 (~$30 on Kalshi): a SMALLER bet also shrinks the stops to the bankroll rule
+                r = bankroll_rule(pick / BANKROLL["bet_share"])     # of the account that bet fits ($1.50 -> day $5, week $8.33,
+                for k in ("daily_loss_stop_usd", "week_loss_stop_usd", "kill_drawdown_usd", "bankroll_usd"):   # OFF at -$11.67);
+                    cfg[k] = min(KL._f(cfg.get(k), r[k]), float(r[k]))                                       # never raises one
         else:
             probs.append(f"the bet size {pick:g} is not one of " + " / ".join(f"${x:g}" for x in STAKES))
     for k, hi in HARD.items():

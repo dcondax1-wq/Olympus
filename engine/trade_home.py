@@ -527,6 +527,8 @@ MORE_TOOLS = (
     ("46", "Windows audit (read only: sleep, updates, network, disk, clock, OneDrive)", "tools/bat/WINDOWS_AUDIT.bat"),   # night-argus 2026-12-10
     ("47", "PC setup: make this PC trading-proof (one click, Administrator, safe twice)", "tools/bat/PC_SETUP.bat"),   # night-pcsetup 2026-12-15
     ("48", "Undo PC setup (puts back every setting it changed)", "tools/bat/UNDO_PC_SETUP.bat"),   # night-pcsetup 2026-12-15
+    ("49", "ATLAS late entry ON (you type the phrase)", "tools/bat/LATE_ENTRY_ON.bat"),   # owner yes 2026-12-15 (E4)
+    ("50", "ATLAS late entry OFF", "tools/bat/LATE_ENTRY_OFF.bat"),
 )
 
 

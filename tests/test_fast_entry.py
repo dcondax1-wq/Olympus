@@ -1,4 +1,4 @@
-"""engine/fast_entry.py: the minute's first poll on NinjaTrader's first tick (BUILT, OFF by default).
+"""engine/fast_entry.py: the minute's first poll on NinjaTrader's first tick (ON by default since the owner's yes 2026-12-15).
 
 Pins: OFF everywhere = engine/live.LiveBot._sleep_s gives exactly today's wait (+2 s / +32 s); ON (cfg, env or
 data/fast_entry.json; NinjaTrader feed only) the poll after the +32 s one waits for the files: it returns the moment the new
@@ -75,7 +75,8 @@ def main() -> bool:
         # ---- the switch
         cfg_nt = {"data_source": "ninjatrader"}
         sw = os.path.join(tmp, "fast_entry.json")
-        check("OFF by default (no cfg key, no env, no file)", not FE.enabled(cfg_nt, env={}, path=sw))
+        check("ON by default since 2026-12-15 (no cfg key, no env, no file)", FE.enabled(cfg_nt, env={}, path=sw) and FE.DEFAULT_ON is True)
+        check("env LE_POLL_ON_TICK=0 -> off", not FE.enabled(cfg_nt, env={"LE_POLL_ON_TICK": "0"}, path=sw))
         check("never for another feed (paper / Yahoo)", not FE.enabled({"data_source": "yahoo", "poll_on_tick": True}, env={}, path=sw))
         check("cfg poll_on_tick true -> on", FE.enabled({**cfg_nt, "poll_on_tick": True}, env={}, path=sw))
         check("cfg poll_on_tick false wins over the env", not FE.enabled({**cfg_nt, "poll_on_tick": False}, env={"LE_POLL_ON_TICK": "1"}, path=sw))
@@ -83,7 +84,12 @@ def main() -> bool:
         FE.set_on(True, sw)
         check("data/fast_entry.json on -> on", FE.enabled(cfg_nt, env={}, path=sw))
         FE.set_on(False, sw)
-        check("... off again", not FE.enabled(cfg_nt, env={}, path=sw))
+        check("... off again (the file's false wins over the ON default)", not FE.enabled(cfg_nt, env={}, path=sw))
+        with open(sw, "w") as fh:
+            fh.write("{broken")
+        FE._CACHE.update(t=0.0, path=None)
+        check("a broken file = the default (ON)", FE.enabled(cfg_nt, env={}, path=sw))
+        FE._CACHE.update(t=0.0, path=None)
         # ---- the wait
         files(b - 60 + 0.4, b - 60)                        # last minute's files
         c = Clock(b - 28.0, [(b + 0.6, tick)])             # just after the +32 s poll of the minute before
@@ -148,6 +154,7 @@ def main() -> bool:
         FE.PATH = os.path.join(tmp, "absent.json")
         FE._CACHE.update(t=0.0, path=None)
         try:
+            bot.cfg["poll_on_tick"] = False                 # OFF (the cfg's false wins over the ON default) = the old wait
             check("LiveBot OFF: _sleep_s = today's 30 s to +2 s", abs(bot._sleep_s() - 30.0) < 1e-6 and c.slept == 0, c.slept)
             bot.cfg["poll_on_tick"] = True
             bot.stop_flag.wait = c.sleep                    # the fake clock advances while the bot waits

@@ -47,6 +47,15 @@ On the PC, everything the bot writes is in `data/kalshi_live/` (gitignored): `cl
 ledgers (the counters come from these, so a restart keeps them), `clock_state.json` = windows done, `arm.json` = the live switch,
 `KILL` = the kill switch, `clock_loop.log` = the log. `python -X utf8 -m engine.kalshi_live --clock-report` prints it all.
 
+## Going live with ~$30 (owner 2026-12-15)
+
+The bankroll rule at $30 is **$1.50 a bet** (2 contracts at ~52c, 4c fee). $1.50 is now on the page (engine/kalshi_clock.STAKES), and
+picking a bet SMALLER than the settings' $2.50 also shrinks the stops to the rule of the account that bet fits: $1.50 = day -$5,
+week -$8.33, OFF at -$11.67 from the best (tests.test_kalshi_clock s1c). The settings file stays the $55 rule. Public record of the
+3 live legs at $2.50 through Dec 14: 280 bets, 72% won, +$236.94; the last month is weaker (Nov 16-Dec 14: 59 bets, 59% won,
++$20.49), still above the ~54% break-even. Expect roughly +$8 to +$23 a month at $1.50, about 3 bets a weekday. Arm AFTER the PC's
+16:00-17:30 ET update (it carries the $1.50 code): steps 1-3 below, pick **$1.50**.
+
 ## Your Monday steps (only you can do these)
 
 The one-page version with what you should see at each step: `docs/KALSHI_MONDAY.md`. The executor moved to 2026-11-21.1 (a

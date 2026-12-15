@@ -4362,7 +4362,7 @@ class LiveBot:
         now = float(self.clock())
         if self._await_nt_bar(now):
             return 0.0
-        try:                                    # engine/fast_entry.py (OFF by default): the minute's first poll on NinjaTrader's
+        try:                                    # engine/fast_entry.py (ON since 2026-12-15): the minute's first poll on NinjaTrader's
             from . import fast_entry as _fe     # first tick instead of +2 s; None = not on / not that poll = today's wait
             if _fe.enabled(self.cfg):
                 w = _fe.first_tick_wait(self._nt_feed, self.cfg.get("sym", "NQ"), now, self.cfg.get("poll_offsets") or (2.0, 32.0),

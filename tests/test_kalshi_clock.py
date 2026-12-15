@@ -522,6 +522,14 @@ def part_sizing(tmp):
     c15, p15 = KC.load_config(REAL_CFG, sd15)
     check("s1b. a $15 pick on the $55 settings is a settings problem (live refuses, with the size to use), never a silent no-bet",
           c15["stake_usd"] == 15 and p15 and "use $2.50" in p15[0] and not KC.load_config(REAL_CFG)[1], p15)
+    sd = os.path.join(tmp, "pick150")
+    KL._jwrite(KC.stake_path(sd), {"stake": 1.5})
+    c, p = KC.load_config(REAL_CFG, sd)
+    check("s1c. owner 2026-12-15 (~$30 on Kalshi): $1.50 is a pick, and a SMALLER bet shrinks the stops to the bankroll rule of the "
+          "account it fits ($33.33: day -$5, week -$8.33, OFF at -$11.67); the $55 settings themselves are unchanged",
+          1.5 in KC.STAKES and not p and (c["stake_usd"], c["daily_loss_stop_usd"], c["week_loss_stop_usd"], c["kill_drawdown_usd"],
+                                         c["bankroll_usd"]) == (1.5, 5.0, 8.33, 11.67, 33.33)
+          and real["daily_loss_stop_usd"] == 8 and real["kill_drawdown_usd"] == 19.25, (c, p))
     o = order(count=4, cost=2.08, worst=0.52, stake=2.5)
     v0 = view(cfg=real, balance=55.0)
     ok0 = KC.check_order(o, v0)

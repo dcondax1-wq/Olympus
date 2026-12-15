@@ -10,6 +10,7 @@ setter (which checks the phrase again); anything else (Enter = no) = not applied
 
   combo_on     ATLAS on Zlarior's 50K (engine/combo50k.set_on: also needs the Decide card answered yes)
   blitz_on     arm BLITZ on its own 25K (engine/go.arm_c: needs BLITZ's 25K set first)
+  late_entry_on  ATLAS's E4 late entry (engine/account_b.set_late_entry: checks the phrase again; owner yes 2026-12-15)
   lane:<id>    a lane made by tools/new_strategy.py (engine/lanes/<id>.py set_on)
   python -X utf8 -m engine.pending_switch            the queue
 Tests: tests/test_zerotouch2.py f.
@@ -24,7 +25,8 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PATH = os.path.join(ROOT, "data", "pending_switches.json")
 MAX_AGE_S = 14 * 86400                      # a request older than two weeks is dropped (the owner asks again)
-FIXED = {"combo_on": "ATLAS on Zlarior's 50K (the combo)", "blitz_on": "BLITZ armed on its own 25K"}
+FIXED = {"combo_on": "ATLAS on Zlarior's 50K (the combo)", "blitz_on": "BLITZ armed on its own 25K",
+         "late_entry_on": "ATLAS late entry E4 (a 5m open seen 45-120 s late still enters, max 2 pts worse, never chased)"}
 
 
 def keys() -> dict:
@@ -93,6 +95,9 @@ def _apply_one(key: str, phrase: str) -> dict:
     if key == "blitz_on":
         from . import go
         return go.arm_c(phrase)
+    if key == "late_entry_on":
+        from . import account_b
+        return account_b.set_late_entry(True, phrase)
     if key.startswith("lane:"):
         from . import lanes
         m = lanes.load(key[5:])

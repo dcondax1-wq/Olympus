@@ -13,7 +13,7 @@ d = {"accounts": [{"name": "A", "connected": False}, {"name": "B", "connected": 
 n = G.unknown_connection(d)
 check("connected False -> None everywhere, True kept", n == 2 and d["accounts"][0]["connected"] is None and d["accounts"][1]["connected"] is True and d["x"][0]["connected"] is None, d)
 check("runs/ (233 MB of backtests) never goes out", "runs/" in G.SKIP)
-check("paced: a few publishes a day at most", 1 <= G.MAX_PER_DAY <= 6)
+check("paced: a few publishes a day at most (10 since 2026-12-15, far under GitHub's ~10 Pages builds an hour)", 1 <= G.MAX_PER_DAY <= 10)
 with tempfile.TemporaryDirectory() as t:
     p = os.path.join(t, "pushes.log")
     open(p, "w").write("2026-11-18T10:00:00+00:00 a\n2026-11-18T12:00:00+00:00 b\n2026-11-17T09:00:00+00:00 c\n")
