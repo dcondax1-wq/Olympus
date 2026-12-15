@@ -580,9 +580,9 @@ def test_crm_page():
             d = p.evaluate("""() => ({ demo: !document.querySelector('#demo').hidden, note: document.querySelector('#sampleNote').textContent, rows: document.querySelectorAll('#list .lrow').length,
               today: document.querySelectorAll('#today .lrow').length, chips: document.querySelectorAll('#stages .chip').length, hero: document.querySelector('#heroNum').textContent,
               font: getComputedStyle(document.querySelector('h1')).fontFamily, bg: getComputedStyle(document.body).backgroundColor, status: document.querySelector('#status').textContent })""")
-            check("d. DEMO (?demo=1): the chip and the EXAMPLE note, 8 invented leads, 5 to call today, 8 stage chips, $0 this month, an Inter title (no serif, owner 2026-12-15)",
+            check("d. DEMO (?demo=1): the chip and the EXAMPLE note, 8 invented leads, 5 to call today, 8 stage chips, $0 this month, a sans title (the website-business look since 2026-12-15, no serif)",
                   d["demo"] and "EXAMPLE" in d["note"] and d["rows"] == 8 and d["today"] == 5 and d["chips"] == 8 and d["hero"] == "$0"
-                  and AK.ren_font(d["font"]) and "Maple Falls" in d["status"], d)
+                  and not any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")) and "Maple Falls" in d["status"], d)
             ctx.close()
             ctx, p, errs, seen, off = AK.page(br, origin)
             p.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=origin)

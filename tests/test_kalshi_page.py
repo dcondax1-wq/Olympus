@@ -227,6 +227,7 @@ def site(tmp):
     shutil.copytree(KS, os.path.join(base, "kalshi"))
     # the OLYMPUS theme engine the page loads (../olympus/themes.js), published with the site
     shutil.copytree(os.path.join(os.path.dirname(KS), "olympus"), os.path.join(base, "olympus"))
+    shutil.copytree(os.path.join(os.path.dirname(KS), "renaissance", "skin"), os.path.join(base, "renaissance", "skin"))   # the Renaissance skin (renaissance/skin/neutral.css, 2026-12-15)
     os.makedirs(os.path.join(base, "jarvis"))
     if os.path.exists(JV_ICON):
         shutil.copy(JV_ICON, os.path.join(base, "jarvis", "icon-192.png"))
@@ -411,7 +412,7 @@ def part_a():
     fonts = re.findall(r"url\(\"?([^\")]+)\"?\)", css)
     check("a. no CDN or other site (not even GitHub: the feed is the site's own copy); fonts only self-hosted next to Jarvis, with system fallbacks",
           all(u.startswith(allowed) for u in urls) and "@import" not in css and fonts and all(f.startswith(("../jarvis/", "data:image/svg+xml")) for f in fonts)
-          and '"Iowan Old Style"' in css and '"SF Pro Rounded"' in css and "Orbitron" not in css and "Rajdhani" not in css, (sorted(urls), fonts))
+          and "Iowan Old Style" not in css and '"SF Pro Rounded"' in css and "Orbitron" not in css and "Rajdhani" not in css, (sorted(urls), fonts))
     risky = [w for w in ("(?<=", "(?<!", ".toSorted(", ".toReversed(", ".toSpliced(", ".findLast(", "Object.groupBy", "AbortSignal.timeout",
                          "structuredClone", "static {", ".at(-") if w in code]
     check("a. Safari 16 safe script (no lookbehind, Array copy methods, findLast, groupBy, AbortSignal.timeout ...)", not risky, risky)
@@ -425,15 +426,16 @@ def part_a():
           and "env(safe-area-inset-left" in css and "env(safe-area-inset-bottom" in css and "viewport-fit=cover" in html
           and "@media (prefers-reduced-motion: no-preference)" in css and "animation:" not in pre)
     agora = css
-    check("a. its own look: the AGORA tokens underneath, then OLYMPUS NIGHT on top (owner 2026-11-20: black, violet #9d59ee, lavender, gold only as small accents, no cyan), no neon green, no HUD clip",
+    check("a. its own look: the AGORA tokens underneath, then the Renaissance obsidian on top (owner 2026-12-15: black, charcoal, silver, gold only on LIVE; no violet, no cyan), no neon green, no HUD clip",
           ':root, :root[data-theme="kalshi"]' in css and "--bg: var(--oly-th-n3, #14110e);" in css and "--c: var(--oly-th-a8, #c8a24a);" in css and "--cy: var(--oly-th-info, #4b7a99);" in css
           and "#1fe5a6" not in css + agora and "#38e1ff" not in css + agora and "clip-path" not in css + agora
-          and "AGORA layer" in css and "OLYMPUS NIGHT" in css and "--c: #9d59ee;" in css and "--bg: #000000;" in css and "#22d3ee" not in css)
+          and "AGORA layer" in css and "Renaissance look" in css and "--c: #c7cdd6;" in css and "--bg: #090a0c;" in css and "#22d3ee" not in css
+          and not re.search(r"#9d59ee|#3e255e|#4d2e76|#16131e|#462a6a", css + js) and "skin/neutral.css" in html and 'data-rs="neutral"' in html)
     check("a. its own top colour = its background (Jarvis's status-bar strip takes it); the theme set before paint, never Jarvis's 'jtheme'",
-          '<meta name="theme-color" content="#000000">' in html and "d.setAttribute('data-theme', 'kalshi')" in html
+          '<meta name="theme-color" content="#090a0c">' in html and "d.setAttribute('data-theme', 'kalshi')" in html
           and html.index("data-theme', 'kalshi'") < html.index('href="kalshi.css') and "jtheme" not in html + js)
-    check("a. its own header: a column mark and the plain name Kalshi; no ticker tape, no aurora, no 3D orb",
-          'class="mark"' in html and "<h1>Kalshi</h1>" in html and 'id="tape"' not in html and 'class="aurora"' not in html and "korb.js" not in html)
+    check("a. its own header: a chart mark (no Greek column) and the plain name Kalshi; no ticker tape, no aurora, no 3D orb",
+          'class="mark"' in html and "M7 9h26M10 13h20" not in html and "<h1>Kalshi</h1>" in html and 'id="tape"' not in html and 'class="aurora"' not in html and "korb.js" not in html)
     check("a. framed (inside Jarvis): a 'framed' class before paint drops the second notch inset; on its own the inset stays",
           "if (window.top !== window) d.classList.add('framed')" in html and html.index("framed") < html.index('href="kalshi.css')
           and "html.framed main { padding-top: 16px; }" in css and "padding: calc(16px + env(safe-area-inset-top, 0px))" in css)
@@ -610,8 +612,8 @@ def run_browser(url, tmp):
         rb, rtr = realbot(time.time())
         open_("ok", rb)
         body = p.locator("#body").text_content()
-        check("d. LIVE · real money: a calm badge (OLYMPUS NIGHT lavender / violet / mint / gold, not red)", " ".join(p.locator("#mode").text_content().split()) == "LIVE · real money"
-              and p.evaluate("getComputedStyle(document.getElementById('mode')).color") in ("rgb(218, 203, 240)", "rgb(157, 89, 238)", "rgb(119, 219, 137)", "rgb(241, 193, 75)"), (p.inner_text("#mode"), p.evaluate("getComputedStyle(document.getElementById('mode')).color")))
+        check("d. LIVE · real money: a calm badge (obsidian white / silver / mint / gold, not red)", " ".join(p.locator("#mode").text_content().split()) == "LIVE · real money"
+              and p.evaluate("getComputedStyle(document.getElementById('mode')).color") in ("rgb(230, 233, 238)", "rgb(199, 205, 214)", "rgb(140, 217, 174)", "rgb(241, 193, 75)"), (p.inner_text("#mode"), p.evaluate("getComputedStyle(document.getElementById('mode')).color")))
         today = dt.datetime.now(NY).date().isoformat()
         tw = sum(1 for x in rtr if x["pnl"] is not None and x["pnl"] > 0 and et_day(x["t"]) == today)
         tl = sum(1 for x in rtr if x["pnl"] is not None and x["pnl"] < 0 and et_day(x["t"]) == today)
@@ -927,13 +929,13 @@ def run_browser(url, tmp):
         open_("ok", sample(time.time()))
         acc = lambda: p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--c').trim()")  # noqa: E731
         bg = lambda: p.evaluate(PAGE_BG_JS)  # noqa: E731
-        check("h. the Kalshi theme (OLYMPUS NIGHT violet #9d59ee) on its black background", p.get_attribute("html", "data-theme") == "kalshi"
-              and acc() == "#9d59ee" and night_black(bg()), (acc(), bg()))
+        check("h. the Kalshi theme (Renaissance obsidian silver #c7cdd6) on its matte black background", p.get_attribute("html", "data-theme") == "kalshi"
+              and acc() == "#c7cdd6" and bg() == "rgb(9, 10, 12)", (acc(), bg()))
         for val in ("reactor", '"reactor-ice"', "eclipse"):
             p.evaluate(f"localStorage.setItem('jtheme', {json.dumps(val)})")
             p.reload()
             ready(p)
-            check(f"h. Jarvis's jtheme {val} leaves it as it is", p.get_attribute("html", "data-theme") == "kalshi" and acc() == "#9d59ee")
+            check(f"h. Jarvis's jtheme {val} leaves it as it is", p.get_attribute("html", "data-theme") == "kalshi" and acc() == "#c7cdd6")
         p.evaluate("localStorage.removeItem('jtheme')")
 
         # ---- v3. alerts, live edge, Kelly, by market, by price, calibration (contract v3, 2026-11-03)
@@ -1067,8 +1069,8 @@ def run_browser(url, tmp):
             const a = [r.getPropertyValue('--c').trim(), r.getPropertyValue('--cr').trim(), r.getPropertyValue('--cy').trim(), JSON.stringify(o)];
             window.applyTheme(null); return a.concat([getComputedStyle(document.documentElement).getPropertyValue('--c').trim()]); }""")
         check("x. applyTheme(tokens): hex colours only (a CSS-looking value is dropped), null = the Kalshi colours again",
-              th[0] == "#ff00aa" and th[1] == "255,0,170" and th[2] == "#4b7a99" and "accent2" not in th[3] and th[4] == "#9d59ee", th)
-        check("x. the header mark is the plain SVG column: no 3D orb canvas (AGORA)", p.evaluate("!document.querySelector('canvas.orb') && !!document.querySelector('.mark svg')"))
+              th[0] == "#ff00aa" and th[1] == "255,0,170" and th[2] == "#4b7a99" and "accent2" not in th[3] and th[4] == "#c7cdd6", th)
+        check("x. the header mark is a plain SVG: no 3D orb canvas", p.evaluate("!document.querySelector('canvas.orb') && !!document.querySelector('.mark svg')"))
         # a v2 feed: the same sections from the recent trades list, said so; no alerts list -> a losing run is found
         lose = [{"t": n3 - 600 * i, "ticker": f"KXHYPE15M-X{i}", "title": "HYPE up or down", "side": "yes", "action": "buy", "contracts": 10,
                  "price": 0.96, "pnl": -9.6 if i < 3 else 0.4, "asset": "HYPE"} for i in range(8)]
@@ -1129,7 +1131,7 @@ def run_browser(url, tmp):
                     except Exception:
                         fin = False
                     if wdt == 375 and name == "wide":
-                        check("i. fonts settled (system fonts: SF Rounded for numbers, Iowan serif for headings)", fin)
+                        check("i. fonts settled (system fonts: SF Rounded for numbers, sans headings)", fin)
                 p.evaluate("document.fonts.ready.then(() => true)")
                 if p.locator("#posList > li.pos").count():
                     p.click("#posList > li >> nth=0 >> summary")

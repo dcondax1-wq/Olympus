@@ -3,7 +3,6 @@
 // While nothing is saved it shows the DEMO plan from fixture.json (never blank; changes made in the demo are not saved). Reads only published JSON of this site (Pythia's events, home.json), nothing is sent anywhere.
 // Text only through textContent / a value (no markup is built from data). window.PLANNER is the test hook.
 import * as C from './plannercore.js';
-import * as Scene from './plannerscene.js';
 import * as Day from '../olympus/day.js';
 
 const O = window.OLYMPUS || null;
@@ -13,7 +12,7 @@ const clear = (el) => { while (el.firstChild) el.removeChild(el.firstChild); };
 const TABS = ['today', 'calendar', 'tasks', 'projects', 'habits', 'goals', 'notes', 'focus', 'find', 'data'];
 const S = {
   state: null, demo: false, forced: false, fixture: null, day: '', today: '', tab: 'today', fixedNow: null, saveOk: null, savedAt: 0, arm: '', ready: false, from: [],
-  cal: { view: 'month', day: '' }, lane: 'today', proj: '', kind: 'auto', market: null, marketDemo: false, home: null, argo: null, argoReal: false, focus: null, scene: null, sheet: null,
+  cal: { view: 'month', day: '' }, lane: 'today', proj: '', kind: 'auto', market: null, marketDemo: false, home: null, argo: null, argoReal: false, focus: null, sheet: null,
   day0: null, inbox: [], inboxAdded: 0,   // your calendars (../day/day.json, the PC's own link only) and the iPhone inbox (../day/inbox.json), read only
 };
 const INBOX_KEY = 'planner.inbox.v1';     // { ids: [...] } the iPhone inbox items already added to this plan (so each is added once)
@@ -266,7 +265,7 @@ function goalSheet(g) {
     fields: [
       { key: 'name', type: 'text', label: 'Goal', value: g.name, max: 80 },
       { key: 'due', type: 'date', label: 'By when (optional)', value: g.due },
-      { key: 'argo', type: 'select', label: 'Linked Argo goal (read only)', value: g.argo, options: opts },
+      { key: 'argo', type: 'select', label: 'Linked money goal (read only)', value: g.argo, options: opts },
       { key: 'pct', type: 'select', label: 'Progress by hand (used when no task is linked)', value: g.pct - (g.pct % 10), options: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map((n) => [n, n + '%']) },
       { key: 'note', type: 'area', label: 'Note', value: g.note, max: 200, rows: 3 },
     ],
@@ -607,7 +606,7 @@ function renderGoals() {
     c.appendChild(bar(pr.pct, 'green'));
     c.appendChild(h('p', 'note', (pr.from === 'tasks' ? `${pr.done} of ${pr.total} linked tasks done` : 'Progress set by hand. Link tasks to follow it automatically.') + (g.due ? ' · by ' + C.dayLabel(g.due) : '')));
     const ag = g.argo && S.argo ? S.argo.find((a) => a.id === g.argo) : null;
-    if (g.argo) c.appendChild(h('p', 'note', ag ? `Argo goal: ${ag.name} (${ag.text}). Argo keeps its own progress.` : 'Linked to an Argo goal that is not on this phone now.'));
+    if (g.argo) c.appendChild(h('p', 'note', ag ? `Money goal: ${ag.name} (${ag.text}). The money goals keep their own progress.` : 'Linked to a money goal that is not on this phone now.'));
     if (g.note) c.appendChild(h('p', 'note', g.note));
     const seg = h('div', 'seg');
     if (pr.from === 'manual') { seg.appendChild(btn('-10%', () => change((st) => C.updateGoal(st, g.id, { pct: Math.max(0, g.pct - 10) })), 'small', 'Less progress on ' + g.name)); seg.appendChild(btn('+10%', () => change((st) => C.updateGoal(st, g.id, { pct: Math.min(100, g.pct + 10) })), 'small', 'More progress on ' + g.name)); }
@@ -617,7 +616,7 @@ function renderGoals() {
   }
   const ul = $('argoList'); clear(ul);
   const ag = S.argo || C.argoGoals(C.ARGO_STARTERS) || [];
-  $('argoNote').textContent = S.argoReal ? 'Read from Argo on this phone. Planner never changes them: link one to a goal above.' : 'Argo has no saved goals on this phone yet, so these are its starting goals. Open Argo to set your own.';
+  $('argoNote').textContent = S.argoReal ? 'Read from the money goals on this phone. Planner never changes them: link one to a goal above.' : 'No money goals saved on this phone yet, so these are the starting goals.';
   for (const a of ag) { const li = h('li', 'row'); const t = h('span', 'rowbtn static'); t.appendChild(h('span', 'txt', a.name)).appendChild(h('small', '', a.text)); li.appendChild(t); ul.appendChild(li); }
 }
 
@@ -852,7 +851,6 @@ async function boot() {
   S.inboxAdded = importInbox();
   if (S.inboxAdded) say(`${S.inboxAdded} item${S.inboxAdded === 1 ? '' : 's'} from your iPhone added to today.`);
   wire();
-  try { S.scene = Scene.mount($('scene'), { lite: !!(O && O.lite && O.lite()), reduced: window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, now: nowDate, hoursOf: (d) => { const p = C.etParts(d); return p.hh + p.mm / 60; } }); } catch (_) { S.scene = null; }
   render();
   tickTimer = setInterval(() => { if (!document.hidden) { renderClock(); renderRemind(); } }, 30000);
   setInterval(focusTick, 1000);

@@ -129,6 +129,10 @@ def part_a():
     check("a. help / steps / manual: the top row links ZEUS and each other", not any(bad.values()), bad)
     nolook = [p for p in ("help", "steps", "zeus", "manual", "doors", "whatsnew", "setup") if "olympus.theme.look." not in rd(p + ".html") or "olympus/themes.js" not in rd(p + ".html")]
     check("a. help, steps, zeus, manual, doors carry the OLYMPUS look (first-paint copy + themes.js)", not nolook, nolook)
+    with open(os.path.join(WEB, "agency", "index.html"), encoding="utf-8") as fh:
+        ag = fh.read()
+    check("a. agency/ (Websites) wears its Renaissance look (owner 2026-12-15: skin/modern.css), no violet NAV FX aurora",
+          'data-rs="modern"' in ag and "skin/modern.css" in ag and "navfx" not in ag)
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -197,7 +201,7 @@ def part_b(shots: bool):
                 ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1)"), lambda r: r.fulfill(status=204, body=""))
                 ctx.route(re.compile(r"/agency/my_leads\.json"), lambda r: r.fulfill(status=200, body="{}", content_type="application/json"))
                 ctx.add_init_script(CLS_JS)
-                for url in ("gate/index.html?mode=terminal", "hub/zeus.html", "agency/index.html"):   # omega 2026-12-08: the NAV FX home = the Terminal view
+                for url in ("gate/index.html?mode=terminal", "hub/zeus.html"):   # omega 2026-12-08: the NAV FX home = the Terminal view; agency/ left NAV FX 2026-12-15 (its Renaissance look, skin/modern.css)
                     errs: list = []
                     pg = ctx.new_page()
                     pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -213,8 +217,6 @@ def part_b(shots: bool):
                     still = rm == "reduce"
                     ok = r["nfx"] and r["aurora"] and night_black(r["bg"]) and r["cls"] < 0.05 and not errs and r["rolling"] == 0 \
                         and ((r["anim"] == "none" and r["tilt"] == 0) if still else (r["anim"] != "none" and (r["tilt"] > 0 or url == "hub/zeus.html")))
-                    if url == "agency/index.html":
-                        ok = ok and r["leads"] == "20"
                     if url.startswith("gate/index.html") and not still:
                         pg.wait_for_function("window.GATE_ARENAS && GATE_ARENAS.ready", timeout=20000)
                         a = pg.evaluate("""(() => { const t = [...document.querySelectorAll('.g-arena')]; const vh = innerHeight;

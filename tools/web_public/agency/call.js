@@ -87,8 +87,8 @@ function renderHero(Q) {
   rows.forEach(([label, n, pct], i) => {
     const y = 6 + i * 30, bw = Math.max(4, Math.round((n / max) * 150));
     svg.appendChild(sv('text', { x: 0, y: y + 15 }, label));
-    svg.appendChild(sv('rect', { x: 108, y: y + 2, width: 150, height: 18, rx: 6, fill: '#2a241c' }));
-    svg.appendChild(sv('rect', { x: 108, y: y + 2, width: bw, height: 18, rx: 6, fill: i === 0 ? '#9c6b3c' : i === 4 ? '#7f8a52' : '#c8a24a', class: 'bar' }));
+    svg.appendChild(sv('rect', { x: 108, y: y + 2, width: 150, height: 18, rx: 6, class: 'trk' }));   // colours: call.css (.funnel .trk / .bar)
+    svg.appendChild(sv('rect', { x: 108, y: y + 2, width: bw, height: 18, rx: 6, class: i === 0 ? 'bar b0' : i === 4 ? 'bar b4' : 'bar' }));
     svg.appendChild(sv('text', { x: 266, y: y + 16, class: 'n' }, String(n)));
     if (pct) svg.appendChild(sv('text', { x: 292, y: y + 16 }, pct));
   });

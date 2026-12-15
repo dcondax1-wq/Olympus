@@ -1,13 +1,15 @@
-/* MONEY PIPELINE: OLYMPUS NIGHT (black, #16131e cards, violet outlines + glow, gold accents only, mint for money), 390 px first, 44 px taps */
+/* MONEY PIPELINE: the Renaissance money look (renaissance/ob2.css: black, #16131e cards, thin violet lines, gold accents, mint for money), 390 px first, 44 px taps */
 :root { --bg: #000; --card: #16131e; --card2: #0c0a12; --line: #3e255e; --line2: #4d2e76; --glow: #9d59ee; --gold: #f1c14b; --mint: #77db89; --text: #ebe9f1; --muted: #898497; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+body { background: radial-gradient(120% 60% at 50% -10%, rgba(157, 89, 238, .13), transparent 60%) fixed, #000; }   /* day-skin-money: the Renaissance money look (renaissance/ob2.css), Inter, no serif */
 main { max-width: 720px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 8px) 16px calc(env(safe-area-inset-bottom, 0px) + 32px); }
-h1 { margin: 4px 0 2px; font: 600 1.7rem/1.15 "Iowan Old Style", Palatino, Georgia, serif; } h2 { margin: 0 0 10px; font: 600 1.1rem/1.2 "Iowan Old Style", Palatino, Georgia, serif; }
+h1 { margin: 4px 0 4px; font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -.02em; } h2 { margin: 0 0 10px; font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -.01em; }
 .sub, .muted { color: var(--muted); } .small { font-size: .85rem; } .src { margin: 6px 0 0; font-size: .85rem; color: var(--muted); }
-.card { background: linear-gradient(180deg, #1b1726, var(--card)); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin: 14px 0; }
-.goal { border-color: var(--line2); box-shadow: 0 0 26px rgba(157, 89, 238, .16); }
+.card { background: linear-gradient(180deg, #1a1624 0%, #16131e 60%, #14111b 100%); border: 1px solid rgba(77, 46, 118, .55); border-radius: 18px; padding: 16px; margin: 14px 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .045), 0 14px 34px -18px rgba(157, 89, 238, .35); }
+.goal { border-color: var(--line2); }
 .gh { display: flex; justify-content: space-between; align-items: center; gap: 10px; } .gh h2 { margin: 0; }
 .big { margin: 8px 0 10px; } .big b { font-size: 2rem; color: var(--gold); } .big span { color: var(--muted); }
 .bar { height: 14px; border-radius: 999px; background: var(--card2); border: 1px solid var(--line); overflow: hidden; }

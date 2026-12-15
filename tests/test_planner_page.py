@@ -1,6 +1,6 @@
 """PLANNER v2, the OLYMPUS planner (tools/web_public/planner/, AGORA look, 2026-11-10): calendar, projects and tasks, the trading day, habits, goals, focus timer, notes, search, export / import / .ics.
 
-  a. static: the files, the kit lines, the AGORA look, no markup from data, reads only Pythia's events, home.json and the fixture, the documented storage keys, the Jarvis card, the manifest, the sundial scene
+  a. static: the files, the kit lines, the Weekly Command look, no markup from data, reads only Pythia's events, home.json and the fixture, the documented storage keys, the Jarvis card, the manifest, the sundial scene
   b. the core in node (tests/planner_core_harness.cjs, 50+ checks): New York time and the clock change of Nov 1 2026, recurrence across it, the phrase parser (46 phrases), migrations from planner.agora.v1 and planner.v1,
      .ics, search, hostile input, lanes, steps, goals, habits and the heatmap, focus timer, reviews for Epilogue / Lyceum, market events, the bots' drawdown line, export / import, the demo
   c. Chromium 390 x 844 (and 375 x 667 with LITE and reduced motion): DEMO when empty, quick add, the sheets, calendar month / week / day, tasks and lanes, projects, habits, goals (Argo, read only), notes, focus, find,
@@ -29,13 +29,13 @@ D = os.path.join(AK.WEB, APP)
 
 def test_static():
     AK.static_kit(APP, NAME, reads=("../pythia/events.json", "../home.json", "../day/day.json", "../day/inbox.json"), storage="own")   # day/: your calendars, the PC's own link only (tests.test_calendar_sync)
-    html, js, core, css, scene = (AK.read(os.path.join(D, n)) for n in ("index.html", "planner.js", "plannercore.js", "planner.css", "plannerscene.js"))
+    html, js, core, css = (AK.read(os.path.join(D, n)) for n in ("index.html", "planner.js", "plannercore.js", "planner.css"))
     order = ["demoBar", "qForm", "tabs", "p-today", "p-calendar", "p-tasks", "p-projects", "p-habits", "p-goals", "p-notes", "p-focus", "p-find", "p-data"]
     idx = [html.index(f'id="{i}"') for i in order]
     check("a. the page order: demo bar, quick add, the ten tabs, then the ten panels", idx == sorted(idx), idx)
     check("a. ten tabs: Today, Calendar, Tasks, Projects, Habits, Goals, Notes, Focus, Find, Data", all(f'id="tab-{t}"' in html for t in ("today", "calendar", "tasks", "projects", "habits", "goals", "notes", "focus", "find", "data")))
-    check("a. the sheet (one editor for events, tasks, notes, projects, goals) is a dialog with a close button, and the header has the sundial canvas",
-          'role="dialog"' in html and 'aria-modal="true"' in html and 'id="sheetX"' in html and 'id="scene"' in html)
+    check("a. the sheet (one editor for events, tasks, notes, projects, goals) is a dialog with a close button; no marble sundial in the header (owner 2026-12-15: no Greek look)",
+          'role="dialog"' in html and 'aria-modal="true"' in html and 'id="sheetX"' in html and 'id="scene"' not in html and not os.path.isfile(os.path.join(D, "plannerscene.js")))
     check("a. storage is the phone's localStorage only, always in try / catch; no cookie, no sessionStorage, no IndexedDB",
           "localStorage.setItem" in js and "planner.agora.v2" in core and "document.cookie" not in js and "sessionStorage" not in js and "indexedDB" not in js and js.count("try {") >= 6)
     keys = ("planner.agora.v2", "planner.agora.v1", "planner.v1", "planner.sessions.v1", "planner.today.v1", "planner.focus.v1", "argo.goals.v1")
@@ -53,8 +53,8 @@ def test_static():
     check("a. the fixture has a checklist, events with repeats, projects, tasks (with steps, priorities and a Someday lane), habits with history, goals, notes with tags, a review, market events and example bot numbers (so the DEMO is never blank)",
           len(fx["checklist"]) >= 5 and any(e["repeat"] != "none" for e in fx["events"]) and len(fx["projects"]) >= 2 and any(t.get("steps") for t in fx["tasks"]) and any(t.get("lane") == "someday" for t in fx["tasks"]) and len(fx["habits"]) >= 2
           and fx["goals"] and fx["notes"] and fx["review"] and fx["market"] and fx["bots"]["accounts"])
-    check("a. the sundial scene is a plain 2D canvas (no WebGL, no library), holds still when LITE or reduced motion, and never throws",
-          "getContext('2d')" in scene and "webgl" not in scene.lower() and "requestAnimationFrame" not in scene and "lite" in scene and "reduced" in scene and "catch" in scene)
+    check("a. the Weekly Command look (owner 2026-12-15, like renaissance/planner.html): the wc skin last, light, no OLYMPUS NIGHT block, no violet aurora (panelfx)",
+          'data-rs="wc"' in html and "skin/wc.css" in html and 'content="light"' in html and "panelfx.js" not in html and "OLYMPUS NIGHT" not in css and "plannerscene" not in js)
     check("a. the AGORA look in the CSS: the sheet respects reduced motion and LITE, safe areas, 44 px taps, no neon", "prefers-reduced-motion" in css and 'data-oly-lite="1"' in css and css.count("min-height: 44px") >= 8 and "safe-area-inset" in css)
     check("a. a Playwright-free reader can run the core: tests/planner_core_harness.cjs exists", os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "planner_core_harness.cjs")))
 
@@ -126,13 +126,12 @@ def test_page():
               wins: document.querySelectorAll('.win').length, mrows: document.querySelectorAll('.mrow').length, bots: document.querySelector('.botbox').textContent, h1: document.querySelectorAll('h1').length, font: getComputedStyle(document.querySelector('h1')).fontFamily,
               bg: getComputedStyle(document.body).backgroundColor, theme: document.documentElement.dataset.theme, title: document.querySelector('#dayTitle').textContent, sub: document.querySelector('#daySub').textContent,
               cards: [...document.querySelectorAll('#v-today > .card > h2')].map((h) => h.textContent), rows: document.querySelectorAll('#v-today .rowbtn').length,
-              scene: (() => { const c = document.querySelector('#scene'); const g = c.getContext('2d'); const px = g.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < px.length; i += 4) if (px[i] > 0) n++; return n; })(),
               fixture: performance.getEntriesByType('resource').filter((r) => /fixture\\.json/.test(r.name)).length })""")
             check("c. nothing saved: the DEMO chip and the 'example plan' bar; Today has the trading day, Your day, the pre-session checklist, Tasks, Habits, the post-session review and the note; never blank",
                   d["demo"] and d["bar"] and d["cards"] == ["The trading day", "Your day", "Pre-session checklist", "Tasks", "Habits", "Post-session review", "Note for Mon 9 Nov"], d["cards"])
             check("c. Monday 09:41 New York: the clock, 'Entries open', the seven bot windows, the market events, the bots card says it is an example, the day picker says Mon 9 Nov / Today",
                   d["clock"] == "09:41" and d["phase"] == "Entries open" and d["wins"] == 7 and d["mrows"] >= 1 and "example" in d["bots"] and "left" in d["bots"] and d["title"] == "Mon 9 Nov" and d["sub"] == "Today", d)
-            check("c. the Renaissance look (owner 2026-12-15): an Inter title (no serif), a black / graphite body, data-theme agora (the kit token name), one h1; the sundial in the header is drawn (not blank)", AK.ren_font(d["font"]) and AK.ren_body(d["bg"]) and d["theme"] == "agora" and d["h1"] == 1 and d["scene"] > 500, d)
+            check("c. the Weekly Command look (owner 2026-12-15): a sans title (no serif), the light #fafafa page, data-theme agora, one h1", not any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")) and d["bg"] == "rgb(250, 250, 250)" and d["theme"] == "agora" and d["h1"] == 1, d)
             AK.shot(p, "planner-today-demo")
             t = AK.taps(p)
             check("c. every tap target is at least 44 x 44 px", not t, t[:5])
@@ -342,7 +341,7 @@ def test_page():
             tab(p, "goals")
             g = p.evaluate("() => ({ cards: [...document.querySelectorAll('#goalList .card')].map((c) => c.innerText), argo: document.querySelector('#argoList').innerText, note: document.querySelector('#argoNote').textContent })")
             check("c. Goals: a goal follows its linked tasks (1 of 2 = 50%) and shows the linked Argo goal's own name and target; a goal without tasks uses the hand-set 30% with -10% / +10% buttons; Argo's goals are listed read only",
-                  "50%" in g["cards"][0] and "1 of 2 linked tasks done" in g["cards"][0] and "$1,000 paid out" in g["cards"][0] and "30%" in g["cards"][1] and "+10%" in g["cards"][1] and "First payout" in g["argo"] and "Read from Argo" in g["note"], g)
+                  "50%" in g["cards"][0] and "1 of 2 linked tasks done" in g["cards"][0] and "$1,000 paid out" in g["cards"][0] and "30%" in g["cards"][1] and "+10%" in g["cards"][1] and "First payout" in g["argo"] and "Read from the money goals" in g["note"], g)
             p.locator("#goalList .card").nth(1).get_by_role("button", name="More progress").click()
             p.wait_for_timeout(100)
             check("c. +10% saves (30% to 40%); the Argo goals key is untouched", state(p)["goals"][1]["pct"] == 40 and rd(p, "argo.goals.v1") == argo)
@@ -516,7 +515,7 @@ def test_page():
             check("c. Saturday: 'Weekend', 'does not trade', no windows (an empty-state line), the planner still works", w[0] == "Weekend" and "does not trade" in w[1] and w[2] == 0 and w[3] == "Sat 14 Nov" and w[4] == 1 and not errs, w)
             ctx.close()
 
-            # ---- 14. small phone, LITE, reduced motion: every tab, the sheet, still scene
+            # ---- 14. small phone, LITE, reduced motion: every tab, the sheet
             ctx, p, errs, seen, off = AK.page(br, origin, w=375, h=667, reduced=True, lite=True)
             AK.open_app(p, origin, APP, MON + "&q=low")
             bad = []

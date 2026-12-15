@@ -11,7 +11,7 @@
   const BLOCKS = [
     { days: [0], start: '20:00', end: '20:10', kind: 'bots', what: 'Sunday night PC check', how: 'PC on, NinjaTrader connected, STATUS green. The market opened at 18:00; the bot starts watching at 02:00.' },
     { days: [1, 2, 3, 4], start: '21:00', end: '21:05', kind: 'bots', what: 'Night check', how: 'PC on and connected. The bot works 02:00 to 08:00 ET while you sleep: most trades happen then.' },
-    { days: WK, start: '08:45', end: '08:55', kind: 'bots', what: 'Before the open', how: 'Open Hestia: did it trade overnight? $ today, $ room left. Anything red: look at the PC.', link: ['Hestia', '../hestia/'] },
+    { days: WK, start: '08:45', end: '08:55', kind: 'bots', what: 'Before the open', how: 'Open NQ Trading: did it trade overnight? $ today, $ room left. Anything red: look at the PC.', link: ['NQ Trading', '../renaissance/trading.html'] },
     { days: WK, start: '12:00', end: '12:05', kind: 'bots', what: 'Lunch look', how: 'Phone only: a trade open? Room left OK? Then leave it alone.' },
     { days: WK, start: '16:15', end: '16:25', kind: 'bots', what: 'After the close', how: 'No trade open (MFFU needs flat by 16:10). Note today\'s $ in Planner. Done.', link: ['Planner', '../planner/'] },
     { days: [5], start: '16:30', end: '17:15', kind: 'review', what: 'Friday weekly review', how: 'Open ZEUS this week: $ and trades per account, Zlarior and ATLAS vs 2026, next week\'s news days and decisions. The PC builds it from 16:15 ET and updates itself Fri/Sat when flat.', link: ['ZEUS this week', 'week.html'] },

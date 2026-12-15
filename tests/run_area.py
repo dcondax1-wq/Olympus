@@ -65,6 +65,7 @@ AREAS["inventory"] = ["inventory"]   # night-1215-inventory: the permanent syste
 AREAS["pc"] += ["start_api", "launch_checklist", "nt_outgoing", "nt_exec_audit", "selfheal", "ops", "run_switch", "new_accounts", "go",
                 "nt_roll_guard", "broker_balance", "eval_fix", "fsutil", "account_rename", "tick_retention"]
 AREAS["money"] += ["widget", "money_dash"]      # night-revamp-dash 2026-11-20: the Scriptable widget + Glance page (tools/web_public/widget/)
+AREAS["money"].append("ren_skin")      # day-skin-money 2026-12-15: the Renaissance skin on the old AGORA-shell pages (tools/build_skin.py, tools/web_public/renaissance/skin/)
 AREAS["olympus"].append("olympus_shell")  # night-revamp-main 2026-11-20: the main pages: no sideways scroll, nothing under the bottom bar, keys above the home bar (tools/olympus_shell_audit.py)
 AREAS["agency"].append("web_expert")       # team web-expert 2026-11-20: agency/expert/ (the playbook, the 5-tap diagnosis) + Jarvis 'web' answers
 AREAS["jarvis"].append("jarvis_shortcuts")  # team JARVIS 2026-11-20: the Siri / Shortcuts page + the "Add to Home Screen" hint

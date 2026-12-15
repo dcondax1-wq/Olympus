@@ -10,7 +10,7 @@ Olympus HQ City (world/hq.html + hq.css + hq.js: the painting, 6 live labels, 6 
              >= 44 px, no sideways scroll; the Wall room: each real account's $ on its own screen (+$213, -$40), back = out (#hash);
              the Brain room: the bots' own thoughts, never the hidden bot's; the Vault: paid / spent / net from money/truth.json;
              with no data at all every number says "waiting for data" (never a made-up one).
-  c. MONEY   business/truth.html wears the hall (truth-art.css): the four boxes each show a vault from olympus/art/money_hall.webp.
+  c. MONEY   business/truth.html wears the Renaissance money cards since 2026-12-15 (owner: no Greek look): no painted hall, no truth-art.css.
   d. HOME    the hero opens HQ City; the status pill says what it knows ("waiting for data" with no PC report); the 8 group
              pictures load.
 
@@ -31,9 +31,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 WEB = os.path.join(ROOT, "tools", "web_public")
 ART = os.path.join(WEB, "olympus", "art")
-PAGES = {"gate/index.html": "gate/", "world/hq.html": "world/", "business/truth.html": "business/"}
+PAGES = {"gate/index.html": "gate/", "world/hq.html": "world/"}
 CODE = ["gate/art.js", "world/hq.js"]
-STYLES = ["gate/art.css", "world/hq.css", "business/truth-art.css"]
+STYLES = ["gate/art.css", "world/hq.css"]
 IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1"
 WANT = {"titan": "+$173", "aegis": "$1,025", "prometheus": "6", "athena": "199", "reactor": "4", "gateway": "11"}
 RES: list = []
@@ -70,7 +70,7 @@ def test_static():
             named |= {n for n in names if n in sizes}
             missing += [(rel, n) for n in names if n not in sizes and not n.startswith("room_")]
     rooms = [f"room_{k}.webp" for k in ("brain", "vault", "portal", "archive", "reactor", "screens")]
-    check("a. every picture a page names exists (Home, HQ City + its 6 rooms, Money Truth)", not missing and all(r in sizes for r in rooms), (missing, [r for r in rooms if r not in sizes]))
+    check("a. every picture a page names exists (Home, HQ City + its 6 rooms)", not missing and all(r in sizes for r in rooms), (missing, [r for r in rooms if r not in sizes]))
     check("a. every <img> on those pages has width + height (no layout jump)", not nosize, nosize[:5])
     hq = read("world/hq.html")
     vals = re.findall(r'<span class="hq-v"[^>]*>([^<]*)</span>', hq)
@@ -185,15 +185,13 @@ def test_browser():
               sum(1 for t, wt in lab if wt) == 5 and all(re.search(r"waiting|no fresh", t) for t, wt in lab if wt) and dock[:2] == ["waiting for data", "waiting for data"], (lab, dock))
         ctx.close()
 
-        # c. Money Truth wears the hall
-        if os.path.isfile(os.path.join(WEB, "business", "truth.html")) and "truth-art.css" in read("business/truth.html"):
-            ctx, pg, errs = page("business/truth.html")
-            pg.wait_for_timeout(1200)
-            mt = pg.evaluate("() => [[...document.querySelectorAll('.mt-card')].map((c) => getComputedStyle(c, '::before').backgroundImage.includes('money_hall.webp')), getComputedStyle(document.body, '::before').backgroundImage.includes('money_hall.webp'), document.documentElement.scrollWidth <= innerWidth + 1]")
-            check("c. Money Truth: the hall behind the page, each of the four boxes with its vault, no sideways scroll", len(mt[0]) == 4 and all(mt[0]) and mt[1] and mt[2], mt)
-            ctx.close()
-        else:
-            check("c. Money Truth page (helper B's business/truth.html) carries truth-art.css", False, "business/truth.html missing or not skinned")
+        # c. Money Truth wears the Renaissance money cards (owner 2026-12-15: no Greek look): no painted hall, Inter, the ob2 card
+        ctx, pg, errs = page("business/truth.html")
+        pg.wait_for_timeout(1200)
+        mt = pg.evaluate("() => [document.querySelectorAll('.mt-card').length, [...document.querySelectorAll('.mt-card')].some((c) => getComputedStyle(c, '::before').backgroundImage.includes('money_hall')), getComputedStyle(document.querySelector('h1')).fontFamily, document.documentElement.scrollWidth <= innerWidth]")
+        check("c. Money Truth: four boxes on the Renaissance money cards, no painted hall, a sans title, no sideways scroll",
+              mt[0] == 4 and not mt[1] and "Inter" in mt[2] and "serif" not in mt[2].replace("sans-serif", "") and mt[3] and "truth-art.css" not in read("business/truth.html"), mt)
+        ctx.close()
 
         # d. Home: the hero opens HQ City, the pill says what it knows, the group pictures load
         ctx, pg, errs = page("gate/index.html?oly-tier=lite&mode=terminal", data="none")

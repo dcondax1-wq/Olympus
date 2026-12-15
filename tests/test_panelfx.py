@@ -2,8 +2,9 @@
 Trading, Business (index, accounts, mffu) and Planner.
 
     python -X utf8 -m tests.test_panelfx            (--static: no browser)
-a. static: the effects load after the content (defer, at the end of body, the css injected by the script), the navy look on Trading +
-   Business (nq/nqtheme.css), the Planner has no gold token left, no network / storage in the layer
+a. static: the effects load after the content (defer, at the end of body, the css injected by the script), the navy look on Trading
+   (nq/nqtheme.css), no network / storage in the layer; Business and the Planner no longer load it (owner 2026-12-15: they wear their
+   Renaissance area look, skin/money.css, skin/galaxy.css, skin/wc.css)
 b. browser 390 x 844: the aurora runs (2D canvas, fixed, behind), cards are glass, chart lines glow, nothing moves the layout (the cards'
    boxes are the same before and after the effects), no sideways scroll; reduced motion: one still frame, no reveal hiding a card
 """
@@ -16,7 +17,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 WEB = os.path.join(ROOT, "tools", "web_public")
-PAGES = {"trading/": "night", "business/": "night", "business/accounts.html": "night", "business/mffu.html": "night", "planner/": "night"}   # OLYMPUS NIGHT everywhere (owner 2026-11-20)
+PAGES = {"trading/": "night"}   # the Trading page only since 2026-12-15 (Business + Planner wear their Renaissance area look)
+OFF = {"business/": "money", "business/accounts.html": "money", "business/mffu.html": "galaxy", "planner/": "wc"}
 FAILS: list = []
 N = [0]
 
@@ -42,10 +44,10 @@ def static():
         check(f"a. {page}: no render-blocking effects stylesheet (panelfx.js adds it after the paint)", "panelfx.css" not in html)
         if page != "planner/":
             check(f"a. {page}: the navy trading-terminal look (nq/nqtheme.css) loaded last in <head>", '../nq/nqtheme.css' in html and html.index("nqtheme.css") > html.index("agora.css") and html.index("nqtheme.css") < html.index("</head>"))
-    pl = read("planner/planner.css")
-    check("a. planner: OLYMPUS NIGHT tokens (black, violet glass #16131e -> #020204, violet lines, bright-gold accent, mint profit)",
-          all(x in pl for x in ("--ag-night: #000000 !important", "linear-gradient(180deg, #16131e, #020204)", "--ag-line: #3e255e !important", "--ag-gold: #f1c14b !important", "--ag-olive-text: #77db89 !important")))
-    check("a. planner sundial: no old brown gold left in the drawing", not re.search(r"#c8a24a|#e0b060", read("planner/plannerscene.js")))
+    for page, area in OFF.items():
+        html = read(page + ("index.html" if page.endswith("/") else ""))
+        check(f"a. {page}: no violet aurora (no panelfx.js, no nq/nqtheme.css); its Renaissance area skin skin/{area}.css instead",
+              "panelfx.js" not in html and "nqtheme.css" not in html and f'data-rs="{area}"' in html and f"skin/{area}.css" in html)
     check("a. the effects are grey / light grey (violet retired 2026-12-15) / bright gold (no cyan)", "122, 125, 128" in css and "241, 193, 75" in css and "34, 211, 238" not in css and "34,211,238" not in js)
     check("a. the layer: no network, no storage, no innerHTML", not re.search(r"fetch\(|XMLHttpRequest|localStorage|sessionStorage|innerHTML", js))
     check("a. the layer: reduced motion honoured (JS still frame + CSS)", "prefers-reduced-motion" in js and "prefers-reduced-motion" in css and "st.aurora = 'still'" in js)
