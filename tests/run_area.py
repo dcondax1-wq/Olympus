@@ -876,6 +876,7 @@ AREAS["olympus"].append("kgraph")   # day-kgraph 2026-12-14: the Knowledge Graph
 SLOW.add("kgraph")
 AREAS["olympus"].append("weekly_command")  # day-wcmd 2026-12-14: Weekly Command planner (renaissance/planner.html + wc*.js, refs 01-04; browser)
 AREAS["olympus"].append("wc_depts")        # day-wcmd 2026-12-14: Weekly Command Tasks / Goals (ref 05) / More + 12 departments (wctasks/wcgoals/wcmore.js; browser)
+AREAS["pc"].append("loopspeed"); AREAS["nq"].append("loopspeed")   # night-1215-loopspeed: ATLAS probes its open before the read-only work, budgeted tail
 SLOW.add("weekly_command")
 SLOW.add("wc_depts")
 

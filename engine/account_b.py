@@ -1676,15 +1676,16 @@ class AccountB:
         except Exception:  # noqa: BLE001
             pass
 
-    def size_risk(self, t, d, risk, px_open=None):
+    def size_risk(self, t, d, risk, *px_now):
         """(points to size from, why not) for a probe (night-1215-loopspeed, every probe: on time and late). The MARKET order
         fills at the price NOW, not the open the signal priced: size from the LARGER of the open's stop distance and the
-        distance from the latest known price (the open's mark, LIT's last close) to the stop, so the size can only shrink;
+        distance from each latest known price (px_now: the open's mark, a late probe's price now; LIT's last close) to the
+        stop, so the size can only shrink;
         a price already past the stop or the target is not chased. Never raises."""
         try:
             stop, tgt = float(t["stop"]), float(t["target"])
             pxs = []
-            for p in (px_open, (getattr(self.bot, "state", None) or {}).get("price")):
+            for p in (*px_now, (getattr(self.bot, "state", None) or {}).get("price")):
                 try:
                     if p is not None and float(p) > 0:
                         pxs.append(float(p))
