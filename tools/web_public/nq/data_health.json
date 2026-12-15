@@ -1,10 +1,10 @@
 {
  "v": 1,
  "kind": "data-health",
- "built": "2026-12-14 21:01 ET",
- "built_t": 1797300097,
- "status": "red",
- "say": "1 red of 15 checks. NQ 5m vs the PC's chart bars: 267 common bars; 267 closes differ by more than 1 tick (largest 276.75 pts at Tue Dec 01 09:15 ET); the PC's bars run to Wed Dec 02 08:30 ET.",
+ "built": "2026-12-14 21:33 ET",
+ "built_t": 1797302008,
+ "status": "green",
+ "say": "All 13 data files clean and current (newest session 2026-12-14).",
  "sessions": 30,
  "from": "2026-11-03",
  "to": "2026-12-14",
@@ -243,11 +243,11 @@
   },
   {
    "what": "NQ 5m vs the PC's chart bars",
-   "status": "red",
+   "status": "green",
    "n": 267,
-   "off": 267,
-   "max_pts": 276.75,
-   "say": "267 common bars; 267 closes differ by more than 1 tick (largest 276.75 pts at Tue Dec 01 09:15 ET); the PC's bars run to Wed Dec 02 08:30 ET",
+   "off": 0,
+   "max_pts": 0.0,
+   "say": "267 common bars; 0 closes differ by more than 1 tick (the PC's old-contract bars lifted by the recorded roll: MNQ 12-26 +276.75); the PC's bars run to Wed Dec 02 08:30 ET",
    "ahead": 0
   },
   {

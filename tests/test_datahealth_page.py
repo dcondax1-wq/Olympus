@@ -101,6 +101,17 @@ def part_a():
         rec2 = DH.page(now, td)
         y = {c["what"]: c for c in rec2["cross"]}["NQ 5m vs the PC's chart bars"]
         check("a. pc_live compared: 1 close off, 1 bar newer named", y["off"] == 1 and y["ahead"] == 1 and "newer" in y["say"], y)
+        import pandas as pd                                   # finder 12-14: old-contract PC bars vs the back-adjusted file
+        with open(os.path.join(td, "NQ_rolls.json"), "w") as fh:
+            json.dump({"rolls": [{"from": "NQU26", "to": "NQZ26", "switch_t": 1, "gap": 10.0},
+                                 {"from": "NQZ26", "to": "NQH27", "switch_t": 2, "gap": 276.75}]}, fh)
+        lv = pd.DataFrame({"time": [1, 2, 3], "open": [1.0] * 3, "high": [1.0] * 3, "low": [1.0] * 3, "close": [100.0] * 3,
+                           "sym": ["MNQ 12-26", "MNQ 09-26", "MNQ 03-27"]})
+        adj, said = DH.on_anchor(lv, td)
+        check("a. PC bars lifted by contract: 12-26 +276.75, 09-26 +286.75 (both rolls), 03-27 (anchor) as is",
+              list(adj["close"]) == [376.75, 386.75, 100.0] and "MNQ 12-26 +276.75" in said and list(lv["close"]) == [100.0] * 3, (list(adj["close"]), said))
+        y2 = {c["what"]: c for c in DH.page(now, td)["cross"]}["NQ 5m vs the PC's chart bars"]
+        check("a. numeric 6th column (no contract label) -> nothing lifted", y2["off"] == 1 and "lifted" not in y2["say"], y2)
         out = os.path.join(td, "dh.json")
         DH.write_page(rec2, out)
         blob = open(out, encoding="utf-8").read()

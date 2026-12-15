@@ -370,6 +370,38 @@ def _compare(a, b, label: str, since: int) -> dict:
             "say": f"{len(j):,} common bars; {off:,} closes differ by more than 1 tick" + (f" (largest {mx:g} pts at {_et_txt(worst)})" if off else "")}
 
 
+_MONTH = {"03": "H", "06": "M", "09": "U", "12": "Z"}
+
+
+def on_anchor(live, data_dir: str = DATA):
+    """The PC's chart bars carry their contract ("MNQ 12-26"); data/NQ_5m.csv is back-adjusted onto the newest contract
+    (data/NQ_rolls.json). Lift each old-contract bar by the gaps of every roll from its contract on, so both sides compare
+    in one price space (finder 12-14: the 12-26 bars read 276.75 off = exactly the Z26->H27 gap, a false red).
+    -> (frame, "MNQ 12-26 +276.75" text or "")."""
+    if "sym" not in live.columns:
+        return live, ""
+    try:
+        with open(os.path.join(data_dir, "NQ_rolls.json"), encoding="utf-8") as fh:
+            rolls = json.load(fh).get("rolls", [])
+    except (OSError, ValueError):
+        return live, ""
+    live = live.copy()
+    said = []
+    for lab in sorted({str(v) for v in live["sym"].dropna().unique()}):
+        m = re.search(r"(\d{2})-(\d{2})$", lab)
+        code = f"NQ{_MONTH.get(m.group(1), '?')}{m.group(2)}" if m else None
+        i = next((k for k, r in enumerate(rolls) if r.get("from") == code), None)
+        if i is None:
+            continue
+        gap = sum(float(r.get("gap", 0)) for r in rolls[i:])
+        if gap:
+            rows = live["sym"].astype(str) == lab
+            for col in ("open", "high", "low", "close"):
+                live.loc[rows, col] = live.loc[rows, col] + gap
+            said.append(f"{lab} {gap:+g}")
+    return live, ", ".join(said)
+
+
 def cross_checks(sess: list, data_dir: str = DATA) -> list:
     out = []
     since = _window(sess[0])[0]
@@ -383,7 +415,10 @@ def cross_checks(sess: list, data_dir: str = DATA) -> list:
         out.append({"what": "NQ 5m vs NQ 1m resampled", "status": "red", "n": 0, "say": "NQ_5m.csv or NQ_1m.csv missing"})
     live = _read(os.path.join(data_dir, "pc_live", "NQ_5m.csv"))
     if live is not None and n5 is not None and len(live):
+        live, lifted = on_anchor(live, data_dir)
         c = _compare(n5, live, "NQ 5m vs the PC's chart bars", since)
+        if lifted:
+            c["say"] += f" (the PC's old-contract bars lifted by the recorded roll: {lifted})"
         lt = int(live["time"].max())
         c["say"] += f"; the PC's bars run to {_et_txt(lt + 300)}"
         c["ahead"] = int((live["time"] > int(n5["time"].max())).sum())
