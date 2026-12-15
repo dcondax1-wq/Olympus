@@ -841,6 +841,13 @@ class Account:
         """Why this account takes no new entry now (None = it may)."""
         if self.router.killed():
             return "kill switch"
+        try:                              # night-1215 ARGUS v2 entry gate: OFF by default (LE_ARGUS_GATE=1); new entries only
+            from .argus.gate import entry_gate
+            g = entry_gate(now=now)
+            if g:
+                return g
+        except Exception:  # noqa: BLE001
+            pass
         dis = self.disabled_reason()
         if dis:
             return f"disabled: {dis}"

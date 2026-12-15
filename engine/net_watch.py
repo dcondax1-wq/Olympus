@@ -89,7 +89,8 @@ def _write_json(p, obj) -> None:
         tmp = f"{p}.{os.getpid()}.tmp"
         with open(tmp, "w", encoding="utf-8") as fh:
             json.dump(obj, fh, separators=(",", ":"))
-        os.replace(tmp, p)
+        from .fsutil import replace as _fs_replace   # retried: Windows / OneDrive lock the target a moment
+        _fs_replace(tmp, p)
     except OSError:
         pass
 

@@ -48,6 +48,8 @@ WORK = os.path.join(ROOT, "data", "pc_report")
 REPORT = os.path.join(ROOT, "tools", "pc_report.py")
 TASK_PS1 = os.path.join(ROOT, "scripts", "pc_report_task.ps1")
 TASK_NAME = "OlympusPCReport"
+ARGUS_PS1 = os.path.join(ROOT, "scripts", "argus_task.ps1")
+ARGUS_TASK = "OlympusArgus"          # night-1215: the independent ARGUS v2 watchdog task (installed only with LE_ARGUS_TASK=1)
 FIRST_S = 120.0                  # after the server start (the bot's first heartbeat is written by then)
 EVERY_S = 300.0
 LATE_S = 20 * 60                 # the task runs every 15 minutes: older than this = the task is not doing its job
@@ -168,6 +170,7 @@ class Keeper:
         self.windows = (os.name == "nt") if is_windows is None else is_windows
         self.log = log or (lambda t: print(t, flush=True))
         self.task_checked = False
+        self.argus_checked = False
         self.tested = False
         self.cleaned = False
         self.hidden = False
@@ -206,6 +209,22 @@ class Keeper:
         ok = rc == 0
         self.log(f"[report keeper] the phone report task {TASK_NAME} was missing: {'re-installed' if ok else 'could not re-install it (the keeper runs the report itself)'}")
         return "installed" if ok else "failed"
+
+    def ensure_argus_task(self, env=None) -> str:
+        """night-1215: 'off' (LE_ARGUS_TASK is not 1: the default) | 'skip' | 'there' | 'installed' | 'failed'. Once per start."""
+        self.argus_checked = True
+        e = os.environ if env is None else env
+        if str(e.get("LE_ARGUS_TASK", "")).strip() != "1":
+            return "off"
+        if not self.windows or not os.path.exists(ARGUS_PS1):
+            return "skip"
+        rc, _ = self.run(["schtasks", "/Query", "/TN", ARGUS_TASK], 20)
+        if rc == 0:
+            return "there"
+        rc, _ = self.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", ARGUS_PS1,
+                          "-Python", _python()], 120)
+        self.log(f"[report keeper] the ARGUS watchdog task {ARGUS_TASK} was missing: {'installed' if rc == 0 else 'could not install it'}")
+        return "installed" if rc == 0 else "failed"
 
     def ensure_topic(self) -> bool:
         """pc_report --test once per server start: makes the private alert topic if there is none, one test push the first
@@ -267,6 +286,8 @@ class Keeper:
                 res["hidden"] = (self.hide_tasks() or {}).get("fixed")
             if not self.tested:
                 res["topic"] = self.ensure_topic()
+            if not self.argus_checked:
+                res["argus_task"] = self.ensure_argus_task()
             age = self.report_age(now)
             res["age_s"] = age
             if age is None or age > LATE_S:
@@ -299,7 +320,8 @@ class Keeper:
             with open(tmp, "w", encoding="utf-8") as fh:
                 json.dump({"t": int(self.beat_t), "pid": os.getpid(), "gen": self.gen, "revived": self.revived,
                            "net": self.last.get("net"), "fast_rc": self.last.get("fast_rc")}, fh)
-            os.replace(tmp, self.beat_path)
+            from .fsutil import replace as _fs_replace   # retried: Windows / OneDrive lock the target a moment
+            _fs_replace(tmp, self.beat_path)
         except OSError:
             pass
 

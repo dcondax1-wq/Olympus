@@ -98,7 +98,8 @@ def report_checks(tmp):
     check("A5. note_post never raises on junk", PR.note_post({}, None, False, None, now) is None)
     src = open(os.path.join(ROOT, "tools", "pc_report.py"), encoding="utf-8").read()
     check("A6. main(): the task's run calls the net watch; never the keeper's child or the net watch's own report",
-          'a.by not in ("keeper", "netwatch")' in src and "_nw.maybe_run(by=a.by" in src)
+          'if a.by != "netwatch":' in src and "_nw.maybe_run(by=a.by" in src
+          and src.find('if not a.dry_run and a.by != "keeper":') < src.find("_nw.maybe_run(by=a.by"))
 
 
 # ------------------------------------------------------------------------------------------------ C: net watch

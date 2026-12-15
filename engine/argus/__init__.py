@@ -1,4 +1,8 @@
-r"""ARGUS: the PC's health watch (night-argus 2026-12-10). Owner guide: docs/ARGUS.md.
+r"""ARGUS v1: the PC's health watch (night-argus 2026-12-10). Owner guide: docs/ARGUS.md.
+
+night-1215 (ARGUS v2): this file moved from engine/argus.py into the package unchanged in behaviour (its state-change log is now
+logs/argus/transitions.jsonl). v2 lives beside it: beats.py (one heartbeat per subsystem), machine.py (10 states + policy),
+incidents.py (the shared incident schema, logs/argus/incidents.jsonl), watchdog.py (the independent process), gate.py (gates).
 
 Why (2026-12-09): NinjaTrader closed at ~20:10 ET and the bots were blind for 2 hours; ~5 five-minute FEED STALE gaps a day;
 the bot server froze on 12-08 (engine/deadman.py landed for that). Until now the PC report had one light per problem
@@ -49,8 +53,8 @@ LE_ARGUS_RECOVER=1): NinjaTrader.exe is OPENED (never restarted, never killed) w
   the server's process tree). With the flag off the same check runs as a shadow: "would open NinjaTrader" goes to the incident log.
   Rollback: `python -m engine.argus --recover off` (or delete data/argus.json); LE_ARGUS=0 turns ARGUS off entirely.
 
-Files (gitignored, logs/argus/): state.json (the current state + today's counts), incidents.jsonl (every state change and every
-recovery decision, capped). The status post carries tiny(): reporter.ag in tools/pc_report.py's core post (~150 bytes).
+Files (gitignored, logs/argus/): state.json (the current state + today's counts), transitions.jsonl (every state change and every
+recovery decision, capped; was incidents.jsonl until 2026-12-15, which now holds the shared incident schema: engine/argus/incidents.py). The status post carries tiny(): reporter.ag in tools/pc_report.py's core post (~150 bytes).
 
   python -X utf8 -m engine.argus                  the state now (reads, writes nothing)
   python -X utf8 -m engine.argus --incidents 20   the last incidents
@@ -70,7 +74,7 @@ import time
 from zoneinfo import ZoneInfo
 
 ET = ZoneInfo("America/New_York")
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # engine/argus/__init__.py -> the repo
 
 HEALTHY, DEGRADED, DATA_STALE = "HEALTHY", "DEGRADED", "DATA_STALE"
 ORDER_LOST, PENDING, RECOVERING = "ORDER_CONNECTION_LOST", "RECOVERY_PENDING", "RECOVERING"
@@ -106,7 +110,7 @@ SCAN_MAX_FILES, SCAN_MAX_S = 5000, 4.0
 LIVE_ORDER_STATES = {"INITIALIZED", "SUBMITTED", "ACCEPTED", "TRIGGERPENDING", "WORKING", "CHANGEPENDING", "CHANGESUBMITTED",
                      "CANCELPENDING", "CANCELSUBMITTED", "PENDINGSUBMIT", "PENDINGCHANGE", "PENDINGCANCEL", "PARTFILLED"}
 STATE_REL = os.path.join("logs", "argus", "state.json")
-INC_REL = os.path.join("logs", "argus", "incidents.jsonl")
+INC_REL = os.path.join("logs", "argus", "transitions.jsonl")   # night-1215 ARGUS v2: v1's state changes; incidents.jsonl = the shared schema (engine/argus/incidents.py)
 AUDIT_REL = os.path.join("logs", "argus", "win_audit.json")
 SWITCH_REL = os.path.join("data", "argus.json")
 SH_NT_REL = os.path.join("data", "self_heal_nt.json")
@@ -152,7 +156,7 @@ def _write_json(path, obj) -> None:
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
         json.dump(obj, fh, separators=(",", ":"), default=str)
-    from .fsutil import replace as _fs_replace   # retried: Windows / OneDrive lock the target a moment
+    from ..fsutil import replace as _fs_replace   # retried: Windows / OneDrive lock the target a moment
     _fs_replace(tmp, path)
 
 
@@ -169,7 +173,7 @@ def day_of(t) -> str:
 # ------------------------------------------------------------------------------------------------ the session clock
 def _halted(now) -> bool:
     try:
-        from .cme_calendar import halted
+        from ..cme_calendar import halted
         return bool(halted(float(now)))
     except Exception:  # noqa: BLE001
         return False
@@ -210,7 +214,7 @@ def version(root: str = ROOT) -> str | None:
     """The running commit (sha7) for the incident log + the CLI: engine/pc_checklist.version, the one that already rides the
     status post (ck.up.v, with its pending-update flag). Not repeated in ARGUS's status block. None if unknown; never raises."""
     try:
-        from .pc_checklist import version as _v
+        from ..pc_checklist import version as _v
         return _v(root).get("v")
     except Exception:  # noqa: BLE001
         return None
@@ -218,7 +222,7 @@ def version(root: str = ROOT) -> str | None:
 
 def nt_folder(env=None):
     try:
-        from .self_heal import nt_folder as _f
+        from ..self_heal import nt_folder as _f
         return _f(env)
     except Exception:  # noqa: BLE001
         return None
@@ -236,7 +240,7 @@ def read_accounts(folder) -> tuple:
     except OSError:
         return {}, None
     try:
-        from .broker_balance import parse
+        from ..broker_balance import parse
         return parse(text), mt
     except Exception:  # noqa: BLE001
         return {}, mt
@@ -326,7 +330,7 @@ def positions_open(folder, rows: dict, now) -> str | None:
     engine/deadman.NT_POS_FRESH_S) or a row of the newest accounts.csv write with unrealized P&L not 0 = open."""
     known = False
     try:
-        from .deadman import nt_open
+        from ..deadman import nt_open
         if nt_open(folder, now):
             return "open"
         if folder and os.path.isdir(os.path.join(folder, "outgoing")):
@@ -376,7 +380,7 @@ def disk_free_gb(root: str = ROOT):
 
 def clock_drift(root: str, now):
     try:
-        from .self_heal import clock_drift as _cd
+        from ..self_heal import clock_drift as _cd
         v = _cd(root, now)
         return None if v is None else round(float(v), 1)
     except Exception:  # noqa: BLE001
@@ -654,7 +658,7 @@ def append_incidents(root: str, events: list) -> None:
                 tmp = p + ".tmp"
                 with open(tmp, "w", encoding="utf-8") as fh:
                     fh.writelines(lines[-(INC_KEEP // 2):])
-                from .fsutil import replace as _fs_replace   # retried: Windows / OneDrive locks
+                from ..fsutil import replace as _fs_replace   # retried: Windows / OneDrive locks
                 _fs_replace(tmp, p)
     except OSError:
         pass
@@ -774,7 +778,7 @@ def _run_ok(root: str, now) -> str | None:
     if not should_run(root):
         return "the bot is not meant to run (no data/autostart.json or a supervisor.stop)"
     try:
-        from .deadman import stopped_on_purpose
+        from ..deadman import stopped_on_purpose
         return stopped_on_purpose(root, now)
     except Exception:  # noqa: BLE001
         return None
@@ -782,7 +786,7 @@ def _run_ok(root: str, now) -> str | None:
 
 def _exe() -> str | None:
     try:
-        from .go import NT_EXE
+        from ..go import NT_EXE
         return NT_EXE if os.path.isfile(NT_EXE) else None
     except Exception:  # noqa: BLE001
         return None
@@ -883,7 +887,7 @@ def maybe_recover(root: str = ROOT, env=None, now=None, say=None, ctx: dict | No
 
 
 def _bot_flat(root: str, now, folder) -> str | None:
-    from .deadman import flat_reason
+    from ..deadman import flat_reason
     return flat_reason(root, now, nt_folder=folder)
 
 

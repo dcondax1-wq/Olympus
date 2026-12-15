@@ -851,6 +851,11 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
     except Exception:  # noqa: BLE001
         snap["nw"] = None
     snap["kp"] = read_json(os.path.join(root, "data", "pc_report", "keeper.json"), {}) or {}
+    try:                                    # night-1215: ARGUS v2's last look (engine/argus/watchdog.tiny) for "dg" -> "a2"
+        from engine.argus import watchdog as _a2
+        snap["a2"] = _a2.tiny(read_json(os.path.join(root, "logs", "argus", "v2_state.json"), {}) or {})
+    except Exception:  # noqa: BLE001
+        snap["a2"] = None
     try:                                    # day-of-ready: POSEIDON's Sim lane + graduation progress (engine/of_grad.tiny, stdlib, <= ~160 B):
         from engine import of_grad as _ofg     # rides ck (never cut), because "ofl" is the last ext block and gets cut
         snap["og"] = _ofg.tiny(root, now=now)
@@ -2737,7 +2742,8 @@ def dg_block(snap: dict) -> dict | None:
     pm / lm = the bot's last poll / LIT ms (engine/live.py health), pa = poll age s, ce = consecutive poll errors, e / et = the bot's
     last error (masked, <= 80) and when, pf / pe / pt = failed posts in a row before this one + the last post error (masked, <= 60)
     + when, ka = seconds since the server's report keeper last ticked, kr = keeper threads revived (engine/report_keeper.py),
-    nw = engine/net_watch.tiny (the outage now, or the last one of 24 h: from / back / class / remedies / last remedy)."""
+    nw = engine/net_watch.tiny (the outage now, or the last one of 24 h: from / back / class / remedies / last remedy),
+    a2 = ARGUS v2's state (engine/argus/watchdog.tiny: state letter, since, subsystem, failing beats, entries allowed)."""
     try:
         try:
             from engine.deadman import mask
@@ -2754,7 +2760,8 @@ def dg_block(snap: dict) -> dict | None:
                "pf": _int(last.get("post_fails")) or None, "pe": mask(last.get("post_err"))[:60] or None,
                "pt": _int(last.get("post_err_t")),
                "ka": (t - int(num(kp.get("t")))) if num(kp.get("t")) else None, "kr": _int(kp.get("revived")) or None,
-               "nw": snap.get("nw") if isinstance(snap.get("nw"), dict) else None}
+               "nw": snap.get("nw") if isinstance(snap.get("nw"), dict) else None,
+               "a2": snap.get("a2") if isinstance(snap.get("a2"), dict) else None}
         if not out["e"]:
             out["et"] = None
         if not out["pe"]:
@@ -4009,14 +4016,19 @@ def main(argv=None) -> int:
                     _wa.maybe_run(say=None if a.quiet else print)
             except Exception:  # noqa: BLE001
                 pass
+            try:                       # night-1215 ARGUS v2: one independent look (engine/argus/watchdog.py; the OlympusArgus task looks
+                from engine.argus import watchdog as _a2   # every 30 s when installed; this is the fallback). Reads + logs/argus/ only
+                _a2.run_once()
+            except Exception:  # noqa: BLE001
+                pass
+            if a.by != "netwatch":     # night-pcsilence: no good post for 20 min -> probe the network + one no-admin remedy
+                try:                   # (engine/net_watch.py; the server's keeper calls it itself; never from its own report run)
+                    from engine import net_watch as _nw
+                    _nw.maybe_run(by=a.by or "task")
+                except Exception:  # noqa: BLE001
+                    pass
     finally:
         run_unlock(lk)
-    if not a.dry_run and a.by not in ("keeper", "netwatch"):   # night-pcsilence: no good post for 20 min -> probe the network and
-        try:                                                   # one no-admin remedy (engine/net_watch.py; the keeper calls it itself)
-            from engine import net_watch as _nw
-            _nw.maybe_run(by=a.by or "task")
-        except Exception:  # noqa: BLE001
-            pass
     if not a.quiet:
         print(card_text(rec["card"]))
         for e in rec.get("errors") or []:
