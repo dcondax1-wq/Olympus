@@ -11,9 +11,11 @@ The effective colour = body's when it is not transparent, else <html>'s.  Same e
 PAGE_BG_JS = ("(() => { const t = (c) => !c || c === 'transparent' || /rgba\\([^)]*,\\s*0\\)$/.test(c); "
               "const b = getComputedStyle(document.body).backgroundColor; "
               "return t(b) ? getComputedStyle(document.documentElement).backgroundColor : b; })()")
-NIGHT_BLACKS = ("rgb(0, 0, 0)", "rgb(4, 3, 5)")
+NIGHT_BLACKS = ("rgb(0, 0, 0)", "rgb(4, 3, 5)",
+                # the Renaissance graphite (owner 2026-12-15, themes.js renLook): neutral #0e0f11, trading (NQ Summit) #0f1012, money #0b0c0d
+                "rgb(14, 15, 17)", "rgb(15, 16, 18)", "rgb(11, 12, 13)")
 
 
 def night_black(bg: str) -> bool:
-    """the OLYMPUS NIGHT page black: pure black or the theme engine's rgb(4, 3, 5)"""
+    """the page black: pure black, the old engine's rgb(4, 3, 5), or the Renaissance graphite of the page's area"""
     return (bg or "").strip() in NIGHT_BLACKS

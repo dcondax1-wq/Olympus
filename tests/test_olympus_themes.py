@@ -39,15 +39,15 @@ RES: list = []
 PLAIN = ["agora", "ivory", "midnight", "terminal", "carbon", "royal"]            # 2026-11-14: the colour looks
 STYLED = ["night", "aurora", "amber", "lime", "stocks", "editorial", "brutal", "noir", "sunset", "ocean", "carbonred", "forest", "rosegold",      # the style looks
           "swiss", "paperdark", "solarized", "nord", "cyber", "deco", "zen", "desert", "monoblack", "monowhite", "vapor", "bullion", "wallstreet", "marble"]
-OLD = ["olympus", "zeus", "poseidon", "hades", "athena", "apollo", "artemis"]      # 2026-11-03, kept for Jarvis / Settings
+OLD = ["zeus", "poseidon", "hades", "athena", "apollo", "artemis"]      # 2026-11-03, kept for Jarvis / Settings; the violet "olympus" is retired (2026-12-15, not listed)
 IDS = PLAIN + STYLED + OLD
 LIGHT = ["ivory", "stocks", "editorial", "brutal", "swiss", "zen", "desert", "monowhite", "vapor", "marble", "athena"]
 DEFAULT_ID = "agora"                 # AGORA is the default since 2026-11-09 (docs/DESIGN_AGORA.md); "olympus" is the old violet look, selectable
-NAMES = {"night": "Olympus Night", "ivory": "Ivory", "midnight": "Midnight", "terminal": "Terminal", "carbon": "Carbon", "royal": "Royal", "aurora": "Glass Aurora", "amber": "Amber",
+NAMES = {"night": "Renaissance", "ivory": "Ivory", "midnight": "Midnight", "terminal": "Terminal", "carbon": "Carbon", "royal": "Royal", "aurora": "Glass Aurora", "amber": "Amber",
          "lime": "Lime", "stocks": "Stocks Light", "editorial": "Editorial", "brutal": "Neo Brutal", "noir": "Noir Gold", "sunset": "Sunset", "ocean": "Ocean",
          "carbonred": "Carbon Red", "forest": "Forest", "rosegold": "Rose Gold", "swiss": "Swiss", "paperdark": "Paper Dark", "solarized": "Solarized", "nord": "Nord",
          "cyber": "Cyber Minimal", "deco": "Art Deco", "zen": "Zen", "desert": "Desert", "monoblack": "Mono Black", "monowhite": "Mono White", "vapor": "Vapor Soft",
-         "bullion": "Gold Bullion", "wallstreet": "Wall Street", "marble": "Marble White", "agora": "Agora", "olympus": "Olympus Night", "zeus": "Zeus Storm", "poseidon": "Poseidon", "hades": "Hades", "athena": "Athena", "apollo": "Apollo"}
+         "bullion": "Gold Bullion", "wallstreet": "Wall Street", "marble": "Marble White", "agora": "Default", "olympus": "Violet (retired)", "zeus": "Storm", "poseidon": "Deep Sea", "hades": "Ember", "athena": "Olive Light", "apollo": "Sunrise"}
 APPS = {"datacity": "", "mind": "", "tree": "", "oracle": "?demo=1", "odeon": "?demo=1&autoplay=1", "fates": "",
         "hermes": "#week,demo", "prometheus": "?demo=1", "tyche": "?demo=1"}
 OWN_META = ("hermes", "datacity")                   # set their status-bar colour themselves (Hermes per story, Data City from its market-clock sky)
@@ -178,7 +178,7 @@ def test_static(data):
         d0 = data["list"][0]["tokens"]
         kit = {k: re.search(rf"--oly-{k}: ([^;]+);", css).group(1).strip() for k in ("glass", "line", "text", "dim", "shadow")}
         check("a. the default theme's tokens are olympus.css's own values (glass, line, text, dim, shadow), mix 0 and harmony 0",
-              all(d0[k] == v for k, v in kit.items()) and d0["accent"] == "#c8a24a" and d0["mix"] == 0 and d0["harmony"] == 0, (kit, d0))
+              all(d0[k] == v for k, v in kit.items()) and d0["accent"] == "#d6dae0" and d0["mix"] == 0 and d0["harmony"] == 0, (kit, d0))
         check("a. a 0 blend returns the colour untouched, same type (so the default theme leaves every scene and accent as it was)",
               data["mix0"] == "#7fe9ff" and data["mixN"] == 0x02030a and data["harm0"] == "#ffcf5a", data)
         light = [t for t in data["list"] if t["scheme"] == "light"]
@@ -570,8 +570,8 @@ def test_reach_data(data):
     check("f. the style layers (agora.css, gate.css, zenith_agora.css, jarvis.css) only match under <html data-oly-style>", not layer_bad and all(LAYER in read(WEB, f) for f in (
         "olympus/agora.css", "gate/gate.css", "zenith_agora.css", "jarvis/jarvis.css")), layer_bad)
     ag = read(KIT, "agora.css")
-    check("f. agora.css's own tokens read the theme with the AGORA values as fallbacks (--ag-night, --ag-gold, --ag-text, the radius, the heading / number fonts)",
-          "--ag-night: var(--oly-th-n3, #14110e)" in ag and "--ag-gold: var(--oly-th-a8, #c8a24a)" in ag and "--ag-text: var(--oly-th-n37, #f3ece0)" in ag
+    check("f. agora.css's own tokens read the theme with the Renaissance graphite as fallbacks (owner 2026-12-15; --ag-night, --ag-gold = silver, --ag-text, the radius, the fonts)",
+          "--ag-night: var(--oly-th-n3, #101214)" in ag and "--ag-gold: var(--oly-th-a8, #d7dbe1)" in ag and "--ag-text: var(--oly-th-n37, #f3f3f5)" in ag
           and "--ag-radius: var(--oly-th-radius, 16px)" in ag and "--ag-serif: var(--oly-th-display," in ag and "--ag-num: var(--oly-th-num," in ag)
 
 

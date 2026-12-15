@@ -79,7 +79,7 @@ CSS = ("position:sticky;top:0;z-index:2147483000;display:flex;align-items:center
        "background:var(--oly-th-n5,#1f2124);color:var(--oly-th-n30,#c8ccd2);border-bottom:1px solid rgba(255,255,255,.08);"   # Renaissance graphite (2026-12-15; was OLYMPUS NIGHT violet)
        "font:500 12.5px/1.25 Inter,-apple-system,system-ui,'Helvetica Neue',Arial,sans-serif;letter-spacing:0;text-align:left")
 LINK = ("margin-left:auto;flex:none;display:inline-flex;align-items:center;min-height:44px;min-width:44px;justify-content:flex-end;"
-        "color:var(--oly-th-a11,#dde1e6);font-weight:600;text-decoration:none;padding:0 2px;"
+        "color:var(--oly-th-a11,#dfe2e7);font-weight:600;text-decoration:none;padding:0 2px;"
         "white-space:nowrap")
 # 1) a full-screen page (html/body overflow hidden, its own HUD pinned at top 0): the strip moves out of <body> and the page is
 #    pushed down under it (body becomes the box its fixed parts sit in), so nothing of the page is covered;
@@ -100,7 +100,7 @@ JS = ("(function(){var b=document.currentScript.parentNode,h=document.documentEl
       "if(m)ms=new Date(+m[1],m[2]-1,+m[3],+(m[4]||12),+(m[5]||0)).getTime();}if(!ms||!isFinite(ms))return;"
       "var n=Math.floor((Date.now()-ms)/864e5),w=new Date(ms).toLocaleDateString('en-US',{month:'short',day:'numeric'});"
       "o.textContent=' · data '+w+(n<1?', today':n===1?', 1 day old':', '+n+' days old');"
-      "if(n>2)o.style.color='var(--oly-th-warn,#e0b060)';}).catch(function(){});};"
+      "if(n>2)o.style.color='var(--oly-th-warn,#f1c14b)';}).catch(function(){});};"
       "if(document.readyState==='complete')setTimeout(go,1500);else addEventListener('load',function(){setTimeout(go,1500);});})();")
 
 

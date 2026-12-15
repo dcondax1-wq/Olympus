@@ -132,17 +132,9 @@
     return t;
   }
 
-  /* RENAISSANCE (owner 2026-12-15: "I want all that Greek themed removed ... the planner should have a planner theme, NQ an NQ theme"): the
-   * default look is the Renaissance app's (renaissance/base.css + home8.css): graphite page #0e0f11, cards #16181b / #1b1d20, lines #2a2d31,
-   * text #f1f2f4, muted #a1a6ae, Inter (else the system sans) for every word and number; no violet, no serif, no marble, no glow.
-   * It keeps the id 'night' (every saved choice and <head> copy keeps working). Each catalog group wears its own accent (AREA below):
-   *   neutral  Jarvis, Cities & Research, Settings & Help, an unknown page: silver #d6dae0 (renaissance/obsidian.css)
-   *   trading  Trading + Markets & Brain: NQ Summit (renaissance/twowords.css): page #0f1012, cards #1a1b1e, gold #f1c14b
-   *   money    Money: the money / MFFU center (renaissance/ob2.css, hq.css): mint #77db89 first, gold #f1c14b for warnings
-   *   plan     Plan & Day + Me: Weekly Command (renaissance/wc.css): its blue #326d98 (lightened to read on graphite), green for done
-   *   kalshi   Kalshi: the Kalshi teal-green #00d395, lightened to read on graphite
-   *   web      Websites: modern.css's indigo #6259d9 (its button), lightened to read as text
-   * The engine nudges every text slot to AA (slots() below), so a lightened accent stays readable on every surface. */
+  /* RENAISSANCE (owner 2026-12-15: no Greek theme, no violet; each area its current theme): renaissance/base.css + home8.css graphite, Inter.
+   * Keeps the id 'night'. Area accents (AREA_OF below): neutral silver, trading NQ Summit gold, money mint, plan Weekly Command blue,
+   * kalshi teal, web modern.css indigo; slots() nudges text to AA. */
   var INTER = "Inter, -apple-system, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
   var REN = { bg: '#0e0f11', card: '#16181b', line: '#2a2d31', text: '#f1f2f4', soft: '#c9cdd3', muted: '#a1a6ae', accent: '#d6dae0', up: '#77db89', down: '#e0918a', warn: '#f1c14b' };
   var AREAS = {
@@ -585,9 +577,8 @@
     var a = m.app && m.app[p], dd = (m.of && m.of[p]) || (p === 'today' ? 'trading' : ''), ds = dd && m.district && m.district[dd];
     return by[a] ? a : by[ds] ? ds : g;
   }
-  /* AREA (owner 2026-12-15: "the planner should have a planner theme ... NQ should have an NQ theme"): the catalog group of this page
-   * (olympus/gate-catalog.js: an app's arena, Plan & Day / Me by its hub), as AREAS above names them. This copy keeps the first paint free of
-   * the catalog file; tests/test_no_greek_theme.py checks it equals the catalog. Not listed = neutral. <html data-oly-area="..."> wins. */
+  /* AREA: the page's catalog group (gate-catalog.js arena; Plan & Day / Me by hub), copied here for the first paint
+   * (tests/test_no_greek_theme.py checks it). Not listed = neutral; <html data-oly-area> wins. */
   var AREA_OF = (function (m) { var o = {}, a, q, l; for (a in m) { l = m[a].split(' '); for (q = 0; q < l.length; q++) o[l[q]] = a; } return o; })({
     trading: 'ares helios herald delphi forum pythia kairos oracle pantheon pheme chronos nq pillars brain warroom today argus board aegis pnyx labyrinth demeter fates moirai odeon nemesis kronos trading why apollo journal kratos epilogue',
     money: 'ledger harmonia hermes hera chrysos argo plutus oikos mint mercury arbiter business widget',
@@ -743,7 +734,7 @@
     },
     /** the looks the Gate shows: the default, the five colour looks and the style looks */
     plain: function () { var o = []; for (var q = 0; q < THEMES.length; q++) if (THEMES[q].id === DEFAULT || THEMES[q].plain) o.push(THEMES[q]); return o; },
-    list: function () { return THEMES.slice(); },
+    list: function () { return THEMES.filter(function (t) { return t.id !== 'olympus'; }); },   // the retired violet look is not offered (owner 2026-12-15)
     get: function (id) { return theme(id); },
     /** this page's look (the mix applied); global() = the one look for everything; page() = this page's id */
     id: effective,

@@ -219,6 +219,9 @@ def crawl():
         if "/" in page and not keep.match(top) and navved:
             skipped[page] = "gate-nav sends it Home"
             continue
+        if page == "index.html" and re.search(r"location\.replace\([^)]*renaissance/home\.html", html):
+            skipped[page] = "the old opener: it opens renaissance/home.html"
+            continue
         css, js = assets(page, html)
         pages[page] = (html, css, js)
         if depth < DEPTH:
@@ -326,15 +329,22 @@ if __name__ == "__main__":
     ps, sk, bad = failures()
     print("pages read: %d, skipped: %d" % (len(ps), len(sk)))
     for p in sorted(ps):
-        print("  %s %s" % ("FAIL" if p in bad else "ok  ", p))
+        if p not in bad:
+            print("  ok   %s" % p)
     for p, why in sorted(sk.items()):
         print("  skip %s (%s)" % (p, why))
-    rc = 0
-    for name, fn in (("no_greek_theme", test_no_greek_theme), ("area_map", test_area_map), ("detector", test_detector)):
+    for p in sorted(bad, key=lambda x: (lane(x), x)):        # one [FAIL] line per page (tests/run_area.py counts them), its reasons below
+        print("[FAIL] %s (%s)" % (p, lane(p)))
+        for w in bad[p][:8]:
+            print("    - " + w)
+    if not bad:
+        print("[PASS] no Greek serif, ornament, title or purple on the %d owner pages" % len(ps))
+    rc = 1 if bad else 0
+    for name, fn in (("area_map: themes.js AREA_OF = the catalog groups", test_area_map), ("detector: the checks catch the old look", test_detector)):
         try:
             fn()
-            print("PASS", name)
+            print("[PASS] " + name)
         except AssertionError as e:
             rc = 1
-            print("FAIL", name, "\n" + str(e))
+            print("[FAIL] %s  -> %s" % (name, str(e)[:600]))
     sys.exit(rc)

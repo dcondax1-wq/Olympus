@@ -10,7 +10,7 @@
 // hidden bots (owner 2026-11-15, dashboard_view.json -> window.OLY_HIDDEN): a hidden BLITZ is not drawn
 const HIDB = () => !!(globalThis.OLY_HIDDEN && globalThis.OLY_HIDDEN.has('blitz'));
 const BOTK = () => ['lit', 'atlas'].concat(HIDB() ? [] : ['blitz']);
-const BOTC = { lit: '#4f9bff', atlas: '#ff9a3d', blitz: '#9b9ea1', scalp: '#9b9ea1', sys: '#94a3b8' };
+const BOTC = { lit: '#4f9bff', atlas: '#ff9a3d', blitz: '#b388ff', scalp: '#b388ff', sys: '#94a3b8' };
 const BOTN = { lit: 'Zlarior', atlas: 'ATLAS', blitz: 'BLITZ', scalp: 'BLITZ', sys: 'Bot' };
 const SPEEDS = [1, 5, 15, 30, 60, 120];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

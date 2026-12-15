@@ -100,7 +100,7 @@
       if (!pts.length) return '';
       const xm = Math.max(2, ...pts.map((t) => t[4])), ymn = Math.min(-1.2, ...pts.map((t) => t[3])), ymx = Math.max(xm, ...pts.map((t) => t[3]));
       const Xf = (v) => Pd + (W - Pd - 10) * v / xm, Yf = (v) => 10 + (H - Pd - 10) * (1 - (v - ymn) / (ymx - ymn));
-      const col = { TARGET: C.good, STOP: C.bad, BE: C.warn, EOD: C.acc, CUT_T15: '#9ea1a4' };
+      const col = { TARGET: C.good, STOP: C.bad, BE: C.warn, EOD: C.acc, CUT_T15: '#b48cff' };
       return `<svg class="pf-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="exit R vs best R"><line x1="${Pd}" y1="${Yf(0)}" x2="${W - 10}" y2="${Yf(0)}" stroke="${C.line}"/>
         <line x1="${Xf(0)}" y1="${Yf(0)}" x2="${Xf(Math.min(xm, ymx))}" y2="${Yf(Math.min(xm, ymx))}" stroke="${C.mut}" stroke-dasharray="4 4"/><text x="${Xf(Math.min(xm, ymx)) - 4}" y="${Yf(Math.min(xm, ymx)) + 12}" text-anchor="end" class="pf-ax">kept 100%</text>
         <text x="${W / 2}" y="${H - 6}" text-anchor="middle" class="pf-ax">best move (MFE, R) →</text><text x="12" y="${H / 2}" class="pf-ax" transform="rotate(-90 12 ${H / 2})" text-anchor="middle">exit R</text>
