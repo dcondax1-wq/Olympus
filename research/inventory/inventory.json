@@ -1,7 +1,7 @@
 {
  "v": 1,
- "built": "2026-12-14 22:42 ET",
- "built_t": 1797306173,
+ "built": "2026-12-15 11:54 ET",
+ "built_t": 1797353666,
  "facts_checked": "2026-12-14 22:42 ET",
  "classes": [
   "Operational",
@@ -32,8 +32,7 @@
  "counts": {
   "route": {
    "Deployed": 314,
-   "Blocked": 1,
-   "Tested": 3,
+   "Tested": 4,
    "Implemented": 3
   },
   "bot": {
@@ -50,28 +49,26 @@
    "Unverified": 2
   },
   "account": {
-   "Operational": 5,
-   "Blocked": 1
+   "Operational": 5
   },
   "version": {
-   "Deployed": 1,
+   "Deployed": 2,
    "Implemented": 1,
-   "Operational": 1,
    "Unverified": 5
   },
   "data": {
-   "Operational": 7,
+   "Operational": 6,
    "Implemented": 16,
-   "Deployed": 1
+   "Deployed": 2
   },
   "store": {
-   "Implemented": 18,
+   "Implemented": 23,
    "Operational": 2,
    "Blocked": 1
   },
   "task": {
-   "Unverified": 17,
-   "Operational": 2
+   "Unverified": 19,
+   "Operational": 1
   },
   "pc": {
    "Operational": 3,
@@ -86,14 +83,14 @@
   },
   "research": {
    "Unverified": 5,
-   "Tested": 55,
-   "Implemented": 121
+   "Tested": 59,
+   "Implemented": 123
   },
   "integration": {
-   "Operational": 5,
+   "Tested": 6,
+   "Operational": 4,
    "Requires authorization": 3,
-   "Deployed": 1,
-   "Tested": 5
+   "Deployed": 1
   },
   "unfinished": {
    "Blocked": 4,
@@ -103,7 +100,7 @@
   },
   "test": {
    "Implemented": 248,
-   "Tested": 684,
+   "Tested": 710,
    "Blocked": 12
   },
   "failure": {
@@ -129,12 +126,12 @@
    "id": "web:aether/",
    "kind": "route",
    "name": "aether/",
-   "class": "Blocked",
+   "class": "Tested",
    "evidence": [
     "live site https://dcondax1-wq.github.io/aether/ HTTP 404 (le-public-v299, 2026-12-14 22:42 ET)",
     "tests: test_aether",
     "not in the Olympus catalog (orphan folder: reachable only by URL)",
-    "BROKEN: linked from renaissance/more.html but never published (folder missing from tools/build_web_dashboard.py's app list)",
+    "not on the live site (aether/); linked from renaissance/more.html",
     "Operational not claimed: a page is only proven by a browser check of its data, not by its HTML"
    ],
    "path": "tools/web_public/aether"
@@ -1343,7 +1340,7 @@
    "class": "Deployed",
    "evidence": [
     "live site https://dcondax1-wq.github.io/renaissance/agency.html HTTP 200 (le-public-v299, 2026-12-14 22:42 ET)",
-    "tests: test_agency_calm",
+    "tests: test_agency_calm, test_cold_calls, test_no_greek_theme",
     "Operational not claimed: a page is only proven by a browser check of its data, not by its HTML"
    ],
    "path": "tools/web_public/renaissance/agency.html"
@@ -1403,7 +1400,7 @@
    "class": "Deployed",
    "evidence": [
     "live site https://dcondax1-wq.github.io/renaissance/index.html HTTP 200 (le-public-v299, 2026-12-14 22:42 ET)",
-    "tests: test_dash_entry, test_ren_intro",
+    "tests: test_dash_entry, test_no_greek_theme, test_ren_intro",
     "Operational not claimed: a page is only proven by a browser check of its data, not by its HTML"
    ],
    "path": "tools/web_public/renaissance/index.html"
@@ -2008,7 +2005,7 @@
    "class": "Deployed",
    "evidence": [
     "in server.py at the PC's running code b581a45",
-    "tests: test_srvflag, test_zeroerr2",
+    "tests: test_selfheal_server, test_srvflag, test_zeroerr2",
     "the PC dashboard is private (Tailscale / LAN): Operational cannot be checked from the cloud"
    ],
    "path": "server.py"
@@ -3270,7 +3267,7 @@
    "class": "Deployed",
    "evidence": [
     "in server.py at the PC's running code b581a45",
-    "tests: test_live_link",
+    "tests: test_cross_site, test_live_link",
     "the PC dashboard is private (Tailscale / LAN): Operational cannot be checked from the cloud"
    ],
    "path": "server.py"
@@ -3895,6 +3892,7 @@
    "class": "Deployed",
    "evidence": [
     "in server.py at the PC's running code b581a45",
+    "tests: test_cross_site",
     "the PC dashboard is private (Tailscale / LAN): Operational cannot be checked from the cloud"
    ],
    "path": "server.py"
@@ -3994,7 +3992,7 @@
    "name": "ZEUS live bot: LIT on Zlarior 50K",
    "class": "Operational",
    "evidence": [
-    "tests: test_account_b_start, test_ascend_bots, test_autorun",
+    "tests: test_account_b_start, test_argus2, test_ascend_bots",
     "PC lane LIT: run - running, armed (LIVE) (PC post 2026-12-14 22:21 ET (code b581a45))",
     "armed slots on the PC: lit of lit (PC post 2026-12-14 22:21 ET (code b581a45))",
     "switch: START_BOT + the owner's live phrase"
@@ -4237,19 +4235,6 @@
    "slot": "rapid2"
   },
   {
-   "id": "account:Rapid EOD 25K #3",
-   "kind": "account",
-   "name": "Rapid EOD 25K #3",
-   "class": "Blocked",
-   "evidence": [
-    "bought 2026-12-03 for $97.2 (Rapid EOD 25K), stage eval (nq/roi_ledger.json)",
-    "no PC slot 'rapid3' in the PC's posts (PC post 2026-12-14 22:21 ET (code b581a45))",
-    "NinjaTrader lists 1 account(s) with no bot slot (masked ####): likely this one",
-    "NOT on the board / business/accounts.json"
-   ],
-   "slot": "rapid3"
-  },
-  {
    "id": "version:pc_bot_code",
    "kind": "version",
    "name": "PC bot code (what the Windows PC runs)",
@@ -4272,9 +4257,9 @@
    "id": "version:site",
    "kind": "version",
    "name": "Phone site cache version",
-   "class": "Operational",
+   "class": "Deployed",
    "evidence": [
-    "live https://dcondax1-wq.github.io/sw.js = le-public-v299, repo tools/web_public/sw.js = le-public-v299"
+    "live https://dcondax1-wq.github.io/sw.js = le-public-v299, repo tools/web_public/sw.js = le-public-v307"
    ]
   },
   {
@@ -4333,7 +4318,7 @@
    "name": "CBOE_vol_1d.csv",
    "class": "Operational",
    "evidence": [
-    "last row 2026-12-11,23.29,24 (repo copy; nightly data_pull keeps it fresh)",
+    "last row 2026-12-14,25.27,25 (repo copy; nightly data_pull keeps it fresh)",
     "futures only (TradingView / NinjaTrader export)"
    ],
    "path": "data/CBOE_vol_1d.csv"
@@ -4344,7 +4329,7 @@
    "name": "ES_15m.csv",
    "class": "Implemented",
    "evidence": [
-    "last row 1797025500,7146.75, (repo copy; nightly data_pull keeps it fresh)",
+    "last row 1797284700,7077.5,7 (repo copy; nightly data_pull keeps it fresh)",
     "futures only (TradingView / NinjaTrader export)"
    ],
    "path": "data/ES_15m.csv"
@@ -4355,7 +4340,7 @@
    "name": "ES_1d.csv",
    "class": "Implemented",
    "evidence": [
-    "last row 1796947200,7103.25, (repo copy; nightly data_pull keeps it fresh)",
+    "last row 1797206400,7163.0,7 (repo copy; nightly data_pull keeps it fresh)",
     "futures only (TradingView / NinjaTrader export)"
    ],
    "path": "data/ES_1d.csv"
@@ -4366,7 +4351,7 @@
    "name": "ES_1h.csv",
    "class": "Implemented",
    "evidence": [
-    "last row 1797022800,7132.5,7 (repo copy; nightly data_pull keeps it fresh)",
+    "last row 1797282000,7049.5,7 (repo copy; nightly data_pull keeps it fresh)",
     "futures only (TradingView / NinjaTrader export)"
    ],
    "path": "data/ES_1h.csv"
@@ -4377,7 +4362,7 @@
    "name": "ES_5m.csv",
    "class": "Implemented",
    "evidence": [
-    "last row 1797026100,7149.0,7 (repo copy; nightly data_pull keeps it fresh)",
+    "last row 1797285300,7076.5,7 (repo copy; nightly data_pull keeps it fresh)",
     "futures only (TradingView / NinjaTrader export)"
    ],
    "path": "data/ES_5m.csv"
@@ -4388,7 +4373,7 @@
    "name": "GEX_1d.csv",
    "class": "Operational",
    "evidence": [
-    "last row 2026-12-11,7066.17, (repo copy; nightly data_pull keeps it fresh)",
+    "last row 2026-12-14,6984.58, (repo copy; nightly data_pull keeps it fresh)",
     "futures only (TradingView / NinjaTrader export)"
    ],
    "path": "data/GEX_1d.csv"
@@ -4399,7 +4384,7 @@
    "name": "NQ_15m.csv",
    "class": "Implemented",
    "evidence": [
-    "last row 1797025500,26618.0, (repo copy; nightly data_pull keeps it fresh)",
+    "last row 1797284700,26365.0, (repo copy; nightly data_pull keeps it fresh)",
     "futures only (TradingView / NinjaTrader export)"
    ],
    "path": "data/NQ_15m.csv"
@@ -4410,7 +4395,7 @@
    "name": "NQ_1d.csv",
    "class": "Implemented",
    "evidence": [
-    "last row 1796947200,26214.75 (repo copy; nightly data_pull keeps it fresh)",
+    "last row 1797206400,26747.5, (repo copy; nightly data_pull keeps it fresh)",
     "futures only (TradingView / NinjaTrader export)"
    ],
    "path": "data/NQ_1d.csv"
@@ -4421,7 +4406,7 @@
    "name": "NQ_1h.csv",
    "class": "Implemented",
    "evidence": [
-    "last row 1797022800,26599.75 (repo copy; nightly data_pull keeps it fresh)",
+    "last row 1797282000,26238.0, (repo copy; nightly data_pull keeps it fresh)",
     "futures only (TradingView / NinjaTrader export)"
    ],
    "path": "data/NQ_1h.csv"
@@ -4432,7 +4417,7 @@
    "name": "NQ_1m.csv",
    "class": "Implemented",
    "evidence": [
-    "last row 1797026340,26627.5, (repo copy; nightly data_pull keeps it fresh)",
+    "last row 1797285540,26374.5, (repo copy; nightly data_pull keeps it fresh)",
     "futures only (TradingView / NinjaTrader export)"
    ],
    "path": "data/NQ_1m.csv"
@@ -4443,7 +4428,7 @@
    "name": "NQ_5m.csv",
    "class": "Implemented",
    "evidence": [
-    "last row 1797026100,26624.75 (repo copy; nightly data_pull keeps it fresh)",
+    "last row 1797285300,26365.25 (repo copy; nightly data_pull keeps it fresh)",
     "futures only (TradingView / NinjaTrader export)"
    ],
    "path": "data/NQ_5m.csv"
@@ -4485,9 +4470,9 @@
    "id": "data:ntfy_status",
    "kind": "data",
    "name": "PC status topic (ntfy, public status_feed.json)",
-   "class": "Operational",
+   "class": "Deployed",
    "evidence": [
-    "80 posts in the last 12 h, newest 21 min old at check"
+    "80 posts in the last 12 h, newest 13.5 h old at check"
    ]
   },
   {
@@ -4652,6 +4637,26 @@
    "path": "data/NQ_rolls.json"
   },
   {
+   "id": "store:data/alert_bus.jsonl",
+   "kind": "store",
+   "name": "alert_bus.jsonl",
+   "class": "Implemented",
+   "evidence": [
+    "repo copy"
+   ],
+   "path": "data/alert_bus.jsonl"
+  },
+  {
+   "id": "store:data/alert_digest.json",
+   "kind": "store",
+   "name": "alert_digest.json",
+   "class": "Implemented",
+   "evidence": [
+    "repo copy"
+   ],
+   "path": "data/alert_digest.json"
+  },
+  {
    "id": "store:data/confluence_registry.json",
    "kind": "store",
    "name": "confluence_registry.json",
@@ -4722,6 +4727,26 @@
    "path": "data/pull_status.json"
   },
   {
+   "id": "store:data/push.json",
+   "kind": "store",
+   "name": "push.json",
+   "class": "Implemented",
+   "evidence": [
+    "repo copy"
+   ],
+   "path": "data/push.json"
+  },
+  {
+   "id": "store:data/push_pc_key.json",
+   "kind": "store",
+   "name": "push_pc_key.json",
+   "class": "Implemented",
+   "evidence": [
+    "repo copy"
+   ],
+   "path": "data/push_pc_key.json"
+  },
+  {
    "id": "store:data/shadow_ledger_seed.json",
    "kind": "store",
    "name": "shadow_ledger_seed.json",
@@ -4730,6 +4755,16 @@
     "repo copy"
    ],
    "path": "data/shadow_ledger_seed.json"
+  },
+  {
+   "id": "store:data/tg_simple.json",
+   "kind": "store",
+   "name": "tg_simple.json",
+   "class": "Implemented",
+   "evidence": [
+    "repo copy"
+   ],
+   "path": "data/tg_simple.json"
   },
   {
    "id": "store:pc_local_state",
@@ -4887,6 +4922,16 @@
    ]
   },
   {
+   "id": "task:OlympusArgus",
+   "kind": "task",
+   "name": "OlympusArgus",
+   "class": "Unverified",
+   "evidence": [
+    "made by scripts/argus_task.ps1 (report_keeper, only with LE_ARGUS_TASK=1): ARGUS v2 watchdog every minute",
+    "the PC's posts do not list its scheduled tasks: check on the PC with python -X utf8 -m tools.task_audit"
+   ]
+  },
+  {
    "id": "task:OlympusClock",
    "kind": "task",
    "name": "OlympusClock",
@@ -4920,10 +4965,10 @@
    "id": "task:OlympusPCReport",
    "kind": "task",
    "name": "OlympusPCReport",
-   "class": "Operational",
+   "class": "Unverified",
    "evidence": [
     "made by scripts/pc_report_task.ps1 (tools/bat/BOTS_BACK.bat, report_keeper): tools/pc_report.py every 15 min + sign-in",
-    "its posts arrive (80 in 12 h, newest 21 min old)"
+    "the PC's posts do not list its scheduled tasks: check on the PC with python -X utf8 -m tools.task_audit"
    ]
   },
   {
@@ -5820,6 +5865,46 @@
    ]
   },
   {
+   "id": "research:day-1215-amt",
+   "kind": "research",
+   "name": "day-1215-amt",
+   "class": "Tested",
+   "evidence": [
+    "result: research/day-1215-amt/RESULT.md",
+    "AMT / Market Profile lane (day-1215-amt): RESULT 2026-12-15"
+   ]
+  },
+  {
+   "id": "research:day-1215-flow",
+   "kind": "research",
+   "name": "day-1215-flow",
+   "class": "Tested",
+   "evidence": [
+    "result: research/day-1215-flow/RESULT.md",
+    "Order flow, done the way the pros teach it: RESULT (day-1215-flow, 2026-12-15). Paper research only; nothing trades."
+   ]
+  },
+  {
+   "id": "research:day-1215-regime-revert",
+   "kind": "research",
+   "name": "day-1215-regime-revert",
+   "class": "Tested",
+   "evidence": [
+    "result: research/day-1215-regime-revert/RESULT.md",
+    "Fades / absorption / mean reversion with a regime gate: RESULT (day-1215-regime-revert, 2026-12-15). Paper research only."
+   ]
+  },
+  {
+   "id": "research:day-1215-regime-trend",
+   "kind": "research",
+   "name": "day-1215-regime-trend",
+   "class": "Tested",
+   "evidence": [
+    "result: research/day-1215-regime-trend/RESULT.md",
+    "Regime-gated TREND / momentum family: RESULT (day-1215-regime-trend, 2026-12-15). Paper research only; nothing trades."
+   ]
+  },
+  {
    "id": "research:dayclass",
    "kind": "research",
    "name": "dayclass",
@@ -6528,6 +6613,15 @@
    ]
   },
   {
+   "id": "research:missedledger",
+   "kind": "research",
+   "name": "missedledger",
+   "class": "Implemented",
+   "evidence": [
+    "folder, no RESULT/README"
+   ]
+  },
+  {
    "id": "research:mnemosyne",
    "kind": "research",
    "name": "mnemosyne",
@@ -6597,6 +6691,15 @@
    "id": "research:newstrat",
    "kind": "research",
    "name": "newstrat",
+   "class": "Implemented",
+   "evidence": [
+    "folder, no RESULT/README"
+   ]
+  },
+  {
+   "id": "research:night-1215",
+   "kind": "research",
+   "name": "night-1215",
    "class": "Implemented",
    "evidence": [
     "folder, no RESULT/README"
@@ -7087,11 +7190,10 @@
    "id": "api:ntfy",
    "kind": "integration",
    "name": "ntfy.sh topics (public status topic + private alert topic)",
-   "class": "Operational",
+   "class": "Tested",
    "evidence": [
     "code: tools/pc_report.py, engine/alert_bus.py",
-    "hosts: ntfy.sh",
-    "PC posts arriving (21 min old)"
+    "hosts: ntfy.sh"
    ]
   },
   {
@@ -8323,6 +8425,16 @@
    "path": "tests/test_argus.py"
   },
   {
+   "id": "test:test_argus2",
+   "kind": "test",
+   "name": "test_argus2",
+   "class": "Tested",
+   "evidence": [
+    "run by area pc"
+   ],
+   "path": "tests/test_argus2.py"
+  },
+  {
    "id": "test:test_argus_page",
    "kind": "test",
    "name": "test_argus_page",
@@ -8443,6 +8555,16 @@
    "path": "tests/test_atlas_deep.py"
   },
   {
+   "id": "test:test_atlas_e4",
+   "kind": "test",
+   "name": "test_atlas_e4",
+   "class": "Tested",
+   "evidence": [
+    "run by area pc"
+   ],
+   "path": "tests/test_atlas_e4.py"
+  },
+  {
    "id": "test:test_atlas_exec",
    "kind": "test",
    "name": "test_atlas_exec",
@@ -8451,6 +8573,16 @@
     "run by area nq, pc"
    ],
    "path": "tests/test_atlas_exec.py"
+  },
+  {
+   "id": "test:test_atlas_fills_cap",
+   "kind": "test",
+   "name": "test_atlas_fills_cap",
+   "class": "Tested",
+   "evidence": [
+    "run by area pc"
+   ],
+   "path": "tests/test_atlas_fills_cap.py"
   },
   {
    "id": "test:test_atlas_funded_switches",
@@ -8581,6 +8713,16 @@
     "run by area pc"
    ],
    "path": "tests/test_autoupdate_source.py"
+  },
+  {
+   "id": "test:test_autoupdate_trust",
+   "kind": "test",
+   "name": "test_autoupdate_trust",
+   "class": "Tested",
+   "evidence": [
+    "run by area pc"
+   ],
+   "path": "tests/test_autoupdate_trust.py"
   },
   {
    "id": "test:test_backlog",
@@ -9073,6 +9215,16 @@
    "path": "tests/test_chronos.py"
   },
   {
+   "id": "test:test_chronos_feed",
+   "kind": "test",
+   "name": "test_chronos_feed",
+   "class": "Tested",
+   "evidence": [
+    "run by area pc"
+   ],
+   "path": "tests/test_chronos_feed.py"
+  },
+  {
    "id": "test:test_chronos_page",
    "kind": "test",
    "name": "test_chronos_page",
@@ -9271,6 +9423,16 @@
     "run by area pc"
    ],
    "path": "tests/test_context_refresh.py"
+  },
+  {
+   "id": "test:test_contracts",
+   "kind": "test",
+   "name": "test_contracts",
+   "class": "Tested",
+   "evidence": [
+    "run by area nq"
+   ],
+   "path": "tests/test_contracts.py"
   },
   {
    "id": "test:test_copy_accounts",
@@ -9653,6 +9815,16 @@
    "path": "tests/test_datapipe_fills.py"
   },
   {
+   "id": "test:test_datapull_catchup",
+   "kind": "test",
+   "name": "test_datapull_catchup",
+   "class": "Tested",
+   "evidence": [
+    "run by area oracle, pc"
+   ],
+   "path": "tests/test_datapull_catchup.py"
+  },
+  {
    "id": "test:test_deadman",
    "kind": "test",
    "name": "test_deadman",
@@ -9791,6 +9963,16 @@
     "not in any tests/run_area.py area and not in smoke: no gate runs it"
    ],
    "path": "tests/test_dol_map.py"
+  },
+  {
+   "id": "test:test_dom_detect",
+   "kind": "test",
+   "name": "test_dom_detect",
+   "class": "Tested",
+   "evidence": [
+    "run by area pc"
+   ],
+   "path": "tests/test_dom_detect.py"
   },
   {
    "id": "test:test_drift_nightly",
@@ -9951,6 +10133,16 @@
     "run by area pc"
    ],
    "path": "tests/test_exec_failures.py"
+  },
+  {
+   "id": "test:test_execlab",
+   "kind": "test",
+   "name": "test_execlab",
+   "class": "Tested",
+   "evidence": [
+    "run by area journal"
+   ],
+   "path": "tests/test_execlab.py"
   },
   {
    "id": "test:test_factory",
@@ -10603,6 +10795,16 @@
    "path": "tests/test_hermes_check.py"
   },
   {
+   "id": "test:test_hermes_exec",
+   "kind": "test",
+   "name": "test_hermes_exec",
+   "class": "Tested",
+   "evidence": [
+    "run by area pc"
+   ],
+   "path": "tests/test_hermes_exec.py"
+  },
+  {
    "id": "test:test_hermetic",
    "kind": "test",
    "name": "test_hermetic",
@@ -10921,6 +11123,16 @@
     "run by area agency"
    ],
    "path": "tests/test_intake_page.py"
+  },
+  {
+   "id": "test:test_inventory",
+   "kind": "test",
+   "name": "test_inventory",
+   "class": "Tested",
+   "evidence": [
+    "run by area inventory"
+   ],
+   "path": "tests/test_inventory.py"
   },
   {
    "id": "test:test_jarvis_answers",
@@ -11401,6 +11613,16 @@
     "run by area kalshi"
    ],
    "path": "tests/test_kalshi_guard.py"
+  },
+  {
+   "id": "test:test_kalshi_health",
+   "kind": "test",
+   "name": "test_kalshi_health",
+   "class": "Tested",
+   "evidence": [
+    "run by area kalshi"
+   ],
+   "path": "tests/test_kalshi_health.py"
   },
   {
    "id": "test:test_kalshi_k8",
@@ -12173,6 +12395,16 @@
    "path": "tests/test_liveview_api.py"
   },
   {
+   "id": "test:test_loopspeed",
+   "kind": "test",
+   "name": "test_loopspeed",
+   "class": "Tested",
+   "evidence": [
+    "run by area nq, pc"
+   ],
+   "path": "tests/test_loopspeed.py"
+  },
+  {
    "id": "test:test_lucid",
    "kind": "test",
    "name": "test_lucid",
@@ -12361,6 +12593,16 @@
     "run by area olympus"
    ],
    "path": "tests/test_missed_audit.py"
+  },
+  {
+   "id": "test:test_missed_ledger",
+   "kind": "test",
+   "name": "test_missed_ledger",
+   "class": "Tested",
+   "evidence": [
+    "run by area nq"
+   ],
+   "path": "tests/test_missed_ledger.py"
   },
   {
    "id": "test:test_mnemosyne",
@@ -12721,6 +12963,16 @@
     "run by area pc"
    ],
    "path": "tests/test_no_flash.py"
+  },
+  {
+   "id": "test:test_no_greek_theme",
+   "kind": "test",
+   "name": "test_no_greek_theme",
+   "class": "Tested",
+   "evidence": [
+    "run by area olympus"
+   ],
+   "path": "tests/test_no_greek_theme.py"
   },
   {
    "id": "test:test_no_real_last4",
@@ -13553,6 +13805,16 @@
    "path": "tests/test_odeon_page.py"
   },
   {
+   "id": "test:test_of1m",
+   "kind": "test",
+   "name": "test_of1m",
+   "class": "Tested",
+   "evidence": [
+    "run by area pc"
+   ],
+   "path": "tests/test_of1m.py"
+  },
+  {
    "id": "test:test_of_asks",
    "kind": "test",
    "name": "test_of_asks",
@@ -13651,6 +13913,16 @@
     "run by area pc"
    ],
    "path": "tests/test_of_edge.py"
+  },
+  {
+   "id": "test:test_of_flow",
+   "kind": "test",
+   "name": "test_of_flow",
+   "class": "Tested",
+   "evidence": [
+    "run by area pc"
+   ],
+   "path": "tests/test_of_flow.py"
   },
   {
    "id": "test:test_of_gitpush",
@@ -13761,6 +14033,16 @@
     "run by area pc"
    ],
    "path": "tests/test_of_monfix.py"
+  },
+  {
+   "id": "test:test_of_new",
+   "kind": "test",
+   "name": "test_of_new",
+   "class": "Tested",
+   "evidence": [
+    "run by area pc"
+   ],
+   "path": "tests/test_of_new.py"
   },
   {
    "id": "test:test_of_paper",
@@ -14283,6 +14565,16 @@
    "path": "tests/test_pass_protocol.py"
   },
   {
+   "id": "test:test_payday_night",
+   "kind": "test",
+   "name": "test_payday_night",
+   "class": "Tested",
+   "evidence": [
+    "run by area board, money"
+   ],
+   "path": "tests/test_payday_night.py"
+  },
+  {
    "id": "test:test_payfan",
    "kind": "test",
    "name": "test_payfan",
@@ -14563,6 +14855,16 @@
    "path": "tests/test_pc_selftest.py"
   },
   {
+   "id": "test:test_pc_setup",
+   "kind": "test",
+   "name": "test_pc_setup",
+   "class": "Tested",
+   "evidence": [
+    "run by area pc"
+   ],
+   "path": "tests/test_pc_setup.py"
+  },
+  {
    "id": "test:test_pc_silent",
    "kind": "test",
    "name": "test_pc_silent",
@@ -14601,6 +14903,16 @@
     "run by area pc"
    ],
    "path": "tests/test_pchealth_df.py"
+  },
+  {
+   "id": "test:test_pcsilence",
+   "kind": "test",
+   "name": "test_pcsilence",
+   "class": "Tested",
+   "evidence": [
+    "run by area pc"
+   ],
+   "path": "tests/test_pcsilence.py"
   },
   {
    "id": "test:test_people",
@@ -15303,6 +15615,16 @@
    "path": "tests/test_reconcile_live.py"
   },
   {
+   "id": "test:test_recovery_ladder",
+   "kind": "test",
+   "name": "test_recovery_ladder",
+   "class": "Tested",
+   "evidence": [
+    "run by area pc"
+   ],
+   "path": "tests/test_recovery_ladder.py"
+  },
+  {
    "id": "test:test_redteam2_live",
    "kind": "test",
    "name": "test_redteam2_live",
@@ -15331,6 +15653,16 @@
     "not in any tests/run_area.py area and not in smoke: no gate runs it"
    ],
    "path": "tests/test_refresh_backtests.py"
+  },
+  {
+   "id": "test:test_regime_trend",
+   "kind": "test",
+   "name": "test_regime_trend",
+   "class": "Tested",
+   "evidence": [
+    "run by area research"
+   ],
+   "path": "tests/test_regime_trend.py"
   },
   {
    "id": "test:test_registry",
@@ -15421,6 +15753,16 @@
     "run by area olympus"
    ],
    "path": "tests/test_ren_intro.py"
+  },
+  {
+   "id": "test:test_ren_skin",
+   "kind": "test",
+   "name": "test_ren_skin",
+   "class": "Tested",
+   "evidence": [
+    "run by area money"
+   ],
+   "path": "tests/test_ren_skin.py"
   },
   {
    "id": "test:test_ren_trading",
@@ -15571,6 +15913,16 @@
     "run by area pc"
    ],
    "path": "tests/test_roll_leftover.py"
+  },
+  {
+   "id": "test:test_roll_levels",
+   "kind": "test",
+   "name": "test_roll_levels",
+   "class": "Tested",
+   "evidence": [
+    "run by area nq"
+   ],
+   "path": "tests/test_roll_levels.py"
   },
   {
    "id": "test:test_roll_now",
@@ -15861,6 +16213,16 @@
     "run by area pc"
    ],
    "path": "tests/test_selfheal.py"
+  },
+  {
+   "id": "test:test_selfheal_server",
+   "kind": "test",
+   "name": "test_selfheal_server",
+   "class": "Tested",
+   "evidence": [
+    "run by area pc"
+   ],
+   "path": "tests/test_selfheal_server.py"
   },
   {
    "id": "test:test_settings_page",
@@ -17313,7 +17675,7 @@
    ]
   },
   {
-   "id": "fail:pc_late:823278",
+   "id": "fail:pc_late:11160",
    "kind": "failure",
    "name": "PC late check: late: this 5m open was first checked 231 s after it (max 45 s): not pr",
    "class": "Blocked",
