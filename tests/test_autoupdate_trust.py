@@ -30,7 +30,7 @@ def main() -> int:
            "https://github.com.evil.io/dcondax1-wq/olympus.git", "https://evil.io/dcondax1-wq/olympus.git",
            "https://user:tok@github.com/dcondax1-wq/olympus.git", "http://github.com/dcondax1-wq/olympus.git",
            "git@github.com:dcondax1-wq/olympus.git", "ssh://git@github.com/dcondax1-wq/olympus.git",
-           "https://github.com/demetrades2000-coder/nq-liquidity-engine.git", "https://github.com/dcondax1-wq/olympus.git?x=1",
+           "https://github.com/retired-account/old-repo.git", "https://github.com/dcondax1-wq/olympus.git?x=1",
            "https://github.com/dcondax1-wq/olympus/../../attacker/x", "", None, "https://github.com/dcondax1-wq/ olympus")
     for u in good:
         check(f"trusted: {u}", au.trusted_url(u))
@@ -49,7 +49,7 @@ def main() -> int:
     check("the repo's own update_source.json is trusted (olympus / pc)", s["remote"] == "olympus" and s["branch"] == "pc", s)
 
     # fast_forward never fetches from an untrusted remote url
-    for url in ("https://github.com/demetrades2000-coder/nq-liquidity-engine.git", "https://github.com/attacker/olympus.git", ""):
+    for url in ("https://github.com/retired-account/old-repo.git", "https://github.com/attacker/olympus.git", ""):
         sh = FakeShell()
         sh.url = url
         r = au.run_update(sh, "start", EVENING, None, state=ON, env={})
@@ -74,6 +74,17 @@ def main() -> int:
                     state_path=os.path.join(tmp, "au.json"))
     check("connect: untrusted backup -> CONNECT_FAIL, never fetched, remote not left behind",
           rc == au.CONNECT_FAIL and not fetched and sh.git("remote")[1].strip() == "", (rc, said))
+    # the phone remote control (kill / flatten / update commands) is read only from the trusted repo too
+    from engine import remote_ctl
+    rc_dir = os.path.join(tmp, "rc")
+    os.makedirs(rc_dir)
+    subprocess.run(["git", "init", "-q"], cwd=rc_dir, check=True)
+    subprocess.run(["git", "remote", "add", "origin", "https://github.com/retired-account/old-repo.git"], cwd=rc_dir, check=True)
+    f = remote_ctl.fetch(rc_dir, "origin", timeout=5)
+    check("remote control: an untrusted origin is never fetched, commands ignored",
+          not f["ok"] and "not the trusted" in f.get("error", ""), f)
+    f = remote_ctl.fetch(rc_dir, "nosuch", timeout=5, url="https://github.com/attacker/olympus.git")
+    check("remote control: an untrusted fallback url is never fetched", not f["ok"] and "not the trusted" in f.get("error", ""), f)
     n = len(RES)
     print(f"autoupdate_trust: {sum(RES)}/{n} " + ("ALL PASS" if all(RES) else "FAILED"))
     return 0 if all(RES) else 1

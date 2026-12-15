@@ -7,7 +7,7 @@ requests==2.34.2
 websockets==17.1
 yfinance==1.7.0
 psutil==7.2.2
-tzdata
-httpx
+tzdata>=2025.2      # floor, not a pin: Windows has no tz database and US/NY DST rules must stay current (security 1215)
+httpx==0.29.0       # pinned (security 1215): fastapi TestClient for the PC self-tests
 cryptography==50.0.2
 # optional: pywebpush==2.5.0 (Web Push sender; engine/push.py has a built-in one that needs only cryptography)

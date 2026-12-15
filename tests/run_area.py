@@ -880,5 +880,8 @@ SLOW.add("weekly_command")
 SLOW.add("wc_depts")
 
 
+AREAS["pc"].append("autoupdate_trust")   # security 2026-12-15: the PC only takes code from the trusted repo + release branch
+
+
 if __name__ == "__main__":
     sys.exit(main())

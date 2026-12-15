@@ -139,6 +139,13 @@ def fetch(cwd: str = ROOT, remote: str = "origin", branch: str = BRANCH, timeout
         def _go(where):
             return run_cmd(["git", *_NET_CFG, "fetch", "-q", "--no-tags", where, f"+refs/heads/{branch}:{LOCAL_REF}"], cwd=cwd,
                            timeout=timeout, env=_git_env())
+        # security 2026-12-15 (night-1215-security): commands (kill / flatten / stop / update) only from the trusted backup repo,
+        # never from whatever origin is (on an old PC: the retired account, whose name someone else could register)
+        from .autoupdate import trusted_url
+        g = subprocess.run(["git", "remote", "get-url", remote], cwd=cwd, capture_output=True, text=True, timeout=30)
+        have = g.stdout.strip() if g.returncode == 0 else ""
+        if (have and not trusted_url(have)) or (not have and not trusted_url(url or remote)):
+            return {"ok": False, "error": "the control branch source is not the trusted backup repo: commands ignored"}
         r = _go(remote)
         if r.returncode and url and "does not appear to be a git repository" in (r.err or "").lower():
             r = _go(url)
