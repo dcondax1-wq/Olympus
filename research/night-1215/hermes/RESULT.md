@@ -44,7 +44,7 @@ Branch `night-1215-hermes`. Everything new is **OFF by default and Sim-only**. N
 ## Tests run (this container)
 | Suite | Result |
 |---|---|
-| `python -X utf8 -m tests.test_hermes_exec` (new) | **60/60** |
+| `python -X utf8 -m tests.test_hermes_exec` (new) | **61/61** |
 | `python -m engine.ninjatrader --selftest` | 82/82 |
 | `python -m engine.nt_socket --selftest` | 20/20 |
 | `python -X utf8 -m tests.test_fast_entry` | 21/21 |
@@ -67,3 +67,11 @@ Branch `night-1215-hermes`. Everything new is **OFF by default and Sim-only**. N
 `PC_CHECKLIST.md` (16 items: ORDER ID reuse, PARTFILLED format, OCO after one member dies, stop CHANGE through the market on
 Tradovate, CHANGE confirmation, CLOSEPOSITION spelling, position file after FLAT / after a NinjaTrader restart, latency).
 Switch on for a Sim week only: account cfg `{"nt_account": "Sim101", "nt_exec": "hermes"}`.
+
+## Timing fields (lead + chronos, 2026-12-15)
+`Hermes.fill_row(entry_id)` gives one row per entry under the names datapipe / chronos join on (unix **seconds**, like
+fills.jsonl.gz; chronos's waterfall is ms): entry_t / signal_t, decision_t, send_t, consumed_t, ack_t, fill_t, exch_fill_t,
+quote_at_send, filled_qty, fill_px, model_px, reject_reason, exit_order, exit_send_t, exit_fill_px, exit_fill_t, exit_filled,
+commission_usd, acct_pnl_usd. decision_t / quote_at_send come from the intent (the caller passes them). exch_fill_t,
+commission_usd and acct_pnl_usd are None: the ATI files have no exchange time, commission or account P&L. Not yet fed into
+datapipe (HERMES is OFF); the lead wires it when HERMES runs on Sim.

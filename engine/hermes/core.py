@@ -273,7 +273,8 @@ class Hermes:
                     "instrument": inst, "stop": stop, "target": target}
             self.journal.use_signal(sid, self.clock())          # BEFORE the file: a crash after it can never re-send this signal
             o = self._reserve("entry", like, side, qty, "MARKET", px=intent.get("ref"), suffix="E")
-            o.update(dir=d, entry_t=et, gen=0, protect_qty=0)
+            o.update(dir=d, entry_t=et, gen=0, protect_qty=0, decision_t=intent.get("decision_t"),
+                     quote_at_send=intent.get("quote_at_send"))
             self._put(o)
             ok = self._publish(o, [nt.place_line(self.account, inst, side, qty, "MARKET", order_id=o["order_id"])])
             if not ok:
@@ -804,6 +805,32 @@ class Hermes:
             return {}
         kids = self._children(e)
         return {"entry": e, "children": kids}
+
+    def fill_row(self, entry_id) -> dict:
+        """One entry's timing / fill row under the field names engine/datapipe (fills.jsonl.gz) and the chronos lane join on
+        (lead's list 2026-12-15): unix SECONDS like datapipe (chronos's waterfall uses ms: x1000 there). None = not known.
+        exch_fill_t: NinjaTrader's ATI files carry no exchange time, so always None here (needs LE_Bridge / Tradovate)."""
+        e = self.orders.get(entry_id)
+        if not e or e.get("role") != "entry":
+            return {}
+        kids = self._children(e, ("stop", "target", "close"))
+        ex = [c for c in kids if c["role"] in ("stop", "target") and int(c.get("qty_filled") or 0) > 0]
+        cl = [c for c in kids if c["role"] == "close"]
+        rej = [x[1] for x in (e.get("errors") or [])] if e["state"] == S.REJECTED else []
+        return {"entry_t": e.get("entry_t"), "signal_t": e.get("entry_t"), "decision_t": e.get("decision_t"),
+                "signal_id": e["signal_id"], "order_id": e["order_id"], "strategy_id": e.get("strategy_id"),
+                "lane": e["lane"], "account": e["account"], "instrument": e["instrument"], "side": e["side"],
+                "qty": e["qty_intended"], "filled_qty": int(e.get("qty_filled") or 0), "model_px": e.get("px_intended"),
+                "fill_px": e.get("px_actual"), "stop_px": e.get("stop"), "target_px": e.get("target"),
+                "quote_at_send": e.get("quote_at_send"), "send_t": e.get("submitted_at"), "consumed_t": e.get("consumed_at"),
+                "ack_t": e.get("ack_at"), "fill_t": e.get("fill_at"), "exch_fill_t": None,
+                "protect_t": e.get("protected_at"), "state": e["state"],
+                "reject_reason": ("; ".join(rej) or e.get("nt_state")) if e["state"] == S.REJECTED else None,
+                "exit_order": ex[0]["role"] if ex else ("CLOSEPOSITION" if cl else None),
+                "exit_send_t": (cl[0].get("submitted_at") if cl else None),
+                "exit_fill_px": ex[0].get("px_actual") if ex else None, "exit_fill_t": ex[0].get("fill_at") if ex else None,
+                "exit_filled": sum(int(c.get("qty_filled") or 0) for c in ex),
+                "commission_usd": None, "acct_pnl_usd": None, "exec": "hermes"}
 
     def open_entries(self) -> list:
         return [o for o in self.orders.values() if o["role"] == "entry" and o["state"] in S.OPEN]

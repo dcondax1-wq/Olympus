@@ -105,6 +105,11 @@ def t_happy(tmp):
     check("unique OIF names, all oif*.txt", len(set(names)) == len(names) and all(n.startswith("oif") and n.endswith(".txt") for n in names))
     check("no error in the fake NinjaTrader's grammar check", not r.sim.errors, str(r.sim.errors))
     check("blocked while the position is open", r.h.blocked() is not None)
+    row = r.h.fill_row(r.entry()["order_id"])
+    need = ("decision_t", "send_t", "ack_t", "fill_t", "exch_fill_t", "quote_at_send", "exit_send_t", "exit_fill_px",
+            "exit_fill_t", "filled_qty", "reject_reason", "commission_usd", "acct_pnl_usd")
+    check("fill_row: the lead's / chronos's field names, send_t <= ack_t <= fill_t, filled_qty 2",
+          all(k in row for k in need) and row["send_t"] <= row["ack_t"] <= row["fill_t"] and row["filled_qty"] == 2, json.dumps(row))
     return r
 
 
