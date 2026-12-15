@@ -337,6 +337,10 @@ def redteam(post, now, post_path):
     badd = copy.deepcopy(later)
     badd["items"].append({"t": int(now), "lvl": "bad", "k": "k7", "txt": "7-day clock: TODAY", "src": "claude"})
     check("f. a NEW bad line goes even past the daily cap", W.should_push(badd, base, now + 600, 40) == (True, "a new bad line"))
+    cleared = {**badd, "items": [x for x in badd["items"] if x.get("lvl") != "bad"]}
+    check("f. a bad line that CLEARED goes even past the daily cap (no stale BOT DOWN on the phone)",
+          W.should_push(cleared, badd, now + 600, 40) == (True, "a bad line cleared"), W.should_push(cleared, badd, now + 600, 40))
+    check("f. the same bad line still there: no repeat push past the cap", W.should_push(badd, badd, now + 600, 40)[0] is False)
     # push: author, recovery after the site moved on between pull and push
     with tempfile.TemporaryDirectory() as td:
         env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid", "GIT_COMMITTER_NAME": "t",
