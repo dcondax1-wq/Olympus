@@ -15,7 +15,7 @@ Every losing trade gets ONE main cause and the checklist flags; each lesson note
 
 | Lesson | Losers in all backtests | Losers 2026 | $ 2026 |
 |---|---|---|---|
-| [[Lesson never worked\|never]] | 1319 | 193 | -$40,292 |
+| [[Lesson never worked\|never]] | 1319 | 192 | -$39,592 |
 | [[Lesson worked then turned\|turned]] | 624 | 80 | -$19,138 |
 | [[Lesson shaken out\|wick]] | 186 | 20 | -$4,902 |
 | [[Lesson news hit\|news]] | 16 | 3 | -$1,143 |
@@ -71,8 +71,15 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-191 entries from docs/TESTED_AND_REJECTED.md, newest first.
+199 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-15 night LIT slump pause / size-down rules ...** · [[Zlarior (LIT)]]
+- **2026-12-15 NIGHT esmarket: ES** · [[Zlarior (LIT)]], [[ATLAS]]
+- **2026-12-15 NIGHT 1215 sessions, one extra NQ session slot on top of the live ...** · [[Zlarior (LIT)]]
+- **2026-12-15 Edge scan, 5 published intraday edges not tried before ...**
+- **2026-12-15 night-1215 atlasmore, ATLAS on more accounts from today's real ...** · [[ATLAS]]
+- **2026-12-15 AMT / Market Profile lane**
+- **2026-12-15 NQ fades / absorption WITH walk-forward regime gates ...**
 - **2026-12-11 WAVE 1211 reentry, one second chance after a stop from the bot's ...** · [[Zlarior (LIT)]], [[ATLAS]]
 - **2026-12-11 WAVE 1211 atlas-shield** · [[ATLAS]]
 - **2026-12-11 WAVE 1211 lit-autopsy, every LIT trade Dec 2025-Dec 3 2026** · [[Zlarior (LIT)]]
@@ -264,6 +271,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 - **2026-11-30 Fleet sizing / timing levers**
 - **2026-12-03 Small-room Builder 25K eval**
 - **2026-12-10 AEGIS fleet per-signal caps** · [[ATLAS]]
+- **2026-12-15 Regime-gated TREND family**
 
 ## Rejected in the write-ups
 

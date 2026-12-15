@@ -1,47 +1,48 @@
 ---
 tags:
   - zeus/trade
-  - bot/lit
-  - src/paper
+  - bot/atlas
+  - src/live
   - result/loss
   - cause/never
 type: "trade"
-bot: "LIT"
-src: "paper"
-date: "2026-10-28"
-time: "03:43"
-week: "2026-W44"
+bot: "ATLAS"
+src: "live"
+date: "2026-12-09"
+time: "09:30"
+week: "2026-W50"
 side: "SHORT"
 exit: "STOP"
-r: -1.03
-pnl: -699.2
+r: -1.41
+pnl: -155.4
 result: "loss"
 account: "zlarior"
+member: "MACD"
 cause: "never"
 news:
   - "FOMC rate decision"
   - "FOMC press conference"
-span: "Jul-Oct 2026"
+span: "Nov 2026 on"
 ---
 
-# LIT short · 2026-10-28 03:43 ET
+# ATLAS short · 2026-12-09 09:30 ET
 
-> [!failure] -$699 · -1.03R · STOP · paper
-> [[Zlarior (LIT)]] · [[Day 2026-10-28|2026-10-28]] · [[Week 2026-W44|2026-W44]] · reasons from the NQ 1m bars (data/NQ_1m.csv)
+> [!failure] -$155 · -1.41R · STOP · live
+> [[ATLAS]] · [[Day 2026-12-09|2026-12-09]] · [[Week 2026-W50|2026-W50]] · reasons from the NQ 1m bars (data/NQ_1m.csv)
 
 ## The trade
 
 |  |  |
 |---|---|
-| Entry | 29945.0 |
-| Stop | 29987.5 |
-| Target | 29665.75 |
-| Exit price | 29987.75 |
-| Micros | 8 |
-| Risk $ | $680 |
-| Minutes in | 19 |
-| Best (MFE) | -5.56R |
-| Worst (MAE) | -7.52R |
+| Entry | 26610.25 |
+| Stop | 26665.5 |
+| Target | 26325.25 |
+| Exit price | 26687.95 |
+| Micros | 1 |
+| Risk $ | $110 |
+| Minutes in | 1 |
+| Best (MFE) | -4.45R |
+| Worst (MAE) | -6.40R |
 
 ## Why it lost (reason codes)
 
@@ -61,6 +62,7 @@ span: "Jul-Oct 2026"
 
 ## Links
 
-- Strategy: [[Zlarior (LIT)]]
+- Strategy: [[ATLAS]]
+- Member: [[ATLAS member MACD (macd_sweep)|MACD]]
 - Account: [[Account Zlarior]]
 - [[ZEUS Trades]] · [[ZEUS Lessons]] · [[ZEUS Home]]

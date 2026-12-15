@@ -1,10 +1,10 @@
 ---
 tags:
   - zeus/decide
-  - decide/open
+  - decide/yes
 type: "decide"
 id: "fast-entry"
-status: "open"
+status: "yes"
 added: "2026-11-20"
 usd_month: 100
 recommend: "yes"
@@ -12,16 +12,16 @@ recommend: "yes"
 
 # Decide: Fast entry: send Zlarior's and ATLAS's orders on the minute's first trade instead of waiting 2 seconds?
 
-> [!question] OPEN · +$100 a month
+> [!success] YES · +$100 a month
 > Answer it on the Decide card (Business app): YES / NO / LATER.
 
 |  |  |
 |---|---|
-| Status | open |
+| Status | yes |
 | Added | 2026-11-20 |
 | $ a month | +$100 |
 | Claude recommends | yes |
-| Changes | On the PC, once: python -X utf8 -m engine.fast_entry --on (off again: --off). No code change; the bot picks it up within 30 s. |
+| Changes | Done by Claude 2026-12-15: engine/fast_entry.py now ships ON (DEFAULT_ON); the PC takes it with the 16:00-17:30 ET update. Off again on the PC: python -X utf8 -m engine.fast_entry --off. Check ATLAS's next ~8 fills vs 10-16 ticks. |
 | $ a month by market | jump-low: $0 · linear-high: +$161 · sqrt-central: +$103 |
 
 ## Why

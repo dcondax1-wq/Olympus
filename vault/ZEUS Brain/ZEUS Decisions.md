@@ -6,16 +6,10 @@ type: "decisions"
 
 # ZEUS Decisions
 
-> [!question] 12 open
+> [!question] 11 open
 > Answer on the Decide card (Business app). A yes means Claude tests it; nothing live changes without proof.
 
 ## Open
-
-> [!question] Fast entry: send Zlarior's and ATLAS's orders on the minute's first trade instead of waiting 2 seconds?
-> **Why:** Every real entry so far filled worse than the backtest (ATLAS 10-16 ticks, Zlarior 4) because price runs in the 2.7 s before the order arrives; 2.0 s of that is a built-in wait. Fast entry cuts it to ~0.85 s. Same trades, same sizes, only sooner.
-> **Impact:** $0 to ~$160 a month (central ~$100: ATLAS ~5 ticks and Zlarior ~1 tick better per entry); not provable from 1-minute bars, so it is a 2-week test that the fills will settle.
-> Added 2026-11-20 · write-up [[nq-speed-fills-2026-11-20|NQ bot speed and fills]] · id `fast-entry`
-> Card: [[Decide fast-entry|open the card note]]
 
 > [!question] Rapid EOD 50K ($165): buy it with a hard stop of at most 2 re-buys (3 evals in all, max $495 at risk)?
 > **Why:** Best plan in the ranking: daily payouts, 90%, no payout cap. MFFU's own pages (2026-11-22) say the '5 payouts then live' rule is Builder only; a Rapid goes live only at $10,000 in one day or by MFFU's choice.
@@ -138,6 +132,12 @@ type: "decisions"
 > **Impact:** -$31 a month in a Jul-Oct-like market (-$141 Jan-Jun-like, +$4 2021-25-like); fewer Rapids lost; same first payout date.
 > Added 2026-11-20 · write-up [[rapid-launch-2026-11-20|Rapid EOD 25K launch check]] · id `rapid-atlas-size-10t`
 > Card: [[Decide rapid-atlas-size-10t|open the card note]]
+
+> [!success]- Fast entry: send Zlarior's and ATLAS's orders on the minute's first trade instead of waiting 2 seconds?
+> **Why:** Every real entry so far filled worse than the backtest (ATLAS 10-16 ticks, Zlarior 4) because price runs in the 2.7 s before the order arrives; 2.0 s of that is a built-in wait. Fast entry cuts it to ~0.85 s. Same trades, same sizes, only sooner.
+> **Impact:** $0 to ~$160 a month (central ~$100: ATLAS ~5 ticks and Zlarior ~1 tick better per entry); not provable from 1-minute bars, so it is a 2-week test that the fills will settle.
+> Added 2026-11-20 · write-up [[nq-speed-fills-2026-11-20|NQ bot speed and fills]] · id `fast-entry`
+> Card: [[Decide fast-entry|open the card note]]
 
 ## No
 

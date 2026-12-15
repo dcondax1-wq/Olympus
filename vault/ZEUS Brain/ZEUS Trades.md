@@ -7,44 +7,43 @@ type: "hub"
 
 # ZEUS Trades
 
-> [!money] 651 trade notes
+> [!money] 650 trade notes
 > Every published trade (live, paper, backtest at the account's size) + the 2026 backtests of the loss anatomy. Losers carry reason codes (see the lessons).
 
 | Bot | Source | Trades | Won | PF | Net $ |
 |---|---|---|---|---|---|
-| [[Zlarior (LIT)]] | live | 12 | 33% | 0.87 | -$222 |
-| [[Zlarior (LIT)]] | paper | 3 | 0% | 0.00 | -$1,538 |
+| [[Zlarior (LIT)]] | live | 4 | 0% | 0.00 | -$992 |
+| [[Zlarior (LIT)]] | paper | 2 | 0% | 0.00 | -$839 |
 | [[Zlarior (LIT)]] | backtest | 120 | 56% | 4.19 | +$43,820 |
-| [[ATLAS]] | live | 12 | 42% | 3.49 | +$2,030 |
+| [[ATLAS]] | live | 20 | 45% | 2.88 | +$2,800 |
 | [[ATLAS]] | backtest | 175 | 55% | 2.96 | +$67,787 |
 | [[BLITZ (paper)]] | backtest | 329 | 55% | 1.58 | +$7,657 |
 
 ## Live and paper (newest first)
 
-- [[Trade 2026-12-09 0930 LIT short live 2|2026-12-09 09:30 LIT]] · live · STOP · -$155
-- [[Trade 2026-12-09 0930 LIT short live|2026-12-09 09:30 LIT]] · live · STOP · -$155
+- [[Trade 2026-12-09 0930 ATLAS short live 3|2026-12-09 09:30 ATLAS]] · live · STOP · -$155
+- [[Trade 2026-12-09 0930 ATLAS short live 2|2026-12-09 09:30 ATLAS]] · live · STOP · -$155
 - [[Trade 2026-12-09 0930 ATLAS short live|2026-12-09 09:30 ATLAS]] · live · STOP · -$155
-- [[Trade 2026-12-09 0305 LIT short live 2|2026-12-09 03:05 LIT]] · live · STOP · -$241
-- [[Trade 2026-12-09 0305 LIT short live|2026-12-09 03:05 LIT]] · live · STOP · -$120
+- [[Trade 2026-12-09 0305 ATLAS short live 5|2026-12-09 03:05 ATLAS]] · live · STOP · -$241
+- [[Trade 2026-12-09 0305 ATLAS short live 4|2026-12-09 03:05 ATLAS]] · live · STOP · -$120
 - [[Trade 2026-12-09 0305 ATLAS short live 3|2026-12-09 03:05 ATLAS]] · live · STOP · -$120
 - [[Trade 2026-12-09 0305 ATLAS short live 2|2026-12-09 03:05 ATLAS]] · live · STOP · -$120
 - [[Trade 2026-12-09 0305 ATLAS short live|2026-12-09 03:05 ATLAS]] · live · STOP · -$120
-- [[Trade 2026-12-04 1015 LIT long live 2|2026-12-04 10:15 LIT]] · live · HAND CLOSE · +$61
-- [[Trade 2026-12-04 1015 LIT long live|2026-12-04 10:15 LIT]] · live · HAND CLOSE · +$29
+- [[Trade 2026-12-04 1015 ATLAS long live 5|2026-12-04 10:15 ATLAS]] · live · HAND CLOSE · +$61
+- [[Trade 2026-12-04 1015 ATLAS long live 4|2026-12-04 10:15 ATLAS]] · live · HAND CLOSE · +$29
 - [[Trade 2026-12-04 1015 ATLAS long live 3|2026-12-04 10:15 ATLAS]] · live · HAND CLOSE · +$18
 - [[Trade 2026-12-04 1015 ATLAS long live 2|2026-12-04 10:15 ATLAS]] · live · HAND CLOSE · +$20
 - [[Trade 2026-12-04 1015 ATLAS long live|2026-12-04 10:15 ATLAS]] · live · STOP (MOVED  · -$16
 - [[Trade 2026-12-03 0429 LIT long live 2|2026-12-03 04:29 LIT]] · live · STOP · -$213
 - [[Trade 2026-12-03 0429 LIT long live|2026-12-03 04:29 LIT]] · live · STOP · -$213
-- [[Trade 2026-12-02 0230 LIT long live 2|2026-12-02 02:30 LIT]] · live · TARGET · +$1,014
-- [[Trade 2026-12-02 0230 LIT long live|2026-12-02 02:30 LIT]] · live · TARGET · +$338
+- [[Trade 2026-12-02 0230 ATLAS long live 4|2026-12-02 02:30 ATLAS]] · live · TARGET · +$1,014
+- [[Trade 2026-12-02 0230 ATLAS long live 3|2026-12-02 02:30 ATLAS]] · live · TARGET · +$338
 - [[Trade 2026-12-02 0230 ATLAS long live 2|2026-12-02 02:30 ATLAS]] · live · TARGET · +$338
 - [[Trade 2026-12-02 0230 ATLAS long live|2026-12-02 02:30 ATLAS]] · live · TARGET · +$676
 - [[Trade 2026-11-18 0450 ATLAS short live|2026-11-18 04:50 ATLAS]] · live · STOP · -$113
 - [[Trade 2026-11-17 0820 ATLAS short live|2026-11-17 08:20 ATLAS]] · live · TARGET · +$1,792
 - [[Trade 2026-11-16 0616 LIT long live|2026-11-16 06:16 LIT]] · live · STOP · -$129
 - [[Trade 2026-11-06 0400 ATLAS short live|2026-11-06 04:00 ATLAS]] · live · STOP · -$169
-- [[Trade 2026-10-28 0343 LIT short paper|2026-10-28 03:43 LIT]] · paper · STOP · -$699
 - [[Trade 2026-10-28 0343 LIT short live|2026-10-28 03:43 LIT]] · live · STOP · -$437
 - [[Trade 2026-10-27 0612 LIT short paper|2026-10-27 06:12 LIT]] · paper · STOP · -$827
 - [[Trade 2026-10-19 0309 LIT short paper|2026-10-19 03:09 LIT]] · paper · BE · -$11

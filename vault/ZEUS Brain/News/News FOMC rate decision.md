@@ -23,15 +23,14 @@ last: "2027-11-17"
 
 ## 2026 trades on these days
 
-- [[Trade 2026-12-09 0930 LIT short live 2|2026-12-09 09:30 LIT]] -$155
-- [[Trade 2026-12-09 0930 LIT short live|2026-12-09 09:30 LIT]] -$155
+- [[Trade 2026-12-09 0930 ATLAS short live 3|2026-12-09 09:30 ATLAS]] -$155
+- [[Trade 2026-12-09 0930 ATLAS short live 2|2026-12-09 09:30 ATLAS]] -$155
 - [[Trade 2026-12-09 0930 ATLAS short live|2026-12-09 09:30 ATLAS]] -$155
-- [[Trade 2026-12-09 0305 LIT short live 2|2026-12-09 03:05 LIT]] -$241
-- [[Trade 2026-12-09 0305 LIT short live|2026-12-09 03:05 LIT]] -$120
+- [[Trade 2026-12-09 0305 ATLAS short live 5|2026-12-09 03:05 ATLAS]] -$241
+- [[Trade 2026-12-09 0305 ATLAS short live 4|2026-12-09 03:05 ATLAS]] -$120
 - [[Trade 2026-12-09 0305 ATLAS short live 3|2026-12-09 03:05 ATLAS]] -$120
 - [[Trade 2026-12-09 0305 ATLAS short live 2|2026-12-09 03:05 ATLAS]] -$120
 - [[Trade 2026-12-09 0305 ATLAS short live|2026-12-09 03:05 ATLAS]] -$120
-- [[Trade 2026-10-28 0343 LIT short paper|2026-10-28 03:43 LIT]] -$699
 - [[Trade 2026-10-28 0343 LIT short live|2026-10-28 03:43 LIT]] -$437
 - [[Trade 2026-09-16 1500 BLITZ short|2026-09-16 15:00 BLITZ]] +$173
 - [[Trade 2026-09-16 1200 BLITZ long|2026-09-16 12:00 BLITZ]] -$36

@@ -63,9 +63,9 @@ _From research/anatomy/explain.json (costs in)._
 | [[Month 2026-09\|2026-09]] | backtest | 14 | +$1,903 |
 | [[Month 2026-10\|2026-10]] | backtest | 8 | +$6,660 |
 | [[Month 2026-10\|2026-10]] | live | 1 | -$437 |
-| [[Month 2026-10\|2026-10]] | paper | 3 | -$1,538 |
+| [[Month 2026-10\|2026-10]] | paper | 2 | -$839 |
 | [[Month 2026-11\|2026-11]] | live | 1 | -$129 |
-| [[Month 2026-12\|2026-12]] | live | 10 | +$345 |
+| [[Month 2026-12\|2026-12]] | live | 2 | -$426 |
 
 _backtest = the bot's rules replayed on futures data (costs in); paper / live = what the bot really did._
 
@@ -81,6 +81,15 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 - Known at the entry, nothing separates losers from winners better than chance: 18 of 86 fact buckets were worse (or better) in all three periods, vs 15.4 on average with the results shuffled (p 0.274).
 
 ## Tested and rejected
+
+> [!failure]- 2026-12-15 night LIT slump pause / size-down rules ...
+> 2026-12-15 night LIT slump pause / size-down rules (`research/night-1215/litslump/RESULT.md`, pre-registered PREREG.md b7abadd4, live LIT run to 2026-12-11, costs in, all periods must be better): P1 pause while the 40-session light is RED: Jan-Jun same (never fires), Jul-Dec $8,546 -> $7,280, 2021-25 $1,265 -> -$1,656 (1.20 trades/wk); P2 half size while RED: Jul-Dec $7,913, 2021-25 -$195; P3 pause after the last 10 trades <= -4.19R: Jan-Jun $33,901 -> $29,033, 2021-25 -$2,197. 0 of 3 pass; none would have skipped a slump trade (they fire after the damage). Slump itself (10 trades -6.21R, 10-26..12-03): not a bug (real LIT fills = twin to the R; the '-$1,760' mixes -$1,538 paper rows incl. ...
+
+> [!failure]- 2026-12-15 NIGHT esmarket: ES
+> 2026-12-15 NIGHT esmarket: ES (MES) as a second market for the SAME LIT / ATLAS rules, data to 2026-12-11 (`research/night-1215/esmarket/RESULT.md`, pre-registered DESIGN.md 1bebe5b2 (it said Dec 3; files reach Dec 11); E3 own-account test not repeated, only refreshed): ES LIT H1 / Jul-Dec 11 / 2025 Apr-Dec -$2,930 / +$10,593 / -$15,823, ES ATLAS -$6,116 / +$1,823 (stress -$1,805) / -$2,717. Overlap 2026: same direction on 66% (LIT) / 70% (ATLAS) of shared days, daily corr 0.14 (noise 0.13). Same account: NQ+ES LIT 50K -$6,479 H1 / -$11,619 2025, DD 2-3x; ATLAS NQ+ES one book 25K -$23,104 / -$4,670 / -$1,541; one position per market -$6,116 / +$1,823 / -$2,717, DD 3x, worst day -$2,086, ...
+
+> [!failure]- 2026-12-15 NIGHT 1215 sessions, one extra NQ session slot on top of the live ...
+> 2026-12-15 NIGHT 1215 sessions, one extra NQ session slot on top of the live set (`research/night-1215/sessions/`, DESIGN 81a354a5, 7 variants, Holm 7): 0 pass. LIT London slot (2nd trade after a 02-05 trade) added -$2,844 / -$1,565 / -$233 (2021-25 / H1 / Jul-Dec 11); LIT NY-PM 13:30-15:30 slot 20 trades -$1,104; LIT Asia 19-23 slot -$3,382 / -$3,139 / +$5,426, 50K fail +20 pts; LIT overnight-high/low sweep at the NY open +$1,420 on 16 trades in 5 years, 0 in Jul-Dec (too rare, Holm 0.71); ATLAS S/R London +$3,324 / -$79 / -$2,776, 25K H2 fail 14 -> 34%; ATLAS NY afternoon 13:30-15:45 -$19,018 / -$872 / -$530, book DD +29-33%; ATLAS Asia S/R -$6,851 / -$1,146 / +$1,629 (EMA / MACD ...
 
 > [!failure]- 2026-12-11 WAVE 1211 reentry, one second chance after a stop from the bot's ...
 > 2026-12-11 WAVE 1211 reentry, one second chance after a stop from the bot's own entry logic (`research/wave1211/reentry/`, DESIGN 9cb24b74, 9 variants: LIT strict/loose, EMA/MACD/NY strict/loose, ATLAS stack, Holm): 0 pass (Holm 1.0). Best EMA strict 12m +$31/mo, 2021-25 -$315/mo (PF 0.28); LIT strict 2021-25 15 of 15 lost; MACD/NY re-trigger after only 7-9% of stops. Blind re-entry was already rejected 10-31.

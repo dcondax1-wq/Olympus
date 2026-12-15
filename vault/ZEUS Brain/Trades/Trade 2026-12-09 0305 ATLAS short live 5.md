@@ -1,12 +1,12 @@
 ---
 tags:
   - zeus/trade
-  - bot/lit
+  - bot/atlas
   - src/live
   - result/loss
   - cause/never
 type: "trade"
-bot: "LIT"
+bot: "ATLAS"
 src: "live"
 date: "2026-12-09"
 time: "03:05"
@@ -17,6 +17,7 @@ r: -0.98
 pnl: -240.79
 result: "loss"
 account: "zlarior"
+member: "EMA"
 cause: "never"
 news:
   - "FOMC rate decision"
@@ -24,10 +25,10 @@ news:
 span: "Nov 2026 on"
 ---
 
-# LIT short · 2026-12-09 03:05 ET
+# ATLAS short · 2026-12-09 03:05 ET
 
 > [!failure] -$241 · -0.98R · STOP · live
-> [[Zlarior (LIT)]] · [[Day 2026-12-09|2026-12-09]] · [[Week 2026-W50|2026-W50]] · reasons from the NQ 1m bars (data/NQ_1m.csv)
+> [[ATLAS]] · [[Day 2026-12-09|2026-12-09]] · [[Week 2026-W50|2026-W50]] · reasons from the NQ 1m bars (data/NQ_1m.csv)
 
 ## The trade
 
@@ -61,6 +62,7 @@ span: "Nov 2026 on"
 
 ## Links
 
-- Strategy: [[Zlarior (LIT)]]
+- Strategy: [[ATLAS]]
+- Member: [[ATLAS member EMA (ema_lon_vix)|EMA]]
 - Account: [[Account Zlarior]]
 - [[ZEUS Trades]] · [[ZEUS Lessons]] · [[ZEUS Home]]

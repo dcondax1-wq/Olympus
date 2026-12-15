@@ -23,8 +23,8 @@ last: "2027-12-03"
 
 ## 2026 trades on these days
 
-- [[Trade 2026-12-04 1015 LIT long live 2|2026-12-04 10:15 LIT]] +$61
-- [[Trade 2026-12-04 1015 LIT long live|2026-12-04 10:15 LIT]] +$29
+- [[Trade 2026-12-04 1015 ATLAS long live 5|2026-12-04 10:15 ATLAS]] +$61
+- [[Trade 2026-12-04 1015 ATLAS long live 4|2026-12-04 10:15 ATLAS]] +$29
 - [[Trade 2026-12-04 1015 ATLAS long live 3|2026-12-04 10:15 ATLAS]] +$18
 - [[Trade 2026-12-04 1015 ATLAS long live 2|2026-12-04 10:15 ATLAS]] +$20
 - [[Trade 2026-12-04 1015 ATLAS long live|2026-12-04 10:15 ATLAS]] -$16
