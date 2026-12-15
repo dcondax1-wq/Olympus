@@ -1,0 +1,205 @@
+{
+ "design": "DESIGN3.md (d4a14f97)",
+ "real_insample": {
+  "label": "real flow, cloud days (IN-SAMPLE SMOKE)",
+  "H1L": {
+   "bot": "LIT",
+   "winners_measured": 9,
+   "held": 6,
+   "adds_R": -2.7,
+   "adds_usd": -1349,
+   "p": 0.6197,
+   "halves_adds_R": {
+    "h1_2026": 0,
+    "h2_2026": -2.7
+   },
+   "all_winners_held_adds_R": -1.09
+  },
+  "H1A": {
+   "bot": "ATLAS",
+   "winners_measured": 12,
+   "held": 11,
+   "adds_R": -8.42,
+   "adds_usd": -2104,
+   "p": 0.088,
+   "halves_adds_R": {
+    "h1_2026": 0,
+    "h2_2026": -8.42
+   },
+   "all_winners_held_adds_R": -12.39
+  },
+  "S1": {
+   "measured_ny": 21,
+   "skipped": 8,
+   "adds_R": -3.52,
+   "adds_usd": -881,
+   "p": 0.5217
+  },
+  "S2": {
+   "measured_ny": 22,
+   "skipped": 4,
+   "adds_R": 2.95,
+   "adds_usd": 738,
+   "p": 0.0695
+  },
+  "holm": {
+   "S2": 0.278,
+   "H1A": 0.278,
+   "S1": 1.0,
+   "H1L": 1.0
+  }
+ },
+ "proxy_2021_25": {
+  "label": "PROXY 2021-10..2025-10",
+  "H1L": {
+   "bot": "LIT",
+   "winners_measured": 52,
+   "held": 52,
+   "adds_R": 26.42,
+   "adds_usd": 13208,
+   "p": 1.0,
+   "halves_adds_R": {
+    "h1_2026": 0,
+    "h2_2026": 0
+   },
+   "all_winners_held_adds_R": 26.42
+  },
+  "H1A": {
+   "bot": "ATLAS",
+   "winners_measured": 81,
+   "held": 80,
+   "adds_R": 18.39,
+   "adds_usd": 4597,
+   "p": 0.8296,
+   "halves_adds_R": {
+    "h1_2026": 0,
+    "h2_2026": 0
+   },
+   "all_winners_held_adds_R": 19.8
+  },
+  "S1": {
+   "measured_ny": 376,
+   "skipped": 264,
+   "adds_R": -2.26,
+   "adds_usd": -564,
+   "p": 0.2604
+  },
+  "S2": {
+   "measured_ny": 376,
+   "skipped": 70,
+   "adds_R": 5.46,
+   "adds_usd": 1365,
+   "p": 0.2359
+  },
+  "holm": {
+   "S2": 0.9436,
+   "S1": 0.9436,
+   "H1A": 1.0,
+   "H1L": 1.0
+  }
+ },
+ "proxy_h1": {
+  "label": "PROXY 2025-11..2026-06",
+  "H1L": {
+   "bot": "LIT",
+   "winners_measured": 19,
+   "held": 18,
+   "adds_R": 3.22,
+   "adds_usd": 1608,
+   "p": 0.9415,
+   "halves_adds_R": {
+    "h1_2026": 3.78,
+    "h2_2026": 0
+   },
+   "all_winners_held_adds_R": 11.07
+  },
+  "H1A": {
+   "bot": "ATLAS",
+   "winners_measured": 19,
+   "held": 19,
+   "adds_R": 1.65,
+   "adds_usd": 411,
+   "p": 1.0,
+   "halves_adds_R": {
+    "h1_2026": 1.56,
+    "h2_2026": 0
+   },
+   "all_winners_held_adds_R": 1.65
+  },
+  "S1": {
+   "measured_ny": 46,
+   "skipped": 35,
+   "adds_R": -20.8,
+   "adds_usd": -5201,
+   "p": 0.8561
+  },
+  "S2": {
+   "measured_ny": 46,
+   "skipped": 4,
+   "adds_R": -7.93,
+   "adds_usd": -1983,
+   "p": 0.9945
+  },
+  "holm": {
+   "S1": 1.0,
+   "H1L": 1.0,
+   "S2": 1.0,
+   "H1A": 1.0
+  }
+ },
+ "proxy_h2": {
+  "label": "PROXY 2026-07..12",
+  "H1L": {
+   "bot": "LIT",
+   "winners_measured": 11,
+   "held": 10,
+   "adds_R": -4.44,
+   "adds_usd": -2222,
+   "p": 0.5442,
+   "halves_adds_R": {
+    "h1_2026": 0,
+    "h2_2026": -4.44
+   },
+   "all_winners_held_adds_R": -4.59
+  },
+  "H1A": {
+   "bot": "ATLAS",
+   "winners_measured": 14,
+   "held": 13,
+   "adds_R": -9.14,
+   "adds_usd": -2286,
+   "p": 0.08,
+   "halves_adds_R": {
+    "h1_2026": 0,
+    "h2_2026": -9.14
+   },
+   "all_winners_held_adds_R": -13.12
+  },
+  "S1": {
+   "measured_ny": 29,
+   "skipped": 21,
+   "adds_R": -4.1,
+   "adds_usd": -1026,
+   "p": 0.2109
+  },
+  "S2": {
+   "measured_ny": 29,
+   "skipped": 7,
+   "adds_R": -3.59,
+   "adds_usd": -897,
+   "p": 0.6697
+  },
+  "holm": {
+   "H1A": 0.32,
+   "S1": 0.6327,
+   "H1L": 1.0,
+   "S2": 1.0
+  }
+ },
+ "proxy_lead": {
+  "H1L": false,
+  "H1A": false,
+  "S1": false,
+  "S2": false
+ }
+}

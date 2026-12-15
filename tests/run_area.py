@@ -583,6 +583,7 @@ AREAS["pc"].append("of_cands")            # day-ofstrat 2026-12-07: the PC's nig
 AREAS["pc"].append("of_cont")             # day-ofcont 2026-12-09: the order-flow CONTINUATION pack (6 rules + price-only twins) + PC nightly ("ods" -> "k")
 AREAS["pc"].append("of_edge")             # wave1211 of-edge 2026-12-10: order flow at LIT / ATLAS backtest entries + 6 HC / DF variants, PC nightly (ext "ofe")
 AREAS["pc"].append("of_hunt")             # night-ofhunt 2026-12-14: 6 practitioner order-flow / footprint rules + price twins, PC nightly (ext "ofh")
+AREAS["pc"].append("of_new")              # night-1215-ofnew: 4 order-flow SKIP rules on the frozen LIT / ATLAS ledger, PC nightly (ext "ofn")
 AREAS["pc"].append("of_strat")            # day-ofstrat 2026-12-07: TRIDENT rules on synthetic tick days (SPEC.md, paper, OFF)
 AREAS["pc"].append("of_lastcall")         # day-335-ofyear 2026-12-01: standing order + last call before ntfy's reset, OFP2, cloud harvest
 AREAS["pc"].append("of_paper")            # day-oflearn 2026-11-26: the Order Flow pillar PAPER bot (engine/of_paper.py; synthetic live CSVs, ~4 min)
