@@ -61,8 +61,8 @@
   "extra": [],
   "n_extra": 0,
   "exit_differs": [],
-  "net_backtest": 42252.62,
-  "net_live_booked": 41934.62,
+  "net_backtest": 43819.78,
+  "net_live_booked": 43501.78,
   "commission": {
    "research": 1.4,
    "live": 1.9,
@@ -70,11 +70,11 @@
    "diff_usd": -318.0,
    "max_trade_usd": -17.0
   },
-  "seconds": 19
+  "seconds": 25
  },
  "intraday": {
   "trade_days": 120,
-  "polls": 9941,
+  "polls": 9923,
   "differences": [],
   "n_differences": 0,
   "known_differences": {
@@ -88,23 +88,23 @@
      "got": [
       1775203320,
       1,
-      25027.0,
-      24980.5,
-      25277.5,
+      24750.25,
+      24703.75,
+      25000.75,
       3
      ],
      "want": [
       1775203500,
       1,
-      25024.5,
-      24980.5,
-      25277.5,
+      24747.75,
+      24703.75,
+      25000.75,
       4
      ]
     }
    }
   },
-  "polls_with_matching_open_position": 3406,
+  "polls_with_matching_open_position": 3388,
   "trade_never_seen_open_or_closed": [],
   "enter_now": {
    "seen": 119,
@@ -252,14 +252,14 @@
    "within_1_min": 119,
    "within_5_min": 120
   },
-  "seconds": 835
+  "seconds": 1085
  },
  "cache": {
   "polls": 100,
   "n_bad": 0,
   "bad": [],
   "hits": 78,
-  "seconds": 12
+  "seconds": 15
  },
  "bot": {
   "sessions": [
@@ -291,8 +291,8 @@
     "routed_entry": {
      "side": "sell",
      "qty": 11,
-     "stop": 31050.5,
-     "target": 30879.5,
+     "stop": 30773.75,
+     "target": 30602.75,
      "t": 1791885783
     },
     "routed_exit": {
@@ -307,30 +307,30 @@
      -1,
      1,
      "TARGET",
-     584.3
+     578.98
     ],
-    "research_pnl": 584.8,
+    "research_pnl": 579.48,
     "routed_entry": {
      "side": "sell",
      "qty": 1,
-     "stop": 31138.75,
-     "target": 30769.5,
+     "stop": 30862.0,
+     "target": 30495.5,
      "t": 1791969843
     },
     "routed_exit": {
      "reason": "TARGET",
-     "pnl": 584.3,
+     "pnl": 578.98,
      "t": 1791986283
     }
    }
   ],
   "last_model_state": "LIT: market closed (next session 18:00 ET; entries 02:00-15:30 ET)",
-  "poll_ms": 122,
+  "poll_ms": 303,
   "modify_routes": 0,
   "states_seen": [
    "LIT: market closed (next session 18:00 E"
   ],
   "ok": true
  },
- "seconds": 1035
+ "seconds": 1523
 }

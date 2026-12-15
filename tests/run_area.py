@@ -296,6 +296,8 @@ AREAS["agency"].append("web_audit")         # day-web-audit 2026-11-20: tools/si
 AREAS["pc"].append("atlas_miss")         # day-atlasmiss 2026-11-27: B's silent skips get a reason, the stuck-record self-heal, status "ab"; its own line
 AREAS["pc"].append("moneyaudit_bot")     # day-moneyaudit 2026-11-27: every ATLAS lane in the feed / day folders / trade_watch; its own line
 AREAS["pc"].append("nt_state_save")      # red team #47 2026-11-27: the NinjaTrader state save fsync + .bak + skip-unchanged; its own line
+AREAS["pc"].append("atlas_e4")           # night-1215 atlase4: ATLAS E4 protected late entry (built OFF), flag OFF = pre-E4 replay; its own line
+AREAS["pc"].append("atlas_fills_cap")    # night-1215 atlase4: tools/atlas_fills.units() caps a unit's loss at its stop; its own line
 AREAS["pc"].append("pchealth_df")        # day-quick2 2026-11-28: PC health shows the data channel (df) + ATLAS funded record (ab); its own line
 # Retired suites (lead 2026-11-23): never run by an area, always NAMED with the reason (never a silent skip)
 RETIRED = {"live_dryrun": "the retired 'engine' model (live_model.json runs LIT): LIT's live loop = backtest is tests.test_lit_live"}

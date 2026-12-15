@@ -195,6 +195,9 @@ def write_local(block, path: str | None = None, why: str = "") -> str:
     keep = _time_size_raw(path)                  # the owner's time_size switch (combo lanes) survives every block rewrite
     if keep is not None:
         rec[TIME_SIZE_KEY] = keep
+    keep_late = _late_raw(path)                  # the owner's late_entry (E4) switch survives a block rewrite too
+    if keep_late is not None:
+        rec[LATE_KEY] = keep_late
     tmp = p + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
         json.dump(rec, fh, indent=1, ensure_ascii=False)
@@ -320,6 +323,144 @@ def set_time_size(on: bool, phrase: str = "", path: str | None = None, today: st
     from .fsutil import replace as _fs_replace
     _fs_replace(tmp, p)
     return {"ok": True, "path": p, "say": say, "time_size": c.get(TIME_SIZE_KEY)}
+
+
+# ---------------------------------------------------------------------------------------------------------- late_entry (E4)
+# night-1215 atlase4 (research/night-1215/atlaslate/RESULT.md, picked E4; build notes research/night-1215/atlase4/RESULT.md).
+# BUILT, OFF BY DEFAULT: no "late_entry" key in data/account_b.json (or {"on": false}) = today's bot byte for byte (an open
+# first seen more than MAX_AGE_S = 45 s after it is held "late", never probed). ON (the owner's step, after a yes):
+#     python -X utf8 -m engine.account_b --late-entry on       (types I ACCEPT LIVE RISK)
+#     python -X utf8 -m engine.account_b --late-entry off
+#     python -X utf8 -m engine.account_b --late-entry status
+# ON: a 5m open first seen 45-120 s late is still probed, priced at the open (the 1m bar AT the open, never the price now),
+# and entered ONLY with a marketable LIMIT at open -/+ min(2 pts, 10% of the stop distance) on the adverse side (DAY, the
+# adapter's opt-in entry_limit: cancelled when not filled within nt_pending_timeout_s; the stop / target OCO go in only
+# after the fill, as for every entry). The price already past that limit, the stop or the target, or less than 1:1 reward to
+# risk left from the limit = the signal expires (held, never chased). Size = from the limit price (the worst fill) against
+# the UNCHANGED structural stop, never more micros than the on-time size. ATLAS's own account only (not the Rapid / lit25 /
+# combo lanes), and only on an adapter that places a limit entry (NinjaTrader; paper books nothing real).
+LATE_KEY = "late_entry"
+LATE_MAX_AGE_S = 120            # E4: oldest open still entered (MAX_AGE_S 45 < age <= 120)
+LATE_CAP_PTS = 2.0              # E4: the limit is at most 2 NQ points worse than the open ...
+LATE_CAP_FRAC = 0.10            # ... and at most 10% of the stop distance
+LATE_MIN_RR = 1.0               # E4: at least 1:1 reward to risk left from the limit price
+LATE_CMD = "python -X utf8 -m engine.account_b --late-entry on"
+
+
+def late_norm(raw) -> dict | None:
+    """A late_entry block -> {"on": True, "max_age_s": int} or None = OFF (absent, not {"on": true}, unusable). The age can
+    only be lowered from 120 s (the research tested up to 120 s), never raised; it is never below MAX_AGE_S."""
+    if not isinstance(raw, dict) or raw.get("on") is not True:
+        return None
+    try:
+        age = int(raw.get("max_age_s", LATE_MAX_AGE_S))
+    except (TypeError, ValueError):
+        return None
+    if age <= MAX_AGE_S:
+        return None
+    return {"on": True, "max_age_s": min(age, LATE_MAX_AGE_S)}
+
+
+def _late_raw(path: str | None = None):
+    try:
+        with open(local_path(path), encoding="utf-8") as fh:
+            c = json.load(fh)
+        return c.get(LATE_KEY) if isinstance(c, dict) else None
+    except Exception:
+        return None
+
+
+def read_late_entry(path: str | None = None) -> dict | None:
+    """The owner's E4 switch from the PC-local data/account_b.json, normalized; None = OFF (missing file / key / unusable)."""
+    return late_norm(_late_raw(path))
+
+
+def _floor_tick(x: float) -> float:
+    return math.floor(round(float(x) * 4.0, 6)) / 4.0
+
+
+def _ceil_tick(x: float) -> float:
+    return math.ceil(round(float(x) * 4.0, 6)) / 4.0
+
+
+def late_limit(open_px, stop, target, d, now_px) -> dict:
+    """E4's price check for a late open (pure, never raises). open_px = the signal's open (the model's entry), stop / target as
+    sent, d = 1 long / -1 short, now_px = the market now. -> {"ok": bool, "limit", "cap", "risk_pts", "tgt_pts", "rr", "why"}.
+    limit = open + d x min(2 pts, 0.10 x stop distance), rounded to a tick TOWARD the open (never past the cap)."""
+    out = {"ok": False, "limit": None, "cap": None, "risk_pts": None, "tgt_pts": None, "rr": None, "why": ""}
+    try:
+        o, s, t, d = float(open_px), float(stop), float(target), (1 if int(d) == 1 else -1)
+    except (TypeError, ValueError):
+        out["why"] = "late open: no usable open / stop / target: expired"
+        return out
+    dist = (o - s) * d
+    if dist <= 0 or (t - o) * d <= 0:
+        out["why"] = "late open: the stop / target are on the wrong side of the open: expired"
+        return out
+    cap = min(LATE_CAP_PTS, LATE_CAP_FRAC * dist)
+    lim = _floor_tick(o + cap) if d == 1 else _ceil_tick(o - cap)
+    out.update(limit=lim, cap=round(cap, 4))
+    try:
+        px = float(now_px) if now_px is not None else None
+    except (TypeError, ValueError):
+        px = None
+    if px is None or px != px or px <= 0:
+        out["why"] = "late open: no price now: expired"
+        return out
+    if (px - s) * d <= 0:
+        out["why"] = f"late open: the price {px:,.2f} is already past the stop {s:,.2f}: expired, not chased"
+        return out
+    if (t - px) * d <= 0:
+        out["why"] = f"late open: the price {px:,.2f} is already past the target {t:,.2f}: expired, not chased"
+        return out
+    if (px - lim) * d > 0:
+        out["why"] = (f"late open: the price {px:,.2f} is {(px - o) * d:+.2f} pts from the {o:,.2f} open, past the limit "
+                      f"{lim:,.2f} (max {cap:.2f} pts): expired, not chased")
+        return out
+    risk = (lim - s) * d
+    tgt = (t - lim) * d
+    rr = tgt / risk if risk > 0 else 0.0
+    out.update(risk_pts=round(risk, 4), tgt_pts=round(tgt, 4), rr=round(rr, 3))
+    if risk <= 0 or rr < LATE_MIN_RR:
+        out["why"] = f"late open: reward to risk from the limit {lim:,.2f} is {rr:.2f} (< {LATE_MIN_RR:g}:1): expired"
+        return out
+    out["ok"] = True
+    return out
+
+
+def set_late_entry(on: bool, phrase: str = "", path: str | None = None, today: str | None = None) -> dict:
+    """The owner's E4 switch. ON needs the typed live phrase; OFF never does. Only the top-level "late_entry" key of
+    data/account_b.json changes (the rest is kept as it is)."""
+    p = local_path(path)
+    try:
+        with open(p, encoding="utf-8") as fh:
+            c = json.load(fh)
+        if not isinstance(c, dict):
+            return {"ok": False, "error": f"{LOCAL_REL} is not a JSON object: fix it first, nothing written"}
+    except FileNotFoundError:
+        c = {}
+    except Exception as e:
+        return {"ok": False, "error": f"{LOCAL_REL} unreadable ({e.__class__.__name__}): nothing written"}
+    if on:
+        from .go import live_phrase_ok
+        if not live_phrase_ok(phrase):
+            return {"ok": False, "error": "the live phrase was not typed: nothing switched on"}
+        c[LATE_KEY] = {"on": True, "max_age_s": LATE_MAX_AGE_S, "set": today or _dt.date.today().isoformat()}
+        say = (f"late_entry (E4) ON: ATLAS's own account enters a 5m open seen 45-{LATE_MAX_AGE_S} s late with a LIMIT at most "
+               f"min({LATE_CAP_PTS:g} pts, {LATE_CAP_FRAC:.0%} of the stop) worse than the open; past it = no trade. The running "
+               "bot picks it up at its next poll.")
+    else:
+        if LATE_KEY not in c:
+            return {"ok": True, "path": p, "say": "late_entry is already OFF (a late open is skipped, as before)"}
+        c.pop(LATE_KEY, None)
+        say = "late_entry (E4) OFF: a 5m open seen more than 45 s late is skipped again (next poll)"
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    tmp = p + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(c, fh, indent=1, ensure_ascii=False)
+    from .fsutil import replace as _fs_replace
+    _fs_replace(tmp, p)
+    return {"ok": True, "path": p, "say": say, "late_entry": c.get(LATE_KEY)}
 
 
 def raw_cfg(path: str | None = None):
@@ -966,6 +1107,9 @@ class AccountB:
 
     def entries_today(self, day) -> int:
         void = {int(r["entry_t"]) for r in self.ledger if r.get("side") == "exit" and r.get("reason") == "NO TRADE" and r.get("entry_t")}
+        # E4: a late LIMIT entry the broker took (answer OK) and then cancelled unfilled never traded (prov "not_placed"
+        # with "limit"): not one of the 2 a day. Every other not-placed entry already answered NOT OK (excluded as before)
+        void |= {int(e) for e, pv in self.prov.items() if isinstance(pv, dict) and pv.get("limit") and pv.get("not_placed")}
         return len({int(r["entry_t"]) for r in self.ledger if r.get("side") in ("buy", "sell") and r.get("entry_t")
                     and trading_day(int(r["entry_t"])) == day and int(r["entry_t"]) not in void
                     and (r.get("result") or {}).get("ok") is not False})
@@ -1534,11 +1678,17 @@ class AccountB:
         if ("probe", tb) in self.seen:
             return
         # day-atlasmiss: every way this 5m open goes unchecked leaves its reason (soft: a later real check overwrites it)
+        late = None                                       # E4 (late_entry, OFF = None): the open is probed late, limit only
         if age > MAX_AGE_S:
-            if age < 300:
-                self._hold(tb, None, f"late: this 5m open was first checked {age} s after it (max {MAX_AGE_S} s): not probed",
-                           code="late")
-            return
+            le = self.late_cfg()
+            if le and age <= int(le["max_age_s"]) and self._limit_capable():
+                late = le
+            else:
+                if age < 300:
+                    mx = int(le["max_age_s"]) if le and self._limit_capable() else MAX_AGE_S
+                    self._hold(tb, None, f"late: this 5m open was first checked {age} s after it (max {mx} s): not probed",
+                               code="late")
+                return
         if getattr(self.bot, "kill", False):
             self._hold(tb, None, "kill switch engaged: no entry", code="kill")
             return
@@ -1555,6 +1705,19 @@ class AccountB:
         except Exception:
             pass
         px, est = self.mark(sym, now, bar_t=tb)
+        now_px = None
+        if late is not None:
+            # E4: the open's price from the market at the open (the forming 1m bar AT the open, else the closed 1m bar AT the
+            # open), never the price now; the price now only decides limit / expiry below
+            now_px = _num((getattr(self.bot, "state", None) or {}).get("price"))
+            if est:
+                px = None
+                r1 = df1[df1["time"] == tb] if df1 is not None and len(df1) else None
+                if r1 is not None and len(r1) and _num(r1["open"].iloc[-1], 0) > 0:
+                    px, est = float(r1["open"].iloc[-1]), False
+            if px is None:
+                self._hold(tb, None, f"late open ({age} s): no 1m bar at the open to price it: expired, not chased")
+                return
         if px is None:
             self._hold(tb, None, "no price for the open")
             return
@@ -1619,13 +1782,35 @@ class AccountB:
                     why = f"no hedging: {why}"
             risk = abs(float(t["entry"]) - float(t["stop"]))
             tgt = abs(float(t["target"]) - float(t["entry"]))
-            risk_sz, why_px = self.size_risk(t, d, risk, px)
+            lp = None
+            if late is not None:
+                # E4: limit at the open -/+ min(2 pts, 10% of the stop), against the stop / target as SENT (ticked); expired
+                # when the price now is past the limit / stop / target or less than 1:1 is left from the limit
+                lp = late_limit(float(t["entry"]), _tick(float(t["stop"]), d), _tick(float(t["target"]), d, target=True), d,
+                                now_px)
+                if not why and not lp["ok"]:
+                    why = lp["why"]
+            # night-1215-loopspeed: size from the larger of the open's stop distance and each latest price's (only shrinks);
+            # E4 adds its LIMIT (the worst fill) as one more price, and its reward is counted from the limit
+            e4 = lp is not None and lp.get("ok")
+            risk_sz, why_px = self.size_risk(t, d, risk, px, *([lp["limit"]] if e4 else []))
             if not why and why_px:
                 why = why_px
+            tgt_sz = float(lp["tgt_pts"]) if e4 else tgt
             sz = {"qty": 0, "reasons": []}
             if not why:
                 try:
-                    sz = self.size({"risk_pts": risk_sz, "tgt_pts": tgt}, self.eval_state(now), k)
+                    st_ = self.eval_state(now)
+                    sz = self.size({"risk_pts": risk_sz, "tgt_pts": tgt_sz}, st_, k)
+                    if e4:
+                        # E4 backstop: never more micros than the same signal on time (a larger stop distance can only
+                        # lower the size; this holds even if the sizing were ever not monotonic)
+                        sz0 = self.size({"risk_pts": risk, "tgt_pts": tgt}, st_, k)
+                        if int(sz["qty"]) > int(sz0["qty"]):
+                            sz = {**sz, "qty": int(sz0["qty"]),
+                                  "reasons": list(sz["reasons"]) + [f"late: capped at the on-time size {int(sz0['qty'])}"]}
+                        sz["reasons"] = list(sz["reasons"]) + [f"late {age} s: LIMIT {lp['limit']:,.2f} (open "
+                                                               f"{float(t['entry']):,.2f}, cap {lp['cap']:.2f} pts, R:R {lp['rr']:.2f})"]
                 except Exception as e:
                     sz = {"qty": 0, "reasons": [f"sizing failed ({e.__class__.__name__}: {e}): not traded"]}
                 self.last_size = {"qty": sz["qty"], "key": k, "reasons": [str(x)[:120] for x in sz["reasons"]][-6:], "t": int(now)}
@@ -1633,8 +1818,12 @@ class AccountB:
                     why = "size 0 (" + "; ".join(sz["reasons"][-3:]) + ")"
             act = {"sym": sym, "side": "buy" if d == 1 else "sell", "qty": int(sz["qty"]), "stop": _tick(float(t["stop"]), d),
                    "target": _tick(float(t["target"]), d, target=True), "entry": float(t["entry"]), "entry_t": tb, "src": k, "strategy": nm}
+            if lp is not None and lp.get("ok"):
+                act["entry_limit"] = float(lp["limit"])   # the adapter's opt-in LIMIT entry (DAY), cancelled unfilled after its timeout
             if not why:
                 why = self.guard(act, tb, now)
+            if not why and act.get("entry_limit"):
+                why = self._late_sanity(act)
             if why:
                 self.log("risk", f"{head} NOT routed on account B: {why}")
                 self._hold(tb, k, why)
@@ -1652,10 +1841,11 @@ class AccountB:
             self.seen.discard(("probe", tb))
             self.log("risk", f"{head} NOT routed on account B yet: {why_c} (tried again at the next poll while the open is fresh)")
             return
-        late = int(self.clock()) - tb                     # night-1215-loopspeed: the time again, right before the order
-        if late > MAX_AGE_S:
-            self.log("risk", f"{head} NOT routed on account B: {late} s after the open when the order was ready (max {MAX_AGE_S} s)")
-            self._hold(tb, k, f"late: the order was ready {late} s after the open (max {MAX_AGE_S} s): not sent")
+        lag = int(self.clock()) - tb                      # night-1215-loopspeed: the time again, right before the order
+        max_s = MAX_AGE_S if late is None else int(late["max_age_s"])     # E4 (flag ON, LIMIT entry): its own window
+        if lag > max_s:
+            self.log("risk", f"{head} NOT routed on account B: {lag} s after the open when the order was ready (max {max_s} s)")
+            self._hold(tb, k, f"late: the order was ready {lag} s after the open (max {max_s} s): not sent")
             return
         try:
             self.last_probe = {**(getattr(self, "last_probe", None) or {}), "send_s": round(float(self.clock()) - tb, 1)}
@@ -1666,8 +1856,12 @@ class AccountB:
         self.prov[tb] = {"key": k, "short": nm, "qty": q, "model_qty": int(t.get("qty") or 0), "dir": d, "est": est,
                          "entry": float(t["entry"]), "stop": act["stop"], "target": act["target"], "t": int(self.clock()),
                          "risk_pts": risk, "day": day}
+        if act.get("entry_limit"):
+            self.prov[tb]["limit"] = float(act["entry_limit"])          # E4: a late LIMIT entry (reconcile_unplaced drops it unfilled)
+            self.prov[tb]["late_s"] = int(age)
         self.seen.add(("entry", k, tb))
-        self.log("system", f"{head}: ROUTED MARKET {q} MNQ on {self.name} ({int(self.clock()) - tb} s after the open), stop {act['stop']:,.2f}, "
+        self.log("system", f"{head}: ROUTED {'LIMIT ' + format(act['entry_limit'], ',.2f') if act.get('entry_limit') else 'MARKET'} "
+                           f"{q} MNQ on {self.name} ({int(self.clock()) - tb} s after the open), stop {act['stop']:,.2f}, "
                            f"target {act['target']:,.2f}; size {'; '.join(sz['reasons'][-3:])}")
         rr = self.route(act)
         try:                                              # chronos waterfall: the order handed to the adapter (submitted)
@@ -1685,6 +1879,46 @@ class AccountB:
             _ash.hook(self, k, tb, d, df5)
         except Exception:  # noqa: BLE001
             pass
+
+    def late_cfg(self):
+        """E4's switch for THIS account (None = OFF): ATLAS's own account B only; a subclass (the Rapid / lit25 lanes) never.
+        A harness sets spec["late_entry"]; the PC reads data/account_b.json "late_entry" (the owner's step)."""
+        if type(self) is not AccountB:
+            return None
+        try:
+            if isinstance(self.spec, dict) and LATE_KEY in self.spec:
+                return late_norm(self.spec.get(LATE_KEY))
+            return read_late_entry()
+        except Exception:
+            return None
+
+    def _late_sanity(self, act):
+        """E4: the order sanity's $-at-risk and stop-distance caps measured from the LIMIT (the worst fill), not the open.
+        None = fine. Fails closed."""
+        try:
+            from . import guards as G
+            c = G.config(self.bot)
+            if not c.get("order_sanity"):
+                return None
+            probs = [p for p in G.sanity({**act, "entry": float(act["entry_limit"])}, act["qty"], int(self.rules["max_micros"]), c)
+                     if "at risk" in p or "pts away" in p or "wrong side" in p]
+            return ("GUARD late limit: " + "; ".join(probs)) if probs else None
+        except Exception as e:
+            return f"late limit check failed ({e.__class__.__name__}): not routed"
+
+    def _limit_capable(self) -> bool:
+        """E4 needs an adapter that sends a real LIMIT entry and cancels it unfilled: NinjaTrader's (engine/ninjatrader.py
+        entry_limit), or paper (nothing real). Any other adapter (Tradovate, TradersPost: MARKET only) = no late entry."""
+        ad = self.adapter
+        if ad is None:
+            return False
+        if getattr(ad, "LIMIT_ENTRY", False) is True or getattr(ad, "name", None) == "paper":
+            return True
+        try:
+            from .ninjatrader import NinjaTraderAdapter
+            return isinstance(ad, NinjaTraderAdapter)
+        except Exception:
+            return False
 
     def size_risk(self, t, d, risk, *px_now):
         """(points to size from, why not) for a probe (night-1215-loopspeed, every probe: on time and late). The MARKET order
@@ -1904,6 +2138,32 @@ class AccountB:
         r = self.entry_result(et_)
         if isinstance(r, dict) and r.get("ok") is False and self.never_placed(et_, r):
             self._drop_unplaced(et_, r, now)
+            return
+        self._drop_unfilled_limit(et_, r, now)
+
+    def _drop_unfilled_limit(self, et_, r, now):
+        """E4 (late_entry): a LIMIT entry NinjaTrader took (answer OK, the leg working) that the adapter then cancelled UNFILLED
+        (not filled within its timeout) never became a position: dropped like a refused entry. Only when the adapter's own
+        retired leg for it shows 0 filled and nothing of it is still open (entry_never_placed: no leg open / filled, nothing
+        withdrawn, NinjaTrader FLAT on the contracts). An order file that merely disappeared is never read as a fill or a
+        cancel here: the adapter retires a leg only on NinjaTrader's own CANCELLED / REJECTED report or a confirmed-flat
+        timeout."""
+        pv = self.prov.get(int(et_)) or {}
+        if not pv.get("limit") or pv.get("final"):
+            return
+        if not (isinstance(r, dict) and r.get("ok") is not False):
+            return
+        try:
+            gone = [lg for lg in list(getattr(self.adapter, "history", None) or [])
+                    if isinstance(lg, dict) and int(lg.get("entry_t") or 0) == int(et_) and lg.get("closed")]
+            if not gone or any(int(lg.get("filled") or 0) > 0 for lg in gone):
+                return
+            why = f"limit entry at {float(pv['limit']):,.2f} not filled in time: {gone[-1].get('closed')}"
+            res = {"ok": False, "error": why, "legs": []}
+            if self.never_placed(et_, res):
+                self._drop_unplaced(et_, res, now)
+        except Exception as e:
+            self.log("error", f"late limit reconcile failed: {e.__class__.__name__}: {e} (kept as open)")
 
     def startup_block(self, now):
         """Startup reconcile for account B (bug hunt 2026-10-25): LIT's entries wait for guards.startup_problems, B's did
@@ -3049,8 +3309,26 @@ def main(argv=None) -> int:
     ap.add_argument("--payout", help="record one payout MFFU paid on the funded account: yyyy-mm-dd=$")
     ap.add_argument("--time-size", dest="time_size", choices=("on", "off", "status"), default=None,
                     help="ATLAS x0.5 outside the Silver Bullet hours on the Builder EVAL combo lanes (on needs the live phrase)")
+    ap.add_argument("--late-entry", dest="late_entry", choices=("on", "off", "status"), default=None,
+                    help="E4: ATLAS enters a 5m open seen 45-120 s late with a protected LIMIT (on needs the live phrase)")
     ap.add_argument("--funded-status", action="store_true", help="the funded payout tracker now")
     a = ap.parse_args(argv)
+    if a.late_entry:
+        if a.late_entry == "status":
+            le = read_late_entry()
+            print(f"  [..]  late_entry {'ON ' + json.dumps(le) if le else 'OFF (a 5m open seen > 45 s late is skipped)'}")
+            return 0
+        phrase = ""
+        if a.late_entry == "on":
+            print(f" ATLAS (its own account) enters a 5m open first seen 45-{LATE_MAX_AGE_S} s late with a LIMIT at most "
+                  f"min({LATE_CAP_PTS:g} pts, {LATE_CAP_FRAC:.0%} of the stop) worse than the open. Past it = no trade.")
+            try:
+                phrase = input(" Type  I ACCEPT LIVE RISK  then Enter (anything else stops here, nothing switched on): ")
+            except EOFError:
+                phrase = ""
+        r = set_late_entry(a.late_entry == "on", phrase)
+        print(f"  [{'OK' if r['ok'] else 'FIX'}]  {r.get('say') or r.get('error')}")
+        return 0 if r["ok"] else 1
     if a.time_size:
         if a.time_size == "status":
             ts = read_time_size()
