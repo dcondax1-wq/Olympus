@@ -53,8 +53,10 @@ ASOF = {"2026-11-23": {"zl": {"room": 1045.7, "to_go": 3786.1, "session": 25}, "
         "2026-12-07": {"zl": {"room": 1847.0, "to_go": 1073.0, "session": 34}, "n25_s0": 12,
                        "a25": {"bal": 867.0, "cyc": [867.0], "peak": 867.0}}}
 KEYS = ("Z50", "N25", "A25", "R25")
-NAMES = {"Z50": "Zlarior 50K (eval)", "N25": "Zlarior 25K #2 (eval)", "A25": "ATLAS 25K (funded)", "R25": "Rapid EOD 25K (eval)"}
-SPLIT = {"Z50": 0.8, "N25": 0.8, "A25": 0.8, "R25": 0.9}
+NAMES = {"Z50": "Zlarior 50K (eval)", "N25": "Zlarior 25K #2 (eval)", "A25": "ATLAS 25K (funded)", "R25": "Rapid EOD 25K (eval)",
+         "R2": "Rapid EOD 25K #2 (eval)", "zlarior": "Zlarior 50K", "atlas": "ATLAS 25K", "fresh25": "Zlarior 25K #2",
+         "rapid1": "Rapid EOD 25K", "rapid2": "Rapid EOD 25K #2"}
+SPLIT = {"Z50": 0.8, "N25": 0.8, "A25": 0.8, "R25": 0.9, "R2": 0.9}
 TAX = MP.TAX
 B25.OPTS.setdefault("room 40% + cap $300", (B25.tw(0.4, 300), None, None))
 
@@ -74,6 +76,109 @@ class GFFirst(BL.GF):
 
 
 A25_FIRST_AT_MIN = True          # engine/account_b.ATLAS_FIRST_AT_MIN (owner 2026-11-23)
+
+# ================================================================================================ --asof live (night-payday 12-15)
+# The hand-typed ASOF boards went stale (the forecast said 2026-12-07 on Dec 15 and truth_check's 8-day alarm fired). `--asof live`
+# reads the board the cloud already builds (tools/board.gather: the PC's newest signed status post, else the published board.json)
+# and starts every seat from TODAY's real numbers. tools/learn_night.py step "payday" runs it every night (--only plan, ~1 min).
+BASE_DAY = "2026-11-20"           # session counts below are trading days since this day (Nov 20 = Zlarior session 25, 25K #2 session 3)
+
+
+def sessions_between(a: str, b: str) -> int:
+    """CME sessions in [a, b) (weekdays, full closures and CLOSED skipped)."""
+    import datetime as _dt
+    import payout_plan as PP
+    if b <= a:
+        return 0
+    n = (_dt.date.fromisoformat(b) - _dt.date.fromisoformat(a)).days + 10
+    return sum(1 for d in PP.calendar(n, a) if d < b and d not in CLOSED)
+
+
+def start_day(now=None) -> str:
+    """The first session the run plays: today before 16:00 ET, else the next weekday (tonight's session is already in the balance)."""
+    import datetime as _dt
+    from zoneinfo import ZoneInfo
+    t = _dt.datetime.fromtimestamp(float(now or time.time()), ZoneInfo("America/New_York"))
+    d = t.date() + _dt.timedelta(days=1 if t.hour >= 16 else 0)
+    while d.weekday() >= 5:
+        d += _dt.timedelta(days=1)
+    return d.isoformat()
+
+
+def live_state(board: dict, start: str) -> dict:
+    """The board's account rows (tools/board.gather / board.json) -> this module's seat inputs, or {"missing": [...]} pieces it lacks.
+    zl: Zlarior 50K room / $ to pass / session; n25_s0: the 25K #2's session count (its seat takes no balance); a25: ATLAS funded
+    from $0 (MFFU shows profit as the balance; a $25,xxx balance is turned back into profit); r2: the Rapid EOD 25K #2 is on the PC."""
+    rows = {str(r.get("key")): r for r in (board or {}).get("accounts") or [] if isinstance(r, dict)}
+    k = sessions_between(BASE_DAY, start)
+    out, miss, used = {"n25_s0": 2 + k, "r2": False, "src": {}}, [], {}
+    z = rows.get("zlarior") or {}
+    if z.get("balance") is not None and z.get("room") is not None and z.get("to_pass") is not None:
+        out["zl"] = {"room": float(z["room"]), "to_go": float(z["to_pass"]), "session": 24 + k}
+        used["zlarior"] = z
+    else:
+        miss.append("Zlarior 50K")
+    a = rows.get("atlas") or {}
+    if a.get("balance") is not None:
+        bal = float(a["balance"])
+        bal = bal - 25000.0 if bal > 20000.0 else bal
+        out["a25"] = {"bal": bal, "cyc": [bal], "peak": max(bal, 0.0)}
+        used["atlas"] = a
+    else:
+        miss.append("ATLAS 25K")
+    r2 = rows.get("rapid2") or {}
+    out["r2"] = r2.get("balance") is not None and str(r2.get("stage") or "eval") == "eval"
+    for key, r in rows.items():
+        if r.get("balance") is not None and key in ("fresh25", "rapid1", "rapid2"):
+            used[key] = r
+    out["src"] = {kk: {"balance": v.get("balance"), "src": v.get("src"), "age_s": v.get("age_s")} for kk, v in used.items()}
+    if miss:
+        out["missing"] = miss
+    return out
+
+
+def board_now(offline: bool = False) -> dict:
+    """The cloud's board (tools/board.gather), else the published copy; {} when neither loads."""
+    try:
+        if ROOT not in sys.path:
+            sys.path.insert(0, ROOT)
+        from tools import board as BRD
+        try:
+            b = BRD.gather(offline=offline)
+            if any(r.get("src", "").startswith("PC") for r in b.get("accounts") or []):
+                return b
+        except Exception:  # noqa: BLE001
+            pass
+        return BRD.published()
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def apply_live(st: dict, start: str) -> str:
+    """Set the module's seat inputs from live_state(); returns the run's note."""
+    global TODAY, START, ZL, N25_S0, A25_STATE, KEYS
+    TODAY = START = start
+    if st.get("zl"):
+        ZL = dict(st["zl"])
+    N25_S0 = int(st["n25_s0"])
+    if st.get("a25"):
+        A25_STATE = dict(st["a25"])
+    if st.get("r2") and "R2" not in KEYS:
+        BASE["R2"] = r25_seat
+        KEYS = KEYS + ("R2",)
+    src = st.get("src") or {}
+    def _usd(k2, b):
+        b = float(b)
+        if k2 == "atlas":                                   # MFFU sim-funded starts at $0: profit is the balance
+            return f"${b - 25000.0 if b > 20000.0 else b:,.0f} (funded, from $0)"
+        return f"${b:,.0f}"
+    bits = [f"{NAMES.get(k2, k2)} {_usd(k2, v.get('balance'))}" for k2, v in src.items() if v.get("balance") is not None]
+    note = (f"Live board of {start} (nightly, tools/learn_night.py step payday): " + ", ".join(bits) +
+            ". Zlarior 50K and ATLAS start from their real numbers; the 25K #2 and the Rapid EOD 25Ks start from their session count / "
+            "$25,000 (the sim takes no balance for them), so their dates run a little late.")
+    if st.get("missing"):
+        note += " Not on the board tonight (old start kept): " + ", ".join(st["missing"]) + "."
+    return note
 
 
 # ================================================================================================ the seats from TODAY
@@ -178,7 +283,7 @@ def _date(cal, k):
 
 def acct(r, cal, key):
     own, fee, fund = r["own"], r["fee"].copy(), r["fund"]
-    if key == "R25":
+    if key in ("R25", "R2"):
         fee[:, 0] = 0.0                              # the purchase tonight (sunk), not a re-buy
     n = own.shape[0]
     fp = _first(own > 0)
@@ -408,10 +513,18 @@ def main(argv=None):
     ap.add_argument("--only", default=None)
     ap.add_argument("--out", default=OUT)
     ap.add_argument("--lab", action="store_true", help="only rebuild the Lab rows from the saved results")
-    ap.add_argument("--asof", default=None, help="start from a later board (ASOF keys, e.g. 2026-11-23)")
+    ap.add_argument("--asof", default=None, help="start from a later board (ASOF keys, e.g. 2026-11-23) or 'live' (the board tonight)")
     a = ap.parse_args(argv)
-    if a.asof:
-        global TODAY, START, ZL, N25_S0, A25_STATE
+    global TODAY, START, ZL, N25_S0, A25_STATE
+    note = None
+    if a.asof == "live":
+        start = start_day()
+        st = live_state(board_now(), start)
+        if not st.get("zl") and not st.get("a25"):
+            print("payday: no live board (no PC numbers and no board.json): nothing written")
+            return 2
+        note = apply_live(st, start)
+    elif a.asof:
         st = ASOF[a.asof]
         TODAY = START = a.asof
         ZL, N25_S0, A25_STATE = dict(st["zl"]), st["n25_s0"], dict(st["a25"])
@@ -419,6 +532,15 @@ def main(argv=None):
         print("wrote", os.path.relpath(lab_rows(), ROOT))
         return 0
     res = study(a.n, a.only)
+    if note:
+        res["note"] = note + ("" if a.only != "plan" else " Lever rows are from the last full run.")
+        res["asof"] = "live"
+    if a.only == "plan" and not res.get("levers"):
+        try:                                     # a plan-only night keeps the last full run's lever rows (goals / the Lab read them)
+            with open(a.out, encoding="utf-8") as fh:
+                res["levers"] = json.load(fh).get("levers") or {}
+        except (OSError, ValueError):
+            pass
     with open(a.out, "w", encoding="utf-8") as fh:
         json.dump(res, fh, indent=1, default=float)
     print("wrote", os.path.relpath(a.out, ROOT))

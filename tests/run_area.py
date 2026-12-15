@@ -901,6 +901,7 @@ SLOW.add("wc_depts")
 AREAS["pc"].append("of1m")                 # night-1215-ofdata: engine/of1m (1-minute order flow, OFF) + datafeed "of1m" asks + data_pull --of-harvest
 
 AREAS["pc"].append("autoupdate_trust")   # security 2026-12-15: the PC only takes code from the trusted repo + release branch
+AREAS["money"].append("payday_night"); AREAS["board"].append("payday_night")   # night-payday 12-15: nightly payday forecast, every PC account on the board, truth pr rows
 
 
 if __name__ == "__main__":
