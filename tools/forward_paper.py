@@ -40,6 +40,7 @@ NY = zoneinfo.ZoneInfo("America/New_York")
 BT_FROM = "2021-11-01"
 BT_TO = "2026-11-20"                      # the last session every seed study used
 FWD_FROM = "2026-11-23"                   # the first session after it (DESIGN.md "Forward window")
+ODRQ_FROM, ODRQ_FWD = "2024-01-01", "2026-12-12"   # odr_quiet: owner window (2024+) and the day after its out-of-sample
 PROMOTE_N, PROMOTE_Z, DEMOTE_N, DEMOTE_Z, DEMOTE_SUM = 20, -1.0, 10, -2.0, -8.0
 TIER1 = ("FOMC rate decision", "CPI", "PPI", "Non-Farm")
 SB_HOURS = (3, 10, 14)
@@ -345,6 +346,30 @@ def s1_forward(days, path=None, say=print):
     return doc
 
 
+def r_odr_quiet(a, z):
+    """day-1215-regime-trend survivor (RESULT.md): Dalton opening drive, only after a quiet overnight (overnight range / ADR14 below
+    its trailing 252-session median). Owner 12-15: nothing before 2024, so its band is 2024-01..BT_TO; its forward starts after its
+    own out-of-sample ended (2026-12-11), so no session it was judged on counts as forward. Value = net R (cost in)."""
+    if "odrq" not in _C:
+        sys.path.insert(0, os.path.join(ROOT, "research", "day-1215-regime-trend"))
+        import trend as TR
+        days = TR.load_days(end="9999-12-31")
+        R = TR.regimes(days)
+        rows = []
+        for k, x in enumerate(days):
+            if x.date < ODRQ_FROM or not R[x.date]["H5"]:
+                continue
+            sg = TR.s_odr(days, k)
+            t = TR.trade(x, *sg) if sg else None
+            if t:
+                t_in = int(dt.datetime.fromisoformat(x.date + "T09:45").replace(tzinfo=NY).timestamp())
+                rows.append(ev(x.date, t_in, t["usd"] / (t["risk"] * TR.PV), side="long" if t["d"] > 0 else "short",
+                               risk_pts=round(float(t["risk"]), 2), usd_micro=round(float(t["usd"]), 2)))
+        _C["odrq"] = rows
+    a = max(a, ODRQ_FROM) if a < FWD_FROM else max(a, ODRQ_FWD)
+    return [e for e in _C["odrq"] if a <= e["day"] <= z]
+
+
 RULES = {
     "atlas_s1_gate": {"kind": "skip", "bot": "ATLAS", "fn": r_atlas_s1_gate, "source": "research/regime2026/DESIGN_forward.md",
                       "desc": "ATLAS only when S1 (20-day NQ range above its 1-year median) is ON: skip the S1-OFF trades",
@@ -366,6 +391,10 @@ RULES = {
     "lit_x15_extreme": {"kind": "size x1.5", "bot": "LIT", "fn": r_lit_x15_extreme, "source": "research/writeups/structure-2026-11-24.md",
                         "desc": "LIT x1.5 when the entry sits in the 20% of the day's range on its side (structure F3)",
                         "code": ["engine/lit.py", "research/structure/study.py"]},
+    "odr_quiet": {"kind": "standalone", "bot": "-", "fn": r_odr_quiet, "source": "research/day-1215-regime-trend/RESULT.md",
+                  "desc": "Opening drive (09:30-09:44 one-way, >= 0.15 ADR) only after a quiet overnight; stop 1 tick past the 15-min "
+                          "range, one target 2R, flat 15:55 (band 2024+, forward from 2026-12-12)",
+                  "code": ["research/day-1215-regime-trend/trend.py", "research/day-1215-regime-trend/odr_quiet.py"]},
 }
 
 

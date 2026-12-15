@@ -38,3 +38,10 @@ Promotion never changes anything live; size-up rules still need the eval check (
 | lit_second_after_stop | standalone | LIT | LIT L11: a 2nd trade the same day only after a STOP (the extra trades) | more-trades-2026-11-25 |
 | lit_x15_extreme | size x1.5 | LIT | LIT x1.5 when the entry is in the bottom/top 20% of the day's range on its side ("at the extreme") | structure-2026-11-24 F3 |
 | ideamill:<id> | standalone | - | every idea mill idea that reaches its paper gate (G3 / D / confirm), auto-added | ideamill DESIGN_v3 |
+
+## Added rule 2026-12-15: `odr_quiet` (lead, after the owner's "when and why did these strategies peak" ask)
+Source `research/day-1215-regime-trend/RESULT.md` (pre-registered DESIGN 45b7120f1; the one survivor of 54 walk-forward variants,
+OOS 2025-01..2026-12-11: 62 trades, PF 2.15, +$5,807 per micro, Holm 0.046; the lead re-built it from the DESIGN text alone and got
+60 trades, PF 2.21, +$5,612). Owner window: its band is 2024-01..2026-11-20 only (not 2021). Its forward counts only sessions from
+2026-12-12 (after its own out-of-sample), so nothing it was judged on counts twice. Same promote / demote bars as every rule.
+A `promote` = an owner yes/no card with the proof; never a live change by itself.

@@ -83,8 +83,8 @@ def main():
     FP.run(rules=rules, today=days, say=lambda *_: None, dry=True)
     check("d. dry run writes nothing", os.path.getmtime(FP.STATE) == mt)
     ids = {"ict_ote_dol", "ict_mmbm_week", "atlas_skip_news", "atlas_half_off_sb", "blitz_v1_noise", "lit_second_after_stop", "lit_x15_extreme",
-           "atlas_s1_gate"}     # + big-regime2026 2026-11-26: the S1 forward hold-out (research/regime2026/DESIGN_forward.md)
-    check("e. the 7 seed rules of DESIGN.md + atlas_s1_gate are registered", ids == set(FP.RULES) and all(
+           "atlas_s1_gate", "odr_quiet"}     # + day-1215-regime-trend 2026-12-15: the ODR + quiet overnight survivor (band 2024+, forward from 12-12); + big-regime2026 2026-11-26: the S1 forward hold-out (research/regime2026/DESIGN_forward.md)
+    check("e. the 7 seed rules of DESIGN.md + atlas_s1_gate + odr_quiet are registered", ids == set(FP.RULES) and all(
         {"kind", "bot", "fn", "source", "desc", "code"} <= set(r) for r in FP.RULES.values()), set(FP.RULES))
     check("e. promote / demote bars = DESIGN.md", (FP.PROMOTE_N, FP.PROMOTE_Z, FP.DEMOTE_N, FP.DEMOTE_Z, FP.DEMOTE_SUM) == (20, -1.0, 10, -2.0, -8.0)
           and FP.FWD_FROM == "2026-11-23")
