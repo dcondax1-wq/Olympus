@@ -86,6 +86,8 @@ this collects late answers and re-asks for every missed night (the ask always st
 
 ## weekly-learning
 1. `pip install -q numba` if missing, then `python -X utf8 tools/market_learn_weekly.py`.
+   Kalshi K8 edge card (public data, no key): `python -X utf8 research/kalshi_k8_day/fetch.py --start <today-30d> && python -X utf8
+   tools/kalshi_k8_feed.py`; commit only `research/kalshi_k8_day/data/tape.jsonl` + `tools/web_public/kalshi/k8.json` with the ship.
 2. Rebuild site data (python tools/build_pillars.py, build_brain_hub.py, build_research_hub.py, build_strategy_lab.py), run
    `python tests/smoke.py` and `python -X utf8 -m tests.test_market_learn`; if green, park data/*.csv and ship with `python tools/ship.py`.
 3. Reply starts with `SHIPPED <commit>` or `NOT SHIPPED: <why>`; then 'Market learning: <pillar> learned <what>, +$X/mo, fails Y% -
