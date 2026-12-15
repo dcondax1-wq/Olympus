@@ -52,6 +52,7 @@ REC_DIR = "le_depth"
 RAW_KEEP_DAYS = 2
 MIN_FREE_GB = 12.0
 RESUME_FREE_GB = 15.0
+DAY_CAP_MB = 150            # night-1215-ofdata: LE_DepthRec stops a day's raw file at this size (le_depth\daycap_mb.txt, 5..2000)
 TICK = 0.25
 FLOW = ["ba", "br", "aa", "ar", "ne", "k"]
 SESSIONS = (("asia", -6 * 60, 2 * 60), ("london", 2 * 60, 9 * 60 + 30), ("ny", 9 * 60 + 30, 16 * 60))   # minutes from ET midnight
@@ -129,6 +130,16 @@ def apply_switch(nd: str | None = None, today: dt.date | None = None) -> dict:
             if cur != name:
                 with open(p, "w", encoding="utf-8") as f:
                     f.write(name + "\n")
+            cap = str(max(5, min(2000, int(cfg.get("day_cap_mb") or DAY_CAP_MB))))   # night-1215-ofdata: the day budget
+            cp = os.path.join(rd, "daycap_mb.txt")
+            try:
+                old = open(cp, encoding="utf-8").read().strip()
+            except OSError:
+                old = ""
+            if old != cap:
+                with open(cp, "w", encoding="utf-8") as f:
+                    f.write(cap + "\n")
+            out["day_cap_mb"] = int(cap)
             if not os.path.exists(flag):
                 with open(flag, "w", encoding="utf-8") as f:
                     f.write("on " + dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds") + "\n")
