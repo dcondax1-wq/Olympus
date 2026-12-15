@@ -277,24 +277,19 @@
    "src": "bought 2026-12-03 (the lead: the same $97.20 as the 1st)"
   },
   {
-   "name": "Rapid EOD 25K #3 eval",
-   "usd": 97.2,
-   "src": "bought 2026-12-03 (the lead: the same $97.20 as the 1st)"
-  },
-  {
    "name": "ATLAS's Builder 25K eval (now funded)",
    "usd": 43.0,
    "usd_hi": 63.0,
    "src": "CLAUDE.md '25K $63 / $43': one 25K was $43, which one is not recorded"
   }
  ],
- "spent_lo": 489.4,
- "spent_hi": 509.4,
+ "spent_lo": 392.2,
+ "spent_hi": 412.2,
  "slots": {
   "used": 1,
   "cap": 5
  },
- "held": 6,
+ "held": 5,
  "funded": 1,
  "markets": {
   "H2": "2026 Jul-Oct-like (the fair test)",

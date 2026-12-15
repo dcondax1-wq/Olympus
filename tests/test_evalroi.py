@@ -66,8 +66,8 @@ console.log(JSON.stringify({ none: { e: none.earnedText, spent: none.spent.text,
           z["goodPer"] == 37.78 and z["badPer"] == 0.29 and any("about 1.6 months" in l for l in z["lines"]) and z["slot"] == "1 free MFFU slot"
           and z["verdict"] == "+EV only in a 2026-like market", z)
     check("b. Rapid EOD 50K: a free slot (only ATLAS is funded), $54 per $1 in a 2026-like market", R["Rapid EOD 50K"]["free"] and R["Rapid EOD 50K"]["goodPer"] == 54.18, R["Rapid EOD 50K"])
-    check("b. spent so far = $489-$509 (6 accounts; a range: which 25K cost $43 is not recorded); no tracker = 'none recorded yet'; net = -$509.40 to -$489.40",
-          o["none"]["spent"] == "$489-$509" and o["none"]["e"] == "none recorded yet" and o["none"]["net"] == {"lo": -509.4, "hi": -489.4}, o["none"])
+    check("b. spent so far = $392-$412 (5 accounts; a range: which 25K cost $43 is not recorded); no tracker = 'none recorded yet'; net = -$509.40 to -$489.40",
+          o["none"]["spent"] == "$392-$412" and o["none"]["e"] == "none recorded yet" and o["none"]["net"] == {"lo": -412.2, "hi": -392.2}, o["none"])
     check("b. paid to you = the trackers' pt ($800 from 1 payout -> net +$290.60 to +$310.60); a tracker with 0 payouts = '$0 so far'",
           o["paid"]["e"] == "$800 from 1 payout" and o["paid"]["net"] == {"lo": 290.6, "hi": 310.6} and o["zero"].startswith("$0 so far"), (o["paid"], o["zero"]))
     check("b. the honest caveat names the 2025-like market", "2025-like" in o["cav"] and "loses money" in o["cav"])
@@ -92,10 +92,10 @@ def part_c():
             p.wait_for_timeout(300)
             o = p.evaluate("""() => ({ best: document.getElementById('best').textContent, plans: document.querySelectorAll('.rp').length,
                 bestCard: (document.querySelector('.rp.best h2') || {}).textContent, so: document.getElementById('sofar').textContent, cav: document.getElementById('caveat').textContent })""")
-            check("c. roi.html 390: 'You hold 6 accounts (1 funded)', the best move (Rapid EOD 50K), spent on today's 6 accounts $489-$509, "
+            check("c. roi.html 390: 'You hold 5 accounts (1 funded)', the best move (Rapid EOD 50K), spent on today's 5 accounts $392-$412, "
                   "4 plan cards (the best one marked), the caveat",
-                  "You hold 6 accounts (1 funded). If you buy again" in o["best"] and "Rapid EOD 50K" in o["best"] and o["plans"] == 4
-                  and o["bestCard"] == "Rapid EOD 50K" and "Spent on today's 6 accounts" in o["so"] and "$489-$509" in o["so"] and "2025-like" in o["cav"], o)
+                  "You hold 5 accounts (1 funded). If you buy again" in o["best"] and "Rapid EOD 50K" in o["best"] and o["plans"] == 4
+                  and o["bestCard"] == "Rapid EOD 50K" and "Spent on today's 5 accounts" in o["so"] and "$392-$412" in o["so"] and "2025-like" in o["cav"], o)
             check("c. roi.html: taps >= 44 px, no sideways scroll, no text under 12 px, nothing off the site, no console error",
                   not AK.taps(p) and AK.no_sideways(p) and not p.evaluate(SMALL) and not off and not errs, (AK.taps(p)[:3], p.evaluate(SMALL)[:3], off[:2], errs[:2]))
             if "--shots" in sys.argv:
