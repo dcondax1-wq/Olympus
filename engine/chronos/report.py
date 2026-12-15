@@ -41,7 +41,8 @@ SEGMENTS = (   # (name, from column, to column, plain words)
     ("wait", "py_recv", "poll_start", "Python has it -> a poll uses it"),
     ("calc", "calc_start", "calc_end", "strategy calculation (LIT)"),
     ("to_route", "poll_start", "route_end", "poll start -> order step done"),
-    ("close_to_poll", "close", "poll_start", "bar close -> poll uses it (the check age)"),
+    ("close_to_poll", "close", "poll_start", "bar close -> poll uses it (the check age = first_check_s)"),
+    ("to_decision", "close", "decision_t", "bar close -> decision_t (strategy decided)"),
     ("send_ack", "send", "ack", "order file -> NinjaTrader took it"),
     ("ack_fill", "ack", "fill", "NinjaTrader took it -> filled"),
 )
@@ -95,6 +96,11 @@ def waterfall(rows: list, fills: list | None = None) -> list:
                             w["ack"] = _ms(f.get("ack_t"))
                             w["fill"] = _ms(f.get("fill_t"))
                 break
+        # shared names (lead / execlab / hermes 2026-12-15): first_check_s = bar close -> the first poll that used it;
+        # decision_t = the strategy's decision moment (LIT calc end, else the order step start), unix ms
+        if w.get("poll_start") is not None:
+            w["first_check_s"] = round((w["poll_start"] - w["close"]) / 1000, 3)
+        w["decision_t"] = w.get("calc_end") or w.get("route_start")
         out.append(w)
     return out
 

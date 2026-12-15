@@ -258,6 +258,8 @@ def t_report():
     check("4a. waterfall: one event (the dup dropped), joined to its poll, calc, route and broker legs",
           len(wf) == 1 and w.get("poll_start") == 1797300300200 and w.get("calc_end") == 1797300300350
           and w.get("send") == 1797300300600 and w.get("fill") == 1797300300900, str(w))
+    check("4a2. shared field names: first_check_s 0.2, decision_t = LIT calc end",
+          w.get("first_check_s") == 0.2 and w.get("decision_t") == 1797300300350, str(w))
     d = report.distributions(wf)
     check("4b. distributions: deliver 13 ms, close->poll 200 ms, calc 50 ms",
           d["deliver"]["p50"] == 13 and d["close_to_poll"]["p50"] == 200 and d["calc"]["p50"] == 50)
