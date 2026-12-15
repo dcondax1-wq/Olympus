@@ -6,7 +6,10 @@
 .zn-hide { visibility: hidden !important; }
 
 /* the page behind recedes: scale, tilt back, dim, a little blur */
-.zn-root { transition: transform .55s cubic-bezier(.2, .9, .25, 1), filter .45s ease, opacity .4s ease; transform-origin: 50% 30vh; will-change: transform, filter; }
+.zn-root { transition: transform .55s cubic-bezier(.2, .9, .25, 1), filter .45s ease, opacity .4s ease; transform-origin: 50% 30vh; }
+/* day-1215-nqclean: will-change only while a zoom is open (it was permanent: NQ Home's whole ~21,000 px page sat as one giant GPU layer);
+   the close transition still runs on the compositor (a running transform transition gets its own layer anyway) */
+html.zn-sheet-on .zn-root, html.zn-over-on .zn-root { will-change: transform, filter; }
 html.zn-sheet-on .zn-root { transform: perspective(900px) translateZ(-60px) rotateX(5deg) scale(.92); filter: blur(3px) brightness(.45) saturate(.9); }
 html.zn-over-on .zn-root { transform: perspective(900px) translateZ(-500px) scale(.7); filter: blur(6px) brightness(.25); opacity: 0; transition-duration: .5s; }
 html.zn-sheet-on, html.zn-sheet-on body, html.zn-over-on, html.zn-over-on body { overflow: hidden; }
