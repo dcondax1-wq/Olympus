@@ -178,6 +178,10 @@ async function mount() {
   theme();
 
   let raf = 0, last = 0, t = 0, drawn = false, scrolling = false, scrollT = 0;
+  // 12-15 jvclean (VISUAL_QUALITY_GAP fix 3): the sky rides OlyPerf's ONE shared loop (olympus/perf.js, asleep while hidden)
+  // instead of its own requestAnimationFrame; before perf.js has loaded, a plain frame
+  const nextF = (f) => { const P = window.OlyPerf; return P && P.frame ? P.frame(f) : requestAnimationFrame(f); };
+  const stopF = (r) => { if (typeof r === 'function') r(); else if (r) cancelAnimationFrame(r); };
   // revamp 2026-11-20 (owner: "lag"): Battery (low) is a still sky too, not a 30 fps one; a phone draws the sky at 20 fps; while a finger
   // scrolls, the sky holds its last frame (no WebGL frame under the moving, blurred panels) and comes back 250 ms after the scroll stops
   const tierIs = (t) => { try { return !!window.OlyPerf && window.OlyPerf.tier === t; } catch (_) { return false; } };   // day-olyperf: the page governor
@@ -185,7 +189,7 @@ async function mount() {
   const phone = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
   const fpsCap = () => (slowLvl >= 1 || tierIs('lite') ? 15 : phone && level() !== 'ultra' ? 20 : FPS);
   document.addEventListener('scroll', () => {
-    if (!scrolling) { scrolling = true; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+    if (!scrolling) { scrolling = true; if (raf) { stopF(raf); raf = 0; } }
     clearTimeout(scrollT); scrollT = setTimeout(() => { scrolling = false; kick(); }, 250);
   }, { capture: true, passive: true });
   function step(dt) {
@@ -210,7 +214,7 @@ async function mount() {
   function frame(now) {
     raf = 0;
     if (!live()) return;
-    raf = requestAnimationFrame(frame);
+    raf = nextF(frame);
     if (now - last < 1000 / fpsCap() - 2) return;
     const gapMs = last ? now - last : 0, dt = last ? Math.min(0.1, gapMs / 1000) : 1 / fpsCap();
     last = now;
@@ -222,7 +226,7 @@ async function mount() {
     if (slow >= SLOW_HITS) {
       slow = 0; slowLvl++; state.slow = slowLvl;
       if (slowLvl === 1) { if (rc.quality() !== 'low' && rc.quality() !== 'off') { rc.setQuality('low'); state.quality = 'low'; } }
-      else { if (raf) cancelAnimationFrame(raf); raf = 0; state.still = 'slow'; stillTick(); }   // the last frame stays; a fresh one every 3 s
+      else { if (raf) stopF(raf); raf = 0; state.still = 'slow'; stillTick(); }   // the last frame stays; a fresh one every 3 s
     }
   }
   const live = () => onHome() && !document.hidden && !still() && !scrolling && slowLvl < 2;
@@ -238,10 +242,10 @@ async function mount() {
   }
   // an app open over Jarvis (the home is hidden): release the composer's buffers and the environment, not just the loop
   function kick() {
-    if (!onHome()) { if (raf) cancelAnimationFrame(raf); raf = 0; rc.suspend(); state.asleep = true; return; }
+    if (!onHome()) { if (raf) stopF(raf); raf = 0; rc.suspend(); state.asleep = true; return; }
     if (rc.asleep()) { rc.resume(); state.asleep = false; themeKey = ''; theme(); }
-    if (live()) { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } return; }
-    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (live()) { if (!raf) { last = 0; raf = nextF(frame); } return; }
+    if (raf) { stopF(raf); raf = 0; }
     if (onHome() && !document.hidden && (still() || slowLvl >= 2)) { step(0); draw(); }      // off / low / reduced motion / too slow: one still frame (again after an app: its buffers were freed)
   }
   // follow the effects level, the theme and the home screen (attributes the shell already sets)
@@ -253,7 +257,7 @@ async function mount() {
   const home = document.getElementById('home');
   if (home) new MutationObserver(kick).observe(home, { attributes: true, attributeFilter: ['hidden'] });
   document.addEventListener('visibilitychange', kick);
-  probe.addEventListener('webglcontextlost', (e) => { e.preventDefault(); delete root.dataset.bg3d; state.state = 'lost'; if (raf) cancelAnimationFrame(raf); raf = 0; });
+  probe.addEventListener('webglcontextlost', (e) => { e.preventDefault(); delete root.dataset.bg3d; state.state = 'lost'; if (raf) stopF(raf); raf = 0; });
   state.quality = rc.quality(); state.passes = rc.stats().passes; state.stats = () => rc.stats();
   ms('scene'); state.compiled = await compileStepwise(rc, scene, camera); tm = performance.now();
   kick();

@@ -59,7 +59,8 @@
    a) register the site's worker (../sw.js, scope = the whole site) when none controls this page, exactly as every kit app does
       (olympus/olympus.js afterLoad): a Home Screen app keeps its own storage, so an icon added fresh never had it, and every tab
       fetched every file again over the network; https only (never in tests on http://127.0.0.1);
-   b) warm the other tabs once per launch: fetch their pages and the scripts/styles they name, so the first tap is served from cache. */
+   b) warm the likeliest next tabs once per launch (12-15: 3 tabs, idle-time only, each file once, never on saveData/2g/3g):
+      fetch their pages and the scripts/styles they name, so the first tap is served from cache. */
 (function () {
   try {
     if (window.top !== window) return;
@@ -73,22 +74,34 @@
         }
       } catch (e) { /* no worker on this browser */ }
       try {
+        // never on a slow or data-saving connection (12-15 jvclean): warming is a bonus, not worth the owner's data or bandwidth
+        var c = navigator.connection || {};
+        if (c.saveData || /(^|-)2g$|^3g$/.test(c.effectiveType || '')) return;
+      } catch (e) { /* no Network Information API (iPhone Safari): go on */ }
+      try {
         if (sessionStorage.getItem('olympus.warm.v1')) return;
         sessionStorage.setItem('olympus.warm.v1', '1');
       } catch (e) { return; }
       var here = location.pathname.split('/').pop() || 'home.html';
-      ['home.html', 'trading.html', 'planner.html', 'agency.html', 'more.html', 'data.html'].forEach(function (pg, i) {
-        if (pg === here) return;
-        setTimeout(function () {
-          fetch(pg, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
-            var seen = {}, re = /(?:src|href)="([^"#]+\.(?:js|css)(?:\?[^"]*)?)"/g, m;
-            while ((m = re.exec(html))) {
-              var u = new URL(m[1], location.href);
-              if (u.origin === location.origin && !seen[u.href]) { seen[u.href] = 1; fetch(u.href, { credentials: 'same-origin' }).catch(function () { return null; }); }
-            }
-          }).catch(function () { return null; });
-        }, 400 * i);
-      });
+      // 12-15 jvclean (docs/perf/VISUAL_QUALITY_GAP.md fix 3): warm only the 3 likeliest next tabs (was all 5 = 49 fetches, 918 KB),
+      // one per idle slot, and fetch each file once per launch: skip what this page already loaded and what an earlier tab named
+      // (base.css was fetched 5 times, fullscreen.js 5, botlight.js 4, names.js 4).
+      var seen = {};
+      try { (performance.getEntriesByType('resource') || []).forEach(function (e) { seen[e.name] = 1; }); } catch (e) { /* no timing API */ }
+      seen[location.href.replace(/#.*$/, '')] = 1;
+      var queue = ['home.html', 'trading.html', 'planner.html', 'more.html'].filter(function (pg) { return pg !== here; }).slice(0, 3);
+      var next = function () {
+        var pg = queue.shift();
+        if (!pg) return;
+        fetch(pg, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
+          var re = /(?:src|href)="([^"#]+\.(?:js|css)(?:\?[^"]*)?)"/g, m;
+          while ((m = re.exec(html))) {
+            var u = new URL(m[1], location.href);
+            if (u.origin === location.origin && !seen[u.href]) { seen[u.href] = 1; fetch(u.href, { credentials: 'same-origin' }).catch(function () { return null; }); }
+          }
+        }).catch(function () { return null; }).then(function () { idle(next); });
+      };
+      next();
     };
     if (document.readyState === 'complete') idle(go); else addEventListener('load', function () { idle(go); });
   } catch (e) { /* never break a page */ }
