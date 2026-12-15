@@ -25,7 +25,7 @@
 <link rel="icon" href="icon-192.png?v=j8">
 <!-- dark from the first paint, even before (or without) the stylesheet: never a white screen -->
 <style>html,body{background:#0e0f11;color:#f1f2f4;margin:0}</style>
-<style>@view-transition{navigation:auto;types:oly-warp}</style><link rel="stylesheet" href="../olympus/warp.css?v=w3" media="print" onload="this.media='all'"><!-- the world-to-world jump (olympus/warp.js): this page opts in before any style is computed; the arrival sheet never holds the first frame -->
+<style>@view-transition{navigation:auto;types:oly-warp}</style><link rel="stylesheet" href="../olympus/warp.css?v=w4" media="print" onload="this.media='all'"><!-- the world-to-world jump (olympus/warp.js): this page opts in before any style is computed; the arrival sheet never holds the first frame -->
 <script>
 // before the first paint: the saved theme (localStorage 'jtheme', as the old Jarvis kept it; default Agora, marble and gold since 2026-11-09), the effects level and the boot screen
 (function () {
@@ -37,7 +37,7 @@
   // opt-in now ('jarvis.look' = 'agora', ⋯ → Look → Jarvis look). Under the default OLYMPUS theme only.
   if (g('jarvis.look') !== 'agora' && (g('olympus.theme') || 'agora') === 'agora') {
     d.setAttribute('data-jlook', 'classic');
-    var cl = document.createElement('link'); cl.rel = 'stylesheet'; cl.id = 'jclassic'; cl.href = 'classic.css?v=c6'; document.head.appendChild(cl);
+    var cl = document.createElement('link'); cl.rel = 'stylesheet'; cl.id = 'jclassic'; cl.href = 'classic.css?v=c7'; document.head.appendChild(cl);
   }
   // the OLYMPUS look (../olympus/themes.js, key 'olympus.theme'; the engine loads after the start, async, never waited on, and repaints):
   // its colours and Jarvis's palette from the first frame, from the engine's copy of the look Jarvis gets (themes.js FIRST PAINT)
@@ -118,12 +118,12 @@ window.addEventListener('error', function (e) {
   if (!window.__jarvisErr) window.__jarvisErr = String(e.message || 'Script error') + (e.filename ? ' (' + String(e.filename).split('/').pop() + ':' + e.lineno + ')' : '');
 }, true);
 </script>
-<link rel="stylesheet" id="jcss" href="jarvis.css?v=j26">
-<link rel="stylesheet" id="jhome" href="home3d.css?v=h4">
-<link rel="stylesheet" id="jsheets" href="sheets.css?v=s1" media="print" onload="this.media='all'"><!-- f2-budget: the sheets + toasts (tap / event only): not render-blocking -->
+<link rel="stylesheet" id="jcss" href="jarvis.css?v=j27">
+<link rel="stylesheet" id="jhome" href="home3d.css?v=h5">
+<link rel="stylesheet" id="jsheets" href="sheets.css?v=s2" media="print" onload="this.media='all'"><!-- f2-budget: the sheets + toasts (tap / event only): not render-blocking -->
 <!-- JARVIS FX (day-jarvis 2026-11-20, owner: "3D, effects, no gold"): after the first paint, never holding the start -->
-<link rel="stylesheet" href="../olympus/dashfx.css?v=d1" media="print" onload="this.media='all'"><script>addEventListener('load',function(){var s=document.createElement('script');s.src='../olympus/perf.js?v=p3';document.head.appendChild(s)})</script><!-- day-olyperf: OlyPerf after load (eager-JS budget); the globe + frame probe use it --><script src="../olympus/dashfx.js?v=d1" async></script><!-- the DESIGN kit (OLYMPUS NIGHT glass); async, never defer: outside Jarvis's saved copy, a slow line must not hold the start -->
-<link rel="stylesheet" id="jfx" href="jfx.css?v=3" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../olympus/dashfx.css?v=d3" media="print" onload="this.media='all'"><script>addEventListener('load',function(){var s=document.createElement('script');s.src='../olympus/perf.js?v=p3';document.head.appendChild(s)})</script><!-- day-olyperf: OlyPerf after load (eager-JS budget); the globe + frame probe use it --><script src="../olympus/dashfx.js?v=d3" async></script><!-- the DESIGN kit (OLYMPUS NIGHT glass); async, never defer: outside Jarvis's saved copy, a slow line must not hold the start -->
+<link rel="stylesheet" id="jfx" href="jfx.css?v=4" media="print" onload="this.media='all'">
 <link rel="stylesheet" id="jhudcss" href="hud.css?v=1" media="print" onload="this.media='all'"><!-- night-jarvis: the holographic HUD (hud.js); not render-blocking --><script src="jfx.js?v=2" async></script>
 <!-- quiet-net (night-bugsweep 2026-11-19): Kalshi's state comes from the PC feed first (data.js: when the PC carries Kalshi, kalshi.json
      is not asked at all); the old kalshi-feed repo is on the suspended account and is never asked. data-fresh="site:kalshi.json"
@@ -136,7 +136,7 @@ window.addEventListener('error', function (e) {
 <!-- the PC feed (night A sync): the bots' numbers straight from the PC (ntfy, tools/pc_report.py), the same feed the Gate, the hubs and Zenith use;
      data.js lays it over live.json when it is newer. Async: never waited on by the start (a slow network must not hold Jarvis); the next refresh uses it. -->
 <script src="../pc_feed.js?v=n14" id="pcFeedJs" async></script>
-<script src="../olympus/themes.js?v=o11" id="olyThemesJs" async></script>
+<script src="../olympus/themes.js?v=o12" id="olyThemesJs" async></script>
 <script src="../olympus/sfx.js?v=s4" id="olySfxJs" async></script>
 <script src="../olympus/a11y.js" async></script>
 <style>.booted #bootfx{display:none}
@@ -1494,7 +1494,7 @@ ready.vault = Promise.all([load('obsidian', './obsidian.js', (m) => typeof m.cre
 ready.biz = load('biz', './biz.js?v=b14', (m) => typeof m.ask === 'function' && typeof m.match === 'function');
 // the dashboards' answers (night-jarvis 2026-12-13, answers.js): the same files Trading / MFFU / Planner / Agency / Money read, the exact number
 // and a one-tap "Open <page>" link, asked FIRST for what they own; unsure = the search index's top hits instead of "I don't know"
-ready.answers = load('answers', './answers.js?v=1', (m) => typeof m.createAnswers === 'function');
+ready.answers = load('answers', './answers.js?v=2', (m) => typeof m.createAnswers === 'function');
 let jAns = null;
 const answersOf = async (ms) => { const am = mods.answers || (await within(ready.answers, ms || 2500)); return am ? (jAns || (jAns = am.createAnswers())) : null; };
 ready.assist = load('assist', './assist-ui.js', (m) => typeof m.mountObsidianSheet === 'function').then((m) => { assist = m; return m; });
@@ -1708,7 +1708,7 @@ const olyOn = () => olyId() !== olyDefault();
 const jlook = () => (root.dataset.jlook === 'classic' ? 'classic' : 'agora');
 function classicSheet() {
   if (document.getElementById('jclassic')) return;
-  const l = document.createElement('link'); l.rel = 'stylesheet'; l.id = 'jclassic'; l.href = 'classic.css?v=c6';
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.id = 'jclassic'; l.href = 'classic.css?v=c7';
   l.addEventListener('load', () => { readColors(); if (core && typeof core.setTheme === 'function') safe(() => core.setTheme(coreTheme())); });
   document.head.appendChild(l);
 }
@@ -3850,19 +3850,19 @@ if ('serviceWorker' in navigator) {
 <!-- the home backdrop and the portal jump on the OLYMPUS render core (docs/OLYMPUS_RENDER.md): each self-contained, each optional -->
 <script type="module" src="./backdrop.js?v=b9"></script>
 <script type="module" src="./portal.js?v=p3"></script>
-<script src="./welcome.js?v=w1" defer></script>
+<script src="./welcome.js?v=w2" defer></script>
 <script type="module" src="./transitions.js?v=t9"></script>
 <script type="module" src="./briefing.js?v=r3"></script>
-<script src="../olympus/zeus_core.js?v=18" defer></script>
+<script src="../olympus/zeus_core.js?v=19" defer></script>
 <script src="../olympus/doors.js?v=d15" defer></script>
 <script type="module" src="./home-cards.js?v=hc3"></script>
-<script src="./home-motion.js?v=m1" defer></script><!-- night-dash3dB 2026-12-07: the home cards float, lean and flip in 3D (no extra WebGL) -->
+<script src="./home-motion.js?v=m2" defer></script><!-- night-dash3dB 2026-12-07: the home cards float, lean and flip in 3D (no extra WebGL) -->
 <script type="module" src="./copilot-card.js?v=cp3"></script>
 <script src="./push-ui.js?v=pu3" defer></script>
-<link rel="stylesheet" href="./globe.css?v=g1" media="print" onload="this.media='all'"><script>(function () {   /* the market globe: its code (globe.js, three.js after it) comes in an idle slice after the first paint, never eager */
+<link rel="stylesheet" href="./globe.css?v=g2" media="print" onload="this.media='all'"><script>(function () {   /* the market globe: its code (globe.js, three.js after it) comes in an idle slice after the first paint, never eager */
   var go = function () { import('./globe.js?v=g1p').catch(function () { /* no globe: the card keeps its painted planet */ }); };
   window.addEventListener('load', function () { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(go, { timeout: 2000 }); });
 })();</script>
-<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=2';s.dataset.page='jarvis';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script><!-- olyfx -->
+<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=3';s.dataset.page='jarvis';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script><!-- olyfx -->
 </body>
 </html>

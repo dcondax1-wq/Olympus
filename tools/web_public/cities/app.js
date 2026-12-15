@@ -11,7 +11,7 @@ import { generate, validateSpec, Picker, evalExpr, parseExpr } from './generator
 import { mountWorld } from './world.js?v=w4';
 import { cityRoutes } from './routes.js?v=r3';
 import { cityResultPage, planCityNetwork } from './network-layout.js?v=n2';
-import { openDistrictWorld } from './district-world.js?v=d3';
+import { openDistrictWorld } from './district-world.js?v=d4';
 import { insight } from './insight.js';
 import { randomSpec, seedDataset, newSeed, cleanSeed } from './procedural.js';
 import { AgoraMap } from './agoramap.js?v=g8p';

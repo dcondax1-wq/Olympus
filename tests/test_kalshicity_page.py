@@ -58,7 +58,7 @@ def part_a():
     html, css = rd(PAGE, "index.html"), rd(PAGE, "kalshicity.css")
     js = {n: rd(PAGE, n) for n in files if n.endswith(".js")}
     check("a. the kit first (olympus.css, themes.js, olympus.js ?v=o2 with data-app), viewport-fit=cover, theme-color, dark, manifest, icon, apple-touch-icon",
-          '<link rel="stylesheet" href="../olympus/olympus.css?v=o7">' in html and 'src="../olympus/themes.js?v=o11"' in html and 'src="../olympus/olympus.js?v=o34" data-app="kalshicity"' in html
+          '<link rel="stylesheet" href="../olympus/olympus.css?v=o8">' in html and 'src="../olympus/themes.js?v=o12"' in html and 'src="../olympus/olympus.js?v=o35" data-app="kalshicity"' in html
           and "viewport-fit=cover" in html and 'name="theme-color"' in html and 'content="dark"' in html and 'rel="manifest" href="manifest.webmanifest"' in html
           and 'rel="icon" href="icon.svg"' in html and 'rel="apple-touch-icon"' in html)
     check("a. no CDN, no outside script / font / image: every src and href is local", not re.search(r'(src|href)="https?://', html) and not any(re.search(r"import[^;]*['\"]https?://", s) for s in js.values()))
@@ -68,7 +68,7 @@ def part_a():
           and "new THREE.WebGLRenderer" not in sc and "rc.dispose()" in sc and "InstancedMesh" in sc and "onBeforeCompile" in sc)
     fxs = js["cityfx.js"]
     check("a. the effects layer uses the OLYMPUS fx library (godRays, lightning, aurora, lensFlare via OLYMPUS_FX), loads fx-core.js as a classic script, and plays sound only through OLYMPUS.sfx",
-          all(n in fxs for n in ("godRays", "lightning", "aurora", "lensFlare", "OLYMPUS_FX")) and '<script src="../olympus/fx-core.js?v=f1"></script>' in html and "O.sfx(" in fxs and "AudioContext" not in " ".join(js.values()))
+          all(n in fxs for n in ("godRays", "lightning", "aurora", "lensFlare", "OLYMPUS_FX")) and '<script src="../olympus/fx-core.js?v=f2"></script>' in html and "O.sfx(" in fxs and "AudioContext" not in " ".join(js.values()))
     check("a. no innerHTML / insertAdjacentHTML / document.write (the data only ever goes in as text)", not any(re.search(r"innerHTML|insertAdjacentHTML|document\.write", s) for s in js.values()))
     fetched = set(re.findall(r"getJSON\(([^,)]+)", js["kalshicity.js"]))
     check("a. the page fetches only edges.json, learning_log.json, hypotheses.json (the ideas' paper scores), the site's kalshi.json (SITE_FEED), the research lessons (learned.json) and its fixture; no WebSocket / beacon / XHR / EventSource",

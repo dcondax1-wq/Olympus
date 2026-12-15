@@ -72,7 +72,7 @@ def test_static():
           not re.search(r"innerHTML|insertAdjacentHTML|eval\(|method:|sendBeacon|localStorage|XMLHttpRequest|fetch\(", js), "leakcard.js")
     check("b. trading.js reads ./leaks.json with its getJSON helper and draws the card; index.html has the card + bumped versions",
           "getJSON('./leaks.json')" in tj and "LK.draw($('leaks')" in tj and 'id="leakCard"' in html and "trading.js?v=29" in html
-          and "trading.js?v=28" not in html and "trading.css?v=10" in html)
+          and "trading.js?v=28" not in html and "trading.css?v=11" in html)
     block = css[css.find("e5-leakcard"):]
     cols = set(c.lower() for c in re.findall(r"#[0-9a-fA-F]{3,6}\b", block))
     check("b. card colours = graphite (black cards #121518, grey #2f3235 / #3b3e41 / #7a7d80, gold #f1c14b, mint #77db89; no brown)",

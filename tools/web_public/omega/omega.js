@@ -1,7 +1,7 @@
 // DEVELOPMENT CENTER (night-omega-home 2026-12-08). The plan, read from omega/data/backlog.json; tonight's landings from
 // omega/data/shipped.json. Every count is computed from the items themselves: done = status exactly "done", nothing else.
 // Hours are planning ESTIMATES (effort_h), never hours worked. A missing file shows "waiting for data". GET only.
-import { boot, esc, fmt, fresh, getJSON, sheet, tsec, ROOT, ART, mode } from './kit.js?v=1';
+import { boot, esc, fmt, fresh, getJSON, sheet, tsec, ROOT, ART, mode } from './kit.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const HIDE = /blitz|rapid\s*eod\s*50\s*k|rapid3|slot:empty/i;      // never shown (brief: the hidden paper bot, the unbought slot); the Home's same rule

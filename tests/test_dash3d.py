@@ -78,7 +78,7 @@ def static():
     fl = read("olympus/dash3d-flat.js")
     check("flat: no three.js", "three" not in fl.lower().replace("no three.js", ""))
     jm = read("jarvis/index.html")
-    check("jarvis: home-motion.js loaded deferred", '<script src="./home-motion.js?v=m1" defer></script>' in jm)
+    check("jarvis: home-motion.js loaded deferred", '<script src="./home-motion.js?v=m2" defer></script>' in jm)
     hm = read("jarvis/home-motion.js")
     check("home-motion: off on reduced motion and LITE / Off", "prefers-reduced-motion" in hm and "'low'" in hm and "'off'" in hm)
     check("home-motion: no WebGL of its own", "WebGL" not in hm.replace("WITHOUT another WebGL", "").replace("no WebGL", "") and "getContext" not in hm)

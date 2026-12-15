@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olympus">
-<script src="fullscreen.js?v=4" defer></script>
+<script src="fullscreen.js?v=5" defer></script>
 <meta name="theme-color" content="#090A0C">
 <title>JARVIS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -107,7 +107,7 @@
 </nav>
 <script src="names.js"></script>
 <script type="module" src="ren-live.js"></script>
-<script type="module" src="../jarvis/answers.js?v=1"></script>
+<script type="module" src="../jarvis/answers.js?v=2"></script>
 <script type="module">/* night-jarvis: the compact holographic HUD (../jarvis/hud.js), fed by this page's live model (ren-live.js 'ren:data') */
 import { mountHud } from '../jarvis/hud.js?v=1';
 try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if (h) window.__jhud = h; } catch (e) { /* the card keeps its ask box */ }
@@ -183,6 +183,6 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
   $("meBtn").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("me"); });
 })();
 </script>
-<script src="botlight.js?v=1" defer></script>
+<script src="botlight.js?v=2" defer></script>
 </body>
 </html>

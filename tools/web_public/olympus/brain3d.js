@@ -150,7 +150,7 @@
       if (dead || scene || api.mode === 'loading') return;
       if (!hasGL() || weak()) { box.dataset.mode = '2d'; return; }
       api.mode = 'loading'; box.dataset.mode = 'loading';
-      import(BASE + 'brain3d-scene.js?v=b1').then(function (m) {
+      import(BASE + 'brain3d-scene.js?v=b2').then(function (m) {
         if (dead) return;
         scene = m.create(box, { stages: stages, ring: ring, pos: pos, layout: kind, palette: P }, state, function (id, kind2) { emit('tap', id, kind2); });
         if (!scene) { api.mode = '2d'; box.dataset.mode = '2d'; return; }

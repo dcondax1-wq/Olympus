@@ -1,7 +1,7 @@
 /* OLYMPUS BTN3D (night-fx3d, owner 2026-12-06: "I want tons of stuff 3D. Every dashboard, every button. Things spinning, moving").
  * The global layer: every button, link-button, chip and card on every page that loads the kit gets 3D, with no page edit.
  * Loaded by olympus/a11y.js (and gate-nav.js on the few pages without it) after the page's load event, on idle:
- *     <script src="../olympus/btn3d.js?v=b1" defer></script>      (a page may also add it itself; it runs once)
+ *     <script src="../olympus/btn3d.js?v=b2" defer></script>      (a page may also add it itself; it runs once)
  * What it does (one set of delegated listeners on document, nothing per element, no layout reads but one rect per press):
  *   tilt     a press leans the button / card toward the finger in real 3D (perspective), it follows the finger while held,
  *            then springs back (CSS linear() spring). Mouse: a softer lean + a small magnetic pull while hovering.

@@ -39,7 +39,7 @@ def part_a():
     js = rd(WEB, "jarvis", "welcome.js")
     html = rd(WEB, "jarvis", "index.html")
     sw = rd(WEB, "jarvis", "sw.js")
-    check("a. welcome.js is loaded by the Jarvis page (deferred) and saved by the worker", '<script src="./welcome.js?v=w1" defer></script>' in html and "'./welcome.js?v=w1'" in sw)
+    check("a. welcome.js is loaded by the Jarvis page (deferred) and saved by the worker", '<script src="./welcome.js?v=w2" defer></script>' in html and "'./welcome.js?v=w2'" in sw)
     r = subprocess.run(["node", "--check", os.path.join(WEB, "jarvis", "welcome.js")], capture_output=True, text=True)
     check("a. node --check passes", r.returncode == 0, r.stderr)
     check("a. Safari 16 safe (no lookbehind, ?., ??, .at()) and no innerHTML / network", not re.search(r"\(\?<[=!]|\?\?|\.at\(|[\w)\]]\?\.[A-Za-z_$]|innerHTML|insertAdjacentHTML|fetch\(|XMLHttpRequest|WebSocket", js))

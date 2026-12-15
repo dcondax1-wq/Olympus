@@ -33,7 +33,7 @@ def read(rel):
 
 def hx_block(html):
     """the Immersive part of gate/index.html: the head switch + the #hx markup and its loader"""
-    a, b = html.find("OMEGA HOME (night-omega-home"), html.find("gate/omega-home.js?v=1")
+    a, b = html.find("OMEGA HOME (night-omega-home"), html.find("gate/omega-home.js?v=2")
     m = html.find('<div id="hx"')
     return html[a:a + 3000] + html[m:b + 200] if a >= 0 and m >= 0 and b >= 0 else ""
 
@@ -45,15 +45,15 @@ def static():
         check(f"a. {rel}: data-ag-nonav, charset, viewport-fit=cover, theme-color #07060B, robots noindex, perf.js first, kit.css, <main class=o-page>, module js",
               re.search(r"<html[^>]*data-ag-nonav", h) and '<meta charset="utf-8">' in h and "viewport-fit=cover" in h
               and '<meta name="theme-color" content="#07060B">' in h and '<meta name="robots" content="noindex">' in h
-              and h.find("olympus/perf.js") < h.find("kit.css") and 'href="kit.css?v=2"' in h and '<main class="o-page' in h
+              and h.find("olympus/perf.js") < h.find("kit.css") and 'href="kit.css?v=3"' in h and '<main class="o-page' in h
               and re.search(r'<script type="module" src="%s\?v=1">' % re.escape(os.path.basename(rel).replace(".html", ".js")), h)
-              and "from './kit.js?v=1'" in js)
+              and "from './kit.js?v=2'" in js)
     g = read("gate/index.html")
     blk = hx_block(g)
     check("a. gate/: Immersive is the default, ?mode= / 'omega.mode' switch it, Terminal = today's home (its #gate kept), the kit only in Immersive",
           blk and "var imm = m !== 'terminal'" in g and 'id="gate"' in g
           and re.search(r"if \(!window\.OMEGA_IMM\) return;[^\n]*\n[^\n]*\n\s*\['omega/kit\.css\?v=\d+', 'gate/omega-home\.css\?v=\d+'\]", g)
-          and "from '../omega/kit.js?v=1'" in read("gate/omega-home.js"), "the mode switch / kit loader changed")
+          and "from '../omega/kit.js?v=2'" in read("gate/omega-home.js"), "the mode switch / kit loader changed")
     check("a. gate/: the eight destinations (Trading, Money, Markets & Brain, Cities & Research, Kalshi, Jarvis AI, Plan, Settings) in order, each to its page",
           re.findall(r'data-hx="([^"]+)" data-k="(\w+)"', blk) == [("omega/titan.html", "trading"), ("omega/midas.html", "money"), ("omega/prometheus.html", "brain"),
                                                                 ("omega/genesis.html", "cities"), ("kalshi/index.html", "kalshi"), ("jarvis/index.html", "jarvis"),

@@ -42,7 +42,7 @@ def test_static():
           not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\s*\(|\bimport\s*\(|localStorage|sessionStorage|indexedDB|sendBeacon|method:\s*['\"]POST", js))
     check("a. three.js never on the NQ desk page (the 3D brain is the Brain page's alone, after the first paint, never on LITE); the Desk links to the Brain",
           "brain3d" not in desk and 'href="brain.html"' in desk and '<script src="../olympus/brain3d.js?v=' in html and "O.lite" in html
-          and html.index("brain3d.js?v=") < html.index("</head>") and "brain3d.js?v=b1\" defer" not in html)
+          and html.index("brain3d.js?v=") < html.index("</head>") and "brain3d.js?v=b2\" defer" not in html)
     ids = re.findall(r"\{ id: '([a-z0-9]+)', name: '[^']+' \}", html)
     core = open(os.path.join(NQ, "braincore.js"), encoding="utf-8").read()
     lit = re.findall(r"\['([a-z0-9]+)', '[^']+', '", core)[:10]

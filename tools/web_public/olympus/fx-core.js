@@ -1,6 +1,6 @@
 /* OLYMPUS FX core (tools/web_public/olympus/fx-core.js, 2026-11-04; docs/OLYMPUS_FX.md): the registry, the ONE shared frame loop
  * and the tier rules for the effects library. A classic script (no imports), loaded after olympus.js:
- *   <script src="../olympus/fx-core.js?v=f1"></script>   then  fx-ui.js / fx-text.js / fx-burst.js (cards, buttons, numbers)
+ *   <script src="../olympus/fx-core.js?v=f2"></script>   then  fx-ui.js / fx-text.js / fx-burst.js (cards, buttons, numbers)
  *   and, for three.js scenes (ES modules, after the core): fx-sky.js / fx-weather.js / fx-surface.js
  * Every effect is   OLYMPUS_FX.<name>(el | scene, opts) -> { stop(), ... }   and nothing else is needed:
  *   tiers    ultra | high | low | off from OLYMPUS.fx() (the owner's one quality setting, followed live: a running effect is rebuilt

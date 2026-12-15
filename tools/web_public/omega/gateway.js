@@ -4,7 +4,7 @@
 //   mine     favorites + recently opened: localStorage 'omega.fav.v1' / 'omega.recent.v1' (this phone only; private mode: none, no error)
 //   portal   opening a world from here: a <= 360 ms portal, a tap skips it; never in Terminal, reduced motion or OlyPerf lite / off
 // Nothing here sends anything or changes a bot. window.OMEGA_GATEWAY (tests).
-import { boot, esc, ROOT, ART, mode } from './kit.js?v=1';
+import { boot, esc, ROOT, ART, mode } from './kit.js?v=2';
 
 /** the Omega worlds (tonight's pages), each with its art */
 export const WORLDS = [

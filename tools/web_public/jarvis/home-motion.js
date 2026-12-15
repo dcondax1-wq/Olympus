@@ -23,7 +23,7 @@
   function css() {
     if (D.getElementById('hmCss')) return;
     var l = D.createElement('link'); l.id = 'hmCss'; l.rel = 'stylesheet';
-    var me = D.querySelector('script[src*="home-motion.js"]'); l.href = (me ? me.src.replace(/home-motion\.js.*$/, '') : './') + 'home-motion.css?v=m1';
+    var me = D.querySelector('script[src*="home-motion.js"]'); l.href = (me ? me.src.replace(/home-motion\.js.*$/, '') : './') + 'home-motion.css?v=m2';
     D.head.appendChild(l);
   }
   function tone(el) { var c = ' ' + el.className + ' '; return / bad /.test(c) ? 'bad' : / warn /.test(c) ? 'warn' : / ok /.test(c) ? 'ok' : 'calm'; }

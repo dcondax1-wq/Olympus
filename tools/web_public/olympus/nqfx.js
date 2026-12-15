@@ -17,7 +17,7 @@
   }
   function ready() {
     if (readyP) return readyP;
-    readyP = (window.OLYMPUS_FX ? Promise.resolve(true) : script(BASE + 'fx-core.js?v=f1')).then(function () {
+    readyP = (window.OLYMPUS_FX ? Promise.resolve(true) : script(BASE + 'fx-core.js?v=f2')).then(function () {
       var FX = window.OLYMPUS_FX; if (!FX) return null;
       return Promise.all([FX.has('countUp') ? 1 : FX.load('text'), FX.has('confetti') ? 1 : FX.load('burst')]).then(function () { define(FX); return FX; });
     });
@@ -162,7 +162,7 @@
       if (still || weak() || !(window.WebGLRenderingContext || window.WebGL2RenderingContext)) { host.setAttribute('data-nqfx-vault', '2d'); return api; }
       var go = function () {
         if (dead || d.hidden) return;
-        import(BASE + 'nqvault3d.js?v=n5').then(function (m) {
+        import(BASE + 'nqvault3d.js?v=n6').then(function (m) {
           if (dead) return;
           // QA #3 (night-nq-accounts 2026-11-27): the 2D vault hides only after the 3D's FIRST DRAWN FRAME (o.frame); no frame within 2 s,
           // a WebGL failure or a lost context = the 3D is stopped and the 2D stays (never a black box)

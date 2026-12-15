@@ -170,7 +170,7 @@ async function boot() {
   $('srcs').textContent = 'Numbers: ' + Object.values(data.sources || {}).join(' · ') + '. Live: the PC\'s 15-minute post. Read only.';
   render();
   startScene();
-  setTimeout(() => { import('./nightfx.js?v=h1').then((m) => m.mount()).catch(() => {}); import('./livefx.js?v=h1').then((m) => m.watch(document.getElementById('panel'))).catch(() => {}); }, 300);
+  setTimeout(() => { import('./nightfx.js?v=h2').then((m) => m.mount()).catch(() => {}); import('./livefx.js?v=h2').then((m) => m.watch(document.getElementById('panel'))).catch(() => {}); }, 300);
   try {
     const F = window.PC_FEED;
     if (F && F.fetchLatest) {

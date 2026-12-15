@@ -463,7 +463,7 @@ async function refresh() {                                               // ever
 // bar 2026-11-20 (3D on tap): the page opens on the 2D atlas + panels (no three.js, no WebGL). The heavy 3D city (cityscene.js and its
 // three.js modules, ~5 s of main-thread work on a slow phone) loads only when "Show the 3D city" is tapped, or at load when this phone
 // opted in ("Open in 3D next time", localStorage) and does not ask for reduced motion. Reduced motion always opens in 2D.
-const SCENE_URL = './cityscene.js?v=night11';
+const SCENE_URL = './cityscene.js?v=night12';
 const atlasOnly = () => new URLSearchParams(location.search).get('view') === 'atlas';
 const remembered3d = () => !!store.read().city3d;
 const auto3d = () => remembered3d() && !reduced() && !atlasOnly();

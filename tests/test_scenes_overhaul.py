@@ -70,7 +70,7 @@ def test_static():
     for app in APPS:
         html = read(WEB, app, "index.html")
         scene = read(WEB, app, "scene.js") if os.path.exists(os.path.join(WEB, app, "scene.js")) else read(WEB, app, f"{app}.js")
-        ok = '<script src="../olympus/fx-core.js?v=f1"></script>' in html and html.index("fx-core.js") < html.index('type="module"') and "scenery.js" in scene
+        ok = '<script src="../olympus/fx-core.js?v=f2"></script>' in html and html.index("fx-core.js") < html.index('type="module"') and "scenery.js" in scene
         if app == "argus":
             ok = ok and "SC.eyeParts()" in scene and "SC.bronze(" in scene
         else:

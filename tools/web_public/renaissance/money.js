@@ -1,7 +1,7 @@
 /* MONEY CENTER + PROJECT FREEDOM page (PROJECT ASCEND 2026-12-09). Reads money/truth.json (the repo's real money) and this phone's entries
  * (fincore.js). Writes text only. Every entered row shows "entered by you"; sim profit and ESTIMATES stay in their own boxes. */
 import * as F from './fincore.js?v=1';
-import { el, row, list, monthBars, legend, hbars, barsWithLine } from './ob2ui.js?v=1';
+import { el, row, list, monthBars, legend, hbars, barsWithLine } from './ob2ui.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const ROOT = new URL('../', import.meta.url).href;

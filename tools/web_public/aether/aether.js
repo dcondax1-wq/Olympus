@@ -329,7 +329,7 @@ function live() {
     M = m; fromSnap = false; views(); idle();
   });
   idle();
-  import('../renaissance/ren-live.js?v=d5').then(() => {
+  import('../renaissance/ren-live.js?v=d6').then(() => {
     if (SNAP && window.REN && window.REN.model) {
       try { const m = window.REN.model(SNAP.raw, SNAP.t || Date.now() / 1000); m.now = Date.now() / 1000; M = m; fromSnap = true; views(); idle(); } catch (e) { /* the live load may still answer */ }
     }

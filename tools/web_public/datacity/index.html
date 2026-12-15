@@ -14,14 +14,14 @@
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="../olympus/olympus.css?v=o7">
-<link rel="stylesheet" href="../olympus/agora.css?v=a11">
-<script src="../olympus/themes.js?v=o11"></script>
-<script src="../olympus/olympus.js?v=o34" data-app="datacity"></script>
+<link rel="stylesheet" href="../olympus/olympus.css?v=o8">
+<link rel="stylesheet" href="../olympus/agora.css?v=a12">
+<script src="../olympus/themes.js?v=o12"></script>
+<script src="../olympus/olympus.js?v=o35" data-app="datacity"></script>
 <script src="frame-safe.js?v=1" defer></script><!-- cities3: the parent's bottom safe area when framed in Jarvis (the dock off the home bar) -->
 <script src="../olympus/a11y.js" defer></script>
-<script src="../olympus/intro-app.js?v=i15" defer></script>
-<script src="../olympus/fx-core.js?v=f1"></script>
+<script src="../olympus/intro-app.js?v=i16" defer></script>
+<script src="../olympus/fx-core.js?v=f2"></script>
 <style>
 /* one top bar, one bottom sheet, one dock; the bottom-right 80 x 160 px is Jarvis's orb (docs/OLYMPUS_DESIGN.md) */
 :root{--bg:#05060f;--panel:rgba(27,22,17,.86);--line:rgba(255,255,255,.10);--text:#f4f4f6;--sub:#aeb3c6;--gold:#ffc94a;--green:#7f8a52;
@@ -207,8 +207,8 @@ body.hc .chip,body.hc .tab{border-color:rgba(255,255,255,.6)}
 .purpose{margin:4px 2px 0;font:500 12px/1.3 var(--oly-ui,inherit);color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 @media (orientation:landscape) and (max-height:520px){.purpose{display:none}}
 </style>
-<link rel="stylesheet" href="./agora-datacity.css?v=g3" id="dcAgoraCss">
-<link rel="stylesheet" href="./neon-datacity.css?v=n1" id="dcNeonCss">
+<link rel="stylesheet" href="./agora-datacity.css?v=g4" id="dcAgoraCss">
+<link rel="stylesheet" href="./neon-datacity.css?v=n2" id="dcNeonCss">
 <script>/* the look before the first paint (look-mode.js): neon night by default, AGORA marble on ?look=agora or the menu's Look */
 (function(){var l='neon';try{var q=new URLSearchParams(location.search).get('look');l=(q==='agora'||q==='neon')?q:(localStorage.getItem('datacity.look')==='agora'?'agora':'neon');}catch(e){}
 document.documentElement.setAttribute('data-dc-look',l);var off=document.getElementById(l==='neon'?'dcAgoraCss':'dcNeonCss');if(off)off.media='not all';

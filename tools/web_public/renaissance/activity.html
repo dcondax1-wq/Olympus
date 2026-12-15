@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olympus">
-<script src="fullscreen.js?v=4" defer></script>
+<script src="fullscreen.js?v=5" defer></script>
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <title>Activity · Olympus</title>
@@ -60,7 +60,7 @@
 <script type="module" src="ren-live.js"></script>
 <script type="module">
 import * as A from './actcore.js?v=1';
-import { el, row } from './ob2ui.js?v=1';
+import { el, row } from './ob2ui.js?v=2';
 const $ = (id) => document.getElementById(id), KEY = 'ren.activity.filter';
 const OPTS = { dept: [['all', 'All'], ...Object.entries(A.DEPTS)], imp: [['all', 'All'], ['normal', 'Normal and up'], ['high', 'High only']],
   when: [['30d', '30 days'], ['7d', '7 days'], ['today', 'Today'], ['all', 'All time']], status: [['all', 'All'], ...Object.entries(A.STATUS)] };
@@ -98,6 +98,6 @@ if (window.REN && window.REN.last && window.REN.last.m) M = window.REN.last.m;
 A.load().then((s) => { SRC = s; draw(); });
 draw();
 </script>
-<script src="botlight.js?v=1" defer></script>
+<script src="botlight.js?v=2" defer></script>
 </body>
 </html>

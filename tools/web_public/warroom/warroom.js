@@ -58,7 +58,7 @@ function render() {
   if (!S.ready) {
     S.ready = true;
     document.dispatchEvent(new Event('wr-ready'));
-    setTimeout(() => { if (LOW) return; import('../pillars/nightfx.js?v=h1').then((m) => m.mount()).catch(() => {}); import('../pillars/livefx.js?v=h1').then((m) => m.watch()).catch(() => {}); }, 300);
+    setTimeout(() => { if (LOW) return; import('../pillars/nightfx.js?v=h2').then((m) => m.mount()).catch(() => {}); import('../pillars/livefx.js?v=h2').then((m) => m.watch()).catch(() => {}); }, 300);
   }
 }
 

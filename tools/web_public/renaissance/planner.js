@@ -10,11 +10,11 @@ import * as C from './plancore.js?v=3';
 import * as F from './fincore.js?v=1';
 import { A, h, $, clear, now, load, save, backup, commit, snap, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, toast, icon, ico, quickAdd, savedEl, localEpoch, openTask,
   wcPanel, wcBtn, wcEmpty, textSheet } from './planui.js?v=3';
-import { renderCal, openEvent, openItem } from './plancal.js?v=3';
+import { renderCal, openEvent, openItem } from './plancal.js?v=4';
 import { renderProjects, openGoal, openProject } from './plangoal.js?v=3';
 import { renderFocus, renderHabits, renderReview, tick, focusTask } from './planlife.js?v=3';
-import { renderWeekly, addWeeklyGoal, editPriorities, addWin, addWaiting, addTaskSheet, editWin, editWaiting } from './wcweek.js?v=1';
-import { renderDaily } from './wcday.js?v=1';
+import { renderWeekly, addWeeklyGoal, editPriorities, addWin, addWaiting, addTaskSheet, editWin, editWaiting } from './wcweek.js?v=2';
+import { renderDaily } from './wcday.js?v=2';
 
 /* ------------------------------------------------------------------ routes */
 const MAIN = {

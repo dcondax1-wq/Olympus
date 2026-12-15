@@ -1,7 +1,7 @@
 /* OLYMPUS dashboard FX (tools/web_public/olympus/dashfx.js, day-arenas 2026-11-20; research/handoff/2026-11-20/fx/DASHFX_API.md).
  * One reusable "3D + glow" layer every dashboard can switch on with one tag and data attributes:
- *   <link rel="stylesheet" href="../olympus/dashfx.css?v=d1">        (in <head>: the sizes are there from the first frame)
- *   <script src="../olympus/dashfx.js?v=d1" defer></script>
+ *   <link rel="stylesheet" href="../olympus/dashfx.css?v=d3">        (in <head>: the sizes are there from the first frame)
+ *   <script src="../olympus/dashfx.js?v=d3" defer></script>
  *   data-dfx="glass"   near-black violet card, a slow travelling violet / gold edge light (CSS; paused off screen)
  *   data-dfx="tilt"    a gentle 3D lean (max 6 deg): the pointer on a computer; the phone's tilt only if motion access was already given
  *   data-dfx="reveal"  a section below the fold rises in when scrolled to (translate + opacity, never a size change)
@@ -40,7 +40,7 @@
 
   // the stylesheet: the page should have it in <head>; if not, it is added now (a late sheet can only add paint, sizes are the page's)
   if (!d.querySelector('link[href*="dashfx.css"]')) {
-    var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = BASE + 'dashfx.css?v=d1'; l.setAttribute('data-dfx-own', '');
+    var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = BASE + 'dashfx.css?v=d3'; l.setAttribute('data-dfx-own', '');
     (d.head || root).appendChild(l);
   }
 

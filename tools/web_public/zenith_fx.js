@@ -60,7 +60,7 @@
   // (tests/test_zenith_mode.py h.: a slow site must still open from its saved copy in under 5.5 s)
   function css() {
     if (document.querySelector('link[href*="olympus/dashfx.css"]')) return;
-    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'olympus/dashfx.css?v=d1'; document.head.appendChild(l);
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'olympus/dashfx.css?v=d3'; document.head.appendChild(l);
   }
   function bgLayer() {
     if (document.getElementById('znBg')) return;
