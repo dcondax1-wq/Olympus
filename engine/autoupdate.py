@@ -96,6 +96,53 @@ CONNECT_OK, CONNECT_FAIL, CONNECT_UNREACHABLE, CONNECT_NOT_NOW, CONNECT_NO_GIT =
 SNAPSHOT_REF = "refs/olympus/before-connect"
 
 
+# security 2026-12-15 (night-1215-security): the ONLY network repos the PC may take code from. Pinned in code, not in
+# update_source.json (that file arrives with each update, so it must not be able to re-point the PC on its own), and checked
+# against the remote's ACTUAL url right before every fetch: a missing / broken update_source.json falls back to origin, and
+# origin on an old PC can still be the retired account (a re-registered user name there must never feed the PC code).
+# A local folder (tests, a USB copy) is allowed: only someone at the PC can put one there.
+TRUSTED_REPOS = ("dcondax1-wq/olympus",)
+TRUSTED_HOSTS = ("github.com",)
+TRUSTED_BRANCHES = ("pc",)
+
+
+def trusted_url(url: str | None) -> bool:
+    """True for https://[user@]github.com/<trusted repo>[.git] (case-insensitive, no password/query) or a local path."""
+    u = str(url or "").strip()
+    if not u or any(ch.isspace() for ch in u):
+        return False
+    low = u.lower()
+    if low.startswith("file://"):
+        return True
+    if "://" not in low:
+        # scp-like ssh (git@host:owner/repo) is network, a bare path or C:\... is local
+        return not re.match(r"^[^/\\]+@[^/\\]+:", u) and not re.match(r"^[a-z0-9.-]{2,}:(?![\\/])", low)
+    if not low.startswith("https://"):
+        return False
+    rest = u[len("https://"):]
+    host_part, _, path = rest.partition("/")
+    user, at, host = host_part.rpartition("@")
+    if at and (":" in user or not user):
+        return False                                  # a password / token in the URL: never
+    if host.lower() not in TRUSTED_HOSTS or any(ch in path for ch in "?#"):
+        return False
+    path = path.rstrip("/")
+    if path.lower().endswith(".git"):
+        path = path[:-4]
+    return path.lower() in TRUSTED_REPOS
+
+
+def remote_trusted(sh, remote: str) -> tuple:
+    """(ok, words): the remote's configured fetch url is a trusted source (trusted_url). Checked before every fetch."""
+    c, out = sh.git("remote", "get-url", remote)
+    url = out.strip() if c == 0 else ""
+    if c != 0 or not url:
+        return False, f"remote {remote} has no url"
+    if not trusted_url(url):
+        return False, f"remote {remote} points at {_repo_words(url)}, not the trusted backup"
+    return True, "trusted"
+
+
 def _repo_words(url: str | None) -> str:
     """'account/olympus' from https://account@github.com/account/olympus.git (no user part, no secrets)."""
     u = str(url or "").split("://", 1)[-1].split("@", 1)[-1]
@@ -116,9 +163,11 @@ def source(root: str = ROOT, env=None) -> dict:
         with open(os.path.join(root, SOURCE_FILE), encoding="utf-8") as f:
             s = json.load(f)
         remote, url, br = str(s.get("remote") or ""), str(s.get("url") or ""), str(s.get("branch") or "")
-        url_ok = (url.startswith("https://") or (env.get("LE_AUTOUPDATE_LOCAL_OK") == "1" and bool(url))) \
+        local_ok = env.get("LE_AUTOUPDATE_LOCAL_OK") == "1"
+        url_ok = ((url.startswith("https://") and trusted_url(url)) or (local_ok and bool(url))) \
             and not any(ch.isspace() for ch in url)
-        if remote != "origin" and _NAME_OK.match(remote) and _BRANCH_OK.match(br) and ".." not in br and url_ok:
+        br_ok = br in TRUSTED_BRANCHES or local_ok    # security 2026-12-15: only the release branch
+        if remote != "origin" and _NAME_OK.match(remote) and _BRANCH_OK.match(br) and ".." not in br and url_ok and br_ok:
             return {"remote": remote, "url": url, "branch": br, "account": (str(s.get("account") or "") or None),
                     "label": f"{_repo_words(url)} ({br})"}
     except Exception:
@@ -505,6 +554,9 @@ def fast_forward(sh, branch: str = BRANCH, log=None, skip_sha: str | None = None
         ok, why = ensure_remote(sh, src)
         if not ok:
             return done("failed", f"the update source {src['label']} could not be set: {why}", alert=True)
+    ok, why = remote_trusted(sh, remote)
+    if not ok:                                        # security 2026-12-15: never fetch code from an unexpected repo
+        return done("failed", f"update source not trusted: {why}", alert=True)
     c, out = sh.git("fetch", "-q", remote, rbranch, timeout=180)
     if c != 0:
         return done("skipped", f"git fetch failed: {out.strip()[-200:]}")
@@ -841,6 +893,11 @@ def connect(sh=None, src: dict | None = None, fetch=None, tests=TESTS, port: int
     if not ok:
         undo_remote()
         say("FIX", f"The backup repo could not be added ({why}). Nothing changed.")
+        return CONNECT_FAIL
+    ok, why = remote_trusted(sh, src["remote"])
+    if not ok:                                        # security 2026-12-15
+        undo_remote()
+        say("FIX", f"The update source is not the trusted backup ({why}). Nothing changed.")
         return CONNECT_FAIL
     helper = ensure_helper(sh, log)
     log(f"connect: sign-in helper {helper or 'none (git asks in this window)'}")
