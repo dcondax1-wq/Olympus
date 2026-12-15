@@ -1,35 +1,35 @@
 {
  "v": 1,
- "updated": "2026-12-15T10:30:40+00:00",
- "updated_et": "Tue Dec 15, 5:30 AM ET",
+ "updated": "2026-12-15T22:00:41+00:00",
+ "updated_et": "Tue Dec 15, 5:00 PM ET",
  "about": "Kalshi K8 clock bets in PAPER from a Claude cloud session (no PC, no key, public prices). Real money needs the owner's key + phrase on the PC.",
  "live_legs": {
-  "bets": 9,
+  "bets": 11,
   "won": 7,
-  "lost": 2,
-  "won_pct": 77.8,
-  "net_usd": 7.76,
-  "risked_usd": 20.24,
-  "per_dollar": 0.383,
+  "lost": 4,
+  "won_pct": 63.6,
+  "net_usd": 3.02,
+  "risked_usd": 24.98,
+  "per_dollar": 0.121,
   "open": 0,
   "skipped": 0,
   "nodata": 0
  },
  "all_legs": {
-  "bets": 15,
+  "bets": 18,
   "won": 9,
-  "lost": 6,
-  "won_pct": 60.0,
-  "net_usd": 1.64,
-  "risked_usd": 34.36,
-  "per_dollar": 0.048,
+  "lost": 9,
+  "won_pct": 50.0,
+  "net_usd": -5.66,
+  "risked_usd": 41.66,
+  "per_dollar": -0.136,
   "open": 0,
   "skipped": 0,
   "nodata": 0
  },
  "stops": {
   "day": {
-   "used": 0.0,
+   "used": 2.97,
    "stop": 8.0
   },
   "week": {
@@ -38,23 +38,23 @@
    "since": "2026-12-14"
   },
   "drawdown": {
-   "used": 0.0,
+   "used": 4.74,
    "stop": 19.25
   },
   "win_rate": {
-   "n": 9,
+   "n": 11,
    "of": 60,
-   "rate": 0.7777777777777778,
+   "rate": 0.6363636363636364,
    "min": 0.58
   },
   "avg_price": {
-   "n": 9,
+   "n": 11,
    "of": 30,
-   "avg": 0.5544,
+   "avg": 0.5582,
    "max": 0.58
   },
   "killed": false,
-  "kill_words": "9 live bets so far, 78% won",
+  "kill_words": "11 live bets so far, 64% won, -$4.74 from the peak",
   "bankroll": 55.0
  },
  "rows": [
@@ -342,6 +342,63 @@
    "risk": 2.32,
    "result": "lost",
    "pnl": -2.32
+  },
+  {
+   "day": "2026-12-15",
+   "leg": "silver_1615_down",
+   "name": "silver DOWN 16:00-16:15 ET",
+   "live_leg": false,
+   "kind": "bet",
+   "ticker": "KXSILVER15M-26DEC151615-15",
+   "side": "no",
+   "open_et": "16:00",
+   "t_et": "16:00:20",
+   "ask": 0.27,
+   "n": 9,
+   "price": 0.27,
+   "cost": 2.43,
+   "fee": 0.13,
+   "risk": 2.56,
+   "result": "lost",
+   "pnl": -2.56
+  },
+  {
+   "day": "2026-12-15",
+   "leg": "gold_1700_up",
+   "name": "gold UP 16:45-17:00 ET",
+   "live_leg": true,
+   "kind": "bet",
+   "ticker": "KXGOLD15M-26DEC151700-00",
+   "side": "yes",
+   "open_et": "16:45",
+   "t_et": "16:45:20",
+   "ask": 0.57,
+   "n": 4,
+   "price": 0.57,
+   "cost": 2.28,
+   "fee": 0.07,
+   "risk": 2.35,
+   "result": "lost",
+   "pnl": -2.35
+  },
+  {
+   "day": "2026-12-15",
+   "leg": "silver_1700_up",
+   "name": "silver UP 16:45-17:00 ET",
+   "live_leg": true,
+   "kind": "bet",
+   "ticker": "KXSILVER15M-26DEC151700-00",
+   "side": "yes",
+   "open_et": "16:45",
+   "t_et": "16:45:20",
+   "ask": 0.58,
+   "n": 4,
+   "price": 0.58,
+   "cost": 2.32,
+   "fee": 0.07,
+   "risk": 2.39,
+   "result": "lost",
+   "pnl": -2.39
   }
  ]
 }
