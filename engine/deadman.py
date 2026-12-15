@@ -637,6 +637,28 @@ class Box:
         self.stopped = fns.get("stopped") or (lambda now, seen=None: stopped_on_purpose(root, now, seen_t=seen))
 
 
+ESCALATED_ACTS = ("open", "limit", "report", "failed")   # a human is needed (each has its phone line); started / killed /
+                                                          # restarted are NOT success until the server answers again
+
+
+def _incident(root: str, st: dict, now: float, result: str, how: str) -> None:
+    """night-1215-selfheal: the shared incident record (engine/recovery_ladder, logs/argus/incidents.jsonl) for a dead-man episode:
+    verified_ok only once the server answers again, escalated when it needs a human. Never raises."""
+    try:
+        from . import recovery_ladder as RL
+        hist = [h for h in (st.get("hist") or []) if isinstance(h, dict) and 0 <= now - float(h.get("t") or 0) < WINDOW_S]
+        t_fail = min([float(h.get("since") or now) for h in hist] + [float(st.get("since") or now)])
+        RL.write_incident(root, RL.incident(
+            "server", "the bot server stopped answering", "deadman", t_fail=t_fail, t_detect=t_fail,
+            state_before="no answer on 2 report runs in a row", state_after=how, tier=4 if result == "verified_ok" else 5,
+            actions=[{"tier": 4, "do": str(h.get("act") or "restart"), "t": int(float(h.get("t") or 0)), "ran": bool(h.get("ok"))}
+                     for h in hist],
+            result=result, verified_by=how if result == "verified_ok" else "", human_needed=result != "verified_ok",
+            logs=["logs/deadman.log"], now=now))
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def _notify(title: str, body: str, key: str) -> None:
     try:
         from .hang_guard import default_notify
@@ -688,6 +710,7 @@ def step(box: Box, server_up=None, now: float | None = None) -> dict:
             if st.get("acted_ep"):
                 box.notify("PC bot server is back", f"The bot server answers again ({_hm(now)} ET) after the dead-man restart.",
                            f"hang:back:dm:{int(st['since'])}")
+                _incident(box.root, st, now, "verified_ok", "the server answers again after the dead-man restart")
             _log(box.root, f"server answers again (down since {_hm(st['since'])} ET)")
         st.update(since=None, runs=0, look=int(now), acted_ep=None)
         pt = pid_t(box.root)
@@ -704,6 +727,9 @@ def step(box: Box, server_up=None, now: float | None = None) -> dict:
 
     def done(act, why=""):
         res.update(act=act, why=why)
+        if act in ESCALATED_ACTS and st.get("inc_ep") != f"{int(since)}:{act}":
+            st["inc_ep"] = f"{int(since)}:{act}"           # one incident per episode and outcome (the phone line is _tell_once's)
+            _incident(box.root, st, now, "escalated", f"{act}: {why}")
         st["res"] = {"t": int(now), "act": act, "why": mask(why)[:160]}
         _write_json(sp, st)
         return res

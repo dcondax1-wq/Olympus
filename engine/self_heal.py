@@ -1005,18 +1005,53 @@ def server_check(ctx) -> tuple:
         ok = ctx.ping()
         spent += SERVER_RETRY_EVERY_S + (time.monotonic() - t0)
         if ok:
-            return "up", ""
+            return "up", f"answered a re-probe after {int(spent)} s" + (f" ({start})" if start else "")
     if start:
         return "starting", start
     return "down", ""
+
+
+def _server_ladder(ctx, state: str, why: str) -> dict | None:
+    """The tiered recovery record (engine/recovery_ladder.py) for this look, only on a real run (ctx.apply). A re-probe that
+    answered = tier 1 verified_ok; 'down' = tier 4 (the dead-man's guarded restart, OFF unless LE_RECOVERY_T4=1) then tier 5.
+    Tier 5 here is the board line + the report's own 'bot down' push (never a second phone push). Never raises."""
+    if not ctx.apply or state not in ("up", "down") or (state == "up" and not why):
+        return None
+    try:
+        from . import recovery_ladder as RL
+        lad = RL.Ladder(ctx.root, env=ctx.env, clock=lambda: ctx.now, sleep=ctx.wait, notify=lambda *a: None)
+        what = "the bot server did not answer its health probe"
+        if state == "up":
+            return lad.recover("server", what, [RL.Step(1, "re-probe both health routes", lambda: None,
+                                                        verify=lambda: (True, why))], detected_by="self_heal")
+
+        def restart():
+            from . import deadman
+            return deadman.maybe_run(server_up=False, root=ctx.root, env=ctx.env) or {}   # its own switch + guards (LE_DEADMAN)
+
+        def verify():
+            if not ctx.ping():
+                return False, "still no answer"
+            flat = RL.files_flat(ctx.root)
+            return (flat is None), ("answers again; every account still flat by the files (reconciled)" if flat is None
+                                    else f"answers again but NOT reconciled: {flat}")
+        return lad.recover("server", what, [RL.Step(4, "dead-man safe restart (flat only)", restart, verify=verify, verify_s=120)],
+                           detected_by="self_heal", state_before="no answer on either health route over the retry window",
+                           safe=lambda: RL.files_flat(ctx.root), logs=["logs/deadman.log", "logs/self_heal"])
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def fix_server(ctx) -> list:
     if not os.path.isfile(os.path.join(ctx.root, "data", "autostart.json")):
         return []                                         # stopped on purpose (/api/live/stop deletes it): nothing to say
     state, why = server_check(ctx)
+    inc = _server_ladder(ctx, state, why)
     if state == "up":
         return []
+    if state == "down" and inc and inc.get("result") == "verified_ok":
+        return [item("server", "server", "fixed", "the bot server was down; the safe restart brought it back (verified: "
+                     f"{inc.get('verified_by', '')[:80]})")]
     if state == "vouched":
         return [item("server", "server", "info", f"the bot server was slow to answer just now, but {why}: not down")]
     if state == "starting":

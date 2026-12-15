@@ -26,7 +26,29 @@
   same text, same BOTS_BACK step, one board event a day, still no second phone push. Nothing else changed: no start, stop, arm,
   order or live config touched.
 
+## Part 2 (lead's scope add, ASCENDANCY section 7): tiered recovery ladder — `engine/recovery_ladder.py`
+- Tier 1 retry -> tier 2 reconnect -> tier 3 restart a NON-execution worker -> tier 4 safe restart of the trading process ->
+  tier 5 phone. Cheapest first; stops at the first VERIFIED success.
+- **Success only after a verify()** (fresh heartbeat / bar / answer, positions reconciled). "It ran" or "it started" never counts;
+  a step with no verify is never trusted; verify is polled for the step's window (a start that needs 10 s is fine).
+- Budgets per subsystem per hour: tier 1 = 6, tier 2 = 4, tier 3 = 3, tier 4 = 2. Out of budget = skipped, the ladder climbs.
+- Cooldown after a failure: 60 s, 120 s, 240 s ... max 1 h, per (subsystem, tier); a verified success clears it.
+- **Tier 4 is OFF by default** (`LE_RECOVERY_T4=1` or `data/recovery.json {"tier4": true}` turns it on) and even then only when
+  every account is flat by the files (fails closed). Never a blind restart, never arms, never an order, never a live phrase.
+- Phone: one line per subsystem per hour.
+- Every walk = ONE line in `logs/argus/incidents.jsonl` in the shared schema (ARGUS's own writer + trim; same path).
+- Wired now: (1) self-heal's server check: a re-probe that answered = tier-1 verified_ok; "down" = tier 4 (skipped while the
+  flag is off) then tier 5 = the same board line as before (no extra phone push: the report already pushes "bot down").
+  (2) the existing dead-man restart (`engine/deadman.py`, unchanged behaviour): now writes verified_ok only once the server
+  answers again after its restart, and escalated on open trade / restart limit / port taken / failed restart.
+- Not done (honest): tiers 2-3 have no live callers yet (the report post retry, feed reconnect, worker restarts would be the
+  next wiring); the framework + tests are ready for them. The dead-man restart itself is still ON as before (owner-approved
+  12-08); only the NEW tier-4 path is flagged off.
+
 ## Tests
+- New `tests/test_recovery_ladder.py` (in `run_area.py pc`): 34/34 — every tier, verify-before-success, budget, cooldown, cap,
+  escalation once an hour, tier 4 off / not flat / on+flat, the flag file and env, the self-heal + dead-man incident wiring.
+- `tests.test_deadman`: the same 2 checks (j15, k1: psutil in this cloud box) fail before AND after my change; none new.
 - New `tests/test_selfheal_server.py` (in `run_area.py pc`): 24 checks. 12-14 replay = NO alarm; busy then answers = nothing;
   fresh heartbeat = no alarm, hung (probe failing 700 s) = alarm; update restart = start window, crash loop = alarm;
   **truly dead = alarm in the same run within 30 s, one board event, no push**; stale report record never vouches;
