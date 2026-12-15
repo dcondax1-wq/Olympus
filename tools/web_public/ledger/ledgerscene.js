@@ -10,8 +10,8 @@ import { createRenderer } from '../olympus/render.js';
 import * as M from '../olympus/materials.js';
 
 const TIERS = { ultra: { max: 900, dust: 500, rays: true }, high: { max: 620, dust: 320, rays: true }, low: { max: 260, dust: 120, rays: false }, off: { max: 120, dust: 0, rays: false } };
-const GOLD = '#f1c14b';   // day-archive 2026-11-20 (OLYMPUS NIGHT): violet steel and violet light; this bright gold only on the thin rings
-const AG_THEME = { sky: '#16131e', fog: '#000000', emissive: '#9d59ee', bloom: '#9d59ee', accent: '#f1c14b' };   // AGORA: warm dusk, no violet rims
+const GOLD = '#f1c14b';   // day-skin-money 2026-12-15 (owner: no purple, no marble): steel grey, warm white light, gold coins + rings
+const AG_THEME = { sky: '#0d0d10', fog: '#000000', emissive: '#f1c14b', bloom: '#f1c14b', accent: '#f1c14b' };   // the Renaissance money page: black, gold
 const hdr = (c, k) => new THREE.Color(c).multiplyScalar(k);
 /** dollars per coin: the pile stays readable from a few hundred dollars to tens of thousands */
 export const unitFor = (net) => { const a = Math.abs(net || 0); return a < 500 ? 5 : a < 2000 ? 10 : a < 8000 ? 25 : a < 30000 ? 100 : 500; };
@@ -30,24 +30,24 @@ export function createVault(canvas, { O = null } = {}) {
   // the OLYMPUS look (2026-11-14, team T2): the vault's night and fog lean toward the look's (by its mix; the default AGORA: untouched)
   try { if (O && O.themeScene) O.themeScene({ scene, renderer: rc.renderer, redraw: () => { dirty = true; } }); } catch (e) { /* the vault's own colours */ }
 
-  scene.add(new THREE.HemisphereLight('#9d59ee', '#16131e', 0.8));
-  const key = new THREE.DirectionalLight('#9d59ee', 0.9); key.position.set(-6, 10, 8); scene.add(key);
-  const glow = new THREE.PointLight('#9d59ee', 30, 22, 1.5); glow.position.set(0, 2.4, -1.5); scene.add(glow);
-  const lamp = new THREE.PointLight('#8b5cf6', 0, 14, 1.6); lamp.position.set(-4.5, 5.4, -1); scene.add(lamp);
+  scene.add(new THREE.HemisphereLight('#c7cdd6', '#111114', 0.8));
+  const key = new THREE.DirectionalLight('#fff4d6', 0.9); key.position.set(-6, 10, 8); scene.add(key);
+  const glow = new THREE.PointLight('#f1c14b', 30, 22, 1.5); glow.position.set(0, 2.4, -1.5); scene.add(glow);
+  const lamp = new THREE.PointLight('#e0918b', 0, 14, 1.6); lamp.position.set(-4.5, 5.4, -1); scene.add(lamp);
 
   // ---- the room and the vault
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(30, 48), M.marble({ color: '#1c1430', roughness: 0.4, scale: 0.5, envMapIntensity: 0.7 }));
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(30, 48), new THREE.MeshStandardMaterial({ color: '#0e0e12', roughness: 0.55, metalness: 0.3 }));
   floor.rotation.x = -Math.PI / 2; floor.position.y = -0.02; scene.add(floor);
-  const steel = M.marble({ color: '#898497', vein: '#f1c14b', roughness: 0.35, scale: 0.6, envMapIntensity: 0.9 });
+  const steel = M.metal({ kind: 'gunmetal', color: '#3a3d44', roughness: 0.42, envMapIntensity: 0.9 });
   const wall = new THREE.Mesh(new THREE.BoxGeometry(14, 9, 1.2), steel); wall.position.set(0, 4.5, -4); scene.add(wall);
-  const hole = new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.3, 1.3, 48), new THREE.MeshBasicMaterial({ color: hdr('#9d59ee', 1.6) }));
+  const hole = new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.3, 1.3, 48), new THREE.MeshBasicMaterial({ color: hdr('#f5d27a', 1.2) }));
   hole.rotation.x = Math.PI / 2; hole.position.set(0, 4.3, -3.55); scene.add(hole);
   const rim = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.28, 16, 64), M.metal({ kind: 'chrome', color: GOLD, roughness: 0.22, envMapIntensity: 1.4 })); rim.position.set(0, 4.3, -3.3); scene.add(rim);
   const door = new THREE.Group();
-  const slab = new THREE.Mesh(new THREE.CylinderGeometry(3.15, 3.15, 0.55, 56), M.metal({ kind: 'chrome', color: '#9d59ee', roughness: 0.25, clearcoat: 0.8, envMapIntensity: 1.5 })); slab.rotation.x = Math.PI / 2; door.add(slab);
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.9, 32), M.metal({ kind: 'chrome', color: '#dacbf0', roughness: 0.12 })); hub.rotation.x = Math.PI / 2; hub.position.z = 0.4; door.add(hub);
+  const slab = new THREE.Mesh(new THREE.CylinderGeometry(3.15, 3.15, 0.55, 56), M.metal({ kind: 'chrome', color: '#8e949e', roughness: 0.25, clearcoat: 0.8, envMapIntensity: 1.5 })); slab.rotation.x = Math.PI / 2; door.add(slab);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.9, 32), M.metal({ kind: 'chrome', color: '#e6e9ee', roughness: 0.12 })); hub.rotation.x = Math.PI / 2; hub.position.z = 0.4; door.add(hub);
   const spokes = new THREE.Group();
-  for (let i = 0; i < 6; i++) { const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 2.6, 10), M.metal({ kind: 'chrome', color: '#dacbf0', roughness: 0.15 })); sp.position.z = 0.4; sp.rotation.z = (i / 6) * Math.PI; spokes.add(sp); }
+  for (let i = 0; i < 6; i++) { const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 2.6, 10), M.metal({ kind: 'chrome', color: '#e6e9ee', roughness: 0.15 })); sp.position.z = 0.4; sp.rotation.z = (i / 6) * Math.PI; spokes.add(sp); }
   door.add(spokes);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.09, 12, 64), M.metal({ kind: 'chrome', color: '#f1c14b', roughness: 0.3 })); ring.position.z = 0.32; door.add(ring);
   for (const [r, k] of [[1.9, 0.07], [1.25, 0.06]]) { const g = new THREE.Mesh(new THREE.TorusGeometry(r, k, 10, 56), M.metal({ kind: 'chrome', color: '#f1c14b', roughness: 0.35 })); g.position.z = 0.3; door.add(g); }
@@ -95,9 +95,9 @@ export function createVault(canvas, { O = null } = {}) {
     unit = o && o.unit > 0 ? o.unit : unitFor(net);
     count = coinsFor(net, unit, tier.max); layout(count);
     const win = net > 0, loss = net < 0;
-    glow.intensity = win ? 22 + Math.min(30, count / 25) : 6; glow.color.set(win ? '#9d59ee' : '#475569');
+    glow.intensity = win ? 22 + Math.min(30, count / 25) : 6; glow.color.set(win ? '#f1c14b' : '#475569');
     lamp.intensity = loss ? 26 : 0;
-    hole.material.color.copy(hdr(loss ? '#475569' : '#9d59ee', loss ? 0.8 : 1.6 + Math.min(1.2, count / 500)));
+    hole.material.color.copy(hdr(loss ? '#475569' : '#f5d27a', loss ? 0.8 : 1.2 + Math.min(1.2, count / 500)));
     door.rotation.y = loss ? -0.2 : -1.05;
     setRays(); dirty = true;
   }

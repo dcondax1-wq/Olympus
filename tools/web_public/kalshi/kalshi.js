@@ -151,7 +151,7 @@
   const assetIcon = (a) => {
     a = String(a == null ? '' : a).trim().toUpperCase().slice(0, 6);
     if (!a) return '';
-    const ic = ICONS[a] || ['#5a4d3a', `<text x="12" y="15.6" text-anchor="middle" font-size="10" font-weight="700" font-family="Georgia,serif" fill="#fff">${esc(a.charAt(0))}</text>`];
+    const ic = ICONS[a] || ['#5a4d3a', `<text x="12" y="15.6" text-anchor="middle" font-size="10" font-weight="700" font-family="Inter,system-ui,sans-serif" fill="#fff">${esc(a.charAt(0))}</text>`];
     return `<svg class="ai" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11.2" fill="${ic[0]}"/><circle cx="12" cy="12" r="11.2" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/>${ic[1]}</svg>`;
   };
   const assetTag = (a) => (a ? `<span class="asset">${assetIcon(a)}${esc(a)}</span>` : '');
@@ -1640,7 +1640,7 @@
   // ---- K8 FX (Olympus 2 FX): the orb hero, the $ roll-up, a win spark / a calm loss toast. Loaded after load + idle; reduced motion = still.
   const FXK = { on: false, nq: null, raf: 0, t0: 0, seen: null, vis: true, pn: null };
   const fxStill = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
-  const FXC = { w: '#77db89', l: '#ef4444', o: '#dacbf0', p: '#9d59ee', sk: '#6b6478' };   // OLYMPUS NIGHT
+  const FXC = { w: '#8cd9ae', l: '#f0968f', o: '#e6e9ee', p: '#8e949e', sk: '#4f545c' };   // Renaissance obsidian (2026-12-15)
   function k8FxDraw(t) {
     const cv = $('#k8fx-c'), host = $('#k8fx');
     if (!cv || !host) return;
@@ -1652,12 +1652,12 @@
     g.clearRect(0, 0, W, H);
     const cx = W / 2, cy = H / 2 + 4, rx = Math.min(W * 0.36, 150), ry = H * 0.26, legs = (K8T.legs && K8T.legs.length ? K8T.legs : [{ s: 'p' }, { s: 'p' }, { s: 'p' }]);
     // the orbit ring (a tilted ellipse) + a faint grid floor
-    g.strokeStyle = 'rgba(157,89,238,.30)'; g.lineWidth = 1; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); g.stroke();
-    g.strokeStyle = 'rgba(218,203,240,.12)'; g.beginPath(); g.ellipse(cx, cy, rx * 0.62, ry * 0.62, 0, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = 'rgba(199,205,214,.30)'; g.lineWidth = 1; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = 'rgba(230,233,238,.12)'; g.beginPath(); g.ellipse(cx, cy, rx * 0.62, ry * 0.62, 0, 0, Math.PI * 2); g.stroke();
     // sparks drifting up (seeded, so a still frame is the same each time)
     for (let i = 0; i < 26; i++) {
       const a = (i * 137.5) % 360, x = cx + Math.cos(a) * rx * (0.3 + (i % 7) / 9), life = ((t / 4200) + i / 26) % 1, y = cy + ry - life * H * 0.9;
-      g.fillStyle = `rgba(${i % 5 === 0 ? '241,193,75' : i % 3 ? '157,89,238' : '218,203,240'},${(0.5 * (1 - life)).toFixed(3)})`; g.beginPath(); g.arc(x, y, 1.2 + (i % 3) * 0.4, 0, Math.PI * 2); g.fill();
+      g.fillStyle = `rgba(${i % 5 === 0 ? '241,193,75' : i % 3 ? '199,205,214' : '230,233,238'},${(0.5 * (1 - life)).toFixed(3)})`; g.beginPath(); g.arc(x, y, 1.2 + (i % 3) * 0.4, 0, Math.PI * 2); g.fill();
     }
     // the 3 orbs on the orbit, depth-sorted, bigger + brighter in front
     const orbs = legs.map((L, i) => { const a = t / 5200 + i * (Math.PI * 2 / legs.length); return { L, x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry, z: Math.sin(a) }; }).sort((u, v) => u.z - v.z);
@@ -1688,7 +1688,7 @@
   }
   async function k8FxKit() {
     try { FXK.nq = await window.OLYMPUS_NQFX.ready() ? window.OLYMPUS_NQFX : null; } catch (_) { FXK.nq = null; }
-    if (FXK.nq) { try { FXK.nq.theme({ base: '#000000', cyan: '#9d59ee', cyanHi: '#dacbf0', blue: '#4d2e76', violet: '#9d59ee', win: '#77db89', loss: '#ef4444' }); } catch (_) { /* default look */ } }
+    if (FXK.nq) { try { FXK.nq.theme({ base: '#090a0c', cyan: '#c7cdd6', cyanHi: '#e6e9ee', blue: '#3a3f48', violet: '#8e949e', win: '#8cd9ae', loss: '#f0968f' }); } catch (_) { /* default look */ } }
     k8FxNews();
   }
   function k8FxNews() {                            // a still frame for reduced motion; the $ roll-up; a spark for a new win, a calm toast for a new loss

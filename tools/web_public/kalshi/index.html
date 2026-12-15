@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en" data-theme="kalshi">
+<html lang="en" data-theme="kalshi" data-rs="neutral">
 <head>
 <meta charset="utf-8">
 <style>@view-transition{navigation:auto;types:oly-warp}</style><link rel="stylesheet" href="../olympus/warp.css?v=w3" media="print" onload="this.media='all'"><!-- the world-to-world jump (olympus/warp.js): this page opts in before any style is computed; the arrival sheet never holds the first frame -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kalshi</title>
 <meta name="description" content="The Kalshi bot (paused: ready to go live when you type the phrase): balance, $ won or lost, alerts, open bets, and the paper tests.">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#090a0c">
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,8 +17,8 @@
 <link rel="icon" href="../jarvis/icon-192.png?v=j8">
 <!-- Kalshi page (owner 2026-11-01): the Kalshi bot runs on its own server; its numbers arrive as kalshi.json
      (engine/kalshi_publish.py, docs/KALSHI_PUBLISH.md) and this page shows them, inside Jarvis or on its own. Read-only.
-     AGORA look (owner 2026-11-09, docs/DESIGN_AGORA.md): marble, bronze, gold; olive gains, terracotta losses; serif headings; no neon, no
-     HUD, no ticker, no 3D orb. Four groups (Today -> Edge -> Performance -> Alerts) with a section bar; the balance first. Look: kalshi.css
+     Look (owner 2026-12-15): Renaissance obsidian like the More page that opens it (black, charcoal, silver, sans; no purple, no Greek):
+     kalshi.css's last block + ../renaissance/skin/neutral.css (data-rs="neutral") for the shared chrome. Four groups (Today -> Edge -> Performance -> Alerts) with a section bar; the balance first. Look: kalshi.css
      (the AGORA layer is at its end); logic: kalshi.js; kfx.js = counters, sparklines, OLYMPUS themes via applyTheme; offline: sw.js.
      Bump ?v= on both when either changes, and in sw.js its SHELL and CACHE ('kalshi-' + the version). -->
 <script>(function () { var d = document.documentElement; d.setAttribute('data-theme', 'kalshi');
@@ -43,17 +43,17 @@
   window.__olyPaint = on;
   var mt = document.querySelector('meta[name="theme-color"]'); if (mt && c.meta) { mt.setAttribute('data-oly-own', mt.getAttribute('content') || ''); mt.setAttribute('content', c.meta); }
 } catch (e) { return; } })('kalshi', 'page');</script>
-<script>/* OLYMPUS NIGHT from the first frame while nothing is chosen (kit, day-arenas 2026-11-20) */(function(){try{var ls=window.localStorage,v=ls.getItem('olympus.theme'),d=document.documentElement,k,on=window.__olyPaint||[];if((v&&v!=='agora')||ls.getItem('olympus.theme.night')==='1'||ls.getItem('olympus.themeMix')||(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches))return;var c=JSON.parse(ls.getItem('olympus.theme.look.page.night')||'null');if(!c||!c.vars)return;for(k in c.vars){d.style.setProperty(k,c.vars[k]);on.push(k);}d.setAttribute('data-oly-theme','night');d.setAttribute('data-oly-scheme','dark');if(c.style)d.setAttribute('data-oly-style',c.style);window.__olyPaint=on;}catch(e){}})();</script>
 <script>(function () {
   function go() { var T = window.OLYMPUS_THEMES; if (T) T.apply('page', { meta: true }); }
   var s = document.createElement('script'); s.src = '../olympus/themes.js?v=o11'; s.async = true; s.onload = go; document.head.appendChild(s);
 })();</script>
+<link rel="stylesheet" href="../renaissance/skin/neutral.css?v=1"><!-- the Renaissance skin (obsidian) over the shared chrome: no OLYMPUS NIGHT violet -->
 </head>
 <body>
 <main>
   <a class="olyback" href="../jarvis/" aria-label="Back to Olympus">&#8592; Olympus</a>
   <header class="top">
-    <div class="mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M7 9h26M10 13h20M13 13v18M18 13v18M22 13v18M27 13v18M10 31h20M7 35h26" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M7 29 15 19l6 6 12-14M26 11h7v7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <div class="top-t">
       <h1>Kalshi</h1>
       <p class="sub" id="k8sub" aria-live="polite">K8 gold &amp; silver bot · <b id="k8sub-m">PAPER</b> · $55, $2.50 a bet</p>
@@ -121,8 +121,8 @@
     <h2>Other Kalshi apps</h2>
     <ul class="kh-a">
       <li><a href="../kalshicity/">Kalshi City</a> <span>The bot's past bets as a city: which edges made or lost $.</span></li>
-      <li><a href="../dionysus/">Dionysus</a> <span>The Kalshi desk: balance, results, guard, what-if of past bets.</span></li>
-      <li><a href="../sibyl/">Sibyl</a> <span>Today's odds ranked by edge after fees, paper stakes only.</span></li>
+      <li><a href="../dionysus/">Kalshi desk</a> <span>Balance, results, guard, what-if of past bets.</span></li>
+      <li><a href="../sibyl/">Prediction-market picks</a> <span>Today's odds ranked by edge after fees, paper stakes only.</span></li>
     </ul>
     <h2>What would turn it back on</h2>
     <ul class="kh-b">

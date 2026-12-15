@@ -57,7 +57,7 @@ def test_static():
           and i >= 0 and 'data-app="agency"' in lines[i] and lines[i + 1].strip() == AK.INCLUDE and html.count("intro-app.js") == 1
           and all(x in html for x in ("../olympus/a11y.js", "../olympus/agora-ui.js", "../olympus/gate-nav.js", "../olympus/sfx.js?v=s4")))
     check("a. AGORA: <html data-theme=agora>, viewport-fit=cover, theme-color, the manifest, the icon, ONE h1 'Call copilot', a polite status line, the page is an ES module",
-          '<html lang="en" data-theme="agora">' in html and all(x in html for x in ("viewport-fit=cover", 'name="theme-color"', 'rel="manifest" href="call.webmanifest"', 'rel="icon" href="call-icon.svg"', "apple-touch-icon"))
+          re.search(r'<html lang="en" data-theme="agora"( data-rs="modern")?( data-btn3d="off")?>', html) and all(x in html for x in ("viewport-fit=cover", 'name="theme-color"', 'rel="manifest" href="call.webmanifest"', 'rel="icon" href="call-icon.svg"', "apple-touch-icon"))
           and html.count("<h1") == 1 and ">Call copilot</h1>" in html and 'role="status"' in html and 'aria-live="polite"' in html and '<script type="module" src="call.js' in html)
     check("a. the call screen is a real dialog: role=dialog aria-modal, a Close button, four tabs (Script / Objections / Voicemail / Follow up), the outcome grid",
           'role="dialog" aria-modal="true"' in html and 'id="cClose"' in html and html.count('role="tab"') == 4 and 'id="outs"' in html)
@@ -563,7 +563,7 @@ def test_page():
                   d["demo"] and "OK to call right now" in d["line"] and d["goals"] == 4 and d["bars"] == 5 and len(d["leads"]) >= 3 and d["rules"] == 5 and d["plan"] >= 1 and d["follow"] >= 1 and d["h1"] == "Call copilot", d)
             check("d. Taco Town (Tampa, 2:30 pm their time) is 'Good now'; Sunset Diner (called 45 min ago) is not in 'Call now'",
                   any(x == "Taco Town|Good now" for x in d["leads"]) and not any(x.startswith("Sunset Diner") for x in d["leads"]), d["leads"])
-            check("d. AGORA look: serif title, warm dark body", any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")) and d["bg"] == "rgb(20, 17, 14)", (d["font"], d["bg"]))
+            check("d. the website-business look (owner 2026-12-15, renaissance/agency.html's modern.css): a sans title (no serif), the light #f6f7fb page", not any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")) and d["bg"] == "rgb(246, 247, 251)", (d["font"], d["bg"]))
             AK.shot(p, "calls-demo")
             p.locator("#filters [data-f=locked]").click()
             p.wait_for_timeout(150)

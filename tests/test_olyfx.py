@@ -76,8 +76,9 @@ def static():
             if "height:" not in m.group(0):
                 miss.append(p + " slot without height")
     pfx = open(os.path.join(WEB, "trading", "panelfx.js"), encoding="utf-8").read()
-    check("a. every page loads the kit after its load event (one line), every held slot has its height; business/ through panelfx.js",
-          not miss and "olympus/motion3d.js?v=" in pfx, miss)
+    biz = open(os.path.join(WEB, "business", "index.html"), encoding="utf-8").read()
+    check("a. every page loads the kit after its load event (one line), every held slot has its height; trading/ through panelfx.js, business/ its own line (2026-12-15)",
+          not miss and "olympus/motion3d.js?v=" in pfx and "s.src='../olympus/motion3d.js?v=" in biz and "panelfx.js" not in biz, miss)
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):

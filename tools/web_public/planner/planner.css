@@ -1,4 +1,5 @@
-/* PLANNER v2 (AGORA app base, docs/DESIGN_AGORA.md, olympus/agora.css): marble cards, serif headings, gold rule. Only layout lives here; every colour is an --ag-* token.
+/* PLANNER v2 on the AGORA app base (olympus/agora.css), dressed as the Weekly Command planner (renaissance/planner.html, "Executive Monochrome")
+   by renaissance/skin/wc.css (built from tools/skin/ren-skin.css; data-rs="wc", day-skin-money 2026-12-15). Only layout lives here; every colour is an --ag-* token.
    Safe areas on every edge; the page ends 176 px above the bottom (Jarvis's orb owns the bottom-right corner); every tap target is at least 44 px; no sideways scroll at 375 px. */
 :root { --acc: var(--oly-accent, var(--oly-th-a8, #c8a24a)); --st: var(--oly-st, env(safe-area-inset-top, 0px)); --sr: var(--oly-sr, env(safe-area-inset-right, 0px)); --sb: var(--oly-sb, env(safe-area-inset-bottom, 0px)); --sl: var(--oly-sl, env(safe-area-inset-left, 0px)); }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -53,7 +54,7 @@ html[data-oly-lite="1"] .ag-card { box-shadow: none; }
 .btn.sq { width: 44px; padding: 0; font-size: 26px; line-height: 1; }
 .btn.warnbtn { border-color: var(--oly-th-r3, #6e3424); color: var(--ag-terra); }
 .btn.small { min-height: 44px; padding: 0 12px; font-size: 14px; }
-.ag-title2 { font-family: var(--ag-serif); font-size: 20px; font-weight: 600; line-height: 1.15; }
+.ag-title2 { font-family: var(--ag-sans); font-size: 20px; font-weight: 600; line-height: 1.15; }
 .daynav { grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; }
 .daynav #dayToday { grid-column: 1 / -1; }
 .daymid { text-align: center; display: grid; gap: 2px; min-width: 0; }
@@ -160,11 +161,9 @@ input::placeholder, textarea::placeholder { color: var(--ag-muted); }
 @media (prefers-reduced-motion: reduce) { .sheet-card { animation: none; } }
 html[data-oly-lite="1"] .sheet-card { animation: none; }
 
-/* ---- AGORA v2 (2026-11-11): the temple sits beside the title (not in the chip row), the views stay reachable while scrolling
-   (a sticky scope bar under the compact bar), rows read as one list: a plain checkbox, the task, a quiet "Tomorrow" ---- */
+/* ---- v2 (2026-11-11): the views stay reachable while scrolling (a sticky scope bar under the compact bar), rows read as one list:
+   a plain checkbox, the task, a quiet "Tomorrow" ---- */
 #app > header.top { position: relative; }
-#app > header.top .tags canvas#scene { position: absolute; right: -4px; bottom: -8px; width: 76px; height: 76px; pointer-events: none; }
-#app > header.top .brand { padding-right: 84px; }
 
 #app > #tabs.ag-tabs { position: sticky; top: calc(var(--st) + 48px); z-index: 30; margin: 0; padding: 8px 0; gap: 6px;
   background: rgba(var(--oly-th-n3-rgb, 20, 17, 14), .97); box-shadow: -16px 0 0 rgba(var(--oly-th-n3-rgb, 20, 17, 14), .97), 16px 0 0 rgba(var(--oly-th-n3-rgb, 20, 17, 14), .97); }   /* no bleed: nothing wider than the phone */
@@ -192,32 +191,4 @@ html:root main#app :is(.botbox dl.kv > dd, ul.rows .rowbtn .txt) { font-size: va
 html:root main#app :is(.win small, .rowbtn small, .dayhead) { font-size: var(--ag-fs-body, .9375rem); }
 html:root main#app section.pulse .pu-title { white-space: normal; overflow: visible; text-overflow: clip; }   /* the headline is never cut */
 html:root main#app section.pulse { min-height: 15.75rem; }   /* the pulse card fills in after its feed: hold its place so Quick add does not jump (PERF: CLS 0.29) */
-html:root main#app > header.top .brand { padding-right: 84px; }   /* the sundial (canvas#scene, 76 px, bottom-right of the header) never covers the subtitle */
 
-/* ---- OLYMPUS NIGHT (owner 2026-11-20: the Jarvis switcher's colours everywhere): black, violet glass cards (#16131e -> #020204, violet
-   outlines), violet / lavender glows, bright gold only as a small accent (active tab, the main button), mint for profit, red for loss.
-   !important beats the theme engine's inline tokens (as nq/nqtheme.css). Text #ebe9f1 / #898497 are >= 4.5:1 on every card. */
-:root {
-  --ag-gold: #f1c14b !important; --ag-gold-hi: #f6d47a !important; --ag-gold-rgb: 241, 193, 75 !important; --ag-line-gold: rgba(157, 89, 238, .45) !important;
-  --ag-on-gold: #120c02 !important; --oly-th-a8: #f1c14b !important; --oly-th-a8-rgb: 241, 193, 75 !important; --oly-th-a9: #f6d47a !important;
-  --oly-th-a5: #9d59ee !important; --oly-th-a10: #f6d47a !important; --oly-th-a11: #dacbf0 !important; --ag-bronze: #9d59ee !important;
-  --ag-sun: #dacbf0 !important; --ag-sun-rgb: 218, 203, 240 !important; --acc: #f1c14b !important; --oly-accent: #f1c14b !important; --oly-accent-rgb: 241, 193, 75 !important;
-  --ag-olive: #77db89 !important; --ag-olive-text: #77db89 !important; --ag-olive-rgb: 119, 219, 137 !important;
-  --ag-terra: #ef4444 !important; --ag-terra-text: #f87171 !important; --ag-terra-rgb: 239, 68, 68 !important;
-  --ag-aegean: #9d59ee !important; --ag-aegean-text: #dacbf0 !important;
-}
-html:not([data-oly-scheme="light"]) {
-  --ag-night: #000000 !important; --ag-panel: #16131e !important; --ag-raise: #1c1826 !important; --ag-line: #3e255e !important;
-  --ag-s0: #000000 !important; --ag-s1: #0c0a12 !important; --ag-s2: #110e18 !important; --ag-s3: #16131e !important; --ag-s4: #1c1826 !important;
-  --ag-text: #ebe9f1 !important; --ag-soft: #c9c4d6 !important; --ag-muted: #898497 !important;
-  --oly-th-n3: #000000 !important; --oly-th-n4: #16131e !important; --oly-th-n5: #1c1826 !important; --oly-th-n6: #221d2e !important; --oly-th-n8: #3e255e !important;
-  --oly-th-n37: #ebe9f1 !important; --oly-th-n30: #c9c4d6 !important; --oly-th-n24: #898497 !important;
-  --oly-th-card-bg: linear-gradient(180deg, #16131e, #020204) !important; --oly-th-card-border: 1px solid #3e255e !important;
-}
-html:not([data-oly-scheme="light"]) body { background: radial-gradient(120% 70% at 50% -10%, #1a1030 0%, #000000 60%) fixed !important; background-color: #000 !important; }
-html:not([data-oly-scheme="light"]) :is(.ag-card, .ag-stat) { background: linear-gradient(180deg, #16131e, #020204) !important; border-color: #3e255e !important; }
-html[data-oly-scheme="light"] {
-  --ag-gold: #6b3fb8 !important; --ag-gold-hi: #7d4fd0 !important; --ag-gold-rgb: 107, 63, 184 !important; --ag-on-gold: #ffffff !important;
-  --oly-th-a8: #6b3fb8 !important; --oly-th-a9: #7d4fd0 !important; --ag-sun: #5b2d9e !important; --acc: #6b3fb8 !important; --oly-accent: #6b3fb8 !important;
-  --ag-olive-text: #15803d !important; --ag-terra-text: #b91c1c !important;
-}

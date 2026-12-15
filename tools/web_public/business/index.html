@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="agora" data-oly-shell="app" data-oly-light>
+<html lang="en" data-theme="agora" data-oly-shell="app" data-oly-light data-rs="money">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -30,7 +30,7 @@
 <link rel="stylesheet" href="business.css?v=6">
 <link rel="stylesheet" href="dashkit.css?v=2fg"><!-- night-revamp-dash: the Money charts + live cards (dashkit.js) -->
 <link rel="stylesheet" href="../olympus/shell.css?v=s6"><!-- day-arenas: the one design layer, loaded last -->
-<link rel="stylesheet" href="../nq/nqtheme.css?v=9"><!-- owner 11-20: navy terminal look (last) -->
+<link rel="stylesheet" href="../renaissance/skin/money.css?v=1">
 </head>
 <body>
 <main id="app">
@@ -65,7 +65,7 @@
     <div class="row"><h2 id="doorH">Your money at a glance</h2><span class="pill warn">ESTIMATE</span></div>
     <dl class="kv" id="door"></dl>
     <p class="note" id="doorNote">Trading = your prop accounts. Business = your side work. Costs = what you paid. All future $ are estimates.</p>
-    <nav class="links" aria-label="The other money pages"><a href="../ledger/">Ledger: real money</a><a href="../hera/">Hera: 12-month plan</a><a href="../plutus/">Plutus: payouts</a><a href="../oikos/">Oikos: household</a><a href="../pnyx/">Pnyx: risk</a><a href="../agency/">Agency: calls</a></nav>
+    <nav class="links" aria-label="The other money pages"><a href="../ledger/">Ledger: real money</a><a href="../hera/">12-month money plan</a><a href="../plutus/">Accounts and payouts</a><a href="../oikos/">Household money</a><a href="../pnyx/">Rules and risk calculator</a><a href="../agency/">Agency: calls</a></nav>
   </section>
 
   <section class="ag-card card moves" aria-labelledby="movesH">
@@ -146,6 +146,6 @@
 <script src="dashkit.js?v=2"></script>
 <script type="module" src="../olympus/pulse.js?v=p16"></script>
 <script src="../olympus/nqfx.js?v=n7" defer></script>
-<script src="../trading/panelfx.js?v=4" data-look="night" defer></script><!-- owner 2026-11-20: 3D + effects, after the content -->
+<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=2';s.dataset.page='business';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script><!-- the motion kit (rolling numbers), loaded on its own since 2026-12-15 -->
 </body>
 </html>

@@ -1,7 +1,7 @@
 /* KALSHI K8 ORB 3D (night-dash3dA 2026-12-07, owner: "tons of stuff 3D, every dashboard, things spinning"). The K8 hero (#k8fx) as a real
  * 3D centrepiece: a spinning glass market orb, today's K8 legs as 3D probability bars in a ring around it (bar height = the price paid in
  * cents = the market's own odds; no bet yet = a low dim stub, never a made-up price), the colour = the leg's state (mint won, red lost,
- * lavender in, violet planned, grey skipped), the open bets as small moons (mint YES / rose NO), and sparks rising from a won leg.
+ * white in, silver planned, dark grey skipped; obsidian since 2026-12-15, no violet), the open bets as small moons (mint YES / rose NO), and sparks rising from a won leg.
  * Tap a bar: its row in "K8 today" lights up and the bar's label shows its $. Drag / tilt: the ring leans.
  * Data (never invented, never a 2nd read): kalshi.js's K8 legs (window.KALSHI_K8, event 'kalshi:k8') and its open bets (window.__kalshiData,
  * event 'kalshi:data'). olympus/stage3d.js rules: lazy, LITE / 3D Off / no WebGL = kalshi.js's own 2D orb canvas stays, reduced motion =
@@ -10,7 +10,7 @@
   'use strict';
   var D = document, W = window, K = W.OLY_STAGE3D, box = D.getElementById('k8fx');
   if (!K || !box || W.KALSHI_ORB3D) return;
-  var COL = { w: 0x77db89, l: 0xff5d6c, o: 0xdacbf0, p: 0x9d59ee, sk: 0x6b6478 };
+  var COL = { w: 0x8cd9ae, l: 0xf0968f, o: 0xe6e9ee, p: 0x8e949e, sk: 0x4f545c };
   var WORD = { w: 'won', l: 'lost', o: 'in', p: 'planned', sk: 'skipped' };
   function num(v) { return typeof v === 'number' && isFinite(v) ? v : null; }
   function legs() { var k = W.KALSHI_K8; return k && Array.isArray(k.legs) ? k.legs.slice(0, 8) : []; }
@@ -21,20 +21,20 @@
     fallback: function () { /* kalshi.js's 2D orb canvas keeps drawing: nothing to add */ },
     build: function (T, k) {
       var scene = new T.Scene(), cam = new T.PerspectiveCamera(38, 1, 0.1, 50);
-      scene.add(new T.AmbientLight(0x5a4a7a, 0.9));
+      scene.add(new T.AmbientLight(0x5a606a, 0.9));
       var kl = new T.DirectionalLight(0xffffff, 1.0); kl.position.set(2, 3, 4); scene.add(kl);
       var spr = K.glowSprite(T), lb = K.labels(T, box);
       // the orb (never rebuilt): a wire shell, an inner fresnel glow, a gold equator
       var orb = new T.Group(); orb.position.y = 0.55; scene.add(orb);
-      orb.add(new T.LineSegments(new T.WireframeGeometry(new T.IcosahedronGeometry(0.62, 1)), new T.LineBasicMaterial({ color: 0x9d59ee, transparent: true, opacity: 0.7 })));
+      orb.add(new T.LineSegments(new T.WireframeGeometry(new T.IcosahedronGeometry(0.62, 1)), new T.LineBasicMaterial({ color: 0xc7cdd6, transparent: true, opacity: 0.7 })));
       var core = new T.Mesh(new T.SphereGeometry(0.5, 40, 40), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { t: { value: 0 } },
         vertexShader: 'varying vec3 n;varying vec3 vp;void main(){n=normalize(normalMatrix*normal);vec4 m=modelViewMatrix*vec4(position,1.);vp=-m.xyz;gl_Position=projectionMatrix*m;}',
-        fragmentShader: 'varying vec3 n;varying vec3 vp;uniform float t;void main(){float f=pow(1.-abs(dot(n,normalize(vp))),2.2);vec3 c=mix(vec3(.62,.35,.93),vec3(.95,.76,.3),.5+.5*sin(t*.7));gl_FragColor=vec4(c*(f*1.3+.08),1.);}' }));
+        fragmentShader: 'varying vec3 n;varying vec3 vp;uniform float t;void main(){float f=pow(1.-abs(dot(n,normalize(vp))),2.2);vec3 c=mix(vec3(.78,.80,.84),vec3(.95,.76,.3),.5+.5*sin(t*.7));gl_FragColor=vec4(c*(f*1.3+.08),1.);}' }));
       orb.add(core);
       var eq = new T.Mesh(new T.TorusGeometry(0.78, 0.012, 6, 96), new T.MeshBasicMaterial({ color: 0xf1c14b, transparent: true, opacity: 0.8, blending: T.AdditiveBlending })); eq.rotation.x = Math.PI / 2 - 0.25; orb.add(eq);
-      var halo = new T.Sprite(new T.SpriteMaterial({ map: spr, color: 0x9d59ee, transparent: true, opacity: 0.5, blending: T.AdditiveBlending, depthWrite: false })); halo.scale.setScalar(2.4); orb.add(halo);
-      var disc = new T.Mesh(new T.RingGeometry(1.15, 2.05, 96), new T.MeshBasicMaterial({ color: 0x2a1648, transparent: true, opacity: 0.55, side: T.DoubleSide })); disc.rotation.x = -Math.PI / 2; scene.add(disc);
-      var ringL = new T.Mesh(new T.RingGeometry(1.6, 1.614, 128), new T.MeshBasicMaterial({ color: 0x9d59ee, transparent: true, opacity: 0.6, side: T.DoubleSide })); ringL.rotation.x = -Math.PI / 2; ringL.position.y = 0.003; scene.add(ringL);
+      var halo = new T.Sprite(new T.SpriteMaterial({ map: spr, color: 0xc7cdd6, transparent: true, opacity: 0.35, blending: T.AdditiveBlending, depthWrite: false })); halo.scale.setScalar(2.4); orb.add(halo);
+      var disc = new T.Mesh(new T.RingGeometry(1.15, 2.05, 96), new T.MeshBasicMaterial({ color: 0x1c1f24, transparent: true, opacity: 0.55, side: T.DoubleSide })); disc.rotation.x = -Math.PI / 2; scene.add(disc);
+      var ringL = new T.Mesh(new T.RingGeometry(1.6, 1.614, 128), new T.MeshBasicMaterial({ color: 0xc7cdd6, transparent: true, opacity: 0.6, side: T.DoubleSide })); ringL.rotation.x = -Math.PI / 2; ringL.position.y = 0.003; scene.add(ringL);
       var deck = new T.Group(); scene.add(deck);
       var bars = [], moons = [], sparks = null, hl = -1, msg = null;
       var ray = new T.Raycaster(), pv = new T.Vector2();
@@ -47,7 +47,7 @@
         L.forEach(function (lg, i) {
           var a = n === 1 ? 0 : i / n * Math.PI * 2, x = Math.sin(a) * 1.6, z = Math.cos(a) * 1.6, p = num(lg.p);
           var h = p !== null ? 0.1 + 1.3 * Math.max(0, Math.min(100, p)) / 100 : 0.08, c = COL[lg.s] || COL.p, g = new T.Group(); g.position.set(x, 0, z);
-          var bar = new T.Mesh(new T.BoxGeometry(0.22, 1, 0.22), new T.MeshStandardMaterial({ color: 0x150c24, emissive: c, emissiveIntensity: p !== null ? 0.8 : 0.3, metalness: 0.4, roughness: 0.35, transparent: true, opacity: p !== null ? 0.95 : 0.5 }));
+          var bar = new T.Mesh(new T.BoxGeometry(0.22, 1, 0.22), new T.MeshStandardMaterial({ color: 0x14161a, emissive: c, emissiveIntensity: p !== null ? 0.8 : 0.3, metalness: 0.4, roughness: 0.35, transparent: true, opacity: p !== null ? 0.95 : 0.5 }));
           bar.scale.y = 0.001; g.add(bar);
           var edge = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(0.24, 1, 0.24)), new T.LineBasicMaterial({ color: c, transparent: true, opacity: 0.9 })); edge.scale.y = 0.001; g.add(edge);
           var cap = new T.Sprite(new T.SpriteMaterial({ map: spr, color: c, transparent: true, blending: T.AdditiveBlending, depthWrite: false })); cap.scale.setScalar(0.55); g.add(cap);
@@ -60,7 +60,7 @@
         });
         if (!n) { msg = lb.add('k3d-lb k3d-msg'); msg.textContent = 'No K8 bets today'; }
         bets().forEach(function (b, i, all) {   // the open bets as moons: mint YES / UP, rose NO / DOWN
-          var m = new T.Mesh(new T.SphereGeometry(0.045, 12, 12), new T.MeshBasicMaterial({ color: /no|down/.test(String(b.side)) ? 0xff8aa0 : 0x77db89 }));
+          var m = new T.Mesh(new T.SphereGeometry(0.045, 12, 12), new T.MeshBasicMaterial({ color: /no|down/.test(String(b.side)) ? 0xf0968f : 0x8cd9ae }));
           orb.add(m); moons.push({ m: m, a: i / all.length * Math.PI * 2 });
         });
         if (won.length) {

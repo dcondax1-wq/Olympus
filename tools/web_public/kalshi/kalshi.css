@@ -1,5 +1,5 @@
 /* Kalshi page (tools/web_public/kalshi/, owner 2026-11-01): the dashboard of the Kalshi bot (its own server, real money).
-   AGORA look since 2026-11-09 (docs/DESIGN_AGORA.md): marble, bronze, gold; olive for gains, terracotta for losses; no neon.
+   Look since 2026-12-15: Renaissance obsidian (the block at the end): black, charcoal, silver, sans headings; no purple, no serif.
    Safari 16 safe: no CSS nesting, no container queries, no color-mix; every animation sits behind prefers-reduced-motion. */
 :root, :root[data-theme="kalshi"] {
   /* AGORA (docs/DESIGN_AGORA.md, owner 2026-11-09): marble, bronze and gold; olive for gains, terracotta for losses.
@@ -10,7 +10,7 @@
   --ok: var(--oly-th-g7, #9aa664); --bad: var(--oly-th-r9, #d97a58); --warn: var(--oly-th-warn, #e0b060); --ok-rgb: var(--oly-th-g6-rgb, 127,138,82); --bad-rgb: var(--oly-th-r8-rgb, 201,106,74); --warn-rgb: var(--oly-th-warn-rgb, 224,176,96);
   --glow: radial-gradient(120% 70% at 50% -10%, var(--oly-th-n5, #2a2118) 0%, var(--oly-th-n3, #14110e) 62%), var(--oly-th-n3, #14110e);
   --fh: "SF Pro Rounded", -apple-system, system-ui, sans-serif;   /* numbers and small labels; headings use --fs */
-  --fs: var(--oly-th-display, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif);
+  --fs: var(--oly-th-display, "Inter", -apple-system, system-ui, "SF Pro Text", sans-serif);
   --fb: -apple-system, "SF Pro Text", system-ui, "Helvetica Neue", Arial, sans-serif;
   --fn: "SF Pro Rounded", -apple-system, system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -1078,44 +1078,40 @@ main > a.olyback { display: flex; align-items: center; min-height: 44px; margin-
 .k8t-p { margin: 6px 0 2px; font-size: .9375rem; font-variant-numeric: tabular-nums; }
 .k8t-c { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-size: .9375rem; color: var(--txt); text-decoration: none; border-top: 1px solid var(--dim2); }
 .k8t-c b { color: var(--warn); }
-/* ===== Olympus 2 FX, OLYMPUS NIGHT (owner 2026-11-20 16:00 ET, the Jarvis app-switcher colours; replaces the cyan terminal look):
-   black base, cards #16131e -> #020204, violet outlines + glows, lavender highlights, bright gold ONLY as small live / active accents,
-   mint for a win, red for a loss. The engine's chosen look (inline vars) still wins. */
+/* ===== Renaissance look (owner 2026-12-15: no purple, no Greek; Kalshi opens from Renaissance's More page, so it wears that page's
+   obsidian: matte black, charcoal cards, silver hairlines, mint for a win, red for a loss, gold ONLY as the small LIVE accent).
+   Replaces the OLYMPUS NIGHT violet block (violet cards, outlines and glows, lavender). */
 :root[data-theme="kalshi"] {
-  --bg: #000000; --bg2: #16131e; --pr: 22, 19, 30; --txt: #ebe9f1; --mut: #898497; --dim: #0b0910; --dim2: #3e255e; --dim3: #4d2e76;
-  --c: #9d59ee; --c2: #7c3aed; --c3: #dacbf0; --cr: 157, 89, 238; --cr2: 77, 46, 118; --tint: #dacbf0;
-  --ok: #77db89; --bad: #ef4444; --warn: #ebbf4f; --ok-rgb: 119, 219, 137; --bad-rgb: 239, 68, 68; --warn-rgb: 235, 191, 79;
-  --gold: #f1c14b; --gold-rgb: 241, 193, 75; --lav: #dacbf0; --lav-rgb: 218, 203, 240; --vio: #9d59ee; --vio-rgb: 157, 89, 238;
+  --bg: #090a0c; --bg2: #16181c; --pr: 22, 24, 28; --txt: #f4f5f7; --mut: #969ca7; --dim: #14161a; --dim2: #2a2e35; --dim3: #3a3f48;
+  --c: #c7cdd6; --c2: #8e949e; --c3: #e6e9ee; --cr: 199, 205, 214; --cr2: 142, 148, 158; --tint: #e6e9ee;
+  --ok: #8cd9ae; --bad: #f0968f; --warn: #e8b04b; --ok-rgb: 140, 217, 174; --bad-rgb: 240, 150, 143; --warn-rgb: 232, 176, 75;
+  --gold: #f1c14b; --gold-rgb: 241, 193, 75; --lav: #e6e9ee; --lav-rgb: 230, 233, 238; --vio: #c7cdd6; --vio-rgb: 199, 205, 214;
 }
-:root[data-theme="kalshi"] body { background: radial-gradient(120% 55% at 50% -10%, rgba(var(--vio-rgb), .16), transparent 60%), #000000; }
-:root[data-theme="kalshi"] .top h1::after { background: linear-gradient(90deg, var(--gold), var(--vio), transparent); }
-/* glowing K8 cards: a violet edge and a soft violet glow on the night gradient */
-.k8top, .k8d, .k8s, .kgo { position: relative; border: 1px solid #462a6a; background: linear-gradient(180deg, #16131e, #020204);
-  box-shadow: 0 0 0 1px rgba(var(--vio-rgb), .12) inset, 0 10px 32px rgba(var(--vio-rgb), .16), 0 0 22px rgba(var(--lav-rgb), .05); }
-.k8top::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; border-radius: inherit; background: linear-gradient(90deg, transparent, var(--gold), var(--vio), transparent); opacity: .95; }
-.k8t-m { color: var(--lav); border-color: #4d2e76; box-shadow: 0 0 12px rgba(var(--vio-rgb), .3); }
-.k8t-m.live, #k8sub b.live { color: var(--gold); border-color: var(--gold); box-shadow: 0 0 14px rgba(var(--gold-rgb), .4); }
-.k8t-n, .k8d .k8d-big { color: #f4f1fa; text-shadow: 0 0 18px rgba(var(--vio-rgb), .45); }
+:root[data-theme="kalshi"] body { background: #090a0c; }
+:root[data-theme="kalshi"] .top h1::after { content: none; }
+/* the K8 cards: the obsidian card (a charcoal gradient, a faint silver hairline, no glow) */
+.k8top, .k8d, .k8s, .kgo { position: relative; border: 1px solid rgba(199, 205, 214, .10); background: linear-gradient(180deg, #16181c 0%, #121417 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035), 0 1px 2px rgba(0, 0, 0, .4); }
+.k8t-m { color: var(--lav); border-color: var(--dim3); box-shadow: none; }
+.k8t-m.live, #k8sub b.live { color: var(--gold); border-color: var(--gold); box-shadow: none; }
+.k8t-n, .k8d .k8d-big { color: #ffffff; text-shadow: none; }
 .k8t-l li.o em { color: var(--lav); } .k8t-c b, .kgo .kgo-n { color: var(--gold); } .kgo .kgo-n.ok { color: var(--ok); }
+#k8fx .k3d-lb.o { color: #e6e9ee; }
 /* the orb hero: its height is kept from the first paint */
 .k8fx { position: relative; height: 140px; margin: -2px 0 0; border-radius: var(--rs, 12px); overflow: hidden;
-  background: radial-gradient(70% 90% at 50% 60%, rgba(var(--vio-rgb), .18), transparent 70%), linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(77, 46, 118, .16)); }
+  background: radial-gradient(70% 90% at 50% 60%, rgba(var(--vio-rgb), .08), transparent 70%), #0c0d10; }
 .k8fx canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-@media (prefers-reduced-motion: no-preference) {
-  .k8top::before { background-size: 200% 100%; animation: k8sheen 6s linear infinite; }
-  @keyframes k8sheen { from { background-position: 0 0; } to { background-position: 200% 0; } }
-}
 /* CLS: the K8 today card and its bet list keep their filled height (a heading line + 3 rows) */
 .k8top { min-height: 17.4rem; } .k8t-l { min-height: 8.6rem; }
 .k8t-n { min-height: 2.7em; }
-/* NIGHT labels (lead QA 2026-11-21): the header state word, the checklist count and the paper box were gold-brown on every theme.
-   Now lavender / violet; bright gold stays only on LIVE (a small accent). Uses the page's own --lav / --vio, never a theme slot. */
-#k8sub b { color: var(--lav, #dacbf0); } #k8sub b.live { color: var(--gold, #f1c14b); } #k8sub b.bad { color: var(--bad); }
-.k8t-c b, .kgo .kgo-n { color: var(--lav, #dacbf0); } .kgo .kgo-n.ok { color: var(--ok); }
-.k8d .k8d-w.paper { border-color: rgba(var(--vio-rgb, 157, 89, 238), .55); }
+/* state labels (lead QA 2026-11-21; silver since 2026-12-15): the header state word, the checklist count and the paper box are silver;
+   bright gold stays only on LIVE (a small accent). Uses the page's own --lav / --vio, never a theme slot. */
+#k8sub b { color: var(--lav, #e6e9ee); } #k8sub b.live { color: var(--gold, #f1c14b); } #k8sub b.bad { color: var(--bad); }
+.k8t-c b, .kgo .kgo-n { color: var(--lav, #e6e9ee); } .kgo .kgo-n.ok { color: var(--ok); }
+.k8d .k8d-w.paper { border-color: rgba(var(--vio-rgb, 199, 205, 214), .4); }
 
 /* polish 2026-12-10: the as-of stamp is its own full-width line under the title (it was a 13px grey scrap at the right edge), the paper $ is bold */
-.k8t-age { flex: 1 0 100%; margin-left: 0; order: 3; font-size: .875rem; font-weight: 700; color: #77db89; }
+.k8t-age { flex: 1 0 100%; margin-left: 0; order: 3; font-size: .875rem; font-weight: 700; color: var(--ok); }
 .k8t-age::before { content: "\25CF  "; font-size: .7em; vertical-align: .1em; }
-.k8t-age.old { color: #f1c14b; }
+.k8t-age.old { color: var(--warn); }
 .k8t-p { font: 800 1.0625rem/1.35 var(--fh); }

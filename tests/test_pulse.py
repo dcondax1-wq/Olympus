@@ -29,6 +29,7 @@ WEB = AK.WEB
 KIT = os.path.join(WEB, "olympus", "pulse.js")
 PARTS = {"strip", "hero", "accounts", "bots", "stats", "money"}
 APPS = ["aegis", "demeter", "hera", "ledger", "business", "journal", "helios", "compass", "kronos", "pnyx", "chrysos", "mercury", "oikos", "planner"]
+DARK_AREA = ("ledger", "business")   # renaissance/skin/money.css (day-skin-money 2026-12-15); planner wears the light Weekly Command look
 
 
 def mounts(app):
@@ -183,7 +184,10 @@ def test_browser():
                     check(f"c. {tag}: every pulse / folded-in link is >= 44 px tall", all(h >= 44 for h in r["links"]), r["links"])
                     if theme:
                         lum = lambda c: sum(int(x) for x in re.findall(r"\d+", c)[:3]) / 3  # noqa: E731
-                        check(f"c. {tag}: light page, dark ink on the cards", lum(r["bg"]) > 180 and lum(r["ink"]) < 110, r["bg"], r["ink"])
+                        if app in DARK_AREA:   # owner 2026-12-15: these wear their Renaissance area look (renaissance/skin/money.css), the old picker no longer reaches them
+                            check(f"c. {tag}: keeps its Renaissance money look (dark page, light ink), not the old Ivory", lum(r["bg"]) < 60 and lum(r["ink"]) > 180, r["bg"], r["ink"])
+                        else:
+                            check(f"c. {tag}: light page, dark ink on the cards", lum(r["bg"]) > 180 and lum(r["ink"]) < 110, r["bg"], r["ink"])
                     ctx.close()
     finally:
         srv.shutdown()

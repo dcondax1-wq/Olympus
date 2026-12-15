@@ -6,8 +6,8 @@
 <title>3D website demos · Olympus Agency</title>
 <meta name="description" content="Five 3D website demos for local businesses (fictional): restaurant, roofer, car detailer, real estate, shed builder. Open one on your phone in front of the owner.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#101114">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#f6f7fb">
+<meta name="color-scheme" content="light">
 <!-- prices: the research team's offers.json (day-archive 3110fc34, 2026-11-20): starter site $1,500 + $79/mo, before / after add-on $900 + $29/mo,
      phone-scan 3D tour $500 a scan + $25/mo, configurator-lite $3,500 + $99/mo.
      AGENCY demos gallery (agency/demos/index.html, day-web-demos 2026-11-20): the owner opens this on his phone in front of a prospect.
@@ -15,9 +15,13 @@
      "Client mode" hides the prices and the pitch lines (remembered on this phone). No 3D on this page: the pictures are stills of each demo. -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d08c4a'/%3E%3C/svg%3E">
 <style>
-:root { --bg: #101114; --ink: #f3f1ec; --soft: #b4b0a8; --card: #1a1b20; --line: rgba(255, 250, 240, .1); --line-strong: rgba(255, 250, 240, .3);
-  --accent: #e39a52; --on-accent: #17120c; --accent-text: #efb47c; --display: "Iowan Old Style", Palatino, Georgia, serif; }
-body { padding-bottom: 24px; }
+/* day-skin-money: the owner's demos index wears the website-business look (renaissance/modern.css, Mercury): grey-blue page, white cards,
+   indigo accent, the Inter sans (the demo sites themselves keep their own looks) */
+:root { --bg: #f6f7fb; --ink: #171a2b; --soft: #626a80; --card: #ffffff; --line: #e5e7ef; --line-strong: #d5d8e4;
+  --accent: #6259d9; --on-accent: #ffffff; --accent-text: #4c43c4; --display: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color-scheme: light; }
+body { padding-bottom: 24px; font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+.top h1 { font-weight: 700; letter-spacing: -.02em; }
+.demo { box-shadow: 0 1px 2px rgba(23, 26, 43, .04), 0 8px 24px -12px rgba(23, 26, 43, .10); }
 .top { padding: calc(20px + env(safe-area-inset-top, 0px)) 0 8px; }
 .back { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-text); font-weight: 600; text-decoration: none; }
 .mode { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; margin-top: 14px; padding: 6px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; font-size: .9375rem; }
@@ -32,8 +36,8 @@ body { padding-bottom: 24px; }
 .demo h2 { font-size: 1.5rem; }
 .demo .what { color: var(--soft); font-size: .9375rem; }
 .sell { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
-.sell div { background: rgba(255, 255, 255, .04); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
-.sell b { display: block; font: 700 1.25rem/1.2 -apple-system, system-ui, sans-serif; }
+.sell div { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.sell b { display: block; font: 700 1.25rem/1.2 "Inter", system-ui, -apple-system, sans-serif; }
 .sell span { color: var(--soft); font-size: .8125rem; }
 .pitch { font-size: .9375rem; border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; }
 .pitch em { display: block; font-style: normal; font: 600 .8125rem/1.4 system-ui; color: var(--soft); }

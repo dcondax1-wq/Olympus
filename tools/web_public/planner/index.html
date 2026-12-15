@@ -1,21 +1,21 @@
 <!doctype html>
-<html lang="en" data-theme="agora" data-oly-shell="app" data-oly-light>
+<html lang="en" data-theme="agora" data-oly-shell="app" data-oly-light data-rs="wc" data-btn3d="off">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Planner</title>
 <meta name="description" content="OLYMPUS PLANNER: calendar, projects and tasks, the trading day (windows, market events, pre-session checklist, post-session review), habits, goals, a focus timer and notes, all kept on this phone with Export, Import and a calendar file.">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#fafafa">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Planner">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- PLANNER v2 (OLYMPUS, AGORA look, 2026-11-10). plannercore.js = the pure maths (node-tested): calendar repeats through the clock change, the quick-add phrase parser, migrations, .ics, search.
-     planner.js = the page (ES module); plannerscene.js = the small marble sundial in the header (plain canvas, still when LITE or reduced motion).
+     planner.js = the page (ES module); look: the Weekly Command planner's (skin/wc.css).
      The plan lives in this phone's localStorage ('planner.agora.v2', migrated from 'planner.agora.v1' and 'planner.v1' which are never touched) with Export / Import JSON and a calendar (.ics) file; it works offline.
      fixture.json is the DEMO plan shown while nothing is saved (never blank). Read only from other apps: ../pythia/events.json, ../home.json and Argo's goals. It sends nothing anywhere. Text only through textContent. -->
 <script>(function () { var d = document.documentElement; try { if (window.top !== window) d.classList.add('framed'); } catch (e) { d.classList.add('framed'); } })();</script>
@@ -27,15 +27,15 @@
 <script src="../olympus/intro-app.js?v=i15" defer></script>
 <script src="../olympus/a11y.js" defer></script>
 <script src="../olympus/agora-ui.js?v=20" defer></script>
-<script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#7fa7c2'); r.setProperty('--oly-accent-rgb', '127, 167, 194'); })();</script>
 <link rel="stylesheet" href="planner.css?v=b4q13">
 <link rel="stylesheet" href="../olympus/shell.css?v=s6"><!-- day-arenas: the one design layer, loaded last -->
+<link rel="stylesheet" href="../renaissance/skin/wc.css?v=1">
 </head>
 <body>
 <main id="app">
   <header class="top">
     <div class="brand"><img src="icon.svg" alt="" width="44" height="44"><div><h1 class="ag-title">Planner</h1><p class="sub" id="sub">Your day and week: what to do, and when</p></div></div>
-    <div class="tags"><span id="demo" class="tag demo" hidden>DEMO</span><span id="lite" class="tag" hidden>LITE</span><canvas id="scene" width="84" height="84" aria-hidden="true"></canvas></div>
+    <div class="tags"><span id="demo" class="tag demo" hidden>DEMO</span><span id="lite" class="tag" hidden>LITE</span></div>
   </header>
   <p id="status" class="note" role="status" aria-live="polite">Loading...</p>
   <ul id="remindBar" class="remind" aria-label="Reminders" hidden></ul>
@@ -139,7 +139,7 @@
       <h2 id="goalAddH">Add a goal</h2>
       <form class="addrow" id="goalForm" autocomplete="off"><input id="goalIn" type="text" maxlength="80" enterkeyhint="done" placeholder="For example: Pass the eval" aria-label="New goal"><button type="submit" class="btn primary">Add</button></form>
     </section>
-    <section class="ag-card card" aria-labelledby="argoH"><h2 id="argoH">Your Argo goals</h2><p class="note" id="argoNote"></p><ul class="rows" id="argoList"></ul></section>
+    <section class="ag-card card" aria-labelledby="argoH"><h2 id="argoH">Your money goals</h2><p class="note" id="argoNote"></p><ul class="rows" id="argoList"></ul></section>
   </section>
 
   <section id="p-notes" class="panel" role="tabpanel" aria-labelledby="tab-notes" hidden>
@@ -226,6 +226,5 @@
 </div>
 <script type="module" src="planner.js?v=b4"></script>
 <script type="module" src="../olympus/pulse.js?v=p16"></script>
-<script src="../trading/panelfx.js?v=4" data-look="night" defer></script><!-- owner 2026-11-20: 3D + effects, after the content -->
 </body>
 </html>
