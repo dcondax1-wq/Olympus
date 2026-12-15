@@ -13,7 +13,9 @@ PAGE_BG_JS = ("(() => { const t = (c) => !c || c === 'transparent' || /rgba\\([^
               "return t(b) ? getComputedStyle(document.documentElement).backgroundColor : b; })()")
 NIGHT_BLACKS = ("rgb(0, 0, 0)", "rgb(4, 3, 5)",
                 # the Renaissance graphite (owner 2026-12-15, themes.js renLook): neutral #0e0f11, trading (NQ Summit) #0f1012, money #0b0c0d
-                "rgb(14, 15, 17)", "rgb(15, 16, 18)", "rgb(11, 12, 13)")
+                "rgb(14, 15, 17)", "rgb(15, 16, 18)", "rgb(11, 12, 13)",
+                # the shell kit's own graphite (olympus/agora.css fallback #101214) when no look is painted yet
+                "rgb(16, 18, 20)")
 
 
 def night_black(bg: str) -> bool:

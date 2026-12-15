@@ -139,7 +139,7 @@ def test_page():
                   d["demo"] and d["pill"] == "Leaning hard" and d["head"].startswith("90% of the estimated $1,495 a month depends on the NQ bots") and d["cpill"] == "Strong warning" and "win and lose TOGETHER" in d["ctext"] and "$1,495" in d["tiles"] and "$156" in d["tiles"] and "$1,339" in d["tiles"]
                   and d["slices"] == 3 and d["parts"] == 4 and len(d["risk"]) == 3 and d["inc"] == 5 and d["how"] == 5 and d["weights"] >= 4 and "$4,000" in d["donut"], d)
             check("c. every risk row says 'Drawdown left $X of $Y max loss' and one full stop's cost: Zlarior 50% of the risk, ATLAS 25%, BLITZ 25%", "50% of the risk" in d["risk"][0] and "Drawdown left $1,420 of $2,000 max loss" in d["risk"][0] and "25% of the risk" in d["risk"][1] and "Drawdown left $560 of $1,000 max loss" in d["risk"][2], d["risk"])
-            check("c. AGORA look: serif title, warm dark body", any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")) and d["bg"] == "rgb(20, 17, 14)", d)
+            check("c. Renaissance look (owner 2026-12-15): Inter title, no serif, graphite body", AK.ren_font(d["font"]) and AK.ren_body(d["bg"]), d)
             check("c. the balance is 3D or the flat drawing, never nothing", d["mode"] in ("3d", "flat") and p.evaluate("() => document.querySelector('#stage').hidden !== document.querySelector('#flat').hasAttribute('hidden')"), d["mode"])
             AK.shot(p, "harmonia-demo")
             p.locator("#stop").click()

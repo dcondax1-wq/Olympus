@@ -426,8 +426,8 @@ def test_jarvis(br, origin, shots=None):
     p.evaluate("window.__jarvis.setTheme('agora')")
     p.wait_for_timeout(200)
     back = p.evaluate("() => [localStorage.getItem('olympus.theme'), document.documentElement.dataset.olyTheme, getComputedStyle(document.documentElement).getPropertyValue('--c').trim(), document.documentElement.style.getPropertyValue('--c'), localStorage.getItem('olympus.theme.paint')]")
-    check("d. a Jarvis colour (Agora) goes back to the OLYMPUS default and shows its own colour (no inline paint left): Classic Jarvis's violet, the Jarvis default since 2026-11-18",
-          back[0] == "agora" and back[1] == "agora" and back[2] == "#a855f7" and back[3] == "" and back[4] is None, back)
+    check("d. a Jarvis colour (Agora) goes back to the OLYMPUS default and shows its own colour (no inline paint left): Classic Jarvis, graphite since 2026-12-15 (no violet)",
+          back[0] == "agora" and back[1] == "agora" and back[2] == "#7d8083" and back[3] == "" and back[4] is None, back)
     p.evaluate("window.__jarvis.setTheme('agora')")
     check("d. Jarvis: no console error while theming", not real(errs), real(errs)[:3])
     ctx.close()
@@ -449,6 +449,13 @@ def jarvis_shots(br, origin, out):
 
 
 # ------------------------------------------------------------------ e. each app under a theme
+def app_own(app):
+    """the app's own identity colour (olympus.js APPS). 2026-12-15: the default (Renaissance) harmonises it too, and a big hue gap turns it by the
+    same MAX_TURN under any look, so 'harmonised' = not the app's own colour (it used to be 'not the default's accent')"""
+    m = re.search(r"\b" + re.escape(app) + r": \['[^']*', '[^']*', '(#[0-9a-fA-F]{6})'\]", open(os.path.join(WEB, "olympus", "olympus.js"), encoding="utf-8").read())
+    return m.group(1).lower() if m else None
+
+
 def test_app(br, origin, app):
     ctx, p, errs = ctx_page(br, origin, "hades", STUB)
     p.goto(url_of(origin, app))
@@ -469,7 +476,7 @@ def test_app(br, origin, app):
     hooked = got["scenes"] > 0 or got["subs"] > 0 if app in THREE_APPS else True
     check(f"e. {app}: reads Hades at start (tokens, its own --bg blended toward the theme, the status bar), its accent harmonised",
           got["id"] == "hades" and got["attr"] == "hades" and got["glass"] == "rgba(18, 4, 4, .78)" and got["bg"] != base["--bg"]
-          and (got["meta"] != base["@theme-color"] or app in OWN_META) and (got["accent"] != base["--oly-accent"] or app == "datacity") and got["sx"] <= 0, got)   # Data City: its sky follows the market clock (day sprint), the accent stays its blue
+          and (got["meta"] != base["@theme-color"] or app in OWN_META) and (got["accent"].lower() != app_own(app) or app == "datacity") and got["sx"] <= 0, got)   # Data City: its sky follows the market clock (day sprint), the accent stays its blue
     if app in THREE_APPS:
         check(f"e. {app}: its scene hook gets the tint (stubbed; the fog colour handed over is the theme's blend)",
               hooked and (got["fog"] is None or got["fog"] != int(base.get("--bg", "#000000")[1:], 16)) and got["tint"] != 0x02030a, got)
@@ -538,8 +545,8 @@ def test_reach_data(data):
     mx = data["mixed"]
     check("f. the mix: an app's own look beats its district's, which beats the one look (nq -> Amber via Trading, helios -> Forest (its own), mint -> Stocks Light, the Gate -> Glass Aurora, the dashboard counts as Trading, Jarvis keeps Midnight)",
           [mx[k] for k in ("nq", "helios", "mint", "gate", "today", "jarvis", "page", "here")] == ["amber", "forest", "stocks", "aurora", "amber", "midnight", "nq", "amber"], mx)
-    check("f. a style look paints its style tokens and marks <html data-oly-style> (Amber: capitals); 'One look' clears the mix; the default paints no slot and no style",
-          mx["style"] == "amber" and mx["case"] == "uppercase" and mx["n3"] and mx["afterSet"] == ["ivory", False, None] and mx["afterDefault"] == [0, None], mx)
+    check("f. a style look paints its style tokens and marks <html data-oly-style> (Amber: capitals); 'One look' clears the mix; the default (the retired AGORA) paints the Renaissance look (2026-12-15)",
+          mx["style"] == "amber" and mx["case"] == "uppercase" and mx["n3"] and mx["afterSet"] == ["ivory", False, None] and mx["afterDefault"][0] > 0 and mx["afterDefault"][1] == "night", mx)
     st = {i: (s, f) for i, s, f in data["styles"]}
     miss = {i: [k for k in data["STYLE"] if not (st[i][0] or {}).get(k)] for i in STYLED}
     miss = {k: v for k, v in miss.items() if v}
@@ -844,10 +851,10 @@ def test_t2_static(data):
         data["extras"][t]["page"]["--oly-th-e1"] for t in LIGHT if t != "athena"), lightsh)
     t2 = data["t2"]
     key = lambda w, i: f"olympus.theme.look.{w}.{i}"     # noqa: E731
-    check("t2. a pick writes the <head> copy of every look in use (page + stage): one look -> its two, a mix -> each of its looks + the one look, a new pick drops the rest, the default keeps none",
+    check("t2. a pick writes the <head> copy of every look in use (page + stage): one look -> its two, a mix -> each of its looks + the one look, a new pick drops the rest, the default keeps the Renaissance pair",
           t2["afterSet"] == [key("page", "midnight"), key("stage", "midnight")]
           and t2["afterMix"] == sorted(key(w, i) for w in ("page", "stage") for i in ("amber", "aurora", "midnight", "stocks"))
-          and t2["afterOne"] == [key("page", "ivory"), key("stage", "ivory")] and t2["afterDefault"] == [], t2)
+          and t2["afterOne"] == [key("page", "ivory"), key("stage", "ivory")] and t2["afterDefault"] == [key("page", "night"), key("stage", "night")], t2)
     check("t2. preview(id) shows a look on this page only (painted, nothing stored, no copy written) and preview(null) puts the chosen look back",
           t2["preview"] == ["carbon", "carbon", True, "ivory", True] and t2["previewEnd"] == [None, "ivory", True], (t2["preview"], t2["previewEnd"]))
     check("t2. noblur(true) (P2's cheap path): a frosted look keeps its cards, as one solid colour without the blur pass; off again, the frost is back",

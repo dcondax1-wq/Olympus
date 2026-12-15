@@ -166,7 +166,7 @@ def test_page():
                   d["demo"] and d["head"].startswith("Example numbers: 2 scheduled releases today") and d["chips"] == ["CPI", "Jobs", "PPI", "FOMC"] and d["on"] == "CPI" and d["pill"] == "n=8" and "378.8 pts" in d["tiles"] and "$758 per micro" in d["tiles"] and d["rows"] == 8 and d["week"] == 4 and d["todayEv"] == 2, d)
             check("c. the history sentences carry n and dollars; the note says history, not a forecast, a range is not a profit or a loss, $2 a point; the coverage line says when it was built",
                   "Last 8 CPI days (n=8)" in d["lines"] and "about $758 for one MNQ micro" in d["lines"] and "History, not a forecast" in d["note"] and "not a profit or a loss" in d["note"] and "$2 per point" in d["note"] and d["cov"].startswith("Built 2026-11-09"), d)
-            check("c. AGORA look: serif title, warm dark body", any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")) and d["bg"] == "rgb(20, 17, 14)", d)
+            check("c. Renaissance look (owner 2026-12-15): Inter title, no serif, graphite body", AK.ren_font(d["font"]) and AK.ren_body(d["bg"]), d)
             AK.shot(p, "pheme-demo")
             e = p.evaluate("""() => { const li = document.querySelector('#todayEv > li'); const det = li.querySelector('details'); det.open = true; return { title: li.querySelector('b').textContent, why: det.textContent, pills: [...li.querySelectorAll('.pill')].map((x) => x.textContent) } }""")
             check("c. a release shows its time (ET), an impact pill, and under 'Why it matters for NQ, and what the bots do' the plain reason and the bots' rules (no news pause, entries 2:00 AM to 3:30 PM ET, flat 3:55 PM ET)",

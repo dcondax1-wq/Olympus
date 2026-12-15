@@ -157,7 +157,7 @@ def test_page():
             check("c. DEMO: the chip, four cases (Middle on, Stress first), an 'Estimate' headline with Not a promise, five tiles, 3 buy cards, 4 fleet cards, a calendar, 5 risks, the warning line",
                   d["demo"] and d["cases"] == ["Stress", "Cautious", "Middle", "Hopeful"] and d["on"] == "Middle" and d["head"].startswith("Estimate, middle case") and d["head"].endswith("Not a promise.") and "Net after 12 months" in d["tiles"] and "Break-even" in d["tiles"]
                   and d["buy"] == 3 and d["fleet"] == 4 and d["cal"] >= 8 and d["gone"] == 5 and d["wrong"] == 4 and d["how"] >= 6 and d["legend"] == 4 and "not a promise" in d["warn"].lower(), d)
-            check("c. AGORA look: serif title, warm dark body", any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")) and d["bg"] == "rgb(20, 17, 14)", d)
+            check("c. Renaissance look (owner 2026-12-15): Inter title, no serif, graphite body", AK.ren_font(d["font"]) and AK.ren_body(d["bg"]), d)
             check("c. the tower is 3D or the flat drawing, never nothing: the canvas XOR the svg is visible", d["mode"] in ("3d", "flat") and p.evaluate("() => document.querySelector('#stage').hidden !== document.querySelector('#flat').hasAttribute('hidden')"), d["mode"])
             if d["mode"] == "3d":
                 px = p.evaluate("""() => { const c = document.querySelector('#stage'); return [c.width > 100, c.height > 100, window.CHRYSOS.tower.towers]; }""")

@@ -334,7 +334,7 @@ def test_page():
             AK.shot(p, "herald-demo")
             view_shot(p, "herald-front", top=True)
             font = p.evaluate("() => [getComputedStyle(document.querySelector('#mastTitle')).fontFamily, getComputedStyle(document.body).backgroundColor, getComputedStyle(document.querySelector('#lead h2')).fontFamily, getComputedStyle(document.querySelector('#stories')).columnCount, document.querySelector('#stories').getBoundingClientRect().width]")
-            check("c. AGORA look: a serif masthead and serif headlines on the warm night body; on a phone the story grid is one column", all(any(x in fam for x in ("Palatino", "Iowan", "Georgia")) for fam in (font[0], font[2])) and font[1] == "rgb(20, 17, 14)"
+            check("c. Renaissance look (owner 2026-12-15): an Inter masthead and Inter headlines (no serif) on the graphite body; on a phone the story grid is one column", all(AK.ren_font(fam) for fam in (font[0], font[2])) and AK.ren_body(font[1])
                   and p.evaluate("() => { const s = [...document.querySelectorAll('#stories .story')].map((e) => Math.round(e.getBoundingClientRect().left)); return new Set(s).size; }") == 1, font)
             t = AK.taps(p)
             check("c. front page: every tap target is at least 44 x 44 px, no sideways scroll, Jarvis's corner is free, no console error, nothing off the origin", not t and AK.no_sideways(p) and not AK.corner(p) and not errs and not off, (t[:5], errs[:3], off[:3]))

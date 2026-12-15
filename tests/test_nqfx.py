@@ -43,8 +43,8 @@ def static():
     v3 = (OLY / "nqvault3d.js").read_text(encoding="utf-8")
     gold = [f for f, t in (("nqfx.js", js), ("nqvault3d.js", v3), ("nqfx-lab.html", lab))
             if re.search(r"f2b84b|ffc35a|e3a93a|ffe7a3|9a6a1c|8a5d17|ffe2b0|ffcf5a|242, 184, 75|\bgold\s*[=:(]|coinG|nqv-g", t, re.I)]
-    check("a. OLYMPUS NIGHT (owner 2026-11-20): black, violet glows, lavender highlight, bright gold accent, mint win, red loss; no AGORA brown-gold left",
-          not gold and all(c in js for c in ("#000000", "#9d59ee", "#dacbf0", "#4d2e76", "#f1c14b", "#77db89", "#ef4444")) and "theme: function" in js and "FX.define('nqRing'" in js, gold)
+    check("a. graphite (owner 2026-12-15, violet retired): black, grey glows, light grey highlight, bright gold accent, mint win, red loss; no AGORA brown-gold left",
+          not gold and all(c in js for c in ("#000000", "#7a7d80", "#ced1d4", "#3b3e41", "#f1c14b", "#77db89", "#ef4444")) and "theme: function" in js and "FX.define('nqRing'" in js, gold)
     ds = (ROOT / "docs" / "DESIGN_SYSTEM.md").read_text(encoding="utf-8")
     api = ROOT / "research" / "handoff" / "2026-11-20" / "nq4" / "FX_API.md"
     verbs = ("theme", "win", "loss", "milestone", "ring", "roll", "trail", "vault")

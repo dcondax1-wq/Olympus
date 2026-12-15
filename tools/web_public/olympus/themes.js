@@ -157,7 +157,7 @@
     t.ramp.a.deep = mix(c.card, c.accent, 0.05); t.ramp.a.bronze = mix(c.line, c.accent, 0.3);
     t.tokens.edge = 'rgba(' + hex3(c.accent).split(',').join(', ') + ', .32)'; t.tokens.glow = c.accent;
     t.jarvis.c2 = mix(c.accent, c.bg, 0.35); t.jarvis.neb1 = hex3(mix(c.accent, c.bg, 0.85)); t.jarvis.neb2 = hex3(c.card); t.jarvis.neb3 = hex3(c.line);
-    t.scene = { fog: mix(c.bg, '#000000', 0.25), sky: mix(c.bg, c.card, 0.6), emissive: c.accent, bloom: mix(c.accent, '#ffffff', 0.6) };
+    t.scene = { fog: mix(c.bg, '#000000', 0.25), sky: mix(c.bg, c.card, 0.6), emissive: c.accent, bloom: mix(c.accent, '#ffffff', 0.6), mix: 0.55, harmony: 0.3 };   // 3D scenes lean to the graphite, accents to the area's
     for (k in t.scene) t.tokens[k] = t.scene[k];
     t.area = A === AREAS[area] ? area : 'neutral';
     return t;

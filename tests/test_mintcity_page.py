@@ -135,7 +135,7 @@ def test_page():
             check("c. DEMO (the fixture, flat): the chip, the golden pillar says $1,495 a month, Example estimate (sentence case, AGORA v2), five districts in the list with their dollars and an Open link each to the right app, the 2D map with five tappable districts, five district chips (no tours without 3D)",
                   d["demo"] and d["base"] == "$1,495" and d["pill"] == "Example estimate" and "you could lose about $42 a month" in d["text"] and "$2,547" in d["text"] and d["rows"] == ["Chrysos", "$1,339", "Mercury", "no estimate", "Sibyl", "$8", "Oikos", "$111", "Arbiter", "$37"]
                   and d["links"] == [f"../{i}/" for i in IDS] and d["labels"][0] == "Open the Chrysos app" and d["groups"] == 5 and d["chips"] == ["Chrysos", "Mercury", "Sibyl", "Oikos", "Arbiter"] and d["scene"] == "2d" and not d["sheet"] and d["map"] == "visible", d)
-            check("c. AGORA look: serif title, warm dark body", any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")) and d["bg"] == "rgb(20, 17, 14)", d)
+            check("c. Renaissance look (owner 2026-12-15): Inter title, no serif, graphite body", AK.ren_font(d["font"]) and AK.ren_body(d["bg"]), d)
             AK.shot(p, "mintcity-2d")
             p.locator("#chips button", has_text="Sibyl").click()
             p.wait_for_timeout(150)

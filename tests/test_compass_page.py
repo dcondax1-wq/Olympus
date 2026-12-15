@@ -179,7 +179,7 @@ def test_page():
             check("c. DEMO: the chip, the top action 'A deal ends in 5 h', a $60 estimate tag, 'Soon', then four more (feeds, journal, export, do nothing) with free tags, 12 rules listed, nothing set aside",
                   d["demo"] and d["top"].startswith("A deal ends in 5 h: Prop-firm sale") and "$60 at stake or to gain (estimate)" in d["tag"] and d["pill"] == "Soon" and len(d["acts"]) == 4 and d["acts"][0].startswith("2. Feeds are old: open the PC and run tools/bat/STATUS.bat")
                   and "Journal 3 unrated trades" in d["acts"][1] and "Export your Ledger (last export 12 days ago)" in d["acts"][2] and d["acts"][3].startswith("5. Do nothing: the bots are watching") and d["tags"] == ["free"] * 4 and d["how"] == 12 and d["quietHidden"] and "example inputs" in d["inputs"], d)
-            check("c. AGORA look: serif title, warm dark body", any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")) and d["bg"] == "rgb(20, 17, 14)", d)
+            check("c. Renaissance look (owner 2026-12-15): Inter title, no serif, graphite body", AK.ren_font(d["font"]) and AK.ren_body(d["bg"]), d)
             check("c. the compass is 3D or the flat drawing, never nothing; the needle points east (90) at the deal", d["mode"] in ("3d", "flat") and p.evaluate("() => document.querySelector('#stage').hidden !== document.querySelector('#flat').hasAttribute('hidden')") and d["deg"] == "90", (d["mode"], d["deg"]))
             AK.shot(p, "compass-demo")
             p.locator("#topBtns button").first.click()

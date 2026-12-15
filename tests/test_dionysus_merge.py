@@ -54,13 +54,13 @@ def part_static():
     check("a. a junk file hides only its own card (try / hide per card)", "$(id).hidden = true" in js)
     check("a. the old folders are still there (sibyl/, kalshicity/ index pages)", os.path.isfile(os.path.join(WEB, "sibyl", "index.html")) and os.path.isfile(os.path.join(WEB, "kalshicity", "index.html")))
     fx_tag = re.search(r'<script[^>]+nqfx\.js', html)
-    check("a. FX (owner 2026-11-20 'some 3D, some effects'): the kit olympus/nqfx.js?v=n7 is added by dionysus.js after load + idle (no tag in the HTML, so the first paint is unchanged), themed OLYMPUS NIGHT (black, violet, lavender; owner 2026-11-20)",
-          not fx_tag and "const FX_SRC = '../olympus/nqfx.js?v=n7';" in js and "requestIdleCallback" in js and "NQ.theme(FX_COLORS)" in js and "cyan: '#9d59ee'" in js and "#22d3ee" not in js and "NQ.roll(" in js and "NQ.win(" in js)
+    check("a. FX (owner 2026-11-20 'some 3D, some effects'): the kit olympus/nqfx.js?v=n7 is added by dionysus.js after load + idle (no tag in the HTML, so the first paint is unchanged), themed graphite (black, grey, light grey; violet retired 2026-12-15)",
+          not fx_tag and "const FX_SRC = '../olympus/nqfx.js?v=n7';" in js and "requestIdleCallback" in js and "NQ.theme(FX_COLORS)" in js and "cyan: '#7a7d80'" in js and "#22d3ee" not in js and "NQ.roll(" in js and "NQ.win(" in js)
     night = css.split("TERMINAL look")[1] if "TERMINAL look" in css else ""
     cyan = re.findall(r"#(?:22d3ee|67e8f9|3b82f6|070b14|0b1220)\b|34, 211, 238|59, 130, 246", night, re.I)
-    check("a. OLYMPUS NIGHT look (owner 2026-11-20): no cyan / navy in the page's block; black base, violet edges (#3e255e / #4d2e76) and light #9d59ee, mint win, red loss; the html accent is violet, theme-color black",
-          "TERMINAL look" in night + css and not cyan and "--ag-night: #000000" in night and "#3e255e" in night and "#4d2e76" in night and "rgba(157, 89, 238" in night and "--ag-olive: #77db89" in night
-          and "--ag-terra: #ef4444" in night and "'--oly-accent', '#9d59ee'" in html and 'content="#000000"' in html, cyan)
+    check("a. graphite look (owner 2026-12-15, violet retired): no cyan / navy in the page's block; black base, grey edges (#2f3235 / #3b3e41) and light #7a7d80, mint win, red loss; the html accent is grey, theme-color black",
+          "TERMINAL look" in night + css and not cyan and "--ag-night: #000000" in night and "#2f3235" in night and "#3b3e41" in night and "rgba(122, 125, 128" in night and "--ag-olive: #77db89" in night
+          and "--ag-terra: #ef4444" in night and "'--oly-accent', '#7a7d80'" in html and 'content="#000000"' in html, cyan)
     motion = css.split("TERMINAL look")[1] if "TERMINAL look" in css else ""
     anims = [m.start() for m in re.finditer(r"animation:", motion)]
     np_ = motion.find("@media (prefers-reduced-motion: no-preference)")

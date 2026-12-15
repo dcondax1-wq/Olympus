@@ -146,7 +146,7 @@ def test_page():
                   d["demo"] and d["base"] == "$1,495" and "in the worst case you could lose about $42 a month" in d["text"] and "$2,547" in d["text"] and d["pill"] == "Example estimate" and "not real finds" in d["why"] and d["names"] == ["Chrysos", "Mercury", "Sibyl", "Oikos", "Arbiter"] and d["pills"] == ["Example"] * 5, d)
             check("c. every card shows its dollars as an estimate ('a month (estimate)'); at most 3 things to do; five legend rows; the 2D pillars (flat=1) are drawn; examples are not saved to the history",
                   all("estimate" in e for e in d["ests"]) and 1 <= d["todo"] <= 3 and d["legend"] == 5 and d["cols"] >= 20 and d["scene"] == "2d" and "not saved" in d["hist"], d)
-            check("c. AGORA look: serif title, warm dark body", any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")) and d["bg"] == "rgb(20, 17, 14)", d)
+            check("c. Renaissance look (owner 2026-12-15): Inter title, no serif, graphite body", AK.ren_font(d["font"]) and AK.ren_body(d["bg"]), d)
             AK.shot(p, "mint-demo")
             p.locator("#streams .stream").first.locator("button").click()
             p.wait_for_timeout(120)

@@ -159,8 +159,8 @@ def test_page():
               sent: document.querySelector('#tSentence').textContent, date: document.querySelector('#tDate').textContent, font: getComputedStyle(document.querySelector('h1')).fontFamily, bg: getComputedStyle(document.body).backgroundColor,
               note: document.querySelector('#demoNote').textContent, srcs: document.querySelectorAll('#srcs li').length, pix: (() => { const c = document.querySelector('#big'), x = c.getContext('2d'), a = x.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < a.length; i += 4) if (a[i] > 0) n++; return n; })() })""")
             check("c. DEMO: the chip, the EXAMPLE note, 8 trophies on the shelves (5 earned), every shelf canvas drawn, the first earned trophy is open", d["demo"] and "EXAMPLE" in d["note"] and d["slots"] == 8 and d["won"] == 5 and d["count"] == "5 of 8" and d["canv"] and d["pill"] == "Earned" and d["name"] == d["on"], d)
-            check("c. the inspector canvas is drawn (many painted pixels); an earned trophy shows its date; five sources are listed; AGORA serif title and warm dark body",
-                  d["pix"] > 3000 and "Earned" in d["date"] and d["srcs"] == 5 and any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")) and d["bg"] == "rgb(20, 17, 14)", d)
+            check("c. the inspector canvas is drawn (many painted pixels); an earned trophy shows its date; five sources are listed; Inter title and graphite body (Renaissance, owner 2026-12-15)",
+                  d["pix"] > 3000 and "Earned" in d["date"] and d["srcs"] == 5 and AK.ren_font(d["font"]) and AK.ren_body(d["bg"]), d)
             AK.shot(p, "nike-demo")
             p.locator("#hall .slot.lost").first.click()
             p.wait_for_timeout(300)

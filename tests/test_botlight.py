@@ -5,7 +5,7 @@ tools/web_public/renaissance/botlight.js (+ one <div data-botlight> and one scri
     BOTLIGHT_SHOTS=<dir> ...                        also saves the Home screenshots (ON / late / OFF / the detail sheet, 390x844 @2x)
 
 a. static: every Olympus page (home, trading, planner, agency, more, mffu, money, activity, bots) has the placeholder + the script; the
-   script is text only (no innerHTML), storage in try / catch, no outside host but ntfy's default, OLYMPUS NIGHT colors + a light variant
+   script is text only (no innerHTML), storage in try / catch, no outside host but ntfy's default, graphite colors + a light variant
    on CSS variables ([data-theme=light]), a reduced-motion block, 44 px taps, a VoiceOver label, the honest note; small (<= 34 KB).
 b. node: model() = ON / late (nx + 5 min) / not heard (40 min) / OFF (stop, bot stopped, server down, NinjaTrader closed or disconnected,
    nothing armed) / amber (some accounts not armed, bars stale in the session); an old post without nx = 15 min; BLITZ never counted;
@@ -61,8 +61,9 @@ def static():
           "innerHTML" not in js and "insertAdjacentHTML" not in js and "try { localStorage.setItem(KEY" in js
           and "try { const j = JSON.parse(localStorage.getItem(KEY" in js and hosts == ["https://ntfy.sh"], hosts)
     low = js.lower()
-    check("a. OLYMPUS NIGHT (#16131e cards, #4d2e76 outline, #9d59ee glow, mint #77db89 ON) + amber / red; light variant on CSS variables "
-          "([data-theme=light] and a light page), reduced motion, 44 px", all(c in low for c in ("#16131e", "#4d2e76", "#9d59ee", "#77db89"))
+    check("a. graphite (#121518 cards, #3b3e41 outline, #7a7d80 focus, mint #77db89 ON; no violet, owner 2026-12-15) + amber / red; light variant on CSS variables "
+          "([data-theme=light] and a light page), reduced motion, 44 px", all(c in low for c in ("#121518", "#3b3e41", "#7a7d80", "#77db89"))
+          and not re.search(r"#(16131e|3e255e|4d2e76|9d59ee)", js, re.I)
           and "[data-theme=light] .bl-pill" in js and "--bl-bg" in js and "prefers-reduced-motion" in js and "min-height:44px" in js
           and not re.search(r"#(8b5a2b|a0522d|6b8e23|808000|556b2f)", js, re.I))
     check("a. live: ntfy's JSON stream (since the last post), a 60 s poll when it drops, nothing while hidden (visibilitychange)",
@@ -420,7 +421,7 @@ def browser():
             r = wait_lvl(p, "ok")
             light = p.evaluate("document.documentElement.getAttribute('data-theme')")
             check("c. the planner's light theme ([data-theme=light]): the light pill (white, dark text) - CSS variables, no fight with the theme",
-                  light == "light" and r["bg"] == "rgb(255, 255, 255)" and r["color"] == "rgb(27, 21, 48)", (light, r))
+                  light == "light" and r["bg"] == "rgb(255, 255, 255)" and r["color"] == "rgb(22, 25, 28)", (light, r))
             ctx.close()
     finally:
         srv.shutdown()

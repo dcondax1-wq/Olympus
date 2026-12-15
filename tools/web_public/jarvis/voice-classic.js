@@ -1,7 +1,7 @@
 // Classic Jarvis voice screen (night-voice 2026-11-18, owner: "back to how it was: all of it"). The voice-mode look of 2026-11-06
-// (black, violet glow, Orbitron capitals, the cut-corner fragments), shown only while the Classic Jarvis look is on
-// (html[data-jlook=classic], classic.css sets the violet --c / --c3 / --cr). voice-mode.js stays AGORA and appends this to its sheet.
-export const CLASSIC_SPEC = '#9c9fa2';      // the waveform's violet
+// (black, grey glow (graphite since 2026-12-15), Orbitron capitals, the cut-corner fragments), shown only while the Classic Jarvis look is on
+// (html[data-jlook=classic], classic.css sets the graphite --c / --c3 / --cr). voice-mode.js stays AGORA and appends this to its sheet.
+export const CLASSIC_SPEC = '#9c9fa2';      // the waveform's grey (graphite, 2026-12-15)
 export const CLASSIC_VM_CSS = `html[data-jlook=classic] .vm{color:var(--txt,#e7eaed);background:radial-gradient(120% 80% at 50% 38%,rgba(var(--cr2,124,58,237),.28),rgba(0,0,0,.94) 62%),#000;font-family:var(--fb,"Rajdhani",system-ui,sans-serif)}
 html[data-jlook=classic] .vm::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
 html[data-jlook=classic] .vm-top{border-bottom:0}

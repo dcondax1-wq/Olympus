@@ -563,7 +563,7 @@ def test_page():
                   d["demo"] and "OK to call right now" in d["line"] and d["goals"] == 4 and d["bars"] == 5 and len(d["leads"]) >= 3 and d["rules"] == 5 and d["plan"] >= 1 and d["follow"] >= 1 and d["h1"] == "Call copilot", d)
             check("d. Taco Town (Tampa, 2:30 pm their time) is 'Good now'; Sunset Diner (called 45 min ago) is not in 'Call now'",
                   any(x == "Taco Town|Good now" for x in d["leads"]) and not any(x.startswith("Sunset Diner") for x in d["leads"]), d["leads"])
-            check("d. AGORA look: serif title, warm dark body", any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")) and d["bg"] == "rgb(20, 17, 14)", (d["font"], d["bg"]))
+            check("d. Renaissance look (owner 2026-12-15): Inter title, no serif, graphite body", AK.ren_font(d["font"]) and AK.ren_body(d["bg"]), (d["font"], d["bg"]))
             AK.shot(p, "calls-demo")
             p.locator("#filters [data-f=locked]").click()
             p.wait_for_timeout(150)

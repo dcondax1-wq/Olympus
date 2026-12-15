@@ -652,11 +652,11 @@ def run_browser(base, other_base):
               and pg.evaluate("() => ZM.isActive() && window.EXITS") == e0, A)
         look = pg.evaluate("""() => { const cs = (s) => getComputedStyle(document.querySelector(s)); const p = cs('.zm-back .zm-pill'), a = cs('.zm-apps'), c = cs('.zm-apps .zm-chip');
           const img = document.querySelector(".zm-apps .zm-chip[data-app='planner'] img.zm-ci"), gl = document.querySelector(".zm-apps .zm-chip[data-app='kalshi'] .zm-gl");
-          return { pill: [p.borderTopColor, p.backgroundColor, p.boxShadow.includes('168, 85, 247')], apps: [a.borderTopColor, a.backgroundColor], font: c.fontFamily, upper: c.textTransform,
+          return { pill: [p.borderTopColor, p.backgroundColor, p.boxShadow.includes('125, 128, 131')], apps: [a.borderTopColor, a.backgroundColor], font: c.fontFamily, upper: c.textTransform,
                    chipH: Math.min(...[...document.querySelectorAll('.zm-apps .zm-chip')].map((x) => x.getBoundingClientRect().height)),
                    img: !!img && img.complete && img.naturalWidth > 0, gl: gl && gl.textContent, ctl: [document.querySelector('.zm-back').offsetWidth, document.querySelector('.zm-back').offsetHeight] }; }""")
-        check("c. Jarvis look: dark glass rgba(12,10,20,.85) with the violet #a855f7 border and glow, Orbitron labels, 44 px targets, the app's icon in its chip",
-              look["pill"][:2] == ["rgba(168, 85, 247, 0.62)", "rgba(12, 10, 20, 0.85)"] and look["pill"][2] and look["apps"] == ["rgba(168, 85, 247, 0.55)", "rgba(12, 10, 20, 0.85)"]
+        check("c. Jarvis look: dark glass rgba(8,11,14,.85) with the grey #7d8083 border and glow (graphite, the violet retired 2026-12-15), Orbitron labels, 44 px targets, the app's icon in its chip",
+              look["pill"][:2] == ["rgba(125, 128, 131, 0.62)", "rgba(8, 11, 14, 0.85)"] and look["pill"][2] and look["apps"] == ["rgba(125, 128, 131, 0.55)", "rgba(8, 11, 14, 0.85)"]
               and "Orbitron" in look["font"] and look["upper"] == "uppercase" and look["chipH"] >= 44 and look["ctl"][0] >= 44 and look["ctl"][1] >= 44
               and look["img"] and look["gl"] == "K", look)
         pg.evaluate("() => { document.documentElement.style.setProperty('--c', '#ff2bd6'); document.documentElement.style.setProperty('--pr', '18,10,61'); }")

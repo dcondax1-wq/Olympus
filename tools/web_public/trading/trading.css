@@ -182,7 +182,7 @@ main#app .ag-card .note { font-size: 0.9375rem; }
 .hb-bar i.med { width: 2px; margin-left: -1px; top: 2px; bottom: 2px; background: rgba(206,209,212,.85); }
 .hb-ref { margin: 4px 0 0; font-size: .76rem; opacity: .6; }
 
-/* e5-leakcard 2026-12-02: the leak ledger card (leakcard.js). Olympus night: violet lines, gold accents, mint = came back, never brown */
+/* e5-leakcard 2026-12-02: the leak ledger card (leakcard.js). Graphite (2026-12-15, the violet retired): grey lines, gold accents, mint = came back */
 .lk-box { display: grid; gap: 10px; min-width: 0; }
 .lk-line { margin: 0; font: 600 14px/1.4 var(--ag-sans); color: #edf0f3; overflow-wrap: anywhere; }
 .lk-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

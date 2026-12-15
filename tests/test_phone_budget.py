@@ -268,7 +268,8 @@ def test_perf_static():
     # body keeps it in its computed style (the apps' tests read body's background colour)
     check("f. cheap paths: Jarvis' 2D stars stop behind the 3D sky; AGORA's sky is the root's background (html none, body's sky propagated: no full repaint per scroll frame); Settings' cards drop the live blur",
           re.search(r"const behind3d = \(\) => (?:\{ if \()?root\.dataset\.bg3d === 'on'", jv) and 'html[data-theme="agora"] { background: none; }' in ag
-          and 'html[data-theme="agora"] body { background: transparent; }' not in ag and "ag-night) 62%) fixed, var(--ag-night);" in ag
+          and 'html[data-theme="agora"] body { background: transparent; }' not in ag
+          and ("ag-night) 62%) fixed, var(--ag-night);" in ag or re.search(r'html\[data-theme="agora"\] body, body\.agora \{\s*background: var\(--ag-night\);', ag))   # 2026-12-15: a flat graphite, cheaper still
           and "backdrop-filter: blur(var(--oly-blur, 14px)) saturate(1.3)" not in st)
 
 

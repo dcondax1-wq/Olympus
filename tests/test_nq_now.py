@@ -159,8 +159,8 @@ def part_e():
           'data-src="nq-now.js"' in sp and "Hey Siri, NQ status" in sp and "Why no trade" in sp and "oneTap('goNq', 'nq-now.js')" in sp and "Lock screen" in sp and "olympus-widget.js" in sp and "5-15 min" in sp, "")
     found = re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+|MFFU[A-Z]{3,}\w*\d{3,}|\bAPEX-\d+", js + sp)
     check("e. no email / broker account id in the widget files", not found, found)
-    check("e. read only: no POST, no key, no Authorization; BLITZ hidden; OLYMPUS NIGHT colours (no cyan)",
-          not re.search(r"POST|Authorization|apiKey", js) and "HIDDEN = ['blitz']" in js and all(c in js for c in ("#9d59ee", "#f1c14b", "#77db89", "#16131e"))
+    check("e. read only: no POST, no key, no Authorization; BLITZ hidden; graphite colours (no cyan; violet retired 2026-12-15)",
+          not re.search(r"POST|Authorization|apiKey", js) and "HIDDEN = ['blitz']" in js and all(c in js for c in ("#7a7d80", "#f1c14b", "#77db89", "#121518"))
           and not re.search(r"cyan|#0ff\b|#00ffff|#22d3ee", js, re.I))
 
 

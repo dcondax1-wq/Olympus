@@ -29,6 +29,22 @@ INCLUDE = '<script src="../olympus/intro-app.js?v=i15" defer></script>'
 RES: list = []
 
 
+
+# The Renaissance look (owner 2026-12-15: no Greek theme, no serif, no purple). The old AGORA checks read "serif title, warm dark body"
+# (rgb(20, 17, 14)); an app's title is now Inter and its body the graphite black, or transparent over <html>'s graphite.
+_SERIF = re.compile(r"Iowan|Palatino|Georgia|Cinzel|Cormorant|Trajan|(?<!sans-)serif\b")
+
+
+def ren_font(font):
+    """True for an Inter title with no serif face anywhere in its stack"""
+    return "Inter" in (font or "") and not _SERIF.search(font or "")
+
+
+def ren_body(bg):
+    """True for the graphite page black (tests/page_bg.NIGHT_BLACKS) or a transparent body over the html's graphite"""
+    from tests.page_bg import night_black
+    return night_black(bg) or (bg or "").strip() in ("rgba(0, 0, 0, 0)", "transparent")
+
 def check(name, ok, info=""):
     RES.append(bool(ok))
     print(("[PASS] " if ok else "[FAIL] ") + name + ("" if ok else f"  -> {str(info)[:700]}"), flush=True)

@@ -158,7 +158,7 @@ def test_page():
                   d["open"] == "true" and "Paper stake = 1R$3.41" in d["body"] and "-$3.41-1.0R" in d["body"].replace(" ", "") .replace("Ifitloses", "") or ("-$3.41" in d["body"] and "-1.0R" in d["body"]) and "Halves in 300 bets" in d["body"] and "Cautious edge" in d["body"], d["body"][:400])
             check("c. the scoreboard says Collecting with its n (18), and the bankroll box starts at the file's $170.26; the risks list has the standing cautions",
                   d["sb"] == "Collecting, n=18" and "n=18" in d["sbt"] and d["bank"] == "170.26" and d["risks"] >= 4, d)
-            check("c. AGORA look: serif title, warm dark body", any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")) and d["bg"] == "rgb(20, 17, 14)", d)
+            check("c. Renaissance look (owner 2026-12-15): Inter title, no serif, graphite body", AK.ren_font(d["font"]) and AK.ren_body(d["bg"]), d)
             ow = p.evaluate("() => [document.querySelector('#ownPill').textContent, document.querySelector('#ownTiles').textContent, document.querySelectorAll('#ownRows > li').length, document.querySelector('#ownText').textContent]")
             check("c. Sibyl's own picks: 'Collecting, n=12', the counts, net and win rate HIDDEN (no claim below 30), recent bets with their R, n in the words",
                   ow[0] == "Collecting, n=12" and "Settled12" in ow[1] and "Net and win ratehidden" in ow[1] and "$" not in ow[1] and ow[2] == 8 and "n=12" in ow[3] and "no claim" in ow[3], ow)

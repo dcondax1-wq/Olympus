@@ -186,7 +186,7 @@ def test_page():
                   d["demo"] and d["sub"] == "Morning briefing, 07:00 ET" and d["pill"] == "careful" and d["word"] == "Good morning. Today looks careful." and d["why"].startswith("CPI (consumer prices) at 8:30 AM ET") and d["evs"][0].startswith("8:30 AM ET: CPI") and d["evs"][1].startswith("10:00 AM ET: CB Consumer Confidence")
                   and len(d["accts"]) == 3 and "Drawdown left $1,420 of $2,000 max loss. Today +$312 (~+0.7R)" in d["accts"][0] and len(d["acts"]) == 3 and d["acts"][0].startswith("1. A deal ends in 5 h") and d["tags"][0] == "$60 (est.)" and "free" in d["tags"] and len(d["deals"]) == 1
                   and d["quizPill"] == "Not yet" and "3 days in a row" in d["quiz"] and d["plan"].startswith("LIT trades its normal rules: entries 02:00 to 15:30 ET") and "good signs" in d["signs"], d)
-            check("c. AGORA look: serif title, warm dark body", any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")) and d["bg"] == "rgb(20, 17, 14)", d)
+            check("c. Renaissance look (owner 2026-12-15): Inter title, no serif, graphite body", AK.ren_font(d["font"]) and AK.ren_body(d["bg"]), d)
             check("c. the sun is 3D or the flat sunrise, never nothing", d["mode"] in ("3d", "flat") and p.evaluate("() => document.querySelector('#stage').hidden !== document.querySelector('#flat').hasAttribute('hidden')"), d["mode"])
             rays = p.evaluate("() => document.querySelectorAll('#flat line.ray').length")
             check("c. the flat sunrise has one gold ray for each good sign", rays == int(re.search(r"(\d) of 6", d["signs"]).group(1)), (rays, d["signs"]))

@@ -384,7 +384,7 @@ def test_page():
             check("c. search: 'HABIT log' finds the habits table (every word, any case, 1 of 7); a word that matches nothing says so", sr == [["demo-habits"], "1 of 7"] and 'No table matches "zzzz"' in none, (sr, none))
             p.fill("#q", "")
             font = p.evaluate("() => [getComputedStyle(document.querySelector('h1')).fontFamily, getComputedStyle(document.body).backgroundColor]")
-            check("c. AGORA look: serif title, warm dark body", any(f in font[0] for f in ("Palatino", "Iowan", "Georgia")) and font[1] == "rgb(20, 17, 14)", font)
+            check("c. Renaissance look (owner 2026-12-15): Inter title, no serif, graphite body", AK.ren_font(font[0]) and AK.ren_body(font[1]), font)
             t = AK.taps(p)
             check("c. catalogue view: every tap target is at least 44 x 44 px, no sideways scroll, Jarvis's corner is free, no console error, nothing off the origin", not t and AK.no_sideways(p) and not AK.corner(p) and not errs and not off, (t[:5], errs[:3], off[:3]))
             # open a demo table

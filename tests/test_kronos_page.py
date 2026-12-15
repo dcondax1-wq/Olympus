@@ -139,7 +139,7 @@ def test_page():
                   d["month"] == "November 2026" and d["cells"] == 42 and d["now"] == 1 and d["next"] is True and d["up"] + d["dn"] >= 3, d)
             check("c. best / worst weekday and hour in $ with n in the words, 5 weekday rows, the weekly band says n=14 with 6 rows under a range bar",
                   "Best weekday: Wednesday" in d["wk"] and "over 10 trades" in d["wk"] and "Best hour" in d["hr"] and "9 AM" in d["hr"] and d["wkRows"] == 5 and d["band"] == "n=14 weeks" and "n=14" in d["bandText"] and d["bandRows"] == 6, d)
-            check("c. AGORA look: serif title, warm dark body", any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")) and d["bg"] == "rgb(20, 17, 14)", d)
+            check("c. Renaissance look (owner 2026-12-15): Inter title, no serif, graphite body", AK.ren_font(d["font"]) and AK.ren_body(d["bg"]), d)
             AK.shot(p, "kronos-demo")
             p.locator("#prevM").click()
             p.wait_for_timeout(150)
