@@ -1297,7 +1297,7 @@ OFC_KEYS = ("v", "t", "s", "l", "h", "p", "LF", "DF", "HC", "S")   # engine/of_c
 OFE_KEYS = ("n", "e", "v", "p")   # wave1211 of-edge: engine/of_edge_night.tiny
 OFH_KEYS = ("v", "s", "o", "dp", "p", "AB", "DE", "SZ", "VB", "PD", "LV")   # night-ofhunt: engine/of_hunt_night.tiny
 OFK_KEYS = ("v", "t", "s", "l", "p", "IB", "SG", "OD", "TD", "AC", "VW")   # day-ofcont: engine/of_cont_night.tiny
-OFN_KEYS = ("v", "n", "d", "LVP", "LEX", "LVA", "LOR", "AVP", "AEX", "AVA", "AOR", "q", "B")   # night-1215-ofnew: engine/of_new_night.tiny
+OFN_KEYS = ("v", "n", "d", "LVP", "LEX", "LVA", "LOR", "AVP", "AEX", "AVA", "AOR", "q", "B", "C")   # night-1215-ofnew: engine/of_new_night.tiny
 
 
 def _drop_ofc(o: dict) -> None:

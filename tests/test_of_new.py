@@ -179,7 +179,10 @@ def main() -> int:
         check("d. round 2 (of_new2, frozen) runs with round 1: 12 graded tests + B1 / B2, each with a verdict",
               N.frozen_ok2() and all(isinstance(r2.get(t), dict) and "verdict" in r2[t] for t in O2.GRADED + ("B1", "B2"))
               and r2["M1L"]["measured"] == 3, r2.get("error") or list(r2)[:5])
-        check("d. the tiny line carries round 2 ('q' counts, 'B' letters)", "q" in r1["tiny"] and "B" in r1["tiny"], r1.get("tiny"))
+        check("d. the tiny line carries round 2 ('q' counts, 'B' letters) and round 4 ('C')",
+              "q" in r1["tiny"] and "B" in r1["tiny"] and "C" in r1["tiny"], r1.get("tiny"))
+        check("d. round 4 (of_new3, frozen) grades C1 on the LIT entries", N.frozen_ok3() and "verdict" in (res.get("r3") or {}).get("C1", {}),
+              res.get("r3"))
         check("d. nothing new -> no rerun", N.pc_nightly(os.path.join(tmp, "repo"), now=sat, out_dir=od, days_dir=tmp).get("why") == "nothing new")
         check("d. a short budget -> no run", N.pc_nightly(os.path.join(tmp, "repo"), now=sat, out_dir=od + "2", days_dir=tmp, budget_s=5).get("ran") is False)
         old = N.FROZEN_SHA
@@ -196,8 +199,10 @@ def main() -> int:
     t2 = N.tiny({"measured_oos": 140, **{f"{b}_{f}": {"verdict": "fail", "skip": {"n": 31}, "adds_usd": -4200}
                                           for b in O.BOTS for f in O.FEATS}}, 330)
     check("e. a typical line keeps all 8 cells", all(c in t2 for c in N.CELLS) and t2["LVP"] == "F31:-42", t2)
-    t3 = N.tiny({**worst, "r2": {**{t: {"verdict": "fail"} for t in O2.GRADED}, "B1": {"verdict": "weak"}, "B2": {"verdict": "pass"}}}, 99999)
-    check("e. with round 2 still <= 160 B, 'q' and 'B' kept", N._n(t3) <= N.TINY_MAX and t3.get("q") == "P0F12W0" and t3.get("B") == "WP", t3)
+    t3 = N.tiny({**worst, "r2": {**{t: {"verdict": "fail"} for t in O2.GRADED}, "B1": {"verdict": "weak"}, "B2": {"verdict": "pass"}},
+                 "r3": {"C1": {"verdict": "fail", "skip": {"n": 9999, "sumR": 99999.0}}}}, 99999)
+    check("e. with rounds 2 + 4 still <= 160 B, 'q', 'B', 'C' kept", N._n(t3) <= N.TINY_MAX and t3.get("q") == "P0F12W0"
+          and t3.get("B") == "WP" and "C" in t3, (N._n(t3), t3))
     psrc = open(os.path.join(ROOT, "tools", "pc_report.py"), encoding="utf-8").read()
     check("e. pc_report reads ofnew_tiny.json as plain JSON (no engine import of the pack)",
           "ofnew_tiny.json" in psrc and "import of_new" not in psrc and "of_new_night import" not in psrc)
@@ -211,7 +216,7 @@ def main() -> int:
           "of_new_night.pc_nightly(_base(), budget_s=max(0.0, min(of_new_night.KICK_S, left_now - 900)))" in tsrc and '"of_new": of_nw' in tsrc)
     # f. safety
     bad = []
-    for fn in ("of_new.py", "of_new2.py", "of_new_night.py"):
+    for fn in ("of_new.py", "of_new2.py", "of_new3.py", "of_new_night.py"):
         tree = ast.parse(open(os.path.join(ROOT, "engine", fn), encoding="utf-8").read())
         mods = {nn.module for nn in ast.walk(tree) if isinstance(nn, ast.ImportFrom) and nn.module} | \
                {a.name for nn in ast.walk(tree) if isinstance(nn, ast.Import) for a in nn.names}
