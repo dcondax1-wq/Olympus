@@ -63,6 +63,18 @@
 // TradingHours, Account, Connection); the nested helper classes are FeedSeries / FeedInst (never NinjaScript's Series<T>).
 //  7. Live bars arrive through BarsRequest.Update after Request() (a bar is written once the NEXT bar exists, the same
 //     "closed" rule as Calculate.OnBarClose on the chart).
+//
+// CHRONOS EVENT JOURNAL (night-1215-chronos): every closed bar this add-on appends to a bar file is ALSO announced, right after
+// that append, as one line in an append-only journal with a sequence number and the timestamps the bot cannot see itself:
+//     le_feed\chronos\bars-<UTC yyyyMMdd>-feed-<run>.csv   (shadow mode: le_feed\shadow\chronos\...)
+//     seq,run,kind,root,tf,bar_open,o,h,l,c,v,tick_exch_ms,tick_recv_ms,detect_ms,write_ms,note
+// kind bar = a live closed bar (bar_open unix s UTC; tick_exch_ms / tick_recv_ms = the first trade of the NEXT bar: its exchange
+// time and when NinjaTrader handed it to this add-on, empty when not seen; detect_ms = when the update that closed the bar ran;
+// write_ms = when the journal line was handed to Windows, after the bar file append, so a reader of the line finds the bar in
+// the bar file), hist = a history (re)write of root/tf (note bars=N), hb = a heartbeat every 15 s (note connected=0|1), start.
+// seq counts 1, 2, 3 ... per run (run = 8 hex chars, new on every start): a missing number = a lost line, identifiable. One file
+// per UTC day, files older than 7 days are deleted. The bot's reader: engine/chronos/ (docs/CHRONOS_FEED.md). Off: create
+// le_feed\chronos_off.txt (read every 15 s). The bar files are written exactly as before either way.
 
 #region Using declarations
 using System;
@@ -137,7 +149,7 @@ namespace NinjaTrader.NinjaScript.AddOns
     public class LE_Feed : AddOnBase
     {
         // day-ops2: the build id in the status line (",v="): `python -m engine.ns_sync --stamp` after every edit
-        public const string LE_BUILD = "40d47424c8";
+        public const string LE_BUILD = "4494fe5f95";
         private const string Header = "time,open,high,low,close,volume";
         private const string DefaultInstrument = "MNQ 12-26";
         private const string TradingHoursName = "CME US Index Futures ETH";   // the chart's trading hours (SETUP.md step 4)
@@ -155,6 +167,111 @@ namespace NinjaTrader.NinjaScript.AddOns
         private static readonly object FileLock = new object();
         private static readonly object RunLock = new object();
         private static LE_Feed running;                    // one feed per NinjaTrader
+
+        // CHRONOS (night-1215): the append-only bar event journal (see the header). One writer per file: this add-on writes
+        // "-feed" files, an LE_BarFeed chart writes "-chart-<ROOT>" files. Every call is inside try/catch: a journal problem
+        // can never stop a bar file write.
+        private class ChronosJournal
+        {
+            private readonly object sync = new object();
+            private readonly string src;
+            private string run;
+            private string dir;
+            private string day;
+            private string path;
+            private long seq;
+            public volatile bool Off;
+            public int Problems;
+
+            public ChronosJournal(string src, string run)
+            {
+                this.src = src;
+                this.run = run;
+            }
+
+            public static long NowMs()
+            {
+                return (DateTime.UtcNow.Ticks - EpochTicks) / TimeSpan.TicksPerMillisecond;
+            }
+
+            public void SetDir(string d)
+            {
+                lock (sync)
+                {
+                    if (d != dir)
+                    {
+                        if (dir != null)
+                        {
+                            run = Guid.NewGuid().ToString("N").Substring(0, 8);   // a new folder = a new run: seq 1 again
+                            seq = 0;
+                        }
+                        dir = d;
+                        day = null;                            // the next line opens the day file in the new folder
+                    }
+                }
+            }
+
+            private static string Ms(long v)
+            {
+                return v > 0 ? v.ToString(CultureInfo.InvariantCulture) : "";
+            }
+
+            private static string Clean(string t)
+            {
+                return t == null ? "" : t.Replace(",", ";").Replace("\n", " ").Replace("\r", " ");
+            }
+
+            // ohlcv = "o,h,l,c,v" (5 fields) for a bar, null otherwise
+            public void Write(string kind, string root, int tf, long barOpen, string ohlcv, long tickExchMs, long tickRecvMs, long detectMs, string note)
+            {
+                if (Off || dir == null)
+                    return;
+                try
+                {
+                    lock (sync)
+                    {
+                        DateTime utc = DateTime.UtcNow;
+                        string d = utc.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
+                        if (d != day)
+                        {
+                            Directory.CreateDirectory(dir);
+                            path = Path.Combine(dir, "bars-" + d + "-" + src + "-" + run + ".csv");   // one writer per file
+                            if (!File.Exists(path))
+                                File.AppendAllText(path, "#chronos v1 seq,run,kind,root,tf,bar_open,o,h,l,c,v,tick_exch_ms,tick_recv_ms,detect_ms,write_ms,note\n");
+                            day = d;
+                            Prune(utc);
+                        }
+                        seq++;
+                        CultureInfo c = CultureInfo.InvariantCulture;
+                        string line = seq.ToString(c) + "," + run + "," + kind + "," + Clean(root) + "," + (tf > 0 ? tf.ToString(c) : "") + ","
+                                    + (barOpen > 0 ? barOpen.ToString(c) : "") + "," + (ohlcv ?? ",,,,") + "," + Ms(tickExchMs) + ","
+                                    + Ms(tickRecvMs) + "," + Ms(detectMs) + "," + NowMs().ToString(c) + "," + Clean(note) + "\n";
+                        File.AppendAllText(path, line);    // one short line: a reader takes only complete lines (ending in \n)
+                    }
+                }
+                catch (Exception)
+                {
+                    Problems++;                            // seq was already counted: the reader sees the missing number
+                }
+            }
+
+            private void Prune(DateTime utc)
+            {
+                try
+                {
+                    string keep = utc.AddDays(-7).ToString("yyyyMMdd", CultureInfo.InvariantCulture);
+                    foreach (string f in Directory.GetFiles(dir, "bars-*-" + src + "-*.csv"))
+                    {
+                        string n = Path.GetFileName(f);
+                        if (n.Length > 13 && string.CompareOrdinal(n.Substring(5, 8), keep) < 0)
+                            File.Delete(f);
+                    }
+                }
+                catch (Exception)
+                {
+                }
+            }
+        }
 
         // one bar file (5m or 1m) of one instrument, fed by its own BarsRequest
         private class FeedSeries
@@ -192,6 +309,8 @@ namespace NinjaTrader.NinjaScript.AddOns
             public string InstPath;
             public MarketData Md;
             public long LastOpenMinute = long.MinValue;
+            public long TickExchMs;                        // CHRONOS: the first trade of minute LastOpenMinute (exchange time, ms)
+            public long TickRecvMs;                        // ... and when NinjaTrader handed it to the add-on (wall clock, ms)
             public DateTime LastNew1mUtc = DateTime.UtcNow;   // wall clock of the last new closed 1-minute bar (or request)
             public DateTime LastResubUtc = DateTime.MinValue;
             public DateTime LastLiveBarUtc = DateTime.MinValue; // wall clock of the last LIVE closed 1-minute bar (not history)
@@ -214,6 +333,7 @@ namespace NinjaTrader.NinjaScript.AddOns
         private string accountsPath;
         private string ownerPath;
         private readonly string ownerToken = Guid.NewGuid().ToString("N");
+        private ChronosJournal journal;                    // CHRONOS (night-1215): created in Start, null before
         private DateTime startedUtc = DateTime.MinValue;
         private bool historyAnnounced;
         private readonly List<FeedInst> insts = new List<FeedInst>();
@@ -325,6 +445,8 @@ namespace NinjaTrader.NinjaScript.AddOns
             }
             listPath = Path.Combine(folder, "feed_instruments.txt");
             modePath = Path.Combine(folder, "le_feed_mode.txt");
+            journal = new ChronosJournal("feed", ownerToken.Substring(0, 8));
+            journal.Off = ChronosOff();
             ReadMode(false);
             statusPath = Path.Combine(barFolder, "le_feed_status.txt");
             logPath = Path.Combine(folder, "le_feed_log.txt");
@@ -355,6 +477,7 @@ namespace NinjaTrader.NinjaScript.AddOns
             Say("LE_Feed: started, writing bars to " + folder + " (no chart needed)");
             WriteStatus(DateTime.UtcNow, PriceConnected());    // proof of life at once, before the first bar
             lastStatus = DateTime.UtcNow;
+            journal.Write("start", "", 0, 0, null, 0, 0, 0, "build=" + LE_BUILD);
             timer = new System.Threading.Timer(OnTimer, null, 1000, TickMs);
         }
 
@@ -485,6 +608,12 @@ namespace NinjaTrader.NinjaScript.AddOns
                     ReadInstruments();
                 }
                 bool connected = PriceConnected();
+                if (journal != null)
+                {
+                    journal.Off = ChronosOff();
+                    journal.Write("hb", "", 0, 0, null, 0, 0, 0, "connected=" + (connected ? "1" : "0") + ";insts=" + insts.Count
+                                  + ";problems=" + journal.Problems);
+                }
                 bool reconnect = reconnectPending && (now - lastReconnectResub).TotalSeconds >= 30;
                 if (reconnect)
                 {
@@ -553,6 +682,19 @@ namespace NinjaTrader.NinjaScript.AddOns
                 i.StaleStreak = 0;
             int gap = ResubGapSeconds << Math.Min(i.StaleStreak, 4);
             return Math.Min(gap, 1800);
+        }
+
+        // CHRONOS: le_feed\chronos_off.txt present = no journal lines (the bar files are unchanged either way)
+        private bool ChronosOff()
+        {
+            try
+            {
+                return folder != null && File.Exists(Path.Combine(folder, "chronos_off.txt"));
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
         private static bool Failed(FeedInst i)
@@ -643,6 +785,8 @@ namespace NinjaTrader.NinjaScript.AddOns
             catch (Exception)
             {
             }
+            if (journal != null)
+                journal.SetDir(Path.Combine(barFolder, "chronos"));   // CHRONOS: the journal goes where the bars go
             if (apply)
             {
                 statusPath = Path.Combine(barFolder, "le_feed_status.txt");
@@ -905,6 +1049,7 @@ namespace NinjaTrader.NinjaScript.AddOns
                 }
                 int n = 0;
                 bool ok = false;
+                long histLast = 0;                         // CHRONOS: the newest bar the history wrote
                 lock (s.Sync)
                 {
                     if (gen != s.Gen || s.Req == null)
@@ -941,6 +1086,7 @@ namespace NinjaTrader.NinjaScript.AddOns
                     {
                         s.LinesInFile = n;
                         s.LastOpen = last;
+                        histLast = last;
                         s.NextIndex = Math.Max(0, lastClosed + 1);
                         s.Ready = true;
                         if (s.Minutes == 1)
@@ -951,6 +1097,8 @@ namespace NinjaTrader.NinjaScript.AddOns
                     else
                         s.Failed = true;
                 }
+                if (ok && journal != null)                 // CHRONOS: the bar file was rewritten (start / re-subscribe): no per-bar lines
+                    journal.Write("hist", s.Owner.Root, s.Minutes, histLast, null, 0, 0, 0, "bars=" + n);
                 string done = s.Owner.Name + " " + s.Minutes + "m: " + (ok ? n + " bars written to " + Path.GetFileName(s.FilePath) + "; appending each new bar" : "history NOT written");
                 if (!historyAnnounced || !ok)
                 {
@@ -980,6 +1128,7 @@ namespace NinjaTrader.NinjaScript.AddOns
         {
             // never wait on NinjaTrader's data thread: while the history is being written (the lock is busy) this tick is
             // skipped; the next one catches up, since the scan starts at NextIndex
+            long detectMs = ChronosJournal.NowMs();       // CHRONOS: when NinjaTrader ran this update (the tick that closes a bar)
             if (!System.Threading.Monitor.TryEnter(s.Sync))
                 return;
             try
@@ -1020,6 +1169,7 @@ namespace NinjaTrader.NinjaScript.AddOns
                             }
                             if (s.LinesInFile > s.MaxBars + TrimEvery)
                                 Trim(s);
+                            ChronosBar(s, bars, k, open, detectMs);   // after the bar file has the line: a reader of the event finds the bar
                         }
                         if (s.Minutes == 1)
                         {
@@ -1041,6 +1191,30 @@ namespace NinjaTrader.NinjaScript.AddOns
             }
         }
 
+        // CHRONOS: one journal line for a live closed bar (bar k of series s, already appended to its bar file). Never throws.
+        private void ChronosBar(FeedSeries s, Bars bars, int k, long open, long detectMs)
+        {
+            try
+            {
+                ChronosJournal j = journal;
+                if (j == null)
+                    return;
+                FeedInst i = s.Owner;
+                long close = open + 60L * s.Minutes;
+                long ex = 0, rc = 0;
+                if (i.LastOpenMinute == close)
+                {
+                    ex = i.TickExchMs;
+                    rc = i.TickRecvMs;
+                }
+                string l = Line(bars, k, open);
+                j.Write("bar", i.Root, s.Minutes, open, l.Substring(l.IndexOf(',') + 1), ex, rc, detectMs, "");
+            }
+            catch (Exception)
+            {
+            }
+        }
+
         // the first trade of every new minute -> <ROOT>_1m_open.csv (one line, swapped in whole), as LE_BarFeed.OnMarketData
         private void SafeMarketData(FeedInst i, MarketDataEventArgs e)
         {
@@ -1054,6 +1228,8 @@ namespace NinjaTrader.NinjaScript.AddOns
                 long minute = secs - secs % 60;
                 if (minute <= i.LastOpenMinute)
                     return;
+                i.TickExchMs = (utc.Ticks - EpochTicks) / TimeSpan.TicksPerMillisecond;   // CHRONOS: first trade of the minute
+                i.TickRecvMs = ChronosJournal.NowMs();
                 i.LastOpenMinute = minute;
                 string line = minute.ToString(CultureInfo.InvariantCulture) + "," + e.Price.ToString("0.########", CultureInfo.InvariantCulture) + "\n";
                 lock (FileLock)

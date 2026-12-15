@@ -945,6 +945,17 @@ def _poll_timing():
         print(f"[poll timing] off: {e.__class__.__name__}: {e}", flush=True)
 
 
+def _chronos_feed():
+    """CHRONOS feed (engine/chronos/, night-1215): reads NinjaTrader's bar event journal and logs the bar -> poll -> order
+    waterfall (logs/chronos/); LE_CHRONOS_TRACE=0 turns it off; the event wake is a separate opt-in (LE_CHRONOS_WAKE=1).
+    Read-only for trading. Never raises."""
+    try:
+        from engine.chronos import hook as _ch
+        _ch.install(BOT)
+    except Exception as e:
+        print(f"[chronos] off: {e.__class__.__name__}: {e}", flush=True)
+
+
 _HANG_FH = {}
 
 
@@ -997,6 +1008,7 @@ def _autostart_startup():
         return
     _listener_watch()                    # night-pcfix: a closed web port names its own cause (engine/listener_guard.py)
     _poll_timing()                       # before the bot can start
+    _chronos_feed()                      # after the poll timing (its wrappers sit inside these), before the bot can start
     if os.environ.get("LE_NO_AUTOSTART") == "1":
         WATCHDOG.autostart_info = {"disabled": "LE_NO_AUTOSTART=1"}
     else:
