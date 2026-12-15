@@ -71,6 +71,7 @@ because the proxy is mostly the price move itself (the 2026-11-30 verify lane fo
 | `tests.test_selfheal` | 14/14 (it caught a bare os.replace in of1m.extract: now fsutil.replace) |
 | `tests.test_lit_live --quick` / `python -m engine.ninjatrader --selftest` | OK / OK |
 | `run_area.py pc` (win_scripts skipped) | every failing suite fails the same on the base commit 14da3897 (checked: ops, pc_selftest, board, deadman, update_from_zip, trade_watch_atlas, no_flash, obsidian_brain, alert_audit, tickrec) or needs packages this container lacks (fastapi, pyarrow: the "0 ok / 0 bad" ones). No new failure from this branch |
+| `run_area.py oracle` | 6/8; strategy_health (89/93) and prometheus_nightly (24/26) fail the same on the base commit |
 
 ## What is left
 1. Lead: commit `data/of1m.on` to pc (turns on the 1m build + answers); add runner jobs: `python -X utf8 tools/data_pull.py --of`
