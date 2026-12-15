@@ -78,6 +78,56 @@ def kind_reason(k):
     return "TIME" if k in ("FLAT", "EOD") else k
 
 
+def ref_basis_gaps(built: str) -> dict:
+    """{sym: points}: the quarterly roll gaps recorded (data/<sym>_rolls.json) AFTER the reference files were built. data/ is
+    back-adjusted onto the NEWEST contract, so each later roll lifts the whole history by its gap; the references (research/second/
+    *_best.json, research/runs/lit_live.json) stay on the basis they were made on. Prices that depend on the level (ATLAS's EMA target
+    = a VIX day move of the price, LIT's size) are not shift-proof, so the replay takes these gaps off again (as
+    tools/edge_health.ref_basis_gap does): the run sits on the reference's own basis, bar for bar. redtests 2026-12-15: after the Dec
+    roll (NQ +276.75, ES +63.75) B's 2026-10-02 EMA stop read 31,116 vs the research's 30,839.25 (= +276.75) and its target +279.55."""
+    d = dt.date.fromisoformat(built[:10]) + dt.timedelta(days=1)
+    t_end = int(dt.datetime(d.year, d.month, d.day, 0, 0, tzinfo=ZoneInfo("America/New_York")).timestamp())
+    out = {}
+    for sym in ("NQ", "ES"):
+        try:
+            rolls = json.load(open(os.path.join(ROOT, "data", f"{sym}_rolls.json"), encoding="utf-8")).get("rolls") or []
+        except (OSError, ValueError):
+            rolls = []
+        out[sym] = float(sum(float(r.get("gap") or 0) for r in rolls if int(r.get("switch_t") or 0) >= t_end))
+    return out
+
+
+def ref_basis_bars(ref):
+    """Context: engine/fill_audit.load_bars (the bars tools/trade_watch's ATLAS twin replays) on the same reference basis as the
+    replay (ref_basis_gaps), so the twin and the bot see the same prices. No gap: a no-op."""
+    import contextlib
+    from engine import fill_audit as FA
+    g = float((getattr(ref, "gaps", None) or {}).get("NQ") or 0.0)
+
+    @contextlib.contextmanager
+    def cm():
+        if not g:
+            yield
+            return
+        keep = FA.load_bars
+        d5, d1 = keep()
+
+        def sh(d):
+            if d is None or not len(d):
+                return d
+            d = d.copy()
+            for c in ("open", "high", "low", "close"):
+                d[c] = d[c] - g
+            return d
+        s5, s1 = sh(d5), sh(d1)
+        FA.load_bars = lambda sym="NQ": (s5, s1)
+        try:
+            yield
+        finally:
+            FA.load_bars = keep
+    return cm()
+
+
 class Ref:
     def __init__(self):
         self.lit_p = json.load(open(os.path.join(ROOT, "live_model.json"), encoding="utf-8"))["lit"]
@@ -86,11 +136,16 @@ class Ref:
         for a in r["trades"]:
             t = dict(zip(r["trade_cols"], a))
             self.lit[t["day"]].append(t)
+        self.built = [str(r.get("built") or "")]
         self.sec = {k: collections.defaultdict(list) for k in REF_FILE}
         for k, f in REF_FILE.items():
-            for t in json.load(open(os.path.join(ROOT, f), encoding="utf-8"))["trades"]:
+            doc = json.load(open(os.path.join(ROOT, f), encoding="utf-8"))
+            self.built.append(str(doc.get("built") or ""))
+            for t in doc["trades"]:
                 if "2026-01-01" <= t["day"] <= "2026-10-16":
                     self.sec[k][t["day"]].append(t)
+        # the newest reference's build day: rolls after it are not in any reference (ema_best.json has no "built": the others' day)
+        self.gaps = ref_basis_gaps(max(x for x in self.built if x) if any(self.built) else "2026-10-16")
 
 
 class Harness:
@@ -108,6 +163,11 @@ class Harness:
             os.environ.pop(k, None)
         self.rp = rp = Replay()
         df1 = pd.read_csv(os.path.join(ROOT, "data", "NQ_1m.csv"))
+        gaps = getattr(ref, "gaps", None) or {}
+        for (sym, _tf), f in list(rp.frames.items()) + [(("NQ", "1m"), df1)]:     # onto the references' price basis (ref_basis_gaps)
+            if gaps.get(sym):
+                for c in ("open", "high", "low", "close"):
+                    f[c] = f[c] - gaps[sym]
         rp.frames[("NQ", "1m")] = df1[df1["time"] >= at("2026-07-01", 18, 0) - 70 * 86400].reset_index(drop=True)
         self.o1 = dict(zip(df1["time"].astype("int64"), df1["open"].astype(float)))
         self.c1 = dict(zip(df1["time"].astype("int64"), df1["close"].astype(float)))
