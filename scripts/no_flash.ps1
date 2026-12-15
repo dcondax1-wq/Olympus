@@ -30,7 +30,7 @@ function Say([string]$T) { Write-Host $T; $Lines.Add($T) }
 $Ours = @('OlympusPCReport', 'OlympusLiveSite', 'OlympusPublishNQ', 'LiquidityEngineOps', 'LiquidityEngine',
           'LiquidityEngine-Keeper', 'LiquidityEngine-WeeklyCare', 'LiquidityEngine-IndexPause', 'LiquidityEngine-IndexResume',
           'LiquidityEngineWake', 'LiquidityEngineSleep', 'OlympusWakeDaily', 'OlympusWakeSunday', 'OlympusClock',
-          'OlympusWeeklyBackup', 'OlympusAgencyMail', 'OlympusMoneyInbox', 'LE Money Engine', 'Kalshi to Jarvis')
+          'OlympusWeeklyBackup', 'OlympusAgencyMail', 'OlympusMoneyInbox', 'LE Money Engine', 'Kalshi to Jarvis', 'OlympusArgus')
 $ConsoleExe = @('powershell.exe', 'pwsh.exe', 'cmd.exe', 'python.exe', 'py.exe', 'python3.exe', 'w32tm.exe', 'conhost.exe')
 
 $isAdmin = $false

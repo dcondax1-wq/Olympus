@@ -100,7 +100,8 @@ def record(bot, now, lap, df5) -> dict | None:
         try:
             os.makedirs(os.path.dirname(p), exist_ok=True)
             if os.path.exists(p) and os.path.getsize(p) > MAX_BYTES:
-                os.replace(p, p + ".1")
+                from .fsutil import replace as _fs_replace   # botland 12-15: OneDrive-safe; no sleeps inside the poll
+                _fs_replace(p, p + ".1", sleep=lambda _s: None)
             with open(p, "a", encoding="utf-8") as f:
                 f.write(json.dumps(r, separators=(",", ":")) + "\n")
         except Exception:

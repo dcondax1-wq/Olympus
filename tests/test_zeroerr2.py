@@ -247,7 +247,7 @@ def test_rt22_followups(tmp):
         import importlib
         os.environ.setdefault("LE_NO_AUTOSTART", "1")
         srv = importlib.import_module("server")
-        r = TestClient(srv.app, client=("127.0.0.1", 50000)).get("/api/health/alive")
+        r = TestClient(srv.app, client=("127.0.0.1", 50000), base_url="http://127.0.0.1:8766").get("/api/health/alive")   # botland 12-15: /api reads need a known Host (not "testserver")
         check("f7. the real app answers /api/health/alive with {'ok': true}", r.status_code == 200 and r.json().get("ok") is True,
               (r.status_code, r.text[:100]))
     except Exception as e:  # noqa: BLE001

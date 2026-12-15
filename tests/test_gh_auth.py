@@ -228,6 +228,11 @@ def main():
         url = f"{base}/{OWN}/{NAME}.git"
         other_url = f"{base}/other/site.git"
         gh_auth.scope_urls = lambda repo=gh_auth.REPO: [f"{base}/{OWN}/{NAME}.git", f"{base}/{OWN}/{NAME}"]
+        # botland 12-15: autoupdate / remote_ctl now take code only from the trusted GitHub repo (tests.test_autoupdate_trust);
+        # this suite's fake GitHub is a local http server, so it is trusted here, and ONLY its own Olympus repo URL
+        from engine import autoupdate as _au
+        _orig_trusted = _au.trusted_url
+        _au.trusted_url = lambda u, _o=_orig_trusted: _o(u) or str(u or "").rstrip("/") in (f"{base}/{OWN}/{NAME}.git", f"{base}/{OWN}/{NAME}")
 
         def ls(u, env=None):
             r = heartbeat.run_cmd(["git", "ls-remote", u, "refs/heads/pc"], cwd=tmp, timeout=60,
@@ -464,6 +469,10 @@ def main():
             check("h. the bat has CRLF line ends", b"\r\n" in fh.read())
     finally:
         gh_auth.scope_urls = orig_scope
+        try:
+            _au.trusted_url = _orig_trusted
+        except NameError:
+            pass
         if srv:
             srv.shutdown()
         for k, v in saved_env.items():

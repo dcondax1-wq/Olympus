@@ -226,6 +226,8 @@ class FakeShell(au.Shell):
     def git(self, *args, timeout=120):
         self.calls.append(("git",) + args)
         a = list(args)
+        if a[:2] == ["remote", "get-url"]:     # botland 12-15: autoupdate checks the source is the trusted repo before a fetch
+            return 0, "https://github.com/dcondax1-wq/olympus.git\n"
         if a[:2] == ["rev-parse", "--abbrev-ref"]:
             return 0, "main\n"
         if a == ["rev-parse", "HEAD"]:
