@@ -177,3 +177,16 @@ html .zn-otitle { color: #8c9199 !important; }
 html .zn-tile { background: #141518 !important; border-color: #2a2d31 !important; box-shadow: 0 18px 40px -12px #000 !important; }
 html .zn-tile[data-cur="1"] { border-color: rgba(241, 193, 75, .6) !important; }
 html .zn-fab { background: rgba(26, 27, 30, .9) !important; border-color: rgba(255, 255, 255, .12) !important; box-shadow: 0 4px 14px rgba(0, 0, 0, .45) !important; }
+
+/* the 3D account ring (olympus/acct3d.css, nq/accounts): Summit cards on the ring, no violet floor or halo */
+html .a3-floor { background: radial-gradient(closest-side, rgba(255, 255, 255, .1), rgba(255, 255, 255, .03) 60%, transparent) !important; }
+html .a3-stage::before { background: none !important; }
+html .a3-card { background: linear-gradient(165deg, #1c1d20, #141518 70%) !important; border-color: rgba(255, 255, 255, .1) !important;
+  box-shadow: 0 22px 40px -20px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .08) !important; color: #eef0f3 !important; }
+html .a3-card.a3-front { box-shadow: 0 26px 50px -18px rgba(0, 0, 0, .85), inset 0 0 0 1px rgba(241, 193, 75, .35) !important; }
+html .a3-card h3 { color: #eef0f3 !important; font-weight: 600 !important; }
+html :is(.a3-card .a3-sub, .a3-rl) { color: #8c9199 !important; }
+html :is(.a3-card .a3-goal, .a3-card .a3-more) { color: #d3d6db !important; }
+html .a3-rt { stroke: rgba(255, 255, 255, .12) !important; }
+html .a3-dot i { background: #3a3d42 !important; }
+html .a3-dot.on i { background: #f1c14b !important; box-shadow: none !important; }

@@ -4,7 +4,7 @@
 .pr-card[data-level="bad"] { border-color: #ff5d6c; box-shadow: none; }
 .pr-card[data-level="warn"] { border-color: #f1c14b; box-shadow: none; }
 .pr-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.pr-h { margin: 0; font-size: 1rem; color: #f1c14b; letter-spacing: .02em; }
+.pr-h { margin: 0; font-size: 1rem; font-weight: 600; color: #eef0f3; letter-spacing: 0; }
 .pr-sum { font-size: .82rem; font-weight: 700; color: #77db89; }
 .pr-sum.warn { color: #f1c14b; } .pr-sum.bad { color: #ff5d6c; }
 .pr-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }

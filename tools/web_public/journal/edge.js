@@ -160,7 +160,7 @@ function renderHeat(rows) {
     svg.appendChild(sv('text', { x: 0, y: y0 + d * ch + ch / 2 + 4, fill: '#d0d3d7', 'font-size': 11 }, C.DAYS[d]));
     row.forEach((c, i) => {
       const a = c.enough && H.max ? 0.18 + 0.72 * Math.min(1, Math.abs(c.usd) / H.max) : 0;
-      const fill = !c.n ? 'rgba(255,255,255,.03)' : !c.enough ? 'rgba(255,255,255,.10)' : c.usd >= 0 ? `rgba(174, 184, 110, ${a.toFixed(2)})` : `rgba(201, 106, 74, ${a.toFixed(2)})`;
+      const fill = !c.n ? 'rgba(255,255,255,.03)' : !c.enough ? 'rgba(255,255,255,.10)' : c.usd >= 0 ? `rgba(119, 219, 137, ${a.toFixed(2)})` : `rgba(224, 145, 138, ${a.toFixed(2)})`;
       svg.appendChild(sv('rect', { x: x0 + i * cw + 1, y: y0 + d * ch + 1, width: Math.max(1, cw - 2), height: ch - 2, rx: 3, fill }));
       if (c.n && cw >= 16) svg.appendChild(sv('text', { x: x0 + i * cw + cw / 2, y: y0 + d * ch + ch / 2 + 3.5, 'text-anchor': 'middle', fill: c.enough ? '#e6e9ed' : '#9ea1a5', 'font-size': 9 }, String(c.n)));
     });
@@ -185,7 +185,7 @@ function renderMae(rows) {
   for (const x of rows) {
     if (x.mae == null || x.r == null) continue;
     const o = C.outcome(x.r);
-    svg.appendChild(sv('circle', { cx: X(x.mae).toFixed(1), cy: Y(x.r).toFixed(1), r: 2.4, fill: o === 'W' ? 'rgba(174, 184, 110, .75)' : o === 'L' ? 'rgba(224, 145, 138, .6)' : 'rgba(208, 211, 215, .45)' }));
+    svg.appendChild(sv('circle', { cx: X(x.mae).toFixed(1), cy: Y(x.r).toFixed(1), r: 2.4, fill: o === 'W' ? 'rgba(119, 219, 137, .75)' : o === 'L' ? 'rgba(224, 145, 138, .6)' : 'rgba(208, 211, 215, .45)' }));
   }
   const U = $('maeList'); clear(U);
   const last = rows.slice(-10).reverse();
