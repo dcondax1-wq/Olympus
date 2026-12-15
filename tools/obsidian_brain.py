@@ -866,8 +866,9 @@ def _put(path: str, text: str, wrote: list, base: str):
     wrote.append(os.path.relpath(path, base).replace(os.sep, "/"))
 
 
-def build(vault: str, root: str = ROOT, standalone: bool = True, sub: str | None = None) -> dict:
-    """Build the brain into <vault>/<sub>. Returns {ok, notes, wrote, removed, folder}. Never touches <vault>/Inbox once it exists."""
+def build(vault: str, root: str = ROOT, standalone: bool = True, sub: str | None = None, look: bool = True) -> dict:
+    """Build the brain into <vault>/<sub>. Returns {ok, notes, wrote, removed, folder}. Never touches <vault>/Inbox once it exists.
+    look=False: nothing under <vault>/.obsidian is written (tools/obsidian_push.py: the phone owns its settings once they exist)."""
     sub = sub or (SUB if standalone else PC_SUB)
     base = os.path.join(vault, sub)
     os.makedirs(base, exist_ok=True)
@@ -894,9 +895,9 @@ def build(vault: str, root: str = ROOT, standalone: bool = True, sub: str | None
             removed.append(rel.replace(os.sep, "/"))
     _put(man_path, json.dumps({"v": 1, "files": sorted(k.replace(os.sep, "/") for k in keep)}, indent=0) + "\n", wrote, vault)
     snip = os.path.join(vault, ".obsidian", "snippets", "zeus.css")
-    if not os.path.isfile(snip) or read_text(snip).startswith(CSS_MARK):
+    if look and not os.path.isfile(snip) or read_text(snip).startswith(CSS_MARK):
         _put(snip, CSS, wrote, vault)
-    if standalone:
+    if standalone and look:
         ob = os.path.join(vault, ".obsidian")
         home_rel = f"{sub}/ZEUS Home.md".replace(os.sep, "/")
         _put(os.path.join(ob, "graph.json"), json.dumps(GRAPH, indent=1) + "\n", wrote, vault)

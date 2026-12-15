@@ -77,7 +77,7 @@ export function mountObsidianSheet(o) {
       <li>Make a token: <code>github.com/settings/personal-access-tokens/new</code> → Repository access: <b>Only select repositories</b> → obsidian-vault → Permissions → <b>Contents: Read and write</b> → Generate → Copy.</li>
       <li>In Obsidian, install the community plugin <b>Git</b> and connect it to that repo with the same token (its guide walks you through it). Then paste the repo and the token here.</li>
     </ol></div>
-    <label>Repo<input id="obsRepo" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="demetrades2000-coder/obsidian-vault"></label>
+    <label>Repo<input id="obsRepo" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="dcondax1-wq/obsidian-vault"></label>
     <label>Token<input id="obsTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_… (kept on this phone only)"></label>
     <p class="err" id="obsErr"></p>
     <div class="sheet-row"><button class="btn ghost" type="button" id="obsSync">Sync now</button><button class="btn ghost" type="button" id="obsOff">Disconnect</button><button class="btn solid" type="submit" id="obsGo">Connect</button></div>

@@ -471,6 +471,7 @@ def main(argv=None) -> int:
     n.add_argument("--acct", default="")
     n.add_argument("--answers", default="")
     n.add_argument("--kind", default="claude_note", choices=("claude_note", "plan_changed"))
+    n.add_argument("--obsidian-answered", action="store_true", help="also mark the owner's Obsidian phone notes read (tools/obsidian_push.py)")
     o = sub.add_parser("owner")
     o.add_argument("text")
     o.add_argument("--acct", default="")
@@ -492,10 +493,15 @@ def main(argv=None) -> int:
                 dh_line += " (Board note: data fresh again, the stale note is cleared)"
         except Exception as e:  # noqa: BLE001
             dh_line = f"DATA  health check failed ({e.__class__.__name__})"
+        try:                                         # day-1215-obsidian: the owner's phone notes (tools/obsidian_push.py)
+            from tools import obsidian_push as OP
+            ob_lines = OP.board_lines(offline=getattr(a, "offline", False))
+        except Exception as e:  # noqa: BLE001
+            ob_lines = [f"OBSIDIAN  phone notes: check failed ({e.__class__.__name__})"]
         if getattr(a, "json", False):
-            print(json.dumps({**b, "data_health": dh_rows}, indent=1, ensure_ascii=False))
+            print(json.dumps({**b, "data_health": dh_rows, "obsidian": ob_lines}, indent=1, ensure_ascii=False))
         else:
-            print("\n".join(lines(b) + ([dh_line] if dh_line else [])))
+            print("\n".join(lines(b) + ([dh_line] if dh_line else []) + ob_lines))
         return 0
     if cmd in ("note", "owner"):
         if cmd == "note":
@@ -507,6 +513,9 @@ def main(argv=None) -> int:
             rec = write_note(a.text, kind=a.kind, acct=a.acct, answers=ans)
         else:
             rec = write_note(a.text, kind="owner_note", acct=a.acct, src="owner", via="chat")
+        if cmd == "note" and getattr(a, "obsidian_answered", False):
+            from tools import obsidian_push as OP
+            OP.mark_read()
         if rec is None:
             print("not saved")
             return 1

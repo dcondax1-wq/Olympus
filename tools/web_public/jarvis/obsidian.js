@@ -238,7 +238,7 @@ export function createVault(opts) {
   async function connect(c) {
     const repo = str(c && c.repo, 220).trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, '');
     const token = str(c && c.token, 400).trim();
-    if (!REPO_RX.test(repo)) throw new Error('Type the repo as owner/name, e.g. demetrades2000-coder/obsidian-vault');
+    if (!REPO_RX.test(repo)) throw new Error('Type the repo as owner/name, e.g. dcondax1-wq/obsidian-vault');
     if (!token || /\s/.test(token)) throw new Error('Paste the token (it starts with github_pat_)');
     const prev = cfg;
     cfg = { repo, token, branch: str(c && c.branch, 100).trim() };

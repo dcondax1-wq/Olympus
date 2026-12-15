@@ -1,16 +1,39 @@
-# ZEUS Brain on your iPhone (3 steps, free)
+# ZEUS Brain on your iPhone (phone only, free)
 
-ZEUS Brain is the Obsidian vault the bots write for you: 1,200+ linked notes (every trade, why each loss lost, each week,
-each news type, each Decide card, each hard rule, every write-up). The PC rebuilds it **once an hour** into your vault
-(`OLYMPUS/ZEUS Brain/`), the cloud night rebuilds the repo copy (`vault/`). Nothing to pay: no Obsidian Sync needed.
+ZEUS Brain is the Obsidian vault the bots write for you: 1,300+ linked notes (every trade, why each loss lost, each day and
+week, each Decide card, each lesson). Every night Claude pushes it to your **private** GitHub repo `obsidian-vault`; your
+iPhone pulls it from there. No PC, no iCloud, no paid Obsidian Sync. Notes you write on the phone go back the same way and
+Claude reads them.
 
-1. **PC, once (skip if done):** in the OLYMPUS folder paste
-   `python tools/obsidian_sync.py --setup "C:\Users\YOU\Documents\Obsidian\YourVault"` (your vault folder).
-   From then on the brain lands in `OLYMPUS/ZEUS Brain/` by itself (docs/OBSIDIAN_SYNC.md).
-2. **PC Obsidian, once:** the free **Git** community plugin pushes the vault to your private `obsidian-vault` repo
-   (the same setup Jarvis uses: docs/JARVIS_OBSIDIAN.md). In the plugin's settings set "Auto commit-and-sync interval" to 30.
-3. **iPhone:** App Store → **Obsidian** (free) → Create a vault → Settings → Community plugins → **Git** → "Clone an existing
-   remote repo" with the same repo and token → open **OLYMPUS/ZEUS Brain/ZEUS Home**. Tap the graph icon for the Graph view.
+## Set it up (once, about 10 minutes, all on the iPhone)
+
+**a. The private repo:** `obsidian-vault` on your GitHub account (already made). Keep it Private.
+
+**b. The token (the key the phone uses):**
+1. In Safari open `github.com/settings/personal-access-tokens/new`.
+2. Token name: `obsidian phone`. Expiration: 1 year (or what you like).
+3. Repository access: **Only select repositories** → pick **obsidian-vault**.
+4. Permissions → Repository permissions → **Contents: Read and write**.
+5. **Generate token** → Copy. Type or paste it **only into Obsidian** (step c). Never into a chat, never to Claude.
+
+**c. Obsidian on the iPhone:**
+1. App Store → **Obsidian** (free) → open it.
+2. **Create new vault** → name it `Olympus` → **Store in iCloud: OFF** → Create.
+3. Settings (gear) → **Community plugins** → **Turn on community plugins** → **Browse** → search **Git** →
+   **Install** → **Enable**.
+4. Open the command palette (swipe down, or the ⋯ menu → Command palette) → **Git: Clone an existing remote repo**.
+5. URL: `https://github.com/dcondax1-wq/obsidian-vault` → username: your GitHub name → password: the token from step b.
+   Clone into the vault root (leave the folder empty); if it asks about the `.obsidian` folder, say the repo has one.
+6. When it is done, close and reopen Obsidian → open **ZEUS Brain/ZEUS Home**. Tap the graph icon for the Graph view.
+
+**d. Git plugin settings** (Settings → Git): **Pull on startup: ON**, **Auto commit-and-sync interval: 10** (minutes).
+That's it: the brain updates by itself, and what you write is sent back every 10 minutes.
+
+## Your own notes (they reach Claude)
+
+Write in `Inbox/` (or any folder that is not `ZEUS Brain/`). Claude never changes them. At the start of every chat Claude
+sees the notes you added or changed since it last read them (the "OWNER OBSIDIAN NOTES (new)" block) and answers them.
+Don't edit notes inside `ZEUS Brain/`: they are rebuilt every night.
 
 ## What to open first
 
@@ -19,11 +42,24 @@ each news type, each Decide card, each hard rule, every write-up). The PC rebuil
 | ZEUS Home | accounts, this week in $, the real (live + paper) trades, what the losses teach, every hub |
 | ZEUS Weeks → Week ... | the weekly review: each bot's trades and $, best / worst, why the losers lost, the news |
 | Days → Day ... | the daily note: what each bot did, every trade, the day's lessons, the news, the research |
-| ZEUS Lessons → Lesson ... | the learning layer: each reason code (never worked, worked then turned, shaken out, news hit, the 4 checklist flags), recounted on every build, with examples and "would skipping pay?" |
+| ZEUS Lessons → Lesson ... | each loss reason, recounted on every build, with examples and "would skipping pay?" |
 | ZEUS Decisions → Decide ... | each Decide card with its $ a month and Claude's recommendation |
 | ZEUS Dataview | live tables, only if you add the free Dataview plugin (everything else reads fine without it) |
 
-Write your own notes in `Inbox/` (or anywhere outside `ZEUS Brain/`): the brain never overwrites them.
+## Optional: the PC route
 
-For Claude: the builder is `tools/obsidian_brain.py` + `tools/obsidian_more.py` (deterministic, no clock; `--check` for stale);
-test `python -X utf8 -m tests.test_obsidian_brain` (area pc).
+The PC can also write the brain into a vault on the PC (`python tools/obsidian_sync.py --setup "<vault folder>"`,
+docs/OBSIDIAN_SYNC.md). Not needed for the phone. If you use both, point the PC vault at the same `obsidian-vault` repo with
+the Git plugin. Don't put the vault in iCloud on Windows: Obsidian's own help warns it can duplicate or corrupt files.
+
+## For Claude
+
+- Push: `python tools/obsidian_push.py` (`--dry-run` first; `--repo-dir PATH` for a checkout). Runs every night in
+  `tools/learn_night.py` right after the vault/ rebuild (soft, `--skip obsidian`). Repo: env `LE_OBSIDIAN_REPO`
+  (default `dcondax1-wq/obsidian-vault`); the cloud needs it attached (add_repo, push access), no token in code.
+  Writes only `ZEUS Brain/`, `.obsidian/` only when absent, the Inbox start note only when `Inbox/` is absent, and
+  `.claude_read.json` (read marker). Never the owner's notes.
+- Phone notes: `python tools/board.py read` shows them; `python tools/board.py note "..." --answers all --obsidian-answered`
+  marks them read (or `python tools/obsidian_push.py --mark-read`).
+- Builder: `tools/obsidian_brain.py` + `tools/obsidian_more.py` (deterministic, no clock; `--check` for stale).
+- Tests: `python -X utf8 -m tests.test_obsidian_push` and `python -X utf8 -m tests.test_obsidian_brain` (area pc).

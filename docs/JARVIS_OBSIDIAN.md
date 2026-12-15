@@ -2,18 +2,21 @@
 
 Jarvis reads your Obsidian vault, answers from it and adds to it (only after you say yes). Free. Phone first.
 
-**New (2026-11-16): the PC writes into the vault by itself** every 15 minutes: the bots' day, each trade with its picture, the nightly
+**New (2026-12-15): the vault lives in the private repo `dcondax1-wq/obsidian-vault`.** Claude pushes ZEUS Brain into it every
+night and the iPhone clones it with the Obsidian Git plugin (phone-only steps: docs/OBSIDIAN.md). Jarvis reads the same repo.
+
+**2026-11-16: the PC can also write into the vault by itself** every 15 minutes: the bots' day, each trade with its picture, the nightly
 learning, your business checklist and STATE, in `OLYMPUS/Sync/` (one setup line: docs/OBSIDIAN_SYNC.md).
 
 ## Set it up (once, about 5 minutes)
 
 First, in Obsidian: Settings → Community plugins → Browse → install **Git** and turn it on.
 
-1. On github.com, make a **private** repo named `obsidian-vault` (+ → New repository → Private → Create).
+1. The **private** repo `obsidian-vault` (already made; if not: github.com → + → New repository → Private → Create).
 2. Make a token: `github.com/settings/personal-access-tokens/new` → Repository access: **Only select repositories** →
    `obsidian-vault` → Permissions → **Contents: Read and write** → Generate → Copy. Use it in the Git plugin too (it asks
    for your GitHub name and this token), so the vault syncs to the repo.
-3. In Jarvis: ⋯ → **Obsidian** → paste `demetrades2000-coder/obsidian-vault` and the token → **Connect**.
+3. In Jarvis: ⋯ → **Obsidian** → paste `dcondax1-wq/obsidian-vault` and the token → **Connect**.
 
 No GitHub yet? Same screen: paste a note and Jarvis answers from it today. Anything you save waits on the phone and goes
 to the vault once you connect.

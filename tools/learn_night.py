@@ -36,6 +36,7 @@ Steps (each soft and its own process with a time limit: one failing never stops 
   + payday   tools/money/payday_plan.py --asof live --only plan (1,000 runs, ~1 min) + tools/nqdash_export.py: the first-payout forecast
              from tonight's board (every real account the PC reports, Rapid EOD 25K #2 included) -> business/payday.json (night-payday)
   + brain    tools/obsidian_brain.py: rebuild the ZEUS Brain vault (vault/: new days, trades, research, lessons, links); --skip brain
+  + obsidian tools/obsidian_push.py: push the same brain to the owner's private obsidian-vault repo (his iPhone); soft; --skip obsidian
   7 report   before / after -> research/learn/night_cloud.json (gitignored) + the printed table
 Research only: never trades, never touches live_model*.json (hashed before / after, a change is reported loudly).
 Tests: python -X utf8 -m tests.test_learn_night (fake steps, no network).
@@ -381,6 +382,13 @@ def run(a, runner=None, say=print, root: str = ROOT, days_dir: str = PC_DAYS, ca
             res["brain"] = {"ok": True, "notes": br["notes"], "wrote": len(br["wrote"]), "removed": len(br["removed"])}
         except Exception as e:  # noqa: BLE001
             res["brain"] = {"ok": False, "why": f"{e.__class__.__name__}: {e}"[:200]}
+    if ("obsidian" not in skip and (res.get("brain") or {}).get("ok") and os.path.abspath(root) == os.path.abspath(ROOT)
+            and os.environ.get("LE_OBSIDIAN", "1") != "0"):
+        try:                                   # day-1215-obsidian: the same brain to the owner's private obsidian-vault repo (his iPhone); soft
+            from tools import obsidian_push
+            res["obsidian"] = obsidian_push.push(root=root, say=lambda *_: None)
+        except Exception as e:  # noqa: BLE001
+            res["obsidian"] = {"ok": False, "why": f"{e.__class__.__name__}: {e}"[:200]}
     after = snapshot(root)
     h1 = hashes(root)
     rows = changes(before, after)
@@ -397,7 +405,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="ZEUS learn night (cloud): pull the PC's days, edge health, anatomy, ZEUS Lab, card, Decide")
     ap.add_argument("--no-pull", action="store_true")
     ap.add_argument("--wait", type=float, default=None, help="minutes to wait for the PC's answer (tools/data_pull.py --wait)")
-    ap.add_argument("--skip", default="", help="comma list of: " + ", ".join(STEPS + ("brain",)))
+    ap.add_argument("--skip", default="", help="comma list of: " + ", ".join(STEPS + ("brain", "obsidian")))
     ap.add_argument("--full", action="store_true", help="the anatomy's rules too (slow)")
     ap.add_argument("--fetch", action="store_true", help="edge health: refresh CBOE's VIX first")
     ap.add_argument("--dry-run", action="store_true")
@@ -417,6 +425,9 @@ def main(argv=None) -> int:
                    else "nothing new for the Decide card") if r.get("ok") else str(r.get("why"))
         elif s == "brain":
             txt = (f"ZEUS Brain: {r.get('notes')} notes, {r.get('wrote')} updated, {r.get('removed')} removed (vault/)" if r.get("ok") else str(r.get("why")))
+        elif s == "obsidian":
+            txt = ((r.get("msg") + " (pushed to the phone vault)" if r.get("committed") else "phone vault already up to date")
+                   if r.get("ok") else "skipped: " + str(r.get("why")))
         elif not r.get("ok") and r.get("tail"):
             txt += ": " + " / ".join(r["tail"][-2:])[:160]
         print(f"| {s} | {txt} |")
