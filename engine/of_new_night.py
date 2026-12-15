@@ -24,25 +24,36 @@ import time
 
 from . import of_cands as K
 from . import of_new as O
+from . import of_new2 as O2
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FROZEN_SHA = "8ab86ebb96b1cf939d66525bf913795f1b56dcf4c493d71a052808bd88fecb1e"   # engine/of_new.py as pre-registered (31527b18)
+FROZEN_SHA2 = "068f8dd4bcbcd16b3477e44e081e1443d0018041644432fde0a0b668969fdd69"   # engine/of_new2.py as pre-registered (DESIGN2 0af4ef2f, 9b963b05)
 KICK_S, MIN_S = 120.0, 30.0
 TINY_MAX = 160
 V = 1
 USD = {"LIT": 500.0, "ATLAS": 250.0}
 CELLS = tuple(f"{b[0]}{f}" for b in O.BOTS for f in O.FEATS)           # LVP LEX LVA LOR AVP AEX AVA AOR
-DROP = ("v", "LOR", "AOR", "d")                                         # cut first when over TINY_MAX (OR is rarely measured)
+DROP = ("v", "LOR", "AOR", "d")                                         # cut first when over TINY_MAX (OR is rarely measured; "q" / "B" = round 2, kept)
+
+
+def _sha(name: str) -> str | None:
+    import hashlib
+    try:
+        with open(os.path.join(ROOT, "engine", name), "rb") as fh:
+            return hashlib.sha256(fh.read().replace(b"\r\n", b"\n")).hexdigest()
+    except OSError:
+        return None
 
 
 def frozen_ok() -> bool:
     """engine/of_new.py is the pre-registered file (sha256 of its LF text: a Windows CRLF checkout still matches)."""
-    import hashlib
-    try:
-        with open(os.path.join(ROOT, "engine", "of_new.py"), "rb") as fh:
-            return hashlib.sha256(fh.read().replace(b"\r\n", b"\n")).hexdigest() == FROZEN_SHA
-    except OSError:
-        return False
+    return _sha("of_new.py") == FROZEN_SHA
+
+
+def frozen_ok2() -> bool:
+    """engine/of_new2.py (round 2) is the pre-registered file."""
+    return _sha("of_new2.py") == FROZEN_SHA2
 
 
 def compute(days_dir: str, ledger: str = O.LEDGER) -> dict:
@@ -57,7 +68,25 @@ def compute(days_dir: str, ledger: str = O.LEDGER) -> dict:
             g["adds_usd"] = round(-(g["skip"].get("sumR") or 0.0) * USD[b])
     res["measured_oos"] = sum(1 for x in rows if any(x["f"].get(k) is not None for k in O.FEATS)
                               and not (O.SAMPLE[0] <= x["day"] <= O.SAMPLE[1]))
+    led2 = os.path.join(os.path.dirname(ledger), "entries2.json")
+    if frozen_ok2() and os.path.exists(led2):          # round 2 (DESIGN2.md): management, execution, day type, lambda, re-tests, B1 / B2
+        try:                                           # (its own try: round 1's answer never depends on round 2)
+            r2 = O2.evaluate(O2.score(A, O.load_entries(led2)), "oos")
+            for t in O2.GRADED:
+                r2[t]["verdict"] = O2.verdict(r2[t])
+            for t in ("B1", "B2"):
+                r2[t]["verdict"] = verdict_b(r2[t])
+            res["r2"] = r2
+        except Exception as e:  # noqa: BLE001
+            res["r2"] = {"error": f"{e.__class__.__name__}: {str(e)[:80]}"}
     return res
+
+
+def verdict_b(g: dict) -> str:
+    """DESIGN2 B: weak while < 10 trades sized up; pass when the x1.5 trades' mean R beats the rest with p < 0.10 and adds $."""
+    if (g.get("x1.5_n") or 0) < 10 or g.get("p") is None:
+        return "weak"
+    return "pass" if g["p"] < 0.10 and (g.get("adds_usd") or 0) > 0 else "fail"
 
 
 def cell(g: dict) -> str:
@@ -72,6 +101,11 @@ def tiny(res: dict, days: int | None = None) -> dict:
             g = res.get(f"{b}_{f}")
             if isinstance(g, dict):
                 out[f"{b[0]}{f}"] = cell(g)
+    r2 = res.get("r2")
+    if isinstance(r2, dict):                           # round 2: counts of P / F / W over its 12 tests, then B1 / B2 letters
+        vs = [r2[t].get("verdict", "weak") for t in O2.GRADED if isinstance(r2.get(t), dict)]
+        out["q"] = f"P{vs.count('pass')}F{vs.count('fail')}W{vs.count('weak')}"
+        out["B"] = "".join({"pass": "P", "fail": "F"}.get((r2.get(t) or {}).get("verdict"), "W") for t in ("B1", "B2"))
     return fit(out)
 
 
@@ -116,7 +150,7 @@ def pc_nightly(root: str = ROOT, now: float | None = None, out_dir: str | None =
             return {"ran": False, "why": "no order-flow summary days"}
         fsig = K._fsig(sig)
         st = K._rj(sp, {})
-        if st.get("files") == fsig and st.get("sha") == FROZEN_SHA and os.path.exists(tp):
+        if st.get("files") == fsig and st.get("sha") == FROZEN_SHA and st.get("sha2") == _sha("of_new2.py") and os.path.exists(tp):
             return {"ran": False, "why": "nothing new"}
         res = compute(dd, os.path.join(root, "research", "night-1215", "ofnew", "entries.json"))
         if "error" in res:
@@ -129,7 +163,7 @@ def pc_nightly(root: str = ROOT, now: float | None = None, out_dir: str | None =
         ti = tiny(res, len(sig))
         K._wj(tp, ti)
         K._wj(sp, {"day": dt.datetime.fromtimestamp(now, ZoneInfo("America/New_York")).date().isoformat(), "files": fsig,
-                   "sha": FROZEN_SHA, "secs": res["secs"], "verdicts": {k: v[0] for k, v in ti.items() if k in CELLS}})
+                   "sha": FROZEN_SHA, "sha2": _sha("of_new2.py"), "secs": res["secs"], "verdicts": {k: v[0] for k, v in ti.items() if k in CELLS}})
         return {"ran": True, "secs": res["secs"], "tiny": ti}
     except Exception as e:  # noqa: BLE001
         return {"ran": False, "error": f"{e.__class__.__name__}: {str(e)[:80]}"}
