@@ -254,33 +254,21 @@ def main(argv=None) -> int:
     if a.fetch:
         print(LT.fetch_days()[1])
     text = dump(build(a.pc_days))
-    if a.check:
-        try:
-            with open(a.out, encoding="utf-8") as fh:
-                same = fh.read() == text
-        except OSError:
-            same = False
-        print("trades.json is current" if same else "trades.json is STALE: run python tools/trading_export.py")
-        return 0 if same else 1
     old_live = [t for t in ((_load(a.out, {}) or {}).get("trades") or []) if t.get("src") == "live"]
-    new_live = [t for t in json.loads(text)["trades"] if t.get("src") == "live"]
-    if len(new_live) < len(old_live) and a.pc_days is None:
-        # the data branch was not readable here (the cloud): never shrink the real trade history; only scrub account digits
-        b = _load(a.out, {}) or {}
-        for t in b.get("trades") or []:
-            t.pop("a4", None)
-        for x in (b.get("accts") or {}).values():
-            x.pop("a4", None)
-        with open(a.out, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(dump(b))
-        print(f"kept {a.out}: the rebuild had {len(new_live)} live trades vs {len(old_live)} in the file (data branch not readable here)")
-        return 0
     if a.pc_days is None and old_live:
         # day-stalefiles 2026-12-03: the cloud only holds the PC's last few days (data/pc_days/, ntfy answers), so a rebuild has FEWER live
         # rows per account than the file: carry the older real rows forward (by id, no digits) instead of dropping them
+        # day-alarms 2026-12-15: this used to KEEP the whole old file whenever the rebuild had fewer live rows than it (a container
+        # without data/pc_days, or one whose pull held fewer days than the file), so trades.json froze for 10 days while the PC traded.
+        # Now every run merges: the rebuild's rows (newest days) + the file's older real rows, once each (by id and by account+minute).
         b = json.loads(text)
         have = {t.get("id") for t in b["trades"]}
-        lost = [t for t in old_live if t.get("id") not in have]
+        have_min = {(t.get("ak"), int(t.get("t") or 0) // 60) for t in b["trades"] if t.get("src") == "live"}
+        lost = [t for t in old_live if t.get("id") not in have and (t.get("ak"), int(t.get("t") or 0) // 60) not in have_min]
+        ob = (_load(a.out, {}) or {}).get("data_branch") or None
+        if ob and (not b.get("data_branch") or str(ob.get("to") or "") > str(b["data_branch"].get("to") or "")):
+            b["data_branch"] = ob                          # no newer PC day folders here: keep what the file already knew
+            text = dump(b)
         if lost:
             for t in lost:
                 t.pop("a4", None)
@@ -296,6 +284,14 @@ def main(argv=None) -> int:
                 k = f"{r['src']}_{r['bot'].lower()}"
                 b["upto"][k] = max(b["upto"].get(k, ""), r["day"])
             text = dump(b)
+    if a.check:
+        try:
+            with open(a.out, encoding="utf-8") as fh:
+                same = fh.read() == text
+        except OSError:
+            same = False
+        print("trades.json is current" if same else "trades.json is STALE: run python tools/trading_export.py")
+        return 0 if same else 1
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     with open(a.out, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(text)

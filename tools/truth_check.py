@@ -51,7 +51,8 @@ AK = {"z50k": "z50k", "z25k2": "z25k2", "atlas": "atlas25f", "rapid": "rapid25",
 CONST = {25000, 24000, 25100, 26100, 26350, 26500, 26850, 27100, 52600, 26000, 50000, 48000, 50100, 52100, 53000, 53600, 54100, 51000, 24500, 25500, 26250}
 # how old each feed may be before it is called stale (seconds)
 MAX_AGE = {"pc": 20 * 60, "home.json": 6 * 3600, "data.json": 26 * 3600, "nq/brief.json": 26 * 3600, "edge.json": 30 * 3600,
-           "kalshi/k8.json": 26 * 3600, "trading/trades.json": 3 * 86400, "business/payday.json": 3 * 86400, "business/fleet_plan.json": 30 * 86400,   # fleet plan: monthly (tools/freshness.SLA)
+           "kalshi/k8.json": 26 * 3600, "trading/trades.json": 3 * 86400, "business/payday.json": 8 * 86400,   # payday: a weekly 1,000-run forecast (day-alarms 12-15), not a daily feed
+           "business/fleet_plan.json": 30 * 86400,   # fleet plan: monthly (tools/freshness.SLA)
            "nq/news_week.json": 3 * 86400}
 
 
