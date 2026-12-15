@@ -50,7 +50,19 @@ combo sync, price limit), on LIT's own order path. Next speed win; not touched t
 The PC is far slower than the cloud (Surface 2026-10-25: 32 s polls); the le-live steps will show where, after one day.
 
 ## Tests (before = pc a0e7a3bd, after = this branch)
-RESULTS_TABLE
+| Test | Before | After |
+|---|---|---|
+| test_lit_live (live loop = backtest) | 9,941 polls / 120 days, 0 differences (+29 on known day 04-03) | identical: 0 differences (+29 on 04-03) |
+| smoke | 10/11 (test_atlas_deep red, already red on pc per STATE) | 10/11, same one |
+| ninjatrader --selftest | pass | pass |
+| test_atlas_miss | 29/29 | 29/29 |
+| account B funded / local / min_room / start / account_box | 71/71, 28/28, 21/21, 32/32, 41/41 | same |
+| test_second_account_b --quick | 45/47 (10-02 EMA: research $ +1,159.54 vs +1,176.69 booked) | 45/47, the same two |
+| test_atlas_exec | OK | OK |
+| test_poll_timing | 14/15 ("other threads" check, already red) | 14/15, same one (order expectation updated: alerts after the save) |
+| test_loopspeed (new) | n/a | 18/18 |
+
+Full test_second_account_b (~85 min) not run to the end on either side (my 15-min timeout); the quick run is identical.
 
 ## Risks
 - If the PC's slow part is the bars fetch or LIT's own run (both still before ATLAS), this does not fully fix it. The
