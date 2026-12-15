@@ -351,15 +351,27 @@ class _Laps:
     """Wall time per step of one poll (night-1215-loopspeed): lap(name) books the time since the previous lap under name;
     add(name, ms) books a step timed elsewhere. block() -> health["poll_steps"] (carried in the le-live post)."""
 
-    def __init__(self, t0, now=None):
+    def __init__(self, t0, now=None, clock=None):
         self.t0 = self.tp = t0
         self.now = now
         self.ms = {}
+        self.at = {}                          # step -> bot-clock seconds after the poll's start when it ended (waterfall)
+        self.clock = clock
+        self.c0 = self._c()
+
+    def _c(self):
+        try:
+            return float(self.clock()) if self.clock is not None else None
+        except Exception:
+            return None
 
     def __call__(self, name):
         t = time.perf_counter()
         self.ms[name] = self.ms.get(name, 0) + int(round((t - self.tp) * 1000))
         self.tp = t
+        c = self._c()
+        if c is not None and self.c0 is not None:
+            self.at[name] = round(c - self.c0, 3)
 
     def add(self, name, ms):
         self.ms[name] = self.ms.get(name, 0) + int(ms)
@@ -1497,7 +1509,7 @@ class LiveBot:
         sym, tf = self.cfg["sym"], self.cfg["tf"]
         secs = TF_SECONDS[tf]
         now = int(self.clock())
-        lap = _Laps(t0, now)                  # night-1215-loopspeed: where the poll's time goes (health["poll_steps"], le-live post)
+        lap = _Laps(t0, now, self.clock)                  # night-1215-loopspeed: where the poll's time goes (health["poll_steps"], le-live post)
         self._laps, self._tail_deferred_now = lap, []
         if self.last_poll is not None and now < self.last_poll - 5:
             self._log("warn", f"clock moved backwards by {self.last_poll - now}s (last poll {_et(self.last_poll):%H:%M:%S} ET, now {_et(now):%H:%M:%S})")
@@ -1692,6 +1704,11 @@ class LiveBot:
             ro = [x for x in (self.health.get("atlas_opens") or []) if x.get("tb") != lp["tb"]]
             self.health["atlas_opens"] = (ro + [dict(lp)])[-12:]     # the last 12 opens B probed (le-live: lates at a glance)
         self.health["poll_steps"] = ps
+        try:                                  # chronos waterfall: one JSONL row per poll, p50 / p95 per 5m open (engine/poll_waterfall.py)
+            from . import poll_waterfall as _pw
+            _pw.record(self, now, lap, df_full if model == "lit" else df)
+        except Exception as e:
+            self._note_error(f"poll waterfall failed: {e.__class__.__name__}: {e}")
         return self.state
 
     # ------------------------------------------------------------------ read-only tail of the poll (night-1215-loopspeed)

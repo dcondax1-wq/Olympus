@@ -104,6 +104,15 @@ def poll_steps_block(ps, opens=None) -> dict | None:
     return out
 
 
+def waterfall_block(w) -> dict | None:
+    """health.poll.waterfall (engine/poll_waterfall.summary): p50 / p95 seconds per stage over the last 5m-open polls."""
+    if not isinstance(w, dict) or not w.get("n"):
+        return None
+    num = lambda x: round(float(x), 3) if isinstance(x, (int, float)) else None
+    return {"n": _i(w.get("n")), **{clean_text(k, 24): {"p50": num(v.get("p50")), "p95": num(v.get("p95"))}
+                                    for k, v in list(w.items())[:14] if isinstance(v, dict)}}
+
+
 def bg_block(b) -> dict | None:
     """health.poll.bg: the background worker process (engine/bg_worker.py) that runs the paper work off the trading process:
     on / why off, its pid, jobs done, errors, restarts, the last job of each kind (wall / CPU ms). Small. None before it."""
@@ -855,7 +864,8 @@ def pc_health(bot, now=None) -> dict:
                      "last_error": clean_text(h.get("last_error"), 160), "last_error_t": _i(h.get("last_error_t")),
                      "poll_ms": _i(h.get("poll_ms")), "lit_ms": _i(h.get("lit_ms")), "bg": bg_block(h.get("bg")),
                      "stages": poll_stages_block(h.get("poll_stages")),
-                     "steps": poll_steps_block(h.get("poll_steps"), h.get("atlas_opens"))},
+                     "steps": poll_steps_block(h.get("poll_steps"), h.get("atlas_opens")),
+                     "waterfall": waterfall_block(h.get("waterfall"))},
             "lit": {**_lit_stage(st), "setups_today": len(sigs), "last_setup": last_sig,
                     "day_trades": _i(st.get("day_trades")), "price": _f(st.get("price"))},
             "orders": {"today": len(sent), "entries_today": len(entries), "last": last_order,

@@ -1564,7 +1564,13 @@ class AccountB:
         df1x = df1
         if df1 is not None and len(df1) and int(df1["time"].max()) < tb:
             df1x = pd.concat([df1[cols], bar], ignore_index=True)
+        c0 = float(self.clock())
         pr = _second.run(df5x, one_min=df1x, now=now, cfg=sub, lit=[])
+        try:                                              # chronos waterfall: ATLAS's model run at the open (seconds after it)
+            self.last_probe = {**(getattr(self, "last_probe", None) or {}), "calc_start_s": round(c0 - tb, 3),
+                               "calc_end_s": round(float(self.clock()) - tb, 3)}
+        except Exception:
+            pass
         # every member's signal on this 5m open, in the configured member order (spec "strategies": EMA > MACD > S/R)
         sigs = []
         for k in keys:
@@ -1664,6 +1670,10 @@ class AccountB:
         self.log("system", f"{head}: ROUTED MARKET {q} MNQ on {self.name} ({int(self.clock()) - tb} s after the open), stop {act['stop']:,.2f}, "
                            f"target {act['target']:,.2f}; size {'; '.join(sz['reasons'][-3:])}")
         rr = self.route(act)
+        try:                                              # chronos waterfall: the order handed to the adapter (submitted)
+            self.last_probe = {**(getattr(self, "last_probe", None) or {}), "sub_s": round(float(self.clock()) - tb, 3)}
+        except Exception:
+            pass
         if rr.get("ok") is not False:
             self._push_entry(act, q)
         elif self.never_placed(tb, rr):

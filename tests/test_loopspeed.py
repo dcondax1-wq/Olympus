@@ -18,6 +18,7 @@ the time is checked again right before the order.
      size (never bigger); price past the stop / target = not chased
   4. the time again right before the order: a probe that became > MAX_AGE_S late while it ran sends nothing ("late")
   5. the le-live post carries the steps: accounts.poll_steps_block small (< 1.5 KB), live_publish keeps it
+  6. the chronos waterfall (engine/poll_waterfall.py): one JSONL row per poll, the open's row with every timestamp, p50 / p95
 """
 from __future__ import annotations
 
@@ -93,6 +94,7 @@ def replay(H, day, trade, budget):
     ab = ab_block("builder25k", day)
     b, fake = bot_b(H, f"loop_{budget}_{day}", tb - 1500, ab)
     b.cfg["tail_budget"] = budget
+    b.cfg["waterfall_path"] = os.path.join(H.tmp, f"wf_{budget}.jsonl")
     b.cfg.pop("poll_sec", None)
     slow(b, H)
     polls = simulate(H, b, fake, tb - 1500 + 2, tb + 600)
@@ -131,6 +133,16 @@ def part12(H):
     check("1. ... poll_steps has the step times (bars, lit_run, route, atlas, total)",
           all(k in (ps.get("ms") or {}) for k in ("bars", "lit_run", "route", "atlas")) and ps.get("total_ms") is not None, ps)
 
+    from engine import poll_waterfall as PW
+    rows = PW.load(b.cfg["waterfall_path"])
+    ro = [r for r in rows if r.get("open") and r.get("tb") == tb]
+    w = b.health.get("waterfall") or {}
+    check("6. chronos waterfall: one JSONL row per poll; the open's row has read / LIT calc / routed / ATLAS probe-calc-sent",
+          len(rows) == len(polls) and len(ro) == 1 and all(ro[0].get(k) is not None for k in ("read", "calc_start", "calc_end", "routed"))
+          and all(k in ro[0].get("atlas_open", {}) for k in ("probe_s", "calc_start_s", "calc_end_s", "send_s", "sub_s"))
+          and ro[0]["atlas_open"]["sub_s"] <= 5, (len(rows), len(polls), ro))
+    check("6. ... p50 / p95 summary in health (le-live health.poll.waterfall)", w.get("n", 0) >= 5 and "lit_calc" in w
+          and "atlas_sent" in w, w)
     b2, polls2, _ = replay(H, day, trade, False)
     first2 = {o: min((w - o for w, _e, _ in polls2 if w >= o), default=None) for o in opens}
     late = [v for v in first2.values() if v is None or v > 45]
