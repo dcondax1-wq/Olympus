@@ -1700,6 +1700,10 @@ class AccountB:
                        code="open", since=int(self.open_t))
             return
         self.seen.add(("probe", tb))
+        try:                                              # night-1215-loopspeed: how late after the open B looked (le-live post)
+            self.last_probe = {"tb": tb, "age_s": age, "probe_s": round(float(self.clock()) - tb, 1)}
+        except Exception:
+            pass
         px, est = self.mark(sym, now, bar_t=tb)
         now_px = None
         if late is not None:
@@ -1723,7 +1727,13 @@ class AccountB:
         df1x = df1
         if df1 is not None and len(df1) and int(df1["time"].max()) < tb:
             df1x = pd.concat([df1[cols], bar], ignore_index=True)
+        c0 = float(self.clock())
         pr = _second.run(df5x, one_min=df1x, now=now, cfg=sub, lit=[])
+        try:                                              # chronos waterfall: ATLAS's model run at the open (seconds after it)
+            self.last_probe = {**(getattr(self, "last_probe", None) or {}), "calc_start_s": round(c0 - tb, 3),
+                               "calc_end_s": round(float(self.clock()) - tb, 3)}
+        except Exception:
+            pass
         # every member's signal on this 5m open, in the configured member order (spec "strategies": EMA > MACD > S/R)
         sigs = []
         for k in keys:
@@ -1780,22 +1790,27 @@ class AccountB:
                                 now_px)
                 if not why and not lp["ok"]:
                     why = lp["why"]
+            # night-1215-loopspeed: size from the larger of the open's stop distance and each latest price's (only shrinks);
+            # E4 adds its LIMIT (the worst fill) as one more price, and its reward is counted from the limit
+            e4 = lp is not None and lp.get("ok")
+            risk_sz, why_px = self.size_risk(t, d, risk, px, *([lp["limit"]] if e4 else []))
+            if not why and why_px:
+                why = why_px
+            tgt_sz = float(lp["tgt_pts"]) if e4 else tgt
             sz = {"qty": 0, "reasons": []}
             if not why:
                 try:
-                    if lp is not None:
-                        # E4: sized from the limit (the worst fill) against the unchanged structural stop; never more micros
-                        # than the same signal on time (a larger stop distance can only lower the size)
-                        st_ = self.eval_state(now)
-                        sz = self.size({"risk_pts": max(risk, float(lp["risk_pts"])), "tgt_pts": float(lp["tgt_pts"])}, st_, k)
+                    st_ = self.eval_state(now)
+                    sz = self.size({"risk_pts": risk_sz, "tgt_pts": tgt_sz}, st_, k)
+                    if e4:
+                        # E4 backstop: never more micros than the same signal on time (a larger stop distance can only
+                        # lower the size; this holds even if the sizing were ever not monotonic)
                         sz0 = self.size({"risk_pts": risk, "tgt_pts": tgt}, st_, k)
                         if int(sz["qty"]) > int(sz0["qty"]):
                             sz = {**sz, "qty": int(sz0["qty"]),
                                   "reasons": list(sz["reasons"]) + [f"late: capped at the on-time size {int(sz0['qty'])}"]}
                         sz["reasons"] = list(sz["reasons"]) + [f"late {age} s: LIMIT {lp['limit']:,.2f} (open "
                                                                f"{float(t['entry']):,.2f}, cap {lp['cap']:.2f} pts, R:R {lp['rr']:.2f})"]
-                    else:
-                        sz = self.size({"risk_pts": risk, "tgt_pts": tgt}, self.eval_state(now), k)
                 except Exception as e:
                     sz = {"qty": 0, "reasons": [f"sizing failed ({e.__class__.__name__}: {e}): not traded"]}
                 self.last_size = {"qty": sz["qty"], "key": k, "reasons": [str(x)[:120] for x in sz["reasons"]][-6:], "t": int(now)}
@@ -1826,6 +1841,16 @@ class AccountB:
             self.seen.discard(("probe", tb))
             self.log("risk", f"{head} NOT routed on account B yet: {why_c} (tried again at the next poll while the open is fresh)")
             return
+        lag = int(self.clock()) - tb                      # night-1215-loopspeed: the time again, right before the order
+        max_s = MAX_AGE_S if late is None else int(late["max_age_s"])     # E4 (flag ON, LIMIT entry): its own window
+        if lag > max_s:
+            self.log("risk", f"{head} NOT routed on account B: {lag} s after the open when the order was ready (max {max_s} s)")
+            self._hold(tb, k, f"late: the order was ready {lag} s after the open (max {max_s} s): not sent")
+            return
+        try:
+            self.last_probe = {**(getattr(self, "last_probe", None) or {}), "send_s": round(float(self.clock()) - tb, 1)}
+        except Exception:
+            pass
         q = int(sz["qty"])
         self.open_t = tb
         self.prov[tb] = {"key": k, "short": nm, "qty": q, "model_qty": int(t.get("qty") or 0), "dir": d, "est": est,
@@ -1839,6 +1864,10 @@ class AccountB:
                            f"{q} MNQ on {self.name} ({int(self.clock()) - tb} s after the open), stop {act['stop']:,.2f}, "
                            f"target {act['target']:,.2f}; size {'; '.join(sz['reasons'][-3:])}")
         rr = self.route(act)
+        try:                                              # chronos waterfall: the order handed to the adapter (submitted)
+            self.last_probe = {**(getattr(self, "last_probe", None) or {}), "sub_s": round(float(self.clock()) - tb, 3)}
+        except Exception:
+            pass
         if rr.get("ok") is not False:
             self._push_entry(act, q)
         elif self.never_placed(tb, rr):
@@ -1890,6 +1919,32 @@ class AccountB:
             return isinstance(ad, NinjaTraderAdapter)
         except Exception:
             return False
+
+    def size_risk(self, t, d, risk, *px_now):
+        """(points to size from, why not) for a probe (night-1215-loopspeed, every probe: on time and late). The MARKET order
+        fills at the price NOW, not the open the signal priced: size from the LARGER of the open's stop distance and the
+        distance from each latest known price (px_now: the open's mark, a late probe's price now; LIT's last close) to the
+        stop, so the size can only shrink;
+        a price already past the stop or the target is not chased. Never raises."""
+        try:
+            stop, tgt = float(t["stop"]), float(t["target"])
+            pxs = []
+            for p in (*px_now, (getattr(self.bot, "state", None) or {}).get("price")):
+                try:
+                    if p is not None and float(p) > 0:
+                        pxs.append(float(p))
+                except (TypeError, ValueError):
+                    pass
+            r = float(risk)
+            for p in pxs:
+                if (p - stop) * d <= 0:
+                    return r, f"the price {p:,.2f} is already past the stop {stop:,.2f}: not chased"
+                if (tgt - p) * d <= 0:
+                    return r, f"the price {p:,.2f} is already past the target {tgt:,.2f}: not chased"
+                r = max(r, (p - stop) * d)
+            return r, None
+        except Exception:
+            return risk, None
 
     def size(self, trade: dict, state, key=None) -> dict:
         """Micros for one entry (module qty(); engine/rapid.RapidAtlas sizes its own way)."""

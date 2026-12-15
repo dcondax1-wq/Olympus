@@ -343,6 +343,45 @@ def next_wake(now: float, offsets=(2.0, 32.0)) -> float:
     return m + 120.0
 
 
+TAIL_MIN_S = 3.0          # a read-only tail step needs at least this many seconds before the next scheduled poll
+TAIL_FORCE_S = 300        # ... but one deferred this long runs anyway (when it ends before the next 5m open's first poll)
+
+
+class _Laps:
+    """Wall time per step of one poll (night-1215-loopspeed): lap(name) books the time since the previous lap under name;
+    add(name, ms) books a step timed elsewhere. block() -> health["poll_steps"] (carried in the le-live post)."""
+
+    def __init__(self, t0, now=None, clock=None):
+        self.t0 = self.tp = t0
+        self.now = now
+        self.ms = {}
+        self.at = {}                          # step -> bot-clock seconds after the poll's start when it ended (waterfall)
+        self.clock = clock
+        self.c0 = self._c()
+
+    def _c(self):
+        try:
+            return float(self.clock()) if self.clock is not None else None
+        except Exception:
+            return None
+
+    def __call__(self, name):
+        t = time.perf_counter()
+        self.ms[name] = self.ms.get(name, 0) + int(round((t - self.tp) * 1000))
+        self.tp = t
+        c = self._c()
+        if c is not None and self.c0 is not None:
+            self.at[name] = round(c - self.c0, 3)
+
+    def add(self, name, ms):
+        self.ms[name] = self.ms.get(name, 0) + int(ms)
+        self.tp = time.perf_counter()
+
+    def block(self, now, deferred=None) -> dict:
+        total = int(round((time.perf_counter() - self.t0) * 1000))
+        return {"t": int(now), "total_ms": total, "ms": dict(self.ms), "deferred": list(deferred or [])}
+
+
 def rapid_blitzes_of(bot) -> list:
     """BLITZ's lanes on the Rapid EOD 25K evals of `bot` (engine/rapid_blitz.py; any bot-like object: getattr only)."""
     return [x for x in (getattr(bot, "acct_rb", None), getattr(bot, "acct_rb2", None), getattr(bot, "acct_rb3", None))
@@ -428,6 +467,8 @@ class LiveBot:
         self._arc = {}                   # (sym, tf) -> the NinjaTrader archive in memory (data/nt_bars, engine/pcbars.py)
         self.accts = None                # engine/multi_account.AccountRouter: the start cfg's extra accounts (None = one account)
         self.brain = None                # engine/brain.py: the Bot Brain snapshot of the last poll (read-only, built after routing)
+        self._tail_ms, self._tail_since = {}, {}   # night-1215-loopspeed: read-only tail steps' cost (ms) / first deferral
+        self._laps, self._tail_deferred_now = None, []
         self.second = None               # engine/second.py: the paper second strategies' last run (display)
         self.atlas_v2 = None             # engine/atlas_v2.py: the ATLAS v2 PAPER shadow state (paper thread, never routed)
         self.blitz = None                # engine/blitz.py: the BLITZ scalper PAPER shadow state (paper thread, never routed)
@@ -1468,6 +1509,8 @@ class LiveBot:
         sym, tf = self.cfg["sym"], self.cfg["tf"]
         secs = TF_SECONDS[tf]
         now = int(self.clock())
+        lap = _Laps(t0, now, self.clock)                  # night-1215-loopspeed: where the poll's time goes (health["poll_steps"], le-live post)
+        self._laps, self._tail_deferred_now = lap, []
         if self.last_poll is not None and now < self.last_poll - 5:
             self._log("warn", f"clock moved backwards by {self.last_poll - now}s (last poll {_et(self.last_poll):%H:%M:%S} ET, now {_et(now):%H:%M:%S})")
         self.health["fallback"] = False
@@ -1479,7 +1522,9 @@ class LiveBot:
             self._void_unplaced_exits()
             self._push_recount_fix()
         self._refresh_guard()
+        lap("prep")
         df, drops = self._merged(sym, tf, now, secs)
+        lap("bars")
         if len(df) == 0:
             raise RuntimeError("no bars available (history empty and refresh failed)")
         self.health["dropped"] = drops
@@ -1531,6 +1576,7 @@ class LiveBot:
         if model == "lit":
             from . import lit_live
             df1 = self._lit_1m(sym, now, int(df_full["time"].min())) if lit_p.get("tf") == "1m" else None
+            lap("bars_1m")
             # forming / early: an entry is decided the moment its 1m CISD candle closes and routed at market at once
             # (state "enter_now"), sized from the forming 1m bar's open when the feed shows it (research/writeups/lit-live-fills.md)
             brain_keep = {}                   # the Bot Brain reads this run's market after the poll (engine/brain.py)
@@ -1538,6 +1584,7 @@ class LiveBot:
                                forming=self._forming.get((sym, 60)) if df1 is not None else None, early=True,
                                learn=True, es_df=self._learn_es(sym, tf, now, secs),   # learning loop (engine/lit_learn.py)
                                keep=brain_keep)
+            lap("lit_run")
             last1 = int(df1["time"].max()) if df1 is not None and len(df1) else None
             self.health["last_1m_bar_t"] = last1
             self.health["bar_1m_behind"] = bool(last1 is not None and mopen and last1 + 60 < now - now % 60)
@@ -1608,31 +1655,108 @@ class LiveBot:
                 self.health["price_limit"] = _pl.update(df_full, df1, now) or None
             except Exception as e:
                 self._note_error(f"price-limit reading failed: {e.__class__.__name__}: {e}")
+        lap("lit_misc")
         self._route_signals(res, sym, now, secs)
+        lap("route")
         self.health["lit_ms"] = int((time.perf_counter() - t0) * 1000)   # poll start -> LIT decided and routed
         self._guards_tick(now)
+        lap("guards")
         self._life_tick(now)
-        self._alerts_tick(now)
+        lap("life")
         self.health["poll_ms"] = int((time.perf_counter() - t0) * 1000)
         self.health["last_ok_poll"] = now
         self.health["ok"] = not (self.health["stale"] and mopen) and not self.health["desync"]
         self._save_state()
+        lap("save")
         if model == "lit":                    # after routing and the state save: never delays an order
             # account C (OFF by default): BLITZ on its own account right after LIT's routing, before the slower read-only
             # work: its edge needs the entry at the next bar's open (research/writeups/blitz-25k.md: 1 minute late halves the
             # 2-week pass). ATLAS still goes first on the other side: its opposite entry closes C first (AccountB._c_yield).
             self._account_c_tick(df_full, df1, sym, now)
+            lap("c_route")
             self._rapid_blitz_tick(df_full, df1, sym, now)        # BLITZ on a Rapid EOD 25K eval (OFF unless one runs)
-            self._learn_es(sym, tf, now, secs, refresh=True)       # ES bars for the next polls' learning features
-            self._brain_tick(res, lit_p, now, brain_keep)
+            lap("rapid")
             self._second_route_tick(df_full, df1, res, sym, now)   # routed second strategies (OFF by default): LIT routed first
+            lap("second_route")
+            # night-1215-loopspeed: ATLAS (account B) BEFORE the read-only work (ES learning bars, Bot Brain, alerts, charts):
+            # its 5m open is probed within seconds of the poll's start, not after them (12-10: 59 "too late" holds)
             self._account_b_tick(df_full, df1, sym, now)           # account B (OFF by default): its own account, after LIT
+            lap("atlas")
             self._fleet_tick(sym, now)                             # the fleet (OFF by default): copies of LIT / ATLAS / BLITZ
+            lap("fleet")
             self._keepalive_tick(df1, now)                         # MFFU 7-day keep-alive (OFF by default, engine/keepalive.py)
-            self._tp_alert_tick(df_full, df1, sym, now)            # "your call" alert at +2.5R and turning (read-only, engine/tp_alert.py)
-            self._second_tick(df_full, df1, res, now)
-            self._chart_tick(df_full, df1, res, now, brain_keep)  # trade pictures, background thread (read-only)
+            lap("keepalive")
+        # ---- read-only work, after every order: alerts, ES learning bars, Bot Brain, "your call", paper twins, charts.
+        # The real bot runs a step only while it fits before the next scheduled poll (+2 s / +32 s); a step that does not
+        # fit waits for a poll with room (forced after TAIL_FORCE_S, never across a 5m open), so a slow step can no longer push the next poll
+        # (and the next 5m open's ATLAS probe) a minute late (night-1215-loopspeed)
+        self._tail_step("alerts", self._alerts_tick, now)
+        if model == "lit":
+            self._tail_step("es_learn", self._learn_es, sym, tf, now, secs, refresh=True, due=self._es_due(now))   # ES bars for the next polls' learning features
+            self._tail_step("brain", self._brain_tick, res, lit_p, now, brain_keep)
+            self._tail_step("tp_alert", self._tp_alert_tick, df_full, df1, sym, now)   # "your call" alert at +2.5R and turning (read-only, engine/tp_alert.py)
+            self._tail_step("second", self._second_tick, df_full, df1, res, now)
+            self._tail_step("charts", self._chart_tick, df_full, df1, res, now, brain_keep)  # trade pictures, background thread (read-only)
+        ps = lap.block(now, deferred=self._tail_deferred_now)
+        lp = getattr(getattr(self, "acct_b", None), "last_probe", None)
+        if isinstance(lp, dict) and lp.get("tb") and now - int(lp["tb"]) < 300:
+            ps["atlas_open"] = dict(lp)       # this 5m open: B's probe seconds after it (age_s = the poll's start)
+            ro = [x for x in (self.health.get("atlas_opens") or []) if x.get("tb") != lp["tb"]]
+            self.health["atlas_opens"] = (ro + [dict(lp)])[-12:]     # the last 12 opens B probed (le-live: lates at a glance)
+        self.health["poll_steps"] = ps
+        try:                                  # chronos waterfall: one JSONL row per poll, p50 / p95 per 5m open (engine/poll_waterfall.py)
+            from . import poll_waterfall as _pw
+            _pw.record(self, now, lap, df_full if model == "lit" else df)
+        except Exception as e:
+            self._note_error(f"poll waterfall failed: {e.__class__.__name__}: {e}")
         return self.state
+
+    # ------------------------------------------------------------------ read-only tail of the poll (night-1215-loopspeed)
+    def _es_due(self, now) -> bool:
+        """_learn_es(refresh=True) would fetch new ES bars this poll (the heavy part: the ES merge, every 5 minutes)."""
+        if self.state_path != STATE_PATH:
+            return False
+        c = getattr(self, "_es_cache", None)
+        return not c or now - c[0] >= 300
+
+    def _tail_on(self) -> bool:
+        """The read-only tail is budgeted only in the real bot on the aligned schedule (cfg "tail_budget" forces it on / off;
+        test harnesses keep running every step, as before)."""
+        f = (self.cfg or {}).get("tail_budget")
+        if f is not None:
+            return bool(f)
+        ps = float((self.cfg or {}).get("poll_sec", 60) or 60)
+        return self.state_path == STATE_PATH and (self.cfg or {}).get("poll_align") is not False and ps >= 30
+
+    def _tail_step(self, name, fn, *a, due=True, **k):
+        """Run one read-only step of the poll if it fits before the next scheduled poll, else defer it (poll_steps
+        "deferred"). A step deferred for TAIL_FORCE_S runs anyway when it still ends before the next 5m open's first poll.
+        due=False = the step has nothing heavy to do this poll (ES bars cached): it runs at once, unbudgeted, untimed."""
+        lap = getattr(self, "_laps", None)
+        if due and self._tail_on():
+            try:
+                offs = (self.cfg or {}).get("poll_offsets") or (2.0, 32.0)
+                start = float(getattr(lap, "now", None) or self.clock())
+                t_now = float(self.clock())
+                need = max(TAIL_MIN_S, self._tail_ms.get(name, 0) / 1000.0 * 1.25)
+                if next_wake(start, offs) - t_now < need:
+                    since = self._tail_since.setdefault(name, start)
+                    open_poll = (math.floor(t_now / 300.0) + 1) * 300.0 + min(float(x) for x in offs)   # next 5m open's 1st poll
+                    if start - since < TAIL_FORCE_S or t_now + need > open_poll - 1.0:
+                        self._tail_deferred_now.append(name)
+                        return None
+            except Exception:
+                pass
+        t1 = float(self.clock())              # the bot's clock (time.time in the real bot): what the schedule runs on
+        try:
+            return fn(*a, **k)
+        finally:
+            if due:
+                ms = max(0, int((float(self.clock()) - t1) * 1000))
+                self._tail_ms[name] = max(ms, int(self._tail_ms.get(name, 0) * 0.8))   # slow to forget a slow run
+                self._tail_since.pop(name, None)
+                if lap is not None:
+                    lap.add(name, ms)
 
     def _tp_alert_tick(self, df5, df1, sym, now):
         """day-tpalert: one "your call" line per open trade (any account / lane) at >= +2.5R best and turning; logs the alert and

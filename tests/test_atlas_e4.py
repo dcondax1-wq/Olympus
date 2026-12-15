@@ -2,7 +2,7 @@
 data/account_b.json "late_entry" (OFF by default). Run: python -X utf8 -m tests.test_atlas_e4
 
   1. flag OFF = today: a replay of the last 40 days of real NQ bars (every ATLAS member signal, probed at +12 / +62 / +90 /
-     +130 s) gives the same orders and the same held reasons as the pre-E4 code (commit 1bf8c3f9, when git has it) and the
+     +130 s) gives the same orders and the same held reasons as the pre-E4 base (loopspeed d9714f7f, when git has it) and the
      same on-time orders with the flag ON; a late open with the flag OFF is held "late (max 45 s)", nothing sent
   2. limit math: open -/+ min(2 pts, 0.10 x stop), rounded to a tick toward the open, long and short
   3. expiry: past the limit / the stop / the target, less than 1:1 left, no price now, no 1m bar at the open, older than 120 s,
@@ -34,7 +34,7 @@ from tests import test_atlas_miss as M  # noqa: E402
 
 RES = []
 TB, KEY, SIG = M.TB, M.KEY, M.SIG          # S/R LONG at the 10:10 ET open: entry 26289.50, stop 26210.75, target 26440.25
-REF_COMMIT = "1bf8c3f9"                     # pc before E4
+REF_COMMIT = "d9714f7f"                     # night-1215-loopspeed, the base E4 is built on (pre-E4)
 
 
 def check(name, cond, info=""):
