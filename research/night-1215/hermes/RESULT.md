@@ -49,8 +49,8 @@ Branch `night-1215-hermes`. Everything new is **OFF by default and Sim-only**. N
 | `python -m engine.nt_socket --selftest` | 20/20 |
 | `python -X utf8 -m tests.test_fast_entry` | 21/21 |
 | `python tests/smoke.py` | 10/11: `test_atlas_deep` 16/17 fails **identically on the untouched base** (not this branch) |
-| `python -X utf8 -m tests.test_lit_live` (full) | see LIT_LIVE line below |
-| account B suites | see ACCOUNT_B line below |
+| `python -X utf8 -m tests.test_lit_live` (full) | **OK**: day-end 120/120 identical; intraday 9,941 polls 0 differences (+29 on the known day 2026-04-03); LiveBot paper 2/2 entries, 2/2 exits |
+| account B suites | funded 72/72, local 29/29, min_room 21/21, start 32/32; `test_second_account_b` 4 FAIL (ema_lon_vix research-trade checks 2026-10-02 / 08-19) **identical on the untouched base e1e51dfc** (pre-existing, not this branch) |
 
 ## Risks / limits (honest)
 - v1 routes **micro MARKET entries only**: no scale-in adds (refused, `route_adds = False`), no minis split, no limit entries.
