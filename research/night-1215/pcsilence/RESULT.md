@@ -61,7 +61,6 @@ arms, never starts or stops the bot, never asks for admin, never disables the ad
 | `tests.test_pcsilence` (new, in run_area pc) | - | **55/55** |
 | `tests.test_report_keeper` | 19/19 | 19/19 |
 | `tests/smoke.py` | 10/11 (atlas_deep d: already red on pc, see STATE) | 10/11 (same) |
-
 | `tests.test_argus2` (new, ARGUS v2) | - | **114/114** |
 | `tests.test_argus` (v1, moved into the package) | 134/134 | 134/134 |
 | guards 82/82, account_b_local 28/28, account_b_funded 71/71, atlas_exec, autorun 100/100, faststart 12/12, rapid_arm 19/19 | green | green |
