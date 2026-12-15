@@ -22,7 +22,7 @@ SRC = os.path.join(ROOT, "research", "lab", "payday_plan.json")
 OUT = os.path.join(ROOT, "tools", "web_public", "business", "payday.json")
 KEEP = ("name", "first_pay_p10", "first_pay_p25", "first_pay_med", "first_pay_p75", "first_pay_p90", "first_pay_usd", "first_pay_usd_p10",
         "p_by_dec31", "p_by_jan15", "p_by_jan31", "p_no_pay_6m", "p_lost_before_pay", "funded_med", "funded_p10", "p_funded_by_dec31")
-ACCTS = ("Z50", "N25", "A25", "R25")
+ACCTS = ("Z50", "N25", "A25", "R25", "R2")        # R2 = Rapid EOD 25K #2 (payday_plan --asof live, night-payday 12-15)
 NEWS_SRC = os.path.join(ROOT, "data", "news", "events.csv")
 NEWS_OUT = os.path.join(ROOT, "tools", "web_public", "nq", "news_week.json")
 MKT_OUT = os.path.join(ROOT, "tools", "web_public", "nq", "markets_daily.json")   # day-ascend-mkt: the Markets page's DAILY figures

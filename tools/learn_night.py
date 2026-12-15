@@ -33,6 +33,8 @@ Steps (each soft and its own process with a time limit: one failing never stops 
              one phone line only when a fix passes; never a live change
   + forward  tools/forward_paper.py: the watched leads (research/forward/DESIGN.md) on the newest sessions vs their own backtest
              band -> research/forward/forward.json + one journal.jsonl line per rule per week; promote / demote flags only
+  + payday   tools/money/payday_plan.py --asof live --only plan (1,000 runs, ~1 min) + tools/nqdash_export.py: the first-payout forecast
+             from tonight's board (every real account the PC reports, Rapid EOD 25K #2 included) -> business/payday.json (night-payday)
   + brain    tools/obsidian_brain.py: rebuild the ZEUS Brain vault (vault/: new days, trades, research, lessons, links); --skip brain
   7 report   before / after -> research/learn/night_cloud.json (gitignored) + the printed table
 Research only: never trades, never touches live_model*.json (hashed before / after, a change is reported loudly).
@@ -62,8 +64,9 @@ WHY = os.path.join(ROOT, "tools", "web_public", "why", "why.json")
 LAB = os.path.join(ROOT, "tools", "web_public", "business", "lab.json")
 REPORT = os.path.join(ROOT, "research", "learn", "night_cloud.json")
 PROTECTED = ("live_model.json", "live_model_lit.json", "live_model_engine.json", "second_model.json", "data/account_b.json")
-STEPS = ("pull", "backfill", "oos", "ofgrad", "livegap", "edge", "costs", "anatomy", "lab", "learned", "decide", "hub", "blitz", "forward", "nqsite")
-LIMIT_S = {"ofgrad": 120, "pull": 1500, "backfill": 1800, "oos": 3000, "livegap": 600, "edge": 1200, "costs": 900, "anatomy": 2400, "lab": 2400, "blitz": 3600, "forward": 900}
+STEPS = ("pull", "backfill", "oos", "ofgrad", "livegap", "edge", "costs", "anatomy", "lab", "learned", "decide", "hub", "blitz", "forward", "payday",
+         "nqsite")
+LIMIT_S = {"payday": 900, "ofgrad": 120, "pull": 1500, "backfill": 1800, "oos": 3000, "livegap": 600, "edge": 1200, "costs": 900, "anatomy": 2400, "lab": 2400, "blitz": 3600, "forward": 900}
 CARD_MAX_BYTES = 6000
 DECIDE_MAX_NEW = 3                       # proposals added per night at most (the owner's card stays short)
 _ID = re.compile(r"[a-z0-9][a-z0-9_-]{1,39}")
@@ -201,6 +204,9 @@ def plan(a) -> list:
         out.append(("blitz", [["research/blitz/learn.py", "night"]]))   # -> research/blitz/lessons.jsonl; Sunday ET the re-test
     if "forward" not in skip:              # big-forward 2026-11-26: every watched lead scored on NEW sessions vs its own backtest band
         out.append(("forward", [["tools/forward_paper.py"]]))   # -> research/forward/forward.json + journal.jsonl (paper only)
+    if "payday" not in skip:               # night-payday 2026-12-15: the payday forecast from TONIGHT's board (it said Dec 7 on Dec 15 and
+        out.append(("payday", [["tools/money/payday_plan.py", "--asof", "live", "--only", "plan"],   # truth_check's 8-day alarm fired)
+                               ["tools/nqdash_export.py"]]))     # -> research/lab/payday_plan.json -> tools/web_public/business/payday.json
     if "oflearn" not in skip:              # day-oflearn 2026-11-26 (owner: "keep building order flow and learning about it"): DESIGN3
         out.append(("oflearn", [["research/orderflow/of_learn.py"]]))   # -> research/learn/of_signals.jsonl + journal.json lines; paper only
     if "nqsite" not in skip:               # afternoon landing 2026-11-27: the NQ site's data cards (read only; web data, never a bot file)

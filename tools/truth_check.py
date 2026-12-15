@@ -132,6 +132,15 @@ def bot_stopped(L: dict | None) -> str:
     return ""
 
 
+def pr_row(L: dict, spec: dict) -> dict:
+    """The post's "pr" row (engine/payout_ready) of one account: by the mf block's name for its PC id, else by its own name."""
+    names = [str(_d(r).get("nm") or "") for r in _l(_d(L.get("mf")).get("a")) if isinstance(r, dict) and r.get("id") in spec["pc"]]
+    names.append(str(spec.get("name") or ""))
+    norm = lambda x: " ".join(re.findall(r"[a-z0-9#]+", x.lower()))   # noqa: E731
+    want = {norm(n) for n in names if n}
+    return next((_d(r) for r in _l(_d(L.get("pr")).get("a")) if isinstance(r, dict) and norm(str(r.get("nm") or "")) in want), {})
+
+
 def truth_of(L: dict | None, now: float) -> dict:
     """{key: {name, balance, room, to_target, today, last: {day, usd} | None, t, age}} from the PC post. Empty without a post."""
     out = {}
@@ -177,6 +186,13 @@ def truth_of(L: dict | None, now: float) -> dict:
                "funded": "funded" in str(ev.get("status") or _d(card).get("status") or "").lower(), "t": rt, "age": now - rt if rt else None}
         if src:
             row["src"] = src
+        if not a and not card and (row["room"] is None or row["to_target"] is None):
+            # night-payday 12-15: a trimmed post's eval lanes (25K #2, Rapid EOD 25Ks) carry room / $ to pass only in the "pr" block
+            # (engine/payout_ready, by lane name; mf maps the PC id to that name): the truth table showed "-" for them
+            p = pr_row(L, spec)
+            if p and not row["funded"]:
+                row["room"] = row["room"] if row["room"] is not None else _f(p.get("rm"))
+                row["to_target"] = row["to_target"] if row["to_target"] is not None else _f(p.get("ps"))
         if row["funded"]:                     # the ONE "to payout" (pc_feed.js payoutLines = the payout coach's need_more on the mf tracker)
             f = next((_d(r.get("f")) for r in _l(_d(L.get("mf")).get("a")) if isinstance(r, dict) and r.get("id") in spec["pc"] and r.get("f")), None)
             if f:

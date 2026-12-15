@@ -216,7 +216,57 @@ def lite_live(lite: dict | None, plan_accounts=None) -> dict:
         to_pass = 0.0 if stage == "passed" else max(0.0, round(size * 1.06 - bal, 2)) if size and stage == "eval" else None
         out[k] = {"balance": bal, "room": None, "floor": None, "to_pass": to_pass, "t": at, "name": v.get("label"), "plan": None,
                   "stage": stage}
+    for k, v in trimmed_accounts(lite, pa, at).items():   # night-payday 12-15: a post with neither "accounts" nor "life"
+        if k not in out:
+            out[k] = v
     return out
+
+
+def trimmed_accounts(lite: dict | None, plan_accounts=None, t=None) -> dict:
+    """night-payday 2026-12-15: the trimmed status post (no "accounts", no "life") still carries every real account in three small
+    blocks: "nt" (NinjaTrader rows [acct, pc id, ..., balance, ...]), "mf" (pc id -> lane name) and "pr" (engine/payout_ready: per lane
+    name the room "rm" and $ to pass "ps" / to the next payout "nx"). Before this the board showed only Zlarior + ATLAS (the cards),
+    the 25K #2 without numbers and the Rapid EOD 25K as PLAN ONLY while all three traded. {plan key or pc id: live row}; the
+    NinjaTrader account number never leaves this function."""
+    lite = B._d(lite)
+    pa = plan_accounts if plan_accounts is not None else B.plan().get("accounts")
+    t = t or B._f(lite.get("t"))
+    names = {str(B._d(r).get("id")): str(B._d(r).get("nm") or "") for r in (B._d(lite.get("mf")).get("a") or []) if B._d(r).get("id")}
+    pr = {}
+    for r in B._d(lite.get("pr")).get("a") or []:
+        r = B._d(r)
+        if r.get("nm"):
+            pr[B._name_tokens(r["nm"])] = r
+    out = {}
+    for row in B._d(lite.get("nt")).get("a") or []:
+        if not isinstance(row, (list, tuple)) or len(row) < 5:
+            continue
+        pid, bal = str(row[1] or ""), B._f(row[4])
+        if not pid or bal is None or pid in ("lit", "acct_c") or "blitz" in pid or pid.startswith("fleet"):
+            continue
+        name = names.get(pid) or ""
+        p = B._d(pr.get(B._name_tokens(name))) if name else {}
+        k = B.plan_key(pa, pid, name) or pid
+        if k in out:
+            continue
+        st = str(p.get("s") or "").lower()
+        stage = "funded" if st == "funded" or "funded" in name.lower() else "failed" if st in ("failed", "lost") else \
+            "passed" if st == "passed" else "eval"
+        room = B._f(p.get("rm"))
+        out[k] = {"balance": bal, "room": room, "floor": round(bal - room, 2) if room is not None and stage == "eval" else None,
+                  "to_pass": B._f(p.get("ps")) if stage == "eval" else None, "t": B._f(B._d(lite.get("nt")).get("t")) or t,
+                  "name": name or pid, "plan": plan_of(name), "stage": stage}
+    return out
+
+
+def plan_of(name: str):
+    """The MFFU plan a lane name says ("Rapid EOD 25K #2" -> "MFFU Rapid EOD 25K"), so a PC account accounts.json lacks still gets
+    MFFU's start / target on the Board (engine/board_events.RULES); None when the name says no size."""
+    n = str(name or "").lower()
+    size = "50K" if "50k" in n else "25K" if "25k" in n else ""
+    if not size:
+        return None
+    return f"MFFU {'Rapid EOD' if 'rapid' in n else 'Builder'} {size}" + (" (funded)" if "funded" in n else "")
 
 
 def published() -> dict:

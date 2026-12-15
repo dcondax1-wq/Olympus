@@ -879,6 +879,8 @@ AREAS["olympus"].append("wc_depts")        # day-wcmd 2026-12-14: Weekly Command
 SLOW.add("weekly_command")
 SLOW.add("wc_depts")
 
+AREAS["money"].append("payday_night"); AREAS["board"].append("payday_night")   # night-payday 12-15: nightly payday forecast, every PC account on the board, truth pr rows
+
 
 if __name__ == "__main__":
     sys.exit(main())
