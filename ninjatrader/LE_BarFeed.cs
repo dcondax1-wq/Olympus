@@ -769,7 +769,7 @@ namespace NinjaTrader.NinjaScript.Indicators
         {
             private readonly object sync = new object();
             private readonly string src;
-            private readonly string run;
+            private string run;
             private string dir;
             private string day;
             private string path;
@@ -794,6 +794,11 @@ namespace NinjaTrader.NinjaScript.Indicators
                 {
                     if (d != dir)
                     {
+                        if (dir != null)
+                        {
+                            run = Guid.NewGuid().ToString("N").Substring(0, 8);   // a new folder = a new run: seq 1 again
+                            seq = 0;
+                        }
                         dir = d;
                         day = null;                            // the next line opens the day file in the new folder
                     }

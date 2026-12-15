@@ -149,7 +149,7 @@ namespace NinjaTrader.NinjaScript.AddOns
     public class LE_Feed : AddOnBase
     {
         // day-ops2: the build id in the status line (",v="): `python -m engine.ns_sync --stamp` after every edit
-        public const string LE_BUILD = "5b5566962e";
+        public const string LE_BUILD = "4494fe5f95";
         private const string Header = "time,open,high,low,close,volume";
         private const string DefaultInstrument = "MNQ 12-26";
         private const string TradingHoursName = "CME US Index Futures ETH";   // the chart's trading hours (SETUP.md step 4)
@@ -175,7 +175,7 @@ namespace NinjaTrader.NinjaScript.AddOns
         {
             private readonly object sync = new object();
             private readonly string src;
-            private readonly string run;
+            private string run;
             private string dir;
             private string day;
             private string path;
@@ -200,6 +200,11 @@ namespace NinjaTrader.NinjaScript.AddOns
                 {
                     if (d != dir)
                     {
+                        if (dir != null)
+                        {
+                            run = Guid.NewGuid().ToString("N").Substring(0, 8);   // a new folder = a new run: seq 1 again
+                            seq = 0;
+                        }
                         dir = d;
                         day = null;                            // the next line opens the day file in the new folder
                     }
