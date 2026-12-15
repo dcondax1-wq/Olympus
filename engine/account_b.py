@@ -97,7 +97,11 @@ PLANS = {
 }
 SIZINGS = ("need", "safe")
 MAX_PER_DAY = 2
-MAX_AGE_S = 45                  # a 5m open seen later than this is not probed (the research fills at the open)
+MAX_AGE_S = 75                  # a 5m open seen later than this is not probed (the research fills at the open)
+# day-latefix 2026-12-15: was 45. The poll runs at +2 s / +32 s of each minute, but on the PC (12-14) the first poll that
+# saw a new 5m bar was +62 s twelve times out of twelve: every ATLAS 5m open was held "late" and never probed (MISSED in
+# livegap). 75 s = one full 60 s poll cycle + the 2 s offset + slack, so every open is probed; older ones are still refused,
+# and a late probe prices the open from the closed 1m bar AT the open (df1), the backtest's fill, not the current price.
 # day-atlasmiss (2026-11-27, S/R 10:10 ET LONG traded on Zlarior + Rapid, nothing on ATLAS's funded 25K and no reason anywhere):
 # a stuck position record (open_t kept with NinjaTrader FLAT and no working order) blocked every entry SILENTLY. heal_stale
 # clears it only when NinjaTrader CONFIRMS the account flat twice, STALE_CONFIRM_S apart, on an entry older than STALE_OPEN_S
@@ -1551,6 +1555,10 @@ class AccountB:
             return
         self.seen.add(("probe", tb))
         px, est = self.mark(sym, now, bar_t=tb)
+        if est and df1 is not None and len(df1):            # day-latefix: probed after the open's 1m bar closed -> its open
+            r1 = df1[df1["time"] == tb]
+            if len(r1) and float(r1["open"].iloc[-1]) > 0:
+                px, est = float(r1["open"].iloc[-1]), False
         if px is None:
             self._hold(tb, None, "no price for the open")
             return

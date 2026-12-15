@@ -12,7 +12,7 @@ and the Rapid EOD 25K (+$304 each, 1 micro), nothing on ATLAS's own funded accou
      cleared a stuck position record", and the same 10:10 open routes 1 MNQ; NEVER cleared when NinjaTrader shows a position, a
      leg is working, the position file is missing, the entry is under 30 min old or its day's 15:55 flat has not come, or the
      adapter is paper
-  4. every other silent skip leaves its reason: late (> 45 s), kill switch; a soft reason never overwrites a real one
+  4. every other silent skip leaves its reason: late (> 75 s; 62 s is probed), kill switch; a soft reason never overwrites a real one
   5. trade_watch: a held "one position" of TODAY's trade is B's rule (no push); B never checked the open while running (no probe, no reason, state saved after it) -> "missed"; PC off -> nothing
 """
 from __future__ import annotations
@@ -273,12 +273,36 @@ def part3(tmp):
 
 
 def part4(tmp):
+    # day-latefix (PC 2026-12-14: 12 of 12 ATLAS opens first seen at +62 s, all held "late", never probed): a 5m open first
+    # checked one 60 s poll late is still probed, priced from the closed 1m bar AT the open (the backtest's fill)
     bot, B = make(tmp, NTStub())
-    enter(B, now=TB + 60)
+    bot.state["price"] = 26301.0                           # the price a minute later: NOT the open
+    real, df_late = second.run, None
+    def run_spy(df5, *a, **k):
+        nonlocal df_late
+        df_late = df5
+        return {"strategies": {KEY: {"short": "S/R", "trades": [dict(SIG)]}}}
+    second.run = run_spy
+    try:
+        df5, df1 = frames()
+        df1 = pd.concat([df1, pd.DataFrame([{"time": TB, "open": 26289.5, "high": 26295.0, "low": 26288.0, "close": 26292.0,
+                                             "volume": 50.0}])], ignore_index=True)
+        B.entry(df5, df1, {"strategies": {KEY: {"short": "S/R", "route": True}}}, [KEY], "NQ", TB + 62)
+    finally:
+        second.run = real
     h = B.held.get(str(TB)) or {}
-    check("4. a 5m open first checked 60 s late: not probed, reason 'late' kept", not buys(B.adapter) and h.get("code") == "late"
-          and "60 s" in h.get("why", ""), h)
-    enter(B, now=TB + 70)
+    check("4. a 5m open first checked 62 s late (the PC's 12-14 holds): probed and routed, no 'late' hold",
+          buys(B.adapter) and h.get("code") != "late", (h, B.adapter.__dict__ if hasattr(B.adapter, "__dict__") else B.adapter))
+    lastbar = df_late[df_late["time"] == TB] if df_late is not None else None
+    check("4. ... priced at the open from the 1m bar at the open (26289.50), not the price a minute later",
+          lastbar is not None and len(lastbar) == 1 and float(lastbar["open"].iloc[0]) == 26289.5
+          and (B.prov.get(TB) or {}).get("est") is False, (None if lastbar is None else lastbar.to_dict("records"), B.prov.get(TB)))
+    bot, B = make(tmp, NTStub())
+    enter(B, now=TB + 90)
+    h = B.held.get(str(TB)) or {}
+    check("4. a 5m open first checked 90 s late (> MAX_AGE_S 75): still not probed, reason 'late' kept",
+          not buys(B.adapter) and h.get("code") == "late" and "90 s" in h.get("why", ""), h)
+    enter(B, now=TB + 100)
     check("4. ... written once (not a new reason every poll)", (B.held.get(str(TB)) or {}).get("why") == h.get("why"))
     bot2, B2 = make(tmp, NTStub())
     bot2.kill = True
