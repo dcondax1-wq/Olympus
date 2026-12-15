@@ -47,7 +47,7 @@
 <link rel="stylesheet" href="plan.css?v=5" media="print" onload="this.media='all'"><link rel="stylesheet" href="december.css?v=2" media="print" onload="this.media='all'"><link rel="stylesheet" href="ports.css?v=2" media="print" onload="this.media='all'"><link rel="stylesheet" href="story.css?v=4" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="nqgoals.css?v=13" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="nqtheme.css?v=12">
-<link rel="stylesheet" href="../olympus/dashfx.css?v=d3" media="print" onload="this.media='all'"><link rel="stylesheet" href="cinema.css?v=5"><!-- cinema (look A): the first screen's size from the first frame (CLS) -->
+<link rel="stylesheet" href="cinema.css?v=5"><!-- cinema (look A): the first screen's size from the first frame (CLS) -->
 <link rel="stylesheet" href="stratnav.css?v=2" media="print" onload="this.media='all'"><!-- f2-budget: the strategy-room links sit below the chart: not render-blocking -->
 <link rel="stylesheet" href="newsstrip.css?v=2" media="print" onload="this.media='all'"><!-- f2-budget: the JS-drawn cards' css (news strip, Brain now, week ahead, bias) never blocks the first paint: each card is hidden / made by its script after the css -->
 <script defer src="newsstrip.js?v=1"></script>
@@ -348,6 +348,29 @@
   l.onload = function () { var s = d.createElement('script'); s.src = 'motion3d.js?v=2'; d.body.appendChild(s); }; l.onerror = l.onload; d.head.appendChild(l); }, 250); });</script><!-- day-olymp3d: MOTION3D after load -->
 <script>addEventListener('load', function () { setTimeout(function () { var b = '../', d = document, l = d.createElement('link'); l.rel = 'stylesheet'; l.href = b + 'olympus/stage3d.css?v=2'; d.head.appendChild(l);   /* night-dash3dA: the accounts + trades strip in 3D, after the page (olympus/stage3d.js) */ var a = d.createElement('script'); a.src = b + 'olympus/stage3d.js?v=p1'; a.onload = function () { var s = d.createElement('script'); s.src = b + 'nq/deck3d.js?v=2'; d.body.appendChild(s); }; d.body.appendChild(a); }, 700); });</script>
 <script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=3';s.dataset.page='nq-home';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script><!-- olyfx -->
+<!-- day-1215-nqclean: the Pillars strip keeps its exact look without the Greek pillars/hero.css (temple, columns, toast): only the strip's own
+     rules live here, and id="pheroCss" tells pillars/hero.js not to load that file (its own skip). The strip's flat look: nqhero.css #pillarsStrip. -->
+<style id="pheroCss">
+.phero { --ph-serif: Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif; --ph-gold: #f1c14b; position: relative; margin: 10px 0 12px; padding: 12px 12px 10px; border-radius: 20px; overflow: hidden; isolation: isolate; color: #edf0f3; background: linear-gradient(180deg, rgba(23,26,29,.78), rgba(4,7,10,.86) 70%), #04070a; border: 1px solid rgba(241,193,75,.34); box-shadow: 0 0 0 1px rgba(122,125,128,.16), 0 26px 50px -18px rgba(0,0,0,.85), 0 0 44px -6px rgba(122,125,128,.28), inset 0 1px 0 rgba(255,236,190,.1); }
+.phero::after { content: ""; position: absolute; left: 12%; right: 12%; top: 0; height: 1px; z-index: 2; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(255,226,150,.9), transparent); }
+.phero .ph-head { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.phero .ph-head b { font: 700 14px/1.2 var(--ph-serif); letter-spacing: 2.2px; text-transform: uppercase; color: var(--ph-gold); text-shadow: 0 0 18px rgba(241,193,75,.45), 0 1px 0 #000; }
+.phero .ph-head small { display: block; margin-top: 2px; font: 600 10.5px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #abaeb1; letter-spacing: 1px; text-transform: none; text-shadow: none; }
+.phero .ph-open { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 14px; border-radius: 12px; font: 700 13px/1 var(--ph-serif); letter-spacing: 1px; color: #120c02; text-decoration: none; background: linear-gradient(180deg, #ffe08a, #f1c14b 55%, #d9a630); box-shadow: 0 0 18px rgba(241,193,75,.45), inset 0 1px 0 rgba(255,255,255,.5), 0 6px 14px rgba(0,0,0,.5); }
+.phero .ph-chips { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.phero .pc { position: relative; display: block; min-width: 0; min-height: 44px; padding: 8px 4px 7px; border-radius: 12px; text-align: center; text-decoration: none; color: #edf0f3; background: linear-gradient(180deg, rgba(29,32,35,.62), rgba(6,9,12,.72)); backdrop-filter: blur(12px) saturate(150%); -webkit-backdrop-filter: blur(12px) saturate(150%); border: 1px solid rgba(122,125,128,.32); border-top-color: rgba(241,193,75,.62); box-shadow: inset 0 -2px 0 var(--c), inset 0 1px 0 rgba(255,236,190,.12), 0 12px 24px -8px rgba(0,0,0,.8), 0 0 18px -6px color-mix(in srgb, var(--c) 55%, transparent); transition: transform .2s ease, box-shadow .2s ease; }
+.phero .pc:active { transform: scale(.97); }
+.phero .pc b { display: flex; align-items: center; justify-content: center; min-height: 2.3em; font: 700 10.5px/1.15 var(--ph-serif); color: var(--c); letter-spacing: 1px; text-shadow: 0 0 12px color-mix(in srgb, var(--c) 55%, transparent); }
+.phero .pc span { display: block; font-size: 10px; font-weight: 800; letter-spacing: .4px; margin-top: 2px; }
+.phero .pc small { display: block; font-size: 9.5px; color: #abaeb1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phero .pc i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 3px; vertical-align: 1px; background: #9fa2a5; }
+.phero .pc i.ok { background: #77db89; box-shadow: 0 0 6px #77db89; }
+.phero .pc i.warn { background: #f1c14b; box-shadow: 0 0 6px rgba(241,193,75,.7); }
+.phero .pc i.off { background: #4a4d50; }
+@media (prefers-reduced-motion: reduce) { .phero .pc { transition: none; } }
+.phero .ph-acts { display: inline-flex; gap: 6px; }
+.phero .ph-brain { color: #eef1f4; background: linear-gradient(180deg, #1f2225, #121518); box-shadow: 0 0 0 1px #7a7d80, 0 0 16px rgba(122,125,128,.5); }
+</style>
 <!-- day-1215-nqclean: never-ending CSS animations pause while their card is off-screen (the flame in "The bots" alone forced ~60 layouts a second
      while idle at the top). Same look on screen; reduced motion is already "animation: none" (nq.css). -->
 <style>[data-nq-idle] *, [data-nq-idle] *::before, [data-nq-idle] *::after, [data-nq-idle]::before, [data-nq-idle]::after { animation-play-state: paused !important; }</style>
