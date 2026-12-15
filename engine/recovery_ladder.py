@@ -19,7 +19,7 @@ Rules (tests/test_recovery_ladder.py):
   * tier 4 needs the flag (env LE_RECOVERY_T4=1, or data/recovery.json {"tier4": true}; default OFF) AND safe() -> None.
     Flag off or not safe: skipped with the reason in the incident, the ladder escalates.
   * escalation: one phone line per subsystem per ESCALATE_EVERY_S (no spam); the incident says human_needed.
-  * tier 4 also asks ARGUS v2 first: engine.argus.gate.may("auto_recover") (fails CLOSED: no fresh ARGUS look = no restart).
+  * tier 4 also asks ARGUS v2 first: engine.argus.gates.may("auto_recover") (fails CLOSED: no fresh ARGUS look = no restart).
   * every walk = ONE incident in logs/argus/incidents.jsonl through ARGUS v2's writer (engine/argus/incidents.py, the shared
     schema; append-only, the last line per id wins): written "open" when the walk starts (ARGUS v2 then shows
     RECOVERY_IN_PROGRESS), then the same id again with the final result verified_ok | failed | escalated. The schema's tiers
@@ -148,7 +148,7 @@ def incident(subsystem, what, detected_by, t_fail=None, t_detect=None, state_bef
 def argus_may(root: str = ROOT, env=None) -> tuple:
     """ARGUS v2's answer for a trading-process restart: (allowed, why). Fails CLOSED (module missing = not allowed)."""
     try:
-        from .argus.gate import may
+        from .argus.gates import may
         return may("auto_recover", root=root, env=env)
     except Exception as e:  # noqa: BLE001
         return False, f"ARGUS gate unavailable ({e.__class__.__name__}): not allowed"
