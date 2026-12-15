@@ -287,6 +287,10 @@
 "basis": "default",
 "tag": "research"
 },
+"dom_detect": {
+"basis": "docstring",
+"tag": "research"
+},
 "draw_learner": {
 "basis": "name",
 "tag": "research"
@@ -760,6 +764,14 @@
 "tag": "pc-report"
 },
 "of_edge_night": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"of_flow": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"of_flow_night": {
 "basis": "docstring",
 "tag": "pc-report"
 },
