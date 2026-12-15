@@ -1,47 +1,47 @@
 {
  "job": "f2",
  "teams_fee": {
-  "n": 1958,
-  "clusters": 717,
-  "won": 1837,
-  "lost": 121,
-  "avg_price": 0.9521,
-  "edge_per_usd": -0.0178,
+  "n": 2435,
+  "clusters": 971,
+  "won": 2301,
+  "lost": 134,
+  "avg_price": 0.9548,
+  "edge_per_usd": -0.0134,
   "ci95": [
-   -0.0378,
-   -0.0
+   -0.0302,
+   0.0013
   ],
-  "net_usd": -33.24
+  "net_usd": -31.12
  },
  "real_fee_1usd": {
-  "n": 1958,
-  "clusters": 717,
-  "won": 1837,
-  "lost": 121,
-  "avg_price": 0.9521,
-  "edge_per_usd": -0.0248,
+  "n": 2435,
+  "clusters": 971,
+  "won": 2301,
+  "lost": 134,
+  "avg_price": 0.9548,
+  "edge_per_usd": -0.0205,
   "ci95": [
-   -0.0445,
-   -0.0072
+   -0.0371,
+   -0.006
   ],
-  "net_usd": -46.69,
-  "usd_month": -41.75,
-  "bets_month": 1750.7
+  "net_usd": -48.27,
+  "usd_month": -43.16,
+  "bets_month": 2177.2
  },
  "real_fee_10usd": {
-  "n": 1958,
-  "clusters": 717,
-  "won": 1837,
-  "lost": 121,
-  "avg_price": 0.9521,
-  "edge_per_usd": -0.0181,
+  "n": 2435,
+  "clusters": 971,
+  "won": 2301,
+  "lost": 134,
+  "avg_price": 0.9548,
+  "edge_per_usd": -0.0137,
   "ci95": [
-   -0.038,
-   -0.0001
+   -0.0306,
+   0.001
   ],
-  "net_usd": -342.16,
-  "usd_month": -305.93,
-  "bets_month": 1750.7
+  "net_usd": -324.14,
+  "usd_month": -289.82,
+  "bets_month": 2177.2
  },
  "by_class_15min crypto": {
   "n": 728,
@@ -57,17 +57,17 @@
   "net_usd": -5.84
  },
  "by_class_hourly crypto above/below": {
-  "n": 501,
-  "clusters": 249,
-  "won": 490,
-  "lost": 11,
-  "avg_price": 0.9648,
-  "edge_per_usd": 0.0113,
+  "n": 978,
+  "clusters": 503,
+  "won": 954,
+  "lost": 24,
+  "avg_price": 0.9654,
+  "edge_per_usd": 0.008,
   "ci95": [
-   -0.0039,
-   0.0242
+   -0.0041,
+   0.0188
   ],
-  "net_usd": 5.47
+  "net_usd": 7.59
  },
  "by_class_index": {
   "n": 729,
