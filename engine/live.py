@@ -726,6 +726,27 @@ class LiveBot:
             self._rr_arc = {**(getattr(self, "_rr_arc", None) or {}), (sym, tf): rr and {**rr, "where": where}}
         return out, (rr and {**rr, "where": where})
 
+    def _contract_guard(self, df, sym, tf, contract, now):
+        """engine/contracts.guard on the merged LIT window: health["contract"]["<sym>_<tf>"] = {"clean", "basis", "steps",
+        "why"}; a mixed window is logged (and, with "contract_guard": "block", blocks NEW entries in poll_once)."""
+        try:
+            from . import contracts
+            from .lit_live import window_start
+            if contracts.guard_mode(self.cfg) == "off":
+                return None
+            cg = contracts.guard(df, sym, contract, data_dir=DATA_DIR, since=window_start(int(now)))
+        except Exception as e:                                       # noqa: BLE001
+            cg = {"clean": None, "basis": None, "steps": [], "why": f"guard error {type(e).__name__}"}
+        key = f"{sym}_{tf}"
+        was = (self.health.get("contract") or {}).get(key) or {}
+        self.health.setdefault("contract", {})[key] = cg
+        if cg.get("clean") is False:
+            self._nt_note(f"contract:{key}", "warn", f"MIXED CONTRACTS: {cg['why']} (basis {cg.get('basis')}). LIT / ATLAS "
+                          "levels from before that step would be on another contract's prices", every_s=6 * 3600)
+        elif was.get("clean") is False and cg.get("clean"):
+            self._log("system", f"{sym} {tf}: the window is on one contract again ({cg.get('basis')})")
+        return cg
+
     def _merged(self, sym, tf, now, secs, period="5d", max_days=58):
         """Stored history + fresh bars, cleaned. A failing fresh fetch degrades to history (never raises for that)."""
         hist = self.read_hist(sym, tf)
@@ -769,6 +790,7 @@ class LiveBot:
                 except Exception as e:
                     rr, err = None, e
                 rr = rr or rr_src or (getattr(self, "_rr_arc", {}) or {}).get((sym, tf))
+                self._contract_guard(df, sym, tf, contract, now)
                 rk = f"{sym}_{tf}"
                 was = self.health.setdefault("roll_repair", {}).get(rk)
                 self.health["roll_repair"][rk] = rr
@@ -1587,10 +1609,21 @@ class LiveBot:
         if nt_block and not self.health["entries_blocked"] and not was_blocked:
             self._log("risk", f"FEED STALE: NinjaTrader bars missing or stale ({nt_why}) - NEW entries blocked, no Yahoo fallback "
                               "(an open position keeps its broker stop / target and is still managed)")
-        self.health["feed_block"] = nt_why if nt_block else (f"feed stale for {self.health['stale_polls']} polls" if block else None)
-        self.health["entries_blocked"] = block = bool(block or nt_block)
+        # night-1215 contract guard (engine/contracts.py): a LIT window that still holds a roll-sized step in a roll window
+        # mixes two contracts' prices; "contract_guard": "block" (start cfg or live_model.json; default "warn" = log only)
+        # blocks NEW entries like DATA STALE until it is clean (open positions keep their brackets and are managed)
+        from . import contracts as _ct
+        cg = (self.health.get("contract") or {}).get(f"{sym}_{tf}") or {}
+        cg_block = bool(_ct.guard_mode(self.cfg, lm) == "block" and cg.get("clean") is False and mopen and in_entry_window)
+        if cg_block and not was_blocked and not self.health["entries_blocked"] and not nt_block:
+            self._log("risk", f"MIXED CONTRACTS: {cg.get('why')} - NEW entries blocked until the window is on one contract")
+        self.health["feed_block"] = nt_why if nt_block else (f"feed stale for {self.health['stale_polls']} polls" if block
+                                                             else ("mixed contracts in the window" if cg_block else None))
+        self.health["entries_blocked"] = block = bool(block or nt_block or cg_block)
         if not block and was_blocked:
             self._log("system", "Feed recovered: new entries allowed again")
+        if model == "lit" and isinstance(self.state.get("lit"), dict):
+            self.state["lit"]["basis"] = cg.get("basis")          # the contract every level of this poll is quoted on
         self.state["strategy"] = {"model": model, "label": lm.get("label", ""),
                                   "params": eng_params if model == "engine" else lit_p if model == "lit"
                                   else (self.cfg.get("model_params") or lm["params"])}

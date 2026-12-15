@@ -719,6 +719,7 @@ AREAS["nq"] += ["roll_dec_audit", "nt_roll_guard", "dec_roll", "roll"]
 AREAS["nq"].append("rollfix")   # day-rollfix 2026-12-14: the roll step NinjaTrader left in its own history (engine/pcbars.roll_repair)   # night-roll 2026-11-23: the December roll (ROLL.md): audit with fakes + the three roll suites (were in no area)
 AREAS["nq"].append("roll_rt")           # red team 2026-11-23: TRADE_HOME R reports what tools/bat/ROLL.bat found (exit 2 = not now)
 AREAS["nq"].append("roll_levels")   # night-1215 rolllevels: after a roll every LIT / ATLAS level is on one contract (pcbars.roll_repair at the source)
+AREAS["nq"].append("contracts")   # night-1215 contract management (engine/contracts.py): names, calendar, raw<->adjusted, guard, next roll
 AREAS["pc"] += ["post_update_check"]   # night-verify 2026-11-23: the read-only check after an update restart, one phone message
 AREAS["nq"] += ["k7proof"]   # night-k7proof 2026-11-23: the 7-day keep-alive on all 4 MFFU accounts (calendars, Thanksgiving, PC off, consent, clock)
 AREAS["nq"] += ["k7proof_rt"]   # red team night-k7proof: per-slot Rapid keys keep the START summary, phone clock and BLITZ-free lists right
