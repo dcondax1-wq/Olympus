@@ -283,13 +283,30 @@ def part4(tmp):
         df_late = df5
         return {"strategies": {KEY: {"short": "S/R", "trades": [dict(SIG)]}}}
     second.run = run_spy
+    sizes, real_size = [], B.size
+    B.size = lambda tr, *a, **k: sizes.append(float(tr["risk_pts"])) or real_size(tr, *a, **k)
+    df1_late = None
     try:
         df5, df1 = frames()
         df1 = pd.concat([df1, pd.DataFrame([{"time": TB, "open": 26289.5, "high": 26295.0, "low": 26288.0, "close": 26292.0,
                                              "volume": 50.0}])], ignore_index=True)
+        df1_late = df1
         B.entry(df5, df1, {"strategies": {KEY: {"short": "S/R", "route": True}}}, [KEY], "NQ", TB + 62)
     finally:
         second.run = real
+    # red team: the market order fills near 26301 (not the 26289.50 open): sized from the larger stop distance 90.25 pts
+    check("4. ... the late MARKET order is sized from the price now (26301 - stop 26210.75 = 90.25 pts > the open's 78.75)",
+          sizes == [90.25], sizes)
+    bot3, B3 = make(tmp, NTStub())
+    bot3.state["price"] = 26450.0                         # already past the 26440.25 target a minute after the open
+    second.run = lambda *a, **k: {"strategies": {KEY: {"short": "S/R", "trades": [dict(SIG)]}}}
+    try:
+        B3.entry(frames()[0], df1_late, {"strategies": {KEY: {"short": "S/R", "route": True}}}, [KEY], "NQ", TB + 62)
+    finally:
+        second.run = real
+    h3 = B3.held.get(str(TB)) or {}
+    check("4. ... a late open whose price is already past the target: not routed, reason 'past the target'",
+          not buys(B3.adapter) and "past the target" in h3.get("why", ""), h3)
     h = B.held.get(str(TB)) or {}
     check("4. a 5m open first checked 62 s late (the PC's 12-14 holds): probed and routed, no 'late' hold",
           buys(B.adapter) and h.get("code") != "late", (h, B.adapter.__dict__ if hasattr(B.adapter, "__dict__") else B.adapter))

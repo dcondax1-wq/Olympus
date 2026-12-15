@@ -1555,9 +1555,11 @@ class AccountB:
             return
         self.seen.add(("probe", tb))
         px, est = self.mark(sym, now, bar_t=tb)
+        late_px = None                                      # day-latefix red team: the market NOW on a late probe (sizing)
         if est and df1 is not None and len(df1):            # day-latefix: probed after the open's 1m bar closed -> its open
             r1 = df1[df1["time"] == tb]
             if len(r1) and float(r1["open"].iloc[-1]) > 0:
+                late_px = _num(px) if px and float(px) > 0 else _num(r1["close"].iloc[-1])
                 px, est = float(r1["open"].iloc[-1]), False
         if px is None:
             self._hold(tb, None, "no price for the open")
@@ -1617,10 +1619,22 @@ class AccountB:
                     why = f"no hedging: {why}"
             risk = abs(float(t["entry"]) - float(t["stop"]))
             tgt = abs(float(t["target"]) - float(t["entry"]))
+            risk_sz = risk
+            if late_px:
+                # day-latefix red team (2026-12-15): a late probe signals at the open, but the MARKET order fills at the price
+                # now. Sized from the open's stop distance, a 1-minute move away from the stop made the real stop-out up to
+                # 2.5x the plan on 2026 data (p95 1.47x): size from the larger of the two distances (never a bigger size), and
+                # no order when the price is already past the stop or the target.
+                now_risk = (float(late_px) - float(t["stop"])) * d
+                now_tgt = (float(t["target"]) - float(late_px)) * d
+                if not why and (now_risk <= 0 or now_tgt <= 0):
+                    why = (f"late open: the price {float(late_px):,.2f} is already past the "
+                           f"{'stop' if now_risk <= 0 else 'target'}: not chased")
+                risk_sz = max(risk, now_risk)
             sz = {"qty": 0, "reasons": []}
             if not why:
                 try:
-                    sz = self.size({"risk_pts": risk, "tgt_pts": tgt}, self.eval_state(now), k)
+                    sz = self.size({"risk_pts": risk_sz, "tgt_pts": tgt}, self.eval_state(now), k)
                 except Exception as e:
                     sz = {"qty": 0, "reasons": [f"sizing failed ({e.__class__.__name__}: {e}): not traded"]}
                 self.last_size = {"qty": sz["qty"], "key": k, "reasons": [str(x)[:120] for x in sz["reasons"]][-6:], "t": int(now)}
