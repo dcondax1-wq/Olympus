@@ -8,6 +8,9 @@
     python tools/data_pull.py --feed-status      # the answers on the topic (3 h) and the last pull, nothing written
     python -X utf8 tools/data_pull.py --nightly  # h5-pullrobust: THE scheduled run (19:25 ET): PC answer + branch pc-data + the PC's
                                                  # chart posts (data/pc_live/NQ_5m.csv) + CBOE/GEX/VIX + data/pull_status.json (stale)
+    python -X utf8 tools/data_pull.py --catchup  # night-1215-datapull: the retry / backfill run (late answers, never a 2nd open ask;
+                                                 # nothing asked when the bars are current; docs/DATA_PIPE.md)
+    python -X utf8 tools/data_pull.py --commit-data  # commit the bars a pull appended (a roll rewrite is refused for the lead)
     python tools/data_pull.py --live-only        # only the PC's signed hourly chart posts (ntfy keeps 12 h) -> data/pc_live/NQ_5m.csv
     python tools/data_pull.py --latest --of      # day-ofready: + the order-flow summaries (engine/ofsum.py, 400 days back), then
                                                  # research/orderflow/of_battery.py runs after every --latest (--no-battery skips)
@@ -700,6 +703,39 @@ def covering(answers: list, since: str, need: str) -> dict | None:
     return None
 
 
+REUSE_S = 3 * 3600      # night-1215-datapull: an unanswered ask younger than this is waited for, not repeated (the PC drops asks
+                        # after engine/datafeed.REQ_MAX_AGE_S = 6 h; past 3 h a fresh ask is safer: the PC may have spent its tries)
+
+
+def open_request(since: str, now=None, msgs=None) -> dict | None:
+    """The newest bars ask on the data topic that no answer names yet, at most REUSE_S old, asking from `since` or earlier:
+    {"id", "since", "t"}; None when there is none (or ntfy did not answer). Never raises."""
+    from engine import datafeed as DF
+    try:
+        now = int(now or time.time())
+        if msgs is None:
+            base, topic = DF.feed_cfg()
+            ok, msgs = DF.poll(base, topic, int(now - REUSE_S - 60))
+            if not ok:
+                return None
+        done = set()
+        for m in msgs:
+            b = DF.body_of(m)
+            if b.get("kind") == DF.ANS_KIND:
+                done.add(str(b.get("req") or ""))
+                if isinstance(b.get("also"), list):
+                    done.update(str(x) for x in b["also"])
+        best = None
+        for m in msgs:
+            r = DF.parse_request(m, now)
+            if (r and r.get("what", "all") == "all" and r["id"] not in done and now - r["t"] <= REUSE_S
+                    and str(r["since"]) <= str(since)):
+                best = r
+        return best
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def wait_answer(rid: str, t0: int, wait_s: float, step: float = 15.0, sleep=None, say=print) -> dict | None:
     """Poll the topic until the answer to request rid is there (or wait_s passed)."""
     from engine import datafeed as DF
@@ -749,31 +785,50 @@ def latest(a, sleep=None) -> int:
         print("ntfy.sh did not answer: nothing changed, try again in a minute.")
         return 1
     use = covering(answers, since, need)
+    from_topic = use is not None                                 # an answer already there (its file may be about to expire)
     wait_s = 60.0 * (a.wait if a.wait is not None else (0 if session else 9))
     got, rounds, last = [], 0, None
     while True:
         if use is None:
-            rid = secrets.token_hex(5)
-            okp, why = DF.post_request(rid, since, int(time.time()))
-            for back in (30, 90, 240):          # lead 12-07: one 429 (the shared cloud IP's burst bucket) cost the nightly run its
-                if okp or "rate limit" not in str(why):   # data; ntfy refills about 1 request / 5 s, so a short wait is enough
-                    break
-                print(f"ntfy.sh rate limit: asking again in {back} s")
-                sleep(back)
+            # night-1215-datapull: an ask of ours the PC has not answered yet (it was asleep / off) is waited for, not repeated:
+            # the PC answers it when it is back, and every catch-up run picks the answer up (the topic is the shared state)
+            op = open_request(since, int(time.time())) if rounds == 0 else None
+            if op:
+                print(f"The PC has not answered the ask from {_et_str(op['t'])} yet (request {op['id']}, days since {op['since']}): "
+                      f"waiting for that one instead of asking again.")
+                if wait_s <= 0:
+                    return 2
+                use = wait_answer(op["id"], op["t"], wait_s, sleep=sleep)
+                if use is None:
+                    print(f"Still no answer from the PC after {int(wait_s // 60)} min: the next catch-up run picks it up "
+                          "(python tools/data_pull.py --catchup).")
+                    return 2
+                from_topic = False
+                last = use
+            else:
+                rid = secrets.token_hex(5)
                 okp, why = DF.post_request(rid, since, int(time.time()))
-            if not okp:
-                print(f"could not ask the PC: {why}")
-                return 1
-            print(f"Asked the PC for its bars + trades since {since} (request {rid})."
-                  + (" It is trading now (01:50-16:00 ET): it answers after 16:00 ET; run this again then." if session else
-                     " It answers within ~5 min."))
-            if wait_s <= 0:
-                return 2
-            use = wait_answer(rid, int(time.time()), wait_s, sleep=sleep)
-            if use is None:
-                print(f"No answer from the PC in {int(wait_s // 60)} min. It checks every 5 min when the bot task runs; "
-                      "`python tools/board.py read` shows when it last reported. Run this again later (the answer waits 3 h).")
-                return 2
+                for back in (30, 90, 240):          # lead 12-07: one 429 (the shared cloud IP's burst bucket) cost the nightly run its
+                    if okp or "rate limit" not in str(why):   # data; ntfy refills about 1 request / 5 s, so a short wait is enough
+                        break
+                    print(f"ntfy.sh rate limit: asking again in {back} s")
+                    sleep(back)
+                    okp, why = DF.post_request(rid, since, int(time.time()))
+                if not okp:
+                    print(f"could not ask the PC: {why}")
+                    return 1
+                print(f"Asked the PC for its bars + trades since {since} (request {rid})."
+                      + (" It is trading now (01:50-16:00 ET): it answers after 16:00 ET; run this again then." if session else
+                         " It answers within ~5 min."))
+                if wait_s <= 0:
+                    return 2
+                use = wait_answer(rid, int(time.time()), wait_s, sleep=sleep)
+                if use is None:
+                    print(f"No answer from the PC in {int(wait_s // 60)} min. It checks every 5 min when the bot task runs; "
+                          "`python tools/board.py read` shows when it last reported. The next catch-up run picks the answer up "
+                          "(python tools/data_pull.py --catchup; the file waits 3 h after the PC sends it).")
+                    return 2
+                from_topic = False
         last = use
         if not use.get("days"):
             print(f"The PC could not pack its data: {use['error']}. Nothing imported." if use.get("error") else
@@ -783,6 +838,10 @@ def latest(a, sleep=None) -> int:
             blob = fetch_bundle(use)
             wrote = DF.extract(blob, a.out)
         except ValueError as e:
+            if from_topic and not got:                           # night-1215-datapull: an older answer's file expired (3 h):
+                print(f"The answer already on the topic was not usable ({e}): asking the PC again.")   # ask, do not give up
+                use, from_topic = None, False
+                continue
             print(f"The PC's answer was not usable: {e}. Nothing imported.")
             return 1
         got += wrote
@@ -1196,16 +1255,10 @@ def pull_branch(a, branch: str = "pc-data") -> dict:
 
 
 def _sessions_between(a: str, b: str) -> int:
-    """Weekday sessions after day a up to and including day b (0 when a >= b)."""
-    try:
-        d, e = dt.date.fromisoformat(a), dt.date.fromisoformat(b)
-    except (TypeError, ValueError):
-        return 99
-    n = 0
-    while d < e:
-        d += dt.timedelta(days=1)
-        n += d.weekday() < 5
-    return n
+    """CME sessions after day a up to and including day b (0 when a >= b). night-1215-datapull: full closures (Christmas,
+    New Year's Day) no longer count (tools/bars_fresh.sessions_behind), so Dec 28 does not read as 2 sessions behind."""
+    from tools import bars_fresh
+    return bars_fresh.sessions_behind(a, b)
 
 
 def stale_report(data_dir: str = DATA, now=None) -> list:
@@ -1307,11 +1360,101 @@ def nightly(a) -> int:
     rec["stale"] = [r["file"] for r in rows if r.get("stale")]
     for ln in stale_lines(rows):
         print(ln)
+    try:                                                         # night-1215-datapull: the one freshness answer the watch alarms on
+        from tools import bars_fresh
+        fr = bars_fresh.check(a.data)
+        rec["fresh"] = {k: fr.get(k) for k in ("last_day", "need", "behind", "stale", "file")}
+        print(("ALARM: " if fr.get("stale") else "") + bars_fresh.line(fr))
+    except Exception as e:  # noqa: BLE001
+        print(f"freshness check failed ({e.__class__.__name__})")
     if not a.dry_run:
         write_status(a.data, rec)
         print(f"wrote data/{STATUS_FILE}")
     return 1 if rc == 1 else 0
 
+
+
+def catchup(a) -> int:
+    """--catchup (night-1215-datapull): the retry / backfill run, safe to schedule several times a night. Bars current (the last
+    closed session is in data/) = nothing asked, 0. Else the full nightly run: an answer already on the topic is used, an open
+    ask of ours is waited for (never a second one), otherwise ONE new ask from the newest day in data/ (so every missed night is
+    in it: the PC packs up to 60 days, the cloud asks again from where a size-capped answer stopped). Default wait 0 min (a later
+    run collects); --wait N waits. 0 = bars current now, 2 = still missing (asked / waiting), 1 = a problem."""
+    from tools import bars_fresh
+    fr = bars_fresh.check(a.data)
+    if fr.get("behind") == 0 and not a.force:
+        print(bars_fresh.line(fr) + ": nothing to ask.")
+        return 0
+    print(f"Bars end {bars_fresh.day_words(fr.get('last_day'))}, the last closed session is {bars_fresh.day_words(fr.get('need'))} "
+          f"({fr.get('behind')} behind): catching up.")
+    if a.wait is None:
+        a.wait = 0
+    rc = nightly(a)
+    if rc == 1:
+        return 1
+    fr = bars_fresh.check(a.data)
+    return 0 if fr.get("behind") == 0 else 2
+
+
+PRICE_RX = re.compile(r"^data/(?:NQ|ES)_(?:1m|5m|15m|1h|1d)\.csv$")
+CONTEXT_RX = re.compile(r"^data/(?:VIX|VXN|GEX|CBOE_vol)_1d\.csv$")
+ROLLS_RX = re.compile(r"^data/\w+_rolls\.json$")
+
+
+def tail_only(old: bytes, new: bytes) -> bool:
+    """new = old with rows added at the end; the old LAST row may be rewritten (a daily bar completed), nothing above it."""
+    if new == old:
+        return True
+    body = old.rstrip(b"\n")
+    cut = body.rfind(b"\n")
+    keep = body[:cut + 1] if cut >= 0 else b""
+    return new.startswith(keep) and new.count(b"\n") >= old.count(b"\n")
+
+
+def commit_data(dry: bool = False) -> tuple:
+    """--commit-data (night-1215-datapull): commit the price / context files a pull extended, ONLY when every change is rows added
+    at the end (tail_only). A rewrite of older bars (a roll back-adjust) or a changed *_rolls.json is refused for the lead
+    (docs/ROLL_DEC_2026.md): (4, lines). Nothing changed = (3, lines); committed = (0, lines). Commits nothing else, never pushes."""
+    c, o, e = git(["diff", "--name-only", "HEAD", "--", "data"])
+    if c:
+        return 1, [f"git diff failed: {e.strip()[:120]}"]
+    changed = [p for p in o.split() if p]
+    rolls = [p for p in changed if ROLLS_RX.match(p)]
+    if rolls:
+        return 4, [f"NOT committed: {', '.join(rolls)} changed (a roll): the lead checks it and commits by hand"]
+    lines, take = [], []
+    for p in changed:
+        if not (PRICE_RX.match(p) or CONTEXT_RX.match(p) or p == f"data/{STATUS_FILE}"):
+            continue
+        if p == f"data/{STATUS_FILE}":
+            take.append(p)
+            continue
+        c, old, _e = git(["show", f"HEAD:{p}"], binary=True)
+        try:
+            with open(os.path.join(REPO, p), "rb") as fh:
+                new = fh.read()
+        except OSError:
+            new = b""
+        if c == 0 and tail_only(old, new):
+            take.append(p)
+        elif PRICE_RX.match(p):
+            return 4, [f"NOT committed: {p} rewrote older bars (a roll / back-adjust?): the lead checks it and commits by hand"]
+        else:
+            lines.append(f"skipped {p}: older rows changed")
+    bars = [p for p in take if PRICE_RX.match(p)]
+    if not bars:
+        return 3, lines + ["no new bars to commit"]
+    from tools import bars_fresh
+    fr = bars_fresh.check(os.path.join(REPO, "data"))
+    msg = f"data: PC bars to {fr.get('last_day') or '?'} (append-only, tools/data_pull.py --commit-data)"
+    if dry:
+        return 0, lines + [f"would commit {len(take)} file(s): {msg}"]
+    c, _o, e = git(["add", "--", *take])
+    if c == 0:
+        c, _o, e = git(["commit", "-q", "-m", msg, "--", *take])
+    if c:
+        return 1, lines + [f"git commit failed: {e.strip()[:160]}"]
+    return 0, lines + [f"committed {len(take)} file(s): {msg}"]
 
 
 def feed_status() -> int:
@@ -1357,6 +1500,10 @@ def main(argv=None) -> int:
     ap.add_argument("--edge", action="store_true")
     ap.add_argument("--nightly", action="store_true", help="h5-pullrobust: the scheduled run (19:25 ET): the PC's answer, branch "
                     "pc-data, the PC's chart posts, CBOE/GEX/VIX, then data/pull_status.json (what is stale)")
+    ap.add_argument("--catchup", action="store_true", help="night-1215-datapull: the retry / backfill run (nothing asked when the "
+                    "bars are current; uses an answer on the topic or an open ask; default --wait 0)")
+    ap.add_argument("--commit-data", action="store_true", help="commit the price / context files a pull extended (append-only "
+                    "changes only; a roll rewrite is refused for the lead); never pushes")
     ap.add_argument("--live-only", action="store_true", help="only the PC's chart posts -> data/pc_live/NQ_5m.csv")
     a = ap.parse_args(argv)
     if a.feed_status:
@@ -1366,6 +1513,13 @@ def main(argv=None) -> int:
         for ln in r["notes"]:
             print(ln)
         return 0 if r["ok"] else 1
+    if a.commit_data:
+        rc, lines = commit_data(dry=a.dry_run)
+        for ln in lines:
+            print(ln)
+        return rc
+    if a.catchup:
+        return catchup(a)
     if a.nightly:
         return nightly(a)
     if a.of and not a.latest:                                   # day-ofmax: `--of` alone = the order-flow pages + the battery
