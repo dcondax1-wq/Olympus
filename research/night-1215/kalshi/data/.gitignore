@@ -1,2 +1,4 @@
 k8_tape.jsonl
 f2/*.tmp
+f2/*.part
+f2/*.tried
