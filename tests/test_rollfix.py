@@ -13,7 +13,7 @@ U. roll_step / roll_repair on real NQ bars moved onto the December 2026 dates (F
 I. The PC bot itself (tests/test_roll.py's harness: LiveBot, paper adapter, its own data dir + NinjaTrader folder + archive):
    the chart file carries the step -> the merged 5m and 1m LIT window equals the truth bar for bar on two polls (the archive
    keeps the raw step, the repair runs on every read), LIT's levels, Monday rule, signals and trades equal LIT on the truth,
-   the log says what moved; chart still on 12-26 / already adjusted / a 120-pt step: nothing moved.
+   the log says what moved; chart still on 12-26 / already adjusted / a 60-pt step: nothing moved (the band is 50% of the gap since 12-15).
 """
 from __future__ import annotations
 
@@ -106,8 +106,8 @@ def unit():
           and all(pcbars.roll_repair(mixed, "NQ", c)[1] is None for c in ("MNQ 12-26", None, "")))
     check("U4. an already adjusted series (no step) changes nothing; a second pass over the repaired one changes nothing",
           pcbars.roll_repair(T5, "NQ", "MNQ 03-27")[1] is None and pcbars.roll_repair(rep, "NQ", "MNQ 03-27")[1] is None)
-    wrong = plus(T5, -120.0, before=STEP_T)
-    check("U5. a step of the wrong size (120 pts: not this roll) changes nothing (fails closed)",
+    wrong = plus(T5, -60.0, before=STEP_T)
+    check("U5. a step of the wrong size (60 pts + the weekend's 46: not this roll) changes nothing (fails closed)",
           pcbars.roll_repair(wrong, "NQ", "MNQ 03-27")[1] is None)
     t_wed = at(2026, 12, 9, 18, 0)
     wed = plus(plus(T5, -GAP, before=STEP_T), -GAP, before=t_wed)
@@ -151,6 +151,24 @@ def _pc(tmp, name, tv5, tv1):
     return pc
 
 
+DEC_GAP = 275.5                              # engine/contracts.LEGACY["NQH27"]: the fallback with no record of the roll
+
+
+def _pc_dec(tmp, name, tv5, tv1):
+    """tests/test_roll.PC with the roll calendar the PC has tonight: anchor NQZ26, the Z26->H27 roll not recorded yet."""
+    import json
+    from tests import test_roll as R
+    pc = R.PC(tmp, name, tv5, tv1)
+    for sym in ("NQ", "ES"):
+        with open(os.path.join(ROOT, "data", f"{sym}_rolls.json"), encoding="utf-8") as fh:
+            j = json.load(fh)
+        j["rolls"] = [r for r in j["rolls"] if not str(r.get("to", "")).endswith("H27")]
+        j["anchor"] = f"{sym}Z26"
+        with open(os.path.join(pc.data, f"{sym}_rolls.json"), "w", encoding="utf-8") as fh:
+            json.dump(j, fh)
+    return pc
+
+
 def write_feed(folder, b1, b5, upto, inst):
     d = os.path.join(folder, "le_feed")
     os.makedirs(d, exist_ok=True)
@@ -185,6 +203,10 @@ def monday(df5, upto):
 
 
 def bot_part(tmp):
+    # red-team 12-15: the PC's world tonight = a DECEMBER-basis TradingView export (to Thu 12-03) with the roll calendar of
+    # that commit (anchor NQZ26, no Z26->H27 record), so the bot lifts by the hand-measured fallback (+275.50, engine/
+    # contracts.LEGACY); with a March-basis export the day-by-day alignment takes over (tests/test_contracts P, test_roll_levels R)
+    GAP = DEC_GAP
     from tests import test_roll as R
     from engine.lit_live import window_start
     T5, T1 = truth("5m"), truth("1m")
@@ -192,7 +214,7 @@ def bot_part(tmp):
     tv_end = at(2026, 12, 3, 17, 0)                       # the PC's TradingView export ends Thu 12-03 (old month)
     mix5, mix1 = plus(T5, -GAP, before=STEP_T), plus(T1, -GAP, before=STEP_T)
 
-    pc = _pc(tmp, "I_fix", O5[O5.time < tv_end], O1[O1.time < tv_end])
+    pc = _pc_dec(tmp, "I_fix", O5[O5.time < tv_end], O1[O1.time < tv_end])
     polls = [at(2026, 12, 14, 9, 0), at(2026, 12, 14, 11, 30)]
     bad, levels_ok = [], []
     for now in polls:
@@ -234,9 +256,9 @@ def bot_part(tmp):
     # controls on the same bot: nothing moves
     for name, b5, b1, inst, want_off in (("chart still MNQ 12-26", mix5, mix1, "MNQ 12-26", GAP),
                                          ("already back-adjusted", T5, T1, "MNQ 03-27", 0.0),
-                                         ("a 120-pt step (not this roll)", plus(T5, -120.0, before=STEP_T),
-                                          plus(T1, -120.0, before=STEP_T), "MNQ 03-27", 120.0)):
-        pc2 = _pc(tmp, "I_" + name.split()[0] + name.split()[-1].strip("()"), O5[O5.time < tv_end] + 0 if want_off == GAP
+                                         ("a 60-pt step (not this roll)", plus(T5, -60.0, before=STEP_T),
+                                          plus(T1, -60.0, before=STEP_T), "MNQ 03-27", 60.0)):
+        pc2 = _pc_dec(tmp, "I_" + name.split()[0] + name.split()[-1].strip("()"), O5[O5.time < tv_end] + 0 if want_off == GAP
                    else plus(O5[O5.time < tv_end], GAP - want_off), O1[O1.time < tv_end] if want_off == GAP
                    else plus(O1[O1.time < tv_end], GAP - want_off))
         now = polls[0]

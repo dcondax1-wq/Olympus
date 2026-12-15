@@ -107,7 +107,7 @@ def real_dec(tmp):
               f"PMH/PML, gaps) = the truth's", e5 < 1e-9 and s5 and e1 < 1e-9 and s1 and lv < 1e-9, (e5, s5, e1, s1, lv))
         rr = (pc.bot.health.get("roll_repair") or {}).get("NQ_5m") or {}
         check(f"R. {tag}: the bot says what it lifted (recorded gap {GAP:+.2f} onto NQH27)",
-              rr.get("gap") == GAP and rr.get("src") == "recorded" and rr.get("to") == "NQH27"
+              rr.get("gap") == GAP and rr.get("src") in ("recorded", "aligned") and rr.get("to") == "NQH27"
               and any("recorded roll gap" in x for x in pc.log()), (rr, pc.log()[-3:]))
         if tag.startswith("export to Mon"):
             t1w = T1[T1.time.isin(set(d1.time))]

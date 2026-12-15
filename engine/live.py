@@ -536,6 +536,7 @@ class LiveBot:
         if self.no_yahoo and tf in ("1m", "5m"):
             # TradingView export + the bot's own NinjaTrader archive (bridges the export's end once LE_BarFeed's 30 days move on)
             arc = self._archive(sym, tf)
+            self._ref = {**(getattr(self, "_ref", None) or {}), (sym, tf): df}   # the back-adjusted export: the reference
             if len(arc):
                 # night-1215 rolllevels: a roll step left in the archive (old contract's own prices before it) is lifted by
                 # the RECORDED gap first, so the archive meets the back-adjusted export on one contract (no double lift)
@@ -719,7 +720,17 @@ class LiveBot:
         prices) -> every older bar lifted by the recorded gap (engine/pcbars.roll_repair: <SYM>_rolls.json, any future roll;
         fails closed). Never raises; (df, info or None)."""
         try:
-            out, rr = pcbars.roll_repair(df, sym, self._chart_contract(sym), data_dir=DATA_DIR)
+            from . import contracts
+            contract = self._chart_contract(sym)
+            ref = (getattr(self, "_ref", None) or {}).get((sym, tf))
+            # red-team 12-15: first day by day against the back-adjusted export (whatever the weekend move: the Dec roll's
+            # real step on the PC was ~404 pts, outside every step-size band), then the step rule for days the export lacks
+            out, ra = contracts.align(df, ref, sym, contract, data_dir=DATA_DIR)
+            after = None                      # the export's span was judged day by day: the step rule only looks past it
+            if ref is not None and len(ref) and contracts.code(sym, contract) == contracts.basis_of_history(sym, DATA_DIR):
+                after = int(ref["time"].max())
+            out, rr = pcbars.roll_repair(out, sym, contract, data_dir=DATA_DIR, after=after)
+            rr = rr or ra
         except Exception:
             return df, None
         if where == "archive":
@@ -734,7 +745,8 @@ class LiveBot:
             from .lit_live import window_start
             if contracts.guard_mode(self.cfg) == "off":
                 return None
-            cg = contracts.guard(df, sym, contract, data_dir=DATA_DIR, since=window_start(int(now)))
+            cg = contracts.guard(df, sym, contract, data_dir=DATA_DIR, since=window_start(int(now)),
+                                 ref=(getattr(self, "_ref", None) or {}).get((sym, tf)))
         except Exception as e:                                       # noqa: BLE001
             cg = {"clean": None, "basis": None, "steps": [], "why": f"guard error {type(e).__name__}"}
         key = f"{sym}_{tf}"
@@ -786,7 +798,11 @@ class LiveBot:
                 contract, err = None, None
                 try:
                     contract = self._chart_contract(sym)
-                    df, rr = pcbars.roll_repair(df, sym, contract, data_dir=DATA_DIR)   # safety net: normally nothing left
+                    from . import contracts as _ct
+                    ref = (getattr(self, "_ref", None) or {}).get((sym, tf))
+                    after = int(ref["time"].max()) if ref is not None and len(ref) and \
+                        _ct.code(sym, contract) == _ct.basis_of_history(sym, DATA_DIR) else None
+                    df, rr = pcbars.roll_repair(df, sym, contract, data_dir=DATA_DIR, after=after)   # safety net: normally nothing left
                 except Exception as e:
                     rr, err = None, e
                 rr = rr or rr_src or (getattr(self, "_rr_arc", {}) or {}).get((sym, tf))
@@ -803,9 +819,12 @@ class LiveBot:
                                   "as they came", every_s=6 * 3600)
                 if rr:
                     self._nt_note(f"rollfix:{sym}:{tf}", "warn", f"{sym} {tf}: NinjaTrader's history before {_et(rr['t']):%a %m-%d %H:%M} ET "
-                                  f"was still the old contract (a {rr['step']:+.2f}-pt step at that open): moved {rr['bars']} older bars "
-                                  f"{rr['gap']:+.2f} pts onto {contract} ({rr.get('src', 'recorded')} roll gap), so every level is on the traded "
-                                  "contract", every_s=86400)
+                                  "was still the old contract" + (f" (a {rr['step']:+.2f}-pt step at that open)" if rr.get("step") is not None
+                                  else f" ({rr.get('days')} day(s) a roll gap under the {rr.get('to')} history)") +
+                                  f": moved {rr['bars']} older bars {rr['gap']:+.2f} pts onto {contract} (" +
+                                  {"aligned": "recorded roll gap, checked day by day against the history", "table": "hand-measured roll gap",
+                                   "estimate": "estimated roll gap, until the roll is recorded"}.get(rr.get("src"), "recorded roll gap") +
+                                  "), so every level is on the traded contract", every_s=86400)
         else:
             frames = [f for f in (hist, recent) if f is not None and len(f)]
             df = pd.concat(frames) if frames else pd.DataFrame(columns=["time", "open", "high", "low", "close", "volume"])

@@ -270,12 +270,13 @@ def roll_step(df, sym: str, contract: str | None, table: dict | None = None, dat
     return st[0][:3] if st else None
 
 
-def roll_repair(df, sym: str, contract: str | None, table: dict | None = None, data_dir: str | None = None):
+def roll_repair(df, sym: str, contract: str | None, table: dict | None = None, data_dir: str | None = None,
+                after: int | None = None):
     """(df with every bar before each roll step left in it lifted by that roll's gap, info or None). A copy; df untouched.
     = engine/contracts.normalize (table: the old hand-made rule)."""
     if table is None:
         from . import contracts
-        return contracts.normalize(df, sym, contract, data_dir)
+        return contracts.normalize(df, sym, contract, data_dir, after)
     st = roll_step(df, sym, contract, table)
     if st is None:
         return df, None

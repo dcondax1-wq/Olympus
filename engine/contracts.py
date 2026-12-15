@@ -47,7 +47,8 @@ NT_ROOT = {"NQ": "MNQ", "ES": "MES"}
 WEEKEND_PAUSE_S = 24 * 3600           # the weekend open (red-team 12-13: a mid-week FOMC gap after a feed hole must not
                                       # make it ambiguous and silently switch the repair off)
 DAILY_PAUSE_S = 50 * 60               # a chart switched mid-week steps at a daily 18:00 open (1 h halt) ...
-TOL_WEEKEND = 0.35                    # ... the weekend step may sit the weekend's move away from the gap (Dec: +46 pts) ...
+TOL_WEEKEND = 0.50                    # ... the weekend step may sit the weekend's move away from the gap (Dec 2026: +127.25
+                                      # pts -> a 404-pt step on the PC; 35% / the old 185-365 band missed it, red-team 12-15) ...
 TOL_DAILY = 0.15                      # ... a daily open only the 1 h halt's move: tighter (weekend steps win when both exist)
 WINDOW_BEFORE_D = 9                   # the step window: 9 days before the old contract's expiry (NinjaTrader rolls at 8) ...
 WINDOW_AFTER_D = 1                    # ... to the day after it
@@ -283,7 +284,7 @@ def _specs(sym, contract, data_dir, depth=2):
     return out
 
 
-def find_steps(df, sym: str, contract, data_dir: str | None = None) -> list:
+def find_steps(df, sym: str, contract, data_dir: str | None = None, after: int | None = None) -> list:
     """Every roll step a single feed still holds, newest roll first: [(bar time, measured step, gap, src, to)]. Looks at
     the roll into the chart's contract and the one before it (a 120-day archive can still hold the older one)."""
     if df is None or not len(df) or len(df) < 2:
@@ -294,17 +295,20 @@ def find_steps(df, sym: str, contract, data_dir: str | None = None) -> list:
         return []
     out = []
     for sp in _specs(sym, contract, data_dir):
-        i = _pick(_candidates(t, o, c, sp))
+        cands = _candidates(t, o, c, sp)
+        if after is not None:                         # up to `after` the day-by-day alignment judged it (align())
+            cands = [(i, k) for i, k in cands if t[i] > after]
+        i = _pick(cands)
         if i is not None:
             out.append((int(t[i]), round(float(o[i] - c[i - 1]), 2), float(_gap_fn(sp, c)(i)), sp["src"], sp["to"]))
     return out
 
 
-def normalize(df, sym: str, contract, data_dir: str | None = None):
+def normalize(df, sym: str, contract, data_dir: str | None = None, after: int | None = None):
     """(df with every bar before each roll step it holds lifted by that roll's gap: one basis = the chart's contract,
     info or None). A copy; df untouched. info = the newest roll's {"t", "step", "gap", "bars", "src", "to"} (+ "older")."""
     try:
-        steps = find_steps(df, sym, contract, data_dir)
+        steps = find_steps(df, sym, contract, data_dir, after)
     except Exception:
         steps = []
     if not steps:
@@ -313,7 +317,7 @@ def normalize(df, sym: str, contract, data_dir: str | None = None):
     tt = out["time"].to_numpy(dtype=np.int64)
     infos = []
     for t0, step, gap, src, to in steps:
-        m = tt < t0
+        m = (tt < t0) if after is None else ((tt < t0) & (tt > after))
         for col in PX:
             out.loc[m, col] = out.loc[m, col].astype(float) + gap
         infos.append({"t": t0, "step": step, "gap": gap, "bars": int(m.sum()), "src": src, "to": to})
@@ -324,9 +328,86 @@ def normalize(df, sym: str, contract, data_dir: str | None = None):
     return out, info
 
 
-def guard(df, sym: str, contract, data_dir: str | None = None, since: int | None = None) -> dict:
+ALIGN_MIN_BARS = 6                    # a trading day needs this many bars shared with the reference to be judged
+ALIGN_TOL_PTS = 4.0                   # NinjaTrader MNQ vs TradingView NQ1! on one contract: median 0, within 1 pt on 92-94% ...
+ALIGN_TOL_PCT = 0.04                  # ... so a day's median offset within 4 pts (4% of the gap) of -gap = the old contract
+
+
+def _tday(t):
+    """Trading-day number (days since 1970 of the ET date, 18:00 ET starts the next day), vectorized."""
+    loc = pd.to_datetime(np.asarray(t, dtype=np.int64), unit="s", utc=True).tz_convert(ET) + pd.Timedelta(hours=6)
+    return np.asarray(loc.tz_localize(None).values.astype("datetime64[D]").astype(np.int64))
+
+
+def _lifts(sym, contract, data_dir):
+    """[(points, 'NQZ26')]: what a bar of each older contract needs to reach the chart's contract (recorded gaps only)."""
+    out, acc = [], 0.0
+    for sp in _specs(sym, contract, data_dir):
+        if sp["src"] != "recorded":
+            break
+        acc += sp["gap"]
+        out.append((acc, sp["from"]))
+    return out
+
+
+def day_offsets(df, ref) -> pd.DataFrame:
+    """Per trading day: the median of df.close - ref.close over their shared bars, and how many (columns day, med, n)."""
+    if df is None or ref is None or not len(df) or not len(ref):
+        return pd.DataFrame(columns=["day", "med", "n"])
+    a = df[["time", "close"]].drop_duplicates("time", keep="last")
+    b = ref[["time", "close"]].drop_duplicates("time", keep="last")
+    m = a.merge(b, on="time", suffixes=("", "_r"))
+    if not len(m):
+        return pd.DataFrame(columns=["day", "med", "n"])
+    m["day"] = _tday(m["time"].to_numpy())
+    m["d"] = m["close"].astype(float) - m["close_r"].astype(float)
+    g = m.groupby("day")["d"]
+    return pd.DataFrame({"day": g.median().index, "med": g.median().to_numpy(), "n": g.size().to_numpy()})
+
+
+def align(df, ref, sym: str, contract, data_dir: str | None = None):
+    """Label-free repair against the back-adjusted history (ref = the TradingView export, quoted on the calendar's anchor):
+    every trading day of df whose shared bars sit a RECORDED roll gap below ref (median within 4 pts / 4%) was the old
+    contract's own prices -> that whole day is lifted by the gap. Works whatever the weekend move was (the step-size rule
+    cannot see a 404-pt step). Only when the chart's contract IS the history's anchor (else merge_basis moves the history
+    onto the chart instead). -> (df copy or df, info or None)."""
+    try:
+        basis = code(sym, contract)
+        if df is None or ref is None or not len(df) or not len(ref) or basis is None or basis != basis_of_history(sym, data_dir):
+            return df, None
+        lifts = _lifts(sym, contract, data_dir)
+        if not lifts:
+            return df, None
+        off = day_offsets(df, ref)
+        off = off[off["n"] >= ALIGN_MIN_BARS]
+        fix = {}
+        for day, med in zip(off["day"], off["med"]):
+            for g, frm in lifts:
+                if abs(med + g) <= max(ALIGN_TOL_PTS, ALIGN_TOL_PCT * abs(g)):
+                    fix[int(day)] = (g, frm)
+                    break
+        if not fix:
+            return df, None
+        out = df.copy()
+        days = _tday(out["time"].to_numpy())
+        add = np.array([fix.get(int(d), (0.0, None))[0] for d in days], dtype=float)
+        for col in PX:
+            out[col] = out[col].astype(float) + add
+        out.attrs["basis"] = basis
+        lifted = add != 0
+        tl = out["time"].to_numpy()[lifted]
+        return out, {"t": int(tl.max()) + 1, "step": None, "gap": float(sorted({v[0] for v in fix.values()})[0]),
+                     "bars": int(lifted.sum()), "days": len(fix), "src": "aligned", "to": basis,
+                     "from": sorted({v[1] for v in fix.values()})}
+    except Exception:
+        return df, None
+
+
+def guard(df, sym: str, contract, data_dir: str | None = None, since: int | None = None, ref=None) -> dict:
     """Is this window on ONE contract? Any roll-sized open left in a roll window (after normalize: an ambiguous pair, a
-    roll the calendar does not know) = mixed. since = only bars from here on count (the LIT window start).
+    roll the calendar does not know) = mixed. since = only bars from here on count (the LIT window start). ref = the
+    back-adjusted history: when the chart is on its anchor, any trading day sitting a roll-sized amount (>= half the gap)
+    away from it is mixed too, whatever the step looked like.
     -> {"clean", "basis", "steps": [{"t", "jump", "to"}], "why"}; never raises (an error reads clean=None)."""
     basis = code(sym, contract)
     res = {"clean": True, "basis": basis, "steps": [], "why": ""}
@@ -334,13 +415,31 @@ def guard(df, sym: str, contract, data_dir: str | None = None, since: int | None
         if df is None or len(df) < 2 or basis is None:
             return res
         t, o, c = _arrays(df)
-        for sp in _specs(sym, contract, data_dir):
+        ref_end = None
+        if ref is not None and len(ref) and basis == basis_of_history(sym, data_dir):
+            ref_end = int(ref["time"].max())         # up to here the day check below is the judge (a big weekend move
+        for sp in _specs(sym, contract, data_dir):  # right at the roll must not read as a step)
             for i, kind in _candidates(t, o, c, sp):
                 if since is not None and t[i] < since:
                     continue
+                if ref_end is not None and t[i] <= ref_end:
+                    continue
                 res["steps"].append({"t": int(t[i]), "jump": round(float(o[i] - c[i - 1]), 2), "to": sp["to"], "kind": kind,
                                      "gap": float(_gap_fn(sp, c)(i))})
-        if res["steps"]:
+        if ref is not None and basis == basis_of_history(sym, data_dir):
+            sps = _specs(sym, contract, data_dir)
+            g = next((sp["gap"] for sp in sps if sp["gap"]), None)
+            if g:
+                off = day_offsets(df if since is None else df[df["time"] >= since], ref)
+                bad = off[(off["n"] >= ALIGN_MIN_BARS) & (off["med"].abs() >= 0.5 * abs(g))]
+                if len(bad):
+                    d0 = int(bad["day"].iloc[0])
+                    res["off_days"] = [{"day": str(np.datetime64(int(d), "D")), "med": round(float(m), 2)}
+                                       for d, m in zip(bad["day"], bad["med"])]
+                    res.update(clean=False, why=f"{len(bad)} trading day(s) of the {sym} window sit a roll gap away from "
+                                                f"the {basis} history (first {np.datetime64(d0, 'D')}: "
+                                                f"{float(bad['med'].iloc[0]):+.2f} pts): old-contract prices")
+        if res["steps"] and res["clean"] is not False:
             s = res["steps"][0]
             when = dt.datetime.fromtimestamp(s["t"], ET).strftime("%a %m-%d %H:%M")
             res.update(clean=False, why=f"{len(res['steps'])} roll-sized step(s) left in the {sym} window "
