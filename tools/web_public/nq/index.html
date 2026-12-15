@@ -47,8 +47,8 @@
 <link rel="stylesheet" href="plan.css?v=5" media="print" onload="this.media='all'"><link rel="stylesheet" href="december.css?v=2" media="print" onload="this.media='all'"><link rel="stylesheet" href="ports.css?v=2" media="print" onload="this.media='all'"><link rel="stylesheet" href="story.css?v=4" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="nqgoals.css?v=13" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="nqtheme.css?v=12">
-<link rel="stylesheet" href="../olympus/dashfx.css?v=d3" media="print" onload="this.media='all'"><link rel="stylesheet" href="cinema.css?v=5"><!-- cinema (look A): the first screen's size from the first frame (CLS) -->
-<link rel="stylesheet" href="stratnav.css?v=2" media="print" onload="this.media='all'"><!-- f2-budget: the strategy-room links sit below the chart: not render-blocking -->
+<link rel="stylesheet" href="cinema.css?v=5"><!-- cinema (look A): the first screen's size from the first frame (CLS) -->
+<link rel="stylesheet" href="pillarstrip.css" id="pheroCss" media="print" onload="this.media='all'"><!-- the Pillars strip without the Greek pillars/hero.css --><link rel="stylesheet" href="stratnav.css?v=2" media="print" onload="this.media='all'"><!-- f2-budget: the strategy-room links sit below the chart: not render-blocking -->
 <link rel="stylesheet" href="newsstrip.css?v=2" media="print" onload="this.media='all'"><!-- f2-budget: the JS-drawn cards' css (news strip, Brain now, week ahead, bias) never blocks the first paint: each card is hidden / made by its script after the css -->
 <script defer src="newsstrip.js?v=1"></script>
 <link rel="stylesheet" href="sun.css?v=4" id="sunCss" media="(prefers-contrast: more)"><!-- SUNLIGHT MODE: off = not render-blocking; on (saved, or prefers-contrast: more) = applied before the first paint -->
@@ -349,5 +349,12 @@
 <script>addEventListener('load', function () { setTimeout(function () { var b = '../', d = document, l = d.createElement('link'); l.rel = 'stylesheet'; l.href = b + 'olympus/stage3d.css?v=2'; d.head.appendChild(l);   /* night-dash3dA: the accounts + trades strip in 3D, after the page (olympus/stage3d.js) */ var a = d.createElement('script'); a.src = b + 'olympus/stage3d.js?v=p1'; a.onload = function () { var s = d.createElement('script'); s.src = b + 'nq/deck3d.js?v=2'; d.body.appendChild(s); }; d.body.appendChild(a); }, 700); });</script>
 <script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=3';s.dataset.page='nq-home';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script><!-- olyfx -->
 <script>addEventListener('load',function(){var s=document.createElement('script');s.src='../olympus/meter.js';document.head.appendChild(s)})</script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings), after load: eager-JS budget -->
+<!-- day-1215-nqclean: never-ending CSS animations pause while their card is off-screen (reduced motion: nq.css already stops them) -->
+<style>[data-nq-idle] *, [data-nq-idle] *::before, [data-nq-idle] *::after, [data-nq-idle]::before, [data-nq-idle]::after { animation-play-state: paused !important; }</style>
+<script>(function () { var app = document.getElementById('app'); if (!app || !('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) e.target.removeAttribute('data-nq-idle'); else e.target.setAttribute('data-nq-idle', ''); }); }, { rootMargin: '300px 0px' });
+  var seen = typeof WeakSet === 'function' ? new WeakSet() : null, watch = function (el) { if (el.nodeType !== 1 || /^(SCRIPT|STYLE|LINK)$/.test(el.tagName) || (seen && seen.has(el))) return; if (seen) seen.add(el); io.observe(el); };
+  Array.prototype.forEach.call(app.children, watch);
+  try { new MutationObserver(function (ms) { ms.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, watch); }); }).observe(app, { childList: true }); } catch (e) { /* old browser: the first cards only */ } })();</script>
 </body>
 </html>
