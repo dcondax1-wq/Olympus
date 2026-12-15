@@ -842,7 +842,7 @@ class Account:
         if self.router.killed():
             return "kill switch"
         try:                              # night-1215 ARGUS v2 entry gate: OFF by default (LE_ARGUS_GATE=1); new entries only
-            from .argus.gate import entry_gate
+            from .argus.gates import entry_gate
             g = entry_gate(now=now)
             if g:
                 return g

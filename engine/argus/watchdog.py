@@ -29,11 +29,11 @@ from . import ROOT, _d, _num, _read_json, _write_json, should_run
 from . import beats as B
 from . import incidents as I
 from . import machine as M
-from .gate import STATE_REL
+from .gates import STATE_REL
 
 BEAT_REL = os.path.join("logs", "argus", "watchdog.json")
 LOCK_REL = os.path.join("logs", "argus", "watchdog.lock")
-CHECK_S = 30
+CHECK_S = 60                      # one look a minute: light on the Surface (the time limits are minutes)
 DEGRADED_MIN_S = 300
 NET_PROBE_EVERY_S = 300
 LOCK_STALE_S = 600

@@ -25,7 +25,7 @@ from zoneinfo import ZoneInfo
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from engine.argus import beats as B, gate as G, incidents as I, machine as M, watchdog as W  # noqa: E402
+from engine.argus import beats as B, gates as G, incidents as I, machine as M, watchdog as W  # noqa: E402
 
 RES = []
 ET = ZoneInfo("America/New_York")
@@ -140,8 +140,8 @@ def machine_checks():
           and not M.policy(M.POS, good())["restart_nt"] and not M.policy(M.PROT, good())["restart_nt"])
     check("A18. an order retry: never with an unacknowledged entry, never in POSITION_UNKNOWN (no duplicate)",
           not M.policy(M.HEALTHY, good(order_ack=False))["retry_order"] and not M.policy(M.POS, good())["retry_order"])
-    check("A19. re-arm only HEALTHY / DEGRADED; an unknown state forbids everything",
-          [s for s in M.STATES if M.policy(s, good())["rearm"]] == [M.HEALTHY, M.DEGRADED]
+    check("A19. re-arm never in POSITION_UNKNOWN / PROTECTION_UNVERIFIED / HUMAN / RECONCILING / CONNECTION_LOST; an unknown state forbids everything",
+          [s for s in M.STATES if not M.policy(s, good())["rearm"]] == [M.RECONCILING, M.CONN, M.PROT, M.POS, M.HUMAN]
           and not any(v for k, v in M.policy("WHAT", good()).items() if k != "escalate"))
 
 
@@ -392,8 +392,30 @@ def gate_checks(tmp):
     ok, why = G.may("restart_nt", root, NOW + 999, refresh=lambda: None)
     check("E8. a stale look that cannot be refreshed: no (fails closed)", not ok and "no fresh look" in why, why)
     check("E9. an unknown action: no", not G.may("flatten", root, NOW)[0])
-    for f, needle in (("guards.py", "from .argus.gate import entry_gate"), ("account_b.py", "from .argus.gate import entry_gate"),
-                      ("multi_account.py", "from .argus.gate import entry_gate")):
+    from engine import autoresume as AR
+    check("E11. auto-resume: ARGUS is not asked with the gate off (default)", AR.argus_rearm(env={}, may=lambda *a, **k: (False, "x")) is None
+          or G.gate_on(env={}))
+    r = AR.argus_rearm(env={"LE_ARGUS_GATE": "1"}, now=NOW, may=lambda *a, **k: (False, "ARGUS RECONCILING: rearm not allowed"))
+    check("E12. auto-resume with the gate on: waits while ARGUS says no (reconcile before re-arming)", r and "not re-armed" in r, r)
+    check("E13. auto-resume with the gate on and ARGUS ok: go", AR.argus_rearm(env={"LE_ARGUS_GATE": "1"}, may=lambda *a, **k: (True, "ok")) is None)
+    src = open(os.path.join(ROOT, "engine", "autoresume.py"), encoding="utf-8").read()
+    check("E14. decide() asks ARGUS after NinjaTrader is connected, before arming", src.find("rg = argus_rearm(env, now)") > src.find("if connected is not True")
+          and src.find("rg = argus_rearm(env, now)") < src.find("cfg.update(armed=True"))
+    from engine import argus as A1
+    ctx = {"windows": True, "exe": True, "run_ok": None, "ext_opens": [], "bot_flat": lambda: None, "orders": lambda: 0,
+           "rows": {"a": {"t": NOW - 100, "unrealized": 0.0}}}
+    rec = {"state": A1.PENDING, "cause": "nt", "out_t": NOW - 900, "nt_seen": NOW - 120}
+    ok1, _ = A1.gate(rec, {"nt": False}, NOW, ctx)
+    ok2, why2 = A1.gate(rec, {"nt": False}, NOW, {**ctx, "argus2": lambda: (False, "ARGUS POSITION_UNKNOWN: restart_nt not allowed")})
+    check("E15. ARGUS v1's NinjaTrader open also needs v2's may('restart_nt') (a position / order unknown = no)", ok1 and not ok2
+          and "POSITION_UNKNOWN" in why2, (ok1, ok2, why2))
+    import engine.argus as A0
+    import engine.argus.beats, engine.argus.gates, engine.argus.incidents, engine.argus.machine, engine.argus.watchdog  # noqa: E401,F401
+    check("E16. no v2 submodule shadows a v1 name (v1's gate / step / tiny / session stay functions after every import)",
+          all(callable(getattr(A0, n)) and not isinstance(getattr(A0, n), type(A0)) for n in ("gate", "step", "tiny", "session", "evaluate",
+                                                                                                "maybe_recover", "observe", "condition")))
+    for f, needle in (("guards.py", "from .argus.gates import entry_gate"), ("account_b.py", "from .argus.gates import entry_gate"),
+                      ("multi_account.py", "from .argus.gates import entry_gate")):
         src = open(os.path.join(ROOT, "engine", f), encoding="utf-8").read()
         check(f"E10. engine/{f}: the entry gate hook is in place (new entries only)", needle in src)
 

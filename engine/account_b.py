@@ -1543,7 +1543,7 @@ class AccountB:
             self._hold(tb, None, "kill switch engaged: no entry", code="kill")
             return
         try:                    # night-1215 ARGUS v2 entry gate: OFF by default (LE_ARGUS_GATE=1); new entries only, exits untouched
-            from .argus.gate import entry_gate
+            from .argus.gates import entry_gate
             g = entry_gate(now=now)
         except Exception:  # noqa: BLE001
             g = None

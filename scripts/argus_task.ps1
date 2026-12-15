@@ -3,7 +3,7 @@ ARGUS v2 WATCHDOG task (night-1215; engine/argus/watchdog.py, docs/ARGUS.md).
 
   default   installs (or replaces) the Windows task "OlympusArgus": every 5 minutes, and at sign-in, it runs
             python -m engine.argus.watchdog --loop 285 with pythonw (no window), only while you are signed in, at most one at a
-            time, limited rights. One look every 30 s, a fresh process each 5 minutes: a hung look dies with its process.
+            time, limited rights. One look every 60 s at below-normal priority, a fresh process each 5 minutes: a hung look dies with its process.
             It only READS the PC (files, the process list, the bot's /api/health/alive) and writes logs\argus\. It never starts,
             stops, arms or routes the bot and never touches NinjaTrader or an order.
   -Remove   deletes the task. Nothing else.
@@ -61,7 +61,7 @@ try {
     $daily.Repetition = $every.Repetition
     $logon = New-ScheduledTaskTrigger -AtLogOn -User $user
     $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable `
-        -ExecutionTimeLimit (New-TimeSpan -Minutes 6) -MultipleInstances IgnoreNew
+        -ExecutionTimeLimit (New-TimeSpan -Minutes 6) -MultipleInstances IgnoreNew -Priority 7
     $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
     $task = New-ScheduledTask -Action $action -Trigger @($daily, $logon) -Settings $settings -Principal $principal `
         -Description "OLYMPUS ARGUS: the independent health watchdog (read only). Installed from $Root"

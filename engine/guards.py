@@ -567,7 +567,7 @@ def entry_problems(bot, ent: dict, action: dict, plan_qty, now: int, c: dict | N
             out.append(f"Tier-1 news within {int(c.get('news_min') or 2)} min: {h}")
     out += _owner_blocks(bot, c, now)
     try:                                   # night-1215 ARGUS v2 entry gate: OFF by default (LE_ARGUS_GATE=1 / data/argus.json "gate");
-        from .argus.gate import entry_gate     # on: no NEW entry while the independent watchdog says DATA_STALE, CONNECTION_LOST,
+        from .argus.gates import entry_gate     # on: no NEW entry while the independent watchdog says DATA_STALE, CONNECTION_LOST,
         g = entry_gate(now=now)                # POSITION_UNKNOWN, PROTECTION_UNVERIFIED, RECONCILING ... (exits / stops untouched)
         if g:
             out.append(g)

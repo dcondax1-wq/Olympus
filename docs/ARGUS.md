@@ -115,7 +115,7 @@ part** on every 3rd ext post. ntfy day (weekday, worst case): 110 core + 60 ext 
 
 ## ARGUS v2 (night-1215): the independent watchdog, one beat per subsystem, 10 states, shared incidents
 
-Code: `engine/argus/` (`beats.py`, `machine.py`, `incidents.py`, `watchdog.py`, `gate.py`), `scripts/argus_task.ps1`.
+Code: `engine/argus/` (`beats.py`, `machine.py`, `incidents.py`, `watchdog.py`, `gates.py`), `scripts/argus_task.ps1`.
 Tests: `tests/test_argus2.py` (area `pc`). v1 above keeps running unchanged inside the 15-minute report.
 
 **Runs outside the bot.** The Windows task `OlympusArgus` (`scripts/argus_task.ps1`; the report keeper installs it only with
@@ -159,4 +159,4 @@ positions_affected, human_needed, logs, t_end}`. `verified_ok` without `verified
 - `LE_ARGUS2_NOTIFY=1` or `{"notify": true}`: phone lines (HUMAN, an open position with unverified protection, back to healthy).
   Until then they go to `logs/argus/notify_shadow.jsonl` (shadow week first: NinjaTrader may hold positions the bot never placed).
 - `LE_ARGUS_TASK=1`: the keeper installs the `OlympusArgus` task. `LE_ARGUS2=0`: v2 off entirely.
-- `engine.argus.gate.may("restart_nt" | "retry_order" | "auto_recover" | "rearm")`: always on, fails closed; recovery lanes call it.
+- `engine.argus.gates.may("restart_nt" | "retry_order" | "auto_recover" | "rearm")`: always on, fails closed; recovery lanes call it.

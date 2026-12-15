@@ -2,7 +2,7 @@ r"""ARGUS v1: the PC's health watch (night-argus 2026-12-10). Owner guide: docs/
 
 night-1215 (ARGUS v2): this file moved from engine/argus.py into the package unchanged in behaviour (its state-change log is now
 logs/argus/transitions.jsonl). v2 lives beside it: beats.py (one heartbeat per subsystem), machine.py (10 states + policy),
-incidents.py (the shared incident schema, logs/argus/incidents.jsonl), watchdog.py (the independent process), gate.py (gates).
+incidents.py (the shared incident schema, logs/argus/incidents.jsonl), watchdog.py (the independent process), gates.py (gates).
 
 Why (2026-12-09): NinjaTrader closed at ~20:10 ET and the bots were blind for 2 hours; ~5 five-minute FEED STALE gaps a day;
 the bot server froze on 12-08 (engine/deadman.py landed for that). Until now the PC report had one light per problem
@@ -771,6 +771,14 @@ def gate(rec: dict, obs: dict, now, ctx: dict) -> tuple:
         u = _num(r.get("unrealized"))
         if u is None or abs(u) >= 0.005:
             return False, "an account showed open or unknown P&L in NinjaTrader's last snapshot"
+    a2 = ctx.get("argus2")                       # night-1215: ARGUS v2 must agree (engine/argus/gates.may("restart_nt"), fails closed):
+    if callable(a2):                             # never while a position / protective order is unknown
+        try:
+            ok2, why2 = a2()
+        except Exception as e:  # noqa: BLE001
+            ok2, why2 = False, f"ARGUS v2 check failed ({e.__class__.__name__})"
+        if not ok2:
+            return False, str(why2)[:160]
     return True, f"every account flat at NinjaTrader's last snapshot ({_hm(top)} ET), no working order, the bot's files flat"
 
 
@@ -828,6 +836,7 @@ def maybe_recover(root: str = ROOT, env=None, now=None, say=None, ctx: dict | No
             ctx = {"windows": os.name == "nt", "exe": bool(_exe()), "run_ok": _run_ok(root, now), "ext_opens": _ext_opens(root),
                    "rows": read_accounts(folder)[0], "orders": lambda: working_orders(folder)}
             ctx["bot_flat"] = lambda: _bot_flat(root, now, folder)
+            ctx["argus2"] = lambda: __import__("engine.argus.gates", fromlist=["may"]).may("restart_nt", root, now, env=env)
         ok, why = gate(rec, {"nt": nt_process(env)}, now, ctx)
         out_t = _num(rec.get("out_t")) or now
         res = {"act": None, "why": why, "flag": flag}

@@ -1,4 +1,4 @@
-# PC silence: night-1215-pcsilence (2026-12-15)
+# PC silence + ARGUS v2: night-1215-pcsilence (2026-12-15)
 
 **In one line:** the PC can still lose its network, but it now notices within ~20 min, tries the fixes a normal (non-admin) user
 can run, says when it is back and what fixed it, and every post now carries the numbers that explain the next silence.
@@ -63,7 +63,15 @@ arms, never starts or stops the bot, never asks for admin, never disables the ad
 | `tests/smoke.py` | 10/11 (atlas_deep d: already red on pc, see STATE) | 10/11 (same) |
 | `run_area.py pc` (win_scripts skipped as always) | see below | see below |
 
-PC_AREA_LINE
+| `tests.test_argus2` (new, ARGUS v2) | - | **114/114** |
+| `tests.test_argus` (v1, moved into the package) | 134/134 | 134/134 |
+| guards 82/82, account_b_local 28/28, account_b_funded 71/71, atlas_exec, autorun 100/100, faststart 12/12, rapid_arm 19/19 | green | green |
+| `tests.test_lit_live --quick` (live loop = backtest) / `engine.ninjatrader --selftest` | OK / OK | OK / OK |
+| `run_area.py pc` (282 suites, win_scripts skipped) | 35 red | the same 35 red, the same counts, 0 new |
+
+The 35 pc reds are all from this container (no `fastapi` here, so 18 suites can't even start) or were already red before tonight.
+Each was re-run on the base commit and gave the same counts. Two suites that my first draft broke (argus check "h" and
+the self-heal "no bare os.replace" rule) were fixed and are green.
 
 ## Risks / for the red team
 
@@ -81,3 +89,67 @@ PC_AREA_LINE
 
 Device Manager > Network adapters > the Wi-Fi adapter > Power Management > untick "Allow the computer to turn off this
 device to save power" > OK. This removes the likeliest cause. The code above covers the rest.
+
+
+---
+
+# Part 2: ARGUS v2, the reliability subsystem (lead's scope expansion, ASCENDANCY s.4-5)
+
+**In one line:** a separate watchdog now checks 19 parts of the PC (19 subsystems) one by one and keeps one of 10 named states.
+It refuses risky automatic steps while positions or stops are uncertain, and writes one shared incident record that every
+reliability lane uses. Everything that could block or restart trading ships **OFF**.
+
+## What was built (`engine/argus/`, a package; v1 kept as is inside it)
+
+| Piece | File | What it does |
+|---|---|---|
+| v1 moved | `engine/argus/__init__.py` (was `engine/argus.py`) | unchanged behaviour (134/134); its state-change log is now `logs/argus/transitions.jsonl` so `incidents.jsonl` holds only the shared schema |
+| 19 checks | `beats.py` | one check per subsystem: python process, main loop, NinjaTrader process, broker connection, market-data writer, last tick, last completed bar, data-file times, signal latency (LIT ms), order-ack latency, **position sync** (bot legs vs NinjaTrader's own position files), **protection** (every open leg's stop + target live in NinjaTrader's order files), CPU, memory, disk, network, clock, version, reporting |
+| 10 states | `machine.py` | HEALTHY, DEGRADED, ENTRY_BLOCKED, RECOVERY_IN_PROGRESS, DATA_STALE, RECONCILING, CONNECTION_LOST, PROTECTION_UNVERIFIED, POSITION_UNKNOWN, HUMAN_INTERVENTION_REQUIRED. Pure code; every allowed transition listed |
+| Incidents | `incidents.py` | the shared append-only schema, used by self-heal too: `write_incident`, `update`, `latest`, `open_incidents`, `summary` |
+| Watchdog | `watchdog.py` + `scripts/argus_task.ps1` | runs as its own process, separate from the trading bot; one check a minute at below-normal priority; one incident per episode; one phone line per escalation |
+| Gates | `gates.py` | `entry_gate()` for new entries (OFF by default); `may("restart_nt" / "retry_order" / "auto_recover" / "rearm")`, which says no whenever it can't be sure |
+
+## The rules it enforces (from the lead's list)
+
+| Rule | How |
+|---|---|
+| Stale data -> block new entries | DATA_STALE blocks entries (with the gate on) |
+| Unknown position -> block entries, no blind recovery | POSITION_UNKNOWN: no entries, no auto-recovery, no order retry, no NinjaTrader restart |
+| Reconnect -> reconcile before re-arming | leaving CONNECTION_LOST / POSITION_UNKNOWN / PROTECTION_UNVERIFIED / HUMAN goes through RECONCILING: 2 checks in a row where positions match and stops are live. Auto-resume asks `may("rearm")` (gate on) |
+| Never restart NinjaTrader with a position or protective order unknown | `may("restart_nt")` only when NinjaTrader's OWN files show flat and there's nothing to protect; ARGUS v1's NinjaTrader-open now also asks it |
+| No automatic retry may create a duplicate position | an entry NinjaTrader hasn't acknowledged in 30 s = POSITION_UNKNOWN; `may("retry_order")` = no |
+| Unresolvable -> escalate | time limits to HUMAN (position unknown 5 min, protection 2 min, or at once if NinjaTrader is down with a position; connection lost 20 min, stale 30 min, reconcile 10 min); one phone line |
+
+## Switches (all OFF by default; the lead or owner turns them on)
+
+| Switch | Effect when on |
+|---|---|
+| `LE_ARGUS_GATE=1` or `data/argus.json {"gate": true}` | no NEW entries (LIT via `guards.entry_problems`, ATLAS `account_b`, extra accounts `multi_account`) while the state blocks entries; auto-resume waits for `may("rearm")`. If the watchdog is down, nothing is blocked. Exits and stops are never touched |
+| `LE_ARGUS2_NOTIFY=1` or `{"notify": true}` | phone lines go out. Until then they're written to `logs/argus/notify_shadow.jsonl` (shadow week) |
+| `LE_ARGUS_TASK=1` | the report keeper installs the `OlympusArgus` task (one check a minute). Without it, the 15-minute report runs one check as a fallback |
+| `LE_ARGUS2=0` | v2 off |
+
+## Tests: `tests/test_argus2.py` 114/114
+
+Simulated: every state reached from HEALTHY (16 cases), no shortcut out of the 4 blocking states, reconcile counting and reset,
+every time limit to HUMAN (and HUMAN never drops back while its cause lasts), 4,000 random checks that never take an illegal
+transition and visit all 10 states, the policy per state, 18 check cases, the incident schema, and a full episode on a fake PC
+with a fake NinjaTrader folder: stop vanishes -> PROTECTION_UNVERIFIED -> 2 min -> HUMAN (escalated) -> stop back -> RECONCILING
+-> 2 checks -> HEALTHY (`verified_ok`, verified_by names the reconcile). Also: the gate on / off / stale watchdog, `may()` saying
+no, the auto-resume hook, and v1's NinjaTrader-open hook. One regression test: a v2 file named `gate.py` was hiding v1's
+`gate()` function (it would have silently broken v1's recovery check). Renamed to `gates.py`; the test keeps it fixed.
+
+## Risks / for the red team
+
+- **False "position unknown"**: NinjaTrader may show positions the bot never placed (hand trades, a Sim account another tool
+  uses). That's why phone lines start in shadow mode and the gate starts OFF. Read `logs/argus/notify_shadow.jsonl` and
+  `python -X utf8 -m engine.argus.incidents` after a week, then switch on.
+- Position sync compares totals across accounts (bot legs vs NinjaTrader position files), not account by account. Two
+  mismatches that cancel out wouldn't be seen.
+- Protection is proven from NinjaTrader's order files. With NinjaTrader closed those files are old, so ARGUS goes to HUMAN at
+  once when there's a position (it does not trust them).
+- New hooks in trading files (`guards.py`, `account_b.py`, `multi_account.py`, `autoresume.py`) are each a few lines, wrapped
+  so an error is ignored, and do nothing with the gate off. `lit_live --quick` and the NinjaTrader self-test stay OK.
+- Cost on the Surface: one check a minute (a process list, a few small files, one local ping, 0.5 s CPU sample) at
+  below-normal priority, in its own process.

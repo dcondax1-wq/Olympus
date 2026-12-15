@@ -171,7 +171,8 @@ def policy(state: str, b: dict | None = None) -> dict:
       auto_recover an automatic recovery (reconnect, restart a piece) may run
       restart_nt   NinjaTrader may be restarted: only with BOTH the bot and NinjaTrader proven flat and protection not needed
       retry_order  an order may be re-sent: never while an entry is unacknowledged or a position is unknown
-      rearm        a stopped bot may be armed again: only HEALTHY / DEGRADED (after RECONCILING proved the accounts)
+      rearm        a stopped bot may be armed again: never while a position / protection is unknown, the link is down or the
+                   accounts are being reconciled (a stale feed alone does not stop arming: the entry gate holds entries)
       escalate     a human must be told"""
     b = b or {}
     if state not in RANK:
@@ -183,5 +184,5 @@ def policy(state: str, b: dict | None = None) -> dict:
             "auto_recover": state not in NO_AUTO_RECOVERY,
             "restart_nt": state not in (POS, PROT) and flat and _ok(b, "order_ack") is True,
             "retry_order": state not in (POS, PROT, HUMAN, RECONCILING) and _ok(b, "order_ack") is True,
-            "rearm": state in (HEALTHY, DEGRADED),
+            "rearm": state not in (POS, PROT, HUMAN, RECONCILING, CONN),
             "escalate": state == HUMAN}
