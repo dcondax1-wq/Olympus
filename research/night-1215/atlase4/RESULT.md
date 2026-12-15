@@ -1,7 +1,7 @@
 # ATLAS E4 "protected late entry": built, OFF (night-1215 lane atlase4, 2026-12-15)
 
-Research that picked E4: `research/night-1215/atlaslate/RESULT.md`. Branch `night-1215-atlase4` (from pc 1bf8c3f9). Not
-landed, not armed. Nothing changes on the PC until the owner says yes and types the switch line.
+Research that picked E4: `research/night-1215/atlaslate/RESULT.md`. Branch `night-1215-atlase4` (from pc 1bf8c3f9, **built on top of
+night-1215-loopspeed d9714f7f**, merged in at the lead's request). Not landed, not armed. Nothing changes on the PC until the owner says yes and types the switch line.
 
 ## What changed
 
@@ -20,8 +20,9 @@ landed, not armed. Nothing changes on the PC until the owner says yes and types 
    is never exceeded.
 3. The signal **expires** (held with a reason, nothing sent, never chased) when the price now is past the limit, the stop or
    the target, when there is no price now, or when less than 1:1 reward-to-risk is left from the limit.
-4. Size uses the limit price (the worst fill) against the **unchanged** structural stop. If that would give more micros than
-   the same signal on time, it is capped at the on-time size. The order-sanity $-at-risk and stop-distance caps are checked
+4. Size goes through loopspeed's `AccountB.size_risk` (one sizing path): E4 passes its limit price (the worst fill) as one
+   more price, so the size comes from the largest of the open's, the price now's and the limit's distance to the
+   **unchanged** structural stop. Reward is counted from the limit. Backstop: never more micros than the same signal on time. The order-sanity $-at-risk and stop-distance caps are checked
    from the limit too.
 5. The order uses the NinjaTrader adapter's existing opt-in `entry_limit`: one `PLACE;...;BUY|SELL;q;LIMIT;<price>;0;DAY;;<id>E;;`
    line. The stop (STOPMARKET) and target (LIMIT) OCO go in **only after NinjaTrader reports the fill**, exactly as now.
@@ -32,7 +33,9 @@ landed, not armed. Nothing changes on the PC until the owner says yes and types 
 6. Only ATLAS's own account (class `AccountB`). Never the Rapid, lit25 or combo ATLAS lanes (subclasses), and only on an
    adapter that sends real limit entries (NinjaTrader, or paper). On Tradovate or TradersPost (market orders only) a late
    open is skipped as today.
-7. Oldest open entered = 120 s. The file may lower that number but never raise it.
+7. Oldest open entered = 120 s. The file may lower that number but never raise it. Loopspeed's clock re-check right before
+   the order uses 45 s with the flag OFF (unchanged) and the E4 window only for an E4 limit entry. An open first seen on time
+   whose order is ready after 45 s is still held, as in loopspeed. E4 covers only opens first SEEN late.
 
 ## How to turn it on (owner, after a yes on the Decide card)
 On the PC: `python -X utf8 -m engine.account_b --late-entry on`, then type `I ACCEPT LIVE RISK`. The running bot picks it up at
@@ -49,7 +52,8 @@ ATLAS's account, so the safest path is a Sim day with ATLAS on Sim before it run
 
 E4 test highlights:
 - **Flag OFF = today.** A replay of 13 real ATLAS signals from the last 40 days of NQ bars, probed at +12, +62, +90 and +130 s.
-  It gives the same orders and the same held reasons as the pre-E4 code (commit 1bf8c3f9, loaded from git) byte for byte.
+  It gives the same orders and the same held reasons as the pre-E4 base (loopspeed d9714f7f, loaded from git) byte for byte.
+  Before the merge the same check passed against pc 1bf8c3f9.
   The flag changes nothing for an on-time open. With the flag OFF every late open is held "late (max 45 s)".
 - Limit math (2-pt cap vs 0.10 x stop, tick rounding toward the open, long and short). Expiry past the limit, stop or target,
   under 1:1, no price, no 1m bar, older than 120 s, and a market-only adapter. Sizing from the limit, never above the on-time
