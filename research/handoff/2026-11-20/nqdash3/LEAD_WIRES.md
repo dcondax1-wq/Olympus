@@ -22,18 +22,20 @@ They only add a keyword argument to the push payload. No order or sizing code ch
 +                                               lg["entry_t"], int(self.clock()), src="pc", exit_px=ex, qty=x.get("filled"), R=rr))
 ```
 
+(refreshed 2026-12-15 redtests: both calls now end in `**extra`; tests/test_alert_audit.py PATCHES match)
+
 ### 2. `engine/account_b.py` `AccountB._push_outcome` (ATLAS time / cut / kill closes)
 ```diff
              p = push.outcome_payload(self.label, "LONG" if pv.get("dir") == 1 else "SHORT", reason, usd, int(et_), exit_t, src="pc",
--                                     qty=q, strategy=pv.get("short"))
-+                                     qty=q, strategy=pv.get("short"),
+-                                     qty=q, strategy=pv.get("short"), **extra)
++                                     qty=q, strategy=pv.get("short"), **extra,
 +                                     R=round(float(usd) / (float(pv["risk_pts"]) * q * 2.0), 2) if pv.get("risk_pts") and q else None)
 ```
 
 ### 3. `engine/multi_account.py` `AccountRouter.notify_outcome` (extra accounts' time / day-end closes)
 ```diff
--                                                      pnl, tr["entry_t"], tr.get("exit_t"), src="pc", qty=qty), acc))
-+                                                      pnl, tr["entry_t"], tr.get("exit_t"), src="pc", qty=qty, R=tr.get("pnl_r")), acc))
+-                                                      pnl, tr["entry_t"], tr.get("exit_t"), src="pc", qty=qty, **extra), acc))
++                                                      pnl, tr["entry_t"], tr.get("exit_t"), src="pc", qty=qty, **extra, R=tr.get("pnl_r")), acc))
 ```
 (`engine/live.py _push_outcome` already passes `R=tr.get("pnl_r")`: nothing to do there.)
 

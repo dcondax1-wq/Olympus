@@ -42,11 +42,13 @@ PATCHES = {
         ('qty=x.get("filled"), who=lg["who"])', 'qty=x.get("filled"), who=lg["who"], R=rr)'),
         ('src="pc", exit_px=ex, qty=x.get("filled")))', 'src="pc", exit_px=ex, qty=x.get("filled"), R=rr))')]),
     "2 engine/account_b.py AccountB._push_outcome (ATLAS time / cut / kill closes)": ("engine.account_b", "AccountB", "_push_outcome", [
-        ('                                     qty=q, strategy=pv.get("short"))',
-         '                                     qty=q, strategy=pv.get("short"),\n'
+        # redtests 2026-12-15: the call gained **extra (pnl_src) since the patch was written; R goes after it
+        ('                                     qty=q, strategy=pv.get("short"), **extra)',
+         '                                     qty=q, strategy=pv.get("short"), **extra,\n'
          '                                     R=round(float(usd) / (float(pv["risk_pts"]) * q * 2.0), 2) if pv.get("risk_pts") and q else None)')]),
     "3 engine/multi_account.py AccountRouter.notify_outcome (extra accounts' time / day-end closes)": ("engine.multi_account", "AccountRouter", "notify_outcome", [
-        ('pnl, tr["entry_t"], tr.get("exit_t"), src="pc", qty=qty), acc))', 'pnl, tr["entry_t"], tr.get("exit_t"), src="pc", qty=qty, R=tr.get("pnl_r")), acc))')]),
+        ('pnl, tr["entry_t"], tr.get("exit_t"), src="pc", qty=qty, **extra), acc))',
+         'pnl, tr["entry_t"], tr.get("exit_t"), src="pc", qty=qty, **extra, R=tr.get("pnl_r")), acc))')]),
 }
 
 

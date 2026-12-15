@@ -259,13 +259,24 @@ def _patch():
         q = _orig(t, st, V)
         D = V.get("deep") or {}
         lb = D.get("last_bullet")
-        if q <= 0 and lb and A.lit.qty_for(float(t["risk"])):
-            # zombie eval (need size says 0: one micro's stop-out does not fit 50% of the room): 1 micro when its full
-            # stop-out (+ costs + 1 tick) fits lb x the room, and the day's soft loss (dll_guard)
-            from engine import sizing as SZ        # = engine/account_b.last_bullet (2 ticks of stop slippage, $1.90)
-            cost = (float(t["risk"]) + SZ.TW_DLL_SLIP) * SZ.TW_PV + SZ.TW_COMM
-            if cost <= float(lb) * st["room"]:
-                q = int(EAB.dll_guard({"qty": 1, "reasons": []}, float(t["risk"]), A.spec()["rules"], st)["qty"])
+        m0 = A.lit.qty_for(float(t["risk"])) if (q <= 0 and lb) else 0
+        sz = V.get("size", "need")
+        if m0 and not (sz == "safe" or (sz.startswith("hyb") and st["session"] > int(sz[3:]))):
+            # zombie eval (need size says 0: one micro's stop-out does not fit its share of the room): 1 micro when its full
+            # stop-out (+ costs + 2 ticks) fits lb x the room, and the day's soft loss (dll_guard). The engine's own
+            # engine/account_b.last_bullet decides, on the sizer's reasons: it never fires over a deliberate 0 (target
+            # already reached today, a pass lock, ...). redtests 2026-12-15: the old copy here fired on ANY 0, so it bought
+            # 1 micro after the eval had already reached its target that day (H2 2026, SR 1791296100: 45 vs 44 trades).
+            from engine import sizing as SZ
+            S = A.spec()
+            maxq = int(S["rules"]["max_micros"])
+            x = SZ.lit_qty(m0, {"risk_pts": float(t["risk"]), "tgt_pts": t["tgt"], "size_mult": 1.0}, A.cfg_of(V),
+                           room=st["room"], state=dict(st), max_micros=maxq, learning=None)
+            r0 = {"qty": min(maxq, int(x.get("qty") or 0)), "reasons": list(x.get("reasons") or []), "lock": x.get("lock")}
+            if r0["qty"] <= 0:
+                r1 = EAB.last_bullet(r0, float(t["risk"]), float(lb), st)
+                if int(r1.get("qty") or 0) > 0:
+                    q = int(EAB.dll_guard({"qty": 1, "reasons": []}, float(t["risk"]), S["rules"], st)["qty"])
         if q <= 0 or not D:
             return q
         m = 1.0

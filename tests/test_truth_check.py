@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -97,17 +98,32 @@ import(process.argv[3]).then((D) => {
     lim: [A.LIMITS.pc, D.AGE_LIMITS.pc, A.LIMITS.bars, D.AGE_LIMITS.bars, A.LIMITS.daily, D.AGE_LIMITS.daily], none: [A.text(null), A.level(null, 'pc')] }));
 });
 """
+    # redtests 2026-12-15: nqdesk.js now imports its sibling './goals_model.js?v=...' (night-nq-main), so a lone copy of it no longer
+    # loads; the copy goes to a scratch folder (type: module) WITH the relative modules it imports, as they sit in nq/
+    import tempfile
     tmp = os.path.join(FX, "_h.cjs")
-    mjs = os.path.join(FX, "_nqdesk.mjs")
+    tdir = tempfile.mkdtemp(prefix="truth_nqdesk_")
+    mjs = os.path.join(tdir, "nqdesk.js")
     try:
         open(tmp, "w").write(js)
-        shutil.copy(os.path.join(ROOT, "tools", "web_public", "nq", "nqdesk.js"), mjs)
+        nqd = os.path.join(ROOT, "tools", "web_public", "nq")
+        todo, seen = ["nqdesk.js"], set()
+        while todo:
+            f = todo.pop()
+            if f in seen or not os.path.exists(os.path.join(nqd, f)):
+                continue
+            seen.add(f)
+            shutil.copy(os.path.join(nqd, f), os.path.join(tdir, f))
+            src = open(os.path.join(nqd, f), encoding="utf-8").read()
+            todo += [m for m in re.findall(r"""(?:from|import\()\s*['"]\./([\w.-]+\.js)(?:\?[^'"]*)?['"]""", src)]
+        with open(os.path.join(tdir, "package.json"), "w", encoding="utf-8") as fh:
+            fh.write('{"type": "module"}')
         r = subprocess.run([exe, tmp, os.path.join(ROOT, "tools", "web_public", "age.js"), mjs], capture_output=True, text=True, timeout=30)
         o = json.loads(r.stdout) if r.returncode == 0 else {"err": r.stderr[-400:]}
     finally:
-        for f in (tmp, mjs):
-            if os.path.exists(f):
-                os.remove(f)
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        shutil.rmtree(tdir, ignore_errors=True)
     check("d. age.js: 'updated just now / 4 min / 25 min / 2 h 10 min / 30 h / 4 days ago'; nqdesk says the same words",
           o.get("a") == ["updated just now", "updated 4 min ago", "updated 25 min ago", "updated 2 h 10 min ago", "updated 30 h ago", "updated 4 days ago"]
           and o.get("d") == o.get("a"), o)
