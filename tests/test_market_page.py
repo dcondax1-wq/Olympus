@@ -2,7 +2,7 @@
 marketcore.js (view(), say()), reading nq/hubs/index.json + nq/hubs/<id>.json (the hub contract; fixtures in tests/fixtures/hubs/),
 reached from the NQ home's "Market Brain" button (index.html #marketDoor).
 
-  a. static: textContent only (no innerHTML / eval / sends), OLYMPUS NIGHT colours, reduced motion, fixtures follow the hub contract
+  a. static: textContent only (no innerHTML / eval / sends), NQ Summit colours, reduced motion, fixtures follow the hub contract
      (all 7 ids, no account ids / emails), nq/hubs/index.json lists the 7 ids, the home door
   b. node (marketcore.js): headline + bias + range from the day plan, merged levels around price (nearest, deduped), the honest score
      (green only above the baseline by more than luck, too-few calls amber), stale > 30 h, missing -> "coming soon", junk never throws, say()
@@ -47,8 +47,8 @@ def static():
         check(f"a. {f}: no innerHTML / eval / sends", not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|\beval\(|new Function|sendBeacon|method:\s*['\"](POST|PUT|DELETE)|XMLHttpRequest", src))
         check(f"a. {f}: no cyan / brown", not re.search(r"#0ff\b|#00ffff|cyan|#8b4513|olive|brown", src, re.I))
     css = open(os.path.join(NQ, "market.css"), encoding="utf-8").read()
-    check("a. market.css: black, violet #9d59ee, gold #f1c14b, mint #77db89, reduced motion, 44 px rows",
-          all(c in css for c in ("#000", "#9d59ee", "#f1c14b", "#77db89")) and "prefers-reduced-motion" in css and "min-height:44px" in css)
+    check("a. market.css: NQ Summit (#0f1012, gold, mint; no violet), reduced motion, 44 px rows",
+          all(c in css for c in ("#0f1012", "#f1c14b", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and "prefers-reduced-motion" in css and "min-height:44px" in css)
     h = open(os.path.join(NQ, "market.html"), encoding="utf-8").read()
     check("a. market.html: core before page script, nqnav dock, the four sections, paper line",
           h.index("marketcore.js") < h.index("market.js?v=") and "nqnav.js" in h and all(s in h for s in ("What to expect today", "The hubs", "Levels around price", "How sure is it?", "nothing here trades")))
@@ -237,8 +237,8 @@ def browser():
     for k, v in out.items():
         if k == "home":
             continue
-        check(f"c. {k}: no sideways scroll, no page error, GET only, taps >= 44 px, black background, no NaN / undefined",
-              v["side"] <= 0 and not v["errs"] and not v["sends"] and not v["small"] and "rgb(0, 0, 0)" in v["bg"] and not re.search(r"NaN|undefined|\[object", v["text"]),
+        check(f"c. {k}: no sideways scroll, no page error, GET only, taps >= 44 px, NQ Summit background #0f1012, no NaN / undefined",
+              v["side"] <= 0 and not v["errs"] and not v["sends"] and not v["small"] and "rgb(15, 16, 18)" in v["bg"] and not re.search(r"NaN|undefined|\[object", v["text"]),
               (v["side"], v["errs"], v["sends"], v["small"], v["bg"]))
     for k in ("full-390", "full-1440"):
         s = out[k]

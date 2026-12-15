@@ -231,16 +231,16 @@
     function paint() {
       var W = cv.clientWidth, H = cv.clientHeight, d = Math.min(window.devicePixelRatio || 1, 2); if (!W || !H) return;
       cv.width = W * d; cv.height = H * d; var x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H);
-      var g0 = x.createRadialGradient(W * 0.4, H * 0.55, 0, W * 0.4, H * 0.55, W); g0.addColorStop(0, 'rgba(157,89,238,.22)'); g0.addColorStop(1, 'rgba(5,3,8,0)'); x.fillStyle = g0; x.fillRect(0, 0, W, H);
+      var g0 = x.createRadialGradient(W * 0.4, H * 0.55, 0, W * 0.4, H * 0.55, W); g0.addColorStop(0, 'rgba(122, 125, 129, .22)'); g0.addColorStop(1, 'rgba(3, 4, 6, 0)'); x.fillStyle = g0; x.fillRect(0, 0, W, H);
       if (!data) return;
       var T = S.trade, vals = data.slice(); if (T) [T.entry, T.stop, T.target].forEach(function (v) { if (num(v) !== null) vals.push(v); });
       var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), top = H * 0.3, bot = H * 0.6, L = 16, R = W - 70;
       var yy = function (p) { return bot - (p - lo) / ((hi - lo) || 1) * (bot - top); }, xx = function (i) { return L + i / (data.length - 1) * (R - L); };
-      if (T) [[T.target, '#f1c14b'], [T.entry, '#9d59ee'], [T.stop, '#ff5d6c']].forEach(function (l) { if (num(l[0]) === null) return; x.strokeStyle = l[1]; x.globalAlpha = 0.7; x.setLineDash([3, 4]); x.beginPath(); x.moveTo(L, yy(l[0])); x.lineTo(W - 16, yy(l[0])); x.stroke(); x.setLineDash([]); x.globalAlpha = 1; });
-      var g = x.createLinearGradient(0, top, 0, bot); g.addColorStop(0, 'rgba(157,89,238,.45)'); g.addColorStop(1, 'rgba(157,89,238,0)');
+      if (T) [[T.target, '#f1c14b'], [T.entry, '#7a7d81'], [T.stop, '#ff5d6c']].forEach(function (l) { if (num(l[0]) === null) return; x.strokeStyle = l[1]; x.globalAlpha = 0.7; x.setLineDash([3, 4]); x.beginPath(); x.moveTo(L, yy(l[0])); x.lineTo(W - 16, yy(l[0])); x.stroke(); x.setLineDash([]); x.globalAlpha = 1; });
+      var g = x.createLinearGradient(0, top, 0, bot); g.addColorStop(0, 'rgba(122, 125, 129, .45)'); g.addColorStop(1, 'rgba(122, 125, 129, 0)');
       x.beginPath(); x.moveTo(xx(0), bot); data.forEach(function (p, i) { x.lineTo(xx(i), yy(p)); }); x.lineTo(xx(data.length - 1), bot); x.fillStyle = g; x.fill();
       x.beginPath(); data.forEach(function (p, i) { if (i) x.lineTo(xx(i), yy(p)); else x.moveTo(xx(i), yy(p)); });
-      x.strokeStyle = '#c9a6ff'; x.lineWidth = 2; x.shadowColor = '#9d59ee'; x.shadowBlur = 14; x.stroke(); x.shadowBlur = 0;
+      x.strokeStyle = '#b4b7bb'; x.lineWidth = 2; x.shadowColor = '#7a7d81'; x.shadowBlur = 14; x.stroke(); x.shadowBlur = 0;
       x.fillStyle = '#77db89'; x.beginPath(); x.arc(xx(data.length - 1), yy(data[data.length - 1]), 5, 0, 7); x.fill();
     }
     FB = { data: function (c) { data = c; paint(); } };
@@ -253,8 +253,8 @@
     var cv = q('#cineGl'), W = 1, H = 1, DPR = PF ? PF.dpr() : Math.min(window.devicePixelRatio || 1, 2);
     var r = new T.WebGLRenderer({ canvas: cv, antialias: !PF || PF.tier === 'full', alpha: false, powerPreference: 'high-performance' });
     try { r.outputColorSpace = T.LinearSRGBColorSpace; } catch (e) { /* older three */ }
-    r.setClearColor(0x050308);
-    var scene3 = new T.Scene(); scene3.fog = new T.FogExp2(0x07040c, 0.085);
+    r.setClearColor(0x030406);
+    var scene3 = new T.Scene(); scene3.fog = new T.FogExp2(0x050608, 0.085);
     var cam = new T.PerspectiveCamera(56, 1, 0.05, 80);
     var ROT = -0.65, LEN = 3.8;
     var spr = (function () { var c = document.createElement('canvas'); c.width = c.height = 128; var x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -265,12 +265,12 @@
       vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
       fragmentShader: 'varying vec3 w;uniform float t;float g(vec2 p,float s){vec2 q=abs(fract(p/s-.5)-.5)/fwidth(p/s);return 1.-min(min(q.x,q.y),1.);}' +
         'void main(){float d=length(w.xz);float f=exp(-d*.12);float a=g(w.xz,.5)*.45+g(w.xz,2.5)*.5;float glow=exp(-pow(length(w.xz-vec2(-.4,0.)),2.)*.18)*.2;' +
-        'vec3 c=mix(vec3(.38,.2,.62),vec3(.62,.35,.93),f);gl_FragColor=vec4(c*(a+glow),(a*.9+glow)*f);}' });
+        'vec3 c=mix(vec3(0.29,0.30,0.32),vec3(0.48,0.49,0.51),f);gl_FragColor=vec4(c*(a+glow),(a*.9+glow)*f);}' });
     var floor = new T.Mesh(new T.PlaneGeometry(60, 60), floorM); floor.rotation.x = -Math.PI / 2; floor.position.y = -0.02; scene3.add(floor);
     var dust; (function () { var n = 420, a = new Float32Array(n * 3), s = 3, R = function () { return (s = (s * 16807) % 2147483647) / 2147483647; };
       for (var i = 0; i < n; i++) { a[i * 3] = -7 + R() * 13; a[i * 3 + 1] = R() * 3.5; a[i * 3 + 2] = -5 + R() * 7; }
       var g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(a, 3));
-      dust = new T.Points(g, new T.PointsMaterial({ map: spr, size: 0.035, color: 0xb58cff, transparent: true, opacity: 0.6, blending: T.AdditiveBlending, depthWrite: false })); scene3.add(dust); })();
+      dust = new T.Points(g, new T.PointsMaterial({ map: spr, size: 0.035, color: 0x9fa2a6, transparent: true, opacity: 0.6, blending: T.AdditiveBlending, depthWrite: false })); scene3.add(dust); })();
     var G = null, towers = [], tags = [], planes = [], curtain = null, ring = null, orb = null, head = new T.Vector3(-0.5, 0.6, 0), t0 = performance.now();
     // camera: home, an account, or the price close-up (-2)
     var home = { pos: new T.Vector3(1.0, 1.25, 3.9), look: new T.Vector3(-1.0, 0.5, -1.2) };
@@ -304,7 +304,7 @@
         var pts = c.map(function (p, i) { return new T.Vector3(X(i), Y(p), 0); });
         var curve = new T.CatmullRomCurve3(pts), up = c[n] >= c[0];
         var endCol = new T.Color(up ? 0x77db89 : 0xff5d6c);
-        var colAt = function (u) { return new T.Color(0x9d59ee).lerp(endCol, Math.max(0, (u - 0.6) / 0.4)); };
+        var colAt = function (u) { return new T.Color(0x7a7d81).lerp(endCol, Math.max(0, (u - 0.6) / 0.4)); };
         var SEG = Math.min(600, n * 3);
         var tube = function (rad, op, add) {
           var g = new T.TubeGeometry(curve, SEG, rad, 8, false), cols = [], pos = g.attributes.position;
@@ -320,13 +320,13 @@
         var cg = new T.BufferGeometry(); cg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); cg.setAttribute('al', new T.Float32BufferAttribute(al, 1)); cg.setAttribute('u', new T.Float32BufferAttribute(uu, 1)); cg.setIndex(idx);
         curtain = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { t: { value: 0 }, e: { value: endCol } },
           vertexShader: 'attribute float al;attribute float u;varying float a;varying float uv2;varying float yy;void main(){a=al;uv2=u;yy=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-          fragmentShader: 'varying float a;varying float uv2;varying float yy;uniform float t;uniform vec3 e;void main(){vec3 c=mix(vec3(.62,.35,.93),e,smoothstep(.6,1.,uv2));' +
+          fragmentShader: 'varying float a;varying float uv2;varying float yy;uniform float t;uniform vec3 e;void main(){vec3 c=mix(vec3(0.48,0.49,0.51),e,smoothstep(.6,1.,uv2));' +
             'float scan=.5+.5*sin(yy*90.-t*2.);float k=pow(a,2.6)*.32+pow(a,12.)*.5;gl_FragColor=vec4(c*(k*(.82+.18*scan)),1.);}' });
         G.add(new T.Mesh(cg, curtain));
         // the open trade's light planes
         if (Tr && num(Tr.entry) !== null) {
           var x0 = X(Math.round(n * 0.55)), x1 = X(n) + 0.5;
-          [[Tr.target, 0xf1c14b, 0.32], [Tr.entry, 0x9d59ee, 0.2], [Tr.stop, 0xff5d6c, 0.24]].forEach(function (L) {
+          [[Tr.target, 0xf1c14b, 0.32], [Tr.entry, 0x7a7d81, 0.2], [Tr.stop, 0xff5d6c, 0.24]].forEach(function (L) {
             if (num(L[0]) === null) return; var y = Y(L[0]);
             var mat = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { c: { value: new T.Color(L[1]) }, o: { value: L[2] }, t: { value: 0 } },
               vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -356,7 +356,7 @@
       S.accts.slice(0, 6).forEach(function (a, i) {
         var f0 = 5.0 + (i % 2) * 0.8, fr = NA < 2 ? 0.5 : i / (NA - 1), rr = f0 * half * (0.08 + fr * 0.8);
         var xz = [cp.x + dh.x * f0 + rh.x * rr, cp.z + dh.z * f0 + rh.z * rr], full = 1.1, f = num(a.frac), h = 0.06 + (full - 0.06) * Math.max(0.02, Math.min(1, f === null ? 0.02 : f));
-        var col = funded(a) ? 0x77db89 : i === 0 ? 0xf1c14b : 0x9d59ee;
+        var col = funded(a) ? 0x77db89 : i === 0 ? 0xf1c14b : 0x7a7d81;
         var gr = new T.Group(); gr.position.set(xz[0], 0, xz[1]);
         var glass = new T.Mesh(new T.CylinderGeometry(0.075, 0.075, full, 40, 1, true), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.04, side: T.DoubleSide, depthWrite: false })); glass.position.y = full / 2; gr.add(glass);
         var fm = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { c: { value: new T.Color(col) }, t: { value: 0 } },

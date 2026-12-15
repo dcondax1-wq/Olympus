@@ -2,7 +2,7 @@
 // The same 5-minute bars as the 2D chart, as a 3D candlestick landscape: glowing instanced candles (mint up, red down, an additive halo),
 // thin wicks, a lavender price ribbon over the closes, a pulsing GOLD marker on the last price, trade beacons (light pillars: mint = a winning
 // exit, red = a losing exit, violet = an entry, gold-tipped and pulsing = an open trade) on a black floor with a violet grid fading into the fog.
-// Palette "OLYMPUS NIGHT" (owner 16:00 ET): black, violet #9d59ee / lavender #dacbf0, gold #f1c14b only as the small last-price accent.
+// Palette: NQ Summit (day-skin-trading 2026-12-15, was OLYMPUS NIGHT): page #0f1012, greys, gold #f1c14b only as the small last-price accent.
 // The camera orbits slowly; a swipe / drag turns it (the auto orbit comes back ~4 s later). Loaded only when the owner taps the chart's 3D toggle
 // (nqchart.js adds the module tag). Phone (<= 600 px or Save-Data): antialiased, pixel ratio <= 2, ~30 fps. Paused off-screen / in a hidden
 // tab; reduced motion = a still frame (a drag still turns it). Read only: no fetch, no storage, no DOM text (the page sets the aria label).
@@ -10,8 +10,8 @@
 // untouched) when WebGL cannot be made. data = { candles: [{time, open, high, low, close}], markers: [{time, kind, usd, open}], last }.
 import * as THREE from '../jarvis/three.module.min.js';
 
-const C = { up: new THREE.Color('#77db89'), dn: new THREE.Color('#ef4444'), violet: new THREE.Color('#9d59ee'), lav: new THREE.Color('#dacbf0'),
-  gold: new THREE.Color('#f1c14b'), grid: 0x7a4bc0, grid2: 0x3a2260 };
+const C = { up: new THREE.Color('#77db89'), dn: new THREE.Color('#ef4444'), violet: new THREE.Color('#7a7d81'), lav: new THREE.Color('#cfd2d6'),
+  gold: new THREE.Color('#f1c14b'), grid: 0x626569, grid2: 0x2d3034 };
 const W = 12, H0 = 0.25, H1 = 4.2, D = 0.7, BEAM = 0.7, MAXB = 240, MAXK = 24;   // D: a candle's depth (a 3D bar, not a line)
 let R = null;
 
@@ -139,7 +139,7 @@ function update(data) {
   R.lastM.visible = R.lastC.visible = !S.calm;
   // the levels and the open trades' lines (only those inside the day's price range: the camera fit is the candles')
   const segs = [], cols = [], addL = (p, c, z) => { const v = num(p); if (v === null || S.calm || v < S.lo || v > S.hi) return; const yy = y(v); segs.push(-W / 2, yy, z, W / 2, yy, z); cols.push(c.r, c.g, c.b, c.r, c.g, c.b); };
-  const LAVL = new THREE.Color('#b9a6dc'), ROSE = new THREE.Color('#ff5d73');
+  const LAVL = new THREE.Color('#acafb3'), ROSE = new THREE.Color('#ff5d73');
   for (const L of (data && Array.isArray(data.levels) ? data.levels : [])) addL(L.price, L.src === 'pc' ? C.gold : LAVL, -D * 0.8);
   for (const z of (data && Array.isArray(data.zones) ? data.zones : [])) { addL(z.e, C.gold, D * 0.7); addL(z.sl, ROSE, D * 0.7); addL(z.tp, C.up, D * 0.7); }
   R.lv.geometry.dispose(); R.lv.geometry = new THREE.BufferGeometry();

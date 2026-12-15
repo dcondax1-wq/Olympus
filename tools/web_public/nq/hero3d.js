@@ -16,7 +16,7 @@
   try { if (localStorage.getItem('jfx') === 'off') still = true; } catch (e) { /* private mode */ }
   try { if (window.OLYMPUS && OLYMPUS.fx && OLYMPUS.fx() === 'off') still = true; } catch (e) { /* kit missing */ }
   var T = null, R = null, DATA = null, S = { mode: 'wait', fps: 0, zoom: 0, bars: 0, trade: false, fallback: false };
-  var VIOLET = 0x9d59ee, GOLD = 0xf1c14b, MINT = 0x77db89, RED = 0xef5a6a;
+  var VIOLET = 0x7a7d81, GOLD = 0xf1c14b, MINT = 0x77db89, RED = 0xef5a6a;
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function num(v) { return typeof v === 'number' && isFinite(v) ? v : null; }
   function px(v) { return v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
@@ -94,25 +94,25 @@
     try { renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { fallback('context'); return; }
     var dpr = Math.min(window.devicePixelRatio || 1, 2); renderer.setPixelRatio(dpr); renderer.setClearColor(0x000000, 0);
     mount.insertBefore(canvas, mount.firstChild);
-    var scene = new T.Scene(); scene.fog = new T.FogExp2(0x050308, 0.034);
+    var scene = new T.Scene(); scene.fog = new T.FogExp2(0x030406, 0.034);
     var camera = new T.PerspectiveCamera(38, 1.3, 0.1, 120);
     R = { renderer: renderer, canvas: canvas, scene: scene, camera: camera, raf: 0, vis: true, w: 0, h: 0 };
-    scene.add(new T.AmbientLight(0x8a78b8, 1.1));
+    scene.add(new T.AmbientLight(0x7f8286, 1.1));
     var key = new T.DirectionalLight(0xffffff, 1.5); key.position.set(-4, 9, 8); scene.add(key);
     var pl = new T.PointLight(VIOLET, 60, 22, 1.6); pl.position.set(0, 3, 4); scene.add(pl);
     var world = new T.Group(); scene.add(world);
     var tex = glowTex();
     var dyn = new T.Group(); world.add(dyn); R.dyn = dyn;   // everything data-driven lives here (rebuilt on new data)
     var W = 11, H = 6.2; R.W = W; R.H = H;
-    var grid = new T.GridHelper(40, 40, VIOLET, 0x3a1f66); grid.material.transparent = true; grid.material.opacity = .55; grid.position.y = .002; world.add(grid);
-    var glass = new T.Mesh(new T.PlaneGeometry(60, 60), new T.MeshBasicMaterial({ color: 0x06030d, transparent: true, opacity: .72, depthWrite: false }));
+    var grid = new T.GridHelper(40, 40, VIOLET, 0x2c2f33); grid.material.transparent = true; grid.material.opacity = .55; grid.position.y = .002; world.add(grid);
+    var glass = new T.Mesh(new T.PlaneGeometry(60, 60), new T.MeshBasicMaterial({ color: 0x040507, transparent: true, opacity: .72, depthWrite: false }));
     glass.rotation.x = -Math.PI / 2; glass.renderOrder = 2; world.add(glass);
     var horizon = new T.Mesh(new T.PlaneGeometry(W * 1.3, .05), new T.MeshBasicMaterial({ color: VIOLET, transparent: true, opacity: .8, blending: T.AdditiveBlending, depthWrite: false }));
     horizon.position.set(0, .01, -2.2); horizon.rotation.x = -Math.PI / 2; world.add(horizon);
     var N = 120, pos = new Float32Array(N * 3), seed = [];
     for (var i = 0; i < N; i++) { pos[i * 3] = (Math.random() - .5) * W * 1.4; pos[i * 3 + 1] = Math.random() * 7; pos[i * 3 + 2] = (Math.random() - .5) * 9; seed.push(Math.random() * 6.28); }
     var pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(pos, 3));
-    var dust = new T.Points(pg, new T.PointsMaterial({ map: tex, size: .26, transparent: true, opacity: .8, depthWrite: false, blending: T.AdditiveBlending, color: 0xb98af5, sizeAttenuation: true }));
+    var dust = new T.Points(pg, new T.PointsMaterial({ map: tex, size: .26, transparent: true, opacity: .8, depthWrite: false, blending: T.AdditiveBlending, color: 0x9da0a4, sizeAttenuation: true }));
     world.add(dust); R.dust = dust; R.seed = seed;
     R.tex = tex; R.cam = {};
     R.zoom = 0; R.zoomT = 0; R.userTheta = 0; R.userPhi = 0; R.idleAt = 0; R.intro = still ? 1 : 0; R.t0 = performance.now(); R.frames = [];
@@ -149,9 +149,9 @@
     R.n = n; R.sx = sx; R.lastX = x0 + (n - 1) * sx; R.lastY = yOf(bars[n - 1].c); R.idle = isIdle; R.bars = bars; R.yOf = yOf;
     S.bars = isIdle ? 0 : d.bars.length; S.trade = !!d.trade; S.mode = isIdle ? 'idle' : 'data';
     var box = new T.BoxGeometry(1, 1, 1);
-    var mkMat = function (op, add) { return new T.MeshLambertMaterial({ color: 0xffffff, emissive: 0x2a1650, transparent: op < 1, opacity: op, blending: add ? T.AdditiveBlending : T.NormalBlending, depthWrite: !add }); };
+    var mkMat = function (op, add) { return new T.MeshLambertMaterial({ color: 0xffffff, emissive: 0x202327, transparent: op < 1, opacity: op, blending: add ? T.AdditiveBlending : T.NormalBlending, depthWrite: !add }); };
     var body = new T.InstancedMesh(box, mkMat(1), n), wick = new T.InstancedMesh(box, mkMat(1), n), tower = new T.InstancedMesh(box, mkMat(.11, true), n);
-    var up = new T.Color(MINT), dn = new T.Color(0x7d3fd0), tmp = new T.Matrix4(), q = new T.Quaternion(), p = new T.Vector3(), s = new T.Vector3();
+    var up = new T.Color(MINT), dn = new T.Color(0x606367), tmp = new T.Matrix4(), q = new T.Quaternion(), p = new T.Vector3(), s = new T.Vector3();
     R.inst = { n: n, bars: bars, yOf: yOf, x0: x0, sx: sx, bw: bw, isIdle: isIdle, meshes: [body, wick, tower], tmp: tmp, q: q, p: p, s: s, body: body, wick: wick, tower: tower, };
     for (i = 0; i < n; i++) {
       var c = bars[i], col = c.c >= c.o ? up : dn;

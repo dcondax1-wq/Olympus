@@ -42,14 +42,14 @@ export class Polis {
     this.group.scale.setScalar(CITY_SCALE);
     this.group.position.y = FLOOR * (1 - CITY_SCALE); // keep the terraces at their authored floor
     scene.add(this.group);
-    const stone = M.marble({ color: '#2c2618', vein: '#64573a', scale: 0.14, roughness: 0.56 });
+    const stone = M.marble({ color: '#24272b', vein: '#64573a', scale: 0.14, roughness: 0.56 });
     const metal = M.metal({ kind: 'gold', color: '#a88a5a', roughness: 0.33 });
-    const light = M.neon({ color: '#ebe0c9', intensity: 2.5, fog: true });
+    const light = M.neon({ color: '#dee1e5', intensity: 2.5, fog: true });
     // Three stepped districts make the buildings sit on a visible piece of terrain.
     this.terraces = [0, 1, 2].map((i) => {
       const base = 71 + i * 31;
       const deck = new T.Mesh(new T.RingGeometry(base, base + 27, 96), M.marble({
-        color: i % 2 ? '#2b2518' : '#342d1d', vein: '#73684f', scale: 0.055, roughness: 0.48
+        color: i % 2 ? '#23262a' : '#2b2e32', vein: '#73684f', scale: 0.055, roughness: 0.48
       }));
       deck.rotation.x = -Math.PI / 2;
       deck.position.y = FLOOR - 0.12 - i * 0.2;
@@ -65,12 +65,12 @@ export class Polis {
     // Low, luminous parcels make the outer blocks legible at phone size.
     // They are fixed street lighting, never a market heatmap.
     this.parcels = new T.InstancedMesh(top(),
-      M.neon({ color: '#f3ece0', intensity: 1.25, fog: true }), COUNT);
+      M.neon({ color: '#eaedf1', intensity: 1.25, fog: true }), COUNT);
     // Fixed low-rise neighborhood between the authored skyline and the camera.
     // Its lights are decorative and never encode a market row, level, or signal.
     this.nightBlocks = new T.InstancedMesh(box(), stone, NIGHT_BLOCKS);
     this.nightRoofs = new T.InstancedMesh(top(),
-      M.neon({ color: '#f3ece0', intensity: 1.65, fog: true }), NIGHT_BLOCKS);
+      M.neon({ color: '#eaedf1', intensity: 1.65, fog: true }), NIGHT_BLOCKS);
     const o = new T.Object3D(), col = new T.Color();
     // a phone draws only the first PHONE_* instances: every 6th tower and 7th block (all three districts, the tall outer skyline
     // included, evenly thinned) is put first; elsewhere the order is as authored (LITE keeps the nearest district, the first 240)
@@ -162,7 +162,7 @@ export class Polis {
       paths.push(new T.Vector3(Math.cos(a) * 158, FLOOR + 0.1, Math.sin(a) * 158));
     }
     const pathGeo = new T.BufferGeometry().setFromPoints(paths);
-    this.paths = new T.LineSegments(pathGeo, new T.LineBasicMaterial({ color: '#948476', transparent: true, opacity: 0.38 }));
+    this.paths = new T.LineSegments(pathGeo, new T.LineBasicMaterial({ color: '#84878b', transparent: true, opacity: 0.38 }));
     this.group.add(this.paths);
     // Elevated district loops echo Data City's colored night routes. They are
     // decorative connections, never level, signal, or order paths.

@@ -135,8 +135,8 @@ function drawChart(O) {
   line(O.stop, '#ff5d6c', 'SL ' + Math.round(O.stop), false);
   line(O.entry, '#f1c14b', 'IN ' + Math.round(O.entry), true);
   if (L.num(O.px) !== null) {
-    line(O.px, '#c9b6ff', 'NOW', true);
-    svg.appendChild(sv('circle', { cx: x(use.length - 1), cy: y(O.px), r: 4, fill: '#c9b6ff' }, null)).appendChild(sv('animate', { attributeName: 'r', values: '3;6;3', dur: '1.6s', repeatCount: 'indefinite' }));
+    line(O.px, '#bec1c5', 'NOW', true);
+    svg.appendChild(sv('circle', { cx: x(use.length - 1), cy: y(O.px), r: 4, fill: '#bec1c5' }, null)).appendChild(sv('animate', { attributeName: 'r', values: '3;6;3', dur: '1.6s', repeatCount: 'indefinite' }));
   }
   const ei = use.findIndex((b) => b[0] <= O.t && O.t < b[0] + 300);
   if (ei >= 0) svg.appendChild(sv('path', { d: O.dir === 1 ? `M${x(ei)} ${y(O.entry) + 4} l-5 9 h10 z` : `M${x(ei)} ${y(O.entry) - 4} l-5 -9 h10 z`, fill: '#f1c14b' }));
@@ -283,17 +283,17 @@ function drawTimeline(M) {
   const W = 360, H = 84, Y = 42, x = (f) => 10 + f * (W - 20);
   const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', 'aria-hidden': 'true' });
   const defs = sv('defs'), g = sv('linearGradient', { id: 'lvTlG', x1: 0, x2: 1 });
-  g.append(sv('stop', { offset: '0', 'stop-color': '#4d2e76' }), sv('stop', { offset: '1', 'stop-color': '#9d59ee' }));
+  g.append(sv('stop', { offset: '0', 'stop-color': '#3c3f43' }), sv('stop', { offset: '1', 'stop-color': '#7a7d81' }));
   defs.appendChild(g); svg.appendChild(defs);
-  svg.appendChild(sv('rect', { x: 10, y: Y - 2, width: W - 20, height: 4, rx: 2, fill: '#2a2140' }));
+  svg.appendChild(sv('rect', { x: 10, y: Y - 2, width: W - 20, height: 4, rx: 2, fill: '#24272b' }));
   if (T.now !== null) svg.appendChild(sv('rect', { x: 10, y: Y - 2, width: Math.max(0, x(T.now) - 10), height: 4, rx: 2, fill: 'url(#lvTlG)' }));
-  svg.appendChild(sv('text', { x: 10, y: Y + 24, 'font-size': 12, fill: '#8a7da3' }, '18:00'));
+  svg.appendChild(sv('text', { x: 10, y: Y + 24, 'font-size': 12, fill: '#818488' }, '18:00'));
   for (const m of T.marks) {
     if (m.x === null) continue;
-    svg.appendChild(sv('line', { x1: x(m.x), x2: x(m.x), y1: Y - 7, y2: Y + 7, stroke: '#4d2e76', 'stroke-width': 1 }));
-    svg.appendChild(sv('text', { x: x(m.x), y: Y + 24, 'text-anchor': 'middle', 'font-size': 12, fill: '#a99cc0' }, m.label));
+    svg.appendChild(sv('line', { x1: x(m.x), x2: x(m.x), y1: Y - 7, y2: Y + 7, stroke: '#3c3f43', 'stroke-width': 1 }));
+    svg.appendChild(sv('text', { x: x(m.x), y: Y + 24, 'text-anchor': 'middle', 'font-size': 12, fill: '#9fa2a6' }, m.label));
   }
-  const col = (p) => (p.open ? '#f1c14b' : p.usd === null ? '#a99cc0' : p.usd > 0 ? '#77db89' : p.usd < 0 ? '#ff5d6c' : '#a99cc0');
+  const col = (p) => (p.open ? '#f1c14b' : p.usd === null ? '#9fa2a6' : p.usd > 0 ? '#77db89' : p.usd < 0 ? '#ff5d6c' : '#9fa2a6');
   const pins = T.pins.filter((p) => p.x0 !== null).sort((a, b) => a.x0 - b.x0);
   for (const p of pins) {
     if (p.x1 !== null && p.x1 > p.x0) svg.appendChild(sv('rect', { x: x(p.x0), y: Y - 5, width: Math.max(2, x(p.x1) - x(p.x0)), height: 10, rx: 3, fill: col(p), opacity: 0.5 }));
@@ -309,11 +309,11 @@ function drawTimeline(M) {
     if (closed.length) parts.push(L.usd(sum, true));
     const cx = Math.min(W - 44, Math.max(44, x(g1.reduce((s, p) => s + p.x0, 0) / g1.length)));
     svg.appendChild(sv('text', { x: cx, y: Y - 14, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 800,
-      fill: open && closed.length ? '#f3eefc' : col(g1[0]) }, parts.join(' · ') || g1[0].side));
+      fill: open && closed.length ? '#eef1f5' : col(g1[0]) }, parts.join(' · ') || g1[0].side));
   }
   if (T.now !== null) {
-    svg.appendChild(sv('line', { x1: x(T.now), x2: x(T.now), y1: Y - 9, y2: Y + 9, stroke: '#f3eefc', 'stroke-width': 1.4 }));
-    svg.appendChild(sv('text', { x: x(T.now), y: H - 2, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#f3eefc' }, 'now'));
+    svg.appendChild(sv('line', { x1: x(T.now), x2: x(T.now), y1: Y - 9, y2: Y + 9, stroke: '#eef1f5', 'stroke-width': 1.4 }));
+    svg.appendChild(sv('text', { x: x(T.now), y: H - 2, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#eef1f5' }, 'now'));
   }
   box.appendChild(svg);
   remember(T.pins.map((p) => 'tl:' + p.key));

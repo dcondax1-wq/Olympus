@@ -13,7 +13,7 @@ import * as THREE from '../jarvis/three.module.min.js';
 
 // night-nq-main 2026-11-27: the colours are Olympus Night (violet ridge, lavender up, deep violet down, gold open beacon; no cyan). Was (owner 2026-11-20 15:15 ET) the NQ terminal look: a navy night, the ridge cyan (up) / blue / violet (down), the light trail + goal arc cyan (GOLD keeps its
 // name: the accent), beacons green (a win) / red (a loss) / bright cyan (open): green and red only where it is $
-const BG = 0x000000, GOLD = new THREE.Color('#9d59ee'), UP = new THREE.Color('#dacbf0'), UPG = new THREE.Color('#9d59ee'), DN = new THREE.Color('#4d2e76');
+const BG = 0x000000, GOLD = new THREE.Color('#7a7d81'), UP = new THREE.Color('#cfd2d6'), UPG = new THREE.Color('#7a7d81'), DN = new THREE.Color('#3c3f43');
 const WIN = new THREE.Color('#77db89'), LOSS = new THREE.Color('#ef4444'), OPEN = new THREE.Color('#f1c14b');
 const W = 12, HMAX = 2.6, ROWS = 14, DEPTH = 3.2;
 let R = null;
@@ -25,7 +25,7 @@ const reduced = () => media('(prefers-reduced-motion: reduce)');
 function glowTex() {                                   // a soft round dot, drawn here (nothing downloaded)
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.25, 'rgba(225,205,255,.75)'); r.addColorStop(1, 'rgba(157,89,238,0)');
+  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.25, 'rgba(211, 214, 218, .75)'); r.addColorStop(1, 'rgba(122, 125, 129, 0)');
   g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
@@ -78,12 +78,12 @@ function mount(box, data) {
   box.appendChild(cv);
   const scene = new THREE.Scene(); scene.fog = new THREE.Fog(BG, 14, 34);
   const camera = new THREE.PerspectiveCamera(36, 1.6, 0.1, 60);
-  scene.add(new THREE.HemisphereLight(0xece4ff, 0x140a24, 1.3));
-  const sun = new THREE.DirectionalLight(0xdacbf0, 1.6); sun.position.set(-4, 6, 5); scene.add(sun);
+  scene.add(new THREE.HemisphereLight(0xe5e8ec, 0x0f1012, 1.3));
+  const sun = new THREE.DirectionalLight(0xcfd2d6, 1.6); sun.position.set(-4, 6, 5); scene.add(sun);
   const tex = glowTex(), NP = phone ? 150 : 400;
   // the floor: a faint gold grid, and the goal arc on it
-  const grid = new THREE.GridHelper(26, 26, 0x4d2e76, 0x1e1230); grid.material.transparent = true; grid.material.opacity = 0.5; scene.add(grid);
-  const ridgeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.25, flatShading: true, emissive: 0x160a2a, emissiveIntensity: 1 });
+  const grid = new THREE.GridHelper(26, 26, 0x3c3f43, 0x16191d); grid.material.transparent = true; grid.material.opacity = 0.5; scene.add(grid);
+  const ridgeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.25, flatShading: true, emissive: 0x0f1012, emissiveIntensity: 1 });
   const ridge = new THREE.Mesh(new THREE.BufferGeometry(), ridgeMat); scene.add(ridge);
   const line = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(line);
   const beaconG = new THREE.CylinderGeometry(0.035, 0.07, 1, 8, 1, true); beaconG.translate(0, 0.5, 0);
@@ -95,7 +95,7 @@ function mount(box, data) {
   const sparks = points(phone ? 90 : 160, 0.22, tex); scene.add(sparks);
   const arc = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: GOLD, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
   arc.rotation.x = -Math.PI / 2; arc.position.set(0, 0.01, -1.2); scene.add(arc);
-  const ring = new THREE.Mesh(new THREE.RingGeometry(6.2, 6.28, 96), new THREE.MeshBasicMaterial({ color: 0x4d2e76, transparent: true, opacity: 0.6, side: THREE.DoubleSide }));
+  const ring = new THREE.Mesh(new THREE.RingGeometry(6.2, 6.28, 96), new THREE.MeshBasicMaterial({ color: 0x3c3f43, transparent: true, opacity: 0.6, side: THREE.DoubleSide }));
   ring.rotation.x = -Math.PI / 2; ring.position.set(0, 0.005, -1.2); scene.add(ring);
   // embers: random spots over the ridge, drifting up and fading
   const eP = embers.geometry.attributes.position.array, eV = new Float32Array(NP), eL = new Float32Array(NP);

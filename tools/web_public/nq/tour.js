@@ -12,10 +12,10 @@ const STOPS = [
   { sel: '#cinePc', title: 'Is the PC reporting?', text: 'This dot says how fresh the numbers are: green = the PC reported recently, gold = getting old, red = old. If it goes red, check the PC.' },
 ];
 const CSS = `.tr-spot{position:fixed;z-index:9998;border-radius:16px;border:2px solid #f1c14b;outline:9999px solid rgba(0,0,0,.72);pointer-events:none;transition:all .35s cubic-bezier(.2,.8,.2,1)}
-.tr-card{position:fixed;z-index:9999;left:16px;right:16px;max-width:380px;margin:0 auto;padding:14px;border-radius:18px;border:2px solid #9d59ee;background:#0d0a14;color:#f4f1fa;display:grid;gap:8px;transition:top .35s cubic-bezier(.2,.8,.2,1)}
-.tr-n{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#c9a6ff}.tr-t{margin:0;font-size:17px;color:#f1c14b}.tr-p{margin:0;font-size:14.5px;line-height:1.45;color:#ece6f6}
-.tr-b{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.tr-b button{min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;border:1px solid #4d2e76;background:#16131e;color:#f4f1fa;font:inherit;font-weight:700;cursor:pointer}
-.tr-b .tr-go{background:#f1c14b;color:#000;border-color:#f1c14b}.tr-b .tr-skip{margin-right:auto;background:none;border-color:transparent;color:#cfc6de}
+.tr-card{position:fixed;z-index:9999;left:16px;right:16px;max-width:380px;margin:0 auto;padding:14px;border-radius:18px;border:2px solid #34373c;background:#1a1b1e;color:#eef0f3;display:grid;gap:8px;transition:top .35s cubic-bezier(.2,.8,.2,1)}
+.tr-n{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#8c9199}.tr-t{margin:0;font-size:17px;color:#f1c14b}.tr-p{margin:0;font-size:14.5px;line-height:1.45;color:#d3d6db}
+.tr-b{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.tr-b button{min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;border:1px solid #2a2d31;background:rgba(255,255,255,.04);color:#eef0f3;font:inherit;font-weight:700;cursor:pointer}
+.tr-b .tr-go{background:#f1c14b;color:#000;border-color:#f1c14b}.tr-b .tr-skip{margin-right:auto;background:none;border-color:transparent;color:#a7acb3}
 .tr-b button:focus-visible{outline:3px solid #f1c14b;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.tr-spot,.tr-card{transition:none}}`;
 

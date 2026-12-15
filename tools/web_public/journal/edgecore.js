@@ -327,7 +327,7 @@ export function streakLines(s, name, risk, room) {
   if (s.current) {
     L.push(`A run of ${s.current} or more came ${s.count} time${s.count === 1 ? '' : 's'} in 2026 and ${s.countAll} time${s.countAll === 1 ? '' : 's'} in 2021-26; ${s.simShare}% of reshuffled ${s.window}-trade stretches have one.`);
     if (s.verdict === 'new') L.push('This is past the history: open the Board and the circuit breaker before the next trade. Nothing changes by itself.');
-    else L.push('Losing runs like this are part of the edge: the winners are few and big. Stepping in now (skipping or closing trades) is what Mnemosyne shows costs money.');
+    else L.push('Losing runs like this are part of the edge: the winners are few and big. Stepping in now (skipping or closing trades) is what the journal shows costs money.');
   }
   if (num(room) != null && k) L.push(`Drawdown left ${money(room)}: that is about ${Math.max(0, Math.floor(room / k))} losses at ${money(k)} a trade.`);
   return { head, lines: L };

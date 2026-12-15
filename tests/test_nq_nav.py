@@ -35,8 +35,8 @@ def part_a():
           not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function", js))
     check("a. no outside address in nqnav.js (the PC feed only through ../pc_feed.js + ../status_feed.json)", not re.search(r"https?://(?!www\.w3\.org/2000/svg)", js))
     low = css.lower()
-    check("a. OLYMPUS NIGHT: violet #9d59ee, gold #f1c14b, mint #77db89, cards #16131e; no cyan, no brown / olive",
-          all(c in low for c in ("#9d59ee", "#f1c14b", "#77db89", "#16131e", "#3e255e", "#4d2e76"))
+    check("a. NQ Summit (2026-12-15): page #0f1012, cards #1a1b1e, lines #2a2d31, gold #f1c14b, mint #77db89; no violet, no cyan, no brown / olive",
+          all(c in low for c in ("#0f1012", "#1a1b1e", "#2a2d31", "#f1c14b", "#77db89")) and not any(v in low for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e"))
           and not re.search(r"cyan|#0ff\b|#00ffff|#22d3ee|#06b6d4|#67e8f9|brown|olive|#8b4513|#a0522d", low))
     check("a. motion only under prefers-reduced-motion: no-preference (transitions, pulse, sheet, chips, spinner)",
           low.count("prefers-reduced-motion: no-preference") >= 4 and "@view-transition" in low and "view-transition-name: nqnav-ink" in low)

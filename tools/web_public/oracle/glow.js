@@ -11,11 +11,11 @@ const KIND = {
   pw: { color: 0xebac75, r: 5.0, name: 'Prior week' },
   pm: { color: 0xeb8d70, r: 5.6, name: 'Prior month' },
   gap: { color: 0xd5eb6a, r: 2.1, name: 'Opening gap' },
-  buildup: { color: 0xebe2cd, r: 1.9, name: 'Equal highs / lows' },
+  buildup: { color: 0xe0e3e7, r: 1.9, name: 'Equal highs / lows' },
   level: { color: 0xebd7a9, r: 3.0, name: 'Level' },
 };
 export const kindOf = (k) => KIND[k] || KIND.level;
-export const COLOR = { up: 0xd5eb6a, down: 0xeb7450, open: 0xf3ece0, entry: 0xebcc84, stop: 0xeb7450, target: 0xd5eb6a, comet: 0xebd9b0 };
+export const COLOR = { up: 0xd5eb6a, down: 0xeb7450, open: 0xeaedf1, entry: 0xebcc84, stop: 0xeb7450, target: 0xd5eb6a, comet: 0xd8dbdf };
 
 let glowTex = null;
 /** One radial glow (white core, soft falloff) shared by every sprite and light plane. */
@@ -24,10 +24,10 @@ export function glowTexture(THREE) {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
   const g = c.getContext('2d'), grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  grd.addColorStop(0, 'rgba(243,236,224,1)');
-  grd.addColorStop(0.18, 'rgba(243,236,224,.75)');
-  grd.addColorStop(0.45, 'rgba(243,236,224,.18)');
-  grd.addColorStop(1, 'rgba(243,236,224,0)');
+  grd.addColorStop(0, 'rgba(234, 237, 241, 1)');
+  grd.addColorStop(0.18, 'rgba(234, 237, 241, .75)');
+  grd.addColorStop(0.45, 'rgba(234, 237, 241, .18)');
+  grd.addColorStop(1, 'rgba(234, 237, 241, 0)');
   g.fillStyle = grd;
   g.fillRect(0, 0, 128, 128);
   glowTex = new THREE.CanvasTexture(c);
@@ -49,7 +49,7 @@ export function glowSprite(THREE, color, size, opacity = 1) {
 }
 
 /** A text label as a sprite (canvas texture). `h` = its height in world units; redraw with setLabel(). */
-export function labelSprite(THREE, text, color = '#ebe4d5', h = 0.42, opts = {}) {
+export function labelSprite(THREE, text, color = '#e2e5e9', h = 0.42, opts = {}) {
   const c = document.createElement('canvas'), tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.minFilter = THREE.LinearFilter;
@@ -66,7 +66,7 @@ export function setLabel(sprite, text, color) {
   L.text = text;
   if (color) L.color = color;
   const px = 44, g = L.c.getContext('2d');
-  const font = `${L.weight} ${px}px Georgia, -apple-system, system-ui, sans-serif`;
+  const font = `${L.weight} ${px}px Inter, system-ui, -apple-system, sans-serif`;
   g.font = font;
   const w = Math.min(1024, Math.ceil(g.measureText(text).width) + 24), h = px + 16;
   if (L.c.width !== w || L.c.height !== h) L.tex.dispose();     // a new size needs a new GPU texture (three.js keeps it immutable)

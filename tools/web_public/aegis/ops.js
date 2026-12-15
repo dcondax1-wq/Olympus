@@ -40,8 +40,8 @@ async function boot() {
   $('demo').hidden = !FIX;
   const [cov, mk, lite] = await Promise.all([loadLane('coverage', FIX), loadLane('market_state', FIX), FIX ? Promise.resolve(DEMO_LITE) : getFeed()]);
   paint(lite, FIX ? 1790000100 : null, FIX ? 'FIXTURE: a demo PC post, not the real PC.' : null);
-  renderLane($('coverage'), cov, { name: 'CHRONOS coverage', file: 'tools/web_public/aegis/data/coverage.json', fixture: FIX });
-  renderLane($('market'), mk, { name: 'ATHENA market state', file: 'tools/web_public/aegis/data/market_state.json', fixture: FIX });
+  renderLane($('coverage'), cov, { name: 'Data archive coverage', file: 'tools/web_public/aegis/data/coverage.json', fixture: FIX });
+  renderLane($('market'), mk, { name: 'Market state', file: 'tools/web_public/aegis/data/market_state.json', fixture: FIX });
   $('status').textContent = FIX ? 'Fixture view (not real).' : lite ? 'PC post read.' : 'The PC feed did not answer.';
   S.ready = true;
   try { const O = window.OLYMPUS; if (O && O.ready) O.ready(); } catch (_) { /* the veil lifts by itself */ }

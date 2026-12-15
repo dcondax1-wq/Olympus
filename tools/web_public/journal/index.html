@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MNEMOSYNE</title>
+<title>Trade journal</title>
 <meta name="description" content="OLYMPUS MNEMOSYNE: a 10-second trade journal. Rate each of the bot's trades (followed plan, hesitated, interfered), tag your mood, and see in dollars what your habits cost. Kept only on this phone.">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0f1012">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mnemosyne">
@@ -24,17 +24,19 @@
 <script src="../olympus/themes.js?v=o12"></script>
 <script src="../olympus/olympus.js?v=o35" data-app="journal"></script>
 <script src="../olympus/intro-app.js?v=i16" defer></script>
-<script src="../olympus/polis-life.js?v=pl6" defer></script>
 <script src="../olympus/a11y.js" defer></script>
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#e08a6b'); r.setProperty('--oly-accent-rgb', '224, 138, 107'); })();</script>
 <link rel="stylesheet" href="journal.css?v=j1g3qde">
 <link rel="stylesheet" href="../olympus/shell.css?v=s7"><!-- day-arenas: the one design layer, loaded last -->
+<!-- NQ Summit look (day-skin-trading 2026-12-15): the Summit skin, last, so this page matches the Trading tab (no outside address:
+     Inter where the phone has it, else the system sans) -->
+<link rel="stylesheet" href="../nq/summit.css">
 </head>
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <main id="app">
   <header class="top">
-    <div class="brand"><h1>MNEMOSYNE</h1><p class="sub">Rate each trade in 10 seconds: did you follow the plan? See what meddling costs in $.</p></div>
+    <div class="brand"><h1>Trade journal</h1><p class="sub">Rate each trade in 10 seconds: did you follow the plan? See what meddling costs in $.</p></div>
     <div class="tags"><span id="demo" class="tag demo" hidden>DEMO</span><span id="lite" class="tag" hidden>LITE</span></div>
   </header>
 
@@ -55,7 +57,6 @@
     <svg id="bars" class="bars" viewBox="0 0 300 74" role="img" aria-label="Dollars by rating"></svg>
     <p class="hint" id="progress"></p>
   </section>
-  <section class="pl-place" data-polis-life="stoic" aria-label="A line from the Stoics for today" hidden></section>
 
   <section class="pulse" data-pulse="hero:last,stats" data-pulse-app="journal" aria-label="Last trade, streak, win rate by setup and weekday" aria-busy="true"><div class="pu-part pu-hero"></div><div class="pu-part pu-stats"></div></section><!-- day-arenas: olympus/pulse.js -->
   <section class="card" id="week" aria-labelledby="weekH">
@@ -96,7 +97,7 @@
     <p class="status" id="status" role="status" aria-live="polite"></p>
   </section>
   <p class="foot" id="foot">Paper research only. The journal never changes the bot and never leaves this phone.</p>
-  <nav class="folded" aria-label="Reviews folded into the journal"><a href="../apollo/">Apollo: weekly review</a><a href="../epilogue/">Epilogue: Sunday</a><a href="../kratos/">Kratos: discipline</a><a href="../nemesis/">Nemesis: losses</a></nav><!-- day-arenas: the audit's MERGE verdicts -->
+  <nav class="folded" aria-label="Reviews folded into the journal"><a href="../apollo/">Weekly review</a><a href="../epilogue/">Your week in 60 seconds</a><a href="../kratos/">Discipline score</a><a href="../nemesis/">Losing trades</a></nav><!-- day-arenas: the audit's MERGE verdicts -->
 </main>
 <div class="sheet" id="sheet" hidden>
   <div class="scrim" id="scrim"></div>

@@ -107,12 +107,12 @@ function renderRun() {
   const mx = Math.max(1, ...cnt), bw = Math.min(36, (330 - 10) / top - 4);
   cnt.forEach((c, i) => {
     const x = 10 + i * (bw + 4), hh = c ? Math.max(2, (c / mx) * 58) : 0, isCur = st.current === i + 1;
-    svg.appendChild(sv('rect', { x, y: 66 - hh, width: bw, height: hh, rx: 3, fill: isCur ? '#e0b060' : 'rgba(201, 106, 74, .75)' }));
-    svg.appendChild(sv('text', { x: x + bw / 2, y: 80, 'text-anchor': 'middle', fill: '#dcd1c2', 'font-size': 10 }, String(i + 1)));
-    if (c) svg.appendChild(sv('text', { x: x + bw / 2, y: 62 - hh, 'text-anchor': 'middle', fill: '#c4bbac', 'font-size': 9 }, String(c)));
+    svg.appendChild(sv('rect', { x, y: 66 - hh, width: bw, height: hh, rx: 3, fill: isCur ? '#f1c14b' : 'rgba(224, 145, 138, .75)' }));
+    svg.appendChild(sv('text', { x: x + bw / 2, y: 80, 'text-anchor': 'middle', fill: '#d0d3d7', 'font-size': 10 }, String(i + 1)));
+    if (c) svg.appendChild(sv('text', { x: x + bw / 2, y: 62 - hh, 'text-anchor': 'middle', fill: '#b9bcc0', 'font-size': 9 }, String(c)));
   });
-  if (st.current > top) svg.appendChild(sv('text', { x: 330, y: 20, 'text-anchor': 'end', fill: '#e0b060', 'font-size': 11 }, `now: ${st.current}`));
-  svg.appendChild(sv('text', { x: 10, y: 94, fill: '#c4bbac', 'font-size': 10 }, 'Losing runs, backtest 2021-26: how often each length came. Gold = now.'));
+  if (st.current > top) svg.appendChild(sv('text', { x: 330, y: 20, 'text-anchor': 'end', fill: '#f1c14b', 'font-size': 11 }, `now: ${st.current}`));
+  svg.appendChild(sv('text', { x: 10, y: 94, fill: '#b9bcc0', 'font-size': 10 }, 'Losing runs, backtest 2021-26: how often each length came. Gold = now.'));
 }
 
 function renderFills() {
@@ -155,17 +155,17 @@ function renderGroups(rows) {
 function renderHeat(rows) {
   const H = C.heat(rows), svg = $('heat'); clear(svg);
   const x0 = 34, y0 = 16, cw = (338 - x0) / H.hours.length, ch = 23;
-  H.hours.forEach((hr, i) => { if (H.hours.length <= 16 || i % 2 === 0) svg.appendChild(sv('text', { x: x0 + i * cw + cw / 2, y: 11, 'text-anchor': 'middle', fill: '#c4bbac', 'font-size': 9.5 }, String(hr))); });
+  H.hours.forEach((hr, i) => { if (H.hours.length <= 16 || i % 2 === 0) svg.appendChild(sv('text', { x: x0 + i * cw + cw / 2, y: 11, 'text-anchor': 'middle', fill: '#b9bcc0', 'font-size': 9.5 }, String(hr))); });
   H.cells.forEach((row, d) => {
-    svg.appendChild(sv('text', { x: 0, y: y0 + d * ch + ch / 2 + 4, fill: '#dcd1c2', 'font-size': 11 }, C.DAYS[d]));
+    svg.appendChild(sv('text', { x: 0, y: y0 + d * ch + ch / 2 + 4, fill: '#d0d3d7', 'font-size': 11 }, C.DAYS[d]));
     row.forEach((c, i) => {
       const a = c.enough && H.max ? 0.18 + 0.72 * Math.min(1, Math.abs(c.usd) / H.max) : 0;
-      const fill = !c.n ? 'rgba(255,255,255,.03)' : !c.enough ? 'rgba(255,255,255,.10)' : c.usd >= 0 ? `rgba(174, 184, 110, ${a.toFixed(2)})` : `rgba(201, 106, 74, ${a.toFixed(2)})`;
+      const fill = !c.n ? 'rgba(255,255,255,.03)' : !c.enough ? 'rgba(255,255,255,.10)' : c.usd >= 0 ? `rgba(119, 219, 137, ${a.toFixed(2)})` : `rgba(224, 145, 138, ${a.toFixed(2)})`;
       svg.appendChild(sv('rect', { x: x0 + i * cw + 1, y: y0 + d * ch + 1, width: Math.max(1, cw - 2), height: ch - 2, rx: 3, fill }));
-      if (c.n && cw >= 16) svg.appendChild(sv('text', { x: x0 + i * cw + cw / 2, y: y0 + d * ch + ch / 2 + 3.5, 'text-anchor': 'middle', fill: c.enough ? '#f3e7d6' : '#a89f92', 'font-size': 9 }, String(c.n)));
+      if (c.n && cw >= 16) svg.appendChild(sv('text', { x: x0 + i * cw + cw / 2, y: y0 + d * ch + ch / 2 + 3.5, 'text-anchor': 'middle', fill: c.enough ? '#e6e9ed' : '#9ea1a5', 'font-size': 9 }, String(c.n)));
     });
   });
-  svg.appendChild(sv('text', { x: x0, y: 147, fill: '#c4bbac', 'font-size': 9.5 }, 'Hour, New York (24 h) · number = trades · colour = $ (3+)'));
+  svg.appendChild(sv('text', { x: x0, y: 147, fill: '#b9bcc0', 'font-size': 9.5 }, 'Hour, New York (24 h) · number = trades · colour = $ (3+)'));
   const L = $('heatLines'); clear(L);
   if (!H.n) { L.appendChild(h('li', '', 'No trades in this set yet.')); return; }
   if (H.best) L.appendChild(h('li', '', `Best: ${C.cellWord(H.best)}.`));
@@ -180,12 +180,12 @@ function renderMae(rows) {
   const svg = $('maeDots'); clear(svg);
   const x0 = 30, x1 = 334, y0 = 8, y1 = 150, rMin = -1.6, rMax = 6.5, Y = (r) => y1 - ((Math.max(rMin, Math.min(rMax, r)) - rMin) / (rMax - rMin)) * (y1 - y0), X = (m) => x0 + Math.max(0, Math.min(1, m)) * (x1 - x0);
   svg.appendChild(sv('line', { x1: x0, x2: x1, y1: Y(0), y2: Y(0), stroke: 'rgba(255,255,255,.25)', 'stroke-dasharray': '3 3' }));
-  for (const [r, t] of [[6, '+6R'], [3, '+3R'], [0, '0'], [-1, '-1R']]) svg.appendChild(sv('text', { x: 0, y: Y(r) + 3.5, fill: '#c4bbac', 'font-size': 9.5 }, t));
-  for (const [m, t] of [[0, '0'], [0.5, '0.5R'], [1, '1R = stop']]) svg.appendChild(sv('text', { x: X(m), y: 165, 'text-anchor': m === 1 ? 'end' : m === 0 ? 'start' : 'middle', fill: '#c4bbac', 'font-size': 9.5 }, t));
+  for (const [r, t] of [[6, '+6R'], [3, '+3R'], [0, '0'], [-1, '-1R']]) svg.appendChild(sv('text', { x: 0, y: Y(r) + 3.5, fill: '#b9bcc0', 'font-size': 9.5 }, t));
+  for (const [m, t] of [[0, '0'], [0.5, '0.5R'], [1, '1R = stop']]) svg.appendChild(sv('text', { x: X(m), y: 165, 'text-anchor': m === 1 ? 'end' : m === 0 ? 'start' : 'middle', fill: '#b9bcc0', 'font-size': 9.5 }, t));
   for (const x of rows) {
     if (x.mae == null || x.r == null) continue;
     const o = C.outcome(x.r);
-    svg.appendChild(sv('circle', { cx: X(x.mae).toFixed(1), cy: Y(x.r).toFixed(1), r: 2.4, fill: o === 'W' ? 'rgba(174, 184, 110, .75)' : o === 'L' ? 'rgba(201, 106, 74, .6)' : 'rgba(220, 209, 194, .45)' }));
+    svg.appendChild(sv('circle', { cx: X(x.mae).toFixed(1), cy: Y(x.r).toFixed(1), r: 2.4, fill: o === 'W' ? 'rgba(119, 219, 137, .75)' : o === 'L' ? 'rgba(224, 145, 138, .6)' : 'rgba(208, 211, 215, .45)' }));
   }
   const U = $('maeList'); clear(U);
   const last = rows.slice(-10).reverse();
@@ -208,11 +208,11 @@ function renderEquity(rows) {
     const lo = Math.min(0, ...cv.pts.map((p) => p.cum)), hi = Math.max(1, ...cv.pts.map((p) => p.cum)), dlo = Math.min(-1, cv.maxDD);
     const X = (i) => x0 + (i / (cv.n - 1)) * (x1 - x0), Y = (v) => mid - 6 - ((v - lo) / (hi - lo)) * (mid - 6 - top), YD = (v) => mid + 6 + (v / dlo) * (bot - mid - 6);
     svg.appendChild(sv('line', { x1: x0, x2: x1, y1: Y(0), y2: Y(0), stroke: 'rgba(255,255,255,.2)', 'stroke-dasharray': '3 3' }));
-    svg.appendChild(sv('polyline', { points: cv.pts.map((p) => `${X(p.i).toFixed(1)},${Y(p.cum).toFixed(1)}`).join(' '), fill: 'none', stroke: '#e08a6b', 'stroke-width': 1.8, 'stroke-linejoin': 'round' }));
-    svg.appendChild(sv('polygon', { points: `${X(0).toFixed(1)},${YD(0).toFixed(1)} ` + cv.pts.map((p) => `${X(p.i).toFixed(1)},${YD(p.dd).toFixed(1)}`).join(' ') + ` ${X(cv.n - 1).toFixed(1)},${YD(0).toFixed(1)}`, fill: 'rgba(201, 106, 74, .45)', stroke: 'none' }));
-    svg.appendChild(sv('text', { x: x0, y: mid + 2, fill: '#c4bbac', 'font-size': 9.5 }, `${C.dayWord(cv.pts[0].day, true)}`));
-    svg.appendChild(sv('text', { x: x1, y: mid + 2, 'text-anchor': 'end', fill: '#c4bbac', 'font-size': 9.5 }, `${C.dayWord(cv.pts[cv.n - 1].day, true)}`));
-    svg.appendChild(sv('text', { x: x1, y: bot + 9, 'text-anchor': 'end', fill: '#c4bbac', 'font-size': 9.5 }, `drawdown under the last high (deepest ${C.moneyS(cv.maxDD)})`));
+    svg.appendChild(sv('polyline', { points: cv.pts.map((p) => `${X(p.i).toFixed(1)},${Y(p.cum).toFixed(1)}`).join(' '), fill: 'none', stroke: '#e0918a', 'stroke-width': 1.8, 'stroke-linejoin': 'round' }));
+    svg.appendChild(sv('polygon', { points: `${X(0).toFixed(1)},${YD(0).toFixed(1)} ` + cv.pts.map((p) => `${X(p.i).toFixed(1)},${YD(p.dd).toFixed(1)}`).join(' ') + ` ${X(cv.n - 1).toFixed(1)},${YD(0).toFixed(1)}`, fill: 'rgba(224, 145, 138, .45)', stroke: 'none' }));
+    svg.appendChild(sv('text', { x: x0, y: mid + 2, fill: '#b9bcc0', 'font-size': 9.5 }, `${C.dayWord(cv.pts[0].day, true)}`));
+    svg.appendChild(sv('text', { x: x1, y: mid + 2, 'text-anchor': 'end', fill: '#b9bcc0', 'font-size': 9.5 }, `${C.dayWord(cv.pts[cv.n - 1].day, true)}`));
+    svg.appendChild(sv('text', { x: x1, y: bot + 9, 'text-anchor': 'end', fill: '#b9bcc0', 'font-size': 9.5 }, `drawdown under the last high (deepest ${C.moneyS(cv.maxDD)})`));
   }
   const sc = D.k && cv.maxDDR ? ` At ${C.money(D.k)} a trade that deepest drawdown is about ${C.moneyS(cv.maxDDR * D.k)}.` : '';
   $('eqLine').textContent = !cv.n ? `No ${name()} trades in this set yet.`

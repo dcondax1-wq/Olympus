@@ -183,7 +183,7 @@ function draw() {
   const gx = cv.getContext('2d'); gx.setTransform(dpr, 0, 0, dpr, 0, 0); gx.clearRect(0, 0, W, H);
   S.frames++;
   const g = S.sig, F = S.F, Bs = F.bars;
-  if (!g || !Bs.length) { gx.fillStyle = 'rgba(218,203,240,.75)'; gx.font = '14px system-ui, sans-serif'; gx.textAlign = 'center'; gx.fillText('No bars for this trade', W / 2, H / 2); return; }
+  if (!g || !Bs.length) { gx.fillStyle = 'rgba(207, 210, 214, .75)'; gx.font = '14px system-ui, sans-serif'; gx.textAlign = 'center'; gx.fillText('No bars for this trade', W / 2, H / 2); return; }
   const i = Math.floor(S.p), frac = REDUCE ? 1 : S.p - i, n = Bs.length;
   let lo = Infinity, hi = -Infinity;
   for (const b of Bs) { lo = Math.min(lo, b[3]); hi = Math.max(hi, b[2]); }
@@ -191,7 +191,7 @@ function draw() {
   const pad = (hi - lo) * 0.07 || 5; lo -= pad; hi += pad;
   const top = 30, bot = H - 24, Lx = 8, Rx = W - 62;
   const x = (k) => Lx + (Rx - Lx) * ((k + 0.5) / n), y = (v) => bot - (bot - top) * ((v - lo) / (hi - lo));
-  gx.fillStyle = 'rgba(218,203,240,.75)'; gx.font = '12px system-ui, sans-serif'; gx.textAlign = 'left';
+  gx.fillStyle = 'rgba(207, 210, 214, .75)'; gx.font = '12px system-ui, sans-serif'; gx.textAlign = 'left';
   for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; gx.fillText(Math.round(v).toLocaleString('en-US'), Rx + 6, y(v) + 4); }
   // the plan: entry, the bot's stop and target (from the entry bar on)
   const x0 = x(F.entryI) - 4, x1 = x(n - 1) + 4;
@@ -206,14 +206,14 @@ function draw() {
   };
   line(g.entry, '#f1c14b', [], 'entry'); line(g.stop, '#ef4444', [5, 4], 'stop'); line(g.target, '#77db89', [5, 4], 'target');
   // a stop one account moved by hand (e.g. to breakeven): its own thin line
-  for (const a of g.accts) if (C.num(a.stop) !== null && a.stop !== g.stop && C.num(g.stop) !== null) { line(a.stop, '#9d59ee', [2, 3], `${a.name} stop moved`, a.stop === g.entry || (a.stop - g.entry) * g.dir > 0); break; }
+  for (const a of g.accts) if (C.num(a.stop) !== null && a.stop !== g.stop && C.num(g.stop) !== null) { line(a.stop, '#7a7d81', [2, 3], `${a.name} stop moved`, a.stop === g.entry || (a.stop - g.entry) * g.dir > 0); break; }
   // candles (the last one grows while the playhead moves through it)
   const cw = Math.max(2, (Rx - Lx) / n * 0.62);
   for (let k = 0; k <= i && k < n; k++) {
     const b = Bs[k], grow = k === i ? frac : 1, o = b[1], c = o + (b[4] - o) * grow, hh = o + (b[2] - o) * Math.min(1, grow * 1.4), ll = o + (b[3] - o) * Math.min(1, grow * 1.4);
-    const up = c >= o, col = up ? '#77db89' : '#9d59ee';
+    const up = c >= o, col = up ? '#77db89' : '#7a7d81';
     gx.strokeStyle = col; gx.lineWidth = 1; gx.beginPath(); gx.moveTo(x(k), y(hh)); gx.lineTo(x(k), y(ll)); gx.stroke();
-    gx.fillStyle = up ? 'rgba(119,219,137,.85)' : 'rgba(157,89,238,.85)';
+    gx.fillStyle = up ? 'rgba(119,219,137,.85)' : 'rgba(122, 125, 129, .85)';
     if (k === i) { gx.shadowColor = col; gx.shadowBlur = 12; }
     gx.fillRect(x(k) - cw / 2, y(Math.max(o, c)), cw, Math.max(1, Math.abs(y(o) - y(c))));
     gx.shadowBlur = 0;
@@ -232,14 +232,14 @@ function draw() {
     m.names.push(a.name.replace(' eval', '')); m.usd += C.num(a.usd) || 0; marks.set(`${m.k}:${m.px}`, m);
   }
   for (const m of marks.values()) {
-    const col = m.usd > 0.5 ? '#77db89' : m.usd < -0.5 ? '#ef4444' : '#dacbf0', right = x(m.k) > W / 2;
+    const col = m.usd > 0.5 ? '#77db89' : m.usd < -0.5 ? '#ef4444' : '#cfd2d6', right = x(m.k) > W / 2;
     gx.beginPath(); gx.arc(x(m.k), y(m.px), 5, 0, Math.PI * 2); gx.fillStyle = col; gx.shadowColor = col; gx.shadowBlur = 10; gx.fill(); gx.shadowBlur = 0;
     gx.font = '600 11px system-ui, sans-serif'; gx.textAlign = right ? 'right' : 'left';
     const below = y(m.px) < top + 30 || (g.dir === -1 && y(m.px) < bot - 30);
     gx.fillText(m.names.join(', '), x(m.k) + (right ? -9 : 9), y(m.px) + (below ? 16 : -9));
   }
   gx.strokeStyle = 'rgba(241,193,75,.6)'; gx.lineWidth = 1; gx.beginPath(); gx.moveTo(x(i) + cw / 2 + 2, top - 6); gx.lineTo(x(i) + cw / 2 + 2, bot + 6); gx.stroke();
-  gx.fillStyle = 'rgba(218,203,240,.8)'; gx.font = '12px system-ui, sans-serif'; gx.textAlign = 'center';
+  gx.fillStyle = 'rgba(207, 210, 214, .8)'; gx.font = '12px system-ui, sans-serif'; gx.textAlign = 'center';
   for (let k = 0; k < n; k += Math.max(4, Math.round(n / 5))) if (x(k) > 22 && x(k) < Rx - 16) gx.fillText((C.et(Bs[k][0]) || {}).hm || '', x(k), H - 7);
 }
 

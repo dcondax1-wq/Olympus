@@ -77,14 +77,14 @@
   // ---------------------------------------------------------------- 3D
   function build(T, k) {
     var scene = new T.Scene(), cam = new T.PerspectiveCamera(40, 1, 0.1, 50);
-    scene.fog = new T.FogExp2(0x07040c, 0.07);
-    scene.add(new T.AmbientLight(0x5a4a7a, 0.9));
+    scene.fog = new T.FogExp2(0x050608, 0.07);
+    scene.add(new T.AmbientLight(0x505357, 0.9));
     var kl = new T.DirectionalLight(0xffffff, 1.2); kl.position.set(-2, 4, 5); scene.add(kl);
     var gp = new T.PointLight(0xf1c14b, 1.5, 10, 1.5); gp.position.set(0, 2.2, 2); scene.add(gp);
     var spr = K.glowSprite(T);
     var floorM = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 } },
       vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-      fragmentShader: 'varying vec3 w;uniform float t;float g(vec2 p,float s){vec2 q=abs(fract(p/s-.5)-.5)/fwidth(p/s);return 1.-min(min(q.x,q.y),1.);}void main(){float f=exp(-length(w.xz)*.18);float a=g(w.xz+vec2(t*.05,0.),.4)*.5;gl_FragColor=vec4(vec3(.62,.35,.93)*a,a*f);}' });
+      fragmentShader: 'varying vec3 w;uniform float t;float g(vec2 p,float s){vec2 q=abs(fract(p/s-.5)-.5)/fwidth(p/s);return 1.-min(min(q.x,q.y),1.);}void main(){float f=exp(-length(w.xz)*.18);float a=g(w.xz+vec2(t*.05,0.),.4)*.5;gl_FragColor=vec4(vec3(0.48,0.49,0.51)*a,a*f);}' });
     var floor = new T.Mesh(new T.PlaneGeometry(16, 10), floorM); floor.rotation.x = -Math.PI / 2; scene.add(floor);
     var world = new T.Group(); scene.add(world);
     var coins = [], bars = [], hit = [], pick = null, tIn = -1, lb = K.labels(T, stage), v3 = new T.Vector3();
@@ -95,8 +95,8 @@
       var nA = m.accts.length;
       m.accts.forEach(function (a, i) {
         var x = nA < 2 ? 0 : -2.2 + 4.4 * i / (nA - 1), g = new T.Group(); g.position.set(x, 1.55, -1.2);
-        var face = a.day === null ? 0x9d59ee : a.day > 0.5 ? 0x77db89 : a.day < -0.5 ? 0xff5d6c : 0x9d59ee;
-        var coin = new T.Mesh(new T.CylinderGeometry(0.42, 0.42, 0.08, 48).rotateX(Math.PI / 2), new T.MeshStandardMaterial({ color: 0x3a2a12, emissive: a.funded ? 0xf1c14b : 0x9d59ee, emissiveIntensity: 0.35, metalness: 0.95, roughness: 0.25 }));
+        var face = a.day === null ? 0x7a7d81 : a.day > 0.5 ? 0x77db89 : a.day < -0.5 ? 0xff5d6c : 0x7a7d81;
+        var coin = new T.Mesh(new T.CylinderGeometry(0.42, 0.42, 0.08, 48).rotateX(Math.PI / 2), new T.MeshStandardMaterial({ color: 0x2a2d31, emissive: a.funded ? 0xf1c14b : 0x7a7d81, emissiveIntensity: 0.35, metalness: 0.95, roughness: 0.25 }));
         var inner = new T.Mesh(new T.CircleGeometry(0.3, 40), new T.MeshBasicMaterial({ color: face, transparent: true, opacity: 0.55, side: T.DoubleSide, blending: T.AdditiveBlending }));
         inner.position.z = 0.045; coin.add(inner); var back = inner.clone(); back.position.z = -0.045; coin.add(back);
         g.add(coin);
@@ -109,9 +109,9 @@
       });
       var nT = m.trades.length, mx = Math.max.apply(null, [1].concat(m.trades.map(function (t) { return Math.abs(t.usd || 0); })));
       m.trades.forEach(function (t, i) {
-        var x = nT < 2 ? 0 : -2.7 + 5.4 * i / (nT - 1), v = t.usd || 0, h = 0.06 + 1.1 * Math.abs(v) / mx, up = v >= 0, c = v > 0.5 ? 0x77db89 : v < -0.5 ? 0xff5d6c : 0x9d59ee;
+        var x = nT < 2 ? 0 : -2.7 + 5.4 * i / (nT - 1), v = t.usd || 0, h = 0.06 + 1.1 * Math.abs(v) / mx, up = v >= 0, c = v > 0.5 ? 0x77db89 : v < -0.5 ? 0xff5d6c : 0x7a7d81;
         var g = new T.Group(); g.position.set(x, 0, 0.6);
-        var b = new T.Mesh(new T.BoxGeometry(0.3, 1, 0.3), new T.MeshStandardMaterial({ color: 0x150c24, emissive: c, emissiveIntensity: 0.8, transparent: true, opacity: 0.9, metalness: 0.3, roughness: 0.4 }));
+        var b = new T.Mesh(new T.BoxGeometry(0.3, 1, 0.3), new T.MeshStandardMaterial({ color: 0x0f1012, emissive: c, emissiveIntensity: 0.8, transparent: true, opacity: 0.9, metalness: 0.3, roughness: 0.4 }));
         b.scale.y = 0.001; g.add(b);
         var tip = new T.Sprite(new T.SpriteMaterial({ map: spr, color: c, transparent: true, blending: T.AdditiveBlending, depthWrite: false })); tip.scale.setScalar(0.5); g.add(tip);
         var hb = new T.Mesh(new T.BoxGeometry(0.5, 2.4, 0.6), new T.MeshBasicMaterial({ visible: false })); hb.userData.o = { kind: 't', i: i }; g.add(hb); hit.push(hb);

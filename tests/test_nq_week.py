@@ -61,7 +61,7 @@ def part_a():
     check("a. read only: no innerHTML / storage / eval / sends / sockets", not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|localStorage|sessionStorage|eval\(|new Function|XMLHttpRequest|sendBeacon|WebSocket|method:\s*['\"]POST", j + k))
     check("a. no outside URL in the page, script or css", not re.search(r"https?://", h + j + k + c.replace("http://www.w3.org", "")), "")
     check("a. no inline script, loads weekcore.js before week.js", "<script>" not in h and h.index("weekcore.js") < h.index("week.js"))
-    check("a. OLYMPUS NIGHT: black, violet #9d59ee, gold #f1c14b, mint #77db89; no cyan / brown / olive / marble", all(x in c.lower() for x in ("#9d59ee", "#f1c14b", "#77db89", "--bg: #000")) and not re.search(r"cyan|brown|olive|marble|#00[eEfF][0-9a-fA-F]{3}\b|#0ff", c))
+    check("a. NQ Summit: page #0f1012, gold #f1c14b, mint #77db89; no violet / cyan / brown / olive / marble", all(x in c.lower() for x in ("#0f1012", "#f1c14b", "#77db89")) and not any(v in c.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and not re.search(r"cyan|brown|olive|marble|#00[eEfF][0-9a-fA-F]{3}\b|#0ff", c))
     check("a. text sizes in the css are all >= 12 px", not [m for m in re.findall(r"font-size:\s*(\d+(?:\.\d+)?)px", c) if float(m) < 12])
     check("a. the 4 weeks are selectable (nav.wk-picker) + a Grade at the end", "wk-picker" in h and h.index('id="next"') < h.index('id="gradeBox"'))
     d = subprocess.run(["git", "diff", "--name-only", "HEAD~0"], cwd=ROOT, capture_output=True, text=True).stdout

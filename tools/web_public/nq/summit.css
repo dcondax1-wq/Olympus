@@ -1,0 +1,197 @@
+/* NQ SUMMIT skin for every trading page (day-skin-trading 2026-12-15). Owner: "I want all that Greek themed removed ... NQ should have an NQ
+   theme, what we currently have." The NQ theme = NQ Summit (renaissance/trading.html + base.css + twowords.css): Inter, page #0f1012, cards
+   #1a1b1e, lines #2a2d31, glass rgba(26,27,30,.58) with a 1 px rgba(255,255,255,.09) edge, text #eef0f3 / #d3d6db, labels #a7acb3, muted
+   #8c9199, gold #f1c14b as a small accent only, mint #77db89 for money in, coral #e0918a for bad. No serif, no glow, no violet, no marble.
+   Linked LAST on every page under nq/, aegis/, journal/ and oracle/ that the Trading tab opens. It sets the tokens the shared shell reads
+   (olympus/agora.css, gate-nav, olympus.js, the Ask ring), so the breadcrumb, Go to, the floaters and the sheets wear Summit too; the pages'
+   own sheets carry the same values. Presentation only. */
+
+/* ---------------------------------------------------------------- tokens (important: a look picked in the theme engine never repaints NQ) */
+:root, html:root[data-theme], html:root[data-oly-scheme], html:root[data-oly-scheme="light"] {
+  color-scheme: dark;
+  --sm-bg: #0f1012; --sm-panel: #141518; --sm-card: #1a1b1e; --sm-raise: #202226; --sm-line: #2a2d31; --sm-edge: rgba(255, 255, 255, .09);
+  --sm-glass: rgba(26, 27, 30, .58); --sm-text: #eef0f3; --sm-soft: #d3d6db; --sm-label: #a7acb3; --sm-muted: #8c9199; --sm-faint: #6c7179;
+  --sm-gold: #f1c14b; --sm-mint: #77db89; --sm-bad: #e0918a;
+  --sm-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* AGORA v2 tokens (olympus/agora.css, gate-nav.js, pulse, shell) */
+  --ag-night: #0f1012 !important; --ag-panel: #141518 !important; --ag-raise: #1a1b1e !important; --ag-line: #2a2d31 !important;
+  --ag-s0: #0f1012 !important; --ag-s1: #141518 !important; --ag-s2: #1a1b1e !important; --ag-s3: #202226 !important; --ag-s4: #26282c !important;
+  --ag-line-soft: rgba(255, 255, 255, .06) !important; --ag-line-gold: rgba(255, 255, 255, .12) !important;
+  --ag-text: #eef0f3 !important; --ag-soft: #d3d6db !important; --ag-muted: #a7acb3 !important;
+  --ag-gold: #f1c14b !important; --ag-gold-hi: #f1c14b !important; --ag-bronze: #8c9199 !important; --ag-olive: #77db89 !important; --ag-terra: #e0918a !important;
+  --ag-aegean: #a7acb3 !important; --ag-sun: #f1c14b !important; --ag-olive-text: #77db89 !important; --ag-terra-text: #e0918a !important; --ag-aegean-text: #c3c7cd !important;
+  --ag-gold-rgb: 241, 193, 75 !important; --ag-olive-rgb: 119, 219, 137 !important; --ag-terra-rgb: 224, 145, 138 !important; --ag-sun-rgb: 241, 193, 75 !important; --ag-aegean-rgb: 167, 172, 179 !important;
+  --ag-on-gold: #0f1012 !important;
+  --ag-serif: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  --ag-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  --ag-num: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  --ag-radius: 14px !important; --ag-radius-l: 16px !important;
+  --ag-e1: 0 1px 2px rgba(0, 0, 0, .35) !important; --ag-e2: 0 6px 18px rgba(0, 0, 0, .35) !important; --ag-e3: 0 12px 32px rgba(0, 0, 0, .45) !important;
+  --ag-shadow: 0 6px 18px rgba(0, 0, 0, .35) !important;
+  --ag-good: #77db89 !important; --ag-bad: #e0918a !important; --ag-accent: #f1c14b !important; --ag-surface: #1a1b1e !important; --ag-surface-2: rgba(255, 255, 255, .03) !important;
+  --ag-ink: #eef0f3 !important; --ag-focus: #f1c14b !important;
+
+  /* the theme engine's ramp (olympus/themes.js --oly-th-*): agora.css + gate-nav read their values through these */
+  --oly-th-n1: #0a0b0c !important; --oly-th-n1-rgb: 10, 11, 12 !important; --oly-th-n2: #0c0d0f !important; --oly-th-n2-rgb: 12, 13, 15 !important;
+  --oly-th-n3: #0f1012 !important; --oly-th-n3-rgb: 15, 16, 18 !important; --oly-th-n4: #141518 !important; --oly-th-n4-rgb: 20, 21, 24 !important;
+  --oly-th-n5: #1a1b1e !important; --oly-th-n5-rgb: 26, 27, 30 !important; --oly-th-n6: #1f2124 !important; --oly-th-n7: #24262a !important;
+  --oly-th-n8: #2a2d31 !important; --oly-th-n8-rgb: 42, 45, 49 !important; --oly-th-n9: #303338 !important; --oly-th-n10: #373a3f !important; --oly-th-n12: #45484e !important;
+  --oly-th-n22: #8c9199 !important; --oly-th-n24: #a7acb3 !important; --oly-th-n30: #d3d6db !important; --oly-th-n37: #eef0f3 !important; --oly-th-n37-rgb: 238, 240, 243 !important;
+  --oly-th-a2: #2a2412 !important; --oly-th-a3: #3a3116 !important; --oly-th-a5: #8c9199 !important; --oly-th-a8: #f1c14b !important; --oly-th-a8-rgb: 241, 193, 75 !important;
+  --oly-th-a9: #f1c14b !important; --oly-th-a10: #f1c14b !important; --oly-th-a11: #f1c14b !important; --oly-th-a13-rgb: 241, 193, 75 !important; --oly-th-a15-rgb: 241, 193, 75 !important;
+  --oly-th-g3: #17301e !important; --oly-th-g6: #77db89 !important; --oly-th-g6-rgb: 119, 219, 137 !important; --oly-th-g8: #77db89 !important; --oly-th-g9: #77db89 !important;
+  --oly-th-r3: #3a1f1d !important; --oly-th-r7-rgb: 224, 145, 138 !important; --oly-th-r8: #e0918a !important; --oly-th-r8-rgb: 224, 145, 138 !important; --oly-th-r9: #e0918a !important; --oly-th-r10: #e0918a !important;
+  --oly-th-info: #a7acb3 !important; --oly-th-info-rgb: 167, 172, 179 !important; --oly-th-infot: #c3c7cd !important; --oly-th-warn: #f1c14b !important; --oly-th-warn-rgb: 241, 193, 75 !important;
+  --oly-th-display: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important; --oly-th-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  --oly-th-num: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  --oly-th-title-weight: 600 !important; --oly-th-title-track: -.01em !important; --oly-th-title-style: normal !important; --oly-th-title-case: none !important;
+  --oly-th-ring: #f1c14b !important; --oly-th-radius: 14px !important; --oly-th-radius-l: 16px !important; --oly-th-radius-s: 10px !important;
+  --oly-th-page-bg: #0f1012 !important; --oly-th-card-bg: #1a1b1e !important; --oly-th-card-border: rgba(255, 255, 255, .08) !important;
+  --oly-th-card-shadow: none !important; --oly-th-card-blur: 0px !important; --oly-th-shadow: 0 6px 18px rgba(0, 0, 0, .35) !important;
+  --oly-th-e1: 0 1px 2px rgba(0, 0, 0, .35) !important; --oly-th-e2: 0 6px 18px rgba(0, 0, 0, .35) !important; --oly-th-e3: 0 12px 32px rgba(0, 0, 0, .45) !important;
+  --oly-th-btn-bg: #1a1b1e !important; --oly-th-btn-fg: #eef0f3 !important; --oly-th-btn-border: rgba(255, 255, 255, .12) !important;
+
+  /* olympus.css kit tokens */
+  --oly-bg: #0f1012 !important; --oly-bg2: #1a1b1e !important; --oly-text: #eef0f3 !important; --oly-dim: #a7acb3 !important; --oly-line: #2a2d31 !important;
+  --oly-glass: rgba(26, 27, 30, .58) !important; --oly-glass2: rgba(26, 27, 30, .82) !important; --oly-edge: rgba(255, 255, 255, .09) !important;
+  --oly-accent: #f1c14b !important; --oly-accent-rgb: 241, 193, 75 !important; --oly-glow: rgba(0, 0, 0, 0) !important; --oly-glow-rgb: 0, 0, 0 !important;
+  --oly-tone: #a7acb3 !important; --oly-tone2: #8c9199 !important; --oly-tone-rgb: 167, 172, 179 !important;
+  --oly-display: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important; --oly-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  --oly-num: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  --oly-ok: #77db89 !important; --oly-warn: #f1c14b !important; --oly-bad: #e0918a !important;
+  /* the Ask ring (jarvis/ask.js hooks) */
+  --oly-ask-accent: #d3d6db; --oly-ask-bg: rgba(26, 27, 30, .9); --oly-ask-text: #eef0f3;
+}
+
+/* ---------------------------------------------------------------- the page: Summit's ground and type, never a serif */
+html { background: #0f1012 !important; }
+html body { background: #0f1012 !important; color: #eef0f3; font-feature-settings: "cv11", "ss01"; -webkit-font-smoothing: antialiased; }
+html body, html body *:not(code):not(pre):not(kbd):not(samp) { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important; font-variant-caps: normal !important; }
+::selection { background: rgba(241, 193, 75, .3); color: #eef0f3; }
+:focus-visible { outline-color: #f1c14b; }
+
+/* ---------------------------------------------------------------- the shared shell, dressed as Summit (shell JS kept; its look set here) */
+/* page titles: Inter 600, no gold rule under them, no app emblem */
+.ag-title, main#app > header.top .brand h1 { font-weight: 600 !important; letter-spacing: -.01em !important; color: #eef0f3 !important; text-transform: none !important; }
+.ag-title::after, main#app > header.top .brand h1::after, .ag-title::before { content: none !important; display: none !important; }
+main#app > header.top .brand > img, main#app > header.top .brand > .ag-emblem, main#app > header.top .brand > svg { display: none !important; }
+main#app > header.top .brand { gap: 0 !important; }
+main#app > header.top .brand .sub { color: #a7acb3 !important; }
+.ag-appbar { background: rgba(15, 16, 18, .86) !important; border-color: #2a2d31 !important; box-shadow: none !important; }
+.ag-appbar :is(h1, h2, b, .ag-appbar-t) { color: #eef0f3 !important; }
+
+/* gate-nav: the breadcrumb, Go to, the Main copy chips and the sheet */
+.gn-back, .gn-crumb { color: #d3d6db !important; }
+.gn-cur { color: #a7acb3 !important; }
+.gn-sep { color: #6c7179 !important; }
+.gn-go { background: rgba(26, 27, 30, .58) !important; border-color: rgba(255, 255, 255, .09) !important; color: #eef0f3 !important; box-shadow: none !important; }
+.gn-go .gn-ic { stroke: #d3d6db !important; }
+.gn-facts { color: #8c9199 !important; }
+.gn-fchip { color: #d3d6db !important; border-color: #2a2d31 !important; background: transparent !important; font-weight: 500 !important; }
+.gn-sheet { background: #141518 !important; border-color: #2a2d31 !important; }
+.gn-head h2, .gn-sec, .gn-dist, .gn-item.gn-gate b { color: #eef0f3 !important; }
+.gn-sec { font-size: 12px !important; letter-spacing: .2em !important; text-transform: uppercase !important; color: #8c9199 !important; }
+.gn-list { background: #0f1012 !important; border-color: #2a2d31 !important; }
+.gn-item { border-top-color: #2a2d31 !important; }
+.gn-item.gn-gate, .gn-item.gn-mapi { background: #1a1b1e !important; }
+.gn-item.gn-mapi b, .gn-where, .gn-pin i { color: #d3d6db !important; }
+
+/* the kit floaters: the Ask ring and the home seat as quiet glass circles */
+.oly-ask-btn, .oly-home { background: rgba(26, 27, 30, .9) !important; border: 1px solid rgba(255, 255, 255, .12) !important; color: #d3d6db !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .45) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+
+/* AGORA components on the kit pages: Summit cards, chips and buttons */
+html[data-theme] :is(.ag-card, .card):not(.cine *) { background: #1a1b1e !important; border-color: rgba(255, 255, 255, .08) !important; box-shadow: none !important; }
+html[data-theme] main#app > header.top .tag { background: rgba(26, 27, 30, .58) !important; border-color: rgba(255, 255, 255, .09) !important; color: #d3d6db !important; }
+html[data-theme] main#app > header.top .tag.demo { color: #f1c14b !important; border-color: rgba(241, 193, 75, .4) !important; }
+html[data-theme] .btn:not(.primary):not(.gold) { background: rgba(26, 27, 30, .58) !important; border-color: rgba(255, 255, 255, .1) !important; color: #eef0f3 !important; box-shadow: none !important; }
+html[data-theme] :is(.btn.primary, .btn.gold) { background: rgba(241, 193, 75, .1) !important; border-color: rgba(241, 193, 75, .5) !important; color: #f1c14b !important; box-shadow: none !important; text-shadow: none !important; }
+html[data-theme] main#app > [role="tablist"] > [role="tab"] { background: rgba(26, 27, 30, .58) !important; border-color: rgba(255, 255, 255, .09) !important; color: #d3d6db !important; box-shadow: none !important; }
+html[data-theme] main#app > [role="tablist"] > [role="tab"][aria-selected="true"] { border-color: rgba(241, 193, 75, .55) !important; color: #f1c14b !important; background: rgba(241, 193, 75, .08) !important; }
+html[data-theme] main#app > #status.note::before { background: #8c9199 !important; }
+
+/* the shared prop-trader cards (olympus/pulse.css) and the archive strip */
+.pulse, .pl-card, .oly-pulse { background: #1a1b1e !important; border-color: rgba(255, 255, 255, .08) !important; box-shadow: none !important; }
+
+/* Summit has no glow: the shell's glow effects stay off on these pages */
+:where([data-oly-fx~="glow"], .oly-fx-glow) { filter: none !important; animation: none !important; }
+
+/* the archive strip (tools/archive_banners.py writes it; its colours come from the tokens above, its hairline is set here) */
+aside[data-archived] { border-bottom-color: #2a2d31 !important; }
+
+/* the back link of the kit header and app bar: quiet text, not gold */
+.ag-navback, .ag-back { color: #d3d6db !important; }
+
+/* the shell's OLYMPUS NIGHT layer (agora.css, data-oly-theme="night"): Summit surfaces instead of violet glass */
+html:root[data-oly-theme] main#app > [role="tablist"], html:root[data-oly-theme] #app > #tabs.ag-tabs, html:root[data-oly-theme] .ag-appbar {
+  background: rgba(15, 16, 18, .86) !important; border-color: #2a2d31 !important; }
+html:root[data-oly-theme] :is(.ag-card.ag-hero, .ag-hero) { background: #1a1b1e !important; border-color: rgba(255, 255, 255, .09) !important; }
+html:root[data-oly-theme] ::selection { background: rgba(241, 193, 75, .28); }
+html:root[data-oly-theme] :is(a, button).ag-row:active { background: rgba(255, 255, 255, .06); }
+html:root .ag-chip { background: rgba(26, 27, 30, .58) !important; border-color: rgba(255, 255, 255, .1) !important; color: #d3d6db !important; box-shadow: none !important; }
+html:root :is(.ag-chip[aria-pressed="true"], .ag-chip.on) { background: rgba(241, 193, 75, .08) !important; border-color: rgba(241, 193, 75, .5) !important; color: #f1c14b !important; }
+
+/* the motion kit (olympus/motion3d.css): ticker, EKG, clock, globe, vault rings, the brain box and card sheens in Summit greys */
+html .ox-card > .ox-sheen { box-shadow: 0 1px 0 rgba(255, 255, 255, .04) inset !important; }
+html .ox-card > .ox-sheen > i { background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, .02) 30%, rgba(255, 255, 255, .05) 50%, rgba(255, 255, 255, .02) 70%, transparent 100%) !important; }
+html .ox-card > .ox-sheen > .ox-rip { background: radial-gradient(circle, rgba(255, 255, 255, .14), transparent 70%) !important; }
+html.ox-full .ox-card.ox-holo > .ox-sheen { background: none !important; }
+html .ox-skel > .ox-sk { background: rgba(255, 255, 255, .05) !important; }
+html .ox-chart > .ox-scan { background: linear-gradient(180deg, transparent, rgba(255, 255, 255, .03) 70%, rgba(255, 255, 255, .08) 99%, transparent) !important; }
+html :is(.ox-tick, .ox-ekg, .ox-clock, .ox-globe, .ox-vault, .ox-brain) { border-color: #2a2d31 !important; background: #141518 !important; box-shadow: none !important; color: #eef0f3 !important; }
+html .ox-ekg { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .04) 0 1px, transparent 1px 16px), #141518 !important; }
+html :is(.ox-ti, .ox-brcap, .ox-eklab) { color: #d3d6db !important; }
+html :is(.ox-ti time, .ox-ti.none, .ox-cklab, .ox-gllab, .ox-vd small, .ox-brain[data-state="calm"] .ox-brcap b) { color: #8c9199 !important; }
+html .ox-ti::before { color: #6c7179 !important; }
+html .ox-3d { text-shadow: none !important; }   /* the shared gold 3D extrusion on numbers: Summit numbers are flat */
+/* the NQ deck strip (shared olympus/stage3d.css): a grey stage, not a violet glow */
+html .nqd3-stage { background: radial-gradient(80% 90% at 50% 55%, rgba(255, 255, 255, .05), rgba(15, 16, 18, 0) 70%), #0f1012 !important; }
+html .nqd3-bar span + span { border-top-color: rgba(255, 255, 255, .12) !important; }
+html .nqd3-lb { color: #a7acb3 !important; }
+html .ox-cklab b { color: #eef0f3 !important; } html .ox-cklab .bw { color: #d3d6db !important; }
+html .ox-brcap { background: rgba(15, 16, 18, .93) !important; }
+html .ox-vtr { stroke: #2a2d31 !important; }
+html .ox-vhub circle { fill: #1a1b1e !important; stroke: rgba(255, 255, 255, .28) !important; } html .ox-vhub line { stroke: rgba(255, 255, 255, .4) !important; }
+html .ox-vn { color: #eef0f3 !important; }
+
+/* the bot brain box (olympus/brain3d.css): Summit greys; the 3D scene gets the same palette from the page (nq/brain.html) */
+html .b3 { --b3-bg: #0f1012; --b3-glow: #a7acb3; --b3-hi: #d3d6db; --b3-text: #eef0f3; --b3-muted: #8c9199; --b3-line: #2a2d31; }
+html .b3-stage { background: radial-gradient(70% 60% at 50% 42%, #1c1d20 0%, #121315 62%, #0f1012 100%) !important; }
+html .b3-stage .b3-now { background: rgba(15, 16, 18, .8) !important; }
+html .b3-list li { background: #1a1b1e !important; }
+html .b3-list li[data-state="current"] { border-color: rgba(241, 193, 75, .55) !important; box-shadow: none !important; }
+html .b3-list li[data-state="current"]::before { box-shadow: 0 0 0 3px rgba(241, 193, 75, .25) !important; }
+html .b3-ring span { background: #141518 !important; }
+
+/* the 3D button layer (olympus/btn3d.css): a grey / gold ring and glare, no violet */
+:root { --b3d-violet: #6c7179; --b3d-lav: #d3d6db; }
+html .b3d-glare { background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .22), rgba(255, 255, 255, .06) 40%, transparent 70%) !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .18) !important; }
+html .b3d-glare::after { background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .22) 50%, transparent 60%) !important; }
+html .b3d-ring { background: conic-gradient(from var(--b3d-a, 0deg), #3a3d42, #f1c14b 16%, rgba(255, 255, 255, .08) 34%, #3a3d42 50%, #8c9199 60%, rgba(241, 193, 75, .18) 78%, #3a3d42) !important; }
+html .b3d-amb { background: #0f1012 !important; }
+
+/* the zoom sheet and overview wall (olympus/zoomnav.css) */
+:root { --zn-violet: #8c9199; --zn-text: #eef0f3; }
+html .zn-scrim { background: rgba(0, 0, 0, .72) !important; }
+html .zn-sheet { background: #141518 !important; border-color: #2a2d31 !important; box-shadow: 0 -10px 40px rgba(0, 0, 0, .6) !important; }
+html .zn-grab { background: #3a3d42 !important; }
+html :is(.zn-title, .zn-otitle, .zn-tlabel) { text-shadow: none !important; }
+html .zn-otitle { color: #8c9199 !important; }
+html .zn-tile { background: #141518 !important; border-color: #2a2d31 !important; box-shadow: 0 18px 40px -12px #000 !important; }
+html .zn-tile[data-cur="1"] { border-color: rgba(241, 193, 75, .6) !important; }
+html .zn-fab { background: rgba(26, 27, 30, .9) !important; border-color: rgba(255, 255, 255, .12) !important; box-shadow: 0 4px 14px rgba(0, 0, 0, .45) !important; }
+
+/* the 3D account ring (olympus/acct3d.css, nq/accounts): Summit cards on the ring, no violet floor or halo */
+html .a3-floor { background: radial-gradient(closest-side, rgba(255, 255, 255, .1), rgba(255, 255, 255, .03) 60%, transparent) !important; }
+html .a3-stage::before { background: none !important; }
+html .a3-card { background: linear-gradient(165deg, #1c1d20, #141518 70%) !important; border-color: rgba(255, 255, 255, .1) !important;
+  box-shadow: 0 22px 40px -20px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .08) !important; color: #eef0f3 !important; }
+html .a3-card.a3-front { box-shadow: 0 26px 50px -18px rgba(0, 0, 0, .85), inset 0 0 0 1px rgba(241, 193, 75, .35) !important; }
+html .a3-card h3 { color: #eef0f3 !important; font-weight: 600 !important; }
+html :is(.a3-card .a3-sub, .a3-rl) { color: #8c9199 !important; }
+html :is(.a3-card .a3-goal, .a3-card .a3-more) { color: #d3d6db !important; }
+html .a3-rt { stroke: rgba(255, 255, 255, .12) !important; }
+html .a3-dot i { background: #3a3d42 !important; }
+html .a3-dot.on i { background: #f1c14b !important; box-shadow: none !important; }

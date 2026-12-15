@@ -42,8 +42,8 @@ const check = (n, c, i) => out.push((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '   
     const small = await pg.evaluate(() => [...document.querySelectorAll('button')].every((b) => b.getBoundingClientRect().height >= 44));
     const shot = path.join(process.env.TMPDIR || '/tmp', 'trading_home_390.png');
     await pg.screenshot({ path: shot });
-    check('j. phone 390x844: 5 lines, no sideways scroll, black page + #16131e cards, no JS error',
-      texts.length === 5 && ov <= 0 && bg === 'rgb(0, 0, 0)' && card === 'rgb(22, 19, 30)' && !errs.length, [texts.length, ov, bg, card, errs]);
+    check('j. phone 390x844: 5 lines, no sideways scroll, NQ Summit page #0f1012 + #1a1b1e cards, no JS error',
+      texts.length === 5 && ov <= 0 && bg === 'rgb(15, 16, 18)' && card === 'rgb(26, 27, 30)' && !errs.length, [texts.length, ov, bg, card, errs]);
     check('j2. unchecked lines say what to do and the menu number (bot off 2, keep-alive 3, alerts 5, Rapid held 2)',
       /press 2/.test(texts[0]) && /press 3/.test(texts[1]) && /press 5/.test(texts[2]) && /press 2/.test(texts[3]) && /Rapid EOD 25K/.test(texts[3]), texts);
     check('j3. the next step is in dollars ($1,500 for the Rapid)', /\$1,500/.test(texts[4]), texts[4]);

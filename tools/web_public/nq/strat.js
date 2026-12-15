@@ -11,7 +11,7 @@ const startsW = (cap) => (laneDue() ? (cap ? 'Not reported yet' : 'not reported 
 const S = { s: window.NQ_STRAT || 'lit', d: null, lite: null, of: null, src: 'all', span: '2026', eq: '2026', stat: 0, sel: -1, rows: [], brain: null };
 const NAME = { lit: 'Zlarior', atlas: 'ATLAS', blitz: 'BLITZ', poseidon: 'POSEIDON' };
 const TAG = { live: 'REAL', paper: 'PAPER', backtest: 'BACKTEST', skip: 'SKIPPED' };
-const COL = { live: '#f1c14b', paper: '#b48cf2', backtest: '#8f84a8', skip: '#ff5d73' };
+const COL = { live: '#f1c14b', paper: '#9da0a4', backtest: '#878a8e', skip: '#ff5d73' };
 const LIVE_COLS = ['#f1c14b', '#77db89', '#f472b6', '#a5b4fc'];
 const NS = 'http://www.w3.org/2000/svg';
 const $ = (id) => document.getElementById(id);
@@ -255,7 +255,7 @@ function history() {
     return { x: dayMs(get(r, 'day')), y: cum, i, color: COL[src] || COL.backtest, r: src === 'live' ? 5.5 : src === 'paper' ? 3.6 : src === 'skip' ? 3.2 : big ? 1.7 : 2.6,
       hollow: src === 'skip', ring: src === 'live' ? '#000' : null, cls: src === 'live' ? 'sr-live' : '' };
   });
-  const line = { pts: dots.map((d) => [d.x, d.y]), color: 'rgba(157,89,238,0.55)', w: 1.2 };
+  const line = { pts: dots.map((d) => [d.x, d.y]), color: 'rgba(122, 125, 129, 0.55)', w: 1.2 };
   S.hp = plot($('histPlot'), { lines: [line], dots, h: 240, empty: 'No trades in this view.' });
   const net = rows.filter((r) => get(r, 'src') !== 'skip').reduce((a, r) => a + (num(get(r, 'usd')) || 0), 0);
   $('histChip').textContent = `${rows.length.toLocaleString('en-US')} trade${rows.length === 1 ? '' : 's'} · ${moneyS(net)}`;
@@ -319,8 +319,8 @@ function equity() {
   const rebase = (c) => { const before = c.filter((p) => p[0] < from).pop(), b = before ? before[1] : 0; return c.filter((p) => p[0] >= from).map(([d, v]) => [dayMs(d), v - b]); };
   const lines = [], key = $('eqKey'); clear(key);
   const add = (pts, color, label, w, dash) => { if (!pts.length) return; lines.push({ pts, color, w, dash }); const s = el('span', 'sr-k'); const i = el('i'); i.style.background = color; s.append(i, document.createTextNode(`${label} ${moneyS(pts[pts.length - 1][1])}`)); key.appendChild(s); };
-  add(rebase(bt), '#8f84a8', 'Backtest', 1.6, '5 4');
-  add(rebase(pp), '#b48cf2', 'Paper', 1.8);
+  add(rebase(bt), '#878a8e', 'Backtest', 1.6, '5 4');
+  add(rebase(pp), '#9da0a4', 'Paper', 1.8);
   live.forEach(([a, c], j) => add(rebase(c), LIVE_COLS[j % LIVE_COLS.length], `${a} (real)`, 2.6));
   plot($('eqPlot'), { lines, h: 220, empty: 'No trades in this view.' });
   $('eqChip').textContent = live.length ? `${live.length} real account${live.length === 1 ? '' : 's'}` : (S.d && S.d.paper ? 'paper only' : 'no real trades yet');

@@ -1,4 +1,4 @@
-/* POSEIDON LAB (day-ascend-mkt 2026-12-09): the lab's own pieces on top of mkt.css (OLYMPUS NIGHT). */
+/* POSEIDON LAB (day-ascend-mkt 2026-12-09): the lab's own pieces on top of mkt.css (NQ Summit since day-skin-trading 2026-12-15). */
 .ctl { display: flex; flex-direction: column; gap: 8px; }
 .seg { display: flex; gap: 8px; }
 .seg .btn { flex: 1 1 0; }
@@ -8,7 +8,7 @@
 .sumrow { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, .9fr) minmax(0, .8fr); gap: 6px; }
 .sumrow div { min-width: 0; } .sumrow span { display: block; color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
 .sumrow b { display: block; font: 800 15px/1.25 var(--mono); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cv { display: block; width: 100%; height: 130px; border-radius: 10px; background: rgba(0, 0, 0, .35); border: 1px solid rgba(62, 37, 94, .6); }
+.cv { display: block; width: 100%; height: 130px; border-radius: 10px; background: rgba(0, 0, 0, .35); border: 1px solid #2a2d31; }
 .cv.tall { height: 260px; }
 .dom { display: flex; flex-direction: column; gap: 1px; font: 700 12.5px/1 var(--mono); font-variant-numeric: tabular-nums; }
 .dl { display: grid; grid-template-columns: 1fr 86px 1fr 52px; align-items: center; min-height: 20px; gap: 6px; }

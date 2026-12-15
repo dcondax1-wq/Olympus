@@ -128,7 +128,7 @@ def part_b():
     check("b. GET only", "method: \"GET\"" in js and not re.search(r"method:\s*\"(POST|PUT|DELETE)", js))
     check("b. no external script / CDN", not re.search(r"src=\"https?:", html))
     css = open(os.path.join(WEB, "nq", "datahealth.css"), encoding="utf-8").read()
-    check("b. OLYMPUS NIGHT colours", all(c in css for c in ("#000", "#9d59ee", "#f1c14b", "#77db89")))
+    check("b. NQ Summit colours (2026-12-15): #0f1012, gold, mint; no violet", all(c in css for c in ("#0f1012", "#f1c14b", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")))
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):
@@ -176,8 +176,8 @@ def part_c(real):
     finally:
         srv.shutdown()
     for k, v in out.items():
-        check(f"c. {k}: no sideways scroll, no page error, GET only, taps >= 44 px, black background",
-              v["side"] <= 0 and not v["errs"] and not v["sends"] and not v["small"] and "rgb(0, 0, 0)" in v["bg"],
+        check(f"c. {k}: no sideways scroll, no page error, GET only, taps >= 44 px, NQ Summit background #0f1012",
+              v["side"] <= 0 and not v["errs"] and not v["sends"] and not v["small"] and "rgb(15, 16, 18)" in v["bg"],
               (v["side"], v["errs"], v["sends"], v["small"], v["bg"]))
         check(f"c. {k}: no NaN / undefined / account names", not re.search(r"NaN|undefined|MFFU|Zlarior", v["text"]), v["text"][:300])
     for k in ("390", "1440"):

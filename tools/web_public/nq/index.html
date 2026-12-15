@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NQ</title>
 <meta name="description" content="OLYMPUS NQ: the NQ bots, right now. Zlarior (LIT 50K) and ATLAS 25K: status with the exact age of the last report, drawdown left, today's P&L in $ with R, eval progress, the last 10 trades and the rule that closed each, and how to bring reporting back.">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0f1012">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="NQ">
@@ -56,6 +56,9 @@
   var on = v === '1' || (v !== '0' && !!(window.matchMedia && matchMedia('(prefers-contrast: more)').matches)); if (on) { d.classList.add('sun'); document.getElementById('sunCss').media = 'all'; } })();</script>
 <style>/* the status lines above the chart fill in a moment after the page shows (3 + 2 lines on a phone): held from the start so the chart card never jumps (phone QA 2026-11-19) */
 @media (max-width: 520px) { #status { min-height: 3lh; } #src:empty { min-height: 2lh; } }</style>
+<!-- NQ Summit look (day-skin-trading 2026-12-15): the Summit skin, last, so this page matches the Trading tab (no outside address:
+     Inter where the phone has it, else the system sans) -->
+<link rel="stylesheet" href="summit.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="glGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="gl-g0"/><stop offset="1" class="gl-g1"/></linearGradient></defs></svg>
@@ -99,7 +102,7 @@
   <section class="tdc" id="todayCard" aria-labelledby="tdcH" data-todo="wait"><div class="tdc-h"><h2 id="tdcH">Today</h2><span class="tdc-age" id="tdcAge">loading</span></div></section>
   <!-- night-d-polish 2026-12-10: Strategy health (stratcard.js: ../aegis/data/health.json, else health.fixture.json as EXAMPLE, else hidden) -->
   <section class="sh" id="stratHealth" aria-label="Strategy health" hidden></section>
-  <style>.sh{padding:12px 14px;border-radius:16px;border:1px solid #4d2e76;background:#16131e;margin:0 0 12px}.sh-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.sh-h h2{margin:0;font-size:1.05rem}.sh-age{font-size:.78rem;font-weight:700;color:#77db89}.sh-age.old{color:#f1c14b}.sh-say{margin:6px 0 8px;font-size:.9rem;line-height:1.35}.sh-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sh-c{padding:8px 10px;border-radius:12px;border:1px solid #3e255e;background:#0c0a12;min-width:0}.sh-l{display:block;font-size:.72rem;opacity:.75}.sh-v{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.sh-n{display:block;font-size:.72rem;opacity:.7}.sh-c.ok .sh-v{color:#77db89}.sh-c.warn .sh-v{color:#f1c14b}.sh-c.bad .sh-v{color:#ff8a8a}.sh-vd{margin:8px 0 0;font-size:.82rem;font-weight:700}.sh-a{display:inline-flex;align-items:center;min-height:44px;color:#f1c14b;font-weight:700;text-decoration:none}</style>
+  <style>.sh{padding:12px 14px;border-radius:16px;border:1px solid #3c3f43;background:#121519;margin:0 0 12px}.sh-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.sh-h h2{margin:0;font-size:1.05rem}.sh-age{font-size:.78rem;font-weight:700;color:#77db89}.sh-age.old{color:#f1c14b}.sh-say{margin:6px 0 8px;font-size:.9rem;line-height:1.35}.sh-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sh-c{padding:8px 10px;border-radius:12px;border:1px solid #2f3236;background:#0f1012;min-width:0}.sh-l{display:block;font-size:.72rem;opacity:.75}.sh-v{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.sh-n{display:block;font-size:.72rem;opacity:.7}.sh-c.ok .sh-v{color:#77db89}.sh-c.warn .sh-v{color:#f1c14b}.sh-c.bad .sh-v{color:#ff8a8a}.sh-vd{margin:8px 0 0;font-size:.82rem;font-weight:700}.sh-a{display:inline-flex;align-items:center;min-height:44px;color:#f1c14b;font-weight:700;text-decoration:none}</style>
   <!-- day-olymp3d: the activity strip (motion3d.js), height held (no CLS) -->
   <div class="m3-tick" id="m3Tick" role="region" aria-label="Latest activity" style="box-sizing:border-box;height:36px;margin:0 0 12px;overflow:hidden"></div>
   <!-- night-nq-main 2026-11-27: the hero (nqdesk.js hero / drawHero / heroScene; nqhero.css) -->
@@ -158,7 +161,7 @@
   <!-- day-strats 2026-11-27 (owner: "complete charts of each strategy"): the STRATEGY ROOMS (strat.html?s=...; a bot the hidden_bots switch hides has none), plain links (no script) -->
   <nav class="snav" id="stratNav" aria-label="Strategy rooms">
     <a href="strat.html?s=lit" style="--c:#f1c14b"><b>Zlarior</b><small>LIT · live</small></a>
-    <a href="strat.html?s=atlas" style="--c:#b48cf2"><b>ATLAS</b><small>live</small></a>
+    <a href="strat.html?s=atlas" style="--c:#9da0a4"><b>ATLAS</b><small>live</small></a>
     <a href="strat.html?s=poseidon" style="--c:#77db89"><b>POSEIDON</b><small>order flow · paper</small></a>
   </nav>
 
@@ -243,7 +246,7 @@
   <section class="ag-card card" id="dayCard" aria-labelledby="dayH">
     <h2 id="dayH">The bots' day</h2>
     <div id="dayLine"></div>
-    <a class="dk-more" href="../kairos/">The full day ring (Kairos)</a>
+    <a class="dk-more" href="../kairos/">The full day ring</a>
   </section>
 
   <section class="ag-card card" id="sceneCard" aria-labelledby="sceneH">

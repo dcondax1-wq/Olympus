@@ -28,9 +28,9 @@
   function ringSvg(frac, open) {
     var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), r = 26, c = 2 * Math.PI * r;
     svg.setAttribute('viewBox', '0 0 64 64'); svg.setAttribute('aria-hidden', 'true');
-    var a = document.createElementNS(ns, 'circle'); a.setAttribute('cx', 32); a.setAttribute('cy', 32); a.setAttribute('r', r); a.setAttribute('fill', 'none'); a.setAttribute('stroke', '#3e255e'); a.setAttribute('stroke-width', 6);
+    var a = document.createElementNS(ns, 'circle'); a.setAttribute('cx', 32); a.setAttribute('cy', 32); a.setAttribute('r', r); a.setAttribute('fill', 'none'); a.setAttribute('stroke', '#2f3236'); a.setAttribute('stroke-width', 6);
     var b = document.createElementNS(ns, 'circle'); b.setAttribute('cx', 32); b.setAttribute('cy', 32); b.setAttribute('r', r); b.setAttribute('fill', 'none');
-    b.setAttribute('stroke', open ? '#77db89' : '#4d2e76'); b.setAttribute('stroke-width', 6); b.setAttribute('stroke-linecap', 'round');
+    b.setAttribute('stroke', open ? '#77db89' : '#3c3f43'); b.setAttribute('stroke-width', 6); b.setAttribute('stroke-linecap', 'round');
     b.setAttribute('stroke-dasharray', (c * Math.max(0, Math.min(1, frac))).toFixed(1) + ' ' + c.toFixed(1)); b.setAttribute('transform', 'rotate(-90 32 32)');
     svg.appendChild(a); svg.appendChild(b); return svg;
   }

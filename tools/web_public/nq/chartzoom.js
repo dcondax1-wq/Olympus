@@ -5,7 +5,7 @@
    like a floor (volume or bar-size columns rise, glowing price trail, entry / stop / target as glowing walls). Pure canvas 2D: no WebGL needed. */
 (function () {
   'use strict';
-  var GOLD = '#f1c14b', MINT = '#77db89', RED = '#ff5d73', VIO = '#9d59ee', LAV = '#dacbf0', MUTE = '#9b8fb5', PT = 20;   // NQ: $20 a point
+  var GOLD = '#f1c14b', MINT = '#77db89', RED = '#ff5d73', VIO = '#7a7d81', LAV = '#cfd2d6', MUTE = '#929599', PT = 20;   // NQ: $20 a point
   var MAXTILT = 0.86, MINSPAN = 10, FONT = '600 12px system-ui, -apple-system, sans-serif';
   var reduce = false;
   try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* motion on */ }
@@ -211,7 +211,7 @@
     var bw = 0.34 / span, full = span < 150;
     // the floor: plane glow, price grid, time grid
     var corners = [me.proj(0, 0, 0, cs), me.proj(1, 0, 0, cs), me.proj(1, 1, 0, cs), me.proj(0, 1, 0, cs)];
-    var gr = g.createLinearGradient(0, corners[3][1], 0, corners[0][1]); gr.addColorStop(0, 'rgba(157,89,238,' + (0.04 + 0.04 * T) + ')'); gr.addColorStop(1, 'rgba(157,89,238,' + (0.14 + 0.12 * T) + ')');
+    var gr = g.createLinearGradient(0, corners[3][1], 0, corners[0][1]); gr.addColorStop(0, 'rgba(167,172,179,' + (0.04 + 0.04 * T) + ')'); gr.addColorStop(1, 'rgba(167,172,179,' + (0.14 + 0.12 * T) + ')');
     poly(g, corners, gr, null);
     g.lineWidth = 1; g.font = FONT; g.textBaseline = 'middle';
     var step = niceStep((me.y1 - me.y0) / 5), gp;
@@ -235,7 +235,7 @@
       g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(col, 0.28); g.lineWidth = 7; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
       g.strokeStyle = rgba(col, 0.95); g.lineWidth = 1.6; g.setLineDash(L.kind === 'entry' ? [6, 5] : []); g.stroke(); g.restore();
       var lab = (L.title || (L.kind === 'target' ? 'Target' : L.kind === 'stop' ? 'Stop' : 'Entry')) + ' ' + fmt(L.price, 2);
-      g.textAlign = 'right'; var tw = g.measureText(lab).width + 12; g.fillStyle = 'rgba(6,3,12,.78)'; g.fillRect(b[0] - tw - 2, b[1] - 20, tw, 17);
+      g.textAlign = 'right'; var tw = g.measureText(lab).width + 12; g.fillStyle = 'rgba(4, 5, 7, .78)'; g.fillRect(b[0] - tw - 2, b[1] - 20, tw, 17);
       g.fillStyle = col; g.fillText(lab, b[0] - 8, b[1] - 11);
     }
     // columns (volume, or bar size when the feed has none): they rise toward the viewer as the plane tilts back
@@ -263,11 +263,11 @@
     if (T > 0.02 && pts.length > 1) {
       var cp = []; for (i = i0; i <= i1; i += st) cp.push(me.proj(F(i), me.vy(C[i].close), zmax * 0.35 * T, cs));
       g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); for (i = cp.length - 1; i >= 0; i--) g.lineTo(cp[i][0], cp[i][1]); g.closePath();
-      var cg = g.createLinearGradient(0, cp[0][1] - 40, 0, pts[0][1] + 30); cg.addColorStop(0, 'rgba(157,89,238,0)'); cg.addColorStop(1, 'rgba(157,89,238,' + (0.4 * T).toFixed(3) + ')'); g.fillStyle = cg; g.fill();
+      var cg = g.createLinearGradient(0, cp[0][1] - 40, 0, pts[0][1] + 30); cg.addColorStop(0, 'rgba(122, 125, 129, 0)'); cg.addColorStop(1, 'rgba(167,172,179,' + (0.4 * T).toFixed(3) + ')'); g.fillStyle = cg; g.fill();
     }
     g.globalCompositeOperation = 'lighter';
     var tr = function (w, a) { g.beginPath(); for (var j = 0; j < pts.length; j++) { if (j) g.lineTo(pts[j][0], pts[j][1]); else g.moveTo(pts[j][0], pts[j][1]); } g.lineWidth = w; g.strokeStyle = a; g.stroke(); };
-    tr(11, 'rgba(157,89,238,.16)'); tr(5, 'rgba(176,120,255,.32)'); tr(full ? 1.6 : 2.2, LAV);
+    tr(11, 'rgba(122, 125, 129, .16)'); tr(5, 'rgba(146, 149, 153, .32)'); tr(full ? 1.6 : 2.2, LAV);
     g.restore();
     // crosshair: a glowing plane slice at the scrubbed bar
     var s = me.scrub, ln = C[n - 1], tipOn = false;
@@ -321,7 +321,7 @@
     for (i = 0; i < n; i += st) { var x = i / (n - 1) * w, y = h - 6 - (C[i].close - lo) / ((hi - lo) || 1) * (h - 12); if (i) g.lineTo(x, y); else g.moveTo(x, y); }
     g.lineJoin = 'round'; g.strokeStyle = LAV; g.lineWidth = 1.5; g.stroke();
     var a = clamp(me.left / n, 0, 1) * w, b = clamp((me.left + me.span) / n, 0, 1) * w;
-    g.fillStyle = 'rgba(157,89,238,.28)'; g.fillRect(a, 1, Math.max(8, b - a), h - 2); g.strokeStyle = '#c79bff'; g.lineWidth = 1.5; g.strokeRect(a + 0.5, 1.5, Math.max(8, b - a) - 1, h - 3);
+    g.fillStyle = 'rgba(122, 125, 129, .28)'; g.fillRect(a, 1, Math.max(8, b - a), h - 2); g.strokeStyle = '#acafb3'; g.lineWidth = 1.5; g.strokeRect(a + 0.5, 1.5, Math.max(8, b - a) - 1, h - 3);
   };
 
   // ---------------------------------------------------------------- mount

@@ -55,10 +55,10 @@ export class FallbackCity {
     const project = (x, z) => ({ x: cx + (x - z - 2) * scale * 0.7,
       y: cy + (x + z - 11) * scale * 0.27 });
     const sky = c.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, '#110f09'); sky.addColorStop(.55, '#362f1e'); sky.addColorStop(1, '#100e09');
+    sky.addColorStop(0, '#0f1012'); sky.addColorStop(.55, '#2d3034'); sky.addColorStop(1, '#0f1012');
     c.fillStyle = sky; c.fillRect(0, 0, W, H);
     const halo = c.createRadialGradient(W * .53, H * .42, 4, W * .53, H * .42, W * .55);
-    halo.addColorStop(0, 'rgba(225,183,86,.22)'); halo.addColorStop(1, 'rgba(43,37,24,0)');
+    halo.addColorStop(0, 'rgba(225,183,86,.22)'); halo.addColorStop(1, 'rgba(35, 38, 42, 0)');
     c.fillStyle = halo; c.fillRect(0, 0, W, H);
     c.save(); c.translate(cx, cy);
     c.strokeStyle = 'rgba(232,189,88,.16)'; c.lineWidth = 1;
@@ -81,17 +81,17 @@ export class FallbackCity {
       c.beginPath(); c.moveTo(x - size * .7, y + size * .05);
       c.lineTo(x + size * .8, y - size * .55); c.lineTo(x + size * 2.5, y + size * .03);
       c.lineTo(x + size * .8, y + size * .63); c.closePath(); c.fill();
-      c.fillStyle = b.light > .86 ? '#5b5341' : '#433a25';
+      c.fillStyle = b.light > .86 ? '#5b5341' : '#383b3f';
       c.beginPath(); c.moveTo(x, top); c.lineTo(x + size, top - size * .33);
       c.lineTo(x + size * 1.8, top); c.lineTo(x + size * .8, top + size * .33);
       c.closePath(); c.fill();
       const face = c.createLinearGradient(x, top, x + size * 2, y);
-      face.addColorStop(0, b.light > .86 ? '#5c5034' : '#3d3522');
-      face.addColorStop(1, '#1b170f');
+      face.addColorStop(0, b.light > .86 ? '#5c5034' : '#33363a');
+      face.addColorStop(1, '#15181c');
       c.fillStyle = face;
       c.beginPath(); c.moveTo(x, top); c.lineTo(x + size * .8, top + size * .33);
       c.lineTo(x + size * .8, y + size * .33); c.lineTo(x, y); c.closePath(); c.fill();
-      c.fillStyle = '#2b2518';
+      c.fillStyle = '#23262a';
       c.beginPath(); c.moveTo(x + size * .8, top + size * .33); c.lineTo(x + size * 1.8, top);
       c.lineTo(x + size * 1.8, y); c.lineTo(x + size * .8, y + size * .33); c.closePath(); c.fill();
       c.strokeStyle = b.light > .18 ? 'rgba(235,146,66,.72)' : 'rgba(206,227,102,.72)';
@@ -139,7 +139,7 @@ export class FallbackCity {
       c.beginPath(); c.arc(p.x, p.y - lift, 3.5, 0, Math.PI * 2); c.fill();
     });
     c.fillStyle = 'rgba(235,213,161,.85)';
-    c.font = '600 11px Georgia, sans-serif';
+    c.font = '600 11px Inter, system-ui, -apple-system, sans-serif';
     c.textAlign = 'center';
     c.fillText(this.mode === 'stale' ? 'ORACLE · LAST SEEN' : this.mode === 'demo' ? 'ORACLE · REPLAY' : 'ORACLE · DELPHI', core.x, core.y - scale * 7);
   }

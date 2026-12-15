@@ -144,13 +144,13 @@ function draw() {
   const top = 34, bot = H - 26, L = 8, R = W - 58;
   const x = (k) => L + (R - L) * ((k - a + 0.5) / (z - a + 1)), y = (v) => bot - (bot - top) * ((v - lo) / (hi - lo));
   // the perspective floor (subtle 3D depth)
-  g.save(); g.strokeStyle = 'rgba(157,89,238,.16)'; g.lineWidth = 1;
+  g.save(); g.strokeStyle = 'rgba(122, 125, 129, .16)'; g.lineWidth = 1;
   const vx = W / 2, vy = top - 120;
   for (let k = 0; k <= 12; k++) { const fx = L + (R - L) * k / 12; g.beginPath(); g.moveTo(fx, bot + 22); g.lineTo(vx + (fx - vx) * 0.55, top + (bot - top) * 0.35); g.stroke(); }
   for (let k = 0; k < 7; k++) { const t = k / 6, yy = top + (bot - top) * (0.35 + 0.65 * t * t) + 22 * t; g.beginPath(); g.moveTo(L, yy); g.lineTo(R, yy); g.stroke(); }
   g.restore();
   // price labels
-  g.fillStyle = 'rgba(218,203,240,.75)'; g.font = '12px system-ui, sans-serif'; g.textAlign = 'left';
+  g.fillStyle = 'rgba(207, 210, 214, .75)'; g.font = '12px system-ui, sans-serif'; g.textAlign = 'left';
   for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; g.fillText(Math.round(v).toLocaleString('en-US'), R + 6, y(v) + 4); }
   // trade boxes + levels
   for (const T of live) {
@@ -173,9 +173,9 @@ function draw() {
   const cw = Math.max(2, (R - L) / (z - a + 1) * 0.62);
   for (let k = a; k <= i; k++) {
     const b = B[k], grow = k === i ? frac : 1, o = b[1], c = o + (b[4] - o) * grow, hh = o + (b[2] - o) * Math.min(1, grow * 1.4), ll = o + (b[3] - o) * Math.min(1, grow * 1.4);
-    const up = c >= o, col = up ? '#77db89' : '#9d59ee';
+    const up = c >= o, col = up ? '#77db89' : '#7a7d81';
     g.strokeStyle = col; g.lineWidth = 1; g.beginPath(); g.moveTo(x(k), y(hh)); g.lineTo(x(k), y(ll)); g.stroke();
-    g.fillStyle = up ? 'rgba(119,219,137,.85)' : 'rgba(157,89,238,.85)';
+    g.fillStyle = up ? 'rgba(119,219,137,.85)' : 'rgba(122, 125, 129, .85)';
     if (k === i) { g.shadowColor = col; g.shadowBlur = 14; }
     g.fillRect(x(k) - cw / 2, y(Math.max(o, c)), cw, Math.max(1, Math.abs(y(o) - y(c))));
     g.shadowBlur = 0;
@@ -185,12 +185,12 @@ function draw() {
     if (e.i < a || e.i > i) continue;
     const b = B[e.i], yy = e.kind === 'exit' ? y(b[4]) : e.side === 'long' ? y(b[3]) + 12 : y(b[2]) - 12;
     g.beginPath(); g.arc(x(e.i), yy, e.kind === 'setup' ? 3 : 5, 0, Math.PI * 2);
-    g.fillStyle = e.kind === 'exit' ? ((e.r || 0) >= 0 ? '#77db89' : '#ef4444') : e.kind === 'setup' ? 'rgba(218,203,240,.7)' : '#f1c14b';
+    g.fillStyle = e.kind === 'exit' ? ((e.r || 0) >= 0 ? '#77db89' : '#ef4444') : e.kind === 'setup' ? 'rgba(207, 210, 214, .7)' : '#f1c14b';
     g.shadowColor = g.fillStyle; g.shadowBlur = 10; g.fill(); g.shadowBlur = 0;
   }
   // the playhead
   g.strokeStyle = 'rgba(241,193,75,.6)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x(i) + cw / 2 + 2, top - 6); g.lineTo(x(i) + cw / 2 + 2, bot + 6); g.stroke();
-  g.fillStyle = 'rgba(218,203,240,.8)'; g.font = '12px system-ui, sans-serif'; g.textAlign = 'center';
+  g.fillStyle = 'rgba(207, 210, 214, .8)'; g.font = '12px system-ui, sans-serif'; g.textAlign = 'center';
   for (let k = a; k <= z; k += Math.max(6, Math.round((z - a) / 5))) if (B[k] && x(k) > 22 && x(k) < R - 16) g.fillText(hm(B[k][0]), x(k), H - 8);
 }
 

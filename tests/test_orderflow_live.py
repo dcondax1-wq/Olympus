@@ -86,8 +86,8 @@ def static():
           and page.count("fetch(") == 1 and "NQF.cached()" in page and "NQF.on(" in page)
     css = open(os.path.join(NQ, "orderflow-live.css"), encoding="utf-8").read()
     sizes = [float(x) for x in re.findall(r"font-size:\s*([\d.]+)px", css)]
-    check("a. css: OLYMPUS NIGHT (#000, #16131e, #3e255e, #4d2e76, #9d59ee, #f1c14b, #77db89), text >= 12 px, reduced motion, no brown",
-          all(c in css for c in ("#000", "#16131e", "#3e255e", "#4d2e76", "#9d59ee", "#f1c14b", "#77db89")) and min(sizes) >= 12
+    check("a. css: NQ Summit (#0f1012, #1a1b1e, #2a2d31, #f1c14b, #77db89; no violet), text >= 12 px, reduced motion, no brown",
+          all(c in css for c in ("#0f1012", "#1a1b1e", "#2a2d31", "#f1c14b", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and min(sizes) >= 12
           and "prefers-reduced-motion" in css and not re.search(r"cyan|olive|brown", css, re.I), sizes)
     h = open(os.path.join(NQ, "orderflow-live.html"), encoding="utf-8").read()
     head = h.split("</head>")[0]
@@ -296,7 +296,7 @@ def browser():
         if not isinstance(v, dict):
             continue
         check(f"d. {k}: no sideways scroll, no page error, GET only to this site, taps >= 44 px, black background",
-              v["side"] <= 0 and not v["errs"] and not v["sends"] and not v["small"] and "rgb(0, 0, 0)" in v["bg"], (v["side"], v["errs"], v["sends"], v["small"], v["bg"]))
+              v["side"] <= 0 and not v["errs"] and not v["sends"] and not v["small"] and "rgb(15, 16, 18)" in v["bg"], (v["side"], v["errs"], v["sends"], v["small"], v["bg"]))
         check(f"d. {k}: no NaN / undefined / null, no account id", not re.search(r"NaN|undefined|\bnull\b|Sim10\d|MFFU", v["text"]), v["text"][-400:])
     f = out["full-390"]
     check("d. full: delta -150 + 'Today' chip ok, CVD line drawn, scrub over 3 bars on the last one", f["delta"] == "−150" and f["day"] == "today" and f["dayLvl"] == "ok"

@@ -40,7 +40,7 @@ def main():
     check("a. module: mount(el, data, opts) exported + window.OFSTRIP; read only (no innerHTML / storage / fetch)",
           "export function mount(" in js and "window.OFSTRIP" in js and not re.search(r"innerHTML|localStorage|sessionStorage|fetch\(|XMLHttpRequest", js))
     sizes = [float(x) for x in re.findall(r"font-size:\s*([\d.]+)px", css)]
-    check("a. css: scoped .ofs, OLYMPUS NIGHT colours, every text >= 12 px, reduced motion", css.count(".ofs") > 10 and "#9d59ee" in css and "#f1c14b" in css
+    check("a. css: scoped .ofs, NQ Summit colours (no violet), every text >= 12 px, reduced motion", css.count(".ofs") > 10 and "#9d59ee" not in css and "#f1c14b" in css
           and "#77db89" in css and sizes and min(sizes) >= 12 and "prefers-reduced-motion" in css and not re.search(r"cyan|#0ff\b|olive|brown", css, re.I), sizes)
     RB = load("tools/build_of_room.py", "ofs_rb")
     Sim = load("research/orderflow/of_sim.py", "ofs_sim")

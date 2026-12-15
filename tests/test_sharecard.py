@@ -1,6 +1,6 @@
 """day-sharecard 2026-11-27 (owner: "when we have good days I want a sick image to post on insta that shows daily PNL").
 tools/web_public/nq/share.html + share.js (page) + sharecard.js (pure model + canvas drawing) + share.css + sharebtn.js (the green-day button).
-  a. static: read only (no innerHTML / storage / sends beyond the site's own feed), OLYMPUS NIGHT, >= 12 px, button wired on home + accounts
+  a. static: read only (no innerHTML / storage / sends beyond the site's own feed), NQ Summit look, >= 12 px, button wired on home + accounts
   b. node: cardModel / textOf on account names carrying ids ("MFFU 50K Eval 1234567", "...7316", "#99887766"): no 5+ digit run, firm id or
      e-mail reaches the drawn text; hide $ -> no "$"; hide balances -> no balance; a BACKTEST day says so; sharebtn.todayUsd (today only)
   c. browser 390x844 + 1440x900: today from a green PC post (+$660, the live pipeline) -> canvas 1080x1350, story 1080x1920, a real PNG,
@@ -118,7 +118,8 @@ def main():
     css = AK.read(os.path.join(NQ, "share.css"))
     check("a. read only: no innerHTML / storage / POST; no outside URL", not re.search(r"innerHTML|localStorage|sessionStorage|sendBeacon|method:\s*'POST'|https?://", js))
     sizes = [float(x) for x in re.findall(r"font-size:\s*([\d.]+)px", css)]
-    check("a. OLYMPUS NIGHT + >= 12 px + 44 px controls", all(c in css for c in ("#9d59ee", "#f1c14b", "#77db89")) and min(sizes) >= 12 and "min-height: 44px" in css, sizes)
+    check("a. NQ Summit look (2026-12-15: #0f1012, gold, mint; no violet) + >= 12 px + 44 px controls",
+          all(c in css for c in ("#0f1012", "#f1c14b", "#77db89")) and "#9d59ee" not in css and min(sizes) >= 12 and "min-height: 44px" in css, sizes)
     html = AK.read(os.path.join(NQ, "share.html")); idx = AK.read(os.path.join(NQ, "index.html")); hcss = AK.read(os.path.join(NQ, "nqhero.css"))
     check("d. PRIME is the default: share.js opts + the first pressed style button; 4 styles", "style: 'prime'" in AK.read(os.path.join(NQ, "share.js"))
           and re.search(r'<button type="button" data-v="prime" aria-pressed="true">Prime</button><button type="button" data-v="neon" aria-pressed="false">', html)

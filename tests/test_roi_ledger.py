@@ -72,7 +72,7 @@ def part_a():
     bad = r"\.innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\s*\(|new Function|https?://|method:|XMLHttpRequest|WebSocket|sendBeacon|document\.cookie|localStorage|sessionStorage"
     check("a. roiledger.js: textContent only, GET only, no storage, no outside address", not re.search(bad, js) and "textContent" in js, re.findall(bad, js)[:4])
     check("a. roi.html loads the ledger section + module, no outside address", 'id="ledger"' in h and 'src="roiledger.js' in h and not re.search(r"https?://", h))
-    check("a. OLYMPUS NIGHT colors, no text under 12 px", all(c in css for c in ("#16131e", "#3e255e", "#4d2e76", "#9d59ee", "#f1c14b", "#77db89"))
+    check("a. NQ Summit colors (no violet), no text under 12 px", all(c in css for c in ("#0f1012", "#f1c14b", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e"))
           and not [m for m in re.findall(r"font-size:\s*(\d+)px", css) if int(m) < 12])
     check("a. ledger: lane names only, no MFFU / NinjaTrader id, no private name", not re.search(r"MFFU(EV|SF)\d|\b\d{6,}\b|demetrades|@", raw))
     prices = {a["usd"] for a in doc["accounts"]} | {a.get("usd_hi") for a in doc["accounts"] if a.get("usd_hi")} | {a.get("usd_lo") for a in doc["accounts"] if a.get("usd_lo")}

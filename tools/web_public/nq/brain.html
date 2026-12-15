@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NQ Brain</title>
 <meta name="description" content="OLYMPUS NQ Brain: what each bot (Zlarior, ATLAS) is doing right now, the steps of a trade in order, what it watches, its memory, plan, risk, accounts, payout path and health.">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0f1012">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="NQ Brain">
@@ -38,6 +38,9 @@
 <link rel="stylesheet" href="brain.css?v=3">
 <link rel="stylesheet" href="brainmind.css?v=m3">
 <script src="../olympus/brain3d.js?v=b2"></script><!-- DESIGN's brain (window.Brain3D): in <head>, NOT defer, so the body mounts it before the first paint (no shift); three.js comes later, only on this page -->
+<!-- NQ Summit look (day-skin-trading 2026-12-15): the Summit skin, last, so this page matches the Trading tab (no outside address:
+     Inter where the phone has it, else the system sans) -->
+<link rel="stylesheet" href="summit.css">
 </head>
 <body>
 <main id="app">
@@ -76,18 +79,18 @@
       (function () { try {
         var O = window.OLYMPUS, lite = !!(O && O.lite && O.lite()), bot = new URLSearchParams(location.search).get('bot') === 'atlas' ? 'atlas' : 'lit';
         if (lite || !window.Brain3D || new URLSearchParams(location.search).get('flat') === '1') return;
-        window.NQBRAIN_DEF = function (b) { return b === 'atlas'
+        window.NQBRAIN_DEF = function (b) { return Object.assign({ palette: { bg: '#0f1012', glow: '#a7acb3', hi: '#d3d6db', text: '#eef0f3', muted: '#8c9199', line: '#2a2d31', dim: '#3a3d42' } }, b === 'atlas'
           ? { layout: 'lobes', title: 'ATLAS', list: false, stages: [{ id: 'ema', name: 'EMA' }, { id: 'macd', name: 'MACD' }, { id: 'sr', name: 'S/R' }],
               ring: [{ id: 'dd', name: 'Drawdown left' }, { id: 'best', name: 'Best day' }, { id: 'idle', name: '7-day clock' }, { id: 'news', name: 'News' }] }
           : { layout: 'path', title: 'Zlarior', list: false, stages: [{ id: 'levels', name: 'Levels' }, { id: 'sweep', name: 'Sweep' }, { id: 'inducement', name: 'Induce' },
               { id: 'displacement', name: 'Displace' }, { id: 'cisd5', name: '5m CISD' }, { id: 'limit', name: 'Limit' }, { id: 'cisd1m', name: '1m CISD' },
               { id: 'entry', name: 'Entry' }, { id: 'trade', name: 'In trade' }, { id: 'done', name: 'Done' }],   /* short 3D labels (QA 2026-11-27: 'Displacement' covered the nodes); the steps list keeps the full names */
-              ring: [{ id: 'dd', name: 'Drawdown left' }, { id: 'daily', name: 'Daily loss' }, { id: 'best', name: 'Best day' }, { id: 'idle', name: '7-day clock' }, { id: 'news', name: 'News' }] }; };
+              ring: [{ id: 'dd', name: 'Drawdown left' }, { id: 'daily', name: 'Daily loss' }, { id: 'best', name: 'Best day' }, { id: 'idle', name: '7-day clock' }, { id: 'news', name: 'News' }] }); };
         window.NQBRAIN_3D = { bot: bot, api: window.Brain3D.mount(document.getElementById('brain3d'), window.NQBRAIN_DEF(bot)) };
       } catch (e) { window.NQBRAIN_3D = null; } })();</script>
       <ol class="bsteps" id="bSteps" aria-label="The steps of a trade, in order"></ol>
     </div>
-    <p class="note">Tap a step for what the bot is doing now, why, and what would change its mind. Mint = passed today, the pulsing one = now, lavender = waiting, red = blocked.</p>
+    <p class="note">Tap a step for what the bot is doing now, why, and what would change its mind. Mint = passed today, the pulsing one = now, grey = waiting, red = blocked.</p>
   </section>
 
   <section class="ag-card card" id="mindPipe" aria-labelledby="mPipeH">

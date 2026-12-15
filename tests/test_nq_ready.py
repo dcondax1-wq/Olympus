@@ -1,7 +1,7 @@
 """READY BOARD (day-readyboard 2026-12-01; owner: "I want blitz and order flow ready"): tools/web_public/nq/ready.html / ready.js /
 ready.css + ready_core.js (board()), reached from the NQ home's "Ready" button (index.html #readyDoor).
 
-  a. static: textContent only (no innerHTML / eval / sends), OLYMPUS NIGHT colours (no cyan / brown), reduced motion, the home button
+  a. static: textContent only (no innerHTML / eval / sends), NQ Summit colours (no cyan / brown), reduced motion, the home button
      (brainlink = 44 px), the page reads the shared NQ feed (nqfeed.js right after pc_feed.js, NQ_FEED.cached()/on())
   b. node (ready_core.js): BLITZ from "bzl" (day-blitz-sim's engine/blitz_lane.lane_tiny keys: f/need/pf/net/dd/slip/g), POSEIDON from
      "ck.og" (day-of-ready's engine/of_grad.tiny: n/need/pf/usd/dd/gap/st/y/td; ofl/ofp for today), the take-profit tally from "tpa" (engine/tp_alert.week_tiny: n/c/o/hyp/act):
@@ -53,8 +53,8 @@ def static():
         check(f"a. {f}: no innerHTML / eval / sends", not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|\beval\(|new Function|sendBeacon|method:\s*['\"]POST|XMLHttpRequest", src))
         check(f"a. {f}: no cyan / brown", not re.search(r"#0ff\b|#00ffff|cyan|#8b4513|olive|brown", src, re.I))
     css = open(os.path.join(NQ, "ready.css"), encoding="utf-8").read()
-    check("a. ready.css: design system (black, violet #9d59ee, gold #f1c14b, mint #77db89) + reduced motion",
-          all(c in css for c in ("#000", "#9d59ee", "#f1c14b", "#77db89")) and "prefers-reduced-motion" in css)
+    check("a. ready.css: NQ Summit (#0f1012, gold, mint; no violet) + reduced motion",
+          all(c in css for c in ("#0f1012", "#f1c14b", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and "prefers-reduced-motion" in css)
     h = open(os.path.join(NQ, "ready.html"), encoding="utf-8").read()
     head = h.split("</head>")[0]
     check("a. ready.html: nqfeed.js right after pc_feed.js in <head>, core before page script, nqnav dock",
@@ -242,8 +242,8 @@ def browser():
     for k, v in out.items():
         if k == "home":
             continue
-        check(f"c. {k}: no sideways scroll, no page error, GET only, taps >= 44 px, black background",
-              v["side"] <= 0 and not v["errs"] and not v["sends"] and not v["small"] and "rgb(0, 0, 0)" in v["bg"], (v["side"], v["errs"], v["sends"], v["small"], v["bg"]))
+        check(f"c. {k}: no sideways scroll, no page error, GET only, taps >= 44 px, NQ Summit background #0f1012",
+              v["side"] <= 0 and not v["errs"] and not v["sends"] and not v["small"] and "rgb(15, 16, 18)" in v["bg"], (v["side"], v["errs"], v["sends"], v["small"], v["bg"]))
         check(f"c. {k}: no full account id", not re.search(r"MFFU[A-Z]{2,}\d{5,}", v["text"]))
     f = out["full-390"]
     ids = [x["id"] for x in f["bots"]]

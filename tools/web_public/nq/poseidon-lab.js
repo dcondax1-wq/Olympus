@@ -63,7 +63,7 @@
     ser.forEach(function (s) { mx = Math.max(mx, Math.abs(up(s) || 0), Math.abs(down ? down(s) || 0 : 0)); });
     var fmt = function (v) { return v >= 10 ? Math.round(v).toLocaleString('en-US') : v.toFixed(1); };
     var bw = Math.max(1, (g.w - 2) / n - 1), room = pos ? mid - 15 : mid - 2;   // room: the top label never sits on a bar
-    c.strokeStyle = '#3e255e'; c.beginPath(); c.moveTo(0, mid); c.lineTo(g.w, mid); c.stroke();
+    c.strokeStyle = '#2a2d31'; c.beginPath(); c.moveTo(0, mid); c.lineTo(g.w, mid); c.stroke();
     ser.forEach(function (s, i) {
       var x = 1 + i * (g.w - 2) / n, u = up(s) || 0, d = down ? down(s) || 0 : 0;
       if (down) { c.fillStyle = '#77db89'; c.fillRect(x, mid - u / mx * room, bw, u / mx * room); c.fillStyle = '#ff5d73'; c.fillRect(x, mid, bw, d / mx * room); }
@@ -79,7 +79,7 @@
     if (opt && opt.zero) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
     if (hi === lo) { hi += 1; lo -= 1; }
     var Y = function (v) { return 4 + (hi - v) / (hi - lo) * (g.h - pad - 8); }, X = function (i) { return 2 + i * (g.w - 4) / Math.max(1, ser.length - 1); };
-    if (opt && opt.zero) { c.strokeStyle = '#3e255e'; c.beginPath(); c.moveTo(0, Y(0)); c.lineTo(g.w, Y(0)); c.stroke(); }
+    if (opt && opt.zero) { c.strokeStyle = '#2a2d31'; c.beginPath(); c.moveTo(0, Y(0)); c.lineTo(g.w, Y(0)); c.stroke(); }
     [[f, col]].concat(opt && opt.f2 ? [[opt.f2, '#f1c14b']] : []).forEach(function (pair) {
       c.strokeStyle = pair[1]; c.lineWidth = 1.6; c.beginPath(); var started = false;
       ser.forEach(function (s, i) { var v = pair[0](s); if (v == null) return; if (!started) { c.moveTo(X(i), Y(v)); started = true; } else c.lineTo(X(i), Y(v)); });
@@ -154,7 +154,7 @@
       li.appendChild(el('span', '', hms(x.t))); li.appendChild(el('span', '', pxT(x.px))); li.appendChild(el('span', '', String(x.sz))); li.appendChild(el('span', '', x.side > 0 ? 'buy' : x.side < 0 ? 'sell' : '?')); lg.appendChild(li); });
     if (!V.large.length) lg.appendChild(el('li', '', 'None of ' + large + '+ in the window.'));
     var ser = V.series;
-    line($('cCvd'), ser, function (s) { return s.n ? s.cvd : null; }, '#9d59ee', { zero: true, why: 'no prints' });
+    line($('cCvd'), ser, function (s) { return s.n ? s.cvd : null; }, '#d3d6db', { zero: true, why: 'no prints' });
     bars($('cAgg'), ser, function (s) { return s.buy; }, function (s) { return s.sell; }, 'no prints');
     bars($('cOfi'), V.hasBook ? ser : [], function (s) { return s.ofi; }, null, 'no book snapshots');
     line($('cImb'), ser, function (s) { return s.imb; }, '#77db89', { zero: true, fmt: function (v) { return (v * 100).toFixed(0) + '%'; }, why: 'no book snapshots' });

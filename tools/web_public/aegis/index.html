@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Aegis</title>
-<meta name="description" content="OLYMPUS AEGIS: the shield. A risk guard for the three MFFU accounts: the rules in plain words, drawdown left, a what-if for a full stop and a list of when to stop for the day. A bronze shield whose gold rim shrinks as the drawdown is used.">
-<meta name="theme-color" content="#000000">
+<title>Risk guard</title>
+<meta name="description" content="Risk guard for the three MFFU accounts: the rules in plain words, drawdown left, a what-if for a full stop and a list of when to stop for the day. A bronze shield whose gold rim shrinks as the drawdown is used.">
+<meta name="theme-color" content="#0f1012">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Aegis">
+<meta name="apple-mobile-web-app-title" content="Risk guard">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon.svg">
@@ -23,18 +23,20 @@
 <script src="../olympus/themes.js?v=o12"></script>
 <script src="../olympus/olympus.js?v=o35" data-app="aegis"></script>
 <script src="../olympus/intro-app.js?v=i16" defer></script>
-<script src="../olympus/polis-life.js?v=pl6" defer></script>
 <script src="../olympus/a11y.js" defer></script>
 <script src="../olympus/agora-ui.js?v=21" defer></script>
 <script src="../olympus/gate-nav.js?v=g23" defer></script><!-- the way back to the Gate + Go to (olympus/gate-nav.js) -->
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#c8a24a'); r.setProperty('--oly-accent-rgb', '200, 162, 74'); })();</script>
 <link rel="stylesheet" href="aegis.css?v=a2qdf">
 <link rel="stylesheet" href="../olympus/shell.css?v=s7"><!-- day-arenas: the one design layer, loaded last -->
+<!-- NQ Summit look (day-skin-trading 2026-12-15): the Summit skin, last, so this page matches the Trading tab (no outside address:
+     Inter where the phone has it, else the system sans) -->
+<link rel="stylesheet" href="../nq/summit.css">
 </head>
 <body>
 <main id="app">
   <header class="top">
-    <div class="brand"><img src="icon.svg" alt="" width="44" height="44"><div><h1 class="ag-title">Aegis</h1><p class="sub">How many $ you can still lose before an eval fails</p></div></div>
+    <div class="brand"><img src="icon.svg" alt="" width="44" height="44"><div><h1 class="ag-title">Risk guard</h1><p class="sub">How many $ you can still lose before an eval fails</p></div></div>
     <div class="tags"><span id="demo" class="tag demo" hidden>DEMO</span><span id="lite" class="tag" hidden>LITE</span></div>
   </header>
   <p id="status" class="note" role="status" aria-live="polite">Loading...</p>
@@ -76,7 +78,7 @@
 
   <section class="ag-card card" aria-labelledby="lockH">
     <h2 id="lockH">When to stop trading today</h2>
-    <p class="note">Suggestions from the live numbers. Aegis only warns; you and the bot decide.</p>
+    <p class="note">Suggestions from the live numbers. The risk guard only warns; you and the bot decide.</p>
     <ul class="locks" id="locks"></ul>
   </section>
 
@@ -93,7 +95,7 @@
     <ul class="plain" id="rules"></ul>
   </section>
 
-  <p class="foot" id="foot">Aegis only reads and warns. It never places, changes or blocks an order. Risk shows $ first, then R (1R = one full stop lost; ~ = estimate). Rules from MFFU's site, checked 2026-10-18; re-check before asking for a payout.</p>
+  <p class="foot" id="foot">The risk guard only reads and warns. It never places, changes or blocks an order. Risk shows $ first, then R (1R = one full stop lost; ~ = estimate). Rules from MFFU's site, checked 2026-10-18; re-check before asking for a payout.</p>
 </main>
 <!-- QA round 6: the 3D loads after the first paint, and not at all on LITE (olympus/lazy3d.js) -->
 <script src="../olympus/lazy3d.js?v=l2" data-src="shieldload.js?v=a1" data-skip="lite" data-event="aegis-shield" defer></script>

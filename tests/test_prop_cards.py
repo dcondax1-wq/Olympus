@@ -54,8 +54,8 @@ def part_a():
           'id="prCard"' in acc and acc.index("nqfeed.js") < acc.index("prcore.js") and 'id="opBanner" role="alert" hidden' in home
           and home.index("nqfeed.js") < home.index("prcore.js"))
     css = AK.read(os.path.join(NQ, "prop.css"))
-    check("a. prop.css: OLYMPUS NIGHT (#16131e, #3e255e / #4d2e76 / #9d59ee, gold #f1c14b, mint #77db89), no brown / olive",
-          all(c in css for c in ("#16131e", "#3e255e", "#4d2e76", "#9d59ee", "#f1c14b", "#77db89")) and not re.search(r"olive|brown|marble", css, re.I))
+    check("a. prop.css: NQ Summit (#0f1012, gold #f1c14b, mint #77db89; no violet), no brown / olive",
+          all(c in css for c in ("#0f1012", "#f1c14b", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and not re.search(r"olive|brown|marble", css, re.I))
 
 
 HARNESS = r"""

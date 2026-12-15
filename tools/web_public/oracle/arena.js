@@ -48,7 +48,7 @@ export class Arena {
     const lite = quality === 'low';
 
     // the floor: polished dark marble, reflecting the night environment
-    this.floor = new T.Mesh(new T.CircleGeometry(R_COL + 8, lite ? 48 : 96), M.marble({ color: '#262115', vein: '#907a46', gold: true, scale: 0.09, roughness: 0.2, clearcoat: 1, envMapIntensity: 0.9 }));
+    this.floor = new T.Mesh(new T.CircleGeometry(R_COL + 8, lite ? 48 : 96), M.marble({ color: '#1f2226', vein: '#907a46', gold: true, scale: 0.09, roughness: 0.2, clearcoat: 1, envMapIntensity: 0.9 }));
     this.floor.rotation.x = -Math.PI / 2; this.floor.position.y = FLOOR_Y;
     g.add(this.floor);
 
@@ -70,7 +70,7 @@ export class Arena {
     g.add(this.blipPts);
 
     // the omphalos: the navel stone the column stands on, with a gold ring
-    const stone = M.marble({ color: '#e4ded4', vein: '#706854', gold: true, scale: 0.9, roughness: 0.25 });
+    const stone = M.marble({ color: '#dcdfe3', vein: '#706854', gold: true, scale: 0.9, roughness: 0.25 });
     const dome = new T.Mesh(new T.SphereGeometry(2.6, 32, isPhone() ? 8 : 16, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.42, 1), stone);
     dome.position.y = FLOOR_Y;
     const step = new T.Mesh(new T.CylinderGeometry(3.6, 3.9, 0.5, 48), stone);
@@ -80,7 +80,7 @@ export class Arena {
     g.add(step, dome, this.ring);
 
     // the colonnade: marble shafts with gold capitals and bases, and a gold entablature ring
-    const H = 24, shaftMat = M.marble({ color: '#eee7dd', vein: '#78663d', gold: true, scale: 0.18, roughness: 0.26 });
+    const H = 24, shaftMat = M.marble({ color: '#e5e8ec', vein: '#78663d', gold: true, scale: 0.18, roughness: 0.26 });
     this.shafts = new T.InstancedMesh(new T.CylinderGeometry(1.35, 1.6, H, lite ? 12 : 24, 1), shaftMat, N_COL);
     this.caps = new T.InstancedMesh(new T.BoxGeometry(4.2, 0.9, 4.2), M.metal({ kind: 'gold', roughness: 0.3 }), N_COL * 2);
     const at = new T.Object3D();
@@ -93,9 +93,12 @@ export class Arena {
     this.entab = new T.Mesh(new T.TorusGeometry(R_COL, 0.22, 8, 160), M.neon({ color: '#ebb653', intensity: 2.0, fog: true }));
     this.entab.rotation.x = Math.PI / 2; this.entab.position.y = FLOOR_Y + H + 1.1;
     g.add(this.shafts, this.caps, this.entab);
+    // NQ Summit (day-skin-trading 2026-12-15, owner: "all that Greek themed removed"): the marble colonnade and the navel stone stay in the
+    // scene graph (its tests count them) but are not drawn; the radar, the rings and the price column carry the page.
+    this.shafts.visible = this.caps.visible = step.visible = dome.visible = false;
 
     // lights for the physical materials: a warm key (the temple's), and the price lamp (a point light on the comet)
-    this.key = new T.DirectionalLight(0xebd4b1, 2.6); this.key.position.set(-18, 30, 22);
+    this.key = new T.DirectionalLight(0xd4d7db, 2.6); this.key.position.set(-18, 30, 22);
     this.lamp = new T.PointLight(0xebc775, 90, 70, 2); this.lamp.position.set(0, 0, 0);
     g.add(this.key, this.lamp);
   }
