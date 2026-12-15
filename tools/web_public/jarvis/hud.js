@@ -156,13 +156,17 @@ export function mountHud(host, opts) {
     g.globalAlpha = 0.95; rot(spr.core, move ? t * 0.4 : 0, 0.3 * pulse); g.globalAlpha = 1;
     H.frames++;
   }
+  // 12-15 jvclean (VISUAL_QUALITY_GAP fix 3): the HUD rides OlyPerf's ONE shared loop (olympus/perf.js) instead of its own
+  // requestAnimationFrame; it already stops off screen / hidden / reduced motion; before perf.js has loaded, a plain frame
+  const nextF = (f) => { const P = window.OlyPerf; return P && P.frame ? P.frame(f, host) : requestAnimationFrame(f); };
+  const stopF = (r) => { if (typeof r === 'function') r(); else if (r) cancelAnimationFrame(r); };
   function loop(now) {
     raf = 0; if (dead) return;
     if (H.motion !== 'on' || document.hidden || !onScreen) return;
     if (now - last >= 32) { last = now; paint(now); }
-    raf = requestAnimationFrame(loop);
+    raf = nextF(loop);
   }
-  const kick = () => { if (!dead && !raf && H.motion === 'on' && !document.hidden && onScreen) raf = requestAnimationFrame(loop); };
+  const kick = () => { if (!dead && !raf && H.motion === 'on' && !document.hidden && onScreen) raf = nextF(loop); };
   function redraw() { if (H.motion !== 'on') paint(performance.now()); else kick(); }
   function setState(s) {
     H.state = ['idle', 'listening', 'thinking', 'speaking', 'alert'].includes(s) ? s : 'idle';
@@ -185,7 +189,7 @@ export function mountHud(host, opts) {
     if (first || bootT.dataset.text !== d.boot) { bootT.dataset.text = d.boot; typeBoot(d.boot); }
     redraw();
   }
-  function destroy() { dead = true; if (raf) cancelAnimationFrame(raf); clearInterval(bootTimer); removeEventListener('ren:data', onData); document.removeEventListener('visibilitychange', kick); if (io) io.disconnect(); if (ro) ro.disconnect(); }
+  function destroy() { dead = true; if (raf) stopF(raf); clearInterval(bootTimer); removeEventListener('ren:data', onData); document.removeEventListener('visibilitychange', kick); if (io) io.disconnect(); if (ro) ro.disconnect(); }
   const onData = (e) => { try { setData(dataOf(e.detail)); } catch (err) { /* the HUD keeps its last numbers */ } };
   addEventListener('ren:data', onData);
   document.addEventListener('visibilitychange', kick);

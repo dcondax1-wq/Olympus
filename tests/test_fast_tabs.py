@@ -4,7 +4,7 @@
 
 a. static: base.css opts every Olympus page into a short cross-document fade (@view-transition, tab bar held still, never with reduced
    motion); fullscreen.js registers the site's worker (../sw.js) only on https when none controls the page, and warms the other tabs once
-   per launch; ren-live.js keeps the last good load ('ren.raw.v1', <= 30 min) and draws it before the network answers.
+   per launch (12-15 jvclean: only the 3 likeliest next tabs, each file once, never on saveData/2g/3g); ren-live.js keeps the last good load ('ren.raw.v1', <= 30 min) and draws it before the network answers.
 b. browser 390x844: a first visit writes the copy; the next tab, with every data request left hanging, still gets its live model
    ('ren:data') within 2 s from the copy; a copy older than 30 min is never drawn; 0 page errors.
 """
@@ -35,9 +35,11 @@ def static():
     vt = css.split("@media (prefers-reduced-motion: no-preference)")
     check("a. base.css: @view-transition navigation auto + the tab bar held still (view-transition-name), only without reduced motion",
           len(vt) > 1 and "@view-transition { navigation: auto; }" in vt[1].split("\n}\n")[0] and ".tabbar { view-transition-name: rn-tabbar; }" in css)
-    check("a. fullscreen.js: registers ../sw.js on https only when no worker controls the page; warms the other 5 tabs once per launch",
+    check("a. fullscreen.js: registers ../sw.js on https only when no worker controls the page; warms the 3 likeliest next tabs once per launch, "
+          "each file once (skips what the page loaded), never on saveData or a 2g/3g link",
           "location.protocol === 'https:' && !sw.controller" in fs and "sw.register(base + 'sw.js')" in fs and "olympus.warm.v1" in fs
-          and all(t in fs for t in ("'home.html'", "'trading.html'", "'planner.html'", "'agency.html'", "'more.html'", "'data.html'")))
+          and all(t in fs for t in ("'home.html'", "'trading.html'", "'planner.html'", "'more.html'")) and ".slice(0, 3)" in fs
+          and "getEntriesByType('resource')" in fs and "c.saveData" in fs)
     check("a. ren-live.js: the kept copy (ren.raw.v1, 30 min) is drawn first, only from a load that got something, never over newer data",
           "SNAP_KEY = 'ren.raw.v1', SNAP_MAX_S = 30 * 60" in rl and "if (!raw || !(raw.home || raw.lite)) return;" in rl and "if (!last.m) { last.m = m; last.raw = snap; fill(m); }" in rl)
 

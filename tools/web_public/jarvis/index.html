@@ -3367,6 +3367,10 @@ const fx = (() => {
   let raf = 0, last = 0, stars = [], frames = 0, t0 = 0, probe = true, dprS = 1;
   const level = () => root.dataset.fx;
   const fps = () => (level() === 'ultra' ? 30 : 24);
+  // 12-15 jvclean (VISUAL_QUALITY_GAP fix 3): the stars ride OlyPerf's ONE shared loop (olympus/perf.js: asleep while hidden or while
+  // the canvas is off screen) instead of their own requestAnimationFrame; before perf.js has loaded, a plain frame
+  const nextF = (f) => { const P = window.OlyPerf; return P && P.frame ? P.frame(f, starC) : requestAnimationFrame(f); };
+  const stopF = (r) => { if (typeof r === 'function') r(); else if (r) cancelAnimationFrame(r); };
   const nStars = () => (level() === 'ultra' ? 240 : level() === 'high' ? 150 : 110);
   function sizeCanvas(c) { const r = c.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); const w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return d; }
   function makeStars() { stars = Array.from({ length: nStars() }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.2 + .25, p: Math.random() * 6.28, s: .6 + Math.random() * 1.6, c: Math.random() < .3 })); }
@@ -3401,7 +3405,7 @@ const fx = (() => {
       }
     }
     if (t - last >= 1000 / fps()) { last = t; drawStars(t); }
-    if (level() === 'high' || level() === 'ultra') raf = requestAnimationFrame(frame);
+    if (level() === 'high' || level() === 'ultra') raf = nextF(frame);
   }
   // the auto-low is never stored and never final (lead QA 2026-11-21: a slow first second, e.g. a busy phone, must not cost the 3D sky the
   // whole launch): 20 s later, then every minute, 2 s of frames; 50 fps or more = this phone keeps up after all: back to High (unsaved), and
@@ -3422,14 +3426,14 @@ const fx = (() => {
   }
   window.__jarvisReprobe = reprobe;                          // tests
   function restart() {
-    cancelAnimationFrame(raf); raf = 0;
+    stopF(raf); raf = 0;
     if (level() === 'off') { const g = starC.getContext('2d'); if (g) g.clearRect(0, 0, starC.width, starC.height); return; }
     if (root.dataset.bg3d === 'on') { if (starC.width > 1) { starC.width = 1; starC.height = 1; } return; }
     if (active !== 'home' || !visible()) return;
     dprS = sizeCanvas(starC);
     if (stars.length !== nStars()) makeStars();
     if (level() === 'low') { drawStars(0); return; }          // static glass: one still frame
-    raf = requestAnimationFrame(frame);
+    raf = nextF(frame);
   }
   // a scan sweep the first time a panel comes into view; a glare under the finger while a panel is pressed
   const seen = new WeakSet();
@@ -3768,6 +3772,32 @@ window.addEventListener('pagehide', swTakeOver);
   // briefing.js (2026-11-04) owns the morning briefing: the 7 AM ET card that is read out, and the first open of each day. This
   // old toast stays only for a copy where that file did not load (it sets window.__jarvisBrief)
   if (h >= 5 && h < 12 && D.LS.get('jarvis.briefDay', '') !== D.ymd(new Date())) setTimeout(() => { if (!window.__jarvisBrief) toast('Your morning briefing is ready.', 'INFO', ['Open it', briefing]); }, 4200);
+})();
+// 12-15 jvclean (VISUAL_QUALITY_GAP fix 3): the home's never-ending CSS loops (orb spins, status blinks, breathing cards: 27 of them)
+// rest while their block is off screen; a block 300 px from the screen starts again, so nothing is seen frozen. Only endless loops
+// are touched (an entrance or a one-time sweep plays exactly as before); a block's re-drawn rows are caught by the 2 s re-check.
+(() => {
+  const home = document.getElementById('home'), inner = home && home.querySelector('.home-in');
+  if (!inner || !('IntersectionObserver' in window) || typeof inner.getAnimations !== 'function') return;
+  const off = new Set();
+  const loops = (el) => { try { return el.getAnimations({ subtree: true }).filter((a) => { try { return a.effect.getTiming().iterations === Infinity; } catch (_) { return false; } }); } catch (_) { return []; } };
+  // only loops this rested are started again, and only where the page's own CSS still has them running (dashfx's idle edge etc.)
+  const mine = new WeakSet();
+  const cssRuns = (a) => { try { const t = a.effect.target; return /running/.test(getComputedStyle(t, a.effect.pseudoElement || null).animationPlayState); } catch (_) { return true; } };
+  const rest = (el) => { for (const a of loops(el)) if (a.playState === 'running') { a.pause(); mine.add(a); } };
+  const wake = (el) => { for (const a of loops(el)) if (mine.has(a)) { mine.delete(a); if (a.playState === 'paused' && cssRuns(a)) a.play(); } };
+  const io = new IntersectionObserver((es) => {
+    for (const e of es) { if (e.isIntersecting) { off.delete(e.target); wake(e.target); } else { off.add(e.target); rest(e.target); } }
+  }, { rootMargin: '300px 0px' });
+  const seen = new WeakSet();
+  const scan = () => {
+    const blocks = [...inner.children].filter((el) => !el.classList.contains('hbody'));
+    for (const b of inner.querySelectorAll(':scope > .hbody')) blocks.push(...b.children);
+    for (const el of blocks) if (!seen.has(el)) { seen.add(el); io.observe(el); }
+  };
+  scan();
+  try { new MutationObserver(scan).observe(inner, { childList: true }); for (const b of inner.querySelectorAll(':scope > .hbody')) new MutationObserver(scan).observe(b, { childList: true }); } catch (_) { /* the first scan stands */ }
+  setInterval(() => { if (visible() && active === 'home') for (const el of off) rest(el); }, 2000);
 })();
 setInterval(() => { if (visible() && active === 'home') hudTick(); }, 1000);
 setInterval(() => { if (visible() && active === 'home') { greet(); renderNext(); D.refresh({ maxAge: 60e3 }); } }, 30e3);

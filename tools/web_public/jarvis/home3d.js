@@ -491,14 +491,17 @@ function mountConstellation(home, ext) {
     g.globalCompositeOperation = 'source-over';
     drawn++; home.constellation = pts.length; home.constellationDraws = drawn;
   }
+  // 12-15 jvclean (VISUAL_QUALITY_GAP fix 3): the constellation rides OlyPerf's ONE shared loop (olympus/perf.js) and sleeps while
+  // its canvas is off screen (it drew 24 times a second below the fold); before perf.js has loaded, a plain frame
+  const nextF = (f) => { const P = window.OlyPerf; return P && P.frame ? P.frame(f, cv) : requestAnimationFrame(f); };
   function frame(now) {
     raf = 0;
     if (!live() || !animated()) { draw(now); return; }
-    raf = requestAnimationFrame(frame);
+    raf = nextF(frame);
     if (now - last < 1000 / 24) return;
     last = now; draw(now);
   }
-  const kick = () => { if (raf) return; raf = requestAnimationFrame(frame); };
+  const kick = () => { if (raf) return; raf = nextF(frame); };
   // the orbs' badges: a check, a dot or an !, from the System view (data.js systemStatus rows); redrawn with the orbs
   function badges() {
     const f = (() => { try { return window.__jarvis.facts(); } catch (_) { return null; } })(), rows = f && f.system && Array.isArray(f.system.rows) ? f.system.rows : [];
