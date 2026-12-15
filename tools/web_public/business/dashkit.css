@@ -4,7 +4,7 @@
 .dk-card { position: relative; opacity: 0; transform: translateY(6px); transition: opacity var(--ag-d3, 340ms) var(--ag-ease), transform var(--ag-d3, 340ms) var(--ag-ease); }
 .dk-card.dk-in { opacity: 1; transform: none; }
 .dk-head { display: flex; align-items: center; gap: 8px; justify-content: space-between; margin: 0 0 4px; }
-.dk-head h3 { margin: 0; font: 600 var(--ag-fs-h3, 1.125rem)/1.25 var(--ag-serif, Georgia, serif); color: var(--ag-text, #f3ece0); }
+.dk-head h3 { margin: 0; font: 600 var(--ag-fs-h3, 1.125rem)/1.25 var(--ag-serif, system-ui, sans-serif); color: var(--ag-text, #f3ece0); }
 .dk-sub { margin: 2px 0 8px; font-size: 13px; color: var(--ag-muted, #a89c88); overflow-wrap: anywhere; }
 .dk-foot { margin: 8px 0 0; font-size: 13px; color: var(--ag-soft, #cfc4b2); overflow-wrap: anywhere; }
 .dk-empty { margin: 6px 0; font-size: 14px; color: var(--ag-muted, #a89c88); }

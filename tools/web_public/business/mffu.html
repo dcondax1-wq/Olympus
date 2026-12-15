@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My MFFU Accounts</title>
 <meta name="description" content="Your MFFU account center, live from your PC: each account the way MFFU shows it (status, balance, today's P&amp;L, the trailing max-loss floor and the $ left, the daily loss limit, the profit target, trading days, consistency, payout eligibility and the next date, contract limits, the 4:10 PM flat rule, holiday hours, news, the 7-day inactivity rule), the open trade, today's trades with $, and a rules checklist.">
-<meta name="theme-color" content="#090812">
+<meta name="theme-color" content="#0f1012">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -94,13 +94,13 @@
   html:not(.framed) main#app { padding-bottom: calc(40px + var(--sb, env(safe-area-inset-bottom, 0px))); }
   /* MONEY VIEW (day-site5): the gauge to pass / to payout, the next payout request, the risk distance (red under $300) */
   .mv { display: grid; gap: 8px; margin: 0 0 10px; }
-  .mv-g, .mv-f { border-radius: 12px; padding: 9px 11px; background: linear-gradient(160deg, rgba(157,89,238,.10), rgba(255,255,255,.03)); border: 1px solid rgba(157,89,238,.35); }
+  .mv-g, .mv-f { border-radius: 12px; padding: 9px 11px; background: linear-gradient(160deg, rgba(122,125,128,.10), rgba(255,255,255,.03)); border: 1px solid rgba(122,125,128,.35); }
   .mv-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
   .mv-l { font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; opacity: .75; }
   .mv-t { font-size: 1.02rem; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
   .mv-bar { height: 10px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; margin: 6px 0 3px; }
-  .mv-bar > i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #9d59ee, #f1c14b); box-shadow: 0 0 10px rgba(241,193,75,.45); }
-  .mv-g.payout .mv-bar > i { background: linear-gradient(90deg, #9d59ee, #77db89); box-shadow: 0 0 10px rgba(119,219,137,.45); }
+  .mv-bar > i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #7a7d80, #f1c14b); box-shadow: 0 0 10px rgba(241,193,75,.45); }
+  .mv-g.payout .mv-bar > i { background: linear-gradient(90deg, #7a7d80, #77db89); box-shadow: 0 0 10px rgba(119,219,137,.45); }
   .mv-s { display: block; font-size: .74rem; opacity: .7; overflow-wrap: anywhere; }
   .mv-next { margin: 6px 0 0; font-size: .86rem; font-weight: 600; color: #e0c46a; } .mv-next.pos { color: #77db89; }
   .mv-fc { margin: 6px 0 0; font-size: .84rem; } .mv-fc b { display: block; font-weight: 600; } .mv-fc small { display: block; font-size: .72rem; opacity: .6; }

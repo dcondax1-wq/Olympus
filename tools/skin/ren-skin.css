@@ -2,8 +2,8 @@
    removed ... the planner should have a planner theme, what we currently have. NQ should have an NQ theme ... I don't want the old stuff").
    THE SOURCE: python tools/build_skin.py writes tools/web_public/renaissance/skin/<area>.css (this file's shared rules + that area's only, minified);
    a page links its area file LAST in <head>, with <html data-rs="<area>">; it repaints the AGORA kit in the current Renaissance look of that area:
-     money   = renaissance/money.html (obsidian.css + ob2.css): black, #16131e cards, thin violet lines, gold accents, mint gains
-     galaxy  = renaissance/mffu.html (galaxy.css + hq.css): midnight violet, white text, violet accent (MFFU accounts)
+     money   = renaissance/money.html (obsidian.css + ob2.css graphite): black, #121518 cards, grey lines, gold accents, mint gains
+     galaxy  = renaissance/mffu.html (galaxy.css + hq.css, the NQ Summit palette): #0f1012 page, #1a1b1e cards, gold accent (MFFU accounts)
      neutral = renaissance/more.html (obsidian.css): matte black, charcoal, silver (Settings, the 3D HQ, AETHER)
      wc      = renaissance/planner.html (wc.css, Weekly Command "Executive Monochrome"): light grey page, white panels, black ink
      modern  = renaissance/agency.html (modern.css, Mercury): grey-blue page, white cards, indigo accent (the website business)
@@ -21,35 +21,35 @@
   --oly-th-a8-rgb: 241, 195, 80 !important; --oly-th-a9: #f3cb66 !important; --oly-th-g10: #9be5a8 !important; --oly-th-g3: #1b4025 !important;
   --oly-th-g6: #51b065 !important; --oly-th-g6-rgb: 81, 176, 101 !important; --oly-th-g8: #76da88 !important; --oly-th-g9: #88e098 !important;
   --oly-th-info: #4b7a99 !important; --oly-th-info-rgb: 75, 122, 153 !important; --oly-th-infot: #7fa7c2 !important; --oly-th-n1-rgb: 0, 0, 0 !important;
-  --oly-th-n10: #453660 !important; --oly-th-n12: #53456d !important; --oly-th-n12-rgb: 83, 69, 109 !important; --oly-th-n16-rgb: 111, 99, 133 !important;
-  --oly-th-n19: #837998 !important; --oly-th-n2-rgb: 0, 0, 0 !important; --oly-th-n22: #988fab !important; --oly-th-n22-rgb: 152, 143, 171 !important;
-  --oly-th-n24: #a69eb7 !important; --oly-th-n25: #ada5bd !important; --oly-th-n3: #060508 !important; --oly-th-n3-rgb: 6, 5, 8 !important;
-  --oly-th-n30: #cec9da !important; --oly-th-n33: #dfdce8 !important; --oly-th-n34: #e5e2ec !important; --oly-th-n35: #ebe9f1 !important;
-  --oly-th-n36: #f0eff5 !important; --oly-th-n37: #f5f4f9 !important; --oly-th-n37-rgb: 245, 244, 249 !important; --oly-th-n39-rgb: 252, 251, 253 !important;
-  --oly-th-n4: #17141f !important; --oly-th-n4-rgb: 23, 20, 31 !important; --oly-th-n5: #1c1827 !important; --oly-th-n5-rgb: 28, 24, 39 !important;
-  --oly-th-n6: #251d37 !important; --oly-th-n6-rgb: 37, 29, 55 !important; --oly-th-n7: #2f2247 !important; --oly-th-n7-rgb: 47, 34, 71 !important;
-  --oly-th-n8: #372754 !important; --oly-th-n8-rgb: 55, 39, 84 !important; --oly-th-n9: #3e2f5a !important; --oly-th-r10: #e0918b !important;
+  --oly-th-n10: #454b51 !important; --oly-th-n12: #525960 !important; --oly-th-n12-rgb: 82, 89, 96 !important; --oly-th-n16-rgb: 107, 116, 125 !important;
+  --oly-th-n19: #7f8892 !important; --oly-th-n2-rgb: 0, 0, 0 !important; --oly-th-n22: #959da5 !important; --oly-th-n22-rgb: 149, 157, 165 !important;
+  --oly-th-n24: #a4abb1 !important; --oly-th-n25: #abb1b7 !important; --oly-th-n3: #060607 !important; --oly-th-n3-rgb: 6, 6, 7 !important;
+  --oly-th-n30: #ced2d5 !important; --oly-th-n33: #e0e2e4 !important; --oly-th-n34: #e5e7e9 !important; --oly-th-n35: #ecedee !important;
+  --oly-th-n36: #f0eff5 !important; --oly-th-n37: #f6f6f7 !important; --oly-th-n37-rgb: 246, 246, 247 !important; --oly-th-n39-rgb: 252, 252, 252 !important;
+  --oly-th-n4: #171a1c !important; --oly-th-n4-rgb: 23, 26, 28 !important; --oly-th-n5: #1d1f22 !important; --oly-th-n5-rgb: 29, 31, 34 !important;
+  --oly-th-n6: #272a2d !important; --oly-th-n6-rgb: 39, 42, 45 !important; --oly-th-n7: #303439 !important; --oly-th-n7-rgb: 48, 52, 57 !important;
+  --oly-th-n8: #393d42 !important; --oly-th-n8-rgb: 57, 61, 66 !important; --oly-th-n9: #3f454a !important; --oly-th-r10: #e0918b !important;
   --oly-th-r11: #e6a49f !important; --oly-th-r3: #542724 !important; --oly-th-r4: #803d39 !important; --oly-th-r7-rgb: 179, 89, 83 !important;
   --oly-th-r8: #d4928d !important; --oly-th-r8-rgb: 212, 146, 141 !important; --oly-th-r9: #d88d88 !important; --oly-th-ring: #f1c350 !important;
   --oly-th-shadow: 0 6px 18px rgba(0, 0, 0, .35) !important; --oly-th-warn: #e8b04b !important; --oly-th-warn-rgb: 232, 176, 75 !important;
 }
 /* galaxy */ html:root[data-rs="galaxy"] {
-  --oly-th-a1: #2c2345 !important; --oly-th-a10: #baa7f5 !important; --oly-th-a11: #c3b3f6 !important; --oly-th-a12: #cdc0f8 !important;
-  --oly-th-a13-rgb: 215, 204, 249 !important; --oly-th-a15: #e4dcfb !important; --oly-th-a15-rgb: 228, 220, 251 !important; --oly-th-a2: #3a2e5f !important;
-  --oly-th-a3: #392e5f !important; --oly-th-a4: #392c5e !important; --oly-th-a5: #6751ac !important; --oly-th-a8: #b39cf0 !important;
-  --oly-th-a8-rgb: 179, 156, 240 !important; --oly-th-a9: #b39cf2 !important; --oly-th-g10: #9be5a8 !important; --oly-th-g3: #173929 !important;
-  --oly-th-g6: #55c78a !important; --oly-th-g6-rgb: 85, 199, 138 !important; --oly-th-g8: #76da89 !important; --oly-th-g9: #88e098 !important;
-  --oly-th-info: #4b7a99 !important; --oly-th-info-rgb: 75, 122, 153 !important; --oly-th-infot: #7fa7c2 !important; --oly-th-n1-rgb: 3, 3, 7 !important;
-  --oly-th-n10: #41395a !important; --oly-th-n12: #4f4767 !important; --oly-th-n12-rgb: 79, 71, 103 !important; --oly-th-n16-rgb: 108, 100, 130 !important;
-  --oly-th-n19: #817a95 !important; --oly-th-n2-rgb: 7, 6, 14 !important; --oly-th-n22: #9790a9 !important; --oly-th-n22-rgb: 151, 144, 169 !important;
-  --oly-th-n24: #a59eb6 !important; --oly-th-n25: #aca5bd !important; --oly-th-n3: #0c0a16 !important; --oly-th-n3-rgb: 12, 10, 22 !important;
-  --oly-th-n30: #cec8df !important; --oly-th-n33: #dfdbeb !important; --oly-th-n34: #e5e1ef !important; --oly-th-n35: #ebe8f3 !important;
-  --oly-th-n36: #f0eef7 !important; --oly-th-n37: #f5f3fb !important; --oly-th-n37-rgb: 245, 243, 251 !important; --oly-th-n39-rgb: 252, 251, 254 !important;
-  --oly-th-n4: #151121 !important; --oly-th-n4-rgb: 21, 17, 33 !important; --oly-th-n5: #1b162b !important; --oly-th-n5-rgb: 27, 22, 43 !important;
-  --oly-th-n6: #231d37 !important; --oly-th-n6-rgb: 35, 29, 55 !important; --oly-th-n7: #2b2343 !important; --oly-th-n7-rgb: 43, 35, 67 !important;
-  --oly-th-n8: #322a4d !important; --oly-th-n8-rgb: 50, 42, 77 !important; --oly-th-n9: #393254 !important; --oly-th-r10: #f0968f !important;
-  --oly-th-r11: #f2a7a2 !important; --oly-th-r3: #562523 !important; --oly-th-r4: #90403b !important; --oly-th-r7-rgb: 211, 95, 88 !important;
-  --oly-th-r8: #eb8b85 !important; --oly-th-r8-rgb: 235, 139, 133 !important; --oly-th-r9: #ed8b85 !important; --oly-th-ring: #b39cf0 !important;
+  --oly-th-a1: #372a11 !important; --oly-th-a10: #f5d27b !important; --oly-th-a11: #f6d88e !important; --oly-th-a12: #f8dea0 !important;
+  --oly-th-a13-rgb: 249, 228, 179 !important; --oly-th-a15: #fbeccb !important; --oly-th-a15-rgb: 251, 236, 203 !important; --oly-th-a2: #463511 !important;
+  --oly-th-a3: #3f300e !important; --oly-th-a4: #42320d !important; --oly-th-a5: #9b741c !important; --oly-th-a8: #f1c350 !important;
+  --oly-th-a8-rgb: 241, 195, 80 !important; --oly-th-a9: #f3cb66 !important; --oly-th-g10: #9be5a8 !important; --oly-th-g3: #1b4025 !important;
+  --oly-th-g6: #51b065 !important; --oly-th-g6-rgb: 81, 176, 101 !important; --oly-th-g8: #76da88 !important; --oly-th-g9: #88e098 !important;
+  --oly-th-info: #4b7a99 !important; --oly-th-info-rgb: 75, 122, 153 !important; --oly-th-infot: #7fa7c2 !important; --oly-th-n1-rgb: 0, 0, 0 !important;
+  --oly-th-n10: #454b51 !important; --oly-th-n12: #525960 !important; --oly-th-n12-rgb: 82, 89, 96 !important; --oly-th-n16-rgb: 107, 116, 125 !important;
+  --oly-th-n19: #7f8892 !important; --oly-th-n2-rgb: 0, 0, 0 !important; --oly-th-n22: #959da5 !important; --oly-th-n22-rgb: 149, 157, 165 !important;
+  --oly-th-n24: #a4abb1 !important; --oly-th-n25: #abb1b7 !important; --oly-th-n3: #060607 !important; --oly-th-n3-rgb: 6, 6, 7 !important;
+  --oly-th-n30: #ced2d5 !important; --oly-th-n33: #e0e2e4 !important; --oly-th-n34: #e5e7e9 !important; --oly-th-n35: #ecedee !important;
+  --oly-th-n36: #f0eff5 !important; --oly-th-n37: #f6f6f7 !important; --oly-th-n37-rgb: 246, 246, 247 !important; --oly-th-n39-rgb: 252, 252, 252 !important;
+  --oly-th-n4: #171a1c !important; --oly-th-n4-rgb: 23, 26, 28 !important; --oly-th-n5: #1d1f22 !important; --oly-th-n5-rgb: 29, 31, 34 !important;
+  --oly-th-n6: #272a2d !important; --oly-th-n6-rgb: 39, 42, 45 !important; --oly-th-n7: #303439 !important; --oly-th-n7-rgb: 48, 52, 57 !important;
+  --oly-th-n8: #393d42 !important; --oly-th-n8-rgb: 57, 61, 66 !important; --oly-th-n9: #3f454a !important; --oly-th-r10: #e0918b !important;
+  --oly-th-r11: #e6a49f !important; --oly-th-r3: #542724 !important; --oly-th-r4: #803d39 !important; --oly-th-r7-rgb: 179, 89, 83 !important;
+  --oly-th-r8: #d4928d !important; --oly-th-r8-rgb: 212, 146, 141 !important; --oly-th-r9: #d88d88 !important; --oly-th-ring: #f1c350 !important;
   --oly-th-shadow: 0 6px 18px rgba(0, 0, 0, .35) !important; --oly-th-warn: #e8b04b !important; --oly-th-warn-rgb: 232, 176, 75 !important;
 }
 /* neutral */ html:root[data-rs="neutral"] {
@@ -121,29 +121,29 @@
 /* ------------------------------------------------------------------ 2. each area's own values (copied from its Renaissance theme file) */
 html:root[data-rs] { --rs-font: "Inter", system-ui, -apple-system, "SF Pro Text", "Segoe UI", sans-serif; --rs-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 html:root[data-rs="money"] {
-  --rs-bg: #000000; --rs-s1: #16131e; --rs-s2: #1d1828; --rs-s3: #251f33; --rs-s4: #2c2540;
-  --rs-text: #f4f3f8; --rs-text-rgb: 244, 243, 248; --rs-soft: #cfcadb; --rs-muted: #a59db6; --rs-faint: #706884;
-  --rs-line: rgba(77, 46, 118, .55); --rs-line-solid: #352552; --rs-line2: #4d2e76;
+  --rs-bg: #000000; --rs-s1: #121518; --rs-s2: #181b1e; --rs-s3: #1f2225; --rs-s4: #26292c;
+  --rs-text: #f1f4f7; --rs-text-rgb: 241, 244, 247; --rs-soft: #c9ccd0; --rs-muted: #9ea1a4; --rs-faint: #696c6f;
+  --rs-line: rgba(59, 62, 65, .55); --rs-line-solid: #2f3235; --rs-line2: #3b3e41;
   --rs-accent: #f1c14b; --rs-accent-rgb: 241, 193, 75; --rs-accent-hi: #f5d27a; --rs-on-accent: #140f04; --rs-btn: linear-gradient(180deg, #f6d27a, #f1c14b);
-  --rs-pos: #77db89; --rs-pos-fill: #4aa85f; --rs-pos-rgb: 119, 219, 137; --rs-neg: #e0918b; --rs-neg-fill: #c0605a; --rs-neg-rgb: 215, 154, 149;
+  --rs-pos: #77db89; --rs-pos-fill: #4aa85f; --rs-pos-rgb: 119, 219, 137; --rs-neg: #d79a95; --rs-neg-fill: #c0605a; --rs-neg-rgb: 215, 154, 149;
   --rs-warn: #e8b04b; --rs-warn-rgb: 232, 176, 75; --rs-info: #a9c4ff; --rs-info-fill: #7aa7ff; --rs-info-rgb: 122, 167, 255;
-  --rs-page: radial-gradient(120% 60% at 50% -10%, rgba(157, 89, 238, .13), transparent 60%) fixed, #000000;
-  --rs-card: linear-gradient(180deg, #1a1624 0%, #16131e 60%, #14111b 100%); --rs-card-line: rgba(77, 46, 118, .55);
-  --rs-card-shadow: inset 0 1px 0 rgba(255, 255, 255, .045), 0 0 0 1px rgba(157, 89, 238, .04), 0 14px 34px -18px rgba(157, 89, 238, .35);
-  --rs-chip: rgba(22, 19, 30, .8); --rs-bar: rgba(6, 4, 10, .9); --rs-radius: 18px; --rs-shadow: 0 6px 18px rgba(0, 0, 0, .45);
+  --rs-page: radial-gradient(120% 60% at 50% -10%, rgba(122, 125, 128, .13), transparent 60%) fixed, #000000;
+  --rs-card: linear-gradient(180deg, #15181b 0%, #121518 60%, #101316 100%); --rs-card-line: rgba(59, 62, 65, .55);
+  --rs-card-shadow: inset 0 1px 0 rgba(255, 255, 255, .045), 0 0 0 1px rgba(122, 125, 128, .04), 0 14px 34px -18px rgba(0, 0, 0, .6);
+  --rs-chip: rgba(18, 21, 24, .8); --rs-bar: rgba(2, 5, 8, .9); --rs-radius: 18px; --rs-shadow: 0 6px 18px rgba(0, 0, 0, .45);
   color-scheme: dark;
 }
 html:root[data-rs="galaxy"] {
-  --rs-bg: #090812; --rs-s1: #141020; --rs-s2: #1c172c; --rs-s3: #241d38; --rs-s4: #2b2342;
-  --rs-text: #f4f2fa; --rs-text-rgb: 244, 242, 250; --rs-soft: #cfc7e6; --rs-muted: #a49db5; --rs-faint: #7c7594;
-  --rs-line: rgba(149, 117, 234, .14); --rs-line-solid: #2c2546; --rs-line2: rgba(149, 117, 234, .24);
-  --rs-accent: #b9a6f5; --rs-accent-rgb: 149, 117, 234; --rs-accent-hi: #cdbdfb; --rs-on-accent: #0b0916; --rs-btn: linear-gradient(180deg, #a88cf0, #9575ea);
+  --rs-bg: #0f1012; --rs-s1: #16171a; --rs-s2: #1a1b1e; --rs-s3: #222428; --rs-s4: #2a2d31;
+  --rs-text: #eef0f3; --rs-text-rgb: 238, 240, 243; --rs-soft: #c9cdd2; --rs-muted: #a7acb3; --rs-faint: #80858d;
+  --rs-line: rgba(238, 240, 243, .09); --rs-line-solid: #2a2d31; --rs-line2: rgba(238, 240, 243, .16);
+  --rs-accent: #f1c14b; --rs-accent-rgb: 241, 193, 75; --rs-accent-hi: #f6d47e; --rs-on-accent: #17110a; --rs-btn: linear-gradient(180deg, #f6d47e, #f1c14b);
   --rs-pos: #77db89; --rs-pos-fill: #4fc38a; --rs-pos-rgb: 79, 195, 138; --rs-neg: #f0968f; --rs-neg-fill: #e5675f; --rs-neg-rgb: 229, 103, 95;
-  --rs-warn: #e8b04b; --rs-warn-rgb: 232, 176, 75; --rs-info: #b9a6f5; --rs-info-fill: #9575ea; --rs-info-rgb: 149, 117, 234;
-  --rs-page: radial-gradient(130% 50% at 30% -8%, rgba(149, 117, 234, .2), transparent 62%) fixed, #090812;
-  --rs-card: linear-gradient(180deg, rgba(28, 23, 44, .92) 0%, rgba(20, 16, 32, .92) 100%); --rs-card-line: rgba(149, 117, 234, .14);
-  --rs-card-shadow: inset 0 1px 0 rgba(185, 166, 245, .06);
-  --rs-chip: rgba(20, 16, 32, .8); --rs-bar: rgba(12, 10, 22, .9); --rs-radius: 20px; --rs-shadow: 0 6px 18px rgba(0, 0, 0, .45);
+  --rs-warn: #e8b04b; --rs-warn-rgb: 232, 176, 75; --rs-info: #a9c4ff; --rs-info-fill: #7aa7ff; --rs-info-rgb: 122, 167, 255;
+  --rs-page: #0f1012;
+  --rs-card: linear-gradient(180deg, rgba(23, 26, 29, .92) 0%, rgba(15, 18, 21, .92) 100%); --rs-card-line: rgba(238, 240, 243, .09);
+  --rs-card-shadow: inset 0 1px 0 rgba(174, 177, 180, .06);
+  --rs-chip: rgba(15, 18, 21, .8); --rs-bar: rgba(15, 16, 18, .9); --rs-radius: 20px; --rs-shadow: 0 6px 18px rgba(0, 0, 0, .45);
   color-scheme: dark;
 }
 html:root[data-rs="neutral"] {
@@ -221,7 +221,7 @@ html:root[data-rs] {
 }
 /* the 3D button layer (olympus/btn3d.css) in the area's colours; the light areas turn it off (<html data-btn3d="off">) */
 html:root[data-rs="neutral"] { --b3d-violet: #c7cdd6; --b3d-gold: #ffffff; --b3d-lav: #e6e9ee; --b3d-mint: #8cd9ae; }
-html:root[data-rs="galaxy"] { --b3d-violet: #9575ea; --b3d-lav: #b9a6f5; }
+html:root[data-rs="galaxy"] { --b3d-violet: #7a7d80; --b3d-lav: #c9cdd2; }
 html:root[data-rs="wc"], html:root[data-rs="modern"] {
   --ag-e1: 0 1px 2px rgba(var(--rs-text-rgb), .05) !important; --ag-e2: 0 1px 2px rgba(var(--rs-text-rgb), .05), 0 6px 16px rgba(var(--rs-text-rgb), .06) !important;
   --ag-e3: 0 1px 2px rgba(var(--rs-text-rgb), .06), 0 12px 28px rgba(var(--rs-text-rgb), .08) !important;

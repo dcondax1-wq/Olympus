@@ -244,7 +244,7 @@ def part_c():
             check("c. themes: every OLYMPUS theme as a swatch card; tapping one saves olympus.theme and repaints the page now",
                   n >= 6 and p.evaluate("localStorage.getItem('olympus.theme')") == "zeus" and p.get_attribute("#themes [data-id=zeus]", "aria-checked") == "true"
                   and p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--oly-accent').trim()") != "")
-            p.click("#themes .theme[data-id=olympus]")
+            p.click("#themes .theme[data-id=agora]")   # the default (the retired violet 'olympus' look is no longer offered, 2026-12-15)
             p.check("#saver")
             check("c. battery saver: jfx low, intros off, sounds muted (and the switches show it)", p.evaluate("[localStorage.getItem('jfx'), localStorage.getItem('oly.intro'), JSON.parse(localStorage.getItem('olympus.sfx')).m]") == ["low", "off", True]
                   and not p.is_checked("#intro") and not p.is_checked("#sfxOn"))
