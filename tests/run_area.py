@@ -119,6 +119,7 @@ AREAS["trading"].append("panelfx")      # day-a11y 2026-11-20: the effects layer
 AREAS["pc"].append("obsidian_brain")    # night-obsidian 2026-11-20: ZEUS Brain, the generated Obsidian vault (tools/obsidian_brain.py, vault/); its own line
 AREAS["pc"].append("tickrec_cs")       # day-ofprogram 2026-11-23: LE_TickRec.cs backfill (mcs + fake history server) + autopilot
 AREAS["pc"].append("pull_robust")     # h5-pullrobust 2026-12-02: data_pull --nightly / --live-only (the PC chart posts -> data/pc_live), pull_status.json
+AREAS["pc"].append("datapull_catchup")   # night-1215-datapull: --catchup (late answers, open-ask reuse), --commit-data, bars_fresh
 AREAS["nq"].append("datahealth_page")   # h5-datahealth 2026-12-02: tools/data_health.py --page + nq/datahealth.html (browser part 390 + 1440)
 AREAS["nq"].append("econ_calendar")   # h5-newscal 2026-12-02: tools/econ_calendar.py + the NQ home News today strip (browser part 390 + 1440)
 AREAS["nq"].append("motion3d")   # day-olymp3d 2026-12-07: nq/motion3d.js count-up 3D numbers, bars, activity strip, reduced motion
@@ -860,6 +861,7 @@ AREAS.setdefault("nq", []).append("import_roll")   # night-athena 2026-12-10: da
 AREAS["pc"].append("hermes_check")           # night-hermes 2026-12-10: tools/hermes_check.py, the read-only bar-feed audit (docs/HERMES.md)
 AREAS["oracle"] = ["strategy_health", "mnemosyne", "prometheus_nightly"]   # night-prometheus 2026-12-10: ORACLE health (aegis/data/health.json), MNEMOSYNE memory, PROMETHEUS nightly; its own line
 AREAS["oracle"] += ["feed_archive", "claude_watch", "cronos"]   # night-prometheus round 2: ntfy feed archive, watch's landed checks + --archive-dir, CRONOS card-less ORACLE task; its own line
+AREAS["oracle"].append("datapull_catchup")   # night-1215-datapull: the watch's data:bars alarm line (tools/bars_fresh)
 AREAS["oracle"] += ["brain_accuracy"]   # night-prometheus round 3: Market Brain accuracy (aegis/data/brainacc.json), offline ~1 s; its own line
 
 AREAS["pc"] += ["of_hc", "poseidon_eval", "of_lane_hd"]   # w1211 of-live: live HC / DF parity (~5 s), POSEIDON eval lane OFF (~5 s), HC / DF on the Sim lane (~10 min)

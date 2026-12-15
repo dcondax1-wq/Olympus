@@ -35,7 +35,10 @@ PAPER ONLY: never use a Kalshi key, never place a real order.
 Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds week total $.
 
 ## nightly-learning
-1. `python tools/data_pull.py --latest` (futures data only).
+1. `python tools/data_pull.py --latest` (futures data only). It now waits for an ask of ours the PC has not answered yet instead of
+   asking again, and asks again when the answer on the topic has expired. Then `python -X utf8 tools/data_pull.py --commit-data`:
+   commits ONLY the price / context files the pull extended (rows added at the end; never a roll rewrite: that prints
+   "NOT committed ... the lead checks it" -> say it in the reply). Step 8 ships that commit with the rest.
 2. `python -X utf8 tools/livegap_daily.py` (live vs backtest twin audit; read only).
 3. `pip install -q numba` if missing, then `python -X utf8 tools/market_learn_weekly.py --nightly --ideamill 200 --forecast --health --litlearn`.
 4. `python -X utf8 tools/forward_paper.py`.
@@ -45,7 +48,7 @@ Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds w
    then `python -X utf8 tools/econ_calendar.py`, `python -X utf8 tools/data_health.py --page`, `python -X utf8 tools/premarket_brief.py`,
    `python -X utf8 tools/hubs/build_liquidity.py` (each: if it fails, note it and go on; never fake data).
 7. `python -X utf8 tools/build_brain_hub.py`, `python -X utf8 tools/build_research_hub.py`, and `python -X utf8 tools/prometheus_nightly.py` if it exists.
-8. Park data/*.csv the pull rewrote (start section), then commit only research/learn/*, research/ideamill/*, research/livegap/*,
+8. Park the data/*.csv that step 1's --commit-data did NOT commit (start section), then commit only research/learn/*, research/ideamill/*, research/livegap/*,
    research/forecast/*, research/health/*, research/forward/*, tools/web_public/brain/learn.json, tools/web_public/trading/bands.json,
    tools/web_public/business/forecast.json, tools/web_public/aegis/data/*.json (not *.fixture.json), the hub files step 7 rebuilt, and
    the files step 6 changed under tools/web_public/ (nq/*.json, nq/hubs/liquidity.json, trading/*.json; never a bot file, never
@@ -60,6 +63,8 @@ Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds w
 Never push to pc: work on a NEW branch `hubs-nightly-<YYYYMMDD>` (ET trading date): after the start section,
 `git switch -q -c hubs-nightly-<YYYYMMDD>`. Hubs: tools/hubs/ (build_<id>.py, grade_<id>.py) -> tools/web_public/nq/hubs/<id>.json;
 ids dayplan, news, liquidity, twins, intermarket, orderflow, edge.
+0. `python -X utf8 tools/data_pull.py --catchup` (night-1215-datapull: picks up the PC's answer if it came after the 20:47 run;
+   asks nothing when the bars are current). Do not commit data/*.csv on this branch (park them before committing).
 1. Build every hub with the latest data; fix a small cause of a failure or stale input.
 2. Grade the previous trading day with each grade_<id>; append to tools/web_public/nq/hubs/scores.json (date, hits, tries, Brier or
    error, baseline). Never rewrite past entries.
@@ -68,6 +73,16 @@ ids dayplan, news, liquidity, twins, intermarket, orderflow, edge.
 4. Gates: `python tests/smoke.py` and `python tests/run_area.py nq --only <the hub tests>`.
 5. Commit, `git push -u origin hubs-nightly-<YYYYMMDD>`. Reply starts with `SHIPPED <branch> <commit>` or `NOT SHIPPED: <why>`, then
    under 150 words: each hub's last-day grade, 20-day hit rate vs baseline, the improvement with OOS numbers (the lead lands it).
+
+## data-catchup (night-1215-datapull; triggers: weekdays 23:23 ET and 01:23 ET Tue-Sat, Sat 12:23 ET)
+The PC answers the nightly ask only while it is awake (it slept 20:36-22:03 ET on 12-14), and its answer file lives 3 h, so
+this collects late answers and re-asks for every missed night (the ask always starts at the newest day in data/).
+1. `python -X utf8 tools/data_pull.py --catchup --wait 10`. Bars current = it asks nothing and prints "nothing to ask": reply
+   `OK current <day>` and stop.
+2. `python -X utf8 tools/data_pull.py --commit-data`. If it committed: `python tools/ship.py` (if smoke is red, do not fix code:
+   reply NOT SHIPPED with the red line). If it refused (a roll): reply the line, commit nothing.
+3. Park any other data/*.csv change (start section). Reply one line: `SHIPPED <commit> bars to <day>` / `WAITING (asked <id>)` /
+   `NOT SHIPPED: <why>`.
 
 ## weekly-learning
 1. `pip install -q numba` if missing, then `python -X utf8 tools/market_learn_weekly.py`.
