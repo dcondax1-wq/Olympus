@@ -1,0 +1,222 @@
+{
+ "HPX_scaleout": {
+  "2021-25": {
+   "n": 975,
+   "tpw": 4.5,
+   "pf": 1.31,
+   "net": 19846,
+   "per_month": 397,
+   "max_dd": -2643,
+   "mean_R": 0.118,
+   "win": 0.569,
+   "net_stress": 17457,
+   "stress_pf": 1.27,
+   "risk_pts_median": 93.5,
+   "b25": {
+    "starts": 1084,
+    "pass_pct": 50.3,
+    "fail_pct": 48.7,
+    "open_pct": 1.0,
+    "median_sessions_to_pass": 24
+   },
+   "b50": {
+    "starts": 1084,
+    "pass_pct": 42.3,
+    "fail_pct": 54.5,
+    "open_pct": 3.2,
+    "median_sessions_to_pass": 22.0
+   }
+  },
+  "2026H1": {
+   "n": 77,
+   "tpw": 3.03,
+   "pf": 1.03,
+   "net": 253,
+   "per_month": 43,
+   "max_dd": -2355,
+   "mean_R": -0.046,
+   "win": 0.519,
+   "net_stress": 64,
+   "stress_pf": 1.01,
+   "risk_pts_median": 128.2,
+   "b25": {
+    "starts": 127,
+    "pass_pct": 13.4,
+    "fail_pct": 58.3,
+    "open_pct": 28.3,
+    "median_sessions_to_pass": 22
+   },
+   "b50": {
+    "starts": 127,
+    "pass_pct": 6.3,
+    "fail_pct": 59.1,
+    "open_pct": 34.6,
+    "median_sessions_to_pass": 27.5
+   }
+  },
+  "2026H2": {
+   "n": 69,
+   "tpw": 2.9,
+   "pf": 1.25,
+   "net": 1505,
+   "per_month": 274,
+   "max_dd": -824,
+   "mean_R": 0.052,
+   "win": 0.565,
+   "net_stress": 1336,
+   "stress_pf": 1.22,
+   "risk_pts_median": 126.8,
+   "b25": {
+    "starts": 119,
+    "pass_pct": 16.0,
+    "fail_pct": 70.6,
+    "open_pct": 13.4,
+    "median_sessions_to_pass": 31
+   },
+   "b50": {
+    "starts": 119,
+    "pass_pct": 0.0,
+    "fail_pct": 42.9,
+    "open_pct": 57.1,
+    "median_sessions_to_pass": null
+   }
+  },
+  "all": {
+   "n": 1121,
+   "tpw": 4.21,
+   "pf": 1.28,
+   "net": 21604,
+   "per_month": 352,
+   "max_dd": -2643,
+   "mean_R": 0.103,
+   "win": 0.566,
+   "net_stress": 18858,
+   "stress_pf": 1.24,
+   "risk_pts_median": 98.0,
+   "b25": {
+    "starts": 1330,
+    "pass_pct": 44.5,
+    "fail_pct": 54.3,
+    "open_pct": 1.2,
+    "median_sessions_to_pass": 24.0
+   },
+   "b50": {
+    "starts": 1330,
+    "pass_pct": 37.3,
+    "fail_pct": 57.6,
+    "open_pct": 5.1,
+    "median_sessions_to_pass": 24.0
+   }
+  }
+ },
+ "HP_fixed2R": {
+  "2021-25": {
+   "n": 975,
+   "tpw": 4.5,
+   "pf": 1.31,
+   "net": 22345,
+   "per_month": 447,
+   "max_dd": -3042,
+   "mean_R": 0.115,
+   "win": 0.492,
+   "net_stress": 19957,
+   "stress_pf": 1.27,
+   "risk_pts_median": 93.5,
+   "b25": {
+    "starts": 1084,
+    "pass_pct": 35.7,
+    "fail_pct": 63.8,
+    "open_pct": 0.5,
+    "median_sessions_to_pass": 17
+   },
+   "b50": {
+    "starts": 1084,
+    "pass_pct": 38.4,
+    "fail_pct": 60.8,
+    "open_pct": 0.8,
+    "median_sessions_to_pass": 21.0
+   }
+  },
+  "2026H1": {
+   "n": 77,
+   "tpw": 3.03,
+   "pf": 0.96,
+   "net": -344,
+   "per_month": -59,
+   "max_dd": -2651,
+   "mean_R": -0.069,
+   "win": 0.429,
+   "net_stress": -533,
+   "stress_pf": 0.93,
+   "risk_pts_median": 128.2,
+   "b25": {
+    "starts": 127,
+    "pass_pct": 14.2,
+    "fail_pct": 70.9,
+    "open_pct": 15.0,
+    "median_sessions_to_pass": 16.0
+   },
+   "b50": {
+    "starts": 127,
+    "pass_pct": 10.2,
+    "fail_pct": 63.8,
+    "open_pct": 26.0,
+    "median_sessions_to_pass": 22
+   }
+  },
+  "2026H2": {
+   "n": 69,
+   "tpw": 2.9,
+   "pf": 1.38,
+   "net": 2572,
+   "per_month": 468,
+   "max_dd": -1327,
+   "mean_R": 0.139,
+   "win": 0.493,
+   "net_stress": 2403,
+   "stress_pf": 1.35,
+   "risk_pts_median": 126.8,
+   "b25": {
+    "starts": 119,
+    "pass_pct": 26.9,
+    "fail_pct": 63.0,
+    "open_pct": 10.1,
+    "median_sessions_to_pass": 17.5
+   },
+   "b50": {
+    "starts": 119,
+    "pass_pct": 37.8,
+    "fail_pct": 32.8,
+    "open_pct": 29.4,
+    "median_sessions_to_pass": 22
+   }
+  },
+  "all": {
+   "n": 1121,
+   "tpw": 4.21,
+   "pf": 1.28,
+   "net": 24573,
+   "per_month": 400,
+   "max_dd": -3042,
+   "mean_R": 0.104,
+   "win": 0.488,
+   "net_stress": 21827,
+   "stress_pf": 1.25,
+   "risk_pts_median": 98.0,
+   "b25": {
+    "starts": 1330,
+    "pass_pct": 33.2,
+    "fail_pct": 65.9,
+    "open_pct": 0.9,
+    "median_sessions_to_pass": 17.0
+   },
+   "b50": {
+    "starts": 1330,
+    "pass_pct": 36.4,
+    "fail_pct": 61.0,
+    "open_pct": 2.6,
+    "median_sessions_to_pass": 21.0
+   }
+  }
+ }
+}

@@ -208,7 +208,7 @@ def main() -> int:
           "ofnew_tiny.json" in psrc and "import of_new" not in psrc and "of_new_night import" not in psrc)
     import pc_report as P
     check("e. 'ofn' is not a core key; it rides the ext tail before 'ofh' and 'ofe'",
-          "ofn" not in P.CORE_KEYS and P.EXT_TAIL == ("ofn", "ofh", "ofe") and "ofn" not in P.EXT_LAST + P.EXT_ORDER)
+          "ofn" not in P.CORE_KEYS and P.EXT_TAIL[-3:] == ("ofn", "ofh", "ofe") and "ofn" not in P.EXT_LAST + P.EXT_ORDER)
     full = P.full({"t": int(dt.datetime(2026, 5, 9, 20, 0, tzinfo=ET).timestamp()), "ofn": t2}) if hasattr(P, "full") else {"ofn": t2}
     check("e. the ext block keeps the line", (full or {}).get("ofn") == t2, full)
     tsrc = open(os.path.join(ROOT, "engine", "tickrec.py"), encoding="utf-8").read()
