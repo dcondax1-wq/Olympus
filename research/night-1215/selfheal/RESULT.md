@@ -56,7 +56,9 @@
 - Same new tests on the OLD code: 8/17 pass, the 12-14 replay FAILS (the false alarm is reproduced).
 - `tests.test_self_heal_pc`: 96/96 before, 96/96 after.
 - `tests/smoke.py`: 10/11 before and after (the one red, `test_atlas_deep` 16/17, fails the same on the untouched base: not this lane).
-- `run_area.py pc`: see the bottom line.
+- `run_area.py pc` (8,409 checks): 249/282 suites pass. All 33 red suites fail the same on the untouched base commit
+  a0e7a3bd (Windows-only / cloud-box causes: 0-check crashes, psutil, ports); none of them touches self-heal or the ladder.
+  The 3 suites of this lane (self_heal_pc 96/96, selfheal_server 24/24, recovery_ladder 34/34) are green.
 
 ## Risks
 - A server that dies in the few minutes between the report's probe and self-heal's check is vouched for by the report
