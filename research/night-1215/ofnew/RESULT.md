@@ -3,7 +3,23 @@
 Paper research only. Nothing here trades, sizes, arms, routes or touches live config. Pre-registered in `DESIGN.md` + `engine/of_new.py`
 (commit 31527b18) BEFORE any outcome; this run: `python -X utf8 research/night-1215/ofnew/run.py` -> `results.json`.
 
-## Answer in one paragraph
+## The whole night in one table (rounds 1-4; details below)
+
+| round | what (pre-registered before running) | real order flow (cloud, in-sample) | 2021-25 + 2026 bar proxy | verdict |
+|---|---|---|---|---|
+| 1 | 4 new SKIP filters (VPIN toxicity, excess tail, developing value area, opening-range imbalance) x LIT / ATLAS | 7 of 8 cost -$670..-$11,299; LIT VA +$176 | no filter adds $ in all 3 spans | **FAIL** (PC grades the real year) |
+| 2 | trade management (exit on a hard CVD flip: losing M1 / winning M2), execution (ATLAS limit only on a pullback bar, E1), day type (D1 / D2), Kyle's lambda (L1), clean re-test of ATLAS F4 / X1b / G1b | every one loses or ~0 (-$53..-$5,076); the 3 re-tests on 32 UNSEEN ATLAS trades: -$865 / -$1,053 / -$329 | 0 of 12 proxy leads | **FAIL**; re-tests are a real out-of-sample FAIL |
+| 3 | let a winner run while flow still pushes (H1), round 1's filters New-York-only (S1 / S2) | H: LIT -$1,349, ATLAS -$2,104; S2 +$738 on 4 skips | 0 of 4 leads (proxy can't judge H: its flow follows price) | **FAIL** |
+| 4 | one PC-only test from the night's single consistent pattern: LIT skips CALM flow (VPIN rank < 0.40) | - (seen already) | - (seen already) | **PENDING PC** |
+
+Why everything fails (measured, round 1 "why"): the filters DO drop small losers (without the +3R winners, the skipped trades are
+net -2 to -8R), but they also drop 1-6 of the 7-8 big winners, and those decide the money. The only pattern seen on BOTH the real
+flow and the 2021-25 proxy: **LIT earns more when the flow is toxic / one-sided** (VPIN terciles +0.29R / +0.70R / +0.98R real,
+-0.19R / +0.09R / +0.11R proxy). It is now a frozen PC-only test (C1, plus B1 / B2 size-ups), not a rule.
+Data size, said plainly: even the PC's full year (108 LIT / 156 ATLAS out-of-sample trades) can only detect a kept-vs-skipped gap
+of about 1R per trade (sd 2.4-2.6R); smaller real edges will read "fail / weak" there too.
+
+## Answer in one paragraph (round 1)
 
 **No new order-flow filter makes LIT or ATLAS more money. In-sample verdict: FAIL on 7 of 8, the 8th (LIT + value area) is
 +$176 in-sample and loses on every bar-proxy check.** Most of the brief's examples were already tested here (delta exhaustion at
@@ -117,3 +133,68 @@ P / F / W + skipped trades : $ the skip adds in $100s (LIT at $500, ATLAS at $25
 - Data note: the 12-15 cloud data pull brought order-flow days 2026-07-23..09-26 (60 days the cloud never had); `data/pc_days`
   now holds 112 day files. Every earlier pack's SAMPLE ends before them, so they are clean out-of-sample days for ofhunt / ofcont
   / of-edge if the lead wants a second look (not done here: not this lane).
+
+---
+
+# Rounds 2-4 (lead's relay of the owner 12-14 22:45 ET: "work around it and through it", all night)
+
+Pre-registered: `DESIGN2.md` (0af4ef2f), `DESIGN3.md` (d4a14f97), `DESIGN4.md` (60a549f4), each committed BEFORE its run.
+Runs: `run2.py` -> `results2.json`, `run3.py` -> `results3.json`, `dose.py` -> `dose.json`. Code: `engine/of_new2.py`, `engine/of_new3.py`.
+
+## The proxy, calibrated first
+TradingView NQ1! 5m bars with bulk volume classification vs the real 5m delta on all 25,078 matched bars of the 112 cloud days:
+correlation **0.44** per bar (0.36 for 6-bar sums, 0.31 for 12-bar), same sign 75% / 73% / 71%. A weak stand-in: proxy results
+below are marked PROXY and can only reject, not prove.
+
+## Round 2 ($ at LIT $500 / ATLAS $250 a trade; "adds $" = the change vs the bot as it is)
+
+| test | real flow in-sample: adds $ (p) | proxy 2021-25 | proxy 2025-11..2026-06 | proxy 2026-07..12 |
+|---|---|---|---|---|
+| M1 LIT exit on hard CVD flip while losing | -3,736 (0.81) | -14,659 | -4,041 | +130 |
+| M1 ATLAS | -1,557 (0.71) | -28,271 | -5,559 | -1,336 |
+| M2 LIT exit on hard CVD flip while +0.5R up | -1,880 (0.85) | -196 | +343 | -809 |
+| M2 ATLAS | -93 (0.53) | +2,599 | -1,839 | +2,373 (p 0.0005) |
+| E1 ATLAS limit only on a pullback bar | -670 (0.78) | +83 | +15 | +29 |
+| D1 ATLAS skip rotation days (after 10:30) | -90 (6 trades) | +1,460 | +1,569 | +384 |
+| D2 LIT skip trend days (after 10:30) | 0 (2 trades) | +772 | -2,135 | -570 |
+| L1 LIT skip thin market (Kyle lambda) | -5,076 (0.83) | +1,596 | -1,297 | -3,633 |
+| L1 ATLAS | -193 (0.24) | +721 | -3,271 | -114 |
+
+0 of 12 meet the proxy-lead bar (adds $ in all three spans AND 2021-25 p < 0.10). Nearest: **D1** (ATLAS skips post-10:30 entries
+on rotation days) adds $ in all three proxy spans (+$1,460 / +$1,569 / +$384) but p 0.29 in 2021-25 and only 6 real trades; ATLAS
+rarely trades after 10:30, so it is ~$30 a month at best. **M2 ATLAS** is +$2,373 with p 0.0005 in 2026 H2 but -$1,839 in H1:
+one half = noise. Exits on flow (M1) are the worst idea of the night: they cut trades that come back (-$28k ATLAS 2021-25 proxy).
+
+Execution (lead's ATLAS late-entry question, reference E0 = ALWAYS a limit at the open - min(2 pts, 0.10 x stop) for that 5-minute
+bar): fills 91% (real) / 82-91% (proxy) but **loses** -$691 real, -$3,672 / -$2,967 / -$2,187 proxy, because the 9-18% it misses
+include +3R winners (1 real, 19 in 2021-25). Order flow (E1: only use the limit when the last bar leaned against) barely changes
+anything: on the signal bar the flow is almost always WITH the trade. For the atlaslate lane: a 5-minute-only limit gives back
+more on missed runners than it saves in ticks, on 5m bars (its own 1m study on pc is the better judge).
+
+**Clean re-test (real verdict, unseen days):** the three rules earlier lanes said to "re-test on new order-flow days only", frozen,
+on the 32 ATLAS trades outside 2026-09-27..11-26 (Jul 23 - Sep 26 + Dec): F4 reversal-leg delta skip **-$865**, X1b CVD exit
+**-$1,053**, G1b 12-bar delta skip **-$329**. All three FAIL; close them (suggested TESTED_AND_REJECTED line below).
+
+## Round 3
+- H, let winners run while the flow pushes: real in-sample LIT -$1,349 (6 held), ATLAS -$2,104 (11 held). Holding EVERY +2R winner
+  on 2021-25 bars adds +$13k LIT, but on 2026 it loses (-$2,222 H2) and the flow condition adds nothing (p 1.0): no edge from flow.
+- S, round 1's filters on New York entries only: S1 ATLAS EX -$881, S2 ATLAS VA +$738 (4 skips, p 0.07) but proxy -$1,983 / -$897
+  in the 2026 halves. The London session was not the reason.
+
+## Round 4 (one PC-only test)
+Dose-response (descriptive): LIT's mean R by VPIN tercile rises on real flow (+0.29R / +0.70R / +0.98R) and on the 2021-25 proxy
+(-0.19R / +0.09R / +0.11R). The cloud data and the proxy are used up for it, so it is frozen as **C1: LIT skips calm flow (VPIN
+rank < 0.40)** and graded only on the PC's real, unseen Nov 2025 - Jul 22 2026 LIT trades. Same for B1 / B2 (LIT x1.5 on toxic
+flow / an accepted sweep extreme): in-sample B2 +$5,651 (p 0.07), B1 +$3,175 (p 0.24); proxy 2021-25 B2 -$3,375, B1 +$458.
+
+## What the PC now runs every night (one runner, three sha-frozen files)
+`engine/of_new_night.pc_nightly` -> round 1 (`of_new.py`), round 2 (`of_new2.py`: 12 tests + B1 / B2), round 4 (`of_new3.py`: C1),
+each in its own try, out of sample = entries before 2026-07-23. Status line `ofn` (<= 160 B):
+`{"n":..,"d":..,"LVP":"F31:-42",...,"q":"P0F9W3","B":"WW","C":"W12:+8"}` = round 1 cells, round 2 counts of pass / fail / weak,
+B1 / B2 letters, C1 cell (skipped n : $ the skip adds in $100s). Tests: `tests.test_of_new` 38/38, of_hunt 42/42, of_edge 35/35.
+
+## Suggested TESTED_AND_REJECTED lines (for the lead)
+- "2026-12-15 ofnew round 2-3 (research/night-1215/ofnew/, DESIGN2 0af4ef2f / DESIGN3 d4a14f97): order flow for trade management
+  (CVD-flip exits M1 / M2), execution (E1 limit on pullback bars), day type (D1 / D2), Kyle lambda (L1), let-winners-run (H1),
+  NY-only filters (S1 / S2): 0 of 16 proxy leads (BVC proxy corr 0.44 with real delta); flow exits cut trades that come back
+  (M1 ATLAS -$28k 2021-25 proxy). ATLAS F4 / X1b / G1b clean re-test on 32 unseen ATLAS trades: -$865 / -$1,053 / -$329: closed."
