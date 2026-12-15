@@ -13,7 +13,7 @@ U. roll_step / roll_repair on real NQ bars moved onto the December 2026 dates (F
 I. The PC bot itself (tests/test_roll.py's harness: LiveBot, paper adapter, its own data dir + NinjaTrader folder + archive):
    the chart file carries the step -> the merged 5m and 1m LIT window equals the truth bar for bar on two polls (the archive
    keeps the raw step, the repair runs on every read), LIT's levels, Monday rule, signals and trades equal LIT on the truth,
-   the log says what moved; chart still on 12-26 / already adjusted / a 60-pt step: nothing moved (the band is 50% of the gap since 12-15).
+   the log says what moved; chart still on 12-26 / already adjusted / a 120-pt step: nothing moved.
 """
 from __future__ import annotations
 
@@ -106,8 +106,8 @@ def unit():
           and all(pcbars.roll_repair(mixed, "NQ", c)[1] is None for c in ("MNQ 12-26", None, "")))
     check("U4. an already adjusted series (no step) changes nothing; a second pass over the repaired one changes nothing",
           pcbars.roll_repair(T5, "NQ", "MNQ 03-27")[1] is None and pcbars.roll_repair(rep, "NQ", "MNQ 03-27")[1] is None)
-    wrong = plus(T5, -60.0, before=STEP_T)
-    check("U5. a step of the wrong size (60 pts + the weekend's 46: not this roll) changes nothing (fails closed)",
+    wrong = plus(T5, -120.0, before=STEP_T)
+    check("U5. a step of the wrong size (120 pts: not this roll) changes nothing (fails closed)",
           pcbars.roll_repair(wrong, "NQ", "MNQ 03-27")[1] is None)
     t_wed = at(2026, 12, 9, 18, 0)
     wed = plus(plus(T5, -GAP, before=STEP_T), -GAP, before=t_wed)
@@ -256,8 +256,8 @@ def bot_part(tmp):
     # controls on the same bot: nothing moves
     for name, b5, b1, inst, want_off in (("chart still MNQ 12-26", mix5, mix1, "MNQ 12-26", GAP),
                                          ("already back-adjusted", T5, T1, "MNQ 03-27", 0.0),
-                                         ("a 60-pt step (not this roll)", plus(T5, -60.0, before=STEP_T),
-                                          plus(T1, -60.0, before=STEP_T), "MNQ 03-27", 60.0)):
+                                         ("a 120-pt step (not this roll)", plus(T5, -120.0, before=STEP_T),
+                                          plus(T1, -120.0, before=STEP_T), "MNQ 03-27", 120.0)):
         pc2 = _pc_dec(tmp, "I_" + name.split()[0] + name.split()[-1].strip("()"), O5[O5.time < tv_end] + 0 if want_off == GAP
                    else plus(O5[O5.time < tv_end], GAP - want_off), O1[O1.time < tv_end] if want_off == GAP
                    else plus(O1[O1.time < tv_end], GAP - want_off))

@@ -8,7 +8,7 @@ H. History: for every recorded roll whose switch is a session open (16 NQ, 4 ES)
    contract's own prices before the switch, the new one's after) normalize back to the clean back-adjusted history to the
    tick; the guard calls the raw window mixed and the clean one clean.
 G. Guard: two roll-sized steps (ambiguous) -> normalize changes nothing, the guard says mixed; one step -> clean after
-   normalize; a 60-pt step is not a roll.
+   normalize; a 120-pt step is not a roll.
 L. LIT + ATLAS on the Dec 2026 roll (real bars moved onto the December dates): a mixed history normalized = the clean one
    for EVERY LIT market value (each day's context: PDH/PDL, PWH/PWL, PMH/PML, gaps, session boxes, open18, ATR...; every
    level list; every per-bar array) and candidates, and for every ATLAS strategy's trades and state.
@@ -16,10 +16,10 @@ N. The NEXT roll, simulated end to end (Mar->Jun 2027, chart MNQ 06-27, real Jan
    clock, through DST): the PC bot's merged window = the truth bar for bar, LIT's levels / signals / trades and ATLAS's
    trades = the truth's, the guard is clean and the LIT state says basis NQM27; a window it cannot repair (two steps) with
    "contract_guard": "block" blocks NEW entries (MIXED CONTRACTS) and "warn" only logs.
-P. The REAL Dec roll (the repo's March-basis data to Mon 12-14 as the export; NinjaTrader on December before the Sun 12-13
-   open): NinjaTrader's real step was ~404 pts (+127.25 weekend move), which the 12-13 repair's 185-365 band never caught.
-   The bot's window = the March history bar for bar (day-by-day alignment against the export), the guard clean; the raw
-   mixed window is called mixed; the step rule alone (50% band) lifts it too.
+P. The REAL Dec roll as the PC will hold it after the 16:00 update: the repo's March-basis data to Mon 12-14 as the export,
+   NinjaTrader on December's own prices before the RECORDED switch (Fri 12-11 00:00 ET, mid-session, no pause), March
+   after: the bot's window and every LIT value for Tue 12-15 / Wed 12-16 = the truth (segment-by-segment alignment against
+   the export, days split at the switch); without the export the switch-moment step rule lifts it exactly.
 """
 from __future__ import annotations
 
@@ -127,9 +127,9 @@ def guard_units():
     g2 = C.guard(n2, "NQ", "MNQ 03-27")
     check("G2. two roll-sized steps (a feed hole + the roll): normalize changes nothing, the guard says mixed (2 steps)",
           info2 is None and g2["clean"] is False and len(g2["steps"]) == 2, (info2, g2))
-    check("G3. a 60-pt step is not a roll (clean); since= ignores steps before the window start; guard_mode: default "
+    check("G3. a 120-pt step is not a roll (clean); since= ignores steps before the window start; guard_mode: default "
           "warn, 'block' / true block, false off",
-          C.guard(F.plus(T5, -60.0, before=F.STEP_T), "NQ", "MNQ 03-27")["clean"] is True
+          C.guard(F.plus(T5, -120.0, before=F.STEP_T), "NQ", "MNQ 03-27")["clean"] is True
           and C.guard(mixed, "NQ", "MNQ 03-27", since=F.STEP_T + 300)["clean"] is True
           and C.guard_mode({}) == "warn" and C.guard_mode({"contract_guard": "block"}) == "block"
           and C.guard_mode({"contract_guard": True}) == "block" and C.guard_mode({}, {"contract_guard": False}) == "off")
@@ -314,42 +314,53 @@ def full_poll(pc, now):
 
 # ------------------------------------------------------------------------------------------------ P. the real Dec roll data
 def real_pc(tmp):
-    """The repo's own data (March basis, PC bars to Mon 12-14) as the TradingView export; NinjaTrader's chart + archive the
-    same bars on December's own prices before the Sun 12-13 open: the REAL step there is ~404 pts (a +127.25 weekend
-    move), outside every step-size band the 12-13 repair had (red-team 12-15: on the PC it never fired)."""
+    """The lead's case for the 16:00 update: the repo's own data (March basis, PC bars to Mon 12-14) as the TradingView
+    export; the PC's NinjaTrader chart + archive on December's own prices before the RECORDED switch (NQ_rolls.json
+    Z26->H27 switch_t = Fri 12-11 00:00 ET, mid-session, no pause: the PC's Friday RTH high 26,797 was March already),
+    March after. Tue 12-15 / Wed 12-16 (Tue, Wed = Mon's bars moved on): every bar and LIT value = the truth."""
     from engine.lit_live import window_start
-    from tests import test_roll as R
-    step = F.at(2026, 12, 13, 18)
-    gap = float(next(r["gap"] for r in C.calendar("NQ")["rolls"] if r["to"] == "NQH27"))
-    T5, T1 = real("NQ", "5m"), real("NQ", "1m")
-    T5, T1 = T5[T5.time >= F.at(2026, 9, 1)].reset_index(drop=True), T1[T1.time >= F.at(2026, 9, 1)].reset_index(drop=True)
-    if int(T5["time"].max()) < step + 3600:
-        check("P0. the repo's data reaches past the 12-13 roll (needs the PC bars to Mon 12-14)", False, int(T5["time"].max()))
+    rec = next(r for r in C.calendar("NQ")["rolls"] if r["to"] == "NQH27")
+    sw, gap = int(rec["switch_t"]), float(rec["gap"])
+    X5, X1 = real("NQ", "5m"), real("NQ", "1m")
+    X5, X1 = X5[X5.time >= F.at(2026, 9, 1)].reset_index(drop=True), X1[X1.time >= F.at(2026, 9, 1)].reset_index(drop=True)
+    if int(X5["time"].max()) < F.at(2026, 12, 14, 12):
+        check("P0. the repo's data reaches Mon 12-14 (the PC bars after the roll)", False, int(X5["time"].max()))
         return
-    M5, M1 = F.plus(T5, -gap, before=step), F.plus(T1, -gap, before=step)
-    i = int(np.searchsorted(M5["time"].to_numpy(), step))
-    raw_step = float(M5["open"].iloc[i] - M5["close"].iloc[i - 1])
-    now = int(T5["time"].max()) - 3600
-    for tag, arc_from in (("archive since 10-19", F.at(2026, 10, 19)), ("archive since 11-20", F.at(2026, 11, 20))):
-        pc = RL.pc_with(tmp, "P" + tag[-5:].replace("-", ""), T5[T5.time < now], T1[T1.time < now])
-        RL.seed_archive(pc, M5, M1, arc_from, now)
-        F.write_feed(pc.folder, M1, M5, now - now % 60, "MNQ 03-27")
-        d5, d1 = pc.poll(now)
-        ws = window_start(now)
-        e5, s5 = F.maxdiff(d5, T5, ws, now - 300)
-        days = ["2026-12-11", "2026-12-14"]
-        lv = R.lvl_diff(R.levels(d5[d5.time >= ws], days), R.levels(T5[(T5.time >= ws) & (T5.time < now)], days))
-        cg = (pc.bot.health.get("contract") or {}).get("NQ_5m") or {}
-        check(f"P1. real Dec roll data, {tag} (NinjaTrader's step {raw_step:+.2f} pts): the bot's window = the March "
-              f"history bar for bar, LIT levels = its levels, guard clean", e5 < 1e-9 and s5 and lv < 1e-9 and cg.get("clean") is True,
-              (e5, s5, lv, cg, pc.bot.health.get("roll_repair")))
-    ref = T5[T5.time < now]
-    mixed = M5[(M5.time >= F.at(2026, 11, 1)) & (M5.time < now)].reset_index(drop=True)
-    g = C.guard(mixed, "NQ", "MNQ 03-27", ref=ref)
-    n, info = C.normalize(mixed, "NQ", "MNQ 03-27")
-    check("P2. without the reference the step rule alone (50% band) still lifts the 404-pt step by the recorded gap; with the "
-          "reference the guard calls the raw mixed window mixed (old-contract days named)",
-          info is not None and info["gap"] == gap and info["t"] == step and g["clean"] is False and g.get("off_days"), (info, g.get("why")))
+
+    def more(df):
+        a, z = F.at(2026, 12, 13, 18), F.at(2026, 12, 14, 17)
+        mon = df[(df.time >= a) & (df.time < z)]
+        parts = [df] + [mon.assign(time=mon["time"] + k * 86400) for k in (1, 2)]
+        return pd.concat(parts).drop_duplicates("time").sort_values("time").reset_index(drop=True)
+
+    T5, T1 = more(X5), more(X1)
+    M5, M1 = F.plus(T5, -gap, before=sw), F.plus(T1, -gap, before=sw)
+    bad, n_ok = [], 0
+    for day, now in (("2026-12-15", F.at(2026, 12, 14, 18, 30)), ("2026-12-16", F.at(2026, 12, 15, 18, 30))):
+        for arc_from in (F.at(2026, 10, 19), F.at(2026, 11, 20)):
+            pc = RL.pc_with(tmp, f"P{day[-2:]}_{arc_from}", X5[X5.time < now], X1[X1.time < now])
+            RL.seed_archive(pc, M5, M1, arc_from, now)
+            F.write_feed(pc.folder, M1, M5, now - now % 60, "MNQ 03-27")
+            d5, _ = pc.poll(now)
+            ws = window_start(now)
+            e5, s5 = F.maxdiff(d5, T5, ws, now - 300)
+            w, nv, where = market_diff(d5[d5.time < now].reset_index(drop=True), T5[T5.time < now].reset_index(drop=True), ws)
+            cg = (pc.bot.health.get("contract") or {}).get("NQ_5m") or {}
+            if e5 < 1e-9 and s5 and w < 1e-9 and nv > 1000 and cg.get("clean") is True:
+                n_ok += 1
+            else:
+                bad.append((day, arc_from, e5, s5, w, where, cg.get("why")))
+    check(f"P1. the 16:00 update's exact input (pc data to Mon 12-14 + NinjaTrader on December before Fri 12-11 00:00 ET): "
+          f"the bot's window and EVERY LIT value for Tue 12-15 and Wed 12-16 = the truth ({n_ok}/4 runs), guard clean", not bad, bad)
+    a, z = F.at(2026, 11, 1), F.at(2026, 12, 14, 17)
+    win = M5[(M5.time >= a) & (M5.time < z)].reset_index(drop=True)
+    tw = T5[(T5.time >= a) & (T5.time < z)].reset_index(drop=True)
+    n, info = C.normalize(win, "NQ", "MNQ 03-27")
+    g = C.guard(win, "NQ", "MNQ 03-27", ref=X5)
+    check("P2. no history to compare with: the step at the RECORDED switch moment (mid-session, no pause) is found and lifted "
+          "= the truth; with the history the raw window is called mixed, its Thu 18:00 - Fri 00:00 slice included",
+          info is not None and info["t"] == sw and F.maxdiff(n, tw)[0] < 1e-9 and g["clean"] is False
+          and any(d["day"] == "2026-12-11" for d in g.get("off_days", [])), (info, g.get("off_days", [])[-3:]))
 
 
 def main():

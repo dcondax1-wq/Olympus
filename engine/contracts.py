@@ -47,9 +47,10 @@ NT_ROOT = {"NQ": "MNQ", "ES": "MES"}
 WEEKEND_PAUSE_S = 24 * 3600           # the weekend open (red-team 12-13: a mid-week FOMC gap after a feed hole must not
                                       # make it ambiguous and silently switch the repair off)
 DAILY_PAUSE_S = 50 * 60               # a chart switched mid-week steps at a daily 18:00 open (1 h halt) ...
-TOL_WEEKEND = 0.50                    # ... the weekend step may sit the weekend's move away from the gap (Dec 2026: +127.25
-                                      # pts -> a 404-pt step on the PC; 35% / the old 185-365 band missed it, red-team 12-15) ...
+TOL_WEEKEND = 0.35                    # ... the weekend step may sit the weekend's move away from the gap (Dec: +46 pts) ...
 TOL_DAILY = 0.15                      # ... a daily open only the 1 h halt's move: tighter (weekend steps win when both exist)
+TOL_SWITCH = 0.15                     # ... and the RECORDED switch moment (NQ_rolls.json switch_t; the Dec 2026 PC chart switched
+                                      # mid-session at Fri 12-11 00:00 ET, no pause: lead red-team 12-15) only a bar's move
 WINDOW_BEFORE_D = 9                   # the step window: 9 days before the old contract's expiry (NinjaTrader rolls at 8) ...
 WINDOW_AFTER_D = 1                    # ... to the day after it
 GUARD_MODES = ("off", "warn", "block")
@@ -220,7 +221,8 @@ def roll_spec(sym: str, to: str, data_dir: str | None = None) -> dict | None:
     rec = next((r for r in j.get("rolls", []) if r.get("to") == to and r.get("from") == frm), None)
     base = {"from": frm, "to": to, "from_t": a, "until_t": z}
     if rec is not None and rec.get("gap") not in (None, 0):
-        return {**base, "gap": float(rec["gap"]), "src": "recorded"}
+        return {**base, "gap": float(rec["gap"]), "src": "recorded",
+                "switch_t": int(rec["switch_t"]) if rec.get("switch_t") is not None else None}
     if to in LEGACY:
         return {**base, "gap": float(LEGACY[to]), "src": "table"}
     cp = j.get("carry_pct")
@@ -242,13 +244,24 @@ def _gap_fn(sp, c):
 
 
 def _candidates(t, o, c, sp):
-    """[(index, kind)] of every roll-sized open in the spec's window: kind 'weekend' (>= 24 h pause, within 35% of the
-    gap) or 'daily' (>= 50 min, within 15%)."""
+    """[(index, kind)] of every roll-sized open in the spec's window: kind 'switch' (the first bar at / after the RECORDED
+    switch_t, any pause, within 15% of the gap), 'weekend' (>= 24 h pause, within 35%) or 'daily' (>= 50 min, within 15%)."""
     gap_at = _gap_fn(sp, c)
+    out = []
+    sw = sp.get("switch_t")
+    isw = None
+    if sw is not None and sp["from_t"] - 3 * 86400 <= sw < sp["until_t"]:
+        j = int(np.searchsorted(t, sw))
+        if 0 < j < len(t) and t[j] - sw < 3600:
+            g = gap_at(j)
+            if g and abs((o[j] - c[j - 1]) - g) <= TOL_SWITCH * abs(g):
+                out.append((j, "switch"))
+                isw = j
     pause = t[1:] - t[:-1]
     inw = (t[1:] >= sp["from_t"]) & (t[1:] < sp["until_t"])
-    out = []
     for i in np.nonzero(inw & (pause >= DAILY_PAUSE_S))[0] + 1:
+        if int(i) == isw:
+            continue
         g = gap_at(int(i))
         if not g:
             continue
@@ -260,8 +273,9 @@ def _candidates(t, o, c, sp):
 
 
 def _pick(cands):
-    """THE step: exactly one weekend candidate, else (none of those) exactly one daily one; else None (ambiguous / none)."""
-    for kind in ("weekend", "daily"):
+    """THE step: the recorded switch moment if it holds one, else exactly one weekend candidate, else (none of those)
+    exactly one daily one; else None (ambiguous / none)."""
+    for kind in ("switch", "weekend", "daily"):
         k = [i for i, x in cands if x == kind]
         if len(k) == 1:
             return k[0]
@@ -339,6 +353,14 @@ def _tday(t):
     return np.asarray(loc.tz_localize(None).values.astype("datetime64[D]").astype(np.int64))
 
 
+def _switches(sym, data_dir):
+    return [int(r["switch_t"]) for r in _rolls(sym, data_dir)]
+
+
+def _seg_txt(key) -> str:
+    return str(np.datetime64(int(key) // 64, "D"))
+
+
 def _lifts(sym, contract, data_dir):
     """[(points, 'NQZ26')]: what a bar of each older contract needs to reach the chart's contract (recorded gaps only)."""
     out, acc = [], 0.0
@@ -350,8 +372,19 @@ def _lifts(sym, contract, data_dir):
     return out
 
 
-def day_offsets(df, ref) -> pd.DataFrame:
-    """Per trading day: the median of df.close - ref.close over their shared bars, and how many (columns day, med, n)."""
+def _segments(t, switches):
+    """Trading day x side of every recorded switch_t: a day the chart switched inside (Thu 18:00 - Fri 00:00 December,
+    the rest March) is two segments, judged apart. Key = day * 64 + number of switch times at or before the bar."""
+    d = _tday(t)
+    if not switches:
+        return d * 64
+    k = np.searchsorted(np.sort(np.asarray(switches, dtype=np.int64)), np.asarray(t, dtype=np.int64), side="right")
+    return d * 64 + k
+
+
+def day_offsets(df, ref, switches=None) -> pd.DataFrame:
+    """Per trading day (split at each recorded switch_t): the median of df.close - ref.close over their shared bars, and
+    how many (columns day = segment key, med, n)."""
     if df is None or ref is None or not len(df) or not len(ref):
         return pd.DataFrame(columns=["day", "med", "n"])
     a = df[["time", "close"]].drop_duplicates("time", keep="last")
@@ -359,7 +392,7 @@ def day_offsets(df, ref) -> pd.DataFrame:
     m = a.merge(b, on="time", suffixes=("", "_r"))
     if not len(m):
         return pd.DataFrame(columns=["day", "med", "n"])
-    m["day"] = _tday(m["time"].to_numpy())
+    m["day"] = _segments(m["time"].to_numpy(), switches)
     m["d"] = m["close"].astype(float) - m["close_r"].astype(float)
     g = m.groupby("day")["d"]
     return pd.DataFrame({"day": g.median().index, "med": g.median().to_numpy(), "n": g.size().to_numpy()})
@@ -378,7 +411,8 @@ def align(df, ref, sym: str, contract, data_dir: str | None = None):
         lifts = _lifts(sym, contract, data_dir)
         if not lifts:
             return df, None
-        off = day_offsets(df, ref)
+        sws = _switches(sym, data_dir)
+        off = day_offsets(df, ref, sws)
         off = off[off["n"] >= ALIGN_MIN_BARS]
         fix = {}
         for day, med in zip(off["day"], off["med"]):
@@ -389,7 +423,7 @@ def align(df, ref, sym: str, contract, data_dir: str | None = None):
         if not fix:
             return df, None
         out = df.copy()
-        days = _tday(out["time"].to_numpy())
+        days = _segments(out["time"].to_numpy(), sws)
         add = np.array([fix.get(int(d), (0.0, None))[0] for d in days], dtype=float)
         for col in PX:
             out[col] = out[col].astype(float) + add
@@ -430,14 +464,14 @@ def guard(df, sym: str, contract, data_dir: str | None = None, since: int | None
             sps = _specs(sym, contract, data_dir)
             g = next((sp["gap"] for sp in sps if sp["gap"]), None)
             if g:
-                off = day_offsets(df if since is None else df[df["time"] >= since], ref)
+                off = day_offsets(df if since is None else df[df["time"] >= since], ref, _switches(sym, data_dir))
                 bad = off[(off["n"] >= ALIGN_MIN_BARS) & (off["med"].abs() >= 0.5 * abs(g))]
                 if len(bad):
                     d0 = int(bad["day"].iloc[0])
-                    res["off_days"] = [{"day": str(np.datetime64(int(d), "D")), "med": round(float(m), 2)}
+                    res["off_days"] = [{"day": _seg_txt(d), "med": round(float(m), 2)}
                                        for d, m in zip(bad["day"], bad["med"])]
                     res.update(clean=False, why=f"{len(bad)} trading day(s) of the {sym} window sit a roll gap away from "
-                                                f"the {basis} history (first {np.datetime64(d0, 'D')}: "
+                                                f"the {basis} history (first {_seg_txt(d0)}: "
                                                 f"{float(bad['med'].iloc[0]):+.2f} pts): old-contract prices")
         if res["steps"] and res["clean"] is not False:
             s = res["steps"][0]

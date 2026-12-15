@@ -18,17 +18,14 @@ Paper only, nothing armed, no live config touched. This changes bot code (`engin
 | Cloud monitor + fast-entry watcher | Both go through `LiveBot._merged`, so the same fix covers them. |
 | Money effect | On 6 replayed weeks (33 LIT signals, 22 trades) the old code gave the **same entry times and sides**, but every price before the roll was 1.25 pts off: 62 signal / 44 trade price mismatches, now 0. The 226-pt PMH error did not flip a trade on this sample. Even so, a wrong monthly level is exactly what produced 12-13's "Friday's high taken, shorts only". |
 
-## UPDATE 00:15 ET: red-team on the REAL data (the lead's question)
+## UPDATE 00:45 ET: red-team on the REAL data (with the lead)
 
 | What | Result |
 |---|---|
-| The real step on the PC | The pc branch's own data (PC bars to Mon 12-14) shows the weekend move at the roll was **+127.25 pts**. So NinjaTrader's raw step on the PC (Dec Friday close → March Sunday open) was **~404 pts**, not the ~300 the 12-13 repair assumed. |
-| The PC tonight (old code b581a45) | Its repair accepts only 185-365 pts, so it **most likely never fired**. Replaying that code with the PC's files: every pre-roll bar is 276.75 low, PDH 26,527.5 (truth 26,804.25), and all of PDL/PWH/PWL/PMH/PML are 276.75 low. That is the original "Friday's high taken" bug, still live. Sent to the lead at 23:25 ET with a one-number hotfix (`ROLL_REPAIRS["NQ"]["tol"]` 90 → 140, tested: one basis, within 1.25 pts). ES is fine (raw step 79.75 sits inside 65±25). |
-| pc HEAD without this branch | Same thing: no repair, all levels 276.75 low. |
-| This branch before the fix | Also missed it: the 35% band reaches only 374, and the guard said "clean" (a false negative). |
-| Fix (this branch, final) | `contracts.align`: each NinjaTrader trading day is compared with the back-adjusted history it overlaps; a day sitting a **recorded** roll gap below it (median within 4 pts) is lifted. This works whatever the weekend move was. The step rule (band widened to 50% of the gap) now only looks past the history's end, so it can never double-lift. The guard also checks day by day against the history: any day a roll-sized amount away is called mixed. |
-| Real-data result | pc data + NinjaTrader on December before the step: **0.00 pts error** on both archive variants, guard clean. In the PC's current world (December history to 12-03, old calendar) this code gives one basis within 1.25 pts; after the 16:00 pull (March-anchored data) it is exact. |
-| Trade-off | The 50% band also accepts a 140-415 pt weekend jump at a roll-window open **after** the history's end. With an already back-adjusted chart, that could lift up to about 1 day of bars until the nightly data catch-up covers that day; then the day check overrules it. The test fixtures moved from a 120-pt to a 60-pt "not a roll" step. |
+| How the PC really switched | Per `data/NQ_rolls.json` (Z26→H27: switch_t Fri 12-11 00:00 ET, gap +276.75, method nt_rollover_jump), NinjaTrader's bars switch **mid-session at Fri 00:00 ET, with no pause**. The PC's Friday RTH high (26,797) was already March. The weekend jump (+127.25) is the market's own move. **My 23:25 "404-pt step" correction was wrong (wrong step location) and was withdrawn.** |
+| The PC tonight (b581a45, lead's replay) | PDH/PDL (Mon) and NWOG are right. PWH/PWL (Mon-Thu bars on December) and PMH/PML are 276.75 low, 650+ pts from price. The 12-13 repair cannot see a no-pause step. Lead's call: no PC action tonight. |
+| Fix (this branch, final) | (1) `contracts.align`: NinjaTrader's bars are compared with the back-adjusted history it overlaps, **segment by segment: each trading day, split at every recorded switch_t** (so Thu 18:00 - Fri 00:00 is judged apart from the rest of Friday). A segment sitting a **recorded** gap below (median within 4 pts) is lifted. (2) The step rule now also knows the **recorded switch moment**: the first bar at or after switch_t, no pause needed, within 15% of the gap. Weekend 35% / daily-open 15% stay. It only looks past the history's end, so there is no double lift. (3) The guard checks the same segments against the history. |
+| The 16:00 update's exact input | pc data to Mon 12-14 (March) + NinjaTrader on December before Fri 00:00: **every bar and every LIT value (~23,000 per run) for Tue 12-15 and Wed 12-16 = truth, 0.00 pts**, both archive lengths, guard clean (`tests/test_contracts` P1). Without a history to compare with, the switch-moment rule lifts it exactly (P2). |
 
 ## Proof (before → after)
 
@@ -47,7 +44,7 @@ The LIT window starts 10-24 (9,483 bars).
 
 | Suite | Before | After |
 |---|---|---|
-| tests.test_contracts (new) | - | **23/23** (incl. P: the REAL Dec roll data, 404-pt step). Raw↔adjusted round trip exact over the whole NQ + ES history. 16 NQ + 4 ES recorded rolls normalize back to the clean history to the tick. Every LIT market value (23,269 values: context, levels, per-bar arrays, candidates) and all 87 ATLAS trades match clean vs normalized. Mar→Jun 2027 through the bot: window, levels, LIT signals/trades and ATLAS trades = truth, basis NQM27. Unrepairable window + "block": entries blocked; with "warn" it only logs. |
+| tests.test_contracts (new) | - | **22/22** (incl. P: the 16:00 update's exact input, recorded mid-session switch). Raw↔adjusted round trip exact over the whole NQ + ES history. 16 NQ + 4 ES recorded rolls normalize back to the clean history to the tick. Every LIT market value (23,269 values: context, levels, per-bar arrays, candidates) and all 87 ATLAS trades match clean vs normalized. Mar→Jun 2027 through the bot: window, levels, LIT signals/trades and ATLAS trades = truth, basis NQM27. Unrepairable window + "block": entries blocked; with "warn" it only logs. |
 | tests.test_roll_levels (new) | old code fails the R/F checks | **18/18** |
 | tests.test_rollfix | 20/20 | 20/20 (now expects the recorded gap: +276.75 NQ, +63.75 ES) |
 | test_roll / test_dec_roll / test_roll_dec_audit / test_nt_roll_guard | 23/43/24/10 | 23/23, 43/43, 24/24, 10/10 |
