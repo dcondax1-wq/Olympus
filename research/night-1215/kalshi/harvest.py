@@ -10,7 +10,7 @@ import kpub  # noqa: E402
 JOBS = {
     "f2": {"series": ["KXBTC15M", "KXETH15M", "KXSOL15M", "KXXRP15M", "KXDOGE15M", "KXBTCD", "KXETHD", "KXINXU", "KXNASDAQ100U"],
            "lo": "2026-11-11T00:00:00", "hi": "2026-12-15T00:00:00", "offs": [10, 20, 30], "period": 1, "back": 5, "span": 30 * 60,
-           "pools": [["KXBTC15M", "KXETH15M", "KXSOL15M", "KXXRP15M", "KXDOGE15M"], ["KXBTCD"], ["KXETHD"], ["KXINXU"], ["KXNASDAQ100U"]]},
+           "cap": 6000, "pools": [["KXBTC15M", "KXETH15M", "KXSOL15M", "KXXRP15M", "KXDOGE15M"], ["KXBTCD"], ["KXETHD"], ["KXINXU"], ["KXNASDAQ100U"]]},
     "f3": {"series": ["KXAAAGASD"], "lo": "2026-11-10T00:00:00", "hi": "2026-12-15T00:00:00", "offs": [180], "period": 60, "back": 2,
            "span": 0},
 }
@@ -76,6 +76,21 @@ def run(job):
             continue
         t0 = time.time()
         ms = sorted([m for x in pool for m in markets(x, lo, hi)], key=lambda m: m["close_time"])
+        cap = J.get("cap")
+        if cap and len(ms) > cap:                              # Team A's cap (6000 a series), sampled by whole event so batches stay full
+            import random
+            ev = sorted({m["event_ticker"] for m in ms})
+            random.Random(7).shuffle(ev)
+            keep, n = set(), 0
+            per = {}
+            for m in ms:
+                per[m["event_ticker"]] = per.get(m["event_ticker"], 0) + 1
+            for e in ev:
+                if n >= cap:
+                    break
+                keep.add(e); n += per[e]
+            ms = [m for m in ms if m["event_ticker"] in keep]
+            print(f"  {s}: capped to {len(ms)} markets ({len(keep)} of {len(ev)} events)", flush=True)
         print(f"{s}: {len(ms)} markets listed in {time.time() - t0:.0f}s", flush=True)
         part = path + ".part"                                  # rows so far (resume: done tickers are skipped)
         done = set()
