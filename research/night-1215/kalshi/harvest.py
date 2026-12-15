@@ -1,0 +1,103 @@
+"""F2 / F3 harvest (pre-registered in PREREG.md): settled markets + bid/ask candles from Kalshi's PUBLIC API (GET only, no key).
+Uses the batch candle endpoint (up to 20 tickers a call) so a rate-limited connection still finishes in about an hour.
+    python research/night-1215/kalshi/harvest.py f2|f3
+Writes data/<job>/snap_<series>.jsonl (one row per settled market: ticker, series, close epoch, result, volume, quotes)."""
+from __future__ import annotations
+import calendar, json, os, sys, time
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import kpub  # noqa: E402
+
+JOBS = {
+    "f2": {"series": ["KXBTC15M", "KXETH15M", "KXSOL15M", "KXXRP15M", "KXDOGE15M", "KXBTCD", "KXETHD", "KXINXU", "KXNASDAQ100U"],
+           "lo": "2026-11-11T00:00:00", "hi": "2026-12-15T00:00:00", "offs": [10, 20, 30], "period": 1, "back": 5, "span": 40 * 60},
+    "f3": {"series": ["KXAAAGASD"], "lo": "2026-11-10T00:00:00", "hi": "2026-12-15T00:00:00", "offs": [180], "period": 60, "back": 2,
+           "span": 0},
+}
+MINVOL = 20.0
+
+
+def ts(s):
+    return calendar.timegm(time.strptime(s[:19], "%Y-%m-%dT%H:%M:%S"))
+
+
+def f(x):
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return None
+
+
+def markets(series, lo, hi):
+    out, cur = {}, None
+    for _ in range(200):
+        d = kpub.get("/markets", {"series_ticker": series, "status": "settled", "min_close_ts": lo, "max_close_ts": hi, "limit": 1000,
+                                  "cursor": cur})
+        if not d:
+            break
+        for m in d.get("markets") or []:
+            if m.get("result") in ("yes", "no") and (f(m.get("volume_fp")) or 0) >= MINVOL:
+                out[m["ticker"]] = m
+        cur = d.get("cursor")
+        if not cur or not d.get("markets"):
+            break
+    return sorted(out.values(), key=lambda m: m["close_time"])
+
+
+def quotes(cs, ct, offs, period, back):
+    by = {k["end_period_ts"]: k for k in cs}
+    q = {}
+    for off in offs:
+        target = ct - off * 60
+        target -= target % (period * 60)
+        for b in range(back + 1):
+            k = by.get(target - b * period * 60)
+            if not k:
+                continue
+            a, bd = f((k.get("yes_ask") or {}).get("close_dollars")), f((k.get("yes_bid") or {}).get("close_dollars"))
+            if a is None or bd is None:
+                continue
+            q[str(off)] = [a, bd, f(k.get("volume_fp")) or 0.0, f(k.get("open_interest_fp")) or 0.0, b]
+            break
+    return q
+
+
+def run(job):
+    J = JOBS[job]
+    out_dir = os.path.join(HERE, "data", job)
+    os.makedirs(out_dir, exist_ok=True)
+    lo, hi = ts(J["lo"]), ts(J["hi"])
+    for s in J["series"]:
+        path = os.path.join(out_dir, f"snap_{s}.jsonl")
+        if os.path.exists(path):
+            print(s, "cached", flush=True)
+            continue
+        t0 = time.time()
+        ms = markets(s, lo, hi)
+        rows, i, calls = [], 0, 0
+        maxoff = max(J["offs"]) * 60 + (J["back"] + 1) * J["period"] * 60
+        while i < len(ms):
+            grp = [ms[i]]
+            c0 = ts(ms[i]["close_time"])
+            j = i + 1
+            while j < len(ms) and len(grp) < 20 and ts(ms[j]["close_time"]) - c0 <= J["span"]:
+                grp.append(ms[j]); j += 1
+            cts = [ts(m["close_time"]) for m in grp]
+            d = kpub.get("/markets/candlesticks", {"market_tickers": ",".join(m["ticker"] for m in grp),
+                                                   "start_ts": min(cts) - maxoff, "end_ts": max(cts), "period_interval": J["period"]})
+            calls += 1
+            got = {x.get("market_ticker"): x.get("candlesticks") or [] for x in (d or {}).get("markets") or []}
+            for m, ct in zip(grp, cts):
+                q = quotes(got.get(m["ticker"]) or [], ct, J["offs"], J["period"], J["back"])
+                if q:
+                    rows.append({"t": m["ticker"], "s": s, "ct": ct, "res": m["result"], "vol": f(m.get("volume_fp")),
+                                 "ev": m.get("event_ticker"), "q": q})
+            i = j
+        with open(path + ".tmp", "w") as fh:
+            for r in rows:
+                fh.write(json.dumps(r, separators=(",", ":")) + "\n")
+        os.replace(path + ".tmp", path)
+        print(f"{s}: markets {len(ms)}, rows {len(rows)}, calls {calls}, {time.time() - t0:.0f}s", flush=True)
+
+
+if __name__ == "__main__":
+    run(sys.argv[1])

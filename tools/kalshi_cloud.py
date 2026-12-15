@@ -45,6 +45,7 @@ from engine import kalshi_clock as C   # noqa: E402  (pure functions + constants
 from engine import kalshi_live as KL   # noqa: E402  (pure helpers only: norm_market / norm_book / et_dt / money)
 
 LEDGER = os.path.join(ROOT, "research", "kalshi_cloud", "ledger.json")
+INCIDENTS = os.path.join(ROOT, "research", "kalshi_cloud", "incidents.json")   # tools/kalshi_health.py (gaps, no data, unsettled)
 SITE = os.path.join(ROOT, "tools", "web_public", "kalshi", "cloud_paper.json")
 STATE_DIR = os.path.join(ROOT, "research", "kalshi_cloud")     # leg_limits looks here for a clock_adapt.json (none = no shrink)
 API = KL.API_BASE                                              # https://api.elections.kalshi.com/trade-api/v2 (public reads)
@@ -69,8 +70,10 @@ class NoData(Exception):
 
 
 # ================================================================================================ public reads (GET only)
-def http_get(path, timeout=10):
-    """One public Kalshi read. Plain GET, no key, no signature, no cookies. Raises NoData on any failure."""
+RETRY_WAITS = (0.5, 1.5)        # a transient failure (429, 5xx, timeout, network) is read again twice: ~2 s, inside the 10-45 s slot
+
+
+def _get_once(path, timeout):
     req = urllib.request.Request(API + path, headers={"Accept": "application/json", "User-Agent": UA})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -79,6 +82,19 @@ def http_get(path, timeout=10):
         raise NoData(f"HTTP {e.code}", e.code) from None
     except Exception as e:  # noqa: BLE001  (timeouts, DNS, proxy, bad JSON: all 'no data')
         raise NoData(f"{e.__class__.__name__}: {str(e)[:80]}") from None
+
+
+def http_get(path, timeout=10, once=_get_once, sleep=time.sleep, waits=RETRY_WAITS):
+    """One public Kalshi read. Plain GET, no key, no signature, no cookies. Raises NoData on any failure.
+    Transient failures (429 / 5xx / no answer) are retried after `waits` (night-1215-kalshi); a 4xx like 404 is final at once."""
+    for i in range(len(waits) + 1):
+        try:
+            return once(path, timeout)
+        except NoData as e:
+            final = e.status is not None and 400 <= e.status < 500 and e.status != 429
+            if final or i == len(waits):
+                raise
+            sleep(waits[i])
 
 
 # ================================================================================================ ledger (append-only)
@@ -471,12 +487,15 @@ def _git(args, env=None, run=subprocess.run):
     return run(["git", "-C", ROOT] + list(args), capture_output=True, text=True, env=env)
 
 
-def commit(dry=False, say=print, run=subprocess.run, ledger=LEDGER, site=SITE, cfg=None) -> bool:
+def commit(dry=False, say=print, run=subprocess.run, ledger=LEDGER, site=SITE, cfg=None, extra=None) -> bool:
     """Commit the ledger + site file on top of the latest pc (fetched) and push. Only those two files change: the commit is built
     with a scratch index (read-tree pc + the two blobs), so whatever else this checkout holds never reaches pc. pc's ledger rows
     are merged in first (union by key), so two sessions never drop each other's rows. Fetch + build + push, retried once."""
     cfg = cfg or C.load_config(state_dir=STATE_DIR)[0]
-    rel = [os.path.relpath(p, ROOT).replace(os.sep, "/") for p in (ledger, site)]
+    if extra is None:                                  # the health log rides along with the real ledger (night-1215-kalshi)
+        extra = [INCIDENTS] if ledger == LEDGER and os.path.exists(INCIDENTS) else []
+    files = (ledger, site) + tuple(extra)
+    rel = [os.path.relpath(p, ROOT).replace(os.sep, "/") for p in files]
     for attempt in (1, 2):
         f = _git(["fetch", "-q", REPO_URL, BRANCH], run=run)
         if f.returncode != 0:
@@ -497,11 +516,11 @@ def commit(dry=False, say=print, run=subprocess.run, ledger=LEDGER, site=SITE, c
         A = totals(fold(rs), False)
         msg = (f"Kalshi cloud paper: {KL.et_day(time.time())} ({L['bets']} live-leg bets {KL.money(L['net_usd'], True)}; "
                f"all legs {A['bets']} bets {KL.money(A['net_usd'], True)})\n\n"
-               f"Only research/kalshi_cloud/ledger.json + tools/web_public/kalshi/cloud_paper.json (tools/kalshi_cloud.py --commit).\n\n"
+               f"Only {', '.join(rel)} (tools/kalshi_cloud.py --commit).\n\n"
                + COMMIT_TRAILER)
         if dry:
             lines = []
-            for p, r in zip((ledger, site), rel):
+            for p, r in zip(files, rel):
                 was = _git(["rev-parse", "-q", "--verify", f"{base}:{r}"], run=run).stdout.strip()
                 now = _git(["hash-object", p], run=run).stdout.strip() if os.path.exists(p) else ""
                 lines.append(f"  {r}: " + ("missing here" if not now else "new file" if not was else "unchanged" if was == now else "changed"))
@@ -514,7 +533,7 @@ def commit(dry=False, say=print, run=subprocess.run, ledger=LEDGER, site=SITE, c
                 env.update(GIT_AUTHOR_NAME="Olympus cloud paper", GIT_AUTHOR_EMAIL="noreply@anthropic.com",
                            GIT_COMMITTER_NAME="Olympus cloud paper", GIT_COMMITTER_EMAIL="noreply@anthropic.com")
             _git(["read-tree", base], env=env, run=run)
-            for p, r in zip((ledger, site), rel):
+            for p, r in zip(files, rel):
                 sha = _git(["hash-object", "-w", p], run=run).stdout.strip()
                 _git(["update-index", "--add", "--cacheinfo", f"100644,{sha},{r}"], env=env, run=run)
             tree = _git(["write-tree"], env=env, run=run).stdout.strip()
@@ -543,6 +562,12 @@ def pull_pc_rows(ledger=LEDGER, say=print, run=subprocess.run):
         if t.returncode == 0:
             theirs = [r for r in (json.loads(t.stdout).get("rows") or []) if isinstance(r, dict) and r.get("key")]
             save(merge(theirs, load(ledger)), ledger)
+        if ledger == LEDGER:                              # the incident log too: keep pc's first_seen / resolved history
+            i = _git(["show", f"FETCH_HEAD:{os.path.relpath(INCIDENTS, ROOT).replace(os.sep, '/')}"], run=run)
+            if i.returncode == 0:
+                from tools import kalshi_health as H
+                theirs = [x for x in (json.loads(i.stdout).get("incidents") or []) if isinstance(x, dict) and x.get("id")]
+                H.save_log(H.merge_logs(theirs, H.load_log(INCIDENTS)), time.time(), INCIDENTS)
     except Exception as e:  # noqa: BLE001
         say(f"(could not read pc's ledger: {e.__class__.__name__}; going on with the local one)")
 
@@ -616,6 +641,29 @@ def pages_push(site=SITE, say=print, run=subprocess.run, url=PAGES_URL) -> bool:
         return False
 
 
+def health_pass(say=print):
+    """After a run: tools/kalshi_health scans the ledger for missed windows / no data / unsettled bets, updates the incident log
+    (research/kalshi_cloud/incidents.json, committed with the ledger) and prints the open ones. Never fails the run."""
+    try:
+        from tools import kalshi_health as H
+        now = time.time()
+        cfg = C.load_config(state_dir=STATE_DIR)[0]
+        log, new, gone = H.update(H.load_log(INCIDENTS), H.scan(H.load_rows(LEDGER), now, cfg), now)
+        for x in log:
+            if x["id"] in new and x["kind"] == "missed":
+                try:
+                    x["est"] = H.estimate(x, cfg, http_get)
+                except Exception as e:  # noqa: BLE001
+                    x["est"] = {"error": e.__class__.__name__}
+        H.save_log(log, now, INCIDENTS)
+        for line in H.report([], log, now):
+            say(line)
+        return log
+    except Exception as e:  # noqa: BLE001
+        say(f"(health check skipped: {e.__class__.__name__}: {str(e)[:80]})")
+        return None
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Kalshi K8 clock bets in PAPER from the cloud (public data, never an order)")
     ap.add_argument("--run", choices=sorted(HALVES), help="run today's am or pm windows (sleeps until each opens + 20 s)")
@@ -635,6 +683,7 @@ def main(argv=None) -> int:
         if a.commit and not a.dry_run:
             pull_pc_rows()
         Runner(clock=synced_clock()).run(a.run)
+        health_pass()
     if a.status and not a.run:
         cfg = C.load_config(state_dir=STATE_DIR)[0]
         for line in status_lines(load(), cfg, time.time()):

@@ -1,0 +1,3 @@
+{"v": 1, "about": "K8 cloud PAPER health: incidents found by tools/kalshi_health.py (missed windows, late starts, no data, unsettled bets). Append-only; status open -> resolved.", "updated": "2026-12-15T03:39:30+00:00", "updated_et": "Mon Dec 14, 10:39 PM ET", "open": {"high": 0, "medium": 0}, "total": 0, "incidents": [
+
+]}
