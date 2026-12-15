@@ -9,7 +9,7 @@ _last = [0.0]
 GAP = 0.7
 
 
-def http(url, timeout=25, tries=8):
+def http(url, timeout=15, tries=6):
     """(status, bytes) like engine.kalshi_adapt.Public's http, but 429 / 5xx / errors are retried here with backoff."""
     for i in range(tries):
         w = _last[0] + GAP - time.monotonic()

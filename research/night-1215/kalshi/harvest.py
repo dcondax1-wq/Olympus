@@ -9,7 +9,8 @@ import kpub  # noqa: E402
 
 JOBS = {
     "f2": {"series": ["KXBTC15M", "KXETH15M", "KXSOL15M", "KXXRP15M", "KXDOGE15M", "KXBTCD", "KXETHD", "KXINXU", "KXNASDAQ100U"],
-           "lo": "2026-11-11T00:00:00", "hi": "2026-12-15T00:00:00", "offs": [10, 20, 30], "period": 1, "back": 5, "span": 40 * 60},
+           "lo": "2026-11-11T00:00:00", "hi": "2026-12-15T00:00:00", "offs": [10, 20, 30], "period": 1, "back": 5, "span": 30 * 60,
+           "pools": [["KXBTC15M", "KXETH15M", "KXSOL15M", "KXXRP15M", "KXDOGE15M"], ["KXBTCD"], ["KXETHD"], ["KXINXU"], ["KXNASDAQ100U"]]},
     "f3": {"series": ["KXAAAGASD"], "lo": "2026-11-10T00:00:00", "hi": "2026-12-15T00:00:00", "offs": [180], "period": 60, "back": 2,
            "span": 0},
 }
@@ -66,13 +67,16 @@ def run(job):
     out_dir = os.path.join(HERE, "data", job)
     os.makedirs(out_dir, exist_ok=True)
     lo, hi = ts(J["lo"]), ts(J["hi"])
-    for s in J["series"]:
+    pools = J.get("pools") or [[s] for s in J["series"]]
+    for pool in pools:
+        s = "+".join(pool)
         path = os.path.join(out_dir, f"snap_{s}.jsonl")
         if os.path.exists(path):
             print(s, "cached", flush=True)
             continue
         t0 = time.time()
-        ms = markets(s, lo, hi)
+        ms = sorted([m for x in pool for m in markets(x, lo, hi)], key=lambda m: m["close_time"])
+        print(f"{s}: {len(ms)} markets listed in {time.time() - t0:.0f}s", flush=True)
         rows, i, calls = [], 0, 0
         maxoff = max(J["offs"]) * 60 + (J["back"] + 1) * J["period"] * 60
         while i < len(ms):
@@ -85,11 +89,13 @@ def run(job):
             d = kpub.get("/markets/candlesticks", {"market_tickers": ",".join(m["ticker"] for m in grp),
                                                    "start_ts": min(cts) - maxoff, "end_ts": max(cts), "period_interval": J["period"]})
             calls += 1
+            if calls % 100 == 0:
+                print(f"  {s}: {calls} calls, {i}/{len(ms)} markets, {time.time() - t0:.0f}s", flush=True)
             got = {x.get("market_ticker"): x.get("candlesticks") or [] for x in (d or {}).get("markets") or []}
             for m, ct in zip(grp, cts):
                 q = quotes(got.get(m["ticker"]) or [], ct, J["offs"], J["period"], J["back"])
                 if q:
-                    rows.append({"t": m["ticker"], "s": s, "ct": ct, "res": m["result"], "vol": f(m.get("volume_fp")),
+                    rows.append({"t": m["ticker"], "s": m["ticker"].split("-")[0], "ct": ct, "res": m["result"], "vol": f(m.get("volume_fp")),
                                  "ev": m.get("event_ticker"), "q": q})
             i = j
         with open(path + ".tmp", "w") as fh:
