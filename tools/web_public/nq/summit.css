@@ -144,6 +144,11 @@ html .ox-ekg { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 
 html :is(.ox-ti, .ox-brcap, .ox-eklab) { color: #d3d6db !important; }
 html :is(.ox-ti time, .ox-ti.none, .ox-cklab, .ox-gllab, .ox-vd small, .ox-brain[data-state="calm"] .ox-brcap b) { color: #8c9199 !important; }
 html .ox-ti::before { color: #6c7179 !important; }
+html .ox-3d { text-shadow: none !important; }   /* the shared gold 3D extrusion on numbers: Summit numbers are flat */
+/* the NQ deck strip (shared olympus/stage3d.css): a grey stage, not a violet glow */
+html .nqd3-stage { background: radial-gradient(80% 90% at 50% 55%, rgba(255, 255, 255, .05), rgba(15, 16, 18, 0) 70%), #0f1012 !important; }
+html .nqd3-bar span + span { border-top-color: rgba(255, 255, 255, .12) !important; }
+html .nqd3-lb { color: #a7acb3 !important; }
 html .ox-cklab b { color: #eef0f3 !important; } html .ox-cklab .bw { color: #d3d6db !important; }
 html .ox-brcap { background: rgba(15, 16, 18, .93) !important; }
 html .ox-vtr { stroke: #2a2d31 !important; }

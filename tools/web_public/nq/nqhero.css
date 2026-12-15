@@ -173,3 +173,22 @@ main#app{--ag-fs-cap:12px}
 .hx-nt.old{color:var(--hx-faint);}
 .hx-ntdiff{display:block;margin-top:4px;padding:4px 8px;border-radius:8px;font-size:12px;font-weight:700;line-height:1.35;color:var(--ag-gold);background:rgba(122, 125, 129, .14);border:1px solid rgba(122, 125, 129, .45);}
 .hx-bot-l.nt{display:block;-webkit-line-clamp:unset;overflow:visible;color:var(--ag-gold);font-weight:700;}
+/* day-skin-trading 2026-12-15 (owner: "I want all that Greek themed removed", NQ wears the NQ Summit look): on the NQ page the bots strip
+   is a flat Summit card: no temple stage, no serif, no violet glow; chips are plain tiles with their bot colour underneath (gold LIT, mint
+   ATLAS, grey for the not-ready lane). ID-scoped so it wins over pillars/hero.css, which hero.js loads after this file. */
+#pillarsStrip.phero{background:#1a1b1e;border:1px solid #2a2d31;box-shadow:none;color:#eef0f3}
+#pillarsStrip.phero::after{display:none}
+#pillarsStrip.phero .ph-stage{display:none}
+#pillarsStrip.phero .ph-chips{margin-top:10px}
+#pillarsStrip.phero .ph-head b{font:600 12px/1.2 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.2em;color:#8c9199;text-shadow:none}
+#pillarsStrip.phero .ph-head small{color:#8c9199}
+#pillarsStrip.phero .ph-open{font:600 13px/1 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;color:#f1c14b;background:rgba(241,193,75,.12);border:1px solid rgba(241,193,75,.45);box-shadow:none}
+#pillarsStrip.phero .ph-brain{color:#eef0f3;background:rgba(255,255,255,.04);border-color:#2a2d31}
+#pillarsStrip.phero .pc{background:#141518;border:1px solid #2a2d31;box-shadow:inset 0 -2px 0 var(--c);-webkit-backdrop-filter:none;backdrop-filter:none;color:#eef0f3}
+#pillarsStrip.phero .pc b{font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:600;letter-spacing:.02em;text-shadow:none}
+#pillarsStrip.phero .pc small{color:#8c9199}
+#pillarsStrip.phero .pc[data-p="of"],#pillarsStrip.phero .pc[data-p="blitz"]{--c:#a7acb3 !important}
+#pillarsStrip.phero .pc i{background:#6c7179;box-shadow:none}
+#pillarsStrip.phero .pc i.ok{background:#77db89}
+#pillarsStrip.phero .pc i.warn{background:#f1c14b}
+#pillarsStrip.phero .pc i.off{background:#3a3d42}
