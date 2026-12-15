@@ -1,5 +1,5 @@
 {
- "made": "2026-12-13 21:43 ET",
+ "made": "2026-12-14 21:43 ET",
  "rows": [
   {
    "day": "2026-10-26",
@@ -7,11 +7,11 @@
    "acct": "z50k",
    "account": "Zlarior 50K",
    "lane": "LIT",
-   "twin_usd": 0.5,
+   "twin_usd": 0.4,
    "live_usd": 0.0,
    "est": false,
    "bucket": "missed entry",
-   "usd": -0.5,
+   "usd": -0.4,
    "evidence": "MISSED: bot / feed gap: the model entered during it, never routed",
    "src": "livegap"
   },
@@ -662,7 +662,7 @@
  ],
  "buckets": {
   "missed entry": {
-   "leaked": -0.5,
+   "leaked": -0.4,
    "windfall": 1307.02,
    "n": 8
   },
@@ -699,7 +699,7 @@
  },
  "weeks": {
   "2026-10-26": {
-   "missed entry": -0.5,
+   "missed entry": -0.4,
    "platform error": 689.5
   },
   "2026-11-02": {
@@ -724,9 +724,9 @@
    "hand intervention": 2441.29
   }
  },
- "leaked": -1387.86,
+ "leaked": -1387.76,
  "windfall": 5208.99,
- "net": 3821.13,
+ "net": 3821.23,
  "top5": [
   {
    "bucket": "hand intervention",
