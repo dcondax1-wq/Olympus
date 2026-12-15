@@ -51,7 +51,7 @@ exist then.
 |---|---|---|---|---|
 | **F1 K8 clock bets** (the armed set) | gold DOWN 05:15, gold UP 16:45, silver UP 16:45; $2.50; 70c cap; +20 s taker walk of the public tape; exact fee | Nov 19 - Dec 14 (Dec 5-14 never looked at before tonight) | **50 bets, 64% won, +$26.56** (+$0.53 a bet, max drawdown -$7.83). Dec 5-14 alone: 18 bets, 61%, +$7.63. Per leg: gold 16:45 +$23.29, silver 16:45 +$2.19, gold 05:15 +$1.08 | **PASS (still positive), but weaker**: 64% vs 76% in the Oct-Dec check (z about -1.9). Above the 58% kill line |
 | K8 price creep (is anyone copying it?) | average price paid per month | Aug - Dec | 51.4c, 51.9c, 51.7c, 51.0c, 52.0c: **no creep**. Won %: Aug 62, Sep 76, Oct 79, Nov 76, Dec 60 | December looks like August, not like a dying edge. Watch |
-| **F2 Team A "sell the longshot"** (buy NO at 90-99.5c, 10-30 min before close) | crypto 15-min, BTC/ETH hourly, S&P / Nasdaq hourly; spread <= 4c | Nov 11 - Dec 14 (Team A's data ended Nov 10) | F2_NUMBERS | **FAIL** |
+| **F2 Team A "sell the longshot"** (buy NO at 90-99.5c, 10-30 min before close) | crypto 15-min, BTC/ETH hourly, S&P / Nasdaq hourly; spread <= 4c | Nov 11 - Dec 14 (Team A's data ended Nov 10) | **2,435 bets (39,338 markets scanned), 94.5% won, -1.3% per $1** (95% range -3.0% to +0.1%); with Kalshi's real fee rounding -2.1% at $1 bets, -1.4% at $10 bets. By family: 15-min crypto -0.9%, hourly crypto +0.8% (range spans 0), S&P/Nasdaq hourly **-4.7%** (range -9.1% to -1.0%). Team A had +0.7% | **FAIL** |
 | **F3 Team C gas NO at 95-99c, 3 h out** | daily AAA gas | Nov 10 - Dec 14 | 17 bets, 17 won, +2.3% per $1; +$3.33 a month at $10 bets (Team C: 159 of 159) | **WATCH** (17 bets proves nothing: one loss at 98c costs ~50 wins) |
 
 Same-code check: re-scoring the K8 Oct 5 - Dec 4 half with tonight's code gives +$132.72 on 131 bets, exactly the K8-cond study's
@@ -63,7 +63,7 @@ number, so the forward numbers come from the same rules.
 |---|---|---|
 | K8 clock bets, $2.50 a bet ($55 bankroll) | about **+$29 a month** on the forward record (it was +$64 in Oct-Dec); 3 bets a weekday | Ready but never armed: the owner's key + phrase on the PC. Nothing changed tonight |
 | K8 at $10 a bet | about +$115 a month IF fills hold (the 45 s tape usually fills $10; not proven above that) | Needs a bigger bankroll rule; owner decision |
-| Sell the longshot (F2) | **loses**: about -$18 per $1,000 staked | No. Dropped from the watch list |
+| Sell the longshot (F2) | **loses**: about -$14 per $1,000 staked at $10 bets (-$21 at $1 bets) | No. Dropped from the watch list |
 | Gas NO 95-99c (F3) | about +$3 a month at $10 | No: too small and unproven. Stays watch |
 
 Fixes found and their owners:
