@@ -1,0 +1,116 @@
+{
+ "2021-25": {
+  "episodes": 11,
+  "next10_avgR": [
+   -0.64,
+   -0.01,
+   -0.73,
+   0.23,
+   0.11,
+   -0.27,
+   0.27,
+   -0.14,
+   -0.19,
+   -0.28,
+   0.92
+  ],
+  "next20_avgR": [
+   -0.17,
+   -0.26,
+   -0.61,
+   0.01,
+   -0.05,
+   -0.29,
+   0.32,
+   0.33,
+   -0.35,
+   0.08,
+   0.36
+  ],
+  "all_next10_mean": -0.066,
+  "span_avgR": 0.014
+ },
+ "2026 to Oct 16": {
+  "episodes": 2,
+  "next10_avgR": [
+   2.49,
+   1.72
+  ],
+  "next20_avgR": [
+   1.65,
+   0.69
+  ],
+  "all_next10_mean": 2.108,
+  "span_avgR": 0.812
+ },
+ "by_year": {
+  "2021": {
+   "n": 22,
+   "avgR": -0.347,
+   "net": -3525.6
+  },
+  "2022": {
+   "n": 116,
+   "avgR": 0.294,
+   "net": 13933.36
+  },
+  "2023": {
+   "n": 124,
+   "avgR": -0.218,
+   "net": -13024.66
+  },
+  "2024": {
+   "n": 135,
+   "avgR": 0.053,
+   "net": 671.36
+  },
+  "2025": {
+   "n": 114,
+   "avgR": 0.007,
+   "net": 3210.48
+  },
+  "2026": {
+   "n": 130,
+   "avgR": 0.702,
+   "net": 42446.58
+  }
+ },
+ "eval_50k_now_fixed250": {
+  "2026 Jan-Jun": {
+   "pass_pct": 93.5,
+   "fail_pct": 6.0,
+   "open_pct": 0.4,
+   "median_trades_to_pass": 6,
+   "next8_usd_mean": 1696,
+   "next8_usd_p10": -749,
+   "next8_usd_p90": 4254
+  },
+  "2026 Jul-Oct": {
+   "pass_pct": 93.9,
+   "fail_pct": 5.7,
+   "open_pct": 0.4,
+   "median_trades_to_pass": 7,
+   "next8_usd_mean": 1475,
+   "next8_usd_p10": -463,
+   "next8_usd_p90": 3549
+  },
+  "2021-25 (5m)": {
+   "pass_pct": 43.8,
+   "fail_pct": 45.5,
+   "open_pct": 10.7,
+   "median_trades_to_pass": 12,
+   "next8_usd_mean": 35,
+   "next8_usd_p10": -1274,
+   "next8_usd_p90": 1530
+  },
+  "slump repeats": {
+   "pass_pct": 0.0,
+   "fail_pct": 100.0,
+   "open_pct": 0.0,
+   "median_trades_to_pass": null,
+   "next8_usd_mean": -1245,
+   "next8_usd_p10": -1729,
+   "next8_usd_p90": -786
+  }
+ }
+}
