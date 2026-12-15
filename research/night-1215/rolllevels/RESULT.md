@@ -1,68 +1,66 @@
-# Night 12-15 · Roll levels: after the Dec->Mar roll, every LIT / ATLAS level on ONE contract
+# Night 12-15 · Roll levels + contract management
 
-Branch `night-1215-rolllevels`. Paper only, nothing armed, no live config touched. Bot code change (engine/pcbars.py,
-engine/live.py) for the lead to red-team and land.
+Branch `night-1215-rolllevels` (commits `ba53ddea` roll-levels fix, `8f4e376a` contract management, + this file).
+Paper only, nothing armed, no live config touched. This changes bot code (`engine/contracts.py` new, `engine/pcbars.py`,
+`engine/live.py`), so the lead red-teams it before landing.
 
 ## Short answer
 
 | What | Result |
 |---|---|
-| Were live LIT levels still mixed today? | **Yes, two ways.** (1) Today every level the PC uses (PDH/PDL, PWH/PWL, PMH/PML, gaps) sits **1.25 pts = 5 ticks = $2.50 a micro** under the backtest's prices: the 12-14 repair lifted December bars by a hand-measured +275.50, the history it merges with was back-adjusted by the recorded +276.75. (2) **After the next data refresh** (the TradingView file gets bars after the roll) the old repair lifts the file's *already-adjusted* bars a second time: November's high (PMH) comes out **226 pts too high** - a truly mixed history. |
-| Fixed at the source | NinjaTrader's bars (chart file, the bot's archive, the cloud's copy) get the roll step lifted **before** they meet the history, by the **recorded** gap in `data/NQ_rolls.json` / `ES_rolls.json`. The old pass on the merged frame stays as a safety net (it now finds nothing). |
-| Automatic for every future roll (Mar->Jun ...) | Yes. No hand-made table needed: the roll window comes from the contract calendar (9 days before the old contract's 3rd-Friday expiry to the day after), the gap from the rolls file; a roll not recorded yet uses the carry estimate (price x carry_pct, ~10-15 pts close) until data_pull records it. A chart switched mid-week (step at a daily 18:00 open) is found too; an archive that still holds the older roll is lifted for both. |
-| ATLAS | Same problem in principle (it reads exactly the frame LIT reads, `LiveBot._merged`), so the same fix covers it. On the replay its 86-87 entries were identical mixed vs clean (EMA/MACD/session rules barely see a step 3 days back), so it was not hurt in practice. |
-| Cloud monitor + fast-entry watcher | Also go through `LiveBot._merged` -> fixed by the same change. |
-| Money effect | On the replayed 6 weeks (33 LIT signals, 22 trades) the old code gave the **same entry times and sides**, but every pre-roll price 1.25 pts off. The 226-pt PMH error did not flip a trade on this sample, but a wrong monthly level is exactly what produced the 12-13 "Friday's high taken, shorts only" mistake. After the fix: 0 differences. |
+| Are live LIT levels still mixed today? | **Yes, two ways.** (1) **Today** every level the PC uses (PDH/PDL, PWH/PWL, PMH/PML, gaps) sits **1.25 pts (5 ticks, $2.50 a micro) below** the backtest's prices. The 12-14 repair lifted the December bars by a hand-measured +275.50, but the history it merges them with was back-adjusted by the recorded +276.75. (2) **After the next data refresh** (once the TradingView file has bars from after the roll), the old repair lifts the file's *already-adjusted* bars a second time. November's high (PMH) comes out **226 pts too high**, a truly mixed window. |
+| Fixed at the source | NinjaTrader's bars (the chart file, the bot's archive, the cloud's copy) get the roll step lifted **before** they meet the history, by the **recorded** gap in `data/<SYM>_rolls.json`. The old pass on the merged frame stays as a safety net and now finds nothing. |
+| Contract management (lead's ASCENDANCY §12) | New `engine/contracts.py`. Contract names (`MNQ 03-27` ↔ `NQH27`), the quarterly cycle and expiries. The roll calendar is data (`data/NQ_rolls.json`, `ES_rolls.json`). `contract_at` / `label` name the contract each bar traded on. Back-adjustment is explicit and reversible: `to_raw` / `to_adjusted`, and each frame records its basis. `normalize` repairs a roll step left in a feed. `guard` checks whether a window is on one contract. |
+| Guard + entry block | Every poll the bot checks the LIT window; `health["contract"]` holds the result and the LIT state holds `basis` (e.g. `NQH27`). A mixed window always logs **MIXED CONTRACTS**. With `"contract_guard": "block"` (start cfg or live_model.json) it also **blocks new entries** like DATA STALE until the window is clean; open trades are still managed. **The default is `"warn"` (log only)**, so nothing changes for trading until the owner/lead turns it on. |
+| Every future roll is automatic | No hand-made table. The step window comes from the calendar: 9 days before the old contract's 3rd-Friday expiry to the day after. The gap comes from the rolls file. If a roll is not recorded yet, the carry estimate (price × carry_pct, about 10-20 pts close) covers it for a day or two until `data_pull` records the real gap. Also handled: a chart switched mid-week (step at a daily 18:00 open), and an archive that still holds the older roll (both lifted). **Mar→Jun 2027 simulated end to end through the bot, including the DST change: exact.** |
+| ES | Same code. `ES_rolls.json`, MES chart; tested on 4 real ES rolls. |
+| ATLAS | Reads exactly the frame LIT reads (`LiveBot._merged`), so it is covered. On the replay its 86-87 trades were identical mixed vs clean (it was not hurt in practice), and identical normalized vs clean. |
+| Cloud monitor + fast-entry watcher | Both go through `LiveBot._merged`, so the same fix covers them. |
+| Money effect | On 6 replayed weeks (33 LIT signals, 22 trades) the old code gave the **same entry times and sides**, but every price before the roll was 1.25 pts off: 62 signal / 44 trade price mismatches, now 0. The 226-pt PMH error did not flip a trade on this sample. Even so, a wrong monthly level is exactly what produced 12-13's "Friday's high taken, shorts only". |
 
-## Proof (before -> after)
+## Proof (before → after)
 
-`python -X utf8 research/night-1215/rolllevels/prove_mixed.py` replays the PC bot's own merge (LiveBot._merged:
-TradingView export + NinjaTrader archive + chart file + roll repair) on real NQ bars moved onto the December dates, with the
-TradingView export already on March (as the repo's `data/NQ_5m.csv` is, to Fri 12-11) and NinjaTrader still on December
-before the Sun 12-13 18:00 ET open. LIT window from 10-24, 9,483 bars, levels checked for 12-14 and 12-15.
+`python -X utf8 research/night-1215/rolllevels/prove_mixed.py` replays the PC bot's own merge (TradingView export,
+NinjaTrader archive, chart file, repair) on real NQ bars moved onto the December dates. The export is already on March,
+as the repo's `data/NQ_5m.csv` is, up to Fri 12-11. NinjaTrader is still on December before the Sun 12-13 18:00 ET open.
+The LIT window starts 10-24 (9,483 bars).
 
 | Scenario | Before: worst level error | After |
 |---|---|---|
-| A. Today: export to Fri 12-11, archive since 10-19 | 1.25 pts (all 9,015 pre-roll bars -1.25) | 0.00 |
+| A. Today: export to Fri 12-11, archive since 10-19 | 1.25 pts (all 9,015 pre-roll bars at -1.25) | 0.00 |
 | B. Today: export to Fri 12-11, archive since 11-20 | 1.25 pts | 0.00 |
-| C. After the next data refresh: export to Mon 12-14 | **226.25 pts** (3,735 bars +275.5 too high, 5,280 at -1.25: three price levels in one window) | 0.00 |
+| C. After the next data refresh: export to Mon 12-14 | **226.25 pts** (3 price levels in one window: 3,735 bars +275.5, 5,280 at -1.25) | 0.00 |
 
-LIT signals/trades vs the clean history: before 62 signal / 44 trade price mismatches (same times + sides), after 0.
-
-## What changed
-
-- `engine/pcbars.py`: `contract_code`, `rolls_file` (cached), `roll_spec` (the roll into a contract: recorded gap > the old
-  hand-made Dec entry > carry estimate; window from the calendar), `roll_steps` (the roll into the chart's contract and
-  the one before it), `roll_step` / `roll_repair` now generic (the old `table=` form kept for tests). Weekend step first
-  (tolerance 35% of the gap), else exactly one daily-open step (15%); two candidates = ambiguous = nothing moves (fails closed).
-- `engine/live.py`: `_chart_contract`, `_roll_fix`; the archive is repaired in `_hist_tail` and the fresh bars in
-  `_merged` before `merge_basis`; the old final pass stays; the log line now says which gap was used ("recorded roll gap").
-- Tests: new `tests/test_roll_levels.py` (18 checks: the three histories = the clean back-adjusted bars bar for bar,
-  LIT levels + signals + trades = truth, ATLAS trades = truth, a Jun->Sep 2027 roll with no table entry recorded /
-  estimated / no file, mid-week step, two rolls in one archive, window edges), added to `run_area nq`.
-  `tests/test_rollfix.py` now expects the recorded gap (+276.75 NQ, +63.75 ES) instead of 275.50 / 65.00 and its harness
-  gets the rolls files the real PC has.
-
-## Tests
+## Tests (final code)
 
 | Suite | Before | After |
 |---|---|---|
-| tests.test_rollfix | 20/20 | 20/20 (now on the recorded gap) |
-| tests.test_roll_levels (new) | - (old code: fails R/F checks) | 18/18 |
-| tests.test_lit_live (full) | see below | see below |
+| tests.test_contracts (new) | - | **20/20**. Raw↔adjusted round trip exact over the whole NQ + ES history. 16 NQ + 4 ES recorded rolls normalize back to the clean history to the tick. Every LIT market value (23,269 values: context, levels, per-bar arrays, candidates) and all 87 ATLAS trades match clean vs normalized. Mar→Jun 2027 through the bot: window, levels, LIT signals/trades and ATLAS trades = truth, basis NQM27. Unrepairable window + "block": entries blocked; with "warn" it only logs. |
+| tests.test_roll_levels (new) | old code fails the R/F checks | **18/18** |
+| tests.test_rollfix | 20/20 | 20/20 (now expects the recorded gap: +276.75 NQ, +63.75 ES) |
+| test_roll / test_dec_roll / test_roll_dec_audit / test_nt_roll_guard | 23/43/24/10 | 23/23, 43/43, 24/24, 10/10 |
+| test_no_yahoo / test_pc_bars / test_guards / test_faults | pass | 23/23, 75/75, 82/82, 34/34 |
+| tests.test_lit_live (full) | 0 diffs (12-14 run) | **OK**: day-end 120/120 trades identical; intraday 9,941 polls, 0 differences (+29 on the known Good Friday 04-03); LiveBot entries 2/2, exits 2/2 |
 | engine.ninjatrader --selftest | ok | ok |
-| roll suites (test_roll, test_dec_roll, test_roll_dec_audit, test_nt_roll_guard), no_yahoo, pc_bars, smoke | see below | see below |
+| tests/smoke.py | 10/11 | 10/11. The red is `test_atlas_deep` d., which fails the same way without this branch (pre-existing, not touched). |
 
-TESTS_PLACEHOLDER
+## Findings outside the fix (no action taken)
+
+- **The research history has two June splices that look wrong.** At the Jun 2025 and Jun 2026 rolls (NQ and ES both;
+  2026's gap came from `carry_model`, not a measured jump), the back-adjusted history still has a roll-sized weekend jump:
+  +224 pts NQ / +43.75 ES on Sun 2026-06-14. The guard flags both. It could be a real weekend move, but more likely the
+  recorded gap is about 220 pts off, which would shift every level before June 2026 in the research data. Worth a data
+  check; a strategy-test question, not touched here.
 
 ## Risks / for the red-team
 
-1. **Levels move up 1.25 pts on the PC the moment this lands** (now the backtest's basis). Intended; it is the backtest's.
-   Whether March's "real" Friday prices were +275.50 or +276.75 is within the day's spread noise; the backtest is +276.75.
-2. The carry estimate for an unrecorded roll can be ~10-20 pts off for a day or two (better than 277 off). data_pull
-   records the real gap from the PC's bars; the PC picks it up on its next auto-update.
-3. A mid-week daily-open step is now accepted (15% tolerance, only when no weekend candidate exists). A real ~1% gap at a
-   daily open inside the 10-day roll window, while the chart has a roll step of its own, would make it ambiguous ->
-   nothing moves (as before), never a wrong lift.
-4. Display/audit tools that merge the raw archive themselves (engine/fill_audit.py, engine/insight_api.py,
-   tools/datacity/bars.py, engine/botctl.py) still see the raw step; they make no trading decisions. Not touched tonight.
+1. **PC levels move up 1.25 pts the moment this lands**, onto the backtest's basis. That is intended. Whether March's real
+   Friday prices were +275.50 or +276.75 is within the day's spread noise; the backtest uses +276.75.
+2. The carry estimate for an unrecorded roll can be 10-20 pts off for a day or two (versus 277 off before).
+3. A mid-week daily-open step is now accepted: 15% tolerance, and only when there is no weekend candidate. Two candidates
+   make it ambiguous, so nothing moves and the guard says mixed. With "block" on, that stops new entries until it is clean.
+4. The guard's default is "warn". Turning on "block" is a live-behaviour switch for the owner/lead (live_model.json was
+   not edited).
+5. Display/audit tools that merge the raw archive themselves (`engine/fill_audit.py`, `engine/insight_api.py`,
+   `tools/datacity/bars.py`, `engine/botctl.py`) still see the raw step. They make no trading decisions; next step: route
+   them through `contracts.normalize`.
