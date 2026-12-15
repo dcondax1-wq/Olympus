@@ -151,7 +151,7 @@ export class Temple {
     // incense: 36 puffs per censer
     const nS = this.censers.length * 36, sp = new Float32Array(nS * 3);
     for (let i = 0; i < nS; i++) { const [x, z] = this.censers[i % this.censers.length]; sp[i * 3] = x; sp[i * 3 + 1] = FLOOR_Y + 2; sp[i * 3 + 2] = z; }
-    this.smoke = points(T, sp, nS, SMOKE_VS, SMOKE_FS, { uTime: this.uTime, uPx: this.uPx, uCol: { value: new T.Color('#e6dcc4') } }, T.NormalBlending);
+    this.smoke = points(T, sp, nS, SMOKE_VS, SMOKE_FS, { uTime: this.uTime, uPx: this.uPx, uCol: { value: new T.Color('#dadde1') } }, T.NormalBlending);
     this.smoke.renderOrder = 5;
     // dust in the light: a volume over the floor
     this.nDust = 240;
@@ -200,7 +200,7 @@ export class Temple {
     g.add(this.shadows);
     // the moon: a soft halo and a bright disc, far behind the default view
     this.halo = glowSprite(T, 0xebd4a0, 70, 0.22); this.halo.position.set(48, 40, -88);
-    this.moon = glowSprite(T, 0xf3ece0, 9, 0.95); this.moon.position.copy(this.halo.position);
+    this.moon = glowSprite(T, 0xeaedf1, 9, 0.95); this.moon.position.copy(this.halo.position);
     this.halo.material.fog = this.moon.material.fog = false;
     g.add(this.halo, this.moon);
     // the braziers' light

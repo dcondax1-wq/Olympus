@@ -125,23 +125,23 @@ function pipeCanvas(P) {
     for (let k = 0; k < 2; k++) {
       g.beginPath();
       for (let y = top; y <= bot; y += 6) { const x = cx + (k ? 1 : -1) * wOf(y); y === top ? g.moveTo(x, y) : g.lineTo(x, y); }
-      const gr = g.createLinearGradient(0, top, 0, bot); gr.addColorStop(0, 'rgba(157,89,238,.85)'); gr.addColorStop(1, 'rgba(241,193,75,.75)');
-      g.strokeStyle = gr; g.lineWidth = 2; g.shadowColor = '#9d59ee'; g.shadowBlur = 14; g.stroke(); g.shadowBlur = 0;
+      const gr = g.createLinearGradient(0, top, 0, bot); gr.addColorStop(0, 'rgba(122, 125, 129, .85)'); gr.addColorStop(1, 'rgba(241,193,75,.75)');
+      g.strokeStyle = gr; g.lineWidth = 2; g.shadowColor = '#7a7d81'; g.shadowBlur = 14; g.stroke(); g.shadowBlur = 0;
     }
     STATIONS.forEach((st, i) => {
       const y = yOf(i), w = wOf(y), live = P.live === i, taken = st.step === 8;
       if (!live) {        // the live ring pulses: drawn each frame in frame()
         g.beginPath(); g.ellipse(cx, y, w, w * 0.22, 0, 0, Math.PI * 2);
-        g.strokeStyle = taken ? 'rgba(119,219,137,.9)' : 'rgba(157,89,238,.55)';
-        g.lineWidth = taken ? 2.4 : 1.3; g.shadowColor = taken ? '#77db89' : '#9d59ee'; g.shadowBlur = 10; g.stroke(); g.shadowBlur = 0;
+        g.strokeStyle = taken ? 'rgba(119,219,137,.9)' : 'rgba(122, 125, 129, .55)';
+        g.lineWidth = taken ? 2.4 : 1.3; g.shadowColor = taken ? '#77db89' : '#7a7d81'; g.shadowBlur = 10; g.stroke(); g.shadowBlur = 0;
       }
-      g.fillStyle = taken ? '#77db89' : live ? '#f1c14b' : '#dacbf0'; g.font = `${taken ? 700 : 600} 12px system-ui, sans-serif`; g.textAlign = 'left';
+      g.fillStyle = taken ? '#77db89' : live ? '#f1c14b' : '#cfd2d6'; g.font = `${taken ? 700 : 600} 12px system-ui, sans-serif`; g.textAlign = 'left';
       const n = P.cnt[st.step] || 0;
       g.fillText(taken ? `TAKEN ${n.toLocaleString('en-US')}` : st.gate, 10, y - 4);
-      if (!taken) { g.fillStyle = 'rgba(169,156,194,.9)'; g.font = '12px system-ui, sans-serif'; g.fillText(`-${n.toLocaleString('en-US')}`, 10, y + 11); }
+      if (!taken) { g.fillStyle = 'rgba(159, 162, 166, .9)'; g.font = '12px system-ui, sans-serif'; g.fillText(`-${n.toLocaleString('en-US')}`, 10, y + 11); }
       if (live) { g.fillStyle = '#f1c14b'; g.font = '700 12px system-ui, sans-serif'; g.textAlign = 'right'; g.fillText('NOW', W - 10, y - 4); }
     });
-    g.fillStyle = 'rgba(218,203,240,.9)'; g.font = '600 12px system-ui, sans-serif'; g.textAlign = 'center';
+    g.fillStyle = 'rgba(207, 210, 214, .9)'; g.font = '600 12px system-ui, sans-serif'; g.textAlign = 'center';
     g.fillText(`${(P.total || 0).toLocaleString('en-US')} setups since 2021 enter here`, cx, 18);
   }
   let lastT = 0;
@@ -171,7 +171,7 @@ function pipeCanvas(P) {
       const y = p.y + Math.sin(p.a) * w * 0.22 * p.r;
       const taken = STATIONS[p.i].step === 8 && p.y >= yStop;
       g.globalAlpha = Math.max(0, Math.min(1, p.life)) * (p.y < top ? 0.3 : 1);
-      const sp = sprite(taken ? '#77db89' : p.out ? 'rgba(239,154,154,.9)' : '#c9a7ff', taken ? 2.8 : 1.8, 8);
+      const sp = sprite(taken ? '#77db89' : p.out ? 'rgba(239,154,154,.9)' : '#b4b7bb', taken ? 2.8 : 1.8, 8);
       g.drawImage(sp.c, x - sp.pad, y - sp.pad, sp.pad * 2, sp.pad * 2);
       g.globalAlpha = 1;
       if (p.life <= 0) Object.assign(p, spawn());

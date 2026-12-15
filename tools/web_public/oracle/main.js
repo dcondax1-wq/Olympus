@@ -59,7 +59,7 @@ try {
     const note = document.createElement('p');
     note.textContent = 'Visuals are unavailable on this device. The market numbers and replay still work.';
     note.setAttribute('role', 'status');
-    note.style.cssText = 'position:absolute;top:42%;left:16px;right:16px;text-align:center;color:#ebe3d1;font:600 14px/1.5 system-ui,sans-serif';
+    note.style.cssText = 'position:absolute;top:42%;left:16px;right:16px;text-align:center;color:#e1e4e8;font:600 14px/1.5 system-ui,sans-serif';
     document.getElementById('nogl').append(note);
   }
   O?.ready();                                  // the numbers still update: the page is up
@@ -369,7 +369,7 @@ window.oracle = {
 };
 
 (async () => {
-  try { await Promise.race([document.fonts.load('600 44px Georgia'), new Promise((r) => setTimeout(r, 1500))]); } catch (_) { /* system font */ }
+  try { await Promise.race([document.fonts.load('600 44px Inter'), new Promise((r) => setTimeout(r, 1500))]); } catch (_) { /* system font */ }
   if (forced) await startDemo();
   else await refresh(true);
   loop();

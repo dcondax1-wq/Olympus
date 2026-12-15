@@ -12,7 +12,7 @@ const STAR = { done: 0xebd092, now: 0xebc262, todo: 0x66593a, skip: 0x6a453a };
 /** The weather's colours: calm teal at a low VIX, violet in between, magenta / red when fear is high. */
 export function weatherOf(w) {
   const vix = w && w.vix && w.vix.vix, reg = (w && w.regime) || {};
-  const pal = vix == null ? [0xc8a24a, 0xe0b060] : vix < 15 ? [0x9aaa62, 0xc8a24a] : vix < 21 ? [0xc8a24a, 0xe0b060]
+  const pal = vix == null ? [0xf1c14b, 0xf1c14b] : vix < 15 ? [0x9aaa62, 0xf1c14b] : vix < 21 ? [0xf1c14b, 0xf1c14b]
     : vix < 28 ? [0xe0a060, 0xc0603f] : [0xc0603f, 0x8a3a2a];
   const vol = reg.vol || (w && w.atr != null ? 'normal' : 'quiet');
   return { a: pal[0], b: pal[1], intensity: vol === 'high' ? 1.0 : vol === 'quiet' ? 0.45 : 0.72,
@@ -107,7 +107,7 @@ export class Sky {
     // 16 x 8 (224 triangles) instead of 32 x 16 (960), part of the phone budget (2026-11-16)
     this.dome = new T.Mesh(new T.SphereGeometry(300, 16, 8), new T.ShaderMaterial({
       side: T.BackSide, depthWrite: false, fog: false,
-      uniforms: { uTop: { value: new T.Color(0x2b2436) }, uHor: { value: new T.Color(0x6a4a30) } },
+      uniforms: { uTop: { value: new T.Color(0x25282c) }, uHor: { value: new T.Color(0x6a4a30) } },
       vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
       fragmentShader: 'uniform vec3 uTop; uniform vec3 uHor; varying vec3 vD; void main(){ float vY = normalize(vD).y; gl_FragColor = vec4(mix(uHor, uTop, smoothstep(-0.15, 0.6, vY)), 1.0); }',
     }));
@@ -166,7 +166,7 @@ export class Sky {
       u.uI.value = wx.intensity * 0.62;
       u.uFlow.value = wx.flow;
     }
-    if (this.dome) this.dome.material.uniforms.uHor.value.setHex(wx.b).multiplyScalar(0.25).add(new this.T.Color(0x3a2a1c));
+    if (this.dome) this.dome.material.uniforms.uHor.value.setHex(wx.b).multiplyScalar(0.25).add(new this.T.Color(0x2b2e32));
   }
 
   // ---------------------------------------------------------------- the session clock
@@ -213,10 +213,10 @@ export class Sky {
       return new T.Vector3(u * 5.6, 0.9 * (1 - u * u) + (i % 2 ? 0.35 : -0.15), 0);
     });
     STAGES.forEach(([, label], i) => {
-      const s = glowSprite(T, STAR.todo, 0.8, 1), core = glowSprite(T, 0xf3ece0, 0.22, 0.5);
+      const s = glowSprite(T, STAR.todo, 0.8, 1), core = glowSprite(T, 0xeaedf1, 0.22, 0.5);
       s.position.copy(pts[i]);
       core.position.copy(pts[i]);
-      const l = labelSprite(T, label, '#c8b78f', 0.44);
+      const l = labelSprite(T, label, '#b6b9bd', 0.44);
       l.position.copy(pts[i]).add(new T.Vector3(0, i % 2 ? 0.62 : -0.62, 0));
       g.add(s, core, l);
       stars.push({ s, core, ignite: 0 });
@@ -229,7 +229,7 @@ export class Sky {
     lg.setAttribute('color', new T.BufferAttribute(new Float32Array(lp.length), 3));
     const lines = new T.LineSegments(lg, new T.LineBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false }));
     g.add(lines);
-    this.spark = glowSprite(T, 0xebdfb1, 1.1, 0);
+    this.spark = glowSprite(T, 0xdcdfe3, 1.1, 0);
     g.add(this.spark);
     this.g.add(g);
     this.stars3 = { g, stars, labels, lines, pts, states: STAGES.map(() => 'todo'), sparkT: 1, sparkFrom: 0, sparkTo: 0 };
@@ -256,11 +256,11 @@ export class Sky {
     S.states.forEach((st, i) => {
       S.stars[i].s.material.color.setHex(STAR[st] ?? STAR.todo);
       S.stars[i].core.material.opacity = st === 'todo' || st === 'skip' ? 0.15 : 0.95;
-      setLabel(S.labels[i], S.labels[i].userData.label.text, st === 'now' ? '#ebd18e' : st === 'done' ? '#ebd9b0' : '#8c7e5d');
+      setLabel(S.labels[i], S.labels[i].userData.label.text, st === 'now' ? '#ebd18e' : st === 'done' ? '#d8dbdf' : '#8c7e5d');
       S.labels[i].visible = !this.lite || st === 'now';
       if (i < S.states.length - 1) {
         const on = (st === 'done' || st === 'now') && (S.states[i + 1] === 'done' || S.states[i + 1] === 'now');
-        tmp.setHex(on ? 0xebd092 : 0x403723);
+        tmp.setHex(on ? 0xebd092 : 0x35383c);
         C.setXYZ(i * 2, tmp.r, tmp.g, tmp.b);
         C.setXYZ(i * 2 + 1, tmp.r, tmp.g, tmp.b);
       }

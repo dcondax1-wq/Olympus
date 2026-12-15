@@ -1,12 +1,12 @@
 /* AGORA app base (docs/DESIGN_AGORA.md, olympus/agora.css): marble cards, serif headings, gold rule. Only layout lives here; every colour is an --ag-* token.
    Safe areas on every edge; the page ends 176 px above the bottom (Jarvis's orb owns the bottom-right corner); every tap target is at least 44 px; no sideways scroll at 375 px. */
-:root { --acc: var(--oly-accent, var(--oly-th-a8, #c8a24a)); --st: var(--oly-st, env(safe-area-inset-top, 0px)); --sr: var(--oly-sr, env(safe-area-inset-right, 0px)); --sb: var(--oly-sb, env(safe-area-inset-bottom, 0px)); --sl: var(--oly-sl, env(safe-area-inset-left, 0px)); }
+:root { --acc: var(--oly-accent, var(--oly-th-a8, #f1c14b)); --st: var(--oly-st, env(safe-area-inset-top, 0px)); --sr: var(--oly-sr, env(safe-area-inset-right, 0px)); --sb: var(--oly-sb, env(safe-area-inset-bottom, 0px)); --sl: var(--oly-sl, env(safe-area-inset-left, 0px)); }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html { background: var(--ag-night, var(--oly-th-n3, #14110e)); }
-body { margin: 0; min-height: var(--oly-vh, 100vh); overflow-x: hidden; font: 500 15px/1.45 var(--ag-sans, -apple-system, system-ui, sans-serif); color: var(--ag-text, var(--oly-th-n37, #f3ece0)); }
+html { background: var(--ag-night, var(--oly-th-n3, #0f1216)); }
+body { margin: 0; min-height: var(--oly-vh, 100vh); overflow-x: hidden; font: 500 15px/1.45 var(--ag-sans, -apple-system, system-ui, sans-serif); color: var(--ag-text, var(--oly-th-n37, #eaedf1)); }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--ag-gold, var(--oly-th-a8, #c8a24a)); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--ag-gold, var(--oly-th-a8, #f1c14b)); outline-offset: 2px; }
 [hidden] { display: none !important; }
 #app { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: calc(var(--st) + 14px) calc(var(--sr) + 16px) calc(176px + var(--sb)) calc(var(--sl) + 16px); }
 html.framed #app { padding-top: 12px; }
@@ -17,19 +17,19 @@ html.framed #app { padding-top: 12px; }
 .brand .sub { margin: 6px 0 0; font-size: 0.9375rem; color: var(--ag-soft); }
 .tags { display: flex; gap: 6px; align-items: center; flex: none; }
 .tag { padding: 5px 10px; border-radius: 999px; font: 700 12px/1 var(--ag-sans); letter-spacing: .02em; border: 1px solid var(--ag-line); color: var(--ag-soft); }
-.tag.demo { color: var(--oly-th-n3, #1b1610); background: var(--ag-sun); border-color: transparent; }
+.tag.demo { color: var(--oly-th-n3, #14171b); background: var(--ag-sun); border-color: transparent; }
 .card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
 .card > h2 { margin: 0; }
 .lead { margin: 0; font-size: 15px; color: var(--ag-soft); }
 .note { margin: 0; font-size: 0.9375rem; color: var(--ag-muted); }
 #status.note, #src.note { font-size: 13px; }   /* a11y exception: the two lines above the live chart (it must stay on the first 390 x 844 screen) */
-.pos { color: var(--ag-olive-text, var(--oly-th-g8, #a0ac6e)); } .neg { color: var(--ag-terra-text, var(--oly-th-r10, #e08a6b)); } .soft { color: var(--ag-soft); }
+.pos { color: var(--ag-olive-text, var(--oly-th-g8, #77db89)); } .neg { color: var(--ag-terra-text, var(--oly-th-r10, #e0918a)); } .soft { color: var(--ag-soft); }
 .kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin: 0; font-size: 14px; }
 .kv dt { color: var(--ag-soft); } .kv dd { margin: 0; text-align: right; font-family: var(--ag-num); font-variant-numeric: tabular-nums; font-weight: 600; }
-.pill { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; font: 700 12px var(--ag-sans); border: 1px solid var(--ag-line); color: var(--ag-soft); background: var(--oly-th-n4, #211c16); white-space: nowrap; }
-.pill.ok { color: var(--ag-olive-text, var(--oly-th-g8, #a0ac6e)); border-color: var(--oly-th-n10, #4c5530); } .pill.warn { color: var(--ag-sun); border-color: var(--oly-th-a3, #6e5424); } .pill.bad { color: var(--ag-terra-text, var(--oly-th-r10, #e08a6b)); border-color: var(--oly-th-r3, #6e3424); }
+.pill { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; font: 700 12px var(--ag-sans); border: 1px solid var(--ag-line); color: var(--ag-soft); background: var(--oly-th-n4, #1a1d21); white-space: nowrap; }
+.pill.ok { color: var(--ag-olive-text, var(--oly-th-g8, #77db89)); border-color: var(--oly-th-n10, #4c5530); } .pill.warn { color: var(--ag-sun); border-color: var(--oly-th-a3, #6e5424); } .pill.bad { color: var(--ag-terra-text, var(--oly-th-r10, #e0918a)); border-color: var(--oly-th-r3, #6e3424); }
 .btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; min-height: 44px; min-width: 44px; padding: 8px 16px; border-radius: var(--ag-radius-s, 12px); border: 1px solid var(--ag-line); background: var(--ag-raise); color: var(--ag-text); font: 600 15px/1.25 var(--ag-sans); }
-.btn.primary { background: linear-gradient(180deg, var(--oly-th-a9, #d4b05a), var(--ag-gold)); color: var(--oly-th-n3, #1b1610); border-color: var(--oly-th-a11, #e2c47a); }
+.btn.primary { background: linear-gradient(180deg, var(--oly-th-a9, #d4b05a), var(--ag-gold)); color: var(--oly-th-n3, #14171b); border-color: var(--oly-th-a11, #e2c47a); }
 .btn[aria-expanded="true"] { border-color: var(--ag-gold); }
 svg text { font-family: var(--ag-sans); }
 .foot { margin: 4px 0 0; font-size: 0.875rem; color: var(--ag-muted); }
@@ -37,15 +37,15 @@ svg text { font-family: var(--ag-sans); }
 .plain { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; color: var(--ag-soft); }
 
 /* NQ: the honest banner */
-.banner { display: grid; gap: 8px; padding: 16px 18px; border-radius: var(--ag-radius, 16px); border: 1px solid var(--oly-th-r3, #6e3424); border-left: 5px solid var(--ag-terra); background: linear-gradient(180deg, var(--oly-th-n5, #2c1d16), var(--oly-th-n4, #221812)); box-shadow: var(--ag-shadow); }
-.banner[data-level="warn"] { border-color: var(--oly-th-a3, #6e5424); border-left-color: var(--ag-sun); background: linear-gradient(180deg, var(--oly-th-n5, #2b2416), var(--oly-th-n4, #211c13)); }
+.banner { display: grid; gap: 8px; padding: 16px 18px; border-radius: var(--ag-radius, 16px); border: 1px solid var(--oly-th-r3, #6e3424); border-left: 5px solid var(--ag-terra); background: linear-gradient(180deg, var(--oly-th-n5, #1e2125), var(--oly-th-n4, #181b1f)); box-shadow: var(--ag-shadow); }
+.banner[data-level="warn"] { border-color: var(--oly-th-a3, #6e5424); border-left-color: var(--ag-sun); background: linear-gradient(180deg, var(--oly-th-n5, #222529), var(--oly-th-n4, #1a1d21)); }
 .banner p { margin: 0; }
 .btitle { font: 700 clamp(20px, 6vw, 25px)/1.2 var(--ag-serif); color: var(--ag-text); }
 .btext { font-size: 15px; color: var(--ag-soft); }
 .banner .btn { justify-self: start; margin-top: 4px; min-height: 44px; }
 
 /* the three columns */
-.scene { position: relative; width: 100%; aspect-ratio: 2 / 1; border-radius: var(--ag-radius-s, 12px); overflow: hidden; background: linear-gradient(180deg, var(--oly-th-n7, #3b2c1e), var(--oly-th-n4, #1d1914)); border: 1px solid var(--ag-line); }
+.scene { position: relative; width: 100%; aspect-ratio: 2 / 1; border-radius: var(--ag-radius-s, 12px); overflow: hidden; background: linear-gradient(180deg, var(--oly-th-n7, #2c2f33), var(--oly-th-n4, #171a1e)); border: 1px solid var(--ag-line); }
 .s3d, .s2d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .s3d canvas { width: 100% !important; height: 100% !important; display: block; }
 .s2d .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: nq-flame 2.6s ease-in-out infinite alternate; }
@@ -75,7 +75,7 @@ svg text { font-family: var(--ag-sans); }
 
 /* facts */
 .facts { display: grid; gap: 10px; }
-.fact { display: grid; gap: 3px; padding: 10px 12px; border-radius: var(--ag-radius-s, 12px); border: 1px solid var(--ag-line); background: var(--oly-th-n4, #1f1a15); }
+.fact { display: grid; gap: 3px; padding: 10px 12px; border-radius: var(--ag-radius-s, 12px); border: 1px solid var(--ag-line); background: var(--oly-th-n4, #181b1f); }
 .fact p { margin: 0; } .fact.main { border-color: var(--oly-th-a3, #6e5424); }
 .fline { font-size: 16px; color: var(--ag-text); } .fact.main .fline { font-size: 18px; color: var(--ag-sun); }
 .acts { display: grid; gap: 8px; }
@@ -86,7 +86,7 @@ svg text { font-family: var(--ag-sans); }
    NQ dock (60-63), so a tap anywhere outside the sheet, the top included, closes it (was 40 / 41: the app bar took the tap) */
 .veil { position: fixed; inset: 0; z-index: 80; background: rgba(var(--oly-th-n2-rgb, 12, 10, 8), .62); }
 .sheet { position: fixed; z-index: 81; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 640px; max-height: 88vh; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; padding: 16px calc(var(--sr) + 18px) calc(var(--sb) + 18px) calc(var(--sl) + 18px);
-  border-radius: 20px 20px 0 0; border: 1px solid var(--oly-th-n9, #4a3d28); border-bottom: 0; background: linear-gradient(180deg, var(--ag-raise, var(--oly-th-n5, #26211b)), var(--ag-panel, var(--oly-th-n4, #1d1914))); box-shadow: 0 -10px 30px rgba(0, 0, 0, .45); animation: nq-up .32s ease-out; }
+  border-radius: 20px 20px 0 0; border: 1px solid var(--oly-th-n9, #3c3f43); border-bottom: 0; background: linear-gradient(180deg, var(--ag-raise, var(--oly-th-n5, #1f2226)), var(--ag-panel, var(--oly-th-n4, #171a1e))); box-shadow: 0 -10px 30px rgba(0, 0, 0, .45); animation: nq-up .32s ease-out; }
 @keyframes nq-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 .sheethead { flex-wrap: nowrap; align-items: flex-start; } .sheethead h2 { font-size: 19px; line-height: 1.25; }
 .sheethead .btn { flex: none; min-height: 44px; }
@@ -95,7 +95,7 @@ svg text { font-family: var(--ag-sans); }
 .steps { margin: 0; padding-left: 22px; display: grid; gap: 12px; }
 .steps li::marker { color: var(--ag-gold); font-weight: 700; }
 .steps b { font: 600 16px/1.3 var(--ag-serif); } .steps p { margin: 4px 0 0; font-size: 14px; color: var(--ag-soft); }
-.cmd { display: block; margin-top: 6px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--ag-line); background: var(--oly-th-n3, #17130f); color: var(--ag-text); font: 500 13px/1.4 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.cmd { display: block; margin-top: 6px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--ag-line); background: var(--oly-th-n3, #111418); color: var(--ag-text); font: 500 13px/1.4 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
 html.sheet-open, html.sheet-open body { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
@@ -113,10 +113,10 @@ html[data-oly-lite="1"] .s2d .flame, html[data-oly-lite="1"] .sheet { animation:
 #app .dd .ddo { font: 400 14px/1.3 var(--ag-sans); color: var(--ag-soft); }
 #app .bot[data-level="bad"] .dd .ddv { color: var(--ag-terra-text); } #app .bot[data-level="warn"] .dd .ddv { color: var(--ag-sun); }
 #app .kv { row-gap: 8px; padding-top: 4px; }
-#app .trade { padding: 12px 0; border-top-color: rgba(var(--oly-th-n37-rgb, 243, 236, 224), .07); }
+#app .trade { padding: 12px 0; border-top-color: rgba(var(--oly-th-n37-rgb, 234, 237, 241), .07); }
 #app .tl b { font: 600 16px var(--ag-serif); } #app .tr b { font: 700 16px var(--ag-num); font-variant-numeric: tabular-nums; }
-#app .fact { border-color: rgba(var(--oly-th-n37-rgb, 243, 236, 224), .08); background: rgba(var(--oly-th-n4-rgb, 27, 23, 19), .8); padding: 12px 14px; }
-#app .fact.main { border-color: var(--ag-line-gold, rgba(var(--oly-th-a8-rgb, 200, 162, 74), .32)); background: linear-gradient(180deg, rgba(var(--oly-th-a8-rgb, 200, 162, 74), .08), rgba(var(--oly-th-n4-rgb, 27, 23, 19), .8)); }
+#app .fact { border-color: rgba(var(--oly-th-n37-rgb, 234, 237, 241), .08); background: rgba(var(--oly-th-n4-rgb, 21, 24, 28), .8); padding: 12px 14px; }
+#app .fact.main { border-color: var(--ag-line-gold, rgba(var(--oly-th-a8-rgb, 241, 193, 75), .32)); background: linear-gradient(180deg, rgba(var(--oly-th-a8-rgb, 241, 193, 75), .08), rgba(var(--oly-th-n4-rgb, 21, 24, 28), .8)); }
 #app .plan { font-size: 19px; }
 
 /* ---- the live chart (2026-11-18, nqchart.js): the PC's NinjaTrader 5-minute bars with our trades. Big (up to 440 px), the page scrolls past it
@@ -124,14 +124,14 @@ html[data-oly-lite="1"] .s2d .flame, html[data-oly-lite="1"] .sheet { animation:
 #chartCard { gap: 10px; }
 .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .chip { display: flex; align-items: center; justify-content: space-between; gap: 7px; min-height: 44px; min-width: 44px; padding: 5px 10px; border-radius: 12px; border: 1px solid var(--ag-line);
-  background: var(--ag-s1, var(--oly-th-n4, #1d1914)); color: var(--ag-soft); font: 600 14px/1.15 var(--ag-sans); text-align: left; touch-action: manipulation; }
+  background: var(--ag-s1, var(--oly-th-n4, #171a1e)); color: var(--ag-soft); font: 600 14px/1.15 var(--ag-sans); text-align: left; touch-action: manipulation; }
 .chip .cname { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .chip .cdot { flex: none; width: 10px; height: 10px; }
-.chip .cn { flex: none; min-width: 22px; padding: 2px 7px; border-radius: 999px; background: var(--oly-th-n3, #14110e); color: var(--ag-muted); font: 700 12px/1.2 var(--ag-num); text-align: center; }
-.chip[aria-pressed="true"] { border-color: var(--ag-gold); color: var(--ag-gold-hi, #dcbd6e); background: var(--oly-th-n5, #2a2217); }
-.chip[aria-pressed="true"] .cn { color: var(--ag-gold-hi, #dcbd6e); }
+.chip .cn { flex: none; min-width: 22px; padding: 2px 7px; border-radius: 999px; background: var(--oly-th-n3, #0f1216); color: var(--ag-muted); font: 700 12px/1.2 var(--ag-num); text-align: center; }
+.chip[aria-pressed="true"] { border-color: var(--ag-gold); color: var(--ag-gold-hi, #f1c14b); background: var(--oly-th-n5, #212428); }
+.chip[aria-pressed="true"] .cn { color: var(--ag-gold-hi, #f1c14b); }
 .chartbox { position: relative; height: clamp(300px, 56vh, 440px); border-radius: var(--ag-radius-s, 12px); border: 1px solid var(--ag-line); overflow: hidden; touch-action: pan-y;
-  background: linear-gradient(180deg, var(--oly-th-n4, #1b1712), var(--oly-th-n3, #14110e)); }
+  background: linear-gradient(180deg, var(--oly-th-n4, #15181c), var(--oly-th-n3, #0f1216)); }
 .chartbox.empty { height: clamp(300px, 56vh, 440px); }   /* perf 2026-11-20: the empty state keeps the box's height (CLS 0.38 when it shrank late) */
 .chart { position: absolute; inset: 0; }
 .chartmsg { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; padding: 18px; text-align: center; font-size: 15px; line-height: 1.4; color: var(--ag-soft); }
@@ -141,18 +141,18 @@ html[data-oly-lite="1"] .s2d .flame, html[data-oly-lite="1"] .sheet { animation:
 .chartfoot .btn { flex: none; min-height: 44px; padding: 8px 14px; font-size: 14px; }
 .cth { margin: 4px 0 0; font: 600 16px/1.25 var(--ag-serif); color: var(--ag-text); }
 .ctrades { margin: 0; padding: 0; list-style: none; display: grid; }
-.ctrade + .ctrade { border-top: 1px solid rgba(var(--oly-th-n37-rgb, 243, 236, 224), .07); }
+.ctrade + .ctrade { border-top: 1px solid rgba(var(--oly-th-n37-rgb, 234, 237, 241), .07); }
 .ctbtn { width: 100%; display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 56px; padding: 8px 2px; border: 0; background: transparent;
   color: inherit; text-align: left; touch-action: manipulation; }
 .ctbtn:disabled { cursor: default; opacity: .85; }
-.ctbtn:not(:disabled):active { background: rgba(var(--ag-gold-rgb, 200, 162, 74), .07); }
+.ctbtn:not(:disabled):active { background: rgba(var(--ag-gold-rgb, 241, 193, 75), .07); }
 .cdot { width: 12px; height: 12px; border-radius: 50%; background: var(--c, var(--ag-gold)); box-shadow: 0 0 0 2px rgba(0, 0, 0, .35); }
 .ctl { display: grid; gap: 2px; min-width: 0; } .ctl b { font: 600 15px/1.3 var(--ag-sans); }   /* lead 2026-11-20: rows in the page sans, the serif for headings only */ .ctl .note { font-size: 12.5px; }
 .ctr { text-align: right; } .ctr b { font: 700 16px var(--ag-num); font-variant-numeric: tabular-nums; } .ctr .openw { color: var(--ag-sun); }
 .cnone { padding: 6px 0; }
 .attrib { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; min-width: 44px; font-size: 0.9375rem; color: var(--ag-muted); text-decoration: underline; text-underline-offset: 2px; }
 @media (max-width: 360px) { .chips { grid-template-columns: minmax(0, 1fr); } }
-html[data-oly-lite="1"] .chartbox { background: var(--oly-th-n3, #14110e); }
+html[data-oly-lite="1"] .chartbox { background: var(--oly-th-n3, #0f1216); }
 
 /* night-siteqa 2026-11-20: alone (not framed in Jarvis) the corner holds only the 44 px OLYMPUS seal: 96 px + the home bar clears it, the 176 px
    seat (Jarvis's orb) stays for the framed page; no empty band at the end (owner: the bottom looked "funky"; same rule as trading.css) */

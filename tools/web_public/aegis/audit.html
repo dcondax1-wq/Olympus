@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Audit</title>
-<meta name="description" content="The Aegis audit: real checks of the bots (the Dec 9 autopsy, LIT baseline and regime, fleet exposure, strategy health) in plain words, each finding tagged evidence, math, hypothesis or unverified.">
-<meta name="theme-color" content="#000000">
+<meta name="description" content="The audit: real checks of the bots (the Dec 9 autopsy, LIT baseline and regime, fleet exposure, strategy health) in plain words, each finding tagged evidence, math, hypothesis or unverified.">
+<meta name="theme-color" content="#0f1012">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="The Audit">
@@ -22,7 +22,6 @@
 <script src="../olympus/themes.js?v=o11"></script>
 <script src="../olympus/olympus.js?v=o34" data-app="aegis"></script>
 <script src="../olympus/intro-app.js?v=i15" defer></script>
-<script src="../olympus/polis-life.js?v=pl5" defer></script>
 <script src="../olympus/a11y.js" defer></script>
 <script src="../olympus/agora-ui.js?v=20" defer></script>
 <script src="../olympus/gate-nav.js?v=g22" defer></script><!-- the way back to the Gate + Go to (olympus/gate-nav.js) -->
@@ -30,6 +29,10 @@
 <link rel="stylesheet" href="aegis.css?v=a2qdf">
 <link rel="stylesheet" href="research.css?v=r1">
 <link rel="stylesheet" href="../olympus/shell.css?v=s6"><!-- day-arenas: the one design layer, loaded last -->
+<!-- NQ Summit look (day-skin-trading 2026-12-15): Inter + the Summit skin, last, so this page matches the Trading tab -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../nq/summit.css">
 </head>
 <body>
 <main id="app">
@@ -37,7 +40,7 @@
     <div class="brand"><img src="icon.svg" alt="" width="44" height="44"><div><h1 class="ag-title">The Audit</h1><p class="sub">Real checks of the bots, in plain words</p></div></div>
     <div class="tags"><span id="demo" class="tag demo" hidden>FIXTURE</span></div>
   </header>
-  <a class="rs-back" href="./">Back to Aegis</a>
+  <a class="rs-back" href="./">Back to Risk guard</a>
   <p id="status" class="note" role="status" aria-live="polite">Loading...</p>
   <nav class="rs-nav" id="lanes" aria-label="Pick a check"></nav>
   <div id="lane" aria-live="polite"></div>

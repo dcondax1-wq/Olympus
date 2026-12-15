@@ -15,7 +15,7 @@
     var W = 360, H = 170, g = O.lineGeom(F.pts.map(function (p) { return p.v; }), W, H, 8);
     var s = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'none', class: 'cvd', 'aria-hidden': 'true' });
     var defs = sv('defs'), gr = sv('linearGradient', { id: 'cvdFill', x1: 0, y1: 0, x2: 0, y2: 1 });
-    gr.appendChild(sv('stop', { offset: 0, 'stop-color': '#9d59ee', 'stop-opacity': 0.45 })); gr.appendChild(sv('stop', { offset: 1, 'stop-color': '#9d59ee', 'stop-opacity': 0 }));
+    gr.appendChild(sv('stop', { offset: 0, 'stop-color': '#7a7d81', 'stop-opacity': 0.45 })); gr.appendChild(sv('stop', { offset: 1, 'stop-color': '#7a7d81', 'stop-opacity': 0 }));
     defs.appendChild(gr); s.appendChild(defs);
     s.appendChild(sv('line', { x1: 0, x2: W, y1: g.zeroY, y2: g.zeroY, class: 'zero' }));
     var last = g.pts[g.pts.length - 1], first = g.pts[0];

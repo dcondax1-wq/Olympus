@@ -15,9 +15,9 @@ export function createShield(canvas, opts) {
   try {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(32, 1.3, 0.1, 80);
-    scene.background = new THREE.Color('#2a2118');
-    rc = createRenderer({ canvas, scene, camera, maxDpr: 2, tint: '#c8a24a', env: 'night',
-      theme: { sky: '#3a2c1c', fog: '#2a2118', emissive: '#c8a24a', bloom: '#e0b060', accent: '#c8a24a' }, bloom: { strength: 0.2, radius: 0.5, threshold: 1.0 } });
+    scene.background = new THREE.Color('#202327');
+    rc = createRenderer({ canvas, scene, camera, maxDpr: 2, tint: '#f1c14b', env: 'night',
+      theme: { sky: '#2c2f33', fog: '#202327', emissive: '#f1c14b', bloom: '#f1c14b', accent: '#f1c14b' }, bloom: { strength: 0.2, radius: 0.5, threshold: 1.0 } });
     const q = rc.quality();
     if (q === 'low' || q === 'off') { rc.dispose(); return { ok: false, mode: 'lite', reason: 'quality ' + q }; }
     return build(rc, scene, camera, canvas, o);
@@ -32,13 +32,13 @@ function paintFace(g, w, h) {
   const c = w / 2;
   const gr = g.createRadialGradient(c * 0.8, c * 0.7, 0, c, c, c); gr.addColorStop(0, '#d39a5c'); gr.addColorStop(0.7, '#a8703e'); gr.addColorStop(1, '#7a4e2a');
   g.fillStyle = gr; g.fillRect(0, 0, w, h);
-  g.fillStyle = 'rgba(60,30,10,0.07)'; for (let i = 0; i < 700; i++) { const a = i * 2.39996, r = Math.sqrt(i / 700) * c; g.beginPath(); g.arc(c + Math.cos(a) * r, c + Math.sin(a) * r, 3 + (i % 3), 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = 'rgba(35, 38, 42, 0.07)'; for (let i = 0; i < 700; i++) { const a = i * 2.39996, r = Math.sqrt(i / 700) * c; g.beginPath(); g.arc(c + Math.cos(a) * r, c + Math.sin(a) * r, 3 + (i % 3), 0, Math.PI * 2); g.fill(); }
   // the key ring: a band near the edge
-  const ring = document.createElement('canvas'); ring.width = 512; ring.height = 32; paintMeander(ring.getContext('2d'), 512, 32, { bg: 'rgba(0,0,0,0)', fg: '#3a2010' });
+  const ring = document.createElement('canvas'); ring.width = 512; ring.height = 32; paintMeander(ring.getContext('2d'), 512, 32, { bg: 'rgba(0,0,0,0)', fg: '#24272b' });
   g.save(); g.translate(c, c); const r0 = c * 0.8;
   for (let i = 0; i < 48; i++) { g.save(); g.rotate((i / 48) * Math.PI * 2); g.drawImage(ring, (i % 16) * 32, 0, 32, 32, -r0 * 0.07, -r0 - 6, r0 * 0.14, 14); g.restore(); }
   g.restore();
-  g.strokeStyle = 'rgba(60,30,10,0.6)'; g.lineWidth = 3; for (const r of [c * 0.72, c * 0.86]) { g.beginPath(); g.arc(c, c, r, 0, Math.PI * 2); g.stroke(); }
+  g.strokeStyle = 'rgba(35, 38, 42, 0.6)'; g.lineWidth = 3; for (const r of [c * 0.72, c * 0.86]) { g.beginPath(); g.arc(c, c, r, 0, Math.PI * 2); g.stroke(); }
 }
 
 function build(rc, scene, camera, canvas, o) {
@@ -65,9 +65,9 @@ function build(rc, scene, camera, canvas, o) {
   const pts = []; for (let i = 0; i < SEG; i++) { const a = (i / SEG) * Math.PI * 2; pts.push(new THREE.Vector3(Math.sin(a) * (RIM - 0.04), Math.cos(a) * (RIM - 0.04), 0.05)); }
   const curve = new THREE.CatmullRomCurve3(pts, true);
   const tubeGeo = new THREE.TubeGeometry(curve, SEG, 0.075, RAD, true);
-  const rimMat = new THREE.MeshStandardMaterial({ color: '#f0c860', roughness: 0.26, metalness: 1.0, envMapIntensity: 2.0, emissive: new THREE.Color('#5a3c08'), emissiveIntensity: 0.35 });
+  const rimMat = new THREE.MeshStandardMaterial({ color: '#f0c860', roughness: 0.26, metalness: 1.0, envMapIntensity: 2.0, emissive: new THREE.Color('#3f4246'), emissiveIntensity: 0.35 });
   const rim = new THREE.Mesh(tubeGeo, rimMat); rim.position.z = 0.012;
-  const track = new THREE.Mesh(tubeGeo, new THREE.MeshStandardMaterial({ color: '#3e2c1c', roughness: 0.7, metalness: 0.6 })); track.scale.setScalar(0.996);
+  const track = new THREE.Mesh(tubeGeo, new THREE.MeshStandardMaterial({ color: '#2d3034', roughness: 0.7, metalness: 0.6 })); track.scale.setScalar(0.996);
   shield.add(track, rim);
   D.shade(shield); D.tune();
   D.blobs([[0, 0.1, 1.5, 0.8, yb + 0.012, 0.6]], { opacity: 0.45 });

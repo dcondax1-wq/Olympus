@@ -92,8 +92,8 @@ export class Market {
   buildComet() {
     const T = this.T;
     this.comet = new T.Group();
-    this.comet.add(glowSprite(T, COLOR.comet, 2.4, 0.9), glowSprite(T, 0xf3ece0, 0.6, 1));
-    this.pxRing = ringLine(T, 1.3, 0xebe0c7, 0.85);
+    this.comet.add(glowSprite(T, COLOR.comet, 2.4, 0.9), glowSprite(T, 0xeaedf1, 0.6, 1));
+    this.pxRing = ringLine(T, 1.3, 0xdee1e5, 0.85);
     this.pxDisc = lightDisc(T, 1.6, 0xebc775, 0.35);
     this.g.add(this.comet, this.pxRing, this.pxDisc);            // the price itself is on the ladder (ladder.js)
   }
@@ -209,8 +209,8 @@ export class Market {
       let s = this.sats.get(m.key);
       if (!s) {
         const g = new T.Group(), orbit = ringLine(T, 6.3, 0x7a673a, 0.28, 128);
-        const body = new T.Group(), halo = glowSprite(T, 0xf3ece0, 1.4, 0.8), core = glowSprite(T, 0xf3ece0, 0.42, 1);
-        const label = labelSprite(T, m.short, '#ebddbe', 0.48);
+        const body = new T.Group(), halo = glowSprite(T, 0xeaedf1, 1.4, 0.8), core = glowSprite(T, 0xeaedf1, 0.42, 1);
+        const label = labelSprite(T, m.short, '#dcdfe3', 0.48);
         label.position.y = 0.55;
         body.add(halo, core, label);
         g.add(orbit, body);
@@ -223,7 +223,7 @@ export class Market {
       s.orbit.material.opacity = m.open ? 0.5 : 0.16;               // a member inside its entry hours lights its orbit
       const c = SAT_COLOR[m.stage] ?? SAT_COLOR.waiting;
       s.halo.material.color.setHex(c);
-      s.core.material.color.setHex(m.stage === 'off' ? 0xb0a280 : 0xf3ece0);
+      s.core.material.color.setHex(m.stage === 'off' ? 0xa1a4a8 : 0xeaedf1);
       setLabel(s.label, `${m.short}${m.stage === 'off' ? '' : ' · ' + m.stage.replace('_', ' ')}`, hex(c));
     });
   }
@@ -255,13 +255,13 @@ export class Market {
     const view = cam.dir.clone().setY(0.25).normalize();
     const mat = () => new T.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false,
       side: T.DoubleSide, opacity: 1 });
-    const core = new T.Mesh(ribbons(T, segs, view, 1, new T.Color(0xf3ece0)), mat());
+    const core = new T.Mesh(ribbons(T, segs, view, 1, new T.Color(0xeaedf1)), mat());
     const halo = new T.Mesh(ribbons(T, segs, view, 4.5, color), mat());
     core.frustumCulled = halo.frustumCulled = false;
     const g = new T.Group();
     const flash = glowSprite(T, color.getHex(), 5, 1);
     flash.position.copy(end);
-    const ripple = ringLine(T, r, 0xf3ece0, 1, 96);
+    const ripple = ringLine(T, r, 0xeaedf1, 1, 96);
     ripple.position.y = y;
     g.add(halo, core, flash);
     this.g.add(g, ripple);

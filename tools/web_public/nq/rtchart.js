@@ -49,10 +49,10 @@ function build(LC) {
   const fullFmt = (time) => { if (S.tf === 'tick') return tickFmt(time); const d = new Date(time * 1000), p = (n) => String(n).padStart(2, '0');
     const day = `${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}`; return S.tf === 'D' || S.tf === 'W' ? day : `${day} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}${/s$/.test(S.tf) ? ':' + p(d.getUTCSeconds()) : ''} ET`; };
   const chart = LC.createChart(el, {
-    autoSize: true, layout: { background: { type: 'solid', color: '#07050c' }, textColor: '#a99cc0', fontFamily: 'ui-monospace, Menlo, monospace', attributionLogo: false },
-    grid: { vertLines: { color: 'rgba(62,37,94,0.35)' }, horzLines: { color: 'rgba(62,37,94,0.35)' } },
-    rightPriceScale: { borderColor: '#3e255e' }, crosshair: { mode: LC.CrosshairMode.Normal, vertLine: { color: '#f1c14b', labelBackgroundColor: '#3e255e' }, horzLine: { color: '#f1c14b', labelBackgroundColor: '#3e255e' } },
-    timeScale: { borderColor: '#3e255e', timeVisible: true, secondsVisible: true, rightOffset: 6, tickMarkFormatter: (t) => (S.tf === 'tick' ? tickFmt(t) : null) },
+    autoSize: true, layout: { background: { type: 'solid', color: '#050608' }, textColor: '#9fa2a6', fontFamily: 'ui-monospace, Menlo, monospace', attributionLogo: false },
+    grid: { vertLines: { color: 'rgba(47, 50, 54, 0.35)' }, horzLines: { color: 'rgba(47, 50, 54, 0.35)' } },
+    rightPriceScale: { borderColor: '#2f3236' }, crosshair: { mode: LC.CrosshairMode.Normal, vertLine: { color: '#f1c14b', labelBackgroundColor: '#2f3236' }, horzLine: { color: '#f1c14b', labelBackgroundColor: '#2f3236' } },
+    timeScale: { borderColor: '#2f3236', timeVisible: true, secondsVisible: true, rightOffset: 6, tickMarkFormatter: (t) => (S.tf === 'tick' ? tickFmt(t) : null) },
     localization: { timeFormatter: (t) => fullFmt(t), priceFormatter: (p) => P.pxText(p) },
     handleScroll: true, handleScale: true,
   });
@@ -72,7 +72,7 @@ function build(LC) {
 }
 const candle = (b) => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close });
 const volBar = (b) => ({ time: b.time, value: b.volume, color: b.close >= b.open ? 'rgba(119,219,137,0.45)' : 'rgba(255,93,115,0.45)' });
-const shadeBar = (b) => ({ time: b.time, value: 1, color: S.tf === 'tick' || S.tf === 'D' || S.tf === 'W' || A.isRTH(S.agg.timeOf(b.time) || 0) ? 'rgba(0,0,0,0)' : 'rgba(62,37,94,0.22)' });
+const shadeBar = (b) => ({ time: b.time, value: 1, color: S.tf === 'tick' || S.tf === 'D' || S.tf === 'W' || A.isRTH(S.agg.timeOf(b.time) || 0) ? 'rgba(0,0,0,0)' : 'rgba(47, 50, 54, 0.22)' });
 function paintAll() {
   if (!S.series || !S.agg) return;
   const bars = S.agg.bars;
@@ -143,7 +143,7 @@ function drawTrades() {
     if (r.open) {
       if (r.stop != null) S.tradeLines.push(S.series.createPriceLine({ price: r.stop, color: '#ff5d73', lineWidth: 1, lineStyle: 2, title: 'stop' }));
       if (r.target != null) S.tradeLines.push(S.series.createPriceLine({ price: r.target, color: '#77db89', lineWidth: 1, lineStyle: 2, title: 'target' }));
-      if (r.entry != null) S.tradeLines.push(S.series.createPriceLine({ price: r.entry, color: '#9d59ee', lineWidth: 1, lineStyle: 1, title: 'entry' }));
+      if (r.entry != null) S.tradeLines.push(S.series.createPriceLine({ price: r.entry, color: '#7a7d81', lineWidth: 1, lineStyle: 1, title: 'entry' }));
     }
   }
   mk.sort((a, b) => a.time - b.time);
@@ -152,7 +152,7 @@ function drawTrades() {
 function drawLevels() {
   for (const l of S.levelLines) { try { S.series.removePriceLine(l); } catch (e) { /* gone */ } }
   S.levelLines = (S.series ? S.levels : []).map((p) => S.series.createPriceLine({ price: p, color: '#f1c14b', lineWidth: 1, lineStyle: 0, title: 'level' }));
-  for (const a of S.alerts) if (S.series) S.levelLines.push(S.series.createPriceLine({ price: a.px, color: '#9d59ee', lineWidth: 1, lineStyle: 3, title: 'alert' }));
+  for (const a of S.alerts) if (S.series) S.levelLines.push(S.series.createPriceLine({ price: a.px, color: '#7a7d81', lineWidth: 1, lineStyle: 3, title: 'alert' }));
   const ul = $('rtAlerts'); ul.textContent = '';
   S.alerts.forEach((a, i) => { const li = document.createElement('li'); li.append(`${a.px >= (a.from || 0) ? '≥' : '≤'} ${P.pxText(a.px)}`);
     const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Remove the alert at ' + P.pxText(a.px));

@@ -35,7 +35,7 @@
     a.id = 'instaBtn'; a.className = 'insta-btn'; a.href = 'share.html';
     a.textContent = `📸 Make Insta card · +$${Math.round(usd).toLocaleString('en-US')} today`;
     a.setAttribute('style', 'display:flex;align-items:center;justify-content:center;min-height:48px;margin:8px 0;padding:0 14px;border-radius:14px;'
-      + 'font-weight:800;font-size:15px;text-decoration:none;color:#120d00;background:linear-gradient(180deg,#f6d36e,#f1c14b);'
+      + 'font-weight:800;font-size:15px;text-decoration:none;color:#0f1012;background:linear-gradient(180deg,#f6d36e,#f1c14b);'
       + 'box-shadow:0 0 22px rgba(241,193,75,.35);border:1px solid #f1c14b');
     place(a);
   }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NQ Brains</title>
 <meta name="description" content="OLYMPUS NQ Brains: the live decision pipeline of LIT, ATLAS and POSEIDON - every gate with the number it saw and the rule, what would trigger a trade now, every thought, the skipped setups and why, the next trade's size and the bot's health.">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0f1012">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="NQ Brains">
@@ -29,16 +29,20 @@
 <link rel="stylesheet" href="nqtheme.css?v=11">
 <link rel="stylesheet" href="brainview.css?v=1" data-brainview>
 <style>
-  .nqtabs{display:flex;gap:6px;margin:2px 0 8px}.nqtabs a{flex:1;min-height:44px;display:grid;place-items:center;border-radius:999px;border:1px solid #3e255e;color:var(--ag-text,#f4f1fa);text-decoration:none;font-weight:700;background:#0c0a12}.nqtabs a[aria-current="page"]{border-color:#f1c14b;color:#f1c14b}
+  .nqtabs{display:flex;gap:6px;margin:2px 0 8px}.nqtabs a{flex:1;min-height:44px;display:grid;place-items:center;border-radius:999px;border:1px solid #2f3236;color:var(--ag-text,#f0f3f7);text-decoration:none;font-weight:700;background:#0f1012}.nqtabs a[aria-current="page"]{border-color:#f1c14b;color:#f1c14b}
   .bz-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-  .bz-chip{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ag-line,#3e255e);background:rgba(6,4,11,.7);color:var(--ag-soft,#d6cfe4);font:inherit;font-size:14px;font-weight:800;letter-spacing:.06em;cursor:pointer}
+  .bz-chip{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ag-line,#2f3236);background:rgba(4, 5, 7, .7);color:var(--ag-soft,#d0d3d7);font:inherit;font-size:14px;font-weight:800;letter-spacing:.06em;cursor:pointer}
   .bz-chip[aria-pressed="true"]{border-color:var(--ag-gold,#f1c14b);color:var(--ag-gold,#f1c14b);background:rgba(241,193,75,.08)}
   .bz-grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
-  .bz-card{padding:14px;border-radius:20px;border:1px solid #4d2e76;background:#0b0912;min-width:0}
+  .bz-card{padding:14px;border-radius:20px;border:1px solid #3c3f43;background:#0f1012;min-width:0}
   .bz-card[data-on="0"]{display:none}
-  .bz-age{margin:0;font-size:13px;font-weight:700;color:var(--ag-muted,#a79fb8)}.bz-age.ok{color:#77db89}.bz-age.warn{color:#f1c14b}.bz-age.old{color:#ff8a8a}
+  .bz-age{margin:0;font-size:13px;font-weight:700;color:var(--ag-muted,#a0a3a7)}.bz-age.ok{color:#77db89}.bz-age.warn{color:#f1c14b}.bz-age.old{color:#ff8a8a}
   @media (min-width:1100px){#app{display:block;max-width:1400px}.bz-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bz-card[data-on="0"]{display:block}.bz-chips{display:none}}
 </style>
+<!-- NQ Summit look (day-skin-trading 2026-12-15): Inter + the Summit skin, last, so this page matches the Trading tab -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="summit.css">
 </head>
 <body>
 <main id="app">

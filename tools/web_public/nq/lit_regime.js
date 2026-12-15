@@ -1,12 +1,12 @@
 // LIT regime meter card (team-droughtcard 2026-11-28). Mounts into #litRegime; reads lit_regime.json (tools/lit_regime.py, nightly).
 // Used by strat.html?s=lit and trading_home.html. Plain words, OLYMPUS NIGHT, 390 px first, text >= 12 px.
 (function () {
-  var CSS = '.lrm{background:#16131e;border:1px solid #3e255e;border-radius:14px;padding:14px 16px;margin:12px 0;color:#f2eefb;box-shadow:0 0 18px rgba(157,89,238,.18);font:14px/1.45 system-ui,sans-serif}' +
-    '.lrm h2{font-size:16px;margin:0 0 4px;color:#f1c14b}.lrm .lrs{font-size:12px;color:#b9aed0;margin:0 0 10px}' +
+  var CSS = '.lrm{background:#121519;border:1px solid #2f3236;border-radius:14px;padding:14px 16px;margin:12px 0;color:#edf0f4;box-shadow:0 0 18px rgba(0, 0, 0, .18);font:14px/1.45 system-ui,sans-serif}' +
+    '.lrm h2{font-size:16px;margin:0 0 4px;color:#f1c14b}.lrm .lrs{font-size:12px;color:#b1b4b8;margin:0 0 10px}' +
     '.lrm .lrg{display:grid;grid-template-columns:1fr;gap:10px}@media(min-width:520px){.lrm .lrg{grid-template-columns:repeat(3,1fr)}}' +
-    '.lrm .lrt{background:#000;border:1px solid #4d2e76;border-radius:10px;padding:10px 12px}.lrm .lrt b{display:block;font-size:22px;color:#f1c14b}' +
-    '.lrm .lrt.ok b{color:#77db89}.lrm .lrt span{font-size:12px;color:#b9aed0}.lrm .lrbar{height:8px;border-radius:4px;background:#2a2238;margin:6px 0 2px;overflow:hidden}' +
-    '.lrm .lrbar i{display:block;height:100%;background:#9d59ee}.lrm .lrl{margin:12px 0 0;font-size:14px;color:#f2eefb}.lrm svg{display:block;width:100%;height:44px;margin-top:8px}';
+    '.lrm .lrt{background:#000;border:1px solid #3c3f43;border-radius:10px;padding:10px 12px}.lrm .lrt b{display:block;font-size:22px;color:#f1c14b}' +
+    '.lrm .lrt.ok b{color:#77db89}.lrm .lrt span{font-size:12px;color:#b1b4b8}.lrm .lrbar{height:8px;border-radius:4px;background:#23262a;margin:6px 0 2px;overflow:hidden}' +
+    '.lrm .lrbar i{display:block;height:100%;background:#7a7d81}.lrm .lrl{margin:12px 0 0;font-size:14px;color:#edf0f4}.lrm svg{display:block;width:100%;height:44px;margin-top:8px}';
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   function tile(big, small, ok, pct) {
     var t = el('div', 'lrt' + (ok ? ' ok' : '')); t.appendChild(el('b', '', big));

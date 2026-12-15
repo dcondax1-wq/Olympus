@@ -80,7 +80,8 @@ def static():
           "(lightPhone() && ownLight())" in th and "function ownLight()" in th)
     pl = rd("olympus", "polis-life.js")
     check("a. the Stoic tablet (Journal, Kronos, Aegis, Helios, Zenith ...) is a night card with lavender text, never cream marble",
-          ".pl-tablet{margin:0;padding:18px 18px 14px;border-radius:12px;color:#dacbf0;" in pl and "#efe9de" not in pl and "polis-life.js?v=pl5" in rd("journal", "index.html"))
+          ".pl-tablet{margin:0;padding:18px 18px 14px;border-radius:12px;color:#dacbf0;" in pl and "#efe9de" not in pl
+          and "polis-life.js" not in rd("journal", "index.html"))   # NQ Summit look 2026-12-15: the trade journal carries no Stoic tablet
     ask = rd("jarvis", "ask.js")
     check("a. the Ask Jarvis button steps out of the way while a finger scrolls (it sat over the cards' left edge), back 0.9 s later",
           "oly-ask-away" in ask and "addEventListener('scroll'" in ask and "jarvis/ask.js?v=15" in rd("olympus", "olympus.js"))

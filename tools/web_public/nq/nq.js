@@ -85,14 +85,14 @@ function renderBanner() {
 function renderFallback() {
   const svg = $('fallback'); clear(svg);
   const cols = S.view.columns, W = 360, base = 132, w = 46, gap = (W - cols.length * w) / (cols.length + 1);
-  svg.appendChild(sv('rect', { x: 14, y: base, width: W - 28, height: 9, rx: 3, fill: '#cfc4b2' }));
-  svg.appendChild(sv('rect', { x: 26, y: base + 9, width: W - 52, height: 7, rx: 3, fill: '#9a8f7d' }));
+  svg.appendChild(sv('rect', { x: 14, y: base, width: W - 28, height: 9, rx: 3, fill: '#c3c6ca' }));
+  svg.appendChild(sv('rect', { x: 26, y: base + 9, width: W - 52, height: 7, rx: 3, fill: '#8e9195' }));
   cols.forEach((c, i) => {
     const x = gap + i * (w + gap), lit = c.lit, mid = x + w / 2;
-    svg.appendChild(sv('rect', { x: x + 6, y: 46, width: w - 12, height: base - 46, fill: lit ? '#f3e2b8' : '#d8cfbd', rx: 2 }));
-    for (const dx of [14, 23, 32]) svg.appendChild(sv('rect', { x: x + dx - 1, y: 46, width: 1.6, height: base - 46, fill: '#a99f8d', opacity: 0.5 }));
-    svg.appendChild(sv('rect', { x, y: 36, width: w, height: 10, rx: 2, fill: lit ? '#9d59ee' : '#4a4458' }));
-    svg.appendChild(sv('path', { d: `M${mid - 11} 36c2-6 20-6 22 0z`, fill: '#9c6b3c' }));
+    svg.appendChild(sv('rect', { x: x + 6, y: 46, width: w - 12, height: base - 46, fill: lit ? '#f3e2b8' : '#cdd0d4', rx: 2 }));
+    for (const dx of [14, 23, 32]) svg.appendChild(sv('rect', { x: x + dx - 1, y: 46, width: 1.6, height: base - 46, fill: '#9ea1a5', opacity: 0.5 }));
+    svg.appendChild(sv('rect', { x, y: 36, width: w, height: 10, rx: 2, fill: lit ? '#7a7d81' : '#44474b' }));
+    svg.appendChild(sv('path', { d: `M${mid - 11} 36c2-6 20-6 22 0z`, fill: '#8c9199' }));
     if (lit) { const f = sv('path', { d: `M${mid} 6c-8 8 0 12-5 22h10c-3-8 3-11-5-22z`, fill: '#f1c14b', class: 'flame' }); f.dataset.key = c.key; svg.appendChild(f); }
   });
 }
@@ -540,7 +540,7 @@ function drawLand(chart, list) {
   const lo = Math.min(...c), hi = Math.max(...c), W = 360, H = 240, y = (v) => H - 30 - ((v - lo) / Math.max(1e-9, hi - lo)) * (H - 80);
   const pts = c.map((v, i) => `${((i / (c.length - 1)) * W).toFixed(1)},${y(v).toFixed(1)}`).join(' L');
   const defs = sv('defs', {}), gr = sv('linearGradient', { id: 'landG', x1: 0, y1: 0, x2: 0, y2: 1 });
-  gr.appendChild(sv('stop', { offset: '0', 'stop-color': '#9d59ee', 'stop-opacity': '0.5' })); gr.appendChild(sv('stop', { offset: '1', 'stop-color': '#4d2e76', 'stop-opacity': '0' }));
+  gr.appendChild(sv('stop', { offset: '0', 'stop-color': '#7a7d81', 'stop-opacity': '0.5' })); gr.appendChild(sv('stop', { offset: '1', 'stop-color': '#3c3f43', 'stop-opacity': '0' }));
   defs.appendChild(gr); svg.appendChild(defs);
   svg.appendChild(sv('path', { class: 'a', d: `M0,${H} L${pts} L${W},${H} Z` }));
   svg.appendChild(sv('path', { class: 'l', d: `M${pts}` }));

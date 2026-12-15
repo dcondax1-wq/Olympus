@@ -788,9 +788,9 @@ export function heroScene(canvas, getBars) {
     }
     for (let i = -10; i <= 10; i++) {
       const xb = w / 2 + i * w * 0.11 + S2.px * 10, xt = w / 2 + i * w * 0.018 + S2.px * 3;
-      ctx.strokeStyle = 'rgba(157, 89, 238, 0.12)'; ctx.beginPath(); ctx.moveTo(xt, hz); ctx.lineTo(xb, h); ctx.stroke();
+      ctx.strokeStyle = 'rgba(122, 125, 129, 0.12)'; ctx.beginPath(); ctx.moveTo(xt, hz); ctx.lineTo(xb, h); ctx.stroke();
     }
-    const glow = ctx.createLinearGradient(0, hz - 2, 0, hz + 40); glow.addColorStop(0, 'rgba(157, 89, 238, .35)'); glow.addColorStop(1, 'rgba(157, 89, 238, 0)');
+    const glow = ctx.createLinearGradient(0, hz - 2, 0, hz + 40); glow.addColorStop(0, 'rgba(122, 125, 129, .35)'); glow.addColorStop(1, 'rgba(122, 125, 129, 0)');
     ctx.fillStyle = glow; ctx.fillRect(0, hz - 2, w, 42);
     // today's ribbon (real closes only)
     const B = typeof getBars === 'function' ? getBars() : null;
@@ -799,7 +799,7 @@ export function heroScene(canvas, getBars) {
       const wide = w >= 760, x0 = (wide ? w * 0.38 : w * 0.42) + S2.px * 14, x1 = w * 0.97 + S2.px * 14, top = h * 0.05 + S2.py * 8, bot = h * (wide ? 0.34 : 0.17) + S2.py * 8;
       const pts = cl.map((v, i) => [x0 + (x1 - x0) * i / (cl.length - 1), bot - (bot - top) * (v - lo) / span]);
       const up = cl[cl.length - 1] >= cl[0];
-      const fill = ctx.createLinearGradient(0, top, 0, bot + h * 0.04); fill.addColorStop(0, up ? 'rgba(119, 219, 137, .20)' : 'rgba(239, 68, 68, .16)'); fill.addColorStop(1, 'rgba(157, 89, 238, 0)');
+      const fill = ctx.createLinearGradient(0, top, 0, bot + h * 0.04); fill.addColorStop(0, up ? 'rgba(119, 219, 137, .20)' : 'rgba(239, 68, 68, .16)'); fill.addColorStop(1, 'rgba(122, 125, 129, 0)');
       ctx.globalAlpha = 0.8; ctx.beginPath(); ctx.moveTo(pts[0][0], bot + h * 0.04); for (const p of pts) ctx.lineTo(p[0], p[1]); ctx.lineTo(pts[pts.length - 1][0], bot + h * 0.04); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); ctx.globalAlpha = 1;
       ctx.save(); ctx.shadowColor = 'rgba(241, 193, 75, .8)'; ctx.shadowBlur = 14; ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(241, 193, 75, .85)';
       ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); ctx.restore();

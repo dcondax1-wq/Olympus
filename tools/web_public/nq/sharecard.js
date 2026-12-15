@@ -8,7 +8,7 @@
 // Names only: "Zlarior 50K", "ATLAS 25K funded"; any 4+ digit run, firm prefix id or e-mail is cut before drawing.
 export const SIZES = { post: [1080, 1350], story: [1080, 1920] };
 export const STYLES = ['prime', 'neon', 'clean', 'vault'];
-const C = { bg: '#000000', card: '#16131e', line: '#3e255e', line2: '#4d2e76', glow: '#9d59ee', gold: '#f1c14b', mint: '#77db89', red: '#ff5d6c', ink: '#f3eefc', dim: '#a99cc0', faint: '#6f6485' };
+const C = { bg: '#000000', card: '#121519', line: '#2f3236', line2: '#3c3f43', glow: '#7a7d81', gold: '#f1c14b', mint: '#77db89', red: '#ff5d6c', ink: '#eef1f5', dim: '#9fa2a6', faint: '#676a6e' };
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
 /** a display name with nothing that identifies an account: digits runs >= 4, firm-id prefixes, e-mails, "#123456" go */
@@ -74,15 +74,15 @@ function font(px, w = 700) { return `${w} ${px}px ${FONT}`; }
 
 const THEME = {
   neon: { bg: (g, W, H) => { g.fillStyle = C.bg; g.fillRect(0, 0, W, H); const rg = g.createRadialGradient(W * 0.5, H * 0.18, 10, W * 0.5, H * 0.18, W * 0.95);
-      rg.addColorStop(0, 'rgba(157,89,238,.55)'); rg.addColorStop(0.45, 'rgba(157,89,238,.12)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
-      g.strokeStyle = 'rgba(157,89,238,.10)'; g.lineWidth = 1; for (let y = 0; y < H; y += 54) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } },
-    panel: 'rgba(22,19,30,.82)', edge: C.line2, glow: 22, big: C.gold },
-  clean: { bg: (g, W, H) => { const lg = g.createLinearGradient(0, 0, 0, H); lg.addColorStop(0, '#0b0911'); lg.addColorStop(1, '#000'); g.fillStyle = lg; g.fillRect(0, 0, W, H); },
-    panel: 'rgba(22,19,30,.95)', edge: C.line, glow: 0, big: C.ink },
-  vault: { bg: (g, W, H) => { g.fillStyle = '#05040a'; g.fillRect(0, 0, W, H); const lg = g.createLinearGradient(0, 0, W, H); lg.addColorStop(0, 'rgba(77,46,118,.42)');
-      lg.addColorStop(0.5, 'rgba(157,89,238,.08)'); lg.addColorStop(1, 'rgba(62,37,94,.30)'); g.fillStyle = lg; g.fillRect(0, 0, W, H);
+      rg.addColorStop(0, 'rgba(122, 125, 129, .55)'); rg.addColorStop(0.45, 'rgba(122, 125, 129, .12)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
+      g.strokeStyle = 'rgba(122, 125, 129, .10)'; g.lineWidth = 1; for (let y = 0; y < H; y += 54) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } },
+    panel: 'rgba(18, 21, 25, .82)', edge: C.line2, glow: 22, big: C.gold },
+  clean: { bg: (g, W, H) => { const lg = g.createLinearGradient(0, 0, 0, H); lg.addColorStop(0, '#0f1012'); lg.addColorStop(1, '#000'); g.fillStyle = lg; g.fillRect(0, 0, W, H); },
+    panel: 'rgba(18, 21, 25, .95)', edge: C.line, glow: 0, big: C.ink },
+  vault: { bg: (g, W, H) => { g.fillStyle = '#040507'; g.fillRect(0, 0, W, H); const lg = g.createLinearGradient(0, 0, W, H); lg.addColorStop(0, 'rgba(60, 63, 67, .42)');
+      lg.addColorStop(0.5, 'rgba(122, 125, 129, .08)'); lg.addColorStop(1, 'rgba(47, 50, 54, .30)'); g.fillStyle = lg; g.fillRect(0, 0, W, H);
       g.strokeStyle = 'rgba(241,193,75,.35)'; g.lineWidth = 3; rrect(g, 24, 24, W - 48, H - 48, 40); g.stroke(); g.strokeStyle = 'rgba(241,193,75,.12)'; g.lineWidth = 1; rrect(g, 40, 40, W - 80, H - 80, 30); g.stroke(); },
-    panel: 'rgba(16,13,24,.9)', edge: 'rgba(241,193,75,.45)', glow: 14, big: C.gold },
+    panel: 'rgba(15, 16, 18, .9)', edge: 'rgba(241,193,75,.45)', glow: 14, big: C.gold },
 };
 
 export function draw(canvas, M, opts) {
@@ -152,7 +152,7 @@ export function draw(canvas, M, opts) {
 function panel(g, T, x, y, w, h) {
   g.save(); g.fillStyle = T.panel; rrect(g, x, y, w, h, 28); g.fill();
   g.strokeStyle = T.edge; g.lineWidth = 2; g.stroke();
-  if (T.glow) { g.shadowColor = 'rgba(157,89,238,.45)'; g.shadowBlur = T.glow; g.stroke(); }
+  if (T.glow) { g.shadowColor = 'rgba(122, 125, 129, .45)'; g.shadowBlur = T.glow; g.stroke(); }
   g.restore();
 }
 
@@ -168,7 +168,7 @@ function chart(g, M, x, y, w, h) {
   const cw = Math.max(1.5, (w / B.length) * 0.62);
   // area under closes
   g.save();
-  const ag = g.createLinearGradient(0, y, 0, y + h); ag.addColorStop(0, 'rgba(157,89,238,.35)'); ag.addColorStop(1, 'rgba(157,89,238,0)');
+  const ag = g.createLinearGradient(0, y, 0, y + h); ag.addColorStop(0, 'rgba(122, 125, 129, .35)'); ag.addColorStop(1, 'rgba(122, 125, 129, 0)');
   g.beginPath(); g.moveTo(X(B[0][0]), y + h); for (const b of B) g.lineTo(X(b[0] + 150), Y(b[4])); g.lineTo(X(B[B.length - 1][0] + 150), y + h); g.closePath(); g.fillStyle = ag; g.fill();
   for (const b of B) {
     const upb = b[4] >= b[1], cx = X(b[0] + 150);
@@ -197,9 +197,9 @@ function chart(g, M, x, y, w, h) {
 }
 
 // ------------------------------------------------------------------------------------------------ PRIME (day-cardfx 2026-12-01, the default)
-// Owner: "make it cooler" = a premium trading-brand flex post. Black, violet outline + glow, bright gold, mint for green, red only for a loss.
+// Owner: "make it cooler" = a premium trading-brand flex post. NQ Summit: near-black, grey outline, bright gold, mint for green, red only for a loss.
 // A huge glowing number (gold -> mint), a GREEN DAY / RED DAY / FLAT DAY badge, stat chips, the session price as a glowing area with the
-// entries / exits, one bar per account sized by its $, film grain + a light streak, the OLYMPUS wordmark with a temple emblem.
+// entries / exits, one bar per account sized by its $, film grain + a light streak, the OLYMPUS wordmark with a candle mark.
 // Draws only textOf's strings plus the fixed labels below (PRIME_LABELS: the test's privacy check records every fillText).
 export const FOOT = 'MNQ futures · prop evaluation accounts · not advice';
 export const PRIME_LABELS = ['OLYMPUS', 'NQ', 'GREEN DAY', 'RED DAY', 'FLAT DAY', 'DAY P&L', 'DAY RESULT IN R', 'SESSION · 5 MIN', 'ACCOUNTS', FOOT];
@@ -218,14 +218,15 @@ function spaced(g, s, x, y, sp, align) {
   g.textAlign = 'left'; chars.forEach((c, i) => { g.fillText(c, cx, y); cx += ws[i] + sp; });
 }
 function spacedW(g, s, sp) { return g.measureText(s).width + sp * Math.max(0, [...s].length - 1); }
-/** the OLYMPUS temple: pediment, 4 columns, a step */
-function temple(g, x, y, s, fill) {
+/** the brand mark: three candles (NQ Summit, 2026-12-15: no temple) */
+function candles(g, x, y, s, fill) {
   g.fillStyle = fill;
-  g.beginPath(); g.moveTo(x, y + s * 0.3); g.lineTo(x + s / 2, y); g.lineTo(x + s, y + s * 0.3); g.closePath(); g.fill();
-  g.fillRect(x + s * 0.04, y + s * 0.34, s * 0.92, s * 0.07);
-  const cw = s * 0.12, gap = (s * 0.8 - 4 * cw) / 3;
-  for (let i = 0; i < 4; i++) g.fillRect(x + s * 0.1 + i * (cw + gap), y + s * 0.45, cw, s * 0.36);
-  g.fillRect(x, y + s * 0.85, s, s * 0.11);
+  const cw = s * 0.2, gap = (s - 3 * cw) / 2, bodies = [[0.42, 0.34], [0.16, 0.5], [0.3, 0.28]];
+  for (let i = 0; i < 3; i++) {
+    const cx = x + i * (cw + gap), [top, h] = bodies[i];
+    g.fillRect(cx + cw / 2 - s * 0.025, y + (top - 0.12) * s, s * 0.05, (h + 0.24) * s);
+    g.fillRect(cx, y + top * s, cw, h * s);
+  }
 }
 function grain(canvas, g, W, H) {
   let c = null;
@@ -243,7 +244,7 @@ function streak(g, W, H) {
   g.save(); g.globalCompositeOperation = 'lighter';
   g.translate(W * 0.7, H * 0.08); g.rotate(Math.PI * 0.2);
   const L = H * 1.6;
-  let lg = g.createLinearGradient(-130, 0, 130, 0); lg.addColorStop(0, 'rgba(157,89,238,0)'); lg.addColorStop(0.5, 'rgba(190,150,255,.07)'); lg.addColorStop(1, 'rgba(157,89,238,0)');
+  let lg = g.createLinearGradient(-130, 0, 130, 0); lg.addColorStop(0, 'rgba(122, 125, 129, 0)'); lg.addColorStop(0.5, 'rgba(167, 170, 174, .07)'); lg.addColorStop(1, 'rgba(122, 125, 129, 0)');
   g.fillStyle = lg; g.fillRect(-130, -L * 0.2, 260, L);
   lg = g.createLinearGradient(-9, 0, 9, 0); lg.addColorStop(0, 'rgba(255,236,200,0)'); lg.addColorStop(0.5, 'rgba(255,236,200,.035)'); lg.addColorStop(1, 'rgba(255,236,200,0)');
   g.fillStyle = lg; g.fillRect(-9, -L * 0.2, 18, L);
@@ -260,27 +261,27 @@ function drawPrime(canvas, M, o, W, H) {
   const g = canvas.getContext('2d'), story = o.size === 'story', pad = 80;
   const tone = M.green ? C.mint : M.flat ? C.gold : C.red, word = M.green ? 'GREEN DAY' : M.flat ? 'FLAT DAY' : 'RED DAY';
   g.textBaseline = 'alphabetic'; g.shadowBlur = 0; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-  // 1. the room: black, violet light from above, a low glow in the corner, grain, one light streak, the violet frame
+  // 1. the room: black, soft light from above, a low glow in the corner, grain, one light streak, a grey frame
   g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-  bloom(g, W * 0.5, H * (story ? 0.24 : 0.22), W * 0.95, 'rgba(157,89,238,.40)');
-  bloom(g, W * 0.95, H * 0.98, W * 0.75, 'rgba(157,89,238,.20)');
+  bloom(g, W * 0.5, H * (story ? 0.24 : 0.22), W * 0.95, 'rgba(122, 125, 129, .40)');
+  bloom(g, W * 0.95, H * 0.98, W * 0.75, 'rgba(122, 125, 129, .20)');
   bloom(g, W * 0.02, H * 0.55, W * 0.55, M.green ? 'rgba(119,219,137,.05)' : M.flat ? 'rgba(241,193,75,.05)' : 'rgba(255,93,108,.05)');
   grain(canvas, g, W, H);
   streak(g, W, H);
-  g.save(); rrect(g, 22, 22, W - 44, H - 44, 52); g.lineWidth = 2; g.strokeStyle = 'rgba(157,89,238,.62)'; g.shadowColor = 'rgba(157,89,238,.9)'; g.shadowBlur = 28; g.stroke();
-  g.shadowBlur = 0; rrect(g, 34, 34, W - 68, H - 68, 42); g.lineWidth = 1; g.strokeStyle = 'rgba(157,89,238,.16)'; g.stroke(); g.restore();
-  // 2. brand: the temple in a glowing violet tile, OLYMPUS spaced in gold, NQ in a violet pill; the date on the right
+  g.save(); rrect(g, 22, 22, W - 44, H - 44, 52); g.lineWidth = 2; g.strokeStyle = 'rgba(122, 125, 129, .62)'; g.shadowColor = 'rgba(122, 125, 129, .9)'; g.shadowBlur = 28; g.stroke();
+  g.shadowBlur = 0; rrect(g, 34, 34, W - 68, H - 68, 42); g.lineWidth = 1; g.strokeStyle = 'rgba(122, 125, 129, .16)'; g.stroke(); g.restore();
+  // 2. brand: the candle mark in a quiet tile, OLYMPUS spaced in gold, NQ in a grey pill; the date on the right
   let y = story ? 236 : 96;
   const tile = 66;
-  g.save(); rrect(g, pad, y, tile, tile, 18); g.fillStyle = 'rgba(22,19,30,.9)'; g.fill(); g.lineWidth = 2; g.strokeStyle = rgba(C.glow, 0.85); g.shadowColor = C.glow; g.shadowBlur = 20; g.stroke(); g.restore();
+  g.save(); rrect(g, pad, y, tile, tile, 18); g.fillStyle = 'rgba(18, 21, 25, .9)'; g.fill(); g.lineWidth = 2; g.strokeStyle = rgba(C.glow, 0.85); g.shadowColor = C.glow; g.shadowBlur = 20; g.stroke(); g.restore();
   g.save(); g.shadowColor = rgba(C.gold, 0.8); g.shadowBlur = 14; const tg = g.createLinearGradient(0, y + 14, 0, y + tile - 14); tg.addColorStop(0, '#ffe08a'); tg.addColorStop(1, C.gold);
-  temple(g, pad + 15, y + 15, tile - 30, tg); g.restore();
+  candles(g, pad + 15, y + 15, tile - 30, tg); g.restore();
   const by = y + tile / 2 + 13;
   g.fillStyle = C.gold; g.font = font(38, 900); g.save(); g.shadowColor = rgba(C.gold, 0.45); g.shadowBlur = 16; spaced(g, 'OLYMPUS', pad + tile + 22, by, 7, 'left'); g.restore();
   const ow = spacedW(g, 'OLYMPUS', 7), nx = pad + tile + 22 + ow + 18;
   g.font = font(24, 800); const nw = g.measureText('NQ').width + 32;
-  pill(g, nx, by - 31, nw, 42, rgba(C.glow, 0.9), 'rgba(157,89,238,.16)', 'rgba(157,89,238,.7)');
-  g.fillStyle = '#d9c2ff'; g.textAlign = 'center'; g.fillText('NQ', nx + nw / 2, by - 2);
+  pill(g, nx, by - 31, nw, 42, rgba(C.glow, 0.9), 'rgba(122, 125, 129, .16)', 'rgba(122, 125, 129, .7)');
+  g.fillStyle = '#cacdd1'; g.textAlign = 'center'; g.fillText('NQ', nx + nw / 2, by - 2);
   g.fillStyle = C.dim; g.font = font(30, 600); g.textAlign = 'right'; g.fillText(M.date, W - pad, by);
   y += tile;
   // 3. the badge row: GREEN DAY (+ BACKTEST when it is one)
@@ -343,7 +344,7 @@ function drawPrime(canvas, M, o, W, H) {
     const tot = r.reduce((s2, i) => s2 + cws[i], 0) + 18 * (r.length - 1); let cx = W / 2 - tot / 2;
     for (const i of r) {
       const c = chips[i];
-      pill(g, cx, cyy, cws[i], CH, 'rgba(157,89,238,.75)', 'rgba(22,19,30,.85)', 'rgba(157,89,238,.55)');
+      pill(g, cx, cyy, cws[i], CH, 'rgba(122, 125, 129, .75)', 'rgba(18, 21, 25, .85)', 'rgba(122, 125, 129, .55)');
       g.save(); g.fillStyle = c.c; g.font = font(CF, 800); g.textAlign = 'left'; if (c.c !== C.ink) { g.shadowColor = rgba(c.c, 0.6); g.shadowBlur = 14; }
       g.fillText(c.t, cx + 32, cyy + CH / 2 + CF * 0.36); g.restore();
       if (c.dots) { let dx = cx + 32 + (g.font = font(CF, 800), g.measureText(c.t).width) + 26; for (const d of c.dots) { g.save(); g.fillStyle = d; g.shadowColor = d; g.shadowBlur = 14; g.beginPath(); g.arc(dx, cyy + CH / 2, 10, 0, Math.PI * 2); g.fill(); g.restore(); dx += 28; } }
@@ -351,7 +352,7 @@ function drawPrime(canvas, M, o, W, H) {
     }
     cyy += CH + 16;
   }
-  const dl = g.createLinearGradient(pad, 0, W - pad, 0); dl.addColorStop(0, 'rgba(157,89,238,0)'); dl.addColorStop(0.5, 'rgba(157,89,238,.7)'); dl.addColorStop(1, 'rgba(157,89,238,0)');
+  const dl = g.createLinearGradient(pad, 0, W - pad, 0); dl.addColorStop(0, 'rgba(122, 125, 129, 0)'); dl.addColorStop(0.5, 'rgba(122, 125, 129, .7)'); dl.addColorStop(1, 'rgba(122, 125, 129, 0)');
   g.fillStyle = dl; g.fillRect(pad, lineY, W - 2 * pad, 2);
   g.save(); g.fillStyle = C.gold; g.shadowColor = C.gold; g.shadowBlur = 12; g.translate(W / 2, lineY + 1); g.rotate(Math.PI / 4); g.fillRect(-5, -5, 10, 10); g.restore();
   g.fillStyle = C.faint; g.font = font(25, 600); g.textAlign = 'center'; g.fillText(FOOT, W / 2, footY);
@@ -369,15 +370,15 @@ function primeChart(g, M, x, y, w, h) {
   const X = (t) => x + w * (t - t0) / Math.max(1, t1 - t0), Y = (p) => y + h * (1 - (p - lo) / (hi - lo));
   g.save();
   const o0 = Y(B[0][1]);   // the session's open: a dashed level
-  g.setLineDash([6, 10]); g.strokeStyle = 'rgba(243,238,252,.22)'; g.beginPath(); g.moveTo(x, o0); g.lineTo(x + w, o0); g.stroke(); g.setLineDash([]);
+  g.setLineDash([6, 10]); g.strokeStyle = 'rgba(238, 241, 245, .22)'; g.beginPath(); g.moveTo(x, o0); g.lineTo(x + w, o0); g.stroke(); g.setLineDash([]);
   const P = B.map((b) => [X(b[0]), Y(b[4])]);
   const path = () => { g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length - 1; i++) { const mx = (P[i][0] + P[i + 1][0]) / 2, my = (P[i][1] + P[i + 1][1]) / 2; g.quadraticCurveTo(P[i][0], P[i][1], mx, my); } g.lineTo(P[P.length - 1][0], P[P.length - 1][1]); };
   path(); g.lineTo(X(t1), y + h); g.lineTo(X(t0), y + h); g.closePath();
-  const ag = g.createLinearGradient(0, y, 0, y + h); ag.addColorStop(0, 'rgba(157,89,238,.55)'); ag.addColorStop(0.6, 'rgba(157,89,238,.12)'); ag.addColorStop(1, 'rgba(157,89,238,0)');
+  const ag = g.createLinearGradient(0, y, 0, y + h); ag.addColorStop(0, 'rgba(122, 125, 129, .55)'); ag.addColorStop(0.6, 'rgba(122, 125, 129, .12)'); ag.addColorStop(1, 'rgba(122, 125, 129, 0)');
   g.fillStyle = ag; g.fill();
-  const lg = g.createLinearGradient(x, 0, x + w, 0); lg.addColorStop(0, '#9d59ee'); lg.addColorStop(0.5, '#c39cff'); lg.addColorStop(0.8, C.gold); lg.addColorStop(1, M.green ? C.mint : M.flat ? C.gold : C.red);
+  const lg = g.createLinearGradient(x, 0, x + w, 0); lg.addColorStop(0, '#7a7d81'); lg.addColorStop(0.5, '#acafb3'); lg.addColorStop(0.8, C.gold); lg.addColorStop(1, M.green ? C.mint : M.flat ? C.gold : C.red);
   g.lineJoin = 'round'; g.lineCap = 'round';
-  path(); g.strokeStyle = lg; g.lineWidth = 7; g.shadowColor = 'rgba(157,89,238,.95)'; g.shadowBlur = 34; g.stroke();
+  path(); g.strokeStyle = lg; g.lineWidth = 7; g.shadowColor = 'rgba(122, 125, 129, .95)'; g.shadowBlur = 34; g.stroke();
   path(); g.shadowBlur = 0; g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.4; g.stroke();
   // trades: dashed entry -> exit, a gold arrow at the entry, a glowing dot at the exit
   for (const t of M.trades) {
@@ -413,7 +414,7 @@ function primeAccounts(g, A, o, x, y, w, rowH) {
     g.save(); g.fillStyle = col; g.font = font(40, 800); g.textAlign = 'right'; g.shadowColor = rgba(col, 0.55); g.shadowBlur = 16;
     g.fillText(o.hideUsd ? (a.usd > 0 ? 'green' : 'red') : usd(a.usd), x + w, yy + 37); g.restore();
     const bY = yy + 56, f = Math.max(0.04, Math.abs(a.usd) / mx);
-    g.save(); rrect(g, x, bY, w, 12, 6); g.fillStyle = 'rgba(157,89,238,.12)'; g.fill();
+    g.save(); rrect(g, x, bY, w, 12, 6); g.fillStyle = 'rgba(122, 125, 129, .12)'; g.fill();
     const bg = g.createLinearGradient(x, 0, x + w * f, 0);
     if (a.usd > 0) { bg.addColorStop(0, C.gold); bg.addColorStop(1, C.mint); } else { bg.addColorStop(0, '#ff9ba5'); bg.addColorStop(1, C.red); }
     rrect(g, x, bY, Math.max(12, w * f), 12, 6); g.fillStyle = bg; g.shadowColor = rgba(col, 0.8); g.shadowBlur = 16; g.fill(); g.restore();

@@ -26,8 +26,8 @@ function tokens() {
   TOK_KEY = key; TOK = tokensRead(); return TOK;
 }
 function tokensRead() {
-  return { text: '#f3eefc', soft: '#cfc3e6', muted: '#9b8fb5', line: 'rgba(157,89,238,0.32)', up: '#77db89', down: '#ff5d73', good: '#77db89', bad: '#ff5d73',
-    gold: '#f1c14b', lav: '#dacbf0', aegean: '#dacbf0', mauve: '#b48cf2', violet: '#9d59ee', rose: '#f472b6', amber: '#fbbf24', sky: '#a5b4fc', sand: '#f472b6',
+  return { text: '#eef1f5', soft: '#c6c9cd', muted: '#929599', line: 'rgba(122, 125, 129, 0.32)', up: '#77db89', down: '#ff5d73', good: '#77db89', bad: '#ff5d73',
+    gold: '#f1c14b', lav: '#cfd2d6', aegean: '#cfd2d6', mauve: '#9da0a4', violet: '#7a7d81', rose: '#f472b6', amber: '#fbbf24', sky: '#a5b4fc', sand: '#f472b6',
     font: getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif' };
 }
 const col = (T, k) => T[k] || T.gold;
@@ -108,16 +108,16 @@ function makeChart(LC, T) {
   const chart = LC.createChart(el, {
     autoSize: true,
     layout: { background: { type: LC.ColorType.Solid, color: 'rgba(0,0,0,0)' }, textColor: T.muted, fontFamily: T.font, fontSize: 11, attributionLogo: false },
-    grid: { vertLines: { visible: false }, horzLines: { color: 'rgba(157,89,238,0.10)' } },   // night-nq-chart: horizontal guides only, faint violet
+    grid: { vertLines: { visible: false }, horzLines: { color: 'rgba(122, 125, 129, 0.10)' } },   // night-nq-chart: horizontal guides only, faint violet
     rightPriceScale: { borderColor: T.line, scaleMargins: { top: 0.08, bottom: 0.08 } },
     timeScale: { borderColor: T.line, timeVisible: true, secondsVisible: false, rightOffset: 3, barSpacing: 5, minBarSpacing: 0.8 },     // 0.8: the whole day fits a phone
-    crosshair: { mode: LC.CrosshairMode.Normal, vertLine: { color: 'rgba(218,203,240,0.45)', width: 1, style: 3, labelBackgroundColor: '#2a1846' }, horzLine: { color: 'rgba(218,203,240,0.45)', width: 1, style: 3, labelBackgroundColor: '#2a1846' } },
+    crosshair: { mode: LC.CrosshairMode.Normal, vertLine: { color: 'rgba(207, 210, 214, 0.45)', width: 1, style: 3, labelBackgroundColor: '#1f2226' }, horzLine: { color: 'rgba(207, 210, 214, 0.45)', width: 1, style: 3, labelBackgroundColor: '#1f2226' } },
     handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
     handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true },
     kineticScroll: { touch: true, mouse: false },      // night-nq-chart: a flick keeps gliding on a phone (momentum), like a native chart
     localization: { locale: 'en-US', priceFormatter: (p) => { const r = Math.round(p * 100) / 100; return Number.isInteger(r) ? r.toLocaleString('en-US') : B.px(r); } },
   });
-  const area = chart.addSeries(LC.AreaSeries, { lineColor: 'rgba(157,89,238,0.0)', lineWidth: 1, topColor: 'rgba(157,89,238,0.16)', bottomColor: 'rgba(157,89,238,0.0)',   // night-nq-chart: a soft violet glow under the candles, no line over them
+  const area = chart.addSeries(LC.AreaSeries, { lineColor: 'rgba(122, 125, 129, 0.0)', lineWidth: 1, topColor: 'rgba(122, 125, 129, 0.16)', bottomColor: 'rgba(122, 125, 129, 0.0)',   // night-nq-chart: a soft violet glow under the candles, no line over them
     priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: () => null, lineType: LC.LineType ? LC.LineType.Curved : 0,
     priceFormat: { type: 'price', precision: 2, minMove: 0.25 } }, 0);
   const series = chart.addSeries(LC.CandlestickSeries, {
@@ -236,15 +236,15 @@ function drawFx() {
   const X = (t) => ts.timeToCoordinate(t), Y = (p) => S.series.priceToCoordinate(p), half = Math.max(1, (ts.options().barSpacing || 6) / 2);
   const T = tokens(), font = (px, w) => `${w || 600} ${px}px ${T.font}`;
   const cutT = S.replay != null && m.candles[S.replay] ? m.candles[S.replay].time : Infinity;
-  const tint = { asia: 'rgba(157,89,238,0.07)', london: 'rgba(218,203,240,0.05)', ny: 'rgba(241,193,75,0.035)' };
+  const tint = { asia: 'rgba(122, 125, 129, 0.07)', london: 'rgba(207, 210, 214, 0.05)', ny: 'rgba(241,193,75,0.035)' };
   for (const s of m.sessions || []) {
     let x0 = X(s.from), x1 = X(s.to);
     if (x0 == null && x1 == null) continue;
     x0 = x0 == null ? 0 : x0 - half; x1 = x1 == null ? W : x1 + half;
     if (x1 < 0 || x0 > W) continue;
-    g.fillStyle = tint[s.k] || 'rgba(157,89,238,0.05)'; g.fillRect(Math.max(0, x0), 0, Math.min(W, x1) - Math.max(0, x0), H);
-    g.fillStyle = 'rgba(157,89,238,0.35)'; g.fillRect(Math.max(0, x0), 0, 1, H);
-    if (x1 - Math.max(0, x0) > 56) { g.font = font(10, 700); g.fillStyle = 'rgba(218,203,240,0.55)'; g.fillText(s.name.toUpperCase(), Math.max(0, x0) + 6, H - 8); }
+    g.fillStyle = tint[s.k] || 'rgba(122, 125, 129, 0.05)'; g.fillRect(Math.max(0, x0), 0, Math.min(W, x1) - Math.max(0, x0), H);
+    g.fillStyle = 'rgba(122, 125, 129, 0.35)'; g.fillRect(Math.max(0, x0), 0, 1, H);
+    if (x1 - Math.max(0, x0) > 56) { g.font = font(10, 700); g.fillStyle = 'rgba(207, 210, 214, 0.55)'; g.fillText(s.name.toUpperCase(), Math.max(0, x0) + 6, H - 8); }
   }
   for (const z of m.zones || []) {
     const x0 = X(z.from); if (x0 == null) continue;
@@ -261,21 +261,21 @@ function drawFx() {
   for (const L of m.levels || []) {
     const y = Y(L.price); if (y == null || y < 0 || y > H) continue;
     let x0 = X(L.from); x0 = x0 == null ? 0 : Math.max(0, x0 - half);
-    g.strokeStyle = L.src === 'pc' ? 'rgba(241,193,75,0.75)' : 'rgba(218,203,240,0.55)';
+    g.strokeStyle = L.src === 'pc' ? 'rgba(241,193,75,0.75)' : 'rgba(207, 210, 214, 0.55)';
     g.beginPath(); g.moveTo(x0, Math.round(y) + 0.5); g.lineTo(W, Math.round(y) + 0.5); g.stroke();
     g.font = font(10, 600);
     const tw = g.measureText(L.label).width, tx = Math.min(x0 + 4, W - tw - 6), ty = y + (L.side > 0 ? -5 : 13);
-    g.fillStyle = 'rgba(7,5,12,0.78)'; g.fillRect(tx - 3, ty - 10, tw + 6, 13);                   // a dark backing: readable over the candles
-    g.fillStyle = L.src === 'pc' ? '#f1c14b' : 'rgba(218,203,240,0.92)'; g.fillText(L.label, tx, ty);
+    g.fillStyle = 'rgba(5, 6, 8, 0.78)'; g.fillRect(tx - 3, ty - 10, tw + 6, 13);                   // a dark backing: readable over the candles
+    g.fillStyle = L.src === 'pc' ? '#f1c14b' : 'rgba(207, 210, 214, 0.92)'; g.fillText(L.label, tx, ty);
   }
   const LV = (S.live && S.live.levels) || [], x0d = X(firstToday(m));
   for (const Lv of LV) {
     if ((m.levels || []).some((q) => Math.abs(q.price - Lv.price) < 1)) continue;
     const y = Y(Lv.price); if (y == null || y < 0 || y > H) continue;
     const xs = x0d == null ? 0 : Math.max(0, x0d - half);
-    g.strokeStyle = Lv.src === 'of' ? 'rgba(180,140,242,0.8)' : 'rgba(241,193,75,0.7)'; g.beginPath(); g.moveTo(xs, Math.round(y) + 0.5); g.lineTo(W, Math.round(y) + 0.5); g.stroke();
+    g.strokeStyle = Lv.src === 'of' ? 'rgba(157, 160, 164, 0.8)' : 'rgba(241,193,75,0.7)'; g.beginPath(); g.moveTo(xs, Math.round(y) + 0.5); g.lineTo(W, Math.round(y) + 0.5); g.stroke();
     g.font = font(10, 700); const lab = Lv.label + (Lv.read ? ' · ' + Lv.read : ''), tw = g.measureText(lab).width, tx = Math.min(xs + 4, W - tw - 6), ty = y + (Lv.side > 0 ? -5 : 13);
-    g.fillStyle = 'rgba(7,5,12,0.8)'; g.fillRect(tx - 3, ty - 10, tw + 6, 13); g.fillStyle = Lv.src === 'of' ? '#c9a8ff' : '#f1c14b'; g.fillText(lab, tx, ty);
+    g.fillStyle = 'rgba(5, 6, 8, 0.8)'; g.fillRect(tx - 3, ty - 10, tw + 6, 13); g.fillStyle = Lv.src === 'of' ? '#b5b8bc' : '#f1c14b'; g.fillText(lab, tx, ty);
   }
   g.setLineDash([]);
   for (const w of [...(m.sweeps || []), ...((S.live && S.live.sweeps) || [])]) {
@@ -285,16 +285,16 @@ function drawFx() {
     g.save(); g.translate(x, yy); g.rotate(Math.PI / 4); g.fillStyle = '#f1c14b'; g.shadowColor = 'rgba(241,193,75,0.8)'; g.shadowBlur = 8; g.fillRect(-3.5, -3.5, 7, 7); g.restore();
     g.font = font(9, 700);
     const sx = Math.min(x + 7, W - 38), sy = yy + (w.side > 0 ? -4 : 10), sw = g.measureText('SWEPT').width;
-    g.fillStyle = 'rgba(7,5,12,0.78)'; g.fillRect(sx - 2, sy - 9, sw + 4, 12);
+    g.fillStyle = 'rgba(5, 6, 8, 0.78)'; g.fillRect(sx - 2, sy - 9, sw + 4, 12);
     g.fillStyle = 'rgba(241,193,75,0.95)'; g.fillText('SWEPT', sx, sy);
   }
   const Lv2 = S.live || {};
   for (const a of Lv2.absorb || []) {
     if (a.time > cutT) continue;
     const x = X(a.time), y = Y(a.price); if (x == null || y == null || x < 0 || x > W) continue;
-    g.strokeStyle = '#c9a8ff'; g.lineWidth = 2; g.shadowColor = 'rgba(157,89,238,0.9)'; g.shadowBlur = 10; g.beginPath(); g.arc(x, y, 7, 0, Math.PI * 2); g.stroke(); g.shadowBlur = 0;
-    g.font = font(9, 700); g.fillStyle = 'rgba(7,5,12,0.8)'; const tw = g.measureText('ABSORBED').width; g.fillRect(Math.min(x + 9, W - tw - 6) - 2, y - 5 - 9, tw + 4, 12);
-    g.fillStyle = '#c9a8ff'; g.fillText('ABSORBED', Math.min(x + 9, W - tw - 6), y - 5);
+    g.strokeStyle = '#b5b8bc'; g.lineWidth = 2; g.shadowColor = 'rgba(122, 125, 129, 0.9)'; g.shadowBlur = 10; g.beginPath(); g.arc(x, y, 7, 0, Math.PI * 2); g.stroke(); g.shadowBlur = 0;
+    g.font = font(9, 700); g.fillStyle = 'rgba(5, 6, 8, 0.8)'; const tw = g.measureText('ABSORBED').width; g.fillRect(Math.min(x + 9, W - tw - 6) - 2, y - 5 - 9, tw + 4, 12);
+    g.fillStyle = '#b5b8bc'; g.fillText('ABSORBED', Math.min(x + 9, W - tw - 6), y - 5);
   }
   if (Lv2.halt) {
     let x = X(Lv2.halt.time);
@@ -303,7 +303,7 @@ function drawFx() {
     if (x != null && x >= 0 && x <= W) {
       g.strokeStyle = 'rgba(241,193,75,0.85)'; g.setLineDash([6, 4]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(Math.round(x) + 0.5, 0); g.lineTo(Math.round(x) + 0.5, H); g.stroke(); g.setLineDash([]);
       g.font = font(10, 800); const lab = 'HALT ' + ((B.et(Lv2.haltT) || {}).hm || ''), tw = g.measureText(lab).width, hx = Math.max(2, Math.min(x - tw / 2, W - tw - 4));
-      g.fillStyle = 'rgba(7,5,12,0.85)'; g.fillRect(hx - 4, 26, tw + 8, 15); g.fillStyle = '#f1c14b'; g.fillText(lab, hx, 37);
+      g.fillStyle = 'rgba(5, 6, 8, 0.85)'; g.fillRect(hx - 4, 26, tw + 8, 15); g.fillStyle = '#f1c14b'; g.fillText(lab, hx, 37);
     }
   }
 }
@@ -429,7 +429,7 @@ function dollars(l) {
 /** ATLAS's 5-minute EMA 50 (what it trades around): violet, rose when it is armed SHORT, mint when armed LONG */
 function drawLiveSeries(LC, cs) {
   const Lv = S.live; if (!Lv) return;
-  const side = Lv.atlasArm && Lv.atlasArm.side, color = side === 'SHORT' ? '#ff5d73' : side === 'LONG' ? '#77db89' : '#b48cf2';
+  const side = Lv.atlasArm && Lv.atlasArm.side, color = side === 'SHORT' ? '#ff5d73' : side === 'LONG' ? '#77db89' : '#9da0a4';
   if (!S.emaS) S.emaS = S.chart.addSeries(LC.LineSeries, { color, lineWidth: 2, lineStyle: LC.LineStyle.Solid, priceLineVisible: false, lastValueVisible: true, title: 'EMA 50',
     crosshairMarkerVisible: false, autoscaleInfoProvider: () => null, priceFormat: { type: 'price', precision: 2, minMove: 0.25 } });
   const last = cs.length ? cs[cs.length - 1].time : 0, t0 = cs.length ? cs[0].time : 0;

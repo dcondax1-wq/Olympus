@@ -1,7 +1,12 @@
 // AEGIS research renderer (ES module): one generic renderer for every lane file (researchcore.normalize). Text only through textContent; a file link is
 // shown as the repo path (never a fetch, never markup). A missing / broken file = a calm "not run yet" card, never a blank or an error.
 import * as R from './researchcore.js';
-function h(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
+// NQ Summit look (2026-12-15): the lane files still carry the old Greek lane names; the page shows plain words (display only, data untouched)
+const PLAIN = [[/ATHENA market state/g, 'Market state'], [/CHRONOS data coverage/g, 'Data archive coverage'], [/AEGIS night summary/g, 'Night summary'],
+  [/\s*\((?:AEGIS|ARGUS|CHRONOS|ATHENA)\)/g, ''], [/\s*\/\s*(?:CHRONOS|ARGUS|ATHENA)\b/g, ''], [/\b(?:AEGIS|Aegis)\b/g, 'audit'],
+  [/\b(?:ARGUS|Argus)\b/g, 'the health watch'], [/\b(?:CHRONOS|Chronos)\b/g, 'the data archive'], [/\b(?:ATHENA|Athena)\b/g, 'the market-state lane']];
+export function plain(s) { let t = String(s); for (const [re, w] of PLAIN) t = t.replace(re, w); return t; }
+function h(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = plain(text); return e; }
 const clear = (el) => { while (el.firstChild) el.removeChild(el.firstChild); };
 
 export async function loadLane(lane, fixture, ms) {
