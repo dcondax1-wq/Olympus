@@ -1,0 +1,4496 @@
+{
+ "design": "DESIGN.md (5a440938)",
+ "n": 2000,
+ "seed": 15,
+ "horizon": 126,
+ "start": {
+  "50K": {
+   "bal": 1565.0,
+   "peak": 2079.0
+  },
+  "25K2": {
+   "bal": 0.0,
+   "peak": 0.0
+  },
+  "ATF": {
+   "bal": 635.0,
+   "peak": 883.0
+  }
+ },
+ "cells": {
+  "2026H1|kit": {
+   "sessions": 128,
+   "stream": {
+    "lit": {
+     "trades": 80,
+     "trades_week": 3.12,
+     "pf": 2.72,
+     "net_1mnq": 4754,
+     "usd_month_1mnq": 780,
+     "max_dd_1mnq": 781,
+     "net_base": 35100,
+     "usd_month_base": 5759
+    },
+    "atlas": {
+     "trades": 112,
+     "trades_week": 4.38,
+     "pf": 2.83,
+     "net_1mnq": 8161,
+     "usd_month_1mnq": 1339,
+     "max_dd_1mnq": 714,
+     "net_base": 37339,
+     "usd_month_base": 6126
+    }
+   },
+   "fleet": {
+    "F0": {
+     "net_month": 904,
+     "net_month_p10": 360,
+     "pay_6mo": 5496,
+     "fees_6mo": 74,
+     "risk2_40": 1.6,
+     "risk3_40": 0.2,
+     "any_bad_40": 17.8,
+     "50K": {
+      "pass10": 50.5,
+      "pass20": 72.8,
+      "pass40": 87.9,
+      "fail20": 0.1,
+      "fail40": 0.8,
+      "med_pass": 10.0,
+      "pay_6mo": 2402
+     },
+     "25K2": {
+      "pass10": 42.6,
+      "pass20": 64.8,
+      "pass40": 80.7,
+      "fail20": 0.5,
+      "fail40": 1.4,
+      "med_pass": 12.0,
+      "pay_6mo": 1113
+     },
+     "ATF": {
+      "lost40": 12.4,
+      "pay_6mo": 1981
+     }
+    },
+    "F1": {
+     "net_month": 1338,
+     "net_month_p10": 667,
+     "pay_6mo": 8173,
+     "fees_6mo": 143,
+     "risk2_40": 3.8,
+     "risk3_40": 0.2,
+     "any_bad_40": 24.4,
+     "50K": {
+      "pass10": 71.2,
+      "pass20": 89.5,
+      "pass40": 96.0,
+      "fail20": 0.2,
+      "fail40": 0.5,
+      "med_pass": 6.0,
+      "pay_6mo": 5078
+     },
+     "25K2": {
+      "pass10": 42.6,
+      "pass20": 64.8,
+      "pass40": 80.7,
+      "fail20": 0.5,
+      "fail40": 1.4,
+      "med_pass": 12.0,
+      "pay_6mo": 1113
+     },
+     "ATF": {
+      "lost40": 12.4,
+      "pay_6mo": 1981
+     }
+    },
+    "F2": {
+     "net_month": 958,
+     "net_month_p10": 393,
+     "pay_6mo": 5845,
+     "fees_6mo": 94,
+     "risk2_40": 9.0,
+     "risk3_40": 0.6,
+     "any_bad_40": 23.2,
+     "50K": {
+      "pass10": 50.5,
+      "pass20": 72.8,
+      "pass40": 87.9,
+      "fail20": 0.1,
+      "fail40": 0.8,
+      "med_pass": 10.0,
+      "pay_6mo": 2402
+     },
+     "25K2": {
+      "pass10": 50.5,
+      "pass20": 69.0,
+      "pass40": 81.2,
+      "fail20": 4.0,
+      "fail40": 9.8,
+      "med_pass": 8.0,
+      "pay_6mo": 1462
+     },
+     "ATF": {
+      "lost40": 12.4,
+      "pay_6mo": 1981
+     }
+    },
+    "F3": {
+     "net_month": 1393,
+     "net_month_p10": 762,
+     "pay_6mo": 8521,
+     "fees_6mo": 164,
+     "risk2_40": 12.2,
+     "risk3_40": 2.1,
+     "any_bad_40": 27.6,
+     "50K": {
+      "pass10": 71.2,
+      "pass20": 89.5,
+      "pass40": 96.0,
+      "fail20": 0.2,
+      "fail40": 0.5,
+      "med_pass": 6.0,
+      "pay_6mo": 5078
+     },
+     "25K2": {
+      "pass10": 50.5,
+      "pass20": 69.0,
+      "pass40": 81.2,
+      "fail20": 4.0,
+      "fail40": 9.8,
+      "med_pass": 8.0,
+      "pay_6mo": 1462
+     },
+     "ATF": {
+      "lost40": 12.4,
+      "pay_6mo": 1981
+     }
+    },
+    "F4": {
+     "net_month": 1521,
+     "net_month_p10": 778,
+     "pay_6mo": 9302,
+     "fees_6mo": 173,
+     "risk2_40": 8.3,
+     "risk3_40": 1.7,
+     "any_bad_40": 27.2,
+     "50K": {
+      "pass10": 71.2,
+      "pass20": 89.5,
+      "pass40": 96.0,
+      "fail20": 0.2,
+      "fail40": 0.5,
+      "med_pass": 6.0,
+      "pay_6mo": 5078
+     },
+     "25K2": {
+      "pass10": 63.7,
+      "pass20": 80.7,
+      "pass40": 89.7,
+      "fail20": 0.6,
+      "fail40": 1.1,
+      "med_pass": 7.0,
+      "pay_6mo": 2243
+     },
+     "ATF": {
+      "lost40": 12.4,
+      "pay_6mo": 1981
+     }
+    },
+    "F5": {
+     "net_month": 1146,
+     "net_month_p10": 236,
+     "pay_6mo": 7011,
+     "fees_6mo": 133,
+     "risk2_40": 12.4,
+     "risk3_40": 4.0,
+     "any_bad_40": 24.8,
+     "50K": {
+      "pass10": 61.1,
+      "pass20": 80.5,
+      "pass40": 91.1,
+      "fail20": 1.0,
+      "fail40": 3.7,
+      "med_pass": 7.0,
+      "pay_6mo": 3568
+     },
+     "25K2": {
+      "pass10": 50.5,
+      "pass20": 69.0,
+      "pass40": 81.2,
+      "fail20": 4.0,
+      "fail40": 9.8,
+      "med_pass": 8.0,
+      "pay_6mo": 1462
+     },
+     "ATF": {
+      "lost40": 12.4,
+      "pay_6mo": 1981
+     }
+    }
+   },
+   "partC": {
+    "25K2_atlas|E0": {
+     "net_month": 958,
+     "net_month_p10": 393,
+     "pay_6mo": 5845,
+     "fees_6mo": 94,
+     "risk2_40": 9.0,
+     "risk3_40": 0.6,
+     "any_bad_40": 23.2,
+     "50K": {
+      "pass10": 50.5,
+      "pass20": 72.8,
+      "pass40": 87.9,
+      "fail20": 0.1,
+      "fail40": 0.8,
+      "med_pass": 10.0,
+      "pay_6mo": 2402
+     },
+     "25K2": {
+      "pass10": 50.5,
+      "pass20": 69.0,
+      "pass40": 81.2,
+      "fail20": 4.0,
+      "fail40": 9.8,
+      "med_pass": 8.0,
+      "pay_6mo": 1462
+     },
+     "ATF": {
+      "lost40": 12.4,
+      "pay_6mo": 1981
+     }
+    },
+    "50K_combo|E0": {
+     "net_month": 1338,
+     "net_month_p10": 667,
+     "pay_6mo": 8173,
+     "fees_6mo": 143,
+     "risk2_40": 3.8,
+     "risk3_40": 0.2,
+     "any_bad_40": 24.4,
+     "50K": {
+      "pass10": 71.2,
+      "pass20": 89.5,
+      "pass40": 96.0,
+      "fail20": 0.2,
+      "fail40": 0.5,
+      "med_pass": 6.0,
+      "pay_6mo": 5078
+     },
+     "25K2": {
+      "pass10": 42.6,
+      "pass20": 64.8,
+      "pass40": 80.7,
+      "fail20": 0.5,
+      "fail40": 1.4,
+      "med_pass": 12.0,
+      "pay_6mo": 1113
+     },
+     "ATF": {
+      "lost40": 12.4,
+      "pay_6mo": 1981
+     }
+    },
+    "25K2_atlas|E1": {
+     "net_month": 952,
+     "net_month_p10": 393,
+     "pay_6mo": 5796,
+     "fees_6mo": 85,
+     "risk2_40": 2.1,
+     "risk3_40": 0.1,
+     "any_bad_40": 20.8,
+     "50K": {
+      "pass10": 50.5,
+      "pass20": 72.8,
+      "pass40": 87.9,
+      "fail20": 0.1,
+      "fail40": 0.8,
+      "med_pass": 10.0,
+      "pay_6mo": 2402
+     },
+     "25K2": {
+      "pass10": 42.9,
+      "pass20": 67.8,
+      "pass40": 84.8,
+      "fail20": 0.0,
+      "fail40": 0.2,
+      "med_pass": 12.0,
+      "pay_6mo": 1413
+     },
+     "ATF": {
+      "lost40": 12.4,
+      "pay_6mo": 1981
+     }
+    },
+    "50K_combo|E1": {
+     "net_month": 1333,
+     "net_month_p10": 666,
+     "pay_6mo": 8138,
+     "fees_6mo": 141,
+     "risk2_40": 3.2,
+     "risk3_40": 0.1,
+     "any_bad_40": 24.3,
+     "50K": {
+      "pass10": 70.2,
+      "pass20": 87.5,
+      "pass40": 95.3,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": 6.0,
+      "pay_6mo": 5043
+     },
+     "25K2": {
+      "pass10": 42.6,
+      "pass20": 64.8,
+      "pass40": 80.7,
+      "fail20": 0.5,
+      "fail40": 1.4,
+      "med_pass": 12.0,
+      "pay_6mo": 1113
+     },
+     "ATF": {
+      "lost40": 12.4,
+      "pay_6mo": 1981
+     }
+    },
+    "25K2_atlas|E2": {
+     "net_month": 973,
+     "net_month_p10": 444,
+     "pay_6mo": 5945,
+     "fees_6mo": 109,
+     "risk2_40": 11.9,
+     "risk3_40": 1.0,
+     "any_bad_40": 36.8,
+     "50K": {
+      "pass10": 50.5,
+      "pass20": 72.8,
+      "pass40": 87.9,
+      "fail20": 0.1,
+      "fail40": 0.8,
+      "med_pass": 10.0,
+      "pay_6mo": 2402
+     },
+     "25K2": {
+      "pass10": 53.7,
+      "pass20": 66.0,
+      "pass40": 71.8,
+      "fail20": 21.1,
+      "fail40": 26.8,
+      "med_pass": 5.0,
+      "pay_6mo": 1562
+     },
+     "ATF": {
+      "lost40": 12.4,
+      "pay_6mo": 1981
+     }
+    },
+    "50K_combo|E2": {
+     "net_month": 1378,
+     "net_month_p10": 766,
+     "pay_6mo": 8425,
+     "fees_6mo": 159,
+     "risk2_40": 5.7,
+     "risk3_40": 0.2,
+     "any_bad_40": 27.1,
+     "50K": {
+      "pass10": 79.3,
+      "pass20": 90.0,
+      "pass40": 93.2,
+      "fail20": 3.4,
+      "fail40": 5.2,
+      "med_pass": 4.0,
+      "pay_6mo": 5330
+     },
+     "25K2": {
+      "pass10": 42.6,
+      "pass20": 64.8,
+      "pass40": 80.7,
+      "fail20": 0.5,
+      "fail40": 1.4,
+      "med_pass": 12.0,
+      "pay_6mo": 1113
+     },
+     "ATF": {
+      "lost40": 12.4,
+      "pay_6mo": 1981
+     }
+    },
+    "25K2_atlas|E7": {
+     "net_month": 949,
+     "net_month_p10": 393,
+     "pay_6mo": 5792,
+     "fees_6mo": 96,
+     "risk2_40": 6.9,
+     "risk3_40": 0.2,
+     "any_bad_40": 27.8,
+     "50K": {
+      "pass10": 50.5,
+      "pass20": 72.8,
+      "pass40": 87.9,
+      "fail20": 0.1,
+      "fail40": 0.8,
+      "med_pass": 10.0,
+      "pay_6mo": 2402
+     },
+     "25K2": {
+      "pass10": 53.7,
+      "pass20": 67.3,
+      "pass40": 76.3,
+      "fail20": 4.4,
+      "fail40": 11.7,
+      "med_pass": 7.0,
+      "pay_6mo": 1409
+     },
+     "ATF": {
+      "lost40": 12.4,
+      "pay_6mo": 1981
+     }
+    },
+    "50K_combo|E7": {
+     "net_month": 1339,
+     "net_month_p10": 636,
+     "pay_6mo": 8181,
+     "fees_6mo": 147,
+     "risk2_40": 3.5,
+     "risk3_40": 0.1,
+     "any_bad_40": 25.2,
+     "50K": {
+      "pass10": 76.9,
+      "pass20": 88.5,
+      "pass40": 93.0,
+      "fail20": 0.1,
+      "fail40": 1.1,
+      "med_pass": 5.0,
+      "pay_6mo": 5086
+     },
+     "25K2": {
+      "pass10": 42.6,
+      "pass20": 64.8,
+      "pass40": 80.7,
+      "fail20": 0.5,
+      "fail40": 1.4,
+      "med_pass": 12.0,
+      "pay_6mo": 1113
+     },
+     "ATF": {
+      "lost40": 12.4,
+      "pay_6mo": 1981
+     }
+    },
+    "50K_combo_atlas_x1.0": {
+     "net_month": 1357,
+     "net_month_p10": 743,
+     "pay_6mo": 8300,
+     "fees_6mo": 156,
+     "risk2_40": 6.0,
+     "risk3_40": 0.2,
+     "any_bad_40": 26.4,
+     "50K": {
+      "pass10": 74.2,
+      "pass20": 88.0,
+      "pass40": 92.8,
+      "fail20": 3.2,
+      "fail40": 5.0,
+      "med_pass": 5.0,
+      "pay_6mo": 5206
+     },
+     "25K2": {
+      "pass10": 42.6,
+      "pass20": 64.8,
+      "pass40": 80.7,
+      "fail20": 0.5,
+      "fail40": 1.4,
+      "med_pass": 12.0,
+      "pay_6mo": 1113
+     },
+     "ATF": {
+      "lost40": 12.4,
+      "pay_6mo": 1981
+     }
+    },
+    "50K_combo_atlas_x0.25": {
+     "net_month": 1313,
+     "net_month_p10": 633,
+     "pay_6mo": 8018,
+     "fees_6mo": 141,
+     "risk2_40": 3.5,
+     "risk3_40": 0.2,
+     "any_bad_40": 24.9,
+     "50K": {
+      "pass10": 67.5,
+      "pass20": 86.0,
+      "pass40": 94.0,
+      "fail20": 0.1,
+      "fail40": 0.5,
+      "med_pass": 6.0,
+      "pay_6mo": 4924
+     },
+     "25K2": {
+      "pass10": 42.6,
+      "pass20": 64.8,
+      "pass40": 80.7,
+      "fail20": 0.5,
+      "fail40": 1.4,
+      "med_pass": 12.0,
+      "pay_6mo": 1113
+     },
+     "ATF": {
+      "lost40": 12.4,
+      "pay_6mo": 1981
+     }
+    }
+   },
+   "vs_F0": {
+    "F1": {
+     "gain_month": 434,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "F2": {
+     "gain_month": 55,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "F3": {
+     "gain_month": 489,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "F4": {
+     "gain_month": 618,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "F5": {
+     "gain_month": 242,
+     "p": 0.0,
+     "p_holm": 0.0
+    }
+   }
+  },
+  "2026H1|measured": {
+   "sessions": 128,
+   "stream": {
+    "lit": {
+     "trades": 80,
+     "trades_week": 3.12,
+     "pf": 2.72,
+     "net_1mnq": 4754,
+     "usd_month_1mnq": 780,
+     "max_dd_1mnq": 781,
+     "net_base": 35100,
+     "usd_month_base": 5759
+    },
+    "atlas": {
+     "trades": 112,
+     "trades_week": 4.38,
+     "pf": 2.71,
+     "net_1mnq": 7886,
+     "usd_month_1mnq": 1294,
+     "max_dd_1mnq": 729,
+     "net_base": 35524,
+     "usd_month_base": 5828
+    }
+   },
+   "fleet": {
+    "F0": {
+     "net_month": 877,
+     "net_month_p10": 300,
+     "pay_6mo": 5335,
+     "fees_6mo": 74,
+     "risk2_40": 1.6,
+     "risk3_40": 0.1,
+     "any_bad_40": 20.3,
+     "50K": {
+      "pass10": 50.5,
+      "pass20": 72.8,
+      "pass40": 87.9,
+      "fail20": 0.1,
+      "fail40": 0.8,
+      "med_pass": 10.0,
+      "pay_6mo": 2402
+     },
+     "25K2": {
+      "pass10": 42.6,
+      "pass20": 64.8,
+      "pass40": 80.7,
+      "fail20": 0.5,
+      "fail40": 1.4,
+      "med_pass": 12.0,
+      "pay_6mo": 1113
+     },
+     "ATF": {
+      "lost40": 15.0,
+      "pay_6mo": 1820
+     }
+    },
+    "F1": {
+     "net_month": 1282,
+     "net_month_p10": 618,
+     "pay_6mo": 7834,
+     "fees_6mo": 143,
+     "risk2_40": 4.2,
+     "risk3_40": 0.3,
+     "any_bad_40": 28.1,
+     "50K": {
+      "pass10": 70.3,
+      "pass20": 88.8,
+      "pass40": 95.3,
+      "fail20": 0.1,
+      "fail40": 0.3,
+      "med_pass": 6.0,
+      "pay_6mo": 4901
+     },
+     "25K2": {
+      "pass10": 42.6,
+      "pass20": 64.8,
+      "pass40": 80.7,
+      "fail20": 0.5,
+      "fail40": 1.4,
+      "med_pass": 12.0,
+      "pay_6mo": 1113
+     },
+     "ATF": {
+      "lost40": 15.0,
+      "pay_6mo": 1820
+     }
+    },
+    "F2": {
+     "net_month": 906,
+     "net_month_p10": 352,
+     "pay_6mo": 5533,
+     "fees_6mo": 97,
+     "risk2_40": 10.8,
+     "risk3_40": 0.8,
+     "any_bad_40": 27.6,
+     "50K": {
+      "pass10": 50.5,
+      "pass20": 72.8,
+      "pass40": 87.9,
+      "fail20": 0.1,
+      "fail40": 0.8,
+      "med_pass": 10.0,
+      "pay_6mo": 2402
+     },
+     "25K2": {
+      "pass10": 49.2,
+      "pass20": 65.9,
+      "pass40": 77.6,
+      "fail20": 5.0,
+      "fail40": 12.5,
+      "med_pass": 8.0,
+      "pay_6mo": 1311
+     },
+     "ATF": {
+      "lost40": 15.0,
+      "pay_6mo": 1820
+     }
+    },
+    "F3": {
+     "net_month": 1311,
+     "net_month_p10": 603,
+     "pay_6mo": 8032,
+     "fees_6mo": 166,
+     "risk2_40": 14.4,
+     "risk3_40": 2.9,
+     "any_bad_40": 32.5,
+     "50K": {
+      "pass10": 70.3,
+      "pass20": 88.8,
+      "pass40": 95.3,
+      "fail20": 0.1,
+      "fail40": 0.3,
+      "med_pass": 6.0,
+      "pay_6mo": 4901
+     },
+     "25K2": {
+      "pass10": 49.2,
+      "pass20": 65.9,
+      "pass40": 77.6,
+      "fail20": 5.0,
+      "fail40": 12.5,
+      "med_pass": 8.0,
+      "pay_6mo": 1311
+     },
+     "ATF": {
+      "lost40": 15.0,
+      "pay_6mo": 1820
+     }
+    },
+    "F4": {
+     "net_month": 1451,
+     "net_month_p10": 667,
+     "pay_6mo": 8882,
+     "fees_6mo": 173,
+     "risk2_40": 9.6,
+     "risk3_40": 2.1,
+     "any_bad_40": 30.4,
+     "50K": {
+      "pass10": 70.3,
+      "pass20": 88.8,
+      "pass40": 95.3,
+      "fail20": 0.1,
+      "fail40": 0.3,
+      "med_pass": 6.0,
+      "pay_6mo": 4901
+     },
+     "25K2": {
+      "pass10": 64.2,
+      "pass20": 80.8,
+      "pass40": 89.8,
+      "fail20": 0.7,
+      "fail40": 1.6,
+      "med_pass": 7.0,
+      "pay_6mo": 2161
+     },
+     "ATF": {
+      "lost40": 15.0,
+      "pay_6mo": 1820
+     }
+    },
+    "F5": {
+     "net_month": 1039,
+     "net_month_p10": 123,
+     "pay_6mo": 6371,
+     "fees_6mo": 138,
+     "risk2_40": 15.3,
+     "risk3_40": 5.2,
+     "any_bad_40": 30.9,
+     "50K": {
+      "pass10": 59.3,
+      "pass20": 77.8,
+      "pass40": 88.3,
+      "fail20": 1.9,
+      "fail40": 5.4,
+      "med_pass": 7.0,
+      "pay_6mo": 3240
+     },
+     "25K2": {
+      "pass10": 49.2,
+      "pass20": 65.9,
+      "pass40": 77.6,
+      "fail20": 5.0,
+      "fail40": 12.5,
+      "med_pass": 8.0,
+      "pay_6mo": 1311
+     },
+     "ATF": {
+      "lost40": 15.0,
+      "pay_6mo": 1820
+     }
+    }
+   },
+   "partC": {
+    "25K2_atlas|E0": {
+     "net_month": 906,
+     "net_month_p10": 352,
+     "pay_6mo": 5533,
+     "fees_6mo": 97,
+     "risk2_40": 10.8,
+     "risk3_40": 0.8,
+     "any_bad_40": 27.6,
+     "50K": {
+      "pass10": 50.5,
+      "pass20": 72.8,
+      "pass40": 87.9,
+      "fail20": 0.1,
+      "fail40": 0.8,
+      "med_pass": 10.0,
+      "pay_6mo": 2402
+     },
+     "25K2": {
+      "pass10": 49.2,
+      "pass20": 65.9,
+      "pass40": 77.6,
+      "fail20": 5.0,
+      "fail40": 12.5,
+      "med_pass": 8.0,
+      "pay_6mo": 1311
+     },
+     "ATF": {
+      "lost40": 15.0,
+      "pay_6mo": 1820
+     }
+    },
+    "50K_combo|E0": {
+     "net_month": 1282,
+     "net_month_p10": 618,
+     "pay_6mo": 7834,
+     "fees_6mo": 143,
+     "risk2_40": 4.2,
+     "risk3_40": 0.3,
+     "any_bad_40": 28.1,
+     "50K": {
+      "pass10": 70.3,
+      "pass20": 88.8,
+      "pass40": 95.3,
+      "fail20": 0.1,
+      "fail40": 0.3,
+      "med_pass": 6.0,
+      "pay_6mo": 4901
+     },
+     "25K2": {
+      "pass10": 42.6,
+      "pass20": 64.8,
+      "pass40": 80.7,
+      "fail20": 0.5,
+      "fail40": 1.4,
+      "med_pass": 12.0,
+      "pay_6mo": 1113
+     },
+     "ATF": {
+      "lost40": 15.0,
+      "pay_6mo": 1820
+     }
+    },
+    "25K2_atlas|E1": {
+     "net_month": 894,
+     "net_month_p10": 337,
+     "pay_6mo": 5446,
+     "fees_6mo": 85,
+     "risk2_40": 1.9,
+     "risk3_40": 0.0,
+     "any_bad_40": 24.6,
+     "50K": {
+      "pass10": 50.5,
+      "pass20": 72.8,
+      "pass40": 87.9,
+      "fail20": 0.1,
+      "fail40": 0.8,
+      "med_pass": 10.0,
+      "pay_6mo": 2402
+     },
+     "25K2": {
+      "pass10": 41.0,
+      "pass20": 63.6,
+      "pass40": 81.6,
+      "fail20": 0.0,
+      "fail40": 0.1,
+      "med_pass": 12.0,
+      "pay_6mo": 1224
+     },
+     "ATF": {
+      "lost40": 15.0,
+      "pay_6mo": 1820
+     }
+    },
+    "50K_combo|E1": {
+     "net_month": 1279,
+     "net_month_p10": 618,
+     "pay_6mo": 7815,
+     "fees_6mo": 141,
+     "risk2_40": 4.0,
+     "risk3_40": 0.1,
+     "any_bad_40": 28.1,
+     "50K": {
+      "pass10": 69.2,
+      "pass20": 86.8,
+      "pass40": 95.1,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": 7.0,
+      "pay_6mo": 4882
+     },
+     "25K2": {
+      "pass10": 42.6,
+      "pass20": 64.8,
+      "pass40": 80.7,
+      "fail20": 0.5,
+      "fail40": 1.4,
+      "med_pass": 12.0,
+      "pay_6mo": 1113
+     },
+     "ATF": {
+      "lost40": 15.0,
+      "pay_6mo": 1820
+     }
+    },
+    "25K2_atlas|E2": {
+     "net_month": 919,
+     "net_month_p10": 378,
+     "pay_6mo": 5631,
+     "fees_6mo": 115,
+     "risk2_40": 15.0,
+     "risk3_40": 0.9,
+     "any_bad_40": 41.7,
+     "50K": {
+      "pass10": 50.5,
+      "pass20": 72.8,
+      "pass40": 87.9,
+      "fail20": 0.1,
+      "fail40": 0.8,
+      "med_pass": 10.0,
+      "pay_6mo": 2402
+     },
+     "25K2": {
+      "pass10": 52.3,
+      "pass20": 63.5,
+      "pass40": 68.4,
+      "fail20": 24.6,
+      "fail40": 30.9,
+      "med_pass": 5.0,
+      "pay_6mo": 1409
+     },
+     "ATF": {
+      "lost40": 15.0,
+      "pay_6mo": 1820
+     }
+    },
+    "50K_combo|E2": {
+     "net_month": 1323,
+     "net_month_p10": 743,
+     "pay_6mo": 8100,
+     "fees_6mo": 160,
+     "risk2_40": 6.8,
+     "risk3_40": 0.4,
+     "any_bad_40": 30.8,
+     "50K": {
+      "pass10": 78.5,
+      "pass20": 89.4,
+      "pass40": 92.8,
+      "fail20": 3.6,
+      "fail40": 5.5,
+      "med_pass": 4.0,
+      "pay_6mo": 5166
+     },
+     "25K2": {
+      "pass10": 42.6,
+      "pass20": 64.8,
+      "pass40": 80.7,
+      "fail20": 0.5,
+      "fail40": 1.4,
+      "med_pass": 12.0,
+      "pay_6mo": 1113
+     },
+     "ATF": {
+      "lost40": 15.0,
+      "pay_6mo": 1820
+     }
+    },
+    "25K2_atlas|E7": {
+     "net_month": 885,
+     "net_month_p10": 330,
+     "pay_6mo": 5400,
+     "fees_6mo": 90,
+     "risk2_40": 4.7,
+     "risk3_40": 0.2,
+     "any_bad_40": 25.6,
+     "50K": {
+      "pass10": 50.5,
+      "pass20": 72.8,
+      "pass40": 87.9,
+      "fail20": 0.1,
+      "fail40": 0.8,
+      "med_pass": 10.0,
+      "pay_6mo": 2402
+     },
+     "25K2": {
+      "pass10": 52.2,
+      "pass20": 66.0,
+      "pass40": 73.8,
+      "fail20": 0.6,
+      "fail40": 4.0,
+      "med_pass": 7.0,
+      "pay_6mo": 1178
+     },
+     "ATF": {
+      "lost40": 15.0,
+      "pay_6mo": 1820
+     }
+    },
+    "50K_combo|E7": {
+     "net_month": 1285,
+     "net_month_p10": 588,
+     "pay_6mo": 7854,
+     "fees_6mo": 146,
+     "risk2_40": 4.2,
+     "risk3_40": 0.1,
+     "any_bad_40": 28.8,
+     "50K": {
+      "pass10": 75.5,
+      "pass20": 88.0,
+      "pass40": 93.2,
+      "fail20": 0.1,
+      "fail40": 0.6,
+      "med_pass": 5.0,
+      "pay_6mo": 4921
+     },
+     "25K2": {
+      "pass10": 42.6,
+      "pass20": 64.8,
+      "pass40": 80.7,
+      "fail20": 0.5,
+      "fail40": 1.4,
+      "med_pass": 12.0,
+      "pay_6mo": 1113
+     },
+     "ATF": {
+      "lost40": 15.0,
+      "pay_6mo": 1820
+     }
+    },
+    "50K_combo_atlas_x1.0": {
+     "net_month": 1299,
+     "net_month_p10": 644,
+     "pay_6mo": 7954,
+     "fees_6mo": 158,
+     "risk2_40": 7.8,
+     "risk3_40": 0.4,
+     "any_bad_40": 29.9,
+     "50K": {
+      "pass10": 73.0,
+      "pass20": 86.7,
+      "pass40": 92.1,
+      "fail20": 3.5,
+      "fail40": 5.8,
+      "med_pass": 5.0,
+      "pay_6mo": 5021
+     },
+     "25K2": {
+      "pass10": 42.6,
+      "pass20": 64.8,
+      "pass40": 80.7,
+      "fail20": 0.5,
+      "fail40": 1.4,
+      "med_pass": 12.0,
+      "pay_6mo": 1113
+     },
+     "ATF": {
+      "lost40": 15.0,
+      "pay_6mo": 1820
+     }
+    },
+    "50K_combo_atlas_x0.25": {
+     "net_month": 1259,
+     "net_month_p10": 581,
+     "pay_6mo": 7696,
+     "fees_6mo": 140,
+     "risk2_40": 4.2,
+     "risk3_40": 0.1,
+     "any_bad_40": 28.4,
+     "50K": {
+      "pass10": 67.2,
+      "pass20": 86.0,
+      "pass40": 93.7,
+      "fail20": 0.1,
+      "fail40": 0.6,
+      "med_pass": 6.0,
+      "pay_6mo": 4763
+     },
+     "25K2": {
+      "pass10": 42.6,
+      "pass20": 64.8,
+      "pass40": 80.7,
+      "fail20": 0.5,
+      "fail40": 1.4,
+      "med_pass": 12.0,
+      "pay_6mo": 1113
+     },
+     "ATF": {
+      "lost40": 15.0,
+      "pay_6mo": 1820
+     }
+    }
+   },
+   "vs_F0": {
+    "F1": {
+     "gain_month": 405,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "F2": {
+     "gain_month": 29,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "F3": {
+     "gain_month": 434,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "F4": {
+     "gain_month": 575,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "F5": {
+     "gain_month": 162,
+     "p": 0.0,
+     "p_holm": 0.0
+    }
+   }
+  },
+  "2026H2|kit": {
+   "sessions": 113,
+   "stream": {
+    "lit": {
+     "trades": 50,
+     "trades_week": 2.21,
+     "pf": 1.82,
+     "net_1mnq": 2144,
+     "usd_month_1mnq": 398,
+     "max_dd_1mnq": 694,
+     "net_base": 8219,
+     "usd_month_base": 1527
+    },
+    "atlas": {
+     "trades": 75,
+     "trades_week": 3.32,
+     "pf": 2.54,
+     "net_1mnq": 5011,
+     "usd_month_1mnq": 931,
+     "max_dd_1mnq": 541,
+     "net_base": 15814,
+     "usd_month_base": 2939
+    }
+   },
+   "fleet": {
+    "F0": {
+     "net_month": 313,
+     "net_month_p10": 18,
+     "pay_6mo": 1918,
+     "fees_6mo": 43,
+     "risk2_40": 0.1,
+     "risk3_40": 0.0,
+     "any_bad_40": 12.6,
+     "50K": {
+      "pass10": 21.8,
+      "pass20": 41.6,
+      "pass40": 64.4,
+      "fail20": 0.0,
+      "fail40": 0.3,
+      "med_pass": 22.0,
+      "pay_6mo": 642
+     },
+     "25K2": {
+      "pass10": 20.6,
+      "pass20": 36.8,
+      "pass40": 54.8,
+      "fail20": 0.1,
+      "fail40": 0.6,
+      "med_pass": 20.0,
+      "pay_6mo": 242
+     },
+     "ATF": {
+      "lost40": 11.1,
+      "pay_6mo": 1034
+     }
+    },
+    "F1": {
+     "net_month": 658,
+     "net_month_p10": 38,
+     "pay_6mo": 4021,
+     "fees_6mo": 71,
+     "risk2_40": 2.0,
+     "risk3_40": 0.0,
+     "any_bad_40": 18.8,
+     "50K": {
+      "pass10": 50.3,
+      "pass20": 76.0,
+      "pass40": 88.9,
+      "fail20": 0.1,
+      "fail40": 0.1,
+      "med_pass": 10.0,
+      "pay_6mo": 2745
+     },
+     "25K2": {
+      "pass10": 20.6,
+      "pass20": 36.8,
+      "pass40": 54.8,
+      "fail20": 0.1,
+      "fail40": 0.6,
+      "med_pass": 20.0,
+      "pay_6mo": 242
+     },
+     "ATF": {
+      "lost40": 11.1,
+      "pay_6mo": 1034
+     }
+    },
+    "F2": {
+     "net_month": 362,
+     "net_month_p10": 19,
+     "pay_6mo": 2230,
+     "fees_6mo": 60,
+     "risk2_40": 6.9,
+     "risk3_40": 0.0,
+     "any_bad_40": 16.4,
+     "50K": {
+      "pass10": 21.8,
+      "pass20": 41.6,
+      "pass40": 64.4,
+      "fail20": 0.0,
+      "fail40": 0.3,
+      "med_pass": 22.0,
+      "pay_6mo": 642
+     },
+     "25K2": {
+      "pass10": 28.4,
+      "pass20": 50.0,
+      "pass40": 67.1,
+      "fail20": 1.8,
+      "fail40": 9.1,
+      "med_pass": 14.0,
+      "pay_6mo": 554
+     },
+     "ATF": {
+      "lost40": 11.1,
+      "pay_6mo": 1034
+     }
+    },
+    "F3": {
+     "net_month": 707,
+     "net_month_p10": 37,
+     "pay_6mo": 4333,
+     "fees_6mo": 89,
+     "risk2_40": 8.6,
+     "risk3_40": 1.1,
+     "any_bad_40": 21.6,
+     "50K": {
+      "pass10": 50.3,
+      "pass20": 76.0,
+      "pass40": 88.9,
+      "fail20": 0.1,
+      "fail40": 0.1,
+      "med_pass": 10.0,
+      "pay_6mo": 2745
+     },
+     "25K2": {
+      "pass10": 28.4,
+      "pass20": 50.0,
+      "pass40": 67.1,
+      "fail20": 1.8,
+      "fail40": 9.1,
+      "med_pass": 14.0,
+      "pay_6mo": 554
+     },
+     "ATF": {
+      "lost40": 11.1,
+      "pay_6mo": 1034
+     }
+    },
+    "F4": {
+     "net_month": 779,
+     "net_month_p10": 44,
+     "pay_6mo": 4765,
+     "fees_6mo": 89,
+     "risk2_40": 4.5,
+     "risk3_40": 0.9,
+     "any_bad_40": 21.2,
+     "50K": {
+      "pass10": 50.3,
+      "pass20": 76.0,
+      "pass40": 88.9,
+      "fail20": 0.1,
+      "fail40": 0.1,
+      "med_pass": 10.0,
+      "pay_6mo": 2745
+     },
+     "25K2": {
+      "pass10": 40.0,
+      "pass20": 60.7,
+      "pass40": 73.8,
+      "fail20": 0.1,
+      "fail40": 0.4,
+      "med_pass": 12.0,
+      "pay_6mo": 985
+     },
+     "ATF": {
+      "lost40": 11.1,
+      "pay_6mo": 1034
+     }
+    },
+    "F5": {
+     "net_month": 485,
+     "net_month_p10": 0,
+     "pay_6mo": 2976,
+     "fees_6mo": 67,
+     "risk2_40": 7.7,
+     "risk3_40": 2.4,
+     "any_bad_40": 16.7,
+     "50K": {
+      "pass10": 40.9,
+      "pass20": 65.5,
+      "pass40": 83.0,
+      "fail20": 0.2,
+      "fail40": 2.5,
+      "med_pass": 12.0,
+      "pay_6mo": 1388
+     },
+     "25K2": {
+      "pass10": 28.4,
+      "pass20": 50.0,
+      "pass40": 67.1,
+      "fail20": 1.8,
+      "fail40": 9.1,
+      "med_pass": 14.0,
+      "pay_6mo": 554
+     },
+     "ATF": {
+      "lost40": 11.1,
+      "pay_6mo": 1034
+     }
+    }
+   },
+   "partC": {
+    "25K2_atlas|E0": {
+     "net_month": 362,
+     "net_month_p10": 19,
+     "pay_6mo": 2230,
+     "fees_6mo": 60,
+     "risk2_40": 6.9,
+     "risk3_40": 0.0,
+     "any_bad_40": 16.4,
+     "50K": {
+      "pass10": 21.8,
+      "pass20": 41.6,
+      "pass40": 64.4,
+      "fail20": 0.0,
+      "fail40": 0.3,
+      "med_pass": 22.0,
+      "pay_6mo": 642
+     },
+     "25K2": {
+      "pass10": 28.4,
+      "pass20": 50.0,
+      "pass40": 67.1,
+      "fail20": 1.8,
+      "fail40": 9.1,
+      "med_pass": 14.0,
+      "pay_6mo": 554
+     },
+     "ATF": {
+      "lost40": 11.1,
+      "pay_6mo": 1034
+     }
+    },
+    "50K_combo|E0": {
+     "net_month": 658,
+     "net_month_p10": 38,
+     "pay_6mo": 4021,
+     "fees_6mo": 71,
+     "risk2_40": 2.0,
+     "risk3_40": 0.0,
+     "any_bad_40": 18.8,
+     "50K": {
+      "pass10": 50.3,
+      "pass20": 76.0,
+      "pass40": 88.9,
+      "fail20": 0.1,
+      "fail40": 0.1,
+      "med_pass": 10.0,
+      "pay_6mo": 2745
+     },
+     "25K2": {
+      "pass10": 20.6,
+      "pass20": 36.8,
+      "pass40": 54.8,
+      "fail20": 0.1,
+      "fail40": 0.6,
+      "med_pass": 20.0,
+      "pay_6mo": 242
+     },
+     "ATF": {
+      "lost40": 11.1,
+      "pay_6mo": 1034
+     }
+    },
+    "25K2_atlas|E1": {
+     "net_month": 354,
+     "net_month_p10": 19,
+     "pay_6mo": 2170,
+     "fees_6mo": 48,
+     "risk2_40": 0.1,
+     "risk3_40": 0.0,
+     "any_bad_40": 13.5,
+     "50K": {
+      "pass10": 21.8,
+      "pass20": 41.6,
+      "pass40": 64.4,
+      "fail20": 0.0,
+      "fail40": 0.3,
+      "med_pass": 22.0,
+      "pay_6mo": 642
+     },
+     "25K2": {
+      "pass10": 22.2,
+      "pass20": 44.1,
+      "pass40": 65.8,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": 19.0,
+      "pay_6mo": 494
+     },
+     "ATF": {
+      "lost40": 11.1,
+      "pay_6mo": 1034
+     }
+    },
+    "50K_combo|E1": {
+     "net_month": 647,
+     "net_month_p10": 33,
+     "pay_6mo": 3948,
+     "fees_6mo": 68,
+     "risk2_40": 1.9,
+     "risk3_40": 0.0,
+     "any_bad_40": 18.2,
+     "50K": {
+      "pass10": 50.0,
+      "pass20": 70.8,
+      "pass40": 84.8,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": 10.0,
+      "pay_6mo": 2672
+     },
+     "25K2": {
+      "pass10": 20.6,
+      "pass20": 36.8,
+      "pass40": 54.8,
+      "fail20": 0.1,
+      "fail40": 0.6,
+      "med_pass": 20.0,
+      "pay_6mo": 242
+     },
+     "ATF": {
+      "lost40": 11.1,
+      "pay_6mo": 1034
+     }
+    },
+    "25K2_atlas|E2": {
+     "net_month": 373,
+     "net_month_p10": 19,
+     "pay_6mo": 2312,
+     "fees_6mo": 74,
+     "risk2_40": 10.4,
+     "risk3_40": 0.1,
+     "any_bad_40": 35.0,
+     "50K": {
+      "pass10": 21.8,
+      "pass20": 41.6,
+      "pass40": 64.4,
+      "fail20": 0.0,
+      "fail40": 0.3,
+      "med_pass": 22.0,
+      "pay_6mo": 642
+     },
+     "25K2": {
+      "pass10": 40.8,
+      "pass20": 54.4,
+      "pass40": 61.7,
+      "fail20": 18.0,
+      "fail40": 31.1,
+      "med_pass": 7.0,
+      "pay_6mo": 636
+     },
+     "ATF": {
+      "lost40": 11.1,
+      "pay_6mo": 1034
+     }
+    },
+    "50K_combo|E2": {
+     "net_month": 679,
+     "net_month_p10": 55,
+     "pay_6mo": 4166,
+     "fees_6mo": 91,
+     "risk2_40": 4.4,
+     "risk3_40": 0.0,
+     "any_bad_40": 26.3,
+     "50K": {
+      "pass10": 61.9,
+      "pass20": 76.5,
+      "pass40": 83.2,
+      "fail20": 4.2,
+      "fail40": 8.7,
+      "med_pass": 6.0,
+      "pay_6mo": 2890
+     },
+     "25K2": {
+      "pass10": 20.6,
+      "pass20": 36.8,
+      "pass40": 54.8,
+      "fail20": 0.1,
+      "fail40": 0.6,
+      "med_pass": 20.0,
+      "pay_6mo": 242
+     },
+     "ATF": {
+      "lost40": 11.1,
+      "pay_6mo": 1034
+     }
+    },
+    "25K2_atlas|E7": {
+     "net_month": 357,
+     "net_month_p10": 19,
+     "pay_6mo": 2202,
+     "fees_6mo": 58,
+     "risk2_40": 2.4,
+     "risk3_40": 0.0,
+     "any_bad_40": 16.8,
+     "50K": {
+      "pass10": 21.8,
+      "pass20": 41.6,
+      "pass40": 64.4,
+      "fail20": 0.0,
+      "fail40": 0.3,
+      "med_pass": 22.0,
+      "pay_6mo": 642
+     },
+     "25K2": {
+      "pass10": 39.4,
+      "pass20": 54.0,
+      "pass40": 63.4,
+      "fail20": 1.1,
+      "fail40": 4.7,
+      "med_pass": 9.0,
+      "pay_6mo": 525
+     },
+     "ATF": {
+      "lost40": 11.1,
+      "pay_6mo": 1034
+     }
+    },
+    "50K_combo|E7": {
+     "net_month": 654,
+     "net_month_p10": 29,
+     "pay_6mo": 3997,
+     "fees_6mo": 74,
+     "risk2_40": 2.5,
+     "risk3_40": 0.0,
+     "any_bad_40": 19.7,
+     "50K": {
+      "pass10": 59.1,
+      "pass20": 75.2,
+      "pass40": 84.7,
+      "fail20": 0.2,
+      "fail40": 0.8,
+      "med_pass": 7.0,
+      "pay_6mo": 2721
+     },
+     "25K2": {
+      "pass10": 20.6,
+      "pass20": 36.8,
+      "pass40": 54.8,
+      "fail20": 0.1,
+      "fail40": 0.6,
+      "med_pass": 20.0,
+      "pay_6mo": 242
+     },
+     "ATF": {
+      "lost40": 11.1,
+      "pay_6mo": 1034
+     }
+    },
+    "50K_combo_atlas_x1.0": {
+     "net_month": 673,
+     "net_month_p10": 52,
+     "pay_6mo": 4121,
+     "fees_6mo": 82,
+     "risk2_40": 4.5,
+     "risk3_40": 0.0,
+     "any_bad_40": 22.1,
+     "50K": {
+      "pass10": 57.9,
+      "pass20": 77.6,
+      "pass40": 86.4,
+      "fail20": 1.8,
+      "fail40": 5.3,
+      "med_pass": 7.0,
+      "pay_6mo": 2845
+     },
+     "25K2": {
+      "pass10": 20.6,
+      "pass20": 36.8,
+      "pass40": 54.8,
+      "fail20": 0.1,
+      "fail40": 0.6,
+      "med_pass": 20.0,
+      "pay_6mo": 242
+     },
+     "ATF": {
+      "lost40": 11.1,
+      "pay_6mo": 1034
+     }
+    },
+    "50K_combo_atlas_x0.25": {
+     "net_month": 617,
+     "net_month_p10": 29,
+     "pay_6mo": 3770,
+     "fees_6mo": 66,
+     "risk2_40": 1.8,
+     "risk3_40": 0.0,
+     "any_bad_40": 16.9,
+     "50K": {
+      "pass10": 34.9,
+      "pass20": 61.8,
+      "pass40": 82.3,
+      "fail20": 0.0,
+      "fail40": 0.1,
+      "med_pass": 14.0,
+      "pay_6mo": 2494
+     },
+     "25K2": {
+      "pass10": 20.6,
+      "pass20": 36.8,
+      "pass40": 54.8,
+      "fail20": 0.1,
+      "fail40": 0.6,
+      "med_pass": 20.0,
+      "pay_6mo": 242
+     },
+     "ATF": {
+      "lost40": 11.1,
+      "pay_6mo": 1034
+     }
+    }
+   },
+   "vs_F0": {
+    "F1": {
+     "gain_month": 346,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "F2": {
+     "gain_month": 49,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "F3": {
+     "gain_month": 395,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "F4": {
+     "gain_month": 467,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "F5": {
+     "gain_month": 172,
+     "p": 0.0,
+     "p_holm": 0.0
+    }
+   }
+  },
+  "2026H2|measured": {
+   "sessions": 113,
+   "stream": {
+    "lit": {
+     "trades": 50,
+     "trades_week": 2.21,
+     "pf": 1.82,
+     "net_1mnq": 2144,
+     "usd_month_1mnq": 398,
+     "max_dd_1mnq": 694,
+     "net_base": 8219,
+     "usd_month_base": 1527
+    },
+    "atlas": {
+     "trades": 75,
+     "trades_week": 3.32,
+     "pf": 2.46,
+     "net_1mnq": 4887,
+     "usd_month_1mnq": 908,
+     "max_dd_1mnq": 566,
+     "net_base": 15167,
+     "usd_month_base": 2819
+    }
+   },
+   "fleet": {
+    "F0": {
+     "net_month": 293,
+     "net_month_p10": 11,
+     "pay_6mo": 1800,
+     "fees_6mo": 44,
+     "risk2_40": 0.3,
+     "risk3_40": 0.0,
+     "any_bad_40": 14.5,
+     "50K": {
+      "pass10": 21.8,
+      "pass20": 41.6,
+      "pass40": 64.4,
+      "fail20": 0.0,
+      "fail40": 0.3,
+      "med_pass": 22.0,
+      "pay_6mo": 642
+     },
+     "25K2": {
+      "pass10": 20.6,
+      "pass20": 36.8,
+      "pass40": 54.8,
+      "fail20": 0.1,
+      "fail40": 0.6,
+      "med_pass": 20.0,
+      "pay_6mo": 242
+     },
+     "ATF": {
+      "lost40": 13.2,
+      "pay_6mo": 916
+     }
+    },
+    "F1": {
+     "net_month": 617,
+     "net_month_p10": 29,
+     "pay_6mo": 3774,
+     "fees_6mo": 71,
+     "risk2_40": 2.1,
+     "risk3_40": 0.0,
+     "any_bad_40": 21.1,
+     "50K": {
+      "pass10": 49.7,
+      "pass20": 75.3,
+      "pass40": 88.3,
+      "fail20": 0.0,
+      "fail40": 0.1,
+      "med_pass": 10.0,
+      "pay_6mo": 2616
+     },
+     "25K2": {
+      "pass10": 20.6,
+      "pass20": 36.8,
+      "pass40": 54.8,
+      "fail20": 0.1,
+      "fail40": 0.6,
+      "med_pass": 20.0,
+      "pay_6mo": 242
+     },
+     "ATF": {
+      "lost40": 13.2,
+      "pay_6mo": 916
+     }
+    },
+    "F2": {
+     "net_month": 325,
+     "net_month_p10": 11,
+     "pay_6mo": 2017,
+     "fees_6mo": 65,
+     "risk2_40": 7.8,
+     "risk3_40": 0.0,
+     "any_bad_40": 18.6,
+     "50K": {
+      "pass10": 21.8,
+      "pass20": 41.6,
+      "pass40": 64.4,
+      "fail20": 0.0,
+      "fail40": 0.3,
+      "med_pass": 22.0,
+      "pay_6mo": 642
+     },
+     "25K2": {
+      "pass10": 27.4,
+      "pass20": 47.5,
+      "pass40": 64.2,
+      "fail20": 1.8,
+      "fail40": 10.3,
+      "med_pass": 14.0,
+      "pay_6mo": 459
+     },
+     "ATF": {
+      "lost40": 13.2,
+      "pay_6mo": 916
+     }
+    },
+    "F3": {
+     "net_month": 650,
+     "net_month_p10": 33,
+     "pay_6mo": 3991,
+     "fees_6mo": 92,
+     "risk2_40": 9.3,
+     "risk3_40": 1.2,
+     "any_bad_40": 24.3,
+     "50K": {
+      "pass10": 49.7,
+      "pass20": 75.3,
+      "pass40": 88.3,
+      "fail20": 0.0,
+      "fail40": 0.1,
+      "med_pass": 10.0,
+      "pay_6mo": 2616
+     },
+     "25K2": {
+      "pass10": 27.4,
+      "pass20": 47.5,
+      "pass40": 64.2,
+      "fail20": 1.8,
+      "fail40": 10.3,
+      "med_pass": 14.0,
+      "pay_6mo": 459
+     },
+     "ATF": {
+      "lost40": 13.2,
+      "pay_6mo": 916
+     }
+    },
+    "F4": {
+     "net_month": 728,
+     "net_month_p10": 30,
+     "pay_6mo": 4460,
+     "fees_6mo": 89,
+     "risk2_40": 5.3,
+     "risk3_40": 1.1,
+     "any_bad_40": 24.1,
+     "50K": {
+      "pass10": 49.7,
+      "pass20": 75.3,
+      "pass40": 88.3,
+      "fail20": 0.0,
+      "fail40": 0.1,
+      "med_pass": 10.0,
+      "pay_6mo": 2616
+     },
+     "25K2": {
+      "pass10": 39.1,
+      "pass20": 60.0,
+      "pass40": 73.5,
+      "fail20": 0.1,
+      "fail40": 1.2,
+      "med_pass": 12.0,
+      "pay_6mo": 928
+     },
+     "ATF": {
+      "lost40": 13.2,
+      "pay_6mo": 916
+     }
+    },
+    "F5": {
+     "net_month": 426,
+     "net_month_p10": -14,
+     "pay_6mo": 2632,
+     "fees_6mo": 75,
+     "risk2_40": 8.7,
+     "risk3_40": 3.2,
+     "any_bad_40": 19.4,
+     "50K": {
+      "pass10": 40.2,
+      "pass20": 63.7,
+      "pass40": 81.2,
+      "fail20": 0.3,
+      "fail40": 3.7,
+      "med_pass": 12.0,
+      "pay_6mo": 1258
+     },
+     "25K2": {
+      "pass10": 27.4,
+      "pass20": 47.5,
+      "pass40": 64.2,
+      "fail20": 1.8,
+      "fail40": 10.3,
+      "med_pass": 14.0,
+      "pay_6mo": 459
+     },
+     "ATF": {
+      "lost40": 13.2,
+      "pay_6mo": 916
+     }
+    }
+   },
+   "partC": {
+    "25K2_atlas|E0": {
+     "net_month": 325,
+     "net_month_p10": 11,
+     "pay_6mo": 2017,
+     "fees_6mo": 65,
+     "risk2_40": 7.8,
+     "risk3_40": 0.0,
+     "any_bad_40": 18.6,
+     "50K": {
+      "pass10": 21.8,
+      "pass20": 41.6,
+      "pass40": 64.4,
+      "fail20": 0.0,
+      "fail40": 0.3,
+      "med_pass": 22.0,
+      "pay_6mo": 642
+     },
+     "25K2": {
+      "pass10": 27.4,
+      "pass20": 47.5,
+      "pass40": 64.2,
+      "fail20": 1.8,
+      "fail40": 10.3,
+      "med_pass": 14.0,
+      "pay_6mo": 459
+     },
+     "ATF": {
+      "lost40": 13.2,
+      "pay_6mo": 916
+     }
+    },
+    "50K_combo|E0": {
+     "net_month": 617,
+     "net_month_p10": 29,
+     "pay_6mo": 3774,
+     "fees_6mo": 71,
+     "risk2_40": 2.1,
+     "risk3_40": 0.0,
+     "any_bad_40": 21.1,
+     "50K": {
+      "pass10": 49.7,
+      "pass20": 75.3,
+      "pass40": 88.3,
+      "fail20": 0.0,
+      "fail40": 0.1,
+      "med_pass": 10.0,
+      "pay_6mo": 2616
+     },
+     "25K2": {
+      "pass10": 20.6,
+      "pass20": 36.8,
+      "pass40": 54.8,
+      "fail20": 0.1,
+      "fail40": 0.6,
+      "med_pass": 20.0,
+      "pay_6mo": 242
+     },
+     "ATF": {
+      "lost40": 13.2,
+      "pay_6mo": 916
+     }
+    },
+    "25K2_atlas|E1": {
+     "net_month": 321,
+     "net_month_p10": 11,
+     "pay_6mo": 1977,
+     "fees_6mo": 51,
+     "risk2_40": 0.2,
+     "risk3_40": 0.0,
+     "any_bad_40": 15.6,
+     "50K": {
+      "pass10": 21.8,
+      "pass20": 41.6,
+      "pass40": 64.4,
+      "fail20": 0.0,
+      "fail40": 0.3,
+      "med_pass": 22.0,
+      "pay_6mo": 642
+     },
+     "25K2": {
+      "pass10": 21.7,
+      "pass20": 42.5,
+      "pass40": 63.5,
+      "fail20": 0.0,
+      "fail40": 0.1,
+      "med_pass": 20.0,
+      "pay_6mo": 419
+     },
+     "ATF": {
+      "lost40": 13.2,
+      "pay_6mo": 916
+     }
+    },
+    "50K_combo|E1": {
+     "net_month": 605,
+     "net_month_p10": 26,
+     "pay_6mo": 3696,
+     "fees_6mo": 69,
+     "risk2_40": 2.1,
+     "risk3_40": 0.0,
+     "any_bad_40": 20.8,
+     "50K": {
+      "pass10": 49.7,
+      "pass20": 70.3,
+      "pass40": 84.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": 10.0,
+      "pay_6mo": 2539
+     },
+     "25K2": {
+      "pass10": 20.6,
+      "pass20": 36.8,
+      "pass40": 54.8,
+      "fail20": 0.1,
+      "fail40": 0.6,
+      "med_pass": 20.0,
+      "pay_6mo": 242
+     },
+     "ATF": {
+      "lost40": 13.2,
+      "pay_6mo": 916
+     }
+    },
+    "25K2_atlas|E2": {
+     "net_month": 338,
+     "net_month_p10": 12,
+     "pay_6mo": 2111,
+     "fees_6mo": 80,
+     "risk2_40": 12.4,
+     "risk3_40": 0.1,
+     "any_bad_40": 37.5,
+     "50K": {
+      "pass10": 21.8,
+      "pass20": 41.6,
+      "pass40": 64.4,
+      "fail20": 0.0,
+      "fail40": 0.3,
+      "med_pass": 22.0,
+      "pay_6mo": 642
+     },
+     "25K2": {
+      "pass10": 38.1,
+      "pass20": 51.9,
+      "pass40": 59.2,
+      "fail20": 20.1,
+      "fail40": 32.8,
+      "med_pass": 7.0,
+      "pay_6mo": 553
+     },
+     "ATF": {
+      "lost40": 13.2,
+      "pay_6mo": 916
+     }
+    },
+    "50K_combo|E2": {
+     "net_month": 634,
+     "net_month_p10": 44,
+     "pay_6mo": 3897,
+     "fees_6mo": 94,
+     "risk2_40": 5.5,
+     "risk3_40": 0.1,
+     "any_bad_40": 28.8,
+     "50K": {
+      "pass10": 60.8,
+      "pass20": 75.7,
+      "pass40": 82.8,
+      "fail20": 4.4,
+      "fail40": 9.2,
+      "med_pass": 6.0,
+      "pay_6mo": 2739
+     },
+     "25K2": {
+      "pass10": 20.6,
+      "pass20": 36.8,
+      "pass40": 54.8,
+      "fail20": 0.1,
+      "fail40": 0.6,
+      "med_pass": 20.0,
+      "pay_6mo": 242
+     },
+     "ATF": {
+      "lost40": 13.2,
+      "pay_6mo": 916
+     }
+    },
+    "25K2_atlas|E7": {
+     "net_month": 322,
+     "net_month_p10": 11,
+     "pay_6mo": 1991,
+     "fees_6mo": 58,
+     "risk2_40": 2.1,
+     "risk3_40": 0.0,
+     "any_bad_40": 17.2,
+     "50K": {
+      "pass10": 21.8,
+      "pass20": 41.6,
+      "pass40": 64.4,
+      "fail20": 0.0,
+      "fail40": 0.3,
+      "med_pass": 22.0,
+      "pay_6mo": 642
+     },
+     "25K2": {
+      "pass10": 33.6,
+      "pass20": 49.3,
+      "pass40": 61.5,
+      "fail20": 0.3,
+      "fail40": 2.2,
+      "med_pass": 11.0,
+      "pay_6mo": 432
+     },
+     "ATF": {
+      "lost40": 13.2,
+      "pay_6mo": 916
+     }
+    },
+    "50K_combo|E7": {
+     "net_month": 602,
+     "net_month_p10": 18,
+     "pay_6mo": 3687,
+     "fees_6mo": 74,
+     "risk2_40": 3.0,
+     "risk3_40": 0.0,
+     "any_bad_40": 21.6,
+     "50K": {
+      "pass10": 55.7,
+      "pass20": 73.0,
+      "pass40": 83.0,
+      "fail20": 0.1,
+      "fail40": 0.7,
+      "med_pass": 7.0,
+      "pay_6mo": 2529
+     },
+     "25K2": {
+      "pass10": 20.6,
+      "pass20": 36.8,
+      "pass40": 54.8,
+      "fail20": 0.1,
+      "fail40": 0.6,
+      "med_pass": 20.0,
+      "pay_6mo": 242
+     },
+     "ATF": {
+      "lost40": 13.2,
+      "pay_6mo": 916
+     }
+    },
+    "50K_combo_atlas_x1.0": {
+     "net_month": 634,
+     "net_month_p10": 44,
+     "pay_6mo": 3891,
+     "fees_6mo": 86,
+     "risk2_40": 5.8,
+     "risk3_40": 0.1,
+     "any_bad_40": 25.9,
+     "50K": {
+      "pass10": 57.4,
+      "pass20": 76.5,
+      "pass40": 85.5,
+      "fail20": 2.4,
+      "fail40": 6.8,
+      "med_pass": 7.0,
+      "pay_6mo": 2733
+     },
+     "25K2": {
+      "pass10": 20.6,
+      "pass20": 36.8,
+      "pass40": 54.8,
+      "fail20": 0.1,
+      "fail40": 0.6,
+      "med_pass": 20.0,
+      "pay_6mo": 242
+     },
+     "ATF": {
+      "lost40": 13.2,
+      "pay_6mo": 916
+     }
+    },
+    "50K_combo_atlas_x0.25": {
+     "net_month": 578,
+     "net_month_p10": 22,
+     "pay_6mo": 3536,
+     "fees_6mo": 67,
+     "risk2_40": 2.2,
+     "risk3_40": 0.0,
+     "any_bad_40": 19.3,
+     "50K": {
+      "pass10": 34.8,
+      "pass20": 61.3,
+      "pass40": 81.7,
+      "fail20": 0.0,
+      "fail40": 0.1,
+      "med_pass": 14.0,
+      "pay_6mo": 2379
+     },
+     "25K2": {
+      "pass10": 20.6,
+      "pass20": 36.8,
+      "pass40": 54.8,
+      "fail20": 0.1,
+      "fail40": 0.6,
+      "med_pass": 20.0,
+      "pay_6mo": 242
+     },
+     "ATF": {
+      "lost40": 13.2,
+      "pay_6mo": 916
+     }
+    }
+   },
+   "vs_F0": {
+    "F1": {
+     "gain_month": 325,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "F2": {
+     "gain_month": 33,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "F3": {
+     "gain_month": 357,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "F4": {
+     "gain_month": 436,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "F5": {
+     "gain_month": 134,
+     "p": 0.0,
+     "p_holm": 0.0
+    }
+   }
+  },
+  "2021-25|kit": {
+   "sessions": 1081,
+   "stream": {
+    "lit": {
+     "trades": 511,
+     "trades_week": 2.36,
+     "pf": 1.01,
+     "net_1mnq": 154,
+     "usd_month_1mnq": 3,
+     "max_dd_1mnq": 3229,
+     "net_base": -1372,
+     "usd_month_base": -27
+    },
+    "atlas": {
+     "trades": 1125,
+     "trades_week": 5.2,
+     "pf": 1.17,
+     "net_1mnq": 6993,
+     "usd_month_1mnq": 136,
+     "max_dd_1mnq": 2843,
+     "net_base": 14752,
+     "usd_month_base": 287
+    }
+   },
+   "fleet": {
+    "F0": {
+     "net_month": -37,
+     "net_month_p10": -80,
+     "pay_6mo": 106,
+     "fees_6mo": 328,
+     "risk2_40": 17.5,
+     "risk3_40": 5.3,
+     "any_bad_40": 85.2,
+     "50K": {
+      "pass10": 7.5,
+      "pass20": 15.4,
+      "pass40": 28.4,
+      "fail20": 0.5,
+      "fail40": 7.8,
+      "med_pass": 32.0,
+      "pay_6mo": 22
+     },
+     "25K2": {
+      "pass10": 5.3,
+      "pass20": 10.1,
+      "pass40": 18.7,
+      "fail20": 2.0,
+      "fail40": 15.2,
+      "med_pass": 28.5,
+      "pay_6mo": 8
+     },
+     "ATF": {
+      "lost40": 82.0,
+      "pay_6mo": 76
+     }
+    },
+    "F1": {
+     "net_month": -48,
+     "net_month_p10": -103,
+     "pay_6mo": 152,
+     "fees_6mo": 443,
+     "risk2_40": 46.6,
+     "risk3_40": 10.2,
+     "any_bad_40": 93.0,
+     "50K": {
+      "pass10": 26.2,
+      "pass20": 36.5,
+      "pass40": 43.3,
+      "fail20": 3.8,
+      "fail40": 21.9,
+      "med_pass": 9.0,
+      "pay_6mo": 68
+     },
+     "25K2": {
+      "pass10": 5.3,
+      "pass20": 10.1,
+      "pass40": 18.7,
+      "fail20": 2.0,
+      "fail40": 15.2,
+      "med_pass": 28.5,
+      "pay_6mo": 8
+     },
+     "ATF": {
+      "lost40": 82.0,
+      "pay_6mo": 76
+     }
+    },
+    "F2": {
+     "net_month": -63,
+     "net_month_p10": -116,
+     "pay_6mo": 124,
+     "fees_6mo": 499,
+     "risk2_40": 81.0,
+     "risk3_40": 8.6,
+     "any_bad_40": 91.9,
+     "50K": {
+      "pass10": 7.5,
+      "pass20": 15.4,
+      "pass40": 28.4,
+      "fail20": 0.5,
+      "fail40": 7.8,
+      "med_pass": 32.0,
+      "pay_6mo": 22
+     },
+     "25K2": {
+      "pass10": 20.2,
+      "pass20": 24.4,
+      "pass40": 25.8,
+      "fail20": 49.2,
+      "fail40": 71.3,
+      "med_pass": 5.0,
+      "pay_6mo": 26
+     },
+     "ATF": {
+      "lost40": 82.0,
+      "pay_6mo": 76
+     }
+    },
+    "F3": {
+     "net_month": -74,
+     "net_month_p10": -140,
+     "pay_6mo": 170,
+     "fees_6mo": 614,
+     "risk2_40": 87.8,
+     "risk3_40": 41.2,
+     "any_bad_40": 94.2,
+     "50K": {
+      "pass10": 26.2,
+      "pass20": 36.5,
+      "pass40": 43.3,
+      "fail20": 3.8,
+      "fail40": 21.9,
+      "med_pass": 9.0,
+      "pay_6mo": 68
+     },
+     "25K2": {
+      "pass10": 20.2,
+      "pass20": 24.4,
+      "pass40": 25.8,
+      "fail20": 49.2,
+      "fail40": 71.3,
+      "med_pass": 5.0,
+      "pay_6mo": 26
+     },
+     "ATF": {
+      "lost40": 82.0,
+      "pay_6mo": 76
+     }
+    },
+    "F4": {
+     "net_month": -56,
+     "net_month_p10": -117,
+     "pay_6mo": 166,
+     "fees_6mo": 503,
+     "risk2_40": 62.1,
+     "risk3_40": 32.3,
+     "any_bad_40": 94.1,
+     "50K": {
+      "pass10": 26.2,
+      "pass20": 36.5,
+      "pass40": 43.3,
+      "fail20": 3.8,
+      "fail40": 21.9,
+      "med_pass": 9.0,
+      "pay_6mo": 68
+     },
+     "25K2": {
+      "pass10": 17.1,
+      "pass20": 23.6,
+      "pass40": 27.6,
+      "fail20": 8.4,
+      "fail40": 35.5,
+      "med_pass": 8.0,
+      "pay_6mo": 22
+     },
+     "ATF": {
+      "lost40": 82.0,
+      "pay_6mo": 76
+     }
+    },
+    "F5": {
+     "net_month": -102,
+     "net_month_p10": -185,
+     "pay_6mo": 181,
+     "fees_6mo": 790,
+     "risk2_40": 87.8,
+     "risk3_40": 74.1,
+     "any_bad_40": 93.8,
+     "50K": {
+      "pass10": 27.3,
+      "pass20": 34.7,
+      "pass40": 37.0,
+      "fail20": 36.2,
+      "fail40": 57.7,
+      "med_pass": 6.0,
+      "pay_6mo": 78
+     },
+     "25K2": {
+      "pass10": 20.2,
+      "pass20": 24.4,
+      "pass40": 25.8,
+      "fail20": 49.2,
+      "fail40": 71.3,
+      "med_pass": 5.0,
+      "pay_6mo": 26
+     },
+     "ATF": {
+      "lost40": 82.0,
+      "pay_6mo": 76
+     }
+    }
+   },
+   "partC": {
+    "25K2_atlas|E0": {
+     "net_month": -63,
+     "net_month_p10": -116,
+     "pay_6mo": 124,
+     "fees_6mo": 499,
+     "risk2_40": 81.0,
+     "risk3_40": 8.6,
+     "any_bad_40": 91.9,
+     "50K": {
+      "pass10": 7.5,
+      "pass20": 15.4,
+      "pass40": 28.4,
+      "fail20": 0.5,
+      "fail40": 7.8,
+      "med_pass": 32.0,
+      "pay_6mo": 22
+     },
+     "25K2": {
+      "pass10": 20.2,
+      "pass20": 24.4,
+      "pass40": 25.8,
+      "fail20": 49.2,
+      "fail40": 71.3,
+      "med_pass": 5.0,
+      "pay_6mo": 26
+     },
+     "ATF": {
+      "lost40": 82.0,
+      "pay_6mo": 76
+     }
+    },
+    "50K_combo|E0": {
+     "net_month": -48,
+     "net_month_p10": -103,
+     "pay_6mo": 152,
+     "fees_6mo": 443,
+     "risk2_40": 46.6,
+     "risk3_40": 10.2,
+     "any_bad_40": 93.0,
+     "50K": {
+      "pass10": 26.2,
+      "pass20": 36.5,
+      "pass40": 43.3,
+      "fail20": 3.8,
+      "fail40": 21.9,
+      "med_pass": 9.0,
+      "pay_6mo": 68
+     },
+     "25K2": {
+      "pass10": 5.3,
+      "pass20": 10.1,
+      "pass40": 18.7,
+      "fail20": 2.0,
+      "fail40": 15.2,
+      "med_pass": 28.5,
+      "pay_6mo": 8
+     },
+     "ATF": {
+      "lost40": 82.0,
+      "pay_6mo": 76
+     }
+    },
+    "25K2_atlas|E1": {
+     "net_month": -42,
+     "net_month_p10": -87,
+     "pay_6mo": 112,
+     "fees_6mo": 363,
+     "risk2_40": 36.6,
+     "risk3_40": 3.4,
+     "any_bad_40": 90.6,
+     "50K": {
+      "pass10": 7.5,
+      "pass20": 15.4,
+      "pass40": 28.4,
+      "fail20": 0.5,
+      "fail40": 7.8,
+      "med_pass": 32.0,
+      "pay_6mo": 22
+     },
+     "25K2": {
+      "pass10": 16.4,
+      "pass20": 22.1,
+      "pass40": 25.9,
+      "fail20": 2.4,
+      "fail40": 22.4,
+      "med_pass": 9.0,
+      "pay_6mo": 14
+     },
+     "ATF": {
+      "lost40": 82.0,
+      "pay_6mo": 76
+     }
+    },
+    "50K_combo|E1": {
+     "net_month": -30,
+     "net_month_p10": -73,
+     "pay_6mo": 122,
+     "fees_6mo": 304,
+     "risk2_40": 31.3,
+     "risk3_40": 1.2,
+     "any_bad_40": 92.3,
+     "50K": {
+      "pass10": 22.0,
+      "pass20": 31.9,
+      "pass40": 39.9,
+      "fail20": 0.0,
+      "fail40": 0.1,
+      "med_pass": 11.0,
+      "pay_6mo": 38
+     },
+     "25K2": {
+      "pass10": 5.3,
+      "pass20": 10.1,
+      "pass40": 18.7,
+      "fail20": 2.0,
+      "fail40": 15.2,
+      "med_pass": 28.5,
+      "pay_6mo": 8
+     },
+     "ATF": {
+      "lost40": 82.0,
+      "pay_6mo": 76
+     }
+    },
+    "25K2_atlas|E2": {
+     "net_month": -80,
+     "net_month_p10": -144,
+     "pay_6mo": 133,
+     "fees_6mo": 611,
+     "risk2_40": 82.3,
+     "risk3_40": 8.6,
+     "any_bad_40": 94.4,
+     "50K": {
+      "pass10": 7.5,
+      "pass20": 15.4,
+      "pass40": 28.4,
+      "fail20": 0.5,
+      "fail40": 7.8,
+      "med_pass": 32.0,
+      "pay_6mo": 22
+     },
+     "25K2": {
+      "pass10": 20.8,
+      "pass20": 23.9,
+      "pass40": 24.4,
+      "fail20": 71.4,
+      "fail40": 75.5,
+      "med_pass": 3.0,
+      "pay_6mo": 36
+     },
+     "ATF": {
+      "lost40": 82.0,
+      "pay_6mo": 76
+     }
+    },
+    "50K_combo|E2": {
+     "net_month": -75,
+     "net_month_p10": -149,
+     "pay_6mo": 182,
+     "fees_6mo": 633,
+     "risk2_40": 76.2,
+     "risk3_40": 13.2,
+     "any_bad_40": 94.0,
+     "50K": {
+      "pass10": 31.9,
+      "pass20": 38.5,
+      "pass40": 41.1,
+      "fail20": 30.7,
+      "fail40": 54.2,
+      "med_pass": 5.0,
+      "pay_6mo": 98
+     },
+     "25K2": {
+      "pass10": 5.3,
+      "pass20": 10.1,
+      "pass40": 18.7,
+      "fail20": 2.0,
+      "fail40": 15.2,
+      "med_pass": 28.5,
+      "pay_6mo": 8
+     },
+     "ATF": {
+      "lost40": 82.0,
+      "pay_6mo": 76
+     }
+    },
+    "25K2_atlas|E7": {
+     "net_month": -63,
+     "net_month_p10": -116,
+     "pay_6mo": 127,
+     "fees_6mo": 503,
+     "risk2_40": 79.5,
+     "risk3_40": 8.3,
+     "any_bad_40": 93.4,
+     "50K": {
+      "pass10": 7.5,
+      "pass20": 15.4,
+      "pass40": 28.4,
+      "fail20": 0.5,
+      "fail40": 7.8,
+      "med_pass": 32.0,
+      "pay_6mo": 22
+     },
+     "25K2": {
+      "pass10": 22.0,
+      "pass20": 25.6,
+      "pass40": 26.9,
+      "fail20": 49.3,
+      "fail40": 70.5,
+      "med_pass": 5.0,
+      "pay_6mo": 29
+     },
+     "ATF": {
+      "lost40": 82.0,
+      "pay_6mo": 76
+     }
+    },
+    "50K_combo|E7": {
+     "net_month": -50,
+     "net_month_p10": -103,
+     "pay_6mo": 145,
+     "fees_6mo": 443,
+     "risk2_40": 49.8,
+     "risk3_40": 9.0,
+     "any_bad_40": 93.2,
+     "50K": {
+      "pass10": 29.9,
+      "pass20": 38.0,
+      "pass40": 40.5,
+      "fail20": 5.5,
+      "fail40": 22.9,
+      "med_pass": 6.0,
+      "pay_6mo": 61
+     },
+     "25K2": {
+      "pass10": 5.3,
+      "pass20": 10.1,
+      "pass40": 18.7,
+      "fail20": 2.0,
+      "fail40": 15.2,
+      "med_pass": 28.5,
+      "pay_6mo": 8
+     },
+     "ATF": {
+      "lost40": 82.0,
+      "pay_6mo": 76
+     }
+    },
+    "50K_combo_atlas_x1.0": {
+     "net_month": -83,
+     "net_month_p10": -164,
+     "pay_6mo": 191,
+     "fees_6mo": 691,
+     "risk2_40": 80.0,
+     "risk3_40": 13.1,
+     "any_bad_40": 93.5,
+     "50K": {
+      "pass10": 31.4,
+      "pass20": 37.8,
+      "pass40": 39.7,
+      "fail20": 44.0,
+      "fail40": 58.6,
+      "med_pass": 5.0,
+      "pay_6mo": 107
+     },
+     "25K2": {
+      "pass10": 5.3,
+      "pass20": 10.1,
+      "pass40": 18.7,
+      "fail20": 2.0,
+      "fail40": 15.2,
+      "med_pass": 28.5,
+      "pay_6mo": 8
+     },
+     "ATF": {
+      "lost40": 82.0,
+      "pay_6mo": 76
+     }
+    },
+    "50K_combo_atlas_x0.25": {
+     "net_month": -42,
+     "net_month_p10": -88,
+     "pay_6mo": 129,
+     "fees_6mo": 380,
+     "risk2_40": 34.5,
+     "risk3_40": 6.8,
+     "any_bad_40": 91.8,
+     "50K": {
+      "pass10": 18.7,
+      "pass20": 29.4,
+      "pass40": 41.3,
+      "fail20": 0.8,
+      "fail40": 9.2,
+      "med_pass": 15.0,
+      "pay_6mo": 45
+     },
+     "25K2": {
+      "pass10": 5.3,
+      "pass20": 10.1,
+      "pass40": 18.7,
+      "fail20": 2.0,
+      "fail40": 15.2,
+      "med_pass": 28.5,
+      "pay_6mo": 8
+     },
+     "ATF": {
+      "lost40": 82.0,
+      "pay_6mo": 76
+     }
+    }
+   },
+   "vs_F0": {
+    "F1": {
+     "gain_month": -11,
+     "p": 1.0,
+     "p_holm": 1.0
+    },
+    "F2": {
+     "gain_month": -25,
+     "p": 1.0,
+     "p_holm": 1.0
+    },
+    "F3": {
+     "gain_month": -37,
+     "p": 1.0,
+     "p_holm": 1.0
+    },
+    "F4": {
+     "gain_month": -19,
+     "p": 1.0,
+     "p_holm": 1.0
+    },
+    "F5": {
+     "gain_month": -64,
+     "p": 1.0,
+     "p_holm": 1.0
+    }
+   }
+  },
+  "2021-25|measured": {
+   "sessions": 1081,
+   "stream": {
+    "lit": {
+     "trades": 511,
+     "trades_week": 2.36,
+     "pf": 1.01,
+     "net_1mnq": 154,
+     "usd_month_1mnq": 3,
+     "max_dd_1mnq": 3229,
+     "net_base": -1372,
+     "usd_month_base": -27
+    },
+    "atlas": {
+     "trades": 1125,
+     "trades_week": 5.2,
+     "pf": 1.1,
+     "net_1mnq": 4237,
+     "usd_month_1mnq": 82,
+     "max_dd_1mnq": 3929,
+     "net_base": -15462,
+     "usd_month_base": -300
+    }
+   },
+   "fleet": {
+    "F0": {
+     "net_month": -47,
+     "net_month_p10": -87,
+     "pay_6mo": 83,
+     "fees_6mo": 364,
+     "risk2_40": 18.2,
+     "risk3_40": 5.5,
+     "any_bad_40": 89.0,
+     "50K": {
+      "pass10": 7.5,
+      "pass20": 15.4,
+      "pass40": 28.4,
+      "fail20": 0.5,
+      "fail40": 7.8,
+      "med_pass": 32.0,
+      "pay_6mo": 22
+     },
+     "25K2": {
+      "pass10": 5.3,
+      "pass20": 10.1,
+      "pass40": 18.7,
+      "fail20": 2.0,
+      "fail40": 15.2,
+      "med_pass": 28.5,
+      "pay_6mo": 8
+     },
+     "ATF": {
+      "lost40": 86.8,
+      "pay_6mo": 53
+     }
+    },
+    "F1": {
+     "net_month": -63,
+     "net_month_p10": -110,
+     "pay_6mo": 111,
+     "fees_6mo": 491,
+     "risk2_40": 51.8,
+     "risk3_40": 10.7,
+     "any_bad_40": 94.8,
+     "50K": {
+      "pass10": 25.6,
+      "pass20": 34.5,
+      "pass40": 40.6,
+      "fail20": 4.4,
+      "fail40": 25.2,
+      "med_pass": 8.0,
+      "pay_6mo": 50
+     },
+     "25K2": {
+      "pass10": 5.3,
+      "pass20": 10.1,
+      "pass40": 18.7,
+      "fail20": 2.0,
+      "fail40": 15.2,
+      "med_pass": 28.5,
+      "pay_6mo": 8
+     },
+     "ATF": {
+      "lost40": 86.8,
+      "pay_6mo": 53
+     }
+    },
+    "F2": {
+     "net_month": -79,
+     "net_month_p10": -130,
+     "pay_6mo": 93,
+     "fees_6mo": 570,
+     "risk2_40": 85.8,
+     "risk3_40": 9.0,
+     "any_bad_40": 94.2,
+     "50K": {
+      "pass10": 7.5,
+      "pass20": 15.4,
+      "pass40": 28.4,
+      "fail20": 0.5,
+      "fail40": 7.8,
+      "med_pass": 32.0,
+      "pay_6mo": 22
+     },
+     "25K2": {
+      "pass10": 18.6,
+      "pass20": 22.2,
+      "pass40": 23.2,
+      "fail20": 56.6,
+      "fail40": 74.5,
+      "med_pass": 4.0,
+      "pay_6mo": 18
+     },
+     "ATF": {
+      "lost40": 86.8,
+      "pay_6mo": 53
+     }
+    },
+    "F3": {
+     "net_month": -96,
+     "net_month_p10": -160,
+     "pay_6mo": 122,
+     "fees_6mo": 696,
+     "risk2_40": 90.8,
+     "risk3_40": 46.6,
+     "any_bad_40": 96.0,
+     "50K": {
+      "pass10": 25.6,
+      "pass20": 34.5,
+      "pass40": 40.6,
+      "fail20": 4.4,
+      "fail40": 25.2,
+      "med_pass": 8.0,
+      "pay_6mo": 50
+     },
+     "25K2": {
+      "pass10": 18.6,
+      "pass20": 22.2,
+      "pass40": 23.2,
+      "fail20": 56.6,
+      "fail40": 74.5,
+      "med_pass": 4.0,
+      "pay_6mo": 18
+     },
+     "ATF": {
+      "lost40": 86.8,
+      "pay_6mo": 53
+     }
+    },
+    "F4": {
+     "net_month": -74,
+     "net_month_p10": -125,
+     "pay_6mo": 118,
+     "fees_6mo": 561,
+     "risk2_40": 68.0,
+     "risk3_40": 37.6,
+     "any_bad_40": 96.0,
+     "50K": {
+      "pass10": 25.6,
+      "pass20": 34.5,
+      "pass40": 40.6,
+      "fail20": 4.4,
+      "fail40": 25.2,
+      "med_pass": 8.0,
+      "pay_6mo": 50
+     },
+     "25K2": {
+      "pass10": 16.2,
+      "pass20": 21.7,
+      "pass40": 25.0,
+      "fail20": 10.7,
+      "fail40": 41.8,
+      "med_pass": 8.0,
+      "pay_6mo": 14
+     },
+     "ATF": {
+      "lost40": 86.8,
+      "pay_6mo": 53
+     }
+    },
+    "F5": {
+     "net_month": -132,
+     "net_month_p10": -206,
+     "pay_6mo": 129,
+     "fees_6mo": 920,
+     "risk2_40": 91.6,
+     "risk3_40": 80.9,
+     "any_bad_40": 95.5,
+     "50K": {
+      "pass10": 25.6,
+      "pass20": 30.9,
+      "pass40": 33.0,
+      "fail20": 42.4,
+      "fail40": 63.6,
+      "med_pass": 6.0,
+      "pay_6mo": 58
+     },
+     "25K2": {
+      "pass10": 18.6,
+      "pass20": 22.2,
+      "pass40": 23.2,
+      "fail20": 56.6,
+      "fail40": 74.5,
+      "med_pass": 4.0,
+      "pay_6mo": 18
+     },
+     "ATF": {
+      "lost40": 86.8,
+      "pay_6mo": 53
+     }
+    }
+   },
+   "partC": {
+    "25K2_atlas|E0": {
+     "net_month": -79,
+     "net_month_p10": -130,
+     "pay_6mo": 93,
+     "fees_6mo": 570,
+     "risk2_40": 85.8,
+     "risk3_40": 9.0,
+     "any_bad_40": 94.2,
+     "50K": {
+      "pass10": 7.5,
+      "pass20": 15.4,
+      "pass40": 28.4,
+      "fail20": 0.5,
+      "fail40": 7.8,
+      "med_pass": 32.0,
+      "pay_6mo": 22
+     },
+     "25K2": {
+      "pass10": 18.6,
+      "pass20": 22.2,
+      "pass40": 23.2,
+      "fail20": 56.6,
+      "fail40": 74.5,
+      "med_pass": 4.0,
+      "pay_6mo": 18
+     },
+     "ATF": {
+      "lost40": 86.8,
+      "pay_6mo": 53
+     }
+    },
+    "50K_combo|E0": {
+     "net_month": -63,
+     "net_month_p10": -110,
+     "pay_6mo": 111,
+     "fees_6mo": 491,
+     "risk2_40": 51.8,
+     "risk3_40": 10.7,
+     "any_bad_40": 94.8,
+     "50K": {
+      "pass10": 25.6,
+      "pass20": 34.5,
+      "pass40": 40.6,
+      "fail20": 4.4,
+      "fail40": 25.2,
+      "med_pass": 8.0,
+      "pay_6mo": 50
+     },
+     "25K2": {
+      "pass10": 5.3,
+      "pass20": 10.1,
+      "pass40": 18.7,
+      "fail20": 2.0,
+      "fail40": 15.2,
+      "med_pass": 28.5,
+      "pay_6mo": 8
+     },
+     "ATF": {
+      "lost40": 86.8,
+      "pay_6mo": 53
+     }
+    },
+    "25K2_atlas|E1": {
+     "net_month": -55,
+     "net_month_p10": -94,
+     "pay_6mo": 82,
+     "fees_6mo": 413,
+     "risk2_40": 45.8,
+     "risk3_40": 4.2,
+     "any_bad_40": 94.0,
+     "50K": {
+      "pass10": 7.5,
+      "pass20": 15.4,
+      "pass40": 28.4,
+      "fail20": 0.5,
+      "fail40": 7.8,
+      "med_pass": 32.0,
+      "pay_6mo": 22
+     },
+     "25K2": {
+      "pass10": 14.9,
+      "pass20": 19.9,
+      "pass40": 22.1,
+      "fail20": 4.3,
+      "fail40": 31.2,
+      "med_pass": 7.0,
+      "pay_6mo": 7
+     },
+     "ATF": {
+      "lost40": 86.8,
+      "pay_6mo": 53
+     }
+    },
+    "50K_combo|E1": {
+     "net_month": -41,
+     "net_month_p10": -79,
+     "pay_6mo": 88,
+     "fees_6mo": 337,
+     "risk2_40": 32.4,
+     "risk3_40": 1.4,
+     "any_bad_40": 94.8,
+     "50K": {
+      "pass10": 21.1,
+      "pass20": 29.8,
+      "pass40": 36.5,
+      "fail20": 0.0,
+      "fail40": 0.1,
+      "med_pass": 10.0,
+      "pay_6mo": 27
+     },
+     "25K2": {
+      "pass10": 5.3,
+      "pass20": 10.1,
+      "pass40": 18.7,
+      "fail20": 2.0,
+      "fail40": 15.2,
+      "med_pass": 28.5,
+      "pay_6mo": 8
+     },
+     "ATF": {
+      "lost40": 86.8,
+      "pay_6mo": 53
+     }
+    },
+    "25K2_atlas|E2": {
+     "net_month": -100,
+     "net_month_p10": -160,
+     "pay_6mo": 100,
+     "fees_6mo": 703,
+     "risk2_40": 87.2,
+     "risk3_40": 9.1,
+     "any_bad_40": 96.2,
+     "50K": {
+      "pass10": 7.5,
+      "pass20": 15.4,
+      "pass40": 28.4,
+      "fail20": 0.5,
+      "fail40": 7.8,
+      "med_pass": 32.0,
+      "pay_6mo": 22
+     },
+     "25K2": {
+      "pass10": 19.7,
+      "pass20": 22.2,
+      "pass40": 22.6,
+      "fail20": 74.0,
+      "fail40": 77.4,
+      "med_pass": 3.0,
+      "pay_6mo": 26
+     },
+     "ATF": {
+      "lost40": 86.8,
+      "pay_6mo": 53
+     }
+    },
+    "50K_combo|E2": {
+     "net_month": -96,
+     "net_month_p10": -157,
+     "pay_6mo": 131,
+     "fees_6mo": 706,
+     "risk2_40": 81.3,
+     "risk3_40": 13.9,
+     "any_bad_40": 95.2,
+     "50K": {
+      "pass10": 30.2,
+      "pass20": 36.1,
+      "pass40": 38.2,
+      "fail20": 34.6,
+      "fail40": 57.1,
+      "med_pass": 5.0,
+      "pay_6mo": 70
+     },
+     "25K2": {
+      "pass10": 5.3,
+      "pass20": 10.1,
+      "pass40": 18.7,
+      "fail20": 2.0,
+      "fail40": 15.2,
+      "med_pass": 28.5,
+      "pay_6mo": 8
+     },
+     "ATF": {
+      "lost40": 86.8,
+      "pay_6mo": 53
+     }
+    },
+    "25K2_atlas|E7": {
+     "net_month": -69,
+     "net_month_p10": -116,
+     "pay_6mo": 91,
+     "fees_6mo": 505,
+     "risk2_40": 80.5,
+     "risk3_40": 8.5,
+     "any_bad_40": 95.0,
+     "50K": {
+      "pass10": 7.5,
+      "pass20": 15.4,
+      "pass40": 28.4,
+      "fail20": 0.5,
+      "fail40": 7.8,
+      "med_pass": 32.0,
+      "pay_6mo": 22
+     },
+     "25K2": {
+      "pass10": 18.9,
+      "pass20": 22.3,
+      "pass40": 23.4,
+      "fail20": 33.6,
+      "fail40": 69.3,
+      "med_pass": 5.0,
+      "pay_6mo": 16
+     },
+     "ATF": {
+      "lost40": 86.8,
+      "pay_6mo": 53
+     }
+    },
+    "50K_combo|E7": {
+     "net_month": -56,
+     "net_month_p10": -102,
+     "pay_6mo": 101,
+     "fees_6mo": 437,
+     "risk2_40": 43.1,
+     "risk3_40": 6.6,
+     "any_bad_40": 94.7,
+     "50K": {
+      "pass10": 27.4,
+      "pass20": 34.5,
+      "pass40": 37.1,
+      "fail20": 1.4,
+      "fail40": 13.1,
+      "med_pass": 6.0,
+      "pay_6mo": 39
+     },
+     "25K2": {
+      "pass10": 5.3,
+      "pass20": 10.1,
+      "pass40": 18.7,
+      "fail20": 2.0,
+      "fail40": 15.2,
+      "med_pass": 28.5,
+      "pay_6mo": 8
+     },
+     "ATF": {
+      "lost40": 86.8,
+      "pay_6mo": 53
+     }
+    },
+    "50K_combo_atlas_x1.0": {
+     "net_month": -107,
+     "net_month_p10": -179,
+     "pay_6mo": 141,
+     "fees_6mo": 785,
+     "risk2_40": 85.3,
+     "risk3_40": 13.9,
+     "any_bad_40": 95.1,
+     "50K": {
+      "pass10": 29.2,
+      "pass20": 35.0,
+      "pass40": 36.3,
+      "fail20": 49.1,
+      "fail40": 62.6,
+      "med_pass": 5.0,
+      "pay_6mo": 79
+     },
+     "25K2": {
+      "pass10": 5.3,
+      "pass20": 10.1,
+      "pass40": 18.7,
+      "fail20": 2.0,
+      "fail40": 15.2,
+      "med_pass": 28.5,
+      "pay_6mo": 8
+     },
+     "ATF": {
+      "lost40": 86.8,
+      "pay_6mo": 53
+     }
+    },
+    "50K_combo_atlas_x0.25": {
+     "net_month": -54,
+     "net_month_p10": -95,
+     "pay_6mo": 93,
+     "fees_6mo": 419,
+     "risk2_40": 36.7,
+     "risk3_40": 7.3,
+     "any_bad_40": 94.6,
+     "50K": {
+      "pass10": 18.2,
+      "pass20": 28.2,
+      "pass40": 38.6,
+      "fail20": 1.1,
+      "fail40": 9.9,
+      "med_pass": 14.0,
+      "pay_6mo": 32
+     },
+     "25K2": {
+      "pass10": 5.3,
+      "pass20": 10.1,
+      "pass40": 18.7,
+      "fail20": 2.0,
+      "fail40": 15.2,
+      "med_pass": 28.5,
+      "pay_6mo": 8
+     },
+     "ATF": {
+      "lost40": 86.8,
+      "pay_6mo": 53
+     }
+    }
+   },
+   "vs_F0": {
+    "F1": {
+     "gain_month": -16,
+     "p": 1.0,
+     "p_holm": 1.0
+    },
+    "F2": {
+     "gain_month": -33,
+     "p": 1.0,
+     "p_holm": 1.0
+    },
+    "F3": {
+     "gain_month": -49,
+     "p": 1.0,
+     "p_holm": 1.0
+    },
+    "F4": {
+     "gain_month": -27,
+     "p": 1.0,
+     "p_holm": 1.0
+    },
+    "F5": {
+     "gain_month": -85,
+     "p": 1.0,
+     "p_holm": 1.0
+    }
+   }
+  },
+  "RECENT|kit": {
+   "sessions": 37,
+   "stream": {
+    "lit": {
+     "trades": 10,
+     "trades_week": 1.35,
+     "pf": 0.04,
+     "net_1mnq": -694,
+     "usd_month_1mnq": -394,
+     "max_dd_1mnq": 694,
+     "net_base": -1382,
+     "usd_month_base": -784
+    },
+    "atlas": {
+     "trades": 24,
+     "trades_week": 3.24,
+     "pf": 1.91,
+     "net_1mnq": 1466,
+     "usd_month_1mnq": 832,
+     "max_dd_1mnq": 541,
+     "net_base": 9637,
+     "usd_month_base": 5469
+    }
+   },
+   "fleet": {
+    "F0": {
+     "net_month": 185,
+     "net_month_p10": 0,
+     "pay_6mo": 1123,
+     "fees_6mo": 10,
+     "risk2_40": 0.0,
+     "risk3_40": 0.0,
+     "any_bad_40": 4.7,
+     "50K": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "25K2": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "F1": {
+     "net_month": 359,
+     "net_month_p10": 0,
+     "pay_6mo": 2190,
+     "fees_6mo": 33,
+     "risk2_40": 0.1,
+     "risk3_40": 0.0,
+     "any_bad_40": 11.2,
+     "50K": {
+      "pass10": 33.5,
+      "pass20": 57.5,
+      "pass40": 71.8,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": 12.0,
+      "pay_6mo": 1067
+     },
+     "25K2": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "F2": {
+     "net_month": 290,
+     "net_month_p10": 0,
+     "pay_6mo": 1758,
+     "fees_6mo": 19,
+     "risk2_40": 1.5,
+     "risk3_40": 0.0,
+     "any_bad_40": 8.2,
+     "50K": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "25K2": {
+      "pass10": 37.4,
+      "pass20": 54.8,
+      "pass40": 68.0,
+      "fail20": 1.4,
+      "fail40": 3.8,
+      "med_pass": 12.0,
+      "pay_6mo": 634
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "F3": {
+     "net_month": 464,
+     "net_month_p10": 0,
+     "pay_6mo": 2824,
+     "fees_6mo": 42,
+     "risk2_40": 2.0,
+     "risk3_40": 0.0,
+     "any_bad_40": 14.3,
+     "50K": {
+      "pass10": 33.5,
+      "pass20": 57.5,
+      "pass40": 71.8,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": 12.0,
+      "pay_6mo": 1067
+     },
+     "25K2": {
+      "pass10": 37.4,
+      "pass20": 54.8,
+      "pass40": 68.0,
+      "fail20": 1.4,
+      "fail40": 3.8,
+      "med_pass": 12.0,
+      "pay_6mo": 634
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "F4": {
+     "net_month": 381,
+     "net_month_p10": 0,
+     "pay_6mo": 2325,
+     "fees_6mo": 36,
+     "risk2_40": 0.6,
+     "risk3_40": 0.0,
+     "any_bad_40": 11.8,
+     "50K": {
+      "pass10": 33.5,
+      "pass20": 57.5,
+      "pass40": 71.8,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": 12.0,
+      "pay_6mo": 1067
+     },
+     "25K2": {
+      "pass10": 14.1,
+      "pass20": 23.6,
+      "pass40": 30.4,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": 12.0,
+      "pay_6mo": 135
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "F5": {
+     "net_month": 621,
+     "net_month_p10": 33,
+     "pay_6mo": 3764,
+     "fees_6mo": 39,
+     "risk2_40": 2.1,
+     "risk3_40": 0.2,
+     "any_bad_40": 11.6,
+     "50K": {
+      "pass10": 57.9,
+      "pass20": 72.7,
+      "pass40": 84.0,
+      "fail20": 0.1,
+      "fail40": 1.3,
+      "med_pass": 7.0,
+      "pay_6mo": 2007
+     },
+     "25K2": {
+      "pass10": 37.4,
+      "pass20": 54.8,
+      "pass40": 68.0,
+      "fail20": 1.4,
+      "fail40": 3.8,
+      "med_pass": 12.0,
+      "pay_6mo": 634
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    }
+   },
+   "partC": {
+    "25K2_atlas|E0": {
+     "net_month": 290,
+     "net_month_p10": 0,
+     "pay_6mo": 1758,
+     "fees_6mo": 19,
+     "risk2_40": 1.5,
+     "risk3_40": 0.0,
+     "any_bad_40": 8.2,
+     "50K": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "25K2": {
+      "pass10": 37.4,
+      "pass20": 54.8,
+      "pass40": 68.0,
+      "fail20": 1.4,
+      "fail40": 3.8,
+      "med_pass": 12.0,
+      "pay_6mo": 634
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "50K_combo|E0": {
+     "net_month": 359,
+     "net_month_p10": 0,
+     "pay_6mo": 2190,
+     "fees_6mo": 33,
+     "risk2_40": 0.1,
+     "risk3_40": 0.0,
+     "any_bad_40": 11.2,
+     "50K": {
+      "pass10": 33.5,
+      "pass20": 57.5,
+      "pass40": 71.8,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": 12.0,
+      "pay_6mo": 1067
+     },
+     "25K2": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "25K2_atlas|E1": {
+     "net_month": 286,
+     "net_month_p10": 0,
+     "pay_6mo": 1733,
+     "fees_6mo": 15,
+     "risk2_40": 0.0,
+     "risk3_40": 0.0,
+     "any_bad_40": 5.5,
+     "50K": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "25K2": {
+      "pass10": 30.4,
+      "pass20": 49.2,
+      "pass40": 67.7,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": 18.0,
+      "pay_6mo": 610
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "50K_combo|E1": {
+     "net_month": 287,
+     "net_month_p10": 0,
+     "pay_6mo": 1744,
+     "fees_6mo": 24,
+     "risk2_40": 0.0,
+     "risk3_40": 0.0,
+     "any_bad_40": 8.0,
+     "50K": {
+      "pass10": 17.0,
+      "pass20": 30.7,
+      "pass40": 41.6,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": 16.0,
+      "pay_6mo": 621
+     },
+     "25K2": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "25K2_atlas|E2": {
+     "net_month": 304,
+     "net_month_p10": 0,
+     "pay_6mo": 1862,
+     "fees_6mo": 39,
+     "risk2_40": 3.9,
+     "risk3_40": 0.0,
+     "any_bad_40": 35.5,
+     "50K": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "25K2": {
+      "pass10": 40.0,
+      "pass20": 49.5,
+      "pass40": 56.3,
+      "fail20": 21.9,
+      "fail40": 33.8,
+      "med_pass": 6.0,
+      "pay_6mo": 738
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "50K_combo|E2": {
+     "net_month": 310,
+     "net_month_p10": 0,
+     "pay_6mo": 1903,
+     "fees_6mo": 43,
+     "risk2_40": 1.0,
+     "risk3_40": 0.0,
+     "any_bad_40": 18.1,
+     "50K": {
+      "pass10": 32.0,
+      "pass20": 41.9,
+      "pass40": 46.0,
+      "fail20": 3.3,
+      "fail40": 9.0,
+      "med_pass": 6.0,
+      "pay_6mo": 780
+     },
+     "25K2": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "25K2_atlas|E7": {
+     "net_month": 289,
+     "net_month_p10": 0,
+     "pay_6mo": 1750,
+     "fees_6mo": 15,
+     "risk2_40": 0.0,
+     "risk3_40": 0.0,
+     "any_bad_40": 5.5,
+     "50K": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "25K2": {
+      "pass10": 42.5,
+      "pass20": 55.4,
+      "pass40": 66.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": 10.0,
+      "pay_6mo": 627
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "50K_combo|E7": {
+     "net_month": 298,
+     "net_month_p10": 0,
+     "pay_6mo": 1815,
+     "fees_6mo": 24,
+     "risk2_40": 0.0,
+     "risk3_40": 0.0,
+     "any_bad_40": 9.2,
+     "50K": {
+      "pass10": 25.4,
+      "pass20": 37.1,
+      "pass40": 43.8,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": 9.0,
+      "pay_6mo": 692
+     },
+     "25K2": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "50K_combo_atlas_x1.0": {
+     "net_month": 381,
+     "net_month_p10": 0,
+     "pay_6mo": 2332,
+     "fees_6mo": 44,
+     "risk2_40": 1.1,
+     "risk3_40": 0.0,
+     "any_bad_40": 16.2,
+     "50K": {
+      "pass10": 51.6,
+      "pass20": 63.4,
+      "pass40": 71.0,
+      "fail20": 0.8,
+      "fail40": 2.9,
+      "med_pass": 6.0,
+      "pay_6mo": 1209
+     },
+     "25K2": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "50K_combo_atlas_x0.25": {
+     "net_month": 261,
+     "net_month_p10": 0,
+     "pay_6mo": 1586,
+     "fees_6mo": 21,
+     "risk2_40": 0.0,
+     "risk3_40": 0.0,
+     "any_bad_40": 6.4,
+     "50K": {
+      "pass10": 5.6,
+      "pass20": 18.4,
+      "pass40": 32.5,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": 23.0,
+      "pay_6mo": 463
+     },
+     "25K2": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    }
+   },
+   "vs_F0": {
+    "F1": {
+     "gain_month": 174,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "F2": {
+     "gain_month": 104,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "F3": {
+     "gain_month": 278,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "F4": {
+     "gain_month": 196,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "F5": {
+     "gain_month": 435,
+     "p": 0.0,
+     "p_holm": 0.0
+    }
+   }
+  },
+  "RECENT|measured": {
+   "sessions": 37,
+   "stream": {
+    "lit": {
+     "trades": 10,
+     "trades_week": 1.35,
+     "pf": 0.04,
+     "net_1mnq": -694,
+     "usd_month_1mnq": -394,
+     "max_dd_1mnq": 694,
+     "net_base": -1382,
+     "usd_month_base": -784
+    },
+    "atlas": {
+     "trades": 24,
+     "trades_week": 3.24,
+     "pf": 1.91,
+     "net_1mnq": 1466,
+     "usd_month_1mnq": 832,
+     "max_dd_1mnq": 541,
+     "net_base": 9637,
+     "usd_month_base": 5469
+    }
+   },
+   "fleet": {
+    "F0": {
+     "net_month": 185,
+     "net_month_p10": 0,
+     "pay_6mo": 1123,
+     "fees_6mo": 10,
+     "risk2_40": 0.0,
+     "risk3_40": 0.0,
+     "any_bad_40": 4.7,
+     "50K": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "25K2": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "F1": {
+     "net_month": 359,
+     "net_month_p10": 0,
+     "pay_6mo": 2190,
+     "fees_6mo": 33,
+     "risk2_40": 0.1,
+     "risk3_40": 0.0,
+     "any_bad_40": 11.2,
+     "50K": {
+      "pass10": 33.5,
+      "pass20": 57.5,
+      "pass40": 71.8,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": 12.0,
+      "pay_6mo": 1067
+     },
+     "25K2": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "F2": {
+     "net_month": 290,
+     "net_month_p10": 0,
+     "pay_6mo": 1758,
+     "fees_6mo": 19,
+     "risk2_40": 1.5,
+     "risk3_40": 0.0,
+     "any_bad_40": 8.2,
+     "50K": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "25K2": {
+      "pass10": 37.4,
+      "pass20": 54.8,
+      "pass40": 68.0,
+      "fail20": 1.4,
+      "fail40": 3.8,
+      "med_pass": 12.0,
+      "pay_6mo": 634
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "F3": {
+     "net_month": 464,
+     "net_month_p10": 0,
+     "pay_6mo": 2824,
+     "fees_6mo": 42,
+     "risk2_40": 2.0,
+     "risk3_40": 0.0,
+     "any_bad_40": 14.3,
+     "50K": {
+      "pass10": 33.5,
+      "pass20": 57.5,
+      "pass40": 71.8,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": 12.0,
+      "pay_6mo": 1067
+     },
+     "25K2": {
+      "pass10": 37.4,
+      "pass20": 54.8,
+      "pass40": 68.0,
+      "fail20": 1.4,
+      "fail40": 3.8,
+      "med_pass": 12.0,
+      "pay_6mo": 634
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "F4": {
+     "net_month": 381,
+     "net_month_p10": 0,
+     "pay_6mo": 2325,
+     "fees_6mo": 36,
+     "risk2_40": 0.6,
+     "risk3_40": 0.0,
+     "any_bad_40": 11.8,
+     "50K": {
+      "pass10": 33.5,
+      "pass20": 57.5,
+      "pass40": 71.8,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": 12.0,
+      "pay_6mo": 1067
+     },
+     "25K2": {
+      "pass10": 14.1,
+      "pass20": 23.6,
+      "pass40": 30.4,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": 12.0,
+      "pay_6mo": 135
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "F5": {
+     "net_month": 621,
+     "net_month_p10": 33,
+     "pay_6mo": 3764,
+     "fees_6mo": 39,
+     "risk2_40": 2.1,
+     "risk3_40": 0.2,
+     "any_bad_40": 11.6,
+     "50K": {
+      "pass10": 57.9,
+      "pass20": 72.7,
+      "pass40": 84.0,
+      "fail20": 0.1,
+      "fail40": 1.3,
+      "med_pass": 7.0,
+      "pay_6mo": 2007
+     },
+     "25K2": {
+      "pass10": 37.4,
+      "pass20": 54.8,
+      "pass40": 68.0,
+      "fail20": 1.4,
+      "fail40": 3.8,
+      "med_pass": 12.0,
+      "pay_6mo": 634
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    }
+   },
+   "partC": {
+    "25K2_atlas|E0": {
+     "net_month": 290,
+     "net_month_p10": 0,
+     "pay_6mo": 1758,
+     "fees_6mo": 19,
+     "risk2_40": 1.5,
+     "risk3_40": 0.0,
+     "any_bad_40": 8.2,
+     "50K": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "25K2": {
+      "pass10": 37.4,
+      "pass20": 54.8,
+      "pass40": 68.0,
+      "fail20": 1.4,
+      "fail40": 3.8,
+      "med_pass": 12.0,
+      "pay_6mo": 634
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "50K_combo|E0": {
+     "net_month": 359,
+     "net_month_p10": 0,
+     "pay_6mo": 2190,
+     "fees_6mo": 33,
+     "risk2_40": 0.1,
+     "risk3_40": 0.0,
+     "any_bad_40": 11.2,
+     "50K": {
+      "pass10": 33.5,
+      "pass20": 57.5,
+      "pass40": 71.8,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": 12.0,
+      "pay_6mo": 1067
+     },
+     "25K2": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "25K2_atlas|E1": {
+     "net_month": 286,
+     "net_month_p10": 0,
+     "pay_6mo": 1733,
+     "fees_6mo": 15,
+     "risk2_40": 0.0,
+     "risk3_40": 0.0,
+     "any_bad_40": 5.5,
+     "50K": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "25K2": {
+      "pass10": 30.4,
+      "pass20": 49.2,
+      "pass40": 67.7,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": 18.0,
+      "pay_6mo": 610
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "50K_combo|E1": {
+     "net_month": 287,
+     "net_month_p10": 0,
+     "pay_6mo": 1744,
+     "fees_6mo": 24,
+     "risk2_40": 0.0,
+     "risk3_40": 0.0,
+     "any_bad_40": 8.0,
+     "50K": {
+      "pass10": 17.0,
+      "pass20": 30.7,
+      "pass40": 41.6,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": 16.0,
+      "pay_6mo": 621
+     },
+     "25K2": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "25K2_atlas|E2": {
+     "net_month": 304,
+     "net_month_p10": 0,
+     "pay_6mo": 1862,
+     "fees_6mo": 39,
+     "risk2_40": 3.9,
+     "risk3_40": 0.0,
+     "any_bad_40": 35.5,
+     "50K": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "25K2": {
+      "pass10": 40.0,
+      "pass20": 49.5,
+      "pass40": 56.3,
+      "fail20": 21.9,
+      "fail40": 33.8,
+      "med_pass": 6.0,
+      "pay_6mo": 738
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "50K_combo|E2": {
+     "net_month": 310,
+     "net_month_p10": 0,
+     "pay_6mo": 1903,
+     "fees_6mo": 43,
+     "risk2_40": 1.0,
+     "risk3_40": 0.0,
+     "any_bad_40": 18.1,
+     "50K": {
+      "pass10": 32.0,
+      "pass20": 41.9,
+      "pass40": 46.0,
+      "fail20": 3.3,
+      "fail40": 9.0,
+      "med_pass": 6.0,
+      "pay_6mo": 780
+     },
+     "25K2": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "25K2_atlas|E7": {
+     "net_month": 289,
+     "net_month_p10": 0,
+     "pay_6mo": 1750,
+     "fees_6mo": 15,
+     "risk2_40": 0.0,
+     "risk3_40": 0.0,
+     "any_bad_40": 5.5,
+     "50K": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "25K2": {
+      "pass10": 42.5,
+      "pass20": 55.4,
+      "pass40": 66.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": 10.0,
+      "pay_6mo": 627
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "50K_combo|E7": {
+     "net_month": 298,
+     "net_month_p10": 0,
+     "pay_6mo": 1815,
+     "fees_6mo": 24,
+     "risk2_40": 0.0,
+     "risk3_40": 0.0,
+     "any_bad_40": 9.2,
+     "50K": {
+      "pass10": 25.4,
+      "pass20": 37.1,
+      "pass40": 43.8,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": 9.0,
+      "pay_6mo": 692
+     },
+     "25K2": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "50K_combo_atlas_x1.0": {
+     "net_month": 381,
+     "net_month_p10": 0,
+     "pay_6mo": 2332,
+     "fees_6mo": 44,
+     "risk2_40": 1.1,
+     "risk3_40": 0.0,
+     "any_bad_40": 16.2,
+     "50K": {
+      "pass10": 51.6,
+      "pass20": 63.4,
+      "pass40": 71.0,
+      "fail20": 0.8,
+      "fail40": 2.9,
+      "med_pass": 6.0,
+      "pay_6mo": 1209
+     },
+     "25K2": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    },
+    "50K_combo_atlas_x0.25": {
+     "net_month": 261,
+     "net_month_p10": 0,
+     "pay_6mo": 1586,
+     "fees_6mo": 21,
+     "risk2_40": 0.0,
+     "risk3_40": 0.0,
+     "any_bad_40": 6.4,
+     "50K": {
+      "pass10": 5.6,
+      "pass20": 18.4,
+      "pass40": 32.5,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": 23.0,
+      "pay_6mo": 463
+     },
+     "25K2": {
+      "pass10": 0.0,
+      "pass20": 0.0,
+      "pass40": 0.0,
+      "fail20": 0.0,
+      "fail40": 0.0,
+      "med_pass": null,
+      "pay_6mo": 0
+     },
+     "ATF": {
+      "lost40": 4.7,
+      "pay_6mo": 1123
+     }
+    }
+   },
+   "vs_F0": {
+    "F1": {
+     "gain_month": 174,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "F2": {
+     "gain_month": 104,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "F3": {
+     "gain_month": 278,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "F4": {
+     "gain_month": 196,
+     "p": 0.0,
+     "p_holm": 0.0
+    },
+    "F5": {
+     "gain_month": 435,
+     "p": 0.0,
+     "p_holm": 0.0
+    }
+   }
+  }
+ },
+ "decision": {
+  "F1": {
+   "checks": {
+    "H1_better": true,
+    "H2_better": true,
+    "2021-25_ok": true,
+    "fleet_risk_ok": true,
+    "measured_sign": true
+   },
+   "pass": true,
+   "h2_gain_month": 346
+  },
+  "F2": {
+   "checks": {
+    "H1_better": true,
+    "H2_better": true,
+    "2021-25_ok": true,
+    "fleet_risk_ok": false,
+    "measured_sign": true
+   },
+   "pass": false,
+   "h2_gain_month": 49
+  },
+  "F3": {
+   "checks": {
+    "H1_better": true,
+    "H2_better": true,
+    "2021-25_ok": true,
+    "fleet_risk_ok": false,
+    "measured_sign": true
+   },
+   "pass": false,
+   "h2_gain_month": 395
+  },
+  "F4": {
+   "checks": {
+    "H1_better": true,
+    "H2_better": true,
+    "2021-25_ok": true,
+    "fleet_risk_ok": true,
+    "measured_sign": true
+   },
+   "pass": true,
+   "h2_gain_month": 467
+  },
+  "F5": {
+   "checks": {
+    "H1_better": true,
+    "H2_better": true,
+    "2021-25_ok": false,
+    "fleet_risk_ok": false,
+    "measured_sign": true
+   },
+   "pass": false,
+   "h2_gain_month": 172
+  }
+ },
+ "secs": 42
+}
