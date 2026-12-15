@@ -36,7 +36,7 @@ bot-made ones listed in `engine/generated_files.py`. tools/bat/CLEAN_STORAGE.bat
 | You get | Do this |
 |---|---|
 | "update blocked by a local change in X" (a hand edit of a tracked file, or a `data\` file the update also brings) | Send Claude that line: keep or drop it |
-| "the bot server does not answer while it should run" (Board only: the 15-minute report already pushes "bot down") | Usually nothing: the dead-man restart below brings it back when flat. Its "NOT restarted" / "FAILED" line: double-click tools/bat/BOTS_BACK.bat (a real account is never armed by it) |
+| "the bot server does not answer while it should run" (Board only: the 15-minute report already pushes "bot down"; night-1215: only after both health routes on the supervisor's port stay silent over a 30 s retry, the report run did not see it answer in the last 10 min, its own heartbeat is not fresh, and it is not starting / update-restarting (then a 90 s start window, an info line only). The 12-14 16:32 ET false alarm is replayed in tests/test_selfheal_server.py) | Usually nothing: the dead-man restart below brings it back when flat. Its "NOT restarted" / "FAILED" line: double-click tools/bat/BOTS_BACK.bat (a real account is never armed by it) |
 | "only X GB free after the clean" | Double-click tools/bat/CLEAN_STORAGE.bat (dry run first) |
 | "pip could not install ..." | `python -m pip install -r requirements.txt` |
 | "Windows did not sync the clock" | Windows Settings > Time & language > Date & time > Sync now |
@@ -178,3 +178,27 @@ the same modified time (copy2 keeps the time, so a line appended or a same-size 
 doubt: KEPT (needs you). MAKE ROOM's own 'late' step compares each old file with a snapshot taken before the copy: a file changed only
 on the old side is copied over (a same-size rewrite too); a file changed on BOTH sides is never overwritten and the old folder stays
 (KEPT). Tests: tests/test_make_room.py part k.
+
+## Tiered recovery ladder (night-1215-selfheal, `engine/recovery_ladder.py`)
+
+One fault = one walk up the ladder, cheapest first; success ONLY after a verify (fresh heartbeat / bar / answer, positions
+reconciled), never because something "ran" or "started".
+
+| Tier | What | Gate |
+|---|---|---|
+| 1 retry | a lightweight operation again (a probe, a post) | max 6 an hour per subsystem |
+| 2 reconnect | a reporting / data component | max 4 an hour |
+| 3 restart worker | an isolated NON-execution worker | max 3 an hour |
+| 4 safe restart (trading) | the trading process, after reconciling broker state | **OFF** unless `LE_RECOVERY_T4=1` or `data/recovery.json {"tier4": true}`; and every account flat by the files (or the caller's proof); max 2 an hour |
+| 5 escalate | the phone | one line per subsystem per hour |
+
+Tier 4 also asks ARGUS v2 (`engine.argus.gate.may("auto_recover")`, fails closed). After a failed attempt the (subsystem, tier)
+cools down 60 s, 120 s, 240 s ... (max 1 h); a verified success clears it. Every walk is ONE incident written through ARGUS v2's
+writer (`engine/argus/incidents.py`): "open" when the walk starts (ARGUS v2 shows RECOVERY_IN_PROGRESS), then the same id with
+the final result (a crashed walk still closes it as failed). Schema tiers: ladder 1-2 -> 1, 3 -> 2, 4 -> 3, 5 -> 4 (human); each
+action's "do" keeps the ladder tier ("T3 ..."). Fields (`logs/argus/incidents.jsonl`, the shared schema: id, t_fail, t_detect, subsystem, what,
+detected_by, state_before, state_after, tier, actions, result verified_ok|failed|escalated, verified_by, data_lost,
+opportunity_missed, positions_affected, human_needed, logs). Wired today: self-heal's server check (tier 1 re-probe, tier 4 =
+the dead-man's guarded restart behind the flag, tier 5 = the board line; the report keeps the one "bot down" push) and the
+dead-man restart (verified_ok once the server answers again, escalated on open / limit / port / failed). Last walks:
+`python -X utf8 -m engine.recovery_ladder`. Tests: `tests/test_recovery_ladder.py`, `tests/test_selfheal_server.py`.

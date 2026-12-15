@@ -98,6 +98,8 @@ AREAS["pc"].append("brain_feed")    # day-brain-feed 2026-11-24: the Brain app f
 AREAS["pc"] += ["arm_report", "arm_rt"]   # day-armfix 2026-11-22 + red team 2026-11-23: START summary, ATLAS funded rename (keeps every number)
 AREAS["pc"] += ["nt_socket", "le_bridge_cs"]   # big-execution 2026-11-26: socket order bridge prototype (paper only; engine/nt_socket.py + ninjatrader/LE_Bridge.cs)
 AREAS["pc"].append("self_heal_pc")    # night-selfheal 2026-11-20: the PC self-heal (engine/self_heal.py, docs/SELF_HEAL.md); its own line
+AREAS["pc"].append("selfheal_server")  # night-1215-selfheal: no false "bot server does not answer" (12-14 replay + truly dead)
+AREAS["pc"].append("recovery_ladder")  # night-1215-selfheal: tiered recovery 1-5, verify-before-success, budgets, cooldowns, tier 4 flag OFF
 AREAS["pc"].append("deadman")         # day-deadman 2026-12-08: the dead-man restart from the 15-minute report (engine/deadman.py)
 AREAS["pc"].append("pcsilence")
 AREAS["pc"].append("argus2")          # night-1215 ARGUS v2: beats, 10-state machine, shared incidents, watchdog, gates (engine/argus/)       # night-pcsilence 2026-12-15: post health, net watch, keeper beat/revive (engine/net_watch.py)

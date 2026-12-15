@@ -31,7 +31,10 @@ the bot server, never on a trade: it never starts, stops, arms or routes the bot
   pid          logs/supervisor.pid naming a process that is gone or not   deleted (STOP_BOT would wait for, then stop, that pid)
                PowerShell (a crash / restart)
   server       the bot server does not answer while data/autostart.json   nothing here (the supervisor run_bot.ps1 restarts a crashed
-               says the bot should run                                      server; engine/deadman.py, run by the same report task every
+               says the bot should run (both health routes, the            server;
+               supervisor's port, a 30 s retry; never while the report
+               saw it answer < 10 min ago, its own beat is fresh, or it
+               is starting: night-1215-selfheal, server_check)             engine/deadman.py, run by the same report task every
                                                                             15 min, restarts a dead supervisor / a hung server when flat):
                                                                             board event, the step tools/bat/BOTS_BACK.bat
   nt           NinjaTrader.exe not running while data/autostart.json      opened (engine/go.NT_EXE, as START BOT / the auto-resume
@@ -264,16 +267,19 @@ def proc_names() -> list:
         return []
 
 
-def ping_server(port: int = PORT, timeout: float = 4.0, tries: int = 2) -> bool:
-    """The bot server answers /api/health/ping (two tries 3 s apart: a busy moment is not "down")."""
+def ping_server(port: int = PORT, timeout: float = 8.0, tries: int = 2) -> bool:
+    """The bot server answers: the bare async /api/health/alive (answered by the event loop itself, 4 s) or the sync
+    /api/health/ping (8 s: slow under load; night-1215-selfheal, as tools/pc_report.server_up since f1-srvflag 12-02). tries
+    rounds 3 s apart: a busy moment is not "down"."""
     for i in range(tries):
-        try:
-            req = urllib.request.Request(f"http://127.0.0.1:{port}/api/health/ping", headers={"User-Agent": "olympus-self-heal/1"})
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                if r.status == 200:
-                    return True
-        except Exception:
-            pass
+        for route, tmo in (("alive", 4.0), ("ping", timeout)):
+            try:
+                req = urllib.request.Request(f"http://127.0.0.1:{port}/api/health/{route}", headers={"User-Agent": "olympus-self-heal/1"})
+                with urllib.request.urlopen(req, timeout=tmo) as r:
+                    if r.status == 200:
+                        return True
+            except Exception:
+                pass
         if i + 1 < tries:
             time.sleep(3)
     return False
@@ -296,14 +302,16 @@ class Ctx:
 
     def __init__(self, root: str = ROOT, now=None, apply: bool = False, env=None, git=None, procs=None, ping=None, run=None,
                  nt=..., temp=None, pkgs=None, sync_clock=None, flat=None, is_windows=None, say=SAY_OFF, open_nt=None, spawn=None,
-                 total=None):
+                 total=None, wait=None):
         self.root = root
         self.now = time.time() if now is None else float(now)
         self.apply = apply
         self.env = os.environ if env is None else env
         self.git = git or make_git(root)
         self._procs = procs
-        self.ping = ping or (lambda: ping_server())
+        self.ping = ping or (lambda: any(ping_server(p, tries=1) for p in server_ports(root)))
+        # fix_server's retry window: real sleeps for the real probe; a test's fake ping never waits unless it passes wait=
+        self.wait = wait or ((lambda s: None) if ping else time.sleep)
         self.run = run or subprocess.run
         self.nt = nt_folder(self.env) if nt is ... else nt
         self.temp = temp if temp is not None else (self.env.get("TEMP") or self.env.get("TMP") or None)
@@ -895,11 +903,160 @@ def fix_pids(ctx) -> list:
 
 
 # ------------------------------------------------------------------------------------------------ 5. the bot server
+# night-1215-selfheal: 2026-12-14 16:32 ET the board said "Self-heal could not fix: the bot server does not answer" while the
+# report's own posts at 16:20 and 16:35 ET both showed the server up. Self-heal probed only the sync /api/health/ping with 4 s
+# (the weak probe the report itself dropped on 12-02, f1-srvflag). Now "down" needs ALL of: no answer on either health route over
+# a short retry window, on the supervisor's port too; no fresh report run that saw it answer; no fresh own heartbeat while the
+# probe has failed only briefly; and no server start in progress (supervisor / update restart). A truly dead server fails every
+# one of these in the same run, so its alarm comes exactly when it did before.
+SERVER_RETRY_S = 30                         # re-probe for this long before "down" (a busy or restarting moment is not "down")
+SERVER_RETRY_EVERY_S = 5
+SERVER_START_WAIT_S = 90                    # a server that is starting gets this long to open its port
+SERVER_START_S = 180                        # a supervisor start / update restart this recent = "starting up"
+SERVER_CRASH_RUNS = 2                       # this many "server exited" lines in SERVER_CRASH_WIN_S = a crash loop, not a start
+SERVER_CRASH_WIN_S = 600
+REPORT_FRESH_S = 600                        # the report run (data/pc_report/last.json) saw the server answer this recently
+HB_VOUCH_S = 180                            # = tools/pc_report.HB_VOUCH_S
+PROBE_VOUCH_MAX_S = 300                     # = tools/pc_report.PROBE_VOUCH_MAX_S (a hung loop keeps the beat thread alive)
+_START_RX = re.compile(r"^(supervisor pid \d+ starting|starting server\.py|server updated itself)")
+_EXIT_RX = re.compile(r"^server exited with code")
+
+
+def _num(x):
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return None
+
+
+def server_ports(root: str, port: int = PORT) -> list:
+    """The ports to probe: the supervisor's own (its log's last 'starting; port N' line: the task's PORT may differ), then PORT."""
+    out = []
+    try:
+        from .deadman import sup_port
+        out.append(int(sup_port(root, port)))
+    except Exception:  # noqa: BLE001
+        pass
+    return out + ([port] if port not in out else [])
+
+
+def report_saw_up(root: str, now) -> float | None:
+    """Seconds since the PC report's last full run saw the server answer (data/pc_report/last.json t + server), else None."""
+    rec = _read_json(os.path.join(root, "data", "pc_report", "last.json"), {}) or {}
+    t = _num(rec.get("t")) if isinstance(rec, dict) else None
+    if not t or not rec.get("server"):
+        return None
+    age = float(now) - t
+    return age if -60 <= age <= REPORT_FRESH_S else None
+
+
+def hb_vouch(root: str, now) -> float | None:
+    """Seconds since the server process's OWN heartbeat (logs/pc_hb/heartbeat.json, running) when it vouches the server is alive
+    (as tools/pc_report.server_hb), and the report's probe has not been failing longer than PROBE_VOUCH_MAX_S; else None."""
+    hb = _read_json(os.path.join(root, "logs", "pc_hb", "heartbeat.json"), {}) or {}
+    t = _num(hb.get("t")) if isinstance(hb, dict) else None
+    if not t or not hb.get("running"):
+        return None
+    age = float(now) - t
+    if not 0 <= age <= min(HB_VOUCH_S, 2 * int(_num(hb.get("every_s")) or 60) + 30):
+        return None
+    pr = _read_json(os.path.join(root, "data", "pc_report", "probe.json"), {}) or {}
+    since = _num(pr.get("fail_since")) if isinstance(pr, dict) else None
+    if since and float(now) - since > PROBE_VOUCH_MAX_S:
+        return None                                       # failing for 5+ min with a beating thread = a hung server: no vouch
+    return age
+
+
+def starting_up(root: str, now, lines=None) -> str | None:
+    """Why the server may be starting right now (None = it is not): the supervisor's newest start / update-restart line is under
+    SERVER_START_S old and it is not crash-looping (SERVER_CRASH_RUNS exits in SERVER_CRASH_WIN_S)."""
+    try:
+        from .deadman import log_tail, sup_events
+        ev = sup_events(log_tail(root, 32 * 1024) if lines is None else lines)
+    except Exception:  # noqa: BLE001
+        return None
+    now = float(now)
+    starts = [(t, x) for t, x in ev if _START_RX.search(x) and -60 <= now - t]
+    exits = [t for t, x in ev if _EXIT_RX.search(x) and 0 <= now - t <= SERVER_CRASH_WIN_S]
+    if not starts or len(exits) >= SERVER_CRASH_RUNS:
+        return None
+    t, x = starts[-1]
+    if now - t > SERVER_START_S:
+        return None
+    what = "an update restart" if x.startswith("server updated") else "a supervisor start"
+    return f"{what} {max(0, int(now - t))} s ago"
+
+
+def server_check(ctx) -> tuple:
+    """("up" | "vouched" | "starting" | "down", why). Reads before it waits; waits only while it still looks down."""
+    if ctx.ping():
+        return "up", ""
+    a = report_saw_up(ctx.root, ctx.now)
+    if a is not None:
+        return "vouched", f"the PC report saw it answer {int(max(a, 0))} s ago"
+    a = hb_vouch(ctx.root, ctx.now)
+    if a is not None:
+        return "vouched", f"its own heartbeat is {int(a)} s old"
+    start = starting_up(ctx.root, ctx.now)
+    budget, spent = (SERVER_START_WAIT_S if start else SERVER_RETRY_S), 0.0
+    while spent < budget:                                 # the probes' own time counts too: a hung server never doubles the wait
+        ctx.wait(SERVER_RETRY_EVERY_S)
+        t0 = time.monotonic()
+        ok = ctx.ping()
+        spent += SERVER_RETRY_EVERY_S + (time.monotonic() - t0)
+        if ok:
+            return "up", f"answered a re-probe after {int(spent)} s" + (f" ({start})" if start else "")
+    if start:
+        return "starting", start
+    return "down", ""
+
+
+def _server_ladder(ctx, state: str, why: str) -> dict | None:
+    """The tiered recovery record (engine/recovery_ladder.py) for this look, only on a real run (ctx.apply). A re-probe that
+    answered = tier 1 verified_ok; 'down' = tier 4 (the dead-man's guarded restart, OFF unless LE_RECOVERY_T4=1) then tier 5.
+    Tier 5 here is the board line + the report's own 'bot down' push (never a second phone push). Never raises."""
+    if not ctx.apply or state not in ("up", "down") or (state == "up" and not why):
+        return None
+    try:
+        from . import recovery_ladder as RL
+        lad = RL.Ladder(ctx.root, env=ctx.env, clock=lambda: ctx.now, sleep=ctx.wait, notify=lambda *a: None)
+        what = "the bot server did not answer its health probe"
+        if state == "up":
+            return lad.recover("server", what, [RL.Step(1, "re-probe both health routes", lambda: None,
+                                                        verify=lambda: (True, why))], detected_by="self_heal")
+
+        def restart():
+            from . import deadman
+            return deadman.maybe_run(server_up=False, root=ctx.root, env=ctx.env) or {}   # its own switch + guards (LE_DEADMAN)
+
+        def verify():
+            if not ctx.ping():
+                return False, "still no answer"
+            flat = RL.files_flat(ctx.root)
+            return (flat is None), ("answers again; every account still flat by the files (reconciled)" if flat is None
+                                    else f"answers again but NOT reconciled: {flat}")
+        return lad.recover("server", what, [RL.Step(4, "dead-man safe restart (flat only)", restart, verify=verify, verify_s=120)],
+                           detected_by="self_heal", state_before="no answer on either health route over the retry window",
+                           safe=lambda: RL.files_flat(ctx.root), logs=["logs/deadman.log", "logs/self_heal"])
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def fix_server(ctx) -> list:
     if not os.path.isfile(os.path.join(ctx.root, "data", "autostart.json")):
         return []                                         # stopped on purpose (/api/live/stop deletes it): nothing to say
-    if ctx.ping():
+    state, why = server_check(ctx)
+    inc = _server_ladder(ctx, state, why)
+    if state == "up":
         return []
+    if state == "down" and inc and inc.get("result") == "verified_ok":
+        return [item("server", "server", "fixed", "the bot server was down; the safe restart brought it back (verified: "
+                     f"{inc.get('verified_by', '')[:80]})")]
+    if state == "vouched":
+        return [item("server", "server", "info", f"the bot server was slow to answer just now, but {why}: not down")]
+    if state == "starting":
+        return [item("server", "server", "info", f"the bot server is starting ({why}): looked at again next hour; the dead-man "
+                     "restart watches it every 15 minutes")]
     return [item("server", "server", "need", "the bot server does not answer while it should run (data/autostart.json is there); "
                  "the supervisor restarts a crashed server by itself, this one stayed down",
                  "double-click tools/bat/BOTS_BACK.bat (a real account is never armed by it: you type the live phrase yourself)")]
