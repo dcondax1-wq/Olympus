@@ -120,6 +120,7 @@ AREAS["pc"].append("obsidian_brain")    # night-obsidian 2026-11-20: ZEUS Brain,
 AREAS["pc"].append("tickrec_cs")       # day-ofprogram 2026-11-23: LE_TickRec.cs backfill (mcs + fake history server) + autopilot
 AREAS["pc"].append("pull_robust")     # h5-pullrobust 2026-12-02: data_pull --nightly / --live-only (the PC chart posts -> data/pc_live), pull_status.json
 AREAS["pc"].append("datapull_catchup")   # night-1215-datapull: --catchup (late answers, open-ask reuse), --commit-data, bars_fresh
+AREAS["journal"].append("execlab")   # night-1215-execlab: real fills vs backtest (tools/execlab.py, nq/execlab.json)
 AREAS["nq"].append("datahealth_page")   # h5-datahealth 2026-12-02: tools/data_health.py --page + nq/datahealth.html (browser part 390 + 1440)
 AREAS["nq"].append("econ_calendar")   # h5-newscal 2026-12-02: tools/econ_calendar.py + the NQ home News today strip (browser part 390 + 1440)
 AREAS["nq"].append("motion3d")   # day-olymp3d 2026-12-07: nq/motion3d.js count-up 3D numbers, bars, activity strip, reduced motion
