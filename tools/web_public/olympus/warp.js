@@ -56,7 +56,7 @@
     home:   { a: '#f6d78b', b: '#fff4d8', k: '#120c05', label: 'Home' },
     zeus:   { a: '#ffcf5c', b: '#9ad8ff', k: '#04070e', label: 'ZEUS Trading' },
     money:  { a: '#f2c65a', b: '#bfd66e', k: '#080a03', label: 'Money' },
-    kalshi: { a: '#ffb347', b: '#bb96ff', k: '#0c0715', label: 'Kalshi' },
+    kalshi: { a: '#ffb347', b: '#a6a9ac', k: '#06090c', label: 'Kalshi' },
     city:   { a: '#ffd57e', b: '#62d2e8', k: '#02080d', label: 'The cities' },
     lab:    { a: '#e9d3a3', b: '#86b9dc', k: '#060910', label: 'More' }
   };
@@ -154,7 +154,7 @@
     '.oly-warp .ow-flash{left:50%;top:50%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;border-radius:50%;opacity:0;transform:scale(.05);',
     'animation:ow-flash var(--ow-t2,170ms) cubic-bezier(.5,0,.2,1) var(--ow-d2,110ms) forwards;will-change:transform,opacity}',
     '.oly-warp .ow-name{left:0;right:0;top:50%;margin-top:-40px;text-align:center;opacity:0;transition:opacity .35s ease;font:700 13px/1.2 -apple-system,"SF Pro Text",system-ui,sans-serif;letter-spacing:.32em;text-transform:uppercase}',
-    '.oly-warp .ow-name b{display:block;margin-top:8px;font:700 42px/1.05 var(--oly-th-display,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif);letter-spacing:.06em;text-transform:none}',
+    '.oly-warp .ow-name b{display:block;margin-top:8px;font:700 42px/1.05 var(--oly-th-display,Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif);letter-spacing:.06em;text-transform:none}',
     '.oly-warp.wait .ow-name{opacity:1}.oly-warp.wait .ow-flash{animation:ow-breathe 1.6s ease-in-out infinite alternate}',
     '.oly-warp.cut .ow-veil,.oly-warp.cut .ow-flash{animation:none;opacity:1;transform:none}',
     '.oly-warp.fade .ow-veil{animation-duration:var(--ow-t1,150ms);animation-timing-function:linear}',

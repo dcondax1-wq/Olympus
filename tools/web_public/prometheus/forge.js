@@ -54,7 +54,7 @@ const floorTex = () => canvasTex(512, 512, (x, w) => {
   }
 });
 const textTex = (txt, color) => canvasTex(256, 64, (x, w, h) => {
-  x.font = "600 30px 'Iowan Old Style', Georgia, serif"; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = "600 30px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif"; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.fillStyle = color; x.fillText(txt, w / 2, h / 2);
 });
 

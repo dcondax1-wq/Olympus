@@ -1,8 +1,8 @@
 /* SCROLL3D (fx10 lane 2): Apple-style scroll-scrubbed depth. Markers: data-s3d (fly in), data-s3d-zoom (big number zooms to size),
    data-s3d-hero (sticky hero shrinks/tilts away), data-s3d-depth="0.2..1" (parallax), #s3d-bar (progress glow line, made by the JS).
    JS sets --s3d-p (0..1 entering) / --s3d-o (0..1 leaving) per element; where CSS scroll-driven animations exist the browser scrubs them itself.
-   Owner palette: black, violet #9d59ee, gold #f1c14b, mint #77db89. Off: html[data-oly-fx-ui=off], localStorage oly.fx=off, reduced motion -> all still. */
-html { --s3d-violet: #9d59ee; --s3d-gold: #f1c14b; }
+   Owner palette: black, violet #7a7d80, gold #f1c14b, mint #77db89. Off: html[data-oly-fx-ui=off], localStorage oly.fx=off, reduced motion -> all still. */
+html { --s3d-violet: #7a7d80; --s3d-gold: #f1c14b; }
 .s3d-on [data-s3d], .s3d-on [data-s3d-zoom], .s3d-on [data-s3d-hero], .s3d-on [data-s3d-depth] { will-change: transform, opacity; backface-visibility: hidden; }
 .s3d-on [data-s3d-stage] { perspective: 900px; perspective-origin: 50% 40%; }
 /* fly in: from deep (translateZ back, tipped over, blurred, dim) to flat and sharp */
@@ -32,8 +32,8 @@ html { --s3d-violet: #9d59ee; --s3d-gold: #f1c14b; }
 
 /* progress glow line */
 #s3d-bar { position: fixed; left: 0; top: 0; right: 0; height: 3px; z-index: 9000; pointer-events: none; transform-origin: 0 50%;
-  transform: scaleX(var(--s3d-prog, 0)); background: linear-gradient(90deg, #9d59ee, #f1c14b 70%, #77db89);
-  box-shadow: 0 0 10px 1px rgba(157, 89, 238, .9), 0 0 22px 3px rgba(241, 193, 75, .45); border-radius: 0 2px 2px 0; }
+  transform: scaleX(var(--s3d-prog, 0)); background: linear-gradient(90deg, #7a7d80, #f1c14b 70%, #77db89);
+  box-shadow: 0 0 10px 1px rgba(122, 125, 128, .9), 0 0 22px 3px rgba(241, 193, 75, .45); border-radius: 0 2px 2px 0; }
 #s3d-bar::after { content: ''; position: absolute; right: -4px; top: -4px; width: 12px; height: 11px; border-radius: 50%;
   background: radial-gradient(closest-side, #fff, rgba(241, 193, 75, .9) 45%, transparent); }
 @supports (animation-timeline: scroll()) { .s3d-css #s3d-bar { animation: s3d-grow linear both; animation-timeline: scroll(root); } }

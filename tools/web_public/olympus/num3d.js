@@ -131,7 +131,7 @@
     if (el && el.classList) { el.classList.remove('n3-ring'); void el.offsetWidth; el.classList.add('n3-ring'); }
     if (off()) return;
     var cx = r.left + r.width / 2, cy = r.top + r.height / 2, N = Math.min(110, o.count || 90), P = [], i;
-    var cols = ['#9d59ee', '#f1c14b', '#77db89', '#ffffff', '#c79bff'];
+    var cols = ['#7a7d80', '#f1c14b', '#77db89', '#ffffff', '#acafb2'];
     for (i = 0; i < N; i++) {
       var a = -Math.PI / 2 + (Math.random() - .5) * 2.6, sp = 5 + Math.random() * 9, coin = i % 4 === 0;
       P.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2, w: coin ? 9 : 6 + Math.random() * 6, h: coin ? 9 : 10 + Math.random() * 8, ph: Math.random() * 6.28, sp: .15 + Math.random() * .25, rot: Math.random() * 6.28, vr: (Math.random() - .5) * .35, c: coin ? '#f1c14b' : cols[i % cols.length], coin: coin });

@@ -31,7 +31,7 @@ function paintDial(g, W) {
   for (let h = 0; h < 24; h++) {
     const a = (h / 24) * Math.PI * 2, p = at(a, 1.86), big = h % 6 === 0;
     g.save(); g.translate(p[0], p[1]); g.rotate(a); g.fillStyle = big ? '#7a5418' : 'rgba(110,76,28,0.9)';
-    g.font = '700 ' + Math.round((big ? 0.3 : 0.2) * k) + 'px Georgia, "Times New Roman", serif'; g.fillText(String(h).padStart(2, '0'), 0, 0); g.restore();
+    g.font = '700 ' + Math.round((big ? 0.3 : 0.2) * k) + 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText(String(h).padStart(2, '0'), 0, 0); g.restore();
   }
   // the key rim near the edge
   g.strokeStyle = 'rgba(122,58,34,0.75)'; g.lineWidth = 0.035 * k; const r0 = 3.05, r1 = 3.3, n = 72;

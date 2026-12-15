@@ -20,7 +20,7 @@ const THEMES = {
   dark: {
     bg0: '#0b1430', bg1: '#02040c', glow: 'rgba(56,189,248,0.10)', floor: 'rgba(56,189,248,0.17)', grid: 'rgba(148,163,184,0.09)',
     axis: '#8ea0bf', ink: '#e2e8f0', up: '#22e58a', upSide: '#0d7a48', upTop: '#9dffd2', dn: '#ff3d6e', dnSide: '#8a1634', dnTop: '#ffb1c4',
-    off: 'rgba(2,6,23,0.35)', lit: '#4f9bff', litSoft: 'rgba(79,155,255,0.45)', atlas: '#ff9a3d', atlas2: '#ff6a1a', scalp: '#b388ff',
+    off: 'rgba(2,6,23,0.35)', lit: '#4f9bff', litSoft: 'rgba(79,155,255,0.45)', atlas: '#ff9a3d', atlas2: '#ff6a1a', scalp: '#9b9ea1',
     risk: [255, 61, 110], reward: [34, 229, 138], good: '#22e58a', bad: '#ff3d6e', now: 'rgba(148,163,184,0.35)',
     label: 'rgba(5,10,28,0.78)', frame: 'rgba(148,163,184,0.18)', last: '#f8fafc', lastInk: '#020617', cross: 'rgba(186,230,253,0.55)', glowOn: true,
     setupFill: '#0b1430', muted: '#64748b',
@@ -29,11 +29,11 @@ const THEMES = {
   light: {
     bg0: '#ffffff', bg1: '#f6f8fc', glow: 'rgba(37,99,235,0.05)', floor: 'rgba(37,99,235,0.07)', grid: '#eef1f5',
     axis: '#64748b', ink: '#0f172a', up: '#16a34a', upSide: '#0e6b31', upTop: '#86efac', dn: '#dc2626', dnSide: '#8f1717', dnTop: '#fca5a5',
-    off: 'rgba(100,116,139,0.06)', lit: '#2563eb', litSoft: 'rgba(37,99,235,0.45)', atlas: '#ea580c', atlas2: '#9a3412', scalp: '#7c3aed',
+    off: 'rgba(100,116,139,0.06)', lit: '#2563eb', litSoft: 'rgba(37,99,235,0.45)', atlas: '#ea580c', atlas2: '#9a3412', scalp: '#64676a',
     risk: [220, 38, 38], reward: [22, 163, 74], good: '#16a34a', bad: '#dc2626', now: '#cbd5e1',
     label: 'rgba(255,255,255,0.85)', frame: '#e2e8f0', last: '#0f172a', lastInk: '#ffffff', cross: '#94a3b8', glowOn: false,
     setupFill: '#ffffff', muted: '#94a3b8',
-    st: 'rgba(30,41,59,0.85)', stSoft: 'rgba(30,41,59,0.45)', bsl: '#0891b2', ssl: '#c026d3', prem: [220, 38, 38], disc: [22, 163, 74],
+    st: 'rgba(30,41,59,0.85)', stSoft: 'rgba(30,41,59,0.45)', bsl: '#0891b2', ssl: '#707376', prem: [220, 38, 38], disc: [22, 163, 74],
   },
 };
 const AX = 82, PADL = 6, TOP = 30, BOT = 22, FUT = 0.17;
@@ -373,7 +373,7 @@ export function drawChart(cv, d, o) {
 
   // ================================================================ BLITZ (strategy 3, PAPER): band corridor, signals, PAPER position
   if (o.on.scalp && !sc.placeholder) {
-    const P = C.scalp, pr = C.glowOn ? [179, 136, 255] : [124, 58, 237];
+    const P = C.scalp, pr = C.glowOn ? [179, 136, 255] : [100, 103, 106];
     const t0v = bars[i0][0], t1v = bars[i1][0] + secs;
     const band = (sc.band || []).filter((r) => r[1] != null && r[2] != null);
     if (band.length) {                                       // each check's band holds from the previous check to it

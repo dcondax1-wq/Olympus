@@ -177,7 +177,7 @@ function scuffs() {
 export function polishedFloor(o = {}) {
   const size = o.size || 220;
   const m = new THREE.MeshPhysicalMaterial({
-    color: o.color || '#0d0a14', metalness: o.metalness == null ? 0.55 : o.metalness, roughness: o.roughness == null ? 0.16 : o.roughness, roughnessMap: scuffs(),
+    color: o.color || '#090c0f', metalness: o.metalness == null ? 0.55 : o.metalness, roughness: o.roughness == null ? 0.16 : o.roughness, roughnessMap: scuffs(),
     clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: o.env == null ? 1.15 : o.env,
   });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size), m);

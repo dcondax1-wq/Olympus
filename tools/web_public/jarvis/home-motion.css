@@ -11,7 +11,7 @@
 #home[data-hm="on"] .hm-tile.hm-in:not(.hm-lean) { animation: hmFloat 6s ease-in-out infinite; animation-delay: calc(var(--hm-i, 0) * -2s); }
 @keyframes hmFloat { 0%, 100% { translate: 0 0; rotate: x 0deg; } 50% { translate: 0 -3px; rotate: x 3deg; } }
 .hm-ring { position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 1; opacity: .9;
-  background: conic-gradient(from var(--hm-a), transparent 0 62%, var(--hm-c, #9d59ee) 80%, transparent 96%);
+  background: conic-gradient(from var(--hm-a), transparent 0 62%, var(--hm-c, #7a7d80) 80%, transparent 96%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: hmSpin 5.5s linear infinite; }
 [data-hm-tone="ok"] > .hm-ring { --hm-c: #77db89; }
 [data-hm-tone="warn"] > .hm-ring { --hm-c: #f1c14b; animation-duration: 3.6s; }

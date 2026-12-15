@@ -52,7 +52,7 @@
   var sm = function (x) { x = cl(x); return x * x * (3 - 2 * x); };
   var seed = 7;
   var rnd = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-  var VIOLET = [157, 89, 238], GOLD = [241, 193, 75], MINT = [119, 219, 137], WHITE = [255, 255, 255], LILAC = [201, 167, 255];
+  var VIOLET = [122, 125, 128], GOLD = [241, 193, 75], MINT = [119, 219, 137], WHITE = [255, 255, 255], LILAC = [201, 167, 255];
   var rgba = function (c, a) { return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + (a < 0 ? 0 : a > 1 ? 1 : a).toFixed(3) + ')'; };
   var MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace', DISPLAY = '-apple-system, "SF Pro Display", system-ui, "Segoe UI", sans-serif';
   var BASE = W.GATE_BASE || '';
@@ -208,8 +208,8 @@
       if (!p1 || !p2 || !p3 || !p4) continue;
       if (Math.max(p1[0], p2[0]) < -40 || Math.min(p1[0], p2[0]) > VW + 40) continue;
       c.beginPath(); c.moveTo(p1[0], p1[1]); c.lineTo(p2[0], p2[1]); c.lineTo(p3[0], p3[1]); c.lineTo(p4[0], p4[1]); c.closePath();
-      c.fillStyle = tower ? 'rgba(10,7,18,' + (0.92 * A).toFixed(3) + ')' : 'rgba(22,19,30,' + (0.96 * A).toFixed(3) + ')'; c.fill();
-      c.strokeStyle = rgba(tower ? [62, 37, 94] : [77, 46, 118], (0.35 + 0.65 * wk) * A); c.lineWidth = tower ? 0.8 : 1; c.stroke();
+      c.fillStyle = tower ? 'rgba(6,9,12,' + (0.92 * A).toFixed(3) + ')' : 'rgba(18,21,24,' + (0.96 * A).toFixed(3) + ')'; c.fill();
+      c.strokeStyle = rgba(tower ? [47, 50, 53] : [59, 62, 65], (0.35 + 0.65 * wk) * A); c.lineWidth = tower ? 0.8 : 1; c.stroke();
       if (wk > 0 && !tower) {   // the top edge glows as it wakes
         c.strokeStyle = rgba(VIOLET, 0.9 * wk * A); c.lineWidth = Math.max(1, Math.min(2.5, p3[2] * 0.012)); c.beginPath(); c.moveTo(p3[0], p3[1]); c.lineTo(p4[0], p4[1]); c.stroke();
       }

@@ -90,7 +90,7 @@ function emblemTex(key, color) {
 function labelTex(name, value, color) {
   return canvasTex(256, 96, (x, w) => {
     x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.font = '600 28px "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif'; x.shadowColor = 'rgba(20,14,8,.85)'; x.shadowBlur = 5; x.fillStyle = color; x.fillText(name.charAt(0) + name.slice(1).toLowerCase(), w / 2, 30);
+    x.font = '600 28px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; x.shadowColor = 'rgba(20,14,8,.85)'; x.shadowBlur = 5; x.fillStyle = color; x.fillText(name.charAt(0) + name.slice(1).toLowerCase(), w / 2, 30);
     x.font = '700 30px "SF Pro Rounded",-apple-system,system-ui,sans-serif'; x.fillStyle = '#f3ece0'; x.fillText(value, w / 2, 70);
   });
 }

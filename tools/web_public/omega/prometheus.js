@@ -35,7 +35,7 @@ function layout() {
   stage.style.setProperty('--pm-h', h + 'px');
   if (veil) {
     const rx = p.w * 0.62, ry = p.w * 0.44;
-    veil.style.background = `radial-gradient(${rx.toFixed(0)}px ${ry.toFixed(0)}px at ${p.raw.x.toFixed(0)}px ${p.raw.y.toFixed(0)}px, rgba(7,6,11,.80) 0%, rgba(7,6,11,.62) 48%, rgba(7,6,11,0) 100%)`;
+    veil.style.background = `radial-gradient(${rx.toFixed(0)}px ${ry.toFixed(0)}px at ${p.raw.x.toFixed(0)}px ${p.raw.y.toFixed(0)}px, rgba(4,7,10,.80) 0%, rgba(4,7,10,.62) 48%, rgba(4,7,10,0) 100%)`;
   }
   if (gl) gl.align(p.cx - left, p.cy - top, p.w * 0.98);
   if (fallbackOn) placeHot(p, top, left);

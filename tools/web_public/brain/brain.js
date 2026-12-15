@@ -184,7 +184,7 @@ function chartCard(r) {
   const wrap = el('div', { class: 'chart', id: 'rChartBox' }, el('div', { class: 'lbls' })); box.append(wrap);
   const kinds = [...new Set(r.chart.levels.map((l) => l.kind))].filter((k) => k !== 'leg');
   const NAMES = { sweep: 'swept level', entry: 'limit / entry', stop: 'stop', target: 'target', fvg: 'FVG', fib: 'fib (OTE)', level: 'liquidity', cisd: 'CISD line' };
-  const lg = el('div', { class: 'legend' }); for (const k of kinds) lg.append(el('span', { style: `--k:${(window.__KC || {})[k] || '#7a4bc0'}`, 'data-k': k, text: NAMES[k] || k }));
+  const lg = el('div', { class: 'legend' }); for (const k of kinds) lg.append(el('span', { style: `--k:${(window.__KC || {})[k] || '#626568'}`, 'data-k': k, text: NAMES[k] || k }));
   box.append(lg, el('p', { class: 'src', text: r.chart.text + (r.chart.off ? ` ${r.chart.off} more level${r.chart.off === 1 ? '' : 's'} off the chart.` : '') }));
   return box;
 }
@@ -192,7 +192,7 @@ async function mountChart(r) {
   const wrap = $('rChartBox'); if (!wrap) { if (S.chart) { S.chart.dispose(); S.chart = null; } return; }
   const mod = await import('./chart3d.js?v=b1');
   window.__KC = mod.KIND_COLOR;
-  for (const s of document.querySelectorAll('.legend span')) s.style.setProperty('--k', mod.KIND_COLOR[s.dataset.k] || '#7a4bc0');
+  for (const s of document.querySelectorAll('.legend span')) s.style.setProperty('--k', mod.KIND_COLOR[s.dataset.k] || '#626568');
   if (S.chart) S.chart.dispose();
   S.chart = mod.mount(wrap, S.scene ? S.scene.THREE : null, r.chart); S.chartFor = r.id;
   wrap.dataset.mode = S.chart.mode;
@@ -261,7 +261,7 @@ function overview(M) {
     li.addEventListener('click', () => go(r.id)); li.style.cursor = 'pointer'; ul.append(li);
   }
   box.append(ul, el('p', { class: 'src', text: M.next ? `Next window: ${M.next.who} at ${M.next.at} ET${M.next.day !== 'today' ? ` (${M.next.day})` : ''}.` : '' }));
-  const all = el('section', { class: 'card', id: 'rAll', style: '--c:#9d59ee' }, el('h3', { text: 'Every region' }));
+  const all = el('section', { class: 'card', id: 'rAll', style: '--c:#7a7d80' }, el('h3', { text: 'Every region' }));
   for (const r of M.regions) all.append(el('button', { type: 'button', class: 'go', style: `--c:${r.color};border-color:${r.color}55;margin-right:6px`, onclick: () => go(r.id), text: `${r.name} ›` }));
   return [box, all];
 }
@@ -269,7 +269,7 @@ function drawRoom(M, keepChart) {
   const box = $('room'), r = B.region(M, S.sel);
   if (!keepChart || !r) { box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); }
   box.replaceChildren(); box.dataset.r = r ? r.id : '';
-  if (!r) { box.style.setProperty('--c', '#9d59ee'); box.append(...overview(M)); if (S.chart) { S.chart.dispose(); S.chart = null; } return; }
+  if (!r) { box.style.setProperty('--c', '#7a7d80'); box.append(...overview(M)); if (S.chart) { S.chart.dispose(); S.chart = null; } return; }
   box.style.setProperty('--c', r.color);
   box.append(el('div', { class: 'rhead' }, el('div', {}, el('h2', { text: r.name }), el('div', { class: 'al', text: `${r.alias} · ${r.blurb}` })),
     el('button', { type: 'button', class: 'x', onclick: () => go(null), text: 'Whole brain' })));

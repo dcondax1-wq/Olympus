@@ -144,7 +144,7 @@ window.addEventListener('error', function (e) {
 [hidden]{display:none!important}
 /* the business chips (day-jarvis 2026-11-20): one scrolling row of the owner's daily questions, in the HTML so they are there at first paint */
 .bizchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
-.bchip{min-width:0;min-height:44px;padding:6px 8px;border-radius:12px;border:1px solid var(--oly-th-gold,rgba(200,162,74,.55));background:rgba(20,16,10,.55);color:var(--oly-th-n37,#f3ece0);font:600 15px/1.1 var(--fb,system-ui,sans-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;touch-action:manipulation}
+.bchip{min-width:0;min-height:44px;padding:6px 8px;border-radius:12px;border:1px solid var(--oly-th-gold,rgba(200,162,74,.55));background:rgba(20,16,10,.55);color:var(--oly-th-n37, #f3f3f5);font:600 15px/1.1 var(--fb,system-ui,sans-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;touch-action:manipulation}
 .stage-tap{position:absolute;inset:8%;z-index:0;border:0;border-radius:50%;background:transparent;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .stage-tap:focus-visible{outline:2px solid var(--oly-th-gold,#dcbd6e);outline-offset:4px}
 /* A11Y 2026-11-20 (FOR_jarvis.md): the hints and status lines the owner reads at 15 px, in rem so they grow with the iPhone text size */
@@ -172,7 +172,7 @@ html[data-intro] .oly{display:block;animation:olyGo .25s linear .7s forwards}
 .oly .oly-w{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden}
 .oly .oly-c{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding-bottom:6vh;background:radial-gradient(120% 80% at 50% 42%,#151b38 0%,#080b18 55%,#03040a 100%)}
 .oly .oly-c svg{width:min(42vw,176px);height:auto}
-.oly .oly-c b{font:500 30px/1 "Didot","Bodoni 72",ui-serif,Georgia,serif;letter-spacing:.3em;padding-left:.3em;color:#ecd49a}
+.oly .oly-c b{font:500 30px/1 Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif;letter-spacing:.3em;padding-left:.3em;color:#ecd49a}
 .oly .oly-skip{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom,0px));text-align:center;font:500 14px/1 -apple-system,system-ui,sans-serif;letter-spacing:.02em;color:rgba(243,236,224,.55);pointer-events:none}</style>
 </head>
 <body>
@@ -759,7 +759,7 @@ html[data-intro] .oly{display:block;animation:olyGo .25s linear .7s forwards}
   function textTex(fontOk) {
     var c = doc.createElement('canvas'); c.width = 1024; c.height = 320;
     var x = c.getContext('2d'); if (!x) throw new Error('no 2d');
-    var face = '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif';   // AGORA: a classical serif, no download
+    var face = 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif';   // Renaissance sans (owner 2026-12-15: no Greek serif), no download
     var draw = function (word, size, wgt, sp, cy, maxW, style, blur) {
       x.font = wgt + ' ' + size + 'px ' + face;
       var ws = 0, i; for (i = 0; i < word.length; i++) ws += x.measureText(word[i]).width + (i ? sp : 0);
@@ -854,7 +854,7 @@ html[data-intro] .oly{display:block;animation:olyGo .25s linear .7s forwards}
     // the heading font may still be loading: the word is needed at ~7 s, so wait for it up to 1.8 s while the film plays
     var fontT = setTimeout(function () { buildText(false); }, mode === 'short' ? 150 : 1800);
     try {
-      if (doc.fonts && doc.fonts.load) doc.fonts.load('700 100px Georgia').then(function (f) { clearTimeout(fontT); buildText(true); }, function () { /* the timer */ });
+      if (doc.fonts && doc.fonts.load) doc.fonts.load('700 100px Inter').then(function (f) { clearTimeout(fontT); buildText(true); }, function () { /* the timer */ });
     } catch (e) { /* the timer */ }
     var last = 0, firstAt = 0, stepped = 0, revealed = false, frameMs = [], cued = 0, hole = false, fc0 = 0;
     // the film's clock starts at its first drawn frame (after the shader compile, which a phone may take a while over), and the hard
@@ -1037,7 +1037,7 @@ html[data-intro] .oly{display:block;animation:olyGo .25s linear .7s forwards}
 <style>/* the sky's POSTER (DESIGN 2026-11-21, phone TBT 5.1 s): a 0.7 KB blurred still of the 3D sky, painted with the first frame by CSS alone;
    backdrop.js builds the 3D sky only once the page is loaded and idle, and fades it in over this. Effects Off / Low (LITE), reduced motion,
    Save-Data and a slow line keep the poster and never build the 3D. Low-detail on purpose: never the page's "main content" (LCP). */
-.bgfx > .jposter { position: absolute; inset: 0; background: #160d2a url(sky-poster.webp?v=2) center / cover no-repeat; transition: opacity .9s ease; }
+.bgfx > .jposter { position: absolute; inset: 0; background: #0f1215 url(sky-poster.webp?v=2) center / cover no-repeat; transition: opacity .9s ease; }
 html[data-oly-style] .bgfx > .jposter { opacity: .35; }
 html[data-bg3d="on"] .bgfx > .jposter { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .bgfx > .jposter { transition: none; } }</style>
@@ -3555,7 +3555,7 @@ function accentOf(a) {
   const own = hexRgb(a.accent);
   if (own) return own;
   const t = hexRgb((cardOf(a.id) || {}).theme);
-  if (!t) return [168, 85, 247];
+  if (!t) return [125, 128, 131];
   const [r, g, b] = t.map((x) => x / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
   const h = !d ? 275 : mx === r ? 60 * (((g - b) / d) % 6) : mx === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4);
   return hsl2rgb((h + 360) % 360, 85, 62);

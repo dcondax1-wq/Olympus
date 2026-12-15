@@ -87,7 +87,7 @@ export function shareCanvas(R, H, now) {
   const g = c.getContext('2d'), lv = R.verdict.level, col = COLOR[lv] || COLOR.idle;
   g.fillStyle = '#13100d'; g.fillRect(0, 0, 1080, 1080);
   const bg = g.createRadialGradient(540, 470, 40, 540, 470, 640); bg.addColorStop(0, col + '55'); bg.addColorStop(1, 'rgba(19, 16, 13,0)'); g.fillStyle = bg; g.fillRect(0, 0, 1080, 1080);
-  g.textAlign = 'center'; g.fillStyle = '#e0b060'; g.font = '700 46px "Iowan Old Style", Palatino, Georgia, serif'; g.fillText('ARGUS', 540, 92);
+  g.textAlign = 'center'; g.fillStyle = '#e0b060'; g.font = '700 46px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText('ARGUS', 540, 92);
   // the eyes: a Fibonacci disc of 100 dots, each coloured by its light
   const N = 100, owner = (i) => Math.min(R.eyes.length - 1, Math.floor((i * R.eyes.length) / N)), ga = Math.PI * (3 - Math.sqrt(5));
   for (let i = 0; i < N; i++) {
@@ -96,7 +96,7 @@ export function shareCanvas(R, H, now) {
     g.fillStyle = k; g.beginPath(); g.arc(x, y, 9, 0, 6.3); g.fill();
     g.fillStyle = '#13100d'; g.beginPath(); g.arc(x, y, 3.6, 0, 6.3); g.fill();
   }
-  g.fillStyle = col; g.font = '800 96px "Iowan Old Style", Palatino, Georgia, serif'; g.fillText(R.verdict.word.toUpperCase(), 540, 862);
+  g.fillStyle = col; g.font = '800 96px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText(R.verdict.word.toUpperCase(), 540, 862);
   g.fillStyle = '#e6dbca'; g.font = '600 40px system-ui, sans-serif'; g.fillText(`${R.counts.bad} red · ${R.counts.warn} amber · ${R.counts.ok} green`, 540, 920);
   const U = uptimeStats(H);
   g.fillStyle = '#4b7a99'; g.font = '500 34px system-ui, sans-serif'; g.fillText(`Uptime streak ${U.cur} day${U.cur === 1 ? '' : 's'}${U.pct != null ? ` · ${U.pct}% clear` : ''}`, 540, 975);

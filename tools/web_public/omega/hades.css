@@ -56,7 +56,7 @@
 .h-track i.band { background: rgba(var(--cy), .28); box-shadow: inset 0 0 0 1px rgba(var(--cy), .55); }
 .h-track i.dot { top: 0; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #E9FAFF; box-shadow: 0 0 8px rgba(var(--cy), .9); }
 .h-track i.live { top: -2px; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 1px; transform: rotate(45deg) translate(1px, 1px); background: var(--gold); box-shadow: 0 0 8px rgba(var(--amber), .8); }
-.h-bar.base .h-bl b { color: #E3D4FF; }
+.h-bar.base .h-bl b { color: #d8dbde; }
 .h-bar.base .h-track i.fill { background: linear-gradient(90deg, rgba(var(--vio), .5), rgba(var(--vio), .95)); box-shadow: 0 0 10px rgba(var(--vio), .4); }
 .h-bar.cut .h-bl b { color: var(--gold); }
 .h-bar.cut .h-track i.fill { background: linear-gradient(90deg, rgba(var(--amber), .5), rgba(var(--amber), .95)); box-shadow: 0 0 10px rgba(var(--amber), .35); }

@@ -127,7 +127,7 @@
   var COL = hex(O.color), WHITE = [255, 255, 255], GOLD = [255, 205, 100];
   // AGORA (2026-11-09): the app's colour leans toward gold, so no entrance is neon
   COL = [Math.round(COL[0] * 0.45 + 200 * 0.55), Math.round(COL[1] * 0.45 + 162 * 0.55), Math.round(COL[2] * 0.45 + 74 * 0.55)];
-  var DISPLAY = '"Iowan Old Style","Palatino Linotype",Palatino,Georgia, -apple-system, system-ui, sans-serif', UI = '-apple-system, system-ui, sans-serif';
+  var DISPLAY = 'Inter, -apple-system, system-ui, sans-serif', UI = '-apple-system, system-ui, sans-serif';
 
   // --- the overlay
   var el = null, cv = null, c = null, raf = 0, killT = 0, t0 = 0, done = false, skipping = false, holdUp = false;
@@ -568,7 +568,7 @@
     // and 45 px short); on <html> the film is always the full screen, over the banner too (QA 2026-11-21)
     root.appendChild(el);
     root.setAttribute('data-oly-intro', mode);
-    try { if (d.fonts && d.fonts.load) d.fonts.load('700 30px "Iowan Old Style","Palatino Linotype",Palatino,Georgia'); } catch (e) { /* the fallback font draws */ }
+    try { if (d.fonts && d.fonts.load) d.fonts.load('700 30px Inter'); } catch (e) { /* the fallback font draws */ }
     if (mode !== 'lite') { var S = SC[st.scene] || SC.stars; scene = Object.create(S); scene.init(); }
     if (mode !== 'lite') parts = makeParts();
     killT = setTimeout(function () { finish('deadline'); }, Math.round(LEN_S * 1000 + 900));

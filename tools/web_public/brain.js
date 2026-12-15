@@ -347,8 +347,8 @@
 .bz-tile.stale{border-color:var(--bad)}.bz-tage{font-size:13px;font-weight:650}
 .bzf{display:flex;flex-direction:column;gap:4px}.bzf.ok{border-color:color-mix(in srgb,var(--good) 45%,transparent)}
 .bzf.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--surface,#1d1914))}.bzf.bad .bz-eb,.bzf.bad .bzf-big{color:var(--bad)}
-.bzf-big{font:650 18px/1.35 var(--serif,Georgia,serif)}
-.bzb{display:flex;flex-direction:column;gap:6px}.bzb-h{display:flex;flex-direction:column;gap:2px}.bzb-n{margin:0;font:600 20px/1.25 var(--serif,Georgia,serif)}
+.bzf-big{font:650 18px/1.35 var(--serif,Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif)}
+.bzb{display:flex;flex-direction:column;gap:6px}.bzb-h{display:flex;flex-direction:column;gap:2px}.bzb-n{margin:0;font:600 20px/1.25 var(--serif,Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif)}
 .bz-lab{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:6px}
 .bzb-w{margin:0;font-size:15.5px;line-height:1.45;font-weight:600}.bzb .bz-meta{margin-bottom:2px}
 .bzb-t{border:1px solid var(--line);border-radius:12px;padding:8px 10px}

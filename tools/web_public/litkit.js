@@ -438,7 +438,7 @@ export function clockSVG(C) {
   css();
   const D = clockData(C), cx = 120, cy = 120, tau = Math.PI * 2, T = (m) => (((m - 1080) % 1440 + 1440) % 1440) / 1440, tt = (t) => (t - C.S) / 86400;
   const arc = (r, a0, a1) => { if (a1 <= a0) a1 += 1; const p = (a) => [cx + r * Math.sin(a * tau), cy - r * Math.cos(a * tau)], [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${a1 - a0 > 0.5 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
-  const KC = { asia: '#b49bff', london: '#67e8f9', pre: '#ffc777', ny: '#ffb27a', rth: 'var(--accent)' };
+  const KC = { asia: '#a7aaad', london: '#67e8f9', pre: '#ffc777', ny: '#ffb27a', rth: 'var(--accent)' };
   let s = `<circle cx="${cx}" cy="${cy}" r="98" stroke="var(--surface-3)" stroke-width="16" fill="none"/><circle cx="${cx}" cy="${cy}" r="78" stroke="var(--surface-3)" stroke-width="8" fill="none"/>`;
   s += `<path d="${arc(98, 23 / 24, 0.99999)}" stroke="var(--bad)" stroke-opacity=".25" stroke-width="16" fill="none"/>`;
   for (const b of D.boxes) s += `<path d="${arc(b.kind === 'rth' || b.kind === 'pre' ? 92 : 98, T(b.a), T(b.b === 1440 ? 1439.99 : b.b))}" stroke="${KC[b.kind] || 'var(--ink-2)'}" stroke-width="${b.kind === 'rth' || b.kind === 'pre' ? 4 : 14}" stroke-opacity="${b.hiTaken && b.loTaken ? 0.35 : 0.9}" fill="none"/>`;
@@ -507,7 +507,7 @@ export function weekHTML(C) {
 export function replay3d(t, { iSweep = -1, iEntry = 0, iExit = -1 } = {}) {
   const marks = [], zones = [], e = N(t.entry), st = N(t.stop), tg = N(t.target);
   if (iSweep >= 0 && ok(t.sweep_ext)) marks.push({ p: +t.sweep_ext, color: '#ff9b5c', label: `sweep ${px(t.sweep_ext)}${t.pools?.length ? ' · ' + t.pools.slice(0, 2).join(', ') : ''}`, i: Math.max(0, iSweep - 8), from: iSweep });
-  if (ok(t.cisd_level)) marks.push({ p: +t.cisd_level, color: '#c084fc', label: `CISD ${px(t.cisd_level)}`, i: Math.max(0, (iSweep >= 0 ? iSweep : iEntry) - 2), from: iSweep >= 0 ? iSweep : iEntry });
+  if (ok(t.cisd_level)) marks.push({ p: +t.cisd_level, color: '#9c9fa2', label: `CISD ${px(t.cisd_level)}`, i: Math.max(0, (iSweep >= 0 ? iSweep : iEntry) - 2), from: iSweep >= 0 ? iSweep : iEntry });
   if (ok(e)) {
     marks.push({ p: e, color: '#8fa0ff', label: `entry ${px(e)}${t.entry_kind ? ' · ' + t.entry_kind : ''}`, i: iEntry, from: iEntry });
     const to = iExit >= 0 ? iExit : undefined;
@@ -524,7 +524,7 @@ let _css = false;
 export function css() {
   if (_css || typeof document === 'undefined') return; _css = true;
   const s = document.createElement('style'); s.id = 'litkit-css';
-  s.textContent = `.lk{--lk-asia:#b49bff;--lk-lon:#67e8f9;--lk-pre:#ffc777;--lk-ny:#ffb27a;font-variant-numeric:tabular-nums;min-width:0}
+  s.textContent = `.lk{--lk-asia:#a7aaad;--lk-lon:#67e8f9;--lk-pre:#ffc777;--lk-ny:#ffb27a;font-variant-numeric:tabular-nums;min-width:0}
 .lk-up{color:var(--good-ink,var(--good))}.lk-dn{color:var(--bad)}.lk-wn{color:var(--warn)}
 .lk-k{display:block;font-size:10.5px;font-weight:650;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .lk-pill{display:inline-flex;align-items:center;gap:.3em;height:20px;padding:0 8px;border-radius:99px;font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.02em;color:var(--ink-2);border:1px solid var(--line);background:var(--surface-2);white-space:nowrap}
@@ -566,7 +566,7 @@ export function css() {
 .lk-st.open{color:var(--accent-2);border-color:color-mix(in srgb,var(--accent-2) 40%,transparent)}.lk-st.pass{color:var(--gold,#f2c35b);border-color:currentColor}
 .lk-st.fail{color:var(--bad);border-color:currentColor}.lk-st.halt{color:var(--warn);border-color:currentColor}
 .lk-g{margin:0 0 12px}.lk-gb{height:8px;border-radius:99px;background:var(--surface-3);overflow:hidden}.lk-gb i{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .8s cubic-bezier(.2,.8,.2,1)}
-.lk-g.good .lk-gb i{background:linear-gradient(90deg,color-mix(in srgb,var(--good) 55%,transparent),var(--good))}.lk-g.room .lk-gb i{background:linear-gradient(90deg,#8b5cf6,var(--accent-2))}
+.lk-g.good .lk-gb i{background:linear-gradient(90deg,color-mix(in srgb,var(--good) 55%,transparent),var(--good))}.lk-g.room .lk-gb i{background:linear-gradient(90deg,#787b7e,var(--accent-2))}
 .lk-g.day .lk-gb i{background:linear-gradient(90deg,var(--warn),color-mix(in srgb,var(--warn) 60%,var(--good)))}.lk-g.bad .lk-gb i{background:var(--bad)}
 .lk-gl{display:flex;justify-content:space-between;gap:10px;margin-top:5px;font-size:12px;color:var(--muted)}.lk-gl b{color:var(--ink);font-weight:700;white-space:nowrap}
 .lk-3{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:4px}.lk-4{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}

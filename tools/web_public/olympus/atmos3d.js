@@ -9,9 +9,9 @@
   function reduced() { try { return W.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
   function off() { return reduced() || ls('jfx') === 'off' || ls('oly.fx') === 'off'; }
   var cv, cx, w = 0, h = 0, dpr = 1, raf = 0, vis = true, run = false, cssOnly = false;
-  var N = 260, P = [], forced = null, mood = 'calm', tint = [157, 89, 238], tgt = [157, 89, 238], pulse = 0;
+  var N = 260, P = [], forced = null, mood = 'calm', tint = [122, 125, 128], tgt = [122, 125, 128], pulse = 0;
   var scrollY = 0, dolly = 0, t0 = 0, ptr = { x: 0.5, y: 0.3 }, par = { x: 0, y: 0 };
-  var MOODS = { calm: [157, 89, 238], win: [119, 219, 137], loss: [255, 82, 64] };
+  var MOODS = { calm: [122, 125, 128], win: [119, 219, 137], loss: [255, 82, 64] };
 
   function seed() {
     P = [];

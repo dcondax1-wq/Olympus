@@ -33,7 +33,7 @@ function drawPaths(canvas, a, b) {
   const P = [rPath(a), rPath(b)], mMax = Math.max(1, ...P.map((p) => p[p.length - 1].m));
   const all = P.flat().map((p) => p.r), rMax = Math.max(1.2, ...all), rMin = Math.min(-1.2, ...all);
   const x = (m) => 28 + (m / mMax) * (W - 40), y = (r) => 10 + ((rMax - r) / (rMax - rMin)) * (H - 28);
-  g.font = '600 11px Georgia, system-ui, sans-serif'; g.textAlign = 'right';
+  g.font = '600 11px Inter, system-ui, sans-serif'; g.textAlign = 'right';
   for (let r = Math.ceil(rMin); r <= Math.floor(rMax); r++) {
     g.strokeStyle = r === 0 ? 'rgba(255,255,255,.4)' : 'rgba(255,255,255,.1)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(28, y(r)); g.lineTo(W - 8, y(r)); g.stroke();

@@ -7,7 +7,7 @@
 @font-face{font-family:"Rajdhani";src:url("../jarvis/rajdhani-600.woff2") format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"Rajdhani";src:url("../jarvis/rajdhani-700.woff2") format("woff2");font-weight:700 900;font-display:swap}
 html[data-dc-look=neon]{--bg:#05060f;--panel:rgba(10,14,32,.88);--line:rgba(127,233,255,.16);--text:#f4f4f6;--sub:#b4bad0;--gold:#ffc94a;--green:#39e59a;
---amber:#ff9f43;--grey:#7c8299;--red:#ff6b7f;--cyan:#3fd8ff;--violet:#a68bff;--accent:#4f8cff;--oly-accent:#4f8cff;
+--amber:#ff9f43;--grey:#7c8299;--red:#ff6b7f;--cyan:#3fd8ff;--violet:#9a9da0;--accent:#4f8cff;--oly-accent:#4f8cff;
 --oly-display:"Orbitron","Rajdhani",-apple-system,system-ui,sans-serif;--oly-ui:"Rajdhani",-apple-system,"SF Pro Text",system-ui,sans-serif;
 --neon-glow:0 0 0 1px rgba(63,216,255,.10),0 8px 26px rgba(0,0,0,.55)}
 html[data-dc-look=neon],html[data-dc-look=neon] body{background:#05060f;font-family:var(--oly-ui)}
@@ -60,5 +60,5 @@ html[data-dc-look=neon] .mi[data-key=look] b{color:#ffc94a}
 html[data-dc-look=neon] .mi:active{border-color:#3fd8ff}
 html[data-dc-look=neon] .badge{border-radius:6px}
 html[data-dc-look=neon] .b-today{background:#3fd8ff;color:#06101c}
-html[data-dc-look=neon] .cmpname.a{border-color:rgba(63,216,255,.5)}html[data-dc-look=neon] .cmpname.b{border-color:rgba(166,139,255,.5)}
+html[data-dc-look=neon] .cmpname.a{border-color:rgba(63,216,255,.5)}html[data-dc-look=neon] .cmpname.b{border-color:rgba(154,157,160,.5)}
 html[data-dc-look=neon] :focus-visible{outline-color:#7fe9ff}

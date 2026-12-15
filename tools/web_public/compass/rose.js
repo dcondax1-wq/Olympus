@@ -42,8 +42,8 @@ function build(rc, scene, camera, canvas, o) {
     g.strokeStyle = 'rgba(90,60,25,0.65)'; for (let i = 0; i < 72; i++) { const a = (i / 72) * Math.PI * 2, r0 = (i % 9 === 0 ? 2.1 : 2.18) * k; g.lineWidth = i % 9 === 0 ? 4 : 2; g.beginPath(); g.moveTo(Math.sin(a) * r0, -Math.cos(a) * r0); g.lineTo(Math.sin(a) * 2.3 * k, -Math.cos(a) * 2.3 * k); g.stroke(); }
     g.lineWidth = 3; for (const r of [1.2, 2.32, 2.5]) { g.beginPath(); g.arc(0, 0, r * k, 0, Math.PI * 2); g.stroke(); }
     const words = [['N', 'RISK NOW'], ['E', 'TO GAIN'], ['S', 'HABITS'], ['W', 'FEEDS']];
-    words.forEach((wd, i) => { g.save(); g.rotate((i * Math.PI) / 2); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#5a3a18'; g.font = '700 ' + Math.round(0.26 * k) + 'px Georgia, serif'; g.fillText(wd[0], 0, -1.86 * k);
-      g.fillStyle = 'rgba(90,60,25,0.85)'; g.font = '600 ' + Math.round(0.13 * k) + 'px Georgia, serif'; g.fillText(wd[1], 0, -2.41 * k); g.restore(); });
+    words.forEach((wd, i) => { g.save(); g.rotate((i * Math.PI) / 2); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#5a3a18'; g.font = '700 ' + Math.round(0.26 * k) + 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText(wd[0], 0, -1.86 * k);
+      g.fillStyle = 'rgba(90,60,25,0.85)'; g.font = '600 ' + Math.round(0.13 * k) + 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText(wd[1], 0, -2.41 * k); g.restore(); });
     g.restore();
   }, { rough: 0.5 });
   dial.transparent = true; dial.depthWrite = false; dial.polygonOffset = true; dial.polygonOffsetFactor = -2;

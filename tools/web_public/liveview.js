@@ -34,8 +34,8 @@
     view: { n: null, end: 0 }, hover: null, seen: 0, geo: null, raf: 0, lastFx: 0, fast: false, root: null, home: null, chart: null,
   };
   const PAL = {
-    dark: { lit: '#4f9bff', atlas: '#ff9a3d', scalp: '#b388ff', sys: '#94a3b8', structure: '#e2e8f0' },
-    light: { lit: '#2563eb', atlas: '#ea580c', scalp: '#7c3aed', sys: '#475569', structure: '#334155' },
+    dark: { lit: '#4f9bff', atlas: '#ff9a3d', scalp: '#9b9ea1', sys: '#94a3b8', structure: '#e2e8f0' },
+    light: { lit: '#2563eb', atlas: '#ea580c', scalp: '#64676a', sys: '#475569', structure: '#334155' },
   };
   const NAMES = { lit: 'Zlarior', atlas: 'ATLAS', scalp: 'BLITZ', sys: 'Bot', structure: 'Structure' };
   // hidden bots (owner 2026-11-15, dashboard_view.json -> window.OLY_HIDDEN): a hidden BLITZ has no layer switch, legend, card or feed tab
@@ -552,13 +552,13 @@ html.lv-lock, html.lv-lock body { overflow: hidden; }`;
     VIEWS.today = w;
   }
   const hs = document.createElement('style');
-  hs.textContent = `.lv-home{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;margin:0 0 12px;border-radius:18px;cursor:pointer;color:var(--oly-th-n38, #e8eefc);
-    border:1px solid rgba(139,92,246,.45);background:radial-gradient(420px 160px at 0% 0%,rgba(56,189,248,.28),transparent 70%),radial-gradient(420px 160px at 100% 100%,rgba(139,92,246,.30),transparent 70%),linear-gradient(135deg,var(--oly-th-n5, #0b1430),var(--oly-th-n2, #050816));
-    box-shadow:0 14px 34px -14px rgba(139,92,246,.75),inset 0 1px 0 rgba(255,255,255,.08);font:inherit}
-  .lv-home-i{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#0ea5e9,#8b5cf6);box-shadow:0 0 18px -4px #8b5cf6;flex:none}
+  hs.textContent = `.lv-home{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;margin:0 0 12px;border-radius:18px;cursor:pointer;color:var(--oly-th-n38, #f7f7f8);
+    border:1px solid rgba(120,123,126,.45);background:radial-gradient(420px 160px at 0% 0%,rgba(56,189,248,.28),transparent 70%),radial-gradient(420px 160px at 100% 100%,rgba(120,123,126,.30),transparent 70%),linear-gradient(135deg,var(--oly-th-n5, #1f2124),var(--oly-th-n2, #0d0d0f));
+    box-shadow:0 14px 34px -14px rgba(120,123,126,.75),inset 0 1px 0 rgba(255,255,255,.08);font:inherit}
+  .lv-home-i{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#0ea5e9,#787b7e);box-shadow:0 0 18px -4px #787b7e;flex:none}
   .lv-home-i svg{width:24px;height:24px;stroke:#fff}
-  .lv-home-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.lv-home-t b{font-size:16px;background:linear-gradient(90deg,#7dd3fc,#a78bfa 60%,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .lv-home-t em{font-style:normal;font-size:12.5px;color:var(--oly-th-n32, #b8c4dc)}.lv-home-go{font-weight:700;font-size:13px;color:#7dd3fc;white-space:nowrap}`;
+  .lv-home-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.lv-home-t b{font-size:16px;background:linear-gradient(90deg,#7dd3fc,#9a9da0 60%,#c0c3c6);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lv-home-t em{font-style:normal;font-size:12.5px;color:var(--oly-th-n32, #d4d7dc)}.lv-home-go{font-weight:700;font-size:13px;color:#7dd3fc;white-space:nowrap}`;
   document.head.appendChild(hs);
 
   if (typeof nav === 'function') { nav(); if (typeof route === 'function' && /^#\/(liveview|live_view|lv|fullscreen|bigchart)\b/.test(location.hash)) route(); }

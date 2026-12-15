@@ -156,10 +156,10 @@ const coinTex = () => tex(128, 128, (x, w) => {
   x.fillStyle = '#c8a24a'; x.fillRect(0, 0, w, w);
   const g = x.createRadialGradient(64, 64, 6, 64, 64, 64); g.addColorStop(0, '#e0b060'); g.addColorStop(1, '#c8a24a'); x.fillStyle = g; x.beginPath(); x.arc(64, 64, 60, 0, 7); x.fill();
   x.strokeStyle = '#c8a24a'; x.lineWidth = 4; x.beginPath(); x.arc(64, 64, 52, 0, 7); x.stroke();
-  x.fillStyle = '#c8a24a'; x.font = '700 64px "Iowan Old Style", Palatino, Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Ρ', 64, 68);
+  x.fillStyle = '#c8a24a'; x.font = '700 64px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Ρ', 64, 68);
 });
 const stripeTex = () => { const t = tex(8, 64, (x, w, h) => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#c8a24a' : '#e0b060'; x.fillRect(0, i * 8, w, 8); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 1); return t; };
-const labelTex = (text, color) => tex(256, 64, (x) => { x.font = '700 30px "Iowan Old Style", Palatino, Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = color; x.fillText(text, 128, 34); });
+const labelTex = (text, color) => tex(256, 64, (x) => { x.font = '700 30px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = color; x.fillText(text, 128, 34); });
 const MAXC = 13, GAP = 0.62, HMAX = 3.4;
 
 class Vault {

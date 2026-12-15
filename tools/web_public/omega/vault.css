@@ -18,7 +18,7 @@ main[data-stale] .o-num, main[data-stale] .mv-big { filter: grayscale(1); opacit
 /* tiny evidence foot under any card */
 .v-src { display: block; margin-top: 6px; color: var(--text3); font-size: 11px; overflow-wrap: anywhere; }
 /* lite / off tiers: big blurs off (perf.js also strips backdrop-filter) */
-html.oly-lite .o-glass, html.oly-off .o-glass { background: rgba(16,12,23,.86); }
+html.oly-lite .o-glass, html.oly-off .o-glass { background: rgba(11,14,17,.86); }
 /* HUD layer glued to the painting (vlib.hud): under the page, taps pass through the page's empty band */
 .v-hud { position: fixed; left: 0; top: 0; width: 100%; height: 0; z-index: 1; will-change: transform; }
 .v-hudl { position: absolute; animation: vHud 1s var(--ease) both .4s; text-align: left; }
@@ -33,14 +33,14 @@ html.oly-off .v-hudl, html.oly-off .eq-dial { animation: none !important; }
 /* round 2 (AEGIS / AUTOPSY): filter chips and a segmented control, both 36-44 px tall for thumbs */
 .v-chiprow { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 2px 0; }
 .v-chiprow::-webkit-scrollbar { display: none; }
-.v-chip { flex: none; min-height: 36px; padding: 0 12px; border-radius: 18px; background: rgba(244,241,248,.05); color: var(--text2); font-size: 13px; white-space: nowrap; box-shadow: inset 0 0 0 1px var(--hair); }
+.v-chip { flex: none; min-height: 36px; padding: 0 12px; border-radius: 18px; background: rgba(239,242,245,.05); color: var(--text2); font-size: 13px; white-space: nowrap; box-shadow: inset 0 0 0 1px var(--hair); }
 .v-chip small { color: var(--text3); font-size: 11px; margin-left: 3px; }
 .v-chip[aria-pressed='true'] { background: linear-gradient(180deg, rgba(241,193,75,.22), rgba(241,193,75,.08)); color: var(--gold-hi); box-shadow: inset 0 0 0 1px var(--hair2); }
 .v-chip[aria-pressed='true'] small { color: var(--gold); }
-.v-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(244,241,248,.04); box-shadow: inset 0 0 0 1px var(--hair); }
+.v-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(239,242,245,.04); box-shadow: inset 0 0 0 1px var(--hair); }
 .v-seg button { min-height: 40px; border-radius: 10px; color: var(--text2); font: 600 14px/1 var(--f-ui); font-variant-numeric: tabular-nums; }
 .v-seg button[aria-pressed='true'] { background: linear-gradient(180deg, rgba(242,106,121,.24), rgba(242,106,121,.1)); color: #FFD3D9; box-shadow: inset 0 0 0 1px rgba(242,106,121,.4); }
-.v-meter { position: relative; height: 8px; border-radius: 4px; background: rgba(244,241,248,.07); overflow: hidden; }
+.v-meter { position: relative; height: 8px; border-radius: 4px; background: rgba(239,242,245,.07); overflow: hidden; }
 .v-meter i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: linear-gradient(90deg, rgba(119,219,137,.55), var(--mint)); }
 .v-meter.warn i { background: linear-gradient(90deg, rgba(241,193,75,.5), var(--gold)); }
 .v-meter.bad i { background: linear-gradient(90deg, rgba(242,106,121,.5), var(--red)); }
@@ -48,5 +48,5 @@ html.oly-off .v-hudl, html.oly-off .eq-dial { animation: none !important; }
 /* a soft dark pool behind a hero's words over bright art (Immersive only; the round-1 pages carry the same rule in their own css) */
 .o-hero.v-scrim { position: relative; }
 html:not([data-mode='terminal']) .o-hero.v-scrim::before { content: ''; position: absolute; inset: -10px -14px -48px; z-index: -1; pointer-events: none;
-  background: radial-gradient(ellipse 70% 62% at 36% 44%, rgba(7,6,11,.84), rgba(7,6,11,.46) 58%, rgba(7,6,11,0) 100%); }
+  background: radial-gradient(ellipse 70% 62% at 36% 44%, rgba(4,7,10,.84), rgba(4,7,10,.46) 58%, rgba(4,7,10,0) 100%); }
 html[data-mode='terminal'] .o-hero.v-scrim { padding: 8px 2px 6px; }

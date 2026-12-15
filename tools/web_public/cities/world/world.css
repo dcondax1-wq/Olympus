@@ -1,7 +1,7 @@
 /* Olympus World (cities/world/, night-worlds 2026-11-19): the UI over the one giant city. Dark glass, crisp system type, the four
    district colours. Jarvis's orb corner (bottom-right 104 x 160 px) is never covered; every tap target is at least 44 px. */
 :root{--bg:#04060d;--glass:rgba(10,13,26,.66);--glass2:rgba(14,18,36,.84);--line:rgba(200,215,255,.13);--text:#f2f4fb;--sub:#a9b1c9;--dim:#7d86a3;
---gold:#ffc65a;--nq:#ffc65a;--kalshi:#6fa8ff;--money:#5fe3a1;--more:#c58cff;--red:#ff6b5e;--green:#7ee08a;
+--gold:#ffc65a;--nq:#ffc65a;--kalshi:#6fa8ff;--money:#5fe3a1;--more:#a2a5a8;--red:#ff6b5e;--green:#7ee08a;
 --st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);
 --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 --disp:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
@@ -105,8 +105,8 @@ padding:0 12px;border-radius:14px;cursor:pointer;overflow:hidden;touch-action:ma
 /* --- the poster: something beautiful before the 3D (pure CSS + one small SVG) */
 #poster{position:fixed;inset:0;z-index:0;overflow:hidden;transition:opacity 1s ease;background:
 radial-gradient(120% 60% at 50% 108%,rgba(255,150,70,.30),rgba(255,120,60,0) 60%),
-radial-gradient(90% 50% at 70% 100%,rgba(120,90,255,.22),transparent 70%),
-linear-gradient(180deg,#02030a 0%,#060a1e 42%,#141030 66%,#2a1630 82%,#0b0a14 100%)}
+radial-gradient(90% 50% at 70% 100%,rgba(116,119,122,.22),transparent 70%),
+linear-gradient(180deg,#02030a 0%,#060a1e 42%,#141030 66%,#1b1e21 82%,#0b0a14 100%)}
 #poster::before{content:"";position:absolute;inset:0 0 40% 0;background-image:radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 12%,#dfe8ff,transparent),
 radial-gradient(1.5px 1.5px at 45% 22%,#fff,transparent),radial-gradient(1px 1px at 85% 40%,#fff,transparent),radial-gradient(1px 1px at 10% 8%,#cfe0ff,transparent),
 radial-gradient(1px 1px at 58% 36%,#fff,transparent),radial-gradient(1.2px 1.2px at 32% 6%,#fff,transparent),radial-gradient(1px 1px at 92% 18%,#fff,transparent);opacity:.75}
@@ -154,7 +154,7 @@ background:rgba(255,198,90,.1);color:#ffe2a6;font-weight:700;text-decoration:non
 /* the Research Hub in the light list (Low / Save-Data / no WebGL) */
 .flat h3{margin:14px 0 6px;font:700 13px/1.2 var(--ui);letter-spacing:.08em;text-transform:uppercase;color:#f1c14b}
 .flat .hublist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.flat .hublist li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px 12px;border-radius:12px;background:#16131e;border:1px solid #3e255e;border-left:3px solid var(--c)}
+.flat .hublist li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px 12px;border-radius:12px;background:#121518;border:1px solid #2f3235;border-left:3px solid var(--c)}
 .flat .hublist b{font-size:14px;color:#fff}
 .flat .hublist small{grid-column:1;color:var(--sub);font-size:12px;line-height:1.35}
-.flat .hublist a{grid-column:2;grid-row:1 / span 2;display:grid;place-items:center;min-width:56px;min-height:44px;border-radius:10px;border:1px solid #4d2e76;color:#f1c14b;font-weight:700;text-decoration:none}
+.flat .hublist a{grid-column:2;grid-row:1 / span 2;display:grid;place-items:center;min-width:56px;min-height:44px;border-radius:10px;border:1px solid #3b3e41;color:#f1c14b;font-weight:700;text-decoration:none}

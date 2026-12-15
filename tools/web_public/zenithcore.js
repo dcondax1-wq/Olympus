@@ -77,7 +77,7 @@
     gold: { accent: '#e9b44c', accent2: '#ff8f5a', edge: 'rgba(255,214,140,.55)' },
     marble: { accent: '#d8c7a0', accent2: '#8fb7ff', edge: 'rgba(255,244,220,.6)' },
     aurora: { accent: '#2fd3c0', accent2: '#6d7cff', edge: 'rgba(150,255,230,.55)' },
-    nebula: { accent: '#b388ff', accent2: '#ff6b9a', edge: 'rgba(210,180,255,.55)' },
+    nebula: { accent: '#9b9ea1', accent2: '#ff6b9a', edge: 'rgba(190,193,196,.55)' },
     ember: { accent: '#ff7a1a', accent2: '#f7c948', edge: 'rgba(255,190,120,.55)' },
     ocean: { accent: '#00d1ff', accent2: '#00e6b0', edge: 'rgba(140,235,255,.55)' },
     crimson: { accent: '#ff2e4d', accent2: '#ffb000', edge: 'rgba(255,150,160,.55)' },
@@ -319,7 +319,7 @@
 .zn-lit{transition:transform .18s var(--zn-out);will-change:transform}
 .zn-ticking{font-variant-numeric:tabular-nums}
 .zn-rib{position:relative;height:96px;border-radius:var(--zn-r);overflow:hidden;isolation:isolate;
-  background:linear-gradient(180deg,rgba(var(--zn-accent-rgb),.10),rgba(var(--oly-th-n2-rgb, 8,10,20),.0) 70%),radial-gradient(120% 90% at 85% 0%,rgba(var(--oly-th-g8-rgb, 46,229,157),.10),transparent 60%)}
+  background:linear-gradient(180deg,rgba(var(--zn-accent-rgb),.10),rgba(var(--oly-th-n2-rgb, 13, 13, 15),.0) 70%),radial-gradient(120% 90% at 85% 0%,rgba(var(--oly-th-g8-rgb, 119, 219, 137),.10),transparent 60%)}
 .zn-rib-cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
 :root.zn-still .zn-lit{transition:none}
 @media (prefers-reduced-motion: reduce){.zn-glint{transition:none}.zn-lit{transition:none}}

@@ -20,7 +20,7 @@ main { box-sizing: border-box; max-width: 720px; margin: 0 auto; padding: max(12
 .jump a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--ag-line-gold, rgba(200, 162, 74, .32));
   color: var(--ag-gold-hi, #dcbd6e); text-decoration: none; font-weight: 600; }
 .bot { scroll-margin-top: 12px; }
-.bot > h2.sect { font-family: var(--ag-serif, Georgia, serif); font-size: 1.45rem; margin: 18px 0 2px; color: var(--ag-text, #f3ece0); }
+.bot > h2.sect { font-family: var(--ag-serif, Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif); font-size: 1.45rem; margin: 18px 0 2px; color: var(--ag-text, #f3ece0); }
 .bot > .size { margin: 0 0 10px; color: var(--ag-muted, #a89c88); font-size: .82rem; }
 /* ranked bars: one hue, thin, rounded ends, the figures as text beside them (no legend: one series) */
 .bars { list-style: none; margin: 4px 0 0; padding: 0; }

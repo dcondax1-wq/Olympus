@@ -7,7 +7,7 @@
   --sb: var(--oly-sb, env(safe-area-inset-bottom, 0px)); --sl: var(--oly-sl, env(safe-area-inset-left, 0px));
   --vh: var(--oly-vh, 100vh);
   --good: #7f8a52; --bad: #c96a4a;
-  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --serif: Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif;
   --num: 'SF Pro Rounded', -apple-system, system-ui, sans-serif;
 }
 * { box-sizing: border-box; }

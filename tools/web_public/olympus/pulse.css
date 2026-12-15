@@ -23,7 +23,7 @@
 /* card head */
 .pu-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 30px; padding: 0 14px; margin-bottom: 2px; }
 .pu-stats .pu-head, .pu-money .pu-head { padding: 0; }
-.pu-title { margin: 0; font: 600 var(--ag-fs-h3, 1.125rem)/1.2 var(--ag-serif, Georgia, serif); color: var(--ag-text, #f3ece0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pu-title { margin: 0; font: 600 var(--ag-fs-h3, 1.125rem)/1.2 var(--ag-serif, Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif); color: var(--ag-text, #f3ece0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pu-more { flex: none; display: inline-flex; align-items: center; min-height: 44px; margin: -7px -4px; padding: 0 8px; color: var(--ag-gold, #c8a24a); font: 600 var(--ag-fs-foot, .8125rem)/1 var(--ag-sans, system-ui); text-decoration: none; }
 /* rows */
 .pu-list { list-style: none; margin: 0; padding: 0; }

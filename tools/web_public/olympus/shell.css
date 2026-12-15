@@ -12,24 +12,24 @@
 /* ---------------------------------------------------------------- 1. tokens */
 :root {
   /* colour: the look's slots first, the AGORA defaults as the fallback */
-  --o-bg: var(--oly-th-n3, #14110e);
-  --o-surface: var(--oly-th-n4, #1d1914);
-  --o-surface-2: var(--oly-th-n5, #26211b);
-  --o-surface-3: var(--oly-th-n6, #302a22);
-  --o-bar: rgba(var(--oly-th-n3-rgb, 20,17,14), .96);
-  --o-ink: var(--oly-th-n37, #f3ece0);
-  --o-ink-2: var(--oly-th-n30, #cfc4b2);
-  --o-muted: var(--oly-th-n22, #9a8f7d);
-  --o-line: rgba(var(--oly-th-n37-rgb, 243,236,224), .09);
-  --o-line-2: rgba(var(--oly-th-n37-rgb, 243,236,224), .16);
-  --o-accent: var(--oly-th-a8, #c8a24a);
-  --o-accent-ink: var(--oly-th-a11, #dac08b);
-  --o-good: var(--oly-th-g9, #b6c17d);
-  --o-bad: var(--oly-th-r9, #e0795a);
-  --o-warn: var(--oly-th-warn, #e0b060);
+  --o-bg: var(--oly-th-n3, #101214);
+  --o-surface: var(--oly-th-n4, #17191c);
+  --o-surface-2: var(--oly-th-n5, #1f2124);
+  --o-surface-3: var(--oly-th-n6, #232629);
+  --o-bar: rgba(var(--oly-th-n3-rgb, 16, 18, 20), .96);
+  --o-ink: var(--oly-th-n37, #f3f3f5);
+  --o-ink-2: var(--oly-th-n30, #c8ccd2);
+  --o-muted: var(--oly-th-n22, #9398a0);
+  --o-line: rgba(var(--oly-th-n37-rgb, 243, 243, 245), .09);
+  --o-line-2: rgba(var(--oly-th-n37-rgb, 243, 243, 245), .16);
+  --o-accent: var(--oly-th-a8, #d7dbe1);
+  --o-accent-ink: var(--oly-th-a11, #dfe2e7);
+  --o-good: var(--oly-th-g9, #84de94);
+  --o-bad: var(--oly-th-r9, #e39a94);
+  --o-warn: var(--oly-th-warn, #f1c14b);
   /* type: SF on the iPhone; the display serif for page titles only */
   --o-font: -apple-system, "SF Pro Text", system-ui, "Helvetica Neue", Arial, sans-serif;
-  --o-font-display: var(--oly-th-display, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif);
+  --o-font-display: var(--oly-th-display, Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif);
   --o-font-num: "SF Pro Rounded", -apple-system, system-ui, sans-serif;
   --o-fs-xs: 12px; --o-fs-sm: 13.5px; --o-fs-md: 15px; --o-fs-lg: 17px; --o-fs-xl: 22px; --o-fs-2xl: 30px;
   /* spacing: a 4 px grid */
@@ -50,10 +50,10 @@
   --o-bar-total: calc(var(--o-bar-h) + var(--o-sab)); /* what the page must leave free at its end */
 }
 html[data-oly-scheme="light"] {
-  --o-bg: var(--oly-th-n3, #f6f2ea); --o-surface: var(--oly-th-n4, #ffffff); --o-surface-2: var(--oly-th-n5, #f1ece2); --o-surface-3: var(--oly-th-n6, #e8e1d3);
-  --o-bar: rgba(var(--oly-th-n3-rgb, 246,242,234), .96);
-  --o-ink: var(--oly-th-n37, #1d1a15); --o-ink-2: var(--oly-th-n30, #3f382e); --o-muted: var(--oly-th-n22, #6f6656);
-  --o-line: rgba(var(--oly-th-n37-rgb, 29,26,21), .10); --o-line-2: rgba(var(--oly-th-n37-rgb, 29,26,21), .18);
+  --o-bg: var(--oly-th-n3, #101214); --o-surface: var(--oly-th-n4, #17191c); --o-surface-2: var(--oly-th-n5, #1f2124); --o-surface-3: var(--oly-th-n6, #232629);
+  --o-bar: rgba(var(--oly-th-n3-rgb, 16, 18, 20), .96);
+  --o-ink: var(--oly-th-n37, #f3f3f5); --o-ink-2: var(--oly-th-n30, #c8ccd2); --o-muted: var(--oly-th-n22, #9398a0);
+  --o-line: rgba(var(--oly-th-n37-rgb, 243, 243, 245), .10); --o-line-2: rgba(var(--oly-th-n37-rgb, 243, 243, 245), .18);
   --o-shadow-1: 0 1px 2px rgba(40, 30, 10, .08); --o-shadow-2: 0 6px 20px rgba(40, 30, 10, .10);
 }
 

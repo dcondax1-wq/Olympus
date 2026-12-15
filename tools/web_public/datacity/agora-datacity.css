@@ -1,5 +1,5 @@
 /* Data City in the AGORA look (docs/DESIGN_AGORA.md): marble panels, bronze lines, serif headings, warm lantern gold. No neon, no spaced capitals. */
-:root{--bg:#14110e;--panel:rgba(29,25,20,.95);--line:#3a3228;--text:#f3ece0;--sub:#cfc4b2;--gold:#d8b25a;--green:#9bab62;--amber:#d1904e;--grey:#8a7f6e;--red:#d0714f;--cyan:#6fa0c0;--violet:#9d8aae;
+:root{--bg:#14110e;--panel:rgba(29,25,20,.95);--line:#3a3228;--text:#f3ece0;--sub:#cfc4b2;--gold:#d8b25a;--green:#9bab62;--amber:#d1904e;--grey:#8a7f6e;--red:#d0714f;--cyan:#6fa0c0;--violet:#8e9194;
 --accent:#c8a24a;--oly-display:var(--ag-serif);--oly-ui:var(--ag-sans);--oly-accent:#c8a24a}
 html,body{background:#14110e;font-family:var(--ag-sans)}
 body::before{background:radial-gradient(130% 100% at 50% 50%,transparent 64%,rgba(10,7,4,.4))}

@@ -2,13 +2,13 @@
    the fallback literals read the theme slots (tools/theme_tokenize.py), the style looks have their layer at the end.
    The fallback values sit at zero specificity (:where), for a copy where agora.css is not served. Phone first: 390 x 844, taps >= 44 px. */
 :where(:root) {
-  --ag-s0: var(--oly-th-n3, #14110e); --ag-s1: var(--oly-th-n4, #1b1713); --ag-s2: var(--oly-th-n4, #221d17); --ag-s3: var(--oly-th-n6, #2b241d); --ag-line: var(--oly-th-n8, #3a3228); --ag-line-gold: rgba(var(--oly-th-a8-rgb, 200, 162, 74), .32);
-  --ag-text: var(--oly-th-n37, #f3ece0); --ag-soft: var(--oly-th-n30, #cfc4b2); --ag-muted: var(--oly-th-n24, #a89c88); --ag-gold: var(--oly-th-a8, #c8a24a); --ag-gold-hi: var(--oly-th-a10, #dcbd6e); --ag-olive-text: var(--oly-th-g8, #a0ac6e); --ag-terra-text: var(--oly-th-r10, #e08a6b); --ag-sun: var(--oly-th-warn, #e0b060);
-  --ag-gold-rgb: var(--oly-th-a8-rgb, 200, 162, 74); --ag-on-gold: var(--oly-th-n3, #1b1610);
-  --ag-serif: var(--oly-th-display, 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif); --ag-sans: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', Arial, sans-serif;
+  --ag-s0: var(--oly-th-n3, #101214); --ag-s1: var(--oly-th-n4, #17191c); --ag-s2: var(--oly-th-n4, #17191c); --ag-s3: var(--oly-th-n6, #232629); --ag-line: var(--oly-th-n8, #2c2f33); --ag-line-gold: rgba(var(--oly-th-a8-rgb, 215, 219, 225), .32);
+  --ag-text: var(--oly-th-n37, #f3f3f5); --ag-soft: var(--oly-th-n30, #c8ccd2); --ag-muted: var(--oly-th-n24, #a2a7af); --ag-gold: var(--oly-th-a8, #d7dbe1); --ag-gold-hi: var(--oly-th-a10, #dde1e6); --ag-olive-text: var(--oly-th-g8, #77db89); --ag-terra-text: var(--oly-th-r10, #e39a94); --ag-sun: var(--oly-th-warn, #f1c14b);
+  --ag-gold-rgb: var(--oly-th-a8-rgb, 215, 219, 225); --ag-on-gold: var(--oly-th-n3, #101214);
+  --ag-serif: var(--oly-th-display, Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif); --ag-sans: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', Arial, sans-serif;
   --ag-num: 'SF Pro Rounded', -apple-system, system-ui, sans-serif;
   --ag-radius: 16px; --ag-radius-s: 12px; --ag-ease: cubic-bezier(.2, .8, .2, 1); --ag-d1: 200ms;
-  --ag-e2: 0 1px 0 rgba(var(--oly-th-a15-rgb, 255, 240, 214), .05) inset, 0 6px 16px rgba(0, 0, 0, .26);
+  --ag-e2: 0 1px 0 rgba(var(--oly-th-a15-rgb, 229, 231, 235), .05) inset, 0 6px 16px rgba(0, 0, 0, .26);
   --ag-st: env(safe-area-inset-top, 0px); --ag-sr: env(safe-area-inset-right, 0px); --ag-sb: env(safe-area-inset-bottom, 0px); --ag-sl: env(safe-area-inset-left, 0px);
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -121,7 +121,7 @@ html[data-oly-lite="1"] .hb-best { box-shadow: none; }
 @keyframes hb-glint { 0%, 35% { background-position: -120% 0; } 100% { background-position: 220% 0; } }
 html[data-g3d] .hb-best .hb-ico.big { position: relative; animation: hb-coin .7s cubic-bezier(.2, .8, .2, 1) .1s both; }
 html[data-g3d] .hb-best .hb-ico.big::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(105deg, transparent 35%, rgba(var(--oly-th-a8-rgb, 211,181,121), .35) 50%, transparent 65%) no-repeat; background-size: 60% 100%;
+  background: linear-gradient(105deg, transparent 35%, rgba(var(--oly-th-a8-rgb, 215, 219, 225), .35) 50%, transparent 65%) no-repeat; background-size: 60% 100%;
   animation: hb-glint 1.1s ease-out .2s both; }
 @media (prefers-reduced-motion: reduce) { html[data-g3d] .hb-best .hb-ico.big, html[data-g3d] .hb-best .hb-ico.big::after { animation: none !important; } }
 

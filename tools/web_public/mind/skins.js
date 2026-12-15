@@ -1,7 +1,7 @@
 // OLYMPUS Mind: the page's own looks (Look sheet). A skin is the UI accent, the page colour and the three colours of the nebula
 // sky behind the brain. 'auto' leaves everything to the OLYMPUS theme (Jarvis's Look sheet); any other skin is applied on top of it.
 //   SKINS: [{id, name, accent, bg, sky: [a, b, c]}]      skinById(id) -> the skin ('auto' when unknown)
-const DEFAULT_SKY = ['#3a2c3e', '#5a3a2a', '#6b4a28'];   // AGORA dusk: plum-indigo to amber
+const DEFAULT_SKY = ['#2e3134', '#5a3a2a', '#6b4a28'];   // AGORA dusk: plum-indigo to amber
 
 export const SKINS = [
   { id: 'auto', name: 'Follow OLYMPUS', accent: null, bg: null, sky: DEFAULT_SKY },

@@ -3,7 +3,7 @@
   --bg: #14110e; --bg2: #0e0c09; --panel: rgba(29, 25, 20, .94); --line: #3a3228;
   --text: #f3ece0; --dim: #cfc4b2; --muted: #9a8f7d; --gold: #c8a24a; --marble: #e8dfcf;
   --on: #9bab63; --off: #d0715a; --mid: #e0b060; --caution: #6f9bb8; --aegean: #6f9bb8;
-  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --serif: Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif;
   --sans: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', Arial, sans-serif;
   --num: 'SF Pro Rounded', -apple-system, system-ui, sans-serif;
   --st: env(safe-area-inset-top, 0px); --sr: env(safe-area-inset-right, 0px); --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px);
@@ -14,7 +14,7 @@ html.framed { --st: 0px; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg2); color: var(--text);
   font: 400 15px/1.4 var(--sans); -webkit-text-size-adjust: 100%; }
 /* a dusk sky behind the hall: indigo high up, amber at the horizon */
-body { background: linear-gradient(180deg, #1c1824 0%, #2c2227 34%, #4a3328 58%, #2a2018 78%, #14110e 100%); }
+body { background: linear-gradient(180deg, #171a1d 0%, #2c2227 34%, #4a3328 58%, #2a2018 78%, #14110e 100%); }
 #hall { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none;
   -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 
@@ -197,16 +197,16 @@ h3 { font: 600 16px var(--serif); color: var(--gold); margin: 16px 0 6px; }
 /* OLYMPUS NIGHT (owner 2026-11-20; night-d-intro 2026-12-10): the night look does not map Pantheon's own AGORA tokens, so its cards,
    header and dock stayed warm brown. Under the night look: black, violet outlines + glow, bright gold, mint / red signals. The 3D hall is untouched. */
 html[data-oly-theme="night"] {
-  --bg: #000000; --bg2: #000000; --panel: rgba(13, 11, 19, .94); --line: #3e255e;
-  --text: #ebe9f1; --dim: #c8c3d4; --muted: #8f89a0; --gold: #f1c14b; --marble: #e6e1f0; --on: #77db89; --off: #ef5a5a; --mid: #f1c14b;
+  --bg: #000000; --bg2: #000000; --panel: rgba(9, 12, 15, .94); --line: #2f3235;
+  --text: #e7eaed; --dim: #c2c5c8; --muted: #898c8f; --gold: #f1c14b; --marble: #e0e3e6; --on: #77db89; --off: #ef5a5a; --mid: #f1c14b;
 }
-html[data-oly-theme="night"] body { background: radial-gradient(120% 55% at 50% 0%, #1a1029 0%, transparent 60%), linear-gradient(180deg, #05030a 0%, #0b0716 55%, #000000 100%); }
+html[data-oly-theme="night"] body { background: radial-gradient(120% 55% at 50% 0%, #121518 0%, transparent 60%), linear-gradient(180deg, #010407 0%, #06090c 55%, #000000 100%); }
 html[data-oly-theme="night"] .hud { background: linear-gradient(180deg, rgba(0, 0, 0, .92) 0%, rgba(0, 0, 0, .7) 68%, rgba(0, 0, 0, 0) 100%); }
 html[data-oly-theme="night"] .dock { background: linear-gradient(0deg, rgba(0, 0, 0, .96) 0%, rgba(0, 0, 0, .78) 70%, rgba(0, 0, 0, 0) 100%); }
 html[data-oly-theme="night"] .council, html[data-oly-theme="night"] .deskbtn {
-  border-color: #4d2e76; background: linear-gradient(180deg, #1c1727, #0d0b13);
-  box-shadow: 0 0 0 1px rgba(157, 89, 238, .06), 0 8px 22px rgba(0, 0, 0, .5), 0 0 20px rgba(157, 89, 238, .14);
+  border-color: #3b3e41; background: linear-gradient(180deg, #171a1d, #090c0f);
+  box-shadow: 0 0 0 1px rgba(122, 125, 128, .06), 0 8px 22px rgba(0, 0, 0, .5), 0 0 20px rgba(122, 125, 128, .14);
 }
-html[data-oly-theme="night"] .deskbtn[aria-expanded="true"] { background: #1a1029; }
-html[data-oly-theme="night"] .card { border-color: #4d2e76; background: linear-gradient(180deg, #16131e, #070510 40%); }
-html[data-oly-theme="night"] .chips span { border-color: #3e255e; }
+html[data-oly-theme="night"] .deskbtn[aria-expanded="true"] { background: #121518; }
+html[data-oly-theme="night"] .card { border-color: #3b3e41; background: linear-gradient(180deg, #121518, #030609 40%); }
+html[data-oly-theme="night"] .chips span { border-color: #2f3235; }

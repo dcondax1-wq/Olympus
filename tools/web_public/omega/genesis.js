@@ -60,12 +60,12 @@ function drawMap() {
   const svg = $('map'), sectors = layoutMap();
   const el = (tag, at, txt) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; return e; };
   svg.setAttribute('viewBox', '-52 -8 504 416');
-  svg.innerHTML = '<defs><radialGradient id="gxCore"><stop offset="0" stop-color="#FFE39A" stop-opacity=".95"/><stop offset=".35" stop-color="#C29BFF" stop-opacity=".55"/><stop offset="1" stop-color="#9D59EE" stop-opacity="0"/></radialGradient></defs>';
+  svg.innerHTML = '<defs><radialGradient id="gxCore"><stop offset="0" stop-color="#FFE39A" stop-opacity=".95"/><stop offset=".35" stop-color="#abaeb1" stop-opacity=".55"/><stop offset="1" stop-color="#7a7d80" stop-opacity="0"/></radialGradient></defs>';
   const g = el('g', {}); svg.appendChild(g);
   [72, 118, 164].forEach((r) => g.appendChild(el('circle', { cx: CX, cy: CY, r, fill: 'none', stroke: 'rgba(241,193,75,.10)', 'stroke-width': 1 })));
   sectors.forEach((s) => {
     const x0 = CX + Math.cos(s.mid) * 44, y0 = CY + Math.sin(s.mid) * 44, x1 = CX + Math.cos(s.mid) * 66, y1 = CY + Math.sin(s.mid) * 66;
-    g.appendChild(el('line', { x1: x0, y1: y0, x2: x1, y2: y1, stroke: 'rgba(194,155,255,.35)', 'stroke-width': 1 }));
+    g.appendChild(el('line', { x1: x0, y1: y0, x2: x1, y2: y1, stroke: 'rgba(171,174,177,.35)', 'stroke-width': 1 }));
     const arcR = 172, p0 = [CX + Math.cos(s.a0) * arcR, CY + Math.sin(s.a0) * arcR], p1 = [CX + Math.cos(s.a1) * arcR, CY + Math.sin(s.a1) * arcR];
     g.appendChild(el('path', { d: `M${p0[0].toFixed(1)} ${p0[1].toFixed(1)} A${arcR} ${arcR} 0 ${s.a1 - s.a0 > Math.PI ? 1 : 0} 1 ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}`, fill: 'none', stroke: s.p === fProg ? 'rgba(255,227,154,.9)' : 'rgba(241,193,75,.35)', 'stroke-width': s.p === fProg ? 2.4 : 1.4 }));
     const lr = 188, lx = CX + Math.cos(s.mid) * lr, ly = CY + Math.sin(s.mid) * lr + 3.5, c = Math.cos(s.mid);

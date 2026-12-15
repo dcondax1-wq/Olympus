@@ -1,7 +1,7 @@
 /* ATLAS Strategy City in AGORA (docs/DESIGN_AGORA.md, owner 2026-11-09): a small marble town at dawn. Three columns are the three strategies;
    the small buildings are scenery only. Warm stone, bronze, gold, olive, terracotta. No neon, no glow, no night sky. CSS 3D only; nothing moves on its own (the camera glides only when moved). */
 :root{color-scheme:dark;--bg:#14110e;--panel:#1d1914;--raise:#26211b;--line:#3a3228;--ink:#f3ece0;--soft:#cfc4b2;--muted:#a39883;--gold:#c8a24a;--gold2:#e0c27a;--bronze:#9c6b3c;--olive:#7f8a52;--terra:#c96a4a;
-  --serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;--sans:-apple-system,'SF Pro Text',system-ui,'Helvetica Neue',Arial,sans-serif}
+  --serif:Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif;--sans:-apple-system,'SF Pro Text',system-ui,'Helvetica Neue',Arial,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:radial-gradient(120% 60% at 50% -8%,#2a2118 0%,var(--bg) 62%) fixed,var(--bg);color:var(--ink);font:400 16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh}

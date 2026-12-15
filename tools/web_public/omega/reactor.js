@@ -120,7 +120,7 @@ function dial() {
   svg.setAttribute('viewBox', `0 0 ${f1(W)} ${H}`); svg.setAttribute('width', f1(W)); svg.setAttribute('height', String(H));
   const now = Date.now() / 1000, np = etParts(now), k = n14 == null ? 0 : Math.min(1, n14 / 12);
   const st = (id) => states.find((s) => s.job.id === id) || { kind: 'wait' };
-  let h = `<defs><radialGradient id="rxCore"><stop offset="0" stop-color="#f3e6ff" stop-opacity="${(0.25 + 0.55 * k).toFixed(2)}"/><stop offset=".35" stop-color="#b57cff" stop-opacity="${(0.18 + 0.4 * k).toFixed(2)}"/><stop offset="1" stop-color="#7a3cff" stop-opacity="0"/></radialGradient></defs>`;
+  let h = `<defs><radialGradient id="rxCore"><stop offset="0" stop-color="#e8ebee" stop-opacity="${(0.25 + 0.55 * k).toFixed(2)}"/><stop offset=".35" stop-color="#95989b" stop-opacity="${(0.18 + 0.4 * k).toFixed(2)}"/><stop offset="1" stop-color="#686b6e" stop-opacity="0"/></radialGradient></defs>`;
   h += `<circle class="rx-core" cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(p.r * 1.05)}" fill="url(#rxCore)" style="--k:${k.toFixed(2)}"/>`;
   h += `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(R)}" class="rx-ring"/>`;
   for (let i = 0; i < 24; i++) { const a = ang(i, 0), [x1, y1] = pt(cx, cy, R - 3, a), [x2, y2] = pt(cx, cy, R + (i % 6 ? 3 : 6), a); h += `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" class="rx-tick${i % 6 ? '' : ' big'}"/>`; }

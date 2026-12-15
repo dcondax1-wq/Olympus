@@ -46,16 +46,16 @@ const C = (h) => new THREE.Color(h);
 // ------------------------------------------------------------------ time of day (the real clock, or a named time)
 // [minute of the local day, grade, sun elevation (deg), sun colour, sun x, sky light colour, ground colour, sky light x, zenith, horizon, stars, fires x]
 const KEYS = [
-  [0, 'night', 30, '#c3cbe0', 0.26, '#5a5a78', '#2a2018', 0.55, '#151826', '#3b3142', 1, 1.6],
-  [300, 'night', 30, '#c3cbe0', 0.26, '#5a5a78', '#2a2018', 0.55, '#151826', '#3b3142', 1, 1.6],
+  [0, 'night', 30, '#c3cbe0', 0.26, '#5a5a78', '#2a2018', 0.55, '#151826', '#323538', 1, 1.6],
+  [300, 'night', 30, '#c3cbe0', 0.26, '#5a5a78', '#2a2018', 0.55, '#151826', '#323538', 1, 1.6],
   [362, 'dawn', 3, '#ffae78', 0.55, '#c7a2a0', '#4a3426', 0.72, '#4a4a6e', '#e8a27c', 0.3, 1.3],
   [425, 'golden', 11, '#ffc890', 0.92, '#f0d2b0', '#5a4630', 0.92, '#7a8fb0', '#f2c08c', 0, 1.0],
   [540, 'day', 44, '#fff0d8', 1.15, '#dfe4e8', '#7a6648', 1.05, '#6f93bd', '#dcdcd4', 0, 0.8],
   [900, 'day', 44, '#fff0d8', 1.15, '#dfe4e8', '#7a6648', 1.05, '#6f93bd', '#dcdcd4', 0, 0.8],
   [1020, 'golden', 12, '#ffc488', 1.0, '#f2d6b0', '#5a4630', 1.0, '#6f86ad', '#f6c48a', 0, 1.0],
   [1112, 'dusk', 1.5, '#ff9a5a', 0.6, '#b88a8a', '#3a2a22', 0.74, '#3b3d62', '#e08a62', 0.3, 1.3],
-  [1200, 'night', 30, '#c3cbe0', 0.26, '#5a5a78', '#2a2018', 0.55, '#151826', '#3b3142', 1, 1.6],
-  [1440, 'night', 30, '#c3cbe0', 0.26, '#5a5a78', '#2a2018', 0.55, '#151826', '#3b3142', 1, 1.6],
+  [1200, 'night', 30, '#c3cbe0', 0.26, '#5a5a78', '#2a2018', 0.55, '#151826', '#323538', 1, 1.6],
+  [1440, 'night', 30, '#c3cbe0', 0.26, '#5a5a78', '#2a2018', 0.55, '#151826', '#323538', 1, 1.6],
 ];
 /** a named time -> its minute of the day */
 export const TIMES = Object.freeze({ dawn: 375, golden: 1035, day: 720, dusk: 1120, night: 1290 });
@@ -374,7 +374,7 @@ function buildBirds(h, o) {
   h.add(mesh);
   const moving = h.tier !== 'off' && !h.reduced;
   h.tick((dt, t) => { if (moving) u.uTime.value = t; });
-  return { mesh, count: n, setTime(L) { u.uColor.value.set(COLORS.bird).lerp(C('#1c1a22'), L.night * 0.6); mesh.visible = L.night < 0.85; } };
+  return { mesh, count: n, setTime(L) { u.uColor.value.set(COLORS.bird).lerp(C('#181b1e'), L.night * 0.6); mesh.visible = L.night < 0.85; } };
 }
 
 // ------------------------------------------------------------------ light shafts through the columns (crossed additive quads)

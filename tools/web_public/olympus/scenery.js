@@ -81,7 +81,7 @@ export function bronze({ color = '#b07a3c', patina = 0.4, repeat = [1, 1], rough
 }
 
 // ------------------------------------------------------------------ basalt with ember cracks
-export function basalt({ color = '#1b1620', glow = '#ff5a1e', repeat = [3, 3], intensity = 2.2, veins = 5 } = {}) {
+export function basalt({ color = '#15181b', glow = '#ff5a1e', repeat = [3, 3], intensity = 2.2, veins = 5 } = {}) {
   const base = hexRgb(color), gl = hexRgb(glow);
   const cracks = (g, n, r, lit) => {
     g.lineCap = 'round';
@@ -108,7 +108,7 @@ export function basalt({ color = '#1b1620', glow = '#ff5a1e', repeat = [3, 3], i
 
 // ------------------------------------------------------------------ the crowd
 /** rings: [{ r, y, n, tilt? }]  spectators on circles facing the centre. Returns { group, update(t, dt), cheer(k), setLite(b), count, tris(), dispose() }; detail: 'low' (default, 40 tris a spectator) | 'full' (216) */
-export function crowd(scene, { rings = [], palette = ['#a33a3a', '#2f5d8a', '#c9a24a', '#5a3d7a', '#3a7a55', '#d8d2c4', '#8a4a2a'], seed = 7, center = [0, 0, 0], detail = 'low', density = 1 } = {}) {
+export function crowd(scene, { rings = [], palette = ['#a33a3a', '#2f5d8a', '#c9a24a', '#474a4d', '#3a7a55', '#d8d2c4', '#8a4a2a'], seed = 7, center = [0, 0, 0], detail = 'low', density = 1 } = {}) {
   const r = rng(seed), uni = { uTime: { value: 0 }, uCheer: { value: 0 } };
   const patch = (mat, arms) => {
     mat.onBeforeCompile = (sh) => {
@@ -182,7 +182,7 @@ export function banners(scene, { items = [], w = 1.5, h = 4, glyph = 'Α', color
     g.fillStyle = color; g.fillRect(0, 0, n, n);
     const gr = g.createLinearGradient(0, 0, 0, n); gr.addColorStop(0, 'rgba(255,255,255,.08)'); gr.addColorStop(1, 'rgba(0,0,0,.35)'); g.fillStyle = gr; g.fillRect(0, 0, n, n);
     g.strokeStyle = trim; g.lineWidth = 8; g.strokeRect(10, 10, n - 20, n - 20); g.lineWidth = 2; g.strokeRect(24, 24, n - 48, n - 48);
-    g.fillStyle = trim; g.font = '700 150px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(glyph, n / 2, n / 2 + 6);
+    g.fillStyle = trim; g.font = '700 150px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(glyph, n / 2, n / 2 + 6);
   }, { srgb: true });
   tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
   const uT = { value: 0 };

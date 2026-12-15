@@ -123,7 +123,7 @@ export function enhanceCouncil(root, d, hooks = {}) {
   const sliders = [...root.querySelectorAll('#cn-if input[type=range]')];
   const paint = () => {
     const r = whatIf(d, over), now = d.council;
-    const col = VERDICT[r.label] || '#8a8798', delta = r.gauge == null || now.gauge == null ? '' : ` (${r.gauge - now.gauge >= 0 ? '+' : ''}${r.gauge - now.gauge} vs now)`;
+    const col = VERDICT[r.label] || '#86898c', delta = r.gauge == null || now.gauge == null ? '' : ` (${r.gauge - now.gauge >= 0 ? '+' : ''}${r.gauge - now.gauge} vs now)`;
     out.innerHTML = `<span style="color:${col}" class="ifl">${esc(r.label)}</span><span class="ifg">${r.gauge == null ? 'needs at least 3 voices' : r.gauge + ' / 100' + delta}</span><span class="ifb"><em style="${bar(r.score == null ? 0 : r.score)};background:${col}"></em></span>`;
     out.dataset.label = r.label; out.dataset.gauge = String(r.gauge);
     hooks.preview?.(r);

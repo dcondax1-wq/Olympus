@@ -1,6 +1,6 @@
 // OLYMPUS DASH 3D scenes (tools/web_public/olympus/dash3d-scenes.js, night-dash3dB 2026-12-07). ES module, three r160 (../jarvis/three.module.min.js),
 // imported ONLY by olympus/dash3d.js after the first paint, when its host nears the screen and the look allows 3D. OLYMPUS NIGHT: black, violet
-// #9d59ee glow, gold #f1c14b, mint #77db89. Every number drawn comes from dash3d-data.js (the JSON / the numbers the page already has).
+// #7a7d80 glow, gold #f1c14b, mint #77db89. Every number drawn comes from dash3d-data.js (the JSON / the numbers the page already has).
 //
 //   mount(el, ctx) -> { info(), dispose() } | null (no WebGL context: the loader draws the 2D picture)
 //   one renderer per host (alpha, low-power, pixel ratio <= 1.75, 2 on ULTRA); the loop sleeps while the host is off screen, the tab is hidden or
@@ -35,7 +35,7 @@ function label(text, o) {
   g.font = font; const tw = Math.ceil(g.measureText(text).width);
   c.width = Math.min(1024, tw + pad * 2); c.height = fs + pad * 1.4;
   g.font = font; g.textBaseline = 'middle';
-  if (o.bg !== false) { g.fillStyle = 'rgba(10,7,18,.72)'; roundRect(g, 1, 1, c.width - 2, c.height - 2, 16); g.fill(); g.strokeStyle = o.line || 'rgba(157,89,238,.7)'; g.lineWidth = 2; g.stroke(); }
+  if (o.bg !== false) { g.fillStyle = 'rgba(6,9,12,.72)'; roundRect(g, 1, 1, c.width - 2, c.height - 2, 16); g.fill(); g.strokeStyle = o.line || 'rgba(122,125,128,.7)'; g.lineWidth = 2; g.stroke(); }
   g.fillStyle = o.color || C.ink; g.fillText(text, pad, c.height / 2 + 1);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 2;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: o.depthTest !== false }));
@@ -47,7 +47,7 @@ function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcT
 /** a drifting particle field (one draw): n points in a shell, violet with a little gold; setLevel(q) halves it on slow phones */
 function field(n, r0, r1, seed) {
   let s = seed || 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const pos = new Float32Array(n * 3), cl = new Float32Array(n * 3), v = col(C.violet), gd = col(C.gold), w = col('#c9b8ff');
+  const pos = new Float32Array(n * 3), cl = new Float32Array(n * 3), v = col(C.violet), gd = col(C.gold), w = col('#bfc2c5');
   for (let i = 0; i < n; i++) {
     const u = rnd() * 2 - 1, a = rnd() * Math.PI * 2, r = r0 + (r1 - r0) * Math.cbrt(rnd()), q = Math.sqrt(1 - u * u);
     pos[i * 3] = r * q * Math.cos(a); pos[i * 3 + 1] = r * u * 0.6; pos[i * 3 + 2] = r * q * Math.sin(a);
@@ -235,7 +235,7 @@ async function city(el, ctx) {
   };
   spots.forEach((s, i) => {
     const c = DATA.levelColor(s.r.level);
-    tmp.set(c).lerp(col('#1a1226'), s.r.fresh === null ? 0.75 : 0.55 - 0.35 * s.r.fresh); body.setColorAt(i, tmp);
+    tmp.set(c).lerp(col('#131619'), s.r.fresh === null ? 0.75 : 0.55 - 0.35 * s.r.fresh); body.setColorAt(i, tmp);
     tmp.set(c).multiplyScalar(s.r.live ? 1 : 0.45); roof.setColorAt(i, tmp);
   });
   body.count = roof.count = spots.length; place();
@@ -292,7 +292,7 @@ async function funnel(el, ctx) {
   camera.position.set(0, 1.2, 10.4); camera.lookAt(0, -0.2, 0);
   const NS = Math.max(1, stages.length), top = 2.2, step = 4.4 / Math.max(1, NS - 1);
   const yOf = (k) => top - k * step, rOf = (k) => 2.1 - k * (1.35 / Math.max(1, NS - 1));
-  const tints = [C.violet, '#b67cff', C.gold, C.mint];
+  const tints = [C.violet, '#95989b', C.gold, C.mint];
   const tint = (k) => col(k === NS - 1 ? C.mint : tints[Math.min(k, tints.length - 2)]);
   // the funnel skin: a lathe through the rings, faint violet
   const prof = []; for (let k = 0; k < NS; k++) prof.push(new THREE.Vector2(rOf(k), yOf(k)));
@@ -378,10 +378,10 @@ async function funnel(el, ctx) {
 // ------------------------------------------------------------------------------------------------ ARENAS / A to Z: apps as a carousel or a constellation
 function appCard(a) {
   const c = document.createElement('canvas'); c.width = 320; c.height = 208; const g = c.getContext('2d');
-  const gr = g.createLinearGradient(0, 0, 0, c.height); gr.addColorStop(0, '#1d1828'); gr.addColorStop(1, '#0c0a12');
-  roundRect(g, 3, 3, c.width - 6, c.height - 6, 26); g.fillStyle = gr; g.fill(); g.lineWidth = 4; g.strokeStyle = 'rgba(157,89,238,.85)'; g.stroke();
+  const gr = g.createLinearGradient(0, 0, 0, c.height); gr.addColorStop(0, '#181b1e'); gr.addColorStop(1, '#080b0e');
+  roundRect(g, 3, 3, c.width - 6, c.height - 6, 26); g.fillStyle = gr; g.fill(); g.lineWidth = 4; g.strokeStyle = 'rgba(122,125,128,.85)'; g.stroke();
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = a.colour || C.violet; g.font = '600 78px "Iowan Old Style", Palatino, Georgia, serif'; g.fillText(a.glyph || '◆', c.width / 2, 78);
+  g.fillStyle = a.colour || C.violet; g.font = '600 78px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText(a.glyph || '◆', c.width / 2, 78);
   g.fillStyle = C.ink; g.font = '600 30px -apple-system, system-ui, sans-serif';
   let t = a.label || a.name; while (g.measureText(t).width > c.width - 30 && t.length > 4) t = t.slice(0, -2);
   if (t !== (a.label || a.name)) t = t.replace(/.$/, '…');
@@ -474,9 +474,9 @@ async function ring(el, ctx) {
 // ------------------------------------------------------------------------------------------------ THE HEADER EMBLEM: every app gets something moving
 function glyphTex(glyph, colour) {
   const c = document.createElement('canvas'); c.width = c.height = 160; const g = c.getContext('2d');
-  const gr = g.createRadialGradient(80, 80, 10, 80, 80, 78); gr.addColorStop(0, '#1d1530'); gr.addColorStop(1, 'rgba(8,5,14,.95)');
+  const gr = g.createRadialGradient(80, 80, 10, 80, 80, 78); gr.addColorStop(0, '#171a1d'); gr.addColorStop(1, 'rgba(3,6,9,.95)');
   g.beginPath(); g.arc(80, 80, 76, 0, Math.PI * 2); g.fillStyle = gr; g.fill(); g.lineWidth = 5; g.strokeStyle = C.gold; g.stroke();
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = colour || C.violet; g.font = '600 84px "Iowan Old Style", Palatino, Georgia, serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = colour || C.violet; g.font = '600 84px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif';
   g.fillText(glyph || '◆', 80, 86);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }

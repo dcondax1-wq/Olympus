@@ -45,7 +45,7 @@
   const BOT = {
     lit: { name: 'Zlarior', size: '50K', color: '#4f9bff', sat: 'lit', method: 'LIT · sweep → CISD → one target', hours: [[120, 930]] },
     atlas: { name: 'ATLAS', size: '25K', color: '#ff9a3d', sat: 'atlas', method: 'EMA · MACD · S/R', hours: [[180, 570], [120, 300], [570, 720]] },
-    blitz: { name: 'BLITZ', size: '25K', color: '#b388ff', sat: 'scalp', method: 'scalper · 09:30 noise band', hours: [[570, 955]] },
+    blitz: { name: 'BLITZ', size: '25K', color: '#9b9ea1', sat: 'scalp', method: 'scalper · 09:30 noise band', hours: [[570, 955]] },
   };
   // hidden bots (owner 2026-11-15, dashboard_view.json -> window.OLY_HIDDEN): a hidden BLITZ is no orbit, card or placeholder
   const HIDB = () => !!(globalThis.OLY_HIDDEN && globalThis.OLY_HIDDEN.has('blitz'));
@@ -399,7 +399,7 @@
     const As = accounts(M);
     return `<div class="mc-page">
       <header class="mc-hero"><div><span class="mc-eye">Mission Control · read-only</span><h2>${HIDB() ? 'Two bots' : 'Three bots'} in orbit</h2>${sessionCountdown(M)}${telemetry(M)}
-        <p class="mc-skykey">In the sky behind: each bot is a satellite around the Earth (<span class="mc-lg" style="--c:#4f9bff"></span>Zlarior <span class="mc-lg" style="--c:#ff9a3d"></span>ATLAS${HIDB() ? '' : ' <span class="mc-lg" style="--c:#b388ff"></span>BLITZ'}). It glows when armed, pulses with a beam to the ground while in a trade; a shooting star is a closed trade (green win, red loss); the aurora turns green or red with today's P&amp;L.</p></div></header>
+        <p class="mc-skykey">In the sky behind: each bot is a satellite around the Earth (<span class="mc-lg" style="--c:#4f9bff"></span>Zlarior <span class="mc-lg" style="--c:#ff9a3d"></span>ATLAS${HIDB() ? '' : ' <span class="mc-lg" style="--c:#9b9ea1"></span>BLITZ'}). It glows when armed, pulses with a beam to the ground while in a trade; a shooting star is a closed trade (green win, red loss); the aurora turns green or red with today's P&amp;L.</p></div></header>
       <div class="mc-orbits">${As.map((A) => orbitCard(A, M, true, opts)).join('')}</div>
       <section class="card mc-card" data-mc-f="today"><header><h3>Today's mission</h3><p>What each bot is waiting for, right now</p></header>${missionList(M, As)}</section>
       <div class="mc-grid">${fStop(M, As)}${fWhy(M, As)}${fTimeline(M, As)}${fAlerts(M, As)}${fHealth(M)}${fRunway(M, As)}${fStreak(M, As)}${fLimits(M, As)}${fNews(M)}</div>

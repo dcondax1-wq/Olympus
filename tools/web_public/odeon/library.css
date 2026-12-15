@@ -20,7 +20,7 @@
 .reels.comparing .reel { outline: 1px dashed rgba(255, 181, 71, 0.5); outline-offset: -3px; }
 .reel[data-pick] { outline: 2px solid #ffb547; outline-offset: -2px; }
 .reel[data-pick='A'] { outline-color: #c8a24a; }
-.reel[data-pick]::after { content: attr(data-pick); position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 800 13px var(--display); color: #07060c; background: #ffb547; z-index: 3; }
+.reel[data-pick]::after { content: attr(data-pick); position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 800 13px var(--display); color: #04070a; background: #ffb547; z-index: 3; }
 .reel[data-pick='A']::after { background: #c8a24a; }
 /* the trade's numbers on the stage */
 .onstage { display: flex; gap: 6px; margin-top: 6px; max-width: 100%; }

@@ -13,7 +13,7 @@ export const LEAN = {
 };
 export const VERDICT = { 'RISK-ON': '#9bab63', 'RISK-OFF': '#d0715a', MIXED: '#e0b060', SILENT: '#8a8070' };
 /** AGORA: each god keeps one calm, warm colour (the build's own neon values are replaced on load) */
-export const GOD_COLOR = { poseidon: '#6b9bb8', zeus: '#d9b45a', ares: '#c9664a', athena: '#b7ab94', demeter: '#9bab63', helios: '#e0a050', nyx: '#9a86a0', artemis: '#d8d0c0' };
+export const GOD_COLOR = { poseidon: '#6b9bb8', zeus: '#d9b45a', ares: '#c9664a', athena: '#b7ab94', demeter: '#9bab63', helios: '#e0a050', nyx: '#8a8d90', artemis: '#d8d0c0' };
 export const calmColor = (g) => GOD_COLOR[g && g.key] || '#cfc4b2';
 
 function valid(d) {

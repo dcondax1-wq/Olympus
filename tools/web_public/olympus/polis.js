@@ -1165,7 +1165,7 @@
         tag('path', { d: owlSil, fill: 'url(#' + id + 'r)' }) + tag('path', { d: owl.white.join(''), fill: '#e9e9e3' })) +
       tag('g', { transform: 'translate(13.4,17.4) scale(0.6)', opacity: 0.55 }, tag('path', { d: inc, fill: 'none', stroke: '#4d4f4a', 'stroke-width': 1.1, 'stroke-linecap': 'round' }) + tag('path', { d: owl.top.join(''), fill: '#3a3c38' })) +
       tag('g', { filter: 'url(#' + id + 'e)' }, tag('path', { d: sprig + moon, fill: 'url(#' + id + 'r)' }) +
-        tag('text', { x: 75, y: 57, 'text-anchor': 'middle', 'font-family': "'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif", 'font-size': 12, 'font-weight': 700, fill: 'url(#' + id + 'r)', 'letter-spacing': 0.3 }, 'ΑΘΕ')) +
+        tag('text', { x: 75, y: 57, 'text-anchor': 'middle', 'font-family': "Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif", 'font-size': 12, 'font-weight': 700, fill: 'url(#' + id + 'r)', 'letter-spacing': 0.3 }, 'ΑΘΕ')) +
       tag('path', { d: d, fill: 'none', stroke: '#2f302c', 'stroke-width': 1, opacity: 0.55 }) +
       tag('g', { 'class': 'polis-coin-bronze', style: 'mix-blend-mode:multiply' }, tag('path', { d: d, fill: '#c0814a' }) + tag('path', { d: d, fill: '#5a3418', opacity: 0.22 }) +
         tag('path', { d: circD(26, 72, 8) + circD(76, 28, 6) + circD(64, 80, 5) + circD(82, 64, 3.5), fill: '#7d9a78', opacity: 0.5, filter: 'url(#' + id + 'pb)' })) +

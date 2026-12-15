@@ -4,14 +4,14 @@
  * lines, and a pulsing gold last price. A drag turns it; it sways slowly by itself. With no WebGL (or the brain's 2D mode) it draws the same
  * on a 2D canvas. Labels are HTML (the page places them from api.labels()). Read only: no fetch, no storage.
  *   mount(box, THREE | null, chart) -> api { update(chart), labels() -> [{y, text, kind, color}], mode, dispose() }  */
-export const KIND_COLOR = { sweep: '#f1c14b', entry: '#dacbf0', stop: '#ef4444', target: '#77db89', fvg: '#9d59ee', fib: '#c58cff', leg: '#c58cff', level: '#7a4bc0', cisd: '#e9d58a' };
+export const KIND_COLOR = { sweep: '#f1c14b', entry: '#ced1d4', stop: '#ef4444', target: '#77db89', fvg: '#7a7d80', fib: '#a2a5a8', leg: '#a2a5a8', level: '#626568', cisd: '#e9d58a' };
 const UP = '#77db89', DN = '#ef4444';
 const W = 10, H = 5.4, D = 0.42;
 
 const fmt = (v) => (v == null ? '-' : (+v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 function scaleOf(ch) { const lo = ch.lo, hi = ch.hi, pad = (hi - lo) * 0.06 || 2; return { lo: lo - pad, hi: hi + pad, y: (p) => ((p - (lo - pad)) / ((hi + pad) - (lo - pad))) * H }; }
 function labelRows(ch) {
-  return (ch.levels || []).filter((l) => l.kind !== 'leg').map((l) => ({ price: l.price, text: `${l.label || l.kind} ${fmt(l.price)}`, kind: l.kind, color: KIND_COLOR[l.kind] || '#a99cc2' }));
+  return (ch.levels || []).filter((l) => l.kind !== 'leg').map((l) => ({ price: l.price, text: `${l.label || l.kind} ${fmt(l.price)}`, kind: l.kind, color: KIND_COLOR[l.kind] || '#9fa2a5' }));
 }
 
 /* ---------------- 2D ---------------- */
@@ -23,8 +23,8 @@ function draw2d(cv, ch) {
   const n = ch.candles.length; if (!n) return [];
   const S = scaleOf(ch), w = r.width - 8, h = r.height - 10, X = (i) => 4 + (i + 0.5) * (w / n), Y = (p) => 5 + h - (S.y(p) / H) * h;
   for (const l of ch.levels) {
-    const c = KIND_COLOR[l.kind] || '#7a4bc0';
-    if (l.kind === 'fvg' && l.price2 != null) { g.fillStyle = 'rgba(157,89,238,.22)'; const a = Y(l.price), b = Y(l.price2); g.fillRect(0, Math.min(a, b), r.width, Math.abs(a - b)); continue; }
+    const c = KIND_COLOR[l.kind] || '#626568';
+    if (l.kind === 'fvg' && l.price2 != null) { g.fillStyle = 'rgba(122,125,128,.22)'; const a = Y(l.price), b = Y(l.price2); g.fillRect(0, Math.min(a, b), r.width, Math.abs(a - b)); continue; }
     if (l.kind === 'leg') continue;
     g.strokeStyle = c; g.globalAlpha = l.kind === 'level' ? 0.55 : 0.95; g.lineWidth = l.kind === 'level' || l.kind === 'fib' ? 1 : 1.6;
     g.setLineDash(l.kind === 'fib' ? [3, 4] : l.kind === 'level' ? [6, 5] : []); g.beginPath(); g.moveTo(0, Y(l.price)); g.lineTo(r.width, Y(l.price)); g.stroke();
@@ -75,7 +75,7 @@ export function mount(box, THREE, chart) {
     });
     bodies.count = wicks.count = n; root.add(bodies, wicks);
     for (const l of ch.levels) {
-      const c = new THREE.Color(KIND_COLOR[l.kind] || '#7a4bc0');
+      const c = new THREE.Color(KIND_COLOR[l.kind] || '#626568');
       if (l.kind === 'leg') continue;
       if (l.kind === 'fvg' && l.price2 != null) {
         const a = S.y(l.price), b = S.y(l.price2), slab = new THREE.Mesh(box3, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.16, depthWrite: false }));

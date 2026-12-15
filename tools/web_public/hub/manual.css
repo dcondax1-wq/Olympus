@@ -3,10 +3,10 @@
    paints it like every hub page. With the default look: dark like the hubs, light when the phone is light. The page's own switch
    (html[data-mode]) wins over both. Phone first: 390 x 844, taps >= 44 px, no sideways scroll. */
 :root {
-  --bg: var(--oly-th-n3, #000); --s1: var(--oly-th-n4, #0c0a12); --s2: var(--oly-th-n4, #16131e); --s3: var(--oly-th-n6, #1d1830); --line: var(--oly-th-n8, #3e255e);
-  --text: var(--oly-th-n37, #f3ece0); --soft: var(--oly-th-n30, #cfc4b2); --muted: var(--oly-th-n24, #a89c88); --gold: var(--oly-th-a8, #c8a24a); --gold-hi: var(--oly-th-a10, #dcbd6e); --on-gold: var(--oly-th-n3, #1b1610);
-  --red: var(--oly-th-r10, #e08a6b); --red-bg: rgba(var(--oly-th-r8-rgb, 224, 138, 107), .12); --ok: var(--oly-th-g8, #a0ac6e); --code: var(--oly-th-n2, #0f0d0b);
-  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --bg: var(--oly-th-n3, #101214); --s1: var(--oly-th-n4, #17191c); --s2: var(--oly-th-n4, #17191c); --s3: var(--oly-th-n6, #232629); --line: var(--oly-th-n8, #2c2f33);
+  --text: var(--oly-th-n37, #f3f3f5); --soft: var(--oly-th-n30, #c8ccd2); --muted: var(--oly-th-n24, #a2a7af); --gold: var(--oly-th-a8, #d7dbe1); --gold-hi: var(--oly-th-a10, #dde1e6); --on-gold: var(--oly-th-n3, #101214);
+  --red: var(--oly-th-r10, #e39a94); --red-bg: rgba(var(--oly-th-r8-rgb, 227, 154, 148), .12); --ok: var(--oly-th-g8, #77db89); --code: var(--oly-th-n2, #0d0d0f);
+  --serif: Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif;
   --sans: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', Arial, sans-serif;
   --mono: ui-monospace, Menlo, Consolas, monospace;
   color-scheme: dark;
@@ -20,9 +20,9 @@
 }
 :root[data-oly-scheme="light"]:not([data-mode="dark"]) { color-scheme: light; }
 :root[data-mode="dark"] {   /* polish 2026-12-10: OLYMPUS NIGHT (was brown) */
-  --bg: #000; --s1: #0c0a12; --s2: #16131e; --s3: #1d1830; --line: #3e255e;
-  --text: #f4f1fa; --soft: #d6cfe4; --muted: #a79fb8; --gold: #f1c14b; --gold-hi: #f1c14b; --on-gold: #000;
-  --red: #ff8a8a; --red-bg: rgba(255, 138, 138, .12); --ok: #77db89; --code: #0c0a12; color-scheme: dark;
+  --bg: #000; --s1: #080b0e; --s2: #121518; --s3: #181b1e; --line: #2f3235;
+  --text: #eff2f5; --soft: #cfd2d5; --muted: #a0a3a6; --gold: #f1c14b; --gold-hi: #f1c14b; --on-gold: #000;
+  --red: #ff8a8a; --red-bg: rgba(255, 138, 138, .12); --ok: #77db89; --code: #080b0e; color-scheme: dark;
 }
 :root[data-mode="light"] {
   --bg: #f6f1e7; --s1: #efe8da; --s2: #fffdf8; --s3: #f3ecdf; --line: #d8ccb6;

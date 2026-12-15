@@ -63,11 +63,11 @@ export class FlatStage {
   render() {
     const g = this.g, tr = this.tr, B = tr.B, T = this.T;
     g.setTransform(this.r, 0, 0, this.r, 0, 0);
-    g.fillStyle = '#06050b';
+    g.fillStyle = '#030609';
     g.fillRect(0, 0, this.w, this.h);
     const line = (y, color, x0, label) => {
       g.strokeStyle = color; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0, y); g.lineTo(this.w - 16, y); g.stroke();
-      if (label) { g.fillStyle = color; g.font = '600 12px Georgia, system-ui, sans-serif'; g.fillText(label, x0 + 4, y - 4); }
+      if (label) { g.fillStyle = color; g.font = '600 12px Inter, system-ui, sans-serif'; g.fillText(label, x0 + 4, y - 4); }
     };
     for (const lv of tr.levels || []) if (lv.t == null || T >= lv.t + 300) line(this._y(lv.px), '#7fa6bd', 16, lv.name || lv.label);
     if (T >= tr.entry.t) {

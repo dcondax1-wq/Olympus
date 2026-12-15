@@ -15,7 +15,7 @@ function tokenTexture(text, ring) {
   const g = c.getContext('2d');
   g.fillStyle = '#d6b45c'; g.beginPath(); g.arc(64, 64, 62, 0, Math.PI * 2); g.fill();
   g.strokeStyle = ring; g.lineWidth = 6; g.beginPath(); g.arc(64, 64, 52, 0, Math.PI * 2); g.stroke();
-  g.fillStyle = '#2b2012'; g.font = '700 38px "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 64, 66);
+  g.fillStyle = '#2b2012'; g.font = '700 38px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 64, 66);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 

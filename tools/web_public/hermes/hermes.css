@@ -7,7 +7,7 @@
   --st: env(safe-area-inset-top, 0px); --sr: env(safe-area-inset-right, 0px); --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px);
   --gut: 16px; --top: calc(var(--st) + 100px); --bot: calc(var(--sb) + 160px);
   --font: -apple-system, "SF Pro Text", system-ui, "Helvetica Neue", Arial, sans-serif;
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --serif: Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif;
   --num: "SF Pro Rounded", -apple-system, system-ui, sans-serif;
   color-scheme: dark;
 }

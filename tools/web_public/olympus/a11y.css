@@ -26,7 +26,7 @@ html body :where(a, button, input, select, textarea, summary, [tabindex], [role=
 html[data-oly-contrast="more"] { --oly-dim: var(--oly-text, #f3f5fb); --oly-line: rgba(255, 255, 255, .5); --oly-edge: rgba(255, 255, 255, .7); }
 html[data-oly-contrast="more"][data-oly-scheme="light"] { --oly-line: rgba(0, 0, 0, .55); --oly-edge: rgba(0, 0, 0, .7); }
 html[data-oly-contrast="more"] :where(button, input, select, textarea, [role="button"], .oly-chip, .oly-card, .oly-close) { border-color: var(--oly-edge); }
-html[data-oly-contrast="more"] :where(.oly-glass, .oly-card, .oly-chip, .oly-err) { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--oly-bg2, #0d0620); }
+html[data-oly-contrast="more"] :where(.oly-glass, .oly-card, .oly-chip, .oly-err) { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--oly-bg2, #080b0e); }
 html[data-oly-contrast="more"] :where(a):not([class]) { text-decoration: underline; }
 
 /* ---------------------------------------------------------------- prefers-reduced-motion (or the motion choice): loops stop, moves become cuts */

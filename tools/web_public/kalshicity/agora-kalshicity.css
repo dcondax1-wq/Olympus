@@ -1,5 +1,5 @@
 /* Kalshi City in the AGORA look (docs/DESIGN_AGORA.md): marble panels, bronze lines, serif headings, warm lantern gold. The edges, Lab, what-if and lessons cards are unchanged. */
-:root{--k-bg:#14110e;--k-mint:#d8b25a;--k-mint-rgb:216,178,90;--k-good:#9bab62;--k-bad:#d0714f;--k-warn:#e0b060;--k-gold:#e0b060;--k-dim2:#9d8aae;
+:root{--k-bg:#14110e;--k-mint:#d8b25a;--k-mint-rgb:216,178,90;--k-good:#9bab62;--k-bad:#d0714f;--k-warn:#e0b060;--k-gold:#e0b060;--k-dim2:#8e9194;
 --oly-display:var(--ag-serif);--oly-ui:var(--ag-sans);--oly-accent:#c8a24a;--oly-text:#f3ece0;--oly-dim:#cfc4b2;--oly-line:#3a3228;--oly-glass:rgba(29,25,20,.93);--oly-glass2:rgba(33,28,22,.96)}
 html,body{background:#14110e;font-family:var(--ag-sans)}
 html[data-noscene] body{background:radial-gradient(ellipse at 50% 60%,#2a2118 0%,#14110e 62%)}

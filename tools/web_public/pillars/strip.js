@@ -9,14 +9,14 @@ import * as PF from './pillarsfeed.js?v=p12e6m';
 
 const BASE = new URL('./', import.meta.url);
 const CSS = `.pstrip{margin:10px 0 4px}.pstrip .ph{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 6px}
-.pstrip .ph b{font-size:12px;letter-spacing:.9px;text-transform:uppercase;color:#f1c14b}.pstrip .ph a{font-size:12px;color:#9d59ee;text-decoration:none;display:inline-flex;align-items:center;justify-content:flex-end;min-width:44px;min-height:44px;margin:-14px -4px -14px 0;padding:0 4px}
+.pstrip .ph b{font-size:12px;letter-spacing:.9px;text-transform:uppercase;color:#f1c14b}.pstrip .ph a{font-size:12px;color:#7a7d80;text-decoration:none;display:inline-flex;align-items:center;justify-content:flex-end;min-width:44px;min-height:44px;margin:-14px -4px -14px 0;padding:0 4px}
 .pstrip .pg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.pstrip .pc{display:block;min-width:0;min-height:44px;padding:8px 6px;border-radius:12px;background:#16131e;border:1px solid #3e255e;text-decoration:none;color:#f3eefc;text-align:center;
+.pstrip .pc{display:block;min-width:0;min-height:44px;padding:8px 6px;border-radius:12px;background:#121518;border:1px solid #2f3235;text-decoration:none;color:#edf0f3;text-align:center;
  box-shadow:inset 0 -3px 0 var(--c)}
 .pstrip .pc b{display:block;font-size:11px;line-height:1.15;color:var(--c);letter-spacing:.3px;min-height:2.3em;display:flex;align-items:center;justify-content:center}
-.pstrip .pc span{display:block;font-size:10px;font-weight:700;margin-top:2px}.pstrip .pc small{display:block;font-size:9.5px;color:#a99cc2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pstrip .pc i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px;vertical-align:1px;background:#a99cc2}
-.pstrip .pc i.ok{background:#77db89;box-shadow:0 0 6px #77db89}.pstrip .pc i.warn{background:#f1c14b}.pstrip .pc i.off{background:#5b3f86}`;
+.pstrip .pc span{display:block;font-size:10px;font-weight:700;margin-top:2px}.pstrip .pc small{display:block;font-size:9.5px;color:#9fa2a5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pstrip .pc i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px;vertical-align:1px;background:#9fa2a5}
+.pstrip .pc i.ok{background:#77db89;box-shadow:0 0 6px #77db89}.pstrip .pc i.warn{background:#f1c14b}.pstrip .pc i.off{background:#4a4d50}`;
 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
 export function draw(box, chips) {

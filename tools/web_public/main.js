@@ -284,8 +284,8 @@ function scatter(el, pts, o = {}) {
     ${o.xlab ? `<text class="ax" x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle" fill="var(--ink-2)">${esc(o.xlab)}</text>` : ''}
     ${o.ylab ? `<text class="ax" transform="translate(11 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" fill="var(--ink-2)">${esc(o.ylab)}</text>` : ''}
     ${order.map(i => { const p = pts[i]; return `<circle class="pt" data-i="${i}" cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${p.r || 5}" fill="${p.color}" fill-opacity="${p.alpha ?? .8}" stroke="${p.ring || 'rgba(255,255,255,.55)'}" stroke-width="${p.ring ? 2 : 1}"/>`; }).join('')}
-    ${pts.filter(p => p.label).map(p => `<text x="${X(p.x) + (p.r || 5) + 5}" y="${Y(p.y) + 4}" font-size="11" font-weight="700" fill="var(--ink)" stroke="rgba(7,3,13,.85)" stroke-width="3" paint-order="stroke">${esc(p.label)}</text>`).join('')}
-    ${(o.bands || []).filter(b => b.label).map(b => `<text x="${X(b.x0 ?? x0) + 6}" y="${b.at === 'bottom' ? Y(b.y0 ?? y0) - 7 : Y(b.y1 ?? y1) + 14}" font-size="10.5" font-weight="750" fill="${b.color}" stroke="rgba(7,3,13,.9)" stroke-width="3" paint-order="stroke">${esc(b.label)}</text>`).join('')}
+    ${pts.filter(p => p.label).map(p => `<text x="${X(p.x) + (p.r || 5) + 5}" y="${Y(p.y) + 4}" font-size="11" font-weight="700" fill="var(--ink)" stroke="rgba(2,5,8,.85)" stroke-width="3" paint-order="stroke">${esc(p.label)}</text>`).join('')}
+    ${(o.bands || []).filter(b => b.label).map(b => `<text x="${X(b.x0 ?? x0) + 6}" y="${b.at === 'bottom' ? Y(b.y0 ?? y0) - 7 : Y(b.y1 ?? y1) + 14}" font-size="10.5" font-weight="750" fill="${b.color}" stroke="rgba(2,5,8,.9)" stroke-width="3" paint-order="stroke">${esc(b.label)}</text>`).join('')}
     </svg><div class="tip" hidden></div></div>`;
   const box = el.firstChild, svg = box.firstChild;
   const near = (sx, sy) => { let bi = -1, bd = 26 * 26; pts.forEach((p, i) => { const d = (X(p.x) - sx) ** 2 + (Y(p.y) - sy) ** 2; if (d < bd) { bd = d; bi = i; } }); return bi; };
@@ -2412,16 +2412,16 @@ function radarFb(el, data, onPick) {
   const arc = (a0, a1, r) => { const [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r); return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
   const evs = data.events.filter(e => e.t - now > -21600 && e.t - now < 172800), next = data.events.filter(e => e.t > now).sort((a, b) => a.t - b.t)[0], ping = motionOn();
   el.innerHTML = `<div class="radar"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">
-    <defs><radialGradient id="rdg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#9c6b3c" stop-opacity=".32"/><stop offset=".75" stop-color="#2a0a52" stop-opacity=".16"/><stop offset="1" stop-color="#07030d" stop-opacity="0"/></radialGradient></defs>
+    <defs><radialGradient id="rdg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#9c6b3c" stop-opacity=".32"/><stop offset=".75" stop-color="#1b1e21" stop-opacity=".16"/><stop offset="1" stop-color="#020508" stop-opacity="0"/></radialGradient></defs>
     <circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#rdg)" stroke="rgba(201,160,106,.2)"/>
-    ${[1, 4, 12].map(h => `<circle cx="${cx}" cy="${cy}" r="${rad(h * 3600)}" fill="none" stroke="rgba(201,160,106,.12)" stroke-dasharray="3 4"/><text x="${cx + 4}" y="${cy - rad(h * 3600) + 11}" class="ax" fill="#9d8fc6">+${h}h</text>`).join('')}
-    <text x="${cx + 4}" y="${cy - R + 11}" class="ax" fill="#9d8fc6">+24h</text>
+    ${[1, 4, 12].map(h => `<circle cx="${cx}" cy="${cy}" r="${rad(h * 3600)}" fill="none" stroke="rgba(201,160,106,.12)" stroke-dasharray="3 4"/><text x="${cx + 4}" y="${cy - rad(h * 3600) + 11}" class="ax" fill="#94979a">+${h}h</text>`).join('')}
+    <text x="${cx + 4}" y="${cy - R + 11}" class="ax" fill="#94979a">+24h</text>
     ${[0, 6, 12, 18].map(h => { const [x, y] = pt(angM(h * 60), R + 14); return `<text x="${x}" y="${y + 4}" text-anchor="middle" class="ax" fill="#c9a06a">${pad2(h)}</text>`; }).join('')}
     ${data.killzones.map(([a, b]) => `<path d="${arc(angM(a), angM(b), R + 3)}" fill="none" stroke="#7f8a52" stroke-width="4" stroke-linecap="round" opacity=".85"/><path d="M${cx} ${cy}L${pt(angM(a), R).map(v => v.toFixed(1)).join(' ')}A${R} ${R} 0 0 1 ${pt(angM(b), R).map(v => v.toFixed(1)).join(' ')}Z" fill="#7f8a52" opacity=".07"/>`).join('')}
     <line x1="${cx}" y1="${cy}" x2="${pt(ang(now), R)[0]}" y2="${pt(ang(now), R)[1]}" stroke="rgba(255,255,255,.75)" stroke-width="1.3"/>
-    <circle cx="${cx}" cy="${cy}" r="${HUB}" fill="#2a0a52" stroke="rgba(255,255,255,.4)"/><text x="${cx}" y="${cy + HUB + 12}" text-anchor="middle" class="ax" fill="#cfc6ea">now · ${esc(et(now).hm)} ET</text>
+    <circle cx="${cx}" cy="${cy}" r="${HUB}" fill="#1b1e21" stroke="rgba(255,255,255,.4)"/><text x="${cx}" y="${cy + HUB + 12}" text-anchor="middle" class="ax" fill="#c8cbce">now · ${esc(et(now).hm)} ET</text>
     ${evs.map(e => { const dt = e.t - now, [x, y] = pt(ang(e.t), rad(dt)), c = RK[radarKind(e.kind)][0], s = e.impact === 'high' ? 7 : e.impact === 'medium' ? 5.5 : 4, op = dt < 0 ? .45 : dt > 86400 ? .4 : 1;
-      return `<g class="rb" data-i="${data.events.indexOf(e)}" opacity="${op}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${s * 2.4}" fill="${c}" opacity=".16"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${s}" fill="${c}" stroke="#0a0514" stroke-width="1.5"/>
+      return `<g class="rb" data-i="${data.events.indexOf(e)}" opacity="${op}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${s * 2.4}" fill="${c}" opacity=".16"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${s}" fill="${c}" stroke="#04070a" stroke-width="1.5"/>
         ${e === next && ping ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${s + 6}" fill="none" stroke="${c}" opacity=".8"><animate attributeName="r" from="${s + 3}" to="${s + 16}" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" from=".8" to="0" dur="1.8s" repeatCount="indefinite"/></circle>` : ''}</g>`; }).join('')}
     </svg>${next ? `<div class="rd-cd"><b data-cd="${next.t}">${cdFmt(next.t - now)}</b><span>${esc(next.title)} · ${esc(et(next.t).wd)} ${esc(et(next.t).hm)} ET${next.t - now > 86400 ? ' · beyond the 24h rim' : ''}</span></div>` : `<div class="rd-cd"><span>No USD events ahead in this build.</span></div>`}</div>`;
   el.querySelector('svg').onclick = (ev) => { const g = ev.target.closest('.rb'); if (g && onPick) onPick(data.events[+g.dataset.i]); };
