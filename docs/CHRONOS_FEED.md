@@ -68,7 +68,7 @@ chart). One writer per file; one file per writer start and UTC day; 7 days kept.
 
 | Flag | Default | What |
 |---|---|---|
-| `LE_CHRONOS_TRACE` | ON on Windows (the PC), OFF elsewhere | journal reader + waterfall log. Read-only. `0` = off. |
+| `LE_CHRONOS_TRACE` | OFF (botland red team 12-15: was ON on Windows) | journal reader + waterfall log. Read-only. `1` = on. |
 | `LE_CHRONOS_WAKE` | **OFF** | event delivery: the wait for the next poll also ends the moment a new 1m/5m bar line lands (at a 5-minute boundary up to 1 s more for the companion bar); the +2 s timer poll right after an event poll of the same boundary is skipped. The +2 s / +32 s timer stays the fallback; a journal with no line for 3 min = the timer exactly as before. A running poll is never interrupted. |
 
 Duplicate signal processing: the bot already polls the same bars twice a minute and dedupes entries by signal (`seen`,

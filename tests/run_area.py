@@ -903,6 +903,9 @@ AREAS["pc"].append("of1m")                 # night-1215-ofdata: engine/of1m (1-m
 AREAS["pc"].append("autoupdate_trust")   # security 2026-12-15: the PC only takes code from the trusted repo + release branch
 AREAS["money"].append("payday_night"); AREAS["board"].append("payday_night")   # night-payday 12-15: nightly payday forecast, every PC account on the board, truth pr rows
 
+AREAS["pc"].append("hermes_exec")   # botland 12-15: night-1215-hermes execution engine (OFF, Sim only) was not registered
+AREAS["pc"].append("chronos_feed")  # botland 12-15: night-1215-chronos bar-feed journal + hook (trace OFF) was not registered
+
 
 if __name__ == "__main__":
     sys.exit(main())

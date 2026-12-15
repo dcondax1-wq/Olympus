@@ -121,13 +121,13 @@ There is 1 interface on the system:
 
 
 class FakeBox(NW.Box):
-    def __init__(self, root, probe_res, wlan_text=WLAN_CONN, flat=None, windows=True):
+    def __init__(self, root, probe_res, wlan_text=WLAN_CONN, flat=None, windows=True, fix=True):
         self.calls, self.notes, self.boards, self.reports = [], [], [], []
         self.wl = wlan_text
         self.p = probe_res
         super().__init__(root=root, run=self._run, probe_fn=lambda: self.p, flat=lambda: flat,
                          notify=lambda *a: self.notes.append(a), board=lambda *a: self.boards.append(a),
-                         report=lambda: (self.reports.append(1), True)[1], is_windows=windows, wait=lambda s: None)
+                         report=lambda: (self.reports.append(1), True)[1], is_windows=windows, wait=lambda s: None, fix=fix)
 
     def _run(self, argv, timeout=30):
         self.calls.append(list(argv))
@@ -259,6 +259,21 @@ def netwatch_checks(tmp):
           tny and tny["c"] == "offline" and tny["a"] == "wifi_reset" and tny["n"] >= 2 and "HomeNet" not in json.dumps(tny), tny)
     check("C18b. tiny() forgets it after 24 h", NW.tiny(root, now=now + 4000 + NW.KEEP_EP_S + 10) is None)
     check("C19. off switch: LE_NET_WATCH=0 -> nothing", NW.maybe_run(env={"LE_NET_WATCH": "0"}) is None)
+    # botland red team 12-15: the network remedies ship OFF (watching / logging / the report re-run stay on)
+    root8 = os.path.join(tmp, "nw8")
+    write_last(root8, t=now, status_t=now - 3000, post_fails=2)
+    b = FakeBox(root8, off, fix=False)
+    r = NW.step(b, "task", now)
+    check("C20. remedies OFF (default): offline -> 'shadow', no ipconfig / netsh command at all",
+          r["act"] == "shadow" and not any(c[:1] in (["ipconfig"], ["netsh"]) for c in b.calls), (r, b.calls))
+    check("C21. default switch: no env, no file -> remedies OFF", NW.fixes_on(root8, {}) is False)
+    check("C21b. LE_NET_FIX=1 -> ON", NW.fixes_on(root8, {"LE_NET_FIX": "1"}) is True)
+    os.makedirs(os.path.join(root8, "data"), exist_ok=True)
+    with open(os.path.join(root8, NW.FIX_CFG_REL), "w") as fh:
+        json.dump({"fix": True}, fh)
+    check("C21c. data/net_watch_cfg.json {fix: true} -> ON; LE_NET_FIX=0 beats it",
+          NW.fixes_on(root8, {}) is True and NW.fixes_on(root8, {"LE_NET_FIX": "0"}) is False)
+    check("C21d. a real Box reads the switch (file on here)", NW.Box(root8).fix is True and NW.Box(root).fix is False)
     log = open(os.path.join(root, NW.LOG_REL), encoding="utf-8").read()
     check("C20. the log names each look, never the Wi-Fi name", "SILENT since" in log and "wifi_reset" in log and "HomeNet" not in log, log[-400:])
 

@@ -186,8 +186,8 @@ def t_hook():
         with open(p, "w") as fh:
             fh.write(HDR)
         os.environ.pop("LE_CHRONOS_WAKE", None)
-        check("3a. flags: wake OFF by default; trace OFF off-Windows unless LE_CHRONOS_TRACE=1",
-              not wake_enabled() and (os.name == "nt" or not trace_enabled({})) and trace_enabled({"LE_CHRONOS_TRACE": "1"}))
+        check("3a. flags: wake OFF by default; trace OFF by default on every OS (botland 12-15) unless LE_CHRONOS_TRACE=1",
+              not wake_enabled({}) and not trace_enabled({}) and trace_enabled({"LE_CHRONOS_TRACE": "1"}))
         hook.STATE.update({"ing": None, "last_ev_close": None, "pending": None})
         bot = FakeBot()
         check("3b. install is OFF without the trace flag (cloud / tests)", os.name == "nt" or not hook.install(bot, folder=jd))

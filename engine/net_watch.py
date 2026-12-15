@@ -27,7 +27,8 @@ CHECK_GAP_S):
                 the broker and nothing is reset)
      At most one network remedy per NET_ACT_GAP_S, MAX_RESETS_DAY Wi-Fi resets per ET day.
 Never: an order, arming, a start / stop of the bot, an admin prompt, an adapter disable. The Wi-Fi profile name stays in
-data/net_watch.json on the PC (gitignored), never in a post. Off: LE_NET_WATCH=0. Network remedies on Windows only.
+data/net_watch.json on the PC (gitignored), never in a post. Off: LE_NET_WATCH=0. The remedies (flushdns / renew / Wi-Fi)
+ship OFF (botland red team 12-15): LE_NET_FIX=1 or data/net_watch_cfg.json {"fix": true} turns them on. Network remedies on Windows only.
 State: data/net_watch.json, log: logs/net_watch.log (both gitignored). Tests: tests/test_pcsilence.py.
 """
 from __future__ import annotations
@@ -98,6 +99,23 @@ def _write_json(p, obj) -> None:
 def enabled(env=None) -> bool:
     e = os.environ if env is None else env
     return str(e.get("LE_NET_WATCH", "1")).strip().lower() not in ("0", "off", "false")
+
+
+FIX_CFG_REL = os.path.join("data", "net_watch_cfg.json")
+
+
+def fixes_on(root: str = ROOT, env=None) -> bool:
+    """botland red team 2026-12-15: the network REMEDIES (ipconfig /flushdns, /renew, netsh wlan connect / off-on) are new
+    actions on the trading PC, so they ship OFF. Watching, probing, logging, the "back" line and re-running the report stay on.
+    On: LE_NET_FIX=1, or data/net_watch_cfg.json {"fix": true} (PC-local). LE_NET_FIX=0 beats the file."""
+    e = os.environ if env is None else env
+    v = str(e.get("LE_NET_FIX", "")).strip().lower()
+    if v in ("0", "off", "false"):
+        return False
+    if v in ("1", "on", "true"):
+        return True
+    c = _read_json(os.path.join(root, FIX_CFG_REL), {}) or {}
+    return isinstance(c, dict) and c.get("fix") is True
 
 
 def _num(x):
@@ -218,8 +236,9 @@ class Box:
     """Everything step() touches outside its state file (tests pass fakes)."""
 
     def __init__(self, root: str = ROOT, run=None, probe_fn=None, flat=None, notify=None, board=None, report=None,
-                 is_windows: bool | None = None, wait=None):
+                 is_windows: bool | None = None, wait=None, fix: bool | None = None):
         self.root = root
+        self.fix = fixes_on(root) if fix is None else bool(fix)     # network remedies (OFF by default, see fixes_on)
         self.run = run or default_run
         self.probe = probe_fn or probe
         self.flat = flat or (lambda: _flat(root))
@@ -341,6 +360,8 @@ def step(box: Box, by: str = "", now: float | None = None) -> dict:
             return done("ntfy_down", "internet answers, ntfy.sh does not: nothing to fix on this PC")
         if not box.windows:
             return done(cls, "not Windows: no network remedy")
+        if not getattr(box, "fix", False):
+            return done("shadow", f"{cls}: network remedies are OFF (LE_NET_FIX=1 or data/net_watch_cfg.json {{\"fix\": true}})")
         if now - float(st.get("act_t") or 0) < NET_ACT_GAP_S:
             return done("wait", f"last remedy {int((now - float(st['act_t'])) // 60)} min ago")
         if cls == "dns":

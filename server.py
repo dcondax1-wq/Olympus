@@ -947,7 +947,7 @@ def _poll_timing():
 
 def _chronos_feed():
     """CHRONOS feed (engine/chronos/, night-1215): reads NinjaTrader's bar event journal and logs the bar -> poll -> order
-    waterfall (logs/chronos/); LE_CHRONOS_TRACE=0 turns it off; the event wake is a separate opt-in (LE_CHRONOS_WAKE=1).
+    waterfall (logs/chronos/); OFF unless LE_CHRONOS_TRACE=1 (botland 12-15); the event wake is a separate opt-in (LE_CHRONOS_WAKE=1).
     Read-only for trading. Never raises."""
     try:
         from engine.chronos import hook as _ch

@@ -15,8 +15,9 @@ the bot. Full write-up: docs/CHRONOS_FEED.md; numbers: research/night-1215/chron
                  from archived PC posts
     sim.py       python -X utf8 -m engine.chronos.sim: the local simulation harness (real files, real threads)
 
-Flags (environment): LE_CHRONOS_TRACE  measure (journal reader + waterfall log): default ON on Windows (the PC), OFF elsewhere;
-                                       0 = off.
+Flags (environment): LE_CHRONOS_TRACE  measure (journal reader + waterfall log): default OFF (botland red team 12-15: the
+                                       reader scans the journal folder every 20 ms inside the trading process, so it ships OFF
+                                       like every new behaviour); 1 = on.
                      LE_CHRONOS_WAKE   event-driven delivery: 1 = poll the moment a closed bar's journal line lands (the
                                        +2 s / +32 s timer stays as the fallback). Default OFF until the lead red-teams it.
 Read-only for trading: nothing here places, changes or decides an order; every hook is wrapped in try/except and falls back
@@ -35,7 +36,7 @@ def _flag(name: str, default: bool, env=None) -> bool:
 
 
 def trace_enabled(env=None) -> bool:
-    return _flag("LE_CHRONOS_TRACE", os.name == "nt", env)
+    return _flag("LE_CHRONOS_TRACE", False, env)   # botland 12-15: OFF by default (was ON on Windows)
 
 
 def wake_enabled(env=None) -> bool:

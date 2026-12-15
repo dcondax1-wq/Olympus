@@ -410,6 +410,9 @@ data/deadman.json.tmp
 data/deadman.lock
 data/net_watch.json
 data/net_watch.json.*.tmp
+# botland 12-15: PC-local switches (net watch remedies, recovery ladder tier 4), both OFF unless the PC file says on
+data/net_watch_cfg.json
+data/recovery.json
 data/keeper_restart.json
 # day-oflearn 2026-11-26: the Order Flow pillar's paper bot (engine/of_paper.py), PC-local, never tracked
 data/of_paper.json
