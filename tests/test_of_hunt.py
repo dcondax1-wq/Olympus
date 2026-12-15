@@ -289,7 +289,7 @@ def main() -> int:
     check("e. ext news: the 'ofh' progress is no news, a new answer is",
           P._news_of("ofh", {"p": [1, 2], "AB": "W0"}) == P._news_of("ofh", {"p": [2, 2], "AB": "W0"}) != P._news_of("ofh", {"AB": "F31"}))
     check("e. 'ofh' is not a core key; it rides the ext tail just before 'ofe' (leftover room, never moves another block)",
-          "ofh" not in P.CORE_KEYS and P.EXT_TAIL == ("ofh", "ofe") and "ofh" not in P.EXT_LAST + P.EXT_ORDER)
+          "ofh" not in P.CORE_KEYS and P.EXT_TAIL[-2:] == ("ofh", "ofe") and "ofh" not in P.EXT_LAST + P.EXT_ORDER)
     x = {"hd": {"hc": 1}, "ofh": {"s": 9, "AB": "W0 - 0 ..n"}, "ofe": {"e": "1,2", "v": "W0/-"}, "rc": {"z": "r" * 30}}
     core, exts = P.split({"v": 1, "t": 1, "kind": "le-live", **x})
     order = [k for e in exts for k in (e.get("x") or {})]

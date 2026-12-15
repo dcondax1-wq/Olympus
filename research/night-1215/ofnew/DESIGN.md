@@ -75,4 +75,4 @@ run at size, a paper month and the owner's yes / no - never a live change from h
 `engine/of_new_night.py` from `engine/tickrec.autopilot` after of_hunt (same safety as engine/of_hunt_night: only outside 09:25-16:10
 ET on weekdays, bounded per kick and per night, ends >= 15 min before 02:00 ET, own files `logs/orderflow/ofnew_{result,tiny,state}.json`
 only, summaries only, imports nothing that can trade, `LE_OFNEW=0` = off, never raises, refuses to run if `engine/of_new.py`'s
-sha256 differs). Its <= 120-byte line rides the status post as ext block `ofn`.
+sha256 differs). Its <= 160-byte line rides the status post as ext block `ofn` (was 120 B in the first commit: 8 cells do not fit; a wiring detail, no rule changed).
