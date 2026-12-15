@@ -124,6 +124,30 @@ public static class DepthRecDriver
         Ok(Lines(f).Length == before && Status(dir).Contains("low_disk=1"), "low disk: no row written, status low_disk=1");
         SetStatic("MinFreeBytes", 0L);
 
+        // night-1215-ofdata: the day budget. daycap_mb.txt is read by Check (clamped 5..2000); a file at the cap gets no more rows
+        Ok(LE_DepthRec.ReadCapMb(Path.Combine(ld, "none.txt")) == 150, "day cap: 150 MB by default");
+        File.WriteAllText(Path.Combine(ld, "daycap_mb.txt"), "1\n");
+        Ok(LE_DepthRec.ReadCapMb(Path.Combine(ld, "daycap_mb.txt")) == 5, "day cap: under 5 MB is clamped to 5");
+        File.WriteAllText(Path.Combine(ld, "daycap_mb.txt"), "abc");
+        Ok(LE_DepthRec.ReadCapMb(Path.Combine(ld, "daycap_mb.txt")) == 150, "day cap: junk = the default");
+        File.WriteAllText(Path.Combine(ld, "daycap_mb.txt"), "7\n");
+        Call(r, "Check");
+        Ok(Status(dir).Contains("cap_mb=7") && Status(dir).Contains("day_cap=0"), "status: cap_mb=7, day_cap=0: " + Status(dir).Trim());
+        using (FileStream fs = new FileStream(f, FileMode.Append)) { fs.SetLength(7L * 1024 * 1024); }   // the day's file is full
+        int full = Lines(f).Length;
+        clock = clock.AddSeconds(1);
+        md.Bids[0].Volume = 600; md.Fire(Ev(MarketDataType.Bid, Operation.Update, 0, 21000, 600));
+        Call(r, "Flush");
+        Call(r, "Check");
+        Ok(new FileInfo(f).Length == 7L * 1024 * 1024 && Lines(f).Length == full && Status(dir).Contains("day_cap=1"), "day cap reached: no row appended, status day_cap=1");
+        clock = clock.AddDays(1);                                                        // the next ET day: a new file, the budget starts again
+        md.Bids[0].Volume = 700; md.Fire(Ev(MarketDataType.Bid, Operation.Update, 0, 21000, 700));
+        Call(r, "Flush");
+        string f2 = Path.Combine(ld, "NQ_2026-12-09.csv");
+        Call(r, "Check");
+        Ok(Lines(f2).Length == 2 && Status(dir).Contains("day_cap=0"), "next day: a new file with its own budget, day_cap=0");
+        File.Delete(Path.Combine(ld, "daycap_mb.txt"));
+
         // disable: unsubscribed + disposed
         File.Delete(Path.Combine(ld, "enabled.txt"));
         Call(r, "Check");

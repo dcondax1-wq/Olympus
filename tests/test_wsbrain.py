@@ -237,6 +237,8 @@ def part_d():
         ld = os.path.join(S.nd, "le_depth")
         ok(r["flag"] and open(os.path.join(ld, "instruments.txt")).read().strip() == S.T.front_names(["NQ"])[0],
            "enable: le_depth/enabled.txt + the NQ front contract")
+        ok(open(os.path.join(ld, "daycap_mb.txt")).read().strip() == str(S.D.DAY_CAP_MB) and r.get("day_cap_mb") == S.D.DAY_CAP_MB,
+           "night-1215-ofdata: enable writes the day budget le_depth/daycap_mb.txt (%d MB)" % S.D.DAY_CAP_MB)
         os.environ["OLYMPUS_DEPTH_FREE_GB"] = "8"
         r = S.D.apply_switch()
         ok(r["paused"] and not os.path.exists(os.path.join(ld, "enabled.txt")), "under %g GB free: paused, flag removed" % S.D.MIN_FREE_GB)

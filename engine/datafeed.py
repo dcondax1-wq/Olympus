@@ -95,7 +95,7 @@ _DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # EVERY PC answer from Nov 20 on ("unexpected file in the bundle") and no bar after Nov 19 arrived. tests/test_datafeed_names.py
 # keeps this list = every name pack_day can write.
 DAY_FILE = re.compile(r"^days/(\d{4}-\d{2}-\d{2})/(manifest\.json|trades\.jsonl\.gz|fills\.jsonl\.gz|thoughts\.jsonl\.gz|review\.json|proposals\.jsonl|learn\.json|gaps\.json|"
-                      r"of/NQ_(?:bars5m|fp5m|depth5m)\.csv\.gz|of/NQ_meta\.json|of/manifest\.json|of/NQ_paper\.json\.gz|of/NQ_lane\.json\.gz|of/NQ_conflog\.json\.gz|"     # day-ofready (engine/ofsum.py)
+                      r"of/NQ_(?:bars5m|fp5m|depth5m|of1m)\.csv\.gz|of/NQ_meta\.json|of/manifest\.json|of/NQ_paper\.json\.gz|of/NQ_lane\.json\.gz|of/NQ_conflog\.json\.gz|"     # day-ofready (engine/ofsum.py)
                       r"bars/(?:MNQ|NQ|MES|ES|GC|MGC|SI|SIL)_(?:1m|5m)\.csv\.gz)$")
 
 
@@ -221,11 +221,11 @@ def parse_request(m, now) -> dict | None:
     t = _num(m.get("time")) or _num(j.get("t"))
     if not t or t < now - REQ_MAX_AGE_S or t > now + 600:
         return None
-    what = j.get("what") if j.get("what") in ("of", "bf") else "all"   # day-ofready: "of" = only the order-flow summaries, 400 days back
-    lo = (_et(now).date() - dt.timedelta(days=DAYS_BACK_OF if what in ("of", "bf") else DAYS_BACK)).isoformat()
-    out = {"id": rid, "since": max(since, lo), "t": int(t), "what": what}
+    what = j.get("what") if j.get("what") in ("of", "bf", "of1m") else "all"   # day-ofready: "of" = only the order-flow summaries, 400 days back
+    lo = (_et(now).date() - dt.timedelta(days=DAYS_BACK_OF if what in ("of", "bf", "of1m") else DAYS_BACK)).isoformat()
+    out = {"id": rid, "since": max(since, lo), "t": int(t), "what": what}   # night-1215-ofdata: "of1m" = engine/of1m minutes
     until = str(j.get("until") or "")
-    if what == "of" and _DAY.match(until):
+    if what in ("of", "of1m") and _DAY.match(until):
         out["until"] = until
     if what == "bf":                                               # night-of-backfill: the days the cloud holds (engine/ofbackfill)
         hb, hb0 = str(j.get("hb") or ""), str(j.get("hb0") or "")
@@ -300,10 +300,10 @@ def post_request(rid: str, since: str, now=None, env=None, http_fn=None, what: s
     (night-of-backfill): the summaries the cloud does not hold yet (extra = {"hb0", "hb", "pages"}). -> (ok, why)."""
     base, topic = feed_cfg(env)
     req = {"v": VERSION, "kind": REQ_KIND, "id": rid, "since": since, "t": int(now or time.time()),
-           "want": ["of"] if what in ("of", "bf") else ["bars", "trades"]}
-    if what in ("of", "bf"):
+           "want": ["of"] if what in ("of", "bf", "of1m") else ["bars", "trades"]}
+    if what in ("of", "bf", "of1m"):
         req["what"] = what
-        if until and what == "of":
+        if until and what in ("of", "of1m"):
             req["until"] = until
         if what == "bf":
             req.update({k: v for k, v in (extra or {}).items() if k in ("hb0", "hb", "pages")})
@@ -652,6 +652,9 @@ def answer(req: dict, now=None, root: str = ROOT, work: str | None = None, folde
     try:
         if req.get("what") == "of":                                  # day-ofready: order-flow summaries only
             return _answer_of(req, now, w, env, http_fn, dp_work, max_zip, also, sleep)
+        if req.get("what") == "of1m":                                # night-1215-ofdata: 1-minute order flow (engine/of1m, OFF by default)
+            from . import of1m
+            return of1m.answer(req, now, w, env, http_fn, dp_work, max_zip, also, sleep)
         if req.get("what") == "bf":                                  # night-of-backfill: the missing year, by ntfy's own count
             from . import ofbackfill
             return ofbackfill.answer_bf(req, now, w, env, http_fn, dp_work, max_zip, also, sleep)
@@ -831,7 +834,14 @@ def maybe_answer(now=None, env=None, say=print, work: str | None = None, spawn_f
         if any(s_.get("day") == today and "page" in s_ for s_ in (st.get("sent") or [])) or of_answered_recently(st, now):
             todo = [r for r in todo if r.get("what") != "of"]       # night-of-asks: + no 2nd cloud ask within OF_DEDUP_S
         if sum(1 for s_ in (st.get("sent") or []) if s_.get("day") == today) >= DAILY_CAP - OF_RESERVE:
-            todo = [r for r in todo if r.get("what") != "of"]       # red team 2026-11-25: an "of" ask never eats the reserve
+            todo = [r for r in todo if r.get("what") not in ("of", "of1m")]   # red team 2026-11-25: an "of" ask never eats the reserve
+        if any(r.get("what") == "of1m" for r in todo):              # night-1215-ofdata: of1m only when switched on, once a night
+            try:
+                from . import of1m as _o1
+                if not _o1.enabled(e) or _o1.answered_tonight(st, now):
+                    todo = [r for r in todo if r.get("what") != "of1m"]
+            except Exception:  # noqa: BLE001
+                todo = [r for r in todo if r.get("what") != "of1m"]
         why = None
         day = _et(now).date().isoformat()
         if todo and sum(1 for s in (st.get("sent") or []) if s.get("day") == day) >= DAILY_CAP:

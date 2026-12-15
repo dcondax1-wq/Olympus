@@ -1014,6 +1014,109 @@ def shared_of_ask(base, topic, now, window=None) -> tuple:
     return True, None, None, False
 
 
+def harvest_of(out_dir: str = OUT, kinds=("of", "of1m"), now=None, poll=None, fetch=None, save=True) -> dict:
+    """night-1215-ofdata: collect EVERY signed order-flow page still on the data topic (any session's ask: an "of" page or an
+    "of1m" page lives 3 h on ntfy, and pages nobody collected were lost for good), unpack them into out_dir and pack the store
+    (tools/of_backfill.save: data/of_store/<YYYY-MM>.ofp). Asks nothing, posts nothing. -> {"pages", "days", "of1m", "errors"}."""
+    from engine import datafeed as DF, of1m
+    now = int(now or _clock())
+    base, topic = DF.feed_cfg()
+    ok, msgs = (poll or DF.poll)(base, topic, now - 12 * 3600)
+    out = {"ok": bool(ok), "pages": 0, "days": 0, "of1m": 0, "errors": []}
+    for m in msgs if ok else []:
+        x = DF.parse_answer(m, now, base)
+        if not x or x.get("what") not in kinds or not x.get("days") or not x.get("url"):
+            continue
+        try:
+            blob = (fetch or fetch_bundle)(x)
+            if x.get("what") == "of1m":
+                out["of1m"] += len(of1m.extract(blob, out_dir))
+            else:
+                out["days"] += len(DF.extract(blob, out_dir))
+            out["pages"] += 1
+        except ValueError as e:
+            out["errors"].append(f"{x.get('req')} p{x.get('page')}: {e}")
+    if save and out["pages"]:
+        try:
+            from tools import of_backfill
+            out["store"] = of_backfill.save(out_dir)
+        except Exception as e:  # noqa: BLE001
+            out["errors"].append(f"store: {e.__class__.__name__}")
+    return out
+
+
+def latest_of1m(a, sleep=None) -> int:
+    """night-1215-ofdata: ONE "of1m" ask (engine/of1m: per-minute order flow) for the days this cloud lacks the minute file of,
+    reusing an of1m ask already on the topic (any session's, this answering night); collects the pages (OFP2, newest first).
+    0 = pages received, 2 = no answer yet (the PC answers outside 01:50-16:00 ET, only when switched on), 1 = problem."""
+    from engine import datafeed as DF, of1m
+    sleep = sleep or time.sleep
+    base, topic = DF.feed_cfg()
+    now = int(_clock())
+    have = of1m.days_held(a.out)
+    lo = (dt.date.today() - dt.timedelta(days=DF.DAYS_BACK_OF - 5)).isoformat()
+    since, until = (a.since or lo), None
+    if have and not a.since:
+        until = (dt.date.fromisoformat(have[0]) - dt.timedelta(days=1)).isoformat()   # older than what is here (newer rides later)
+    ok, msgs = DF.poll(base, topic, now - DF.OF_DEDUP_S)
+    if not ok:
+        print("Could not read the ntfy topic; no ask sent (it could double another session's ask). Run again later.")
+        return 2
+    rid, t0 = None, None
+    for m in msgs:
+        j = DF.body_of(m)
+        tm = int(DF._num(m.get("time")) or DF._num(j.get("t")))
+        if j.get("kind") == DF.REQ_KIND and j.get("what") == "of1m" and DF._ID.match(str(j.get("id") or "")) \
+                and DF.of_night(tm) == DF.of_night(now):
+            rid, t0 = str(j["id"]), tm
+    if rid:
+        print(f"1-minute order-flow ask {rid} is already out tonight ({_ago(t0)} ago): collecting its pages, no new ask.")
+    else:
+        rid = secrets.token_hex(5)
+        okp, why = DF.post_request(rid, since, now, what="of1m", until=until)
+        if not okp:
+            print(f"could not ask the PC: {why}")
+            return 1
+        t0 = now
+        print(f"Asked the PC for its 1-minute order flow {since} .. {until or 'now'} (request {rid}; one ask a night). "
+              "The PC answers only when data/of1m.on (or LE_OF1M=1) is on, outside 01:50-16:00 ET.")
+    wait_s = 60.0 * (a.wait if a.wait is not None else 9)
+    end, got, seen = time.time() + wait_s, 0, set()
+    while True:
+        ok, msgs = DF.poll(base, topic, int(t0 - 60))
+        nowp = int(_clock())
+        last = None
+        for m in msgs if ok else []:
+            x = DF.parse_answer(m, nowp, base)
+            if not x or x.get("what") != "of1m" or (x.get("req") != rid and rid not in (x.get("also") or [])):
+                continue
+            pg = int(x.get("page") or 1)
+            last = x if last is None or pg > int(last.get("page") or 1) else last
+            if pg in seen or not x.get("days"):
+                continue
+            try:
+                ds = of1m.extract(fetch_bundle(x), a.out)
+                got += len(ds)
+                seen.add(pg)
+                print(f"Received of1m page {pg}: {len(ds)} day(s) {x.get('from')} .. {x.get('to')}.")
+            except ValueError as e:
+                seen.add(pg)
+                print(f"of1m page {pg} not usable: {e}")
+        if last is not None and (not last.get("more") or last.get("more_tomorrow")) and int(last.get("page") or 1) in seen | {0}:
+            break
+        if time.time() >= end or wait_s <= 0:
+            break
+        sleep(15)
+    if got:
+        try:
+            from tools import of_backfill
+            of_backfill.save(a.out)
+        except Exception:  # noqa: BLE001
+            pass
+    print(f"1-minute order-flow days here now: {len(of1m.days_held(a.out))}")
+    return 0 if got else 2
+
+
 def run_v4(out_dir: str = OUT) -> None:
     """night-of-asks (LEAD_WIRES_v4 #1): the order-flow v4 features (research/orderflow/of_v4.py, DESIGN_v4.md) on the pulled
     days, after the battery: its forward watch list W1-W4 scores days from 2026-11-27. Never fails the pull."""
@@ -1481,6 +1584,10 @@ def main(argv=None) -> int:
     ap.add_argument("--latest", action="store_true", help="ask the PC over ntfy and import (engine/datafeed.py)")
     ap.add_argument("--of", action="store_true", help="the order-flow summaries: pages the PC pushed (tools/of_send_now.py) or one ask "
                     "a night (up to 400 days back), then the battery; with --latest also the bars")
+    ap.add_argument("--of1m", action="store_true", help="night-1215-ofdata: ONE ask a night for the PC's 1-minute order flow "
+                    "(engine/of1m; the PC answers only when switched on), then collect it")
+    ap.add_argument("--of-harvest", action="store_true", help="night-1215-ofdata: keep every order-flow page on the topic (any "
+                    "session's ask; pages live 3 h) in data/pc_days + data/of_store; asks nothing")
     ap.add_argument("--no-battery", action="store_true", help="--latest: skip the order-flow battery run")
     ap.add_argument("--since", default=None, help="--latest: first CME day to ask for (default: the newest day in data/)")
     ap.add_argument("--wait", type=float, default=None, help="--latest: minutes to wait for the PC (default 9; 0 = only ask)")
@@ -1522,6 +1629,15 @@ def main(argv=None) -> int:
         return catchup(a)
     if a.nightly:
         return nightly(a)
+    if a.of_harvest:                                            # night-1215-ofdata: keep every order-flow page on the topic
+        r = harvest_of(a.out)
+        print(f"order-flow harvest: {r['pages']} page(s), {r['days']} 5m day(s), {r['of1m']} 1m day(s)"
+              + (f"; store months {', '.join(r.get('store') or []) or 'unchanged'}" if r['pages'] else "")
+              + (f"; problems: {'; '.join(r['errors'])[:300]}" if r['errors'] else ""))
+        if not a.of and not a.of1m:
+            return 0 if r["ok"] else 2
+    if a.of1m:
+        return latest_of1m(a)
     if a.of and not a.latest:                                   # day-ofmax: `--of` alone = the order-flow pages + the battery
         rc = latest_of(a)
         if not a.no_battery and not a.dry_run:

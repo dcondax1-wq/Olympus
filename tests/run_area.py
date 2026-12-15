@@ -889,6 +889,7 @@ AREAS["kalshi"].append("kalshi_health")  # night-1215-kalshi: K8 cloud paper gap
 SLOW.add("weekly_command")
 SLOW.add("wc_depts")
 
+AREAS["pc"].append("of1m")                 # night-1215-ofdata: engine/of1m (1-minute order flow, OFF) + datafeed "of1m" asks + data_pull --of-harvest
 
 if __name__ == "__main__":
     sys.exit(main())

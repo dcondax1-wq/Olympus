@@ -26,6 +26,8 @@
 // READ-ONLY: no Account, no Order, no ATI file: it never places, changes or cancels an order and never touches incoming\.
 // Every NinjaTrader call sits in try/catch. Buffered: lines are appended once a second, so no disk write per event.
 // Disk guard: nothing is written while the le_depth drive has under 10 GB free (status low_disk=1).
+// Day budget (night-1215-ofdata): one <ROOT>_<day>.csv stops growing at DayCapMb (default 150 MB raw, ~3x a normal day;
+// le_depth\daycap_mb.txt overrides it, 5..2000, read every 15 s); rows past it are dropped, status day_cap=1 for that day.
 // C# 5 syntax only (no $"..." strings, no ?., no => members), same as LE_Feed.cs / LE_TickRec.cs.
 // Every MarketDepth member goes through REFLECTION (type found by name, event bound with Delegate.CreateDelegate, event fields
 // read by name): if this NinjaTrader build has other member names the status says depth=unavailable / flow=none and the add-on
@@ -54,7 +56,7 @@ namespace NinjaTrader.NinjaScript.AddOns
 {
     public class LE_DepthRec : AddOnBase
     {
-        public const string LE_BUILD = "f0f7560eb1";
+        public const string LE_BUILD = "9a4db02cb2";
         public const int Levels = 10;
         public const int SampleMs = 250;                                        // at most 4 regular rows a second per instrument
         public const int BigGapMs = 50;                                         // a big-change row at most every 50 ms
@@ -64,6 +66,9 @@ namespace NinjaTrader.NinjaScript.AddOns
         private static LE_DepthRec running;
         private static readonly long EpochTicks = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).Ticks;
         private static long MinFreeBytes = 10L * 1024 * 1024 * 1024;
+        public const int DayCapMbDefault = 150;                                 // night-1215-ofdata: per-file (instrument, ET day) budget
+        private static long DayCapBytes = (long)DayCapMbDefault * 1024 * 1024;
+        private volatile bool dayCapped;
         private static Func<DateTime> UtcNow = delegate { return DateTime.UtcNow; };   // the clock (a test driver swaps it)
 
         public class Inst
@@ -250,6 +255,7 @@ namespace NinjaTrader.NinjaScript.AddOns
                     on = true;
                 }
                 lowDisk = FreeBytes() < MinFreeBytes;
+                DayCapBytes = (long)ReadCapMb(Path.Combine(folder, "daycap_mb.txt")) * 1024 * 1024;
                 string names = "";
                 lock (InstLock)
                 {
@@ -260,11 +266,31 @@ namespace NinjaTrader.NinjaScript.AddOns
                     + ",on=" + (on ? "1" : "0") + ",instruments=" + names + ",depth=" + depthState + ",flow=" + (flowOk ? "ok" : "none")
                     + ",rows=" + System.Threading.Interlocked.Read(ref rows).ToString(CultureInfo.InvariantCulture)
                     + ",events=" + System.Threading.Interlocked.Read(ref events).ToString(CultureInfo.InvariantCulture)
-                    + ",low_disk=" + (lowDisk ? "1" : "0") + ",v=" + LE_BUILD + "\n");
+                    + ",low_disk=" + (lowDisk ? "1" : "0")
+                    + ",day_cap=" + (dayCapped ? "1" : "0") + ",cap_mb=" + (DayCapBytes / (1024 * 1024)).ToString(CultureInfo.InvariantCulture)
+                    + ",v=" + LE_BUILD + "\n");
             }
             catch (Exception)
             {
             }
+        }
+
+        // night-1215-ofdata: the per-day budget in MB (le_depth\daycap_mb.txt, 5..2000), else DayCapMbDefault
+        public static int ReadCapMb(string path)
+        {
+            try
+            {
+                if (File.Exists(path))
+                {
+                    int mb;
+                    if (int.TryParse(File.ReadAllText(path).Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out mb))
+                        return Math.Max(5, Math.Min(2000, mb));
+                }
+            }
+            catch (Exception)
+            {
+            }
+            return DayCapMbDefault;
         }
 
         private long FreeBytes()
@@ -678,6 +704,14 @@ namespace NinjaTrader.NinjaScript.AddOns
                     try
                     {
                         bool fresh = !File.Exists(kv.Key);
+                        long len = fresh ? 0L : new FileInfo(kv.Key).Length;
+                        if (fresh && dayCapped)
+                            dayCapped = false;                                  // a new day file: the budget starts again
+                        if (len + kv.Value.Length > DayCapBytes)
+                        {
+                            dayCapped = true;                                   // night-1215-ofdata: this day's file is full: drop
+                            continue;
+                        }
                         File.AppendAllText(kv.Key, (fresh ? Header() : "") + kv.Value);
                     }
                     catch (Exception)
