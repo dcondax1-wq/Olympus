@@ -36,7 +36,16 @@ from engine.ninjatrader import ET  # noqa: E402
 RES = []
 COLS = ["time", "open", "high", "low", "close", "volume"]
 PX = ["open", "high", "low", "close"]
-GAP = 275.5
+def _rec_gap(sym, to):
+    """The recorded Z26->H27 gap the TradingView history is back-adjusted by (data/<SYM>_rolls.json): night-1215 rolllevels,
+    the bot lifts by this (was a hand-measured 275.50 for NQ / 65.00 for ES: 5 ticks off the backtest's levels)."""
+    import json
+    with open(os.path.join(ROOT, "data", f"{sym}_rolls.json"), encoding="utf-8") as fh:
+        return float(next(r["gap"] for r in json.load(fh)["rolls"] if r["to"] == to))
+
+
+GAP = _rec_gap("NQ", "NQH27")                # 276.75
+ES_GAP = _rec_gap("ES", "ESH27")             # 63.75
 SHIFT = 308 * 86400                          # Sun 2026-02-08 18:00 EST -> Sun 2026-12-13 18:00 EST (44 weeks)
 
 
@@ -89,7 +98,7 @@ def unit():
           st is not None and st[0] == STEP_T and abs(st[1] - (GAP + 46.0)) < 1e-6 and st[2] == GAP, st)
     rep, info = pcbars.roll_repair(mixed, "NQ", "MNQ 03-27")
     d, same = maxdiff(rep, T5)
-    check("U2. repaired = the truth bar for bar (older bars +275.50, newer untouched), the input frame untouched",
+    check(f"U2. repaired = the truth bar for bar (older bars {GAP:+.2f}, the recorded gap; newer untouched), the input frame untouched",
           d < 1e-9 and same and info and info["bars"] == int((T5["time"] < STEP_T).sum())
           and maxdiff(mixed, plus(T5, -GAP, before=STEP_T))[0] < 1e-9, (d, same, info))
     check("U3. NQ chart contract names: 'NQ 03-27' works, 'MNQ 12-26' / None / '' change nothing",
@@ -123,16 +132,25 @@ def unit():
     es = T5.copy()
     for c in PX:
         es[c] = (es[c] / 3.66).round(2)                  # an ES-sized price (~7,080), same shape
-    es_mixed = plus(es, -65.0, before=STEP_T)
+    es_mixed = plus(es, -ES_GAP, before=STEP_T)
     rep_es, info_es = pcbars.roll_repair(es_mixed, "ES", "MES 03-27")
-    check("U10. ES (MES 03-27): repaired by +65.00; a 120-pt (NQ-sized) ES step changes nothing",
-          info_es is not None and info_es["gap"] == 65.0 and maxdiff(rep_es, es)[0] < 1e-6
+    check(f"U10. ES (MES 03-27): repaired by {ES_GAP:+.2f}; a 120-pt (NQ-sized) ES step changes nothing",
+          info_es is not None and info_es["gap"] == ES_GAP and maxdiff(rep_es, es)[0] < 1e-6
           and pcbars.roll_repair(plus(es, -120.0, before=STEP_T), "ES", "MES 03-27")[1] is None, info_es)
     check("U11. a symbol without a known roll (GC) and an empty frame change nothing",
           pcbars.roll_repair(mixed, "GC", "MGC 02-27")[1] is None and pcbars.roll_repair(T5.iloc[0:0], "NQ", "MNQ 03-27")[1] is None)
 
 
 # ------------------------------------------------------------------------------------------------ I. the PC bot
+def _pc(tmp, name, tv5, tv1):
+    """tests/test_roll.PC + the rolls files the real PC has in data/ (the bot reads the recorded gap there)."""
+    from tests import test_roll as R
+    pc = R.PC(tmp, name, tv5, tv1)
+    for f in ("NQ_rolls.json", "ES_rolls.json"):
+        shutil.copy(os.path.join(ROOT, "data", f), os.path.join(pc.data, f))
+    return pc
+
+
 def write_feed(folder, b1, b5, upto, inst):
     d = os.path.join(folder, "le_feed")
     os.makedirs(d, exist_ok=True)
@@ -174,7 +192,7 @@ def bot_part(tmp):
     tv_end = at(2026, 12, 3, 17, 0)                       # the PC's TradingView export ends Thu 12-03 (old month)
     mix5, mix1 = plus(T5, -GAP, before=STEP_T), plus(T1, -GAP, before=STEP_T)
 
-    pc = R.PC(tmp, "I_fix", O5[O5.time < tv_end], O1[O1.time < tv_end])
+    pc = _pc(tmp, "I_fix", O5[O5.time < tv_end], O1[O1.time < tv_end])
     polls = [at(2026, 12, 14, 9, 0), at(2026, 12, 14, 11, 30)]
     bad, levels_ok = [], []
     for now in polls:
@@ -208,7 +226,7 @@ def bot_part(tmp):
     mon_raw, pdh_raw = monday(raw5, now - 300)
     mon_fix, pdh_fix = monday(d5[d5.time < now], now - 300)
     mon_tru, pdh_tru = monday(T5[T5.time < now], now - 300)
-    check("I5. Monday rule + Friday's high: repaired = truth; the raw series' Friday high sits 275.50 low",
+    check("I5. Monday rule + Friday's high: repaired = truth; the raw series' Friday high sits the gap low",
           mon_fix == mon_tru and pdh_fix is not None and abs(pdh_fix - pdh_tru) < 1e-9
           and pdh_raw is not None and abs((pdh_tru - pdh_raw) - GAP) < 1e-6,
           (mon_raw, pdh_raw, mon_fix, pdh_fix, mon_tru, pdh_tru))
@@ -218,7 +236,7 @@ def bot_part(tmp):
                                          ("already back-adjusted", T5, T1, "MNQ 03-27", 0.0),
                                          ("a 120-pt step (not this roll)", plus(T5, -120.0, before=STEP_T),
                                           plus(T1, -120.0, before=STEP_T), "MNQ 03-27", 120.0)):
-        pc2 = R.PC(tmp, "I_" + name.split()[0] + name.split()[-1].strip("()"), O5[O5.time < tv_end] + 0 if want_off == GAP
+        pc2 = _pc(tmp, "I_" + name.split()[0] + name.split()[-1].strip("()"), O5[O5.time < tv_end] + 0 if want_off == GAP
                    else plus(O5[O5.time < tv_end], GAP - want_off), O1[O1.time < tv_end] if want_off == GAP
                    else plus(O1[O1.time < tv_end], GAP - want_off))
         now = polls[0]

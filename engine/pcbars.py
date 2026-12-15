@@ -212,10 +212,23 @@ ROLL_REPAIRS = {
     "NQ": {"to": "03-27", "gap": 275.5, "tol": 90.0, "from_et": "2026-12-09", "until_et": "2026-12-19"},
     "ES": {"to": "03-27", "gap": 65.0, "tol": 25.0, "from_et": "2026-12-09", "until_et": "2026-12-19"},
 }
-ROLL_STEP_MIN_PAUSE_S = 24 * 3600     # the weekend open only (red-team 12-13: a mid-week FOMC gap after a feed hole must not
+ROLL_STEP_MIN_PAUSE_S = 24 * 3600     # the weekend open (red-team 12-13: a mid-week FOMC gap after a feed hole must not
                                       # make it ambiguous and silently switch the repair off)
+ROLL_DAILY_PAUSE_S = 50 * 60          # night-1215: a chart switched mid-week steps at a daily 18:00 open (1 h halt) ...
+ROLL_TOL_WEEKEND = 0.35               # ... the weekend step may sit the weekend's move away from the gap (Dec: +46 pts) ...
+ROLL_TOL_DAILY = 0.15                 # ... a daily open only the 1 h halt's move: tighter (weekend steps win when both exist)
+_QM = {"03": "H", "06": "M", "09": "U", "12": "Z"}
 
 
+# night-1215 rolllevels (lead task "Roll fix: bot repairs Dec->Mar jump itself" survived): the repair above was ONE hand-made
+# entry (Dec 2026, +275.50) and ran only on the final merged frame. Two holes, both replayed on real bars
+# (research/night-1215/rolllevels/prove_mixed.py): (1) its 275.50 is not the recorded gap the TradingView history was
+# back-adjusted by (data/NQ_rolls.json Z26->H27 +276.75), so every LIT level on the PC sat 1.25 pts (5 ticks) under the
+# backtest's; (2) once the TradingView export holds bars after the roll, merge_basis no longer shifts it, the repair then lifts
+# the export's OWN already-adjusted bars a second time (Nov high +275.5 too high: a 226-pt PMH error). Now: the step is
+# lifted on NinjaTrader's bars (archive, chart file, cloud store) BEFORE they meet the history, by the RECORDED gap, and for
+# every future roll with no hand-made entry (Mar->Jun ...): roll_spec() reads <SYM>_rolls.json, the window comes from the
+# contract calendar, an unrecorded roll falls back to the carry estimate (price x carry_pct) until data_pull records it.
 def _et_midnight_ts(day: str) -> int:
     import datetime as _dt
     from zoneinfo import ZoneInfo
@@ -223,40 +236,179 @@ def _et_midnight_ts(day: str) -> int:
     return int(_dt.datetime(d.year, d.month, d.day, tzinfo=ZoneInfo("America/New_York")).timestamp())
 
 
-def roll_step(df, sym: str, contract: str | None, table: dict | None = None):
-    """(bar time of the step, measured step, gap to apply) when df holds the known roll step for `sym`, else None."""
-    r = (ROLL_REPAIRS if table is None else table).get(sym)
-    if not r or df is None or not len(df) or not contract or not str(contract).strip().endswith(r["to"]):
+def contract_code(sym: str, contract: str | None) -> str | None:
+    """'MNQ 03-27' / 'NQ 03-27' -> 'NQH27' (the rolls file's names)."""
+    import re
+    m = re.search(r"(\d{2})-(\d{2})\s*$", str(contract or ""))
+    if not m or m.group(1) not in _QM:
         return None
+    return f"{sym}{_QM[m.group(1)]}{m.group(2)}"
+
+
+def _third_friday(y: int, m: int):
+    import datetime as _dt
+    d = _dt.date(y, m, 15)
+    return d + _dt.timedelta(days=(4 - d.weekday()) % 7)
+
+
+_ROLLS_CACHE: dict = {}
+
+
+def rolls_file(sym: str, data_dir: str | None = None) -> dict:
+    """<data_dir>/<SYM>_rolls.json (the TradingView history's back-adjustment record), cached by mtime; {} when missing."""
+    p = os.path.join(data_dir or DATA_DIR, f"{sym}_rolls.json")
+    try:
+        k = os.stat(p).st_mtime_ns
+    except OSError:
+        return {}
+    hit = _ROLLS_CACHE.get(p)
+    if hit and hit[0] == k:
+        return hit[1]
+    try:
+        with open(p, encoding="utf-8") as fh:
+            j = json.load(fh)
+    except (OSError, ValueError):
+        j = {}
+    _ROLLS_CACHE[p] = (k, j)
+    return j
+
+
+def _prev_code(sym: str, code: str) -> tuple:
+    """'NQH27' -> ('NQZ26', 2026, 12): the contract rolled out of, with its expiry month."""
+    order = ["H", "M", "U", "Z"]
+    L, yy = code[len(sym)], int(code[len(sym) + 1:])
+    i = order.index(L)
+    pl, py = (order[i - 1], yy) if i else ("Z", yy - 1)
+    return f"{sym}{pl}{py:02d}", 2000 + py, {"H": 3, "M": 6, "U": 9, "Z": 12}[pl]
+
+
+def roll_spec(sym: str, to_code: str, data_dir: str | None = None) -> dict | None:
+    """The roll INTO `to_code` (e.g. NQH27): {"from", "to", "gap" (None = estimate from the price), "carry" (fraction),
+    "src" recorded|table|estimate, "from_t", "until_t"} (the step window: 9 days before the old contract's 3rd-Friday expiry,
+    NinjaTrader's rollover is 8, to the day after it), or None for a symbol without a rolls file or hand-made entry."""
+    import datetime as _dt
+    try:
+        frm, y, m = _prev_code(sym, to_code)
+    except (ValueError, IndexError, KeyError):
+        return None
+    exp = _third_friday(y, m)
+    a = _et_midnight_ts((exp - _dt.timedelta(days=9)).isoformat())
+    z = _et_midnight_ts((exp + _dt.timedelta(days=1)).isoformat())
+    j = rolls_file(sym, data_dir)
+    rec = next((r for r in j.get("rolls", []) if r.get("to") == to_code and r.get("from") == frm), None)
+    if rec is not None and rec.get("gap") not in (None, 0):
+        return {"from": frm, "to": to_code, "gap": float(rec["gap"]), "src": "recorded", "from_t": a, "until_t": z}
+    leg = ROLL_REPAIRS.get(sym)
+    if leg and contract_code(sym, leg["to"]) == to_code:
+        return {"from": frm, "to": to_code, "gap": float(leg["gap"]), "src": "table", "from_t": a, "until_t": z}
+    cp = j.get("carry_pct")
+    if not cp:
+        return None
+    cp = float(cp)
+    cp = cp / 100.0 if cp > 0.1 else cp                 # NQ stores a fraction (0.0102), ES a percent (0.856)
+    return {"from": frm, "to": to_code, "gap": None, "carry": cp, "src": "estimate", "from_t": a, "until_t": z}
+
+
+def _find_step(t, o, c, a, z, gap_at):
+    """Index of THE roll step in [a, z): exactly one weekend open (>= 24 h pause) within ROLL_TOL_WEEKEND of the gap, else
+    (no weekend candidate at all) exactly one daily open (>= 50 min) within ROLL_TOL_DAILY. None = none or ambiguous."""
+    pause = t[1:] - t[:-1]
+    inw = (t[1:] >= a) & (t[1:] < z)
+    for lo, hi, tol in ((ROLL_STEP_MIN_PAUSE_S, None, ROLL_TOL_WEEKEND), (ROLL_DAILY_PAUSE_S, ROLL_STEP_MIN_PAUSE_S, ROLL_TOL_DAILY)):
+        sel = inw & (pause >= lo) & ((pause < hi) if hi else True)
+        hits = []
+        for i in np.nonzero(sel)[0] + 1:
+            g = gap_at(int(i))
+            if g and abs((o[i] - c[i - 1]) - g) <= tol * abs(g):
+                hits.append(int(i))
+        if len(hits) == 1:
+            return hits[0]
+        if hits:                                         # two candidates of one kind: ambiguous, change nothing
+            return None
+    return None
+
+
+def roll_steps(df, sym: str, contract: str | None, data_dir: str | None = None) -> list:
+    """Every roll step left in df, newest roll first: [(bar time, measured step, gap applied, src, to)]. Looks for the roll
+    into the chart's contract and the one before it (a 120-day archive can still hold the older one)."""
+    to = contract_code(sym, contract)
+    if df is None or not len(df) or to is None:
+        return []
     try:
         t = df["time"].to_numpy(dtype=np.int64)
         o = df["open"].to_numpy(dtype=float)
         c = df["close"].to_numpy(dtype=float)
-        if len(t) < 2:
-            return None
-        a, z = _et_midnight_ts(r["from_et"]), _et_midnight_ts(r["until_et"])
-        idx = np.nonzero((t[1:] - t[:-1] >= ROLL_STEP_MIN_PAUSE_S) & (t[1:] >= a) & (t[1:] < z))[0] + 1
-        gap, tol = float(r["gap"]), float(r["tol"])
-        hits = [int(i) for i in idx if abs((o[i] - c[i - 1]) - gap) <= tol]
-        if len(hits) != 1:                               # none (already adjusted) or ambiguous: change nothing
-            return None
-        i = hits[0]
-        return int(t[i]), round(float(o[i] - c[i - 1]), 2), gap
     except Exception:
-        return None
+        return []
+    if len(t) < 2:
+        return []
+    out = []
+    for _ in range(2):
+        sp = roll_spec(sym, to, data_dir)
+        if sp is None:
+            break
+        gap_at = (lambda i, g=sp["gap"]: g) if sp["gap"] is not None else \
+                 (lambda i, cp=sp["carry"]: round(c[i - 1] * cp * 4) / 4.0)
+        i = _find_step(t, o, c, sp["from_t"], sp["until_t"], gap_at)
+        if i is not None:
+            out.append((int(t[i]), round(float(o[i] - c[i - 1]), 2), float(gap_at(i)), sp["src"], sp["to"]))
+        to = sp["from"]
+    return out
 
 
-def roll_repair(df, sym: str, contract: str | None, table: dict | None = None):
-    """(df with every bar before the known roll step moved up by the measured gap, info or None). A copy; df is untouched."""
-    st = roll_step(df, sym, contract, table)
-    if st is None:
+def roll_step(df, sym: str, contract: str | None, table: dict | None = None, data_dir: str | None = None):
+    """(bar time of the step, measured step, gap to apply) of the roll into the chart's contract, else None.
+    table = a hand-made {sym: {"to", "gap", "tol", "from_et", "until_et"}} (tests; the old Dec 2026 rule, weekend only)."""
+    if table is not None:
+        r = table.get(sym)
+        if not r or df is None or not len(df) or not contract or not str(contract).strip().endswith(r["to"]):
+            return None
+        try:
+            t = df["time"].to_numpy(dtype=np.int64)
+            o = df["open"].to_numpy(dtype=float)
+            c = df["close"].to_numpy(dtype=float)
+            if len(t) < 2:
+                return None
+            a, z = _et_midnight_ts(r["from_et"]), _et_midnight_ts(r["until_et"])
+            idx = np.nonzero((t[1:] - t[:-1] >= ROLL_STEP_MIN_PAUSE_S) & (t[1:] >= a) & (t[1:] < z))[0] + 1
+            hits = [int(i) for i in idx if abs((o[i] - c[i - 1]) - float(r["gap"])) <= float(r["tol"])]
+            if len(hits) != 1:
+                return None
+            i = hits[0]
+            return int(t[i]), round(float(o[i] - c[i - 1]), 2), float(r["gap"])
+        except Exception:
+            return None
+    st = roll_steps(df, sym, contract, data_dir)
+    to = contract_code(sym, contract)
+    st = [x for x in st if x[4] == to]
+    return st[0][:3] if st else None
+
+
+def roll_repair(df, sym: str, contract: str | None, table: dict | None = None, data_dir: str | None = None):
+    """(df with every bar before each roll step left in it lifted by that roll's gap, info or None). A copy; df untouched.
+    info = the newest roll's {"t", "step", "gap", "bars", "src", "to"} (+ "older": the same for an older roll)."""
+    if table is not None:
+        st = roll_step(df, sym, contract, table)
+        steps = [] if st is None else [(st[0], st[1], st[2], "table", contract_code(sym, contract))]
+    else:
+        try:
+            steps = roll_steps(df, sym, contract, data_dir)
+        except Exception:
+            steps = []
+    if not steps:
         return df, None
-    t0, step, gap = st
     out = df.copy()
-    m = out["time"].to_numpy(dtype=np.int64) < t0
-    for col in ("open", "high", "low", "close"):
-        out.loc[m, col] = out.loc[m, col].astype(float) + gap
-    return out, {"t": t0, "step": step, "gap": gap, "bars": int(m.sum())}
+    tt = out["time"].to_numpy(dtype=np.int64)
+    infos = []
+    for t0, step, gap, src, to in steps:
+        m = tt < t0
+        for col in ("open", "high", "low", "close"):
+            out.loc[m, col] = out.loc[m, col].astype(float) + gap
+        infos.append({"t": t0, "step": step, "gap": gap, "bars": int(m.sum()), "src": src, "to": to})
+    info = infos[0]
+    if len(infos) > 1:
+        info = {**info, "older": infos[1:]}
+    return out, info
 
 
 # ---------------------------------------------------------------------- compact transport (heartbeat branch)

@@ -537,6 +537,9 @@ class LiveBot:
             # TradingView export + the bot's own NinjaTrader archive (bridges the export's end once LE_BarFeed's 30 days move on)
             arc = self._archive(sym, tf)
             if len(arc):
+                # night-1215 rolllevels: a roll step left in the archive (old contract's own prices before it) is lifted by
+                # the RECORDED gap first, so the archive meets the back-adjusted export on one contract (no double lift)
+                arc, _rr = self._roll_fix(arc, sym, tf, "archive")
                 df, sh = pcbars.merge_basis(df, arc)
                 if sh:
                     self._nt_note(f"basis:{sym}:{tf}", "warn", f"{sym} {tf}: the TradingView history sits {-sh:+.2f} pts from "
@@ -703,6 +706,26 @@ class LiveBot:
                           every_s=3600)
         return None
 
+    def _chart_contract(self, sym):
+        """The NinjaTrader chart's contract ('MNQ 03-27'); no feed (cloud watcher, NT down): the date's front month."""
+        contract = self._nt_feed.chart_instrument(sym) if getattr(self, "_nt_feed", None) is not None else None
+        if not contract and sym in ("NQ", "ES"):
+            from engine.ninjatrader import nt_instrument
+            contract = nt_instrument("MNQ" if sym == "NQ" else "MES")
+        return contract
+
+    def _roll_fix(self, df, sym, tf, where):
+        """night-1215 rolllevels: NinjaTrader bars that still hold a contract roll step (older bars on the old month's own
+        prices) -> every older bar lifted by the recorded gap (engine/pcbars.roll_repair: <SYM>_rolls.json, any future roll;
+        fails closed). Never raises; (df, info or None)."""
+        try:
+            out, rr = pcbars.roll_repair(df, sym, self._chart_contract(sym), data_dir=DATA_DIR)
+        except Exception:
+            return df, None
+        if where == "archive":
+            self._rr_arc = {**(getattr(self, "_rr_arc", None) or {}), (sym, tf): rr and {**rr, "where": where}}
+        return out, (rr and {**rr, "where": where})
+
     def _merged(self, sym, tf, now, secs, period="5d", max_days=58):
         """Stored history + fresh bars, cleaned. A failing fresh fetch degrades to history (never raises for that)."""
         hist = self.read_hist(sym, tf)
@@ -728,6 +751,9 @@ class LiveBot:
                     self._nt_note(key, "warn", f"{sym} {tf}: {gap[2]} bars missing between the stored history "
                                   f"({_et(gap[0]):%m-%d %H:%M} ET) and the NinjaTrader feed ({_et(gap[1]):%m-%d %H:%M} ET): "
                                   "load more days on the NinjaTrader chart, or refresh the TradingView export", every_s=6 * 3600)
+            rr_src = None
+            if tf in ("1m", "5m") and recent is not None and len(recent):
+                recent, rr_src = self._roll_fix(recent, sym, tf, "feed")   # night-1215: the chart's own step, before the merge
             df, sh = pcbars.merge_basis(hist, recent)
             if sh:
                 self._nt_note(f"basis:{sym}:{tf}:feed", "warn", f"{sym} {tf}: the stored history sits {-sh:+.2f} pts from the "
@@ -738,13 +764,11 @@ class LiveBot:
             if tf in ("1m", "5m") and df is not None and len(df):
                 contract, err = None, None
                 try:
-                    contract = self._nt_feed.chart_instrument(sym) if self._nt_feed is not None else None
-                    if not contract and sym in ("NQ", "ES"):         # no NinjaTrader feed (cloud watcher, NT down): the
-                        from engine.ninjatrader import nt_instrument  # date's front month; step size + window still gate it
-                        contract = nt_instrument("MNQ" if sym == "NQ" else "MES")
-                    df, rr = pcbars.roll_repair(df, sym, contract)
+                    contract = self._chart_contract(sym)
+                    df, rr = pcbars.roll_repair(df, sym, contract, data_dir=DATA_DIR)   # safety net: normally nothing left
                 except Exception as e:
                     rr, err = None, e
+                rr = rr or rr_src or (getattr(self, "_rr_arc", {}) or {}).get((sym, tf))
                 rk = f"{sym}_{tf}"
                 was = self.health.setdefault("roll_repair", {}).get(rk)
                 self.health["roll_repair"][rk] = rr
@@ -758,7 +782,7 @@ class LiveBot:
                 if rr:
                     self._nt_note(f"rollfix:{sym}:{tf}", "warn", f"{sym} {tf}: NinjaTrader's history before {_et(rr['t']):%a %m-%d %H:%M} ET "
                                   f"was still the old contract (a {rr['step']:+.2f}-pt step at that open): moved {rr['bars']} older bars "
-                                  f"{rr['gap']:+.2f} pts onto {contract} (the measured spread), so every level is on the traded "
+                                  f"{rr['gap']:+.2f} pts onto {contract} ({rr.get('src', 'recorded')} roll gap), so every level is on the traded "
                                   "contract", every_s=86400)
         else:
             frames = [f for f in (hist, recent) if f is not None and len(f)]
