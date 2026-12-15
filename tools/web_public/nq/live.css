@@ -10,7 +10,7 @@ body { font: 15px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe U
   background: var(--bg); min-height: 100vh; overflow-x: hidden; }
 main { max-width: 560px; margin: 0 auto; padding: max(10px, env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom)); }
 h2 { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
-.lv-h2 { margin: 16px 2px 8px; } .lv-h2 small { text-transform: none; letter-spacing: 0; color: var(--faint); font-weight: 500; margin-left: 6px; }
+.lv-h2 { margin: 16px 2px 8px; } .lv-h2 small { font-size: 12px; text-transform: none; letter-spacing: 0; color: var(--faint); font-weight: 500; margin-left: 6px; }
 .lv-h3 { margin: 14px 0 6px; font-size: 13px; color: var(--dim); text-transform: uppercase; letter-spacing: .5px; }
 .num, b, .lv-pnl, .lv-grid dd { font-variant-numeric: tabular-nums; }
 
