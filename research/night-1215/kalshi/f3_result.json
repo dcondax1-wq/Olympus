@@ -1,0 +1,48 @@
+{
+ "job": "f3",
+ "teams_fee": {
+  "n": 17,
+  "clusters": 16,
+  "won": 17,
+  "lost": 0,
+  "avg_price": 0.9753,
+  "edge_per_usd": 0.0236,
+  "ci95": [
+   0.0167,
+   0.0305
+  ],
+  "net_usd": 0.39
+ },
+ "real_fee_1usd": {
+  "n": 17,
+  "clusters": 16,
+  "won": 17,
+  "lost": 0,
+  "avg_price": 0.9753,
+  "edge_per_usd": 0.0149,
+  "ci95": [
+   0.0077,
+   0.0221
+  ],
+  "net_usd": 0.25,
+  "usd_month": 0.22,
+  "bets_month": 14.8
+ },
+ "real_fee_10usd": {
+  "n": 17,
+  "clusters": 16,
+  "won": 17,
+  "lost": 0,
+  "avg_price": 0.9753,
+  "edge_per_usd": 0.023,
+  "ci95": [
+   0.0163,
+   0.0298
+  ],
+  "net_usd": 3.83,
+  "usd_month": 3.33,
+  "bets_month": 14.8
+ },
+ "verdict": "WATCH",
+ "losses": []
+}
