@@ -62,8 +62,8 @@ WHY = os.path.join(ROOT, "tools", "web_public", "why", "why.json")
 LAB = os.path.join(ROOT, "tools", "web_public", "business", "lab.json")
 REPORT = os.path.join(ROOT, "research", "learn", "night_cloud.json")
 PROTECTED = ("live_model.json", "live_model_lit.json", "live_model_engine.json", "second_model.json", "data/account_b.json")
-STEPS = ("pull", "backfill", "oos", "ofgrad", "livegap", "edge", "costs", "anatomy", "lab", "learned", "decide", "hub", "blitz", "forward", "nqsite")
-LIMIT_S = {"ofgrad": 120, "pull": 1500, "backfill": 1800, "oos": 3000, "livegap": 600, "edge": 1200, "costs": 900, "anatomy": 2400, "lab": 2400, "blitz": 3600, "forward": 900}
+STEPS = ("pull", "backfill", "oos", "ofgrad", "livegap", "missedledger", "edge", "costs", "anatomy", "lab", "learned", "decide", "hub", "blitz", "forward", "nqsite")
+LIMIT_S = {"ofgrad": 120, "pull": 1500, "backfill": 1800, "oos": 3000, "livegap": 600, "missedledger": 300, "edge": 1200, "costs": 900, "anatomy": 2400, "lab": 2400, "blitz": 3600, "forward": 900}
 CARD_MAX_BYTES = 6000
 DECIDE_MAX_NEW = 3                       # proposals added per night at most (the owner's card stays short)
 _ID = re.compile(r"[a-z0-9][a-z0-9_-]{1,39}")
@@ -180,6 +180,8 @@ def plan(a) -> list:
         out.append(("ofgrad", [["tools/of_graduate.py"]]))   # + ONE Decide card only when the pre-set gate passes; never arms anything
     if "livegap" not in skip:              # day-batch6 2026-11-26: live vs twin per account / day -> research/livegap/daily.json + journal.jsonl
         out.append(("livegap", [["tools/livegap_daily.py"]]))   # read only: never trades, sizes or edits a live file
+    if "missedledger" not in skip:         # night-1215-missedledger: every backtest signal since Oct 19 -> taken / why not + $ (reads daily.json)
+        out.append(("missedledger", [["tools/missed_ledger.py"]]))   # -> research/missedledger/ledger.json + tools/web_public/nq/missed_ledger.json
     if "edge" not in skip:
         # day-stalefiles 2026-12-03: ATLAS's edge light reads the stored run atlas_fresh_fixed, which stopped at 11-19 because nothing re-ran it:
         # replay the members on the newest bars, save the run, THEN the edge light (tools/web_public/edge.json eh.a)
