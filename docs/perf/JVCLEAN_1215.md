@@ -71,3 +71,10 @@ Renaissance pages are not in `OTHER_APPS`, so `sw.js` answers them like this:
 - **The 950 ms frame:** explained above. It is not fixable without a look change.
 - **`status_feed.json` fetched 3 times on Home:** it comes from 3 live readers (`ren-live`, `botlight`, the feed lib), each `no-cache` by design. Left as is.
 - **`olympus/warp.js`:** Home does not load it (it is not in Home's tags or the warmer). Nothing to change.
+
+## Tests
+
+- `python tests/smoke.py`: 11/11 green.
+- `run_area.py jarvis --changed origin/pc` (with the browser): 14/19 suites, 1,027 checks passed and 21 failed. **origin/pc fails the exact same 21 checks** in the same 5 suites: jarvis_skills router/search, jarvis_apps non-ASCII apps.js plus the look check, jarvis_voice, jarvis_hub (jarvis/sw.js SHELL, planner/market data, gutter, centerpiece) and jarvis_fx (dashfx load order).
+- `run_area.py olympus --changed origin/pc`: 15/23 suites, 950 passed and 9 failed. **origin/pc fails the same 9 checks in the same 8 suites** (prometheus, pantheon, olympus_nav, ascend_home, ascend_bots, home_fx, supercore, kgraph). fast_tabs passes.
+- The first run had no Python Playwright. I installed `playwright==1.63.0` to match the pre-installed Chromium; the test kit already launches `/opt/pw-browsers`.
