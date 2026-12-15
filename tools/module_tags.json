@@ -67,9 +67,29 @@
 "basis": "name",
 "tag": "site"
 },
-"argus": {
+"argus.__main__": {
 "basis": "default",
 "tag": "research"
+},
+"argus.beats": {
+"basis": "default",
+"tag": "research"
+},
+"argus.gates": {
+"basis": "closure",
+"tag": "live"
+},
+"argus.incidents": {
+"basis": "default",
+"tag": "research"
+},
+"argus.machine": {
+"basis": "default",
+"tag": "research"
+},
+"argus.watchdog": {
+"basis": "name",
+"tag": "pc-report"
 },
 "arm_report": {
 "basis": "name",
@@ -183,6 +203,26 @@
 "basis": "docstring",
 "tag": "pc-report"
 },
+"chronos.hook": {
+"basis": "default",
+"tag": "research"
+},
+"chronos.ingest": {
+"basis": "default",
+"tag": "research"
+},
+"chronos.journal": {
+"basis": "default",
+"tag": "research"
+},
+"chronos.report": {
+"basis": "name",
+"tag": "pc-report"
+},
+"chronos.sim": {
+"basis": "default",
+"tag": "research"
+},
 "chronos_hook": {
 "basis": "default",
 "tag": "research"
@@ -214,6 +254,10 @@
 "confluence_search": {
 "basis": "name",
 "tag": "research"
+},
+"contracts": {
+"basis": "closure",
+"tag": "live"
 },
 "copy_accounts": {
 "basis": "closure",
@@ -422,6 +466,30 @@
 "heartbeat": {
 "basis": "name",
 "tag": "pc-report"
+},
+"hermes.adapter": {
+"basis": "default",
+"tag": "research"
+},
+"hermes.core": {
+"basis": "default",
+"tag": "research"
+},
+"hermes.journal": {
+"basis": "default",
+"tag": "research"
+},
+"hermes.ready": {
+"basis": "default",
+"tag": "research"
+},
+"hermes.sim": {
+"basis": "default",
+"tag": "research"
+},
+"hermes.states": {
+"basis": "default",
+"tag": "research"
 },
 "hidden_bots": {
 "basis": "docstring",
@@ -675,6 +743,10 @@
 "basis": "closure",
 "tag": "live"
 },
+"net_watch": {
+"basis": "default",
+"tag": "research"
+},
 "new_accounts": {
 "basis": "default",
 "tag": "research"
@@ -732,6 +804,10 @@
 "tag": "live"
 },
 "nt_truth": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"of1m": {
 "basis": "docstring",
 "tag": "pc-report"
 },
@@ -794,6 +870,22 @@
 "of_lane": {
 "basis": "name",
 "tag": "research"
+},
+"of_new": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"of_new2": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"of_new3": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"of_new_night": {
+"basis": "docstring",
+"tag": "pc-report"
 },
 "of_paper": {
 "basis": "docstring",
@@ -935,6 +1027,10 @@
 "basis": "docstring",
 "tag": "pc-report"
 },
+"poll_waterfall": {
+"basis": "closure",
+"tag": "live"
+},
 "poseidon_eval": {
 "basis": "w1211 of-live: trades an eval account (OFF, owner phrase)",
 "tag": "live"
@@ -978,6 +1074,10 @@
 "recovery": {
 "basis": "docstring",
 "tag": "pc-report"
+},
+"recovery_ladder": {
+"basis": "default",
+"tag": "research"
 },
 "remote_ctl": {
 "basis": "name",
