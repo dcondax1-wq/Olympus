@@ -1,4 +1,4 @@
-/* MOTION3D (day-olymp3d 2026-12-07, motion3d.js). OLYMPUS NIGHT colours (violet #9d59ee, gold #f1c14b, mint #77db89, red #ff5d73).
+/* MOTION3D (day-olymp3d 2026-12-07, motion3d.js). NQ Summit colours since day-skin-trading 2026-12-15 (greys, gold #f1c14b, mint #77db89, red #ff5d73).
    Transform / opacity only for everything that moves (60 fps on an iPhone: no layout, no paint loops); loops run only on
    .m3-in (on screen) and stop while the page is hidden (html.m3-hidden). html.m3-still (reduced motion / 3D Off) = nothing moves. */
 

@@ -324,7 +324,7 @@ def test_page(shots=False):
               return { area: S.area ? S.area.data().length : 0, tag: S.tag ? S.tag.data().length : 0, tagCol: S.tag ? S.tag.options().color : '', pulse: d && !d.hidden,
                 three: !!window.NQCHART3D || [...document.scripts].some((x) => /nqchart3d/.test(x.src)), btn: document.querySelector('#chart3dBtn').textContent,
                 pressed: document.querySelector('#chart3dBtn').getAttribute('aria-pressed') }; }""")
-            check("c. the glow-up: a violet area under the day's closes, the last price as a GOLD tag + a pulsing dot on the newest close; 3D not fetched until asked; the toggle says 3D",
+            check("c. the glow-up: a soft grey area under the day's closes, the last price as a GOLD tag + a pulsing dot on the newest close; 3D not fetched until asked; the toggle says 3D",
                   g["area"] == 180 and g["tag"] == 1 and g["tagCol"].lower() == "#f1c14b" and g["pulse"] and not g["three"] and g["btn"] == "3D" and g["pressed"] == "false", g)
             p.locator("#chart3dBtn").click()
             try:

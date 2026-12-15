@@ -211,7 +211,7 @@
     var bw = 0.34 / span, full = span < 150;
     // the floor: plane glow, price grid, time grid
     var corners = [me.proj(0, 0, 0, cs), me.proj(1, 0, 0, cs), me.proj(1, 1, 0, cs), me.proj(0, 1, 0, cs)];
-    var gr = g.createLinearGradient(0, corners[3][1], 0, corners[0][1]); gr.addColorStop(0, 'rgba(157,89,238,' + (0.04 + 0.04 * T) + ')'); gr.addColorStop(1, 'rgba(157,89,238,' + (0.14 + 0.12 * T) + ')');
+    var gr = g.createLinearGradient(0, corners[3][1], 0, corners[0][1]); gr.addColorStop(0, 'rgba(167,172,179,' + (0.04 + 0.04 * T) + ')'); gr.addColorStop(1, 'rgba(167,172,179,' + (0.14 + 0.12 * T) + ')');
     poly(g, corners, gr, null);
     g.lineWidth = 1; g.font = FONT; g.textBaseline = 'middle';
     var step = niceStep((me.y1 - me.y0) / 5), gp;
@@ -263,7 +263,7 @@
     if (T > 0.02 && pts.length > 1) {
       var cp = []; for (i = i0; i <= i1; i += st) cp.push(me.proj(F(i), me.vy(C[i].close), zmax * 0.35 * T, cs));
       g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); for (i = cp.length - 1; i >= 0; i--) g.lineTo(cp[i][0], cp[i][1]); g.closePath();
-      var cg = g.createLinearGradient(0, cp[0][1] - 40, 0, pts[0][1] + 30); cg.addColorStop(0, 'rgba(122, 125, 129, 0)'); cg.addColorStop(1, 'rgba(157,89,238,' + (0.4 * T).toFixed(3) + ')'); g.fillStyle = cg; g.fill();
+      var cg = g.createLinearGradient(0, cp[0][1] - 40, 0, pts[0][1] + 30); cg.addColorStop(0, 'rgba(122, 125, 129, 0)'); cg.addColorStop(1, 'rgba(167,172,179,' + (0.4 * T).toFixed(3) + ')'); g.fillStyle = cg; g.fill();
     }
     g.globalCompositeOperation = 'lighter';
     var tr = function (w, a) { g.beginPath(); for (var j = 0; j < pts.length; j++) { if (j) g.lineTo(pts[j][0], pts[j][1]); else g.moveTo(pts[j][0], pts[j][1]); } g.lineWidth = w; g.strokeStyle = a; g.stroke(); };

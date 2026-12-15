@@ -780,11 +780,11 @@ export function heroScene(canvas, getBars) {
     S2.px += (S2.tx - S2.px) * 0.06; S2.py += (S2.ty - S2.py) * 0.06;
     ctx.setTransform(S2.dpr, 0, 0, S2.dpr, 0, 0); ctx.clearRect(0, 0, w, h);
     const hz = h * 0.58 + S2.py * 6;                         // the horizon
-    // the floor grid in perspective (violet), scrolling slowly toward the viewer
+    // the floor grid in perspective (grey), scrolling slowly toward the viewer
     ctx.lineWidth = 1;
     for (let i = 0; i < 14; i++) {
       const k = ((i + (still ? 0 : t * 0.35)) % 14) / 14, y = hz + (h - hz) * k * k;
-      ctx.strokeStyle = `rgba(157, 89, 238, ${0.05 + 0.22 * k})`; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      ctx.strokeStyle = `rgba(167, 172, 179, ${0.04 + 0.14 * k})`; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
     }
     for (let i = -10; i <= 10; i++) {
       const xb = w / 2 + i * w * 0.11 + S2.px * 10, xt = w / 2 + i * w * 0.018 + S2.px * 3;
