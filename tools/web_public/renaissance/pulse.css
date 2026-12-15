@@ -1,16 +1,16 @@
 /* RIGHT NOW + OPS + the opening film (night-d-intro 2026-12-10). Shared by the opener (index.html) and Home (home.html).
-   OLYMPUS NIGHT: black #000, cards #16131e, violet outlines #3e255e / #4d2e76, glow #9d59ee, gold accents #f1c14b, mint #77db89.
+   Graphite (owner 2026-12-15, no violet): black #000, cards #121518, grey outlines #2f3235 / #3b3e41, glow #7a7d80, gold accents #f1c14b, mint #77db89.
    Every slot has a fixed size (no layout shift when the numbers land); money figures are silver, never a big red number. */
 .pulse {
-  --pz-card: #16131e; --pz-vio: #3e255e; --pz-vio2: #4d2e76; --pz-glow: #9d59ee; --pz-gold: #f1c14b; --pz-mint: #77db89;
-  --pz-text: #f4f3f8; --pz-muted: #a59db6; --pz-faint: #7d7591; --pz-neg: #d79a95;
+  --pz-card: #121518; --pz-vio: #2f3235; --pz-vio2: #3b3e41; --pz-glow: #7a7d80; --pz-gold: #f1c14b; --pz-mint: #77db89;
+  --pz-text: #f1f4f7; --pz-muted: #9ea1a4; --pz-faint: #76797c; --pz-neg: #d79a95;
   position: relative; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 22px; color: var(--pz-text);
   background:
-    radial-gradient(130% 90% at 100% 0%, rgba(157, 89, 238, .26), transparent 55%),
+    radial-gradient(130% 90% at 100% 0%, rgba(122, 125, 128, .26), transparent 55%),
     radial-gradient(90% 70% at 0% 100%, rgba(241, 193, 75, .07), transparent 60%),
-    linear-gradient(180deg, #1c1729 0%, #16131e 55%, #120f19 100%);
+    linear-gradient(180deg, #171a1d 0%, #121518 55%, #0e1114 100%);
   border: 1px solid var(--pz-vio2);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 0 0 1px rgba(157, 89, 238, .08), 0 22px 48px -22px rgba(157, 89, 238, .6), 0 2px 6px rgba(0, 0, 0, .5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 0 0 1px rgba(122, 125, 128, .08), 0 22px 48px -22px rgba(122, 125, 128, .6), 0 2px 6px rgba(0, 0, 0, .5);
   isolation: isolate;
 }
 .pulse::before { content: ""; position: absolute; left: 18px; right: 18px; top: -1px; height: 1px; border-radius: 1px; pointer-events: none;
@@ -25,7 +25,7 @@
 /* the hero: today's $ across every account (sim) */
 .pz-today { display: flex; flex-direction: column; gap: 2px; min-height: 44px; border-radius: 14px; }
 .pz-big { display: flex; align-items: center; gap: 8px; height: 52px; font-size: 46px; line-height: 52px; font-weight: 700; letter-spacing: -.035em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pz-big .fig, .pz-v.fig { background: linear-gradient(180deg, #fff 0%, #e6e3ee 55%, #a9a3b8 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pz-big .fig, .pz-v.fig { background: linear-gradient(180deg, #fff 0%, #e1e4e7 55%, #a3a6a9 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .pmk { width: 0; height: 0; flex: none; border-left: 7px solid transparent; border-right: 7px solid transparent; opacity: 0; transition: opacity .3s; }
 .pmk.up { border-bottom: 10px solid var(--pz-mint); opacity: 1; filter: drop-shadow(0 0 6px rgba(119, 219, 137, .55)); }
 .pmk.dn { border-top: 10px solid var(--pz-neg); opacity: 1; }
@@ -33,7 +33,7 @@
 
 /* bots + next payout */
 .pz-two { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 8px; }
-.pz-cell { display: flex; flex-direction: column; gap: 3px; min-width: 0; min-height: 44px; padding: 10px 12px; border-radius: 15px; background: rgba(0, 0, 0, .34); border: 1px solid rgba(77, 46, 118, .7);
+.pz-cell { display: flex; flex-direction: column; gap: 3px; min-width: 0; min-height: 44px; padding: 10px 12px; border-radius: 15px; background: rgba(0, 0, 0, .34); border: 1px solid rgba(59, 62, 65, .7);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035); transition: transform .18s cubic-bezier(.2, .7, .2, 1); }
 .pz-v { display: block; height: 24px; font-size: 18px; line-height: 24px; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .pz-dot { width: 8px; height: 8px; border-radius: 4px; flex: none; background: var(--pz-faint); }
@@ -43,7 +43,7 @@
 .pulse[data-bots="trade"] .pz-bots { border-color: rgba(241, 193, 75, .55); }
 .pulse[data-bots="down"] .pz-bots { border-color: rgba(215, 154, 149, .55); }
 @keyframes pzBeat { 50% { transform: scale(1.35); opacity: .7; } }
-.pz-bar { display: block; height: 5px; margin-top: 3px; border-radius: 3px; background: #241d33; overflow: hidden; }
+.pz-bar { display: block; height: 5px; margin-top: 3px; border-radius: 3px; background: #1e2124; overflow: hidden; }
 .pz-bar i { display: block; height: 100%; width: 100%; border-radius: 3px; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, #a77d1d, var(--pz-gold) 70%, #ffe7a3); box-shadow: 0 0 10px rgba(241, 193, 75, .45);
   transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
 .pulse[data-ready] .pz-pay { border-color: rgba(241, 193, 75, .7); }
@@ -55,16 +55,16 @@
 .pulse[data-state="cached"] .pz-note { color: var(--pz-gold); }
 
 /* OPS: health at a glance (bot running / bars fresh / armed), opens the Ops page */
-.ops { --o: var(--pz-faint, #7d7591); display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 12px; border-radius: 999px; color: #e9e6f1; text-decoration: none;
-  background: rgba(10, 8, 15, .72); border: 1px solid rgba(77, 46, 118, .8); font-size: 12.5px; line-height: 16px; -webkit-tap-highlight-color: transparent; min-width: 0; }
+.ops { --o: var(--pz-faint, #76797c); display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 12px; border-radius: 999px; color: #e4e7ea; text-decoration: none;
+  background: rgba(6, 9, 12, .72); border: 1px solid rgba(59, 62, 65, .8); font-size: 12.5px; line-height: 16px; -webkit-tap-highlight-color: transparent; min-width: 0; }
 .ops[data-lvl="ok"] { --o: #77db89; }
 .ops[data-lvl="warn"] { --o: #f1c14b; border-color: rgba(241, 193, 75, .55); }
 .ops[data-lvl="bad"] { --o: #e0918a; border-color: rgba(224, 145, 138, .65); background: rgba(40, 12, 14, .55); }
 .ops-dot { width: 8px; height: 8px; border-radius: 4px; flex: none; background: var(--o); box-shadow: 0 0 9px var(--o); }
 .ops-k { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 10.5px; color: var(--o); flex: none; }
-.ops-t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #dcd8e6; font-variant-numeric: tabular-nums; }
-.ops-chev { width: 14px; height: 14px; flex: none; color: #8a829c; }
-.ops:active { background: rgba(157, 89, 238, .14); }
+.ops-t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #d7dadd; font-variant-numeric: tabular-nums; }
+.ops-chev { width: 14px; height: 14px; flex: none; color: #838689; }
+.ops:active { background: rgba(122, 125, 128, .14); }
 
 /* Home: the greeting steps back so the money line leads */
 .ob2 .hx-greet { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -87,29 +87,29 @@ body.t-obsidian.night { --bg: #000; background: #000; }
 .night .opener .art { background-color: #000; }
 .night .opener .art::after { background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 16%, rgba(0,0,0,0) 34%, rgba(0,0,0,.8) 50%, #000 63%); }
 .night .opener .aura { position: absolute; left: 50%; top: 25.3%; width: 520px; height: 520px; margin: -260px 0 0 -260px; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(157, 89, 238, .42), rgba(157, 89, 238, .14) 45%, transparent 72%); mix-blend-mode: screen; opacity: .8; }
+  background: radial-gradient(closest-side, rgba(122, 125, 128, .42), rgba(122, 125, 128, .14) 45%, transparent 72%); mix-blend-mode: screen; opacity: .8; }
 .night .opener .glint { background: radial-gradient(circle, rgba(255, 244, 214, .62) 0%, rgba(241, 193, 75, .22) 32%, rgba(241, 193, 75, 0) 62%); }
-.night .opener .wmtop { background: linear-gradient(100deg, #c9c3d6 0%, #fff 30%, #f1c14b 48%, #fff 62%, #c9c3d6 100%); background-size: 260% 100%; background-position: 100% 0;
+.night .opener .wmtop { background: linear-gradient(100deg, #c3c6c9 0%, #fff 30%, #f1c14b 48%, #fff 62%, #c3c6c9 100%); background-size: 260% 100%; background-position: 100% 0;
   -webkit-background-clip: text; background-clip: text; color: transparent; }
 .night .opener .top { min-height: 44px; gap: 10px; }
 .night .opener .hero h1, .night .opener .hero p { text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 0 18px rgba(0, 0, 0, .85); }
-.night .opener .hero p { color: #d6d1e2; }
+.night .opener .hero p { color: #d0d3d6; }
 .night .opener .hero { position: relative; }
 .night .opener .hero::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: min(460px, 112%); height: 150%; transform: translate(-50%, -50%); border-radius: 50%;
   background: radial-gradient(closest-side, rgba(0, 0, 0, .62), rgba(0, 0, 0, .3) 60%, transparent); pointer-events: none; }
 .night .opener .top .ops { flex: 0 1 auto; max-width: calc(100% - 90px); }
 @media (max-width: 440px) { .night .opener .op-date { display: none; } .night .opener .top .ops { max-width: 100%; } }
-.night .doors { background: rgba(22, 19, 30, .78); border-color: #4d2e76; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 18px 40px -20px rgba(157, 89, 238, .5); }
-.night .door + .door { border-top-color: rgba(77, 46, 118, .55); }
-.night .door .ic { color: #f1c14b; background: linear-gradient(145deg, #241d33, #120f19); border-color: #4d2e76; }
-.night .door .val { color: #e9e6f1; }
+.night .doors { background: rgba(18, 21, 24, .78); border-color: #3b3e41; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 18px 40px -20px rgba(122, 125, 128, .5); }
+.night .door + .door { border-top-color: rgba(59, 62, 65, .55); }
+.night .door .ic { color: #f1c14b; background: linear-gradient(145deg, #1e2124, #0e1114); border-color: #3b3e41; }
+.night .door .val { color: #e4e7ea; }
 .night .btn-silver { background: linear-gradient(180deg, #ffe08f 0%, #f1c14b 60%, #d9a52f 100%); color: #140f04; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 10px 30px -8px rgba(241, 193, 75, .45); }
 .night :focus-visible { outline-color: #f1c14b; }
 .opener .pulse.compact { margin: 2px 0 10px; }
 .pulse.compact { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px; border-radius: 20px; }
 .pulse.compact .pz-head, .pulse.compact .ops { display: none; }
 .pulse.compact .pz-two { display: contents; }
-.pulse.compact .pz-today { padding: 10px 12px; border-radius: 15px; background: rgba(0, 0, 0, .34); border: 1px solid rgba(77, 46, 118, .7); gap: 3px; }
+.pulse.compact .pz-today { padding: 10px 12px; border-radius: 15px; background: rgba(0, 0, 0, .34); border: 1px solid rgba(59, 62, 65, .7); gap: 3px; }
 .pulse.compact .pz-big { height: 24px; font-size: 20px; line-height: 24px; letter-spacing: -.02em; gap: 5px; }
 .pulse.compact .pmk { border-left-width: 5px; border-right-width: 5px; }
 .pulse.compact .pmk.up { border-bottom-width: 7px; } .pulse.compact .pmk.dn { border-top-width: 7px; }
@@ -121,8 +121,8 @@ body.t-obsidian.night { --bg: #000; background: #000; }
   .night .opener .inner { max-width: 860px; }
   .night .doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .night .door + .door { border-top: 0; }
-  .night .door:nth-child(n+3) { border-top: 1px solid rgba(77, 46, 118, .55); }
-  .night .door:nth-child(even) { border-left: 1px solid rgba(77, 46, 118, .55); }
+  .night .door:nth-child(n+3) { border-top: 1px solid rgba(59, 62, 65, .55); }
+  .night .door:nth-child(even) { border-left: 1px solid rgba(59, 62, 65, .55); }
   .night .opener .enter { width: 100%; max-width: 420px; margin-left: auto; margin-right: auto; }
 }
 @media (max-width: 360px) { .pulse.compact { gap: 6px; padding: 8px; } .pulse.compact .pz-cell, .pulse.compact .pz-today { padding: 8px 9px; } .pulse.compact .pz-v { font-size: 14px; } }
@@ -152,7 +152,7 @@ html.ri .opener .pulse { animation: riUp 560ms cubic-bezier(.2, .7, .2, 1) 1280m
 html.ri .opener .doors { animation: riUp 600ms cubic-bezier(.2, .7, .2, 1) 1400ms both; }
 html.ri .opener .enter, html.ri .opener .foot { animation: riUp 560ms cubic-bezier(.2, .7, .2, 1) 1520ms both; }
 .ri-skip { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); z-index: 5; text-align: center; font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
-  color: rgba(233, 230, 241, .55); pointer-events: none; animation: riHint 1900ms ease both; }
+  color: rgba(228, 231, 234, .55); pointer-events: none; animation: riHint 1900ms ease both; }
 @keyframes riVeil { from { opacity: 1; } to { opacity: 0; } }
 @keyframes riArt { from { transform: scale(1.16) translateY(14px); } to { transform: none; } }
 @keyframes riAura { from { opacity: 0; transform: scale(.25); } 55% { opacity: 1; } to { opacity: .8; transform: none; } }

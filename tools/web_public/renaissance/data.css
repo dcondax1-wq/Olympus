@@ -1,9 +1,9 @@
-/* DATA tab (day-kgraph 2026-12-14). OLYMPUS NIGHT: black, cards #16131e, violet outlines #3e255e / #4d2e76 with a #9d59ee glow,
+/* DATA tab (day-kgraph 2026-12-14). OLYMPUS NIGHT: black, cards #121518, violet outlines #2f3235 / #3b3e41 with a #7a7d80 glow,
    gold accents #f1c14b, mint #77db89; the graph itself ice blue on near-black like the full Knowledge Graph. */
 body.dt {
-  --bg: #000; --card: #16131e; --vl: #3e255e; --vl2: #4d2e76; --glow: #9d59ee; --gold: #f1c14b; --mint: #77db89; --ice: #8fd6ed;
-  --red: #ff8a80; --text: #f4f5f7; --muted: #a39fb0; --faint: #77728a;
-  --tab-bg: rgba(8, 6, 12, .86); --tab-line: rgba(77, 46, 118, .55); --tab-on: #f1c14b; --tab-off: #8b8698;
+  --bg: #000; --card: #121518; --vl: #2f3235; --vl2: #3b3e41; --glow: #7a7d80; --gold: #f1c14b; --mint: #77db89; --ice: #8fd6ed;
+  --red: #ff8a80; --text: #f4f5f7; --muted: #9ea1a4; --faint: #727578;
+  --tab-bg: rgba(4, 7, 10, .86); --tab-line: rgba(59, 62, 65, .55); --tab-on: #f1c14b; --tab-off: #85888b;
   background: #000;
   overflow-x: hidden;
 }
@@ -11,7 +11,7 @@ body.dt {
 .dt .hq-top .brand { min-height: 44px; }
 .dt-ask {
   min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 22px; display: inline-flex; align-items: center; gap: 6px;
-  border: 1px solid var(--vl); background: rgba(22, 19, 30, .8); color: #e9e3f6; font-size: 14px; font-weight: 500;
+  border: 1px solid var(--vl); background: rgba(18, 21, 24, .8); color: #e3e6e9; font-size: 14px; font-weight: 500;
 }
 .dt-ask svg { width: 18px; height: 18px; }
 .dt-head { display: flex; flex-direction: column; gap: 6px; }
@@ -22,7 +22,7 @@ body.dt {
   position: relative; display: block; height: 330px; border-radius: 22px; overflow: hidden; isolation: isolate;
   background: radial-gradient(120% 90% at 50% 45%, #0b1218 0%, #05070a 60%, #020203 100%);
   border: 1px solid var(--vl2);
-  box-shadow: 0 0 0 1px rgba(157, 89, 238, .08), 0 10px 40px rgba(157, 89, 238, .16), inset 0 1px 0 rgba(255, 255, 255, .04);
+  box-shadow: 0 0 0 1px rgba(122, 125, 128, .08), 0 10px 40px rgba(122, 125, 128, .16), inset 0 1px 0 rgba(255, 255, 255, .04);
 }
 .dt-hero canvas { position: absolute; inset: 0; z-index: 0; transform-origin: 50% 46%; }
 .dt-hero.drift canvas { animation: dtDrift 28s ease-in-out infinite alternate; }
@@ -41,7 +41,7 @@ body.dt {
 .dt-hero:active { transform: scale(.995); }
 
 .dt-groups { list-style: none; margin: -6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.dt-groups li { font-size: 12px; color: var(--muted); padding: 4px 10px; border-radius: 999px; background: rgba(22, 19, 30, .7); border: 1px solid rgba(62, 37, 94, .6); }
+.dt-groups li { font-size: 12px; color: var(--muted); padding: 4px 10px; border-radius: 999px; background: rgba(18, 21, 24, .7); border: 1px solid rgba(47, 50, 53, .6); }
 .dt-groups b { color: #e6f6fb; font-weight: 600; }
 
 /* the sources */
@@ -50,14 +50,14 @@ body.dt {
 .dt-wait { margin: 8px 2px; }
 .dt-card {
   position: relative; display: flex; flex-direction: column; gap: 8px; min-height: 44px; padding: 12px 13px 11px; border-radius: 18px;
-  background: linear-gradient(180deg, #1a1624 0%, var(--card) 100%); border: 1px solid var(--vl);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03), 0 0 0 0 rgba(157, 89, 238, 0); transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  background: linear-gradient(180deg, #15181b 0%, var(--card) 100%); border: 1px solid var(--vl);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03), 0 0 0 0 rgba(122, 125, 128, 0); transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
-.dt-card:hover, .dt-card:focus-visible { border-color: var(--vl2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03), 0 0 22px rgba(157, 89, 238, .22); }
+.dt-card:hover, .dt-card:focus-visible { border-color: var(--vl2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03), 0 0 22px rgba(122, 125, 128, .22); }
 .dt-card:active { transform: scale(.992); }
 .dt-card-head { display: flex; align-items: flex-start; gap: 11px; }
 .dt-ic { flex: 0 0 34px; width: 34px; height: 34px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center;
-  background: rgba(157, 89, 238, .12); border: 1px solid rgba(157, 89, 238, .32); color: #d9c6ff; }
+  background: rgba(122, 125, 128, .12); border: 1px solid rgba(122, 125, 128, .32); color: #cccfd2; }
 .dt-ic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .dt-card-title { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .dt-card-title strong { font-size: 15.5px; line-height: 20px; font-weight: 600; color: var(--text); }
@@ -65,12 +65,12 @@ body.dt {
 .dt-chev { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 2px; fill: none; stroke: var(--faint); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .dt-big { display: flex; align-items: baseline; gap: 7px; }
 .dt-big b { font-size: 25px; line-height: 30px; font-weight: 650; letter-spacing: -.02em; color: var(--gold); }
-.dt-big span { font-size: 13px; color: #d7d2e2; }
+.dt-big span { font-size: 13px; color: #d1d4d7; }
 .dt-stats { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.dt-stats div { min-width: 0; padding: 6px 8px; border-radius: 11px; background: rgba(0, 0, 0, .32); border: 1px solid rgba(62, 37, 94, .45); }
+.dt-stats div { min-width: 0; padding: 6px 8px; border-radius: 11px; background: rgba(0, 0, 0, .32); border: 1px solid rgba(47, 50, 53, .45); }
 .dt-stats dt { font-size: 10px; line-height: 13px; color: var(--faint); text-transform: uppercase; letter-spacing: .05em; overflow-wrap: anywhere; }
-.dt-stats dd { margin: 2px 0 0; font-size: 13.5px; line-height: 18px; font-weight: 600; color: #ece8f5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dt-line { font-size: 12.5px; line-height: 17px; color: #c5c0d2; overflow-wrap: anywhere; }
+.dt-stats dd { margin: 2px 0 0; font-size: 13.5px; line-height: 18px; font-weight: 600; color: #e7eaed; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dt-line { font-size: 12.5px; line-height: 17px; color: #bfc2c5; overflow-wrap: anywhere; }
 .dt-card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; padding-top: 2px; }
 .dt-age { font-size: 11.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
 .dt-age::before { content: ""; width: 7px; height: 7px; border-radius: 4px; background: var(--faint); flex: 0 0 auto; }

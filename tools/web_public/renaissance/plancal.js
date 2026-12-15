@@ -68,7 +68,7 @@ export function openItem(it) {
     b.appendChild(h('p', { class: 'lead', text: `${C.fmtTime(it.start)} (your phone's time) · ${it.sub || ''}` }));
     if (it.kind === 'econ') b.appendChild(h('p', { class: 'src', text: econInfo().text }));
     if (it.kind === 'market') b.appendChild(h('p', { class: 'src', text: 'Shown so you can plan around the session. It does not block your free time: the bots trade on their own.' }));
-    if (it.kind === 'k7') b.appendChild(h('p', { class: 'src', text: 'From the live PC report (renaissance/ren-live.js). Open the MFFU page for the accounts.' }), h('a', { class: 'btn soft', href: '../business/mffu.html' }, 'Open MFFU accounts'));
+    if (it.kind === 'k7') b.appendChild(h('p', { class: 'src', text: 'From the live PC report (renaissance/ren-live.js). Open the MFFU center for the accounts.' }), h('a', { class: 'btn soft', href: 'mffu.html' }, 'Open the MFFU center'));
   });
 }
 

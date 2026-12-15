@@ -66,8 +66,8 @@ function draw() {
   /* bot health */
   const bots = [{ dept: 'nq', status: M.pc.state === 'down' ? 'problem' : '', title: M.pc.label, sub: M.pc.sub + (M.pc.heardT ? ` · heard ${R.et ? R.et(M.pc.heardT).hm : ''} ET` : ''), href: 'trading.html' }];
   M.accounts.slice(0, 3).forEach((a) => bots.push({ dept: 'nq', title: a.bot === 'lit' ? a.name.replace(/^Zlarior/, (window.OLYMPUS_NAMES || {}).bot || 'Zlarior') : a.name,
-    sub: `${a.toGo != null ? F.money(Math.round(a.toGo)) + ' ' + a.goalWord : ''}${a.room != null ? ` · ${F.money(Math.round(a.room))} drawdown room` : ''}`, right: a.today != null ? `${F.money(a.today, true)} today` : '', href: '../business/mffu.html' }));
-  if (M.accounts.length > 3) bots.push({ dept: 'nq', title: `+ ${M.accounts.length - 3} more accounts`, sub: 'All on My MFFU Accounts', href: '../business/mffu.html' });
+    sub: `${a.toGo != null ? F.money(Math.round(a.toGo)) + ' ' + a.goalWord : ''}${a.room != null ? ` · ${F.money(Math.round(a.room))} drawdown room` : ''}`, right: a.today != null ? `${F.money(a.today, true)} today` : '', href: 'mffu.html' }));
+  if (M.accounts.length > 3) bots.push({ dept: 'nq', title: `+ ${M.accounts.length - 3} more accounts`, sub: 'All in the MFFU center', href: 'mffu.html' });
   for (const u of ((SRC && SRC.updates && SRC.updates.items) || []).filter((x) => x && x.lvl === 'warn' && !/^(watch|feed:)/.test(String(x.k)))) bots.push({ dept: 'nq', status: 'problem', title: cut(u.txt, 90), sub: "Claude's watch", href: '../nq/pchealth.html' });
   list($('hBots'), bots.slice(0, 6), row, 'No PC report yet.');
   /* waiting on you */

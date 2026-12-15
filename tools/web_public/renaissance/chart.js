@@ -25,7 +25,7 @@
     for (var g = 0; g <= 3; g++) {
       var gv = lo + span * g / 3, gy = y(gv);
       el("line", { x1: 0, x2: plotW, y1: gy, y2: gy, stroke: o.grid || "rgba(255,255,255,.06)", "stroke-width": 1 }, svg);
-      var t = el("text", { x: W - 4, y: gy + 4, "text-anchor": "end", fill: o.text || "#8f88a6", "font-size": 10.5, "font-family": "Inter, system-ui", "font-variant-numeric": "tabular-nums" }, svg);
+      var t = el("text", { x: W - 4, y: gy + 4, "text-anchor": "end", fill: o.text || "#898c8f", "font-size": 10.5, "font-family": "Inter, system-ui", "font-variant-numeric": "tabular-nums" }, svg);
       t.textContent = Math.round(gv).toLocaleString("en-US");
     }
     var step = plotW / bars.length, bw = Math.max(2, Math.min(9, step * 0.62));
@@ -37,15 +37,15 @@
     });
     // last price line + tag
     var last = bars[bars.length - 1][4], ly = y(last);
-    el("line", { x1: 0, x2: plotW, y1: ly, y2: ly, stroke: o.accent || "#9575EA", "stroke-width": 1, "stroke-dasharray": "3 4", opacity: 0.9 }, svg);
-    el("rect", { x: plotW + 2, y: ly - 10, width: padR - 4, height: 20, rx: 6, fill: o.accent || "#9575EA" }, svg);
+    el("line", { x1: 0, x2: plotW, y1: ly, y2: ly, stroke: o.accent || "#86898c", "stroke-width": 1, "stroke-dasharray": "3 4", opacity: 0.9 }, svg);
+    el("rect", { x: plotW + 2, y: ly - 10, width: padR - 4, height: 20, rx: 6, fill: o.accent || "#86898c" }, svg);
     var lt = el("text", { x: plotW + padR / 2, y: ly + 4, "text-anchor": "middle", fill: o.accentInk || "#0B0916", "font-size": 10.5, "font-weight": 600, "font-family": "Inter, system-ui" }, svg);
     lt.textContent = Math.round(last).toLocaleString("en-US");
     // date labels
     var first = new Date(bars[0][0] * 1000), lastD = new Date(bars[bars.length - 1][0] * 1000);
     var opt = o.intraday ? { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" } : { month: "short", day: "numeric", timeZone: "UTC" };
     [[4, first, "start"], [plotW - 4, lastD, "end"]].forEach(function (d) {
-      var tx = el("text", { x: d[0], y: H - 6, "text-anchor": d[2], fill: o.text || "#8f88a6", "font-size": 10.5, "font-family": "Inter, system-ui" }, svg);
+      var tx = el("text", { x: d[0], y: H - 6, "text-anchor": d[2], fill: o.text || "#898c8f", "font-size": 10.5, "font-family": "Inter, system-ui" }, svg);
       tx.textContent = d[1].toLocaleString("en-US", opt);
     });
     return { last: last, prev: bars.length > 1 ? bars[bars.length - 2][4] : last };
