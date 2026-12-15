@@ -161,6 +161,35 @@ def main() -> int:
                 check(f"refused: {name}", not os.listdir(td))
     check("datafeed.DAY_FILE allows the 1m file (store round trip)", bool(DF.DAY_FILE.match("days/2026-11-02/of/NQ_of1m.csv.gz")))
 
+    print("the delta proxy (research/night-1215/ofdata/delta_proxy.py)")
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("dproxy", os.path.join(ROOT, "research", "night-1215", "ofdata", "delta_proxy.py"))
+    DPX = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(DPX)
+    rng = np.random.default_rng(3)
+    n = 600
+    c = 21000 + np.cumsum(rng.normal(0, 2, n))
+    bars = pd.DataFrame({"time": 1790000000 + 300 * np.arange(n), "open": np.r_[c[0], c[:-1]], "close": c,
+                         "volume": rng.integers(200, 900, n)})
+    bars["high"] = bars[["open", "close"]].max(axis=1) + 0.5
+    bars["low"] = bars[["open", "close"]].min(axis=1) - 0.5
+    pf = DPX.proxy_frame(bars)
+    check("proxy columns", all(k in pf for k in ("tick", "clv", "dp", "zsv100", "bvc100", "bvct100")))
+    up = pf.dp > 0
+    check("BVC sign = price-change sign", bool((np.sign(pf.bvc100[up]) >= 0).all() and (np.sign(pf.bvc100[~up & (pf.dp < 0)]) <= 0).all()))
+    check("|BVC| <= volume", bool((pf.bvc100.abs() <= pf.volume + 1e-9).all()))
+    y = 4 * pf.dp + rng.normal(0, 1, n)
+    sc = DPX.score(y, pf.dp, pf.volume, np.arange(n) < n // 2)
+    check("score: r and the fitted slope", sc["r"] > 0.9 and abs(sc["k"] - 4) < 0.3, str(sc))
+    res = os.path.join(ROOT, "research", "night-1215", "ofdata", "proxy_results.json")
+    if os.path.exists(res):
+        with tempfile.TemporaryDirectory() as td:
+            bp, op = os.path.join(td, "NQ_5m.csv"), os.path.join(td, "out.csv")
+            bars.to_csv(bp, index=False)
+            DPX.emit(bp, op, res)
+            e = pd.read_csv(op)
+            check("--emit: a calibrated dproxy per bar + its error", len(e) == n and {"dproxy", "err_sd"} <= set(e.columns))
+
     print("safety (ast)")
     src = open(os.path.join(ROOT, "engine", "of1m.py"), encoding="utf-8").read()
     names = {(n.module or "") for n in ast.walk(ast.parse(src)) if isinstance(n, ast.ImportFrom)} | \
