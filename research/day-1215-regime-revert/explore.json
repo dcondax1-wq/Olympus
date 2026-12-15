@@ -1,0 +1,244 @@
+{
+ "persistence": {
+  "LT": {
+   "lag1": -0.17,
+   "prev3_vs_next": -0.25,
+   "best_quarter": "2024Q4",
+   "best_quarter_usd": 292,
+   "positive_months": 9,
+   "months": 36
+  },
+  "AKP": {
+   "lag1": 0.0,
+   "prev3_vs_next": -0.0,
+   "best_quarter": "2024Q2",
+   "best_quarter_usd": 353,
+   "positive_months": 10,
+   "months": 36
+  },
+  "EXP": {
+   "lag1": -0.05,
+   "prev3_vs_next": -0.11,
+   "best_quarter": "2024Q1",
+   "best_quarter_usd": 638,
+   "positive_months": 13,
+   "months": 36
+  },
+  "PBP": {
+   "lag1": 0.23,
+   "prev3_vs_next": 0.13,
+   "best_quarter": "2025Q4",
+   "best_quarter_usd": 205,
+   "positive_months": 11,
+   "months": 36
+  },
+  "AP": {
+   "lag1": -0.15,
+   "prev3_vs_next": -0.08,
+   "best_quarter": "2024Q1",
+   "best_quarter_usd": 781,
+   "positive_months": 16,
+   "months": 36
+  },
+  "DP": {
+   "lag1": 0.27,
+   "prev3_vs_next": 0.33,
+   "best_quarter": "2025Q2",
+   "best_quarter_usd": 1462,
+   "positive_months": 13,
+   "months": 36
+  },
+  "BP": {
+   "lag1": -0.31,
+   "prev3_vs_next": -0.04,
+   "best_quarter": "2024Q3",
+   "best_quarter_usd": 929,
+   "positive_months": 15,
+   "months": 36
+  },
+  "VCP": {
+   "lag1": 0.16,
+   "prev3_vs_next": 0.04,
+   "best_quarter": "2026Q1",
+   "best_quarter_usd": 270,
+   "positive_months": 12,
+   "months": 36
+  },
+  "ORR": {
+   "lag1": -0.0,
+   "prev3_vs_next": 0.05,
+   "best_quarter": "2026Q1",
+   "best_quarter_usd": 1040,
+   "positive_months": 15,
+   "months": 36
+  },
+  "BALFAIL": {
+   "lag1": -0.17,
+   "prev3_vs_next": -0.06,
+   "best_quarter": "2024Q1",
+   "best_quarter_usd": 104,
+   "positive_months": 2,
+   "months": 36
+  },
+  "NPOC": {
+   "lag1": -0.03,
+   "prev3_vs_next": -0.25,
+   "best_quarter": "2024Q3",
+   "best_quarter_usd": 938,
+   "positive_months": 11,
+   "months": 36
+  },
+  "ONI": {
+   "lag1": 0.05,
+   "prev3_vs_next": -0.28,
+   "best_quarter": "2026Q3",
+   "best_quarter_usd": 774,
+   "positive_months": 7,
+   "months": 36
+  }
+ },
+ "basket_by_gex_tercile": {
+  "low": [
+   1690,
+   -5.9,
+   0.86
+  ],
+  "mid": [
+   1688,
+   -6.7,
+   0.82
+  ],
+  "high": [
+   1678,
+   -7.4,
+   0.8
+  ]
+ },
+ "basket_by_vix_tercile": {
+  "low": [
+   1690,
+   -5.2,
+   0.83
+  ],
+  "mid": [
+   1688,
+   -6.6,
+   0.83
+  ],
+  "high": [
+   1678,
+   -8.3,
+   0.82
+  ]
+ },
+ "basket_by_ts3_tercile": {
+  "low": [
+   1692,
+   -7.8,
+   0.78
+  ],
+  "mid": [
+   1679,
+   -6.9,
+   0.81
+  ],
+  "high": [
+   1685,
+   -5.3,
+   0.87
+  ]
+ },
+ "basket_by_prng_tercile": {
+  "low": [
+   1688,
+   -3.9,
+   0.89
+  ],
+  "mid": [
+   1683,
+   -6.5,
+   0.83
+  ],
+  "high": [
+   1685,
+   -9.7,
+   0.77
+  ]
+ },
+ "basket_by_onr_tercile": {
+  "low": [
+   1693,
+   -8.3,
+   0.77
+  ],
+  "mid": [
+   1685,
+   -4.3,
+   0.88
+  ],
+  "high": [
+   1678,
+   -7.5,
+   0.82
+  ]
+ },
+ "basket_by_vvix_tercile": {
+  "low": [
+   1687,
+   -4.2,
+   0.87
+  ],
+  "mid": [
+   1687,
+   -9.2,
+   0.76
+  ],
+  "high": [
+   1682,
+   -6.7,
+   0.85
+  ]
+ },
+ "basket_by_dix_tercile": {
+  "low": [
+   1688,
+   -9.5,
+   0.77
+  ],
+  "mid": [
+   1683,
+   -5.6,
+   0.85
+  ],
+  "high": [
+   1685,
+   -5.0,
+   0.87
+  ]
+ },
+ "basket_by_gex_sign": {
+  "neg": [
+   132,
+   -11.3,
+   0.78
+  ],
+  "pos": [
+   4924,
+   -6.6,
+   0.83
+  ]
+ },
+ "basket_by_news": {
+  "False": [
+   4460,
+   -7.2,
+   0.81
+  ],
+  "True": [
+   596,
+   -2.7,
+   0.93
+  ]
+ },
+ "gex_negative_days_share": 0.029
+}
