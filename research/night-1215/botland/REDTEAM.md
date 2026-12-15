@@ -56,7 +56,7 @@ Nothing reverted: every branch is safe with the fixes above.
 | `bump_versions --check --base origin/pc` / `site_checks.py` | ok / all fine | |
 | Branch suites | every number in the table above, all green | |
 
-GATE_LINE
+**Gate:** `python tools/update_gate.py --base origin/pc --candidate HEAD` -> `update gate: SAME  no trade differs on 7680 polls | news window identical on 1448 probes around 10 Tier-1 release(s)` (base 9f97343c04 -> candidate fd4d735a1a, sessions 12-01 .. 12-14). No diff to explain: loopspeed's ATLAS reorder / shrink-only sizing and every OFF flag change no trade on these 10 sessions.
 
 ## Owner-only yes/no (nothing here is on)
 1. ATLAS E4 late entry (protected LIMIT 45-120 s late): yes/no. On = `python -X utf8 -m engine.account_b --late-entry on` + the live phrase (research says a Sim day first).
