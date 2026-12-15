@@ -209,6 +209,48 @@ def build(pc_days: str | None = None) -> dict:
                                 "tools/live_trades.py), the old heartbeat snapshot before it, and at run time the PC's 15-minute feed."}}
 
 
+def strategy_of(r: dict, live: list) -> tuple:
+    """night-payday 12-15 (lead): (the strategy that FIRED a live fill, its ATLAS member). A row's "bot" used to be its ACCOUNT's bot,
+    so the ATLAS signals the Zlarior accounts take (the combo lane: Dec 2 02:30 MACD, Dec 4 10:15 S/R, Dec 9 03:05 EMA / 09:30 MACD)
+    were summed as LIT: "LIT -$1,760" = paper -$1,538 + real LIT signals -$992 + ATLAS signals +$770. A fill is ATLAS when it carries
+    an ATLAS member, sits on an ATLAS account, or enters the same minute + side as a live ATLAS-member fill; else LIT."""
+    if r.get("m"):
+        return "ATLAS", r["m"]
+    acct_bot = (LT.ACCOUNTS.get(r.get("ak") or "") or (None, None))[1]
+    k = (int(r.get("t") or 0) // 60, r.get("side"))
+    twin = next((x for x in live if x is not r and x.get("m") and (int(x.get("t") or 0) // 60, x.get("side")) == k), None)
+    if twin:
+        return "ATLAS", twin["m"]
+    if acct_bot == "ATLAS":
+        return "ATLAS", ""
+    return "LIT", ""
+
+
+def money(rows: list, accts: dict) -> dict:
+    """The REAL money of the file: src="live" rows only (backtest and paper are never money), by the strategy that fired each fill and
+    by account. The booked $ is the PC ledger's: the model's exit price, copied to every account that took the signal (the cloud gets
+    no per-account exit fill), so an account's sum can differ from its balance; tools/truth_check.py compares the two."""
+    by_s, by_a, pap = {}, {}, {"n": 0, "usd": 0.0}
+    for r in rows:
+        u = float(r.get("usd") or 0)
+        if r.get("src") == "paper":
+            pap["n"] += 1
+            pap["usd"] = round(pap["usd"] + u, 2)
+        if r.get("src") != "live":
+            continue
+        s = by_s.setdefault(r["bot"], {"n": 0, "usd": 0.0})
+        s["n"] += 1
+        s["usd"] = round(s["usd"] + u, 2)
+        a = by_a.setdefault(r.get("ak") or "?", {"name": r.get("an"), "n": 0, "usd": 0.0, "LIT": 0.0, "ATLAS": 0.0, "from": r["day"], "to": r["day"]})
+        a["n"] += 1
+        a["usd"] = round(a["usd"] + u, 2)
+        a[r["bot"]] = round(a.get(r["bot"], 0.0) + u, 2)
+        a["from"], a["to"] = min(a["from"], r["day"]), max(a["to"], r["day"])
+    return {"basis": "src=live rows only (real MFFU fills), by the strategy that fired each fill and by account; backtest and paper are not money",
+            "by_strategy": by_s, "by_account": by_a, "paper_not_money": pap,
+            "caveat": "booked $ = the PC ledger's model exit price, the same $ on every account that took the signal; the balance is the truth"}
+
+
 def scrub(bundle: dict) -> dict:
     """ASCEND 3.7 (audit finding 13, 2026-12-09): the file is public, so no live row may carry a PC slot id. Every live row's "ak" goes
     through live_trades.public_key (acctb25k_2x -> z25k2; an unknown id -> an opaque "new_xxxxxx"), its "an" / "id" follow, rows that
@@ -228,15 +270,30 @@ def scrub(bundle: dict) -> dict:
             continue
         seen.add(r.get("id"))
         rows.append(r)
+    live = [r for r in rows if r.get("src") == "live"]
+    for r in live:                                   # night-payday: "bot" = the strategy that fired the fill, the account stays in ak / an
+        r["bot"], m = strategy_of(r, live)
+        if m and not r.get("m"):
+            r["m"] = m
+    lit_min = {(int(r.get("t") or 0) // 60, r.get("side")) for r in live if r["bot"] == "LIT"}
+    rows = [r for r in rows if not (r.get("src") == "paper" and (int(r.get("t") or 0) // 60, r.get("side")) in lit_min)]   # the paper twin of a real fill
+    upto = {}
+    for r in rows:
+        k = f"{r['src']}_{str(r['bot']).lower()}"
+        upto[k] = max(upto.get(k, ""), r["day"])
+    if b.get("upto") is not None:
+        b["upto"] = {**{k: v for k, v in b["upto"].items() if not k.startswith(("live_", "paper_"))}, **upto}
     b["trades"] = rows
     b["n"] = len(rows)
     accts = {}
     for r in rows:
         if r.get("src") == "live" and r.get("ak"):
-            ac = accts.setdefault(r["ak"], {"name": r.get("an"), "bot": r.get("bot"), "n": 0, "from": r["day"], "to": r["day"]})
+            ac = accts.setdefault(r["ak"], {"name": r.get("an"), "bot": (LT.ACCOUNTS.get(r["ak"]) or (None, None))[1] or r.get("bot"),
+                                            "n": 0, "from": r["day"], "to": r["day"]})
             ac["n"] += 1
             ac["from"], ac["to"] = min(ac["from"], r["day"]), max(ac["to"], r["day"])
     b["accts"] = accts
+    b["money"] = money(rows, accts)
     return b
 
 

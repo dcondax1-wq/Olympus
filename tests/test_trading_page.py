@@ -75,7 +75,7 @@ PINNED = os.path.join(AK.ROOT, "tests", "fixtures", "trading", "trades_pinned.js
 def _no_branch(b: dict) -> dict:
     """the bundle without what only the PC's data branch adds (its LIVE rows, accts, data_branch, n)"""
     rows = [t for t in b.get("trades") or [] if not (t.get("src") == "live" and str(t.get("id", "")).startswith("live.") and t.get("ak"))]
-    return {k: v for k, v in b.items() if k not in ("trades", "n", "accts", "data_branch", "upto")} | {"trades": [t for t in rows if t.get("src") != "live"]}
+    return {k: v for k, v in b.items() if k not in ("trades", "n", "accts", "data_branch", "upto", "money")} | {"trades": [t for t in rows if t.get("src") != "live"]}
 
 
 def current_or_branch_built(tj: dict) -> tuple:
@@ -378,7 +378,7 @@ def test_live():
               and '"balance"' not in bundle_txt and FULL_A not in json.dumps(ob) and FULL_B not in json.dumps(ob))
         # 3. graceful: no data branch yet (today) = the same trades.json as before
         check("d. no data branch yet: trades.json builds the same as without it (no crash, no live rows invented)",
-              _no_branch(TE.build(os.path.join(tmp, "missing"))) == _no_branch(json.loads(AK.read(os.path.join(D, "trades.json"))))
+              _no_branch(TE.scrub(TE.build(os.path.join(tmp, "missing")))) == _no_branch(json.loads(AK.read(os.path.join(D, "trades.json"))))
               and TE.build(os.path.join(tmp, "missing"))["data_branch"] is None and not any(str(t["id"]).startswith("live.z") for t in TE.build(os.path.join(tmp, "missing"))["trades"])
               and LT.load(os.path.join(tmp, "missing")) == [])
         # 4. the page core: feed rows (fresh only), merge per account, dedupe against the file and the board copy

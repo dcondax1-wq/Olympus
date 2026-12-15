@@ -382,8 +382,8 @@ def p4_node(post, now):
     check("p. Brain: the market block, a tight feed's '6/10' steps, 'HH:MM words' think lines split", o["market"]["phase"] == "ranging" and o["tight"] == "6/10"
           and o["think"] == [{"hm": "09:05", "text": "a line"}, {"hm": "", "text": "no time"}], (o["market"], o["tight"], o["think"]))
     lit, at = o["lit"], o["atlas"]
-    check("p. data: LIT trades = the real file's live + paper + the PC's newest (a closed +$212); stats count real closed trades only (paper apart)",
-          lit["rows"][0] == "live:closed:212" and lit["st"]["n"] == o["liveOnly"] + 1 and lit["st"]["paperN"] == 3 and lit["st"]["weekN"] == 1 and round(lit["st"]["week"]) == 212, lit)
+    check("p. data: LIT trades = the real file's live + paper + the PC's newest (a closed +$212); stats count real closed trades only (paper apart; 2 paper rows: the Oct 28 paper twin of the real fill is dropped, night-payday)",
+          lit["rows"][0] == "live:closed:212" and lit["st"]["n"] == o["liveOnly"] + 1 and lit["st"]["paperN"] == 2 and lit["st"]["weekN"] == 1 and round(lit["st"]["week"]) == 212, lit)
     check("p. data: ATLAS's open trade from the post is open (not in the stats), PF / win rate from closed trades", at["rows"][0] == "live:open:37.5" and at["st"]["open"] and at["st"]["n"] == 3
           and abs(at["st"]["pf"] - 6.363) < 0.01 and round(at["st"]["win"]) == 33, at["st"])
     check("p. data: the same trade in the file and the post is counted once", o["dedupe"] == 3, o["dedupe"])

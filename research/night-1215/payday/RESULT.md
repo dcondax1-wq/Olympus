@@ -22,6 +22,27 @@ Tonight's forecast (2026 Jul-Oct-like market, median first payout, ESTIMATE): AT
 Caveat (written in the file's note): the 25K #2 and both Rapids start from their session count / $25,000 (the sim takes no
 balance for them), so their dates run a little late and R2 = R25 exactly.
 
+## Part 2 (lead 12-15 03:33): trades.json money by strategy
+
+| What | Before | Now |
+|---|---|---|
+| "bot" of a real fill | the ACCOUNT's bot: ATLAS signals on the Zlarior accounts summed as LIT ("LIT -$1,760" = paper -$1,538 + real -$222) | the STRATEGY that fired it (ATLAS member copied); the account stays in ak / an, accts[].bot keeps the account's own bot |
+| Paper rows | 3, one (Oct 28 03:43) the paper twin of the real fill | 2; the twin of a real fill is dropped; paper is never money |
+| Real money summary | none | trades.json "money": src=live only, by strategy and by account |
+| truth_check | only "last trade missing" | per eval account: PC balance - start vs the file's real trades; > $50 = warn with the $ gap |
+
+Real money in the file now (booked $, live only): **LIT signals -$992 (4 fills)**, **ATLAS signals +$2,800 (20 fills)**: ATLAS funded
++$1,895, ATLAS on the Zlarior accounts +$770 (50K +$679, 25K #2 +$91), Rapids +$135. Zlarior 50K = -$100 (LIT -$779, ATLAS +$679).
+(The lead's "+$2,030 ATLAS funded" did not reproduce: the file's ATLAS funded 25K rows add to +$1,894.79.)
+
+truth_check now flags the missing trades with $: **Zlarior 50K balance +$1,565 vs the file's -$100 = $1,665 missing**; **Zlarior 25K #2
++$454 vs -$122 = $576 missing**. Rapid EOD 25K (+$256 vs +$236) and #2 (-$108 vs -$101) are within $50. The missing rows (Nov 30 +
+Dec 1 on the 50K per execlab) can't be rebuilt in the cloud: the PC's day folders (data branch / pc-data) are not here.
+
+Commission: the engine books MFFU's $1.90 (engine/sizing.LIVE_COMM). Only the two LIT stop exits (Oct 28, Dec 3) show $2.40 a
+micro, so the difference is about $2 in total. Every booked $ is the model's exit, copied across accounts. Not "fixed" by a guess.
+The per-account truth is the balance, now compared by truth_check.
+
 ## Files
 - `tools/money/payday_plan.py`: `--asof live` (live_state / apply_live / start_day / sessions_between / board_now); plan-only
   nights keep the last full run's lever rows.
@@ -31,7 +52,9 @@ balance for them), so their dates run a little late and R2 = R25 exactly.
 - `tools/truth_check.py`: `pr_row()` fills room / to pass for the trimmed post's eval lanes.
 - Data refreshed by the tool: `research/lab/payday_plan.json`, `tools/web_public/business/payday.json` (date 2026-12-15),
   `tools/web_public/nq/news_week.json`, `tools/web_public/nq/markets_daily.json`.
-- Tests: new `tests/test_payday_night.py` (22/22, areas money + board), `tests/test_learn_night.py` updated for the step (64/64).
+- Part 2: `tools/trading_export.py` (strategy_of, money, scrub), `tools/truth_check.py` (LEDGER_GAP_USD), refreshed trades.json;
+  tests updated: test_trading_page (compares the scrubbed build, 55/55), test_pillars (paper rows 3 -> 2; its other 5 reds are base).
+- Tests: new `tests/test_payday_night.py` (30/30, areas money + board), `tests/test_learn_night.py` updated for the step (64/64).
 
 ## Tests
 - `tests/test_payday_night` 22/22, `test_learn_night` 64/64, `test_zeus_hub` 36/36, `test_owner_manual` 19/19, `test_payout_minfirst` pass.

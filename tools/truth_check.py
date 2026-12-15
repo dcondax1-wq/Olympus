@@ -46,6 +46,7 @@ ACCTS = {"z50k": {"name": "Zlarior 50K", "pc": ("mffu50k_eval", "lit"), "plan": 
 # the trades.json account key of each (tools/live_trades.ACCOUNTS)
 # owner 2026-12-07 21:50 ET: "No, not bought" (Rapid EOD 50K #3): its PC slot exists, no account behind it
 NOT_BOUGHT = {"rapid3"}
+LEDGER_GAP_USD = 50.0          # night-payday: balance vs trades.json real $ per eval account; under this = rounding / commission
 AK = {"z50k": "z50k", "z25k2": "z25k2", "atlas": "atlas25f", "rapid": "rapid25", "rapid2": "rapid2", "rapid3": "rapid3"}
 # plan constants a page may print that are not an account's state (start, floors, buffers, targets, payout lines)
 CONST = {25000, 24000, 25100, 26100, 26350, 26500, 26850, 27100, 52600, 26000, 50000, 48000, 50100, 52100, 53000, 53600, 54100, 51000, 24500, 25500, 26250}
@@ -291,6 +292,22 @@ def feed_checks(site: str, now: float, feed_file: str | None = None) -> dict:
             newest = max((r.get("day") or "" for r in rows), default="none")
             flag("info", "trading/trades.json", f"{row['name']}: the {last['day']} trade ({money(last['usd'])}) is not in the file yet (newest {newest}); "
                  "pages must add the PC post's trades (Trading does: feedRows)")
+    # night-payday 12-15: the file's REAL money per eval account (src=live only, paper / backtest never money) vs the PC's own balance:
+    # an eval started at $25,000 / $50,000, so balance - start is every real $ it made; a gap = trades missing from trades.json (the lead:
+    # Nov 30 + Dec 1 on the 50K) or hand trades / fees the file never saw. Funded accounts restart at $0 mid-file: not compared.
+    for k, row in T.items():
+        if row.get("funded") or row.get("balance") is None or row.get("stopped"):
+            continue
+        start = 50000.0 if ACCTS[k]["plan"] in ("builder50k", "rapideod50") else 25000.0
+        rows = [r for r in _l(tj.get("trades")) if isinstance(r, dict) and r.get("src") == "live" and r.get("ak") == AK[k]]
+        if not rows and not tj:
+            continue
+        got = round(sum(_f(r.get("usd")) or 0.0 for r in rows), 2)
+        gap = round(row["balance"] - start - got, 2)
+        if abs(gap) > LEDGER_GAP_USD:
+            flag("warn", "trading/trades.json", f"{row['name']}: the PC balance says {money(row['balance'] - start)} since the start, the file's "
+                 f"{len(rows)} real trades add to {money(got)}: {money(gap)} of real P&L is not in trades.json (missing trades or hand closes)",
+                 money(got), money(row["balance"] - start))
     # ages
     def iso_age(s):
         try:
