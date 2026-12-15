@@ -4,7 +4,7 @@ tags:
   - bot/lit
   - src/live
   - result/loss
-  - cause/turned
+  - cause/never
 type: "trade"
 bot: "LIT"
 src: "live"
@@ -17,7 +17,7 @@ r: -1.03
 pnl: -437.0
 result: "loss"
 account: "zlarior"
-cause: "turned"
+cause: "never"
 news:
   - "FOMC rate decision"
   - "FOMC press conference"
@@ -40,12 +40,12 @@ span: "Jul-Oct 2026"
 | Micros | 5 |
 | Risk $ | $425 |
 | Minutes in | 19 |
-| Best (MFE) | +0.95R |
-| Worst (MAE) | -1.01R |
+| Best (MFE) | -5.56R |
+| Worst (MAE) | -7.52R |
 
 ## Why it lost (reason codes)
 
-- Main cause: [[Lesson worked then turned|turned]]: It worked (+0.5R or more), then turned and lost.
+- Main cause: [[Lesson never worked|never]]: It never worked: less than +0.5R in our favour before the stop.
 - Checklist: clean (a careful human would have taken it too)
 
 ## News that day

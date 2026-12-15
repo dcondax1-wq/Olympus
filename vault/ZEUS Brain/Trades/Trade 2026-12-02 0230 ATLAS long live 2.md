@@ -36,8 +36,8 @@ span: "Nov 2026 on"
 | Micros | 1 |
 | Risk $ | $41 |
 | Minutes in | 292 |
-| Best (MFE) | +9.09R |
-| Worst (MAE) | -0.68R |
+| Best (MFE) | +22.59R |
+| Worst (MAE) | -12.82R |
 
 ## After the exit (hindsight, never used by a rule)
 

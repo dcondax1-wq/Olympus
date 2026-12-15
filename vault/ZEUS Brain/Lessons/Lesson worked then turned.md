@@ -5,13 +5,13 @@ tags:
 type: "lesson"
 code: "turned"
 losers_all: 624
-losers_2026: 82
-usd_2026: -20656
+losers_2026: 79
+usd_2026: -19122
 ---
 
 # Lesson: It worked (+0.5R or more), then turned and lost
 
-> [!tip] Code `turned` · 82 losers in 2026 (-$20,656) · 624 in all backtests
+> [!tip] Code `turned` · 79 losers in 2026 (-$19,122) · 624 in all backtests
 > It worked (+0.5R or more), then turned and lost.
 > **What it teaches:** The trade was right for a while. Exit ideas (break-even, partials) were tested: check Tested and rejected first.
 
@@ -43,33 +43,34 @@ _Backtests with costs in: LIT at its live size, ATLAS at $250 a trade, BLITZ at 
 | [[Month 2026-06\|2026-06]] | 12 | -$2,568 | ATLAS, BLITZ, LIT |
 | [[Month 2026-07\|2026-07]] | 7 | -$1,454 | ATLAS, BLITZ, LIT |
 | [[Month 2026-08\|2026-08]] | 10 | -$3,159 | ATLAS, BLITZ, LIT |
-| [[Month 2026-09\|2026-09]] | 9 | -$2,109 | ATLAS, BLITZ |
-| [[Month 2026-10\|2026-10]] | 7 | -$1,643 | BLITZ, LIT |
+| [[Month 2026-09\|2026-09]] | 8 | -$1,593 | ATLAS, BLITZ |
+| [[Month 2026-10\|2026-10]] | 4 | -$496 | BLITZ, LIT |
+| [[Month 2026-11\|2026-11]] | 1 | -$129 | LIT |
 
 ## Examples
 
 ### Newest
 
-- [[Trade 2026-10-28 0343 LIT short paper|2026-10-28 03:43 LIT]] -$699 (paper)
-- [[Trade 2026-10-28 0343 LIT short live|2026-10-28 03:43 LIT]] -$437 (live)
-- [[Trade 2026-10-19 0309 LIT short paper|2026-10-19 03:09 LIT]] -$11 (paper)
+- [[Trade 2026-11-16 0616 LIT long live|2026-11-16 06:16 LIT]] -$129 (live)
 - [[Trade 2026-10-16 1500 BLITZ short|2026-10-16 15:00 BLITZ]] -$42 (backtest)
 - [[Trade 2026-10-15 1530 BLITZ long|2026-10-15 15:30 BLITZ]] -$31 (backtest)
 - [[Trade 2026-10-15 1100 BLITZ long|2026-10-15 11:00 BLITZ]] -$3 (backtest)
 - [[Trade 2026-10-08 0845 LIT short|2026-10-08 08:45 LIT]] -$419 (backtest)
 - [[Trade 2026-09-28 1130 BLITZ short|2026-09-28 11:30 BLITZ]] -$37 (backtest)
 - [[Trade 2026-09-28 0350 ATLAS long|2026-09-28 03:50 ATLAS]] -$412 (backtest)
-- [[Trade 2026-09-23 0410 ATLAS long|2026-09-23 04:10 ATLAS]] -$516 (backtest)
 - [[Trade 2026-09-22 1200 BLITZ long|2026-09-22 12:00 BLITZ]] -$26 (backtest)
 - [[Trade 2026-09-22 0310 ATLAS long 2|2026-09-22 03:10 ATLAS]] -$524 (backtest)
+- [[Trade 2026-09-22 0310 ATLAS long|2026-09-22 03:10 ATLAS]] -$523 (backtest)
+- [[Trade 2026-09-16 1100 BLITZ long|2026-09-16 11:00 BLITZ]] -$8 (backtest)
+- [[Trade 2026-09-15 1530 BLITZ short|2026-09-15 15:30 BLITZ]] -$2 (backtest)
 
 ### Biggest
 
-- [[Trade 2026-10-28 0343 LIT short paper|2026-10-28 03:43 LIT]] -$699 (paper)
 - [[Trade 2026-08-03 0202 LIT long|2026-08-03 02:02 LIT]] -$635 (backtest)
 - [[Trade 2026-01-14 0217 LIT long|2026-01-14 02:17 LIT]] -$564 (backtest)
 - [[Trade 2026-08-13 0455 ATLAS long|2026-08-13 04:55 ATLAS]] -$548 (backtest)
 - [[Trade 2026-01-02 0200 ATLAS short|2026-01-02 02:00 ATLAS]] -$525 (backtest)
+- [[Trade 2026-09-22 0310 ATLAS long 2|2026-09-22 03:10 ATLAS]] -$524 (backtest)
 
 ## Links
 

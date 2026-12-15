@@ -40,8 +40,8 @@ span: "Nov 2026 on"
 | Micros | 2 |
 | Risk $ | $173 |
 | Minutes in | 5 |
-| Best (MFE) | +0.14R |
-| Worst (MAE) | -1.93R |
+| Best (MFE) | -6.26R |
+| Worst (MAE) | -8.33R |
 
 ## Why it lost (reason codes)
 

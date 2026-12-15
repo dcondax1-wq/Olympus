@@ -38,8 +38,8 @@ span: "Jul-Oct 2026"
 | Micros | 8 |
 | Risk $ | $488 |
 | Minutes in | 325 |
-| Best (MFE) | +3.29R |
-| Worst (MAE) | -2.39R |
+| Best (MFE) | +12.36R |
+| Worst (MAE) | -6.68R |
 
 ## News that day
 
@@ -49,7 +49,7 @@ span: "Jul-Oct 2026"
 
 |  |  |
 |---|---|
-| Target reached later that session | no |
+| Target reached later that session | yes |
 
 ## Links
 

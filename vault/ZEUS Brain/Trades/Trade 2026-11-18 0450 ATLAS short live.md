@@ -4,7 +4,7 @@ tags:
   - bot/atlas
   - src/live
   - result/loss
-  - cause/wick
+  - cause/never
 type: "trade"
 bot: "ATLAS"
 src: "live"
@@ -18,7 +18,7 @@ pnl: -112.8
 result: "loss"
 account: "atlas"
 member: "MACD"
-cause: "wick"
+cause: "never"
 news:
   - "FOMC minutes"
 span: "Nov 2026 on"
@@ -40,12 +40,12 @@ span: "Nov 2026 on"
 | Micros | 2 |
 | Risk $ | $123 |
 | Minutes in | 18 |
-| Best (MFE) | +0.33R |
-| Worst (MAE) | -1.06R |
+| Best (MFE) | -8.68R |
+| Worst (MAE) | -10.06R |
 
 ## Why it lost (reason codes)
 
-- Main cause: [[Lesson shaken out|wick]]: Shaken out: stopped, then price went on to our target.
+- Main cause: [[Lesson never worked|never]]: It never worked: less than +0.5R in our favour before the stop.
 - Checklist: clean (a careful human would have taken it too)
 
 ## News that day
@@ -56,7 +56,7 @@ span: "Nov 2026 on"
 
 |  |  |
 |---|---|
-| Target reached later that session | yes |
+| Target reached later that session | no |
 
 ## Links
 

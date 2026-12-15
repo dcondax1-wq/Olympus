@@ -4,7 +4,7 @@ tags:
   - bot/lit
   - src/live
   - result/loss
-  - cause/never
+  - cause/turned
 type: "trade"
 bot: "LIT"
 src: "live"
@@ -17,7 +17,7 @@ r: -1.01
 pnl: -129.4
 result: "loss"
 account: "zlarior"
-cause: "never"
+cause: "turned"
 span: "Nov 2026 on"
 ---
 
@@ -37,12 +37,12 @@ span: "Nov 2026 on"
 | Micros | 1 |
 | Risk $ | $128 |
 | Minutes in | 44 |
-| Best (MFE) | +0.39R |
-| Worst (MAE) | -1.02R |
+| Best (MFE) | +4.70R |
+| Worst (MAE) | -3.29R |
 
 ## Why it lost (reason codes)
 
-- Main cause: [[Lesson never worked|never]]: It never worked: less than +0.5R in our favour before the stop.
+- Main cause: [[Lesson worked then turned|turned]]: It worked (+0.5R or more), then turned and lost.
 - Checklist: clean (a careful human would have taken it too)
 
 ## After the exit (hindsight, never used by a rule)

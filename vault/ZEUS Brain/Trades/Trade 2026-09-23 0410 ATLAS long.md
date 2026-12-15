@@ -4,7 +4,7 @@ tags:
   - bot/atlas
   - src/backtest
   - result/loss
-  - cause/turned
+  - cause/wick
 type: "trade"
 bot: "ATLAS"
 src: "backtest"
@@ -18,7 +18,7 @@ pnl: -515.88
 result: "loss"
 account: "atlas"
 member: "EMA"
-cause: "turned"
+cause: "wick"
 span: "Jul-Oct 2026"
 ---
 
@@ -38,19 +38,19 @@ span: "Jul-Oct 2026"
 | Micros | 11 |
 | Risk $ | $490 |
 | Minutes in | 30 |
-| Best (MFE) | +0.63R |
-| Worst (MAE) | -1.40R |
+| Best (MFE) | +13.07R |
+| Worst (MAE) | -11.03R |
 
 ## Why it lost (reason codes)
 
-- Main cause: [[Lesson worked then turned|turned]]: It worked (+0.5R or more), then turned and lost.
+- Main cause: [[Lesson shaken out|wick]]: Shaken out: stopped, then price went on to our target.
 - Checklist: clean (a careful human would have taken it too)
 
 ## After the exit (hindsight, never used by a rule)
 
 |  |  |
 |---|---|
-| Target reached later that session | no |
+| Target reached later that session | yes |
 
 ## Links
 

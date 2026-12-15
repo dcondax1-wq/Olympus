@@ -36,14 +36,14 @@ span: "Jan-Jun 2026"
 | Micros | 6 |
 | Risk $ | $447 |
 | Minutes in | 185 |
-| Best (MFE) | +1.09R |
-| Worst (MAE) | -0.60R |
+| Best (MFE) | +8.52R |
+| Worst (MAE) | -6.83R |
 
 ## After the exit (hindsight, never used by a rule)
 
 |  |  |
 |---|---|
-| Target reached later that session | no |
+| Target reached later that session | yes |
 
 ## Links
 

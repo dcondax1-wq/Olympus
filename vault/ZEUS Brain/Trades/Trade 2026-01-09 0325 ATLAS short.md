@@ -38,8 +38,8 @@ span: "Jan-Jun 2026"
 | Micros | 14 |
 | Risk $ | $483 |
 | Minutes in | 60 |
-| Best (MFE) | +1.27R |
-| Worst (MAE) | -0.80R |
+| Best (MFE) | -14.77R |
+| Worst (MAE) | -16.84R |
 
 ## News that day
 
