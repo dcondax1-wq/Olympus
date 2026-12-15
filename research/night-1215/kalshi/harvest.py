@@ -68,6 +68,9 @@ def run(job):
     os.makedirs(out_dir, exist_ok=True)
     lo, hi = ts(J["lo"]), ts(J["hi"])
     pools = J.get("pools") or [[s] for s in J["series"]]
+    only = os.environ.get("POOLS")                          # e.g. POOLS=KXINXU,KXNASDAQ100U: a second process on other pools
+    if only:
+        pools = [p for p in pools if "+".join(p) in only.split(",")]
     for pool in pools:
         s = "+".join(pool)
         path = os.path.join(out_dir, f"snap_{s}.jsonl")
