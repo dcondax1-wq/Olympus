@@ -328,6 +328,15 @@ def make_adapter(cfg: dict | None = None, **kw):
     NinjaTrader simulation account. While PAPER_ONLY a live account always keeps the file bridge, so the switch can never
     disable a live account."""
     c = cfg or {}
+    try:                                                 # night-1215-hermes, OFF by default: {"nt_exec": "hermes"} / LE_NT_EXEC=hermes
+        from . import hermes as _hm                      # AND a NinjaTrader Sim account (adapter.make returns None otherwise)
+        if _hm.wanted(c):
+            from .hermes.adapter import make as _hm_make
+            ad = _hm_make(c, **kw)
+            if ad is not None:
+                return ad
+    except Exception:  # noqa: BLE001                    # any HERMES import / build error = the file bridge, as today
+        pass
     want = str(c.get("nt_transport") or os.environ.get(TRANSPORT_ENV, "") or "file").strip().lower() == "socket"
     sim = False
     if want:
