@@ -56,9 +56,8 @@
   var on = v === '1' || (v !== '0' && !!(window.matchMedia && matchMedia('(prefers-contrast: more)').matches)); if (on) { d.classList.add('sun'); document.getElementById('sunCss').media = 'all'; } })();</script>
 <style>/* the status lines above the chart fill in a moment after the page shows (3 + 2 lines on a phone): held from the start so the chart card never jumps (phone QA 2026-11-19) */
 @media (max-width: 520px) { #status { min-height: 3lh; } #src:empty { min-height: 2lh; } }</style>
-<!-- NQ Summit look (day-skin-trading 2026-12-15): Inter + the Summit skin, last, so this page matches the Trading tab -->
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<!-- NQ Summit look (day-skin-trading 2026-12-15): the Summit skin, last, so this page matches the Trading tab (no outside address:
+     Inter where the phone has it, else the system sans) -->
 <link rel="stylesheet" href="summit.css">
 </head>
 <body>
