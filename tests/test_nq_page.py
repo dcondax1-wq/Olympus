@@ -264,7 +264,7 @@ def test_page():
                   d["kv"][0] == demo_today() and d["kv"][1].startswith("$2,580 to go to the $3,000 target") and d["dt"][0] == "Today" and len(d["trades"]) == 10 and all(re.search(r"\$[\d,]+ \(~?[+-]?\d+\.\dR\)", x) for x in d["trades"])
                   and len(d["rules"]) == 10 and all(d["rules"]) and "02:00 and 15:30 ET" in d["plan"] and "flat by 15:55 ET" in d["plan"] and d["facts"][0] == "PF 2.91, +$9,919, about $2,670 a month" and len(d["facts"]) == 3
                   and d["pill"] == "Backtest, not a promise" and "1 Jul 2026 to 16 Oct 2026" in d["factNote"], d)
-            check("c. the NQ Olympus Night look (owner 2026-11-20 16:00 ET): serif title, the pure black body", any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")) and d["bg"] == "rgb(0, 0, 0)", d)
+            check("c. the NQ Summit look (owner 2026-12-15: no Greek theme): Inter title, no serif, the #0f1012 body", "Inter" in d["font"] and not any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")) and d["bg"] == "rgb(15, 16, 18)", d)
             AK.shot(p, "nq-demo")
             # the sheet from the More card
             p.locator("#howBtn").scroll_into_view_if_needed()

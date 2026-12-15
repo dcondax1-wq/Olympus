@@ -210,8 +210,8 @@ def browser():
         srv.shutdown()
     for k in ("full-390", "none-390", "full-1440"):
         v = out[k]
-        check(f"c. {k}: no sideways scroll, no page error, GET only, taps >= 44 px, black background",
-              v["side"] <= 0 and not v["errs"] and not v["sends"] and not v["small"] and "rgb(0, 0, 0)" in v["bg"], (v["side"], v["errs"], v["sends"], v["small"], v["bg"]))
+        check(f"c. {k}: no sideways scroll, no page error, GET only, taps >= 44 px, NQ Summit background #0f1012",
+              v["side"] <= 0 and not v["errs"] and not v["sends"] and not v["small"] and "rgb(15, 16, 18)" in v["bg"], (v["side"], v["errs"], v["sends"], v["small"], v["bg"]))
         check(f"c. {k}: no broker id, no NaN / undefined", not re.search(r"MFFU[A-Z]*\d{3,}|NaN|undefined", v["text"]), v["text"][-300:])
     f = out["full-390"]
     tx = [r["tx"] for r in f["rows"]]

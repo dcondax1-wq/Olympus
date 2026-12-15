@@ -166,7 +166,7 @@ def browser():
     for k, v in o.items():
         check(f"c. {k}: no sideways scroll, no error, GET only, taps >= 44", v["side"] <= 0 and not v["errs"] and not v["sends"] and not v["small"],
               (v["side"], v["errs"], v["sends"], v["small"]))
-        check(f"c. {k}: black background", v["bg"] in ("rgb(0, 0, 0)", "rgba(0, 0, 0, 0)") or "rgb(0, 0, 0)" in v["bg"], v["bg"])
+        check(f"c. {k}: NQ Summit background #0f1012", v["bg"] in ("rgb(15, 16, 18)", "rgba(0, 0, 0, 0)") or "rgb(15, 16, 18)" in v["bg"], v["bg"])
         check(f"c. {k}: no full account id, no BLITZ", not re.search(r"MFFU[A-Z]{2,}\d{5,}", v["text"]) and "BLITZ" not in v["text"])
     f = o["fresh_trading_home"]
     check("c. trading home: 5 checklist rows kept + 8 tiles", f["rows"] >= 5 and len(f["tiles"]) == 8, (f["rows"], len(f["tiles"])))

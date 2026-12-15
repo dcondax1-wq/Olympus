@@ -237,8 +237,8 @@ def browser():
     for k, v in out.items():
         if k == "home":
             continue
-        check(f"c. {k}: no sideways scroll, no page error, GET only, taps >= 44 px, black background, no NaN / undefined",
-              v["side"] <= 0 and not v["errs"] and not v["sends"] and not v["small"] and "rgb(0, 0, 0)" in v["bg"] and not re.search(r"NaN|undefined|\[object", v["text"]),
+        check(f"c. {k}: no sideways scroll, no page error, GET only, taps >= 44 px, NQ Summit background #0f1012, no NaN / undefined",
+              v["side"] <= 0 and not v["errs"] and not v["sends"] and not v["small"] and "rgb(15, 16, 18)" in v["bg"] and not re.search(r"NaN|undefined|\[object", v["text"]),
               (v["side"], v["errs"], v["sends"], v["small"], v["bg"]))
     for k in ("full-390", "full-1440"):
         s = out[k]

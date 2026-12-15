@@ -131,7 +131,7 @@ def browser():
     for k in ("need-390", "ok-390", "old-390", "none-390", "need-1440"):
         v = out[k]
         check(f"b. {k}: 8 cards, no sideways scroll, no page error, GET only, taps >= 44 px, black background",
-              v["n"] == 8 and v["side"] <= 0 and not v["errs"] and not v["sends"] and not v["small"] and "rgb(0, 0, 0)" in v["bg"], (v["n"], v["side"], v["errs"], v["sends"], v["small"], v["bg"]))
+              v["n"] == 8 and v["side"] <= 0 and not v["errs"] and not v["sends"] and not v["small"] and "rgb(15, 16, 18)" in v["bg"], (v["n"], v["side"], v["errs"], v["sends"], v["small"], v["bg"]))
     a = out["need-390"]["all"]
     check("b. all 8 open at 390: no sideways scroll, every tap >= 44 px", len(a["open"]) == 8 and a["side"] <= 0 and not a["small"], (a["side"], a["small"]))
     n = out["need-390"]

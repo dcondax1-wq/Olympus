@@ -296,7 +296,7 @@ def browser():
         if not isinstance(v, dict):
             continue
         check(f"d. {k}: no sideways scroll, no page error, GET only to this site, taps >= 44 px, black background",
-              v["side"] <= 0 and not v["errs"] and not v["sends"] and not v["small"] and "rgb(0, 0, 0)" in v["bg"], (v["side"], v["errs"], v["sends"], v["small"], v["bg"]))
+              v["side"] <= 0 and not v["errs"] and not v["sends"] and not v["small"] and "rgb(15, 16, 18)" in v["bg"], (v["side"], v["errs"], v["sends"], v["small"], v["bg"]))
         check(f"d. {k}: no NaN / undefined / null, no account id", not re.search(r"NaN|undefined|\bnull\b|Sim10\d|MFFU", v["text"]), v["text"][-400:])
     f = out["full-390"]
     check("d. full: delta -150 + 'Today' chip ok, CVD line drawn, scrub over 3 bars on the last one", f["delta"] == "−150" and f["day"] == "today" and f["dayLvl"] == "ok"
