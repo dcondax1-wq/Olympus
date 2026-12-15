@@ -4,6 +4,34 @@ Goal: every 3D / animated app fits an iPhone-class budget, sleeps when nothing i
 Tests: `python -X utf8 -m tests.test_olympus_kit` (per-app budgets, the power layer), `... power` and `... more` run the new parts only,
 `tests.test_olympus_render` (the render core, the tier step-down).
 
+## OlyPerf p4: judged by long frames, and the phone meter (2026-12-15, day-1215-meter)
+
+OlyPerf (`tools/web_public/olympus/perf.js`) is the governor of the kept pages (NQ, Jarvis, ...). The p3 rule ("under 45 fps for 3 s = lite,
+57 fps for 10 s = full") was tuned on this container's software GL and read Low Power Mode's steady ~30 fps cap as "slow"
+(`docs/perf/VISUAL_QUALITY_GAP.md`, fix plan rows 1-2). p4:
+
+| | p3 (12-07) | p4 (12-15) |
+|---|---|---|
+| slow = lite | average < 45 fps over 3 s | over 3 s: **median frame interval > 40 ms** (under ~25 fps) **or 15%+ of frames over 50 ms** |
+| back to full | 10 s at >= 57 fps | 10 s with **median <= 36 ms and < 3% frames over 50 ms** |
+| steady 30 (Low Power Mode / Limit Frame Rate), steady 60, 120 Hz | 30 = lite, stuck | **full** (a cap is not slowness) |
+| software GL 3D (2-6 fps here) | lite | lite (median 150-500 ms) |
+| lite pixel ratio | 1.25 (17% of an iPhone's dots) | **1.5** (25%); full 2, off 1 |
+| frosted glass (backdrop-filter) | stripped on lite and off | **kept on lite**, stripped on off only (Safari composites it; the lag reports were Linux / Firefox builds) |
+| unchanged | | after 2 drops it stays lite; `?oly-tier=full\|lite\|off`; jfx / oly.fx / reduced motion; deviceMemory <= 4; 2 WebGL contexts max; btn3d coin rests on lite |
+
+`OlyPerf.stats()` now also returns `median` (ms), `long` (share of frames > 50 ms), `capped` (`lpm-30` / `60` / `120` / '' for a steady cap),
+`dpr`, `locked`; `OlyPerf.gpu()` = a live context's renderer (WEBGL_debug_renderer_info), never a new context.
+
+**Phone meter** (`tools/web_public/olympus/meter.js`, ES5, on Home, Trading, Data, More, NQ, Jarvis): a small box with the typical fps (median
+of the last 5 s), worst frame, share of frames over 50 ms, a plain label (steady ~30 = "Low Power Mode or Limit Frame Rate is on", ~60 =
+"Safari's normal 60 cap", ~120 = "120 Hz on"), OlyPerf tier + reason, pixel ratio used vs the device's, GPU name, iOS / Safari version, app or
+tab, screen size and reduced motion; updated twice a second with textContent. **Copy** puts one line on the clipboard to paste to Claude;
+x turns it off. Off by default and free while off (no loop, no timer, no DOM).
+Turn it on: `?meter=1` (remembered in localStorage `oly.meter` on every page; `?meter=0` off), or in the Home Screen app **More -> Settings
+-> Phone meter**, or **hold two fingers still on the screen for 1.5 s** on any of those pages (same again = off). The top-left long-press
+was rejected: every page's top-left is a link (iOS opens a link preview at ~0.6 s) under the status bar. Tests: `tests/test_oly_perf.py` (a., b. p4, m.).
+
 ## What the kit does now (no per-app edits needed)
 
 | Layer | Where | What |

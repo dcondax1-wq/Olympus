@@ -46,7 +46,27 @@ LOOPS = ["nq/cinema.js", "olympus/atmos3d.js", "olympus/stage3d.js", "olympus/da
          "kalshi/kalshi.js", "cities/agoramap.js", "cities/athens-entry.js", "cities/hellas-entry.js", "jarvis/globe.js", "brain/brain-scene.js", "nq/brainmind.js"]
 
 
+METER = os.path.join(WEB, "olympus", "meter.js")
+METER_UI = os.path.join(WEB, "olympus", "meter-ui.js")
+METER_PAGES = ["renaissance/home.html", "renaissance/trading.html", "renaissance/data.html", "renaissance/more.html", "nq/index.html", "jarvis/index.html"]
+
+
 def test_static():
+    m, mu = read(METER), read(METER_UI)
+    for name, src, lim, guard in (("meter.js", m, 6_000, "if (w.OlyMeter) return;"), ("meter-ui.js", mu, 16_000, "if (w.OlyMeterUI) return;")):
+        code = re.sub(r"/\*.*?\*/|//[^\n]*", "", src, flags=re.S)
+        check(f"a. {name} (day-1215-meter) is small (< {lim // 1000} kB), ES5 (no => / let / const / class / template), no import / CDN / fetch, guards a second load",
+              len(src.encode()) < lim and not re.search(r"=>|\blet\s|\bconst\s|\bclass\s|`", code)
+              and not re.search(r"\bimport\b|https?://|fetch\(", src) and guard in src, len(src.encode()))
+    check("a. meter.js only switches (no loop, no box): the box is meter-ui.js, loaded once the meter is on",
+          "requestAnimationFrame" not in m and "setInterval" not in m and "meter-ui.js" in m)
+    check("a. meter: no serif display font, no violet (owner 12-15 look)", not re.search(r"Georgia|Palatino|Iowan|Cinzel|Cormorant|Trajan", mu) and "serif" not in mu.replace("sans-serif", ""))
+    for rel in METER_PAGES:
+        h = re.sub(r"<!--.*?-->", "", read(os.path.join(WEB, rel)), flags=re.S)
+        check(f"a. {rel} loads olympus/meter.js (async tag, or after load on the heavy pages)",
+              re.search(r'<script src="\.\./olympus/meter\.js[^"]*" async></script>', h) or re.search(r"addEventListener\('load'[^<]{0,80}s\.src='\.\./olympus/meter\.js", h), rel)
+    more = read(os.path.join(WEB, "renaissance", "more.html"))
+    check("a. More > Settings has the Phone meter switch (no URL needed in the Home Screen app)", "data-oly-meter-toggle" in more and "data-oly-meter-state" in more)
     for rel in LOOPS:
         t = read(os.path.join(WEB, rel))
         check(f"a. {rel} rides OlyPerf's shared loop when perf.js is there", "OlyPerf" in t and re.search(r"\.(frame|raf)\(", t), rel)
@@ -76,13 +96,18 @@ PAGE = """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport"
 <canvas id="c1"></canvas><canvas id="c2"></canvas><canvas id="c3"></canvas><svg class="b3d-spin" width="10" height="10"></svg></body></html>"""
 
 
+MPAGE = """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">%s
+<script src="/olympus/meter.js" async></script><script src="/olympus/meter.js" async></script></head><body style="margin:0"><div style="height:2000px">page</div>
+<button id="link" onclick="window.__clicked=(window.__clicked||0)+1" style="position:fixed;left:0;top:0;width:120px;height:120px">btn</button></body></html>"""
+
+
 class _H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
     def do_GET(self):
-        if self.path.startswith("/t.html"):
-            b = PAGE.encode()
+        if self.path.startswith("/t.html") or self.path.startswith("/m.html") or self.path.startswith("/n.html"):
+            b = (PAGE if self.path.startswith("/t.html") else MPAGE % ('<script src="/olympus/perf.js?v=t"></script>' if self.path.startswith("/m.html") else "")).encode()
             self.send_response(200); self.send_header("Content-Type", "text/html"); self.send_header("Content-Length", str(len(b))); self.end_headers()
             self.wfile.write(b)
             return
@@ -136,8 +161,8 @@ def test_browser():
             localStorage.removeItem('jfx'); localStorage.setItem('oly.fx', 'off'); OlyPerf.refresh(); const c = OlyPerf.tier;
             localStorage.removeItem('oly.fx'); OlyPerf.refresh();
             return { a, d, cls, b, c, e: OlyPerf.tier, seen }; }""")
-        check("b. jfx low -> lite (dpr 1.25, body.oly-lite), jfx off / oly.fx off -> off, cleared -> full; on() told each change",
-              r["a"] == "lite" and r["d"] == 1.25 and "oly-lite" in r["cls"] and r["b"] == "off" and r["c"] == "off" and r["e"] == "full"
+        check("b. jfx low -> lite (dpr 1.5, body.oly-lite), jfx off / oly.fx off -> off, cleared -> full; on() told each change",
+              r["a"] == "lite" and r["d"] == 1.5 and "oly-lite" in r["cls"] and r["b"] == "off" and r["c"] == "off" and r["e"] == "full"
               and r["seen"][:2] == ["lite:jfx-low", "off:jfx-off"] and r["seen"][-1] == "full:", r)
 
         # the shared loop: runs, sleeps while hidden (no frames at all), wakes on visibilitychange
@@ -178,9 +203,9 @@ def test_browser():
         ctx, pg = ctx_page(motion="reduce")
         r = pg.evaluate("async () => { let n = 0; OlyPerf.raf(() => { n++; }); let k = 0; OlyPerf.raf(() => { k++; }, { always: true });"
                         " await new Promise((r) => setTimeout(r, 500)); return { tier: OlyPerf.tier, why: OlyPerf.why, n, k, dpr: OlyPerf.dpr(),"
-                        " cls: document.documentElement.className }; }")
-        check("b. prefers-reduced-motion -> off (html.oly-off, dpr 1): raf fns do not run, { always } ones do",
-              r["tier"] == "off" and r["why"] == "reduced-motion" and r["n"] == 0 and r["k"] > 5 and r["dpr"] == 1 and "oly-off" in r["cls"], r)
+                        " cls: document.documentElement.className, bf: getComputedStyle(document.querySelector('.bf')).backdropFilter }; }")
+        check("b. prefers-reduced-motion -> off (html.oly-off, dpr 1): raf fns do not run, { always } ones do; off strips the frosted glass",
+              r["tier"] == "off" and r["why"] == "reduced-motion" and r["n"] == 0 and r["k"] > 5 and r["dpr"] == 1 and "oly-off" in r["cls"] and r["bf"] == "none", r)
         ctx.close()
 
         ctx, pg = ctx_page(init="Object.defineProperty(Navigator.prototype,'deviceMemory',{get:()=>4,configurable:true});")
@@ -189,18 +214,20 @@ def test_browser():
                         "bf2: getComputedStyle(document.querySelector('.bf2'), '::before').backdropFilter, "
                         "coin: getComputedStyle(document.querySelector('.b3d-spin')).animationName, "
                         "uni: /\\*/.test((document.getElementById('olyPerfCss') || {}).textContent || '') }; }" % document_html)
-        check("b. deviceMemory 4 GB -> lite (why memory); the page's own blur rules (::before + html[...] too) read none, no universal * rule; btn3d's coin rests",
-              r["tier"] == "lite" and r["why"] == "memory" and r["bf"] == "none" and r["bf2"] == "none" and not r["uni"] and r["coin"] == "none", r)
+        check("b. deviceMemory 4 GB -> lite (why memory); p4: lite KEEPS the page's frosted glass (::before + html[...] too), no universal * rule; btn3d's coin rests",
+              r["tier"] == "lite" and r["why"] == "memory" and r["bf"] == "blur(9px)" and r["bf2"] == "blur(5px)" and not r["uni"] and r["coin"] == "none", r)
         ctx.close()
         ctx, pg = ctx_page(q="?oly-tier=lite")
         check("b. ?oly-tier=lite forces lite", pg.evaluate("OlyPerf.tier") == "lite")
         ctx.close()
-        # slow frames: a 40 ms busy frame fn drags the loop under 45 fps -> lite within ~4 s
-        ctx, pg = ctx_page()
-        r = pg.evaluate("""async () => { const stop = OlyPerf.raf(() => { const t = performance.now(); while (performance.now() - t < 40) {} });
-            const t0 = performance.now(); while (OlyPerf.tier === 'full' && performance.now() - t0 < 6000) await new Promise((r) => setTimeout(r, 200));
+        # p4: a display that hands out frames every N ms (a frame cap, or a GPU that can only manage N): headless Chromium's rAF stamps are
+        # vsync-quantised, so busy work does not give steady intervals; a timer rAF (installed before perf.js) does, like a capped iPhone
+        CAP = "window.requestAnimationFrame = function (f) { return setTimeout(function () { f(performance.now()); }, %d); };"
+        ctx, pg = ctx_page(init=CAP % 45)
+        r = pg.evaluate("""async () => { const stop = OlyPerf.raf(() => {});
+            const t0 = performance.now(); while (OlyPerf.tier === 'full' && performance.now() - t0 < 7000) await new Promise((r) => setTimeout(r, 200));
             stop(); return { tier: OlyPerf.tier, why: OlyPerf.why }; }""")
-        check("b. measured fps < 45 over 3 s of animation -> lite (why fps)", r["tier"] == "lite" and r["why"] == "fps", r)
+        check("b. p4: a steady ~22 fps page (median 45 ms > 40) -> lite (why fps)", r["tier"] == "lite" and r["why"] == "fps", r)
         ctx.close()
         # a crawling page (frames 400 ms apart, e.g. a WebGL world on a weak phone) is slow, not paused: lite too
         ctx, pg = ctx_page()
@@ -209,8 +236,102 @@ def test_browser():
             stop(); return { tier: OlyPerf.tier, why: OlyPerf.why }; }""")
         check("b. a crawling page (400 ms frames) -> lite too (frames up to 1 s apart count)", r["tier"] == "lite" and r["why"] == "fps", r)
         ctx.close()
+        # p4 (day-1215-meter): a steady ~30 fps (Low Power Mode / Limit Frame Rate: median ~33 ms, no long frames) is NOT slow.
+        ctx, pg = ctx_page(init=CAP % 33)
+        r = pg.evaluate("""async () => { const stop = OlyPerf.raf(() => {});
+            await new Promise((r) => setTimeout(r, 6500)); const s = OlyPerf.stats(); stop(); return { tier: OlyPerf.tier, s }; }""")
+        check("b. p4: a steady ~30 fps (median ~33 ms, few long frames) stays FULL; stats() has median / long / capped / dpr for the meter",
+              r["tier"] == "full" and 30 <= r["s"]["median"] <= 40 and r["s"]["long"] < 0.15 and r["s"]["drops"] == 0 and r["s"]["dpr"] == 2
+              and all(k in r["s"] for k in ("capped", "locked")), r)
+        if r["s"]["long"] < 0.05 and r["s"]["median"] <= 37:
+            check("b. p4: stats().capped labels the steady ~30 as 'lpm-30' (Low Power Mode / Limit Frame Rate)", r["s"]["capped"] == "lpm-30", r)
+        ctx.close()
+        # real jank: a 70 ms freeze every 4th frame (25% long frames) at an otherwise fine median -> lite
+        ctx, pg = ctx_page()
+        r = pg.evaluate("""async () => { let k = 0; const stop = OlyPerf.raf(() => { if (k++ % 4) return; const t = performance.now(); while (performance.now() - t < 70) {} });
+            const t0 = performance.now(); while (OlyPerf.tier === 'full' && performance.now() - t0 < 8000) await new Promise((r) => setTimeout(r, 200));
+            const s = OlyPerf.stats(); stop(); return { tier: OlyPerf.tier, why: OlyPerf.why, s }; }""")
+        check("b. p4: real jank (a 70 ms freeze every 4th frame, median fine) -> lite (why fps)", r["tier"] == "lite" and r["why"] == "fps", r)
+        ctx.close()
+        test_meter(br, base)
         br.close()
     srv.shutdown()
+
+
+LINE = re.compile(r"^Olympus meter \| page /[mn]\.html \| \d+ fps typical \| worst \d+ ms \| [\d.]+% over 50 ms \| [^|]+ \| tier [^|]+ \| pixel ratio [^|]+ of [\d.]+ "
+                  r"\| GPU [^|]+ \| [^|]+ \| [^|]+ \| (app|tab) \| screen \d+x\d+ view \d+x\d+ \| reduced motion (on|off) \| \d{4}-\d\d-\d\dT\d\d:\d\dZ$")
+
+
+def test_meter(br, base):
+    """the phone meter: off by default (no loop, no DOM), ?meter=1 on + remembered, ?meter=0 off, Copy line, two-finger hold, close, no 3rd GL context"""
+    ctx = br.new_context(viewport={"width": 390, "height": 664}, device_scale_factor=3, is_mobile=True, has_touch=True)
+    ctx.add_init_script("Object.defineProperty(Navigator.prototype,'deviceMemory',{get:()=>8,configurable:true});"
+                        "Object.defineProperty(Navigator.prototype,'hardwareConcurrency',{get:()=>8,configurable:true});")
+    pg = ctx.new_page()
+    errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto(base + "/m.html")
+    pg.wait_for_function("!!window.OlyMeter && !!window.OlyPerf")
+    pg.wait_for_timeout(600)
+    r = pg.evaluate("() => ({ box: !!document.getElementById('olyMeter'), css: !!document.getElementById('olyMeterCss'), subs: OlyPerf.stats().subs, ls: localStorage.getItem('oly.meter'), ui: !!window.OlyMeterUI })")
+    check("m. meter off by default: no box, no style, no frame loop, the UI file not even loaded (costs nothing)", not r["box"] and not r["css"] and r["subs"] == 0 and r["ls"] is None and not r["ui"], r)
+    pg.goto(base + "/m.html?meter=1")
+    pg.wait_for_function("!!document.getElementById('olyMeter')")
+    pg.wait_for_timeout(1800)
+    r = pg.evaluate("() => ({ t: document.querySelector('#olyMeter .om-t').textContent, ls: localStorage.getItem('oly.meter'), subs: OlyPerf.stats().subs, n: document.querySelectorAll('#olyMeter').length })")
+    check("m. ?meter=1: the box shows fps / worst / over 50 ms / tier / pixel ratio / GPU / screen / reduced motion, remembered in localStorage, ONE box, rides OlyPerf's loop",
+          r["ls"] == "1" and r["n"] == 1 and r["subs"] == 1 and all(k in r["t"] for k in ("fps typical", "worst", "over 50 ms", "tier full", "pixel ratio 2 of 3", "GPU ", "screen ", "reduced motion off")), r)
+    pg.click("#olyMeter .om-c")
+    pg.wait_for_timeout(300)
+    r = pg.evaluate("() => ({ last: window.__olyMeterLast || '', line: OlyMeter.line(), btn: document.querySelector('#olyMeter .om-c').textContent })")
+    check("m. Copy: ONE line (page + every number), the documented format", LINE.match(r["last"]) and "\n" not in r["last"] and LINE.match(r["line"]), r)
+    pg.goto(base + "/n.html")                                    # another tab / page, no query, no perf.js: still on
+    pg.wait_for_function("!!document.getElementById('olyMeter')")
+    pg.wait_for_timeout(1500)
+    r = pg.evaluate("() => ({ line: OlyMeter.line(), gl: (OlyMeter.read().gpu || '') })")
+    check("m. remembered: the next page (no ?meter, no perf.js) opens it too; tier 'none on this page', pixel ratio n/a",
+          LINE.match(r["line"]) and "tier none on this page" in r["line"] and "pixel ratio n/a of 3" in r["line"] and r["gl"], r)
+    pg.click("#olyMeter .om-x")
+    r = pg.evaluate("() => ({ box: !!document.getElementById('olyMeter'), ls: localStorage.getItem('oly.meter') })")
+    check("m. the close button turns it off (box gone, not remembered)", not r["box"] and r["ls"] is None, r)
+    cdp = ctx.new_cdp_session(pg)
+
+    def touch(kind, pts):
+        cdp.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": x, "y": y, "id": i} for i, (x, y) in enumerate(pts)]})
+    two = [(200, 300), (260, 360)]
+    touch("touchStart", two); pg.wait_for_timeout(600); touch("touchEnd", [])
+    pg.wait_for_timeout(1300)
+    short = pg.evaluate("!!document.getElementById('olyMeter')")
+    touch("touchStart", [(60, 60)]); pg.wait_for_timeout(1800); touch("touchEnd", [])
+    one = pg.evaluate("!!document.getElementById('olyMeter')")
+    touch("touchStart", two); touch("touchMove", [(200, 300), (300, 420)]); pg.wait_for_timeout(1800); touch("touchEnd", [])
+    moved = pg.evaluate("!!document.getElementById('olyMeter')")
+    clicks0 = pg.evaluate("window.__clicked || 0")
+    touch("touchStart", [(40, 40), (90, 90)]); pg.wait_for_timeout(1800); touch("touchEnd", [])
+    pg.wait_for_timeout(300)
+    r = pg.evaluate("() => ({ box: !!document.getElementById('olyMeter'), ls: localStorage.getItem('oly.meter'), clicks: window.__clicked || 0 })")
+    check("m. two fingers held still 1.5 s toggle it on (even over a button, which is NOT clicked); a short hold, one finger or a moving pinch do nothing",
+          not short and not one and not moved and r["box"] and r["ls"] == "1" and r["clicks"] == clicks0, (short, one, moved, r))
+    touch("touchStart", two); pg.wait_for_timeout(1800); touch("touchEnd", [])
+    r = pg.evaluate("() => ({ box: !!document.getElementById('olyMeter'), ls: localStorage.getItem('oly.meter') })")
+    check("m. the same hold again turns it off", not r["box"] and r["ls"] is None, r)
+    pg.goto(base + "/m.html?meter=1"); pg.wait_for_function("!!document.getElementById('olyMeter')")
+    pg.goto(base + "/m.html?meter=0"); pg.wait_for_function("!!window.OlyMeter")
+    pg.wait_for_timeout(300)
+    r = pg.evaluate("() => ({ box: !!document.getElementById('olyMeter'), ls: localStorage.getItem('oly.meter') })")
+    check("m. ?meter=0 turns it off and forgets it", not r["box"] and r["ls"] is None, r)
+    # GPU name: never a 3rd WebGL context. Two live (via OlyPerf.gl), no cached name: the meter reads a live one's renderer, makes none
+    pg.goto(base + "/m.html")
+    pg.wait_for_function("!!window.OlyMeter && !!window.OlyPerf")
+    r = pg.evaluate("""async () => { localStorage.removeItem('oly.meter.gpu'); const a = document.createElement('canvas'), b = document.createElement('canvas');
+        document.body.append(a, b); OlyPerf.gl(a); OlyPerf.gl(b); let made = 0; const ce = document.createElement.bind(document);
+        document.createElement = function (t) { if (String(t).toLowerCase() === 'canvas') made++; return ce(t); };
+        OlyMeter.on(); const t0 = performance.now(); while (!window.OlyMeterUI && performance.now() - t0 < 5000) await new Promise((r) => setTimeout(r, 50));
+        const g = OlyMeter.read().gpu; OlyMeter.off(); document.createElement = ce;
+        return { g, made, n: OlyPerf.glCount() }; }""")
+    check("m. GPU name from a live context (WEBGL_debug_renderer_info), no probe canvas when 2 contexts live (never a 3rd)", r["made"] == 0 and r["n"] == 2 and r["g"] not in ("", "n/a"), r)
+    check("m. no page error from the meter", not errs, errs[:3])
+    ctx.close()
 
 
 def test_budget():
