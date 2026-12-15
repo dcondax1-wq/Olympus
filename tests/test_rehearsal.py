@@ -423,8 +423,11 @@ class Server:
         dead = "http://127.0.0.1:9"
         e.update(HTTPS_PROXY=dead, HTTP_PROXY=dead, https_proxy=dead, http_proxy=dead, NO_PROXY="127.0.0.1,localhost",
                  no_proxy="127.0.0.1,localhost", LE_HEARTBEAT="1", LE_PREWARM="0", NINJATRADER_FOLDER=self.nt_folder,
-                 PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1")
-        return e
+                 PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1",
+                 LE_POLL_ON_TICK="0",   # 2026-12-15 fast entry ships ON; its wait is real time (Event.wait) on this VIRTUAL clock, so
+                                        # the rehearsal keeps the +2 s schedule it checks (fast entry: tests.test_fast_entry)
+                 LE_NO_GITHUB="0")      # the checkout's update_source.json (backup repo) turns GitHub-free mode on by itself
+        return e                        # (engine/nogithub.active): the heartbeat then wrote logs/pc_hb/, never this test's origin.git
 
     def start(self):
         self.n += 1
