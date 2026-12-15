@@ -246,6 +246,15 @@ def test_browser():
         if r["s"]["long"] < 0.05 and r["s"]["median"] <= 37:
             check("b. p4: stats().capped labels the steady ~30 as 'lpm-30' (Low Power Mode / Limit Frame Rate)", r["s"]["capped"] == "lpm-30", r)
         ctx.close()
+        # lead 12-15 (jvclean): ONE isolated stall (a first-composite ~900 ms frame among 60 fps frames) is a stall, not slowness
+        STALL = ("window.__n = 0; window.requestAnimationFrame = function (f) { var g = ++window.__n === 150 ? 900 : 16;"
+                 " return setTimeout(function () { f(performance.now()); }, g); };")
+        ctx, pg = ctx_page(init=STALL)
+        r = pg.evaluate("""async () => { const stop = OlyPerf.raf(() => {});
+            await new Promise((r) => setTimeout(r, 9000)); const s = OlyPerf.stats(); stop(); return { tier: OlyPerf.tier, n: window.__n, s }; }""")
+        check("b. p4: one isolated 900 ms frame among 60 fps frames does NOT drop the tier (stays full, drops 0)",
+              r["tier"] == "full" and r["s"]["drops"] == 0 and r["n"] > 200, r)
+        ctx.close()
         # real jank: a 70 ms freeze every 4th frame (25% long frames) at an otherwise fine median -> lite
         ctx, pg = ctx_page()
         r = pg.evaluate("""async () => { let k = 0; const stop = OlyPerf.raf(() => { if (k++ % 4) return; const t = performance.now(); while (performance.now() - t < 70) {} });
