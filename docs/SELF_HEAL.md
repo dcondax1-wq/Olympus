@@ -36,7 +36,7 @@ bot-made ones listed in `engine/generated_files.py`. tools/bat/CLEAN_STORAGE.bat
 | You get | Do this |
 |---|---|
 | "update blocked by a local change in X" (a hand edit of a tracked file, or a `data\` file the update also brings) | Send Claude that line: keep or drop it |
-| "the bot server does not answer while it should run" (Board only: the 15-minute report already pushes "bot down") | Usually nothing: the dead-man restart below brings it back when flat. Its "NOT restarted" / "FAILED" line: double-click tools/bat/BOTS_BACK.bat (a real account is never armed by it) |
+| "the bot server does not answer while it should run" (Board only: the 15-minute report already pushes "bot down"; night-1215: only after both health routes on the supervisor's port stay silent over a 30 s retry, the report run did not see it answer in the last 10 min, its own heartbeat is not fresh, and it is not starting / update-restarting (then a 90 s start window, an info line only). The 12-14 16:32 ET false alarm is replayed in tests/test_selfheal_server.py) | Usually nothing: the dead-man restart below brings it back when flat. Its "NOT restarted" / "FAILED" line: double-click tools/bat/BOTS_BACK.bat (a real account is never armed by it) |
 | "only X GB free after the clean" | Double-click tools/bat/CLEAN_STORAGE.bat (dry run first) |
 | "pip could not install ..." | `python -m pip install -r requirements.txt` |
 | "Windows did not sync the clock" | Windows Settings > Time & language > Date & time > Sync now |
