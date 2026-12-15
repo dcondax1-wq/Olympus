@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "taken": "2026-12-14 22:40 ET",
+  "how": "Claude's list_triggers tool (claude-code-remote), sanitized: names, schedules, state and last run only (no ids, no prompts). Refresh when a scheduled task is added, changed or removed. 'last_status' SUCCEEDED for a job that wakes an existing session means the wake was delivered, not that the job's own work passed (its report goes to the lead session).",
+  "jobs": [
+    {"name": "Olympus hourly health watch", "cron": "41 * * * * (UTC)", "enabled": true, "last_fired": "2026-12-15 02:41 UTC", "last_status": "SUCCEEDED", "what": "tools/claude_watch.py --push: nq/updates.json + PC post archive"},
+    {"name": "PC silent watch (market hours)", "cron": "17 0-15,18-23 * * 0-5 ET", "enabled": true, "last_fired": "2026-12-15 03:17 UTC", "last_status": "SUCCEEDED", "what": "board.py read: PC report age, push alert when silent", "note": "fresh session each run (36 s), push notification on"},
+    {"name": "Finder loop: keep finding and fixing", "cron": "30 9-21/3 * * * ET", "enabled": true, "last_fired": "2026-12-15 02:30 UTC", "last_status": "SUCCEEDED", "what": "light find-and-fix round in the lead session"},
+    {"name": "CRONOS nightly site refresh", "cron": "30 23 * * 1-5 ET", "enabled": true, "last_fired": "2026-12-12 04:33 UTC", "last_status": "SUCCEEDED", "what": "tools.cronos --group nightly + gh_publish", "note": "no fire recorded for Fri 12-12 night (cron is Mon-Fri ET); next Mon 12-14 23:30 ET"},
+    {"name": "Runner: nightly-learning", "cron": "47 20 * * 1-5 ET", "enabled": true, "last_fired": "2026-12-15 01:49 UTC", "last_status": "SUCCEEDED", "what": "research/runner/JOBS.md nightly-learning (data pull, livegap, learning, site data, ship)"},
+    {"name": "Runner: hub-keeper", "cron": "41 21 * * 0-4 ET", "enabled": true, "last_fired": "2026-12-15 02:41 UTC", "last_status": "SUCCEEDED", "what": "Market Brain hubs build + grade (branch hubs-nightly-<date>)"},
+    {"name": "Runner: weekly-learning", "cron": "41 18 * * 0 ET", "enabled": true, "last_fired": "2026-12-13 23:41 UTC", "last_status": "SUCCEEDED", "what": "weekly market learning, 4 pillars"},
+    {"name": "Runner: kalshi-am", "cron": "58 4 * * 1-5 ET", "enabled": true, "last_fired": "2026-12-14 09:58 UTC", "last_status": "SUCCEEDED", "what": "Kalshi K8 cloud paper, 05:15 ET window"},
+    {"name": "Runner: kalshi-pm", "cron": "50 15 * * 1-5 ET", "enabled": true, "last_fired": "2026-12-14 20:50 UTC", "last_status": "SUCCEEDED", "what": "Kalshi K8 cloud paper, 16:00 + 16:45 ET windows"},
+    {"name": "Wave 1215 morning landing", "once": "2026-12-15 12:15 UTC", "enabled": true, "last_fired": null, "last_status": null, "what": "lead: land wave 1215 + owner report by 08:00 ET"},
+    {"name": "Nightly market learning (runner)", "cron": "47 20 * * 1-5 ET", "enabled": false, "replaced": true, "last_fired": "2026-12-11 03:44 UTC", "last_status": null},
+    {"name": "Nightly Market Brain hub keeper (runner)", "cron": "41 21 * * 0-4 ET", "enabled": false, "replaced": true, "last_fired": null, "last_status": null},
+    {"name": "Weekly market learning, 4 pillars (runner)", "cron": "41 18 * * 0 ET", "enabled": false, "replaced": true, "last_fired": null, "last_status": null},
+    {"name": "Kalshi cloud paper - morning (runner)", "cron": "58 4 * * 1-5 ET", "enabled": false, "replaced": true, "last_fired": null, "last_status": null},
+    {"name": "Kalshi cloud paper - afternoon (runner)", "cron": "50 15 * * 1-5 ET", "enabled": false, "replaced": true, "last_fired": null, "last_status": null},
+    {"name": "Kalshi cloud paper - morning (gold DOWN 05:15)", "cron": "58 4 * * 1-5 ET", "enabled": false, "replaced": true, "last_fired": null, "last_status": null},
+    {"name": "Kalshi cloud paper - afternoon (16:00 + 16:45 legs)", "cron": "50 15 * * 1-5 ET", "enabled": false, "replaced": true, "last_fired": null, "last_status": null},
+    {"name": "Nightly Market Brain hub keeper", "cron": "41 21 * * 0-4 ET", "enabled": false, "replaced": true, "last_fired": "2026-12-11 02:41 UTC", "last_status": "SUCCEEDED"},
+    {"name": "Nightly market learning (Brain journal)", "cron": "47 20 * * 1-5 ET", "enabled": false, "replaced": true, "last_fired": "2026-12-11 01:47 UTC", "last_status": "SUCCEEDED"},
+    {"name": "Nightly order-flow harvest", "cron": "7 20 * * * ET", "enabled": false, "last_fired": "2026-12-10 01:07 UTC", "last_status": "SUCCEEDED", "note": "disabled 12-10"},
+    {"name": "Pull order-flow pages tonight", "cron": "35 16-23 26 11 * ET", "enabled": false, "last_fired": "2026-11-27 04:35 UTC", "last_status": "SUCCEEDED", "note": "one-night job (11-26)"}
+  ]
+}

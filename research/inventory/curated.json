@@ -1,0 +1,77 @@
+{
+  "v": 1,
+  "note": "Hand-checked facts the builder cannot discover from code alone (tools/inventory_build.py merges them). Each entry: what it is, and the evidence rule. Live facts (PC posts, GitHub, live site) come from research/inventory/facts.json, refreshed by `python tools/inventory_build.py --refresh`. Public repo: lane names only, never account ids; the hidden paper bot is written as 'hidden-bot'.",
+  "bots": {
+    "engine/live.py": {"name": "ZEUS live bot: LIT on Zlarior 50K", "lane": "LIT", "slots": ["lit"], "switch": "START_BOT + the owner's live phrase", "money": "real eval (MFFU Builder 50K)"},
+    "engine/account_b.py": {"name": "ATLAS (account B): EMA / MACD / S/R members", "lane": "ATLAS", "slots": ["atlas"], "switch": "START_BOT + phrase", "money": "MFFU sim-funded 25K"},
+    "engine/multi_account.py": {"name": "Extra accounts copier (Zlarior 25K #2, Rapid EOD slots)", "lane": null, "slots": ["b25k_2", "rapid", "rapid2", "rapid3"], "switch": "ADD_ACCOUNT + START_BOT", "money": "real evals"},
+    "engine/fleet.py": {"name": "Fleet copy trading to follower accounts", "lane": null, "slots": [], "switch": "data/fleet.json on the PC (absent = OFF)", "money": "none while OFF", "auth": "owner yes + accounts list"},
+    "engine/poseidon_eval.py": {"name": "POSEIDON order-flow eval lane (25K #2)", "lane": null, "slots": [], "switch": "python -m engine.poseidon_eval --on (owner only)", "money": "none while OFF", "auth": "owner switch; order flow not proven (research/ofhunt-2026-12-14)"},
+    "engine/account_c.py": {"name": "hidden-bot paper scalper (account C)", "lane": "LAB", "slots": [], "switch": "data/account_c.json armed (owner only)", "money": "paper (Sim101)", "auth": "owner arms; hidden on the dashboard"},
+    "engine/kalshi_live.py": {"name": "Kalshi live executor (K8 gold/silver clock bets)", "lane": null, "slots": [], "switch": "owner key on :8444/kalshi-live/ + phrase I ACCEPT KALSHI LIVE RISK", "money": "none (paper only; no key on the PC)", "auth": "owner key + phrase"}
+  },
+  "extra_bots": [
+    {"id": "bot:engine/oflive.py", "name": "Order-flow Sim lane (POSEIDON graduation, Sim102)", "lane": "OF", "path": "engine/oflive.py", "why": "routes through engine/of_lane.py, not adapter.send"},
+    {"id": "bot:tools/kalshi_cloud.py", "name": "Kalshi K8 cloud paper runner", "lane": null, "path": "tools/kalshi_cloud.py", "why": "paper bets from Kalshi's public prices, run by the cloud runner jobs kalshi-am / kalshi-pm"}
+  ],
+  "strategies": [
+    {"id": "strategy:LIT", "name": "LIT (sweep + shift), Zlarior", "config": "live_model_lit.json", "bot": "engine/live.py", "lane": "LIT", "doc": "STRATEGY.md", "risk": "Edge light RED 12-14: last 40 sessions 10 trades PF 0.02; 2026 edge mostly 1-minute entries untested before 2026 (needs NQ 1m 2021-25 from the PC)"},
+    {"id": "strategy:ATLAS", "name": "ATLAS (3 members)", "config": "second_model.json", "bot": "engine/account_b.py", "lane": "ATLAS", "doc": "docs/ACCOUNT_RULES.md", "risk": "2021-25 = -$77k at today's cost model vs ~break-even at the measured +4.9 ticks (9 signals; re-measure at 20)"},
+    {"id": "strategy:K8", "name": "Kalshi K8 gold/silver clock bets", "config": "engine/kalshi_legswitch.py", "bot": "engine/kalshi_live.py", "lane": null, "doc": "docs/KALSHI.md", "risk": "paper only; 66 condition variants found no improvement (night-kalshi9)"},
+    {"id": "strategy:ORDERFLOW", "name": "Order flow HC / DF (POSEIDON)", "config": "engine/poseidon_eval.py", "bot": "engine/oflive.py", "lane": "OF", "doc": "research/ofhunt-2026-12-14/RESULT.md", "risk": "6 pre-registered rules all lose in-sample (-$1,310/micro over 10 weeks); PC nightly OOS grading pending"},
+    {"id": "strategy:HIDDEN", "name": "hidden-bot scalper", "config": "engine/account_c.py", "bot": "engine/account_c.py", "lane": "LAB", "doc": "(private)", "risk": "paper; 0 of 80 trades to graduate, backtest says no"}
+  ],
+  "integrations": [
+    {"id": "api:ntfy", "name": "ntfy.sh topics (public status topic + private alert topic)", "hosts": ["ntfy.sh"], "code": "tools/pc_report.py, engine/alert_bus.py", "live": "pc_posts"},
+    {"id": "api:ninjatrader", "name": "NinjaTrader 8 (orders + bars via LE_* NinjaScript add-ons)", "hosts": ["localhost"], "code": "engine/ninjatrader.py, ninjatrader/*.cs", "live": "pc_nt"},
+    {"id": "api:telegram", "name": "Telegram alert bot + /status /update commands", "hosts": ["api.telegram.org"], "code": "engine/tg_cmd.py, engine/alerts_box.py", "live": null, "note": "owner to-do: BotFather token not confirmed set (STATE waiting list)"},
+    {"id": "api:github", "name": "GitHub (PC auto-update from Olympus pc, publish, data dock)", "hosts": ["github.com", "api.github.com", "raw.githubusercontent.com"], "code": "engine/autoupdate.py, engine/live_publish.py, tools/gh_publish.py", "live": "pc_version"},
+    {"id": "api:github_pages", "name": "GitHub Pages phone site (dcondax1-wq.github.io)", "hosts": ["dcondax1-wq.github.io"], "code": "tools/gh_publish.py", "live": "site"},
+    {"id": "api:kalshi", "name": "Kalshi public prices/results (+ live trading API, unused)", "hosts": ["api.elections.kalshi.com"], "code": "engine/kalshi_live.py, tools/kalshi_cloud.py", "live": null},
+    {"id": "api:econ_calendar", "name": "Economic calendar feed", "hosts": ["nfs.faireconomy.media"], "code": "engine/news.py, tools/econ_calendar.py", "live": null},
+    {"id": "api:cloudflare", "name": "Cloudflare tunnel / Pages publish from the PC", "hosts": ["cloudflare"], "code": "tools/pc_publish.py, scripts/cloudflare_setup.ps1", "live": null},
+    {"id": "api:tailscale", "name": "Tailscale private phone link (:8444)", "hosts": ["tailscale"], "code": "engine/phone_link.py", "live": null},
+    {"id": "api:tradovate", "name": "Tradovate adapter (alternative broker route)", "hosts": ["tradovate"], "code": "engine/tradovate.py", "live": null, "note": "not the live route (PC adapter = ninjatrader)"},
+    {"id": "api:smtp", "name": "Agency mailer (SMTP)", "hosts": ["smtp"], "code": "agency/autopilot/mailer.py", "live": null, "note": "agency/config.json still unfilled (STATE)"},
+    {"id": "api:webpush", "name": "Web push to the phone", "hosts": ["googleapis (FCM)"], "code": "engine/push.py", "live": null},
+    {"id": "api:claude_cloud", "name": "Claude cloud sessions + scheduled tasks (runner jobs)", "hosts": ["claude.ai"], "code": "research/runner/JOBS.md", "live": "cloud_jobs"},
+    {"id": "api:obsidian", "name": "Obsidian vault sync on the PC", "hosts": ["local folder"], "code": "tools/obsidian_sync.py", "live": null, "note": "needs the owner's one --setup line on the PC"}
+  ],
+  "pc_components": [
+    {"id": "win:ninjatrader8", "name": "NinjaTrader 8 desktop app (MFFU connection)", "evidence_key": "nt"},
+    {"id": "win:bot_server", "name": "Bot server process (server.py, port 8000/8444)", "evidence_key": "server"},
+    {"id": "win:hang_guard", "name": "hang_guard watchdog process (engine/hang_guard.py)", "evidence_key": null},
+    {"id": "win:self_heal", "name": "Self-heal (engine/self_heal.py)", "evidence_key": "self_heal"},
+    {"id": "win:argus", "name": "ARGUS health state (engine/argus.py)", "evidence_key": "argus"},
+    {"id": "win:tailscale", "name": "Tailscale client", "evidence_key": null},
+    {"id": "win:onedrive", "name": "OneDrive (weekly encrypted backup target)", "evidence_key": "onedrive"},
+    {"id": "win:power", "name": "Windows power / network adapter sleep settings", "evidence_key": "nic"}
+  ],
+  "unfinished": [
+    {"id": "todo:pc_update_1214", "name": "PC still on code b581a45: the 12-14 night landing (bot light PC side, ofhunt nightly, state pulse) not applied", "evidence": "PC post ck.up.v vs pc head (facts); PC posts carry no 'nx' field", "class": "Blocked", "next": "PC applies at the next 16:00-17:30 ET window it is on and healthy; or Telegram /update"},
+    {"id": "todo:rapid3", "name": "Rapid EOD 25K #3 bought 12-03 ($97.20) but no bot slot on the PC", "evidence": "roi_ledger.json row rapid3; PC posts: armed slots = lit, atlas, b25k_2, rapid, rapid2; NinjaTrader lists one more account with no slot (masked ####)", "class": "Blocked", "next": "owner: ADD_ACCOUNT on the PC for the 3rd Rapid (or confirm it was refunded / never activated)"},
+    {"id": "todo:board_accounts", "name": "Board account list stale: shows ONE Rapid EOD 25K as PLAN ONLY; PC trades rapid + rapid2", "evidence": "board.py read vs PC posts nt.a + ar", "class": "Implemented", "next": "Claude: update tools/web_public/business/accounts.json rapid rows (stage eval, status live) - restyle team owns web_public tonight, so lead lands it"},
+    {"id": "todo:gh_actions", "name": "7 GitHub Actions workflows never run (default branch main has no .github/workflows)", "evidence": "GitHub API: 0 workflows registered, 0 runs", "class": "Blocked", "next": "owner/lead: set default branch to pc, or delete the workflows (cloud runner jobs already cover them)"},
+    {"id": "todo:pc_data_dock", "name": "PC data dock branch pc-data absent on the Olympus remote", "evidence": "git ls-remote: no pc-data", "class": "Unverified", "next": "check data/pc_report dock log on the PC"},
+    {"id": "todo:of_sim_lane", "name": "Order-flow Sim lane skipped: Sim102 account missing in NinjaTrader", "evidence": "PC post ck.og.td", "class": "Blocked", "next": "owner: add Sim102 in NinjaTrader (Accounts > Sim) or switch the lane to Sim101"},
+    {"id": "todo:nt_autoconnect", "name": "NinjaTrader 'Connect on startup' OFF: a restart does not reconnect", "evidence": "PC post ck.need nt_auto", "class": "Requires authorization", "next": "owner at the PC: Connections > Configure > tick Connect on startup"},
+    {"id": "todo:brainview", "name": "Brain View 3D notes preview (branch day-brainview)", "evidence": "STATE waiting #1", "class": "Requires authorization", "next": "owner yes -> land + link"},
+    {"id": "todo:dataport", "name": "Data Port Infinity (13 Data screens) parked on branch day-dp-land", "evidence": "STATE: owner 'just store it for now'", "class": "Requires authorization", "next": "owner asks -> land"},
+    {"id": "todo:latefix", "name": "ATLAS late-entry fix (day-latefix): red-team says land with changes", "evidence": "STATE 12-15", "class": "Implemented", "next": "lead: proof + land before 16:00 ET"},
+    {"id": "todo:repo_private", "name": "Repo still public", "evidence": "GitHub API private=false", "class": "Requires authorization", "next": "owner: Settings > Change visibility > Private"},
+    {"id": "todo:lit_1m_history", "name": "LIT 1-minute 2021-25 history pull (is the 2026 edge real?)", "evidence": "research/aegis/litbase/DATA_REQUEST.md", "class": "Requires authorization", "next": "owner at the PC: free ~15 GB, pull NQ 1m 2021-25 in NinjaTrader"},
+    {"id": "todo:kalshi_live", "name": "Kalshi K8 live ($2.50 bets)", "evidence": "no key on the PC", "class": "Requires authorization", "next": "owner key + phrase"},
+    {"id": "todo:argus_reopen", "name": "ARGUS auto-reopen of NinjaTrader (flat only)", "evidence": "built OFF until owner yes", "class": "Requires authorization", "next": "owner yes/no (STATE waiting #5a)"}
+  ],
+  "failures": [
+    {"id": "fail:pc_silent_1214", "name": "PC silent 19:15-22:03 ET 12-14 while on (likely network adapter power saving)", "evidence": "STATE 12-14 23:15; ARGUS warning 'nic'", "class": "Blocked", "next": "owner: untick 'allow the computer to turn off this device'"},
+    {"id": "fail:selfheal_1214", "name": "Self-heal could not fix a non-answering server (12-14 16:32 ET) -> missed the update window", "evidence": "board event self_heal 12-14 16:32", "class": "Unverified", "next": "selfheal lane (wave 1215)"},
+    {"id": "fail:late_checks", "name": "5-minute opens checked late (231 s, max 45 s): entries skipped", "evidence": "PC post ab.h 'late: this 5m open was first checked 231 s after it'", "class": "Blocked", "next": "loopspeed lane (wave 1215) + day-latefix"},
+    {"id": "fail:lit_edge_red", "name": "LIT edge light RED (last 40 sessions PF 0.02)", "evidence": "STATE 12-14 17:35 edge_health", "class": "Unverified", "next": "Jan gate A-D (research/money/PLAN_6K.md)"},
+    {"id": "fail:onedrive_warn", "name": "ARGUS warning: OneDrive", "evidence": "PC post reporter.ag.w", "class": "Unverified", "next": "NT_OFF_ONEDRIVE.bat (docs)"},
+    {"id": "fail:known_red_tests", "name": "Known red tests carried from before 12-10 (app_intro, brain3d, kalshi_page, nq_accounts_night, mffu_center, trading_page c, journal_page, olympus_shell, privacy repo_secrets, olympus_a11y, atlas_deep d, second_account_b b)", "evidence": "STATE known red lists 12-10 / 12-13 / 12-15", "class": "Blocked", "next": "redtests lane (wave 1215)"},
+    {"id": "fail:gh_actions_dead", "name": "GitHub Actions monitors (cloud-monitor, pc-watch, cronos, ...) never ran", "evidence": "GitHub API 0 runs", "class": "Blocked", "next": "see todo:gh_actions"},
+    {"id": "fail:pc_board_copy_stale", "name": "The PC's own board copy (ext brd.ac) still says Zlarior $49,193 / ATLAS PASSED $26,946 (November numbers)", "evidence": "PC post ext x.brd.ac", "class": "Unverified", "next": "check engine board refresh on the PC; the site uses nt balances, not brd"}
+  ],
+  "known_red_tests": ["app_intro", "brain3d", "kalshi_page", "nq_accounts_night", "mffu_center", "trading_page", "journal_page", "olympus_shell", "repo_secrets", "olympus_a11y", "atlas_deep", "second_account_b"]
+}
