@@ -408,6 +408,9 @@ data/hang_guard_*.lock
 data/deadman.json
 data/deadman.json.tmp
 data/deadman.lock
+data/net_watch.json
+data/net_watch.json.*.tmp
+data/keeper_restart.json
 # day-oflearn 2026-11-26: the Order Flow pillar's paper bot (engine/of_paper.py), PC-local, never tracked
 data/of_paper.json
 data/of_paper.json.tmp

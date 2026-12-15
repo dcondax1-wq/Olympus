@@ -98,6 +98,8 @@ AREAS["pc"].append("self_heal_pc")    # night-selfheal 2026-11-20: the PC self-h
 AREAS["pc"].append("selfheal_server")  # night-1215-selfheal: no false "bot server does not answer" (12-14 replay + truly dead)
 AREAS["pc"].append("recovery_ladder")  # night-1215-selfheal: tiered recovery 1-5, verify-before-success, budgets, cooldowns, tier 4 flag OFF
 AREAS["pc"].append("deadman")         # day-deadman 2026-12-08: the dead-man restart from the 15-minute report (engine/deadman.py)
+AREAS["pc"].append("pcsilence")
+AREAS["pc"].append("argus2")          # night-1215 ARGUS v2: beats, 10-state machine, shared incidents, watchdog, gates (engine/argus/)       # night-pcsilence 2026-12-15: post health, net watch, keeper beat/revive (engine/net_watch.py)
 AREAS["pc"].append("listener_guard")  # night-pcfix 2026-12-10: the web port never dies silently (selector loop, engine/listener_guard.py)
 AREAS["pc"].append("combo_tag")       # night-pcfix 2026-12-10: ATLAS combo trades on the 50K keep their strategy on the board (not "LIT")
 AREAS["pc"].append("halfday_guard")   # night-pcfix 2026-12-10: the half-day halt backstop from outside the server (engine/halfday_guard.py)

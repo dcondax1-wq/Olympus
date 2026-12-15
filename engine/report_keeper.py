@@ -21,6 +21,15 @@ What it does (a daemon thread of the bot server, started with the other watchers
      topic at once when an account's position / today's $ / armed changed or the bot stopped (pc_report.fingerprint, debounced
      60 s, its own daily cap), else the hour's cadence post when due (RTH 09:25-16:10 ET: the core every 10 min). The phone
      probes ntfy every 60 s, so a trade shows there within ~1-2 minutes, not up to 15. Off alone: LE_FAST_TICK=0.
+  6. (night-pcsilence 2026-12-15) every full tick: engine/net_watch.py (no good status post for 20 min -> probe the network ->
+     one no-admin remedy: flush DNS / renew / Wi-Fi reconnect, a Wi-Fi off/on only when flat).
+  7. (night-pcsilence) the keeper can no longer die or hang silently: every child's output goes through a file, never a pipe (a
+     grandchild the report started - a PowerShell, NinjaTrader - kept the pipe open and subprocess.run(capture_output, timeout)
+     waited for it forever), a timed-out child is stopped (only it: a grandchild may be NinjaTrader); every loop writes
+     data/pc_report/keeper.json {t, pid, gen, revived}; a guard thread starts a fresh loop when the beat is STUCK_S old (the
+     post's "dg" block shows ka / kr), and when a revived loop is stuck again: the server restart the phone's "restart" does
+     (engine/remote_ctl._gated: supervised, every account flat, not 01:50-16:00 ET on a weekday while the bot runs, at most once
+     per RESTART_GAP_S; exit 75 -> run_bot.ps1 starts it, the owner's own auto-resume decides arming).
 Never arms, starts, stops or routes anything; never reads the private ntfy settings itself. Every failure is soft (one log line).
 Off: LE_REPORT_KEEPER=0, a dev / test server (LE_NO_AUTOSTART=1), the self-test's children (LE_SELFTEST_CHILD=1).
 Tests: tests/test_report_keeper.py.
@@ -39,6 +48,8 @@ WORK = os.path.join(ROOT, "data", "pc_report")
 REPORT = os.path.join(ROOT, "tools", "pc_report.py")
 TASK_PS1 = os.path.join(ROOT, "scripts", "pc_report_task.ps1")
 TASK_NAME = "OlympusPCReport"
+ARGUS_PS1 = os.path.join(ROOT, "scripts", "argus_task.ps1")
+ARGUS_TASK = "OlympusArgus"          # night-1215: the independent ARGUS v2 watchdog task (installed only with LE_ARGUS_TASK=1)
 FIRST_S = 120.0                  # after the server start (the bot's first heartbeat is written by then)
 EVERY_S = 300.0
 LATE_S = 20 * 60                 # the task runs every 15 minutes: older than this = the task is not doing its job
@@ -54,13 +65,94 @@ def _kw() -> dict:
     return {"creationflags": flags}
 
 
+BEAT_PATH = os.path.join(WORK, "keeper.json")
+STUCK_S = 15 * 60                # the loop beats every TICK_S (60 s); a full tick may run a 5-min report: 15 min = stuck
+GUARD_S = 60.0
+RESTART_GAP_S = 6 * 3600
+RESTART_STATE = os.path.join(ROOT, "data", "keeper_restart.json")
+
+
 def default_run(argv, timeout):
-    """(returncode, stdout) of a hidden child; never raises."""
+    """(returncode, stdout) of a hidden child; never raises, never outlives its timeout by more than ~10 s.
+    night-pcsilence: stdout goes to a temp FILE, not a pipe: with capture_output a grandchild that inherited the pipe (the
+    report may open NinjaTrader / start a detached job) kept subprocess.run reading to EOF after the child ended or timed out
+    (on Windows without end), so one such grandchild froze the keeper for good. Only the direct child is killed on a timeout,
+    never its tree: a grandchild may be NinjaTrader or a server the report started on purpose."""
+    import tempfile
     try:
-        r = subprocess.run(argv, cwd=ROOT, capture_output=True, text=True, timeout=timeout, **_kw())
-        return r.returncode, r.stdout or ""
+        with tempfile.TemporaryFile() as out:
+            p = subprocess.Popen(argv, cwd=ROOT, stdout=out, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, **_kw())
+            try:
+                rc = p.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                try:
+                    p.kill()
+                    p.wait(timeout=10)
+                except Exception:  # noqa: BLE001
+                    pass
+                return -1, "TimeoutExpired"
+            out.seek(0)
+            return rc, out.read(200000).decode("utf-8", "replace")
     except Exception as e:
         return -1, f"{e.__class__.__name__}"
+
+
+def safe_restart(why: str, now=None, env=None, exit_fn=None, flat_fn=None, bot=None, state_path: str = RESTART_STATE, log=print) -> str:
+    """The phone's "restart" (engine/remote_ctl._gated) from the keeper guard: -> 'restart' (exits unless exit_fn) | why not.
+    Supervised only (run_bot.ps1 starts it again on exit 75), every account flat (engine/deadman.flat_reason: the bot's files AND
+    NinjaTrader's own position files), not 01:50-16:00 ET on a weekday while the bot runs, at most once per RESTART_GAP_S.
+    Never arms: the server's own auto-resume (the owner's opt-in) decides after the start."""
+    e = os.environ if env is None else env
+    now = float(now or time.time())
+    if e.get("LE_SUPERVISED") != "1":
+        return "not supervised (run_bot.ps1 would not start it again)"
+    try:
+        why_open = (flat_fn or (lambda: __import__("engine.deadman", fromlist=["flat_reason"]).flat_reason(ROOT)))()
+    except Exception as ex:  # noqa: BLE001
+        why_open = f"cannot tell if flat ({ex.__class__.__name__})"
+    if why_open:
+        return f"not flat ({str(why_open)[:80]})"
+    try:
+        from . import autoupdate as au
+        if bot is None:
+            from . import live as _live
+            bot = _live.BOT
+        if getattr(bot, "running", False) and au.in_blackout(now):
+            return "trading hours (no restart 01:50-16:00 ET on a weekday while the bot runs)"
+    except Exception as ex:  # noqa: BLE001
+        return f"cannot check the hours ({ex.__class__.__name__})"
+    try:
+        with open(state_path, "r", encoding="utf-8") as fh:
+            last_t = float((json.load(fh) or {}).get("t") or 0)
+    except Exception:  # noqa: BLE001
+        last_t = 0.0
+    if 0 <= now - last_t < RESTART_GAP_S:
+        return "restarted for this less than 6 h ago"
+    try:
+        os.makedirs(os.path.dirname(state_path), exist_ok=True)
+        with open(state_path, "w", encoding="utf-8") as fh:
+            json.dump({"t": int(now), "why": str(why)[:120]}, fh)
+    except OSError:
+        pass
+    log(f"[report keeper] {why}: every account flat, restarting the server (exit 75; the supervisor starts it again)")
+    if exit_fn is not None:
+        exit_fn(75)
+        return "restart"
+    try:
+        from .autoupdate import mark_deliberate_restart
+        mark_deliberate_restart("report keeper stuck")
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        bot._save_state()
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        from .autoupdate import RESTART_CODE
+    except Exception:  # noqa: BLE001
+        RESTART_CODE = 75
+    os._exit(RESTART_CODE)
+    return "restart"
 
 
 def _python() -> str:
@@ -78,12 +170,19 @@ class Keeper:
         self.windows = (os.name == "nt") if is_windows is None else is_windows
         self.log = log or (lambda t: print(t, flush=True))
         self.task_checked = False
+        self.argus_checked = False
         self.tested = False
         self.cleaned = False
         self.hidden = False
         self.last: dict = {}
         self._stop = threading.Event()
         self._thread = None
+        self._guard = None
+        self.gen = 0                  # night-pcsilence: the loop generation (a revived loop makes the stuck one exit when it wakes)
+        self.beat_t = 0.0
+        self.revived = 0
+        self.revived_t = 0.0
+        self.beat_path = BEAT_PATH if work == WORK else os.path.join(work, "keeper.json")
 
     # ------------------------------------------------------------------ pieces
     def report_age(self, now=None):
@@ -110,6 +209,22 @@ class Keeper:
         ok = rc == 0
         self.log(f"[report keeper] the phone report task {TASK_NAME} was missing: {'re-installed' if ok else 'could not re-install it (the keeper runs the report itself)'}")
         return "installed" if ok else "failed"
+
+    def ensure_argus_task(self, env=None) -> str:
+        """night-1215: 'off' (LE_ARGUS_TASK is not 1: the default) | 'skip' | 'there' | 'installed' | 'failed'. Once per start."""
+        self.argus_checked = True
+        e = os.environ if env is None else env
+        if str(e.get("LE_ARGUS_TASK", "")).strip() != "1":
+            return "off"
+        if not self.windows or not os.path.exists(ARGUS_PS1):
+            return "skip"
+        rc, _ = self.run(["schtasks", "/Query", "/TN", ARGUS_TASK], 20)
+        if rc == 0:
+            return "there"
+        rc, _ = self.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", ARGUS_PS1,
+                          "-Python", _python()], 120)
+        self.log(f"[report keeper] the ARGUS watchdog task {ARGUS_TASK} was missing: {'installed' if rc == 0 else 'could not install it'}")
+        return "installed" if rc == 0 else "failed"
 
     def ensure_topic(self) -> bool:
         """pc_report --test once per server start: makes the private alert topic if there is none, one test push the first
@@ -171,6 +286,8 @@ class Keeper:
                 res["hidden"] = (self.hide_tasks() or {}).get("fixed")
             if not self.tested:
                 res["topic"] = self.ensure_topic()
+            if not self.argus_checked:
+                res["argus_task"] = self.ensure_argus_task()
             age = self.report_age(now)
             res["age_s"] = age
             if age is None or age > LATE_S:
@@ -182,27 +299,84 @@ class Keeper:
             else:
                 res["ran"] = False
                 res["ran_once"] = self.last.get("ran_once", False)
+            if self.run is default_run:          # night-pcsilence: no good post for 20 min -> probe + one no-admin remedy
+                try:
+                    from . import net_watch
+                    nw = net_watch.maybe_run(by="keeper")
+                    res["net"] = (nw or {}).get("act")
+                except Exception as e:  # noqa: BLE001
+                    res["net"] = f"error {e.__class__.__name__}"
         except Exception as e:
             res["error"] = f"{e.__class__.__name__}: {e}"
         self.last = res
         return res
 
+    # ------------------------------------------------------------------ beat + guard (night-pcsilence)
+    def beat(self, now=None) -> None:
+        self.beat_t = float(now or self.clock())
+        try:
+            os.makedirs(os.path.dirname(self.beat_path), exist_ok=True)
+            tmp = self.beat_path + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as fh:
+                json.dump({"t": int(self.beat_t), "pid": os.getpid(), "gen": self.gen, "revived": self.revived,
+                           "net": self.last.get("net"), "fast_rc": self.last.get("fast_rc")}, fh)
+            from .fsutil import replace as _fs_replace   # retried: Windows / OneDrive lock the target a moment
+            _fs_replace(tmp, self.beat_path)
+        except OSError:
+            pass
+
+    def guard_step(self, now=None, restart=None) -> str:
+        """One guard look: 'ok' | 'revived' | <safe_restart's answer>. A loop whose beat is STUCK_S old gets a fresh loop thread
+        (the stuck one exits when it wakes: its generation is old); stuck again within 2 h of a revival = the safe restart."""
+        now = float(now or self.clock())
+        if not self.beat_t or now - self.beat_t < STUCK_S:
+            return "ok"
+        if self.revived and now - self.revived_t < 2 * 3600 and now - self.revived_t >= STUCK_S:
+            r = (restart or safe_restart)(f"the report keeper was stuck twice (beat {int((now - self.beat_t) // 60)} min old)")
+            self.log(f"[report keeper] stuck again after a revive: {r}")
+            self.revived_t = now                     # one restart try per STUCK_S
+            return r
+        if self.revived and now - self.revived_t < STUCK_S:
+            return "ok"
+        self.revived += 1
+        self.revived_t = now
+        self.log(f"[report keeper] the loop has not beaten for {int((now - self.beat_t) // 60)} min: a fresh loop starts (revive {self.revived})")
+        self._spawn()
+        return "revived"
+
+    def _guard_loop(self):
+        while not self._stop.wait(GUARD_S):
+            try:
+                self.guard_step()
+            except Exception:  # noqa: BLE001
+                pass
+
+    def _spawn(self, first: bool = False):
+        self.gen += 1
+        self._thread = threading.Thread(target=self._loop, args=(self.gen, first), name=f"report-keeper-{self.gen}", daemon=True)
+        self._thread.start()
+
     # ------------------------------------------------------------------ thread
-    def _loop(self):
-        if self._stop.wait(FIRST_S):
-            return
+    def _loop(self, gen: int = 0, first: bool = True):
+        if first:
+            self.beat()                          # the guard counts from the start, not from the first tick
+            if self._stop.wait(FIRST_S):
+                return
         fast = os.environ.get("LE_FAST_TICK") != "0"
         next_full = 0.0
-        while True:
+        while gen == self.gen:                   # a revived loop took over: this one (it woke up after all) leaves
             now = self.clock()
-            if now >= next_full:
-                self.tick()
-                next_full = now + EVERY_S
-            elif fast:
-                try:
+            try:                                 # night-pcsilence: nothing in one tick may end the loop
+                if now >= next_full:
+                    self.tick()
+                    next_full = now + EVERY_S
+                elif fast:
                     self.last["fast_rc"] = self.fast_tick()
-                except Exception:  # noqa: BLE001
-                    pass
+            except Exception:  # noqa: BLE001
+                pass
+            if gen != self.gen:
+                return
+            self.beat()
             if self._stop.wait(TICK_S if fast else EVERY_S):
                 return
 
@@ -215,12 +389,13 @@ class Keeper:
         from . import pc_identity                    # day-noleak 2026-11-26: a sandbox's keeper posted a real status
         if not pc_identity.may_post("report keeper", log=self.log):
             return False
-        self._thread = threading.Thread(target=self._loop, name="report-keeper", daemon=True)
-        self._thread.start()
+        self._spawn(first=True)
+        self._guard = threading.Thread(target=self._guard_loop, name="report-keeper-guard", daemon=True)
+        self._guard.start()
         return True
 
     def stop(self):
         self._stop.set()
 
     def status(self) -> dict:
-        return dict(self.last)
+        return {**self.last, "beat_t": int(self.beat_t), "revived": self.revived, "gen": self.gen}

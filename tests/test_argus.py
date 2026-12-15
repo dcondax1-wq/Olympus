@@ -599,7 +599,7 @@ def _get(o, *ks):
 
 # ------------------------------------------------------------------------------------------------ i. static safety
 def t_static():
-    src = open(os.path.join(ROOT, "engine", "argus.py"), encoding="utf-8").read()
+    src = open(os.path.join(ROOT, "engine", "argus", "__init__.py"), encoding="utf-8").read()
     code = "\n".join(ln.split("#", 1)[0] for ln in src.splitlines() if not ln.lstrip().startswith(("#", '"', "'")))
     bad = [w for w in ("taskkill", "kill(", ".kill", "terminate(", "kill_tree", "FLATTEN", "PLACE;", "CLOSEPOSITION", "oif_line",
                        "command.json", "live_model", "/api/live/start", "arm(") if w in code]
