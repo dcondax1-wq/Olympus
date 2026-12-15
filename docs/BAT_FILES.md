@@ -73,6 +73,8 @@ timers changed. Only if you once typed the optional `schtasks ... RUN_MONEY.bat`
 | `UNDO_PC_TUNE.bat` | `tools\bat\UNDO_PC_TUNE.bat` | menu M -> 20 |
 | `NO_FLASH.bat` | `tools\bat\NO_FLASH.bat` | menu M -> 45 |
 | `WINDOWS_AUDIT.bat` (new, night-argus) | `tools\bat\WINDOWS_AUDIT.bat` | menu M -> 46 (read only; docs/ARGUS.md) |
+| `PC_SETUP.bat` (new, night-pcsetup) | `tools\bat\PC_SETUP.bat` | menu M -> 47 (fixes; tools/pc_setup.py, docs/PC_SETUP.md) |
+| `UNDO_PC_SETUP.bat` (new, night-pcsetup) | `tools\bat\UNDO_PC_SETUP.bat` | menu M -> 48 (puts PC_SETUP's changes back) |
 | `UNDO_PUBLISH_NQ.bat` | `tools\bat\UNDO_PUBLISH_NQ.bat` | menu M -> 18 |
 | `UNDO_UPDATE.bat` | `tools\bat\UNDO_UPDATE.bat` | menu M -> 13 |
 

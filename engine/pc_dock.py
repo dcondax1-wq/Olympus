@@ -17,6 +17,7 @@ What one day is (days/YYYY-MM-DD/ on branch pc-data; the CME day 18:00 ET the ev
   server.log.gz       the day's logs/server-YYYYMMDD.log lines about orders, risk, errors (keyword filter, no poll noise)
   decisions.jsonl.gz  the Brain's "why no trade" + every entry an ATLAS lane / the bot held back
   risk.json.gz        circuit breaker, risk alarm, live guard, ATLAS twin, every adapter's open legs at pack time
+  pc_audit.json.gz    the last PC_SETUP report (tools/pc_setup.py: Windows hardening items + diagnostics), when <= 8 days old
   bars/<ROOT>_<tf>.csv.gz   NinjaTrader 1m / 5m bars of the day (MNQ / NQ / MES / ES)
   manifest.json       sizes, rows, what was withheld and why, code version, lanes seen
 SANITIZED (the repo may be public): every account id / name becomes its LANE (lit / atlas / b25k_2 / rapid / blitz ...; one the
@@ -470,6 +471,22 @@ def _cap_lines(lines: list, cap: int = FILE_CAP) -> tuple:
     return b, n, len(lines) - n
 
 
+PC_AUDIT_REL = os.path.join("logs", "pc_setup", "report.json")
+PC_AUDIT_FRESH_S = 8 * 86400
+
+
+def pc_audit(root: str = ROOT, now=None) -> dict | None:
+    """night-pcsetup: tools/pc_setup.py's cloud report (every Windows hardening item + read-only diagnostics, no paths / names),
+    at most 8 days old. None = no recent report."""
+    now = time.time() if now is None else now
+    try:
+        with open(os.path.join(root, PC_AUDIT_REL), encoding="utf-8") as fh:
+            d = json.load(fh)
+    except (OSError, ValueError):
+        return None
+    return d if isinstance(d, dict) and now - float(d.get("t") or 0) <= PC_AUDIT_FRESH_S else None
+
+
 def build_day(day: str, root: str = ROOT, folder: str | None = None, now=None, san: Sanitizer | None = None,
               frames: dict | None = None, exec_store: str | None = None, work: str | None = None, extra: dict | None = None) -> dict:
     """{path inside days/<day>/: bytes}, sanitized, capped, leak-checked, manifest.json last."""
@@ -515,6 +532,9 @@ def build_day(day: str, root: str = ROOT, folder: str | None = None, now=None, s
     txt("server.log.gz", safe(server_lines, day, root, default=[]) or [])
     files["risk.json.gz"] = dp.gz(json.dumps(san.obj(safe(risk_block, day, root, default={}) or {}), sort_keys=True,
                                              default=str).encode("utf-8"))
+    pa = safe(pc_audit, root, now, default=None)      # night-pcsetup 2026-12-15: the PC_SETUP report (scrubbed at the source)
+    if pa:
+        files["pc_audit.json.gz"] = dp.gz(json.dumps(san.obj(pa), sort_keys=True, default=str).encode("utf-8"))
     for p, b in _bars(day, folder, frames).items():
         files[p] = b
     # the last check: anything that still leaks is withheld
