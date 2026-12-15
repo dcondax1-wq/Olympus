@@ -198,8 +198,42 @@ def cmd_why(log=print):
 
 
 # ================================================================================================ trades at a cost / with a fix
+STORED_EXIT_TICKS = 1                  # a stored non-target exit carries 1 tick of slippage (tools/second_mix.SLIP)
+
+
+def sane_unit(u):
+    """(unit, why | None). night-1215 atlase4: a resting stop caps a trade's loss at its stop. 18 stored ATLAS "HEDGE" units
+    (all shorts, 2021-2026; 11 of them in the 2026 live population) exit up to 314 pts past their stop (2026-01-09 MD SHORT:
+    -314.25 pts on a 40.75-pt stop = a fake -$1,900 trade): tools/second_mix.cut_at read the cut price from a path whose prices
+    sit ~270-300 pts off the entry (a roll-offset artifact) while the same path's worst (pw) already shows the stop hit. Such a
+    unit is booked as what the market did: a STOP at the stop (+ the stored 1 tick), at the first path minute that reached it
+    (else its stored exit time). Every other unit is returned unchanged (the same object)."""
+    try:
+        risk = float(u["risk"])
+        floor_ = -risk - STORED_EXIT_TICKS * TICK
+        if risk <= 0 or float(u["pts"]) >= floor_ - 1e-9:
+            return u, None
+        pt, pw = np.asarray(u.get("pt", []), np.int64), np.asarray(u.get("pw", []), float)
+        hit = np.nonzero(pw <= -risk + 1e-9)[0] if len(pw) and len(pw) == len(pt) else []
+        ex_t = int(pt[int(hit[0])]) if len(hit) and int(pt[int(hit[0])]) <= int(u["exit_t"]) else int(u["exit_t"])
+        why = (f"{u.get('exit')} exit {float(u['pts']):+.2f} pts is past the {risk:.2f}-pt stop: booked as STOP "
+               f"{floor_:+.2f} pts (unit artifact)")
+        return {**u, "pts": round(floor_, 4), "w1": round(max(float(u.get("w1", floor_)), floor_), 4), "exit": "STOP",
+                "exit_t": ex_t, "capped": why, "raw_exit": u.get("exit"), "raw_pts": float(u["pts"])}, why
+    except (KeyError, TypeError, ValueError):
+        return u, None
+
+
 def units():
-    return _AM().base_units()
+    """tools/atlas_more's live ATLAS units with the stop cap (sane_unit): no unit loses more than its stop."""
+    if "UC" not in _C:
+        _C["UC"] = [sane_unit(u)[0] for u in _AM().base_units()]
+    return _C["UC"]
+
+
+def capped_units():
+    """[(day, src, why)] of the units sane_unit corrected (an audit list)."""
+    return [(u["day"], u.get("src"), u["capped"]) for u in units() if u.get("capped")]
 
 
 def is_target(u):
