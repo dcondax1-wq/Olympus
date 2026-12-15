@@ -13,7 +13,7 @@ import * as C from './replaycore.js?v=1';
 // livecore.js (the PC feed reader) and sharecard.js (the Share image) load only when needed (V5 speed budget: first screen light)
 let L = null;
 const loadLive = () => import('./livecore.js?v=4').then((m) => (L = m)).catch(() => null);
-const loadCard = () => import('./sharecard.js?v=5');
+const loadCard = () => import('./sharecard.js?v=6');
 /** sharecard.js's cleanName, kept here so the list never waits for the share module: digit runs >= 4, firm ids, e-mails go */
 function cleanName(s) {
   let t = String(s || '').replace(/\S+@\S+/g, '').replace(/\b[A-Z]{2,8}[-_]?\d{4,}\w*\b/gi, '').replace(/\.{2,}\s*\d+/g, '')

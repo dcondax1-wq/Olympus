@@ -69,7 +69,7 @@ def test_static():
     check("a. text only (no innerHTML / eval), GET only (no POST / socket), the private poll only reads /api/live/state",
           not re.search(r"\.innerHTML|insertAdjacentHTML|\beval\s*\(|new Function", js + lm) and not re.search(r"method:\s*['\"]POST|WebSocket|sendBeacon", js) and "'/api/live/state'" in js)
     check("a. chart.css v3 has the live layer; replay buttons + scrubber + why close >= 44 px; reduced motion stops the flash / pulses",
-          "chart.css?v=3" in js and re.search(r"\.lcbtn \{[^}]*min-height: 44px", css) and re.search(r"\.lcscrub \{[^}]*height: 44px", css)
+          "chart.css?v=4" in js and re.search(r"\.lcbtn \{[^}]*min-height: 44px", css) and re.search(r"\.lcscrub \{[^}]*height: 44px", css)
           and re.search(r"\.lcwx \{[^}]*width: 44px; height: 44px", css) and re.search(r"prefers-reduced-motion[^@]*\.lcflash \{ display: none", css))
     cyan = re.findall(r"#(?:67e8f9|22d3ee|06b6d4|0ff|00ffff)\b", js + css, re.I)
     check("a. OLYMPUS NIGHT only: no cyan, no olive / brown", not cyan and not re.search(r"olive|brown|#8b6f47|#6b5d3f", re.sub(r"/\*.*?\*/", "", css, flags=re.S) + re.sub(r"//[^\n]*", "", lm), re.I), cyan)

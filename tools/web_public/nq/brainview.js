@@ -1,5 +1,5 @@
 // STRATEGY BRAIN view (day-brains 2026-11-27): the live brain of one strategy, mountable anywhere.
-//   import { mount } from './brainview.js?v=3';  const h = mount(el, { s: 'lit' | 'atlas' | 'blitz' | 'poseidon', getState, compact });
+//   import { mount } from './brainview.js?v=4';  const h = mount(el, { s: 'lit' | 'atlas' | 'blitz' | 'poseidon', getState, compact });
 //   h.update(state?) redraws now; h.setStrategy(s); h.destroy() (timers + listeners off, el emptied).
 // Contract (agreed with the chart helper for nq/strat.html #brainMount, 2026-11-27): touches only el's children, loads its own CSS (brainview.css
 // from import.meta.url), fluid (min 320 px), no position:fixed. Data: with opts.getState() -> { lite, home, bars } that is the ONLY source (no
@@ -12,7 +12,7 @@ const clear = (n) => { while (n.firstChild) n.removeChild(n.firstChild); };
 let cssIn = false;
 function css() {
   if (cssIn || document.querySelector('link[data-brainview]')) { cssIn = true; return; }
-  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./brainview.css?v=1', import.meta.url).href; l.setAttribute('data-brainview', ''); document.head.appendChild(l); cssIn = true;
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./brainview.css?v=2', import.meta.url).href; l.setAttribute('data-brainview', ''); document.head.appendChild(l); cssIn = true;
 }
 const STATE_WORD = { pass: 'passed', fail: 'failed', now: 'now', wait: 'waiting', off: 'off' };
 

@@ -10,7 +10,7 @@
 <!-- DASH v5 lab (dash-frame 2026-12-03): the frame alone (x-frame.js + x-frame.css) with 7 stand-in lanes, so the shell can be reviewed and
      tested without the page's data. ?demo=1 is passed on to the lanes as ctx.demo. ?late=1: the journal lane arrives 5 s late (nqx:ready).
      ?throw=1: the system lane throws in mount (its slot must stay hidden, the page goes on). Not linked from anywhere. -->
-<link rel="stylesheet" href="nq.css?v=a13">
+<link rel="stylesheet" href="nq.css?v=a14">
 <link rel="stylesheet" href="x-frame.css?v=6">
 <style>
   html, body { background: #000; color: #ece6f7; }
@@ -79,7 +79,7 @@
     if (/[?&]late=1/.test(q)) setTimeout(function () { X.journal = lane('journal', L.journal); dispatchEvent(new CustomEvent('nqx:ready', { detail: 'journal' })); }, 5000);
   })();
 </script>
-<script src="nqnav.js?v=9" defer></script>
+<script src="nqnav.js?v=10" defer></script>
 <script src="x-frame.js?v=81" defer></script>
 </body>
 </html>

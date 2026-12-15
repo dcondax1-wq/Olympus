@@ -303,7 +303,7 @@
   // ---------- start ----------
   function css() {
     if (d.querySelector('link[data-nqnav]')) return;
-    var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = base + 'nqnav.css?v=5'; l.setAttribute('data-nqnav', ''); d.head.appendChild(l);
+    var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = base + 'nqnav.css?v=6'; l.setAttribute('data-nqnav', ''); d.head.appendChild(l);
   }
   // find-site-pill 2026-12-02: the floating PC pill sat over the cards' numbers (Accounts' ROOM LEFT) while reading. It slides away while
   // the page scrolls down and comes back on any scroll up, near the top, or at the very end (the usual phone toolbar); wide screens keep it

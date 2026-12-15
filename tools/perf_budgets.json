@@ -168,6 +168,9 @@
   "planner": {
    "block_kb": 262
   },
+  "journal": {
+   "block_kb": 262
+  },
   "trading": {
    "block_kb": 290
   },
@@ -180,5 +183,5 @@
    "block_kb": 470
   }
  },
- "_note_static": "static: no browser, from the files (tools/perf_sweep.py --static --check). default = the target; an app's own line = today +10% (three: true = allowed for now, an ASK says to make it lazy). 2026-12-15 day-skin-shell: nq eager JS 640 -> 648, business block 310 -> 316 KB (the shared Renaissance shell on every page: themes.js area accents, gate-nav plain names). day-skin-money: planner block 250 -> 262 KB (the Weekly Command skin wc.css on top of the shared shell)."
+ "_note_static": "static: no browser, from the files (tools/perf_sweep.py --static --check). default = the target; an app's own line = today +10% (three: true = allowed for now, an ASK says to make it lazy). 2026-12-15 day-skin-shell: nq eager JS 640 -> 648, business block 310 -> 316 KB (the shared Renaissance shell on every page: themes.js area accents, gate-nav plain names). day-skin-money: planner block 250 -> 262 KB (the Weekly Command skin wc.css on top of the shared shell); day-skin-trading: journal block 250 -> 262 KB (nq/summit.css, the NQ Summit skin)."
 }

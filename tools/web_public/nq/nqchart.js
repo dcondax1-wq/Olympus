@@ -352,9 +352,14 @@ function age() {
     const want = f.pc ? f.pc.px : null;
     if (S.series && S.pcPx !== want) {
       S.pcPx = want;
-      S.series.applyOptions({ autoscaleInfoProvider: (orig) => { const r = orig(); const v = S.pcPx;
-        if (v == null || !r || !r.priceRange) return r;
-        return { ...r, priceRange: { minValue: Math.min(r.priceRange.minValue, v), maxValue: Math.max(r.priceRange.maxValue, v) } }; } });
+      // redtests 2026-12-15: this provider REPLACES the series' own one, which also took the open trades' stop / target in
+      // (S.model.extent): both now, else an open trade's target sat off the scale whenever the PC's price was known
+      S.series.applyOptions({ autoscaleInfoProvider: (orig) => { const r = orig(); const v = S.pcPx, x = S.model && S.model.extent;
+        if (!r || !r.priceRange) return r;
+        let lo = r.priceRange.minValue, hi = r.priceRange.maxValue;
+        if (x) { lo = Math.min(lo, x.min); hi = Math.max(hi, x.max); }
+        if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+        return { ...r, priceRange: { minValue: lo, maxValue: hi } }; } });
     }
   } catch (e) { /* the badge says it */ }
 }
@@ -400,7 +405,7 @@ function show3d(on, keep) {
   if (!S.load3d) {
     S.load3d = true;
     window.addEventListener('nqchart3d', mount3d, { once: true });
-    const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./nqchart3d.js?v=3', import.meta.url).href;
+    const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./nqchart3d.js?v=4', import.meta.url).href;
     t.onerror = () => { S.load3d = false; S.view3d = false; setToggle(); };
     document.head.appendChild(t);
   }
@@ -630,7 +635,7 @@ function ofStrip(f) {
       try { S.chart.setCrosshairPosition(c.close, c.time, S.series); legend(c); } catch (e) { /* the strip says it */ } } }); };
   if (window.OFSTRIP) return go();
   if (S.stripLoad) return; S.stripLoad = true;
-  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./ofstrip.css?v=1', import.meta.url).href; document.head.appendChild(l);
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./ofstrip.css?v=2', import.meta.url).href; document.head.appendChild(l);
   const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./ofstrip.js?v=1', import.meta.url).href; t.onload = go; t.onerror = () => { box.remove(); hd.remove(); }; document.head.appendChild(t);
 }
 async function fpPoll() {
@@ -681,7 +686,7 @@ function render() {
 
 function css() {
   if ($('chartCss')) return;
-  const l = document.createElement('link'); l.id = 'chartCss'; l.rel = 'stylesheet'; l.href = new URL('./chart.css?v=3', import.meta.url).href; document.head.appendChild(l);
+  const l = document.createElement('link'); l.id = 'chartCss'; l.rel = 'stylesheet'; l.href = new URL('./chart.css?v=4', import.meta.url).href; document.head.appendChild(l);
 }
 async function boot() {
   css();

@@ -395,8 +395,10 @@ def test_jarvis(br, origin, shots=None):
     fr = p.evaluate("""() => { const f = [...document.querySelectorAll('iframe')].find((x) => /oracle/.test(x.src)), w = f.contentWindow, d = w.document.documentElement;
         return { attr: d.dataset.olyTheme, theme: w.OLYMPUS.theme() && w.OLYMPUS.theme().id, glass: w.getComputedStyle(d).getPropertyValue('--glass').trim(),
                  accent: w.getComputedStyle(d).getPropertyValue('--oly-accent').trim() }; }""")
-    check("d. the app framed in Jarvis (Oracle) follows through the storage event: its theme, its glass, its accent harmonised",
-          fr["attr"] == "zeus" and fr["theme"] == "zeus" and fr["glass"] == "rgba(6, 14, 34, .74)" and fr["accent"] not in ("", "#7fb0a3"), fr)
+    # owner 2026-12-15 (no Greek / purple look): Oracle wears the NQ Summit skin (nq/summit.css), which the old picker no longer reaches:
+    # the storage event still arrives (theme id) but the glass and accent stay Summit's
+    check("d. the app framed in Jarvis (Oracle) hears the storage event (its theme id) and keeps its NQ Summit look (Summit glass, gold accent)",
+          fr["attr"] == "zeus" and fr["theme"] == "zeus" and fr["glass"] == "rgba(26, 27, 30, .9)" and fr["accent"] == "#f1c14b", fr)
     # the scanline option
     p.click("#setGrain")
     p.wait_for_timeout(200)
@@ -456,7 +458,30 @@ def app_own(app):
     return m.group(1).lower() if m else None
 
 
+# owner 2026-12-15: pages that wear a Renaissance area skin (renaissance/skin/<area>.css or nq/summit.css, !important) keep that look under any
+# picker theme: the old picker no longer reaches them
+AREA_SKINNED = {"oracle": "--bg", "kalshi": "--bg"}
+
+
+def test_area_kept(br, origin, app, var):
+    base = json.load(open(BASE, encoding="utf-8"))[app]
+    ctx, p, errs = ctx_page(br, origin, "hades", STUB)
+    try:
+        p.goto(url_of(origin, app))
+        settle(p, app)
+        p.wait_for_timeout(800)
+        got = p.evaluate(f"() => [getComputedStyle(document.documentElement).getPropertyValue('{var}').trim(), document.documentElement.scrollWidth - innerWidth]")
+        check(f"e. {app}: keeps its Renaissance area look under an old picker theme (Hades): {var} as the default, no sideways scroll",
+              got[0] == base[var] and got[1] <= 0, (got, base[var]))
+        check(f"e. {app}: no console error at 390 x 844 under the themes", not real(errs), real(errs)[:3])
+    except Exception as e:
+        check(f"e. {app}: comes up under Hades", False, e)
+    ctx.close()
+
+
 def test_app(br, origin, app):
+    if app in AREA_SKINNED:
+        return test_area_kept(br, origin, app, AREA_SKINNED[app])
     ctx, p, errs = ctx_page(br, origin, "hades", STUB)
     p.goto(url_of(origin, app))
     try:
@@ -509,7 +534,7 @@ def test_app(br, origin, app):
 
 
 def test_zenith_kalshi(br, origin):
-    for name, var, own in (("zenith", "--page", "#14110e"), ("kalshi", "--bg", "#010a07")):
+    for name, var, own in (("zenith", "--page", "#14110e"),):      # kalshi wears its area skin since 2026-12-15: test_area_kept
         ctx, p, errs = ctx_page(br, origin, "apollo")
         p.goto(url_of(origin, name))
         try:
@@ -558,8 +583,13 @@ def test_reach_data(data):
         # Jarvis's own Classic look (jarvis/classic.css, the Jarvis default since 2026-11-18) repaints the slots, but only inside rules scoped
         # to <html data-jlook="classic">: those blocks are its look, not a stylesheet painting the AGORA default
         txt = re.sub(r'html:root\[data-jlook="classic"\][^{}]*\{[^{}]*\}', "", read(fp))
+        rel = os.path.relpath(fp, WEB).replace(os.sep, "/")
+        # owner 2026-12-15 (no Greek / purple look): the Renaissance area skins set the slots on purpose, so the AGORA kit on those pages paints the
+        # area's look: renaissance/skin/<area>.css (scoped to <html data-rs>), the NQ Summit skin nq/summit.css and the NQ strategy page's own Summit tokens
+        if rel.startswith("renaissance/skin/") or rel in ("nq/summit.css", "nq/strat.css"):
+            continue
         if re.search(r"--oly-th-[\w-]+\s*:", txt):
-            defs.append(os.path.relpath(fp, WEB))
+            defs.append(rel)
     check("f. no stylesheet defines a theme slot (--oly-th-*): only themes.js paints them, so on the default every var(--oly-th-x, <AGORA colour>) is the AGORA colour", not defs, defs)
     left, layer_bad = {}, {}
     for f in TOKENIZED:
@@ -569,7 +599,9 @@ def test_reach_data(data):
         if "--oly-th-" in un or "var(--oly-th-" not in txt:
             left[f] = un[un.find("--oly-th-") - 80:un.find("--oly-th-") + 60] if "--oly-th-" in un else "not tokenized"
         if LAYER in txt:
-            sels = re.findall(r"(?m)^([^{}\n/][^{}]*)\{", txt.split(LAYER)[1].split("*/", 1)[1])
+            # the layer is the block of rules right under its header comment: it ends at the next comment (gate.css's v3 revamp and
+            # zenith_agora.css's later fixes follow it, 2026-11-20)
+            sels = re.findall(r"(?m)^([^{}\n/][^{}]*)\{", txt.split(LAYER)[1].split("*/", 1)[1].split("\n/*", 1)[0])
             bad = [x.strip() for x in sels if not x.strip().startswith("html[data-oly-style]")]
             if bad:
                 layer_bad[f] = bad
@@ -1065,6 +1097,8 @@ def main():
             test_default(br, origin)
         for app in [a for a in APPS if not only or a in only]:
             test_app(br, origin, app)
+        if not only or "kalshi" in only:
+            test_area_kept(br, origin, "kalshi", "--bg")
         if not only or "zenith" in only:
             test_zenith_kalshi(br, origin)
         if not only or "gate" in only:
