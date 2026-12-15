@@ -1,143 +1,143 @@
 {
  "id": "liquidity",
  "title": "Liquidity map: where dealers want price",
- "asof": "2026-12-03T17:00:00-0500",
- "for_session": "2026-12-04",
- "price": 27656.0,
- "adr": 918.77,
- "headline": "Dealers lean lower: 27,405 (1h fair-value gap) is the most likely visit at 40%, 28,137.5 the other way at 19%. Distance and volatility decide it, not the level type. No level reliably stops price: first touches reject about 45% of the time.",
+ "asof": "2026-12-11T17:00:00-0500",
+ "for_session": "2026-12-14",
+ "price": 26620.25,
+ "adr": 889.09,
+ "headline": "Dealers lean higher: 26,843.5 (VWAP +2 sigma) is the most likely visit at 54%, 26,385.75 the other way at 48%. Distance and volatility decide it, not the level type. No level reliably stops price: first touches reject about 45% of the time.",
  "today": [
   {
    "k": "Draw",
-   "v": "DOWN to 27,405 (1h fair-value gap) 40%",
+   "v": "UP to 26,843.5 (VWAP +2 sigma) 54%",
    "why": "most likely level at least a quarter of a day's range away (walk-forward model)"
   },
   {
    "k": "Magnet above",
-   "v": "28,137.5 low-volume node 19%",
-   "why": "481.5 pts away; distance-only says 41%"
+   "v": "26,843.5 VWAP +2 sigma 54%",
+   "why": "223.25 pts away; distance-only says 69%"
   },
   {
    "k": "Magnet below",
-   "v": "27,405 1h fair-value gap 40%",
-   "why": "251 pts away; distance-only says 64%"
+   "v": "26,385.75 VWAP -1 sigma 48%",
+   "why": "234.5 pts away; distance-only says 65%"
   },
   {
    "k": "First level above",
-   "v": "27,695.75 VWAP +1 sigma: touch 90%, rejects 47%",
+   "v": "26,650 1h fair-value gap: touch 89%, rejects 48%",
    "why": "reject = bounces 0.1 day-range before breaking 0.1 through; near a coin flip for every type"
   },
   {
    "k": "First level below",
-   "v": "27,652.75 prior settle: touch 98%, rejects 46%",
+   "v": "26,600 round number: touch 91%, rejects 45%",
    "why": "reject = bounces 0.1 day-range before breaking 0.1 through; near a coin flip for every type"
   },
   {
    "k": "Close vs value",
-   "v": "27,656 inside prior-day value (27,500-27,760)",
+   "v": "26,620.25 inside prior-day value (26,405-26,760)",
    "why": "where the last session's volume agreed on price"
   },
   {
    "k": "Expected range",
-   "v": "~919 pts (20-day avg); VXN implies ~738",
+   "v": "~889 pts (20-day avg); VXN implies ~832",
    "why": "how far price can travel: the main driver of every touch probability"
   },
   {
    "k": "Initial balance",
-   "v": "breaks one side 79%, both 14%, none 8%",
-   "why": "last 240 RTH days; IB is ~0.45 of the day's range"
+   "v": "breaks one side 79%, both 14%, none 7%",
+   "why": "last 241 RTH days; IB is ~0.44 of the day's range"
   }
  ],
  "stats": [
   {
    "k": "Touch model, Brier (lower = better)",
-   "v": "0.147 vs distance-only 0.149 vs base rate 0.250",
-   "n": 44471
+   "v": "0.146 vs distance-only 0.148 vs base rate 0.250",
+   "n": 44727
   },
   {
    "k": "Touch model, AUC",
-   "v": "0.869 vs distance-only 0.866",
-   "n": 44471
+   "v": "0.870 vs distance-only 0.867",
+   "n": 44727
   },
   {
    "k": "Touch Brier 2021-25",
-   "v": "0.1461 vs distance 0.1483",
-   "n": 34341
+   "v": "0.1459 vs distance 0.1480",
+   "n": 34355
   },
   {
    "k": "Touch Brier 2026 Jan-Jun",
-   "v": "0.1543 vs distance 0.1549",
-   "n": 5279
+   "v": "0.1529 vs distance 0.1538",
+   "n": 5281
   },
   {
    "k": "Touch Brier 2026 Jul-Nov",
-   "v": "0.1424 vs distance 0.1457",
-   "n": 4851
+   "v": "0.1420 vs distance 0.1442",
+   "n": 5091
   },
   {
    "k": "First-touch reject rate (all levels)",
    "v": "45%",
-   "n": 21411
+   "n": 21570
   },
   {
    "k": "Reject model, Brier / AUC",
-   "v": "0.2475 vs distance-only 0.2477; AUC 0.518 (0.5 = coin)",
-   "n": 21411
+   "v": "0.2474 vs distance-only 0.2476; AUC 0.516 (0.5 = coin)",
+   "n": 21570
   },
   {
    "k": "Said 0-10% touch",
    "v": "hit 4%",
-   "n": 9051
+   "n": 9180
   },
   {
    "k": "Said 10-20% touch",
    "v": "hit 17%",
-   "n": 4053
+   "n": 4062
   },
   {
    "k": "Said 20-30% touch",
    "v": "hit 28%",
-   "n": 3154
+   "n": 3159
   },
   {
    "k": "Said 30-40% touch",
    "v": "hit 38%",
-   "n": 2788
+   "n": 2782
   },
   {
    "k": "Said 40-50% touch",
    "v": "hit 46%",
-   "n": 2830
+   "n": 2872
   },
   {
    "k": "Said 50-60% touch",
    "v": "hit 55%",
-   "n": 3299
+   "n": 3282
   },
   {
    "k": "Said 60-70% touch",
    "v": "hit 64%",
-   "n": 3800
+   "n": 3808
   },
   {
    "k": "Said 70-80% touch",
-   "v": "hit 75%",
-   "n": 4723
+   "v": "hit 76%",
+   "n": 4750
   },
   {
    "k": "Said 80-90% touch",
    "v": "hit 85%",
-   "n": 5774
+   "n": 5756
   },
   {
    "k": "Said 90-100% touch",
    "v": "hit 94%",
-   "n": 4999
+   "n": 5076
   },
   {
    "k": "Draw call reached",
-   "v": "65% (said 65%); distance-only pick 64%",
-   "n": 1055
+   "v": "65% (said 65%); distance-only pick 63%",
+   "n": 1061
   },
   {
    "k": "Magnets (touched more than distance says)",
@@ -156,634 +156,634 @@
   },
   {
    "k": "Run-through (stops get run, price keeps going)",
-   "v": "equal highs (stops) 36% vs 46%",
+   "v": "equal highs (stops) 37% vs 45%",
    "n": 70
   },
   {
    "k": "Overnight gap vs settle: RTH back to settle",
-   "v": "gap 0.0-0.1 ADR 91%; gap 0.1-0.25 ADR 69%; gap 0.25-0.5 ADR 46%; gap 0.5-up ADR 27% (Brier 0.190 vs 0.245)",
-   "n": 1050
+   "v": "gap 0.0-0.1 ADR 91%; gap 0.1-0.25 ADR 69%; gap 0.25-0.5 ADR 46%; gap 0.5-up ADR 27% (Brier 0.190 vs 0.244)",
+   "n": 1056
   }
  ],
  "score": {
-  "hits": 691,
-  "tries": 1055,
-  "what": "Out of sample (walk-forward, monthly refit since 2022-11): the named draw level was reached 691 of 1055 sessions (65%; the model said 65% on average). The distance-only pick was reached 64%. Touch Brier 0.147 vs distance-only 0.149 vs base rate 0.250."
+  "hits": 692,
+  "tries": 1061,
+  "what": "Out of sample (walk-forward, monthly refit since 2022-11): the named draw level was reached 692 of 1061 sessions (65%; the model said 65% on average). The distance-only pick was reached 63%. Touch Brier 0.146 vs distance-only 0.148 vs base rate 0.250."
  },
  "levels": [
   {
-   "price": 27652.75,
-   "name": "prior settle",
+   "price": 26598.25,
+   "name": "prior settle + round number",
    "kind": "SETTLE",
    "family": "auction",
    "side": "below",
-   "dist": 3.25,
-   "p_touch": 0.976,
-   "p_reject": 0.456,
-   "p_touch_dist_only": 0.965
-  },
-  {
-   "price": 27650.0,
-   "name": "round number",
-   "kind": "RND",
-   "family": "stop pool",
-   "side": "below",
-   "dist": 6.0,
-   "p_touch": 0.971,
+   "dist": 22.0,
+   "p_touch": 0.916,
    "p_reject": 0.455,
-   "p_touch_dist_only": 0.965
-  },
-  {
-   "price": 27634.25,
-   "name": "swing anchored VWAP",
-   "kind": "AVWAP_S",
-   "family": "vwap",
-   "side": "below",
-   "dist": 21.75,
-   "p_touch": 0.936,
-   "p_reject": 0.464,
    "p_touch_dist_only": 0.934
   },
   {
-   "price": 27695.75,
+   "price": 26585.0,
+   "name": "20-day value low",
+   "kind": "C_VAL",
+   "family": "volume profile",
+   "side": "below",
+   "dist": 35.25,
+   "p_touch": 0.897,
+   "p_reject": 0.467,
+   "p_touch_dist_only": 0.912
+  },
+  {
+   "price": 26650.0,
+   "name": "1h fair-value gap",
+   "kind": "FVG1H",
+   "family": "stop pool",
+   "side": "above",
+   "dist": 29.75,
+   "p_touch": 0.887,
+   "p_reject": 0.482,
+   "p_touch_dist_only": 0.928
+  },
+  {
+   "price": 26660.0,
+   "name": "prior-week value low",
+   "kind": "W_VAL",
+   "family": "volume profile",
+   "side": "above",
+   "dist": 39.75,
+   "p_touch": 0.881,
+   "p_reject": 0.46,
+   "p_touch_dist_only": 0.914
+  },
+  {
+   "price": 26572.5,
+   "name": "high-volume node",
+   "kind": "HVN",
+   "family": "volume profile",
+   "side": "below",
+   "dist": 47.75,
+   "p_touch": 0.835,
+   "p_reject": 0.44,
+   "p_touch_dist_only": 0.893
+  },
+  {
+   "price": 26691.0,
    "name": "VWAP +1 sigma",
    "kind": "VWAP_P1",
    "family": "vwap",
    "side": "above",
-   "dist": 39.75,
-   "p_touch": 0.902,
-   "p_reject": 0.471,
-   "p_touch_dist_only": 0.914
+   "dist": 70.75,
+   "p_touch": 0.826,
+   "p_reject": 0.472,
+   "p_touch_dist_only": 0.875
   },
   {
-   "price": 27700.0,
+   "price": 26700.0,
    "name": "round number",
    "kind": "RND",
    "family": "stop pool",
    "side": "above",
-   "dist": 44.0,
-   "p_touch": 0.882,
+   "dist": 79.75,
+   "p_touch": 0.791,
    "p_reject": 0.455,
-   "p_touch_dist_only": 0.909
+   "p_touch_dist_only": 0.864
   },
   {
-   "price": 27722.5,
-   "name": "prior-day POC + high-volume node",
-   "kind": "D_POC",
-   "family": "volume profile",
-   "side": "above",
-   "dist": 66.5,
-   "p_touch": 0.846,
-   "p_reject": 0.493,
-   "p_touch_dist_only": 0.882
-  },
-  {
-   "price": 27600.0,
+   "price": 26550.0,
    "name": "round number",
    "kind": "RND",
    "family": "stop pool",
    "side": "below",
-   "dist": 56.0,
-   "p_touch": 0.845,
+   "dist": 70.25,
+   "p_touch": 0.784,
    "p_reject": 0.455,
-   "p_touch_dist_only": 0.883
+   "p_touch_dist_only": 0.863
   },
   {
-   "price": 27583.5,
+   "price": 26538.5,
    "name": "prior-day VWAP",
    "kind": "VWAP",
    "family": "vwap",
    "side": "below",
-   "dist": 72.5,
-   "p_touch": 0.82,
-   "p_reject": 0.476,
-   "p_touch_dist_only": 0.862
+   "dist": 81.75,
+   "p_touch": 0.777,
+   "p_reject": 0.475,
+   "p_touch_dist_only": 0.848
   },
   {
-   "price": 27587.5,
+   "price": 26722.5,
+   "name": "prior-day POC",
+   "kind": "D_POC",
+   "family": "volume profile",
+   "side": "above",
+   "dist": 102.25,
+   "p_touch": 0.769,
+   "p_reject": 0.476,
+   "p_touch_dist_only": 0.837
+  },
+  {
+   "price": 26717.5,
    "name": "high-volume node",
    "kind": "HVN",
    "family": "volume profile",
-   "side": "below",
-   "dist": 68.5,
-   "p_touch": 0.816,
-   "p_reject": 0.438,
-   "p_touch_dist_only": 0.867
+   "side": "above",
+   "dist": 97.25,
+   "p_touch": 0.759,
+   "p_reject": 0.44,
+   "p_touch_dist_only": 0.843
   },
   {
-   "price": 27542.0,
-   "name": "old 1h swing low",
-   "kind": "SWL",
+   "price": 26535.0,
+   "name": "1h fair-value gap",
+   "kind": "FVG1H",
    "family": "stop pool",
    "side": "below",
-   "dist": 114.0,
-   "p_touch": 0.768,
-   "p_reject": 0.407,
-   "p_touch_dist_only": 0.81
+   "dist": 85.25,
+   "p_touch": 0.738,
+   "p_reject": 0.482,
+   "p_touch_dist_only": 0.843
   },
   {
-   "price": 27750.0,
+   "price": 26760.0,
+   "name": "prior-day value high + equal highs (stops)",
+   "kind": "EQH",
+   "family": "stop pool",
+   "side": "above",
+   "dist": 139.75,
+   "p_touch": 0.726,
+   "p_reject": 0.413,
+   "p_touch_dist_only": 0.792
+  },
+  {
+   "price": 26750.0,
    "name": "round number",
    "kind": "RND",
    "family": "stop pool",
    "side": "above",
-   "dist": 94.0,
-   "p_touch": 0.766,
+   "dist": 129.75,
+   "p_touch": 0.696,
    "p_reject": 0.455,
-   "p_touch_dist_only": 0.85
+   "p_touch_dist_only": 0.804
   },
   {
-   "price": 27760.0,
-   "name": "prior-day value high",
-   "kind": "D_VAH",
-   "family": "volume profile",
-   "side": "above",
-   "dist": 104.0,
-   "p_touch": 0.758,
-   "p_reject": 0.462,
-   "p_touch_dist_only": 0.838
+   "price": 26489.75,
+   "name": "swing anchored VWAP",
+   "kind": "AVWAP_S",
+   "family": "vwap",
+   "side": "below",
+   "dist": 130.5,
+   "p_touch": 0.672,
+   "p_reject": 0.465,
+   "p_touch_dist_only": 0.785
   },
   {
-   "price": 27556.0,
+   "price": 26492.25,
    "name": "prior IB high",
    "kind": "IBH",
    "family": "auction",
    "side": "below",
-   "dist": 100.0,
-   "p_touch": 0.736,
-   "p_reject": 0.435,
-   "p_touch_dist_only": 0.827
+   "dist": 128.0,
+   "p_touch": 0.662,
+   "p_reject": 0.434,
+   "p_touch_dist_only": 0.788
   },
   {
-   "price": 27787.5,
+   "price": 26772.5,
    "name": "high-volume node",
    "kind": "HVN",
    "family": "volume profile",
    "side": "above",
-   "dist": 131.5,
-   "p_touch": 0.682,
-   "p_reject": 0.438,
-   "p_touch_dist_only": 0.806
+   "dist": 152.25,
+   "p_touch": 0.657,
+   "p_reject": 0.44,
+   "p_touch_dist_only": 0.776
   },
   {
-   "price": 27793.0,
+   "price": 26515.0,
+   "name": "single prints",
+   "kind": "SP",
+   "family": "auction",
+   "side": "below",
+   "dist": 105.25,
+   "p_touch": 0.656,
+   "p_reject": 0.497,
+   "p_touch_dist_only": 0.818
+  },
+  {
+   "price": 26785.0,
+   "name": "week-open anchored VWAP",
+   "kind": "AVWAP_W",
+   "family": "vwap",
+   "side": "above",
+   "dist": 164.75,
+   "p_touch": 0.638,
+   "p_reject": 0.441,
+   "p_touch_dist_only": 0.761
+  },
+  {
+   "price": 26804.25,
    "name": "prior RTH high + prior-day high",
    "kind": "PDH",
    "family": "stop pool",
    "side": "above",
-   "dist": 137.0,
-   "p_touch": 0.674,
+   "dist": 184.0,
+   "p_touch": 0.604,
    "p_reject": 0.448,
-   "p_touch_dist_only": 0.8
+   "p_touch_dist_only": 0.737
   },
   {
-   "price": 27808.0,
+   "price": 26843.5,
    "name": "VWAP +2 sigma",
    "kind": "VWAP_P2",
    "family": "vwap",
    "side": "above",
-   "dist": 152.0,
-   "p_touch": 0.649,
-   "p_reject": 0.481,
-   "p_touch_dist_only": 0.782
+   "dist": 223.25,
+   "p_touch": 0.544,
+   "p_reject": 0.479,
+   "p_touch_dist_only": 0.687
   },
   {
-   "price": 27500.0,
+   "price": 26405.0,
    "name": "prior-day value low",
    "kind": "D_VAL",
    "family": "volume profile",
    "side": "below",
-   "dist": 156.0,
-   "p_touch": 0.617,
-   "p_reject": 0.445,
-   "p_touch_dist_only": 0.757
+   "dist": 215.25,
+   "p_touch": 0.528,
+   "p_reject": 0.439,
+   "p_touch_dist_only": 0.673
   },
   {
-   "price": 27472.5,
-   "name": "VWAP -1 sigma + high-volume node",
-   "kind": "HVN",
-   "family": "volume profile",
-   "side": "below",
-   "dist": 183.5,
-   "p_touch": 0.555,
-   "p_reject": 0.438,
-   "p_touch_dist_only": 0.72
-  },
-  {
-   "price": 27405.0,
-   "name": "1h fair-value gap",
-   "kind": "FVG1H",
-   "family": "stop pool",
-   "side": "below",
-   "dist": 251.0,
-   "p_touch": 0.405,
-   "p_reject": 0.484,
-   "p_touch_dist_only": 0.636
-  },
-  {
-   "price": 27359.25,
-   "name": "VWAP -2 sigma",
-   "kind": "VWAP_M2",
+   "price": 26385.75,
+   "name": "VWAP -1 sigma",
+   "kind": "VWAP_M1",
    "family": "vwap",
    "side": "below",
-   "dist": 296.75,
-   "p_touch": 0.383,
-   "p_reject": 0.43,
-   "p_touch_dist_only": 0.579
+   "dist": 234.5,
+   "p_touch": 0.477,
+   "p_reject": 0.455,
+   "p_touch_dist_only": 0.648
   },
   {
-   "price": 27318.75,
-   "name": "week-open anchored VWAP",
-   "kind": "AVWAP_W",
-   "family": "vwap",
-   "side": "below",
-   "dist": 337.25,
-   "p_touch": 0.302,
-   "p_reject": 0.443,
-   "p_touch_dist_only": 0.531
-  },
-  {
-   "price": 27294.75,
-   "name": "prior IB low + prior RTH low",
-   "kind": "RTHL",
-   "family": "auction",
-   "side": "below",
-   "dist": 361.25,
-   "p_touch": 0.295,
-   "p_reject": 0.419,
-   "p_touch_dist_only": 0.504
-  },
-  {
-   "price": 27258.25,
-   "name": "1h fair-value gap",
-   "kind": "FVG1H",
-   "family": "stop pool",
-   "side": "below",
-   "dist": 397.75,
-   "p_touch": 0.217,
-   "p_reject": 0.484,
-   "p_touch_dist_only": 0.464
-  },
-  {
-   "price": 28137.5,
-   "name": "low-volume node",
-   "kind": "LVN",
+   "price": 26877.5,
+   "name": "prior-week POC",
+   "kind": "W_POC",
    "family": "volume profile",
    "side": "above",
-   "dist": 481.5,
-   "p_touch": 0.188,
-   "p_reject": 0.471,
-   "p_touch_dist_only": 0.409
+   "dist": 257.25,
+   "p_touch": 0.474,
+   "p_reject": 0.446,
+   "p_touch_dist_only": 0.645
   }
  ],
  "periods": {
   "all": {
-   "n": 44471,
-   "days": 1055,
-   "brier": 0.1467,
-   "brier_dist": 0.1488,
+   "n": 44727,
+   "days": 1061,
+   "brier": 0.1463,
+   "brier_dist": 0.1483,
    "brier_clim": 0.2498,
-   "auc": 0.8695,
-   "auc_dist": 0.8658,
-   "n_rej": 21411,
-   "rej_rate": 0.4516,
-   "brier_rej": 0.2475,
-   "brier_rej_dist": 0.2477,
-   "auc_rej": 0.5182
+   "auc": 0.8702,
+   "auc_dist": 0.8667,
+   "n_rej": 21570,
+   "rej_rate": 0.4505,
+   "brier_rej": 0.2474,
+   "brier_rej_dist": 0.2476,
+   "auc_rej": 0.5163
   },
   "2021-25": {
-   "n": 34341,
+   "n": 34355,
    "days": 816,
-   "brier": 0.1461,
-   "brier_dist": 0.1483,
+   "brier": 0.1459,
+   "brier_dist": 0.148,
    "brier_clim": 0.2495,
-   "auc": 0.8703,
-   "auc_dist": 0.8667,
-   "n_rej": 16271,
-   "rej_rate": 0.4575,
+   "auc": 0.8707,
+   "auc_dist": 0.8672,
+   "n_rej": 16272,
+   "rej_rate": 0.4561,
    "brier_rej": 0.2479,
-   "brier_rej_dist": 0.2482,
-   "auc_rej": 0.5197
+   "brier_rej_dist": 0.2481,
+   "auc_rej": 0.5166
   },
   "2026 Jan-Jun": {
-   "n": 5279,
+   "n": 5281,
    "days": 127,
-   "brier": 0.1543,
-   "brier_dist": 0.1549,
+   "brier": 0.1529,
+   "brier_dist": 0.1538,
    "brier_clim": 0.2491,
-   "auc": 0.8582,
-   "auc_dist": 0.8568,
-   "n_rej": 2783,
-   "rej_rate": 0.4215,
-   "brier_rej": 0.2451,
-   "brier_rej_dist": 0.2452,
-   "auc_rej": 0.5104
+   "auc": 0.8604,
+   "auc_dist": 0.8583,
+   "n_rej": 2788,
+   "rej_rate": 0.4182,
+   "brier_rej": 0.2445,
+   "brier_rej_dist": 0.2448,
+   "auc_rej": 0.5162
   },
   "2026 Jul-Nov": {
-   "n": 4851,
-   "days": 112,
-   "brier": 0.1424,
-   "brier_dist": 0.1457,
-   "brier_clim": 0.2499,
-   "auc": 0.8758,
-   "auc_dist": 0.8707,
-   "n_rej": 2357,
-   "rej_rate": 0.4468,
-   "brier_rej": 0.2475,
-   "brier_rej_dist": 0.2473,
-   "auc_rej": 0.503
+   "n": 5091,
+   "days": 118,
+   "brier": 0.142,
+   "brier_dist": 0.1442,
+   "brier_clim": 0.25,
+   "auc": 0.8767,
+   "auc_dist": 0.8727,
+   "n_rej": 2510,
+   "rej_rate": 0.4498,
+   "brier_rej": 0.2478,
+   "brier_rej_dist": 0.2476,
+   "auc_rej": 0.5025
   }
  },
  "draw_score": {
   "all": {
-   "hits": 691,
-   "tries": 1055,
-   "said": 0.6541579585304617,
-   "base_hits": 674,
-   "base_tries": 1055
+   "hits": 692,
+   "tries": 1061,
+   "said": 0.653152507779998,
+   "base_hits": 671,
+   "base_tries": 1061
   },
   "2021-25": {
-   "hits": 534,
+   "hits": 530,
    "tries": 816,
-   "said": 0.6569466923414802,
-   "base_hits": 518,
+   "said": 0.6570317501496882,
+   "base_hits": 511,
    "base_tries": 816
   },
   "2026 Jan-Jun": {
-   "hits": 84,
+   "hits": 85,
    "tries": 127,
-   "said": 0.6631905186870872,
+   "said": 0.6627387100964071,
    "base_hits": 81,
    "base_tries": 127
   },
   "2026 Jul-Nov": {
-   "hits": 73,
-   "tries": 112,
-   "said": 0.6235977627297233,
-   "base_hits": 75,
-   "base_tries": 112
+   "hits": 77,
+   "tries": 118,
+   "said": 0.6160092072049891,
+   "base_hits": 79,
+   "base_tries": 118
   }
  },
  "kinds": [
   {
    "kind": "D_POC",
-   "n": 1050,
-   "touch": 0.771,
-   "touch_dist_only": 0.752,
-   "reject": 0.502,
-   "reject_dist_only": 0.462,
-   "holm_touch": 1.0,
-   "holm_reject": 1.0
-  },
-  {
-   "kind": "D_VAH",
-   "n": 1052,
-   "touch": 0.719,
-   "touch_dist_only": 0.705,
-   "reject": 0.464,
-   "reject_dist_only": 0.461,
-   "holm_touch": 1.0,
-   "holm_reject": 1.0
-  },
-  {
-   "kind": "D_VAL",
-   "n": 1053,
-   "touch": 0.653,
-   "touch_dist_only": 0.666,
-   "reject": 0.442,
+   "n": 1055,
+   "touch": 0.767,
+   "touch_dist_only": 0.751,
+   "reject": 0.482,
    "reject_dist_only": 0.46,
    "holm_touch": 1.0,
    "holm_reject": 1.0
   },
   {
+   "kind": "D_VAH",
+   "n": 1058,
+   "touch": 0.722,
+   "touch_dist_only": 0.707,
+   "reject": 0.453,
+   "reject_dist_only": 0.459,
+   "holm_touch": 1.0,
+   "holm_reject": 1.0
+  },
+  {
+   "kind": "D_VAL",
+   "n": 1058,
+   "touch": 0.664,
+   "touch_dist_only": 0.667,
+   "reject": 0.437,
+   "reject_dist_only": 0.457,
+   "holm_touch": 1.0,
+   "holm_reject": 1.0
+  },
+  {
    "kind": "W_POC",
-   "n": 988,
-   "touch": 0.311,
-   "touch_dist_only": 0.321,
-   "reject": 0.449,
-   "reject_dist_only": 0.457,
-   "holm_touch": 1.0,
-   "holm_reject": 1.0
-  },
-  {
-   "kind": "W_VAH",
-   "n": 972,
-   "touch": 0.343,
-   "touch_dist_only": 0.358,
-   "reject": 0.454,
-   "reject_dist_only": 0.457,
-   "holm_touch": 1.0,
-   "holm_reject": 1.0
-  },
-  {
-   "kind": "W_VAL",
-   "n": 924,
-   "touch": 0.303,
-   "touch_dist_only": 0.295,
-   "reject": 0.46,
-   "reject_dist_only": 0.456,
-   "holm_touch": 1.0,
-   "holm_reject": 1.0
-  },
-  {
-   "kind": "C_POC",
-   "n": 867,
-   "touch": 0.311,
-   "touch_dist_only": 0.323,
-   "reject": 0.468,
-   "reject_dist_only": 0.458,
-   "holm_touch": 1.0,
-   "holm_reject": 1.0
-  },
-  {
-   "kind": "C_VAH",
-   "n": 886,
-   "touch": 0.277,
-   "touch_dist_only": 0.309,
-   "reject": 0.463,
-   "reject_dist_only": 0.458,
-   "holm_touch": 0.506,
-   "holm_reject": 1.0
-  },
-  {
-   "kind": "C_VAL",
-   "n": 740,
-   "touch": 0.262,
-   "touch_dist_only": 0.243,
-   "reject": 0.466,
+   "n": 993,
+   "touch": 0.306,
+   "touch_dist_only": 0.32,
+   "reject": 0.421,
    "reject_dist_only": 0.455,
    "holm_touch": 1.0,
    "holm_reject": 1.0
   },
   {
+   "kind": "W_VAH",
+   "n": 977,
+   "touch": 0.342,
+   "touch_dist_only": 0.356,
+   "reject": 0.436,
+   "reject_dist_only": 0.455,
+   "holm_touch": 1.0,
+   "holm_reject": 1.0
+  },
+  {
+   "kind": "W_VAL",
+   "n": 938,
+   "touch": 0.308,
+   "touch_dist_only": 0.296,
+   "reject": 0.472,
+   "reject_dist_only": 0.453,
+   "holm_touch": 1.0,
+   "holm_reject": 1.0
+  },
+  {
+   "kind": "C_POC",
+   "n": 872,
+   "touch": 0.313,
+   "touch_dist_only": 0.32,
+   "reject": 0.449,
+   "reject_dist_only": 0.455,
+   "holm_touch": 1.0,
+   "holm_reject": 1.0
+  },
+  {
+   "kind": "C_VAH",
+   "n": 891,
+   "touch": 0.265,
+   "touch_dist_only": 0.298,
+   "reject": 0.511,
+   "reject_dist_only": 0.454,
+   "holm_touch": 0.4177,
+   "holm_reject": 1.0
+  },
+  {
+   "kind": "C_VAL",
+   "n": 747,
+   "touch": 0.264,
+   "touch_dist_only": 0.245,
+   "reject": 0.454,
+   "reject_dist_only": 0.452,
+   "holm_touch": 1.0,
+   "holm_reject": 1.0
+  },
+  {
    "kind": "HVN",
-   "n": 3011,
-   "touch": 0.515,
-   "touch_dist_only": 0.522,
-   "reject": 0.44,
-   "reject_dist_only": 0.459,
+   "n": 3038,
+   "touch": 0.519,
+   "touch_dist_only": 0.525,
+   "reject": 0.445,
+   "reject_dist_only": 0.457,
    "holm_touch": 1.0,
    "holm_reject": 1.0
   },
   {
    "kind": "LVN",
    "n": 1374,
-   "touch": 0.304,
-   "touch_dist_only": 0.308,
-   "reject": 0.472,
-   "reject_dist_only": 0.455,
-   "holm_touch": 1.0,
-   "holm_reject": 1.0
-  },
-  {
-   "kind": "NPOC",
-   "n": 1301,
-   "touch": 0.145,
-   "touch_dist_only": 0.156,
-   "reject": 0.476,
+   "touch": 0.306,
+   "touch_dist_only": 0.311,
+   "reject": 0.475,
    "reject_dist_only": 0.452,
    "holm_touch": 1.0,
    "holm_reject": 1.0
   },
   {
+   "kind": "NPOC",
+   "n": 1323,
+   "touch": 0.147,
+   "touch_dist_only": 0.156,
+   "reject": 0.487,
+   "reject_dist_only": 0.45,
+   "holm_touch": 1.0,
+   "holm_reject": 1.0
+  },
+  {
    "kind": "VWAP",
-   "n": 1054,
-   "touch": 0.745,
-   "touch_dist_only": 0.727,
-   "reject": 0.484,
-   "reject_dist_only": 0.461,
-   "holm_touch": 1.0,
-   "holm_reject": 1.0
-  },
-  {
-   "kind": "VWAP_P1",
-   "n": 1049,
-   "touch": 0.734,
-   "touch_dist_only": 0.717,
-   "reject": 0.478,
-   "reject_dist_only": 0.462,
-   "holm_touch": 1.0,
-   "holm_reject": 1.0
-  },
-  {
-   "kind": "VWAP_M1",
-   "n": 1051,
-   "touch": 0.657,
-   "touch_dist_only": 0.676,
-   "reject": 0.451,
-   "reject_dist_only": 0.46,
-   "holm_touch": 1.0,
-   "holm_reject": 1.0
-  },
-  {
-   "kind": "VWAP_P2",
-   "n": 1050,
-   "touch": 0.626,
-   "touch_dist_only": 0.613,
-   "reject": 0.485,
-   "reject_dist_only": 0.459,
-   "holm_touch": 1.0,
-   "holm_reject": 1.0
-  },
-  {
-   "kind": "VWAP_M2",
-   "n": 1053,
-   "touch": 0.549,
-   "touch_dist_only": 0.556,
-   "reject": 0.425,
-   "reject_dist_only": 0.457,
-   "holm_touch": 1.0,
-   "holm_reject": 1.0
-  },
-  {
-   "kind": "AVWAP_W",
-   "n": 1049,
-   "touch": 0.527,
-   "touch_dist_only": 0.529,
-   "reject": 0.45,
-   "reject_dist_only": 0.459,
-   "holm_touch": 1.0,
-   "holm_reject": 1.0
-  },
-  {
-   "kind": "AVWAP_S",
-   "n": 1042,
-   "touch": 0.671,
-   "touch_dist_only": 0.666,
-   "reject": 0.472,
-   "reject_dist_only": 0.462,
-   "holm_touch": 1.0,
-   "holm_reject": 1.0
-  },
-  {
-   "kind": "IBH",
-   "n": 1052,
-   "touch": 0.581,
-   "touch_dist_only": 0.589,
-   "reject": 0.414,
-   "reject_dist_only": 0.459,
-   "holm_touch": 1.0,
-   "holm_reject": 1.0
-  },
-  {
-   "kind": "IBL",
-   "n": 1052,
-   "touch": 0.551,
-   "touch_dist_only": 0.543,
-   "reject": 0.437,
+   "n": 1060,
+   "touch": 0.746,
+   "touch_dist_only": 0.728,
+   "reject": 0.482,
    "reject_dist_only": 0.458,
    "holm_touch": 1.0,
    "holm_reject": 1.0
   },
   {
-   "kind": "RTHH",
-   "n": 1034,
-   "touch": 0.6,
-   "touch_dist_only": 0.6,
-   "reject": 0.431,
+   "kind": "VWAP_P1",
+   "n": 1055,
+   "touch": 0.735,
+   "touch_dist_only": 0.718,
+   "reject": 0.479,
    "reject_dist_only": 0.459,
    "holm_touch": 1.0,
    "holm_reject": 1.0
   },
   {
-   "kind": "RTHL",
-   "n": 1051,
-   "touch": 0.517,
-   "touch_dist_only": 0.526,
-   "reject": 0.402,
+   "kind": "VWAP_M1",
+   "n": 1057,
+   "touch": 0.659,
+   "touch_dist_only": 0.677,
+   "reject": 0.451,
+   "reject_dist_only": 0.458,
+   "holm_touch": 1.0,
+   "holm_reject": 1.0
+  },
+  {
+   "kind": "VWAP_P2",
+   "n": 1056,
+   "touch": 0.625,
+   "touch_dist_only": 0.614,
+   "reject": 0.482,
+   "reject_dist_only": 0.456,
+   "holm_touch": 1.0,
+   "holm_reject": 1.0
+  },
+  {
+   "kind": "VWAP_M2",
+   "n": 1059,
+   "touch": 0.551,
+   "touch_dist_only": 0.557,
+   "reject": 0.421,
+   "reject_dist_only": 0.455,
+   "holm_touch": 1.0,
+   "holm_reject": 1.0
+  },
+  {
+   "kind": "AVWAP_W",
+   "n": 1055,
+   "touch": 0.528,
+   "touch_dist_only": 0.529,
+   "reject": 0.446,
+   "reject_dist_only": 0.456,
+   "holm_touch": 1.0,
+   "holm_reject": 1.0
+  },
+  {
+   "kind": "AVWAP_S",
+   "n": 1048,
+   "touch": 0.671,
+   "touch_dist_only": 0.667,
+   "reject": 0.473,
+   "reject_dist_only": 0.46,
+   "holm_touch": 1.0,
+   "holm_reject": 1.0
+  },
+  {
+   "kind": "IBH",
+   "n": 1058,
+   "touch": 0.581,
+   "touch_dist_only": 0.589,
+   "reject": 0.413,
    "reject_dist_only": 0.457,
    "holm_touch": 1.0,
-   "holm_reject": 0.6421
+   "holm_reject": 1.0
+  },
+  {
+   "kind": "IBL",
+   "n": 1058,
+   "touch": 0.553,
+   "touch_dist_only": 0.543,
+   "reject": 0.438,
+   "reject_dist_only": 0.455,
+   "holm_touch": 1.0,
+   "holm_reject": 1.0
+  },
+  {
+   "kind": "RTHH",
+   "n": 1040,
+   "touch": 0.599,
+   "touch_dist_only": 0.601,
+   "reject": 0.431,
+   "reject_dist_only": 0.457,
+   "holm_touch": 1.0,
+   "holm_reject": 1.0
+  },
+  {
+   "kind": "RTHL",
+   "n": 1057,
+   "touch": 0.518,
+   "touch_dist_only": 0.527,
+   "reject": 0.402,
+   "reject_dist_only": 0.455,
+   "holm_touch": 1.0,
+   "holm_reject": 0.8506
   },
   {
    "kind": "SP",
-   "n": 201,
-   "touch": 0.562,
-   "touch_dist_only": 0.601,
-   "reject": 0.571,
-   "reject_dist_only": 0.457,
+   "n": 199,
+   "touch": 0.553,
+   "touch_dist_only": 0.595,
+   "reject": 0.606,
+   "reject_dist_only": 0.455,
    "holm_touch": 1.0,
-   "holm_reject": 0.9662
+   "holm_reject": 0.1095
   },
   {
    "kind": "SETTLE",
-   "n": 1016,
+   "n": 1022,
    "touch": 0.894,
-   "touch_dist_only": 0.886,
-   "reject": 0.452,
-   "reject_dist_only": 0.467,
+   "touch_dist_only": 0.887,
+   "reject": 0.451,
+   "reject_dist_only": 0.464,
    "holm_touch": 1.0,
    "holm_reject": 1.0
   },
   {
    "kind": "EQH",
-   "n": 933,
+   "n": 936,
    "touch": 0.4,
    "touch_dist_only": 0.364,
-   "reject": 0.364,
-   "reject_dist_only": 0.457,
-   "holm_touch": 0.1663,
-   "holm_reject": 0.0233
+   "reject": 0.366,
+   "reject_dist_only": 0.454,
+   "holm_touch": 0.1599,
+   "holm_reject": 0.0418
   },
   {
    "kind": "EQL",
@@ -791,97 +791,97 @@
    "touch": 0.385,
    "touch_dist_only": 0.364,
    "reject": 0.454,
-   "reject_dist_only": 0.456,
+   "reject_dist_only": 0.454,
    "holm_touch": 1.0,
    "holm_reject": 1.0
   },
   {
    "kind": "PDH",
-   "n": 1031,
-   "touch": 0.548,
+   "n": 1037,
+   "touch": 0.547,
    "touch_dist_only": 0.544,
    "reject": 0.446,
-   "reject_dist_only": 0.459,
-   "holm_touch": 1.0,
-   "holm_reject": 1.0
-  },
-  {
-   "kind": "PDL",
-   "n": 1044,
-   "touch": 0.44,
-   "touch_dist_only": 0.448,
-   "reject": 0.404,
    "reject_dist_only": 0.456,
    "holm_touch": 1.0,
    "holm_reject": 1.0
   },
   {
+   "kind": "PDL",
+   "n": 1050,
+   "touch": 0.442,
+   "touch_dist_only": 0.448,
+   "reject": 0.408,
+   "reject_dist_only": 0.454,
+   "holm_touch": 1.0,
+   "holm_reject": 1.0
+  },
+  {
    "kind": "PWH",
-   "n": 505,
-   "touch": 0.15,
-   "touch_dist_only": 0.18,
+   "n": 510,
+   "touch": 0.149,
+   "touch_dist_only": 0.179,
    "reject": 0.432,
-   "reject_dist_only": 0.453,
+   "reject_dist_only": 0.451,
    "holm_touch": 1.0,
    "holm_reject": 1.0
   },
   {
    "kind": "PWL",
-   "n": 527,
-   "touch": 0.125,
-   "touch_dist_only": 0.106,
-   "reject": 0.4,
-   "reject_dist_only": 0.45,
+   "n": 528,
+   "touch": 0.127,
+   "touch_dist_only": 0.107,
+   "reject": 0.394,
+   "reject_dist_only": 0.448,
    "holm_touch": 1.0,
    "holm_reject": 1.0
   },
   {
    "kind": "FVG1H",
-   "n": 2447,
-   "touch": 0.392,
-   "touch_dist_only": 0.407,
-   "reject": 0.488,
-   "reject_dist_only": 0.458,
+   "n": 2454,
+   "touch": 0.394,
+   "touch_dist_only": 0.408,
+   "reject": 0.486,
+   "reject_dist_only": 0.455,
    "holm_touch": 1.0,
    "holm_reject": 1.0
   },
   {
    "kind": "FVG4H",
-   "n": 962,
+   "n": 966,
    "touch": 0.232,
    "touch_dist_only": 0.259,
-   "reject": 0.455,
-   "reject_dist_only": 0.454,
-   "holm_touch": 0.9581,
+   "reject": 0.457,
+   "reject_dist_only": 0.452,
+   "holm_touch": 0.9783,
    "holm_reject": 1.0
   },
   {
    "kind": "SWH",
-   "n": 1873,
-   "touch": 0.225,
+   "n": 1886,
+   "touch": 0.224,
    "touch_dist_only": 0.24,
-   "reject": 0.419,
-   "reject_dist_only": 0.454,
+   "reject": 0.42,
+   "reject_dist_only": 0.451,
    "holm_touch": 1.0,
    "holm_reject": 1.0
   },
   {
    "kind": "SWL",
-   "n": 2606,
-   "touch": 0.191,
-   "touch_dist_only": 0.187,
-   "reject": 0.391,
-   "reject_dist_only": 0.453,
+   "n": 2614,
+   "touch": 0.192,
+   "touch_dist_only": 0.186,
+   "reject": 0.392,
+   "reject_dist_only": 0.45,
    "holm_touch": 1.0,
-   "holm_reject": 0.3887
+   "holm_reject": 0.6346
   },
   {
    "kind": "RND",
-   "n": 4220,
-   "touch": 0.777,
-   "touch_dist_only": 0.782,
-   "reject": 0.455,
-   "reject_dist_only": 0.461,
+   "n": 4244,
+   "touch": 0.779,
+   "touch_dist_only": 0.784,
+   "reject": 0.454,
+   "reject_dist_only": 0.459,
    "holm_touch": 1.0,
    "holm_reject": 1.0
   }

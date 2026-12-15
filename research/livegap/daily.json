@@ -1,16 +1,16 @@
 {
- "made": "2026-12-12T02:00",
- "bars_to": "2026-12-03",
- "pc_days_pulled": 0,
- "last_day": "2026-12-03",
+ "made": "2026-12-15T01:58",
+ "bars_to": "2026-12-11",
+ "pc_days_pulled": 53,
+ "last_day": "2026-12-09",
  "totals_usd_by_kind": {
-  "MISSED": 1282.86,
+  "MISSED": 1163.79,
   "ONE_POSITION": 101.8,
   "SIZE_TWIN": -104.52,
-  "SLIPPED": -67.24,
-  "SIZE": -301.2,
+  "SLIPPED": -84.09,
+  "SIZE": -306.97,
   "UNSEEN": 126.17,
-  "COMBO": 1352.4
+  "COMBO": 505.82
  },
  "accounts": {
   "z50k": "Zlarior 50K (LIT, Builder 50K eval)",
@@ -25,17 +25,17 @@
    "account": "z50k",
    "day": "2026-10-26",
    "twin_trades": 1,
-   "twin_usd": 0.5,
+   "twin_usd": 0.4,
    "live_trades": 0,
    "live_usd": 0.0,
-   "gap_usd": -0.5,
+   "gap_usd": -0.4,
    "diffs": [
     {
      "account": "z50k",
      "day": "2026-10-26",
      "when": "Mon Oct 26 08:37",
      "kind": "MISSED",
-     "usd": -0.5,
+     "usd": -0.4,
      "bot": "LIT",
      "side": "SHORT",
      "detail": "MISSED: bot / feed gap: the model entered during it, never routed"
@@ -265,17 +265,17 @@
    "account": "atlas25",
    "day": "2026-11-17",
    "twin_trades": 1,
-   "twin_usd": 841.71,
+   "twin_usd": 849.31,
    "live_trades": 1,
    "live_usd": 1791.89,
-   "gap_usd": 950.18,
+   "gap_usd": 942.58,
    "diffs": [
     {
      "account": "atlas25",
      "day": "2026-11-17",
      "when": "Tue Nov 17 08:20",
      "kind": "SLIPPED",
-     "usd": -74.78,
+     "usd": -91.63,
      "bot": "EMA",
      "side": "SHORT",
      "detail": "live $1791.89 vs twin at the live size; entry slip $n/a"
@@ -307,17 +307,17 @@
    "account": "atlas25",
    "day": "2026-11-20",
    "twin_trades": 1,
-   "twin_usd": 813.51,
+   "twin_usd": 829.2,
    "live_trades": 1,
-   "live_usd": 512.31,
-   "gap_usd": -301.2,
+   "live_usd": 522.23,
+   "gap_usd": -306.97,
    "diffs": [
     {
      "account": "atlas25",
      "day": "2026-11-20",
      "when": "Fri Nov 20 03:45",
      "kind": "SIZE",
-     "usd": -301.2,
+     "usd": -306.97,
      "bot": "EMA",
      "side": "SHORT",
      "detail": "traded (confirmed by the day folder): SIZE vs the usual risk"
@@ -499,6 +499,225 @@
      "bot": "LIT",
      "side": "LONG",
      "detail": "live 2 micros = the rule on the real +$2,113 (twin book: 1)"
+    }
+   ]
+  },
+  {
+   "account": "atlas25",
+   "day": "2026-12-04",
+   "twin_trades": 1,
+   "twin_usd": 243.62,
+   "live_trades": 0,
+   "live_usd": 0.0,
+   "gap_usd": -243.62,
+   "diffs": [
+    {
+     "account": "atlas25",
+     "day": "2026-12-04",
+     "when": "Fri Dec 04 10:15",
+     "kind": "MISSED",
+     "usd": -243.62,
+     "bot": "SR",
+     "side": "LONG",
+     "detail": "MISSED: no live row in data/pc_days"
+    }
+   ]
+  },
+  {
+   "account": "rapid25k",
+   "day": "2026-12-04",
+   "twin_trades": 0,
+   "twin_usd": 0.0,
+   "live_trades": 1,
+   "live_usd": 18.06,
+   "gap_usd": 18.06,
+   "diffs": [
+    {
+     "account": "rapid25k",
+     "day": "2026-12-04",
+     "when": "10:15",
+     "kind": "COMBO",
+     "usd": 18.06,
+     "bot": "ATLAS",
+     "side": "LONG",
+     "detail": "ATLAS SR combo lane: live 1 micros (the ATLAS twin TARGET 1.987R)"
+    }
+   ]
+  },
+  {
+   "account": "rapid2_25k",
+   "day": "2026-12-04",
+   "twin_trades": 0,
+   "twin_usd": 0.0,
+   "live_trades": 1,
+   "live_usd": 19.56,
+   "gap_usd": 19.56,
+   "diffs": [
+    {
+     "account": "rapid2_25k",
+     "day": "2026-12-04",
+     "when": "10:15",
+     "kind": "COMBO",
+     "usd": 19.56,
+     "bot": "ATLAS",
+     "side": "LONG",
+     "detail": "ATLAS SR combo lane: live 1 micros (the ATLAS twin TARGET 1.987R)"
+    }
+   ]
+  },
+  {
+   "account": "z25k2",
+   "day": "2026-12-04",
+   "twin_trades": 0,
+   "twin_usd": 0.0,
+   "live_trades": 1,
+   "live_usd": 28.56,
+   "gap_usd": 28.56,
+   "diffs": [
+    {
+     "account": "z25k2",
+     "day": "2026-12-04",
+     "when": "10:15",
+     "kind": "COMBO",
+     "usd": 28.56,
+     "bot": "ATLAS",
+     "side": "LONG",
+     "detail": "ATLAS SR combo lane: live 1 micros (the ATLAS twin TARGET 1.987R)"
+    }
+   ]
+  },
+  {
+   "account": "atlas25",
+   "day": "2026-12-08",
+   "twin_trades": 1,
+   "twin_usd": -124.45,
+   "live_trades": 0,
+   "live_usd": 0.0,
+   "gap_usd": 124.45,
+   "diffs": [
+    {
+     "account": "atlas25",
+     "day": "2026-12-08",
+     "when": "Tue Dec 08 10:50",
+     "kind": "MISSED",
+     "usd": 124.45,
+     "bot": "SR",
+     "side": "LONG",
+     "detail": "MISSED: PC bot FROZE (the server hung but kept port 8766 / the supervisor mutex, so the restart scripts started nothing); back 16:40 ET, deadman watchdog landed after"
+    }
+   ]
+  },
+  {
+   "account": "atlas25",
+   "day": "2026-12-09",
+   "twin_trades": 2,
+   "twin_usd": -249.63,
+   "live_trades": 2,
+   "live_usd": -275.79,
+   "gap_usd": -26.16,
+   "diffs": []
+  },
+  {
+   "account": "rapid25k",
+   "day": "2026-12-09",
+   "twin_trades": 0,
+   "twin_usd": 0.0,
+   "live_trades": 1,
+   "live_usd": -120.39,
+   "gap_usd": -120.39,
+   "diffs": [
+    {
+     "account": "rapid25k",
+     "day": "2026-12-09",
+     "when": "03:05",
+     "kind": "COMBO",
+     "usd": -120.39,
+     "bot": "ATLAS",
+     "side": "SHORT",
+     "detail": "ATLAS EMA combo lane: live 1 micros (the ATLAS twin STOP -1.02R)"
+    }
+   ]
+  },
+  {
+   "account": "rapid2_25k",
+   "day": "2026-12-09",
+   "twin_trades": 0,
+   "twin_usd": 0.0,
+   "live_trades": 1,
+   "live_usd": -120.39,
+   "gap_usd": -120.39,
+   "diffs": [
+    {
+     "account": "rapid2_25k",
+     "day": "2026-12-09",
+     "when": "03:05",
+     "kind": "COMBO",
+     "usd": -120.39,
+     "bot": "ATLAS",
+     "side": "SHORT",
+     "detail": "ATLAS EMA combo lane: live 1 micros (the ATLAS twin STOP -1.02R)"
+    }
+   ]
+  },
+  {
+   "account": "z25k2",
+   "day": "2026-12-09",
+   "twin_trades": 0,
+   "twin_usd": 0.0,
+   "live_trades": 2,
+   "live_usd": -275.79,
+   "gap_usd": -275.79,
+   "diffs": [
+    {
+     "account": "z25k2",
+     "day": "2026-12-09",
+     "when": "03:05",
+     "kind": "COMBO",
+     "usd": -120.39,
+     "bot": "ATLAS",
+     "side": "SHORT",
+     "detail": "ATLAS EMA combo lane: live 1 micros (the ATLAS twin STOP -1.02R)"
+    },
+    {
+     "account": "z25k2",
+     "day": "2026-12-09",
+     "when": "09:30",
+     "kind": "COMBO",
+     "usd": -155.4,
+     "bot": "ATLAS",
+     "side": "SHORT",
+     "detail": "ATLAS MACD combo lane: live 1 micros (the ATLAS twin STOP -1.016R)"
+    }
+   ]
+  },
+  {
+   "account": "z50k",
+   "day": "2026-12-09",
+   "twin_trades": 0,
+   "twin_usd": 0.0,
+   "live_trades": 2,
+   "live_usd": -396.19,
+   "gap_usd": -396.19,
+   "diffs": [
+    {
+     "account": "z50k",
+     "day": "2026-12-09",
+     "when": "03:05",
+     "kind": "COMBO",
+     "usd": -240.79,
+     "bot": "ATLAS",
+     "side": "SHORT",
+     "detail": "ATLAS EMA combo lane: live 2 micros (the ATLAS twin STOP -1.02R)"
+    },
+    {
+     "account": "z50k",
+     "day": "2026-12-09",
+     "when": "09:30",
+     "kind": "COMBO",
+     "usd": -155.4,
+     "bot": "ATLAS",
+     "side": "SHORT",
+     "detail": "ATLAS MACD combo lane: live 1 micros (the ATLAS twin STOP -1.016R)"
     }
    ]
   }

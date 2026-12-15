@@ -1,43 +1,43 @@
 {
  "v": 1,
  "kind": "lit-setups",
- "built": "2026-12-12 02:01 UTC",
+ "built": "2026-12-15 01:59 UTC",
  "paper_only": true,
- "data_end": "2026-12-03",
- "setups": 8838,
- "taken": 641,
+ "data_end": "2026-12-11",
+ "setups": 8878,
+ "taken": 642,
  "steps": [
   {
    "step": 0,
    "why": "outside hours",
-   "n": 750,
-   "with_outcome": 242,
-   "won": 102,
-   "avg_r": -0.183
+   "n": 755,
+   "with_outcome": 245,
+   "won": 105,
+   "avg_r": -0.18
   },
   {
    "step": 2,
    "why": "sweep too shallow",
-   "n": 647,
-   "with_outcome": 149,
-   "won": 70,
+   "n": 650,
+   "with_outcome": 152,
+   "won": 72,
    "avg_r": -0.262
   },
   {
    "step": 3,
    "why": "no inducement",
-   "n": 2500,
-   "with_outcome": 595,
+   "n": 2509,
+   "with_outcome": 594,
    "won": 284,
-   "avg_r": -0.013
+   "avg_r": -0.01
   },
   {
    "step": 4,
    "why": "displacement too small",
-   "n": 1476,
-   "with_outcome": 458,
-   "won": 218,
-   "avg_r": 0.021
+   "n": 1483,
+   "with_outcome": 464,
+   "won": 220,
+   "avg_r": 0.016
   },
   {
    "step": 6,
@@ -50,7 +50,7 @@
   {
    "step": 7,
    "why": "never filled",
-   "n": 2597,
+   "n": 2609,
    "with_outcome": 0,
    "won": 0,
    "avg_r": null
@@ -58,60 +58,21 @@
   {
    "step": 8,
    "why": "taken",
-   "n": 641,
-   "with_outcome": 641,
-   "won": 345,
-   "avg_r": 0.154
+   "n": 642,
+   "with_outcome": 642,
+   "won": 346,
+   "avg_r": 0.149
   },
   {
    "step": 9,
    "why": "blocked by a day rule",
-   "n": 203,
-   "with_outcome": 203,
-   "won": 95,
-   "avg_r": -0.035
+   "n": 206,
+   "with_outcome": 206,
+   "won": 96,
+   "avg_r": -0.003
   }
  ],
  "gates": [
-  {
-   "gate": "monday",
-   "step": 9,
-   "words": "the Monday rule",
-   "spans": {
-    "H1": {
-     "value": 2113,
-     "blocked_n": 8,
-     "missed_win_usd": 5,
-     "avoided_loss_usd": 909,
-     "blocked_won": 3,
-     "knock_on_usd": 1594,
-     "pf_live": 4.98,
-     "pf_open": 4.42
-    },
-    "H2": {
-     "value": 356,
-     "blocked_n": 4,
-     "missed_win_usd": 2,
-     "avoided_loss_usd": 463,
-     "blocked_won": 1,
-     "knock_on_usd": 0,
-     "pf_live": 2.29,
-     "pf_open": 2.18
-    },
-    "2021-25": {
-     "value": -3749,
-     "blocked_n": 32,
-     "missed_win_usd": 7031,
-     "avoided_loss_usd": 5282,
-     "blocked_won": 18,
-     "knock_on_usd": -2008,
-     "pf_live": 1.01,
-     "pf_open": 1.05
-    }
-   },
-   "verdict": "mixed",
-   "value_total": -1280
-  },
   {
    "gate": "target",
    "step": 6,
@@ -124,8 +85,8 @@
      "avoided_loss_usd": 0,
      "blocked_won": 1,
      "knock_on_usd": 0,
-     "pf_live": 4.98,
-     "pf_open": 5.02
+     "pf_live": 4.79,
+     "pf_open": 4.83
     },
     "H2": {
      "value": 398,
@@ -134,8 +95,8 @@
      "avoided_loss_usd": 400,
      "blocked_won": 1,
      "knock_on_usd": 0,
-     "pf_live": 2.29,
-     "pf_open": 2.16
+     "pf_live": 2.3,
+     "pf_open": 2.17
     },
     "2021-25": {
      "value": -1052,
@@ -144,12 +105,51 @@
      "avoided_loss_usd": 446,
      "blocked_won": 4,
      "knock_on_usd": 64,
-     "pf_live": 1.01,
-     "pf_open": 1.02
+     "pf_live": 1.02,
+     "pf_open": 1.03
     }
    },
    "verdict": "mixed",
    "value_total": -1007
+  },
+  {
+   "gate": "monday",
+   "step": 9,
+   "words": "the Monday rule",
+   "spans": {
+    "H1": {
+     "value": 2155,
+     "blocked_n": 8,
+     "missed_win_usd": 5,
+     "avoided_loss_usd": 909,
+     "blocked_won": 3,
+     "knock_on_usd": 1636,
+     "pf_live": 4.79,
+     "pf_open": 4.24
+    },
+    "H2": {
+     "value": 763,
+     "blocked_n": 5,
+     "missed_win_usd": 2,
+     "avoided_loss_usd": 870,
+     "blocked_won": 1,
+     "knock_on_usd": 0,
+     "pf_live": 2.3,
+     "pf_open": 2.06
+    },
+    "2021-25": {
+     "value": -3812,
+     "blocked_n": 32,
+     "missed_win_usd": 7094,
+     "avoided_loss_usd": 5282,
+     "blocked_won": 18,
+     "knock_on_usd": -2008,
+     "pf_live": 1.02,
+     "pf_open": 1.06
+    }
+   },
+   "verdict": "mixed",
+   "value_total": -894
   },
   {
    "gate": "wk_stop",
@@ -163,8 +163,8 @@
      "avoided_loss_usd": 0,
      "blocked_won": 0,
      "knock_on_usd": 0,
-     "pf_live": 4.98,
-     "pf_open": 4.84
+     "pf_live": 4.79,
+     "pf_open": 4.67
     },
     "H2": {
      "value": 233,
@@ -173,22 +173,22 @@
      "avoided_loss_usd": 0,
      "blocked_won": 0,
      "knock_on_usd": 0,
-     "pf_live": 2.29,
+     "pf_live": 2.3,
      "pf_open": 2.22
     },
     "2021-25": {
-     "value": 621,
+     "value": 617,
      "blocked_n": 0,
      "missed_win_usd": 0,
      "avoided_loss_usd": 0,
      "blocked_won": 0,
      "knock_on_usd": 0,
-     "pf_live": 1.01,
+     "pf_live": 1.02,
      "pf_open": 1.01
     }
    },
    "verdict": "mixed",
-   "value_total": -599
+   "value_total": -603
   },
   {
    "gate": "stop_size",
@@ -202,18 +202,18 @@
      "avoided_loss_usd": 398,
      "blocked_won": 1,
      "knock_on_usd": -133,
-     "pf_live": 4.98,
-     "pf_open": 4.79
+     "pf_live": 4.79,
+     "pf_open": 4.6
     },
     "H2": {
-     "value": 116,
-     "blocked_n": 1,
-     "missed_win_usd": 0,
+     "value": -990,
+     "blocked_n": 2,
+     "missed_win_usd": 1107,
      "avoided_loss_usd": 116,
-     "blocked_won": 0,
+     "blocked_won": 1,
      "knock_on_usd": 0,
-     "pf_live": 2.29,
-     "pf_open": 2.25
+     "pf_live": 2.3,
+     "pf_open": 2.43
     },
     "2021-25": {
      "value": 3597,
@@ -222,12 +222,12 @@
      "avoided_loss_usd": 8570,
      "blocked_won": 11,
      "knock_on_usd": 2853,
-     "pf_live": 1.01,
+     "pf_live": 1.02,
      "pf_open": 0.98
     }
    },
-   "verdict": "earns",
-   "value_total": 4341
+   "verdict": "mixed",
+   "value_total": 3235
   },
   {
    "gate": "depth",
@@ -241,32 +241,71 @@
      "avoided_loss_usd": 2257,
      "blocked_won": 2,
      "knock_on_usd": -357,
-     "pf_live": 4.98,
-     "pf_open": 4.07
+     "pf_live": 4.79,
+     "pf_open": 3.92
     },
     "H2": {
-     "value": 1029,
-     "blocked_n": 3,
-     "missed_win_usd": 0,
+     "value": 1038,
+     "blocked_n": 4,
+     "missed_win_usd": 2,
      "avoided_loss_usd": 749,
-     "blocked_won": 0,
-     "knock_on_usd": 280,
-     "pf_live": 2.29,
-     "pf_open": 2.05
+     "blocked_won": 1,
+     "knock_on_usd": 292,
+     "pf_live": 2.3,
+     "pf_open": 2.06
     },
     "2021-25": {
-     "value": 5038,
+     "value": 5044,
      "blocked_n": 39,
      "missed_win_usd": 4926,
      "avoided_loss_usd": 10870,
      "blocked_won": 15,
-     "knock_on_usd": -553,
-     "pf_live": 1.01,
-     "pf_open": 0.96
+     "knock_on_usd": -547,
+     "pf_live": 1.02,
+     "pf_open": 0.97
     }
    },
    "verdict": "earns",
-   "value_total": 7965
+   "value_total": 7980
+  },
+  {
+   "gate": "inducement",
+   "step": 3,
+   "words": "an inducement within 1 ATR, <= 36 bars",
+   "spans": {
+    "H1": {
+     "value": 4582,
+     "blocked_n": 19,
+     "missed_win_usd": 5253,
+     "avoided_loss_usd": 3904,
+     "blocked_won": 10,
+     "knock_on_usd": 5928,
+     "pf_live": 4.79,
+     "pf_open": 3.36
+    },
+    "H2": {
+     "value": 3693,
+     "blocked_n": 20,
+     "missed_win_usd": 1110,
+     "avoided_loss_usd": 4853,
+     "blocked_won": 3,
+     "knock_on_usd": -50,
+     "pf_live": 2.3,
+     "pf_open": 1.45
+    },
+    "2021-25": {
+     "value": -262,
+     "blocked_n": 215,
+     "missed_win_usd": 41593,
+     "avoided_loss_usd": 38719,
+     "blocked_won": 106,
+     "knock_on_usd": 39,
+     "pf_live": 1.02,
+     "pf_open": 1.02
+    }
+   },
+   "verdict": "mixed",
+   "value_total": 8013
   },
   {
    "gate": "one_a_day",
@@ -280,71 +319,32 @@
      "avoided_loss_usd": 3214,
      "blocked_won": 8,
      "knock_on_usd": 0,
-     "pf_live": 4.98,
-     "pf_open": 3.53
+     "pf_live": 4.79,
+     "pf_open": 3.39
     },
     "H2": {
-     "value": -2565,
-     "blocked_n": 10,
+     "value": -2420,
+     "blocked_n": 11,
      "missed_win_usd": 4755,
-     "avoided_loss_usd": 1572,
+     "avoided_loss_usd": 1711,
      "blocked_won": 5,
      "knock_on_usd": 0,
-     "pf_live": 2.29,
-     "pf_open": 2.36
+     "pf_live": 2.3,
+     "pf_open": 2.32
     },
     "2021-25": {
-     "value": 5626,
+     "value": 5594,
      "blocked_n": 90,
-     "missed_win_usd": 11686,
+     "missed_win_usd": 11718,
      "avoided_loss_usd": 16699,
      "blocked_won": 41,
      "knock_on_usd": 0,
-     "pf_live": 1.01,
-     "pf_open": 0.96
+     "pf_live": 1.02,
+     "pf_open": 0.97
     }
    },
    "verdict": "mixed",
-   "value_total": 8019
-  },
-  {
-   "gate": "inducement",
-   "step": 3,
-   "words": "an inducement within 1 ATR, <= 36 bars",
-   "spans": {
-    "H1": {
-     "value": 4567,
-     "blocked_n": 19,
-     "missed_win_usd": 5240,
-     "avoided_loss_usd": 3904,
-     "blocked_won": 10,
-     "knock_on_usd": 5900,
-     "pf_live": 4.98,
-     "pf_open": 3.5
-    },
-    "H2": {
-     "value": 3693,
-     "blocked_n": 20,
-     "missed_win_usd": 1110,
-     "avoided_loss_usd": 4853,
-     "blocked_won": 3,
-     "knock_on_usd": -50,
-     "pf_live": 2.29,
-     "pf_open": 1.44
-    },
-    "2021-25": {
-     "value": -91,
-     "blocked_n": 215,
-     "missed_win_usd": 41396,
-     "avoided_loss_usd": 38719,
-     "blocked_won": 106,
-     "knock_on_usd": 45,
-     "pf_live": 1.01,
-     "pf_open": 1.01
-    }
-   },
-   "verdict": "mixed",
-   "value_total": 8169
+   "value_total": 8132
   },
   {
    "gate": "limit_wait",
@@ -358,18 +358,18 @@
      "avoided_loss_usd": 376,
      "blocked_won": 0,
      "knock_on_usd": 1,
-     "pf_live": 4.98,
-     "pf_open": 4.97
+     "pf_live": 4.79,
+     "pf_open": 4.79
     },
     "H2": {
-     "value": 444,
-     "blocked_n": 4,
-     "missed_win_usd": 172,
+     "value": 375,
+     "blocked_n": 5,
+     "missed_win_usd": 241,
      "avoided_loss_usd": 349,
-     "blocked_won": 2,
+     "blocked_won": 3,
      "knock_on_usd": 267,
-     "pf_live": 2.29,
-     "pf_open": 2.17
+     "pf_live": 2.3,
+     "pf_open": 2.19
     },
     "2021-25": {
      "value": 8786,
@@ -378,12 +378,12 @@
      "avoided_loss_usd": 6903,
      "blocked_won": 8,
      "knock_on_usd": 1929,
-     "pf_live": 1.01,
+     "pf_live": 1.02,
      "pf_open": 0.93
     }
    },
    "verdict": "earns",
-   "value_total": 9234
+   "value_total": 9165
   },
   {
    "gate": "cisd1m",
@@ -391,38 +391,38 @@
    "words": "a 1m CISD within 22 bars after the tap",
    "spans": {
     "H1": {
-     "value": 14487,
+     "value": 15299,
      "blocked_n": 22,
-     "missed_win_usd": 1481,
+     "missed_win_usd": 1510,
      "avoided_loss_usd": 6598,
      "blocked_won": 4,
      "knock_on_usd": 955,
-     "pf_live": 4.98,
-     "pf_open": 2.18
+     "pf_live": 4.79,
+     "pf_open": 2.03
     },
     "H2": {
-     "value": 5121,
-     "blocked_n": 24,
+     "value": 5834,
+     "blocked_n": 26,
      "missed_win_usd": 1087,
-     "avoided_loss_usd": 5004,
+     "avoided_loss_usd": 5752,
      "blocked_won": 6,
-     "knock_on_usd": 1909,
-     "pf_live": 2.29,
-     "pf_open": 1.33
+     "knock_on_usd": 1915,
+     "pf_live": 2.3,
+     "pf_open": 1.25
     },
     "2021-25": {
-     "value": -8496,
-     "blocked_n": 535,
-     "missed_win_usd": 91062,
-     "avoided_loss_usd": 189941,
+     "value": -8503,
+     "blocked_n": 536,
+     "missed_win_usd": 91673,
+     "avoided_loss_usd": 190396,
      "blocked_won": 194,
-     "knock_on_usd": -6633,
-     "pf_live": 1.01,
+     "knock_on_usd": -6355,
+     "pf_live": 1.02,
      "pf_open": 1.04
     }
    },
    "verdict": "mixed",
-   "value_total": 11112
+   "value_total": 12630
   },
   {
    "gate": "window",
@@ -436,32 +436,32 @@
      "avoided_loss_usd": 2465,
      "blocked_won": 6,
      "knock_on_usd": 3791,
-     "pf_live": 4.98,
-     "pf_open": 3.85
+     "pf_live": 4.79,
+     "pf_open": 3.69
     },
     "H2": {
-     "value": -271,
-     "blocked_n": 12,
-     "missed_win_usd": 1128,
+     "value": -272,
+     "blocked_n": 14,
+     "missed_win_usd": 1129,
      "avoided_loss_usd": 1727,
-     "blocked_won": 3,
+     "blocked_won": 5,
      "knock_on_usd": -871,
-     "pf_live": 2.29,
-     "pf_open": 2.18
+     "pf_live": 2.3,
+     "pf_open": 2.19
     },
     "2021-25": {
-     "value": 8525,
+     "value": 8889,
      "blocked_n": 62,
      "missed_win_usd": 10052,
      "avoided_loss_usd": 20234,
      "blocked_won": 28,
-     "knock_on_usd": -890,
-     "pf_live": 1.01,
+     "knock_on_usd": -527,
+     "pf_live": 1.02,
      "pf_open": 0.94
     }
    },
    "verdict": "mixed",
-   "value_total": 13666
+   "value_total": 14029
   },
   {
    "gate": "disp",
@@ -469,88 +469,88 @@
    "words": "displacement body >= 0.8 ATR",
    "spans": {
     "H1": {
-     "value": 6829,
+     "value": 6209,
      "blocked_n": 30,
      "missed_win_usd": 6330,
      "avoided_loss_usd": 4300,
      "blocked_won": 19,
-     "knock_on_usd": 7122,
-     "pf_live": 4.98,
-     "pf_open": 3.29
+     "knock_on_usd": 6503,
+     "pf_live": 4.79,
+     "pf_open": 3.2
     },
     "H2": {
-     "value": 4925,
-     "blocked_n": 34,
-     "missed_win_usd": 7778,
-     "avoided_loss_usd": 9135,
-     "blocked_won": 12,
+     "value": 5124,
+     "blocked_n": 36,
+     "missed_win_usd": 7827,
+     "avoided_loss_usd": 9378,
+     "blocked_won": 13,
      "knock_on_usd": 3160,
-     "pf_live": 2.29,
-     "pf_open": 1.27
+     "pf_live": 2.3,
+     "pf_open": 1.25
     },
     "2021-25": {
-     "value": 9473,
-     "blocked_n": 225,
-     "missed_win_usd": 63016,
-     "avoided_loss_usd": 59887,
+     "value": 9466,
+     "blocked_n": 227,
+     "missed_win_usd": 63201,
+     "avoided_loss_usd": 60288,
      "blocked_won": 100,
-     "knock_on_usd": 15908,
-     "pf_live": 1.01,
-     "pf_open": 0.94
+     "knock_on_usd": 15684,
+     "pf_live": 1.02,
+     "pf_open": 0.95
     }
    },
    "verdict": "earns",
-   "value_total": 21227
+   "value_total": 20799
   }
  ],
  "review": [
   {
-   "day": "2026-12-01",
-   "at": "04:55",
-   "side": "SHORT",
-   "step": 4,
-   "why": "displacement too small",
+   "day": "2026-12-09",
+   "at": "02:10",
+   "side": "LONG",
+   "step": 7,
+   "why": "never filled",
    "r": null,
    "usd": null,
    "would_usd": null,
-   "outcome": "overlapped",
+   "outcome": "no fill",
    "like": {
-    "n": 30,
-    "won": 18,
-    "avg_r": 0.12,
+    "n": 60,
+    "won": 39,
+    "avg_r": 0.14,
     "on": [
      "sess",
      "tdo",
      "depth_b",
      "disp_b"
     ],
-    "words": "London, premium, 0.5-1.5, <0.8"
+    "words": "London, premium, 0.5-1.5, 1.2+"
    },
    "f": {
-    "depth": 0.989,
-    "disp": 0.637,
-    "idm": 1,
+    "depth": 0.901,
+    "disp": 1.32,
+    "idm": 4,
     "vix_band": "VIX 20-25",
     "tdo": "premium",
     "sb": false,
     "sess": "London"
    },
-   "words": "12-01 04:55 short: stopped at step 4 (displacement too small). setups like it (London, premium, 0.5-1.5, <0.8) won 18 of 30, avg +0.12R."
+   "words": "12-09 02:10 long: stopped at step 7 (never filled). setups like it (London, premium, 0.5-1.5, 1.2+) won 39 of 60, avg +0.14R."
   },
   {
-   "day": "2026-12-01",
-   "at": "06:25",
+   "day": "2026-12-09",
+   "at": "02:50",
    "side": "SHORT",
    "step": 4,
    "why": "displacement too small",
-   "r": -1.058,
+   "r": -1.016,
    "usd": null,
-   "would_usd": -838.0,
+   "would_usd": -243.0,
    "outcome": "would",
    "like": {
-    "n": 34,
-    "won": 15,
-    "avg_r": -0.01,
+    "n": 36,
+    "won": 16,
+    "avg_r": -0.03,
     "on": [
      "sess",
      "tdo",
@@ -562,469 +562,96 @@
     "words": "London, discount, 1.5+, <0.8, VIX 20-25, short"
    },
    "f": {
-    "depth": 5.274,
-    "disp": 0.352,
-    "idm": 4,
-    "vix_band": "VIX 20-25",
-    "tdo": "discount",
-    "sb": false,
-    "sess": "London"
-   },
-   "words": "12-01 06:25 short: stopped at step 4 (displacement too small); would have made -1.058R. setups like it (London, discount, 1.5+, <0.8, VIX 20-25, short) won 15 of 34, avg -0.01R."
-  },
-  {
-   "day": "2026-12-01",
-   "at": "07:05",
-   "side": "SHORT",
-   "step": 3,
-   "why": "no inducement",
-   "r": 0.005,
-   "usd": null,
-   "would_usd": 1.0,
-   "outcome": "would",
-   "like": {
-    "n": 35,
-    "won": 20,
-    "avg_r": 0.77,
-    "on": [
-     "sess",
-     "tdo",
-     "depth_b",
-     "disp_b",
-     "vix_band",
-     "dir"
-    ],
-    "words": "London, discount, 1.5+, 0.8-1.2, VIX 20-25, short"
-   },
-   "f": {
-    "depth": 6.884,
-    "disp": 0.892,
-    "idm": 0,
-    "vix_band": "VIX 20-25",
-    "tdo": "discount",
-    "sb": false,
-    "sess": "London"
-   },
-   "words": "12-01 07:05 short: stopped at step 3 (no inducement); would have made +0.005R. setups like it (London, discount, 1.5+, 0.8-1.2, VIX 20-25, short) won 20 of 35, avg +0.77R."
-  },
-  {
-   "day": "2026-12-01",
-   "at": "08:50",
-   "side": "LONG",
-   "step": 8,
-   "why": "taken",
-   "r": -1.019,
-   "usd": -304.0,
-   "would_usd": null,
-   "outcome": "taken",
-   "like": {
-    "n": 52,
-    "won": 27,
-    "avg_r": 0.04,
-    "on": [
-     "sess",
-     "tdo",
-     "depth_b",
-     "disp_b"
-    ],
-    "words": "NY AM, premium, 1.5+, 1.2+"
-   },
-   "f": {
-    "depth": 3.909,
-    "disp": 1.469,
-    "idm": 1,
-    "vix_band": "VIX 20-25",
-    "tdo": "premium",
-    "sb": false,
-    "sess": "NY AM"
-   },
-   "words": "12-01 08:50 long: TAKEN, -1.019R ($-304). setups like it (NY AM, premium, 1.5+, 1.2+) won 27 of 52, avg +0.04R."
-  },
-  {
-   "day": "2026-12-01",
-   "at": "10:05",
-   "side": "SHORT",
-   "step": 3,
-   "why": "no inducement",
-   "r": null,
-   "usd": null,
-   "would_usd": null,
-   "outcome": "overlapped",
-   "like": {
-    "n": 67,
-    "won": 35,
-    "avg_r": -0.01,
-    "on": [
-     "sess",
-     "tdo",
-     "depth_b",
-     "disp_b"
-    ],
-    "words": "NY AM, discount, 1.5+, 1.2+"
-   },
-   "f": {
-    "depth": 3.062,
-    "disp": 1.786,
-    "idm": 0,
-    "vix_band": "VIX 20-25",
-    "tdo": "discount",
-    "sb": true,
-    "sess": "NY AM"
-   },
-   "words": "12-01 10:05 short: stopped at step 3 (no inducement). setups like it (NY AM, discount, 1.5+, 1.2+) won 35 of 67, avg -0.01R."
-  },
-  {
-   "day": "2026-12-01",
-   "at": "12:15",
-   "side": "SHORT",
-   "step": 4,
-   "why": "displacement too small",
-   "r": null,
-   "usd": null,
-   "would_usd": null,
-   "outcome": "overlapped",
-   "like": {
-    "n": 46,
-    "won": 14,
-    "avg_r": -0.23,
-    "on": [
-     "sess",
-     "tdo",
-     "depth_b",
-     "disp_b"
-    ],
-    "words": "NY PM, discount, 0.5-1.5, <0.8"
-   },
-   "f": {
-    "depth": 1.35,
-    "disp": 0.366,
-    "idm": 1,
-    "vix_band": "VIX 20-25",
-    "tdo": "discount",
-    "sb": false,
-    "sess": "NY PM"
-   },
-   "words": "12-01 12:15 short: stopped at step 4 (displacement too small). setups like it (NY PM, discount, 0.5-1.5, <0.8) won 14 of 46, avg -0.23R."
-  },
-  {
-   "day": "2026-12-02",
-   "at": "02:30",
-   "side": "LONG",
-   "step": 4,
-   "why": "displacement too small",
-   "r": 0.01,
-   "usd": null,
-   "would_usd": 5.0,
-   "outcome": "would",
-   "like": {
-    "n": 58,
-    "won": 30,
-    "avg_r": 0.31,
-    "on": [
-     "sess",
-     "tdo",
-     "depth_b",
-     "disp_b",
-     "vix_band",
-     "dir"
-    ],
-    "words": "London, discount, 1.5+, <0.8, VIX 15-20, long"
-   },
-   "f": {
-    "depth": 1.703,
-    "disp": 0.674,
-    "idm": 3,
-    "vix_band": "VIX 15-20",
-    "tdo": "discount",
-    "sb": false,
-    "sess": "London"
-   },
-   "words": "12-02 02:30 long: stopped at step 4 (displacement too small); would have made +0.01R. setups like it (London, discount, 1.5+, <0.8, VIX 15-20, long) won 30 of 58, avg +0.31R."
-  },
-  {
-   "day": "2026-12-02",
-   "at": "05:30",
-   "side": "LONG",
-   "step": 8,
-   "why": "taken",
-   "r": 0.006,
-   "usd": 1.0,
-   "would_usd": null,
-   "outcome": "taken",
-   "like": {
-    "n": 30,
-    "won": 15,
-    "avg_r": 0.41,
-    "on": [
-     "sess",
-     "tdo",
-     "depth_b",
-     "disp_b"
-    ],
-    "words": "London, discount, 0.5-1.5, 1.2+"
-   },
-   "f": {
-    "depth": 1.075,
-    "disp": 1.611,
-    "idm": 1,
-    "vix_band": "VIX 15-20",
-    "tdo": "discount",
-    "sb": false,
-    "sess": "London"
-   },
-   "words": "12-02 05:30 long: TAKEN, +0.006R ($+1). setups like it (London, discount, 0.5-1.5, 1.2+) won 15 of 30, avg +0.41R."
-  },
-  {
-   "day": "2026-12-02",
-   "at": "08:50",
-   "side": "SHORT",
-   "step": 7,
-   "why": "never filled",
-   "r": null,
-   "usd": null,
-   "would_usd": null,
-   "outcome": "no fill",
-   "like": {
-    "n": 30,
-    "won": 16,
-    "avg_r": 0.19,
-    "on": [
-     "sess",
-     "tdo",
-     "depth_b",
-     "disp_b",
-     "vix_band"
-    ],
-    "words": "NY AM, discount, 1.5+, 1.2+, VIX 15-20"
-   },
-   "f": {
-    "depth": 5.114,
-    "disp": 1.498,
-    "idm": 1,
-    "vix_band": "VIX 15-20",
-    "tdo": "discount",
-    "sb": false,
-    "sess": "NY AM"
-   },
-   "words": "12-02 08:50 short: stopped at step 7 (never filled). setups like it (NY AM, discount, 1.5+, 1.2+, VIX 15-20) won 16 of 30, avg +0.19R."
-  },
-  {
-   "day": "2026-12-02",
-   "at": "09:50",
-   "side": "LONG",
-   "step": 3,
-   "why": "no inducement",
-   "r": null,
-   "usd": null,
-   "would_usd": null,
-   "outcome": "overlapped",
-   "like": {
-    "n": 22,
-    "won": 8,
-    "avg_r": -0.21,
-    "on": [
-     "sess",
-     "tdo",
-     "depth_b",
-     "disp_b",
-     "vix_band"
-    ],
-    "words": "NY AM, premium, 1.5+, 1.2+, VIX 15-20"
-   },
-   "f": {
-    "depth": 2.012,
-    "disp": 2.701,
-    "idm": 0,
-    "vix_band": "VIX 15-20",
-    "tdo": "premium",
-    "sb": false,
-    "sess": "NY AM"
-   },
-   "words": "12-02 09:50 long: stopped at step 3 (no inducement). setups like it (NY AM, premium, 1.5+, 1.2+, VIX 15-20) won 8 of 22, avg -0.21R."
-  },
-  {
-   "day": "2026-12-02",
-   "at": "10:25",
-   "side": "SHORT",
-   "step": 7,
-   "why": "never filled",
-   "r": null,
-   "usd": null,
-   "would_usd": null,
-   "outcome": "no fill",
-   "like": {
-    "n": 24,
-    "won": 11,
-    "avg_r": 0.12,
-    "on": [
-     "sess",
-     "tdo",
-     "depth_b",
-     "disp_b"
-    ],
-    "words": "NY AM, premium, 0.5-1.5, 1.2+"
-   },
-   "f": {
-    "depth": 0.805,
-    "disp": 1.396,
-    "idm": 1,
-    "vix_band": "VIX 15-20",
-    "tdo": "premium",
-    "sb": true,
-    "sess": "NY AM"
-   },
-   "words": "12-02 10:25 short: stopped at step 7 (never filled). setups like it (NY AM, premium, 0.5-1.5, 1.2+) won 11 of 24, avg +0.12R."
-  },
-  {
-   "day": "2026-12-02",
-   "at": "12:30",
-   "side": "LONG",
-   "step": 3,
-   "why": "no inducement",
-   "r": null,
-   "usd": null,
-   "would_usd": null,
-   "outcome": "overlapped",
-   "like": {
-    "n": 16,
-    "won": 8,
-    "avg_r": 0.16,
-    "on": [
-     "sess",
-     "tdo",
-     "depth_b",
-     "disp_b"
-    ],
-    "words": "NY PM, premium, 1.5+, 0.8-1.2"
-   },
-   "f": {
-    "depth": 2.046,
-    "disp": 0.833,
-    "idm": 0,
-    "vix_band": "VIX 15-20",
-    "tdo": "premium",
-    "sb": false,
-    "sess": "NY PM"
-   },
-   "words": "12-02 12:30 long: stopped at step 3 (no inducement). setups like it (NY PM, premium, 1.5+, 0.8-1.2) won 8 of 16, avg +0.16R."
-  },
-  {
-   "day": "2026-12-03",
-   "at": "04:10",
-   "side": "LONG",
-   "step": 8,
-   "why": "taken",
-   "r": -1.018,
-   "usd": -212.0,
-   "would_usd": null,
-   "outcome": "taken",
-   "like": {
-    "n": 46,
-    "won": 19,
-    "avg_r": -0.33,
-    "on": [
-     "sess",
-     "tdo",
-     "depth_b",
-     "disp_b",
-     "vix_band",
-     "dir"
-    ],
-    "words": "London, discount, 1.5+, 1.2+, VIX 15-20, long"
-   },
-   "f": {
-    "depth": 2.943,
-    "disp": 1.308,
-    "idm": 1,
-    "vix_band": "VIX 15-20",
-    "tdo": "discount",
-    "sb": false,
-    "sess": "London"
-   },
-   "words": "12-03 04:10 long: TAKEN, -1.018R ($-212). setups like it (London, discount, 1.5+, 1.2+, VIX 15-20, long) won 19 of 46, avg -0.33R."
-  },
-  {
-   "day": "2026-12-03",
-   "at": "08:00",
-   "side": "LONG",
-   "step": 3,
-   "why": "no inducement",
-   "r": null,
-   "usd": null,
-   "would_usd": null,
-   "outcome": "overlapped",
-   "like": {
-    "n": 17,
-    "won": 7,
-    "avg_r": -0.05,
-    "on": [
-     "sess",
-     "tdo",
-     "depth_b",
-     "disp_b",
-     "vix_band",
-     "dir"
-    ],
-    "words": "NY AM, discount, 1.5+, 0.8-1.2, VIX 15-20, long"
-   },
-   "f": {
-    "depth": 2.444,
-    "disp": 0.91,
-    "idm": 0,
-    "vix_band": "VIX 15-20",
-    "tdo": "discount",
-    "sb": false,
-    "sess": "NY AM"
-   },
-   "words": "12-03 08:00 long: stopped at step 3 (no inducement). setups like it (NY AM, discount, 1.5+, 0.8-1.2, VIX 15-20, long) won 7 of 17, avg -0.05R."
-  },
-  {
-   "day": "2026-12-03",
-   "at": "13:00",
-   "side": "SHORT",
-   "step": 4,
-   "why": "displacement too small",
-   "r": 1.296,
-   "usd": null,
-   "would_usd": 193.0,
-   "outcome": "would",
-   "like": {
-    "n": 34,
-    "won": 14,
-    "avg_r": -0.3,
-    "on": [
-     "sess",
-     "tdo",
-     "depth_b",
-     "disp_b",
-     "vix_band",
-     "dir"
-    ],
-    "words": "NY PM, discount, 1.5+, <0.8, VIX 15-20, short"
-   },
-   "f": {
-    "depth": 3.946,
-    "disp": 0.755,
+    "depth": 2.497,
+    "disp": 0.54,
     "idm": 2,
-    "vix_band": "VIX 15-20",
+    "vix_band": "VIX 20-25",
     "tdo": "discount",
     "sb": false,
-    "sess": "NY PM"
+    "sess": "London"
    },
-   "words": "12-03 13:00 short: stopped at step 4 (displacement too small); would have made +1.296R. setups like it (NY PM, discount, 1.5+, <0.8, VIX 15-20, short) won 14 of 34, avg -0.30R."
+   "words": "12-09 02:50 short: stopped at step 4 (displacement too small); would have made -1.016R. setups like it (London, discount, 1.5+, <0.8, VIX 20-25, short) won 16 of 36, avg -0.03R."
   },
   {
-   "day": "2026-12-03",
-   "at": "15:05",
+   "day": "2026-12-09",
+   "at": "09:30",
+   "side": "SHORT",
+   "step": 3,
+   "why": "no inducement",
+   "r": null,
+   "usd": null,
+   "would_usd": null,
+   "outcome": "overlapped",
+   "like": {
+    "n": 25,
+    "won": 8,
+    "avg_r": -0.43,
+    "on": [
+     "sess",
+     "tdo",
+     "depth_b",
+     "disp_b",
+     "vix_band"
+    ],
+    "words": "NY AM, discount, 1.5+, 0.8-1.2, VIX 20-25"
+   },
+   "f": {
+    "depth": 4.366,
+    "disp": 0.94,
+    "idm": 0,
+    "vix_band": "VIX 20-25",
+    "tdo": "discount",
+    "sb": false,
+    "sess": "NY AM"
+   },
+   "words": "12-09 09:30 short: stopped at step 3 (no inducement). setups like it (NY AM, discount, 1.5+, 0.8-1.2, VIX 20-25) won 8 of 25, avg -0.43R."
+  },
+  {
+   "day": "2026-12-09",
+   "at": "10:20",
+   "side": "SHORT",
+   "step": 7,
+   "why": "never filled",
+   "r": null,
+   "usd": null,
+   "would_usd": null,
+   "outcome": "no fill",
+   "like": {
+    "n": 25,
+    "won": 8,
+    "avg_r": -0.43,
+    "on": [
+     "sess",
+     "tdo",
+     "depth_b",
+     "disp_b",
+     "vix_band"
+    ],
+    "words": "NY AM, discount, 1.5+, 0.8-1.2, VIX 20-25"
+   },
+   "f": {
+    "depth": 4.962,
+    "disp": 0.903,
+    "idm": 1,
+    "vix_band": "VIX 20-25",
+    "tdo": "discount",
+    "sb": true,
+    "sess": "NY AM"
+   },
+   "words": "12-09 10:20 short: stopped at step 7 (never filled). setups like it (NY AM, discount, 1.5+, 0.8-1.2, VIX 20-25) won 8 of 25, avg -0.43R."
+  },
+  {
+   "day": "2026-12-09",
+   "at": "13:05",
    "side": "LONG",
    "step": 2,
    "why": "sweep too shallow",
-   "r": null,
+   "r": 0.007,
    "usd": null,
-   "would_usd": null,
-   "outcome": "overlapped",
+   "would_usd": 2.0,
+   "outcome": "would",
    "like": {
-    "n": 92,
+    "n": 93,
     "won": 45,
     "avg_r": 0.11,
     "on": [
@@ -1034,15 +661,515 @@
     "words": "NY PM, premium"
    },
    "f": {
-    "depth": 0.431,
-    "disp": 0.821,
+    "depth": 0.043,
+    "disp": 0.905,
     "idm": 3,
-    "vix_band": "VIX 15-20",
+    "vix_band": "VIX 20-25",
     "tdo": "premium",
     "sb": false,
     "sess": "NY PM"
    },
-   "words": "12-03 15:05 long: stopped at step 2 (sweep too shallow). setups like it (NY PM, premium) won 45 of 92, avg +0.11R."
+   "words": "12-09 13:05 long: stopped at step 2 (sweep too shallow); would have made +0.007R. setups like it (NY PM, premium) won 45 of 93, avg +0.11R."
+  },
+  {
+   "day": "2026-12-10",
+   "at": "01:50",
+   "side": "LONG",
+   "step": 0,
+   "why": "outside hours",
+   "r": 0.004,
+   "usd": null,
+   "would_usd": 1.0,
+   "outcome": "would",
+   "like": {
+    "n": 62,
+    "won": 42,
+    "avg_r": 0.66,
+    "on": [
+     "sess",
+     "tdo",
+     "depth_b",
+     "disp_b"
+    ],
+    "words": "London, discount, 0.5-1.5, 0.8-1.2"
+   },
+   "f": {
+    "depth": 0.876,
+    "disp": 0.839,
+    "idm": 3,
+    "vix_band": "VIX 20-25",
+    "tdo": "discount",
+    "sb": false,
+    "sess": "London"
+   },
+   "words": "12-10 01:50 long: stopped at step 0 (outside hours); would have made +0.004R. setups like it (London, discount, 0.5-1.5, 0.8-1.2) won 42 of 62, avg +0.66R."
+  },
+  {
+   "day": "2026-12-10",
+   "at": "04:00",
+   "side": "LONG",
+   "step": 7,
+   "why": "never filled",
+   "r": null,
+   "usd": null,
+   "would_usd": null,
+   "outcome": "no fill",
+   "like": {
+    "n": 25,
+    "won": 10,
+    "avg_r": -0.62,
+    "on": [
+     "sess",
+     "tdo",
+     "depth_b",
+     "disp_b",
+     "vix_band",
+     "dir"
+    ],
+    "words": "London, discount, 1.5+, 0.8-1.2, VIX 20-25, long"
+   },
+   "f": {
+    "depth": 3.17,
+    "disp": 0.897,
+    "idm": 1,
+    "vix_band": "VIX 20-25",
+    "tdo": "discount",
+    "sb": false,
+    "sess": "London"
+   },
+   "words": "12-10 04:00 long: stopped at step 7 (never filled). setups like it (London, discount, 1.5+, 0.8-1.2, VIX 20-25, long) won 10 of 25, avg -0.62R."
+  },
+  {
+   "day": "2026-12-10",
+   "at": "05:45",
+   "side": "SHORT",
+   "step": 4,
+   "why": "displacement too small",
+   "r": null,
+   "usd": null,
+   "would_usd": null,
+   "outcome": "overlapped",
+   "like": {
+    "n": 32,
+    "won": 18,
+    "avg_r": 0.05,
+    "on": [
+     "sess",
+     "tdo",
+     "depth_b",
+     "disp_b"
+    ],
+    "words": "London, premium, 0.5-1.5, <0.8"
+   },
+   "f": {
+    "depth": 0.68,
+    "disp": 0.435,
+    "idm": 2,
+    "vix_band": "VIX 20-25",
+    "tdo": "premium",
+    "sb": false,
+    "sess": "London"
+   },
+   "words": "12-10 05:45 short: stopped at step 4 (displacement too small). setups like it (London, premium, 0.5-1.5, <0.8) won 18 of 32, avg +0.05R."
+  },
+  {
+   "day": "2026-12-10",
+   "at": "07:15",
+   "side": "SHORT",
+   "step": 7,
+   "why": "never filled",
+   "r": null,
+   "usd": null,
+   "would_usd": null,
+   "outcome": "no fill",
+   "like": {
+    "n": 69,
+    "won": 42,
+    "avg_r": 0.09,
+    "on": [
+     "sess",
+     "tdo",
+     "depth_b",
+     "disp_b"
+    ],
+    "words": "London, premium, 1.5+, 0.8-1.2"
+   },
+   "f": {
+    "depth": 4.443,
+    "disp": 1.017,
+    "idm": 2,
+    "vix_band": "VIX 20-25",
+    "tdo": "premium",
+    "sb": false,
+    "sess": "London"
+   },
+   "words": "12-10 07:15 short: stopped at step 7 (never filled). setups like it (London, premium, 1.5+, 0.8-1.2) won 42 of 69, avg +0.09R."
+  },
+  {
+   "day": "2026-12-10",
+   "at": "09:35",
+   "side": "LONG",
+   "step": 7,
+   "why": "never filled",
+   "r": null,
+   "usd": null,
+   "would_usd": null,
+   "outcome": "no fill",
+   "like": {
+    "n": 24,
+    "won": 11,
+    "avg_r": 0.1,
+    "on": [
+     "sess",
+     "tdo",
+     "depth_b",
+     "disp_b"
+    ],
+    "words": "NY AM, premium, 0.5-1.5, 1.2+"
+   },
+   "f": {
+    "depth": 1.319,
+    "disp": 2.468,
+    "idm": 2,
+    "vix_band": "VIX 20-25",
+    "tdo": "premium",
+    "sb": false,
+    "sess": "NY AM"
+   },
+   "words": "12-10 09:35 long: stopped at step 7 (never filled). setups like it (NY AM, premium, 0.5-1.5, 1.2+) won 11 of 24, avg +0.10R."
+  },
+  {
+   "day": "2026-12-10",
+   "at": "10:05",
+   "side": "SHORT",
+   "step": 3,
+   "why": "no inducement",
+   "r": null,
+   "usd": null,
+   "would_usd": null,
+   "outcome": "overlapped",
+   "like": {
+    "n": 66,
+    "won": 35,
+    "avg_r": 0.01,
+    "on": [
+     "sess",
+     "tdo",
+     "depth_b",
+     "disp_b"
+    ],
+    "words": "NY AM, discount, 1.5+, 1.2+"
+   },
+   "f": {
+    "depth": 3.716,
+    "disp": 1.723,
+    "idm": 0,
+    "vix_band": "VIX 20-25",
+    "tdo": "discount",
+    "sb": true,
+    "sess": "NY AM"
+   },
+   "words": "12-10 10:05 short: stopped at step 3 (no inducement). setups like it (NY AM, discount, 1.5+, 1.2+) won 35 of 66, avg +0.01R."
+  },
+  {
+   "day": "2026-12-10",
+   "at": "10:45",
+   "side": "LONG",
+   "step": 3,
+   "why": "no inducement",
+   "r": null,
+   "usd": null,
+   "would_usd": null,
+   "outcome": "overlapped",
+   "like": {
+    "n": 20,
+    "won": 9,
+    "avg_r": -0.2,
+    "on": [
+     "sess",
+     "tdo",
+     "depth_b",
+     "disp_b",
+     "vix_band"
+    ],
+    "words": "NY AM, discount, 1.5+, <0.8, VIX 20-25"
+   },
+   "f": {
+    "depth": 1.539,
+    "disp": 0.766,
+    "idm": 0,
+    "vix_band": "VIX 20-25",
+    "tdo": "discount",
+    "sb": true,
+    "sess": "NY AM"
+   },
+   "words": "12-10 10:45 long: stopped at step 3 (no inducement). setups like it (NY AM, discount, 1.5+, <0.8, VIX 20-25) won 9 of 20, avg -0.20R."
+  },
+  {
+   "day": "2026-12-10",
+   "at": "12:35",
+   "side": "LONG",
+   "step": 4,
+   "why": "displacement too small",
+   "r": null,
+   "usd": null,
+   "would_usd": null,
+   "outcome": "overlapped",
+   "like": {
+    "n": 25,
+    "won": 9,
+    "avg_r": -0.32,
+    "on": [
+     "sess",
+     "tdo",
+     "depth_b",
+     "disp_b",
+     "vix_band"
+    ],
+    "words": "NY PM, discount, 1.5+, <0.8, VIX 20-25"
+   },
+   "f": {
+    "depth": 2.275,
+    "disp": 0.334,
+    "idm": 1,
+    "vix_band": "VIX 20-25",
+    "tdo": "discount",
+    "sb": false,
+    "sess": "NY PM"
+   },
+   "words": "12-10 12:35 long: stopped at step 4 (displacement too small). setups like it (NY PM, discount, 1.5+, <0.8, VIX 20-25) won 9 of 25, avg -0.32R."
+  },
+  {
+   "day": "2026-12-10",
+   "at": "15:35",
+   "side": "LONG",
+   "step": 0,
+   "why": "outside hours",
+   "r": null,
+   "usd": null,
+   "would_usd": null,
+   "outcome": "overlapped",
+   "like": {
+    "n": 22,
+    "won": 11,
+    "avg_r": -0.12,
+    "on": [
+     "sess",
+     "tdo",
+     "depth_b"
+    ],
+    "words": "NY PM, discount, <0.5"
+   },
+   "f": {
+    "depth": 0.087,
+    "disp": 1.173,
+    "idm": 1,
+    "vix_band": "VIX 20-25",
+    "tdo": "discount",
+    "sb": false,
+    "sess": "NY PM"
+   },
+   "words": "12-10 15:35 long: stopped at step 0 (outside hours). setups like it (NY PM, discount, <0.5) won 11 of 22, avg -0.12R."
+  },
+  {
+   "day": "2026-12-11",
+   "at": "03:35",
+   "side": "LONG",
+   "step": 9,
+   "why": "blocked by a day rule",
+   "r": 7.99,
+   "usd": null,
+   "would_usd": 1107.0,
+   "outcome": "would",
+   "like": {
+    "n": 18,
+    "won": 7,
+    "avg_r": -0.24,
+    "on": [
+     "sess",
+     "tdo",
+     "depth_b",
+     "disp_b",
+     "vix_band"
+    ],
+    "words": "London, discount, 1.5+, 1.2+, VIX 25+"
+   },
+   "f": {
+    "depth": 3.16,
+    "disp": 1.78,
+    "idm": 2,
+    "vix_band": "VIX 25+",
+    "tdo": "discount",
+    "sb": true,
+    "sess": "London"
+   },
+   "words": "12-11 03:35 long: stopped at step 9 (blocked by a day rule); would have made +7.99R. setups like it (London, discount, 1.5+, 1.2+, VIX 25+) won 7 of 18, avg -0.24R."
+  },
+  {
+   "day": "2026-12-11",
+   "at": "07:45",
+   "side": "SHORT",
+   "step": 3,
+   "why": "no inducement",
+   "r": null,
+   "usd": null,
+   "would_usd": null,
+   "outcome": "overlapped",
+   "like": {
+    "n": 18,
+    "won": 7,
+    "avg_r": -0.24,
+    "on": [
+     "sess",
+     "tdo",
+     "depth_b",
+     "disp_b",
+     "vix_band"
+    ],
+    "words": "London, discount, 1.5+, 1.2+, VIX 25+"
+   },
+   "f": {
+    "depth": 7.345,
+    "disp": 1.295,
+    "idm": 0,
+    "vix_band": "VIX 25+",
+    "tdo": "discount",
+    "sb": false,
+    "sess": "London"
+   },
+   "words": "12-11 07:45 short: stopped at step 3 (no inducement). setups like it (London, discount, 1.5+, 1.2+, VIX 25+) won 7 of 18, avg -0.24R."
+  },
+  {
+   "day": "2026-12-11",
+   "at": "09:40",
+   "side": "SHORT",
+   "step": 3,
+   "why": "no inducement",
+   "r": null,
+   "usd": null,
+   "would_usd": null,
+   "outcome": "overlapped",
+   "like": {
+    "n": 21,
+    "won": 9,
+    "avg_r": 0.29,
+    "on": [
+     "sess",
+     "tdo",
+     "depth_b",
+     "disp_b"
+    ],
+    "words": "NY AM, discount, 0.5-1.5, 0.8-1.2"
+   },
+   "f": {
+    "depth": 0.903,
+    "disp": 0.983,
+    "idm": 0,
+    "vix_band": "VIX 25+",
+    "tdo": "discount",
+    "sb": false,
+    "sess": "NY AM"
+   },
+   "words": "12-11 09:40 short: stopped at step 3 (no inducement). setups like it (NY AM, discount, 0.5-1.5, 0.8-1.2) won 9 of 21, avg +0.29R."
+  },
+  {
+   "day": "2026-12-11",
+   "at": "09:50",
+   "side": "LONG",
+   "step": 7,
+   "why": "never filled",
+   "r": null,
+   "usd": null,
+   "would_usd": null,
+   "outcome": "no fill",
+   "like": {
+    "n": 17,
+    "won": 12,
+    "avg_r": 0.48,
+    "on": [
+     "sess",
+     "tdo",
+     "depth_b",
+     "disp_b"
+    ],
+    "words": "NY AM, premium, 0.5-1.5, 0.8-1.2"
+   },
+   "f": {
+    "depth": 0.953,
+    "disp": 1.085,
+    "idm": 3,
+    "vix_band": "VIX 25+",
+    "tdo": "premium",
+    "sb": false,
+    "sess": "NY AM"
+   },
+   "words": "12-11 09:50 long: stopped at step 7 (never filled). setups like it (NY AM, premium, 0.5-1.5, 0.8-1.2) won 12 of 17, avg +0.48R."
+  },
+  {
+   "day": "2026-12-11",
+   "at": "10:25",
+   "side": "LONG",
+   "step": 7,
+   "why": "never filled",
+   "r": null,
+   "usd": null,
+   "would_usd": null,
+   "outcome": "no fill",
+   "like": {
+    "n": 24,
+    "won": 11,
+    "avg_r": 0.1,
+    "on": [
+     "sess",
+     "tdo",
+     "depth_b",
+     "disp_b"
+    ],
+    "words": "NY AM, premium, 0.5-1.5, 1.2+"
+   },
+   "f": {
+    "depth": 0.775,
+    "disp": 1.719,
+    "idm": 3,
+    "vix_band": "VIX 25+",
+    "tdo": "premium",
+    "sb": true,
+    "sess": "NY AM"
+   },
+   "words": "12-11 10:25 long: stopped at step 7 (never filled). setups like it (NY AM, premium, 0.5-1.5, 1.2+) won 11 of 24, avg +0.10R."
+  },
+  {
+   "day": "2026-12-11",
+   "at": "15:35",
+   "side": "LONG",
+   "step": 0,
+   "why": "outside hours",
+   "r": null,
+   "usd": null,
+   "would_usd": null,
+   "outcome": "overlapped",
+   "like": {
+    "n": 17,
+    "won": 8,
+    "avg_r": 0.15,
+    "on": [
+     "sess",
+     "tdo",
+     "depth_b",
+     "disp_b"
+    ],
+    "words": "NY PM, premium, 1.5+, 0.8-1.2"
+   },
+   "f": {
+    "depth": 1.815,
+    "disp": 1.161,
+    "idm": 1,
+    "vix_band": "VIX 25+",
+    "tdo": "premium",
+    "sb": false,
+    "sess": "NY PM"
+   },
+   "words": "12-11 15:35 long: stopped at step 0 (outside hours). setups like it (NY PM, premium, 1.5+, 0.8-1.2) won 8 of 17, avg +0.15R."
   }
  ],
  "suggestions": [
@@ -1056,28 +1183,28 @@
    ],
    "delta": {
     "H1": {
-     "net": 1615,
-     "pf": 4.55,
-     "pf_live": 4.98,
+     "net": 2234,
+     "pf": 4.45,
+     "pf_live": 4.79,
      "tpw": 3.67
     },
     "H2": {
-     "net": -3409,
-     "pf": 1.59,
-     "pf_live": 2.29,
-     "tpw": 3.72
+     "net": -3408,
+     "pf": 1.6,
+     "pf_live": 2.3,
+     "tpw": 3.78
     },
     "2026": {
-     "net": -1794,
-     "pf": 3.18,
-     "pf_live": 3.81,
-     "tpw": 3.69
+     "net": -1172,
+     "pf": 3.13,
+     "pf_live": 3.7,
+     "tpw": 3.71
     },
     "2021-25": {
-     "net": -16195,
+     "net": -16461,
      "pf": 0.88,
-     "pf_live": 1.01,
-     "tpw": 2.79
+     "pf_live": 1.02,
+     "tpw": 2.8
     }
    },
    "walk": [
@@ -1099,15 +1226,15 @@
     ],
     [
      "2025",
-     -900
+     -1167
     ],
     [
      "2026 H1",
-     1615
+     2235
     ],
     [
      "2026 H2",
-     -3409
+     -3407
     ]
    ],
    "walk_wins": 1,
@@ -1130,26 +1257,26 @@
    "delta": {
     "H1": {
      "net": -10211,
-     "pf": 4.61,
-     "pf_live": 4.98,
+     "pf": 4.36,
+     "pf_live": 4.79,
      "tpw": 2.42
     },
     "H2": {
-     "net": -6673,
-     "pf": 1.37,
-     "pf_live": 2.29,
+     "net": -6695,
+     "pf": 1.38,
+     "pf_live": 2.3,
      "tpw": 2.5
     },
     "2026": {
-     "net": -16884,
-     "pf": 3.2,
-     "pf_live": 3.81,
+     "net": -16905,
+     "pf": 3.07,
+     "pf_live": 3.7,
      "tpw": 2.45
     },
     "2021-25": {
-     "net": -14512,
+     "net": -14564,
      "pf": 0.83,
-     "pf_live": 1.01,
+     "pf_live": 1.02,
      "tpw": 1.81
     }
    },
@@ -1160,19 +1287,19 @@
     ],
     [
      "2022",
-     -4922
+     -4926
     ],
     [
      "2023",
-     -1807
+     -1870
     ],
     [
      "2024",
-     -6371
+     -6345
     ],
     [
      "2025",
-     -2615
+     -2627
     ],
     [
      "2026 H1",
@@ -1180,7 +1307,7 @@
     ],
     [
      "2026 H2",
-     -6672
+     -6694
     ]
    ],
    "walk_wins": 1,
@@ -1203,28 +1330,28 @@
    ],
    "delta": {
     "H1": {
-     "net": 1,
-     "pf": 4.98,
-     "pf_live": 4.98,
+     "net": 0,
+     "pf": 4.79,
+     "pf_live": 4.79,
      "tpw": 3.16
     },
     "H2": {
-     "net": -617,
+     "net": -629,
      "pf": 2.18,
-     "pf_live": 2.29,
+     "pf_live": 2.3,
      "tpw": 3.21
     },
     "2026": {
-     "net": -617,
-     "pf": 3.74,
-     "pf_live": 3.81,
+     "net": -628,
+     "pf": 3.64,
+     "pf_live": 3.7,
      "tpw": 3.18
     },
     "2021-25": {
-     "net": -1337,
+     "net": -1343,
      "pf": 1.0,
-     "pf_live": 1.01,
-     "tpw": 2.43
+     "pf_live": 1.02,
+     "tpw": 2.44
     }
    },
    "walk": [
@@ -1242,7 +1369,7 @@
     ],
     [
      "2024",
-     -1663
+     -1669
     ],
     [
      "2025",
@@ -1254,12 +1381,12 @@
     ],
     [
      "2026 H2",
-     -617
+     -629
     ]
    ],
    "walk_wins": 2,
    "gates": {
-    "pick_h1": true,
+    "pick_h1": false,
     "check_jul_oct": false,
     "y2021_25": false,
     "walk_forward": false,
@@ -1275,26 +1402,26 @@
    "delta": {
     "H1": {
      "net": 1029,
-     "pf": 5.66,
-     "pf_live": 4.98,
+     "pf": 5.44,
+     "pf_live": 4.79,
      "tpw": 3.01
     },
     "H2": {
      "net": -5,
-     "pf": 2.29,
-     "pf_live": 2.29,
+     "pf": 2.3,
+     "pf_live": 2.3,
      "tpw": 3.14
     },
     "2026": {
-     "net": 1025,
-     "pf": 4.08,
-     "pf_live": 3.81,
+     "net": 1026,
+     "pf": 3.97,
+     "pf_live": 3.7,
      "tpw": 3.06
     },
     "2021-25": {
-     "net": -3662,
+     "net": -3634,
      "pf": 0.98,
-     "pf_live": 1.01,
+     "pf_live": 1.02,
      "tpw": 2.29
     }
    },
@@ -1305,7 +1432,7 @@
     ],
     [
      "2022",
-     45
+     36
     ],
     [
      "2023",
@@ -1313,7 +1440,7 @@
     ],
     [
      "2024",
-     -3437
+     -3400
     ],
     [
      "2025",
@@ -1349,27 +1476,27 @@
    ],
    "delta": {
     "H1": {
-     "net": -4567,
-     "pf": 3.5,
-     "pf_live": 4.98,
+     "net": -4582,
+     "pf": 3.36,
+     "pf_live": 4.79,
      "tpw": 3.48
     },
     "H2": {
      "net": -3693,
-     "pf": 1.44,
-     "pf_live": 2.29,
+     "pf": 1.45,
+     "pf_live": 2.3,
      "tpw": 4.04
     },
     "2026": {
-     "net": -8260,
-     "pf": 2.51,
-     "pf_live": 3.81,
+     "net": -8274,
+     "pf": 2.44,
+     "pf_live": 3.7,
      "tpw": 3.69
     },
     "2021-25": {
-     "net": 90,
-     "pf": 1.01,
-     "pf_live": 1.01,
+     "net": 263,
+     "pf": 1.02,
+     "pf_live": 1.02,
      "tpw": 3.12
     }
    },
@@ -1380,23 +1507,23 @@
     ],
     [
      "2022",
-     -2323
+     -2309
     ],
     [
      "2023",
-     2992
+     3119
     ],
     [
      "2024",
-     -3339
+     -3316
     ],
     [
      "2025",
-     3066
+     3073
     ],
     [
      "2026 H1",
-     -4567
+     -4582
     ],
     [
      "2026 H2",
@@ -1420,28 +1547,28 @@
    "already_tested": [],
    "delta": {
     "H1": {
-     "net": -19514,
-     "pf": 4.12,
-     "pf_live": 4.98,
+     "net": -19552,
+     "pf": 3.76,
+     "pf_live": 4.79,
      "tpw": 1.68
     },
     "H2": {
-     "net": -4366,
-     "pf": 2.98,
-     "pf_live": 2.29,
+     "net": -4392,
+     "pf": 2.99,
+     "pf_live": 2.3,
      "tpw": 0.9
     },
     "2026": {
-     "net": -23880,
-     "pf": 3.76,
-     "pf_live": 3.81,
+     "net": -23943,
+     "pf": 3.52,
+     "pf_live": 3.7,
      "tpw": 1.38
     },
     "2021-25": {
-     "net": -2105,
-     "pf": 0.98,
-     "pf_live": 1.01,
-     "tpw": 1.02
+     "net": -2355,
+     "pf": 0.99,
+     "pf_live": 1.02,
+     "tpw": 1.03
     }
    },
    "walk": [
@@ -1451,27 +1578,27 @@
     ],
     [
      "2022",
-     -11644
+     -11680
     ],
     [
      "2023",
-     5195
+     5130
     ],
     [
      "2024",
-     -1022
+     -1086
     ],
     [
      "2025",
-     3108
+     3023
     ],
     [
      "2026 H1",
-     -19514
+     -19552
     ],
     [
      "2026 H2",
-     -4365
+     -4391
     ]
    ],
    "walk_wins": 3,
@@ -1492,27 +1619,27 @@
    "delta": {
     "H1": {
      "net": -4,
-     "pf": 4.97,
-     "pf_live": 4.98,
+     "pf": 4.79,
+     "pf_live": 4.79,
      "tpw": 3.2
     },
     "H2": {
-     "net": -445,
-     "pf": 2.17,
-     "pf_live": 2.29,
-     "tpw": 3.33
+     "net": -376,
+     "pf": 2.19,
+     "pf_live": 2.3,
+     "tpw": 3.4
     },
     "2026": {
-     "net": -449,
-     "pf": 3.72,
-     "pf_live": 3.81,
-     "tpw": 3.25
+     "net": -379,
+     "pf": 3.62,
+     "pf_live": 3.7,
+     "tpw": 3.28
     },
     "2021-25": {
-     "net": -8787,
+     "net": -8786,
      "pf": 0.93,
-     "pf_live": 1.01,
-     "tpw": 2.48
+     "pf_live": 1.02,
+     "tpw": 2.49
     }
    },
    "walk": [
@@ -1542,7 +1669,7 @@
     ],
     [
      "2026 H2",
-     -444
+     -375
     ]
    ],
    "walk_wins": 0,
@@ -1565,26 +1692,26 @@
    "delta": {
     "H1": {
      "net": -10565,
-     "pf": 3.76,
-     "pf_live": 4.98,
+     "pf": 3.57,
+     "pf_live": 4.79,
      "tpw": 2.93
     },
     "H2": {
-     "net": -1504,
-     "pf": 2.11,
-     "pf_live": 2.29,
+     "net": -1510,
+     "pf": 2.12,
+     "pf_live": 2.3,
      "tpw": 2.95
     },
     "2026": {
-     "net": -12069,
-     "pf": 3.06,
-     "pf_live": 3.81,
+     "net": -12074,
+     "pf": 2.95,
+     "pf_live": 3.7,
      "tpw": 2.94
     },
     "2021-25": {
-     "net": -2815,
-     "pf": 0.98,
-     "pf_live": 1.01,
+     "net": -2937,
+     "pf": 0.99,
+     "pf_live": 1.02,
      "tpw": 2.18
     }
    },
@@ -1595,7 +1722,7 @@
     ],
     [
      "2022",
-     -2099
+     -2110
     ],
     [
      "2023",
@@ -1603,11 +1730,11 @@
     ],
     [
      "2024",
-     -2543
+     -2570
     ],
     [
      "2025",
-     -1440
+     -1525
     ],
     [
      "2026 H1",
@@ -1615,7 +1742,7 @@
     ],
     [
      "2026 H2",
-     -1504
+     -1509
     ]
    ],
    "walk_wins": 2,
@@ -1640,27 +1767,27 @@
    "delta": {
     "H1": {
      "net": -4958,
-     "pf": 3.53,
-     "pf_live": 4.98,
+     "pf": 3.39,
+     "pf_live": 4.79,
      "tpw": 3.87
     },
     "H2": {
-     "net": 2564,
-     "pf": 2.36,
-     "pf_live": 2.29,
-     "tpw": 3.85
+     "net": 2420,
+     "pf": 2.32,
+     "pf_live": 2.3,
+     "tpw": 3.91
     },
     "2026": {
-     "net": -2394,
-     "pf": 3.04,
-     "pf_live": 3.81,
-     "tpw": 3.86
+     "net": -2537,
+     "pf": 2.94,
+     "pf_live": 3.7,
+     "tpw": 3.88
     },
     "2021-25": {
-     "net": -5626,
-     "pf": 0.96,
-     "pf_live": 1.01,
-     "tpw": 2.8
+     "net": -5593,
+     "pf": 0.97,
+     "pf_live": 1.02,
+     "tpw": 2.81
     }
    },
    "walk": [
@@ -1674,7 +1801,7 @@
     ],
     [
      "2023",
-     -227
+     -195
     ],
     [
      "2024",
@@ -1690,7 +1817,7 @@
     ],
     [
      "2026 H2",
-     2565
+     2420
     ]
    ],
    "walk_wins": 3,
@@ -1714,27 +1841,27 @@
    ],
    "delta": {
     "H1": {
-     "net": -2113,
-     "pf": 4.42,
-     "pf_live": 4.98,
+     "net": -2155,
+     "pf": 4.24,
+     "pf_live": 4.79,
      "tpw": 3.32
     },
     "H2": {
-     "net": -357,
-     "pf": 2.18,
-     "pf_live": 2.29,
-     "tpw": 3.46
+     "net": -764,
+     "pf": 2.06,
+     "pf_live": 2.3,
+     "tpw": 3.53
     },
     "2026": {
-     "net": -2470,
-     "pf": 3.46,
-     "pf_live": 3.81,
-     "tpw": 3.37
+     "net": -2918,
+     "pf": 3.28,
+     "pf_live": 3.7,
+     "tpw": 3.4
     },
     "2021-25": {
-     "net": 3749,
-     "pf": 1.05,
-     "pf_live": 1.01,
+     "net": 3812,
+     "pf": 1.06,
+     "pf_live": 1.02,
      "tpw": 2.5
     }
    },
@@ -1753,19 +1880,19 @@
     ],
     [
      "2024",
-     -39
+     -30
     ],
     [
      "2025",
-     2885
+     2939
     ],
     [
      "2026 H1",
-     -2113
+     -2155
     ],
     [
      "2026 H2",
-     -356
+     -763
     ]
    ],
    "walk_wins": 2,
@@ -1789,27 +1916,27 @@
    ],
    "delta": {
     "H1": {
-     "net": -29754,
-     "pf": 2.43,
-     "pf_live": 4.98,
+     "net": -29186,
+     "pf": 2.07,
+     "pf_live": 4.79,
      "tpw": 0.74
     },
     "H2": {
-     "net": -8625,
-     "pf": 0.96,
-     "pf_live": 2.29,
+     "net": -8652,
+     "pf": 0.97,
+     "pf_live": 2.3,
      "tpw": 0.64
     },
     "2026": {
-     "net": -38379,
-     "pf": 1.82,
-     "pf_live": 3.81,
+     "net": -37838,
+     "pf": 1.61,
+     "pf_live": 3.7,
      "tpw": 0.7
     },
     "2021-25": {
-     "net": -3346,
-     "pf": 0.93,
-     "pf_live": 1.01,
+     "net": -3726,
+     "pf": 0.94,
+     "pf_live": 1.02,
      "tpw": 0.76
     }
    },
@@ -1820,27 +1947,27 @@
     ],
     [
      "2022",
-     -12239
+     -12389
     ],
     [
      "2023",
-     2247
+     2172
     ],
     [
      "2024",
-     9884
+     9826
     ],
     [
      "2025",
-     -6295
+     -6392
     ],
     [
      "2026 H1",
-     -29754
+     -29186
     ],
     [
      "2026 H2",
-     -8624
+     -8652
     ]
    ],
    "walk_wins": 3,
@@ -1864,27 +1991,27 @@
    ],
    "delta": {
     "H1": {
-     "net": -7708,
+     "net": -6054,
      "pf": 4.39,
-     "pf_live": 4.98,
+     "pf_live": 4.79,
      "tpw": 2.7
     },
     "H2": {
-     "net": -2040,
-     "pf": 2.24,
-     "pf_live": 2.29,
+     "net": -2069,
+     "pf": 2.25,
+     "pf_live": 2.3,
      "tpw": 2.37
     },
     "2026": {
-     "net": -9748,
-     "pf": 3.52,
-     "pf_live": 3.81,
+     "net": -8122,
+     "pf": 3.53,
+     "pf_live": 3.7,
      "tpw": 2.57
     },
     "2021-25": {
-     "net": 4133,
+     "net": 3768,
      "pf": 1.07,
-     "pf_live": 1.01,
+     "pf_live": 1.02,
      "tpw": 1.74
     }
    },
@@ -1895,27 +2022,27 @@
     ],
     [
      "2022",
-     -1847
+     -2085
     ],
     [
      "2023",
-     740
+     728
     ],
     [
      "2024",
-     5431
+     5412
     ],
     [
      "2025",
-     -3145
+     -3242
     ],
     [
      "2026 H1",
-     -7708
+     -6054
     ],
     [
      "2026 H2",
-     -2040
+     -2068
     ]
    ],
    "walk_wins": 3,
@@ -1938,27 +2065,27 @@
    ],
    "delta": {
     "H1": {
-     "net": -4065,
-     "pf": 4.58,
-     "pf_live": 4.98,
+     "net": -4103,
+     "pf": 4.38,
+     "pf_live": 4.79,
      "tpw": 2.89
     },
     "H2": {
      "net": 0,
-     "pf": 2.29,
-     "pf_live": 2.29,
+     "pf": 2.3,
+     "pf_live": 2.3,
      "tpw": 3.21
     },
     "2026": {
-     "net": -4065,
-     "pf": 3.57,
-     "pf_live": 3.81,
+     "net": -4103,
+     "pf": 3.46,
+     "pf_live": 3.7,
      "tpw": 3.01
     },
     "2021-25": {
-     "net": -10009,
+     "net": -10107,
      "pf": 0.91,
-     "pf_live": 1.01,
+     "pf_live": 1.02,
      "tpw": 2.06
     }
    },
@@ -1969,7 +2096,7 @@
     ],
     [
      "2022",
-     -11370
+     -11468
     ],
     [
      "2023",
@@ -1985,7 +2112,7 @@
     ],
     [
      "2026 H1",
-     -4065
+     -4103
     ],
     [
      "2026 H2",

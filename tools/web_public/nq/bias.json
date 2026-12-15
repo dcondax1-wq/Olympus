@@ -1,6 +1,6 @@
 {
  "v": 1,
- "day": "2026-12-04",
+ "day": "2026-12-14",
  "bias": "NEUTRAL",
  "conf": 20,
  "placeholder": true,
@@ -8,9 +8,9 @@
  "reasons": [
   {
    "name": "Daily trend",
-   "says": "LONG",
+   "says": "SHORT",
    "weight": 1,
-   "why": "closed 946 pts above its 10-day average"
+   "why": "closed 589 pts below its 10-day average"
   },
   {
    "name": "Overnight direction",
@@ -26,17 +26,17 @@
   }
  ],
  "draw": {
-  "level": 27793.0,
+  "level": 26804.25,
   "name": "PDH",
   "side": "above",
-  "pts": 140
+  "pts": 206
  },
- "made": "2026-12-12T02:03:15Z",
- "data_through": "2026-12-03",
+ "made": "2026-12-15T02:01:37Z",
+ "data_through": "2026-12-11",
  "track": {
   "last20": {
    "hit": 3,
-   "n": 5,
+   "n": 4,
    "days": 20
   }
  }

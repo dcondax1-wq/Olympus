@@ -1,5 +1,5 @@
 {
- "made": "2026-12-12 02:00 UTC",
+ "made": "2026-12-15 01:59 UTC",
  "data_to": "2026-10-16",
  "n_paths": 1000,
  "state_source": "board (PC live)",
@@ -21,7 +21,7 @@
     "floor": 50079.1,
     "room": 1485.84,
     "profit": 1564.94,
-    "sessions_done": 40
+    "sessions_done": 41
    },
    "2026-like": {
     "pass_pct": 87.7,
@@ -29,14 +29,14 @@
     "open_pct": 0.0,
     "pass_med_sessions": 6.0,
     "first_payout_med_sessions": 41.0,
-    "first_payout_60_pct": 57.3
+    "first_payout_60_pct": 57.2
    },
    "2021-25-like": {
-    "pass_pct": 47.5,
-    "fail_pct": 52.5,
+    "pass_pct": 47.6,
+    "fail_pct": 52.4,
     "open_pct": 0.0,
     "pass_med_sessions": 13.0,
-    "first_payout_med_sessions": 65.5,
+    "first_payout_med_sessions": 65.0,
     "first_payout_60_pct": 3.3
    }
   },
@@ -52,7 +52,7 @@
     "floor": null,
     "room": null,
     "profit": 454.2,
-    "sessions_done": 18
+    "sessions_done": 19
    },
    "2026-like": {
     "pass_pct": 90.7,
@@ -64,10 +64,10 @@
    },
    "2021-25-like": {
     "pass_pct": 42.1,
-    "fail_pct": 57.3,
-    "open_pct": 0.6,
+    "fail_pct": 57.4,
+    "open_pct": 0.5,
     "pass_med_sessions": 13.0,
-    "first_payout_med_sessions": 65.5,
+    "first_payout_med_sessions": 66.0,
     "first_payout_60_pct": 2.5
    }
   },
@@ -84,12 +84,12 @@
     "floor": null,
     "room": null,
     "profit": 255.96,
-    "sessions_done": 16
+    "sessions_done": 17
    },
    "2026-like": {
     "pass_pct": 96.5,
-    "fail_pct": 2.5,
-    "open_pct": 1.0,
+    "fail_pct": 2.6,
+    "open_pct": 0.9,
     "pass_med_sessions": 28.0,
     "first_payout_med_sessions": 48.0,
     "first_payout_60_pct": 57.1
@@ -132,9 +132,9 @@
   }
  },
  "words": {
-  "zlarior": "Zlarior: pass 87.7% / fail 12.3% in a 2026-like market (median 6.0 sessions), 47.5% / 52.5% in a 2021-25-like one",
-  "fresh25": "Zlarior 25K #2: pass 90.7% / fail 8.9% in a 2026-like market (median 9.0 sessions), 42.1% / 57.3% in a 2021-25-like one",
-  "rapid1": "Rapid EOD 25K: pass 96.5% / fail 2.5% in a 2026-like market (median 28.0 sessions), 11.2% / 88.5% in a 2021-25-like one",
+  "zlarior": "Zlarior: pass 87.7% / fail 12.3% in a 2026-like market (median 6.0 sessions), 47.6% / 52.4% in a 2021-25-like one",
+  "fresh25": "Zlarior 25K #2: pass 90.7% / fail 8.9% in a 2026-like market (median 9.0 sessions), 42.1% / 57.4% in a 2021-25-like one",
+  "rapid1": "Rapid EOD 25K: pass 96.5% / fail 2.6% in a 2026-like market (median 28.0 sessions), 11.2% / 88.5% in a 2021-25-like one",
   "atlas": "ATLAS: first payout 78.4% within 6 months in a 2026-like market (median 21.0 sessions), 10.1% in a 2021-25-like one"
  }
 }
