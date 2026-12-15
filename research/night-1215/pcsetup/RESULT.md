@@ -1,37 +1,48 @@
-# night-1215 pcsetup: one double-click that makes the Windows PC trading-proof
+# night-1215 pcsetup: one double-click that makes the Windows PC trading-proof (+ ASCENDANCY s6 "Windows hardening")
 
 Branch `night-1215-pcsetup`. Paper only: nothing here arms, trades, or touches live_model*.json / live config.
 
 ## What changed
 | File | What |
 |---|---|
-| `tools/pc_setup.py` (new) | The fixer. Reads the PC, makes a plan, fixes what is safe, prints a checklist ([DONE] / [OK] / [LATER] / [YOU] / [FIX]), pushes the same short list to the owner's private ntfy topic (`engine/alert_bus.send_ntfy`), then runs the read-only audit and saves `logs/argus/win_audit.json` so the next 15-min PC report carries it to the cloud (`reporter.ag.w`). `--check` = plan only, `--undo` = put every value back. |
-| `tools/bat/PC_SETUP.bat` (new) | The double-click. Self-elevates (`fltmc` check, then `Start-Process -Verb RunAs`), prefers `.venv\Scripts\python.exe`, ASCII + CRLF, LE_HOME header. TRADE HOME M -> 47. |
-| `tools/win_audit.py` | 2 new read-only checks: `usb` (USB selective suspend, AC) and `ntauto` (NinjaTrader 'Connect on startup' via `engine/pc_checklist.nt_autoconnect`). The cloud now sees them in the "w" line. |
-| `engine/trade_home.py` | One menu line: M -> 47 PC setup. |
-| `docs/PC_SETUP.md` (new), `docs/BAT_FILES.md` | Owner-facing table of fixed vs hand steps; the bat listed. |
-| `tests/test_pc_setup.py` (new, 53 checks), `tests/test_win_audit.py`, `tests/test_bat_menu.py`, `tests/run_area.py` | New suite in area pc; audit now 8 checks; tools/bat count 49; M -> 46 test no longer assumes it is the last entry. |
+| `tools/pc_setup.py` (new) | The fixer. Reads the PC, plans, fixes what is safe, prints a checklist ([DONE]/[OK]/[LATER]/[YOU]/[FIX]), saves `logs/pc_setup/report.json` (cloud report), pushes a short list + verdict to the owner's private ntfy topic. `--check`, `--explain` (purpose/verify/rollback per item), `--report` (read only), `--undo`. |
+| `tools/pc_diag.py` (new) | Read-only diagnostics, ONE PowerShell call: System/Application critical+errors 7 days (+ those within 15 min of an ARGUS outage), Reliability Monitor crashes, the bot's scheduled-task history (last run/result/missed/logon type/restarts), SMART (health, temp, wear, uncorrected errors), drive space, CPU hogs (% of whole PC), memory pressure, antivirus state, internet route Wi-Fi vs cable, last boot; Python: OneDrive conflict copies, bot autostart. Counts/flags only, no message text, no paths/names. |
+| `tools/bat/PC_SETUP.bat`, `tools/bat/UNDO_PC_SETUP.bat` (new) | Self-elevating double-clicks (`fltmc` check -> `Start-Process -Verb RunAs`), ASCII/CRLF, LE_HOME header. TRADE HOME M -> 47 / 48. |
+| `tools/win_audit.py` | +2 read-only checks `usb`, `ntauto` (ARGUS "w" line now shows them). Its once-a-day off-hours run also refreshes the cloud report read-only (`pc_setup.report_only`, `LE_PC_DIAG=0` = off). |
+| `engine/pc_dock.py` | The evening PC data pack carries `pc_audit.json.gz` (the report, <= 8 days old) to branch pc-data -> `python tools/pc_data.py`. |
+| `engine/trade_home.py`, `docs/BAT_FILES.md`, `docs/PC_SETUP.md` (new) | Menu 47/48; owner doc with change / purpose / verify / rollback for every setting. |
+| tests | `tests/test_pc_setup.py` (new, 87 checks, in area pc), `test_win_audit` (8 checks, M->46 not assumed last), `test_bat_menu` (50 files, allow-list). |
 
-## What it fixes (each idempotent; the old value saved first, first-seen wins, `--undo` restores)
-- Plugged-in (AC only, battery untouched) on the current plan: never sleep, never hibernate, disk never sleeps, USB selective suspend off, Wi-Fi adapter full power.
-- Windows Update: active hours 01:00-19:00 ET converted to the PC's own clock (max 18 h; tested NY/Chicago/LA/India, summer and winter), auto-adjust off, policy SetActiveHours + NoAutoRebootWithLoggedOnUsers=1.
-- Network adapter "Allow the computer to turn off this device" -> Disabled on every physical adapter. Can blink the network, so ONLY outside weekday 01:50-16:00 ET and only when `engine.autoupdate.files_flat_reason` says flat (fails closed); otherwise [LATER].
-- NinjaTrader 'Connect on startup' in `config.xml`: ONLY with NinjaTrader closed (checked again right before the write), dated `.pcsetup-<date>.bak` first, a text edit of just `false`->`true` (every other byte kept, BOM kept), only for connections with a real name (never Simulation / Playback / Replay), valid XML before and after, aborts if a comment confuses the count.
-- NinjaTrader folder in OneDrive: pinned (existing `scripts/nt_off_onedrive.ps1`, no move).
-
-## Hand steps it prints (with the clicks)
-Wi-Fi only -> plug a cable; Windows waiting to restart -> restart Saturday; auto sign-in -> Autologon once; NinjaTrader open or file silent -> the 1-minute tick; OneDrive move -> NT_OFF_ONEDRIVE.bat Y; bot folder in OneDrive -> MOVE_BOT.bat.
+## Settings (each: change, purpose, verify, rollback in META + docs/PC_SETUP.md; old value saved first, first-seen wins)
+- Fixed any time (never interrupt): AC sleep/hibernate/disk-sleep 0, USB selective suspend off, Wi-Fi full power; Windows Update
+  active hours 01:00-19:00 ET in the PC's clock (covers trading + the 16:00-17:30 ET bot-update window; restarts land 19:00-01:00
+  ET), auto-adjust off, NoAutoRebootWithLoggedOnUsers=1. Updates are NOT disabled. Defender exclusions for exactly the bot folder
+  + NinjaTrader 8 (never disables protection; another AV = hand note).
+- THE FLAT RULE: NIC power saving off, `w32tm /resync`, NinjaTrader 'Connect on startup' are REFUSED while a position may be
+  open (`engine.autoupdate.files_flat_reason`, fails closed; a [STOP] banner), NIC/clock also weekdays 01:50-16:00 ET.
+  'Connect on startup': config.xml text edit (false->true only), real connections only, NinjaTrader closed (re-checked
+  right before the write), dated backup, valid XML before/after.
+- Hand steps printed with clicks: cable if Wi-Fi only, BIOS "Restore on AC Power Loss" (instructions only), Autologon, restart
+  on Saturday when Windows waits, clock source missing -> FIX_CLOCK.bat, NinjaTrader out of OneDrive.
+- NinjaTrader out of OneDrive, the supported way (researched): NinjaTrader has no setting to move its folder (staff: always
+  Windows Documents; registry moves not recommended). Supported = OneDrive > Manage back up > Documents off, with a USB backup
+  first and a post-move check (rerun PC_SETUP: onedrive item OK). Never automatic. NT_OFF_ONEDRIVE's junction = workaround.
+- Login/MFA: never stores a password, never bypasses a login; a broker code prompt stays the owner's.
 
 ## Tests
-- `tests.test_pc_setup` 53/53 (fake Windows: powercfg / reg / PowerShell / tasklist; apply, 2nd run issues zero set-commands, undo, main end to end, static: never arms / kills / deletes, AC only).
-- `tests.test_win_audit` 45/45, `tests.test_argus` 134/134, `tests.test_bat_shortcuts` 8/8.
-- `tests.test_bat_menu` 17/18: the 1 FAIL (part d, old top-folder bat names in nocmd.py / web_public etc.) fails the same on the clean tree, none of it mine.
-- `tests/smoke.py` 10/11: `test_atlas_deep` fails the same on the clean tree (ATLAS sizer, not this lane).
-- `run_area.py pc`: see the bottom line below.
+- `tests.test_pc_setup` 87/87 (fake Windows: apply, a 2nd run sends zero set-commands, undo incl. Defender + NT backup, flat
+  rule sends no network/clock command, report scrubbed of tmp path / computer / user names, pc_diag on fixed JSON, pc_dock
+  carries it, daily refresh read-only, --report changes nothing).
+- `test_win_audit` 45/45, `test_argus` 134/134, `test_pc_dock` 43/43, `test_bat_shortcuts` 8/8.
+- `test_bat_menu` 17/18 and smoke 10/11 (`test_atlas_deep`): the same failures on the clean tree, not this lane.
+- `run_area.py pc`: many reds, all from this container (no fastapi / psutil / playwright) or other lanes (no_flash's git list,
+  alert_audit LEAD_WIRES, deadman psutil); none name a file of this lane.
 
 ## Risks / for the lead
-1. **NinjaTrader's key name is not verified on a real PC.** It uses the same tag names `engine/pc_checklist` already reads (ConnectOnStartup / IsConnectOnStartup / AutoConnect / ConnectAtStartup). If NT8 stores it elsewhere, the fixer edits nothing and prints the hand tick: safe, just not automatic. Worth one look at the owner's real `Documents\NinjaTrader 8\config.xml` (via the PC report) before relying on it.
-2. Setting the Policies\WindowsUpdate keys makes Settings show "Some settings are managed by your organization". Harmless; `--undo` removes them.
-3. `Set-NetAdapterPowerManagement` is refused by some drivers: it then prints the Device Manager step ([FIX]).
-4. Merge note: `engine/trade_home.py` MORE_TOOLS and `tests/test_bat_menu.py` (bat count 49) may clash if another helper also adds a bat tonight.
-5. Never run on a real Windows PC here (no Windows in the cloud); `tests.test_win_scripts` not run (Windows-only).
+1. **NinjaTrader's 'Connect on startup' key is not verified on a real PC** (same tag names engine/pc_checklist reads). If NT8
+   stores it elsewhere, nothing is edited and the 1-minute tick is printed: safe, just not automatic.
+2. Policies\WindowsUpdate keys make Settings say "managed by your organization". Harmless; undo removes them.
+3. pc_diag's PowerShell (Get-WinEvent + Win32_ReliabilityRecords) can take up to ~1-2 min; it runs inside the daily off-hours
+   audit of the 15-min PC report task (10-min limit). Off switch: LE_PC_DIAG=0.
+4. Merge clash risk: engine/trade_home.py MORE_TOOLS (47, 48), test_bat_menu count (50), engine/pc_dock.py build_day.
+5. Never run on real Windows here; test_win_scripts not run (Windows-only, per rules).

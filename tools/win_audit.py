@@ -23,7 +23,8 @@ never the bot, never NinjaTrader, never an order. No administrator needed (anyth
   python -X utf8 tools/win_audit.py --json     the same as JSON
   double-click tools\bat\WINDOWS_AUDIT.bat (TRADE HOME M -> 46) does the first one
 Also run once a day by the 15-minute PC report (tools/pc_report.main, after the ARGUS check -> maybe_run): never 01:50-16:00 ET
-on a weekday, LE_WIN_AUDIT=0 = off. Tests: tests/test_win_audit.py (the parsers on fixed text; never runs a Windows command).
+on a weekday, LE_WIN_AUDIT=0 = off. Then (night-pcsetup) the read-only cloud report: tools/pc_setup.report_only ->
+logs/pc_setup/report.json (+ tools/pc_diag.py, one PowerShell read up to 2 min; LE_PC_DIAG=0 = off), carried by the evening pack. Tests: tests/test_win_audit.py (the parsers on fixed text; never runs a Windows command).
 """
 from __future__ import annotations
 
@@ -384,6 +385,12 @@ def maybe_run(root: str = ROOT, now=None, env=None, say=None, run=None, windows=
             return None
         f = audit(root, run=run or _run, env=env)
         save(f, root, now)
+        if str(e.get("LE_PC_DIAG", "")).lower() not in ("0", "off", "no", "false"):   # night-pcsetup: the cloud report, read only
+            try:
+                from tools import pc_setup as _ps
+                _ps.report_only(root, run=run or _run, env=env, now=now, audit=f)
+            except Exception:  # noqa: BLE001
+                pass
         if say:
             look = [x["key"] for x in f if x["level"] in ("warn", "bad")]
             say("  [..]  Windows audit (read only): " + (", ".join(look) + " need a look" if look else "nothing needs a look"))

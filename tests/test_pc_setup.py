@@ -7,6 +7,9 @@ powercfg / reg / PowerShell / tasklist like a real PC and remembers what was set
   d. --undo puts every value back (NinjaTrader's file from its backup)
   e. the checklist and the phone text; main() end to end (no push) -> logs/pc_setup/last.json + the audit file with usb / ntauto
   f. static: the .bat (ASCII, CRLF, self-elevates, runs tools\\pc_setup.py), menu M -> 47, the script never arms / trades / deletes
+  g. the flat rule (network / clock / NinjaTrader refused while a position may be open), Defender exclusions, the clock resync
+  h. the cloud report (purpose / verify / rollback per item, scrubbed) + tools/pc_diag.py on fixed JSON + the PC data pack
+  i. UNDO_PC_SETUP.bat + menu M -> 48
 
   python -X utf8 -m tests.test_pc_setup
 """
@@ -67,10 +70,20 @@ NT_XML = """﻿<?xml version="1.0" encoding="utf-8"?>
 """
 
 
+W32_OK = ("Leap Indicator: 0(no warning)\nStratum: 4\nLast Successful Sync Time: " + dt.datetime.now().strftime("%m/%d/%Y %I:%M:%S %p")
+          + "\nSource: time.windows.com,0x9\n")
+W32_OLD = "Leap Indicator: 0(no warning)\nLast Successful Sync Time: 1/2/2026 8:01:02 PM\nSource: time.windows.com,0x9\n"
+W32_CMOS = "Leap Indicator: 3(not synchronized)\nSource: Local CMOS Clock\n"
+
+
 class FakePC:
     """A Windows PC in a dict: powercfg AC values, registry values, adapters, NinjaTrader open or not. Logs every command."""
 
-    def __init__(self, power=None, reg=None, nics=None, nt_open=False, reboot=False):
+    def __init__(self, power=None, reg=None, nics=None, nt_open=False, reboot=False, defender=None, w32=None, diag=None):
+        self.defender = defender            # {"rt": bool, "ex": [paths]} or None (not readable)
+        self.w32 = w32 if w32 is not None else W32_OK
+        self.diag = diag
+        self.resynced = False
         self.power = dict(power or {})
         self.reg = dict(reg or {})
         self.nics = [dict(n) for n in (nics or [])]
@@ -107,6 +120,14 @@ class FakePC:
         if c[:2] == ["reg", "delete"]:
             self.reg.pop((c[2], c[4]), None)
             return 0, ""
+        if c[0] == "w32tm":
+            if c[1] == "/resync":
+                self.resynced = True
+                self.w32 = W32_OK
+                return 0, "The command completed successfully."
+            return 0, self.w32
+        if c[:2] == ["net", "start"]:
+            return 0, ""
         if c[0] == "tasklist":
             return 0, ("NinjaTrader.exe   1234 Console  1  400,000 K" if self.nt_open else "INFO: No tasks are running")
         if c[0] == "powershell":
@@ -118,6 +139,18 @@ class FakePC:
                         n["off"] = m.group(2)
                         return 0, ""
                 return 1, "No MSFT_NetAdapterPowerManagementSettingData objects found"
+            if "Get-WinEvent" in j:
+                return (0, json.dumps(self.diag)) if self.diag is not None else (1, "")
+            m = re.search(r"(Add|Remove)-MpPreference -ExclusionPath '((?:[^']|'')*)'", j)
+            if m and self.defender is not None:
+                p = m.group(2).replace("''", "'")
+                if m.group(1) == "Add" and p not in self.defender["ex"]:
+                    self.defender["ex"].append(p)
+                elif m.group(1) == "Remove" and p in self.defender["ex"]:
+                    self.defender["ex"].remove(p)
+                return 0, ""
+            if "Get-MpComputerStatus" in j:
+                return (0, json.dumps(self.defender)) if self.defender is not None else (0, "")
             if "Get-NetAdapter" in j:
                 rows = [n for n in self.nics if ("Where-Object Status" not in j or n.get("s") == "Up")]
                 return 0, json.dumps(rows)
@@ -348,8 +381,158 @@ def t_static():
     check("f. the powercfg changes are plugged-in (AC) only", "/setdcvalueindex" not in body and "/change" not in body)
 
 
+# ------------------------------------------------------------------------------------------------ g. the flat rule, Defender, clock
+def t_flat_defender_clock():
+    tmp = tempfile.mkdtemp(prefix="pcsetup_g_")
+    try:
+        nt = write_nt(tmp)
+        pc = bad_pc(defender={"rt": True, "ex": []}, w32=W32_OLD)
+        r = P.read_pc(pc, tmp, nt_folder=nt, env={}, now=SAT_NOON, admin=True, flat="data/live_state.json: open MNQ")
+        st = statuses(P.plan(r, NY))
+        check("g. a position may be open: network / clock / NinjaTrader REFUSED (later)",
+              st["nic"] == "later" and st["clock"] == "later" and st["ntauto"] == "later", st)
+        check("g. ... power / update / Defender still go ahead", st["sleep"] == "fix" and st["update"] == "fix" and st["defender"] == "fix", st)
+        n0 = len(pc.log)
+        steps = P.apply(P.plan(r, NY), r, pc, tmp, SAT_NOON)
+        touched = [c for c in pc.log[n0:] if "Set-NetAdapter" in " ".join(c) or c[:2] == ["w32tm", "/resync"]]
+        check("g. ... and apply() really sends no network / clock command, NinjaTrader's file unchanged", not touched
+              and open(os.path.join(nt, "config.xml"), "rb").read() == NT_XML.encode("utf-8"), touched)
+        check("g. Defender: exactly the bot folder + NinjaTrader 8 excluded, nothing else", sorted(pc.defender["ex"]) == sorted([tmp, nt])
+              and pc.defender["rt"] is True, pc.defender)
+        r2 = P.read_pc(pc, tmp, nt_folder=nt, env={}, now=SAT_NOON, admin=True, flat=None)
+        st2 = statuses(P.plan(r2, NY))
+        check("g. Defender 2nd run: already excluded = ok (no 2nd add)", st2["defender"] == "ok", st2)
+        check("g. clock: last sync months ago + flat + Saturday = resync", st2["clock"] == "fix", st2)
+        P.apply(P.plan(r2, NY), r2, pc, tmp, SAT_NOON)
+        check("g. clock: w32tm /resync ran", pc.resynced)
+        r3 = dict(r2, now=TUE_10, w32=P.W.w32tm_status(W32_OLD))
+        check("g. clock: in the bots' hours the resync waits", statuses(P.plan(r3, NY))["clock"] == "later")
+        r4 = dict(r2, w32=P.W.w32tm_status(W32_CMOS))
+        c4 = [s for s in P.plan(r4, NY) if s["key"] == "clock"][0]
+        check("g. clock: no internet time source = FIX_CLOCK.bat hand step", c4["status"] == "hand" and "FIX_CLOCK" in c4["hand"], c4)
+        r5 = dict(r2, defender={"rt": False, "ex": []})
+        d5 = [s for s in P.plan(r5, NY) if s["key"] == "defender"][0]
+        check("g. Defender off (another antivirus): nothing changed, never switched", d5["status"] == "info" and not d5["cmds"], d5)
+        lines = P.undo(pc, tmp, SAT_NOON + 600)
+        check("g. --undo removes exactly the exclusions it added", pc.defender["ex"] == [] and any("Defender" in x for x in lines), lines)
+        allk = {s["key"] for s in P.plan(r2, NY)}
+        miss = [k for k in allk if not all(P.META.get(k, ("", "", ""))[i] for i in range(3))]
+        check("g. every item has a purpose, a way to verify and a rollback", not miss, miss)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+DIAG = {"events": [{"t": SAT_NOON - 3600, "l": "System", "s": "Microsoft-Windows-Kernel-Power", "i": 41, "v": 1},
+                   {"t": SAT_NOON - 3500, "l": "System", "s": "e1dexpress", "i": 27, "v": 2},
+                   {"t": SAT_NOON - 86400 * 2, "l": "Application", "s": "Application Error", "i": 1000, "v": 2}],
+        "reliab": [{"t": SAT_NOON - 3600, "s": "Application Error", "p": "NinjaTrader.exe", "e": 1000}],
+        "tasks": [{"n": "LiquidityEngine", "st": "Ready", "lr": SAT_NOON - 600, "res": 0, "miss": 0, "lt": "Interactive", "rc": 3,
+                   "trig": ["Logon"]},
+                  {"n": "OlympusPCReport", "st": "Ready", "lr": SAT_NOON - 600, "res": 2147942402, "miss": 4, "lt": "Interactive", "rc": 0,
+                   "trig": ["Time"]}],
+        "disks": [{"m": "SSD", "b": "NVMe", "h": "Warning", "o": "OK", "gb": 238, "tmp": 72, "wear": 85, "rerr": 0, "werr": 0, "poh": 9000}],
+        "volumes": [{"d": "C", "free": 6.2, "size": 237.0}], "cores": 8,
+        "cpu": [{"n": "MsMpEng", "c": 320, "mb": 300}, {"n": "NinjaTrader", "c": 400, "mb": 1200}, {"n": "python#2", "c": 8, "mb": 90}],
+        "mem": {"tot": 8192, "free": 500, "commit": 93, "pps": 120}, "boot": SAT_NOON - 7200,
+        "defender": {"rt": True, "av": True, "svc": True, "other": ["Windows Defender"]},
+        "gw": {"n": "Wi-Fi", "m": "Native 802.11", "d": "Intel Wireless", "sp": "144 Mbps"}}
+
+
+# ------------------------------------------------------------------------------------------------ h. the cloud report + diagnostics
+def t_report_diag():
+    from tools import pc_diag as D
+    tmp = tempfile.mkdtemp(prefix="pcsetup_h_")
+    old = os.environ.get("NINJATRADER_FOLDER")
+    try:
+        os.makedirs(os.path.join(tmp, "logs", "argus"))
+        with open(os.path.join(tmp, "logs", "argus", "incidents.jsonl"), "w", encoding="utf-8") as fh:
+            fh.write(json.dumps({"t": SAT_NOON - 3400, "from": "HEALTHY", "to": "DATA_STALE", "c": "feed"}) + "\n")
+            fh.write(json.dumps({"t": SAT_NOON - 100, "from": "DATA_STALE", "to": "HEALTHY"}) + "\n")
+        ot = D.outages(tmp, SAT_NOON - 86400 * 7)
+        check("h. outages: only changes to a not-fine state", ot == [SAT_NOON - 3400], ot)
+        d = D.summarize(DIAG, SAT_NOON, ot, 3, tmp)
+        look = " | ".join(d["look"])
+        check("h. diag: Kernel-Power 41 (power lost / froze) named", "Kernel-Power 41" in look, look)
+        check("h. diag: the events within 15 min of the outage", dict(d["events"]["near_outage"]).get("Microsoft-Windows-Kernel-Power:41") == 1
+              and dict(d["events"]["near_outage"]).get("e1dexpress:27") == 1 and d["events"]["critical"] == 1, d["events"])
+        check("h. diag: NinjaTrader crash from Reliability Monitor", "NinjaTrader.exe 1x" in look, look)
+        check("h. diag: a task whose last result is not 0", "OlympusPCReport last result 2147942402" in look, look)
+        check("h. diag: disk Warning, hot, worn; C: low", all(x in look for x in ("says Warning", "72 C", "85% worn", "6.2 GB free")), look)
+        check("h. diag: CPU % of the whole PC (MsMpEng 40%), NinjaTrader / python not called hogs",
+              "MsMpEng 40.0%" in look and "NinjaTrader 50" not in look, d["cpu"])
+        check("h. diag: memory pressure + Wi-Fi route + OneDrive conflicts", "memory pressure" in look and "Wi-Fi" in look
+              and "3 OneDrive conflict" in look, look)
+        check("h. diag: startup: no autostart.json named; the bot's logon task with 3 restarts", "autostart.json is missing" in look
+              and d["startup"]["bot_task"] == {"state": "Ready", "logon": True, "restarts": 3, "type": "Interactive"}, d["startup"])
+        e = D.summarize({}, SAT_NOON, [], None, tmp)
+        check("h. diag: nothing readable = empty parts, never raises", e["events"]["n"] == 0 and e["mem"] is None and e["net"] is None, e)
+        cf = os.path.join(tmp, "cf")
+        os.makedirs(os.path.join(cf, "workspaces"))
+        for fn in ("Untitled 1.xml", "Untitled 1-DESKTOP-AB12.xml", "Config-DESKTOP-AB12-2.xml", "DESKTOP-AB12.txt"):
+            open(os.path.join(cf, "workspaces", fn), "w").close()
+        check("h. OneDrive conflict copies counted by the '-<COMPUTER>' name", D.conflict_copies([cf], "DESKTOP-AB12") == 2
+              and D.conflict_copies([cf], None) is None)
+        check("h. the PowerShell script fills its days and task names", "AddDays(-7)" in D.ps_script() and "LiquidityEngine|Olympus" in D.ps_script())
+
+        nt = os.path.join(tmp, "m", "NinjaTrader 8")
+        write_nt(os.path.join(tmp, "m"))
+        os.environ["NINJATRADER_FOLDER"] = nt
+        pc = bad_pc(defender={"rt": True, "ex": []}, diag=DIAG)
+        env = {"COMPUTERNAME": "DESKTOP-AB12", "USERNAME": "traderjoe"}
+        P.main(["--no-push"], run=pc, root=tmp, windows=True, admin=True, now=SAT_NOON, env=env)
+        rep = json.load(open(os.path.join(tmp, P.REPORT_REL), encoding="utf-8"))
+        blob = json.dumps(rep)
+        keys = {i["key"] for i in rep["items"]}
+        check("h. report: every item with change / purpose / verify / rollback", {"sleep", "update", "nic", "defender", "clock", "ntauto",
+              "signin", "bios"} <= keys and all(i["purpose"] and i["verify"] and i["rollback"] for i in rep["items"]), keys)
+        check("h. report: the diagnostics and the audit ride along", rep["diag"] and rep["diag"]["events"]["n"] == 3
+              and rep["audit"].get("ntauto") == "ok", list(rep))
+        check("h. report: no path, no computer / user name", tmp not in blob and "DESKTOP-AB12" not in blob and "traderjoe" not in blob
+              and "C:\\" not in blob, [x for x in (tmp, "DESKTOP-AB12") if x in blob])
+        check("h. report: a one-line verdict (steps for you + diagnostic notes)", "step(s) for you" in rep["verdict"]
+              and "diagnostic note" in rep["verdict"], rep["verdict"])
+        try:
+            from engine import pc_dock
+            files = pc_dock.build_day("2026-12-19", root=tmp, folder=None, now=SAT_NOON + 60, work=os.path.join(tmp, "w"))
+            import gzip
+            got = json.loads(gzip.decompress(files["pc_audit.json.gz"])) if "pc_audit.json.gz" in files else None
+            check("h. the evening PC data pack carries it to the cloud (pc_audit.json.gz)", got and got["verdict"] == rep["verdict"],
+                  sorted(files))
+        except Exception as e:  # noqa: BLE001
+            check("h. the evening PC data pack carries it to the cloud (pc_audit.json.gz)", False, repr(e))
+        n1 = len(pc.log)
+        os.remove(os.path.join(tmp, P.REPORT_REL))
+        W.maybe_run(tmp, now=SAT_NOON + 86400, env=env, run=pc, windows=True)
+        sets = [c for c in pc.log[n1:] if c[:2] in (["powercfg", "/setacvalueindex"], ["reg", "add"]) or "Add-Mp" in " ".join(c)]
+        check("h. the daily audit (Saturday) also refreshes the cloud report, read only",
+              os.path.isfile(os.path.join(tmp, P.REPORT_REL)) and not sets, sets)
+        os.remove(os.path.join(tmp, P.REPORT_REL))
+        W.maybe_run(tmp, now=SAT_NOON + 2 * 86400, env=dict(env, LE_PC_DIAG="0"), run=pc, windows=True)
+        check("h. LE_PC_DIAG=0: no report refresh", not os.path.isfile(os.path.join(tmp, P.REPORT_REL)))
+        n0 = len(pc.log)
+        P.main(["--report"], run=pc, root=tmp, windows=True, admin=True, now=SAT_NOON, env=env)
+        sets = [c for c in pc.log[n0:] if c[:2] in (["powercfg", "/setacvalueindex"], ["reg", "add"]) or "Add-Mp" in " ".join(c)]
+        check("h. --report changes nothing and pushes nothing", not sets, sets)
+    finally:
+        if old is None:
+            os.environ.pop("NINJATRADER_FOLDER", None)
+        else:
+            os.environ["NINJATRADER_FOLDER"] = old
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def t_undo_bat():
+    bat = open(os.path.join(ROOT, "tools", "bat", "UNDO_PC_SETUP.bat"), "rb").read()
+    check("i. UNDO_PC_SETUP.bat: ASCII, CRLF, LE_HOME header, self-elevates, runs --undo", bat.decode("ascii")
+          and b"\n" not in bat.replace(b"\r\n", b"") and bat.startswith(b'@echo off\r\nset "LE_HOME=%~dp0"\r\n')
+          and b"fltmc" in bat and b"-Verb RunAs" in bat and b"tools\\pc_setup.py --undo" in bat)
+    from engine import trade_home as th
+    m = [x for x in th.MORE_TOOLS if x[0] == "48"]
+    check("i. TRADE HOME M -> 48 = undo PC setup", len(m) == 1 and m[0][2] == "tools/bat/UNDO_PC_SETUP.bat", m)
+
+
 def main() -> int:
-    for fn in (t_pure, t_plan, t_apply_undo, t_text_main, t_static):
+    for fn in (t_pure, t_plan, t_apply_undo, t_text_main, t_static, t_flat_defender_clock, t_report_diag, t_undo_bat):
         try:
             fn()
         except Exception as e:  # noqa: BLE001
