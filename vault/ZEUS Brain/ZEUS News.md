@@ -12,10 +12,10 @@ type: "hub"
 
 | Type | Releases | Last | 2026 trades those days | $ those days |
 |---|---|---|---|---|
-| [[News FOMC rate decision\|FOMC rate decision]] | 56 | 2027-11-17 | 25 | +$6,193 |
-| [[News FOMC press conference\|FOMC press conference]] | 56 | 2027-11-17 | 25 | +$6,193 |
+| [[News FOMC rate decision\|FOMC rate decision]] | 56 | 2027-11-17 | 33 | +$5,004 |
+| [[News FOMC press conference\|FOMC press conference]] | 56 | 2027-11-17 | 33 | +$5,004 |
 | [[News FOMC minutes\|FOMC minutes]] | 10 | 2027-12-08 | 1 | -$113 |
-| [[News Jobs report (NFP)\|Jobs report (NFP)]] | 50 | 2027-12-03 | 25 | +$3,718 |
+| [[News Jobs report (NFP)\|Jobs report (NFP)]] | 50 | 2027-12-03 | 30 | +$3,830 |
 | [[News ADP jobs\|ADP jobs]] | 1 | 2026-11-04 | 0 | $0 |
 | [[News CPI (consumer inflation)\|CPI (consumer inflation)]] | 50 | 2027-12-10 | 17 | +$7,210 |
 | [[News PPI (producer inflation)\|PPI (producer inflation)]] | 2 | 2026-11-13 | 6 | +$97 |

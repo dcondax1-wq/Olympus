@@ -7,20 +7,33 @@ type: "hub"
 
 # ZEUS Trades
 
-> [!money] 638 trade notes
+> [!money] 651 trade notes
 > Every published trade (live, paper, backtest at the account's size) + the 2026 backtests of the loss anatomy. Losers carry reason codes (see the lessons).
 
 | Bot | Source | Trades | Won | PF | Net $ |
 |---|---|---|---|---|---|
-| [[Zlarior (LIT)]] | live | 6 | 33% | 1.36 | +$360 |
+| [[Zlarior (LIT)]] | live | 12 | 33% | 0.87 | -$222 |
 | [[Zlarior (LIT)]] | paper | 3 | 0% | 0.00 | -$1,538 |
 | [[Zlarior (LIT)]] | backtest | 120 | 56% | 4.19 | +$43,820 |
-| [[ATLAS]] | live | 5 | 60% | 9.96 | +$2,525 |
+| [[ATLAS]] | live | 12 | 42% | 3.49 | +$2,030 |
 | [[ATLAS]] | backtest | 175 | 55% | 2.96 | +$67,787 |
 | [[BLITZ (paper)]] | backtest | 329 | 55% | 1.58 | +$7,657 |
 
 ## Live and paper (newest first)
 
+- [[Trade 2026-12-09 0930 LIT short live 2|2026-12-09 09:30 LIT]] · live · STOP · -$155
+- [[Trade 2026-12-09 0930 LIT short live|2026-12-09 09:30 LIT]] · live · STOP · -$155
+- [[Trade 2026-12-09 0930 ATLAS short live|2026-12-09 09:30 ATLAS]] · live · STOP · -$155
+- [[Trade 2026-12-09 0305 LIT short live 2|2026-12-09 03:05 LIT]] · live · STOP · -$241
+- [[Trade 2026-12-09 0305 LIT short live|2026-12-09 03:05 LIT]] · live · STOP · -$120
+- [[Trade 2026-12-09 0305 ATLAS short live 3|2026-12-09 03:05 ATLAS]] · live · STOP · -$120
+- [[Trade 2026-12-09 0305 ATLAS short live 2|2026-12-09 03:05 ATLAS]] · live · STOP · -$120
+- [[Trade 2026-12-09 0305 ATLAS short live|2026-12-09 03:05 ATLAS]] · live · STOP · -$120
+- [[Trade 2026-12-04 1015 LIT long live 2|2026-12-04 10:15 LIT]] · live · HAND CLOSE · +$61
+- [[Trade 2026-12-04 1015 LIT long live|2026-12-04 10:15 LIT]] · live · HAND CLOSE · +$29
+- [[Trade 2026-12-04 1015 ATLAS long live 3|2026-12-04 10:15 ATLAS]] · live · HAND CLOSE · +$18
+- [[Trade 2026-12-04 1015 ATLAS long live 2|2026-12-04 10:15 ATLAS]] · live · HAND CLOSE · +$20
+- [[Trade 2026-12-04 1015 ATLAS long live|2026-12-04 10:15 ATLAS]] · live · STOP (MOVED  · -$16
 - [[Trade 2026-12-03 0429 LIT long live 2|2026-12-03 04:29 LIT]] · live · STOP · -$213
 - [[Trade 2026-12-03 0429 LIT long live|2026-12-03 04:29 LIT]] · live · STOP · -$213
 - [[Trade 2026-12-02 0230 LIT long live 2|2026-12-02 02:30 LIT]] · live · TARGET · +$1,014

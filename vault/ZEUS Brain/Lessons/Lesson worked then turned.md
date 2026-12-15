@@ -5,13 +5,13 @@ tags:
 type: "lesson"
 code: "turned"
 losers_all: 624
-losers_2026: 79
-usd_2026: -19122
+losers_2026: 80
+usd_2026: -19138
 ---
 
 # Lesson: It worked (+0.5R or more), then turned and lost
 
-> [!tip] Code `turned` · 79 losers in 2026 (-$19,122) · 624 in all backtests
+> [!tip] Code `turned` · 80 losers in 2026 (-$19,138) · 624 in all backtests
 > It worked (+0.5R or more), then turned and lost.
 > **What it teaches:** The trade was right for a while. Exit ideas (break-even, partials) were tested: check Tested and rejected first.
 
@@ -46,11 +46,13 @@ _Backtests with costs in: LIT at its live size, ATLAS at $250 a trade, BLITZ at 
 | [[Month 2026-09\|2026-09]] | 8 | -$1,593 | ATLAS, BLITZ |
 | [[Month 2026-10\|2026-10]] | 4 | -$496 | BLITZ, LIT |
 | [[Month 2026-11\|2026-11]] | 1 | -$129 | LIT |
+| [[Month 2026-12\|2026-12]] | 1 | -$16 | ATLAS |
 
 ## Examples
 
 ### Newest
 
+- [[Trade 2026-12-04 1015 ATLAS long live|2026-12-04 10:15 ATLAS]] -$16 (live)
 - [[Trade 2026-11-16 0616 LIT long live|2026-11-16 06:16 LIT]] -$129 (live)
 - [[Trade 2026-10-16 1500 BLITZ short|2026-10-16 15:00 BLITZ]] -$42 (backtest)
 - [[Trade 2026-10-15 1530 BLITZ long|2026-10-15 15:30 BLITZ]] -$31 (backtest)
@@ -62,7 +64,6 @@ _Backtests with costs in: LIT at its live size, ATLAS at $250 a trade, BLITZ at 
 - [[Trade 2026-09-22 0310 ATLAS long 2|2026-09-22 03:10 ATLAS]] -$524 (backtest)
 - [[Trade 2026-09-22 0310 ATLAS long|2026-09-22 03:10 ATLAS]] -$523 (backtest)
 - [[Trade 2026-09-16 1100 BLITZ long|2026-09-16 11:00 BLITZ]] -$8 (backtest)
-- [[Trade 2026-09-15 1530 BLITZ short|2026-09-15 15:30 BLITZ]] -$2 (backtest)
 
 ### Biggest
 

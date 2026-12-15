@@ -1,0 +1,57 @@
+---
+tags:
+  - zeus/trade
+  - bot/lit
+  - src/live
+  - result/win
+type: "trade"
+bot: "LIT"
+src: "live"
+date: "2026-12-04"
+time: "10:15"
+week: "2026-W49"
+side: "LONG"
+exit: "HAND CLOSE"
+r: 0.23
+pnl: 28.56
+result: "win"
+account: "zlarior"
+news:
+  - "Jobs report (NFP)"
+span: "Nov 2026 on"
+---
+
+# LIT long · 2026-12-04 10:15 ET
+
+> [!success] +$29 · +0.23R · HAND CLOSE · live
+> [[Zlarior (LIT)]] · [[Day 2026-12-04|2026-12-04]] · [[Week 2026-W49|2026-W49]] · reasons from the NQ 1m bars (data/NQ_1m.csv)
+
+## The trade
+
+|  |  |
+|---|---|
+| Entry | 26945.0 |
+| Stop | 26883.0 |
+| Target | 27102.75 |
+| Exit price | 26959.28 |
+| Micros | 1 |
+| Risk $ | $124 |
+| Minutes in | 52 |
+| Best (MFE) | +6.07R |
+| Worst (MAE) | -3.71R |
+
+## News that day
+
+- [[News Jobs report (NFP)|Jobs report (NFP)]]
+
+## After the exit (hindsight, never used by a rule)
+
+|  |  |
+|---|---|
+| Target reached later that session | yes |
+
+## Links
+
+- Strategy: [[Zlarior (LIT)]]
+- Account: [[Account Zlarior]]
+- [[ZEUS Trades]] · [[ZEUS Lessons]] · [[ZEUS Home]]
