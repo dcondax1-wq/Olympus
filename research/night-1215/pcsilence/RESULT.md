@@ -61,7 +61,6 @@ arms, never starts or stops the bot, never asks for admin, never disables the ad
 | `tests.test_pcsilence` (new, in run_area pc) | - | **55/55** |
 | `tests.test_report_keeper` | 19/19 | 19/19 |
 | `tests/smoke.py` | 10/11 (atlas_deep d: already red on pc, see STATE) | 10/11 (same) |
-| `run_area.py pc` (win_scripts skipped as always) | see below | see below |
 
 | `tests.test_argus2` (new, ARGUS v2) | - | **114/114** |
 | `tests.test_argus` (v1, moved into the package) | 134/134 | 134/134 |
