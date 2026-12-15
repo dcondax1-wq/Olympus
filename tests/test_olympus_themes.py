@@ -39,15 +39,15 @@ RES: list = []
 PLAIN = ["agora", "ivory", "midnight", "terminal", "carbon", "royal"]            # 2026-11-14: the colour looks
 STYLED = ["night", "aurora", "amber", "lime", "stocks", "editorial", "brutal", "noir", "sunset", "ocean", "carbonred", "forest", "rosegold",      # the style looks
           "swiss", "paperdark", "solarized", "nord", "cyber", "deco", "zen", "desert", "monoblack", "monowhite", "vapor", "bullion", "wallstreet", "marble"]
-OLD = ["olympus", "zeus", "poseidon", "hades", "athena", "apollo", "artemis"]      # 2026-11-03, kept for Jarvis / Settings
+OLD = ["zeus", "poseidon", "hades", "athena", "apollo", "artemis"]      # 2026-11-03, kept for Jarvis / Settings; the violet "olympus" is retired (2026-12-15, not listed)
 IDS = PLAIN + STYLED + OLD
 LIGHT = ["ivory", "stocks", "editorial", "brutal", "swiss", "zen", "desert", "monowhite", "vapor", "marble", "athena"]
 DEFAULT_ID = "agora"                 # AGORA is the default since 2026-11-09 (docs/DESIGN_AGORA.md); "olympus" is the old violet look, selectable
-NAMES = {"night": "Olympus Night", "ivory": "Ivory", "midnight": "Midnight", "terminal": "Terminal", "carbon": "Carbon", "royal": "Royal", "aurora": "Glass Aurora", "amber": "Amber",
+NAMES = {"night": "Renaissance", "ivory": "Ivory", "midnight": "Midnight", "terminal": "Terminal", "carbon": "Carbon", "royal": "Royal", "aurora": "Glass Aurora", "amber": "Amber",
          "lime": "Lime", "stocks": "Stocks Light", "editorial": "Editorial", "brutal": "Neo Brutal", "noir": "Noir Gold", "sunset": "Sunset", "ocean": "Ocean",
          "carbonred": "Carbon Red", "forest": "Forest", "rosegold": "Rose Gold", "swiss": "Swiss", "paperdark": "Paper Dark", "solarized": "Solarized", "nord": "Nord",
          "cyber": "Cyber Minimal", "deco": "Art Deco", "zen": "Zen", "desert": "Desert", "monoblack": "Mono Black", "monowhite": "Mono White", "vapor": "Vapor Soft",
-         "bullion": "Gold Bullion", "wallstreet": "Wall Street", "marble": "Marble White", "agora": "Agora", "olympus": "Olympus Night", "zeus": "Zeus Storm", "poseidon": "Poseidon", "hades": "Hades", "athena": "Athena", "apollo": "Apollo"}
+         "bullion": "Gold Bullion", "wallstreet": "Wall Street", "marble": "Marble White", "agora": "Default", "olympus": "Violet (retired)", "zeus": "Storm", "poseidon": "Deep Sea", "hades": "Ember", "athena": "Olive Light", "apollo": "Sunrise"}
 APPS = {"datacity": "", "mind": "", "tree": "", "oracle": "?demo=1", "odeon": "?demo=1&autoplay=1", "fates": "",
         "hermes": "#week,demo", "prometheus": "?demo=1", "tyche": "?demo=1"}
 OWN_META = ("hermes", "datacity")                   # set their status-bar colour themselves (Hermes per story, Data City from its market-clock sky)
@@ -178,7 +178,7 @@ def test_static(data):
         d0 = data["list"][0]["tokens"]
         kit = {k: re.search(rf"--oly-{k}: ([^;]+);", css).group(1).strip() for k in ("glass", "line", "text", "dim", "shadow")}
         check("a. the default theme's tokens are olympus.css's own values (glass, line, text, dim, shadow), mix 0 and harmony 0",
-              all(d0[k] == v for k, v in kit.items()) and d0["accent"] == "#c8a24a" and d0["mix"] == 0 and d0["harmony"] == 0, (kit, d0))
+              all(d0[k] == v for k, v in kit.items()) and d0["accent"] == "#d6dae0" and d0["mix"] == 0 and d0["harmony"] == 0, (kit, d0))
         check("a. a 0 blend returns the colour untouched, same type (so the default theme leaves every scene and accent as it was)",
               data["mix0"] == "#7fe9ff" and data["mixN"] == 0x02030a and data["harm0"] == "#ffcf5a", data)
         light = [t for t in data["list"] if t["scheme"] == "light"]
@@ -426,8 +426,8 @@ def test_jarvis(br, origin, shots=None):
     p.evaluate("window.__jarvis.setTheme('agora')")
     p.wait_for_timeout(200)
     back = p.evaluate("() => [localStorage.getItem('olympus.theme'), document.documentElement.dataset.olyTheme, getComputedStyle(document.documentElement).getPropertyValue('--c').trim(), document.documentElement.style.getPropertyValue('--c'), localStorage.getItem('olympus.theme.paint')]")
-    check("d. a Jarvis colour (Agora) goes back to the OLYMPUS default and shows its own colour (no inline paint left): Classic Jarvis's violet, the Jarvis default since 2026-11-18",
-          back[0] == "agora" and back[1] == "agora" and back[2] == "#a855f7" and back[3] == "" and back[4] is None, back)
+    check("d. a Jarvis colour (Agora) goes back to the OLYMPUS default and shows its own colour (no inline paint left): Classic Jarvis, graphite since 2026-12-15 (no violet)",
+          back[0] == "agora" and back[1] == "agora" and back[2] == "#7d8083" and back[3] == "" and back[4] is None, back)
     p.evaluate("window.__jarvis.setTheme('agora')")
     check("d. Jarvis: no console error while theming", not real(errs), real(errs)[:3])
     ctx.close()
@@ -449,6 +449,13 @@ def jarvis_shots(br, origin, out):
 
 
 # ------------------------------------------------------------------ e. each app under a theme
+def app_own(app):
+    """the app's own identity colour (olympus.js APPS). 2026-12-15: the default (Renaissance) harmonises it too, and a big hue gap turns it by the
+    same MAX_TURN under any look, so 'harmonised' = not the app's own colour (it used to be 'not the default's accent')"""
+    m = re.search(r"\b" + re.escape(app) + r": \['[^']*', '[^']*', '(#[0-9a-fA-F]{6})'\]", open(os.path.join(WEB, "olympus", "olympus.js"), encoding="utf-8").read())
+    return m.group(1).lower() if m else None
+
+
 def test_app(br, origin, app):
     ctx, p, errs = ctx_page(br, origin, "hades", STUB)
     p.goto(url_of(origin, app))
@@ -469,7 +476,7 @@ def test_app(br, origin, app):
     hooked = got["scenes"] > 0 or got["subs"] > 0 if app in THREE_APPS else True
     check(f"e. {app}: reads Hades at start (tokens, its own --bg blended toward the theme, the status bar), its accent harmonised",
           got["id"] == "hades" and got["attr"] == "hades" and got["glass"] == "rgba(18, 4, 4, .78)" and got["bg"] != base["--bg"]
-          and (got["meta"] != base["@theme-color"] or app in OWN_META) and (got["accent"] != base["--oly-accent"] or app == "datacity") and got["sx"] <= 0, got)   # Data City: its sky follows the market clock (day sprint), the accent stays its blue
+          and (got["meta"] != base["@theme-color"] or app in OWN_META) and (got["accent"].lower() != app_own(app) or app == "datacity") and got["sx"] <= 0, got)   # Data City: its sky follows the market clock (day sprint), the accent stays its blue
     if app in THREE_APPS:
         check(f"e. {app}: its scene hook gets the tint (stubbed; the fog colour handed over is the theme's blend)",
               hooked and (got["fog"] is None or got["fog"] != int(base.get("--bg", "#000000")[1:], 16)) and got["tint"] != 0x02030a, got)
@@ -538,8 +545,8 @@ def test_reach_data(data):
     mx = data["mixed"]
     check("f. the mix: an app's own look beats its district's, which beats the one look (nq -> Amber via Trading, helios -> Forest (its own), mint -> Stocks Light, the Gate -> Glass Aurora, the dashboard counts as Trading, Jarvis keeps Midnight)",
           [mx[k] for k in ("nq", "helios", "mint", "gate", "today", "jarvis", "page", "here")] == ["amber", "forest", "stocks", "aurora", "amber", "midnight", "nq", "amber"], mx)
-    check("f. a style look paints its style tokens and marks <html data-oly-style> (Amber: capitals); 'One look' clears the mix; the default paints no slot and no style",
-          mx["style"] == "amber" and mx["case"] == "uppercase" and mx["n3"] and mx["afterSet"] == ["ivory", False, None] and mx["afterDefault"] == [0, None], mx)
+    check("f. a style look paints its style tokens and marks <html data-oly-style> (Amber: capitals); 'One look' clears the mix; the default (the retired AGORA) paints the Renaissance look (2026-12-15)",
+          mx["style"] == "amber" and mx["case"] == "uppercase" and mx["n3"] and mx["afterSet"] == ["ivory", False, None] and mx["afterDefault"][0] > 0 and mx["afterDefault"][1] == "night", mx)
     st = {i: (s, f) for i, s, f in data["styles"]}
     miss = {i: [k for k in data["STYLE"] if not (st[i][0] or {}).get(k)] for i in STYLED}
     miss = {k: v for k, v in miss.items() if v}
@@ -570,8 +577,8 @@ def test_reach_data(data):
     check("f. the style layers (agora.css, gate.css, zenith_agora.css, jarvis.css) only match under <html data-oly-style>", not layer_bad and all(LAYER in read(WEB, f) for f in (
         "olympus/agora.css", "gate/gate.css", "zenith_agora.css", "jarvis/jarvis.css")), layer_bad)
     ag = read(KIT, "agora.css")
-    check("f. agora.css's own tokens read the theme with the AGORA values as fallbacks (--ag-night, --ag-gold, --ag-text, the radius, the heading / number fonts)",
-          "--ag-night: var(--oly-th-n3, #14110e)" in ag and "--ag-gold: var(--oly-th-a8, #c8a24a)" in ag and "--ag-text: var(--oly-th-n37, #f3ece0)" in ag
+    check("f. agora.css's own tokens read the theme with the Renaissance graphite as fallbacks (owner 2026-12-15; --ag-night, --ag-gold = silver, --ag-text, the radius, the fonts)",
+          "--ag-night: var(--oly-th-n3, #101214)" in ag and "--ag-gold: var(--oly-th-a8, #d7dbe1)" in ag and "--ag-text: var(--oly-th-n37, #f3f3f5)" in ag
           and "--ag-radius: var(--oly-th-radius, 16px)" in ag and "--ag-serif: var(--oly-th-display," in ag and "--ag-num: var(--oly-th-num," in ag)
 
 
@@ -844,10 +851,10 @@ def test_t2_static(data):
         data["extras"][t]["page"]["--oly-th-e1"] for t in LIGHT if t != "athena"), lightsh)
     t2 = data["t2"]
     key = lambda w, i: f"olympus.theme.look.{w}.{i}"     # noqa: E731
-    check("t2. a pick writes the <head> copy of every look in use (page + stage): one look -> its two, a mix -> each of its looks + the one look, a new pick drops the rest, the default keeps none",
+    check("t2. a pick writes the <head> copy of every look in use (page + stage): one look -> its two, a mix -> each of its looks + the one look, a new pick drops the rest, the default keeps the Renaissance pair",
           t2["afterSet"] == [key("page", "midnight"), key("stage", "midnight")]
           and t2["afterMix"] == sorted(key(w, i) for w in ("page", "stage") for i in ("amber", "aurora", "midnight", "stocks"))
-          and t2["afterOne"] == [key("page", "ivory"), key("stage", "ivory")] and t2["afterDefault"] == [], t2)
+          and t2["afterOne"] == [key("page", "ivory"), key("stage", "ivory")] and t2["afterDefault"] == [key("page", "night"), key("stage", "night")], t2)
     check("t2. preview(id) shows a look on this page only (painted, nothing stored, no copy written) and preview(null) puts the chosen look back",
           t2["preview"] == ["carbon", "carbon", True, "ivory", True] and t2["previewEnd"] == [None, "ivory", True], (t2["preview"], t2["previewEnd"]))
     check("t2. noblur(true) (P2's cheap path): a frosted look keeps its cards, as one solid colour without the blur pass; off again, the frost is back",

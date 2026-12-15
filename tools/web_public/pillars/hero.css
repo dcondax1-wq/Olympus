@@ -1,17 +1,16 @@
 /* THE FOUR PILLARS hero (day-pillars2 2026-11-24; day-pillars-cinema: a mini of the Pillars temple): the top of the Olympus Home (gate/),
-   Zenith and the NQ page. OLYMPUS NIGHT only: glass panels, gold hairlines, depth shadows, Cinzel (OFL, self-hosted) for the titles.
+   Zenith and the NQ page. OLYMPUS NIGHT only: glass panels, gold hairlines, depth shadows, the Renaissance sans for the titles.
    The static markup (4 chip links) works with no script; pillars/hero.js upgrades it (live words, the 3D temple, the once-only toast). */
-@font-face { font-family: "Cinzel"; src: url("fonts/cinzel-latin.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
-.phero { --ph-serif: "Cinzel", "Trajan Pro", "Cormorant Garamond", Georgia, serif; --ph-gold: #f1c14b;
-  position: relative; margin: 10px 0 12px; padding: 12px 12px 10px; border-radius: 20px; overflow: hidden; isolation: isolate; color: #f3eefc;
-  background: linear-gradient(180deg, rgba(30,22,46,.78), rgba(8,6,14,.86) 70%), #08060e;
+.phero { --ph-serif: Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif; --ph-gold: #f1c14b;
+  position: relative; margin: 10px 0 12px; padding: 12px 12px 10px; border-radius: 20px; overflow: hidden; isolation: isolate; color: #edf0f3;
+  background: linear-gradient(180deg, rgba(23,26,29,.78), rgba(4,7,10,.86) 70%), #04070a;
   border: 1px solid rgba(241,193,75,.34);
-  box-shadow: 0 0 0 1px rgba(157,89,238,.16), 0 26px 50px -18px rgba(0,0,0,.85), 0 0 44px -6px rgba(157,89,238,.28), inset 0 1px 0 rgba(255,236,190,.1); }
+  box-shadow: 0 0 0 1px rgba(122,125,128,.16), 0 26px 50px -18px rgba(0,0,0,.85), 0 0 44px -6px rgba(122,125,128,.28), inset 0 1px 0 rgba(255,236,190,.1); }
 .phero::after { content: ""; position: absolute; left: 12%; right: 12%; top: 0; height: 1px; z-index: 2; pointer-events: none;   /* a bright gold edge, like light on glass */
   background: linear-gradient(90deg, transparent, rgba(255,226,150,.9), transparent); }
 .phero .ph-head { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .phero .ph-head b { font: 700 14px/1.2 var(--ph-serif); letter-spacing: 2.2px; text-transform: uppercase; color: var(--ph-gold); text-shadow: 0 0 18px rgba(241,193,75,.45), 0 1px 0 #000; }
-.phero .ph-head small { display: block; margin-top: 2px; font: 600 10.5px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #b4a8cc; letter-spacing: 1px; text-transform: none; text-shadow: none; }
+.phero .ph-head small { display: block; margin-top: 2px; font: 600 10.5px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #abaeb1; letter-spacing: 1px; text-transform: none; text-shadow: none; }
 .phero .ph-open { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 14px; border-radius: 12px;
   font: 700 13px/1 var(--ph-serif); letter-spacing: 1px; color: #120c02; text-decoration: none;
   background: linear-gradient(180deg, #ffe08a, #f1c14b 55%, #d9a630); box-shadow: 0 0 18px rgba(241,193,75,.45), inset 0 1px 0 rgba(255,255,255,.5), 0 6px 14px rgba(0,0,0,.5); }
@@ -22,34 +21,34 @@
 /* 2D: a CSS temple (pediment, fluted columns filling with light, steps) */
 .phero .ph-cols { position: absolute; inset: 26px 22% 52px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 10%; align-items: end; }
 .phero .ph-cols::before { content: ""; position: absolute; left: -9%; right: -9%; top: -24px; height: 20px; clip-path: polygon(0 100%, 50% 0, 100% 100%);
-  background: linear-gradient(#2a2238, #120e1a); border-bottom: 2px solid var(--ph-gold); }
-.phero .ph-cols::after { content: ""; position: absolute; left: -14%; right: -14%; bottom: -9px; height: 9px; background: repeating-linear-gradient(#2a2238 0 30%, #17121f 30% 36%); border-top: 1px solid rgba(241,193,75,.7); }
+  background: linear-gradient(#232629, #0d1013); border-bottom: 2px solid var(--ph-gold); }
+.phero .ph-cols::after { content: ""; position: absolute; left: -14%; right: -14%; bottom: -9px; height: 9px; background: repeating-linear-gradient(#232629 0 30%, #111417 30% 36%); border-top: 1px solid rgba(241,193,75,.7); }
 .phero .ph-cols i { position: relative; height: 100%; border-top: 4px solid var(--ph-gold); overflow: hidden;
-  background: repeating-linear-gradient(90deg, #2c2539 0 14%, #5d5570 14% 18%, #7d7592 18% 24%, #453d55 24% 28%); }
+  background: repeating-linear-gradient(90deg, #25282b 0 14%, #56595c 14% 18%, #76797c 18% 24%, #3e4144 24% 28%); }
 .phero .ph-cols i::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--f, 100%); mix-blend-mode: screen;
   background: linear-gradient(0deg, var(--c), color-mix(in srgb, var(--c) 30%, transparent)); box-shadow: 0 0 18px var(--c); }
 /* the chips: glass tiles, a gold hairline on top (a capital), the pillar's colour underneath */
 .phero .ph-chips { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.phero .pc { position: relative; display: block; min-width: 0; min-height: 44px; padding: 8px 4px 7px; border-radius: 12px; text-align: center; text-decoration: none; color: #f3eefc;
-  background: linear-gradient(180deg, rgba(36,28,54,.62), rgba(10,8,18,.72)); backdrop-filter: blur(12px) saturate(150%); -webkit-backdrop-filter: blur(12px) saturate(150%);
-  border: 1px solid rgba(157,89,238,.32); border-top-color: rgba(241,193,75,.62);
+.phero .pc { position: relative; display: block; min-width: 0; min-height: 44px; padding: 8px 4px 7px; border-radius: 12px; text-align: center; text-decoration: none; color: #edf0f3;
+  background: linear-gradient(180deg, rgba(29,32,35,.62), rgba(6,9,12,.72)); backdrop-filter: blur(12px) saturate(150%); -webkit-backdrop-filter: blur(12px) saturate(150%);
+  border: 1px solid rgba(122,125,128,.32); border-top-color: rgba(241,193,75,.62);
   box-shadow: inset 0 -2px 0 var(--c), inset 0 1px 0 rgba(255,236,190,.12), 0 12px 24px -8px rgba(0,0,0,.8), 0 0 18px -6px color-mix(in srgb, var(--c) 55%, transparent);
   transition: transform .2s ease, box-shadow .2s ease; }
 .phero .pc:active { transform: scale(.97); }
 .phero .pc b { display: flex; align-items: center; justify-content: center; min-height: 2.3em; font: 700 10.5px/1.15 var(--ph-serif); color: var(--c); letter-spacing: 1px;
   text-shadow: 0 0 12px color-mix(in srgb, var(--c) 55%, transparent); }
 .phero .pc span { display: block; font-size: 10px; font-weight: 800; letter-spacing: .4px; margin-top: 2px; }
-.phero .pc small { display: block; font-size: 9.5px; color: #b4a8cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.phero .pc i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 3px; vertical-align: 1px; background: #a99cc2; }
-.phero .pc i.ok { background: #77db89; box-shadow: 0 0 6px #77db89; } .phero .pc i.warn { background: #f1c14b; box-shadow: 0 0 6px rgba(241,193,75,.7); } .phero .pc i.off { background: #5b3f86; }
+.phero .pc small { display: block; font-size: 9.5px; color: #abaeb1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phero .pc i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 3px; vertical-align: 1px; background: #9fa2a5; }
+.phero .pc i.ok { background: #77db89; box-shadow: 0 0 6px #77db89; } .phero .pc i.warn { background: #f1c14b; box-shadow: 0 0 6px rgba(241,193,75,.7); } .phero .pc i.off { background: #4a4d50; }
 .pnew { position: fixed; left: 12px; right: 12px; bottom: 172px;   /* above Jarvis's corner (its button and the home indicator), without env(): inside Jarvis, Zenith's CSS must not read raw insets (test_zenith_mode e) */ z-index: 2147483000; display: flex; align-items: center; gap: 10px;
-  padding: 10px 10px 10px 14px; border-radius: 16px; background: rgba(22,19,30,.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid #f1c14b; color: #f3eefc;
+  padding: 10px 10px 10px 14px; border-radius: 16px; background: rgba(18,21,24,.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid #f1c14b; color: #edf0f3;
   box-shadow: 0 10px 40px rgba(0,0,0,.6), 0 0 24px rgba(241,193,75,.3);
   font: 14px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; transform: translateY(0); transition: transform .35s ease, opacity .35s ease; }
 .pnew.out { transform: translateY(140%); opacity: 0; }
-.pnew b { color: #f1c14b; font-family: "Cinzel", Georgia, serif; letter-spacing: .6px; } .pnew div { flex: 1; min-width: 0; }
+.pnew b { color: #f1c14b; font-family: Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif; letter-spacing: .6px; } .pnew div { flex: 1; min-width: 0; }
 .pnew a, .pnew button { flex: 0 0 auto; min-width: 44px; min-height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
-.pnew a { padding: 0 12px; background: #f1c14b; color: #000; } .pnew button { background: transparent; border: 1px solid #4d2e76; color: #f3eefc; }
+.pnew a { padding: 0 12px; background: #f1c14b; color: #000; } .pnew button { background: transparent; border: 1px solid #3b3e41; color: #edf0f3; }
 @media (prefers-reduced-motion: reduce) { .pnew, .phero .pc { transition: none; } }
 /* slim: the colonnade glows BEHIND the chips */
 .phero.slim { padding: 8px 10px 8px; margin: 6px 0 10px; }
@@ -78,4 +77,4 @@
 
 /* day-brain-app 2026-11-24: a Brain link beside Open (Home + NQ hero) */
 .phero .ph-acts { display: inline-flex; gap: 6px; }
-.phero .ph-brain { color: #f4effb; background: linear-gradient(180deg, #2a1846, #16131e); box-shadow: 0 0 0 1px #9d59ee, 0 0 16px rgba(157,89,238,.5); }
+.phero .ph-brain { color: #eef1f4; background: linear-gradient(180deg, #1f2225, #121518); box-shadow: 0 0 0 1px #7a7d80, 0 0 16px rgba(122,125,128,.5); }

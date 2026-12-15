@@ -65,7 +65,7 @@ const shownIds = () => DC.IDS.filter((id) => !(Array.isArray(S.site.hidden) ? S.
 function drawTabs(all) {
   const box = $('dtabs'); box.replaceChildren();
   for (const id of shownIds()) {
-    const p = all.find((x) => x.id === id) || { name: NAMES[id], color: '#9d59ee', statusWord: '' };
+    const p = all.find((x) => x.id === id) || { name: NAMES[id], color: '#7a7d80', statusWord: '' };
     box.append(el('a', { class: 'ptab', role: 'tab', href: '#' + id, 'data-p': id, style: `--c:${p.color}`, 'aria-selected': String(S.id === id) },
       el('b', { text: p.name }), el('small', { text: String(p.statusWord || '').split(' · ')[0] })));
   }

@@ -14,7 +14,7 @@
      igniting (arena.css, transform / opacity only; none under reduced motion or OlyPerf 'off'). */
   (function flourish() {
     var kind = { nq: 'tape', kalshi: 'radar', jarvis: 'wave', money: 'vault', markets: 'radar', data: 'tape', agency: 'core', 'else': 'core' }[A.id] || 'core';
-    var fx = el('div', 'ar-fx ar-fx-' + kind); fx.setAttribute('aria-hidden', 'true'); fx.style.setProperty('--ac', A.tone || '#9d59ee');
+    var fx = el('div', 'ar-fx ar-fx-' + kind); fx.setAttribute('aria-hidden', 'true'); fx.style.setProperty('--ac', A.tone || '#7a7d80');
     var n = kind === 'tape' ? 12 : kind === 'wave' ? 14 : kind === 'vault' ? 12 : kind === 'radar' ? 3 : 2;
     for (var i = 0; i < n; i++) { var sp = el('i'); sp.style.setProperty('--i', String(i)); fx.appendChild(sp); }
     if (kind === 'radar' || kind === 'vault') fx.appendChild(el('b'));

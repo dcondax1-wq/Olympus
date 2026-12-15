@@ -300,7 +300,7 @@ def test_page():
               tris: document.querySelector('#tTris').textContent, hint: document.querySelector('#hint').textContent, sample: !document.querySelector('#sample').hidden }); }""")
             check("c. the 3D stage starts on the kit's render core (LITE, 2 passes), the shelf has 41 shapes in 5 categories, the first one is on the pedestal with its meaning", d["ok"] and d["info"]["lite"] and d["info"]["id"] == "doric" and d["info"]["passes"] == 2
                   and d["tiles"] == 41 and len(d["heads"]) == 5 and d["name"] == "Doric column" and "Strength" in d["means"] and d["pos"] == "Shape 1 of 41" and d["pressed"] == 1 and d["modes"] == ["Auto", "High", "Lite"] and not d["sample"], d)
-            check("c. AGORA look: serif title, warm dark body; triangle count shown (LITE doric 128)", any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")) and d["bg"] == "rgb(20, 17, 14)" and d["tris"] == "128", d)
+            check("c. Renaissance look (owner 2026-12-15): Inter title, no serif, graphite body; triangle count shown (LITE doric 128)", AK.ren_font(d["font"]) and AK.ren_body(d["bg"]) and d["tris"] == "128", d)
             p.wait_for_function("document.querySelector('#stageBox').classList.contains('live')", timeout=90000)
             frames0 = p.evaluate("window.GALLERY3D.info().frames")
             p.wait_for_timeout(2500)

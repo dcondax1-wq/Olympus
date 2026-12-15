@@ -1,14 +1,14 @@
 /* GENESIS (omega/genesis.html): the discovery lab. Page styles only; the shared look is kit.css. */
-.gx-map { position: relative; overflow: hidden; padding: 0; aspect-ratio: 1 / 1; max-height: 520px; background: rgba(7,6,11,.72); }
+.gx-map { position: relative; overflow: hidden; padding: 0; aspect-ratio: 1 / 1; max-height: 520px; background: rgba(4,7,10,.72); }
 .gx-terrain { position: absolute; inset: 0; z-index: 0; }
 .gx-terrain img { width: 100%; height: 100%; object-fit: cover; object-position: center 62%; opacity: .42; }
-.gx-terrain::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(7,6,11,.86) 0%, rgba(7,6,11,.55) 52%, rgba(7,6,11,.2) 100%); }
+.gx-terrain::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(4,7,10,.86) 0%, rgba(4,7,10,.55) 52%, rgba(4,7,10,.2) 100%); }
 .gx-svg { position: relative; z-index: 1; display: block; width: 100%; height: 100%; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
-.gx-lab { font: 600 11px/1 var(--f-ui); letter-spacing: .06em; fill: var(--gold); cursor: pointer; paint-order: stroke; stroke: rgba(7,6,11,.85); stroke-width: 3px; }
+.gx-lab { font: 600 11px/1 var(--f-ui); letter-spacing: .06em; fill: var(--gold); cursor: pointer; paint-order: stroke; stroke: rgba(4,7,10,.85); stroke-width: 3px; }
 .gx-lab.on { fill: var(--gold-hi); }
 .gx-cn { font: 700 22px/1 var(--f-ui); fill: #fff; font-variant-numeric: tabular-nums; }
 .gx-cs { font: 500 8.5px/1 var(--f-ui); letter-spacing: .18em; text-transform: uppercase; fill: var(--text2); }
-.gx-n { stroke: rgba(7,6,11,.6); stroke-width: .8; transition: opacity .2s; }
+.gx-n { stroke: rgba(4,7,10,.6); stroke-width: .8; transition: opacity .2s; }
 .gx-n.live { fill: var(--gold-hi); filter: drop-shadow(0 0 3px rgba(241,193,75,.9)); }
 .gx-n.lead { fill: var(--violet-hi); }
 .gx-n.decide { fill: none; stroke: var(--gold); stroke-width: 1.6; }
@@ -21,10 +21,10 @@ html:not(.oly-off):not(.oly-lite) .gx-n.new:not(.off) { animation: gxTw 2.6s eas
 @media (prefers-reduced-motion: reduce) { .gx-n.new { animation: none !important; } }
 
 .gx-pick { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 2; display: flex; gap: 6px; }
-.gx-pick-in { flex: 1; min-width: 0; text-align: left; padding: 10px 12px; border-radius: 14px; background: rgba(16,12,23,.92); box-shadow: inset 0 0 0 1px var(--hair2), 0 8px 24px rgba(0,0,0,.5); }
+.gx-pick-in { flex: 1; min-width: 0; text-align: left; padding: 10px 12px; border-radius: 14px; background: rgba(11,14,17,.92); box-shadow: inset 0 0 0 1px var(--hair2), 0 8px 24px rgba(0,0,0,.5); }
 .gx-pick-in b { display: block; margin-top: 4px; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gx-pick-in small { display: block; color: var(--text2); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gx-pick-x { flex: none; width: 44px; border-radius: 14px; background: rgba(16,12,23,.92); color: var(--text2); font-size: 20px; box-shadow: inset 0 0 0 1px var(--hair); }
+.gx-pick-x { flex: none; width: 44px; border-radius: 14px; background: rgba(11,14,17,.92); color: var(--text2); font-size: 20px; box-shadow: inset 0 0 0 1px var(--hair); }
 
 .gx-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 2px 0; font-size: 11.5px; color: var(--text2); }
 .gx-legend span { display: inline-flex; align-items: center; gap: 6px; }
@@ -37,7 +37,7 @@ html:not(.oly-off):not(.oly-lite) .gx-n.new:not(.off) { animation: gxTw 2.6s eas
 .gx-k.new { background: var(--text); opacity: .55; }
 
 .gx-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
-.gx-chip { min-height: 34px; padding: 0 11px; border-radius: 17px; font-size: 12.5px; color: var(--text2); background: rgba(16,12,23,.7); box-shadow: inset 0 0 0 1px var(--hair); position: relative; }
+.gx-chip { min-height: 34px; padding: 0 11px; border-radius: 17px; font-size: 12.5px; color: var(--text2); background: rgba(11,14,17,.7); box-shadow: inset 0 0 0 1px var(--hair); position: relative; }
 .gx-chip::after { content: ''; position: absolute; inset: -5px -2px; }
 .gx-chip i { font-style: normal; color: var(--text3); font-variant-numeric: tabular-nums; margin-left: 2px; }
 .gx-chip[aria-pressed='true'] { color: var(--gold-hi); background: linear-gradient(180deg, rgba(241,193,75,.2), rgba(241,193,75,.06)); box-shadow: inset 0 0 0 1px var(--hair2); }

@@ -46,7 +46,7 @@ def static():
     check("a. planner: OLYMPUS NIGHT tokens (black, violet glass #16131e -> #020204, violet lines, bright-gold accent, mint profit)",
           all(x in pl for x in ("--ag-night: #000000 !important", "linear-gradient(180deg, #16131e, #020204)", "--ag-line: #3e255e !important", "--ag-gold: #f1c14b !important", "--ag-olive-text: #77db89 !important")))
     check("a. planner sundial: no old brown gold left in the drawing", not re.search(r"#c8a24a|#e0b060", read("planner/plannerscene.js")))
-    check("a. the effects are violet / lavender / bright gold (no cyan)", "157, 89, 238" in css and "241, 193, 75" in css and "34, 211, 238" not in css and "34,211,238" not in js)
+    check("a. the effects are grey / light grey (violet retired 2026-12-15) / bright gold (no cyan)", "122, 125, 128" in css and "241, 193, 75" in css and "34, 211, 238" not in css and "34,211,238" not in js)
     check("a. the layer: no network, no storage, no innerHTML", not re.search(r"fetch\(|XMLHttpRequest|localStorage|sessionStorage|innerHTML", js))
     check("a. the layer: reduced motion honoured (JS still frame + CSS)", "prefers-reduced-motion" in js and "prefers-reduced-motion" in css and "st.aurora = 'still'" in js)
     check("a. the aurora is out of the layout before its css lands (inline position:fixed)", "position:fixed" in js)

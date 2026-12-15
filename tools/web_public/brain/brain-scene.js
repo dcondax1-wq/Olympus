@@ -4,7 +4,7 @@
  * and a stem; the gyri / sulci come from domain-warped 3D simplex noise (crests bright and raised, grooves dark and sunk, fewer particles
  * in a groove). Synapse lightning: comets of light running along curved, kinked neuron paths (short arcs inside a region, long tracts
  * between regions). Each bot's region tints its patch of cortex in the bot's colour (LIT gold, ATLAS mint ...); the rest is base violet
- * #9d59ee on #050308. Busier = brighter + more lightning; in a trade (hot 2) / armed (hot 1) the region throbs with a heartbeat wave.
+ * #7a7d80 on #050308. Busier = brighter + more lightning; in a trade (hot 2) / armed (hot 1) the region throbs with a heartbeat wave.
  * No live feed (setLive(false)): the brain idles in violet, regions only hinted. Own small bloom (bright pass + 4-level blur + add, ACES).
  * Camera: a cinematic intro (flies in from far while the particles assemble from a scattered vortex), slow auto-rotate, drag to orbit,
  * pinch / wheel to zoom, all damped; fly(id) glides to a region. three.js r160 = the site's own copy only (../jarvis/three.module.min.js).
@@ -350,7 +350,7 @@ export async function create(canvas, regions, cfg) {
   const NMAX = 64000, NLOW = 24000, NSHORT = 380;
   const B = buildBrain(NMAX, R, ids), PA = buildPaths(B, R, ids, NSHORT, tractList);
   const slot = (arr, fill) => { const out = arr.slice(0, 6); while (out.length < 6) out.push(fill()); return out; };
-  const cols = slot(regions.map((r) => new THREE.Color(r.color)), () => new THREE.Color(0, 0, 0)).concat([new THREE.Color('#9d59ee')]);
+  const cols = slot(regions.map((r) => new THREE.Color(r.color)), () => new THREE.Color(0, 0, 0)).concat([new THREE.Color('#7a7d80')]);
   const ctrs = slot(ids.map((id) => new THREE.Vector3(...CENTERS[id])), () => new THREE.Vector3()).concat([new THREE.Vector3(0, 0.2, 0)]);
   const pulse = Object.fromEntries(ids.map((id) => [id, 0.3])), hot = Object.fromEntries(ids.map((id) => [id, 0]));
   const fire = Array.from({ length: NR }, () => new THREE.Vector4(0, 0, 0, -1));
@@ -358,7 +358,7 @@ export async function create(canvas, regions, cfg) {
   let live = true;
   const U = { uTime: { value: 0 }, uPx: { value: 1 }, uIntro: { value: C.reduce ? 1 : 0 }, uLive: { value: 1 }, uFocus: { value: 0 }, uSel: { value: -1 },
     uCol: { value: cols }, uCtr: { value: ctrs }, uPulse: { value: new Array(NR).fill(0.3) }, uHot: { value: new Array(NR).fill(0) }, uBoost: { value: new Array(NR).fill(0) },
-    uPhase: { value: phase.slice() }, uFire: { value: fire }, uBase: { value: new THREE.Color('#b78bff') }, uDeep: { value: new THREE.Color('#2a1060') } };
+    uPhase: { value: phase.slice() }, uFire: { value: fire }, uBase: { value: new THREE.Color('#9ea1a4') }, uDeep: { value: new THREE.Color('#202326') } };
   const add = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
   // the brain's particles (one draw)
   const g = new THREE.BufferGeometry();

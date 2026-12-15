@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="icon-192.png">
 <style>
-:root { --bg: #000; --bg2: #0b0a10; --c: #9c6b3c; --cr: 168, 85, 247; --txt: #ece9f2; --mut: #8a8499; --dim: #524334;
+:root { --bg: #000; --bg2: #080b0e; --c: #9c6b3c; --cr: 125, 128, 131; --txt: #e7eaed; --mut: #84878a; --dim: #524334;
   --f: -apple-system, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif; color-scheme: dark; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--txt); font: 15px/1.4 var(--f); }
@@ -20,7 +20,7 @@ h1 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: .05em; text-a
 #core { width: 100%; max-width: 440px; margin: 0 auto; }
 .state { text-align: center; font-size: 11px; letter-spacing: .05em; color: var(--c); text-shadow: none; min-height: 1.4em; }
 .row { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; }
-button { font: inherit; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--c); background: rgba(12,10,20,.75);
+button { font: inherit; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--c); background: rgba(8,11,14,.75);
   border: 1px solid var(--dim); border-radius: 999px; padding: 9px 13px; cursor: pointer; }
 button[aria-pressed="true"] { color: #f3ece0; border-color: var(--c); box-shadow: 0 0 0 1px var(--c) inset, 0 0 16px rgba(var(--cr), .35); }
 button[data-s="alert"][aria-pressed="true"] { border-color: #ff4d6d; box-shadow: 0 0 0 1px #ff4d6d inset, 0 0 16px rgba(255,77,109,.35); }
@@ -75,7 +75,7 @@ const core = mountCore(document.getElementById('core'), o);
 window.core = core;                         // for the tests and the console
 const WORD = { idle: 'STANDBY', listening: 'LISTENING', thinking: 'THINKING', speaking: 'SPEAKING', alert: 'ALERT' };
 // the old Jarvis theme colours (static/themes.css, themes4.css)
-const THEMES = { violet: { c: '#9c6b3c', c2: '#9c6b3c', c3: '#c9a06a', tint: '#e9ddff' }, reactor: { c: '#9c6b3c', c2: '#9c6b3c', c3: '#8b7259', tint: '#f5d0fe' },
+const THEMES = { violet: { c: '#9c6b3c', c2: '#9c6b3c', c3: '#c9a06a', tint: '#dfe2e5' }, reactor: { c: '#9c6b3c', c2: '#9c6b3c', c3: '#8b7259', tint: '#d9dcdf' },
   stark: { c: '#ffbe3d', c2: '#d6281f', c3: '#7fa6bd', tint: '#fff1d0' }, ice: { c: '#8b7259', c2: '#8b7259', c3: '#7fa6bd', tint: '#e6fbff' },
   emerald: { c: '#7f8a52', c2: '#059669', c3: '#b4ff3c', tint: '#dcfff0' } };
 function group(sel, attr, fn) {

@@ -72,7 +72,7 @@
     const pts = v.map((x, i) => [(i / Math.max(1, v.length - 1)) * 300, 58 - ((x - lo) / sp) * 52]);
     const z = 58 - ((0 - lo) / sp) * 52;
     const base = document.createElementNS(NS, 'line'); base.setAttribute('x1', '0'); base.setAttribute('x2', '300'); base.setAttribute('y1', String(z)); base.setAttribute('y2', String(z));
-    base.setAttribute('stroke', 'rgba(149,117,234,.25)'); base.setAttribute('stroke-dasharray', '3 4'); s.appendChild(base);
+    base.setAttribute('stroke', 'rgba(134,137,140,.25)'); base.setAttribute('stroke-dasharray', '3 4'); s.appendChild(base);
     const p = document.createElementNS(NS, 'polyline'); p.setAttribute('points', pts.map((q) => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' '));
     p.setAttribute('fill', 'none'); p.setAttribute('stroke', v[v.length - 1] >= 0 ? '#77db89' : '#F0968F'); p.setAttribute('stroke-width', '2.2'); p.setAttribute('stroke-linejoin', 'round'); p.setAttribute('vector-effect', 'non-scaling-stroke');
     s.appendChild(p); s.setAttribute('aria-label', 'Closed-trade P&L line, ' + values.length + ' trades');

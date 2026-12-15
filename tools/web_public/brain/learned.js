@@ -3,7 +3,7 @@
 // the idea mill, live vs its twin (research/livegap), the health bands, LIT's setup funnel, the order-flow learner.
 // Text only through textContent / createElement. Read only: nothing sent, armed or placed. Storage: none. window.LEARNED = the test hook.
 const $ = (id) => document.getElementById(id);
-const COL = { lit: '#f1c14b', atlas: '#77db89', blitz: '#c58cff', of: '#9d59ee', learn: '#e9d58a', risk: '#b6f0c2' };
+const COL = { lit: '#f1c14b', atlas: '#77db89', blitz: '#a2a5a8', of: '#7a7d80', learn: '#e9d58a', risk: '#b6f0c2' };
 const NAME = { lit: 'LIT', atlas: 'ATLAS', blitz: 'BLITZ', of: 'POSEIDON', learn: 'MARKET', risk: 'RISK' };
 const STATUS = { watching: 'watching', confirmed: 'confirmed', rejected: 'rejected', paper: 'on paper', found: 'found', noted: 'noted', promote: 'ready', demoted: 'dropped', error: 'not scored' };
 const S = { d: null, filter: 'all', shown: 24 };
@@ -85,7 +85,7 @@ function timeline(d) {
   let day = null;
   for (const r of rows.slice(0, S.shown)) {
     if (r.date !== day) { day = r.date; kids.push(el('li', { class: 'd', text: md(day) })); }
-    kids.push(el('li', { class: 'x', style: `--c:${COL[r.pillar] || '#9d59ee'}` }, el('small', { text: NAME[r.pillar] || r.pillar }), r.text,
+    kids.push(el('li', { class: 'x', style: `--c:${COL[r.pillar] || '#7a7d80'}` }, el('small', { text: NAME[r.pillar] || r.pillar }), r.text,
       el('em', { text: STATUS[r.status] || r.status }), r.usd !== null && r.usd !== undefined ? el('b', { class: cls(r.usd), text: ` ${usd(r.usd)}` }) : null));
   }
   if (!kids.length) kids.push(el('li', { class: 'muted', text: 'No lessons logged yet.' }));

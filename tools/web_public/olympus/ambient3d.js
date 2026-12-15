@@ -38,7 +38,7 @@
     ' float a=uT*.018;mat2 r=mat2(cos(a),-sin(a),sin(a),cos(a));vec2 q=r*uv*1.6;',   // the whole nebula turns slowly
     ' vec2 w=vec2(fbm(q+uT*.03),fbm(q+vec2(5.2,1.3)-uT*.025));float f=fbm(q+2.2*w);',
     ' vec3 c=vec3(0.);',
-    ' c+=vec3(.616,.349,.933)*smoothstep(.35,.95,f)*.55;',                            // violet #9d59ee
+    ' c+=vec3(.616,.349,.933)*smoothstep(.35,.95,f)*.55;',                            // violet #7a7d80
     ' c+=vec3(.16,.06,.31)*smoothstep(.15,.7,f)*.9;',                                // deep violet
     ' c+=vec3(.945,.757,.294)*pow(smoothstep(.62,1.,f*w.x+.15),3.)*.45;',              // gold #f1c14b, a few bright folds
     ' c*=1.-.55*length(uv*.8);',

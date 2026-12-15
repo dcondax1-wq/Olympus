@@ -186,7 +186,7 @@ for (const q of ['how are my accounts', 'did zeus trade today', 'how much to pas
   check('iPhone: nothing heard twice -> hold to talk; once is fine', V.shouldFallBack({ ios: true, auto: true, ptt: false, error: 'no-speech', silent: 2 }) && !V.shouldFallBack({ ios: true, auto: true, ptt: false, error: 'no-speech', silent: 1 }));
   check('no fallback: not an iPhone, a tap, or already hold to talk', !V.shouldFallBack({ ios: false, auto: true, ptt: false, error: 'not-allowed' }) && !V.shouldFallBack({ ios: true, auto: false, ptt: false, error: 'not-allowed' }) && !V.shouldFallBack({ ios: true, auto: true, ptt: true, error: 'not-allowed' }));
   const VC = await imp('jarvis/voice-classic.js'), src = fs.readFileSync(path.join(WP, 'jarvis', 'voice-mode.js'), 'utf8');
-  check('voice mode: the Classic Jarvis look gets the old violet screen (voice-classic.js, appended to the sheet)', /html\[data-jlook=classic\] \.vm\{/.test(VC.CLASSIC_VM_CSS) && /Orbitron/.test(VC.CLASSIC_VM_CSS) && VC.CLASSIC_SPEC === '#c084fc' && src.includes("import('./voice-classic.js')"));
+  check('voice mode: the Classic Jarvis look gets its own HUD screen, graphite since 2026-12-15 (voice-classic.js, appended to the sheet)', /html\[data-jlook=classic\] \.vm\{/.test(VC.CLASSIC_VM_CSS) && /Orbitron/.test(VC.CLASSIC_VM_CSS) && VC.CLASSIC_SPEC === '#9c9fa2' && src.includes("import('./voice-classic.js')"));
   check('every Classic rule is scoped to the Classic look (AGORA untouched)', VC.CLASSIC_VM_CSS.split('\n').filter(Boolean).every((l) => l.startsWith('html[data-jlook=classic]')));
 }
 

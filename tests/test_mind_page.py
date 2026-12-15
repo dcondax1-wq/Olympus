@@ -1007,7 +1007,7 @@ def overhaul_cases(br, origin):
     p.click("#panel [data-skin=auto]")
     p.wait_for_timeout(300)
     back = p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--cyan').trim()")
-    check("m. skin 'Follow OLYMPUS' restores the default accent", back in ("", "#6ff6ff", "#c8a24a"), back)
+    check("m. skin 'Follow OLYMPUS' restores the default accent", back in ("", "#6ff6ff", "#c8a24a", "#6fa6d6"), back)   # #6fa6d6: the Renaissance plan area's blue (2026-12-15)
     amb = p.evaluate("mind.ambient")
     check(f"m. ambient layers on HD: the nebula sky and {amb['motes']} drifting motes", amb["sky"] and amb["dust"] and amb["motes"] >= 1000, amb)
     p.click("#panel [data-k=dust]")

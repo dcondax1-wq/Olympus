@@ -5,23 +5,23 @@
    (or OLYMPUS_DASHFX.theme()) overrides any of them. Reduced motion: nothing moves, every final state shows. */
 :where(:root) {
   --dfx-base: #000000;
-  --dfx-card-a: #16131e;
+  --dfx-card-a: #121518;
   --dfx-card-b: #020204;
   --dfx-warm: #231d16;
-  --dfx-line: #3e255e;
-  --dfx-line-2: #462a6a;
-  --dfx-line-3: #4d2e76;
-  --dfx-glow: #9d59ee;
-  --dfx-hi: #dacbf0;
-  --dfx-dim: #483081;
+  --dfx-line: #2f3235;
+  --dfx-line-2: #35383b;
+  --dfx-line-3: #3b3e41;
+  --dfx-glow: #7a7d80;
+  --dfx-hi: #ced1d4;
+  --dfx-dim: #3d4043;
   --dfx-gold: #f1c14b;
   --dfx-gold-text: #ebbf4f;
   --dfx-gold-muted: #ac8a36;
   --dfx-good: #77db89;
   --dfx-good-line: #557b61;
   --dfx-bad: #ef4444;
-  --dfx-text: #ebe9f1;
-  --dfx-muted: #898497;
+  --dfx-text: #e7eaed;
+  --dfx-muted: #84878a;
   --dfx-radius: 18px;
   --dfx-bar-h: 8px;
 }

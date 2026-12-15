@@ -15,9 +15,9 @@ html:not(.framed) main { padding-bottom: calc(40px + env(safe-area-inset-bottom,
 /* the PC-silent alarm (designqa 2026-11-19): still the loudest thing on the screen, but AGORA: a terracotta-lit warm card with a breathing dot,
    the words in ivory, no saturated red slab with white text */
 .silent { position: relative; overflow: hidden; color: var(--ag-text, #f3ece0); border: 1px solid rgba(var(--ag-terra-rgb, 201, 106, 74), .6); border-radius: 20px; padding: 18px 18px 18px 20px; margin: 8px 0 14px;
-  background: radial-gradient(120% 120% at 0% 0%, rgba(var(--ag-terra-rgb, 201, 106, 74), .3), rgba(var(--ag-terra-rgb, 201, 106, 74), .08) 60%), linear-gradient(180deg, var(--oly-th-n6, #2c251c), var(--oly-th-n4, #1e1914));
+  background: radial-gradient(120% 120% at 0% 0%, rgba(var(--ag-terra-rgb, 201, 106, 74), .3), rgba(var(--ag-terra-rgb, 201, 106, 74), .08) 60%), linear-gradient(180deg, var(--oly-th-n6, #232629), var(--oly-th-n4, #17191c));
   box-shadow: 0 1px 0 rgba(255, 220, 200, .06) inset, 0 10px 26px rgba(0, 0, 0, .4); }
-.silent b { display: flex; align-items: center; gap: 10px; font: 700 1.625rem/1.1 var(--ag-serif, Georgia, serif); letter-spacing: .01em; color: var(--ag-terra-text, #e08a6b); }
+.silent b { display: flex; align-items: center; gap: 10px; font: 700 1.625rem/1.1 var(--ag-serif, Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif); letter-spacing: .01em; color: var(--ag-terra-text, #e08a6b); }
 .silent b::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--ag-terra, #c96a4a); box-shadow: 0 0 0 4px rgba(var(--ag-terra-rgb, 201, 106, 74), .2); }
 .silent p { margin: 8px 0 0; font-size: 1rem; line-height: 1.45; color: var(--ag-text, #f3ece0); }
 @media (prefers-reduced-motion: no-preference) { .silent:not([hidden]) b::before { animation: bd-breathe 2.4s ease-in-out infinite; } }
@@ -38,7 +38,7 @@ html:not(.framed) main { padding-bottom: calc(40px + env(safe-area-inset-bottom,
 .chip-planned { color: var(--ag-muted, #a89c88); }
 .nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
 .nums div.pos dd { color: var(--ag-olive-text, #a0ac6e); } .nums div.neg dd { color: var(--ag-terra-text, #e08a6b); }
-.nums div { background: var(--ag-s1, #1b1713); border: 1px solid rgba(var(--oly-th-n37-rgb, 243, 236, 224), .05); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.nums div { background: var(--ag-s1, #1b1713); border: 1px solid rgba(var(--oly-th-n37-rgb, 243, 243, 245), .05); border-radius: 12px; padding: 10px 12px; min-width: 0; }
 .nums dt { font-size: .75rem; color: var(--ag-muted, #a89c88); }
 .nums dd { margin: 3px 0 0; font: 700 1.125rem/1.2 var(--ag-num, system-ui); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .brow-src, .brow-last, .brow-hint { margin: 8px 0 0; font-size: 0.9375rem; color: var(--ag-soft, #cfc4b2); overflow-wrap: anywhere; }
@@ -77,5 +77,5 @@ html:not(.bd-drawn) #app > :not(.bd-top) { visibility: hidden; }
 
 #mode { font-size: 0.9375rem; }   /* a11y: the source tag reads as a sentence */
 /* QA 2026-11-21 (OLYMPUS NIGHT, no brown): PC SILENT is a red alert on the night card, not terra-cotta on bronze */
-html:not([data-oly-scheme="light"]) .silent { background: radial-gradient(120% 120% at 0% 0%, rgba(239, 68, 68, .22), rgba(239, 68, 68, .05) 60%), linear-gradient(180deg, #16131e, #020204); border-color: rgba(239, 68, 68, .6); }
+html:not([data-oly-scheme="light"]) .silent { background: radial-gradient(120% 120% at 0% 0%, rgba(239, 68, 68, .22), rgba(239, 68, 68, .05) 60%), linear-gradient(180deg, #121518, #020204); border-color: rgba(239, 68, 68, .6); }
 html:not([data-oly-scheme="light"]) .silent b { color: #f87171; } html:not([data-oly-scheme="light"]) .silent b::before { background: #ef4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, .22); }

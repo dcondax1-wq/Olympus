@@ -7,14 +7,14 @@ import { setupOf } from './library.js';
 
 const CARD = { w: 1080, h: 1350 };
 const TONE = { win: '#7f8a52', loss: '#ff6b7f', be: '#c9a06a' };
-const DISPLAY = "Georgia, 'Arial Black', sans-serif", UI = "Georgia, system-ui, sans-serif";
+const DISPLAY = "Inter, system-ui, sans-serif", UI = "Inter, system-ui, sans-serif";
 
 export function drawCard(canvas, tr) {
   canvas.width = CARD.w;
   canvas.height = CARD.h;
   const g = canvas.getContext('2d'), tone = TONE[outcomeOf(tr)] || TONE.be;
   const bg = g.createLinearGradient(0, 0, 0, CARD.h);
-  bg.addColorStop(0, '#07060c'); bg.addColorStop(1, '#16113a');
+  bg.addColorStop(0, '#04070a'); bg.addColorStop(1, '#16113a');
   g.fillStyle = bg; g.fillRect(0, 0, CARD.w, CARD.h);
   const glow = g.createRadialGradient(CARD.w / 2, 430, 20, CARD.w / 2, 430, 640);
   glow.addColorStop(0, tone + '44'); glow.addColorStop(1, 'rgba(0,0,0,0)');
@@ -44,7 +44,7 @@ export function drawCard(canvas, tr) {
   }
   for (const [t, p, c] of [[tr.entry.t, tr.entry.px, '#7fa6bd'], [tr.exit.t, tr.exit.px, tone]]) {
     g.fillStyle = c; g.beginPath(); g.arc(px(t), py(p), 11, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = '#07060c'; g.lineWidth = 4; g.stroke();
+    g.strokeStyle = '#04070a'; g.lineWidth = 4; g.stroke();
   }
   // the result
   const usdText = fmtUsd(tr.usd);

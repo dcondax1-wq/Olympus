@@ -21,8 +21,8 @@ function labelAtlas(districts) {
     const gr = g.createLinearGradient(0, 0, 0, 150); gr.addColorStop(0, '#f4ecd8'); gr.addColorStop(1, '#e2d5b6'); g.fillStyle = gr; g.fillRect(x, 0, 256, 150);
     g.strokeStyle = 'rgba(120,90,40,0.45)'; g.lineWidth = 3; g.strokeRect(x + 8, 8, 240, 134);
     g.fillStyle = '#2a2217'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = "600 54px 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif"; g.fillText(d.name, x + 128, 56, 232);
-    g.fillStyle = '#6b5a3c'; g.font = '600 32px Georgia, serif'; g.fillText(`${d.tables} ${d.tables === 1 ? 'table' : 'tables'}`, x + 128, 112, 232);
+    g.font = "600 54px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif"; g.fillText(d.name, x + 128, 56, 232);
+    g.fillStyle = '#6b5a3c'; g.font = '600 32px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText(`${d.tables} ${d.tables === 1 ? 'table' : 'tables'}`, x + 128, 112, 232);
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;

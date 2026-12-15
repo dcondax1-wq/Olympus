@@ -1,6 +1,6 @@
 /* PANEL FX (day-a11y 2026-11-20): the look half of panelfx.js. Glass cards with a soft glow, glowing chart lines, the aurora layer, the
    reveal. Only paint (background / shadow / filter / opacity / transform): nothing here changes a size, so no layout shift. --pfx-* = the look. */
-:root { --pfx-glow: 157, 89, 238; --pfx-glow2: 218, 203, 240; --pfx-glow3: 241, 193, 75; }   /* OLYMPUS NIGHT: violet, lavender, bright gold */
+:root { --pfx-glow: 122, 125, 128; --pfx-glow2: 206, 209, 212; --pfx-glow3: 241, 193, 75; }   /* OLYMPUS NIGHT: violet, lavender, bright gold */
 
 /* the aurora: fixed behind everything, fades in once drawn */
 .pfx-aurora { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; filter: blur(18px); }
@@ -10,7 +10,7 @@ html.pfx main#app { position: relative; z-index: 1; }
 /* glass cards with a soft glow (dark looks only; Ivory keeps its paper cards) */
 html.pfx:not([data-oly-scheme="light"]) main :is(.ag-card, .card) {
   -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
-  box-shadow: 0 0 0 1px rgba(77, 46, 118, .55), 0 10px 30px rgba(0, 0, 0, .5), 0 0 28px rgba(var(--pfx-glow), .10);
+  box-shadow: 0 0 0 1px rgba(59, 62, 65, .55), 0 10px 30px rgba(0, 0, 0, .5), 0 0 28px rgba(var(--pfx-glow), .10);
   transition: box-shadow .3s ease, opacity .5s ease, transform .5s cubic-bezier(.2, .8, .2, 1);
 }
 html.pfx:not([data-oly-scheme="light"]) main :is(.ag-card, .card):is(:hover, :focus-within) {

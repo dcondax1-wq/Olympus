@@ -129,7 +129,7 @@ export function shareLines(F, id) {
 export async function makeShareImage(F, id) {
   const L = shareLines(F, id), W = 1080, H = 1350, c = document.createElement('canvas');
   c.width = W; c.height = H;
-  const x = c.getContext('2d'), mono = "'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif";
+  const x = c.getContext('2d'), mono = "Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif";
   const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2a2118'); g.addColorStop(1, '#14110e'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   const rg = x.createRadialGradient(W / 2, 360, 20, W / 2, 360, 680); rg.addColorStop(0, 'rgba(200,162,74,.18)'); rg.addColorStop(1, 'rgba(200,162,74,0)'); x.fillStyle = rg; x.fillRect(0, 0, W, H);
   x.strokeStyle = 'rgba(200,162,74,.5)'; x.lineWidth = 3; x.strokeRect(36, 36, W - 72, H - 72);

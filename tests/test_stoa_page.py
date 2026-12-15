@@ -134,7 +134,7 @@ def test_page():
             check("c. DEMO (the fixture): the chip, '3 things need you' (drawdown, the ending deal, the old feed), each with Done and Snooze 4 h, three calm rows, the 2D columns drawn",
                   d["demo"] and d["title"] == "3 things need you" and d["pill"] == "Look once" and len(d["needs"]) == 3 and d["needs"][0].startswith("Drawdown left $440 of $1,000") and any(n.startswith("Deal ends in") for n in d["needs"]) and any(n.startswith("Old or missing") for n in d["needs"])
                   and d["btns"] == ["Done", "Snooze 4 h"] * 3 and d["calm"] == 3 and d["cols"] >= 25 and d["scene"] == "2d" and d["lit"] == ["drawdown", "deals", "feeds"], d)
-            check("c. AGORA look: serif title, warm dark body", any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")) and d["bg"] == "rgb(20, 17, 14)", d)
+            check("c. Renaissance look (owner 2026-12-15): Inter title, no serif, graphite body", AK.ren_font(d["font"]) and AK.ren_body(d["bg"]), d)
             AK.shot(p, "stoa-demo")
             p.locator("#cards .need").first.locator("button", has_text="Done").click()
             p.wait_for_timeout(150)

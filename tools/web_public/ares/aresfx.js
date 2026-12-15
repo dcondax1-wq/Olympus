@@ -21,7 +21,7 @@ function bannerTexture() {
   x.beginPath(); x.moveTo(64, 40); x.lineTo(64, 200); x.stroke();                                // the spear
   x.beginPath(); x.moveTo(64, 28); x.lineTo(50, 56); x.lineTo(78, 56); x.closePath(); x.fillStyle = '#c8a24a'; x.fill();
   x.beginPath(); x.moveTo(34, 150); x.lineTo(94, 150); x.stroke();                               // the crossbar
-  x.fillStyle = '#c8a24a'; x.font = '700 46px "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif'; x.textAlign = 'center'; x.fillText('Α', 64, 232);
+  x.fillStyle = '#c8a24a'; x.font = '700 46px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; x.textAlign = 'center'; x.fillText('Α', 64, 232);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 const BVS = `uniform float uTime; uniform float uPh; varying vec2 vUv; varying float vShade;

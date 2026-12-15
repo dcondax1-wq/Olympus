@@ -42,7 +42,7 @@
 (function () {
   'use strict';
   if (window.OLYMPUS_THEMES) return;
-  var KEY = 'olympus.theme', DEFAULT = 'agora';     // AGORA is the default since 2026-11-09 (docs/DESIGN_AGORA.md); the old violet look is 'olympus'
+  var KEY = 'olympus.theme', DEFAULT = 'agora';     // the id of the default that paints nothing (AGORA's marble is retired 2026-12-15: it reads as Renaissance)
   // the token names every theme must define (CSS ones become --oly-<name>; the 3D ones go to the scenes)
   var TOKENS = ['bg', 'bg2', 'glass', 'glass2', 'line', 'edge', 'text', 'dim', 'accent', 'accent2', 'glow', 'ok', 'bad', 'warn', 'shadow',
     'scheme', 'themeColor', 'fog', 'sky', 'emissive', 'bloom', 'mix', 'harmony'];
@@ -132,25 +132,45 @@
     return t;
   }
 
-  /** OLYMPUS NIGHT: the gold family's dark steps become violet (never a brown card) */
-  function nightLook(t) {
-    var V = { deep: '#1a1029', bronze: '#4d2e76' };
-    t.ramp.a.deep = V.deep; t.ramp.a.bronze = V.bronze;
-    t.tokens.edge = 'rgba(157, 89, 238, .42)'; t.tokens.glow = '#9d59ee';
-    t.jarvis.c2 = '#9d59ee'; t.jarvis.cr2 = '157,89,238'; t.jarvis.dim3 = '#462a6a'; t.jarvis.neb1 = '72,48,129'; t.jarvis.neb2 = '35,29,22'; t.jarvis.neb3 = '77,46,118';
-    t.scene = { fog: '#000000', sky: '#0b0714', emissive: '#9d59ee', bloom: '#dacbf0' };
-    for (var k in t.scene) t.tokens[k] = t.scene[k];
+  /* RENAISSANCE (owner 2026-12-15: no Greek theme, no violet; each area its current theme): renaissance/base.css + home8.css graphite, Inter.
+   * Keeps the id 'night'. Area accents (AREA_OF below): neutral silver, trading NQ Summit gold, money mint, plan Weekly Command blue,
+   * kalshi teal, web modern.css indigo; slots() nudges text to AA. */
+  var INTER = "Inter, -apple-system, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
+  var REN = { bg: '#0e0f11', card: '#16181b', line: '#2a2d31', text: '#f1f2f4', soft: '#c9cdd3', muted: '#a1a6ae', accent: '#d6dae0', up: '#77db89', down: '#e0918a', warn: '#f1c14b' };
+  var AREAS = {
+    neutral: { tag: 'Graphite · silver · Inter · the default', c: {}, btn: 'linear-gradient(180deg, #f4f5f7, #c7cdd6)', btnFg: '#0b0c0e' },
+    trading: { tag: 'NQ Summit · graphite · gold', c: { bg: '#0f1012', card: '#1a1b1e', text: '#eef0f3', soft: '#d3d6db', muted: '#a7acb3', accent: '#f1c14b' }, btnFg: '#17110a' },
+    money: { tag: 'Money · black · mint · gold', c: { bg: '#0b0c0d', card: '#151719', accent: '#77db89', warn: '#f1c14b' }, btnFg: '#0b1a10' },
+    plan: { tag: 'Weekly Command · graphite · blue', c: { accent: '#6fa6d6', up: '#7fc398' }, btn: '#326d98', btnFg: '#ffffff' },
+    kalshi: { tag: 'Kalshi · graphite · teal', c: { accent: '#3fd3a0' }, btnFg: '#00140d' },
+    web: { tag: 'Websites · graphite · indigo', c: { accent: '#9d97f4' }, btn: '#6259d9', btnFg: '#ffffff' }
+  };
+  function renLook(area) {
+    var A = AREAS[area] || AREAS.neutral, c = {}, k;
+    for (k in REN) c[k] = REN[k];
+    for (k in A.c) c[k] = A.c[k];
+    var t = look({ id: 'night', group: 'dark', name: 'Renaissance', tag: A.tag, scheme: 'dark', c: c,
+      s: { page: 'linear-gradient(180deg, ' + c.bg + ', ' + c.bg + ')', card: 'linear-gradient(180deg, ' + mix(c.card, '#ffffff', 0.015) + ', ' + c.card + ')',
+        border: '1px solid ' + c.line, radius: '18px', radiusS: '12px', radiusL: '22px', shadow: 'inset 0 1px 0 rgba(255, 255, 255, .035), 0 1px 2px rgba(0, 0, 0, .4)', blur: 'none',
+        title: INTER, num: INTER, body: INTER, weight: '650', track: '-.01em', btn: A.btn || c.accent, btnFg: A.btnFg || c.bg } });
+    // graphite, never brown: the accent family's dark steps (the tinted cards, headers and chips) are the page's own greys with a breath of the accent
+    t.ramp.a.deep = mix(c.card, c.accent, 0.05); t.ramp.a.bronze = mix(c.line, c.accent, 0.3);
+    t.tokens.edge = 'rgba(' + hex3(c.accent).split(',').join(', ') + ', .32)'; t.tokens.glow = c.accent;
+    t.jarvis.c2 = mix(c.accent, c.bg, 0.35); t.jarvis.neb1 = hex3(mix(c.accent, c.bg, 0.85)); t.jarvis.neb2 = hex3(c.card); t.jarvis.neb3 = hex3(c.line);
+    t.scene = { fog: mix(c.bg, '#000000', 0.25), sky: mix(c.bg, c.card, 0.6), emissive: c.accent, bloom: mix(c.accent, '#ffffff', 0.6), mix: 0.55, harmony: 0.3 };   // 3D scenes lean to the graphite, accents to the area's
+    for (k in t.scene) t.tokens[k] = t.scene[k];
+    t.area = A === AREAS[area] ? area : 'neutral';
     return t;
   }
   /* ------------------------------------------------------------------ the themes (data only) */
   var THEMES = [
-    { id: 'agora', name: 'Agora', greek: 'ΑΓΟΡΑ', tag: 'Marble · bronze · gold · default', scheme: 'dark',
-      // the default (docs/DESIGN_AGORA.md): classical, warm, calm. These equal olympus.css's :root values (the default writes nothing
-      // inline) and Jarvis's own 'agora' palette in jarvis.css. Scenes keep their own colours (mix 0): warm light, no neon.
-      tokens: { bg: '#14110e', bg2: '#1d1914', glass: 'rgba(29, 25, 20, .88)', glass2: 'rgba(38, 33, 27, .96)', line: '#3a3228',
-        edge: 'rgba(200, 162, 74, .38)', text: '#f3ece0', dim: '#cfc4b2', accent: '#c8a24a', accent2: '#e0b060', glow: '#c8a24a',
-        ok: '#7f8a52', bad: '#c96a4a', warn: '#e0b060', shadow: '0 6px 18px rgba(0, 0, 0, .35)', scheme: 'dark', themeColor: '#14110e',
-        fog: '#2a2118', sky: '#3a2a1c', emissive: '#e0b060', bloom: '#f0d9a0', mix: 0, harmony: 0 },
+    { id: 'agora', name: 'Default', greek: '', tag: 'Renaissance · each area its own accent', scheme: 'dark',
+      // the default that paints nothing: Renaissance graphite since 2026-12-15 (AGORA's marble is retired). These equal olympus.css's :root
+      // values. Scenes keep their own colours (mix 0). A saved 'agora' reads as the painted Renaissance look ('night', RETIRED below).
+      tokens: { bg: '#0e0f11', bg2: '#16181b', glass: 'rgba(22, 24, 27, .88)', glass2: 'rgba(27, 29, 32, .96)', line: '#2a2d31',
+        edge: 'rgba(214, 218, 224, .32)', text: '#f1f2f4', dim: '#c9cdd3', accent: '#d6dae0', accent2: '#f1c14b', glow: '#d6dae0',
+        ok: '#77db89', bad: '#e0918a', warn: '#f1c14b', shadow: '0 6px 18px rgba(0, 0, 0, .35)', scheme: 'dark', themeColor: '#0e0f11',
+        fog: '#0b0c0d', sky: '#131518', emissive: '#d6dae0', bloom: '#eef0f3', mix: 0, harmony: 0 },
       jarvis: null },
     /* the five plain looks (2026-11-14, owner: "a different theme but keep everything the same, stuff-wise ... multiple theme options. Make it good").
        Only colour, surface, heading / number type and corner radius change; every word and number stays. Every text colour is >= 4.5:1 on the
@@ -206,13 +226,8 @@
         neb1: '40,60,120', neb2: '156,122,38', neb3: '60,90,160', grid: '.04', scan: '0' } }),
     /* the twelve style looks (2026-11-14, the lead's specs; contrast fixed where it failed AA: Amber's muted, Stocks Light's blue / green,
        Neo Brutal's pink text on yellow (pink stays the button), Carbon Red's red text, Sunset's lower sky darkened) */
-    /* OLYMPUS NIGHT (owner 2026-11-20): the default look; gold only as a bright accent, its dark steps violet (nightLook) */
-    nightLook(look({ id: 'night', group: 'dark', name: 'Olympus Night', tag: 'Black · violet glow · bright gold accents · default', scheme: 'dark',
-      c: { bg: '#000000', card: '#0d0b13', line: '#3e255e', text: '#ebe9f1', soft: '#c8c3d4', muted: '#898497', accent: '#f1c14b', up: '#77db89', down: '#ef4444', warn: '#f1c14b' },
-      s: { page: 'radial-gradient(120% 50% at 50% -8%, #1a1029 0%, transparent 58%), linear-gradient(180deg, #000000, #000000)',
-        card: 'linear-gradient(180deg, #16131e, #020204)', border: '1px solid #3e255e', radius: '20px', radiusS: '14px', radiusL: '24px',
-        shadow: '0 0 0 1px rgba(157, 89, 238, .06), 0 10px 30px rgba(0, 0, 0, .55), 0 0 24px rgba(157, 89, 238, .10)', blur: 'none',
-        title: SANS, weight: '700', track: '-.01em', btn: '#f1c14b', btnFg: '#000000' } })),
+    /* RENAISSANCE (owner 2026-12-15): the default look (renLook above; the old violet OLYMPUS NIGHT is retired) */
+    renLook('neutral'),
     look({ id: 'aurora', group: 'dark', name: 'Glass Aurora', tag: 'Frosted glass · violet and teal light', scheme: 'dark',
       c: { bg: '#0d1020', card: 'rgba(255, 255, 255, .07)', line: 'rgba(255, 255, 255, .16)', text: '#f5f6ff', soft: '#dcdff2', muted: '#c3c7e2', accent: '#9ad8ff', up: '#3ccf7a', down: '#ff7b72' },
       s: { page: 'radial-gradient(120% 60% at 10% 0%, #2c2060 0%, transparent 60%), radial-gradient(100% 60% at 100% 30%, #0a424a 0%, transparent 55%), linear-gradient(180deg, #0b0b1a, #0d1020)',
@@ -325,7 +340,7 @@
         btn: 'linear-gradient(180deg, #e2c983, #b8953a)', btnFg: '#1e1608' },
       stage: { bg: '#15130f', card: '#1e1b16', line: '#3a352c', text: '#f7f3ea', soft: '#d3cbbd', muted: '#a39b8c', accent: '#d9b866', up: '#7cc370', down: '#f07a6a' } }),
     /* the earlier looks (2026-11-03), kept selectable in Jarvis's Look sheet and Settings; the Gate shows Agora + the 31 above, in groups */
-    { id: 'olympus', name: 'Olympus Night', greek: 'ΟΛΥΜΠΟΣ', tag: 'Violet + gold · the old look', scheme: 'dark',
+    { id: 'olympus', name: 'Violet (retired)', greek: '', tag: 'The old violet look: shows the default now', scheme: 'dark',
       tokens: { bg: '#04050c', bg2: '#0d0620', glass: 'rgba(9, 11, 22, .74)', glass2: 'rgba(14, 8, 30, .92)', line: 'rgba(255, 255, 255, .12)',
         edge: 'rgba(168, 85, 247, .38)', text: '#f3f5fb', dim: 'rgba(214, 220, 236, .66)', accent: '#a855f7', accent2: '#ffc94a', glow: '#a95cff',
         ok: '#4ade80', bad: '#ff4d6d', warn: '#fbbf24', shadow: '0 12px 40px rgba(0, 0, 0, .45)', scheme: 'dark', themeColor: '#000000',
@@ -333,7 +348,7 @@
       jarvis: { bg: '#03010a', bg2: '#0d0620', pr: '14,8,30', txt: '#efe9ff', mut: '#958ab3', dim: '#1f1538', dim2: '#3a2766', dim3: '#5233a0',
         c: '#a95cff', c2: '#6d28d9', c3: '#22d3ee', cr: '169,92,255', cr2: '109,40,217', cr3: '226,214,255', tint: '#f5d0fe',
         neb1: '124,58,237', neb2: '37,99,235', neb3: '34,211,238', grid: '.06', scan: '.03' } },
-    { id: 'zeus', name: 'Zeus Storm', greek: 'ΖΕΥΣ', tag: 'Electric blue · lightning', scheme: 'dark',
+    { id: 'zeus', name: 'Storm', greek: '', tag: 'Electric blue · lightning', scheme: 'dark',
       tokens: { bg: '#02050f', bg2: '#071430', glass: 'rgba(6, 14, 34, .74)', glass2: 'rgba(8, 20, 46, .92)', line: 'rgba(170, 210, 255, .16)',
         edge: 'rgba(120, 190, 255, .48)', text: '#f2f8ff', dim: 'rgba(200, 220, 245, .72)', accent: '#4da3ff', accent2: '#e8f4ff', glow: '#7cc4ff',
         ok: '#4ade80', bad: '#ff5c7a', warn: '#fcd34d', shadow: '0 12px 40px rgba(0, 6, 24, .55)', scheme: 'dark', themeColor: '#02050f',
@@ -341,7 +356,7 @@
       jarvis: { bg: '#02050f', bg2: '#071430', pr: '6,16,40', txt: '#eef6ff', mut: '#8fa8c8', dim: '#0c2142', dim2: '#163a6e', dim3: '#1f56a8',
         c: '#4da3ff', c2: '#1d4ed8', c3: '#e8f4ff', cr: '77,163,255', cr2: '29,78,216', cr3: '220,238,255', tint: '#eef7ff',
         neb1: '29,78,216', neb2: '125,211,252', neb3: '232,244,255', grid: '.06', scan: '.03' } },
-    { id: 'poseidon', name: 'Poseidon', greek: 'ΠΟΣΕΙΔΩΝ', tag: 'Deep ocean · aqua', scheme: 'dark',
+    { id: 'poseidon', name: 'Deep Sea', greek: '', tag: 'Deep ocean · aqua', scheme: 'dark',
       tokens: { bg: '#00080c', bg2: '#032029', glass: 'rgba(2, 20, 28, .74)', glass2: 'rgba(3, 28, 38, .92)', line: 'rgba(120, 255, 240, .15)',
         edge: 'rgba(46, 230, 210, .45)', text: '#e6fffb', dim: 'rgba(180, 232, 226, .70)', accent: '#19e3c9', accent2: '#38bdf8', glow: '#2ef2d0',
         ok: '#4ade80', bad: '#ff5c7a', warn: '#fbbf24', shadow: '0 12px 40px rgba(0, 12, 16, .55)', scheme: 'dark', themeColor: '#00080c',
@@ -349,7 +364,7 @@
       jarvis: { bg: '#00080c', bg2: '#032029', pr: '4,30,38', txt: '#e6fffb', mut: '#7fb8b2', dim: '#07303a', dim2: '#0b5560', dim3: '#0f7e86',
         c: '#19e3c9', c2: '#0e7490', c3: '#38bdf8', cr: '25,227,201', cr2: '14,116,144', cr3: '190,255,246', tint: '#d6fffa',
         neb1: '14,116,144', neb2: '13,148,136', neb3: '56,189,248', grid: '.05', scan: '.025' } },
-    { id: 'hades', name: 'Hades', greek: 'ΑΙΔΗΣ', tag: 'Black · ember red', scheme: 'dark',
+    { id: 'hades', name: 'Ember', greek: '', tag: 'Black · ember red', scheme: 'dark',
       tokens: { bg: '#050102', bg2: '#1a0505', glass: 'rgba(18, 4, 4, .78)', glass2: 'rgba(26, 6, 5, .93)', line: 'rgba(255, 110, 80, .16)',
         edge: 'rgba(255, 69, 40, .45)', text: '#fff0eb', dim: 'rgba(232, 190, 180, .70)', accent: '#ff4528', accent2: '#ff9a3c', glow: '#ff3d1f',
         ok: '#4ade80', bad: '#ff6b81', warn: '#fbbf24', shadow: '0 12px 40px rgba(0, 0, 0, .6)', scheme: 'dark', themeColor: '#050102',
@@ -357,7 +372,7 @@
       jarvis: { bg: '#050102', bg2: '#1a0505', pr: '26,6,4', txt: '#fff0eb', mut: '#b48a80', dim: '#2a0a07', dim2: '#5a140c', dim3: '#8f1e10',
         c: '#ff4528', c2: '#b91c1c', c3: '#ff9a3c', cr: '255,69,40', cr2: '185,28,28', cr3: '255,214,200', tint: '#ffe4dc',
         neb1: '153,27,27', neb2: '234,88,12', neb3: '255,154,60', grid: '.05', scan: '.035' } },
-    { id: 'athena', name: 'Athena', greek: 'ΑΘΗΝΑ', tag: 'Marble · silver · olive', scheme: 'light',
+    { id: 'athena', name: 'Olive Light', greek: '', tag: 'Marble · silver · olive', scheme: 'light',
       // the light theme: marble page, ink text (WCAG AA checked), olive accents. The 3D stage stays a dusk olive-slate (light
       // fog would wash every glow out), and the 'stage' palette dresses the HUD that floats on it.
       tokens: { bg: '#f3f1ea', bg2: '#ffffff', glass: 'rgba(255, 255, 255, .74)', glass2: 'rgba(255, 255, 255, .94)', line: 'rgba(52, 58, 42, .16)',
@@ -370,7 +385,7 @@
       jarvis: { bg: '#f3f1ea', bg2: '#ffffff', pr: '255,255,255', txt: '#1d211a', mut: '#4f5648', dim: '#dcdccf', dim2: '#b9bca8', dim3: '#8c9470',
         c: '#55631f', c2: '#3f4a1c', c3: '#3d4718', cr: '85,99,31', cr2: '63,74,28', cr3: '52,60,24', tint: '#fbfbf5',
         neb1: '154,168,106', neb2: '176,184,196', neb3: '214,206,180', grid: '.04', scan: '0' } },
-    { id: 'apollo', name: 'Apollo', greek: 'ΑΠΟΛΛΩΝ', tag: 'Sunrise gold · orange', scheme: 'dark',
+    { id: 'apollo', name: 'Sunrise', greek: '', tag: 'Sunrise gold · orange', scheme: 'dark',
       tokens: { bg: '#0a0502', bg2: '#2a1204', glass: 'rgba(30, 14, 4, .74)', glass2: 'rgba(40, 19, 6, .92)', line: 'rgba(255, 200, 120, .17)',
         edge: 'rgba(255, 180, 60, .48)', text: '#fff6e8', dim: 'rgba(240, 215, 180, .72)', accent: '#ffb020', accent2: '#ff6a1a', glow: '#ffc94a',
         ok: '#4ade80', bad: '#ff5c7a', warn: '#fde047', shadow: '0 12px 40px rgba(12, 4, 0, .55)', scheme: 'dark', themeColor: '#0a0502',
@@ -378,7 +393,7 @@
       jarvis: { bg: '#0a0502', bg2: '#2a1204', pr: '34,16,6', txt: '#fff6e8', mut: '#c4a27c', dim: '#3a1d08', dim2: '#6e3810', dim3: '#a85a14',
         c: '#ffb020', c2: '#ea580c', c3: '#ffe08a', cr: '255,176,32', cr2: '234,88,12', cr3: '255,236,190', tint: '#fff3d6',
         neb1: '234,88,12', neb2: '251,191,36', neb3: '255,120,60', grid: '.06', scan: '.03' } },
-    { id: 'artemis', name: 'Artemis', greek: 'ΑΡΤΕΜΙΣ', tag: 'Moonlight · silver · indigo', scheme: 'dark',
+    { id: 'artemis', name: 'Moonlight', greek: '', tag: 'Moonlight · silver · indigo', scheme: 'dark',
       tokens: { bg: '#03040c', bg2: '#10142e', glass: 'rgba(10, 12, 30, .74)', glass2: 'rgba(14, 17, 40, .92)', line: 'rgba(200, 210, 255, .15)',
         edge: 'rgba(180, 195, 255, .45)', text: '#f1f3ff', dim: 'rgba(200, 206, 235, .70)', accent: '#b8c4ff', accent2: '#7dd3fc', glow: '#c7d2fe',
         ok: '#4ade80', bad: '#ff5c7a', warn: '#fbbf24', shadow: '0 12px 40px rgba(0, 0, 12, .55)', scheme: 'dark', themeColor: '#03040c',
@@ -533,13 +548,16 @@
   // ('le.theme'), not the phone's setting: a light phone without that choice gets night there too (QA 2026-11-21: it showed AGORA's brown)
   function ownLight() { try { var m = d.querySelector('meta[name="color-scheme"]'); return (pageId() === 'today' && get('le.theme') === '"light"') || !!(m && /light/.test(m.getAttribute('content') || '')); } catch (e) { return false; } }
   function lightPhone() { try { return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches); } catch (e) { return false; } }
-  function implicit() { var v = get(KEY); return get(NIGHTKEY) !== '1' && (!v || v === DEFAULT || (v === 'olympus' && get(VKEY) !== '2')); }
+  // RETIRED looks (owner 2026-12-15, "I want all that Greek themed removed"): AGORA's marble and bronze and the old violet OLYMPUS read as the
+  // default (Renaissance) even when they were picked on purpose; their ids stay (a saved choice or an old link never breaks)
+  var RETIRED = { agora: 1, olympus: 1 };
+  function implicit() { var v = get(KEY); return !v || !!RETIRED[v] || (get(NIGHTKEY) !== '1' && v === DEFAULT); }
   function stored() {
     if (get(KEY) === PREFERRED && get(NIGHTKEY) === '1' && get(NIGHTV) !== '2') { del(KEY); del(NIGHTKEY); put(NIGHTV, '2'); }
     // not on Jarvis, nor on a light phone on a page with its own light mode (ownLight). Every other app has no light mode: a light
     // phone got AGORA's brown there (DESIGN QA 2026-11-21), so it gets OLYMPUS NIGHT like a dark one
     if (implicit()) return pageId() === 'jarvis' || (lightPhone() && ownLight()) ? DEFAULT : PREFERRED;
-    var v = get(KEY); if (v === 'olympus' && get(VKEY) !== '2') return DEFAULT; return by[v] ? v : DEFAULT;
+    var v = get(KEY); return by[v] ? v : DEFAULT;
   }
   /* MIX (2026-11-14, owner via the lead: "a combined type of thing where some dashboards have others"): besides one look for everything
    * ('olympus.theme'), 'olympus.themeMix' = { district: { trading: 'amber', money: 'stocks', life: 'forest', worlds: 'aurora' },
@@ -559,11 +577,28 @@
     var a = m.app && m.app[p], dd = (m.of && m.of[p]) || (p === 'today' ? 'trading' : ''), ds = dd && m.district && m.district[dd];
     return by[a] ? a : by[ds] ? ds : g;
   }
+  /* AREA: the page's catalog group (gate-catalog.js arena; Plan & Day / Me by hub), copied here for the first paint
+   * (tests/test_no_greek_theme.py checks it). Not listed = neutral; <html data-oly-area> wins. */
+  var AREA_OF = (function (m) { var o = {}, a, q, l; for (a in m) { l = m[a].split(' '); for (q = 0; q < l.length; q++) o[l[q]] = a; } return o; })({
+    trading: 'ares helios herald delphi forum pythia kairos oracle pantheon pheme chronos nq pillars brain warroom today argus board aegis pnyx labyrinth demeter fates moirai odeon nemesis kronos trading why apollo journal kratos epilogue',
+    money: 'ledger harmonia hermes hera chrysos argo plutus oikos mint mercury arbiter business widget',
+    plan: 'planner mind lyceum nike arena',
+    kalshi: 'kalshi dionysus sibyl kalshicity tyche',
+    web: 'agency'
+  });
+  function pageArea() { var a = root.getAttribute('data-oly-area'); return a && AREAS[a] ? a : AREA_OF[pageId()] || 'neutral'; }
+  var areaLooks = {};
+  /** a look as THIS page wears it: the Renaissance look in the page's area accent (area = 'neutral' for the plain one); any other look as it is */
+  function themeFor(id, area) {
+    var th = theme(id); if (th.id !== PREFERRED) return th;
+    var a = area === undefined ? pageArea() : area;
+    return a === 'neutral' || !AREAS[a] ? th : areaLooks[a] || (areaLooks[a] = renLook(a));
+  }
   // PREVIEW (2026-11-14, team T2: the Gate's picker): a look shown on this page only, nothing stored (a long-press or a hover on a swatch)
   var previewId = null;
   function effective() { return previewId || lookFor(pageId(), readMix(), stored()); }
-  function tokens(id, where) {
-    var t = theme(id), out = {}, k;
+  function tokens(id, where, area) {
+    var t = themeFor(id, area), out = {}, k;
     for (k in t.tokens) out[k] = t.tokens[k];
     if (where === 'stage' && t.stage) for (k in t.stage) out[k] = t.stage[k];
     out.id = t.id; out.name = t.name; out.greek = t.greek;
@@ -579,8 +614,8 @@
    * stays; only the frost goes. Off by default. */
   function noBlur() { return get(NOBLUR_KEY) === '1' || !!(root.hasAttribute && root.hasAttribute('data-oly-noblur')); }
   /** what a look paints on <html> for a place ('page' | 'stage'), computed, nothing touched: { id, scheme, meta, style, vars, jarvis } */
-  function paintOf(id, w, ramp) {
-    var t = tokens(id, w), th = theme(id), vars = {}, k, styled = false;
+  function paintOf(id, w, ramp, area) {
+    var t = tokens(id, w, area), th = themeFor(id, area), vars = {}, k, styled = false;
     for (k in CSS) vars['--oly-' + CSS[k]] = String(t[k]);
     vars['--oly-tone-rgb'] = rgbOf(t.accent).join(', ');
     vars['--oly-glow-rgb'] = rgbOf(t.glow).join(', ');
@@ -616,7 +651,7 @@
   }
   function cacheLooks() {
     var u = inUse(), ws = ['page', 'stage'], id, q;
-    for (id in u) if (id !== DEFAULT) for (q = 0; q < ws.length; q++) putLook(ws[q], id, paintOf(id, ws[q]));
+    for (id in u) if (id !== DEFAULT) for (q = 0; q < ws.length; q++) putLook(ws[q], id, paintOf(id, ws[q], undefined, 'neutral'));
     try {                                                       // the copies of looks no longer in use go (a few KB each)
       var drop = [];
       for (q = 0; q < localStorage.length; q++) { var key = localStorage.key(q); if (key && key.indexOf(LOOK_KEY + '.') === 0 && !u[key.split('.').pop()]) drop.push(key); }
@@ -626,17 +661,17 @@
   /** paints <html>: the default theme writes nothing (the stylesheets' own values = today's look) */
   function apply(w, opts) {
     where = w || where || 'stage';
-    var id = effective(), t = tokens(id, where), st = root.style, k, styled = false;
+    var id = effective(), area = pageArea(), t = tokens(id, where, area), st = root.style, k, styled = false;
     for (k = 0; k < painted.length; k++) st.removeProperty(painted[k]);
     painted = [];
     var paint = function (name, v) { st.setProperty(name, v); painted.push(name); };
     if (id !== DEFAULT) {
       // opts.ramp = false keeps a page's own look (Zenith's own light mode): the tokens only
       var ramp = !opts || opts.ramp === undefined || (typeof opts.ramp === 'function' ? opts.ramp(t, id) : opts.ramp);
-      var P = paintOf(id, where, ramp);
+      var P = paintOf(id, where, ramp, area);
       for (k in P.vars) paint(k, P.vars[k]);
       styled = !!P.style;
-      if (ramp && !previewId) putLook(where, id, P);
+      if (ramp && !previewId) putLook(where, id, themeFor(id, area) === theme(id) ? P : paintOf(id, where, ramp, 'neutral'));
       // the older per-page copy (a <head> cached before 2026-11-14 still reads it); a preview is never copied
       if (!previewId) put(PAINT_KEY + '.' + where + '.' + pageId(), JSON.stringify({ id: id, scheme: P.scheme, meta: P.meta, style: P.style, vars: P.vars }));
       if (opts && opts.jarvis && P.jarvis) for (k in P.jarvis) paint(k, P.jarvis[k]);
@@ -644,6 +679,7 @@
     } else if (!previewId) { del(PAINT_KEY + '.' + where + '.' + pageId()); }
     if (styled) root.setAttribute('data-oly-style', id); else root.removeAttribute('data-oly-style');
     root.setAttribute('data-oly-theme', id);
+    root.setAttribute('data-oly-area', area);
     root.setAttribute('data-oly-scheme', t.scheme);
     if (opts && opts.meta && id !== DEFAULT) {
       var m = d.querySelector('meta[name="theme-color"]');
@@ -698,7 +734,7 @@
     },
     /** the looks the Gate shows: the default, the five colour looks and the style looks */
     plain: function () { var o = []; for (var q = 0; q < THEMES.length; q++) if (THEMES[q].id === DEFAULT || THEMES[q].plain) o.push(THEMES[q]); return o; },
-    list: function () { return THEMES.slice(); },
+    list: function () { return THEMES.filter(function (t) { return t.id !== 'olympus'; }); },   // the retired violet look is not offered (owner 2026-12-15)
     get: function (id) { return theme(id); },
     /** this page's look (the mix applied); global() = the one look for everything; page() = this page's id */
     id: effective,

@@ -36,7 +36,7 @@
 //   CSS hooks on the Jarvis page: --zm-z (the layer's z-index, default 2147483000) and --zm-safe-top / -right / -bottom /
 //   -left (override the screen's safe areas, e.g. in a test; default env(safe-area-inset-*)). The look follows the page's
 //   theme: --c (border, glow), --c2, --c3 (highlights), --pr (glass), --txt, --fh (Orbitron labels); without them the
-//   Jarvis violet: #a855f7 / #c084fc on rgba(12,10,20,.85).
+//   Jarvis graphite (2026-12-15, the violet retired): #7d8083 / #9c9fa2 on rgba(8,11,14,.85).
 //   Zenith's side: index.html's head (inside-Jarvis detection, the safe areas) and embed.js (the protocol, the settings
 //   code "bring my Zenith settings": which keys move and which never do is listed at the top of embed.js).
 //   Tested by tests/test_zenith_mode.py.
@@ -110,7 +110,7 @@ export function zenithRouteFor(text) {
 const CSS = `
 .zm-root{position:fixed;inset:0;z-index:var(--zm-z,2147483000);background:#07080c;opacity:0;visibility:hidden;pointer-events:none;
   transition:opacity .2s ease,visibility 0s linear .2s;
-  --zm-cr:168,85,247;--zm-c2r:192,132,252;--zm-c3r:192,132,252;--zm-pr:12,10,20;--zm-txt:var(--txt,#ece9f2);
+  --zm-cr:125,128,131;--zm-c2r:156,159,162;--zm-c3r:156,159,162;--zm-pr:8,11,14;--zm-txt:var(--txt,#e7eaed);
   --zm-fh:var(--fh,"Orbitron","Bahnschrift","Segoe UI",system-ui,-apple-system,sans-serif)}
 .zm-root.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .2s ease}
 .zm-frame{position:absolute;inset:0;width:100%;height:100%;border:0;margin:0;padding:0;display:block;background:#07080c;color-scheme:dark}
@@ -195,7 +195,7 @@ export function mountZenithMode(opts = {}) {
   host.appendChild(root);
 
   // the hub's theme (Jarvis: --c / --c2 / --c3 / --pr on <html data-theme>, any CSS colour or an "r,g,b" token) carries over
-  // to the control and its chips; violet (#a855f7 / #c084fc on rgba(12,10,20,.85)) when the page has none
+  // to the control and its chips; graphite (#7d8083 / #9c9fa2 on rgba(8,11,14,.85)) when the page has none
   const cprobe = doc.createElement('i');
   cprobe.setAttribute('aria-hidden', 'true');
   cprobe.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden;pointer-events:none';
@@ -213,10 +213,10 @@ export function mountZenithMode(opts = {}) {
   function theme() {
     const cs = win.getComputedStyle(doc.documentElement), g = (k) => rgbOf(cs.getPropertyValue(k));
     const put = (k, v) => root.style.setProperty(k, v.join(','));
-    put('--zm-cr', g('--c') || [168, 85, 247]);
-    put('--zm-c2r', g('--c2') || [192, 132, 252]);
-    put('--zm-c3r', g('--c3') || g('--c2') || [192, 132, 252]);
-    put('--zm-pr', g('--pr') || [12, 10, 20]);
+    put('--zm-cr', g('--c') || [125, 128, 131]);
+    put('--zm-c2r', g('--c2') || [156, 159, 162]);
+    put('--zm-c3r', g('--c3') || g('--c2') || [156, 159, 162]);
+    put('--zm-pr', g('--pr') || [8, 11, 14]);
   }
   theme();
   const themeObs = new win.MutationObserver(theme);

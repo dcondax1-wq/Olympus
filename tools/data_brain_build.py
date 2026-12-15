@@ -153,7 +153,7 @@ def city():
     s = d.get("summary", {})
     data, guard = s.get("data", {}), s.get("guard", {})
     gold = (guard.get("classes") or {}).get("gold", 0)
-    return {"id": "city", "title": "Data City", "icon": "city", "what": "Every pattern idea tried on 5 years of NQ, as a city (now inside Cities and Hellas)",
+    return {"id": "city", "title": "Data City", "icon": "city", "what": "Every pattern idea tried on 5 years of NQ, as a 3D city (inside Cities)",
             "big": [int(guard.get("tried") or 0), "ideas tried"],
             "stats": [["tested", n_(int(guard.get("tested") or 0))], ["gold", str(gold)], ["trading days", n_(int(data.get("days") or 0))]],
             "line": f"{n_(int(data.get('events') or 0))} market events, {data.get('first_day', '')} to {data.get('last_day', '')}.", "state": "ok",
@@ -182,7 +182,7 @@ def decisions():
 def catalog():
     d = load("pinakes/catalog.json")
     t = d.get("totals", {})
-    return {"id": "catalog", "title": "Data catalogue", "icon": "table", "what": "Every table Olympus keeps, browsable and searchable (Pinakes)",
+    return {"id": "catalog", "title": "Data catalogue", "icon": "table", "what": "Every table Olympus keeps, browsable and searchable",
             "big": [int(t.get("tables") or 0), "tables"],
             "stats": [["rows", n_(int(t.get("rows") or 0))], ["districts", str(len(d.get("districts", [])))]],
             "line": ", ".join(f"{k} {v.get('tables', 0)}" for k, v in (d.get("counts") or {}).items()), "state": "ok",

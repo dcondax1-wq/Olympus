@@ -149,7 +149,7 @@ def test_page():
                   d["demo"] and d["cards"] == 3 and d["ans"] == "Leave the bot alone" and d["clock"] == "09:41" and d["phase"] == "New York day" and d["tl"] == 1 and "(+0.7R)" in d["tl0"], d)
             check("c. 'Drawdown left $X of $max loss' on every eval card (Zlarior $1,420 of $2,000, ATLAS $840 of $1,000, BLITZ $560 of $1,000)",
                   d["dd"] == ["Drawdown left $1,420 of $2,000 max loss", "Drawdown left $840 of $1,000 max loss", "Drawdown left $560 of $1,000 max loss"], d["dd"])
-            check("c. the AGORA look: a serif title, a warm dark body (not black), data-theme agora, one h1, a spoken status line", any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")) and d["bg"] != "rgb(0, 0, 0)" and d["theme"] == "agora" and d["h1"] == 1 and "Leave the bot alone" in d["status"], d)
+            check("c. the Renaissance look (owner 2026-12-15): an Inter title, no serif, a graphite body, data-theme agora (the kit token name), one h1, a spoken status line", AK.ren_font(d["font"]) and d["bg"] != "rgb(0, 0, 0)" and d["theme"] == "agora" and d["h1"] == 1 and "Leave the bot alone" in d["status"], d)
             check("c. ?demo=1 never reads the real files", d["reads"] == 0 and not any("home.json" in u for u in seen), seen[-6:])
             AK.shot(p, "hestia-demo")
             t = AK.taps(p)

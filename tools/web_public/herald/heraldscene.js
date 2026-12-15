@@ -18,11 +18,11 @@ function sheetTexture(kicker, lines) {
   g.fillStyle = 'rgba(140,100,50,0.06)'; for (let i = 0; i < 900; i++) g.fillRect((i * 97) % 720, (i * 61) % 500, 6, 1);       // papyrus fibres
   g.strokeStyle = '#9c6b3c'; g.lineWidth = 3; g.strokeRect(18, 18, 684, 464); g.lineWidth = 1; g.strokeRect(28, 28, 664, 444);
   g.fillStyle = '#7a5a2c'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = '600 30px Georgia, "Times New Roman", serif'; g.fillText(kicker || 'The Olympus Herald', 360, 78, 620);
+  g.font = '600 30px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText(kicker || 'The Olympus Herald', 360, 78, 620);
   g.fillStyle = '#9c6b3c'; g.fillRect(250, 108, 220, 2);
   g.fillStyle = '#2a2217';
   const n = Math.max(1, lines.length), size = n <= 2 ? 68 : n === 3 ? 58 : 50, lh = size * 1.18, y0 = 290 - ((n - 1) * lh) / 2;
-  g.font = `600 ${size}px 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif`;
+  g.font = `600 ${size}px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif`;
   lines.forEach((ln, i) => g.fillText(ln, 360, y0 + i * lh, 630));
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;

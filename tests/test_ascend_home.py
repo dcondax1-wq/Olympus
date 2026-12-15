@@ -3,7 +3,7 @@ Center (renaissance/activity.html), day-ascend-home 2026-12-09.
 
     python -X utf8 -m tests.test_ascend_home            (about 1-2 min; no network: every request off the local port is aborted)
 
-a. static: the three pages (OLYMPUS NIGHT tokens, ob2.css, theme-color #000, data-ag-nonav), no 'BLITZ', no 6+ digit account-like number,
+a. static: the three pages (graphite tokens, ob2.css, theme-color #000, data-ag-nonav), no 'BLITZ', no 6+ digit account-like number,
    no outside host but Google Fonts; the old Home's big red net figure and the hard-coded "Recurring $0" are gone; storage in try / catch.
 b. node: fincore.js (the money buckets never mixed: drafts and sim never in a total; months; bills; Freedom from REAL income only, sim and
    ESTIMATES listed as not counted; the readiness gate; export / import refuses foreign files) and actcore.js (only live trades, never an
@@ -42,12 +42,14 @@ def read(rel):
 
 def static():
     css = read("ob2.css")
-    check("a. ob2.css: the OLYMPUS NIGHT tokens (black #000, cards #16131e, violet #3e255e / #4d2e76, glow #9d59ee, gold #f1c14b, mint #77db89), no brown / olive",
-          all(c in css.lower() for c in ("#000", "#16131e", "#3e255e", "#4d2e76", "#9d59ee", "#f1c14b", "#77db89"))
+    # owner 2026-12-15: the violet OLYMPUS NIGHT is retired; ob2 is graphite (same contrast), gold + mint accents, no purple, no brown / olive
+    check("a. ob2.css: the graphite tokens (black #000, cards #121518, grey outlines #2f3235 / #3b3e41, glow #7a7d80, gold #f1c14b, mint #77db89), no violet, no brown / olive",
+          all(c in css.lower() for c in ("#000", "#121518", "#2f3235", "#3b3e41", "#7a7d80", "#f1c14b", "#77db89"))
+          and not re.search(r"#(16131e|3e255e|4d2e76|9d59ee)", css, re.I)
           and not re.search(r"#(8b5a2b|a0522d|6b8e23|808000|556b2f)", css, re.I))
     for rel in PAGES:
         h = read(rel)
-        tc = "#0e0f11" if rel == "home.html" else "#000000"   # day-home8 2026-12-10: Home is the owner's gray look (html.h8), the other two stay OLYMPUS NIGHT
+        tc = "#0e0f11" if rel == "home.html" else "#000000"   # day-home8 2026-12-10: Home is the owner's gray look (html.h8), the other two stay black (graphite cards)
         check(f"a. {rel}: data-ag-nonav, charset, viewport-fit=cover, theme-color {tc}, base + obsidian + ob2 css, body t-obsidian ob2, the 6-tab bar (+ Data)",
               re.search(r"<html[^>]*data-ag-nonav", h) and '<meta charset="utf-8">' in h and "viewport-fit=cover" in h and f'<meta name="theme-color" content="{tc}">' in h
               and h.find("base.css") < h.find("obsidian.css") < h.find("ob2.css") and 'class="t-obsidian ob2"' in h and h.count('<li><a href="') == 6)

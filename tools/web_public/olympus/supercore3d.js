@@ -6,7 +6,7 @@
 // dispose() frees every geometry / material / texture and releases the WebGL context (forceContextLoss): the Home keeps no context.
 import * as THREE from '../jarvis/three.module.min.js';
 
-const VIOLET = new THREE.Color('#9d59ee'), GOLD = new THREE.Color('#f1c14b'), MINT = new THREE.Color('#77db89'), LINE = new THREE.Color('#4d2e76');
+const VIOLET = new THREE.Color('#7a7d80'), GOLD = new THREE.Color('#f1c14b'), MINT = new THREE.Color('#77db89'), LINE = new THREE.Color('#3b3e41');
 
 const BOX_V = `
 attribute float aWake;
@@ -128,8 +128,8 @@ export function create(canvas, o) {
     });
     mesh.frustumCulled = false; scene.add(mesh); return mesh;
   }
-  boxes(o.towers, 0.9, new THREE.Color('#06040b'), new THREE.Color('#3e255e').multiplyScalar(0.8), VIOLET.clone().multiplyScalar(0.35), 0.03);
-  boxes(o.racks, 0.6, new THREE.Color('#16131e'), LINE.clone(), VIOLET.clone(), 0.035);
+  boxes(o.towers, 0.9, new THREE.Color('#020508'), new THREE.Color('#2f3235').multiplyScalar(0.8), VIOLET.clone().multiplyScalar(0.35), 0.03);
+  boxes(o.racks, 0.6, new THREE.Color('#121518'), LINE.clone(), VIOLET.clone(), 0.035);
 
   // the LEDs on the racks' aisle faces
   const leds = [];
@@ -175,7 +175,7 @@ export function create(canvas, o) {
   core.add(new THREE.Mesh(new THREE.SphereGeometry(0.4, 32, 16), new THREE.ShaderMaterial({ vertexShader: CORE_V, fragmentShader: CORE_F, uniforms: cU, ...ADD })));
   const latM = new THREE.LineBasicMaterial({ color: GOLD, ...ADD, opacity: 0.8 });
   const lattice = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(0.44, 1)), latM); core.add(lattice);
-  const ringM = new THREE.LineBasicMaterial({ color: new THREE.Color('#c9a7ff'), ...ADD, opacity: 0.7 }), rings = [];
+  const ringM = new THREE.LineBasicMaterial({ color: new THREE.Color('#b4b7ba'), ...ADD, opacity: 0.7 }), rings = [];
   for (let i = 0; i < 3; i++) {
     const pts = []; for (let k = 0; k <= 64; k++) { const a = k / 64 * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * 0.62, Math.sin(a) * 0.62, 0)); }
     const ring = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), ringM); ring.rotation.set(i * 1.05, i * 0.6, 0); core.add(ring); rings.push(ring);

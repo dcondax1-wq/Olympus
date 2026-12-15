@@ -49,7 +49,7 @@ void main() {
 }`;
 def('marbleFloor', 'a polished veined-marble floor; on ultra / high it also mirrors the scene (planar reflection, needs opts.renderer or a { scene, camera, renderer } target)', (t, o, ctx) => {
   const p = parts(t, o), size = o.size || 26, y = o.y === undefined ? 0 : o.y;
-  const base = new THREE.Mesh(floorGeo(size), keepTextures(marble({ gold: o.gold !== false, color: o.color || '#34303f', vein: '#9a93b8' })));
+  const base = new THREE.Mesh(floorGeo(size), keepTextures(marble({ gold: o.gold !== false, color: o.color || '#2f3235', vein: '#95989b' })));
   base.position.y = y; base.receiveShadow = true;
   ctx.scene(p.scene, base);
   const r = p.renderer;

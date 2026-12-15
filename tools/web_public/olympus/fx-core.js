@@ -92,7 +92,7 @@
     /** the theme's accent as [r, g, b] (0..255), read from --oly-accent-rgb */
     accent: function (name) {
       var v = (getComputedStyle(root).getPropertyValue(name || '--oly-accent-rgb') || '').split(',');
-      return v.length === 3 ? [+v[0] || 168, +v[1] || 85, +v[2] || 247] : [168, 85, 247];
+      return v.length === 3 ? [+v[0] || 168, +v[1] || 85, +v[2] || 247] : [125, 128, 131];
     },
     css: function (name, fallback) { var v = getComputedStyle(root).getPropertyValue(name); return (v && v.trim()) || fallback; },
   };

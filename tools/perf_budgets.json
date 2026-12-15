@@ -160,10 +160,10 @@
   },
   "nq": {
    "block_kb": 310,
-   "eager_js_kb": 640
+   "eager_js_kb": 648
   },
   "business": {
-   "block_kb": 310
+   "block_kb": 316
   },
   "trading": {
    "block_kb": 290
@@ -177,5 +177,5 @@
    "block_kb": 470
   }
  },
- "_note_static": "static: no browser, from the files (tools/perf_sweep.py --static --check). default = the target; an app's own line = today +10% (three: true = allowed for now, an ASK says to make it lazy)."
+ "_note_static": "static: no browser, from the files (tools/perf_sweep.py --static --check). default = the target; an app's own line = today +10% (three: true = allowed for now, an ASK says to make it lazy). 2026-12-15 day-skin-shell: nq eager JS 640 -> 648, business block 310 -> 316 KB (the shared Renaissance shell on every page: themes.js area accents, gate-nav plain names)."
 }

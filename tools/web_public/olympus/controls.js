@@ -174,16 +174,16 @@ const CSS = `
 .oc-hint.out{opacity:0;transform:translateY(8px)}
 .oc-hint.top{bottom:auto;top:calc(128px + env(safe-area-inset-top,0px))}
 .oc-plate{position:absolute;left:0;top:0;padding:3px 10px 4px;border-radius:999px;background:rgba(36,28,20,.72);color:#f3ead8;border:1px solid rgba(200,162,74,.5);white-space:nowrap;text-align:center;transform-origin:50% 100%;will-change:transform;transition:opacity .25s ease}
-.oc-plate b{display:block;font:600 13.5px/1.15 "Iowan Old Style",Palatino,Georgia,serif;letter-spacing:.02em}
+.oc-plate b{display:block;font:600 13.5px/1.15 Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif;letter-spacing:.02em}
 .oc-plate i{display:block;font-style:normal;font-size:10.5px;opacity:.82;max-width:150px;overflow:hidden;text-overflow:ellipsis}
 .oc-plate .oc-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
 .oc-ring{position:absolute;inset:0;z-index:40;pointer-events:auto;background:radial-gradient(circle at var(--rx,50%) var(--ry,50%),rgba(20,15,10,.0) 0,rgba(20,15,10,.28) 160px)}
 .oc-ring button{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;border:1.5px solid #9c6b3c;background:#efe5cf;color:#3a2a1c;box-shadow:0 5px 14px rgba(0,0,0,.35);font:600 11px/1.05 -apple-system,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;cursor:pointer;animation:oc-pop .22s ease-out both}
 .oc-ring button svg{width:22px;height:22px}
 .oc-ring button:focus-visible{outline:2px solid #c8a24a;outline-offset:3px}
-.oc-ring .oc-who{position:absolute;transform:translate(-50%,-100%);padding:4px 12px;border-radius:999px;background:rgba(36,28,20,.86);color:#f3ead8;font:600 14px/1.2 "Iowan Old Style",Palatino,Georgia,serif;white-space:nowrap}
+.oc-ring .oc-who{position:absolute;transform:translate(-50%,-100%);padding:4px 12px;border-radius:999px;background:rgba(36,28,20,.86);color:#f3ead8;font:600 14px/1.2 Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif;white-space:nowrap}
 @keyframes oc-pop{from{opacity:0}to{opacity:1}}
-.oc-cta{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2;pointer-events:auto;min-height:48px;padding:0 20px;border-radius:999px;border:1.5px solid #9c6b3c;background:#c8a24a;color:#2a1d10;font:600 15px/1 "Iowan Old Style",Palatino,Georgia,serif;letter-spacing:.02em;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:oc-pop .3s ease-out both;white-space:nowrap}
+.oc-cta{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2;pointer-events:auto;min-height:48px;padding:0 20px;border-radius:999px;border:1.5px solid #9c6b3c;background:#c8a24a;color:#2a1d10;font:600 15px/1 Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif;letter-spacing:.02em;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:oc-pop .3s ease-out both;white-space:nowrap}
 .oc-toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:rgba(36,28,20,.82);color:#f3ead8;font-size:13px;transition:opacity .4s ease;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
 .oc-toast.out{opacity:0}
 .oc-mark{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid rgba(239,229,207,.95);box-shadow:0 0 0 2px rgba(156,107,60,.6);animation:oc-mark .7s ease-out forwards}

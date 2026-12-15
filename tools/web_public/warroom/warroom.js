@@ -179,14 +179,14 @@ function drawChart(M) {
   if (ch.state === 'none' || !ch.candles.length) return;
   const R = 62, n = ch.candles.length, cw = (W - R - 8) / n, y = (p) => 8 + (1 - (p - ch.lo) / (ch.hi - ch.lo)) * (H - 26);
   ctx.font = '10px -apple-system, Segoe UI, Roboto, sans-serif';
-  ctx.strokeStyle = 'rgba(77,46,118,.35)'; ctx.lineWidth = 1;          // grid
-  for (let i = 0; i <= 4; i += 1) { const p = ch.lo + ((ch.hi - ch.lo) * i) / 4, yy = Math.round(y(p)) + 0.5; ctx.beginPath(); ctx.moveTo(4, yy); ctx.lineTo(W - R, yy); ctx.stroke(); ctx.fillStyle = 'rgba(169,156,194,.7)'; ctx.fillText(C.px(p), W - R + 4, yy + 3); }
+  ctx.strokeStyle = 'rgba(59,62,65,.35)'; ctx.lineWidth = 1;          // grid
+  for (let i = 0; i <= 4; i += 1) { const p = ch.lo + ((ch.hi - ch.lo) * i) / 4, yy = Math.round(y(p)) + 0.5; ctx.beginPath(); ctx.moveTo(4, yy); ctx.lineTo(W - R, yy); ctx.stroke(); ctx.fillStyle = 'rgba(159,162,165,.7)'; ctx.fillText(C.px(p), W - R + 4, yy + 3); }
   ch.candles.forEach((c, i) => {
     const x = 4 + i * cw + cw / 2, up = c.c >= c.o;
     ctx.strokeStyle = up ? 'rgba(119,219,137,.85)' : 'rgba(255,107,138,.85)'; ctx.fillStyle = up ? 'rgba(119,219,137,.75)' : 'rgba(255,107,138,.75)';
     ctx.beginPath(); ctx.moveTo(x, y(c.h)); ctx.lineTo(x, y(c.l)); ctx.stroke();
     const top = y(Math.max(c.o, c.c)), bh = Math.max(1, Math.abs(y(c.o) - y(c.c))); ctx.fillRect(x - cw * 0.32, top, cw * 0.64, bh);
-    const t = NB.et(c.t); if (t && i % 6 === 0) { ctx.fillStyle = 'rgba(169,156,194,.7)'; ctx.fillText(t.hm, Math.max(2, x - 12), H - 4); }
+    const t = NB.et(c.t); if (t && i % 6 === 0) { ctx.fillStyle = 'rgba(159,162,165,.7)'; ctx.fillText(t.hm, Math.max(2, x - 12), H - 4); }
   });
   for (const l of ch.levels) {                                          // the levels each bot watches + the armed / open trade lines
     const yy = Math.round(y(l.price)) + 0.5, col = l.kind === 'stop' ? '#ff6b8a' : l.kind === 'target' ? '#77db89' : l.color;

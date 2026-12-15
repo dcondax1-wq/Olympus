@@ -129,7 +129,7 @@ def test_page():
             check("c. DEMO (?demo=1): the chip, two weeks to pick (this week on), '+$687 (+1.6R)', right and wrong lists, five day bars, the example Mnemosyne card, the rule from it, never reads the real file",
                   d["demo"] and d["chips"] == ["Week of Nov 9", "Week of Nov 2"] and d["on"] == "Week of Nov 9" and d["big"] == "+$687 (+1.6R)" and d["right"] == 5 and d["wrong"] == 2 and "You interfered on 2" in d["disc"] and d["rule"] == "Once I am in, I do not touch the stop or the target"
                   and "Example journal" in d["note"] and d["bars"] == 5 and d["h1"] == 1 and d["reads"] == 0, d)
-            check("c. AGORA look: serif title", any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")))
+            check("c. Renaissance look (owner 2026-12-15): Inter title, no serif", AK.ren_font(d["font"]))
             AK.shot(p, "apollo-demo")
             p.locator("#weeks button").nth(1).click()
             p.wait_for_timeout(150)
@@ -145,7 +145,7 @@ def test_page():
             r = p.evaluate("""() => ({ demo: !document.querySelector('#demo').hidden, big: document.querySelector('#big').textContent, disc: document.querySelector('#discCard').innerText, rule: document.querySelector('#ruleText').textContent, note: document.querySelector('#discNote').textContent,
               ls: Object.keys(localStorage).filter((k) => /journal|apollo/.test(k)) })""")
             check("c. the real trades file: no DEMO chip, '+$769 (+1.8R)', Mnemosyne's card from this phone (not the example), the owner's own rule, and Apollo wrote nothing to storage",
-                  not r["demo"] and r["big"] == "+$769 (+1.8R)" and "followed the plan on all 3" in r["disc"] and r["rule"] == "No new trades after a loss" and "From your Mnemosyne" in r["note"] and r["ls"] == ["journal.card.v1"], r)
+                  not r["demo"] and r["big"] == "+$769 (+1.8R)" and "followed the plan on all 3" in r["disc"] and r["rule"] == "No new trades after a loss" and "From your Mnemosyne" in r["note"] and [k for k in r["ls"] if not k.startswith("olympus.theme.")] == ["journal.card.v1"], r)   # themes.js caches its own first paint (2026-12-15)
             check("c. it read the site's trades file and nothing off the origin", any("odeon/trades.json" in u for u in seen) and not off and not errs, (off[:3], errs[:3]))
             ctx.close()
             ctx, p, errs, seen, off = AK.page(br, origin2)

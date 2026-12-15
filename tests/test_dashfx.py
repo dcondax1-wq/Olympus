@@ -32,11 +32,11 @@ def check(name, ok, info=""):
 def static():
     js, css = (OLY / "dashfx.js").read_text(encoding="utf-8"), (OLY / "dashfx.css").read_text(encoding="utf-8")
     check("a. dashfx.js, dashfx.css and the lab exist", (OLY / "dashfx-lab.html").exists())
-    pal = {"base": "#000000", "card-a": "#16131e", "card-b": "#020204", "warm": "#231d16", "line": "#3e255e", "line-2": "#462a6a", "line-3": "#4d2e76",
-           "glow": "#9d59ee", "hi": "#dacbf0", "dim": "#483081", "gold": "#f1c14b", "gold-text": "#ebbf4f", "gold-muted": "#ac8a36", "good": "#77db89",
-           "good-line": "#557b61", "bad": "#ef4444", "text": "#ebe9f1", "muted": "#898497"}
+    pal = {"base": "#000000", "card-a": "#121518", "card-b": "#020204", "warm": "#231d16", "line": "#2f3235", "line-2": "#35383b", "line-3": "#3b3e41",
+           "glow": "#7a7d80", "hi": "#ced1d4", "dim": "#3d4043", "gold": "#f1c14b", "gold-text": "#ebbf4f", "gold-muted": "#ac8a36", "good": "#77db89",
+           "good-line": "#557b61", "bad": "#ef4444", "text": "#e7eaed", "muted": "#84878a"}
     miss = [k for k, v in pal.items() if f"--dfx-{k}: {v};" not in css or f"'{k}': '{v}'" not in js.replace(f"{k}: '{v}'", f"'{k}': '{v}'")]
-    check("a. the OLYMPUS NIGHT palette is the default in the CSS variables and in the script's fallback (same values)", not miss, miss)
+    check("a. the graphite palette (violet retired 2026-12-15) is the default in the CSS variables and in the script's fallback (same values)", not miss, miss)
     check("a. the variables sit at zero specificity (a page's own --dfx-* always wins)", ":where(:root) {" in css)
     cards = re.findall(r'\[data-dfx~="glass"\] \{[^}]*\}', css)
     check("a. glass cards are near-black violet (no gold / brown / olive card background); gold only in the edge light",

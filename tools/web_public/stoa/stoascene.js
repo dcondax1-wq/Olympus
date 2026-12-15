@@ -18,7 +18,7 @@ function apply(g, c) { const u = g.userData; u.lit = !!(c && c.lit); u.tone = c 
 function nameStrip(g, w, h, names) {
   g.fillStyle = '#e6dccb'; g.fillRect(0, 0, w, h);
   g.fillStyle = 'rgba(120,100,70,0.12)'; for (let i = 0; i < 300; i++) g.fillRect((i * 97) % w, (i * 41) % h, 3, 1);
-  g.fillStyle = '#5a3a22'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 ' + Math.round(h * 0.5) + 'px Georgia, "Times New Roman", serif';
+  g.fillStyle = '#5a3a22'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 ' + Math.round(h * 0.5) + 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif';
   names.forEach((s, i) => g.fillText(String(s || '').toUpperCase(), ((i + 0.5) * w) / names.length, h * 0.55));
 }
 

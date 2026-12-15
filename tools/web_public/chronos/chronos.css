@@ -76,7 +76,7 @@ html[data-noscene] body { background: radial-gradient(ellipse at 50% 55%, #43392
 /* the festival calendar in the About sheet (olympus/polis-life.js, QA round 6): its own header and title, not the sheet's */
 .sheet .body > .pl-placed { margin: 14px 0 4px; }
 .sheet .body > .pl-placed header.pl-head { display: block; padding: 0; }
-.sheet .body > .pl-placed h2.pl-title { font: 600 18px/1.2 var(--ag-serif, "Iowan Old Style", Palatino, Georgia, serif); color: #f3ece0; }
+.sheet .body > .pl-placed h2.pl-title { font: 600 18px/1.2 var(--ag-serif, Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif); color: #f3ece0; }
 .sheet .body > .pl-placed p.pl-sub { margin: 3px 0 0; font-size: 13.5px; }
 .sheet p.strong { color: var(--oly-text); font-size: 13px; }
 .sheet .head { margin: 6px 0 4px; font: 800 17px/1.25 var(--oly-display, sans-serif); letter-spacing: .01em; color: var(--c-gold);  overflow-wrap: anywhere; }
@@ -132,7 +132,7 @@ html[data-noscene] body { background: radial-gradient(ellipse at 50% 55%, #43392
 .lab .btn.ghost { background: transparent; } .lab .btn.mini { min-height: 44px; }
 
 /* ===== AGORA revamp (2026-11-09): the day's money first; the controls are quiet ===== */
-.brand h1 { font: 600 26px/1.05 var(--ag-serif, Georgia, serif); color: #f3ece0; }
+.brand h1 { font: 600 26px/1.05 var(--ag-serif, Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif); color: #f3ece0; }
 .brand h1::after { content: ""; display: block; width: 56px; height: 2px; margin-top: 7px; background: linear-gradient(90deg, #c8a24a, transparent); }
 .brand .sub { font-size: 13px; color: #cfc4b2; }
 .daycard, .caption { background: rgba(29, 25, 20, .94); border-color: #3a3228; border-radius: 16px; padding: 12px 14px; }
@@ -143,7 +143,7 @@ html[data-noscene] body { background: radial-gradient(ellipse at 50% 55%, #43392
 .dm-line { margin: 3px 0 0; font-size: 14px; line-height: 1.35; color: #f3ece0; } .dm-line.dim { color: #9a8f7d; }
 .jumps button { font: 600 13px/1.1 var(--ag-sans, system-ui); background: transparent; }
 .jumps button[aria-pressed="true"] { background: #2a2217; border-color: #c8a24a; color: #c8a24a; }
-.caption b { font: 600 17px var(--ag-serif, Georgia, serif); color: #c8a24a; } .caption p { font-size: 14px; }
+.caption b { font: 600 17px var(--ag-serif, Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif); color: #c8a24a; } .caption p { font-size: 14px; }
 .pills button { font: 600 15px var(--ag-sans, system-ui); background: rgba(29, 25, 20, .94); border-color: #3a3228; }
 .pills button[aria-pressed="true"] { background: #c8a24a; color: #1b1610; border-color: #c8a24a; }
 .play { background: linear-gradient(180deg, #c8a24a, #c8a24a); color: #1b1610; border-color: #e0b060; font-weight: 700; }
@@ -170,16 +170,16 @@ html[data-noscene] body { background: radial-gradient(ellipse at 50% 55%, #43392
 .caption .meta { font-size: 12px; color: var(--ag-muted, #a89c88); }
 .pills { gap: 2px; padding: 3px; border-radius: 16px; align-self: flex-start; background: rgba(27, 23, 19, .94); border: 1px solid rgba(243, 236, 224, .1); box-shadow: 0 6px 16px rgba(0, 0, 0, .35); }
 .pills button { border: 0; border-radius: 13px; background: transparent; color: var(--ag-soft, #cfc4b2); padding: 0 14px; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.pills button[aria-pressed="true"] { background: linear-gradient(180deg, var(--oly-th-a9, #d9b764), #c8a24a); color: #1b1610; }
+.pills button[aria-pressed="true"] { background: linear-gradient(180deg, var(--oly-th-a9, #dadee3), #c8a24a); color: #1b1610; }
 .dock { -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 20px; border-color: rgba(243, 236, 224, .08); background: linear-gradient(180deg, rgba(44, 37, 28, .97), rgba(30, 25, 20, .98)); box-shadow: var(--ag-e3, 0 12px 28px rgba(0, 0, 0, .34)); padding: 10px 10px 12px; }
 .speeds { gap: 2px; padding: 3px; border-radius: 14px; background: var(--ag-s1, #1b1713); border: 1px solid #3a3228; }
 .speeds button { border: 0; border-radius: 11px; background: transparent; font: 600 13px/1 var(--ag-num, system-ui); color: var(--ag-soft, #cfc4b2); }
 .speeds button[aria-pressed="true"] { background: linear-gradient(180deg, var(--ag-s4, #332b22), var(--ag-s3, #2b241d)); color: var(--ag-gold-hi, #dcbd6e); box-shadow: var(--ag-e1); }
-.play { border-radius: 13px; background: linear-gradient(180deg, var(--oly-th-a9, #d9b764), #c8a24a); box-shadow: 0 1px 0 rgba(255, 246, 220, .35) inset, 0 4px 10px rgba(0, 0, 0, .3); }
+.play { border-radius: 13px; background: linear-gradient(180deg, var(--oly-th-a9, #dadee3), #c8a24a); box-shadow: 0 1px 0 rgba(255, 246, 220, .35) inset, 0 4px 10px rgba(0, 0, 0, .3); }
 .dock .trades button { border-radius: 12px; font: 600 13px/1.1 var(--ag-sans, system-ui); }
 .dock .help { font-size: 12px; color: var(--ag-muted, #a89c88); }
 .sheet { -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 22px; border-color: rgba(243, 236, 224, .08); background: linear-gradient(180deg, rgba(44, 37, 28, .98), rgba(30, 25, 20, .98) 40%); box-shadow: var(--ag-e3, 0 12px 28px rgba(0, 0, 0, .34)); }
-.sheet h2 { font: 600 18px/1.2 var(--ag-serif, Georgia, serif); color: #f3ece0; }
+.sheet h2 { font: 600 18px/1.2 var(--ag-serif, Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif); color: #f3ece0; }
 .sheet p { font-size: 14px; line-height: 1.45; color: var(--ag-soft, #cfc4b2); }
 .sheet h3 { font: 600 13px/1.2 var(--ag-sans, system-ui); color: var(--ag-muted, #a89c88); }
 .sheet ul.what { font-size: 14px; }

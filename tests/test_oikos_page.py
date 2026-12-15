@@ -188,7 +188,7 @@ def test_page():
                 check("c. WebGL is not available here: the flat vase is drawn instead (never blank)", fb[0] >= 1 and fb[1] == 1, fb)
             AK.shot(p, "oikos-demo")
             font = p.evaluate("() => [getComputedStyle(document.querySelector('h1')).fontFamily, getComputedStyle(document.body).backgroundColor]")
-            check("c. AGORA look: serif title, warm dark body", any(f in font[0] for f in ("Palatino", "Iowan", "Georgia")) and font[1] == "rgb(20, 17, 14)", font)
+            check("c. Renaissance look (owner 2026-12-15): Inter title, no serif, graphite body", AK.ren_font(font[0]) and AK.ren_body(font[1]), font)
             # the tax slider
             before = p.evaluate("() => document.querySelector('#taxKv').textContent")
             p.evaluate("() => { const e = document.querySelector('#tax'); e.value = '40'; e.dispatchEvent(new Event('input', { bubbles: true })); }")

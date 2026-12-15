@@ -22,7 +22,7 @@ const ARCH = {
   r1: { kind: 'blade', w: 48, h: 222, cut: 34 },
   r2: { kind: 'chamfer', w: 46, h: 196, bevel: 12 },
 };
-const TONE = { ok: '#77DB89', warn: '#F1C14B', bad: '#F26A79', none: '#6F6779' };
+const TONE = { ok: '#77DB89', warn: '#F1C14B', bad: '#F26A79', none: '#676a6d' };
 const pt = (a) => a.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
 
 /** the tower's outline as stacked trapezoids [{x0b, x1b, x0t, x1t, yb, yt}] bottom -> top (the glass body), plus its top point */
@@ -69,7 +69,7 @@ function towerSVG(key, a) {
     }
     // glass sheen on the lit face + the rim light of the silhouette
     parts.push(`<polygon points="${pt([[mb + 2, s.yb], [mb + 6, s.yb], [mt + 6, s.yt], [mt + 2, s.yt]])}" fill="rgba(255,255,255,.05)"/>`);
-    parts.push(`<polyline points="${pt([[s.x0b, s.yb], [s.x0t, s.yt]])}" fill="none" stroke="rgba(194,155,255,.35)" stroke-width=".7"/><polyline points="${pt([[s.x1b, s.yb], [s.x1t, s.yt]])}" fill="none" stroke="rgba(241,193,75,.30)" stroke-width=".7"/>`);
+    parts.push(`<polyline points="${pt([[s.x0b, s.yb], [s.x0t, s.yt]])}" fill="none" stroke="rgba(171,174,177,.35)" stroke-width=".7"/><polyline points="${pt([[s.x1b, s.yb], [s.x1t, s.yt]])}" fill="none" stroke="rgba(241,193,75,.30)" stroke-width=".7"/>`);
   }
   // crown: spire / ring / beacon in the health colour
   const top = B.top;
@@ -81,8 +81,8 @@ function towerSVG(key, a) {
   parts.push(`<circle cx="${beaconX}" cy="${beaconY}" r="9" fill="${tone}" opacity=".22" class="c-beacon-halo"/><circle cx="${beaconX}" cy="${beaconY}" r="3.4" fill="${tone}"/>`);
   // the drawdown room: a violet light along the right edge of the base section, filled from the ground up (the remaining room)
   const s0 = B.secs[0], ex = Math.max(...B.secs.map((s) => s.x1b)) + 5, stripH = Math.min(bodyH, 170), fillH = stripH * roomFrac;
-  parts.push(`<line x1="${ex}" y1="${GROUND}" x2="${ex}" y2="${GROUND - stripH}" stroke="rgba(157,89,238,.22)" stroke-width="3.2" stroke-linecap="round"/>`);
-  if (a && a.room != null) parts.push(`<line x1="${ex}" y1="${GROUND}" x2="${ex}" y2="${(GROUND - fillH).toFixed(1)}" stroke="url(#gRoom)" stroke-width="3.2" stroke-linecap="round" filter="url(#glow)"${a.roomSrc === 'estimate' ? ' stroke-dasharray="6 2.5"' : ''}/><circle cx="${ex}" cy="${(GROUND - fillH).toFixed(1)}" r="2.6" fill="#F0E6FF" filter="url(#glow)"/>`);
+  parts.push(`<line x1="${ex}" y1="${GROUND}" x2="${ex}" y2="${GROUND - stripH}" stroke="rgba(122,125,128,.22)" stroke-width="3.2" stroke-linecap="round"/>`);
+  if (a && a.room != null) parts.push(`<line x1="${ex}" y1="${GROUND}" x2="${ex}" y2="${(GROUND - fillH).toFixed(1)}" stroke="url(#gRoom)" stroke-width="3.2" stroke-linecap="round" filter="url(#glow)"${a.roomSrc === 'estimate' ? ' stroke-dasharray="6 2.5"' : ''}/><circle cx="${ex}" cy="${(GROUND - fillH).toFixed(1)}" r="2.6" fill="#e7eaed" filter="url(#glow)"/>`);
   void s0;
   // the progress line marker (a thin gold tick at the level)
   if (a && a.has && a.goal) parts.push(`<line x1="${Math.min(...B.secs.map((s) => s.x0b)) - 4}" y1="${progY.toFixed(1)}" x2="${Math.min(...B.secs.map((s) => s.x0b)) - 1}" y2="${progY.toFixed(1)}" stroke="#FFE39A" stroke-width="1.4"/>`);
@@ -96,12 +96,12 @@ function renderCity() {
   // the far skyline (silhouettes, no data), the ground, the reflections
   let far = '';
   const fx = [8, 26, 58, 84, 100, 150, 166, 236, 250, 312, 330, 384, 396];
-  fx.forEach((x, i) => { const hh = 40 + ((i * 37) % 70), w = 10 + ((i * 13) % 12); far += `<rect x="${x - w / 2}" y="${GROUND - hh}" width="${w}" height="${hh}" fill="rgba(60,44,96,.35)"/>`; });
+  fx.forEach((x, i) => { const hh = 40 + ((i * 37) % 70), w = 10 + ((i * 13) % 12); far += `<rect x="${x - w / 2}" y="${GROUND - hh}" width="${w}" height="${hh}" fill="rgba(50,53,56,.35)"/>`; });
   svg.innerHTML = `<defs>
-      <linearGradient id="gL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A1E46"/><stop offset=".55" stop-color="#160F27"/><stop offset="1" stop-color="#0E0A19"/></linearGradient>
-      <linearGradient id="gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A3878"/><stop offset=".5" stop-color="#2B2049"/><stop offset="1" stop-color="#1A1330"/></linearGradient>
-      <linearGradient id="gRoom" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#9D59EE"/><stop offset="1" stop-color="#E6D6FF"/></linearGradient>
-      <linearGradient id="gGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(157,89,238,.30)"/><stop offset="1" stop-color="rgba(7,6,11,0)"/></linearGradient>
+      <linearGradient id="gL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#222528"/><stop offset=".55" stop-color="#101316"/><stop offset="1" stop-color="#090c0f"/></linearGradient>
+      <linearGradient id="gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#404346"/><stop offset=".5" stop-color="#24272a"/><stop offset="1" stop-color="#15181b"/></linearGradient>
+      <linearGradient id="gRoom" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#7a7d80"/><stop offset="1" stop-color="#dadde0"/></linearGradient>
+      <linearGradient id="gGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(122,125,128,.30)"/><stop offset="1" stop-color="rgba(4,7,10,0)"/></linearGradient>
       <linearGradient id="gFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
       <mask id="mFade"><rect x="0" y="${GROUND}" width="400" height="50" fill="url(#gFade)"/></mask>
       <filter id="glow" x="-200%" y="-20%" width="500%" height="140%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>

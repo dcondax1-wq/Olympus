@@ -119,7 +119,7 @@ def test_page():
             check("c. the real roadmap file: no DEMO chip, '$13,105', the cautious half on, month 12 selected, cash in / out, three calendar rows (ATLAS first), the buy ranking (ATLAS first), a band + a line + a marker on the chart",
                   not d["demo"] and d["big"] == "$13,105" and d["chips"] == ["Cautious", "Better half"] and d["on"] == "Cautious" and d["slider"] == ["1", "12", "12"] and d["mH"].startswith("Month 12") and "$13,082" in d["cash"] and "$161" in d["cash"]
                   and d["cal"][0] == "Dec 21: ATLAS first payout (typical)" and len(d["cal"]) == 3 and d["buy"][0] == "1. ATLAS 25K" and "ATLAS 25K at $43" in d["buyText"] and d["paths"] == 2 and d["circles"] == 1 and d["calSvg"] == 3 and d["reads"] == 1, d)
-            check("c. AGORA look: a serif title", any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")))
+            check("c. Renaissance look (owner 2026-12-15): an Inter title, no serif", AK.ren_font(d["font"]))
             AK.shot(p, "hera-real")
             p.locator("#mslider").fill("2")
             p.wait_for_timeout(150)

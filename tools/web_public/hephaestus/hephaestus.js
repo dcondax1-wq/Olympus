@@ -175,7 +175,7 @@ function drawCard(cv, m) {
   const fr = g.createLinearGradient(0, 0, W, H); fr.addColorStop(0, '#d4b05a'); fr.addColorStop(0.5, '#9c6b3c'); fr.addColorStop(1, '#d4b05a');
   g.lineWidth = 6; g.strokeStyle = fr; rr(g, 30, 30, W - 60, H - 60, 36); g.stroke();
   g.lineWidth = 1.5; g.strokeStyle = 'rgba(255,255,255,.18)'; rr(g, 44, 44, W - 88, H - 88, 28); g.stroke();
-  const font = (w, px) => `${w} ${px}px 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif`;
+  const font = (w, px) => `${w} ${px}px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif`;
   g.textAlign = 'center'; g.fillStyle = '#c8a24a'; g.font = font(700, 34); g.fillText(m.title, W / 2, 120);
   g.fillStyle = '#f3ece0'; g.font = font(700, 54); g.fillText(clip(g, m.name, W - 160), W / 2, 215);
   rr(g, 120, 262, W - 240, 92, 46); g.fillStyle = col + '30'; g.fill(); g.lineWidth = 3; g.strokeStyle = col; g.stroke();

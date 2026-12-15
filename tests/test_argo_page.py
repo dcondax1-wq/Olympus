@@ -174,8 +174,8 @@ def test_page():
               pix: (() => { const c = document.querySelector('#scene'), a = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < a.length; i += 4) if (a[i] > 0) n++; return n; })(), cap: document.querySelector('#sceneCap').textContent })""")
             check("c. DEMO: the chip and the EXAMPLE note, '2 of 5', the next island is $5,000 paid out at 66%, the ETA is a base month with 'Not a promise', five islands, one ship, five ladder steps, that island is open with 3 actions",
                   d["demo"] and "EXAMPLE" in d["note"] and d["count"] == "2 of 5" and d["name"] == "$5,000 paid out" and d["pct"] == "66%" and "Not a promise" in d["eta"] and d["isles"] == 5 and d["ship"] and d["ladder"] == 5 and d["sel"] == d["name"] and d["acts"] == 3, d)
-            check("c. the trireme canvas is painted (thousands of pixels), the caption names the island and the percent; the range line shows n; AGORA serif title and warm dark body",
-                  d["pix"] > 20000 and "Sailing toward $5,000 paid out: 66%" in d["cap"] and re.search(r"n = [4-6] full months", d["range"]) and any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")) and d["bg"] == "rgb(20, 17, 14)", d)
+            check("c. the trireme canvas is painted (thousands of pixels), the caption names the island and the percent; the range line shows n; Inter title and graphite body (Renaissance, owner 2026-12-15)",
+                  d["pix"] > 20000 and "Sailing toward $5,000 paid out: 66%" in d["cap"] and re.search(r"n = [4-6] full months", d["range"]) and AK.ren_font(d["font"]) and AK.ren_body(d["bg"]), d)
             AK.shot(p, "argo-demo")
             p.locator("#map .isle").nth(3).click()
             p.wait_for_timeout(200)

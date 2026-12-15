@@ -147,7 +147,7 @@ function bind() {
 // ------------------------------------------------------------------------------------------------ the 3D room
 function labelTex(text, color) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 64;
-  const x = c.getContext('2d'); x.font = '700 26px "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  const x = c.getContext('2d'); x.font = '700 26px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.shadowColor = color; x.shadowBlur = 10; x.fillStyle = color; x.fillText(text, 128, 34);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }

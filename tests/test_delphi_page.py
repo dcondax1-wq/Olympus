@@ -142,7 +142,7 @@ def test_page():
             check("c. the bots (LIT open, ATLAS and BLITZ closed), the VIX band (23,888.30 / 24,411.70, 261.7 pts, $523 per micro), the size (20 micros, -$838 with -1.0R, +$6,704 with +8.0R), the two news times",
                   d["bots"] == ["lit*", "atlas", "blitz"] and "23,888.30" in d["vix"] and "24,411.70" in d["vix"] and "261.7 pts" in d["vix"] and "$523 per micro" in d["vix"] and d["vixn"] == 3
                   and "20 pts" in d["size"] and "-$838" in d["size"] and "-1.0R" in d["size"] and "+$6,704" in d["size"] and "+8.0R" in d["size"] and d["news"] == ["08:30", "14:00"], d)
-            check("c. AGORA look: serif title, warm dark body", any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")) and d["bg"] == "rgb(20, 17, 14)", d)
+            check("c. Renaissance look (owner 2026-12-15): Inter title, no serif, graphite body", AK.ren_font(d["font"]) and AK.ren_body(d["bg"]), d)
             AK.shot(p, "delphi-demo")
             p.locator("#bots [data-bot=blitz] summary").click()
             p.wait_for_timeout(150)

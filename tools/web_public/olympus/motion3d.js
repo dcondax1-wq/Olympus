@@ -498,11 +498,11 @@
       ctx.lineWidth = 0.7;
       for (var b = 0; b < edges.length; b++) {
         var p = P2[edges[b][0]], q = P2[edges[b][1]], al = 0.08 + 0.16 * (2 - p[3] - q[3]) / 4;
-        ctx.strokeStyle = 'rgba(157,89,238,' + al.toFixed(3) + ')'; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
+        ctx.strokeStyle = 'rgba(122,125,128,' + al.toFixed(3) + ')'; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
       }
       for (var c = 0; c < N; c++) {
         var o = P2[c], g = nodes[c].g, rr2 = 1.1 + o[2] * 1.4;
-        ctx.fillStyle = g === 0 ? 'rgba(241,193,75,' + (0.35 + o[2] * 0.4).toFixed(2) + ')' : g === 1 ? 'rgba(157,89,238,' + (0.45 + o[2] * 0.4).toFixed(2) + ')' : 'rgba(218,203,240,' + (0.3 + o[2] * 0.35).toFixed(2) + ')';
+        ctx.fillStyle = g === 0 ? 'rgba(241,193,75,' + (0.35 + o[2] * 0.4).toFixed(2) + ')' : g === 1 ? 'rgba(122,125,128,' + (0.45 + o[2] * 0.4).toFixed(2) + ')' : 'rgba(206,209,212,' + (0.3 + o[2] * 0.35).toFixed(2) + ')';
         ctx.beginPath(); ctx.arc(o[0], o[1], rr2, 0, 6.283); ctx.fill();
       }
       for (var e = pulses.length - 1; e >= 0; e--) {
@@ -569,7 +569,7 @@
     AMB = { cv: cv, stop: null, speed: speed };
     var G = '0123456789.', atlas = d.createElement('canvas'), ax = atlas.getContext('2d');   // the glyphs drawn once: a blit per digit, no text layout per frame
     atlas.width = G.length * 9; atlas.height = 28; ax.font = '11px ui-monospace, Menlo, monospace'; ax.textBaseline = 'top';
-    for (var gi = 0; gi < G.length; gi++) { ax.fillStyle = '#9d59ee'; ax.fillText(G[gi], gi * 9 + 1, 1); ax.fillStyle = '#f1c14b'; ax.fillText(G[gi], gi * 9 + 1, 15); }
+    for (var gi = 0; gi < G.length; gi++) { ax.fillStyle = '#7a7d80'; ax.fillText(G[gi], gi * 9 + 1, 1); ax.fillStyle = '#f1c14b'; ax.fillText(G[gi], gi * 9 + 1, 15); }
     function draw() {
       ctx.clearRect(0, 0, Wd, Ht);
       for (var b = 0; b < RAIN.length; b++) {
@@ -654,7 +654,7 @@
   function clock(host) {
     if (!host || host.__oxK) return; host.__oxK = 1; host.classList.add('ox-clock');
     var C = canvasIn(host, 'ox-ckcv'), lab = el('div', 'ox-cklab'); host.appendChild(lab);
-    var S = [['Asia', 18, 27, 'rgba(157,89,238,'], ['London', 3, 11.5, 'rgba(241,193,75,'], ['New York', 9.5, 16, 'rgba(119,219,137,']];
+    var S = [['Asia', 18, 27, 'rgba(122,125,128,'], ['London', 3, 11.5, 'rgba(241,193,75,'], ['New York', 9.5, 16, 'rgba(119,219,137,']];
     function etNow() { try { var p = new Date().toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }).split(':'); return (+p[0] % 24) + (+p[1]) / 60 + (+p[2]) / 3600; } catch (e) { return 12; } }
     function ang(h) { return (h / 24) * Math.PI * 2 - Math.PI / 2; }
     function inS(h, a, b) { return b > 24 ? (h >= a || h < b - 24) : (h >= a && h < b); }
@@ -662,13 +662,13 @@
       var x = C.ctx; if (!x) return; x.clearRect(0, 0, C.w, C.h);
       var h = etNow(), r = Math.min(C.h / 2 - 8, 66), cx = r + 12, cy = C.h / 2, pulse = 1;
       x.lineCap = 'round';
-      x.strokeStyle = 'rgba(62,37,94,.8)'; x.lineWidth = 9; x.beginPath(); x.arc(cx, cy, r, 0, 6.283); x.stroke();
+      x.strokeStyle = 'rgba(47,50,53,.8)'; x.lineWidth = 9; x.beginPath(); x.arc(cx, cy, r, 0, 6.283); x.stroke();
       S.forEach(function (s, i) {
         var on = inS(h, s[1], s[2]); x.strokeStyle = s[3] + (on ? (0.7 + 0.3 * pulse).toFixed(2) : '0.95') + ')'; x.lineWidth = on ? 9 : 3;
         x.beginPath(); x.arc(cx, cy, r - (i === 2 ? 0 : 0), ang(s[1]) + 0.03, ang(s[2]) - 0.03); x.stroke();
       });
-      x.strokeStyle = 'rgba(218,203,240,.55)'; x.lineWidth = 3; x.beginPath(); x.arc(cx, cy, r - 13, ang(2), ang(15 + 55 / 60)); x.stroke();
-      for (var k = 0; k < 24; k += 3) { var a = ang(k); x.fillStyle = 'rgba(155,143,181,.8)'; x.beginPath(); x.arc(cx + Math.cos(a) * (r + 8), cy + Math.sin(a) * (r + 8), 1.2, 0, 6.283); x.fill(); }
+      x.strokeStyle = 'rgba(206,209,212,.55)'; x.lineWidth = 3; x.beginPath(); x.arc(cx, cy, r - 13, ang(2), ang(15 + 55 / 60)); x.stroke();
+      for (var k = 0; k < 24; k += 3) { var a = ang(k); x.fillStyle = 'rgba(146,149,152,.8)'; x.beginPath(); x.arc(cx + Math.cos(a) * (r + 8), cy + Math.sin(a) * (r + 8), 1.2, 0, 6.283); x.fill(); }
       var na = ang(h); x.strokeStyle = 'rgba(241,193,75,.25)'; x.lineWidth = 6; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(na) * (r + 2), cy + Math.sin(na) * (r + 2)); x.stroke();
       x.strokeStyle = '#f1c14b'; x.lineWidth = 2; x.stroke();
       x.fillStyle = '#f1c14b'; x.beginPath(); x.arc(cx, cy, 3, 0, 6.283); x.fill();
@@ -729,13 +729,13 @@
     }
     function sphere(R0) {   // the globe itself: drawn once (gradient, dots, wireframe), then blitted
       var c = d.createElement('canvas'), z = Math.ceil(R0 * 2 + 4); c.width = c.height = z; var x = c.getContext('2d'), cx = z / 2, cy = z / 2;
-      var gr = x.createRadialGradient(cx - R0 * 0.3, cy - R0 * 0.3, R0 * 0.1, cx, cy, R0 * 1.1); gr.addColorStop(0, 'rgba(157,89,238,.55)'); gr.addColorStop(1, 'rgba(29,18,48,.2)');
+      var gr = x.createRadialGradient(cx - R0 * 0.3, cy - R0 * 0.3, R0 * 0.1, cx, cy, R0 * 1.1); gr.addColorStop(0, 'rgba(122,125,128,.55)'); gr.addColorStop(1, 'rgba(21,24,27,.2)');
       x.fillStyle = gr; x.beginPath(); x.arc(cx, cy, R0, 0, 6.283); x.fill();
-      for (var a = 0; a < dots.length; a++) { var p = dots[a]; if (p[2] < -0.1) continue; x.fillStyle = 'rgba(218,203,240,' + (0.15 + p[2] * 0.45).toFixed(2) + ')'; x.fillRect(cx + p[0] * R0, cy + p[1] * R0, 1.3, 1.3); }
+      for (var a = 0; a < dots.length; a++) { var p = dots[a]; if (p[2] < -0.1) continue; x.fillStyle = 'rgba(206,209,212,' + (0.15 + p[2] * 0.45).toFixed(2) + ')'; x.fillRect(cx + p[0] * R0, cy + p[1] * R0, 1.3, 1.3); }
       if (x.ellipse) {
         x.lineWidth = 0.8;
-        [-0.55, 0, 0.55].forEach(function (lt) { var k = Math.sqrt(1 - lt * lt); x.strokeStyle = 'rgba(218,203,240,.13)'; x.beginPath(); x.ellipse(cx, cy + lt * R0, R0 * k, R0 * 0.2 * k, 0, 0, 6.283); x.stroke(); });
-        for (var mr = 0; mr < 6; mr++) { var cw = Math.abs(Math.cos(0.3 + mr * Math.PI / 6)) * R0; x.strokeStyle = 'rgba(157,89,238,.22)'; x.beginPath(); x.ellipse(cx, cy, Math.max(0.5, cw), R0, 0, 0, 6.283); x.stroke(); }
+        [-0.55, 0, 0.55].forEach(function (lt) { var k = Math.sqrt(1 - lt * lt); x.strokeStyle = 'rgba(206,209,212,.13)'; x.beginPath(); x.ellipse(cx, cy + lt * R0, R0 * k, R0 * 0.2 * k, 0, 0, 6.283); x.stroke(); });
+        for (var mr = 0; mr < 6; mr++) { var cw = Math.abs(Math.cos(0.3 + mr * Math.PI / 6)) * R0; x.strokeStyle = 'rgba(122,125,128,.22)'; x.beginPath(); x.ellipse(cx, cy, Math.max(0.5, cw), R0, 0, 0, 6.283); x.stroke(); }
       }
       x.fillStyle = '#f1c14b'; x.font = '800 12px ui-monospace, Menlo, monospace'; x.textAlign = 'center'; x.fillText('NQ', cx, cy + 4);
       return c;
@@ -743,7 +743,7 @@
     function label(txt, a) {   // a market's name, drawn once per text
       var k = txt + a; if (LBL[k]) return LBL[k];
       var c = d.createElement('canvas'), x = c.getContext('2d'); x.font = '700 11px system-ui, sans-serif'; var w = Math.ceil(x.measureText(txt).width) + 4;
-      c.width = w; c.height = 15; x.font = '700 11px system-ui, sans-serif'; x.fillStyle = 'rgba(235,233,241,' + a + ')'; x.textBaseline = 'middle'; x.fillText(txt, 2, 8); LBL[k] = c; return c;
+      c.width = w; c.height = 15; x.font = '700 11px system-ui, sans-serif'; x.fillStyle = 'rgba(231,234,237,' + a + ')'; x.textBaseline = 'middle'; x.fillText(txt, 2, 8); LBL[k] = c; return c;
     }
     function draw(t) {
       var x = C.ctx; if (!x) return; x.clearRect(0, 0, C.w, C.h);
@@ -755,7 +755,7 @@
       items.sort(function (p, q) { return p.z - q.z; });
       items.forEach(function (it) {
         var dr = dirs[it.m[0]], col = dr === 'up' ? '119,219,137' : dr === 'dn' ? '255,93,115' : dr === 'flat' ? '241,193,75' : '141,138,154', sc = 0.75 + (it.z + 1) * 0.2;
-        x.strokeStyle = 'rgba(157,89,238,' + (0.1 + (it.z + 1) * 0.08).toFixed(2) + ')'; x.lineWidth = 1; x.beginPath(); x.moveTo(cx, cy); x.lineTo(it.x, it.y); x.stroke();
+        x.strokeStyle = 'rgba(122,125,128,' + (0.1 + (it.z + 1) * 0.08).toFixed(2) + ')'; x.lineWidth = 1; x.beginPath(); x.moveTo(cx, cy); x.lineTo(it.x, it.y); x.stroke();
         if (dr && T === 'full') { var spr = glow(col); x.drawImage(spr, it.x - 13 * sc, it.y - 13 * sc, 26 * sc, 26 * sc); }
         x.fillStyle = 'rgba(' + col + ',' + (dr ? 1 : 0.6) + ')'; x.beginPath(); x.arc(it.x, it.y, 4.5 * sc, 0, 6.283); x.fill();
         var lb = label(it.m[0] + (dr === 'up' ? ' \u25B2' : dr === 'dn' ? ' \u25BC' : ''), it.z > 0 ? 1 : 0.6); x.drawImage(lb, it.x - lb.width * sc / 2, it.y - 8 * sc - 11 * sc, lb.width * sc, lb.height * sc);
@@ -824,7 +824,7 @@
     job(function (t) {
       if (!t0) t0 = t; var k = (t - t0) / 1700; if (k >= 1 || !cv.isConnected) { cv.remove(); return false; }
       x.clearRect(0, 0, Wd, Ht);
-      P.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.vy += 0.16; p.vx *= 0.985; x.fillStyle = (p.g ? 'rgba(241,193,75,' : 'rgba(157,89,238,') + (1 - k).toFixed(2) + ')'; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.283); x.fill(); });
+      P.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.vy += 0.16; p.vx *= 0.985; x.fillStyle = (p.g ? 'rgba(241,193,75,' : 'rgba(122,125,128,') + (1 - k).toFixed(2) + ')'; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.283); x.fill(); });
       return true;
     });
   }

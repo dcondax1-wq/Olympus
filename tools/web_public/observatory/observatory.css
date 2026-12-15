@@ -2,7 +2,7 @@
    how many of the six published feeds answer, in one hero number; the sources as a grid of marble tiles (a fluted column, a status capital, the
    name and one word: Working / Look / Down) instead of random-height towers with sideways labels; then the selected source as a key / value list,
    the review queue as cards, and the method folded away. Gold = fine, amber = look, terracotta = down. Transform / opacity motion only. */
-:root { --o-good: var(--ag-gold, #c8a24a); --o-warn: var(--ag-sun, #e0b060); --o-bad: var(--ag-terra, #c96a4a); --o-line: rgba(var(--oly-th-n37-rgb, 243, 236, 224), .07); }
+:root { --o-good: var(--ag-gold, #c8a24a); --o-warn: var(--ag-sun, #e0b060); --o-bad: var(--ag-terra, #c96a4a); --o-line: rgba(var(--oly-th-n37-rgb, 243, 243, 245), .07); }
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; min-height: 100dvh; overflow-x: hidden; font: 400 var(--ag-fs-body, 15px)/1.5 var(--ag-sans, -apple-system, system-ui, sans-serif); -webkit-font-smoothing: antialiased; }
 button, a { font: inherit; }
@@ -23,7 +23,7 @@ html.framed #app { padding-top: 12px; }
 .hero[data-level="bad"] .ag-hero-sub { color: var(--ag-terra-text, #e08a6b); }
 .towers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0 4px; }
 .tower { --cap: var(--o-good); position: relative; display: grid; justify-items: center; align-content: end; gap: 2px; min-width: 0; min-height: 112px; padding: 12px 6px 10px; cursor: pointer;
-  border-radius: 14px; border: 1px solid var(--o-line); background: linear-gradient(180deg, rgba(var(--oly-th-n37-rgb, 243, 236, 224), .035), rgba(var(--oly-th-n37-rgb, 243, 236, 224), 0)), var(--ag-s1, #1b1713);
+  border-radius: 14px; border: 1px solid var(--o-line); background: linear-gradient(180deg, rgba(var(--oly-th-n37-rgb, 243, 243, 245), .035), rgba(var(--oly-th-n37-rgb, 243, 243, 245), 0)), var(--ag-s1, #1b1713);
   color: var(--ag-text, #f3ece0); box-shadow: 0 1px 0 rgba(255, 240, 214, .04) inset; transition: scale var(--ag-d1, 200ms) var(--ag-ease, ease-out), border-color var(--ag-d2, 260ms) var(--ag-ease, ease-out); }
 .tower.warn { --cap: var(--o-warn); } .tower.bad { --cap: var(--o-bad); }
 /* the column: a fluted marble shaft under a capital in the status colour */
@@ -39,14 +39,14 @@ html.framed #app { padding-top: 12px; }
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .actions button { min-height: 48px; padding: 0 14px; border-radius: 13px; cursor: pointer; font: 600 var(--ag-fs-body, 15px)/1.2 var(--ag-sans); transition: scale var(--ag-d1, 200ms) var(--ag-ease, ease-out); }
 .actions button:active { scale: .97; }
-.actions .primary { border: 1px solid var(--oly-th-a11, #e2c47a); background: linear-gradient(180deg, var(--oly-th-a9, #d9b764), var(--ag-gold, #c8a24a)); color: var(--ag-on-gold, #1b1610);
+.actions .primary { border: 1px solid var(--oly-th-a11, #dfe2e7); background: linear-gradient(180deg, var(--oly-th-a9, #dadee3), var(--ag-gold, #c8a24a)); color: var(--ag-on-gold, #1b1610);
   box-shadow: 0 1px 0 rgba(255, 246, 220, .35) inset, 0 1px 2px rgba(0, 0, 0, .35), 0 6px 14px rgba(0, 0, 0, .22); }
 .actions .primary:disabled { opacity: .7; }
-.actions .secondary { border: 1px solid rgba(var(--oly-th-n37-rgb, 243, 236, 224), .1); background: linear-gradient(180deg, var(--ag-s4, #332b22), var(--ag-s3, #2b241d)); color: var(--ag-text, #f3ece0); box-shadow: var(--ag-e1); }
+.actions .secondary { border: 1px solid rgba(var(--oly-th-n37-rgb, 243, 243, 245), .1); background: linear-gradient(180deg, var(--ag-s4, #332b22), var(--ag-s3, #2b241d)); color: var(--ag-text, #f3ece0); box-shadow: var(--ag-e1); }
 
 /* two stats */
 .overview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.overview div { display: grid; gap: 2px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--o-line); background: linear-gradient(180deg, var(--oly-th-n5, #27211a), var(--oly-th-n4, #1e1a15)); box-shadow: var(--ag-e2); }
+.overview div { display: grid; gap: 2px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--o-line); background: linear-gradient(180deg, var(--oly-th-n5, #1f2124), var(--oly-th-n4, #17191c)); box-shadow: var(--ag-e2); }
 .overview span { font: 600 var(--ag-fs-foot, 13px)/1.25 var(--ag-sans); color: var(--ag-muted, #a89c88); }
 .overview strong { font: 700 var(--ag-fs-stat, 28px)/1.1 var(--ag-num, -apple-system, sans-serif); font-variant-numeric: tabular-nums; color: var(--ag-text, #f3ece0); }
 .overview small { font-size: var(--ag-fs-cap, 12px); color: var(--ag-muted, #a89c88); }
@@ -55,7 +55,7 @@ html.framed #app { padding-top: 12px; }
 .panel { display: grid; gap: 4px; }
 .section-head { display: grid; gap: 2px; }
 .section-head > span { font: 600 var(--ag-fs-foot, 13px)/1.2 var(--ag-sans); color: var(--ag-gold, #c8a24a); }
-.section-head h2, .section-head b { margin: 0 0 6px; font: 600 var(--ag-fs-h3, 18px)/1.25 var(--ag-serif, Georgia, serif); color: var(--ag-text, #f3ece0); }
+.section-head h2, .section-head b { margin: 0 0 6px; font: 600 var(--ag-fs-h3, 18px)/1.25 var(--ag-serif, Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif); color: var(--ag-text, #f3ece0); }
 .panel p, #detail { margin: 0; font-size: var(--ag-fs-body, 15px); line-height: 1.5; color: var(--ag-soft, #cfc4b2); }
 #detail > p { margin-bottom: 6px; }
 .item { border-top: 1px solid var(--o-line); padding: 12px 0; }
@@ -69,7 +69,7 @@ html.framed #app { padding-top: 12px; }
   background: rgba(var(--ag-sun-rgb, 224, 176, 96), .1); border: 1px solid rgba(var(--ag-sun-rgb, 224, 176, 96), .36); color: var(--ag-sun, #e0b060); }
 .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .pill.bad { background: rgba(var(--ag-terra-rgb, 201, 106, 74), .1); border-color: rgba(var(--ag-terra-rgb, 201, 106, 74), .45); color: var(--ag-terra-text, #e08a6b); }
-.skel { height: 14px; margin: 10px 0; border-radius: 7px; background: rgba(var(--oly-th-n37-rgb, 243, 236, 224), .07); }
+.skel { height: 14px; margin: 10px 0; border-radius: 7px; background: rgba(var(--oly-th-n37-rgb, 243, 243, 245), .07); }
 .skel.short { width: 60%; }
 .method summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .method summary::-webkit-details-marker { display: none; }

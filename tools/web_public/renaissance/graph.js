@@ -21,7 +21,7 @@ const GSTYLE = {
   hub: { c: '#f2fbff', i: 'M12 4v4M12 16v4M4 12h4M16 12h4M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5' },
   strategy: { c: '#cdeffa', i: 'M4 17l5-6 4 3 7-8' },
   account: { c: '#bcc8f4', i: 'M4 8h16v10H4zM4 11h16' },
-  lesson: { c: '#c3b6f2', i: 'M12 4l8 4-8 4-8-4zM7 10v4c0 1.5 2.2 3 5 3s5-1.5 5-3v-4' },
+  lesson: { c: '#bbbec1', i: 'M12 4l8 4-8 4-8-4zM7 10v4c0 1.5 2.2 3 5 3s5-1.5 5-3v-4' },
   rule: { c: '#b2bdf0', i: 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z' },
   decide: { c: '#a9b6ee', i: 'M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.5' },
   family: { c: '#bdeef8', i: 'M12 5a2 2 0 1 0 0 .1M6 18a2 2 0 1 0 0 .1M18 18a2 2 0 1 0 0 .1M12 7v4M12 11l-5 5M12 11l5 5' },
@@ -407,7 +407,7 @@ function make2D() {
     draw() {
       const W = S.W, H = S.H, k = S.s, ox = W / 2 - S.cx * k, oy = H / 2 - S.cy * k;
       ctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
-      ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#060508'; ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#020508'; ctx.fillRect(0, 0, W, H);
       ctx.globalCompositeOperation = 'lighter'; ctx.lineWidth = 0.7;
       const zf = S.s / S.fitS, gain = edgeGain(zf) * 0.8;
       const buckets = [[], [], [], []];

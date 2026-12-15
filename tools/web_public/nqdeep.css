@@ -36,7 +36,7 @@
 .nqd-heat td[data-lvl="lo"] { background: rgba(var(--ag-terra-rgb, 201, 106, 74), .5); }
 .nqd-heat td[data-lvl="few"] { color: var(--ag-muted, #a89c88); }   /* a11y: a token, not a faded ink (opacity .55 was 3.95:1 in daylight) */
 .nqd-strip { display: flex; flex-wrap: wrap; gap: 3px; margin: 0; padding: 0; list-style: none; }
-.nqd-strip li { width: 20px; height: 22px; display: grid; place-items: center; border-radius: 4px; font: 800 10px/1 var(--ag-sans, system-ui); color: var(--oly-th-n3, #14110e); background: var(--ag-muted, #a89c88); }
+.nqd-strip li { width: 20px; height: 22px; display: grid; place-items: center; border-radius: 4px; font: 800 10px/1 var(--ag-sans, system-ui); color: var(--oly-th-n3, #101214); background: var(--ag-muted, #a89c88); }
 .nqd-strip li[data-k="W"] { background: var(--ag-olive-text, #a0ac6e); } .nqd-strip li[data-k="L"] { background: var(--ag-terra-text, #e08a6b); }
 .nqd-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 @media (min-width: 520px) { .nqd-two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -55,7 +55,7 @@
 .nqd-check { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .nqd-check li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: start; min-height: 44px; padding: 6px 8px; border-radius: 10px; background: var(--ag-raise, #26211b); }
 .nqd-check li div { display: grid; gap: 2px; font-size: 13px; min-width: 0; } .nqd-check li b { font-size: 14px; color: var(--ag-text, #f3ece0); } .nqd-check li span { color: var(--ag-muted, #a89c88); overflow-wrap: anywhere; }
-.nqd-check .ic { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 800 13px/1 var(--ag-sans, system-ui); color: var(--oly-th-n3, #14110e); background: var(--ag-muted, #a89c88); }
+.nqd-check .ic { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 800 13px/1 var(--ag-sans, system-ui); color: var(--oly-th-n3, #101214); background: var(--ag-muted, #a89c88); }
 .nqd-check li[data-level="ok"] .ic { background: var(--ag-olive-text, #a0ac6e); } .nqd-check li[data-level="warn"] .ic { background: var(--ag-sun, #e0b060); }
 .nqd-check li[data-level="bad"] .ic { background: var(--ag-terra-text, #e08a6b); } .nqd-check li[data-level="bad"] { box-shadow: inset 3px 0 0 var(--ag-terra, #c96a4a); }
 .nqd-pay { margin: 0; font-size: 14px; font-weight: 700; color: var(--ag-text, #f3ece0); }

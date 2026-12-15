@@ -1326,8 +1326,8 @@ def part_hellas():
     check("l. three.js from ../jarvis/ only; the Athens kit and the Athens walker are reused (Batch, unit, walkStep); one polis at a time (the one before is disposed)",
           "../jarvis/three.module.min.js" in srcs["hellas.js"] and "from './athens-geo.js'" in srcs["hellas.js"] and "walkStep" in srcs["hellas.js"] and "from './athens-world.js'" in srcs["hellas.js"]
           and "disposePolis()" in srcs["hellas.js"] and "InstancedMesh" in srcs["hellas.js"] and "preserveDrawingBuffer" not in allsrc)
-    check("l. AGORA look: serif headings, marble / bronze / gold tokens, no neon, no glow, no blur, no techno font, 3500 K sun, no bloom pass",
-          "Iowan Old Style" in css and "#c8a24a" in css and "#14110e" in css and not re.search(r"neon|text-shadow|backdrop-filter|Orbitron|Rajdhani|#000\b|#fff\b|letter-spacing:\.[1-9]", css)
+    check("l. Renaissance look (owner 2026-12-15): Inter headings (no serif), graphite tokens, no neon, no glow, no blur, no techno font, 3500 K sun, no bloom pass",
+          "Inter" in css and "#101214" in css and not re.search(r"Iowan|Palatino|Georgia", css) and not re.search(r"neon|text-shadow|backdrop-filter|Orbitron|Rajdhani|#000\b|#fff\b|letter-spacing:\.[1-9]", css)
           and "3500 K" in srcs["hellas.js"] and "Bloom" not in allsrc and not re.search(r"cyber|neural|quantum|holograph|uplink|scanline", allsrc + css, re.I))
     check("l. phone first: 44 px targets, safe areas, reduced motion honoured (CSS and scene), Athens opens above Hellas and Hellas sleeps under it",
           "min-height:44px" in css and "min-height:48px" in css and "safe-area-inset-bottom" in css and "prefers-reduced-motion" in css and "this.reduced" in srcs["hellas.js"]

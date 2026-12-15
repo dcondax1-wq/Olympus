@@ -797,7 +797,7 @@
         }
         if (n && c.mid.alt > 6) lab.push([c, sx / n, c.cluster ? maxY + 13 : maxY + 14]);
       }
-      ctx.font = 'italic ' + Math.round(11.5 * Math.max(0.9, Math.min(1.15, k))) + "px 'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif"; ctx.textAlign = 'center';
+      ctx.font = 'italic ' + Math.round(11.5 * Math.max(0.9, Math.min(1.15, k))) + "px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif"; ctx.textAlign = 'center';
       for (i = 0; i < lab.length; i++) { var lx = lab[i][1], ly = Math.min(lab[i][2], (HORIZON + PAD) * view.k - 30); if (lx < 30 || lx > view.w - 30 || ly < 170) continue; ctx.fillStyle = 'rgba(232,214,170,' + (0.78 * L.stars).toFixed(3) + ')'; ctx.fillText(lab[i][0].name, lx, ly); }
     }
     function drawSun(tx, oy) {
@@ -881,7 +881,7 @@
         var bill = still ? 6 : 6 + Math.sin(t * 0.9 + i) * 1.5;
         c.beginPath(); c.moveTo(-19 * s, -hh - mh + 4 * s); c.lineTo(19 * s, -hh - mh + 4 * s); c.quadraticCurveTo(19 * s + bill * s, -hh - mh * 0.45, 17 * s, -hh - 6 * s); c.lineTo(-17 * s, -hh - 6 * s); c.quadraticCurveTo(-19 * s + bill * s, -hh - mh * 0.45, -19 * s, -hh - mh + 4 * s); c.closePath();
         c.fillStyle = css(sailC); c.fill();
-        c.fillStyle = css(emb, 0.85); c.save(); c.scale(dir, 1); c.font = 'bold ' + Math.round(15 * s) + "px 'Iowan Old Style',Georgia,serif"; c.textAlign = 'center'; c.fillText(S.mark || '', 0, -hh - mh * 0.38); c.restore();
+        c.fillStyle = css(emb, 0.85); c.save(); c.scale(dir, 1); c.font = 'bold ' + Math.round(15 * s) + "px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif"; c.textAlign = 'center'; c.fillText(S.mark || '', 0, -hh - mh * 0.38); c.restore();
         c.fillStyle = css(emb, 0.5); c.fillRect(-19 * s, -hh - 10 * s, 36 * s, 2 * s);
       }
       if (state === 'returning') {   // the cargo: amphorae and a chest of coin on deck
@@ -953,7 +953,7 @@
       if (C.tinted && st.citTint === key) return C.tinted;
       var cv2 = C.tinted || doc.createElement('canvas'); cv2.width = A.canvas.width; cv2.height = A.canvas.height; var g = cv2.getContext('2d');
       g.clearRect(0, 0, cv2.width, cv2.height); g.drawImage(A.canvas, 0, 0); g.globalCompositeOperation = 'source-atop';
-      var dark = clamp(L.night * 0.42, 0, 0.42); g.fillStyle = 'rgba(28,22,40,' + dark.toFixed(3) + ')'; g.fillRect(0, 0, cv2.width, cv2.height);
+      var dark = clamp(L.night * 0.42, 0, 0.42); g.fillStyle = 'rgba(22,25,28,' + dark.toFixed(3) + ')'; g.fillRect(0, 0, cv2.width, cv2.height);
       if (L.night < 0.5) { g.fillStyle = 'rgba(255,196,120,' + (0.10 * (1 - L.night * 2)).toFixed(3) + ')'; g.fillRect(0, 0, cv2.width, cv2.height); }
       g.globalCompositeOperation = 'source-over'; C.tinted = cv2; st.citTint = key; return cv2;
     }

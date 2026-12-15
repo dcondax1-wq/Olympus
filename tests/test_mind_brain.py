@@ -44,7 +44,7 @@ def static():
     check("a. three.js pinned on cdnjs r160", "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js" in src["mind-scene.js"])
     check("a. local r160 fallback", "../../jarvis/three.module.min.js" in src["mind-scene.js"] and os.path.exists(os.path.join(PUB, "jarvis", "three.module.min.js")))
     check("a. no other external script", not re.search(r"<script[^>]+src=\"https?://", src["index.html"]))
-    for c in ["#000", "#16131e", "#3e255e", "#4d2e76", "#9d59ee", "#f1c14b", "#77db89"]:
+    for c in ["#000", "#121518", "#2f3235", "#3b3e41", "#7a7d80", "#f1c14b", "#77db89"]:
         check(f"a. palette {c}", c in src["mind.css"] or c in src["mind-scene.js"])
     code = re.sub(r"/\*.*?\*/|(?<![:'\"])//[^\n]*|<!--.*?-->", "", allsrc, flags=re.S)       # the code without its comments
     check("a. no brown / olive", not re.search(r"brown|olive|#8b4513|#a0522d|#808000|#6b8e23|#556b2f", code, re.I))

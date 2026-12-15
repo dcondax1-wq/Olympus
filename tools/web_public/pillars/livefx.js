@@ -4,7 +4,7 @@
 const RX = /[$]\s?-?[\d,]+|[+-]?\d+(?:\.\d+)?\s?(?:%|R\b)/;
 const CSS = `@keyframes lfxUp{0%{text-shadow:0 0 0 rgba(241,193,75,0)}30%{text-shadow:0 0 14px rgba(241,193,75,.95)}100%{text-shadow:0 0 0 rgba(241,193,75,0)}}
 @keyframes lfxDn{0%{text-shadow:0 0 0 rgba(255,107,138,0)}30%{text-shadow:0 0 14px rgba(255,107,138,.9)}100%{text-shadow:0 0 0 rgba(255,107,138,0)}}
-@keyframes lfxEq{0%{text-shadow:0 0 0 rgba(157,89,238,0)}30%{text-shadow:0 0 12px rgba(157,89,238,.9)}100%{text-shadow:0 0 0 rgba(157,89,238,0)}}
+@keyframes lfxEq{0%{text-shadow:0 0 0 rgba(122,125,128,0)}30%{text-shadow:0 0 12px rgba(122,125,128,.9)}100%{text-shadow:0 0 0 rgba(122,125,128,0)}}
 .lfx-up{animation:lfxUp .9s ease-out}.lfx-dn{animation:lfxDn .9s ease-out}.lfx-eq{animation:lfxEq .9s ease-out}
 @keyframes lfxBreath{0%,100%{box-shadow:0 0 0 0 rgba(119,219,137,.0)}50%{box-shadow:0 0 0 5px rgba(119,219,137,.18)}}
 .lvl.ok,.pc i.ok,.dot.on{animation:lfxBreath 2.6s ease-in-out infinite}

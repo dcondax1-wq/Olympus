@@ -142,7 +142,7 @@ def test_page():
                   d["demo"] and d["pill"] == "Sample data" and "estimate" in d["head"] and "Paper only" in d["warn"] and d["ideas"] == 7 and d["kinds"][0] == "All 7" and len(d["kinds"]) == 4, d)
             check("c. two marble scales are drawn (SVG, many shapes), tilted, with coin stacks; the idea in full has a why, an exchange warning, the money left on the exchange and 'estimate'",
                   d["svg"] and d["pans"] >= 8 and float(d["aa"]) != 0 and float(d["ab"]) != 0 and len(d["coins"].split(",")) == 4 and d["why"] > 40 and "exchange" in d["warnr"].lower() and "estimate" in d["tiles"] and "Left on an exchange or venue$1,000" in d["kv"], d)
-            check("c. AGORA look: serif title, warm dark body; a paper list that starts empty with a plain sentence", any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")) and d["bg"] == "rgb(20, 17, 14)" and "No paper positions yet" in d["empty"], d)
+            check("c. Renaissance look (owner 2026-12-15): Inter title, no serif, graphite body; a paper list that starts empty with a plain sentence", AK.ren_font(d["font"]) and AK.ren_body(d["bg"]) and "No paper positions yet" in d["empty"], d)
             AK.shot(p, "arbiter-demo")
             p.locator("#list .idea").nth(1).click()
             p.wait_for_timeout(800)

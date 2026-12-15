@@ -195,7 +195,7 @@ def test_page():
             check("c. the live briefing card shows (home.json brief is for today): 8:30 AM ET, Core PCE, the quiet window 08:25-08:40", d["live"] and "8:30 AM ET" in d["liveText"] and "Core PCE" in d["liveText"], d["liveText"])
             check("c. coming up: the Fed decision first, with its ET countdown and 'check date'; the four releases with no known date (CPI and PPI after the saved ones, retail sales, the January jobs report) sit in 'Dates to confirm' with the official calendar named; the list's age is in words",
                   d["next"][0].startswith("FOMC decision 2:00 PM") and "in 2 days 4 hours" in d["next"][0] and "check date" in d["next"][0] and d["ud"] == 4 and d["udShown"] and d["udText"].count("Confirm at: bls.gov") == 3 and "census.gov" in d["udText"] and "was updated 2026-11-10" in d["notes"], d["next"])
-            check("c. AGORA look: serif title, warm dark body", any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")) and d["bg"] == "rgb(20, 17, 14)", d)
+            check("c. Renaissance look (owner 2026-12-15): Inter title, no serif, graphite body", AK.ren_font(d["font"]) and AK.ren_body(d["bg"]), d)
             AK.shot(p, "pythia-dec7")
             p.locator("#grid .dbtn").nth(2).click()
             p.wait_for_timeout(200)

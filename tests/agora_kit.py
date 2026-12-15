@@ -29,6 +29,22 @@ INCLUDE = '<script src="../olympus/intro-app.js?v=i15" defer></script>'
 RES: list = []
 
 
+
+# The Renaissance look (owner 2026-12-15: no Greek theme, no serif, no purple). The old AGORA checks read "serif title, warm dark body"
+# (rgb(20, 17, 14)); an app's title is now Inter and its body the graphite black, or transparent over <html>'s graphite.
+_SERIF = re.compile(r"Iowan|Palatino|Georgia|Cinzel|Cormorant|Trajan|(?<!sans-)serif\b")
+
+
+def ren_font(font):
+    """True for an Inter title with no serif face anywhere in its stack"""
+    return "Inter" in (font or "") and not _SERIF.search(font or "")
+
+
+def ren_body(bg):
+    """True for the graphite page black (tests/page_bg.NIGHT_BLACKS) or a transparent body over the html's graphite"""
+    from tests.page_bg import night_black
+    return night_black(bg) or (bg or "").strip() in ("rgba(0, 0, 0, 0)", "transparent")
+
 def check(name, ok, info=""):
     RES.append(bool(ok))
     print(("[PASS] " if ok else "[FAIL] ") + name + ("" if ok else f"  -> {str(info)[:700]}"), flush=True)
@@ -226,8 +242,8 @@ def is_status_feed(u):
 def page(br, origin, w=390, h=844, reduced=False, lite=False, storage=None, mock=None):
     ctx = br.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, is_mobile=True, has_touch=True, reduced_motion="reduce" if reduced else "no-preference", accept_downloads=True)
     init = "try { localStorage.setItem('jfx', '%s'); } catch (e) {}" % ("low" if lite else "high")
-    # these suites check the AGORA look: pick it as a saved choice (OLYMPUS NIGHT is the default on every phone since QA 2026-11-21;
-    # before, Playwright's default light phone fell back to AGORA by accident)
+    # a saved default choice ('agora' + the night marker): since 2026-12-15 every default reads as the Renaissance graphite look
+    # (olympus/themes.js RETIRED: AGORA and the violet OLYMPUS NIGHT are retired); kept so a test's own storage can still override it
     if "olympus.theme" not in (storage or {}):
         init += " try { localStorage.setItem('olympus.theme', 'agora'); localStorage.setItem('olympus.theme.night', '1'); } catch (e) {}"
     for k, v in (storage or {}).items():

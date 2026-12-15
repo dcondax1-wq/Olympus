@@ -60,14 +60,14 @@ def part_a():
     check("a. the banner sentence is the NQ app's, word for word, and both use the 20-minute / 36-hour rule", SILENT in js and SILENT in core and "FRESH_S = 20 * 60" in js and "FRESH_S = 20 * 60" in core and "STALE_S = 36 * 3600" in js and "STALE_S = 36 * 3600" in core
           and "'Last report from your PC: ' + ageWords(age) + ' ago.'" in js)
     rule = re.search(r"\.zn-nq-a \{[^}]*\}", css)
-    check("a. the strip's CSS is in the AGORA layer: a 44 px link, serif title, warm colours, hidden off Home", bool(rule) and "min-height: 44px" in rule.group(0) and ".zn-nq[hidden] { display: none; }" in css and "Iowan Old Style" in css.split(".zn-nq-t {")[1][:200]
+    check("a. the strip's CSS is in the AGORA layer: a 44 px link, Inter title (no serif, owner 2026-12-15), warm colours, hidden off Home", bool(rule) and "min-height: 44px" in rule.group(0) and ".zn-nq[hidden] { display: none; }" in css and "Inter" in css.split(".zn-nq-t {")[1][:200]
           and not cold(css[css.index("/* ---- the NQ note above Home"):css.index("/* ---- AGORA v2")]))   # the note's own block (the OLYMPUS NIGHT style block further down is violet by design)
     hero = rd("zenith_hero.js")
     # OLYMPUS NIGHT (owner 2026-11-20) replaced AGORA's bronze: the curve runs violet into mint / red, the target line is violet
-    check("a. the Home curve (zenith_hero.js) wears OLYMPUS NIGHT: violet to mint / red line, a violet target, no AGORA bronze",
-          "lg.addColorStop(0, '#4d2e76'); lg.addColorStop(1, up ? '#77db89' : '#ef4444')" in hero and "rgba(157,89,238,.6)" in hero and "'#9c6b3c'" not in hero, cold(hero))
-    check("a. no cold colour in zenith_nq.js, zenith_money.js, zenith.js, zenith.css, polish.css; the accent rgb token is gold (200,162,74; a theme slot's fallback)",
-          not any(cold(rd(n)) for n in ("zenith_nq.js", "zenith_money.js", "zenith.js", "zenith.css", "polish.css")) and "--zn-accent-rgb:var(--oly-th-a8-rgb, 200,162,74)" in css and "109,124,255" not in css,
+    check("a. the Home curve (zenith_hero.js) wears graphite (violet retired 2026-12-15): grey to mint / red line, a grey target, no AGORA bronze",
+          "lg.addColorStop(0, '#3b3e41'); lg.addColorStop(1, up ? '#77db89' : '#ef4444')" in hero and "rgba(122,125,128,.6)" in hero and "'#9c6b3c'" not in hero, cold(hero))
+    check("a. no cold colour in zenith_nq.js, zenith_money.js, zenith.js, zenith.css, polish.css; the accent rgb token is silver (215, 219, 225; a theme slot's fallback, 2026-12-15)",
+          not any(cold(rd(n)) for n in ("zenith_nq.js", "zenith_money.js", "zenith.js", "zenith.css", "polish.css")) and "--zn-accent-rgb:var(--oly-th-a8-rgb, 215, 219, 225)" in css and "109,124,255" not in css,
           {n: cold(rd(n))[:3] for n in ("zenith_nq.js", "zenith_money.js", "zenith.js", "zenith.css", "polish.css")})
     src = idx + rd("main.js")             # the page's own script moved out of index.html into main.js (QA round 7)
     fb = src[src.index("function reactorFb("):src.index("function reactorFb(") + 2600]

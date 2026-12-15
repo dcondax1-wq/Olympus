@@ -38,8 +38,8 @@ function paintDial(g, W, days) {
   days.forEach((d, i) => {
     const a = (i / N) * Math.PI * 2, p = at(a, 2.03), ymd = String((d && d.ymd) || ''), day = +ymd.slice(8, 10) || '', dw = d && d.dow != null ? DOW[d.dow] || '' : '';
     g.save(); g.translate(p[0], p[1]);                                        // upright for the reader in front (the wheel only sways, it never turns over)
-    g.fillStyle = i === 0 ? '#6a4310' : 'rgba(92,62,24,0.95)'; g.font = '700 ' + Math.round(0.29 * k) + 'px Georgia, "Times New Roman", serif'; g.fillText(String(day), 0, 0.02 * k);
-    g.fillStyle = i === 0 ? '#7a4f14' : 'rgba(110,78,34,0.85)'; g.font = '700 ' + Math.round(0.15 * k) + 'px Georgia, serif'; g.fillText(i === 0 ? 'TODAY' : dw.toUpperCase(), 0, -0.24 * k);
+    g.fillStyle = i === 0 ? '#6a4310' : 'rgba(92,62,24,0.95)'; g.font = '700 ' + Math.round(0.29 * k) + 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText(String(day), 0, 0.02 * k);
+    g.fillStyle = i === 0 ? '#7a4f14' : 'rgba(110,78,34,0.85)'; g.font = '700 ' + Math.round(0.15 * k) + 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText(i === 0 ? 'TODAY' : dw.toUpperCase(), 0, -0.24 * k);
     g.restore();
     // a small dot per event in the inner ring (how many releases that day)
     const n = Math.min(4, (d && d.events && d.events.length) || 0);

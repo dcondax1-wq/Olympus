@@ -2,7 +2,7 @@
 // drifting in 3 depth layers, parallax with scroll and the phone's tilt, a soft glow. GPU-light (no WebGL), <= 90 motes, 30-60 fps
 // (drops to 30 on a slow frame), paused on a hidden tab, NOT drawn with reduced motion or in low power (?lite=1, <= 4 cores, Save-Data).
 // mount() -> { stats(), stop() } | null. Pointer-events none; it never covers a tap.
-const COLORS = ['157,89,238', '241,193,75', '119,219,137', '77,46,118'];
+const COLORS = ['122,125,128', '241,193,75', '119,219,137', '59,62,65'];
 export function lowPower() {
   try {
     if (/[?&]fx=3d/.test(location.search)) return false;

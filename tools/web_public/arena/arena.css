@@ -349,7 +349,7 @@ html[data-noscene] #arena-illustration { display: block; }
 
 
 /* ---- AGORA pass (docs/DESIGN_AGORA.md): classical type, one calm gold, a quieter HUD */
-:root { --oly-ui: var(--ag-sans, -apple-system, system-ui, sans-serif); --oly-display: var(--ag-serif, Georgia, serif); --oly-accent: #c8a24a; --a-gold: #c8a24a; --a-gold-rgb: 200, 162, 74;
+:root { --oly-ui: var(--ag-sans, -apple-system, system-ui, sans-serif); --oly-display: var(--ag-serif, Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif); --oly-accent: #c8a24a; --a-gold: #c8a24a; --a-gold-rgb: 200, 162, 74;
   --oly-glass: rgba(29, 25, 20, .9); --oly-line: #3a3228; --oly-dim: #cfc4b2; --oly-text: #f3ece0; }
 body { font-family: var(--ag-sans); }
 .brand h1 { font-size: 26px; line-height: 1.1; color: var(--oly-text); }

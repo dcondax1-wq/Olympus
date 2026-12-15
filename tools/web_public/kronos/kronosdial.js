@@ -35,7 +35,7 @@ function createDial(canvas, opts) {
     const c = w / 2, k = w / 3.9; g.clearRect(0, 0, w, w); g.save(); g.translate(c, c);
     const RN = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; g.save(); g.rotate(a); g.fillStyle = '#5a3a18'; g.font = '700 ' + Math.round(0.17 * k) + 'px Georgia, serif'; g.fillText(RN[i], 0, -1.32 * k); g.restore(); }
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; g.save(); g.rotate(a); g.fillStyle = '#5a3a18'; g.font = '700 ' + Math.round(0.17 * k) + 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText(RN[i], 0, -1.32 * k); g.restore(); }
     g.strokeStyle = 'rgba(90,60,25,0.55)'; for (let i = 0; i < 48; i++) { const a = (i / 48) * Math.PI * 2; g.lineWidth = i % 4 === 0 ? 3 : 1.5; g.beginPath(); g.moveTo(Math.sin(a) * 1.5 * k, -Math.cos(a) * 1.5 * k); g.lineTo(Math.sin(a) * 1.56 * k, -Math.cos(a) * 1.56 * k); g.stroke(); }
     g.lineWidth = 3; for (const r of [0.55, 1.12, 1.5, 1.78, 1.86]) { g.beginPath(); g.arc(0, 0, r * k, 0, Math.PI * 2); g.stroke(); }
     g.strokeStyle = 'rgba(122,58,34,0.7)'; g.lineWidth = 0.03 * k; g.beginPath();

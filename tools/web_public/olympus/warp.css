@@ -20,7 +20,7 @@
 :root:is([data-oly-warp="home"], [data-oly-page="jarvis"]:not([data-oly-warp]), [data-oly-page="gate"]:not([data-oly-warp])) { --ow-a: #f6d78b; --ow-b: #fff4d8; --ow-k: #120c05; }
 :root:is([data-oly-warp="zeus"], [data-oly-page="today"]:not([data-oly-warp]), [data-oly-page="zeus"]:not([data-oly-warp])) { --ow-a: #ffcf5c; --ow-b: #9ad8ff; --ow-k: #04070e; }
 :root[data-oly-warp="money"] { --ow-a: #f2c65a; --ow-b: #bfd66e; --ow-k: #080a03; }
-:root[data-oly-warp="kalshi"] { --ow-a: #ffb347; --ow-b: #bb96ff; --ow-k: #0c0715; }
+:root[data-oly-warp="kalshi"] { --ow-a: #ffb347; --ow-b: #a6a9ac; --ow-k: #06090c; }
 :root[data-oly-warp="city"] { --ow-a: #ffd57e; --ow-b: #62d2e8; --ow-k: #02080d; }
 :root[data-oly-warp="lab"] { --ow-a: #e9d3a3; --ow-b: #86b9dc; --ow-k: #060910; }
 

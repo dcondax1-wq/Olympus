@@ -138,7 +138,7 @@ function motes(canvas, color) {
   let W = 0, H = 0, run = true;
   const fit = () => { W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
   fit(); addEventListener('resize', fit);
-  const cols = color === 'blue' ? ['120,220,255', '157,89,238'] : ['241,193,75', '194,155,255'];
+  const cols = color === 'blue' ? ['120,220,255', '122,125,128'] : ['241,193,75', '194,155,255'];
   const P = Array.from({ length: 34 }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, r: .6 + Math.random() * 1.6, v: .08 + Math.random() * .22, a: Math.random() * 6.28, c: cols[i % 2] }));
   let last = 0;
   const step = (t) => {

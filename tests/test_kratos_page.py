@@ -141,7 +141,7 @@ def test_page():
             check("c. DEMO (Nov 10): the chip, '100 of 100', 'Very disciplined', six parts, 30 sparkline bars (+ the two guide lines), tiles with the 30-day average, best and worst, 12 days, six how-lines, 'Newer' is off on the newest day",
                   d["demo"] and d["score"] == "100 of 100" and d["pill"] == "Very disciplined" and d["parts"] == 6 and d["bars"] >= 30 and "30-day average" in d["tiles"] and d["bw"] == 2 and d["days"] == 12 and d["how"] == 6 and d["day"] == "Nov 10" and d["next"] and not d["prev"], d)
             check("c. every part is one sentence with dollars and R", "+$566 (+1.3R)" in d["ptext"] and "Followed the plan" in d["ptext"] and "Flat by 15:55" in d["ptext"], d["ptext"][:200])
-            check("c. AGORA look: serif title, warm dark body", any(f in d["font"] for f in ("Palatino", "Iowan", "Georgia")) and d["bg"] == "rgb(20, 17, 14)", d)
+            check("c. Renaissance look (owner 2026-12-15): Inter title, no serif, graphite body", AK.ren_font(d["font"]) and AK.ren_body(d["bg"]), d)
             check("c. the column is 3D or the flat drawing, never nothing", d["mode"] in ("3d", "flat") and p.evaluate("() => document.querySelector('#stage').hidden !== document.querySelector('#flat').hasAttribute('hidden')"), d["mode"])
             h100 = p.evaluate("() => +document.querySelector('#flat .shaft').getAttribute('height')")
             AK.shot(p, "kratos-demo")

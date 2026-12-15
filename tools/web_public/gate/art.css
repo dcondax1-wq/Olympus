@@ -5,16 +5,16 @@
    first frame already has the painted look (no flash, no layout shift: every <img> has width / height).
    Motion only on OlyPerf 'full' (html[data-oly-tier="full"], olympus/perf.js): a slow Ken Burns + scroll / finger parallax on the hero, a
    glow pulse, a few drifting motes, a shine across each group card, the live dot. 'lite' / 'off' / reduced motion = the still art.
-   Only transform and opacity animate. Colours: near-black, violet #9d59ee edges, gold #f1c14b titles, mint #77db89 profit. */
+   Only transform and opacity animate. Colours: near-black, violet #7a7d80 edges, gold #f1c14b titles, mint #77db89 profit. */
 
 html.g-art {
-  --ga-bg: #07050c; --ga-ink: #f5f0fb; --ga-soft: #cbc1dd; --ga-muted: #9c91b3; --ga-violet: #9d59ee; --ga-violet-hi: #c9a2ff; --ga-gold: #f1c14b;
-  --ga-gold-hi: #ffe3a1; --ga-mint: #77db89; --ga-rose: #ff7a86; --ga-glass: rgba(22, 14, 38, .62); --ga-glass2: rgba(10, 7, 18, .86);
-  --ga-edge: rgba(157, 89, 238, .62); --ga-edge-soft: rgba(157, 89, 238, .32); --ga-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --ga-bg: #030609; --ga-ink: #eff2f5; --ga-soft: #c2c5c8; --ga-muted: #939699; --ga-violet: #7a7d80; --ga-violet-hi: #b1b4b7; --ga-gold: #f1c14b;
+  --ga-gold-hi: #ffe3a1; --ga-mint: #77db89; --ga-rose: #ff7a86; --ga-glass: rgba(15, 18, 21, .62); --ga-glass2: rgba(6, 9, 12, .86);
+  --ga-edge: rgba(122, 125, 128, .62); --ga-edge-soft: rgba(122, 125, 128, .32); --ga-display: Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif;
   --ga-sans: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', Arial, sans-serif;
   background: var(--ga-bg);
 }
-html.g-art body { background: radial-gradient(120% 60% at 50% 0%, #170d2a 0%, var(--ga-bg) 58%) no-repeat, var(--ga-bg); color: var(--ga-ink); }
+html.g-art body { background: radial-gradient(120% 60% at 50% 0%, #101316 0%, var(--ga-bg) 58%) no-repeat, var(--ga-bg); color: var(--ga-ink); }
 html.g-art .g-amb { opacity: .55; }
 html.g-art #gate.g-main { gap: 14px; padding-top: calc(var(--ag-st) + 8px); }
 
@@ -23,7 +23,7 @@ html.g-art #gate .g-head { position: relative; display: grid; grid-template-colu
   align-items: center; gap: 0; margin: 0; padding: 0; }
 html.g-art #gate .g-head .g-sub { display: none; }
 html.g-art #gate .g-wr.ga-av { grid-area: av; position: relative; inset: auto; z-index: 3; display: block; width: 52px; height: 52px; min-height: 52px; padding: 0; border-radius: 50%; overflow: visible;
-  background: #120a1f; border: 1.5px solid rgba(201, 162, 255, .78); box-shadow: 0 0 0 3px rgba(157, 89, 238, .16), 0 0 18px rgba(157, 89, 238, .55); color: transparent; font-size: 0; text-decoration: none; }
+  background: #0b0e11; border: 1.5px solid rgba(177, 180, 183, .78); box-shadow: 0 0 0 3px rgba(122, 125, 128, .16), 0 0 18px rgba(122, 125, 128, .55); color: transparent; font-size: 0; text-decoration: none; }
 html.g-art #gate .ga-av .ga-avimg { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 html.g-art #gate .ga-av > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 html.g-art #gate .ga-av > i { display: none; }
@@ -36,10 +36,10 @@ html.g-art #gate .g-head .g-title { margin: 0; font: 600 2rem/1 var(--ga-display
   filter: drop-shadow(0 1px 0 rgba(70, 40, 6, .9)) drop-shadow(0 0 12px rgba(241, 193, 75, .28)); }
 html.g-art #gate .g-head .g-title .hfx-l { background: linear-gradient(180deg, #fff4cf 0%, #f6d47e 32%, #e0a93e 62%, #fbe3a0 100%); -webkit-background-clip: text; background-clip: text; }
 html.g-art #gate .g-head .g-title::after { display: none; }
-html.g-art #gate .ga-tag { margin-top: 5px; color: #e6def3; font: 500 .5625rem/1 var(--ga-sans); letter-spacing: .34em; text-transform: uppercase; white-space: nowrap; opacity: .92; }
+html.g-art #gate .ga-tag { margin-top: 5px; color: #dee1e4; font: 500 .5625rem/1 var(--ga-sans); letter-spacing: .34em; text-transform: uppercase; white-space: nowrap; opacity: .92; }
 html.g-art #gate .ga-bell { grid-area: bell; justify-self: end; position: relative; z-index: 3; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
-  background: radial-gradient(circle at 50% 35%, rgba(60, 38, 96, .85), rgba(14, 9, 24, .92)); border: 1px solid var(--ga-edge); box-shadow: 0 0 16px -2px rgba(157, 89, 238, .55), inset 0 1px 0 rgba(255, 255, 255, .1); }
-html.g-art #gate .ga-bell svg { width: 22px; height: 22px; fill: none; stroke: #f1eafc; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+  background: radial-gradient(circle at 50% 35%, rgba(47, 50, 53, .85), rgba(9, 12, 15, .92)); border: 1px solid var(--ga-edge); box-shadow: 0 0 16px -2px rgba(122, 125, 128, .55), inset 0 1px 0 rgba(255, 255, 255, .1); }
+html.g-art #gate .ga-bell svg { width: 22px; height: 22px; fill: none; stroke: #eaedf0; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
 
 html.g-art #gate .ga-hero { grid-area: hero; position: relative; z-index: 1; margin: -18px calc(-1 * (var(--ag-sr) + 16px)) 0 calc(-1 * (var(--ag-sl) + 16px)); height: clamp(118px, 32vw, 158px); overflow: hidden;   /* 32vw: the search stays in the top 200 px (test_gate_page) */
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 80%, transparent 100%); }
@@ -51,12 +51,12 @@ html.g-art #gate .ga-motes b { display: none; }
 
 html.g-art #gate .ga-pill { grid-area: pill; justify-self: center; position: relative; z-index: 4; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   min-width: 248px; max-width: 100%; min-height: 44px; margin-top: -34px; padding: 0 30px; box-sizing: border-box; color: var(--ga-ink); font: 500 .9375rem/1.2 var(--ga-sans); text-decoration: none;
-  white-space: nowrap; filter: drop-shadow(0 0 9px rgba(157, 89, 238, .55)); -webkit-tap-highlight-color: transparent; }
+  white-space: nowrap; filter: drop-shadow(0 0 9px rgba(122, 125, 128, .55)); -webkit-tap-highlight-color: transparent; }
 html.g-art #gate .ga-pill::before, html.g-art #gate .ga-pill::after { content: ""; position: absolute; inset: 0; z-index: -1;
   clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 18px 100%, 0 50%); }
-html.g-art #gate .ga-pill::before { background: linear-gradient(90deg, #6a37c2 0%, #d2b0ff 50%, #6a37c2 100%); }
+html.g-art #gate .ga-pill::before { background: linear-gradient(90deg, #55585b 0%, #bcbfc2 50%, #55585b 100%); }
 html.g-art #gate .ga-pill::after { inset: 1.5px; clip-path: polygon(17px 0, calc(100% - 17px) 0, 100% 50%, calc(100% - 17px) 100%, 17px 100%, 0 50%);
-  background: linear-gradient(180deg, rgba(40, 24, 70, .96), rgba(13, 8, 24, .97) 70%); }
+  background: linear-gradient(180deg, rgba(30, 33, 36, .96), rgba(8, 11, 14, .97) 70%); }
 html.g-art #gate .ga-pill span { overflow: hidden; text-overflow: ellipsis; }
 html.g-art #gate .ga-dot { position: relative; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--ga-muted); }
 html.g-art #gate .ga-dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1.5px solid currentColor; opacity: 0; }
@@ -68,12 +68,12 @@ html.g-art #gate .ga-pill:active { transform: scale(.98); }
 
 /* ------------------------------------------------------------------ 2. search, the money strip, Right now, shortcuts */
 html.g-art #gate .g-search.g-big svg { stroke: var(--ga-violet-hi); }
-html.g-art #gate .g-search.g-big input { min-height: 50px; border-radius: 999px; border: 1px solid var(--ga-edge); background: linear-gradient(180deg, rgba(30, 19, 50, .78), rgba(12, 8, 22, .88));
-  color: var(--ga-ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 0 18px -8px rgba(157, 89, 238, .8); }
+html.g-art #gate .g-search.g-big input { min-height: 50px; border-radius: 999px; border: 1px solid var(--ga-edge); background: linear-gradient(180deg, rgba(22, 25, 28, .78), rgba(7, 10, 13, .88));
+  color: var(--ga-ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 0 18px -8px rgba(122, 125, 128, .8); }
 html.g-art #gate .g-search.g-big input::placeholder { color: var(--ga-muted); }
 html.g-art #gate .g-search.g-big input:focus { border-color: var(--ga-gold); }
 html.g-art #gate .g-azbtn { min-height: 50px; flex-basis: 52px; min-width: 52px; border-radius: 999px; border: 1px solid var(--ga-edge); color: var(--ga-ink);
-  background: linear-gradient(180deg, rgba(36, 22, 60, .85), rgba(12, 8, 22, .9)); box-shadow: 0 0 16px -6px rgba(157, 89, 238, .8), inset 0 1px 0 rgba(255, 255, 255, .08); }
+  background: linear-gradient(180deg, rgba(27, 30, 33, .85), rgba(7, 10, 13, .9)); box-shadow: 0 0 16px -6px rgba(122, 125, 128, .8), inset 0 1px 0 rgba(255, 255, 255, .08); }
 html.g-art #gate .g-azbtn.g-mapbtn i { color: var(--ga-gold); }
 
 /* the money strip (money/truth.json via olympus/moneytruth.js, the real four buckets; until it is there: "waiting for data"): mock4's gold capsule */
@@ -85,7 +85,7 @@ html.g-art #gate #realMoney .g-rm-row::before, html.g-art #gate #realMoney .g-rm
   clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%); }
 html.g-art #gate #realMoney .g-rm-row::before { background: linear-gradient(90deg, #9a6a1c, #ffe3a1 30%, #f1c14b 50%, #ffe3a1 70%, #9a6a1c); }
 html.g-art #gate #realMoney .g-rm-row::after { inset: 1.5px; clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 50%, calc(100% - 13px) 100%, 13px 100%, 0 50%);
-  background: linear-gradient(180deg, rgba(34, 24, 18, .95), rgba(10, 8, 12, .97)); }
+  background: linear-gradient(180deg, rgba(34, 24, 18, .95), rgba(6, 9, 12, .97)); }
 html.g-art #gate #realMoney .g-rm-c { position: relative; align-items: center; justify-content: center; text-align: center; min-width: 0; }
 html.g-art #gate #realMoney .g-rm-c + .g-rm-c::before { content: ""; position: absolute; left: -1px; top: 50%; width: 1px; height: 24px; margin-top: -12px; background: linear-gradient(180deg, transparent, rgba(241, 193, 75, .55), transparent); }
 html.g-art #gate #realMoney .g-rm-c small { color: var(--ga-muted); font: 600 .5625rem/1.2 var(--ga-sans); letter-spacing: .1em; text-transform: uppercase; }
@@ -101,7 +101,7 @@ html.g-art #gate #realMoney[data-stale] { filter: grayscale(1); opacity: .62; }
 
 /* Right now: three glass cells */
 html.g-art #gate .g-rnow { margin: 0; gap: 8px; }
-html.g-art #gate .g-rn { min-height: 74px; padding: 9px 11px; border-radius: 16px; border: 1px solid var(--ga-edge-soft); background: linear-gradient(180deg, rgba(34, 21, 56, .7), rgba(11, 8, 20, .88));
+html.g-art #gate .g-rn { min-height: 74px; padding: 9px 11px; border-radius: 16px; border: 1px solid var(--ga-edge-soft); background: linear-gradient(180deg, rgba(25, 28, 31, .7), rgba(7, 10, 13, .88));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 6px 20px -10px rgba(0, 0, 0, .8); color: var(--ga-ink); }
 html.g-art #gate .g-rn .g-reactor { display: none; }
 html.g-art #gate .g-rn small { color: var(--ga-muted); letter-spacing: .1em; font-size: .625rem; }
@@ -118,7 +118,7 @@ html.g-art #gate .g-h2.g-vh::after { display: none; }
 /* Your shortcuts: compact glass chips (one tap each) */
 html.g-art #gate .g-tgrid { gap: 8px; }
 html.g-art #gate .g-t { flex-direction: row; align-items: center; gap: 8px; min-height: 52px; padding: 7px 9px; border-radius: 15px; border: 1px solid var(--ga-edge-soft);
-  background: linear-gradient(180deg, rgba(32, 20, 52, .66), rgba(11, 8, 20, .86)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); color: var(--ga-ink); }
+  background: linear-gradient(180deg, rgba(23, 26, 29, .66), rgba(7, 10, 13, .86)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); color: var(--ga-ink); }
 html.g-art #gate .g-t .g-ic { flex: none; width: 30px; height: 30px; border-radius: 10px; font-size: .9375rem; }
 html.g-art #gate .g-t b { font: 600 .78125rem/1.15 var(--ga-sans); color: var(--ga-ink); }
 html.g-art #gate .g-t small { display: none; }
@@ -127,8 +127,8 @@ html.g-art #gate .g-t small { display: none; }
 html.g-art #arenas .g-agrid, html.g-art #arenas .g-agrid[data-homeworld] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0; perspective: none; overflow: visible; isolation: auto; }
 html.g-art #arenas .g-agrid[data-homeworld] .g-sl { min-height: 44px; min-width: 0; }
 html.g-art #arenas .g-arena { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; border-radius: 18px; isolation: isolate;
-  border: 1px solid rgba(178, 126, 255, .72); background: linear-gradient(180deg, #000 0%, #000 52%, #0d0818 78%, #0a0712 100%);
-  box-shadow: 0 0 0 1px rgba(157, 89, 238, .18), 0 0 20px -4px rgba(157, 89, 238, .6), inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 22px rgba(157, 89, 238, .16); transform: none; }
+  border: 1px solid rgba(149, 152, 155, .72); background: linear-gradient(180deg, #000 0%, #000 52%, #080b0e 78%, #06090c 100%);
+  box-shadow: 0 0 0 1px rgba(122, 125, 128, .18), 0 0 20px -4px rgba(122, 125, 128, .6), inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 22px rgba(122, 125, 128, .16); transform: none; }
 html.g-art #arenas .g-arena::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit;
   background: linear-gradient(125deg, rgba(255, 255, 255, .13) 0%, rgba(255, 255, 255, 0) 28%); }
 html.g-art #arenas .g-amain { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0; min-height: 0; height: auto; padding: 0 0 8px; overflow: hidden; z-index: auto; color: var(--ga-ink); text-decoration: none; }
@@ -145,12 +145,12 @@ html.g-art #arenas .g-aline.up { color: var(--ga-mint); } html.g-art #arenas .g-
 /* the card's foot: its 2 short links + 'All N in <group>' on one glass shelf, each a 44 px tap */
 html.g-art #arenas .g-arena { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "main main" "subs all"; }
 html.g-art #arenas .g-amain { grid-area: main; }
-html.g-art #arenas .g-subs { grid-area: subs; display: flex; gap: 0; min-width: 0; margin: 0; padding: 0 0 0 4px; border-top: 1px solid rgba(157, 89, 238, .28); }
+html.g-art #arenas .g-subs { grid-area: subs; display: flex; gap: 0; min-width: 0; margin: 0; padding: 0 0 0 4px; border-top: 1px solid rgba(122, 125, 128, .28); }
 html.g-art #arenas .g-sl { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 4px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ga-soft);
   font: 600 .6875rem/1 var(--ga-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-html.g-art #arenas .g-sl + .g-sl { border-left: 1px solid rgba(157, 89, 238, .22); }
+html.g-art #arenas .g-sl + .g-sl { border-left: 1px solid rgba(122, 125, 128, .22); }
 html.g-art #arenas .g-all { grid-area: all; display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 0; padding: 0 9px 0 7px; border: 0; border-radius: 0;
-  border-top: 1px solid rgba(157, 89, 238, .28); border-left: 1px solid rgba(157, 89, 238, .22); background: none; color: var(--ga-gold); font: 600 .6875rem/1 var(--ga-sans); white-space: nowrap; }
+  border-top: 1px solid rgba(122, 125, 128, .28); border-left: 1px solid rgba(122, 125, 128, .22); background: none; color: var(--ga-gold); font: 600 .6875rem/1 var(--ga-sans); white-space: nowrap; }
 html.g-art #arenas .g-all[data-n] { font-size: 0; }
 html.g-art #arenas .g-all[data-n]::before { content: "All " attr(data-n) " \203A"; font: 600 .6875rem/1 var(--ga-sans); }
 html.g-art #arenas .g-arena:active { transform: scale(.985); }
@@ -161,10 +161,10 @@ html.g-art #arenas .g-arena .dfx-glass, html.g-art #arenas .g-arena .dfx-sheen, 
 /* ------------------------------------------------------------------ 4. the glass tab bar */
 html.g-art .ga-tabs { position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; gap: 2px;
   padding: 6px calc(var(--ag-sr) + 8px) calc(max(var(--ag-sb), 16px) + 4px) calc(var(--ag-sl) + 8px); border-radius: 24px 24px 0 0;
-  background: linear-gradient(180deg, rgba(26, 16, 44, .8), rgba(8, 6, 14, .94)); border-top: 1px solid rgba(178, 126, 255, .55);
-  box-shadow: 0 -10px 30px rgba(0, 0, 0, .55), 0 -1px 14px -4px rgba(157, 89, 238, .55), inset 0 1px 0 rgba(255, 255, 255, .07);
+  background: linear-gradient(180deg, rgba(18, 21, 24, .8), rgba(4, 7, 10, .94)); border-top: 1px solid rgba(149, 152, 155, .55);
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, .55), 0 -1px 14px -4px rgba(122, 125, 128, .55), inset 0 1px 0 rgba(255, 255, 255, .07);
   -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); }
-html.g-art .ga-tab { position: relative; flex: 1 1 0; min-width: 0; min-height: 52px; display: grid; justify-items: center; align-content: center; gap: 4px; border-radius: 14px; color: #a69bbe;
+html.g-art .ga-tab { position: relative; flex: 1 1 0; min-width: 0; min-height: 52px; display: grid; justify-items: center; align-content: center; gap: 4px; border-radius: 14px; color: #9da0a3;
   font: 500 .6875rem/1 var(--ga-sans); text-decoration: none; -webkit-tap-highlight-color: transparent; }
 html.g-art .ga-tab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 html.g-art .ga-tab[aria-current="page"] { color: var(--ga-gold); }
@@ -172,7 +172,7 @@ html.g-art .ga-tab[aria-current="page"] svg { filter: drop-shadow(0 0 6px rgba(2
 html.g-art .ga-tab[aria-current="page"]::after { content: ""; position: absolute; left: 30%; right: 30%; bottom: -3px; height: 2px; border-radius: 2px; background: var(--ga-violet-hi); box-shadow: 0 0 8px var(--ga-violet); }
 html.g-art .ga-tab:active { transform: scale(.94); }
 html:not(.g-art) .ga-tabs, html.framed .ga-tabs { display: none; }
-html.g-art.oly-lite .ga-tabs, html.g-art[data-oly-lite="1"] .ga-tabs { background: rgba(10, 7, 18, .97); }
+html.g-art.oly-lite .ga-tabs, html.g-art[data-oly-lite="1"] .ga-tabs { background: rgba(6, 9, 12, .97); }
 
 /* ------------------------------------------------------------------ 5. motion: OlyPerf 'full' only (lite / off / reduced motion = the still art) */
 @keyframes ga-kb { from { transform: scale(1.02) translate3d(0, 0, 0); } to { transform: scale(1.085) translate3d(-1.6%, -1.2%, 0); } }
@@ -217,8 +217,8 @@ html.g-art[data-oly-tier="full"] #arenas .g-arena:nth-child(8) .g-amain::after {
 /* ------------------------------------------------------------------ 7. the rest of Home in the same glass (spacing, buttons, footer) */
 html.g-art #gate .g-top { margin: 4px 0 0; }
 html.g-art #gate #arenas { margin-top: 2px; }
-html.g-art #gate .g-btn { border-radius: 16px; border: 1px solid var(--ga-edge-soft); background: linear-gradient(180deg, rgba(32, 20, 52, .66), rgba(11, 8, 20, .88)); color: var(--ga-ink);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 0 18px -10px rgba(157, 89, 238, .9); }
+html.g-art #gate .g-btn { border-radius: 16px; border: 1px solid var(--ga-edge-soft); background: linear-gradient(180deg, rgba(23, 26, 29, .66), rgba(7, 10, 13, .88)); color: var(--ga-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 0 18px -10px rgba(122, 125, 128, .9); }
 html.g-art #gate .g-btn.primary { border-color: rgba(241, 193, 75, .7); background: linear-gradient(180deg, #f6d47e, #e0a93e); color: #1b1206; }
 html.g-art #gate .g-mapwide { border-color: rgba(241, 193, 75, .5); color: #f3dc9e; }
 html.g-art #gate .g-foot { color: var(--ga-muted); }
@@ -239,6 +239,6 @@ html:not(.g-art) #gate .ga-herolink { display: inline-block; min-height: 44px; l
 html.g-art #gate .ga-herolink { align-self: stretch; margin: -18px calc(-1 * (var(--ag-sr) + 16px)) 0 calc(-1 * (var(--ag-sl) + 16px)); }
 html.g-art #gate .ga-herolink:focus-visible { outline: 2px solid var(--ga-gold); outline-offset: -4px; }
 html.g-art #gate .ga-herolink::after { content: "HQ City \203A"; position: absolute; right: calc(var(--ag-sr) + 18px); top: 40%; display: inline-flex; align-items: center; height: 24px; padding: 0 10px;
-  border-radius: 999px; border: 1px solid rgba(201, 162, 255, .7); background: rgba(14, 8, 26, .72); color: var(--ga-ink); font: 700 10px/24px var(--ga-sans); letter-spacing: .12em; text-transform: uppercase;
-  box-shadow: 0 0 12px -2px rgba(157, 89, 238, .8); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  border-radius: 999px; border: 1px solid rgba(177, 180, 183, .7); background: rgba(8, 11, 14, .72); color: var(--ga-ink); font: 700 10px/24px var(--ga-sans); letter-spacing: .12em; text-transform: uppercase;
+  box-shadow: 0 0 12px -2px rgba(122, 125, 128, .8); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 @media (min-width: 700px) { html.g-art #gate .ga-herolink { margin-left: 0; margin-right: 0; } }

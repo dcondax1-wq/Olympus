@@ -24,19 +24,19 @@
     { id: 'export', title: 'Export your data weekly', text: 'Your journal, ledger, plans and goals live only on this phone. Once a week, save one file as a copy. It takes ten seconds.' }
   ];
   var CSS = '.olw{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483200;display:flex;align-items:flex-end;justify-content:center;font-family:-apple-system,"SF Pro Text",system-ui,sans-serif}' +
-    '.olw[hidden]{display:none}.olw .bd{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(20,17,14,.78)}' +
-    '.olw .box{position:relative;width:100%;max-width:460px;max-height:92vh;max-height:92dvh;overflow-y:auto;box-sizing:border-box;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));border-radius:16px 16px 0 0;background:#1d1914;border:1px solid #3a3228;border-bottom:0;color:#f3ece0;box-shadow:0 6px 18px rgba(0,0,0,.35)}' +
-    '@media(min-width:520px){.olw{align-items:center}.olw .box{border-radius:16px;border-bottom:1px solid #3a3228}}' +
-    '.olw .top{display:flex;align-items:center;justify-content:space-between;gap:10px}.olw .step{margin:0;color:#c8a24a;font:600 14px -apple-system,system-ui,sans-serif}' +
-    '.olw .skip{min-height:44px;min-width:64px;padding:0 14px;border-radius:12px;border:1px solid #3a3228;background:transparent;color:#cfc4b2;font:600 15px -apple-system,system-ui,sans-serif;cursor:pointer}' +
-    '.olw h2{margin:8px 0 6px;font:600 26px/1.15 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:#f3ece0;padding-bottom:8px;border-bottom:1px solid #c8a24a}' +
-    '.olw p.tx{margin:10px 0 12px;color:#cfc4b2;font-size:16px;line-height:1.5}.olw .note{margin:8px 0 0;color:#9a8f7d;font-size:14px}' +
+    '.olw[hidden]{display:none}.olw .bd{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(14,15,17,.78)}' +
+    '.olw .box{position:relative;width:100%;max-width:460px;max-height:92vh;max-height:92dvh;overflow-y:auto;box-sizing:border-box;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));border-radius:16px 16px 0 0;background:#16181b;border:1px solid #2a2d31;border-bottom:0;color:#f1f2f4;box-shadow:0 6px 18px rgba(0,0,0,.35)}' +
+    '@media(min-width:520px){.olw{align-items:center}.olw .box{border-radius:16px;border-bottom:1px solid #2a2d31}}' +
+    '.olw .top{display:flex;align-items:center;justify-content:space-between;gap:10px}.olw .step{margin:0;color:#f1c14b;font:600 14px -apple-system,system-ui,sans-serif}' +
+    '.olw .skip{min-height:44px;min-width:64px;padding:0 14px;border-radius:12px;border:1px solid #2a2d31;background:transparent;color:#c9cdd3;font:600 15px -apple-system,system-ui,sans-serif;cursor:pointer}' +
+    '.olw h2{margin:8px 0 6px;font:600 26px/1.15 Inter,-apple-system,system-ui,sans-serif;color:#f1f2f4;padding-bottom:8px;border-bottom:1px solid #f1c14b}' +
+    '.olw p.tx{margin:10px 0 12px;color:#c9cdd3;font-size:16px;line-height:1.5}.olw .note{margin:8px 0 0;color:#8f949b;font-size:14px}' +
     '.olw .picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0}' +
-    '.olw .pk{position:relative;min-height:64px;padding:6px 4px;border-radius:12px;border:1px solid #3a3228;background:#26211b;color:#f3ece0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:600 13px/1.15 -apple-system,system-ui,sans-serif;cursor:pointer}' +
-    '.olw .pk i{font:700 18px/1 "Iowan Old Style",Georgia,serif;font-style:normal;color:#c8a24a}.olw .pk[aria-pressed="true"]{border-color:#c8a24a;background:#2e271f}.olw .pk[aria-pressed="true"]::after{content:"\\2605";position:absolute;top:3px;right:6px;color:#e0b060;font-size:12px}' +
-    '.olw .acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.olw .btn{flex:1 1 130px;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid #9c6b3c;background:#26211b;color:#f3ece0;font:600 16px -apple-system,system-ui,sans-serif;cursor:pointer;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}' +
-    '.olw .btn.go{background:#c8a24a;border-color:#e0c27a;color:#14110e}.olw .dots{display:flex;gap:6px;justify-content:center;margin-top:12px}.olw .dots i{width:8px;height:8px;border-radius:50%;background:#3a3228}.olw .dots i.on{background:#c8a24a}' +
-    '.olw h2:focus{outline:none}.olw :focus-visible{outline:2px solid #e0b060;outline-offset:2px}.olw:not(.calm) .box{animation:olwUp .3s ease-out}@keyframes olwUp{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}' +
+    '.olw .pk{position:relative;min-height:64px;padding:6px 4px;border-radius:12px;border:1px solid #2a2d31;background:#1f2124;color:#f1f2f4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:600 13px/1.15 -apple-system,system-ui,sans-serif;cursor:pointer}' +
+    '.olw .pk i{font:700 18px/1 Inter,-apple-system,system-ui,sans-serif;font-style:normal;color:#f1c14b}.olw .pk[aria-pressed="true"]{border-color:#f1c14b;background:#2a2d31}.olw .pk[aria-pressed="true"]::after{content:"\\2605";position:absolute;top:3px;right:6px;color:#f1c14b;font-size:12px}' +
+    '.olw .acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.olw .btn{flex:1 1 130px;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid #3a3d42;background:#1f2124;color:#f1f2f4;font:600 16px -apple-system,system-ui,sans-serif;cursor:pointer;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}' +
+    '.olw .btn.go{background:#f1c14b;border-color:#f5d27a;color:#0e0f11}.olw .dots{display:flex;gap:6px;justify-content:center;margin-top:12px}.olw .dots i{width:8px;height:8px;border-radius:50%;background:#2a2d31}.olw .dots i.on{background:#f1c14b}' +
+    '.olw h2:focus{outline:none}.olw :focus-visible{outline:2px solid #f1c14b;outline-offset:2px}.olw:not(.calm) .box{animation:olwUp .3s ease-out}@keyframes olwUp{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}' +
     '@media(prefers-reduced-motion:reduce){.olw *{animation:none!important;transition:none!important}}';
   var st = { i: 0, open: false, root: null, apps: [], picked: [], note: '' };
   function calm() { try { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }

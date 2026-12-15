@@ -75,8 +75,8 @@ def test_static():
           and "trading.js?v=28" not in html and "trading.css?v=10" in html)
     block = css[css.find("e5-leakcard"):]
     cols = set(c.lower() for c in re.findall(r"#[0-9a-fA-F]{3,6}\b", block))
-    check("b. card colours = Olympus night (black cards #16131e, violet #3e255e / #4d2e76 / #9d59ee, gold #f1c14b, mint #77db89; no brown)",
-          {"#16131e", "#3e255e", "#9d59ee", "#f1c14b", "#77db89"} <= cols and not cols & {"#211c16", "#6e5424", "#4c5530", "#a0ac6e"}, cols)
+    check("b. card colours = graphite (black cards #121518, grey #2f3235 / #3b3e41 / #7a7d80, gold #f1c14b, mint #77db89; no brown)",
+          {"#121518", "#2f3235", "#7a7d80", "#f1c14b", "#77db89"} <= cols and not cols & {"#211c16", "#6e5424", "#4c5530", "#a0ac6e"}, cols)
     lj = os.path.join(WEB, "trading", "leaks.json")
     raw = AK.read(lj) if os.path.exists(lj) else ""
     check("b. leaks.json in the repo has no account id / e-mail", not re.search(r"MFFU[A-Z0-9]{6,}|@[a-z0-9-]+\.[a-z]", raw), "id or e-mail found")
@@ -105,7 +105,7 @@ def test_browser():
                         check(f"c. {w}px: the week's line + since-live net on the card (+$3,821 net, top 3 leaks)",
                               "This week the bots leaked $682" in st["text"] and "+$3,821" in st["text"] and st["tiles"] == 4 and st["top"] == 3
                               and st["pill"] == "+$3,821 net", st)
-                        check(f"c. {w}px: card tiles are the Olympus card colour (#16131e)", st["bg"] == "rgb(22, 19, 30)", st["bg"])
+                        check(f"c. {w}px: card tiles are the Olympus card colour (#121518)", st["bg"] == "rgb(18, 21, 24)", st["bg"])
                     else:
                         check(f"c. {w}px: no leaks.json -> says so plainly ('No leak ledger yet'), pill 'Not yet'",
                               "No leak ledger yet" in st["text"] and st["pill"] == "Not yet", st)

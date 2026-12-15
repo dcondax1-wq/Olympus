@@ -43,7 +43,7 @@ def part_a():
     r = subprocess.run(["node", "--check", os.path.join(WEB, "jarvis", "welcome.js")], capture_output=True, text=True)
     check("a. node --check passes", r.returncode == 0, r.stderr)
     check("a. Safari 16 safe (no lookbehind, ?., ??, .at()) and no innerHTML / network", not re.search(r"\(\?<[=!]|\?\?|\.at\(|[\w)\]]\?\.[A-Za-z_$]|innerHTML|insertAdjacentHTML|fetch\(|XMLHttpRequest|WebSocket", js))
-    check("a. AGORA: no neon colours, no glow / text-shadow, no techno fonts, serif heading, bloom none", not re.search(r"text-shadow|box-shadow:[^;]*(0 0 \d|#0ff|#f0f)|Orbitron|Rajdhani|#00f|neon", js) and "Iowan Old Style" in js)
+    check("a. AGORA: no neon colours, no glow / text-shadow, no techno fonts, Inter heading (no serif, owner 2026-12-15), bloom none", not re.search(r"text-shadow|box-shadow:[^;]*(0 0 \d|#0ff|#f0f)|Orbitron|Rajdhani|#00f|neon", js) and "Inter" in js and not re.search(r"Iowan|Palatino|Georgia", js))   # no serif (owner 2026-12-15)
     check("a. the four steps: what, favs, notify, export, in plain words (title and text each)", re.findall(r"id: '(\w+)', title", js) == ["what", "favs", "notify", "export"])
     check("a. seen once in olympus.welcome.v1; ?welcome=1 forces (and does not save), ?welcome=0 never shows; automation is skipped unless forced",
           "olympus.welcome.v1" in js and "welcome=1" in js and "welcome=0" in js and "navigator.webdriver" in js and "if (!forced) set(KEY" in js)

@@ -143,7 +143,7 @@ function paintBase() {
   D.bars.forEach((b, i) => { const h = hh * Math.abs(b.d || 0) / D.dmax; c.fillStyle = rgba((b.d || 0) >= 0 ? C.buy : C.sell, sel < 0 || i === sel ? 0.95 : 0.7); c.fillRect(g.X(i) - g.colW * 0.32, (b.d || 0) >= 0 ? mid - h : mid, g.colW * 0.64, Math.max(1, h)); });
   const cmax = Math.max(1, ...D.cv.map(Math.abs));
   c.beginPath(); D.cv.forEach((q, i) => { const y = mid - hh * q / cmax; if (i) c.lineTo(g.X(i), y); else c.moveTo(g.X(i), y); });
-  c.strokeStyle = 'rgba(244,241,248,.85)'; c.lineWidth = 1.2; c.stroke();
+  c.strokeStyle = 'rgba(239,242,245,.85)'; c.lineWidth = 1.2; c.stroke();
   c.fillStyle = 'rgba(164,175,190,.9)'; c.textAlign = 'left'; c.fillText('delta · cumulative', g.x0 + 2, g.dy0 - 3);
   c.textAlign = 'right'; c.fillText(D.first + '–' + D.last + ' ET', g.x1, g.dy0 - 3);
 }

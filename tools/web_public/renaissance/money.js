@@ -39,7 +39,7 @@ function draw() {
   const twelve = ov.months.slice(-12);
   monthBars($('oChart'), twelve.map((m) => ({ label: m.label, inn: m.allIn, out: m.allOut, draft: m.draft,
     tip: [`${m.label} ${m.ym.slice(0, 4)}${m.partial ? ' (so far)' : ''}`, `In: ${F.money(m.allIn)}`, `Out: ${F.money(m.allOut)} (business ${F.money(m.bizCost)}, personal ${F.money(m.personal)})`, ...(m.draft ? [`Waiting for your yes: ${F.money(m.draft)}`] : [])] })), { id: 'm', h: 160, label: 'Last 12 months: money in and money out' });
-  legend($('oLegend'), [['#4aa85f', 'Money in (real + entered)'], ['#9d59ee', 'Money out'], ['hatch', 'Draft fees waiting for your yes']]);
+  legend($('oLegend'), [['#4aa85f', 'Money in (real + entered)'], ['#7a7d80', 'Money out'], ['hatch', 'Draft fees waiting for your yes']]);
   const cmp = $('oCmp'); cmp.textContent = '';
   const tr = (a, b, c, d) => { const r = el('tr'); [a, b, c, d].forEach((v) => r.appendChild(el('td', '', v))); cmp.appendChild(r); };
   tr(`${cur.label} (so far)`, F.money(cur.allIn), F.money(cur.allOut), F.money(cur.net));
@@ -86,7 +86,7 @@ function draw() {
     const tx2 = el('div', 'tx'); tx2.appendChild(el('b', '', g.label)); tx2.appendChild(el('span', '', `${F.money(g.saved)} of ${F.money(g.target)} · ${p}% · entered by you`));
     const m = el('div', 'meter2'), i = el('i'); i.style.width = p + '%'; m.appendChild(i); m.style.marginTop = '6px'; tx2.appendChild(m);
     const inp = el('input'); inp.type = 'number'; inp.inputMode = 'decimal'; inp.min = '0'; inp.value = String(g.saved); inp.setAttribute('aria-label', `Saved for ${g.label}`);
-    inp.style.cssText = 'width:96px;height:40px;border-radius:10px;border:1px solid var(--line2);background:#0b0910;color:var(--text);font:inherit;padding:0 8px';
+    inp.style.cssText = 'width:96px;height:40px;border-radius:10px;border:1px solid var(--line2);background:#070a0d;color:var(--text);font:inherit;padding:0 8px';
     inp.addEventListener('change', () => { const v = Number(inp.value); if (Number.isFinite(v) && v >= 0) { g.saved = v; persist(); draw(); } });
     r.appendChild(el('span', 'dt home')); r.appendChild(tx2); r.appendChild(inp); r.appendChild(del('goals', g.id)); return r;
   }, 'No goals yet.');

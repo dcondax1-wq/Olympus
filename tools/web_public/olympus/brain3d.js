@@ -19,7 +19,7 @@
   if (window.Brain3D) return;
   var d = document, me = d.currentScript, BASE = me && me.src ? me.src.replace(/[^\/]*$/, '') : '../olympus/';
   var NS = 'http://www.w3.org/2000/svg';
-  var PAL = { bg: '#000000', glow: '#9d59ee', hi: '#dacbf0', gold: '#f1c14b', ok: '#77db89', bad: '#ef4444', text: '#ebe9f1', muted: '#898497', line: '#3e255e', dim: '#483081' };
+  var PAL = { bg: '#000000', glow: '#7a7d80', hi: '#ced1d4', gold: '#f1c14b', ok: '#77db89', bad: '#ef4444', text: '#e7eaed', muted: '#84878a', line: '#2f3235', dim: '#3d4043' };
   var STATE_TXT = { passed: 'done', current: 'now', waiting: 'waiting', blocked: 'blocked' };
 
   /** where each stage sits in the brain: x = back (-1) to front (+1), y = low to high, z = left / right hemisphere */
@@ -60,9 +60,9 @@
     var pic = svg('svg', { 'class': 'b3-2d', viewBox: '0 0 400 400', 'aria-hidden': 'true' });
     var g0 = svg('g', { transform: 'translate(36 -14) scale(.82)' }, pic);   // up and smaller: the caption never hides the ring
     svg('path', { d: 'M78 214c-30-70 20-150 104-158 40-26 112-22 148 22 50 18 66 82 40 128-6 46-50 70-96 66-22 16-62 18-86 2-58 6-104-20-110-60z',
-      fill: 'rgba(157,89,238,.08)', stroke: P.glow, 'stroke-opacity': '.55', 'stroke-width': '2' }, g0);
+      fill: 'rgba(122,125,128,.08)', stroke: P.glow, 'stroke-opacity': '.55', 'stroke-width': '2' }, g0);
     svg('path', { d: 'M200 64c-10 40 12 70 0 110s10 70 0 108', fill: 'none', stroke: P.glow, 'stroke-opacity': '.25', 'stroke-width': '1.5' }, g0);
-    svg('path', { d: 'M184 292c4 24 6 44 2 70h28c-6-26-4-46 2-70', fill: 'rgba(157,89,238,.12)', stroke: P.glow, 'stroke-opacity': '.45' }, g0);
+    svg('path', { d: 'M184 292c4 24 6 44 2 70h28c-6-26-4-46 2-70', fill: 'rgba(122,125,128,.12)', stroke: P.glow, 'stroke-opacity': '.45' }, g0);
     var X = function (p) { return 200 + p[0] * 150; }, Y = function (p) { return 178 - p[1] * 150 + p[2] * 22; };
     var link = svg('path', { fill: 'none', stroke: P.hi, 'stroke-opacity': '.35', 'stroke-width': '2', 'stroke-dasharray': '4 6' }, g0);
     var ln = [];

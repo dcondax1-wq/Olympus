@@ -122,52 +122,52 @@ function style() {
   const s = document.createElement('style');
   s.id = 'vmCss';
   s.textContent = `
-.vm{position:fixed;inset:0;z-index:2147483300;display:flex;flex-direction:column;align-items:center;color:#f3ece0;
-  background:radial-gradient(120% 80% at 50% 38%,#2a2218,#14110e 68%);
+.vm{position:fixed;inset:0;z-index:2147483300;display:flex;flex-direction:column;align-items:center;color:#f1f2f4;
+  background:radial-gradient(120% 80% at 50% 38%,#1f2124,#0e0f11 68%);
   padding:max(12px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));box-sizing:border-box;overflow:hidden;
   font-family:-apple-system,'SF Pro Text',system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .vm[hidden]{display:none}
-.vm-top{position:relative;width:100%;max-width:640px;display:flex;align-items:center;gap:8px;z-index:3;padding-bottom:8px;border-bottom:1px solid #3a3228}
-.vm-tag{flex:1;min-width:0;font:600 22px 'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;color:#f3ece0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vm-tag::after{content:"";display:block;width:36px;height:2px;margin-top:3px;background:#c8a24a;border-radius:2px}
-.vm-btn{min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;border:1px solid #3a3228;background:#26211b;
-  color:#f3ece0;font:600 14px -apple-system,'SF Pro Text',system-ui,sans-serif;cursor:pointer;max-width:42vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vm-btn:focus-visible,.vm-ptt:focus-visible,.vm-stage:focus-visible{outline:2px solid #c8a24a;outline-offset:2px}
-.vm-x{border-color:#c96a4a;color:#f3ece0}
+.vm-top{position:relative;width:100%;max-width:640px;display:flex;align-items:center;gap:8px;z-index:3;padding-bottom:8px;border-bottom:1px solid #2a2d31}
+.vm-tag{flex:1;min-width:0;font:600 22px Inter,-apple-system,system-ui,sans-serif;color:#f1f2f4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vm-tag::after{content:"";display:block;width:36px;height:2px;margin-top:3px;background:#f1c14b;border-radius:2px}
+.vm-btn{min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;border:1px solid #2a2d31;background:#1f2124;
+  color:#f1f2f4;font:600 14px -apple-system,'SF Pro Text',system-ui,sans-serif;cursor:pointer;max-width:42vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vm-btn:focus-visible,.vm-ptt:focus-visible,.vm-stage:focus-visible{outline:2px solid #f1c14b;outline-offset:2px}
+.vm-x{border-color:#e39a94;color:#f1f2f4}
 .vm-stage{position:relative;flex:1 1 auto;width:100%;display:flex;align-items:center;justify-content:center;min-height:0;cursor:pointer;outline:none;z-index:1}
 .vm-ring{position:relative;flex:none}
 .vm-core{position:absolute;inset:0}
 .vm-spec,.vm-hud{position:absolute;inset:-9%;width:118%;height:118%;pointer-events:none}
-.vm-hud text{font:600 14px 'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;letter-spacing:0;fill:#cfc4b2}
-.vm-hud .arc{fill:none;stroke:#3a3228;stroke-width:1.2}
-.vm-hud .gauge{fill:none;stroke:#c8a24a;stroke-width:3;stroke-linecap:round}
-.vm[data-verdict=ok] .vm-hud .vd{fill:#7f8a52} .vm[data-verdict=warn] .vm-hud .vd{fill:#e0b060} .vm[data-verdict=bad] .vm-hud .vd{fill:#c96a4a}
-.vm-orb{position:absolute;inset:14%;border-radius:50%;border:2px solid #c8a24a;background:#1d1914;box-shadow:0 6px 18px rgba(0,0,0,.35);
+.vm-hud text{font:600 14px Inter,-apple-system,system-ui,sans-serif;letter-spacing:0;fill:#c9cdd3}
+.vm-hud .arc{fill:none;stroke:#2a2d31;stroke-width:1.2}
+.vm-hud .gauge{fill:none;stroke:#f1c14b;stroke-width:3;stroke-linecap:round}
+.vm[data-verdict=ok] .vm-hud .vd{fill:#77db89} .vm[data-verdict=warn] .vm-hud .vd{fill:#f1c14b} .vm[data-verdict=bad] .vm-hud .vd{fill:#e39a94}
+.vm-orb{position:absolute;inset:14%;border-radius:50%;border:2px solid #f1c14b;background:#16181b;box-shadow:0 6px 18px rgba(0,0,0,.35);
   transform:scale(calc(.94 + var(--lv,0) * .12))}
-.vm-orb i{position:absolute;inset:30%;border-radius:50%;background:radial-gradient(circle,#e0b060,#9c6b3c 70%,transparent 100%);opacity:calc(.55 + var(--lv,0) * .4)}
-.vm[data-phase=listening] .vm-orb{border-color:#c96a4a}
+.vm-orb i{position:absolute;inset:30%;border-radius:50%;background:radial-gradient(circle,#f1c14b,#3a3d42 70%,transparent 100%);opacity:calc(.55 + var(--lv,0) * .4)}
+.vm[data-phase=listening] .vm-orb{border-color:#e39a94}
 .vm-frags{position:absolute;inset:0;pointer-events:none}
-.vm-frag{position:absolute;left:50%;top:50%;padding:7px 12px 8px;border:1px solid #3a3228;border-radius:12px;background:#26211b;
+.vm-frag{position:absolute;left:50%;top:50%;padding:7px 12px 8px;border:1px solid #2a2d31;border-radius:12px;background:#1f2124;
   box-shadow:0 6px 18px rgba(0,0,0,.35);white-space:nowrap;opacity:0;transform:translate(-50%,-50%) scale(.9);
   transition:opacity .35s ease-out,transform .45s ease-out}
 .vm-frag.on{opacity:1;transform:translate(calc(-50% + var(--fx)),calc(-50% + var(--fy))) scale(1)}
-.vm-frag b{display:block;font:600 12px -apple-system,'SF Pro Text',system-ui,sans-serif;color:#9a8f7d;text-transform:none;letter-spacing:0}
-.vm-frag span{display:block;font:700 18px 'SF Pro Rounded',-apple-system,sans-serif;font-variant-numeric:tabular-nums;color:#f3ece0}
+.vm-frag b{display:block;font:600 12px -apple-system,'SF Pro Text',system-ui,sans-serif;color:#8f949b;text-transform:none;letter-spacing:0}
+.vm-frag span{display:block;font:700 18px 'SF Pro Rounded',-apple-system,sans-serif;font-variant-numeric:tabular-nums;color:#f1f2f4}
 .vm-cap{position:relative;z-index:2;width:100%;max-width:640px;min-height:118px;text-align:center}
-.vm-you{margin:0 0 6px;font-size:16px;color:#9a8f7d;min-height:20px;font-style:italic}
-.vm-you:not(:empty)::before{content:"You: ";font:600 13px -apple-system,'SF Pro Text',system-ui,sans-serif;font-style:normal;color:#c96a4a}
-.vm-jar{margin:0;font:600 22px/1.35 'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;min-height:28px;max-height:34vh;overflow:auto}
+.vm-you{margin:0 0 6px;font-size:16px;color:#8f949b;min-height:20px;font-style:italic}
+.vm-you:not(:empty)::before{content:"You: ";font:600 13px -apple-system,'SF Pro Text',system-ui,sans-serif;font-style:normal;color:#e39a94}
+.vm-jar{margin:0;font:600 22px/1.35 Inter,-apple-system,system-ui,sans-serif;min-height:28px;max-height:34vh;overflow:auto}
 .vm-jar .w{opacity:.4;transition:opacity .2s ease-out}
 .vm-jar .w.on{opacity:1}
-.vm-hint{position:relative;z-index:2;margin:6px 0 0;font:500 13px -apple-system,'SF Pro Text',system-ui,sans-serif;color:#9a8f7d;text-align:center}
+.vm-hint{position:relative;z-index:2;margin:6px 0 0;font:500 13px -apple-system,'SF Pro Text',system-ui,sans-serif;color:#8f949b;text-align:center}
 .vm-type{position:relative;z-index:3;display:flex;gap:8px;width:100%;max-width:640px;margin-top:8px}
 .vm-type[hidden]{display:none}
-.vm-type input{flex:1;min-width:0;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #3a3228;background:#1d1914;color:#f3ece0;font:500 16px -apple-system,'SF Pro Text',system-ui,sans-serif}
-.vm-state{margin:6px 16px 0;text-align:center;font:600 16px/1.3 -apple-system,'SF Pro Text',system-ui,sans-serif;color:#f3ece0;min-height:20px}
+.vm-type input{flex:1;min-width:0;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #2a2d31;background:#16181b;color:#f1f2f4;font:500 16px -apple-system,'SF Pro Text',system-ui,sans-serif}
+.vm-state{margin:6px 16px 0;text-align:center;font:600 16px/1.3 -apple-system,'SF Pro Text',system-ui,sans-serif;color:#f1f2f4;min-height:20px}
 .vm-ptt-row{display:flex;gap:10px;justify-content:center;align-items:center;margin:8px 16px calc(14px + env(safe-area-inset-bottom,0px))}
-.vm-ptt{min-height:56px;min-width:180px;padding:0 26px;border-radius:16px;border:1px solid #c8a24a;background:#26211b;color:#f3ece0;font:600 17px -apple-system,'SF Pro Text',system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.vm-ptt{min-height:56px;min-width:180px;padding:0 26px;border-radius:16px;border:1px solid #f1c14b;background:#1f2124;color:#f1f2f4;font:600 17px -apple-system,'SF Pro Text',system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .vm-ptt[hidden]{display:none}
-.vm[data-holding=on] .vm-ptt{background:#c8a24a;color:#14110e}
+.vm[data-holding=on] .vm-ptt{background:#f1c14b;color:#0e0f11}
 .vm[data-motion=off] .vm-frag,.vm[data-motion=off] .vm-jar .w,.vm[data-motion=off] .vm-orb{transition:none;animation:none}
 @media (prefers-reduced-motion: reduce){.vm *{animation:none !important;transition:none !important}}`;
   document.head.appendChild(s);
@@ -190,7 +190,7 @@ export function createVoiceMode(deps) {
   let el = null, open = false, phase = 'idle', turn = 0, silent = 0, motion = false, typed = false;
   let core = null, rec = null, recT = 0, raf = 0, lastT = 0, level = 0, evLv = 0, pulse = 0;
   let actx = null, stream = null, src = null, an = null, buf = null, fbuf = null, micErr = '', wake = null;
-  let speech = null, sess = 0, specCol = '#c8a24a';   // speech: the reply being spoken {words, frags, t0, real, idx, done}
+  let speech = null, sess = 0, specCol = '#f1c14b';   // speech: the reply being spoken {words, frags, t0, real, idx, done}
   let voices = [], said = { noSR: false }, turns = 0, lastReply = null;
   let holding = false, status = '';
   const pttSaved = () => { const v = ls.get(PTT_KEY); return v === '1' ? true : v === '0' ? false : null; };   // ls: every read in a try (private mode)
@@ -345,7 +345,7 @@ export function createVoiceMode(deps) {
     const cv = $('#vmSpec'), dpr = Math.min(2, window.devicePixelRatio || 1), px = Math.round(size * 1.18 * dpr);
     cv.width = cv.height = px;
     cv.hidden = !motion;
-    specCol = classicLook() && classicSpec ? classicSpec : '#c8a24a';      // gold, the AGORA accent; the Classic Jarvis look's own (voice-classic.js)
+    specCol = classicLook() && classicSpec ? classicSpec : '#f1c14b';      // gold, the AGORA accent; the Classic Jarvis look's own (voice-classic.js)
   }
   function paintLevel(v) {
     level = v;
@@ -377,7 +377,7 @@ export function createVoiceMode(deps) {
     const W = cv.width, c = W / 2, r0 = W * 0.39, n = 72;
     g.clearRect(0, 0, W, W);
     if (an && phase === 'listening') an.getByteFrequencyData(fbuf);
-    g.strokeStyle = phase === 'listening' ? '#c96a4a' : specCol; g.lineWidth = Math.max(1.5, W / 260); g.lineCap = 'round';
+    g.strokeStyle = phase === 'listening' ? '#e39a94' : specCol; g.lineWidth = Math.max(1.5, W / 260); g.lineCap = 'round';
     g.globalAlpha = 0.85; g.beginPath();
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 - Math.PI / 2, j = i < n / 2 ? i : n - i;          // mirrored: low notes at the top

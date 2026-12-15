@@ -46,11 +46,11 @@
       'aria-label': known ? 'Sim profit ' + H.usd(p) + '; first payout at ' + H.usd(first.at) + ', the most one request can be at ' + H.usd(mx.at) : 'profit unknown' });
     const defs = sv('defs', {});
     const lg = (id, x2, y2, stops) => { const l = sv('linearGradient', { id: uid + id, x1: 0, y1: 0, x2, y2 }); for (const [o, c, op] of stops) l.appendChild(sv('stop', { offset: o, 'stop-color': c, 'stop-opacity': op == null ? 1 : op })); defs.appendChild(l); };
-    lg('liq', 0, 1, [[0, '#ffe39a'], [0.18, '#f1c14b'], [0.6, '#b46cf2'], [1, '#7a3fd0']]);
+    lg('liq', 0, 1, [[0, '#ffe39a'], [0.18, '#f1c14b'], [0.6, '#8a8d90'], [1, '#5f6265']]);
     lg('glass', 1, 0, [[0, '#ffffff', 0.10], [0.35, '#ffffff', 0.02], [0.7, '#ffffff', 0.0], [1, '#ffffff', 0.06]]);
     lg('shine', 1, 0, [[0, '#ffffff', 0], [0.5, '#ffffff', 0.55], [1, '#ffffff', 0]]);
     const rg = sv('radialGradient', { id: uid + 'bulb', cx: 0.38, cy: 0.35, r: 0.75 });
-    for (const [o, c] of [[0, '#e9c8ff'], [0.3, '#a768ee'], [0.72, '#7a3fd0'], [1, '#55279c']]) rg.appendChild(sv('stop', { offset: o, 'stop-color': c }));
+    for (const [o, c] of [[0, '#d1d4d7'], [0.3, '#84878a'], [0.72, '#5f6265'], [1, '#414447']]) rg.appendChild(sv('stop', { offset: o, 'stop-color': c }));
     defs.appendChild(rg);
     const clip = sv('clipPath', { id: uid + 'clip' });
     clip.appendChild(sv('rect', { x: 42, y: 16, width: 16, height: 270, rx: 8 })); clip.appendChild(sv('circle', { cx: 50, cy: 298, r: 22 }));
@@ -269,7 +269,7 @@
       for (const [c, f] of [['p', M.pass], ['f', M.fail], ['o', M.open]]) { const i = el('i', c); i.style.width = (f * 100).toFixed(1) + '%'; sb.appendChild(i); }
       s3.appendChild(sb);
       const lg = el('div', 'legend');
-      for (const [c, txt] of [['#77db89', 'reach ' + (a.stage === 'funded' ? 'the payout line' : 'the target') + ' ' + H.pct(M.pass)], ['#E5675F', 'hit the floor first ' + H.pct(M.fail)], ['#5b5076', 'still going ' + H.pct(M.open)]]) {
+      for (const [c, txt] of [['#77db89', 'reach ' + (a.stage === 'funded' ? 'the payout line' : 'the target') + ' ' + H.pct(M.pass)], ['#E5675F', 'hit the floor first ' + H.pct(M.fail)], ['#535659', 'still going ' + H.pct(M.open)]]) {
         const sp = el('span'); const i = el('i'); i.style.background = c; sp.appendChild(i); sp.appendChild(document.createTextNode(txt)); lg.appendChild(sp);
       }
       s3.appendChild(lg);

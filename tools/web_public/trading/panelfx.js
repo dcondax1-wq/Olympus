@@ -18,7 +18,7 @@
   var W = window, D = document, me = D.currentScript;
   var LOOK = (me && me.getAttribute('data-look')) || 'nq', BURST = !!(me && me.getAttribute('data-burst'));
   // OLYMPUS NIGHT (owner 2026-11-20, the Jarvis switcher's colours, every dashboard): violet glow, lavender light, a few bright-gold motes
-  var COLS = ['157,89,238', '218,203,240', '125,70,200', '241,193,75'];
+  var COLS = ['122,125,128', '206,209,212', '98,101,104', '241,193,75'];
   var st = { aurora: 'none', rolled: 0, revealed: 0, charts: 0, burst: false, stopped: false, frames: 0 };
   var raf = 0, cv = null, io = null, rio = null, mo = null, stopAur = null;
 

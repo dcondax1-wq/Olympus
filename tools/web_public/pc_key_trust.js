@@ -57,14 +57,14 @@
       const d = document.createElement('div');
       d.id = 'pcKeyTrust';
       d.setAttribute('role', 'alertdialog');
-      d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;background:#16131e;'
-        + 'border:1px solid #4d2e76;box-shadow:0 0 18px #9d59ee55;border-radius:14px;padding:14px;color:#eee;font:14px/1.4 system-ui,sans-serif';
+      d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;background:#121518;'
+        + 'border:1px solid #3b3e41;box-shadow:0 0 18px #9d59ee55;border-radius:14px;padding:14px;color:#eee;font:14px/1.4 system-ui,sans-serif';
       const h = Math.round((c.last - c.first) / 360) / 10;
       d.innerHTML = '<b style="color:#f1c14b">Your PC\'s signing key changed?</b><br>The usual key has been silent for 3 h+ and a NEW key ('
         + '<code>' + c.vk.slice(0, 6) + '</code>) sent ' + c.n + ' posts over ' + h + ' h. Trust it ONLY if you reinstalled Windows or changed '
         + 'the PC AND Telegram /today shows <b>PC signing key: ' + c.vk.slice(0, 6) + '</b>; otherwise it may be someone else.<div style="display:flex;gap:8px;margin-top:10px">'
         + '<button id="pcKeyYes" style="flex:1;min-height:44px;border-radius:10px;border:0;background:#77db89;color:#000;font-weight:600">Trust new key</button>'
-        + '<button id="pcKeyNo" style="flex:1;min-height:44px;border-radius:10px;border:1px solid #3e255e;background:#000;color:#eee">Not now</button></div>';
+        + '<button id="pcKeyNo" style="flex:1;min-height:44px;border-radius:10px;border:1px solid #2f3235;background:#000;color:#eee">Not now</button></div>';
       document.body.appendChild(d);
       d.querySelector('#pcKeyYes').onclick = () => { trust(c.vk); d.remove(); try { location.reload(); } catch (e) { /* */ } };
       d.querySelector('#pcKeyNo').onclick = () => { try { sessionStorage.setItem(skip, '1'); } catch (e) { /* */ } d.remove(); };

@@ -174,7 +174,7 @@ export function paintCoin(g, w, h, o) {
   g.fillStyle = 'rgba(80,52,12,0.55)'; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(cx + s * r * 0.08, cy - r * 0.3); g.lineTo(cx + s * r * 0.26, cy - r * 0.42); g.lineTo(cx + s * r * 0.24, cy - r * 0.22); g.fill(); }
   g.strokeStyle = 'rgba(80,52,12,0.6)'; g.lineWidth = r * 0.03; g.beginPath(); g.moveTo(cx + r * 0.35, cy - r * 0.45); g.quadraticCurveTo(cx + r * 0.55, cy - r * 0.2, cx + r * 0.5, cy + r * 0.1); g.stroke();
   g.fillStyle = 'rgba(80,52,12,0.5)'; for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(cx + r * (0.4 + i * 0.03), cy - r * (0.35 - i * 0.12), r * 0.06, r * 0.025, 0.8, 0, Math.PI * 2); g.fill(); }
-  g.font = 'bold ' + Math.round(r * 0.22) + 'px Georgia, serif'; g.textAlign = 'center'; g.fillStyle = 'rgba(70,45,10,0.6)'; g.fillText('ΑΘΕ', cx - r * 0.42, cy + r * 0.55);
+  g.font = 'bold ' + Math.round(r * 0.22) + 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.textAlign = 'center'; g.fillStyle = 'rgba(70,45,10,0.6)'; g.fillText('ΑΘΕ', cx - r * 0.42, cy + r * 0.55);
 }
 
 // ------------------------------------------------------------------ geometry
@@ -383,10 +383,10 @@ export function dress(opts) {
           g.strokeStyle = l.edge || 'rgba(200,162,74,0.75)'; g.lineWidth = 3; g.stroke();
         }
         g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = l.color || '#f0d48a';
-        const fs = sub ? Hh * 0.42 : Hh * 0.56; g.font = (l.weight || '600') + ' ' + Math.round(fs) + 'px Georgia, "Times New Roman", serif';
-        let size = fs; while (g.measureText(String(s)).width > W * 0.88 && size > 10) { size -= 2; g.font = (l.weight || '600') + ' ' + Math.round(size) + 'px Georgia, serif'; }
+        const fs = sub ? Hh * 0.42 : Hh * 0.56; g.font = (l.weight || '600') + ' ' + Math.round(fs) + 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif';
+        let size = fs; while (g.measureText(String(s)).width > W * 0.88 && size > 10) { size -= 2; g.font = (l.weight || '600') + ' ' + Math.round(size) + 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; }
         g.fillText(String(s), W / 2, sub ? Hh * 0.38 : Hh / 2 + 2);
-        if (sub) { g.fillStyle = l.subColor || 'rgba(236,220,188,0.85)'; g.font = Math.round(Hh * 0.24) + 'px Georgia, serif'; g.fillText(String(sub), W / 2, Hh * 0.76); }
+        if (sub) { g.fillStyle = l.subColor || 'rgba(236,220,188,0.85)'; g.font = Math.round(Hh * 0.24) + 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText(String(sub), W / 2, Hh * 0.76); }
         tex.needsUpdate = true;
       };
       draw(text, l.sub);

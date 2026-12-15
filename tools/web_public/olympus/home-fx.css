@@ -16,29 +16,29 @@ html.hfx .g-main, html.hfx .dr-main { position: relative; z-index: 1; }
 
 /* ---------------------------------------------------------------- title */
 html.hfx .g-title, html.hfx .dr-title { position: relative; }
-.hfx-l { display: inline-block; background: linear-gradient(180deg, var(--o-ink, #f3ece0) 28%, color-mix(in srgb, var(--o-accent-ink, #dac08b) 78%, var(--o-ink, #f3ece0)) 100%);
+.hfx-l { display: inline-block; background: linear-gradient(180deg, var(--o-ink, #f1f2f4) 28%, color-mix(in srgb, var(--o-accent-ink, #dac08b) 78%, var(--o-ink, #f1f2f4)) 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
 html[data-oly-scheme="light"] .hfx-l { background: linear-gradient(180deg, var(--o-ink, #1d1a15) 40%, color-mix(in srgb, var(--o-accent, #a8812f) 70%, var(--o-ink, #1d1a15)) 100%);
   -webkit-background-clip: text; background-clip: text; }
 html.hfx .g-main .g-title::after { transform-origin: 0 50%; }
-html.hfx .g-sub, html.hfx .dr-sub { text-shadow: 0 1px 12px var(--o-bg, #14110e); }
+html.hfx .g-sub, html.hfx .dr-sub { text-shadow: 0 1px 12px var(--o-bg, #0e0f11); }
 
 /* ---------------------------------------------------------------- doors: glass depth */
 html.hfx :is(.g-dr, .dr-door) { position: relative; overflow: hidden; isolation: isolate; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
-  background: radial-gradient(130% 110% at 0% 0%, color-mix(in srgb, var(--dc, #c8a24a) 17%, transparent), transparent 58%),
-              linear-gradient(180deg, color-mix(in srgb, var(--o-surface-2, #26211b) 88%, transparent), color-mix(in srgb, var(--o-surface, #1d1914) 94%, transparent));
-  border: 1px solid color-mix(in srgb, var(--dc, #c8a24a) 26%, var(--o-line-2, #3a3228));
+  background: radial-gradient(130% 110% at 0% 0%, color-mix(in srgb, var(--dc, #d6dae0) 17%, transparent), transparent 58%),
+              linear-gradient(180deg, color-mix(in srgb, var(--o-surface-2, #1b1d20) 88%, transparent), color-mix(in srgb, var(--o-surface, #16181b) 94%, transparent));
+  border: 1px solid color-mix(in srgb, var(--dc, #d6dae0) 26%, var(--o-line-2, #2a2d31));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), inset 0 -1px 0 rgba(0, 0, 0, .25), 0 14px 28px -18px rgba(0, 0, 0, .85);
   transition: transform 560ms cubic-bezier(.3, 1.6, .5, 1), border-color 200ms ease; will-change: transform; }
-html.hfx .dr-door[aria-current="true"] { border-color: var(--dc, #c8a24a); background: radial-gradient(130% 110% at 0% 0%, color-mix(in srgb, var(--dc, #c8a24a) 30%, transparent), transparent 62%), var(--o-surface-2, #26211b); }
-html.hfx :is(.g-dr, .dr-door) b::before { box-shadow: 0 0 0 3px color-mix(in srgb, var(--dc, #c8a24a) 18%, transparent), 0 0 12px color-mix(in srgb, var(--dc, #c8a24a) 60%, transparent); }
+html.hfx .dr-door[aria-current="true"] { border-color: var(--dc, #d6dae0); background: radial-gradient(130% 110% at 0% 0%, color-mix(in srgb, var(--dc, #d6dae0) 30%, transparent), transparent 62%), var(--o-surface-2, #1b1d20); }
+html.hfx :is(.g-dr, .dr-door) b::before { box-shadow: 0 0 0 3px color-mix(in srgb, var(--dc, #d6dae0) 18%, transparent), 0 0 12px color-mix(in srgb, var(--dc, #d6dae0) 60%, transparent); }
 html.hfx :is(.g-dr, .dr-door) > :not(.hfx-glyph, .hfx-lit, .dr-tag) { position: relative; z-index: 2; }
 /* the door's emblem, faint, in the corner (an SVG from home-fx.js) */
-.hfx-glyph { position: absolute; right: -10px; bottom: -14px; width: 70px; height: 70px; z-index: 1; pointer-events: none; fill: none; stroke: var(--dc, #c8a24a); stroke-width: 1.2;
+.hfx-glyph { position: absolute; right: -10px; bottom: -14px; width: 70px; height: 70px; z-index: 1; pointer-events: none; fill: none; stroke: var(--dc, #d6dae0); stroke-width: 1.2;
   stroke-linecap: round; stroke-linejoin: round; opacity: .13; transform: rotate(-8deg); }
 /* the light under the finger: one soft spot, moved by transform only */
 .hfx-lit { position: absolute; left: 0; top: 0; width: 220px; height: 220px; margin: -110px 0 0 -110px; z-index: 1; pointer-events: none; border-radius: 50%; opacity: 0;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--dc, #c8a24a) 34%, transparent), transparent); transform: translate3d(var(--mx, 50%), var(--my, 50%), 0);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--dc, #d6dae0) 34%, transparent), transparent); transform: translate3d(var(--mx, 50%), var(--my, 50%), 0);
   transition: opacity 420ms ease; }
 /* the sheen: a thin diagonal glint that crosses the glass on a press */
 html.hfx :is(.g-dr, .dr-door)::after { content: ""; position: absolute; top: -50%; bottom: -50%; left: 0; width: 60%; z-index: 1; pointer-events: none; opacity: 0;
@@ -48,7 +48,7 @@ html.hfx .hfx-press .hfx-lit { opacity: 1; transition-duration: 90ms; }
 html.hfx .hfx-glint::after { animation: hfx-glint 760ms cubic-bezier(.2, .7, .2, 1) both; }
 @keyframes hfx-glint { 0% { opacity: 0; transform: translate3d(-120%, 0, 0); } 18% { opacity: 1; } 100% { opacity: 0; transform: translate3d(260%, 0, 0); } }
 html[data-oly-scheme="light"].hfx :is(.g-dr, .dr-door) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 12px 24px -16px rgba(60, 40, 10, .35);
-  background: radial-gradient(130% 110% at 0% 0%, color-mix(in srgb, var(--dc, #c8a24a) 16%, transparent), transparent 58%), var(--o-surface, #fff); }
+  background: radial-gradient(130% 110% at 0% 0%, color-mix(in srgb, var(--dc, #d6dae0) 16%, transparent), transparent 58%), var(--o-surface, #fff); }
 html[data-oly-scheme="light"] .hfx-glyph { opacity: .16; }
 
 /* the other tiles: the same spring on press (no glass) */
@@ -67,8 +67,8 @@ html.hfx .g-now[data-state="on"]::before { content: ""; position: absolute; left
 @keyframes hfx-scan { 0% { transform: translate3d(-100%, 0, 0); } 100% { transform: translate3d(100%, 0, 0); } }
 .hfx-ring { position: absolute; right: 8px; top: 8px; width: 26px; height: 26px; pointer-events: none; transform: rotate(-90deg); }
 .hfx-ring circle { fill: none; stroke-width: 3; }
-.hfx-ring .hfx-rt { stroke: var(--o-line-2, #3a3228); }
-.hfx-ring .hfx-rv { stroke: var(--o-accent, #c8a24a); stroke-linecap: round; }
+.hfx-ring .hfx-rt { stroke: var(--o-line-2, #2a2d31); }
+.hfx-ring .hfx-rv { stroke: var(--o-accent, #d6dae0); stroke-linecap: round; }
 .hfx-ring[data-win="open"] .hfx-rv { stroke: var(--o-good, #b6c17d); }
 .hfx-ring .hfx-rd { fill: var(--o-accent-ink, #dac08b); stroke: none; }
 html.hfx a.g-fact[data-win]::after { display: none; }   /* the ring takes the chevron's corner */

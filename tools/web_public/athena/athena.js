@@ -289,7 +289,7 @@ class Hall {
 }
 function labelSprite(text, color) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 96;
-  const x = c.getContext('2d'); x.font = '700 40px "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  const x = c.getContext('2d'); x.font = '700 40px Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.shadowColor = color; x.shadowBlur = 14; x.fillStyle = color; x.fillText(text, 256, 50);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }));

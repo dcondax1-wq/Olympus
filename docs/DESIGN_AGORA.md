@@ -1,3 +1,12 @@
+> **RETIRED (owner 2026-12-15).** AGORA (Greek serif, marble, bronze, laurels, meanders) and the violet OLYMPUS NIGHT
+> (#16131e cards, #3e255e / #4d2e76 outlines, #9d59ee glow) are no longer the look. Owner: "I want all that Greek themed removed ...
+> the planner should have a planner theme ... NQ should have an NQ theme". The look is **Renaissance** (`tools/web_public/renaissance/`:
+> `base.css` + each area's own theme: NQ Summit `twowords.css` for trading, Weekly Command `wc.css` for the planner, `obsidian.css` /
+> `ob2.css` money and home, `galaxy.css` + `hq.css` accounts in the NQ Summit palette, `modern.css` websites). The shared shell
+> (`olympus/agora.css`, `agora-apps.css`, `olympus.css`, `gate-nav.js`, `themes.js`) paints the Renaissance graphite with Inter and
+> gives each catalog group its accent (`themes.js` AREAS: trading gold, money mint, plan blue, Kalshi green, websites indigo, else
+> silver); the token names below still work. Guard: `tests/test_no_greek_theme.py`. Everything below is history.
+
 # AGORA: the new OLYMPUS look (owner 2026-11-09: "I don't like the cyborg / future-tech theme, it looks like shit, remove it")
 
 Classical Greece, warm and calm: marble, bronze, gold, olive, terracotta. Premium and readable on an iPhone. NOT sci-fi.

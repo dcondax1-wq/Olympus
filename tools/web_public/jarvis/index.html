@@ -24,7 +24,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=j8">
 <link rel="icon" href="icon-192.png?v=j8">
 <!-- dark from the first paint, even before (or without) the stylesheet: never a white screen -->
-<style>html,body{background:#14110e;color:#f3ece0;margin:0}</style>
+<style>html,body{background:#0e0f11;color:#f1f2f4;margin:0}</style>
 <style>@view-transition{navigation:auto;types:oly-warp}</style><link rel="stylesheet" href="../olympus/warp.css?v=w3" media="print" onload="this.media='all'"><!-- the world-to-world jump (olympus/warp.js): this page opts in before any style is computed; the arrival sheet never holds the first frame -->
 <script>
 // before the first paint: the saved theme (localStorage 'jtheme', as the old Jarvis kept it; default Agora, marble and gold since 2026-11-09), the effects level and the boot screen
@@ -144,19 +144,19 @@ window.addEventListener('error', function (e) {
 [hidden]{display:none!important}
 /* the business chips (day-jarvis 2026-11-20): one scrolling row of the owner's daily questions, in the HTML so they are there at first paint */
 .bizchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
-.bchip{min-width:0;min-height:44px;padding:6px 8px;border-radius:12px;border:1px solid var(--oly-th-gold,rgba(200,162,74,.55));background:rgba(20,16,10,.55);color:var(--oly-th-n37,#f3ece0);font:600 15px/1.1 var(--fb,system-ui,sans-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;touch-action:manipulation}
+.bchip{min-width:0;min-height:44px;padding:6px 8px;border-radius:12px;border:1px solid var(--oly-th-gold,rgba(200,162,74,.55));background:rgba(20,16,10,.55);color:var(--oly-th-n37, #f3f3f5);font:600 15px/1.1 var(--fb,system-ui,sans-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;touch-action:manipulation}
 .stage-tap{position:absolute;inset:8%;z-index:0;border:0;border-radius:50%;background:transparent;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.stage-tap:focus-visible{outline:2px solid var(--oly-th-gold,#dcbd6e);outline-offset:4px}
+.stage-tap:focus-visible{outline:2px solid var(--oly-th-gold,#f1c14b);outline-offset:4px}
 /* A11Y 2026-11-20 (FOR_jarvis.md): the hints and status lines the owner reads at 15 px, in rem so they grow with the iPhone text size */
 .hint2,#p-addons>.qby,.hc-bot.hc-wide .hc-sub,#p-system .srow .st,#when{font-size:.9375rem}
 .pm.main,.wnb .wn-t{font-size:.9375rem}
 .tl-row small,.hc-row small,#hfirst .tile .t-s,#planBox li span,.jx-pro .t,#proLine .t,#proLine button.t,.srows .srow .sn small,.hfoot .foot,#olyApps .og-t .og-s,#olyApps .og-t .og-v,#sec-apps .hub-directory summary span,#p-system .srow .st{font-size:.9375rem}
 .bchip:active{transform:scale(.97);background:rgba(200,162,74,.22)}
-.boot{position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:95;padding:12px 14px;border-radius:14px;background:rgba(29,25,20,.96);border:1px solid rgba(200,162,74,.5);color:#f3ece0;font:15px/1.35 -apple-system,system-ui,sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.boot{position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:95;padding:12px 14px;border-radius:14px;background:rgba(29,25,20,.96);border:1px solid rgba(200,162,74,.5);color:#f1f2f4;font:15px/1.35 -apple-system,system-ui,sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between}
 .boot small{display:block;margin-top:4px;color:#9a8f7d;font-size:12px;word-break:break-word}
 .boot .boot-b{display:flex;gap:8px;flex:none}
-.boot button{height:44px;padding:0 14px;border-radius:11px;border:0;background:#c8a24a;color:#14110e;font:700 15px -apple-system,system-ui,sans-serif}
-.boot button.alt{background:transparent;border:1px solid #c8a24a;color:#f3ece0}
+.boot button{height:44px;padding:0 14px;border-radius:11px;border:0;background:#d6dae0;color:#0e0f11;font:700 15px -apple-system,system-ui,sans-serif}
+.boot button.alt{background:transparent;border:1px solid #d6dae0;color:#f1f2f4}
 /* the OLYMPUS intro's overlay (the olympus-intro script below it). Built into the page, so it never waits for a file, and it goes
    away by itself: gone by 0.95 s when the script never gets going; the script swaps in its own deadline (olyEnd) and removes the
    overlay when it ends, skips or fails */
@@ -172,7 +172,7 @@ html[data-intro] .oly{display:block;animation:olyGo .25s linear .7s forwards}
 .oly .oly-w{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden}
 .oly .oly-c{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding-bottom:6vh;background:radial-gradient(120% 80% at 50% 42%,#151b38 0%,#080b18 55%,#03040a 100%)}
 .oly .oly-c svg{width:min(42vw,176px);height:auto}
-.oly .oly-c b{font:500 30px/1 "Didot","Bodoni 72",ui-serif,Georgia,serif;letter-spacing:.3em;padding-left:.3em;color:#ecd49a}
+.oly .oly-c b{font:500 30px/1 Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif;letter-spacing:.3em;padding-left:.3em;color:#ecd49a}
 .oly .oly-skip{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom,0px));text-align:center;font:500 14px/1 -apple-system,system-ui,sans-serif;letter-spacing:.02em;color:rgba(243,236,224,.55);pointer-events:none}</style>
 </head>
 <body>
@@ -759,7 +759,7 @@ html[data-intro] .oly{display:block;animation:olyGo .25s linear .7s forwards}
   function textTex(fontOk) {
     var c = doc.createElement('canvas'); c.width = 1024; c.height = 320;
     var x = c.getContext('2d'); if (!x) throw new Error('no 2d');
-    var face = '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif';   // AGORA: a classical serif, no download
+    var face = 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif';   // Renaissance sans (owner 2026-12-15: no Greek serif), no download
     var draw = function (word, size, wgt, sp, cy, maxW, style, blur) {
       x.font = wgt + ' ' + size + 'px ' + face;
       var ws = 0, i; for (i = 0; i < word.length; i++) ws += x.measureText(word[i]).width + (i ? sp : 0);
@@ -854,7 +854,7 @@ html[data-intro] .oly{display:block;animation:olyGo .25s linear .7s forwards}
     // the heading font may still be loading: the word is needed at ~7 s, so wait for it up to 1.8 s while the film plays
     var fontT = setTimeout(function () { buildText(false); }, mode === 'short' ? 150 : 1800);
     try {
-      if (doc.fonts && doc.fonts.load) doc.fonts.load('700 100px Georgia').then(function (f) { clearTimeout(fontT); buildText(true); }, function () { /* the timer */ });
+      if (doc.fonts && doc.fonts.load) doc.fonts.load('700 100px Inter').then(function (f) { clearTimeout(fontT); buildText(true); }, function () { /* the timer */ });
     } catch (e) { /* the timer */ }
     var last = 0, firstAt = 0, stepped = 0, revealed = false, frameMs = [], cued = 0, hole = false, fc0 = 0;
     // the film's clock starts at its first drawn frame (after the shader compile, which a phone may take a while over), and the hard
@@ -1037,7 +1037,7 @@ html[data-intro] .oly{display:block;animation:olyGo .25s linear .7s forwards}
 <style>/* the sky's POSTER (DESIGN 2026-11-21, phone TBT 5.1 s): a 0.7 KB blurred still of the 3D sky, painted with the first frame by CSS alone;
    backdrop.js builds the 3D sky only once the page is loaded and idle, and fades it in over this. Effects Off / Low (LITE), reduced motion,
    Save-Data and a slow line keep the poster and never build the 3D. Low-detail on purpose: never the page's "main content" (LCP). */
-.bgfx > .jposter { position: absolute; inset: 0; background: #160d2a url(sky-poster.webp?v=2) center / cover no-repeat; transition: opacity .9s ease; }
+.bgfx > .jposter { position: absolute; inset: 0; background: #0f1215 url(sky-poster.webp?v=2) center / cover no-repeat; transition: opacity .9s ease; }
 html[data-oly-style] .bgfx > .jposter { opacity: .35; }
 html[data-bg3d="on"] .bgfx > .jposter { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .bgfx > .jposter { transition: none; } }</style>
@@ -1454,7 +1454,7 @@ const S = {
   vcfg: () => Object.assign({ rate: 1.0, pitch: 1.0, voice: '' }, D.LS.get('jarvis.voiceCfg', {}) || {}),
 };
 const THEMES = [
-  ['agora', 'Agora', 'Marble, bronze, gold', '#c8a24a', '#9c6b3c'],
+  ['agora', 'Default', 'Renaissance graphite, silver', '#d6dae0', '#2a2d31'],
 ];
 const CORE_DESIGNS = [['reactor', 'Reactor'], ['singularity', 'Singularity']];
 // the bar's daily few (night A 2026-11-16): the bots, risk, real money, business, the day; every other app is in All apps (the orb)
@@ -1748,7 +1748,7 @@ function olyStart() {
   safe(applyCustom); olyRefresh();
   return true;
 }
-const homeTint = () => (olyOn() && TH() ? TH().tokens(olyId(), 'page').themeColor : '#14110e');
+const homeTint = () => (olyOn() && TH() ? TH().tokens(olyId(), 'page').themeColor : '#0e0f11');
 function setTheme(k) {
   if (!THEMES.find((t) => t[0] === k)) k = 'agora';
   if (olyOn() && TH()) TH().set(olyDefault());                 // a Jarvis colour is a colour of the default OLYMPUS theme
@@ -3242,7 +3242,7 @@ function renderLook() {
   $('#setGrain').checked = !!(TH() && TH().grain());
   $('#olyNote').textContent = olyOn() ? `${(TH() && TH().get(olyId()).name) || 'This theme'} colours Jarvis and every app. Jarvis colour below goes back to the OLYMPUS default.`
     : 'The whole system: Jarvis now, and each app the next time it opens. Jarvis colour below tunes the default.';
-  $('#themes').innerHTML = THEMES.map(([k, n, tag, a, b]) => `<button class="th" type="button" data-theme-k="${k}" aria-pressed="${!olyOn() && root.dataset.theme === k}"><i style="background:${k === 'custom' ? 'conic-gradient(#c8a24a,#c96a4a,#9c6b3c,#7f8a52,#4b7a99,#e0b060,#c8a24a)' : `radial-gradient(circle at 40% 38%, #fff 0 8%, ${a} 26%, ${b} 62%, #000 100%)`}"></i>${esc(n)}<small>${esc(tag)}</small></button>`).join('');
+  $('#themes').innerHTML = THEMES.map(([k, n, tag, a, b]) => `<button class="th" type="button" data-theme-k="${k}" aria-pressed="${!olyOn() && root.dataset.theme === k}"><i style="background:${k === 'custom' ? 'conic-gradient(#d6dae0,#c96a4a,#3a3d42,#7f8a52,#4b7a99,#e0b060,#d6dae0)' : `radial-gradient(circle at 40% 38%, #fff 0 8%, ${a} 26%, ${b} 62%, #000 100%)`}"></i>${esc(n)}<small>${esc(tag)}</small></button>`).join('');
   for (const b of $('#fxSeg').children) b.setAttribute('aria-pressed', String(b.dataset.fx === root.dataset.fx));
   $('#coreSeg').innerHTML = CORE_DESIGNS.map(([k, n]) => `<button type="button" data-core-k="${k}" aria-pressed="${coreDesign() === k}">${esc(n)}</button>`).join('');
   $('#hue').value = String(+(D.LS.get('jcustom', { h: 275 }) || {}).h || 275);
@@ -3555,7 +3555,7 @@ function accentOf(a) {
   const own = hexRgb(a.accent);
   if (own) return own;
   const t = hexRgb((cardOf(a.id) || {}).theme);
-  if (!t) return [168, 85, 247];
+  if (!t) return [125, 128, 131];
   const [r, g, b] = t.map((x) => x / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
   const h = !d ? 275 : mx === r ? 60 * (((g - b) / d) % 6) : mx === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4);
   return hsl2rgb((h + 360) % 360, 85, 62);

@@ -145,7 +145,7 @@ def test_page():
                 check("c. WebGL is not available here: the sundial is hidden and the flat ring carries the page (never blank)", sc[2] is True, sc)
             AK.shot(p, "kairos-demo")
             font = p.evaluate("() => [getComputedStyle(document.querySelector('h1')).fontFamily, getComputedStyle(document.body).backgroundColor]")
-            check("c. AGORA look: serif title, warm dark body", any(f in font[0] for f in ("Palatino", "Iowan", "Georgia")) and font[1] == "rgb(20, 17, 14)", font)
+            check("c. Renaissance look (owner 2026-12-15): Inter title, no serif, graphite body", AK.ren_font(font[0]) and AK.ren_body(font[1]), font)
             check("c. the heat band: 24 hour cells, the hours with fewer than 3 trades are dashed ('few'), the note says no claim is made and 'not a promise'", g["cells"] == 24 and g["few"] >= 2, (g["cells"], g["few"]))
             p.locator("#heat [data-hour='3']").click()
             d3 = p.evaluate("() => [document.querySelector('#heatDetail').textContent, document.querySelector('#heat [data-hour=\"3\"]').getAttribute('aria-pressed'), document.querySelector('#heatNote').textContent]")

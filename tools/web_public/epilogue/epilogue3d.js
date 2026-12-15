@@ -16,7 +16,7 @@ function paintPaper(g, w, h) {
   const pg = g.createLinearGradient(0, 0, 0, h); pg.addColorStop(0, '#efe2c2'); pg.addColorStop(0.5, '#f5ead0'); pg.addColorStop(1, '#e6d4ac'); g.fillStyle = pg; g.fillRect(0, 0, w, h);
   g.fillStyle = 'rgba(140,100,50,0.07)'; for (let i = 0; i < 1600; i++) g.fillRect((i * 97) % w, (i * 61) % h, 8, 1);
   g.strokeStyle = 'rgba(120,80,30,0.45)'; g.lineWidth = 3; g.strokeRect(20, 18, w - 40, h - 36);
-  g.fillStyle = '#4a3218'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 ' + Math.round(h * 0.085) + 'px Georgia, "Times New Roman", serif';
+  g.fillStyle = '#4a3218'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 ' + Math.round(h * 0.085) + 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif';
   DAYS.forEach((d, i) => { const x = w * 0.1 + (w * 0.8 * i) / 6; g.fillText(d, x, h * 0.26); });
   g.fillStyle = 'rgba(74,50,24,0.35)'; for (let r = 0; r < 3; r++) for (let i = 0; i < 7; i++) { const x = w * 0.1 + (w * 0.8 * i) / 6; g.fillRect(x - w * 0.045, h * (0.68 + r * 0.07), w * 0.09 * (0.5 + ((i * 7 + r * 3) % 5) / 10), 3); }
 }

@@ -57,8 +57,8 @@ def static():
           and "navigator.webdriver" in first and "intro=1" in first and "setTimeout(done, 2250)" in first)
     check("a. opener film: a tap or a key skips it, and that tap's click opens nothing (eaten once)",
           "addEventListener('pointerdown', skip, true)" in first and "addEventListener('keydown', skip, true)" in first and "e.preventDefault(); e.stopPropagation();" in first)
-    check("a. pulse.css: OLYMPUS NIGHT (#16131e, #3e255e, #4d2e76, #9d59ee, #f1c14b, #77db89, black), film keyframes, a reduced-motion block",
-          all(c in css.lower() for c in ("#16131e", "#3e255e", "#4d2e76", "#9d59ee", "#f1c14b", "#77db89", "#000")) and "@keyframes riArt" in css
+    check("a. pulse.css: graphite (violet retired 2026-12-15) (#121518, #2f3235, #3b3e41, #7a7d80, #f1c14b, #77db89, black), film keyframes, a reduced-motion block",
+          all(c in css.lower() for c in ("#121518", "#2f3235", "#3b3e41", "#7a7d80", "#f1c14b", "#77db89", "#000")) and "@keyframes riArt" in css
           and "@media (prefers-reduced-motion: reduce)" in css and not re.search(r"#(8b5a2b|a0522d|6b8e23|808000|556b2f)", css, re.I))
     for name, h in (("index.html", idx), ("home.html", home)):
         check(f"a. {name}: pulse.css + pulse.js + ren-live (early draw), the money line slots, Ops -> ../aegis/ops.html",

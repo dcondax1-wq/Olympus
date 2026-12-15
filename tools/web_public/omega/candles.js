@@ -9,9 +9,9 @@
 import { B } from './tradedata.js';
 
 const C = {
-  up: '#F1C14B', upBody: 'rgba(241,193,75,.92)', down: '#9D59EE', downBody: 'rgba(157,89,238,.9)', grid: 'rgba(244,241,248,.055)', axis: 'rgba(244,241,248,.42)',
-  text: '#F4F1F8', text2: '#A49BAF', gold: '#F1C14B', mint: '#77DB89', red: '#F26A79', violet: '#C29BFF', stale: 'rgba(164,155,175,.10)', hatch: 'rgba(164,155,175,.16)',
-  band: { asia: 'rgba(157,89,238,.075)', london: 'rgba(80,220,255,.045)', ny: 'rgba(241,193,75,.05)' }, bandLine: 'rgba(241,193,75,.30)',
+  up: '#F1C14B', upBody: 'rgba(241,193,75,.92)', down: '#7a7d80', downBody: 'rgba(122,125,128,.9)', grid: 'rgba(239,242,245,.055)', axis: 'rgba(239,242,245,.42)',
+  text: '#eff2f5', text2: '#9b9ea1', gold: '#F1C14B', mint: '#77DB89', red: '#F26A79', violet: '#abaeb1', stale: 'rgba(155,158,161,.10)', hatch: 'rgba(155,158,161,.16)',
+  band: { asia: 'rgba(122,125,128,.075)', london: 'rgba(80,220,255,.045)', ny: 'rgba(241,193,75,.05)' }, bandLine: 'rgba(241,193,75,.30)',
 };
 const SNAME = { asia: 'ASIA', london: 'LONDON', ny: 'NEW YORK' };
 const px = (v) => (typeof v === 'number' && Number.isFinite(v) ? v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-');
@@ -89,7 +89,7 @@ export function candles(canvas, opts) {
       if (k !== runK || gapped) {
         flush(x);
         if (i > i0 || i === 0) {
-          ctx.strokeStyle = gapped ? 'rgba(244,241,248,.28)' : C.bandLine; ctx.setLineDash(gapped ? [1, 3] : [3, 4]); ctx.lineWidth = 1;
+          ctx.strokeStyle = gapped ? 'rgba(239,242,245,.28)' : C.bandLine; ctx.setLineDash(gapped ? [1, 3] : [3, 4]); ctx.lineWidth = 1;
           ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, TOP); ctx.lineTo(Math.round(x) + 0.5, TOP + plotH()); ctx.stroke(); ctx.setLineDash([]);
           if (gapped && i > i0) { ctx.fillStyle = C.text2; ctx.font = '9px -apple-system, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('gap', x, TOP + plotH() - 4); }
         }
@@ -109,10 +109,10 @@ export function candles(canvas, opts) {
       ctx.strokeStyle = C.hatch; ctx.lineWidth = 1; ctx.beginPath();
       for (let x = xl - plotH(); x < pw; x += 7) { ctx.moveTo(x, TOP + plotH()); ctx.lineTo(x + plotH(), TOP); }
       ctx.save(); ctx.beginPath(); ctx.rect(xl, TOP, pw - xl, plotH()); ctx.clip(); ctx.stroke(); ctx.restore();
-      ctx.strokeStyle = 'rgba(244,241,248,.45)'; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(Math.round(xl) + 0.5, TOP); ctx.lineTo(Math.round(xl) + 0.5, TOP + plotH()); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(239,242,245,.45)'; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(Math.round(xl) + 0.5, TOP); ctx.lineTo(Math.round(xl) + 0.5, TOP + plotH()); ctx.stroke(); ctx.setLineDash([]);
       if (pw - xl >= 14) {   // the zone names itself: no bars here
         ctx.save(); ctx.translate(Math.round(xl + 5), TOP + plotH() - 6); ctx.rotate(-Math.PI / 2);
-        ctx.fillStyle = 'rgba(216,210,224,.62)'; ctx.font = '600 8.5px -apple-system, system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('NO BARS', 0, 3); ctx.restore();
+        ctx.fillStyle = 'rgba(209,212,215,.62)'; ctx.font = '600 8.5px -apple-system, system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('NO BARS', 0, 3); ctx.restore();
       }
     }
     // candles
@@ -140,17 +140,17 @@ export function candles(canvas, opts) {
     // crosshair lines
     if (S.cross) {
       const ci = Math.max(i0, Math.min(i1, S.cross.i)), x = Math.round(xOf(ci)) + 0.5, y = Math.round(Math.max(TOP, Math.min(TOP + plotH(), S.cross.y))) + 0.5;
-      ctx.strokeStyle = 'rgba(244,241,248,.5)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(239,242,245,.5)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(x, TOP); ctx.lineTo(x, TOP + plotH()); ctx.moveTo(0, y); ctx.lineTo(pw, y); ctx.stroke(); ctx.setLineDash([]);
     }
     ctx.restore();
     // ---- the right axis: specials never overlap; plain ticks hide where a special sits
     const LH = 17, specials = [];
     const last = S.bars[len - 1];
-    specials.push({ y: yOf(last[4]), h: LH, text: px(last[4]), tag: stale ? 'LAST BAR' : 'LAST', fg: '#120E19', bg: last[4] >= last[1] ? C.up : C.down });
-    if (S.quote) specials.push({ y: yOf(S.quote.px), h: LH, text: px(S.quote.px), tag: S.quote.tag || 'QUOTE', fg: C.gold, bg: '#1B1424', ring: C.gold });
-    for (const l of S.lines) specials.push({ y: yOf(l.price), h: LH, text: px(l.price), tag: (l.title || l.kind).toUpperCase().slice(0, 12), fg: '#120E19', bg: l.kind === 'stop' ? C.red : l.kind === 'target' ? C.mint : '#E9E3F2' });
-    if (S.cross) specials.push({ y: Math.max(TOP, Math.min(TOP + plotH(), S.cross.y)), h: LH, text: px(pOf(S.cross.y)), tag: '', fg: C.text, bg: '#2A2236', cross: true });
+    specials.push({ y: yOf(last[4]), h: LH, text: px(last[4]), tag: stale ? 'LAST BAR' : 'LAST', fg: '#0d1013', bg: last[4] >= last[1] ? C.up : C.down });
+    if (S.quote) specials.push({ y: yOf(S.quote.px), h: LH, text: px(S.quote.px), tag: S.quote.tag || 'QUOTE', fg: C.gold, bg: '#14171a', ring: C.gold });
+    for (const l of S.lines) specials.push({ y: yOf(l.price), h: LH, text: px(l.price), tag: (l.title || l.kind).toUpperCase().slice(0, 12), fg: '#0d1013', bg: l.kind === 'stop' ? C.red : l.kind === 'target' ? C.mint : '#e2e5e8' });
+    if (S.cross) specials.push({ y: Math.max(TOP, Math.min(TOP + plotH(), S.cross.y)), h: LH, text: px(pOf(S.cross.y)), tag: '', fg: C.text, bg: '#232629', cross: true });
     const placed = declutter(specials.filter((s) => !s.cross), TOP + 1, TOP + plotH() - 1, 2);
     ctx.font = '10.5px -apple-system, system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = C.axis;
     for (const t of ticks) if (!placed.some((s) => Math.abs(s.ly - t.y) < LH * 0.9) && t.y > TOP + 6 && t.y < TOP + plotH() - 4) ctx.fillText(px(t.p), pw + 6, t.y + 3.5);
@@ -163,7 +163,7 @@ export function candles(canvas, opts) {
       ctx.fillStyle = s.fg; ctx.font = '600 10.5px -apple-system, system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillText(s.text, bx + AX - 8, by + s.h / 2 + 3.6);
       if (s.tag) {   // the tag rides inside the plot on the same (decluttered) row
         ctx.font = '600 8.5px -apple-system, system-ui, sans-serif'; const tw = ctx.measureText(s.tag).width + 10;
-        ctx.fillStyle = 'rgba(7,6,11,.78)'; roundRect(pw - tw - 2, by + 1, tw, s.h - 2, 4); ctx.fill();
+        ctx.fillStyle = 'rgba(4,7,10,.78)'; roundRect(pw - tw - 2, by + 1, tw, s.h - 2, 4); ctx.fill();
         ctx.fillStyle = s.ring ? C.gold : s.bg; ctx.textAlign = 'center'; ctx.fillText(s.tag, pw - 2 - tw / 2, by + s.h / 2 + 3);
       }
     }
@@ -186,8 +186,8 @@ export function candles(canvas, opts) {
       const rows = [`${dayOf(b[0])} ${hmOf(b[0])} ET`, `O ${px(b[1])}   H ${px(b[2])}`, `L ${px(b[3])}   C ${px(b[4])}`];
       ctx.font = '600 10px -apple-system, system-ui, sans-serif';
       const w = Math.min(pw - 12, Math.max(...rows.map((r) => ctx.measureText(r).width)) + 16), h = 46, x0 = 6, y0 = TOP + 4;
-      ctx.fillStyle = 'rgba(12,9,18,.92)'; roundRect(x0, y0, w, h, 8); ctx.fill();
-      ctx.strokeStyle = up ? 'rgba(241,193,75,.45)' : 'rgba(157,89,238,.55)'; ctx.lineWidth = 1; roundRect(x0 + 0.5, y0 + 0.5, w - 1, h - 1, 8); ctx.stroke();
+      ctx.fillStyle = 'rgba(7,10,13,.92)'; roundRect(x0, y0, w, h, 8); ctx.fill();
+      ctx.strokeStyle = up ? 'rgba(241,193,75,.45)' : 'rgba(122,125,128,.55)'; ctx.lineWidth = 1; roundRect(x0 + 0.5, y0 + 0.5, w - 1, h - 1, 8); ctx.stroke();
       ctx.textAlign = 'left'; rows.forEach((r, k) => { ctx.fillStyle = k ? C.text : (up ? C.gold : C.violet); ctx.fillText(r, x0 + 8, y0 + 13 + k * 13.5); });
       if (O.onCross) O.onCross(b);
     }

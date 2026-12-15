@@ -18,7 +18,7 @@
      in a frame), the other apps for that job as rows, and the duplicates folded under "Other views of the same" (nothing removed: every old app URL works).
      Breadcrumb Home > Hub and "Go to" come from olympus/gate-nav.js. Read only: home.json (through truth.js), kalshi.json, money/scoreboard.json,
      the hub's apps' jarvis.json, the Planner's summary on this phone. It sends nothing. Text only through textContent / createElementNS. -->
-<style>html, body { background: var(--oly-th-n3, #14110e); color: var(--oly-th-n37, #f3ece0); margin: 0; }</style>
+<style>html, body { background: var(--oly-th-n3, #101214); color: var(--oly-th-n37, #f3f3f5); margin: 0; }</style>
 <script>(function () { var d = document.documentElement; try { if (window.top !== window) d.className += ' framed'; } catch (e) { d.className += ' framed'; }
   /* this hub's page id for the theme engine ('hub-<id>': the Gate's Mix maps it to its hub, olympus/themes.js pageId) */
   setTimeout(function () { d.className += ' hb-drawn hb-done'; }, 6000);   /* NAV 2026-11-20: a hub.js that never runs must not leave the blocks hub.css holds hidden */

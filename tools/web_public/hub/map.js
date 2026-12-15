@@ -13,7 +13,7 @@
   var box = $('mpIslands'), jump = $('mpJump');
   M.forEach(function (g) {
     var x = g.arena, s = el('section', 'mp-island m3-card'); s.id = 'g-' + x.id; s.setAttribute('data-group', x.id); s.setAttribute('aria-labelledby', 'gh-' + x.id);
-    s.style.setProperty('--ac', x.tone || '#9d59ee');
+    s.style.setProperty('--ac', x.tone || '#7a7d80');
     var hd = el('div', 'mp-ihead'), ic = el('i', 'mp-ic', x.icon || x.name.charAt(0)); ic.setAttribute('aria-hidden', 'true');
     var h = el('h2', '', x.name); h.id = 'gh-' + x.id;
     hd.appendChild(ic); hd.appendChild(h); hd.appendChild(el('p', '', x.line)); s.appendChild(hd);

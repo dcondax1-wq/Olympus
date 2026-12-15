@@ -83,7 +83,7 @@ html:not(.framed) #app { padding-bottom: calc(96px + var(--sb)); }
 
 /* day-litedge 2026-11-21: the Research Hub (tabs, one-line rows with $, tap opens the write-up) + family / date filters */
 .hlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.hrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; width: 100%; min-height: 44px; padding: 10px 12px; text-align: left; border-radius: 12px; background: var(--ag-s1, #0a0810); border: 1px solid var(--ag-line); color: var(--ag-text); font-size: 14px; }
+.hrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; width: 100%; min-height: 44px; padding: 10px 12px; text-align: left; border-radius: 12px; background: var(--ag-s1, #06090c); border: 1px solid var(--ag-line); color: var(--ag-text); font-size: 14px; }
 .hrow .ht { font-weight: 650; overflow-wrap: anywhere; }
 .hrow .hm { font: 700 14px var(--ag-num, inherit); font-variant-numeric: tabular-nums; white-space: nowrap; align-self: start; }
 .hrow .hl { grid-column: 1 / -1; color: var(--ag-soft); font-size: 13px; overflow-wrap: anywhere; }
@@ -95,4 +95,4 @@ html:not(.framed) #app { padding-bottom: calc(96px + var(--sb)); }
 #hubTabs.htabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 #hubTabs.htabs .ag-chip { width: 100%; font-size: 14px; line-height: 1.2; padding: 6px 8px; }
 .hrow .hm.q { color: var(--ag-soft); font-weight: 600; }
-.city { justify-self: start; margin: 0 0 8px; text-decoration: none; border-color: var(--nq-cyan, #9d59ee); color: var(--nq-cyan-hi, #dacbf0); }
+.city { justify-self: start; margin: 0 0 8px; text-decoration: none; border-color: var(--nq-cyan, #7a7d80); color: var(--nq-cyan-hi, #ced1d4); }

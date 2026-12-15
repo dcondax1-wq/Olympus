@@ -1,10 +1,10 @@
 /* OBSIDIAN 2.0 small UI kit (PROJECT ASCEND 2026-12-09): text-only DOM helpers and two honest charts. No markup from data (textContent),
- * no libraries. Palette checked with the dataviz validator on #16131e (dark): money in #4aa85f (emerald, real), business costs #9d59ee
+ * no libraries. Palette checked with the dataviz validator on #121518 (dark): money in #4aa85f (emerald, real), business costs #7a7d80
  * (violet), waiting drafts = the violet hatched. One $ axis, a legend, values only on the bars that have one, a tap / hover tooltip. */
 const NS = 'http://www.w3.org/2000/svg';
 export function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function sv(tag, a, parent) { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; }
-export const C = { inn: '#4aa85f', out: '#9d59ee' };
+export const C = { inn: '#4aa85f', out: '#7a7d80' };
 const short = (v) => (v >= 1000 ? `$${(v / 1000).toFixed(v >= 10000 ? 0 : 1)}k` : `$${Math.round(v)}`);
 
 /** monthly bars: rows = [{label, inn, out, draft, tip: [lines]}]; host = a .chart div */
@@ -71,7 +71,7 @@ export function barsWithLine(host, rows, line, o) {
   rows.forEach((r, i) => {
     const cx = gw * i + gw / 2;
     if (r.v > 0) { sv('rect', { x: cx - bw / 2, y: y(r.v), width: bw, height: Math.max(2, y(0) - y(r.v)), rx: 3, fill: C.inn }, svg); sv('text', { x: cx, y: y(r.v) - 4, 'text-anchor': 'middle', class: 'vl' }, svg).textContent = short(r.v); }
-    else sv('rect', { x: cx - bw / 2, y: y(0) - 2, width: bw, height: 2, rx: 1, fill: 'rgba(165,157,182,.35)' }, svg);
+    else sv('rect', { x: cx - bw / 2, y: y(0) - 2, width: bw, height: 2, rx: 1, fill: 'rgba(158,161,164,.35)' }, svg);
     sv('text', { x: cx, y: H - 5, 'text-anchor': 'middle', class: 'axl' }, svg).textContent = r.label;
     const hit = sv('rect', { x: gw * i, y: 0, width: gw, height: H, class: 'hit', tabindex: '0', role: 'button', 'aria-label': `${r.label}: ${r.text}` }, svg);
     const show = () => { tip.textContent = `${r.label}: ${r.text}`; const bb = host.getBoundingClientRect(), sx = bb.width / W; tip.style.left = Math.max(70, Math.min(bb.width - 70, cx * sx)) + 'px'; tip.style.top = Math.max(0, y(r.v || 0) * sx - 6) + 'px'; tip.hidden = false; };

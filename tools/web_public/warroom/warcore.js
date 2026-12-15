@@ -19,7 +19,7 @@ export const px = (v) => (num(v) === null ? '-' : num(v).toLocaleString('en-US',
 export const pts = (v) => (num(v) === null ? '-' : Math.abs(num(v)).toLocaleString('en-US', { maximumFractionDigits: 1 }));
 export const usd = (v, sign) => { const n = num(v); if (n === null) return '-'; const r = Math.sign(n) * Math.round(Math.abs(n)), a = '$' + Math.abs(r).toLocaleString('en-US'); return r < 0 ? '-' + a : sign && r > 0 ? '+' + a : a; };
 const MNQ = 2;                                     // $ a point a micro
-export const COLORS = { lit: '#f1c14b', atlas: '#77db89', blitz: '#9d59ee', of: '#6fb7ff' };
+export const COLORS = { lit: '#f1c14b', atlas: '#77db89', blitz: '#7a7d80', of: '#6fb7ff' };
 export const PC_OK_S = 20 * 60, PC_OLD_S = 60 * 60;   // the PC posts every 15 minutes (pc_feed.js FRESH_S)
 
 // ------------------------------------------------------------------------------------------------ time (New York)
@@ -283,7 +283,7 @@ export function chart(bars, glanceBots, nowS, pos) {
   const c = all.slice(-CHART_BARS), dataT = num(post.t) || c[c.length - 1][0] + 300, age = Math.max(0, nowS - dataT);
   let lo = Math.min(...c.map((b) => b[3])), hi = Math.max(...c.map((b) => b[2]));
   const levels = [];
-  const add = (price, label, who, kind) => { if (num(price) !== null && !levels.some((l) => Math.abs(l.price - price) < 0.01 && l.who === who && l.kind === kind)) levels.push({ price: num(price), label: str(label, 36), who, color: COLORS[who] || '#a99cc2', kind }); };
+  const add = (price, label, who, kind) => { if (num(price) !== null && !levels.some((l) => Math.abs(l.price - price) < 0.01 && l.who === who && l.kind === kind)) levels.push({ price: num(price), label: str(label, 36), who, color: COLORS[who] || '#9fa2a5', kind }); };
   for (const g of arr(glanceBots)) if (isObj(g) && (g.id === 'lit' || g.id === 'atlas')) {
     for (const r of arr(g.lv)) if (Array.isArray(r)) add(r[1], `${g.id === 'lit' ? 'LIT' : 'ATLAS'} ${r[0]}`, g.id, 'level');
     if (g.id === 'lit' && Array.isArray(g.ax)) { add(g.ax[0], 'LIT limit', 'lit', 'entry'); add(g.ax[1], 'LIT stop', 'lit', 'stop'); add(g.ax[2], 'LIT target', 'lit', 'target'); }   // glance "ax" (lead wire): exact numbers
@@ -315,7 +315,7 @@ export function feed(src, model, nowS, memo) {
   const lite = isObj(src.lite) ? src.lite : {}, G = arr(isObj(lite.pc) && isObj(lite.pc.glance) ? lite.pc.glance.bots : null), today = etNow(nowS);
   const tOf = (hm) => { const m = toM(hm); if (m === null) return null; let t = atET(nowS, hm); if (t > nowS + 300) t -= 86400; return t; };
   const rows = [];
-  const add = (t, who, text, kind) => { const s = str(text, 260); if (!s || t === null) return; if (rows.some((r) => r.who === who && r.text === s)) return; rows.push({ t, who, color: COLORS[who] || '#a99cc2', text: s, kind: kind || 'log' }); };
+  const add = (t, who, text, kind) => { const s = str(text, 260); if (!s || t === null) return; if (rows.some((r) => r.who === who && r.text === s)) return; rows.push({ t, who, color: COLORS[who] || '#9fa2a5', text: s, kind: kind || 'log' }); };
   // the bots' own thoughts (the ext "glog": 8 a bot; else the glance's 4)
   for (const id of ['lit', 'atlas']) {
     const g = G.find((x) => isObj(x) && x.id === id), gl = isObj(lite.glog) ? arr(lite.glog[id]) : [];

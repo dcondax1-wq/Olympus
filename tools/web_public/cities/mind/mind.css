@@ -1,7 +1,7 @@
 /* Strategy Brain (cities/mind/): OLYMPUS NIGHT. Phone first (390 x 844). No brown, no olive. */
 :root {
-  --bg: #000; --card: #16131e; --card2: #1d1828; --line: #3e255e; --line2: #4d2e76; --glow: #9d59ee;
-  --gold: #f1c14b; --mint: #77db89; --red: #ff6b8a; --ink: #f3eefc; --mut: #a99cc2;
+  --bg: #000; --card: #121518; --card2: #181b1e; --line: #2f3235; --line2: #3b3e41; --glow: #7a7d80;
+  --gold: #f1c14b; --mint: #77db89; --red: #ff6b8a; --ink: #edf0f3; --mut: #9fa2a5;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --st: max(calc(74px + env(safe-area-inset-top, 0px)), calc((100vh - var(--sh) - 434px) / 2));   /* the stage: under the header, brain + lobe cards centred */
   --sh: max(240px, min(72vw, calc(100vh - 380px), 560px));
@@ -15,7 +15,7 @@ button { font: inherit; color: inherit; }
 .top { position: fixed; top: 0; left: 0; right: 0; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 8px;
   background: linear-gradient(#000 40%, rgba(0,0,0,0)); pointer-events: none; z-index: 3; }
 .top .row { display: flex; align-items: center; gap: 10px; pointer-events: auto; }
-.top h1 { margin: 0; font-size: 20px; letter-spacing: .3px; flex: 1; text-shadow: 0 0 18px rgba(157,89,238,.6); }
+.top h1 { margin: 0; font-size: 20px; letter-spacing: .3px; flex: 1; text-shadow: 0 0 18px rgba(122,125,128,.6); }
 .back { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; color: var(--ink); text-decoration: none;
   background: var(--card); border: 1px solid var(--line); }
 .sub { margin: 6px 0 0; color: var(--mut); font-size: 13px; }
@@ -34,7 +34,7 @@ body.sheet-open .lobe small { display: none; }
 .lobe i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
 .lobe small { grid-column: 2; color: var(--mut); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.sheet-open .lobe { display: flex; gap: 7px; }
-.lobe[aria-pressed="true"] { border-color: var(--glow); box-shadow: 0 0 0 1px var(--glow), 0 0 18px rgba(157,89,238,.45); }
+.lobe[aria-pressed="true"] { border-color: var(--glow); box-shadow: 0 0 0 1px var(--glow), 0 0 18px rgba(122,125,128,.45); }
 .lobe.res { opacity: .85; }
 
 .flat { position: fixed; left: 0; right: 0; top: var(--st); height: var(--sh); z-index: 1; display: grid; place-items: center; }
@@ -43,7 +43,7 @@ body.sheet-open .lobe { display: flex; gap: 7px; }
 
 .sheet { position: fixed; left: 0; right: 0; bottom: calc(58px + var(--safe-b)); z-index: 4; max-height: calc(100vh - 160px - var(--safe-b)); overflow-y: auto; overscroll-behavior: contain;
   background: var(--card); border-top: 1px solid var(--line2); border-radius: 20px 20px 0 0; padding: 8px 16px calc(20px + var(--safe-b));
-  box-shadow: 0 -12px 40px rgba(77,46,118,.55); transform: translateY(calc(100% + 70px)); transition: transform .28s ease; }
+  box-shadow: 0 -12px 40px rgba(59,62,65,.55); transform: translateY(calc(100% + 70px)); transition: transform .28s ease; }
 .sheet.open { transform: none; }
 @media (prefers-reduced-motion: reduce) { .sheet { transition: none; } }
 .grab { width: 40px; height: 4px; border-radius: 4px; background: var(--line2); margin: 2px auto 8px; }
@@ -82,7 +82,7 @@ body.sheet-open .lobe { display: flex; gap: 7px; }
 .src.paper { color: var(--mint); border-color: var(--mint); }
 .more { margin-top: 6px; width: 100%; padding: 9px; border-radius: 12px; background: none; border: 1px dashed var(--line2); color: var(--mut); cursor: pointer; }
 
-.tl { margin-top: 10px; padding: 10px; border-radius: 14px; background: #0b0910; border: 1px solid var(--line2); }
+.tl { margin-top: 10px; padding: 10px; border-radius: 14px; background: #070a0d; border: 1px solid var(--line2); }
 .tl svg { display: block; width: 100%; height: auto; }
 .tlrow { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0 2px; scrollbar-width: thin; }
 .tlstep { flex: 0 0 auto; min-width: 92px; max-width: 150px; padding: 7px 9px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); font-size: 12px; }
@@ -117,14 +117,14 @@ body.sheet-open .today { display: none; }
 
 /* Strategy Lab */
 .sample { margin: 10px 0 0; padding: 8px 10px; border-radius: 10px; border: 1px dashed var(--gold); color: var(--gold); font-size: 12.5px; background: rgba(241,193,75,.06); }
-.best { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: linear-gradient(135deg, rgba(241,193,75,.12), rgba(157,89,238,.12)); border: 1px solid var(--line2); }
+.best { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: linear-gradient(135deg, rgba(241,193,75,.12), rgba(122,125,128,.12)); border: 1px solid var(--line2); }
 .best b { color: var(--gold); font-size: 12px; text-transform: uppercase; letter-spacing: .8px; } .best div { font-size: 15px; font-weight: 700; margin-top: 2px; }
 .best p { margin: 4px 0 0; }
-.tag.v-live { background: var(--gold); color: #1a1300; } .tag.v-paper, .tag.v-promising { background: var(--mint); color: #04140a; } .tag.v-rejected { background: #3e255e; color: #d9ccef; }
+.tag.v-live { background: var(--gold); color: #1a1300; } .tag.v-paper, .tag.v-promising { background: var(--mint); color: #04140a; } .tag.v-rejected { background: #2f3235; color: #cfd2d5; }
 .rules { margin: 0; padding-left: 20px; font-size: 13.5px; } .rules li { margin-bottom: 6px; }
 .spans { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .spans th { text-align: right; color: var(--mut); font-weight: 600; padding: 4px; border-bottom: 1px solid var(--line); }
-.spans td { text-align: right; padding: 6px 4px; border-bottom: 1px solid #241d33; }
+.spans td { text-align: right; padding: 6px 4px; border-bottom: 1px solid #1e2124; }
 .spans th:first-child, .spans td:first-child { text-align: left; }
 .watch { margin: 10px 0 0; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--mint); color: var(--mint); font-size: 12.5px; background: rgba(119,219,137,.07); }
 .tip.pil { font-size: 13px; font-weight: 800; letter-spacing: .5px; }

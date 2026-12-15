@@ -69,18 +69,18 @@ def static():
                         raw.append(os.path.relpath(p, WEB) + ": " + decl[:70])
     check("a. no swept app paints a card in a raw AGORA brown (only as a var() fallback, so OLYMPUS NIGHT repaints it)", not raw, raw[:8])
     arch = [os.path.relpath(p, WEB) for p in files(".html") if "background:var(--oly-th-n4,#1d1914)" in open(p, encoding="utf-8", errors="replace").read()]
-    check("a. the archived-page banner is the night card with a violet edge (never AGORA brown); its builder agrees",
-          not arch and "background:var(--oly-th-n5,#16131e)" in open(os.path.join(ROOT, "tools", "archive_banners.py"), encoding="utf-8").read(), arch[:5])
+    check("a. the archived-page banner is the graphite card (violet retired 2026-12-15) (never AGORA brown); its builder agrees",
+          not arch and "background:var(--oly-th-n5,#1f2124)" in open(os.path.join(ROOT, "tools", "archive_banners.py"), encoding="utf-8").read(), arch[:5])
     ag, za = rd("olympus", "agora.css"), rd("zenith_agora.css")
-    check("a. sticky tab bars are violet glass in OLYMPUS NIGHT (kit tablists, Zenith's top bar and bottom tabs), not a near-black slab",
-          'html[data-oly-theme="night"] main#app > [role="tablist"]' in ag and 'html[data-oly-theme="night"] .ag-appbar {' in ag and "rgba(22, 13, 42, .84)" in ag
-          and 'html[data-oly-style="night"]:not([data-theme="light"]) nav#tabs.tabs' in za and "rgba(22, 13, 42, .84)" in za)
+    check("a. sticky tab bars are graphite glass (violet retired 2026-12-15) (kit tablists, Zenith's top bar and bottom tabs), not a near-black slab",
+          'html[data-oly-theme="night"] main#app > [role="tablist"]' in ag and 'html[data-oly-theme="night"] .ag-appbar {' in ag and "rgba(var(--oly-th-n3-rgb, 16, 18, 20), .9)" in ag
+          and 'html[data-oly-style="night"]:not([data-theme="light"]) nav#tabs.tabs' in za and "rgba(15, 18, 21, .84)" in za)
     th = rd("olympus", "themes.js")
     check("a. a light phone gets OLYMPUS NIGHT on an app without a light mode (only Zenith's Home / a 'light dark' page follows the phone)",
           "(lightPhone() && ownLight())" in th and "function ownLight()" in th)
     pl = rd("olympus", "polis-life.js")
-    check("a. the Stoic tablet (Journal, Kronos, Aegis, Helios, Zenith ...) is a night card with lavender text, never cream marble",
-          ".pl-tablet{margin:0;padding:18px 18px 14px;border-radius:12px;color:#dacbf0;" in pl and "#efe9de" not in pl and "polis-life.js?v=pl5" in rd("journal", "index.html"))
+    check("a. the Stoic tablet (Journal, Kronos, Aegis, Helios, Zenith ...) is a graphite card with light grey text, never cream marble",
+          ".pl-tablet{margin:0;padding:18px 18px 14px;border-radius:12px;color:#ced1d4;" in pl and "#efe9de" not in pl and "polis-life.js?v=pl5" in rd("journal", "index.html"))
     ask = rd("jarvis", "ask.js")
     check("a. the Ask Jarvis button steps out of the way while a finger scrolls (it sat over the cards' left edge), back 0.9 s later",
           "oly-ask-away" in ask and "addEventListener('scroll'" in ask and "jarvis/ask.js?v=15" in rd("olympus", "olympus.js"))

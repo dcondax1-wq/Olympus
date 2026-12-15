@@ -456,7 +456,7 @@
   :root[data-clean="on"] .tabs{left:6px;right:6px;height:64px;padding:5px;gap:2px;border-radius:20px;background:color-mix(in srgb,var(--surface) 94%,transparent);box-shadow:0 8px 30px rgba(0,0,0,.35)}
   :root[data-clean="on"] .tabs a{font-size:11px;gap:4px;border-radius:14px;min-width:44px;min-height:44px;letter-spacing:-.01em}
   :root[data-clean="on"] .tabs a span{white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}
-  :root[data-clean="on"] .tabs a[data-t="blitz"].on{background:color-mix(in srgb,#b388ff 18%,transparent)}:root[data-clean="on"] .tabs a[data-t="blitz"].on .ico{color:#b388ff}
+  :root[data-clean="on"] .tabs a[data-t="blitz"].on{background:color-mix(in srgb,#9b9ea1 18%,transparent)}:root[data-clean="on"] .tabs a[data-t="blitz"].on .ico{color:#9b9ea1}
   :root[data-clean="on"] .tabs a.on{background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:none}
   :root[data-clean="on"] .tabs a .ico{width:22px;height:22px}
   :root[data-clean="on"] .sub{background:color-mix(in srgb,var(--page) 94%,transparent)}

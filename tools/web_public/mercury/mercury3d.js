@@ -17,7 +17,7 @@ function label(text, kind) {
   g.strokeStyle = hex; g.lineWidth = 6; g.strokeRect(10, 10, 236, 108);
   g.setLineDash([6, 6]); g.lineWidth = 2; g.strokeRect(22, 22, 212, 84);
   g.setLineDash([]); g.fillStyle = '#2a2118'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = '700 ' + (text.length > 6 ? 38 : 50) + 'px Georgia, serif'; g.fillText(text, 128, 64);
+  g.font = '700 ' + (text.length > 6 ? 38 : 50) + 'Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif'; g.fillText(text, 128, 64);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 

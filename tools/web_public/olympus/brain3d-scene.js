@@ -29,7 +29,7 @@ function labelTex(text, colour, big) {
   g.font = `700 ${fs}px -apple-system, system-ui, sans-serif`; const w = Math.ceil(g.measureText(text).width) + pad * 2;
   c.width = w; c.height = fs + pad * 1.4;
   g.font = `700 ${fs}px -apple-system, system-ui, sans-serif`; g.textBaseline = 'middle';
-  g.fillStyle = 'rgba(8,5,14,.72)'; const h = c.height, r = h / 2;
+  g.fillStyle = 'rgba(3,6,9,.72)'; const h = c.height, r = h / 2;
   g.beginPath(); g.moveTo(r, 0); g.lineTo(w - r, 0); g.arc(w - r, r, r, -Math.PI / 2, Math.PI / 2); g.lineTo(r, h); g.arc(r, r, r, Math.PI / 2, Math.PI * 1.5); g.fill();
   g.fillStyle = colour; g.fillText(text, pad, h / 2 + 1);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;

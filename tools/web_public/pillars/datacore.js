@@ -100,7 +100,7 @@ export function build(id, src) {
   const nx = reg && reg.next ? reg.next : null;
   const learn = reg && reg.learn ? reg.learn : null;
   return {
-    id, name: p ? p.name : (raw.name || id.toUpperCase()), alias: p ? p.alias : str(raw.alias, 40), color: p ? p.color : (raw.color || '#9d59ee'),
+    id, name: p ? p.name : (raw.name || id.toUpperCase()), alias: p ? p.alias : str(raw.alias, 40), color: p ? p.color : (raw.color || '#7a7d80'),
     statusWord: p ? p.statusWord : 'waiting', level: p ? p.level : 'warn', status: p ? str(p.status, 240) : str(raw.status, 240),
     sample: !!S.sample,
     // live status (the PC feed)

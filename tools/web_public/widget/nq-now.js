@@ -293,7 +293,7 @@
   if (!IS_SCRIPTABLE) return;
 
   // ------------------------------------------------------------------ Scriptable drawing (OLYMPUS NIGHT: black, violet, gold, mint)
-  const C = { bg: '#000000', card: '#16131e', line: '#4d2e76', glow: '#9d59ee', gold: '#f1c14b', mint: '#77db89', red: '#ff6b81', text: '#ece6f7', dim: '#a99cc0' };
+  const C = { bg: '#000000', card: '#121518', line: '#3b3e41', glow: '#7a7d80', gold: '#f1c14b', mint: '#77db89', red: '#ff6b81', text: '#e6e9ec', dim: '#9fa2a5' };
   const col = (h, a) => new Color(h, a == null ? 1 : a);
   const lvlCol = (l) => col(l === 'good' ? C.mint : l === 'bad' ? C.red : l === 'warn' ? C.gold : C.dim);
   const PARAM = String((args && args.widgetParameter) || '').toLowerCase();
@@ -311,7 +311,7 @@
   }
   function bg(w) {
     const g = new LinearGradient();
-    g.colors = [col('#1a1029'), col(C.bg)]; g.locations = [0, 1]; g.startPoint = new Point(0, 0); g.endPoint = new Point(1, 1);
+    g.colors = [col('#121518'), col(C.bg)]; g.locations = [0, 1]; g.startPoint = new Point(0, 0); g.endPoint = new Point(1, 1);
     w.backgroundGradient = g;
   }
   function priceRow(w, m, size) {

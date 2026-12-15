@@ -35,7 +35,7 @@
   var OWN = '[data-oly-fx], [data-dfx], [data-acct3d], [data-hero3d]';
   var NOKIDS = /^(INPUT|IMG|SELECT|TEXTAREA|VIDEO|CANVAS|IFRAME)$/;
   var CARDRX = /(^|\s)[\w-]*(card|tile)(\s|$)/;
-  var COLORS = ['#f1c14b', '#9d59ee', '#dacbf0', '#f1c14b', '#9d59ee', '#77db89'];
+  var COLORS = ['#f1c14b', '#7a7d80', '#ced1d4', '#f1c14b', '#7a7d80', '#77db89'];
   var S = { presses: 0, bursts: 0, rings: 0, spins: 0, drop: 0, frames: 0, slowFrames: 0, maxFrameMs: 0, probeMs: 0, tier: '' };
   var undo = [], cur = null, hov = null, timers = new WeakMap(), drop = 0, stopped = false;
 
@@ -248,7 +248,7 @@
     for (var j = rings.length - 1; j >= 0; j--) {
       var g = rings[j]; g.life += dt; var k = g.life / g.max;
       if (k >= 1) { rings.splice(j, 1); continue; }
-      cx.globalAlpha = (1 - k) * 0.55; cx.strokeStyle = '#9d59ee'; cx.lineWidth = 2 * (1 - k) + 0.5;
+      cx.globalAlpha = (1 - k) * 0.55; cx.strokeStyle = '#7a7d80'; cx.lineWidth = 2 * (1 - k) + 0.5;
       cx.beginPath(); cx.arc(g.x, g.y, 8 + g.r * (1 - Math.pow(1 - k, 3)), 0, 6.2832); cx.stroke();
     }
     for (var i = parts.length - 1; i >= 0; i--) {
