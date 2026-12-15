@@ -13,6 +13,11 @@ never the bot, never NinjaTrader, never an order. No administrator needed (anyth
   time      the bot's own clock probe (logs/pc_health.json) + w32tm /query /status     drift over 2 s, no sync for 7 days, or the CMOS clock
   onedrive  the bot folder, its data\ and Documents\NinjaTrader 8 (real path, a         inside a OneDrive folder (syncing can lock / dehydrate
             junction followed)                                                          order and bar files): tools\bat\NT_OFF_ONEDRIVE.bat
+  usb       powercfg: USB selective suspend, plugged in (night-pcsetup 2026-12-15)       on (Windows may power down a USB network
+                                                                                        adapter / dongle)
+  ntauto    NinjaTrader 8 config.xml "Connect on startup" (engine/pc_checklist)          off (a restart reopens NinjaTrader but it never
+                                                                                        logs in); unknown when the file does not say
+  The fixer for all of these is tools\bat\PC_SETUP.bat (tools/pc_setup.py, Administrator, safe twice); this file only reads.
 
   python -X utf8 tools/win_audit.py            the audit (Windows; elsewhere every line is "unknown")
   python -X utf8 tools/win_audit.py --json     the same as JSON
@@ -287,6 +292,35 @@ def check_onedrive(root: str = ROOT, nt_folder: str | None = None, env=None) -> 
     return F("onedrive", "ok" if os.name == "nt" else "unknown", "bot folder, data and NinjaTrader 8 outside OneDrive")
 
 
+USB_SUB, USB_SET = "2a737441-1930-4402-8d77-b2bebba308a3", "48e6b7a6-50f5-4782-a5d4-53bb8f07e226"
+
+
+def check_usb(run=_run) -> dict:
+    _c, o = run(["powercfg", "/q", "SCHEME_CURRENT", USB_SUB, USB_SET])
+    v = powercfg_ac(o)
+    if v is None:
+        return F("usb", "unknown", "USB selective suspend not readable (not on this power plan / PC)")
+    if v == 0:
+        return F("usb", "ok", "USB selective suspend off when plugged in")
+    return F("usb", "warn", "USB selective suspend is ON: Windows may power down a USB network adapter or dongle",
+             "double-click tools\\bat\\PC_SETUP.bat (turns it off, plugged-in only)")
+
+
+def check_ntauto(nt_folder: str | None = None) -> dict:
+    try:
+        from engine.pc_checklist import nt_autoconnect
+        v = nt_autoconnect(nt_folder)
+    except Exception:  # noqa: BLE001
+        v = None
+    if v is True:
+        return F("ntauto", "ok", "NinjaTrader 'Connect on startup' is on (a restart logs in by itself)")
+    if v is False:
+        return F("ntauto", "warn", "NinjaTrader 'Connect on startup' is OFF: after a restart it opens but never logs in",
+                 "double-click tools\\bat\\PC_SETUP.bat with NinjaTrader closed, or NinjaTrader > Connections > Configure > "
+                 "your MFFU connection > tick 'Connect on startup' > OK")
+    return F("ntauto", "unknown", "NinjaTrader 'Connect on startup' not readable from its config file")
+
+
 def audit(root: str = ROOT, run=_run, env=None, nt_folder=..., now=None) -> list:
     if nt_folder is ...:
         try:
@@ -296,10 +330,12 @@ def audit(root: str = ROOT, run=_run, env=None, nt_folder=..., now=None) -> list
             nt_folder = None
     if os.name != "nt" and run is _run:
         out = [F(k, "unknown", "Windows only") for k in ("sleep", "update", "nic", "time")]
-        return out + [check_disk(root, nt_folder), check_onedrive(root, nt_folder, env)]
+        return out + [check_disk(root, nt_folder), check_onedrive(root, nt_folder, env), F("usb", "unknown", "Windows only"),
+                      check_ntauto(nt_folder)]
     out = []
     for fn in (lambda: check_sleep(run), lambda: check_update(run), lambda: check_nic(run), lambda: check_disk(root, nt_folder),
-               lambda: check_time(root, run, now), lambda: check_onedrive(root, nt_folder, env)):
+               lambda: check_time(root, run, now), lambda: check_onedrive(root, nt_folder, env), lambda: check_usb(run),
+               lambda: check_ntauto(nt_folder)):
         try:
             out.append(fn())
         except Exception as e:  # noqa: BLE001

@@ -177,12 +177,12 @@ def t_audit_file():
                     "w32tm": (1, "Access is denied.")})
         f = W.audit(tmp, run=run, env={}, nt_folder=None)
         keys = [x["key"] for x in f]
-        check("c. audit(): the six checks, in order", keys == ["sleep", "update", "nic", "disk", "time", "onedrive"], keys)
+        check("c. audit(): the eight checks, in order", keys == ["sleep", "update", "nic", "disk", "time", "onedrive", "usb", "ntauto"], keys)
         now = 1765400000
         p = W.save(f, tmp, now)
         j = json.load(open(p, encoding="utf-8"))
         check("c. saved at logs/argus/win_audit.json (the file ARGUS reads) with its time", p.endswith(os.path.join("logs", "argus", "win_audit.json"))
-              and j["t"] == now and len(j["findings"]) == 6, p)
+              and j["t"] == now and len(j["findings"]) == 8, p)
         line = A.audit_line(tmp, now + 60)
         check("c. engine/argus.audit_line: the keys that need a look -> the status post's 'w'", line and {"sleep", "nic"} <= set(line.split(","))
               and "time" not in line, line)
@@ -232,8 +232,8 @@ def t_static():
     check("e. tools/bat/WINDOWS_AUDIT.bat: ASCII, CRLF, runs tools\\win_audit.py, pauses", bat.decode("ascii")
           and b"\n" not in bat.replace(b"\r\n", b"") and b"tools\\win_audit.py" in bat and b"pause" in bat)
     from engine import trade_home as th
-    check("e. TRADE HOME M -> 46 = the Windows audit", ("46", th.MORE_TOOLS[-1][1], "tools/bat/WINDOWS_AUDIT.bat") == th.MORE_TOOLS[-1]
-          and "46" == th.MORE_TOOLS[-1][0], th.MORE_TOOLS[-1])
+    m46 = [m for m in th.MORE_TOOLS if m[0] == "46"]
+    check("e. TRADE HOME M -> 46 = the Windows audit", len(m46) == 1 and m46[0][2] == "tools/bat/WINDOWS_AUDIT.bat", m46)
     rep = open(os.path.join(ROOT, "tools", "pc_report.py"), encoding="utf-8").read()
     i_rec, i_wa = rep.find("_ag.maybe_recover("), rep.find("_wa.maybe_run(")
     check("e. pc_report's full run (never the keeper's tick) runs the daily audit after the ARGUS check", 0 < i_rec < i_wa
