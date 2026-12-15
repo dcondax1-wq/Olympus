@@ -177,7 +177,7 @@ on the 32 ATLAS trades outside 2026-09-27..11-26 (Jul 23 - Sep 26 + Dec): F4 rev
 
 ## Round 3
 - H, let winners run while the flow pushes: real in-sample LIT -$1,349 (6 held), ATLAS -$2,104 (11 held). Holding EVERY +2R winner
-  on 2021-25 bars adds +$13k LIT, but on 2026 it loses (-$2,222 H2) and the flow condition adds nothing (p 1.0): no edge from flow.
+  on 2021-25 bars adds +$13k LIT (proxy), +$1,608 in 2026 H1, -$2,222 in H2; the flow condition picks no better than random (p 0.54-1.0): no edge from flow.
 - S, round 1's filters on New York entries only: S1 ATLAS EX -$881, S2 ATLAS VA +$738 (4 skips, p 0.07) but proxy -$1,983 / -$897
   in the 2026 halves. The London session was not the reason.
 
