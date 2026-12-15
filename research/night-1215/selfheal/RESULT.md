@@ -41,12 +41,16 @@
   flag is off) then tier 5 = the same board line as before (no extra phone push: the report already pushes "bot down").
   (2) the existing dead-man restart (`engine/deadman.py`, unchanged behaviour): now writes verified_ok only once the server
   answers again after its restart, and escalated on open trade / restart limit / port taken / failed restart.
+- ARGUS v2 integration (lead relay 04:00): merged night-1215-pcsilence @70ab6730 (clean merge). The ladder now writes through
+  `engine.argus.incidents.write_incident` ("open" at the start -> ARGUS v2 RECOVERY_IN_PROGRESS, then the same id closed;
+  a crashed walk closes as failed), maps tiers to the schema (ladder 1-2 -> 1, 3 -> 2, 4 -> 3, 5 -> 4) and subsystems
+  (server -> python_proc, report -> reporting ...), and tier 4 additionally needs `engine.argus.gate.may("auto_recover")`.
 - Not done (honest): tiers 2-3 have no live callers yet (the report post retry, feed reconnect, worker restarts would be the
   next wiring); the framework + tests are ready for them. The dead-man restart itself is still ON as before (owner-approved
   12-08); only the NEW tier-4 path is flagged off.
 
 ## Tests
-- New `tests/test_recovery_ladder.py` (in `run_area.py pc`): 34/34 — every tier, verify-before-success, budget, cooldown, cap,
+- New `tests/test_recovery_ladder.py` (in `run_area.py pc`): 39/39 (after the ARGUS v2 merge; ARGUS's own test_argus2 109/0, test_pcsilence 56/0, test_argus 134/0 on the merged branch) — every tier, verify-before-success, budget, cooldown, cap,
   escalation once an hour, tier 4 off / not flat / on+flat, the flag file and env, the self-heal + dead-man incident wiring.
 - `tests.test_deadman`: the same 2 checks (j15, k1: psutil in this cloud box) fail before AND after my change; none new.
 - New `tests/test_selfheal_server.py` (in `run_area.py pc`): 24 checks. 12-14 replay = NO alarm; busy then answers = nothing;

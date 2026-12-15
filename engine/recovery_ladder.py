@@ -19,9 +19,12 @@ Rules (tests/test_recovery_ladder.py):
   * tier 4 needs the flag (env LE_RECOVERY_T4=1, or data/recovery.json {"tier4": true}; default OFF) AND safe() -> None.
     Flag off or not safe: skipped with the reason in the incident, the ladder escalates.
   * escalation: one phone line per subsystem per ESCALATE_EVERY_S (no spam); the incident says human_needed.
-  * every walk = ONE incident line in logs/argus/incidents.jsonl (append-only, ARGUS's file and trim; the shared schema):
-    {id, t_fail, t_detect, subsystem, what, detected_by, state_before, state_after, tier, actions:[...], result:
-     "verified_ok" | "failed" | "escalated", verified_by, data_lost, opportunity_missed, positions_affected, human_needed, logs:[...]}
+  * tier 4 also asks ARGUS v2 first: engine.argus.gate.may("auto_recover") (fails CLOSED: no fresh ARGUS look = no restart).
+  * every walk = ONE incident in logs/argus/incidents.jsonl through ARGUS v2's writer (engine/argus/incidents.py, the shared
+    schema; append-only, the last line per id wins): written "open" when the walk starts (ARGUS v2 then shows
+    RECOVERY_IN_PROGRESS), then the same id again with the final result verified_ok | failed | escalated. The schema's tiers
+    differ from the ladder's: ladder 1-2 -> schema 1 (retry / reconnect), 3 -> 2 (restart a piece), 4 -> 3 (restart the server /
+    NinjaTrader), 5 -> 4 (human). Each action carries the ladder tier in its "do" ("T3 restart the report worker").
 Never arms, never places or changes an order, never passes a live phrase. State: logs/recovery/state.json (gitignored).
 """
 from __future__ import annotations
@@ -33,7 +36,7 @@ import uuid
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATE_REL = os.path.join("logs", "recovery", "state.json")
-INC_REL = os.path.join("logs", "argus", "incidents.jsonl")         # = engine/argus.INC_REL (the shared incident log)
+INC_REL = os.path.join("logs", "argus", "incidents.jsonl")         # = engine/argus/incidents.REL (the shared incident log)
 FLAG_REL = os.path.join("data", "recovery.json")
 FLAG_ENV = "LE_RECOVERY_T4"
 
@@ -44,7 +47,10 @@ COOL_MAX_S = 3600
 ESCALATE_EVERY_S = 3600                   # one phone line per subsystem per hour at most
 VERIFY_EVERY_S = 5
 TIER_NAMES = {1: "retry", 2: "reconnect", 3: "restart worker", 4: "safe restart (trading)", 5: "escalate"}
-RESULTS = ("verified_ok", "failed", "escalated")
+RESULTS = ("verified_ok", "failed", "escalated", "open")
+SCHEMA_TIER = {1: 1, 2: 1, 3: 2, 4: 3, 5: 4}  # ladder tier -> engine/argus/incidents tier (0 observe .. 4 human)
+SCHEMA_SUB = {"server": "python_proc", "nt": "nt_proc", "broker": "broker_conn", "feed": "data_conn", "bars": "last_bar",
+              "report": "reporting", "worker": "other"}
 
 
 class Step:
@@ -99,11 +105,12 @@ def _write(p, obj) -> None:
 
 
 def write_incident(root: str, rec: dict) -> dict:
-    """Append one incident line (ARGUS's writer and trim when it is there; else a plain append to the same file)."""
+    """Write one record through ARGUS v2's shared writer (engine/argus/incidents.write_incident: normalized, masked, append-only,
+    the same id = its update); a plain append to the same file only if that module is missing. Returns what was stored."""
     try:
-        from .argus import append_incidents
-        append_incidents(root, [rec])
-        return rec
+        from .argus.incidents import write_incident as _w
+        out = _w(rec, root=root)
+        return out if out is not None else rec
     except Exception:  # noqa: BLE001
         pass
     try:
@@ -118,15 +125,33 @@ def write_incident(root: str, rec: dict) -> dict:
 
 def incident(subsystem, what, detected_by, t_fail=None, t_detect=None, state_before="", state_after="", tier=0, actions=None,
              result="failed", verified_by="", data_lost=False, opportunity_missed=False, positions_affected=False,
-             human_needed=False, logs=None, now=None) -> dict:
-    """One record in the shared schema (no folder, no name, no account id: callers pass plain words)."""
+             human_needed=False, logs=None, now=None, inc_id=None) -> dict:
+    """One record in the shared schema (engine/argus/incidents). subsystem: a ladder name (mapped by SCHEMA_SUB) or a schema
+    name; tier: the LADDER tier (mapped by SCHEMA_TIER). No folder, no name, no account id: callers pass plain words."""
     now = time.time() if now is None else float(now)
     assert result in RESULTS, result
-    return {"id": f"{subsystem}-{int(now)}-{uuid.uuid4().hex[:6]}", "t_fail": int(t_fail or now), "t_detect": int(t_detect or now),
-            "subsystem": str(subsystem), "what": str(what)[:300], "detected_by": str(detected_by), "state_before": str(state_before)[:200],
-            "state_after": str(state_after)[:200], "tier": int(tier), "actions": list(actions or []), "result": result,
-            "verified_by": str(verified_by)[:200], "data_lost": bool(data_lost), "opportunity_missed": bool(opportunity_missed),
-            "positions_affected": bool(positions_affected), "human_needed": bool(human_needed), "logs": list(logs or [])}
+    sub = SCHEMA_SUB.get(str(subsystem), str(subsystem))
+    acts = []
+    for a in actions or []:
+        note = a.get("skipped") or (f"{a['err']}: {a.get('how', '')}" if a.get("err") else "") or a.get("how") or a.get("note") or ""
+        acts.append({"t": int(a.get("t") or now), "do": f"T{a.get('tier', '?')} {a.get('do', '')}"[:80],
+                     **({"ok": bool(a["ok"])} if "ok" in a else ({"ok": False} if a.get("skipped") else {})),
+                     **({"note": (("skipped: " if a.get("skipped") else "") + str(note))[:160]} if note else {})})
+    return {"id": inc_id or f"{sub}-{int(now)}-{uuid.uuid4().hex[:4]}", "t_fail": int(t_fail or now), "t_detect": int(t_detect or now),
+            "subsystem": sub, "what": str(what)[:240], "detected_by": str(detected_by), "state_before": str(state_before)[:40],
+            "state_after": str(state_after)[:40], "tier": SCHEMA_TIER.get(int(tier), max(0, min(4, int(tier)))), "actions": acts,
+            "result": result, "verified_by": str(verified_by)[:80], "data_lost": bool(data_lost),
+            "opportunity_missed": bool(opportunity_missed), "positions_affected": bool(positions_affected),
+            "human_needed": bool(human_needed), "logs": list(logs or [])}
+
+
+def argus_may(root: str = ROOT, env=None) -> tuple:
+    """ARGUS v2's answer for a trading-process restart: (allowed, why). Fails CLOSED (module missing = not allowed)."""
+    try:
+        from .argus.gate import may
+        return may("auto_recover", root=root, env=env)
+    except Exception as e:  # noqa: BLE001
+        return False, f"ARGUS gate unavailable ({e.__class__.__name__}): not allowed"
 
 
 def _notify(title: str, body: str, key: str) -> None:
@@ -140,7 +165,7 @@ def _notify(title: str, body: str, key: str) -> None:
 class Ladder:
     """The ladder for one PC folder. Everything it calls is injectable (tests: a fake clock, no sleeps, a fake phone)."""
 
-    def __init__(self, root: str = ROOT, env=None, clock=None, sleep=None, notify=None, write=None, t4=None):
+    def __init__(self, root: str = ROOT, env=None, clock=None, sleep=None, notify=None, write=None, t4=None, may=None):
         self.root = root
         self.env = os.environ if env is None else env
         self.clock = clock or time.time
@@ -148,6 +173,7 @@ class Ladder:
         self.notify = notify or _notify
         self.write = write or (lambda rec: write_incident(root, rec))
         self.t4 = t4                                         # None = tier4_on(root, env)
+        self.may = may or (lambda: argus_may(root, self.env))   # ARGUS v2's gate for tier 4 (fails closed)
         self.sp = os.path.join(root, STATE_REL)
 
     # -------------------------------------------------------------------------------------------- budgets / cooldowns
@@ -194,11 +220,29 @@ class Ladder:
     def recover(self, sub: str, what: str, steps, detected_by: str, t_fail=None, state_before: str = "", safe=None,
                 escalate_title: str | None = None, escalate_body: str | None = None, positions_affected: bool = False,
                 logs=None) -> dict:
+        """See _walk. A walk that crashes half-way still closes its 'open' incident (as failed): ARGUS never shows a
+        recovery in progress that nobody is running."""
+        now = float(self.clock())
+        inc_id = f"{SCHEMA_SUB.get(sub, sub)}-{int(now)}-{uuid.uuid4().hex[:4]}"
+        try:
+            return self._walk(sub, what, steps, detected_by, t_fail, state_before, safe, escalate_title, escalate_body,
+                              positions_affected, logs, inc_id)
+        except Exception as e:  # noqa: BLE001
+            return self.write(incident(sub, what, detected_by, t_fail=t_fail, t_detect=now, state_before=state_before,
+                                       state_after="ladder crashed", tier=5, actions=[{"tier": 0, "do": "ladder", "t": int(now),
+                                       "ok": False, "note": f"crashed ({e.__class__.__name__})"}], result="failed",
+                                       human_needed=True, logs=logs, now=now, inc_id=inc_id))
+
+    def _walk(self, sub, what, steps, detected_by, t_fail, state_before, safe, escalate_title, escalate_body,
+              positions_affected, logs, inc_id) -> dict:
         """Walk the ladder for one fault: tiers 1-4 in order (each gated by budget, cooldown, and for tier 4 the flag + safe()),
         stop at the first VERIFIED success, else escalate (tier 5). Writes ONE incident; returns it. Never raises."""
         now = float(self.clock())
         st = self._state()
         actions, last_how = [], ""
+        self.write(incident(sub, what, detected_by, t_fail=t_fail, t_detect=now, state_before=state_before, state_after="recovering",
+                            tier=min([s.tier for s in steps or []] or [5]), result="open", positions_affected=positions_affected,
+                            logs=logs, now=now, inc_id=inc_id))      # ARGUS v2: RECOVERY_IN_PROGRESS while this walk runs
         steps = sorted(steps or [], key=lambda s: s.tier)
         for step in steps:
             t = float(self.clock())
@@ -213,6 +257,12 @@ class Ladder:
                     except Exception as e:  # noqa: BLE001
                         why = f"cannot tell if safe ({e.__class__.__name__})"
                     why = f"not safe: {why}" if why else None
+                    if why is None:
+                        try:
+                            ok_g, g_why = self.may()
+                        except Exception as e:  # noqa: BLE001
+                            ok_g, g_why = False, f"ARGUS gate failed ({e.__class__.__name__})"
+                        why = None if ok_g else f"ARGUS says no: {g_why}"
             if why:
                 actions.append({"tier": step.tier, "do": step.name, "skipped": why[:160]})
                 continue
@@ -232,7 +282,8 @@ class Ladder:
                 _write(self.sp, st)
                 return self.write(incident(sub, what, detected_by, t_fail=t_fail, t_detect=now, state_before=state_before,
                                            state_after="recovered", tier=step.tier, actions=actions, result="verified_ok",
-                                           verified_by=how, positions_affected=positions_affected, logs=logs, now=now))
+                                           verified_by=how, positions_affected=positions_affected, logs=logs, now=now,
+                                           inc_id=inc_id))
         # tier 5: escalate (one phone line per subsystem per ESCALATE_EVERY_S)
         t = float(self.clock())
         s = st.setdefault(sub, {})
@@ -252,7 +303,7 @@ class Ladder:
         return self.write(incident(sub, what, detected_by, t_fail=t_fail, t_detect=now, state_before=state_before,
                                    state_after=f"not recovered: {last_how}"[:200] if last_how else "not recovered", tier=5,
                                    actions=actions, result="escalated", verified_by="", positions_affected=positions_affected,
-                                   human_needed=True, logs=logs, now=now))
+                                   human_needed=True, logs=logs, now=now, inc_id=inc_id))
 
 
 def recent(root: str = ROOT, sub: str | None = None, n: int = 20) -> list:
@@ -265,11 +316,15 @@ def recent(root: str = ROOT, sub: str | None = None, n: int = 20) -> list:
                     r = json.loads(ln)
                 except ValueError:
                     continue
-                if isinstance(r, dict) and "tier" in r and "subsystem" in r and (sub is None or r["subsystem"] == sub):
+                if isinstance(r, dict) and "tier" in r and "subsystem" in r and (sub is None or r["subsystem"] == SCHEMA_SUB.get(sub, sub)):
                     out.append(r)
     except OSError:
         pass
-    return out[-n:]
+    last = {}
+    for r in out:                                         # the shared log is append-only: the last line per id wins
+        last.pop(r.get("id"), None)
+        last[r.get("id")] = r
+    return list(last.values())[-n:]
 
 
 if __name__ == "__main__":

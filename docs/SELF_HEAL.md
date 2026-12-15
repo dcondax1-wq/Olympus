@@ -192,8 +192,11 @@ reconciled), never because something "ran" or "started".
 | 4 safe restart (trading) | the trading process, after reconciling broker state | **OFF** unless `LE_RECOVERY_T4=1` or `data/recovery.json {"tier4": true}`; and every account flat by the files (or the caller's proof); max 2 an hour |
 | 5 escalate | the phone | one line per subsystem per hour |
 
-After a failed attempt the (subsystem, tier) cools down 60 s, 120 s, 240 s ... (max 1 h); a verified success clears it. Every
-walk writes ONE line to `logs/argus/incidents.jsonl` (ARGUS's file, the shared schema: id, t_fail, t_detect, subsystem, what,
+Tier 4 also asks ARGUS v2 (`engine.argus.gate.may("auto_recover")`, fails closed). After a failed attempt the (subsystem, tier)
+cools down 60 s, 120 s, 240 s ... (max 1 h); a verified success clears it. Every walk is ONE incident written through ARGUS v2's
+writer (`engine/argus/incidents.py`): "open" when the walk starts (ARGUS v2 shows RECOVERY_IN_PROGRESS), then the same id with
+the final result (a crashed walk still closes it as failed). Schema tiers: ladder 1-2 -> 1, 3 -> 2, 4 -> 3, 5 -> 4 (human); each
+action's "do" keeps the ladder tier ("T3 ..."). Fields (`logs/argus/incidents.jsonl`, the shared schema: id, t_fail, t_detect, subsystem, what,
 detected_by, state_before, state_after, tier, actions, result verified_ok|failed|escalated, verified_by, data_lost,
 opportunity_missed, positions_affected, human_needed, logs). Wired today: self-heal's server check (tier 1 re-probe, tier 4 =
 the dead-man's guarded restart behind the flag, tier 5 = the board line; the report keeps the one "bot down" push) and the
