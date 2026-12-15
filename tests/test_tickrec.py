@@ -97,7 +97,10 @@ def main() -> int:
     # and tools/finish_tonight.py were false hits); engine/ofsum.py may import it: the read-only summary builder, itself
     # imported by nothing in the bot (tests/test_ofready.py checks that)
     users = [p for p in users if os.path.relpath(p, ROOT).replace(os.sep, "/") not in ("engine/ofsum.py", "tools/of_send_now.py", "engine/of_paper.py",
-                                                                                     "engine/ofbackfill.py", "engine/of1m.py")   # the data-feed child (its own process); night-1215-ofdata: of1m (autopilot + that child)
+                                                                                     "engine/ofbackfill.py", "engine/of1m.py",
+                                                                                     # 2026-12-15: the data-side recorders / pushers (DOM recorder, order-flow push,
+                                                                                     # Wall Street pack); none is imported by server.py / engine/live.py / lit_live.py
+                                                                                     "engine/depthrec.py", "engine/ofgitpush.py", "engine/xmkt.py")   # the data-feed child (its own process); night-1215-ofdata: of1m (autopilot + that child)
              and not os.path.relpath(p, ROOT).replace(os.sep, "/").startswith("tests/")]   # tests, the owner's one OF line and the OF paper bot (its own process) are not the bot
     # the one allowed caller: tools/pc_report.py STARTS `python -m engine.tickrec autopilot` as its own process (no import)
     rp = os.path.join(ROOT, "tools", "pc_report.py")

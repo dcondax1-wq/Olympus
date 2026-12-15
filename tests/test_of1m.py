@@ -70,13 +70,14 @@ def main() -> int:
         check("flag file = on", of1m.enabled({}, ff))
         check("LE_OF1M=0 wins over the file", not of1m.enabled({"LE_OF1M": "0"}, ff))
         check("LE_OF1M=1 = on", of1m.enabled({"LE_OF1M": "1"}, os.path.join(td, "none")))
-        check("the repo ships it OFF (no data/of1m.on)", not os.path.exists(of1m.FLAG_FILE))
+        check("the repo ships it ON since 2026-12-15 (data/of1m.on; LE_OF1M=0 still turns it off)",
+              os.path.exists(of1m.FLAG_FILE) and of1m.enabled({}) and not of1m.enabled({"LE_OF1M": "0"}))
 
     print("the nightly build")
     with tempfile.TemporaryDirectory() as td:
         days = ["2026-11-02", "2026-11-03", "2026-11-04"]
         reader = lambda d: ofsum.synth_day(day=d, n=8_000)  # noqa: E731
-        r = of1m.build_1m(60, td, now=et(2026, 11, 5, 20), env={}, days=days, reader=reader)
+        r = of1m.build_1m(60, td, now=et(2026, 11, 5, 20), env={"LE_OF1M": "0"}, days=days, reader=reader)
         check("OFF: builds nothing", not r.get("ran") and not of1m.days_held(td))
         r = of1m.build_1m(60, td, now=et(2026, 11, 5, 11), env={"LE_OF1M": "1"}, days=days, reader=reader)
         check("weekday 11:00 ET (RTH): refuses", not r.get("ran") and r.get("why") == "trading hours")

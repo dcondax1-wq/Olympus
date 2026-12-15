@@ -1,0 +1,1 @@
+on since 2026-12-15 (lead; owner asked why order flow is slow): the PC builds 1-minute order flow nightly (engine/of1m.py). Off: delete this file or LE_OF1M=0.
