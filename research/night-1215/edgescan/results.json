@@ -1,0 +1,1157 @@
+{
+ "E1a": {
+  "signals": 1269,
+  "spans": {
+   "2021-25": {
+    "trades": 1032,
+    "per_wk": 4.71,
+    "pf": 0.89,
+    "net": -12503.0,
+    "per_mo": -248.0,
+    "max_dd": 16297.0,
+    "net_1micro": -2786.0,
+    "pf_1micro": 0.91,
+    "top2_share": null,
+    "win": 42.5,
+    "eval": {
+     "pass": 22,
+     "fail": 139,
+     "open": 57,
+     "pass_pct": 10.1,
+     "median_days": 35.0
+    }
+   },
+   "2026H1": {
+    "trades": 123,
+    "per_wk": 4.78,
+    "pf": 1.29,
+    "net": 3499.0,
+    "per_mo": 591.0,
+    "max_dd": 1442.0,
+    "net_1micro": 2244.0,
+    "pf_1micro": 1.5,
+    "top2_share": 0.83,
+    "win": 47.2,
+    "eval": {
+     "pass": 1,
+     "fail": 0,
+     "open": 25,
+     "pass_pct": 3.8,
+     "median_days": 58.0
+    }
+   },
+   "2026H2": {
+    "trades": 114,
+    "per_wk": 4.9,
+    "pf": 0.84,
+    "net": -2166.0,
+    "per_mo": -404.0,
+    "max_dd": 4305.0,
+    "net_1micro": -1269.0,
+    "pf_1micro": 0.82,
+    "top2_share": null,
+    "win": 37.7,
+    "eval": {
+     "pass": 0,
+     "fail": 12,
+     "open": 12,
+     "pass_pct": 0.0,
+     "median_days": null
+    }
+   }
+  },
+  "per_wk_2026": 4.82,
+  "placebo": {
+   "mode": "time",
+   "metric": "net",
+   "actual": -11170.24,
+   "null_mean": -11144.38,
+   "null_p95": 4189.86,
+   "p": 0.5174,
+   "n": 200,
+   "p_holm": 1.0
+  },
+  "pass_periods": false,
+  "pass_freq": false,
+  "pass_placebo": false,
+  "PASS": false
+ },
+ "E1b": {
+  "signals": 598,
+  "spans": {
+   "2021-25": {
+    "trades": 477,
+    "per_wk": 2.18,
+    "pf": 0.97,
+    "net": -1468.0,
+    "per_mo": -29.0,
+    "max_dd": 7835.0,
+    "net_1micro": -438.0,
+    "pf_1micro": 0.97,
+    "top2_share": null,
+    "win": 43.6,
+    "eval": {
+     "pass": 5,
+     "fail": 46,
+     "open": 167,
+     "pass_pct": 2.3,
+     "median_days": 49.0
+    }
+   },
+   "2026H1": {
+    "trades": 58,
+    "per_wk": 2.26,
+    "pf": 1.45,
+    "net": 2373.0,
+    "per_mo": 401.0,
+    "max_dd": 2027.0,
+    "net_1micro": 1557.0,
+    "pf_1micro": 1.74,
+    "top2_share": 0.87,
+    "win": 51.7,
+    "eval": {
+     "pass": 0,
+     "fail": 1,
+     "open": 25,
+     "pass_pct": 0.0,
+     "median_days": null
+    }
+   },
+   "2026H2": {
+    "trades": 63,
+    "per_wk": 2.71,
+    "pf": 0.53,
+    "net": -3903.0,
+    "per_mo": -728.0,
+    "max_dd": 4715.0,
+    "net_1micro": -1703.0,
+    "pf_1micro": 0.6,
+    "top2_share": null,
+    "win": 31.7,
+    "eval": {
+     "pass": 0,
+     "fail": 14,
+     "open": 10,
+     "pass_pct": 0.0,
+     "median_days": null
+    }
+   }
+  },
+  "per_wk_2026": 2.46,
+  "placebo": {
+   "mode": "time",
+   "metric": "net",
+   "actual": -2997.55,
+   "null_mean": -6405.58,
+   "null_p95": 3823.25,
+   "p": 0.2985,
+   "n": 200,
+   "p_holm": 1.0
+  },
+  "pass_periods": false,
+  "pass_freq": true,
+  "pass_placebo": false,
+  "PASS": false
+ },
+ "E1c": {
+  "signals": 269,
+  "spans": {
+   "2021-25": {
+    "trades": 225,
+    "per_wk": 1.03,
+    "pf": 0.77,
+    "net": -6599.0,
+    "per_mo": -131.0,
+    "max_dd": 8009.0,
+    "net_1micro": -2054.0,
+    "pf_1micro": 0.75,
+    "top2_share": null,
+    "win": 37.3,
+    "eval": {
+     "pass": 0,
+     "fail": 6,
+     "open": 212,
+     "pass_pct": 0.0,
+     "median_days": null
+    }
+   },
+   "2026H1": {
+    "trades": 23,
+    "per_wk": 0.89,
+    "pf": 1.55,
+    "net": 1106.0,
+    "per_mo": 187.0,
+    "max_dd": 1103.0,
+    "net_1micro": 748.0,
+    "pf_1micro": 1.91,
+    "top2_share": 0.81,
+    "win": 56.5,
+    "eval": {
+     "pass": 0,
+     "fail": 0,
+     "open": 26,
+     "pass_pct": 0.0,
+     "median_days": null
+    }
+   },
+   "2026H2": {
+    "trades": 21,
+    "per_wk": 0.9,
+    "pf": 0.97,
+    "net": -69.0,
+    "per_mo": -13.0,
+    "max_dd": 693.0,
+    "net_1micro": -98.0,
+    "pf_1micro": 0.91,
+    "top2_share": null,
+    "win": 47.6,
+    "eval": {
+     "pass": 0,
+     "fail": 0,
+     "open": 24,
+     "pass_pct": 0.0,
+     "median_days": null
+    }
+   }
+  },
+  "per_wk_2026": 0.9,
+  "placebo": {
+   "mode": "time",
+   "metric": "net",
+   "actual": -5562.31,
+   "null_mean": -4046.32,
+   "null_p95": 2336.08,
+   "p": 0.6517,
+   "n": 200,
+   "p_holm": 1.0
+  },
+  "pass_periods": false,
+  "pass_freq": false,
+  "pass_placebo": false,
+  "PASS": false
+ },
+ "E2a": {
+  "signals": 545,
+  "spans": {
+   "2021-25": {
+    "trades": 436,
+    "per_wk": 1.99,
+    "pf": 0.53,
+    "net": -46757.0,
+    "per_mo": -926.0,
+    "max_dd": 47761.0,
+    "net_1micro": -4495.0,
+    "pf_1micro": 0.7,
+    "top2_share": null,
+    "win": 13.8,
+    "eval": {
+     "pass": 26,
+     "fail": 175,
+     "open": 17,
+     "pass_pct": 11.9,
+     "median_days": 21.0
+    }
+   },
+   "2026H1": {
+    "trades": 58,
+    "per_wk": 2.26,
+    "pf": 0.54,
+    "net": -6133.0,
+    "per_mo": -1036.0,
+    "max_dd": 10500.0,
+    "net_1micro": 71.0,
+    "pf_1micro": 1.03,
+    "top2_share": null,
+    "win": 15.5,
+    "eval": {
+     "pass": 5,
+     "fail": 17,
+     "open": 4,
+     "pass_pct": 19.2,
+     "median_days": 15.0
+    }
+   },
+   "2026H2": {
+    "trades": 47,
+    "per_wk": 2.02,
+    "pf": 3.01,
+    "net": 18208.0,
+    "per_mo": 3397.0,
+    "max_dd": 4094.0,
+    "net_1micro": 867.0,
+    "pf_1micro": 1.39,
+    "top2_share": 1.13,
+    "win": 21.3,
+    "eval": {
+     "pass": 5,
+     "fail": 10,
+     "open": 9,
+     "pass_pct": 20.8,
+     "median_days": 6.0
+    }
+   }
+  },
+  "per_wk_2026": 2.14,
+  "placebo": {
+   "mode": "direction",
+   "metric": "net",
+   "actual": -34681.7,
+   "null_mean": -7799.0,
+   "null_p95": 15987.48,
+   "p": 0.9502,
+   "n": 200,
+   "p_holm": 1.0
+  },
+  "pass_periods": false,
+  "pass_freq": true,
+  "pass_placebo": false,
+  "PASS": false
+ },
+ "E2b": {
+  "signals": 318,
+  "spans": {
+   "2021-25": {
+    "trades": 254,
+    "per_wk": 1.16,
+    "pf": 0.51,
+    "net": -30124.0,
+    "per_mo": -597.0,
+    "max_dd": 32895.0,
+    "net_1micro": -3206.0,
+    "pf_1micro": 0.64,
+    "top2_share": null,
+    "win": 10.6,
+    "eval": {
+     "pass": 27,
+     "fail": 148,
+     "open": 43,
+     "pass_pct": 12.4,
+     "median_days": 22.0
+    }
+   },
+   "2026H1": {
+    "trades": 34,
+    "per_wk": 1.32,
+    "pf": 0.65,
+    "net": -2970.0,
+    "per_mo": -502.0,
+    "max_dd": 7338.0,
+    "net_1micro": 246.0,
+    "pf_1micro": 1.21,
+    "top2_share": null,
+    "win": 11.8,
+    "eval": {
+     "pass": 11,
+     "fail": 13,
+     "open": 2,
+     "pass_pct": 42.3,
+     "median_days": 30.0
+    }
+   },
+   "2026H2": {
+    "trades": 26,
+    "per_wk": 1.12,
+    "pf": 0.21,
+    "net": -4589.0,
+    "per_mo": -856.0,
+    "max_dd": 5269.0,
+    "net_1micro": 14.0,
+    "pf_1micro": 1.01,
+    "top2_share": null,
+    "win": 11.5,
+    "eval": {
+     "pass": 0,
+     "fail": 15,
+     "open": 9,
+     "pass_pct": 0.0,
+     "median_days": null
+    }
+   }
+  },
+  "per_wk_2026": 1.22,
+  "placebo": {
+   "mode": "direction",
+   "metric": "net",
+   "actual": -37682.9,
+   "null_mean": -14813.67,
+   "null_p95": 3125.85,
+   "p": 0.9751,
+   "n": 200,
+   "p_holm": 1.0
+  },
+  "pass_periods": false,
+  "pass_freq": false,
+  "pass_placebo": false,
+  "PASS": false
+ },
+ "E2c": {
+  "signals": 265,
+  "spans": {
+   "2021-25": {
+    "trades": 210,
+    "per_wk": 0.96,
+    "pf": 0.42,
+    "net": -28251.0,
+    "per_mo": -560.0,
+    "max_dd": 31694.0,
+    "net_1micro": -1806.0,
+    "pf_1micro": 0.7,
+    "top2_share": null,
+    "win": 12.4,
+    "eval": {
+     "pass": 12,
+     "fail": 130,
+     "open": 76,
+     "pass_pct": 5.5,
+     "median_days": 30.5
+    }
+   },
+   "2026H1": {
+    "trades": 30,
+    "per_wk": 1.17,
+    "pf": 0.13,
+    "net": -6932.0,
+    "per_mo": -1171.0,
+    "max_dd": 6932.0,
+    "net_1micro": -505.0,
+    "pf_1micro": 0.45,
+    "top2_share": null,
+    "win": 6.7,
+    "eval": {
+     "pass": 0,
+     "fail": 14,
+     "open": 12,
+     "pass_pct": 0.0,
+     "median_days": null
+    }
+   },
+   "2026H2": {
+    "trades": 23,
+    "per_wk": 0.99,
+    "pf": 3.19,
+    "net": 9030.0,
+    "per_mo": 1685.0,
+    "max_dd": 1601.0,
+    "net_1micro": 929.0,
+    "pf_1micro": 2.08,
+    "top2_share": 1.11,
+    "win": 30.4,
+    "eval": {
+     "pass": 10,
+     "fail": 0,
+     "open": 14,
+     "pass_pct": 41.7,
+     "median_days": 25.5
+    }
+   }
+  },
+  "per_wk_2026": 1.08,
+  "placebo": {
+   "mode": "direction",
+   "metric": "net",
+   "actual": -26153.6,
+   "null_mean": 3342.01,
+   "null_p95": 22465.6,
+   "p": 1.0,
+   "n": 200,
+   "p_holm": 1.0
+  },
+  "pass_periods": false,
+  "pass_freq": false,
+  "pass_placebo": false,
+  "PASS": false
+ },
+ "E3a": {
+  "signals": 684,
+  "spans": {
+   "2021-25": {
+    "trades": 557,
+    "per_wk": 2.54,
+    "pf": 0.98,
+    "net": -1203.0,
+    "per_mo": -24.0,
+    "max_dd": 6036.0,
+    "net_1micro": -604.0,
+    "pf_1micro": 0.99,
+    "top2_share": null,
+    "win": 39.3,
+    "eval": {
+     "pass": 20,
+     "fail": 80,
+     "open": 118,
+     "pass_pct": 9.2,
+     "median_days": 46.5
+    }
+   },
+   "2026H1": {
+    "trades": 64,
+    "per_wk": 2.49,
+    "pf": 0.94,
+    "net": -668.0,
+    "per_mo": -113.0,
+    "max_dd": 2975.0,
+    "net_1micro": -550.0,
+    "pf_1micro": 0.95,
+    "top2_share": null,
+    "win": 39.1,
+    "eval": {
+     "pass": 0,
+     "fail": 14,
+     "open": 12,
+     "pass_pct": 0.0,
+     "median_days": null
+    }
+   },
+   "2026H2": {
+    "trades": 63,
+    "per_wk": 2.71,
+    "pf": 1.02,
+    "net": 214.0,
+    "per_mo": 40.0,
+    "max_dd": 1976.0,
+    "net_1micro": 214.0,
+    "pf_1micro": 1.02,
+    "top2_share": 9.8,
+    "win": 41.3,
+    "eval": {
+     "pass": 0,
+     "fail": 0,
+     "open": 24,
+     "pass_pct": 0.0,
+     "median_days": null
+    }
+   }
+  },
+  "per_wk_2026": 2.58,
+  "placebo": {
+   "mode": "time",
+   "metric": "net",
+   "actual": -1657.18,
+   "null_mean": 8728.34,
+   "null_p95": 24916.21,
+   "p": 0.8756,
+   "n": 200,
+   "p_holm": 1.0
+  },
+  "pass_periods": false,
+  "pass_freq": true,
+  "pass_placebo": false,
+  "PASS": false
+ },
+ "E3b": {
+  "signals": 684,
+  "spans": {
+   "2021-25": {
+    "trades": 557,
+    "per_wk": 2.54,
+    "pf": 1.02,
+    "net": 2074.0,
+    "per_mo": 41.0,
+    "max_dd": 6697.0,
+    "net_1micro": 2074.0,
+    "pf_1micro": 1.02,
+    "top2_share": 1.13,
+    "win": 50.8,
+    "eval": {
+     "pass": 24,
+     "fail": 100,
+     "open": 94,
+     "pass_pct": 11.0,
+     "median_days": 44.0
+    }
+   },
+   "2026H1": {
+    "trades": 64,
+    "per_wk": 2.49,
+    "pf": 1.13,
+    "net": 2153.0,
+    "per_mo": 364.0,
+    "max_dd": 4792.0,
+    "net_1micro": 2153.0,
+    "pf_1micro": 1.13,
+    "top2_share": 1.68,
+    "win": 51.6,
+    "eval": {
+     "pass": 13,
+     "fail": 9,
+     "open": 4,
+     "pass_pct": 50.0,
+     "median_days": 27.0
+    }
+   },
+   "2026H2": {
+    "trades": 63,
+    "per_wk": 2.71,
+    "pf": 0.79,
+    "net": -4436.0,
+    "per_mo": -828.0,
+    "max_dd": 7548.0,
+    "net_1micro": -4436.0,
+    "pf_1micro": 0.79,
+    "top2_share": null,
+    "win": 49.2,
+    "eval": {
+     "pass": 9,
+     "fail": 12,
+     "open": 3,
+     "pass_pct": 37.5,
+     "median_days": 27.0
+    }
+   }
+  },
+  "per_wk_2026": 2.58,
+  "placebo": {
+   "mode": "time",
+   "metric": "net",
+   "actual": -208.81,
+   "null_mean": 83.43,
+   "null_p95": 20459.2,
+   "p": 0.4776,
+   "n": 200,
+   "p_holm": 1.0
+  },
+  "pass_periods": false,
+  "pass_freq": true,
+  "pass_placebo": false,
+  "PASS": false
+ },
+ "E3c": {
+  "signals": 286,
+  "spans": {
+   "2021-25": {
+    "trades": 225,
+    "per_wk": 1.03,
+    "pf": 0.93,
+    "net": -2541.0,
+    "per_mo": -50.0,
+    "max_dd": 7079.0,
+    "net_1micro": -3713.0,
+    "pf_1micro": 0.88,
+    "top2_share": null,
+    "win": 38.2,
+    "eval": {
+     "pass": 0,
+     "fail": 14,
+     "open": 204,
+     "pass_pct": 0.0,
+     "median_days": null
+    }
+   },
+   "2026H1": {
+    "trades": 21,
+    "per_wk": 0.82,
+    "pf": 1.05,
+    "net": 261.0,
+    "per_mo": 44.0,
+    "max_dd": 1738.0,
+    "net_1micro": 261.0,
+    "pf_1micro": 1.05,
+    "top2_share": 9.58,
+    "win": 33.3,
+    "eval": {
+     "pass": 0,
+     "fail": 0,
+     "open": 26,
+     "pass_pct": 0.0,
+     "median_days": null
+    }
+   },
+   "2026H2": {
+    "trades": 40,
+    "per_wk": 1.72,
+    "pf": 0.9,
+    "net": -634.0,
+    "per_mo": -118.0,
+    "max_dd": 1903.0,
+    "net_1micro": -634.0,
+    "pf_1micro": 0.9,
+    "top2_share": null,
+    "win": 42.5,
+    "eval": {
+     "pass": 0,
+     "fail": 0,
+     "open": 24,
+     "pass_pct": 0.0,
+     "median_days": null
+    }
+   }
+  },
+  "per_wk_2026": 1.24,
+  "placebo": {
+   "mode": "time",
+   "metric": "net",
+   "actual": -2913.94,
+   "null_mean": 391.13,
+   "null_p95": 10722.5,
+   "p": 0.7065,
+   "n": 200,
+   "p_holm": 1.0
+  },
+  "pass_periods": false,
+  "pass_freq": false,
+  "pass_placebo": false,
+  "PASS": false
+ },
+ "E4a": {
+  "signals": 50,
+  "spans": {
+   "2021-25": {
+    "trades": 42,
+    "per_wk": 0.19,
+    "pf": 0.7,
+    "net": -1444.0,
+    "per_mo": -29.0,
+    "max_dd": 1663.0,
+    "net_1micro": -375.0,
+    "pf_1micro": 0.72,
+    "top2_share": null,
+    "win": 45.2,
+    "eval": {
+     "pass": 0,
+     "fail": 0,
+     "open": 218,
+     "pass_pct": 0.0,
+     "median_days": null
+    }
+   },
+   "2026H1": {
+    "trades": 4,
+    "per_wk": 0.16,
+    "pf": 4.47,
+    "net": 443.0,
+    "per_mo": 75.0,
+    "max_dd": 128.0,
+    "net_1micro": 164.0,
+    "pf_1micro": 3.57,
+    "top2_share": 0.92,
+    "win": 75.0,
+    "eval": {
+     "pass": 0,
+     "fail": 0,
+     "open": 26,
+     "pass_pct": 0.0,
+     "median_days": null
+    }
+   },
+   "2026H2": {
+    "trades": 4,
+    "per_wk": 0.17,
+    "pf": 0.22,
+    "net": -573.0,
+    "per_mo": -107.0,
+    "max_dd": 573.0,
+    "net_1micro": -60.0,
+    "pf_1micro": 0.58,
+    "top2_share": null,
+    "win": 25.0,
+    "eval": {
+     "pass": 0,
+     "fail": 0,
+     "open": 24,
+     "pass_pct": 0.0,
+     "median_days": null
+    }
+   }
+  },
+  "per_wk_2026": 0.16,
+  "placebo": {
+   "mode": "direction",
+   "metric": "net",
+   "actual": -1573.8,
+   "null_mean": -1014.2,
+   "null_p95": 1307.4,
+   "p": 0.6667,
+   "n": 200,
+   "p_holm": 1.0
+  },
+  "pass_periods": false,
+  "pass_freq": false,
+  "pass_placebo": false,
+  "PASS": false
+ },
+ "E4b": {
+  "signals": 210,
+  "spans": {
+   "2021-25": {
+    "trades": 173,
+    "per_wk": 0.79,
+    "pf": 0.85,
+    "net": -2810.0,
+    "per_mo": -56.0,
+    "max_dd": 3619.0,
+    "net_1micro": -564.0,
+    "pf_1micro": 0.89,
+    "top2_share": null,
+    "win": 46.8,
+    "eval": {
+     "pass": 0,
+     "fail": 0,
+     "open": 218,
+     "pass_pct": 0.0,
+     "median_days": null
+    }
+   },
+   "2026H1": {
+    "trades": 19,
+    "per_wk": 0.74,
+    "pf": 1.16,
+    "net": 288.0,
+    "per_mo": 49.0,
+    "max_dd": 912.0,
+    "net_1micro": 180.0,
+    "pf_1micro": 1.41,
+    "top2_share": 1.6,
+    "win": 57.9,
+    "eval": {
+     "pass": 0,
+     "fail": 0,
+     "open": 26,
+     "pass_pct": 0.0,
+     "median_days": null
+    }
+   },
+   "2026H2": {
+    "trades": 18,
+    "per_wk": 0.77,
+    "pf": 0.45,
+    "net": -1455.0,
+    "per_mo": -272.0,
+    "max_dd": 1864.0,
+    "net_1micro": -316.0,
+    "pf_1micro": 0.49,
+    "top2_share": null,
+    "win": 38.9,
+    "eval": {
+     "pass": 0,
+     "fail": 0,
+     "open": 24,
+     "pass_pct": 0.0,
+     "median_days": null
+    }
+   }
+  },
+  "per_wk_2026": 0.75,
+  "placebo": {
+   "mode": "direction",
+   "metric": "net",
+   "actual": -3976.8,
+   "null_mean": -4228.53,
+   "null_p95": 747.62,
+   "p": 0.5025,
+   "n": 200,
+   "p_holm": 1.0
+  },
+  "pass_periods": false,
+  "pass_freq": false,
+  "pass_placebo": false,
+  "PASS": false
+ },
+ "E4c": {
+  "signals": 579,
+  "spans": {
+   "2021-25": {
+    "trades": 513,
+    "per_wk": 2.34,
+    "pf": 0.73,
+    "net": -15391.0,
+    "per_mo": -305.0,
+    "max_dd": 15863.0,
+    "net_1micro": -2200.0,
+    "pf_1micro": 0.84,
+    "top2_share": null,
+    "win": 46.6,
+    "eval": {
+     "pass": 0,
+     "fail": 64,
+     "open": 154,
+     "pass_pct": 0.0,
+     "median_days": null
+    }
+   },
+   "2026H1": {
+    "trades": 29,
+    "per_wk": 1.13,
+    "pf": 1.15,
+    "net": 426.0,
+    "per_mo": 72.0,
+    "max_dd": 1136.0,
+    "net_1micro": 283.0,
+    "pf_1micro": 1.4,
+    "top2_share": 1.08,
+    "win": 58.6,
+    "eval": {
+     "pass": 0,
+     "fail": 0,
+     "open": 26,
+     "pass_pct": 0.0,
+     "median_days": null
+    }
+   },
+   "2026H2": {
+    "trades": 37,
+    "per_wk": 1.59,
+    "pf": 1.07,
+    "net": 248.0,
+    "per_mo": 46.0,
+    "max_dd": 931.0,
+    "net_1micro": 243.0,
+    "pf_1micro": 1.26,
+    "top2_share": 1.88,
+    "win": 56.8,
+    "eval": {
+     "pass": 0,
+     "fail": 0,
+     "open": 24,
+     "pass_pct": 0.0,
+     "median_days": null
+    }
+   }
+  },
+  "per_wk_2026": 1.34,
+  "placebo": {
+   "mode": "direction",
+   "metric": "net",
+   "actual": -14717.1,
+   "null_mean": -11997.38,
+   "null_p95": -5032.75,
+   "p": 0.6866,
+   "n": 200,
+   "p_holm": 1.0
+  },
+  "pass_periods": false,
+  "pass_freq": false,
+  "pass_placebo": false,
+  "PASS": false
+ },
+ "E5a": {
+  "signals": 1267,
+  "spans": {
+   "2021-25": {
+    "trades": 1030,
+    "per_wk": 4.7,
+    "pf": 0.97,
+    "net": -4470.0,
+    "per_mo": -89.0,
+    "max_dd": 9568.0,
+    "net_1micro": -2855.0,
+    "pf_1micro": 0.98,
+    "top2_share": null,
+    "win": 37.0,
+    "eval": {
+     "pass": 37,
+     "fail": 134,
+     "open": 47,
+     "pass_pct": 17.0,
+     "median_days": 40.0
+    }
+   },
+   "2026H1": {
+    "trades": 123,
+    "per_wk": 4.78,
+    "pf": 1.25,
+    "net": 4396.0,
+    "per_mo": 743.0,
+    "max_dd": 3745.0,
+    "net_1micro": 3977.0,
+    "pf_1micro": 1.22,
+    "top2_share": 0.52,
+    "win": 40.7,
+    "eval": {
+     "pass": 11,
+     "fail": 10,
+     "open": 5,
+     "pass_pct": 42.3,
+     "median_days": 36.0
+    }
+   },
+   "2026H2": {
+    "trades": 114,
+    "per_wk": 4.9,
+    "pf": 1.04,
+    "net": 820.0,
+    "per_mo": 153.0,
+    "max_dd": 4734.0,
+    "net_1micro": 820.0,
+    "pf_1micro": 1.04,
+    "top2_share": 4.45,
+    "win": 43.0,
+    "eval": {
+     "pass": 5,
+     "fail": 12,
+     "open": 7,
+     "pass_pct": 20.8,
+     "median_days": 23.0
+    }
+   }
+  },
+  "per_wk_2026": 4.82,
+  "placebo": {
+   "mode": "direction",
+   "metric": "net",
+   "actual": 745.45,
+   "null_mean": 10107.9,
+   "null_p95": 28034.67,
+   "p": 0.7612,
+   "n": 200,
+   "p_holm": 1.0
+  },
+  "pass_periods": false,
+  "pass_freq": false,
+  "pass_placebo": false,
+  "PASS": false
+ },
+ "E5b": {
+  "signals": 566,
+  "spans": {
+   "2021-25": {
+    "trades": 468,
+    "per_wk": 2.13,
+    "pf": 0.83,
+    "net": -11397.0,
+    "per_mo": -226.0,
+    "max_dd": 11705.0,
+    "net_1micro": -9374.0,
+    "pf_1micro": 0.83,
+    "top2_share": null,
+    "win": 34.4,
+    "eval": {
+     "pass": 6,
+     "fail": 71,
+     "open": 141,
+     "pass_pct": 2.8,
+     "median_days": 47.5
+    }
+   },
+   "2026H1": {
+    "trades": 56,
+    "per_wk": 2.18,
+    "pf": 1.26,
+    "net": 2110.0,
+    "per_mo": 356.0,
+    "max_dd": 2195.0,
+    "net_1micro": 2110.0,
+    "pf_1micro": 1.26,
+    "top2_share": 1.04,
+    "win": 41.1,
+    "eval": {
+     "pass": 1,
+     "fail": 2,
+     "open": 23,
+     "pass_pct": 3.8,
+     "median_days": 19.0
+    }
+   },
+   "2026H2": {
+    "trades": 42,
+    "per_wk": 1.8,
+    "pf": 0.72,
+    "net": -2849.0,
+    "per_mo": -532.0,
+    "max_dd": 6053.0,
+    "net_1micro": -2849.0,
+    "pf_1micro": 0.72,
+    "top2_share": null,
+    "win": 23.8,
+    "eval": {
+     "pass": 2,
+     "fail": 17,
+     "open": 5,
+     "pass_pct": 8.3,
+     "median_days": 10.5
+    }
+   }
+  },
+  "per_wk_2026": 1.99,
+  "placebo": {
+   "mode": "direction",
+   "metric": "net",
+   "actual": -12136.61,
+   "null_mean": 402.35,
+   "null_p95": 13009.02,
+   "p": 0.9403,
+   "n": 200,
+   "p_holm": 1.0
+  },
+  "pass_periods": false,
+  "pass_freq": false,
+  "pass_placebo": false,
+  "PASS": false
+ },
+ "E5c": {
+  "signals": 642,
+  "spans": {
+   "2021-25": {
+    "trades": 519,
+    "per_wk": 2.37,
+    "pf": 1.09,
+    "net": 5762.0,
+    "per_mo": 114.0,
+    "max_dd": 6744.0,
+    "net_1micro": 6276.0,
+    "pf_1micro": 1.13,
+    "top2_share": 0.6,
+    "win": 34.3,
+    "eval": {
+     "pass": 23,
+     "fail": 60,
+     "open": 135,
+     "pass_pct": 10.6,
+     "median_days": 40.0
+    }
+   },
+   "2026H1": {
+    "trades": 63,
+    "per_wk": 2.45,
+    "pf": 1.08,
+    "net": 838.0,
+    "per_mo": 142.0,
+    "max_dd": 2582.0,
+    "net_1micro": 419.0,
+    "pf_1micro": 1.04,
+    "top2_share": 2.7,
+    "win": 33.3,
+    "eval": {
+     "pass": 0,
+     "fail": 9,
+     "open": 17,
+     "pass_pct": 0.0,
+     "median_days": null
+    }
+   },
+   "2026H2": {
+    "trades": 60,
+    "per_wk": 2.58,
+    "pf": 0.72,
+    "net": -2856.0,
+    "per_mo": -533.0,
+    "max_dd": 3844.0,
+    "net_1micro": -2856.0,
+    "pf_1micro": 0.72,
+    "top2_share": null,
+    "win": 35.0,
+    "eval": {
+     "pass": 0,
+     "fail": 16,
+     "open": 8,
+     "pass_pct": 0.0,
+     "median_days": null
+    }
+   }
+  },
+  "per_wk_2026": 2.5,
+  "placebo": {
+   "mode": "direction",
+   "metric": "net",
+   "actual": 3743.92,
+   "null_mean": 7942.37,
+   "null_p95": 20187.76,
+   "p": 0.7313,
+   "n": 200,
+   "p_holm": 1.0
+  },
+  "pass_periods": false,
+  "pass_freq": true,
+  "pass_placebo": false,
+  "PASS": false
+ }
+}

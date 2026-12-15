@@ -1,0 +1,324 @@
+{
+ "ATLAS": {
+  "better_fills_usd": -117.5,
+  "beyond_backtest_usd": {
+   "max": 15.0,
+   "mean": -4.17,
+   "min": -59.0,
+   "n": 12,
+   "p10": -23.3,
+   "p50": 4.25,
+   "p90": 14.15,
+   "p95": 14.72
+  },
+  "beyond_backtest_usd_total": -50.0,
+  "commission_usd_total": 30.4,
+  "entry_min_run_ticks": {
+   "max": 42.0,
+   "mean": 24.5,
+   "min": 7.0,
+   "n": 12,
+   "p10": 7.6,
+   "p50": 29.0,
+   "p90": 38.5,
+   "p95": 40.3
+  },
+  "entry_slip_ticks": {
+   "max": 30.0,
+   "mean": -10.42,
+   "min": -117.0,
+   "n": 12,
+   "p10": -45.6,
+   "p50": 6.5,
+   "p90": 19.6,
+   "p95": 24.5
+  },
+  "entry_slip_ticks_per_micro": {
+   "max": 30.0,
+   "mean": -5.25,
+   "min": -117.0,
+   "n": 16,
+   "p10": -40.0,
+   "p50": 10.0,
+   "p90": 18.0,
+   "p95": 22.5
+  },
+  "micros": 16,
+  "normal_minutes": {
+   "max": 30.0,
+   "mean": 12.88,
+   "min": -2.0,
+   "n": 8,
+   "p10": 1.5,
+   "p50": 13.0,
+   "p90": 23.0,
+   "p95": 26.5
+  },
+  "normal_minutes_usd": 66.0,
+  "scenarios_normal_minutes_usd": {
+   "backtest": 2164.7,
+   "fast": 2134.28,
+   "fast_bad": 2111.9,
+   "observed": 2098.7,
+   "stressed": 2027.3
+  },
+  "scenarios_usd": {
+   "backtest": 1967.82,
+   "fast": 1990.88,
+   "fast_bad": 2007.82,
+   "observed": 2017.82,
+   "stressed": 1747.32
+  },
+  "share_of_run": {
+   "max": 0.912,
+   "mean": -0.666,
+   "min": -3.538,
+   "n": 12,
+   "p10": -2.923,
+   "p50": 0.338,
+   "p90": 0.606,
+   "p95": 0.75
+  },
+  "spike_minute_trades": 4,
+  "spike_minutes_usd": -116.0,
+  "trades": 12,
+  "worse_fills": 7,
+  "worse_fills_usd": 67.5
+ },
+ "LIT": {
+  "better_fills_usd": -137.98,
+  "beyond_backtest_usd": {
+   "max": 8.52,
+   "mean": -10.41,
+   "min": -43.0,
+   "n": 12,
+   "p10": -35.2,
+   "p50": -1.0,
+   "p90": 2.85,
+   "p95": 5.48
+  },
+  "beyond_backtest_usd_total": -124.96,
+  "commission_usd_total": 41.8,
+  "entry_min_run_ticks": {
+   "max": 48.0,
+   "mean": 29.2,
+   "min": 7.0,
+   "n": 12,
+   "p10": 7.6,
+   "p50": 34.0,
+   "p90": 45.0,
+   "p95": 46.3
+  },
+  "entry_slip_ticks": {
+   "max": 9.52,
+   "mean": -17.5,
+   "min": -85.0,
+   "n": 12,
+   "p10": -67.5,
+   "p50": 0.0,
+   "p90": 6.7,
+   "p95": 8.13
+  },
+  "entry_slip_ticks_per_micro": {
+   "max": 9.52,
+   "mean": -10.36,
+   "min": -85.0,
+   "n": 22,
+   "p10": -43.65,
+   "p50": 0.0,
+   "p90": 6.7,
+   "p95": 9.39
+  },
+  "micros": 22,
+  "normal_minutes": {
+   "max": 9.52,
+   "mean": 2.69,
+   "min": 0.0,
+   "n": 8,
+   "p10": 0.0,
+   "p50": 0.5,
+   "p90": 7.76,
+   "p95": 8.64
+  },
+  "normal_minutes_usd": 9.02,
+  "scenarios_normal_minutes_usd": {
+   "backtest": 2.2,
+   "fast": -1.96,
+   "fast_bad": -5.02,
+   "observed": -6.82,
+   "stressed": -75.22
+  },
+  "scenarios_usd": {
+   "backtest": -280.1,
+   "fast": -222.51,
+   "fast_bad": -180.14,
+   "observed": -155.14,
+   "stressed": -458.77
+  },
+  "share_of_run": {
+   "max": 0.309,
+   "mean": -0.75,
+   "min": -3.385,
+   "n": 12,
+   "p10": -2.328,
+   "p50": 0.011,
+   "p90": 0.22,
+   "p95": 0.268
+  },
+  "spike_minute_trades": 4,
+  "spike_minutes_usd": -133.98,
+  "trades": 12,
+  "worse_fills": 3,
+  "worse_fills_usd": 13.02
+ },
+ "all": {
+  "better_fills_usd": -255.48,
+  "beyond_backtest_usd": {
+   "max": 15.0,
+   "mean": -7.29,
+   "min": -59.0,
+   "n": 24,
+   "p10": -34.59,
+   "p50": -0.75,
+   "p90": 10.55,
+   "p95": 13.98
+  },
+  "beyond_backtest_usd_total": -174.96,
+  "commission_usd_total": 72.2,
+  "entry_min_run_ticks": {
+   "max": 48.0,
+   "mean": 26.9,
+   "min": 7.0,
+   "n": 24,
+   "p10": 7.0,
+   "p50": 34.0,
+   "p90": 44.1,
+   "p95": 45.0
+  },
+  "entry_slip_ticks": {
+   "max": 30.0,
+   "mean": -13.96,
+   "min": -117.0,
+   "n": 24,
+   "p10": -63.1,
+   "p50": 0.0,
+   "p90": 15.4,
+   "p95": 19.4
+  },
+  "entry_slip_ticks_per_micro": {
+   "max": 30.0,
+   "mean": -8.21,
+   "min": -117.0,
+   "n": 38,
+   "p10": -45.6,
+   "p50": 1.0,
+   "p90": 14.6,
+   "p95": 16.6
+  },
+  "micros": 38,
+  "normal_minutes": {
+   "max": 30.0,
+   "mean": 7.78,
+   "min": -2.0,
+   "n": 16,
+   "p10": 0.0,
+   "p50": 5.5,
+   "p90": 18.0,
+   "p95": 22.5
+  },
+  "normal_minutes_usd": 75.02,
+  "scenarios_normal_minutes_usd": {
+   "backtest": 2166.9,
+   "fast": 2132.32,
+   "fast_bad": 2106.88,
+   "observed": 2091.88,
+   "stressed": 1952.08
+  },
+  "scenarios_usd": {
+   "backtest": 1687.72,
+   "fast": 1768.37,
+   "fast_bad": 1827.68,
+   "observed": 1862.68,
+   "stressed": 1288.55
+  },
+  "share_of_run": {
+   "max": 0.912,
+   "mean": -0.708,
+   "min": -3.538,
+   "n": 24,
+   "p10": -2.82,
+   "p50": 0.022,
+   "p90": 0.482,
+   "p95": 0.6
+  },
+  "spike_minute_trades": 8,
+  "spike_minutes_usd": -249.98,
+  "trades": 24,
+  "worse_fills": 10,
+  "worse_fills_usd": 80.52
+ },
+ "made": "2026-12-14 22:37 ET",
+ "missing_timestamps": [
+  "decision_t",
+  "first_check_s",
+  "send_t",
+  "ack_t",
+  "fill_t",
+  "exch_fill_t",
+  "quote_at_send",
+  "exit_send_t",
+  "exit_fill_px",
+  "exit_fill_t",
+  "filled_qty",
+  "reject_reason",
+  "commission_usd",
+  "acct_pnl_usd"
+ ],
+ "p90_entry_ticks_by_bot": {
+  "ATLAS": 20.8,
+  "LIT": 6.7
+ },
+ "sources": {
+  "bars_1m": 45872,
+  "feed_files": 1,
+  "feed_posts": 80,
+  "intended_from_feed_model": 15,
+  "live_trades": 24,
+  "live_with_intended": 24,
+  "pc_fill_rows": 0,
+  "prior_fills": 5
+ },
+ "stops": {
+  "gap_through_stop_ticks": {
+   "max": 0.0,
+   "mean": 0.0,
+   "min": 0.0,
+   "n": 14,
+   "p10": 0.0,
+   "p50": 0.0,
+   "p90": 0.0,
+   "p95": 0.0
+  },
+  "minute_extreme_past_stop_ticks": {
+   "max": 87.0,
+   "mean": 23.4,
+   "min": 0.0,
+   "n": 14,
+   "p10": 0.0,
+   "p50": 4.0,
+   "p90": 87.0,
+   "p95": 87.0
+  },
+  "note": "real stop fills are NOT recorded in the cloud: these are what the 1m bar allows, not measured fills",
+  "same_minute_as_entry": 3,
+  "stop_exits": 14
+ },
+ "units": {
+  "backtest_entry_ticks": 1.0,
+  "comm_rt_per_micro": 1.9,
+  "fast_entry_s": 0.85,
+  "latency_used_s": 4.0,
+  "tick_usd_per_micro": 0.5
+ },
+ "v": 1
+}

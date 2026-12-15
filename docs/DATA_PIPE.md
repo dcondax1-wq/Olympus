@@ -78,6 +78,19 @@ was kept out; no pull ran after 17:05 ET. Schedule ONE line at **19:25 ET** (aft
 `python -X utf8 tools/data_pull.py --nightly` -> PC answer (12 min wait) + branch pc-data (when it has days/<day>/) + the PC's signed
 hourly chart posts (`data/pc_live/NQ_5m.csv`: 5m, no volume, MNQ chart, a separate file on purpose) + CBOE/GEX/VIX ->
 `data/pull_status.json` (STALE lines). `--live-only` = only the chart posts (ntfy keeps them 12 h).
+## Late answers, catch-up, the stale alarm (night-1215-datapull, 2026-12-15)
+Why the cloud's bars stopped at 12-11: the 20:49 ET ask of Mon 12-14 was answered by the PC at 22:03 ET (it slept until then); the
+cloud had waited 9 min, nothing looked again before the answer's file expired (3 h), and the runner parks data/*.csv, so the
+repo only moved when the lead committed bars by hand. Now:
+- `tools/data_pull.py --catchup`: asks nothing when the bars are current (tools/bars_fresh.py); else uses an answer on the topic,
+  waits for an unanswered ask of ours (< 3 h old, `open_request`) instead of posting another, or posts ONE ask from the newest
+  day in data/ (so every missed night is in it). An expired answer on the topic is asked again (was: "not usable", exit 1).
+  Runner job `data-catchup` (research/runner/JOBS.md): weekdays 23:23 ET, 01:23 ET Tue-Sat, Sat 12:23 ET; hub-keeper runs it too.
+- `--commit-data`: commits only NQ/ES/context files whose old rows are unchanged (rows added at the end; the last old row may
+  complete). A roll back-adjust or a changed `*_rolls.json` is refused for the lead (docs/ROLL_DEC_2026.md). Never pushes.
+- Alarm: tools/claude_watch.py (hourly) shows ONE warn line `data:bars` while the cloud's newest bar is more than 1 CME session
+  old (weekends + Christmas / New Year skipped); its words name only the day the bars end, so it pushes once per stale spell and
+  once more as "Fixed". `python -X utf8 tools/bars_fresh.py` prints the same answer. Tests: tests.test_datapull_catchup.
 ## Order-flow year by GIT, the second road (wave-ofgit 2026-12-02)
 Why: the ntfy last call of 12-01 sent 0 pages (what ntfy leaves before its reset is often nothing). Git has no message budget.
 - PC: `engine/ofgitpush.py`, OFF until the owner switches it on ONCE: `python -X utf8 -m engine.ofgitpush --signin` (GitHub

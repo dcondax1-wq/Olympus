@@ -22,7 +22,7 @@ an area; the old long brief is its last section).
 - Helpers never edit `sw.js`, `tools/build_web_dashboard.py`, `jarvis/apps.js`, the `olympus.js` APPS table; the lead wires.
 
 ## Saving usage (owner 2026-11-15)
-- At most 2-3 helpers, only for real work; cheaper models for mechanical jobs; never re-run a huge finished helper.
+- Waves (owner 2026-12-15): 15+ helpers at once is fine. Run big waves as cloud sessions (`create_session`, own machine each, branch `night-<date>-<lane>`); this container has 4 CPUs / ~3 GB disk, so at most 3 local helpers here. Never re-run a huge finished helper.
 - Run only the touched area's tests: `python tests/smoke.py` first (2 min), then `python tests/run_area.py <area>`.
   Browser suites only when screens changed; run_area takes the browser lock itself (landing: `run_area.py <area> --changed <base>`). Never run test_win_scripts.
 - Ship with one command: `python tools/ship.py` (tests touched areas, pushes Olympus pc only, optional zip).

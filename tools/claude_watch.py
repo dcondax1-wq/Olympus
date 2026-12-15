@@ -230,8 +230,15 @@ def collect(site: str = SITE, now: float | None = None, feed_file: str | None = 
         except Exception as e:  # noqa: BLE001
             errs.append(f"the landed checks: {e.__class__.__name__}")
             unknown.append("landed:")
+    bars = None
+    try:                                                      # night-1215-datapull: this clone's NQ/ES bars (pc's committed data/)
+        from tools import bars_fresh
+        bars = bars_fresh.check(os.path.join(ROOT, "data"), now)
+    except Exception as e:  # noqa: BLE001
+        errs.append(f"the price data: {e.__class__.__name__}")
+        unknown.append("data:")
     return {"now": now, "post": L, "why": why, "truth": T, "feed": _d(R), "board": _d(board), "k7": k7, "errs": errs,
-            "landed": landed, "feed_cfg": feed_cfg,
+            "landed": landed, "feed_cfg": feed_cfg, "bars": bars,
             "unknown": list(dict.fromkeys(unknown))}
 
 
@@ -327,6 +334,17 @@ def _landed_items(F, now) -> list:
     elif _wk_h(c["t"], now) > LANDED_CRONOS_H:
         out.append(_it("bad", "landed:cronos", f"CRONOS last ran {_when(c['t'])} ({ago(now - c['t'])} ago): the nightly research refresh is not running", now))
     return out
+
+
+def _bars_items(F, now) -> list:
+    """night-1215-datapull: ONE warn line while the cloud's NQ/ES bars are more than 1 CME session old (tools/bars_fresh). Its
+    words name only the day the bars end, so it is pushed once when it appears (a changed warn line), not every hour, and once
+    more as "Fixed: ..." when the bars catch up. Nothing while they are current."""
+    b = F.get("bars")
+    if not isinstance(b, dict) or not b.get("stale"):
+        return []
+    from tools import bars_fresh
+    return [_it("warn", "data:bars", bars_fresh.line(b), now)]
 
 
 # ------------------------------------------------------------------------------------------------ the lines
@@ -685,6 +703,7 @@ def items(F: dict) -> list:
     covered = [TC.ACCTS[k]["name"] for k in T if k in TC.ACCTS] + [it["txt"].split(":")[0] for it in cur if it["k"].startswith("acct:")]
     cur += _l(part("feed:", "the site checks", _feed_items, F, now, covered))
     cur += _l(part("landed:", "the landed checks", _landed_items, F, now))
+    cur += _l(part("data:", "the price data", _bars_items, F, now))
     on = _l(_d(F.get("board")).get("open_notes"))
     if on:
         cur.append(_it("info", "notes", f"{len(on)} note{'s' if len(on) > 1 else ''} from you waiting for Claude", now))
