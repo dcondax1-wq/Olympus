@@ -42,10 +42,10 @@ MAP = {
     "pythia": ("helios", "Morning brief", "events.json"),
     "pantheon": ("helios", "Morning brief", "pantheon.json"),
     "pheme": ("helios", "Morning brief", "stats.json"),
-    "labyrinth": ("pnyx", "Pnyx", "../odeon/trades.json"),
-    "moirai": ("fates", "Fates", None),
-    "plutus": ("hera", "Hera", "roadmap.json"),
-    "argo": ("hera", "Hera", "../home.json"),
+    "labyrinth": ("pnyx", "Rules and risk", "../odeon/trades.json"),
+    "moirai": ("fates", "Pass odds", None),
+    "plutus": ("hera", "Money plan", "roadmap.json"),
+    "argo": ("hera", "Money plan", "../home.json"),
     "mint": ("business", "Business", "../money/index.json"),
     "mintcity": ("business", "Business", "../money/index.json"),
     "harmonia": ("business", "Business", "../money/index.json"),
@@ -59,27 +59,27 @@ MAP = {
     "ergasterion": ("board", "Board", None),
     "mind": ("jarvis", "Jarvis", None, "--st"),     # its 3D labels use the full window height: float the strip, push its top HUD by --st
     "bridge": ("jarvis", "Jarvis", None),
-    "athena": ("clio", "Clio", None),
-    "lyceum": ("clio", "Clio", None),
-    "archive": ("clio", "Clio", "index.json"),
-    "observatory": ("clio", "Clio", None),
-    "tree": ("clio", "Clio", None),
-    "prometheus": ("clio", "Clio", "forge.json"),
-    "hephaestus": ("clio", "Clio", "data.json"),
-    "pinakes": ("clio", "Clio", "catalog.json"),
-    "colosseum": ("clio", "Clio", "extra.json"),
-    "arena": ("atlas", "Atlas", None),
-    "gallery": ("atlas", "Atlas", None),
-    "polis": ("atlas", "Atlas", None),
-    "atlascity": ("atlas", "Atlas", None),
+    "athena": ("clio", "Research", None),
+    "lyceum": ("clio", "Research", None),
+    "archive": ("clio", "Research", "index.json"),
+    "observatory": ("clio", "Research", None),
+    "tree": ("clio", "Research", None),
+    "prometheus": ("clio", "Research", "forge.json"),
+    "hephaestus": ("clio", "Research", "data.json"),
+    "pinakes": ("clio", "Research", "catalog.json"),
+    "colosseum": ("clio", "Research", "extra.json"),
+    "arena": ("atlas", "Every app", None),
+    "gallery": ("atlas", "Every app", None),
+    "polis": ("atlas", "Every app", None),
+    "atlascity": ("atlas", "Every app", None),
 }
 
 CSS = ("position:sticky;top:0;z-index:2147483000;display:flex;align-items:center;gap:8px;margin:0;"
        "padding:env(safe-area-inset-top,0px) 12px 0;box-sizing:border-box;width:100%;min-height:44px;"
-       "background:var(--oly-th-n5,#16131e);color:var(--oly-th-n30,#cfc4b2);border-bottom:1px solid rgba(157,89,238,.32);"   # OLYMPUS NIGHT card, violet edge (QA 2026-11-21; was AGORA brown)
-       "font:500 12.5px/1.25 -apple-system,system-ui,'Helvetica Neue',Arial,sans-serif;letter-spacing:0;text-align:left")
+       "background:var(--oly-th-n5,#1f2124);color:var(--oly-th-n30,#c8ccd2);border-bottom:1px solid rgba(255,255,255,.08);"   # Renaissance graphite (2026-12-15; was OLYMPUS NIGHT violet)
+       "font:500 12.5px/1.25 Inter,-apple-system,system-ui,'Helvetica Neue',Arial,sans-serif;letter-spacing:0;text-align:left")
 LINK = ("margin-left:auto;flex:none;display:inline-flex;align-items:center;min-height:44px;min-width:44px;justify-content:flex-end;"
-        "color:var(--oly-th-a11,#dac08b);font-weight:600;text-decoration:none;padding:0 2px;"
+        "color:var(--oly-th-a11,#dde1e6);font-weight:600;text-decoration:none;padding:0 2px;"
         "white-space:nowrap")
 # 1) a full-screen page (html/body overflow hidden, its own HUD pinned at top 0): the strip moves out of <body> and the page is
 #    pushed down under it (body becomes the box its fixed parts sit in), so nothing of the page is covered;

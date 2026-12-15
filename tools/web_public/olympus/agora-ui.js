@@ -29,9 +29,11 @@
     close: 'M6.5 6.5l11 11M17.5 6.5l-11 11', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', check: 'M5 12.5l4.5 4.5L19 7.5',
     refresh: 'M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4v5h-5', search: C(11, 11, 6.5) + 'M16 16l4.5 4.5',
     more: C(6, 12, .9) + C(12, 12, .9) + C(18, 12, .9),
-    temple: 'M3.5 9.5L12 4.5l8.5 5M5.5 10v8M9.5 10v8M14.5 10v8M18.5 10v8M3.5 20h17M4 9.5h16',
-    column: 'M6.5 4.5h11M7.5 7h9M9 7v11M12 7v11M15 7v11M7 18h10M6 20.5h12',
-    laurel: 'M9 19.5C5.5 16.5 4.5 11.5 6 6.5M15 19.5c3.5-3 4.5-8 3-13M5.2 12.5l-2.2.6M5.5 9.3l-2-.6M6.6 15.6l-1.7 1.5M18.8 12.5l2.2.6M18.5 9.3l2-.6M17.4 15.6l1.7 1.5',
+    /* RENAISSANCE (2026-12-15): the Greek marks (temple, column, laurel, amphora, owl, lyre) keep their names (apps ask for them) but are drawn
+       as plain modern icons: a building, a bar, a medal, a box, a light bulb, a note */
+    temple: 'M4.5 20V9.5L12 4.5l7.5 5V20zM9.5 20v-5.5h5V20M3 20h18',
+    column: 'M9 4.5h6v15H9zM6 19.5h12',
+    laurel: C(12, 9.5, 5) + 'M9 14l-1.5 6.5L12 18l4.5 2.5L15 14',
     chart: 'M4 20h16M7 17v-5M12 17V7M17 17v-8', trendup: 'M4 16l5-5 4 4 7-7M15 8h5v5', trenddown: 'M4 8l5 5 4-4 7 7M15 16h5v-5',
     arrowup: 'M12 19V5M6 11l6-6 6 6', arrowdown: 'M12 5v14M6 13l6 6 6-6',
     wallet: 'M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3M4 7.5V17a2 2 0 0 0 2 2h14V8H6.5A2.5 2.5 0 0 1 4 7.5zM16 13.5h.01',
@@ -56,10 +58,10 @@
     eye: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z' + C(12, 12, 3), lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
     flame: 'M12 21c-3.6 0-6-2.4-6-5.6 0-3.4 2.6-5 3.6-8.4 2.2 1.4 3 3.4 2.8 5.4 1-.6 1.8-1.7 2-3 1.8 1.6 3.6 3.6 3.6 6 0 3.2-2.4 5.6-6 5.6z',
     gear: C(12, 12, 3) + C(12, 12, 6.5) + 'M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1',
-    amphora: 'M9 3.5h6M10 3.5V6c-3 1.5-4.5 4-4.5 7 0 3.5 2.5 6 4 7.5h5c1.5-1.5 4-4 4-7.5 0-3-1.5-5.5-4.5-7V3.5M7.5 8.5c-2 0-3 1-3 2.5M16.5 8.5c2 0 3 1 3 2.5',
-    owl: 'M5 9c0-3 3-5 7-5s7 2 7 5v6c0 3-3 5.5-7 5.5S5 18 5 15zM5 5.5l2.5 2.5M19 5.5L16.5 8M11.2 14l.8 1 .8-1' + C(9.5, 11, 2) + C(14.5, 11, 2),
+    amphora: 'M4.5 8h15v11.5h-15zM3.5 4.5h17V8h-17zM10 11.5h4',
+    owl: 'M9 17.5h6M10 20.5h4M12 3.5a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1v1h5v-1c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3.5z',
     wave: 'M3 9c2 0 2-2 4.5-2S10 9 12 9s2-2 4.5-2S19 9 21 9M3 15c2 0 2-2 4.5-2s2.5 2 4.5 2 2-2 4.5-2 2.5 2 4.5 2',
-    lyre: 'M8 4c-2 3-2 9 1 12M16 4c2 3 2 9-1 12M8 16h8M7.5 20h9M10 8v8M12 8v8M14 8v8M8.5 8h7',
+    lyre: 'M9.5 18V5.5l9-2v12.5' + C(7.5, 18, 2) + C(16.5, 16, 2),
     external: 'M14 4h6v6M20 4l-8.5 8.5M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10',
     dollar: 'M12 3.5v17M16 7.5c-.8-1.3-2.2-2-4-2-2.3 0-4 1.2-4 3.2 0 4.6 8.5 2.4 8.5 6.8 0 2-1.8 3.2-4.3 3.2-2 0-3.6-.8-4.4-2.2',
     target: C(12, 12, 8.5) + C(12, 12, 4.8) + C(12, 12, 1.2), inbox: 'M4 13.5L6.5 5h11l2.5 8.5V19H4zM4 13.5h4.5l1.5 2.5h4l1.5-2.5H20',
@@ -96,7 +98,14 @@
     if (a >= 1e3) return s + (a / 1e3).toFixed(a >= 1e4 ? 0 : 1).replace(/\.0$/, '') + 'k';
     return s + (Math.round(a * 100) / 100);
   }
-  var TONES = { gold: ['#c8a24a', '200,162,74'], olive: ['#a0ac6e', '160,172,110'], terra: ['#e08a6b', '224,138,107'], aegean: ['#7fa7c2', '127,167,194'], bronze: ['#b98551', '185,133,81'] };
+  // the chart colours follow the page's look (2026-12-15: the area accent, the gain green, the loss rose); these are the Renaissance fallbacks
+  var TONES = { gold: ['#d6dae0', '214,218,224'], olive: ['#77db89', '119,219,137'], terra: ['#e0918a', '224,145,138'], aegean: ['#7fa7c2', '127,167,194'], bronze: ['#a1a6ae', '161,166,174'] };
+  var TONE_VAR = { gold: '--ag-gold-rgb', olive: '--ag-olive-rgb', terra: '--ag-terra-rgb', aegean: '--ag-aegean-rgb', bronze: '--oly-th-a5-rgb' };
+  function toneOf(name) {
+    var t = TONES[name] || TONES.gold;
+    try { var v = getComputedStyle(root).getPropertyValue(TONE_VAR[name] || TONE_VAR.gold).replace(/\s+/g, ''); if (/^\d{1,3},\d{1,3},\d{1,3}$/.test(v)) return ['rgb(' + v + ')', v]; } catch (e) { /* the fallback */ }
+    return t;
+  }
   function chart(host, o) {
     if (!host) return null;
     o = o || {};
@@ -105,7 +114,7 @@
     var type = o.type || 'line', spark = type === 'spark', bars = type === 'bar';
     var fmt = typeof o.fmt === 'function' ? o.fmt : short;
     var W = Math.max(120, Math.round(o.width || host.clientWidth || 320)), H = o.height || (spark ? 40 : 150);
-    var tone = TONES[o.tone] || TONES[vals.length > 1 && !bars && vals[vals.length - 1] < vals[0] && o.tone === 'auto' ? 'terra' : 'gold'];
+    var tone = toneOf(TONES[o.tone] ? o.tone : vals.length > 1 && !bars && vals[vals.length - 1] < vals[0] && o.tone === 'auto' ? 'terra' : 'gold');
     var svg = sv('svg', { 'class': 'ag-chart', viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', preserveAspectRatio: 'none' });
     svg.style.height = H + 'px';
     var aria = o.label || (vals.length ? (vals.length + ' values from ' + fmt(vals[0]) + ' to ' + fmt(vals[vals.length - 1])) : 'No data yet');
@@ -224,7 +233,7 @@
       host.appendChild(w); return w;
     }
     var box = el('div', 'ag-state' + (o.kind === 'error' ? ' bad' : ''));
-    var ic = el('div', 'ag-state-ic'); ic.appendChild(icon(o.icon || (o.kind === 'error' ? 'warn' : 'laurel'), { cls: 'l' })); box.appendChild(ic);
+    var ic = el('div', 'ag-state-ic'); ic.appendChild(icon(o.icon || (o.kind === 'error' ? 'warn' : 'inbox'), { cls: 'l' })); box.appendChild(ic);
     if (o.title) box.appendChild(el('p', 'ag-state-title', o.title));
     if (o.text) box.appendChild(el('p', 'ag-state-text', o.text));
     if (o.action) {
@@ -275,8 +284,10 @@
     shelled = true;
     var h1 = head.querySelector('h1'), name = h1 ? h1.textContent.trim() : (d.title || '');
     var back = function () {
-      var a = el('a', 'ag-navback'); a.href = '../jarvis/'; a.setAttribute('aria-label', 'Back to Olympus');
-      a.appendChild(icon('back')); a.appendChild(el('span', '', 'Olympus')); return a;
+      var a = el('a', 'ag-navback'), home = '../renaissance/home.html';   // Home = the Renaissance app (gate-nav.js keeps it there)
+      try { if (meSrc) home = new URL('../renaissance/home.html', meSrc).href; } catch (e) { /* the relative link */ }
+      a.href = home; a.setAttribute('aria-label', 'Back to Home');
+      a.appendChild(icon('back')); a.appendChild(el('span', '', 'Home')); return a;
     };
     if (!framed) { head.insertBefore(back(), head.firstChild); head.classList.add('ag-hasnav'); }
     // the compact bar: the title (and the way back) once the large title has scrolled away
