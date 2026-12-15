@@ -6,7 +6,7 @@ import json, random, time, urllib.error, urllib.parse, urllib.request
 BASE = "https://api.elections.kalshi.com/trade-api/v2"
 UA = "python-research-client/1.0"
 _last = [0.0]
-GAP = 0.7
+GAP = 1.2
 
 
 def http(url, timeout=15, tries=6):
@@ -26,7 +26,7 @@ def http(url, timeout=15, tries=6):
             code = e.code
         except Exception:  # noqa: BLE001
             code = 0
-        time.sleep(min(60, 2 * (2 ** i)) * (0.75 + 0.5 * random.random()))
+        time.sleep(min(20, 3 * (i + 1)) * (0.75 + 0.5 * random.random()))
     return code, b""
 
 

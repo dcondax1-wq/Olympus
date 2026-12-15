@@ -77,8 +77,22 @@ def run(job):
         t0 = time.time()
         ms = sorted([m for x in pool for m in markets(x, lo, hi)], key=lambda m: m["close_time"])
         print(f"{s}: {len(ms)} markets listed in {time.time() - t0:.0f}s", flush=True)
-        rows, i, calls = [], 0, 0
+        part = path + ".part"                                  # rows so far (resume: done tickers are skipped)
+        done = set()
+        if os.path.exists(part):
+            for ln in open(part):
+                try:
+                    done.add(json.loads(ln)["t"])
+                except (ValueError, KeyError):
+                    pass
+        tried = path + ".tried"                                # tickers asked for (answered, even with no quote)
+        if os.path.exists(tried):
+            done |= set(open(tried).read().split())
+        ms = [m for m in ms if m["ticker"] not in done]
+        print(f"  {s}: {len(done)} already done, {len(ms)} to go", flush=True)
+        i, calls, fails = 0, 0, 0
         maxoff = max(J["offs"]) * 60 + (J["back"] + 1) * J["period"] * 60
+        pf, tf = open(part, "a"), open(tried, "a")
         while i < len(ms):
             grp = [ms[i]]
             c0 = ts(ms[i]["close_time"])
@@ -89,20 +103,28 @@ def run(job):
             d = kpub.get("/markets/candlesticks", {"market_tickers": ",".join(m["ticker"] for m in grp),
                                                    "start_ts": min(cts) - maxoff, "end_ts": max(cts), "period_interval": J["period"]})
             calls += 1
-            if calls % 100 == 0:
-                print(f"  {s}: {calls} calls, {i}/{len(ms)} markets, {time.time() - t0:.0f}s", flush=True)
-            got = {x.get("market_ticker"): x.get("candlesticks") or [] for x in (d or {}).get("markets") or []}
+            if d is None:                                      # refused after the retries: left for the next pass, not lost
+                fails += 1
+                i = j
+                continue
+            got = {x.get("market_ticker"): x.get("candlesticks") or [] for x in d.get("markets") or []}
             for m, ct in zip(grp, cts):
                 q = quotes(got.get(m["ticker"]) or [], ct, J["offs"], J["period"], J["back"])
                 if q:
-                    rows.append({"t": m["ticker"], "s": m["ticker"].split("-")[0], "ct": ct, "res": m["result"], "vol": f(m.get("volume_fp")),
-                                 "ev": m.get("event_ticker"), "q": q})
+                    pf.write(json.dumps({"t": m["ticker"], "s": m["ticker"].split("-")[0], "ct": ct, "res": m["result"],
+                                         "vol": f(m.get("volume_fp")), "ev": m.get("event_ticker"), "q": q}, separators=(",", ":")) + "\n")
+                tf.write(m["ticker"] + "\n")
+            pf.flush(); tf.flush()
+            if calls % 50 == 0:
+                print(f"  {s}: {calls} calls ({fails} refused), {i}/{len(ms)} markets, {time.time() - t0:.0f}s", flush=True)
             i = j
-        with open(path + ".tmp", "w") as fh:
-            for r in rows:
-                fh.write(json.dumps(r, separators=(",", ":")) + "\n")
-        os.replace(path + ".tmp", path)
-        print(f"{s}: markets {len(ms)}, rows {len(rows)}, calls {calls}, {time.time() - t0:.0f}s", flush=True)
+        pf.close(); tf.close()
+        if fails:
+            print(f"  {s}: {fails} batches refused; run again to fill them (resume)", flush=True)
+            continue
+        rows = [json.loads(l) for l in open(part)]
+        os.replace(part, path)
+        print(f"{s}: rows {len(rows)}, calls {calls}, {time.time() - t0:.0f}s", flush=True)
 
 
 if __name__ == "__main__":
