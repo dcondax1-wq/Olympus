@@ -31,7 +31,7 @@ ATLAS eval path with last_bullet 0.8, 2026 H2: 45 -> 44 trades, net $6,448 -> $6
 | `test_second_account_b --quick` (b: 2026-10-02 Builder 25K) | 45/47 (stop 31,116 vs 30,839.25; exit $1,176.69 vs research $1,159.54) | **47/47** |
 | `test_second_route --quick` | (same harness) | **24/24** |
 | `test_account_b_funded` (one LiveBot day) | (same harness) | **all PASS** |
-| `test_second_account_b` full (6 days, ~85 min) | not run before | FULL_RUN |
+| `test_second_account_b` full (6 days, ~85 min) | not run before | **115/115** (2,132 s) |
 
 Two parts: (a) the replay bars minus the post-build roll gaps (`ref_basis_gaps`, NQ 276.75 / ES 63.75: the rolls after
 `lit_live.json`'s build 2026-11-14); (b) `ref_basis_bars()` puts the trade-watch ATLAS twin (`engine/fill_audit.load_bars`, read from
