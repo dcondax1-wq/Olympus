@@ -179,7 +179,9 @@ def plan(a) -> list:
     if "ofgrad" not in skip:               # day-of-ready: POSEIDON graduation (Sim lane + full year, DESIGN_graduation.md) -> graduation.json,
         out.append(("ofgrad", [["tools/of_graduate.py"]]))   # + ONE Decide card only when the pre-set gate passes; never arms anything
     if "livegap" not in skip:              # day-batch6 2026-11-26: live vs twin per account / day -> research/livegap/daily.json + journal.jsonl
-        out.append(("livegap", [["tools/livegap_daily.py"]]))   # read only: never trades, sizes or edits a live file
+        # night-1215-missedledger: + every backtest signal since Oct 19 -> taken / why not + $ (reads daily.json, so it runs second)
+        #   -> research/missedledger/ledger.json + tools/web_public/nq/missed_ledger.json; read only, like livegap_daily
+        out.append(("livegap", [["tools/livegap_daily.py"], ["tools/missed_ledger.py"]]))
     if "edge" not in skip:
         # day-stalefiles 2026-12-03: ATLAS's edge light reads the stored run atlas_fresh_fixed, which stopped at 11-19 because nothing re-ran it:
         # replay the members on the newest bars, save the run, THEN the edge light (tools/web_public/edge.json eh.a)
