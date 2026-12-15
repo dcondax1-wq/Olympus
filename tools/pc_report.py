@@ -106,7 +106,7 @@ EXT_LAST = ("hd", "bf", "glog", "bx", "upd")   # hd (night-holdclose, ~120 B): h
 # "zl": ZEUS learned, the nightly line (engine/zeus_learn.read_tiny, <= 220 bytes) -> the ZEUS page's "ZEUS learned" card
 CORE_KEYS = ("eh", "v", "kind", "lite", "src", "t", "every_s", "host", "model_state", "price", "psym", "day_pnl", "pc_verdict", "pc", "reporter",
              "board", "accounts", "trimmed", "wp", "ar", "pulse", "p4", "ab", "df", "nt", "ods", "wb", "cv", "yd", "pw", "pb",
-             "nx", "stop")   # wp: the phone app's push set-up (engine/push.app_block: public keys, ~230 bytes)
+             "nx", "stop", "dg")   # wp: the phone app's push set-up (engine/push.app_block: public keys, ~230 bytes)
 # ods (night-of 2026-12-07): POSEIDON drive-stack verdict computed on the PC (engine/of_drivestack, ~140 B) in the CORE: the 2-part ext is
 #   full (tr, pr, bf, upd ... are cut from every post on 12-06), and this is the only road its full-year answer has to the cloud; it is the
 #   FIRST thing _fit_core drops (never a money line)
@@ -848,6 +848,17 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
         snap["pb"] = _opc.power_source()       # the battery (GetSystemPowerStatus, read only, instant; None off Windows)
     except Exception:  # noqa: BLE001
         snap["pb"] = None
+    try:                                    # night-pcsilence: the net watch's outage line + the server keeper's last tick ("dg")
+        from engine import net_watch as _nw
+        snap["nw"] = _nw.tiny(root, now=now)
+    except Exception:  # noqa: BLE001
+        snap["nw"] = None
+    snap["kp"] = read_json(os.path.join(root, "data", "pc_report", "keeper.json"), {}) or {}
+    try:                                    # night-1215: ARGUS v2's last look (engine/argus/watchdog.tiny) for "dg" -> "a2"
+        from engine.argus import watchdog as _a2
+        snap["a2"] = _a2.tiny(read_json(os.path.join(root, "logs", "argus", "v2_state.json"), {}) or {})
+    except Exception:  # noqa: BLE001
+        snap["a2"] = None
     try:                                    # day-of-ready: POSEIDON's Sim lane + graduation progress (engine/of_grad.tiny, stdlib, <= ~160 B):
         from engine import of_grad as _ofg     # rides ck (never cut), because "ofl" is the last ext block and gets cut
         snap["og"] = _ofg.tiny(root, now=now)
@@ -1228,6 +1239,9 @@ def full(snap: dict) -> dict:
     if isinstance(pb, list) and len(pb) == 2 and pb[0] in (0, 1, None) and not isinstance(pb[0], bool) \
             and (pb[1] is None or (isinstance(pb[1], int) and not isinstance(pb[1], bool) and 0 <= pb[1] <= 100)) and pb != [None, None]:
         out["pb"] = [pb[0], pb[1]]
+    dg = dg_block(snap)                      # night-pcsilence: poll / LIT ms, last errors, post health, keeper, net watch (masked)
+    if dg:
+        out["dg"] = dg
     if isinstance(snap.get("rd"), dict):     # READY / NOT READY verdict (engine/readiness.rd, <= 200 bytes; no time inside: the ext hash stays still)
         out["rd"] = snap["rd"]
     if isinstance(snap.get("fl"), dict):     # the Fleet line (engine/fleet_mgr.tiny): rides an ext post (EXT_ORDER)
@@ -1349,6 +1363,7 @@ def _refill(out: dict, orig: dict, max_bytes: int) -> None:
             else:
                 put(out, "ods", {ck: ods0[ck]})
     put(out, "pb", orig.get("pb"))                 # 12-11 evening: charger / battery (~12 B) back first: the likeliest answer
+    put(out, "dg", orig.get("dg"))                 # night-pcsilence: the silence diagnosis back before pw
     put(out, "pw", orig.get("pw"))                 # 12-11: the power-events line (cut first) back into room left
     put(out, "cv", orig.get("cv"))                 # red team 2026-12-10: the archive line (cut first) back last, only into room left;
     #                                                was never put back, and the accounts cut happens in every real post: cv never arrived
@@ -1359,6 +1374,7 @@ def _fit_core(out: dict, max_bytes: int) -> dict:
     nt0 = out.get("nt")                            # day-nttruth: the last-resort core keeps NinjaTrader's rows (lean)
     orig = json.loads(json.dumps(out, default=str))   # day-ofstrat: _refill puts back what fits in the room a later cut left
     steps = [lambda o: o.pop("pw", None),              # 12-11: the power-events line (a diagnosis aid) goes first
+             lambda o: o.pop("dg", None),              # night-pcsilence: the silence diagnosis (poll / LIT ms, errors, net watch) next
              lambda o: o.pop("cv", None),              # night-chronos: the archive's coverage line goes before anything else
              lambda o: o.pop("pb", None),              # 12-11 evening: charger / battery (~12 B) after the bigger diagnosis lines
              _drop_ofk,                                # day-ofcont: the continuation pack line ("ods" -> "k") goes first of all
@@ -2702,6 +2718,68 @@ def too_soon(work: str, now=None, gap_s: int = MIN_GAP_S) -> int | None:
     return (now - t) if t and 0 <= now - t < gap_s else None
 
 
+POST_KEYS = ("post_fails", "post_err", "post_err_t", "post_ok_t")   # night-pcsilence: the public posts' health (engine/net_watch.py)
+
+
+def note_post(rec: dict, last: dict, ok: bool, why: str, t) -> None:
+    """night-pcsilence 2026-12-15: last.json "t" is written by every run, posted or not, so nothing could tell a run whose posts all
+    failed (the PC's network gone 12-14 19:15-22:03 ET) from a good one. ok (one post went) -> post_fails 0 + post_ok_t; a failure ->
+    post_fails + 1, post_err (masked, <= 120 chars), post_err_t. engine/net_watch.py reads them. Never raises."""
+    try:
+        if ok:
+            rec["post_fails"], rec["post_ok_t"] = 0, int(t)
+            return
+        rec["post_fails"] = int(num(_d(last).get("post_fails")) or 0) + 1
+        try:
+            from engine.deadman import mask
+            why = mask(why)
+        except Exception:  # noqa: BLE001
+            pass
+        rec["post_err"], rec["post_err_t"] = str(why or "?")[:120], int(t)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _int(x):
+    v = num(x)
+    return int(v) if v is not None else None
+
+
+def dg_block(snap: dict) -> dict | None:
+    """night-pcsilence: the next silence names itself. The core's "dg" (~150-250 B, cut right after pw, never a money line):
+    pm / lm = the bot's last poll / LIT ms (engine/live.py health), pa = poll age s, ce = consecutive poll errors, e / et = the bot's
+    last error (masked, <= 80) and when, pf / pe / pt = failed posts in a row before this one + the last post error (masked, <= 60)
+    + when, ka = seconds since the server's report keeper last ticked, kr = keeper threads revived (engine/report_keeper.py),
+    nw = engine/net_watch.tiny (the outage now, or the last one of 24 h: from / back / class / remedies / last remedy),
+    a2 = ARGUS v2's state (engine/argus/watchdog.tiny: state letter, since, subsystem, failing beats, entries allowed)."""
+    try:
+        try:
+            from engine.deadman import mask
+        except Exception:  # noqa: BLE001
+            def mask(x):
+                return str(x or "")
+        poll = _d(_d(_d(snap.get("hb")).get("health")).get("poll"))
+        last = _d(snap.get("dg_last"))
+        kp = _d(snap.get("kp"))
+        t = int(num(snap.get("t")) or time.time())
+        out = {"pm": _int(poll.get("poll_ms")), "lm": _int(poll.get("lit_ms")), "pa": _int(poll.get("age_s")),
+               "ce": _int(poll.get("consecutive_errors")) or None,
+               "e": mask(poll.get("last_error"))[:80] or None, "et": _int(poll.get("last_error_t")),
+               "pf": _int(last.get("post_fails")) or None, "pe": mask(last.get("post_err"))[:60] or None,
+               "pt": _int(last.get("post_err_t")),
+               "ka": (t - int(num(kp.get("t")))) if num(kp.get("t")) else None, "kr": _int(kp.get("revived")) or None,
+               "nw": snap.get("nw") if isinstance(snap.get("nw"), dict) else None,
+               "a2": snap.get("a2") if isinstance(snap.get("a2"), dict) else None}
+        if not out["e"]:
+            out["et"] = None
+        if not out["pe"]:
+            out["pt"] = None
+        out = {k: v for k, v in out.items() if v is not None}
+        return out or None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def run_lock(work: str, now=None):
     """One report at a time (the 15-minute task and the bot server's keeper, engine/report_keeper.py, can both start one):
     the lock file's path when taken, None when another run holds it. A lock older than LOCK_STALE_S (a crashed run) is taken over."""
@@ -2954,6 +3032,7 @@ def run_once(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, n
            "alerts_on": bool(cfg["topic"]) and bool(cfg["on"])}
     if "wp" in snap:                                # the routes a trade alert has (2026-11-20): Olympus phones + the private ntfy topic
         rec["alert_routes"] = {"phones": len(_d(snap.get("wp")).get("d") or []), "ntfy": rec["alerts_on"]}
+    snap["dg_last"] = last                          # night-pcsilence: the "dg" block reads the last run's post health
     out_full = full(snap)
     status, exts, rot = split3(out_full)
     fp = fingerprint(out_full)
@@ -2963,8 +3042,9 @@ def run_once(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, n
     except Exception:
         pass
     posted = ext_n = 0                              # this run's public posts / ext posts (the chart's daily ntfy share counts them)
-    for k in ("ext_t", "ext_h", "core_sig", "fp", "ev_t", "tick_t", "ck_s", "ck_t", "x3_n", "x3_t") + LIGHT_KEYS:   # the fast ticks' record (fast_tick) is kept
+    for k in ("ext_t", "ext_h", "core_sig", "fp", "ev_t", "tick_t", "ck_s", "ck_t", "x3_n", "x3_t") + LIGHT_KEYS + POST_KEYS:   # the fast ticks' record (fast_tick) is kept
         rec[k] = last.get(k)
+    post_try = []                                   # night-pcsilence: (ok, why) of this run's public posts -> post_fails / post_err
     if snap.get("live"):
         write_json(os.path.join(work, "live.json"), snap["live"], compact=True)
     # status -> the public status topic (the site): the ext post(s) first when due, then the core (so since=latest is the core)
@@ -2993,6 +3073,7 @@ def run_once(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, n
                 say(f"[dry] status ext {e.get('part')} ({len(body.encode('utf-8'))} bytes: {', '.join(_d(e.get('x')))}) -> {cfg['ntfy']}/{cfg['status_topic']}")
                 continue
             ok, why = ntfy_post(cfg["ntfy"], cfg["status_topic"], _signed(body, real=http is None), priority="min", http=http)
+            post_try.append((ok, why))
             if not ok:
                 rec["errors"].append("status ext: " + why)
                 due = False
@@ -3019,6 +3100,7 @@ def run_once(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, n
             rec["core_skipped"] = "same state posted inside the cadence"
         else:
             ok, why = ntfy_post(cfg["ntfy"], cfg["status_topic"], _signed(body, core=True, real=http is None), priority="min", http=http)
+            post_try.append((ok, why))
             if SIGN_STATE.get("why") and SIGN_STATE["why"] != "off (LE_STATUS_SIGN=0)":
                 rec["unsigned"] = SIGN_STATE["why"]  # posted all the same; the run record says why it went unsigned
             if ok:
@@ -3038,6 +3120,8 @@ def run_once(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, n
                     pass
     elif not status.get("t"):
         rec["errors"].append("status: the bot has never reported on this PC (nothing to show)")
+    if post_try and not dry:
+        note_post(rec, last, any(ok for ok, _ in post_try), next((w for ok, w in post_try if not ok), ""), snap["t"])
     write_json(os.path.join(work, "status.json"), status, compact=True)
     write_json(os.path.join(work, "status_ext.json"), exts, compact=True)
     # alerts -> your private topic
@@ -3506,6 +3590,7 @@ def fast_tick(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, 
                 snap["wp"] = _push.app_block()
             except Exception:  # noqa: BLE001
                 pass
+        snap["dg_last"] = read_json(os.path.join(work, "last.json"), {}) or {}   # night-pcsilence: the "dg" block
         out = full(snap)
         status, exts, rot = split3(out)
         if not status.get("t"):
@@ -3557,6 +3642,8 @@ def fast_tick(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, 
         if err:
             res["held"] = err
         cur = read_json(os.path.join(work, "last.json"), {}) or {}   # the newest file (a full run may have finished meanwhile)
+        if posted or err:
+            note_post(cur, cur, bool(posted), err or "", t)   # night-pcsilence: one good post = the network works
         if ext_n == len(send) and plan["ext"]:
             cur.update(ext_t=t, ext_h=h, ck_s=cks, **({"ck_t": t} if ck_urgent(last, cks, t) else {}))
             n3 = int(num(cur.get("x3_n")) or 0)            # night-argus: the rotating 3rd part's count (shared with run_once)
@@ -3937,6 +4024,17 @@ def main(argv=None) -> int:
                     _wa.maybe_run(say=None if a.quiet else print)
             except Exception:  # noqa: BLE001
                 pass
+            try:                       # night-1215 ARGUS v2: one independent look (engine/argus/watchdog.py; the OlympusArgus task looks
+                from engine.argus import watchdog as _a2   # every 30 s when installed; this is the fallback). Reads + logs/argus/ only
+                _a2.run_once()
+            except Exception:  # noqa: BLE001
+                pass
+            if a.by != "netwatch":     # night-pcsilence: no good post for 20 min -> probe the network + one no-admin remedy
+                try:                   # (engine/net_watch.py; the server's keeper calls it itself; never from its own report run)
+                    from engine import net_watch as _nw
+                    _nw.maybe_run(by=a.by or "task")
+                except Exception:  # noqa: BLE001
+                    pass
     finally:
         run_unlock(lk)
     if not a.quiet:

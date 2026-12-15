@@ -232,12 +232,29 @@ def decide(optin, autostart_cfg: dict | None, live_state: dict | None, env=None,
         return no(f"a start failed {int(now - float(lf))} s ago (waits 10 min)", wait=True)
     if connected is not True:
         return no("NinjaTrader shows no CONNECTED connection" + (" (no connection files yet)" if connected is None else ""), wait=True)
+    rg = argus_rearm(env, now)
+    if rg:
+        return no(rg, wait=True)
     cfg.pop("clear_kill", None)
     cfg.update(armed=True, confirm=_phrase())          # in memory only, for the adapter's own live gate
     if cfg.get("accounts"):                            # extra accounts: each real one needs its own opt-in
         cfg["accounts"], out["refused_accounts"] = resume_accounts(optin, cfg)
     out.update(resume=True, cfg=cfg, reason=f"resuming {acct}")
     return out
+
+
+def argus_rearm(env=None, now=None, may=None) -> str | None:
+    """night-1215 ARGUS v2 (only with its gate on: LE_ARGUS_GATE=1 / data/argus.json {"gate": true}; OFF by default): reconcile
+    BEFORE re-arming. None = go; else why to wait (positions / protective orders not reconciled, the link down, a human needed).
+    engine/argus/gates.may("rearm") fails closed. Never raises."""
+    try:
+        from .argus import gates as _g
+        if not _g.gate_on(env=env):
+            return None
+        ok, why = (may or _g.may)("rearm", now=now, env=env)
+        return None if ok else f"ARGUS: not re-armed yet: {why}"
+    except Exception as e:  # noqa: BLE001
+        return f"ARGUS check failed ({e.__class__.__name__}): not re-armed yet"
 
 
 def status(path: str = OPTIN_PATH) -> dict:

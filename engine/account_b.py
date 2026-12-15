@@ -1692,6 +1692,14 @@ class AccountB:
         if getattr(self.bot, "kill", False):
             self._hold(tb, None, "kill switch engaged: no entry", code="kill")
             return
+        try:                    # night-1215 ARGUS v2 entry gate: OFF by default (LE_ARGUS_GATE=1); new entries only, exits untouched
+            from .argus.gates import entry_gate
+            g = entry_gate(now=now)
+        except Exception:  # noqa: BLE001
+            g = None
+        if g:
+            self._hold(tb, None, g[:160], code="argus")
+            return
         if self.open_t is not None:
             pv = self.prov.get(int(self.open_t)) or {}
             cl = (pv.get("closing") or {}) and not (pv.get("closing") or {}).get("done")

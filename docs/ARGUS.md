@@ -1,6 +1,6 @@
 # ARGUS: the PC health watch (owner guide)
 
-night-argus 2026-12-10. Code: `engine/argus.py`, `tools/win_audit.py`, `tools/bat/WINDOWS_AUDIT.bat`. Tests: `tests/test_argus.py`,
+night-argus 2026-12-10. Code: `engine/argus/__init__.py` (v1; was `engine/argus.py` until 2026-12-15), `tools/win_audit.py`, `tools/bat/WINDOWS_AUDIT.bat`. Tests: `tests/test_argus.py`,
 `tests/test_win_audit.py` (area `pc`).
 
 **Why.** On Dec 9 NinjaTrader closed at ~20:10 ET and the bots were blind for 2 hours; later (20:43-22:35 ET) the price stood
@@ -53,7 +53,7 @@ The PC status post (`le-live`, core) carries `reporter.ag` (~150 bytes; the lead
 | `w` | the Windows audit's short line: the checks that need a look (`sleep,nic`) or `ok` |
 
 The running version is not repeated here: `ck.up` (engine/pc_checklist) already posts it with its pending-update flag; ARGUS writes
-it into each incident line. Files (gitignored): `logs/argus/state.json`, `logs/argus/incidents.jsonl` (every state change + every
+it into each incident line. Files (gitignored): `logs/argus/state.json`, `logs/argus/transitions.jsonl` (was incidents.jsonl until 2026-12-15; every state change + every
 recovery decision, capped). On the PC: `python -X utf8 -m engine.argus` (the state now), `--incidents 20` (the last ones).
 
 ## Auto-recovery (OFF by default)
@@ -111,3 +111,52 @@ Anything Windows refuses to show without Administrator is reported "unknown", ne
 before it was cut from 15 of 15 ext posts on Dec 9. Blocks the 2 ext parts cut whole (upd, sh, hd, ...) ride a **rotating 3rd ext
 part** on every 3rd ext post. ntfy day (weekday, worst case): 110 core + 60 ext (8 rotating) + 24 chart + 24 events + 8 answers =
 226 <= 230, + 12 kept for trade alerts = 238 <= 250 (tests/test_fastpost.py d).
+
+
+## ARGUS v2 (night-1215): the independent watchdog, one beat per subsystem, 10 states, shared incidents
+
+Code: `engine/argus/` (`beats.py`, `machine.py`, `incidents.py`, `watchdog.py`, `gates.py`), `scripts/argus_task.ps1`.
+Tests: `tests/test_argus2.py` (area `pc`). v1 above keeps running unchanged inside the 15-minute report.
+
+**Runs outside the bot.** The Windows task `OlympusArgus` (`scripts/argus_task.ps1`; the report keeper installs it only with
+`LE_ARGUS_TASK=1`) runs `python -m engine.argus.watchdog --loop 285` every 5 minutes: one look every 30 s, a fresh process each
+time. The 15-minute report task also runs one look as a fallback. It imports nothing of the trading process and only writes
+`logs/argus/` (`v2_state.json`, `watchdog.json`, `incidents.jsonl`, `notify_shadow.jsonl`).
+
+**One beat per subsystem** (`ok` / `BAD` / `?` unknown): python_proc, main_loop, nt_proc, broker_conn, data_conn, last_tick,
+last_bar, data_files, signal_latency, order_ack, position_sync, protection, cpu, memory, disk, network, clock, version, reporting.
+`python -X utf8 -m engine.argus.watchdog --status` prints them.
+
+**States** (worst first) and what each allows:
+
+| State | New entries | Auto recovery | NinjaTrader restart | Order retry |
+|---|---|---|---|---|
+| HUMAN_INTERVENTION_REQUIRED | no | no | no | no |
+| POSITION_UNKNOWN (bot vs NinjaTrader disagree, state unreadable with a position, entry not acknowledged) | no | no | no | no |
+| PROTECTION_UNVERIFIED (open position, stop / target not proven live) | no | no | no | no |
+| CONNECTION_LOST | no | yes | only if NinjaTrader's own files are flat | yes |
+| RECONCILING (after any of the four above) | no | no | flat only | no |
+| DATA_STALE | no | yes | flat only | yes |
+| RECOVERY_IN_PROGRESS (another lane's open recovery incident) | no | yes | flat only | yes |
+| ENTRY_BLOCKED (server / loop down in the session, signal too old) | no | yes | flat only | yes |
+| DEGRADED (cpu, memory, disk, network, clock, reporting, ticks) | yes | yes | flat only | yes |
+| HEALTHY | yes | yes | flat only | yes |
+
+Controlled transitions: worse is always allowed; out of the four blocking states only to RECONCILING (or another blocking state);
+out of RECONCILING only after 2 looks in a row where positions agree, every open leg has a live stop and target, no entry is
+unacknowledged and the broker link is up; unproven for 10 min -> HUMAN. Time limits to HUMAN: position unknown 5 min, protection
+unverified 2 min (at once if NinjaTrader is closed / disconnected with a position), connection lost 20 min, data stale 30 min.
+
+**Incidents** (`engine/argus/incidents.py`, the schema every reliability lane writes): one JSON per line in
+`logs/argus/incidents.jsonl`, append-only, the last line per `id` wins: `{id, t_fail, t_detect, subsystem, what, detected_by,
+state_before, state_after, tier, actions, result: verified_ok|failed|escalated|open, verified_by, data_lost, opportunity_missed,
+positions_affected, human_needed, logs, t_end}`. `verified_ok` without `verified_by` is stored as `failed`.
+`python -X utf8 -m engine.argus.incidents --open`.
+
+**Switches (all OFF by default):**
+- `LE_ARGUS_GATE=1` or `data/argus.json {"gate": true}`: the entry gate. No NEW entry (LIT `guards.entry_problems`, ATLAS,
+  extra accounts) while the state blocks entries. A stale look (watchdog down) never blocks. Exits / stops are never touched.
+- `LE_ARGUS2_NOTIFY=1` or `{"notify": true}`: phone lines (HUMAN, an open position with unverified protection, back to healthy).
+  Until then they go to `logs/argus/notify_shadow.jsonl` (shadow week first: NinjaTrader may hold positions the bot never placed).
+- `LE_ARGUS_TASK=1`: the keeper installs the `OlympusArgus` task. `LE_ARGUS2=0`: v2 off entirely.
+- `engine.argus.gates.may("restart_nt" | "retry_order" | "auto_recover" | "rearm")`: always on, fails closed; recovery lanes call it.
