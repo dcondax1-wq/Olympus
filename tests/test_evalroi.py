@@ -68,8 +68,8 @@ console.log(JSON.stringify({ none: { e: none.earnedText, spent: none.spent.text,
     check("b. Rapid EOD 50K: a free slot (only ATLAS is funded), $54 per $1 in a 2026-like market", R["Rapid EOD 50K"]["free"] and R["Rapid EOD 50K"]["goodPer"] == 54.18, R["Rapid EOD 50K"])
     check("b. spent so far = $392-$412 (5 accounts; a range: which 25K cost $43 is not recorded); no tracker = 'none recorded yet'; net = -$509.40 to -$489.40",
           o["none"]["spent"] == "$392-$412" and o["none"]["e"] == "none recorded yet" and o["none"]["net"] == {"lo": -412.2, "hi": -392.2}, o["none"])
-    check("b. paid to you = the trackers' pt ($800 from 1 payout -> net +$290.60 to +$310.60); a tracker with 0 payouts = '$0 so far'",
-          o["paid"]["e"] == "$800 from 1 payout" and o["paid"]["net"] == {"lo": 290.6, "hi": 310.6} and o["zero"].startswith("$0 so far"), (o["paid"], o["zero"]))
+    check("b. paid to you = the trackers' pt ($800 from 1 payout -> net +$387.80 to +$407.80); a tracker with 0 payouts = '$0 so far'",
+          o["paid"]["e"] == "$800 from 1 payout" and o["paid"]["net"] == {"lo": 387.8, "hi": 407.8} and o["zero"].startswith("$0 so far"), (o["paid"], o["zero"]))
     check("b. the honest caveat names the 2025-like market", "2025-like" in o["cav"] and "loses money" in o["cav"])
 
 

@@ -164,7 +164,7 @@ def part_c(br, origin):
     check("c. the real 11-27 post + a BLITZ row: no last-4, no BLITZ, no PC names (the banner too)", not leaks, leaks)
     a = {x["key"]: x for x in p.evaluate(VAULTS)}.get("atlas")
     check("c. ATLAS +$401 the MFFU way, 1st payout $949, best day 128% from the tracker", a and a["bal"].startswith("+$401") and a["rGoal"]["v"] == "$949" and a["rCons"]["v"] == "128%", a)
-    check("c. spent from the served roi_ledger.json ($392.20-$412.20 since 12-15), never hard-coded", "$392-$412" in txt, txt[:200])
+    check("c. spent from the served roi_ledger.json (the fixture's $489.40-$509.40), never hard-coded", "$489-$509" in txt, txt[:200])
     p.wait_for_timeout(1200)
     AK.shot(p, "v7-accounts-real-390")
     check("c. no console error", not errs, errs[:3])

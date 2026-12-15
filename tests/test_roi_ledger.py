@@ -96,9 +96,9 @@ def part_b():
     check("b. ATLAS cash net -$63 to -$43 = ROI -100%; evals have no funded profit", at["net"] == {"lo": -63, "hi": -43} and at["roi"] == {"lo": -100, "hi": -100}
           and rows["Zlarior 50K"]["funded"] is None and rows["Zlarior 50K"]["ifPaid"] == 0, (at["net"], at["roi"]))
     T = o["L"]["total"]
-    check("b. totals: 5 accounts, cost $392.20-$412.20 (the file's real total range), net = -cost, if paid out +$706.40 -> +$197 to +$217",
+    check("b. totals: 5 accounts, cost $392.20-$412.20 (the file's real total range), net = -cost, if paid out +$706.40 -> +$294.20 to +$314.20",
           T["n"] == 5 and T["cost"] == {"lo": 392.2, "hi": 412.2} and T["net"] == {"lo": -412.2, "hi": -392.2} and T["ifPaid"] == 706.4
-          and T["netIf"] == {"lo": 197, "hi": 217}, T)
+          and T["netIf"] == {"lo": 294.2, "hi": 314.2}, T)
     check("b. a reset adds its price to the account's cost", o["reset"]["cost"] == {"lo": 183.6, "hi": 183.6} and o["reset"]["resets"] == 1, o["reset"])
     pa = {r["lane"]: r for r in o["paid"]["rows"]}["ATLAS 25K"]
     check("b. an $800 payout paid = cash: ATLAS net +$737 to +$757, ROI 1170%-1760%", pa["net"] == {"lo": 737, "hi": 757} and pa["roi"] == {"lo": 1170, "hi": 1760}, pa)
