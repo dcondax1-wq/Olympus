@@ -1,0 +1,343 @@
+{
+ "F0 today's 5 as they run (50K LIT + half ATLAS, 25K ATLAS, 25K #2 LIT, 2 Rapid 25K both)": {
+  "cells": [
+   "B50:HALF",
+   "B25:ATLAS",
+   "B25:LIT",
+   "R25:BOTH",
+   "R25:BOTH"
+  ],
+  "mc:H1": {
+   "net_6m": 20573,
+   "per_month": 3429,
+   "p10": 8065,
+   "p_below_0": 0.9,
+   "worst": -1300,
+   "deepest_dip_med": -412
+  },
+  "mc:H2": {
+   "net_6m": 18822,
+   "per_month": 3137,
+   "p10": 6347,
+   "p_below_0": 0.9,
+   "worst": -1111,
+   "deepest_dip_med": -412
+  },
+  "mc:REF": {
+   "net_6m": -973,
+   "per_month": -162,
+   "p10": -2153,
+   "p_below_0": 85.6,
+   "worst": -2914,
+   "deepest_dip_med": -1586
+  },
+  "start:2026": {
+   "net_6m": 22285,
+   "per_month": 3714,
+   "p10": 13992,
+   "p_below_0": 0.0,
+   "worst": 7496,
+   "deepest_dip_med": -412
+  },
+  "start:REF": {
+   "net_6m": -1257,
+   "per_month": -209,
+   "p10": -2309,
+   "p_below_0": 86.2,
+   "worst": -3161,
+   "deepest_dip_med": -1530
+  }
+ },
+ "F1 today's 5, both bots on both 25Ks": {
+  "cells": [
+   "B50:HALF",
+   "B25:BOTH",
+   "B25:BOTH",
+   "R25:BOTH",
+   "R25:BOTH"
+  ],
+  "mc:H1": {
+   "net_6m": 22989,
+   "per_month": 3831,
+   "p10": 10214,
+   "p_below_0": 0.7,
+   "worst": -1454,
+   "deepest_dip_med": -412
+  },
+  "mc:H2": {
+   "net_6m": 22232,
+   "per_month": 3705,
+   "p10": 8756,
+   "p_below_0": 0.9,
+   "worst": -1454,
+   "deepest_dip_med": -412
+  },
+  "mc:REF": {
+   "net_6m": -1131,
+   "per_month": -188,
+   "p10": -2565,
+   "p_below_0": 84.9,
+   "worst": -3631,
+   "deepest_dip_med": -1924
+  },
+  "start:2026": {
+   "net_6m": 24452,
+   "per_month": 4075,
+   "p10": 17066,
+   "p_below_0": 0.0,
+   "worst": 12170,
+   "deepest_dip_med": -412
+  },
+  "start:REF": {
+   "net_6m": -1225,
+   "per_month": -204,
+   "p10": -2817,
+   "p_below_0": 78.9,
+   "worst": -3917,
+   "deepest_dip_med": -1850
+  }
+ },
+ "F2 swap the 2 Builder 25Ks for Rapid 50Ks (as they die / close)": {
+  "cells": [
+   "B50:HALF",
+   "R50:BOTH",
+   "R50:BOTH",
+   "R25:BOTH",
+   "R25:BOTH"
+  ],
+  "mc:H1": {
+   "net_6m": 31023,
+   "per_month": 5171,
+   "p10": 18420,
+   "p_below_0": 0.7,
+   "worst": -1940,
+   "deepest_dip_med": -616
+  },
+  "mc:H2": {
+   "net_6m": 28540,
+   "per_month": 4757,
+   "p10": 13956,
+   "p_below_0": 1.4,
+   "worst": -1746,
+   "deepest_dip_med": -616
+  },
+  "mc:REF": {
+   "net_6m": -1482,
+   "per_month": -247,
+   "p10": -3697,
+   "p_below_0": 88.8,
+   "worst": -5293,
+   "deepest_dip_med": -2648
+  },
+  "start:2026": {
+   "net_6m": 34304,
+   "per_month": 5717,
+   "p10": 25008,
+   "p_below_0": 0.0,
+   "worst": 9836,
+   "deepest_dip_med": -616
+  },
+  "start:REF": {
+   "net_6m": -2308,
+   "per_month": -385,
+   "p10": -4048,
+   "p_below_0": 89.0,
+   "worst": -5249,
+   "deepest_dip_med": -2465
+  }
+ },
+ "F3 50K + 3 Rapid 50K + 1 Rapid 25K": {
+  "cells": [
+   "B50:HALF",
+   "R50:BOTH",
+   "R50:BOTH",
+   "R50:BOTH",
+   "R25:BOTH"
+  ],
+  "mc:H1": {
+   "net_6m": 32986,
+   "per_month": 5498,
+   "p10": 23425,
+   "p_below_0": 0.7,
+   "worst": -2144,
+   "deepest_dip_med": -684
+  },
+  "mc:H2": {
+   "net_6m": 30340,
+   "per_month": 5057,
+   "p10": 15848,
+   "p_below_0": 1.5,
+   "worst": -2047,
+   "deepest_dip_med": -684
+  },
+  "mc:REF": {
+   "net_6m": -1652,
+   "per_month": -275,
+   "p10": -4319,
+   "p_below_0": 89.3,
+   "worst": -6359,
+   "deepest_dip_med": -2925
+  },
+  "start:2026": {
+   "net_6m": 35927,
+   "per_month": 5988,
+   "p10": 29058,
+   "p_below_0": 0.0,
+   "worst": 6990,
+   "deepest_dip_med": -684
+  },
+  "start:REF": {
+   "net_6m": -2694,
+   "per_month": -449,
+   "p10": -4687,
+   "p_below_0": 92.5,
+   "worst": -6053,
+   "deepest_dip_med": -2822
+  }
+ },
+ "F4 3 Rapid 50K + 2 Rapid 25K (no Builders)": {
+  "cells": [
+   "R50:BOTH",
+   "R50:BOTH",
+   "R50:BOTH",
+   "R25:BOTH",
+   "R25:BOTH"
+  ],
+  "mc:H1": {
+   "net_6m": 31766,
+   "per_month": 5294,
+   "p10": 19388,
+   "p_below_0": 2.2,
+   "worst": -3058,
+   "deepest_dip_med": -689
+  },
+  "mc:H2": {
+   "net_6m": 27449,
+   "per_month": 4575,
+   "p10": 11953,
+   "p_below_0": 4.8,
+   "worst": -2369,
+   "deepest_dip_med": -689
+  },
+  "mc:REF": {
+   "net_6m": -1711,
+   "per_month": -285,
+   "p10": -4243,
+   "p_below_0": 91.6,
+   "worst": -6116,
+   "deepest_dip_med": -3058
+  },
+  "start:2026": {
+   "net_6m": 36011,
+   "per_month": 6002,
+   "p10": 25714,
+   "p_below_0": 0.0,
+   "worst": 3217,
+   "deepest_dip_med": -689
+  },
+  "start:REF": {
+   "net_6m": -2787,
+   "per_month": -465,
+   "p10": -4631,
+   "p_below_0": 97.2,
+   "worst": -5816,
+   "deepest_dip_med": -2758
+  }
+ },
+ "F5 50K + 1 Rapid 50K + 25K both + 2 Rapid 25K": {
+  "cells": [
+   "B50:HALF",
+   "R50:BOTH",
+   "B25:BOTH",
+   "R25:BOTH",
+   "R25:BOTH"
+  ],
+  "mc:H1": {
+   "net_6m": 27006,
+   "per_month": 4501,
+   "p10": 14519,
+   "p_below_0": 0.3,
+   "worst": -1697,
+   "deepest_dip_med": -514
+  },
+  "mc:H2": {
+   "net_6m": 25386,
+   "per_month": 4231,
+   "p10": 11002,
+   "p_below_0": 0.9,
+   "worst": -1532,
+   "deepest_dip_med": -514
+  },
+  "mc:REF": {
+   "net_6m": -1307,
+   "per_month": -218,
+   "p10": -3119,
+   "p_below_0": 86.0,
+   "worst": -4297,
+   "deepest_dip_med": -2256
+  },
+  "start:2026": {
+   "net_6m": 29378,
+   "per_month": 4896,
+   "p10": 20796,
+   "p_below_0": 0.0,
+   "worst": 13405,
+   "deepest_dip_med": -514
+  },
+  "start:REF": {
+   "net_6m": -1766,
+   "per_month": -294,
+   "p10": -3468,
+   "p_below_0": 85.2,
+   "worst": -4583,
+   "deepest_dip_med": -2172
+  }
+ },
+ "F6 small: 50K + 2 Rapid 25K (3 accounts)": {
+  "cells": [
+   "B50:HALF",
+   "R25:BOTH",
+   "R25:BOTH"
+  ],
+  "mc:H1": {
+   "net_6m": 16746,
+   "per_month": 2791,
+   "p10": 5644,
+   "p_below_0": 1.1,
+   "worst": -950,
+   "deepest_dip_med": -286
+  },
+  "mc:H2": {
+   "net_6m": 16120,
+   "per_month": 2687,
+   "p10": 5633,
+   "p_below_0": 1.2,
+   "worst": -950,
+   "deepest_dip_med": -286
+  },
+  "mc:REF": {
+   "net_6m": -662,
+   "per_month": -110,
+   "p10": -1615,
+   "p_below_0": 83.8,
+   "worst": -2095,
+   "deepest_dip_med": -1145
+  },
+  "start:2026": {
+   "net_6m": 18602,
+   "per_month": 3100,
+   "p10": 10918,
+   "p_below_0": 0.0,
+   "worst": 6022,
+   "deepest_dip_med": -286
+  },
+  "start:REF": {
+   "net_6m": -884,
+   "per_month": -147,
+   "p10": -1706,
+   "p_below_0": 85.8,
+   "worst": -2279,
+   "deepest_dip_med": -1134
+  }
+ }
+}

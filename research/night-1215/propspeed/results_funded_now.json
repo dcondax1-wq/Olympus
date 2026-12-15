@@ -1,0 +1,44 @@
+{
+ "ATLAS:H1": {
+  "owner_6m": 1967,
+  "owner_p10": 0,
+  "lost": 29.7,
+  "no_pay": 29.1,
+  "first_pay_med": 14.0
+ },
+ "ATLAS:H2": {
+  "owner_6m": 1700,
+  "owner_p10": 0,
+  "lost": 19.2,
+  "no_pay": 27.4,
+  "first_pay_med": 22.0
+ },
+ "ATLAS:REF": {
+  "owner_6m": 186,
+  "owner_p10": 0,
+  "lost": 90.5,
+  "no_pay": 83.2,
+  "first_pay_med": 15.5
+ },
+ "BOTH:H1": {
+  "owner_6m": 2290,
+  "owner_p10": 0,
+  "lost": 27.4,
+  "no_pay": 25.1,
+  "first_pay_med": 12.0
+ },
+ "BOTH:H2": {
+  "owner_6m": 2593,
+  "owner_p10": 0,
+  "lost": 18.9,
+  "no_pay": 15.1,
+  "first_pay_med": 12.0
+ },
+ "BOTH:REF": {
+  "owner_6m": 212,
+  "owner_p10": 0,
+  "lost": 91.2,
+  "no_pay": 80.5,
+  "first_pay_med": 12.0
+ }
+}
