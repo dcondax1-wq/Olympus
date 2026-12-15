@@ -24,7 +24,14 @@ import urllib.parse
 
 SAFE_METHODS = ("GET", "HEAD", "OPTIONS")
 LOCAL_NAMES = ("localhost", "127.0.0.1", "::1")
-EXEMPT = ("/api/tv/hook", "/api/tv/webhook")
+# security 2026-12-15: ONLY the TradingView webhook (it carries its own key, compared in constant time). /api/tv/hook is the
+# SETTINGS route (rotate the key, set public_base, answers WITH the key): it was exempt by mistake, so a device on the WiFi
+# could read the key and a web page could rotate it. Exact paths now (startswith also let "/api/tv/hookX" through).
+EXEMPT = ("/api/tv/webhook",)
+
+
+def _exempt(path) -> bool:
+    return str(path or "").rstrip("/") in EXEMPT
 
 
 def _hostname(v) -> str:
@@ -51,14 +58,28 @@ def host_ok(host: str, env=None) -> bool:
     return h in LOCAL_NAMES or _is_ip(h) or h.endswith(".ts.net") or h in extra
 
 
+def _hosts_ok(h: dict, env) -> bool:
+    """Host is known, and X-Forwarded-Host (tailscale serve) too when it is there."""
+    xfh = h.get("x-forwarded-host")
+    return host_ok(h.get("host", ""), env) and (xfh is None or host_ok(xfh, env))
+
+
 def why(method: str, path: str, headers, env=None) -> str | None:
     """None = let it through; else the plain reason it was refused."""
     env = os.environ if env is None else env
-    if str(method or "").upper() in SAFE_METHODS or env.get("LE_CLOUD") == "1" or env.get("LE_CROSS_SITE_GUARD") == "0":
+    if env.get("LE_CLOUD") == "1" or env.get("LE_CROSS_SITE_GUARD") == "0":
         return None
-    if str(path or "").startswith(EXEMPT):
+    if _exempt(path):
         return None
     h = {str(k).lower(): str(v) for k, v in (headers.items() if hasattr(headers, "items") else headers or [])}
+    if str(method or "").upper() in SAFE_METHODS:
+        # security 2026-12-15: DNS rebinding READS. A page on a rebinding name reaches 127.0.0.1 with Host = its own name and is
+        # "same-origin" to the browser, so GET /api/live/state (account names), /api/tv/status (the webhook key) ... were readable.
+        # Reads of /api/* now need a known host too (pages and pictures stay open). Both Host and X-Forwarded-Host must be known:
+        # a rebinding page can add X-Forwarded-Host itself (same-origin = no preflight), it cannot change Host.
+        if str(path or "").startswith("/api/") and not _hosts_ok(h, env):
+            return "refused: unknown host name (open the bot at http://localhost:8766 or your Tailscale link)"
+        return None
     # the phone reaches the bot through `tailscale serve` (engine/phone_link.py :8444 -> 127.0.0.1:8766): a proxy may rewrite Host and
     # keep the original in X-Forwarded-Host, the same way engine/account_box.link_why reads it (lead 2026-11-20). A page cannot set
     # that header cross-site without a CORS preflight (which this server never answers), and Sec-Fetch-Site is checked first.
@@ -72,7 +93,7 @@ def why(method: str, path: str, headers, env=None) -> str | None:
             return "refused: sent by a page with no origin"
         if urllib.parse.urlsplit(o).netloc.lower() != host.strip().lower():
             return "refused: sent by another web site"
-    if not host_ok(host, env):
+    if not _hosts_ok(h, env):
         return "refused: unknown host name (open the bot at http://localhost:8766 or your Tailscale link)"
     return None
 
@@ -104,7 +125,7 @@ def peer_why(method: str, path: str, peer: str, env=None) -> str | None:
     if env.get("LE_CLOUD") == "1" or env.get("LE_ALLOW_LAN") == "1" or env.get("LE_CROSS_SITE_GUARD") == "0":
         return None
     p = str(path or "")
-    if p.startswith(EXEMPT):
+    if _exempt(p):
         return None
     if str(method or "").upper() in SAFE_METHODS and not p.startswith("/api/"):
         return None

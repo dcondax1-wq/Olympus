@@ -46,7 +46,20 @@ def part_a():
     ok(X.why("POST", P, {"host": "127.0.0.1:8766", "x-forwarded-host": "pc.tail1234.ts.net:8444", "origin": "https://evil.example", "sec-fetch-site": "cross-site"}, E) is not None, "a cross-site page is refused even with an X-Forwarded-Host")
     ok(X.why("POST", P, {"host": "192.168.1.20:8766", "origin": "http://192.168.1.20:8766"}, E) is None, "a LAN IP page (same origin) passes")
     ok(X.why("POST", P, {"host": "127.0.0.1:8766"}, E) is None, "curl / scripts on the PC (no Origin) pass")
-    ok(X.why("GET", P, {"host": "evil.example", "origin": "https://evil.example"}, E) is None, "GET is never blocked here")
+    ok(X.why("GET", "/", {"host": "evil.example", "origin": "https://evil.example"}, E) is None, "GET of a page / picture is never blocked here")
+    # security 2026-12-15 (night-1215-security)
+    ok(X.why("GET", "/api/live/state", {"host": "rebind.evil.example:8766"}, E) is not None,
+       "DNS rebinding READ of /api/* (Host = a foreign name) is refused")
+    ok(X.why("GET", "/api/tv/status", {"host": "rebind.evil.example:8766", "x-forwarded-host": "localhost:8766"}, E) is not None,
+       "a rebinding page adding X-Forwarded-Host: localhost is still refused (Host is checked too)")
+    ok(X.why("GET", "/api/live/state", {"host": "localhost:8766"}, E) is None, "GET /api/* on localhost passes")
+    ok(X.why("GET", "/api/live/state", {"host": "127.0.0.1:8766", "x-forwarded-host": "pc.tail1234.ts.net:8444"}, E) is None,
+       "GET /api/* through tailscale serve passes")
+    ok(X.why("POST", "/api/tv/hook", {"host": "localhost:8766", "origin": "https://evil.example", "sec-fetch-site": "cross-site"}, E)
+       is not None, "/api/tv/hook (settings: rotate key, answers with the key) is NOT exempt any more")
+    ok(X.peer_why("POST", "/api/tv/hook", "192.168.1.77", E) is not None, "a WiFi device cannot read / rotate the webhook key")
+    ok(X.peer_why("POST", "/api/tv/hookx", "192.168.1.77", E) is not None and X.why("POST", "/api/tv/webhookx", {"host": "x.example"}, E)
+       is not None, "the webhook exemption is an exact path, not a prefix")
     ok(X.why("POST", "/api/tv/webhook", {"host": "x.trycloudflare.com"}, E) is None, "the TradingView webhooks keep their own key check")
     ok(X.why("POST", P, {"host": "app.example.com", "origin": "https://evil.example"}, {"LE_CLOUD": "1"}) is None, "cloud mode is left to cloud_guard")
     ok(X.why("POST", P, {"host": "my.dash.example:8766"}, {"LE_ALLOWED_HOSTS": "my.dash.example"}) is None, "LE_ALLOWED_HOSTS adds a name")
