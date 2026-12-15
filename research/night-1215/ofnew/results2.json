@@ -1,0 +1,3776 @@
+{
+ "design": "research/night-1215/ofnew/DESIGN2.md (0af4ef2f)",
+ "why_round1": {
+  "LIT_VP": {
+   "measured": 37,
+   "skipped": 12,
+   "skipped_before_0930": 9,
+   "by_member": {
+    "LIT": 12
+   },
+   "big_winners_3R": 8,
+   "big_winners_skipped": 3,
+   "skipped_sumR": 12.7,
+   "skipped_sumR_without_3R_winners": -2.02
+  },
+  "ATLAS_VP": {
+   "measured": 60,
+   "skipped": 13,
+   "skipped_before_0930": 7,
+   "by_member": {
+    "EMA": 4,
+    "SR": 4,
+    "MD": 5
+   },
+   "big_winners_3R": 7,
+   "big_winners_skipped": 1,
+   "skipped_sumR": 3.07,
+   "skipped_sumR_without_3R_winners": -0.65
+  },
+  "LIT_EX": {
+   "measured": 36,
+   "skipped": 18,
+   "skipped_before_0930": 17,
+   "by_member": {
+    "LIT": 18
+   },
+   "big_winners_3R": 8,
+   "big_winners_skipped": 6,
+   "skipped_sumR": 22.6,
+   "skipped_sumR_without_3R_winners": -4.71
+  },
+  "ATLAS_EX": {
+   "measured": 63,
+   "skipped": 31,
+   "skipped_before_0930": 23,
+   "by_member": {
+    "EMA": 16,
+    "SR": 7,
+    "MD": 8
+   },
+   "big_winners_3R": 8,
+   "big_winners_skipped": 4,
+   "skipped_sumR": 23.35,
+   "skipped_sumR_without_3R_winners": 1.7
+  },
+  "LIT_VA": {
+   "measured": 39,
+   "skipped": 10,
+   "skipped_before_0930": 10,
+   "by_member": {
+    "LIT": 10
+   },
+   "big_winners_3R": 8,
+   "big_winners_skipped": 2,
+   "skipped_sumR": -0.35,
+   "skipped_sumR_without_3R_winners": -7.79
+  },
+  "ATLAS_VA": {
+   "measured": 64,
+   "skipped": 28,
+   "skipped_before_0930": 24,
+   "by_member": {
+    "EMA": 24,
+    "SR": 4
+   },
+   "big_winners_3R": 8,
+   "big_winners_skipped": 6,
+   "skipped_sumR": 26.25,
+   "skipped_sumR_without_3R_winners": -5.98
+  },
+  "LIT_OR": {
+   "measured": 4,
+   "skipped": 2,
+   "skipped_before_0930": 0,
+   "by_member": {
+    "LIT": 2
+   },
+   "big_winners_3R": 0,
+   "big_winners_skipped": 0,
+   "skipped_sumR": 1.34,
+   "skipped_sumR_without_3R_winners": 1.34
+  },
+  "ATLAS_OR": {
+   "measured": 15,
+   "skipped": 7,
+   "skipped_before_0930": 0,
+   "by_member": {
+    "SR": 6,
+    "MD": 1
+   },
+   "big_winners_3R": 0,
+   "big_winners_skipped": 0,
+   "skipped_sumR": 5.38,
+   "skipped_sumR_without_3R_winners": 5.38
+  }
+ },
+ "proxy_calibration": {
+  "bars": 25078,
+  "1bar": {
+   "corr": 0.443,
+   "same_sign": 0.754
+  },
+  "6bar": {
+   "corr": 0.358,
+   "same_sign": 0.726
+  },
+  "12bar": {
+   "corr": 0.311,
+   "same_sign": 0.714
+  }
+ },
+ "real_insample": {
+  "M1L": {
+   "bot": "LIT",
+   "kind": "mod",
+   "measured": 38,
+   "changed": 11,
+   "base_sumR": 24.68,
+   "new_sumR": 17.21,
+   "adds_R": -7.47,
+   "adds_usd": -3736,
+   "p": 0.8141,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 38,
+     "adds_R": -7.47
+    }
+   },
+   "money_base": {
+    "n": 38,
+    "per_week": 2.38,
+    "pf": 2.39,
+    "net": 12340,
+    "per_month": 3351,
+    "maxdd": -2541,
+    "win": 50,
+    "meanR": 0.649
+   },
+   "money_new": {
+    "n": 38,
+    "per_week": 2.38,
+    "pf": 2.18,
+    "net": 8604,
+    "per_month": 2336,
+    "maxdd": -2778,
+    "win": 42,
+    "meanR": 0.453
+   },
+   "eval_base": {
+    "acct": "Builder 50K",
+    "starts": 38,
+    "pass": 82,
+    "fail": 0,
+    "undecided": 18,
+    "days_to_pass_median": 5
+   },
+   "eval_new": {
+    "acct": "Builder 50K",
+    "starts": 38,
+    "pass": 63,
+    "fail": 0,
+    "undecided": 37,
+    "days_to_pass_median": 4.5
+   }
+  },
+  "M1A": {
+   "bot": "ATLAS",
+   "kind": "mod",
+   "measured": 64,
+   "changed": 13,
+   "base_sumR": 44.03,
+   "new_sumR": 37.8,
+   "adds_R": -6.23,
+   "adds_usd": -1557,
+   "p": 0.7111,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 64,
+     "adds_R": -6.23
+    }
+   },
+   "money_base": {
+    "n": 64,
+    "per_week": 3.73,
+    "pf": 2.54,
+    "net": 11008,
+    "per_month": 2790,
+    "maxdd": -1303,
+    "win": 52,
+    "meanR": 0.688
+   },
+   "money_new": {
+    "n": 64,
+    "per_week": 3.73,
+    "pf": 2.28,
+    "net": 9451,
+    "per_month": 2395,
+    "maxdd": -1827,
+    "win": 44,
+    "meanR": 0.591
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 49,
+    "pass": 59,
+    "fail": 31,
+    "undecided": 10,
+    "days_to_pass_median": 4
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 49,
+    "pass": 49,
+    "fail": 43,
+    "undecided": 8,
+    "days_to_pass_median": 3.5
+   }
+  },
+  "M2L": {
+   "bot": "LIT",
+   "kind": "mod",
+   "measured": 38,
+   "changed": 3,
+   "base_sumR": 24.68,
+   "new_sumR": 20.92,
+   "adds_R": -3.76,
+   "adds_usd": -1880,
+   "p": 0.8456,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 38,
+     "adds_R": -3.76
+    }
+   },
+   "money_base": {
+    "n": 38,
+    "per_week": 2.38,
+    "pf": 2.39,
+    "net": 12340,
+    "per_month": 3351,
+    "maxdd": -2541,
+    "win": 50,
+    "meanR": 0.649
+   },
+   "money_new": {
+    "n": 38,
+    "per_week": 2.38,
+    "pf": 2.18,
+    "net": 10460,
+    "per_month": 2840,
+    "maxdd": -2541,
+    "win": 50,
+    "meanR": 0.55
+   },
+   "eval_base": {
+    "acct": "Builder 50K",
+    "starts": 38,
+    "pass": 82,
+    "fail": 0,
+    "undecided": 18,
+    "days_to_pass_median": 5
+   },
+   "eval_new": {
+    "acct": "Builder 50K",
+    "starts": 38,
+    "pass": 74,
+    "fail": 0,
+    "undecided": 26,
+    "days_to_pass_median": 4.5
+   }
+  },
+  "M2A": {
+   "bot": "ATLAS",
+   "kind": "mod",
+   "measured": 64,
+   "changed": 3,
+   "base_sumR": 44.03,
+   "new_sumR": 43.66,
+   "adds_R": -0.37,
+   "adds_usd": -93,
+   "p": 0.5342,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 64,
+     "adds_R": -0.37
+    }
+   },
+   "money_base": {
+    "n": 64,
+    "per_week": 3.73,
+    "pf": 2.54,
+    "net": 11008,
+    "per_month": 2790,
+    "maxdd": -1303,
+    "win": 52,
+    "meanR": 0.688
+   },
+   "money_new": {
+    "n": 64,
+    "per_week": 3.73,
+    "pf": 2.52,
+    "net": 10915,
+    "per_month": 2766,
+    "maxdd": -1303,
+    "win": 52,
+    "meanR": 0.682
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 49,
+    "pass": 59,
+    "fail": 31,
+    "undecided": 10,
+    "days_to_pass_median": 4
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 49,
+    "pass": 67,
+    "fail": 22,
+    "undecided": 10,
+    "days_to_pass_median": 5
+   }
+  },
+  "E1": {
+   "bot": "ATLAS",
+   "kind": "mod",
+   "measured": 64,
+   "changed": 15,
+   "base_sumR": 44.03,
+   "new_sumR": 41.35,
+   "adds_R": -2.68,
+   "adds_usd": -670,
+   "p": 0.7821,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 64,
+     "adds_R": -2.68
+    }
+   },
+   "money_base": {
+    "n": 64,
+    "per_week": 3.73,
+    "pf": 2.54,
+    "net": 11008,
+    "per_month": 2790,
+    "maxdd": -1303,
+    "win": 52,
+    "meanR": 0.688
+   },
+   "money_new": {
+    "n": 64,
+    "per_week": 3.73,
+    "pf": 2.46,
+    "net": 10338,
+    "per_month": 2620,
+    "maxdd": -1292,
+    "win": 50,
+    "meanR": 0.646
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 49,
+    "pass": 59,
+    "fail": 31,
+    "undecided": 10,
+    "days_to_pass_median": 4
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 49,
+    "pass": 61,
+    "fail": 31,
+    "undecided": 8,
+    "days_to_pass_median": 3.5
+   }
+  },
+  "D1": {
+   "bot": "ATLAS",
+   "kind": "filter",
+   "measured": 6,
+   "changed": 2,
+   "base_sumR": 3.42,
+   "new_sumR": 3.07,
+   "adds_R": -0.36,
+   "adds_usd": -90,
+   "p": 0.2654,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 6,
+     "adds_R": -0.36
+    }
+   },
+   "money_base": {
+    "n": 6,
+    "per_week": 0.84,
+    "pf": 2.67,
+    "net": 856,
+    "per_month": 521,
+    "maxdd": -256,
+    "win": 67,
+    "meanR": 0.571
+   },
+   "money_new": {
+    "n": 4,
+    "per_week": 0.56,
+    "pf": 4.0,
+    "net": 767,
+    "per_month": 466,
+    "maxdd": -255,
+    "win": 75,
+    "meanR": 0.767
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 6,
+    "pass": 0,
+    "fail": 0,
+    "undecided": 100,
+    "days_to_pass_median": null
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 4,
+    "pass": 0,
+    "fail": 0,
+    "undecided": 100,
+    "days_to_pass_median": null
+   }
+  },
+  "D2": {
+   "bot": "LIT",
+   "kind": "filter",
+   "measured": 2,
+   "changed": 0,
+   "base_sumR": 2.63,
+   "new_sumR": 2.63,
+   "adds_R": 0.0,
+   "adds_usd": 0,
+   "p": null,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 2,
+     "adds_R": 0.0
+    }
+   },
+   "money_base": {
+    "n": 2,
+    "per_week": 0.39,
+    "pf": null,
+    "net": 1317,
+    "per_month": 1113,
+    "maxdd": 0,
+    "win": 100,
+    "meanR": 1.317
+   },
+   "money_new": {
+    "n": 2,
+    "per_week": 0.39,
+    "pf": null,
+    "net": 1317,
+    "per_month": 1113,
+    "maxdd": 0,
+    "win": 100,
+    "meanR": 1.317
+   },
+   "eval_base": {
+    "acct": "Builder 50K",
+    "starts": 2,
+    "pass": 0,
+    "fail": 0,
+    "undecided": 100,
+    "days_to_pass_median": null
+   },
+   "eval_new": {
+    "acct": "Builder 50K",
+    "starts": 2,
+    "pass": 0,
+    "fail": 0,
+    "undecided": 100,
+    "days_to_pass_median": null
+   }
+  },
+  "L1L": {
+   "bot": "LIT",
+   "kind": "filter",
+   "measured": 37,
+   "changed": 7,
+   "base_sumR": 24.68,
+   "new_sumR": 14.53,
+   "adds_R": -10.15,
+   "adds_usd": -5076,
+   "p": 0.8256,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 37,
+     "adds_R": -10.15
+    }
+   },
+   "money_base": {
+    "n": 37,
+    "per_week": 2.64,
+    "pf": 2.39,
+    "net": 12342,
+    "per_month": 3830,
+    "maxdd": -2103,
+    "win": 49,
+    "meanR": 0.667
+   },
+   "money_new": {
+    "n": 30,
+    "per_week": 2.14,
+    "pf": 1.9,
+    "net": 7266,
+    "per_month": 2255,
+    "maxdd": -2042,
+    "win": 43,
+    "meanR": 0.484
+   },
+   "eval_base": {
+    "acct": "Builder 50K",
+    "starts": 37,
+    "pass": 81,
+    "fail": 0,
+    "undecided": 19,
+    "days_to_pass_median": 4.5
+   },
+   "eval_new": {
+    "acct": "Builder 50K",
+    "starts": 30,
+    "pass": 57,
+    "fail": 0,
+    "undecided": 43,
+    "days_to_pass_median": 3
+   }
+  },
+  "L1A": {
+   "bot": "ATLAS",
+   "kind": "filter",
+   "measured": 60,
+   "changed": 10,
+   "base_sumR": 34.16,
+   "new_sumR": 33.39,
+   "adds_R": -0.77,
+   "adds_usd": -193,
+   "p": 0.2449,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 60,
+     "adds_R": -0.77
+    }
+   },
+   "money_base": {
+    "n": 60,
+    "per_week": 3.85,
+    "pf": 2.19,
+    "net": 8540,
+    "per_month": 2383,
+    "maxdd": -1303,
+    "win": 48,
+    "meanR": 0.569
+   },
+   "money_new": {
+    "n": 50,
+    "per_week": 3.21,
+    "pf": 2.55,
+    "net": 8347,
+    "per_month": 2329,
+    "maxdd": -969,
+    "win": 52,
+    "meanR": 0.668
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 46,
+    "pass": 57,
+    "fail": 33,
+    "undecided": 11,
+    "days_to_pass_median": 3.5
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 41,
+    "pass": 76,
+    "fail": 10,
+    "undecided": 15,
+    "days_to_pass_median": 5
+   }
+  },
+  "R1": {
+   "bot": "ATLAS",
+   "kind": "filter",
+   "measured": 64,
+   "changed": 7,
+   "base_sumR": 44.03,
+   "new_sumR": 43.67,
+   "adds_R": -0.36,
+   "adds_usd": -90,
+   "p": 0.2349,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 64,
+     "adds_R": -0.36
+    }
+   },
+   "money_base": {
+    "n": 64,
+    "per_week": 3.73,
+    "pf": 2.54,
+    "net": 11008,
+    "per_month": 2790,
+    "maxdd": -1303,
+    "win": 52,
+    "meanR": 0.688
+   },
+   "money_new": {
+    "n": 57,
+    "per_week": 3.33,
+    "pf": 2.78,
+    "net": 10918,
+    "per_month": 2767,
+    "maxdd": -1046,
+    "win": 53,
+    "meanR": 0.766
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 49,
+    "pass": 59,
+    "fail": 31,
+    "undecided": 10,
+    "days_to_pass_median": 4
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 45,
+    "pass": 73,
+    "fail": 20,
+    "undecided": 7,
+    "days_to_pass_median": 4
+   }
+  },
+  "R2": {
+   "bot": "ATLAS",
+   "kind": "mod",
+   "measured": 64,
+   "changed": 9,
+   "base_sumR": 44.03,
+   "new_sumR": 40.41,
+   "adds_R": -3.62,
+   "adds_usd": -905,
+   "p": 0.6302,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 64,
+     "adds_R": -3.62
+    }
+   },
+   "money_base": {
+    "n": 64,
+    "per_week": 3.73,
+    "pf": 2.54,
+    "net": 11008,
+    "per_month": 2790,
+    "maxdd": -1303,
+    "win": 52,
+    "meanR": 0.688
+   },
+   "money_new": {
+    "n": 64,
+    "per_week": 3.73,
+    "pf": 2.41,
+    "net": 10102,
+    "per_month": 2560,
+    "maxdd": -1406,
+    "win": 47,
+    "meanR": 0.631
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 49,
+    "pass": 59,
+    "fail": 31,
+    "undecided": 10,
+    "days_to_pass_median": 4
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 49,
+    "pass": 61,
+    "fail": 31,
+    "undecided": 8,
+    "days_to_pass_median": 5.0
+   }
+  },
+  "R3": {
+   "bot": "ATLAS",
+   "kind": "filter",
+   "measured": 64,
+   "changed": 12,
+   "base_sumR": 44.03,
+   "new_sumR": 43.82,
+   "adds_R": -0.21,
+   "adds_usd": -53,
+   "p": 0.1364,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 64,
+     "adds_R": -0.21
+    }
+   },
+   "money_base": {
+    "n": 64,
+    "per_week": 3.73,
+    "pf": 2.54,
+    "net": 11008,
+    "per_month": 2790,
+    "maxdd": -1303,
+    "win": 52,
+    "meanR": 0.688
+   },
+   "money_new": {
+    "n": 52,
+    "per_week": 3.03,
+    "pf": 2.99,
+    "net": 10954,
+    "per_month": 2776,
+    "maxdd": -1026,
+    "win": 54,
+    "meanR": 0.843
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 49,
+    "pass": 59,
+    "fail": 31,
+    "undecided": 10,
+    "days_to_pass_median": 4
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 43,
+    "pass": 81,
+    "fail": 9,
+    "undecided": 9,
+    "days_to_pass_median": 5
+   }
+  },
+  "B1": {
+   "measured": 37,
+   "x1.5_n": 12,
+   "x1.5_meanR": 1.058,
+   "rest_meanR": 0.479,
+   "p": 0.2409,
+   "adds_usd": 3175
+  },
+  "B2": {
+   "measured": 36,
+   "x1.5_n": 18,
+   "x1.5_meanR": 1.255,
+   "rest_meanR": 0.122,
+   "p": 0.073,
+   "adds_usd": 5651
+  },
+  "holm": {
+   "R3": 1.0,
+   "R1": 1.0,
+   "L1A": 1.0,
+   "D1": 1.0,
+   "M2A": 1.0,
+   "R2": 1.0,
+   "M1A": 1.0,
+   "E1": 1.0,
+   "M1L": 1.0,
+   "L1L": 1.0,
+   "M2L": 1.0
+  },
+  "E0_ref": {
+   "n": 64,
+   "fill_pct": 91,
+   "adds_usd": -691,
+   "missed_R": 5.86,
+   "missed_winners_3R": 1
+  }
+ },
+ "retest_R": {
+  "M1L": {
+   "bot": "LIT",
+   "kind": "mod",
+   "measured": 38,
+   "changed": 11,
+   "base_sumR": 24.68,
+   "new_sumR": 17.21,
+   "adds_R": -7.47,
+   "adds_usd": -3736,
+   "p": 0.8141,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 38,
+     "adds_R": -7.47
+    }
+   },
+   "money_base": {
+    "n": 38,
+    "per_week": 2.38,
+    "pf": 2.39,
+    "net": 12340,
+    "per_month": 3351,
+    "maxdd": -2541,
+    "win": 50,
+    "meanR": 0.649
+   },
+   "money_new": {
+    "n": 38,
+    "per_week": 2.38,
+    "pf": 2.18,
+    "net": 8604,
+    "per_month": 2336,
+    "maxdd": -2778,
+    "win": 42,
+    "meanR": 0.453
+   },
+   "eval_base": {
+    "acct": "Builder 50K",
+    "starts": 38,
+    "pass": 82,
+    "fail": 0,
+    "undecided": 18,
+    "days_to_pass_median": 5
+   },
+   "eval_new": {
+    "acct": "Builder 50K",
+    "starts": 38,
+    "pass": 63,
+    "fail": 0,
+    "undecided": 37,
+    "days_to_pass_median": 4.5
+   }
+  },
+  "M1A": {
+   "bot": "ATLAS",
+   "kind": "mod",
+   "measured": 64,
+   "changed": 13,
+   "base_sumR": 44.03,
+   "new_sumR": 37.8,
+   "adds_R": -6.23,
+   "adds_usd": -1557,
+   "p": 0.7111,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 64,
+     "adds_R": -6.23
+    }
+   },
+   "money_base": {
+    "n": 64,
+    "per_week": 3.73,
+    "pf": 2.54,
+    "net": 11008,
+    "per_month": 2790,
+    "maxdd": -1303,
+    "win": 52,
+    "meanR": 0.688
+   },
+   "money_new": {
+    "n": 64,
+    "per_week": 3.73,
+    "pf": 2.28,
+    "net": 9451,
+    "per_month": 2395,
+    "maxdd": -1827,
+    "win": 44,
+    "meanR": 0.591
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 49,
+    "pass": 59,
+    "fail": 31,
+    "undecided": 10,
+    "days_to_pass_median": 4
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 49,
+    "pass": 49,
+    "fail": 43,
+    "undecided": 8,
+    "days_to_pass_median": 3.5
+   }
+  },
+  "M2L": {
+   "bot": "LIT",
+   "kind": "mod",
+   "measured": 38,
+   "changed": 3,
+   "base_sumR": 24.68,
+   "new_sumR": 20.92,
+   "adds_R": -3.76,
+   "adds_usd": -1880,
+   "p": 0.8456,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 38,
+     "adds_R": -3.76
+    }
+   },
+   "money_base": {
+    "n": 38,
+    "per_week": 2.38,
+    "pf": 2.39,
+    "net": 12340,
+    "per_month": 3351,
+    "maxdd": -2541,
+    "win": 50,
+    "meanR": 0.649
+   },
+   "money_new": {
+    "n": 38,
+    "per_week": 2.38,
+    "pf": 2.18,
+    "net": 10460,
+    "per_month": 2840,
+    "maxdd": -2541,
+    "win": 50,
+    "meanR": 0.55
+   },
+   "eval_base": {
+    "acct": "Builder 50K",
+    "starts": 38,
+    "pass": 82,
+    "fail": 0,
+    "undecided": 18,
+    "days_to_pass_median": 5
+   },
+   "eval_new": {
+    "acct": "Builder 50K",
+    "starts": 38,
+    "pass": 74,
+    "fail": 0,
+    "undecided": 26,
+    "days_to_pass_median": 4.5
+   }
+  },
+  "M2A": {
+   "bot": "ATLAS",
+   "kind": "mod",
+   "measured": 64,
+   "changed": 3,
+   "base_sumR": 44.03,
+   "new_sumR": 43.66,
+   "adds_R": -0.37,
+   "adds_usd": -93,
+   "p": 0.5342,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 64,
+     "adds_R": -0.37
+    }
+   },
+   "money_base": {
+    "n": 64,
+    "per_week": 3.73,
+    "pf": 2.54,
+    "net": 11008,
+    "per_month": 2790,
+    "maxdd": -1303,
+    "win": 52,
+    "meanR": 0.688
+   },
+   "money_new": {
+    "n": 64,
+    "per_week": 3.73,
+    "pf": 2.52,
+    "net": 10915,
+    "per_month": 2766,
+    "maxdd": -1303,
+    "win": 52,
+    "meanR": 0.682
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 49,
+    "pass": 59,
+    "fail": 31,
+    "undecided": 10,
+    "days_to_pass_median": 4
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 49,
+    "pass": 67,
+    "fail": 22,
+    "undecided": 10,
+    "days_to_pass_median": 5
+   }
+  },
+  "E1": {
+   "bot": "ATLAS",
+   "kind": "mod",
+   "measured": 64,
+   "changed": 15,
+   "base_sumR": 44.03,
+   "new_sumR": 41.35,
+   "adds_R": -2.68,
+   "adds_usd": -670,
+   "p": 0.7821,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 64,
+     "adds_R": -2.68
+    }
+   },
+   "money_base": {
+    "n": 64,
+    "per_week": 3.73,
+    "pf": 2.54,
+    "net": 11008,
+    "per_month": 2790,
+    "maxdd": -1303,
+    "win": 52,
+    "meanR": 0.688
+   },
+   "money_new": {
+    "n": 64,
+    "per_week": 3.73,
+    "pf": 2.46,
+    "net": 10338,
+    "per_month": 2620,
+    "maxdd": -1292,
+    "win": 50,
+    "meanR": 0.646
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 49,
+    "pass": 59,
+    "fail": 31,
+    "undecided": 10,
+    "days_to_pass_median": 4
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 49,
+    "pass": 61,
+    "fail": 31,
+    "undecided": 8,
+    "days_to_pass_median": 3.5
+   }
+  },
+  "D1": {
+   "bot": "ATLAS",
+   "kind": "filter",
+   "measured": 6,
+   "changed": 2,
+   "base_sumR": 3.42,
+   "new_sumR": 3.07,
+   "adds_R": -0.36,
+   "adds_usd": -90,
+   "p": 0.2654,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 6,
+     "adds_R": -0.36
+    }
+   },
+   "money_base": {
+    "n": 6,
+    "per_week": 0.84,
+    "pf": 2.67,
+    "net": 856,
+    "per_month": 521,
+    "maxdd": -256,
+    "win": 67,
+    "meanR": 0.571
+   },
+   "money_new": {
+    "n": 4,
+    "per_week": 0.56,
+    "pf": 4.0,
+    "net": 767,
+    "per_month": 466,
+    "maxdd": -255,
+    "win": 75,
+    "meanR": 0.767
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 6,
+    "pass": 0,
+    "fail": 0,
+    "undecided": 100,
+    "days_to_pass_median": null
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 4,
+    "pass": 0,
+    "fail": 0,
+    "undecided": 100,
+    "days_to_pass_median": null
+   }
+  },
+  "D2": {
+   "bot": "LIT",
+   "kind": "filter",
+   "measured": 2,
+   "changed": 0,
+   "base_sumR": 2.63,
+   "new_sumR": 2.63,
+   "adds_R": 0.0,
+   "adds_usd": 0,
+   "p": null,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 2,
+     "adds_R": 0.0
+    }
+   },
+   "money_base": {
+    "n": 2,
+    "per_week": 0.39,
+    "pf": null,
+    "net": 1317,
+    "per_month": 1113,
+    "maxdd": 0,
+    "win": 100,
+    "meanR": 1.317
+   },
+   "money_new": {
+    "n": 2,
+    "per_week": 0.39,
+    "pf": null,
+    "net": 1317,
+    "per_month": 1113,
+    "maxdd": 0,
+    "win": 100,
+    "meanR": 1.317
+   },
+   "eval_base": {
+    "acct": "Builder 50K",
+    "starts": 2,
+    "pass": 0,
+    "fail": 0,
+    "undecided": 100,
+    "days_to_pass_median": null
+   },
+   "eval_new": {
+    "acct": "Builder 50K",
+    "starts": 2,
+    "pass": 0,
+    "fail": 0,
+    "undecided": 100,
+    "days_to_pass_median": null
+   }
+  },
+  "L1L": {
+   "bot": "LIT",
+   "kind": "filter",
+   "measured": 37,
+   "changed": 7,
+   "base_sumR": 24.68,
+   "new_sumR": 14.53,
+   "adds_R": -10.15,
+   "adds_usd": -5076,
+   "p": 0.8256,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 37,
+     "adds_R": -10.15
+    }
+   },
+   "money_base": {
+    "n": 37,
+    "per_week": 2.64,
+    "pf": 2.39,
+    "net": 12342,
+    "per_month": 3830,
+    "maxdd": -2103,
+    "win": 49,
+    "meanR": 0.667
+   },
+   "money_new": {
+    "n": 30,
+    "per_week": 2.14,
+    "pf": 1.9,
+    "net": 7266,
+    "per_month": 2255,
+    "maxdd": -2042,
+    "win": 43,
+    "meanR": 0.484
+   },
+   "eval_base": {
+    "acct": "Builder 50K",
+    "starts": 37,
+    "pass": 81,
+    "fail": 0,
+    "undecided": 19,
+    "days_to_pass_median": 4.5
+   },
+   "eval_new": {
+    "acct": "Builder 50K",
+    "starts": 30,
+    "pass": 57,
+    "fail": 0,
+    "undecided": 43,
+    "days_to_pass_median": 3
+   }
+  },
+  "L1A": {
+   "bot": "ATLAS",
+   "kind": "filter",
+   "measured": 60,
+   "changed": 10,
+   "base_sumR": 34.16,
+   "new_sumR": 33.39,
+   "adds_R": -0.77,
+   "adds_usd": -193,
+   "p": 0.2449,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 60,
+     "adds_R": -0.77
+    }
+   },
+   "money_base": {
+    "n": 60,
+    "per_week": 3.85,
+    "pf": 2.19,
+    "net": 8540,
+    "per_month": 2383,
+    "maxdd": -1303,
+    "win": 48,
+    "meanR": 0.569
+   },
+   "money_new": {
+    "n": 50,
+    "per_week": 3.21,
+    "pf": 2.55,
+    "net": 8347,
+    "per_month": 2329,
+    "maxdd": -969,
+    "win": 52,
+    "meanR": 0.668
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 46,
+    "pass": 57,
+    "fail": 33,
+    "undecided": 11,
+    "days_to_pass_median": 3.5
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 41,
+    "pass": 76,
+    "fail": 10,
+    "undecided": 15,
+    "days_to_pass_median": 5
+   }
+  },
+  "R1": {
+   "bot": "ATLAS",
+   "kind": "filter",
+   "measured": 32,
+   "changed": 3,
+   "base_sumR": 16.41,
+   "new_sumR": 12.95,
+   "adds_R": -3.46,
+   "adds_usd": -865,
+   "p": 0.7661,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 32,
+     "adds_R": -3.46
+    }
+   },
+   "money_base": {
+    "n": 64,
+    "per_week": 3.73,
+    "pf": 2.54,
+    "net": 11008,
+    "per_month": 2790,
+    "maxdd": -1303,
+    "win": 52,
+    "meanR": 0.688
+   },
+   "money_new": {
+    "n": 57,
+    "per_week": 3.33,
+    "pf": 2.78,
+    "net": 10918,
+    "per_month": 2767,
+    "maxdd": -1046,
+    "win": 53,
+    "meanR": 0.766
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 49,
+    "pass": 59,
+    "fail": 31,
+    "undecided": 10,
+    "days_to_pass_median": 4
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 45,
+    "pass": 73,
+    "fail": 20,
+    "undecided": 7,
+    "days_to_pass_median": 4
+   }
+  },
+  "R2": {
+   "bot": "ATLAS",
+   "kind": "mod",
+   "measured": 32,
+   "changed": 4,
+   "base_sumR": 16.41,
+   "new_sumR": 12.2,
+   "adds_R": -4.21,
+   "adds_usd": -1053,
+   "p": 0.8976,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 32,
+     "adds_R": -4.21
+    }
+   },
+   "money_base": {
+    "n": 64,
+    "per_week": 3.73,
+    "pf": 2.54,
+    "net": 11008,
+    "per_month": 2790,
+    "maxdd": -1303,
+    "win": 52,
+    "meanR": 0.688
+   },
+   "money_new": {
+    "n": 64,
+    "per_week": 3.73,
+    "pf": 2.41,
+    "net": 10102,
+    "per_month": 2560,
+    "maxdd": -1406,
+    "win": 47,
+    "meanR": 0.631
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 49,
+    "pass": 59,
+    "fail": 31,
+    "undecided": 10,
+    "days_to_pass_median": 4
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 49,
+    "pass": 61,
+    "fail": 31,
+    "undecided": 8,
+    "days_to_pass_median": 5.0
+   }
+  },
+  "R3": {
+   "bot": "ATLAS",
+   "kind": "filter",
+   "measured": 32,
+   "changed": 5,
+   "base_sumR": 16.41,
+   "new_sumR": 15.1,
+   "adds_R": -1.32,
+   "adds_usd": -329,
+   "p": 0.4403,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 32,
+     "adds_R": -1.32
+    }
+   },
+   "money_base": {
+    "n": 64,
+    "per_week": 3.73,
+    "pf": 2.54,
+    "net": 11008,
+    "per_month": 2790,
+    "maxdd": -1303,
+    "win": 52,
+    "meanR": 0.688
+   },
+   "money_new": {
+    "n": 52,
+    "per_week": 3.03,
+    "pf": 2.99,
+    "net": 10954,
+    "per_month": 2776,
+    "maxdd": -1026,
+    "win": 54,
+    "meanR": 0.843
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 49,
+    "pass": 59,
+    "fail": 31,
+    "undecided": 10,
+    "days_to_pass_median": 4
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 43,
+    "pass": 81,
+    "fail": 9,
+    "undecided": 9,
+    "days_to_pass_median": 5
+   }
+  },
+  "B1": {
+   "measured": 37,
+   "x1.5_n": 12,
+   "x1.5_meanR": 1.058,
+   "rest_meanR": 0.479,
+   "p": 0.2409,
+   "adds_usd": 3175
+  },
+  "B2": {
+   "measured": 36,
+   "x1.5_n": 18,
+   "x1.5_meanR": 1.255,
+   "rest_meanR": 0.122,
+   "p": 0.073,
+   "adds_usd": 5651
+  },
+  "holm": {
+   "L1A": 1.0,
+   "D1": 1.0,
+   "R3": 1.0,
+   "M2A": 1.0,
+   "M1A": 1.0,
+   "R1": 1.0,
+   "E1": 1.0,
+   "M1L": 1.0,
+   "L1L": 1.0,
+   "M2L": 1.0,
+   "R2": 1.0
+  },
+  "E0_ref": {
+   "n": 64,
+   "fill_pct": 91,
+   "adds_usd": -691,
+   "missed_R": 5.86,
+   "missed_winners_3R": 1
+  }
+ },
+ "retest_days": [
+  "2026-07-24",
+  "2026-07-29",
+  "2026-07-30",
+  "2026-08-04",
+  "2026-08-05",
+  "2026-08-06",
+  "2026-08-07",
+  "2026-08-10",
+  "2026-08-12",
+  "2026-08-13",
+  "2026-08-17",
+  "2026-08-18",
+  "2026-08-19",
+  "2026-08-26",
+  "2026-08-27",
+  "2026-08-31",
+  "2026-09-09",
+  "2026-09-10",
+  "2026-09-11",
+  "2026-09-15",
+  "2026-09-16",
+  "2026-09-18",
+  "2026-09-22",
+  "2026-09-24",
+  "2026-09-25"
+ ],
+ "proxy_2021_25": {
+  "M1L": {
+   "bot": "LIT",
+   "kind": "mod",
+   "measured": 491,
+   "changed": 269,
+   "base_sumR": 2.42,
+   "new_sumR": -26.9,
+   "adds_R": -29.32,
+   "adds_usd": -14659,
+   "p": 1.0,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 0,
+     "adds_R": 0
+    }
+   },
+   "money_base": {
+    "n": 491,
+    "per_week": 2.37,
+    "pf": 1.01,
+    "net": 1210,
+    "per_month": 25,
+    "maxdd": -21669,
+    "win": 53,
+    "meanR": 0.005
+   },
+   "money_new": {
+    "n": 491,
+    "per_week": 2.37,
+    "pf": 0.88,
+    "net": -13449,
+    "per_month": -282,
+    "maxdd": -23465,
+    "win": 37,
+    "meanR": -0.055
+   },
+   "eval_base": {
+    "acct": "Builder 50K",
+    "starts": 491,
+    "pass": 28,
+    "fail": 70,
+    "undecided": 2,
+    "days_to_pass_median": 5.0
+   },
+   "eval_new": {
+    "acct": "Builder 50K",
+    "starts": 491,
+    "pass": 23,
+    "fail": 74,
+    "undecided": 2,
+    "days_to_pass_median": 5.5
+   }
+  },
+  "M1A": {
+   "bot": "ATLAS",
+   "kind": "mod",
+   "measured": 1087,
+   "changed": 518,
+   "base_sumR": 63.18,
+   "new_sumR": -49.9,
+   "adds_R": -113.09,
+   "adds_usd": -28271,
+   "p": 1.0,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 0,
+     "adds_R": 0
+    }
+   },
+   "money_base": {
+    "n": 1087,
+    "per_week": 5.16,
+    "pf": 1.1,
+    "net": 15796,
+    "per_month": 326,
+    "maxdd": -12432,
+    "win": 37,
+    "meanR": 0.058
+   },
+   "money_new": {
+    "n": 1087,
+    "per_week": 5.16,
+    "pf": 0.92,
+    "net": -12476,
+    "per_month": -257,
+    "maxdd": -33023,
+    "win": 29,
+    "meanR": -0.046
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 753,
+    "pass": 23,
+    "fail": 76,
+    "undecided": 1,
+    "days_to_pass_median": 3
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 753,
+    "pass": 19,
+    "fail": 79,
+    "undecided": 2,
+    "days_to_pass_median": 2.0
+   }
+  },
+  "M2L": {
+   "bot": "LIT",
+   "kind": "mod",
+   "measured": 491,
+   "changed": 29,
+   "base_sumR": 2.42,
+   "new_sumR": 2.03,
+   "adds_R": -0.39,
+   "adds_usd": -196,
+   "p": 0.8066,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 0,
+     "adds_R": 0
+    }
+   },
+   "money_base": {
+    "n": 491,
+    "per_week": 2.37,
+    "pf": 1.01,
+    "net": 1210,
+    "per_month": 25,
+    "maxdd": -21669,
+    "win": 53,
+    "meanR": 0.005
+   },
+   "money_new": {
+    "n": 491,
+    "per_week": 2.37,
+    "pf": 1.01,
+    "net": 1013,
+    "per_month": 21,
+    "maxdd": -21323,
+    "win": 53,
+    "meanR": 0.004
+   },
+   "eval_base": {
+    "acct": "Builder 50K",
+    "starts": 491,
+    "pass": 28,
+    "fail": 70,
+    "undecided": 2,
+    "days_to_pass_median": 5.0
+   },
+   "eval_new": {
+    "acct": "Builder 50K",
+    "starts": 491,
+    "pass": 26,
+    "fail": 72,
+    "undecided": 2,
+    "days_to_pass_median": 6
+   }
+  },
+  "M2A": {
+   "bot": "ATLAS",
+   "kind": "mod",
+   "measured": 1087,
+   "changed": 58,
+   "base_sumR": 63.18,
+   "new_sumR": 73.58,
+   "adds_R": 10.39,
+   "adds_usd": 2599,
+   "p": 0.4738,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 0,
+     "adds_R": 0
+    }
+   },
+   "money_base": {
+    "n": 1087,
+    "per_week": 5.16,
+    "pf": 1.1,
+    "net": 15796,
+    "per_month": 326,
+    "maxdd": -12432,
+    "win": 37,
+    "meanR": 0.058
+   },
+   "money_new": {
+    "n": 1087,
+    "per_week": 5.16,
+    "pf": 1.11,
+    "net": 18395,
+    "per_month": 380,
+    "maxdd": -10517,
+    "win": 39,
+    "meanR": 0.068
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 753,
+    "pass": 23,
+    "fail": 76,
+    "undecided": 1,
+    "days_to_pass_median": 3
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 753,
+    "pass": 22,
+    "fail": 76,
+    "undecided": 1,
+    "days_to_pass_median": 3
+   }
+  },
+  "E1": {
+   "bot": "ATLAS",
+   "kind": "mod",
+   "measured": 1087,
+   "changed": 14,
+   "base_sumR": 63.18,
+   "new_sumR": 63.52,
+   "adds_R": 0.33,
+   "adds_usd": 83,
+   "p": 0.6387,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 0,
+     "adds_R": 0
+    }
+   },
+   "money_base": {
+    "n": 1087,
+    "per_week": 5.16,
+    "pf": 1.1,
+    "net": 15796,
+    "per_month": 326,
+    "maxdd": -12432,
+    "win": 37,
+    "meanR": 0.058
+   },
+   "money_new": {
+    "n": 1087,
+    "per_week": 5.16,
+    "pf": 1.1,
+    "net": 15879,
+    "per_month": 328,
+    "maxdd": -12356,
+    "win": 37,
+    "meanR": 0.058
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 753,
+    "pass": 23,
+    "fail": 76,
+    "undecided": 1,
+    "days_to_pass_median": 3
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 753,
+    "pass": 22,
+    "fail": 76,
+    "undecided": 1,
+    "days_to_pass_median": 3
+   }
+  },
+  "D1": {
+   "bot": "ATLAS",
+   "kind": "filter",
+   "measured": 109,
+   "changed": 60,
+   "base_sumR": -3.49,
+   "new_sumR": 2.36,
+   "adds_R": 5.84,
+   "adds_usd": 1460,
+   "p": 0.2864,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 0,
+     "adds_R": 0
+    }
+   },
+   "money_base": {
+    "n": 109,
+    "per_week": 0.52,
+    "pf": 0.95,
+    "net": -871,
+    "per_month": -18,
+    "maxdd": -5298,
+    "win": 34,
+    "meanR": -0.032
+   },
+   "money_new": {
+    "n": 49,
+    "per_week": 0.24,
+    "pf": 1.08,
+    "net": 589,
+    "per_month": 12,
+    "maxdd": -3820,
+    "win": 37,
+    "meanR": 0.048
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 108,
+    "pass": 16,
+    "fail": 71,
+    "undecided": 13,
+    "days_to_pass_median": 2
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 49,
+    "pass": 20,
+    "fail": 57,
+    "undecided": 22,
+    "days_to_pass_median": 2.0
+   }
+  },
+  "D2": {
+   "bot": "LIT",
+   "kind": "filter",
+   "measured": 50,
+   "changed": 24,
+   "base_sumR": 3.99,
+   "new_sumR": 5.53,
+   "adds_R": 1.54,
+   "adds_usd": 772,
+   "p": 0.1554,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 0,
+     "adds_R": 0
+    }
+   },
+   "money_base": {
+    "n": 50,
+    "per_week": 0.24,
+    "pf": 1.25,
+    "net": 1993,
+    "per_month": 42,
+    "maxdd": -1765,
+    "win": 58,
+    "meanR": 0.08
+   },
+   "money_new": {
+    "n": 26,
+    "per_week": 0.13,
+    "pf": 1.88,
+    "net": 2765,
+    "per_month": 59,
+    "maxdd": -587,
+    "win": 69,
+    "meanR": 0.213
+   },
+   "eval_base": {
+    "acct": "Builder 50K",
+    "starts": 50,
+    "pass": 14,
+    "fail": 0,
+    "undecided": 86,
+    "days_to_pass_median": 5
+   },
+   "eval_new": {
+    "acct": "Builder 50K",
+    "starts": 26,
+    "pass": 31,
+    "fail": 0,
+    "undecided": 69,
+    "days_to_pass_median": 9.0
+   }
+  },
+  "L1L": {
+   "bot": "LIT",
+   "kind": "filter",
+   "measured": 491,
+   "changed": 103,
+   "base_sumR": 2.42,
+   "new_sumR": 5.61,
+   "adds_R": 3.19,
+   "adds_usd": 1596,
+   "p": 0.3823,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 0,
+     "adds_R": 0
+    }
+   },
+   "money_base": {
+    "n": 491,
+    "per_week": 2.37,
+    "pf": 1.01,
+    "net": 1210,
+    "per_month": 25,
+    "maxdd": -21669,
+    "win": 53,
+    "meanR": 0.005
+   },
+   "money_new": {
+    "n": 388,
+    "per_week": 1.87,
+    "pf": 1.03,
+    "net": 2806,
+    "per_month": 59,
+    "maxdd": -16312,
+    "win": 53,
+    "meanR": 0.014
+   },
+   "eval_base": {
+    "acct": "Builder 50K",
+    "starts": 491,
+    "pass": 28,
+    "fail": 70,
+    "undecided": 2,
+    "days_to_pass_median": 5.0
+   },
+   "eval_new": {
+    "acct": "Builder 50K",
+    "starts": 388,
+    "pass": 23,
+    "fail": 73,
+    "undecided": 3,
+    "days_to_pass_median": 4
+   }
+  },
+  "L1A": {
+   "bot": "ATLAS",
+   "kind": "filter",
+   "measured": 1082,
+   "changed": 222,
+   "base_sumR": 62.56,
+   "new_sumR": 65.44,
+   "adds_R": 2.89,
+   "adds_usd": 721,
+   "p": 0.2779,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 0,
+     "adds_R": 0
+    }
+   },
+   "money_base": {
+    "n": 1082,
+    "per_week": 5.19,
+    "pf": 1.1,
+    "net": 15640,
+    "per_month": 326,
+    "maxdd": -12432,
+    "win": 37,
+    "meanR": 0.058
+   },
+   "money_new": {
+    "n": 860,
+    "per_week": 4.12,
+    "pf": 1.12,
+    "net": 16361,
+    "per_month": 341,
+    "maxdd": -10699,
+    "win": 37,
+    "meanR": 0.076
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 748,
+    "pass": 23,
+    "fail": 76,
+    "undecided": 1,
+    "days_to_pass_median": 3.0
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 621,
+    "pass": 25,
+    "fail": 74,
+    "undecided": 1,
+    "days_to_pass_median": 3.0
+   }
+  },
+  "R1": {
+   "bot": "ATLAS",
+   "kind": "filter",
+   "measured": 1087,
+   "changed": 18,
+   "base_sumR": 63.18,
+   "new_sumR": 69.28,
+   "adds_R": 6.09,
+   "adds_usd": 1523,
+   "p": 0.2244,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 0,
+     "adds_R": 0
+    }
+   },
+   "money_base": {
+    "n": 1087,
+    "per_week": 5.16,
+    "pf": 1.1,
+    "net": 15796,
+    "per_month": 326,
+    "maxdd": -12432,
+    "win": 37,
+    "meanR": 0.058
+   },
+   "money_new": {
+    "n": 1069,
+    "per_week": 5.08,
+    "pf": 1.11,
+    "net": 17319,
+    "per_month": 357,
+    "maxdd": -11563,
+    "win": 38,
+    "meanR": 0.065
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 753,
+    "pass": 23,
+    "fail": 76,
+    "undecided": 1,
+    "days_to_pass_median": 3
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 748,
+    "pass": 22,
+    "fail": 77,
+    "undecided": 1,
+    "days_to_pass_median": 3
+   }
+  },
+  "R2": {
+   "bot": "ATLAS",
+   "kind": "mod",
+   "measured": 1087,
+   "changed": 644,
+   "base_sumR": 63.18,
+   "new_sumR": -38.17,
+   "adds_R": -101.35,
+   "adds_usd": -25338,
+   "p": 1.0,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 0,
+     "adds_R": 0
+    }
+   },
+   "money_base": {
+    "n": 1087,
+    "per_week": 5.16,
+    "pf": 1.1,
+    "net": 15796,
+    "per_month": 326,
+    "maxdd": -12432,
+    "win": 37,
+    "meanR": 0.058
+   },
+   "money_new": {
+    "n": 1087,
+    "per_week": 5.16,
+    "pf": 0.93,
+    "net": -9542,
+    "per_month": -197,
+    "maxdd": -25232,
+    "win": 24,
+    "meanR": -0.035
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 753,
+    "pass": 23,
+    "fail": 76,
+    "undecided": 1,
+    "days_to_pass_median": 3
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 753,
+    "pass": 19,
+    "fail": 80,
+    "undecided": 1,
+    "days_to_pass_median": 3
+   }
+  },
+  "R3": {
+   "bot": "ATLAS",
+   "kind": "filter",
+   "measured": 1087,
+   "changed": 394,
+   "base_sumR": 63.18,
+   "new_sumR": 24.14,
+   "adds_R": -39.05,
+   "adds_usd": -9762,
+   "p": 0.6972,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 0,
+     "adds_R": 0
+    }
+   },
+   "money_base": {
+    "n": 1087,
+    "per_week": 5.16,
+    "pf": 1.1,
+    "net": 15796,
+    "per_month": 326,
+    "maxdd": -12432,
+    "win": 37,
+    "meanR": 0.058
+   },
+   "money_new": {
+    "n": 693,
+    "per_week": 3.29,
+    "pf": 1.06,
+    "net": 6034,
+    "per_month": 125,
+    "maxdd": -11474,
+    "win": 37,
+    "meanR": 0.035
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 753,
+    "pass": 23,
+    "fail": 76,
+    "undecided": 1,
+    "days_to_pass_median": 3
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 554,
+    "pass": 24,
+    "fail": 75,
+    "undecided": 1,
+    "days_to_pass_median": 3
+   }
+  },
+  "B1": {
+   "measured": 491,
+   "x1.5_n": 98,
+   "x1.5_meanR": 0.018,
+   "rest_meanR": 0.002,
+   "p": 0.4643,
+   "adds_usd": 458
+  },
+  "B2": {
+   "measured": 491,
+   "x1.5_n": 145,
+   "x1.5_meanR": -0.094,
+   "rest_meanR": 0.046,
+   "p": 0.8166,
+   "adds_usd": -3375
+  },
+  "holm": {
+   "D2": 1.0,
+   "R1": 1.0,
+   "L1A": 1.0,
+   "D1": 1.0,
+   "L1L": 1.0,
+   "M2A": 1.0,
+   "E1": 1.0,
+   "R3": 1.0,
+   "M2L": 1.0,
+   "M1A": 1.0,
+   "M1L": 1.0,
+   "R2": 1.0
+  },
+  "E0_ref": {
+   "n": 1087,
+   "fill_pct": 82,
+   "adds_usd": -3672,
+   "missed_R": 85.61,
+   "missed_winners_3R": 19
+  }
+ },
+ "proxy_h1": {
+  "M1L": {
+   "bot": "LIT",
+   "kind": "mod",
+   "measured": 100,
+   "changed": 24,
+   "base_sumR": 68.84,
+   "new_sumR": 60.76,
+   "adds_R": -8.08,
+   "adds_usd": -4041,
+   "p": 0.7756,
+   "halves": {
+    "h1_2026": {
+     "n": 80,
+     "adds_R": -5.41
+    },
+    "h2_2026": {
+     "n": 0,
+     "adds_R": 0
+    }
+   },
+   "money_base": {
+    "n": 100,
+    "per_week": 2.98,
+    "pf": 2.95,
+    "net": 34420,
+    "per_month": 4455,
+    "maxdd": -3852,
+    "win": 60,
+    "meanR": 0.688
+   },
+   "money_new": {
+    "n": 100,
+    "per_week": 2.98,
+    "pf": 2.65,
+    "net": 30380,
+    "per_month": 3932,
+    "maxdd": -3907,
+    "win": 51,
+    "meanR": 0.608
+   },
+   "eval_base": {
+    "acct": "Builder 50K",
+    "starts": 100,
+    "pass": 73,
+    "fail": 12,
+    "undecided": 15,
+    "days_to_pass_median": 5
+   },
+   "eval_new": {
+    "acct": "Builder 50K",
+    "starts": 100,
+    "pass": 68,
+    "fail": 18,
+    "undecided": 14,
+    "days_to_pass_median": 5.0
+   }
+  },
+  "M1A": {
+   "bot": "ATLAS",
+   "kind": "mod",
+   "measured": 150,
+   "changed": 51,
+   "base_sumR": 100.39,
+   "new_sumR": 78.15,
+   "adds_R": -22.24,
+   "adds_usd": -5559,
+   "p": 0.8171,
+   "halves": {
+    "h1_2026": {
+     "n": 112,
+     "adds_R": -24.64
+    },
+    "h2_2026": {
+     "n": 0,
+     "adds_R": 0
+    }
+   },
+   "money_base": {
+    "n": 150,
+    "per_week": 4.41,
+    "pf": 2.33,
+    "net": 25097,
+    "per_month": 3207,
+    "maxdd": -2852,
+    "win": 48,
+    "meanR": 0.669
+   },
+   "money_new": {
+    "n": 150,
+    "per_week": 4.41,
+    "pf": 2.05,
+    "net": 19538,
+    "per_month": 2497,
+    "maxdd": -3342,
+    "win": 40,
+    "meanR": 0.521
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 108,
+    "pass": 70,
+    "fail": 26,
+    "undecided": 4,
+    "days_to_pass_median": 4.0
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 108,
+    "pass": 61,
+    "fail": 33,
+    "undecided": 6,
+    "days_to_pass_median": 4.5
+   }
+  },
+  "M2L": {
+   "bot": "LIT",
+   "kind": "mod",
+   "measured": 100,
+   "changed": 6,
+   "base_sumR": 68.84,
+   "new_sumR": 69.53,
+   "adds_R": 0.69,
+   "adds_usd": 343,
+   "p": 0.4393,
+   "halves": {
+    "h1_2026": {
+     "n": 80,
+     "adds_R": -1.69
+    },
+    "h2_2026": {
+     "n": 0,
+     "adds_R": 0
+    }
+   },
+   "money_base": {
+    "n": 100,
+    "per_week": 2.98,
+    "pf": 2.95,
+    "net": 34420,
+    "per_month": 4455,
+    "maxdd": -3852,
+    "win": 60,
+    "meanR": 0.688
+   },
+   "money_new": {
+    "n": 100,
+    "per_week": 2.98,
+    "pf": 2.97,
+    "net": 34764,
+    "per_month": 4499,
+    "maxdd": -3082,
+    "win": 60,
+    "meanR": 0.695
+   },
+   "eval_base": {
+    "acct": "Builder 50K",
+    "starts": 100,
+    "pass": 73,
+    "fail": 12,
+    "undecided": 15,
+    "days_to_pass_median": 5
+   },
+   "eval_new": {
+    "acct": "Builder 50K",
+    "starts": 100,
+    "pass": 75,
+    "fail": 10,
+    "undecided": 15,
+    "days_to_pass_median": 5
+   }
+  },
+  "M2A": {
+   "bot": "ATLAS",
+   "kind": "mod",
+   "measured": 150,
+   "changed": 5,
+   "base_sumR": 100.39,
+   "new_sumR": 93.03,
+   "adds_R": -7.35,
+   "adds_usd": -1839,
+   "p": 0.906,
+   "halves": {
+    "h1_2026": {
+     "n": 112,
+     "adds_R": -3.48
+    },
+    "h2_2026": {
+     "n": 0,
+     "adds_R": 0
+    }
+   },
+   "money_base": {
+    "n": 150,
+    "per_week": 4.41,
+    "pf": 2.33,
+    "net": 25097,
+    "per_month": 3207,
+    "maxdd": -2852,
+    "win": 48,
+    "meanR": 0.669
+   },
+   "money_new": {
+    "n": 150,
+    "per_week": 4.41,
+    "pf": 2.25,
+    "net": 23259,
+    "per_month": 2972,
+    "maxdd": -2852,
+    "win": 49,
+    "meanR": 0.62
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 108,
+    "pass": 70,
+    "fail": 26,
+    "undecided": 4,
+    "days_to_pass_median": 4.0
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 108,
+    "pass": 69,
+    "fail": 26,
+    "undecided": 6,
+    "days_to_pass_median": 3.5
+   }
+  },
+  "E1": {
+   "bot": "ATLAS",
+   "kind": "mod",
+   "measured": 150,
+   "changed": 1,
+   "base_sumR": 100.39,
+   "new_sumR": 100.45,
+   "adds_R": 0.06,
+   "adds_usd": 15,
+   "p": 0.3913,
+   "halves": {
+    "h1_2026": {
+     "n": 112,
+     "adds_R": 0.06
+    },
+    "h2_2026": {
+     "n": 0,
+     "adds_R": 0
+    }
+   },
+   "money_base": {
+    "n": 150,
+    "per_week": 4.41,
+    "pf": 2.33,
+    "net": 25097,
+    "per_month": 3207,
+    "maxdd": -2852,
+    "win": 48,
+    "meanR": 0.669
+   },
+   "money_new": {
+    "n": 150,
+    "per_week": 4.41,
+    "pf": 2.33,
+    "net": 25112,
+    "per_month": 3209,
+    "maxdd": -2852,
+    "win": 48,
+    "meanR": 0.67
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 108,
+    "pass": 70,
+    "fail": 26,
+    "undecided": 4,
+    "days_to_pass_median": 4.0
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 108,
+    "pass": 70,
+    "fail": 26,
+    "undecided": 4,
+    "days_to_pass_median": 4.0
+   }
+  },
+  "D1": {
+   "bot": "ATLAS",
+   "kind": "filter",
+   "measured": 13,
+   "changed": 9,
+   "base_sumR": -5.91,
+   "new_sumR": 0.37,
+   "adds_R": 6.28,
+   "adds_usd": 1569,
+   "p": 0.1274,
+   "halves": {
+    "h1_2026": {
+     "n": 10,
+     "adds_R": 4.16
+    },
+    "h2_2026": {
+     "n": 0,
+     "adds_R": 0
+    }
+   },
+   "money_base": {
+    "n": 13,
+    "per_week": 0.47,
+    "pf": 0.43,
+    "net": -1477,
+    "per_month": -233,
+    "maxdd": -1477,
+    "win": 23,
+    "meanR": -0.454
+   },
+   "money_new": {
+    "n": 4,
+    "per_week": 0.15,
+    "pf": 1.18,
+    "net": 93,
+    "per_month": 15,
+    "maxdd": -256,
+    "win": 50,
+    "meanR": 0.093
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 13,
+    "pass": 0,
+    "fail": 31,
+    "undecided": 69,
+    "days_to_pass_median": null
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 4,
+    "pass": 0,
+    "fail": 0,
+    "undecided": 100,
+    "days_to_pass_median": null
+   }
+  },
+  "D2": {
+   "bot": "LIT",
+   "kind": "filter",
+   "measured": 4,
+   "changed": 3,
+   "base_sumR": 3.72,
+   "new_sumR": -0.55,
+   "adds_R": -4.27,
+   "adds_usd": -2135,
+   "p": 1.0,
+   "halves": {
+    "h1_2026": {
+     "n": 3,
+     "adds_R": -4.26
+    },
+    "h2_2026": {
+     "n": 0,
+     "adds_R": 0
+    }
+   },
+   "money_base": {
+    "n": 4,
+    "per_week": 0.13,
+    "pf": 7.82,
+    "net": 1862,
+    "per_month": 265,
+    "maxdd": -273,
+    "win": 75,
+    "meanR": 0.931
+   },
+   "money_new": {
+    "n": 1,
+    "per_week": 0.03,
+    "pf": 0.0,
+    "net": -273,
+    "per_month": -39,
+    "maxdd": -273,
+    "win": 0,
+    "meanR": -0.546
+   },
+   "eval_base": {
+    "acct": "Builder 50K",
+    "starts": 4,
+    "pass": 0,
+    "fail": 0,
+    "undecided": 100,
+    "days_to_pass_median": null
+   },
+   "eval_new": {
+    "acct": "Builder 50K",
+    "starts": 1,
+    "pass": 0,
+    "fail": 0,
+    "undecided": 100,
+    "days_to_pass_median": null
+   }
+  },
+  "L1L": {
+   "bot": "LIT",
+   "kind": "filter",
+   "measured": 100,
+   "changed": 26,
+   "base_sumR": 68.84,
+   "new_sumR": 66.25,
+   "adds_R": -2.59,
+   "adds_usd": -1297,
+   "p": 0.0845,
+   "halves": {
+    "h1_2026": {
+     "n": 80,
+     "adds_R": 1.19
+    },
+    "h2_2026": {
+     "n": 0,
+     "adds_R": 0
+    }
+   },
+   "money_base": {
+    "n": 100,
+    "per_week": 2.98,
+    "pf": 2.95,
+    "net": 34420,
+    "per_month": 4455,
+    "maxdd": -3852,
+    "win": 60,
+    "meanR": 0.688
+   },
+   "money_new": {
+    "n": 74,
+    "per_week": 2.2,
+    "pf": 3.67,
+    "net": 33123,
+    "per_month": 4287,
+    "maxdd": -3330,
+    "win": 61,
+    "meanR": 0.895
+   },
+   "eval_base": {
+    "acct": "Builder 50K",
+    "starts": 100,
+    "pass": 73,
+    "fail": 12,
+    "undecided": 15,
+    "days_to_pass_median": 5
+   },
+   "eval_new": {
+    "acct": "Builder 50K",
+    "starts": 74,
+    "pass": 86,
+    "fail": 4,
+    "undecided": 9,
+    "days_to_pass_median": 4.5
+   }
+  },
+  "L1A": {
+   "bot": "ATLAS",
+   "kind": "filter",
+   "measured": 150,
+   "changed": 38,
+   "base_sumR": 100.39,
+   "new_sumR": 87.3,
+   "adds_R": -13.09,
+   "adds_usd": -3271,
+   "p": 0.1934,
+   "halves": {
+    "h1_2026": {
+     "n": 112,
+     "adds_R": -19.4
+    },
+    "h2_2026": {
+     "n": 0,
+     "adds_R": 0
+    }
+   },
+   "money_base": {
+    "n": 150,
+    "per_week": 4.41,
+    "pf": 2.33,
+    "net": 25097,
+    "per_month": 3207,
+    "maxdd": -2852,
+    "win": 48,
+    "meanR": 0.669
+   },
+   "money_new": {
+    "n": 112,
+    "per_week": 3.29,
+    "pf": 2.52,
+    "net": 21826,
+    "per_month": 2789,
+    "maxdd": -3255,
+    "win": 46,
+    "meanR": 0.779
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 108,
+    "pass": 70,
+    "fail": 26,
+    "undecided": 4,
+    "days_to_pass_median": 4.0
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 82,
+    "pass": 63,
+    "fail": 32,
+    "undecided": 5,
+    "days_to_pass_median": 3.0
+   }
+  },
+  "R1": {
+   "bot": "ATLAS",
+   "kind": "filter",
+   "measured": 150,
+   "changed": 2,
+   "base_sumR": 100.39,
+   "new_sumR": 102.47,
+   "adds_R": 2.08,
+   "adds_usd": 520,
+   "p": 0.073,
+   "halves": {
+    "h1_2026": {
+     "n": 112,
+     "adds_R": 2.08
+    },
+    "h2_2026": {
+     "n": 0,
+     "adds_R": 0
+    }
+   },
+   "money_base": {
+    "n": 150,
+    "per_week": 4.41,
+    "pf": 2.33,
+    "net": 25097,
+    "per_month": 3207,
+    "maxdd": -2852,
+    "win": 48,
+    "meanR": 0.669
+   },
+   "money_new": {
+    "n": 148,
+    "per_week": 4.35,
+    "pf": 2.39,
+    "net": 25617,
+    "per_month": 3274,
+    "maxdd": -2820,
+    "win": 49,
+    "meanR": 0.692
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 108,
+    "pass": 70,
+    "fail": 26,
+    "undecided": 4,
+    "days_to_pass_median": 4.0
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 107,
+    "pass": 70,
+    "fail": 26,
+    "undecided": 4,
+    "days_to_pass_median": 4
+   }
+  },
+  "R2": {
+   "bot": "ATLAS",
+   "kind": "mod",
+   "measured": 150,
+   "changed": 86,
+   "base_sumR": 100.39,
+   "new_sumR": 66.9,
+   "adds_R": -33.49,
+   "adds_usd": -8373,
+   "p": 0.8531,
+   "halves": {
+    "h1_2026": {
+     "n": 112,
+     "adds_R": -39.75
+    },
+    "h2_2026": {
+     "n": 0,
+     "adds_R": 0
+    }
+   },
+   "money_base": {
+    "n": 150,
+    "per_week": 4.41,
+    "pf": 2.33,
+    "net": 25097,
+    "per_month": 3207,
+    "maxdd": -2852,
+    "win": 48,
+    "meanR": 0.669
+   },
+   "money_new": {
+    "n": 150,
+    "per_week": 4.41,
+    "pf": 2.12,
+    "net": 16725,
+    "per_month": 2137,
+    "maxdd": -1718,
+    "win": 31,
+    "meanR": 0.446
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 108,
+    "pass": 70,
+    "fail": 26,
+    "undecided": 4,
+    "days_to_pass_median": 4.0
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 108,
+    "pass": 69,
+    "fail": 23,
+    "undecided": 8,
+    "days_to_pass_median": 6.0
+   }
+  },
+  "R3": {
+   "bot": "ATLAS",
+   "kind": "filter",
+   "measured": 150,
+   "changed": 50,
+   "base_sumR": 100.39,
+   "new_sumR": 65.16,
+   "adds_R": -35.23,
+   "adds_usd": -8808,
+   "p": 0.5792,
+   "halves": {
+    "h1_2026": {
+     "n": 112,
+     "adds_R": -27.16
+    },
+    "h2_2026": {
+     "n": 0,
+     "adds_R": 0
+    }
+   },
+   "money_base": {
+    "n": 150,
+    "per_week": 4.41,
+    "pf": 2.33,
+    "net": 25097,
+    "per_month": 3207,
+    "maxdd": -2852,
+    "win": 48,
+    "meanR": 0.669
+   },
+   "money_new": {
+    "n": 100,
+    "per_week": 2.94,
+    "pf": 2.31,
+    "net": 16289,
+    "per_month": 2082,
+    "maxdd": -4574,
+    "win": 48,
+    "meanR": 0.652
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 108,
+    "pass": 70,
+    "fail": 26,
+    "undecided": 4,
+    "days_to_pass_median": 4.0
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 81,
+    "pass": 68,
+    "fail": 27,
+    "undecided": 5,
+    "days_to_pass_median": 5
+   }
+  },
+  "B1": {
+   "measured": 100,
+   "x1.5_n": 15,
+   "x1.5_meanR": 0.519,
+   "rest_meanR": 0.718,
+   "p": 0.5792,
+   "adds_usd": 1949
+  },
+  "B2": {
+   "measured": 100,
+   "x1.5_n": 33,
+   "x1.5_meanR": 0.573,
+   "rest_meanR": 0.745,
+   "p": 0.6127,
+   "adds_usd": 4729
+  },
+  "holm": {
+   "R1": 0.876,
+   "L1L": 0.9295,
+   "D1": 1.0,
+   "L1A": 1.0,
+   "E1": 1.0,
+   "M2L": 1.0,
+   "R3": 1.0,
+   "M1L": 1.0,
+   "M1A": 1.0,
+   "R2": 1.0,
+   "M2A": 1.0,
+   "D2": 1.0
+  },
+  "E0_ref": {
+   "n": 150,
+   "fill_pct": 85,
+   "adds_usd": -2967,
+   "missed_R": 19.7,
+   "missed_winners_3R": 3
+  }
+ },
+ "proxy_h2": {
+  "M1L": {
+   "bot": "LIT",
+   "kind": "mod",
+   "measured": 48,
+   "changed": 13,
+   "base_sumR": 25.54,
+   "new_sumR": 25.8,
+   "adds_R": 0.26,
+   "adds_usd": 130,
+   "p": 0.3488,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 48,
+     "adds_R": 0.26
+    }
+   },
+   "money_base": {
+    "n": 48,
+    "per_week": 2.17,
+    "pf": 2.13,
+    "net": 12772,
+    "per_month": 2506,
+    "maxdd": -3126,
+    "win": 48,
+    "meanR": 0.532
+   },
+   "money_new": {
+    "n": 48,
+    "per_week": 2.17,
+    "pf": 2.39,
+    "net": 12901,
+    "per_month": 2532,
+    "maxdd": -2764,
+    "win": 46,
+    "meanR": 0.538
+   },
+   "eval_base": {
+    "acct": "Builder 50K",
+    "starts": 48,
+    "pass": 79,
+    "fail": 0,
+    "undecided": 21,
+    "days_to_pass_median": 5.0
+   },
+   "eval_new": {
+    "acct": "Builder 50K",
+    "starts": 48,
+    "pass": 73,
+    "fail": 0,
+    "undecided": 27,
+    "days_to_pass_median": 4
+   }
+  },
+  "M1A": {
+   "bot": "ATLAS",
+   "kind": "mod",
+   "measured": 79,
+   "changed": 18,
+   "base_sumR": 56.94,
+   "new_sumR": 51.59,
+   "adds_R": -5.34,
+   "adds_usd": -1336,
+   "p": 0.5407,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 79,
+     "adds_R": -5.34
+    }
+   },
+   "money_base": {
+    "n": 79,
+    "per_week": 3.61,
+    "pf": 2.56,
+    "net": 14234,
+    "per_month": 2830,
+    "maxdd": -1303,
+    "win": 51,
+    "meanR": 0.721
+   },
+   "money_new": {
+    "n": 79,
+    "per_week": 3.61,
+    "pf": 2.36,
+    "net": 12898,
+    "per_month": 2564,
+    "maxdd": -1585,
+    "win": 46,
+    "meanR": 0.653
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 60,
+    "pass": 67,
+    "fail": 25,
+    "undecided": 8,
+    "days_to_pass_median": 4.0
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 60,
+    "pass": 63,
+    "fail": 30,
+    "undecided": 7,
+    "days_to_pass_median": 4.5
+   }
+  },
+  "M2L": {
+   "bot": "LIT",
+   "kind": "mod",
+   "measured": 48,
+   "changed": 4,
+   "base_sumR": 25.54,
+   "new_sumR": 23.93,
+   "adds_R": -1.62,
+   "adds_usd": -809,
+   "p": 0.6587,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 48,
+     "adds_R": -1.62
+    }
+   },
+   "money_base": {
+    "n": 48,
+    "per_week": 2.17,
+    "pf": 2.13,
+    "net": 12772,
+    "per_month": 2506,
+    "maxdd": -3126,
+    "win": 48,
+    "meanR": 0.532
+   },
+   "money_new": {
+    "n": 48,
+    "per_week": 2.17,
+    "pf": 2.06,
+    "net": 11962,
+    "per_month": 2347,
+    "maxdd": -3126,
+    "win": 48,
+    "meanR": 0.498
+   },
+   "eval_base": {
+    "acct": "Builder 50K",
+    "starts": 48,
+    "pass": 79,
+    "fail": 0,
+    "undecided": 21,
+    "days_to_pass_median": 5.0
+   },
+   "eval_new": {
+    "acct": "Builder 50K",
+    "starts": 48,
+    "pass": 77,
+    "fail": 0,
+    "undecided": 23,
+    "days_to_pass_median": 5
+   }
+  },
+  "M2A": {
+   "bot": "ATLAS",
+   "kind": "mod",
+   "measured": 79,
+   "changed": 6,
+   "base_sumR": 56.94,
+   "new_sumR": 66.43,
+   "adds_R": 9.49,
+   "adds_usd": 2373,
+   "p": 0.0005,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 79,
+     "adds_R": 9.49
+    }
+   },
+   "money_base": {
+    "n": 79,
+    "per_week": 3.61,
+    "pf": 2.56,
+    "net": 14234,
+    "per_month": 2830,
+    "maxdd": -1303,
+    "win": 51,
+    "meanR": 0.721
+   },
+   "money_new": {
+    "n": 79,
+    "per_week": 3.61,
+    "pf": 2.88,
+    "net": 16608,
+    "per_month": 3301,
+    "maxdd": -1303,
+    "win": 52,
+    "meanR": 0.841
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 60,
+    "pass": 67,
+    "fail": 25,
+    "undecided": 8,
+    "days_to_pass_median": 4.0
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 60,
+    "pass": 78,
+    "fail": 17,
+    "undecided": 5,
+    "days_to_pass_median": 4
+   }
+  },
+  "E1": {
+   "bot": "ATLAS",
+   "kind": "mod",
+   "measured": 80,
+   "changed": 2,
+   "base_sumR": 55.92,
+   "new_sumR": 56.04,
+   "adds_R": 0.12,
+   "adds_usd": 29,
+   "p": 0.2439,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 80,
+     "adds_R": 0.11
+    }
+   },
+   "money_base": {
+    "n": 80,
+    "per_week": 3.66,
+    "pf": 2.49,
+    "net": 13980,
+    "per_month": 2779,
+    "maxdd": -1303,
+    "win": 50,
+    "meanR": 0.699
+   },
+   "money_new": {
+    "n": 80,
+    "per_week": 3.66,
+    "pf": 2.5,
+    "net": 14009,
+    "per_month": 2785,
+    "maxdd": -1295,
+    "win": 50,
+    "meanR": 0.7
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 60,
+    "pass": 67,
+    "fail": 25,
+    "undecided": 8,
+    "days_to_pass_median": 4.0
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 60,
+    "pass": 67,
+    "fail": 25,
+    "undecided": 8,
+    "days_to_pass_median": 4.0
+   }
+  },
+  "D1": {
+   "bot": "ATLAS",
+   "kind": "filter",
+   "measured": 10,
+   "changed": 5,
+   "base_sumR": 2.36,
+   "new_sumR": 3.9,
+   "adds_R": 1.54,
+   "adds_usd": 384,
+   "p": 0.1299,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 10,
+     "adds_R": 1.54
+    }
+   },
+   "money_base": {
+    "n": 10,
+    "per_week": 0.46,
+    "pf": 1.46,
+    "net": 591,
+    "per_month": 118,
+    "maxdd": -508,
+    "win": 50,
+    "meanR": 0.236
+   },
+   "money_new": {
+    "n": 5,
+    "per_week": 0.23,
+    "pf": 2.92,
+    "net": 975,
+    "per_month": 195,
+    "maxdd": -255,
+    "win": 60,
+    "meanR": 0.78
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 10,
+    "pass": 10,
+    "fail": 0,
+    "undecided": 90,
+    "days_to_pass_median": 2
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 5,
+    "pass": 20,
+    "fail": 0,
+    "undecided": 80,
+    "days_to_pass_median": 2
+   }
+  },
+  "D2": {
+   "bot": "LIT",
+   "kind": "filter",
+   "measured": 2,
+   "changed": 1,
+   "base_sumR": 2.63,
+   "new_sumR": 1.49,
+   "adds_R": -1.14,
+   "adds_usd": -570,
+   "p": 0.4893,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 2,
+     "adds_R": -1.14
+    }
+   },
+   "money_base": {
+    "n": 2,
+    "per_week": 0.39,
+    "pf": null,
+    "net": 1317,
+    "per_month": 1113,
+    "maxdd": 0,
+    "win": 100,
+    "meanR": 1.317
+   },
+   "money_new": {
+    "n": 1,
+    "per_week": 0.19,
+    "pf": null,
+    "net": 747,
+    "per_month": 631,
+    "maxdd": 0,
+    "win": 100,
+    "meanR": 1.494
+   },
+   "eval_base": {
+    "acct": "Builder 50K",
+    "starts": 2,
+    "pass": 0,
+    "fail": 0,
+    "undecided": 100,
+    "days_to_pass_median": null
+   },
+   "eval_new": {
+    "acct": "Builder 50K",
+    "starts": 1,
+    "pass": 0,
+    "fail": 0,
+    "undecided": 100,
+    "days_to_pass_median": null
+   }
+  },
+  "L1L": {
+   "bot": "LIT",
+   "kind": "filter",
+   "measured": 50,
+   "changed": 12,
+   "base_sumR": 23.5,
+   "new_sumR": 16.23,
+   "adds_R": -7.27,
+   "adds_usd": -3633,
+   "p": 0.6302,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 50,
+     "adds_R": -7.26
+    }
+   },
+   "money_base": {
+    "n": 50,
+    "per_week": 2.26,
+    "pf": 1.95,
+    "net": 11748,
+    "per_month": 2305,
+    "maxdd": -3126,
+    "win": 46,
+    "meanR": 0.47
+   },
+   "money_new": {
+    "n": 38,
+    "per_week": 1.72,
+    "pf": 1.84,
+    "net": 8116,
+    "per_month": 1592,
+    "maxdd": -2457,
+    "win": 47,
+    "meanR": 0.427
+   },
+   "eval_base": {
+    "acct": "Builder 50K",
+    "starts": 50,
+    "pass": 78,
+    "fail": 2,
+    "undecided": 20,
+    "days_to_pass_median": 6
+   },
+   "eval_new": {
+    "acct": "Builder 50K",
+    "starts": 38,
+    "pass": 79,
+    "fail": 0,
+    "undecided": 21,
+    "days_to_pass_median": 6.5
+   }
+  },
+  "L1A": {
+   "bot": "ATLAS",
+   "kind": "filter",
+   "measured": 80,
+   "changed": 12,
+   "base_sumR": 55.92,
+   "new_sumR": 55.47,
+   "adds_R": -0.46,
+   "adds_usd": -114,
+   "p": 0.1294,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 80,
+     "adds_R": -0.46
+    }
+   },
+   "money_base": {
+    "n": 80,
+    "per_week": 3.66,
+    "pf": 2.49,
+    "net": 13980,
+    "per_month": 2779,
+    "maxdd": -1303,
+    "win": 50,
+    "meanR": 0.699
+   },
+   "money_new": {
+    "n": 68,
+    "per_week": 3.11,
+    "pf": 2.81,
+    "net": 13866,
+    "per_month": 2757,
+    "maxdd": -1063,
+    "win": 53,
+    "meanR": 0.816
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 60,
+    "pass": 67,
+    "fail": 25,
+    "undecided": 8,
+    "days_to_pass_median": 4.0
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 52,
+    "pass": 81,
+    "fail": 12,
+    "undecided": 8,
+    "days_to_pass_median": 5.0
+   }
+  },
+  "R1": {
+   "bot": "ATLAS",
+   "kind": "filter",
+   "measured": 80,
+   "changed": 2,
+   "base_sumR": 55.92,
+   "new_sumR": 57.98,
+   "adds_R": 2.06,
+   "adds_usd": 515,
+   "p": 0.0615,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 80,
+     "adds_R": 2.06
+    }
+   },
+   "money_base": {
+    "n": 80,
+    "per_week": 3.66,
+    "pf": 2.49,
+    "net": 13980,
+    "per_month": 2779,
+    "maxdd": -1303,
+    "win": 50,
+    "meanR": 0.699
+   },
+   "money_new": {
+    "n": 78,
+    "per_week": 3.57,
+    "pf": 2.64,
+    "net": 14496,
+    "per_month": 2882,
+    "maxdd": -1224,
+    "win": 51,
+    "meanR": 0.743
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 60,
+    "pass": 67,
+    "fail": 25,
+    "undecided": 8,
+    "days_to_pass_median": 4.0
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 58,
+    "pass": 71,
+    "fail": 22,
+    "undecided": 7,
+    "days_to_pass_median": 4
+   }
+  },
+  "R2": {
+   "bot": "ATLAS",
+   "kind": "mod",
+   "measured": 79,
+   "changed": 36,
+   "base_sumR": 56.94,
+   "new_sumR": 33.02,
+   "adds_R": -23.91,
+   "adds_usd": -5979,
+   "p": 0.943,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 79,
+     "adds_R": -23.92
+    }
+   },
+   "money_base": {
+    "n": 79,
+    "per_week": 3.61,
+    "pf": 2.56,
+    "net": 14234,
+    "per_month": 2830,
+    "maxdd": -1303,
+    "win": 51,
+    "meanR": 0.721
+   },
+   "money_new": {
+    "n": 79,
+    "per_week": 3.61,
+    "pf": 1.98,
+    "net": 8256,
+    "per_month": 1641,
+    "maxdd": -3214,
+    "win": 32,
+    "meanR": 0.418
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 60,
+    "pass": 67,
+    "fail": 25,
+    "undecided": 8,
+    "days_to_pass_median": 4.0
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 60,
+    "pass": 52,
+    "fail": 40,
+    "undecided": 8,
+    "days_to_pass_median": 4
+   }
+  },
+  "R3": {
+   "bot": "ATLAS",
+   "kind": "filter",
+   "measured": 80,
+   "changed": 42,
+   "base_sumR": 55.92,
+   "new_sumR": 23.14,
+   "adds_R": -32.79,
+   "adds_usd": -8196,
+   "p": 0.6197,
+   "halves": {
+    "h1_2026": {
+     "n": 0,
+     "adds_R": 0
+    },
+    "h2_2026": {
+     "n": 80,
+     "adds_R": -32.79
+    }
+   },
+   "money_base": {
+    "n": 80,
+    "per_week": 3.66,
+    "pf": 2.49,
+    "net": 13980,
+    "per_month": 2779,
+    "maxdd": -1303,
+    "win": 50,
+    "meanR": 0.699
+   },
+   "money_new": {
+    "n": 38,
+    "per_week": 1.74,
+    "pf": 2.75,
+    "net": 5784,
+    "per_month": 1150,
+    "maxdd": -1539,
+    "win": 63,
+    "meanR": 0.609
+   },
+   "eval_base": {
+    "acct": "Builder 25K",
+    "starts": 60,
+    "pass": 67,
+    "fail": 25,
+    "undecided": 8,
+    "days_to_pass_median": 4.0
+   },
+   "eval_new": {
+    "acct": "Builder 25K",
+    "starts": 32,
+    "pass": 72,
+    "fail": 6,
+    "undecided": 22,
+    "days_to_pass_median": 5
+   }
+  },
+  "B1": {
+   "measured": 50,
+   "x1.5_n": 14,
+   "x1.5_meanR": 0.659,
+   "rest_meanR": 0.396,
+   "p": 0.3528,
+   "adds_usd": 2308
+  },
+  "B2": {
+   "measured": 50,
+   "x1.5_n": 20,
+   "x1.5_meanR": 0.055,
+   "rest_meanR": 0.747,
+   "p": 0.8806,
+   "adds_usd": 275
+  },
+  "holm": {
+   "M2A": 0.006,
+   "R1": 0.6765,
+   "L1A": 1.0,
+   "D1": 1.0,
+   "E1": 1.0,
+   "M1L": 1.0,
+   "D2": 1.0,
+   "M1A": 1.0,
+   "R3": 1.0,
+   "L1L": 1.0,
+   "M2L": 1.0,
+   "R2": 1.0
+  },
+  "E0_ref": {
+   "n": 80,
+   "fill_pct": 91,
+   "adds_usd": -2187,
+   "missed_R": 12.61,
+   "missed_winners_3R": 2
+  }
+ },
+ "proxy_lead": {
+  "M1L": false,
+  "M1A": false,
+  "M2L": false,
+  "M2A": false,
+  "E1": false,
+  "D1": false,
+  "D2": false,
+  "L1L": false,
+  "L1A": false,
+  "R1": false,
+  "R2": false,
+  "R3": false
+ }
+}
