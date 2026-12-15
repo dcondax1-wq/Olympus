@@ -86,6 +86,24 @@ def poll_stages_block(ps) -> dict | None:
             "recent_ms": [_i(x) for x in (ps.get("recent_ms") or [])[-10:]]}
 
 
+def poll_steps_block(ps, opens=None) -> dict | None:
+    """health.poll.steps (engine/live.py poll_once, night-1215-loopspeed): the last poll's wall ms per step (bars, lit_run,
+    route, atlas, es_learn, brain, ...), the read-only steps deferred to keep the +2 s / +32 s schedule, and ATLAS's last
+    5m-open probes {tb, age_s (poll start), probe_s, send_s}: seconds after the open. Small (< 1.5 KB). None = not there."""
+    if not isinstance(ps, dict) or not isinstance(ps.get("ms"), dict):
+        return None
+    num = lambda x: round(float(x), 1) if isinstance(x, (int, float)) else None
+    pr = lambda o: {k: (_i(o.get(k)) if k == "tb" else num(o.get(k))) for k in ("tb", "age_s", "probe_s", "send_s") if k in o}
+    out = {"t": _i(ps.get("t")), "total_ms": _i(ps.get("total_ms")),
+           "ms": {clean_text(k, 24): _i(v) for k, v in list(ps["ms"].items())[:30]},
+           "deferred": [clean_text(x, 24) for x in (ps.get("deferred") or [])[:10]]}
+    if isinstance(ps.get("atlas_open"), dict):
+        out["atlas_open"] = pr(ps["atlas_open"])
+    if isinstance(opens, list) and opens:
+        out["atlas_opens"] = [pr(o) for o in opens[-12:] if isinstance(o, dict)]
+    return out
+
+
 def bg_block(b) -> dict | None:
     """health.poll.bg: the background worker process (engine/bg_worker.py) that runs the paper work off the trading process:
     on / why off, its pid, jobs done, errors, restarts, the last job of each kind (wall / CPU ms). Small. None before it."""
@@ -836,7 +854,8 @@ def pc_health(bot, now=None) -> dict:
                      "errors": _i(getattr(bot, "errors", 0)), "consecutive_errors": _i(h.get("consecutive_errors")),
                      "last_error": clean_text(h.get("last_error"), 160), "last_error_t": _i(h.get("last_error_t")),
                      "poll_ms": _i(h.get("poll_ms")), "lit_ms": _i(h.get("lit_ms")), "bg": bg_block(h.get("bg")),
-                     "stages": poll_stages_block(h.get("poll_stages"))},
+                     "stages": poll_stages_block(h.get("poll_stages")),
+                     "steps": poll_steps_block(h.get("poll_steps"), h.get("atlas_opens"))},
             "lit": {**_lit_stage(st), "setups_today": len(sigs), "last_setup": last_sig,
                     "day_trades": _i(st.get("day_trades")), "price": _f(st.get("price"))},
             "orders": {"today": len(sent), "entries_today": len(entries), "last": last_order,
