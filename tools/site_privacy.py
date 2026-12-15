@@ -402,7 +402,8 @@ def canaries(state_path: str | None = None, env=None, git: bool = True, handles:
                 if not v or BOT_IDENTITY.search(v):
                     continue
                 if i % 2:
-                    out.append(("a git author email", v))
+                    if "@" in v and len(v) >= 6:   # a placeholder like "x" is no email (it matched every file with an x)
+                        out.append(("a git author email", v))
                 elif " " in v or (handles and v.lower() not in handles and len(v) >= 5):
                     out.append(("a git author name", v))
     home = env.get("OLYMPUS_HOME") or os.path.join(env.get("USERPROFILE") or os.path.expanduser("~"), ".olympus")

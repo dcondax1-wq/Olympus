@@ -402,6 +402,10 @@ def part_f():
             p2.on("pageerror", lambda e: errs.append(str(e)))
             p2.route("**/ntfy.sh/**", lambda r: r.fulfill(status=200, body=""))
             p2.route("**/board/board.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(stale)))
+            # pin the plan's date older than the stale copy's rows (the live accounts.json date moves; a newer plan rightly wins the stage)
+            _plan = json.load(open(os.path.join(ROOT, "tools", "web_public", "business", "accounts.json"), encoding="utf-8"))
+            _plan["updated"] = "2026-11-17"
+            p2.route("**/business/accounts.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(_plan)))
             p2.goto(base)
             p2.wait_for_function("window.BOARD && window.BOARD.last")
             ban = p2.evaluate("(() => { const b = document.getElementById('silent'); const r = b.getBoundingClientRect(); return { hidden: b.hidden, h: r.height, bg: getComputedStyle(b).backgroundColor, t: b.textContent }; })()")

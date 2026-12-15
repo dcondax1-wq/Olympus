@@ -1,4 +1,6 @@
 # STATE (read first in every chat, update at the end; owner's words in quotes)
+**Start every chat:** 1. `python tools/board.py read` (accounts, newest events, owner notes not answered, PC last report / STALE;
+docs/BOARD.md). 2. Read this file. 3. Answer owner notes with `python tools/board.py note "..." --answers all`.
 
 Updated 2026-12-15 ~03:35 UTC: OWNER DIRECTIVE "Project ASCENDANCY" saved in docs/ASCENDANCY.md (paste cut off mid-section 12; asked the owner for the rest). Home Screen + Forge intro LOCKED. Added 7 cloud lanes (tag ascendancy): inventory (s2), hermes (s9), chronos (s8), execlab (s10), atlaslate (s11), kalshi (P3), security (P9); expanded pcsilence -> ARGUS (s4-5, incidents schema logs/argus/incidents.jsonl), selfheal (s7 tiers), pcsetup (s6), loopspeed (s8 waterfall), rolllevels (s12). day-latefix now HELD until atlaslate compares 45 s / 75 s / on-time / adverse-price limit (s11 says register them as separate experiments); land the winner before 16:00 ET. Done by 08:00 ET.
 Updated 2026-12-15 ~03:45 UTC: OWNER 12-14 22:45 ET: "study everything around order flow for the whole night, don't give me it doesn't work, work around it and through it. Low agents, save usage; when things finish push and be done, then run small amounts of work." Order flow = 2 lanes only: ofnew (extended to all night: filters -> why they fail -> trade management, execution, day-type gate, untested literature; proxy for 2021-25) and NEW ofdata (session_01EwJ4kQxixXEQMeFmRiAYJY: pull the PC's full tick year as 1m footprint summaries, DOM recorder flag OFF, calibrated delta proxy). No more lanes tonight.
@@ -17,8 +19,6 @@ Updated 2026-12-14 ~07:45 ET (owner "ship it": Knowledge Graph + 6th bottom tab 
 
 Updated 2026-11-23 ~04:00 ET (night 2026-11-22/23: alerts, payouts, Rapid 50K, rule watch, fleet manager, brief, Decide triage; see Recent findings). Older detail and superseded lines: docs/STATE_HISTORY.md (full previous STATE.md verbatim, 2026-11-16 snapshot).
 Owner wants SHORT replies ("be simple and to the point. You send too much info."): a few lines, one small table max.
-**Start every chat:** 1. `python tools/board.py read` (accounts, newest events, owner notes not answered, PC last report / STALE;
-docs/BOARD.md). 2. Read this file. 3. Answer owner notes with `python tools/board.py note "..." --answers all`.
 Updated 2026-11-16 ~04:00 ET (night teams A-E + W1 + W2 merged, shipped beaafb7; bot checks green: lit_live --quick OK, NT selftest OK, ATLAS 47/47).
 
 - Error sweep (big-zeroerr2 2026-11-26, docs/ERROR_SWEEP_2026-11-26.md): the 11-25 server hang (17:22-00:36 ET, nobody told)
