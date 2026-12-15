@@ -94,7 +94,7 @@ def part_a():
           not re.search(bad, js + cj) and "textContent" in js and "fetch(" not in cj and "document." not in cj, re.findall(bad, js + cj)[:4])
     check("a. pnl.html: phone viewport, one h1, a polite status chip, the PC feed before the page module, no outside address",
           "viewport-fit=cover" in h and h.count("<h1") == 1 and 'aria-live="polite"' in h and h.index("pc_feed.js") < h.index('src="pnl.js') and not re.search(r"https?://", h))
-    check("a. OLYMPUS NIGHT colors, no brown / olive", all(c in css for c in ("#000", "#16131e", "#3e255e", "#4d2e76", "#9d59ee", "#f1c14b", "#77db89"))
+    check("a. NQ Summit colors (no violet), no brown / olive", all(c in css for c in ("#0f1012", "#1a1b1e", "#2a2d31", "#f1c14b", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e"))
           and not re.search(r"olive|brown|marble", css, re.I))
     check("a. no font under 12 px", not [m for m in re.findall(r"font-size:\s*(\d+)px", css) if int(m) < 12])
     idx = AK.read(os.path.join(NQ, "index.html"))

@@ -34,8 +34,8 @@ def test_static():
     check("a. chart.css exists and nqchart.js loads it itself (a link tag at boot: no page edit needed)", "chart.css?v=" in js and "#chartCard" in css)
     tok = re.sub(r"//[^\n]*", "", js[js.index("function tokensRead()"):js.index("const col = (T, k)")])
     cyan = re.findall(r"#(?:67e8f9|22d3ee|06b6d4|0ff|00ffff)\b", tok + css, re.I)
-    check("a. the chart's palette is OLYMPUS NIGHT: mint up #77db89, gold #f1c14b, violet #9d59ee; no cyan, no olive / brown key, no AGORA fallback",
-          "'#77db89'" in tok and "'#f1c14b'" in tok and "'#9d59ee'" in tok and not cyan and "olive" not in tok and "--ag-" not in tok, cyan)
+    check("a. the chart's palette is NQ Summit: mint up #77db89, gold #f1c14b, no violet #9d59ee; no cyan, no olive / brown key, no AGORA fallback",
+          "'#77db89'" in tok and "'#f1c14b'" in tok and "'#9d59ee'" not in tok and not cyan and "olive" not in tok and "--ag-" not in tok, cyan)
     check("a. nqbars.js has no olive account colour any more", "'olive'" not in core.split("const OTHER_COLORS")[1][:80])
     check("a. still text only (no innerHTML / eval), nqbars.js still pure", not re.search(r"\.innerHTML|insertAdjacentHTML|\beval\s*\(", js + core)
           and not re.search(r"\bdocument\.|\bwindow\.|\bfetch\(", re.sub(r"//[^\n]*", "", core)))

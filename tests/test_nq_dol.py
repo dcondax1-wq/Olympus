@@ -2,7 +2,7 @@
 dol.css + dol_core.js (view()), reading nq/dol_hub.json (a "sample": true file ships until the lead copies the research in), reached
 from the NQ home's "Draws" button (index.html #dolDoor, right after #readyDoor).
 
-  a. static: textContent only (no innerHTML / eval / sends), OLYMPUS NIGHT colours (no cyan / brown), reduced motion, the home button
+  a. static: textContent only (no innerHTML / eval / sends), NQ Summit colours (no cyan / brown), reduced motion, the home button
      (brainlink = 44 px, right after Ready), the sample file follows the contract and says "sample": true, no account ids
   b. node (dol_core.js): the ladder (buy-side above / sell-side below the middle price line, rows >= 44 px apart, the gold star on the
      highest-chance pool that is not swept, clear / swept / weak flags, lean), chance as 0-1 or %, NQ prices with quarter ticks, the
@@ -44,8 +44,8 @@ def static():
         check(f"a. {f}: no innerHTML / eval / sends", not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|\beval\(|new Function|sendBeacon|method:\s*['\"](POST|PUT|DELETE)|XMLHttpRequest", src))
         check(f"a. {f}: no cyan / brown", not re.search(r"#0ff\b|#00ffff|cyan|#8b4513|olive|brown", src, re.I))
     css = open(os.path.join(NQ, "dol.css"), encoding="utf-8").read()
-    check("a. dol.css: design system (black, violet #9d59ee, gold #f1c14b, mint #77db89) + reduced motion + 44 px pool rows",
-          all(c in css for c in ("#000", "#9d59ee", "#f1c14b", "#77db89")) and "prefers-reduced-motion" in css and "height:44px" in css)
+    check("a. dol.css: NQ Summit (#0f1012, gold, mint; no violet) + reduced motion + 44 px pool rows",
+          all(c in css for c in ("#0f1012", "#f1c14b", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and "prefers-reduced-motion" in css and "height:44px" in css)
     h = open(os.path.join(NQ, "dol.html"), encoding="utf-8").read()
     check("a. dol.html: core before page script, nqnav dock, the four sections, footer paper line + SAMPLE banner",
           h.index("dol_core.js") < h.index("dol.js?v=") and "nqnav.js" in h and all(s in h for s in ("Where NQ wants to go", "Do draws work?", "What gets hit",

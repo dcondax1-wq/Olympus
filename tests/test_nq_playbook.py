@@ -41,8 +41,8 @@ def static():
         check(f"a. {f}: no innerHTML / eval / sends, no cyan / brown", not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|\beval\(|new Function|sendBeacon|method:\s*['\"]POST|XMLHttpRequest|command\.json", src)
               and not re.search(r"#0ff\b|#00ffff|cyan|#8b4513|olive|brown", src, re.I))
     css = read("tools", "web_public", "nq", "playbook.css")
-    check("a. playbook.css: black, cards #16131e, violet #9d59ee, gold #f1c14b, mint #77db89 + reduced motion",
-          all(c in css for c in ("#000", "#16131e", "#9d59ee", "#f1c14b", "#77db89")) and "prefers-reduced-motion" in css)
+    check("a. playbook.css: NQ Summit (#0f1012 page, #1a1b1e cards, gold, mint; no violet) + reduced motion",
+          all(c in css for c in ("#0f1012", "#1a1b1e", "#f1c14b", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and "prefers-reduced-motion" in css)
     check("a. nqfeed.js right after pc_feed.js in <head>; the way back to NQ", '<script src="../pc_feed.js"></script><script src="nqfeed.js?v=3"></script>' in h.split("</head>")[0] and 'href="index.html"' in h)
     blocks = re.findall(r'<details class="pb[^"]*" id="([^"]+)"[^>]*>(.*?)</details>', h, re.S)
     check("a. the 8 cards in order", [b[0] for b in blocks] == CARDS, [b[0] for b in blocks])

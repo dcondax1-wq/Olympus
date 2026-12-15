@@ -122,8 +122,8 @@ def part_a():
     check("a. read only: no innerHTML / insertAdjacentHTML / eval / storage / POST / sendBeacon",
           not re.search(r"innerHTML|insertAdjacentHTML|\beval\(|localStorage|sessionStorage|method:\s*['\"]POST|sendBeacon", js))
     check("a. no outside URL (the PC feed comes from status_feed.json)", not re.search(r"https?://(?!www\.w3\.org)", js + files["live.html"]))
-    check("a. OLYMPUS NIGHT: black, cards #16131e, violet #3e255e / #4d2e76 / #9d59ee, gold #f1c14b, mint #77db89; no brown",
-          all(c in files["live.css"] for c in ("#000", "#16131e", "#3e255e", "#4d2e76", "#9d59ee", "#f1c14b", "#77db89")))
+    check("a. NQ Summit (2026-12-15): page #0f1012, cards #1a1b1e, lines #2a2d31, gold #f1c14b, mint #77db89; no violet",
+          all(c in files["live.css"] for c in ("#0f1012", "#1a1b1e", "#2a2d31", "#f1c14b", "#77db89")) and not any(v in files["live.css"].lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")))
     m = re.search(r"POLL_MS = (\d+)", files["livecore.js"])
     check("a. the feed is asked every 15-30 s, only while visible", m and 15000 <= int(m.group(1)) <= 30000 and "visibilityState" in files["live.js"], m and m.group(1))
     nq = open(os.path.join(NQ, "index.html"), encoding="utf-8").read()

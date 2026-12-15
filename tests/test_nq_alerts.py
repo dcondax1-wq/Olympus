@@ -57,8 +57,8 @@ def static():
         check(f"a. {f}: no innerHTML / eval / sends", not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|\beval\(|new Function|sendBeacon|method:\s*['\"]POST|XMLHttpRequest", src))
         check(f"a. {f}: no cyan / brown", not re.search(r"#0ff\b|#00ffff|cyan|#8b4513|olive|brown", src, re.I))
     css = open(os.path.join(NQ, "alerts.css"), encoding="utf-8").read()
-    check("a. alerts.css: black, violet #9d59ee, gold #f1c14b, mint #77db89, cards #16131e + reduced motion",
-          all(c in css for c in ("#000", "#9d59ee", "#f1c14b", "#77db89", "#16131e")) and "prefers-reduced-motion" in css)
+    check("a. alerts.css: NQ Summit (#0f1012 page, #1a1b1e cards, gold, mint; no violet) + reduced motion",
+          all(c in css for c in ("#0f1012", "#1a1b1e", "#f1c14b", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and "prefers-reduced-motion" in css)
     h = open(os.path.join(NQ, "alerts.html"), encoding="utf-8").read()
     check("a. alerts.html: nqfeed.js right after pc_feed.js in <head>, core before the page script, way back to NQ",
           '<script src="../pc_feed.js"></script><script src="nqfeed.js?v=3"></script>' in h.split("</head>")[0]

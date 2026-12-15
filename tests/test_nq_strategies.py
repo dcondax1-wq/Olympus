@@ -2,7 +2,7 @@
 strategies.js / strategies.css + strategies_core.js (view()), reading nq/strategies.json (research-strategy-learn's export; a "sample": true
 file ships first) and the PC's public post through NQ_FEED; reached from the NQ home's "Strategies" button (#stratDoor, right after #dolDoor).
 
-  a. static: textContent only (no innerHTML / eval / sends), OLYMPUS NIGHT colours (no cyan / brown), reduced motion, nqfeed right after
+  a. static: textContent only (no innerHTML / eval / sends), NQ Summit colours (no cyan / brown), reduced motion, nqfeed right after
      pc_feed, the home button (brainlink, after Draws, before Week), the sample follows the contract and says "sample": true, no account ids
   b. node (strategies_core.js): six cards in order; today's ATLAS MACD long (50K +$1,016, 25K #2 +$339, Rapid +$340, ATLAS funded $0 by hand)
      is ONE MACD trade on 4 accounts (+$1,695, +8.00R) matched by entry time; LIT week / month; an ATLAS row the post does not name stays
@@ -92,8 +92,8 @@ def static():
         check(f"a. {f}: no innerHTML / eval / sends", not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|\beval\(|new Function|sendBeacon|method:\s*['\"](POST|PUT|DELETE)|XMLHttpRequest", src))
         check(f"a. {f}: no cyan / brown", not re.search(r"#0ff\b|#00ffff|cyan|#8b4513|olive|brown", src, re.I))
     css = open(os.path.join(NQ, "strategies.css"), encoding="utf-8").read()
-    check("a. strategies.css: black, violet #9d59ee, gold #f1c14b, mint #77db89, reduced motion, 44 px room links",
-          all(c in css for c in ("#000", "#9d59ee", "#f1c14b", "#77db89")) and "prefers-reduced-motion" in css and "min-height:44px" in css)
+    check("a. strategies.css: NQ Summit (#0f1012, gold, mint; no violet), reduced motion, 44 px room links",
+          all(c in css for c in ("#0f1012", "#f1c14b", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and "prefers-reduced-motion" in css and "min-height:44px" in css)
     h = open(os.path.join(NQ, "strategies.html"), encoding="utf-8").read()
     check("a. strategies.html: nqfeed right after pc_feed, core before page script, nqnav dock, SAMPLE banner, as-of, paper line",
           '<script src="../pc_feed.js"></script><script src="nqfeed.js?v=3"></script>' in h and h.index("strategies_core.js") < h.index("strategies.js?v=")
