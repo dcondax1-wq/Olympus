@@ -476,3 +476,18 @@ data/poseidon_signal.json*
 data/poseidon_state_*.json*
 data/of_lane_seed.json*
 tests/out/
+
+# security 2026-12-15 (night-1215-security): generic secret file names a tool or a helper could drop in the tree (none tracked)
+credentials*.json
+**/credentials*.json
+secrets*.json
+**/secrets*.json
+service-account*.json
+*_key.json
+.netrc
+_netrc
+.npmrc
+.pypirc
+data/push*.json
+oauth_token.json
+**/oauth_token.json

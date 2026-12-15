@@ -898,5 +898,8 @@ SLOW.add("wc_depts")
 
 AREAS["pc"].append("of1m")                 # night-1215-ofdata: engine/of1m (1-minute order flow, OFF) + datafeed "of1m" asks + data_pull --of-harvest
 
+AREAS["pc"].append("autoupdate_trust")   # security 2026-12-15: the PC only takes code from the trusted repo + release branch
+
+
 if __name__ == "__main__":
     sys.exit(main())

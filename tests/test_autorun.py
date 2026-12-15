@@ -47,10 +47,13 @@ class FakeShell(au.Shell):
         self.pip_fail = pip_fail
         self.changed = changed
         self.answers = answers or {}
+        self.url = "https://github.com/dcondax1-wq/olympus.git"   # security 2026-12-15: the trusted source
 
     def git(self, *args, timeout=120):
         self.calls.append(("git",) + args)
         a = list(args)
+        if a[:2] == ["remote", "get-url"]:
+            return (0, self.url + "\n") if self.url else (2, "error: No such remote\n")
         if a[:2] == ["rev-parse", "--abbrev-ref"]:
             return 0, self.branch + "\n"
         if a == ["rev-parse", "HEAD"]:
