@@ -1,0 +1,127 @@
+<!doctype html><meta charset="utf-8"><title>Intro 1 Signal Ring</title>
+<canvas id="c" style="width:1080px;height:1920px;display:block"></canvas>
+<script type="module">
+// INTRO 1 "SIGNAL RING": the last ~2 days of real NQ 5-min closes wrapped into a ring of light; a signal pulse
+// draws it, radar pings answer, then the ring folds into one price line under the title.
+import { THREE, C, rng, seg, mix, ease, clamp, nq, glowPoints, glowLines, stage, title, page } from './film.js';
+const D = await nq();
+const S = stage(document.getElementById('c'), 42);
+const { scene, cam } = S;
+const R = 5.6, N = 6000, P = D.ring, lo = Math.min(...P), hi = Math.max(...P);
+const vAt = (i) => { const k = i / N * (P.length - 1), j = Math.floor(k), f = k - j; return ((P[j] + (P[Math.min(j + 1, P.length - 1)] - P[j]) * f) - lo) / (hi - lo); };
+const up = (i) => { const j = Math.floor(i / N * (P.length - 1)); return P[Math.min(j + 3, P.length - 1)] >= P[j]; };
+const rnd = rng(7);
+const ring = new THREE.Group(); scene.add(ring);
+const pts = glowPoints(N + 1); ring.add(pts);
+const jit = Array.from({ length: N }, () => [rnd() - 0.5, rnd() - 0.5, rnd() - 0.5, rnd()]);
+const NS = 900, sparks = glowPoints(NS); ring.add(sparks);
+const sp = Array.from({ length: NS }, () => [rnd(), rnd() * 0.9 + 0.6, rnd() - 0.5, rnd()]);
+const neb = glowPoints(14); scene.add(neb);
+const nb = Array.from({ length: 14 }, (_, i) => [ (rnd() - 0.5) * 50, (rnd() - 0.5) * 80, -70 - rnd() * 40, 18 + rnd() * 26, [C.cyan, C.pink, C.gold][i % 3]]);
+const ticks = glowLines(120); ring.add(ticks);
+const pings = glowLines(4 * 160); ring.add(pings);
+const stars = glowPoints(900); scene.add(stars);
+const st = Array.from({ length: 900 }, () => { const a = rnd() * 6.283, z = -40 - rnd() * 160, r = 20 + rnd() * 120; return [Math.cos(a) * r, Math.sin(a) * r * 1.8, z, rnd()]; });
+const grid = glowLines(2 * 31); scene.add(grid);
+const ttl = title();
+const NH = 1400, halo = glowPoints(NH); scene.add(halo);           // orbital ring that circles the title
+const hj = Array.from({ length: NH }, () => [rnd(), rnd() - 0.5, rnd()]);
+const ND = 420, dust = glowPoints(ND); scene.add(dust);            // gold dust drifting up through the frame
+const dj = Array.from({ length: ND }, () => [(rnd() - 0.5) * 22, (rnd() - 0.5) * 34, -2 - rnd() * 14, rnd()]);
+const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+
+page((t) => {
+  // camera: slow push in, gentle orbit, then square-on for the title
+  const fold = ease.inOut(seg(t, 3.9, 4.75));
+  cam.position.set(Math.sin(t * 0.35) * 2.6 * (1 - fold), mix(mix(9.5, 5.5, ease.out(seg(t, 0, 3.8))), 0, fold), mix(mix(36, 25.5, ease.out(seg(t, 0, 3.8))), 24, fold));
+  cam.lookAt(0, mix(0, -0.6, fold), 0);
+  ring.rotation.set(mix(1.08, 0, fold), mix(t * 0.22, 0, fold), mix(0.12, 0, fold));
+
+  const head = 2 * Math.PI * seg(t, 0.9, 3.7) * 1.0;      // the signal's angle while it draws the ring
+  const flare = ease.out(seg(t, 3.55, 3.9)) * (1 - seg(t, 4.0, 4.6));
+  for (let i = 0; i < N; i++) {
+    const a = i / N * Math.PI * 2, v = vAt(i), j = jit[i];
+    const delay = 0.25 + (i / N) * 2.9, f = ease.out(seg(t, delay, delay + 0.9));
+    const r = R + (v - 0.5) * 2.4 + j[0] * 0.42;
+    const sw = (1 - f) * 2.4;
+    let x = Math.cos(a + sw) * r * f, y = j[1] * 0.55 * f + (1 - f) * j[2] * 0.6, z = Math.sin(a + sw) * r * f;
+    // fold: every particle slides to its place on one flat price line (x = time, y = price)
+    const lx = -5.4 + 10.8 * (i / N), ly = -3.15 + (v - 0.5) * 1.5 + j[1] * 0.03;
+    x = mix(x, lx, fold); y = mix(y, ly, fold); z = mix(z, 0, fold);
+    let d = head - a; if (d < 0) d += 99;                      // behind the head = trail
+    const trail = t < 3.8 ? Math.exp(-d * 4.5) : 0;
+    const base = up(i) ? C.mint : C.pink;
+    const col = trail > 0.5 ? C.white : (i % 5 === 0 ? C.gold : base);
+    const after = seg(t, 4.75, 5.4);                           // the line shimmers under the title
+    const sh = after * (0.5 + 0.5 * Math.sin((i / N) * 40 - t * 9)) ** 6;
+    const k = f * (0.55 + trail * 1.15 + flare * 1.4 + sh * 1.8) + (1 - f) * 0.2 * seg(t, 0.1, 0.6);
+    pts.set(i, x, y, z, col, k, (0.17 + trail * 0.1 + j[3] * 0.08) * (1 + flare * 0.7) * mix(1, 0.75, fold));
+  }
+  // the signal head + the opening spark
+  const hk = seg(t, 0.0, 0.5) * (1 - seg(t, 3.7, 4.0));
+  const ha = Math.min(head, 2 * Math.PI), hr = R + (vAt(Math.min(N - 1, Math.floor(ha / (2 * Math.PI) * N))) - 0.5) * 2.4;
+  const spark = 1 - seg(t, 0.9, 1.3);
+  pts.set(N, mix(Math.cos(ha) * hr, 0, spark), 0, mix(Math.sin(ha) * hr, 0, spark), C.white, hk * (1.5 + spark * 2.2 * (0.6 + 0.4 * Math.sin(t * 30))), 0.42 + spark * 0.9);
+  pts.done();
+  // sparks flung off the signal head (each spark is born where the head was, flies outward, fades)
+  for (let i = 0; i < NS; i++) {
+    const s = sp[i], born = 0.95 + s[0] * 2.75, age = t - born, life = 0.55 + s[3] * 0.6;
+    if (age < 0 || age > life || t > 3.95) { sparks.set(i, 0, 0, 0, C.white, 0, 0); continue; }
+    const a = 2 * Math.PI * seg(born, 0.9, 3.7), rr = R + (vAt(Math.floor(a / (2 * Math.PI) * (N - 1))) - 0.5) * 2.4, q = age / life;
+    const out = rr + s[1] * 2.6 * ease.out(q), up2 = s[2] * 2.4 * q - 1.2 * q * q;
+    sparks.set(i, Math.cos(a - q * 0.25) * out, up2, Math.sin(a - q * 0.25) * out, s[3] > 0.7 ? C.gold : C.white, (1 - q) ** 2 * 1.6, 0.09 + 0.05 * (1 - q));
+  }
+  sparks.done();
+  for (let i = 0; i < 14; i++) { const n = nb[i]; neb.set(i, n[0] + Math.sin(t * 0.2 + i) * 2, n[1], n[2], n[4], 0.05 * seg(t, 0, 1.5), n[3]); }
+  neb.done();
+
+  // dial ticks
+  for (let i = 0; i < 120; i++) {
+    const a = i / 120 * Math.PI * 2, k = ease.out(seg(t, 0.7 + i / 120 * 0.8, 1.2 + i / 120 * 0.8)) * (1 - fold) * (i % 10 === 0 ? 0.55 : 0.18);
+    const r0 = R - 1.75 - (i % 10 === 0 ? 0.35 : 0), r1 = R - 1.55;
+    ticks.set(i, v3(Math.cos(a) * r0, 0, Math.sin(a) * r0), v3(Math.cos(a) * r1, 0, Math.sin(a) * r1), C.gold, k, C.gold, k);
+  }
+  ticks.done();
+  // radar pings
+  [1.0, 1.75, 2.5, 3.25].forEach((t0, p) => {
+    const q = seg(t, t0, t0 + 1.5), rr = mix(0.3, R * 2.1, ease.out(q)), k = q > 0 && q < 1 ? (1 - q) ** 1.6 * 0.9 * (1 - fold) : 0;
+    for (let s = 0; s < 160; s++) {
+      const a0 = s / 160 * Math.PI * 2, a1 = (s + 1) / 160 * Math.PI * 2;
+      pings.set(p * 160 + s, v3(Math.cos(a0) * rr, 0, Math.sin(a0) * rr), v3(Math.cos(a1) * rr, 0, Math.sin(a1) * rr), C.cyan, k, C.cyan, k);
+    }
+  });
+  pings.done();
+  // stars + floor grid
+  for (let i = 0; i < 900; i++) { const s = st[i]; stars.set(i, s[0] + t * 0.6 * (s[3] - 0.5), s[1], s[2] + t * 3, s[3] > 0.85 ? C.gold : s[3] > 0.6 ? C.white : C.cyan, 0.5 * s[3] * seg(t, 0, 1.2) * (0.7 + 0.3 * Math.sin(t * 3 + i)), 1.1); }
+  stars.done();
+  const gk = 0.16 * seg(t, 0.2, 1.6) * (1 - fold * 0.85);
+  for (let i = 0; i <= 30; i++) {
+    const x = -30 + i * 2;
+    grid.set(i, v3(x, -9, 10), v3(x, -9, -60), C.cyan, gk, C.cyan, 0);
+    grid.set(31 + i, v3(-30, -9, 10 - i * 2.3), v3(30, -9, 10 - i * 2.3), C.cyan, gk * (1 - i / 31), C.cyan, gk * (1 - i / 31));
+  }
+  grid.done();
+
+  // orbital ring around the title (tilted ellipse, a comet runs along it)
+  const hk2 = ease.out(seg(t, 4.85, 5.9));
+  const comet = (t - 4.85) * 2.1;
+  for (let i = 0; i < NH; i++) {
+    const h = hj[i], a = h[0] * Math.PI * 2 + t * 0.35, rr = 5.6 + h[1] * 0.35;
+    const x = Math.cos(a) * rr, zz = Math.sin(a) * rr;
+    const tilt = 0.22, y = -0.2 + zz * tilt + h[1] * 0.06, z = -2 + zz * 0.9;
+    let dc = ((comet - a / (Math.PI * 2)) % 1 + 1) % 1;
+    const ck = Math.exp(-dc * 14) * 2.2;
+    const front = zz > 0 ? 1 : 0.45;
+    halo.set(i, x, y, z, ck > 0.6 ? C.white : (h[2] > 0.75 ? C.cyan : C.gold), hk2 * (0.32 + ck) * front, 0.11 + ck * 0.08);
+  }
+  halo.done();
+  for (let i = 0; i < ND; i++) {
+    const d = dj[i], k = seg(t, 4.5, 5.6) * (0.35 + 0.65 * d[3]) * 0.55;
+    const y = ((d[1] + t * (0.8 + d[3] * 1.4) + 17) % 34) - 17;
+    dust.set(i, d[0] + Math.sin(t * 0.7 + i) * 0.3, y, d[2], d[3] > 0.8 ? C.white : C.gold, k, 0.07 + d[3] * 0.06);
+  }
+  dust.done();
+  ttl(seg(t, 4.7, 6.3), -40);
+  S.post(t, { bloom: 1.35 + flare * 0.9, streak: 0.7 + flare, flash: 0.7 * Math.exp(-Math.pow((t - 4.72) / 0.05, 2)), fc: [0.5, 0.36] });
+});
+</script>

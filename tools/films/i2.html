@@ -1,0 +1,129 @@
+<!doctype html><meta charset="utf-8"><title>Intro 2 Price Terrain</title>
+<canvas id="c" style="width:1080px;height:1920px;display:block"></canvas>
+<script type="module">
+// INTRO 2 "PRICE TERRAIN": 48 real NQ sessions x 78 five-minute bars become a neon landscape. A scan line raises it
+// bar by bar while the camera skims the surface, then the camera climbs, the latest session lights up as a gold
+// ridge, a pulse runs through the land and the title lands in the sky.
+import { THREE, C, rng, seg, mix, ease, nq, glowPoints, glowLines, stage, title, page } from './film.js';
+const D = await nq();
+const S = stage(document.getElementById('c'), 56);
+const { scene, cam } = S;
+const T = D.terrain, ND = T.length, NB = T[0].length;           // days x bars
+const rel = T.map((d) => d.map((p) => p - d[0]));               // move from that session's first close
+const mx = Math.max(...rel.flat().map(Math.abs));
+const WID = 24, Z0 = 6, DEP = 34;                               // x across the day, z back through the sessions
+const X = (b) => -WID / 2 + WID * b / (NB - 1);
+const Z = (d) => Z0 - DEP * (ND - 1 - d) / (ND - 1);            // latest session nearest the camera
+// height = the session's own moves (curved so small days still show) + where that session traded vs the latest one
+// (NQ fell from the 31.9k area, so older sessions stand as mountains behind today's valley). Rows lightly smoothed.
+const mean = T.map((d) => d.reduce((a, b) => a + b, 0) / d.length), lvl = (m) => (m - mean[ND - 1]) / (Math.max(...mean) - Math.min(...mean));
+const raw = rel.map((d, i) => d.map((v) => Math.sign(v) * Math.pow(Math.abs(v) / mx, 0.6) * 3.0 + lvl(mean[i]) * 4.6));
+const HT = raw.map((row, d) => row.map((v, b) => d === ND - 1 ? v : (v * 2 + (raw[d - 1] || row)[b] + (raw[d + 1] || row)[b]) / 4));
+const Hh = (d, b) => HT[d][b];
+const rnd = rng(11);
+const nSeg = ND * (NB - 1) + NB * (ND - 1);
+const lines = glowLines(nSeg); scene.add(lines);
+const pts = glowPoints(ND * NB); scene.add(pts);
+const rib = glowPoints(NB * 12 + 1); scene.add(rib);             // the latest session, a thick gold ridge
+const scan = glowLines(2); scene.add(scan);
+const scanP = glowPoints(160); scene.add(scanP);
+const pins = glowLines(14); scene.add(pins);
+const pinP = glowPoints(14); scene.add(pinP);
+const sky = glowPoints(5); scene.add(sky);
+const stars = glowPoints(1100); scene.add(stars);
+const st = Array.from({ length: 1100 }, () => [(rnd() - 0.5) * 140, 2 + rnd() * 70, -40 - rnd() * 80, rnd()]);
+const rj = Array.from({ length: NB * 12 }, () => [rnd() - 0.5, rnd() - 0.5, rnd()]);
+// the 14 biggest moves across all sessions get a light pin
+const big = [];
+for (let d = 0; d < ND; d++) for (let b = 1; b < NB; b++) big.push([Math.abs(rel[d][b]), d, b]);
+big.sort((a, b) => b[0] - a[0]);
+const pinL = []; for (const g of big) { if (pinL.every((p) => Math.abs(p[1] - g[1]) > 2 || Math.abs(p[2] - g[2]) > 6)) pinL.push(g); if (pinL.length === 14) break; }
+const ttl = title();
+const hud = document.createElement('div');
+hud.textContent = `NQ1! · ${ND} SESSIONS · ${(ND * NB).toLocaleString('en-US')} FIVE-MINUTE BARS`;
+Object.assign(hud.style, { position: 'absolute', left: 0, right: 0, bottom: '150px', textAlign: 'center', font: '500 24px Inter, sans-serif', letterSpacing: '0.32em', color: '#3de1ff', textShadow: '0 0 12px #3de1ff99', opacity: 0 });
+document.body.appendChild(hud);
+const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const tmp = new THREE.Color();
+const colAt = (h) => {                                           // height -> colour: pink lows, cyan floor, mint, gold peaks
+  const u = h / 3.0;
+  if (u >= 0) return u < 0.45 ? tmp.copy(C.cyan).lerp(C.mint, u / 0.45) : tmp.copy(C.mint).lerp(C.gold, Math.min(1, (u - 0.45) / 0.45));
+  return tmp.copy(C.cyan).lerp(C.pink, Math.min(1, -u / 0.6));
+};
+
+page((t) => {
+  // camera: skim low behind the scan line, then climb and pull back for the reveal
+  const fly = ease.inOut(seg(t, 0, 2.7)), rise = ease.inOut(seg(t, 2.5, 4.4));
+  const cp = v3(mix(-1.2, 0.8, fly), mix(1.6, 2.8, fly), mix(13, -1, fly));
+  const ce = v3(Math.sin(t * 0.3) * 1.2, 7.6, 20.5);
+  cam.position.copy(cp.lerp(ce, rise));
+  const look = v3(mix(0, 0.4, fly), mix(0.2, 0.6, fly), mix(-6, -16, fly)).lerp(v3(0, 0.6, -10), rise);
+  cam.lookAt(look);
+  cam.rotation.z += mix(0.06, 0, rise) * Math.sin(t * 0.8);
+
+  const sz = mix(Z0 + 1, Z0 - DEP - 1, ease.inOut(seg(t, 0.2, 2.9)));   // scan line position
+  const pulseR = (t - 4.25) * 26;                                         // pulse ring from the latest session
+  const grow = (z) => ease.out(seg(sz, z + 0.4, z - 2.6) );               // rows rise just after the scan passes
+  const dim = (z) => 0.25 + 0.75 * Math.exp(-Math.max(0, cam.position.z - z - 4) / 30);
+  let i = 0;
+  const P = (d, b) => { const z = Z(d), g = grow(z); return v3(X(b), Hh(d, b) * g, z); };
+  const K = (d, b) => {
+    const z = Z(d), g = grow(z), near = Math.exp(-Math.abs(z - sz) * 1.6) * (t < 3.0 ? 1 : 0);
+    const pr = Math.hypot(X(b), z - Z0), pk = t > 4.25 ? Math.exp(-Math.pow((pr - pulseR) / 1.4, 2)) * 1.6 * (1 - seg(t, 5.0, 5.8)) : 0;
+    return { c: near > 0.4 ? C.white : pk > 0.6 ? C.gold : colAt(Hh(d, b) - lvl(mean[d]) * 4.6 * 0.5).clone(), k: g * dim(z) * (1.05 + near * 1.8 + pk * 1.6) + 0.05 * seg(t, 0, 0.6) };
+  };
+  const KK = []; for (let d = 0; d < ND; d++) { KK.push([]); for (let b = 0; b < NB; b++) KK[d].push(K(d, b)); }
+  for (let d = 0; d < ND; d++) for (let b = 0; b < NB - 1; b++) { const a = KK[d][b], c = KK[d][b + 1]; lines.set(i++, P(d, b), P(d, b + 1), a.c, a.k, c.c, c.k); }
+  for (let b = 0; b < NB; b++) for (let d = 0; d < ND - 1; d++) { const a = KK[d][b], c = KK[d + 1][b]; lines.set(i++, P(d, b), P(d + 1, b), a.c, a.k * 0.3, c.c, c.k * 0.3); }
+  lines.done();
+  for (let d = 0, n = 0; d < ND; d++) for (let b = 0; b < NB; b++, n++) { const p = P(d, b), q = KK[d][b]; pts.set(n, p.x, p.y, p.z, q.c, q.k * 1.1, 0.06 + (q.k > 1.2 ? 0.05 : 0)); }
+  pts.done();
+
+  // latest session: gold ridge drawn left to right with a hot head, then it breathes
+  const dr = seg(t, 2.9, 4.2), headB = dr * (NB - 1);
+  for (let b = 0, n = 0; b < NB; b++) for (let r = 0; r < 12; r++, n++) {
+    const j = rj[n], bb = b + j[0], on = bb <= headB ? 1 : 0;
+    const x = mix(X(b), X(Math.min(NB - 1, b + 1)), j[0] + 0.5), y = Hh(ND - 1, b) * grow(Z(ND - 1)) + 0.06 + j[1] * 0.05, z = Z(ND - 1) + j[1] * 0.08;
+    const tail = Math.exp(-(headB - bb) * 0.25) * (dr < 1 ? 1 : 0);
+    const br = 0.9 + 0.4 * Math.sin(t * 4 - b * 0.3) * seg(t, 4.2, 4.8);
+    rib.set(n, x, y, z, tail > 0.5 ? C.white : C.gold, on * (br + tail * 1.8), 0.1 + tail * 0.08 + j[2] * 0.04);
+  }
+  { const b = Math.min(NB - 1, Math.floor(headB)), hk = dr > 0 && dr < 1 ? 1 : 0;
+    rib.set(NB * 12, X(b) + (headB - b) * WID / (NB - 1), Hh(ND - 1, b) + 0.1, Z(ND - 1), C.white, hk * 2.4, 0.5); }
+  rib.done();
+
+  // scan line
+  const sk = t < 3.0 ? (1 - seg(t, 2.7, 3.0)) * seg(t, 0.1, 0.4) : 0;
+  scan.set(0, v3(-WID, 0.02, sz), v3(WID, 0.02, sz), C.cyan, sk * 1.2, C.cyan, sk * 1.2);
+  scan.set(1, v3(-WID, 0.02, sz + 0.25), v3(WID, 0.02, sz + 0.25), C.cyan, sk * 0.4, C.cyan, sk * 0.4);
+  scan.done();
+  for (let n = 0; n < 160; n++) scanP.set(n, -WID + 2 * WID * n / 159, 0.05, sz, n % 9 === 0 ? C.white : C.cyan, sk * 0.9, 0.12);
+  scanP.done();
+
+  // light pins on the 14 biggest moves
+  pinL.forEach((g, n) => {
+    const [, d, b] = g, base = P(d, b), k = ease.out(seg(t, 3.3 + n * 0.06, 3.8 + n * 0.06)) * (0.55 + 0.25 * Math.sin(t * 5 + n));
+    const top = v3(base.x, base.y + (rel[d][b] > 0 ? 1 : -1) * 1.9 * k + (rel[d][b] > 0 ? 0 : 0), base.z);
+    const cc = rel[d][b] > 0 ? C.gold : C.pink;
+    pins.set(n, base, top, cc, k * 0.9, cc, 0);
+    pinP.set(n, base.x, base.y, base.z, C.white, k * 1.3, 0.22);
+  });
+  pins.done(); pinP.done();
+
+  // sky: horizon glow + stars
+  const hz = seg(t, 0, 1.5);
+  sky.set(0, 0, 2.5, Z0 - DEP - 8, C.gold, 0.3 * hz, 50);
+  sky.set(1, -10, 3, Z0 - DEP - 14, C.cyan, 0.08 * hz, 36);
+  sky.set(2, 11, 2, Z0 - DEP - 12, C.pink, 0.07 * hz, 30);
+  sky.set(3, 0, 14, -60, C.cyan, 0.05 * seg(t, 3, 5), 60);
+  sky.set(4, 0, 9, -30, C.gold, 0.06 * seg(t, 4.2, 5.4), 34);
+  sky.done();
+  for (let n = 0; n < 1100; n++) { const s = st[n]; stars.set(n, s[0], s[1], s[2], s[3] > 0.85 ? C.gold : s[3] > 0.55 ? C.white : C.cyan, 0.45 * s[3] * seg(t, 0.3, 1.6) * (0.7 + 0.3 * Math.sin(t * 2.5 + n)), 1.2); }
+  stars.done();
+
+  ttl(seg(t, 4.35, 6.0), -600);
+  hud.style.opacity = ease.out(seg(t, 5.0, 5.9));
+  const pf = t > 4.2 ? Math.exp(-Math.pow((t - 4.27) / 0.07, 2)) : 0;
+  S.post(t, { bloom: 1.45 + pf * 0.6, streak: 0.6 + pf * 0.6 });
+});
+</script>
