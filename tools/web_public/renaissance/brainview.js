@@ -1110,7 +1110,8 @@ function loop(now) {
   perf.samples.push(iv); if (perf.samples.length > 240) perf.samples.shift();
   window.__bv.frames = perf.n; window.__bv.avgMs = perf.sum / perf.n; window.__bv.cpuMs = perf.cpu / perf.n;
   window.__bv.recentMs = perf.samples.reduce((s, v) => s + v, 0) / perf.samples.length;
-  if (quiet()) { if (++still > 20) { stop(); window.__bv.sleeping = true; return; } } else still = 0;
+  // sleep once still for 320 ms (was 20 frames: 1.7 s of wasted GPU on a 12 fps phone)
+  if (quiet()) { if (!stillT) stillT = now; if (++still > 3 && now - stillT > 320) { stop(); window.__bv.sleeping = true; return; } } else { still = 0; stillT = 0; }
   window.__bv.sleeping = false;
   // slow phone: a tier down (bloom off, fewer pixels) once frames average > 26 ms over a 2 s window (after a 2.5 s warm-up)
   if (!perf.win) perf.win = { t0: now + 2500, n: 0, sum: 0 };
@@ -1129,8 +1130,8 @@ function loop(now) {
   }
 }
 function start() { if (!raf && !REC && !document.hidden) { last = 0; raf = requestAnimationFrame(loop); } }
-let still = 0;
-function kick() { still = 0; start(); }
+let still = 0, stillT = 0;
+function kick() { still = 0; stillT = 0; start(); }
 function quiet() { return RM && L.mode === 'idle' && !L.drag && !L.fly && Math.abs(L.vyaw) < 1e-4 && Math.abs(L.vpitch) < 1e-4; }
 function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
 document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else start(); });

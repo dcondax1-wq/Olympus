@@ -149,6 +149,7 @@ AREAS["olympus"].append("ascend_bots") # day-ascend-bots 2026-12-09: PROJECT ASC
 AREAS["trading"].append("ascend_bots") # the same suite: live trades only, no slot id in trading/trades.json (tools/live_trades + trading_export)
 AREAS["fleet"].append("ascend_bots")   # the same suite: MFFU rules = mffu_rules.json, payout checks, keep-alive clocks
 AREAS["olympus"].append("ren_trading") # day-trading2w 2026-12-10: Trading "Two bots, two words" (renaissance/trading.html + twowords.js/css, ren-live.js model.cards)
+AREAS["olympus"].append("brainview")   # day-brainview 2026-12-14: 3D Brain view of the vault (renaissance/brainview.*), linked from Data (owner yes 12-16)
 AREAS["trading"].append("ren_trading") # the same suite: the five words from the PC's live report, $ lines, yesterday from the PC's "yd" (night-ydtruth: balance-based, never the trade lists)
 AREAS["fleet"].append("aegis_reserve")   # night-aegis-fleet 2026-12-10: AEGIS risk-reservation check (research only, not wired)
 AREAS["nq"].append("hub_news")          # brain-news 2026-12-02: news reaction hub (tools/hubs/build_news.py + grade_news.py -> nq/hubs/news.json); its own line

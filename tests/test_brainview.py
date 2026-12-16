@@ -113,7 +113,12 @@ def browser_checks(d):
                 card = p.evaluate("[document.getElementById('bvCard').classList.contains('is-on'), document.getElementById('bvCTitle').textContent, document.getElementById('bvCSum').textContent]")
                 summ = next((r[6] for r in n if r[0] == card[1]), None)
                 check("b. a tap on a hub opens its note: the real title and summary", card[0] and summ is not None and card[2].strip()[:40] == re.sub(r"\s+", " ", summ.replace("[[", "").replace("]]", "")).strip()[:40], [hub, card])
-                p.mouse.click(20, 150)
+                # an empty spot: no visible dot within 40 px (the vault grew, so a fixed spot can now hold dots)
+                ids = [r[0] for r in n]
+                spot = p.evaluate("""(ids) => { const pts = ids.map(id => __bv.where(id)).filter(w => w && w.front);
+                    for (let y = 70; y < 600; y += 14) for (let x = 20; x < 372; x += 14) {
+                      if (pts.every(w => Math.hypot(w.x - x, w.y - y) > 40)) return [x, y]; } return [195, 96]; }""", ids)
+                p.mouse.click(spot[0], spot[1])
                 p.wait_for_timeout(1600)
                 check("b. a tap on empty space backs out (card closed, nothing picked)",
                       not p.evaluate("document.getElementById('bvCard').classList.contains('is-on')") and p.evaluate("__bv.state().sel") is None)
