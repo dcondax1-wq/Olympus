@@ -640,6 +640,11 @@ def _readiness_line(_dt):
     check("m. off day: an earlier run's 'not in the PC's report' warn is not kept as 'unseen' (merge) -> the info line shows",
           Fu["unknown"] == ["acct:", "k7"] and not any(x.get("lvl") == "warn" and x["k"].startswith("feed:PC status post")
                                                         for x in doc["items"]), doc["items"])
+    bars = {"stale": True, "last_day": "2026-12-14", "need": "2026-12-16", "behind": 2}
+    bo = W._bars_items({"post": None, "bars": bars}, later)
+    check("m. off day: stale cloud bars (they come only from the PC) are info, the next day a warn again",
+          len(bo) == 1 and bo[0]["lvl"] == "info" and bo[0]["txt"] == "Cloud NQ/ES bars end Mon Dec 14: the PC sends them when it is back on"
+          and W._bars_items({"post": None, "bars": bars}, nxt)[0]["lvl"] == "warn", bo)
     with open(off, "w") as f:
         f.write("{broken")
     check("m. damaged off-day file -> ignored (alarm as usual)", W._pc_item({"post": None, "pc_last_t": last}, later)["lvl"] == "bad")

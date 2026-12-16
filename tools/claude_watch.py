@@ -344,6 +344,8 @@ def _bars_items(F, now) -> list:
     if not isinstance(b, dict) or not b.get("stale"):
         return []
     from tools import bars_fresh
+    if not F.get("post") and _pc_off_today(now):          # 12-16: the bars come only from the PC; off on purpose = expected
+        return [_it("info", "data:bars", bars_fresh.line(b).split(", over")[0].split(":")[0] + ": the PC sends them when it is back on", now)]
     return [_it("warn", "data:bars", bars_fresh.line(b), now)]
 
 
