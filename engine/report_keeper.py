@@ -30,6 +30,8 @@ What it does (a daemon thread of the bot server, started with the other watchers
      post's "dg" block shows ka / kr), and when a revived loop is stuck again: the server restart the phone's "restart" does
      (engine/remote_ctl._gated: supervised, every account flat, not 01:50-16:00 ET on a weekday while the bot runs, at most once
      per RESTART_GAP_S; exit 75 -> run_bot.ps1 starts it, the owner's own auto-resume decides arming).
+  8. (owner 2026-12-15) once per server start, on Windows: the separate task OlympusReportGuard (engine/report_guard.py, every
+     5 min OUTSIDE this server) is there, else installed (scripts/report_guard_task.ps1). Off: LE_REPORT_GUARD=0.
 Never arms, starts, stops or routes anything; never reads the private ntfy settings itself. Every failure is soft (one log line).
 Off: LE_REPORT_KEEPER=0, a dev / test server (LE_NO_AUTOSTART=1), the self-test's children (LE_SELFTEST_CHILD=1).
 Tests: tests/test_report_keeper.py.
@@ -50,6 +52,8 @@ TASK_PS1 = os.path.join(ROOT, "scripts", "pc_report_task.ps1")
 TASK_NAME = "OlympusPCReport"
 ARGUS_PS1 = os.path.join(ROOT, "scripts", "argus_task.ps1")
 ARGUS_TASK = "OlympusArgus"          # night-1215: the independent ARGUS v2 watchdog task (installed only with LE_ARGUS_TASK=1)
+GUARD_PS1 = os.path.join(ROOT, "scripts", "report_guard_task.ps1")
+GUARD_TASK = "OlympusReportGuard"    # owner 12-15: the report guard task (engine/report_guard.py), on by default (LE_REPORT_GUARD=0 off)
 FIRST_S = 120.0                  # after the server start (the bot's first heartbeat is written by then)
 EVERY_S = 300.0
 LATE_S = 20 * 60                 # the task runs every 15 minutes: older than this = the task is not doing its job
@@ -171,6 +175,7 @@ class Keeper:
         self.log = log or (lambda t: print(t, flush=True))
         self.task_checked = False
         self.argus_checked = False
+        self.guard_checked = False
         self.tested = False
         self.cleaned = False
         self.hidden = False
@@ -224,6 +229,23 @@ class Keeper:
         rc, _ = self.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", ARGUS_PS1,
                           "-Python", _python()], 120)
         self.log(f"[report keeper] the ARGUS watchdog task {ARGUS_TASK} was missing: {'installed' if rc == 0 else 'could not install it'}")
+        return "installed" if rc == 0 else "failed"
+
+    def ensure_guard_task(self, env=None) -> str:
+        """owner 2026-12-15 ("make something that keeps it running"): the independent report guard task (engine/report_guard.py,
+        every 5 min, outside this server) -> 'off' (LE_REPORT_GUARD=0) | 'skip' | 'there' | 'installed' | 'failed'. Once per start."""
+        self.guard_checked = True
+        e = os.environ if env is None else env
+        if str(e.get("LE_REPORT_GUARD", "1")).strip().lower() in ("0", "off", "false"):
+            return "off"
+        if not self.windows or not os.path.exists(GUARD_PS1):
+            return "skip"
+        rc, _ = self.run(["schtasks", "/Query", "/TN", GUARD_TASK], 20)
+        if rc == 0:
+            return "there"
+        rc, _ = self.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", GUARD_PS1,
+                          "-Python", _python()], 120)
+        self.log(f"[report keeper] the report guard task {GUARD_TASK}: {'installed' if rc == 0 else 'could not install it'}")
         return "installed" if rc == 0 else "failed"
 
     def ensure_topic(self) -> bool:
@@ -288,6 +310,8 @@ class Keeper:
                 res["topic"] = self.ensure_topic()
             if not self.argus_checked:
                 res["argus_task"] = self.ensure_argus_task()
+            if not self.guard_checked:
+                res["guard_task"] = self.ensure_guard_task()
             age = self.report_age(now)
             res["age_s"] = age
             if age is None or age > LATE_S:

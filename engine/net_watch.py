@@ -28,7 +28,9 @@ CHECK_GAP_S):
      At most one network remedy per NET_ACT_GAP_S, MAX_RESETS_DAY Wi-Fi resets per ET day.
 Never: an order, arming, a start / stop of the bot, an admin prompt, an adapter disable. The Wi-Fi profile name stays in
 data/net_watch.json on the PC (gitignored), never in a post. Off: LE_NET_WATCH=0. The remedies (flushdns / renew / Wi-Fi)
-ship OFF (botland red team 12-15): LE_NET_FIX=1 or data/net_watch_cfg.json {"fix": true} turns them on. Network remedies on Windows only.
+shipped OFF (botland red team 12-15); ON since the owner's 12-15 20:00 ET ask ("make something that will automatically keep it
+running": the report went silent again from 19:17 ET with the PC on). Off: LE_NET_FIX=0 or data/net_watch_cfg.json {"fix": false}.
+The Wi-Fi off/on keeps its flat rule. Network remedies on Windows only.
 State: data/net_watch.json, log: logs/net_watch.log (both gitignored). Tests: tests/test_pcsilence.py.
 """
 from __future__ import annotations
@@ -105,9 +107,9 @@ FIX_CFG_REL = os.path.join("data", "net_watch_cfg.json")
 
 
 def fixes_on(root: str = ROOT, env=None) -> bool:
-    """botland red team 2026-12-15: the network REMEDIES (ipconfig /flushdns, /renew, netsh wlan connect / off-on) are new
-    actions on the trading PC, so they ship OFF. Watching, probing, logging, the "back" line and re-running the report stay on.
-    On: LE_NET_FIX=1, or data/net_watch_cfg.json {"fix": true} (PC-local). LE_NET_FIX=0 beats the file."""
+    """The network REMEDIES (ipconfig /flushdns, /renew, netsh wlan connect / off-on). botland red team 2026-12-15 shipped them
+    OFF; the owner's 12-15 20:00 ET ask ("I'm tired of 'the PC hasn't reported': make something that keeps it running") turns them
+    ON by default. Off: LE_NET_FIX=0, or data/net_watch_cfg.json {"fix": false} (PC-local). LE_NET_FIX=1 beats the file."""
     e = os.environ if env is None else env
     v = str(e.get("LE_NET_FIX", "")).strip().lower()
     if v in ("0", "off", "false"):
@@ -115,7 +117,7 @@ def fixes_on(root: str = ROOT, env=None) -> bool:
     if v in ("1", "on", "true"):
         return True
     c = _read_json(os.path.join(root, FIX_CFG_REL), {}) or {}
-    return isinstance(c, dict) and c.get("fix") is True
+    return not (isinstance(c, dict) and c.get("fix") is False)
 
 
 def _num(x):
@@ -238,7 +240,7 @@ class Box:
     def __init__(self, root: str = ROOT, run=None, probe_fn=None, flat=None, notify=None, board=None, report=None,
                  is_windows: bool | None = None, wait=None, fix: bool | None = None):
         self.root = root
-        self.fix = fixes_on(root) if fix is None else bool(fix)     # network remedies (OFF by default, see fixes_on)
+        self.fix = fixes_on(root) if fix is None else bool(fix)     # network remedies (ON by default since 12-15, see fixes_on)
         self.run = run or default_run
         self.probe = probe_fn or probe
         self.flat = flat or (lambda: _flat(root))

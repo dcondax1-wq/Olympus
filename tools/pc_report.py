@@ -344,7 +344,10 @@ def default_http(method, url, body=None, headers=None, timeout=HTTP_TIMEOUT_S):
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return r.status, r.read(20000).decode("utf-8", "replace")
     except urllib.error.HTTPError as e:
-        return e.code, ""
+        try:                                     # owner 12-15: ntfy's refusal says WHICH limit ({"code": 42901, "error": ...})
+            return e.code, e.read(400).decode("utf-8", "replace")
+        except Exception:  # noqa: BLE001
+            return e.code, ""
     except Exception as e:
         return 0, e.__class__.__name__
 
@@ -418,8 +421,44 @@ def ntfy_post(base, topic, body, title=None, priority=None, tags=None, http=None
     if 200 <= int(st or 0) < 300:
         return True, "ok"
     if st == 429:
-        return False, "ntfy.sh rate limit (too many messages today): next run tries again"
+        return False, "ntfy.sh rate limit " + ntfy_limit_words(txt)
     return False, f"ntfy answered {st or 'nothing'} {str(txt)[:60]}".strip()
+
+
+def ntfy_limit_words(txt) -> str:
+    """owner 12-15: which ntfy.sh limit refused a post (its JSON "code"): 42901 = too many requests a minute from this internet
+    address (every page / phone on the same Wi-Fi polling ntfy counts), 42908 = the day's messages. Never raises."""
+    try:
+        code = int((json.loads(txt or "{}") or {}).get("code") or 0)
+    except Exception:  # noqa: BLE001
+        code = 0
+    if code == 42901:
+        return "42901 (too many requests a minute from this internet address): the post is retried"
+    if code == 42908:
+        return "42908 (too many messages today): next run tries again"
+    return f"{code or ''} (too many messages today): next run tries again".replace("  ", " ").strip()
+
+
+CORE_RETRY_WAITS = (8, 15, 25)   # owner 12-15: a refused / dropped core post is tried again ~8, 23 and 48 s later (the sign of life)
+
+
+def post_retry(send, waits=CORE_RETRY_WAITS, sleep=time.sleep) -> tuple:
+    """send() -> (ok, why); tried again after each wait while ntfy refuses it (429: its request bucket refills one every 5 s) or
+    nothing answered (a Wi-Fi blip). -> (ok, why, tries). Never raises."""
+    ok, why, n = False, "", 0
+    for i in range(len(waits) + 1):
+        n += 1
+        try:
+            ok, why = send()
+        except Exception as e:  # noqa: BLE001
+            ok, why = False, e.__class__.__name__
+        if ok or i >= len(waits):
+            break
+        w = str(why or "")
+        if not (w.startswith("ntfy.sh rate limit") or w.startswith("ntfy answered nothing")):
+            break
+        sleep(waits[i])
+    return ok, why, n
 
 
 def ntfy_quota(base, http=None) -> dict | None:
@@ -857,6 +896,12 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
     except Exception:  # noqa: BLE001
         snap["nw"] = None
     snap["kp"] = read_json(os.path.join(root, "data", "pc_report", "keeper.json"), {}) or {}
+    snap["hg"] = hang_tiny(os.path.join(root, "data", "pc_report"), now=now)    # owner 12-15: the last hung run, where it hung
+    try:                                    # the report guard's last fix within 24 h (engine/report_guard.py, the 5-min task)
+        from engine import report_guard as _rg
+        snap["gd"] = _rg.tiny(root, now=now)
+    except Exception:  # noqa: BLE001
+        snap["gd"] = None
     try:                                    # night-1215: ARGUS v2's last look (engine/argus/watchdog.tiny) for "dg" -> "a2"
         from engine.argus import watchdog as _a2
         snap["a2"] = _a2.tiny(read_json(os.path.join(root, "logs", "argus", "v2_state.json"), {}) or {})
@@ -2777,6 +2822,8 @@ def dg_block(snap: dict) -> dict | None:
                "pt": _int(last.get("post_err_t")),
                "ka": (t - int(num(kp.get("t")))) if num(kp.get("t")) else None, "kr": _int(kp.get("revived")) or None,
                "nw": snap.get("nw") if isinstance(snap.get("nw"), dict) else None,
+               "hg": snap.get("hg") if isinstance(snap.get("hg"), str) else None,     # owner 12-15: the last hung run (where)
+               "gd": snap.get("gd") if isinstance(snap.get("gd"), dict) else None,    # the report guard's last fix (engine/report_guard)
                "a2": snap.get("a2") if isinstance(snap.get("a2"), dict) else None}
         if not out["e"]:
             out["et"] = None
@@ -2799,6 +2846,7 @@ def run_lock(work: str, now=None):
             fd = os.open(p, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
             with os.fdopen(fd, "w") as fh:
                 fh.write(str(now))
+            _MY_LOCK[0] = p                      # the hang timer frees it (owner 12-15)
             return p
         except FileExistsError:
             try:
@@ -2814,10 +2862,92 @@ def run_lock(work: str, now=None):
 
 def run_unlock(p):
     if p:
+        if _MY_LOCK[0] == p:
+            _MY_LOCK[0] = None
         try:
             os.remove(p)
         except OSError:
             pass
+
+
+# ---- HANG TIMER ---- (owner 2026-12-15: "the PC hasn't reported" 12-14 19:15-22:03 and 12-15 from 19:17 ET with the PC on). A run
+# that hangs (a file / network / process call that never returns) held run.lock, so every later run - the 15-minute task's, the
+# server keeper's 60-s tick - skipped: total silence. Now each run arms a timer: past HANG_S it writes where it hung (every
+# thread's stack, data/pc_report/hang.txt; the main thread's last frames in hang.json -> the next core's dg "hg"), frees the lock
+# and ends the process, so the next run starts clean (engine/report_guard.py also stops a run that this could not).
+_MY_LOCK = [None]
+HANG_S = {"full": 270, "tick": 100, "pulse": 100}   # the keeper stops a full run at 300 s, a tick at 120 s
+HANG_AFTER_S = 480               # the after-steps of a full run (dead-man, ARGUS, the Windows audit, net watch): the task's limit is 10 min
+HANG_JSON = "hang.json"
+
+
+def hang_frames(text: str, n: int = 4) -> list:
+    """The hung MAIN thread's last frames from a faulthandler dump: ["pc_report.py:570 nt_running", ...] (file names only, no
+    folders: no user name in a post). The timer's own thread ("Current thread") is skipped. Never raises."""
+    import re as _re
+    try:
+        blocks = _re.split(r"\n(?=(?:Current thread|Thread) 0x)", "\n" + str(text or ""))
+        for b in blocks:
+            b = b.strip()
+            if not b or b.startswith("Current thread"):
+                continue
+            out = []
+            for m in _re.finditer(r'File "([^"]+)", line (\d+) in (\S+)', b):
+                base = _re.split(r"[\\\\/]", m.group(1))[-1]
+                out.append((base + ":" + m.group(2) + " " + m.group(3))[:60])
+                if len(out) >= n:
+                    break
+            if out:
+                return out
+    except Exception:  # noqa: BLE001
+        pass
+    return []
+
+
+def arm_hang_timer(mode: str, work: str, exit_fn=None, secs=None):
+    """Start the hang timer for one run (full / tick / pulse). -> the timer (cancel() at the end), None when off. Never raises."""
+    try:
+        if str(os.environ.get("LE_PR_HANG", "1")).strip() == "0":
+            return None
+        import threading as _th
+
+        def fire():
+            try:
+                import faulthandler
+                os.makedirs(work, exist_ok=True)
+                p = os.path.join(work, "hang.txt")
+                with open(p, "w", encoding="utf-8") as fh:
+                    fh.write(f"t={int(time.time())} mode={mode} pid={os.getpid()}\n")
+                    fh.flush()
+                    faulthandler.dump_traceback(file=fh, all_threads=True)
+                with open(p, "r", encoding="utf-8", errors="replace") as fh:
+                    at = hang_frames(fh.read())
+                write_json(os.path.join(work, HANG_JSON), {"t": int(time.time()), "mode": mode, "at": at}, compact=True)
+            except Exception:  # noqa: BLE001
+                pass
+            finally:
+                run_unlock(_MY_LOCK[0])
+                (exit_fn or os._exit)(4)
+
+        t = _th.Timer(float(secs or HANG_S.get(mode, 270)), fire)
+        t.daemon = True
+        t.start()
+        return t
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def hang_tiny(work: str, now=None) -> str | None:
+    """The last hang within 24 h for dg "hg": "<min ago>m <mode> <frame> < <frame>" (<= 90 chars), None when none. Never raises."""
+    try:
+        h = read_json(os.path.join(work, HANG_JSON), {}) or {}
+        t = num(h.get("t"))
+        now = float(now or time.time())
+        if not t or now - t > 86400:
+            return None
+        return f"{int((now - t) // 60)}m {h.get('mode') or '?'} " + " < ".join(str(x) for x in (h.get("at") or [])[:3])[:80]
+    except Exception:  # noqa: BLE001
+        return None
 
 
 _NO_BUS = object()
@@ -3107,7 +3237,11 @@ def run_once(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, n
         elif repeat:                                  # posts came in pairs ~2 min apart) saves ntfy's day
             rec["core_skipped"] = "same state posted inside the cadence"
         else:
-            ok, why = ntfy_post(cfg["ntfy"], cfg["status_topic"], _signed(body, core=True, real=http is None), priority="min", http=http)
+            signed = _signed(body, core=True, real=http is None)
+            ok, why, tries = post_retry(lambda: ntfy_post(cfg["ntfy"], cfg["status_topic"], signed, priority="min", http=http),
+                                        waits=CORE_RETRY_WAITS if http is None else ())
+            if tries > 1:
+                rec["core_tries"] = tries                 # owner 12-15: the core went on the 2nd-4th try (ntfy refused / no network)
             post_try.append((ok, why))
             if SIGN_STATE.get("why") and SIGN_STATE["why"] != "off (LE_STATUS_SIGN=0)":
                 rec["unsigned"] = SIGN_STATE["why"]  # posted all the same; the run record says why it went unsigned
@@ -3917,10 +4051,13 @@ def main(argv=None) -> int:
             lk = run_lock(a.work)
         if not a.dry_run and lk is None:
             return 3
+        hang = None if a.dry_run else arm_hang_timer("pulse", a.work)
         try:
             r = pulse_once(work=a.work, why=a.why, dry=a.dry_run, port=a.port, say=(lambda *_: None) if a.quiet else print,
                            stopping=a.stopping)
         finally:
+            if hang is not None:
+                hang.cancel()
             run_unlock(lk)
         if not a.quiet:
             print("  [OK]  pulse posted" if r.get("posted") else f"  [..]  pulse not posted: {r.get('held')}")
@@ -3929,9 +4066,12 @@ def main(argv=None) -> int:
         lk = None if a.dry_run else run_lock(a.work)
         if not a.dry_run and lk is None:
             return 3
+        hang = None if a.dry_run else arm_hang_timer("tick", a.work)
         try:
             r = fast_tick(work=a.work, dry=a.dry_run, port=a.port, say=(lambda *_: None) if a.quiet else print)
         finally:
+            if hang is not None:
+                hang.cancel()
             run_unlock(lk)
         if not a.quiet:
             print(f"  [OK]  tick: {r.get('why')} post sent ({r.get('posted')} messages)" if r.get("posted")
@@ -4006,8 +4146,12 @@ def main(argv=None) -> int:
                 ensure_topic()
         except Exception:
             pass
+    hang = None if a.dry_run else arm_hang_timer("full", a.work)     # owner 12-15: a hung run never holds the lock for good
     try:
         rec = run_once(work=a.work, dry=a.dry_run, port=a.port)
+        if hang is not None:           # the posts are done: the after-steps (dead-man, ARGUS, audit, net watch) get a longer timer
+            hang.cancel()
+            hang = arm_hang_timer("after", a.work, secs=HANG_AFTER_S)
         if not a.dry_run and a.by != "keeper":   # day-deadman 2026-12-08: the server stays down -> brought back from here
             try:                       # (engine/deadman.py: flat only, autostart + no STOP; LE_DEADMAN=0 = off). Never from the
                                        # server's own report keeper: that child lives in the server's process tree
@@ -4044,6 +4188,8 @@ def main(argv=None) -> int:
                 except Exception:  # noqa: BLE001
                     pass
     finally:
+        if hang is not None:
+            hang.cancel()
         run_unlock(lk)
     if not a.quiet:
         print(card_text(rec["card"]))

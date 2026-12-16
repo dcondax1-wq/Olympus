@@ -49,6 +49,7 @@ OUR_TASKS = {
     "OlympusMoneyInbox": "tools/bat/MONEY_INBOX.bat: at sign-in",
     "LE Money Engine": "tools/bat/RUN_MONEY.bat (comment: made by hand): every 30 min",
     "Kalshi to Jarvis": "tools/kalshi_kit/install_windows.ps1",
+    "OlympusReportGuard": "scripts/report_guard_task.ps1 (report_keeper): engine/report_guard.py every 5 min, keeps the report going",
     "OlympusArgus": "scripts/argus_task.ps1 (report_keeper, only with LE_ARGUS_TASK=1): ARGUS v2 watchdog every minute",
 }
 LOG = os.path.join(ROOT, "logs", "task_cleanup.log")
