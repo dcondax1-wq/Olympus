@@ -239,6 +239,7 @@ def main():
     keepalive_and_slots()
     landed()
     power_events()
+    readiness_line()
     pc_last()
     k7_silent()
     n = len(RES)
@@ -569,6 +570,61 @@ def power_events():
           and W._pb_item({"post": None}, now) is None)
     its = W.items({"now": now, "post": {"pb": [0, 30], "t": now}})
     check("j. watch: items() carries the battery line", any(i.get("k") == "pb" and i["lvl"] == "warn" for i in its), [i.get("k") for i in its])
+
+
+def readiness_line():
+    """12-16 finder: the PC report's readiness block "rd" becomes one warn line (12-15: "Windows restart is pending" from 17:00 ET
+    reached nobody before the PC went silent at 19:17 ET). 12-16 owner: a day listed in research/livegap/pc_off.json = PC off on purpose."""
+    import datetime as _dt
+    keep = W.PC_OFF
+    W.PC_OFF = os.path.join(tempfile.mkdtemp(), "none.json")    # the repo's real off-days must not change these checks
+    try:
+        _readiness_line(_dt)
+    finally:
+        W.PC_OFF = keep
+
+
+def _readiness_line(_dt):
+    ts = lambda *a: _dt.datetime(*a, tzinfo=W._et()).timestamp()  # noqa: E731
+    now = ts(2026, 12, 15, 17, 30)
+    rd = {"s": "warn", "w": "02:00", "b": "Windows restart is pending", "n": 1,
+          "f": "On the PC: restart it yourself after 16:00 ET, never during the night session."}
+    it = W._rd_item({"post": {"rd": rd, "t": now - 60}}, now)
+    check("m. live post, rd warn -> one warn line 'PC says before 02:00 ET: <blocker>. Fix: <fix>'",
+          it and it["lvl"] == "warn" and it["k"] == "rd" and it["txt"].startswith("PC says before 02:00 ET: Windows restart is pending")
+          and "Fix: On the PC: restart it yourself after 16:00 ET" in it["txt"] and "sign-in" not in it["txt"], it)
+    no = W._rd_item({"post": {"rd": {"s": "no", "b": "Dashboard server is not running"}}}, now)
+    check("m. rd 'no' (not ready) -> also a warn line, no window / fix when the post has none",
+          no and no["lvl"] == "warn" and no["txt"] == "PC says: Dashboard server is not running", no)
+    check("m. rd ok / no blocker / damaged / missing -> no line",
+          all(W._rd_item({"post": {"rd": r}}, now) is None for r in ({"s": "ok"}, {"s": "warn"}, {"s": "warn", "b": ""}, "x", [1], None))
+          and W._rd_item({"post": {}}, now) is None and W._rd_item({"post": None}, now) is None)
+    last = ts(2026, 12, 15, 19, 17)
+    later = ts(2026, 12, 16, 9, 41)
+    sil = W._rd_item({"post": None, "k7_post": {"rd": rd, "reporter": {"t": last}}}, later)
+    check("m. PC silent: the archived last post's restart blocker -> 'PC's last report (Tue 7:17 PM ET): ... sign in on the PC'",
+          sil and sil["lvl"] == "warn" and sil["txt"] == "PC's last report (Tue 7:17 PM ET): Windows restart is pending. "
+          "Likely restarted: sign in on the PC", sil)
+    oth = W._rd_item({"post": None, "k7_post": {"rd": {"s": "no", "b": "Price bars are stale (1 min feed)"}, "t": last}}, later)
+    check("m. PC silent, another blocker -> named, no sign-in advice",
+          oth and oth["txt"] == "PC's last report (Tue 7:17 PM ET): Price bars are stale (1 min feed)", oth)
+    check("m. PC silent, no archived post -> no line", W._rd_item({"post": None, "k7_post": None}, later) is None)
+    its = W.items({"now": now, "post": {"rd": rd, "t": now}})
+    check("m. items() carries the readiness line", any(i.get("k") == "rd" and i["lvl"] == "warn" for i in its), [i.get("k") for i in its])
+    off = os.path.join(tempfile.mkdtemp(), "pc_off.json")
+    with open(off, "w") as f:
+        json.dump({"days": ["2026-12-16"], "why": "owner turned it off for the day"}, f)
+    W.PC_OFF = off
+    pi = W._pc_item({"post": None, "pc_last_t": last}, later)
+    check("m. off day + silent PC -> one info line 'PC off today on purpose', not a red 'PC SILENT'",
+          pi["lvl"] == "info" and pi["txt"].startswith("PC off today on purpose (owner turned it off for the day)"), pi)
+    check("m. off day: the old readiness line stays quiet", W._rd_item({"post": None, "k7_post": {"rd": rd, "reporter": {"t": last}}}, later) is None)
+    nxt = ts(2026, 12, 17, 9, 0)
+    check("m. the next day (not listed) -> the silent-PC alarm is back", W._pc_item({"post": None, "pc_last_t": last}, nxt)["lvl"] == "bad")
+    check("m. off day but the PC reports -> normal lines (live post wins)", W._rd_item({"post": {"rd": rd, "t": later}}, later) is not None)
+    with open(off, "w") as f:
+        f.write("{broken")
+    check("m. damaged off-day file -> ignored (alarm as usual)", W._pc_item({"post": None, "pc_last_t": last}, later)["lvl"] == "bad")
 
 
 def pc_last():

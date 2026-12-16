@@ -26,6 +26,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import glob
+import csv
 import json
 import os
 import re
@@ -318,6 +319,26 @@ def _card(base: dict) -> dict:
     return base
 
 
+def carried_cards(prev, days: list, today: str, cards: list) -> list:
+    """12-16: the feed's "at" block holds only the last few trades, and nothing while the PC is off, so a build without them dropped
+    trades already shown (12-16, PC off: the week went to $0 / 0 trades). The previous file's feed cards for past days in the window
+    come back, unless a card for the same account / day / entry time / side is already there."""
+    def key(c):
+        return (c.get("acct"), c.get("day"), c.get("in_hm"), str(c.get("side") or "").upper())
+    seen = {key(c) for c in cards} | {(c.get("acct"), c.get("day"), c.get("in_t")) for c in cards if c.get("in_t")}
+    out = []
+    for w in _l(_d(prev).get("weeks")):
+        for a in _l(_d(w).get("accounts")):
+            for c in _l(_d(a).get("trades")):
+                if not isinstance(c, dict) or c.get("src") != "feed" or c.get("day") not in days or not (c.get("day") or "") < today:
+                    continue
+                if key(c) in seen or (c.get("in_t") and (c.get("acct"), c.get("day"), c.get("in_t")) in seen):
+                    continue
+                seen.add(key(c))
+                out.append(_card({k: v for k, v in c.items() if k not in ("why", "phase", "review", "be_saved")}))
+    return out
+
+
 def cards_from_feed(lite) -> list:
     """The feed's recent closed trades as cards, one per account and trade. The "at" block (engine/feed_trades) is the per-account record
     with prices; the board's trade log tags every PC account "lit" and keeps ONE row per signal (engine/live_board.trade_log), so a board
@@ -367,6 +388,37 @@ def cards_from_feed(lite) -> list:
                           "entry": p["entry"], "stop": p["stop"], "target": p["target"], "usd": u, "r": _f(tr[9]), "exit": tr[7],
                           "mode": "live", "src": "feed", "in_t": et_}))
     return out
+
+
+REVIEWS = os.path.join(ROOT, "research", "livegap", "trade_reviews.json")
+FLAT_USD = 5.0     # |$| under this = a break-even exit (fees and the +1.25 pt offset), not a win or a loss
+
+
+def add_reviews(cards: list, path: str = REVIEWS) -> list:
+    """12-16 (owner: "add all of those data things"): a reviewed trade's one plain line from research/livegap/trade_reviews.json
+    ({"reviews": [{"day", "hm", "side", "text", "pv", "exit"?}]}) is added to its card's why line. "{nobe}" in the text = what the
+    trade would have lost at its original stop without break-even: |entry - stop| x pv ($ per point, MNQ 2) x qty, per account; on a
+    break-even card that amount is kept as be_saved. "exit" fills a card whose exit reason the feed lost."""
+    rows = [r for r in _l(_d(_j(path, {})).get("reviews")) if isinstance(r, dict) and r.get("day") and r.get("hm") and r.get("text")]
+    for c in cards:
+        r = next((r for r in rows if r["day"] == c.get("day") and r["hm"] == c.get("in_hm")
+                  and str(r.get("side") or "").upper() == str(c.get("side") or "").upper()), None)
+        if not r:
+            continue
+        txt = str(r["text"])
+        if "{nobe}" in txt:
+            e, st, q, pv = _f(c.get("entry")), _f(c.get("stop")), _f(c.get("qty")), _f(r.get("pv")) or 2.0
+            if e is None or st is None or not q:
+                continue
+            txt = txt.replace("{nobe}", usd(-abs(e - st) * pv * q))
+            if abs(_f(c.get("usd")) or 0) < FLAT_USD:
+                c["be_saved"] = round(abs(e - st) * pv * q, 2)
+        if r.get("exit") and not c.get("exit"):
+            c["exit"] = str(r["exit"])[:12]
+            c["why"] = why_line(c)
+        c["review"] = mask(txt, 240)
+        c["why"] = mask((c.get("why") or "") + " Review: " + c["review"], 400)
+    return cards
 
 
 def cards_from_ledger(rows: list) -> list:
@@ -434,8 +486,9 @@ def week_block(mon: str, ctx: dict) -> dict:
                     c["phase"] = "eval"
         live = [c for c in mine if c.get("mode") == "live" and c.get("phase") != "eval"]
         wk = round(sum(c.get("usd") or 0 for c in live), 2)
-        row = {"id": a["id"], "name": a["name"], "plan": a["plan"], "stage": a["stage"], "usd": wk, "n": len(live), "wins": sum(1 for c in live if (c.get("usd") or 0) > 0),
-               "losses": sum(1 for c in live if (c.get("usd") or 0) < 0), "trades": mine, "note": None}
+        row = {"id": a["id"], "name": a["name"], "plan": a["plan"], "stage": a["stage"], "usd": wk, "n": len(live), "wins": sum(1 for c in live if (c.get("usd") or 0) >= FLAT_USD),
+               "losses": sum(1 for c in live if (c.get("usd") or 0) <= -FLAT_USD), "flat": sum(1 for c in live if abs(c.get("usd") or 0) < FLAT_USD),
+               "be_saved": round(sum(c.get("be_saved") or 0 for c in live), 2), "trades": mine, "note": None}
         if cur and ctx.get("acct_now", {}).get(a["id"]):
             row["now"] = ctx["acct_now"][a["id"]]
             fw = row["now"].get("week")
@@ -536,6 +589,7 @@ def week_block(mon: str, ctx: dict) -> dict:
     # ---- totals + days
     live_all = [c for c in cards if c.get("mode") == "live" and c.get("phase") != "eval"]
     tot = {"usd": round(sum(r["usd"] for r in accts), 2), "n": sum(r["n"] for r in accts), "wins": sum(r["wins"] for r in accts), "losses": sum(r["losses"] for r in accts),
+           "flat": sum(r.get("flat", 0) for r in accts), "be_saved": round(sum(r.get("be_saved", 0) for r in accts), 2),
            "twin_trades": sum(c["expected"] for c in chk), "missed": sum(c["missed"] for c in chk), "setups_rejected": len(rej_replay)}
     traded_days = {c["day"] for c in live_all}
     for x in ds:
@@ -562,7 +616,9 @@ def headline(w: dict) -> str:
                 "The bots did what they should: wait.")
     if t["n"] == 0:
         return f"No live trades, but the twins took {t['twin_trades']}: {t['missed']} missed. See 'Missed vs backtest'."
-    return f"{t['n']} live trade{'s' if t['n'] != 1 else ''}: {t['wins']} won, {t['losses']} lost, {usd(t['usd'])} net across the accounts."
+    fl = f", {t['flat']} at break-even" if t.get("flat") else ""
+    sv = f" Break-even saved about {usd(t['be_saved'], sign=False)} vs the original stops." if (t.get("be_saved") or 0) >= 1 else ""
+    return f"{t['n']} live trade{'s' if t['n'] != 1 else ''}: {t['wins']} won, {t['losses']} lost{fl}, {usd(t['usd'])} net across the accounts.{sv}"
 
 
 # ------------------------------------------------------------------------------------------------ calendar, grade
@@ -731,7 +787,20 @@ def load_events():
     else:
         d = _d(_j(os.path.join(NQ, "news_week.json")))
         evs = _l(d.get("events"))
-    return [e for e in evs if isinstance(e, dict) and e.get("date")], (src if evs else "none")
+    evs = [e for e in evs if isinstance(e, dict) and e.get("date")]
+    # 12-16: news_week.json is a rolling window (from ~1 week back), so an older week's "next week" lost its calendar:
+    # fill dates it does not cover from the bot's full calendar file (data/news/events.csv, the same source).
+    have = {e["date"] for e in evs}
+    try:
+        with open(os.path.join(ROOT, "data", "news", "events.csv"), newline="", encoding="utf-8") as f:
+            extra = [{"date": r["date"], "time": r.get("time_et") or "", "title": r.get("event") or "", "impact": r.get("impact") or "high"}
+                     for r in csv.DictReader(f) if r.get("date") and r["date"] not in have and r.get("event")]
+    except (OSError, ValueError, KeyError):
+        extra = []
+    if extra and not evs:
+        src = "events.csv"
+    evs += extra
+    return evs, (src if evs else "none")
 
 
 # ------------------------------------------------------------------------------------------------ build
@@ -752,9 +821,12 @@ def build(now: int | None = None, offline: bool = False, lite=None, prev=None) -
     ledger = ledger_trades(alldays)
     cards = cards_from_ledger(ledger) if ledger else []
     have = {(c["acct"], c["day"], c.get("in_t")) for c in cards}
+    led = list(cards)   # 12-16: $-match only vs LEDGER cards (bug: 2 break-evens on one account/day, both ~$0, became 1 card)
     for c in cards_from_feed(lite):
-        if (c["acct"], c["day"], c.get("in_t")) not in have and not any(x["acct"] == c["acct"] and x["day"] == c["day"] and abs((x.get("usd") or 0) - (c.get("usd") or 0)) < 1 for x in cards):
+        if (c["acct"], c["day"], c.get("in_t")) not in have and not any(x["acct"] == c["acct"] and x["day"] == c["day"] and abs((x.get("usd") or 0) - (c.get("usd") or 0)) < 1 for x in led):
             cards.append(c)
+    cards += carried_cards(prev, alldays, today, cards)
+    add_reviews(cards)
     session_over = now_et.hour * 60 + now_et.minute >= 16 * 60 or now_et.weekday() >= 5
     ctx = {"today": today, "now_et": now_et, "cards": cards, "daily": daily, "gaps": missed_causes(), "events": events, "events_src": events_src,
            "starts": starts(lite), "glog": merge_glog(prev, piece["glog"]), "blitz": blitz_block(lite), "session_over": session_over, **{k: piece[k] for k in ("acct_now", "waiting", "clock", "payout", "armed", "ofp")}}
@@ -762,6 +834,7 @@ def build(now: int | None = None, offline: bool = False, lite=None, prev=None) -
     miss = []
     if not (isinstance(lite, dict) and lite):
         miss.append("live feed (offline or unreachable: balances, waiting-for, 7-day clock and payout come from it)")
+        keep_live_blocks(weeks, prev)
     if not have_daily:
         miss.append("research/livegap/daily.json (live trades per day)")
     if not ledger:
@@ -773,6 +846,25 @@ def build(now: int | None = None, offline: bool = False, lite=None, prev=None) -
            "sources": {"feed": bool(isinstance(lite, dict) and lite), "daily": have_daily, "ledger": bool(ledger), "events": events_src, "missing": miss},
            "weeks": weeks}
     return doc
+
+
+def keep_live_blocks(weeks: list, prev) -> None:
+    """12-16 (PC off for the day): the payout progress, 7-day clocks and account balances come only from the live feed, so a build
+    without it blanked them. This week's last known ones come back from the previous file, marked "as of" its build time."""
+    pw = next((w for w in _l(_d(prev).get("weeks")) if isinstance(w, dict) and weeks and w.get("key") == weeks[0].get("key")), None)
+    if not pw or not weeks[0].get("current"):
+        return
+    w0, kept = weeks[0], False
+    for k in ("payout", "clock"):
+        if w0.get(k) is None and pw.get(k) is not None:
+            w0[k], kept = pw[k], True
+    old = {a.get("id"): a for a in _l(pw.get("accounts")) if isinstance(a, dict)}
+    for a in _l(w0.get("accounts")):
+        o = old.get(a.get("id")) or {}
+        if a.get("now") is None and o.get("now") is not None:
+            a["now"], kept = o["now"], True
+    if kept:
+        w0["asof"] = mask(str(pw.get("asof") or _d(prev).get("built") or ""), 30)
 
 
 def write(doc: dict, path: str = OUT) -> str:

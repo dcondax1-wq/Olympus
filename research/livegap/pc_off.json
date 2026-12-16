@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "about": "Days (ET) the owner switched the PC off on purpose: tools/claude_watch shows 'PC off today on purpose' instead of a silent-PC alarm. Add a day only on the owner's word.",
+ "days": [
+  "2026-12-16"
+ ],
+ "why": "owner turned it off for the day"
+}

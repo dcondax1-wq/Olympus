@@ -365,9 +365,28 @@ def _trading_hours(now) -> bool:
         return False
 
 
+PC_OFF = os.path.join(ROOT, "research", "livegap", "pc_off.json")
+
+
+def _pc_off_today(now, path: str | None = None) -> str:
+    """12-16 (owner: "PC is off today ... Turned it off."): research/livegap/pc_off.json {"days": ["2026-12-16"], "why": "..."} = the
+    owner switched the PC off on purpose on those ET days, so a silent PC is known, not an alarm. Returns the why ('' = not off)."""
+    try:
+        with open(path or PC_OFF, encoding="utf-8") as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        return ""
+    day = dt.datetime.fromtimestamp(now, _et()).strftime("%Y-%m-%d")
+    if not isinstance(d, dict) or day not in [str(x) for x in (d.get("days") or [])]:
+        return ""
+    return clean(str(d.get("why") or "owner turned it off"))[:60] or "owner turned it off"
+
+
 def _pc_item(F, now) -> dict:
     L = F.get("post")
     stop = TC.bot_stopped(L) if L else ""
+    if not L and _pc_off_today(now):
+        return _it("info", "pc", f"PC off today on purpose ({_pc_off_today(now)}): no alerts until it is back", now)
     if not L:
         bt = _f(_d(_d(F.get("board")).get("pc")).get("t"))
         if bt:
@@ -643,6 +662,32 @@ def _pw_item(F, now) -> dict | None:
     return _it("info", "pw", "PC power: " + "; ".join(one(r) for r in sorted(rows)[-4:]), now)
 
 
+def _rd_item(F, now) -> dict | None:
+    """12-16 finder: the PC report's readiness block "rd" (engine/readiness.public_block: s ok / warn / no, w window, b first blocker,
+    f its fix) was never read here, so 12-15's "Windows restart is pending" (posted from 17:00 ET) reached nobody before the PC went
+    silent at 19:17 ET. One warn line while the blocker stands; when the PC is silent, the archived last post says why it may be quiet."""
+    L = _d(F.get("post"))
+    live = bool(L)
+    if not live:
+        if _pc_off_today(now):                            # off on purpose: its last readiness line is old news
+            return None
+        L = _d(F.get("k7_post"))                          # PC silent: the newest archived post (k7_from_archive)
+    rd = _d(L.get("rd"))
+    if rd.get("s") not in ("warn", "no"):
+        return None
+    b = clean(str(rd.get("b") or ""))[:60].strip()
+    if not b:
+        return None
+    restart = "restart" in b.lower()
+    if live:
+        fx = clean(str(rd.get("f") or ""))[:100].strip()
+        w = clean(str(rd.get("w") or ""))[:10].strip()
+        return _it("warn", "rd", f"PC says{f' before {w} ET' if w else ''}: {b}" + (f". Fix: {fx}" if fx else ""), now)
+    rt = _f(_d(L.get("reporter")).get("t")) or _f(L.get("t"))
+    when = f" ({dt.datetime.fromtimestamp(rt, _et()):%a %-I:%M %p} ET)" if rt else ""
+    return _it("warn", "rd", f"PC's last report{when}: {b}" + (". Likely restarted: sign in on the PC" if restart else ""), now)
+
+
 def _pb_item(F, now) -> dict | None:
     """12-11 evening: the PC report's "pb" = [ac, battery %]. On battery = the "plugged in" never-sleep settings do not hold, so the
     PC sleeps or runs flat (the quiet nights). One warn line, with the report's time (a quiet PC's LAST report says why it went quiet)."""
@@ -680,6 +725,9 @@ def items(F: dict) -> list:
     pb = part("pc", "the PC charger line", _pb_item, F, now)
     if pb:
         cur.append(pb)
+    rd = part("pc", "the PC readiness line", _rd_item, F, now)
+    if rd:
+        cur.append(rd)
     T = _d(F.get("truth"))
     for k in TC.ACCTS:
         if k in T and _d(T[k]).get("src") not in ("nt", "life"):   # a balance-only row (NinjaTrader / last live): the Board line says more

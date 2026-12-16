@@ -199,11 +199,60 @@ def part_d(doc):
             srv.shutdown()
 
 
+def part_e():
+    """12-16 (owner: "add all of those data things"): carry-forward of past feed cards (PC off = no "at" block), the reviewed trades'
+    lines + what break-even saved, break-even exits counted as their own (not wins)."""
+    from tools import week_review as W
+    days = ["2026-12-14", "2026-12-15", "2026-12-16"]
+    base = {"day": "2026-12-15", "mode": "live", "src": "feed", "exit": "BE", "r": 0.001}
+    c1 = dict(base, acct="z50k", side="SHORT", qty=1, in_hm="03:50", in_t=1797324600, entry=26415.5, stop=26476.5, usd=0.1, why="x")
+    c2 = dict(base, acct="z50k", side="LONG", qty=3, in_hm="06:25", in_t=1797333900, entry=26380.25, stop=26340.75, usd=0.3, why="x")
+    led = dict(base, acct="z50k", side="LONG", qty=1, in_hm="09:00", src="ledger", usd=50.0)
+    old = dict(base, acct="z50k", side="LONG", qty=1, in_hm="09:00", day="2026-12-01", usd=10.0)
+    tod = dict(base, acct="z50k", side="LONG", qty=1, in_hm="04:00", day="2026-12-16", usd=10.0)
+    prev = {"weeks": [{"accounts": [{"trades": [c1, c2, led, old, tod]}]}]}
+    got = W.carried_cards(prev, days, "2026-12-16", [])
+    check("e. PC off: the previous file's feed cards for past days come back (2 break-evens on one account/day both kept)",
+          sorted((c["side"], c["in_hm"]) for c in got) == [("LONG", "06:25"), ("SHORT", "03:50")], got)
+    check("e. carry-forward skips ledger cards, days outside the window and today", all(c["src"] == "feed" and c["day"] == "2026-12-15" for c in got))
+    again = W.carried_cards(prev, days, "2026-12-16", [dict(c1)])
+    check("e. a card already there (same account / day / time / side) is not doubled", len(again) == 1 and again[0]["side"] == "LONG", again)
+    rv = {"reviews": [{"day": "2026-12-15", "hm": "06:25", "side": "LONG", "pv": 2, "exit": "BE", "text": "Ran then fell: without break-even it would have lost {nobe}."}]}
+    import tempfile
+    rp = os.path.join(tempfile.mkdtemp(), "rv.json")
+    with open(rp, "w") as fh:
+        json.dump(rv, fh)
+    cards = [dict(c2, why="x"), dict(c2, acct="z25k2", qty=2, why="x", exit=None), dict(c1, why="x")]
+    W.add_reviews(cards, rp)
+    check("e. review line: 3 MNQ on the 50K -> 'would have lost -$237', kept as be_saved 237; 2 MNQ on the 25K #2 -> -$158",
+          "-$237" in cards[0]["review"] and cards[0]["be_saved"] == 237.0 and "-$158" in cards[1]["review"] and cards[1]["be_saved"] == 158.0, cards[:2])
+    check("e. a card whose exit the feed lost gets the review's (BE -> the FLAT line); a card with no review stays as it was",
+          cards[1]["why"].startswith("FLAT:") and "Review:" in cards[1]["why"] and "review" not in cards[2] and cards[2]["why"] == "x", cards[1:])
+    hl = W.headline({"totals": {"n": 5, "wins": 0, "losses": 0, "flat": 5, "be_saved": 749.0, "usd": 0.8, "twin_trades": 0, "missed": 0, "setups_rejected": 0}})
+    check("e. headline: break-evens are their own count, plus what break-even saved",
+          hl == "5 live trades: 0 won, 0 lost, 5 at break-even, +$1 net across the accounts. Break-even saved about $749 vs the original stops.", hl)
+    pw = {"built": "2026-12-15 21:01 ET", "weeks": [{"key": "2026-12-14", "payout": {"profit": 744.0}, "clock": [{"name": "ATLAS 25K"}],
+                                                      "accounts": [{"id": "atlas25", "now": {"bal": 744.0}}, {"id": "z50k"}]}]}
+    ws = [{"key": "2026-12-14", "current": True, "payout": None, "clock": None, "accounts": [{"id": "atlas25", "now": None}, {"id": "z50k", "now": None}]}]
+    W.keep_live_blocks(ws, pw)
+    check("e. PC off: this week's last known payout, 7-day clocks and balances stay, marked 'as of' the last build",
+          ws[0]["payout"] == {"profit": 744.0} and ws[0]["clock"] and ws[0]["accounts"][0]["now"] == {"bal": 744.0}
+          and ws[0]["accounts"][1]["now"] is None and ws[0]["asof"] == "2026-12-15 21:01 ET", ws)
+    ws2 = [{"key": "2026-12-21", "current": True, "payout": None, "clock": None, "accounts": []}]
+    W.keep_live_blocks(ws2, pw)
+    check("e. a new week never takes last week's numbers", ws2[0]["payout"] is None and "asof" not in ws2[0], ws2)
+    with open(os.path.join(ROOT, "research", "livegap", "trade_reviews.json"), encoding="utf-8") as fh:
+        rr = json.load(fh)
+    check("e. the repo's trade_reviews.json parses: every review has day / hm / side / text",
+          rr["reviews"] and all(all(r.get(k) for k in ("day", "hm", "side", "text")) for r in rr["reviews"]))
+
+
 def main():
     part_a()
     doc, _ = part_b()
     part_c(doc)
     part_d(doc)
+    part_e()
     return AK.finish()
 
 

@@ -56,7 +56,7 @@
 
   function dayDots(w) {
     return ((w && w.days) || []).map(function (d) {
-      var t = d.state === 'closed' ? 'closed' : d.state === 'future' ? 'future' : d.traded ? (num(d.usd) < 0 ? 'loss' : num(d.usd) > 0 ? 'win' : 'flat') : 'quiet';
+      var t = d.state === 'closed' ? 'closed' : d.state === 'future' ? 'future' : d.traded ? (num(d.usd) <= -5 ? 'loss' : num(d.usd) >= 5 ? 'win' : 'flat') : 'quiet';
       var glyph = t === 'closed' ? '🔒' : t === 'future' ? '·' : t === 'win' ? '🟢' : t === 'loss' ? '🔴' : t === 'flat' ? '🟡' : '⚪';
       return { dow: d.dow, d: d.d, tone: t, glyph: glyph, note: d.note || '', usd: d.traded ? usd(d.usd) : '' };
     });
@@ -69,10 +69,11 @@
       empty: false, big: t.n ? usd(t.usd) : '$0', tone: t.n ? tone(t.usd) : 'flat', line: w.headline || '',
       stats: [
         { k: 'Trades', v: String(t.n || 0), e: '🎯' },
-        { k: 'Won / lost', v: (t.wins || 0) + ' / ' + (t.losses || 0), e: '⚖️' },
+        t.flat ? { k: 'Won / lost / BE', v: (t.wins || 0) + ' / ' + (t.losses || 0) + ' / ' + t.flat, e: '⚖️' } : { k: 'Won / lost', v: (t.wins || 0) + ' / ' + (t.losses || 0), e: '⚖️' },
+        (num(t.be_saved) || 0) >= 1 ? { k: 'Break-even saved', v: usd(t.be_saved, false), e: '🛡️' } : null,
         { k: 'Setups said no', v: String(t.setups_rejected || 0), e: '🚫' },
         { k: 'Twin trades missed', v: String(t.missed || 0), e: (t.missed ? '⚠️' : '✅') }
-      ],
+      ].filter(Boolean),
       grade: w.grade || null
     };
   }
@@ -80,7 +81,7 @@
   function accountLine(a) {
     if (!a) return '';
     if (!a.n) return 'No trades this week.' + (a.note ? ' ' + a.note : '');
-    return plural(a.n, 'trade') + ': ' + (a.wins || 0) + ' won, ' + (a.losses || 0) + ' lost.';
+    return plural(a.n, 'trade') + ': ' + (a.wins || 0) + ' won, ' + (a.losses || 0) + ' lost' + (a.flat ? ', ' + a.flat + ' at break-even' : '') + '.';
   }
   function cardTitle(c) {
     var side = String(c.side || '').toUpperCase();

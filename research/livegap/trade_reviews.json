@@ -1,0 +1,24 @@
+{
+ "v": 1,
+ "about": "Reviewed live trades: one plain line each, added to the trade's card on the Week in Review page (tools/week_review.add_reviews). {nobe} = the loss at the original stop without break-even, per account (|entry - stop| x pv x qty). 'exit' fills a card whose exit reason the feed lost. Source of each review in 'from'.",
+ "reviews": [
+  {
+   "day": "2026-12-15",
+   "hm": "06:25",
+   "side": "LONG",
+   "pv": 2,
+   "exit": "BE",
+   "text": "It went +1R first, then back to break-even. Later it ran to about +4.6R (8:21 AM) but stayed 132 pts short of the target, then fell through the stop by 10 AM: without break-even it would have lost {nobe}.",
+   "from": "PC price posts every 10-20 min (feed archive 2026-12-15); exact bar replay waits for the 12-15 minute bars"
+  },
+  {
+   "day": "2026-12-15",
+   "hm": "03:50",
+   "side": "SHORT",
+   "pv": 2,
+   "exit": "BE",
+   "text": "It went +1R first (low near 26,349 at 5:45 AM), then a 6:05 AM spike took it out at break-even. Price rose through the stop by 7:49 AM and only reached the target around 7 PM: without break-even it would have lost {nobe}.",
+   "from": "PC price posts every 10-20 min (feed archive 2026-12-15); exact bar replay waits for the 12-15 minute bars"
+  }
+ ]
+}

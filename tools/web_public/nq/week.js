@@ -168,6 +168,7 @@
     var host = empty('#clock');
     if (!w.current) return;
     var kids = [h('p', 'wk-note', 'MFFU: an account with no fill for 7 days is closed. Each bot must fill before its date.')];
+    if (w.asof) kids.push(h('p', 'wk-note', '⏸️ PC off: these are the last known numbers, as of ' + String(w.asof).slice(0, 30) + '.'));   // 12-16
     var rows = C.clockRows(w.clock);
     if (!rows.length) kids.push(emptyNote('No 7-day clock data in the feed.'));
     var ul = h('ul', 'wk-list');
