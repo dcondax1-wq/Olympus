@@ -92,7 +92,13 @@ def main():
     row = [r for r in h1["today"] if r["k"] == "Trend day"]
     check("no-edge piece shown as 'no edge', not as a call", row and row[0]["v"].startswith("no edge"), row)
     # ---- 3. grade + committed JSON
-    g = G.grade(pick[2], bars=bars, full_days=full)
+    # grade the middle pick, or the next one with a finished session (even spacing can land on a half day,
+    # e.g. 2024-12-24, which has no full RTH range to grade)
+    g = {}
+    for gd in pick[2:] + pick[:2]:
+        g = G.grade(gd, bars=bars, full_days=full)
+        if "error" not in g:
+            break
     check("grade(day) scores both cuts", g.get("summary", {}).get("tries", 0) >= 8 and "N_onh" in g["pieces"]
           and "L_lon_asiah" in g["pieces"], g)
     p = os.path.join(ROOT, "tools", "web_public", "nq", "hubs", "dayplan.json")
