@@ -1,7 +1,7 @@
-/* Brain view (renaissance/brainview.html), day-brainview 2026-12-14. Olympus Night: black, cards #16131e, violet outlines, gold accents,
+/* Brain view (renaissance/brainview.html), day-brainview 2026-12-14. Olympus Night: black, cards #111214, grey hairlines (no purple, owner 12-15), gold accents,
    tiny system-monospace labels (SF Mono on an iPhone). Full screen, portrait phone first (390 x 844); a wide screen gets the list on the left. */
 :root {
-  --bg: #000; --card: #16131e; --line: #3e255e; --line2: #4d2e76; --glow: #9d59ee; --gold: #f1c14b; --mint: #77db89;
+  --bg: #000; --card: #111214; --line: #2c2d31; --line2: #3a3b40; --glow: #e8ecf2; --gold: #f1c14b; --mint: #77db89;
   --ink: #f1edf8; --dim: #9c93ad; --faint: #6d6480;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, "JetBrains Mono", "DejaVu Sans Mono", Consolas, monospace;
   --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
@@ -25,16 +25,16 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .bv-top > * { pointer-events: auto; }
 .bv-back { width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink); border-radius: 12px; }
 .bv-back svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.bv-back:active { background: rgba(157, 89, 238, .16); }
+.bv-back:active { background: rgba(255, 255, 255, .16); }
 .bv-head { min-width: 0; }
 .bv-title { margin: 0; display: flex; align-items: center; gap: 8px; font: 700 15px/1.2 var(--mono); letter-spacing: .01em; color: #fff; }
-.bv-brk { width: 15px; height: 15px; fill: none; stroke: #e9e4f4; stroke-width: 1.4; }
+.bv-brk { width: 15px; height: 15px; fill: none; stroke: #ececee; stroke-width: 1.4; }
 .bv-sub { margin: 2px 0 0 23px; font-size: 9.5px; color: var(--dim); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bv-btn { position: relative; min-height: 44px; display: grid; place-items: center; padding: 0 2px; }
 .bv-btn span { display: block; white-space: nowrap; padding: 6px 9px; font: 600 10px/1 var(--mono); color: #f4f0fb; letter-spacing: .02em;
-  border: 1px solid rgba(232, 226, 244, .62); background: rgba(0, 0, 0, .6); }
+  border: 1px solid rgba(236, 236, 238, .62); background: rgba(0, 0, 0, .6); }
 .bv-btn[aria-pressed="true"] span { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 12px rgba(241, 193, 75, .25); }
-.bv-btn:active span { background: rgba(157, 89, 238, .2); }
+.bv-btn:active span { background: rgba(255, 255, 255, .2); }
 
 /* growth: the date of the newest note and the count */
 .bv-hud { position: absolute; left: 0; right: 0; top: calc(var(--st) + 62px); z-index: 2; display: flex; flex-direction: column;
@@ -50,7 +50,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .bv-list.is-off { opacity: 0; transform: translateY(14px); pointer-events: none; }
 .bv-groups { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 10px; }
 .bv-groups li { min-width: 0; }
-.bv-g { width: 100%; min-height: 23px; display: flex; align-items: center; gap: 6px; text-align: left; font-size: 10px; color: #ece7f5; }
+.bv-g { width: 100%; min-height: 23px; display: flex; align-items: center; gap: 6px; text-align: left; font-size: 10px; color: #ececee; }
 .bv-g i { flex: none; width: 6px; height: 6px; background: var(--c); box-shadow: 0 0 6px var(--c); }
 .bv-g b { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bv-g em { font-style: normal; color: #cfc7de; font-variant-numeric: tabular-nums; }
@@ -61,8 +61,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* the note card (tap a dot) */
 .bv-card { position: absolute; left: 10px; right: 10px; bottom: calc(var(--sb) + 10px); z-index: 4; max-height: 46vh; overflow: auto;
-  padding: 12px 14px 12px; background: rgba(14, 11, 20, .86); border: 1px solid var(--line2);
-  box-shadow: 0 0 0 1px rgba(157, 89, 238, .08), 0 0 26px rgba(157, 89, 238, .22); border-radius: 4px;
+  padding: 12px 14px 12px; background: rgba(10, 10, 12, .86); border: 1px solid var(--line2);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 0 26px rgba(255, 255, 255, .22); border-radius: 4px;
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   opacity: 0; transform: translateY(18px); pointer-events: none; transition: opacity .35s, transform .35s; }
 .bv-card.is-on { opacity: 1; transform: none; pointer-events: auto; }
@@ -76,7 +76,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .bv-cmeta { margin: 8px 0 0; font-size: 9.5px; color: var(--dim); }
 .bv-cmeta b { color: var(--gold); font-weight: 700; }
 .bv-clinked { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.bv-clinked button { min-height: 30px; padding: 0 8px; font-size: 9.5px; color: #e9e3f4; border: 1px solid rgba(232, 226, 244, .28);
+.bv-clinked button { min-height: 30px; padding: 0 8px; font-size: 9.5px; color: #ececee; border: 1px solid rgba(236, 236, 238, .28);
   background: rgba(255, 255, 255, .03); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bv-clinked button i { display: inline-block; width: 5px; height: 5px; margin-right: 6px; vertical-align: 1px; background: var(--c); }
 .bv-copen { display: inline-flex; align-items: center; min-height: 36px; margin-top: 4px; font-size: 9.5px; color: var(--gold); text-decoration: none; }
