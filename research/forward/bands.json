@@ -94,5 +94,17 @@
   ],
   "sig": "0599abb8b305b8c6|ATLAS only when S1 (20-day NQ range above its 1-year median) is ON: skip the S1-OFF trades",
   "built": "2026-11-26"
+ },
+ "odr_quiet": {
+  "n_bt": 83,
+  "mu": 0.4002,
+  "sd": 1.2952,
+  "sum_bt": 33.21,
+  "days": [
+   "2024-01-23",
+   "2026-11-17"
+  ],
+  "sig": "6c15065b4bff7953|Opening drive (09:30-09:44 one-way, >= 0.15 ADR) only after a quiet overnight; stop 1 tick past the 15-min range, one target 2R, flat 15:55 (band 2024+, forward from 2026-12-12)",
+  "built": "2026-12-16"
  }
 }

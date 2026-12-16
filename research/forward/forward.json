@@ -1,10 +1,10 @@
 {
  "v": 1,
- "built": "2026-12-15 02:00 UTC",
+ "built": "2026-12-16 02:00 UTC",
  "design": "research/forward/DESIGN.md",
  "fwd_from": "2026-11-23",
- "data_end": "2026-12-11",
- "forward_sessions": 15,
+ "data_end": "2026-12-14",
+ "forward_sessions": 16,
  "bars": {
   "promote": "n >= 20 and z >= -1.0 and sum > 0",
   "demote": "(n >= 10 and z <= -2.0) or sum <= -8.0 R"
@@ -32,7 +32,7 @@
    "sum": 2.26,
    "z": 0.72,
    "status": "watching",
-   "days_in": 15,
+   "days_in": 16,
    "events": [
     {
      "day": "2026-12-01",
@@ -73,7 +73,7 @@
    "sum": 6.46,
    "z": 3.5,
    "status": "watching",
-   "days_in": 15,
+   "days_in": 16,
    "events": [
     {
      "day": "2026-12-03",
@@ -107,7 +107,7 @@
    "sum": 0.1,
    "z": -0.06,
    "status": "watching",
-   "days_in": 15,
+   "days_in": 16,
    "events": [
     {
      "day": "2026-12-04",
@@ -149,7 +149,7 @@
    "sum": -2.9,
    "z": -1.81,
    "status": "watching",
-   "days_in": 15,
+   "days_in": 16,
    "events": [
     {
      "day": "2026-11-30",
@@ -186,12 +186,12 @@
      "2026-11-20"
     ]
    },
-   "n": 2,
-   "mean": 0.7638,
-   "sum": 1.53,
-   "z": 0.54,
+   "n": 4,
+   "mean": -0.0238,
+   "sum": -0.1,
+   "z": -0.22,
    "status": "watching",
-   "days_in": 15,
+   "days_in": 16,
    "events": [
     {
      "day": "2026-12-10",
@@ -204,6 +204,18 @@
      "t": 1797004800,
      "v": -0.4026,
      "side": 1
+    },
+    {
+     "day": "2026-12-14",
+     "t": 1797269400,
+     "v": -1.0,
+     "side": -1
+    },
+    {
+     "day": "2026-12-14",
+     "t": 1797271200,
+     "v": -0.6227,
+     "side": -1
     }
    ],
    "error": null
@@ -230,7 +242,7 @@
    "sum": 0,
    "z": null,
    "status": "watching",
-   "days_in": 15,
+   "days_in": 16,
    "events": [],
    "error": null
   },
@@ -256,7 +268,7 @@
    "sum": 0.0,
    "z": -0.24,
    "status": "watching",
-   "days_in": 15,
+   "days_in": 16,
    "events": [
     {
      "day": "2026-12-02",
@@ -289,8 +301,43 @@
    "sum": 0,
    "z": null,
    "status": "watching",
-   "days_in": 15,
+   "days_in": 16,
    "events": [],
+   "error": null
+  },
+  "odr_quiet": {
+   "id": "odr_quiet",
+   "kind": "standalone",
+   "bot": "-",
+   "desc": "Opening drive (09:30-09:44 one-way, >= 0.15 ADR) only after a quiet overnight; stop 1 tick past the 15-min range, one target 2R, flat 15:55 (band 2024+, forward from 2026-12-12)",
+   "source": "research/day-1215-regime-trend/RESULT.md",
+   "fwd_from": "2026-11-23",
+   "band": {
+    "n_bt": 83,
+    "mu": 0.4002,
+    "sd": 1.2952,
+    "sum_bt": 33.21,
+    "days": [
+     "2024-01-23",
+     "2026-11-17"
+    ]
+   },
+   "n": 1,
+   "mean": -1.0047,
+   "sum": -1.0,
+   "z": -1.08,
+   "status": "watching",
+   "days_in": 16,
+   "events": [
+    {
+     "day": "2026-12-14",
+     "t": 1797259500,
+     "v": -1.0047,
+     "side": "long",
+     "risk_pts": 311.25,
+     "usd_micro": -625.4
+    }
+   ],
    "error": null
   }
  },
@@ -301,8 +348,8 @@
   "costs": "atlas_twin_r = calibrated fills (entry 12 ticks, stop / market exit 2, target 0, $1.90), JUDGED; atlas_twin_r_1tick = recorded only",
   "rejudge": "2027-02-26",
   "need_sessions": 60,
-  "sessions": 15,
-  "progress": "15 / 60 sessions",
+  "sessions": 16,
+  "progress": "16 / 60 sessions",
   "due": false,
   "atlas_twin": {
    "on_n": 8,
@@ -371,7 +418,7 @@
   "later_need": 15,
   "line": "Order flow ladder step 0 (paper forward): watching. 0 / 30 forward trades, +0.00R avg (needs >= +0.20R). Forward so far: 0 trades, 0 won, +0.0R (1 micro $+0).",
   "sources": [],
-  "built": "2026-12-15 02:00 UTC"
+  "built": "2026-12-16 02:00 UTC"
  },
  "of_confluence": {
   "fwd_from": "2026-11-28",

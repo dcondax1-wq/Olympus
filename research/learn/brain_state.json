@@ -1,52 +1,52 @@
 {
  "v": 1,
  "kind": "brain-state",
- "built": "2026-12-15 01:59 UTC",
+ "built": "2026-12-16 01:59 UTC",
  "paper_only": true,
  "market": {
-  "regime": "mixed",
-  "regime_er5": 0.257,
-  "vix": 23.25,
+  "regime": "range",
+  "regime_er5": 0.198,
+  "vix": 24.61,
   "vix_band": "VIX 20-25",
   "prior_day": "normal",
-  "as_of": "2026-12-11",
-  "session": "2026-12-11",
-  "bar_et": "2026-12-11 16:55",
-  "price": 26620.25,
+  "as_of": "2026-12-14",
+  "session": "2026-12-14",
+  "bar_et": "2026-12-14 16:55",
+  "price": 26367.5,
   "range_used_atr": 1.1,
-  "pos_in_range_pct": 79,
-  "phase": "shallow pullback of the up leg (0.21)",
-  "retrace_depth": 0.207,
-  "continuation_odds_pct": 80.3,
-  "continuation_note": "history: when an expansion leg was retraced this deep, the next leg made a new up extreme 80.3% of the time",
+  "pos_in_range_pct": 23,
+  "phase": "deep retrace of the up leg (0.86), near its start",
+  "retrace_depth": 0.857,
+  "continuation_odds_pct": null,
+  "continuation_note": null,
   "last_swing": {
    "dir": "up",
-   "size_atr": 1.1,
-   "expansion": true,
-   "from": 25914.0,
-   "to": 26804.25
+   "size_atr": 0.3,
+   "expansion": false,
+   "from": 26335.0,
+   "to": 26561.75
   },
-  "words": "mixed regime, VIX 20-25; shallow pullback of the up leg (0.21); price 79% up today's range, 1.1 ATR used"
+  "words": "range regime, VIX 20-25; deep retrace of the up leg (0.86), near its start; price 23% up today's range, 1.1 ATR used"
  },
  "pillars": {
   "lit": {
    "name": "LIT (Zlarior)",
-   "confidence": 87,
-   "lessons": 4,
-   "watching": 27,
+   "confidence": 85,
+   "lessons": 3,
+   "watching": 31,
    "rejected": 3,
    "needs_owner_yes": 0,
    "last_learned": {
-    "date": "2026-12-15",
+    "date": "2026-12-16",
     "what": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.576 / 0.455 / -0.141 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
     "status": "watching"
    },
    "testing_next": "watching: LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.576 / 0.455 / -0.141 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-   "market_read": "in mixed weeks + VIX 20-25 it has 47 past trades, avg R 0.113 vs 0.166 overall",
+   "market_read": "in range weeks (choppy 5 days) + VIX 20-25 it has 23 past trades, avg R 0.111 vs 0.166 overall",
    "trades": 631,
    "setups": {
-    "data_end": "2026-12-11",
-    "setups": 8878,
+    "data_end": "2026-12-14",
+    "setups": 8881,
     "taken": 642,
     "funnel": [
      [
@@ -67,7 +67,7 @@
      [
       4,
       "displacement too small",
-      1483
+      1485
      ],
      [
       6,
@@ -77,7 +77,7 @@
      [
       7,
       "never filled",
-      2609
+      2610
      ],
      [
       8,
@@ -99,12 +99,12 @@
      "entry hours 02:00-15:30 ET (+14,029 $ over 2021-26)"
     ],
     "recent": [
-     "12-11 03:35 long: stopped at step 9 (blocked by a day rule); would have made +7.99R. setups like it (London, discount, 1.5+, 1.2+, VIX 25+) won 7 of 18, avg -0.24R.",
-     "12-11 07:45 short: stopped at step 3 (no inducement). setups like it (London, discount, 1.5+, 1.2+, VIX 25+) won 7 of 18, avg -0.24R.",
-     "12-11 09:40 short: stopped at step 3 (no inducement). setups like it (NY AM, discount, 0.5-1.5, 0.8-1.2) won 9 of 21, avg +0.29R.",
      "12-11 09:50 long: stopped at step 7 (never filled). setups like it (NY AM, premium, 0.5-1.5, 0.8-1.2) won 12 of 17, avg +0.48R.",
      "12-11 10:25 long: stopped at step 7 (never filled). setups like it (NY AM, premium, 0.5-1.5, 1.2+) won 11 of 24, avg +0.10R.",
-     "12-11 15:35 long: stopped at step 0 (outside hours). setups like it (NY PM, premium, 1.5+, 0.8-1.2) won 8 of 17, avg +0.15R."
+     "12-11 15:35 long: stopped at step 0 (outside hours). setups like it (NY PM, premium, 1.5+, 0.8-1.2) won 8 of 17, avg +0.15R.",
+     "12-14 03:25 short: stopped at step 7 (never filled). setups like it (London, discount, 0.5-1.5, 0.8-1.2) won 43 of 63, avg +0.65R.",
+     "12-14 04:20 long: stopped at step 4 (displacement too small); would have made -1.019R. setups like it (London, premium, 1.5+, <0.8) won 26 of 45, avg +0.13R.",
+     "12-14 09:55 short: stopped at step 4 (displacement too small). setups like it (NY AM, discount, 1.5+, <0.8, VIX 20-25) won 9 of 20, avg -0.20R."
     ],
     "needs_owner_yes": 0,
     "watching": 13
@@ -118,12 +118,12 @@
    "rejected": 1,
    "needs_owner_yes": 0,
    "last_learned": {
-    "date": "2026-12-15",
+    "date": "2026-12-16",
     "what": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
     "status": "confirmed"
    },
    "testing_next": "watching: ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-   "market_read": "in mixed weeks + VIX 20-25 it has 86 past trades, avg R -0.134 vs 0.153 overall",
+   "market_read": "in range weeks (choppy 5 days) + VIX 20-25 it has 56 past trades, avg R -0.013 vs 0.153 overall",
    "trades": 1288
   },
   "blitz": {
@@ -134,12 +134,12 @@
    "rejected": 4,
    "needs_owner_yes": 0,
    "last_learned": {
-    "date": "2026-12-15",
+    "date": "2026-12-16",
     "what": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
     "status": "watching"
    },
    "testing_next": "watching: BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-   "market_read": "in mixed weeks + VIX 20-25 it has 140 past trades, avg R 0.056 vs 0.037 overall",
+   "market_read": "in range weeks (choppy 5 days) + VIX 20-25 it has 97 past trades, avg R 0.008 vs 0.037 overall",
    "trades": 2265
   },
   "orderflow": {
@@ -151,7 +151,7 @@
    "needs_owner_yes": 0,
    "last_learned": null,
    "testing_next": "waiting for its first trades (no data to learn from yet)",
-   "market_read": "mixed regime, VIX 20-25; shallow pullback of the up leg (0.21); price 79% up today's range, 1.1 ATR used",
+   "market_read": "range regime, VIX 20-25; deep retrace of the up leg (0.86), near its start; price 23% up today's range, 1.1 ATR used",
    "trades": 0
   },
   "market": {
@@ -163,20 +163,20 @@
    "needs_owner_yes": 0,
    "last_learned": {
     "date": "2026-11-25",
-    "what": "idea mill: 56760 ideas tested so far; 0 passed discovery (FDR), 0 the many-tests haircut, 0 all 3 hold-outs; a random-sign placebo gives 0 / 0 / 0; family-first (v3): 0 of 52 families passed, 0 variants survived the hold-outs",
+    "what": "idea mill: 56960 ideas tested so far; 0 passed discovery (FDR), 0 the many-tests haircut, 0 all 3 hold-outs; a random-sign placebo gives 0 / 0 / 0; family-first (v3): 0 of 52 families passed, 0 variants survived the hold-outs",
     "status": "watching"
    },
    "testing_next": "watching: the day after an inside day: an expansion day (1.5+ ATR) 15.0%, 21.4%, 0.0% of the time (2021-25 / Jan-Jun / Jul-now) vs 13.0%, 17.2%, 12.6% normally - mixed",
-   "market_read": "mixed regime, VIX 20-25; shallow pullback of the up leg (0.21); price 79% up today's range, 1.1 ATR used",
+   "market_read": "range regime, VIX 20-25; deep retrace of the up leg (0.86), near its start; price 23% up today's range, 1.1 ATR used",
    "trades": null
   }
  },
  "added_today": 11,
  "ideamill": {
-  "made": "2026-12-15 01:59 UTC",
-  "data_end": "2026-12-11",
-  "tested_this_week": 200,
-  "tested_total": 56760,
+  "made": "2026-12-16 01:59 UTC",
+  "data_end": "2026-12-14",
+  "tested_this_week": 400,
+  "tested_total": 56960,
   "passed_discovery": 0,
   "passed_haircut": 0,
   "passed_holdouts": 0,

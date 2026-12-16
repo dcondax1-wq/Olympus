@@ -1,36 +1,36 @@
 {
- "asof": "2026-12-14",
+ "asof": "2026-12-15",
  "source": "PC status post (tools/board.py fetch_lite: board cards + mf block)",
  "accounts": {
   "Zlarior 50K": {
    "stage": "eval",
    "plan": "builder50k",
    "mix": "LIT",
-   "profit": 1564.94,
-   "peak": 2113.0,
-   "sessions": 40,
-   "note": "eval +$1,565, needs +$3,000 then funds (PC post 2026-12-14)"
+   "profit": 1552.92,
+   "peak": 2100.0,
+   "sessions": 41,
+   "note": "eval +$1,553, needs +$3,000 then funds (PC post 2026-12-15)"
   },
   "Zlarior 25K #2": {
    "stage": "eval",
    "plan": "builder25k",
    "mix": "LIT+ATLAS",
-   "profit": 454.0,
-   "peak": 914.0,
-   "sessions": 18,
-   "note": "eval +$454, needs +$1,500 then funds (PC post 2026-12-14)"
+   "profit": 441.0,
+   "peak": 901.0,
+   "sessions": 19,
+   "note": "eval +$441, needs +$1,500 then funds (PC post 2026-12-15)"
   },
   "ATLAS 25K": {
    "stage": "funded",
    "plan": "builder25k",
    "mix": "ATLAS",
-   "profit": 635.32,
-   "peak": 927.0,
+   "profit": 630.94,
+   "peak": 882.96,
    "cycle_days": [
     676.0,
-    72.0
+    68.0
    ],
-   "note": "funded balance $635 (MFFU shows profit), cycle profit $748 over 7 days, best day $676 (PC post 2026-12-14)"
+   "note": "funded balance $631 (MFFU shows profit), cycle profit $744 over 8 days, best day $676 (PC post 2026-12-15)"
   }
  },
  "left_out": [
