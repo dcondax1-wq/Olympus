@@ -594,6 +594,7 @@ def _feed_items(F, now, covered=()) -> list:
     is not called missing; the PC-age / no-post lines are this watch's own 'pc' line."""
     out, stale = [], []
     cov = {re.sub(r"[()]", "", str(c)).lower() for c in covered if c}   # "Rapid EOD 25K (#2)" (Board) = "Rapid EOD 25K #2"
+    off = not F.get("post") and bool(_pc_off_today(now))   # 12-16: PC off on purpose -> its missing numbers are expected (info)
     for p in _l(_d(F.get("feed")).get("problems")):
         p = _d(p)
         what = str(p.get("what") or "")
@@ -606,6 +607,8 @@ def _feed_items(F, now, covered=()) -> list:
             if re.sub(r"[()]", "", nm).lower() in cov:
                 continue
             txt = nm + ": not in the PC's report yet"
+            if off:
+                lvl, txt = "info", nm + ": no PC numbers today (PC off on purpose)"
         elif "could not load" in what:
             txt = f"Site file {where} did not load"
         elif re.search(r"\bold \(allowed", what):
@@ -629,8 +632,12 @@ def _feed_items(F, now, covered=()) -> list:
         oldest = max(stale, key=lambda x: _age_s(x[1]))[1]
         txt = (f"{len(stale)} site files not refreshed: " if len(stale) > 1 else "Site file not refreshed: ") + \
             ", ".join(names) + f" (oldest {oldest})"
-        out.append(_it("warn", "feed:stale", txt, now))
+        pc_fed = off and all(w in PC_FED for w, _ in stale)   # only the PC refreshes these: stale is expected on an off day
+        out.append(_it("info" if pc_fed else "warn", "feed:stale", txt + (": they refresh when the PC is back" if pc_fed else ""), now))
     return out
+
+
+PC_FED = {"edge.json", "trading/trades.json", "business/payday.json", "home.json"}   # site files rebuilt from the PC's report / bars
 
 
 def _age_s(words: str) -> float:

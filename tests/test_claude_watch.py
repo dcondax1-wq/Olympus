@@ -622,6 +622,17 @@ def _readiness_line(_dt):
     nxt = ts(2026, 12, 17, 9, 0)
     check("m. the next day (not listed) -> the silent-PC alarm is back", W._pc_item({"post": None, "pc_last_t": last}, nxt)["lvl"] == "bad")
     check("m. off day but the PC reports -> normal lines (live post wins)", W._rd_item({"post": {"rd": rd, "t": later}}, later) is not None)
+    Fo = {"now": later, "post": None, "feed": {"problems": [
+        {"level": "warn", "where": "edge.json", "what": "42.0 h old (allowed 30.0 h)"},
+        {"level": "warn", "where": "PC status post", "what": "Zlarior 50K is not in the PC's report (plan says 'live')"}]}}
+    fo = {x["k"]: x for x in W._feed_items(Fo, later)}
+    check("m. off day: 'not in the PC's report' and PC-fed stale files are info (no '4 things to look at' for a planned day off)",
+          all(x["lvl"] == "info" for x in fo.values()) and any(x["txt"] == "Zlarior 50K: no PC numbers today (PC off on purpose)" for x in fo.values())
+          and any(x["txt"].endswith(": they refresh when the PC is back") for x in fo.values()), fo)
+    Fo["feed"]["problems"].append({"level": "warn", "where": "nq/brief.json", "what": "30.0 h old (allowed 26.0 h)"})
+    check("m. off day: a cloud-built file going stale is still a warn", any(x["lvl"] == "warn" and x["k"] == "feed:stale"
+          for x in W._feed_items(Fo, later)), W._feed_items(Fo, later))
+    check("m. not an off day -> the same lines stay warn", all(x["lvl"] == "warn" for x in W._feed_items(dict(Fo, now=nxt), nxt)))
     with open(off, "w") as f:
         f.write("{broken")
     check("m. damaged off-day file -> ignored (alarm as usual)", W._pc_item({"post": None, "pc_last_t": last}, later)["lvl"] == "bad")
