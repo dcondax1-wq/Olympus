@@ -1,12 +1,18 @@
 // DATA tab (day-kgraph 2026-12-14): the Knowledge Graph as the hero (a compact, gently moving copy of graph.html drawn on a 2D canvas from
 // the same kgraph.json; tap = the full graph) and a card per data source the site publishes, from databrain.json
 // (tools/data_brain_build.py): real counts, the as-of date and its age, a link to the source's own page. No markup from data (DOM only).
+// HUD look (day-hud-data 2026-12-16): the graph in hot pink with a numerals row and a links-per-note waveform, the groups as green bar
+// meters, a green particle-wave band over the Sources, each source a HUD panel with a freshness chip. Motion from hud.js (window.HUD):
+// 2 endless effects at most (the hero's slow drift, the wave band), both asleep off screen / hidden; reduced motion = the still final state.
 // Test hook: window.DATAPAGE (ready, cards, graph, heroLit).
 const $ = (s) => document.querySelector(s);
 const RM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 const fmt = (n) => (typeof n === 'number' ? n.toLocaleString('en-US') : String(n));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const NS = 'http://www.w3.org/2000/svg';
+const HUD = window.HUD || null;                                                     // hud.js (classic, deferred, runs first); the page works without it
+const still = () => (HUD ? HUD.still() : RM.matches);
+const PINK = '#ff2e7e', GREEN = '#3dff8f';
 
 function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
@@ -17,24 +23,11 @@ function h(tag, attrs, ...kids) {
   for (const k of kids.flat()) if (k != null && k !== false) el.append(k.nodeType ? k : document.createTextNode(String(k)));
   return el;
 }
-const ICONS = {
-  candles: 'M7 3.5v3M7 15.5v5M5 6.5h4v9H5zM17 3.5v5M17 15.5v5M15 8.5h4v7h-4z',
-  layers: 'M12 4l8.5 4.5L12 13 3.5 8.5zM3.5 12.5 12 17l8.5-4.5M3.5 16.5 12 21l8.5-4.5',
-  search: 'M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM16 16l4.5 4.5',
-  flask: 'M9.5 3.5h5M10.5 3.5v6L5.6 18.2A1.5 1.5 0 0 0 6.9 20.5h10.2a1.5 1.5 0 0 0 1.3-2.3L13.5 9.5v-6M7.5 15h9',
-  wave: 'M3 12h3l2-6 4 12 3-9 2 3h4',
-  brain: 'M9 4.5a3 3 0 0 0-3 3 3 3 0 0 0-2 5.2A3 3 0 0 0 7 18a3 3 0 0 0 5 1.5V5.5a3 3 0 0 0-3-1zM15 4.5a3 3 0 0 1 3 3 3 3 0 0 1 2 5.2A3 3 0 0 1 17 18a3 3 0 0 1-5 1.5',
-  spark: 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18',
-  city: 'M3.5 20.5h17M5 20.5V9l5-3v14.5M10 20.5V4l6 3.5v13M16 20.5V11l3.5 2v7.5',
-  book: 'M5 4.5h10.5a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17.5a3 3 0 0 1 3-3h10.5',
-  check: 'M4 12.5l5 5 11-11',
-  table: 'M4 5h16v14H4zM4 10h16M4 14.5h16M10 5v14',
-  chev: 'M9 5l7 7-7 7',
-};
+const ICONS = { chev: 'M9 5l7 7-7 7' };                                            // the HUD panels carry no icons, only the open chevron
 function icon(name, cls) {
   const s = document.createElementNS(NS, 'svg');
   s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); if (cls) s.setAttribute('class', cls);
-  const p = document.createElementNS(NS, 'path'); p.setAttribute('d', ICONS[name] || ICONS.spark); s.append(p);
+  const p = document.createElementNS(NS, 'path'); p.setAttribute('d', ICONS[name] || ICONS.chev); s.append(p);
   return s;
 }
 
@@ -56,117 +49,210 @@ function ageDays(iso) {
 function ageWords(n) { return n == null ? '' : n <= 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago'; }
 
 // ------------------------------------------------------------------------------------------------ the source cards
-function card(c) {
-  const age = ageDays(c.asof);
-  const fresh = age == null ? 'none' : age <= 2 ? 'fresh' : age <= 10 ? 'aging' : 'old';
+const FRESH = { fresh: ['Fresh', 'is-green'], aging: ['Aging', 'is-ghost'], old: ['Stale', 'is-red'], none: ['No date', 'is-ghost'] };
+function freshOf(c) { const age = ageDays(c.asof); return [age, age == null ? 'none' : age <= 2 ? 'fresh' : age <= 10 ? 'aging' : 'old']; }
+function card(c, i) {
+  const [age, fresh] = freshOf(c);
   const big = Array.isArray(c.big) ? c.big : [c.big, ''];
   const stats = h('dl', { class: 'dt-stats' }, (c.stats || []).filter((s) => s[1] !== '' && s[1] != null).map(([k, v]) => h('div', {}, h('dt', { text: k }), h('dd', { class: 'tnum', text: String(v) }))));
   const when = c.asof ? `${c.asof_kind || 'as of'} ${c.asof} · ${ageWords(age)}` : 'no date in the file: changes with each site build';
-  return h('a', { class: `dt-card st-${c.state || 'ok'}`, href: c.href, 'data-id': c.id },
+  const idx = '04.' + String(i + 1).padStart(2, '0');
+  return h('a', { class: `dt-card hud-panel hud-green hud-scan st-${c.state || 'ok'}`, href: c.href, 'data-id': c.id },
     h('span', { class: 'dt-card-head' },
-      h('span', { class: 'dt-ic' }, icon(c.icon)),
-      h('span', { class: 'dt-card-title' }, h('strong', { text: c.title }), h('span', { class: 'dt-what', text: c.what })),
+      h('span', { class: 'hud-label' }, h('b', { text: idx }), ' / ', h('strong', { text: c.title })),
+      h('span', { class: `hud-chip ${FRESH[fresh][1]}`, text: FRESH[fresh][0] }),
       icon('chev', 'dt-chev')),
-    h('span', { class: 'dt-big' }, h('b', { class: 'tnum', text: fmt(big[0]) }), h('span', { text: big[1] })),
+    h('span', { class: 'dt-what', text: c.what }),
+    h('span', { class: 'dt-big' }, h('b', { class: 'tnum', 'data-hud-roll': true, text: fmt(big[0]) }), h('span', { text: big[1] })),
     stats,
-    c.line ? h('span', { class: 'dt-line', text: c.line }) : null,
+    c.line ? h('span', { class: 'dt-line hud-log', text: c.line }) : null,
     h('span', { class: 'dt-card-foot' },
       h('span', { class: `dt-age a-${fresh}`, text: when }),
       h('span', { class: 'dt-src', text: (c.src || []).join(' + ') })));
 }
+// the age of every source as one tick each (taller = older, capped at 30 days), coloured by the same freshness rule as the chips
+function freshTicks(cards) {
+  const box = $('#dtFresh'); box.replaceChildren();
+  if (!cards.length) return;
+  const n = { fresh: 0, aging: 0, old: 0, none: 0 }, ticks = h('span', { class: 'hud-ticks', role: 'img' });
+  const words = [];
+  cards.forEach((c, i) => {
+    const [age, fresh] = freshOf(c); n[fresh]++;
+    const t = h('i', { class: fresh === 'fresh' ? 'is-ok' : fresh === 'aging' ? 'is-mid' : fresh === 'old' ? 'is-bad' : '' });
+    t.style.setProperty('--h', age == null ? 0.1 : clamp(age / 30, 0.1, 1).toFixed(3)); t.style.setProperty('--i', i);
+    ticks.append(t); words.push(`${c.title} ${age == null ? 'no date' : ageWords(age)}`);
+  });
+  ticks.setAttribute('aria-label', 'Age of each source: ' + words.join(', '));
+  const legend = [[n.fresh, 'fresh'], [n.aging, 'aging'], [n.old, 'stale'], [n.none, 'no date']].filter((x) => x[0]).map((x) => `${x[0]} ${x[1]}`).join(' · ');
+  box.append(h('span', { class: 'hud-label' }, h('b', { text: 'Age / source' }), h('br'), legend), ticks);
+}
 function renderCards(db) {
   const box = $('#dtCards'); box.replaceChildren();
-  for (const c of db.cards || []) {
-    box.append(card(c));
-  }
+  (db.cards || []).forEach((c, i) => box.append(card(c, i)));
   D.cards = (db.cards || []).length;
   $('#dtSrcN').textContent = `${D.cards} sources · tap one to open it`;
+  freshTicks(db.cards || []);
   const g = db.graph || {};
-  const newest = (db.cards || []).map((c) => c.asof || '').concat(g.asof || '').sort().pop();
-  $('#dtLead').textContent = `Everything Olympus knows, in one place: ${fmt(g.notes || 0)} notes in the brain and ${D.cards} data sources. Newest data: ${newest || 'unknown'}.`;
+  D.newest = (db.cards || []).map((c) => c.asof || '').concat(g.asof || '').sort().pop() || '';
+  $('#dtLead').textContent = `Everything Olympus knows, in one place: ${fmt(g.notes || 0)} notes in the brain and ${D.cards} data sources. Newest data: ${D.newest || 'unknown'}.`;
   if (db.missing && db.missing.length) $('#dtFoot').textContent += ` Not published here, so left out: ${db.missing.length}.`;
 }
 
-// ------------------------------------------------------------------------------------------------ the hero: the graph, drawn once
-function drawHero(kg) {
-  const cv = $('#dtGraph'), box = $('#dtHero').getBoundingClientRect();
-  const W = Math.max(1, Math.round(box.width)), H = Math.max(1, Math.round(box.height)), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
-  const ctx = cv.getContext('2d'); if (!ctx) return;
+// ------------------------------------------------------------------------------------------------ the hero: the graph in hot pink
+// Geometry once per size; the links draw on from the centre out (lines draw on, once), then the nodes; reduced motion: drawn at once.
+function heroGeom(kg, W, H) {
   const n = kg.n, e = kg.e, N = n.length, E = e.length / 2;
   const deg = n.map((r) => r[3]), hubG = kg.g.findIndex((g) => g[0] === 'hub');
   const sat = (i) => deg[i] < 12 && n[i][2] !== hubG, mega = (i) => deg[i] > 300;
-  // fit: the wide layout, a little wider to fill the card, the strays at the rim allowed to touch it
   const xs = n.map((r) => r[4]).sort((a, b) => a - b), ys = n.map((r) => r[5]).sort((a, b) => a - b), c = Math.floor(N * 0.01);
   const x0 = xs[c], x1 = xs[N - 1 - c], y0 = ys[c], y1 = ys[N - 1 - c];
-  const padX = 16, padT = 62, padB = 82, aw = W - 2 * padX, ah = H - padT - padB;
+  const padX = 14, padT = 16, padB = 14, aw = W - 2 * padX, ah = H - padT - padB;
   const kx = clamp((aw / ah) / ((x1 - x0) / (y1 - y0)), 1, 1.35);
-  const sx = aw / ((x1 - x0) * kx), sy = ah / (y1 - y0), s = Math.min(Math.sqrt(sx * sy), 1.6 * Math.min(sx, sy));   // between contain and cover: a wide card is filled, the rim may crop
+  const sx = aw / ((x1 - x0) * kx), sy = ah / (y1 - y0), s = Math.min(Math.sqrt(sx * sy), 1.6 * Math.min(sx, sy));
   const ox = W / 2 - ((x0 + x1) / 2) * kx * s, oy = padT + ah / 2 - ((y0 + y1) / 2) * s;
-  const X = (i) => n[i][4] * kx * s + ox, Y = (i) => n[i][5] * s + oy;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, W, H);
-  ctx.globalCompositeOperation = 'lighter'; ctx.lineWidth = 0.6;
-  const buckets = [[], [], [], []], AL = [0.02, 0.055, 0.13, 0.3];
-  for (let k = 0; k < E; k++) {
+  const X = new Float32Array(N), Y = new Float32Array(N);
+  for (let i = 0; i < N; i++) { X[i] = n[i][4] * kx * s + ox; Y[i] = n[i][5] * s + oy; }
+  const cx = W / 2, cy = H / 2, AL = [0.018, 0.045, 0.11, 0.24];
+  const edges = Array.from({ length: E }, (_, k) => k).map((k) => {
     const a = e[2 * k], b = e[2 * k + 1], ma = mega(a), mb = mega(b), sa = sat(a), sb = sat(b);
     const al = ma && mb ? 0.5 : (ma || mb) ? ((ma ? sb : sa) ? 0.016 : 0.13) : (!sa && !sb) ? 0.4 : (sa && sb) ? 0.05 : 0.1;
-    buckets[al >= 0.3 ? 3 : al >= 0.1 ? 2 : al >= 0.04 ? 1 : 0].push(k);
-  }
-  buckets.forEach((list, bi) => {
-    ctx.strokeStyle = `rgba(143,214,237,${AL[bi]})`; ctx.beginPath();
-    for (const k of list) { const a = e[2 * k], b = e[2 * k + 1]; ctx.moveTo(X(a), Y(a)); ctx.lineTo(X(b), Y(b)); }
+    return [a, b, al >= 0.3 ? 3 : al >= 0.1 ? 2 : al >= 0.04 ? 1 : 0, Math.hypot((X[a] + X[b]) / 2 - cx, (Y[a] + Y[b]) / 2 - cy)];
+  }).sort((p, q) => p[3] - q[3]);
+  const order = Array.from({ length: N }, (_, i) => i).sort((a, b) => deg[a] - deg[b]);
+  return { n, deg, sat, X, Y, edges, order, AL, W, H };
+}
+function paintEdges(ctx, G, from, to) {
+  const B = [[], [], [], []];
+  for (let k = from; k < to; k++) B[G.edges[k][2]].push(G.edges[k]);
+  B.forEach((list, bi) => {
+    if (!list.length) return;
+    ctx.strokeStyle = `rgba(255,46,126,${G.AL[bi]})`; ctx.beginPath();
+    for (const [a, b] of list) { ctx.moveTo(G.X[a], G.Y[a]); ctx.lineTo(G.X[b], G.Y[b]); }
     ctx.stroke();
   });
-  const order = Array.from({ length: N }, (_, i) => i).sort((a, b) => deg[a] - deg[b]);
-  for (const i of order) {
-    const x = X(i), y = Y(i);
-    if (sat(i)) { ctx.fillStyle = 'rgba(150,215,236,.5)'; ctx.fillRect(x - 0.6, y - 0.6, 1.2, 1.2); continue; }
-    const r = 0.8 + 0.3 * Math.pow(deg[i], 0.32), gr = r * (deg[i] > 60 ? 4.2 : 2.4);
+}
+function paintNodes(ctx, G, from, to) {
+  for (let j = from; j < to; j++) {
+    const i = G.order[j], x = G.X[i], y = G.Y[i];
+    if (G.sat(i)) { ctx.fillStyle = 'rgba(255,110,160,.55)'; ctx.fillRect(x - 0.6, y - 0.6, 1.2, 1.2); continue; }
+    const r = 0.8 + 0.3 * Math.pow(G.deg[i], 0.32), gr = r * (G.deg[i] > 60 ? 4.4 : 2.5);
     const g = ctx.createRadialGradient(x, y, 0, x, y, gr);
-    g.addColorStop(0, 'rgba(236,250,255,.95)'); g.addColorStop(r / gr, 'rgba(170,228,245,.4)'); g.addColorStop(1, 'rgba(120,200,235,0)');
+    g.addColorStop(0, 'rgba(255,244,248,1)'); g.addColorStop(r / gr, 'rgba(255,46,126,.55)'); g.addColorStop(1, 'rgba(255,46,126,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, gr, 0, 6.2832); ctx.fill();
   }
-  // a few hub names, tiny and grey like the full graph's
+}
+// the biggest hubs get HUD tags (mono, uppercase); the first one a pink chip and a target ring
+function paintTags(ctx, G) {
   ctx.globalCompositeOperation = 'source-over';
-  ctx.font = '400 9px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif'; ctx.fillStyle = '#9aa3ad';
-  const placed = [];
-  for (const i of order.slice().reverse().slice(0, 40)) {
-    if (W < 600 || placed.length >= 14) break;                                      // a phone card is too small for names
-    const label = n[i][1] || n[i][0], x = X(i) + 5, y = Y(i) + 3, w = ctx.measureText(label).width;
-    if (x + w > W - 6 || y < padT || y > H - padB + 8) continue;
-    if (placed.some((p) => x < p[2] + 6 && x + w > p[0] - 6 && Math.abs(y - p[1]) < 12)) continue;
-    ctx.fillText(label, x, y); placed.push([x, y, x + w]);
+  ctx.font = '600 8.5px ui-monospace, "SF Mono", Menlo, monospace'; ctx.textBaseline = 'middle';
+  const placed = [], max = G.W < 600 ? 4 : 9;
+  for (const i of G.order.slice().reverse().slice(0, 40)) {
+    if (placed.length >= max) break;
+    const label = String(G.n[i][1] || G.n[i][0]).toUpperCase().slice(0, 22), w = ctx.measureText(label).width + 10, hgt = 14;
+    const x = G.X[i] + 10, y = G.Y[i] - 16;
+    if (x + w > G.W - 6 || x < 6 || y < 6 || y + hgt > G.H - 6) continue;
+    if (placed.some((p) => x < p[0] + p[2] + 6 && x + w + 6 > p[0] && y < p[1] + hgt + 4 && y + hgt + 4 > p[1])) continue;
+    const first = !placed.length;
+    ctx.strokeStyle = first ? 'rgba(255,46,126,.9)' : 'rgba(255,255,255,.35)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(G.X[i] + 2, G.Y[i] - 2); ctx.lineTo(x, y + hgt / 2); ctx.stroke();
+    if (first) {
+      ctx.beginPath(); ctx.arc(G.X[i], G.Y[i], 11, 0, 6.2832); ctx.stroke();
+      for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { ctx.beginPath(); ctx.moveTo(G.X[i] + dx * 14, G.Y[i] + dy * 14); ctx.lineTo(G.X[i] + dx * 18, G.Y[i] + dy * 18); ctx.stroke(); }
+      ctx.fillStyle = PINK; ctx.fillRect(x, y, w, hgt); ctx.fillStyle = '#000';
+    } else {
+      ctx.fillStyle = 'rgba(0,0,0,.78)'; ctx.fillRect(x, y, w, hgt); ctx.strokeRect(x + 0.5, y + 0.5, w - 1, hgt - 1); ctx.fillStyle = '#d8d8d8';
+    }
+    ctx.fillText(label, x + 5, y + hgt / 2 + 0.5);
+    placed.push([x, y, w]);
   }
-  // test hook: how much of the card lit up
+}
+let heroStop = null;
+function drawHero(kg, animate) {
+  const cv = $('#dtGraph'), box = cv.parentElement.getBoundingClientRect();
+  const W = Math.max(1, Math.round(box.width)), H = Math.max(1, Math.round(box.height)), dpr = HUD ? HUD.dpr() : Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const ctx = cv.getContext('2d'); if (!ctx) return Promise.resolve();
+  const G = heroGeom(kg, W, H), E = G.edges.length, N = G.order.length;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'lighter'; ctx.lineWidth = 0.6;
+  if (heroStop) { heroStop(); heroStop = null; }
+  return new Promise((done) => {
+    let e0 = 0, n0 = 0;
+    const step = (k) => {                                                            // links over the first 70 %, then the nodes
+      const e1 = Math.round(E * clamp(k / 0.7, 0, 1)), n1 = Math.round(N * clamp((k - 0.55) / 0.45, 0, 1));
+      ctx.globalCompositeOperation = 'lighter'; ctx.lineWidth = 0.6;
+      if (e1 > e0) { paintEdges(ctx, G, e0, e1); e0 = e1; }
+      if (n1 > n0) { paintNodes(ctx, G, n0, n1); n0 = n1; }
+      if (k >= 1) { paintTags(ctx, G); lit(ctx, cv); }
+    };
+    if (!animate || !HUD) { step(1); done(); return; }
+    heroStop = HUD.tween(1100, step, done);
+  });
+}
+function lit(ctx, cv) {                                                              // test hook: how much of the card lit up
   try {
-    const px = ctx.getImageData(0, 0, cv.width, cv.height).data; let lit = 0, tot = 0;
-    for (let p = 0; p < px.length; p += 4 * 211) { tot++; if (px[p] + px[p + 1] + px[p + 2] > 60) lit++; }
-    D.heroLit = lit / tot;
+    const px = ctx.getImageData(0, 0, cv.width, cv.height).data; let n = 0, tot = 0;
+    for (let p = 0; p < px.length; p += 4 * 211) { tot++; if (px[p] + px[p + 1] + px[p + 2] > 60) n++; }
+    D.heroLit = n / tot;
   } catch (err) { D.heroLit = -1; }
+}
+function num(value, unit, accent) {
+  return h('span', { class: 'hud-num' + (accent ? ' is-accent' : '') }, h('b', { class: 'tnum', 'data-hud-roll': typeof value === 'number' ? true : null, text: typeof value === 'number' ? fmt(value) : value }), h('small', { text: unit }));
 }
 function heroText(kg) {
   const N = kg.n.length, E = kg.e.length / 2;
   D.graph = { notes: N, links: E, groups: kg.g.length, asof: kg.asof || '' };
-  $('#dtHeroBig').textContent = `${fmt(N)} notes · ${fmt(E)} links`;
   $('#dtHeroSub').textContent = `The ZEUS Brain vault: every trade, day, week, idea and lesson, linked${kg.asof ? '. Data up to ' + kg.asof : ''}.`;
+  // 02: every group as a green bar meter (count / the biggest group)
+  const groups = kg.g.slice().sort((a, b) => b[2] - a[2]), top = groups.length ? groups[0][2] : 1;
   const ul = $('#dtGroups'); ul.replaceChildren();
-  for (const [, label, count] of kg.g.slice().sort((a, b) => b[2] - a[2]).slice(0, 8)) ul.append(h('li', {}, h('b', { class: 'tnum', text: fmt(count) }), ' ' + label));
+  groups.forEach(([, label, count], i) => {
+    const bar = h('i'); bar.style.setProperty('--v', (count / top).toFixed(4)); bar.style.setProperty('--i', i);
+    ul.append(h('li', { class: 'hud-meter' }, h('span', { class: 'hud-meter-k', text: label }), h('span', { class: 'hud-meter-bar', 'aria-hidden': 'true' }, bar), h('b', { class: 'tnum', text: fmt(count) })));
+  });
+  $('#dtHoldN').textContent = `${groups.length} groups`;
+  // links per note, in vault order, as a waveform: the most-linked note of each slice
+  const deg = kg.n.map((r) => r[3]), bins = 120, vals = [];
+  for (let b = 0; b < bins; b++) { let m = 0; for (let i = Math.floor(b * N / bins); i < Math.floor((b + 1) * N / bins); i++) m = Math.max(m, deg[i]); vals.push(Math.log1p(m)); }
+  $('#dtSparkMax').textContent = `max ${fmt(Math.max(0, ...deg))}`;
+  if (HUD) HUD.spark($('#dtSpark'), vals, { color: PINK, mirror: true });
+}
+// the numerals row: notes (the accent) / links / sources / newest date, all from the two files
+function heroNums() {
+  const g = D.graph || {}, box = $('#dtHeroBig'); box.replaceChildren();
+  const nd = /^\d{4}-(\d{2})-(\d{2})$/.exec(D.newest || '');
+  box.append(num(g.notes || 0, 'notes', true), num(g.links || 0, 'links'), num(D.cards || 0, 'sources'),
+    num(nd ? `${nd[1]}-${nd[2]}` : '—', 'newest'));
+  box.setAttribute('aria-label', `${fmt(g.notes || 0)} notes, ${fmt(g.links || 0)} links, ${D.cards || 0} sources, newest data ${D.newest || 'unknown'}`);
 }
 
 // ------------------------------------------------------------------------------------------------ start
 async function start() {
   const [db, kg] = await Promise.allSettled([getJSON('databrain.json'), getJSON('kgraph.json')]);
   if (db.status === 'fulfilled') renderCards(db.value);
-  else { $('#dtCards').replaceChildren(h('p', { class: 'dt-wait muted', text: 'The data index did not load. Pull down to try again.' })); D.err = String(db.reason); }
+  else { $('#dtCards').replaceChildren(h('p', { class: 'dt-wait muted hud-log', text: 'The data index did not load. Pull down to try again.' })); D.err = String(db.reason); }
+  const hero = $('#dtHero');
   if (kg.status === 'fulfilled') {
     heroText(kg.value);
-    const draw = () => drawHero(kg.value);
-    draw();
-    let t = 0;
-    new ResizeObserver(() => { clearTimeout(t); t = setTimeout(draw, 120); }).observe($('#dtHero'));
-    if (!RM.matches) $('#dtHero').classList.add('drift');
-  } else { $('#dtHeroSub').textContent = 'The graph did not load. Tap to open it full screen.'; D.err = D.err || String(kg.reason); }
+    heroNums();
+    if (HUD) HUD.observe(document);
+    await drawHero(kg.value, !still());
+    let t = 0, w0 = Math.round($('#dtGraph').parentElement.getBoundingClientRect().width);
+    new ResizeObserver(() => {
+      const w = Math.round($('#dtGraph').parentElement.getBoundingClientRect().width);
+      if (w === w0) return; w0 = w;
+      clearTimeout(t); t = setTimeout(() => drawHero(kg.value, false), 120);
+    }).observe(hero);
+    if (!still()) {
+      hero.classList.add('drift');                                                  // endless effect 1 of 2: a slow drift, paused off screen
+      if (HUD) HUD.visible(hero, (v) => hero.classList.toggle('is-off', !v));
+    }
+  } else {
+    heroNums();
+    if (HUD) HUD.observe(document);
+    $('#dtHeroSub').textContent = 'The graph did not load. Tap to open it full screen.'; D.err = D.err || String(kg.reason);
+  }
+  if (HUD) HUD.wave($('#dtWave'), { color: GREEN });                               // endless effect 2 of 2: the green wave band
   D.ready = true;
 }
 start();

@@ -17,12 +17,16 @@
 <link rel="preload" href="kgraph.json" as="fetch" crossorigin>
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="obsidian.css">
-<link rel="stylesheet" href="data.css?v=3">
+<link rel="stylesheet" href="hud.css?v=1">
+<link rel="stylesheet" href="data.css?v=4">
+<script src="../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier full / lite / off, dpr caps, the one shared frame loop (hud.js rides it) -->
 </head>
-<!-- DATA (day-kgraph 2026-12-14): everything Olympus knows, "like a brain". The Knowledge Graph of the ZEUS Brain vault is the hero
+<!-- HUD (day-hud-data 2026-12-16): the owner's reference edit, a neon trading-desk HUD: black, hairline panels with corner brackets, mono
+     labels, one row of big numerals, one hot accent per panel (pink graph, green sources). Kit: hud.css + hud.js (opt-in by class).
+     DATA (day-kgraph 2026-12-14): everything Olympus knows, "like a brain". The Knowledge Graph of the ZEUS Brain vault is the hero
      (a live compact copy of graph.html: tap = the full graph); below it a card per data source the site publishes, each with its real
      counts, its as-of date and a link to its own page. Counts come from databrain.json (tools/data_brain_build.py), never typed in. -->
-<body class="t-obsidian dt" data-page="data">
+<body class="t-obsidian dt hud" data-page="data">
 <main class="page dt-page">
   <header class="hq-top">
     <a class="brand" href="home.html" aria-label="Back to Olympus HQ">
@@ -33,34 +37,48 @@
   </header>
 
   <section class="dt-head">
+    <span class="hud-label"><b>06</b> / Olympus / Data</span>
     <h1 class="t-display">Data</h1>
     <p class="t-body muted" id="dtLead">Everything Olympus knows, in one place.</p>
   </section>
 
-  <a class="dt-hero" id="dtHero" href="graph.html" aria-label="Open the Knowledge Graph full screen">
-    <canvas id="dtGraph" aria-hidden="true"></canvas>
-    <span class="dt-hero-top"><span class="dt-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 21 20H3z"/></svg>Knowledge Graph</span>
-      <span class="dt-open">Open<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span></span>
+  <a class="dt-hero hud-panel hud-pink hud-scan" id="dtHero" href="graph.html" aria-label="Open the Knowledge Graph full screen">
+    <span class="dt-hero-top">
+      <span class="dt-kicker hud-label"><b>01</b> / Knowledge graph / ZEUS brain</span>
+      <span class="dt-open hud-chip is-ghost">Open<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+    </span>
+    <span class="hud-nums dt-nums" id="dtHeroBig">The ZEUS Brain</span>
+    <span class="dt-graph hud-grid"><canvas id="dtGraph" aria-hidden="true"></canvas></span>
     <span class="dt-hero-txt">
-      <strong id="dtHeroBig">The ZEUS Brain</strong>
-      <span id="dtHeroSub">Every note of the vault and its links</span>
+      <span class="dt-spark-row"><span class="hud-label">Links / note · log</span><canvas class="hud-spark" id="dtSpark" aria-hidden="true"></canvas><span class="hud-label" id="dtSparkMax"></span></span>
+      <span class="hud-log" id="dtHeroSub">Every note of the vault and its links</span>
     </span>
   </a>
-  <a class="dt-bv" href="brainview.html" aria-label="Open Brain view: every note as a glowing 3D sphere">
+
+  <section class="dt-hold hud-panel hud-green hud-scan" aria-labelledby="dtHoldH">
+    <div class="hud-head"><span class="hud-label" id="dtHoldH"><b>02</b> / What the graph holds</span><span class="hud-label" id="dtHoldN"></span></div>
+    <ul class="dt-groups" id="dtGroups" aria-label="What the graph holds"></ul>
+  </section>
+
+  <a class="dt-bv hud-panel hud-pink hud-scan" href="brainview.html" aria-label="Open Brain view: every note as a glowing 3D sphere">
+    <span class="hud-label dt-bv-n"><b>03</b></span>
     <span class="dt-bv-dot" aria-hidden="true"></span><span class="dt-bv-t"><strong>Brain view</strong><span>Every note in 3D. Tap Watch it grow.</span></span>
+    <span class="hud-chip is-pink">3D</span>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
   </a>
 
-  <ul class="dt-groups" id="dtGroups" aria-label="What the graph holds"></ul>
-
   <section class="dt-sources" aria-labelledby="dtSrcH">
-    <div class="dt-sec-head">
-      <h2 class="t-h2" id="dtSrcH">Sources</h2>
-      <span class="t-cap muted" id="dtSrcN"></span>
+    <div class="dt-sec-head hud-panel hud-green hud-scan">
+      <div class="dt-band"><canvas class="hud-wave" id="dtWave" aria-hidden="true"></canvas>
+        <span class="hud-label"><b>04</b> / Sources / freshness</span>
+        <h2 class="t-h2" id="dtSrcH">Sources</h2>
+        <span class="t-cap muted" id="dtSrcN"></span>
+      </div>
+      <div class="dt-fresh" id="dtFresh"></div>
     </div>
-    <div class="dt-grid" id="dtCards" aria-live="polite"><p class="dt-wait muted">Reading the site's data…</p></div>
+    <div class="dt-grid" id="dtCards" aria-live="polite"><p class="dt-wait muted hud-log">Reading the site's data…</p></div>
   </section>
-  <p class="dt-foot t-cap muted" id="dtFoot">Counts and dates come from the site's own published files. Nothing here is typed in.</p>
+  <p class="dt-foot hud-label" id="dtFoot">Counts and dates come from the site's own published files. Nothing here is typed in.</p>
 </main>
 
 <nav class="tabbar" aria-label="Departments">
@@ -73,7 +91,8 @@
     <li><a href="data.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V6"/><path d="M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8"/></svg><span>Data</span><i class="dot"></i></a></li>
   </ul>
 </nav>
-<script type="module" src="data.js?v=1"></script>
+<script src="hud.js?v=1" defer></script>
+<script type="module" src="data.js?v=2"></script>
 <script src="../olympus/meter.js" async></script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings) -->
 </body>
 </html>
