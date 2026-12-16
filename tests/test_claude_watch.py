@@ -633,6 +633,13 @@ def _readiness_line(_dt):
     check("m. off day: a cloud-built file going stale is still a warn", any(x["lvl"] == "warn" and x["k"] == "feed:stale"
           for x in W._feed_items(Fo, later)), W._feed_items(Fo, later))
     check("m. not an off day -> the same lines stay warn", all(x["lvl"] == "warn" for x in W._feed_items(dict(Fo, now=nxt), nxt)))
+    Fu = dict(Fo, unknown=["acct:", "k7", "feed:PC status post"])
+    cu = W._feed_items(Fu, later)
+    prev = {"items": [dict(x, lvl="warn", txt="Zlarior 50K: not in the PC's report yet") for x in cu if x["k"].startswith("feed:PC status post")]}
+    doc = W.merge(prev, cu, later, Fu["unknown"])
+    check("m. off day: an earlier run's 'not in the PC's report' warn is not kept as 'unseen' (merge) -> the info line shows",
+          Fu["unknown"] == ["acct:", "k7"] and not any(x.get("lvl") == "warn" and x["k"].startswith("feed:PC status post")
+                                                        for x in doc["items"]), doc["items"])
     with open(off, "w") as f:
         f.write("{broken")
     check("m. damaged off-day file -> ignored (alarm as usual)", W._pc_item({"post": None, "pc_last_t": last}, later)["lvl"] == "bad")

@@ -595,6 +595,9 @@ def _feed_items(F, now, covered=()) -> list:
     out, stale = [], []
     cov = {re.sub(r"[()]", "", str(c)).lower() for c in covered if c}   # "Rapid EOD 25K (#2)" (Board) = "Rapid EOD 25K #2"
     off = not F.get("post") and bool(_pc_off_today(now))   # 12-16: PC off on purpose -> its missing numbers are expected (info)
+    unk = F.get("unknown")
+    if off and isinstance(unk, list):                      # ...and known: merge() must not keep the old warn lines as 'unseen'
+        unk[:] = [u for u in unk if u != "feed:PC status post"]
     for p in _l(_d(F.get("feed")).get("problems")):
         p = _d(p)
         what = str(p.get("what") or "")
