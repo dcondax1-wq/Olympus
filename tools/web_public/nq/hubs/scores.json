@@ -91,10 +91,78 @@
      "error": "AttributeError: 'NoneType' object has no attribute 'get'"
     }
    }
+  },
+  {
+   "day": "2026-12-15",
+   "right": 0,
+   "calls": 0,
+   "hubs": {
+    "dayplan": [
+     0,
+     0
+    ],
+    "liquidity": [
+     0,
+     0
+    ],
+    "intermarket": [
+     0,
+     0
+    ],
+    "news": [
+     0,
+     0
+    ]
+   },
+   "detail": {
+    "dayplan": {
+     "hits": 0,
+     "tries": 0,
+     "brier": null,
+     "base": null,
+     "metric": "brier"
+    },
+    "news": {
+     "hits": 0,
+     "tries": 0,
+     "base_hits": 0.0,
+     "metric": "p80 band held"
+    },
+    "liquidity": {
+     "hits": 0,
+     "tries": 0,
+     "brier": null,
+     "base": null,
+     "metric": "brier"
+    },
+    "twins": {
+     "hits": 0,
+     "tries": 0,
+     "base_hits": 0,
+     "metric": "better/worse call vs naive"
+    },
+    "intermarket": {
+     "hits": 0,
+     "tries": 0,
+     "err": null,
+     "base": null,
+     "metric": "abs range error (pts) vs 20-day average"
+    },
+    "orderflow": {
+     "hits": 0,
+     "tries": 0,
+     "base_hits": null,
+     "metric": "calls right vs same-hour drift",
+     "note": "no full RTH session recorded for this day"
+    },
+    "edge": {
+     "error": "AttributeError: 'NoneType' object has no attribute 'get'"
+    }
+   }
   }
  ],
  "right": 4,
  "calls": 13,
- "text": "4 of 13 proven calls right over 2 day(s)",
+ "text": "4 of 13 proven calls right over 3 day(s)",
  "src": "tools/hubs/nightly.py (grade_all.py per day)"
 }

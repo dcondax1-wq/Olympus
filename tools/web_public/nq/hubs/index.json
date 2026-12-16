@@ -8,74 +8,74 @@
   "orderflow",
   "edge"
  ],
- "asof": "2026-12-13T21:43:37-05:00",
+ "asof": "2026-12-15T21:43:35-05:00",
  "nightly": {
-  "started": "2026-12-13T21:41:36-05:00",
+  "started": "2026-12-15T21:41:37-05:00",
   "steps": {
    "ofrestore": {
     "ok": true,
     "rc": 0,
-    "s": 6.2,
-    "tail": "store: 0 day(s) restored from branch of-store, 53 seeded from branch of-days; 53 order-flow days here"
+    "s": 1.3,
+    "tail": "store: 0 day(s) restored from branch of-store, 0 seeded from branch of-days; 53 order-flow days here"
    },
    "hubs": {
     "dayplan": {
      "ok": true,
-     "s": 8.7,
+     "s": 10.4,
      "changed": true,
-     "tail": "dayplan: 2026-12-03 09:25 ET (NY)  6313 bytes -> tools/web_public/nq/hubs/dayplan.json"
+     "tail": "dayplan: 2026-12-14 09:25 ET (NY)  6322 bytes -> tools/web_public/nq/hubs/dayplan.json"
     },
     "news": {
      "ok": true,
-     "s": 20.9,
+     "s": 19.4,
      "changed": true,
-     "tail": "wrote tools/web_public/nq/hubs/news.json (20790 bytes)"
+     "tail": "wrote tools/web_public/nq/hubs/news.json (20274 bytes)"
     },
     "liquidity": {
      "ok": true,
-     "s": 16.7,
+     "s": 15.7,
      "changed": false,
-     "tail": "liquidity hub -> tools/web_public/nq/hubs/liquidity.json (17.7 KB): Dealers lean lower: 27,405 (1h fair-value gap) is the most likely visit at 40%, 28,137.5 the"
+     "tail": "liquidity hub -> tools/web_public/nq/hubs/liquidity.json (17.7 KB): Dealers lean higher: 26,618.75 (prior IB low) is the most likely visit at 58%, 26,136.5 the "
     },
     "twins": {
      "ok": true,
-     "s": 2.9,
+     "s": 2.7,
      "changed": true,
-     "tail": "twins hub -> tools/web_public/nq/hubs/twins.json (3179 bytes): The bot's memory finds the past trades most like today's, but it does NOT pick winners: in"
+     "tail": "twins hub -> tools/web_public/nq/hubs/twins.json (3181 bytes): The bot's memory finds the past trades most like today's, but it does NOT pick winners: in"
     },
     "intermarket": {
      "ok": true,
-     "s": 10.4,
+     "s": 10.7,
      "changed": true,
      "tail": "}"
     },
     "orderflow": {
      "ok": true,
-     "s": 7.0,
+     "s": 7.1,
      "changed": false,
      "tail": "Wed Nov 25: passive buyers (responsive buying from below value), closed BELOW yesterday's value (VAL 26131.00). Tape patterns: 0 of 9 predict the next hour bett"
     },
     "edge": {
      "ok": true,
-     "s": 0.7,
+     "s": 0.9,
      "changed": true,
-     "tail": "edge hub -> /home/user/Olympus/tools/web_public/nq/hubs/edge.json (3322 bytes): Context ranks setups (ATLAS top-third trades won 2.2x as often as the bottom thi"
+     "tail": "edge hub -> /home/user/Olympus/tools/web_public/nq/hubs/edge.json (3223 bytes): Context ranks setups (ATLAS top-third trades won 2.2x as often as the bottom thi"
     }
    },
    "grade": {
     "ok": true,
-    "s": 21.5,
-    "text": "2026-12-11: no scored calls (4 of 13 proven calls right over 2 day(s))",
-    "tail": "2026-12-11: no scored calls -> tools/web_public/nq/hubs/today_grade.json"
+    "s": 20.7,
+    "text": "2026-12-15: no scored calls (4 of 13 proven calls right over 3 day(s))",
+    "tail": "2026-12-15: no scored calls -> tools/web_public/nq/hubs/today_grade.json"
    },
    "leaks": {
     "ok": true,
-    "s": 0.3,
+    "s": 0.2,
     "tail": "wrote research/leaks/ledger.json + tools/web_public/trading/leaks.json"
    }
   },
   "ok": true,
   "failed": [],
-  "finished": "2026-12-13T21:43:37-05:00"
+  "finished": "2026-12-15T21:43:35-05:00"
  }
 }

@@ -1,7 +1,7 @@
 {
  "id": "today_grade",
- "day": "2026-12-11",
- "asof": "2026-12-14T02:43:11+00:00",
+ "day": "2026-12-15",
+ "asof": "2026-12-16T02:43:06+00:00",
  "right": 0,
  "calls": 0,
  "text": "no scored calls",
@@ -36,8 +36,7 @@
    "title": "News",
    "right": 0,
    "calls": 0,
-   "items": [],
-   "note": "no release on the calendar that day"
+   "items": []
   }
  ],
  "src": "tools/hubs/grade_all.py"
