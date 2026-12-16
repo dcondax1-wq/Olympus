@@ -329,6 +329,7 @@ def main():
 
         # ---- pause / resume_entries / present (engine/entry_pause.py, engine/presence.py)
         pause_tests(w, bot, hooks, calls)
+        autoupdate_tests(w)
 
         # ---- off without LE_REMOTE
         co = w.ctl(bot, hooks, env={})
@@ -561,6 +562,37 @@ def pause_tests(w, bot, hooks, calls):
           and not [x for x in calls if x[0] not in ("beat",)], (out, ev))
     check("present / resume_entries / status are not hands-off events",
           len(handsoff.events(c.handsoff_path)) == n_ho + 2 and len(pauses()) == 2, handsoff.events(c.handsoff_path))
+
+
+def autoupdate_tests(w):
+    """2026-12-15 owner: "update without messing with trading": {"cmd": "autoupdate", "on": true} = the daily auto-update
+    switch (data/autoupdate.json "enabled"), nothing else."""
+    from engine import autoupdate as au
+    path = os.path.join(w.tmp, "autoupdate.json")
+    hooks, calls = recorder()
+    hooks["autoupdate_path"] = path
+    bot = FakeBot(running=True)
+    c = w.ctl(bot, hooks)
+    w.send(cmd("autoupdate", on=True))
+    out = c.tick()
+    st = au.load_state(path)
+    check("autoupdate on -> done, the switch file says enabled, no order / stop / restart hook called",
+          out and out[0][2] == "done" and st.get("enabled") is True and "auto-update ON" in out[0][3]
+          and not [n for n in names(calls) if n not in ("beat",)], (out, st, calls))
+    w.send(cmd("autoupdate", on="yes"))
+    out = c.tick()
+    check("autoupdate with a non-boolean 'on' -> refused, switch unchanged",
+          out and out[0][2] == "refused" and au.load_state(path).get("enabled") is True, out)
+    c2 = w.ctl(bot, hooks, env={"LE_REMOTE": "1", "LE_SUPERVISED": "1", "LE_AUTOUPDATE": "0"})
+    w.send(cmd("autoupdate", on=True))
+    out = c2.tick()
+    check("autoupdate on while LE_AUTOUPDATE=0 -> saved but says it is still blocked", out and "LE_AUTOUPDATE=0" in out[0][3], out)
+    w.send(cmd("autoupdate", on=False))
+    out = c.tick()
+    check("autoupdate off -> done, the switch file says disabled", out and out[0][2] == "done"
+          and au.load_state(path).get("enabled") is False and "OFF" in out[0][3], out)
+    check("autoupdate is in the allowed commands; a config change is still refused",
+          "autoupdate" in rc.COMMANDS and rc.screen({"id": "x-1", "ts": time.time(), "cmd": "set_size"}, time.time(), {}))
 
 
 def live_tests(w):

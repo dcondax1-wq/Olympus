@@ -82,7 +82,7 @@ INBOX_MAX = 12
 INBOX_QUIET_S = 3600
 TS_IN_NAME = re.compile(r"(?:^|[-_.])(\d{10})(?:[-_.]|$)")     # the epoch seconds in an inbox file name (pccore.build ids)
 COMMANDS = ("kill", "stop", "flatten", "update", "restart", "status", "start", "pause", "resume_entries", "present",
-            "add_account", "switch", "remove")
+            "add_account", "switch", "remove", "autoupdate")
 REMOVE_SLOTS = ("rapid", "rapid2", "rapid3")      # remove: the Rapid EOD slots only (other accounts: the PC's Start page)
 # day-zerotouch2: add_account = engine/account_cli.add (TRADE_HOME 4's own path): the account is added HELD (never armed; it joins the
 # next START + phrase). switch = engine/pending_switch.request: only QUEUES a switch for the next START's phrase. Neither arms.
@@ -559,6 +559,8 @@ class RemoteControl:
             return self._switch(c, now)
         if cmd == "remove":
             return self._remove(c)
+        if cmd == "autoupdate":
+            return self._autoupdate(c, now)
         if cmd in ("update", "restart"):
             # day-handsfree: 'force' (also park strategy / account / rule files: git stash) only from the owner's own Telegram chat
             return self._gated(cmd, now, force=c.get("force") is True and getattr(self, "_via_tg", False))
@@ -701,6 +703,36 @@ class RemoteControl:
             path = None
         r = pending_switch.request(str(c.get("key") or ""), via="phone", cid=str(c.get("id")), path=path, now=now)
         return ("done", r["say"]) if r.get("ok") else ("refused", r.get("error") or "not queued")
+
+    def _autoupdate(self, c: dict, now: float) -> tuple:
+        """{"cmd": "autoupdate", "on": true|false} (owner 2026-12-15: "update without messing with trading"): the daily
+        auto-update switch (the same file as the PC dashboard's toggle / python -m engine.autoupdate --enable). It only says
+        WHEN the PC may install code from the update source (olympus/pc, which a repo writer can already send with 'update'):
+        17:02 ET + hourly outside trading time, flat only, self-tests and rollback, and a real account without auto-resume
+        still waits for Friday/Saturday. Nothing about the strategy, the size or arming changes."""
+        from . import autoupdate as au
+        on = c.get("on")
+        if not isinstance(on, bool):
+            return "refused", 'send "on": true or "on": false'
+        path = self.hooks.get("autoupdate_path") or au.STATE_PATH
+        s = au.load_state(path)
+        s["enabled"] = on
+        s["changed_at"] = int(now)
+        au.save_state(s, path)
+        try:
+            au.file_log(f"auto-update turned {'ON' if on else 'OFF'} by the owner (phone)")
+        except Exception:  # noqa: BLE001
+            pass
+        if not on:
+            return "done", "daily auto-update OFF: new code installs only when you send update"
+        if self._env().get("LE_AUTOUPDATE") == "0":
+            return "done", "switch saved ON, but LE_AUTOUPDATE=0 on this PC still blocks it (remove it from .env.local.ps1)"
+        why = au.restart_safe_reason(self.bot)
+        if why:
+            return "done", ("daily auto-update ON, but " + why + ": with no auto-resume an update still waits for Friday or "
+                            "Saturday 17:02 ET")
+        return "done", ("daily auto-update ON: new code installs at 17:02 ET (or later in the evening) only when flat, "
+                        "self-tests first, and the bot comes back armed by itself (auto-resume)")
 
     def _owner(self, cmd: str, c: dict, now: float) -> tuple:
         """pause / resume_entries / present: files only (engine/entry_pause.py, engine/presence.py); no order is sent."""
