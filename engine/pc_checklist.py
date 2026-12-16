@@ -42,9 +42,54 @@ def _i(v):
     return None if v is None else int(bool(v))
 
 
+_AUTO_TAGS = ("connectonstartup", "isconnectonstartup", "autoconnect", "connectatstartup")   # = tools/pc_setup.AUTO_TAGS
+_NAME_TAGS = ("name", "connectionname", "displayname")
+_SKIP_CONN = re.compile(r"simulat|playback|replay", re.I)                                    # = tools/pc_setup.SKIP_CONN
+
+
+def _xml_local(tag) -> str:
+    return str(tag).rsplit("}", 1)[-1].lower() if isinstance(tag, str) else ""
+
+
+def autoconnect_from_xml(txt: str) -> bool | None:
+    """config.xml text -> True / False for the REAL connections' 'Connect on startup', None = nothing to say. NinjaTrader's own
+    'Simulation' / 'Playback' connections are left out (owner 2026-12-15 screenshot: MFFU runs on the Simulation connection,
+    which comes up with NinjaTrader's login and has no Configure box, so a False there is not something he can tick).
+    Unparsable XML: the old text scan, still without Simulation / Playback."""
+    try:
+        import xml.etree.ElementTree as ET
+        root = ET.fromstring(txt.lstrip("\ufeff").encode("utf-8"))
+    except Exception:  # noqa: BLE001
+        vals = [m.group(1).lower() == "true" for m in _AUTOCONNECT.finditer(txt)]
+        return (True if any(vals) else False) if vals and not _SKIP_CONN.search(txt) else None
+    parents = {c: p for p in root.iter() for c in p}
+    vals = []
+    for el in root.iter():
+        if _xml_local(el.tag) not in _AUTO_TAGS or (el.text or "").strip().lower() not in ("true", "false"):
+            continue
+        name = None
+        node = parents.get(el)
+        for nd in (node, parents.get(node) if node is not None else None):
+            if nd is None or name:
+                continue
+            for ch in list(nd):
+                if _xml_local(ch.tag) in _NAME_TAGS and (ch.text or "").strip():
+                    name = ch.text.strip()
+                    break
+            if not name:
+                for k, v in nd.attrib.items():
+                    if _xml_local(k) in _NAME_TAGS and str(v).strip():
+                        name = str(v).strip()
+                        break
+        if not name or _SKIP_CONN.search(name):
+            continue
+        vals.append(el.text.strip().lower() == "true")
+    return (True if any(vals) else False) if vals else None
+
+
 def nt_autoconnect(folder: str | None) -> bool | None:
-    """NinjaTrader 8's 'Connect on startup' from its config.xml when the file says so (best effort: NinjaTrader keeps no
-    documented key, so None = not readable here; the owner ticks it once in Connections > Configure)."""
+    """NinjaTrader 8's 'Connect on startup' of the real (non-Simulation) connections from its config.xml (best effort:
+    NinjaTrader keeps no documented key, so None = not readable or no such connection here)."""
     if not folder:
         return None
     try:
@@ -52,8 +97,7 @@ def nt_autoconnect(folder: str | None) -> bool | None:
             txt = fh.read(4_000_000)
     except OSError:
         return None
-    vals = [m.group(1).lower() == "true" for m in _AUTOCONNECT.finditer(txt)]
-    return (True if any(vals) else False) if vals else None
+    return autoconnect_from_xml(txt)
 
 
 def _git(root):

@@ -269,10 +269,19 @@ def test_checklist(tmp):
     check("c. p4 rides the CORE post, ck an ext post", core.get("p4") == ["run", "run", "off", "run"] and any("ck" in (e.get("x") or {}) for e in exts), (core.get("p4"), [list(e.get("x") or {}) for e in exts]))
     out2 = PR.full({**snap, "ck_local": {**loc, "clk": [1, 0.9]}})
     check("c. a new clock drift alone is not news (the ext is not re-posted for it)", PR.ext_hash(PR.split(out)[1]) == PR.ext_hash(PR.split(out2)[1]))
-    check("c. NinjaTrader auto-connect: read from config.xml when it says so, else None",
-          _autoconnect(tmp, "<Options><ConnectOnStartup>true</ConnectOnStartup></Options>") is True
-          and _autoconnect(tmp, "<Options><ConnectOnStartup>false</ConnectOnStartup></Options>") is False
+    conn = lambda name, v: f"<Connection><Name>{name}</Name><ConnectOnStartup>{v}</ConnectOnStartup></Connection>"
+    check("c. NinjaTrader auto-connect: read from config.xml for a REAL connection, else None",
+          _autoconnect(tmp, f"<Options>{conn('MFFU Rithmic', 'true')}</Options>") is True
+          and _autoconnect(tmp, f"<Options>{conn('MFFU Rithmic', 'false')}</Options>") is False
           and _autoconnect(tmp, "<Options/>") is None and CK.nt_autoconnect(None) is None)
+    # 2026-12-15 owner screenshot: MFFU on NinjaTrader's own 'Simulation' connection (Connections menu = Playback + Simulation,
+    # no Configure): its False is not his to tick -> None, so the PC report stops asking for it
+    check("c2. NinjaTrader's Simulation / Playback connections (and a setting with no connection name) say nothing",
+          _autoconnect(tmp, f"<Options>{conn('Simulation', 'false')}{conn('Playback Connection', 'false')}</Options>") is None
+          and _autoconnect(tmp, "<Options><ConnectOnStartup>false</ConnectOnStartup></Options>") is None
+          and _autoconnect(tmp, f"<Options>{conn('Simulation', 'false')}{conn('MFFU Rithmic', 'false')}</Options>") is False
+          and _autoconnect(tmp, "\ufeff<Options>" + conn("Tradovate", "true") + "</Options>") is True
+          and _autoconnect(tmp, "<Options><Name>Simulation</Name><ConnectOnStartup>false</ConnectOnStartup") is None)
 
 
 def _autoconnect(tmp, xml):
