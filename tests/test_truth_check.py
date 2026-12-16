@@ -55,6 +55,23 @@ def main():
           "Rapid EOD 25K is not in the PC's report (plan says 'buying')" in notes and "the 2026-11-20 trade ($514.18) is not in the file yet" in notes, notes)
     R2 = TC.feed_checks(os.path.join(FX, "site"), now + 3600, os.path.join(FX, "pc_post.json"))
     check("b. an hour later the PC post itself is flagged stale (it posts every 15 min)", any(p["where"] == "PC status post" and "old" in p["what"] for p in R2["problems"]), R2["problems"])
+    # finder round 2026-12-16: the K8 card writes 'updated' (not 't' / 'built'): read it, and allow a week (weekly-learning step), not 26 h
+    import datetime as _dt
+    import tempfile
+    k8w = "kalshi/k8.json"
+    check("b. the Kalshi K8 card's age is read from its 'updated' (was 'no build time in the file')",
+          R["ages"].get(k8w) is not None and not any(i["where"] == k8w for i in R["info"]), (R["ages"].get(k8w), [i for i in R["info"] if i["where"] == k8w]))
+    with tempfile.TemporaryDirectory() as td:
+        site = os.path.join(td, "site")
+        shutil.copytree(os.path.join(FX, "site"), site)
+        kp = os.path.join(site, "kalshi", "k8.json")
+        kd = json.load(open(kp, encoding="utf-8"))
+        ages = {}
+        for days in (6, 9):
+            kd["updated"] = _dt.datetime.fromtimestamp(now - days * 86400, _dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            json.dump(kd, open(kp, "w", encoding="utf-8"))
+            ages[days] = any(q["where"] == k8w for q in TC.feed_checks(site, now, os.path.join(FX, "pc_post.json"))["problems"])
+    check("b. the K8 card 6 days old is fine (weekly), 9 days old is flagged (the weekly step stopped)", ages == {6: False, 9: True}, ages)
     # finder round 2026-11-20: a STOPPED bot (pc.running false / the paper adapter) posts its paper twin's numbers (the 50K's room $1,771 vs the
     # real $1,025): they are not the truth; the last LIVE balances (life.acc) are, and the report says why
     import copy

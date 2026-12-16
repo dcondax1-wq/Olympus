@@ -52,7 +52,8 @@ AK = {"z50k": "z50k", "z25k2": "z25k2", "atlas": "atlas25f", "rapid": "rapid25",
 CONST = {25000, 24000, 25100, 26100, 26350, 26500, 26850, 27100, 52600, 26000, 50000, 48000, 50100, 52100, 53000, 53600, 54100, 51000, 24500, 25500, 26250}
 # how old each feed may be before it is called stale (seconds)
 MAX_AGE = {"pc": 20 * 60, "home.json": 6 * 3600, "data.json": 26 * 3600, "nq/brief.json": 26 * 3600, "edge.json": 30 * 3600,
-           "kalshi/k8.json": 26 * 3600, "trading/trades.json": 3 * 86400, "business/payday.json": 8 * 86400,   # payday: a weekly 1,000-run forecast (day-alarms 12-15), not a daily feed
+           "kalshi/k8.json": 8 * 86400,   # the K8 card is a weekly-learning step (runner JOBS.md), not daily
+           "trading/trades.json": 3 * 86400, "business/payday.json": 8 * 86400,   # payday: a weekly 1,000-run forecast (day-alarms 12-15), not a daily feed
            "business/fleet_plan.json": 30 * 86400,   # fleet plan: monthly (tools/freshness.SLA)
            "nq/news_week.json": 3 * 86400}
 
@@ -327,7 +328,8 @@ def feed_checks(site: str, now: float, feed_file: str | None = None) -> dict:
         trades_age = 0.0                     # lead 12-07: every day the PC filled is in the file: nothing newer to add (no trade since)
     ages = {"home.json": iso_age(h.get("built")), "data.json": iso_age(_d(F.get("data.json")).get("built")),
             "nq/brief.json": iso_age(_d(F.get("nq/brief.json")).get("built_at")), "edge.json": iso_age(_d(F.get("edge.json")).get("built")),
-            "kalshi/k8.json": (now - _f(_d(F.get("kalshi/k8.json")).get("t"))) if _f(_d(F.get("kalshi/k8.json")).get("t")) else iso_age(_d(F.get("kalshi/k8.json")).get("built")),
+            "kalshi/k8.json": (now - _f(_d(F.get("kalshi/k8.json")).get("t"))) if _f(_d(F.get("kalshi/k8.json")).get("t")) else
+                              iso_age(_d(F.get("kalshi/k8.json")).get("built") or _d(F.get("kalshi/k8.json")).get("updated")),   # k8_plan v1 writes 'updated' (lead 12-16)
             "trading/trades.json": trades_age,
             "business/payday.json": day_age(_d(F.get("business/payday.json")).get("date")),
             "business/fleet_plan.json": day_age(_d(F.get("business/fleet_plan.json")).get("date")),
