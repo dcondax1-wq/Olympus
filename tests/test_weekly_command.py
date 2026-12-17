@@ -514,6 +514,48 @@ def browser():
             check("c. Today with entries: 0 console errors, taps >= 44 px, no sideways scroll", not errs and not AK.taps(p) and AK.no_sideways(p), (errs[:3], AK.taps(p)[:4]))
             offs_all += off
             ctx.close()
+            # 7. planner.today.v1 as its readers parse it (night 12-17): the gate and the hubs (olympus/hub-status.js planOf) and JARVIS
+            #    (jarvis/data.js plannerDay), on the same phone; and never written in a ?demo / ?shot=1 run
+            ctx, p, errs, seen, off = AK.page(br, origin)
+            opened(p, "daily")
+            p.click("#wcAdd")
+            p.wait_for_timeout(300)
+            p.click("#sheet .wc-qc button:has-text('Task')")
+            p.wait_for_timeout(300)
+            p.fill("#qaSheet", "QA reader task today 4pm")
+            p.press("#qaSheet", "Enter")
+            p.wait_for_timeout(500)
+            rd = p.evaluate("""async () => {
+              await new Promise((res) => { const s = document.createElement('script'); s.src = '../olympus/hub-status.js'; s.onload = res; s.onerror = res; document.head.appendChild(s); });
+              const HS = window.OLYMPUS_HUB_STATUS, raw = JSON.parse(localStorage.getItem('planner.today.v1') || 'null');
+              const plan = HS ? HS.planOf(raw, Date.now() / 1000) : null;
+              let jd = null; try { const J = await import('../jarvis/data.js'); const x = J.plannerDay(); jd = x && { source: x.source, day: x.day, tasks: x.tasks.map((t) => t.title), ev: x.ev.map((e) => [e.title, e.start, !!e.allDay]) }; } catch (e) { jd = String(e); }
+              return { plan, jd, day: raw && raw.day }; }""")
+            pl, jd = rd["plan"] or {}, rd["jd"] if isinstance(rd["jd"], dict) else {}
+            check("c. the gate and the hubs read it (olympus/hub-status.js planOf: today's, with the task counted)", pl.get("has") is True and pl.get("tasks", 0) >= 1 and pl.get("done") == 0, rd)
+            check("c. JARVIS reads it (jarvis/data.js plannerDay: source planner.today.v1, New York's day, the new task; the bot's day marks on a weekday)",
+                  jd.get("source") == "planner.today.v1" and jd.get("day") == ny_day() and "QA reader task" in jd.get("tasks", [])
+                  and ((["Entries open", "02:00", False] in jd.get("ev", [])) if D.date.fromisoformat(ny_day()).weekday() < 5 else True), rd)
+            check("c. the readers' run: 0 console errors", not errs, errs[:3])
+            ctx.close()
+            quiet = {}
+            for q in ("shot=1", "demo"):
+                ctx, p, errs, seen, off = AK.page(br, origin)
+                p.goto(f"{origin}/renaissance/planner.html?{q}#daily", wait_until="load")
+                p.wait_for_function("window.PLANNER && window.PLANNER.ready()", timeout=30000)
+                p.wait_for_timeout(600)
+                p.click("#wcAdd")
+                p.wait_for_timeout(300)
+                p.click("#sheet .wc-qc button:has-text('Task')")
+                p.wait_for_timeout(300)
+                p.fill("#qaSheet", "QA quiet task today")
+                p.press("#qaSheet", "Enter")
+                p.wait_for_timeout(500)
+                p.evaluate("dispatchEvent(new Event('pagehide'))")
+                quiet[q] = p.evaluate("() => [localStorage.getItem('planner.today.v1'), (localStorage.getItem('ren.planner.tasks') || '').includes('QA quiet task')]")
+                ctx.close()
+            check("c. a ?shot=1 or ?demo run never writes 'planner.today.v1' (not on load, a change or pagehide); his own entries still save",
+                  quiet == {"shot=1": [None, True], "demo": [None, True]}, quiet)
             check("c. the whole run: no request left this computer but Google Fonts", not [u for u in offs_all if not u.startswith(FONTS)], [u for u in offs_all if not u.startswith(FONTS)][:3])
     finally:
         srv.shutdown()

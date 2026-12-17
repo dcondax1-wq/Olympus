@@ -33,10 +33,12 @@ export function save() {
   document.querySelectorAll('[data-saved]').forEach(savedNote);
   return A.saveOk;
 }
+/** a demo or a screenshot run (?demo, ?shot=1) never writes the owner's day for the other pages */
+function quietRun() { try { const q = new URLSearchParams(location.search); return q.has('demo') || q.get('shot') === '1'; } catch (e) { return false; } }
 /** 'planner.today.v1': New York's today for JARVIS, the gate and the hubs (the old planner's shape, plancore todaySummary); written on every
- *  save, after load and on pagehide. A summary that fails to build never stops a save. */
+ *  save, after load and on pagehide (never in a ?demo / ?shot=1 run). A summary that fails to build never stops a save. */
 export function publishToday() {
-  if (typeof C.todaySummary !== 'function') return false;
+  if (quietRun() || typeof C.todaySummary !== 'function') return false;
   try { return lsSet(C.TODAY_KEY, JSON.stringify(C.todaySummary(A.tasks, A.st, Date.now()))); } catch (e) { return false; }
 }
 export function backup() { lsSet(C.BACKUP_KEY, JSON.stringify(C.exportObj(A.tasks, A.st, Date.now()))); }
