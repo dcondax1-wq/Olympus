@@ -148,7 +148,13 @@ const rw = (b) => [b.weekend, b.rows.map((r) => [r.name, r.a, r.z, r.state, r.sr
 out.bw = { live: rw(C.botWindows(cards, today, today, 642, 'Zlarior')), evening: rw(C.botWindows(cards, today, today, 1000, 'Zlarior')),
   none: rw(C.botWindows(null, today, today, 100, 'Zlarior')), sat: rw(C.botWindows(cards, '2026-12-19', today, 600, 'Zlarior')),
   atlasFri: rw(C.botWindows({ atlas: { window: { open: false, text: 'next entry window Fri 09:30-11:00 ET' } } }, today, today, 642, 'Zlarior')),
-  open: rw(C.botWindows({ lit: { window: { open: true, text: 'entry window open until 15:30 ET' } } }, today, today, 700, 'Zlarior')) };
+  open: rw(C.botWindows({ lit: { window: { open: true, text: 'entry window open until 15:30 ET' } } }, today, today, 700, 'Zlarior')),
+  atlasMon: rw(C.botWindows({ atlas: { window: { open: false, text: 'next entry window Mon 09:30-11:00 ET' } } }, today, today, 642, 'Zlarior')),
+  atlasStale: rw(C.botWindows({ atlas: { window: { open: true, text: 'entry window open until 11:00 ET' } } }, today, today, 990, 'Zlarior')),
+  holThu: rw(C.botWindows({ lit: { window: { open: false, text: 'next entry window Mon 02:00-15:30 ET' } } }, '2026-12-24', '2026-12-24', 1020, 'Zlarior')),
+  holFri: rw(C.botWindows({ lit: { window: { open: false, text: 'next entry window Mon 02:00-15:30 ET' } } }, '2026-12-25', '2026-12-24', 1020, 'Zlarior')),
+  early: [rw(C.botWindows({ lit: { window: { open: false, text: 'next entry window Fri 02:00-12:45 ET' } } }, '2026-12-18', today, 1000, 'Zlarior')),
+    rw(C.botWindows({ lit: { window: { open: false, text: 'next entry window Fri 02:00-12:45 ET' } } }, '2026-12-25', today, 1000, 'Zlarior'))] };
 console.log(JSON.stringify(out));
 """
 
@@ -200,8 +206,32 @@ def node_part():
           and [r[3] for r in bw["evening"][1]] == ["done", "done", "done"], bw)
     check("b. no PC report: the 50K bot's usual hours (labelled 'usual hours', 'later' at 1:40 AM), no ATLAS row (its hours come only from the report); a Saturday is a weekend with no rows",
           bw["none"] == [False, [["Zlarior", "02:00", "15:30", "later", "usual hours", ""], [M, "09:30", "16:00", "later", "regular hours, holidays not checked", ""]]] and bw["sat"] == [True, []], bw)
-    check("b. ATLAS's window on another day reads 'Not today. Next window Fri 9:30 AM – 11:00 AM'; an open window known only by its end keeps that end",
-          ["ATLAS", "", "", "off", "PC report", "Not today. Next window Fri 9:30 AM – 11:00 AM"] in bw["atlasFri"][1] and bw["open"][1][0] == ["Zlarior", "02:00", "15:30", "now", "PC report", ""], bw)
+    check("b. ATLAS with no window today: 'Done for today' when its next window is the next trading day, 'Not today' further out; an open line read late (a stale report) is done",
+          ["ATLAS", "", "", "done", "PC report", "Done for today. Next window Fri 9:30 AM – 11:00 AM"] in bw["atlasFri"][1]
+          and ["ATLAS", "", "", "off", "PC report", "Not today. Next window Mon 9:30 AM – 11:00 AM"] in bw["atlasMon"][1]
+          and ["ATLAS", "", "11:00", "done", "PC report", ""] in bw["atlasStale"][1] and bw["open"][1][0] == ["Zlarior", "02:00", "15:30", "now", "PC report", ""], bw)
+    check("b. the report's next window counts only for the date it names: a holiday before it has no window, an early close is that Friday only",
+          bw["holThu"][1][0] == ["Zlarior", "02:00", "15:30", "done", "PC report", ""] and bw["holFri"][1][0] == ["Zlarior", "", "", "off", "PC report", "No entry window on this day"]
+          and bw["early"][0][1][0][1:3] == ["02:00", "12:45"] and bw["early"][1][1][0][1:5] == ["02:00", "15:30", "later", "usual hours"], bw)
+    # a phone in Los Angeles: the window that starts the evening before is on that day, an open line is tied to New York's date now
+    la = r"""const C = await import(process.argv[2]); const f = (b) => [b.weekend, b.rows.map((r) => [r.name, r.a, r.z, r.aOff, r.zOff, r.state])];
+console.log(JSON.stringify({ tue: f(C.botWindows({ lit: { window: { open: true, text: 'entry window open until 15:30 ET' } }, atlas: { window: { open: true, text: 'entry window open until 09:30 ET' } } }, '2026-12-15', '2026-12-15', 1410, 'Z')),
+  sun: f(C.botWindows(null, '2026-12-20', '2026-12-20', 1410, 'Z')), wed: f(C.botWindows(null, '2026-12-16', '2026-12-16', 540, 'Z')) }));"""
+    exe = shutil.which("node")
+    tmp = tempfile.mkdtemp(prefix="wc-la-")
+    try:
+        core = os.path.join(tmp, "plancore.mjs")
+        shutil.copy(os.path.join(REN, "plancore.js"), core)
+        with open(os.path.join(tmp, "la.mjs"), "w", encoding="utf-8") as fh:
+            fh.write(la)
+        r = subprocess.run([exe, os.path.join(tmp, "la.mjs"), "file://" + core], capture_output=True, text=True, timeout=60, env={**os.environ, "TZ": "America/Los_Angeles"})
+        L = json.loads(r.stdout) if r.returncode == 0 else {"err": r.stderr[-600:]}
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    check("b. a Los Angeles phone: Tue 11:30 PM shows the 50K bot open 11:00 PM - 12:30 PM next day and ATLAS until 6:30 AM next day (the open lines are New York's now);"
+          " Sun 11:30 PM shows Monday's window (not 'Market closed'); Wed 9 AM shows the window that began 11 PM the day before",
+          L.get("tue") == [False, [["Z", "23:00", "12:30", 0, 1, "now"], ["ATLAS", "", "06:30", 0, 1, "now"], ["NQ market (cash session)", "06:30", "13:00", 0, 0, "done"]]]
+          and L.get("sun") == [False, [["Z", "23:00", "12:30", 0, 1, "now"]]] and L.get("wed", [None, [[]]])[1][0] == ["Z", "23:00", "12:30", -1, 0, "now"], L)
 
 
 # ------------------------------------------------------------------------------------------------ c. browser
@@ -436,6 +466,21 @@ def browser():
             p.wait_for_timeout(600)
             td = p.evaluate("() => [document.getElementById('wcTitle').textContent, window.PLANNER.A.day]")
             check("c. the Today tab always opens on today, whatever day the Week page had selected", td == ["Today", ny_day()], td)
+            opened(p, "daily")
+            fab = p.evaluate("""() => { const f = document.getElementById('wcAdd'), out = [], go = (y) => { window.scrollTo(0, y); dispatchEvent(new Event('scroll')); };
+              for (let y = 0; y <= 300; y += 4) go(y); out.push(f.classList.contains('away'));
+              for (let y = 300; y >= 270; y -= 4) go(y); out.push(f.classList.contains('away'));
+              for (let y = 270; y <= 330; y += 4) go(y); out.push(f.classList.contains('away'));
+              f.focus(); out.push(f.classList.contains('away')); window.scrollTo(0, 0); return out; }""")
+            check("c. the Add button: a slow scroll down tucks it away, a little back up brings it back, keyboard focus brings it back (never covers the row he reaches for)",
+                  fab == [True, False, True, False], fab)
+            p.click(".wc-datebar button.nav >> nth=1")
+            p.wait_for_timeout(300)
+            t1 = p.evaluate("() => document.getElementById('wcTitle').textContent")
+            p.click("#wcNav a[data-r=daily]")
+            p.wait_for_timeout(400)
+            td2 = p.evaluate("() => [document.getElementById('wcTitle').textContent, window.PLANNER.A.day]")
+            check("c. the Today tab on Today showing tomorrow goes back to today", t1 == "Tomorrow" and td2 == ["Today", ny_day()], (t1, td2))
             check("c. Today with entries: 0 console errors, taps >= 44 px, no sideways scroll", not errs and not AK.taps(p) and AK.no_sideways(p), (errs[:3], AK.taps(p)[:4]))
             offs_all += off
             ctx.close()

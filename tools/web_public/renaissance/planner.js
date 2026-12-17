@@ -260,14 +260,21 @@ function boot() {
   if (location.hash !== hashOf(r.route, r.sub)) { try { history.replaceState(null, '', hashOf(r.route, r.sub)); } catch (e) { /* file:// */ } }
   $('wcSearch').addEventListener('click', openSearch);
   $('wcAdd').addEventListener('click', openCreate);
-  /* the Add button tucks away while he scrolls down (it never covers the row he is reaching for) and comes back on the way up or at the end */
-  let lastY = window.scrollY || 0;
+  /* the Add button tucks away while he scrolls down (it never covers the row he is reaching for) and comes back when he scrolls back up a
+     little, near the top, at the end of the page, or when it gets the keyboard focus. The anchor moves with the scroll in the current
+     direction and the state flips only after 48 px down / 24 px up, so slow scrolling works too. */
+  const fab = $('wcAdd'); let anchor = window.scrollY || 0;
+  const setAway = (on) => { if (fab.classList.contains('away') !== on) { fab.classList.toggle('away', on); } anchor = window.scrollY || 0; };
+  fab.addEventListener('focus', () => setAway(false));
   addEventListener('scroll', () => {
-    const fab = $('wcAdd'), y = window.scrollY || 0; if (!fab) return;
-    const end = y + innerHeight >= document.documentElement.scrollHeight - 24;
-    if (end || y < 40 || y < lastY - 6) fab.classList.remove('away'); else if (y > lastY + 6) fab.classList.add('away');
-    lastY = y;
+    const y = window.scrollY || 0, away = fab.classList.contains('away');
+    if (y < 40 || y + innerHeight >= document.documentElement.scrollHeight - 160) { if (away) setAway(false); anchor = y; return; }
+    if (!away) { if (y - anchor > 48) setAway(true); else if (y < anchor) anchor = y; }
+    else if (anchor - y > 24) setAway(false); else if (y > anchor) anchor = y;
   }, { passive: true });
+  /* the Today tab while Today (or its block view) already shows another day: back to today */
+  const todayTab = document.querySelector('#wcNav a[data-r="daily"]');
+  if (todayTab) todayTab.addEventListener('click', (e) => { if (A.route === 'daily' && (A.sub || A.day !== now().day)) { e.preventDefault(); A.day = now().day; go('daily'); } });
   addEventListener('hashchange', () => { const x = parse(location.hash); if (x.route !== A.route || x.sub !== A.sub) go(hashOf(x.route, x.sub).slice(1)); });
   addEventListener('ren:data', (e) => onLive(e.detail));
   if (window.REN && window.REN.last && window.REN.last.m) onLive(window.REN.last.m);

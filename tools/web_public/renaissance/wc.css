@@ -455,9 +455,9 @@ button.wc-num.on, button.wc-num.ok { background: none; color: var(--wc-text); }
   font-size: var(--wc-fs-row); font-weight: 650; box-shadow: 0 4px 14px rgba(16, 16, 16, .18), 0 1px 3px rgba(16, 16, 16, .12); }
 .wc-fab svg { width: 24px; height: 24px; stroke-width: 2.2; }
 .wc-fab:active { transform: scale(.97); }
-.wc-fab { transition: transform .22s var(--ease), opacity .22s var(--ease), visibility 0s linear 0s; }
+.wc-fab { transition: transform .22s var(--ease), opacity .22s var(--ease); }
 /* scrolling down: it tucks away so it never sits on a row you are reaching for; scrolling up or at the end of the page it is back */
-.wc-fab.away { transform: translateY(calc(100% + var(--wc-s6))); opacity: 0; visibility: hidden; pointer-events: none; transition: transform .22s var(--ease), opacity .22s var(--ease), visibility 0s linear .22s; }
+.wc-fab.away { transform: translateY(calc(100% + var(--wc-s6))); opacity: 0; pointer-events: none; }   /* still in the Tab order: focus brings it back */
 @media (prefers-reduced-motion: reduce) { .wc-fab, .wc-fab.away { transition: none; } }
 body.wc:has(dialog.sheet[open]) .wc-fab { display: none; }
 

@@ -21,10 +21,11 @@ let taskFilter = 'week', reviewOpen = false;
  *  names ('Tue 15', 'Previous week') and the label itself is read out only (aria-live) */
 export function dateBar(label, prev, next, back, words, names) {
   const w = words || ['Previous', 'Next'], n = names || ['', ''];
+  const al = (i) => (n[i] && !w[i].toLowerCase().startsWith(n[i].toLowerCase()) ? `${n[i]}, ${w[i].toLowerCase()}` : w[i]);   // the visible name first (WCAG 2.5.3)
   return h('div', { class: 'wc-datebar' + (n[0] || n[1] ? ' named' : '') },
-    h('button', { type: 'button', class: 'nav', 'aria-label': w[0], title: w[0], onclick: prev }, icon('chev-l'), n[0] ? h('span', { text: n[0] }) : null),
+    h('button', { type: 'button', class: 'nav', 'aria-label': al(0), title: w[0], onclick: prev }, icon('chev-l'), n[0] ? h('span', { text: n[0] }) : null),
     h('div', { class: 'lbl' }, h('b', { class: n[0] || n[1] ? 'vh' : '', text: label, 'aria-live': 'polite' }), back ? h('button', { type: 'button', class: 'back-now', onclick: back[1] }, back[0]) : null),
-    h('button', { type: 'button', class: 'nav', 'aria-label': w[1], title: w[1], onclick: next }, n[1] ? h('span', { text: n[1] }) : null, icon('chev-r')));
+    h('button', { type: 'button', class: 'nav', 'aria-label': al(1), title: w[1], onclick: next }, n[1] ? h('span', { text: n[1] }) : null, icon('chev-r')));
 }
 /** live deadlines from the PC report (the MFFU 7-day rule), in the phone's time */
 export function liveDeadlines() {
