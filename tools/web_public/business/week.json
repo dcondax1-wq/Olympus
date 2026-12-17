@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "ZEUS this week",
- "built": "2026-12-17 06:18 ET",
+ "built": "2026-12-17 11:25 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-14",
@@ -10,7 +10,7 @@
   "complete": false,
   "sessions_done": 4
  },
- "pc": "PC last reported Dec 17 6:14 ET",
+ "pc": "PC last reported Dec 17 11:21 ET",
  "accounts": [
   {
    "key": "zlarior",
@@ -18,7 +18,7 @@
    "plan": "MFFU Builder 50K",
    "stage": "eval",
    "end": 51456.04,
-   "src": "PC live, Dec 17 6:14 ET",
+   "src": "PC live, Dec 17 11:21 ET",
    "room": 1376.94,
    "to_pass": 1543.96,
    "trades": 2,
@@ -47,7 +47,7 @@
    "plan": "MFFU Builder 25K (funded)",
    "stage": "funded",
    "end": 25532.06,
-   "src": "PC live, Dec 17 6:14 ET",
+   "src": "PC live, Dec 17 11:21 ET",
    "room": 649.1,
    "to_pass": null,
    "trades": 1,
@@ -75,7 +75,7 @@
    "plan": "MFFU Rapid EOD 25K",
    "stage": "eval",
    "end": 25230.58,
-   "src": "PC live, Dec 17 6:14 ET",
+   "src": "PC live, Dec 17 11:21 ET",
    "room": null,
    "to_pass": 1269.42,
    "trades": 0,
@@ -100,7 +100,7 @@
    "plan": "MFFU Builder 25K",
    "stage": "eval",
    "end": 25338.18,
-   "src": "PC live, Dec 17 6:14 ET",
+   "src": "PC live, Dec 17 11:21 ET",
    "room": null,
    "to_pass": 1161.82,
    "trades": 3,
@@ -128,7 +128,7 @@
    "plan": "",
    "stage": "eval",
    "end": 24888.86,
-   "src": "PC live, Dec 17 6:14 ET",
+   "src": "PC live, Dec 17 11:21 ET",
    "room": null,
    "to_pass": 1611.14,
    "trades": 0,
@@ -199,14 +199,14 @@
  "changes": {
   "n": 200,
   "items": [
+   "trades.json: PC balance truth refreshed",
+   "data room: the reel is the intro on every open, MSAA 4x, labels stay on screen, bigger feed card...",
+   "finder 12-17 09:35 ET: PC 1-minute bars in 5-minute bursts since 02:30 ET (entries blocked...",
+   "site data: as published 12-17 ~06:20 ET (brief, week, dash, markets)",
    "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
    "vault: rebuilt for this landing (tools/obsidian_brain.py)",
    "Extra accounts: LIT copies skip a trade the bot's own order check refuses",
-   "Near-floor check (owner 12-17): slowing down near the floor lowers pass odds; keep today's trading",
-   "Kalshi cloud paper: 2026-12-17 (15 live-leg bets +$0.35; all legs 24 bets -$4.59)",
-   "edge_1217 RESULTS: research helper v3 / FINAL status (no new candidates)",
-   "edge_1217: owner card count line (19 open / 4 tested / 2 not at MFFU)",
-   "edge_1217: FINAL (status line; no new tests-helper verdicts since checkpoint 2)"
+   "Near-floor check (owner 12-17): slowing down near the floor lowers pass odds; keep today's trading"
   ]
  },
  "next": {
@@ -333,10 +333,10 @@
   "mode": "paper",
   "loss_used": 0.0,
   "loss_stop": 13.75,
-  "last": "LLWLWWWWLL",
-  "bets_total": 44,
-  "won_pct": 61,
-  "line": "K8 (paper): $0 of the $13.75 weekly loss stop used; last 10 bets LLWLWWWWLL; 44 bets so far, 61% won."
+  "last": "LWLWWWWLLW",
+  "bets_total": 45,
+  "won_pct": 62,
+  "line": "K8 (paper): $0 of the $13.75 weekly loss stop used; last 10 bets LWLWWWWLLW; 45 bets so far, 62% won."
  },
  "calendar": [
   {
@@ -411,6 +411,6 @@
  "sources": {
   "trades": "PC status post",
   "plan_updated": "2026-11-20",
-  "board_pc": "Dec 17 6:14 ET"
+  "board_pc": "Dec 17 11:21 ET"
  }
 }
