@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Planner intro · Clock to day</title>
+<!-- PLANNER INTRO B, "Clock to day" (day-1217-intro-planner). A precise 24-hour dial (noon at the top, midnight at the bottom): the hand
+     sweeps from midnight to the real time now, lighting the hours it passes; the bots' real windows for today draw in around the rim
+     (the planner's own "Bots today" source: plancore.botWindows, the 50K bot's entry hours + the NQ cash session, in this phone's time);
+     then the ring unrolls into today's timeline (the dial's curve straightens, nothing jumps) and the day's line settles under the
+     page's "Today" header. Kit + contract: planner-kit.js. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;height:100%;overflow:hidden}body{font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}</style>
+<script src="../names.js"></script>
+</head>
+<body>
+<script type="module">
+import { boot, THREE, K, PAL, THEME, DAY, pxCamera, pxCameraFit, font, baselineIn, drawHeader, fmtTime } from './planner-kit.js';
+import { botWindows } from '../plancore.js';
+
+const DUR = 4.2, DARK = THEME === 'dark', TAU = Math.PI * 2;
+const botName = (() => { try { return (window.OLYMPUS_NAMES && window.OLYMPUS_NAMES.bot) || 'Zlarior'; } catch (e) { return 'Zlarior'; } })();
+/* today's real windows (the planner's Time blocks source, read-only; no PC report here, so the 50K bot's usual hours + the cash session) */
+const WIN = (() => {
+  let B = { weekend: false, rows: [] };
+  try { B = botWindows(null, DAY.key, DAY.key, DAY.min, botName); } catch (e) { /* the dial without windows */ }
+  const m = (hm) => { const [h, mm] = String(hm).split(':').map(Number); return h * 60 + mm; };
+  const rows = (B.rows || []).filter((r) => r.a && r.z).map((r) => ({
+    name: r.market ? 'NQ market' : r.name, a: r.aOff < 0 ? 0 : m(r.a), z: r.zOff > 0 ? 1440 : m(r.z), market: r.market,
+    label: `${fmtTime(m(r.a))} – ${fmtTime(m(r.z))}`,
+  })).filter((r) => r.z > r.a);
+  return { weekend: !!B.weekend, rows };
+})();
+
+/* every mark is one instance of a thin quad, placed on a curve that is the dial's circle at uM = 0 and a straight line at uM = 1:
+   the circle's curvature eases to zero while its length eases to the timeline's width (a true unroll around noon at the top) */
+const VS = `precision highp float;
+  attribute float aT; attribute float aW; attribute float aPx; attribute float aD; attribute float aL; attribute float aD2; attribute float aL2; attribute vec3 aCol; attribute float aA; attribute float aK;
+  uniform float uR; uniform float uM; uniform float uLw; uniform vec2 uTop; uniform float uReveal; uniform float uSweep; uniform float uNowA; uniform float uOp; uniform float uTicks;
+  varying vec3 vCol; varying float vA; varying vec2 vQ;
+  void main(){
+    float tv = aT + position.x * aW;
+    float phi = (tv / 1440. - .5) * 6.2831853;
+    float Rk = mix(uR, uLw / 6.2831853, uM), s = phi * Rk, kap = (1. - uM) / uR;
+    vec2 c, T, N;
+    if (kap < 1e-6) { c = vec2(s, 0.); T = vec2(1., 0.); N = vec2(0., -1.); }
+    else { float a = kap * s; c = vec2(sin(a) / kap, -(1. - cos(a)) / kap); T = vec2(cos(a), -sin(a)); N = vec2(-sin(a), -cos(a)); }
+    vec2 p = uTop + c - N * (mix(aD, aD2, uM) + position.y * mix(aL, aL2, uM)) + T * position.x * aPx;
+    float a = aA;
+    if (aK < .5) a *= 1.;                                                       // ring line
+    else if (aK < 1.5) { a *= mix(.38, 1., 1. - smoothstep(uSweep - 4., uSweep + 4., tv)) * smoothstep(0., 30., uTicks - aT); }   // ticks: lit once passed
+    else if (aK < 2.5) { a *= 1. - smoothstep(uReveal - 6., uReveal, tv); }    // windows: drawn in by the hand, then the rest of the day
+    else if (aK < 3.5) { a *= (1. - smoothstep(uSweep - 2., uSweep, tv)) * mix(.35, 1., smoothstep(uSweep - 260., uSweep, tv)); }   // the elapsed day, brightest at the hand
+    else { a *= uNowA; }
+    vCol = aCol; vA = a * uOp; vQ = position.xy;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 0., 1.);
+  }`;
+const FS = `precision highp float; varying vec3 vCol; varying float vA; varying vec2 vQ; uniform float uAdd;
+  void main(){ if (vA < .002) discard; gl_FragColor = uAdd > .5 ? vec4(vCol * vA, vA) : vec4(vCol, vA); }`;
+const FS_BG = `precision highp float; varying vec2 vUv; uniform vec3 uC; uniform vec3 uE; uniform vec3 uBg; uniform float uK; uniform float uAsp; uniform vec2 uO;
+  void main(){ vec2 p = vUv - uO; p.x *= uAsp; float r = length(p); vec3 c = mix(uC, uE, smoothstep(.0, .9, r));
+    gl_FragColor = vec4(mix(c, uBg, uK), 1.); }`;
+
+boot({
+  id: 'planner-b', dur: DUR, bloom: DARK, startBg: DARK ? '#030304' : '#EEF0F2', fonts: [font(300, 44)],
+  async build(ctx) {
+    const scene = new THREE.Scene(); ctx.scene = scene;
+    const cam = pxCamera(ctx.w, ctx.h, 28); ctx.camera = cam;
+    ctx.setBloom({ strength: 0.55, radius: 0.4, threshold: 0.97 });
+    const col = (h, k = 1) => new THREE.Color(h).multiplyScalar(k);
+
+    const bgM = new THREE.ShaderMaterial({ vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy*2., 0.999, 1.); }`, fragmentShader: FS_BG,
+      uniforms: { uC: { value: col(DARK ? '#121419' : '#FFFFFF') }, uE: { value: col(DARK ? '#030304' : '#E8EAED') }, uBg: { value: col(PAL.bg) }, uK: { value: 0 }, uAsp: { value: 1 }, uO: { value: new THREE.Vector2(0.5, 0.56) } },
+      depthTest: false, depthWrite: false });
+    const bg = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), bgM); bg.frustumCulled = false; bg.renderOrder = -10; scene.add(bg);
+
+    /* the marks */
+    const ink = DARK ? '#FFFFFF' : '#111111', ringC = DARK ? '#4A4D55' : '#B9BEC5';
+    const I = [];  // [t, wMin, px, d, len, color, alpha, kind, d (timeline), len (timeline)]
+    const add = (...a) => I.push(a.length > 8 ? a : a.concat([a[3], a[4]]));
+    /* the ring itself: 240 short pieces (bends smoothly while it unrolls) */
+    for (let k = 0; k < 240; k++) add((k + 0.5) * 6, 6.15, 0, -0.6, 1.2, col(ringC), 1, 0);
+    /* ticks every 15 minutes, hours longer, every 6 hours longest */
+    for (let q = 0; q < 96; q++) {
+      const t = q * 15, hr = q % 4 === 0, six = q % 24 === 0;
+      add(t, 0, six ? 2 : hr ? 1.5 : 1, -1.5, six ? -17 : hr ? -11 : -6, col(ink), six ? 1 : hr ? 0.85 : 0.5, 1);
+    }
+    /* the elapsed day (a band just inside the ring, brightest at the hand) */
+    const accHDR = DARK ? 1.15 : 1;
+    for (let k = 0; k < 240; k++) add((k + 0.5) * 6, 6.15, 0, -24, 3, col(PAL.accent, accHDR), DARK ? 0.55 : 0.32, 3);
+    /* today's windows: lanes outside the ring */
+    const laneC = [col(PAL.accent, DARK ? 1.2 : 1), col(DARK ? '#8F959D' : '#60656C')];
+    const lanes = WIN.rows.map((r, i) => ({ r, d: 8 + i * 11, d2: 24 + i * 46, c: r.market ? laneC[1] : laneC[0] }));
+    for (const L of lanes) for (let t = L.r.a; t < L.r.z; t += 4) { const w = Math.min(4, L.r.z - t); add(t + w / 2, w + 0.15, 0, L.d, 6, L.c, 1, 2, L.d2, 6); }
+    /* now: a marker across the lanes (shows once the hand has gone) */
+    add(DAY.min, 0, 2, -30, 30 + 8 + lanes.length * 11 + 2, col(PAL.accent, DARK ? 1.4 : 1), 1, 4, -10, 10 + 24 + Math.max(0, lanes.length - 1) * 46 + 12);
+
+    const n = I.length, qg = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
+    const g = new THREE.InstancedBufferGeometry(); g.index = qg.index; g.setAttribute('position', qg.getAttribute('position')); g.instanceCount = n;
+    const A = (k, sz) => new THREE.InstancedBufferAttribute(new Float32Array(n * sz), sz);
+    const at = { aT: A(0, 1), aW: A(0, 1), aPx: A(0, 1), aD: A(0, 1), aL: A(0, 1), aCol: A(0, 3), aA: A(0, 1), aK: A(0, 1), aD2: A(0, 1), aL2: A(0, 1) };
+    I.forEach((x, i) => { at.aT.array[i] = x[0]; at.aW.array[i] = x[1]; at.aPx.array[i] = x[2]; at.aD.array[i] = x[3]; at.aL.array[i] = x[4]; at.aCol.array.set([x[5].r, x[5].g, x[5].b], i * 3); at.aA.array[i] = x[6]; at.aK.array[i] = x[7]; at.aD2.array[i] = x[8]; at.aL2.array[i] = x[9]; });
+    for (const k in at) g.setAttribute(k, at[k]);
+    const U = { uR: { value: 150 }, uM: { value: 0 }, uLw: { value: 340 }, uTop: { value: new THREE.Vector2() }, uReveal: { value: 0 }, uSweep: { value: 0 }, uNowA: { value: 0 }, uOp: { value: 1 }, uTicks: { value: 0 }, uAdd: { value: DARK ? 1 : 0 } };
+    const mat = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
+      blending: DARK ? THREE.AdditiveBlending : THREE.NormalBlending });
+    const dial = new THREE.Group(); scene.add(dial);
+    /* the watch face: a soft disc with a fine bevel (light: white enamel with a shadow; dark: smoked glass) */
+    const faceM = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false,
+      uniforms: { uOp: { value: 0 }, uA: { value: col(DARK ? '#17181C' : '#FFFFFF') }, uB: { value: col(DARK ? '#0D0E11' : '#F2F3F5') }, uRim: { value: col(DARK ? '#3A3D45' : '#D5D9DE') }, uSh: { value: DARK ? 0.0 : 0.13 } },
+      vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
+      fragmentShader: `precision highp float; varying vec2 vP; uniform float uOp; uniform vec3 uA; uniform vec3 uB; uniform vec3 uRim; uniform float uSh;
+        void main(){ float r = length(vP); float aa = fwidth(r) * 1.2;
+          float disc = 1. - smoothstep(1. - aa, 1. + aa, r);
+          vec3 c = mix(uA, uB, smoothstep(.0, 1., length(vP - vec2(-.25, .35)) * .8));
+          float rim = smoothstep(.955 - aa, .955, r) * (1. - smoothstep(.975, .975 + aa, r));
+          c = mix(c, uRim, rim * .9);
+          float sh = (1. - disc) * uSh * exp(-max(r - 1., 0.) * 9.) * smoothstep(-.6, .4, -vP.y + .1);
+          float a = disc + sh; vec3 o = disc > 0. ? c : vec3(0.);
+          gl_FragColor = vec4(o, a * uOp); }`, extensions: { derivatives: true } });
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), faceM); face.renderOrder = -2; dial.add(face);
+    const marks = new THREE.Mesh(g, mat); marks.frustumCulled = false; dial.add(marks);
+
+    /* the hand (a fine needle with a counterweight) + the hub */
+    const handM = new THREE.MeshBasicMaterial({ color: col(PAL.accent, DARK ? 1.3 : 1), transparent: true, depthTest: false, depthWrite: false });
+    const hand = new THREE.Group(); dial.add(hand);
+    const needle = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), handM); hand.add(needle);
+    const tail = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0, -0.5, 0), handM); hand.add(tail);
+    const hub = new THREE.Mesh(new THREE.CircleGeometry(1, 40), handM); hand.add(hub);
+    const hubIn = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ color: col(DARK ? '#0B0B0C' : '#FFFFFF'), transparent: true, depthTest: false, depthWrite: false })); hubIn.position.z = 0.1; hand.add(hubIn);
+    needle.renderOrder = tail.renderOrder = hub.renderOrder = 5; hubIn.renderOrder = 6;
+
+    /* layout */
+    let R = 150, C = new THREE.Vector2(), Lw = 340, lineY = 0, unit = 1;
+    function layout(w, h) {
+      R = Math.round(Math.min(w * 0.42, h * 0.25)); unit = R / 164;
+      C.set(0, h * 0.07);                                  // the dial's centre (px, y up from the screen's middle)
+      Lw = Math.min(w - 48, 640); lineY = h * 0.02;
+      U.uR.value = R; U.uLw.value = Lw;
+      face.scale.setScalar(R + 30); face.position.set(C.x, C.y, -0.5);
+      needle.scale.set(2, R - 20, 1); tail.scale.set(2, 18, 1); hub.scale.setScalar(6); hubIn.scale.setScalar(2.6);
+      bgM.uniforms.uAsp.value = w / h; bgM.uniforms.uO.value.set(0.5, 0.5 + C.y / h);
+    }
+    layout(ctx.w, ctx.h);
+
+    /* the curve in JS (labels ride the same path as the marks) */
+    const v3 = new THREE.Vector3();
+    function curve(tv, off, m, top) {
+      const phi = (tv / 1440 - 0.5) * TAU, Rk = K.lerp(R, Lw / TAU, m), s = phi * Rk, kap = (1 - m) / R;
+      let cx, cy, Nx, Ny;
+      if (kap < 1e-6) { cx = s; cy = 0; Nx = 0; Ny = -1; } else { const a = kap * s; cx = Math.sin(a) / kap; cy = -(1 - Math.cos(a)) / kap; Nx = -Math.sin(a); Ny = -Math.cos(a); }
+      v3.set(top.x + cx - Nx * off, top.y + cy - Ny * off, 0).applyMatrix4(dial.matrixWorld).project(cam);
+      return { x: (v3.x + 1) / 2 * ctx.w, y: (1 - v3.y) / 2 * ctx.h };
+    }
+    const og = ctx.overlay;
+    function txt(s, x, y, fs, wgt, color, a, align = 'left', base = 'alphabetic') {
+      if (a <= 0.003) return; og.globalAlpha = a; og.font = font(wgt, fs); og.fillStyle = color; og.textAlign = align; og.textBaseline = base; og.fillText(s, x, y); og.textAlign = 'left'; og.textBaseline = 'alphabetic';
+    }
+    const HOURS = [[0, '12 AM'], [360, '6 AM'], [720, '12 PM'], [1080, '6 PM'], [1440, '12 AM']];
+
+    return {
+      resize(w, h) { pxCameraFit(cam, w, h); layout(w, h); },
+      frame(t) {
+        const w = ctx.w, h = ctx.h;
+        const born = K.outCubic(K.seg(t, 0, 0.6));
+        const sweep = K.inOutQuint(K.seg(t, 0.35, 1.75));               // the hand: midnight -> now
+        const rest = K.inOutCubic(K.seg(t, 1.6, 2.15));                 // the rest of the day's windows
+        const m = K.inOutCubic(K.seg(t, 2.15, 3.0));                    // the unroll
+        const land = K.inOutCubic(K.seg(t, 3.25, 3.95));                // to the page
+        const nowMin = DAY.min + DAY.sec / 60;
+        /* the dial tilts up into view, then faces the camera */
+        dial.rotation.x = K.lerp(-0.85, 0, K.outCubic(K.seg(t, 0, 1.3)));
+        dial.rotation.z = K.lerp(0.25, 0, K.outCubic(K.seg(t, 0, 1.2)));
+        dial.position.z = K.lerp(-220, 0, born);
+        dial.position.y = K.lerp(0, h * 0.16, land);
+        dial.updateMatrixWorld(true);
+        const top = new THREE.Vector2(C.x, K.lerp(C.y + R, lineY, m));
+        U.uTop.value.copy(top); U.uM.value = m;
+        U.uTicks.value = K.lerp(0, 1500, K.outCubic(K.seg(t, 0.0, 0.7)));
+        U.uSweep.value = nowMin * sweep;
+        U.uReveal.value = sweep < 1 ? nowMin * sweep : K.lerp(nowMin, 1440, rest);
+        U.uNowA.value = K.smooth(K.seg(t, 2.1, 2.5));
+        U.uOp.value = born * (1 - land);
+        /* the hand */
+        const ang = (nowMin * sweep / 1440 - 0.5) * TAU;
+        hand.position.set(C.x, C.y, 0.5); hand.rotation.z = -ang;
+        handM.opacity = born * (1 - K.smooth(K.seg(t, 2.0, 2.35)));
+        faceM.uniforms.uOp.value = born * (1 - K.smooth(K.seg(t, 2.1, 2.5)));
+        hubIn.material.opacity = handM.opacity;
+        bgM.uniforms.uK.value = K.smooth(K.seg(t, 3.2, 3.9));
+        bgM.uniforms.uO.value.y = 0.5 + K.lerp(C.y, lineY - 0, m) / h;
+
+        /* type: the clock's own readout in the middle */
+        const disp = Math.floor(nowMin * sweep);
+        const cS = curve(0, 0, 0, top); // unused anchor (keeps the matrix fresh)
+        v3.set(C.x, C.y, 0).applyMatrix4(dial.matrixWorld).project(cam);
+        const cx = (v3.x + 1) / 2 * w, cy = (1 - v3.y) / 2 * h;
+        const fade = born * (1 - K.smooth(K.seg(t, 2.05, 2.45)));
+        txt(fmtTime(disp), cx, cy + R * 0.36, Math.round(30 * unit), 300, PAL.text, fade, 'center');
+        /* the date line: under the time, then it is the page's own line under "Today" */
+        og.font = font(450, 15); const lw = og.measureText(DAY.line).width;
+        const tg = ctx.target, sb = tg.sub.y + baselineIn(og, 21);
+        const dA = K.smooth(K.seg(t, 0.5, 0.9));
+        const dx0 = cx - lw / 2, dy0 = cy + R * 0.36 + 26;
+        const dm = K.inOutCubic(K.seg(t, 2.0, 3.0));
+        const dx = K.lerp(dx0, tg.sub.x, dm), dy = K.lerp(K.lerp(dy0, (1 - (lineY + h * 0) / h) * 0 + dy0, 0), sb, dm);
+        txt(DAY.line, dx, dy, 15, 450, PAL.text2, dA);
+        og.font = font(700, 28); txt('Today', tg.title.x, tg.title.y + baselineIn(og, 38) + 10 * (1 - land), 28, 700, PAL.text, K.smooth(K.seg(t, 3.3, 3.95)));
+        /* hour names: inside the dial, then under the timeline */
+        const hl = born * (1 - land) * K.smooth(K.seg(t, 0.25, 0.7));
+        for (const [mn, s] of HOURS) {
+          if (mn === 1440 && m < 0.5) continue;
+          const p = curve(mn === 1440 ? 1439.99 : mn, K.lerp(-38 * unit - 4, -26, m), m, top);
+          const a = hl * (mn === 1440 ? K.smooth(K.seg(m, 0.5, 0.9)) : 1) * (mn === 0 && m > 0 ? 1 : 1);
+          txt(s, p.x, p.y, 13, 500, PAL.text2, a, m > 0.5 ? (mn === 0 ? 'left' : mn === 1440 ? 'right' : 'center') : 'center', 'middle');
+        }
+        /* the windows: a legend under the dial, which rides up onto its bars as the ring straightens */
+        const la = K.smooth(K.seg(t, 1.75, 2.15)) * (1 - land);
+        if (WIN.weekend || !lanes.length) {
+          txt(WIN.weekend ? 'Market closed today' : 'No bot windows today', cx, cy + R + 52, 15, 450, PAL.text2, la * (1 - m * 0) , 'center');
+        } else {
+          lanes.forEach((L, i) => {
+            const row = curve(720, L.d2 + 17, 1, top), left = cx - Lw / 2;
+            const x = K.lerp(Math.max(20, cx - 150 * Math.max(1, unit)), left, m), y = K.lerp(cy + R + 56 + i * 28, row.y, m);
+            og.globalAlpha = la; og.fillStyle = K.rgba('#' + L.c.clone().multiplyScalar(1 / Math.max(1, L.c.r, L.c.g, L.c.b)).getHexString(), 1);
+            og.beginPath(); og.arc(x + 4, y - 5, 4, 0, TAU); og.fill();
+            txt(L.r.name, x + 14, y, 15, 600, PAL.text, la);
+            og.font = font(600, 15); const nw = og.measureText(L.r.name).width;
+            txt(L.r.label, x + 14 + nw + 8, y, 15, 450, PAL.text2, la);
+          });
+        }
+        if (t >= DUR - 0.001) { og.clearRect(0, 0, w, h); drawHeader(og, ctx.target, 1); }
+      },
+    };
+  },
+});
+</script>
+</body>
+</html>

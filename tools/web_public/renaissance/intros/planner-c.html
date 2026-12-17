@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Planner intro · Ink and paper</title>
+<!-- PLANNER INTRO C, "Ink and paper" (day-1217-intro-planner). A sheet of fine paper under a slow warm light; a pen writes today's real
+     date by hand (each letter traced in ink, then the ink fills), a fine flourish underlines it, then the written words lift off the
+     paper and settle exactly into the page's "Today" header while the paper becomes the page. Calm and warm, for a planner.
+     Paper + light + dust = WebGL (three.js); the ink = a crisp 2D layer above it. Kit + contract: planner-kit.js. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,200..700;1,200..700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;height:100%;overflow:hidden}body{font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}</style>
+</head>
+<body>
+<script type="module">
+import { boot, THREE, K, PAL, THEME, DAY, font, baselineIn, drawHeader, glowTex } from './planner-kit.js';
+
+const DUR = 4.0, DARK = THEME === 'dark';
+/* paper: soft fibres + grain + a slow raking light + a vignette, easing to the page's flat colour */
+const FS_PAPER = `precision highp float; varying vec2 vUv;
+  uniform vec2 uRes; uniform float uT; uniform vec3 uPaper; uniform vec3 uShade; uniform vec3 uLight; uniform vec3 uBg; uniform float uK; uniform float uFib; uniform vec2 uL;
+  float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float n(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.-2.*f);
+    return mix(mix(h(i), h(i+vec2(1,0)), u.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), u.x), u.y); }
+  float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 5; i++){ s += a * n(p); p = p * 2.03 + 17.1; a *= .5; } return s; }
+  void main(){
+    vec2 px = vUv * uRes;
+    float fib = fbm(px * vec2(.018, .05)) * .6 + fbm(px * vec2(.09, .025) + 9.) * .4;          // long soft fibres
+    float grain = h(floor(px * 1.0)) - .5;
+    vec2 q = (vUv - uL) * vec2(uRes.x / uRes.y, 1.);
+    float light = exp(-dot(q, q) * 1.6);                                                       // the warm light
+    float vig = smoothstep(1.15, .25, length((vUv - .5) * vec2(uRes.x / uRes.y, 1.) * 1.25));
+    vec3 c = uPaper + (fib - .5) * uFib * uShade + grain * uFib * .35 * uShade;
+    c = c * mix(.86, 1.02, vig) + uLight * light;
+    gl_FragColor = vec4(mix(c, uBg, uK), 1.);
+  }`;
+
+boot({
+  id: 'planner-c', dur: DUR, bloom: false, startBg: DARK ? '#0A0A0B' : '#F3F1EC', fonts: [font(200, 150), font(300, 40, true), font(400, 40, true)],
+  async build(ctx) {
+    const scene = new THREE.Scene(); ctx.scene = scene;
+    const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 10); cam.position.z = 1; ctx.camera = cam;
+    const col = (h) => new THREE.Color(h);
+    const pM = new THREE.ShaderMaterial({ vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy*2., 0., 1.); }`, fragmentShader: FS_PAPER, depthTest: false, depthWrite: false,
+      uniforms: { uRes: { value: new THREE.Vector2(ctx.w, ctx.h) }, uT: { value: 0 }, uPaper: { value: col(DARK ? '#111114' : '#F0ECE4') }, uShade: { value: col(DARK ? '#3A3B42' : '#A89F8C') },
+        uLight: { value: col(DARK ? '#18202B' : '#FFF9EC').multiplyScalar(DARK ? 0.45 : 0.12) }, uBg: { value: col(PAL.bg) }, uK: { value: 0 }, uFib: { value: DARK ? 0.12 : 0.16 }, uL: { value: new THREE.Vector2(0.3, 0.75) } } });
+    const paper = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), pM); paper.frustumCulled = false; scene.add(paper);
+    /* dust in the light (seeded, drifting by t only) */
+    const rnd = ctx.rng(171217), N = ctx.lite ? 50 : 110, dp = new Float32Array(N * 3), seeds = [];
+    for (let i = 0; i < N; i++) seeds.push([rnd() * 2 - 1, rnd() * 2 - 1, rnd(), rnd()]);
+    const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+    const dM = new THREE.PointsMaterial({ map: glowTex(), size: 5 * Math.min(2, ctx.dpr), sizeAttenuation: false, color: col(DARK ? '#9FB7D0' : '#C9B994'), transparent: true, opacity: 0, depthTest: false, depthWrite: false });
+    const dust = new THREE.Points(dg, dM); dust.frustumCulled = false; scene.add(dust);
+
+    /* the words, measured per letter (the pen writes one letter after another; kerning comes from the prefix widths) */
+    const og = ctx.overlay;
+    let LAY = null;
+    function layout(w, h) {
+      const s = Math.max(0.8, Math.min(w / 390, h / 700, 1.5));
+      const cx = w / 2, top = h * 0.335;
+      const words = [
+        { s: DAY.wdl, fs: Math.round(46 * s), w: 300, it: true, b: top, t0: 0.15, t1: 1.1 },
+        { s: DAY.month, fs: Math.round(46 * s), w: 300, it: true, b: top + 58 * s, t0: 0.85, t1: 1.75 },
+        { s: String(DAY.d), fs: Math.round(196 * s), w: 200, it: false, b: top + 58 * s + 205 * s, t0: 1.6, t1: 2.5 },
+      ];
+      for (const wd of words) {
+        og.font = font(wd.w, wd.fs, wd.it); try { og.letterSpacing = wd.it ? '0px' : (-0.03 * wd.fs) + 'px'; } catch (e) { /* */ }
+        const tw = og.measureText(wd.s).width; wd.x = cx - tw / 2; wd.tw = tw;
+        wd.ch = [...wd.s].map((c, i) => { const x0 = og.measureText(wd.s.slice(0, i)).width, x1 = og.measureText(wd.s.slice(0, i + 1)).width; return { c, x: x0, wd: x1 - x0 }; });
+      }
+      /* the flourish under the date: one smooth pen line (its points are known, so the nib rides it) */
+      const d = words[2], y = d.b + 26 * s, x0 = cx - d.tw * 0.75, x1 = cx + d.tw * 0.8;
+      const fl = [];
+      for (let i = 0; i <= 80; i++) { const k = i / 80, x = K.lerp(x0, x1, k); fl.push([x, y + Math.sin(k * Math.PI * 1.0) * -10 * s + Math.sin(k * Math.PI * 2.2 + 0.5) * 5 * s]); }
+      /* where each word lands (the page's line under "Today": "Thursday, December 17", Inter 15) */
+      const tg = ctx.target; og.font = font(450, 15); try { og.letterSpacing = '0px'; } catch (e) { /* */ }
+      const sb = tg.sub.y + baselineIn(og, 21), wdW = og.measureText(DAY.wdl).width, cW = og.measureText(', ').width, moW = og.measureText(DAY.month + ' ').width;
+      words[0].land = { x: tg.sub.x, b: sb }; words[1].land = { x: tg.sub.x + wdW + cW, b: sb }; words[2].land = { x: tg.sub.x + wdW + cW + moW, b: sb };
+      LAY = { s, words, fl, comma: { x: tg.sub.x + wdW, b: sb } };
+      pM.uniforms.uRes.value.set(w, h);
+    }
+    layout(ctx.w, ctx.h);
+    const ink = DARK ? '#ECEEF1' : '#171B21', nibC = PAL.accent;
+
+    function nib(x, y, a) {
+      if (a <= 0.01) return;
+      og.save(); og.globalAlpha = a; const r = og.createRadialGradient(x, y, 0, x, y, 16);
+      r.addColorStop(0, K.rgba(DARK ? '#CFE3F7' : nibC, DARK ? 0.95 : 0.55)); r.addColorStop(0.3, K.rgba(nibC, DARK ? 0.35 : 0.18)); r.addColorStop(1, K.rgba(nibC, 0));
+      og.fillStyle = r; og.fillRect(x - 16, y - 16, 32, 32);
+      og.fillStyle = DARK ? '#FFFFFF' : '#0E2B44'; og.beginPath(); og.arc(x, y, 1.4, 0, Math.PI * 2); og.fill(); og.restore();
+    }
+
+    return {
+      resize(w, h) { layout(w, h); },
+      frame(t) {
+        const w = ctx.w, h = ctx.h, L = LAY;
+        const settle = K.inOutCubic(K.seg(t, 2.85, 3.6));
+        pM.uniforms.uT.value = t; pM.uniforms.uK.value = K.smooth(K.seg(t, 2.85, 3.5)) * 1;
+        pM.uniforms.uL.value.set(K.lerp(0.18, 0.62, K.smooth(t / DUR)), K.lerp(0.8, 0.6, K.smooth(t / DUR)));
+        /* dust */
+        for (let i = 0; i < seeds.length; i++) { const sd = seeds[i]; dp[i * 3] = sd[0] + Math.sin(t * 0.35 + sd[2] * 6.28) * 0.05 + t * 0.012 * (sd[3] - 0.3); dp[i * 3 + 1] = sd[1] + t * 0.02 * (0.3 + sd[2]); dp[i * 3 + 2] = 0; }
+        dg.attributes.position.needsUpdate = true; dM.opacity = (DARK ? 0.45 : 0) * K.smooth(K.seg(t, 0.2, 0.9)) * (1 - K.smooth(K.seg(t, 2.6, 3.2)));
+
+        let tip = null;
+        og.lineJoin = 'round'; og.lineCap = 'round';
+        L.words.forEach((wd, wi) => {
+          const n = wd.ch.length, span = wd.t1 - wd.t0, per = span / (n * 0.62 + 0.38), stepT = per * 0.62;
+          const mv = K.inOutCubic(K.seg(t, 2.85 + wi * 0.05, 3.55 + wi * 0.05));
+          const fsNow = K.lerp(wd.fs, 15, mv), sc = fsNow / wd.fs;
+          const x0 = K.lerp(wd.x, wd.land.x, mv), b0 = K.lerp(wd.b, wd.land.b, mv);
+          const inkNow = K.mix(ink, PAL.text2, mv);
+          og.font = font(K.lerp(wd.w, 450, mv) | 0, fsNow, wd.it && mv < 0.5); try { og.letterSpacing = (wd.it ? 0 : -0.03 * wd.fs * (1 - mv)) + 'px'; } catch (e) { /* */ }
+          if (mv > 0) {
+            /* lifting off: the whole word, filled (italic straightens half way, invisible at that size) */
+            og.globalAlpha = 1; og.fillStyle = inkNow; og.fillText(wd.s, x0, b0); return;
+          }
+          wd.ch.forEach((c, i) => {
+            const a = wd.t0 + i * stepT, p = K.seg(t, a, a + per);
+            if (p <= 0) return;
+            const trace = K.outCubic(K.seg(p, 0, 0.8)), fill = K.smooth(K.seg(p, 0.45, 1));
+            const X = x0 + c.x * sc, P = wd.fs * (wd.it ? 4.2 : 3.4);
+            og.globalAlpha = 1 - fill * 0.4; og.strokeStyle = inkNow; og.lineWidth = wd.it ? 1.1 : 1.4;
+            og.setLineDash([trace * P, 1e5]); og.lineDashOffset = 0; og.strokeText(c.c, X, b0); og.setLineDash([]);
+            if (fill > 0) { og.globalAlpha = fill; og.fillStyle = inkNow; og.fillText(c.c, X, b0); }
+            if (p < 1 && wd.it) tip = { x: X + c.wd * (0.15 + 0.75 * trace), y: b0 - wd.fs * (0.38 + 0.22 * Math.sin(trace * Math.PI * 3 + i)) * (wd.it ? 0.75 : 0.72), a: 1 - K.smooth(K.seg(p, 0.85, 1)) };
+          });
+        });
+        og.globalAlpha = 1;
+        /* the flourish */
+        const fp = K.inOutCubic(K.seg(t, 2.35, 2.95)), fa = 1 - K.smooth(K.seg(t, 2.8, 3.2));
+        if (fp > 0 && fa > 0) {
+          const nPts = Math.max(2, Math.round(fp * (L.fl.length - 1)) + 1);
+          og.beginPath(); og.moveTo(L.fl[0][0], L.fl[0][1]);
+          for (let i = 1; i < nPts; i++) og.lineTo(L.fl[i][0], L.fl[i][1]);
+          og.strokeStyle = K.rgba(DARK ? '#9CC4E6' : PAL.accent, 0.9 * fa); og.lineWidth = 1.6; og.stroke();
+          if (fp < 1) { const q = L.fl[nPts - 1]; tip = { x: q[0], y: q[1], a: 1 }; }
+        }
+        if (tip) nib(tip.x, tip.y, tip.a);
+        /* the comma and the page title arrive with the words */
+        const tg = ctx.target;
+        og.font = font(450, 15); og.globalAlpha = K.smooth(K.seg(t, 3.35, 3.65)); og.fillStyle = PAL.text2; og.fillText(',', L.comma.x, L.comma.b);
+        og.font = font(700, 28); try { og.letterSpacing = '-0.42px'; } catch (e) { /* */ }
+        og.globalAlpha = K.smooth(K.seg(t, 3.2, 3.7)); og.fillStyle = PAL.text; og.fillText('Today', tg.title.x, tg.title.y + baselineIn(og, 38) + 8 * (1 - K.outCubic(K.seg(t, 3.2, 3.75))));
+        try { og.letterSpacing = '0px'; } catch (e) { /* */ }
+        og.globalAlpha = 1;
+        if (t >= DUR - 0.001) { og.clearRect(0, 0, w, h); drawHeader(og, ctx.target, 1); }
+      },
+    };
+  },
+});
+</script>
+</body>
+</html>

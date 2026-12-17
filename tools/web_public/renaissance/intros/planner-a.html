@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Planner intro · Week unfolds</title>
+<!-- PLANNER INTRO A, "Week unfolds" (day-1217-intro-planner). This week's seven real days are dealt like cards from a deck, fanned in 3D;
+     today's card (the real weekday and date) lifts forward, the other six fold away, and today's card opens into the planner page itself:
+     its words fly to the exact spot of the page's "Today" header, so the last frame IS the page. Kit + contract: planner-kit.js. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;height:100%;overflow:hidden}body{font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}</style>
+</head>
+<body>
+<script type="module">
+import { boot, THREE, K, PAL, THEME, DAY, pxCamera, pxCameraFit, canvasTex, rrect, shadowTex, font, baselineIn, drawHeader } from './planner-kit.js';
+
+const DUR = 3.6, DARK = THEME === 'dark';
+/* the card's own layout (card px, origin top-left); the same numbers draw the GL texture and the 2D words that fly to the header */
+const CW = 128, CH = 180, CR = 18;
+const L = { pill: { x: 12, y: 12, h: 24, fs: 13, tx: 22 }, wd: { x: 14, b: 62, fs: 15, w: 500 }, num: { x: 11, b: 160, fs: 58, w: 650 }, mo: { x: 14, b: 86, fs: 15, w: 450 } };
+
+const VS_CARD = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`;
+/* a rounded card by distance field: crisp at any size (the card grows into the whole page), its border, a top accent bar, an outer glow */
+const FS_CARD = `precision highp float; varying vec2 vUv;
+  uniform vec2 uSize; uniform float uPad; uniform float uR; uniform vec3 uFill; uniform vec3 uFill2; uniform vec3 uBorder; uniform float uBW;
+  uniform float uOpacity; uniform float uShade; uniform vec3 uBar; uniform float uBarK; uniform vec3 uGlow; uniform float uGlowK; uniform float uBack;
+  float sdR(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return min(max(q.x,q.y),0.) + length(max(q,0.)) - r; }
+  void main(){
+    vec2 full = uSize + 2.*uPad; vec2 p = (vUv - .5) * full; p.y = -p.y;
+    float d = sdR(p, uSize*.5, uR); float aa = max(fwidth(d), .5);
+    float inside = 1. - smoothstep(-aa, aa, d);
+    float k = (p.y + uSize.y*.5) / uSize.y;                          // 0 top .. 1 bottom
+    vec3 col = mix(uFill, uFill2, k);
+    if (uBack > .5) { float s = sin((p.x + p.y) * .42); col = mix(col, uFill2, smoothstep(.55,.95,s) * .55);
+      float inner = sdR(p, uSize*.5 - 9., max(uR - 9., 2.)); col = mix(col, uBorder, (1. - smoothstep(-aa, aa, abs(inner) - .6)) * .7); }
+    float bar = step(p.y, -uSize.y*.5 + 5.) * uBarK; col = mix(col, uBar, bar * inside);
+    float edge = 1. - smoothstep(-aa, aa, abs(d + uBW*.5) - uBW*.5);
+    col = mix(col, uBorder, edge * step(.001, uBW));
+    col *= uShade;
+    float a = inside * uOpacity;
+    float g = uGlowK > 0. ? exp(-max(d, 0.) / 7.) * (1. - inside) * uGlowK : 0.;
+    gl_FragColor = vec4(col * a + uGlow * g * uOpacity, a + g * uOpacity * .0);
+  }`;
+/* the stage: a soft studio vignette that settles into the page's own flat colour */
+const FS_BG = `precision highp float; varying vec2 vUv; uniform vec3 uC; uniform vec3 uE; uniform vec3 uBg; uniform float uK; uniform float uAsp;
+  void main(){ vec2 p = vUv - vec2(.5,.56); p.x *= uAsp; float r = length(p); vec3 c = mix(uC, uE, smoothstep(.05, .95, r));
+    gl_FragColor = vec4(mix(c, uBg, uK), 1.); }`;
+
+boot({
+  id: 'planner-a', dur: DUR, bloom: DARK, startBg: DARK ? '#050506' : '#E9EBEE',
+  async build(ctx) {
+    const { w: W0, h: H0 } = ctx, rnd = ctx.rng(1217);
+    const scene = new THREE.Scene(); ctx.scene = scene;
+    let cam = pxCamera(W0, H0, 30); ctx.camera = cam;
+    ctx.setBloom({ strength: 0.8, radius: 0.5, threshold: 0.97 });
+    const col = (h) => new THREE.Color(h);
+
+    /* stage */
+    const bgM = new THREE.ShaderMaterial({ vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy*2., 0.999, 1.); }`, fragmentShader: FS_BG,
+      uniforms: { uC: { value: col(DARK ? '#111215' : '#F6F7F8') }, uE: { value: col(DARK ? '#030304' : '#DCDFE3') }, uBg: { value: col(PAL.bg) }, uK: { value: 0 }, uAsp: { value: W0 / H0 } },
+      depthTest: false, depthWrite: false });
+    const bg = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), bgM); bg.frustumCulled = false; bg.renderOrder = -10; scene.add(bg);
+
+    const group = new THREE.Group(); scene.add(group);
+    const plane = new THREE.PlaneGeometry(1, 1), PADG = 26;
+    const faceFill = col(DARK ? '#202125' : PAL.surface), faceFill2 = col(DARK ? '#17181B' : '#FBFBFC');
+    const backFill = col(DARK ? '#1B3550' : '#2F6893'), backFill2 = col(DARK ? '#10202F' : '#24557A');
+    function cardMat(back) {
+      return new THREE.ShaderMaterial({ vertexShader: VS_CARD, fragmentShader: FS_CARD, transparent: true, premultipliedAlpha: true, depthTest: false, depthWrite: false,
+        extensions: { derivatives: true },
+        uniforms: { uSize: { value: new THREE.Vector2(CW, CH) }, uPad: { value: PADG }, uR: { value: CR }, uFill: { value: (back ? backFill : faceFill).clone() }, uFill2: { value: (back ? backFill2 : faceFill2).clone() },
+          uBorder: { value: col(back ? (DARK ? '#3F6E98' : '#5C8DB6') : (DARK ? '#3A3C42' : PAL.border)) }, uBW: { value: back ? 0 : 1 }, uOpacity: { value: 1 }, uShade: { value: 1 },
+          uBar: { value: col(PAL.accent) }, uBarK: { value: 0 }, uGlow: { value: col(PAL.glow).multiplyScalar(DARK ? 1.3 : 1) }, uGlowK: { value: 0 }, uBack: { value: back ? 1 : 0 } } });
+    }
+    /* the words on a card (GL texture; the today card's words later leave as 2D type and fly to the header) */
+    function wordsTex(day, isToday, past) {
+      return canvasTex(CW, CH, 3, (g) => {
+        g.textBaseline = 'alphabetic';
+        const dim = past ? 0.62 : 1;
+        if (isToday) {
+          g.font = font(600, L.pill.fs); const pw = g.measureText('Today').width + 20;
+          g.fillStyle = PAL.accentL; rrect(g, L.pill.x, L.pill.y, pw, L.pill.h, 12); g.fill();
+          g.fillStyle = PAL.accentT; g.fillText('Today', L.pill.tx - 0, L.pill.y + 17);
+        }
+        g.globalAlpha = dim;
+        g.font = font(L.wd.w, L.wd.fs); g.fillStyle = isToday ? PAL.text : PAL.text2; g.fillText(day.wdl, L.wd.x, L.wd.b);
+        g.font = font(L.num.w, L.num.fs); g.fillStyle = PAL.text; try { g.letterSpacing = '-1.2px'; } catch (e) { /* */ } g.fillText(String(day.d), L.num.x, L.num.b);
+        try { g.letterSpacing = '0px'; } catch (e) { /* */ }
+        g.font = font(L.mo.w, L.mo.fs); g.fillStyle = PAL.text2; g.fillText(day.mo, L.mo.x, L.mo.b);
+      });
+    }
+    const shTex = shadowTex();
+    const cards = DAY.week.map((day, i) => {
+      const isToday = day.today, past = i < DAY.weekIdx;
+      const node = new THREE.Group(); group.add(node);
+      const front = new THREE.Mesh(plane, cardMat(false)); front.scale.set(CW + PADG * 2, CH + PADG * 2, 1); node.add(front);
+      const words = new THREE.Mesh(plane, new THREE.MeshBasicMaterial({ map: wordsTex(day, isToday, past), transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: false }));
+      words.scale.set(CW, CH, 1); words.position.z = 0.2; node.add(words);
+      const back = new THREE.Mesh(plane, cardMat(true)); back.scale.set(CW + PADG * 2, CH + PADG * 2, 1); back.rotation.y = Math.PI; back.position.z = -0.2; node.add(back);
+      const sh = new THREE.Mesh(plane, new THREE.MeshBasicMaterial({ map: shTex, color: 0x000000, transparent: true, opacity: 0, depthTest: false, depthWrite: false }));
+      group.add(sh);
+      front.material.side = THREE.FrontSide; back.material.side = THREE.FrontSide; words.material.side = THREE.FrontSide;
+      if (isToday) front.material.uniforms.uBarK.value = 1;
+      return { i, day, isToday, node, front, words, back, sh, jit: (rnd() - 0.5) * 0.07, jx: (rnd() - 0.5) * 6, jy: (rnd() - 0.5) * 4 };
+    });
+    const TI = DAY.weekIdx, today = cards[TI];
+
+    /* where the words land (the page's header): the three pieces of "Thursday, December 17" measured in Inter 15 */
+    const og = ctx.overlay;
+    function landing() {
+      const tg = ctx.target; og.font = font(450, 15);
+      const wdW = og.measureText(DAY.wdl).width, cW = og.measureText(', ').width, moW = og.measureText(DAY.month + ' ').width;
+      const sb = tg.sub.y + baselineIn(og, 21); og.font = font(700, 28); const tb = tg.title.y + baselineIn(og, 38);
+      return { title: { x: tg.title.x, b: tb, fs: 28 }, wd: { x: tg.sub.x, b: sb, fs: 15 }, comma: { x: tg.sub.x + wdW, b: sb }, mo: { x: tg.sub.x + wdW + cW, b: sb, fs: 15 }, num: { x: tg.sub.x + wdW + cW + moW, b: sb, fs: 15 } };
+    }
+    let LAND = landing();
+
+    /* layout per size */
+    let u = 1, fan = [];
+    function layout(w, h) {
+      u = Math.max(0.8, Math.min(w / 390 * 1.22, h / 640, 1.45));
+      const R = 430 * u, step = THREE.MathUtils.degToRad(w > h ? 9.5 : 7.6), cy = h * 0.02, py = cy - R;
+      fan = cards.map((c) => { const a = (c.i - 3) * step; return { x: Math.sin(a) * R, y: py + Math.cos(a) * R, rz: -a }; });
+      LAND = landing();
+      bgM.uniforms.uAsp.value = w / h;
+    }
+    layout(W0, H0);
+
+    const v3 = new THREE.Vector3();
+    /** the words' screen scale once today's card has lifted (fixed, so every frame of the film is the same whatever order it is drawn in) */
+    const liftS = () => { const d = cam.position.z; return d / (d - 110 * u) * u * 1.18; };
+    /** the today card's screen centre + px scale (it is flat to the camera by then) */
+    function screenOf(node) {
+      node.getWorldPosition(v3); const z = v3.z; v3.project(cam);
+      const d = cam.position.z, s = d / (d - z) * node.scale.x;
+      return { x: (v3.x + 1) / 2 * ctx.w, y: (1 - v3.y) / 2 * ctx.h, s };
+    }
+    function txt(str, x, b, fs, wgt, color, a, ls) {
+      if (a <= 0.003) return;
+      og.globalAlpha = a; og.font = font(wgt, fs); og.fillStyle = color; try { og.letterSpacing = (ls || 0) + 'px'; } catch (e) { /* */ }
+      og.fillText(str, x, b);
+    }
+
+    return {
+      resize(w, h) { pxCameraFit(cam, w, h); layout(w, h); },
+      frame(t) {
+        const w = ctx.w, h = ctx.h;
+        /* --- the deck enters (0 - .5), deals into a fan (.3 - 1.55) --- */
+        const enter = K.outCubic(K.seg(t, 0, 0.42));
+        const tiltIn = K.inOutCubic(K.seg(t, 0.25, 1.6));
+        group.rotation.x = K.lerp(-0.62, -0.1, tiltIn) * (1 - K.inOutCubic(K.seg(t, 1.55, 2.1)));
+        group.position.y = K.lerp(-h * 0.12, 0, enter);
+        group.position.z = K.lerp(-180 * u, 0, enter);
+        const lift = K.inOutCubic(K.seg(t, 1.55, 2.25));               // today's card comes forward
+        const open = K.inOutCubic(K.seg(t, 2.2, 2.8));                 // ... and opens into the page
+        for (const c of cards) {
+          const f = fan[c.i], dealt = K.outCubic(K.seg(t, 0.36 + c.i * 0.08, 1.0 + c.i * 0.08));
+          const flip = K.inOutCubic(K.seg(t, 0.48 + c.i * 0.08, 1.08 + c.i * 0.08));
+          const breathe = Math.sin(t * 2.2 + c.i * 0.7) * 2.5 * K.seg(t, 1.0, 1.4);
+          let x = K.lerp(c.jx, f.x, dealt), y = K.lerp(-36 * u + c.jy + c.i * 1.2, f.y + breathe, dealt), z = K.lerp(c.i * 1.5, 0, dealt);
+          let rz = K.lerp(c.jit, f.rz, dealt), ry = Math.PI * (1 - flip), rx = 0, s = u * K.lerp(0.9, 1, enter), op = K.smooth(K.seg(t, -0.1, 0.18));
+          let order = c.i;
+          /* subtle arc in depth while it travels (a real deal) */
+          z += Math.sin(Math.PI * dealt) * 70 * u; y += Math.sin(Math.PI * dealt) * 26 * u;
+          if (c.isToday) {
+            const k = lift;
+            x = K.lerp(x, 0, k); y = K.lerp(y, h * 0.04, k); z = K.lerp(z, 110 * u, k); rz = K.lerp(rz, 0, k); s *= K.lerp(1, 1.18, k);
+            order = 20;
+          } else {
+            /* the others fold away: tip back on their bottom edge and sink, outermost first */
+            const dist = Math.abs(c.i - TI), fk = K.inCubic(K.seg(t, 1.6 + (3 - Math.min(3, dist)) * 0.05, 2.25 + (3 - Math.min(3, dist)) * 0.05));
+            rx = -1.45 * fk; y -= 210 * u * fk; z -= 140 * u * fk; x *= K.lerp(1, 1.18, fk); op *= 1 - K.smooth(K.seg(fk, 0.45, 1));
+          }
+          /* the open: today's card becomes the page */
+          let sx = CW, sy = CH, r = CR;
+          if (c.isToday && open > 0) {
+            const sc = s;  // keep the words' scale; the body grows to the whole screen
+            x = K.lerp(x, 0, open); y = K.lerp(y, 0, open); z = K.lerp(z, 0, open); s = K.lerp(sc, 1, open);
+            sx = K.lerp(CW * sc, w + 4, open) / s; sy = K.lerp(CH * sc, h + 4, open) / s; r = K.lerp(CR, 0, open);
+          }
+          c.node.position.set(x, y, z); c.node.rotation.set(rx, ry, rz); c.node.scale.setScalar(s);
+          const U = c.front.material.uniforms, B = c.back.material.uniforms;
+          U.uSize.value.set(sx, sy); U.uR.value = r; c.front.scale.set(sx + PADG * 2, sy + PADG * 2, 1);
+          /* light: a card facing away is a touch darker; a card mid-flip catches the light */
+          const facing = Math.abs(Math.cos(ry)) * Math.cos(rx);
+          U.uShade.value = K.lerp(DARK ? 0.75 : 0.96, 1, facing); B.uShade.value = U.uShade.value;
+          U.uOpacity.value = op; B.uOpacity.value = op; c.words.material.opacity = op;
+          c.front.renderOrder = order * 10 + 1; c.words.renderOrder = order * 10 + 2; c.back.renderOrder = order * 10 + 1;
+          if (c.isToday) {
+            const glow = K.smooth(K.seg(t, 1.25, 1.7)) * (1 - K.smooth(K.seg(t, 2.25, 2.75)));
+            U.uGlowK.value = (DARK ? 0.38 : 0.22) * glow;
+            U.uBorder.value.set(DARK ? '#3A3C42' : PAL.border).lerp(new THREE.Color(PAL.accent), glow * (DARK ? 0.9 : 0.6));
+            U.uBarK.value = 1 - K.smooth(open * 3);
+            U.uFill.value.copy(faceFill).lerp(new THREE.Color(PAL.bg), open); U.uFill2.value.copy(faceFill2).lerp(new THREE.Color(PAL.bg), open);
+            if (open > 0) U.uBorder.value.lerp(new THREE.Color(PAL.bg), K.smooth(open * 2.2));
+            U.uBW.value = 1 - K.smooth(K.seg(open, 0.2, 0.6));
+          }
+          /* the shadow under it: wider and softer as it rises */
+          const lifted = c.isToday ? lift : 0, sh = c.sh;
+          sh.position.set(x + 4 * u, y - (14 + 40 * lifted) * u, z - 1); sh.rotation.set(rx, 0, rz);
+          sh.scale.set((CW * 1.25 + 60 * lifted) * s, (CH * 1.12 + 60 * lifted) * s, 1);
+          sh.material.opacity = op * (DARK ? 0.55 : 0.16) * (1 - 0.45 * lifted) * K.lerp(0.5, 1, dealt) * (1 - open) * Math.max(0, facing * 0.5 + 0.5);
+          sh.renderOrder = order * 10;
+        }
+        bgM.uniforms.uK.value = K.smooth(K.seg(t, 2.2, 2.8));
+
+        /* --- the words: the today card's type leaves the texture and flies to the header --- */
+        const hand = K.seg(t, 2.05, 2.12);                    // swap texture -> 2D type (identical place) once the card is flat
+        today.words.material.opacity *= 1 - hand;
+        if (hand > 0) {
+          const sc = screenOf(today.node), s = open > 0 ? liftS() : sc.s, ox = sc.x - CW / 2 * s, oy = sc.y - CH / 2 * s;
+          const m = (a, b) => K.inOutCubic(K.seg(t, a, b));
+          const mT = m(2.5, 3.2), mW = m(2.55, 3.24), mM = m(2.58, 3.27), mN = m(2.6, 3.3);
+          const LA = LAND;
+          /* the pill: its chip fades, its word grows into the page title */
+          og.font = font(600, L.pill.fs * s); const pw = (og.measureText('Today').width / s + 20) * s;
+          og.globalAlpha = hand * (1 - K.smooth(mT * 1.6)); og.fillStyle = PAL.accentL; rrect(og, ox + L.pill.x * s, oy + L.pill.y * s, pw, L.pill.h * s, 12 * s); og.fill();
+          const tfs = K.lerp(L.pill.fs * s, 28, mT), tw = K.lerp(600, 700, mT);
+          txt('Today', K.lerp(ox + L.pill.tx * s, LA.title.x, mT), K.lerp(oy + (L.pill.y + 17) * s, LA.title.b, mT), tfs, tw, K.mix(PAL.accentT, PAL.text, mT), hand, K.lerp(0, -0.42, mT));
+          txt(DAY.wdl, K.lerp(ox + L.wd.x * s, LA.wd.x, mW), K.lerp(oy + L.wd.b * s, LA.wd.b, mW), K.lerp(L.wd.fs * s, 15, mW), 500 - 50 * mW, K.mix(PAL.text, PAL.text2, mW), hand);
+          txt(DAY.month, K.lerp(ox + L.mo.x * s, LA.mo.x, mM), K.lerp(oy + L.mo.b * s, LA.mo.b, mM), K.lerp(L.mo.fs * s, 15, mM), 450, PAL.text2, hand);
+          txt(String(DAY.d), K.lerp(ox + L.num.x * s, LA.num.x, mN), K.lerp(oy + L.num.b * s, LA.num.b, mN), K.lerp(L.num.fs * s, 15, mN), K.lerp(650, 450, mN), K.mix(PAL.text, PAL.text2, mN), hand, K.lerp(-1.2 * s, 0, mN));
+          txt(',', LA.comma.x, LA.comma.b, 15, 450, PAL.text2, K.smooth(K.seg(t, 3.1, 3.35)));
+          og.globalAlpha = 1;
+        }
+        /* the landing frame: exactly the page's header (the stage fades away on it) */
+        if (t >= DUR - 0.001) { og.clearRect(0, 0, ctx.w, ctx.h); drawHeader(og, ctx.target, 1); }
+      },
+    };
+  },
+});
+</script>
+</body>
+</html>
