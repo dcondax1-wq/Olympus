@@ -5,8 +5,8 @@ Inventory of what was already tested: `research/edge_1217/INVENTORY.md`. Markets
 never had. Nothing changes a live bot; each entry is a pre-registration draft for the tests helper (branch
 `night-1217-edge-tests`) under `.claude/skills/strategy-test/SKILL.md` (pick / check splits, costs in, Holm, placebo).
 
-**Status: v2.1 (23:00 ET; v2 = checkpoint 1).** v2.1 adds C25 and the tests helper's first verdicts (C08 rejected, the
-equity-only C06 basket killed). Built from: repo inventory (191 rejected entries + order-flow brain), 3 web research
+**Status: FINAL (04:15 ET, 2026-12-17).** Includes the tests helper's verdicts on every candidate our data can test (C06 NQ+ES,
+C08, C11, C20, C23: 0 pass) and its power study; every other-market rule is wired in its battery and waits for the export. Built from: repo inventory (191 rejected entries + order-flow brain), 3 web research
 helpers (order-flow / AMT practitioners, academic literature, prop markets + data), papers checked first-hand (links at the end).
 
 ## Why "nothing works" so far, and what changes the odds (read this first)
@@ -25,6 +25,11 @@ helpers (order-flow / AMT practitioners, academic literature, prop markets + dat
    settlement momentum in bonds/FX) = below one tick of retail cost, and MFFU does not even list Treasuries. Those are ranked
    low or dropped with the numbers, so nobody spends test budget on them.
 
+5. **The proof bar itself (tests helper's power study, synthetic edges):** at 3 trades a week it passes a true PF 1.20 edge
+   (after costs) only ~21% of the time, PF 1.37 ~58%, PF 1.80 ~92%; and a Builder 50K eval at the approved sizing needs
+   about +0.5 R a trade to pass often. So the repo's 'real but thin' near-misses are probably real; what a prop account needs
+   is either a second LIT-class edge or several small edges on independent markets - both need the other-market data.
+
 ## Ranked list
 Score = evidence (A peer-reviewed + out-of-sample/replicated, B peer-reviewed or rigorous, C practitioner with numbers or
 rules, D claims) x $ per trade after costs x MFFU fit x diversification vs NQ x data readiness.
@@ -42,29 +47,33 @@ rules, D claims) x $ per trade after costs x MFFU fit x diversification vs NQ x 
 | 9 | C14 | Gold "Asia up, US down" drift (stand-alone and as a side filter for MGC rules) | MGC | NT 1m export | B-/C | ~1 bp/hr scale | 5 | after export |
 | 10 | C25 | Gold "flat-day" prior-day high/low breakout, out at session end (Unger Academy intraday rule) | MGC | NT 1m export | C/B- (vendor, live since 2016, unaudited) | ~$160 per GC avg (vendor) | ~1.4 | after export |
 | 11 | C19 | Crude hour-of-day seasonality (estimate 2010-20, test 2021-26) | MCL | NT 1m export (from 2010) | B (QF 2025, Brent) | unknown | daily | after export |
-| 12 | C11 | Multi-day balance break, ShadowTrader rules: accepted -> 2x balance width; "look above and fail" -> other end | NQ / ES | **have it** | C (third-party null on AMT levels lowers it) | R multiples | 0.35-1.2 | **now** |
-| 13 | C23 | Conditional gap-and-go: open outside the prior RTH RANGE, no fill in 30 / 60 min -> go with the gap | NQ / ES | **have it** | C (ShadowTrader + Linnsoft base rates) | R multiples | ~0.5-1 | **now** |
-| 14 | C20 | Dalton open-type gate (OD / OTD / OAOR-accepted = breakouts only; OAIR = fades only) on Drive-T and C11 | NQ / ES (later MCL, MGC) | **have it** | C | filter | n/a | **now** |
-| 15 | C07 | FX-fix "W" on the 6E mini (Europe window), high-VIX filter | 6E | NT 1m export | **A-/B**, decaying | 1-3 bp/leg vs 0.45 bp tick | 10 legs | after export |
-| 16 | C24 | Crude intraday momentum into settlement (sign of prior settle -> 10:00; EIA days 10:30 -> 11:00) | MCL | NT 1m export | B (conflicting papers) | small | 5 | after export |
-| 17 | C10 | Round-number stop cascades / take-profit bounces | 6E, MGC, MCL | NT 1m export | B mechanism / D rule | small-medium | 3-5 | after export |
-| 18 | C13 | Settlement-window momentum in gold (Baltussen) | MGC/GC | NT 1m export | A- effect / C net | ~1 bp vs 0.5 bp cost | 5 | after export |
-| 19 | C16 | FOMC-day short-USD on 6E | 6E | NT 1m export | B | event | 8 / year | after export |
-| 20 | C17 | Month-end London-fix flow and post-fix fade | 6E | NT 1m export | B, decayed (minute reversals gone after 2015) | small | 12 / year | after export |
-| 21 | C18 | Trader Dale volume-accumulation first touch (30-min HVN) | 6E | NT 1m export | C | ADR-scaled | 2-3 | after export |
-| 22 | C09 | 6E London-open Asian-range break, short-side bias | 6E | NT 1m export | C rule, **negative 2016-26 backtest** (PF 0.87) | small | 2-3 | after export |
+| 12 | C07 | FX-fix "W" on the 6E mini (Europe window), high-VIX filter | 6E | NT 1m export | **A-/B**, decaying | 1-3 bp/leg vs 0.45 bp tick | 10 legs | after export |
+| 13 | C24 | Crude intraday momentum into settlement (sign of prior settle -> 10:00; EIA days 10:30 -> 11:00) | MCL | NT 1m export | B (conflicting papers) | small | 5 | after export |
+| 14 | C10 | Round-number stop cascades / take-profit bounces | 6E, MGC, MCL | NT 1m export | B mechanism / D rule | small-medium | 3-5 | after export |
+| 15 | C13 | Settlement-window momentum in gold (Baltussen) | MGC/GC | NT 1m export | A- effect / C net | ~1 bp vs 0.5 bp cost | 5 | after export |
+| 16 | C16 | FOMC-day short-USD on 6E | 6E | NT 1m export | B | event | 8 / year | after export |
+| 17 | C17 | Month-end London-fix flow and post-fix fade | 6E | NT 1m export | B, decayed (minute reversals gone after 2015) | small | 12 / year | after export |
+| 18 | C18 | Trader Dale volume-accumulation first touch (30-min HVN) | 6E | NT 1m export | C | ADR-scaled | 2-3 | after export |
+| 19 | C09 | 6E London-open Asian-range break, short-side bias | 6E | NT 1m export | C rule, **negative 2016-26 backtest** (PF 0.87) | small | 2-3 | after export |
 
-**Testable tonight on data already in the repo:** C11, C23, C20 (C08 and the NQ + ES part of C06 were already run by the
-tests helper, see below). Everything else waits for the MCL / MGC (/ 6E) exports or the PC's tick store; MARKETS.md
-section 5 lists the owner's steps.
+**Testable tonight on data already in the repo:** nothing left - every candidate our NQ / ES data can test was run tonight
+(below). Everything ranked above waits for the MCL / MGC (/ 6E) exports or the PC's tick store; MARKETS.md section 5 and
+OWNER_CARD.md list the owner's steps. The tests helper's one-line battery (`tools/other_markets_battery.py all`) is ready for
+the export; it reaches the PC with its Fri 12-18 17:02 ET update (until then the PC runs LIT per market with
+`tools/other_markets.py <SYM> --comm`).
 
 **Already tested tonight by the tests helper (branch `night-1217-edge-tests`, `research/edge_1217/TABLE.md`, costs in):**
 | ID | Result | Verdict |
 |---|---|---|
 | C08 pre-release drift | the published effect IS visible in 2021-25 (09:40->10:00 sign matches the 10:00->10:05 move 57.9% of 164 release days vs 50.7% on 687 other days, p ~0.02) and **gone in 2026** (56.5% / 45.5% / 33%); best trade variant PF 1.16 / 2.01, 0.8 a week, placebo Holm 0.86 | REJECTED (decayed, as warned) |
 | C06 NQ + ES legs | NQ +$41,199 (DD -$10,133), ES **-$15,430** (DD -$20,190), basket at $250 each +$12,984 (DD -$7,597), 2025-04 .. 2026-12, $500 risk; daily corr **0.73** > the 0.6 kill line | KILLED as an equity basket; the basket test needs crude / gold legs (as ranked) |
+| C11 multi-day balance (ShadowTrader) | N2 go: 2021-25 PF 1.20 (+$1,649 a micro, 0.6 a week), 2026 PF 2.59 / 5.56 but **5 trades a half** (2026's wide ranges leave few 2-day balances); N2 fail loses both 2026 halves; N3 rare; with the C20 gate no better | REJECTED (too rare in 2026; fail side wrong) |
+| C20 Dalton open-type gate | on the 10:00 drive: +0.02-0.03 PF (2021-25 1.16 -> 1.18, 2026 1.02 -> 1.05 / 1.03 -> 1.05) | REJECTED (adds almost nothing) |
+| C23 conditional gap-and-go | NQ 30 min: **-$9,104 a micro 2021-25 (PF 0.70)**, +$1,532 / +$1,017 in the 2026 halves (PF 1.39 / 1.42); ES loses 2026 H1 | KILLED: the regime flip in one line |
+| Own-signal regime switch on 15 flippers | trade a rule only while its own last 40 signals made money: cuts 2021-25 losses (C23 -$9.1k -> -$2.5k) but turns on and off late | 0 of 14 pass |
+| C02 vol-state ORB, sanity on NQ / ES | plain PF 1.21 / 1.17 / 0.79 (NQ), 0.89 / 1.04 / 0.61 (ES); the vol gate does nothing on equity indices - as expected, the published effect is about crude | crude / gold need the export |
 
-**Spec deltas for the tests helper's `xmarket.py` (built from v1, 22:40 ET) - please apply before the export lands:**
+**Spec deltas for the tests helper's `xmarket.py` - APPLIED by the tests helper (commit 75a7ee39; C17 / C18 / C19 / C15 documented as not wired):**
 1. **C02:** the implemented variants are the Drive-T port only. Add the documented edge = the volatility-state ORB: thresholds at
    the pit-open price +- 0.25 x ATR14 (MCL 09:00, MGC 08:20), first cross by 12:00, stop = the opposite threshold, exit 14:25
    (MCL) / 13:25 (MGC); variant gated on 20-day realized vol in the top 30% of its trailing year; variant at 0.5 x ATR14. Keep
@@ -256,46 +265,7 @@ Treasuries / NG / SI (restricted or not offered).
 - **Rule design:** NinjaTrader minute history goes back to ~2006, so estimate CL hour-of-day means on **2010-2020 only**, freeze
   the top 2 windows, then test 2021-25 / 2026 H1 / H2 (the split the team trusts).
 
-## C11 - Multi-day balance (bracket) break  [rank 12] - TESTABLE TONIGHT
-- **Why new:** every profile test used ONE prior day; the multi-day balance -> imbalance transition (Dalton / Steidlmayer's
-  core trade, Axia's "2-day balance") was never run (repo grep: no "balance area", "bracket", "overlapping value").
-- **Prior is low:** the third-party lab in INVENTORY.md finds profile levels carry range, not direction. Kept because it is
-  cheap, frequent enough, and the acceptance (time) condition is different from a level touch.
-- **Rules = ShadowTrader's published balance rules (Peter Reznicek), made codeable:** balance = "a tight range of two or more
-  days" -> the last N sessions (N 2; variant N 3) each with a 70% value area (RTH volume-at-price from 5m bars) overlapping the
-  previous day's by >= 50% of the smaller; bracket = the N days' RTH high / low, width W. **Look above (below) and go:** day N+1,
-  acceptance = two consecutive 30-min (TPO) periods close outside the bracket -> enter at the 2nd close that way; stop back
-  inside the bracket by 0.25 x W (or the 2-period extreme, the nearer); **target = 2 x W** ("target should be double the
-  balance area"), else 15:55. **Look above (below) and fail:** price trades beyond the bracket, fails to accept and that 30-min
-  period closes back inside -> enter the other way, **stop just beyond the probe extreme, target = the opposite bracket end**.
-  Only at multi-day balance edges ("look above and fail is specific to activity around balance areas only"). Variants: N2/N3
-  x go/fail = 4. One trade a day. Optional pre-registered gate from C20: "go" only on OD / OTD / OAOR-accepted opens.
-- **Frequency (measured tonight, no P&L):** NQ 2021-26: N=2 balances on 33% of sessions -> ~1.24 bracket breaks a week;
-  N=3 on 10% -> ~0.35 a week.
-
-## C23 - Conditional gap-and-go  [rank 13] - TESTABLE TONIGHT
-- **Why new:** the team's gap work was gap FADES (+ G1 paper lead) and an unconditional gap-and-go (edge-hunt lane A: 2
-  variants, 2 more void after a definition error). ShadowTrader's rule is conditional: it applies only when RTH opens outside
-  the prior RTH RANGE (not just away from the close), and only to gaps that "don't fill right away".
-- **Rules:** RTH open outside the prior RTH high / low; no trade back to the prior close by T minutes (T 30; variant 60) ->
-  enter in the gap direction at T; stop = the gap-fill level (prior RTH close) capped at 0.6 x ATR14; exit 15:55. Skip the
-  largest gaps early ("gaps larger than $20 in the ES are difficult ... avoid early in the day") = skip gaps above the 90th
-  percentile of 2021-24 gaps. 4 variants (T30 / T60 x NQ / ES).
-- **Evidence (C):** ShadowTrader premarket notes; Linnsoft "homework" ES base rates (ES opened outside prior value on 64% of
-  1,439 days and moved back inside on 60% of those - descriptive, no control).
-- **Kill test:** T30 and T60 both lose in 2021-25.
-
-## C20 - Dalton open-type gate  [rank 14] - TESTABLE TONIGHT (NQ/ES), later on the crude / gold pit opens
-- **Rule (codeable thresholds, TradingView "Open Type with Measured Outcomes"):** R = 20-session median RTH range, tolerance
-  0.05R, drive 0.20R measured at minute 30. Open-Drive = near side within tolerance of the open, far side >= drive, minute-30
-  close at least halfway out; Open-Test-Drive = a probe beyond a reference then a drive the other way; Open-Rejection-Reverse;
-  Open-Auction in / out of range. Dalton: never fade Open-Drive; OAIR = fade extremes "outside in"; OAOR accepted = trend;
-  ORR = initial extremes hold < 50%.
-- **Use only as a pre-registered GATE (not a new search):** Drive-T (paper shadow) only on OD / OTD / OAOR-accepted days;
-  C11 "fail" fades only on OAIR days; later the same gates on C02 at the 09:00 / 08:20 pit opens. Grade C: no outcome stats
-  published, and the third-party lab warns in-progress day types match the final label only 50-61% of the time.
-
-## C07 - FX-fix "W" on the 6E mini  [rank 15]
+## C07 - FX-fix "W" on the 6E mini  [rank 12]
 - **Evidence (A-/B, decaying, checked first-hand):** Krohn, Mueller & Whelan (2024) JF 79(1):541-578: USD appreciates before the
   Tokyo, ECB (14:15 CET = 08:15 ET) and London 4pm (11:00 ET) fixes and depreciates after (inventory risk; t 4.5-11.7,
   1999-2019; CME futures 2006-2019 confirm: pre-ECB -5.06%/yr t -5.8, post-London +1.88%/yr t 2.6); EUR Europe-window 15.8%/yr
@@ -306,7 +276,7 @@ Treasuries / NG / SI (restricted or not offered).
 - **Why ranked low:** 1-3 bp a leg recently against ~0.45 bp a 6E tick plus $5.12 RT: thin per trade; only the 6E mini makes
   cost sense (M6E RT = ~19% of a typical stop), i.e. 50K accounts.
 
-## C24 - Crude intraday momentum into settlement  [rank 16]
+## C24 - Crude intraday momentum into settlement  [rank 13]
 - **Evidence (B, conflicting):** Wen, Gong, Ma & Xu (2021, Economic Modelling 95; USO 2006-2018): the first half-hour return
   (plus overnight) predicts the last half-hour; Wen, Indriawan, Lien & Xu (2023, Energy Journal 44(5)): on EIA days the
   10:30-11:00 half-hour predicts it instead. Against: Baltussen et al. find CL intraday momentum NOT significant (t 0.25), and
@@ -315,7 +285,7 @@ Treasuries / NG / SI (restricted or not offered).
 - **Rules (2 cells):** non-EIA days: sign(prior 14:30 settle -> 10:00) -> hold 14:00 -> 14:25; EIA days: sign(10:30 -> 11:00)
   -> hold 14:00 -> 14:25 (= C03 R4; count it once). Cheap; kill if both cells lose in 2021-25.
 
-## C10 - Round-number stop cascades and take-profit bounces  [rank 17]
+## C10 - Round-number stop cascades and take-profit bounces  [rank 14]
 - **Evidence:** Osler (2003, J. of Finance 58(5)) from a bank's real order book: take-profit orders cluster AT round numbers,
   stop-loss orders just BEYOND them; Osler (2005, J. Int. Money & Finance 24(2)): price cascades after stops trigger. No
   tested futures rule (D). Round numbers were rejected on NQ only.
@@ -323,27 +293,27 @@ Treasuries / NG / SI (restricted or not offered).
   number after approaching from >= 0.5 x ATR5 away -> break entry, stop back beyond the number + 2 ticks, target 1.5R / 30
   min. Bounce twin: first touch that fails to close through within 3 bars -> fade, stop 2 ticks beyond, target 1.5R.
 
-## C13 - Gold settlement-window momentum  [rank 18]
+## C13 - Gold settlement-window momentum  [rank 15]
 - **Evidence:** Baltussen, Da, Lammers & Martens (2021) JFE 142:377-403: rest-of-day return predicts the last 30 min before
   settlement; per contract significant for TU/FV/TY/US, NG, HO, SI, PL, GC (GC beta 1.09, t 2.95, out-of-sample R2 0.08%),
   NOT for CL, HG, 6E, 6J. Per trade ~1 bp in GC vs ~0.5 bp cost: marginal; NG / SI (the ones that clear costs) are
   restricted at MFFU. Rule: at 13:00 ET take sign(prior close -> 13:00) on MGC, exit 13:28. Rank kept low.
 
-## C16 - FOMC-day short USD on 6E  [rank 19]
+## C16 - FOMC-day short USD on 6E  [rank 16]
 - Evidence (B): FOMC days carry a premium in FX (Brusa, Savor & Wilson 2020, Review of Finance 24(2): only FOMC, not ECB /
   BoE / BoJ days); rule: long 6E from the 18:00 open on FOMC eve to 15:55 FOMC day; 8 a year (low power). Tier-1: flat
   13:58-14:02 on Rapid / Pro funded.
 
-## C17 - Month-end London-fix flow  [rank 20]
+## C17 - Month-end London-fix flow  [rank 17]
 - Evidence (B, decayed): Melvin & Prins (2015, J. of Futures Markets) month-end equity-hedge rebalancing into the 4pm fix and
   a post-fix fade (72% of the 10:00-11:00 ET month-end move reversed by next noon London); minute-level reversals gone after
   2015 (FCA). 12 a year; low priority.
 
-## C18 - Trader Dale volume accumulation on 6E  [rank 21]
+## C18 - Trader Dale volume accumulation on 6E  [rank 18]
 - Practitioner (C): FX futures on 30-min charts; a high-volume node formed in a consolidation BEFORE a strong move; limit order
   at its first touch; stop and target 10-20% of ADR; skip if the target is < 10% of ADR. Volume-at-price from 1m bars.
 
-## C09 - 6E London-open Asian-range break, short-side bias  [rank 22]
+## C09 - 6E London-open Asian-range break, short-side bias  [rank 19]
 - Practitioner staple, but a 2016-2026 hourly EUR/USD backtest of the London breakout shows PF 0.87, -28% (backtrex.com, C,
   negative). Only the Krohn short-bias variant (EUR falls from the European open to the ECB fix) is worth one test.
 
@@ -362,6 +332,50 @@ Treasuries / NG / SI (restricted or not offered).
 - **MFFU fit:** not Tier-1, but holding through a 10:00 release on a FUNDED account conflicts with MFFU's "2 min around any
   data release" protocol text -> Builder / evals only until support confirms in writing.
 - **Kill test:** hit rate of d's sign vs the 10:00-10:05 move < 55% in 2021-25.
+
+## C11 - Multi-day balance (bracket) break  [tested tonight: REJECTED - 2-day balances too rare in 2026]
+- **Result (tests helper):** N2 go 2021-25 PF 1.20 (+$1,649 a micro, 0.6 a week), 2026 halves PF 2.59 / 5.56 on only 5 trades
+  each; N2 fail loses both 2026 halves; N3 rare; the C20 gate adds nothing. A 2021-25-style market would make 'go' worth a re-run.
+- **Why new:** every profile test used ONE prior day; the multi-day balance -> imbalance transition (Dalton / Steidlmayer's
+  core trade, Axia's "2-day balance") was never run (repo grep: no "balance area", "bracket", "overlapping value").
+- **Prior is low:** the third-party lab in INVENTORY.md finds profile levels carry range, not direction. Kept because it is
+  cheap, frequent enough, and the acceptance (time) condition is different from a level touch.
+- **Rules = ShadowTrader's published balance rules (Peter Reznicek), made codeable:** balance = "a tight range of two or more
+  days" -> the last N sessions (N 2; variant N 3) each with a 70% value area (RTH volume-at-price from 5m bars) overlapping the
+  previous day's by >= 50% of the smaller; bracket = the N days' RTH high / low, width W. **Look above (below) and go:** day N+1,
+  acceptance = two consecutive 30-min (TPO) periods close outside the bracket -> enter at the 2nd close that way; stop back
+  inside the bracket by 0.25 x W (or the 2-period extreme, the nearer); **target = 2 x W** ("target should be double the
+  balance area"), else 15:55. **Look above (below) and fail:** price trades beyond the bracket, fails to accept and that 30-min
+  period closes back inside -> enter the other way, **stop just beyond the probe extreme, target = the opposite bracket end**.
+  Only at multi-day balance edges ("look above and fail is specific to activity around balance areas only"). Variants: N2/N3
+  x go/fail = 4. One trade a day. Optional pre-registered gate from C20: "go" only on OD / OTD / OAOR-accepted opens.
+- **Frequency (measured tonight, no P&L):** NQ 2021-26: N=2 balances on 33% of sessions -> ~1.24 bracket breaks a week;
+  N=3 on 10% -> ~0.35 a week.
+
+## C23 - Conditional gap-and-go  [tested tonight: KILLED - the regime flip]
+- **Result (tests helper):** NQ 30 min -$9,104 a micro in 2021-25 (PF 0.70) vs +$1,532 / +$1,017 in the 2026 halves (PF 1.39 /
+  1.42); 60 min the same shape; ES loses 2026 H1. An own-signal on/off switch did not rescue it (0 of 14 flippers pass).
+- **Why new:** the team's gap work was gap FADES (+ G1 paper lead) and an unconditional gap-and-go (edge-hunt lane A: 2
+  variants, 2 more void after a definition error). ShadowTrader's rule is conditional: it applies only when RTH opens outside
+  the prior RTH RANGE (not just away from the close), and only to gaps that "don't fill right away".
+- **Rules:** RTH open outside the prior RTH high / low; no trade back to the prior close by T minutes (T 30; variant 60) ->
+  enter in the gap direction at T; stop = the gap-fill level (prior RTH close) capped at 0.6 x ATR14; exit 15:55. Skip the
+  largest gaps early ("gaps larger than $20 in the ES are difficult ... avoid early in the day") = skip gaps above the 90th
+  percentile of 2021-24 gaps. 4 variants (T30 / T60 x NQ / ES).
+- **Evidence (C):** ShadowTrader premarket notes; Linnsoft "homework" ES base rates (ES opened outside prior value on 64% of
+  1,439 days and moved back inside on 60% of those - descriptive, no control).
+- **Kill test:** T30 and T60 both lose in 2021-25.
+
+## C20 - Dalton open-type gate  [tested tonight: REJECTED - adds +0.02-0.03 PF]
+- **Result (tests helper):** as a gate on the 10:00 drive, PF 1.16 -> 1.18 (2021-25), 1.02 -> 1.05 and 1.03 -> 1.05 (2026 halves).
+- **Rule (codeable thresholds, TradingView "Open Type with Measured Outcomes"):** R = 20-session median RTH range, tolerance
+  0.05R, drive 0.20R measured at minute 30. Open-Drive = near side within tolerance of the open, far side >= drive, minute-30
+  close at least halfway out; Open-Test-Drive = a probe beyond a reference then a drive the other way; Open-Rejection-Reverse;
+  Open-Auction in / out of range. Dalton: never fade Open-Drive; OAIR = fade extremes "outside in"; OAOR accepted = trend;
+  ORR = initial extremes hold < 50%.
+- **Use only as a pre-registered GATE (not a new search):** Drive-T (paper shadow) only on OD / OTD / OAOR-accepted days;
+  C11 "fail" fades only on OAIR days; later the same gates on C02 at the 09:00 / 08:20 pit opens. Grade C: no outcome stats
+  published, and the third-party lab warns in-progress day types match the final label only 50-61% of the time.
 
 ---
 

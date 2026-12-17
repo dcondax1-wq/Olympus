@@ -7,15 +7,16 @@
 | Best new markets at MFFU | Crude oil micro (MCL, $1.16 a round trip, moves opposite NQ in 2026) and gold micro (MGC, $2.20, max 3 on a 25K / 5 on a 50K). Not Dow / Russell (they move with NQ). No Treasuries at MFFU. |
 | Crude oil proof | Published: crude breakouts from the open earned +13 to +36 basis points a day out of sample (57-67% winners), but only when crude is volatile. Crude in 2026 is very volatile ($60 -> $114 -> $78). |
 | Order flow | The order-flow tests so far used 53 days. Your PC holds about 313 days of NQ ticks plus ES ticks (ES = the deep book order-flow pros prefer). That is the other untested gold mine. |
-| Tested tonight and dropped | 10:00 ET "news drift" (worked 2021-25, gone in 2026); NQ + ES basket (they move together); more TPO / Dalton / indicator rules (0 pass). |
+| Tested tonight and dropped | Every new idea our NQ / ES data could test: 10:00 ET "news drift" (worked 2021-25, gone in 2026), NQ + ES basket (they move together), 2-day balance breaks (too rare in 2026), gap-and-go (made money in 2026, lost $9.1k a micro in 2021-25), open-type filter, TPO / Dalton / indicator rules: 0 pass. A power test shows why: the proof bar only reliably passes big edges, and an MFFU eval needs about +0.5R a trade or a basket of independent markets. |
 
 **3 steps (your hands only):**
-1. On the PC in NinjaTrader, export 1-minute data from 2021-01-01 to today for `MCL ##-##` and `MGC ##-##` (same clicks as
-   `docs/OTHER_MARKETS.md` steps 1-4, about 10 minutes each), then run:
-   `python -X utf8 tools/other_markets.py MCL --comm 1.16`
-2. Same for gold once its export is in the `data` folder: `python -X utf8 tools/other_markets.py MGC --comm 2.20`
-   (`--comm` = MFFU's real round trip from its instrument list; the tool's default $2.40 was an estimate.)
+1. Any time, on the PC in NinjaTrader: export 1-minute data from 2021-01-01 to today for `MCL ##-##` and `MGC ##-##` (then
+   `M2K ##-##`, `MYM ##-##`, `6E ##-##` if you have time) - same clicks as `docs/OTHER_MARKETS.md` steps 1-4, ~10 min each.
+2. Today the PC can already run LIT on each exported market (MFFU's real costs):
+   `python -X utf8 tools/other_markets.py MCL --comm 1.16` and `python -X utf8 tools/other_markets.py MGC --comm 2.20`
+   After the PC's Friday 12-18 update (17:02 ET) one more line runs every new rule on every exported market:
+   `python -X utf8 tools/other_markets_battery.py all`
 3. One-time GitHub sign-in so the PC's order-flow days reach the cloud: `python -X utf8 -m engine.ofgitpush --signin`
 
 Nothing live changes from this; every idea still has to pass the usual proof (2026 halves + 2021-25, costs in) before a yes / no
-card. Full list: `research/edge_1217/CANDIDATES.md` (22 ranked ideas + 3 tested or not tradable at MFFU), markets and data: `research/edge_1217/MARKETS.md`.
+card. Full list: `research/edge_1217/CANDIDATES.md` (19 ranked ideas still open + 4 tested tonight + 2 not tradable at MFFU), markets and data: `research/edge_1217/MARKETS.md`.
