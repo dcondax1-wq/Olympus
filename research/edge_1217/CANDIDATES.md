@@ -117,12 +117,14 @@ Treasuries / NG / SI (restricted or not offered).
   Zarattini, Aziz & Barbon, "Beat the Market" (2024), FAQ Q13. Supporting: Baltussen et al. (2021 JFE) intraday momentum in
   commodity futures; Li, Sakkas & Urquhart (2022, J. Financial Markets) stronger when volatility is high.
 - **Rules:** the team's tested NQ rule `na_vm125_1000_n99_fixed` (research/writeups/diversifier-search.md) unchanged per
-  market, each on its own main session (NQ / ES / M2K 09:30-16:00; MCL 09:00-14:30; MGC 08:20-13:30), exits by 15:55.
+  market, each on its own main session (NQ 09:30-16:00; MCL 09:00-14:30; MGC 08:20-13:30; ES / M2K / MYM only as controls),
+  exits by 15:55.
   Risk per leg = 1/N of the account's per-trade risk, max 3 legs open, one position per market. Judge the BASKET: daily P&L,
   eval pass / days, best-day share, max DD, per period (2026 H1 pick of the weighting only: equal vs inverse-vol, 2 variants).
 - **Diversification check (pre-registered):** if the legs' pairwise daily correlation > 0.6, the basket is not a basket.
 - **MFFU fit:** micros; more small winning days (helps the 50% best-day rule); total contracts under the plan cap.
-- **Testable now:** NQ + ES legs (ES only from 2025-04). Full basket after the MCL / MGC exports.
+- **Status:** the NQ + ES version was run tonight and KILLED (daily corr 0.73; ES alone -$15,430, NQ +$41,199, 2025-04 .. 2026-12)
+  = exactly the equity-correlation problem above. The real test (NQ + MCL + MGC, then 6E) waits for the exports.
 
 ## C04 - Order flow on the PC's full NQ tick year  [rank 3]
 - **Why new:** every order-flow verdict so far used 38-53 days; the brain study says the leaning patterns need 45-85+ days.
@@ -301,7 +303,7 @@ Treasuries / NG / SI (restricted or not offered).
   VIX is high. Nothing published after 2019, so 2021-26 is a true out-of-sample test.
 - **Rules:** short 6E 02:00 -> 08:10 ET; long 6E 11:00 -> 15:55 ET; DST mismatch weeks shift the fixes by +1h. Variant: only
   when prior-day VIX > its 1-year median. Also usable as a side filter for any other 6E rule.
-- **Why rank 13:** 1-3 bp a leg recently against ~0.45 bp a 6E tick plus $5.12 RT: thin per trade; only the 6E mini makes
+- **Why ranked low:** 1-3 bp a leg recently against ~0.45 bp a 6E tick plus $5.12 RT: thin per trade; only the 6E mini makes
   cost sense (M6E RT = ~19% of a typical stop), i.e. 50K accounts.
 
 ## C24 - Crude intraday momentum into settlement  [rank 16]
@@ -345,7 +347,9 @@ Treasuries / NG / SI (restricted or not offered).
 - Practitioner staple, but a 2016-2026 hourly EUR/USD backtest of the London breakout shows PF 0.87, -28% (backtrex.com, C,
   negative). Only the Krohn short-bias variant (EUR falls from the European open to the ECB fix) is worth one test.
 
-## C08 - Pre-release drift before 10:00 ET releases  [tested tonight: REJECTED - decayed after 2025]
+## C08 - Pre-release drift before 10:00 ET releases  [tested tonight: REJECTED - real in 2021-25, gone in 2026]
+- **Result (tests helper):** 09:40->10:00 sign matched the 10:00->10:05 move on 57.9% of 164 release days in 2021-25 vs 50.7% on
+  687 other days (p ~0.02), then 56.5% / 45.5% / 33% in 2026 Jan-Jun / Jul-Oct / Nov-Dec; best trade variant Holm 0.86.
 - **Evidence (B effect, D rule):** Kurov, Sancetta, Strasser & Halova Wolfe (2019) JFQA 54(1):449-479 (ECB WP 1901): E-mini
   S&P and 10y T-note 2008-2014, 7 of 21 market-moving releases show strong drift from ~30 min before, = 49% (E-mini) / 39%
   (T-note) of the total move; strong set = Conference Board Consumer Confidence, Existing / Pending Home Sales, ISM
@@ -390,7 +394,7 @@ archives before trusting a single date.
 ## What was searched, including the dead ends (owner asked: Notion, YouTube, Discord, Reddit)
 | Source type | What came back |
 |---|---|
-| Owner's own Notion ("I love NQ") | LIT course notes, a London 3-scenario model (covered, INVENTORY.md), blank AMT / volume-profile pages |
+| Owner's own Notion trading notes | LIT course notes, a London 3-scenario model (covered, INVENTORY.md), blank AMT / volume-profile pages |
 | Public Notion playbooks | no notion.site playbook with statistics found |
 | YouTube | used through transcripts / decks / summaries: Jigsaw webinar decks (numbers), Valentini talk summaries, Unger Academy video transcripts (rules), Dalton excerpts; Axia / Bookmap / ATAS videos = case studies, no thresholds or stats |
 | Discord | nothing public with rules or results |
