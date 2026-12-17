@@ -162,10 +162,18 @@ the LIT study (lit-money-batch2) put that at +$36 / +$12 a month for LIT.
   2025-04-14.
 - Free legit source: cmegroup.com and stooq.com refuse from this container; EIA (eia.gov) has free NYMEX crude settlements but daily
   closes only (no intraday, no prop-legal day trade can be tested on them); FRED has spot prices, not futures. Yahoo / CFD sources are
-  banned. **None exists** that meets the rules.
-- Hands-only step = the owner's 10-minute NinjaTrader export (docs/OTHER_MARKETS.md). The one-command tool already runs LIT on it;
-  tonight adds a battery (tools/other_markets_battery.py, in progress) that also runs the 7 day-1215 AMT rules + tonight's TPO rules
-  on the same export with that market's tick, $ per point, costs and pit-session hours.
+  banned. **None exists** that meets the rules. (TradingView exports of GC1! / CL1! / 6E1! would be legal too, via
+  `data/import_futures.py csv`, but come in small 5m chunks; the NinjaTrader export is one file per market.)
+- **Ready for the owner's export (built and tested tonight):** `python -X utf8 tools/other_markets_battery.py <SYM>` (or
+  `tools/other_markets.py <SYM> --battery`) runs, on any NinjaTrader 1m export (MGC, MCL, M2K, MYM, 6E, ZN): the 7 day-1215 AMT
+  rules, tonight's TPO rules, and the research helper's market-specific rules (`xmarket.py`: C02 pit-open drive, C03 crude EIA
+  Wednesday, C07 FX fix, C09 euro London break, C10 round numbers), each with that market's tick, $ per point, costs and pit
+  session, the same bar and a verdict line. `tools/other_markets.py <SYM>` (no flag) still runs LIT itself on the market.
+  Checks: on NQ the battery reproduces research/day-1215-amt/results.json exactly (all 21 rule x span rows) and tonight's TPO
+  results; selftest on a synthetic gold export; tests 24/24 (`tests.test_other_markets_battery`) + 33/33 (`tests.test_other_markets`).
+- **ES demo (the one other market we have, MES, 2025-04-14 .. 2026-12-15):** 0 of 13 rules pass; none is positive in both 2026
+  halves with PF >= 1.15 and all trade under 1.1 a week (research/other_markets/ES_battery.json).
+- Commission estimates to replace with MFFU's real table (`--comm`): MGC / MCL $2.40, M6E $1.90, ZN (scored as 1 full note).
 
 ## 5. Research helper candidates (night-1217-edge-research)
 v1 (10 candidates, commit 77d0e01e): C08 and the NQ/ES part of C06 tested above (both rejected). C01 (LIT on MGC / MCL / M2K /
