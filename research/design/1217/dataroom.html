@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F1F2F4">
+<meta name="description" content="Placeholder for the Data room: ten live 3D scenes of everything the trading bot sees.">
+<title>Data room preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
+<style>
+:root{--canvas:#F1F2F4;--surface:#FFFFFF;--ink:#111418;--ink-2:#545C68;--hair:#DDE1E6;--accent:#1D5BD6;--focus:#1D5BD6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--canvas:#15171B;--surface:#1F2227;--ink:#ECEEF1;--ink-2:#A3AAB4;--hair:#2F343B;--accent:#78A9FF;--focus:#8DB6FF}}
+:root[data-theme="dark"]{--canvas:#15171B;--surface:#1F2227;--ink:#ECEEF1;--ink-2:#A3AAB4;--hair:#2F343B;--accent:#78A9FF;--focus:#8DB6FF}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--canvas);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:8px}
+main{max-width:560px;margin:0 auto;padding:max(env(safe-area-inset-top),20px) 16px 48px}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 6px;margin-left:-6px;border:0;background:none;color:var(--accent);font:600 17px/1 Inter,system-ui,sans-serif;cursor:pointer;border-radius:12px;text-decoration:none}
+.back svg{width:22px;height:22px}
+.hero{margin:18px 0 22px;border-radius:24px;overflow:hidden;box-shadow:0 12px 32px -14px rgba(10,16,24,.45)}
+.dr-hero{display:block;width:100%;height:auto}
+h1{font-size:32px;line-height:38px;letter-spacing:-.025em;margin:0 0 8px}
+p{margin:0 0 12px}
+.sub{font-size:19px;line-height:28px;color:var(--ink-2)}
+.note{margin-top:22px;padding:16px;border-radius:18px;background:var(--surface);border:1px solid var(--hair);font-size:15px;line-height:22px;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="javascript:history.back()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>Back</a>
+  <div class="hero"><svg class="dr-hero" viewBox="0 0 96 64" role="img" aria-label="Data room preview: a 3D floor of the bot's data" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="drBg" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#1B2B3B"/><stop offset=".6" stop-color="#0E1620"/><stop offset="1" stop-color="#070B10"/></radialGradient>
+    <radialGradient id="drSun"><stop offset="0" stop-color="#FFF1C9"/><stop offset=".35" stop-color="#F5C04F" stop-opacity=".85"/><stop offset="1" stop-color="#F5C04F" stop-opacity="0"/></radialGradient>
+    <linearGradient id="drBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FE3FF"/><stop offset="1" stop-color="#2E8FB0" stop-opacity=".35"/></linearGradient>
+  </defs>
+  <rect width="96" height="64" rx="12" fill="url(#drBg)"/>
+  <g stroke="#5BD0F0" stroke-opacity=".3" stroke-width=".6" fill="none">
+    <path d="M6 60 38 36M22 62 43 36M48 63V36M74 62 53 36M90 60 58 36"/>
+    <path d="M12 55h72M21 48h54M29 42.5h38M35 38.5h26"/>
+  </g>
+  <g fill="url(#drBar)">
+    <rect x="24" y="40" width="3.2" height="10" rx="1"/><rect x="31" y="35" width="3.2" height="13" rx="1"/>
+    <rect x="38" y="38" width="3.2" height="9" rx="1"/><rect x="45" y="30" width="3.2" height="15" rx="1"/>
+    <rect x="52" y="33" width="3.2" height="12" rx="1"/><rect x="59" y="27" width="3.2" height="17" rx="1"/>
+    <rect x="66" y="31" width="3.2" height="15" rx="1"/>
+  </g>
+  <g fill="#BFF0FF">
+    <circle cx="25.6" cy="38.5" r="1"/><circle cx="32.6" cy="33.5" r="1"/><circle cx="39.6" cy="36.5" r="1"/>
+    <circle cx="46.6" cy="28.5" r="1"/><circle cx="53.6" cy="31.5" r="1"/><circle cx="60.6" cy="25.5" r="1"/><circle cx="67.6" cy="29.5" r="1"/>
+  </g>
+  <path d="M25.6 38.5 32.6 33.5 39.6 36.5 46.6 28.5 53.6 31.5 60.6 25.5 67.6 29.5" fill="none" stroke="#BFF0FF" stroke-opacity=".7" stroke-width=".8"/>
+  <circle cx="76" cy="15" r="11" fill="url(#drSun)"/>
+  <circle cx="76" cy="15" r="2.6" fill="#FFF7E0"/>
+</svg>
+</div>
+  <h1>Data room</h1>
+  <p class="sub">Ten full-screen, moving 3D scenes of everything the bot sees, in one place inside Trading.</p>
+  <p>It is being built tonight. In the real app this row opens it straight away; in these previews it opens this page.</p>
+  <p class="note">Placeholder for the design previews. No live data on this page.</p>
+</main>
+</body>
+</html>

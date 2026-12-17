@@ -1,0 +1,77 @@
+/* ==== OLYMPUS 1217 DESIGN KIT (paste verbatim into each direction's <style>, before the direction's own CSS) ====
+   Phone-first. At <=599px wide the app fills the screen; at >=600px it sits in a centered phone frame with an
+   "about this direction" panel beside it. Screens scroll inside .device so transitions can move whole screens. */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+img{display:block;max-width:100%}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+:focus{outline:none}
+:focus-visible{outline:3px solid var(--focus,#1D5BD6);outline-offset:2px;border-radius:inherit}
+
+/* ---- the device ---- */
+.stage{min-height:100%;display:block}
+.device{position:relative;width:100vw;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;
+  background:var(--canvas);color:var(--ink)}
+.screen{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}
+:root{--safe-top:max(env(safe-area-inset-top),12px);--safe-bottom:16px;--home-gap:env(safe-area-inset-bottom,0px)}
+html.has-statusbar{--safe-top:47px;--safe-bottom:16px;--home-gap:34px}
+/* scroll areas end above the home indicator, so no text ever sits under the bar */
+.screen{bottom:var(--home-gap)}
+html.has-statusbar .screen,html.has-statusbar .fade-end{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 14px),transparent)}
+
+/* fake iOS status bar: only inside the desktop frame or with ?shot=1 (a real iPhone draws its own) */
+.statusbar{display:none;position:absolute;left:0;right:0;top:0;height:47px;z-index:90;pointer-events:none;
+  padding:0 28px 0 34px;align-items:center;justify-content:space-between;font:600 16px/1 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;
+  letter-spacing:-.01em;color:var(--ink)}
+html.has-statusbar .statusbar{display:flex}
+.statusbar .sb-r{display:flex;gap:6px;align-items:center}
+.statusbar svg{display:block}
+.homebar{display:none;position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;
+  background:var(--ink);opacity:.9;z-index:90;pointer-events:none}
+html.has-statusbar .homebar{display:block}
+
+/* ---- desktop: phone frame + side panel ---- */
+.about{display:none}
+@media (min-width:600px){
+  body{background:var(--desk,#E7E8EA)}
+  .stage{display:flex;align-items:center;justify-content:center;gap:56px;padding:32px 24px;min-height:100vh;flex-wrap:wrap}
+  .device{width:390px;height:844px;flex:none;border-radius:54px;
+    box-shadow:0 0 0 11px #1C1F23,0 0 0 12px #3A3F46,0 40px 80px -20px rgba(16,24,40,.35),0 18px 36px -18px rgba(16,24,40,.25)}
+  .about{display:block;width:340px;flex:none;color:#1F242B;font-size:16px;line-height:1.55}
+  .about h1{font-size:28px;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em}
+  .about .kicker{font-size:14px;color:#5B6470;margin:0 0 18px}
+  .about h2{font-size:15px;margin:20px 0 4px}
+  .about p{margin:0 0 8px;color:#39404A}
+  .about .ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .about .ctl button,.about .ctl a{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #CDD2D8;background:#fff;
+    font-size:15px;font-weight:600;color:#1F242B;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  .about .ctl button[aria-pressed="true"]{background:#1F242B;color:#fff;border-color:#1F242B}
+  .about .dirs{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid #D5D9DE}
+  .about .dirs a{font-size:14px;padding:8px 10px;border-radius:10px;text-decoration:none;color:#39404A;min-height:44px;display:inline-flex;align-items:center}
+  .about .dirs a[aria-current="page"]{background:#fff;color:#111;font-weight:700}
+}
+
+/* ---- the Olympus emblem on a dark tile (the art is light-on-dark, so on a light UI it always sits on its tile) ---- */
+.oe-tile{--t:40px;position:relative;display:inline-block;flex:none;width:var(--t);height:var(--t);border-radius:calc(var(--t)*.27);
+  background:radial-gradient(120% 90% at 50% 30%,#1B2B3B 0%,#0F1822 55%,#0A1017 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 1px 2px rgba(16,24,40,.18);overflow:hidden}
+.oe-tile .oe{position:absolute;left:50%;top:50%;width:calc(var(--t)*1.02);height:calc(var(--t)*1.02);transform:translate(-50%,-47%);perspective:600px}
+.oe img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.oe .oe-core{transform-origin:50% 35.5%}
+.oe .oe-r0{transform-origin:50% 35.5%;transform:rotate(-7.45deg) rotateX(77.2deg) rotate(25deg)}
+.oe .oe-r1{transform-origin:50% 35.5%;transform:rotate(13.75deg) rotateX(73.7deg) rotate(214deg)}
+@keyframes oeSpin0{from{transform:rotate(-7.45deg) rotateX(77.2deg) rotate(25deg)}to{transform:rotate(-7.45deg) rotateX(77.2deg) rotate(385deg)}}
+@keyframes oeSpin1{from{transform:rotate(13.75deg) rotateX(73.7deg) rotate(214deg)}to{transform:rotate(13.75deg) rotateX(73.7deg) rotate(-146deg)}}
+/* one calm turn of the orbits when the app opens, then still (never loops without a cause) */
+.oe.oe-turn .oe-r0{animation:oeSpin0 2.4s cubic-bezier(.22,.61,.36,1) 1}
+.oe.oe-turn .oe-r1{animation:oeSpin1 3.2s cubic-bezier(.22,.61,.36,1) 1}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important;scroll-behavior:auto!important}
+}
