@@ -1,0 +1,90 @@
+# Night 1217 edge tests: PRE-REGISTERED before any run (written 2026-12-16 22:30 ET)
+
+Owner (12-16): "test the ideas you haven't tested ... look deeper than we are ... figure it out tonight."
+Paper research only: nothing here trades, sizes, arms or touches live_model*.json / the live engine. A rule that passes is a
+"candidate for the owner's yes", nothing more.
+
+## What was already tested (not re-run)
+Almost the whole Auction Market Theory list in the brief is already measured and rejected here (inventory: INVENTORY.md, and
+research/day-1215-amt/PLAYBOOK.md): IB break / fade / failed extension / extension, all four open types (drive, test drive,
+rejection reverse, auction / gap rules), 80% rule (4x), VA edge fades / failed auction, naked + prior-day POC, single prints,
+poor-high/low MAGNET, overnight inventory, balance breakout + look-above-and-fail, value migration, day-type routing, LVN/HVN,
+OHLCV absorption / exhaustion twins (12 setups x 8 gates), ES/NQ SMT + lead-lag + ratio pairs, VIX / VXN / GEX / DIX / VVIX gates,
+intraday momentum (Gao), overnight drift, pre-FOMC drift, news-day playbooks, month-end / TOM, weekdays, holidays, OpEx.
+
+Every one of those AMT tests used a VOLUME profile approximated from 5m bars. Nothing here was built on a real TPO (time)
+profile, and two Market Profile ideas were never used as a trade condition:
+- **Excess** (a tail of 2+ single TPO prints at the day's extreme = a finished auction): PLAYBOOK row 12 "not a setup: a stop
+  anchor only".
+- **Profile shape** (P / b: short covering / long liquidation): 0 hits in docs/TESTED_AND_REJECTED.md.
+Also never measured as a lever: the **NQ mini cost** (MFFU $4.68 a mini round trip = $0.468 a micro-equivalent vs $1.90 a micro).
+
+## Data and mechanics (all rules)
+- `data/NQ_5m.csv` (TradingView NQ1! continuous, 2021-10-18 .. 2026-12-16), times -> America/New_York.
+- RTH session = bars 09:30 .. 15:55 (bar i opens 09:30 + 5i min); needs bar 0 at 09:30 and >= 70 bars (half days drop out).
+  Prior session = the previous valid session within 4 calendar days.
+- **TPO profile** (exact from 5m bars: a 30-min period's traded prices = [its lowest low, its highest high]): 13 periods
+  A = 09:30-10:00 ... M = 15:30-16:00. Row size r = ADR14 / 40 rounded to 0.25 (min 1.0). Row k = [base + k r, base + (k+1) r),
+  base = floor(session low / r) r. A row's TPO count = number of periods whose range meets it.
+  TPO POC = the row with most TPOs (tie: nearest the range middle). ADR14 = mean RTH range of the prior 14 sessions (needs >= 10).
+- **Excess high**: the top row and the row below it have count 1 (tail >= 2 single-print rows) AND the session high was not made
+  in period M. Tail bottom TB = lower edge of the lowest row of that run of count-1 rows from the top.
+  **Poor high**: the top row has count >= 2 AND the high was not made in period M. Mirror for the low (TB = upper edge).
+- Signal on a bar's CLOSE -> entry at the NEXT bar's OPEN (market rules). Limit rules fill only on a trade-through by 1 tick.
+  Stop fills at the stop (or at the bar's open if it opens through it); target needs a trade-through; stop and target in one bar =
+  stop; a limit fill bar that also reaches the stop = stopped. Flat at the 15:55 bar's close. One trade per rule per day.
+  Skip if risk < 4 or > 120 points.
+- **Costs**: MNQ $2.90 a micro round trip ($1.90 MFFU commission + 1 tick slippage each side) on EVERY trade (also limit fills:
+  conservative). Mini variant: $1.468 per micro-equivalent ($4.68 / 10 + the same 1 tick each side), only when a position is >= 10
+  micro-equivalents (the rest in micros at $2.90).
+- Money: per micro, and at a fixed $400 risk a trade (micros = floor(400 / (risk pts x 2 + 2.90)), >= 1).
+
+## The rules (d = +1 long / -1 short; every rule mirrored for the low side)
+1. **EXF - excess holds (candidate).** Prior high is EXCESS. Skip if today's 09:30 open >= TB. Bars 0..29 (fills by 12:00): short
+   LIMIT at TB, stop 1 tick above the prior high, target 2R. Mirror: buy limit at the excess low's TB. First fill of the day only.
+2. **POF - poor-extreme fade (CONTROL for 1).** Same mechanics at prior high - 2r when the prior high is POOR (entry 2 rows inside,
+   stop 1 tick beyond the poor extreme). Dalton predicts this is worse than EXF.
+3. **PRB - poor extreme breaks (candidate).** Prior high is POOR; skip if today's open > prior high. Bars 0..29: the first bar that
+   CLOSES above the prior high + 1 tick -> long at the next open, stop 1 tick below that bar's low, target 2R. Mirror for a poor low.
+4. **EXB - excess extreme breaks (CONTROL for 3).** Same as 3 when the prior extreme is EXCESS. Predicted worse than PRB.
+5. **SHAPE - P / b next-day continuation (candidate).** Prior TPO profile is P-shaped: POC in the top 40% of the range AND <= 20% of
+   all TPOs in the bottom 40% of the range (b: mirrored). Today's 09:30 open must be inside the prior RTH range. Enter with the shape
+   (P -> long) at the 10:00 bar's open; stop 1 tick beyond the 09:30-10:00 range on the far side; target 2R.
+6. **PORT - portfolio (derived, not a free choice).** Every candidate rule (1, 3, 5) with net > 0 and PF >= 1.10 per micro in 2026
+   Jan-Jun (the pick half). One position at a time (first signal wins). Checked on Jul-Oct and 2021-25.
+
+## Spans
+2021-25 = 2021-10-18 .. 2025-12-31; **2026 H1 = Jan 1 .. Jun 30 (pick)**; **2026 H2 = Jul 1 .. Oct 31 (check)**; Nov 1 .. Dec 16
+reported as an extra recent span.
+
+## Report per rule (both cost levels)
+trades, trades/week, win %, PF, net $, $/month, max DD $ (per micro and at $400 risk); MFFU Builder eval sim (25K: +$1,500 /
+$1,000 EOD trailing, floor locks at +$100; 50K: +$3,000 / $2,000), risk 0.4 x room a trade, a start on every session of the span,
+pass % / fail % within 10 and 30 sessions, median sessions to pass; overlap with LIT + ATLAS trade days.
+
+## Multiple testing and the bar (frozen)
+Placebo: the same signals with coin-flip directions (stop / target mirrored at the same distances), 1,000 seeds; p = share of seeds
+with total per-micro net (all spans) >= the rule's. Holm over the 3 candidates (EXF, PRB, SHAPE).
+**SURVIVOR** only if: net > 0 AND PF >= 1.15 per micro in EACH of 2021-25, 2026 H1, 2026 H2 (Jul-Oct); >= 10 trades in each 2026
+half; Holm p < 0.05; 2-4 trades/week alone or inside PORT. Controls are reported, never picked. Anything else = REJECTED.
+No rule or parameter is changed after the first run; any later idea gets its own written addendum first.
+
+## Diagnostic (not a strategy): the predictability map + cost wall
+"Look deeper": instead of one more named setup, measure how much directional predictability NQ intraday actually has, and
+compare it with the cost of a trade. NQ 5m RTH sessions, all spans:
+- decision times T = 09:45, 10:00, 10:30, 11:00, 12:00, 13:00, 14:00, 15:00; lookback = 09:30 open -> T and T-30min -> T;
+  forward = T -> T+30min and T -> 15:55 (close of the 15:55 bar). Per span: correlation and the mean forward move (pts) in the
+  lookback's direction for the 30% biggest lookbacks (|move| / ADR14).
+- also overnight (prior 16:00 close -> 09:30 open) -> RTH (09:30 -> 15:55), prior RTH -> overnight.
+- cost wall: the gross edge (R per trade) a rule needs just to pay costs, for 5 / 10 / 20 / 40-pt stops, micros vs minis.
+A cell is a LEAD (not a pass) only if its signed mean beats the cost (1.45 pts) with the same sign in all three spans; leads go to
+a future pre-registration, never straight to a card.
+
+## Other markets
+No CL / GC / RTY / YM / 6E / ZN futures bars are in the repo (checked: data/, data/tv_exports, data/ltf, data/clean). Network check
+from this container: cmegroup.com and stooq.com refuse; EIA has free NYMEX crude settlements (daily close only: no intraday, no
+prop-legal day trades). Plan: make the one-command tool run tonight's rules + the day-1215 AMT battery on any market the owner
+exports from NinjaTrader (docs/OTHER_MARKETS.md hands-only steps), with that market's tick, $ per point, costs and session.
+
+## Research helper candidates (night-1217-edge-research, CANDIDATES.md from ~01:30 ET)
+Each testable candidate gets a written addendum here (rule, spans, bar) BEFORE its run.
