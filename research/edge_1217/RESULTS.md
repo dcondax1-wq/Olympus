@@ -14,6 +14,7 @@ sessions), costs in ($2.90 a micro round trip = MFFU $1.90 + 1 tick each side). 
 | Helper C06 (NQ + ES part): noise-area momentum basket | NQ / ES daily P&L corr 0.73 (kill line 0.6), ES alone -$15,430: **KILLED** (a basket needs gold / crude) |
 | The inventory's last NQ gaps: DIX as a direction, open location vs value, Stochastic / CCI / Supertrend / Ichimoku / Heikin-Ashi | **0 of 7 pass**; the open-location table has no lead |
 | Predictability map (every time of day, 34 cells) | only lead = big opening move -> continues to the close; the repo's known Drive-T effect (real, too thin for prop risk) |
+| How strong must a real edge be? (bar_power.py, synthetic edges, 20-pt stops) | the bar passes a true **+0.15 R a trade only 6.5%** of the time at 3 a week, +0.30 R 58%, +0.50 R 92%; a 50K eval in 10 sessions needs ~+0.5 R at 3-4 a week to pass 25-35% |
 | NQ minis instead of micros ($4.68 a mini vs $19 for 10 micros) | halves the cost, rescues **nothing**: the 7 earlier AMT rules lose even at ZERO cost in at least one span |
 | Other markets (MGC, MCL, M2K, MYM, 6E, ZN) | **needs data**: none in the repo, no free legit intraday futures source reachable; one-command battery being built for the owner's NinjaTrader export |
 | Research helper candidates | see section 5 (arrive ~01:30 ET) |
@@ -120,6 +121,32 @@ Instead of one more named setup: for each time of day, how far does NQ keep goin
 - **Cost wall** (gross edge a trade needs just to pay costs): 5-pt stop 0.29 R (minis 0.15 R), 10-pt 0.145 R (0.073), 20-pt
   0.072 R (0.037), 40-pt 0.036 R (0.018). The tight-stop families that died here needed 0.1-0.3 R of gross edge per trade; the map
   shows the only persistent effect is a drift of a few % of ADR that needs wide stops.
+
+## 2b. What edge is the hunt actually looking for? (bar_power.py, bar_power.json)
+Synthetic strategies with a KNOWN edge (2R target / 1R stop, a 20-pt NQ stop = $40 a micro + $2.90 costs, N trades a week), run
+through (a) the repo's proof bar (PF >= 1.15 and net > 0 in 2021-25, 2026 Jan-Jun and Jul-Oct, plus significance after 5 variants)
+and (b) the MFFU Builder 50K eval at the owner-approved 0.4 x room sizing. % of simulated histories:
+
+| true edge before costs (R a trade) | (a) passes the bar at 1 / 2 / 3 / 4 a week | (b) 50K eval pass in 10 sessions at 1 / 2 / 3 / 4 a week | (b) pass in 30 sessions |
+|---|---|---|---|
+| 0.00 (no edge) | 0 / 0 / 0 / 0 | 1.4 / 4.6 / 6.6 / 10.4 | 6.9 / 13.0 / 15.1 / 16.4 |
+| +0.10 | 0.6 / 1.2 / 1.2 / 0.9 | 1.6 / 5.7 / 9.4 / 11.9 | 9.2 / 18.3 / 22.0 / 21.5 |
+| +0.15 | 2.1 / 5.1 / 6.5 / 6.8 | 1.9 / 6.5 / 10.8 / 15.4 | 10.9 / 21.0 / 24.7 / 26.8 |
+| +0.20 | 6.7 / 15.2 / 21.4 / 22.2 | 2.0 / 7.7 / 12.5 / 17.6 | 11.8 / 24.9 / 29.6 / 31.1 |
+| +0.30 | 24.2 / 50.1 / 58.4 / 60.9 | 2.8 / 9.4 / 16.3 / 24.3 | 16.5 / 30.9 / 37.8 / 41.4 |
+| +0.50 | 64.5 / 85.8 / 91.6 / 94.4 | 4.8 / 14.9 / 24.8 / 35.0 | 24.0 / 48.5 / 57.2 / 63.5 |
+
+What this means in plain words:
+- **The bar is built to accept only big edges.** A real +0.15 R a trade (a PF ~1.25 strategy that would earn ~$780 a month at $400
+  risk and 3 trades a week) fails it 93 times out of 100, mostly on the short 2026 check windows (4-6 months = 50-80 trades). That
+  is the price of never adopting a fluke after ~20,000 variants: it is deliberate, and it is the owner's rule. It also means the
+  repo's "real but thin" near-misses (Drive-T, noise-area momentum, opening drive on quiet nights) are probably real edges of this
+  size, not noise; what stops them is the next point.
+- **The MFFU eval needs LIT-class edges.** With 0.4 x room sizing a strategy never fails, it gets STUCK (size shrinks to 0 micros):
+  with no edge, 25-65% of 30-session paths end stuck. Even +0.5 R a trade at 3-4 a week passes in 10 sessions only 25-35% of the
+  time (live LIT's 2-week pass is ~50% in 2026 because its 2026 trades average far more than +0.5 R with 2-8 R targets).
+- So the hunt is not for "any edge": it is for a **second LIT-class edge (+0.5 R a trade or more)**, or for **several small edges on
+  markets that move independently** (a basket), which needs the other-market data.
 
 ## 3. The NQ mini cost lever (minis.py, minis.json)
 MFFU charges $4.68 a round trip for one NQ (= 10 micros of exposure) vs $19.00 for 10 MNQ: $1.47 instead of $2.90 a
