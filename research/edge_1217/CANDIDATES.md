@@ -5,8 +5,8 @@ Inventory of what was already tested: `research/edge_1217/INVENTORY.md`. Markets
 never had. Nothing changes a live bot; each entry is a pre-registration draft for the tests helper (branch
 `night-1217-edge-tests`) under `.claude/skills/strategy-test/SKILL.md` (pick / check splits, costs in, Holm, placebo).
 
-**Status: v3 (checkpoint 2, 03:00 ET).** v3 folds in the tests helper's verdicts on every candidate our data can test
-(C06 NQ+ES, C08, C11, C20, C23: 0 pass) and its power study; all other-market rules are now wired for the export. Built from: repo inventory (191 rejected entries + order-flow brain), 3 web research
+**Status: FINAL (04:15 ET, 2026-12-17).** Includes the tests helper's verdicts on every candidate our data can test (C06 NQ+ES,
+C08, C11, C20, C23: 0 pass) and its power study; every other-market rule is wired in its battery and waits for the export. Built from: repo inventory (191 rejected entries + order-flow brain), 3 web research
 helpers (order-flow / AMT practitioners, academic literature, prop markets + data), papers checked first-hand (links at the end).
 
 ## Why "nothing works" so far, and what changes the odds (read this first)
