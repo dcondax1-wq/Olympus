@@ -73,9 +73,10 @@ PINNED = os.path.join(AK.ROOT, "tests", "fixtures", "trading", "trades_pinned.js
 
 
 def _no_branch(b: dict) -> dict:
-    """the bundle without what only the PC's data branch adds (its LIVE rows, accts, data_branch, n)"""
+    """the bundle without what only the PC's data branch adds (its LIVE rows, accts, data_branch, n) and the PC's balance truth
+    (night-1217: pc_truth, read from the PC's status post by an online run)"""
     rows = [t for t in b.get("trades") or [] if not (t.get("src") == "live" and str(t.get("id", "")).startswith("live.") and t.get("ak"))]
-    return {k: v for k, v in b.items() if k not in ("trades", "n", "accts", "data_branch", "upto", "money")} | {"trades": [t for t in rows if t.get("src") != "live"]}
+    return {k: v for k, v in b.items() if k not in ("trades", "n", "accts", "data_branch", "upto", "money", "pc_truth")} | {"trades": [t for t in rows if t.get("src") != "live"]}
 
 
 def current_or_branch_built(tj: dict) -> tuple:
@@ -481,6 +482,11 @@ def test_browser():
             try:
                 tb, _ob = live_bundle(tmp)
                 from tools import trading_export as TE
+                # night-1217: the file carries the PC's balance truth per eval account (trading_export.pc_truth): the 50K's list misses
+                # $1,234.50 of real fills, the 25K #2's list is complete -> one honest line under the LIVE table, for the 50K only
+                _bm = TE.scrub(tb)["money"]["by_account"]
+                tb["pc_truth"] = {"t": int(time.time()) - 900, "a": {"z50k": {"pnl": round(_bm["z50k"]["usd"] + 1234.5, 2)},
+                                                                     "z25k2": {"pnl": _bm["z25k2"]["usd"]}}}
                 # the home.json ATLAS trade must close BEFORE ATLAS was funded (2026-11-17) to be the eval's: a fixed "10 days ago" drifted past it as the calendar moved
                 old = max(10 * 86400, int(time.time()) - ts("2026-11-10", 12, 0))
                 srv2, origin2 = AK.serve({"/home.json": home_json(old), f"/{APP}/trades.json": TE.dump(tb)})
@@ -497,6 +503,10 @@ def test_browser():
                     check("c. 390px LIVE per account: the Account filter (Zlarior 50K / 25K #2 / ATLAS funded 25K / ATLAS's eval before it was funded, finder 2026-11-20), the LIVE table, a fresh feed turns the banner green",
                           st["box"] and st["src"] == "live" and any(x.startswith("Zlarior 25K #2") for x in st["acc"]) and st["rows"] == ["z50k", "z25k2", "atlas25f", "atlas25e"] and any(x.startswith("ATLAS eval 25K, before funded") for x in st["acc"]) and st["banner"] == "ok"
                           and "blitz" not in st["text"].lower() and FULL_A not in st["text"] and FULL_B not in st["text"], {k: v for k, v in st.items() if k != "text"})
+                    pcn = p.evaluate("() => [...document.querySelectorAll('#liveStats p.pc-truth')].map((x) => [x.dataset.acct, x.textContent])")
+                    check("c. 390px LIVE: an account whose trade list misses real $ says so under the table (the PC's balance, as of, the listed "
+                          "sum, the gap); a complete list says nothing", len(pcn) == 1 and pcn[0][0] == "z50k" and "the PC's balance says" in pcn[0][1]
+                          and "as of" in pcn[0][1] and "$1,235 of real fills never reached this list" in pcn[0][1] and "The balance is the truth" in pcn[0][1], pcn)
                     p.click("#fAcct button[data-k=z25k2]")
                     p.wait_for_timeout(250)
                     one = p.evaluate("() => ({ who: [...document.querySelectorAll('#trades .tl b')].map((b) => b.textContent), links: [...document.querySelectorAll('#trades a.tlink')].map((a) => a.getAttribute('href')) })")
