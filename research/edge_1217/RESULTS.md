@@ -129,8 +129,11 @@ span (tonight's + the 7 day-1215 AMT rules + the helper's C02 / C10 run on NQ), 
 each 2026 half, but almost all of it is ONE family: the only rules with PF >= 1.15 in all three spans are the four opening-drive
 variants (C02 run at NQ's 09:30 open: 1.28 / 1.32 / 1.52 ... = the repo's 15-minute drive / Drive-T, already a paper shadow;
 Holm 0.16-0.17, Nov-Dec 2026 PF 0.46-0.55, 1.86 trades a week in Jan-Jun, $2,000-4,700 drawdown per micro). Everything else that
-looks good in one span is noise or regime. The opening drive on gold and crude (C02 at their pit opens) is exactly what the
-export would test next.
+looks good in one span is noise or regime. **Counter-check on ES (xmarket_ES_5m.json, MES, 2025-04-14 ..): the same opening drive
+LOSES in 2026 (PF 0.67-0.71 Jan-Jun, 0.43-0.61 Jul-Oct, 0.43-0.79 Nov-Dec; costs only 1.7-4.3% of R) and is flat in Apr-Dec 2025
+(0.83-1.10).** So even NQ's one consistent effect does not carry to its closest sister market over the same months: it is NQ's own
+behaviour (or partly luck), not a general "index opening auction" law. The opening drive on gold, crude, Russell and Dow (C02 at
+their own opens) is exactly what the export would test next; tonight's ES result says to expect less, not more.
 
 ## 2b. What edge is the hunt actually looking for? (bar_power.py, bar_power.json)
 Synthetic strategies with a KNOWN edge (2R target / 1R stop, a 20-pt NQ stop = $40 a micro + $2.90 costs, N trades a week), run
