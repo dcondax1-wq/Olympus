@@ -1,0 +1,995 @@
+{
+ "made": "2026-12-17",
+ "design": "DESIGN.md addendum C (086dd24f)",
+ "cost_per_micro_rt": 2.9,
+ "DIX": {
+  "DIXL": {
+   "spans": {
+    "2021-25": {
+     "n": 264,
+     "per_wk": 1.26,
+     "pf": 1.23,
+     "net": 9069,
+     "mo": 182,
+     "dd": -3873,
+     "win": 56.1,
+     "all_days_same_side_net": 4382,
+     "all_days_n": 1036,
+     "net400": 9069
+    },
+    "2026H1": {
+     "n": 5,
+     "per_wk": 0.2,
+     "pf": 9.53,
+     "net": 890,
+     "mo": 152,
+     "dd": -104,
+     "win": 80.0,
+     "all_days_same_side_net": 3411,
+     "all_days_n": 123,
+     "net400": 890
+    },
+    "2026H2": {
+     "n": 27,
+     "per_wk": 1.57,
+     "pf": 0.82,
+     "net": -774,
+     "mo": -189,
+     "dd": -1269,
+     "win": 37.0,
+     "all_days_same_side_net": -3937,
+     "all_days_n": 86,
+     "net400": -774
+    },
+    "NovDec": {
+     "n": 0,
+     "per_wk": 0.0,
+     "pf": null,
+     "net": 0,
+     "mo": 0,
+     "dd": 0,
+     "win": null,
+     "all_days_same_side_net": -4515,
+     "all_days_n": 30,
+     "net400": 0
+    }
+   },
+   "placebo_p_random_days": 0.0679,
+   "eval50": {
+    "2021-25": {
+     "starts": 1017,
+     "pass10": 0.1,
+     "fail10": 0.0,
+     "pass30": 1.8,
+     "fail30": 0.0,
+     "med_days": 21
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 57,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "holm_p": 0.1358,
+   "survivor": false
+  },
+  "DIXS": {
+   "spans": {
+    "2021-25": {
+     "n": 176,
+     "per_wk": 0.84,
+     "pf": 1.08,
+     "net": 2067,
+     "mo": 42,
+     "dd": -3934,
+     "win": 49.4,
+     "all_days_same_side_net": -666,
+     "all_days_n": 1036,
+     "net400": 2067
+    },
+    "2026H1": {
+     "n": 46,
+     "per_wk": 1.87,
+     "pf": 1.06,
+     "net": 620,
+     "mo": 106,
+     "dd": -6284,
+     "win": 47.8,
+     "all_days_same_side_net": -3738,
+     "all_days_n": 123,
+     "net400": 620
+    },
+    "2026H2": {
+     "n": 12,
+     "per_wk": 0.7,
+     "pf": 2.81,
+     "net": 3195,
+     "mo": 780,
+     "dd": -706,
+     "win": 66.7,
+     "all_days_same_side_net": 3031,
+     "all_days_n": 86,
+     "net400": 3195
+    },
+    "NovDec": {
+     "n": 17,
+     "per_wk": 2.83,
+     "pf": 1.53,
+     "net": 2733,
+     "mo": 1913,
+     "dd": -2320,
+     "win": 52.9,
+     "all_days_same_side_net": 6497,
+     "all_days_n": 30,
+     "net400": 2733
+    }
+   },
+   "placebo_p_random_days": 0.1568,
+   "eval50": {
+    "2021-25": {
+     "starts": 1017,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 57,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "holm_p": 0.1568,
+   "survivor": false
+  }
+ },
+ "OPENLOC": {
+  "table": {
+   "2021-25": {
+    "above prior high": {
+     "n": 230,
+     "pct_close_up": 49.6,
+     "mean_pts": -13.6,
+     "t": -1.11,
+     "pct_close_inside_prior_value": 15.2
+    },
+    "above VAH (in range)": {
+     "n": 129,
+     "pct_close_up": 50.4,
+     "mean_pts": -36.0,
+     "t": -1.74,
+     "pct_close_inside_prior_value": 14.0
+    },
+    "inside value": {
+     "n": 370,
+     "pct_close_up": 56.2,
+     "mean_pts": 15.9,
+     "t": 1.67,
+     "pct_close_inside_prior_value": 30.3
+    },
+    "below VAL (in range)": {
+     "n": 119,
+     "pct_close_up": 52.1,
+     "mean_pts": 5.2,
+     "t": 0.23,
+     "pct_close_inside_prior_value": 23.5
+    },
+    "below prior low": {
+     "n": 156,
+     "pct_close_up": 57.1,
+     "mean_pts": 13.8,
+     "t": 0.84,
+     "pct_close_inside_prior_value": 16.0
+    }
+   },
+   "2026H1": {
+    "above prior high": {
+     "n": 28,
+     "pct_close_up": 57.1,
+     "mean_pts": 52.2,
+     "t": 1.51,
+     "pct_close_inside_prior_value": 10.7
+    },
+    "above VAH (in range)": {
+     "n": 17,
+     "pct_close_up": 58.8,
+     "mean_pts": -7.5,
+     "t": -0.11,
+     "pct_close_inside_prior_value": 11.8
+    },
+    "inside value": {
+     "n": 42,
+     "pct_close_up": 47.6,
+     "mean_pts": -4.4,
+     "t": -0.1,
+     "pct_close_inside_prior_value": 16.7
+    },
+    "below VAL (in range)": {
+     "n": 9,
+     "pct_close_up": 77.8,
+     "mean_pts": 81.4,
+     "t": 2.07,
+     "pct_close_inside_prior_value": 44.4
+    },
+    "below prior low": {
+     "n": 23,
+     "pct_close_up": 47.8,
+     "mean_pts": 21.6,
+     "t": 0.3,
+     "pct_close_inside_prior_value": 13.0
+    }
+   },
+   "2026H2": {
+    "above prior high": {
+     "n": 20,
+     "pct_close_up": 50.0,
+     "mean_pts": 55.3,
+     "t": 1.02,
+     "pct_close_inside_prior_value": 10.0
+    },
+    "above VAH (in range)": {
+     "n": 13,
+     "pct_close_up": 23.1,
+     "mean_pts": -88.6,
+     "t": -1.66,
+     "pct_close_inside_prior_value": 38.5
+    },
+    "inside value": {
+     "n": 19,
+     "pct_close_up": 42.1,
+     "mean_pts": -7.8,
+     "t": -0.12,
+     "pct_close_inside_prior_value": 26.3
+    },
+    "below VAL (in range)": {
+     "n": 12,
+     "pct_close_up": 25.0,
+     "mean_pts": -125.1,
+     "t": -2.33,
+     "pct_close_inside_prior_value": 16.7
+    },
+    "below prior low": {
+     "n": 20,
+     "pct_close_up": 60.0,
+     "mean_pts": 26.4,
+     "t": 0.56,
+     "pct_close_inside_prior_value": 20.0
+    }
+   },
+   "NovDec": {
+    "above prior high": {
+     "n": 3,
+     "pct_close_up": 33.3,
+     "mean_pts": -339.2,
+     "t": -0.92,
+     "pct_close_inside_prior_value": 0.0
+    },
+    "above VAH (in range)": {
+     "n": 5,
+     "pct_close_up": 80.0,
+     "mean_pts": 250.3,
+     "t": 2.06,
+     "pct_close_inside_prior_value": 0.0
+    },
+    "inside value": {
+     "n": 9,
+     "pct_close_up": 33.3,
+     "mean_pts": -170.0,
+     "t": -1.6,
+     "pct_close_inside_prior_value": 33.3
+    },
+    "below VAL (in range)": {
+     "n": 4,
+     "pct_close_up": 75.0,
+     "mean_pts": -24.4,
+     "t": -0.12,
+     "pct_close_inside_prior_value": 25.0
+    },
+    "below prior low": {
+     "n": 8,
+     "pct_close_up": 25.0,
+     "mean_pts": -298.3,
+     "t": -1.19,
+     "pct_close_inside_prior_value": 0.0
+    }
+   }
+  },
+  "leads": []
+ },
+ "IND": {
+  "STOCH": {
+   "spans": {
+    "2021-25": {
+     "n": 4156,
+     "per_wk": 19.87,
+     "win": 34.4,
+     "pf": 0.92,
+     "net": -18017,
+     "mo": -362,
+     "dd": -20473,
+     "avg_risk_pts": 41.5,
+     "avg_R": -0.028
+    },
+    "2026H1": {
+     "n": 432,
+     "per_wk": 17.56,
+     "win": 35.4,
+     "pf": 0.94,
+     "net": -2191,
+     "mo": -374,
+     "dd": -4585,
+     "avg_risk_pts": 62.3,
+     "avg_R": -0.031
+    },
+    "2026H2": {
+     "n": 291,
+     "per_wk": 16.92,
+     "win": 40.2,
+     "pf": 1.1,
+     "net": 2291,
+     "mo": 559,
+     "dd": -2508,
+     "avg_risk_pts": 65.5,
+     "avg_R": 0.076
+    },
+    "NovDec": {
+     "n": 79,
+     "per_wk": 13.17,
+     "win": 34.2,
+     "pf": 0.85,
+     "net": -1359,
+     "mo": -952,
+     "dd": -2239,
+     "avg_risk_pts": 88.8,
+     "avg_R": -0.07
+    }
+   },
+   "spans400": {
+    "2021-25": {
+     "n": 4156,
+     "per_wk": 19.87,
+     "win": 34.4,
+     "pf": 0.9,
+     "net": -96863,
+     "mo": -1945,
+     "dd": -101565,
+     "avg_risk_pts": 41.5,
+     "avg_R": -0.028
+    },
+    "2026H1": {
+     "n": 432,
+     "per_wk": 17.56,
+     "win": 35.4,
+     "pf": 0.9,
+     "net": -9047,
+     "mo": -1545,
+     "dd": -11590,
+     "avg_risk_pts": 62.3,
+     "avg_R": -0.031
+    },
+    "2026H2": {
+     "n": 291,
+     "per_wk": 16.92,
+     "win": 40.2,
+     "pf": 1.09,
+     "net": 4933,
+     "mo": 1204,
+     "dd": -6229,
+     "avg_risk_pts": 65.5,
+     "avg_R": 0.076
+    },
+    "NovDec": {
+     "n": 79,
+     "per_wk": 13.17,
+     "win": 34.2,
+     "pf": 0.88,
+     "net": -1887,
+     "mo": -1321,
+     "dd": -4091,
+     "avg_risk_pts": 88.8,
+     "avg_R": -0.07
+    }
+   },
+   "eval50": {
+    "2021-25": {
+     "starts": 1017,
+     "pass10": 10.8,
+     "fail10": 0.0,
+     "pass30": 14.0,
+     "fail30": 0.0,
+     "med_days": 6
+    },
+    "2026H1": {
+     "starts": 100,
+     "pass10": 26.0,
+     "fail10": 0.0,
+     "pass30": 32.0,
+     "fail30": 0.0,
+     "med_days": 6
+    },
+    "2026H2": {
+     "starts": 57,
+     "pass10": 12.3,
+     "fail10": 0.0,
+     "pass30": 12.3,
+     "fail30": 0.0,
+     "med_days": 4
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "placebo_p": 0.6853,
+   "holm_p": 1.0,
+   "survivor": false
+  },
+  "CCI": {
+   "spans": {
+    "2021-25": {
+     "n": 4096,
+     "per_wk": 19.58,
+     "win": 33.7,
+     "pf": 0.9,
+     "net": -21257,
+     "mo": -427,
+     "dd": -21902,
+     "avg_risk_pts": 40.9,
+     "avg_R": -0.044
+    },
+    "2026H1": {
+     "n": 452,
+     "per_wk": 18.37,
+     "win": 35.6,
+     "pf": 0.91,
+     "net": -3464,
+     "mo": -591,
+     "dd": -5130,
+     "avg_risk_pts": 62.9,
+     "avg_R": -0.034
+    },
+    "2026H2": {
+     "n": 291,
+     "per_wk": 16.92,
+     "win": 37.8,
+     "pf": 1.03,
+     "net": 741,
+     "mo": 181,
+     "dd": -3271,
+     "avg_risk_pts": 65.3,
+     "avg_R": -0.004
+    },
+    "NovDec": {
+     "n": 77,
+     "per_wk": 12.83,
+     "win": 31.2,
+     "pf": 0.67,
+     "net": -3131,
+     "mo": -2192,
+     "dd": -3562,
+     "avg_risk_pts": 89.3,
+     "avg_R": -0.203
+    }
+   },
+   "spans400": {
+    "2021-25": {
+     "n": 4096,
+     "per_wk": 19.58,
+     "win": 33.7,
+     "pf": 0.87,
+     "net": -121038,
+     "mo": -2430,
+     "dd": -126113,
+     "avg_risk_pts": 40.9,
+     "avg_R": -0.044
+    },
+    "2026H1": {
+     "n": 452,
+     "per_wk": 18.37,
+     "win": 35.6,
+     "pf": 0.92,
+     "net": -7784,
+     "mo": -1329,
+     "dd": -13667,
+     "avg_risk_pts": 62.9,
+     "avg_R": -0.034
+    },
+    "2026H2": {
+     "n": 291,
+     "per_wk": 16.92,
+     "win": 37.8,
+     "pf": 0.95,
+     "net": -2870,
+     "mo": -701,
+     "dd": -10000,
+     "avg_risk_pts": 65.3,
+     "avg_R": -0.004
+    },
+    "NovDec": {
+     "n": 77,
+     "per_wk": 12.83,
+     "win": 31.2,
+     "pf": 0.72,
+     "net": -4461,
+     "mo": -3123,
+     "dd": -5061,
+     "avg_risk_pts": 89.3,
+     "avg_R": -0.203
+    }
+   },
+   "eval50": {
+    "2021-25": {
+     "starts": 1017,
+     "pass10": 11.3,
+     "fail10": 0.0,
+     "pass30": 13.2,
+     "fail30": 0.0,
+     "med_days": 6
+    },
+    "2026H1": {
+     "starts": 100,
+     "pass10": 9.0,
+     "fail10": 0.0,
+     "pass30": 10.0,
+     "fail30": 0.0,
+     "med_days": 4
+    },
+    "2026H2": {
+     "starts": 60,
+     "pass10": 16.7,
+     "fail10": 0.0,
+     "pass30": 18.3,
+     "fail30": 0.0,
+     "med_days": 4
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "placebo_p": 0.8482,
+   "holm_p": 1.0,
+   "survivor": false
+  },
+  "SUPERTREND": {
+   "spans": {
+    "2021-25": {
+     "n": 1773,
+     "per_wk": 8.48,
+     "win": 37.6,
+     "pf": 1.06,
+     "net": 5559,
+     "mo": 112,
+     "dd": -3322,
+     "avg_risk_pts": 39.8,
+     "avg_R": 0.076
+    },
+    "2026H1": {
+     "n": 202,
+     "per_wk": 8.21,
+     "win": 36.1,
+     "pf": 1.04,
+     "net": 666,
+     "mo": 114,
+     "dd": -2658,
+     "avg_risk_pts": 60.7,
+     "avg_R": 0.057
+    },
+    "2026H2": {
+     "n": 148,
+     "per_wk": 8.6,
+     "win": 28.4,
+     "pf": 0.76,
+     "net": -3041,
+     "mo": -743,
+     "dd": -3908,
+     "avg_risk_pts": 62.0,
+     "avg_R": -0.181
+    },
+    "NovDec": {
+     "n": 35,
+     "per_wk": 5.83,
+     "win": 34.3,
+     "pf": 0.95,
+     "net": -183,
+     "mo": -128,
+     "dd": -1602,
+     "avg_risk_pts": 76.3,
+     "avg_R": -0.02
+    }
+   },
+   "spans400": {
+    "2021-25": {
+     "n": 1773,
+     "per_wk": 8.48,
+     "win": 37.6,
+     "pf": 1.06,
+     "net": 22279,
+     "mo": 447,
+     "dd": -13051,
+     "avg_risk_pts": 39.8,
+     "avg_R": 0.076
+    },
+    "2026H1": {
+     "n": 202,
+     "per_wk": 8.21,
+     "win": 36.1,
+     "pf": 1.06,
+     "net": 2508,
+     "mo": 428,
+     "dd": -6250,
+     "avg_risk_pts": 60.7,
+     "avg_R": 0.057
+    },
+    "2026H2": {
+     "n": 148,
+     "per_wk": 8.6,
+     "win": 28.4,
+     "pf": 0.7,
+     "net": -10330,
+     "mo": -2523,
+     "dd": -12687,
+     "avg_risk_pts": 62.0,
+     "avg_R": -0.181
+    },
+    "NovDec": {
+     "n": 35,
+     "per_wk": 5.83,
+     "win": 34.3,
+     "pf": 0.98,
+     "net": -105,
+     "mo": -74,
+     "dd": -3156,
+     "avg_risk_pts": 76.3,
+     "avg_R": -0.02
+    }
+   },
+   "eval50": {
+    "2021-25": {
+     "starts": 1019,
+     "pass10": 15.4,
+     "fail10": 0.0,
+     "pass30": 22.5,
+     "fail30": 0.0,
+     "med_days": 8
+    },
+    "2026H1": {
+     "starts": 97,
+     "pass10": 18.6,
+     "fail10": 0.0,
+     "pass30": 28.9,
+     "fail30": 0.0,
+     "med_days": 8
+    },
+    "2026H2": {
+     "starts": 57,
+     "pass10": 7.0,
+     "fail10": 0.0,
+     "pass30": 8.8,
+     "fail30": 0.0,
+     "med_days": 8
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "placebo_p": 0.035,
+   "holm_p": 0.175,
+   "survivor": false
+  },
+  "ICHIMOKU": {
+   "spans": {
+    "2021-25": {
+     "n": 1389,
+     "per_wk": 6.64,
+     "win": 36.2,
+     "pf": 0.95,
+     "net": -3837,
+     "mo": -77,
+     "dd": -6906,
+     "avg_risk_pts": 41.3,
+     "avg_R": 0.028
+    },
+    "2026H1": {
+     "n": 167,
+     "per_wk": 6.79,
+     "win": 32.9,
+     "pf": 0.9,
+     "net": -1354,
+     "mo": -231,
+     "dd": -3813,
+     "avg_risk_pts": 63.7,
+     "avg_R": -0.058
+    },
+    "2026H2": {
+     "n": 116,
+     "per_wk": 6.74,
+     "win": 41.4,
+     "pf": 1.3,
+     "net": 2319,
+     "mo": 566,
+     "dd": -1872,
+     "avg_risk_pts": 62.4,
+     "avg_R": 0.125
+    },
+    "NovDec": {
+     "n": 29,
+     "per_wk": 4.83,
+     "win": 34.5,
+     "pf": 0.89,
+     "net": -354,
+     "mo": -248,
+     "dd": -1284,
+     "avg_risk_pts": 85.7,
+     "avg_R": -0.008
+    }
+   },
+   "spans400": {
+    "2021-25": {
+     "n": 1389,
+     "per_wk": 6.64,
+     "win": 36.2,
+     "pf": 0.98,
+     "net": -5502,
+     "mo": -110,
+     "dd": -22869,
+     "avg_risk_pts": 41.3,
+     "avg_R": 0.028
+    },
+    "2026H1": {
+     "n": 167,
+     "per_wk": 6.79,
+     "win": 32.9,
+     "pf": 0.9,
+     "net": -3575,
+     "mo": -610,
+     "dd": -9236,
+     "avg_risk_pts": 63.7,
+     "avg_R": -0.058
+    },
+    "2026H2": {
+     "n": 116,
+     "per_wk": 6.74,
+     "win": 41.4,
+     "pf": 1.15,
+     "net": 3287,
+     "mo": 803,
+     "dd": -5852,
+     "avg_risk_pts": 62.4,
+     "avg_R": 0.125
+    },
+    "NovDec": {
+     "n": 29,
+     "per_wk": 4.83,
+     "win": 34.5,
+     "pf": 1.05,
+     "net": 244,
+     "mo": 171,
+     "dd": -1904,
+     "avg_risk_pts": 85.7,
+     "avg_R": -0.008
+    }
+   },
+   "eval50": {
+    "2021-25": {
+     "starts": 1017,
+     "pass10": 14.2,
+     "fail10": 0.0,
+     "pass30": 21.4,
+     "fail30": 0.0,
+     "med_days": 8
+    },
+    "2026H1": {
+     "starts": 106,
+     "pass10": 17.9,
+     "fail10": 0.0,
+     "pass30": 18.9,
+     "fail30": 0.0,
+     "med_days": 5
+    },
+    "2026H2": {
+     "starts": 57,
+     "pass10": 15.8,
+     "fail10": 0.0,
+     "pass30": 38.6,
+     "fail30": 0.0,
+     "med_days": 13
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "placebo_p": 0.4446,
+   "holm_p": 1.0,
+   "survivor": false
+  },
+  "HEIKIN": {
+   "spans": {
+    "2021-25": {
+     "n": 1709,
+     "per_wk": 8.17,
+     "win": 36.3,
+     "pf": 0.92,
+     "net": -6944,
+     "mo": -139,
+     "dd": -7658,
+     "avg_risk_pts": 40.9,
+     "avg_R": 0.011
+    },
+    "2026H1": {
+     "n": 219,
+     "per_wk": 8.9,
+     "win": 41.1,
+     "pf": 1.17,
+     "net": 2755,
+     "mo": 470,
+     "dd": -4399,
+     "avg_risk_pts": 63.0,
+     "avg_R": 0.135
+    },
+    "2026H2": {
+     "n": 119,
+     "per_wk": 6.92,
+     "win": 42.9,
+     "pf": 1.34,
+     "net": 2847,
+     "mo": 695,
+     "dd": -2048,
+     "avg_risk_pts": 64.1,
+     "avg_R": 0.151
+    },
+    "NovDec": {
+     "n": 26,
+     "per_wk": 4.33,
+     "win": 38.5,
+     "pf": 0.94,
+     "net": -151,
+     "mo": -105,
+     "dd": -1114,
+     "avg_risk_pts": 80.7,
+     "avg_R": -0.015
+    }
+   },
+   "spans400": {
+    "2021-25": {
+     "n": 1709,
+     "per_wk": 8.17,
+     "win": 36.3,
+     "pf": 0.96,
+     "net": -15923,
+     "mo": -320,
+     "dd": -26302,
+     "avg_risk_pts": 40.9,
+     "avg_R": 0.011
+    },
+    "2026H1": {
+     "n": 219,
+     "per_wk": 8.9,
+     "win": 41.1,
+     "pf": 1.19,
+     "net": 7858,
+     "mo": 1342,
+     "dd": -10411,
+     "avg_risk_pts": 63.0,
+     "avg_R": 0.135
+    },
+    "2026H2": {
+     "n": 119,
+     "per_wk": 6.92,
+     "win": 42.9,
+     "pf": 1.23,
+     "net": 5009,
+     "mo": 1223,
+     "dd": -6841,
+     "avg_risk_pts": 64.1,
+     "avg_R": 0.151
+    },
+    "NovDec": {
+     "n": 26,
+     "per_wk": 4.33,
+     "win": 38.5,
+     "pf": 0.87,
+     "net": -629,
+     "mo": -440,
+     "dd": -2246,
+     "avg_risk_pts": 80.7,
+     "avg_R": -0.015
+    }
+   },
+   "eval50": {
+    "2021-25": {
+     "starts": 1017,
+     "pass10": 11.7,
+     "fail10": 0.0,
+     "pass30": 15.7,
+     "fail30": 0.0,
+     "med_days": 6
+    },
+    "2026H1": {
+     "starts": 106,
+     "pass10": 26.4,
+     "fail10": 0.0,
+     "pass30": 42.5,
+     "fail30": 0.0,
+     "med_days": 8
+    },
+    "2026H2": {
+     "starts": 57,
+     "pass10": 42.1,
+     "fail10": 0.0,
+     "pass30": 57.9,
+     "fail30": 0.0,
+     "med_days": 8
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "placebo_p": 0.3546,
+   "holm_p": 1.0,
+   "survivor": false
+  }
+ }
+}

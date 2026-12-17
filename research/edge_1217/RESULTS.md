@@ -12,6 +12,7 @@ sessions), costs in ($2.90 a micro round trip = MFFU $1.90 + 1 tick each side). 
 | Dalton next-day setups never tested here (spike rules, neutral-extreme day) | **0 of 2 pass** |
 | Helper C08: drift before 10:00 ET releases (Kurov et al. 2019) | real in 2021-25 (58% vs 51% on other days), gone in 2026; trade version Holm 0.86: **REJECTED** |
 | Helper C06 (NQ + ES part): noise-area momentum basket | NQ / ES daily P&L corr 0.73 (kill line 0.6), ES alone -$15,430: **KILLED** (a basket needs gold / crude) |
+| The inventory's last NQ gaps: DIX as a direction, open location vs value, Stochastic / CCI / Supertrend / Ichimoku / Heikin-Ashi | **0 of 7 pass**; the open-location table has no lead |
 | Predictability map (every time of day, 34 cells) | only lead = big opening move -> continues to the close; the repo's known Drive-T effect (real, too thin for prop risk) |
 | NQ minis instead of micros ($4.68 a mini vs $19 for 10 micros) | halves the cost, rescues **nothing**: the 7 earlier AMT rules lose even at ZERO cost in at least one span |
 | Other markets (MGC, MCL, M2K, MYM, 6E, ZN) | **needs data**: none in the repo, no free legit intraday futures source reachable; one-command battery being built for the owner's NinjaTrader export |
@@ -78,6 +79,28 @@ week) and lose the pick half. Dalton's spike rules and neutral-extreme days do n
   50/50 basket at $250 each +$12,984 (DD -$7,597). Daily P&L correlation NQ vs ES 0.73 (0.63-0.89 by span) > the 0.6 kill line:
   **KILLED**. Two equity indices are one bet; the basket idea only works with markets that move differently (gold, crude), which
   needs the export.
+
+## 1d. The inventory's last NQ gaps (addendum C, results_leftovers.json)
+Per micro (n / trades a week / PF / net $), 2021-25 / 2026 Jan-Jun / Jul-Oct:
+
+| Rule | 2021-25 | 2026 Jan-Jun | 2026 Jul-Oct | Nov-Dec | p (Holm) | verdict |
+|---|---|---|---|---|---|---|
+| DIXL: prior DIX in its top 20% (1 y) -> long 09:30-15:55 | 264 / 1.26 / 1.23 / +$9,069 | 5 / 0.20 / 9.53 / +$890 | 27 / 1.57 / 0.82 / -$774 | 0 | 0.068 (0.14) random days | REJECTED |
+| DIXS: prior DIX in its bottom 20% -> short | 176 / 0.84 / 1.08 / +$2,067 | 46 / 1.87 / 1.06 / +$620 (DD -$6,284) | 12 / 0.70 / 2.81 / +$3,195 | 17 / +$2,733 | 0.16 (0.16) | REJECTED |
+| STOCH 14,3,3 (5m) | 4,156 / 19.9 / 0.92 / -$18,017 | 432 / 17.6 / 0.94 / -$2,191 | 291 / 16.9 / 1.10 / +$2,291 | 0.85 | 0.69 (1.0) | REJECTED |
+| CCI 20 | 4,096 / 19.6 / 0.90 / -$21,257 | 452 / 18.4 / 0.91 / -$3,464 | 291 / 16.9 / 1.03 / +$741 | 0.67 | 0.85 (1.0) | REJECTED |
+| SUPERTREND 10,3 | 1,773 / 8.5 / 1.06 / +$5,559 | 202 / 8.2 / 1.04 / +$666 | 148 / 8.6 / 0.76 / -$3,041 | 0.95 | 0.035 (0.18) | REJECTED |
+| ICHIMOKU 9/26/52 | 1,389 / 6.6 / 0.95 / -$3,837 | 167 / 6.8 / 0.90 / -$1,354 | 116 / 6.7 / 1.30 / +$2,319 | 0.89 | 0.44 (1.0) | REJECTED |
+| HEIKIN-ASHI color change | 1,709 / 8.2 / 0.92 / -$6,944 | 219 / 8.9 / 1.17 / +$2,755 | 119 / 6.9 / 1.34 / +$2,847 | 0.94 | 0.35 (1.0) | REJECTED |
+
+- **DIX** (dark-pool buying share, data/GEX_1d.csv): only ever used here as a filter. As a next-day direction it is the 2021-25
+  bull-market drift with a tilt (long on every day made +$4,382 a micro in 2021-25; the top-20% days made +$9,069), and in
+  Jul-Oct 2026 the high-DIX longs lost (PF 0.82). Not stable.
+- **Open location vs yesterday's TPO value area** (the Dalton / mypivots open-location table): no cell is a lead. 2021-25 opens
+  inside value drift up +15.9 pts (t 1.67) and opens above value drift down (-13.6 / -36.0 pts), but 2026 flips most cells
+  (e.g. open below VAL: +81 pts on 9 days in Jan-Jun, -125 pts on 12 days in Jul-Oct).
+- **Indicator families** (Williams %R = an unsmoothed stochastic): 5-20 trades a week with PF 0.90-1.06 in 2021-25; the 2026 Jul-Oct
+  winners (Heikin-Ashi 1.34, Ichimoku 1.30) are the same strategies that lost 2021-25. Nothing to keep.
 
 ## 2. Look deeper: the NQ predictability map (predmap.md, predmap.json)
 Instead of one more named setup: for each time of day, how far does NQ keep going (or snap back) after its 30% biggest moves, vs the
