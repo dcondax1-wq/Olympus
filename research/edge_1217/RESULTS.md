@@ -207,6 +207,14 @@ the LIT study (lit-money-batch2) put that at +$36 / +$12 a month for LIT.
   results; selftest on a synthetic gold export; tests 24/24 (`tests.test_other_markets_battery`) + 33/33 (`tests.test_other_markets`).
 - **ES demo (the one other market we have, MES, 2025-04-14 .. 2026-12-15):** 0 of 13 rules pass; none is positive in both 2026
   halves with PF >= 1.15 and all trade under 1.1 a week (research/other_markets/ES_battery.json).
+- **The helper's v2.1 spec is wired (xmarket.py, 75a7ee39):** C02 volatility-state opening-range breakout (pit-open price +- 0.25 /
+  0.5 x ATR14, first cross by 12:00, stop = the other side, out 14:25 crude / 13:25 gold; gated on 20-day realized vol in the top
+  30% of its year) + the Drive-T port; C03 EIA R1 front-run / R2 fade / R3 break / R4 10:30-11:00 momentum; C07 on the 6E mini
+  with a high-VIX variant and the daylight-saving shift of the fixes; new C14 gold "Asia up, US down" (vs always-long), C24 crude
+  momentum into the settle, C25 gold flat-day breakout. MFFU's real round trips in the rules (MCL $1.16, MGC $2.20, 6E $5.12).
+  Checks on the data we have: the vol-state ORB on NQ 1.21 / 1.17 / 0.79 (plain) and 1.03 / 0.95 / 0.94 (vol-gated), on ES 0.89 /
+  1.04 / 0.61 and 0.73 / 0.88 / 0.30 (2021-25 / Jan-Jun / Jul-Oct): the gate does nothing on equity indices, which is what the
+  helper expected (Lundstrom's result is about crude); crude and gold need the export.
 - Commission estimates to replace with MFFU's real table (`--comm`): MGC / MCL $2.40, M6E $1.90, ZN (scored as 1 full note).
 
 ## 5. Research helper candidates (night-1217-edge-research)
