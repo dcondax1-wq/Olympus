@@ -1186,7 +1186,8 @@ class Account:
         if ent and ent["entry_t"] >= start - secs and ("entry", ent["entry_t"]) not in self.seen:
             self.seen.add(("entry", ent["entry_t"]))
             age = now - (ent["entry_t"] + secs)
-            why = ctx.get("entry_block") or (f"seen {age // 60} min late" if age > 2 * secs + 60 else None) or self.entry_block(now)
+            why = ctx.get("entry_block") or (f"seen {age // 60} min late" if age > 2 * secs + 60 else None) \
+                or self.router.bot_block(ent, now, st) or self.entry_block(now)
             why = why or self.router.opposite_open(1 if ent["dir"] == 1 else -1, exclude=self)
             fl = getattr(self.router.bot, "fleet", None)           # engine/fleet.py (off = None): no hedge vs a follower
             why = why or (fl.opposite_open(1 if ent["dir"] == 1 else -1) if fl is not None else None)
@@ -1436,6 +1437,51 @@ class AccountRouter:
 
     def killed(self) -> bool:
         return self._kill or bool(getattr(self.bot, "kill", False))
+
+    def bot_block(self, ent: dict, now, state: dict | None = None) -> str | None:
+        """night-1217 (audit): the bot-wide stops the bot's OWN LIT entry obeys (engine/live.py _route_primary + engine/guards), for
+        every extra account's LIT copy too. Only "feed stale" reached these accounts before, so (1) the owner's phone pause ("no new
+        entries until X") and the remote flatten's "no new entries until the next trading day" stopped Zlarior's own account while the
+        25K #2 and the Rapids kept taking LIT signals, and (2) a 1m entry first seen 90 s - 16 min after its fill bar opened (restart,
+        slow poll, late 1m bar) was refused on the bot's own account ("not chasing") but sent at MARKET here with the model's old stop
+        and a size from the old stop distance. Also the PC clock guard. A reason = not routed; only ever blocks. A check that fails
+        is skipped and noted (the bot's own guards fail open the same way; the adapter keeps its own caps)."""
+        bot = self.bot
+        day = trading_day(now)
+        if getattr(bot, "_no_entries_day", None) == day:
+            return "the owner flattened remotely today (no new entries until the next trading day)"
+        try:
+            st = state if isinstance(state, dict) else dict(getattr(bot, "state", None) or {})
+            if st.get("model") == "lit" and str(ent.get("tf") or "") == "1m":
+                from .live import LIT_MAX_LATE_S
+                lim = float((getattr(bot, "cfg", None) or {}).get("lit_max_late_s", LIT_MAX_LATE_S))
+                late = int(now) - int(ent["entry_t"])
+                if late > lim:
+                    return f"seen {late} s after its 1m fill bar opened (limit {lim:.0f} s) - not chasing"
+        except Exception as e:  # noqa: BLE001
+            self._note(f"extra accounts: late-entry check failed ({e.__class__.__name__}: {e})")
+        try:
+            from . import guards as G
+            c = G.config(bot)
+            out = list(G._owner_blocks(bot, c, int(now)))
+            p = G.clock_problem(bot, c)
+            if p:
+                out.append(p)
+            if out:
+                return "GUARD " + "; ".join(out)
+        except Exception as e:  # noqa: BLE001
+            self._note(f"extra accounts: guard check failed ({e.__class__.__name__}: {e})")
+        return None
+
+    def _note(self, text: str) -> None:
+        try:
+            ne = getattr(self.bot, "_note_error", None)
+            if callable(ne):
+                ne(text)
+                return
+        except Exception:  # noqa: BLE001
+            pass
+        print(f"[accounts] {text}")
 
     def opposite_open(self, d: int, exclude=None):
         """MFFU (and most firms) forbid long and short on the same underlying at the same time, also across your own

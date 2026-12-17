@@ -59,6 +59,7 @@ AREAS = {
 }
 AREAS["pc"].append("srvflag")   # f1-srvflag 2026-12-02: a running bot never posted as "server down" (tools/pc_report.server_up / ck)
 AREAS["fleet"].append("roomtext")   # f1-roomtext 2026-12-03: extra accounts' shown room / balance follow NinjaTrader
+AREAS["fleet"].append("extra_guards"); AREAS["nq"].append("extra_guards")   # night-1217: extra accounts obey the pause / remote-flatten day / 1m late limit; an account kill lasts its trading day
 AREAS["factory"] = ["factory"]   # empire-factory 2026-11-30: the strategy factory (tools/factory, research/factory/SPEC.md)
 AREAS["inventory"] = ["inventory"]   # night-1215-inventory: the permanent system inventory (tools/inventory_build.py, docs/SYSTEM_INVENTORY.md); fails on a new route / bot / task without an entry
 # audit D6 (2026-11-22): the PC self-test's suites that sat in no area (cloud landings never ran them)
