@@ -9,6 +9,9 @@ sessions), costs in ($2.90 a micro round trip = MFFU $1.90 + 1 tick each side). 
 | What | Result |
 |---|---|
 | New Market Profile rules (real TPO time profiles, never used as a trade condition here) | **0 of 3 pass** |
+| Dalton next-day setups never tested here (spike rules, neutral-extreme day) | **0 of 2 pass** |
+| Helper C08: drift before 10:00 ET releases (Kurov et al. 2019) | real in 2021-25 (58% vs 51% on other days), gone in 2026; trade version Holm 0.86: **REJECTED** |
+| Helper C06 (NQ + ES part): noise-area momentum basket | NQ / ES daily P&L corr 0.73 (kill line 0.6), ES alone -$15,430: **KILLED** (a basket needs gold / crude) |
 | Predictability map (every time of day, 34 cells) | only lead = big opening move -> continues to the close; the repo's known Drive-T effect (real, too thin for prop risk) |
 | NQ minis instead of micros ($4.68 a mini vs $19 for 10 micros) | halves the cost, rescues **nothing**: the 7 earlier AMT rules lose even at ZERO cost in at least one span |
 | Other markets (MGC, MCL, M2K, MYM, 6E, ZN) | **needs data**: none in the repo, no free legit intraday futures source reachable; one-command battery being built for the owner's NinjaTrader export |
@@ -49,6 +52,33 @@ every session): no rule passes a Builder 50K within 10 sessions more than 3.4% o
   direction from 10:00. 2021-25 PF 1.39 (+$2,105 a micro), then 2026 Jan-Jun PF 0.80 and Jul-Oct 0 of 6. The same 2021-25-only
   shape as most rejected ideas. REJECTED.
 
+## 1b. Tested tonight: two Dalton next-day setups never tested here (addendum A, results_dalton.json)
+Per micro (n / trades a week / PF / net $):
+
+| Rule | 2021-25 | 2026 Jan-Jun | 2026 Jul-Oct | placebo p (Holm 2) | verdict |
+|---|---|---|---|---|---|
+| SPIKE: a late-day spike (final hour >= 0.15 ADR beyond the day's range, close in it); next day go with it if bar 0 closes above the spike, against it if below its base | 68 / 0.33 / 0.79 / -$1,061 | 7 / 0.28 / 0.57 / -$337 | 1 / 0.06 / - / +$344 | 0.50 (0.50) | REJECTED |
+| NEX: neutral day (IB broken both ways) closing in its outer 15% -> next day with the close from 10:00 | 87 / 0.42 / 1.19 / +$975 | 5 / 0.20 / 0.84 / -$58 | 4 / 0.23 / 1.59 / +$158 | 0.19 (0.39) | REJECTED |
+
+At $400 risk SPIKE -$4,429 / -$1,490 / +$688, NEX -$872 / -$729 / -$566 (avg -0.25 to -0.40 R in 2026). Both are rare (0.2-0.4 a
+week) and lose the pick half. Dalton's spike rules and neutral-extreme days do not carry a mechanical edge on NQ.
+
+## 1c. Research helper candidates our data can test (addendum B)
+- **C08, drift before 10:00 ET releases** (ISM manufacturing / services, Conference Board confidence, UMich preliminary; dates
+  derived by rule and checked against the repo's calendar: ISM Nov 2 / Nov 4, CB Oct 27 / Nov 24 all match; 247 release days).
+  Hit test on 5m: the 09:40 -> 10:00 move points the right way for the 10:00 -> 10:05 release move **57.9% of 164 release days in
+  2021-25** (+5.9 pts a day) vs 50.7% of 687 ordinary days (binomial p ~ 0.02): the published effect is visible. In 2026 it is gone:
+  56.5% of 23 (mean -6.1 pts) in Jan-Jun, 45.5% of 11 (-12.0 pts) in Jul-Oct, 33% of 6 in Nov-Dec. The tradeable 1m version (enter
+  09:58, out 10:05 / 10:15, $3.90 a micro with news slippage; 2026 only, 1m bars start 2025-12-29): best k 1.0 / 10:05 PF 1.16 / 2.01
+  (+$123 / +$223 a micro, +$123 / +$764 at $400 risk: the stops are ~105 pts, so $400 buys 1 micro), 0.8 trades a week, coin-flip
+  placebo p 0.22, **Holm 0.86** (4 variants). REJECTED: too rare, too small, not separable from chance, decayed (the paper's sample
+  ends 2014; early-access practices stopped in 2013).
+- **C06, noise-area momentum basket (NQ + ES part)**: the repo's NQ rule `na_vm125_1000_n99_fixed` unchanged on ES (MES $5/pt),
+  2025-04-14 .. 2026-12-15, $500 risk: NQ alone +$41,199 (PF on days 1.51, max DD -$10,133), **ES alone -$15,430** (0.81, -$20,190),
+  50/50 basket at $250 each +$12,984 (DD -$7,597). Daily P&L correlation NQ vs ES 0.73 (0.63-0.89 by span) > the 0.6 kill line:
+  **KILLED**. Two equity indices are one bet; the basket idea only works with markets that move differently (gold, crude), which
+  needs the export.
+
 ## 2. Look deeper: the NQ predictability map (predmap.md, predmap.json)
 Instead of one more named setup: for each time of day, how far does NQ keep going (or snap back) after its 30% biggest moves, vs the
 1.45 pts a micro round trip costs? 34 cells x 4 spans (mean forward pts in the move's direction, t-stat):
@@ -84,8 +114,12 @@ the LIT study (lit-money-batch2) put that at +$36 / +$12 a month for LIT.
   on the same export with that market's tick, $ per point, costs and pit-session hours.
 
 ## 5. Research helper candidates (night-1217-edge-research)
-Pending (CANDIDATES.md expected from ~01:30 ET).
+v1 (10 candidates, commit 77d0e01e): C08 and the NQ/ES part of C06 tested above (both rejected). C01 (LIT on MGC / MCL / M2K /
+MYM), C02 (pit-open drive on gold / crude), C03 (crude EIA Wednesday), C07 (FX-fix cycle), C09 (6E London Asian-range break),
+C10 (round-number cascades / bounces) need the owner's other-market export: **needs-data**. C04 / C05 need the PC's tick year
+(NQ / ES order flow): **needs-data**. v2 (~01:30 ET): see below when it lands.
 
 ## Files
-DESIGN.md (pre-registration) · tpo.py -> results_tpo.json · predmap.py -> predmap.json / predmap.md · minis.py -> minis.json ·
-INVENTORY.md (what was tested before, family -> verdict).
+DESIGN.md (pre-registration + addenda) · tpo.py -> results_tpo.json (batch 1), results_dalton.json (addendum A) · predmap.py ->
+predmap.json / predmap.md · minis.py -> minis.json · c08_prerelease.py -> c08.json · c06_basket.py -> c06.json ·
+INVENTORY_TESTS.md (what was tested before, family -> verdict, gaps).

@@ -1,6 +1,7 @@
 {
  "made": "2026-12-17",
- "design": "research/edge_1217/DESIGN.md (commit 4682c249)",
+ "batch": "1",
+ "design": "research/edge_1217/DESIGN.md (batch 1: 4682c249, addendum A: 47eec21e)",
  "cost_per_micro_rt": 2.9,
  "cost_per_microeq_mini": 1.468,
  "data_last_day": "2026-12-15",

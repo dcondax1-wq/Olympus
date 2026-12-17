@@ -290,7 +290,57 @@ def s_shape(days, k):
     return ("mkt", 5, d, stop, None)          # signal at the 09:55 bar's close -> entry at the 10:00 bar's open
 
 
-SIG = {"EXF": s_exf, "POF": s_pof, "PRB": s_prb, "EXB": s_exb, "SHAPE": s_shape}
+def s_spike(days, k):
+    """ADDENDUM A: Dalton spike rules (late-day breakout; next-day open accepts or rejects it)."""
+    x = days[k]
+    p = x.prev
+    if p is None or not np.isfinite(p.adr) or len(p.o) < 78 or len(x.o) < 3:
+        return None
+    hp, lp = p.h[:66].max(), p.l[:66].min()
+    fh, fl = p.h[66:].max(), p.l[66:].min()
+    up = fh >= hp + 0.15 * p.adr and p.c[-1] > hp
+    dn = fl <= lp - 0.15 * p.adr and p.c[-1] < lp
+    if up == dn:
+        return None
+    c0 = x.c[0]
+    if up:
+        base, top = hp, p.H
+        if c0 > top:
+            return ("mkt", 0, 1, min(x.l[0], top) - TICK, None)
+        if c0 < base:
+            return ("mkt", 0, -1, max(x.h[0], base) + TICK, None)
+        return None
+    base, bot = lp, p.L
+    if c0 < bot:
+        return ("mkt", 0, -1, max(x.h[0], bot) + TICK, None)
+    if c0 > base:
+        return ("mkt", 0, 1, min(x.l[0], base) - TICK, None)
+    return None
+
+
+def s_nex(days, k):
+    """ADDENDUM A: neutral-extreme day (IB extended both ways, close in the outer 15%) -> next-day continuation from 10:00."""
+    x = days[k]
+    p = x.prev
+    if p is None or len(p.o) < 78 or len(x.o) < 8:
+        return None
+    ibh, ibl = p.h[:12].max(), p.l[:12].min()
+    if not (p.h[12:].max() > ibh and p.l[12:].min() < ibl):
+        return None
+    R = p.H - p.L
+    if R <= 0:
+        return None
+    pos = (p.c[-1] - p.L) / R
+    d = 1 if pos >= 0.85 else -1 if pos <= 0.15 else 0
+    if not d:
+        return None
+    stop = (x.l[:6].min() - TICK) if d > 0 else (x.h[:6].max() + TICK)
+    return ("mkt", 5, d, stop, None)
+
+
+SIG = {"EXF": s_exf, "POF": s_pof, "PRB": s_prb, "EXB": s_exb, "SHAPE": s_shape, "SPIKE": s_spike, "NEX": s_nex}
+BATCHES = {"1": (RULES, CANDIDATES, CONTROLS, "results_tpo.json"),
+           "A": (("SPIKE", "NEX"), ("SPIKE", "NEX"), (), "results_dalton.json")}
 
 
 def _run(x, sg, d_over=None):
@@ -496,13 +546,14 @@ def survivor(row, p_adj):
     return bool(ok)
 
 
-def main(seeds=1000, path=None, out="results_tpo.json"):
+def main(seeds=1000, path=None, batch="1"):
+    rules_b, cands_b, ctrls_b, out = BATCHES[batch]
     days = load(path)
     amt = _amt()
     la = amt.lit_atlas()
     all_dates = [x.date for x in days]
     T_by, R = {}, {}
-    for rule in RULES:
+    for rule in rules_b:
         T = trades(days, rule)
         T_by[rule] = T
         row = report_rule(T, days, la, all_dates, amt)
@@ -511,16 +562,16 @@ def main(seeds=1000, path=None, out="results_tpo.json"):
         S = row["spans"]
         print(rule, " | ".join(f"{s}: n {S[s].get('n', 0)} pf {S[s].get('pf')} net {S[s].get('net')}" for s in SPANS),
               "| p", row["placebo_p"], flush=True)
-    adj = holm([R[r]["placebo_p"] if R[r]["placebo_p"] is not None else 1.0 for r in CANDIDATES])
-    for r, a in zip(CANDIDATES, adj):
+    adj = holm([R[r]["placebo_p"] if R[r]["placebo_p"] is not None else 1.0 for r in cands_b])
+    for r, a in zip(cands_b, adj):
         R[r]["holm_p"] = round(a, 4)
         R[r]["survivor"] = survivor(R[r], a)
-    for r in CONTROLS:
+    for r in ctrls_b:
         R[r]["holm_p"] = None
         R[r]["survivor"] = False
         R[r]["control"] = True
     # PORT: candidates positive with PF >= 1.10 in the pick half (2026 H1)
-    pick = [r for r in CANDIDATES if R[r]["spans"]["2026H1"].get("n", 0)
+    pick = [r for r in cands_b if R[r]["spans"]["2026H1"].get("n", 0)
             and R[r]["spans"]["2026H1"]["net"] > 0 and (R[r]["spans"]["2026H1"]["pf"] or 0) >= 1.10]
     port = {"members": pick}
     if pick:
@@ -544,7 +595,7 @@ def main(seeds=1000, path=None, out="results_tpo.json"):
                          "P_pct": round(100 * np.mean([x.shape == 1 for x in dd]), 1),
                          "b_pct": round(100 * np.mean([x.shape == -1 for x in dd]), 1),
                          "row_pts_median": float(np.median([x.r for x in dd]))}
-    res = {"made": "2026-12-17", "design": "research/edge_1217/DESIGN.md (commit 4682c249)", "cost_per_micro_rt": COST,
+    res = {"made": "2026-12-17", "batch": batch, "design": "research/edge_1217/DESIGN.md (batch 1: 4682c249, addendum A: 47eec21e)", "cost_per_micro_rt": COST,
            "cost_per_microeq_mini": COST_MINI, "data_last_day": all_dates[-1], "seeds": seeds, "rules": R, "PORT": port,
            "profile_facts": facts}
     json.dump(res, open(os.path.join(HERE, out), "w"), indent=1, default=float)
@@ -555,6 +606,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, default=1000)
     ap.add_argument("--path", default=None)
-    ap.add_argument("--out", default="results_tpo.json")
+    ap.add_argument("--batch", default="1", choices=sorted(BATCHES))
     a = ap.parse_args()
-    main(a.seeds, a.path, a.out)
+    main(a.seeds, a.path, a.batch)
