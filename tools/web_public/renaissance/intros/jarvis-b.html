@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<title>JARVIS intro: voice</title>
+<!-- JARVIS intro B, "Voice" (day-1217-intro-jarvis). A cloud of light pulls together into a sphere that breathes like a voice (no sound):
+     every word of the greeting swells it, and the words appear under it as it "speaks" them (the real New York time of day, then the real
+     systems line from the PC's live report). Then the sphere draws in, becomes the reactor's core at the HUD's own place, its voice ring
+     settles into the HUD's ring of bars and the HUD's rings fade up around it before the fade.
+     Kit: intros/jarvis-kit.js. Not linked from any page yet (the owner picks). -->
+</head>
+<body>
+<script type="module">
+import { run, K } from './jarvis-kit.js';
+
+const ICE = '#5fd6ff', DEEP = '#2aa8ff', GOLD = '#f1c14b';
+const LEN = 4.1;
+
+run({
+  id: 'jarvis-b', length: LEN, bloom: { strength: 1.05, radius: 0.6, threshold: 0.1 },
+  build(ctx) {
+    const { THREE } = ctx, TAU = K.TAU, rnd = K.rng(2026);
+    const scene = new THREE.Scene(), camera = ctx.camera(34);
+    const col = (h, k = 1) => new THREE.Color(h).multiplyScalar(k);
+    const bloomO = { strength: 1.05 };
+    const root = new THREE.Group(); scene.add(root);
+
+    /* ---------------------------------------------------------------- the words it speaks (real only) and their timing */
+    /* built once the data is in (it lands within 1.2 s; the orb gathers meanwhile), so live and film read the same words */
+    let F = null, words = null, beats = [], wEls = [], tN = null;
+    const T0 = 1.25, T1 = 2.95, gapL = 0.16;
+    function ensureWords(t) {
+      if (words || (!ctx.data && t < 1.18)) return;
+      F = ctx.data || { has: false };
+      const line1 = ctx.greet + '.', line2 = F.has ? (F.systems || (F.boot ? F.boot.replace(/^[^.]*\.\s*/, '') : '')) : '';
+      const w1 = line1.split(' '), w2 = line2 ? line2.split(' ') : [];
+      words = [];
+      const total = [...w1, ...w2].reduce((s, w) => s + 0.6 + w.length, 0) || 1;
+      let at = T0; const span = T1 - T0 - (w2.length ? gapL : 0);
+      for (const [li, ws] of [[0, w1], [1, w2]]) {
+        if (li === 1) at += gapL;
+        for (const w of ws) { const d = span * (0.6 + w.length) / total; words.push({ w, li, at, d }); at += d; }
+      }
+      const r2 = K.rng(77);
+      for (const x of words) { const n = Math.max(1, Math.round(x.w.replace(/[^a-z0-9]/gi, '').length / 3.2)); for (let i = 0; i < n; i++) beats.push({ at: x.at + x.d * (i / n) + 0.02, amp: 0.55 + 0.45 * r2(), len: x.d / n }); }
+      wEls = words.map((x) => ctx.text(x.li ? 'jt-s' : 'jt-g', x.w));
+      tN.textContent = F.price || '';
+    }
+    /* the voice envelope: one swell per syllable-ish beat of each word (deterministic) */
+    const env = (t) => { let e = 0; for (const b of beats) { const u = t - b.at; if (u < -0.03 || u > b.len + 0.25) continue; const a = u < 0 ? (u + 0.03) / 0.03 : Math.exp(-u / (b.len * 0.55 + 0.04)); e = Math.max(e, a * b.amp); } return e; };
+
+    /* ---------------------------------------------------------------- the orb: N points on a sphere, moved in the vertex shader */
+    const N = ctx.lite ? 5200 : 10000;
+    const dir = new Float32Array(N * 3), seed = new Float32Array(N * 4), pos = new Float32Array(N * 3), cl = new Float32Array(N * 3);
+    const ga = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < N; i++) {
+      const y = 1 - (i + 0.5) / N * 2, r = Math.sqrt(1 - y * y), th = ga * i + (rnd() - 0.5) * 0.02, sh = 0.97 + rnd() * 0.06;
+      dir[i * 3] = Math.cos(th) * r * sh; dir[i * 3 + 1] = y * sh; dir[i * 3 + 2] = Math.sin(th) * r * sh;
+      /* start: a wide cloud around the screen (shell 2.5-7 radii out, swirled) */
+      const sa = rnd() * TAU, sb = Math.acos(2 * rnd() - 1), sr = 1.5 + Math.pow(rnd(), 0.8) * 2.6;
+      pos[i * 3] = Math.sin(sb) * Math.cos(sa) * sr; pos[i * 3 + 1] = Math.cos(sb) * sr * 1.5; pos[i * 3 + 2] = Math.sin(sb) * Math.sin(sa) * sr - 1.5;
+      seed[i * 4] = rnd(); seed[i * 4 + 1] = rnd(); seed[i * 4 + 2] = rnd() < 0.03 ? 1 : 0; seed[i * 4 + 3] = 0.9 + rnd() * 1.2;
+      const c = new THREE.Color(seed[i * 4 + 2] ? GOLD : rnd() < 0.3 ? DEEP : ICE); cl[i * 3] = c.r; cl[i * 3 + 1] = c.g; cl[i * 3 + 2] = c.b;
+    }
+    const og = new THREE.BufferGeometry();
+    og.setAttribute('position', new THREE.BufferAttribute(pos, 3)); og.setAttribute('aDir', new THREE.BufferAttribute(dir, 3));
+    og.setAttribute('aSeed', new THREE.BufferAttribute(seed, 4)); og.setAttribute('color', new THREE.BufferAttribute(cl, 3));
+    const orbM = new THREE.ShaderMaterial({
+      uniforms: { uT: { value: 0 }, uS: { value: 100 }, uAmp: { value: 0 }, uGather: { value: 0 }, uPx: { value: ctx.dpr }, uD: { value: 800 }, uTex: { value: K.dotTex() },
+        uRot: { value: 0 }, uTilt: { value: 0.35 }, uA: { value: 1 }, uSize: { value: 1 }, uFold: { value: 0 } },
+      vertexShader: `attribute vec3 aDir; attribute vec4 aSeed; uniform float uT; uniform float uS; uniform float uAmp; uniform float uGather; uniform float uPx; uniform float uD;
+        uniform float uRot; uniform float uTilt; uniform float uSize; uniform float uFold; varying vec3 vC; varying float vA;
+        vec3 ry(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z); }
+        vec3 rx(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x, c * p.y - s * p.z, s * p.y + c * p.z); }
+        void main(){
+          vec3 d = aDir;
+          /* the voice: standing waves over the sphere, louder = taller; a slow breathing underneath */
+          float w1 = sin(d.x * 5.3 + uT * 7.1) * sin(d.y * 4.1 - uT * 6.3) * sin(d.z * 5.9 + uT * 5.2);
+          float w2 = sin(d.y * 11. + uT * 13.) * sin(d.x * 9. - uT * 11.) ;
+          float disp = uAmp * (.3 * w1 + .09 * w2) + .018 * sin(uT * 2.2 + d.y * 3.);
+          vec3 sph = d * uS * (1. + disp);
+          /* gather: each point leaves the cloud on its own delay and swirls in */
+          float k = clamp((uGather - aSeed.x * .45) / .55, 0., 1.); float e = 1. - pow(1. - k, 3.);
+          vec3 cloud = ry(position * uS, (1. - e) * 2.4 * (aSeed.y - .5));
+          vec3 p = mix(cloud, sph, e);
+          p = rx(ry(p, uRot), uTilt * (1. - uFold));
+          vec4 mv = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * mv;
+          vec3 n = normalize(p + vec3(1e-4)); float depth = n.z * .5 + .5;
+          float rim = pow(1. - abs(n.z), 2.2) * e;            /* the hologram's bright edge */
+          float hot = clamp(disp * 4., 0., 1.);
+          vec3 c = color * (.35 + 1.1 * depth) + vec3(.45, .85, 1.) * rim * 1.9 + vec3(1.) * hot * .9;
+          vC = c * (1. + aSeed.z * 1.2) * (1.1 + uAmp * .9);
+          vA = mix(.7, (.22 + .78 * depth) * (.7 + .6 * rim), e);
+          gl_PointSize = max(1., aSeed.w * (1.25 + hot * 1.4 + rim * .5) * uSize * uPx * uD / max(1., -mv.z));
+        }`,
+      fragmentShader: `uniform sampler2D uTex; uniform float uA; varying vec3 vC; varying float vA;
+        void main(){ float a = texture2D(uTex, gl_PointCoord).a * vA * uA; gl_FragColor = vec4(vC * a, a); }`,
+      vertexColors: true, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+    });
+    ctx.pxMats.add(orbM);
+    const orb = new THREE.Points(og, orbM); orb.frustumCulled = false; root.add(orb);
+
+    /* ---------------------------------------------------------------- glow behind the orb + the reactor core it becomes */
+    const glow = (c, soft, size) => { const m = new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 }, uC: { value: c } },
+      vertexShader: 'varying vec2 vU; void main(){ vU = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: `uniform float uA; uniform vec3 uC; varying vec2 vU; void main(){ float d = length(vU); float g = exp(-d * d * ${soft.toFixed(1)}) - exp(-${soft.toFixed(1)}); gl_FragColor = vec4(uC * max(0., g) * uA, 1.); }`,
+      transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
+      const me = new THREE.Mesh(new THREE.PlaneGeometry(size, size), m); root.add(me); return me; };
+    const halo = glow(col(DEEP, 0.16), 2.4, 2), core = glow(col('#9fe8ff', 1.0), 11, 0.6), hot = glow(col('#ffffff', 1.4), 7, 0.2);
+
+    /* the HUD's rings it lands in: one merged mesh (ticks at 0.955, segments at 0.843, the grid, the core cells, the gold ring) */
+    const P = [], I = [], C = [], A = []; let nv = 0;
+    const put = (s, c, ang) => { for (const v of s.P) P.push(v); for (const i of s.I) I.push(nv + i); for (let j = 0; j < s.n; j++) { C.push(c.r, c.g, c.b); A.push(ang); } nv += s.n; };
+    for (let i = 0; i < 180; i++) { const a = i / 180 * TAU, long = i % 15 === 0, gold = i % 45 === 0, ro = 0.955, ri = ro - (long ? 0.05 : 0.022), wA = long ? 0.0062 : 0.0034; put(K.arcStrip(ri, ro, a - wA, a + wA, 1), gold ? col(GOLD, 1.8) : col(ICE, long ? 1.0 : 0.45), a); }
+    put(K.arcStrip(0.982, 0.988, 0, TAU, 256), col(ICE, 0.4), 0);
+    for (let i = 0; i < 12; i++) { const big = i % 3 === 0, a0 = i / 12 * TAU + 0.05, a1 = a0 + (big ? 0.42 : 0.24), hw = big ? 0.0155 : 0.0095; put(K.arcStrip(0.843 - hw, 0.843 + hw, a0, a1), big ? col(ICE, 1.2) : col(DEEP, 0.9), a0); }
+    for (const r of [0.22, 0.38, 0.5, 0.62]) put(K.arcStrip(r - 0.0025, r + 0.0025, 0, TAU, 160), col(ICE, 0.22), 0);
+    const Q = TAU / 4, gap = 0.16, w = 0.035;
+    for (let i = 0; i < 4; i++) { const a0 = -Math.PI * 0.75 + i * Q - (Q - gap) / 2, a1 = a0 + Q - gap; put(K.arcStrip(0.7 - w / 2, 0.7 + w / 2, -a1, -a0), col(ICE, 0.2), -a0); put(K.arcStrip(0.7 + w * 0.9 - 0.003, 0.7 + w * 0.9 + 0.003, -a1, -a0), col(ICE, 0.6), -a0); }
+    const nRing = nv;
+    for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; put(K.arcStrip(0.126, 0.168, a + 0.07, a + TAU / 10 - 0.07, 12), col(ICE, 1.2), 9); }
+    put(K.arcStrip(0.183, 0.19, 0, TAU, 128), col(GOLD, 1.8), 9);
+    const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); hg.setAttribute('aC', new THREE.Float32BufferAttribute(C, 3));
+    hg.setAttribute('aAng', new THREE.Float32BufferAttribute(A, 1)); hg.setIndex(I);
+    const hudM = new THREE.ShaderMaterial({ uniforms: { uRing: { value: 0 }, uCore: { value: 0 }, uDraw: { value: 0 } },
+      vertexShader: 'attribute vec3 aC; attribute float aAng; varying vec3 vC; varying float vAng; varying float vR; void main(){ vC = aC; vAng = aAng; vR = length(position.xy); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: `uniform float uRing; uniform float uCore; varying vec3 vC; varying float vAng; varying float vR;
+        void main(){ float a = vAng > 8. ? uCore : uRing * smoothstep(.0, .3, uRing * 1.4 - (1. - vR) * .4); gl_FragColor = vec4(vC * a, 1.); }`,
+      transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    const hud = new THREE.Mesh(hg, hudM); hud.frustumCulled = false; root.add(hud);
+
+    /* ---------------------------------------------------------------- the voice ring: 96 bars around the orb -> the HUD's 72 at 0.36 */
+    const NB = 72, wpos = new Float32Array(NB * 4 * 3), widx = [];
+    for (let i = 0; i < NB; i++) { const b = i * 4; widx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
+    const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.BufferAttribute(wpos, 3)); wg.setIndex(widx);
+    const wm = new THREE.MeshBasicMaterial({ color: col(ICE, 1.3), transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    const wave = new THREE.Mesh(wg, wm); wave.frustumCulled = false; root.add(wave);
+    function waveAt(t, rw, lvl, scaleLen, hw) {
+      for (let i = 0; i < NB; i++) {
+        const a = i / NB * TAU + Math.PI / 2, n = 0.5 + 0.5 * Math.sin(i * 1.7 + t * 9) * Math.cos(i * 0.6 - t * 5);
+        const len = scaleLen * (0.012 + lvl * 0.13 * (0.35 + 0.65 * Math.abs(n))), c = Math.cos(a), s = Math.sin(a), tx = -s * hw, ty = c * hw;
+        wpos.set([c * rw + tx, s * rw + ty, 0, c * rw - tx, s * rw - ty, 0, c * (rw + len) + tx, s * (rw + len) + ty, 0, c * (rw + len) - tx, s * (rw + len) - ty, 0], i * 12);
+      }
+      wg.attributes.position.needsUpdate = true;
+    }
+
+    /* ---------------------------------------------------------------- words */
+    const tK = ctx.text('jt-k c', 'J.A.R.V.I.S.');
+    const tNk = ctx.text('jt-m c jt-hi', 'NQ'); tN = ctx.text('jt-n c', '');
+    let measured = false, lineW = [0, 0], wW = [];
+    function measure() { if (!words) return; wW = wEls.map((e) => e.getBoundingClientRect().width); const sp = [8, 5]; lineW = [0, 0]; words.forEach((x, i) => { lineW[x.li] += wW[i] + (lineW[x.li] ? sp[x.li] : 0); }); measured = wW.every((v) => v > 0); }
+
+    function update(t) {
+      ensureWords(t);
+      const T = ctx.target, R = T.R, dist = ctx.dist(camera);
+      camera.position.set(0, 0, dist); camera.lookAt(0, 0, 0); camera.near = dist * 0.05; camera.far = dist * 10; camera.updateProjectionMatrix();
+      orbM.uniforms.uD.value = dist;
+      /* where the orb lives: a touch above the HUD's centre while it speaks, exactly on it at the end */
+      const fold = K.inOut(K.k(t, 2.95, 3.6));
+      const S = K.lerp(Math.min(R * 0.66, ctx.w * 0.3), R * 0.15, fold);
+      root.position.set(ctx.sx(T.cx), ctx.sy(T.cy), 0);
+      const amp = env(t) * (1 - fold), breath = 0.06 * (1 - fold);
+      orbM.uniforms.uT.value = t; orbM.uniforms.uS.value = S; orbM.uniforms.uAmp.value = amp + breath * (0.5 + 0.5 * Math.sin(t * 2.4));
+      orbM.uniforms.uGather.value = K.k(t, 0.0, 1.05); orbM.uniforms.uRot.value = t * 0.55 + 0.6; orbM.uniforms.uTilt.value = 0.38; orbM.uniforms.uFold.value = fold;
+      orbM.uniforms.uSize.value = K.lerp(1, 0.55, fold); orbM.uniforms.uA.value = 1 - 0.85 * K.smooth(t, 3.25, 3.75);
+      halo.scale.setScalar(S * 2.1); halo.material.uniforms.uA.value = K.smooth(t, 0.4, 1.2) * (0.6 + amp * 1.2) * (1 - 0.8 * fold);
+      core.scale.setScalar(K.lerp(S * 1.6, R, K.smooth(t, 2.95, 3.4))); core.material.uniforms.uA.value = K.smooth(t, 3.05, 3.5) * (1 + 0.035 * Math.sin(t * 2)) + (1 - fold) * K.smooth(t, 0.9, 1.3) * (0.12 + amp * 0.45);
+      hot.scale.setScalar(R); hot.material.uniforms.uA.value = K.smooth(t, 2.9, 3.3) * (1 + 1.6 * Math.exp(-Math.max(0, t - 3.3) * 6) * K.smooth(t, 3.1, 3.3));
+      hud.scale.setScalar(R); hudM.uniforms.uRing.value = K.smooth(t, 3.0, 3.7) * 0.9; hudM.uniforms.uCore.value = K.smooth(t, 3.15, 3.55);
+      hud.rotation.z = 0;
+      /* the voice ring: around the orb while it speaks, the HUD's bars at 0.36 R when it lands */
+      const rw = K.lerp(S * 1.22, R * 0.36, fold);
+      wm.opacity = K.smooth(t, 0.7, 1.2);
+      waveAt(t, rw, K.lerp(0.25 + amp * 1.6, 0.06, fold), K.lerp(R * 1.25, R, fold), 0.7);
+      bloomO.strength = 1.05 + amp * 0.25 - 0.4 * K.smooth(t, 3.2, 3.75);
+
+      /* words: the greeting (big) and the systems line, each word as it is spoken; then they glide to the HUD's boot line */
+      if (!measured) measure();
+      const y1 = T.cy + Math.min(R * 0.66, ctx.w * 0.3) * 1.22 + R * 0.26 + 26, y2 = y1 + 30;
+      const yb = [Math.min(y1, ctx.h - 150), Math.min(y2, ctx.h - 120)];
+      const fy = K.lerp(0, (T.bootY - 22) - yb[0], fold);
+      const sp = [8, 5], x0 = [T.cx - lineW[0] / 2, T.cx - lineW[1] / 2], xc = [0, 0];
+      if (words) words.forEach((x, i) => {
+        const k = K.k(t, x.at - 0.02, x.at + Math.min(0.22, x.d * 0.8)), e = K.out3(k);
+        const xx = x0[x.li] + xc[x.li]; xc[x.li] += wW[i] + sp[x.li];
+        ctx.place(wEls[i], xx, yb[x.li] + fy + (1 - e) * 8, { ax: 0, ay: 0.5, a: e, blur: (1 - e) * 6 });
+      });
+      const kk = K.smooth(t, 0.35, 0.8) * (1 - K.smooth(t, 2.6, 3.0));
+      ctx.place(tK, T.cx, T.cy - Math.min(R * 0.66, ctx.w * 0.3) * 1.55 - 6, { a: kk, blur: (1 - kk) * 3 });
+      ctx.place(tNk, T.cx, T.midY - 18, { a: F && F.price ? K.smooth(t, 3.25, 3.55) * 0.85 : 0 });
+      ctx.place(tN, T.cx, T.midY, { a: F && F.price ? K.smooth(t, 3.25, 3.55) : 0 });
+    }
+    return { scene, camera, update, bloom: bloomO };
+  },
+});
+</script>
+</body>
+</html>
