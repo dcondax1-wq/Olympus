@@ -18,7 +18,7 @@ sessions), costs in ($2.90 a micro round trip = MFFU $1.90 + 1 tick each side). 
 | How strong must a real edge be? (bar_power.py, synthetic edges, 20-pt stops) | at 3 trades a week the bar passes a true PF 1.20 (after costs) strategy **21%** of the time, PF 1.37 58%, PF 1.80 92%; a 50K eval in 10 sessions passes only 25-35% even at PF 1.80 |
 | NQ minis instead of micros ($4.68 a mini vs $19 for 10 micros) | halves the cost, rescues **nothing**: the 7 earlier AMT rules lose even at ZERO cost in at least one span |
 | Other markets (MGC, MCL, M2K, MYM, 6E, ZN) | **needs data**: none in the repo, no free legit intraday futures source reachable; one-command battery being built for the owner's NinjaTrader export |
-| Research helper candidates (v1 + v2.1, 22 ideas) | testable ones run (C06, C08, C11, C20, C23): **0 pass**; the 14 market-specific rules are wired for the export |
+| Research helper candidates (v1 + v2.1, 22 ideas) | testable ones run (C06, C08, C11, C20, C23): **0 pass**; 12 market-specific rule groups (34 variants) are wired for the export |
 
 **Every rule tested tonight in one protocol table (trades/week, PF, net $, $/month, max DD, $400-risk $, eval speed, placebo):
 `TABLE.md`** (generated from the result files by `results_table.py`, no hand-copied numbers).
@@ -211,7 +211,9 @@ the LIT study (lit-money-batch2) put that at +$36 / +$12 a month for LIT.
   0.5 x ATR14, first cross by 12:00, stop = the other side, out 14:25 crude / 13:25 gold; gated on 20-day realized vol in the top
   30% of its year) + the Drive-T port; C03 EIA R1 front-run / R2 fade / R3 break / R4 10:30-11:00 momentum; C07 on the 6E mini
   with a high-VIX variant and the daylight-saving shift of the fixes; new C14 gold "Asia up, US down" (vs always-long), C24 crude
-  momentum into the settle, C25 gold flat-day breakout. MFFU's real round trips in the rules (MCL $1.16, MGC $2.20, 6E $5.12).
+  momentum into the settle, C25 gold flat-day breakout, C13 gold settlement momentum, C16 FOMC-day long euro. Not wired (documented
+  in xmarket.py): C17 (its rule holds across MFFU's 16:10 close), C18 (discretionary node choice), C19 (needs 2010-20 history),
+  C15 (an overlay once 3+ markets exist). MFFU's real round trips in the rules (MCL $1.16, MGC $2.20, 6E $5.12).
   Checks on the data we have: the vol-state ORB on NQ 1.21 / 1.17 / 0.79 (plain) and 1.03 / 0.95 / 0.94 (vol-gated), on ES 0.89 /
   1.04 / 0.61 and 0.73 / 0.88 / 0.30 (2021-25 / Jan-Jun / Jul-Oct): the gate does nothing on equity indices, which is what the
   helper expected (Lundstrom's result is about crude); crude and gold need the export.
@@ -231,8 +233,8 @@ change that, in this order:
 1. **Other-market 1-minute history (biggest, 10 min a market):** NinjaTrader 8 > Tools > Historical Data > Export, Last, Minute 1,
    01/01/2021 to today, instruments `MCL ##-##` and `MGC ##-##` first (crude moves against NQ in 2026, gold ~0 correlation; MFFU
    round trips $1.16 / $2.20), then `M2K ##-##`, `MYM ##-##`, `6E ##-##` (docs/OTHER_MARKETS.md, steps 1-4). Then ONE line runs
-   everything on every exported market: `python -X utf8 tools/other_markets_battery.py all` (AMT + TPO rules + the helper's 14
-   market rules, MFFU costs built in), plus LIT itself per market: `python -X utf8 tools/other_markets.py MCL --comm 1.16` /
+   everything on every exported market: `python -X utf8 tools/other_markets_battery.py all` (AMT + TPO rules + the helper's market
+   rules: 12 groups, 34 variants, MFFU costs built in), plus LIT itself per market: `python -X utf8 tools/other_markets.py MCL --comm 1.16` /
    `... MGC --comm 2.20`. What it would show: whether the volatility-state crude breakout (published +13-36 bps a day out of sample,
    only in volatile crude) and LIT hold on markets that do not move with NQ, which is the only way to build the basket that makes
    thin edges carry prop risk.

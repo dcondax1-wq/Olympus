@@ -630,6 +630,55 @@ def c24(B, M, variant):
     return out
 
 
+
+def _fomc():
+    e = pd.read_csv(os.path.join(ROOT, "data", "news", "events.csv"))
+    return set(e.date[e.event.str.contains("FOMC rate decision", case=False)].astype(str))
+
+
+def c16(B, M, variant):
+    """Helper v2.1 C16 FOMC-day short USD (Brusa, Savor & Wilson 2020): long 6E from the 18:00 open on FOMC eve to 15:55 on the
+    FOMC day (one Globex day), stop 1 x ATR14 (catastrophic). ~8 a year: low power by design."""
+    fomc = _fomc()
+    out = []
+    for t in B.days:
+        ds = B.dstr[t]
+        atr = B.atr14.get(int(t), np.nan)
+        if ds not in fomc or not np.isfinite(atr):
+            continue
+        a, z = B.win((t - 1) * 1440 + 1080, t * 1440 + 955)
+        if z - a < 10 or B.key[a] > (t - 1) * 1440 + 1080 + 2 * B.tf:
+            continue
+        tr = trade(B, M, a, z - 1, 1, B.O[a] - atr, day=ds)
+        if tr:
+            out.append(tr)
+    return out
+
+
+def c13(B, M, variant):
+    """Helper v2.1 C13 gold settlement-window momentum (Baltussen et al. 2021): at 13:00 ET the sign of (prior trading day's close
+    -> 13:00) -> hold to 13:28 (COMEX settles 13:30), stop 0.5 x ATR14 (catastrophic). ~1 bp a trade in GC: expected thin."""
+    g, td = B.daily, B.tdays
+    pos = {d: i for i, d in enumerate(td)}
+    out = []
+    for t in B.days:
+        n = pos.get(int(t))
+        atr = B.atr14.get(int(t), np.nan)
+        if not n or not np.isfinite(atr):
+            continue
+        pc = g.c[td[n - 1]]
+        p13, _ = px(B, t, 780)
+        i = bar_at(B, t, 780)
+        last = last_before(B, t, 808)
+        if p13 is None or i is None or p13 == pc or last < i:
+            continue
+        d = 1 if p13 > pc else -1
+        tr = trade(B, M, i, last, d, B.O[i] - d * 0.5 * atr, day=B.dstr[t])
+        if tr:
+            out.append(tr)
+    return out
+
+
 RULES = {
     "C02": (c02v2, ("orb25", "orb25_hv", "orb50_hv", "drive")),         # helper v2.1 (6f195d47)
     "C02v1": (c02, ("a", "b", "c", "d")),                               # helper v1 drive variants (run on NQ / ES tonight)
@@ -641,10 +690,14 @@ RULES = {
     "C14": (c14, ("asia_long", "asia_long_0815", "us_short", "always_long")),
     "C24": (c24, ("settle_mom",)),
     "C25": (c25, ("k25_globex", "k50_globex", "k25_comex", "k50_comex")),
+    "C13": (c13, ("settle_mom",)),
+    "C16": (c16, ("fomc_long",)),
 }
+# Not wired (documented): C17 month-end London fix (published rule holds across MFFU's 16:10 close), C18 Trader Dale HVN limit
+# orders (discretionary node choice), C19 crude hour-of-day (needs 2010-20 history to estimate), C15 (overlay: 3+ markets first).
 BENCHMARKS = {("C14", "always_long")}                                  # reported, never a candidate, not in Holm
-FOR_MARKET = {"MGC": ("C02", "C02v1", "C10", "C14", "C25"), "MCL": ("C02", "C02v1", "C03", "C03v1", "C10", "C24"),
-              "6E": ("C07", "C09", "C10"), "M6E": ("C07", "C09", "C10"), "M2K": ("C02", "C02v1"), "MYM": ("C02", "C02v1"),
+FOR_MARKET = {"MGC": ("C02", "C02v1", "C10", "C13", "C14", "C25"), "MCL": ("C02", "C02v1", "C03", "C03v1", "C10", "C24"),
+              "6E": ("C07", "C09", "C10", "C16"), "M6E": ("C07", "C09", "C10", "C16"), "M2K": ("C02", "C02v1"), "MYM": ("C02", "C02v1"),
               "NQ": ("C02", "C02v1", "C10"), "ES": ("C02", "C02v1", "C10")}
 
 
