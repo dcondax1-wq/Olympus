@@ -94,8 +94,12 @@ those lines (or `research\other_markets\MGC_battery.json`). Paper research only:
 
 - **What runs:** the 7 AMT rules of `research/day-1215-amt` (ORR, OTD, ONI, NPOC, BALGO, BALFAIL, VMIG), tonight's TPO rules
   (`research/edge_1217/tpo.py`: EXF, PRB, SHAPE + PORT; POF / EXB shown as controls; SPIKE / NEX only on 09:30-16:00 markets) and,
-  for the markets it knows, the research helper's other-market rules (`research/edge_1217/xmarket.py`: C02 pit-open drive,
-  C03 crude EIA Wednesday, C07 FX fix, C09 euro London break, C10 round numbers; rows start with `XM`, its own bar decides).
+  for the markets it knows, the research helper's other-market rules (`research/edge_1217/xmarket.py`, its CANDIDATES v2.1:
+  C02 volatility-state opening-range breakout + pit-open drive (crude 09:00, gold 08:20), C03 crude EIA Wednesday (front-run,
+  fade, break, 10:30-11:00 momentum), C07 FX-fix cycle (+ high-VIX variant), C09 euro London break, C10 round numbers, C14 gold
+  "Asia up, US down" (with an always-long benchmark), C24 crude momentum into the settle, C25 gold flat-day breakout; rows start
+  with `XM`, its own bar decides; euro is scored as the **6E mini**, xmarket uses MFFU's real round trips: MCL $1.16, MGC $2.20,
+  6E $5.12).
 - **What it prints:** per rule, trades a week in 2026 Jan-Jun | Jul-Oct, net $ per contract in Jan-Jun, Jul-Oct, 2021-25 and
   Nov-Dec, profit factor, max drawdown, the coin-flip p and the verdict with its first reason. The json adds win %, $ a month
   and the MFFU Builder 25K / 50K eval pass / fail (0.4 x room, max 20 / 40 micros).
@@ -107,7 +111,9 @@ those lines (or `research\other_markets\MGC_battery.json`). Paper research only:
   bars. Rules count bars from that open (e.g. ORR's "first 15 minutes" on gold = 08:20-08:35). Profile bin and the 4-120 pt
   risk window are NQ's x k (the same volatility ratio as LIT above). Costs per round trip = commission + 1 tick each side:
   M2K / MYM / MES $2.90, MGC / MCL $4.40 (commission **ESTIMATE**), euro as M6E micros $4.40 (**ESTIMATE**), ZN = one full
-  10-year note (no micro on its price scale) $35.93 (**ESTIMATE**); `--comm 2.10` puts in MFFU's real number.
+  10-year note (no micro on its price scale) $35.93 (**ESTIMATE**); `--comm` puts in MFFU's real number (instrument list
+  2026-08-24): **`python -X utf8 tools/other_markets_battery.py MCL --comm 1.16`**, **`... MGC --comm 2.20`** (the LIT tool too:
+  `tools/other_markets.py MCL --comm 1.16`).
   Export **6E** rather than M6E (same price, real volume for the profile).
 - **Checked:** `python -X utf8 tools/other_markets_battery.py nq-check` runs NQ through the same code and gets
   `research/day-1215-amt/results.json` back exactly (every rule, span, trade count, $ and eval number); the TPO rows on NQ equal

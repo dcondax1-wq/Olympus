@@ -33,18 +33,21 @@ _spec = importlib.util.spec_from_file_location("edge1217_tpo", os.path.join(HERE
 tpo = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(tpo)
 
-# micro contracts the owner would trade. MGC / MCL from engine/lit_markets.py (commission = ESTIMATE, check MFFU's table);
-# M6E / MYM commission = ESTIMATE (MFFU equity micros are $1.90). pit_open / settle in ET minutes after midnight.
+# Contracts and MFFU's REAL round-trip costs (MFFU Futures Instrument List, updated 2026-08-24, quoted in the research helper's
+# research/edge_1217/MARKETS.md; MCL may rise: CME raised MCL fees on 1 Oct 2026). Slippage is added per rule (1 tick a side).
+# pit_open / settle / exit in ET minutes after midnight; exit = the helper's v2.1 C02 exit (MCL 14:25, MGC 13:25, indices 15:55).
 MARKETS = {
-    "MGC": {"tick": 0.10, "pv": 10.0, "comm": 2.40, "pit_open": 500, "settle": 810, "round": 10.0, "sess": (500, 810)},
-    "MCL": {"tick": 0.01, "pv": 100.0, "comm": 2.40, "pit_open": 540, "settle": 870, "round": 0.50, "sess": (540, 870)},
-    "M6E": {"tick": 0.0001, "pv": 12500.0, "comm": 1.90, "pit_open": 500, "settle": 900, "round": 0.0050, "sess": (120, 660)},
-    "M2K": {"tick": 0.10, "pv": 5.0, "comm": 1.90, "pit_open": 570, "settle": 960, "round": 10.0, "sess": (570, 960)},
-    "MYM": {"tick": 1.0, "pv": 0.50, "comm": 1.90, "pit_open": 570, "settle": 960, "round": 100.0, "sess": (570, 960)},
-    "NQ": {"tick": 0.25, "pv": 2.0, "comm": 1.90, "pit_open": 570, "settle": 960, "round": 100.0, "sess": (570, 960)},
-    "ES": {"tick": 0.25, "pv": 5.0, "comm": 1.90, "pit_open": 570, "settle": 960, "round": 50.0, "sess": (570, 960)},   # MES
+    "MGC": {"tick": 0.10, "pv": 10.0, "comm": 2.20, "pit_open": 500, "settle": 810, "exit": 805, "round": 10.0, "sess": (500, 810)},
+    "MCL": {"tick": 0.01, "pv": 100.0, "comm": 1.16, "pit_open": 540, "settle": 870, "exit": 865, "round": 0.50, "sess": (540, 870)},
+    "6E": {"tick": 0.00005, "pv": 125000.0, "comm": 5.12, "pit_open": 500, "settle": 900, "exit": 955, "round": 0.0050,
+           "sess": (120, 660)},                                    # the 6E MINI (helper v2.1: the micro's cost eats a 1-3 bp edge)
+    "M6E": {"tick": 0.0001, "pv": 12500.0, "comm": 1.44, "pit_open": 500, "settle": 900, "exit": 955, "round": 0.0050, "sess": (120, 660)},
+    "M2K": {"tick": 0.10, "pv": 5.0, "comm": 1.90, "pit_open": 570, "settle": 960, "exit": 955, "round": 10.0, "sess": (570, 960)},
+    "MYM": {"tick": 1.0, "pv": 0.50, "comm": 1.90, "pit_open": 570, "settle": 960, "exit": 955, "round": 100.0, "sess": (570, 960)},
+    "NQ": {"tick": 0.25, "pv": 2.0, "comm": 1.90, "pit_open": 570, "settle": 960, "exit": 955, "round": 100.0, "sess": (570, 960)},
+    "ES": {"tick": 0.25, "pv": 5.0, "comm": 1.90, "pit_open": 570, "settle": 960, "exit": 955, "round": 50.0, "sess": (570, 960)},   # MES
 }
-ALIASES = {"6E": "M6E", "GC": "MGC", "CL": "MCL", "RTY": "M2K", "YM": "MYM", "MNQ": "NQ"}
+ALIASES = {"GC": "MGC", "CL": "MCL", "RTY": "M2K", "YM": "MYM", "MNQ": "NQ"}   # 6E bars are scored as the 6E mini
 SPANS = {"2021-25": ("2021-01-01", "2025-12-31"), "2026H1": ("2026-01-01", "2026-06-30"),
          "2026H2": ("2026-07-01", "2026-10-31"), "NovDec": ("2026-11-01", "2026-12-31")}
 BAR_SPANS = ("2021-25", "2026H1", "2026H2")
@@ -73,6 +76,13 @@ class Bars:
         pc = g.c.shift(1)
         tr = np.maximum(g.h - g.l, np.maximum((g.h - pc).abs(), (g.l - pc).abs()))
         self.atr14 = (tr.rolling(14, min_periods=10).mean().shift(1)).to_dict()
+        # 20-day realized vol of the trading-day closes; "hot" = in the top 30% of its trailing year, known before the day
+        lr = np.log(g.c).diff()
+        rv = lr.rolling(20, min_periods=15).std() * np.sqrt(252)
+        pct = rv.rolling(252, min_periods=120).apply(lambda w: (w[:-1] < w[-1]).mean() if len(w) > 1 else np.nan, raw=True)
+        self.rv_hot = (pct.shift(1) >= 0.70).to_dict()
+        self.daily = g                       # trading-day high / low / close (index = trading-day number)
+        self.tdays = list(g.index)
 
     def win(self, k0, k1):
         """Indices of bars with key in [k0, k1)."""
@@ -112,11 +122,12 @@ def walk(B, i, i_last, d, entry, stop, tgt=None):
     return (B.C[i_last] - entry) * d, worst, "time", i_last
 
 
-def trade(B, M, i, i_last, d, stop, tgt_R=None, tgt=None, slip_ticks=2, day=None):
-    """Market entry at bar i's open. slip_ticks = total ticks of slippage for the round trip (1 in + 1 out = 2)."""
+def trade(B, M, i, i_last, d, stop, tgt_R=None, tgt=None, slip_ticks=2, day=None, entry=None):
+    """Market entry at bar i's open (or at `entry`, a stop order filled inside bar i: that bar then counts from its open, so a
+    bar that also reaches the stop is a stop). slip_ticks = total ticks of slippage for the round trip (1 in + 1 out = 2)."""
     if i >= len(B.O) or i_last < i:
         return None
-    entry = B.O[i]
+    entry = B.O[i] if entry is None else float(entry)
     risk = (entry - stop) * d
     if risk <= M["tick"] * 0.5:
         return None
@@ -183,8 +194,8 @@ def eia_days(B):
     return out
 
 
-def c03(B, M, variant):
-    """Crude EIA: R = first 5 minutes after the release; break (2R / time) or failed-break fade."""
+def c03_v1(B, M, variant):
+    """Crude EIA (helper v1): R = first 5 minutes after the release; break (2R / time) or failed-break fade."""
     out = []
     rs = []
     ev = eia_days(B)
@@ -348,18 +359,295 @@ def c10(B, M, variant):
     return out
 
 
+
+# ============================================================================================== helper v2.1 rules (6f195d47)
+def px(B, dn, minute):
+    """(price, index) at `minute` ET of day dn = the close of the bar that ENDS there; (None, None) if that bar is missing."""
+    i = int(np.searchsorted(B.key, dn * 1440 + minute)) - 1
+    if i < 0 or B.key[i] != dn * 1440 + minute - B.tf:
+        return None, None
+    return B.C[i], i
+
+
+def bar_at(B, dn, minute):
+    """Index of the bar that STARTS at `minute` ET of day dn (None if missing)."""
+    i = int(np.searchsorted(B.key, dn * 1440 + minute))
+    return i if i < len(B.key) and B.key[i] == dn * 1440 + minute else None
+
+
+def last_before(B, dn, minute):
+    """Index of the last bar starting before `minute` ET of day dn (its close is at or before `minute`)."""
+    return int(np.searchsorted(B.key, dn * 1440 + minute)) - 1
+
+
+def c02v2(B, M, variant, skip_days=()):
+    """Helper v2.1 C02. orb25: thresholds = pit-open price +- 0.25 x ATR14, first cross by 12:00 -> that way (stop order), stop =
+    the other threshold, out at M["exit"] (MCL 14:25, MGC 13:25, indices 15:55); orb25_hv: only when the 20-day realized vol is
+    in the top 30% of its trailing year; orb50_hv: the same at 0.5 x ATR14; drive: the Drive-T port (first 15 min >= 0.15 x
+    ATR14 -> that way at 15 min, stop 0.6 x ATR14, out at M["exit"])."""
+    po, ex = M["pit_open"], M["exit"]
+    out = []
+    for dn in B.days:
+        ds = B.dstr[dn]
+        if ds in skip_days:
+            continue
+        atr = B.atr14.get(int(dn), np.nan)
+        if not np.isfinite(atr) or atr <= 0:
+            continue
+        if variant.endswith("_hv") and not B.rv_hot.get(int(dn), False):
+            continue
+        i0 = bar_at(B, dn, po)
+        last = last_before(B, dn, ex)
+        if i0 is None or last <= i0:
+            continue
+        if variant == "drive":
+            a, z = B.win(dn * 1440 + po, dn * 1440 + po + 15)
+            if z - a < max(1, 15 // B.tf - 1) or z > last or B.key[z] >= dn * 1440 + po + 15 + 2 * B.tf:
+                continue
+            mv = B.C[z - 1] - B.O[a]
+            if abs(mv) < 0.15 * atr:
+                continue
+            d = 1 if mv > 0 else -1
+            t = trade(B, M, z, last, d, B.O[z] - d * 0.6 * atr, day=ds)
+            if t:
+                out.append(t)
+            continue
+        rho = (0.5 if variant == "orb50_hv" else 0.25) * atr
+        P0 = B.O[i0]
+        U, D = P0 + rho, P0 - rho
+        s1 = min(int(np.searchsorted(B.key, dn * 1440 + 720)), last + 1)
+        for j in range(i0, s1):
+            up, dn_ = B.H[j] >= U, B.L[j] <= D
+            if up and dn_:
+                break
+            if up or dn_:
+                d = 1 if up else -1
+                entry = max(U, B.O[j]) if d > 0 else min(D, B.O[j])
+                t = trade(B, M, j, last, d, D if d > 0 else U, day=ds, entry=entry)
+                if t:
+                    out.append(t)
+                break
+    return out
+
+
+def c03(B, M, variant):
+    """Helper v2.1 C03 (EIA, Thursday 11:00 after a Monday holiday). R1_front: sign 10:20 -> 10:25, enter 10:25, out 10:45, stop
+    1.5 x the 20-day median 10:30-10:45 range (holds THROUGH the release: evals / Builder only). R2_fade: |10:29 -> 10:35| > 2 x its
+    20-day median -> the other side at 10:35, stop 1 tick beyond the 10:30-10:35 extreme, target the 10:29 price, out 12:30.
+    R3_break = v1 break2R. R4_wen: sign 10:30 -> 11:00 -> hold 14:00 -> 14:25 (stop 0.5 x ATR14). News slippage: 2 ticks a side."""
+    if variant == "R3_break":
+        return c03_v1(B, M, "break2R")
+    out, hist = [], []
+    for dn in sorted(eia_days(B).items()):
+        dn, rel = dn
+        ds = B.dstr.get(dn)
+        if ds is None:
+            continue
+        atr = B.atr14.get(int(dn), np.nan)
+        if variant == "R1_front":
+            a, z = B.win(dn * 1440 + rel, dn * 1440 + rel + 15)
+            rng = (B.H[a:z].max() - B.L[a:z].min()) if z > a else None
+            med = np.median(hist[-20:]) if len(hist) >= 5 else np.nan
+            if rng is not None:
+                hist.append(rng)
+            p1, _ = px(B, dn, rel - 10)
+            p2, _ = px(B, dn, rel - 5)
+            i = bar_at(B, dn, rel - 5)
+            last = last_before(B, dn, rel + 15)
+            if None in (p1, p2, i) or not np.isfinite(med) or p2 == p1 or last < i:
+                continue
+            d = 1 if p2 > p1 else -1
+            t = trade(B, M, i, last, d, B.O[i] - d * 1.5 * med, slip_ticks=4, day=ds)
+        elif variant == "R2_fade":
+            p0, _ = px(B, dn, rel - 1)
+            p5, _ = px(B, dn, rel + 5)
+            if p0 is None or p5 is None:
+                continue
+            m = p5 - p0
+            med = np.median(hist[-20:]) if len(hist) >= 5 else np.nan
+            hist.append(abs(m))
+            i = bar_at(B, dn, rel + 5)
+            if i is None or not np.isfinite(med) or abs(m) <= 2 * med or m == 0:
+                continue
+            d = -1 if m > 0 else 1
+            a, z = B.win(dn * 1440 + rel, dn * 1440 + rel + 5)
+            stop = (B.H[a:z].max() + M["tick"]) if d < 0 else (B.L[a:z].min() - M["tick"])
+            t = trade(B, M, i, last_before(B, dn, rel + 120), d, stop, tgt=p0, slip_ticks=4, day=ds)
+        else:   # R4_wen
+            pa, _ = px(B, dn, rel)
+            pb, _ = px(B, dn, rel + 30)
+            i = bar_at(B, dn, 840)
+            last = last_before(B, dn, 865)
+            if None in (pa, pb, i) or pa == pb or not np.isfinite(atr) or last < i:
+                continue
+            d = 1 if pb > pa else -1
+            t = trade(B, M, i, last, d, B.O[i] - d * 0.5 * atr, day=ds)
+        if t:
+            out.append(t)
+    return out
+
+
+_VIXHI = {}
+
+
+def vix_high(ds):
+    """Prior-day VIX close above its 1-year median (data/VIX_1d.csv, CBOE), known before the session."""
+    if not _VIXHI:
+        v = pd.read_csv(os.path.join(ROOT, "data", "VIX_1d.csv")).dropna(subset=["close"]).sort_values("date")
+        dates, cl = v.date.astype(str).tolist(), v.close.astype(float).to_numpy()
+        _VIXHI["d"], _VIXHI["c"] = dates, cl
+    import bisect
+    k = bisect.bisect_left(_VIXHI["d"], ds) - 1
+    if k < 120:
+        return False
+    c = _VIXHI["c"]
+    return bool(c[k] > np.median(c[max(0, k - 251):k + 1]))
+
+
+def dst_shift(ds):
+    """+60 min in the US / Europe daylight-saving mismatch weeks (Berlin - New York = 5 h instead of 6 h): the fixes move."""
+    import datetime as _dt
+    from zoneinfo import ZoneInfo
+    t = _dt.datetime.fromisoformat(ds + "T12:00:00").replace(tzinfo=_dt.timezone.utc)
+    diff = t.astimezone(ZoneInfo("Europe/Berlin")).utcoffset() - t.astimezone(ZoneInfo("America/New_York")).utcoffset()
+    return 60 if diff.total_seconds() < 6 * 3600 else 0
+
+
+def c07(B, M, variant):
+    """Helper v2.1 C07 FX-fix 'W': short 02:00 -> 08:10, long 11:00 -> 15:55 ET (fix times +1 h in DST-mismatch weeks),
+    stop 1 x ATR14 (catastrophic). both_hivix = both legs only when prior-day VIX > its 1-year median."""
+    out = []
+    for dn in B.days:
+        ds = B.dstr[dn]
+        atr = B.atr14.get(int(dn), np.nan)
+        if not np.isfinite(atr):
+            continue
+        if variant == "both_hivix" and not vix_high(ds):
+            continue
+        sh = dst_shift(ds)
+        legs = []
+        if variant in ("short", "both", "both_hivix"):
+            legs.append((-1, 120, 490 + sh))
+        if variant in ("long", "both", "both_hivix"):
+            legs.append((1, 660 + sh, 955))
+        for d, t0, t1 in legs:
+            a, z = B.win(dn * 1440 + t0, dn * 1440 + t1)
+            if z - a < 3 or B.hm[a] > t0 + 2 * B.tf:
+                continue
+            t = trade(B, M, a, z - 1, d, B.O[a] - d * atr, day=ds)
+            if t:
+                out.append(t)
+    return out
+
+
+def _cpi_nfp():
+    e = pd.read_csv(os.path.join(ROOT, "data", "news", "events.csv"))
+    m = e.event.str.contains("CPI|Non-Farm|Payroll", case=False, regex=True)
+    return set(e.date[m].astype(str))
+
+
+def c25(B, M, variant):
+    """Helper v2.1 C25 gold flat-day breakout (Unger Academy): prior Globex day 'flat' (|close(t-1) - close(t-2)| <= k x ATR14) ->
+    buy stop 1 tick above its high / sell stop 1 tick below its low, first trigger 18:00 -> 13:00 ET (comex: 08:20 -> 13:00),
+    stop 0.35 x ATR14, no target, out 15:55; CPI / NFP days: flat at 08:28 and no entry 08:28-08:32."""
+    k = 0.25 if variant.startswith("k25") else 0.50
+    comex = variant.endswith("comex")
+    ev = _cpi_nfp()
+    g, td = B.daily, B.tdays
+    out = []
+    for n in range(2, len(td)):
+        t, p, pp = td[n], td[n - 1], td[n - 2]
+        ds = B.dstr.get(t)
+        atr = B.atr14.get(int(t), np.nan)
+        if ds is None or not np.isfinite(atr):
+            continue
+        if abs(g.c[p] - g.c[pp]) > k * atr:
+            continue
+        hi, lo = g.h[p] + M["tick"], g.l[p] - M["tick"]
+        a, z = B.win((t * 1440 + 500) if comex else ((t - 1) * 1440 + 1080), t * 1440 + 780)
+        last = last_before(B, t, 955)
+        news = ds in ev
+        for j in range(a, z):
+            if news and t * 1440 + 508 <= B.key[j] < t * 1440 + 512:
+                continue
+            up, dn_ = B.H[j] >= hi, B.L[j] <= lo
+            if up and dn_:
+                break
+            if up or dn_:
+                d = 1 if up else -1
+                entry = max(hi, B.O[j]) if d > 0 else min(lo, B.O[j])
+                lst = last
+                if news and B.key[j] < t * 1440 + 508:
+                    lst = min(lst, last_before(B, t, 508))
+                tr = trade(B, M, j, lst, d, entry - d * 0.35 * atr, day=ds, entry=entry)
+                if tr:
+                    out.append(tr)
+                break
+    return out
+
+
+def c14(B, M, variant):
+    """Helper v2.1 C14 gold 'Asia up, US down': long 18:00 -> 03:00 (or -> 08:15), short 08:20 -> 13:25, and the always-long
+    benchmark 18:00 -> 13:25 (gold's trend inflates any long rule). Stop 1 x ATR14 (catastrophic)."""
+    win = {"asia_long": (1, -360, 180), "asia_long_0815": (1, -360, 495), "us_short": (-1, 500, 805),
+           "always_long": (1, -360, 805)}[variant]
+    d, t0, t1 = win
+    out = []
+    for t in B.days:
+        atr = B.atr14.get(int(t), np.nan)
+        if not np.isfinite(atr):
+            continue
+        a, z = B.win(t * 1440 + t0, t * 1440 + t1)
+        if z - a < 3 or B.key[a] > t * 1440 + t0 + 2 * B.tf:
+            continue
+        tr = trade(B, M, a, z - 1, d, B.O[a] - d * atr, day=B.dstr[t])
+        if tr:
+            out.append(tr)
+    return out
+
+
+def c24(B, M, variant):
+    """Helper v2.1 C24 crude momentum into settlement, non-EIA days: sign(prior 14:30 settle -> 10:00) -> hold 14:00 -> 14:25,
+    stop 0.5 x ATR14 (EIA days = C03 R4)."""
+    eia = set(eia_days(B))
+    out = []
+    days = B.days
+    for n in range(1, len(days)):
+        t, prev = days[n], days[n - 1]
+        if t in eia:
+            continue
+        atr = B.atr14.get(int(t), np.nan)
+        ps, _ = px(B, prev, 870)
+        p10, _ = px(B, t, 600)
+        i = bar_at(B, t, 840)
+        last = last_before(B, t, 865)
+        if None in (ps, p10, i) or ps == p10 or not np.isfinite(atr) or last < i:
+            continue
+        d = 1 if p10 > ps else -1
+        tr = trade(B, M, i, last, d, B.O[i] - d * 0.5 * atr, day=B.dstr[t])
+        if tr:
+            out.append(tr)
+    return out
+
+
 RULES = {
-    "C02": (c02, ("a", "b", "c", "d")),
-    "C03": (c03, ("break2R", "break_time", "fade")),
-    "C07": (c07, ("short", "long", "both")),
+    "C02": (c02v2, ("orb25", "orb25_hv", "orb50_hv", "drive")),         # helper v2.1 (6f195d47)
+    "C02v1": (c02, ("a", "b", "c", "d")),                               # helper v1 drive variants (run on NQ / ES tonight)
+    "C03": (c03, ("R1_front", "R2_fade", "R3_break", "R4_wen")),       # helper v2.1
+    "C03v1": (c03_v1, ("break_time", "fade")),                          # helper v1 extras (v1 break2R = R3_break)
+    "C07": (c07, ("short", "long", "both", "both_hivix")),
     "C09": (c09, ("both", "short", "long")),
     "C10": (c10, ("cascade", "bounce")),
+    "C14": (c14, ("asia_long", "asia_long_0815", "us_short", "always_long")),
+    "C24": (c24, ("settle_mom",)),
+    "C25": (c25, ("k25_globex", "k50_globex", "k25_comex", "k50_comex")),
 }
-FOR_MARKET = {"MGC": ("C02", "C10"), "MCL": ("C02", "C03", "C10"), "M6E": ("C07", "C09", "C10"), "M2K": ("C02",),
-              "MYM": ("C02",), "NQ": ("C02", "C10"), "ES": ("C02", "C10")}
+BENCHMARKS = {("C14", "always_long")}                                  # reported, never a candidate, not in Holm
+FOR_MARKET = {"MGC": ("C02", "C02v1", "C10", "C14", "C25"), "MCL": ("C02", "C02v1", "C03", "C03v1", "C10", "C24"),
+              "6E": ("C07", "C09", "C10"), "M6E": ("C07", "C09", "C10"), "M2K": ("C02", "C02v1"), "MYM": ("C02", "C02v1"),
+              "NQ": ("C02", "C02v1", "C10"), "ES": ("C02", "C02v1", "C10")}
 
 
-# ============================================================================================== scoring
 def stats(T, nd, key="usd"):
     if not T or not nd:
         return {"n": 0}
@@ -375,7 +663,7 @@ def stats(T, nd, key="usd"):
 
 
 def run(sym, data_dir=None, tf="1m", seeds=1000, bars=None, out_dir=HERE, write=True, log=print, min_sessions=20):
-    """sym as exported (6E / GC / CL / RTY / YM files keep their own names); the contract spec follows ALIASES (6E -> M6E)."""
+    """sym as exported (GC / CL / RTY / YM files keep their own names; the spec follows ALIASES); 6E = the 6E mini."""
     B = bars or load(sym, data_dir, tf)
     sym = ALIASES.get(sym, sym)
     M = MARKETS[sym]
@@ -387,18 +675,23 @@ def run(sym, data_dir=None, tf="1m", seeds=1000, bars=None, out_dir=HERE, write=
         f, variants = RULES[cid]
         rows = {}
         for v in variants:
-            T = f(B, M, v, skip_days=eia) if cid == "C02" else f(B, M, v)
+            T = f(B, M, v, skip_days=eia) if cid in ("C02", "C02v1") else f(B, M, v)
             row = {"spans": {sp: stats([t for t in T if SPANS[sp][0] <= t["day"] <= SPANS[sp][1]], len(days_by_span[sp]))
                              for sp in SPANS}}
             row["placebo_p"] = tpo.placebo_p(T, seeds) if T else None
             rows[v] = row
-        ps = [rows[v]["placebo_p"] if rows[v]["placebo_p"] is not None else 1.0 for v in variants]
-        for v, a in zip(variants, tpo.holm(ps)):
+        cand = [v for v in variants if (cid, v) not in BENCHMARKS]
+        ps = [rows[v]["placebo_p"] if rows[v]["placebo_p"] is not None else 1.0 for v in cand]
+        adj = dict(zip(cand, tpo.holm(ps)))
+        for v in variants:
+            a = adj.get(v, 1.0)
             S = rows[v]["spans"]
             present = [s for s in BAR_SPANS if len(days_by_span[s]) >= min_sessions]     # spans the export covers
             ok = bool(present) and all(S[s].get("n", 0) and S[s]["net"] > 0 and (S[s]["pf"] or 0) >= 1.15 for s in present)
             ok = ok and S["2026H1"].get("n", 0) >= 10 and S["2026H2"].get("n", 0) >= 10 and a < 0.05
             ok = ok and all(2.0 <= (S[s].get("per_wk") or 0) <= 4.0 for s in ("2026H1", "2026H2"))
+            ok = ok and (cid, v) not in BENCHMARKS
+            rows[v]["benchmark"] = (cid, v) in BENCHMARKS
             rows[v]["holm_p"] = round(a, 4)
             rows[v]["passes_bar"] = bool(ok)
             log(f"{sym} {cid}-{v}: " + " | ".join(
@@ -415,7 +708,7 @@ def synthetic(sym="MGC", days=420, seed=7):
     """Random-walk 1m bars (no edge) for the selftest: 23 h a day, Mon-Fri, the market's tick grid."""
     M = MARKETS[sym]
     rng = np.random.default_rng(seed)
-    rows, t0, px = [], pd.Timestamp("2025-01-06 18:00", tz="America/New_York"), {"MGC": 2600.0, "MCL": 70.0, "M6E": 1.08,
+    rows, t0, px = [], pd.Timestamp("2025-01-06 18:00", tz="America/New_York"), {"MGC": 2600.0, "MCL": 70.0, "M6E": 1.08, "6E": 1.08,
                                                                                     "NQ": 20000.0, "M2K": 2200.0, "MYM": 42000.0}[sym]
     sd = px * 0.0006
     t = t0
@@ -436,7 +729,7 @@ def synthetic(sym="MGC", days=420, seed=7):
 
 def selftest(log=print):
     out = {}
-    for sym in ("MGC", "MCL", "M6E"):
+    for sym in ("MGC", "MCL", "6E"):
         B = synthetic(sym, days=200)
         r = run(sym, bars=B, seeds=100, write=False, log=log)
         n = {f"{c}-{v}": sum(r["candidates"][c][v]["spans"][s].get("n", 0) for s in SPANS)
