@@ -290,10 +290,11 @@ export function route(text, ctx) {
   // the specific intents are explicit; "open X" / "show me X" is the navigation catch-all and needs a real app / district / thing named
   const app = findApp(raw, apps), dist = findDistrict(raw);
   const nav = results.find((r) => r.intent === 'navigate');
+  const distAsk = !!dist && results.some((r) => r.intent === 'atlas_district');   // "open the money district" = the Atlas district, not the Money app (12-17)
   const q1 = fixVerb(q);
   const verbOnly = /^(?:please |jarvis |hey jarvis |can you |could you |let'?s |i want to |i wanna |i'd like to |take me to |go to |go )?(?:open|show(?: me)?|go to|goto|launch|take me to|switch to|pull up|bring up|navigate to|visit|jump to|head to|display|view|see|load|start|let me see)\b/.test(q1);
   if (nav) {
-    if (app && verbOnly) { nav.args = { target: app.id, name: app.name }; nav.score += 0.5 + app.score * 0.1; }
+    if (app && verbOnly && !distAsk) { nav.args = { target: app.id, name: app.name }; nav.score += 0.5 + app.score * 0.1; }
     else results.splice(results.indexOf(nav), 1);
   } else if (app && verbOnly && !results.length) results.push({ intent: 'navigate', score: 1.2, args: { target: app.id, name: app.name }, order: 99 });
   if (!results.length && verbOnly && /\b(athens|the city)\b/.test(q)) results.push({ intent: 'navigate', score: 1.2, args: { target: 'cities', name: 'Cities', route: '#athens' }, order: 99 });

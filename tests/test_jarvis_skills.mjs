@@ -161,7 +161,7 @@ check('router is pure ES, no imports', !/^\s*import\s/m.test(fs.readFileSync(pat
   check('navigate Athens', r.open === 'cities' && r.route === '#athens' && calls.nav.some((x) => x[0] === 'cities' && x[1] === '#athens'));
   r = await sk.handle('open the research district', null, { now: NOW }); check('atlas district', r.open === 'atlas' && r.route === '#zone=research' && /Data City/.test(r.text), r.text);
   r = await sk.handle('start the quiz', null, { now: NOW }); check('quiz opens lyceum', r.open === 'lyceum' && r.route === '#quiz');
-  r = await sk.handle('open the war room', null, { now: NOW }); check('war room is Ares', r.open === 'ares', JSON.stringify(r));
+  r = await sk.handle('open the war room', null, { now: NOW }); check('war room opens the War Room page (landed 11-24)', r.open === 'warroom', JSON.stringify(r));
   // a write asks first and writes only after yes; since 2026-12-17 into the Weekly Command's stores (ren.planner.tasks + ren.planner.v2)
   r = await sk.handle('set my goal for today to stay flat before 10', null, { now: NOW });
   check('goal asks first', r.pending && /Say yes or no/.test(r.text) && storage.getItem('ren.planner.v2') == null && storage.getItem('ren.planner.tasks') == null && storage.getItem('planner.agora.v2') == null, r.text);
