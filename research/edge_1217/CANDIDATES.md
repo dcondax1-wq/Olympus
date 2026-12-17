@@ -387,6 +387,22 @@ Consumer Confidence (last Tuesday), 2021-01 .. 2026-12, 10:00 ET, NYSE holidays.
 day (e.g. ISM Services Jan 2025 came out Jan 7, the rule says Jan 6; CB moves in December) - check the ISM / Conference Board
 archives before trusting a single date.
 
+## What was searched, including the dead ends (owner asked: Notion, YouTube, Discord, Reddit)
+| Source type | What came back |
+|---|---|
+| Owner's own Notion ("I love NQ") | LIT course notes, a London 3-scenario model (covered, INVENTORY.md), blank AMT / volume-profile pages |
+| Public Notion playbooks | no notion.site playbook with statistics found |
+| YouTube | used through transcripts / decks / summaries: Jigsaw webinar decks (numbers), Valentini talk summaries, Unger Academy video transcripts (rules), Dalton excerpts; Axia / Bookmap / ATAS videos = case studies, no thresholds or stats |
+| Discord | nothing public with rules or results |
+| Reddit / NexusFi (futures.io) | not fetchable from the cloud (NexusFi blocks; Reddit only via search snippets); what surfaced is anecdotal (one 2023 r/FuturesTrading post on a gold system "up a few K"); no out-of-sample order-flow results anywhere |
+| Substacks / vendor blogs | numbers without audits (e.g. a long-only intraday gold model PF 1.80 since 2002 = likely gold-trend beta, judge vs always-long) |
+| Audited / contest records | Robbins World Cup (Unger 2008-10 champion, Davey 2005-07 podiums, Valentini quarterly podiums 2023-25); markets traded by annual winners are not disclosed |
+| Independent controlled tests | perfiltrade.com (nulls on AMT levels; matches ours) |
+| Academic | 17 effects reviewed (academic helper report), 8 papers checked first-hand (marked * below) |
+**Bottom line on practitioners:** no order-flow / AMT educator publishes audited statistics; the usable parts are their exact
+thresholds (Jigsaw 3x volume, 2-4 tick overshoot; ShadowTrader 2 TPO acceptance, 2x balance target; Valentini's 3 gates), which
+only our own pre-registered tests can turn into evidence.
+
 ## Sources (first-hand checked marked *)
 - *Zarattini, Aziz, Barbon (2024) "Beat the Market" incl. FAQ Q13 (33 futures): https://www.alexandria.unisg.ch/server/api/core/bitstreams/a99aba00-f967-49b3-aceb-f544dc386e0b/content
 - *Lundstrom, "Day trading returns across volatility states", Umea Economic Studies 861 (rev. 2017): http://www.usbe.umu.se/digitalAssets/194/194520_ues861.pdf ; abstract https://swopec.hhs.se/umnees/abs/umnees0861.htm
