@@ -99,12 +99,31 @@ def lit_units(T):
     return out
 
 
+def basis_gap(d: dict, trades=None, rolls_path=None) -> float:
+    """night-1217: points the CURRENT data/NQ_*.csv bars sit above a stored research file's prices. The bars are back-adjusted onto the
+    newest contract (data/NQ_rolls.json: bars before a roll's switch_t get +gap), so every roll AFTER the file was built lifts the whole
+    history under its stored entries: after the Dec 2026 roll (+276.75, 12-14) a LIT pre-emption cut (HEDGE) read the bar opens on the
+    new basis against the stored entry on the old one (2022-03-31 MD: -0.29R -> +13.55R; the ATLAS edge light went GREEN -> AMBER on a
+    fresh container whose units cache was rebuilt). = the gaps of rolls whose switch is after the file's "built" day (else its last
+    trade day). Same idea as tools/edge_health.ref_basis_gap. 0.0 when unknown."""
+    try:
+        rolls = json.load(open(rolls_path or os.path.join(ROOT, "data", "NQ_rolls.json"), encoding="utf-8")).get("rolls") or []
+        day = str(d.get("built") or "")[:10] or max(str(t["day"]) for t in (trades if trades is not None else d["trades"]))
+        nd = dt.date.fromisoformat(day) + dt.timedelta(days=1)
+    except Exception:  # noqa: BLE001
+        return 0.0
+    t_end = int(dt.datetime(nd.year, nd.month, nd.day, tzinfo=ZoneInfo("America/New_York")).timestamp())
+    return float(sum(float(r.get("gap") or 0) for r in rolls if int(r.get("switch_t") or 0) >= t_end))
+
+
 def second_units(name):
-    """A second strategy's stored trades -> units (risk, tgt, pts per micro, w1 worst open pts from the 5m bars)."""
+    """A second strategy's stored trades -> units (risk, tgt, pts per micro, w1 worst open pts from the 5m bars).
+    night-1217: the bars are read on the stored file's own price basis (basis_gap): its entry + the rolls since it was built."""
     from tools import lit_final as F
     M, _ = F.market("cisd", [])
     B5, B1 = F.bars(M, "5m"), F.bars(M, "1m")
     d = json.load(open(os.path.join(ROOT, "research", "second", SECOND[name]), encoding="utf-8"))
+    gap = basis_gap(d)
     out = []
     for t in d["trades"]:
         dr = int(t["dir"])
@@ -117,12 +136,13 @@ def second_units(name):
         B = B1 if int(t["entry_t"]) >= int(B1.t[0]) + 86400 else B5
         k0 = int(np.searchsorted(B.t, int(t["entry_t"]), side="right"))     # the bar after the entry bar
         kx = int(np.searchsorted(B.t, int(t["exit_t"]) - B.secs))
+        eb = e + gap                       # the stored entry on the bars' basis (every stored trade precedes the rolls counted in gap)
         lo = B.l if dr == 1 else -B.h
-        w = float(lo[k0:kx].min()) - e * dr if kx > k0 else 0.0
+        w = float(lo[k0:kx].min()) - eb * dr if kx > k0 else 0.0
         w1 = max(-(risk + 0.25), min(0.0, w, pts))
         # path for a LIT pre-emption: bar open times, open pts (dir space, from the entry), worst pts before that bar
-        op = (B.o[k0:kx + 1] * dr - e * dr) if kx >= k0 else np.zeros(0)
-        lw = np.minimum.accumulate(np.r_[0.0, lo[k0:kx] - e * dr]) if kx >= k0 else np.zeros(0)
+        op = (B.o[k0:kx + 1] * dr - eb * dr) if kx >= k0 else np.zeros(0)
+        lw = np.minimum.accumulate(np.r_[0.0, lo[k0:kx] - eb * dr]) if kx >= k0 else np.zeros(0)
         out.append({"day": t["day"], "entry_t": int(t["entry_t"]), "exit_t": int(t["exit_t"]), "dir": dr, "exit": t["exit_kind"],
                     "risk": round(risk, 4), "tgt": round(tgt, 4), "pts": round(pts, 4), "w1": round(w1, 4), "src": name,
                     "pt": B.t[k0:kx + 1].astype(np.int64), "po": np.round(op, 2), "pw": np.maximum(np.round(lw, 2), -(risk + 0.25))})
@@ -146,6 +166,7 @@ def build_units():
         U[nm] = second_units(nm)
         print(nm, len(U[nm]), "units", flush=True)
     U["sessions"] = F.SESS
+    U["_v"] = UNITS_V
     os.makedirs(os.path.dirname(CACHE), exist_ok=True)
     pickle.dump(U, open(CACHE, "wb"))
     return U
@@ -154,9 +175,18 @@ def build_units():
 _UC = {}
 
 
+UNITS_V = 2      # night-1217: 2 = EMA / MD / SR paths on the stored file's price basis (basis_gap); a cache without it is rebuilt
+
+
 def units():
     if "u" not in _UC:
-        _UC["u"] = pickle.load(open(CACHE, "rb")) if os.path.exists(CACHE) else build_units()
+        U = None
+        if os.path.exists(CACHE):
+            try:
+                U = pickle.load(open(CACHE, "rb"))
+            except Exception:  # noqa: BLE001 - a torn cache is rebuilt
+                U = None
+        _UC["u"] = U if isinstance(U, dict) and U.get("_v") == UNITS_V else build_units()
     return _UC["u"]
 
 

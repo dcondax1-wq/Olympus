@@ -4,7 +4,7 @@
    mint #77db89. Main figures white / silver; emerald only for real positive performance; muted red only for small negative markers. */
 body.ob2 {
   --bg: #000; --s1: #121518; --s2: #181b1e; --s3: #1f2225;
-  --text: #f1f4f7; --muted: #9ea1a4; --faint: #696c6f;
+  --text: #f1f4f7; --muted: #9ea1a4; --faint: #717578;
   --accent: #d9dce3; --line: rgba(59, 62, 65, .55); --line2: #3b3e41; --vio: #2f3235; --glow: #7a7d80;
   --gold: #f1c14b; --mint: #77db89; --pos: #77db89; --neg: #d79a95; --emerald: #4aa85f;
   --tab-bg: rgba(2, 5, 8, .86); --tab-line: rgba(59, 62, 65, .5); --tab-on: #f1c14b; --tab-off: #838689;

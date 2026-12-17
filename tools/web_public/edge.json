@@ -2,9 +2,9 @@
  "v": 1,
  "kind": "le-edge",
  "src": "tools/edge_health.py",
- "built": "2026-12-14T23:32:21+00:00",
+ "built": "2026-12-17T03:33:27+00:00",
  "eh": {
-  "d": "2026-12-11",
+  "d": "2026-12-16",
   "z": [
    "R",
    0.0,
@@ -12,36 +12,36 @@
   ],
   "a": [
    "G",
-   2.7,
+   2.5,
    2.8,
-   "2026-12-11"
+   "2026-12-16"
   ],
-  "t": 1797291141
+  "t": 1797478407
  },
  "bots": {
   "lit": {
    "name": "Zlarior",
    "sessions": 40,
-   "to": "2026-12-11",
-   "n": 10,
-   "tpw": 1.25,
-   "win": 30.0,
+   "to": "2026-12-15",
+   "n": 11,
+   "tpw": 1.38,
+   "win": 36.4,
    "pf": 0.02,
    "pf_r": 0.03,
-   "usd_month": -721,
+   "usd_month": -719,
    "light": "RED",
    "basis": "backtest of the live settings on the newest bars (LIT size rule)"
   },
   "atlas": {
    "name": "ATLAS",
    "sessions": 40,
-   "to": "2026-12-11",
-   "n": 26,
-   "tpw": 3.25,
-   "win": 42.3,
-   "pf": 2.77,
-   "pf_r": 2.69,
-   "usd_month": 2723,
+   "to": "2026-12-16",
+   "n": 25,
+   "tpw": 3.12,
+   "win": 44.0,
+   "pf": 2.52,
+   "pf_r": 2.48,
+   "usd_month": 2178,
    "light": "GREEN",
    "basis": "the stored ATLAS run at eval size (not re-run on the newest bars)"
   }

@@ -3,7 +3,8 @@
 // fetchLatest answers the Accounts test's post + a brain feed (bf) + an open ATLAS trade (lite.at).
 const { chromium } = require('playwright');
 const fs = require('fs');
-const [, , BASE, SHOTS, POSTF] = process.argv;
+const [, , BASE, SHOTS, POSTF, TRADESF] = process.argv;
+const TRADES = TRADESF ? fs.readFileSync(TRADESF, 'utf8') : null;   // trades.json cut at Nov 20 (the pins are about that slice)
 const POST = JSON.parse(fs.readFileSync(POSTF, 'utf8'));
 const REAL = fs.readFileSync(require('path').join(__dirname, '..', 'tools', 'web_public', 'pc_feed.js'), 'utf8');
 const stub = (post) => REAL + `\n;(function(){ var P = ${JSON.stringify(post)}; window.PC_FEED.fetchLatest = async function () { return P ? JSON.parse(JSON.stringify(P)) : null; }; })();`;
@@ -16,6 +17,7 @@ const out = {};
     const p = await ctx.newPage(), errs = [];
     p.on('pageerror', (e) => errs.push(String(e)));
     await p.route('**/pc_feed.js*', (r) => r.fulfill({ contentType: 'application/javascript', body: stub(post) }));
+    if (TRADES) await p.route('**/trading/trades.json*', (r) => r.fulfill({ contentType: 'application/json', body: TRADES }));
     await p.route('**/ntfy.sh/**', (r) => r.fulfill({ status: 200, body: '' }));
     await p.addInitScript(() => { try { localStorage.setItem('oly.new.pillars', '1'); } catch (_) {} });
     await p.goto(BASE + url, { waitUntil: 'load' });
@@ -64,12 +66,12 @@ const out = {};
     if (SHOTS) { await p.evaluate(() => { const e = document.getElementById('panel'); window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 130); }); await p.waitForTimeout(300); await p.screenshot({ path: SHOTS + '/04_pillars_panel_atlas.png' }); }
     all.push(...errs); await ctx.close();
     // ---- Home: the Today strip ----
-    ({ p, ctx, errs } = await page('/gate/' + AT, POST.post, false));
+    ({ p, ctx, errs } = await page('/gate/' + AT + '&mode=terminal', POST.post, false));
     await p.waitForFunction(() => { const s = document.getElementById('todayStrip'); return s && s.dataset.ready === 'post'; }, null, { timeout: 30000 }).catch(() => {});
     out.home = await p.evaluate(() => {
       const s = document.getElementById('todayStrip'), r = (q) => { const e = document.querySelector(q); return e ? e.getBoundingClientRect() : null; };
       return { ready: s && s.dataset.ready, cells: s ? [...s.querySelectorAll('a')].map((a) => a.textContent) : [], hrefs: s ? [...s.querySelectorAll('a')].map((a) => new URL(a.href).pathname + new URL(a.href).hash) : [],
-        h: s ? Math.round(s.getBoundingClientRect().height) : 0, tapMin: s ? Math.min(...[...s.querySelectorAll('a')].map((a) => { const r = a.getBoundingClientRect(); return Math.min(r.width, r.height); })) : 0, stripBottom: s ? Math.round(s.getBoundingClientRect().bottom) : 0, q: Math.round(r('#q').top), grid: Math.round(r('.g-agrid').top), more: Math.round(r('#moreBtn').bottom) };
+        h: s ? Math.round(s.getBoundingClientRect().height) : 0, tapMin: s ? Math.min(...[...s.querySelectorAll('a')].map((a) => { const r = a.getBoundingClientRect(); return Math.min(r.width, r.height); })) : 0, stripBottom: s ? Math.round(s.getBoundingClientRect().bottom) : 0, stripTop: s ? Math.round(s.getBoundingClientRect().top) : 0, heroBottom: Math.round((r('#pillarsHero') || { bottom: -999 }).bottom), q: Math.round(r('#q').top), grid: Math.round(r('.g-agrid').top), more: Math.round(r('#moreBtn').bottom) };
     });
     out.homeWide = await wide(p);
     if (SHOTS) await p.screenshot({ path: SHOTS + '/03_home.png' });

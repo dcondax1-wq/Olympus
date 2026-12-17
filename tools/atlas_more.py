@@ -582,6 +582,7 @@ def _vix_patch():
     pd.read_csv = rc
     from engine import lit
     tmp = os.path.join(ROOT, "research", "runs", "_cache", "edge", "VIX_1d_ext.csv")
+    os.makedirs(os.path.dirname(tmp), exist_ok=True)   # night-1217: gitignored, so a fresh cloud container has no such folder (fresh crashed)
     ext(os.path.join(ROOT, "data", "VIX_1d.csv"), CBOE).to_csv(tmp, index=False)
     old = dict(lit.VOL_SRC)
     lit.VOL_SRC["VIX"] = tmp

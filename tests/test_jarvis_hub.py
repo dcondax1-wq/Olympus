@@ -63,6 +63,13 @@ FONTS = ("orbitron.woff2", "rajdhani-400.woff2", "rajdhani-500.woff2", "rajdhani
 # the stylesheet tag the page loads (index.html `jarvis.css?v=jNN`): the worker must save that same file (SHELL, CORE); read here,
 # never typed, since every look change bumps it (j13 -> j16 on 2026-11-10, commit 3bd5d75, and the pins here went stale)
 JCSS = "jarvis.css?v=" + re.search(r'id="jcss" href="jarvis\.css\?v=(j\d+)"', open(os.path.join(JV, "index.html"), encoding="utf-8").read()).group(1)
+# the worker's own cache name (sw.js `const CACHE = 'jarvis-vNN'`), read the same way: the run C pin (jarvis-v116) went stale at jarvis-v133
+# while the browser half could not run (2de120aa unpinned only part a's copy)
+JCACHE = re.search(r"const CACHE = '(jarvis-v\d+)';", open(os.path.join(JV, "sw.js"), encoding="utf-8").read()).group(1)
+# Classic Jarvis's accent (classic.css `html:root[data-jlook="classic"] { --c: ... }`), read, never typed: violet #a855f7 until the owner's
+# 2026-12-15 rule (no purple: 4e179834 turned it graphite of the same contrast), and the violet pins here went stale
+JCLASSIC_C = re.search(r'html:root\[data-jlook="classic"\]\s*\{[^}]*?--c:\s*(#[0-9a-fA-F]{3,8})\s*;',
+                       open(os.path.join(JV, "classic.css"), encoding="utf-8").read()).group(1).lower()
 RES = []
 
 
@@ -181,14 +188,17 @@ def site(tmp, name, parts):
         f.write("<!doctype html><title>Zenith stub</title><style>body{background:#0b0b0d;color:#eee}</style><h1 id='z'>Zenith stub</h1><script>window.loads=(window.loads||0)+1;</script>")
     os.makedirs(os.path.join(base, "planner"))
     shutil.copy(os.path.join(JV, "icon-192.png"), os.path.join(base, "planner", "icon-192.png"))
-    today = dt.datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
+    # night-1217: "today" is the New York date WHEN the stand-in Planner saves (in the page, like the real Planner), not when this site
+    # was built: a run that started at 23:57 ET put Gym on yesterday and the after-midnight timeline check saw 1 event, not 2
+    today = "__TODAY__"
     S = {"events": [{"id": "e1", "title": "Gym", "date": today, "allDay": False, "start": "07:30", "end": "08:30", "repeat": "none"},
                     {"id": "e2", "title": "Review fills", "date": "2026-01-05", "allDay": False, "start": "16:15", "repeat": "daily"}],
          "tasks": [{"id": "t1", "title": "Buy BLITZ 25K", "date": today, "done": False}, {"id": "t2", "title": "Old", "date": today, "done": True}],
          "projects": [{"id": "p1", "name": "Kalshi bot"}]}
     with open(os.path.join(base, "planner", "index.html"), "w") as f:
         f.write("<!doctype html><title>Planner stub</title><style>body{background:#0b0b0d;color:#eee}</style><h1>Planner stub</h1><script>"
-                f"localStorage.setItem('planner.v1', JSON.stringify({json.dumps(S)}));window.loads=(window.loads||0)+1;</script>")
+                "var T = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());"
+                f"localStorage.setItem('planner.v1', JSON.stringify({json.dumps(S)}).split('__TODAY__').join(T));window.loads=(window.loads||0)+1;</script>")
     # the Planner is a built-in app now (live: true): its status card, so the shell finds it on the site (the card shows the next thing / FREE)
     with open(os.path.join(base, "planner", "jarvis.json"), "w") as f:
         json.dump({"v": 1, "name": "Planner", "status": {"level": "ok", "label": "Day plan"}, "kpis": [{"label": "Next", "value": "Gym"}],
@@ -679,8 +689,13 @@ def run_a(br, url):
     p.wait_for_timeout(300)
     w = p.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
     check("f. phone width: no sideways scroll", w[0] <= w[1], w)
-    # home v2 (2026-11-11): the hero's courtyard runs edge to edge on purpose; everything else (the hero's words, the tiles, the sections) keeps the 16 px gutter
-    hw = p.evaluate("(() => { const h = document.querySelector('.home-in'); const kids = h.matches('[data-home=\"v2\"]') ? [...h.querySelectorAll(':scope > .hero > :not(.court), :scope > .tiles > *, :scope > .hbody > *')] : [...h.children]; return [h.scrollWidth, h.clientWidth, Math.max(...kids.map((c) => c.getBoundingClientRect().right))]; })()")
+    # home v2 (2026-11-11): the hero's courtyard runs edge to edge on purpose; everything else (the hero's words, the tiles, the sections) keeps the 16 px gutter.
+    # Measured on the layout boxes (offsetLeft / offsetWidth), not the drawn ones: home-motion.js (2026-12-07) tilts the cards in 3D (rotate x 24deg
+    # under perspective 760px until each scrolls into view, then a 3deg float), so a tilted card draws a few px wider than it is laid out
+    # (2026-12-17: the Today tile drawn to 382.6 px, laid out inside 374)
+    hw = p.evaluate("(() => { const h = document.querySelector('.home-in'); const kids = h.matches('[data-home=\"v2\"]') ? [...h.querySelectorAll(':scope > .hero > :not(.court), :scope > .tiles > *, :scope > .hbody > *')] : [...h.children];"
+                    " const right = (el) => { let x = el.offsetWidth; for (let e = el; e; e = e.offsetParent) x += e.offsetLeft; return x; };"
+                    " return [h.scrollWidth, h.clientWidth, Math.max(...kids.map(right))]; })()")
     check("f. phone width: the Jarvis screen fits inside its gutter (nothing clipped on the right)", hw[0] <= hw[1] and hw[2] <= 390 - 15.5, hw)
     check("f. no page errors", not errs, errs)
     ctx.close()
@@ -719,7 +734,12 @@ def run_b(br, url):
     check("h. the centerpiece follows the conversation (thinking, then idle)", "thinking" in states and states[-1] == "idle", states)
     a2 = ask("open planner")
     p.wait_for_timeout(800)
-    check("h. the brain's open: 'planner' switches to the Planner", a2 == "STUB opening the planner" and p.locator("#v-planner").is_visible(), a2)
+    # night-jarvis 2026-12-13: "open X" is answers.js's nav intent; the brain still opens the app here, and the answer keeps answers.js's one-tap
+    # "Open <page>" link under the brain's own words (index.html think() / sayLinks: a .jlinks row inside the message)
+    words = p.evaluate("(() => { const m = document.querySelector('#talk .msg.j'); if (!m) return ['', []]; const c = m.cloneNode(true);"
+                       " c.querySelectorAll('.jlinks').forEach((x) => x.remove()); return [c.textContent.trim(), [...m.querySelectorAll('.jlinks a')].map((a) => a.textContent)]; })()")
+    check("h. the brain's open: 'planner' switches to the Planner (the brain's words, with the one-tap Open Planner link under them)",
+          words[0] == "STUB opening the planner" and words[1] == ["Open Planner"] and p.locator("#v-planner").is_visible(), (a2, words))
     go(p, "zenith")
     p.wait_for_timeout(500)
     z = p.evaluate("window.__zen")
@@ -855,13 +875,13 @@ def run_c(br, url):
         const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((ok) => setTimeout(() => ok(null), 6000))]);
         if (!reg) return 'no worker';
         for (let i = 0; i < 30; i++) {
-          const c = await caches.open('jarvis-v116');
+          const c = await caches.open('%c');
           const got = await Promise.all(['./index.html', './data.js', './%s', './orbitron.woff2', './rajdhani-500.woff2'].map((u) => c.match(u)));
           if (got.every(Boolean)) return 'ok';
           await new Promise((ok) => setTimeout(ok, 200));
         }
         return 'missing';
-    }""".replace("'./%s'", f"'./{JCSS}'"))
+    }""".replace("'./%s'", f"'./{JCSS}'").replace("'%c'", f"'{JCACHE}'"))
     check("j. the worker installs and saves the page, data.js, jarvis.css and the fonts (a part not on the site is skipped)", has == "ok", has)
     p.reload()
     ready(p)
@@ -1023,10 +1043,11 @@ def run_look(br, url):
                  bars: document.querySelectorAll('#vbars i').length, fx: document.documentElement.dataset.fx,
                  jlook: document.documentElement.dataset.jlook || '', saved: localStorage.getItem('jarvis.look') };
     })()""")
-    # 2026-11-18 (owner: Jarvis "back to how it was"): Classic Jarvis is the default look again (violet HUD on the Agora theme,
-    # data-jlook="classic", Orbitron titles); AGORA gold is the opt-in ('jarvis.look' = 'agora': tests.test_jarvis_classic)
-    check("l. Classic Jarvis by default (violet #a855f7 on the Agora theme, nothing saved); the title OLYMPUS in Orbitron",
-          look["c"] == "#a855f7" and look["theme"] == "agora" and look["jlook"] == "classic" and look["saved"] is None
+    # 2026-11-18 (owner: Jarvis "back to how it was"): Classic Jarvis is the default look again (its HUD on the Agora theme,
+    # data-jlook="classic", Orbitron titles); AGORA gold is the opt-in ('jarvis.look' = 'agora': tests.test_jarvis_classic).
+    # Its accent is classic.css's own --c (JCLASSIC_C: graphite since the owner's 2026-12-15 no-purple rule, violet #a855f7 before)
+    check(f"l. Classic Jarvis by default (its accent {JCLASSIC_C} from classic.css on the Agora theme, nothing saved); the title OLYMPUS in Orbitron",
+          look["c"].lower() == JCLASSIC_C and look["theme"] == "agora" and look["jlook"] == "classic" and look["saved"] is None
           and look["tfont"].lstrip('"').startswith("Orbitron") and look["title"] == "OLYMPUS", look)
     check("l. no HUD ring around the core any more (AGORA); the state word, 32 voice bars and the line under the core",
           not look["hud"]
@@ -1043,6 +1064,13 @@ def run_look(br, url):
     # the boot screen now leaves ~0.5 s sooner, so a fixed wait after it read the box while it still said LINKING…)
     try:
         p.wait_for_function("document.getElementById('kpct').textContent !== 'LINKING…' && document.getElementById('kpct').textContent !== '--'", timeout=15000, polling=200)
+    except Exception:  # noqa: BLE001  (the check below says what it shows)
+        pass
+    # and so do the bots' numbers, with the live feed: Jarvis asks the PC's own feed first and waits up to 2 s for its library (data.js
+    # feedLib, night-feedsA 2026-11-18), which this test site does not carry (no ../pc_feed.js), so the stubbed feed lands ~2.5 s into the
+    # start, after Kalshi's 404 (2026-12-17: NQ BOTS TODAY and the market panel were read while still LINKING… / NQ last —)
+    try:
+        p.wait_for_function("(() => { const t = document.getElementById('npnl').textContent; return t !== 'LINKING…' && t !== '--'; })()", timeout=15000, polling=200)
     except Exception:  # noqa: BLE001  (the check below says what it shows)
         pass
     head = p.evaluate("[document.getElementById('kpct').textContent, document.getElementById('npnl').textContent, document.getElementById('nsub').textContent]")
@@ -1097,8 +1125,8 @@ def run_look(br, url):
     p.reload()
     ready(p)
     th = p.evaluate("[document.documentElement.dataset.theme, document.documentElement.dataset.jlook || '', getComputedStyle(document.documentElement).getPropertyValue('--c').trim(), !!document.getElementById('bootfx')]")
-    check("l. an old saved neon theme is ignored: the default Classic violet on the Agora theme from the first paint; no boot screen again in the same launch",
-          th == ["agora", "classic", "#a855f7", False], th)
+    check("l. an old saved neon theme is ignored: the default Classic look (its classic.css accent) on the Agora theme from the first paint; no boot screen again in the same launch",
+          th[:2] == ["agora", "classic"] and th[2].lower() == JCLASSIC_C and th[3] is False, th)
     # voice: tap the big mic, Jarvis hears, answers out loud in her voice at its own pace (tts.js: rate 1.0 / pitch 1.0, 2026-11-03), the state word follows
     p.evaluate("window.__utter = 'is the market open'; window.__states = []; window.__said = []")
     p.click("#bigmic")
@@ -1272,6 +1300,11 @@ def run_olympus(br, url):
     p.wait_for_function("""(ids) => { const t = (id) => document.querySelector(`#olyApps [data-app="${id}"]`);
         return t('datacity') && /19,942/.test(t('datacity').textContent) && ids.every((id) => t(id) && t(id).classList.contains('soon')); }""",
         arg=NOT_ON_SITE, timeout=30000, polling=100)
+    try:        # night-1217: NQ BOT / KALSHI read the shell's own (stubbed) feeds, which land ~2.5 s in (run_a's l.): wait for them too
+        p.wait_for_function(r"""() => { const v = (id) => ((document.querySelector(`#olyApps [data-app="${id}"] .og-v`) || {}).textContent || '');
+            return /^\+\$/.test(v('zenith')) && !!v('kalshi'); }""", timeout=15000, polling=200)
+    except Exception:  # noqa: BLE001 - the check below reports what the tiles show
+        pass
     g = p.evaluate("""(() => { const box = document.getElementById('olyApps');
         return { heads: [...box.querySelectorAll('.og-g')].map((h) => h.textContent), tiles: [...box.querySelectorAll('.og-t')].map((t) => ({ id: t.dataset.app || (t.dataset.ogAdd ? 'add' : ''),
           name: (t.querySelector('.og-n') || {}).textContent, v: (t.querySelector('.og-v') || {}).textContent || '', s: (t.querySelector('.og-s') || {}).textContent || '',

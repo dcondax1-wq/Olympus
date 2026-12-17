@@ -1,7 +1,7 @@
 /* NQ Order Flow room (night-nq-of 2026-11-27): OLYMPUS NIGHT (owner 2026-11-20): black, cards #121519, violet outlines + glow, gold accents, mint up. */
 :root {
   --bg: #0f1012; --card: #1a1b1e; --card2: #1a1b1e; --line: #2a2d31; --line2: #34373c; --glow: #7a7d81;
-  --gold: #f1c14b; --mint: #77db89; --red: #ff5d6c; --ink: #eef1f5; --dim: #9fa2a6; --faint: #676a6e;
+  --gold: #f1c14b; --mint: #77db89; --red: #ff5d6c; --ink: #eef1f5; --dim: #9fa2a6; --faint: #787c80;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }

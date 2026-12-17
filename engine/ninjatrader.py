@@ -983,6 +983,7 @@ class NinjaTraderAdapter:
         self.unparsed: dict = {}                       # outgoing file -> text we could not parse (logged once each)
         self.last_error = None
         self.killed = False
+        self.killed_day = None                         # night-1217: the trading day of an ACCOUNT-scoped kill (None = global / none)
         self._flat_tries: dict = {}
         self._outside_flat: dict = {}
         self._cont_warned = None
@@ -1644,7 +1645,7 @@ class NinjaTraderAdapter:
                 q = None
             if q:
                 return {"ok": False, "error": "REFUSED: " + q}
-            if self.killed:
+            if self.killed and not self._kill_lapsed():
                 return {"ok": False, "error": "REFUSED: kill switch is engaged"}
             try:
                 from .live import BOT
@@ -2568,6 +2569,30 @@ class NinjaTraderAdapter:
         ids = self._cancel_working(self.legs, "cancel")
         return {"ok": True, "cancelled": len(ids), "ids": ids}
 
+    _killed_global = False
+
+    def _kill_lapsed(self) -> bool:
+        """night-1217 (audit): engine/live.flatten_now (the owner's REMOTE FLATTEN: "no new entries for the rest of this trading day,
+        the bot trades again on the next one") closes the extra accounts, account B (ATLAS's funded 25K), the Rapid ATLAS lanes and
+        POSEIDON through this adapter's ACCOUNT-scoped kill, which set `killed` for good: never saved, never cleared, so those accounts
+        refused every entry (the keep-alive too) until the next process restart, while the doc promised the next trading day. An
+        account-scoped kill now lapses on a later trading day (18:00 ET roll), unless the bot's own kill switch is on (LiveBot.kill,
+        the owner's HOLD TO KILL / remote kill) or a global kill fired here. True = lifted now. Never raises."""
+        try:
+            # only a LATER trading day lifts it (ISO dates compare as strings): a clock stepping back across 18:00 ET keeps the kill
+            if not self.killed or self._killed_global or not self.killed_day or not _trading_day(self.clock()) > self.killed_day:
+                return False
+            from .live import BOT
+            if getattr(BOT, "kill", False):
+                return False
+            day = self.killed_day
+            self.killed, self.killed_day = False, None
+            self._log("system", f"NinjaTrader: the account-scoped kill of {day} (a flatten) is lifted: a new trading day")
+            self._save()
+            return True
+        except Exception:  # noqa: BLE001 - when in doubt the kill stays
+            return False
+
     def kill(self, scope: str = "account") -> dict:
         """The kill switch on this adapter. Works even when the account is disabled for new orders; no new entry after it.
 
@@ -2580,6 +2605,9 @@ class NinjaTraderAdapter:
         if self.readonly:
             return {"ok": False, "error": "REFUSED: read-only adapter"}
         self.killed = True
+        # night-1217: a global kill never lapses here; an account-scoped one holds for the trading day it fired on (_kill_lapsed)
+        self._killed_global = self._killed_global or scope == "global"
+        self.killed_day = None if self._killed_global else _trading_day(self.clock())
         legs = list(self.legs)
         if scope == "global":
             self._global_kill = True
@@ -2677,6 +2705,8 @@ class NinjaTraderAdapter:
                 if self.disabled or self.readonly:
                     return {"ok": True, "idle": self.disabled or "read-only"}
                 now = self.clock()
+                if self.killed:
+                    self._kill_lapsed()          # night-1217: an account-scoped kill of an earlier trading day ends here too
                 self._sweep_stale_oifs(max_age=max(10.0, 2 * self.ack_wait))
                 self._tick_outgoing(now)
                 if self.state_problem:

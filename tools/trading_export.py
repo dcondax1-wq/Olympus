@@ -55,6 +55,37 @@ def _load(path, default=None):
         return default
 
 
+def _d(x):
+    return x if isinstance(x, dict) else {}
+
+
+def pc_truth(L: dict | None = None, now: float | None = None) -> dict | None:
+    """night-1217 (lead: "trades.json shows Zlarior 50K at -$100 while the PC report says +$1,553"): the PC's own number per EVAL account
+    from its newest status post (tools/truth_check.truth_of: NinjaTrader's balance), as {"t": when the PC said it, "a": {ak: {"pnl":
+    balance - the eval's start}}}. The cloud never gets every fill (combo-lane fills, hand closes, days it never pulled), so the trade list
+    alone under-counts; the file carries the PC's truth "as of" its time. Funded accounts (MFFU restarts them at $0 mid-file), a stopped
+    bot (paper numbers) and never-bought slots are left out. L = None reads the public status topic (network); None when no post."""
+    from tools import truth_check as TC
+    if L is None:
+        try:
+            L, _why = TC.pc_post(_load(os.path.join(ROOT, "tools", "web_public", "status_feed.json"), {}) or {})
+        except Exception:  # noqa: BLE001 - offline / no topic: the file keeps its last known truth
+            return None
+    if not isinstance(L, dict) or TC.bot_stopped(L):
+        return None
+    t = TC._f(_d(L.get("reporter")).get("t")) or TC._f(L.get("t"))
+    if not t:
+        return None
+    a = {}
+    for k, row in (TC.truth_of(L, float(now or t)) or {}).items():
+        row = _d(row)
+        if k in TC.NOT_BOUGHT or row.get("funded") or row.get("stopped") or not isinstance(row.get("balance"), (int, float)):
+            continue
+        start = 50000.0 if TC.ACCTS[k]["plan"] in ("builder50k", "rapideod50") else 25000.0
+        a[TC.AK[k]] = {"pnl": round(float(row["balance"]) - start, 2)}
+    return {"t": int(t), "a": a, "src": "the PC's status post: NinjaTrader balance - the eval's start"} if a else None
+
+
 def r2(x):
     try:
         v = float(x)
@@ -226,10 +257,13 @@ def strategy_of(r: dict, live: list) -> tuple:
     return "LIT", ""
 
 
-def money(rows: list, accts: dict) -> dict:
+def money(rows: list, accts: dict, pt: dict | None = None) -> dict:
     """The REAL money of the file: src="live" rows only (backtest and paper are never money), by the strategy that fired each fill and
     by account. The booked $ is the PC ledger's: the model's exit price, copied to every account that took the signal (the cloud gets
-    no per-account exit fill), so an account's sum can differ from its balance; tools/truth_check.py compares the two."""
+    no per-account exit fill), so an account's sum can differ from its balance; tools/truth_check.py compares the two.
+    night-1217: pt = the file's "pc_truth" (pc_truth()): each eval account's row also carries the PC's own number, pc_usd = NinjaTrader
+    balance - the eval's start (the truth), pc_t = when the PC said it, unlisted = pc_usd - usd (real $ of fills this file never got:
+    combo-lane fills, hand closes, days the cloud never pulled)."""
     by_s, by_a, pap = {}, {}, {"n": 0, "usd": 0.0}
     for r in rows:
         u = float(r.get("usd") or 0)
@@ -246,9 +280,22 @@ def money(rows: list, accts: dict) -> dict:
         a["usd"] = round(a["usd"] + u, 2)
         a[r["bot"]] = round(a.get(r["bot"], 0.0) + u, 2)
         a["from"], a["to"] = min(a["from"], r["day"]), max(a["to"], r["day"])
-    return {"basis": "src=live rows only (real MFFU fills), by the strategy that fired each fill and by account; backtest and paper are not money",
-            "by_strategy": by_s, "by_account": by_a, "paper_not_money": pap,
-            "caveat": "booked $ = the PC ledger's model exit price, the same $ on every account that took the signal; the balance is the truth"}
+    pa = _d(_d(pt).get("a"))
+    pct = int(_d(pt).get("t") or 0)
+    for ak, v in sorted(pa.items()):
+        v = _d(v)
+        if not isinstance(v.get("pnl"), (int, float)) or isinstance(v.get("pnl"), bool) or not pct:
+            continue
+        a = by_a.setdefault(ak, {"name": LT.acct_name(ak), "n": 0, "usd": 0.0, "LIT": 0.0, "ATLAS": 0.0, "from": None, "to": None})
+        a["pc_usd"], a["pc_t"] = round(float(v["pnl"]), 2), pct
+        a["unlisted"] = round(a["pc_usd"] - a["usd"], 2)
+    out = {"basis": "src=live rows only (real MFFU fills), by the strategy that fired each fill and by account; backtest and paper are not money",
+           "by_strategy": by_s, "by_account": by_a, "paper_not_money": pap,
+           "caveat": "booked $ = the PC ledger's model exit price, the same $ on every account that took the signal; the balance is the truth"}
+    if pa and pct:
+        out["pc_note"] = ("pc_usd = the PC's NinjaTrader balance - the eval's start (the truth) as of pc_t; unlisted = real $ of fills "
+                          "this file never got (combo-lane fills, hand closes, days the cloud never pulled)")
+    return out
 
 
 def scrub(bundle: dict) -> dict:
@@ -293,7 +340,7 @@ def scrub(bundle: dict) -> dict:
             ac["n"] += 1
             ac["from"], ac["to"] = min(ac["from"], r["day"]), max(ac["to"], r["day"])
     b["accts"] = accts
-    b["money"] = money(rows, accts)
+    b["money"] = money(rows, accts, b.get("pc_truth"))
     return b
 
 
@@ -306,7 +353,9 @@ def main(argv=None) -> int:
     ap.add_argument("--check", action="store_true", help="exit 1 when trades.json would change")
     ap.add_argument("--out", default=OUT)
     ap.add_argument("--fetch", action="store_true", help="first git fetch olympus data and copy the day folders to data/pc_days/")
+    ap.add_argument("--pc", action="store_true", help="read the PC's newest status post for each eval account's balance truth (on with --fetch)")
     ap.add_argument("--pc-days", default=None, help=argparse.SUPPRESS)
+    ap.add_argument("--pc-post", default=None, help=argparse.SUPPRESS)       # tests: a merged status post file instead of the network
     a = ap.parse_args(argv)
     if a.fetch:
         print(LT.fetch_days()[1])
@@ -341,6 +390,20 @@ def main(argv=None) -> int:
                 k = f"{r['src']}_{r['bot'].lower()}"
                 b["upto"][k] = max(b["upto"].get(k, ""), r["day"])
             text = dump(b)
+    # night-1217: the PC's balance truth per eval account ("as of" the PC's post). Online runs (--fetch / --pc) read it fresh; every other
+    # run keeps the file's last known one (with its own time), so a plain rebuild never drops it and --check stays byte-stable
+    pt = None
+    if a.pc_post:
+        pt = pc_truth(_load(a.pc_post, None))
+    elif a.fetch or a.pc:
+        pt = pc_truth()
+    old_pt = (_load(a.out, {}) or {}).get("pc_truth")
+    if pt is None and isinstance(old_pt, dict) and old_pt.get("a"):
+        pt = old_pt
+    if pt:
+        b = json.loads(text)
+        b["pc_truth"] = pt
+        text = dump(b)
     if a.check:
         try:
             with open(a.out, encoding="utf-8") as fh:

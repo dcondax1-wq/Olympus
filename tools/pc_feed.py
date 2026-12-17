@@ -9,6 +9,8 @@ The PC (tools/pc_report.py) posts two kinds of message to the public ntfy status
 merge(core, exts) lays each ext block into the core where the core has none ("glance" -> pc.glance, "board_trades" -> board.trades,
 the rest top level), so every page sees the same shape as the old single post. Per part the newest ext wins whole. An old single
 post (blocks inside, no ext) comes back unchanged. An ext older than EXT_MAX_AGE_S before the core is ignored. Stdlib only.
+"ext_t" = the newest ext time used; "ext_kt" = {block: its ext's time} (night-1217: the readiness block "rd" rides an ext that can be a
+run older than the core, so the watch can tell an old blocker from a current one).
   pick(msgs)          -> the merged newest status of ntfy message dicts ({"message": "<json>", "time": ...}), or None
   merge(core, exts)   -> a merged copy of core
 Tests: tests/test_live_publish.py (split / merge), tests/test_board.py, tests/test_bots_back.py (the JS twin).
@@ -23,7 +25,7 @@ EXT_KIND = "le-live-ext"
 EXT_MAX_AGE_S = 2 * 3600
 NESTED = {"glance": ("pc", "glance"), "board_trades": ("board", "trades")}   # ext key -> where in the core (an existing dict only)
 CORE_OWN = ("v", "kind", "lite", "src", "t", "every_s", "trimmed", "pc", "pc_verdict", "reporter", "board", "accounts", "host",
-            "model_state", "price", "day_pnl", "xt", "ext_t")
+            "model_state", "price", "day_pnl", "xt", "ext_t", "ext_kt")
 
 
 def _d(x):
@@ -49,7 +51,7 @@ def merge(core, exts=()):
         return core
     out = copy.deepcopy(core)
     crt = rt(core)
-    seen, used = set(), 0.0
+    seen, used, kt = set(), 0.0, {}
     for e in sorted([e for e in exts or () if isinstance(e, dict) and e.get("kind") == EXT_KIND], key=rt, reverse=True):
         et = rt(e)
         if not et or (crt and et < crt - EXT_MAX_AGE_S):
@@ -65,11 +67,14 @@ def merge(core, exts=()):
                 if isinstance(host, dict) and host.get(kk) is None:
                     host[kk] = copy.deepcopy(v)
                     used = max(used, et)
+                    kt[k] = int(et)
             elif k not in CORE_OWN and out.get(k) is None:
                 out[k] = copy.deepcopy(v)
                 used = max(used, et)
+                kt[k] = int(et)
     if used:
         out["ext_t"] = int(used)
+        out["ext_kt"] = kt          # night-1217: each laid-in block's own ext time (a block can come from an older part than ext_t)
     return out
 
 

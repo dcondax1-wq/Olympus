@@ -2,7 +2,7 @@
    tiny system-monospace labels (SF Mono on an iPhone). Full screen, portrait phone first (390 x 844); a wide screen gets the list on the left. */
 :root {
   --bg: #000; --card: #111214; --line: #2c2d31; --line2: #3a3b40; --glow: #e8ecf2; --gold: #f1c14b; --mint: #77db89;
-  --ink: #f1edf8; --dim: #9c93ad; --faint: #6d6480;
+  --ink: #f1edf8; --dim: #9c93ad; --faint: #7a708f;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, "JetBrains Mono", "DejaVu Sans Mono", Consolas, monospace;
   --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
 }

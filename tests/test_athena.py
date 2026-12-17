@@ -291,6 +291,10 @@ def test_slump():
         return
     s = json.load(open(p, encoding="utf-8"))
     eh = json.load(open(os.path.join(ROOT, "research", "lab", "edge_health.json"), encoding="utf-8")).get("fresh_trades") or []
+    # night-1217: the edge light is refreshed nightly again (runner JOBS.md), so its fresh trades run past this study's window
+    # (12-15 is in it now); the parity is about the study's own window, trade for trade
+    w0, w1 = (list(s.get("window") or []) + ["", "9999-12-31"])[:2]
+    eh = [t for t in eh if str(w0) <= str(t.get("day") or "") <= str(w1)]
     v0 = [r["v0_1m"] for r in s["lit"]["rows"] if r["v0_1m"]]
     check("g. slump V0 (files, live settings) = research/lab/edge_health.json fresh_trades, trade for trade (day, exit, $)",
           s["parity_edge_health"] and [(t["day"], t["exit"], round(t["pnl"], 1)) for t in eh] == [(r["day"], r["v0_1m"]["exit"], round(r["v0_1m"]["pnl"], 1)) for r in s["lit"]["rows"] if r["v0_1m"]]

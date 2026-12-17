@@ -1,5 +1,5 @@
 /* NQ Insta card page (day-sharecard): OLYMPUS NIGHT, 390 first, all text >= 12 px, taps >= 44 px. */
-:root { --bg: #0f1012; --card: #1a1b1e; --line: #2a2d31; --line2: #34373c; --glow: #7a7d81; --gold: #f1c14b; --mint: #77db89; --red: #ff5d6c; --ink: #eef1f5; --dim: #9fa2a6; --faint: #676a6e; color-scheme: dark; }
+:root { --bg: #0f1012; --card: #1a1b1e; --line: #2a2d31; --line2: #34373c; --glow: #7a7d81; --gold: #f1c14b; --mint: #77db89; --red: #ff5d6c; --ink: #eef1f5; --dim: #9fa2a6; --faint: #787c80; color-scheme: dark; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
 body { font: 15px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; overflow-x: hidden;
