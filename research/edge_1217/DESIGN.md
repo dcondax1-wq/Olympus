@@ -139,3 +139,31 @@ Same NQ 5m data, spans, costs ($2.90 a micro), $400-risk and eval reports as abo
   other color). Indicators on the continuous 5m series; signal on a bar close 09:45-15:00 ET, entry at the next open, one position
   at a time, stop 1.5 x ATR14 (5m) from the entry, target 2R, flat 15:55. Coin-flip placebo, Holm 5. Bar as above (2-4 trades a
   week alone).
+
+---
+## ADDENDUM D (written 2026-12-16 23:20 ET, BEFORE these runs): helper CANDIDATES v2.1 (commit cdcc7479 / 6e5d962e) testable now
+Rules as the helper wrote them, made codeable here (choices below are mine, fixed before the run). NQ 5m (ES 5m where named), same
+execution / costs / spans / survivor bar as above ($2.90 a micro NQ, $4.40 a MES = $1.90 + 1 tick a side). One trade a day a variant.
+Note: C11 overlaps the day-1215 BALGO / BALFAIL rules (3-day balance, rejected); C11's 2-day balance, 30-minute acceptance and
+2 x W / opposite-end targets are the new parts.
+- **C11 multi-day balance break (ShadowTrader).** Value area = 70% of the session's VOLUME profile from 5m bars (amt.py's profile).
+  Balance N = 2: the prior 2 sessions' value areas overlap by >= 50% of the smaller one (N = 3: also the 2nd and 3rd prior). Bracket
+  = those N sessions' RTH high BH / low BL, W = BH - BL. 30-minute periods end at 10:00, 10:30, ... (bars 5, 11, 17, ...).
+  GO: two consecutive period closes above BH (below BL), the 2nd one by 14:00 -> enter that way at the next bar's open; stop 1 tick
+  beyond the nearer (to the entry) of BH - 0.25W (BL + 0.25W) and the two periods' extreme; target BH + 2W (BL - 2W); else 15:55.
+  FAIL: a period trades above BH (below BL) and closes back inside, by 14:00, before any GO -> enter the other way at the next bar's
+  open; stop 1 tick beyond today's extreme so far; target the opposite bracket end (BL / BH); else 15:55.
+  Variants: N2-go, N2-fail, N3-go, N3-fail, N2-go-gated (only on OD / OTD / OAOR-accepted opens, C20), N2-fail-gated (only on OAIR
+  opens). Holm 6.
+- **C20 open types (codeable, at 10:00 = minute 30)**: R = median RTH range of the prior 20 sessions, tol = 0.05R, drive = 0.20R,
+  O = 09:30 open, up / dn = the first 30 minutes' high - O / O - low, c30 = the 09:55 bar's close. OD = the adverse side <= tol,
+  the drive side >= drive, c30 at least halfway out. OTD = adverse side > tol, made BEFORE the drive side's extreme, drive side >=
+  drive, c30 at least halfway out. Otherwise OA: OAIR = O inside the prior RTH range, OAOR = outside; OAOR-accepted = c30 still
+  outside on the open's side. (ORR and the rest = not gated in.) Gate also tested on a 10:00 drive (the gate is only known at
+  10:00, so it cannot gate the 09:45 drive without look-ahead): **DRV30** = 09:30 -> 10:00 move >= 0.15 x ADR14 -> enter at 10:00
+  that way, stop 0.6 x ADR14, out 15:55 (risk window off: wide stops); **DRV30-gated** = the same on OD / OTD / OAOR-accepted days
+  only. Holm 2. (DRV30 itself is the known Drive-T family: reported for the gate's effect only.)
+- **C23 conditional gap-and-go (ShadowTrader).** RTH opens outside the prior RTH range; no trade back to the prior RTH close by T
+  minutes (T 30 = bars 0..5, T 60 = bars 0..11) -> enter with the gap at T (bar 6 / 12 open); stop = the prior close, capped at
+  0.6 x ADR14 from the entry; no target; out 15:55. Skip gaps (|open - prior close| / ADR14) above the 90th percentile of the
+  2021-24 qualifying days. Variants T30 / T60 x NQ / ES (ES spans: 2025-04-14 .. 2025-12-31 in place of 2021-25). Holm 4.
