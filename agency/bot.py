@@ -1054,6 +1054,39 @@ def pick_daily(pool: list, state: dict, room: int, include_ok: bool = False) -> 
     return picked[:room]
 
 
+# a listing whose name is only a person's name ("Peters Diana", "Nicklas R Rogers") is an owner's name, not a trade name: the public
+# file shows "an HVAC company in Frederick" instead (the private sheet keeps the name). A false alarm only hides a name; never shows one.
+BIZ_WORDS = set("""llc inc co corp company ltd pllc pc pa llp dds dmd md services service svc group associates assoc sons son brothers bros
+partners enterprises enterprise solutions systems system industries international contracting contractor contractors construction
+builders builder building roofing roofers roof plumbing plumber heating cooling air hvac refrigeration electric electrical electrician
+mechanical home homes improvement improvements remodeling remodel renovations exteriors exterior interiors painting painters paving
+concrete masonry landscaping landscape lawn tree trees garden gardens fence fencing decks gutters gutter windows doors floors flooring
+carpet cleaning cleaners maids pest termite plumbing drain septic well wells pools pool spa salon salons barber barbers beauty nails
+nail hair studio studios fitness gym yoga dance auto automotive motors motor tire tires collision body repair repairs garage towing
+detailing dental dentistry orthodontics clinic clinics center centre care health medical chiropractic therapy wellness vet veterinary
+animal pet pets law legal attorney attorneys office offices insurance tax accounting cpa realty properties property management store
+shop shoppe market boutique cafe coffee grill kitchen restaurant pizza pizzeria deli bakery bar pub catering foods food farm farms
+transport trucking moving movers storage supply supplies equipment glass doors locksmith security alarm solar energy power
+design designs creations works workshop crafts printing signs graphics media photography photo video events rentals rental""".split())
+
+
+def person_like(name: str) -> bool:
+    toks = re.findall(r"[A-Za-z]+\.?|\S+", str(name or "").strip())
+    words_ = [t.rstrip(".") for t in toks]
+    if not 2 <= len(words_) <= 4 or not all(re.fullmatch(r"[A-Za-z]+", w) for w in words_):
+        return False
+    if any(w.lower() in BIZ_WORDS for w in words_):
+        return False
+    return all(w[0].isupper() for w in words_)
+
+
+def public_name(L: dict) -> str:
+    if not person_like(L.get("name")):
+        return L.get("name", "")
+    one = TRADE_WORDS.get(L.get("trade") or "", ("", "local business", ""))[1]
+    return (a_an(one)[0].upper() + a_an(one)[1:]) + (f" in {L['town']}" if L.get("town") else "") + " (name on your private sheet)"
+
+
 # ------------------------------------------------------------------------------------------------ outputs
 PUBLIC_TOP_KEYS = ("id", "name", "town", "trade", "site", "website", "score", "why", "package", "setup", "monthly", "stage", "channel", "next")
 
@@ -1083,7 +1116,7 @@ def public_problems(doc) -> list:
 
 def _public_item(L: dict, stage: str, today: dt.date, e: dict | None) -> dict:
     pk = L["package"]
-    it = {"id": L["id"], "name": L["name"], "town": L["town"], "trade": L["trade"], "site": L["site"],
+    it = {"id": L["id"], "name": public_name(L), "town": L["town"], "trade": L["trade"], "site": L["site"],
           "website": L["website"] if L["site"] in ("down", "weak", "dated", "ok", "unknown") and L["website"] else "",
           "score": L["score"], "why": [w for w in L["why"] if "email" not in w.lower()][:4], "package": pk["name"], "setup": pk["setup"],
           "monthly": pk["monthly"], "stage": stage, "channel": "email" if L["email"] else ("call" if L["phone10"] else "none"),
@@ -1378,7 +1411,7 @@ def run(args) -> int:
         L = by_id.get(lid)
         b = e.get("biz") or {}
         d = drafts.get(lid) or {}
-        qpub.append({"id": lid, "name": (L or b).get("name", ""), "town": (L or b).get("town", ""), "trade": (L or b).get("trade", ""),
+        qpub.append({"id": lid, "name": public_name(L or b), "town": (L or b).get("town", ""), "trade": (L or b).get("trade", ""),
                      "site": (L or b).get("site", ""), "score": (L or b).get("score", 0), "stage": e.get("stage"),
                      "channel": d.get("channel", "call"), "made": str(d.get("made") or e.get("since", ""))[:10],
                      "ready": bool(d.get("ready_to_send")), "package": ((L or b).get("package") or {}).get("name", ""),
@@ -1434,9 +1467,18 @@ def _find(state: dict, key: str) -> list:
     return [lid for lid, e in leads.items() if k and k in str((e.get("biz") or {}).get("name", "")).lower()]
 
 
-def mark(args) -> int:
+def _owner_state(args) -> tuple:
+    """(path, state) for mark / import: this machine's pipeline, or, when it has none yet (the nightly run is in the cloud), the
+    pipeline picked up from the public file so your Approve / Sent marks land on the same leads"""
     path = os.path.join(args.private_dir, "state.json")
     state = rj(path) or new_state()
+    if not state.get("leads"):
+        seed_from_public(state, getattr(args, "public_out", None) or PUBLIC_OUT)
+    return path, state
+
+
+def mark(args) -> int:
+    path, state = _owner_state(args)
     ids = _find(state, args.lead)
     if len(ids) != 1:
         print(f"[NO] {'no lead matches' if not ids else str(len(ids)) + ' leads match'} '{args.lead}'. Use the id from today.html.")
@@ -1471,8 +1513,7 @@ def import_decisions(args) -> int:
     if not isinstance(dec, dict):
         print("[NO] not an Agency-tab decisions file (kind agency-bot-decisions)")
         return 2
-    path = os.path.join(args.private_dir, "state.json")
-    state = rj(path) or new_state()
+    path, state = _owner_state(args)
     done = skipped = 0
     for lid, v in dec.items():
         to = {"approve": "approved", "approved": "approved", "skip": "skipped", "skipped": "skipped", "sent": "sent", "dnc": "dnc"}.get(

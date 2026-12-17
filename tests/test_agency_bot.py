@@ -231,6 +231,12 @@ def pipeline_moves():
     steps = B.first_dollar({"drafted": 4}, me, B.book(), 4, 10)
     check("a. the steps to the first $: settings first (not ready), then approve, send, reply, call, the 50% deposit",
           [s["id"] for s in steps] == ["settings", "approve", "send", "reply", "call", "deposit"] and steps[0].get("now") and "$750" in steps[-1]["text"], steps)
+    check("a. a listing that is only a person's name is shown publicly as its trade and town (an owner's name never goes public); "
+          "a trade name that contains a name stays",
+          B.person_like("Peters Diana") and B.person_like("Nicklas R Rogers") and not B.person_like("Sam Poole Heating & Cooling")
+          and not B.person_like("Robert C Bost Associates") and not B.person_like("Winpigler Roofing")
+          and B.public_name({"name": "Peters Diana", "trade": "HVAC", "town": "Frederick"}) == "An HVAC company in Frederick (name on your private sheet)"
+          and B.public_name({"name": "Winpigler Roofing", "trade": "roofing", "town": "Frederick"}) == "Winpigler Roofing")
     check("a. the public check catches a phone, an email and a street address; a clean doc passes",
           {k for _, k in B.public_problems({"a": "call (301) 555-0100", "b": ["x@y.com"], "c": {"d": "100 Market Street"}})} == {"phone", "email", "street address"}
           and B.public_problems({"a": "Smith Roofing", "b": 3, "c": ["Frederick", "2026-12-17T03:00:00Z", "$1,500 + $79/mo"]}) == [])
@@ -243,6 +249,8 @@ def fixture_world(tmp):
     towns = [raw(f"osm-n{i}", f"Test Roofing {i}", phone=f"(301) 555-{1000 + i:04d}", lat=39.41 + i * 0.002, lon=-77.41,
                  email=("owner%d@testroofing.example" % i) if i % 3 == 0 else "") for i in range(40)]
     towns += [raw("osm-n900", "Corner Diner", phone="(301) 555-0900", niche="food", category="restaurant"),
+              raw("osm-n903", "Peters Diana", phone="(301) 555-0903", lat=39.4101, lon=-77.4101, category="roofing contractor",
+                  email="pd@petersroof.example"),
               raw("osm-n901", "Starbucks", phone="(301) 555-0901"),
               raw("osm-n902", "Dead Site Plumbing", phone="(301) 555-0902", category="plumber",
                   web={"verdict": "site_down", "url": "https://deadsiteplumbing.example", "checked": "2026-11-22"})]
@@ -276,8 +284,8 @@ def whole_run():
             state = json.load(open(os.path.join(priv, "state.json"), encoding="utf-8"))
             dr = json.load(open(os.path.join(priv, "drafts.json"), encoding="utf-8"))
             sheet = open(os.path.join(priv, "today.html"), encoding="utf-8").read()
-            check("b. the run: exit 0; 43 + 2 rows -> one row per business (the county copy of 'Test Roofing 1' folded in, the far one outside the area)",
-                  code == 0 and doc["pool"]["found"] == 44 and doc["pool"]["businesses"] == 43 and doc["pool"]["duplicates"] == 1, (code, doc["pool"], out[-400:]))
+            check("b. the run: exit 0; 44 + 2 rows -> one row per business (the county copy of 'Test Roofing 1' folded in, the far one outside the area)",
+                  code == 0 and doc["pool"]["found"] == 45 and doc["pool"]["businesses"] == 44 and doc["pool"]["duplicates"] == 1, (code, doc["pool"], out[-400:]))
             check("b. the chain is skipped; 10 leads drafted tonight (the daily cap); the pipeline counts add up",
                   doc["pool"]["excluded"].get("chain") == 1 and len(dr["drafts"]) == 10
                   and sum(s["n"] for s in doc["pipeline"]["stages"]) == len(state["leads"]) == 10
@@ -289,6 +297,9 @@ def whole_run():
                   B.public_problems(doc) == [] and "555-" not in txt and "@" not in txt and "Market Street" not in txt and "Thanks," not in txt
                   and "Hi," not in txt and all(set(t) == set(B.PUBLIC_TOP_KEYS) for t in doc["top"])
                   and all(not ({"phone", "email", "street", "body", "messages"} & set(q)) for q in doc["queue"]), B.public_problems(doc)[:3])
+            check("b. the person-named listing is in the pipeline but never named in the public file", "Peters Diana" not in txt
+                  and any(t["id"] == "osm-n903" and "name on your private sheet" in t["name"] for t in doc["top"] + doc["queue"]),
+                  [t["name"] for t in doc["top"]])
             from tools import site_privacy as SP
             raw_pub = open(pub, "rb").read()
             check("b. the site's publish filter lets the public file out (not private by name or content) and holds the private files back",
@@ -346,6 +357,16 @@ def whole_run():
             check("b. a fresh machine continues from the last public file: the waiting drafts keep their stage, no lead is drafted twice, "
                   "the queue still never passes 30", code6 == 0 and "picked up" in out6 and all(st6["leads"].get(i, {}).get("stage") == s for i, s in q_before.items())
                   and sum(1 for e in st6["leads"].values() if e["stage"] in ("drafted", "approved")) <= 30, out6[-300:])
+            pc = os.path.join(tmp, "pc-private")              # the PC with no pipeline of its own (the nightly run is in the cloud)
+            B.PUBLIC_OUT, keep_pub = pub, B.PUBLIC_OUT
+            try:
+                some = next(i for i, s_ in q_before.items() if s_ == "drafted")
+                mcode, mout = run_bot(["mark", some, "approved", "--private-dir", pc, "--suppress", sup])
+            finally:
+                B.PUBLIC_OUT = keep_pub
+            stpc = json.load(open(os.path.join(pc, "state.json"), encoding="utf-8"))
+            check("b. mark on a machine with no pipeline yet picks the leads up from the public file and records your step",
+                  mcode == 0 and stpc["leads"][some]["stage"] == "approved" and len(stpc["leads"]) >= len(q_before), mout)
         finally:
             B.TOWNS_TOP, B.COUNTIES_DIR, B.SITE_SCORES = old
 
