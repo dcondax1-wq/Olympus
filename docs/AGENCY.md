@@ -1,5 +1,8 @@
 # AGENCY: the website machine
 
+**Nightly bot (2026-12-17):** `python tools/agency_bot.py` finds, checks, scores and drafts outreach for the Frederick-area leads every
+night and keeps the pipeline the Agency tab shows; it never sends. See `docs/AGENCY_BOT.md`.
+
 Owner, 2026-11-14: "I want a website building machine." A second income: find local businesses that need a website, build
 each one a demo site before you call, pitch it, keep the pipeline on your phone. Free tools only. **Nothing here sends an
 email, places a call or texts anyone: it prepares the words, you dial and press send.**
