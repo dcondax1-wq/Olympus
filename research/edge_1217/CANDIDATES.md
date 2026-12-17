@@ -35,6 +35,7 @@ losses counted, funded best day <= 50% of the cycle, Tier-1 2-min window on rest
 | 8 | C09 | 6E London-open Asian-range break, short-side bias | 6E / M6E | NT 1m export | B (direction) + C (rule) | 2-3 | after export |
 | 9 | C10 | Round-number stop cascades / take-profit bounces | 6E MGC MCL | NT 1m export | A (order data, FX) / B (rule) | 3-5 | after export |
 | 10 | C07 | FX-fix dollar cycle as a 6E rule and a 6E direction filter | 6E | NT 1m export | A (JF 2024), decaying | 5-10 | after export |
+| 11 | C11 | Multi-day balance (bracket) break: time-acceptance continuation vs "look above and fail" back to the composite POC | NQ / ES (then CL, GC) | **have it** (5m RTH profiles) | C (Dalton / Steidlmayer AMT) | 0.5-1.5 | **yes** |
 
 ---
 
@@ -187,6 +188,34 @@ losses counted, funded best day <= 50% of the cycle, Tier-1 2-min window on rest
   trend down in the latest years and in low volatility. Order flow in CME futures does NOT explain it (dealer inventory).
 - **Why ranked last of 10:** ~2.5 bps (~$34 a 6E contract) against a per-window std of ~25-50 bps: a high-Sharpe bank trade,
   but too thin per trade for an eval's $2,000 floor. Test cheaply once 6E data exists.
+
+## C11 - Multi-day balance (bracket) break: acceptance vs "look above and fail"  [rank 11] - TESTABLE TONIGHT
+- **Why new:** every profile test so far used ONE prior day (80% rule, failed auction at the prior value edge, prior POC,
+  LVN on day / week / 20-day profiles). The AMT core trade, the transition from a multi-day **balance** (several days of
+  overlapping value = a bracket) to **imbalance**, was never run (repo grep: no "balance area", "bracket", "overlapping value").
+- **Rules (RTH 09:30-16:00 volume-at-price from 5m bars, 70% value area, as in the existing profile code):**
+  - Balance: the last N sessions (N = 3; variant N = 2, Axia's "2-day balance") each have a value area overlapping the
+    previous day's by >= 50% of the smaller one. Composite profile of those N days -> cVAH / cVAL / cPOC; bracket high/low =
+    the N days' RTH extremes.
+  - **Acceptance (continuation):** on day N+1, two consecutive 30-min periods close outside cVAH (cVAL) -> enter at the 2nd
+    close in that direction; stop = back inside cVAH by 0.25 x composite VA height (or the 2-period extreme, the nearer);
+    target = 1.0 x composite VA height beyond cVAH, else 15:55.
+  - **Rejection ("look above and fail"):** price trades beyond the bracket high (low) but that 30-min period closes back
+    inside the composite VA -> enter toward cPOC; stop 1 tick beyond the excursion; target cPOC (variant: opposite cVAL/cVAH).
+  - 4 pre-registered variants: N3 accept, N3 reject, N2 accept, N2 reject. One trade a day, first signal only.
+- **Mechanism (AMT):** a bracket is agreement on value; leaving it with TIME (acceptance) means new information and an
+  initiative auction to find new value; leaving it without time means responsive participants defend value -> rotation back.
+- **Evidence:** C: Dalton, Jones & Dalton, *Mind Over Markets* (2013 ed.) and Dalton, *Markets in Profile* (2007): balance /
+  imbalance, "look above and fail"; Steidlmayer's auction model. No published hit rates found yet (v2 adds any).
+- **Data:** NQ 5m 2021-26 (have), ES 5m 2025-26. **MFFU fit:** RTH only, 1 a day max, structural stops.
+- **Kill test:** both acceptance variants and both rejection variants lose in 2021-25 (they cannot both be wrong unless
+  the bracket adds nothing).
+
+## Derived release calendar for C08 (in this folder)
+`release_calendar_1000et.csv`: ISM Manufacturing (1st business day), ISM Services (3rd business day), Conference Board
+Consumer Confidence (last Tuesday), 2021-01 .. 2026-12, 10:00 ET, rule-derived with NYSE holidays. **Approximate:** a few
+months can be off by one day (e.g. ISM Services Jan 2025 came out Jan 7; the rule says Jan 6) - check against the ISM /
+Conference Board archives before trusting a single date; for a first pass the noise only dilutes the effect.
 
 ## Dropped before testing (so nobody re-opens them without a new angle)
 | Idea | Why dropped |
