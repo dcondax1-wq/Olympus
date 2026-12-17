@@ -10,11 +10,12 @@
 | Tested tonight and dropped | Every new idea our NQ / ES data could test: 10:00 ET "news drift" (worked 2021-25, gone in 2026), NQ + ES basket (they move together), 2-day balance breaks (too rare in 2026), gap-and-go (made money in 2026, lost $9.1k a micro in 2021-25), open-type filter, TPO / Dalton / indicator rules: 0 pass. A power test shows why: the proof bar only reliably passes big edges, and an MFFU eval needs about +0.5R a trade or a basket of independent markets. |
 
 **3 steps (your hands only):**
-1. On the PC in NinjaTrader, export 1-minute data from 2021-01-01 to today for `MCL ##-##` and `MGC ##-##` (then `M2K ##-##`,
-   `MYM ##-##`, `6E ##-##` if you have time) - same clicks as `docs/OTHER_MARKETS.md` steps 1-4, about 10 minutes each.
-2. One line runs every new rule on every exported market (MFFU's real costs built in):
-   `python -X utf8 tools/other_markets_battery.py all` - then LIT itself: `python -X utf8 tools/other_markets.py MCL --comm 1.16`
-   and `python -X utf8 tools/other_markets.py MGC --comm 2.20`
+1. Any time, on the PC in NinjaTrader: export 1-minute data from 2021-01-01 to today for `MCL ##-##` and `MGC ##-##` (then
+   `M2K ##-##`, `MYM ##-##`, `6E ##-##` if you have time) - same clicks as `docs/OTHER_MARKETS.md` steps 1-4, ~10 min each.
+2. Today the PC can already run LIT on each exported market (MFFU's real costs):
+   `python -X utf8 tools/other_markets.py MCL --comm 1.16` and `python -X utf8 tools/other_markets.py MGC --comm 2.20`
+   After the PC's Friday 12-18 update (17:02 ET) one more line runs every new rule on every exported market:
+   `python -X utf8 tools/other_markets_battery.py all`
 3. One-time GitHub sign-in so the PC's order-flow days reach the cloud: `python -X utf8 -m engine.ofgitpush --signin`
 
 Nothing live changes from this; every idea still has to pass the usual proof (2026 halves + 2021-25, costs in) before a yes / no

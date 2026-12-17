@@ -58,7 +58,9 @@ rules, D claims) x $ per trade after costs x MFFU fit x diversification vs NQ x 
 
 **Testable tonight on data already in the repo:** nothing left - every candidate our NQ / ES data can test was run tonight
 (below). Everything ranked above waits for the MCL / MGC (/ 6E) exports or the PC's tick store; MARKETS.md section 5 and
-OWNER_CARD.md list the owner's steps. The tests helper's one-line battery is ready for the export.
+OWNER_CARD.md list the owner's steps. The tests helper's one-line battery (`tools/other_markets_battery.py all`) is ready for
+the export; it reaches the PC with its Fri 12-18 17:02 ET update (until then the PC runs LIT per market with
+`tools/other_markets.py <SYM> --comm`).
 
 **Already tested tonight by the tests helper (branch `night-1217-edge-tests`, `research/edge_1217/TABLE.md`, costs in):**
 | ID | Result | Verdict |
