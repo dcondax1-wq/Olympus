@@ -421,13 +421,43 @@ def add_reviews(cards: list, path: str = REVIEWS) -> list:
     return cards
 
 
-def cards_from_ledger(rows: list) -> list:
+TRADES = os.path.join(ROOT, "tools", "web_public", "trading", "trades.json")
+
+
+def live_fills(path: str = TRADES) -> list:
+    """trades.json's live rows (the PC report's fills per account: side, strategy, entry, stop, target)."""
+    return [r for r in _l(_d(_j(path, {})).get("trades")) if isinstance(r, dict) and r.get("src") == "live"]
+
+
+def _fill_of(fills: list, acct: str, it) -> dict:
+    """The live fill of a ledger exit row: same account key (atlas25 = atlas25f), entry within 2 minutes."""
+    if not it:
+        return {}
+    for f in fills:
+        ak = str(f.get("ak") or "")
+        if (ak == acct or ak.startswith(str(acct))) and abs((_f(f.get("t")) or 0) - it) <= 120:
+            return f
+    return {}
+
+
+def cards_from_ledger(rows: list, fills: list | None = None) -> list:
+    """12-17: a ledger exit row often has no dir / entry / stop: it read SHORT for every such trade (the 12-15 06:25 LIT LONG showed
+    as a LIT SHORT) and ATLAS's EMA combo trades on the Zlarior accounts as LIT, and break-even's saving could not be counted.
+    The live fill in trades.json (same account, same entry minute) now gives the side, the strategy and the prices."""
+    fills = live_fills() if fills is None else fills
     out = []
     for r in rows:
         it = _f(r.get("entry_t"))
-        out.append(_card({"acct": r["acct"], "day": r["day"], "bot": "ATLAS" if r["acct"] == "atlas25" else "LIT", "side": ("LONG" if (_f(r.get("dir")) or 0) > 0 else "SHORT"),
-                          "qty": r.get("qty"), "in_hm": hm(it) if it else None, "out_hm": hm(r["exit_t"]), "entry": r.get("entry"), "stop": r.get("stop"),
-                          "target": r.get("target"), "usd": r["pnl"], "r": _f(r.get("r")), "exit": r.get("reason"), "mode": "live", "src": "ledger", "in_t": int(it) if it else None}))
+        f = _fill_of(fills, r["acct"], it)
+        d = _f(r.get("dir")) or 0
+        side = "LONG" if d > 0 else "SHORT" if d < 0 else (str(f["side"]).upper() if f.get("side") else None)
+        bot = f.get("bot") or ("ATLAS" if r["acct"] == "atlas25" else "LIT")
+        out.append(_card({"acct": r["acct"], "day": r["day"], "bot": bot, "side": side,
+                          "qty": r.get("qty") or f.get("q"), "in_hm": hm(it) if it else None, "out_hm": hm(r["exit_t"]),
+                          "entry": r.get("entry") if r.get("entry") is not None else f.get("e"),
+                          "stop": r.get("stop") if r.get("stop") is not None else f.get("s"),
+                          "target": r.get("target") if r.get("target") is not None else f.get("tg"),
+                          "usd": r["pnl"], "r": _f(r.get("r")), "exit": r.get("reason"), "mode": "live", "src": "ledger", "in_t": int(it) if it else None}))
     return out
 
 

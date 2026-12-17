@@ -8,8 +8,8 @@
    "side": "LONG",
    "pv": 2,
    "exit": "BE",
-   "text": "It went +1R first, then back to break-even. Later it ran to about +4.6R (8:21 AM) but stayed 132 pts short of the target, then fell through the stop by 10 AM: without break-even it would have lost {nobe}.",
-   "from": "PC price posts every 10-20 min (feed archive 2026-12-15); exact bar replay waits for the 12-15 minute bars"
+   "text": "It went +1.1R first, then back to break-even. Later it ran to +4.8R (8:13 AM) but stayed 117 pts short of the target, then fell through the stop at 9:56 AM: without break-even it would have lost {nobe}.",
+   "from": "1-minute NQ bars (exact replay, 12-17); the backtest took the same trade at 26,380.25 (live filled 1.4 pts higher: $8.52 on 3 micros)"
   },
   {
    "day": "2026-12-15",
@@ -17,8 +17,8 @@
    "side": "SHORT",
    "pv": 2,
    "exit": "BE",
-   "text": "It went +1R first (low near 26,349 at 5:45 AM), then a 6:05 AM spike took it out at break-even. Price rose through the stop by 7:49 AM and only reached the target around 7 PM: without break-even it would have lost {nobe}.",
-   "from": "PC price posts every 10-20 min (feed archive 2026-12-15); exact bar replay waits for the 12-15 minute bars"
+   "text": "It went +1.2R first (low at 5:52 AM), then a spike took it out at break-even. Price rose through the stop at 7:28 AM before ever reaching the target: without break-even it would have lost {nobe}.",
+   "from": "1-minute NQ bars (exact replay, 12-17); the backtest took the same trade at 26,418.50 (live 50K 3 pts worse: $6 on 1 micro)"
   }
  ]
 }

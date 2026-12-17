@@ -228,6 +228,24 @@ def part_e():
           "-$237" in cards[0]["review"] and cards[0]["be_saved"] == 237.0 and "-$158" in cards[1]["review"] and cards[1]["be_saved"] == 158.0, cards[:2])
     check("e. a card whose exit the feed lost gets the review's (BE -> the FLAT line); a card with no review stays as it was",
           cards[1]["why"].startswith("FLAT:") and "Review:" in cards[1]["why"] and "review" not in cards[2] and cards[2]["why"] == "x", cards[1:])
+    fills = [{"src": "live", "ak": "z50k", "bot": "LIT", "side": "LONG", "t": 1797333900, "e": 26381.67, "s": 26340.75, "tg": 26696.25, "q": 3},
+             {"src": "live", "ak": "atlas25f", "bot": "ATLAS", "side": "SHORT", "t": 1797324600, "e": 26416.0, "s": 26476.5, "q": 1},
+             {"src": "live", "ak": "z50k", "bot": "ATLAS", "side": "SHORT", "t": 1797324600, "e": 26415.5, "s": 26476.5, "q": 1}]
+    lrows = [{"acct": "z50k", "day": "2026-12-15", "qty": 3, "entry_t": 1797333900, "exit_t": 1797335460, "pnl": 0.3, "reason": "BE"},
+             {"acct": "z50k", "day": "2026-12-15", "qty": 1, "entry_t": 1797324600, "exit_t": 1797332700, "pnl": 0.1, "reason": "BE"},
+             {"acct": "atlas25", "day": "2026-12-15", "qty": 1, "entry_t": 1797324600, "exit_t": 1797332700, "pnl": 0.1, "reason": "BE"},
+             {"acct": "z25k2", "day": "2026-12-15", "qty": 1, "entry_t": 1797324600, "exit_t": 1797332700, "pnl": 0.1, "reason": "BE", "dir": -1}]
+    lc = W.cards_from_ledger(lrows, fills)
+    check("e. ledger rows with no dir / prices (12-15): side, strategy and prices from the live fill (06:25 = LIT LONG, not LIT SHORT; "
+          "03:50 on the 50K = ATLAS); a row with its own dir keeps it; no fill = no side, never a made-up SHORT",
+          [(c["bot"], c["side"], c["entry"]) for c in lc] == [("LIT", "LONG", 26381.67), ("ATLAS", "SHORT", 26415.5), ("ATLAS", "SHORT", 26416.0), ("LIT", "SHORT", None)]
+          and W.cards_from_ledger([dict(lrows[0], entry_t=1797000000)], fills)[0]["side"] is None, lc)
+    rv2 = os.path.join(tempfile.mkdtemp(), "rv2.json")
+    with open(rv2, "w") as fh:
+        json.dump(rv, fh)
+    W.add_reviews(lc, rv2)
+    check("e. the 06:25 ledger card now gets its review and break-even saving (3 MNQ x 40.92 pts x $2 = $245.52)",
+          lc[0].get("be_saved") == 245.52 and "Review:" in lc[0]["why"], lc[0])
     hl = W.headline({"totals": {"n": 5, "wins": 0, "losses": 0, "flat": 5, "be_saved": 749.0, "usd": 0.8, "twin_trades": 0, "missed": 0, "setups_rejected": 0}})
     check("e. headline: break-evens are their own count, plus what break-even saved",
           hl == "5 live trades: 0 won, 0 lost, 5 at break-even, +$1 net across the accounts. Break-even saved about $749 vs the original stops.", hl)
