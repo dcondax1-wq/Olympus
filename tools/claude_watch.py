@@ -675,6 +675,18 @@ def _pw_item(F, now) -> dict | None:
     return _it("info", "pw", "PC power: " + "; ".join(one(r) for r in sorted(rows)[-4:]), now)
 
 
+def _rd_superseded(L: dict) -> bool:
+    """night-1217: "rd" rides the le-live-ext post (every 2nd run, or when its news changed), so the merged post can carry a readiness
+    blocker from an OLDER run than its core. 12-16 21:33 ET: the core said TRADING YOUR EVAL (level good) while the 21:18 ext still said
+    "Price bars are stale (1 min feed)" -> a fixed problem stayed on the site as a warn. True = the rd block is older than this post's
+    core AND that core's own verdict is good (TRADING): the blocker is old news. Same run (ext time == core time) or no times = kept."""
+    if str(_d(L.get("pc_verdict")).get("level") or "") != "good":
+        return False
+    ct = _f(_d(L.get("reporter")).get("t")) or _f(L.get("t"))
+    kt = _f(_d(L.get("ext_kt")).get("rd")) or _f(L.get("ext_t"))   # ext_t (newest ext used) >= rd's own time: a safe stand-in
+    return bool(ct and kt and kt < ct)
+
+
 def _rd_item(F, now) -> dict | None:
     """12-16 finder: the PC report's readiness block "rd" (engine/readiness.public_block: s ok / warn / no, w window, b first blocker,
     f its fix) was never read here, so 12-15's "Windows restart is pending" (posted from 17:00 ET) reached nobody before the PC went
@@ -690,6 +702,8 @@ def _rd_item(F, now) -> dict | None:
         return None
     b = clean(str(rd.get("b") or ""))[:60].strip()
     if not b:
+        return None
+    if _rd_superseded(L):
         return None
     restart = "restart" in b.lower()
     if live:

@@ -617,6 +617,33 @@ def _readiness_line(_dt):
     check("m. PC silent, no archived post -> no line", W._rd_item({"post": None, "k7_post": None}, later) is None)
     its = W.items({"now": now, "post": {"rd": rd, "t": now}})
     check("m. items() carries the readiness line", any(i.get("k") == "rd" and i["lvl"] == "warn" for i in its), [i.get("k") for i in its])
+    # night-1217: "rd" rides the le-live-ext post (every 2nd run); 12-16 21:33 ET the core said TRADING YOUR EVAL (good) while the
+    # 21:18 ext still said "Price bars are stale (1 min feed)" -> the fixed problem stayed on the site as a warn
+    from tools import pc_feed as PF
+    t1, t2 = ts(2026, 12, 16, 21, 18), ts(2026, 12, 16, 21, 33)
+    srd = {"s": "no", "b": "Price bars are stale (1 min feed)", "n": 1}
+    msg = lambda j, t: {"event": "message", "time": int(t), "message": json.dumps(j)}  # noqa: E731
+    ext1 = {"v": 1, "kind": "le-live-ext", "t": t1, "rt": t1, "part": 1, "of": 1, "x": {"rd": srd}}
+    feed = {"v": 1, "kind": "le-live", "t": t1, "reporter": {"t": t1}, "pc_verdict": {"code": "FEED", "label": "FEED STALE", "level": "bad"}}
+    good = {"v": 1, "kind": "le-live", "t": t2, "reporter": {"t": t2}, "pc_verdict": {"code": "TRADING", "label": "TRADING YOUR EVAL", "level": "good"}}
+    Lg = PF.pick([msg(ext1, t1), msg(feed, t1 + 5), msg(good, t2)])
+    check("m. the merged post keeps each ext block's own time (ext_kt): rd from 21:18, core from 21:33",
+          Lg and Lg.get("rd") == srd and (Lg.get("ext_kt") or {}).get("rd") == int(t1) and Lg["reporter"]["t"] == t2, Lg)
+    check("m. rd OLDER than a newer core that says TRADING (good) -> no line (the blocker is old news)",
+          W._rd_item({"post": Lg}, t2 + 60) is None and not any(i.get("k") == "rd" for i in W.items({"now": t2 + 60, "post": Lg})))
+    Lb = PF.pick([msg(ext1, t1), msg(dict(feed, t=t2, reporter={"t": t2}), t2)])
+    check("m. rd older but the newer core is still FEED STALE (bad) -> the line stays",
+          (W._rd_item({"post": Lb}, t2 + 60) or {}).get("txt") == "PC says: Price bars are stale (1 min feed)", W._rd_item({"post": Lb}, t2 + 60))
+    Ls = PF.pick([msg(dict(ext1, t=t2, rt=t2), t2), msg(good, t2)])
+    check("m. rd from the SAME run as the TRADING core (ext time == core time) -> the line stays (a current blocker, e.g. a pending restart)",
+          W._rd_item({"post": Ls}, t2 + 60) is not None, Ls)
+    nokt = {k: v for k, v in Lg.items() if k != "ext_kt"}
+    check("m. an older merge without ext_kt: ext_t older than a good core also drops it; no ext times at all -> kept",
+          W._rd_item({"post": nokt}, t2 + 60) is None
+          and W._rd_item({"post": {k: v for k, v in nokt.items() if k != "ext_t"}}, t2 + 60) is not None)
+    check("m. PC silent: an archived last post that said TRADING with an older rd -> no line",
+          W._rd_item({"post": None, "k7_post": Lg}, t2 + 3 * 3600) is None
+          and W._rd_item({"post": None, "k7_post": Lb}, t2 + 3 * 3600) is not None)
     off = os.path.join(tempfile.mkdtemp(), "pc_off.json")
     with open(off, "w") as f:
         json.dump({"days": ["2026-12-16"], "why": "owner turned it off for the day"}, f)
