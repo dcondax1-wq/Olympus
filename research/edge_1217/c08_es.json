@@ -1,0 +1,108 @@
+{
+ "market": "ES (MES)",
+ "first": "2025-04-14",
+ "last": "2026-12-15",
+ "release_days": 79,
+ "hit_test_5m": {
+  "0.5": {
+   "2021-25": {
+    "release": {
+     "n": 25,
+     "hit_pct": 52.0,
+     "mean_signed_pts": 0.54
+    },
+    "other": {
+     "n": 109,
+     "hit_pct": 52.3,
+     "mean_signed_pts": 0.31
+    }
+   },
+   "2026H1": {
+    "release": {
+     "n": 20,
+     "hit_pct": 60.0,
+     "mean_signed_pts": 0.12
+    },
+    "other": {
+     "n": 77,
+     "hit_pct": 45.5,
+     "mean_signed_pts": -0.65
+    }
+   },
+   "2026H2": {
+    "release": {
+     "n": 12,
+     "hit_pct": 66.7,
+     "mean_signed_pts": 1.67
+    },
+    "other": {
+     "n": 50,
+     "hit_pct": 48.0,
+     "mean_signed_pts": 0.01
+    }
+   },
+   "NovDec": {
+    "release": {
+     "n": 7,
+     "hit_pct": 57.1,
+     "mean_signed_pts": 1.61
+    },
+    "other": {
+     "n": 19,
+     "hit_pct": 57.9,
+     "mean_signed_pts": 2.42
+    }
+   }
+  },
+  "1.0": {
+   "2021-25": {
+    "release": {
+     "n": 21,
+     "hit_pct": 47.6,
+     "mean_signed_pts": 0.1
+    },
+    "other": {
+     "n": 76,
+     "hit_pct": 56.6,
+     "mean_signed_pts": 0.61
+    }
+   },
+   "2026H1": {
+    "release": {
+     "n": 19,
+     "hit_pct": 57.9,
+     "mean_signed_pts": 0.07
+    },
+    "other": {
+     "n": 65,
+     "hit_pct": 44.6,
+     "mean_signed_pts": -0.61
+    }
+   },
+   "2026H2": {
+    "release": {
+     "n": 9,
+     "hit_pct": 55.6,
+     "mean_signed_pts": 1.61
+    },
+    "other": {
+     "n": 35,
+     "hit_pct": 51.4,
+     "mean_signed_pts": 0.51
+    }
+   },
+   "NovDec": {
+    "release": {
+     "n": 6,
+     "hit_pct": 50.0,
+     "mean_signed_pts": 1.5
+    },
+    "other": {
+     "n": 17,
+     "hit_pct": 64.7,
+     "mean_signed_pts": 3.35
+    }
+   }
+  }
+ }
+}

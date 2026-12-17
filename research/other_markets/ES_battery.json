@@ -1,0 +1,2049 @@
+{
+ "sym": "ES",
+ "made": "2026-12-17 03:48",
+ "what": "AMT / Market Profile battery (paper research only)",
+ "market": {
+  "sym": "ES",
+  "trade": "MES",
+  "name": "Micro E-mini S&P 500 ($5 x the index; data/ES_5m.csv = the TradingView ES1! file)",
+  "tick": 0.25,
+  "pv": 5.0,
+  "comm": 1.9,
+  "note": "same CME equity-micro fees as MNQ (MFFU $1.90)",
+  "sess": [
+   570,
+   960
+  ],
+  "sess_note": "cash hours, as NQ",
+  "cost": 4.4,
+  "comm_estimate": false
+ },
+ "session": {
+  "open": "09:30",
+  "close": "16:00",
+  "bars": 78,
+  "min_bars": 70,
+  "note": "cash hours, as NQ",
+  "bar_numbers": "counted from the session open (amt.py / tpo.py windows)"
+ },
+ "k": {
+  "k": 0.181316,
+  "how": "common 2026 Jan-Jun days",
+  "days": 128
+ },
+ "scaled": {
+  "bin": 0.25,
+  "min_risk": 0.75,
+  "max_risk": 21.75
+ },
+ "data": {
+  "file": "data/ES_5m.csv",
+  "first": "2025-04-14",
+  "last": "2026-12-15",
+  "sessions": 413,
+  "spans": {
+   "2021-25": 178,
+   "2026H1": 123,
+   "2026H2": 82,
+   "NovDec": 30
+  },
+  "present": [
+   "2026H1",
+   "2026H2",
+   "NovDec"
+  ]
+ },
+ "spans": {
+  "2021-25": [
+   "2021-01-01",
+   "2025-12-31"
+  ],
+  "2026H1": [
+   "2026-01-01",
+   "2026-06-30"
+  ],
+  "2026H2": [
+   "2026-07-01",
+   "2026-10-31"
+  ],
+  "NovDec": [
+   "2026-11-01",
+   "2026-12-31"
+  ]
+ },
+ "bar": {
+  "spans": [
+   "2021-25",
+   "2026H1",
+   "2026H2"
+  ],
+  "pf_min": 1.15,
+  "trades_min_each_2026_half": 10,
+  "trades_week": [
+   2.0,
+   4.0
+  ],
+  "holm_p_max": 0.05
+ },
+ "seeds": 1000,
+ "eval_caps_micros": [
+  20,
+  40
+ ],
+ "lanes": {
+  "AMT": {
+   "file": "research/day-1215-amt/amt.py",
+   "rules": [
+    "ORR",
+    "OTD",
+    "ONI",
+    "NPOC",
+    "BALGO",
+    "BALFAIL",
+    "VMIG"
+   ],
+   "sessions": 413
+  },
+  "TPO": {
+   "file": "research/edge_1217/tpo.py",
+   "sessions": 413,
+   "batches": {
+    "1": [
+     "EXF",
+     "POF",
+     "PRB",
+     "EXB",
+     "SHAPE"
+    ],
+    "A": [
+     "SPIKE",
+     "NEX"
+    ]
+   },
+   "port_members": [
+    "PRB",
+    "SHAPE"
+   ]
+  },
+  "XM": {
+   "skipped": "xmarket.py has no rules for ES"
+  }
+ },
+ "notes": [
+  "2021-25 not in the export (178 sessions): not checked"
+ ],
+ "rules": {
+  "AMT ORR": {
+   "lane": "AMT",
+   "role": "candidate",
+   "spans": {
+    "2021-25": {
+     "n": 46,
+     "per_wk": 1.29,
+     "win": 23.9,
+     "pf": 0.56,
+     "net": -854,
+     "mo": -101,
+     "dd": -1122,
+     "avg_risk_pts": 10.8,
+     "sessions": 178
+    },
+    "2026H1": {
+     "n": 18,
+     "per_wk": 0.73,
+     "win": 27.8,
+     "pf": 0.41,
+     "net": -639,
+     "mo": -109,
+     "dd": -643,
+     "avg_risk_pts": 14.8,
+     "sessions": 123
+    },
+    "2026H2": {
+     "n": 17,
+     "per_wk": 1.04,
+     "win": 47.1,
+     "pf": 0.98,
+     "net": -17,
+     "mo": -4,
+     "dd": -266,
+     "avg_risk_pts": 14.0,
+     "sessions": 82
+    },
+    "NovDec": {
+     "n": 3,
+     "per_wk": 0.5,
+     "win": 66.7,
+     "pf": 6.82,
+     "net": 266,
+     "mo": 186,
+     "dd": -46,
+     "avg_risk_pts": 13.4,
+     "sessions": 30
+    }
+   },
+   "eval25": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "eval50": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "total_net": -1245,
+   "placebo_p": 0.6683,
+   "holm_p": 1.0,
+   "verdict": "FAIL",
+   "why": [
+    "2026H1 loses ($-639)",
+    "2026H2 loses ($-17)",
+    "trades/week 0.73 | 1.04 (needs 2-4 in each 2026 half)"
+   ]
+  },
+  "AMT OTD": {
+   "lane": "AMT",
+   "role": "candidate",
+   "spans": {
+    "2021-25": {
+     "n": 26,
+     "per_wk": 0.73,
+     "win": 42.3,
+     "pf": 1.36,
+     "net": 322,
+     "mo": 38,
+     "dd": -441,
+     "avg_risk_pts": 14.4,
+     "sessions": 178
+    },
+    "2026H1": {
+     "n": 10,
+     "per_wk": 0.41,
+     "win": 60.0,
+     "pf": 1.87,
+     "net": 326,
+     "mo": 56,
+     "dd": -292,
+     "avg_risk_pts": 16.8,
+     "sessions": 123
+    },
+    "2026H2": {
+     "n": 8,
+     "per_wk": 0.49,
+     "win": 37.5,
+     "pf": 0.53,
+     "net": -208,
+     "mo": -53,
+     "dd": -349,
+     "avg_risk_pts": 17.2,
+     "sessions": 82
+    },
+    "NovDec": {
+     "n": 0,
+     "sessions": 30
+    }
+   },
+   "eval25": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 1.3,
+     "fail30": 0.0,
+     "med_days": 29
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 4.3,
+     "fail30": 0.0,
+     "med_days": 28
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "eval50": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 1.3,
+     "fail30": 0.0,
+     "med_days": 29
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 8.5,
+     "fail30": 0.0,
+     "med_days": 26
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "total_net": 440,
+   "placebo_p": 0.2498,
+   "holm_p": 1.0,
+   "verdict": "FAIL",
+   "why": [
+    "2026H2 loses ($-208)",
+    "2026H2: 8 trades (needs >= 10)",
+    "trades/week 0.41 | 0.49 (needs 2-4 in each 2026 half)"
+   ]
+  },
+  "AMT ONI": {
+   "lane": "AMT",
+   "role": "candidate",
+   "spans": {
+    "2021-25": {
+     "n": 14,
+     "per_wk": 0.39,
+     "win": 42.9,
+     "pf": 1.63,
+     "net": 208,
+     "mo": 25,
+     "dd": -169,
+     "avg_risk_pts": 7.8,
+     "sessions": 178
+    },
+    "2026H1": {
+     "n": 11,
+     "per_wk": 0.45,
+     "win": 36.4,
+     "pf": 1.79,
+     "net": 260,
+     "mo": 44,
+     "dd": -118,
+     "avg_risk_pts": 9.8,
+     "sessions": 123
+    },
+    "2026H2": {
+     "n": 7,
+     "per_wk": 0.43,
+     "win": 28.6,
+     "pf": 0.27,
+     "net": -192,
+     "mo": -49,
+     "dd": -192,
+     "avg_risk_pts": 11.1,
+     "sessions": 82
+    },
+    "NovDec": {
+     "n": 4,
+     "per_wk": 0.67,
+     "win": 25.0,
+     "pf": 1.37,
+     "net": 44,
+     "mo": 31,
+     "dd": -119,
+     "avg_risk_pts": 8.2,
+     "sessions": 30
+    }
+   },
+   "eval25": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 3.4,
+     "fail30": 0.0,
+     "med_days": 29
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 1.1,
+     "fail10": 0.0,
+     "pass30": 1.1,
+     "fail30": 0.0,
+     "med_days": 1
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "eval50": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 3.4,
+     "fail30": 0.0,
+     "med_days": 29
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 1.1,
+     "fail10": 0.0,
+     "pass30": 1.1,
+     "fail30": 0.0,
+     "med_days": 1
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "total_net": 320,
+   "placebo_p": 0.4106,
+   "holm_p": 1.0,
+   "verdict": "FAIL",
+   "why": [
+    "2026H2 loses ($-192)",
+    "2026H2: 7 trades (needs >= 10)",
+    "trades/week 0.45 | 0.43 (needs 2-4 in each 2026 half)"
+   ]
+  },
+  "AMT NPOC": {
+   "lane": "AMT",
+   "role": "candidate",
+   "spans": {
+    "2021-25": {
+     "n": 32,
+     "per_wk": 0.9,
+     "win": 25.0,
+     "pf": 0.8,
+     "net": -159,
+     "mo": -19,
+     "dd": -345,
+     "avg_risk_pts": 7.0,
+     "sessions": 178
+    },
+    "2026H1": {
+     "n": 17,
+     "per_wk": 0.69,
+     "win": 23.5,
+     "pf": 1.28,
+     "net": 115,
+     "mo": 20,
+     "dd": -320,
+     "avg_risk_pts": 8.0,
+     "sessions": 123
+    },
+    "2026H2": {
+     "n": 15,
+     "per_wk": 0.91,
+     "win": 13.3,
+     "pf": 0.13,
+     "net": -565,
+     "mo": -145,
+     "dd": -565,
+     "avg_risk_pts": 9.4,
+     "sessions": 82
+    },
+    "NovDec": {
+     "n": 7,
+     "per_wk": 1.17,
+     "win": 42.9,
+     "pf": 5.5,
+     "net": 557,
+     "mo": 390,
+     "dd": -90,
+     "avg_risk_pts": 11.0,
+     "sessions": 30
+    }
+   },
+   "eval25": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 1.3,
+     "fail10": 0.0,
+     "pass30": 1.3,
+     "fail30": 0.0,
+     "med_days": 8
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 19,
+     "pass10": 52.6,
+     "fail10": 0.0,
+     "pass30": 94.7,
+     "fail30": 0.0,
+     "med_days": 9
+    }
+   },
+   "eval50": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 2.0,
+     "fail10": 0.0,
+     "pass30": 2.0,
+     "fail30": 0.0,
+     "med_days": 8
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 28,
+     "pass10": 35.7,
+     "fail10": 0.0,
+     "pass30": 96.4,
+     "fail30": 0.0,
+     "med_days": 14
+    }
+   },
+   "total_net": -52,
+   "placebo_p": 0.3377,
+   "holm_p": 1.0,
+   "verdict": "FAIL",
+   "why": [
+    "2026H2 loses ($-565)",
+    "trades/week 0.69 | 0.91 (needs 2-4 in each 2026 half)"
+   ]
+  },
+  "AMT BALGO": {
+   "lane": "AMT",
+   "role": "candidate",
+   "spans": {
+    "2021-25": {
+     "n": 7,
+     "per_wk": 0.2,
+     "win": 14.3,
+     "pf": 0.35,
+     "net": -286,
+     "mo": -34,
+     "dd": -441,
+     "avg_risk_pts": 14.1,
+     "sessions": 178
+    },
+    "2026H1": {
+     "n": 2,
+     "per_wk": 0.08,
+     "win": 100.0,
+     "pf": null,
+     "net": 271,
+     "mo": 46,
+     "dd": 0,
+     "avg_risk_pts": 14.0,
+     "sessions": 123
+    },
+    "2026H2": {
+     "n": 1,
+     "per_wk": 0.06,
+     "win": 100.0,
+     "pf": null,
+     "net": 53,
+     "mo": 14,
+     "dd": 0,
+     "avg_risk_pts": 5.8,
+     "sessions": 82
+    },
+    "NovDec": {
+     "n": 0,
+     "sessions": 30
+    }
+   },
+   "eval25": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "eval50": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "total_net": 38,
+   "placebo_p": 0.6783,
+   "holm_p": 1.0,
+   "verdict": "FAIL",
+   "why": [
+    "2026H1: 2 trades (needs >= 10)",
+    "2026H2: 1 trades (needs >= 10)",
+    "trades/week 0.08 | 0.06 (needs 2-4 in each 2026 half)"
+   ]
+  },
+  "AMT BALFAIL": {
+   "lane": "AMT",
+   "role": "candidate",
+   "spans": {
+    "2021-25": {
+     "n": 12,
+     "per_wk": 0.34,
+     "win": 25.0,
+     "pf": 0.77,
+     "net": -94,
+     "mo": -11,
+     "dd": -338,
+     "avg_risk_pts": 8.2,
+     "sessions": 178
+    },
+    "2026H1": {
+     "n": 1,
+     "per_wk": 0.04,
+     "win": 0.0,
+     "pf": 0.0,
+     "net": -47,
+     "mo": -8,
+     "dd": -47,
+     "avg_risk_pts": 8.5,
+     "sessions": 123
+    },
+    "2026H2": {
+     "n": 2,
+     "per_wk": 0.12,
+     "win": 0.0,
+     "pf": 0.0,
+     "net": -109,
+     "mo": -28,
+     "dd": -109,
+     "avg_risk_pts": 10.0,
+     "sessions": 82
+    },
+    "NovDec": {
+     "n": 1,
+     "per_wk": 0.17,
+     "win": 0.0,
+     "pf": 0.0,
+     "net": -66,
+     "mo": -46,
+     "dd": -66,
+     "avg_risk_pts": 12.2,
+     "sessions": 30
+    }
+   },
+   "eval25": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 6.7,
+     "fail10": 0.0,
+     "pass30": 20.1,
+     "fail30": 0.0,
+     "med_days": 15
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "eval50": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 6.7,
+     "fail10": 0.0,
+     "pass30": 20.1,
+     "fail30": 0.0,
+     "med_days": 15
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "total_net": -315,
+   "placebo_p": 0.6374,
+   "holm_p": 1.0,
+   "verdict": "FAIL",
+   "why": [
+    "2026H1 loses ($-47)",
+    "2026H2 loses ($-109)",
+    "2026H1: 1 trades (needs >= 10)",
+    "2026H2: 2 trades (needs >= 10)",
+    "trades/week 0.04 | 0.12 (needs 2-4 in each 2026 half)"
+   ]
+  },
+  "AMT VMIG": {
+   "lane": "AMT",
+   "role": "candidate",
+   "spans": {
+    "2021-25": {
+     "n": 22,
+     "per_wk": 0.62,
+     "win": 31.8,
+     "pf": 1.15,
+     "net": 51,
+     "mo": 6,
+     "dd": -143,
+     "avg_risk_pts": 4.4,
+     "sessions": 178
+    },
+    "2026H1": {
+     "n": 12,
+     "per_wk": 0.49,
+     "win": 50.0,
+     "pf": 1.27,
+     "net": 78,
+     "mo": 13,
+     "dd": -187,
+     "avg_risk_pts": 7.6,
+     "sessions": 123
+    },
+    "2026H2": {
+     "n": 7,
+     "per_wk": 0.43,
+     "win": 28.6,
+     "pf": 0.66,
+     "net": -46,
+     "mo": -12,
+     "dd": -112,
+     "avg_risk_pts": 4.6,
+     "sessions": 82
+    },
+    "NovDec": {
+     "n": 2,
+     "per_wk": 0.33,
+     "win": 50.0,
+     "pf": 1.46,
+     "net": 51,
+     "mo": 36,
+     "dd": -112,
+     "avg_risk_pts": 19.1,
+     "sessions": 30
+    }
+   },
+   "eval25": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "eval50": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "total_net": 135,
+   "placebo_p": 0.1908,
+   "holm_p": 1.0,
+   "verdict": "FAIL",
+   "why": [
+    "2026H2 loses ($-46)",
+    "2026H2: 7 trades (needs >= 10)",
+    "trades/week 0.49 | 0.43 (needs 2-4 in each 2026 half)"
+   ]
+  },
+  "TPO EXF": {
+   "lane": "TPO",
+   "batch": "1",
+   "role": "candidate",
+   "spans": {
+    "2021-25": {
+     "n": 29,
+     "per_wk": 0.81,
+     "win": 37.9,
+     "pf": 1.59,
+     "net": 322,
+     "mo": 38,
+     "dd": -159,
+     "avg_risk_pts": 6.4,
+     "sessions": 178
+    },
+    "2026H1": {
+     "n": 24,
+     "per_wk": 0.98,
+     "win": 20.8,
+     "pf": 0.52,
+     "net": -303,
+     "mo": -52,
+     "dd": -452,
+     "avg_risk_pts": 6.0,
+     "sessions": 123
+    },
+    "2026H2": {
+     "n": 17,
+     "per_wk": 1.04,
+     "win": 17.6,
+     "pf": 0.47,
+     "net": -266,
+     "mo": -68,
+     "dd": -449,
+     "avg_risk_pts": 6.7,
+     "sessions": 82
+    },
+    "NovDec": {
+     "n": 7,
+     "per_wk": 1.17,
+     "win": 0.0,
+     "pf": 0.0,
+     "net": -392,
+     "mo": -274,
+     "dd": -392,
+     "avg_risk_pts": 10.3,
+     "sessions": 30
+    }
+   },
+   "eval25": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 1.3,
+     "fail30": 0.0,
+     "med_days": 29
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "eval50": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 4.7,
+     "fail30": 0.0,
+     "med_days": 23
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "total_net": -639,
+   "placebo_p": 0.2547,
+   "holm_p": 1.0,
+   "verdict": "FAIL",
+   "why": [
+    "2026H1 loses ($-303)",
+    "2026H2 loses ($-266)",
+    "trades/week 0.98 | 1.04 (needs 2-4 in each 2026 half)"
+   ]
+  },
+  "TPO POF": {
+   "lane": "TPO",
+   "batch": "1",
+   "role": "control",
+   "spans": {
+    "2021-25": {
+     "n": 11,
+     "per_wk": 0.31,
+     "win": 36.4,
+     "pf": 0.65,
+     "net": -52,
+     "mo": -6,
+     "dd": -108,
+     "avg_risk_pts": 3.2,
+     "sessions": 178
+    },
+    "2026H1": {
+     "n": 9,
+     "per_wk": 0.37,
+     "win": 33.3,
+     "pf": 0.53,
+     "net": -70,
+     "mo": -12,
+     "dd": -121,
+     "avg_risk_pts": 3.8,
+     "sessions": 123
+    },
+    "2026H2": {
+     "n": 6,
+     "per_wk": 0.37,
+     "win": 16.7,
+     "pf": 0.34,
+     "net": -75,
+     "mo": -19,
+     "dd": -75,
+     "avg_risk_pts": 3.8,
+     "sessions": 82
+    },
+    "NovDec": {
+     "n": 1,
+     "per_wk": 0.17,
+     "win": 100.0,
+     "pf": null,
+     "net": 63,
+     "mo": 44,
+     "dd": 0,
+     "avg_risk_pts": 6.8,
+     "sessions": 30
+    }
+   },
+   "eval25": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "eval50": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "total_net": -134,
+   "placebo_p": 0.031,
+   "verdict": "CONTROL",
+   "why": [
+    "tpo.py control: reported, never picked"
+   ]
+  },
+  "TPO PRB": {
+   "lane": "TPO",
+   "batch": "1",
+   "role": "candidate",
+   "spans": {
+    "2021-25": {
+     "n": 10,
+     "per_wk": 0.28,
+     "win": 30.0,
+     "pf": 0.62,
+     "net": -98,
+     "mo": -12,
+     "dd": -171,
+     "avg_risk_pts": 7.3,
+     "sessions": 178
+    },
+    "2026H1": {
+     "n": 5,
+     "per_wk": 0.2,
+     "win": 60.0,
+     "pf": 1.56,
+     "net": 43,
+     "mo": 7,
+     "dd": -76,
+     "avg_risk_pts": 9.4,
+     "sessions": 123
+    },
+    "2026H2": {
+     "n": 8,
+     "per_wk": 0.49,
+     "win": 12.5,
+     "pf": 0.12,
+     "net": -338,
+     "mo": -86,
+     "dd": -338,
+     "avg_risk_pts": 9.4,
+     "sessions": 82
+    },
+    "NovDec": {
+     "n": 0,
+     "sessions": 30
+    }
+   },
+   "eval25": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "eval50": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "total_net": -392,
+   "placebo_p": 0.8751,
+   "holm_p": 1.0,
+   "verdict": "FAIL",
+   "why": [
+    "2026H2 loses ($-338)",
+    "2026H1: 5 trades (needs >= 10)",
+    "2026H2: 8 trades (needs >= 10)",
+    "trades/week 0.2 | 0.49 (needs 2-4 in each 2026 half)"
+   ]
+  },
+  "TPO EXB": {
+   "lane": "TPO",
+   "batch": "1",
+   "role": "control",
+   "spans": {
+    "2021-25": {
+     "n": 21,
+     "per_wk": 0.59,
+     "win": 28.6,
+     "pf": 0.76,
+     "net": -180,
+     "mo": -21,
+     "dd": -408,
+     "avg_risk_pts": 9.8,
+     "sessions": 178
+    },
+    "2026H1": {
+     "n": 20,
+     "per_wk": 0.81,
+     "win": 50.0,
+     "pf": 1.63,
+     "net": 422,
+     "mo": 72,
+     "dd": -300,
+     "avg_risk_pts": 11.9,
+     "sessions": 123
+    },
+    "2026H2": {
+     "n": 15,
+     "per_wk": 0.91,
+     "win": 33.3,
+     "pf": 0.9,
+     "net": -57,
+     "mo": -15,
+     "dd": -263,
+     "avg_risk_pts": 10.5,
+     "sessions": 82
+    },
+    "NovDec": {
+     "n": 2,
+     "per_wk": 0.33,
+     "win": 50.0,
+     "pf": 2.96,
+     "net": 136,
+     "mo": 95,
+     "dd": -69,
+     "avg_risk_pts": 17.0,
+     "sessions": 30
+    }
+   },
+   "eval25": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 4.0,
+     "fail30": 0.0,
+     "med_days": 18
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 19.1,
+     "fail30": 0.0,
+     "med_days": 24
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "eval50": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 4.0,
+     "fail30": 0.0,
+     "med_days": 18
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 19.1,
+     "fail30": 0.0,
+     "med_days": 24
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "total_net": 321,
+   "placebo_p": 0.2028,
+   "verdict": "CONTROL",
+   "why": [
+    "tpo.py control: reported, never picked"
+   ]
+  },
+  "TPO SHAPE": {
+   "lane": "TPO",
+   "batch": "1",
+   "role": "candidate",
+   "spans": {
+    "2021-25": {
+     "n": 20,
+     "per_wk": 0.56,
+     "win": 25.0,
+     "pf": 0.77,
+     "net": -133,
+     "mo": -16,
+     "dd": -271,
+     "avg_risk_pts": 7.7,
+     "sessions": 178
+    },
+    "2026H1": {
+     "n": 7,
+     "per_wk": 0.28,
+     "win": 42.9,
+     "pf": 1.12,
+     "net": 20,
+     "mo": 3,
+     "dd": -76,
+     "avg_risk_pts": 9.6,
+     "sessions": 123
+    },
+    "2026H2": {
+     "n": 6,
+     "per_wk": 0.37,
+     "win": 33.3,
+     "pf": 0.96,
+     "net": -6,
+     "mo": -2,
+     "dd": -106,
+     "avg_risk_pts": 7.3,
+     "sessions": 82
+    },
+    "NovDec": {
+     "n": 3,
+     "per_wk": 0.5,
+     "win": 66.7,
+     "pf": 4.29,
+     "net": 241,
+     "mo": 168,
+     "dd": -73,
+     "avg_risk_pts": 15.3,
+     "sessions": 30
+    }
+   },
+   "eval25": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "eval50": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "total_net": 122,
+   "placebo_p": 0.3926,
+   "holm_p": 1.0,
+   "verdict": "FAIL",
+   "why": [
+    "2026H1 PF 1.12 < 1.15",
+    "2026H2 loses ($-6)",
+    "2026H1: 7 trades (needs >= 10)",
+    "2026H2: 6 trades (needs >= 10)",
+    "trades/week 0.28 | 0.37 (needs 2-4 in each 2026 half)"
+   ]
+  },
+  "TPO SPIKE": {
+   "lane": "TPO",
+   "batch": "A",
+   "role": "candidate",
+   "spans": {
+    "2021-25": {
+     "n": 8,
+     "per_wk": 0.22,
+     "win": 12.5,
+     "pf": 0.16,
+     "net": -321,
+     "mo": -38,
+     "dd": -385,
+     "avg_risk_pts": 11.3,
+     "sessions": 178
+    },
+    "2026H1": {
+     "n": 6,
+     "per_wk": 0.24,
+     "win": 16.7,
+     "pf": 1.11,
+     "net": 21,
+     "mo": 4,
+     "dd": -170,
+     "avg_risk_pts": 9.0,
+     "sessions": 123
+    },
+    "2026H2": {
+     "n": 2,
+     "per_wk": 0.12,
+     "win": 100.0,
+     "pf": null,
+     "net": 321,
+     "mo": 82,
+     "dd": 0,
+     "avg_risk_pts": 16.5,
+     "sessions": 82
+    },
+    "NovDec": {
+     "n": 2,
+     "per_wk": 0.33,
+     "win": 100.0,
+     "pf": null,
+     "net": 259,
+     "mo": 181,
+     "dd": 0,
+     "avg_risk_pts": 13.4,
+     "sessions": 30
+    }
+   },
+   "eval25": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "eval50": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "total_net": 280,
+   "placebo_p": 0.3247,
+   "holm_p": 1.0,
+   "verdict": "FAIL",
+   "why": [
+    "2026H1 PF 1.11 < 1.15",
+    "2026H1: 6 trades (needs >= 10)",
+    "2026H2: 2 trades (needs >= 10)",
+    "trades/week 0.24 | 0.12 (needs 2-4 in each 2026 half)"
+   ]
+  },
+  "TPO NEX": {
+   "lane": "TPO",
+   "batch": "A",
+   "role": "candidate",
+   "spans": {
+    "2021-25": {
+     "n": 15,
+     "per_wk": 0.42,
+     "win": 13.3,
+     "pf": 0.29,
+     "net": -440,
+     "mo": -52,
+     "dd": -440,
+     "avg_risk_pts": 9.1,
+     "sessions": 178
+    },
+    "2026H1": {
+     "n": 7,
+     "per_wk": 0.28,
+     "win": 28.6,
+     "pf": 1.44,
+     "net": 83,
+     "mo": 14,
+     "dd": -116,
+     "avg_risk_pts": 8.8,
+     "sessions": 123
+    },
+    "2026H2": {
+     "n": 5,
+     "per_wk": 0.3,
+     "win": 20.0,
+     "pf": 0.79,
+     "net": -45,
+     "mo": -11,
+     "dd": -208,
+     "avg_risk_pts": 10.9,
+     "sessions": 82
+    },
+    "NovDec": {
+     "n": 0,
+     "sessions": 30
+    }
+   },
+   "eval25": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "eval50": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "total_net": -401,
+   "placebo_p": 0.8711,
+   "holm_p": 1.0,
+   "verdict": "FAIL",
+   "why": [
+    "2026H2 loses ($-45)",
+    "2026H1: 7 trades (needs >= 10)",
+    "2026H2: 5 trades (needs >= 10)",
+    "trades/week 0.28 | 0.3 (needs 2-4 in each 2026 half)"
+   ]
+  },
+  "TPO PORT": {
+   "lane": "TPO",
+   "batch": "1",
+   "role": "derived",
+   "members": [
+    "PRB",
+    "SHAPE"
+   ],
+   "spans": {
+    "2021-25": {
+     "n": 29,
+     "per_wk": 0.81,
+     "win": 27.6,
+     "pf": 0.76,
+     "net": -195,
+     "mo": -23,
+     "dd": -390,
+     "avg_risk_pts": 7.6,
+     "sessions": 178
+    },
+    "2026H1": {
+     "n": 11,
+     "per_wk": 0.45,
+     "win": 45.5,
+     "pf": 1.18,
+     "net": 44,
+     "mo": 8,
+     "dd": -93,
+     "avg_risk_pts": 8.7,
+     "sessions": 123
+    },
+    "2026H2": {
+     "n": 13,
+     "per_wk": 0.79,
+     "win": 23.1,
+     "pf": 0.36,
+     "net": -330,
+     "mo": -84,
+     "dd": -345,
+     "avg_risk_pts": 9.0,
+     "sessions": 82
+    },
+    "NovDec": {
+     "n": 3,
+     "per_wk": 0.5,
+     "win": 66.7,
+     "pf": 4.29,
+     "net": 241,
+     "mo": 168,
+     "dd": -73,
+     "avg_risk_pts": 15.3,
+     "sessions": 30
+    }
+   },
+   "eval25": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "eval50": {
+    "2021-25": {
+     "starts": 149,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 53,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "total_net": -240,
+   "placebo_p": 0.6703,
+   "verdict": "FAIL",
+   "why": [
+    "2026H2 loses ($-330)",
+    "trades/week 0.45 | 0.79 (needs 2-4 in each 2026 half)"
+   ]
+  }
+ },
+ "summary": {
+  "PASS": [],
+  "WEAK": [],
+  "FAIL": [
+   "AMT ORR",
+   "AMT OTD",
+   "AMT ONI",
+   "AMT NPOC",
+   "AMT BALGO",
+   "AMT BALFAIL",
+   "AMT VMIG",
+   "TPO EXF",
+   "TPO PRB",
+   "TPO SHAPE",
+   "TPO SPIKE",
+   "TPO NEX",
+   "TPO PORT"
+  ],
+  "NO DATA": [],
+  "CONTROL": [
+   "TPO POF",
+   "TPO EXB"
+  ]
+ },
+ "seconds": 1.4
+}

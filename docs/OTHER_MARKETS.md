@@ -78,3 +78,45 @@ export (works today, no real data needed). Test: `python -X utf8 -m tests.test_o
 - **Safety:** `engine/lit_markets.use()` swaps lit.py's market numbers only inside one research block, always restores
   NQ's (also on an error) and refuses to run in a process with the live loop loaded. NQ output is byte-identical
   (checked: all NQ setups + live trades hash, `tests.test_lit_live --quick`, and the test re-runs NQ after each market).
+
+## Battery: the AMT / Market Profile rules on the same export
+
+Same NinjaTrader export as above (also works for **`MYM ##-##`**, **`6E ##-##`** and **`ZN ##-##`**), one more line:
+
+```
+python -X utf8 tools/other_markets_battery.py MGC
+```
+
+(or `python -X utf8 tools/other_markets.py MGC --battery`; **`python -X utf8 tools/other_markets_battery.py all`** = every
+exported market in one go: MCL, MGC, M2K, MYM, 6E, whichever have an export, with MFFU's real round trips, plus one summary
+line each; ZN is left out of `all` because MFFU lists no Treasuries). It imports the export if needed, then runs every pre-registered
+Auction-Market-Theory rule on that market in about a minute and prints one line per rule plus a **VERDICT** line. Send Claude
+those lines (or `research\other_markets\MGC_battery.json`). Paper research only: nothing is switched on.
+
+- **What runs:** the 7 AMT rules of `research/day-1215-amt` (ORR, OTD, ONI, NPOC, BALGO, BALFAIL, VMIG), tonight's TPO rules
+  (`research/edge_1217/tpo.py`: EXF, PRB, SHAPE + PORT; POF / EXB shown as controls; SPIKE / NEX only on 09:30-16:00 markets) and,
+  for the markets it knows, the research helper's other-market rules (`research/edge_1217/xmarket.py`, its CANDIDATES v2.1:
+  C02 volatility-state opening-range breakout + pit-open drive (crude 09:00, gold 08:20), C03 crude EIA Wednesday (front-run,
+  fade, break, 10:30-11:00 momentum), C07 FX-fix cycle (+ high-VIX variant), C09 euro London break, C10 round numbers, C14 gold
+  "Asia up, US down" (with an always-long benchmark), C24 crude momentum into the settle, C25 gold flat-day breakout; rows start
+  with `XM`, its own bar decides; euro is scored as the **6E mini**, xmarket uses MFFU's real round trips: MCL $1.16, MGC $2.20,
+  6E $5.12).
+- **What it prints:** per rule, trades a week in 2026 Jan-Jun | Jul-Oct, net $ per contract in Jan-Jun, Jul-Oct, 2021-25 and
+  Nov-Dec, profit factor, max drawdown, the coin-flip p and the verdict with its first reason. The json adds win %, $ a month
+  and the MFFU Builder 25K / 50K eval pass / fail (0.4 x room, max 20 / 40 micros).
+- **The bar (PASS):** net > 0 and PF >= 1.15 in 2026 Jan-Jun, Jul-Oct and 2021-25 (when the export reaches back), >= 10 trades
+  in each 2026 half, 2-4 trades a week, and the coin-flip test (same signals, random sides) p < 0.05 after Holm.
+  **WEAK** = the money bar is met but it could be luck. **FAIL** = anything else.
+- **Per market (pre-registered):** the session used as "RTH" for the profile: Russell / Dow / ES 09:30-16:00, gold 08:20-13:30
+  (COMEX pit), crude 09:00-14:30 (NYMEX pit), euro and 10-year notes 08:20-15:00 (pit hours) ET; a day needs 90% of its 5-minute
+  bars. Rules count bars from that open (e.g. ORR's "first 15 minutes" on gold = 08:20-08:35). Profile bin and the 4-120 pt
+  risk window are NQ's x k (the same volatility ratio as LIT above). Costs per round trip = commission + 1 tick each side:
+  M2K / MYM / MES $2.90, MGC / MCL $4.40 (commission **ESTIMATE**), euro as M6E micros $4.40 (**ESTIMATE**), ZN = one full
+  10-year note (no micro on its price scale) $35.93 (**ESTIMATE**); `--comm` puts in MFFU's real number (instrument list
+  2026-08-24): **`python -X utf8 tools/other_markets_battery.py MCL --comm 1.16`**, **`... MGC --comm 2.20`** (the LIT tool too:
+  `tools/other_markets.py MCL --comm 1.16`).
+  Export **6E** rather than M6E (same price, real volume for the profile).
+- **Checked:** `python -X utf8 tools/other_markets_battery.py nq-check` runs NQ through the same code and gets
+  `research/day-1215-amt/results.json` back exactly (every rule, span, trade count, $ and eval number); the TPO rows on NQ equal
+  `research/edge_1217/results_tpo.json`. `... selftest` = the whole chain on a fake gold export.
+  Test: `python -X utf8 -m tests.test_other_markets_battery` (nq area, ~20 s).

@@ -1,0 +1,153 @@
+{
+ "made": "2026-12-17",
+ "design": "DESIGN.md addendum B (47eec21e)",
+ "rule": "na_vm125_1000_n99_fixed",
+ "spans": {
+  "ES-span": {
+   "sessions": 417,
+   "nq_trades": 287,
+   "es_trades": 285,
+   "corr_daily_pnl_all_days": 0.732,
+   "corr_daily_pnl_both_traded": 0.784,
+   "same_side_share_both_traded": null,
+   "NQ_alone_500": {
+    "net": 41199,
+    "mo": 2075,
+    "max_dd": -10133,
+    "worst_day": -2037,
+    "pf_days": 1.51
+   },
+   "ES_alone_500": {
+    "net": -15430,
+    "mo": -777,
+    "max_dd": -20190,
+    "worst_day": -1908,
+    "pf_days": 0.81
+   },
+   "basket_250_each": {
+    "net": 12984,
+    "mo": 654,
+    "max_dd": -7597,
+    "worst_day": -1449,
+    "pf_days": 1.19
+   }
+  },
+  "2025 Apr-Dec": {
+   "sessions": 178,
+   "nq_trades": 109,
+   "es_trades": 95,
+   "corr_daily_pnl_all_days": 0.858,
+   "corr_daily_pnl_both_traded": 0.913,
+   "same_side_share_both_traded": null,
+   "NQ_alone_500": {
+    "net": 12776,
+    "mo": 1507,
+    "max_dd": -10133,
+    "worst_day": -2037,
+    "pf_days": 1.38
+   },
+   "ES_alone_500": {
+    "net": -3133,
+    "mo": -370,
+    "max_dd": -7174,
+    "worst_day": -1466,
+    "pf_days": 0.87
+   },
+   "basket_250_each": {
+    "net": 4418,
+    "mo": 521,
+    "max_dd": -7597,
+    "worst_day": -1281,
+    "pf_days": 1.17
+   }
+  },
+  "2026H1": {
+   "sessions": 123,
+   "nq_trades": 100,
+   "es_trades": 99,
+   "corr_daily_pnl_all_days": 0.657,
+   "corr_daily_pnl_both_traded": 0.699,
+   "same_side_share_both_traded": null,
+   "NQ_alone_500": {
+    "net": 9115,
+    "mo": 1556,
+    "max_dd": -8069,
+    "worst_day": -1709,
+    "pf_days": 1.35
+   },
+   "ES_alone_500": {
+    "net": -5834,
+    "mo": -996,
+    "max_dd": -8637,
+    "worst_day": -1900,
+    "pf_days": 0.79
+   },
+   "basket_250_each": {
+    "net": 2550,
+    "mo": 435,
+    "max_dd": -4514,
+    "worst_day": -1412,
+    "pf_days": 1.12
+   }
+  },
+  "2026H2": {
+   "sessions": 86,
+   "nq_trades": 57,
+   "es_trades": 61,
+   "corr_daily_pnl_all_days": 0.625,
+   "corr_daily_pnl_both_traded": 0.692,
+   "same_side_share_both_traded": null,
+   "NQ_alone_500": {
+    "net": 17180,
+    "mo": 4195,
+    "max_dd": -5371,
+    "worst_day": -1445,
+    "pf_days": 2.21
+   },
+   "ES_alone_500": {
+    "net": -5648,
+    "mo": -1379,
+    "max_dd": -10213,
+    "worst_day": -1908,
+    "pf_days": 0.73
+   },
+   "basket_250_each": {
+    "net": 6091,
+    "mo": 1487,
+    "max_dd": -4679,
+    "worst_day": -1449,
+    "pf_days": 1.43
+   }
+  },
+  "NovDec": {
+   "sessions": 30,
+   "nq_trades": 21,
+   "es_trades": 30,
+   "corr_daily_pnl_all_days": 0.889,
+   "corr_daily_pnl_both_traded": 0.916,
+   "same_side_share_both_traded": null,
+   "NQ_alone_500": {
+    "net": 2128,
+    "mo": 1490,
+    "max_dd": -2507,
+    "worst_day": -1936,
+    "pf_days": 1.34
+   },
+   "ES_alone_500": {
+    "net": -815,
+    "mo": -571,
+    "max_dd": -3661,
+    "worst_day": -1880,
+    "pf_days": 0.92
+   },
+   "basket_250_each": {
+    "net": -75,
+    "mo": -52,
+    "max_dd": -2857,
+    "worst_day": -1385,
+    "pf_days": 0.99
+   }
+  }
+ },
+ "killed": true
+}
