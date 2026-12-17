@@ -286,6 +286,9 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 > [!failure]- 2026-12-10 AEGIS fleet per-signal caps
 > 2026-12-10 AEGIS fleet per-signal caps (research/aegis/fleet, PREREG 5710a1f43, today's 5 accounts on the same 1,000 paths): CA300/CA500 (ATLAS $ cap per signal), CX300/CX500 (every signal), N1/N2/N3 (max accounts per ATLAS signal), STAG, H500/H800 vs today, net $/mo Jan-Jun / Jul-Oct / 2021-25: today $5,310 / $2,978 / -$109; CA500 $3,069 / $1,779 / -$94; N3 $3,735 / $2,597 / -$72; H800 $5,176 / $2,968 / -$74 (blow-ups -2.7 / -4.6 / -1.8 pts, under the 5-pt bar). 0 of 10 alternatives pass: NO, keep today's sizing (re-run on the PC's real floors the same night: $5,302 / $2,975 / -$108 today, still 0 of 10). Stress (ATLAS like 2021-25): ATLAS on 1 account $1,519 vs $782/mo, kept as a switch ...
 
+> [!failure]- 2026-12-17 Near-floor slow-down
+> 2026-12-17 Near-floor slow-down (research/risk/2026-12-17-nearfloor/, owner ask 05:30 ET; ATLAS research trades, 1 micro, MFFU EOD floor, 20,000 paths): while the floor is under $600 away take 1 entry a day, or stop after a losing trade. 25K #2 ($457 room, +$1,162 to pass): today 87.4% pass vs 82.8% / 82.8% (2026 Jan-Oct), 33.2% vs 33.1% / 33.7% (2021-25); ATLAS funded ($649 room, +$818 to the 1st payout): 95.0% vs 92.8% / 92.9%, 49.9% vs 49.8% / 50.0%. NO: keep today's trading.
+
 
 ## Write-ups
 

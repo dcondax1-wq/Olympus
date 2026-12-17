@@ -71,7 +71,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-207 entries from docs/TESTED_AND_REJECTED.md, newest first.
+208 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
 - **2026-12-17 NIGHT own-signal regime switch on tonight's regime-flipping rules ...**
 - **2026-12-17 NIGHT helper CANDIDATES v2.1 testable now ...**
@@ -280,6 +280,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 - **2026-12-03 Small-room Builder 25K eval**
 - **2026-12-10 AEGIS fleet per-signal caps** · [[ATLAS]]
 - **2026-12-15 Regime-gated TREND family**
+- **2026-12-17 Near-floor slow-down** · [[ATLAS]]
 
 ## Rejected in the write-ups
 
