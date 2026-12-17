@@ -290,7 +290,7 @@ button.row:active{background:var(--press)}
 .call{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 12px 0 10px;margin:0;border:1px solid var(--hair);border-radius:999px;
   background:none;color:var(--ink-2);font-size:15px;font-weight:700}
 .call .ico{width:18px;height:18px}
-.call:disabled{cursor:not-allowed}
+.call:disabled,.call[aria-disabled="true"]{cursor:not-allowed}
 .big-sm{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:10px;margin:16px var(--gut) 0}
 .big-sm .fv{font-size:30px}
 .big-sm .plus{font-size:20px;font-weight:700;letter-spacing:-.015em;color:var(--ink-2)}
@@ -359,6 +359,7 @@ button.row:active{background:var(--press)}
 .qa .a .oe-tile{margin-top:1px}
 .qa .a p{font-size:17px;line-height:1.5;font-weight:400;letter-spacing:-.008em}
 .qa .who{display:block;margin-bottom:2px;font-size:13px;font-weight:700;color:var(--ink-2)}
+a.tool{text-decoration:none}
 .tool{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;margin:0;padding:0;border:0;border-top:1px solid var(--hair);background:none;color:var(--ink);text-align:left;border-radius:0}
 .tool > .ico:first-child{width:22px;height:22px;color:var(--accent)}
 .tool .tn{flex:1;font-size:17px;font-weight:600;letter-spacing:-.012em}
@@ -389,7 +390,7 @@ button.row:active{background:var(--press)}
 @media (hover:hover) and (pointer:fine){
   .tab:not(.on):hover .tl{color:var(--ink)}
   button.row:hover,.lk:hover,.tool:hover,.ck:hover{background:var(--press)}
-  .chip:hover,.call:not(:disabled):hover{border-color:var(--ink-3)}
+  .chip:hover,.call:not(:disabled):not([aria-disabled="true"]):hover{border-color:var(--ink-3)}
   .act:hover,.back:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
   .day:not(.today):not([aria-pressed="true"]):hover .dn{box-shadow:inset 0 0 0 2px var(--hair)}
 }
@@ -760,7 +761,6 @@ const kit = {
   function slotHTML(area) {
     const ex = S.alerts ? OLY.alerts.filter(a => a.id !== 'tasks' && (area === 'home' || a.area === area)) : [];
     let h = ex.map(a => notice(a, { example: true })).join('');
-    if (area === 'planner') h += tasksNotice(true);
     return h ? '<div class="notes">' + h + '</div>' : '';
   }
   function waitBlock(where) {
@@ -854,7 +854,7 @@ const kit = {
       h2('Best leads to call', '<span class="tag">Sample</span>') + '<ul class="rows">' +
       g.top.slice(0, 5).map(l => '<li class="lead"><span class="score"><span class="sr-only">Score </span>' + l.score + '</span>' +
         '<span><span class="nm">' + esc(l.name) + '</span><span class="meta">' + esc(l.trade) + '. ' + esc(l.why) + '.</span></span>' +
-        '<button class="call" type="button" disabled aria-label="Call ' + esc(l.name) + ', sample, turned off">' + ic('i-phone') + 'Sample</button></li>').join('') + '</ul>' +
+        '<button class="call" type="button" aria-disabled="true" aria-label="Call ' + esc(l.name) + ', sample, turned off">' + ic('i-phone') + 'Sample</button></li>').join('') + '</ul>' +
       h2('Offers') + '<ul class="rows">' + g.offers.map(o => '<li class="row"><div class="r1"><span class="nm">' + esc(o.name) + '</span><span class="amt">' + usd(o.setup) +
         '<span class="u"> + ' + usd(o.monthly) + ' a month</span></span></div><span class="meta" style="margin-top:4px">' + esc(o.pitch) + '</span></li>').join('') + '</ul>' +
       h2('Next steps to the first $', '<span class="aside">0 of ' + g.steps.length + ' done</span>') +
@@ -930,6 +930,7 @@ const kit = {
       '<li class="set"><span class="k">Alerts by</span><span class="v">Telegram and the app</span></li>' +
       '<li class="set"><span class="k">NQ bot name</span><span class="v">Zlarior</span></li>' +
       '<li class="set"><span class="k">Agency name</span><span class="v">Mercury</span></li></ul>' +
+      h2('Design previews') + '<ul class="rows">' + '<li><a class="tool" href="index.html">' + ic('i-board') + '<span class="tn">All four directions</span>' + ic('i-chev-right', 'chev') + '</a></li>' + '<li><a class="tool" href="d1.html">' + ic('i-layers') + '<span class="tn">1 Board</span>' + ic('i-chev-right', 'chev') + '</a></li>' + '<li><a class="tool" href="d2.html">' + ic('i-layers') + '<span class="tn">2 Glance</span>' + ic('i-chev-right', 'chev') + '</a></li>' + '<li><a class="tool" href="d4.html">' + ic('i-layers') + '<span class="tn">4 Desk</span>' + ic('i-chev-right', 'chev') + '</a></li>' + '<li><a class="tool" href="fonts.html">' + ic('i-layers') + '<span class="tn">Fonts</span>' + ic('i-chev-right', 'chev') + '</a></li>' + '</ul>' +
       '<p class="foot">' + OLY.report.label + '. ' + OLY.nq.sym + ' ' + OLY.nq.price + '.</p>';
   }
 

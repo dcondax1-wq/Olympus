@@ -411,6 +411,7 @@ h1,h2,h3,p{margin:0}
 .a{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start}
 .a-b{padding:12px 16px 16px;border-radius:6px 20px 20px 20px;background:var(--raised);box-shadow:var(--card-shadow);font-size:17px;line-height:25px;color:var(--ink)}
 .a-n{display:block;font-size:13px;line-height:18px;font-weight:600;color:var(--ink-2);margin-bottom:4px}
+a.lk{text-decoration:none;color:inherit}
 .set{position:relative;display:flex;align-items:center;gap:16px;width:100%;min-height:56px;padding:8px 0;border:0;background:transparent;
   text-align:left;color:var(--ink)}
 .ul > li + li > .set::before{content:"";position:absolute;left:52px;right:0;top:0;height:1px;background:var(--hair)}
@@ -991,7 +992,7 @@ const kit = {
       <section class="sec">${secH('Best leads to call', 'Sample')}<p class="sec-note">Sorted by score out of 100.</p>
         <ul class="ul in-60">${g.top.slice(0, 5).map(l => `<li class="li"><span class="score num"><span class="sr-only">Score </span>${l.score}</span>
           <div class="li-txt"><p class="li-t">${l.name}</p><p class="li-s">${l.trade}, ${l.why.toLowerCase()}</p></div>
-          <button class="call" type="button" disabled aria-label="Call ${esc(l.name)}: sample, not a real business">${ic('i-phone')}<span>Sample</span></button></li>`).join('')}</ul>
+          <button class="call" type="button" aria-disabled="true" aria-label="Call ${esc(l.name)}: sample, not a real business">${ic('i-phone')}<span>Sample</span></button></li>`).join('')}</ul>
       </section>
       <section class="sec">${secH('Offers')}
         ${g.offers.map(o => `<div class="card offer"><div class="offer-h"><p class="offer-n">${o.name}</p><p class="offer-p num">${usd(o.setup)} <span>+ ${usd(o.monthly)} a month</span></p></div><p class="offer-s">${o.pitch}</p></div>`).join('')}
@@ -1066,6 +1067,15 @@ const kit = {
           <li><div class="set"><span class="sw-well">${ic('i-send')}</span><span class="set-t">Alerts by</span><span class="set-v">Telegram and the app</span></div></li>
           <li><div class="set"><span class="sw-well">${ic('i-trading')}</span><span class="set-t">NQ bot name</span><span class="set-v">Zlarior</span></div></li>
           <li><div class="set"><span class="sw-well">${ic('i-agency')}</span><span class="set-t">Agency name</span><span class="set-v">Mercury</span></div></li>
+        </ul>
+      </section>
+      <section class="sec">${secH('Design previews')}
+        <ul class="links">
+          <li><a class="lk" href="index.html"><span class="sw-well">${ic('i-board')}</span><span>All four directions</span>${ic('i-chev-right', 'chev')}</a></li>
+          <li><a class="lk" href="d1.html"><span class="sw-well">${ic('i-layers')}</span><span>1 Board</span>${ic('i-chev-right', 'chev')}</a></li>
+          <li><a class="lk" href="d3.html"><span class="sw-well">${ic('i-layers')}</span><span>3 Sections</span>${ic('i-chev-right', 'chev')}</a></li>
+          <li><a class="lk" href="d4.html"><span class="sw-well">${ic('i-layers')}</span><span>4 Desk</span>${ic('i-chev-right', 'chev')}</a></li>
+          <li><a class="lk" href="fonts.html"><span class="sw-well">${ic('i-layers')}</span><span>Fonts</span>${ic('i-chev-right', 'chev')}</a></li>
         </ul>
       </section>`;
   };

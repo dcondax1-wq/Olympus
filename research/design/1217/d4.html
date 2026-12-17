@@ -199,6 +199,7 @@ h1,h2,h3,p{margin:0}
 .open-list{border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
 
 /* rows */
+a.row{text-decoration:none}
 .row{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:12px 16px;color:var(--ink);text-align:left}
 .row.top{align-items:flex-start}
 button.row,a.row{cursor:pointer;text-decoration:none;transition:background-color .15s var(--ease)}
@@ -1095,7 +1096,8 @@ const kit = {
       ask + chips +
       sec('Last answer', qa) +
       sec('Tools', tools) +
-      sec('Settings', settings);
+      sec('Settings', settings) +
+      sec('Design previews', '<div class="card list ico-list">' + '<a class="row" href="index.html"><span class="row-ico">' + I('i-board') + '</span><span class="row-main"><span class="row-t">All four directions</span><span class="row-s">The overview, with screenshots and videos</span></span><span class="row-end">' + I('i-chev-right') + '</span></a>' + '<a class="row" href="d1.html"><span class="row-ico">' + I('i-layers') + '</span><span class="row-main"><span class="row-t">1 Board</span><span class="row-s">Widgets that open</span></span><span class="row-end">' + I('i-chev-right') + '</span></a>' + '<a class="row" href="d2.html"><span class="row-ico">' + I('i-layers') + '</span><span class="row-main"><span class="row-t">2 Glance</span><span class="row-s">Status above, businesses on a sheet</span></span><span class="row-end">' + I('i-chev-right') + '</span></a>' + '<a class="row" href="d3.html"><span class="row-ico">' + I('i-layers') + '</span><span class="row-main"><span class="row-t">3 Sections</span><span class="row-s">Big titles you tap</span></span><span class="row-end">' + I('i-chev-right') + '</span></a>' + '<a class="row" href="fonts.html"><span class="row-ico">' + I('i-layers') + '</span><span class="row-main"><span class="row-t">Fonts</span><span class="row-s">The same Home in six fonts</span></span><span class="row-end">' + I('i-chev-right') + '</span></a>' + '</div>');
   }
 
   const PAGES = { home: pHome, trading: pTrading, money: pMoney, agency: pAgency, planner: pPlanner, jarvis: pJarvis };

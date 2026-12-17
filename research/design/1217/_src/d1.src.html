@@ -159,6 +159,7 @@ body{font-family:var(--font);font-size:17px;line-height:1.45;color:var(--ink);ba
 .row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;min-height:56px;border:0;border-top:1px solid var(--hair);
   background:none;text-align:left;color:var(--ink);font-size:17px;line-height:22px}
 .rows > .row:first-child,.rows > :first-child .row{border-top:0}
+a.row{text-decoration:none}
 .row .grow{flex:1;min-width:0}
 .row .sub{display:block;font-size:15px;line-height:20px;color:var(--ink-2);margin-top:2px}
 .row .r{text-align:right;white-space:nowrap;font-weight:600}
@@ -537,7 +538,9 @@ dl{margin:0}
         '<div class="row"><span class="grow" id="lab-ex">Show example alerts<span class="sub">See how bot down, feed stopped and payout ready look</span></span><span class="toggle-wrap"><button class="toggle" type="button" role="switch" aria-labelledby="lab-ex" aria-checked="' + S.alerts + '" data-alerts-toggle></button></span></div>' +
         '<div class="row"><span class="grow">Alerts<span class="sub">Telegram and the app</span></span><span class="val">On</span></div>' +
         '<div class="row"><span class="grow">NQ bot name</span><span class="val">Zlarior</span></div>' +
-        '<div class="row"><span class="grow">Agency name</span><span class="val">Mercury</span></div></div>';
+        '<div class="row"><span class="grow">Agency name</span><span class="val">Mercury</span></div></div>' +
+        '<h3 class="h2">Design previews</h3><div class="rows">' + [['index.html', 'All four directions', 'The overview, with screenshots and videos', 'i-board'], ['d2.html', '2 Glance', 'Status above, businesses on a sheet', 'i-layers'], ['d3.html', '3 Sections', 'Big titles you tap', 'i-layers'], ['d4.html', '4 Desk', 'A slim sidebar that is always there', 'i-layers'], ['fonts.html', 'Fonts', 'The same Home in six fonts', 'i-layers']].map(l =>
+          '<a class="row" href="' + l[0] + '"><span class="lead-ic">' + I(l[3]) + '</span><span class="grow">' + l[1] + '<span class="sub">' + l[2] + '</span></span>' + I('i-chev-right', 'chev') + '</a>').join('') + '</div>';
     }
   };
 
