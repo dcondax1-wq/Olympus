@@ -233,6 +233,9 @@ agency/demos.json
 agency/suppress.txt
 agency/crm_export*.json
 tools/web_public/agency/my_leads.json
+# the AGENCY BOT's private side (agency/bot.py, night-1217-agency): pipeline state, scored leads with phones / emails, the outreach
+# drafts and the owner's approval sheet. NEVER committed or published (the public copy is tools/web_public/renaissance/agency_bot.json)
+data/agency_bot/
 # PRIVACY audit (team Q2, 2026-11-14, docs/PRIVACY.md): outputs and drops that hold private data, never committed
 # the build's default folders (tools/build_web_dashboard.py --state dash/state.json --out site) and the phone link's own build
 /dash/
