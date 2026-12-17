@@ -644,6 +644,16 @@ def _readiness_line(_dt):
     check("m. PC silent: an archived last post that said TRADING with an older rd -> no line",
           W._rd_item({"post": None, "k7_post": Lg}, t2 + 3 * 3600) is None
           and W._rd_item({"post": None, "k7_post": Lb}, t2 + 3 * 3600) is not None)
+    # a blocker that CAN stand next to TRADING (a pending Windows restart, the clock) rides the every-2nd-run ext too: kept, or the
+    # line would flap on / off from one hourly check to the next; so is a stale-bars blocker that is not the only one
+    rst = {"s": "warn", "w": "02:00", "b": "Windows restart is pending", "n": 1}
+    Lr = PF.pick([msg(dict(ext1, x={"rd": rst}), t1), msg(feed, t1 + 5), msg(good, t2)])
+    L2 = PF.pick([msg(dict(ext1, x={"rd": dict(srd, n=2)}), t1), msg(feed, t1 + 5), msg(good, t2)])
+    check("m. an older 'Windows restart is pending' next to a newer TRADING core is KEPT (no hour-to-hour flapping)",
+          (W._rd_item({"post": Lr}, t2 + 60) or {}).get("txt", "").startswith("PC says before 02:00 ET: Windows restart is pending"),
+          W._rd_item({"post": Lr}, t2 + 60))
+    check("m. an older stale-bars blocker that is 1 of 2 blockers is kept (the other one is unknown here)",
+          W._rd_item({"post": L2}, t2 + 60) is not None)
     off = os.path.join(tempfile.mkdtemp(), "pc_off.json")
     with open(off, "w") as f:
         json.dump({"days": ["2026-12-16"], "why": "owner turned it off for the day"}, f)

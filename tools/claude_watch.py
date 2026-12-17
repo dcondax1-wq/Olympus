@@ -682,9 +682,24 @@ def _rd_superseded(L: dict) -> bool:
     core AND that core's own verdict is good (TRADING): the blocker is old news. Same run (ext time == core time) or no times = kept."""
     if str(_d(L.get("pc_verdict")).get("level") or "") != "good":
         return False
+    rd = _d(L.get("rd"))
+    # only a blocker the TRADING verdict itself contradicts (it needs fresh bars, a running + reporting bot and a connected
+    # NinjaTrader), and only when it is the one blocker: "Windows restart is pending" or a clock warning can stand next to TRADING,
+    # and the ext carrying them is only re-sent every 2nd run, so dropping them would flap the line on / off hour to hour
+    try:
+        n = int(rd.get("n") or 1)
+    except (TypeError, ValueError):
+        n = 2
+    if n > 1 or not RD_TRADING_CONTRADICTS.search(str(rd.get("b") or "")):
+        return False
     ct = _f(_d(L.get("reporter")).get("t")) or _f(L.get("t"))
     kt = _f(_d(L.get("ext_kt")).get("rd")) or _f(L.get("ext_t"))   # ext_t (newest ext used) >= rd's own time: a safe stand-in
     return bool(ct and kt and kt < ct)
+
+
+# engine/readiness blockers a TRADING YOUR EVAL verdict (engine/accounts.verdict: fresh feed, bot + server up, NinjaTrader connected)
+# cannot coexist with
+RD_TRADING_CONTRADICTS = re.compile(r"price bars are stale|is not running|not reporting|ninjatrader is not connected|order folder missing", re.I)
 
 
 def _rd_item(F, now) -> dict | None:
