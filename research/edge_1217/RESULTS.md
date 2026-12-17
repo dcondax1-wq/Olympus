@@ -124,6 +124,14 @@ Instead of one more named setup: for each time of day, how far does NQ keep goin
   0.072 R (0.037), 40-pt 0.036 R (0.018). The tight-stop families that died here needed 0.1-0.3 R of gross edge per trade; the map
   shows the only persistent effect is a drift of a few % of ADR that needs wide stops.
 
+**Does doing well in one span predict the next? (span_consistency.json)** Across the 16 rules tested here with >= 8 trades in every
+span (tonight's + the 7 day-1215 AMT rules + the helper's C02 / C10 run on NQ), the rank correlation of PF is +0.5 between 2021-25 and
+each 2026 half, but almost all of it is ONE family: the only rules with PF >= 1.15 in all three spans are the four opening-drive
+variants (C02 run at NQ's 09:30 open: 1.28 / 1.32 / 1.52 ... = the repo's 15-minute drive / Drive-T, already a paper shadow;
+Holm 0.16-0.17, Nov-Dec 2026 PF 0.46-0.55, 1.86 trades a week in Jan-Jun, $2,000-4,700 drawdown per micro). Everything else that
+looks good in one span is noise or regime. The opening drive on gold and crude (C02 at their pit opens) is exactly what the
+export would test next.
+
 ## 2b. What edge is the hunt actually looking for? (bar_power.py, bar_power.json)
 Synthetic strategies with a KNOWN edge (2R target / 1R stop, a 20-pt NQ stop = $40 a micro + $2.90 costs, N trades a week), run
 through (a) the repo's proof bar (PF >= 1.15 and net > 0 in 2021-25, 2026 Jan-Jun and Jul-Oct, plus significance after 5 variants)
