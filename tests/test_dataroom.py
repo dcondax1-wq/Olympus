@@ -91,6 +91,9 @@ def static_checks():
                                   "function setMsaa")))
     check("a. projected labels never run off the screen (flip to the other side of the dot, else slide in)",
           "function fitLabel" in core and "fitLabel(l, x)" in core)
+    check("a. the intro fills a phone screen: while the reel plays each portrait scene is lifted to the middle and pushed in, then eases back",
+          all(k in core for k in ("const REEL_FILL", "function fillCam", "fillCam(b, i,", "b._fill = S.reel ? 1",
+                                  "cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()")))
     check("a. 'vs close' = the session right before the price's own (never a 2-day jump)",
           "function refClose" in core and "prevWeekday" in core and "D.priceRef" in read(DR, "s_pulse.js"))
     pw = read(DR, "panels.js") if os.path.exists(os.path.join(DR, "panels.js")) else ""

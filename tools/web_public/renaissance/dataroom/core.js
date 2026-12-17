@@ -361,9 +361,32 @@ function fitLabel(l, x) {
   if (t !== l.dx) { l.dx = t; l.sp.style.transform = t; }
 }
 
+/* The intro fills the phone (owner 12-17: "it's mainly at the top of the screen ... it needs to be taking up the whole screen").
+   Off the reel a scene parks its picture high so its words fit under it; while the reel plays the words are hidden, so the
+   picture is lifted to the middle and pushed in like a film close-up (the sides crop). [scale, where the picture's middle sits
+   now as a fraction of the screen height], measured on a 390 x 844 phone (12-17). At the reel's end the picture eases back to
+   the scene's own framing in half a second while its words fade in. Portrait only: none on a desktop or a sideways iPad. */
+const REEL_FILL = { signals: [1.4, 0.355], vortex: [1.6, 0.335], ring: [1.55, 0.36], field: [1.45, 0.3], brain: [1.65, 0.35],
+  feed: [1.4, 0.36], tree: [1.5, 0.335], city: [1.5, 0.355], globe: [1.45, 0.325] };
+const REEL_MID = 0.53;                              // the picture's middle under the top bar
+const ss01 = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+function fillCam(b, i, dt) {
+  const cam = b.camera, v = REEL_FILL[S.defs[i].id];
+  if (!cam || !cam.projectionMatrix || !v) return;
+  b._fill = S.reel ? 1 : Math.max(0, (b._fill || 0) - dt / 0.5);
+  const k = ss01((0.8 - S.w / Math.max(1, S.h)) / 0.3) * ss01(b._fill);
+  if (k <= 0) { if (b._fx) { b._fx = false; cam.updateProjectionMatrix(); } return; }
+  cam.updateProjectionMatrix(); b._fx = true;       // the scene's own projection, then the close-up on top (never compounds)
+  const s = 1 + (v[0] - 1) * k, c = 1 - 2 * v[1], ty = c + (1 - 2 * REEL_MID - c) * k - s * c;
+  const e = cam.projectionMatrix.elements;          // clip x *= s; clip y = s*y + ty*w
+  for (let col = 0; col < 4; col++) { const o = col * 4; e[o] *= s; e[o + 1] = s * e[o + 1] + ty * e[o + 3]; }
+  cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+}
+
 function render(i, t, dt) {
   const b = build(i);
   try { b.update(t, dt); } catch (e) { if (!b.err) { b.err = 1; console.error('dataroom: update ' + S.defs[i].id, e); } }
+  fillCam(b, i, Math.min(0.1, dt || 0.016));
   S.rp.scene = b.scene; S.rp.camera = b.camera;
   const bl = b.bloom || {};
   S.bloom.strength = (bl.strength == null ? 1.1 : bl.strength) * (S.lite ? 0.8 : 1);
@@ -538,7 +561,7 @@ function endReel() {
   if (!S.reel) return;
   S.reel = null; if (flashEl) flashEl.style.opacity = '';
   DOC.documentElement.classList.remove('dr-reeling'); reelBtn(false);
-  for (const [j] of S.built) if (Math.abs(j - S.active) > 1) drop(j);
+  for (const [j, b] of S.built) if (Math.abs(j - S.active) > 1) drop(j); else if (j !== S.active && b._fill) { b._fill = 0; b._fx = false; if (b.camera) b.camera.updateProjectionMatrix(); }
   if (S.active >= 0) S.count.textContent = `${String(S.active + 1).padStart(2, '0')} / ${String(S.defs.length).padStart(2, '0')}`;
   S.t0 = performance.now(); cut();
 }
