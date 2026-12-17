@@ -12,8 +12,9 @@
 **3 steps (your hands only):**
 1. On the PC in NinjaTrader, export 1-minute data from 2021-01-01 to today for `MCL ##-##` and `MGC ##-##` (same clicks as
    `docs/OTHER_MARKETS.md` steps 1-4, about 10 minutes each), then run:
-   `python -X utf8 tools/other_markets.py MCL`
-2. Same line with `MGC` once its export is in the `data` folder.
+   `python -X utf8 tools/other_markets.py MCL --comm 1.16`
+2. Same for gold once its export is in the `data` folder: `python -X utf8 tools/other_markets.py MGC --comm 2.20`
+   (`--comm` = MFFU's real round trip from its instrument list; the tool's default $2.40 was an estimate.)
 3. One-time GitHub sign-in so the PC's order-flow days reach the cloud: `python -X utf8 -m engine.ofgitpush --signin`
 
 Nothing live changes from this; every idea still has to pass the usual proof (2026 halves + 2021-25, costs in) before a yes / no

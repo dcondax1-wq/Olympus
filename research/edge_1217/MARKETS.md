@@ -102,7 +102,12 @@ tick / minute / daily = yes, Tick Replay = yes, bid/ask-stamped ticks = yes). Mi
 roll off (NT staff, forum). The repo already has the full owner procedure and the importer for MGC / MCL / M2K:
 `docs/OTHER_MARKETS.md` (continuous `##-##` instrument, merge policy "Merge back adjusted", 1-minute, 2021-01-01 -> today,
 Tools > Historical Data > Export, then `python -X utf8 tools/other_markets.py <SYM>`). **Add to that list, in this order:**
-`MCL ##-##`, `MGC ##-##` (the two that matter), then `6E ##-##`, `MYM ##-##`, `M2K ##-##`. Export format is
+`MCL ##-##`, `MGC ##-##` (the two that matter), then `6E ##-##`, `MYM ##-##`, `M2K ##-##`. Run the proof with MFFU's real
+costs: `tools/other_markets.py MCL --comm 1.16` / `MGC --comm 2.20` (the tool's default $2.40 was an estimate). **History
+note:** Micro WTI (MCL) only started trading in July 2021 and its early months were thin, so its 2021-25 span starts
+mid-2021; CL / GC mini bars carry the same prices with deeper volume and longer history (NT minute data back to ~2006) -
+a second export of `CL ##-##` / `GC ##-##` lets the tests use mini bars for signals and micro specs for sizing / costs
+(needs a small mapping in the importer: lead / tests helper). Export format is
 `yyyyMMdd HHmmss;open;high;low;close;volume`, UTC, end-of-bar stamps (the importer already handles it). Keep the raw files.
 
 ### Route B: tick data with bid/ask for real order flow (last ~12 months), free
