@@ -17,7 +17,7 @@ sessions), costs in ($2.90 a micro round trip = MFFU $1.90 + 1 tick each side). 
 | Predictability map (every time of day, 34 cells) | only lead = big opening move -> continues to the close; the repo's known Drive-T effect (real, too thin for prop risk) |
 | How strong must a real edge be? (bar_power.py, synthetic edges, 20-pt stops) | at 3 trades a week the bar passes a true PF 1.20 (after costs) strategy **21%** of the time, PF 1.37 58%, PF 1.80 92%; a 50K eval in 10 sessions passes only 25-35% even at PF 1.80 |
 | NQ minis instead of micros ($4.68 a mini vs $19 for 10 micros) | halves the cost, rescues **nothing**: the 7 earlier AMT rules lose even at ZERO cost in at least one span |
-| Other markets (MGC, MCL, M2K, MYM, 6E, ZN) | **needs data**: none in the repo, no free legit intraday futures source reachable; one-command battery being built for the owner's NinjaTrader export |
+| Other markets (MCL, MGC, M2K, MYM, 6E; ZN is not traded at MFFU) | **needs data**: none in the repo, no free legit intraday futures source reachable; ready: one line `python -X utf8 tools/other_markets_battery.py all` after the owner's NinjaTrader export |
 | Research helper candidates (v1 + v2.1, 22 ideas) | testable ones run (C06, C08, C11, C20, C23): **0 pass**; 12 market-specific rule groups (34 variants) are wired for the export |
 
 **Every rule tested tonight in one protocol table (trades/week, PF, net $, $/month, max DD, $400-risk $, eval speed, placebo):
@@ -173,7 +173,7 @@ and (b) the MFFU Builder 50K eval at the owner-approved 0.4 x room sizing. % of 
 What this means in plain words:
 - **The bar is built to accept only big edges.** Costs on a 20-pt stop are 0.07 R a trade, so the true PF after costs is: +0.15 R
   -> 1.12, +0.20 R -> 1.20, +0.30 R -> 1.37, +0.50 R -> 1.80. A real strategy with PF 1.20 after costs (+0.20 R before costs, about
-  $550 a month at $400 risk and 3 trades a week) passes 1 time in 5; the bar reliably passes only PF ~1.4-1.8 strategies. Most
+  $600 a month at $400 risk and 3 trades a week) passes 1 time in 5; the bar reliably passes only PF ~1.4-1.8 strategies. Most
   misses happen on the short 2026 check windows (4-6 months = 50-80 trades). That is the price of never adopting a fluke after
   ~20,000 variants: deliberate, and the owner's rule. It also means the repo's "real but thin" near-misses (Drive-T, noise-area
   momentum, opening drive on quiet nights) are probably real edges of this size, not noise; what stops them is the next point.
@@ -198,13 +198,13 @@ the LIT study (lit-money-batch2) put that at +$36 / +$12 a month for LIT.
   closes only (no intraday, no prop-legal day trade can be tested on them); FRED has spot prices, not futures. Yahoo / CFD sources are
   banned. **None exists** that meets the rules. (TradingView exports of GC1! / CL1! / 6E1! would be legal too, via
   `data/import_futures.py csv`, but come in small 5m chunks; the NinjaTrader export is one file per market.)
-- **Ready for the owner's export (built and tested tonight):** `python -X utf8 tools/other_markets_battery.py <SYM>` (or
-  `tools/other_markets.py <SYM> --battery`) runs, on any NinjaTrader 1m export (MGC, MCL, M2K, MYM, 6E, ZN): the 7 day-1215 AMT
-  rules, tonight's TPO rules, and the research helper's market-specific rules (`xmarket.py`: C02 pit-open drive, C03 crude EIA
-  Wednesday, C07 FX fix, C09 euro London break, C10 round numbers), each with that market's tick, $ per point, costs and pit
-  session, the same bar and a verdict line. `tools/other_markets.py <SYM>` (no flag) still runs LIT itself on the market.
-  Checks: on NQ the battery reproduces research/day-1215-amt/results.json exactly (all 21 rule x span rows) and tonight's TPO
-  results; selftest on a synthetic gold export; tests 24/24 (`tests.test_other_markets_battery`) + 33/33 (`tests.test_other_markets`).
+- **Ready for the owner's export (built and tested tonight):** `python -X utf8 tools/other_markets_battery.py all` (every exported
+  market: MCL, MGC, M2K, MYM, 6E, with MFFU's real costs) or `... <SYM>` for one market (`tools/other_markets.py <SYM> --battery` is
+  the same) runs: the 7 day-1215 AMT rules, tonight's TPO rules, and the research helper's market-specific rules (`xmarket.py`,
+  next bullet), each with that market's tick, $ per point, costs and pit session, the same bar and a verdict line.
+  `tools/other_markets.py <SYM>` (no flag) still runs LIT itself on the market. Checks: on NQ the battery reproduces
+  research/day-1215-amt/results.json exactly (all 21 rule x span rows) and tonight's TPO results; selftests on synthetic gold /
+  crude / euro exports; tests 25/25 (`tests.test_other_markets_battery`) + 33/33 (`tests.test_other_markets`).
 - **ES demo (the one other market we have, MES, 2025-04-14 .. 2026-12-15):** 0 of 13 rules pass; none is positive in both 2026
   halves with PF >= 1.15 and all trade under 1.1 a week (research/other_markets/ES_battery.json).
 - **The helper's v2.1 spec is wired (xmarket.py, 75a7ee39):** C02 volatility-state opening-range breakout (pit-open price +- 0.25 /
@@ -217,14 +217,17 @@ the LIT study (lit-money-batch2) put that at +$36 / +$12 a month for LIT.
   Checks on the data we have: the vol-state ORB on NQ 1.21 / 1.17 / 0.79 (plain) and 1.03 / 0.95 / 0.94 (vol-gated), on ES 0.89 /
   1.04 / 0.61 and 0.73 / 0.88 / 0.30 (2021-25 / Jan-Jun / Jul-Oct): the gate does nothing on equity indices, which is what the
   helper expected (Lundstrom's result is about crude); crude and gold need the export.
-- Commission estimates to replace with MFFU's real table (`--comm`): MGC / MCL $2.40, M6E $1.90, ZN (scored as 1 full note).
+- Costs: xmarket.py and `... battery all` use MFFU's instrument-list round trips (MCL $1.16, MGC $2.20, M6E $1.44, 6E $5.12,
+  M2K / MYM $1.90). A single-market battery or LIT run still needs `--comm` (their default for MGC / MCL is the old $2.40 estimate):
+  `--comm 1.16` for MCL, `--comm 2.20` for MGC.
 
 ## 5. Research helper candidates (night-1217-edge-research)
 v1 (10 candidates, commit 77d0e01e): C08 and the NQ/ES part of C06 tested above (both rejected). v2.1 (22 candidates, commits
 cdcc7479..6e5d962e): the three testable now (C11, C20, C23) tested above, 0 of 12 pass. C01 (LIT on MGC / MCL / M2K /
 MYM), C02 (pit-open drive on gold / crude), C03 (crude EIA Wednesday), C07 (FX-fix cycle), C09 (6E London Asian-range break),
 C10 (round-number cascades / bounces) need the owner's other-market export: **needs-data**. C04 / C05 need the PC's tick year
-(NQ / ES order flow): **needs-data**. v2 (~01:30 ET): see below when it lands.
+(NQ / ES order flow): **needs-data**. v2 / v2.1 landed early (22:40-23:00 ET): its testable ideas are section 1e, its market rules
+are wired (section 4).
 
 ## 6. What data would change this verdict (and the owner's hands-only steps)
 Nothing tested tonight passes; on NQ bars the honest reading is that the remaining edges are regime bets (works in 2021-25 or in
