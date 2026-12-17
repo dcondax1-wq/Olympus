@@ -130,16 +130,16 @@ export function newHabit(ws) {
     if (!x) { toast('Name the habit'); return false; }
     const u = snap(); A.st.habits.push(x);
     const W = C.weekRef(A.st, ws), cur = C.habitsShownFor(A.st, ws) || []; W.habitsShown = [...cur, x.id].slice(0, 8);
-    commit('Habit added and shown on Weekly', u);
+    commit('Habit added and shown on the Week page', u);
   }, { saveLabel: 'Add habit' });
 }
 function chooseHabits(ws) {
-  sheet('Habits on Weekly', (b) => {
+  sheet('Habits on the Week page', (b) => {
     const live = A.st.habits.filter((x) => !x.archived), cur = new Set(C.habitsShownFor(A.st, ws) || []);
     b.appendChild(h('p', { class: 'lead', text: 'Show only the important ones (up to 8). The full list lives under More > Habits.' }));
     b.appendChild(h('ul', { class: 'wc-list' }, live.map((x) => h('li', { class: 'wc-row' }, wcCheck(cur.has(x.id), (cur.has(x.id) ? 'Hide ' : 'Show ') + x.name, () => {
       const W = C.weekRef(A.st, ws), s = new Set(C.habitsShownFor(A.st, ws) || []);
-      if (s.has(x.id)) s.delete(x.id); else if (s.size < 8) s.add(x.id); else { toast('Up to 8 on Weekly'); return; }
+      if (s.has(x.id)) s.delete(x.id); else if (s.size < 8) s.add(x.id); else { toast('Up to 8 on the Week page'); return; }
       W.habitsShown = live.map((y) => y.id).filter((id) => s.has(id)); W.at = Date.now(); save(); A.render(); repaintSheet();
     }), h('span', { class: 'main' }, h('span', { class: 't', text: x.name }), h('span', { class: 'wc-meta', text: x.per === 'day' ? 'every day' : `${x.target}× a week` }))))));
     b.appendChild(h('div', { class: 'sh-foot' }, btn('Done', () => closeAll(), 'pri'), btn('New habit', () => { closeAll(); newHabit(ws); }, 'soft')));
@@ -324,7 +324,7 @@ function habitsPanel(T, ws, we) {
   const p = wcPanel({ icon: 'layers', title: 'Habits', q: '(this week)', go: () => A.go('more/habits'), goLabel: 'Open Habits', id: 'wcHabits' });
   if (!live.length) { p.appendChild(wcEmpty('No habits yet. Add the few that matter, then track them here.', 'Add habit', () => newHabit(ws))); return p; }
   const H = (shown || []).map((id) => live.find((x) => x.id === id)).filter(Boolean);
-  if (!H.length) { p.appendChild(wcEmpty('Pick the important habits to track on Weekly.', 'Choose habits', () => chooseHabits(ws))); return p; }
+  if (!H.length) { p.appendChild(wcEmpty('Pick the habits to track here (up to 8).', 'Choose habits', () => chooseHabits(ws))); return p; }
   const last = we < T.day ? we : T.day;
   p.appendChild(h('ul', { class: 'wc-list' }, H.map((x) => {
     let n = 0; for (let d = ws; d <= last && d <= we; d = C.addDays(d, 1)) if (A.st.habitLog[d] && A.st.habitLog[d][x.id]) n++;

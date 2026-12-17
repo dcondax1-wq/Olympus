@@ -10,7 +10,8 @@ a. static: light only, set in the markup (<html data-theme="light">, status bar 
 b. Chromium 390x844 (New York time, the clock pinned to noon, FIXTURE entries + a FIXTURE PC report): a light AND a dark phone both
    open the light page at the first frame (no flash), an old saved 'dark' choice is ignored; private mode (storage throws) still draws;
    on Week, Today, the day blocks and 4 sheets (search, quick create = the Add button, a task, the plan): 0 page errors, no sideways scroll, every tap >= 44 px,
-   every visible text >= 4.5:1 on what is behind it (gradients: the worst stop); the departments (Tasks, Goals, More) the same.
+   every visible text >= 4.5:1 on what is behind it (gradients: the worst stop) and >= 12 px (row names >= 16 px; night 12-17); the
+   departments (Later, Goals, More) the same.
 """
 from __future__ import annotations
 
@@ -158,6 +159,21 @@ CONTRAST = r"""() => {
 }"""
 
 
+SIZES = r"""() => {   // night 12-17 (owner: "everything very easily read"): every visible text >= 12 px; a row's name (.wc-row .t) >= 16 px
+  const small = [], rows = []; let n = 0;
+  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: (t) => (t.nodeValue.trim() ? 1 : 3) });
+  for (let t = tw.nextNode(); t; t = tw.nextNode()) {
+    const e = t.parentElement; if (!e || e.closest('script, style, noscript, option, .vh')) continue;
+    const r = document.createRange(); r.selectNodeContents(t); const R = r.getBoundingClientRect(); if (R.width < 1 || R.height < 1) continue;
+    const cs = getComputedStyle(e); if (cs.visibility === 'hidden') continue;
+    const fs = parseFloat(cs.fontSize); n++;
+    if (fs < 11.95) small.push(`${t.nodeValue.trim().slice(0, 24)} [${(e.className && e.className.baseVal == null ? e.className : e.tagName) || e.tagName}] ${fs}px`);
+    if (e.closest('.wc-row .t') && fs < 15.95) rows.push(`${t.nodeValue.trim().slice(0, 24)} ${fs}px`);
+  }
+  return { n, small, rows };
+}"""
+
+
 def ny_noon():
     return D.datetime.combine(D.datetime.now(ZoneInfo(TZ)).date(), D.time(12, 0), tzinfo=ZoneInfo(TZ))
 
@@ -228,11 +244,15 @@ def browser():
             # 3. every view and 4 sheets: errors, sideways, taps, contrast
             ctx, p, errs, off = page(storage=S)
             bad_all, n_all, issues = [], 0, []
+            small_all, n_sz = [], 0
             for v in ("weekly", "daily", "daily/focus"):
                 opened(p, v)
                 r = p.evaluate(CONTRAST)
                 n_all += r["n"]
                 bad_all += [f"{v}: {x}" for x in r["bad"]]
+                z = p.evaluate(SIZES)
+                n_sz += z["n"]
+                small_all += [f"{v}: {x}" for x in z["small"] + z["rows"]]
                 tp, side = AK.taps(p), AK.no_sideways(p)
                 if tp or not side:
                     issues.append((v, tp[:4], side))
@@ -247,6 +267,9 @@ def browser():
                 r = p.evaluate(CONTRAST)
                 n_all += r["n"]
                 bad_all += [f"sheet {name}: {x}" for x in r["bad"]]
+                z = p.evaluate(SIZES)
+                n_sz += z["n"]
+                small_all += [f"sheet {name}: {x}" for x in z["small"] + z["rows"]]
                 tp = AK.taps(p)
                 if tp:
                     issues.append(("sheet", name, tp[:4]))
@@ -255,13 +278,16 @@ def browser():
             pe = [x for x in errs if "Failed to load" not in x]
             check("b. Weekly, Daily, Focus Day and 4 sheets (search, quick create, a task, the plan): 0 page errors, no sideways scroll, every tap >= 44 px", not pe and not issues, (pe[:3], issues[:4]))
             check(f"b. Weekly, Daily, Focus Day and the sheets: every visible text >= 4.5:1 on what is behind it, the tab bar included ({n_all} texts measured)", n_all > 300 and not bad_all, bad_all[:8])
-            bad_d, n_d = [], 0
+            check(f"b. Week, Today, the day blocks and the sheets: every visible text >= 12 px and every row name >= 16 px ({n_sz} texts measured; night 12-17)", n_sz > 300 and not small_all, small_all[:8])
+            bad_d, n_d, small_d = [], 0, []
             for v in ("tasks", "goals", "more", "more/calendar", "more/settings"):
                 opened(p, v)
                 r = p.evaluate(CONTRAST)
                 n_d += r["n"]
                 bad_d += [f"{v}: {x}" for x in r["bad"]]
-            check(f"b. the departments (Tasks, Goals, More, Calendar, Settings): every visible text >= 4.5:1 ({n_d} texts measured)", n_d > 100 and not bad_d, bad_d[:8])
+                small_d += [f"{v}: {x}" for x in p.evaluate(SIZES)["small"]]
+            check(f"b. the departments (Later, Goals, More, Calendar, Settings): every visible text >= 4.5:1 ({n_d} texts measured)", n_d > 100 and not bad_d, bad_d[:8])
+            check("b. the departments (Later, Goals, More, Calendar, Settings): every visible text >= 12 px (night 12-17)", not small_d, small_d[:8])
             off2 = [u for u in off if "fonts.g" not in u]
             check("b. only local requests (+ Google Fonts) the whole run", not off2, off2[:3])
             ctx.close()

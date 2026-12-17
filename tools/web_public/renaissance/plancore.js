@@ -111,6 +111,60 @@ export function etEpoch(day, hhmm) {
 }
 export function etToLocal(day, hhmm) { const t = new Date(etEpoch(day, hhmm)); return { day: dayOf(t), time: `${pad(t.getHours())}:${pad(t.getMinutes())}` }; }
 
+/* ------------------------------------------------------------------ the bots' trading windows (Today's Time blocks, night 12-17; read-only, pure) */
+/** the 50K bot's usual entry hours and the NQ cash session, New York time, weekdays (engine/live_board.py LIT_WINDOW; renaissance/twowords.js) */
+export const LIT_HOURS = ['02:00', '15:30'];
+export const CASH_HOURS = ['09:30', '16:00'];
+/** a PC report window line -> { open, wd ('mon'..'sun' | ''), a, z (New York 'HH:MM') } | null:
+ *  'next entry window Thu 02:00-15:30 ET' | 'entry window open until 15:30 ET' | 'open now, closes 15:30 ET'; anything else -> null */
+export function parseWindow(text) {
+  const s = String(text || '');
+  let m = /(?:open until|closes)\s+(\d{1,2}):(\d{2})\s*ET/i.exec(s);
+  if (m) return { open: true, wd: '', a: '', z: `${m[1].padStart(2, '0')}:${m[2]}` };
+  m = /\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\.?\s+(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})\s*ET/i.exec(s);
+  if (m) return { open: false, wd: m[1].slice(0, 3).toLowerCase(), a: `${m[2].padStart(2, '0')}:${m[3]}`, z: `${m[4].padStart(2, '0')}:${m[5]}` };
+  return null;
+}
+/** the New York date of a local day (New York's date at the phone's local noon: one date for every US zone) */
+export function etDayOf(day) {
+  try {
+    const [y, m, d] = day.split('-').map(Number), t = new Date(y, m - 1, d, 12, 0);
+    const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(t), g = (k) => (p.find((x) => x.type === k) || {}).value;
+    const out = `${g('year')}-${g('month')}-${g('day')}`;
+    return validDay(out) ? out : day;
+  } catch (e) { return day; }
+}
+/** the bots' rows on a local day for Today's Time blocks. cards = the live model's { lit, atlas } (each .window = { open, text }) or null;
+ *  today / nowMin = the phone's day and minute; name = the 50K bot's display name. Never the hidden bot.
+ *  -> { weekend, rows: [{ name, a, z (local 'HH:MM'; a = '' when only the end is known), state 'now' | 'later' | 'done' | 'off', src, note, market }] }
+ *  The 50K bot: its card's window when the PC report gives that day's hours, else its usual hours (labelled so). ATLAS: only from the PC
+ *  report (its members' hours change; no report -> no row; another day's window -> 'Not today' + when). The NQ cash session last. */
+export function botWindows(cards, day, today, nowMin, name) {
+  const ed = etDayOf(day), w = dow(ed), out = [];
+  if (w === 0 || w === 6) return { weekend: true, rows: [] };
+  const C2 = cards && typeof cards === 'object' ? cards : null, wd3 = WD[w].toLowerCase(), at = (hm) => etToLocal(ed, hm);
+  const row = (nm, a, z, src, market) => {
+    const A1 = at(a), Z1 = at(z); if (A1.day !== day && Z1.day !== day) return;
+    const st0 = A1.day === day ? A1.time : '00:00', en = Z1.day === day ? Z1.time : '23:59';
+    const state = day < today ? 'done' : day > today ? 'later' : nowMin >= toMin(en) ? 'done' : nowMin >= toMin(st0) ? 'now' : 'later';
+    out.push({ name: nm, a: st0, z: en, state, src, note: '', market: !!market });
+  };
+  const win = (k) => { const c = C2 && C2[k]; return c && c.window && typeof c.window === 'object' ? parseWindow(c.window.text) : null; };
+  const lw = win('lit');
+  if (lw && !lw.open && lw.wd === wd3) row(name || 'The 50K bot', lw.a, lw.z, 'PC report');
+  else if (lw && lw.open && day === today) row(name || 'The 50K bot', LIT_HOURS[0], lw.z, 'PC report');
+  else row(name || 'The 50K bot', LIT_HOURS[0], LIT_HOURS[1], 'usual hours');
+  const aw = win('atlas');
+  if (aw && !aw.open && aw.wd === wd3) row('ATLAS', aw.a, aw.z, 'PC report');
+  else if (aw && aw.open && day === today) { const Z1 = at(aw.z); out.push({ name: 'ATLAS', a: '', z: Z1.day === day ? Z1.time : '23:59', state: 'now', src: 'PC report', note: '', market: false }); }
+  else if (aw && !aw.open && aw.wd && day === today) {
+    const W = WD.findIndex((x) => x.toLowerCase() === aw.wd), nx = addDays(ed, (W - w + 7) % 7 || 7), a1 = etToLocal(nx, aw.a), z1 = etToLocal(nx, aw.z);
+    out.push({ name: 'ATLAS', a: '', z: '', state: 'off', src: 'PC report', note: `Not today · next window ${WD[dow(a1.day)]} ${fmtTime(a1.time)} – ${fmtTime(z1.time)}`, market: false });
+  }
+  row('NQ market (cash session)', CASH_HOURS[0], CASH_HOURS[1], 'regular hours, holidays not checked', true);
+  return { weekend: false, rows: out };
+}
+
 /* ------------------------------------------------------------------ tasks: one store, backward compatible */
 const cleanTags = (t) => {
   const out = [], src = Array.isArray(t) ? t : typeof t === 'string' ? t.split(/[\s,]+/) : [];

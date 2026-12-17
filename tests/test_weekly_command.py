@@ -139,6 +139,14 @@ out.wgoals = C.weekGoals(s2.goals, '2026-12-14').map((g) => g.title); out.chain 
 out.waiting = C.waitingOpen(s2, tk).map((x) => [x.text, x.kind]);
 const ex = C.importObj(JSON.parse(JSON.stringify(C.exportObj(tk, old, 1))));
 out.io = [ex.ok, Object.keys(ex.st.weeks).length, ex.st.wins.length, ex.st.waiting.length, ex.st.days['2026-12-16'].focus];
+// the bots' trading windows on Today (night 12-17): the PC report's lines, the usual hours without one, a weekend, ATLAS on another day
+out.pw = [C.parseWindow('entry window open until 15:30 ET'), C.parseWindow('next entry window Thu 09:30-11:00 ET'), C.parseWindow('no entry window in the next days')];
+const cards = { lit: { window: { open: false, text: 'next entry window Thu 02:00-15:30 ET' } }, atlas: { window: { open: false, text: 'next entry window Thu 09:30-11:00 ET' } } };
+const rw = (b) => [b.weekend, b.rows.map((r) => [r.name, r.a, r.z, r.state, r.src, r.note])];
+out.bw = { live: rw(C.botWindows(cards, today, today, 642, 'Zlarior')), evening: rw(C.botWindows(cards, today, today, 1000, 'Zlarior')),
+  none: rw(C.botWindows(null, today, today, 100, 'Zlarior')), sat: rw(C.botWindows(cards, '2026-12-19', today, 600, 'Zlarior')),
+  atlasFri: rw(C.botWindows({ atlas: { window: { open: false, text: 'next entry window Fri 09:30-11:00 ET' } } }, today, today, 642, 'Zlarior')),
+  open: rw(C.botWindows({ lit: { window: { open: true, text: 'entry window open until 15:30 ET' } } }, today, today, 700, 'Zlarior')) };
 console.log(JSON.stringify(out));
 """
 
@@ -181,6 +189,17 @@ def node_part():
     check("b. habits shown on Weekly carry forward from the latest earlier week; never chosen = null (the page shows 'Choose habits')", o["shown"] == [["h2"], None], o["shown"])
     check("b. the week's goals and the larger objective each serves; waiting-on = his list + tasks marked Waiting", o["wgoals"] == ["W goal"] and o["chain"] == ["Q goal"] and o["waiting"] == [["Wait", "task"]], (o["wgoals"], o["chain"], o["waiting"]))
     check("b. export / import round-trips the new state (weeks, wins, waiting-on, the day plans)", o["io"] == [True, 1, 1, 1, "Ship the proposal"], o["io"])
+    pw, bw = o["pw"], o["bw"]
+    check("b. the bots' windows: the PC report's lines read ('open until 15:30 ET' -> open, ends 15:30; 'Thu 09:30-11:00 ET' -> that day's hours; anything else -> nothing)",
+          pw[0] == {"open": True, "wd": "", "a": "", "z": "15:30"} and pw[1] == {"open": False, "wd": "thu", "a": "09:30", "z": "11:00"} and pw[2] is None, pw)
+    M = "NQ market (cash session)"
+    check("b. Today's bot rows (Thu 10:42 New York): the 50K bot 2:00 AM-3:30 PM and ATLAS 9:30-11:00 from the PC report, the cash session; all 'now'; 4:40 PM all done",
+          bw["live"] == [False, [["Zlarior", "02:00", "15:30", "now", "PC report", ""], ["ATLAS", "09:30", "11:00", "now", "PC report", ""], [M, "09:30", "16:00", "now", "regular hours, holidays not checked", ""]]]
+          and [r[3] for r in bw["evening"][1]] == ["done", "done", "done"], bw)
+    check("b. no PC report: the 50K bot's usual hours (labelled 'usual hours', 'later' at 1:40 AM), no ATLAS row (its hours come only from the report); a Saturday is a weekend with no rows",
+          bw["none"] == [False, [["Zlarior", "02:00", "15:30", "later", "usual hours", ""], [M, "09:30", "16:00", "later", "regular hours, holidays not checked", ""]]] and bw["sat"] == [True, []], bw)
+    check("b. ATLAS's window on another day reads 'Not today · next window Fri 9:30 AM – 11:00 AM'; an open window known only by its end keeps that end",
+          ["ATLAS", "", "", "off", "PC report", "Not today · next window Fri 9:30 AM – 11:00 AM"] in bw["atlasFri"][1] and bw["open"][1][0] == ["Zlarior", "02:00", "15:30", "now", "PC report", ""], bw)
 
 
 # ------------------------------------------------------------------------------------------------ c. browser

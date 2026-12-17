@@ -59,59 +59,15 @@ function editTop3(day) {
   }, { lead: `${C.dayTitle(day)}. Tasks you pinned to this day fill any empty place.`, saveLabel: 'Save' });
 }
 
-/* ------------------------------------------------------------------ the bots' trading windows (read-only; never a hidden bot) */
-/** 'next entry window Thu 02:00-15:30 ET' | 'entry window open until 15:30 ET' | 'open now, closes 15:30 ET' -> { open, wd, a, z } (ET 'HH:MM') */
-export function parseWindow(text) {
-  const s = String(text || '');
-  let m = /(?:open until|closes)\s+(\d{1,2}):(\d{2})\s*ET/i.exec(s);
-  if (m) return { open: true, wd: '', a: '', z: `${m[1].padStart(2, '0')}:${m[2]}` };
-  m = /\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\w*\s+(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})\s*ET/i.exec(s);
-  if (m) return { open: false, wd: m[1].slice(0, 3).toLowerCase(), a: `${m[2].padStart(2, '0')}:${m[3]}`, z: `${m[4].padStart(2, '0')}:${m[5]}` };
-  return null;
-}
-/** the ET day ('YYYY-MM-DD', weekday 0-6) of a local day: the ET date at local noon (the US is one day everywhere at noon) */
-function etDayOf(day) {
-  try {
-    const [y, m, d] = day.split('-').map(Number), t = new Date(y, m - 1, d, 12, 0);
-    const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(t), g = (k) => (p.find((x) => x.type === k) || {}).value;
-    return `${g('year')}-${g('month')}-${g('day')}`;
-  } catch (e) { return day; }
-}
-/** the bots' rows for a day: [{ name, a, z (local 'HH:MM'), state: 'now' | 'later' | 'done' | 'off', src }]; a weekend says so */
-export function botWindows(day, T) {
-  const ed = etDayOf(day), w = C.dow(ed), weekend = w === 0 || w === 6, out = [];
-  if (weekend) return { weekend: true, rows: [] };
-  const live = A.M && A.M.cards ? A.M.cards : null, wd3 = C.WD[w].toLowerCase();
-  const at = (hm) => C.etToLocal(ed, hm);
-  const row = (name, a, z, src) => {
-    const A1 = at(a), Z1 = at(z); if (A1.day !== day && Z1.day !== day) return;
-    const s = A1.day === day ? A1.time : '00:00', e = Z1.day === day ? Z1.time : '23:59';
-    const st = day < T.day ? 'done' : day > T.day ? 'later' : T.min >= C.toMin(e) ? 'done' : T.min >= C.toMin(s) ? 'now' : 'later';
-    out.push({ name, a: s, z: e, state: st, src });
-  };
-  /* the 50K bot (LIT): its own card's window when the PC report gives today's hours, else its usual entry hours (02:00-15:30 ET, weekdays) */
-  const lw = live && live.lit && live.lit.window ? parseWindow(live.lit.window.text) : null;
-  if (lw && !lw.open && lw.wd === wd3) row(botName(), lw.a, lw.z, 'PC report');
-  else if (lw && lw.open && day === T.day) row(botName(), '02:00', lw.z, 'PC report');
-  else row(botName(), '02:00', '15:30', 'usual hours');
-  /* ATLAS: only from the PC report (its members' hours change); no report -> no row */
-  const aw = live && live.atlas && live.atlas.window ? parseWindow(live.atlas.window.text) : null;
-  if (aw && !aw.open && aw.wd === wd3) row('ATLAS', aw.a, aw.z, 'PC report');
-  else if (aw && aw.open && day === T.day) out.push({ name: 'ATLAS', a: '', z: at(aw.z).time, state: 'now', src: 'PC report' });
-  else if (aw && !aw.open && aw.wd && day === T.day) {
-    const W = C.WD.findIndex((x) => x.toLowerCase() === aw.wd), nx = C.addDays(ed, (W - w + 7) % 7 || 7), a1 = C.etToLocal(nx, aw.a), z1 = C.etToLocal(nx, aw.z);
-    out.push({ name: 'ATLAS', a: '', z: '', state: 'off', src: 'PC report', note: `Not today · next window ${C.WD[C.dow(a1.day)]} ${C.fmtTime(a1.time)} – ${C.fmtTime(z1.time)}`, day: nx });
-  }
-  row('NQ market (cash session)', '09:30', '16:00', 'regular hours, holidays not checked');
-  if (out.length) out[out.length - 1].market = true;
-  return { weekend: false, rows: out };
-}
+/* ------------------------------------------------------------------ the bots' trading windows (read-only; never a hidden bot; pure part: plancore botWindows) */
+export const parseWindow = C.parseWindow;
+export const botWindows = (day, T) => C.botWindows(A.M && A.M.cards, day, T.day, T.min, botName());
 function botsBlock(day, T) {
   const B = botWindows(day, T), isT = day === T.day;
   const box = h('div', { class: 'wc-botsw', role: 'group', 'aria-label': 'The bots today' }, h('p', { class: 'wc-bots-h' }, icon('chart'), isT ? 'Bots today' : 'Bots on ' + md(day)));
   if (B.weekend) { box.appendChild(h('ul', { class: 'wc-bots' }, h('li', {}, h('i', { class: 'cb off', 'aria-hidden': 'true' }), h('span', {}, h('b', { text: 'Market closed' }), h('span', { class: 'wc-meta', text: 'The bots do not trade on the weekend. Futures reopen Sunday 6:00 PM New York time.' }))))); return box; }
   const chipOf = (r) => (r.state === 'off' ? null : r.state === 'now' ? wcChip(r.market ? 'Open now' : 'Window open', 'blue') : r.state === 'later' ? wcChip(isT ? 'Later today' : 'Scheduled', 'line')
-    : wcChip(r.market ? 'Closed' : 'Done for today', 'line'));
+    : wcChip(r.market ? 'Closed' : isT ? 'Done for today' : 'Done', 'line'));
   box.appendChild(h('ul', { class: 'wc-bots' }, B.rows.map((r) => h('li', {},
     h('i', { class: 'cb' + (r.state === 'done' || r.state === 'off' ? ' off' : ''), 'aria-hidden': 'true' }),
     h('span', {}, h('b', { text: r.name }), h('span', { class: 'wc-meta', text: r.note ? `${r.note} · ${r.src}` : `${r.a ? range(r.a, r.z) : 'until ' + C.fmtTime(r.z)} · ${r.src}` })),
