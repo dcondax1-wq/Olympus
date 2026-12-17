@@ -64,6 +64,20 @@ section 5 lists the owner's steps.
 | C08 pre-release drift | the published effect IS visible in 2021-25 (09:40->10:00 sign matches the 10:00->10:05 move 57.9% of 164 release days vs 50.7% on 687 other days, p ~0.02) and **gone in 2026** (56.5% / 45.5% / 33%); best trade variant PF 1.16 / 2.01, 0.8 a week, placebo Holm 0.86 | REJECTED (decayed, as warned) |
 | C06 NQ + ES legs | NQ +$41,199 (DD -$10,133), ES **-$15,430** (DD -$20,190), basket at $250 each +$12,984 (DD -$7,597), 2025-04 .. 2026-12, $500 risk; daily corr **0.73** > the 0.6 kill line | KILLED as an equity basket; the basket test needs crude / gold legs (as ranked) |
 
+**Spec deltas for the tests helper's `xmarket.py` (built from v1, 22:40 ET) - please apply before the export lands:**
+1. **C02:** the implemented variants are the Drive-T port only. Add the documented edge = the volatility-state ORB: thresholds at
+   the pit-open price +- 0.25 x ATR14 (MCL 09:00, MGC 08:20), first cross by 12:00, stop = the opposite threshold, exit 14:25
+   (MCL) / 13:25 (MGC); variant gated on 20-day realized vol in the top 30% of its trailing year; variant at 0.5 x ATR14. Keep
+   the Drive-T port as variant (d). Lundstrom's crude ORB is NEGATIVE in low-vol states and positive in high-vol states, so an
+   ungated test alone can reject a real effect.
+2. **C07 / C09 / C10 on euro FX:** cost them as the **6E mini** ($6.25 tick, $5.12 RT = ~0.4 bp a round trip + 1 tick ~0.45 bp),
+   not M6E ($1.25 tick, $1.44 RT on 1/10 the notional = ~1 bp + 0.9 bp): the micro alone eats a 1-3 bp edge. Add C07's high-VIX
+   variant (prior-day VIX above its 1-year median; the paper finds larger reversals when VIX is high).
+3. **C03:** add R1 front-run (sign of 10:20 -> 10:28, enter 10:28, exit 10:45; evals / Builder only) and R4 (sign of 10:30 ->
+   11:00, hold 14:00 -> 14:25); the current break / time / fade variants cover R2-R3.
+4. **New once MGC / MCL exist:** C25 (gold flat-day PDH/PDL breakout), C14 (gold 18:00 -> 03:00 long vs always-long), C24
+   (crude momentum into 14:30 settlement).
+
 **Not tradable at MFFU (kept for the record):** Treasury auction "V" (C21, NY Fed 2026, A-/B+; MFFU lists no Treasury
 futures, Topstep does), NG storage-day short (C22, NG restricted at MFFU since Feb 2026, decaying), settlement momentum in
 Treasuries / NG / SI (restricted or not offered).
