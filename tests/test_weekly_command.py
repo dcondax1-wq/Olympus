@@ -155,6 +155,13 @@ out.bw = { live: rw(C.botWindows(cards, today, today, 642, 'Zlarior')), evening:
   holFri: rw(C.botWindows({ lit: { window: { open: false, text: 'next entry window Mon 02:00-15:30 ET' } } }, '2026-12-25', '2026-12-24', 1020, 'Zlarior')),
   early: [rw(C.botWindows({ lit: { window: { open: false, text: 'next entry window Fri 02:00-12:45 ET' } } }, '2026-12-18', today, 1000, 'Zlarior')),
     rw(C.botWindows({ lit: { window: { open: false, text: 'next entry window Fri 02:00-12:45 ET' } } }, '2026-12-25', today, 1000, 'Zlarior'))] };
+// planner.today.v1 (night 12-17): the old planner's shape, New York's day, the 4 day marks first on a weekday
+const stS = C.normState({ events: [{ id: 'e1', title: 'Dentist', day: today, start: '15:00', end: '15:30' }, { id: 'e2', title: 'Holiday', day: today }], projects: [{ id: 'p1', name: 'Site', status: 'active' }] });
+const tkS = C.normTasks([{ id: 'a', text: 'Call Joe', due: today, prio: 1, project: 'p1' }, { id: 'b', text: 'Pay invoice', due: '2026-12-15', project: 'p1' },
+  { id: 'c', text: 'Later thing', due: '2026-12-20' }, { id: 'd', text: 'Done today', due: today, done: true, doneAt: Date.parse('2026-12-17T15:00:00Z') }]);
+const nowS = Date.parse('2026-12-17T15:42:00Z');   // 10:42 New York
+out.sum = C.todaySummary(tkS, stS, nowS); out.sumSat = C.todaySummary(tkS, stS, Date.parse('2026-12-19T15:00:00Z'));
+out.sumKey = C.TODAY_KEY;
 console.log(JSON.stringify(out));
 """
 
@@ -213,10 +220,22 @@ def node_part():
     check("b. the report's next window counts only for the date it names: a holiday before it has no window, an early close is that Friday only",
           bw["holThu"][1][0] == ["Zlarior", "02:00", "15:30", "done", "PC report", ""] and bw["holFri"][1][0] == ["Zlarior", "", "", "off", "PC report", "No entry window on this day"]
           and bw["early"][0][1][0][1:3] == ["02:00", "12:45"] and bw["early"][1][1][0][1:5] == ["02:00", "15:30", "later", "usual hours"], bw)
+    sm = o["sum"]
+    check("b. planner.today.v1 (night 12-17): the old planner's shape { v, day, events, tasks, projects, updated }: New York's day, the 4 day marks first on a weekday, then his events in New York time (all-day first)",
+          o["sumKey"] == "planner.today.v1" and sorted(sm) == ["day", "events", "projects", "tasks", "updated", "v"] and sm["v"] == 1 and sm["day"] == "2026-12-17"
+          and sm["events"] == [{"title": "Entries open", "start": "02:00", "end": "", "allDay": False}, {"title": "Last entry", "start": "15:30", "end": "", "allDay": False},
+                               {"title": "Bot flat", "start": "15:55", "end": "", "allDay": False}, {"title": "MFFU flat by", "start": "16:10", "end": "", "allDay": False},
+                               {"title": "Holiday", "start": "", "end": "", "allDay": True}, {"title": "Dentist", "start": "15:00", "end": "15:30", "allDay": False}]
+          and sm["updated"] == 1797522120000, sm)
+    check("b. planner.today.v1 tasks = today's, the ones finished today, then the open overdue (never a later one); projects = open and late counts; a Saturday has no day marks",
+          sm["tasks"] == [{"title": "Call Joe", "due": "2026-12-17", "done": False}, {"title": "Done today", "due": "2026-12-17", "done": True}, {"title": "Pay invoice", "due": "2026-12-15", "done": False}]
+          and sm["projects"] == [{"name": "Site", "open": 2, "late": 1}] and o["sumSat"]["day"] == "2026-12-19" and not o["sumSat"]["events"], (sm["tasks"], sm["projects"], o["sumSat"]))
     # a phone in Los Angeles: the window that starts the evening before is on that day, an open line is tied to New York's date now
     la = r"""const C = await import(process.argv[2]); const f = (b) => [b.weekend, b.rows.map((r) => [r.name, r.a, r.z, r.aOff, r.zOff, r.state])];
 console.log(JSON.stringify({ tue: f(C.botWindows({ lit: { window: { open: true, text: 'entry window open until 15:30 ET' } }, atlas: { window: { open: true, text: 'entry window open until 09:30 ET' } } }, '2026-12-15', '2026-12-15', 1410, 'Z')),
-  sun: f(C.botWindows(null, '2026-12-20', '2026-12-20', 1410, 'Z')), wed: f(C.botWindows(null, '2026-12-16', '2026-12-16', 540, 'Z')) }));"""
+  sun: f(C.botWindows(null, '2026-12-20', '2026-12-20', 1410, 'Z')), wed: f(C.botWindows(null, '2026-12-16', '2026-12-16', 540, 'Z')),
+  sum: C.todaySummary([], C.normState({ events: [{ id: 'a', title: 'LA call', day: '2026-12-17', start: '09:00', end: '09:30' }, { id: 'b', title: 'Late LA', day: '2026-12-16', start: '22:30' },
+    { id: 'c', title: 'Next NY day', day: '2026-12-17', start: '22:00' }] }), Date.parse('2026-12-17T15:42:00Z')).events.slice(4) }));"""
     exe = shutil.which("node")
     tmp = tempfile.mkdtemp(prefix="wc-la-")
     try:
@@ -232,6 +251,8 @@ console.log(JSON.stringify({ tue: f(C.botWindows({ lit: { window: { open: true, 
           " Sun 11:30 PM shows Monday's window (not 'Market closed'); Wed 9 AM shows the window that began 11 PM the day before",
           L.get("tue") == [False, [["Z", "23:00", "12:30", 0, 1, "now"], ["ATLAS", "", "06:30", 0, 1, "now"], ["NQ market (cash session)", "06:30", "13:00", 0, 0, "done"]]]
           and L.get("sun") == [False, [["Z", "23:00", "12:30", 0, 1, "now"]]] and L.get("wed", [None, [[]]])[1][0] == ["Z", "23:00", "12:30", -1, 0, "now"], L)
+    check("b. planner.today.v1 from a Los Angeles phone: his events move to New York time (9:00 AM there = 12:00, 10:30 PM the evening before = 01:30), a 10 PM one there is New York's next day (left out)",
+          [(e["title"], e["start"], e["end"]) for e in L.get("sum", [])] == [("Late LA", "01:30", ""), ("LA call", "12:00", "12:30")], L.get("sum"))
 
 
 # ------------------------------------------------------------------------------------------------ c. browser
@@ -381,6 +402,12 @@ def browser():
                   and [w["text"] for w in st["s"]["wins"]] == ["Proposal draft completed"] and st["s"]["waiting"][0]["who"] == "Client"
                   and [g["level"] for g in st["s"]["goals"]] == ["week"] and [x["text"] for x in W.get("priorities", [])] == ["Deliver client proposal", "Finalize Q1 plan", ""]
                   and W["priorities"][1]["done"] is True, (task, st["s"].get("wins"), W))
+            pt = p.evaluate("() => { try { return JSON.parse(localStorage.getItem('planner.today.v1')); } catch (e) { return null; } }")
+            wk_ny = D.date.fromisoformat(ny_day()).weekday() < 5
+            check("c. a change in the planner writes 'planner.today.v1' for JARVIS / the gate / the hubs: v 1, New York's day, the day marks first on a weekday, the new task (title, due, done)",
+                  isinstance(pt, dict) and sorted(pt) == ["day", "events", "projects", "tasks", "updated", "v"] and pt["v"] == 1 and pt["day"] == ny_day()
+                  and ([e["title"] for e in pt["events"][:4]] == ["Entries open", "Last entry", "Bot flat", "MFFU flat by"] if wk_ny else not any(e["title"] == "Entries open" for e in pt["events"]))
+                  and {"title": "send the Q1 plan", "due": ny_day(), "done": False} in pt["tasks"] and isinstance(pt["updated"], (int, float)), pt)
             # Daily: the task is on the checklist; set the focus; tick the task
             opened(p, "daily")
             cl = p.inner_text("#wcChecklist")
@@ -393,6 +420,9 @@ def browser():
             check("c. Today: the task is on today's checklist; accepting the suggested focus and ticking the task survive a reload (days[today].focus + dayFocus, done = true)",
                   "send the Q1 plan" in cl and st["s"]["days"][ny_day()]["focus"] == "send the Q1 plan" and st["s"]["dayFocus"][ny_day()] == "send the Q1 plan"
                   and [t["done"] for t in st["t"] if t["text"] == "send the Q1 plan"] == [True] and "send the Q1 plan" in p.inner_text("#wcFocus"), (cl[:200], st["s"].get("days")))
+            pt2 = p.evaluate("() => { try { return JSON.parse(localStorage.getItem('planner.today.v1')); } catch (e) { return null; } }")
+            check("c. ticking the task updates 'planner.today.v1' (the task now done: true, same day)", isinstance(pt2, dict) and pt2.get("day") == ny_day()
+                  and {"title": "send the Q1 plan", "due": ny_day(), "done": True} in pt2.get("tasks", []), pt2)
             # search
             p.click("#wcSearch")
             p.wait_for_timeout(300)
