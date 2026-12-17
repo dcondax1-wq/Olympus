@@ -228,6 +228,8 @@ def forecast(asof=None, B=None, walk=True):
     comp = np.flatnonzero(B.complete)
     s = int(comp[-1])
     rows, fc = C.dataset(B, upto=s)
+    if s not in fc and fc:      # the last session has no full RTH day (PC off / data hole, 12-16): forecast from the last full one
+        s = max(fc)
     if walk:
         C.walk_forward(rows)
     train = [r for r in rows if r["touch"] is not None and r["s"] < s]
