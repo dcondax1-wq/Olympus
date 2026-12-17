@@ -163,6 +163,7 @@ AREAS["nq"].append("nq_ready")          # day-readyboard 2026-12-01: the Ready b
 AREAS["nq"].append("nq_playbook")       # h7-playbook 2026-12-02: "What to do when..." (nq/playbook*: 8 owner cards + the PC's one ask); its own line
 AREAS["nq"].append("hub_edge")            # brain-edge 2026-12-02: the `edge` hub (tools/hubs/build_edge.py + grade_edge.py, research/edge-context-2026-12-02); its own line
 AREAS["nq"].append("nq_dol")            # day-dolhub 2026-12-01: the Draws hub (nq/dol*: liquidity pool ladder, draw exits vs live, what gets hit); its own line
+AREAS["nq"].append("other_markets_battery")   # night-1217-edge-tests: the AMT / TPO / xmarket rule battery on other markets (tools/other_markets_battery.py, ~20 s)
 AREAS["nq"].append("market_page")       # brain-page 2026-12-02: the Market Brain (nq/market*: 7 hubs, bias, levels ladder, How sure is it?; marketcore.js + Jarvis "what to expect")
 AREAS["nq"].append("brain_live")        # brain-live 2026-12-02: Market Brain LIVE (nq/brainnow.*: range used, called levels hit, news countdown, gap; marketcore live(); tools/hubs/grade_all.py -> today_grade.json); its own line
 AREAS["nq"].append("nq_today")          # f2-command 2026-12-03: the TODAY command card on the NQ home (nq/todaycore.js + todaycard.*)

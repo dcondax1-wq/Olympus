@@ -8,6 +8,7 @@ were 7-13% of R on MES): this re-runs that test per market, with the market's ow
     python -X utf8 tools/other_markets.py MGC            # imports the NinjaTrader export if new (tools/nt_import.py), then the proof
     python -X utf8 tools/other_markets.py MCL --n 300    # quicker Monte Carlo (default 500 paths)
     python -X utf8 tools/other_markets.py selftest       # the whole chain on a SYNTHETIC export (no real data needed)
+    python -X utf8 tools/other_markets.py MGC --battery  # the AMT / Market Profile rule battery instead (tools/other_markets_battery.py)
 
 What it runs (nothing tuned; engine/lit_markets.py has every pre-registered choice):
   strategy   engine/lit.py run_x with live_model.json "lit" (1m execution, CISD entry, VIX-band target banked at 8R, 15-min
@@ -367,7 +368,12 @@ def main(argv=None):
     ap.add_argument("--n", type=int, default=500, help="Monte Carlo paths (default 500)")
     ap.add_argument("--comm", type=float, help="$ per micro round trip (MFFU's real commission; default: engine/lit_markets.py)")
     ap.add_argument("--data", default=NI.DATA)
+    ap.add_argument("--battery", action="store_true",
+                    help="run the AMT / Market Profile rule battery instead of LIT (tools/other_markets_battery.py: also MYM, 6E, ZN ...)")
     a = ap.parse_args(argv)
+    if a.battery:
+        from tools import other_markets_battery as OB
+        return OB.main([a.sym, "--data-dir", a.data] + ([] if a.comm is None else ["--comm", str(a.comm)]))
     if a.sym.lower() == "selftest":
         selftest(min(a.n, 60))
         return 0

@@ -25,10 +25,13 @@ import sys
 import numpy as np
 import pandas as pd
 
+import importlib.util
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path.insert(0, HERE)
-import tpo  # noqa: E402  (holm, placebo_p)
+_spec = importlib.util.spec_from_file_location("edge1217_tpo", os.path.join(HERE, "tpo.py"))   # holm, placebo_p (no sys.path change)
+tpo = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(tpo)
 
 # micro contracts the owner would trade. MGC / MCL from engine/lit_markets.py (commission = ESTIMATE, check MFFU's table);
 # M6E / MYM commission = ESTIMATE (MFFU equity micros are $1.90). pit_open / settle in ET minutes after midnight.
@@ -370,10 +373,11 @@ def stats(T, nd, key="usd"):
             "net400": round(float(sum(max(1, int(400 // (t["risk_usd"] + t["cost"]))) * t["usd"] for t in T)))}
 
 
-def run(sym, data_dir=None, tf="1m", seeds=1000, bars=None, out_dir=HERE, write=True, log=print):
+def run(sym, data_dir=None, tf="1m", seeds=1000, bars=None, out_dir=HERE, write=True, log=print, min_sessions=20):
+    """sym as exported (6E / GC / CL / RTY / YM files keep their own names); the contract spec follows ALIASES (6E -> M6E)."""
+    B = bars or load(sym, data_dir, tf)
     sym = ALIASES.get(sym, sym)
     M = MARKETS[sym]
-    B = bars or load(sym, data_dir, tf)
     days_by_span = {sp: [d for d in B.days if a <= B.dstr[d] <= z] for sp, (a, z) in SPANS.items()}
     eia = {B.dstr[d] for d in eia_days(B) if d in B.dstr} if sym == "MCL" else set()
     res = {"made": "2026-12-17", "market": sym, "tf": tf, "spec": M, "first_day": B.dstr[B.days[0]], "last_day": B.dstr[B.days[-1]],
@@ -390,8 +394,8 @@ def run(sym, data_dir=None, tf="1m", seeds=1000, bars=None, out_dir=HERE, write=
         ps = [rows[v]["placebo_p"] if rows[v]["placebo_p"] is not None else 1.0 for v in variants]
         for v, a in zip(variants, tpo.holm(ps)):
             S = rows[v]["spans"]
-            present = [s for s in BAR_SPANS if S[s].get("n", 0)]
-            ok = bool(present) and all(S[s]["net"] > 0 and (S[s]["pf"] or 0) >= 1.15 for s in present)
+            present = [s for s in BAR_SPANS if len(days_by_span[s]) >= min_sessions]     # spans the export covers
+            ok = bool(present) and all(S[s].get("n", 0) and S[s]["net"] > 0 and (S[s]["pf"] or 0) >= 1.15 for s in present)
             ok = ok and S["2026H1"].get("n", 0) >= 10 and S["2026H2"].get("n", 0) >= 10 and a < 0.05
             ok = ok and all(2.0 <= (S[s].get("per_wk") or 0) <= 4.0 for s in ("2026H1", "2026H2"))
             rows[v]["holm_p"] = round(a, 4)
@@ -401,7 +405,8 @@ def run(sym, data_dir=None, tf="1m", seeds=1000, bars=None, out_dir=HERE, write=
                 + f" | p {rows[v]['placebo_p']} holm {rows[v]['holm_p']} PASS {ok}")
         res["candidates"][cid] = rows
     if write:
-        json.dump(res, open(os.path.join(out_dir, f"xmarket_{sym}{'' if tf == '1m' else '_' + tf}.json"), "w"), indent=1)
+        with open(os.path.join(out_dir, f"xmarket_{sym}{'' if tf == '1m' else '_' + tf}.json"), "w", encoding="utf-8") as fh:
+            json.dump(res, fh, indent=1)
     return res
 
 
