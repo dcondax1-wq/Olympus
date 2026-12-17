@@ -1,7 +1,7 @@
 {
  "v": 1,
- "built": "2026-12-15 11:54 ET",
- "built_t": 1797353666,
+ "built": "2026-12-16 23:16 ET",
+ "built_t": 1797480971,
  "facts_checked": "2026-12-14 22:42 ET",
  "classes": [
   "Operational",
@@ -32,7 +32,7 @@
  "counts": {
   "route": {
    "Deployed": 314,
-   "Tested": 4,
+   "Tested": 5,
    "Implemented": 3
   },
   "bot": {
@@ -62,12 +62,12 @@
    "Deployed": 2
   },
   "store": {
-   "Implemented": 23,
+   "Implemented": 18,
    "Operational": 2,
    "Blocked": 1
   },
   "task": {
-   "Unverified": 19,
+   "Unverified": 20,
    "Operational": 1
   },
   "pc": {
@@ -78,7 +78,7 @@
   "cloud": {
    "Blocked": 7,
    "Operational": 9,
-   "Deployed": 1,
+   "Deployed": 2,
    "Implemented": 12
   },
   "research": {
@@ -99,8 +99,8 @@
    "Requires authorization": 7
   },
   "test": {
-   "Implemented": 248,
-   "Tested": 710,
+   "Implemented": 249,
+   "Tested": 714,
    "Blocked": 12
   },
   "failure": {
@@ -1169,7 +1169,7 @@
    "class": "Deployed",
    "evidence": [
     "live site https://dcondax1-wq.github.io/renaissance/ HTTP 200 (le-public-v299, 2026-12-14 22:42 ET)",
-    "tests: test_agency_calm, test_ascend_bots, test_ascend_home",
+    "tests: test_agency_bot, test_agency_calm, test_agency_dashboard",
     "Operational not claimed: a page is only proven by a browser check of its data, not by its HTML"
    ],
    "path": "tools/web_public/renaissance"
@@ -1340,7 +1340,7 @@
    "class": "Deployed",
    "evidence": [
     "live site https://dcondax1-wq.github.io/renaissance/agency.html HTTP 200 (le-public-v299, 2026-12-14 22:42 ET)",
-    "tests: test_agency_calm, test_cold_calls, test_no_greek_theme",
+    "tests: test_agency_calm, test_agency_dashboard, test_cold_calls",
     "Operational not claimed: a page is only proven by a browser check of its data, not by its HTML"
    ],
    "path": "tools/web_public/renaissance/agency.html"
@@ -1358,13 +1358,25 @@
    "path": "tools/web_public/renaissance/bots.html"
   },
   {
+   "id": "web:renaissance/brainview.html",
+   "kind": "route",
+   "name": "renaissance/brainview.html",
+   "class": "Tested",
+   "evidence": [
+    "live site not checked (run --refresh)",
+    "tests: test_brainview",
+    "Operational not claimed: a page is only proven by a browser check of its data, not by its HTML"
+   ],
+   "path": "tools/web_public/renaissance/brainview.html"
+  },
+  {
    "id": "web:renaissance/data.html",
    "kind": "route",
    "name": "renaissance/data.html",
    "class": "Deployed",
    "evidence": [
     "live site https://dcondax1-wq.github.io/renaissance/data.html HTTP 200 (le-public-v299, 2026-12-14 22:42 ET)",
-    "tests: test_kgraph",
+    "tests: test_kgraph, test_oly_perf",
     "Operational not claimed: a page is only proven by a browser check of its data, not by its HTML"
    ],
    "path": "tools/web_public/renaissance/data.html"
@@ -4259,7 +4271,7 @@
    "name": "Phone site cache version",
    "class": "Deployed",
    "evidence": [
-    "live https://dcondax1-wq.github.io/sw.js = le-public-v299, repo tools/web_public/sw.js = le-public-v307"
+    "live https://dcondax1-wq.github.io/sw.js = le-public-v299, repo tools/web_public/sw.js = le-public-v316"
    ]
   },
   {
@@ -4318,7 +4330,7 @@
    "name": "CBOE_vol_1d.csv",
    "class": "Operational",
    "evidence": [
-    "last row 2026-12-14,25.27,25 (repo copy; nightly data_pull keeps it fresh)",
+    "last row 2026-12-16,23.25,24 (repo copy; nightly data_pull keeps it fresh)",
     "futures only (TradingView / NinjaTrader export)"
    ],
    "path": "data/CBOE_vol_1d.csv"
@@ -4329,7 +4341,7 @@
    "name": "ES_15m.csv",
    "class": "Implemented",
    "evidence": [
-    "last row 1797284700,7077.5,7 (repo copy; nightly data_pull keeps it fresh)",
+    "last row 1797414300,7011.5,7 (repo copy; nightly data_pull keeps it fresh)",
     "futures only (TradingView / NinjaTrader export)"
    ],
    "path": "data/ES_15m.csv"
@@ -4340,7 +4352,7 @@
    "name": "ES_1d.csv",
    "class": "Implemented",
    "evidence": [
-    "last row 1797206400,7163.0,7 (repo copy; nightly data_pull keeps it fresh)",
+    "last row 1797292800,7070.75, (repo copy; nightly data_pull keeps it fresh)",
     "futures only (TradingView / NinjaTrader export)"
    ],
    "path": "data/ES_1d.csv"
@@ -4351,7 +4363,7 @@
    "name": "ES_1h.csv",
    "class": "Implemented",
    "evidence": [
-    "last row 1797282000,7049.5,7 (repo copy; nightly data_pull keeps it fresh)",
+    "last row 1797411600,7005.75, (repo copy; nightly data_pull keeps it fresh)",
     "futures only (TradingView / NinjaTrader export)"
    ],
    "path": "data/ES_1h.csv"
@@ -4362,7 +4374,7 @@
    "name": "ES_5m.csv",
    "class": "Implemented",
    "evidence": [
-    "last row 1797285300,7076.5,7 (repo copy; nightly data_pull keeps it fresh)",
+    "last row 1797414900,7008.0,7 (repo copy; nightly data_pull keeps it fresh)",
     "futures only (TradingView / NinjaTrader export)"
    ],
    "path": "data/ES_5m.csv"
@@ -4373,7 +4385,7 @@
    "name": "GEX_1d.csv",
    "class": "Operational",
    "evidence": [
-    "last row 2026-12-14,6984.58, (repo copy; nightly data_pull keeps it fresh)",
+    "last row 2026-12-16,6974.08, (repo copy; nightly data_pull keeps it fresh)",
     "futures only (TradingView / NinjaTrader export)"
    ],
    "path": "data/GEX_1d.csv"
@@ -4384,7 +4396,7 @@
    "name": "NQ_15m.csv",
    "class": "Implemented",
    "evidence": [
-    "last row 1797284700,26365.0, (repo copy; nightly data_pull keeps it fresh)",
+    "last row 1797415200,26295.0, (repo copy; nightly data_pull keeps it fresh)",
     "futures only (TradingView / NinjaTrader export)"
    ],
    "path": "data/NQ_15m.csv"
@@ -4395,7 +4407,7 @@
    "name": "NQ_1d.csv",
    "class": "Implemented",
    "evidence": [
-    "last row 1797206400,26747.5, (repo copy; nightly data_pull keeps it fresh)",
+    "last row 1797292800,26312.0, (repo copy; nightly data_pull keeps it fresh)",
     "futures only (TradingView / NinjaTrader export)"
    ],
    "path": "data/NQ_1d.csv"
@@ -4406,7 +4418,7 @@
    "name": "NQ_1h.csv",
    "class": "Implemented",
    "evidence": [
-    "last row 1797282000,26238.0, (repo copy; nightly data_pull keeps it fresh)",
+    "last row 1797415200,26295.0, (repo copy; nightly data_pull keeps it fresh)",
     "futures only (TradingView / NinjaTrader export)"
    ],
    "path": "data/NQ_1h.csv"
@@ -4417,7 +4429,7 @@
    "name": "NQ_1m.csv",
    "class": "Implemented",
    "evidence": [
-    "last row 1797285540,26374.5, (repo copy; nightly data_pull keeps it fresh)",
+    "last row 1797415320,26304.0, (repo copy; nightly data_pull keeps it fresh)",
     "futures only (TradingView / NinjaTrader export)"
    ],
    "path": "data/NQ_1m.csv"
@@ -4428,7 +4440,7 @@
    "name": "NQ_5m.csv",
    "class": "Implemented",
    "evidence": [
-    "last row 1797285300,26365.25 (repo copy; nightly data_pull keeps it fresh)",
+    "last row 1797415200,26295.0, (repo copy; nightly data_pull keeps it fresh)",
     "futures only (TradingView / NinjaTrader export)"
    ],
    "path": "data/NQ_5m.csv"
@@ -4439,7 +4451,7 @@
    "name": "VIX_1d.csv",
    "class": "Operational",
    "evidence": [
-    "last row 2026-12-14,22.55,25 (repo copy; nightly data_pull keeps it fresh)",
+    "last row 2026-12-15,23.74,25 (repo copy; nightly data_pull keeps it fresh)",
     "futures only (TradingView / NinjaTrader export)"
    ],
    "path": "data/VIX_1d.csv"
@@ -4450,7 +4462,7 @@
    "name": "VXN_1d.csv",
    "class": "Operational",
    "evidence": [
-    "last row 2026-12-14,31.15,32 (repo copy; nightly data_pull keeps it fresh)",
+    "last row 2026-12-16,30.55,32 (repo copy; nightly data_pull keeps it fresh)",
     "futures only (TradingView / NinjaTrader export)"
    ],
    "path": "data/VXN_1d.csv"
@@ -4472,7 +4484,7 @@
    "name": "PC status topic (ntfy, public status_feed.json)",
    "class": "Deployed",
    "evidence": [
-    "80 posts in the last 12 h, newest 13.5 h old at check"
+    "80 posts in the last 12 h, newest 2 days old at check"
    ]
   },
   {
@@ -4637,26 +4649,6 @@
    "path": "data/NQ_rolls.json"
   },
   {
-   "id": "store:data/alert_bus.jsonl",
-   "kind": "store",
-   "name": "alert_bus.jsonl",
-   "class": "Implemented",
-   "evidence": [
-    "repo copy"
-   ],
-   "path": "data/alert_bus.jsonl"
-  },
-  {
-   "id": "store:data/alert_digest.json",
-   "kind": "store",
-   "name": "alert_digest.json",
-   "class": "Implemented",
-   "evidence": [
-    "repo copy"
-   ],
-   "path": "data/alert_digest.json"
-  },
-  {
    "id": "store:data/confluence_registry.json",
    "kind": "store",
    "name": "confluence_registry.json",
@@ -4727,26 +4719,6 @@
    "path": "data/pull_status.json"
   },
   {
-   "id": "store:data/push.json",
-   "kind": "store",
-   "name": "push.json",
-   "class": "Implemented",
-   "evidence": [
-    "repo copy"
-   ],
-   "path": "data/push.json"
-  },
-  {
-   "id": "store:data/push_pc_key.json",
-   "kind": "store",
-   "name": "push_pc_key.json",
-   "class": "Implemented",
-   "evidence": [
-    "repo copy"
-   ],
-   "path": "data/push_pc_key.json"
-  },
-  {
    "id": "store:data/shadow_ledger_seed.json",
    "kind": "store",
    "name": "shadow_ledger_seed.json",
@@ -4755,16 +4727,6 @@
     "repo copy"
    ],
    "path": "data/shadow_ledger_seed.json"
-  },
-  {
-   "id": "store:data/tg_simple.json",
-   "kind": "store",
-   "name": "tg_simple.json",
-   "class": "Implemented",
-   "evidence": [
-    "repo copy"
-   ],
-   "path": "data/tg_simple.json"
   },
   {
    "id": "store:pc_local_state",
@@ -4978,6 +4940,16 @@
    "class": "Unverified",
    "evidence": [
     "made by scripts/publish_nq.ps1: tools/pc_publish.py every 15 min",
+    "the PC's posts do not list its scheduled tasks: check on the PC with python -X utf8 -m tools.task_audit"
+   ]
+  },
+  {
+   "id": "task:OlympusReportGuard",
+   "kind": "task",
+   "name": "OlympusReportGuard",
+   "class": "Unverified",
+   "evidence": [
+    "made by scripts/report_guard_task.ps1 (report_keeper): engine/report_guard.py every 5 min, keeps the report going",
     "the PC's posts do not list its scheduled tasks: check on the PC with python -X utf8 -m tools.task_audit"
    ]
   },
@@ -5423,6 +5395,17 @@
     "cron '35 16-23 26 11 * ET', enabled False, last fired 2026-11-27 04:35 UTC (SUCCEEDED)",
     "one-night job (11-26)",
     "disabled"
+   ]
+  },
+  {
+   "id": "claude:Runner: agency-nightly",
+   "kind": "cloud",
+   "name": "Claude scheduled task: Runner: agency-nightly",
+   "class": "Deployed",
+   "evidence": [
+    "cron '13 22 * * * ET', enabled True, last fired never (-)",
+    "tools/agency_bot.py --check 60 --guess 40 --daily 10: leads, site checks, scores, 10 drafts a night (never sends); commits only renaissance/agency_bot.json",
+    "runner session job (research/runner/JOBS.md agency-nightly), added 2026-12-17"
    ]
   },
   {
@@ -8145,6 +8128,16 @@
    "path": "tests/test_agency_billing.py"
   },
   {
+   "id": "test:test_agency_bot",
+   "kind": "test",
+   "name": "test_agency_bot",
+   "class": "Tested",
+   "evidence": [
+    "run by area agency"
+   ],
+   "path": "tests/test_agency_bot.py"
+  },
+  {
    "id": "test:test_agency_calm",
    "kind": "test",
    "name": "test_agency_calm",
@@ -8163,6 +8156,16 @@
     "not in any tests/run_area.py area and not in smoke: no gate runs it"
    ],
    "path": "tests/test_agency_content.py"
+  },
+  {
+   "id": "test:test_agency_dashboard",
+   "kind": "test",
+   "name": "test_agency_dashboard",
+   "class": "Tested",
+   "evidence": [
+    "run by area agency"
+   ],
+   "path": "tests/test_agency_dashboard.py"
   },
   {
    "id": "test:test_agency_storefront",
@@ -9033,6 +9036,16 @@
     "run by area pc"
    ],
    "path": "tests/test_brain_xray.py"
+  },
+  {
+   "id": "test:test_brainview",
+   "kind": "test",
+   "name": "test_brainview",
+   "class": "Tested",
+   "evidence": [
+    "run by area olympus"
+   ],
+   "path": "tests/test_brainview.py"
   },
   {
    "id": "test:test_bridge_courier_portal",
@@ -13785,6 +13798,16 @@
    "path": "tests/test_obsidian_pack.py"
   },
   {
+   "id": "test:test_obsidian_push",
+   "kind": "test",
+   "name": "test_obsidian_push",
+   "class": "Tested",
+   "evidence": [
+    "run by area pc"
+   ],
+   "path": "tests/test_obsidian_push.py"
+  },
+  {
    "id": "test:test_obsidian_sync",
    "kind": "test",
    "name": "test_obsidian_sync",
@@ -15795,6 +15818,16 @@
    "path": "tests/test_repo_secrets.py"
   },
   {
+   "id": "test:test_report_guard",
+   "kind": "test",
+   "name": "test_report_guard",
+   "class": "Implemented",
+   "evidence": [
+    "not in any tests/run_area.py area and not in smoke: no gate runs it"
+   ],
+   "path": "tests/test_report_guard.py"
+  },
+  {
    "id": "test:test_report_keeper",
    "kind": "test",
    "name": "test_report_keeper",
@@ -17675,7 +17708,7 @@
    ]
   },
   {
-   "id": "fail:pc_late:11160",
+   "id": "fail:pc_late:329053",
    "kind": "failure",
    "name": "PC late check: late: this 5m open was first checked 231 s after it (max 45 s): not pr",
    "class": "Blocked",

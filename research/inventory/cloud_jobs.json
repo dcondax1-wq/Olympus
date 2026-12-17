@@ -23,6 +23,7 @@
     {"name": "Nightly Market Brain hub keeper", "cron": "41 21 * * 0-4 ET", "enabled": false, "replaced": true, "last_fired": "2026-12-11 02:41 UTC", "last_status": "SUCCEEDED"},
     {"name": "Nightly market learning (Brain journal)", "cron": "47 20 * * 1-5 ET", "enabled": false, "replaced": true, "last_fired": "2026-12-11 01:47 UTC", "last_status": "SUCCEEDED"},
     {"name": "Nightly order-flow harvest", "cron": "7 20 * * * ET", "enabled": false, "last_fired": "2026-12-10 01:07 UTC", "last_status": "SUCCEEDED", "note": "disabled 12-10"},
-    {"name": "Pull order-flow pages tonight", "cron": "35 16-23 26 11 * ET", "enabled": false, "last_fired": "2026-11-27 04:35 UTC", "last_status": "SUCCEEDED", "note": "one-night job (11-26)"}
+    {"name": "Pull order-flow pages tonight", "cron": "35 16-23 26 11 * ET", "enabled": false, "last_fired": "2026-11-27 04:35 UTC", "last_status": "SUCCEEDED", "note": "one-night job (11-26)"},
+    {"name": "Runner: agency-nightly", "cron": "13 22 * * * ET", "enabled": true, "last_fired": null, "last_status": null, "what": "tools/agency_bot.py --check 60 --guess 40 --daily 10: leads, site checks, scores, 10 drafts a night (never sends); commits only renaissance/agency_bot.json", "note": "runner session job (research/runner/JOBS.md agency-nightly), added 2026-12-17"}
   ]
 }

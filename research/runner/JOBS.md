@@ -84,6 +84,16 @@ this collects late answers and re-asks for every missed night (the ask always st
 3. Park any other data/*.csv change (start section). Reply one line: `SHIPPED <commit> bars to <day>` / `WAITING (asked <id>)` /
    `NOT SHIPPED: <why>`.
 
+## agency-nightly (owner 12-16 "a full running bot"; trigger daily 22:13 ET, before CRONOS publishes at 23:30)
+The Agency bot only finds, checks, scores and drafts (docs/AGENCY_BOT.md): it never sends an email or a text, never calls, never spends.
+1. `pip install -q duckdb` (the newest Overture Maps release; without it the repo's lead files are used).
+2. `python -X utf8 tools/agency_bot.py --check 60 --guess 40 --daily 10` (about 3 minutes; a dead network or a missing source never
+   stops it; the private pipeline stays git-ignored in data/agency_bot/).
+3. Park anything else it touched (start section), commit ONLY `tools/web_public/renaissance/agency_bot.json` as "Agency bot <ET date>"
+   and push with `python tools/ship.py --no-tests` (one generated file; its writer refuses phones, emails, streets, owner names and
+   draft text). CRONOS's 23:30 publish carries it to the Agency tab.
+4. Shipped or nothing changed: stop without sending anything. Otherwise reply one line `NOT SHIPPED: <why>` + the run's last 10 lines.
+
 ## weekly-learning
 1. `pip install -q numba` if missing, then `python -X utf8 tools/market_learn_weekly.py`.
    Kalshi K8 edge card (public data, no key): `python -X utf8 research/kalshi_k8_day/fetch.py --start <today-30d> && python -X utf8
