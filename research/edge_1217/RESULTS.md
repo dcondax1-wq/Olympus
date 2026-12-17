@@ -18,6 +18,9 @@ sessions), costs in ($2.90 a micro round trip = MFFU $1.90 + 1 tick each side). 
 | Other markets (MGC, MCL, M2K, MYM, 6E, ZN) | **needs data**: none in the repo, no free legit intraday futures source reachable; one-command battery being built for the owner's NinjaTrader export |
 | Research helper candidates | see section 5 (arrive ~01:30 ET) |
 
+**Every rule tested tonight in one protocol table (trades/week, PF, net $, $/month, max DD, $400-risk $, eval speed, placebo):
+`TABLE.md`** (generated from the result files by `results_table.py`, no hand-copied numbers).
+
 ## 1. Tested tonight: Market Profile on real TPO (time) profiles
 Every earlier AMT test here used a volume profile approximated from 5m bars. A TPO profile only needs each 30-minute period's
 high and low, which the 5m bars give exactly, so 2021-25 gets the same profile as 2026. Row size = ADR14 / 40 (median 6.25 pts in

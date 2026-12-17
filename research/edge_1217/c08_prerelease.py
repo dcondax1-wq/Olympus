@@ -113,6 +113,7 @@ def _walk1m(g, s, entry, stop, ex):
 
 def trade_test(rel, atr5):
     m1 = load_1m()
+    m1days = sorted(set(m1.date))
     res = {}
     for k in (0.5, 1.0):
         for ex in (10 * 60 + 4, 10 * 60 + 14):
@@ -149,7 +150,12 @@ def trade_test(rel, atr5):
                     continue
                 u = np.array([t["usd"] for t in TT])
                 g_, l_ = u[u > 0].sum(), -u[u < 0].sum()
-                row[sp] = {"n": len(TT), "pf": round(g_ / l_, 2) if l_ > 0 else None, "net": round(float(u.sum())),
+                nd = len([q for q in m1days if a <= q <= z])
+                eq = np.cumsum(u)
+                dd = float((eq - np.maximum.accumulate(np.concatenate([[0.0], eq]))[1:]).min())
+                row[sp] = {"n": len(TT), "per_wk": round(len(TT) / (nd / 5.0), 2) if nd else None,
+                           "mo": round(float(u.sum()) / (nd / 21.0)) if nd else None, "dd": round(dd),
+                           "pf": round(g_ / l_, 2) if l_ > 0 else None, "net": round(float(u.sum())),
                            "win": round(100 * float((u > 0).mean()), 1), "avg_R": round(float(np.mean([t["R"] for t in TT])), 3),
                            "avg_risk_pts": round(float(np.mean([t["risk"] for t in TT])), 1),
                            "net400": round(float(sum(t["usd400"] for t in TT)))}
