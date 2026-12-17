@@ -1,238 +1,382 @@
 # NEW edge candidates (night 2026-12-16/17) - ranked, research only
 
-Inventory of what was already tested: `research/edge_1217/INVENTORY.md`. Every candidate below is either a market we never
-tested, a mechanism we never tested, or data we never had. Nothing here changes a live bot; each one is a pre-registration
-draft for the tests helper (branch `night-1217-edge-tests`) under `.claude/skills/strategy-test/SKILL.md`.
+Inventory of what was already tested: `research/edge_1217/INVENTORY.md`. Markets, MFFU rules for them, free data routes:
+`research/edge_1217/MARKETS.md`. Every candidate here is a market we never tested, a mechanism we never tested, or data we
+never had. Nothing changes a live bot; each entry is a pre-registration draft for the tests helper (branch
+`night-1217-edge-tests`) under `.claude/skills/strategy-test/SKILL.md` (pick / check splits, costs in, Holm, placebo).
 
-**Status: v1 (first 10, 22:40 ET).** v2 at 01:30 ET adds the web helpers' order-flow / AMT practitioner setups, academic
-effects on other markets and the prop-market facts (MARKETS.md).
+**Status: v2 (01:30 ET checkpoint).** Built from: repo inventory (191 rejected entries + order-flow brain), 3 web research
+helpers (order-flow / AMT practitioners, academic literature, prop markets + data), papers checked first-hand (links at the end).
 
-## The honest headline
-- NQ/ES on bars is close to exhausted: ~20,000+ variants, every family in the inventory. What is left on NQ/ES is
-  (a) real order flow on the PC's ~313 tick days (only 53 in the cloud) and (b) a few event mechanisms never tried (C08).
-- **The big untested space is other markets.** The LIT harness for gold / crude / Russell is built and waits only for the
-  owner's NinjaTrader export (10 min a market, steps in `docs/OTHER_MARKETS.md`; MARKETS.md adds 6E / ZN / YM and the free
-  tick route). One export unlocks C01, C02, C03, C06, C07, C09, C10 at once.
-- Two published "everywhere" effects were checked and **dropped before testing** (numbers below): bond / FX / commodity
-  intraday momentum (Baltussen et al. 2021) is ~1-2 bps a day gross = below one tick of cost; the FX-fix dollar cycle
-  (Krohn et al. 2024) is real but ~2.5 bps a window with a daily std ~10-20x larger: fine for a bank, too thin for an
-  eval's $2,000 trailing floor (kept only as C07, ranked low, mainly as a direction filter for 6E).
+## Why "nothing works" so far, and what changes the odds (read this first)
+1. **~20,000 variants were really ~15 mechanisms on ONE market and ONE regime split.** NQ flipped regime (2026 trending /
+   high-vol vs 2021-25): LIT, ATLAS, ORB, PM breaks, mean reversion all flip sign with it. Testing more NQ rules re-tests the
+   same coin. An independent third-party lab (ES/NQ/RTY/YM + 30 futures, 2010-2026, out-of-sample from 2022) finds the same:
+   profile levels and day types carry RANGE information, not direction (INVENTORY.md).
+2. **The edges that DO survive in the literature are small per trade and positively skewed** (noise-area momentum: ~40%
+   winners, skew +0.6 to +2.9, Sharpe ~0.6 per market) or **volatility-state dependent** (opening-range breakouts on crude
+   earn only in high-volatility states). Alone, each is too lumpy for a $2,000 trailing floor - exactly what the team found
+   with noise-area and Drive-T on NQ ("real but thin"). **In a basket of uncorrelated markets the same rule reached Sharpe 1.65
+   (33 futures, 2007-2024).** Right edges, wrong wrapper.
+3. **Data, not ideas, is the bottleneck.** Two owner actions unlock 8 of the top 10: the NinjaTrader 1-minute exports for
+   MCL / MGC (10 min each) and the one-time GitHub sign-in that uploads the PC's order-flow tick year.
+4. **Dollar filter:** many "academically real" effects are a few basis points per trade (Treasury auctions, FX fixes,
+   settlement momentum in bonds/FX) = below one tick of retail cost, and MFFU does not even list Treasuries. Those are ranked
+   low or dropped with the numbers, so nobody spends test budget on them.
 
-## Ranking key
-Score = evidence (A peer-reviewed + out-of-sample / replicated; B peer-reviewed or rigorous; C practitioner rules, no stats;
-D claims) x mechanism not tied to "2026 NQ volatility" x data readiness x MFFU fit (flat 16:10 ET, EOD trailing DD with open
-losses counted, funded best day <= 50% of the cycle, Tier-1 2-min window on restricted plans, no same-market hedge across accounts).
+## Ranked list
+Score = evidence (A peer-reviewed + out-of-sample/replicated, B peer-reviewed or rigorous, C practitioner with numbers or
+rules, D claims) x $ per trade after costs x MFFU fit x diversification vs NQ x data readiness.
 
-| Rank | ID | Idea | Market | Data | Evidence | Trades/wk | Test tonight? |
-|---|---|---|---|---|---|---|---|
-| 1 | C01 | LIT (and ATLAS) on gold / crude / Russell / Dow micros | MGC MCL M2K MYM | NT 1m export (owner) | own edge + C | 2-4 / market | after export |
-| 2 | C04 | Order flow on the PC's full NQ tick year: trapped traders, initiative beyond value, stacked-imbalance drive | NQ | PC tick store (owner sign-in) | own leads + C | 2-5 | when data lands |
-| 3 | C05 | Order flow on ES (deep book): absorption fade + trapped traders | ES/MES | ES ticks already in the PC backfill | C | 2-4 | when data lands |
-| 4 | C02 | Pit-open drive (Drive-T port) at COMEX 08:20 / NYMEX 09:00 | MGC MCL | NT 1m export | B (CL ORB paper) + own Drive-T | 2-4 / market | after export |
-| 5 | C03 | CL EIA Wednesday 10:30 first-5-minute range break / failed-break fade | MCL | NT 1m export | B (reaction) / C (rule) | 1 | after export |
-| 6 | C06 | Intraday-momentum basket: noise-area rule on 4-6 uncorrelated futures at 1/N risk | NQ ES M2K MYM MGC MCL | NQ/ES now + exports | A (SPY, NQ own) | 3-6 total | NQ/ES part now |
-| 7 | C08 | Pre-release drift on 10:00 ET releases (ISM, Conf. Board, home sales, UMich) | NQ / ES | **have it** (+ derived calendar) | B | ~1 | **yes** |
-| 8 | C09 | 6E London-open Asian-range break, short-side bias | 6E / M6E | NT 1m export | B (direction) + C (rule) | 2-3 | after export |
-| 9 | C10 | Round-number stop cascades / take-profit bounces | 6E MGC MCL | NT 1m export | A (order data, FX) / B (rule) | 3-5 | after export |
-| 10 | C07 | FX-fix dollar cycle as a 6E rule and a 6E direction filter | 6E | NT 1m export | A (JF 2024), decaying | 5-10 | after export |
-| 11 | C11 | Multi-day balance (bracket) break: time-acceptance continuation vs "look above and fail" back to the composite POC | NQ / ES (then CL, GC) | **have it** (5m RTH profiles) | C (Dalton / Steidlmayer AMT) | 0.5-1.5 | **yes** |
+| Rank | ID | Idea | Market | Data | Evidence | $/trade vs cost | Trades/wk | Testable |
+|---|---|---|---|---|---|---|---|---|
+| 1 | C01 | LIT (+ATLAS) on crude and gold micros | MCL, MGC | NT 1m export | own edge + C | LIT-sized (R multiples) | 2-4 / mkt | after export |
+| 2 | C06 | Noise-area intraday momentum BASKET at 1/N risk | NQ, ES, MCL, MGC (+M2K) | NQ/ES now; export | **C+** (33 futures, SR 1.65 basket) + own NQ "real" | thin per leg, skewed | 3-8 total | NQ/ES part **now** |
+| 3 | C04 | Order flow on the PC's full NQ tick year (frozen DF/LF/HC + brain P4n/P3i/P6c + Valentini models) | NQ | PC tick store | own leads + C (A trader record) | R multiples | 2-5 | when data lands |
+| 4 | C05 | Order flow on ES, the deep book (absorption sequence, lane A port, trapped traders) | ES/MES | PC ES ticks | C | R multiples | 2-4 | when data lands |
+| 5 | C02 | Crude volatility-state ORB / pit-open drive (+ gold session-range twin) | MCL (MGC) | NT 1m export | **B** (CL ORB OOS 1983-2011) | +13-36 bps/day gross in CL | 2-4 | after export |
+| 6 | C03 | Crude EIA Wednesday: front-run / fade / break / EIA-day momentum | MCL | NT 1m export | B-/C | event-sized | 1 | after export |
+| 7 | C12 | Order flow on crude / gold ticks (absorption at session extremes) | MCL/CL, MGC/GC | LE_TickRec extension | C | R multiples | 2-4 | after code + backfill |
+| 8 | C15 | Volatility-state rotation across markets (meta-overlay for C01/C02/C06) | all | exports | B (vol-state papers) + own | n/a | n/a | after C01/C06 |
+| 9 | C14 | Gold "Asia up, US down" drift (stand-alone and as a side filter for MGC rules) | MGC | NT 1m export | B-/C | ~1 bp/hr scale | 5 | after export |
+| 10 | C19 | Crude hour-of-day seasonality (estimate 2010-20, test 2021-26) | MCL | NT 1m export (from 2010) | B (QF 2025, Brent) | unknown | daily | after export |
+| 11 | C08 | Pre-release drift before 10:00 ET releases | NQ / ES | **have it** + derived calendar | B effect / D rule | small, event | ~0.75 | **now** |
+| 12 | C11 | Multi-day balance break, ShadowTrader rules: accepted -> 2x balance width; "look above and fail" -> other end | NQ / ES | **have it** | C (third-party null on AMT levels lowers it) | R multiples | 0.35-1.2 | **now** |
+| 13 | C23 | Conditional gap-and-go: open outside the prior RTH RANGE, no fill in 30 / 60 min -> go with the gap | NQ / ES | **have it** | C (ShadowTrader + Linnsoft base rates) | R multiples | ~0.5-1 | **now** |
+| 14 | C20 | Dalton open-type gate (OD / OTD / OAOR-accepted = breakouts only; OAIR = fades only) on Drive-T and C11 | NQ / ES (later MCL, MGC) | **have it** | C | filter | n/a | **now** |
+| 15 | C07 | FX-fix "W" on the 6E mini (Europe window), high-VIX filter | 6E | NT 1m export | **A-/B**, decaying | 1-3 bp/leg vs 0.45 bp tick | 10 legs | after export |
+| 16 | C24 | Crude intraday momentum into settlement (sign of prior settle -> 10:00; EIA days 10:30 -> 11:00) | MCL | NT 1m export | B (conflicting papers) | small | 5 | after export |
+| 17 | C10 | Round-number stop cascades / take-profit bounces | 6E, MGC, MCL | NT 1m export | B mechanism / D rule | small-medium | 3-5 | after export |
+| 18 | C13 | Settlement-window momentum in gold (Baltussen) | MGC/GC | NT 1m export | A- effect / C net | ~1 bp vs 0.5 bp cost | 5 | after export |
+| 19 | C16 | FOMC-day short-USD on 6E | 6E | NT 1m export | B | event | 8 / year | after export |
+| 20 | C17 | Month-end London-fix flow and post-fix fade | 6E | NT 1m export | B, decayed (minute reversals gone after 2015) | small | 12 / year | after export |
+| 21 | C18 | Trader Dale volume-accumulation first touch (30-min HVN) | 6E | NT 1m export | C | ADR-scaled | 2-3 | after export |
+| 22 | C09 | 6E London-open Asian-range break, short-side bias | 6E | NT 1m export | C rule, **negative 2016-26 backtest** (PF 0.87) | small | 2-3 | after export |
+
+**Testable tonight on data already in the repo:** C06 (NQ + ES legs), C08, C11, C23, C20. Everything else waits for the
+MCL / MGC (/ 6E) exports or the PC's tick store; MARKETS.md section 5 lists the owner's steps.
+
+**Not tradable at MFFU (kept for the record):** Treasury auction "V" (C21, NY Fed 2026, A-/B+; MFFU lists no Treasury
+futures, Topstep does), NG storage-day short (C22, NG restricted at MFFU since Feb 2026, decaying), settlement momentum in
+Treasuries / NG / SI (restricted or not offered).
 
 ---
 
-## C01 - LIT (and ATLAS) on gold, crude, Russell, Dow micros  [rank 1]
-- **Why new:** never run (no data on disk). `tools/other_markets.py <SYM>` already does import + the whole proof + the
-  together-with-NQ eval Monte Carlo. Only ES was tried (failed on costs: ES moves 1/4 of NQ for the same micro fee).
+## C01 - LIT (and ATLAS) on crude and gold micros  [rank 1]
+- **Why new:** never run (no data on disk); `tools/other_markets.py <SYM>` already does import + the whole proof + the
+  together-with-NQ eval Monte Carlo. Only ES was tried (failed on costs).
+- **Why crude and gold, not Russell / Dow:** 2026 daily correlation with NQ: WTI **-0.28**, gold ~0 to +0.2, Dow +0.66,
+  Russell ~+0.75. MFFU round trip as % of a typical stop: MCL 2.9%, MGC 2.3%, MNQ 1.5%, but MYM / M2K 5.4%. So M2K / MYM
+  mostly add NQ risk at 3x the cost share; run them only as controls.
 - **Rules:** exactly `docs/OTHER_MARKETS.md` (pre-registered there: LIT as live, stops x0.8 / x1.25 neighbours, pit variant,
-  own-RV target band). Add MYM (Dow micro, $0.50/pt, CBOT, same equity-micro fee as M2K) as a 4th market.
-  Two extra pre-registered variants worth adding before the run (one each, not a search):
-  - **pit box:** add the market's own opening auction as a liquidity box (gold 08:20-09:30 ET, crude 09:00-10:00 ET), the
-    same way NY 09:30-10:30 is a box for NQ;
-  - **event guard:** no entries 10:25-10:40 ET on EIA Wednesdays (crude) and 08:25-08:40 ET on 08:30 data days (gold).
-- **Mechanism:** stop clusters at session highs/lows exist in every liquid market; LIT's 2026 money is a long-volatility
-  payoff (random side still +0.47R in 2026), so it pays wherever a market is in a trending/expanding regime. Gold has been
-  in a historic volatility regime in 2025-26; crude's moves are event-driven (EIA, OPEC) and uncorrelated with NQ.
-  Different regime timing = more winning days on the account (helps the 50% best-day rule).
-- **Evidence:** our own LIT edge (2026 PF ~3.4; 2021-25 break-even); gold is the most-traded "sweep" market in the retail
-  ICT/SMC world (practitioner, C). No external stats for LIT itself.
-- **Data:** NinjaTrader 1m export 2021-2026 per market (owner, ~10 min each; MARKETS.md).
-- **MFFU fit:** micros make the $800 rule sizing granular (MCL $100/pt, MGC $10/pt, M2K $5/pt, MYM $0.50/pt); commissions
-  must be checked per product (OTHER_MARKETS.md uses $2.40 as an estimate for MGC/MCL). No hedge issue (different markets).
-- **Kill test:** costs > 10% of R (the ES failure) or 2026 H1 PF < 1.2 on the main variant.
+  own-RV target band). Two extra pre-registered variants, one each, not a search:
+  - **pit box:** the market's own opening auction as a liquidity box (gold 08:20-09:30 ET, crude 09:00-10:00 ET), like NY 09:30-10:30 on NQ;
+  - **event guard:** flat and no entries 10:28-10:32 ET on EIA days (crude; MFFU Tier-1 for energy on Rapid / Pro funded)
+    and 08:28-08:32 on CPI / NFP days (both).
+- **Mechanism:** stop clusters at session highs / lows exist in every liquid market; LIT's 2026 money is a long-volatility
+  payoff (random side still +0.47R in 2026), so it pays wherever a market is in an expanding regime. Crude (WTI $60 -> $114
+  -> $78 in 2026) and gold (median day ~2.9%) are in their own high-volatility regimes, on different clocks from NQ.
+- **MFFU fit:** MCL $1 a tick, $1.16 RT (cheapest micro; may rise after CME's Oct fee change); MGC $1 a tick, $2.20 RT,
+  **micro-metals cap 3 (25K) / 5 (50K)**, gold's day range ~$970 per MGC = only LIT-style tight structural stops fit. All bots
+  together under one plan cap (10 micros = 1 mini).
+- **Kill test:** costs > 10% of R or 2026 H1 PF < 1.2 on the main variant.
 
-## C04 - Order flow on the PC's full NQ tick year  [rank 2]
-- **Why new:** the order-flow brain (12-02) found 4 leaning patterns on 38 days and said exactly how many days each needs
-  (45-85). The PC already holds ~313 days (`engine.ofgitpush --signin` = the owner's one-time GitHub sign-in moves them).
-  This is the only NQ lane with data we have never used.
-- **Rules (frozen in `research/brain-orderflow-2026-12-02/DESIGN.md`; run them as stand-alone trades, not as LIT filters):**
-  - **P4n trapped traders:** a 1h high/low sweep where the sweep bar's aggressor delta is heavy WITH the sweep (top quartile
-    of |delta|/volume) and the next 5m close is back inside -> trade the reversal; stop 1 tick beyond the sweep extreme;
-    target 2R or 60 min. (Practitioners: Valtos / Jigsaw "trapped traders"; brain lean +8.3 pts, needs ~45 days.)
-  - **P3i initiative beyond value:** 5m close outside the prior day's value area with aggressor delta in the same direction
-    (initiative, Dalton) -> continuation, stop back inside value, target 2R / 60 min (lean +7.9, ~74 days).
-  - **Stacked imbalance in the first-30 drive:** >= 3 stacked bid/ask imbalances in the drive direction during 09:30-10:00
-    -> Drive-T entry only on those days (rho +0.46, n 43, STRATEGY_HUNT 12-04).
-  - **P6c CVD-confirm fade (the counter-intuitive one):** strong CVD agreement with price over 30 min -> mean-revert (lean -10.6).
-- **Mechanism:** forced liquidation of breakout traders (trapped traders) and initiative vs responsive participation (AMT).
-- **Evidence:** own leads (C, n=38 days); practitioner sources (v2 adds links).
-- **Data:** PC tick store; nothing to buy.
-- **MFFU fit:** NQ intraday; 1-3 a day max; same-market hedge rule vs LIT/ATLAS applies (one NQ position fleet-wide).
+## C06 - Noise-area intraday momentum as a multi-market basket  [rank 2]
+- **Why new:** the team found the noise-area rule REAL on NQ futures in every span (placebo p 0.007) and rejected it only as
+  a stand-alone prop strategy (27% winners, 18-23R drawdowns). Nobody ran the basket.
+- **Evidence (C+, checked first-hand):** the rule's authors applied the same rules to **33 futures (21 commodities, 12 equity
+  indices), Jan 2007 - Sep 2024: only 2 lost money, average Sharpe 0.60, the diversified basket Sharpe 1.65**; per-market hit
+  ratio 36-44% with positive skew +0.6 to +2.9 (Nasdaq SR 1.23, S&P 1.32, Russell 0.45; commodity names masked) -
+  Zarattini, Aziz & Barbon, "Beat the Market" (2024), FAQ Q13. Supporting: Baltussen et al. (2021 JFE) intraday momentum in
+  commodity futures; Li, Sakkas & Urquhart (2022, J. Financial Markets) stronger when volatility is high.
+- **Rules:** the team's tested NQ rule `na_vm125_1000_n99_fixed` (research/writeups/diversifier-search.md) unchanged per
+  market, each on its own main session (NQ / ES / M2K 09:30-16:00; MCL 09:00-14:30; MGC 08:20-13:30), exits by 15:55.
+  Risk per leg = 1/N of the account's per-trade risk, max 3 legs open, one position per market. Judge the BASKET: daily P&L,
+  eval pass / days, best-day share, max DD, per period (2026 H1 pick of the weighting only: equal vs inverse-vol, 2 variants).
+- **Diversification check (pre-registered):** if the legs' pairwise daily correlation > 0.6, the basket is not a basket.
+- **MFFU fit:** micros; more small winning days (helps the 50% best-day rule); total contracts under the plan cap.
+- **Testable now:** NQ + ES legs (ES only from 2025-04). Full basket after the MCL / MGC exports.
+
+## C04 - Order flow on the PC's full NQ tick year  [rank 3]
+- **Why new:** every order-flow verdict so far used 38-53 days; the brain study says the leaning patterns need 45-85+ days.
+  The PC holds ~313 NQ days (uploads after the owner's `engine.ofgitpush --signin`).
+- **Run as frozen (no re-tuning):** DF delta flip after sweep, LF large-lot fade, HC first-hour CVD (+ price-only twin HP)
+  from `research/handoff/2026-12-07/of2/of_candidates.py`; brain patterns P4n (sweep with heavy flow WITH it reverses =
+  trapped traders), P3i (initiative beyond value continues), P6c (strong CVD agreement mean-reverts) and the stacked-imbalance
+  first-30 drive lead (rho +0.46, n 43), all from `research/brain-orderflow-2026-12-02/DESIGN.md`.
+- **New, from a verified trader (add as 2 pre-registered rules):** Fabio Valentini (Robbins World Cup quarterly podiums:
+  2nd Q4-2023 +68.6%, 3rd Q1-2024 +89.5%, 2nd Q4-2024 +218.3%, 3rd Q1-2025 +169.7%; NQ, NY session):
+  - **Trend model:** balance -> imbalance (5m close outside the prior balance's value / the 08:00-09:30 range) -> pullback to
+    the low-volume node of the impulse leg -> enter only with aggression in the trend direction (>= 30-lot NQ prints inside
+    one minute and > 60% one-sided delta); stop beyond the aggressive print; target 2R / prior balance extension.
+  - **Mean-reversion model:** failed break of a balance (look above and fail) -> reclaim -> pullback to the LVN with
+    aggression toward value -> target the balance POC.
+  The team ran a bar-only "Valentini auction trend" (no aggression) and it failed; the aggression trigger is the part only
+  ticks can test. His three gates are all required ("no aggression = no trade"): state (out of balance), location (LVN),
+  aggression; New York = trend model, London / lunch = mean-reversion only; fixed overlays: risk 0.25% a trade, **max 3 stops
+  a day**, steps aside in consolidation. Rules are from third-party summaries of his public talks (C); the record is contest-verified.
+- **Sharpen the live candidate (lane A absorbed-level fade) with Jigsaw's published numbers (4 cells, small Holm penalty):**
+  absorption = volume at the swept-level band >= **3x** the median per-price volume of the last N minutes, OR aggressive
+  sell/buy >= **2** with <= 1 tick of progress; allow a **2-4 tick** overshoot with FADING per-tick volume; entry = first trade
+  back through the level, OR a limit at the level on the first retest; stop beyond the overshoot + 2 ticks; target the far
+  side of the 30-min range or 2R; Valentini's 3-stops-a-day overlay fixed. Jigsaw: "fading all absorption will fail" - only
+  at pre-defined levels. Academic caution (Osler; Frey & Sandas 2017): after a stop cluster is hit the default is
+  CONTINUATION; absorption is what separates the reversal - which is exactly LIT's problem in 2021-25.
 - **Kill test:** the pre-registered day counts reached and the 90% CI still covers 0.
 
-## C05 - Order flow on ES, the deep book  [rank 3]
-- **Why new:** every order-flow test so far was on NQ. Order-flow educators trade absorption and iceberg reads mainly on deep
-  books (ES, ZN, Bund) because NQ's book is thin and refilled fast (vendor/practitioner view, C: Bookmap NQ notes "thinner
-  depth than ES"). `LE_TickRec.cs` already backfills **ES** ticks (BackfillRoots = NQ, ES, MNQ, MES), so the data is
-  probably already on the PC.
-- **Rules:** port lane A (`engine/of_paper.py` absorbed level fade, `research/orderflow/DESIGN_paper.md`) to ES unchanged
-  except tick size; plus P4n trapped traders as in C04. Trade MES ($5/pt) so the stop fits $200-400 risk.
-- **Mechanism:** passive size absorbing aggressive flow at a level is visible on a deep book; on NQ the same print is noise.
-- **Data:** ES ticks from the PC backfill (365 days max). **MFFU fit:** MES micro; ES and NQ are different underlyings
-  (MFFU's ban is the same underlying, e.g. NQ + MNQ), but never hold opposite ES / NQ sides across accounts (reads as a hedge).
-- **Kill test:** lane A on ES worse than lane A on NQ over the same days.
+## C05 - Order flow on ES, the deep book  [rank 4]
+- **Why new:** every order-flow test was on NQ. Order-flow educators read absorption mainly on deep books: Jigsaw (Peter
+  Davies) says ES and CL "give second chances" while NQ is "frenetic / thin"; Axia's examples are Bund, ES, gold. The PC's
+  `LE_TickRec.cs` already backfills **ES** ticks (BackfillRoots NQ, ES, MNQ, MES), so the data is probably on disk.
+- **Rules (pre-register 3):**
+  - **Jigsaw absorption sequence:** at a key level (PDH/PDL, ONH/ONL, prior VAH/VAL), >= 3x the normal volume trades at the
+    level, price pushes 2-4 ticks through with FADING volume, then trades back through the level -> enter on the way back
+    (or the first retest), stop 1 tick beyond the push extreme, target 2R / opposite value edge. Jigsaw's own warning:
+    "fading all absorption will fail" - so only at the pre-defined levels.
+  - **Lane A port:** `engine/of_paper.py` absorbed-level fade unchanged except the tick size.
+  - **Trapped traders (P4n) on ES.**
+  - Two more Jigsaw tape reads with numbers (C): **imbalance without progress** = over 1-3 min at a level aggressive sells >=
+    2x buys with <= 1 tick of progress, then the level untouched for 3-4 min -> enter the other way; **buyers-jump-in then
+    retest** = buys 1.5-2x sells lift price 6-12 ticks off a low quickly, then a calm retrace (no large sellers, slow pace)
+    back to the low -> buy the retest; never chase after the 8-tick move.
+  Trade MES ($5/pt) so the stop fits $200-400. MFFU lists no Treasuries or Eurex products, so ES (and CL, C12) are the
+  thick-book order-flow markets available.
+- **MFFU fit:** ES and NQ are different underlyings (MFFU bans the same underlying, e.g. NQ + MNQ); still never hold opposite
+  ES / NQ sides across accounts (reads as a hedge).
+- **Kill test:** lane A on ES not better than lane A on NQ over the same days.
 
-## C02 - Pit-open drive on gold and crude (Drive-T port)  [rank 4]
-- **Why new:** Drive-T (NQ 09:30 drive continuation) is the one NQ opening idea that is real in every span (PF 1.19-1.84,
-  placebo p 0.009) but its NQ stop (~196 pts = $390/micro) kills the product fit. Gold and crude have their own opening
-  auctions (COMEX gold 08:20 ET, NYMEX crude 09:00 ET) where the day's information (08:30 data; crude's NY open) hits.
-- **Rules (port the Drive-T base unchanged, only the clock):** drive window = first 15 min after the pit open (MGC 08:20-08:35,
-  MCL 09:00-09:15); if |close - open| of the window >= 0.15 x ATR14 (daily, own market), enter at the window close in the drive
-  direction; stop 0.6 x ATR14; exit 1h before settlement (gold 12:30, crude 13:30) or at 15:55 for a pre-registered second
-  variant; skip crude on EIA Wednesdays (C03 owns them). Variants: (a) base, (b) exit at settle - 5 min, (c) stop at the
-  drive window's opposite extreme, (d) 2R target.
-- **Mechanism:** opening-auction price discovery + intraday momentum (stronger in commodities than in bonds/FX in Baltussen et al.).
-- **Evidence:** Holmberg, Lonnbark & Lundstrom (2013), "Assessing the profitability of intraday opening range breakout
-  strategies", Finance Research Letters 10(1) - ORB profitable on **crude oil futures** (B; v2 adds the numbers);
-  own Drive-T on NQ; Baltussen et al. (2021) commodity intraday momentum gross SR 1.42.
-- **Data:** NinjaTrader 1m export. **MFFU fit:** MCL stop ~0.6 ATR ~ $120-150 per micro (fits); MGC ~ $400-500 per micro
-  (only on the 50K). **Trades/wk:** 2-4 per market.
-- **Kill test:** base variant H1 PF < 1.1 on both markets.
+## C02 - Crude volatility-state opening-range breakout / pit-open drive  [rank 5]
+- **Why new:** no crude data was ever tested. This is the best-documented single-market intraday edge outside equity indices.
+- **Evidence (B, checked first-hand):** Lundstrom (Umea WP 861, rev. 2017): CL futures ORB (thresholds at open +- rho%,
+  opposite threshold = stop, exit at the close), **out-of-sample average daily return +13 / +20 / +27 / +36 bps for
+  rho = 0.5 / 1.0 / 1.5 / 2.0% (2,827 / 1,044 / 423 / 189 trades, 57-67% winners, all p < 0.001, no costs)** vs +4-6 bps on
+  the S&P; returns are significantly NEGATIVE in the lowest volatility deciles and strongly positive in the top ones.
+  Holmberg, Lonnbark & Lundstrom (2013, Finance Research Letters 10(1)): ORB on crude 1983-2011 significantly profitable,
+  mostly in the last decade. Warning from the same author: "profitability is not robust to time" -> the vol gate matters.
+- **Rules (pre-register 4):** open = NYMEX 09:00 ET price; rho in ATR terms.
+  (a) thresholds open +- 0.25 x ATR14 (daily, own market), first cross between 09:00 and 12:00 -> enter, stop = the other
+  threshold, exit 14:25 (before the 14:28-14:30 settle), no gate; (b) = (a) only when 20-day realized vol is in the top 30%
+  of its trailing year; (c) = (b) with 0.5 x ATR14; (d) Drive-T port: first 15 min (09:00-09:15) move >= 0.15 x ATR14 ->
+  enter at 09:15 that way, stop 0.6 x ATR14, exit 14:25. EIA Wednesdays belong to C03 (skip them here).
+  **Gold twin (1 rule):** same (b) on MGC at the COMEX 08:20 open, exit 13:25. Andrea Unger (World Cup futures champion
+  2008 / 2009 / 2010, organiser-audited) publishes a GC 5-minute session high/low breakout: ~$388k since 2010, max DD -$31.4k,
+  average trade ~$230, "out of sample since 2018" - vendor post, parameters withheld (B-), and his versions hold for days
+  (MFFU needs the intraday cut).
+- **MFFU fit:** MCL stop ~0.5 x ATR ~ $175-250 per micro in 2026 (fits a 25K at 1-2 micros); costs 2.9% of a stop.
+- **Kill test:** (b) loses in 2021-25 or in both 2026 halves.
 
-## C03 - Crude oil EIA Wednesday: first-5-minute range break / failed-break fade  [rank 5]
-- **Why new:** no crude data was ever tested; the weekly EIA crude inventory report (Wednesday 10:30 ET; Thursday 11:00 ET
-  after a Monday holiday) is the most traded scheduled event in energy futures and is NOT a Tier-1 MFFU event.
-- **Rules:** R = high/low of the five 1m bars 10:30-10:34. **Break:** first 1m close outside R between 10:35 and 11:15 -> enter
-  that way at the next open; stop = the other side of R (skip if R > 1.5 x the 20-day median R); target 2R, else out 12:30.
-  **Fade (pre-registered twin):** a 1m close outside R that closes back inside within 3 bars -> enter toward R mid / other side,
-  stop 1 tick beyond the excursion, target the other side of R. 4 variants max (break 2R, break 12:30 exit, fade, both).
-- **Mechanism:** the release resolves a known uncertainty; the first 5 minutes are spread-blown and two-sided; algorithms and
-  discretionary traders then position on the number (continuation) or the market rejects it (fade).
-- **Evidence:** crude futures react within seconds-minutes to EIA/API surprises (e.g. Halova, Kurov & Kucher 2014 J. Futures
-  Markets "Noisy inventory announcements and energy prices"; Ye & Karali 2016 Energy Economics) = B for the reaction, C for
-  a post-5-minute rule. v2 adds the numbers.
-- **Data:** MCL 1m export. **MFFU fit:** MCL micro, 1 trade a week, inside RTH. **Kill test:** < 0 in both 2026 halves.
+## C03 - Crude EIA Wednesday (10:30 ET)  [rank 6]
+- **Why new:** no crude data was ever tested; EIA is the most-traded scheduled event in energy.
+- **Evidence (B-/C):** Geman & Li (J. of Energy Markets): the WTI reaction lasts ~25 minutes then reverts quickly; some
+  participants trade the number ~10 minutes early and following the 10:20-10:25 move beats trading the surprise after
+  10:30. Ye & Karali (2016, Energy Economics): immediate inverse reaction, EIA larger and longer than API. Rousse & Sevi
+  (2019, Energy Journal): pre-release drift, initial overreaction partly reversed. Wen, Indriawan, Lien & Xu (2023, Energy
+  Journal 44(5)): on EIA days the 10:30-11:00 return predicts the last half-hour return (but Baltussen finds no CL intraday
+  momentum in general). Conflicting = cheap to settle with data.
+- **Rules (pre-register 4; Thursday 11:00 after a Monday holiday):**
+  R1 front-run: sign of 10:20 -> 10:28 return; enter 10:28 that way, exit 10:45, stop 1.5 x the 20-day median 10:30-10:45
+  range (**holds through the release: evals and Builder only; banned on Rapid / Pro funded by MFFU's Tier-1 EIA window**).
+  R2 fade: at 10:35, if |10:29 -> 10:35| > 2 x its 20-day median, take the other side, stop 1 tick beyond the 10:30-10:35
+  extreme, target the 10:29 price, out 12:30. R3 break: first 1m close outside the 10:30-10:35 range between 10:35 and 11:15
+  -> that way, stop = the other side of the range, target 2R, out 12:30. R4 Wen: sign of 10:30 -> 11:00 return, trade
+  14:00 -> 14:25.
+- **MFFU fit:** R2-R4 are flat in the 10:28-10:32 window, so they are legal on every plan. **Trades/wk:** 1.
 
-## C06 - Intraday-momentum basket: one real rule, many markets  [rank 6]
-- **Why new:** the noise-area intraday momentum rule (Zarattini, Aziz & Barbon 2024) is the only outside strategy that was
-  REAL on NQ futures in every span (placebo p 0.007) but failed as a prop strategy because one market alone is 27% winners
-  with 18-23R drawdowns. A basket fixes exactly that: same rule, 1/N risk on 4-6 markets with low intraday correlation.
-- **Rules:** the tested NQ rule `na_vm125_1000_n99_fixed` (research/writeups/diversifier-search.md) applied unchanged per
-  market on its own RTH/pit session (NQ, ES, M2K, MYM on 09:30-16:00; MGC 08:20-13:30; MCL 09:00-14:30), risk = 1/N of the
-  account's per-trade risk, max 3 open at once; portfolio judged on the combined daily P&L (eval pass rate, best-day share).
-- **Mechanism:** hedging-demand / trend-following flows produce intraday momentum in every asset class (Baltussen et al. 2021);
-  noise-area entries only fire when the move exceeds the normal intraday range.
-- **Evidence:** A: Zarattini, Aziz & Barbon (2024) "Beat the Market: An Effective Intraday Momentum Strategy for S&P500 ETF
-  (SPY)" (SSRN 4824172); own NQ test; Baltussen, Da, Lammers & Martens (2021) JFE 142:377-403 (60+ futures 1974-2020,
-  last-30-min momentum gross SR 1.73 equities / 1.42 commodities / 1.62 bonds / 0.87 currencies - **but** only 2.2%/yr
-  bonds and 0.85%/yr currencies = ~1 bp/day, below 1 tick of cost: so the basket is equity indices + gold + crude only).
-- **Data:** NQ + ES now (ES only from 2025-04), the rest after export. **MFFU fit:** micros; more winning days (consistency).
-- **Kill test:** pairwise daily corr > 0.6 (no diversification) or basket eval pass < NQ-alone.
+## C12 - Order flow on crude and gold ticks  [rank 7]
+- **What:** the C05 rules on CL/MCL and GC/MGC at their session extremes and pit opens ("CL gives second chances": Jigsaw).
+- **Data (free):** NT8 ticks are bid/ask-stamped for the last ~12 months; the lead extends `LE_TickRec.cs` BackfillRoots to
+  MCL/CL and MGC/GC with their own front-month roll rules (monthly for CL) and the same nightly backfill runs. No owner clicks.
 
-## C08 - Pre-release drift before 10:00 ET releases  [rank 7] - TESTABLE TONIGHT
-- **Why new:** the news work covered 08:30 Tier-1 (CPI / NFP / PPI) and FOMC. The academic finding is about other releases.
-- **Rules:** derived calendar (no paid feed): ISM Manufacturing = 1st business day 10:00; ISM Services = 3rd business day
-  10:00; Conference Board Consumer Confidence = last Tuesday 10:00; Existing Home Sales ~ 3rd-4th week 10:00 and Pending Home
-  Sales ~ end of month 10:00 (check dates against NAR's schedule); UMich preliminary = 2nd Friday 10:00. At 09:58 ET take
-  d = close(09:58) - close(09:40); if |d| >= k x ATR5(20-day) (k pre-registered: 0.5 / 1.0), enter in d's direction at 09:58,
-  stop beyond the 09:40-09:58 extreme, exit 10:05 (variant: 10:15). ES and NQ separately; 4 variants.
-- **Mechanism:** informed trading ahead of releases (leakage / private forecasts) moves price ~30 min early in the "correct"
-  direction; the remaining ~half of the adjustment comes at the release.
-- **Evidence:** B: Kurov, Sancetta, Strasser & Halova Wolfe (2019) JFQA 54(1):449-479 (ECB WP 1901): E-mini S&P and 10y
-  T-note, 2008-2014: 7 of 21 market-moving releases show strong drift starting ~30 min before; drift = 49% (E-mini) / 39%
-  (T-note) of the total move; strong-drift set = CB Consumer Confidence, Existing Home Sales, ISM Manufacturing, ISM
-  Non-Manufacturing, Pending Home Sales (all 10:00 ET) + UMich preliminary / Industrial Production. **Warnings (honest):**
-  the paper finds returns in [t-30,t-15] do NOT predict [t-15,t-5s] (hard to ride from price alone); its sample ends 2014
-  and the early-access practices it describes were stopped in 2013, so decay is likely. Rank kept low; cheap to kill.
-- **Data:** NQ 5m 2021-26 + 1m 2026, ES 5m 2025-26; calendar derived by rule. **MFFU fit:** not Tier-1, allowed on every plan.
+## C15 - Volatility-state rotation across markets (meta-overlay)  [rank 8]
+- **Idea:** run the breakout / LIT family only on markets whose 20-day realized volatility is in the top 30-40% of their own
+  trailing year; rotate risk to whichever markets are "hot". Pre-register as an overlay on C01 / C02 / C06 once 3+ markets exist.
+- **Why:** ORB returns are negative in low-vol states and strongly positive in high-vol states (Lundstrom); intraday momentum
+  is stronger in high volatility (Li, Sakkas & Urquhart 2022); FX-fix reversals and auction pressure also grow with volatility;
+  and LIT's own 2026 edge is a long-volatility payoff. On NQ alone a vol gate flipped sign across periods (Atomic Edge 12-08),
+  so the claim to test is the CROSS-MARKET rotation, not a single-market gate.
+
+## C14 - Gold "Asia up, US down"  [rank 9]
+- **Evidence (B-/C):** Blose & Gondhalekar (2014, Applied Economics Letters): COMEX gold 1985-2012 overnight returns positive,
+  day-session returns negative, asymmetry weakening; Blose, Gondhalekar & Kort (2018, J. of Economics and Finance) same pattern;
+  a CBS thesis (GC 2001-2018) +18.6%/yr annualized 17:00-03:00 ET vs -10%/yr the rest; FOREX.com hourly breakdown for 2026:
+  Asia +3.4%, Europe -0.9%, US -28.1% (descriptive).
+- **Rules:** long MGC 18:00 -> 03:00 ET (variant: to 08:15); mirror short 08:20 -> 13:25; **benchmark against always-long**
+  (gold's trend inflates any long rule). Mainly useful as a pre-registered SIDE filter for C01 / C02 gold trades.
+- **MFFU fit:** inside one Globex session; headline / gap risk under a trailing floor. Gold cap 3 / 5 micros.
+
+## C19 - Crude hour-of-day seasonality  [rank 10]
+- **Evidence (B, details paywalled):** Ewald, Haugom, Ouyang, Smith-Meyer & Stordal (2025, Quantitative Finance 25(11)):
+  Brent tick data 2010-2021, significant hour-of-day peaks / troughs; some timed long-short rules earn significant alpha
+  after costs.
+- **Rule design:** NinjaTrader minute history goes back to ~2006, so estimate CL hour-of-day means on **2010-2020 only**, freeze
+  the top 2 windows, then test 2021-25 / 2026 H1 / H2 (the split the team trusts).
+
+## C08 - Pre-release drift before 10:00 ET releases  [rank 11] - TESTABLE TONIGHT
+- **Evidence (B effect, D rule):** Kurov, Sancetta, Strasser & Halova Wolfe (2019) JFQA 54(1):449-479 (ECB WP 1901): E-mini
+  S&P and 10y T-note 2008-2014, 7 of 21 market-moving releases show strong drift from ~30 min before, = 49% (E-mini) / 39%
+  (T-note) of the total move; strong set = Conference Board Consumer Confidence, Existing / Pending Home Sales, ISM
+  Manufacturing, ISM Non-Manufacturing (all 10:00 ET) + UMich preliminary. **Warnings:** returns in [t-30, t-15] do NOT
+  predict [t-15, t-5s] in the paper; sample ends 2014 and the early-access practices behind it were stopped in 2013.
+- **Rules:** `release_calendar_1000et.csv` (ISM Mfg = 1st business day, ISM Services = 3rd, CB = last Tuesday; approximate,
+  see note). At 09:58 d = close(09:58) - close(09:40); if |d| >= k x ATR5(20-day) (k 0.5 / 1.0), enter d's way at 09:58, stop
+  beyond the 09:40-09:58 extreme, exit 10:05 (variant 10:15). NQ and ES separately; 4 variants. On 5m bars (2021-25): use the
+  09:40 -> 09:55 bar closes, enter 09:55, exit at the 10:05 / 10:15 bar close.
+- **MFFU fit:** not Tier-1, but holding through a 10:00 release on a FUNDED account conflicts with MFFU's "2 min around any
+  data release" protocol text -> Builder / evals only until support confirms in writing.
 - **Kill test:** hit rate of d's sign vs the 10:00-10:05 move < 55% in 2021-25.
 
-## C09 - 6E London-open Asian-range break, short-side bias  [rank 8]
-- **Why new:** no FX futures ever tested. The London open is THE liquidity event in EUR; "Asian range breakout at London" is
-  one of the most-used retail/prop FX day-trades.
-- **Rules:** Asian range = 19:00-02:00 ET high/low on 6E. 02:00-05:00 ET: first 5m close outside the range -> enter; stop =
-  range mid (skip if range > 1.5 x its 20-day median); target 1.5 x range or out 08:10 ET (before the ECB fix).
-  Pre-registered side variants: both sides / **shorts only** (the fix study below: EUR falls from the European open to the
-  ECB fix on average) / longs only (control).
-- **Evidence:** C for the rule (practitioner staple); B for the short bias (Krohn, Mueller & Whelan 2024 JF 79(1):541-578:
-  all G9 currencies depreciate vs USD from ~02:00 ET to the 08:15 ET ECB fix, 1999-2019, t-stats 4.5-11.7).
-- **Data:** 6E/M6E 1m export. **MFFU fit:** M6E ($1.25/tick) is small; 6E ($6.25/tick) for the 50K. Hours 02:00-08:10 ET
-  are fine (session opens 18:00). **Trades/wk:** 2-3.
+## C11 - Multi-day balance (bracket) break  [rank 12] - TESTABLE TONIGHT
+- **Why new:** every profile test used ONE prior day; the multi-day balance -> imbalance transition (Dalton / Steidlmayer's
+  core trade, Axia's "2-day balance") was never run (repo grep: no "balance area", "bracket", "overlapping value").
+- **Prior is low:** the third-party lab in INVENTORY.md finds profile levels carry range, not direction. Kept because it is
+  cheap, frequent enough, and the acceptance (time) condition is different from a level touch.
+- **Rules = ShadowTrader's published balance rules (Peter Reznicek), made codeable:** balance = "a tight range of two or more
+  days" -> the last N sessions (N 2; variant N 3) each with a 70% value area (RTH volume-at-price from 5m bars) overlapping the
+  previous day's by >= 50% of the smaller; bracket = the N days' RTH high / low, width W. **Look above (below) and go:** day N+1,
+  acceptance = two consecutive 30-min (TPO) periods close outside the bracket -> enter at the 2nd close that way; stop back
+  inside the bracket by 0.25 x W (or the 2-period extreme, the nearer); **target = 2 x W** ("target should be double the
+  balance area"), else 15:55. **Look above (below) and fail:** price trades beyond the bracket, fails to accept and that 30-min
+  period closes back inside -> enter the other way, **stop just beyond the probe extreme, target = the opposite bracket end**.
+  Only at multi-day balance edges ("look above and fail is specific to activity around balance areas only"). Variants: N2/N3
+  x go/fail = 4. One trade a day. Optional pre-registered gate from C20: "go" only on OD / OTD / OAOR-accepted opens.
+- **Frequency (measured tonight, no P&L):** NQ 2021-26: N=2 balances on 33% of sessions -> ~1.24 bracket breaks a week;
+  N=3 on 10% -> ~0.35 a week.
 
-## C10 - Round-number stop cascades and take-profit bounces  [rank 9]
-- **Why new:** round numbers were tested on NQ only (rejected). The documented effect is about currency order books.
-- **Rules:** levels = 6E x.xx00 / x.xx50; gold $X0 / $X00 (MGC); crude $X.00 / $X.50 (MCL). **Cascade:** a 1m close >= 2
-  ticks THROUGH a round number after approaching from >= 0.5 ATR5 away -> enter the break, stop back on the other side of the
-  number + 2 ticks, target 1.5R / 30 min. **Bounce twin:** first touch of a round number that fails to close through within 3
-  bars -> fade, stop 2 ticks beyond the number, target 1.5R. 4 variants (2 rules x 2 markets first: 6E, MGC).
-- **Mechanism:** take-profit orders cluster AT round numbers (bounces); stop-loss orders cluster just BEYOND them (cascades).
-- **Evidence:** A for the order clustering (Osler 2003 J. of Finance 58(5) "Currency orders and exchange rate dynamics", real
-  bank stop/take-profit order book); B for price behaviour (Osler 2005 J. Int. Money & Finance "Stop-loss orders and price
-  cascades in currency markets"). Not shown for commodities (C there).
-- **Data:** exports. **MFFU fit:** micros, frequent -> costs decide; **kill test:** cost > 15% of R.
+## C23 - Conditional gap-and-go  [rank 13] - TESTABLE TONIGHT
+- **Why new:** the team's gap work was gap FADES (+ G1 paper lead) and an unconditional gap-and-go (edge-hunt lane A: 2
+  variants, 2 more void after a definition error). ShadowTrader's rule is conditional: it applies only when RTH opens outside
+  the prior RTH RANGE (not just away from the close), and only to gaps that "don't fill right away".
+- **Rules:** RTH open outside the prior RTH high / low; no trade back to the prior close by T minutes (T 30; variant 60) ->
+  enter in the gap direction at T; stop = the gap-fill level (prior RTH close) capped at 0.6 x ATR14; exit 15:55. Skip the
+  largest gaps early ("gaps larger than $20 in the ES are difficult ... avoid early in the day") = skip gaps above the 90th
+  percentile of 2021-24 gaps. 4 variants (T30 / T60 x NQ / ES).
+- **Evidence (C):** ShadowTrader premarket notes; Linnsoft "homework" ES base rates (ES opened outside prior value on 64% of
+  1,439 days and moved back inside on 60% of those - descriptive, no control).
+- **Kill test:** T30 and T60 both lose in 2021-25.
 
-## C07 - FX-fix dollar cycle on 6E  [rank 10]
-- **Rules:** short 6E 02:00 -> 08:10 ET; long 6E 11:00 -> 15:55 ET (MFFU flat 16:10). As a stand-alone and, more usefully, as a
-  pre-registered side filter for C09 / C10 on 6E.
-- **Evidence:** A: Krohn, Mueller & Whelan (2024) JF: USD appreciates before the ECB (14:15 CET) and London 4pm (11:00 ET)
-  fixes and depreciates after; ~2.5 bps a window; euro European-window strategy 15.6%/yr gross with < 8%/yr volatility,
-  1999-2019; "most of the trading profits disappear when transaction costs" are taken at full quoted spreads, and returns
-  trend down in the latest years and in low volatility. Order flow in CME futures does NOT explain it (dealer inventory).
-- **Why ranked last of 10:** ~2.5 bps (~$34 a 6E contract) against a per-window std of ~25-50 bps: a high-Sharpe bank trade,
-  but too thin per trade for an eval's $2,000 floor. Test cheaply once 6E data exists.
+## C20 - Dalton open-type gate  [rank 14] - TESTABLE TONIGHT (NQ/ES), later on the crude / gold pit opens
+- **Rule (codeable thresholds, TradingView "Open Type with Measured Outcomes"):** R = 20-session median RTH range, tolerance
+  0.05R, drive 0.20R measured at minute 30. Open-Drive = near side within tolerance of the open, far side >= drive, minute-30
+  close at least halfway out; Open-Test-Drive = a probe beyond a reference then a drive the other way; Open-Rejection-Reverse;
+  Open-Auction in / out of range. Dalton: never fade Open-Drive; OAIR = fade extremes "outside in"; OAOR accepted = trend;
+  ORR = initial extremes hold < 50%.
+- **Use only as a pre-registered GATE (not a new search):** Drive-T (paper shadow) only on OD / OTD / OAOR-accepted days;
+  C11 "fail" fades only on OAIR days; later the same gates on C02 at the 09:00 / 08:20 pit opens. Grade C: no outcome stats
+  published, and the third-party lab warns in-progress day types match the final label only 50-61% of the time.
 
-## C11 - Multi-day balance (bracket) break: acceptance vs "look above and fail"  [rank 11] - TESTABLE TONIGHT
-- **Why new:** every profile test so far used ONE prior day (80% rule, failed auction at the prior value edge, prior POC,
-  LVN on day / week / 20-day profiles). The AMT core trade, the transition from a multi-day **balance** (several days of
-  overlapping value = a bracket) to **imbalance**, was never run (repo grep: no "balance area", "bracket", "overlapping value").
-- **Rules (RTH 09:30-16:00 volume-at-price from 5m bars, 70% value area, as in the existing profile code):**
-  - Balance: the last N sessions (N = 3; variant N = 2, Axia's "2-day balance") each have a value area overlapping the
-    previous day's by >= 50% of the smaller one. Composite profile of those N days -> cVAH / cVAL / cPOC; bracket high/low =
-    the N days' RTH extremes.
-  - **Acceptance (continuation):** on day N+1, two consecutive 30-min periods close outside cVAH (cVAL) -> enter at the 2nd
-    close in that direction; stop = back inside cVAH by 0.25 x composite VA height (or the 2-period extreme, the nearer);
-    target = 1.0 x composite VA height beyond cVAH, else 15:55.
-  - **Rejection ("look above and fail"):** price trades beyond the bracket high (low) but that 30-min period closes back
-    inside the composite VA -> enter toward cPOC; stop 1 tick beyond the excursion; target cPOC (variant: opposite cVAL/cVAH).
-  - 4 pre-registered variants: N3 accept, N3 reject, N2 accept, N2 reject. One trade a day, first signal only.
-- **Mechanism (AMT):** a bracket is agreement on value; leaving it with TIME (acceptance) means new information and an
-  initiative auction to find new value; leaving it without time means responsive participants defend value -> rotation back.
-- **Evidence:** C: Dalton, Jones & Dalton, *Mind Over Markets* (2013 ed.) and Dalton, *Markets in Profile* (2007): balance /
-  imbalance, "look above and fail"; Steidlmayer's auction model. No published hit rates found yet (v2 adds any).
-- **Data:** NQ 5m 2021-26 (have), ES 5m 2025-26. **MFFU fit:** RTH only, 1 a day max, structural stops.
-- **Kill test:** both acceptance variants and both rejection variants lose in 2021-25 (they cannot both be wrong unless
-  the bracket adds nothing).
+## C07 - FX-fix "W" on the 6E mini  [rank 15]
+- **Evidence (A-/B, decaying, checked first-hand):** Krohn, Mueller & Whelan (2024) JF 79(1):541-578: USD appreciates before the
+  Tokyo, ECB (14:15 CET = 08:15 ET) and London 4pm (11:00 ET) fixes and depreciates after (inventory risk; t 4.5-11.7,
+  1999-2019; CME futures 2006-2019 confirm: pre-ECB -5.06%/yr t -5.8, post-London +1.88%/yr t 2.6); EUR Europe-window 15.8%/yr
+  gross, 56% of days positive; with half the indicative spread as cost Sharpe 0.12-1.03; below 5%/yr in 2018-19; larger when
+  VIX is high. Nothing published after 2019, so 2021-26 is a true out-of-sample test.
+- **Rules:** short 6E 02:00 -> 08:10 ET; long 6E 11:00 -> 15:55 ET; DST mismatch weeks shift the fixes by +1h. Variant: only
+  when prior-day VIX > its 1-year median. Also usable as a side filter for any other 6E rule.
+- **Why rank 13:** 1-3 bp a leg recently against ~0.45 bp a 6E tick plus $5.12 RT: thin per trade; only the 6E mini makes
+  cost sense (M6E RT = ~19% of a typical stop), i.e. 50K accounts.
 
-## Derived release calendar for C08 (in this folder)
-`release_calendar_1000et.csv`: ISM Manufacturing (1st business day), ISM Services (3rd business day), Conference Board
-Consumer Confidence (last Tuesday), 2021-01 .. 2026-12, 10:00 ET, rule-derived with NYSE holidays. **Approximate:** a few
-months can be off by one day (e.g. ISM Services Jan 2025 came out Jan 7; the rule says Jan 6) - check against the ISM /
-Conference Board archives before trusting a single date; for a first pass the noise only dilutes the effect.
+## C24 - Crude intraday momentum into settlement  [rank 16]
+- **Evidence (B, conflicting):** Wen, Gong, Ma & Xu (2021, Economic Modelling 95; USO 2006-2018): the first half-hour return
+  (plus overnight) predicts the last half-hour; Wen, Indriawan, Lien & Xu (2023, Energy Journal 44(5)): on EIA days the
+  10:30-11:00 half-hour predicts it instead. Against: Baltussen et al. find CL intraday momentum NOT significant (t 0.25), and
+  the Gao version failed on NQ. Supporting context: Jin, Kearney, Li & Yang (2020, J. Futures Markets 40(4)) in Chinese
+  metals / ags, strongest after high-volume, high-volatility opens.
+- **Rules (2 cells):** non-EIA days: sign(prior 14:30 settle -> 10:00) -> hold 14:00 -> 14:25; EIA days: sign(10:30 -> 11:00)
+  -> hold 14:00 -> 14:25 (= C03 R4; count it once). Cheap; kill if both cells lose in 2021-25.
 
-## Dropped before testing (so nobody re-opens them without a new angle)
+## C10 - Round-number stop cascades and take-profit bounces  [rank 17]
+- **Evidence:** Osler (2003, J. of Finance 58(5)) from a bank's real order book: take-profit orders cluster AT round numbers,
+  stop-loss orders just BEYOND them; Osler (2005, J. Int. Money & Finance 24(2)): price cascades after stops trigger. No
+  tested futures rule (D). Round numbers were rejected on NQ only.
+- **Rules:** levels 6E x.xx00 / x.xx50, gold $X0 / $X00, crude $X.00 / $X.50. Cascade: a 1m close >= 2 ticks THROUGH a round
+  number after approaching from >= 0.5 x ATR5 away -> break entry, stop back beyond the number + 2 ticks, target 1.5R / 30
+  min. Bounce twin: first touch that fails to close through within 3 bars -> fade, stop 2 ticks beyond, target 1.5R.
+
+## C13 - Gold settlement-window momentum  [rank 18]
+- **Evidence:** Baltussen, Da, Lammers & Martens (2021) JFE 142:377-403: rest-of-day return predicts the last 30 min before
+  settlement; per contract significant for TU/FV/TY/US, NG, HO, SI, PL, GC (GC beta 1.09, t 2.95, out-of-sample R2 0.08%),
+  NOT for CL, HG, 6E, 6J. Per trade ~1 bp in GC vs ~0.5 bp cost: marginal; NG / SI (the ones that clear costs) are
+  restricted at MFFU. Rule: at 13:00 ET take sign(prior close -> 13:00) on MGC, exit 13:28. Rank kept low.
+
+## C16 - FOMC-day short USD on 6E  [rank 19]
+- Evidence (B): FOMC days carry a premium in FX (Brusa, Savor & Wilson 2020, Review of Finance 24(2): only FOMC, not ECB /
+  BoE / BoJ days); rule: long 6E from the 18:00 open on FOMC eve to 15:55 FOMC day; 8 a year (low power). Tier-1: flat
+  13:58-14:02 on Rapid / Pro funded.
+
+## C17 - Month-end London-fix flow  [rank 20]
+- Evidence (B, decayed): Melvin & Prins (2015, J. of Futures Markets) month-end equity-hedge rebalancing into the 4pm fix and
+  a post-fix fade (72% of the 10:00-11:00 ET month-end move reversed by next noon London); minute-level reversals gone after
+  2015 (FCA). 12 a year; low priority.
+
+## C18 - Trader Dale volume accumulation on 6E  [rank 21]
+- Practitioner (C): FX futures on 30-min charts; a high-volume node formed in a consolidation BEFORE a strong move; limit order
+  at its first touch; stop and target 10-20% of ADR; skip if the target is < 10% of ADR. Volume-at-price from 1m bars.
+
+## C09 - 6E London-open Asian-range break, short-side bias  [rank 22]
+- Practitioner staple, but a 2016-2026 hourly EUR/USD backtest of the London breakout shows PF 0.87, -28% (backtrex.com, C,
+  negative). Only the Krohn short-bias variant (EUR falls from the European open to the ECB fix) is worth one test.
+
+---
+
+## Not tradable at MFFU (record)
+- **C21 Treasury auction "V"** (Fleming, Liu & Nguyen, NY Fed Staff Report 1188, 2026; 33 years of 1-minute data): yields rise
+  ~3 hours before the 13:00 ET auction and reverse after; yield pressure 0.68-1.19 bp full sample, **0.33-0.91 bp in
+  2015-2024** (price terms 10y ~5.5 bp, 30y ~14.3 bp); Robeco runs it live on 10y futures. Real, but MFFU lists no Treasury
+  futures, and per trade it is ~1 tick. Topstep only.
+- **C22 NG storage Thursday short** (Prokopczuk, Wese Simen & Wichmann 2021, Energy Journal): net SR 1.76 2003-18, ~0.5 recently;
+  NG / QG restricted at MFFU since 7 Feb 2026.
+
+## Dropped before testing (do not re-open without a new angle)
 | Idea | Why dropped |
 |---|---|
-| Bond / FX / commodity last-30-min momentum (Baltussen et al. 2021) | gross 2.2%/yr bonds, 0.85%/yr FX, 4.3%/yr commodities = ~1-2 bps a day vs >= 1 tick cost; equity version already rejected on NQ |
-| Gold Asia-vs-NY session direction | no peer-reviewed evidence; public base rates ~50% (TradingView "Gold Session Handoff Stats", spot, 2023-26) |
-| Pre-CPI drift on NQ | Kurov et al.: CPI drift only in the bond market; the 470-hypothesis sweep found only a lead |
+| Overnight drift 02:00-03:00 (Boyarchenko et al.) on ES/NQ/YM | ~zero 2021-25 (NY Fed Liberty Street 2026, "The disappearing overnight drift"); team also rejected it |
+| Bond / FX last-30-min momentum (Baltussen) | ~1 bp a day vs >= 1 tick cost; equity version already rejected on NQ |
+| Pre-FOMC drift in Treasuries / FX, ECB / BoE / BoJ day drift | absent in the literature (Lucca-Moench; Brusa, Savor & Wilson) |
+| Gold London-fix patterns 2004-13 | manipulation era; fix became an electronic auction in 2015 |
+| Crude -> CAD lead-lag | CAD reacts within seconds |
+| Goldman / GSCI roll front-running | multi-day calendar-spread trade |
+| Pre-CPI drift on NQ | Kurov et al.: CPI drift only in bonds |
+| The owner's London 3-scenario router | its parts are LIT itself + rejected day-type routing (INVENTORY.md) |
 
-## Sources (v1)
-- Kurov, Sancetta, Strasser, Halova Wolfe (2019) JFQA - ECB WP 1901: https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp1901.en.pdf ;
-  https://www.cambridge.org/core/journals/journal-of-financial-and-quantitative-analysis/article/price-drift-before-us-macroeconomic-news-private-information-about-public-announcements/E1AE41FB94D4F2CA5134410D5C82A0E2
-- Krohn, Mueller, Whelan (2024) JF - Bank of Canada SWP 2021-48: https://www.bankofcanada.ca/2021/10/staff-working-paper-2021-48/ ;
-  https://econpapers.repec.org/RePEc:bla:jfinan:v:79:y:2024:i:1:p:541-578
-- Baltussen, Da, Lammers, Martens (2021) JFE: https://www3.nd.edu/~zda/intramom.pdf ; https://alphaarchitect.com/2021/02/01/hot-topic-does-gamma-hedging-actually-affect-stock-prices/
-- Zarattini, Aziz, Barbon (2024) SSRN 4824172 (noise-area intraday momentum, SPY)
-- Holmberg, Lonnbark, Lundstrom (2013) Finance Research Letters 10(1) (ORB on crude oil futures)
+## Derived release calendar for C08 (this folder)
+`release_calendar_1000et.csv`: ISM Manufacturing (1st business day), ISM Services (3rd business day), Conference Board
+Consumer Confidence (last Tuesday), 2021-01 .. 2026-12, 10:00 ET, NYSE holidays. **Approximate:** a few months can be off by a
+day (e.g. ISM Services Jan 2025 came out Jan 7, the rule says Jan 6; CB moves in December) - check the ISM / Conference Board
+archives before trusting a single date.
+
+## Sources (first-hand checked marked *)
+- *Zarattini, Aziz, Barbon (2024) "Beat the Market" incl. FAQ Q13 (33 futures): https://www.alexandria.unisg.ch/server/api/core/bitstreams/a99aba00-f967-49b3-aceb-f544dc386e0b/content
+- *Lundstrom, "Day trading returns across volatility states", Umea Economic Studies 861 (rev. 2017): http://www.usbe.umu.se/digitalAssets/194/194520_ues861.pdf ; abstract https://swopec.hhs.se/umnees/abs/umnees0861.htm
+- Holmberg, Lonnbark, Lundstrom (2013) Finance Research Letters 10(1):27-33: https://ideas.repec.org/a/eee/finlet/v10y2013i1p27-33.html
+- *Krohn, Mueller, Whelan (2024) JF 79(1) - BoC SWP 2021-48: https://www.bankofcanada.ca/2021/10/staff-working-paper-2021-48/
+- *Kurov, Sancetta, Strasser, Halova Wolfe (2019) JFQA - ECB WP 1901: https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp1901.en.pdf
+- *Baltussen, Da, Lammers, Martens (2021) JFE 142: https://www3.nd.edu/~zda/intramom.pdf
+- *Fleming, Liu, Nguyen (2026) NY Fed SR 1188: https://www.newyorkfed.org/research/staff_reports/sr1188
+- Geman & Li, J. of Energy Markets: https://www.risk.net/journal-of-energy-markets/5728636/an-analysis-of-intraday-market-response-to-crude-oil-inventory-shocks
+- Ye & Karali (2016) Energy Economics 59: https://econpapers.repec.org/RePEc:eee:eneeco:v:59:y:2016:i:c:p:349-364
+- Wen, Indriawan, Lien, Xu (2023) Energy Journal 44(5): https://digital.library.adelaide.edu.au/items/13d367dd-06b2-4eca-8d21-4dfeb46c4f55
+- Ewald et al. (2025) Quantitative Finance 25(11): https://econpapers.repec.org/RePEc:taf:quantf:v:25:y:2025:i:11:p:1731-1744
+- Blose & Gondhalekar (2014) Applied Economics Letters 21(18); CBS thesis: https://research-api.cbs.dk/ws/portalfiles/portal/59803241/651553_Thesis_Contract_13383.pdf ; FOREX.com 2026: https://www.forex.com/en-us/news-and-analysis/gold-outlook-asia-buys-the-dip-us-hammers-the-rip/
 - Osler (2003) J. of Finance 58(5); Osler (2005) J. Int. Money and Finance 24(2)
-- Halova, Kurov, Kucher (2014) J. Futures Markets ("Noisy inventory announcements and energy prices"); Ye & Karali (2016) Energy Economics
-- Gold session base rates (vendor, D): https://www.tradingview.com/script/yaypZPiD-Gold-Session-Handoff-Stats/
-- NQ depth vs ES (vendor, C): https://bookmap.com/content/instruments/nq
+- Li, Sakkas, Urquhart (2022) J. Financial Markets 57; Rosa (2022) J. Futures Markets 42(12)
+- Robeco (2025) auction quant chart: https://www.robeco.com/en-int/insights/2025/03/quant-chart-us-treasuries-up-for-auction
+- *Third-party AMT test lab (ES 2010-2026, out-of-sample from 2022): https://perfiltrade.com/metodologia/resultados
+- Jigsaw (Peter Davies) decks: https://www.jigsawtrading.com/wp-content/uploads/2013/11/ConfirmingLevelsWithOrderFlow.pdf ;
+  https://jigsawtrading.com/wp-content/uploads/2014/03/PracticalApplicationOfOrderFlow-Pt1.pdf ; markets blog
+  https://www.jigsawtrading.com/blog/choosing-the-right-market-for-you-to-trade
+- Valentini models (third-party summaries, C): https://www.tradezella.com/strategies/auction-market-strategy ;
+  https://iu.com.au/fabio-valentinos-nasdaq-futures-playbook-two-live-models-for-reading-order-flow-volume-nodes/ ; record
+  https://www.futureshive.com/blog/fabio-valentini-worlds-best-scalper-deepcharts (confirm quarters on the organiser's archive)
+- ShadowTrader balance / acceptance: https://www.shadowtrader.com/?p=69684 ; gaps: https://www.shadowtrader.com/premarket-perspective-210303_free/
+- Dalton open types: https://leveltrading.blogspot.com/2014/03/opening-types-pg267-open-drive-if.html ; thresholds
+  https://www.tradingview.com/script/CERMLJMk-Open-Type-with-Measured-Outcomes/ ; Linnsoft ES stats https://linnsoft.com/homework
+- Axia: https://axiafutures.com/blog/vwap-trend-trading-strategies/ ; Trader Dale book (FX futures, 30-min volume setups)
+- Unger Academy: https://ungeracademy.com/blog/gold-futures-trading-strategies-supertrend-and-high-low-breakout-techniques-usd80-000-gained-in-2023-and-2024 ;
+  World Cup standings: https://completetradersedge.com/world-cup-trading-championships/
+- Microstructure: Frey & Sandas (2017) QJF https://ideas.repec.org/a/wsi/qjfxxx/v07y2017i03ns2010139217500070.html ;
+  Zotikov & Antonov (2021) QF https://ar5iv.labs.arxiv.org/html/1909.09495 ; Osler NY Fed SR 150
+  https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr150.pdf ; Kavajecz & Odders-White (2004) RFS
+- Crude momentum: Wen, Gong, Ma, Xu (2021) https://econpapers.repec.org/RePEc:eee:ecmode:v:95:y:2021:i:c:p:374-384 ;
+  Wen et al. (2023) https://ideas.repec.org/a/aen/journl/ej44-5-xu.html ; Jin et al. (2020) https://ideas.repec.org/a/wly/jfutmk/v40y2020i4p632-650
+- London breakout EUR/USD (negative): https://backtrex.com/en/backtests/london-breakout-eur-usd
+- Full helper reports (cloud scratchpad, not in the repo): order-flow / AMT 23 setups, academic 17 effects, markets + data.
