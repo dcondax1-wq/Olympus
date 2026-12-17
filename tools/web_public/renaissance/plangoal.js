@@ -1,8 +1,8 @@
 /* PROJECT MOMENTUM, restyled for WEEKLY COMMAND (wc-depts 2026-12-14; wcgoals.js is the page): goals (vision -> annual -> quarterly -> monthly -> weekly -> daily, as a tree) and projects (list, board, milestones,
  * decision log, risk register, budget entered by him, time tracked from focus sessions + actual minutes, archive). Only his own entries;
  * money progress comes from his Money entries (fincore.js) or the real payouts in money/truth.json, live account progress from the PC. */
-import * as C from './plancore.js?v=3';
-import { A, h, clear, now, btn, iconBtn, field, select, seg, bar, sheet, closeSheet, closeAll, repaintSheet, commit, save, snap, taskList, quickAdd, money, deptName, toast } from './planui.js?v=3';
+import * as C from './plancore.js?v=4';
+import { A, h, clear, now, btn, iconBtn, field, select, seg, bar, sheet, closeSheet, closeAll, repaintSheet, commit, save, snap, taskList, quickAdd, money, deptName, toast } from './planui.js?v=4';
 
 export const gctx = () => ({ tasks: A.tasks, goals: A.st.goals, fin: A.fin, paid: A.paid, accts: { lit: A.M && A.M.lit, atlas: A.M && A.M.atlas } });
 const LV = (id) => (C.LEVELS.find((l) => l[0] === id) || [, ''])[1];

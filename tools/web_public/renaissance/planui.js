@@ -2,7 +2,7 @@
  * WEEKLY COMMAND (2026-12-14): plus the Executive Monochrome builders (wcPanel, wcCheck, wcNum, wcBar, wcChip, wcEmpty, wcTabs, wcStrip ...)
  * every Planner module uses, the monochrome icon set, and the routing state (A.route, A.day). The contract: renaissance/WC_UI.md.
  * Text only: every value from the owner or a data file goes in with textContent / value, never as HTML. */
-import * as C from './plancore.js?v=3';
+import * as C from './plancore.js?v=4';
 
 export const A = { tasks: [], st: C.blank(), M: null, econ: null, fin: [], paid: null, savedAt: 0, saveOk: true, render: () => {}, go: () => {}, route: 'weekly', sub: '', day: '', openGoal: null, openProject: null };
 
