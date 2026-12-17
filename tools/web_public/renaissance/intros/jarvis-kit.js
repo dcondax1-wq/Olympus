@@ -150,6 +150,8 @@ function hudTarget(w, h) {
       }
     }
   } catch (e) { /* not reachable: the layout below */ }
+  /* standalone ?on=more: the JARVIS tab's compact HUD (renaissance/more.html, measured 12-17: 390 x 844 -> canvas 300 x 438 at top 165) */
+  if (Q.get('on') === 'more') { const cw = Math.min(w - 72, 300), top = 165, ch = cw * 1.46; return { cx: w / 2, cy: top + ch / 2, R: cw / 2, bootY: top + ch + 15, midY: top + ch * 0.705, live: false }; }
   /* the HUD's layout (jarvis/index.html + jarvis/hud.css, measured 12-17: 390 x 844 -> canvas 336 x 457 at top 124) */
   const cw = Math.min(w - 54, 440), top = h > 700 ? 124 : Math.max(16, (h - cw * 1.36) / 2);
   return { cx: w / 2, cy: top + cw * 1.36 / 2, R: cw / 2, bootY: top + cw * 1.36 + 15, midY: top + cw * 1.36 * 0.69, live: false };

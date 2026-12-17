@@ -33,7 +33,12 @@ No data in 1.2 s: only the greeting shows, no numbers and no systems line. No ac
   addons from the repo only (`jarvis/three.module.min.js`, `olympus/three-addons/`). Fonts: `jarvis/orbitron.woff2` + Rajdhani.
 - Messages to the parent (framed only, `location.origin`, in try/catch): `{dr:'intro-start'}` on the first drawn frame,
   `{dr:'intro-done', id:'jarvis-a'|'b'|'c'}` when the closing fade **starts** (or on skip) so the page's own fade runs in parallel.
-- Hand-off: when framed over `jarvis/index.html`, the kit measures the HUD's canvas, boot line and NQ readout in the parent (same origin)
+- Hand-off, BOTH JARVIS pages (lead 12-17): `renaissance/more.html` (the JARVIS tab, primary: the compact HUD, canvas 300 x 438 at
+  top 165 on a 390 x 844 phone) and `jarvis/index.html` (the full JARVIS). Framed over either, the kit finds the HUD (`.jhud .jhud-cv`),
+  its boot line and NQ readout in the parent and lands on them; both checked (dark + light), rings land on the HUD's rings, no console
+  errors, and over more.html the numbers come straight from the page's own live model (start in ~0.6 s). Standalone: `?on=more`
+  previews the more.html layout, no flag the full JARVIS layout.
+- Hand-off detail: when framed over `jarvis/index.html`, the kit measures the HUD's canvas, boot line and NQ readout in the parent (same origin)
   and lands the reactor on them; standalone it uses the HUD's layout (measured 12-17: canvas 336 x 457 at top 124 on a 390 x 844 phone).
 - Wiring advice: copy `renaissance/data.html`'s frame code, but give the box and the iframe a **transparent** background and a 0.35 s fade
   (data.html uses black, which would add a dip to black). Checked in a test harness over `jarvis/index.html` (dark and `?theme=light`):
