@@ -4,12 +4,16 @@
  *   the live model of the Renaissance pages (renaissance/ren-live.js: home.json + the PC's live report via pc_feed.js, money/truth.json,
  *   business/decisions.json, nq/news_week.json) + its raw PC post (armed, levels, Kalshi K8, the PC's self-heal line), business/payday.json
  *   (estimated payout dates), the agency files (agency/leads.json, agency/leads/summary.json, agency/offers/offers.json, the summaries,
- *   agency/callscript.json, agency/callrules.json, agency/sites/index.json), this phone's planner tasks (localStorage ren.planner.tasks) and
+ *   agency/callscript.json, agency/callrules.json, agency/sites/index.json), this phone's planner tasks (localStorage ren.planner.tasks),
+ *   the Planner's own summary of today for JARVIS (localStorage planner.today.v1, see plannerToday() below) and
  *   the MFFU rules (docs/ACCOUNT_RULES.md, the copy below; tests/test_jarvis_answers.py checks it against data.js MFFU_RULES).
  * Unsure = the top hits of Jarvis's search index (jarvis/search.js over search-index.json), never "I don't know".
+ * No data here for a question it owns (no PC report, nothing on the Planner): an honest line flagged `nodata`, so the full JARVIS asks its own
+ * data layer (data.js: the market clock, the Planner's day) before showing it.
  * No network but this site's own files, no keys, no paid service; text only (the pages render it with textContent). Never places a trade.
  *
  *   const A = createAnswers();          A.match('how much room does ATLAS have') -> 'acct'  (no data, instant; null = not ours)
+ *   createAnswers({ plannerDay })       the full JARVIS hands in its own reader of the Planner's day (data.js plannerDay())
  *   await A.ask(q) -> { text, say, link: { href, label } | null, links: [{ href, label }], intent, src }
  * iPhone Safari 16: plain ES2020, no regex lookbehind. */
 
@@ -130,6 +134,28 @@ function names() {
 }
 function tasks() {
   try { return arr(JSON.parse(localStorage.getItem('ren.planner.tasks') || '[]')).filter((t) => isObj(t) && t.text).map((t) => ({ text: txt(t.text, 120), done: !!t.done, due: /^\d{4}-\d{2}-\d{2}$/.test(String(t.due || '')) ? String(t.due) : '', prio: num(t.prio) || 0, status: String(t.status || '') })); } catch (e) { return []; }
+}
+const hasTaskList = () => { try { return localStorage.getItem('ren.planner.tasks') != null; } catch (e) { return false; } };
+/* The Planner's own summary of today for JARVIS (the contract between the Planner, its writer, and JARVIS, its reader; shape kept as is):
+ *   localStorage 'planner.today.v1' = { v, day: 'YYYY-MM-DD' (New York), events: [{ title, start: 'HH:MM' (New York), end, allDay }],
+ *                                       tasks: [{ title, due, done }], projects: [{ name, open, late }], updated: epoch ms }
+ * written by planner/planner.js save() (plannercore.js todaySummary) and jarvis/actions.js; read here only while it is today's (day = New York
+ * today), like jarvis/data.js plannerDay(). The full JARVIS passes that reader in (createAnswers({ plannerDay })): the same summary first, else the
+ * Planner's older saves and its sync, so its brain and these answers tell the same day. Total: junk in the key = no day. */
+const word = (v, n) => (typeof v === 'string' || typeof v === 'number' ? txt(v, n) : '');
+const hhmm = (s) => { const m = /(\d{1,2}):(\d{2})/.exec(String(s || '')); return m ? `${m[1].padStart(2, '0')}:${m[2]}` : ''; };
+function plannerToday(today) {
+  try { const t = JSON.parse(localStorage.getItem('planner.today.v1') || 'null'); return isObj(t) && t.day === today ? { day: t.day, ev: t.events, tasks: t.tasks } : null; } catch (e) { return null; }
+}
+/** the Planner's day -> { ev: [{ title, start 'HH:MM', allDay }] (all-day first, then by time), tasks: [open task titles] } | null */
+function plannerDayOf(o, today) {
+  let d = null;
+  try { d = o && typeof o.plannerDay === 'function' ? o.plannerDay() : plannerToday(today); } catch (e) { d = null; }
+  if (!isObj(d) || (d.day && d.day !== today) || !(Array.isArray(d.ev) || Array.isArray(d.tasks))) return null;
+  const ev = arr(d.ev).filter(isObj).map((e) => { const start = hhmm(word(e.start || e.time)); return { title: word(e.title || e.name, 80), start, allDay: !!e.allDay || !start }; })
+    .filter((e) => e.title).sort((a, b) => (+b.allDay - +a.allDay) || a.start.localeCompare(b.start));
+  const tk = arr(d.tasks).filter((x) => isObj(x) && !x.done).map((x) => word(x.title || x.name, 120)).filter(Boolean);
+  return { ev, tasks: tk };
 }
 
 /* ------------------------------------------------------------------------------------------------ the intents */
@@ -352,8 +378,8 @@ A.rules = async (q) => {
   return done(`MFFU Builder rules: ${RULES.inactivity}-day inactivity, 80% split, ${RULES.simPayouts} sim payouts then live, ${size}: max loss ${usd(r.mll)} EOD trailing, ${r.minis} minis / ${r.micros} micros, daily loss ${usd(r.dll)} soft.`, L);
 };
 
-/* the planner: this phone's tasks + the bot's news calendar + the 7-day clocks + estimated payout dates */
-A.plan = async (q) => {
+/* the planner: this phone's tasks + the Planner's day (planner.today.v1) + the bot's news calendar + the 7-day clocks + estimated payout dates */
+A.plan = async (q, o) => {
   const n = N(q), W = await live(), m = W ? W.m : null, today = etDay(Date.now()), T = tasks().filter((t) => !t.done);
   const news = arr(obj(W && W.raw && W.raw.news).events).filter((e) => isObj(e) && e.date);
   const evOn = (d) => news.filter((e) => e.date === d).map((e) => `${txt(e.title, 60)} at ${hm12(e.time)} ET`);
@@ -393,10 +419,17 @@ A.plan = async (q) => {
   else if (wdAsk >= 0) { const d0 = wdOf(today); day = addDays(today, (wdAsk - d0 + 7) % 7); }
   else if (has(n, '\\btoday\\b')) day = today;
   if (day && !has(n, '\\b(top|priority)\\b')) {
-    const ev = evOn(day), tk = tasksOn(day).concat(day === today ? T.filter((t) => t.status === 'today' && t.due !== day).map((t) => t.text) : []);
+    // today: the Planner's own day too (its events with their times, its open tasks), as the Planner wrote it for JARVIS
+    const P = day === today ? plannerDayOf(o, today) : null, pev = P ? P.ev.slice(0, 6).map((e) => `${e.allDay ? 'All day' : hm12(e.start)}: ${e.title}`) : [];
+    const seen = {}, ev = evOn(day), tk = tasksOn(day).concat(day === today ? T.filter((t) => t.status === 'today' && t.due !== day).map((t) => t.text) : [], P ? P.tasks : [])
+      .filter((x) => { const k = x.toLowerCase(); return seen[k] ? false : (seen[k] = true); });
     const k7 = m && m.k7 && (m.k7.hard === day || m.k7.act === day) ? [`7-day rule: ${m.k7.hard === day ? 'last day to trade ' + m.k7.names.join(', ') : 'keep-alive trades if still quiet'}`] : [];
-    const parts = [tk.length ? `Tasks: ${tk.join('; ')}.` : 'No tasks due.', ev.length ? `News: ${ev.join('; ')}.` : 'No high-impact news.'].concat(k7.map((x) => x + '.'));
-    return done(`${day === today ? 'Today' : md(day)}: ${parts.join(' ')}`, L);
+    const newsKnown = !!(W && W.raw && isObj(W.raw.news) && Array.isArray(W.raw.news.events));      // "no news" only from a loaded calendar
+    const parts = [pev.length ? pev.join('; ') + '.' : '', tk.length ? `Tasks: ${tk.join('; ')}.` : 'No tasks due.', ev.length ? `News: ${ev.join('; ')}.` : newsKnown ? 'No high-impact news.' : '']
+      .concat(k7.map((x) => x + '.')).filter(Boolean);
+    const text = `${day === today ? 'Today' : md(day)}: ${parts.join(' ')}`;
+    // nothing here knows today (no Planner day, no task list on this phone, no news calendar): flagged, so the full JARVIS asks its own data first
+    return day !== today || P || hasTaskList() || newsKnown || k7.length ? done(text, L) : none(text, L);
   }
   if (has(n, '\\b(this week|next 7|week)\\b') && !has(n, '\\b(due|tasks?)\\b')) {
     const end = addDays(today, 7), ev = news.filter((e) => e.date >= today && e.date <= end).map((e) => `${txt(e.title, 50)} ${md(e.date)} ${hm12(e.time)}`);
@@ -530,7 +563,9 @@ A.nq = async (q) => {
   }
   if (has(n, '\\b(market open|is the market|markets? (open|closed))\\b')) {
     const rep = obj(lite.reporter);
-    return done(rep.market_open === true ? 'Yes: the NQ futures market is open (CME Globex).' : rep.market_open === false ? 'The NQ market is closed right now.' : 'The PC report does not say if the market is open; NQ trades on CME Globex Sunday 6 PM to Friday 5 PM ET, with a daily break 5-6 PM.', link('chart'));
+    // no PC report (or it does not say): flagged, so the full JARVIS answers from its own market clock (open / closed + when that changes)
+    if (typeof rep.market_open !== 'boolean') return none('The PC report does not say if the market is open; NQ trades on CME Globex Sunday 6 PM to Friday 5 PM ET, with a daily break 5-6 PM.', link('chart'));
+    return done(rep.market_open ? 'Yes: the NQ futures market is open (CME Globex).' : 'The NQ market is closed right now.', link('chart'));
   }
   if (has(n, '\\b(next session|session)\\b')) return A.bots(q);
   if (has(n, '\\b(levels?|premarket|pre market|high|low|highs|lows)\\b')) {
@@ -591,7 +626,7 @@ export function createAnswers(opts) {
     const q = txt(q0, 300);
     const id = match(q);
     let r = null;
-    if (id && A[id]) { try { r = await A[id](q); } catch (e) { r = null; } }
+    if (id && A[id]) { try { r = await A[id](q, o); } catch (e) { r = null; } }
     if (!r || !r.text) { if (o.noFallback) return null; r = await fallback(q); }
     r.intent = r.intent || id || 'search';
     r.say = sayOf(r.text);

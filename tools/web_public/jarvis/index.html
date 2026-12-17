@@ -1496,7 +1496,9 @@ ready.biz = load('biz', './biz.js?v=b14', (m) => typeof m.ask === 'function' && 
 // and a one-tap "Open <page>" link, asked FIRST for what they own; unsure = the search index's top hits instead of "I don't know"
 ready.answers = load('answers', './answers.js?v=2', (m) => typeof m.createAnswers === 'function');
 let jAns = null;
-const answersOf = async (ms) => { const am = mods.answers || (await within(ready.answers, ms || 2500)); return am ? (jAns || (jAns = am.createAnswers())) : null; };
+// the Planner's day through Jarvis's own reader (data.js plannerDay: its 'planner.today.v1' summary when it is today's, else what the Planner
+// saved / synced), so "what's on today" says the same day whichever of answers.js and the brain answers
+const answersOf = async (ms) => { const am = mods.answers || (await within(ready.answers, ms || 2500)); return am ? (jAns || (jAns = am.createAnswers({ plannerDay: () => D.plannerDay() }))) : null; };
 ready.assist = load('assist', './assist-ui.js', (m) => typeof m.mountObsidianSheet === 'function').then((m) => { assist = m; return m; });
 // the voice (tts.js) and the personal assistant (assistant.js), 2026-11-03: each optional (absent = the old voice, the brain alone)
 let tts = null, assistant = null;
