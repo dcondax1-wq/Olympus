@@ -88,3 +88,34 @@ exports from NinjaTrader (docs/OTHER_MARKETS.md hands-only steps), with that mar
 
 ## Research helper candidates (night-1217-edge-research, CANDIDATES.md from ~01:30 ET)
 Each testable candidate gets a written addendum here (rule, spans, bar) BEFORE its run.
+
+---
+## ADDENDUM A (written 2026-12-16 22:50 ET, after batch 1, BEFORE these runs): two Dalton next-day setups never tested here
+Same data, mechanics, costs, spans, report and bar as above (market entry at the next bar's open, stop / target / flat rules,
+risk 4-120 pts). Holm over these 2 (their own family).
+- **SPIKE - Dalton's spike rules.** Prior session: H_pre / L_pre = high / low of its bars before 15:00 (bars 0..65). Up-spike =
+  the final hour (bars 66..77) made a high >= H_pre + 0.15 x ADR14 AND the session closed above H_pre (spike base = H_pre, spike
+  top = the session high). Down-spike mirrored. Today, on bar 0's close: up-spike and c[0] > spike top ("accepted") -> long at bar
+  1's open, stop 1 tick below min(bar 0 low, spike top); up-spike and c[0] < spike base ("rejected") -> short at bar 1's open, stop
+  1 tick above max(bar 0 high, spike base); c[0] inside the spike -> no trade. Down-spike mirrored. Target 2R.
+- **NEX - neutral-extreme day continuation.** Prior session: IB = bars 0..11 (09:30-10:30); NEUTRAL = after the IB it traded
+  above the IB high AND below the IB low; close (bar 77) in the top 15% of the session range -> d = +1, bottom 15% -> d = -1.
+  Today: enter d at the 10:00 bar's open, stop 1 tick beyond the 09:30-10:00 range on the far side, target 2R (SHAPE's mechanics).
+
+## ADDENDUM B (written 2026-12-16 22:50 ET, BEFORE these runs): research helper candidates our data can test
+From research/edge_1217/CANDIDATES.md v1 (branch night-1217-edge-research, commit 77d0e01e). The others (C01-C03, C05, C07,
+C09, C10) need other-market or tick exports: needs-data.
+- **C08 - drift before 10:00 ET releases (Kurov et al. 2019).** Calendar derived by rule (no feed): ISM Manufacturing = 1st
+  business day of the month, ISM Services = 3rd business day, Conference Board Consumer Confidence = last Tuesday, UMich
+  preliminary = 2nd Friday (home-sales dates vary: left out). Business day = a day with an NQ RTH session in the file.
+  ATR5 = median 5m bar range (RTH) of the prior 20 sessions. Signal d = price at 10:00:00 - price at 09:40:00.
+  (1) **Hit test, all spans (5m):** d = close(09:55 bar) - close(09:35 bar); release move m = close(10:00 bar) - close(09:55 bar)
+      (10:00 -> 10:05). Helper's kill test: hit rate sign(d) = sign(m) < 55% in 2021-25 on |d| >= 0.5 x ATR5 -> killed.
+  (2) **Trade, 2026 only (1m bars):** d = close(09:57 bar) - close(09:39 bar); if |d| >= k x ATR5 enter d at the 09:58 bar's open,
+      stop 1 tick beyond the 09:40-09:58 extreme on the far side, exit at the close of the 10:04 bar (10:05) or the 10:14 bar
+      (10:15). Cost $1.90 + 1 tick entry + 3 ticks exit (news) = $3.90 a micro. Variants k 0.5 / 1.0 x exit 10:05 / 10:15 = 4,
+      Holm 4. Bar: net > 0 and PF >= 1.15 in both 2026 halves with the 5m hit test passing in 2021-25.
+- **C06 (NQ/ES part) - noise-area momentum basket.** The repo's NQ rule `na_vm125_1000_n99_fixed` (tools/div_search.py, $500
+  risk, its own costs) run unchanged on ES (MES $5/pt, $1.90 + 1 tick a fill) over the ES file's span (2025-04-14 ..). Helper's
+  kill test: daily P&L correlation NQ vs ES > 0.6 = no diversification -> killed. Also reported: the 50/50 basket (each at
+  $250) vs NQ alone ($500): net, max DD, worst day.
