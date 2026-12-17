@@ -1,13 +1,13 @@
 {
  "id": "news",
  "title": "News reactions",
- "asof": "2026-12-16T21:44 ET",
- "headline": "Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 122 pts ($244 per MNQ) within the hour; size it, don't guess its direction.",
+ "asof": "2026-12-17T01:36 ET",
+ "headline": "Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 125 pts ($249 per MNQ) within the hour; size it, don't guess its direction.",
  "today": [
   {
    "k": "Thu Dec 17 08:30 ET - Jobless claims",
-   "v": "15 min: half the time it runs 51+ pts, 4 in 5 under 83; 60 min: 77 / 122 pts",
-   "why": "242 past releases. 60-min run p50 77 pts ($154/MNQ), p80 122 pts ($244/MNQ). First 5-min move continued 49% / faded 36% by 60 min; settles in ~10 min; both sides of the pre-news 30-min range taken 40%; day range 1.04x ATR. Direction: not forecast (no surprise data)."
+   "v": "15 min: half the time it runs 52+ pts, 4 in 5 under 85; 60 min: 78 / 125 pts",
+   "why": "242 past releases. 60-min run p50 78 pts ($157/MNQ), p80 125 pts ($249/MNQ). First 5-min move continued 49% / faded 36% by 60 min; settles in ~10 min; both sides of the pre-news 30-min range taken 40%; day range 1.04x ATR. Direction: not forecast (no surprise data)."
   },
   {
    "k": "Bot news window",
@@ -98,38 +98,38 @@
   },
   {
    "k": "Does the first 5-min move tell you where it is at 60 min? (Holm over 8 kinds)",
-   "v": "CPI continues 27% vs 53% on plain days (Holm p 0.022). Everything else: a coin flip like any other hour.",
+   "v": "CPI continues 27% vs 52% on plain days (Holm p 0.023). Everything else: a coin flip like any other hour.",
    "n": 560
   },
   {
    "k": "Plain day at 08:15 (baseline)",
    "v": "15m 10 / 60m 25 pts; continues 52% / fades 37%; both-way sweep 31%; day range 0.87x ATR",
-   "n": 467
+   "n": 468
   },
   {
    "k": "Plain day at 08:30 (baseline)",
-   "v": "15m 16 / 60m 26 pts; continues 53% / fades 34%; both-way sweep 28%; day range 0.87x ATR",
-   "n": 467
+   "v": "15m 16 / 60m 26 pts; continues 52% / fades 34%; both-way sweep 28%; day range 0.87x ATR",
+   "n": 468
   },
   {
    "k": "Plain day at 09:45 (baseline)",
    "v": "15m 29 / 60m 61 pts; continues 51% / fades 39%; both-way sweep 25%; day range 0.87x ATR",
-   "n": 467
+   "n": 468
   },
   {
    "k": "Plain day at 10:00 (baseline)",
    "v": "15m 27 / 60m 55 pts; continues 53% / fades 34%; both-way sweep 11%; day range 0.87x ATR",
-   "n": 467
+   "n": 468
   },
   {
    "k": "Plain day at 14:00 (baseline)",
    "v": "15m 14 / 60m 26 pts; continues 48% / fades 41%; both-way sweep 23%; day range 0.88x ATR",
-   "n": 448
+   "n": 449
   },
   {
    "k": "Plain day at 14:30 (baseline)",
    "v": "15m 13 / 60m 26 pts; continues 50% / fades 40%; both-way sweep 23%; day range 0.88x ATR",
-   "n": 448
+   "n": 449
   },
   {
    "k": "LIT backtest on high-impact days (since 2022-05-04, costs in)",
@@ -222,7 +222,7 @@
  },
  "src": "tools/hubs/build_news.py",
  "method": "Event study on NQ 1m/5m futures bars at every dated US release in the repo calendar (Oct 2021 ->); bands = walk-forward percentiles of prior same-kind runs / sqrt(ATR14) x sqrt(today's ATR14).",
- "atr14": 679.2,
+ "atr14": 707.4,
  "kinds": {
   "cpi": {
    "n": 37,
@@ -587,179 +587,179 @@
  },
  "baseline": {
   "08:15": {
-   "n": 467,
+   "n": 468,
    "mv1": {
-    "n": 128,
-    "med_pts": 4.4,
-    "p80_pts": 11.1,
+    "n": 129,
+    "med_pts": 4.5,
+    "p80_pts": 10.9,
     "med_atr": 0.008,
-    "exc_med_u": 0.3368,
-    "exc_p80_u": 0.5898
+    "exc_med_u": 0.3369,
+    "exc_p80_u": 0.5968
    },
    "mv5": {
-    "n": 467,
+    "n": 468,
     "med_pts": 6.0,
     "p80_pts": 13.0,
     "med_atr": 0.017,
-    "exc_med_u": 0.5522,
-    "exc_p80_u": 0.9475
+    "exc_med_u": 0.5523,
+    "exc_p80_u": 0.9462
    },
    "mv15": {
-    "n": 467,
+    "n": 468,
     "med_pts": 10.5,
-    "p80_pts": 22.8,
+    "p80_pts": 22.9,
     "med_atr": 0.029,
-    "exc_med_u": 1.0069,
-    "exc_p80_u": 1.6763
+    "exc_med_u": 1.0078,
+    "exc_p80_u": 1.6805
    },
    "mv60": {
-    "n": 467,
+    "n": 468,
     "med_pts": 24.8,
-    "p80_pts": 49.0,
-    "med_atr": 0.07,
-    "exc_med_u": 2.3534,
-    "exc_p80_u": 3.586
+    "p80_pts": 48.9,
+    "med_atr": 0.069,
+    "exc_med_u": 2.35,
+    "exc_p80_u": 3.5821
    },
    "cont": {
-    "n": 460,
-    "continues": 52.2,
-    "holds": 10.9,
-    "fades": 37.0
+    "n": 461,
+    "continues": 52.3,
+    "holds": 10.8,
+    "fades": 36.9
    },
    "settle_med": 0.0,
    "settle_p80": 15.0,
    "day_x_med": 0.87,
-   "sweep2": 31.0
+   "sweep2": 31.2
   },
   "08:30": {
-   "n": 467,
+   "n": 468,
    "mv1": {
-    "n": 128,
+    "n": 129,
     "med_pts": 6.5,
-    "p80_pts": 12.7,
+    "p80_pts": 12.9,
     "med_atr": 0.012,
-    "exc_med_u": 0.4488,
-    "exc_p80_u": 0.7352
+    "exc_med_u": 0.4493,
+    "exc_p80_u": 0.7417
    },
    "mv5": {
-    "n": 467,
+    "n": 468,
     "med_pts": 9.2,
-    "p80_pts": 21.5,
+    "p80_pts": 21.7,
     "med_atr": 0.025,
-    "exc_med_u": 0.8117,
-    "exc_p80_u": 1.4319
+    "exc_med_u": 0.8125,
+    "exc_p80_u": 1.4348
    },
    "mv15": {
-    "n": 467,
+    "n": 468,
     "med_pts": 16.0,
-    "p80_pts": 34.2,
+    "p80_pts": 34.4,
     "med_atr": 0.044,
-    "exc_med_u": 1.3133,
-    "exc_p80_u": 2.3638
+    "exc_med_u": 1.3177,
+    "exc_p80_u": 2.3823
    },
    "mv60": {
-    "n": 467,
-    "med_pts": 26.5,
-    "p80_pts": 55.5,
+    "n": 468,
+    "med_pts": 26.4,
+    "p80_pts": 55.4,
     "med_atr": 0.069,
-    "exc_med_u": 2.463,
-    "exc_p80_u": 3.7914
+    "exc_med_u": 2.4666,
+    "exc_p80_u": 3.7909
    },
    "cont": {
-    "n": 462,
-    "continues": 52.6,
-    "holds": 13.0,
-    "fades": 34.4
+    "n": 463,
+    "continues": 52.5,
+    "holds": 13.2,
+    "fades": 34.3
    },
    "settle_med": 0.0,
    "settle_p80": 10.0,
    "day_x_med": 0.87,
-   "sweep2": 27.6
+   "sweep2": 27.8
   },
   "09:45": {
-   "n": 467,
+   "n": 468,
    "mv1": {
-    "n": 128,
+    "n": 129,
     "med_pts": 14.5,
-    "p80_pts": 30.5,
+    "p80_pts": 30.3,
     "med_atr": 0.029,
-    "exc_med_u": 1.0811,
-    "exc_p80_u": 1.6536
+    "exc_med_u": 1.0945,
+    "exc_p80_u": 1.6497
    },
    "mv5": {
-    "n": 467,
-    "med_pts": 19.2,
+    "n": 468,
+    "med_pts": 19.4,
     "p80_pts": 39.5,
     "med_atr": 0.052,
-    "exc_med_u": 1.7112,
-    "exc_p80_u": 2.5373
+    "exc_med_u": 1.7114,
+    "exc_p80_u": 2.5608
    },
    "mv15": {
-    "n": 467,
-    "med_pts": 29.0,
-    "p80_pts": 65.9,
+    "n": 468,
+    "med_pts": 29.1,
+    "p80_pts": 66.6,
     "med_atr": 0.083,
-    "exc_med_u": 2.7718,
-    "exc_p80_u": 4.2159
+    "exc_med_u": 2.774,
+    "exc_p80_u": 4.2302
    },
    "mv60": {
-    "n": 467,
-    "med_pts": 60.8,
+    "n": 468,
+    "med_pts": 60.9,
     "p80_pts": 122.2,
     "med_atr": 0.169,
-    "exc_med_u": 5.213,
-    "exc_p80_u": 8.1436
+    "exc_med_u": 5.206,
+    "exc_p80_u": 8.1379
    },
    "cont": {
-    "n": 464,
-    "continues": 50.9,
+    "n": 465,
+    "continues": 51.0,
     "holds": 9.9,
-    "fades": 39.2
+    "fades": 39.1
    },
    "settle_med": 0.0,
    "settle_p80": 15.0,
    "day_x_med": 0.87,
-   "sweep2": 25.1
+   "sweep2": 25.0
   },
   "10:00": {
-   "n": 467,
+   "n": 468,
    "mv1": {
-    "n": 128,
+    "n": 129,
     "med_pts": 13.0,
-    "p80_pts": 26.7,
+    "p80_pts": 26.6,
     "med_atr": 0.022,
-    "exc_med_u": 0.9716,
-    "exc_p80_u": 1.5876
+    "exc_med_u": 0.9671,
+    "exc_p80_u": 1.5873
    },
    "mv5": {
-    "n": 467,
-    "med_pts": 18.2,
+    "n": 468,
+    "med_pts": 18.4,
     "p80_pts": 37.0,
     "med_atr": 0.049,
-    "exc_med_u": 1.7176,
-    "exc_p80_u": 2.7225
+    "exc_med_u": 1.7192,
+    "exc_p80_u": 2.7207
    },
    "mv15": {
-    "n": 467,
+    "n": 468,
     "med_pts": 27.0,
     "p80_pts": 64.8,
     "med_atr": 0.075,
-    "exc_med_u": 2.6194,
-    "exc_p80_u": 4.3406
+    "exc_med_u": 2.6213,
+    "exc_p80_u": 4.351
    },
    "mv60": {
-    "n": 467,
+    "n": 468,
     "med_pts": 55.2,
     "p80_pts": 114.2,
     "med_atr": 0.15,
-    "exc_med_u": 4.5565,
-    "exc_p80_u": 7.8373
+    "exc_med_u": 4.5642,
+    "exc_p80_u": 7.8952
    },
    "cont": {
-    "n": 464,
-    "continues": 53.2,
-    "holds": 12.3,
-    "fades": 34.5
+    "n": 465,
+    "continues": 53.1,
+    "holds": 12.5,
+    "fades": 34.4
    },
    "settle_med": 0.0,
    "settle_p80": 15.0,
@@ -767,94 +767,94 @@
    "sweep2": 10.9
   },
   "14:00": {
-   "n": 448,
+   "n": 449,
    "mv1": {
-    "n": 123,
+    "n": 124,
     "med_pts": 6.5,
-    "p80_pts": 13.8,
+    "p80_pts": 13.7,
     "med_atr": 0.012,
-    "exc_med_u": 0.4649,
-    "exc_p80_u": 0.7959
+    "exc_med_u": 0.471,
+    "exc_p80_u": 0.7936
    },
    "mv5": {
-    "n": 448,
+    "n": 449,
     "med_pts": 9.2,
-    "p80_pts": 17.5,
+    "p80_pts": 17.6,
     "med_atr": 0.024,
-    "exc_med_u": 0.8506,
-    "exc_p80_u": 1.3869
+    "exc_med_u": 0.8524,
+    "exc_p80_u": 1.3886
    },
    "mv15": {
-    "n": 448,
+    "n": 449,
     "med_pts": 14.0,
     "p80_pts": 28.9,
-    "med_atr": 0.037,
-    "exc_med_u": 1.3489,
-    "exc_p80_u": 2.2541
+    "med_atr": 0.036,
+    "exc_med_u": 1.3506,
+    "exc_p80_u": 2.2536
    },
    "mv60": {
-    "n": 448,
-    "med_pts": 26.0,
+    "n": 449,
+    "med_pts": 26.5,
     "p80_pts": 56.4,
     "med_atr": 0.067,
-    "exc_med_u": 2.6145,
-    "exc_p80_u": 4.2731
+    "exc_med_u": 2.6069,
+    "exc_p80_u": 4.2716
    },
    "cont": {
-    "n": 448,
-    "continues": 48.4,
+    "n": 449,
+    "continues": 48.3,
     "holds": 10.9,
-    "fades": 40.6
+    "fades": 40.8
    },
    "settle_med": 0.0,
    "settle_p80": 15.0,
    "day_x_med": 0.88,
-   "sweep2": 23.0
+   "sweep2": 22.9
   },
   "14:30": {
-   "n": 448,
+   "n": 449,
    "mv1": {
-    "n": 123,
+    "n": 124,
     "med_pts": 5.2,
-    "p80_pts": 11.7,
+    "p80_pts": 11.9,
     "med_atr": 0.01,
-    "exc_med_u": 0.4257,
-    "exc_p80_u": 0.7255
+    "exc_med_u": 0.4258,
+    "exc_p80_u": 0.7289
    },
    "mv5": {
-    "n": 448,
+    "n": 449,
     "med_pts": 8.8,
-    "p80_pts": 18.2,
+    "p80_pts": 18.1,
     "med_atr": 0.024,
-    "exc_med_u": 0.8295,
-    "exc_p80_u": 1.2813
+    "exc_med_u": 0.8298,
+    "exc_p80_u": 1.2806
    },
    "mv15": {
-    "n": 448,
+    "n": 449,
     "med_pts": 13.0,
-    "p80_pts": 30.2,
+    "p80_pts": 30.6,
     "med_atr": 0.035,
-    "exc_med_u": 1.3364,
-    "exc_p80_u": 2.2262
+    "exc_med_u": 1.3373,
+    "exc_p80_u": 2.2291
    },
    "mv60": {
-    "n": 448,
+    "n": 449,
     "med_pts": 25.8,
-    "p80_pts": 58.5,
+    "p80_pts": 58.8,
     "med_atr": 0.072,
-    "exc_med_u": 2.5661,
-    "exc_p80_u": 4.3845
+    "exc_med_u": 2.5689,
+    "exc_p80_u": 4.3828
    },
    "cont": {
-    "n": 444,
-    "continues": 49.8,
-    "holds": 10.4,
-    "fades": 39.9
+    "n": 445,
+    "continues": 49.7,
+    "holds": 10.3,
+    "fades": 40.0
    },
    "settle_med": 0.0,
    "settle_p80": 20.0,
    "day_x_med": 0.88,
-   "sweep2": 23.0
+   "sweep2": 23.2
   }
  },
  "next": [

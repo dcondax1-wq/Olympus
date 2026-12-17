@@ -1,82 +1,70 @@
 {
  "id": "today_grade",
- "day": "2026-12-15",
- "asof": "2026-12-17T02:45:43+00:00",
- "right": 12,
- "calls": 15,
- "text": "the brain called 12 of 15 right",
+ "day": "2026-12-16",
+ "asof": "2026-12-17T06:37:51+00:00",
+ "right": 10,
+ "calls": 11,
+ "text": "the brain called 10 of 11 right",
  "note": "Only calls proven to beat a naive guess out of sample count. Direction is a coin flip and is never graded as a call.",
  "hubs": [
   {
    "id": "dayplan",
    "title": "Day plan",
-   "right": 9,
-   "calls": 11,
+   "right": 8,
+   "calls": 9,
    "items": [
     {
      "name": "London takes the Asia high",
-     "call": "yes (83%)",
+     "call": "yes (77%)",
      "got": "yes",
      "hit": true
     },
     {
      "name": "London takes the Asia low",
-     "call": "yes (62%)",
+     "call": "no (23%)",
      "got": "no",
-     "hit": false
+     "hit": true
     },
     {
      "name": "PDH taken 02:00-16:00",
-     "call": "no (11%)",
-     "got": "no",
-     "hit": true
-    },
-    {
-     "name": "PDL taken 02:00-16:00",
-     "call": "yes (75%)",
+     "call": "no (40%)",
      "got": "yes",
-     "hit": true
+     "hit": false
     },
     {
      "name": "NY RTH range (from London)",
-     "call": "368-601 pts",
-     "got": "541 pts",
+     "call": "422-689 pts",
+     "got": "585 pts",
      "hit": true
     },
     {
      "name": "NY RTH range",
-     "call": "399-654 pts",
-     "got": "541 pts",
+     "call": "418-686 pts",
+     "got": "585 pts",
      "hit": true
     },
     {
      "name": "PDH taken in RTH",
-     "call": "no (17%)",
-     "got": "no",
-     "hit": true
-    },
-    {
-     "name": "PDL taken in RTH",
-     "call": "yes (58%)",
+     "call": "yes (52%)",
      "got": "yes",
      "hit": true
     },
     {
      "name": "Overnight high taken in RTH",
-     "call": "yes (85%)",
-     "got": "no",
-     "hit": false
-    },
-    {
-     "name": "Overnight low taken in RTH",
-     "call": "yes (54%)",
+     "call": "yes (82%)",
      "got": "yes",
      "hit": true
     },
     {
+     "name": "Overnight low taken in RTH",
+     "call": "no (12%)",
+     "got": "no",
+     "hit": true
+    },
+    {
      "name": "Gap fill (touch prior close)",
-     "call": "yes (63%)",
-     "got": "yes",
+     "call": "no (45%)",
+     "got": "no",
      "hit": true
     }
    ]
@@ -84,17 +72,17 @@
   {
    "id": "liquidity",
    "title": "Liquidity",
-   "right": 0,
+   "right": 1,
    "calls": 1,
    "items": [
     {
-     "name": "Draw to prior IB low 26618.75",
-     "call": "reached (57%)",
-     "got": "not reached",
-     "hit": false
+     "name": "Draw to prior-day POC 26277.5",
+     "call": "reached (61%)",
+     "got": "reached",
+     "hit": true
     }
    ],
-   "note": "17 of 40 levels touched (model expected 19.6)"
+   "note": "28 of 38 levels touched (model expected 17.4)"
   },
   {
    "id": "intermarket",
@@ -104,8 +92,8 @@
    "items": [
     {
      "name": "Day range in its 80% band",
-     "call": "497-1264 pts (~801)",
-     "got": "577 pts",
+     "call": "493-1252 pts (~793)",
+     "got": "834 pts",
      "hit": true
     }
    ],
@@ -114,22 +102,10 @@
   {
    "id": "news",
    "title": "News",
-   "right": 2,
-   "calls": 2,
-   "items": [
-    {
-     "name": "08:30 PPI: 15-min run",
-     "call": "under 164 pts (4 in 5)",
-     "got": "139 pts",
-     "hit": true
-    },
-    {
-     "name": "08:30 PPI: 60-min run",
-     "call": "under 184 pts (4 in 5)",
-     "got": "139 pts",
-     "hit": true
-    }
-   ]
+   "right": 0,
+   "calls": 0,
+   "items": [],
+   "note": "no release on the calendar that day"
   }
  ],
  "src": "tools/hubs/grade_all.py"

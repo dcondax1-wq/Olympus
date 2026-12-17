@@ -161,10 +161,81 @@
      "metric": "|range/ATR - 1|"
     }
    }
+  },
+  {
+   "day": "2026-12-16",
+   "right": 10,
+   "calls": 11,
+   "hubs": {
+    "dayplan": [
+     8,
+     9
+    ],
+    "liquidity": [
+     1,
+     1
+    ],
+    "intermarket": [
+     1,
+     1
+    ],
+    "news": [
+     0,
+     0
+    ]
+   },
+   "detail": {
+    "dayplan": {
+     "hits": 9,
+     "tries": 10,
+     "brier": 0.1425,
+     "base": 0.2482,
+     "metric": "brier"
+    },
+    "news": {
+     "hits": 0,
+     "tries": 0,
+     "base_hits": 0.0,
+     "metric": "p80 band held"
+    },
+    "liquidity": {
+     "hits": 1,
+     "tries": 1,
+     "brier": 0.1652,
+     "base": 0.1172,
+     "metric": "brier"
+    },
+    "twins": {
+     "hits": 0,
+     "tries": 0,
+     "base_hits": 0,
+     "metric": "better/worse call vs naive"
+    },
+    "intermarket": {
+     "hits": 1,
+     "tries": 1,
+     "err": 41.5,
+     "base": 30.3,
+     "metric": "abs range error (pts) vs 20-day average"
+    },
+    "orderflow": {
+     "hits": 0,
+     "tries": 0,
+     "base_hits": null,
+     "metric": "calls right vs same-hour drift",
+     "note": "no full RTH session recorded for this day"
+    },
+    "edge": {
+     "hits": 1,
+     "tries": 1,
+     "err": 0.229,
+     "metric": "|range/ATR - 1|"
+    }
+   }
   }
  ],
- "right": 16,
- "calls": 28,
- "text": "16 of 28 proven calls right over 3 day(s)",
+ "right": 26,
+ "calls": 39,
+ "text": "26 of 39 proven calls right over 4 day(s)",
  "src": "tools/hubs/nightly.py (grade_all.py per day)"
 }
