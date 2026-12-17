@@ -5,7 +5,7 @@ sessions), costs in ($2.90 a micro round trip = MFFU $1.90 + 1 tick each side). 
 **2026 Jul-Oct (check)** / Nov-Dec 15 (extra). Bar for a "candidate for the owner's yes": net > 0 and PF >= 1.15 in all three spans,
 >= 10 trades in each 2026 half, coin-flip placebo Holm p < 0.05, 2-4 trades a week.
 
-## Bottom line (so far)
+## Bottom line
 | What | Result |
 |---|---|
 | New Market Profile rules (real TPO time profiles, never used as a trade condition here) | **0 of 3 pass** |
@@ -18,7 +18,7 @@ sessions), costs in ($2.90 a micro round trip = MFFU $1.90 + 1 tick each side). 
 | How strong must a real edge be? (bar_power.py, synthetic edges, 20-pt stops) | at 3 trades a week the bar passes a true PF 1.20 (after costs) strategy **21%** of the time, PF 1.37 58%, PF 1.80 92%; a 50K eval in 10 sessions passes only 25-35% even at PF 1.80 |
 | NQ minis instead of micros ($4.68 a mini vs $19 for 10 micros) | halves the cost, rescues **nothing**: the 7 earlier AMT rules lose even at ZERO cost in at least one span |
 | Other markets (MGC, MCL, M2K, MYM, 6E, ZN) | **needs data**: none in the repo, no free legit intraday futures source reachable; one-command battery being built for the owner's NinjaTrader export |
-| Research helper candidates | see section 5 (arrive ~01:30 ET) |
+| Research helper candidates (v1 + v2.1, 22 ideas) | testable ones run (C06, C08, C11, C20, C23): **0 pass**; the 14 market-specific rules are wired for the export |
 
 **Every rule tested tonight in one protocol table (trades/week, PF, net $, $/month, max DD, $400-risk $, eval speed, placebo):
 `TABLE.md`** (generated from the result files by `results_table.py`, no hand-copied numbers).
@@ -224,7 +224,28 @@ MYM), C02 (pit-open drive on gold / crude), C03 (crude EIA Wednesday), C07 (FX-f
 C10 (round-number cascades / bounces) need the owner's other-market export: **needs-data**. C04 / C05 need the PC's tick year
 (NQ / ES order flow): **needs-data**. v2 (~01:30 ET): see below when it lands.
 
+## 6. What data would change this verdict (and the owner's hands-only steps)
+Nothing tested tonight passes; on NQ bars the honest reading is that the remaining edges are regime bets (works in 2021-25 or in
+2026, not both) or real-but-thin effects (the opening drive) that a $1,000-2,000 trailing floor cannot carry. Three things could
+change that, in this order:
+1. **Other-market 1-minute history (biggest, 10 min a market):** NinjaTrader 8 > Tools > Historical Data > Export, Last, Minute 1,
+   01/01/2021 to today, instruments `MCL ##-##` and `MGC ##-##` first (crude moves against NQ in 2026, gold ~0 correlation; MFFU
+   round trips $1.16 / $2.20), then `M2K ##-##`, `MYM ##-##`, `6E ##-##` (docs/OTHER_MARKETS.md, steps 1-4). Then ONE line runs
+   everything on every exported market: `python -X utf8 tools/other_markets_battery.py all` (AMT + TPO rules + the helper's 14
+   market rules, MFFU costs built in), plus LIT itself per market: `python -X utf8 tools/other_markets.py MCL --comm 1.16` /
+   `... MGC --comm 2.20`. What it would show: whether the volatility-state crude breakout (published +13-36 bps a day out of sample,
+   only in volatile crude) and LIT hold on markets that do not move with NQ, which is the only way to build the basket that makes
+   thin edges carry prop risk.
+2. **The PC's order-flow tick year (one-time sign-in):** `python -X utf8 -m engine.ofgitpush --signin` on the PC (branch `of-store`
+   does not exist yet, so nothing has been uploaded). It unlocks the frozen order-flow rules (trapped traders, initiative beyond
+   value, CVD) on ~313 days instead of 53, and ES's deeper book.
+3. **Time:** the bar_power table says the 2026 check windows (4-6 months) are too short to confirm a PF 1.2-1.4 edge. The
+   near-misses already in paper shadow (Drive-T, the noise-area rule) need months of forward paper trades, not more backtests.
+
 ## Files
-DESIGN.md (pre-registration + addenda) · tpo.py -> results_tpo.json (batch 1), results_dalton.json (addendum A) · predmap.py ->
-predmap.json / predmap.md · minis.py -> minis.json · c08_prerelease.py -> c08.json · c06_basket.py -> c06.json ·
-INVENTORY_TESTS.md (what was tested before, family -> verdict, gaps).
+DESIGN.md (pre-registration + addenda A-D) · tpo.py -> results_tpo.json (batch 1), results_dalton.json (addendum A) · predmap.py ->
+predmap.json / predmap.md · minis.py -> minis.json · c08_prerelease.py -> c08.json, c08_es.json · c06_basket.py -> c06.json ·
+leftovers.py -> results_leftovers.json (addendum C) · helper_v2.py -> results_helper_v2.json (addendum D) · bar_power.py ->
+bar_power.json · span_consistency.json · xmarket.py (other-market rules; NQ / ES checks xmarket_NQ_5m*.json, xmarket_ES_5m.json) ·
+results_table.py -> TABLE.md · INVENTORY_TESTS.md (what was tested before, family -> verdict, gaps) · tools/other_markets_battery.py
+(the one-command battery) + tests/test_other_markets_battery.py.
