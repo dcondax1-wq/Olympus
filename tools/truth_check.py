@@ -306,6 +306,17 @@ def feed_checks(site: str, now: float, feed_file: str | None = None) -> dict:
         got = round(sum(_f(r.get("usd")) or 0.0 for r in rows), 2)
         gap = round(row["balance"] - start - got, 2)
         if abs(gap) > LEDGER_GAP_USD:
+            # night-1217: the file now carries the PC's own number per eval account (tools/trading_export.pc_truth, "as of" the PC's post).
+            # When that declared number still matches the PC's balance, the file is honest (its trade list is incomplete and says so by how
+            # much): info. A declared number the PC has since moved past (a trade after the build) or none at all stays a warn.
+            pt = _d(tj.get("pc_truth"))
+            dec = _f(_d(_d(pt.get("a")).get(AK[k])).get("pnl"))
+            if dec is not None and _f(pt.get("t")) and abs(dec - (row["balance"] - start)) <= LEDGER_GAP_USD:
+                from zoneinfo import ZoneInfo
+                when = dt.datetime.fromtimestamp(_f(pt["t"]), ZoneInfo("America/New_York")).strftime("%b %d %H:%M")
+                flag("info", "trading/trades.json", f"{row['name']}: the file's {len(rows)} listed trades add to {money(got)}; it carries the PC "
+                     f"balance {money(dec)} since the start as of {when} ET ({money(gap)} of fills the cloud never got)")
+                continue
             flag("warn", "trading/trades.json", f"{row['name']}: the PC balance says {money(row['balance'] - start)} since the start, the file's "
                  f"{len(rows)} real trades add to {money(got)}: {money(gap)} of real P&L is not in trades.json (missing trades or hand closes)",
                  money(got), money(row["balance"] - start))

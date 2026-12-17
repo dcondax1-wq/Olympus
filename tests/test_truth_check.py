@@ -72,6 +72,48 @@ def main():
             json.dump(kd, open(kp, "w", encoding="utf-8"))
             ages[days] = any(q["where"] == k8w for q in TC.feed_checks(site, now, os.path.join(FX, "pc_post.json"))["problems"])
     check("b. the K8 card 6 days old is fine (weekly), 9 days old is flagged (the weekly step stopped)", ages == {6: False, 9: True}, ages)
+    # night-1217 (lead: "trades.json shows Zlarior 50K at -$100 while the PC report says +$1,553"): the file carries the PC's own number per
+    # eval account (tools/trading_export.pc_truth, "as of" the post); a declared gap that still matches the PC's balance is info, not a warn
+    from tools import trading_export as TE
+    pt = TE.pc_truth(post)
+    check("e. trading_export.pc_truth: each eval account's NinjaTrader balance - its start (50K -$807.22, 25K #2 $0), the funded ATLAS left out, "
+          "the post's time as 'as of'",
+          pt and pt["a"].get("z50k") == {"pnl": -807.22} and pt["a"].get("z25k2") == {"pnl": 0.0} and "atlas25f" not in pt["a"]
+          and pt["t"] == int(post["reporter"]["t"]), pt)
+    import copy as _cp
+    stp0 = _cp.deepcopy(post)
+    stp0["pc"]["running"] = False
+    check("e. pc_truth: a stopped bot (paper numbers) or no post -> None (the file keeps its last known truth)",
+          TE.pc_truth(stp0) is None and TE.pc_truth({}) is None and TE.pc_truth([]) is None)
+
+    def lv(day, usd, t, k="z50k"):
+        return {"src": "live", "ak": k, "an": "x", "bot": "LIT", "day": day, "t": t, "xt": t + 600, "id": f"live.{k}.{day}_0930_long",
+                "usd": usd, "side": "LONG", "q": 1, "k": "STOP", "hm": "09:30", "m": "", "r": -1.0}
+    with tempfile.TemporaryDirectory() as td:
+        site = os.path.join(td, "site")
+        shutil.copytree(os.path.join(FX, "site"), site)
+        tp = os.path.join(site, "trading", "trades.json")
+        tj0 = json.load(open(tp, encoding="utf-8"))
+        tj0["trades"] = [t for t in tj0.get("trades") or [] if t.get("src") != "live"] + [lv("2026-11-16", -129.4, 1794839400), lv("2026-11-18", -40.0, 1795012200)]
+        res = {}
+        for name, dec in (("none", None), ("same", -807.22), ("moved", -300.0)):
+            tj = dict(tj0)
+            if dec is not None:
+                tj["pc_truth"] = {"t": int(post["reporter"]["t"]) - 1800, "a": {"z50k": {"pnl": dec}}}
+            json.dump(TE.scrub(tj), open(tp, "w", encoding="utf-8"))
+            Rg = TC.feed_checks(site, now, os.path.join(FX, "pc_post.json"))
+            w = [p for p in Rg["problems"] if p["where"] == "trading/trades.json" and "Zlarior 50K" in p["what"] and "since the start" in p["what"]]
+            i = [p for p in Rg["info"] if p["where"] == "trading/trades.json" and "Zlarior 50K" in p["what"] and "carries the PC balance" in p["what"]]
+            res[name] = (len(w), len(i), (i or w or [{}])[0].get("what", ""))
+            if name == "same":
+                mb = json.load(open(tp, encoding="utf-8"))["money"]["by_account"]["z50k"]
+    check("e. truth_check: no declared truth -> the $637.82 gap is a warn (as before)", res["none"][:2] == (1, 0) and "$637.82" in res["none"][2], res)
+    check("e. the file declares the PC's -$807.22 (as of its post) -> info with the listed sum, the PC number, the as-of time and the gap",
+          res["same"][:2] == (0, 1) and "listed trades add to -$169.40" in res["same"][2] and "-$807.22 since the start as of" in res["same"][2]
+          and "-$637.82 of fills the cloud never got" in res["same"][2], res)
+    check("e. the PC moved past the file's declared number (a trade after the build) -> a warn again", res["moved"][:2] == (1, 0), res)
+    check("e. the file's money row carries the PC's number: pc_usd -807.22, unlisted -637.82, pc_t",
+          mb.get("pc_usd") == -807.22 and mb.get("unlisted") == -637.82 and mb.get("usd") == -169.4 and mb.get("pc_t"), mb)
     # finder round 2026-11-20: a STOPPED bot (pc.running false / the paper adapter) posts its paper twin's numbers (the 50K's room $1,771 vs the
     # real $1,025): they are not the truth; the last LIVE balances (life.acc) are, and the report says why
     import copy

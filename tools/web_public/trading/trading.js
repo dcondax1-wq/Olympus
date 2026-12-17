@@ -218,6 +218,17 @@ function renderLiveStats() {
     body.appendChild(tr);
   }
   tbl.appendChild(body); box.appendChild(tbl);
+  // night-1217: trades.json carries the PC's own number per eval account (tools/trading_export.pc_truth: NinjaTrader balance - the
+  // eval's start, as of its post). The cloud never gets every fill (combo-lane fills, hand closes), so a list that misses real $ says so
+  const BA = (S.view && S.view.file && S.view.file.money && S.view.file.money.by_account) || {};
+  for (const a of L) {
+    const m = BA[a.k];
+    if (!m || typeof m.pc_usd !== 'number' || typeof m.unlisted !== 'number' || typeof m.usd !== 'number' || !m.pc_t || Math.abs(m.unlisted) < 50) continue;
+    const when = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(m.pc_t * 1000));
+    const p = h('p', 'note pc-truth', `${a.name}: the PC's balance says ${C.moneyS(m.pc_usd)} since the start (as of ${when} ET); the trades listed in this file add to ${C.moneyS(m.usd)}, so ${C.money(Math.abs(m.unlisted))} of real fills never reached this list (combo-lane fills, hand closes). The balance is the truth.`);
+    p.dataset.acct = a.k;
+    box.appendChild(p);
+  }
   const n = L.reduce((x, a) => x + a.s.n, 0);
   box.appendChild(h('p', 'note', `LIVE = the real MFFU accounts (last 4 digits only). ${n} ${n === 1 ? 'trade' : 'trades'} so far: too few to judge an edge; the backtest below is the yardstick.`));
 }
