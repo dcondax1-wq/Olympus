@@ -1017,6 +1017,23 @@ def first_dollar(counts: dict, me: dict, bk: dict, queue_n: int, top_call: int) 
     return steps
 
 
+FIX_SHARE = 0.3                   # of each night's new drafts, up to this share goes to a confirmed broken / weak site (the other pitch)
+
+
+def pick_daily(pool: list, state: dict, room: int, include_ok: bool = False) -> list:
+    """tonight's new leads, best first: mostly 'no website' (the best lead), plus up to 30% 'site down / weak site' so both pitches get
+    tested; never a lead already in the pipeline, never one whose site we could not check"""
+    fresh = [L for L in pool if L["id"] not in state.get("leads", {}) and L["site"] != "unknown"
+             and (include_ok or L["site"] not in ("ok", "dated"))]
+    fix = [L for L in fresh if L["site"] in ("down", "weak")]
+    k_fix = min(len(fix), int(round(room * FIX_SHARE)))
+    picked = fix[:k_fix]
+    ids = {L["id"] for L in picked}
+    picked += [L for L in fresh if L["id"] not in ids][:room - len(picked)]
+    picked.sort(key=rank_key)
+    return picked[:room]
+
+
 # ------------------------------------------------------------------------------------------------ outputs
 PUBLIC_TOP_KEYS = ("id", "name", "town", "trade", "site", "website", "score", "why", "package", "setup", "monthly", "stage", "channel", "next")
 
@@ -1266,16 +1283,9 @@ def run(args) -> int:
     waiting = sum(1 for e in state["leads"].values() if e.get("stage") in ("drafted", "approved"))
     room = max(0, min(args.daily, QUEUE_MAX - waiting))
     added = 0
-    for L in pool:
-        if added >= room:
-            break
-        if L["id"] in state["leads"] or L["site"] == "unknown":
-            continue
-        if L["site"] in ("ok", "dated") and not args.include_ok_sites:
-            continue
+    for L in pick_daily(pool, state, room, args.include_ok_sites):
         ok, _ = move(state, L["id"], "new", "bot", "found by the nightly run", tnow)
-        if ok:
-            added += 1
+        added += ok
     redrafted = 0
     for lid, e in state["leads"].items():
         L = by_id.get(lid)
@@ -1348,6 +1358,8 @@ def run(args) -> int:
                      "site": (L or b).get("site", ""), "score": (L or b).get("score", 0), "stage": e.get("stage"),
                      "channel": d.get("channel", "call"), "made": str(d.get("made") or e.get("since", ""))[:10],
                      "ready": bool(d.get("ready_to_send")), "package": ((L or b).get("package") or {}).get("name", ""),
+                     "website": (L or b).get("website", "") if (L or b).get("site") in ("down", "weak", "dated", "ok", "unknown") else "",
+                     "why": [w for w in (L or {}).get("why", []) if "email" not in w.lower()][:3],
                      "next": next_step(e, L, today)})
     stages = [{"id": s, "label": STAGE_LABEL[s], "n": counts.get(s, 0), "usd": by_stage_usd.get(s, 0), "odds": STAGE_ODDS[s]} for s in STAGE_IDS]
     trades = {}

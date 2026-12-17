@@ -156,6 +156,14 @@ def pieces():
     check("a. package from agency/pricebook.json: no site -> Starter site, a working site -> Call engine; first year = setup + 12 months",
           (p1["id"], p1["setup"], p1["monthly"]) == ("starter", st_["setup"], st_["monthly"]) and (p2["id"], p2["setup"], p2["monthly"]) == ("callengine", ce["setup"], ce["monthly"])
           and p1["first_year"] == st_["setup"] + 12 * st_["monthly"], (p1, p2))
+    mk = lambda i, site, sc: {"id": i, "site": site, "score": sc, "miles": 5.0}  # noqa: E731
+    pool = [mk(f"n{i}", "none", 150 - i) for i in range(10)] + [mk(f"d{i}", "down", 120 - i) for i in range(5)] + \
+           [mk("w1", "weak", 119), mk("o1", "ok", 149), mk("u1", "unknown", 148), mk("n0x", "none", 151)]
+    picked = B.pick_daily(sorted(pool, key=B.rank_key), {"leads": {"n0x": {"stage": "lost"}}}, 10)
+    sites = [x["site"] for x in picked]
+    check("a. tonight's 10: mostly 'no website', 3 of 10 for a confirmed broken / weak site (the other pitch); never a fine site, an unchecked one "
+          "or one already in the pipeline", len(picked) == 10 and sites.count("down") + sites.count("weak") == 3 and sites.count("none") == 7
+          and not {"o1", "u1", "n0x"} & {x["id"] for x in picked}, [x["id"] for x in picked])
     a, b = dict(roof, score=100, miles=3.0, id="zzz"), dict(roof, score=100, miles=9.0, id="aaa")
     check("a. ties go to the closer business, never to the alphabet", sorted([b, a], key=B.rank_key)[0]["id"] == "zzz")
 

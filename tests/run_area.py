@@ -714,6 +714,7 @@ def main(argv=None) -> int:
 
 # (night-cleanup 2026-11-22: these lines used to sit below the __main__ block, so run_area.py never ran them)
 AREAS["agency"].append("pricebook")      # day-caller2 2026-11-21: one price book, checked everywhere (agency/pricebook.py --check)
+AREAS["agency"].append("agency_dashboard")   # night-1217-agency: the Agency tab on the bot's real agency_bot.json (renaissance/agency.html + agencybot*.js; browser part)
 AREAS["agency"].append("agency_bot")       # night-1217-agency: the nightly agency bot (agency/bot.py: leads -> site check -> score -> drafts -> pipeline, never sends)
 AREAS["agency"].append("trade_scripts")   # day-caller2 2026-11-22: per-trade call scripts
 AREAS["money"].append("money_pipeline")     # day-a11y 2026-11-22: the MONEY PIPELINE (business/pipeline.html + agency/pipeline.py) + the Corvette fund

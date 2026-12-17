@@ -1,0 +1,706 @@
+{
+ "v": 1,
+ "kind": "agency-bot",
+ "made": "2026-12-17T03:48:07Z",
+ "day": "2026-12-17",
+ "version": "1.0",
+ "area": {
+  "id": "frederick",
+  "label": "Frederick, MD area",
+  "about": "about 35 miles around Frederick: Frederick, Hagerstown, Germantown, Gaithersburg, Rockville, Columbia, Ellicott City, Westminster, Mount Airy and the towns between"
+ },
+ "sources": [
+  {
+   "id": "towns",
+   "label": "OpenStreetMap + Overture, 16 towns (tools/web_leads.py)",
+   "rows": 4529,
+   "as_of": "2026-11-21"
+  },
+  {
+   "id": "counties",
+   "label": "Overture Maps, county lists (tools/web_leads_counties.py)",
+   "rows": 6072,
+   "as_of": "2026-11-22"
+  },
+  {
+   "id": "overture",
+   "label": "Overture Maps, newest monthly release (overturemaps.org)",
+   "rows": 48018,
+   "as_of": "2026-12-16"
+  }
+ ],
+ "pool": {
+  "found": 58619,
+  "businesses": 41818,
+  "duplicates": 16801,
+  "excluded": {
+   "no way to reach them": 420,
+   "chain": 10
+  },
+  "eligible": 41388,
+  "site": {
+   "none": 28011,
+   "down": 142,
+   "weak": 45,
+   "dated": 57,
+   "ok": 525,
+   "unknown": 12608
+  },
+  "trades": {
+   "remodeling / trades": 7782,
+   "professional": 4776,
+   "retail": 3865,
+   "beauty": 3805,
+   "auto": 3454,
+   "restaurant / food": 3411,
+   "health (medical-adjacent)": 2967,
+   "home services": 2923,
+   "health": 2859,
+   "dental": 1897,
+   "landscaping": 1079,
+   "fitness": 770
+  },
+  "checked_tonight": {
+   "tried": 150,
+   "up": 61,
+   "down": 58,
+   "unclear": 31,
+   "guessed": {
+    "tried": 120,
+    "found": 8
+   }
+  }
+ },
+ "pipeline": {
+  "stages": [
+   {
+    "id": "new",
+    "label": "New",
+    "n": 0,
+    "usd": 0,
+    "odds": 0.02
+   },
+   {
+    "id": "drafted",
+    "label": "Draft ready",
+    "n": 10,
+    "usd": 24480,
+    "odds": 0.03
+   },
+   {
+    "id": "approved",
+    "label": "Approved",
+    "n": 0,
+    "usd": 0,
+    "odds": 0.05
+   },
+   {
+    "id": "sent",
+    "label": "Sent",
+    "n": 0,
+    "usd": 0,
+    "odds": 0.06
+   },
+   {
+    "id": "replied",
+    "label": "Replied",
+    "n": 0,
+    "usd": 0,
+    "odds": 0.25
+   },
+   {
+    "id": "call",
+    "label": "Call booked",
+    "n": 0,
+    "usd": 0,
+    "odds": 0.4
+   },
+   {
+    "id": "won",
+    "label": "Won",
+    "n": 0,
+    "usd": 0,
+    "odds": 1.0
+   },
+   {
+    "id": "lost",
+    "label": "Lost",
+    "n": 0,
+    "usd": 0,
+    "odds": 0.0
+   },
+   {
+    "id": "skipped",
+    "label": "Skipped",
+    "n": 0,
+    "usd": 0,
+    "odds": 0.0
+   },
+   {
+    "id": "dnc",
+    "label": "Do not contact",
+    "n": 0,
+    "usd": 0,
+    "odds": 0.0
+   }
+  ],
+  "open": 10,
+  "waiting": 10,
+  "if_all_sign": {
+   "setup": 15000,
+   "monthly": 790,
+   "first_year": 24480
+  },
+  "forecast_first_year": 734,
+  "forecast_note": "Weighted by each stage's odds of becoming a client. These odds are estimates until your own calls replace them: a forecast, not money."
+ },
+ "money": {
+  "collected": 0,
+  "mrr": 0,
+  "clients": 0,
+  "this_month": 0,
+  "source": "no payments recorded yet"
+ },
+ "goal_month": 5000,
+ "top": [
+  {
+   "id": "ovt-d672c1a7-fdf7-43e2-90b3-",
+   "name": "Countrywide Plumbing & Heating",
+   "town": "Frederick",
+   "trade": "HVAC",
+   "site": "none",
+   "website": "",
+   "score": 152,
+   "why": [
+    "No website: people who search for an HVAC company on their phone find a competitor first",
+    "High-ticket trade (HVAC): one job pays for the site",
+    "A phone number to call",
+    "A real storefront"
+   ],
+   "package": "Starter site",
+   "setup": 1500,
+   "monthly": 79,
+   "stage": "drafted",
+   "channel": "call",
+   "next": "Read the draft. Tap Approve or Skip."
+  },
+  {
+   "id": "ovt-9448f2f5-7a71-42f7-bd21-",
+   "name": "Mid Atlantic Hvac Inc",
+   "town": "Frederick",
+   "trade": "HVAC",
+   "site": "none",
+   "website": "",
+   "score": 152,
+   "why": [
+    "No website: people who search for an HVAC company on their phone find a competitor first",
+    "High-ticket trade (HVAC): one job pays for the site",
+    "A phone number to call",
+    "A real storefront"
+   ],
+   "package": "Starter site",
+   "setup": 1500,
+   "monthly": 79,
+   "stage": "drafted",
+   "channel": "call",
+   "next": "Read the draft. Tap Approve or Skip."
+  },
+  {
+   "id": "ovt-00020146-75c8-4224-8f1d-",
+   "name": "Sam Poole Heating & Cooling",
+   "town": "Frederick",
+   "trade": "HVAC",
+   "site": "none",
+   "website": "",
+   "score": 152,
+   "why": [
+    "No website: people who search for an HVAC company on their phone find a competitor first",
+    "High-ticket trade (HVAC): one job pays for the site",
+    "A phone number to call",
+    "A real storefront"
+   ],
+   "package": "Starter site",
+   "setup": 1500,
+   "monthly": 79,
+   "stage": "drafted",
+   "channel": "call",
+   "next": "Read the draft. Tap Approve or Skip."
+  },
+  {
+   "id": "ovt-7e562a9b-eae9-447a-9225-",
+   "name": "A Team Exteriors LLC",
+   "town": "Walkersville",
+   "trade": "roofing",
+   "site": "none",
+   "website": "",
+   "score": 152,
+   "why": [
+    "No website: people who search for a roofer on their phone find a competitor first",
+    "High-ticket trade (roofing): one job pays for the site",
+    "A phone number to call",
+    "A real storefront"
+   ],
+   "package": "Starter site",
+   "setup": 1500,
+   "monthly": 79,
+   "stage": "drafted",
+   "channel": "call",
+   "next": "Read the draft. Tap Approve or Skip."
+  },
+  {
+   "id": "ovt-6c7f078a-d927-45f4-8a68-",
+   "name": "First Call Contractors",
+   "town": "Frederick",
+   "trade": "roofing",
+   "site": "none",
+   "website": "",
+   "score": 150,
+   "why": [
+    "No website: people who search for a roofer on their phone find a competitor first",
+    "High-ticket trade (roofing): one job pays for the site",
+    "A phone number to call",
+    "A real storefront"
+   ],
+   "package": "Starter site",
+   "setup": 1500,
+   "monthly": 79,
+   "stage": "drafted",
+   "channel": "call",
+   "next": "Read the draft. Tap Approve or Skip."
+  },
+  {
+   "id": "ovt-c4859366-9070-47bb-9eb7-",
+   "name": "BPM Heating, Cooling & Plumbing",
+   "town": "Frederick",
+   "trade": "HVAC",
+   "site": "none",
+   "website": "",
+   "score": 150,
+   "why": [
+    "No website: people who search for an HVAC company on their phone find a competitor first",
+    "High-ticket trade (HVAC): one job pays for the site",
+    "A phone number to call",
+    "A real storefront"
+   ],
+   "package": "Starter site",
+   "setup": 1500,
+   "monthly": 79,
+   "stage": "drafted",
+   "channel": "call",
+   "next": "Read the draft. Tap Approve or Skip."
+  },
+  {
+   "id": "ovt-3e172412-fcd2-4369-bad8-",
+   "name": "Etc Services, Llc",
+   "town": "Frederick",
+   "trade": "roofing",
+   "site": "none",
+   "website": "",
+   "score": 150,
+   "why": [
+    "No website: people who search for a roofer on their phone find a competitor first",
+    "High-ticket trade (roofing): one job pays for the site",
+    "A phone number to call",
+    "A real storefront"
+   ],
+   "package": "Starter site",
+   "setup": 1500,
+   "monthly": 79,
+   "stage": "drafted",
+   "channel": "call",
+   "next": "Read the draft. Tap Approve or Skip."
+  },
+  {
+   "id": "ovt-43208955-2458-4a24-add7-",
+   "name": "Winpigler Roofing",
+   "town": "Frederick",
+   "trade": "roofing",
+   "site": "none",
+   "website": "",
+   "score": 150,
+   "why": [
+    "No website: people who search for a roofer on their phone find a competitor first",
+    "High-ticket trade (roofing): one job pays for the site",
+    "A phone number to call",
+    "A real storefront"
+   ],
+   "package": "Starter site",
+   "setup": 1500,
+   "monthly": 79,
+   "stage": "pool",
+   "channel": "call",
+   "next": ""
+  },
+  {
+   "id": "ovt-6168bf39-2628-4dea-9987-",
+   "name": "Frederick Plumbing & Heating Co",
+   "town": "Frederick",
+   "trade": "HVAC",
+   "site": "none",
+   "website": "",
+   "score": 150,
+   "why": [
+    "No website: people who search for an HVAC company on their phone find a competitor first",
+    "High-ticket trade (HVAC): one job pays for the site",
+    "A phone number to call",
+    "A real storefront"
+   ],
+   "package": "Starter site",
+   "setup": 1500,
+   "monthly": 79,
+   "stage": "pool",
+   "channel": "call",
+   "next": ""
+  },
+  {
+   "id": "ovt-c4b77389-1341-44ee-8d83-",
+   "name": "Kalkreuth Roofing and Sheet Metal",
+   "town": "Frederick",
+   "trade": "roofing",
+   "site": "none",
+   "website": "",
+   "score": 150,
+   "why": [
+    "No website: people who search for a roofer on their phone find a competitor first",
+    "High-ticket trade (roofing): one job pays for the site",
+    "A phone number to call",
+    "A real storefront"
+   ],
+   "package": "Starter site",
+   "setup": 1500,
+   "monthly": 79,
+   "stage": "pool",
+   "channel": "call",
+   "next": ""
+  },
+  {
+   "id": "ovt-732c6390-ed2c-426f-adb1-",
+   "name": "Mendez remodeling LLC",
+   "town": "Frederick",
+   "trade": "roofing",
+   "site": "none",
+   "website": "",
+   "score": 150,
+   "why": [
+    "No website: people who search for a roofer on their phone find a competitor first",
+    "High-ticket trade (roofing): one job pays for the site",
+    "A phone number to call",
+    "A real storefront"
+   ],
+   "package": "Starter site",
+   "setup": 1500,
+   "monthly": 79,
+   "stage": "pool",
+   "channel": "call",
+   "next": ""
+  },
+  {
+   "id": "ovt-e9059ea6-b407-41ab-b918-",
+   "name": "Robert C Bost Associates",
+   "town": "Frederick",
+   "trade": "HVAC",
+   "site": "none",
+   "website": "",
+   "score": 150,
+   "why": [
+    "No website: people who search for an HVAC company on their phone find a competitor first",
+    "High-ticket trade (HVAC): one job pays for the site",
+    "A phone number to call",
+    "A real storefront"
+   ],
+   "package": "Starter site",
+   "setup": 1500,
+   "monthly": 79,
+   "stage": "pool",
+   "channel": "call",
+   "next": ""
+  }
+ ],
+ "queue": [
+  {
+   "id": "ovt-d672c1a7-fdf7-43e2-90b3-",
+   "name": "Countrywide Plumbing & Heating",
+   "town": "Frederick",
+   "trade": "HVAC",
+   "site": "none",
+   "score": 152,
+   "stage": "drafted",
+   "channel": "call",
+   "made": "2026-12-17",
+   "ready": false,
+   "package": "Starter site",
+   "website": "",
+   "why": [
+    "No website: people who search for an HVAC company on their phone find a competitor first",
+    "High-ticket trade (HVAC): one job pays for the site",
+    "A phone number to call"
+   ],
+   "next": "Read the draft. Tap Approve or Skip."
+  },
+  {
+   "id": "ovt-9448f2f5-7a71-42f7-bd21-",
+   "name": "Mid Atlantic Hvac Inc",
+   "town": "Frederick",
+   "trade": "HVAC",
+   "site": "none",
+   "score": 152,
+   "stage": "drafted",
+   "channel": "call",
+   "made": "2026-12-17",
+   "ready": false,
+   "package": "Starter site",
+   "website": "",
+   "why": [
+    "No website: people who search for an HVAC company on their phone find a competitor first",
+    "High-ticket trade (HVAC): one job pays for the site",
+    "A phone number to call"
+   ],
+   "next": "Read the draft. Tap Approve or Skip."
+  },
+  {
+   "id": "ovt-00020146-75c8-4224-8f1d-",
+   "name": "Sam Poole Heating & Cooling",
+   "town": "Frederick",
+   "trade": "HVAC",
+   "site": "none",
+   "score": 152,
+   "stage": "drafted",
+   "channel": "call",
+   "made": "2026-12-17",
+   "ready": false,
+   "package": "Starter site",
+   "website": "",
+   "why": [
+    "No website: people who search for an HVAC company on their phone find a competitor first",
+    "High-ticket trade (HVAC): one job pays for the site",
+    "A phone number to call"
+   ],
+   "next": "Read the draft. Tap Approve or Skip."
+  },
+  {
+   "id": "ovt-7e562a9b-eae9-447a-9225-",
+   "name": "A Team Exteriors LLC",
+   "town": "Walkersville",
+   "trade": "roofing",
+   "site": "none",
+   "score": 152,
+   "stage": "drafted",
+   "channel": "call",
+   "made": "2026-12-17",
+   "ready": false,
+   "package": "Starter site",
+   "website": "",
+   "why": [
+    "No website: people who search for a roofer on their phone find a competitor first",
+    "High-ticket trade (roofing): one job pays for the site",
+    "A phone number to call"
+   ],
+   "next": "Read the draft. Tap Approve or Skip."
+  },
+  {
+   "id": "ovt-6c7f078a-d927-45f4-8a68-",
+   "name": "First Call Contractors",
+   "town": "Frederick",
+   "trade": "roofing",
+   "site": "none",
+   "score": 150,
+   "stage": "drafted",
+   "channel": "call",
+   "made": "2026-12-17",
+   "ready": false,
+   "package": "Starter site",
+   "website": "",
+   "why": [
+    "No website: people who search for a roofer on their phone find a competitor first",
+    "High-ticket trade (roofing): one job pays for the site",
+    "A phone number to call"
+   ],
+   "next": "Read the draft. Tap Approve or Skip."
+  },
+  {
+   "id": "ovt-c4859366-9070-47bb-9eb7-",
+   "name": "BPM Heating, Cooling & Plumbing",
+   "town": "Frederick",
+   "trade": "HVAC",
+   "site": "none",
+   "score": 150,
+   "stage": "drafted",
+   "channel": "call",
+   "made": "2026-12-17",
+   "ready": false,
+   "package": "Starter site",
+   "website": "",
+   "why": [
+    "No website: people who search for an HVAC company on their phone find a competitor first",
+    "High-ticket trade (HVAC): one job pays for the site",
+    "A phone number to call"
+   ],
+   "next": "Read the draft. Tap Approve or Skip."
+  },
+  {
+   "id": "ovt-3e172412-fcd2-4369-bad8-",
+   "name": "Etc Services, Llc",
+   "town": "Frederick",
+   "trade": "roofing",
+   "site": "none",
+   "score": 150,
+   "stage": "drafted",
+   "channel": "call",
+   "made": "2026-12-17",
+   "ready": false,
+   "package": "Starter site",
+   "website": "",
+   "why": [
+    "No website: people who search for a roofer on their phone find a competitor first",
+    "High-ticket trade (roofing): one job pays for the site",
+    "A phone number to call"
+   ],
+   "next": "Read the draft. Tap Approve or Skip."
+  },
+  {
+   "id": "ovt-ea87cf2c-6c3f-44a7-8b99-",
+   "name": "Robert Eichner Co",
+   "town": "Frederick",
+   "trade": "HVAC",
+   "site": "down",
+   "score": 145,
+   "stage": "drafted",
+   "channel": "call",
+   "made": "2026-12-17",
+   "ready": false,
+   "package": "Starter site",
+   "website": "http://www.roberteichnerco.com/",
+   "why": [
+    "Their website did not load (the address no longer points to a website): they paid for a site once and lost it",
+    "High-ticket trade (HVAC): one job pays for the site",
+    "A phone number to call"
+   ],
+   "next": "Read the draft. Tap Approve or Skip."
+  },
+  {
+   "id": "ovt-255b37ef-ff1f-46f0-869d-",
+   "name": "Wood & Whitacre Contracting LLC",
+   "town": "Frederick",
+   "trade": "roofing",
+   "site": "down",
+   "score": 145,
+   "stage": "drafted",
+   "channel": "call",
+   "made": "2026-12-17",
+   "ready": false,
+   "package": "Starter site",
+   "website": "http://wood-whitacreroofing.com/",
+   "why": [
+    "Their website did not load (the address no longer points to a website): they paid for a site once and lost it",
+    "High-ticket trade (roofing): one job pays for the site",
+    "A phone number to call"
+   ],
+   "next": "Read the draft. Tap Approve or Skip."
+  },
+  {
+   "id": "ovt-af75517e-dae7-4fbc-b4c1-",
+   "name": "Maryland Quality Exteriors",
+   "town": "Frederick",
+   "trade": "roofing",
+   "site": "down",
+   "score": 145,
+   "stage": "drafted",
+   "channel": "call",
+   "made": "2026-12-17",
+   "ready": false,
+   "package": "Starter site",
+   "website": "https://www.marylandqualityexteriors.com",
+   "why": [
+    "Their website did not load (the home page answered error 526): they paid for a site once and lost it",
+    "High-ticket trade (roofing): one job pays for the site",
+    "A phone number to call"
+   ],
+   "next": "Read the draft. Tap Approve or Skip."
+  }
+ ],
+ "offers": [
+  {
+   "id": "starter",
+   "name": "Starter site",
+   "setup": 1500,
+   "monthly": 79,
+   "min_months": 0,
+   "from": false,
+   "pitch": "The easiest yes: a fast, clean site for the business with no site or a broken one, with the care plan always attached.",
+   "best_for": "No website, a broken one, or one that fails on phones"
+  },
+  {
+   "id": "callengine",
+   "name": "Call engine",
+   "setup": 500,
+   "monthly": 299,
+   "min_months": 3,
+   "from": false,
+   "pitch": "More calls from the map: site + Google profile + review requests + every review answered. It compounds: more reviews, more map calls, and it rarely cancels.",
+   "best_for": "Already has a working site: more calls from Google Maps"
+  },
+  {
+   "id": "signature3d",
+   "name": "3D Signature",
+   "setup": 2500,
+   "monthly": 79,
+   "min_months": 0,
+   "from": true,
+   "pitch": "The site people remember: a phone-scan 3D tour of their space or a 3D product page you can spin with a finger (AR on phones), still fast.",
+   "best_for": "Venues, studios and showrooms that want to stand out"
+  },
+  {
+   "id": "no_upfront",
+   "name": "Nothing upfront",
+   "setup": 0,
+   "monthly": 149,
+   "min_months": 12,
+   "from": false,
+   "pitch": "The Starter site with no setup fee: a monthly price for 12 months, then the care plan.",
+   "best_for": "Owners who like the site but not the upfront price"
+  }
+ ],
+ "first_dollar": [
+  {
+   "id": "settings",
+   "who": "you",
+   "done": false,
+   "text": "Put your name, agency name, email and postal address in agency/config.json (every email needs them by law).",
+   "now": true
+  },
+  {
+   "id": "approve",
+   "who": "you",
+   "done": false,
+   "text": "Approve or skip the 10 drafts waiting (about 1 minute each)."
+  },
+  {
+   "id": "send",
+   "who": "you",
+   "done": false,
+   "text": "Send the approved emails yourself and call the top 10 no-website businesses (10 calls is about 30 minutes)."
+  },
+  {
+   "id": "reply",
+   "who": "you",
+   "done": false,
+   "text": "Answer every reply the same day. Offer a 10-minute call."
+  },
+  {
+   "id": "call",
+   "who": "you",
+   "done": false,
+   "text": "On the call, show the free sample and offer the Starter site: $1,500 + $79/mo."
+  },
+  {
+   "id": "deposit",
+   "who": "you",
+   "done": false,
+   "text": "First yes: collect the $750 deposit (50%). That is the first $."
+  }
+ ],
+ "sender_ready": false,
+ "never": "This bot never sends an email or a text, never calls anyone and never spends money. Every message waits for your OK, and you send it yourself.",
+ "private_sheet": "data/agency_bot/today.html (on the machine that ran the bot)",
+ "credit": "Business data (c) OpenStreetMap contributors (ODbL) and Overture Maps Foundation (CDLA-Permissive-2.0 / ODbL)"
+}
