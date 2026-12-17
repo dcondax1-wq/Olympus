@@ -2,8 +2,8 @@
  * names the page): the calendar (day, 3 days, week, month, agenda), events, and the planning sheets (plan my day, re-plan missed).
  * Calendars: his own (work, business, personal, fitness, trading) + read-only ones from real sources: economic news (the bot's high-impact
  * US calendar, nq/news_week.json), the NQ cash session (trading hours), deadlines (his tasks / projects / goals + the MFFU 7-day rule). */
-import * as C from './plancore.js?v=4';
-import { A, h, clear, now, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, repaintSheet, commit, save, snap, openTask, toast, localEpoch, icon } from './planui.js?v=4';
+import * as C from './plancore.js?v=5';
+import { A, h, clear, now, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, repaintSheet, commit, save, snap, openTask, toast, localEpoch, icon } from './planui.js?v=5';
 
 const COLOR = (k) => `var(--c-${k})`;
 const off = (cal) => A.st.prefs.calsOff.includes(cal);

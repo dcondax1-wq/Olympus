@@ -7,14 +7,14 @@
  *   settings                                  day hours, week start, backup / export / import of EVERY planner key, the data sources
  * His new lists (decision log, opportunities, development) live in 'ren.planner.exec' (wctasks.js exec(), wccore.js normExec).
  * No sample data: every empty page is a finished empty state with its add button. Text only (textContent), never HTML from data. */
-import * as C from './plancore.js?v=4';
+import * as C from './plancore.js?v=5';
 import * as W from './wccore.js?v=1';
 import * as F from './fincore.js?v=1';
-import { A, h, clear, now, load, save, commit, snap, sheet, closeAll, repaintSheet, toast, field, select, textSheet } from './planui.js?v=4';
-import { renderCal, econInfo } from './plancal.js?v=5';
-import { renderFocus, renderHabits, renderReview } from './planlife.js?v=4';
-import { renderProjects } from './wcgoals.js?v=2';
-import { wico, panel, check, wbar, chip, meta, wbtn, empty, tabs, page, money0, money2, exec, saveExec, execCommit, execSnap, setExec, dropExecCache, go } from './wctasks.js?v=2';
+import { A, h, clear, now, load, save, commit, snap, sheet, closeAll, repaintSheet, toast, field, select, textSheet } from './planui.js?v=5';
+import { renderCal, econInfo } from './plancal.js?v=6';
+import { renderFocus, renderHabits, renderReview } from './planlife.js?v=5';
+import { renderProjects } from './wcgoals.js?v=3';
+import { wico, panel, check, wbar, chip, meta, wbtn, empty, tabs, page, money0, money2, exec, saveExec, execCommit, execSnap, setExec, dropExecCache, go } from './wctasks.js?v=3';
 
 const botName = () => (window.OLYMPUS_NAMES && window.OLYMPUS_NAMES.bot) || 'Zlarior';
 const T0 = () => now();
