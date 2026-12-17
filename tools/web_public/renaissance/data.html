@@ -20,6 +20,12 @@
 <link rel="stylesheet" href="hud.css?v=1">
 <link rel="stylesheet" href="data.css?v=6">
 <link rel="stylesheet" href="emblem.css?v=2">
+<style>/* the Data tab's intro (owner 12-17: "when I go into the trading data I want the reel to play as the intro ... Don't make me just
+   click a button" + "the data doesn't have it still when I open data"): the Data room's reel full screen over this page on every open */
+.dt-intro { position: fixed; inset: 0; z-index: 200; background: #000; transition: opacity .45s cubic-bezier(.215,.61,.355,1); }
+.dt-intro.is-out { opacity: 0; pointer-events: none; }
+.dt-intro iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #000; }
+</style>
 <script src="../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier full / lite / off, dpr caps, the one shared frame loop (hud.js rides it) -->
 </head>
 <!-- HUD (day-hud-data 2026-12-16): the owner's reference edit, a neon trading-desk HUD: black, hairline panels with corner brackets, mono
@@ -28,6 +34,38 @@
      (a live compact copy of graph.html: tap = the full graph); below it a card per data source the site publishes, each with its real
      counts, its as-of date and a link to its own page. Counts come from databrain.json (tools/data_brain_build.py), never typed in. -->
 <body class="t-obsidian dt hud" data-page="data">
+<script>
+/* The intro: dataroom.html?intro=1 in a full-screen frame over this page, on every open (and on a back/forward return). The room says
+   when it is done (the reel ended, a tap, Skip, or no reel on this phone), then the frame fades out and is removed. A frame that never
+   starts drawing gives the page back after 7 s; nothing holds the page past 16 s. Off: ?intro=0, reduced motion, the still tier, and
+   test browsers (unless ?intro=1). */
+(function () {
+  var q = new URLSearchParams(location.search), f = q.get('intro');
+  if (f === '0') return;
+  var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, still = window.OlyPerf && OlyPerf.tier === 'off';
+  if (f !== '1' && (navigator.webdriver || rm || still || navigator.onLine === false)) return;
+  function play() {
+    var old = document.getElementById('dtIntro'); if (old) old.remove();
+    var box = document.createElement('div'), fr = document.createElement('iframe'), done = false, began = false;
+    box.className = 'dt-intro'; box.id = 'dtIntro';
+    fr.title = 'Data room intro: tap to skip'; fr.src = 'dataroom.html?intro=1';
+    box.appendChild(fr); document.body.appendChild(box);
+    function end() {
+      if (done) return; done = true; removeEventListener('message', on);
+      box.classList.add('is-out'); setTimeout(function () { box.remove(); }, 500);
+    }
+    function on(e) {
+      if (e.source !== fr.contentWindow || e.origin !== location.origin || !e.data) return;
+      if (e.data.dr === 'intro-start') began = true; else if (e.data.dr === 'intro-done') end();
+    }
+    addEventListener('message', on);
+    setTimeout(function () { if (!began) end(); }, 7000);
+    setTimeout(end, 16000);
+  }
+  play();
+  addEventListener('pageshow', function (e) { if (e.persisted) play(); });
+})();
+</script>
 <main class="page dt-page">
   <header class="hq-top">
     <a class="brand" href="home.html" aria-label="Back to Olympus HQ">

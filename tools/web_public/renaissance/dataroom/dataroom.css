@@ -32,6 +32,8 @@
 .dr-hud, .dr-dots, .dr-labels, .dr-foot { transition: opacity .45s cubic-bezier(.215,.61,.355,1); }
 .dr-reeling .dr-hud, .dr-reeling .dr-dots, .dr-reeling .dr-labels, .dr-reeling .dr-foot { opacity: 0; transition: none; pointer-events: none; }
 .dr-reeling .dr-play { visibility: hidden; }
+/* the Data tab's intro (data.html frames this room with ?intro=1): only the Skip button shows */
+.dr-intro .dr-back, .dr-intro .dr-brand, .dr-intro .dr-count, .dr-intro .dr-play { visibility: hidden; }
 .dr-reel:focus-visible, .dr-back:focus-visible, .dr-play:focus-visible, .dr-dot:focus-visible { outline: 2px solid #38e8ff; outline-offset: 2px; }
 
 /* the feed: one scene per screen */

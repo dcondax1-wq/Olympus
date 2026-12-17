@@ -21,6 +21,11 @@ const W = window, DOC = document;
 const Q = new URLSearchParams(location.search);
 export const REC = Q.has('rec');
 const P = () => W.OlyPerf || null;
+/* The Data tab's intro (renaissance/data.html, owner 12-17: "the data doesn't have it still when I open data"): that page opens this
+   room as dataroom.html?intro=1 in a full-screen frame; here the reel plays (only Skip shows), then the page is told it is done (the
+   reel ended, a touch, Skip, or no reel at all) and fades the frame away. */
+const INTRO = Q.get('intro') === '1' && W.parent && W.parent !== W;
+function introSay(m) { if (INTRO) try { W.parent.postMessage({ dr: m }, location.origin); } catch (e) { /* */ } }
 export const tier = () => (Q.get('tier') || (P() && P().tier) || 'full');
 
 /* ------------------------------------------------------------------------------------------------ small helpers (H) */
@@ -494,7 +499,9 @@ export async function start() {
    * just click a button"), and again when the phone brings the page back from its back/forward cache. ?reel=0, a link to one scene
    * (#feed) and reduced motion open straight on the feed; any touch skips. */
   const rq = Q.get('reel'), rm = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (rq === '1' || (rq !== '0' && !want && !rm && !S.off)) startReel();
+  if (INTRO) DOC.documentElement.classList.add('dr-intro');
+  if (rq === '1' || INTRO || (rq !== '0' && !want && !rm && !S.off)) startReel();
+  if (INTRO && !S.reel) introSay('intro-done');     // no reel here (a still phone, no scenes): give the Data page back at once
   W.addEventListener('pageshow', (e) => { if (e.persisted && rq !== '0' && !rm && !S.off && !S.reel) startReel(); });
   DOC.addEventListener('keydown', (e) => {
     if (S.reel) { endReel(); if (e.key === 'Escape' || e.key === ' ') { e.preventDefault(); return; } }
@@ -546,7 +553,7 @@ function reelFrame(now, dt) {
     if (!R.prep.length) Object.assign(R, reelPlan());
     return true;                                    // nothing drawn meanwhile: the screen stays black, no build stutter shows
   }
-  if (!R.t0) R.t0 = now;                            // the clock starts on the first drawn frame, not inside a compile
+  if (!R.t0) { R.t0 = now; introSay('intro-start'); }   // the clock starts on the first drawn frame, not inside a compile
   const el = (now - R.t0) / 1000, k = R.seq.findIndex((x) => el < x.at + x.seg);
   if (k < 0) { endReel(); return false; }
   const x = R.seq[k], local = el - x.at;
@@ -560,6 +567,7 @@ function reelFrame(now, dt) {
 function endReel() {
   if (!S.reel) return;
   S.reel = null; if (flashEl) flashEl.style.opacity = '';
+  introSay('intro-done');
   DOC.documentElement.classList.remove('dr-reeling'); reelBtn(false);
   for (const [j, b] of S.built) if (Math.abs(j - S.active) > 1) drop(j); else if (j !== S.active && b._fill) { b._fill = 0; b._fx = false; if (b.camera) b.camera.updateProjectionMatrix(); }
   if (S.active >= 0) S.count.textContent = `${String(S.active + 1).padStart(2, '0')} / ${String(S.defs.length).padStart(2, '0')}`;

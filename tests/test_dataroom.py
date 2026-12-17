@@ -85,12 +85,18 @@ def static_checks():
     check("a. the Reel is the intro: plays by itself on EVERY open (no once-a-day gate) and on a back/forward return, any touch skips",
           'id="drReel"' in html and ".dr-reeling" in css and "'dr.reel'" not in core
           and all(k in core for k in ("function startReel", "function endReel", "S.reel) endReel()", "'pageshow'",
-                                      "if (rq === '1' || (rq !== '0' && !want && !rm && !S.off)) startReel();")))
+                                      "if (rq === '1' || INTRO || (rq !== '0' && !want && !rm && !S.off)) startReel();")))
     check("a. quality: every scene draws into a multisampled half-float target (MSAA 4x); a GPU without it, lite or ?msaa=0 go without",
           all(k in core for k in ("getInternalformatParameter", "samples: S.lite ? 0 : S.msaa", "new EffectComposer(r, rt)", "antialias: false",
                                   "function setMsaa")))
     check("a. projected labels never run off the screen (flip to the other side of the dot, else slide in)",
           "function fitLabel" in core and "fitLabel(l, x)" in core)
+    dh = read(os.path.dirname(DR), "data.html") if os.path.exists(os.path.join(os.path.dirname(DR), "data.html")) else ""
+    check("a. the dashboard's Data tab opens with the reel: a full-screen frame of dataroom.html?intro=1, told when it is done, never stuck",
+          all(k in dh for k in ("dataroom.html?intro=1", "class=\"t-obsidian dt hud\"", "'intro-done'", "e.origin !== location.origin",
+                                "navigator.webdriver", "setTimeout(end, 16000)"))
+          and all(k in core for k in ("const INTRO = Q.get('intro') === '1'", "introSay('intro-start')", "introSay('intro-done')",
+                                      "if (INTRO && !S.reel) introSay('intro-done')")))
     check("a. the intro fills a phone screen: while the reel plays each portrait scene is lifted to the middle and pushed in, then eases back",
           all(k in core for k in ("const REEL_FILL", "function fillCam", "fillCam(b, i,", "b._fill = S.reel ? 1",
                                   "cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()")))
@@ -164,6 +170,13 @@ def browser_checks(names):
                 p.wait_for_function("window.DR && window.DR.S.reel", timeout=90000)
                 opened.append(p.evaluate("[!!window.DR.S.reel, document.documentElement.classList.contains('dr-reeling'), window.DR.S.msaa]"))
             check("b. the intro plays by itself on a plain open, and again on the next open", all(o[0] and o[1] for o in opened), opened)
+            # the dashboard's Data tab (owner 12-17 "the data doesn't have it still when I open data"): the reel over data.html, then gone
+            p.goto(origin + "/renaissance/data.html?intro=1")
+            p.wait_for_function("(() => { const f = document.querySelector('#dtIntro iframe'); try { return !!(f && f.contentWindow.DR"
+                                " && f.contentWindow.DR.S.reel && f.contentWindow.DR.S.reel.t0); } catch (e) { return false; } })()", timeout=90000)
+            p.wait_for_function("!document.getElementById('dtIntro')", timeout=60000)
+            back = p.evaluate("!!document.querySelector('.dt-room') && !!document.querySelector('.tabbar')")
+            check("b. the Data tab plays the reel full screen, then hands the Data page back", back, back)
             ctx.close()
     finally:
         srv.shutdown()
