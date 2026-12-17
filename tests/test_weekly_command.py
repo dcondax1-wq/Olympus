@@ -162,6 +162,8 @@ const tkS = C.normTasks([{ id: 'a', text: 'Call Joe', due: today, prio: 1, proje
 const nowS = Date.parse('2026-12-17T15:42:00Z');   // 10:42 New York
 out.sum = C.todaySummary(tkS, stS, nowS); out.sumSat = C.todaySummary(tkS, stS, Date.parse('2026-12-19T15:00:00Z'));
 out.sumKey = C.TODAY_KEY;
+const many = C.todaySummary([], C.normState({ events: Array.from({ length: 50 }, (_, i) => ({ id: 'm' + i, title: 'E' + String(i).padStart(2, '0'), day: today, start: C.toHm(360 + i * 10) })) }), nowS).events;
+out.sumMany = [many.length, many.filter((e) => ['Entries open', 'Last entry', 'Bot flat', 'MFFU flat by'].includes(e.title)).length, (many.find((e) => e.title.startsWith('E') && e.title !== 'Entries open') || {}).title];
 console.log(JSON.stringify(out));
 """
 
@@ -221,12 +223,15 @@ def node_part():
           bw["holThu"][1][0] == ["Zlarior", "02:00", "15:30", "done", "PC report", ""] and bw["holFri"][1][0] == ["Zlarior", "", "", "off", "PC report", "No entry window on this day"]
           and bw["early"][0][1][0][1:3] == ["02:00", "12:45"] and bw["early"][1][1][0][1:5] == ["02:00", "15:30", "later", "usual hours"], bw)
     sm = o["sum"]
-    check("b. planner.today.v1 (night 12-17): the old planner's shape { v, day, events, tasks, projects, updated }: New York's day, the 4 day marks first on a weekday, then his events in New York time (all-day first)",
+    check("b. planner.today.v1 (night 12-17): the old planner's shape { v, day, events, tasks, projects, updated }: New York's day; events in time order (all-day first,"
+          " then by start, the 4 day marks in their slots: a reader's 'next' is his real next thing); his events in New York time",
           o["sumKey"] == "planner.today.v1" and sorted(sm) == ["day", "events", "projects", "tasks", "updated", "v"] and sm["v"] == 1 and sm["day"] == "2026-12-17"
-          and sm["events"] == [{"title": "Entries open", "start": "02:00", "end": "", "allDay": False}, {"title": "Last entry", "start": "15:30", "end": "", "allDay": False},
-                               {"title": "Bot flat", "start": "15:55", "end": "", "allDay": False}, {"title": "MFFU flat by", "start": "16:10", "end": "", "allDay": False},
-                               {"title": "Holiday", "start": "", "end": "", "allDay": True}, {"title": "Dentist", "start": "15:00", "end": "15:30", "allDay": False}]
+          and sm["events"] == [{"title": "Holiday", "start": "", "end": "", "allDay": True}, {"title": "Entries open", "start": "02:00", "end": "", "allDay": False},
+                               {"title": "Dentist", "start": "15:00", "end": "15:30", "allDay": False}, {"title": "Last entry", "start": "15:30", "end": "", "allDay": False},
+                               {"title": "Bot flat", "start": "15:55", "end": "", "allDay": False}, {"title": "MFFU flat by", "start": "16:10", "end": "", "allDay": False}]
           and sm["updated"] == 1797522120000, sm)
+    check("b. planner.today.v1 keeps the 4 day marks within its 40 events however many his are (his are cut, the earliest kept)",
+          o["sumMany"][0] == 40 and o["sumMany"][1] == 4 and o["sumMany"][2] == "E00", o["sumMany"])
     check("b. planner.today.v1 tasks = today's, the ones finished today, then the open overdue (never a later one); projects = open and late counts; a Saturday has no day marks",
           sm["tasks"] == [{"title": "Call Joe", "due": "2026-12-17", "done": False}, {"title": "Done today", "due": "2026-12-17", "done": True}, {"title": "Pay invoice", "due": "2026-12-15", "done": False}]
           and sm["projects"] == [{"name": "Site", "open": 2, "late": 1}] and o["sumSat"]["day"] == "2026-12-19" and not o["sumSat"]["events"], (sm["tasks"], sm["projects"], o["sumSat"]))
@@ -235,7 +240,7 @@ def node_part():
 console.log(JSON.stringify({ tue: f(C.botWindows({ lit: { window: { open: true, text: 'entry window open until 15:30 ET' } }, atlas: { window: { open: true, text: 'entry window open until 09:30 ET' } } }, '2026-12-15', '2026-12-15', 1410, 'Z')),
   sun: f(C.botWindows(null, '2026-12-20', '2026-12-20', 1410, 'Z')), wed: f(C.botWindows(null, '2026-12-16', '2026-12-16', 540, 'Z')),
   sum: C.todaySummary([], C.normState({ events: [{ id: 'a', title: 'LA call', day: '2026-12-17', start: '09:00', end: '09:30' }, { id: 'b', title: 'Late LA', day: '2026-12-16', start: '22:30' },
-    { id: 'c', title: 'Next NY day', day: '2026-12-17', start: '22:00' }] }), Date.parse('2026-12-17T15:42:00Z')).events.slice(4) }));"""
+    { id: 'c', title: 'Next NY day', day: '2026-12-17', start: '22:00' }] }), Date.parse('2026-12-17T15:42:00Z')).events.filter((e) => !['Entries open', 'Last entry', 'Bot flat', 'MFFU flat by'].includes(e.title)) }));"""
     exe = shutil.which("node")
     tmp = tempfile.mkdtemp(prefix="wc-la-")
     try:
@@ -404,9 +409,11 @@ def browser():
                   and W["priorities"][1]["done"] is True, (task, st["s"].get("wins"), W))
             pt = p.evaluate("() => { try { return JSON.parse(localStorage.getItem('planner.today.v1')); } catch (e) { return null; } }")
             wk_ny = D.date.fromisoformat(ny_day()).weekday() < 5
-            check("c. a change in the planner writes 'planner.today.v1' for JARVIS / the gate / the hubs: v 1, New York's day, the day marks first on a weekday, the new task (title, due, done)",
+            check("c. a change in the planner writes 'planner.today.v1' for JARVIS / the gate / the hubs: v 1, New York's day, the day marks on a weekday (in time order), the new task (title, due, done)",
                   isinstance(pt, dict) and sorted(pt) == ["day", "events", "projects", "tasks", "updated", "v"] and pt["v"] == 1 and pt["day"] == ny_day()
-                  and ([e["title"] for e in pt["events"][:4]] == ["Entries open", "Last entry", "Bot flat", "MFFU flat by"] if wk_ny else not any(e["title"] == "Entries open" for e in pt["events"]))
+                  and ([e["title"] for e in pt["events"] if e["title"] in ("Entries open", "Last entry", "Bot flat", "MFFU flat by")] == ["Entries open", "Last entry", "Bot flat", "MFFU flat by"]
+                       if wk_ny else not any(e["title"] == "Entries open" for e in pt["events"]))
+                  and [e["start"] for e in pt["events"] if not e["allDay"]] == sorted(e["start"] for e in pt["events"] if not e["allDay"])
                   and {"title": "send the Q1 plan", "due": ny_day(), "done": False} in pt["tasks"] and isinstance(pt["updated"], (int, float)), pt)
             # Daily: the task is on the checklist; set the focus; tick the task
             opened(p, "daily")
@@ -516,7 +523,7 @@ def browser():
             ctx.close()
             # 7. planner.today.v1 as its readers parse it (night 12-17): the gate and the hubs (olympus/hub-status.js planOf) and JARVIS
             #    (jarvis/data.js plannerDay), on the same phone; and never written in a ?demo / ?shot=1 run
-            ctx, p, errs, seen, off = AK.page(br, origin)
+            ctx, p, errs, seen, off = AK.page(br, origin, storage={"ren.planner.v2": json.dumps({"events": [{"id": "e13", "title": "QA 1:30 call", "day": ny_day(), "start": "13:30", "end": "14:00"}]})})
             opened(p, "daily")
             p.click("#wcAdd")
             p.wait_for_timeout(300)
@@ -532,7 +539,8 @@ def browser():
               let jd = null; try { const J = await import('../jarvis/data.js'); const x = J.plannerDay(); jd = x && { source: x.source, day: x.day, tasks: x.tasks.map((t) => t.title), ev: x.ev.map((e) => [e.title, e.start, !!e.allDay]) }; } catch (e) { jd = String(e); }
               return { plan, jd, day: raw && raw.day }; }""")
             pl, jd = rd["plan"] or {}, rd["jd"] if isinstance(rd["jd"], dict) else {}
-            check("c. the gate and the hubs read it (olympus/hub-status.js planOf: today's, with the task counted)", pl.get("has") is True and pl.get("tasks", 0) >= 1 and pl.get("done") == 0, rd)
+            check("c. the gate and the hubs read it (olympus/hub-status.js planOf: today's, the task counted, and at 10:42 'next' is his 1:30 PM call, not the bot's 'Last entry' at 15:30)",
+                  pl.get("has") is True and pl.get("tasks", 0) >= 1 and pl.get("done") == 0 and (pl.get("next") or {}).get("title") == "QA 1:30 call", rd)
             check("c. JARVIS reads it (jarvis/data.js plannerDay: source planner.today.v1, New York's day, the new task; the bot's day marks on a weekday)",
                   jd.get("source") == "planner.today.v1" and jd.get("day") == ny_day() and "QA reader task" in jd.get("tasks", [])
                   and ((["Entries open", "02:00", False] in jd.get("ev", [])) if D.date.fromisoformat(ny_day()).weekday() < 5 else True), rd)

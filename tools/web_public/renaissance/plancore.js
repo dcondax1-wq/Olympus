@@ -211,8 +211,8 @@ export function botWindows(cards, day, today, nowMin, name) {
 /* ------------------------------------------------------------------ planner.today.v1: New York's today for the other Olympus pages (night 12-17) */
 /** the bot's day marks, New York time, weekdays (the old planner's MARKS: the same titles and times the readers know) */
 export const DAY_MARKS = [['Entries open', '02:00'], ['Last entry', '15:30'], ['Bot flat', '15:55'], ['MFFU flat by', '16:10']];
-/** { v: 1, day (New York's date), events: [{ title, start, end ('HH:MM' New York, '' when none), allDay }] (weekdays: the 4 day marks first;
- *  max 40), tasks: [{ title, due, done }] (today's, the ones finished today, then the open overdue; max 60), projects: [{ name, open, late }]
+/** { v: 1, day (New York's date), events: [{ title, start, end ('HH:MM' New York, '' when none), allDay }] (all-day first, then by start;
+ *  on weekdays the 4 day marks sit in their time slots; max 40, the marks always kept), tasks: [{ title, due, done }] (today's, the ones finished today, then the open overdue; max 60), projects: [{ name, open, late }]
  *  (max 12), updated (ms) }. Events are his own (repeats expanded), moved to New York time, so a phone elsewhere still says New York's day. */
 export function todaySummary(tasks, st, nowMs) {
   const T = Number.isFinite(nowMs) ? nowMs : Date.now(), et = etAt(T), day = et.date, w = dow(day), weekday = w >= 1 && w <= 5;
@@ -226,7 +226,12 @@ export function todaySummary(tasks, st, nowMs) {
     const z = e.end ? etAt(lms(e.occ, e.end)) : null;
     own.push({ title: clip(e.title, 120), start: toHm(a.min), end: z && z.date === day ? toHm(z.min) : '', allDay: false });
   }
-  own.sort((x, y) => (x.allDay === y.allDay ? (x.start || '').localeCompare(y.start || '') : x.allDay ? -1 : 1));
+  /* one list by time (lead 12-17): all-day first, then everything by start, the day marks in their slots (so a reader's "next" is his real
+     next thing); his events are cut first so the 4 marks always fit the 40 */
+  const byTime = (x, y) => (x.allDay === y.allDay ? (x.start || '').localeCompare(y.start || '') : x.allDay ? -1 : 1);
+  own.sort(byTime);
+  const merged = own.slice(0, 40 - events.length).concat(events).map((e, i) => [e, i]);
+  merged.sort((x, y) => byTime(x[0], y[0]) || (DAY_MARKS.some((m) => m[0] === x[0].title) ? -1 : 0) - (DAY_MARKS.some((m) => m[0] === y[0].title) ? -1 : 0) || x[1] - y[1]);
   const L = Array.isArray(tasks) ? tasks : [], ld = (ms) => (ms ? etAt(ms).date : '');
   const todays = L.filter((t) => isToday(t, day)), doneToday = L.filter((t) => t.done && t.status !== 'someday' && t.doneAt && ld(t.doneAt) === day), late = L.filter((t) => isOverdue(t, day));
   const seen = new Set(), tk = [];
@@ -236,7 +241,7 @@ export function todaySummary(tasks, st, nowMs) {
     const mine = L.filter((t) => t.project === p.id && !t.done);
     return { name: clip(p.name, 120), open: mine.length, late: mine.filter((t) => isOverdue(t, day)).length };
   });
-  return { v: 1, day, events: events.concat(own).slice(0, 40), tasks: tk.slice(0, 60), projects, updated: T };
+  return { v: 1, day, events: merged.map((x) => x[0]), tasks: tk.slice(0, 60), projects, updated: T };
 }
 
 /* ------------------------------------------------------------------ tasks: one store, backward compatible */
