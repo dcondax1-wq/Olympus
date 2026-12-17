@@ -65,7 +65,7 @@ _From research/anatomy/explain.json (costs in)._
 | [[Month 2026-10\|2026-10]] | live | 1 | -$437 |
 | [[Month 2026-10\|2026-10]] | paper | 2 | -$839 |
 | [[Month 2026-11\|2026-11]] | live | 1 | -$129 |
-| [[Month 2026-12\|2026-12]] | live | 2 | -$426 |
+| [[Month 2026-12\|2026-12]] | live | 3 | -$425 |
 
 _backtest = the bot's rules replayed on futures data (costs in); paper / live = what the bot really did._
 
