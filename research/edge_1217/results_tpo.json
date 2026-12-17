@@ -1,0 +1,2114 @@
+{
+ "made": "2026-12-17",
+ "design": "research/edge_1217/DESIGN.md (commit 4682c249)",
+ "cost_per_micro_rt": 2.9,
+ "cost_per_microeq_mini": 1.468,
+ "data_last_day": "2026-12-15",
+ "seeds": 1000,
+ "rules": {
+  "EXF": {
+   "spans": {
+    "2021-25": {
+     "n": 222,
+     "per_wk": 1.06,
+     "win": 28.4,
+     "pf": 0.92,
+     "net": -657,
+     "mo": -13,
+     "dd": -2118,
+     "avg_risk_pts": 30.4,
+     "avg_R": -0.162
+    },
+    "2026H1": {
+     "n": 29,
+     "per_wk": 1.18,
+     "win": 31.0,
+     "pf": 1.15,
+     "net": 283,
+     "mo": 48,
+     "dd": -1039,
+     "avg_risk_pts": 56.7,
+     "avg_R": -0.16
+    },
+    "2026H2": {
+     "n": 20,
+     "per_wk": 1.16,
+     "win": 35.0,
+     "pf": 1.08,
+     "net": 84,
+     "mo": 21,
+     "dd": -412,
+     "avg_risk_pts": 46.5,
+     "avg_R": -0.136
+    },
+    "NovDec": {
+     "n": 5,
+     "per_wk": 0.83,
+     "win": 20.0,
+     "pf": 0.93,
+     "net": -22,
+     "mo": -15,
+     "dd": -249,
+     "avg_risk_pts": 44.5,
+     "avg_R": -0.4
+    }
+   },
+   "spans_mini": {
+    "2021-25": {
+     "n": 222,
+     "per_wk": 1.06,
+     "win": 28.4,
+     "pf": 0.96,
+     "net": -339,
+     "mo": -7,
+     "dd": -1949,
+     "avg_risk_pts": 30.4,
+     "avg_R": -0.162
+    },
+    "2026H1": {
+     "n": 29,
+     "per_wk": 1.18,
+     "win": 31.0,
+     "pf": 1.17,
+     "net": 324,
+     "mo": 55,
+     "dd": -1019,
+     "avg_risk_pts": 56.7,
+     "avg_R": -0.16
+    },
+    "2026H2": {
+     "n": 20,
+     "per_wk": 1.16,
+     "win": 35.0,
+     "pf": 1.11,
+     "net": 113,
+     "mo": 28,
+     "dd": -396,
+     "avg_risk_pts": 46.5,
+     "avg_R": -0.136
+    },
+    "NovDec": {
+     "n": 5,
+     "per_wk": 0.83,
+     "win": 20.0,
+     "pf": 0.95,
+     "net": -15,
+     "mo": -10,
+     "dd": -245,
+     "avg_risk_pts": 44.5,
+     "avg_R": -0.4
+    }
+   },
+   "spans400": {
+    "2021-25": {
+     "n": 222,
+     "per_wk": 1.06,
+     "win": 28.4,
+     "pf": 0.67,
+     "net": -18799,
+     "mo": -377,
+     "dd": -22054,
+     "avg_risk_pts": 30.4,
+     "avg_R": -0.162
+    },
+    "2026H1": {
+     "n": 29,
+     "per_wk": 1.18,
+     "win": 31.0,
+     "pf": 0.59,
+     "net": -2956,
+     "mo": -505,
+     "dd": -4389,
+     "avg_risk_pts": 56.7,
+     "avg_R": -0.16
+    },
+    "2026H2": {
+     "n": 20,
+     "per_wk": 1.16,
+     "win": 35.0,
+     "pf": 0.74,
+     "net": -1219,
+     "mo": -298,
+     "dd": -1914,
+     "avg_risk_pts": 46.5,
+     "avg_R": -0.136
+    },
+    "NovDec": {
+     "n": 5,
+     "per_wk": 0.83,
+     "win": 20.0,
+     "pf": 0.4,
+     "net": -863,
+     "mo": -604,
+     "dd": -1070,
+     "avg_risk_pts": 44.5,
+     "avg_R": -0.4
+    }
+   },
+   "spans800": {
+    "2021-25": {
+     "n": 222,
+     "per_wk": 1.06,
+     "win": 28.4,
+     "pf": 0.69,
+     "net": -37851,
+     "mo": -760,
+     "dd": -44602,
+     "avg_risk_pts": 30.4,
+     "avg_R": -0.162
+    },
+    "2026H1": {
+     "n": 29,
+     "per_wk": 1.18,
+     "win": 31.0,
+     "pf": 0.68,
+     "net": -4768,
+     "mo": -814,
+     "dd": -8573,
+     "avg_risk_pts": 56.7,
+     "avg_R": -0.16
+    },
+    "2026H2": {
+     "n": 20,
+     "per_wk": 1.16,
+     "win": 35.0,
+     "pf": 0.72,
+     "net": -2772,
+     "mo": -677,
+     "dd": -3988,
+     "avg_risk_pts": 46.5,
+     "avg_R": -0.136
+    },
+    "NovDec": {
+     "n": 5,
+     "per_wk": 0.83,
+     "win": 20.0,
+     "pf": 0.48,
+     "net": -1568,
+     "mo": -1097,
+     "dd": -2270,
+     "avg_risk_pts": 44.5,
+     "avg_R": -0.4
+    }
+   },
+   "spans800_mini": {
+    "2021-25": {
+     "n": 222,
+     "per_wk": 1.06,
+     "win": 28.4,
+     "pf": 0.72,
+     "net": -32839,
+     "mo": -659,
+     "dd": -40635,
+     "avg_risk_pts": 30.4,
+     "avg_R": -0.162
+    },
+    "2026H1": {
+     "n": 29,
+     "per_wk": 1.18,
+     "win": 31.0,
+     "pf": 0.7,
+     "net": -4439,
+     "mo": -758,
+     "dd": -8287,
+     "avg_risk_pts": 56.7,
+     "avg_R": -0.16
+    },
+    "2026H2": {
+     "n": 20,
+     "per_wk": 1.16,
+     "win": 35.0,
+     "pf": 0.74,
+     "net": -2514,
+     "mo": -614,
+     "dd": -3831,
+     "avg_risk_pts": 46.5,
+     "avg_R": -0.136
+    },
+    "NovDec": {
+     "n": 5,
+     "per_wk": 0.83,
+     "win": 20.0,
+     "pf": 0.49,
+     "net": -1525,
+     "mo": -1067,
+     "dd": -2242,
+     "avg_risk_pts": 44.5,
+     "avg_R": -0.4
+    }
+   },
+   "eval25": {
+    "2021-25": {
+     "starts": 1017,
+     "pass10": 1.7,
+     "fail10": 0.0,
+     "pass30": 5.3,
+     "fail30": 0.0,
+     "med_days": 13
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 57,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "eval50": {
+    "2021-25": {
+     "starts": 1017,
+     "pass10": 1.7,
+     "fail10": 0.0,
+     "pass30": 5.3,
+     "fail30": 0.0,
+     "med_days": 13
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 57,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "eval50_mini": {
+    "2021-25": {
+     "starts": 1017,
+     "pass10": 1.7,
+     "fail10": 0.0,
+     "pass30": 5.5,
+     "fail30": 0.0,
+     "med_days": 13
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 57,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "overlap": {
+    "trade_days": 272,
+    "off_lit_atlas_pct": 19.1,
+    "corr_daily_R": 0.004
+   },
+   "total_net": -312,
+   "placebo_p": 0.01,
+   "holm_p": 0.03,
+   "survivor": false
+  },
+  "POF": {
+   "spans": {
+    "2021-25": {
+     "n": 45,
+     "per_wk": 0.22,
+     "win": 37.8,
+     "pf": 1.06,
+     "net": 45,
+     "mo": 1,
+     "dd": -188,
+     "avg_risk_pts": 13.3,
+     "avg_R": 0.133
+    },
+    "2026H1": {
+     "n": 4,
+     "per_wk": 0.16,
+     "win": 50.0,
+     "pf": 2.07,
+     "net": 107,
+     "mo": 18,
+     "dd": -70,
+     "avg_risk_pts": 25.2,
+     "avg_R": 0.5
+    },
+    "2026H2": {
+     "n": 3,
+     "per_wk": 0.17,
+     "win": 66.7,
+     "pf": 4.35,
+     "net": 159,
+     "mo": 39,
+     "dd": -47,
+     "avg_risk_pts": 25.1,
+     "avg_R": 1.0
+    },
+    "NovDec": {
+     "n": 2,
+     "per_wk": 0.33,
+     "win": 50.0,
+     "pf": 3.16,
+     "net": 96,
+     "mo": 67,
+     "dd": -44,
+     "avg_risk_pts": 28.2,
+     "avg_R": 0.5
+    }
+   },
+   "spans_mini": {
+    "2021-25": {
+     "n": 45,
+     "per_wk": 0.22,
+     "win": 37.8,
+     "pf": 1.14,
+     "net": 110,
+     "mo": 2,
+     "dd": -168,
+     "avg_risk_pts": 13.3,
+     "avg_R": 0.133
+    },
+    "2026H1": {
+     "n": 4,
+     "per_wk": 0.16,
+     "win": 50.0,
+     "pf": 2.16,
+     "net": 113,
+     "mo": 19,
+     "dd": -69,
+     "avg_risk_pts": 25.2,
+     "avg_R": 0.5
+    },
+    "2026H2": {
+     "n": 3,
+     "per_wk": 0.17,
+     "win": 66.7,
+     "pf": 4.55,
+     "net": 163,
+     "mo": 40,
+     "dd": -46,
+     "avg_risk_pts": 25.1,
+     "avg_R": 1.0
+    },
+    "NovDec": {
+     "n": 2,
+     "per_wk": 0.33,
+     "win": 50.0,
+     "pf": 3.29,
+     "net": 99,
+     "mo": 69,
+     "dd": -43,
+     "avg_risk_pts": 28.2,
+     "avg_R": 0.5
+    }
+   },
+   "spans400": {
+    "2021-25": {
+     "n": 45,
+     "per_wk": 0.22,
+     "win": 37.8,
+     "pf": 1.02,
+     "net": 210,
+     "mo": 4,
+     "dd": -2230,
+     "avg_risk_pts": 13.3,
+     "avg_R": 0.133
+    },
+    "2026H1": {
+     "n": 4,
+     "per_wk": 0.16,
+     "win": 50.0,
+     "pf": 1.8,
+     "net": 596,
+     "mo": 102,
+     "dd": -395,
+     "avg_risk_pts": 25.2,
+     "avg_R": 0.5
+    },
+    "2026H2": {
+     "n": 3,
+     "per_wk": 0.17,
+     "win": 66.7,
+     "pf": 3.51,
+     "net": 952,
+     "mo": 232,
+     "dd": -379,
+     "avg_risk_pts": 25.1,
+     "avg_R": 1.0
+    },
+    "NovDec": {
+     "n": 2,
+     "per_wk": 0.33,
+     "win": 50.0,
+     "pf": 1.75,
+     "net": 301,
+     "mo": 211,
+     "dd": -400,
+     "avg_risk_pts": 28.2,
+     "avg_R": 0.5
+    }
+   },
+   "spans800": {
+    "2021-25": {
+     "n": 45,
+     "per_wk": 0.22,
+     "win": 37.8,
+     "pf": 1.02,
+     "net": 475,
+     "mo": 10,
+     "dd": -4611,
+     "avg_risk_pts": 13.3,
+     "avg_R": 0.133
+    },
+    "2026H1": {
+     "n": 4,
+     "per_wk": 0.16,
+     "win": 50.0,
+     "pf": 1.85,
+     "net": 1330,
+     "mo": 227,
+     "dd": -790,
+     "avg_risk_pts": 25.2,
+     "avg_R": 0.5
+    },
+    "2026H2": {
+     "n": 3,
+     "per_wk": 0.17,
+     "win": 66.7,
+     "pf": 3.78,
+     "net": 2110,
+     "mo": 515,
+     "dd": -758,
+     "avg_risk_pts": 25.1,
+     "avg_R": 1.0
+    },
+    "NovDec": {
+     "n": 2,
+     "per_wk": 0.33,
+     "win": 50.0,
+     "pf": 1.75,
+     "net": 602,
+     "mo": 421,
+     "dd": -799,
+     "avg_risk_pts": 28.2,
+     "avg_R": 0.5
+    }
+   },
+   "spans800_mini": {
+    "2021-25": {
+     "n": 45,
+     "per_wk": 0.22,
+     "win": 37.8,
+     "pf": 1.1,
+     "net": 2036,
+     "mo": 41,
+     "dd": -3993,
+     "avg_risk_pts": 13.3,
+     "avg_R": 0.133
+    },
+    "2026H1": {
+     "n": 4,
+     "per_wk": 0.16,
+     "win": 50.0,
+     "pf": 1.92,
+     "net": 1402,
+     "mo": 239,
+     "dd": -762,
+     "avg_risk_pts": 25.2,
+     "avg_R": 0.5
+    },
+    "2026H2": {
+     "n": 3,
+     "per_wk": 0.17,
+     "win": 66.7,
+     "pf": 3.89,
+     "net": 2153,
+     "mo": 526,
+     "dd": -744,
+     "avg_risk_pts": 25.1,
+     "avg_R": 1.0
+    },
+    "NovDec": {
+     "n": 2,
+     "per_wk": 0.33,
+     "win": 50.0,
+     "pf": 1.8,
+     "net": 630,
+     "mo": 441,
+     "dd": -785,
+     "avg_risk_pts": 28.2,
+     "avg_R": 0.5
+    }
+   },
+   "eval25": {
+    "2021-25": {
+     "starts": 1017,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 57,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "eval50": {
+    "2021-25": {
+     "starts": 1017,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 57,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "eval50_mini": {
+    "2021-25": {
+     "starts": 1017,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 57,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "overlap": {
+    "trade_days": 54,
+    "off_lit_atlas_pct": 9.3,
+    "corr_daily_R": -0.016
+   },
+   "total_net": 407,
+   "placebo_p": 0.001,
+   "holm_p": null,
+   "survivor": false,
+   "control": true
+  },
+  "PRB": {
+   "spans": {
+    "2021-25": {
+     "n": 42,
+     "per_wk": 0.2,
+     "win": 45.2,
+     "pf": 1.34,
+     "net": 737,
+     "mo": 15,
+     "dd": -806,
+     "avg_risk_pts": 43.4,
+     "avg_R": 0.318
+    },
+    "2026H1": {
+     "n": 2,
+     "per_wk": 0.08,
+     "win": 50.0,
+     "pf": 0.56,
+     "net": -80,
+     "mo": -14,
+     "dd": -182,
+     "avg_risk_pts": 57.9,
+     "avg_R": 0.5
+    },
+    "2026H2": {
+     "n": 2,
+     "per_wk": 0.12,
+     "win": 50.0,
+     "pf": 1.36,
+     "net": 62,
+     "mo": 15,
+     "dd": -175,
+     "avg_risk_pts": 73.0,
+     "avg_R": 0.5
+    },
+    "NovDec": {
+     "n": 3,
+     "per_wk": 0.5,
+     "win": 33.3,
+     "pf": 2.5,
+     "net": 269,
+     "mo": 189,
+     "dd": -108,
+     "avg_risk_pts": 66.7,
+     "avg_R": 0.0
+    }
+   },
+   "spans_mini": {
+    "2021-25": {
+     "n": 42,
+     "per_wk": 0.2,
+     "win": 45.2,
+     "pf": 1.38,
+     "net": 797,
+     "mo": 16,
+     "dd": -795,
+     "avg_risk_pts": 43.4,
+     "avg_R": 0.318
+    },
+    "2026H1": {
+     "n": 2,
+     "per_wk": 0.08,
+     "win": 50.0,
+     "pf": 0.57,
+     "net": -77,
+     "mo": -13,
+     "dd": -180,
+     "avg_risk_pts": 57.9,
+     "avg_R": 0.5
+    },
+    "2026H2": {
+     "n": 2,
+     "per_wk": 0.12,
+     "win": 50.0,
+     "pf": 1.38,
+     "net": 65,
+     "mo": 16,
+     "dd": -173,
+     "avg_risk_pts": 73.0,
+     "avg_R": 0.5
+    },
+    "NovDec": {
+     "n": 3,
+     "per_wk": 0.5,
+     "win": 33.3,
+     "pf": 2.55,
+     "net": 274,
+     "mo": 192,
+     "dd": -106,
+     "avg_risk_pts": 66.7,
+     "avg_R": 0.0
+    }
+   },
+   "spans400": {
+    "2021-25": {
+     "n": 42,
+     "per_wk": 0.2,
+     "win": 45.2,
+     "pf": 1.53,
+     "net": 4335,
+     "mo": 87,
+     "dd": -2850,
+     "avg_risk_pts": 43.4,
+     "avg_R": 0.318
+    },
+    "2026H1": {
+     "n": 2,
+     "per_wk": 0.08,
+     "win": 50.0,
+     "pf": 1.96,
+     "net": 351,
+     "mo": 60,
+     "dd": -364,
+     "avg_risk_pts": 57.9,
+     "avg_R": 0.5
+    },
+    "2026H2": {
+     "n": 2,
+     "per_wk": 0.12,
+     "win": 50.0,
+     "pf": 2.03,
+     "net": 361,
+     "mo": 88,
+     "dd": -350,
+     "avg_risk_pts": 73.0,
+     "avg_R": 0.5
+    },
+    "NovDec": {
+     "n": 3,
+     "per_wk": 0.5,
+     "win": 33.3,
+     "pf": 0.66,
+     "net": -234,
+     "mo": -164,
+     "dd": -360,
+     "avg_risk_pts": 66.7,
+     "avg_R": 0.0
+    }
+   },
+   "spans800": {
+    "2021-25": {
+     "n": 42,
+     "per_wk": 0.2,
+     "win": 45.2,
+     "pf": 1.51,
+     "net": 8852,
+     "mo": 178,
+     "dd": -6101,
+     "avg_risk_pts": 43.4,
+     "avg_R": 0.318
+    },
+    "2026H1": {
+     "n": 2,
+     "per_wk": 0.08,
+     "win": 50.0,
+     "pf": 1.96,
+     "net": 702,
+     "mo": 120,
+     "dd": -728,
+     "avg_risk_pts": 57.9,
+     "avg_R": 0.5
+    },
+    "2026H2": {
+     "n": 2,
+     "per_wk": 0.12,
+     "win": 50.0,
+     "pf": 2.03,
+     "net": 723,
+     "mo": 177,
+     "dd": -700,
+     "avg_risk_pts": 73.0,
+     "avg_R": 0.5
+    },
+    "NovDec": {
+     "n": 3,
+     "per_wk": 0.5,
+     "win": 33.3,
+     "pf": 0.87,
+     "net": -199,
+     "mo": -139,
+     "dd": -791,
+     "avg_risk_pts": 66.7,
+     "avg_R": 0.0
+    }
+   },
+   "spans800_mini": {
+    "2021-25": {
+     "n": 42,
+     "per_wk": 0.2,
+     "win": 45.2,
+     "pf": 1.54,
+     "net": 9195,
+     "mo": 185,
+     "dd": -6029,
+     "avg_risk_pts": 43.4,
+     "avg_R": 0.318
+    },
+    "2026H1": {
+     "n": 2,
+     "per_wk": 0.08,
+     "win": 50.0,
+     "pf": 1.98,
+     "net": 716,
+     "mo": 122,
+     "dd": -728,
+     "avg_risk_pts": 57.9,
+     "avg_R": 0.5
+    },
+    "2026H2": {
+     "n": 2,
+     "per_wk": 0.12,
+     "win": 50.0,
+     "pf": 2.03,
+     "net": 723,
+     "mo": 177,
+     "dd": -700,
+     "avg_risk_pts": 73.0,
+     "avg_R": 0.5
+    },
+    "NovDec": {
+     "n": 3,
+     "per_wk": 0.5,
+     "win": 33.3,
+     "pf": 0.88,
+     "net": -185,
+     "mo": -129,
+     "dd": -777,
+     "avg_risk_pts": 66.7,
+     "avg_R": 0.0
+    }
+   },
+   "eval25": {
+    "2021-25": {
+     "starts": 1017,
+     "pass10": 0.4,
+     "fail10": 0.0,
+     "pass30": 2.4,
+     "fail30": 0.0,
+     "med_days": 18
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 57,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "eval50": {
+    "2021-25": {
+     "starts": 1017,
+     "pass10": 0.4,
+     "fail10": 0.0,
+     "pass30": 2.4,
+     "fail30": 0.0,
+     "med_days": 18
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 57,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "eval50_mini": {
+    "2021-25": {
+     "starts": 1017,
+     "pass10": 0.4,
+     "fail10": 0.0,
+     "pass30": 2.4,
+     "fail30": 0.0,
+     "med_days": 18
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 57,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "overlap": {
+    "trade_days": 49,
+    "off_lit_atlas_pct": 8.2,
+    "corr_daily_R": 0.009
+   },
+   "total_net": 989,
+   "placebo_p": 0.1009,
+   "holm_p": 0.2018,
+   "survivor": false
+  },
+  "EXB": {
+   "spans": {
+    "2021-25": {
+     "n": 155,
+     "per_wk": 0.74,
+     "win": 37.4,
+     "pf": 0.92,
+     "net": -726,
+     "mo": -15,
+     "dd": -2046,
+     "avg_risk_pts": 45.7,
+     "avg_R": 0.117
+    },
+    "2026H1": {
+     "n": 23,
+     "per_wk": 0.93,
+     "win": 43.5,
+     "pf": 1.53,
+     "net": 797,
+     "mo": 136,
+     "dd": -482,
+     "avg_risk_pts": 62.0,
+     "avg_R": 0.244
+    },
+    "2026H2": {
+     "n": 15,
+     "per_wk": 0.87,
+     "win": 40.0,
+     "pf": 1.48,
+     "net": 586,
+     "mo": 143,
+     "dd": -589,
+     "avg_risk_pts": 70.5,
+     "avg_R": 0.2
+    },
+    "NovDec": {
+     "n": 2,
+     "per_wk": 0.33,
+     "win": 0.0,
+     "pf": 0.0,
+     "net": -349,
+     "mo": -244,
+     "dd": -349,
+     "avg_risk_pts": 85.8,
+     "avg_R": -1.0
+    }
+   },
+   "spans_mini": {
+    "2021-25": {
+     "n": 155,
+     "per_wk": 0.74,
+     "win": 37.4,
+     "pf": 0.95,
+     "net": -504,
+     "mo": -10,
+     "dd": -1970,
+     "avg_risk_pts": 45.7,
+     "avg_R": 0.117
+    },
+    "2026H1": {
+     "n": 23,
+     "per_wk": 0.93,
+     "win": 43.5,
+     "pf": 1.56,
+     "net": 830,
+     "mo": 142,
+     "dd": -472,
+     "avg_risk_pts": 62.0,
+     "avg_R": 0.244
+    },
+    "2026H2": {
+     "n": 15,
+     "per_wk": 0.87,
+     "win": 40.0,
+     "pf": 1.5,
+     "net": 608,
+     "mo": 148,
+     "dd": -582,
+     "avg_risk_pts": 70.5,
+     "avg_R": 0.2
+    },
+    "NovDec": {
+     "n": 2,
+     "per_wk": 0.33,
+     "win": 0.0,
+     "pf": 0.0,
+     "net": -346,
+     "mo": -242,
+     "dd": -346,
+     "avg_risk_pts": 85.8,
+     "avg_R": -1.0
+    }
+   },
+   "spans400": {
+    "2021-25": {
+     "n": 155,
+     "per_wk": 0.74,
+     "win": 37.4,
+     "pf": 1.11,
+     "net": 3886,
+     "mo": 78,
+     "dd": -4471,
+     "avg_risk_pts": 45.7,
+     "avg_R": 0.117
+    },
+    "2026H1": {
+     "n": 23,
+     "per_wk": 0.93,
+     "win": 43.5,
+     "pf": 1.27,
+     "net": 1184,
+     "mo": 202,
+     "dd": -1491,
+     "avg_risk_pts": 62.0,
+     "avg_R": 0.244
+    },
+    "2026H2": {
+     "n": 15,
+     "per_wk": 0.87,
+     "win": 40.0,
+     "pf": 1.24,
+     "net": 731,
+     "mo": 178,
+     "dd": -1689,
+     "avg_risk_pts": 70.5,
+     "avg_R": 0.2
+    },
+    "NovDec": {
+     "n": 2,
+     "per_wk": 0.33,
+     "win": 0.0,
+     "pf": 0.0,
+     "net": -698,
+     "mo": -488,
+     "dd": -698,
+     "avg_risk_pts": 85.8,
+     "avg_R": -1.0
+    }
+   },
+   "spans800": {
+    "2021-25": {
+     "n": 155,
+     "per_wk": 0.74,
+     "win": 37.4,
+     "pf": 1.11,
+     "net": 7903,
+     "mo": 159,
+     "dd": -9000,
+     "avg_risk_pts": 45.7,
+     "avg_R": 0.117
+    },
+    "2026H1": {
+     "n": 23,
+     "per_wk": 0.93,
+     "win": 43.5,
+     "pf": 1.37,
+     "net": 3441,
+     "mo": 587,
+     "dd": -2982,
+     "avg_risk_pts": 62.0,
+     "avg_R": 0.244
+    },
+    "2026H2": {
+     "n": 15,
+     "per_wk": 0.87,
+     "win": 40.0,
+     "pf": 1.28,
+     "net": 1836,
+     "mo": 448,
+     "dd": -3678,
+     "avg_risk_pts": 70.5,
+     "avg_R": 0.2
+    },
+    "NovDec": {
+     "n": 2,
+     "per_wk": 0.33,
+     "win": 0.0,
+     "pf": 0.0,
+     "net": -1395,
+     "mo": -977,
+     "dd": -1395,
+     "avg_risk_pts": 85.8,
+     "avg_R": -1.0
+    }
+   },
+   "spans800_mini": {
+    "2021-25": {
+     "n": 155,
+     "per_wk": 0.74,
+     "win": 37.4,
+     "pf": 1.13,
+     "net": 9221,
+     "mo": 185,
+     "dd": -8771,
+     "avg_risk_pts": 45.7,
+     "avg_R": 0.117
+    },
+    "2026H1": {
+     "n": 23,
+     "per_wk": 0.93,
+     "win": 43.5,
+     "pf": 1.38,
+     "net": 3527,
+     "mo": 602,
+     "dd": -2953,
+     "avg_risk_pts": 62.0,
+     "avg_R": 0.244
+    },
+    "2026H2": {
+     "n": 15,
+     "per_wk": 0.87,
+     "win": 40.0,
+     "pf": 1.28,
+     "net": 1836,
+     "mo": 448,
+     "dd": -3678,
+     "avg_risk_pts": 70.5,
+     "avg_R": 0.2
+    },
+    "NovDec": {
+     "n": 2,
+     "per_wk": 0.33,
+     "win": 0.0,
+     "pf": 0.0,
+     "net": -1395,
+     "mo": -977,
+     "dd": -1395,
+     "avg_risk_pts": 85.8,
+     "avg_R": -1.0
+    }
+   },
+   "eval25": {
+    "2021-25": {
+     "starts": 1017,
+     "pass10": 1.5,
+     "fail10": 0.0,
+     "pass30": 9.3,
+     "fail30": 0.0,
+     "med_days": 17
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 1.1,
+     "fail10": 0.0,
+     "pass30": 27.7,
+     "fail30": 0.0,
+     "med_days": 17
+    },
+    "2026H2": {
+     "starts": 57,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "eval50": {
+    "2021-25": {
+     "starts": 1017,
+     "pass10": 1.7,
+     "fail10": 0.0,
+     "pass30": 10.4,
+     "fail30": 0.0,
+     "med_days": 17
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 1.1,
+     "fail10": 0.0,
+     "pass30": 27.7,
+     "fail30": 0.0,
+     "med_days": 17
+    },
+    "2026H2": {
+     "starts": 57,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 14.0,
+     "fail30": 0.0,
+     "med_days": 16
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "eval50_mini": {
+    "2021-25": {
+     "starts": 1017,
+     "pass10": 2.0,
+     "fail10": 0.0,
+     "pass30": 11.0,
+     "fail30": 0.0,
+     "med_days": 17
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 1.1,
+     "fail10": 0.0,
+     "pass30": 27.7,
+     "fail30": 0.0,
+     "med_days": 17
+    },
+    "2026H2": {
+     "starts": 57,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 14.0,
+     "fail30": 0.0,
+     "med_days": 16
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "overlap": {
+    "trade_days": 193,
+    "off_lit_atlas_pct": 22.3,
+    "corr_daily_R": 0.017
+   },
+   "total_net": 309,
+   "placebo_p": 0.1499,
+   "holm_p": null,
+   "survivor": false,
+   "control": true
+  },
+  "SHAPE": {
+   "spans": {
+    "2021-25": {
+     "n": 108,
+     "per_wk": 0.52,
+     "win": 40.7,
+     "pf": 1.39,
+     "net": 2105,
+     "mo": 42,
+     "dd": -771,
+     "avg_risk_pts": 47.6,
+     "avg_R": 0.123
+    },
+    "2026H1": {
+     "n": 13,
+     "per_wk": 0.53,
+     "win": 30.8,
+     "pf": 0.8,
+     "net": -207,
+     "mo": -35,
+     "dd": -430,
+     "avg_risk_pts": 56.4,
+     "avg_R": -0.077
+    },
+    "2026H2": {
+     "n": 6,
+     "per_wk": 0.35,
+     "win": 0.0,
+     "pf": 0.0,
+     "net": -639,
+     "mo": -156,
+     "dd": -639,
+     "avg_risk_pts": 51.8,
+     "avg_R": -1.0
+    },
+    "NovDec": {
+     "n": 1,
+     "per_wk": 0.17,
+     "win": 100.0,
+     "pf": null,
+     "net": 314,
+     "mo": 220,
+     "dd": 0,
+     "avg_risk_pts": 79.2,
+     "avg_R": 2.0
+    }
+   },
+   "spans_mini": {
+    "2021-25": {
+     "n": 108,
+     "per_wk": 0.52,
+     "win": 40.7,
+     "pf": 1.43,
+     "net": 2260,
+     "mo": 45,
+     "dd": -716,
+     "avg_risk_pts": 47.6,
+     "avg_R": 0.123
+    },
+    "2026H1": {
+     "n": 13,
+     "per_wk": 0.53,
+     "win": 30.8,
+     "pf": 0.82,
+     "net": -189,
+     "mo": -32,
+     "dd": -424,
+     "avg_risk_pts": 56.4,
+     "avg_R": -0.077
+    },
+    "2026H2": {
+     "n": 6,
+     "per_wk": 0.35,
+     "win": 0.0,
+     "pf": 0.0,
+     "net": -630,
+     "mo": -154,
+     "dd": -630,
+     "avg_risk_pts": 51.8,
+     "avg_R": -1.0
+    },
+    "NovDec": {
+     "n": 1,
+     "per_wk": 0.17,
+     "win": 100.0,
+     "pf": null,
+     "net": 316,
+     "mo": 221,
+     "dd": 0,
+     "avg_risk_pts": 79.2,
+     "avg_R": 2.0
+    }
+   },
+   "spans400": {
+    "2021-25": {
+     "n": 108,
+     "per_wk": 0.52,
+     "win": 40.7,
+     "pf": 1.13,
+     "net": 2803,
+     "mo": 56,
+     "dd": -4637,
+     "avg_risk_pts": 47.6,
+     "avg_R": 0.123
+    },
+    "2026H1": {
+     "n": 13,
+     "per_wk": 0.53,
+     "win": 30.8,
+     "pf": 0.85,
+     "net": -475,
+     "mo": -81,
+     "dd": -1825,
+     "avg_risk_pts": 56.4,
+     "avg_R": -0.077
+    },
+    "2026H2": {
+     "n": 6,
+     "per_wk": 0.35,
+     "win": 0.0,
+     "pf": 0.0,
+     "net": -2047,
+     "mo": -500,
+     "dd": -2047,
+     "avg_risk_pts": 51.8,
+     "avg_R": -1.0
+    },
+    "NovDec": {
+     "n": 1,
+     "per_wk": 0.17,
+     "win": 100.0,
+     "pf": null,
+     "net": 628,
+     "mo": 440,
+     "dd": 0,
+     "avg_risk_pts": 79.2,
+     "avg_R": 2.0
+    }
+   },
+   "spans800": {
+    "2021-25": {
+     "n": 108,
+     "per_wk": 0.52,
+     "win": 40.7,
+     "pf": 1.13,
+     "net": 5918,
+     "mo": 119,
+     "dd": -9357,
+     "avg_risk_pts": 47.6,
+     "avg_R": 0.123
+    },
+    "2026H1": {
+     "n": 13,
+     "per_wk": 0.53,
+     "win": 30.8,
+     "pf": 0.85,
+     "net": -991,
+     "mo": -169,
+     "dd": -3823,
+     "avg_risk_pts": 56.4,
+     "avg_R": -0.077
+    },
+    "2026H2": {
+     "n": 6,
+     "per_wk": 0.35,
+     "win": 0.0,
+     "pf": 0.0,
+     "net": -4465,
+     "mo": -1090,
+     "dd": -4465,
+     "avg_risk_pts": 51.8,
+     "avg_R": -1.0
+    },
+    "NovDec": {
+     "n": 1,
+     "per_wk": 0.17,
+     "win": 100.0,
+     "pf": null,
+     "net": 1256,
+     "mo": 879,
+     "dd": 0,
+     "avg_risk_pts": 79.2,
+     "avg_R": 2.0
+    }
+   },
+   "spans800_mini": {
+    "2021-25": {
+     "n": 108,
+     "per_wk": 0.52,
+     "win": 40.7,
+     "pf": 1.15,
+     "net": 7035,
+     "mo": 141,
+     "dd": -8942,
+     "avg_risk_pts": 47.6,
+     "avg_R": 0.123
+    },
+    "2026H1": {
+     "n": 13,
+     "per_wk": 0.53,
+     "win": 30.8,
+     "pf": 0.87,
+     "net": -876,
+     "mo": -150,
+     "dd": -3723,
+     "avg_risk_pts": 56.4,
+     "avg_R": -0.077
+    },
+    "2026H2": {
+     "n": 6,
+     "per_wk": 0.35,
+     "win": 0.0,
+     "pf": 0.0,
+     "net": -4379,
+     "mo": -1069,
+     "dd": -4379,
+     "avg_risk_pts": 51.8,
+     "avg_R": -1.0
+    },
+    "NovDec": {
+     "n": 1,
+     "per_wk": 0.17,
+     "win": 100.0,
+     "pf": null,
+     "net": 1256,
+     "mo": 879,
+     "dd": 0,
+     "avg_risk_pts": 79.2,
+     "avg_R": 2.0
+    }
+   },
+   "eval25": {
+    "2021-25": {
+     "starts": 1017,
+     "pass10": 2.5,
+     "fail10": 0.0,
+     "pass30": 6.3,
+     "fail30": 0.0,
+     "med_days": 13
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 57,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "eval50": {
+    "2021-25": {
+     "starts": 1017,
+     "pass10": 3.4,
+     "fail10": 0.0,
+     "pass30": 10.8,
+     "fail30": 0.0,
+     "med_days": 15
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 57,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "eval50_mini": {
+    "2021-25": {
+     "starts": 1017,
+     "pass10": 3.4,
+     "fail10": 0.0,
+     "pass30": 10.8,
+     "fail30": 0.0,
+     "med_days": 15
+    },
+    "2026H1": {
+     "starts": 94,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "2026H2": {
+     "starts": 57,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    },
+    "NovDec": {
+     "starts": 1,
+     "pass10": 0.0,
+     "fail10": 0.0,
+     "pass30": 0.0,
+     "fail30": 0.0,
+     "med_days": null
+    }
+   },
+   "overlap": {
+    "trade_days": 128,
+    "off_lit_atlas_pct": 11.7,
+    "corr_daily_R": 0.037
+   },
+   "total_net": 1573,
+   "placebo_p": 0.2557,
+   "holm_p": 0.2557,
+   "survivor": false
+  }
+ },
+ "PORT": {
+  "members": [
+   "EXF"
+  ],
+  "spans": {
+   "2021-25": {
+    "n": 222,
+    "per_wk": 1.06,
+    "win": 28.4,
+    "pf": 0.92,
+    "net": -657,
+    "mo": -13,
+    "dd": -2118,
+    "avg_risk_pts": 30.4,
+    "avg_R": -0.162
+   },
+   "2026H1": {
+    "n": 29,
+    "per_wk": 1.18,
+    "win": 31.0,
+    "pf": 1.15,
+    "net": 283,
+    "mo": 48,
+    "dd": -1039,
+    "avg_risk_pts": 56.7,
+    "avg_R": -0.16
+   },
+   "2026H2": {
+    "n": 20,
+    "per_wk": 1.16,
+    "win": 35.0,
+    "pf": 1.08,
+    "net": 84,
+    "mo": 21,
+    "dd": -412,
+    "avg_risk_pts": 46.5,
+    "avg_R": -0.136
+   },
+   "NovDec": {
+    "n": 5,
+    "per_wk": 0.83,
+    "win": 20.0,
+    "pf": 0.93,
+    "net": -22,
+    "mo": -15,
+    "dd": -249,
+    "avg_risk_pts": 44.5,
+    "avg_R": -0.4
+   }
+  },
+  "spans_mini": {
+   "2021-25": {
+    "n": 222,
+    "per_wk": 1.06,
+    "win": 28.4,
+    "pf": 0.96,
+    "net": -339,
+    "mo": -7,
+    "dd": -1949,
+    "avg_risk_pts": 30.4,
+    "avg_R": -0.162
+   },
+   "2026H1": {
+    "n": 29,
+    "per_wk": 1.18,
+    "win": 31.0,
+    "pf": 1.17,
+    "net": 324,
+    "mo": 55,
+    "dd": -1019,
+    "avg_risk_pts": 56.7,
+    "avg_R": -0.16
+   },
+   "2026H2": {
+    "n": 20,
+    "per_wk": 1.16,
+    "win": 35.0,
+    "pf": 1.11,
+    "net": 113,
+    "mo": 28,
+    "dd": -396,
+    "avg_risk_pts": 46.5,
+    "avg_R": -0.136
+   },
+   "NovDec": {
+    "n": 5,
+    "per_wk": 0.83,
+    "win": 20.0,
+    "pf": 0.95,
+    "net": -15,
+    "mo": -10,
+    "dd": -245,
+    "avg_risk_pts": 44.5,
+    "avg_R": -0.4
+   }
+  },
+  "spans400": {
+   "2021-25": {
+    "n": 222,
+    "per_wk": 1.06,
+    "win": 28.4,
+    "pf": 0.67,
+    "net": -18799,
+    "mo": -377,
+    "dd": -22054,
+    "avg_risk_pts": 30.4,
+    "avg_R": -0.162
+   },
+   "2026H1": {
+    "n": 29,
+    "per_wk": 1.18,
+    "win": 31.0,
+    "pf": 0.59,
+    "net": -2956,
+    "mo": -505,
+    "dd": -4389,
+    "avg_risk_pts": 56.7,
+    "avg_R": -0.16
+   },
+   "2026H2": {
+    "n": 20,
+    "per_wk": 1.16,
+    "win": 35.0,
+    "pf": 0.74,
+    "net": -1219,
+    "mo": -298,
+    "dd": -1914,
+    "avg_risk_pts": 46.5,
+    "avg_R": -0.136
+   },
+   "NovDec": {
+    "n": 5,
+    "per_wk": 0.83,
+    "win": 20.0,
+    "pf": 0.4,
+    "net": -863,
+    "mo": -604,
+    "dd": -1070,
+    "avg_risk_pts": 44.5,
+    "avg_R": -0.4
+   }
+  },
+  "spans800": {
+   "2021-25": {
+    "n": 222,
+    "per_wk": 1.06,
+    "win": 28.4,
+    "pf": 0.69,
+    "net": -37851,
+    "mo": -760,
+    "dd": -44602,
+    "avg_risk_pts": 30.4,
+    "avg_R": -0.162
+   },
+   "2026H1": {
+    "n": 29,
+    "per_wk": 1.18,
+    "win": 31.0,
+    "pf": 0.68,
+    "net": -4768,
+    "mo": -814,
+    "dd": -8573,
+    "avg_risk_pts": 56.7,
+    "avg_R": -0.16
+   },
+   "2026H2": {
+    "n": 20,
+    "per_wk": 1.16,
+    "win": 35.0,
+    "pf": 0.72,
+    "net": -2772,
+    "mo": -677,
+    "dd": -3988,
+    "avg_risk_pts": 46.5,
+    "avg_R": -0.136
+   },
+   "NovDec": {
+    "n": 5,
+    "per_wk": 0.83,
+    "win": 20.0,
+    "pf": 0.48,
+    "net": -1568,
+    "mo": -1097,
+    "dd": -2270,
+    "avg_risk_pts": 44.5,
+    "avg_R": -0.4
+   }
+  },
+  "spans800_mini": {
+   "2021-25": {
+    "n": 222,
+    "per_wk": 1.06,
+    "win": 28.4,
+    "pf": 0.72,
+    "net": -32839,
+    "mo": -659,
+    "dd": -40635,
+    "avg_risk_pts": 30.4,
+    "avg_R": -0.162
+   },
+   "2026H1": {
+    "n": 29,
+    "per_wk": 1.18,
+    "win": 31.0,
+    "pf": 0.7,
+    "net": -4439,
+    "mo": -758,
+    "dd": -8287,
+    "avg_risk_pts": 56.7,
+    "avg_R": -0.16
+   },
+   "2026H2": {
+    "n": 20,
+    "per_wk": 1.16,
+    "win": 35.0,
+    "pf": 0.74,
+    "net": -2514,
+    "mo": -614,
+    "dd": -3831,
+    "avg_risk_pts": 46.5,
+    "avg_R": -0.136
+   },
+   "NovDec": {
+    "n": 5,
+    "per_wk": 0.83,
+    "win": 20.0,
+    "pf": 0.49,
+    "net": -1525,
+    "mo": -1067,
+    "dd": -2242,
+    "avg_risk_pts": 44.5,
+    "avg_R": -0.4
+   }
+  },
+  "eval25": {
+   "2021-25": {
+    "starts": 1017,
+    "pass10": 1.7,
+    "fail10": 0.0,
+    "pass30": 5.3,
+    "fail30": 0.0,
+    "med_days": 13
+   },
+   "2026H1": {
+    "starts": 94,
+    "pass10": 0.0,
+    "fail10": 0.0,
+    "pass30": 0.0,
+    "fail30": 0.0,
+    "med_days": null
+   },
+   "2026H2": {
+    "starts": 57,
+    "pass10": 0.0,
+    "fail10": 0.0,
+    "pass30": 0.0,
+    "fail30": 0.0,
+    "med_days": null
+   },
+   "NovDec": {
+    "starts": 1,
+    "pass10": 0.0,
+    "fail10": 0.0,
+    "pass30": 0.0,
+    "fail30": 0.0,
+    "med_days": null
+   }
+  },
+  "eval50": {
+   "2021-25": {
+    "starts": 1017,
+    "pass10": 1.7,
+    "fail10": 0.0,
+    "pass30": 5.3,
+    "fail30": 0.0,
+    "med_days": 13
+   },
+   "2026H1": {
+    "starts": 94,
+    "pass10": 0.0,
+    "fail10": 0.0,
+    "pass30": 0.0,
+    "fail30": 0.0,
+    "med_days": null
+   },
+   "2026H2": {
+    "starts": 57,
+    "pass10": 0.0,
+    "fail10": 0.0,
+    "pass30": 0.0,
+    "fail30": 0.0,
+    "med_days": null
+   },
+   "NovDec": {
+    "starts": 1,
+    "pass10": 0.0,
+    "fail10": 0.0,
+    "pass30": 0.0,
+    "fail30": 0.0,
+    "med_days": null
+   }
+  },
+  "eval50_mini": {
+   "2021-25": {
+    "starts": 1017,
+    "pass10": 1.7,
+    "fail10": 0.0,
+    "pass30": 5.5,
+    "fail30": 0.0,
+    "med_days": 13
+   },
+   "2026H1": {
+    "starts": 94,
+    "pass10": 0.0,
+    "fail10": 0.0,
+    "pass30": 0.0,
+    "fail30": 0.0,
+    "med_days": null
+   },
+   "2026H2": {
+    "starts": 57,
+    "pass10": 0.0,
+    "fail10": 0.0,
+    "pass30": 0.0,
+    "fail30": 0.0,
+    "med_days": null
+   },
+   "NovDec": {
+    "starts": 1,
+    "pass10": 0.0,
+    "fail10": 0.0,
+    "pass30": 0.0,
+    "fail30": 0.0,
+    "med_days": null
+   }
+  },
+  "overlap": {
+   "trade_days": 272,
+   "off_lit_atlas_pct": 19.1,
+   "corr_daily_R": 0.004
+  },
+  "total_net": -312,
+  "placebo_p": 0.01,
+  "survivor_shape": false
+ },
+ "profile_facts": {
+  "2021-25": {
+   "sessions": 1036,
+   "excess_hi_pct": 47.2,
+   "excess_lo_pct": 54.4,
+   "poor_hi_pct": 13.8,
+   "poor_lo_pct": 9.0,
+   "P_pct": 11.8,
+   "b_pct": 8.2,
+   "row_pts_median": 6.25
+  },
+  "2026H1": {
+   "sessions": 123,
+   "excess_hi_pct": 44.7,
+   "excess_lo_pct": 65.0,
+   "poor_hi_pct": 12.2,
+   "poor_lo_pct": 8.1,
+   "P_pct": 22.8,
+   "b_pct": 9.8,
+   "row_pts_median": 9.5
+  },
+  "2026H2": {
+   "sessions": 86,
+   "excess_hi_pct": 46.5,
+   "excess_lo_pct": 61.6,
+   "poor_hi_pct": 15.1,
+   "poor_lo_pct": 10.5,
+   "P_pct": 15.1,
+   "b_pct": 9.3,
+   "row_pts_median": 9.5
+  },
+  "NovDec": {
+   "sessions": 30,
+   "excess_hi_pct": 60.0,
+   "excess_lo_pct": 46.7,
+   "poor_hi_pct": 20.0,
+   "poor_lo_pct": 6.7,
+   "P_pct": 6.7,
+   "b_pct": 10.0,
+   "row_pts_median": 15.75
+  }
+ }
+}

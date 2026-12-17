@@ -1,0 +1,91 @@
+# Night 1217 edge tests: results (paper research only, nothing live changed)
+
+Pre-registered in `DESIGN.md` (commit 4682c249) before any run. Data: TradingView NQ1! 5m 2021-10-18 .. 2026-12-15 (complete RTH
+sessions), costs in ($2.90 a micro round trip = MFFU $1.90 + 1 tick each side). Spans: 2021-25 / **2026 Jan-Jun (pick)** /
+**2026 Jul-Oct (check)** / Nov-Dec 15 (extra). Bar for a "candidate for the owner's yes": net > 0 and PF >= 1.15 in all three spans,
+>= 10 trades in each 2026 half, coin-flip placebo Holm p < 0.05, 2-4 trades a week.
+
+## Bottom line (so far)
+| What | Result |
+|---|---|
+| New Market Profile rules (real TPO time profiles, never used as a trade condition here) | **0 of 3 pass** |
+| Predictability map (every time of day, 34 cells) | only lead = big opening move -> continues to the close; the repo's known Drive-T effect (real, too thin for prop risk) |
+| NQ minis instead of micros ($4.68 a mini vs $19 for 10 micros) | halves the cost, rescues **nothing**: the 7 earlier AMT rules lose even at ZERO cost in at least one span |
+| Other markets (MGC, MCL, M2K, MYM, 6E, ZN) | **needs data**: none in the repo, no free legit intraday futures source reachable; one-command battery being built for the owner's NinjaTrader export |
+| Research helper candidates | see section 5 (arrive ~01:30 ET) |
+
+## 1. Tested tonight: Market Profile on real TPO (time) profiles
+Every earlier AMT test here used a volume profile approximated from 5m bars. A TPO profile only needs each 30-minute period's
+high and low, which the 5m bars give exactly, so 2021-25 gets the same profile as 2026. Row size = ADR14 / 40 (median 6.25 pts in
+2021-25, 9.5 in 2026, 15.75 in Nov-Dec). How often the conditions occur: excess high 45-60% of sessions, excess low 47-65%, poor
+high 12-20%, poor low 7-11%, P-shape 7-23%, b-shape 8-10%.
+
+Per micro (n / trades a week / PF / net $ / $ a month / max DD $):
+
+| Rule | 2021-25 | 2026 Jan-Jun (pick) | 2026 Jul-Oct (check) | Nov-Dec 15 | placebo p (Holm) | verdict |
+|---|---|---|---|---|---|---|
+| EXF excess holds (fade the first test of yesterday's tail) | 222 / 1.06 / 0.92 / -$657 / -$13 / -$2,118 | 29 / 1.18 / 1.15 / +$283 / +$48 / -$1,039 | 20 / 1.16 / 1.08 / +$84 / +$21 / -$412 | 5 / 0.83 / 0.93 / -$22 | 0.010 (0.030) | REJECTED |
+| PRB poor extreme breaks | 42 / 0.20 / 1.34 / +$737 / +$15 / -$806 | 2 / 0.08 / 0.56 / -$80 | 2 / 0.12 / 1.36 / +$62 | 3 / 0.50 / 2.50 / +$269 | 0.101 (0.202) | REJECTED (too rare) |
+| SHAPE P / b next-day continuation | 108 / 0.52 / 1.39 / +$2,105 / +$42 / -$771 | 13 / 0.53 / 0.80 / -$207 | 6 / 0.35 / 0.00 / -$639 | 1 / +$314 | 0.256 (0.256) | REJECTED |
+| control POF poor extreme fade | 45 / 0.22 / 1.06 / +$45 | 4 / 0.16 / 2.07 / +$107 | 3 / 0.17 / 4.35 / +$159 | 2 / +$96 | 0.001 | control (too rare) |
+| control EXB excess extreme breaks | 155 / 0.74 / 0.92 / -$726 | 23 / 0.93 / 1.53 / +$797 | 15 / 0.87 / 1.48 / +$586 | 2 / -$349 | 0.150 | control |
+| PORT (candidates positive with PF >= 1.10 in Jan-Jun = EXF only) | = EXF | | | | | REJECTED |
+
+At a fixed $400 risk a trade (25K-size): EXF -$18,799 / -$2,956 / -$1,219 (PF 0.67 / 0.59 / 0.74: its small-stop trades are the
+losers), PRB +$4,335 / +$351 / +$361 (2 trades a half), SHAPE +$2,803 / -$475 / -$2,047. MFFU eval (risk 0.4 x room, a start on
+every session): no rule passes a Builder 50K within 10 sessions more than 3.4% of the time (they trade ~1 a week); 0% fail
+(the 40%-of-room sizing shrinks to 0 micros before the floor). Overlap with LIT + ATLAS days: daily correlation 0.00-0.04.
+
+- **EXF (excess holds).** Dalton: a tail of 2+ single prints at the day's extreme = the auction ended there with conviction, so the
+  next test should hold. The fade does beat its coin-flip twin (placebo p 0.01, Holm 0.03: going WITH the tail retest is worse), but
+  it does not make money. Per micro the gross edge is ~0 in 2021-25 (-0.03 pt a trade) and +3.5 to +6.3 pts in 2026 against 1.45 pts
+  of costs (PF 0.92 / 1.15 / 1.08; with minis 0.96 / 1.17 / 1.11). At the repo's sizing (fixed $ risk, size follows the stop) it
+  loses in EVERY span: -0.16 / -0.16 / -0.14 R a trade, because its small-stop trades are the losers. REJECTED.
+- **PRB (poor extreme breaks).** A flat, tail-less extreme is "unfinished business", so a break should run. 2021-25 PF 1.34 on 42
+  trades, but only 4 trades in all of 2026 Jan-Oct (2026's wide ranges leave few poor extremes that today's session breaks before
+  noon). Fails the trade count by a mile. REJECTED (the opposite control EXB, breaks through EXCESS, made money in 2026 and lost in
+  2021-25: Dalton's poor-vs-excess split does not hold up as a trade rule).
+- **SHAPE (P / b continuation).** Yesterday's P-shaped (short covering) or b-shaped (long liquidation) profile, trade its
+  direction from 10:00. 2021-25 PF 1.39 (+$2,105 a micro), then 2026 Jan-Jun PF 0.80 and Jul-Oct 0 of 6. The same 2021-25-only
+  shape as most rejected ideas. REJECTED.
+
+## 2. Look deeper: the NQ predictability map (predmap.md, predmap.json)
+Instead of one more named setup: for each time of day, how far does NQ keep going (or snap back) after its 30% biggest moves, vs the
+1.45 pts a micro round trip costs? 34 cells x 4 spans (mean forward pts in the move's direction, t-stat):
+
+- **Only lead (same sign and > cost in all three spans): a big move from the 09:30 open, measured at 09:45 / 10:00 / 10:30 / 11:00,
+  keeps going to the close**: +15.7 / +16.2 / +27.7 / +16.8 pts in 2021-25 (t 1.2-2.7), +24.7 / +25.9 / +18.1 / +2.2 in 2026 H1
+  (t 0.1-0.6), +26.3 / +52.2 / +8.9 / +7.9 in Jul-Oct (t 0.2-1.4). This is the repo's known Drive-T / opening-drive effect
+  (2026-12-07: PF 1.19 / 1.84 / 1.25, "real but thin", paper shadow). Not new; its noise (t < 1.5 in 2026) is why it cannot carry
+  prop-firm size.
+- Everything else is noise or flips sign between spans: the next-30-minute cells are all within +/- 1 to 28 pts with |t| < 2 and no
+  consistent sign; the Gao first-30 -> last-30 cell is -2.3 / -2.0 / +12.4 (wrong sign 2021-25, as found 11-17); overnight -> RTH is
+  a 2021-25-only reversal (-25 pts, t -2.0; = the rejected gap fade).
+- **Cost wall** (gross edge a trade needs just to pay costs): 5-pt stop 0.29 R (minis 0.15 R), 10-pt 0.145 R (0.073), 20-pt
+  0.072 R (0.037), 40-pt 0.036 R (0.018). The tight-stop families that died here needed 0.1-0.3 R of gross edge per trade; the map
+  shows the only persistent effect is a drift of a few % of ADR that needs wide stops.
+
+## 3. The NQ mini cost lever (minis.py, minis.json)
+MFFU charges $4.68 a round trip for one NQ (= 10 micros of exposure) vs $19.00 for 10 MNQ: $1.47 instead of $2.90 a
+micro-equivalent with the 1-tick slippage. Re-scored the 7 day-1215 AMT rules unchanged at micro cost / mini cost / ZERO cost:
+**none passes even at zero cost** (gross PF 2021-25 / Jan-Jun / Jul-Oct: ORR 0.80 / 2.03 / 0.32, OTD 1.04 / 0.75 / 0.15, ONI 0.84 /
+0.52 / 8.21 (5 trades), NPOC 0.99 / 0.25 / 0.70, BALGO 1.02 / 3 trades / 1, BALFAIL 0.62 / 0 / 0, VMIG 1.07 / 1.49 / 0.40). Those rules
+have no edge to rescue. Minis are worth using anyway for any rule at >= 10 micros (the 50K eval sizes, stops under ~35 pts):
+the LIT study (lit-money-batch2) put that at +$36 / +$12 a month for LIT.
+
+## 4. Other markets
+- Repo: no CL / GC / RTY / YM / 6E / ZN futures bars (data/, data/tv_exports, data/ltf, data/clean checked); ES 5m only from
+  2025-04-14.
+- Free legit source: cmegroup.com and stooq.com refuse from this container; EIA (eia.gov) has free NYMEX crude settlements but daily
+  closes only (no intraday, no prop-legal day trade can be tested on them); FRED has spot prices, not futures. Yahoo / CFD sources are
+  banned. **None exists** that meets the rules.
+- Hands-only step = the owner's 10-minute NinjaTrader export (docs/OTHER_MARKETS.md). The one-command tool already runs LIT on it;
+  tonight adds a battery (tools/other_markets_battery.py, in progress) that also runs the 7 day-1215 AMT rules + tonight's TPO rules
+  on the same export with that market's tick, $ per point, costs and pit-session hours.
+
+## 5. Research helper candidates (night-1217-edge-research)
+Pending (CANDIDATES.md expected from ~01:30 ET).
+
+## Files
+DESIGN.md (pre-registration) · tpo.py -> results_tpo.json · predmap.py -> predmap.json / predmap.md · minis.py -> minis.json ·
+INVENTORY.md (what was tested before, family -> verdict).
