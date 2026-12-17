@@ -1,20 +1,23 @@
-"""WEEKLY COMMAND, the Planner rebuilt (day-wcmd 2026-12-14, owner: "Get this working now"; references 01-04 + SPEC):
-renaissance/planner.html + planner.js (the shell) + wcweek.js (Weekly) + wcday.js (Daily, Focus Day) + wc.css (Executive Monochrome)
-+ planui.js (builders) + plancore.js (weeks, days, wins, waiting-on). The departments (Tasks, Goals, More) have their own suite.
+"""WEEKLY COMMAND, the Planner rebuilt (day-wcmd 2026-12-14, owner: "Get this working now"; references 01-04 + SPEC), reorganised night 12-17
+(owner: "more organized ... easily read"): renaissance/planner.html + planner.js (the shell: Today · Week · Goals · Later · More, Today first)
++ wcday.js (Today, the day blocks) + wcweek.js (Week) + wc.css (one theme block: colours, font, sizes) + planui.js (builders) + plancore.js
+(weeks, days, wins, waiting-on). The departments (Later, Goals, More) have their own suite.
 
     python -X utf8 -m tests.test_weekly_command          (about 2 min; no network: every request off the local port is aborted)
 
-a. static: the page (light only, wc.css after plan.css, Inter, the header with search + quick create, the 5-destination nav, the ONE
-   bottom bar = the site's 6-tab bar, botlight), the SPEC colour tokens and their contrast, no outside host but Google Fonts, no innerHTML,
-   no 'BLITZ', no account-like number, no sample entries, storage only in planui.js, one copy of the store (every import of a module carries the same ?v).
+a. static: the page (light only, wc.css after plan.css, Inter, the header with search, the one-thumb Add button, the 5-destination nav in
+   the order Today · Week · Goals · Later · More, the ONE bottom bar = the site's 6-tab bar, botlight), the SPEC colour tokens and their
+   contrast, no outside host but Google Fonts, no innerHTML, no 'BLITZ', no account-like number, no sample entries, storage only in planui.js,
+   one copy of the store (every import of a module carries the same ?v).
 b. node (plancore.js): a blank plan has no weeks / days / wins / waiting; the old one-line day focus is copied into the day plan and
    kept; bad weeks / wins / waiting rows are dropped; week labels across months and years; key deadlines (overdue / today / soon);
    the day's top 3 (set slots, then pinned tasks, never more than 3); the suggested focus carries a reason; habits shown carry forward.
-c. Chromium at 390x844 and 430x932 (New York time, the clock pinned to 10:42 AM): EMPTY phone -> Weekly, Daily, Focus Day with 0 errors,
+c. Chromium at 390x844 and 430x932 (New York time, the clock pinned to 10:42 AM): EMPTY phone -> Week, Today, the day blocks with 0 errors,
    no sideways scroll, taps >= 44 px, only local requests, every panel an empty state with its add button and no invented rows; the
-   routes (old hashes redirect, every More department opens); add a task / win / waiting-on / weekly goal / priorities / daily focus ->
-   they appear -> survive a reload, in the one task list Home reads; search finds them; an older save migrates (day focus, old tasks,
-   the old planner) with nothing lost; private mode still draws; a dark phone or an old 'dark' choice still gets the light page.
+   routes (old hashes redirect, no hash = Today, every More department opens, Time blocks -> the block view and back); add a task / win /
+   waiting-on / weekly goal / priorities / focus -> they appear -> survive a reload, in the one task list Home reads; search finds them;
+   an older save migrates (day focus, old tasks, the old planner) with nothing lost; private mode still draws; a dark phone or an old
+   'dark' choice still gets the light page.
 """
 from __future__ import annotations
 
@@ -40,7 +43,7 @@ SVGNS = "http://www.w3.org/2000/svg"
 MINE = ["planner.html", "planner.js", "wcweek.js", "wcday.js", "wc.css", "planui.js", "plancore.js", "WC_UI.md"]
 SPEC = {"wc-bg": "#FAFAFA", "wc-surface": "#FFFFFF", "wc-surface2": "#F3F4F5", "wc-text": "#111111", "wc-text2": "#60656C", "wc-black": "#101010",
         "wc-border": "#E1E3E6", "wc-blue": "#326D98", "wc-blue-l": "#E4EEF8", "wc-green": "#538365", "wc-amber": "#B58A42", "wc-red": "#B85C5C"}
-ROUTES = [("weekly", "Weekly Command"), ("daily", "Daily Command"), ("daily/focus", "Focus Day")]
+ROUTES = [("weekly", "This week"), ("daily", "Today"), ("daily/focus", "Day blocks")]
 DEPTS = ["calendar", "projects", "focus", "habits", "finance", "notes", "decisions", "reviews", "opportunities", "analytics", "growth", "settings"]
 
 
@@ -70,9 +73,10 @@ def static():
           and h.find('href="base.css') < h.find('href="plan.css') < h.find('href="wc.css?v=') and 'class="t-zen pl wc"' in h and "family=Inter" in h and "Fraunces" not in h)
     nav = re.search(r'<nav class="wc-dnav"[^>]*>(.*?)</nav>', h, re.S)
     hrefs = re.findall(r'<a href="#(\w+)" data-r="\1"', nav.group(1) if nav else "")
-    check("a. the header: title + subtitle, a search button and a quick-create button (aria-labels); the department nav has exactly Weekly · Daily · Tasks · Goals · More",
-          'id="wcTitle"' in h and 'id="wcSub"' in h and re.search(r'<button[^>]*id="wcSearch"[^>]*aria-label="Search', h) and re.search(r'<button[^>]*id="wcAdd"[^>]*aria-label="', h)
-          and hrefs == ["weekly", "daily", "tasks", "goals", "more"], hrefs)
+    navl = re.findall(r'data-r="\w+">(?:<svg.*?</svg>)?<span>([^<]+)</span>', nav.group(1) if nav else "", re.S)
+    check("a. the header: title + subtitle and a search button; the one-thumb Add button (quick create, #wcAdd, labelled); the planner nav has exactly Today · Week · Goals · Later · More (night 12-17)",
+          'id="wcTitle"' in h and 'id="wcSub"' in h and re.search(r'<button[^>]*id="wcSearch"[^>]*aria-label="Search', h) and re.search(r'<button[^>]*class="wc-fab"[^>]*id="wcAdd"[^>]*aria-label="', h)
+          and hrefs == ["daily", "weekly", "goals", "tasks", "more"] and navl == ["Today", "Week", "Goals", "Later", "More"], (hrefs, navl))
     check("a. ONE bottom bar: the site's 6-tab bar (Planner current) and no other tab bar or <li><a> list (the department nav is plain links); the botlight pill once; ren-live.js + planner.js?v= module",
           h.count('class="tabbar"') == 1 and h.count('<li><a href="') == 6 and '<a href="planner.html" aria-current="page">' in h and h.count("data-botlight") == 1
           and 'src="ren-live.js"' in h and re.search(r'<script type="module" src="planner\.js\?v=\d+"', h))
@@ -228,7 +232,7 @@ def browser():
                           bars["title"] == title and not pe and side and not tp and not [u for u in off if not u.startswith(FONTS)], (bars["title"], pe[:3], tp[:4], side, off[:3]))
                     check(f"c. EMPTY {route} {w}x{hh}: ONE bottom bar (the site's tab bar: white, black active), no other fixed bar at the bottom; the nav marks the destination",
                           bars["tabbars"] == 1 and not bars["fixedLow"] and bars["bg"] in ("rgba(255, 255, 255, 0.97)", "rgb(255, 255, 255)") and bars["on"] == "rgb(16, 16, 16)"
-                          and len(bars["nav"]) == 5 and bars["nav"][1 if route.startswith("daily") else 0].endswith("*"), bars)
+                          and len(bars["nav"]) == 5 and bars["nav"][0 if route.startswith("daily") else 1].endswith("*"), bars)
                     empty = p.evaluate("""(ids) => ids.map((id) => { const e = document.getElementById(id); return [id, !!e, !!(e && e.querySelector('.wc-empty button, .wc-btn, .wc-more')),
                       e ? e.querySelectorAll('.wc-row:not(.sug), .wc-appt, .wc-dl, .wc-hab').length : -1]; })""",
                                        {"weekly": ["wcAppts", "wcGoals", "wcPrios", "wcTasks", "wcHabits", "wcWins", "wcDeadlines", "wcWaiting", "wcReview"],
@@ -238,7 +242,7 @@ def browser():
                 if w == 390:
                     opened(p, "daily")
                     last = p.evaluate("() => { const s = [...document.querySelectorAll('#view > section, #view > div')]; return s.length ? (s[s.length - 1].id || s[s.length - 1].className) : ''; }")
-                    check("c. Daily's last section is the task checklist", last == "wcChecklist", last)
+                    check("c. Today's last section is the task checklist (owner 2026-12-14)", last == "wcChecklist", last)
                     st = p.evaluate(LS)
                     check("c. just looking saves nothing invented: no tasks, no events, goals, wins or waiting-on on the phone", not st["t"] and not st["s"].get("events") and not st["s"].get("goals")
                           and not st["s"].get("wins") and not st["s"].get("waiting"), st)
@@ -248,29 +252,29 @@ def browser():
             # 2. routes: old hashes redirect, every department opens (B's modules, or a clean placeholder)
             ctx, p, errs, seen, off = AK.page(br, origin)
             red = {}
-            for old, new in (("today", "#daily"), ("cal", "#more/calendar"), ("review", "#more/reviews"), ("settings", "#more/settings"), ("nonsense", "#weekly"), ("", "#weekly")):
+            for old, new in (("today", "#daily"), ("cal", "#more/calendar"), ("review", "#more/reviews"), ("settings", "#more/settings"), ("week", "#weekly"), ("nonsense", "#daily"), ("", "#daily")):
                 opened(p, old)
-                red[old] = p.evaluate("() => location.hash") or "#weekly"
-            check("c. old links still land: #today -> Daily, #cal -> Calendar, #review -> Reviews, #settings -> Settings; unknown / none -> Weekly",
-                  red == {"today": "#daily", "cal": "#more/calendar", "review": "#more/reviews", "settings": "#more/settings", "nonsense": "#weekly", "": "#weekly"}, red)
+                red[old] = p.evaluate("() => location.hash") or "#daily"
+            check("c. old links still land: #today -> Today, #cal -> Calendar, #review -> Reviews, #settings -> Settings, #week -> Week; unknown / none -> Today (the landing page since night 12-17)",
+                  red == {"today": "#daily", "cal": "#more/calendar", "review": "#more/reviews", "settings": "#more/settings", "week": "#weekly", "nonsense": "#daily", "": "#daily"}, red)
             bad = []
             for r in ["tasks", "goals", "more"] + [f"more/{d}" for d in DEPTS]:
                 errs.clear()
                 opened(p, r)
                 b = p.evaluate(BARS)
                 txt = p.inner_text("#view").strip()
-                want = {"tasks": "Tasks", "goals": "Goals", "more": "More"}.get(r, "More")
+                want = {"tasks": "Later", "goals": "Goals", "more": "More"}.get(r, "More")
                 if errs or not txt or not b["title"] or not any(n == want + "*" for n in b["nav"]) or b["tabbars"] != 1 or not AK.no_sideways(p):
                     bad.append((r, errs[:2], b["title"], b["nav"], txt[:60]))
-            check(f"c. Tasks, Goals, More and its {len(DEPTS)} departments open inside the shell: a title, content, the right nav item, one bottom bar, no sideways scroll, 0 errors", not bad, bad[:4])
+            check(f"c. Later (#tasks), Goals, More and its {len(DEPTS)} departments open inside the shell: a title, content, the right nav item, one bottom bar, no sideways scroll, 0 errors", not bad, bad[:4])
             opened(p, "daily")
-            p.click(".wc-seg >> text=Focus Day")
+            p.click("#wcSched >> text=Block view")
             p.wait_for_timeout(500)
             fd = p.evaluate(BARS)
-            p.click(".wc-seg >> text=Daily")
+            p.click("#wcBack")
             p.wait_for_timeout(500)
-            check("c. the Daily | Focus Day toggle switches the view and the address (#daily/focus, title 'Focus Day', subtitle 'Time-Blocked Day • …') and back",
-                  fd["hash"] == "#daily/focus" and fd["title"] == "Focus Day" and fd["sub"].startswith("Time-Blocked Day") and p.evaluate("() => location.hash") == "#daily", fd)
+            check("c. Today's Time blocks open the block view of the day (#daily/focus, title 'Day blocks', the date under it) and its back link returns to Today",
+                  fd["hash"] == "#daily/focus" and fd["title"] == "Day blocks" and "Today" in fd["sub"] and p.evaluate("() => location.hash") == "#daily", fd)
             offs_all += off
             ctx.close()
 
@@ -304,6 +308,8 @@ def browser():
             p.click("#wcPrios .wc-empty button")
             p.wait_for_timeout(350)
             save_sheet([("Priority 1", "Deliver client proposal"), ("Priority 2", "Finalize Q1 plan")])
+            p.click("#wcReviewFold > summary")     # wins and waiting-on sit in the "Review the week" fold (night 12-17)
+            p.wait_for_timeout(250)
             wk = {k: p.inner_text(f"#{k}") for k in ("wcTasks", "wcWins", "wcWaiting", "wcGoals", "wcPrios")}
             check("c. added on Weekly: the task (Upcoming Tasks), the win, the waiting-on, the weekly goal and two priorities all show at once",
                   "send the Q1 plan" in wk["wcTasks"] and "Proposal draft completed" in wk["wcWins"] and "Client feedback on the proposal" in wk["wcWaiting"]
@@ -312,6 +318,8 @@ def browser():
             p.wait_for_timeout(300)
             opened(p, "weekly", reload=True)
             st = p.evaluate(LS)
+            p.click("#wcReviewFold > summary")
+            p.wait_for_timeout(250)
             wk2 = p.inner_text("#view")
             task = [t for t in st["t"] if t["text"] == "send the Q1 plan"]
             ws = (D.date.fromisoformat(ny_day()) - D.timedelta(days=D.date.fromisoformat(ny_day()).weekday())).isoformat()
@@ -331,7 +339,7 @@ def browser():
             p.wait_for_timeout(300)
             opened(p, "daily", reload=True)
             st = p.evaluate(LS)
-            check("c. Daily: the task is on today's checklist; accepting the suggested focus and ticking the task survive a reload (days[today].focus + dayFocus, done = true)",
+            check("c. Today: the task is on today's checklist; accepting the suggested focus and ticking the task survive a reload (days[today].focus + dayFocus, done = true)",
                   "send the Q1 plan" in cl and st["s"]["days"][ny_day()]["focus"] == "send the Q1 plan" and st["s"]["dayFocus"][ny_day()] == "send the Q1 plan"
                   and [t["done"] for t in st["t"] if t["text"] == "send the Q1 plan"] == [True] and "send the Q1 plan" in p.inner_text("#wcFocus"), (cl[:200], st["s"].get("days")))
             # search
@@ -368,7 +376,7 @@ def browser():
             ctx, p, errs, seen, off = AK.page(br, origin)
             ctx.add_init_script(PRIVATE)
             opened(p, "weekly")
-            ok = p.evaluate("() => document.getElementById('wcTitle').textContent") == "Weekly Command" and p.query_selector("#wcGoals") is not None
+            ok = p.evaluate("() => document.getElementById('wcTitle').textContent") == "This week" and p.query_selector("#wcGoals") is not None
             check("c. private mode (every storage call throws): Weekly still draws, 0 errors", ok and not errs, errs[:3])
             ctx.close()
             ctx, p, errs, seen, off = AK.page(br, origin, storage={"ren.planner.theme": "dark"})

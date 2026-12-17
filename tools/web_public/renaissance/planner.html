@@ -11,12 +11,13 @@
 <meta name="apple-mobile-web-app-title" content="Olympus">
 <script src="fullscreen.js?v=6" defer></script>
 <meta name="theme-color" content="#FAFAFA">
-<title>Weekly Command · Olympus</title>
-<!-- WEEKLY COMMAND (owner directive 2026-12-14): the Planner is Executive Monochrome, light only (wc.css; the contract is WC_UI.md).
-     plan.css still loads first for the shared sheet / editors; wc.css re-points its tokens; wcdepts.css (Tasks, Goals, More) last. Inter (SF Pro first where the phone has it). -->
+<title>Planner · Olympus</title>
+<!-- THE PLANNER (Weekly Command look, owner 2026-12-14; reorganised night 12-17: Today · Week · Goals · Later · More, Today first).
+     Light only (wc.css: every colour, the font and every size sit in ONE theme block at its top; the contract is WC_UI.md).
+     plan.css still loads first for the shared sheet / editors; wc.css re-points its tokens; wcdepts.css (Later, Goals, More) last. Font: Inter. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="plan.css?v=3">
 <link rel="stylesheet" href="wc.css?v=1">
@@ -28,20 +29,19 @@
   <header class="wc-head">
     <div class="wc-ttl">
       <a class="wc-back" id="wcBack" href="#more" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg><span>More</span></a>
-      <h1 id="wcTitle">Weekly Command</h1>
-      <p class="wc-sub" id="wcSub">Plan • Prioritize • Execute</p>
+      <h1 id="wcTitle">Today</h1>
+      <p class="wc-sub" id="wcSub"></p>
     </div>
     <div class="wc-acts">
       <button type="button" id="wcSearch" aria-label="Search the planner" title="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.4 15.4 20 20"/></svg></button>
-      <button type="button" id="wcAdd" aria-label="Quick create" title="Quick create"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5zM4 10h16M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/></svg></button>
     </div>
   </header>
 
   <nav class="wc-dnav" id="wcNav" aria-label="Planner">
-    <a href="#weekly" data-r="weekly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5zM4 10h16M8 3v4M16 3v4M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17h.01M12 17h.01M16 17h.01"/></svg><span>Weekly</span></a>
-    <a href="#daily" data-r="daily"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5zM4 10h16M8 3v4M16 3v4"/></svg><span>Daily</span></a>
-    <a href="#tasks" data-r="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM8.5 12.5l2.5 2.5 5-5.5"/></svg><span>Tasks</span></a>
+    <a href="#daily" data-r="daily"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5zM4 10h16M8 3v4M16 3v4M12 13.2v2.6l1.6 1"/></svg><span>Today</span></a>
+    <a href="#weekly" data-r="weekly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5zM4 10h16M8 3v4M16 3v4M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17h.01M12 17h.01M16 17h.01"/></svg><span>Week</span></a>
     <a href="#goals" data-r="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12.01v-.02"/></svg><span>Goals</span></a>
+    <a href="#tasks" data-r="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 13.5l2.5-8h12l2.5 8v5h-17zM3.5 13.5H9l1 2h4l1-2h5.5"/></svg><span>Later</span></a>
     <a href="#more" data-r="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01"/></svg><span>More</span></a>
   </nav>
 
@@ -50,6 +50,8 @@
   </div>
   <div data-botlight style="min-height:44px"></div><!-- the bot light (botlight.js, night-botlight) -->
 </main>
+<!-- the one-thumb add (quick create: task, event, priority, goal, win, waiting-on); bottom right above the site's tab bar, not a bar -->
+<button type="button" class="wc-fab" id="wcAdd" aria-label="Add: a task, event, priority or goal" title="Add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
 
 <script type="module" src="ren-live.js"></script>
 <script type="module" src="planner.js?v=4"></script>
