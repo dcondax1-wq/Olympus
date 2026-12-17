@@ -170,3 +170,15 @@ Note: C11 overlaps the day-1215 BALGO / BALFAIL rules (3-day balance, rejected);
 - **Addendum D clarification (23:25 ET, still before any run):** risk window. C11 keeps the main design's 4-120 pt window (its stops
   come from the bracket). C23 and DRV30 have their own stop caps (0.6 x ADR14, often > 120 pts in 2026), so they run WITHOUT the
   window (primary); C23 with the 4-120 window is reported as a side line only.
+
+---
+## ADDENDUM E (written 2026-12-16 23:25 ET, BEFORE this run): a regime switch on tonight's regime-flipping rules
+Tonight's pattern: rules flip sign between 2021-25 and 2026 (C23 gap-and-go -$9,104 / +$1,532 / +$1,017 a micro). The repo
+tested an equity-curve gate on LIT / ATLAS only (2026-12-08 V1, rejected). Question: does "trade a rule only while its own
+recent signals made money" turn a regime-flipper into something that passes? Fixed choices (no tuning):
+- Switch: every signal is computed (shadow); the rule TAKES a signal only if the sum of its previous 40 signals' per-micro net
+  (taken or not) is > 0. The first 40 signals of the history are shadow only.
+- Rules: every rule tonight with >= 150 signals in all (NQ): EXF, EXB (control), DIXL, DIXS, STOCH, CCI, SUPERTREND, ICHIMOKU,
+  HEIKIN, C23 T30-NQ, C23 T60-NQ, DRV30, DRV30-gated, C02v1 a / b (the helper's drive port on NQ 5m). Same costs, spans, bar
+  (net > 0 and PF >= 1.15 per micro in each span, >= 10 trades in each 2026 half, 2-4 a week), coin-flip placebo on the taken
+  trades, Holm over the rules.
