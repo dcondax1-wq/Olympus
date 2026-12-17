@@ -1,0 +1,1164 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBFBFA">
+<title>Olympus D3: Sections</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ==== OLYMPUS 1217 DESIGN KIT (paste verbatim into each direction's <style>, before the direction's own CSS) ====
+   Phone-first. At <=599px wide the app fills the screen; at >=600px it sits in a centered phone frame with an
+   "about this direction" panel beside it. Screens scroll inside .device so transitions can move whole screens. */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+img{display:block;max-width:100%}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+:focus{outline:none}
+:focus-visible{outline:3px solid var(--focus,#1D5BD6);outline-offset:2px;border-radius:inherit}
+
+/* ---- the device ---- */
+.stage{min-height:100%;display:block}
+.device{position:relative;width:100vw;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;
+  background:var(--canvas);color:var(--ink)}
+.screen{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}
+:root{--safe-top:max(env(safe-area-inset-top),12px);--safe-bottom:16px;--home-gap:env(safe-area-inset-bottom,0px)}
+html.has-statusbar{--safe-top:47px;--safe-bottom:16px;--home-gap:34px}
+/* scroll areas end above the home indicator, so no text ever sits under the bar */
+.screen{bottom:var(--home-gap)}
+html.has-statusbar .screen,html.has-statusbar .fade-end{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 14px),transparent)}
+
+/* fake iOS status bar: only inside the desktop frame or with ?shot=1 (a real iPhone draws its own) */
+.statusbar{display:none;position:absolute;left:0;right:0;top:0;height:47px;z-index:90;pointer-events:none;
+  padding:0 28px 0 34px;align-items:center;justify-content:space-between;font:600 16px/1 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;
+  letter-spacing:-.01em;color:var(--ink)}
+html.has-statusbar .statusbar{display:flex}
+.statusbar .sb-r{display:flex;gap:6px;align-items:center}
+.statusbar svg{display:block}
+.homebar{display:none;position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;
+  background:var(--ink);opacity:.9;z-index:90;pointer-events:none}
+html.has-statusbar .homebar{display:block}
+
+/* ---- desktop: phone frame + side panel ---- */
+.about{display:none}
+@media (min-width:600px){
+  body{background:var(--desk,#E7E8EA)}
+  .stage{display:flex;align-items:center;justify-content:center;gap:56px;padding:32px 24px;min-height:100vh;flex-wrap:wrap}
+  .device{width:390px;height:844px;flex:none;border-radius:54px;
+    box-shadow:0 0 0 11px #1C1F23,0 0 0 12px #3A3F46,0 40px 80px -20px rgba(16,24,40,.35),0 18px 36px -18px rgba(16,24,40,.25)}
+  .about{display:block;width:340px;flex:none;color:#1F242B;font-size:16px;line-height:1.55}
+  .about h1{font-size:28px;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em}
+  .about .kicker{font-size:14px;color:#5B6470;margin:0 0 18px}
+  .about h2{font-size:15px;margin:20px 0 4px}
+  .about p{margin:0 0 8px;color:#39404A}
+  .about .ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .about .ctl button,.about .ctl a{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #CDD2D8;background:#fff;
+    font-size:15px;font-weight:600;color:#1F242B;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  .about .ctl button[aria-pressed="true"]{background:#1F242B;color:#fff;border-color:#1F242B}
+  .about .dirs{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid #D5D9DE}
+  .about .dirs a{font-size:14px;padding:8px 10px;border-radius:10px;text-decoration:none;color:#39404A;min-height:44px;display:inline-flex;align-items:center}
+  .about .dirs a[aria-current="page"]{background:#fff;color:#111;font-weight:700}
+}
+
+/* ---- the Olympus emblem on a dark tile (the art is light-on-dark, so on a light UI it always sits on its tile) ---- */
+.oe-tile{--t:40px;position:relative;display:inline-block;flex:none;width:var(--t);height:var(--t);border-radius:calc(var(--t)*.27);
+  background:radial-gradient(120% 90% at 50% 30%,#1B2B3B 0%,#0F1822 55%,#0A1017 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 1px 2px rgba(16,24,40,.18);overflow:hidden}
+.oe-tile .oe{position:absolute;left:50%;top:50%;width:calc(var(--t)*1.02);height:calc(var(--t)*1.02);transform:translate(-50%,-47%);perspective:600px}
+.oe img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.oe .oe-core{transform-origin:50% 35.5%}
+.oe .oe-r0{transform-origin:50% 35.5%;transform:rotate(-7.45deg) rotateX(77.2deg) rotate(25deg)}
+.oe .oe-r1{transform-origin:50% 35.5%;transform:rotate(13.75deg) rotateX(73.7deg) rotate(214deg)}
+@keyframes oeSpin0{from{transform:rotate(-7.45deg) rotateX(77.2deg) rotate(25deg)}to{transform:rotate(-7.45deg) rotateX(77.2deg) rotate(385deg)}}
+@keyframes oeSpin1{from{transform:rotate(13.75deg) rotateX(73.7deg) rotate(214deg)}to{transform:rotate(13.75deg) rotateX(73.7deg) rotate(-146deg)}}
+/* one calm turn of the orbits when the app opens, then still (never loops without a cause) */
+.oe.oe-turn .oe-r0{animation:oeSpin0 2.4s cubic-bezier(.22,.61,.36,1) 1}
+.oe.oe-turn .oe-r1{animation:oeSpin1 3.2s cubic-bezier(.22,.61,.36,1) 1}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important;scroll-behavior:auto!important}
+}
+
+/* ==== D3 "Sections": big titles you tap, money first. Manrope, petrol accent. ==== */
+:root{
+  --canvas:#FBFBFA;--surface:#FFFFFF;--ink:#121417;--ink-2:#576070;--ink-3:#6B7380;--hair:#E6E8EB;
+  --accent:#0B6A85;--accent-tint:#E3F1F5;--track:#E9ECEF;--green:#0B7A3B;--red:#B42318;--amber:#A15C07;--amber-tint:#FDF1DC;
+  --tag:#EDEFF1;--press:rgba(18,20,23,.045);--on-accent:#FFFFFF;--focus:#0B6A85;--field:#8A929C;
+  --toast:#121417;--toast-ink:#FFFFFF;--knob:#FFFFFF;--canvas-0:rgba(251,251,250,0);
+  --gut:20px;--top-h:48px;--sw-h:60px;--sw-hc:52px;
+  /* title sizes: all five fit at 390px (Planner active = 343px of 350); scale down on narrower phones */
+  --tA:clamp(24px,7.18vw,28px);--tI:clamp(13.5px,3.85vw,15px);--tC:clamp(20px,5.64vw,22px);--tP:clamp(5px,1.54vw,6px);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+:root[data-theme="dark"]{
+  --canvas:#121518;--surface:#1A1E22;--ink:#EAEDF0;--ink-2:#A6AFBA;--ink-3:#8D96A1;--hair:#2A3036;
+  --accent:#4FC3E0;--accent-tint:#13313A;--track:#2A3036;--green:#3DD68C;--red:#FF6B6B;--amber:#F0B45A;--amber-tint:#3A2C14;
+  --tag:#242A30;--press:rgba(234,237,240,.06);--on-accent:#0B1A20;--focus:#4FC3E0;--field:#6E7782;
+  --toast:#EAEDF0;--toast-ink:#121518;--knob:#EAEDF0;--canvas-0:rgba(18,21,24,0);
+}
+html,body{font-family:Manrope,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-feature-settings:"tnum" 1}
+@media (max-width:599px){body{background:var(--canvas)}}
+.ico{width:22px;height:22px;flex:none;display:block}
+p{margin:0}
+ul,ol{list-style:none;margin:0;padding:0}
+h1,h2,h3{margin:0}
+.num{font-feature-settings:"tnum" 1;font-variant-numeric:tabular-nums}
+.pos{color:var(--green)} .neg{color:var(--red)}
+
+/* ---- header: top bar + the switcher (fixed over the scrolling page) ---- */
+.hd{position:absolute;left:0;right:0;top:0;z-index:30;padding-top:var(--safe-top)}
+.hd-bg{position:absolute;left:0;right:0;top:0;height:calc(var(--safe-top) + var(--top-h) + var(--sw-h));
+  background:var(--canvas);pointer-events:none;transition:transform .2s var(--ease)}
+.hd-bg::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--hair);opacity:0;transition:opacity .2s var(--ease)}
+.hd.compact .hd-bg{transform:translateY(calc(var(--sw-hc) - var(--sw-h)))}
+.hd.compact .hd-bg::after{opacity:1}
+.top{position:relative;height:var(--top-h);display:flex;align-items:center;justify-content:space-between;padding:0 var(--gut) 0 14px}
+.brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 8px 0 6px;margin:0;border:0;background:none;border-radius:12px;
+  color:var(--ink);font-size:16px;font-weight:700;letter-spacing:-.012em}
+.ask{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 17px 0 13px;margin:0;border:0;border-radius:999px;
+  background:var(--accent-tint);color:var(--accent);font-size:16px;font-weight:700;letter-spacing:-.005em;transition:background-color .2s var(--ease),color .2s var(--ease)}
+.ask .ico{width:20px;height:20px}
+.ask[aria-current="page"]{background:var(--accent);color:var(--on-accent)}
+:root[data-theme="dark"] .ask[aria-current="page"]{background:#1D4C59;color:#EAF7FB}
+
+.sw{position:relative;display:flex;align-items:baseline;height:var(--sw-h);padding:0 0 0 calc(var(--gut) - var(--tP));overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.sw::-webkit-scrollbar{display:none}
+/* a zero-width strut keeps the baseline still in every state (JARVIS greys all five titles to the small size) */
+.sw::before{content:"\200B";flex:none;padding-top:4px;font-size:var(--tA);line-height:1.2;font-weight:800}
+.hd.compact .sw{height:var(--sw-hc)}
+.hd.compact .sw::before{font-size:var(--tC)}
+/* fallback for phones under ~340px: the row scrolls inside itself with soft edges, never a hard cut */
+.sw.fade-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+.sw.fade-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px);mask-image:linear-gradient(90deg,transparent,#000 24px)}
+.sw.fade-l.fade-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 36px),transparent)}
+.tab{position:relative;flex:none;display:inline-flex;align-items:baseline;min-height:44px;min-width:44px;padding:4px var(--tP) 0;margin:0;border:0;background:none;
+  color:var(--ink-2);border-radius:10px}
+.tab .tl{position:relative;display:block;font-size:var(--tI);line-height:1.2;font-weight:600;letter-spacing:-.01em;white-space:nowrap;transform-origin:0 100%}
+.tab.on .tl{font-size:var(--tA);font-weight:800;letter-spacing:-.028em;color:var(--ink)}
+.hd.compact .tab.on .tl{font-size:var(--tC);letter-spacing:-.022em}
+.hd.on-jarvis .tab .tl{color:var(--ink-3)}
+/* the alert dot tucks into the word's top-right corner (every title ends in an x-height letter), so it costs no width */
+.tab .dot{position:absolute;left:calc(100% - 2px);top:calc(.44em - 12.5px);width:8px;height:8px;border-radius:50%}
+.dot.d-crit{background:var(--red)} .dot.d-good{background:var(--green)} .dot.d-attn{background:var(--amber)}
+.uline{position:absolute;left:0;top:0;width:28px;height:3px;border-radius:3px;background:var(--accent);pointer-events:none}
+.sw-end{flex:none;width:calc(var(--gut) - var(--tP));height:1px}
+
+/* ---- pages (the kit ends every .screen at var(--home-gap), above the home indicator) ---- */
+.view.screen{padding:calc(var(--safe-top) + var(--top-h) + var(--sw-h) + 8px) 0 64px;background:var(--canvas)}
+/* text fades out just above the page's bottom edge instead of being cut in half there */
+.fadeout{position:absolute;left:0;right:0;bottom:var(--home-gap);height:28px;z-index:20;pointer-events:none;
+  background:linear-gradient(180deg,var(--canvas-0),var(--canvas))}
+.view[hidden]{display:none!important}
+.lede{margin:0 var(--gut);font-size:20px;line-height:1.4;font-weight:500;letter-spacing:-.016em;color:var(--ink);text-wrap:pretty}
+.lede .s{color:var(--ink-2)}
+.h2{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:40px var(--gut) 12px;
+  font-size:22px;line-height:1.25;font-weight:800;letter-spacing:-.022em}
+.h2 .aside{font-size:15px;line-height:1.3;font-weight:600;letter-spacing:-.005em;color:var(--ink-2);white-space:nowrap}
+.cap{margin:12px var(--gut) 0;font-size:15px;line-height:1.45;color:var(--ink-2)}
+.cap b{font-weight:700}
+.cap.lock{display:flex;align-items:center;gap:8px;margin:-4px var(--gut) 12px}
+.cap.lock .ico{width:18px;height:18px}
+.rows{margin:0 var(--gut)}
+.row{display:block;width:100%;margin:0;padding:16px 0;border:0;border-top:1px solid var(--hair);background:none;text-align:left;color:inherit;border-radius:0}
+button.row{transition:background-color .15s var(--ease)}
+button.row:active{background:var(--press)}
+.r1{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.nm{font-size:17px;line-height:1.35;font-weight:700;letter-spacing:-.014em;font-feature-settings:"tnum" 0}
+.nm .kind{margin-left:6px;font-size:15px;font-weight:600;letter-spacing:0;color:var(--ink-2)}
+.amt{flex:none;font-size:17px;line-height:1.35;font-weight:700;letter-spacing:-.012em;white-space:nowrap}
+.amt .u{font-weight:600;color:var(--ink-2)}
+.pl{flex:none;font-size:20px;line-height:1.2;font-weight:800;letter-spacing:-.022em;white-space:nowrap}
+.trk{display:block;position:relative;height:3px;margin:12px 0 10px;border-radius:3px;background:var(--track);overflow:hidden}
+.trk > i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--accent)}
+.meta{display:block;font-size:15px;line-height:1.4;color:var(--ink-2)}
+.meta + .meta{margin-top:2px}
+.mrow-m{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mrow-m .chev{width:18px;height:18px;margin-right:-3px;color:var(--ink-3)}
+.tag{display:inline-flex;align-items:center;flex:none;height:24px;padding:0 9px;border-radius:999px;background:var(--tag);color:var(--ink-2);
+  font-size:13px;line-height:1;font-weight:700;letter-spacing:.005em;white-space:nowrap}
+.foot{margin:40px var(--gut) 0;font-size:13px;line-height:1.4;color:var(--ink-2)}
+
+/* time-led rows (Coming up, News ahead, Tonight, This week) */
+.trow{display:grid;grid-template-columns:84px 1fr;column-gap:8px;padding:16px 0;border-top:1px solid var(--hair)}
+.trow .tm{display:block;font-size:17px;line-height:1.35;font-weight:700;letter-spacing:-.012em;white-space:nowrap}
+.trow .tm .ap{font-size:13px;font-weight:700;letter-spacing:.01em;color:var(--ink-2)}
+.trow .dy{display:block;margin-top:2px;font-size:15px;line-height:1.35;color:var(--ink-2);white-space:nowrap}
+.trow .tt{display:block;font-size:17px;line-height:1.35;font-weight:600;letter-spacing:-.012em}
+.trow .sb{display:block;margin-top:2px;font-size:15px;line-height:1.4;color:var(--ink-2)}
+
+/* notices: a coloured rule, no box */
+.notes{display:grid;gap:24px;margin:24px var(--gut) 0}
+.slot-top .notes{margin:8px var(--gut) 32px}
+.note{display:grid;grid-template-columns:22px 1fr;column-gap:12px;padding:1px 0 0 14px;border-left:3px solid var(--nc)}
+.note > .ico{width:22px;height:22px;margin-top:1px;color:var(--nc)}
+.n-crit{--nc:var(--red)} .n-good{--nc:var(--green)} .n-attn{--nc:var(--amber)} .n-info{--nc:var(--accent)}
+.nt{font-size:17px;line-height:1.35;font-weight:700;letter-spacing:-.014em}
+.nx{margin-top:4px;font-size:16px;line-height:1.45;color:var(--ink-2)}
+.na{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 -8px}
+.act{min-height:44px;min-width:44px;padding:0;margin:0;border:0;background:none;color:var(--accent);font-size:16px;font-weight:700;letter-spacing:-.008em;text-align:left;border-radius:8px}
+.note.solo{padding-bottom:1px}
+
+/* big numbers in a row (not boxed) */
+.figs{display:flex;margin:24px var(--gut) 0}
+.fig{display:flex;flex-direction:column;min-width:0}
+.fig + .fig{margin-left:clamp(10px,4.1vw,16px);padding-left:clamp(10px,4.1vw,16px);border-left:1px solid var(--hair)}
+.fv{font-size:clamp(19px,5.64vw,22px);line-height:1.15;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+.fl{margin-top:4px;font-size:15px;line-height:1.3;color:var(--ink-2)}
+.stat{display:flex;align-items:baseline;gap:14px;margin:0 var(--gut)}
+.stat .fv{font-size:30px}
+.stat p{font-size:15px;line-height:1.45;color:var(--ink-2)}
+
+/* the money hero */
+.hero{margin:32px var(--gut) 0}
+.big{display:block;font-size:56px;line-height:1;font-weight:800;letter-spacing:-.045em}
+.big-l{display:block;margin-top:8px;font-size:20px;line-height:1.3;font-weight:600;letter-spacing:-.014em;color:var(--ink-2)}
+.trk.wide{height:6px;margin:24px 0 10px}
+.ends{display:flex;justify-content:space-between;gap:12px;font-size:15px;line-height:1.4;color:var(--ink-2)}
+.ends b{color:var(--ink);font-weight:700}
+.hero .cap{margin:8px 0 0}
+
+/* ATLAS payout ladder: one track to $2,100, a tick where the first payout unlocks */
+.lad-t{position:relative;height:3px;margin:12px 0 0;border-radius:3px;background:var(--track)}
+.lad-t > i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--accent)}
+.lad-t > b{position:absolute;top:-4px;width:2px;height:11px;margin-left:-1px;border-radius:1px;background:var(--ink-2)}
+.lad-t > b.end{margin-left:-2px}
+.lad-x{position:relative;height:18px;margin:8px 0 8px;font-size:13px;line-height:18px;color:var(--ink-2)}
+.lad-x span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.lad-x span.end{right:0;transform:none}
+.lad-r{margin:12px 0 4px;padding:4px 0;border-top:1px dashed var(--hair)}
+.lad-r li{display:grid;grid-template-columns:72px 1fr;column-gap:8px;align-items:baseline;padding:6px 0}
+.lad-r .lv{font-size:17px;font-weight:800;letter-spacing:-.015em}
+.lad-r .ld{font-size:15px;color:var(--ink-2)}
+.note-s{display:flex;gap:8px;margin-top:10px;font-size:15px;line-height:1.45;color:var(--ink-2)}
+.note-s .ico{width:18px;height:18px;margin-top:2px;color:var(--accent)}
+
+/* plain value rows (prices, private money, offers) */
+.vrow{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 0;border-top:1px solid var(--hair)}
+.vrow .k{font-size:17px;line-height:1.35;font-weight:600;letter-spacing:-.012em}
+.vrow .v{font-size:17px;line-height:1.35;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.vrow.priv{align-items:center;min-height:56px}
+.vrow.priv .v{display:flex;align-items:center;gap:8px;color:var(--ink-2);font-weight:800}
+.vrow.priv .v > span[aria-hidden]{letter-spacing:-.14em;padding-right:.14em}
+.vrow.priv .v .ico{width:16px;height:16px;color:var(--ink-3)}
+
+/* link grid */
+.links{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;margin:0 var(--gut)}
+.lk{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:52px;padding:0;margin:0;border:0;border-top:1px solid var(--hair);
+  background:none;color:var(--ink);font-size:17px;font-weight:600;letter-spacing:-.012em;text-align:left;border-radius:0}
+.lk .ico{width:18px;height:18px;color:var(--ink-3)}
+.lk:active{background:var(--press)}
+
+/* checkable rows */
+.ck{display:flex;align-items:flex-start;gap:14px;width:100%;min-height:56px;margin:0;padding:16px 0;border:0;border-top:1px solid var(--hair);
+  background:none;text-align:left;color:inherit;border-radius:0}
+.ck .circ{flex:none;display:grid;place-items:center;width:26px;height:26px;margin-top:-1px;border-radius:50%;border:2px solid var(--ink-3);
+  transition:background-color .2s var(--ease),border-color .2s var(--ease)}
+.ck .circ .ico{width:16px;height:16px;color:var(--on-accent);opacity:0;transform:scale(.5);transition:opacity .2s var(--ease),transform .2s var(--ease)}
+.ck[aria-checked="true"] .circ{background:var(--accent);border-color:var(--accent)}
+.ck[aria-checked="true"] .circ .ico{opacity:1;transform:none}
+.ck .tt{display:block;font-size:17px;line-height:1.35;font-weight:600;letter-spacing:-.012em;transition:color .2s var(--ease)}
+.ck[aria-checked="true"] .tt{color:var(--ink-2);text-decoration:line-through;text-decoration-thickness:1.5px}
+.wait .note{margin:0 0 16px}
+
+/* agency */
+.lead{display:grid;grid-template-columns:40px 1fr auto;column-gap:12px;align-items:center;padding:14px 0;border-top:1px solid var(--hair)}
+.score{display:inline-grid;place-items:center;height:26px;min-width:40px;padding:0 8px;border-radius:999px;background:var(--accent-tint);color:var(--accent);
+  font-size:13px;font-weight:800;letter-spacing:.01em;justify-self:start}
+.lead .nm{display:block}
+.call{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 12px 0 10px;margin:0;border:1px solid var(--hair);border-radius:999px;
+  background:none;color:var(--ink-2);font-size:15px;font-weight:700}
+.call .ico{width:18px;height:18px}
+.call:disabled{cursor:not-allowed}
+.big-sm{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:10px;margin:16px var(--gut) 0}
+.big-sm .fv{font-size:30px}
+.big-sm .plus{font-size:20px;font-weight:700;letter-spacing:-.015em;color:var(--ink-2)}
+.pipe{margin:0 var(--gut);font-size:17px;line-height:1.45;font-weight:500;letter-spacing:-.01em}
+.steps li{display:grid;grid-template-columns:28px 1fr auto;column-gap:8px;align-items:baseline;padding:16px 0;border-top:1px solid var(--hair)}
+.steps .sn{font-size:17px;font-weight:800;color:var(--ink-3)}
+.steps .st{font-size:17px;line-height:1.35;font-weight:600;letter-spacing:-.012em}
+.steps .who{font-size:15px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+
+/* planner week strip */
+.week{display:grid;grid-template-columns:repeat(7,1fr);margin:28px calc(var(--gut) - 4px) 0}
+.day{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:76px;padding:4px 0;margin:0;border:0;background:none;color:var(--ink);border-radius:12px}
+.day .dl{font-size:13px;line-height:1.2;font-weight:700;color:var(--ink-2)}
+.day .dn{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font-size:17px;font-weight:700;letter-spacing:-.01em;
+  transition:box-shadow .2s var(--ease)}
+.day.today .dn{background:var(--accent);color:var(--on-accent)}
+:root[data-theme="dark"] .day.today .dn{background:#1D4C59;color:#EAF7FB;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.day[aria-pressed="true"]:not(.today) .dn{box-shadow:inset 0 0 0 2px var(--accent)}
+.day .dd{width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.day .dd.none{visibility:hidden}
+.trow{position:relative}
+.trow > *{position:relative}
+.trow::before{content:"";position:absolute;inset:0 -12px;border-radius:10px;background:var(--accent-tint);opacity:0;transition:opacity .7s var(--ease)}
+.trow.hl::before{opacity:1;transition:opacity .15s var(--ease)}
+
+/* JARVIS */
+.jv-top{margin:-8px 0 0 8px}
+.back{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 12px 0 4px;margin:0;border:0;background:none;color:var(--accent);
+  font-size:17px;font-weight:700;letter-spacing:-.01em;border-radius:10px}
+.back .ico{width:22px;height:22px}
+.jv-h{display:flex;align-items:center;gap:14px;margin:12px var(--gut) 0}
+.jv-h h1{font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.028em}
+.jv-h p{margin-top:4px;font-size:15px;line-height:1.4;color:var(--ink-2)}
+.askf{display:flex;align-items:center;gap:10px;height:52px;margin:24px var(--gut) 0;padding:0 4px 0 16px;border-radius:999px;
+  background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--field)}
+.askf:focus-within{box-shadow:inset 0 0 0 2px var(--accent)}
+.askf > .ico{width:20px;height:20px;color:var(--ink-2)}
+.askf input{flex:1;min-width:0;height:44px;padding:0;border:0;background:none;font-size:17px;font-weight:500;letter-spacing:-.01em;color:var(--ink)}
+.askf input::placeholder{color:var(--ink-3);opacity:1}
+.askf input:focus-visible{outline:none}
+.mic{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;margin:0;border:0;border-radius:50%;background:var(--accent-tint);color:var(--accent)}
+.mic .ico{width:20px;height:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px var(--gut) 0}
+.chip{min-height:44px;padding:0 14px;margin:0;border:1px solid var(--hair);border-radius:999px;background:none;color:var(--ink);font-size:15px;font-weight:600;letter-spacing:-.005em}
+.chip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-tint)}
+.qa{margin:32px var(--gut) 0;padding-top:24px;border-top:1px solid var(--hair)}
+.qa .q{font-size:17px;line-height:1.4;font-weight:700;letter-spacing:-.014em}
+.qa .a{display:grid;grid-template-columns:28px 1fr;column-gap:12px;margin-top:14px}
+.qa .a .oe-tile{margin-top:1px}
+.qa .a p{font-size:17px;line-height:1.5;font-weight:400;letter-spacing:-.008em}
+.qa .who{display:block;margin-bottom:2px;font-size:13px;font-weight:700;color:var(--ink-2)}
+.tool{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;margin:0;padding:0;border:0;border-top:1px solid var(--hair);background:none;color:var(--ink);text-align:left;border-radius:0}
+.tool > .ico:first-child{width:22px;height:22px;color:var(--accent)}
+.tool .tn{flex:1;font-size:17px;font-weight:600;letter-spacing:-.012em}
+.tool .ico.chev{width:18px;height:18px;color:var(--ink-3)}
+.tool:active{background:var(--press)}
+.set{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;border-top:1px solid var(--hair)}
+.set .k{font-size:17px;font-weight:600;letter-spacing:-.012em}
+.set .v{font-size:15px;font-weight:600;color:var(--ink-2);text-align:right}
+.swc{position:relative;flex:none;width:52px;height:44px;padding:0;margin:0;border:0;background:none;border-radius:999px}
+.swc::before{content:"";position:absolute;left:0;top:7px;width:52px;height:30px;border-radius:999px;background:var(--track);
+  box-shadow:inset 0 0 0 1.5px var(--field);transition:background-color .2s var(--ease),box-shadow .2s var(--ease)}
+.swc::after{content:"";position:absolute;left:3px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--knob);
+  box-shadow:0 1px 3px rgba(16,24,40,.3);transition:transform .2s var(--ease)}
+.swc[aria-checked="true"]::before{background:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.swc[aria-checked="true"]::after{transform:translateX(22px);background:#fff}
+
+/* toast + focus */
+.toast{position:absolute;left:var(--gut);right:var(--gut);bottom:calc(var(--home-gap) + 16px);z-index:40;padding:14px 18px;border-radius:10px;
+  background:var(--toast);color:var(--toast-ink);font-size:15px;font-weight:600;line-height:1.4;opacity:0;transform:translateY(8px);pointer-events:none;
+  transition:opacity .2s var(--ease),transform .2s var(--ease)}
+.toast.show{opacity:1;transform:none}
+:focus-visible{outline-color:var(--focus)}
+.row:focus-visible,.lk:focus-visible,.ck:focus-visible,.tool:focus-visible{outline-offset:-1px;border-radius:4px}
+.tab:focus-visible{outline-offset:-3px}
+.tab:not(.on):active .tl{opacity:.6}
+
+/* pointer devices: quiet hover feedback (colour only, nothing moves) */
+@media (hover:hover) and (pointer:fine){
+  .tab:not(.on):hover .tl{color:var(--ink)}
+  button.row:hover,.lk:hover,.tool:hover,.ck:hover{background:var(--press)}
+  .chip:hover,.call:not(:disabled):hover{border-color:var(--ink-3)}
+  .act:hover,.back:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
+  .day:not(.today):not([aria-pressed="true"]):hover .dn{box-shadow:inset 0 0 0 2px var(--hair)}
+}
+::selection{background:var(--accent-tint);color:var(--ink)}
+/* desktop frame: the header and pages carry the phone's corner radius themselves (overlapping scroll layers
+   otherwise escape the rounded clip in Chromium), and the page scrolls without a desktop scrollbar */
+@media (min-width:600px){
+  .hd{border-radius:54px 54px 0 0;overflow:hidden}
+  .view.screen{border-radius:54px 54px 24px 24px;scrollbar-width:none}
+  .view.screen::-webkit-scrollbar{display:none}
+}
+/* about panel extras */
+.about .ctl-l{margin:16px 0 0;font-size:14px;font-weight:600;color:#5B6470}
+.about .ctl + .ctl-l{margin-top:16px}
+@media (min-width:600px){.about .ctl button[aria-current]{border-color:#1F242B;box-shadow:inset 0 0 0 1px #1F242B}}
+.about code{font-size:14px}
+</style>
+</head>
+<body>
+<div class="stage">
+  <main class="device" id="device" aria-label="Olympus app preview">
+    <header class="hd" id="hd">
+      <div class="hd-bg" aria-hidden="true"></div>
+      <div class="top">
+        <button class="brand" data-go="home" aria-label="Olympus, go to Today"><span class="oe-tile" style="--t:34px"><span class="oe" data-emblem></span></span><span>Olympus</span></button>
+        <button class="ask" id="ask" data-go="jarvis"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-jarvis"/></svg>Ask</button>
+      </div>
+      <div class="sw" id="sw" role="tablist" aria-label="Sections">
+        <button class="tab" role="tab" id="t-home" data-v="home" aria-controls="v-home"><span class="tl">Today</span></button>
+        <button class="tab" role="tab" id="t-trading" data-v="trading" aria-controls="v-trading"><span class="tl">Trading</span></button>
+        <button class="tab" role="tab" id="t-money" data-v="money" aria-controls="v-money"><span class="tl">Money</span></button>
+        <button class="tab" role="tab" id="t-agency" data-v="agency" aria-controls="v-agency"><span class="tl">Agency</span></button>
+        <button class="tab" role="tab" id="t-planner" data-v="planner" aria-controls="v-planner"><span class="tl">Planner</span></button>
+        <span class="sw-end" aria-hidden="true"></span>
+        <span class="uline" id="uline" aria-hidden="true"></span>
+      </div>
+    </header>
+    <section class="screen view" id="v-home" role="tabpanel" aria-labelledby="t-home"></section>
+    <section class="screen view" id="v-trading" role="tabpanel" aria-labelledby="t-trading" hidden></section>
+    <section class="screen view" id="v-money" role="tabpanel" aria-labelledby="t-money" hidden></section>
+    <section class="screen view" id="v-agency" role="tabpanel" aria-labelledby="t-agency" hidden></section>
+    <section class="screen view" id="v-planner" role="tabpanel" aria-labelledby="t-planner" hidden></section>
+    <section class="screen view" id="v-jarvis" aria-label="JARVIS" hidden></section>
+    <div class="fadeout" aria-hidden="true"></div>
+    <div class="toast" id="toast" aria-hidden="true"></div>
+    <div class="sr-only" id="live" aria-live="polite"></div>
+  </main>
+
+  <aside class="about" aria-label="About this direction">
+    <h1>Sections</h1>
+    <p class="kicker">The title is the switcher. Tap Today, Trading, Money, Agency or Planner and the page changes in place. Today ranks what is closest to paying you.</p>
+    <h2>How you switch</h2>
+    <p>The word you are on is big and dark. Tap another and it grows while the page slides over. Every section is one tap away, even from JARVIS, which opens from the Ask pill.</p>
+    <h2>Where alerts appear</h2>
+    <p>Under Today's opening line, at the top of their section, and as a dot after that section's name: red for a stopped bot or feed, green for a payout, amber for things that need you.</p>
+    <h2>What is real</h2>
+    <p>Tonight's numbers from the 9:33 PM PC report. Private money stays locked, agency leads are a sample, example alerts say Example.</p>
+    <p class="ctl-l">Try it</p>
+    <div class="ctl">
+      <button type="button" id="ab-alerts" aria-pressed="false">Show example alerts</button>
+      <button type="button" data-set-theme="light" aria-pressed="true">Light</button>
+      <button type="button" data-set-theme="dark" aria-pressed="false">Dark</button>
+    </div>
+    <div class="ctl" id="ab-views">
+      <button type="button" data-go="home">Today</button>
+      <button type="button" data-go="trading">Trading</button>
+      <button type="button" data-go="money">Money</button>
+      <button type="button" data-go="agency">Agency</button>
+      <button type="button" data-go="planner">Planner</button>
+      <button type="button" data-go="jarvis">JARVIS</button>
+    </div>
+    <nav class="dirs" aria-label="Design directions">
+      <a href="d1.html">D1 Board</a><a href="d2.html">D2 Glance</a><a href="d3.html" aria-current="page">D3 Sections</a><a href="d4.html">D4 Desk</a><a href="fonts.html">Fonts</a><a href="index.html">All previews</a>
+    </nav>
+  </aside>
+</div>
+<script>
+/* ==== OLYMPUS 1217 DESIGN KIT (paste verbatim into each direction's first <script>, at the end of <body>) ====
+   Gives you: OLY (tonight's real numbers), OLY_STATE (from the URL), kit helpers (money format, theme, emblem, icons,
+   status bar). Each direction then defines window.oly = { go(view), home(), alerts(on), theme(t) }.
+   URL: ?view=home|trading|money|agency|planner|jarvis  &alerts=1 (example alerts on)  &theme=dark  &shot=1 (fake iOS status bar) */
+
+/* ---------- tonight's real numbers (PC report 9:33 PM ET, Wed Dec 16 2026) ---------- */
+const OLY = {
+  report: { time: '9:33 PM', day: 'Wed Dec 16', label: 'PC report 9:33 PM' },
+  now: { weekday: 'Wednesday', date: 'December 16', short: 'Wed Dec 16', clock: '10:30 PM' },
+  bots: { armed: 5, total: 5, open: 0, line: 'All 5 bots armed and flat', next: '2:00 AM', nextName: 'London open', nextLine: 'First trading window 2:00 AM' },
+  nq: { sym: 'NQ', price: '26,731.50' },
+  simTotal: 2745,                    /* 1,553 + 631 + 441 + 231 − 111 : simulated profit, not cash */
+  savedByBreakeven: 762,             /* break-even stops saved about this much this week (sim/eval accounts) */
+  accounts: [
+    { id: 'z50',   name: 'Zlarior 50K',      kind: 'Eval',   bot: 'Zlarior', pnl: 1553, target: 3000, toGo: 1447, room: 1474, armed: true,
+      line: '$1,447 to pass', roomLine: '$1,474 above the loss limit' },
+    { id: 'atlas', name: 'ATLAS 25K',        kind: 'Funded', bot: 'ATLAS',   pnl: 631,  target: 1350, toGo: 719,  room: 748,  armed: true,
+      line: '$719 to first payout', roomLine: '$748 above the loss limit',
+      payout: { first: 250, at: 1350, toGo: 719, next: 1000, nextAt: 2100, taken: 0, max: 5 },
+      note: 'MFFU shows profit as the balance: $631 means $631 of profit.' },
+    { id: 'z25',   name: 'Zlarior 25K #2',   kind: 'Eval',   bot: 'Zlarior', pnl: 441,  target: 1500, toGo: 1059, armed: true, line: '$1,059 to pass' },
+    { id: 'r1',    name: 'Rapid EOD 25K #1', kind: 'Eval',   bot: 'Zlarior', pnl: 231,  target: 1500, toGo: 1269, armed: true, line: '$1,269 to pass' },
+    { id: 'r2',    name: 'Rapid EOD 25K #2', kind: 'Eval',   bot: 'Zlarior', pnl: -111, target: 1500, toGo: 1611, armed: true, line: '$1,611 to pass' }
+  ],
+  evalPrices: [ { name: 'Builder 50K', price: '$91.80' }, { name: 'Builder 25K', price: '$63' }, { name: 'Rapid EOD 25K', price: '$97.20' } ],
+  events: [
+    { id: 'e1', when: '2:00 AM', day: 'Tonight', title: 'First trading window', sub: 'London open. The bots trade on their own.', area: 'trading' },
+    { id: 'e2', when: '8:30 AM', day: 'Thu Dec 17', title: 'Jobless claims + Philly Fed', sub: 'High-impact news. Bots stay careful around it.', area: 'trading' },
+    { id: 'e3', when: '10:00 AM', day: 'Fri Dec 18', title: 'UoM consumer sentiment', sub: 'Medium-impact news.', area: 'trading' },
+    { id: 'e4', when: 'All day', day: 'Tue Dec 22', title: '7-day account check', sub: 'Keep every prop account active.', area: 'trading' }
+  ],
+  waiting: [
+    { id: 'w1', title: 'Set up Obsidian on your phone', sub: 'Your notes and the brain, on the iPhone', area: 'planner' },
+    { id: 'w2', title: 'Free 15 GB on the PC', sub: 'Needed before the NQ history test', area: 'planner' },
+    { id: 'w3', title: 'Answer 4 yes/no questions', sub: 'About 2 minutes', area: 'planner' }
+  ],
+  agency: {
+    sample: true, sampleLine: 'Sample data: invented businesses in an invented town',
+    town: 'Maple Falls', goal: 5000, collected: 0, mrr: 0, clients: 0, leads: 8, noSite: 6, weakSite: 2,
+    pipeline: { setup: 12000, monthly: 632, basis: 'if all 8 took the Starter site' },
+    top: [
+      { name: 'Maple Falls Plumbing',    trade: 'Plumber',      score: 100, why: 'No website' },
+      { name: 'Sunrise Family Dental',   trade: 'Dentist',      score: 99,  why: 'No website' },
+      { name: 'Green Thumb Landscaping', trade: 'Landscaper',   score: 98,  why: 'No website' },
+      { name: 'Oak Street Barbers',      trade: 'Barbershop',   score: 96,  why: 'No website' },
+      { name: 'Bloom Nail Studio',       trade: 'Beauty salon', score: 96,  why: 'No website' },
+      { name: 'La Mesa Kitchen',         trade: 'Restaurant',   score: 95,  why: 'No website' },
+      { name: 'Corner Auto Care',        trade: 'Auto repair',  score: 88,  why: 'Site not built for phones' },
+      { name: 'Peak Fitness Club',       trade: 'Gym',          score: 81,  why: 'Site not built for phones' }
+    ],
+    offers: [
+      { name: 'Starter site', setup: 1500, monthly: 79,  pitch: 'A fast, clean site for a business with none.' },
+      { name: 'Call engine',  setup: 500,  monthly: 299, pitch: 'More calls from the map: site, Google profile, reviews.' },
+      { name: '3D Signature', setup: 2500, monthly: 79,  pitch: 'A 3D tour of their space that people remember.' }
+    ],
+    steps: [
+      { t: 'Pick the agency name', who: 'You' },
+      { t: 'Swap the sample list for real local leads', who: 'Claude' },
+      { t: 'First 10 calls with the script', who: 'You' },
+      { t: 'Show the 5 demo sites', who: 'You' }
+    ]
+  },
+  money: {
+    privateLine: 'Private. Shows only on your own phone.',
+    bank: null, bills: null, cashflow: null,          /* private: always placeholders in previews */
+    paidToYou: null, payoutsTaken: 0, payoutsMax: 5
+  },
+  /* example alerts (shown with ?alerts=1 or the "Show example alerts" switch). Every one is marked Example. */
+  alerts: [
+    { id: 'bot',    level: 'critical',  area: 'trading', icon: 'i-power',   title: 'Bot stopped: Rapid EOD 25K #1', body: 'Stopped at 10:41 PM. It is not watching for trades.', action: 'See the fix' },
+    { id: 'feed',   level: 'critical',  area: 'trading', icon: 'i-feedoff', title: 'Price feed stopped', body: 'NQ prices are 6 minutes old. The bots wait until the feed is back.', action: 'See the fix' },
+    { id: 'payout', level: 'good',      area: 'money',   icon: 'i-coins',   title: 'Payout ready: ATLAS', body: 'Request $250 in MFFU. It reaches your bank in a few days.', action: 'How to request' },
+    { id: 'tasks',  level: 'attention', area: 'planner', icon: 'i-list',    title: '3 things wait on you', body: 'Obsidian on the phone, 15 GB on the PC, 4 answers.', action: 'Open' }
+  ],
+  jarvis: {
+    asks: [ 'Any trades today?', 'How close is ATLAS to payout?', "What's on this week?", 'How many hot leads?' ],
+    sampleQ: 'How close is ATLAS to payout?',
+    sampleA: 'ATLAS is at $631. The first payout ($250) unlocks at $1,350, so it needs $719 more. After that, $1,000 at $2,100.'
+  }
+};
+
+/* ---------- state from the URL ---------- */
+const OLY_STATE = (function () {
+  const q = new URLSearchParams(location.search);
+  const views = ['home', 'trading', 'money', 'agency', 'planner', 'jarvis'];
+  const v = (q.get('view') || 'home').toLowerCase();
+  return {
+    view: views.includes(v) ? v : 'home',
+    alerts: q.get('alerts') === '1',
+    theme: q.get('theme') === 'dark' ? 'dark' : 'light',
+    shot: q.get('shot') === '1',
+    reduced: matchMedia('(prefers-reduced-motion: reduce)').matches
+  };
+})();
+
+/* ---------- helpers ---------- */
+const kit = {
+  /* money: kit.usd(1553) "$1,553"; kit.usd(1553,{sign:true}) "+$1,553"; kit.usd(-111,{sign:true}) "−$111" (true minus sign) */
+  usd(n, o) {
+    o = o || {};
+    const a = Math.abs(n), s = a.toLocaleString('en-US', { minimumFractionDigits: o.cents ? 2 : 0, maximumFractionDigits: o.cents ? 2 : 0 });
+    const sign = n < 0 ? '\u2212' : (o.sign && n > 0 ? '+' : '');
+    return sign + '$' + s;
+  },
+  pct(part, whole) { return Math.max(0, Math.min(100, Math.round(part / whole * 100))); },
+  /* an account's profit as MFFU shows it: funded accounts show profit as the balance, no plus sign ("$631");
+     evals keep the sign ("+$1,553", "−$111") */
+  pnl(a) { return a.kind === 'Funded' ? kit.usd(a.pnl) : kit.usd(a.pnl, { sign: true }); },
+  icon(id, cls) { return '<svg class="ico ' + (cls || '') + '" aria-hidden="true" focusable="false"><use href="#' + id + '"/></svg>'; },
+  setTheme(t) {
+    document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim() || '#F2F3F5');
+  },
+  framed() { return matchMedia('(min-width:600px)').matches; },
+  reduced() { return matchMedia('(prefers-reduced-motion: reduce)').matches; },
+  /* the emblem: put <span class="oe-tile" style="--t:40px"><span class="oe" data-emblem></span></span> anywhere */
+  EMBLEM: {
+    base: '../../../tools/web_public/renaissance/assets/emblem-base.webp',
+    core: '../../../tools/web_public/renaissance/assets/emblem-core.webp',
+    r0:   '../../../tools/web_public/renaissance/assets/emblem-r0.webp',
+    r1:   '../../../tools/web_public/renaissance/assets/emblem-r1.webp'
+  },
+  fillEmblems(root) {
+    (root || document).querySelectorAll('.oe[data-emblem]:not([data-done])').forEach(function (el) {
+      el.setAttribute('data-done', '1');
+      ['base', 'core', 'r0', 'r1'].forEach(function (k) {
+        const i = document.createElement('img');
+        i.className = 'oe-' + k; i.alt = ''; i.decoding = 'async'; i.setAttribute('aria-hidden', 'true'); i.src = kit.EMBLEM[k];
+        el.appendChild(i);
+      });
+    });
+  },
+  /* one calm orbit turn on first open (not in screenshots, not with reduced motion) */
+  turnEmblems() {
+    if (OLY_STATE.shot || kit.reduced() || navigator.webdriver) return;
+    document.querySelectorAll('.oe[data-emblem]').forEach(function (el) { el.classList.add('oe-turn'); });
+  },
+  statusBar(device) {
+    if (!device || device.querySelector('.statusbar')) return;
+    const sb = document.createElement('div');
+    sb.className = 'statusbar'; sb.setAttribute('aria-hidden', 'true');
+    sb.innerHTML = '<span>10:30</span><span class="sb-r">' +
+      '<svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>' +
+      '<svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.1-1.2A10.3 10.3 0 0 0 8 .5 10.3 10.3 0 0 0 .9 3.4L2 4.6a8.6 8.6 0 0 1 6-2.4Zm0 3.4c1.4 0 2.7.5 3.7 1.4l1.1-1.2A7.2 7.2 0 0 0 8 3.9 7.2 7.2 0 0 0 3.2 5.8L4.3 7A5.5 5.5 0 0 1 8 5.6Zm0 3.3c.6 0 1.1.2 1.5.6L8 11.2 6.5 9.5c.4-.4.9-.6 1.5-.6Z"/></svg>' +
+      '<svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.5" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="18" height="9" rx="2" fill="currentColor"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2Z" fill="currentColor" opacity=".45"/></svg>' +
+      '</span>';
+    device.appendChild(sb);
+    const hb = document.createElement('div'); hb.className = 'homebar'; hb.setAttribute('aria-hidden', 'true'); device.appendChild(hb);
+  },
+  /* call once after your markup exists */
+  boot(device) {
+    const H = document.documentElement;
+    kit.setTheme(OLY_STATE.theme);
+    function frameCheck() { H.classList.toggle('has-statusbar', OLY_STATE.shot || kit.framed()); }
+    frameCheck(); addEventListener('resize', frameCheck);
+    kit.statusBar(device);
+    kit.fillEmblems();
+    setTimeout(kit.turnEmblems, 250);
+  }
+};
+
+/* ---------- icon sprite (24px, 1.75 stroke). Use: kit.icon('i-trading') or <svg class="ico"><use href="#i-trading"/></svg> ---------- */
+(function () {
+  const P = {
+    'i-home': '<path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V9"/>',
+    'i-board': '<rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2"/><rect x="13" y="13" width="7.5" height="7.5" rx="2"/>',
+    'i-trading': '<path d="M7 3v3.5M7 15.5V21"/><rect x="4.75" y="6.5" width="4.5" height="9" rx="1.2"/><path d="M17 3v5M17 17v4"/><rect x="14.75" y="8" width="4.5" height="9" rx="1.2"/>',
+    'i-money': '<path d="M19 7.5V6a1.5 1.5 0 0 0-1.5-1.5h-12A1.5 1.5 0 0 0 4 6v12.5A1.5 1.5 0 0 0 5.5 20h12a1.5 1.5 0 0 0 1.5-1.5V17"/><path d="M14.5 9.5h6a.5.5 0 0 1 .5.5v4.5a.5.5 0 0 1-.5.5h-6a2.75 2.75 0 0 1 0-5.5Z"/>',
+    'i-agency': '<path d="M4.5 10.5v8.5a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-8.5"/><path d="M3 10.2 4.8 4h14.4L21 10.2"/><path d="M3 10.2a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M10 20v-4.5h4V20"/>',
+    'i-planner': '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    'i-jarvis': '<path d="M11 3.5c.6 3.8 2.5 5.7 6.3 6.3-3.8.6-5.7 2.5-6.3 6.3-.6-3.8-2.5-5.7-6.3-6.3 3.8-.6 5.7-2.5 6.3-6.3Z"/><path d="M18.5 14.5c.3 1.6 1.1 2.4 2.7 2.7-1.6.3-2.4 1.1-2.7 2.7-.3-1.6-1.1-2.4-2.7-2.7 1.6-.3 2.4-1.1 2.7-2.7Z"/>',
+    'i-bell': '<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+    'i-alert': '<path d="M10.3 4.2 2.8 17.5a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0Z"/><path d="M12 9.5V14"/><path d="M12 17.2v.1"/>',
+    'i-check': '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    'i-check-circle': '<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.8L16 9.6"/>',
+    'i-chev-right': '<path d="m9.5 5.5 6.5 6.5-6.5 6.5"/>',
+    'i-chev-left': '<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',
+    'i-chev-down': '<path d="m5.5 9.5 6.5 6.5 6.5-6.5"/>',
+    'i-close': '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+    'i-search': '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+    'i-mic': '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+    'i-arrow-up-right': '<path d="M7 17 17 7M8.5 7H17v8.5"/>',
+    'i-clock': '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    'i-pc': '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16v4"/>',
+    'i-pulse': '<path d="M3 12h4l2.5-6 5 12 2.5-6h4"/>',
+    'i-sliders': '<path d="M4 6.5h9M18 6.5h2M4 12h3M11 12h9M4 17.5h11M19 17.5h1"/><circle cx="15.5" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17.5" r="2"/>',
+    'i-sun': '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
+    'i-moon': '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',
+    'i-phone': '<path d="M5.5 4h3l1.5 4-2 1.3a11 11 0 0 0 6.7 6.7l1.3-2 4 1.5v3a1 1 0 0 1-1 1A15.5 15.5 0 0 1 4.5 5a1 1 0 0 1 1-1Z"/>',
+    'i-plus': '<path d="M12 5v14M5 12h14"/>',
+    'i-shield': '<path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.2 7.5 9.5 4.3-1.3 7.5-5 7.5-9.5V6Z"/><path d="m9 12 2 2 4-4"/>',
+    'i-power': '<path d="M12 3.5V11"/><path d="M6.6 6.8a7.5 7.5 0 1 0 10.8 0"/>',
+    'i-feedoff': '<path d="M3 12h3.5l2-4.5M11.2 7.3 14.5 18l2.5-6h4"/><path d="M3.5 3.5l17 17"/>',
+    'i-coins': '<ellipse cx="9" cy="7" rx="5.5" ry="2.75"/><path d="M3.5 7v4.5c0 1.5 2.5 2.75 5.5 2.75s5.5-1.25 5.5-2.75V7"/><path d="M9.5 16.8c.9.3 2 .45 3.2.45 3 0 5.5-1.25 5.5-2.75V10c0-1.4-2.1-2.5-4.8-2.7"/>',
+    'i-list': '<path d="M10 6.5h10M10 12h10M10 17.5h10"/><path d="m3.8 6.5 1.2 1.2 2.2-2.4M3.8 12l1.2 1.2 2.2-2.4M3.8 17.5l1.2 1.2 2.2-2.4"/>',
+    'i-info': '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.7v.1"/>',
+    'i-external': '<path d="M14 4h6v6M20 4l-8.5 8.5M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>',
+    'i-user': '<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+    'i-chart': '<path d="M3.5 3.5v17h17"/><path d="m7.5 14.5 4-4 3 3 5.5-6.5"/>',
+    'i-book': '<path d="M5 5a1.5 1.5 0 0 1 1.5-1.5H19v14H6.5A1.5 1.5 0 0 0 5 19Z"/><path d="M5 19a1.5 1.5 0 0 0 1.5 1.5H19v-3"/>',
+    'i-layers': '<path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8Z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5"/>',
+    'i-receipt': '<path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2Z"/><path d="M9 8.5h6M9 12.5h6"/>',
+    'i-bank': '<path d="M3 9.5 12 4l9 5.5"/><path d="M5.5 10v7.5M10 10v7.5M14 10v7.5M18.5 10v7.5M3.5 20h17"/>',
+    'i-lock': '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',
+    'i-target': '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',
+    'i-flag': '<path d="M5.5 21V4M5.5 4h11l-2 4 2 4h-11"/>',
+    'i-swap': '<path d="M7 4 3.5 7.5 7 11M3.5 7.5h13M17 13l3.5 3.5L17 20M20.5 16.5h-13"/>',
+    'i-bolt': '<path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12l1-8Z"/>',
+    'i-send': '<path d="M5 12h13M13 6l6 6-6 6"/>'
+  };
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">';
+  for (const k in P) s += '<symbol id="' + k + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + P[k] + '</symbol>';
+  s += '</svg>';
+  document.body.insertAdjacentHTML('afterbegin', s);
+})();
+
+/* ==== D3 "Sections" ==== */
+(function () {
+  'use strict';
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const usd = (n, o) => kit.usd(n, o);
+  const pct = kit.pct;
+  const ic = (id, c) => kit.icon(id, c);
+  /* escape for HTML; "#1" never breaks away from the word before it */
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/ #(\d)/g, '&nbsp;#$1');
+  const EASE = 'cubic-bezier(.2,.8,.2,1)';
+  const ORDER = ['home', 'trading', 'money', 'agency', 'planner', 'jarvis'];
+  const NAMES = { home: 'Today', trading: 'Trading', money: 'Money', agency: 'Agency', planner: 'Planner', jarvis: 'JARVIS' };
+  const ATLAS = OLY.accounts.find(a => a.payout);
+  const EV = {}; OLY.events.forEach(e => { EV[e.id] = e; });
+  const LV = { critical: 'crit', good: 'good', attention: 'attn' };
+  const S = {
+    view: OLY_STATE.view, prev: OLY_STATE.view === 'jarvis' ? 'home' : OLY_STATE.view,
+    alerts: OLY_STATE.alerts, compact: false, done: new Set(), day: 0, ask: OLY.jarvis.sampleQ
+  };
+
+  const device = $('#device'), hd = $('#hd'), sw = $('#sw'), uline = $('#uline'), live = $('#live'), toastEl = $('#toast'), askBtn = $('#ask');
+  const tabs = $$('.tab', sw);
+  const V = {}; ORDER.forEach(v => { V[v] = $('#v-' + v); });
+
+  /* ---------- small builders ---------- */
+  const trk = p => '<span class="trk" aria-hidden="true"><i style="width:' + p + '%"></i></span>';
+  const h2 = (t, aside, id) => '<h2 class="h2"' + (id ? ' id="' + id + '"' : '') + '><span>' + t + '</span>' + (aside || '') + '</h2>';
+  const linkGrid = names => '<ul class="links">' + names.map(n => '<li><button class="lk" type="button" data-toast="' + esc(n) + '">' + esc(n) + ic('i-chev-right') + '</button></li>').join('') + '</ul>';
+  const tm = w => { const m = /^(\d{1,2}:\d{2}) (AM|PM)$/.exec(w); return m ? m[1] + '<span class="ap"> ' + m[2] + '</span>' : esc(w); };
+  const trow = (e, noDay) => '<li class="trow" data-ev="' + e.id + '"><span><span class="tm">' + tm(e.when) + '</span>' + (noDay ? '' : '<span class="dy">' + esc(e.day) + '</span>') + '</span>' +
+    '<span><span class="tt">' + esc(e.title) + '</span><span class="sb">' + esc(e.sub) + '</span></span></li>';
+
+  function milestones() {
+    const list = OLY.accounts.map(a => a.payout ? {
+      name: a.bot + ' first payout', toGo: a.payout.toGo, p: pct(Math.max(0, a.pnl), a.payout.at), go: 'money',
+      meta: kit.pnl(a) + ' of ' + usd(a.payout.at) + ', pays ' + usd(a.payout.first)
+    } : {
+      name: a.name + ' pass', toGo: a.toGo, p: pct(Math.max(0, a.pnl), a.target), go: 'trading',
+      meta: (a.pnl < 0 ? '<span class="neg">' + kit.pnl(a) + '</span>' : kit.pnl(a)) + ' of ' + usd(a.target)
+    });
+    list.sort((x, y) => x.toGo - y.toGo);
+    list.push({ name: 'Agency first client', toGo: null, p: 0, go: 'agency', sample: true,
+      meta: usd(OLY.agency.collected) + ' of ' + usd(OLY.agency.goal) + ' a month' });
+    return list;
+  }
+  const mrow = m => '<li><button class="row" type="button" data-go="' + m.go + '">' +
+    '<span class="r1"><span class="nm">' + esc(m.name) + '</span>' +
+    (m.toGo != null ? '<span class="amt">' + usd(m.toGo) + '<span class="u"> to go</span></span>' : '<span class="tag">Sample</span>') + '</span>' +
+    trk(m.p) + '<span class="meta mrow-m"><span>' + m.meta + '</span>' + ic('i-chev-right', 'chev') + '</span></button></li>';
+
+  /* notices */
+  function waitCount() { return OLY.waiting.filter(w => !S.done.has(w.id)).length; }
+  function waitTitle(n) { return n === 0 ? 'Nothing waits on you' : n === 1 ? '1 thing waits on you' : n + ' things wait on you'; }
+  const TASKS = OLY.alerts.find(a => a.id === 'tasks');
+  const SHORT = TASKS.body.replace(/\.$/, '').split(', ');
+  function waitShort() {
+    const left = OLY.waiting.map((w, i) => S.done.has(w.id) ? null : SHORT[i]).filter(Boolean);
+    return left.length ? left.join(', ') + '.' : 'All done for now.';
+  }
+  function notice(a, opt) {
+    opt = opt || {};
+    return '<div class="note n-' + (opt.lv || LV[a.level]) + (opt.solo ? ' solo' : '') + '" role="group" aria-label="' + (opt.example ? 'Example alert: ' : '') + esc(a.title) + '">' +
+      ic(a.icon) + '<div class="nb"><p class="nt">' + esc(a.title) + '</p>' + (a.body ? '<p class="nx">' + esc(a.body) + '</p>' : '') +
+      ((a.action || opt.example) ? '<div class="na">' + (a.action ? '<button class="act" type="button" data-act="' + a.id + '">' + esc(a.action) + '</button>' : '<span></span>') +
+        (opt.example ? '<span class="tag">Example</span>' : '') + '</div>' : '') +
+      '</div></div>';
+  }
+  function tasksNotice(full) {
+    const n = waitCount();
+    if (!n) return notice({ id: 'tasks', icon: 'i-check-circle', title: 'Nothing waits on you', body: full ? 'All done for now.' : '' }, { lv: 'good', solo: !full });
+    return notice({ id: 'tasks', icon: TASKS.icon, level: 'attention', title: waitTitle(n), body: full ? waitShort() : '', action: full ? 'Show them' : '' }, { solo: !full });
+  }
+  function slotHTML(area) {
+    const ex = S.alerts ? OLY.alerts.filter(a => a.id !== 'tasks' && (area === 'home' || a.area === area)) : [];
+    let h = ex.map(a => notice(a, { example: true })).join('');
+    if (area === 'planner') h += tasksNotice(true);
+    return h ? '<div class="notes">' + h + '</div>' : '';
+  }
+  function waitBlock(where) {
+    return '<div class="wait rows" data-wait="' + where + '">' + (where === 'home' ? '<div class="wait-n">' + tasksNotice(false) + '</div>' : '') + '<ul>' +
+      OLY.waiting.map(w => '<li><button class="ck" type="button" role="checkbox" aria-checked="false" data-ck="' + w.id + '">' +
+        '<span class="circ" aria-hidden="true">' + ic('i-check') + '</span><span><span class="tt">' + esc(w.title) + '</span><span class="meta">' + esc(w.sub) + '</span></span></button></li>').join('') +
+      '</ul></div>';
+  }
+
+  /* ---------- the six pages ---------- */
+  function pageHome() {
+    return '<h1 class="sr-only" tabindex="-1">Today</h1>' +
+      '<p class="lede">' + OLY.now.weekday + ' night. All ' + OLY.bots.total + ' bots are armed and flat. <span class="s">The first trading window opens at ' + OLY.bots.next + '.</span></p>' +
+      '<div class="slot" data-slot="home"></div>' +
+      h2('Closest money', '<span class="aside">Nearest first</span>') + '<ul class="rows">' + milestones().map(mrow).join('') + '</ul>' +
+      '<p class="cap">Sim profit so far <b class="pos">' + usd(OLY.simTotal, { sign: true }) + '</b>. Simulated, not cash.</p>' +
+      h2('Coming up') + '<ul class="rows">' + OLY.events.map(e => trow(e)).join('') + '</ul>' +
+      h2('Waiting on you', '', 'wait-home') + waitBlock('home') +
+      '<p class="foot">' + OLY.report.label + '. ' + OLY.nq.sym + ' ' + OLY.nq.price + '.</p>';
+  }
+  function pageTrading() {
+    const acc = OLY.accounts.map(a => {
+      const f = !!a.payout, p = a.payout;
+      let h = '<li class="row"><div class="r1"><span class="nm">' + esc(a.name) + '<span class="kind">' + a.kind + '</span></span>' +
+        '<span class="pl ' + (a.pnl < 0 ? 'neg' : 'pos') + '">' + kit.pnl(a) + '</span></div>';
+      if (f) {
+        const at = (p.at / p.nextAt * 100).toFixed(2);
+        h += '<div class="lad-t" aria-hidden="true"><i style="width:' + pct(Math.max(0, a.pnl), p.nextAt) + '%"></i><b style="left:' + at + '%"></b><b class="end" style="left:100%"></b></div>' +
+          '<div class="lad-x" aria-hidden="true"><span style="left:' + at + '%">' + usd(p.at) + '</span><span class="end">' + usd(p.nextAt) + '</span></div>';
+      } else h += trk(pct(Math.max(0, a.pnl), a.target));
+      h += '<span class="meta">' + (f ? usd(p.toGo) + ' to the first payout' : usd(a.toGo) + ' to pass, target ' + usd(a.target)) + '</span>' +
+        (a.room ? '<span class="meta">' + usd(a.room) + ' above the loss limit</span>' : '');
+      if (f) h += '<ul class="lad-r" aria-label="Payouts"><li><span class="lv">' + usd(p.first) + '</span><span class="ld">first payout, at ' + usd(p.at) + '</span></li>' +
+        '<li><span class="lv">' + usd(p.next) + '</span><span class="ld">next, at ' + usd(p.nextAt) + '</span></li></ul>' +
+        '<span class="meta">' + p.taken + ' of ' + p.max + ' payouts taken</span>' +
+        '<p class="note-s">' + ic('i-info') + '<span>' + esc(a.note) + '</span></p>';
+      return h + '</li>';
+    }).join('');
+    return '<h1 class="sr-only" tabindex="-1">Trading</h1>' +
+      '<div class="slot slot-top" data-slot="trading"></div>' +
+      '<p class="lede">' + OLY.bots.line + '. <span class="s">First window ' + OLY.bots.next + ', ' + OLY.bots.nextName + '.</span></p>' +
+      '<div class="figs"><div class="fig"><span class="fv pos">' + usd(OLY.simTotal, { sign: true }) + '</span><span class="fl">Sim profit</span></div>' +
+      '<div class="fig"><span class="fv">' + OLY.bots.armed + ' of ' + OLY.bots.total + '</span><span class="fl">Bots armed</span></div>' +
+      '<div class="fig"><span class="fv">' + OLY.nq.price + '</span><span class="fl">' + OLY.nq.sym + ' price</span></div></div>' +
+      h2('Accounts') + '<ul class="rows">' + acc + '</ul>' +
+      '<p class="cap">The ' + usd(OLY.simTotal, { sign: true }) + ' is simulated, not cash.</p>' +
+      h2('This week') + '<div class="stat"><span class="fv">' + usd(OLY.savedByBreakeven) + '</span><p>About this much saved by break-even stops in the sim accounts.</p></div>' +
+      h2('News ahead') + '<ul class="rows">' + [EV.e2, EV.e3].map(e => trow(e)).join('') + '</ul>' +
+      h2('If an eval fails') + '<p class="cap" style="margin-top:-4px;margin-bottom:12px">A new one costs</p><ul class="rows">' +
+      OLY.evalPrices.map(p => '<li class="vrow"><span class="k">' + esc(p.name) + '</span><span class="v">' + esc(p.price) + '</span></li>').join('') + '</ul>' +
+      h2('More in Trading') + linkGrid(['Bots HQ', 'Bot brains', 'NQ chart', 'Market brain', 'MFFU center', 'Payouts', 'Journal']) +
+      '<p class="foot">' + OLY.report.label + '.</p>';
+  }
+  function pageMoney() {
+    const p = ATLAS.payout;
+    const priv = [[0, 'Bank balance'], [0, 'Paid to you'], [0, 'Bills, next 31 days'], [0, 'Cash flow this month']];
+    return '<h1 class="sr-only" tabindex="-1">Money</h1>' +
+      '<div class="slot slot-top" data-slot="money"></div>' +
+      '<p class="lede">Nothing has reached your bank yet. <span class="s">The first payout is ' + usd(p.toGo) + ' away.</span></p>' +
+      '<div class="hero"><span class="big">' + usd(p.toGo) + '</span><span class="big-l">to the first payout</span>' +
+      '<span class="trk wide" aria-hidden="true"><i style="width:' + pct(ATLAS.pnl, p.at) + '%"></i></span>' +
+      '<div class="ends"><span>' + ATLAS.bot + ' at <b>' + kit.pnl(ATLAS) + '</b>, ' + pct(ATLAS.pnl, p.at) + '%</span><span><b>' + usd(p.first) + '</b> at ' + usd(p.at) + '</span></div>' +
+      '<p class="cap">Then ' + usd(p.next) + ' at ' + usd(p.nextAt) + '. ' + p.taken + ' of ' + p.max + ' payouts taken.</p></div>' +
+      h2('Real money') + '<p class="cap lock">' + ic('i-lock') + '<span>' + esc(OLY.money.privateLine) + '</span></p>' +
+      '<ul class="rows">' + priv.map(r => '<li class="vrow priv"><span class="k">' + esc(r[1]) + '</span><span class="v">' + ic('i-lock') + '<span aria-hidden="true">&bull;&bull;&bull;&bull;</span><span class="sr-only">Private</span></span></li>').join('') + '</ul>' +
+      h2('Simulated') + '<div class="figs" style="margin-top:0"><div class="fig"><span class="fv pos">' + usd(OLY.simTotal, { sign: true }) + '</span><span class="fl">Sim profit</span></div>' +
+      '<div class="fig"><span class="fv">' + usd(OLY.savedByBreakeven) + '</span><span class="fl">Saved this week</span></div></div>' +
+      '<p class="cap">Not cash until a payout reaches your bank. Break-even stops saved about ' + usd(OLY.savedByBreakeven) + ' this week in the sim accounts.</p>' +
+      h2('Risk') + '<p class="cap" style="margin-top:-4px;margin-bottom:12px">If an eval fails, a new one costs</p><ul class="rows">' +
+      OLY.evalPrices.map(x => '<li class="vrow"><span class="k">' + esc(x.name) + '</span><span class="v">' + esc(x.price) + '</span></li>').join('') + '</ul>' +
+      h2('More in Money') + linkGrid(['Income', 'Spending', 'Bills', 'Tax', 'Goals', 'Freedom', 'Backup']) +
+      '<p class="foot">' + OLY.report.label + '.</p>';
+  }
+  function pageAgency() {
+    const g = OLY.agency;
+    return '<h1 class="sr-only" tabindex="-1">Agency</h1>' +
+      '<div class="slot-top"><div class="notes">' + notice({ id: 'sample', icon: 'i-info', title: 'Sample data', body: 'Invented businesses in an invented town. Real leads arrive when you run the website machine.' }, { lv: 'info' }) + '</div></div>' +
+      '<p class="lede">Goal: ' + usd(g.goal) + ' a month. <span class="s">Nothing collected yet.</span></p>' +
+      '<div class="figs"><div class="fig"><span class="fv">' + usd(g.collected) + '</span><span class="fl">Collected</span></div>' +
+      '<div class="fig"><span class="fv">' + usd(g.mrr) + '</span><span class="fl">Care plans a month</span></div>' +
+      '<div class="fig"><span class="fv">' + g.clients + '</span><span class="fl">Clients</span></div></div>' +
+      h2('Pipeline', '<span class="tag">Sample</span>') +
+      '<p class="pipe">' + g.leads + ' leads: ' + g.noSite + ' with no website, ' + g.weakSite + ' with a weak one.</p>' +
+      '<div class="big-sm"><span class="fv">' + usd(g.pipeline.setup) + '</span><span class="plus">+ ' + usd(g.pipeline.monthly) + ' a month</span></div>' +
+      '<p class="cap" style="margin-top:4px">If all ' + g.leads + ' took the Starter site.</p>' +
+      h2('Best leads to call', '<span class="tag">Sample</span>') + '<ul class="rows">' +
+      g.top.slice(0, 5).map(l => '<li class="lead"><span class="score"><span class="sr-only">Score </span>' + l.score + '</span>' +
+        '<span><span class="nm">' + esc(l.name) + '</span><span class="meta">' + esc(l.trade) + '. ' + esc(l.why) + '.</span></span>' +
+        '<button class="call" type="button" disabled aria-label="Call ' + esc(l.name) + ', sample, turned off">' + ic('i-phone') + 'Sample</button></li>').join('') + '</ul>' +
+      h2('Offers') + '<ul class="rows">' + g.offers.map(o => '<li class="row"><div class="r1"><span class="nm">' + esc(o.name) + '</span><span class="amt">' + usd(o.setup) +
+        '<span class="u"> + ' + usd(o.monthly) + ' a month</span></span></div><span class="meta" style="margin-top:4px">' + esc(o.pitch) + '</span></li>').join('') + '</ul>' +
+      h2('Next steps to the first $', '<span class="aside">0 of ' + g.steps.length + ' done</span>') +
+      '<ol class="rows steps">' + g.steps.map((s, i) => '<li><span class="sn">' + (i + 1) + '</span><span class="st">' + esc(s.t) + '</span><span class="who">' + esc(s.who) + '</span></li>').join('') + '</ol>';
+  }
+  /* the week: Wed 16 .. Tue 22 (dates of December 2026) */
+  const WEEK = (function () {
+    const out = [], L = ['S', 'M', 'T', 'W', 'T', 'F', 'S'], LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const SH = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(2026, 11, 16 + i), key = SH[d.getDay()] + ' Dec ' + d.getDate();
+      const ev = OLY.events.filter(e => (i === 0 && e.day === 'Tonight') || e.day === key);
+      out.push({ n: d.getDate(), l: L[d.getDay()], long: LONG[d.getDay()] + ' December ' + d.getDate(), key: key, ev: ev, today: i === 0 });
+    }
+    return out;
+  })();
+  function pagePlanner() {
+    return '<h1 class="sr-only" tabindex="-1">Planner</h1>' +
+      '<div class="slot slot-top" data-slot="planner"></div>' +
+      '<p class="lede">The first trading window is tonight at ' + EV.e1.when + '. <span class="s">Two news mornings follow, then the account check.</span></p>' +
+      '<div class="week" role="group" aria-label="This week">' + WEEK.map((d, i) => '<button class="day' + (d.today ? ' today' : '') + '" type="button" data-day="' + i + '" aria-pressed="' + (i === 0) + '" aria-label="' + d.long + (d.today ? ', today' : '') + ', ' + (d.ev.length ? d.ev.length + ' planned' : 'nothing planned') + '">' +
+        '<span class="dl" aria-hidden="true">' + d.l + '</span><span class="dn" aria-hidden="true">' + d.n + '</span><span class="dd' + (d.ev.length ? '' : ' none') + '" aria-hidden="true"></span></button>').join('') + '</div>' +
+            h2('Tonight') + '<ul class="rows">' + [EV.e1].map(e => trow(e, true)).join('') + '</ul>' +
+      h2('This week') + '<ul class="rows">' + [EV.e2, EV.e3, EV.e4].map(e => trow(e)).join('') + '</ul>' +
+      h2('Waiting on you', '', 'wait-planner') + waitBlock('planner') +
+      h2('More in Planner') + linkGrid(['Weekly', 'Daily', 'Tasks', 'Goals']) +
+      '<p class="foot">' + OLY.report.label + '.</p>';
+  }
+  function answerFor(q) {
+    const a = OLY.jarvis.asks, t = OLY.agency.top[0];
+    if (q === a[0]) return 'No trades yet. ' + OLY.bots.line + '; the first window opens at ' + OLY.bots.next + ' (' + OLY.bots.nextName + ').';
+    if (q === a[1]) return OLY.jarvis.sampleA;
+    if (q === a[2]) return [EV.e2, EV.e3, EV.e4].map(e => e.day.split(' ')[0] + ' ' + (e.when === 'All day' ? e.day.split(' ').slice(1).join(' ') : e.when) + ': ' + e.title).join('. ') + '.';
+    if (q === a[3]) return OLY.agency.leads + ' sample leads, ' + OLY.agency.noSite + ' with no website. The best is ' + t.name + ' (score ' + t.score + '). Sample data.';
+    return 'This preview answers the four suggestions above. The real JARVIS answers anything you ask.';
+  }
+  function qaHTML(q) {
+    return '<p class="q">' + esc(q) + '</p><div class="a"><span class="oe-tile" style="--t:28px" aria-hidden="true"><span class="oe" data-emblem></span></span>' +
+      '<p><span class="who">JARVIS</span>' + esc(answerFor(q)) + '</p></div>';
+  }
+  function pageJarvis() {
+    const tools = [['i-jarvis', 'Full JARVIS'], ['i-book', 'Research lab'], ['i-layers', 'Order flow'], ['i-receipt', 'Trade journal'], ['i-moon', 'Night report'], ['i-target', 'Kalshi']];
+    return '<div class="jv-top"><button class="back" type="button" id="back">' + ic('i-chev-left') + '<span id="back-l">Today</span></button></div>' +
+      '<div class="jv-h"><span class="oe-tile" style="--t:44px" aria-hidden="true"><span class="oe" data-emblem></span></span><div><h1 tabindex="-1">JARVIS</h1><p>Ask about the bots, money, agency or your week.</p></div></div>' +
+      '<form class="askf" id="askf" role="search">' + ic('i-search') + '<label class="sr-only" for="askin">Ask JARVIS</label>' +
+      '<input id="askin" type="text" placeholder="Ask JARVIS" autocomplete="off" enterkeyhint="send">' +
+      '<button class="mic" type="button" id="mic" aria-label="Ask by voice">' + ic('i-mic') + '</button></form>' +
+      '<div class="chips" role="group" aria-label="Suggestions">' + [0, 2, 1, 3].map(i => OLY.jarvis.asks[i]).map(q => '<button class="chip" type="button" data-ask="' + esc(q) + '" aria-pressed="' + (q === S.ask) + '">' + esc(q) + '</button>').join('') + '</div>' +
+      '<div class="qa" id="qa" aria-live="polite">' + qaHTML(S.ask) + '</div>' +
+      h2('Tools') + '<ul class="rows">' + tools.map(t => '<li><button class="tool" type="button" data-toast="' + esc(t[1]) + '">' + ic(t[0]) + '<span class="tn">' + esc(t[1]) + '</span>' + ic('i-chev-right', 'chev') + '</button></li>').join('') + '</ul>' +
+      h2('Settings') + '<ul class="rows">' +
+      '<li class="set"><span class="k" id="lb-dark">Dark look</span><button class="swc" type="button" role="switch" aria-checked="false" aria-labelledby="lb-dark" data-switch="dark"></button></li>' +
+      '<li class="set"><span class="k" id="lb-alerts">Show example alerts</span><button class="swc" type="button" role="switch" aria-checked="false" aria-labelledby="lb-alerts" data-switch="alerts"></button></li>' +
+      '<li class="set"><span class="k">Alerts by</span><span class="v">Telegram and the app</span></li>' +
+      '<li class="set"><span class="k">NQ bot name</span><span class="v">Zlarior</span></li>' +
+      '<li class="set"><span class="k">Agency name</span><span class="v">Mercury</span></li></ul>' +
+      '<p class="foot">' + OLY.report.label + '. ' + OLY.nq.sym + ' ' + OLY.nq.price + '.</p>';
+  }
+
+  /* ---------- the switcher: state, FLIP motion, underline ---------- */
+  let hAnims = [], bar = { x: 0, y: 0, on: false };
+  function cancelHeader() { hAnims.forEach(a => a.cancel()); hAnims = []; }
+  function capture() {
+    return {
+      tabs: tabs.map(t => {
+        const l = t.querySelector('.tl');
+        return { r: l.getBoundingClientRect(), c: getComputedStyle(l).color };
+      }),
+      bar: uline.getBoundingClientRect(), op: +getComputedStyle(uline).opacity
+    };
+  }
+  function activeTab() { return tabs.find(t => t.dataset.v === (S.view === 'jarvis' ? S.prev : S.view)); }
+  function setBar() {
+    const t = S.view === 'jarvis' ? null : activeTab();
+    if (t) {
+      const l = t.querySelector('.tl');
+      bar.x = t.offsetLeft + l.offsetLeft + 1;
+      bar.y = t.offsetTop + l.offsetTop + l.offsetHeight + (S.compact ? 3 : 5);
+      bar.on = true;
+    } else bar.on = false;
+    uline.style.transform = 'translate(' + bar.x + 'px,' + bar.y + 'px)';
+    uline.style.opacity = bar.on ? 1 : 0;
+  }
+  function reveal() {
+    const t = activeTab(); if (!t) return;
+    const l = t.querySelector('.tl'), d = t.querySelector('.dot');
+    const left = t.offsetLeft + l.offsetLeft, right = left + l.offsetWidth + (d ? 8 : 0);
+    const vw = sw.clientWidth, sl = sw.scrollLeft;
+    let to = sl;
+    if (right > sl + vw - 30) to = right - vw + 30;
+    if (left < to + 20) to = left - 20;
+    to = Math.max(0, Math.min(to, sw.scrollWidth - vw));
+    if (Math.abs(to - sl) > 1) sw.scrollLeft = to;
+  }
+  function fades() {
+    const max = sw.scrollWidth - sw.clientWidth;
+    sw.classList.toggle('fade-l', sw.scrollLeft > 2);
+    sw.classList.toggle('fade-r', sw.scrollLeft < max - 2);
+  }
+  function play(B, dur) {
+    if (kit.reduced()) return;
+    const o = { duration: dur, easing: EASE };
+    tabs.forEach((t, i) => {
+      const l = t.querySelector('.tl'), b = B.tabs[i];
+      const a = l.getBoundingClientRect(), ac = getComputedStyle(l).color;
+      const s = b.r.height / a.height, dx = b.r.left - a.left, dy = b.r.bottom - a.bottom;
+      if (Math.abs(dx) > .5 || Math.abs(dy) > .5 || Math.abs(s - 1) > .003 || b.c !== ac)
+        hAnims.push(l.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')', color: b.c }, { transform: 'none', color: ac }], o));
+    });
+    const ab = uline.getBoundingClientRect(), aop = bar.on ? 1 : 0;
+    const bdx = B.bar.left - ab.left, bdy = B.bar.top - ab.top;
+    if (Math.abs(bdx) > .5 || Math.abs(bdy) > .5 || Math.abs(B.op - aop) > .01)
+      hAnims.push(uline.animate([{ transform: 'translate(' + (bar.x + bdx) + 'px,' + (bar.y + bdy) + 'px)', opacity: B.op },
+        { transform: 'translate(' + bar.x + 'px,' + bar.y + 'px)', opacity: aop }], o));
+  }
+  /* one path for every header change: measure, change, measure again, animate the difference (transform + colour only) */
+  function header(animate, dur, change) {
+    const B = animate ? capture() : null;
+    cancelHeader();
+    if (change) change();
+    tabs.forEach(t => {
+      const on = S.view !== 'jarvis' && t.dataset.v === S.view;
+      t.classList.toggle('on', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+      t.tabIndex = t === activeTab() ? 0 : -1;
+    });
+    hd.classList.toggle('compact', S.compact);
+    hd.classList.toggle('on-jarvis', S.view === 'jarvis');
+    if (S.view === 'jarvis') askBtn.setAttribute('aria-current', 'page'); else askBtn.removeAttribute('aria-current');
+    reveal();
+    setBar();
+    if (B) play(B, dur);
+    fades();
+  }
+
+  /* ---------- pages: slide 28px in the direction of travel + cross-fade ---------- */
+  let vDone = [];
+  function finishViews() { const f = vDone; vDone = []; f.forEach(fn => fn()); }
+  function swap(from, to, dir, animate) {
+    finishViews();
+    const a = V[from], b = V[to];
+    b.hidden = false; b.scrollTop = 0;
+    if (!animate) { a.hidden = true; return; }
+    const red = kit.reduced(), D = red ? 140 : 240, dx = 28 * dir;
+    a.inert = true; a.style.zIndex = 1; b.style.zIndex = 2;
+    const ao = a.animate(red ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, offset: .55 }, { opacity: 0, transform: 'translateX(' + (-dx) + 'px)' }], { duration: D, easing: EASE, fill: 'forwards' });
+    const bi = b.animate(red ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateX(' + dx + 'px)' }, { opacity: 0, offset: .12 }, { opacity: 1, transform: 'translateX(0)' }], { duration: D, easing: EASE });
+    let done = false;
+    const end = () => { if (done) return; done = true; ao.cancel(); bi.cancel(); a.hidden = true; a.inert = false; a.style.zIndex = ''; b.style.zIndex = ''; vDone = vDone.filter(f => f !== end); };
+    vDone.push(end);
+    ao.onfinish = end;
+  }
+  function go(v, animate) {
+    if (!V[v]) return;
+    if (v === S.view) { const el = V[v]; if (el.scrollTop > 0) el.scrollTo({ top: 0, behavior: kit.reduced() ? 'auto' : 'smooth' }); return; }
+    const from = S.view, dir = ORDER.indexOf(v) > ORDER.indexOf(from) ? 1 : -1;
+    const hadFocus = V[from].contains(document.activeElement);
+    header(animate !== false, 280, () => { S.view = v; if (v !== 'jarvis') S.prev = v; S.compact = false; });
+    swap(from, v, dir, animate !== false);
+    $('#back-l').textContent = NAMES[S.prev];
+    if (hadFocus) { const h = V[v].querySelector('h1'); if (h) h.focus({ preventScroll: true }); }
+    syncControls();
+  }
+
+  /* ---------- alerts, dots, waiting items ---------- */
+  function dotFor(v) {
+    if (v === 'trading' && S.alerts) return 'crit';
+    if (v === 'money' && S.alerts) return 'good';
+    if (v === 'planner' && waitCount() > 0) return 'attn';
+    return null;
+  }
+  const DOT_SR = { crit: ', has a red alert', good: ', has good news', attn: ', needs you' };
+  function renderDots(animate) {
+    const added = [];
+    header(animate, 240, () => {
+      tabs.forEach(t => {
+        const want = dotFor(t.dataset.v); let d = t.querySelector('.dot');
+        if (!want && d) d.remove();
+        if (want) {
+          if (!d) { d = document.createElement('span'); t.querySelector('.tl').appendChild(d); added.push(d); }
+          d.className = 'dot d-' + want; d.innerHTML = '<span class="sr-only">' + DOT_SR[want] + '</span>';
+        }
+      });
+    });
+    if (animate && !kit.reduced()) added.forEach(d => d.animate([{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 240, easing: EASE }));
+  }
+  function renderSlots(animate) {
+    $$('[data-slot]').forEach(s => {
+      const before = s.innerHTML, html = slotHTML(s.dataset.slot);
+      if (before === html) return;
+      s.innerHTML = html;
+      if (animate && !kit.reduced()) $$('.note', s).forEach((n, i) => n.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: i * 40, easing: EASE, fill: 'backwards' }));
+    });
+  }
+  function renderWait() {
+    $$('.wait-n').forEach(n => { n.innerHTML = tasksNotice(false); });
+    $$('[data-ck]').forEach(b => b.setAttribute('aria-checked', S.done.has(b.dataset.ck) ? 'true' : 'false'));
+  }
+  function setAlerts(on, animate) {
+    S.alerts = !!on;
+    renderSlots(animate);
+    renderDots(animate);
+    syncControls();
+    if (animate) announce(S.alerts ? 'Example alerts on. Two on Trading, one on Money.' : 'Example alerts off.');
+  }
+  function setTheme(t) {
+    kit.setTheme(t === 'dark' ? 'dark' : 'light');
+    syncControls();
+  }
+  function syncControls() {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    $$('[data-switch="dark"]').forEach(s => s.setAttribute('aria-checked', dark ? 'true' : 'false'));
+    $$('[data-switch="alerts"]').forEach(s => s.setAttribute('aria-checked', S.alerts ? 'true' : 'false'));
+    const ab = $('#ab-alerts'); if (ab) ab.setAttribute('aria-pressed', S.alerts ? 'true' : 'false');
+    $$('[data-set-theme]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.setTheme === 'dark') === dark ? 'true' : 'false'));
+    $$('#ab-views [data-go]').forEach(b => { if (b.dataset.go === S.view) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  }
+  function announce(msg) { live.textContent = ''; setTimeout(() => { live.textContent = msg; }, 30); }
+  let toastT = 0;
+  function toast(msg) {
+    toastEl.textContent = msg; toastEl.classList.add('show'); announce(msg);
+    clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  }
+  function ask(q) {
+    q = (q || '').trim(); if (!q) return;
+    S.ask = q;
+    const qa = $('#qa'); qa.innerHTML = qaHTML(q); kit.fillEmblems(qa);
+    $$('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.ask === q ? 'true' : 'false'));
+    if (!kit.reduced()) qa.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: EASE });
+  }
+
+  /* ---------- events ---------- */
+  /* bring an element in a page to just under the (compact) header */
+  function scrollUnderHeader(view, el) {
+    const top = el.offsetTop - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-top')) || 0) - 48 - 52 - 20;
+    view.scrollTo({ top: Math.max(0, top), behavior: kit.reduced() ? 'auto' : 'smooth' });
+  }
+  const ACT = {
+    bot: ['trading', 'The fix guide opens in the full app.'],
+    feed: ['trading', 'The fix guide opens in the full app.'],
+    payout: ['money', 'Payout steps open in the full app.']
+  };
+  device.addEventListener('click', e => {
+    const t = e.target;
+    const tab = t.closest('.tab'); if (tab) { go(tab.dataset.v, true); return; }
+    const act = t.closest('[data-act]');
+    if (act) {
+      const id = act.dataset.act;
+      if (id === 'tasks') { const h = $('#wait-planner'); if (S.view !== 'planner') go('planner', true); else if (h) scrollUnderHeader(V.planner, h); return; }
+      const m = ACT[id]; if (!m) return;
+      if (S.view === 'home') go(m[0], true); else toast(m[1]);
+      return;
+    }
+    const g = t.closest('[data-go]'); if (g) { go(g.dataset.go, true); return; }
+    if (t.closest('#back')) { go(S.prev, true); return; }
+    const ck = t.closest('[data-ck]');
+    if (ck) {
+      const id = ck.dataset.ck, w = OLY.waiting.find(x => x.id === id);
+      if (S.done.has(id)) S.done.delete(id); else S.done.add(id);
+      const n = waitCount();
+      renderWait(); renderSlots(false); renderDots(true);
+      announce((S.done.has(id) ? 'Done: ' : 'Not done: ') + w.title + '. ' + waitTitle(n) + '.');
+      return;
+    }
+    const day = t.closest('[data-day]');
+    if (day) {
+      S.day = +day.dataset.day;
+      $$('[data-day]').forEach(d => d.setAttribute('aria-pressed', d === day ? 'true' : 'false'));
+      const wd = WEEK[S.day], ev = wd.ev[0];
+      if (!ev) { toast('Nothing planned on ' + wd.long + '.'); return; }
+      const row = V.planner.querySelector('[data-ev="' + ev.id + '"]');
+      scrollUnderHeader(V.planner, row);
+      row.classList.add('hl'); setTimeout(() => row.classList.remove('hl'), 700);
+      announce(wd.long + ': ' + wd.ev.map(e => e.title + (e.when === 'All day' ? ', all day' : ' at ' + e.when)).join('. ') + '.');
+      return;
+    }
+    const sx = t.closest('[data-switch]');
+    if (sx) {
+      if (sx.dataset.switch === 'dark') { setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); announce(document.documentElement.dataset.theme === 'dark' ? 'Dark look on.' : 'Light look on.'); }
+      else setAlerts(!S.alerts, true);
+      return;
+    }
+    const chip = t.closest('[data-ask]'); if (chip) { ask(chip.dataset.ask); return; }
+    if (t.closest('#mic')) { toast('Voice questions work in the full app.'); return; }
+    const tl = t.closest('[data-toast]'); if (tl) { toast(tl.dataset.toast + ' opens in the full app.'); return; }
+  });
+  document.addEventListener('submit', e => {
+    if (e.target.id !== 'askf') return;
+    e.preventDefault(); const i = $('#askin'); ask(i.value); i.value = '';
+  });
+  sw.addEventListener('keydown', e => {
+    const i = tabs.indexOf(document.activeElement); if (i < 0) return;
+    let j = null;
+    if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
+    else if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+    else if (e.key === 'Home') j = 0;
+    else if (e.key === 'End') j = tabs.length - 1;
+    if (j === null) return;
+    e.preventDefault(); tabs[j].focus(); go(tabs[j].dataset.v, true);
+  });
+  sw.addEventListener('scroll', fades, { passive: true });
+  ORDER.forEach(v => V[v].addEventListener('scroll', () => {
+    if (v !== S.view) return;
+    const c = V[v].scrollTop > 60;
+    if (c !== S.compact) header(true, 200, () => { S.compact = c; });
+  }, { passive: true }));
+  $('.about').addEventListener('click', e => {
+    const t = e.target;
+    if (t.closest('#ab-alerts')) { setAlerts(!S.alerts, true); return; }
+    const th = t.closest('[data-set-theme]'); if (th) { setTheme(th.dataset.setTheme); announce(th.dataset.setTheme === 'dark' ? 'Dark look on.' : 'Light look on.'); return; }
+    const g = t.closest('[data-go]'); if (g) go(g.dataset.go, true);
+  });
+
+  /* ---------- boot ---------- */
+  V.home.innerHTML = pageHome();
+  V.trading.innerHTML = pageTrading();
+  V.money.innerHTML = pageMoney();
+  V.agency.innerHTML = pageAgency();
+  V.planner.innerHTML = pagePlanner();
+  V.jarvis.innerHTML = pageJarvis();
+  kit.boot(device);
+  ORDER.forEach(v => { V[v].hidden = v !== S.view; });
+  $('#back-l').textContent = NAMES[S.prev];
+  renderSlots(false);
+  renderDots(false);
+  header(false);
+  syncControls();
+  const relayout = () => header(false);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+  addEventListener('resize', relayout);
+
+  window.oly = {
+    go: v => go(v, true),
+    home: () => go('home', true),
+    alerts: on => setAlerts(on, true),
+    theme: t => setTheme(t)
+  };
+})();
+</script>
+</body>
+</html>

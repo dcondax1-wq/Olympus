@@ -77,6 +77,16 @@ body{background:#E4E6EA;font-family:Inter,system-ui,sans-serif;color:#1F242B}
 .intro h1{font-size:34px;line-height:40px;letter-spacing:-.025em;margin:0 0 10px}
 .intro p{font-size:17px;line-height:1.55;margin:0 0 10px;color:#39404A}
 .intro a{color:#1D5BD6;font-weight:600}
+.quick{margin:0 0 44px}
+.quick > h2,.all-h{font-size:24px;line-height:30px;letter-spacing:-.02em;margin:0 0 6px}
+.all-h{margin:0 0 18px}
+.qc-p{font-size:15px;color:#4A515B;margin:0 0 12px}
+.qc-chips{position:sticky;top:0;z-index:10;display:flex;gap:8px;overflow-x:auto;padding:10px 0;margin:0 0 14px;background:#E4E6EA;scrollbar-width:none}
+.qc-chips::-webkit-scrollbar{display:none}
+.qc-chips button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #C9CED5;background:#fff;color:#1F242B;font:600 15px/1 Inter,system-ui,sans-serif}
+.qc-chips button[aria-pressed="true"]{background:#1F242B;color:#fff;border-color:#1F242B}
+.qc-chips button:focus-visible{outline:3px solid #1D5BD6;outline-offset:2px}
+.qc-phone{margin:0 auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(390px,100%),1fr));gap:40px 28px;justify-items:center}
 .fp{margin:0;width:390px;max-width:100%}
 .fp figcaption{min-height:132px;margin-bottom:14px}
@@ -105,6 +115,17 @@ body{background:#E4E6EA;font-family:Inter,system-ui,sans-serif;color:#1F242B}
     <p>My pick: <b>Inter</b> (clearest numbers, closest to the iPhone's own font, looks the same on the PC). Close second: <b>Plus Jakarta Sans</b> if you want it warmer. Every direction can wear any of these; add <b>?font=jakarta</b> (or manrope, source, plex, figtree, system) to any preview link to try it.</p>
     <p><a href="index.html">Back to the overview</a></p>
   </header>
+  <section class="quick" aria-labelledby="qc-h">
+    <h2 id="qc-h">Tap to compare</h2>
+    <p class="qc-p">One screen, your eyes stay put; tap a name and only the font changes.</p>
+    <div class="qc-chips" role="group" aria-label="Font">
+      ${FONTS.map((f, i) => `<button type="button" data-f="${f.css.replace(/"/g, "'")}" aria-pressed="${i === 0}">${f.name}</button>`).join('')}
+    </div>
+    <div class="phone qc-phone" id="qc-phone" style="--font:${FONTS[0].css.replace(/"/g, "'")},sans-serif" aria-hidden="true">
+      <div class="screen home">${home}</div>
+    </div>
+  </section>
+  <h2 class="all-h">All of them side by side</h2>
   <div class="grid">
 ${panels}
   </div>
@@ -112,6 +133,11 @@ ${panels}
 <script>
 ${kitjs}
 kit.fillEmblems();
+document.querySelector('.qc-chips').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('.qc-chips button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+  document.getElementById('qc-phone').style.setProperty('--font', b.dataset.f + ',sans-serif');
+});
 document.querySelectorAll('.phone').forEach(function (p) { kit.statusBar(p); });
 </script>
 </body>

@@ -31,8 +31,11 @@ img{display:block;max-width:100%}
   background:var(--canvas);color:var(--ink)}
 .screen{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}
-:root{--safe-top:max(env(safe-area-inset-top),12px);--safe-bottom:max(env(safe-area-inset-bottom),16px)}
-html.has-statusbar{--safe-top:47px;--safe-bottom:34px}
+:root{--safe-top:max(env(safe-area-inset-top),12px);--safe-bottom:16px;--home-gap:env(safe-area-inset-bottom,0px)}
+html.has-statusbar{--safe-top:47px;--safe-bottom:16px;--home-gap:34px}
+/* scroll areas end above the home indicator, so no text ever sits under the bar */
+.screen{bottom:var(--home-gap)}
+html.has-statusbar .screen,html.has-statusbar .fade-end{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 14px),transparent)}
 
 /* fake iOS status bar: only inside the desktop frame or with ?shot=1 (a real iPhone draws its own) */
 .statusbar{display:none;position:absolute;left:0;right:0;top:0;height:47px;z-index:90;pointer-events:none;
@@ -212,7 +215,7 @@ body{font-family:var(--font);font-size:17px;line-height:1.45;color:var(--ink);ba
 .sw-in .sw:nth-child(2){animation-delay:30ms}.sw-in .sw:nth-child(3){animation-delay:60ms}.sw-in .sw:nth-child(4){animation-delay:90ms}.sw-in .sw:nth-child(5){animation-delay:120ms}
 @keyframes swIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 .dash-body{flex:1;position:relative;overflow:hidden}
-.panel{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+.panel{position:absolute;inset:0 0 var(--home-gap) 0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   padding:4px 16px calc(var(--safe-bottom) + 32px)}
 .panel[hidden]{display:none}
 .panel.p-in{animation:pIn .26s var(--ease) both}
@@ -346,7 +349,7 @@ dl{margin:0}
 .home.arrive > *:nth-child(n+5){animation-delay:.14s}
 @keyframes arrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (min-width:600px){body{background:var(--desk)}}
-.toast{position:absolute;left:16px;right:16px;bottom:calc(var(--safe-bottom) + 12px);z-index:60;background:var(--ink);color:var(--canvas);
+.toast{position:absolute;left:16px;right:16px;bottom:calc(var(--home-gap) + 12px);z-index:60;background:var(--ink);color:var(--canvas);
   border-radius:16px;padding:14px 16px;font-size:15px;line-height:20px;font-weight:500;opacity:0;transform:translateY(12px);
   transition:opacity .2s var(--ease),transform .2s var(--ease);pointer-events:none}
 .toast.show{opacity:1;transform:none}
@@ -491,6 +494,9 @@ const kit = {
     return sign + '$' + s;
   },
   pct(part, whole) { return Math.max(0, Math.min(100, Math.round(part / whole * 100))); },
+  /* an account's profit as MFFU shows it: funded accounts show profit as the balance, no plus sign ("$631");
+     evals keep the sign ("+$1,553", "−$111") */
+  pnl(a) { return a.kind === 'Funded' ? kit.usd(a.pnl) : kit.usd(a.pnl, { sign: true }); },
   icon(id, cls) { return '<svg class="ico ' + (cls || '') + '" aria-hidden="true" focusable="false"><use href="#' + id + '"/></svg>'; },
   setTheme(t) {
     document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
@@ -727,7 +733,7 @@ const kit = {
             ? '<ol class="ladder"><li><span class="step next"></span><span><b>$250 at $1,350</b>, $719 to go. MFFU\'s minimum first payout.</span></li><li><span class="step"></span><span><b>Then $1,000 at $2,100.</b> Payouts taken: 0 of 5.</span></li></ol><p class="note-sm" style="margin:10px 0 0">MFFU shows profit as the balance: $631 means $631 of profit.</p>'
             : '';
           return '<div class="acct"><div class="l1"><span class="nm">' + a.name + '</span><span class="kind' + (a.kind === 'Funded' ? ' funded' : '') + '">' + a.kind + '</span>' +
-            '<span class="pl ' + (a.pnl < 0 ? 'neg' : 'pos') + '">' + usd(a.pnl, { sign: true }) + '</span></div>' +
+            '<span class="pl ' + (a.pnl < 0 ? 'neg' : 'pos') + '">' + kit.pnl(a) + '</span></div>' +
             '<span class="bar" aria-hidden="true"><i style="width:' + p + '%"></i></span>' +
             '<div class="l3"><span><b>' + usd(a.toGo) + '</b> ' + (a.id === 'atlas' ? 'to the first payout' : 'to pass, target ' + usd(a.target)) + '</span>' +
             (a.room ? '<span>Room <b>' + usd(a.room) + '</b></span>' : '') + '</div>' + extra + '</div>';
@@ -811,7 +817,7 @@ const kit = {
   }
   function panelEl(v) {
     let p = $('#panel-' + v);
-    if (!p) { p = document.createElement('div'); p.className = 'panel'; p.id = 'panel-' + v; p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', 'tab-' + v); p.hidden = true; body.appendChild(p); p.addEventListener('scroll', onScroll, { passive: true }); }
+    if (!p) { p = document.createElement('div'); p.className = 'panel fade-end'; p.id = 'panel-' + v; p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', 'tab-' + v); p.hidden = true; body.appendChild(p); p.addEventListener('scroll', onScroll, { passive: true }); }
     return p;
   }
   function fillPanel(v) { const p = panelEl(v); const st = p.scrollTop; p.innerHTML = panels[v](); kit.fillEmblems(p); p.scrollTop = st; return p; }
@@ -836,7 +842,7 @@ const kit = {
   function open(v, instant) {
     if (S.busy) return; S.busy = true;
     S.view = v; renderSwitch(); setTitle(v);
-    ORDER.forEach(o => { panelEl(o).hidden = o !== v; panelEl(o).className = 'panel'; });
+    ORDER.forEach(o => { panelEl(o).hidden = o !== v; panelEl(o).className = 'panel fade-end'; });
     const p = fillPanel(v); p.scrollTop = 0; $('#dash-top').classList.remove('scrolled');
     dash.hidden = false; device.classList.add('is-open'); home.setAttribute('aria-hidden', 'true'); home.inert = true;
     if (instant || kit.reduced()) { dash.style.clipPath = 'inset(0 0 0 0 round 0px)'; S.busy = false; afterOpen(p); return; }
@@ -856,9 +862,9 @@ const kit = {
     S.view = v; renderSwitch(); setTitle(v);
     const old = panelEl(from), nu = fillPanel(v);
     nu.scrollTop = 0; $('#dash-top').classList.remove('scrolled');
-    nu.hidden = false; nu.className = 'panel ' + (fwd ? 'p-in' : 'p-in-l');
-    old.className = 'panel ' + (fwd ? 'p-out' : 'p-out-r');
-    setTimeout(() => { old.hidden = true; old.className = 'panel'; nu.className = 'panel'; }, kit.reduced() ? 0 : 260);
+    nu.hidden = false; nu.className = 'panel fade-end ' + (fwd ? 'p-in' : 'p-in-l');
+    old.className = 'panel fade-end ' + (fwd ? 'p-out' : 'p-out-r');
+    setTimeout(() => { old.hidden = true; old.className = 'panel fade-end'; nu.className = 'panel fade-end'; }, kit.reduced() ? 0 : 260);
     announce(NAME[v]);
   }
   function close(instant) {
