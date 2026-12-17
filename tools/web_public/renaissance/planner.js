@@ -281,6 +281,9 @@ function boot() {
   addEventListener('ren:data', (e) => onLive(e.detail));
   if (window.REN && window.REN.last && window.REN.last.m) onLive(window.REN.last.m);
   addEventListener('storage', (e) => { if (e.key === C.TASKS_KEY || e.key === C.KEY) { load(); render(); } });
+  /* back from another page (JARVIS adds tasks here too): a page restored from the back-forward cache missed the storage events, so it
+     reads the store again before he can change anything (a stale copy would otherwise be saved over what the other page wrote) */
+  addEventListener('pageshow', (e) => { if (e.persisted) { load(); render(); } });
   render();
   /* the other departments warm up in the background once the landing page is drawn (they are small; no request leaves this site) */
   setTimeout(() => { mod('wctasks.js'); mod('wcgoals.js'); mod('wcmore.js'); }, 900);

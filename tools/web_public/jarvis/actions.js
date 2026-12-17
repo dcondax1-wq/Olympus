@@ -1,7 +1,7 @@
 // Jarvis actions (2026-11-10, JARVIS BRAIN): the typed action registry. Anything Jarvis DOES (not just says) is one entry here with
 // a name, a typed argument list and a flag: `write: true` means it changes something the owner keeps, so Jarvis first says what it
 // would do and waits for "yes" (or "no"). Reading and navigating never ask. One ES module; the Planner and Compass cores load on
-// demand ('../planner/plannercore.js', '../compass/compasscore.js') or are passed in (tests). No network, no secrets, paper only:
+// demand ('../renaissance/plancore.js', the Weekly Command's core; '../compass/compasscore.js') or are passed in (tests). No network, no secrets, paper only:
 // no action ever places, arms or routes an order.
 //
 //   import { createActions } from './actions.js';
@@ -20,17 +20,17 @@ import { tokens, fuzzyEq } from './router.js';
 
 export const PENDING_MS = 120000;
 export const SECRET_KEY_RX = /(smart|vault|token|secret|password|apikey|api_key)/i;
-export const EXPORT_KEY_RX = /^(jarvis\.|planner\.|compass\.|journal\.|ledger\.|olympus\.|mind\.|settings\.)/;
+export const EXPORT_KEY_RX = /^(jarvis\.|planner\.|ren\.planner\.|compass\.|journal\.|ledger\.|olympus\.|mind\.|settings\.)/;
 
 export const DEFS = [
   { id: 'open_app', label: 'Open an app', write: false, args: { app: 'app id', route: 'optional route' }, about: 'Navigate to any of the 60+ apps.' },
   { id: 'open_district', label: 'Open an Atlas district', write: false, args: { district: 'market | research | risk | command | life' }, about: 'Atlas, on one district.' },
   { id: 'start_quiz', label: 'Start the Lyceum quiz', write: false, args: {}, about: 'Opens Lyceum on today\'s quiz.' },
-  { id: 'planner_goal', label: 'Set today\'s goal in Planner', write: true, args: { text: 'string' }, about: 'Writes "Goal: ..." at the top of today\'s Planner note.' },
-  { id: 'planner_task', label: 'Add a Planner task', write: true, args: { text: 'string (a time like 09:30 is kept as the slot)' }, about: 'A task for today.' },
+  { id: 'planner_goal', label: 'Set today\'s goal in Planner', write: true, args: { text: 'string' }, about: 'Sets today\'s goal (the focus on the Planner\'s Today).' },
+  { id: 'planner_task', label: 'Add a Planner task', write: true, args: { text: 'string (a time like 09:30 is kept as the slot)' }, about: 'A task for today (or the day it names), on the Planner\'s Today.' },
   { id: 'planner_event', label: 'Add a Planner event', write: true, args: { text: 'string, e.g. "Fri 9am journal review"' }, about: 'An event, read by the Planner\'s own phrase parser.' },
-  { id: 'plan_today', label: 'What is on my plan', write: false, args: { which: 'today | tomorrow' }, about: 'The day\'s events, tasks and note from the Planner.' },
-  { id: 'planner_note', label: 'Add to today\'s Planner note', write: true, args: { text: 'string' }, about: 'Appends a line to today\'s note.' },
+  { id: 'plan_today', label: 'What is on my plan', write: false, args: { which: 'today | tomorrow' }, about: 'The day\'s goal, events, tasks and note from the Planner.' },
+  { id: 'planner_note', label: 'Add to today\'s Planner note', write: true, args: { text: 'string' }, about: 'Appends a line to today\'s day note (Planner, More, Notes).' },
   { id: 'compass_done', label: 'Mark a Compass item done', write: true, args: { which: 'optional words of its title (default: the top one)' }, about: 'Compass hides it until the situation changes.' },
   { id: 'import_memory', label: 'Import memory', write: true, args: { text: 'JSON text' }, about: 'Merges a Jarvis memory file into what he kept.' },
   { id: 'copy_briefing', label: 'Copy the briefing', write: false, args: {}, about: 'The briefing text to the clipboard.' },
@@ -45,73 +45,90 @@ export function createActions(opts) {
   const store = () => { if (o.storage) return o.storage; try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch (_) { return null; } };
   const env = isObj(o.env) ? o.env : {};
   let pending = null, plannerMod = o.planner || null, compassMod = o.compass || null;
-  const getPlanner = async () => { if (!plannerMod) plannerMod = await import('../planner/plannercore.js'); return plannerMod; };
+  const getPlanner = async () => { if (!plannerMod) plannerMod = await import('../renaissance/plancore.js?v=5'); return plannerMod; };
   const getCompass = async () => { if (!compassMod) compassMod = await import('../compass/compasscore.js'); return compassMod; };
   const rdJson = (k) => { try { const st = store(); const v = st && st.getItem(k); return v ? JSON.parse(v) : null; } catch (_) { return null; } };
   const wrJson = (k, v) => { try { const st = store(); if (!st) return false; st.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } };
 
-  // ---------------------------------------------------------------------------------------- planner (Planner v2, planner.agora.v2)
-  // Written only through plannercore.js's own functions (loadAll migrates an older plan, parseQuick reads "Fri 9am ...", addTask / addEvent /
-  // setDayNote / todaySummary / sessionsExport), and saved the way planner.js saves: the plan, the today summary Jarvis reads, the sessions file.
+  // ---------------------------------------------------------------------------------------- planner (the Weekly Command: ren.planner.tasks + ren.planner.v2)
+  // 2026-12-17: the Weekly Command (renaissance/planner.html) is the Planner, so Jarvis writes ITS stores, only through its own core
+  // (renaissance/plancore.js: normTasks / normState read the two keys, migrateAgora copies the old planner.agora.v2 in once the way planui.js
+  // load() does, parseQuick reads "Fri 9am ...", makeTask / normEvent / setDayFocus), and saves the way planui.js save() does: the tasks, the
+  // plan, then 'planner.today.v1' (plancore todaySummary from that same new state). The old planner.agora.v2 is read once, never written.
   const rdText = (k) => { try { const st = store(); return st ? st.getItem(k) : null; } catch (_) { return null; } };
   async function plannerState() {
-    const P = await getPlanner(), t2 = rdText(P.STORE_KEY), r = P.loadAll(t2, rdText(P.OLD_KEY), rdText(P.LEGACY_KEY));
-    if (r.bad) return { P, bad: true };                                  // an unreadable v2 plan is never overwritten
-    return { P, st: r.state || P.blankState() };
+    const P = await getPlanner(), rawT = rdText(P.TASKS_KEY), rawS = rdText(P.KEY);
+    let list = null, raw = null;
+    try { list = rawT ? JSON.parse(rawT) : null; raw = rawS ? JSON.parse(rawS) : null; } catch (_) { return { P, bad: true }; }
+    if ((list != null && !Array.isArray(list)) || (raw != null && !isObj(raw))) return { P, bad: true };   // an unreadable plan is never overwritten
+    const tasks = P.normTasks(list || []), st = P.normState(raw), day = P.nowOf(new Date(nowMs())).day;   // the phone's day, as the Weekly Command's Today
+    const old = rdText(P.OLD_KEY);
+    if (old && !st.migrated.agora) { try { P.migrateAgora(JSON.parse(old), tasks, st, nowMs(), day); } catch (_) { /* unreadable: left alone */ } }
+    return { P, tasks, st, day };
   }
-  function savePlanner(P, st, day) {
+  function savePlanner(S) {
+    const { P, tasks, st } = S;
     st.updated = nowMs();
-    const ok = wrJson(P.STORE_KEY, st);
-    if (ok) {
-      try { wrJson(P.TODAY_KEY || 'planner.today.v1', P.todaySummary(st, day, nowMs())); } catch (_) { /* the summary is optional */ }
-      try { if (typeof P.sessionsExport === 'function') wrJson(P.SESSIONS_KEY, P.sessionsExport(st, day, nowMs())); } catch (_) { /* optional */ }
-    }
+    const ok = wrJson(P.TASKS_KEY, tasks) && wrJson(P.KEY, st);
+    if (ok) { try { wrJson(P.TODAY_KEY, P.todaySummary(tasks, st, nowMs())); } catch (_) { /* the summary is optional */ } }
     return ok;
   }
   const badPlan = (id) => rep('The saved Planner could not be read, so I will not write to it. Open the Planner to look at it. Nothing was changed.', { ok: false, intent: 'action_' + id });
+  const DAY_NOTE = 'Day note';
+  // "Fri 9am ..." names a day (the core's parser wants on / next / this before a short weekday; sat / sun only before a time)
+  const dated = (s) => (/^(mon|tue|tues|wed|thu|thur|thurs|fri)\b|^(sat|sun)(?=\s+\d)/i.test(s) ? 'on ' + s : s);
+  const repeatOf = (r) => (!r ? 'none' : r.f === 'day' && r.n === 1 ? 'daily' : r.f === 'week' && r.n === 1 && r.wd.join() === '1,2,3,4,5' ? 'weekdays'
+    : r.f === 'week' && r.wd.length <= 1 && (r.n === 1 || r.n === 2) ? (r.n === 1 ? 'weekly' : 'biweekly') : r.f === 'month' && r.n === 1 ? 'monthly' : r.f === 'year' && r.n === 1 ? 'yearly' : 'none');
   async function plannerGoal(text) {
-    const { P, st, bad } = await plannerState(); if (bad) return badPlan('planner_goal');
-    const day = etParts(nowMs()).day, goal = 'Goal: ' + str(text, 160), cur = P.dayNote(st, day);
-    const rest = String(cur ? cur.text : '').split('\n').filter((l) => !/^goal:/i.test(l.trim()));
-    P.setDayNote(st, day, [goal].concat(rest).join('\n').trim());
-    return savePlanner(P, st, day) ? rep(`Done. Today's goal in Planner: ${str(text, 160)}.`, { intent: 'action_planner_goal', speak: 'Done. Your goal for today is set in the Planner.' }) : fail('planner_goal');
+    const S = await plannerState(); if (S.bad) return badPlan('planner_goal');
+    const v = S.P.setDayFocus(S.st, S.day, str(text, 160));
+    if (!v) return rep('What should the goal say?', { ok: false, intent: 'action_planner_goal' });
+    return savePlanner(S) ? rep(`Done. Today's goal in the Planner: ${v}.`, { intent: 'action_planner_goal', speak: 'Done. Your goal for today is set in the Planner.' }) : fail('planner_goal');
   }
   async function plannerTask(text) {
-    const { P, st, bad } = await plannerState(); if (bad) return badPlan('planner_task');
-    const day = etParts(nowMs()).day, q = P.parseQuick(str(text, 200), day, { kind: 'task', defaultLane: 'today' });
-    if (q && !q.day) q.day = day;
-    const t = q && q.text ? P.addTask(st, q, day) : null;
+    const S = await plannerState(); if (S.bad) return badPlan('planner_task');
+    const { P } = S, q = P.parseQuick(dated(str(text, 200)), S.day, null, { status: 'today' });   // a time with no day stays today, as the action says
+    if (q.project) { q.tags.push(String(q.project).slice(0, 24)); q.project = ''; }
+    const t = q.text && S.tasks.filter((x) => !x.done).length < P.MAX.tasks ? P.makeTask(q, nowMs()) : null;
     if (!t) return rep('The Planner would not take that task (empty, or the list is full).', { ok: false, intent: 'action_planner_task' });
-    return savePlanner(P, st, day) ? rep(`Added to the Planner: ${t.text}${t.day ? ' (' + P.dayLabel(t.day) + (t.slot ? ' at ' + P.timeWord(t.slot) : '') + ')' : ''}.`, { intent: 'action_planner_task', speak: `Added to your Planner: ${t.text}.` }) : fail('planner_task');
+    S.tasks.push(t);
+    const when = t.due ? P.dayWordLc(t.due, S.day) + (t.time ? ' at ' + P.fmtTime(t.time) : '') : 'today';
+    return savePlanner(S) ? rep(`Added to the Planner: ${t.text} (${when}).`, { intent: 'action_planner_task', speak: `Added to your Planner: ${t.text}.` }) : fail('planner_task');
   }
   async function plannerEvent(text) {
-    const { P, st, bad } = await plannerState(); if (bad) return badPlan('planner_event');
-    const day = etParts(nowMs()).day, q = P.parseQuick(str(text, 200), day, { kind: 'event' });
-    if (q && q.text && !q.day) q.day = day;
-    const e = q && q.text && q.day ? P.addEvent(st, q) : null;
+    const S = await plannerState(); if (S.bad) return badPlan('planner_event');
+    const { P } = S, q = P.parseQuick(dated(str(text, 200)), S.day, null, { status: '' }), end = q.time && q.est ? P.toHm(P.toMin(q.time) + q.est) : '';
+    const e = q.text && S.st.events.length < P.MAX.events ? P.normEvent({ title: q.text, cal: 'personal', day: q.due || S.day, start: q.time, end: end > q.time ? end : '', repeat: repeatOf(q.recur) }) : null;
     if (!e) return rep('The Planner would not take that event. Say what and when, for example "add event Fri 9am journal review".', { ok: false, intent: 'action_planner_event' });
-    return savePlanner(P, st, day) ? rep(`Added to the Planner: ${P.describeQuick({ ...q, kind: 'event' })}.`, { intent: 'action_planner_event', speak: `Added to your Planner: ${e.title}, ${P.dayLabel(e.day)}${e.start ? ' at ' + P.timeWord(e.start) : ''}.` }) : fail('planner_event');
+    S.st.events.push(e);
+    const when = `${P.dayWordLc(e.day, S.day)}${e.start ? ' at ' + P.fmtTime(e.start) + (e.end ? ' to ' + P.fmtTime(e.end) : '') : ', all day'}${e.repeat !== 'none' ? ', repeating' : ''}`;
+    return savePlanner(S) ? rep(`Added to the Planner: the event ${e.title}, ${when}.`, { intent: 'action_planner_event', speak: `Added to your Planner: ${e.title}, ${when}.` }) : fail('planner_event');
   }
   async function plannerNote(text) {
-    const { P, st, bad } = await plannerState(); if (bad) return badPlan('planner_note');
-    const day = etParts(nowMs()).day, cur = P.dayNote(st, day);
-    P.setDayNote(st, day, (cur && cur.text.trim() ? cur.text.trim() + '\n' : '') + str(text, 400));
-    return savePlanner(P, st, day) ? rep(`Added to today's Planner note: ${str(text, 160)}.`, { intent: 'action_planner_note', speak: 'Added to today\'s note in the Planner.' }) : fail('planner_note');
+    const S = await plannerState(); if (S.bad) return badPlan('planner_note');
+    const line = str(text, 400), n = S.st.notes.find((x) => x.day === S.day && x.title === DAY_NOTE);
+    if (!line) return rep('What should the note say?', { ok: false, intent: 'action_planner_note' });
+    if (n) { n.text = ((n.text.trim() ? n.text.trim() + '\n' : '') + line).slice(-4000); n.at = nowMs(); }
+    else S.st.notes.push({ id: S.P.newId('n'), title: DAY_NOTE, text: line, tags: [], day: S.day, at: nowMs() });
+    return savePlanner(S) ? rep(`Added to today's Planner note: ${str(text, 160)}.`, { intent: 'action_planner_note', speak: 'Added to today\'s note in the Planner.' }) : fail('planner_note');
   }
-  // what is on the plan (read only): the day's events and tasks, its note and the next events
+  // what is on the plan (read only): the day's goal, events and tasks, the overdue ones and its note
   async function planToday(which) {
-    const { P, st, bad } = await plannerState();
-    if (bad) return badPlan('plan_today');
-    const today = etParts(nowMs()).day, day = which === 'tomorrow' ? P.addDays(today, 1) : today, rel = day === today ? 'today' : 'tomorrow';
-    if (!st || (!st.events.length && !st.tasks.length && !st.notes.length)) return rep(`I don't have a plan for ${rel}: the Planner is empty on this phone. Say "add task ..." or "add event Fri 9am ..." and I will add it after you say yes.`, { ok: false, missing: true, intent: 'action_plan_today' });
-    const ag = P.agenda(st, day).filter((x) => x.kind === 'event'), v = P.dayView(st, day), open = v.tasks.filter((t) => !t.done), late = st.tasks.filter((t) => !t.parent && !t.done && t.day && t.day < day);
+    const S = await plannerState(); if (S.bad) return badPlan('plan_today');
+    const { P, tasks, st } = S, today = S.day, day = which === 'tomorrow' ? P.addDays(today, 1) : today, rel = day === today ? 'today' : 'tomorrow';
+    if (!tasks.length && !st.events.length && !st.notes.length && !Object.keys(st.dayFocus).length) return rep(`I don't have a plan for ${rel}: the Planner is empty on this phone. Say "add task ..." or "add event Fri 9am ..." and I will add it after you say yes.`, { ok: false, missing: true, intent: 'action_plan_today' });
+    const evs = P.expand(st.events, day, day), late = tasks.filter((t) => P.isOverdue(t, today));
+    const on = (t) => !P.isOverdue(t, today) && (day === today ? P.isToday(t, today) : t.due === day || t.top === day);
+    const open = tasks.filter((t) => !t.done && on(t)).sort(P.sortTasks), doneN = tasks.filter((t) => t.done && (t.due === day || (t.doneAt && P.dayOf(new Date(t.doneAt)) === day))).length;
+    const goal = P.dayFocusOf(st, day), note = st.notes.find((n) => n.day === day && n.title === DAY_NOTE);
     const lines = [`${P.dayLong(day)}:`];
-    for (const e of ag) lines.push(`• ${e.allDay || !e.start ? 'All day' : P.timeWord(e.start)}${e.end ? ' to ' + P.timeWord(e.end) : ''}: ${e.title}`);
-    if (!ag.length) lines.push('• No events.');
-    lines.push(open.length ? `Tasks (${open.length} open${v.tasksDone ? ', ' + v.tasksDone + ' done' : ''}): ${open.slice(0, 5).map((t) => t.text + (t.slot ? ' ' + P.timeWord(t.slot) : '')).join('; ')}${open.length > 5 ? '…' : ''}.` : (v.tasks.length ? `All ${v.tasks.length} tasks are done.` : 'No tasks.'));
+    if (goal) lines.push('Goal: ' + goal);
+    for (const e of evs) lines.push(`• ${e.start ? P.fmtTime(e.start) + (e.end ? ' to ' + P.fmtTime(e.end) : '') : 'All day'}: ${e.title}`);
+    if (!evs.length) lines.push('• No events.');
+    lines.push(open.length ? `Tasks (${open.length} open${doneN ? ', ' + doneN + ' done' : ''}): ${open.slice(0, 5).map((t) => t.text + (t.time ? ' ' + P.fmtTime(t.time) : '')).join('; ')}${open.length > 5 ? '…' : ''}.` : (doneN ? `All ${doneN} tasks are done.` : 'No tasks.'));
     if (late.length) lines.push(`${late.length} overdue: ${late.slice(0, 3).map((t) => t.text).join('; ')}.`);
-    if (v.note) lines.push('Note: ' + str(v.note.split('\n')[0], 120));
-    return rep(lines.join('\n') + '\nFrom the Planner on this phone.', { intent: 'action_plan_today', sources: ['planner.agora.v2 on this phone'], speak: `${rel === 'today' ? 'Today' : 'Tomorrow'} you have ${ag.length} ${ag.length === 1 ? 'event' : 'events'} and ${open.length} open ${open.length === 1 ? 'task' : 'tasks'}.` });
+    if (note) lines.push('Note: ' + str(note.text.split('\n')[0], 120));
+    return rep(lines.join('\n') + '\nFrom the Planner on this phone.', { intent: 'action_plan_today', sources: ['ren.planner.tasks + ren.planner.v2 on this phone'], speak: `${rel === 'today' ? 'Today' : 'Tomorrow'} you have ${evs.length} ${evs.length === 1 ? 'event' : 'events'} and ${open.length} open ${open.length === 1 ? 'task' : 'tasks'}.` });
   }
   const fail = (id) => rep('I could not save that on this phone (storage is full or blocked). Nothing was changed.', { ok: false, intent: 'action_' + id });
 

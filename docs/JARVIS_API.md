@@ -80,11 +80,11 @@ acts.run(id, args)       // no question (for an app that asked on its own)
 | `open_app` | no | navigate to any of the 60+ apps (`open: id`) |
 | `open_district` | no | Atlas on one district: `open: 'atlas', route: '#zone=<market\|research\|risk\|command\|life>'` |
 | `start_quiz` | no | `open: 'lyceum', route: '#quiz'` |
-| `planner_goal` | yes | "Goal: ..." as the first line of today's day note (Planner v2, key `planner.agora.v2`, New York day) |
-| `planner_task` | yes | a task, read by the Planner's own `parseQuick` (`Fri 9am ...`, `!high`, `#project`); no day given means today |
-| `planner_event` | yes | an event ("add event Fri 9am journal review"), same parser, `addEvent` |
-| `planner_note` | yes | appends a line to today's day note |
-| `plan_today` | no | today's (or tomorrow's) events, tasks, overdue and note from the Planner on this phone |
+| `planner_goal` | yes | today's goal: the focus on the Weekly Command's Today (`setDayFocus`, key `ren.planner.v2`, the phone's day) |
+| `planner_task` | yes | a task, read by the Planner's own `parseQuick` (`Fri 9am ...`, `!1`, `#tag`) and made with `makeTask` (key `ren.planner.tasks`); no day given means Today (a time alone stays today) |
+| `planner_event` | yes | an event ("add event Fri 9am journal review"), same parser, `normEvent` into `ren.planner.v2` events (a simple repeat is kept) |
+| `planner_note` | yes | appends a line to today's "Day note" (Planner, More, Notes) |
+| `plan_today` | no | today's (or tomorrow's) goal, events, tasks, overdue and day note from the Planner on this phone |
 | `compass_done` | yes | marks the top (or a named) Compass item done in `compass.state.v1` |
 | `import_memory` | yes | merges a memory file |
 | `copy_briefing` | no | `env.briefing()` text to the clipboard |
@@ -93,9 +93,13 @@ acts.run(id, args)       // no question (for an app that asked on its own)
 Memory (`remember that ...`) saves at once and says how to undo it ("forget ..."); it is the owner's own explicit command, so it has no
 extra question. Everything that edits another app's data (Planner, Compass) asks first.
 
-Planner writes use `planner/plannercore.js` (v2) only: `loadAll` reads the plan (an older v1 plan is migrated, `planner.agora.v1` and `planner.v1` are never changed),
-the change is made with `parseQuick` / `addTask` / `addEvent` / `setDayNote`, and it is saved like `planner.js` does (`planner.agora.v2`, `planner.today.v1`,
-`planner.sessions.v1`). An unreadable v2 text is never overwritten ("could not be read").
+Planner writes (2026-12-17) go to the Weekly Command (`renaissance/planner.html`), through its own core `renaissance/plancore.js` only:
+`normTasks` / `normState` read `ren.planner.tasks` and `ren.planner.v2`; the old planner's `planner.agora.v2` is copied in once with `migrateAgora`
+exactly as `planui.js` load() does (its key is never written, and the old /planner/ app is left as it is); the change is made with `parseQuick` /
+`makeTask` / `normEvent` / `setDayFocus`; and it is saved like `planui.js` save(): the tasks, the plan, then `planner.today.v1` from `todaySummary`
+of that same new state (so the summary never goes back to the old store's day). An unreadable `ren.planner.tasks` or `ren.planner.v2` is never
+overwritten and nothing else is written ("could not be read"). An open Weekly Command reloads on the `storage` event. `export_data` includes
+the `ren.planner.*` keys.
 
 ## Memory (`createMemStore`)
 

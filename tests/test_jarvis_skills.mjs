@@ -13,7 +13,7 @@ const rq = createRequire(import.meta.url);
 global.window = {};
 const apps = rq(path.join(WP, 'olympus', 'apps-list.js'));
 const R = await imp('jarvis/router.js'), K = await imp('jarvis/skills.js'), N = await imp('jarvis/nudges.js'), M = await imp('jarvis/memstore.js'), A = await imp('jarvis/actions.js'), D = await imp('jarvis/jdata.js');
-const PL = await imp('planner/plannercore.js');
+const PC = await imp('renaissance/plancore.js');                 // the Weekly Command's core: Jarvis's planner actions write its stores (2026-12-17)
 const rd = (p) => JSON.parse(fs.readFileSync(path.join(WP, p), 'utf8'));
 
 let fails = 0, passes = 0;
@@ -162,35 +162,39 @@ check('router is pure ES, no imports', !/^\s*import\s/m.test(fs.readFileSync(pat
   r = await sk.handle('open the research district', null, { now: NOW }); check('atlas district', r.open === 'atlas' && r.route === '#zone=research' && /Data City/.test(r.text), r.text);
   r = await sk.handle('start the quiz', null, { now: NOW }); check('quiz opens lyceum', r.open === 'lyceum' && r.route === '#quiz');
   r = await sk.handle('open the war room', null, { now: NOW }); check('war room is Ares', r.open === 'ares', JSON.stringify(r));
-  // a write asks first and writes only after yes
+  // a write asks first and writes only after yes; since 2026-12-17 into the Weekly Command's stores (ren.planner.tasks + ren.planner.v2)
   r = await sk.handle('set my goal for today to stay flat before 10', null, { now: NOW });
-  check('goal asks first', r.pending && /Say yes or no/.test(r.text) && storage.getItem('planner.agora.v2') == null && storage.getItem('planner.agora.v1') == null, r.text);
+  check('goal asks first', r.pending && /Say yes or no/.test(r.text) && storage.getItem('ren.planner.v2') == null && storage.getItem('ren.planner.tasks') == null && storage.getItem('planner.agora.v2') == null, r.text);
   check('a pending write exists', !!sk.pending);
   r = await sk.confirm();
-  const PK = 'planner.agora.v2', rdP = () => JSON.parse(storage.getItem(PK) || 'null'), noteOf = (s) => { const n = PL.dayNote(s, '2026-11-10'); return n ? n.text : ''; };
-  const st = rdP();
-  check('goal written to planner.agora.v2 as a Goal: line of today\'s day note (ET)', st && st.v === 2 && /^Goal: stay flat before 10/.test(noteOf(st)), JSON.stringify(st && st.notes));
-  check('v2 state still normalises (the Planner can read it)', PL.normalise(st) != null && noteOf(PL.normalise(st)) === noteOf(st));
-  check('today summary and sessions file written like planner.js does', !!storage.getItem('planner.today.v1') && !!storage.getItem('planner.sessions.v1') && JSON.parse(storage.getItem('planner.today.v1')).day === '2026-11-10');
+  const rdS = () => PC.normState(JSON.parse(storage.getItem('ren.planner.v2') || 'null')), rdT = () => PC.normTasks(JSON.parse(storage.getItem('ren.planner.tasks') || '[]'));
+  const rdSum = () => JSON.parse(storage.getItem('planner.today.v1') || 'null');
+  const st = rdS();
+  check('goal written as today\'s focus in the Weekly Command (ren.planner.v2)', PC.dayFocusOf(st, '2026-11-10') === 'stay flat before 10' && st.dayFocus['2026-11-10'] === 'stay flat before 10', JSON.stringify(st.days));
+  check('the old planner.agora.v2 is never written', storage.getItem('planner.agora.v2') == null && storage.getItem('planner.agora.v1') == null);
+  check('planner.today.v1 written from the new state (plancore todaySummary, New York day, the day marks)', rdSum() && rdSum().v === 1 && rdSum().day === '2026-11-10' && rdSum().events.some((e) => e.title === 'Entries open' && e.start === '02:00'), JSON.stringify(rdSum()));
   check('nothing pending after yes', !sk.pending);
   r = await sk.handle('add task review levels 09:30', null, { now: NOW }); await sk.confirm();
-  const st2 = rdP();
-  check('task added with its slot', st2.tasks.some((t) => t.text === 'review levels' && t.slot === '09:30' && t.day === '2026-11-10' && !t.done), JSON.stringify(st2.tasks));
-  check('the goal survived the task write', /^Goal:/.test(noteOf(st2)));
+  const T2 = rdT();
+  check('task added for today with its time: on the Weekly Command\'s Today', T2.some((t) => t.text === 'review levels' && t.time === '09:30' && t.due === '2026-11-10' && !t.done && PC.isToday(t, '2026-11-10')), JSON.stringify(T2));
+  check('the summary lists the new task', rdSum().tasks.some((t) => t.title === 'review levels' && t.due === '2026-11-10' && t.done === false), JSON.stringify(rdSum().tasks));
+  r = await sk.handle('add a task to call the broker', null, { now: NOW }); await sk.confirm();
+  check('a task with no day goes to Today (status today), like the Today box', rdT().some((t) => /call the broker/.test(t.text) && !t.due && t.status === 'today' && PC.isToday(t, '2026-11-10')), JSON.stringify(rdT()));
+  check('the goal survived the task writes', PC.dayFocusOf(rdS(), '2026-11-10') === 'stay flat before 10');
   r = await sk.handle('add a note that levels held', null, { now: NOW }); await sk.confirm();
-  check('note appended, goal kept', /Goal: stay flat/.test(noteOf(rdP())) && /levels held/.test(noteOf(rdP())));
+  check('note appended to today\'s day note, goal kept', rdS().notes.some((n) => n.day === '2026-11-10' && n.title === 'Day note' && /levels held/.test(n.text)) && PC.dayFocusOf(rdS(), '2026-11-10') === 'stay flat before 10', JSON.stringify(rdS().notes));
   // an event through the Planner's own phrase parser (Tue 2026-11-10: Friday is the 13th)
   r = await sk.handle('add event Fri 9am journal review', null, { now: NOW });
-  check('event asks first, in the Planner\'s words', r.pending && /Say yes or no/.test(r.text) && rdP().events.length === 0, r.text);
-  r = await sk.confirm(); const st3 = rdP();
-  check('event: Fri 13 Nov at 09:00 titled journal review', st3.events.some((e) => e.title === 'journal review' && e.day === '2026-11-13' && e.start === '09:00') && /Event: journal review/.test(r.text), JSON.stringify(st3.events) + r.text);
-  r = await sk.handle('what is on my plan today', null, { now: NOW }); check('plan today: tasks, note, no event today', /Tuesday 10 November 2026/.test(r.text) && /review levels/.test(r.text) && /Goal: stay flat/.test(r.text) && /No events/.test(r.text) && r.sources[0].includes('planner.agora.v2'), r.text);
-  r = await sk.handle('whats on my calendar tomorrow', null, { now: NOW }); check('plan tomorrow reads its own day', /Wednesday 11 November/.test(r.text), r.text);
+  check('event asks first, in the Planner\'s words', r.pending && /Say yes or no/.test(r.text) && rdS().events.length === 0, r.text);
+  r = await sk.confirm(); const st3 = rdS();
+  check('event: Fri 13 Nov at 09:00 titled journal review', st3.events.some((e) => e.title === 'journal review' && e.day === '2026-11-13' && e.start === '09:00' && e.cal === 'personal') && /journal review, Fri Nov 13 at 9:00 AM/.test(r.text), JSON.stringify(st3.events) + r.text);
+  r = await sk.handle('what is on my plan today', null, { now: NOW }); check('plan today: goal, tasks, note, no event today', /Tuesday, November 10/.test(r.text) && /review levels 9:30 AM/.test(r.text) && /Goal: stay flat/.test(r.text) && /No events/.test(r.text) && /Note: levels held/.test(r.text) && r.sources[0].includes('ren.planner'), r.text);
+  r = await sk.handle('whats on my calendar tomorrow', null, { now: NOW }); check('plan tomorrow reads its own day', /Wednesday, November 11/.test(r.text), r.text);
   r = await sk.handle('add an event', null, { now: NOW }); check('empty event asks what and when', r == null || !r.pending);
   // no: nothing changes
-  const before = storage.getItem('planner.agora.v2');
+  const before = storage.getItem('ren.planner.tasks');
   await sk.handle('add task buy milk', null, { now: NOW }); const c = sk.cancel();
-  check('no cancels', /nothing changed/.test(c.text) && storage.getItem('planner.agora.v2') === before && !sk.pending);
+  check('no cancels', /nothing changed/.test(c.text) && storage.getItem('ren.planner.tasks') === before && !sk.pending);
   // expiry
   await sk.handle('add task late one', null, { now: NOW });
   let clock = NOW; const sk3 = K.createSkills({ getSources: async () => S, apps: () => apps, storage, now: () => clock });
@@ -207,7 +211,7 @@ check('router is pure ES, no imports', !/^\s*import\s/m.test(fs.readFileSync(pat
   storage.setItem('jarvis.smart', '{"keys":{"groq":"gsk_SECRET"}}'); storage.setItem('jarvis.vault', 'github_pat_SECRET'); storage.setItem('other.site', 'x');
   r = await sk.handle('export my data', null, { now: NOW });
   const ex = JSON.parse(r.download.text);
-  check('export is an olympus-data envelope without secrets', ex.kind === 'olympus-data' && ex.keys['planner.agora.v2'] && !ex.keys['jarvis.smart'] && !ex.keys['jarvis.vault'] && !ex.keys['other.site'] && !/SECRET/.test(r.download.text) && ex.kept.includes('jarvis.smart'), Object.keys(ex.keys).join(','));
+  check('export is an olympus-data envelope without secrets', ex.kind === 'olympus-data' && ex.keys['ren.planner.tasks'] && ex.keys['ren.planner.v2'] && ex.keys['planner.today.v1'] && !ex.keys['jarvis.smart'] && !ex.keys['jarvis.vault'] && !ex.keys['other.site'] && !/SECRET/.test(r.download.text) && ex.kept.includes('jarvis.smart'), Object.keys(ex.keys).join(','));
   check('export reported to the shell', calls.dl.length === 1);
   r = await sk.handle('copy the briefing', null, { now: NOW }); check('copy briefing', r.copied === true && calls.copy[0] === 'Good morning. All calm.');
   check('every action def has a write flag and label', A.DEFS.every((d) => typeof d.write === 'boolean' && d.label) && A.DEFS.filter((d) => d.write).length === 6);
@@ -299,8 +303,8 @@ check('router is pure ES, no imports', !/^\s*import\s/m.test(fs.readFileSync(pat
   let r = await brain.ask('how much drawdown do I have left');
   check('brain: the skills answer drawdown from home.json with $ and R and the source', /\$1,420 \(3\.2R\)/.test(r.text) && /home\.json/.test(r.text), r.text.slice(0, 200));
   r = await brain.ask('what is my worst weekday'); check('brain: weekday', /Monday/.test(r.text) && /n|trades/.test(r.text), r.text.slice(0, 120));
-  r = await brain.ask('set my goal for today to stay flat before 10'); check('brain: a write asks first', /Say yes or no/.test(r.text) && storage.getItem('planner.agora.v2') == null, r.text);
-  r = await brain.ask('yes'); check('brain: "yes" runs the write', /Done/.test(r.text) && /Goal: stay flat before 10/.test(storage.getItem('planner.agora.v2') || ''), r.text);
+  r = await brain.ask('set my goal for today to stay flat before 10'); check('brain: a write asks first', /Say yes or no/.test(r.text) && storage.getItem('ren.planner.v2') == null, r.text);
+  r = await brain.ask('yes'); check('brain: "yes" runs the write', /Done/.test(r.text) && /stay flat before 10/.test(storage.getItem('ren.planner.v2') || '') && storage.getItem('planner.agora.v2') == null, r.text);
   r = await brain.ask('add task buy milk'); r = await brain.ask('no'); check('brain: "no" cancels', /nothing changed/.test(r.text));
   r = await brain.ask('show me Athens'); check('brain: navigation carries open + route', r.open === 'cities' && r.route === '#athens', JSON.stringify([r.open, r.route]));
   await new Promise((ok) => setTimeout(ok, 30));
@@ -360,19 +364,30 @@ check('router is pure ES, no imports', !/^\s*import\s/m.test(fs.readFileSync(pat
   check('atlas honours #zone= for the five districts', /zone=\(\[a-z\]\+\)/.test(atlas) && /zones\.some\(\(zn\) => zn\.id === m\[1\]\)/.test(atlas) && /hashchange/.test(atlas));
   check('lyceum honours #quiz', /quizFromHash/.test(lyc) && /#\|\[&#\]\)quiz/.test(lyc));
 }
-// ---------------------------------------------------------------------------------------------- 10. Planner v2: migration, a bad plan, the home API
+// ---------------------------------------------------------------------------------------------- 10. Planner (the Weekly Command): migration, the summary, a bad plan, the home API
 {
   const storage = mkStore();
-  const v1 = { v: 1, checklist: [], checks: {}, tasks: [{ id: 't1', text: 'old task', day: '2026-11-10', done: false, slot: '' }], habits: [], habitLog: {}, notes: { '2026-11-10': 'old note' }, updated: 5 };
-  storage.setItem('planner.agora.v1', JSON.stringify(v1));
+  const old = { v: 2, tasks: [{ id: 't1', text: 'old task', day: '2026-11-10', done: false, slot: '' }], events: [], notes: [], habits: [], habitLog: {}, projects: [], goals: [], updated: 5 };
+  storage.setItem('planner.agora.v2', JSON.stringify(old));
   const { sk } = mkSk(mkS(), storage);
   await sk.handle('set my goal for today to hold the plan', null, { now: NOW }); await sk.confirm();
-  const v2 = JSON.parse(storage.getItem('planner.agora.v2') || 'null');
-  check('an old v1 plan is migrated by the v2 core, not overwritten', v2 && v2.v === 2 && v2.tasks.some((t) => t.text === 'old task') && /old note/.test(PL.dayNote(v2, '2026-11-10').text) && /^Goal: hold the plan/.test(PL.dayNote(v2, '2026-11-10').text), JSON.stringify(v2 && v2.notes));
-  check('the v1 key is never changed', storage.getItem('planner.agora.v1') === JSON.stringify(v1));
-  const bad = mkStore(); bad.setItem('planner.agora.v2', '{not json');
-  const sk2 = mkSk(mkS(), bad).sk; await sk2.handle('add task x', null, { now: NOW }); const rr = await sk2.confirm();
-  check('an unreadable v2 plan is never overwritten', bad.getItem('planner.agora.v2') === '{not json' && /could not be read/.test(rr.text) && rr.ok === false, rr.text);
+  const t2 = PC.normTasks(JSON.parse(storage.getItem('ren.planner.tasks') || '[]')), s2 = PC.normState(JSON.parse(storage.getItem('ren.planner.v2') || 'null'));
+  check('the old plan is copied into the Weekly Command once (migrateAgora, as the app does)', t2.some((t) => t.text === 'old task' && t.due === '2026-11-10') && s2.migrated.agora > 0 && PC.dayFocusOf(s2, '2026-11-10') === 'hold the plan', JSON.stringify(t2) + JSON.stringify(s2.migrated));
+  check('the old key is never changed', storage.getItem('planner.agora.v2') === JSON.stringify(old));
+  // the summary comes from the NEW state: a task only the old store still has (he dropped it in the Weekly Command) never comes back
+  const s3 = mkStore();
+  s3.setItem('planner.agora.v2', JSON.stringify({ ...old, tasks: [{ id: 'o9', text: 'OLD ONLY', day: '2026-11-10', done: false, slot: '' }] }));
+  s3.setItem('ren.planner.v2', JSON.stringify({ ...PC.blank(), migrated: { agora: 1, n: {} } }));
+  s3.setItem('ren.planner.tasks', JSON.stringify([{ id: 'tn1', text: 'new planner task', due: '2026-11-10', status: '' }]));
+  s3.setItem('planner.today.v1', JSON.stringify({ v: 1, day: '2026-11-10', events: [], tasks: [{ title: 'OLD ONLY', due: '2026-11-10', done: false }], projects: [], updated: 1 }));
+  const sk3b = mkSk(mkS(), s3).sk; await sk3b.handle('add task pay the data fee', null, { now: NOW }); await sk3b.confirm();
+  const sum = JSON.parse(s3.getItem('planner.today.v1') || 'null'), titles = sum && Array.isArray(sum.tasks) ? sum.tasks.map((t) => t.title) : [];
+  check('planner.today.v1 rebuilt from the new state, never the old store', titles.includes('new planner task') && titles.includes('pay the data fee') && !titles.includes('OLD ONLY') && !/OLD ONLY/.test(s3.getItem('ren.planner.tasks')) && sum.events.length >= 4, JSON.stringify(sum));
+  for (const k of ['ren.planner.tasks', 'ren.planner.v2']) {
+    const bad = mkStore(); bad.setItem(k, '{not json');
+    const sk2 = mkSk(mkS(), bad).sk; await sk2.handle('add task x', null, { now: NOW }); const rr = await sk2.confirm();
+    check(`an unreadable ${k} is never overwritten (and nothing else is written)`, bad.getItem(k) === '{not json' && bad._m.size === 1 && /could not be read/.test(rr.text) && rr.ok === false, rr.text);
+  }
   const empty = mkSk(mkS(), mkStore()).sk; const rp = await empty.handle('what is on my plan today', null, { now: NOW });
   check('empty planner: I don\'t have a plan', rp.missing === true && /^I don't have a plan/.test(rp.text));
   // window.JARVIS_API for the Jarvis home: nudges() is synchronous and has the home's fields

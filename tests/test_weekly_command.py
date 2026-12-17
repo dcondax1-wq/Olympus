@@ -564,6 +564,60 @@ def browser():
                 ctx.close()
             check("c. a ?shot=1 or ?demo run never writes 'planner.today.v1' (not on load, a change or pagehide); his own entries still save",
                   quiet == {"shot=1": [None, True], "demo": [None, True]}, quiet)
+            # 8. JARVIS's planner actions write the Weekly Command's stores (night 12-17, planner3; they used to write the old planner.agora.v2):
+            #    his JARVIS "add task" shows on Today, live in an open Weekly Command (the storage event) and after a reload; planner.today.v1 is
+            #    rebuilt from the new state, never from the old store; a change made in the open Weekly Command afterwards keeps the JARVIS task
+            ctx, p, errs, seen, off = AK.page(br, origin)
+            p.goto(f"{origin}/jarvis/actions.js", wait_until="load")
+            OLD = json.dumps({"v": 2, "tasks": [{"id": "o9", "text": "QA OLD ONLY", "day": ny_day(), "done": False, "slot": ""}], "events": [], "notes": [], "habits": [], "habitLog": {}, "projects": [], "goals": []})
+            p.evaluate("""([d, old]) => {
+              localStorage.setItem('ren.planner.v2', JSON.stringify({ migrated: { agora: 1, n: {} }, events: [] }));
+              localStorage.setItem('ren.planner.tasks', JSON.stringify([{ id: 'tq1', text: 'QA planner task', due: d, status: '' }]));
+              localStorage.setItem('planner.agora.v2', old);
+              localStorage.setItem('planner.today.v1', JSON.stringify({ v: 1, day: d, events: [], tasks: [{ title: 'QA OLD ONLY', due: d, done: false }], projects: [], updated: 1 })); }""", [ny_day(), OLD])
+            opened(p, "daily")
+            j = ctx.new_page()
+            jerrs = []
+            j.on("pageerror", lambda e: jerrs.append(str(e)))
+            j.on("console", lambda m: jerrs.append(m.text) if m.type == "error" else None)
+            j.goto(f"{origin}/jarvis/actions.js", wait_until="load")
+            jr = j.evaluate("""async () => {
+              const m = await import('/jarvis/actions.js'), a = m.createActions({});
+              const r1 = await a.plan('planner_task', { text: 'QA jarvis task' }), stored = localStorage.getItem('ren.planner.tasks');
+              const r2 = await a.confirm();
+              return { asked: !!(r1 && r1.pending), unchanged: !stored.includes('QA jarvis task'), ok: r2 && r2.ok, text: r2 && r2.text }; }""")
+            live = True
+            try:
+                p.wait_for_function("(document.getElementById('wcChecklist') || {}).textContent && document.getElementById('wcChecklist').textContent.includes('QA jarvis task')", timeout=6000)
+            except Exception:
+                live = False
+            sm = p.evaluate("() => JSON.parse(localStorage.getItem('planner.today.v1') || 'null')") or {}
+            titles = [t.get("title") for t in sm.get("tasks", [])]
+            check("c. JARVIS 'add task' asks first, then writes the Weekly Command's store (ren.planner.tasks), not the old planner.agora.v2",
+                  jr.get("asked") and jr.get("unchanged") and jr.get("ok") is True and p.evaluate("() => localStorage.getItem('planner.agora.v2')") == OLD, jr)
+            check("c. the JARVIS task shows on the open Weekly Command's Today at once (the storage event), next to his own", live and "QA planner task" in (p.text_content("#wcChecklist") or ""), p.text_content("#wcChecklist"))
+            check("c. planner.today.v1 after the JARVIS write comes from the new state (his task and the JARVIS one, New York's day), never the old store's",
+                  sm.get("day") == ny_day() and "QA jarvis task" in titles and "QA planner task" in titles and "QA OLD ONLY" not in titles, sm)
+            p.click("#wcAdd")
+            p.wait_for_timeout(300)
+            p.click("#sheet .wc-qc button:has-text('Task')")
+            p.wait_for_timeout(300)
+            p.fill("#qaSheet", "QA after jarvis today")
+            p.press("#qaSheet", "Enter")
+            p.wait_for_timeout(500)
+            opened(p, "daily", reload=True)
+            ck = p.text_content("#wcChecklist") or ""
+            check("c. after a change in the open Weekly Command and a reload, the JARVIS task is still on Today (no stale overwrite), the old store's task never comes in",
+                  all(x in ck for x in ("QA jarvis task", "QA planner task", "QA after jarvis")) and "QA OLD ONLY" not in ck, ck)
+            # back from another page: a Weekly Command restored from the back-forward cache missed the storage events; pageshow (persisted) reloads
+            p.evaluate("""() => { const t = JSON.parse(localStorage.getItem('ren.planner.tasks')); t.push({ id: 'tbf1', text: 'QA written while away', status: 'today' });
+              localStorage.setItem('ren.planner.tasks', JSON.stringify(t)); dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); }""")
+            p.wait_for_timeout(400)
+            check("c. a Weekly Command restored from the back-forward cache reads the store again (pageshow persisted): what another page wrote shows on Today",
+                  "QA written while away" in (p.text_content("#wcChecklist") or ""), p.text_content("#wcChecklist"))
+            check("c. the JARVIS run: 0 console errors in either page", not errs and not jerrs, (errs[:3], jerrs[:3]))
+            offs_all += off
+            ctx.close()
             check("c. the whole run: no request left this computer but Google Fonts", not [u for u in offs_all if not u.startswith(FONTS)], [u for u in offs_all if not u.startswith(FONTS)][:3])
     finally:
         srv.shutdown()

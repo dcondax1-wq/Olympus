@@ -70,6 +70,11 @@ in wcmore.js if present (else the id capitalised), subtitle from `DEPT_SUBS` (op
   app's exact shape `{ v: 1, day, events: [{ title, start, end, allDay }] (weekdays: Entries open 02:00, Last entry 15:30, Bot flat 15:55,
   MFFU flat by 16:10 first; max 40), tasks: [{ title, due, done }] (today's + done today + open overdue; max 60), projects: [{ name, open,
   late }] (max 12), updated }`. Also written after load, on pagehide and when the day turns. Readers ignore it unless `day` is New York's today.
+- Other writers (night 12-17): JARVIS's planner actions (jarvis/actions.js: goal = `setDayFocus`, task = `parseQuick` + `makeTask`, event =
+  `normEvent`, note = a "Day note" in `st.notes`) write `ren.planner.tasks` / `ren.planner.v2` through this core (copying the old
+  `planner.agora.v2` in once with `migrateAgora`, as `load()` does) and rebuild `planner.today.v1` with `todaySummary` from that new state; an
+  unreadable store is never written. The shell reloads the store on a `storage` event and on a back-forward-cache restore (`pageshow` persisted),
+  so an open or restored Weekly Command never saves a stale copy over theirs.
 
 ## Builders (planui.js) -> classes (wc.css)
 
