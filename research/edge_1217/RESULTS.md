@@ -77,7 +77,9 @@ week) and lose the pick half. Dalton's spike rules and neutral-extreme days do n
   09:58, out 10:05 / 10:15, $3.90 a micro with news slippage; 2026 only, 1m bars start 2025-12-29): best k 1.0 / 10:05 PF 1.16 / 2.01
   (+$123 / +$223 a micro, +$123 / +$764 at $400 risk: the stops are ~105 pts, so $400 buys 1 micro), 0.8 trades a week, coin-flip
   placebo p 0.22, **Holm 0.86** (4 variants). REJECTED: too rare, too small, not separable from chance, decayed (the paper's sample
-  ends 2014; early-access practices stopped in 2013).
+  ends 2014; early-access practices stopped in 2013). ES check (the helper asked for ES and NQ separately; ES 5m from 2025-04-14,
+  c08_es.json): release-day hit 52% of 25 (Apr-Dec 2025), 60% of 20 / 67% of 12 in the 2026 halves, but the average move the right
+  way is +0.1 to +1.7 ES pts against ~0.9-1.4 pts of costs: not tradeable either.
 - **C06, noise-area momentum basket (NQ + ES part)**: the repo's NQ rule `na_vm125_1000_n99_fixed` unchanged on ES (MES $5/pt),
   2025-04-14 .. 2026-12-15, $500 risk: NQ alone +$41,199 (PF on days 1.51, max DD -$10,133), **ES alone -$15,430** (0.81, -$20,190),
   50/50 basket at $250 each +$12,984 (DD -$7,597). Daily P&L correlation NQ vs ES 0.73 (0.63-0.89 by span) > the 0.6 kill line:
