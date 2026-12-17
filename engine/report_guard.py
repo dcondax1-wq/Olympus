@@ -59,13 +59,29 @@ def _read_json(p, default=None):
         return default
 
 
+def _replace(src, dst) -> None:
+    """os.replace with short retries on PermissionError (Windows / OneDrive holding the file a moment): engine/fsutil.replace's
+    stdlib twin, because this guard imports nothing of the engine (night-1217: a bare os.replace could drop guard.json on such a lock)."""
+    for w in REPLACE_WAITS + (None,):
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError:
+            if w is None:
+                raise
+            time.sleep(w)
+
+
+REPLACE_WAITS = (0.05, 0.1, 0.25, 0.5, 1.0)
+
+
 def _write_json(p, obj) -> None:
     try:
         os.makedirs(os.path.dirname(p), exist_ok=True)
         tmp = p + ".tmp"
         with open(tmp, "w", encoding="utf-8") as fh:
             json.dump(obj, fh, separators=(",", ":"))
-        os.replace(tmp, p)
+        _replace(tmp, p)
     except OSError:
         pass
 
@@ -90,7 +106,7 @@ def log(root: str, line: str, now=None) -> None:
     try:
         os.makedirs(os.path.dirname(p), exist_ok=True)
         if os.path.exists(p) and os.path.getsize(p) > LOG_MAX_BYTES:
-            os.replace(p, p + ".1")
+            _replace(p, p + ".1")
         with open(p, "a", encoding="utf-8") as fh:
             fh.write(f"{_hm(now or time.time())} ET {line}\n")
     except OSError:
