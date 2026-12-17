@@ -188,14 +188,17 @@ def site(tmp, name, parts):
         f.write("<!doctype html><title>Zenith stub</title><style>body{background:#0b0b0d;color:#eee}</style><h1 id='z'>Zenith stub</h1><script>window.loads=(window.loads||0)+1;</script>")
     os.makedirs(os.path.join(base, "planner"))
     shutil.copy(os.path.join(JV, "icon-192.png"), os.path.join(base, "planner", "icon-192.png"))
-    today = dt.datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
+    # night-1217: "today" is the New York date WHEN the stand-in Planner saves (in the page, like the real Planner), not when this site
+    # was built: a run that started at 23:57 ET put Gym on yesterday and the after-midnight timeline check saw 1 event, not 2
+    today = "__TODAY__"
     S = {"events": [{"id": "e1", "title": "Gym", "date": today, "allDay": False, "start": "07:30", "end": "08:30", "repeat": "none"},
                     {"id": "e2", "title": "Review fills", "date": "2026-01-05", "allDay": False, "start": "16:15", "repeat": "daily"}],
          "tasks": [{"id": "t1", "title": "Buy BLITZ 25K", "date": today, "done": False}, {"id": "t2", "title": "Old", "date": today, "done": True}],
          "projects": [{"id": "p1", "name": "Kalshi bot"}]}
     with open(os.path.join(base, "planner", "index.html"), "w") as f:
         f.write("<!doctype html><title>Planner stub</title><style>body{background:#0b0b0d;color:#eee}</style><h1>Planner stub</h1><script>"
-                f"localStorage.setItem('planner.v1', JSON.stringify({json.dumps(S)}));window.loads=(window.loads||0)+1;</script>")
+                "var T = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());"
+                f"localStorage.setItem('planner.v1', JSON.stringify({json.dumps(S)}).split('__TODAY__').join(T));window.loads=(window.loads||0)+1;</script>")
     # the Planner is a built-in app now (live: true): its status card, so the shell finds it on the site (the card shows the next thing / FREE)
     with open(os.path.join(base, "planner", "jarvis.json"), "w") as f:
         json.dump({"v": 1, "name": "Planner", "status": {"level": "ok", "label": "Day plan"}, "kpis": [{"label": "Next", "value": "Gym"}],
@@ -1297,6 +1300,11 @@ def run_olympus(br, url):
     p.wait_for_function("""(ids) => { const t = (id) => document.querySelector(`#olyApps [data-app="${id}"]`);
         return t('datacity') && /19,942/.test(t('datacity').textContent) && ids.every((id) => t(id) && t(id).classList.contains('soon')); }""",
         arg=NOT_ON_SITE, timeout=30000, polling=100)
+    try:        # night-1217: NQ BOT / KALSHI read the shell's own (stubbed) feeds, which land ~2.5 s in (run_a's l.): wait for them too
+        p.wait_for_function(r"""() => { const v = (id) => ((document.querySelector(`#olyApps [data-app="${id}"] .og-v`) || {}).textContent || '');
+            return /^\+\$/.test(v('zenith')) && !!v('kalshi'); }""", timeout=15000, polling=200)
+    except Exception:  # noqa: BLE001 - the check below reports what the tiles show
+        pass
     g = p.evaluate("""(() => { const box = document.getElementById('olyApps');
         return { heads: [...box.querySelectorAll('.og-g')].map((h) => h.textContent), tiles: [...box.querySelectorAll('.og-t')].map((t) => ({ id: t.dataset.app || (t.dataset.ogAdd ? 'add' : ''),
           name: (t.querySelector('.og-n') || {}).textContent, v: (t.querySelector('.og-v') || {}).textContent || '', s: (t.querySelector('.og-s') || {}).textContent || '',
