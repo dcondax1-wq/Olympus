@@ -127,6 +127,14 @@ you want: NT records everything while connected (the repo's `LE_DepthRec.cs` is 
 Quantower Free (1 connection; MFFU connects Quantower via dxFeed): History Exporter + Historical Time & Sales with an
 aggressor flag, CSV export. History depth on dxFeed is undocumented: test it. Useful as a cross-check of NT's bid/ask stamps.
 
+### Free extras that work from the cloud today (checked 2026-12-17)
+- **Cboe volatility indices, daily, 2009 -> today:** crude-oil vol `OVX` and gold vol `GVZ`:
+  `https://cdn.cboe.com/api/global/us_indices/daily_prices/OVX_History.csv` and `.../GVZ_History.csv` (same source family as
+  the repo's VIX / VIX3M files). Use them for the volatility-state gates (C02, C15) without waiting for the price export.
+- **EIA:** free NYMEX crude settlements (daily only) and the weekly report schedule (holiday shifts) at eia.gov.
+- From this container cmegroup.com and stooq.com refuse automated reads (tests helper, 2026-12-17): no intraday futures source
+  is reachable from the cloud; the NinjaTrader export is the route.
+
 ### Not routes (and why)
 | Source | Why not |
 |---|---|
@@ -150,6 +158,12 @@ This is the only route to **multi-year** tick order flow (NT keeps 1 year).
 2. The one-time GitHub sign-in on the PC so the order-flow tick store (NQ year + ES) reaches the cloud:
    `python -X utf8 -m engine.ofgitpush --signin`.
 3. (Optional, his call) Databento free credit, only if multi-year tick order flow is wanted.
+
+**Do the exports soon and keep the raw files:** data-licensing terms are tightening (trade press on CME's 1 Dec 2026 market-data
+licence update for non-professional non-display / algorithmic use; Sierra Chart support says its data may not be used outside
+Sierra Chart). Not verified tonight (cmegroup.com blocks automated reads): if in doubt, ask MFFU / NinjaTrader support in
+writing that exporting your own historical bars for personal research is fine. Exported exchange data is for personal use;
+in this public repo prefer derived summaries (as the order-flow store already does) over raw vendor tick dumps.
 
 ## Sources (dates = last update shown on the page)
 - MFFU: [Instrument list](https://help.myfundedfutures.com/en/articles/9735811-futures-instrument-list) 2026-08-24;

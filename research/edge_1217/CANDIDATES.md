@@ -10,7 +10,7 @@ equity-only C06 basket killed). Built from: repo inventory (191 rejected entries
 helpers (order-flow / AMT practitioners, academic literature, prop markets + data), papers checked first-hand (links at the end).
 
 ## Why "nothing works" so far, and what changes the odds (read this first)
-1. **~20,000 variants were really ~15 mechanisms on ONE market and ONE regime split.** NQ flipped regime (2026 trending /
+1. **Tens of thousands of variants (idea mills alone ~95,000) were really ~15 mechanisms on ONE market and ONE regime split.** NQ flipped regime (2026 trending /
    high-vol vs 2021-25): LIT, ATLAS, ORB, PM breaks, mean reversion all flip sign with it. Testing more NQ rules re-tests the
    same coin. An independent third-party lab (ES/NQ/RTY/YM + 30 futures, 2010-2026, out-of-sample from 2022) finds the same:
    profile levels and day types carry RANGE information, not direction (INVENTORY.md).
@@ -73,7 +73,7 @@ section 5 lists the owner's steps.
 2. **C07 / C09 / C10 on euro FX:** cost them as the **6E mini** ($6.25 tick, $5.12 RT = ~0.4 bp a round trip + 1 tick ~0.45 bp),
    not M6E ($1.25 tick, $1.44 RT on 1/10 the notional = ~1 bp + 0.9 bp): the micro alone eats a 1-3 bp edge. Add C07's high-VIX
    variant (prior-day VIX above its 1-year median; the paper finds larger reversals when VIX is high).
-3. **C03:** add R1 front-run (sign of 10:20 -> 10:28, enter 10:28, exit 10:45; evals / Builder only) and R4 (sign of 10:30 ->
+3. **C03:** add R1 front-run (Geman & Li's exact window: sign of 10:20 -> 10:25, enter 10:25, exit 10:45; evals / Builder only) and R4 (sign of 10:30 ->
    11:00, hold 14:00 -> 14:25); the current break / time / fade variants cover R2-R3.
 4. **New once MGC / MCL exist:** C25 (gold flat-day PDH/PDL breakout), C14 (gold 18:00 -> 03:00 long vs always-long), C24
    (crude momentum into 14:30 settlement).
@@ -183,7 +183,7 @@ Treasuries / NG / SI (restricted or not offered).
 - **Rules (pre-register 4):** open = NYMEX 09:00 ET price; rho in ATR terms.
   (a) thresholds open +- 0.25 x ATR14 (daily, own market), first cross between 09:00 and 12:00 -> enter, stop = the other
   threshold, exit 14:25 (before the 14:28-14:30 settle), no gate; (b) = (a) only when 20-day realized vol is in the top 30%
-  of its trailing year; (c) = (b) with 0.5 x ATR14; (d) Drive-T port: first 15 min (09:00-09:15) move >= 0.15 x ATR14 ->
+  of its trailing year (alternative gate, free: Cboe OVX / GVZ daily index above its 1-year median); (c) = (b) with 0.5 x ATR14; (d) Drive-T port: first 15 min (09:00-09:15) move >= 0.15 x ATR14 ->
   enter at 09:15 that way, stop 0.6 x ATR14, exit 14:25. EIA Wednesdays belong to C03 (skip them here).
   **Gold twin (1 rule):** same (b) on MGC at the COMEX 08:20 open, exit 13:25. Andrea Unger (World Cup futures champion
   2008 / 2009 / 2010, organiser-audited) publishes a GC 5-minute session high/low breakout: ~$388k since 2010, max DD -$31.4k,
@@ -201,7 +201,7 @@ Treasuries / NG / SI (restricted or not offered).
   Journal 44(5)): on EIA days the 10:30-11:00 return predicts the last half-hour return (but Baltussen finds no CL intraday
   momentum in general). Conflicting = cheap to settle with data.
 - **Rules (pre-register 4; Thursday 11:00 after a Monday holiday):**
-  R1 front-run: sign of 10:20 -> 10:28 return; enter 10:28 that way, exit 10:45, stop 1.5 x the 20-day median 10:30-10:45
+  R1 front-run (the paper's window, verified in its abstract): sign of 10:20 -> 10:25 return; enter 10:25 that way, exit 10:45, stop 1.5 x the 20-day median 10:30-10:45
   range (**holds through the release: evals and Builder only; banned on Rapid / Pro funded by MFFU's Tier-1 EIA window**).
   R2 fade: at 10:35, if |10:29 -> 10:35| > 2 x its 20-day median, take the other side, stop 1 tick beyond the 10:30-10:35
   extreme, target the 10:29 price, out 12:30. R3 break: first 1m close outside the 10:30-10:35 range between 10:35 and 11:15
