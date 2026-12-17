@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<title>JARVIS intro: neural link</title>
+<!-- JARVIS intro C, "Neural link" (day-1217-intro-jarvis). Streams of light rush in from every edge of the screen and become the nodes of a
+     3D network; the five apps JARVIS runs (Trading, Money, Planner, Agency, Data) light up as its hubs and signals start to travel between
+     them (Trading carries the real armed count, Data the real NQ price). The core at the centre flares, the whole network folds inward
+     and wraps itself into the reactor's rings at the HUD's own place, and the greeting (the real New York time of day) and the real
+     systems line type out before the fade. Kit: intros/jarvis-kit.js. Not linked from any page yet (the owner picks). -->
+</head>
+<body>
+<script type="module">
+import { run, K } from './jarvis-kit.js';
+
+const ICE = '#5fd6ff', DEEP = '#2aa8ff', GOLD = '#f1c14b', WHITE = '#dff7ff';
+const LEN = 4.3;
+const APPS = ['Trading', 'Money', 'Planner', 'Agency', 'Data'];
+
+run({
+  id: 'jarvis-c', length: LEN, bloom: { strength: 1.1, radius: 0.55, threshold: 0.1 },
+  build(ctx) {
+    const { THREE } = ctx, TAU = K.TAU, rnd = K.rng(5150);
+    const scene = new THREE.Scene(), camera = ctx.camera(40);
+    const col = (h, k = 1) => new THREE.Color(h).multiplyScalar(k);
+    const bloomO = { strength: 1.1 };
+    const root = new THREE.Group(); scene.add(root);
+    const net = new THREE.Group(); root.add(net);
+
+    /* ---------------------------------------------------------------- the network, in units of the HUD's R */
+    const nodes = [];
+    APPS.forEach((name, i) => {
+      const a = Math.PI / 2 + i / APPS.length * TAU;
+      nodes.push({ app: true, name, x: Math.cos(a) * 0.82, y: Math.sin(a) * 0.95, z: (i % 2 ? 0.28 : -0.22), at: 0.95 + i * 0.09, c: i === 1 ? GOLD : i === 0 ? WHITE : ICE, size: 14 });
+    });
+    const NM = ctx.lite ? 90 : 170;
+    while (nodes.length < APPS.length + NM) {
+      const x = (rnd() * 2 - 1) * 1.15, y = (rnd() * 2 - 1) * 1.55, z = (rnd() * 2 - 1) * 0.7;
+      if (Math.hypot(x, y * 0.8) < 0.3 || Math.hypot(x / 1.15, y / 1.55, z / 0.7) > 1) continue;
+      nodes.push({ app: false, x, y, z, at: 0.3 + Math.pow(rnd(), 0.8) * 0.85, c: rnd() < 0.08 ? GOLD : rnd() < 0.4 ? DEEP : ICE, size: 3 + rnd() * 3 });
+    }
+    const NN = nodes.length;
+    /* the ring each node folds into (the HUD's rings) and its own fold delay */
+    const RR = [0.955, 0.843, 0.784, 0.7, 0.62, 0.5, 0.38];
+    nodes.forEach((n, i) => { n.ring = n.app ? 0.7 : RR[i % RR.length]; n.fd = rnd(); n.px = 0; n.py = 0; n.pz = 0; });
+    /* edges: each node to its 2 nearest, every node to its nearest hub, the hubs to each other and to the core */
+    const edges = [], seen = new Set();
+    const link = (a, b, hub) => { const k = a < b ? a + ':' + b : b + ':' + a; if (a === b || seen.has(k)) return; seen.add(k); edges.push({ a, b, hub, at: Math.max(nodes[a].at, b >= 0 ? nodes[b].at : 0) + 0.05 + rnd() * 0.25 }); };
+    for (let i = APPS.length; i < NN; i++) {
+      const d = []; for (let j = APPS.length; j < NN; j++) if (j !== i) d.push([Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y, nodes[i].z - nodes[j].z), j]);
+      d.sort((p, q) => p[0] - q[0]); link(i, d[0][1]); link(i, d[1][1]);
+      let best = 0, bd = 9; for (let j = 0; j < APPS.length; j++) { const dd = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y, nodes[i].z - nodes[j].z); if (dd < bd) { bd = dd; best = j; } }
+      if (bd < 0.75) link(i, best, true);
+    }
+    for (let i = 0; i < APPS.length; i++) for (let j = i + 1; j < APPS.length; j++) link(i, j, true);
+    const NE = edges.length;
+
+    /* ---------------------------------------------------------------- buffers (all moved on the CPU: a few thousand vertices) */
+    const npos = new Float32Array(NN * 3), ncol = new Float32Array(NN * 3), nsz = new Float32Array(NN);
+    const nodePts = K.points(npos, ncol, nsz, ctx); net.add(nodePts);
+    const epos = new Float32Array(NE * 2 * 3), ecol = new Float32Array(NE * 2 * 3);
+    const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.BufferAttribute(epos, 3)); eg.setAttribute('color', new THREE.BufferAttribute(ecol, 3));
+    const edgeL = new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
+    edgeL.frustumCulled = false; net.add(edgeL);
+    /* streams: each node is fed by one; more keep coming to random nodes */
+    const NS = ctx.lite ? 300 : 560, streams = [];
+    for (let i = 0; i < NS; i++) {
+      const to = i < NN ? i : Math.floor(rnd() * NN), n = nodes[to];
+      const side = Math.floor(rnd() * 4), u = rnd() * 2 - 1;
+      const sx = side === 0 ? -1.9 : side === 1 ? 1.9 : u * 1.9, sy = side === 2 ? -2.6 : side === 3 ? 2.6 : u * 2.6;
+      const end = i < NN ? n.at : n.at + 0.1 + rnd() * 1.1, dur = 0.45 + rnd() * 0.35;
+      streams.push({ to, sx, sy, sz: (rnd() * 2 - 1) * 1.2, t0: end - dur, dur, bend: (rnd() - 0.5) * 0.9, c: col(rnd() < 0.05 ? GOLD : ICE, 1) });
+    }
+    const spos = new Float32Array(NS * 2 * 3), scol = new Float32Array(NS * 2 * 3);
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(spos, 3)); sg.setAttribute('color', new THREE.BufferAttribute(scol, 3));
+    const streamL = new THREE.LineSegments(sg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
+    streamL.frustumCulled = false; net.add(streamL);
+    /* signals: dots running along the links */
+    const NP = ctx.lite ? 120 : 260, pulses = [];
+    for (let i = 0; i < NP; i++) pulses.push({ e: Math.floor(rnd() * NE), ph: rnd(), sp: 0.6 + rnd() * 1.1, dir: rnd() < 0.5 });
+    const ppos = new Float32Array(NP * 3), pcol = new Float32Array(NP * 3), psz = new Float32Array(NP).fill(3.2);
+    const pulsePts = K.points(ppos, pcol, psz, ctx); net.add(pulsePts);
+
+    /* the core, its flare, the HUD's rings it all folds into */
+    const coreG = K.glow(col('#9fe8ff', 1.0), 11, 0.6), hotG = K.glow(col('#ffffff', 1.4), 7, 0.2), flareG = K.glow(col('#bfefff', 1.0), 6, 1.5);
+    root.add(flareG, coreG, hotG);
+    const hud = K.hudRings(); root.add(hud);
+
+    /* ---------------------------------------------------------------- words (real only) */
+    const labels = nodes.slice(0, APPS.length).map((n) => ({ n, el: ctx.text('jt-l c', n.name.toUpperCase()), sub: ctx.text('jt-m c') }));
+    const tG = ctx.text('jt-g c'), tS = ctx.text('jt-s c'), tNk = ctx.text('jt-m c jt-hi', 'NQ'), tN = ctx.text('jt-n c');
+    const v3 = new THREE.Vector3();
+
+    function update(t) {
+      const T = ctx.target, R = T.R, dist = ctx.dist(camera), F = ctx.data;
+      camera.position.set(0, 0, dist); camera.lookAt(0, 0, 0); camera.near = dist * 0.05; camera.far = dist * 10; camera.updateProjectionMatrix();
+      nodePts.material.uniforms.uD.value = dist; pulsePts.material.uniforms.uD.value = dist;
+      root.position.set(ctx.sx(T.cx), ctx.sy(T.cy), 0);
+      const fold = K.inOut(K.k(t, 2.45, 3.4));
+      /* the network turns slowly in 3D; the fold flattens it onto the screen */
+      net.rotation.y = (-0.75 + t * 0.32) * (1 - fold); net.rotation.x = 0.22 * (1 - fold);
+      net.scale.setScalar(R);
+      const sp = R;                                        // scale for sizes in px
+      /* nodes: arrive (a flash), then fold to their ring, spiralling in */
+      for (let i = 0; i < NN; i++) {
+        const n = nodes[i], fk = K.inOut(K.k(t, 2.45 + n.fd * 0.3, 3.05 + n.fd * 0.3));
+        let ang = Math.atan2(n.y, n.x); if (n.app) ang = [Math.PI / 2, Math.PI * 0.75 + 0.0, Math.PI * 1.25, -Math.PI * 0.25, Math.PI * 0.25][i];
+        ang += (1 - fk) * 0.9 * (n.app ? 0 : 1);
+        const rx = Math.cos(ang) * n.ring, ry = Math.sin(ang) * n.ring;
+        /* in the folded frame the net has no rotation, so mix toward the ring in local space after undoing nothing (rotation -> 0) */
+        n.px = K.lerp(n.x, rx, fk); n.py = K.lerp(n.y, ry, fk); n.pz = K.lerp(n.z, 0, fk);
+        npos[i * 3] = n.px; npos[i * 3 + 1] = n.py; npos[i * 3 + 2] = n.pz;
+        const on = K.smooth(t, n.at - 0.04, n.at + 0.06), flash = t > n.at ? Math.exp(-(t - n.at) * 5) : 0;
+        const fade = 1 - K.smooth(t, 3.15 + n.fd * 0.2, 3.55 + n.fd * 0.2);
+        const c = new THREE.Color(n.c), k = on * (0.75 + flash * 2.2) * fade * (n.app ? 1.6 : 1);
+        ncol[i * 3] = c.r * k; ncol[i * 3 + 1] = c.g * k; ncol[i * 3 + 2] = c.b * k;
+        nsz[i] = n.size * (1 + flash * 1.2) * (n.app ? 1 + 0.15 * Math.sin(t * 5 + i) : 1);
+      }
+      nodePts.geometry.attributes.position.needsUpdate = true; nodePts.geometry.attributes.color.needsUpdate = true; nodePts.geometry.attributes.aSize.needsUpdate = true;
+      /* links: grow from a to b, fade as the net folds */
+      const ef = 1 - K.smooth(t, 2.75, 3.2);
+      for (let e = 0; e < NE; e++) {
+        const E = edges[e], a = nodes[E.a], b = nodes[E.b], k = K.out3(K.k(t, E.at, E.at + 0.3));
+        const o = e * 6, bx = K.lerp(a.px, b.px, k), by = K.lerp(a.py, b.py, k), bz = K.lerp(a.pz, b.pz, k);
+        epos[o] = a.px; epos[o + 1] = a.py; epos[o + 2] = a.pz; epos[o + 3] = bx; epos[o + 4] = by; epos[o + 5] = bz;
+        const br = (E.hub ? 0.55 : 0.28) * ef * (k > 0 ? 1 : 0) * (1 + 1.5 * (t > E.at + 0.3 ? Math.exp(-(t - E.at - 0.3) * 4) : 0));
+        const ca = new THREE.Color(E.hub ? ICE : DEEP);
+        ecol[o] = ca.r * br; ecol[o + 1] = ca.g * br; ecol[o + 2] = ca.b * br; ecol[o + 3] = ca.r * br * 1.4; ecol[o + 4] = ca.g * br * 1.4; ecol[o + 5] = ca.b * br * 1.4;
+      }
+      eg.attributes.position.needsUpdate = true; eg.attributes.color.needsUpdate = true;
+      /* streams: a bright head with a tail, on a bent path from the screen edge to the node */
+      const sw = ctx.w / 2 / R, sh = ctx.h / 2 / R;
+      for (let i = 0; i < NS; i++) {
+        const S = streams[i], n = nodes[S.to], k = (t - S.t0) / S.dur, o = i * 6;
+        if (k <= 0 || k >= 1.02 || t > 2.6) { for (let j = 0; j < 6; j++) { spos[o + j] = 0; scol[o + j] = 0; } continue; }
+        const p = (kk) => { kk = K.clamp(kk, 0, 1); const e = 1 - Math.pow(1 - kk, 2.2), x0 = S.sx * sw, y0 = S.sy * sh, mx = (x0 + n.px) / 2 - (n.py - y0) * S.bend * 0.3, my = (y0 + n.py) / 2 + (n.px - x0) * S.bend * 0.3, mz = (S.sz + n.pz) / 2;
+          const u = 1 - e; return [u * u * x0 + 2 * u * e * mx + e * e * n.px, u * u * y0 + 2 * u * e * my + e * e * n.py, u * u * S.sz + 2 * u * e * mz + e * e * n.pz]; };
+        const h = p(k), tl = p(k - 0.07), a = Math.min(1, k * 4) * (1 - K.smooth(k, 0.92, 1.02));
+        spos.set(h, o); spos.set(tl, o + 3);
+        scol[o] = S.c.r * 2.2 * a; scol[o + 1] = S.c.g * 2.2 * a; scol[o + 2] = S.c.b * 2.2 * a; scol[o + 3] = 0; scol[o + 4] = 0; scol[o + 5] = 0;
+      }
+      sg.attributes.position.needsUpdate = true; sg.attributes.color.needsUpdate = true;
+      /* signals along the links */
+      for (let i = 0; i < NP; i++) {
+        const P = pulses[i], E = edges[P.e], a = nodes[E.a], b = nodes[E.b], vis = K.smooth(t, E.at + 0.3, E.at + 0.45) * ef;
+        let u = (P.ph + t * P.sp) % 1; if (P.dir) u = 1 - u;
+        ppos[i * 3] = K.lerp(a.px, b.px, u); ppos[i * 3 + 1] = K.lerp(a.py, b.py, u); ppos[i * 3 + 2] = K.lerp(a.pz, b.pz, u);
+        const c = E.hub ? 1.9 : 1.2; pcol[i * 3] = 0.75 * c * vis; pcol[i * 3 + 1] = 0.95 * c * vis; pcol[i * 3 + 2] = 1.0 * c * vis;
+      }
+      pulsePts.geometry.attributes.position.needsUpdate = true; pulsePts.geometry.attributes.color.needsUpdate = true;
+      /* the core: alive from the start, flares at 2.4 as the net folds into it */
+      const fl = K.smooth(t, 2.25, 2.45) * Math.exp(-Math.max(0, t - 2.45) * 3.2);
+      coreG.scale.setScalar(R); coreG.material.uniforms.uA.value = (0.35 + 0.65 * K.smooth(t, 0.2, 1.0)) * (1 + 0.035 * Math.sin(t * 2)) * (1 + fl * 0.8) * (1 - 0.25 * K.smooth(t, 3.4, 3.9));
+      hotG.scale.setScalar(R); hotG.material.uniforms.uA.value = (0.5 + 0.5 * K.smooth(t, 0.1, 0.9)) * (1 + fl * 1.6);
+      flareG.scale.setScalar(R); flareG.material.uniforms.uA.value = fl * 0.55;
+      hud.scale.setScalar(R); hud.material.uniforms.uRing.value = K.smooth(t, 2.9, 3.6) * 0.9; hud.material.uniforms.uCore.value = K.smooth(t, 2.55, 3.1);
+      bloomO.strength = 1.1 + fl * 0.35 - 0.45 * K.smooth(t, 3.3, 3.9);
+
+      /* the hubs' labels: projected from 3D; gone as the fold starts */
+      labels.forEach((L, i) => {
+        const n = L.n; v3.set(n.px, n.py, n.pz); net.localToWorld(v3); v3.project(camera);
+        const x = (v3.x + 1) / 2 * ctx.w, y = (1 - v3.y) / 2 * ctx.h, below = n.py < 0.2;
+        const a = K.smooth(t, n.at + 0.05, n.at + 0.3) * (1 - K.smooth(t, 2.3, 2.6));
+        ctx.place(L.el, x, y + (below ? 22 : -22), { a, blur: (1 - Math.min(1, a * 1.5)) * 4 });
+        let sub = '';
+        if (F && i === 0 && F.armed) sub = F.armed.text;
+        if (F && i === 4 && F.price) sub = `NQ ${F.price}`;
+        if (L.sub.textContent !== sub) L.sub.textContent = sub;
+        ctx.place(L.sub, x, y + (below ? 40 : -40), { a: sub ? a * K.smooth(t, n.at + 0.25, n.at + 0.5) : 0 });
+      });
+      /* the greeting + the systems line at the HUD's boot line; NQ at the HUD's readout */
+      const greet = ctx.greet + '.', sys = F && F.has ? (F.systems || (F.boot ? F.boot.replace(/^[^.]*\.\s*/, '') : '')) : '';
+      const gk = K.k(t, 2.75, 3.3), sk = K.k(t, 3.2, 3.75);
+      ctx.type(tG, greet, gk, gk < 1 || !sys); ctx.type(tS, sys, sk, sk > 0 && sk < 1);
+      ctx.place(tG, T.cx, T.bootY - 22, { a: gk > 0 ? 1 : 0 }); ctx.place(tS, T.cx, T.bootY + 6, { a: sk > 0 ? 1 : 0 });
+      const price = F && F.price; if (tN.textContent !== (price || '')) tN.textContent = price || '';
+      ctx.place(tNk, T.cx, T.midY - 18, { a: price ? K.smooth(t, 3.3, 3.6) * 0.85 : 0 });
+      ctx.place(tN, T.cx, T.midY, { a: price ? K.smooth(t, 3.3, 3.6) : 0 });
+    }
+    return { scene, camera, update, bloom: bloomO };
+  },
+});
+</script>
+</body>
+</html>

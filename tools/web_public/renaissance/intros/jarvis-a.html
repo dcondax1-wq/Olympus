@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<title>JARVIS intro: reactor boot</title>
+<!-- JARVIS intro A, "Reactor boot" (day-1217-intro-jarvis). The reactor builds itself: a spark lights the core, the HUD's rings fly in
+     from deep space in 3D and lock into place one after another (each lights up under bloom as it lands), the gold tick ring draws round,
+     a radar scan sweeps and every real system line lights as it passes, then the greeting (the real New York time of day) and the real
+     systems line (bot running, N of N armed) type out, and the reactor lands exactly on the HUD's own ring before the fade.
+     Kit: intros/jarvis-kit.js (renderer, bloom, Skip, messages, film mode, real data). Not linked from any page yet (the owner picks). -->
+</head>
+<body>
+<script type="module">
+import { run, K } from './jarvis-kit.js';
+
+const ICE = '#5fd6ff', DEEP = '#2aa8ff', GOLD = '#f1c14b', MINT = '#77db89', RED = '#ff6b6b', WHITE = '#e8fbff';
+const LEN = 4.2;
+
+run({
+  id: 'jarvis-a', length: LEN, bloom: { strength: 1.15, radius: 0.5, threshold: 0.14 },
+  build(ctx) {
+    const { THREE } = ctx, TAU = K.TAU, rnd = K.rng(1217);
+    const scene = new THREE.Scene(), camera = ctx.camera(36);
+    const col = (h, k = 1) => new THREE.Color(h).multiplyScalar(k);
+    const bloomO = { strength: 1.15 };
+    const root = new THREE.Group(); scene.add(root);           // sits on the HUD's ring centre; tilts in 3D, lands flat
+    const rig = new THREE.Group(); root.add(rig);
+
+    /* ---------------------------------------------------------------- the backdrop: the HUD's own blue haze + scan lines, and deep dust */
+    const hazeM = new THREE.ShaderMaterial({
+      uniforms: { uA: { value: 0 }, uC: { value: new THREE.Vector2() }, uR: { value: 1 }, uRes: { value: new THREE.Vector2(1, 1) } },
+      vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = vec4(position.xy, 0., 1.); }',
+      fragmentShader: `uniform float uA; uniform vec2 uC; uniform float uR; uniform vec2 uRes; varying vec2 vP;
+        void main(){ vec2 px = (vP * .5 + .5) * uRes; float d = length((px - uC) / vec2(uR * 1.25, uR * 1.05));
+          float g = .16 * (1. - smoothstep(0., 1.25, d)); float scan = mod(px.y, 4.) < 1. ? .035 : 0.;
+          vec3 c = vec3(.165, .66, 1.) * g + vec3(.37, .84, 1.) * scan * .55; gl_FragColor = vec4(c * uA, 1.); }`,
+      depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, transparent: true,
+    });
+    const haze = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), hazeM); haze.frustumCulled = false; haze.renderOrder = -10; scene.add(haze);
+
+    const ND = ctx.lite ? 700 : 1400, dpos = new Float32Array(ND * 3), dcol = new Float32Array(ND * 3), dsz = new Float32Array(ND);
+    for (let i = 0; i < ND; i++) {
+      const a = rnd() * TAU, r = 40 + Math.pow(rnd(), 0.6) * 900;
+      dpos[i * 3] = Math.cos(a) * r; dpos[i * 3 + 1] = Math.sin(a) * r * 1.4; dpos[i * 3 + 2] = -rnd() * 2600 + 200;
+      const c = new THREE.Color(rnd() < 0.12 ? GOLD : rnd() < 0.5 ? ICE : DEEP).multiplyScalar(0.25 + rnd() * 0.5);
+      dcol[i * 3] = c.r; dcol[i * 3 + 1] = c.g; dcol[i * 3 + 2] = c.b; dsz[i] = 1 + rnd() * 2.2;
+    }
+    const dust = K.points(dpos, dcol, dsz, ctx); scene.add(dust);
+    const dust0 = dpos.slice();
+
+    /* ---------------------------------------------------------------- the rings: ONE merged mesh, each piece flies in on its own */
+    const parts = [];
+    const add = (strip, o) => parts.push({ strip, o });
+    const R = 1;                                              // built at unit radius; rig scale = the HUD's R
+    // 1. the outer trace (0.985) in six arcs
+    for (let i = 0; i < 6; i++) { const a0 = i / 6 * TAU + 0.01, a1 = a0 + TAU / 6 - 0.02; add(K.arcStrip(0.982, 0.988, a0, a1), { d: 0.55 + i * 0.05, spin: 0.9, tx: 0.2, ty: -0.3, z: -0.4, s: 1.25, c: col(ICE, 0.55), kind: 0 }); }
+    // 2. the tick ring (0.955): 180 ticks, every 15th long, every 45th gold; they light round in order of angle
+    for (let i = 0; i < 180; i++) {
+      const a = i / 180 * TAU, long = i % 15 === 0, gold = i % 45 === 0, ro = 0.955, ri = ro - (long ? 0.05 : 0.022), wA = (long ? 0.0062 : 0.0034);
+      add(K.arcStrip(ri, ro, a - wA, a + wA, 1), { d: 0.75 + ((TAU - ((a + Math.PI * 0.5) % TAU)) / TAU) * 0.55, spin: 0, tx: 0, ty: 0, z: 0.08, s: 1.08,
+        c: gold ? col(GOLD, 2.4) : col(ICE, long ? 1.25 : 0.55), kind: 1 });
+    }
+    // 3. the segmented ring (0.843): 12 arcs of two lengths; they spin in from deep space and lock
+    for (let i = 0; i < 12; i++) {
+      const big = i % 3 === 0, a0 = i / 12 * TAU + 0.05, a1 = a0 + (big ? 0.42 : 0.24), hw = big ? 0.0155 : 0.0095;
+      add(K.arcStrip(0.843 - hw, 0.843 + hw, a0, a1), { d: 0.1 + i * 0.045 + rnd() * 0.08, spin: (rnd() < 0.5 ? -1 : 1) * (1.6 + rnd() * 1.4), tx: (rnd() - 0.5) * 2.2, ty: (rnd() - 0.5) * 2.2,
+        z: -2.5 - rnd() * 3, s: 1.6 + rnd() * 0.8, c: big ? col(ICE, 1.6) : col(DEEP, 1.15), kind: 2 });
+    }
+    // 4. the dashed trace (0.784)
+    for (let i = 0; i < 90; i++) { const a0 = i / 90 * TAU, a1 = a0 + 0.022; add(K.arcStrip(0.781, 0.787, a0, a1, 2), { d: 0.95 + i / 90 * 0.4, spin: -0.5, tx: 0, ty: 0, z: 0.25, s: 0.9, c: col(ICE, 0.6), kind: 0 }); }
+    // 5. the four live tracks (0.70) + their outer hairline
+    const w = 0.035, Q = TAU / 4, gap = 0.16;
+    for (let i = 0; i < 4; i++) {
+      const a0 = -Math.PI * 0.75 + i * Q - (Q - gap) / 2, a1 = a0 + Q - gap;
+      const d = 0.5 + i * 0.09, sp = (i % 2 ? 1 : -1) * 2.4;
+      add(K.arcStrip(0.7 - w / 2, 0.7 + w / 2, -a1, -a0), { d, spin: sp, tx: (i < 2 ? 1 : -1) * 0.9, ty: (i % 2 ? 1 : -1) * 0.7, z: -1.4, s: 1.5, c: col(ICE, 0.22), kind: 3 });
+      add(K.arcStrip(0.7 + w * 0.9 - 0.003, 0.7 + w * 0.9 + 0.003, -a1, -a0), { d: d + 0.05, spin: sp, tx: (i < 2 ? 1 : -1) * 0.9, ty: (i % 2 ? 1 : -1) * 0.7, z: -1.4, s: 1.5, c: col(ICE, 0.75), kind: 3 });
+    }
+    // 6. the radar grid (0.22 / 0.38 / 0.5 / 0.62) + crosshair: grows out of the core
+    [0.22, 0.38, 0.5, 0.62].forEach((r, i) => add(K.arcStrip(r - 0.0025, r + 0.0025, 0, TAU, 160), { d: 0.3 + i * 0.07, spin: 0, tx: 0, ty: 0, z: 0, s: 0.2, c: col(ICE, 0.3), kind: 4 }));
+    for (const [x0, y0, x1, y1] of [[-0.64, 0, 0.64, 0], [0, -0.64, 0, 0.64]]) {
+      const hw = 0.0022, dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), nx = -dy / L * hw, ny = dx / L * hw;
+      parts.push({ strip: { P: [x0 + nx, y0 + ny, 0, x0 - nx, y0 - ny, 0, x1 + nx, y1 + ny, 0, x1 - nx, y1 - ny, 0], I: [0, 1, 2, 1, 3, 2], n: 4 }, o: { d: 0.42, spin: 0, tx: 0, ty: 0, z: 0, s: 0.05, c: col(ICE, 0.3), kind: 4 } });
+    }
+    // 7. the core: ten cells + the gold ring
+    for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; add(K.arcStrip(0.126, 0.168, a + 0.07, a + TAU / 10 - 0.07, 12), { d: 0.12 + i * 0.03, spin: 2.2, tx: 0, ty: 0, z: 0.6, s: 2.6, c: col(ICE, 1.5), kind: 5 }); }
+    add(K.arcStrip(0.183, 0.19, 0, TAU, 128), { d: 0.32, spin: -3, tx: 0.6, ty: 0, z: -0.3, s: 1.9, c: col(GOLD, 2.2), kind: 5 });
+
+    const batch = new (class { constructor() { this.P = []; this.I = []; this.n = 0; this.a = []; this.b = []; this.c = []; } })();
+    for (const { strip, o } of parts) {
+      const base = batch.n; for (const v of strip.P) batch.P.push(v); for (const i of strip.I) batch.I.push(base + i);
+      for (let j = 0; j < strip.n; j++) { batch.a.push(o.d, o.spin, o.tx, o.ty); batch.b.push(o.z, o.s, o.kind, rnd()); batch.c.push(o.c.r, o.c.g, o.c.b); }
+      batch.n += strip.n;
+    }
+    const rg = new THREE.BufferGeometry();
+    rg.setAttribute('position', new THREE.Float32BufferAttribute(batch.P, 3));
+    rg.setAttribute('aA', new THREE.Float32BufferAttribute(batch.a, 4)); rg.setAttribute('aB', new THREE.Float32BufferAttribute(batch.b, 4));
+    rg.setAttribute('aC', new THREE.Float32BufferAttribute(batch.c, 3)); rg.setIndex(batch.I);
+    const ringM = new THREE.ShaderMaterial({
+      uniforms: { uT: { value: 0 }, uDur: { value: 0.62 }, uSweep: { value: 0 }, uSweepOn: { value: 0 }, uRot: { value: new THREE.Vector4() }, uAll: { value: 1 } },
+      vertexShader: `attribute vec4 aA; attribute vec4 aB; attribute vec3 aC; uniform float uT; uniform float uDur; uniform vec4 uRot;
+        varying vec3 vC; varying float vK; varying float vFlash; varying float vAng; varying float vKind;
+        vec2 rot(vec2 p, float a){ float c = cos(a), s = sin(a); return vec2(c * p.x - s * p.y, s * p.x + c * p.y); }
+        void main(){
+          float k = clamp((uT - aA.x) / (uDur * (aB.z == 1. ? .45 : 1.)), 0., 1.); float e = 1. - pow(1. - k, 4.); float r = 1. - e;
+          vec3 p = position; vAng = atan(p.y, p.x); vKind = aB.z;
+          p.xy *= mix(aB.y, 1., e);
+          p.xy = rot(p.xy, aA.y * r);
+          p.yz = rot(p.yz, aA.z * r); p.xz = rot(p.xz, aA.w * r);
+          p.z += aB.x * r;
+          /* the turning layers (like the HUD's sprites): ticks slow one way, segments the other, the core cells faster */
+          float spin = aB.z == 1. ? uRot.x : aB.z == 2. ? uRot.y : aB.z == 5. ? uRot.z : 0.;
+          if (aB.z != 5. || length(position.xy) < .175) p.xy = rot(p.xy, spin);
+          float land = uT - aA.x - uDur; vFlash = land > 0. ? exp(-land * 4.5) : 0.;
+          vK = k; vC = aC;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.);
+        }`,
+      fragmentShader: `uniform float uSweep; uniform float uSweepOn; uniform float uAll; varying vec3 vC; varying float vK; varying float vFlash; varying float vAng; varying float vKind;
+        void main(){
+          float a = smoothstep(0., .35, vK);
+          float d = mod(uSweep - vAng + 6.2831853, 6.2831853);
+          float sw = uSweepOn * exp(-d * 2.6) * (vKind == 1. || vKind == 3. || vKind == 2. ? 1. : .35);
+          vec3 c = vC * (.45 + .55 * vK) + vC * vFlash * 2.4 + vec3(.55, .9, 1.) * sw * 1.6;
+          gl_FragColor = vec4(c * a * uAll, 1.);
+        }`,
+      transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    const rings = new THREE.Mesh(rg, ringM); rings.frustumCulled = false; rig.add(rings);
+
+    /* ---------------------------------------------------------------- the live arcs: filled from the HUD's own numbers (real; none = none) */
+    let fill = null;
+    function mkFill() {
+      const F = ctx.data; if (!F || !F.arcs || !F.arcs.length) return;
+      const tone = { ok: ICE, gold: GOLD, warn: GOLD, bad: RED, ice: DEEP };
+      const P = [], I = [], C = [], A = []; let n = 0;
+      F.arcs.forEach((a, i) => {
+        if (a.off || !(a.v > 0)) return;
+        const a0 = -Math.PI * 0.75 + i * Q - (Q - gap) / 2, span = (Q - gap) * Math.min(1, a.v);
+        const s = K.arcStrip(0.7 - w / 2, 0.7 + w / 2, -(a0 + span), -a0), c = col(tone[a.tone] || ICE, 1.7);
+        for (const v of s.P) P.push(v); for (const ix of s.I) I.push(n + ix);
+        for (let j = 0; j < s.n; j++) { C.push(c.r, c.g, c.b); A.push(j / (s.n - 1)); } n += s.n;
+        if (a.mark != null) {                                   // the gold pass mark
+          const am = -(a0 + (Q - gap) * a.mark), hw = 0.006, mk = K.arcStrip(0.7 - w, 0.7 + w * 1.6, am - hw, am + hw, 1), g2 = col(GOLD, 2.6);
+          for (const v of mk.P) P.push(v); for (const ix of mk.I) I.push(n + ix); for (let j = 0; j < mk.n; j++) { C.push(g2.r, g2.g, g2.b); A.push(1); } n += mk.n;
+        }
+      });
+      if (!n) return;
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+      g.setAttribute('aC', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('aU', new THREE.Float32BufferAttribute(A, 1)); g.setIndex(I);
+      const m = new THREE.ShaderMaterial({ uniforms: { uK: { value: 0 } },
+        vertexShader: 'attribute vec3 aC; attribute float aU; varying vec3 vC; varying float vU; void main(){ vC = aC; vU = aU; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+        fragmentShader: 'uniform float uK; varying vec3 vC; varying float vU; void main(){ if (vU > uK) discard; float head = smoothstep(uK - .12, uK, vU) * 1.6 * step(uK, .999); gl_FragColor = vec4(vC * (1. + head), 1.); }',
+        transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+      fill = new THREE.Mesh(g, m); fill.frustumCulled = false; rig.add(fill);
+    }
+    mkFill();
+
+    /* ---------------------------------------------------------------- the waveform ring (0.36): 72 bars, moved on the CPU (tiny) */
+    const NB = 72, wpos = new Float32Array(NB * 4 * 3), widx = [];
+    for (let i = 0; i < NB; i++) { const b = i * 4; widx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
+    const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.BufferAttribute(wpos, 3)); wg.setIndex(widx);
+    const wm = new THREE.MeshBasicMaterial({ color: col(ICE, 1.3), transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    const wave = new THREE.Mesh(wg, wm); wave.frustumCulled = false; rig.add(wave);
+    function waveAt(t, lvl, px) {
+      const rw = 0.36, hw = 0.6 / px;
+      for (let i = 0; i < NB; i++) {
+        const a = i / NB * TAU, n = 0.5 + 0.5 * Math.sin(i * 1.7 + t * 9) * Math.cos(i * 0.6 - t * 5);
+        const len = 0.012 + lvl * 0.13 * (0.35 + 0.65 * Math.abs(n)), c = Math.cos(a), s = Math.sin(a), tx = -s * hw, ty = c * hw, o = i * 12;
+        wpos.set([c * rw + tx, s * rw + ty, 0, c * rw - tx, s * rw - ty, 0, c * (rw + len) + tx, s * (rw + len) + ty, 0, c * (rw + len) - tx, s * (rw + len) - ty, 0], o);
+      }
+      wg.attributes.position.needsUpdate = true;
+    }
+
+    /* ---------------------------------------------------------------- the core glow, the spark, the lens streak, the shock rings */
+    const glowM = (c, soft) => new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 }, uC: { value: c } },
+      vertexShader: 'varying vec2 vU; void main(){ vU = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: `uniform float uA; uniform vec3 uC; varying vec2 vU; void main(){ float d = length(vU); float g = exp(-d * d * ${soft.toFixed(1)}) - exp(-${soft.toFixed(1)}); gl_FragColor = vec4(uC * max(0., g) * uA, 1.); }`,
+      transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
+    const core = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.6), glowM(col('#9fe8ff', 1.0), 11)); rig.add(core);
+    const coreHot = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.2), glowM(col('#ffffff', 1.5), 7)); rig.add(coreHot);
+    const streakM = new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 } },
+      vertexShader: 'varying vec2 vU; void main(){ vU = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: 'uniform float uA; varying vec2 vU; void main(){ float g = exp(-vU.y * vU.y * 60.) * pow(1. - abs(vU.x), 3.); gl_FragColor = vec4(vec3(.55, .88, 1.) * 2.2 * g * uA, 1.); }',
+      transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
+    const streak = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.05), streakM); rig.add(streak);
+    const shockM = () => new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 }, uW: { value: 0.02 }, uC: { value: col(ICE, 1.6) } },
+      vertexShader: 'varying vec2 vU; void main(){ vU = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: 'uniform float uA; uniform float uW; uniform vec3 uC; varying vec2 vU; void main(){ float d = abs(length(vU) - .96); float g = exp(-d * d / (uW * uW)); gl_FragColor = vec4(uC * g * uA, 1.); }',
+      transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
+    const shocks = [0.34, 1.32].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), shockM()); rig.add(m); return m; });
+
+    /* ---------------------------------------------------------------- the sweep wedge (one turn, then the HUD's slow beam) */
+    const SW = 48, sp = [0, 0, 0], sc = [0, 0], si = [];
+    for (let i = 0; i <= SW; i++) { const a = -i / SW * 0.9; sp.push(Math.cos(a) * 0.62, Math.sin(a) * 0.62, 0); sc.push(1 - i / SW); }
+    sc.shift(); sc.unshift(1);
+    for (let i = 1; i <= SW; i++) si.push(0, i, i + 1);
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+    const sAlpha = [1]; for (let i = 0; i <= SW; i++) sAlpha.push(1 - i / SW); sg.setAttribute('aF', new THREE.Float32BufferAttribute(sAlpha, 1)); sg.setIndex(si);
+    const sweepM = new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 } },
+      vertexShader: 'attribute float aF; varying float vF; void main(){ vF = aF; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: 'uniform float uA; varying float vF; void main(){ float g = pow(vF, 2.6) * .2; gl_FragColor = vec4(vec3(.37, .84, 1.) * g * uA, 1.); }',
+      transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    const sweep = new THREE.Mesh(sg, sweepM); sweep.frustumCulled = false; rig.add(sweep);
+    const beam = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.006), new THREE.MeshBasicMaterial({ color: col(ICE, 2.2), transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
+    beam.geometry.translate(0.31, 0, 0); rig.add(beam);
+
+    /* ---------------------------------------------------------------- words (real data only) */
+    const F0 = () => ctx.data || null;
+    const tK = ctx.text('jt-k c', 'J.A.R.V.I.S.');
+    const tG = ctx.text('jt-g c'), tS = ctx.text('jt-s c'), tNk = ctx.text('jt-m c jt-hi', 'NQ'), tN = ctx.text('jt-n c');
+    const log = [0, 1, 2, 3, 4].map(() => ctx.text('jt-m'));
+    function logLines(F) {
+      const L = ['Core online'];
+      if (!F || !F.has) { L.push('Waiting for the PC'); return L; }
+      if (F.bot) L.push(F.bot); if (F.bars) L.push(F.bars); if (F.armed) L.push(F.armed.text); if (F.price) L.push(`NQ ${F.price}`);
+      return L.slice(0, 5);
+    }
+
+    function update(t) {
+      const T = ctx.target, Rpx = T.R, dist = ctx.dist(camera);
+      camera.position.set(0, 0, dist); camera.lookAt(0, 0, 0); camera.near = dist * 0.05; camera.far = dist * 8; camera.updateProjectionMatrix();
+      dust.material.uniforms.uD.value = dist;
+      root.position.set(ctx.sx(T.cx), ctx.sy(T.cy), 0);
+      /* the camera move: the reactor rises from a low 3D angle and turns flat onto the HUD's ring; a slow push in */
+      const m = K.inOut(K.k(t, 0.0, 3.15));
+      rig.rotation.x = -1.05 * (1 - m); rig.rotation.y = 0.32 * (1 - m); rig.rotation.z = 0.45 * (1 - m);
+      root.position.z = -Rpx * 1.1 * (1 - K.out3(K.k(t, 0, 3.15)));
+      const sc = Rpx * (1 + 0.06 * (1 - m)); rig.scale.set(sc, sc, sc);
+      /* dust drifts toward us, then thins out as the HUD lands */
+      for (let i = 0; i < ND; i++) { let z = dust0[i * 3 + 2] + t * 520; z = ((z + 2400) % 2600) - 2400; dpos[i * 3 + 2] = z; }
+      dust.geometry.attributes.position.needsUpdate = true;
+      dust.material.uniforms.uOpacity.value = K.smooth(t, 0, 0.35) * (1 - K.smooth(t, 2.6, 3.6)) * 1.3;
+      /* the last second: the glow settles to the HUD's own brightness so the cut to the page is a match, not a drop */
+      const settle = K.smooth(t, 3.0, 3.75); bloomO.strength = 1.15 - 0.5 * settle; ringM.uniforms.uAll.value = 1 - 0.18 * settle;
+      hazeM.uniforms.uA.value = K.smooth(t, 1.2, 3.3); hazeM.uniforms.uC.value.set(T.cx, ctx.h - T.cy); hazeM.uniforms.uR.value = Rpx; hazeM.uniforms.uRes.value.set(ctx.w, ctx.h);
+      /* rings */
+      ringM.uniforms.uT.value = t;
+      const sw0 = 1.35, swT = 1.15;                            // the scan: one full turn from the top, then the HUD's beam speed
+      const swk = K.k(t, sw0, sw0 + swT), swA = Math.PI / 2 - K.inOut(swk) * TAU - Math.max(0, t - sw0 - swT) * 1.05;
+      ringM.uniforms.uSweep.value = ((swA % TAU) + TAU) % TAU; ringM.uniforms.uSweepOn.value = K.smooth(t, sw0, sw0 + 0.15) * (1 - 0.65 * K.smooth(t, sw0 + swT, sw0 + swT + 0.4));
+      ringM.uniforms.uRot.value.set(t * 0.035, -t * 0.09, t * 0.4, 0);
+      sweep.rotation.z = swA; beam.rotation.z = swA;
+      sweepM.uniforms.uA.value = K.smooth(t, sw0 - 0.05, sw0 + 0.2) * (1 - 0.5 * K.smooth(t, sw0 + swT, sw0 + swT + 0.5));
+      beam.material.opacity = sweepM.uniforms.uA.value * 0.9;
+      if (!fill && ctx.data) mkFill();
+      if (fill) fill.material.uniforms.uK.value = K.out3(K.k(t, 1.55, 2.35));
+      /* the core: spark (0), ignition flash, then the HUD's slow pulse */
+      const ign = K.k(t, 0.05, 0.38), flash = Math.exp(-Math.max(0, t - 0.36) * 5) * K.smooth(t, 0.2, 0.36);
+      const pulse = (1 + 0.035 * Math.sin(t * 2) + flash * 1.6) * (1 - 0.3 * K.smooth(t, 3.0, 3.75));
+      core.scale.setScalar(0.4 + 0.6 * K.out3(K.k(t, 0.2, 0.9))); core.material.uniforms.uA.value = (0.25 + 0.75 * K.smooth(t, 0.15, 0.6)) * pulse;
+      coreHot.material.uniforms.uA.value = K.smooth(t, 0, 0.12) * (0.9 + flash * 2.4);
+      streak.material.uniforms.uA.value = K.smooth(t, 0.0, 0.14) * Math.exp(-Math.max(0, t - 0.32) * 2.4) * 1.6 + Math.exp(-Math.abs(t - 1.32) * 9) * 0.35;
+      streak.scale.set(0.4 + 0.9 * K.out3(K.k(t, 0, 0.45)), 1 / Math.max(0.2, sc / Rpx), 1);
+      shocks.forEach((s, i) => { const at = i ? 1.32 : 0.34, k = K.k(t, at, at + (i ? 0.9 : 0.75)); const r = i ? 0.72 + 0.6 * K.out3(k) : 0.15 + 1.05 * K.out3(k); s.scale.setScalar(r); s.material.uniforms.uA.value = (t > at ? 1 : 0) * Math.pow(1 - k, 2) * (i ? 0.45 : 1.2); s.material.uniforms.uW.value = (i ? 0.008 : 0.012) + 0.02 * k; });
+      /* the voice ring: wakes with the greeting */
+      wm.opacity = K.smooth(t, 0.9, 1.4); waveAt(t, 0.06 + 0.5 * K.smooth(t, 2.05, 2.25) * (1 - K.smooth(t, 3.0, 3.5)), Rpx);
+
+      /* words: the boot log (top left), the NQ readout (the HUD's own place), the greeting + systems line (the HUD's boot line) */
+      const F = F0(), L = logLines(F), safeTop = 26, lx = Math.max(16, Math.min(24, ctx.w * 0.05));
+      log.forEach((e, i) => {
+        const s = L[i] || '', at = 0.45 + i * 0.26, k = K.k(t, at, at + 0.28), out = 1 - K.smooth(t, 2.7, 3.2);
+        ctx.type(e, s.toUpperCase(), k, i === L.length - 1 || k < 1);
+        if (!s) { e.style.opacity = '0'; return; }
+        const lit = Math.exp(-Math.max(0, t - at - 0.28) * 3);
+        ctx.place(e, lx, safeTop + 6 + i * 20, { ax: 0, ay: 0, a: (k > 0 ? 0.78 + lit * 0.22 : 0) * out });
+        e.style.color = i === 0 ? '#f6cf62' : '';
+      });
+      const kk = K.smooth(t, 0.55, 1.0) * (1 - K.smooth(t, 1.9, 2.3));
+      ctx.place(tK, T.cx, T.bootY - 22, { a: kk, s: 1 + 0.04 * (1 - kk), blur: (1 - kk) * 4 });
+      const price = F && F.price;
+      ctx.place(tNk, T.cx, T.midY - 18, { a: price ? K.smooth(t, 2.0, 2.3) * 0.85 : 0 });
+      if (price) ctx.type(tN, price, K.k(t, 2.05, 2.5), false); else tN.textContent = '';
+      ctx.place(tN, T.cx, T.midY, { a: price ? K.smooth(t, 2.0, 2.2) : 0 });
+      const greet = ctx.greet + '.', sys = F && F.has ? (F.systems || (F.boot ? F.boot.replace(/^[^.]*\.\s*/, '') : '')) : '';
+      const gk = K.k(t, 2.15, 2.75), sk = K.k(t, 2.7, 3.3);
+      ctx.type(tG, greet, gk, gk < 1 || !sys); ctx.type(tS, sys, sk, sk > 0 && sk < 1);
+      ctx.place(tG, T.cx, T.bootY - 22, { a: gk > 0 ? 1 : 0 });
+      ctx.place(tS, T.cx, T.bootY + 6, { a: sk > 0 ? 1 : 0 });
+    }
+    return { scene, camera, update, bloom: bloomO };
+  },
+});
+</script>
+</body>
+</html>
