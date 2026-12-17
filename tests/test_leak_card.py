@@ -22,6 +22,12 @@ JS = os.path.join(WEB, "trading", "leakcard.js")
 RES = []
 
 
+def _ver(html: str, name: str) -> int:
+    """the smallest ?v=N of name in html (-1 when missing): every reference must carry at least the bump"""
+    vs = [int(v) for v in re.findall(re.escape(name) + r"\?v=(\d+)", html)]
+    return min(vs) if vs else -1
+
+
 def check(name, ok, info=""):
     RES.append(bool(ok))
     print(("[PASS] " if ok else "[FAIL] ") + name + ("" if ok else f"  -> {str(info)[:600]}"))
@@ -71,8 +77,8 @@ def test_static():
     check("b. textContent only (no innerHTML / insertAdjacentHTML / eval), GET only (no POST / sendBeacon / storage)",
           not re.search(r"innerHTML|insertAdjacentHTML|eval\(|method:|sendBeacon|localStorage|XMLHttpRequest|fetch\(", js), "leakcard.js")
     check("b. trading.js reads ./leaks.json with its getJSON helper and draws the card; index.html has the card + bumped versions",
-          "getJSON('./leaks.json')" in tj and "LK.draw($('leaks')" in tj and 'id="leakCard"' in html and "trading.js?v=29" in html
-          and "trading.js?v=28" not in html and "trading.css?v=11" in html)
+          "getJSON('./leaks.json')" in tj and "LK.draw($('leaks')" in tj and 'id="leakCard"' in html
+          and _ver(html, "trading.js") >= 29 and _ver(html, "trading.css") >= 11)   # night-1217: at least the e5 bump (was ==, went stale at v30)
     block = css[css.find("e5-leakcard"):]
     cols = set(c.lower() for c in re.findall(r"#[0-9a-fA-F]{3,6}\b", block))
     check("b. card colours = graphite (black cards #121518, grey #2f3235 / #3b3e41 / #7a7d80, gold #f1c14b, mint #77db89; no brown)",
