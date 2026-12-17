@@ -1445,7 +1445,8 @@ class AccountRouter:
         25K #2 and the Rapids kept taking LIT signals, and (2) a 1m entry first seen 90 s - 16 min after its fill bar opened (restart,
         slow poll, late 1m bar) was refused on the bot's own account ("not chasing") but sent at MARKET here with the model's old stop
         and a size from the old stop distance. Also the PC clock guard. A reason = not routed; only ever blocks. A check that fails
-        is skipped and noted (the bot's own guards fail open the same way; the adapter keeps its own caps)."""
+        is skipped and noted (the bot's own guards fail open the same way; the adapter keeps its own caps). Account-independent:
+        _hedge_first asks it once per poll so a blocked entry never closes ATLAS / BLITZ at market."""
         bot = self.bot
         day = trading_day(now)
         if getattr(bot, "_no_entries_day", None) == day:
@@ -1460,20 +1461,25 @@ class AccountRouter:
                     return f"seen {late} s after its 1m fill bar opened (limit {lim:.0f} s) - not chasing"
         except Exception as e:  # noqa: BLE001
             self._note(f"extra accounts: late-entry check failed ({e.__class__.__name__}: {e})")
-        try:
-            from . import guards as G
-            c = G.config(bot)
-            out = list(G._owner_blocks(bot, c, int(now)))
-            p = G.clock_problem(bot, c)
+        out = []
+        try:                              # the owner's own pause (phone / dashboard), the same file the bot's guards read
+            from . import entry_pause
+            p = entry_pause.problem(bot, int(now))
             if p:
                 out.append(p)
-            # NOT here on purpose: guards.sanity's max_stop_pts / min_rr. They would change which signals these accounts take on
-            # wide-stop days (a strategy call for the owner, night-1217); each copy already sizes on the trade's own stop (qty_for)
-            if out:
-                return "GUARD " + "; ".join(out)
         except Exception as e:  # noqa: BLE001
-            self._note(f"extra accounts: guard check failed ({e.__class__.__name__}: {e})")
-        return None
+            self._note(f"extra accounts: pause check failed ({e.__class__.__name__}: {e})")
+        try:
+            from . import guards as G
+            p = G.clock_problem(bot, G.config(bot))
+            if p:
+                out.append(p)
+        except Exception as e:  # noqa: BLE001
+            self._note(f"extra accounts: clock check failed ({e.__class__.__name__}: {e})")
+        # NOT here on purpose: the rest of guards._owner_blocks (presence check-in, ai_watch's anomaly / combined-loss stops: OFF by
+        # default and scoped to LIT's account + account B, guards.py) and guards.sanity's max_stop_pts / min_rr (they would change
+        # which signals these accounts take on wide-stop days: an owner call, night-1217; each copy sizes on the trade's own stop)
+        return "GUARD " + "; ".join(out) if out else None
 
     def _note(self, text: str) -> None:
         try:
@@ -1582,6 +1588,13 @@ class AccountRouter:
             st = ctx["state"]
             ent = st.get("position") or st.get("enter_now")
             if not ent or self.killed():
+                return
+            # night-1217 (lead red-team): a LIT entry NO account may take (the bot-wide stops: feed stale, the owner's pause, the
+            # remote flatten's day, LIT's 1m late limit, the clock guard; the engine's 5m late rule) never closes ATLAS / BLITZ at
+            # market. Account._process refuses it on every account after this pass, and live.py refuses it before its own
+            # _hedge_clear; before this, a paused / late entry still closed ATLAS (a HEDGE row) and raised "HEDGE BLOCKED"
+            age = int(ctx["now"]) - (int(ent["entry_t"]) + int(ctx["secs"]))
+            if ctx.get("entry_block") or age > 2 * int(ctx["secs"]) + 60 or self.bot_block(ent, ctx["now"], st):
                 return
             d = 1 if ent.get("dir") == 1 else -1
             if not any(("entry", ent["entry_t"]) not in a.seen and ent["entry_t"] >= ctx["start"] - ctx["secs"]
