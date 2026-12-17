@@ -115,11 +115,10 @@ def part_ab(tmp):
           and "not chasing" in str(rt.bot_block({"entry_t": ENT, "dir": 1, "tf": "1m"}, ENT + 600, {"model": "lit"})))
     ok_sig = {"entry_t": ENT, "dir": 1, "tf": "1m", "entry": 25020.0, "stop": 25000.0, "target": 25100.0}
     wide = dict(ok_sig, stop=24870.0, target=25400.0)            # a 150-pt stop (the bot's own account refuses it: max 100)
-    wrong = dict(ok_sig, stop=25040.0)                            # a long with its stop above the entry
     thin = dict(ok_sig, target=25030.0)                           # 0.5R
-    got = {k: rt.bot_block(v, ENT + 5, {"model": "lit"}) for k, v in (("ok", ok_sig), ("wide", wide), ("wrong", wrong), ("thin", thin))}
-    check("b. the model trade's own sanity (stop over 100 pts, on the wrong side, under 1.5R) blocks the copy too; a sane one routes",
-          got["ok"] is None and "pts away" in str(got["wide"]) and "wrong side" in str(got["wrong"]) and "min 1.5R" in str(got["thin"]), got)
+    got = {k: rt.bot_block(v, ENT + 5, {"model": "lit"}) for k, v in (("ok", ok_sig), ("wide", wide), ("thin", thin))}
+    check("b. NOT changed (an owner call): the order-sanity limits (max stop 100 pts, min 1.5R) stay the bot's own account's; "
+          "a copy still takes those signals, sized on their own stop", all(v is None for v in got.values()), got)
 
 
 def make_adapter(tmp, clock):
