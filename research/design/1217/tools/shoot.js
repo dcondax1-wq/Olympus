@@ -105,6 +105,18 @@ c.save(out)
     }
     await page.evaluate(() => window.oly.alerts && window.oly.alerts(true));
     await page.waitForTimeout(2200);
+    if (await page.evaluate(() => !!(window.oly && window.oly.smart))) {
+      // the deck (d5): smart start deals the card for this hour, then a real finger swipe flips it
+      await page.evaluate(() => window.oly.alerts(false));
+      await page.waitForTimeout(700);
+      await page.evaluate(() => window.oly.smart('session'));
+      await page.waitForTimeout(2300);
+      const y = 430;
+      await page.mouse.move(330, y); await page.mouse.down();
+      for (let k = 1; k <= 16; k++) { await page.mouse.move(330 - k * 14, y + k * 0.6); await page.waitForTimeout(16); }
+      await page.mouse.up();
+      await page.waitForTimeout(1900);
+    }
     await cdp.send('Page.stopScreencast');
     const vdir = path.join(OUT, '.video'); fs.rmSync(vdir, { recursive: true, force: true }); fs.mkdirSync(vdir, { recursive: true });
     let list = 'ffconcat version 1.0\n';

@@ -11,7 +11,7 @@ PAT = re.compile(r"(?:\.\./)+tools/web_public/renaissance/assets/emblem-(base|co
 
 FONT_JS = """<script id="oly-font">(function(){var m={inter:['Inter','Inter:opsz,wght@14..32,400..700'],jakarta:['Plus Jakarta Sans','Plus+Jakarta+Sans:wght@400;500;600;700'],manrope:['Manrope','Manrope:wght@400;500;600;700;800'],source:['Source Sans 3','Source+Sans+3:wght@400;500;600;700'],plex:['IBM Plex Sans','IBM+Plex+Sans:wght@400;500;600;700'],figtree:['Figtree','Figtree:wght@400;500;600;700'],dmsans:['DM Sans','DM+Sans:opsz,wght@9..40,400..700'],public:['Public Sans','Public+Sans:wght@400;500;600;700'],system:['system',null]};var f=(new URLSearchParams(location.search).get('font')||'').toLowerCase(),e=m[f];if(!e)return;if(e[1]){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+e[1]+'&display=swap';document.head.appendChild(l);}var fam=e[1]?'"'+e[0]+'",system-ui,sans-serif':'-apple-system,"SF Pro Text",system-ui,sans-serif';var s=document.createElement('style');s.textContent=':root{--font:'+fam+'}body,button,input,select,textarea,.device,.device *:not(svg):not(use){font-family:'+fam+'!important}';document.head.appendChild(s);})();</script>"""
 
-TITLES = {'d1': 'Board preview', 'd2': 'Glance preview', 'd3': 'Sections preview', 'd4': 'Desk preview',
+TITLES = {'d1': 'Board preview', 'd2': 'Glance preview', 'd3': 'Sections preview', 'd4': 'Desk preview', 'd5': 'Deck preview',
           'fonts': 'Font comparison', 'dataroom': 'Data room preview', 'index': 'Olympus app directions'}
 def process(f, verbose=True):
     s = f.read_text(encoding='utf-8')

@@ -1,0 +1,1314 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ECEAE5">
+<meta name="description" content="Olympus phone app, design direction 5: Deck. Every area is a card in one deck; swipe to flip, the next card peeks with its live number, and the app opens itself on the card that matters right now.">
+<title>Deck: Olympus preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
+<style>
+/* ==== OLYMPUS 1217 DESIGN KIT (paste verbatim into each direction's <style>, before the direction's own CSS) ====
+   Phone-first. At <=599px wide the app fills the screen; at >=600px it sits in a centered phone frame with an
+   "about this direction" panel beside it. Screens scroll inside .device so transitions can move whole screens. */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+img{display:block;max-width:100%}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+:focus{outline:none}
+:focus-visible{outline:3px solid var(--focus,#1D5BD6);outline-offset:2px;border-radius:inherit}
+
+/* ---- the device ---- */
+.stage{min-height:100%;display:block}
+.device{position:relative;width:100vw;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;
+  background:var(--canvas);color:var(--ink)}
+.screen{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}
+:root{--safe-top:max(env(safe-area-inset-top),12px);--safe-bottom:16px;--home-gap:env(safe-area-inset-bottom,0px)}
+html.has-statusbar{--safe-top:47px;--safe-bottom:16px;--home-gap:34px}
+/* scroll areas end above the home indicator, so no text ever sits under the bar */
+.screen{bottom:var(--home-gap)}
+html.has-statusbar .screen,html.has-statusbar .fade-end{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 14px),transparent)}
+
+/* fake iOS status bar: only inside the desktop frame or with ?shot=1 (a real iPhone draws its own) */
+.statusbar{display:none;position:absolute;left:0;right:0;top:0;height:47px;z-index:90;pointer-events:none;
+  padding:0 28px 0 34px;align-items:center;justify-content:space-between;font:600 16px/1 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;
+  letter-spacing:-.01em;color:var(--ink)}
+html.has-statusbar .statusbar{display:flex}
+.statusbar .sb-r{display:flex;gap:6px;align-items:center}
+.statusbar svg{display:block}
+.homebar{display:none;position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;
+  background:var(--ink);opacity:.9;z-index:90;pointer-events:none}
+html.has-statusbar .homebar{display:block}
+
+/* ---- desktop: phone frame + side panel ---- */
+.about{display:none}
+@media (min-width:600px){
+  body{background:var(--desk,#E7E8EA)}
+  .stage{display:flex;align-items:center;justify-content:center;gap:56px;padding:32px 24px;min-height:100vh;flex-wrap:wrap}
+  .device{width:390px;height:844px;flex:none;border-radius:54px;
+    box-shadow:0 0 0 11px #1C1F23,0 0 0 12px #3A3F46,0 40px 80px -20px rgba(16,24,40,.35),0 18px 36px -18px rgba(16,24,40,.25)}
+  .about{display:block;width:340px;flex:none;color:#1F242B;font-size:16px;line-height:1.55}
+  .about h1{font-size:28px;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em}
+  .about .kicker{font-size:14px;color:#5B6470;margin:0 0 18px}
+  .about h2{font-size:15px;margin:20px 0 4px}
+  .about p{margin:0 0 8px;color:#39404A}
+  .about .ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .about .ctl button,.about .ctl a{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #CDD2D8;background:#fff;
+    font-size:15px;font-weight:600;color:#1F242B;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  .about .ctl button[aria-pressed="true"]{background:#1F242B;color:#fff;border-color:#1F242B}
+  .about .dirs{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid #D5D9DE}
+  .about .dirs a{font-size:14px;padding:8px 10px;border-radius:10px;text-decoration:none;color:#39404A;min-height:44px;display:inline-flex;align-items:center}
+  .about .dirs a[aria-current="page"]{background:#fff;color:#111;font-weight:700}
+}
+
+/* ---- the Olympus emblem on a dark tile (the art is light-on-dark, so on a light UI it always sits on its tile) ---- */
+.oe-tile{--t:40px;position:relative;display:inline-block;flex:none;width:var(--t);height:var(--t);border-radius:calc(var(--t)*.27);
+  background:radial-gradient(120% 90% at 50% 30%,#1B2B3B 0%,#0F1822 55%,#0A1017 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 1px 2px rgba(16,24,40,.18);overflow:hidden}
+.oe-tile .oe{position:absolute;left:50%;top:50%;width:calc(var(--t)*1.02);height:calc(var(--t)*1.02);transform:translate(-50%,-47%);perspective:600px}
+.oe img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.oe .oe-core{transform-origin:50% 35.5%}
+.oe .oe-r0{transform-origin:50% 35.5%;transform:rotate(-7.45deg) rotateX(77.2deg) rotate(25deg)}
+.oe .oe-r1{transform-origin:50% 35.5%;transform:rotate(13.75deg) rotateX(73.7deg) rotate(214deg)}
+@keyframes oeSpin0{from{transform:rotate(-7.45deg) rotateX(77.2deg) rotate(25deg)}to{transform:rotate(-7.45deg) rotateX(77.2deg) rotate(385deg)}}
+@keyframes oeSpin1{from{transform:rotate(13.75deg) rotateX(73.7deg) rotate(214deg)}to{transform:rotate(13.75deg) rotateX(73.7deg) rotate(-146deg)}}
+/* one calm turn of the orbits when the app opens, then still (never loops without a cause) */
+.oe.oe-turn .oe-r0{animation:oeSpin0 2.4s cubic-bezier(.22,.61,.36,1) 1}
+.oe.oe-turn .oe-r1{animation:oeSpin1 3.2s cubic-bezier(.22,.61,.36,1) 1}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important;scroll-behavior:auto!important}
+}
+
+
+/* ===================== D5 DECK ===================== */
+:root{
+  --font:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --canvas:#ECEAE5; --surface:#FFFFFF; --surface-2:#F5F4F0; --ink:#15181D; --ink-2:#575E68; --hair:#E2DFD8; --track:#E6E3DC; --off:#8F8B82;
+  --accent:#1F3D6E; --accent-tint:#E7ECF5; --on-accent:#FFFFFF;
+  --green:#0B7A3B; --green-tint:#E2F1E7; --red:#B42318; --red-tint:#FBE9E7; --amber:#93550A; --amber-tint:#FBEFD9;
+  --shadow:0 0 0 1px rgba(30,26,18,.05),0 1px 2px rgba(30,26,18,.05),0 8px 20px -10px rgba(30,26,18,.16);
+  --card-shadow:0 0 0 1px rgba(30,26,18,.06),0 -10px 22px -14px rgba(30,26,18,.30),0 18px 36px -18px rgba(30,26,18,.24);
+  --scrim:rgba(236,234,229,.80);
+  --focus:#1F3D6E; --desk:#E2E0DA;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --band:76px; --step:80px; --hc:600px; --r:26px; --deckh:110px;
+}
+[data-theme=dark]{
+  --canvas:#0F1113; --surface:#1A1D21; --surface-2:#22262B; --ink:#ECEDEF; --ink-2:#A7AEB7; --hair:#2D3137; --track:#30353C; --off:#6E747D;
+  --accent:#A8C0EA; --accent-tint:#1D283A; --on-accent:#0D1524;
+  --green:#4CD292; --green-tint:#132D1E; --red:#FF8D82; --red-tint:#391E1C; --amber:#F0B65E; --amber-tint:#352814;
+  --shadow:0 0 0 1px rgba(255,255,255,.05),0 8px 20px -10px rgba(0,0,0,.5);
+  --card-shadow:0 0 0 1px rgba(255,255,255,.07),0 -10px 22px -12px rgba(0,0,0,.6),0 18px 36px -16px rgba(0,0,0,.6);
+  --scrim:rgba(15,17,19,.82);
+  --focus:#A8C0EA;
+}
+body{font-family:var(--font);font-size:17px;line-height:1.45;color:var(--ink);background:var(--canvas);font-optical-sizing:auto}
+@media (min-width:600px){body{background:var(--desk)}}
+p,h1,h2,h3{margin:0}
+[hidden]{display:none!important}
+.ico{width:22px;height:22px;flex:none}
+.pos{color:var(--green)} .neg{color:var(--red)} .amber{color:var(--amber)}
+.probe{position:absolute;left:0;top:0;width:1px;visibility:hidden;pointer-events:none}
+#probeTop{height:var(--safe-top)} #probeGap{height:var(--home-gap)}
+
+/* ---------- home: the deck, seen from above ---------- */
+.deckscroll{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  padding-top:var(--safe-top);padding-bottom:calc(var(--home-gap) + 24px);scrollbar-width:none}
+.deckscroll::-webkit-scrollbar,.cbody::-webkit-scrollbar,.sheet::-webkit-scrollbar{display:none}
+.device.is-open .deckscroll{overflow:hidden}
+.hhead{padding:4px 20px 0;transition:opacity .26s var(--ease),transform .26s var(--ease)}
+.device.is-open .hhead{opacity:0;transform:translateY(-10px);pointer-events:none}
+.h-top{display:flex;align-items:center;gap:12px;min-height:52px}
+.h-brand{font-size:19px;font-weight:650;letter-spacing:-.01em}
+.h-ss{margin-left:auto;min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 15px 0 12px;border-radius:22px;
+  border:0;background:var(--surface);box-shadow:var(--shadow);font-size:15px;font-weight:600;color:var(--ink)}
+.h-ss .ico{width:18px;height:18px;color:var(--accent)}
+.h-date{font-size:15px;line-height:20px;font-weight:500;color:var(--ink-2);margin-top:18px}
+.h-greet{font-size:34px;line-height:40px;font-weight:700;letter-spacing:-.026em;margin-top:2px}
+body{text-wrap:pretty}
+.h-sum{font-size:17px;line-height:24px;color:var(--ink-2);margin-top:6px;max-width:31ch}
+.h-need{margin-top:16px;width:100%;min-height:60px;display:flex;align-items:center;gap:12px;padding:8px 12px 8px 10px;border:0;border-radius:18px;
+  background:var(--amber-tint);color:var(--ink);text-align:left}
+.h-need .n-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--surface);color:var(--amber);flex:none}
+.h-need .n-ic .ico{width:20px;height:20px}
+.h-need .n-tx{flex:1;min-width:0}
+.h-need b{display:block;font-size:17px;line-height:22px;font-weight:650}
+.h-need .n-s{display:block;font-size:15px;line-height:20px;color:var(--ink-2)}
+.h-need .chev{color:var(--ink-2)}
+.h-need.clear{background:var(--green-tint)} .h-need.clear .n-ic{color:var(--green)}
+.h-alerts{display:grid;gap:8px;margin-top:10px}
+.h-alerts:empty{display:none}
+.h-al-h{display:flex;align-items:center;gap:8px;font-size:15px;line-height:20px;font-weight:650;color:var(--ink-2);margin:8px 2px 0}
+.al{width:100%;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 12px 10px 10px;border:0;border-radius:18px;background:var(--surface);
+  box-shadow:var(--shadow);text-align:left;color:var(--ink)}
+.al-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
+.al-ic .ico{width:20px;height:20px}
+.al.critical .al-ic{background:var(--red-tint);color:var(--red)}
+.al.good .al-ic{background:var(--green-tint);color:var(--green)}
+.al-tx{flex:1;min-width:0}
+.al-t{display:block;font-size:16px;line-height:21px;font-weight:650}
+.al-s{display:block;font-size:15px;line-height:20px;color:var(--ink-2);margin-top:1px}
+.tag{flex:none;display:inline-block;font-size:13px;line-height:18px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--surface-2);
+  color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--hair);white-space:nowrap;vertical-align:middle;letter-spacing:0}
+
+/* ---------- the cards (same five elements on Home and when open: only transforms change) ---------- */
+.stack{position:relative;margin-top:22px;height:calc(var(--step) * 4 + var(--hc))}
+.card{position:absolute;left:12px;right:12px;top:0;height:var(--hc);border-radius:var(--r);background:var(--surface);box-shadow:var(--card-shadow);
+  display:flex;flex-direction:column;overflow:hidden;transform-origin:50% 0;will-change:transform;touch-action:pan-y;
+  -webkit-user-select:none;user-select:none}
+.band{position:relative;flex:none;height:var(--band);display:flex;align-items:center;gap:12px;padding:0 16px 0 14px}
+.b-ic{position:relative;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--accent-tint);color:var(--accent);flex:none}
+.b-tx{flex:1;min-width:0}
+.b-name{font-size:19px;line-height:24px;font-weight:650;letter-spacing:-.012em}
+.b-name:focus{outline:none}
+.b-sub{display:block;font-size:15px;line-height:20px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b-num{flex:none;display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+.b-n{font-size:22px;line-height:26px;font-weight:700;letter-spacing:-.02em}
+.b-l{font-size:13px;line-height:16px;color:var(--ink-2)}
+.b-mic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);color:var(--ink-2);flex:none}
+.dot{position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2.5px var(--surface)}
+.dot.critical{background:var(--red)} .dot.good{background:var(--green)} .dot.attention{background:var(--amber)} .dot.info{background:var(--accent)}
+.band-hit{position:absolute;inset:0;z-index:2;border:0;background:transparent;border-radius:var(--r);padding:0}
+.band-hit:focus-visible{outline-offset:-3px}
+.device.is-open .band-hit{display:none}
+.cbody{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 16px 28px;
+  transition:opacity .24s var(--ease);scrollbar-width:none}
+.card:not(.show-body) .cbody{opacity:0}
+.device.dragging .card{cursor:grabbing}
+
+/* open: the bar above the card */
+.topbar{position:absolute;left:0;right:0;top:var(--safe-top);height:52px;display:flex;align-items:center;gap:8px;padding:0 16px 0 10px;z-index:50;
+  opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .24s var(--ease),transform .24s var(--ease),visibility 0s linear .24s}
+.device.is-open .topbar{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.homebtn{width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;border-radius:14px;flex:none}
+.sschip{min-width:0;min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 15px 0 11px;border-radius:22px;border:0;
+  background:var(--surface);box-shadow:var(--shadow);font-size:15px;font-weight:600;color:var(--ink);opacity:0;transform:translateY(-4px);
+  transition:opacity .26s var(--ease),transform .26s var(--ease)}
+.sschip.show{opacity:1;transform:none}
+.sschip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sschip .ico{width:18px;height:18px;color:var(--accent)}
+.dots{margin-left:auto;display:flex;gap:7px;align-items:center;flex:none}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--ink);opacity:.22;transition:opacity .2s var(--ease),transform .2s var(--ease)}
+.dots i.on{opacity:.85;transform:scale(1.3)}
+
+/* open: the rest of the deck waits at the bottom; this button is the next card */
+.deckhit{position:absolute;left:12px;right:12px;bottom:0;top:auto;height:var(--deckh);z-index:40;display:none;border:0;padding:0;background:transparent;
+  border-radius:var(--r) var(--r) 0 0;touch-action:none}
+.deckhit:focus-visible{outline-offset:-4px}
+.device.is-open .deckhit{display:block}
+
+/* hold the deck: every card in one list, slide and let go */
+.fan{position:absolute;inset:0;z-index:70}
+.fan-back{position:absolute;inset:0;background:var(--scrim);opacity:0;transition:opacity .2s var(--ease)}
+.fan-list{position:absolute;left:12px;right:12px;bottom:calc(var(--deckh) + 8px);background:var(--surface);border-radius:var(--r);box-shadow:var(--card-shadow);
+  padding:8px;opacity:0;transform:translateY(18px) scale(.985);transform-origin:50% 100%;transition:opacity .2s var(--ease),transform .26s var(--ease)}
+.fan.show .fan-back,.fan.show .fan-list{opacity:1;transform:none}
+.fan-h{font-size:15px;line-height:20px;color:var(--ink-2);text-align:center;padding:6px 0 8px}
+.fan-row{display:flex;align-items:center;gap:12px;height:60px;padding:0 12px 0 10px;border-radius:18px;transition:background .12s}
+.fan-row .b-ic{width:40px;height:40px;border-radius:12px}
+.fan-row .f-n{font-size:17px;line-height:22px;font-weight:650}
+.fan-row .f-s{margin-left:auto;font-size:15px;line-height:20px;color:var(--ink-2);white-space:nowrap}
+.fan-row .here{font-size:13px;line-height:18px;font-weight:600;color:var(--accent)}
+.fan-row.hot{background:var(--accent-tint)}
+
+/* smart start sheet */
+.sheet-back{position:absolute;inset:0;z-index:80;background:rgba(12,14,18,.36);opacity:0;transition:opacity .28s var(--ease)}
+.sheet-back.show{opacity:1}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:81;max-height:88%;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);
+  border-radius:28px 28px 0 0;padding:8px 20px calc(var(--home-gap) + 20px);transform:translateY(102%);transition:transform .32s var(--ease);
+  box-shadow:0 -12px 40px -12px rgba(0,0,0,.3);scrollbar-width:none}
+.sheet.show{transform:none}
+.sh-grab{width:40px;height:5px;border-radius:3px;background:var(--hair);margin:0 auto 4px}
+.sh-head{display:flex;align-items:center;gap:10px;min-height:52px}
+.sh-head .h-i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accent-tint);color:var(--accent);flex:none}
+.sh-head h2{font-size:24px;line-height:30px;font-weight:700;letter-spacing:-.02em}
+.sh-x{margin-left:auto;width:44px;height:44px;border-radius:50%;border:0;background:var(--surface-2);display:grid;place-items:center;color:var(--ink);flex:none}
+.sh-lead{font-size:17px;line-height:24px;margin-top:8px}
+.sh-lead b{font-weight:650}
+.sheet h3{font-size:15px;line-height:20px;font-weight:650;color:var(--ink-2);margin:22px 2px 8px}
+.rules{list-style:none;margin:0;padding:0;border-radius:18px;background:var(--surface-2);overflow:hidden}
+.rules li{display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:56px}
+.rules li + li{border-top:1px solid var(--hair)}
+.ru-w{flex:1;min-width:0;font-size:16px;line-height:21px;font-weight:600}
+.ru-w span{display:block;font-size:15px;line-height:20px;font-weight:400;color:var(--ink-2)}
+.ru-c{flex:none;font-size:15px;line-height:20px;font-weight:600;color:var(--ink-2)}
+.rules li.now{background:var(--accent-tint)}
+.rules li.now .ru-c{color:var(--accent)}
+.now-tag{flex:none;font-size:13px;line-height:18px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--accent);color:var(--on-accent)}
+.tries{display:flex;flex-wrap:wrap;gap:8px}
+.tries button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--hair);background:var(--surface);font-size:15px;font-weight:600;color:var(--ink)}
+.tries button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sh-row{display:flex;align-items:center;gap:12px;margin-top:22px;padding:8px 6px 8px 14px;border-radius:18px;background:var(--surface-2)}
+.sh-row .r-tx{flex:1}
+
+/* ---------- inside a card ---------- */
+.sec{margin-top:28px}
+.sec.first{margin-top:6px}
+.sec.tight{margin-top:12px}
+.sec-h{display:flex;align-items:baseline;gap:8px;margin:0 2px 10px}
+.sec-h h3{font-size:20px;line-height:26px;font-weight:650;letter-spacing:-.012em}
+.sec-h .meta{margin-left:auto;font-size:15px;line-height:20px;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.sec-h .meta .ico{width:16px;height:16px}
+.box{background:var(--surface-2);border-radius:18px;padding:14px 16px}
+ul.list,ol.list{list-style:none;margin:0;padding:0;background:var(--surface-2);border-radius:18px;overflow:hidden}
+.list > li + li{border-top:1px solid var(--hair)}
+.rowb{text-decoration:none;width:100%;min-height:56px;display:flex;align-items:center;gap:12px;padding:8px 14px 8px 12px;border:0;background:none;text-align:left;color:var(--ink)}
+.r-ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--surface);color:var(--accent);flex:none}
+.r-ic .ico{width:20px;height:20px}
+.r-tx{flex:1;min-width:0}
+.r-t{display:block;font-size:17px;line-height:22px;font-weight:600}
+.r-s{display:block;font-size:15px;line-height:20px;color:var(--ink-2)}
+.r-v{flex:none;margin-left:auto;font-weight:600;color:var(--ink-2)}
+.chev{width:18px;height:18px;color:var(--ink-2);flex:none}
+
+.banners{display:grid;gap:8px;margin-top:6px}
+.banners:empty{display:none}
+.ban{display:flex;gap:12px;padding:12px 14px 12px 12px;border-radius:18px}
+.ban.critical{background:var(--red-tint)} .ban.good{background:var(--green-tint)} .ban.attention{background:var(--amber-tint)} .ban.info{background:var(--accent-tint)}
+.ban-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--surface);flex:none}
+.ban-ic .ico{width:20px;height:20px}
+.ban.critical .ban-ic{color:var(--red)} .ban.good .ban-ic{color:var(--green)} .ban.attention .ban-ic{color:var(--amber)} .ban.info .ban-ic{color:var(--accent)}
+.ban-tx{flex:1;min-width:0}
+.ban-t{font-size:17px;line-height:22px;font-weight:650}
+.ban-t .tag{margin-left:6px;background:var(--surface)}
+.ban-s{font-size:15px;line-height:21px;color:var(--ink-2);margin-top:2px}
+.ban-a{margin-top:10px;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--surface);font-size:15px;font-weight:650;color:var(--ink)}
+
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--surface-2);border-radius:18px;padding:12px 14px 13px}
+.t-l{display:flex;align-items:center;gap:6px;font-size:13px;line-height:18px;font-weight:600;color:var(--ink-2)}
+.t-l .ico{width:16px;height:16px}
+.t-v{font-size:24px;line-height:30px;font-weight:700;letter-spacing:-.02em;margin-top:4px}
+.t-s{font-size:15px;line-height:20px;color:var(--ink-2)}
+
+.acct{padding:14px 16px 15px}
+.a-top{display:flex;align-items:center;gap:8px}
+.a-name{font-size:17px;line-height:22px;font-weight:650}
+.kind{font-size:13px;line-height:18px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--surface);color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--hair)}
+.kind.funded{background:var(--accent-tint);color:var(--accent);box-shadow:none}
+.a-pnl{margin-left:auto;font-size:18px;line-height:22px;font-weight:700;letter-spacing:-.01em}
+.bar{height:8px;border-radius:4px;background:var(--track);overflow:hidden;margin:10px 0 9px}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+.a-sub{font-size:15px;line-height:21px;color:var(--ink-2)}
+.a-sub b{color:var(--ink);font-weight:600}
+.a-room{display:flex;align-items:center;gap:6px;font-size:15px;line-height:20px;color:var(--ink-2);margin-top:5px}
+.a-room .ico{width:16px;height:16px;color:var(--green)}
+.a-note{margin-top:10px;font-size:15px;line-height:21px;color:var(--ink-2);background:var(--surface);border-radius:12px;padding:9px 12px}
+
+.sum-v{font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.02em}
+.sum-s{font-size:15px;line-height:21px;color:var(--ink-2);margin-top:2px}
+.saved{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:12px 14px;border-radius:16px;background:var(--green-tint)}
+.saved .ico{width:20px;height:20px;color:var(--green);margin-top:1px}
+.saved p{font-size:16px;line-height:22px}
+.saved b{font-weight:650}
+.pr{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0 16px;font-size:17px}
+.pr b{font-weight:650}
+.ev{display:flex;gap:14px;align-items:flex-start;padding:12px 16px}
+.ev-when{flex:none;width:76px}
+.ev-when b{display:block;font-size:16px;line-height:21px;font-weight:700}
+.ev-when span{display:block;font-size:13px;line-height:18px;color:var(--ink-2)}
+.ev .tag{margin-top:6px;background:var(--surface)}
+
+.pay{background:var(--accent);color:var(--on-accent);border-radius:20px;padding:16px 16px 14px}
+.p-l{font-size:15px;line-height:20px;font-weight:500;opacity:.88}
+.p-v{font-size:30px;line-height:36px;font-weight:700;letter-spacing:-.022em;margin-top:2px}
+.pay .bar{background:rgba(255,255,255,.22);margin:12px 0 8px}
+.pay .bar i{background:var(--on-accent)}
+[data-theme=dark] .pay .bar{background:rgba(13,21,36,.2)}
+.p-row{display:flex;justify-content:space-between;gap:8px;font-size:15px;line-height:20px}
+.p-row b{font-weight:700}
+.p-next{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.22);font-size:15px;line-height:21px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+[data-theme=dark] .p-next{border-top-color:rgba(13,21,36,.2)}
+.lockrow{display:flex;align-items:center;gap:12px;padding:10px 16px 10px 12px;min-height:62px}
+.lockrow .r-ic{color:var(--ink-2)}
+.lk{width:18px;height:18px;color:var(--ink-2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gbtn{min-height:56px;display:flex;align-items:center;gap:10px;padding:0 12px;border:0;border-radius:16px;background:var(--surface-2);font-size:16px;font-weight:600;color:var(--ink);text-align:left}
+.gbtn .ico{width:20px;height:20px;color:var(--accent)}
+
+.sample{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:18px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--hair)}
+.sample p{font-size:15px;line-height:21px;color:var(--ink-2)}
+.sample .tag{background:var(--surface);margin-top:1px}
+.g-v{font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.02em}
+.g-v span{font-size:17px;font-weight:500;color:var(--ink-2);letter-spacing:0}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.st{background:var(--surface);border-radius:14px;padding:10px 12px}
+.st b{display:block;font-size:20px;line-height:26px;font-weight:700}
+.st span{display:block;font-size:13px;line-height:17px;color:var(--ink-2)}
+.pp-v{font-size:24px;line-height:30px;font-weight:700;letter-spacing:-.02em}
+.pp-w{font-size:15px;line-height:21px;margin-top:8px;color:var(--ink-2)}
+.pp-w b{color:var(--ink);font-weight:650}
+.lead{display:flex;align-items:center;gap:12px;padding:8px 10px 8px 14px;min-height:64px}
+.score{flex:none;min-width:42px;height:30px;padding:0 8px;border-radius:15px;display:grid;place-items:center;font-size:15px;font-weight:700;background:var(--accent-tint);color:var(--accent)}
+.call{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--ink-2);border:1.5px dashed var(--off)}
+.call .ico{width:20px;height:20px}
+.offer{display:flex;gap:12px;align-items:flex-start;padding:12px 16px}
+.o-p{flex:none;text-align:right}
+.o-p b{display:block;font-size:17px;line-height:22px;font-weight:700}
+.o-p span{display:block;font-size:13px;line-height:18px;color:var(--ink-2)}
+.step{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:56px}
+.step .r-t{font-weight:500}
+.sn{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--ink-2);box-shadow:inset 0 0 0 1.5px var(--off);flex:none}
+.who{flex:none;margin-left:auto;font-size:13px;line-height:18px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--surface);color:var(--ink-2)}
+
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;background:var(--surface-2);border-radius:18px;padding:8px 6px}
+.day{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 0 8px;border-radius:14px}
+.dw{font-size:13px;line-height:17px;color:var(--ink-2);font-weight:600}
+.dn{font-size:19px;line-height:24px;font-weight:700}
+.dd{width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:0;margin-top:2px}
+.day.has .dd{opacity:1}
+.day.today{background:var(--accent)}
+.day.today .dw,.day.today .dn{color:var(--on-accent)}
+.day.today .dd{background:var(--on-accent)}
+.wait{display:flex;align-items:center;gap:4px;padding:6px 14px 6px 4px;min-height:64px}
+.chk{flex:none;width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;border-radius:50%}
+.ring{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--amber);display:grid;place-items:center;color:transparent;transition:background .2s,box-shadow .2s}
+.ring .ico{width:16px;height:16px}
+.chk[aria-checked="true"] .ring{background:var(--green);box-shadow:none;color:#fff}
+[data-theme=dark] .chk[aria-checked="true"] .ring{color:#0F1113}
+.wait.done .r-t{color:var(--ink-2);text-decoration:line-through;text-decoration-thickness:1.5px}
+
+.ask{display:flex;gap:8px;align-items:center;background:var(--surface-2);border-radius:18px;padding:6px 6px 6px 16px}
+.ask input{flex:1;min-width:0;height:44px;border:0;background:none;font-size:17px;color:var(--ink);-webkit-user-select:text;user-select:text}
+.ask input::placeholder{color:var(--ink-2);opacity:1}
+.ask input:focus-visible{outline:none}
+.ask:focus-within{box-shadow:0 0 0 2px var(--focus)}
+.mic{width:44px;height:44px;border-radius:14px;border:0;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:44px;padding:0 15px;border-radius:22px;border:1px solid var(--hair);background:var(--surface);font-size:15px;font-weight:500;color:var(--ink)}
+.qa{margin-top:16px;display:grid;gap:8px}
+.q{justify-self:end;max-width:86%;background:var(--accent);color:var(--on-accent);padding:10px 14px;border-radius:18px 18px 6px 18px;font-size:16px;line-height:22px}
+.a{max-width:94%;background:var(--surface-2);padding:12px 14px;border-radius:18px 18px 18px 6px;font-size:16px;line-height:23px}
+.a-who{display:flex;align-items:center;gap:6px;font-size:13px;line-height:18px;font-weight:650;color:var(--ink-2);margin-bottom:4px}
+.a-who .ico{width:16px;height:16px;color:var(--accent)}
+.a-who .tag{background:var(--surface)}
+.set{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 12px;min-height:60px}
+.set .r-v{padding-right:8px}
+.seg{margin-left:auto;display:inline-flex;background:var(--surface);border-radius:13px;padding:3px;box-shadow:inset 0 0 0 1px var(--hair);flex:none}
+.seg button{min-height:44px;min-width:66px;border:0;border-radius:10px;background:none;font-size:15px;font-weight:600;color:var(--ink-2)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.sw{position:relative;width:60px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;flex:none;margin-left:auto;border-radius:22px}
+.sw-t{position:relative;width:52px;height:32px;border-radius:16px;background:var(--track);box-shadow:inset 0 0 0 1.5px var(--off);transition:background .2s var(--ease),box-shadow .2s var(--ease)}
+.sw-k{position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:transform .2s var(--ease)}
+.sw[aria-checked="true"] .sw-t{background:var(--accent);box-shadow:none}
+.sw[aria-checked="true"] .sw-k{transform:translateX(20px)}
+[data-theme=dark] .sw-k{background:#F1F2F4}
+
+.toast{position:absolute;left:16px;right:16px;bottom:calc(var(--home-gap) + 14px);z-index:90;background:var(--ink);color:var(--canvas);
+  border-radius:16px;padding:14px 16px;font-size:15px;line-height:20px;font-weight:500;opacity:0;transform:translateY(12px);
+  transition:opacity .2s var(--ease),transform .2s var(--ease);pointer-events:none}
+.device.is-open .toast{bottom:calc(var(--deckh) + 10px)}
+.toast.show{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){
+  .card{transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <main class="device" id="device" aria-label="Olympus app preview">
+    <i class="probe" id="probeTop" aria-hidden="true"></i><i class="probe" id="probeGap" aria-hidden="true"></i>
+    <div class="deckscroll" id="deckscroll">
+      <header class="hhead" id="hhead">
+        <div class="h-top">
+          <span class="oe-tile" style="--t:44px"><span class="oe" data-emblem></span></span>
+          <span class="h-brand">Olympus</span>
+          <button class="h-ss" id="hss" type="button" aria-label="Smart start: how the app picks your first card"><svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg>Smart start</button>
+        </div>
+        <p class="h-date" id="hdate"></p>
+        <h1 class="h-greet" id="hgreet">Good evening</h1>
+        <p class="h-sum">Tap a card to open it. Swipe to flip.</p>
+        <button class="h-need" id="hneed" type="button" data-open="planner"></button>
+        <div class="h-alerts" id="halerts"></div>
+      </header>
+      <div class="stack" id="stack"></div>
+    </div>
+    <div class="topbar" id="topbar">
+      <button class="homebtn" id="homebtn" type="button" aria-label="Home: all cards"><span class="oe-tile" style="--t:36px"><span class="oe" data-emblem></span></span></button>
+      <button class="sschip" id="sschip" type="button" hidden><svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg><span></span></button>
+      <span class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    </div>
+    <button class="deckhit" id="deckhit" type="button" aria-label="Next card"></button>
+    <div class="fan" id="fan" hidden aria-hidden="true"><div class="fan-back"></div><div class="fan-list" id="fanList"></div></div>
+    <div class="sheet-back" id="sheetBack" hidden></div>
+    <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT" hidden>
+      <div class="sh-grab" aria-hidden="true"></div>
+      <div class="sh-head"><span class="h-i"><svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg></span><h2 id="sheetT">Smart start</h2>
+        <button class="sh-x" id="sheetX" type="button" aria-label="Close"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <p class="sh-lead" id="sheetLead"></p>
+      <h3>How it picks, top rule first</h3>
+      <ol class="rules" id="rules"></ol>
+      <h3>Try another time</h3>
+      <div class="tries" id="tries"></div>
+      <div class="sh-row"><span class="r-tx"><span class="r-t">Smart start</span><span class="r-s">Off: the app always opens on the whole deck</span></span>
+        <button class="sw" type="button" role="switch" aria-checked="true" aria-label="Smart start" data-switch="smart"><span class="sw-t"><span class="sw-k"></span></span></button></div>
+    </section>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="sr-only" id="live" aria-live="polite"></div>
+  </main>
+  <aside class="about" aria-label="About this direction">
+    <h1>Deck</h1>
+    <p class="kicker">Direction 5. Ideas A + E: card stack and smart start. Font: DM Sans. Accent: deep navy.</p>
+    <p>Every area is a card in one deck. Home is the whole deck, each card showing its live number. When you open the app it deals you the card that matters right now.</p>
+    <h2>How you switch</h2>
+    <p>Swipe left or right on a card to flip to the next one. The next card always waits at the bottom with its number: tap it to bring it up. Hold the deck and slide up to jump straight to any card. The emblem at the top takes you back to the whole deck.</p>
+    <h2>Smart start</h2>
+    <p>Trading during the London window (2 to 5 AM) and the New York session (9:30 AM to 4 PM), and after the close for the day's result. Planner in the morning, the evening and on weekends. Money when a payout is ready. Trading first whenever a bot needs you.</p>
+    <h2>Where alerts appear</h2>
+    <p>On Home under the greeting, as a coloured dot on the card's edge (which you also see while it waits at the bottom and in the hold list), and first thing inside the card.</p>
+    <div class="ctl" id="ctl"></div>
+    <h2>Smart start: try a time</h2>
+    <div class="ctl" id="ctl2"></div>
+    <nav class="dirs" aria-label="Other directions">
+      <a href="d1.html">1 Board</a><a href="d2.html">2 Glance</a><a href="d3.html">3 Sections</a><a href="d4.html">4 Desk</a><a href="d5.html" aria-current="page">5 Deck</a><a href="fonts.html">Fonts</a><a href="index.html">Overview</a>
+    </nav>
+  </aside>
+</div>
+<script>
+/* ==== OLYMPUS 1217 DESIGN KIT (paste verbatim into each direction's first <script>, at the end of <body>) ====
+   Gives you: OLY (tonight's real numbers), OLY_STATE (from the URL), kit helpers (money format, theme, emblem, icons,
+   status bar). Each direction then defines window.oly = { go(view), home(), alerts(on), theme(t) }.
+   URL: ?view=home|trading|money|agency|planner|jarvis  &alerts=1 (example alerts on)  &theme=dark  &shot=1 (fake iOS status bar) */
+
+/* ---------- tonight's real numbers (PC report 9:33 PM ET, Wed Dec 16 2026) ---------- */
+const OLY = {
+  report: { time: '9:33 PM', day: 'Wed Dec 16', label: 'PC report 9:33 PM' },
+  now: { weekday: 'Wednesday', date: 'December 16', short: 'Wed Dec 16', clock: '10:30 PM' },
+  bots: { armed: 5, total: 5, open: 0, line: 'All 5 bots armed and flat', next: '2:00 AM', nextName: 'London open', nextLine: 'First trading window 2:00 AM' },
+  nq: { sym: 'NQ', price: '26,731.50' },
+  simTotal: 2745,                    /* 1,553 + 631 + 441 + 231 − 111 : simulated profit, not cash */
+  savedByBreakeven: 762,             /* break-even stops saved about this much this week (sim/eval accounts) */
+  accounts: [
+    { id: 'z50',   name: 'Zlarior 50K',      kind: 'Eval',   bot: 'Zlarior', pnl: 1553, target: 3000, toGo: 1447, room: 1474, armed: true,
+      line: '$1,447 to pass', roomLine: '$1,474 above the loss limit' },
+    { id: 'atlas', name: 'ATLAS 25K',        kind: 'Funded', bot: 'ATLAS',   pnl: 631,  target: 1350, toGo: 719,  room: 748,  armed: true,
+      line: '$719 to first payout', roomLine: '$748 above the loss limit',
+      payout: { first: 250, at: 1350, toGo: 719, next: 1000, nextAt: 2100, taken: 0, max: 5 },
+      note: 'MFFU shows profit as the balance: $631 means $631 of profit.' },
+    { id: 'z25',   name: 'Zlarior 25K #2',   kind: 'Eval',   bot: 'Zlarior', pnl: 441,  target: 1500, toGo: 1059, armed: true, line: '$1,059 to pass' },
+    { id: 'r1',    name: 'Rapid EOD 25K #1', kind: 'Eval',   bot: 'Zlarior', pnl: 231,  target: 1500, toGo: 1269, armed: true, line: '$1,269 to pass' },
+    { id: 'r2',    name: 'Rapid EOD 25K #2', kind: 'Eval',   bot: 'Zlarior', pnl: -111, target: 1500, toGo: 1611, armed: true, line: '$1,611 to pass' }
+  ],
+  evalPrices: [ { name: 'Builder 50K', price: '$91.80' }, { name: 'Builder 25K', price: '$63' }, { name: 'Rapid EOD 25K', price: '$97.20' } ],
+  events: [
+    { id: 'e1', when: '2:00 AM', day: 'Tonight', title: 'First trading window', sub: 'London open. The bots trade on their own.', area: 'trading' },
+    { id: 'e2', when: '8:30 AM', day: 'Thu Dec 17', title: 'Jobless claims + Philly Fed', sub: 'High-impact news. Bots stay careful around it.', area: 'trading' },
+    { id: 'e3', when: '10:00 AM', day: 'Fri Dec 18', title: 'UoM consumer sentiment', sub: 'Medium-impact news.', area: 'trading' },
+    { id: 'e4', when: 'All day', day: 'Tue Dec 22', title: '7-day account check', sub: 'Keep every prop account active.', area: 'trading' }
+  ],
+  waiting: [
+    { id: 'w1', title: 'Set up Obsidian on your phone', sub: 'Your notes and the brain, on the iPhone', area: 'planner' },
+    { id: 'w2', title: 'Free 15 GB on the PC', sub: 'Needed before the NQ history test', area: 'planner' },
+    { id: 'w3', title: 'Answer 4 yes/no questions', sub: 'About 2 minutes', area: 'planner' }
+  ],
+  agency: {
+    sample: true, sampleLine: 'Sample data: invented businesses in an invented town',
+    town: 'Maple Falls', goal: 5000, collected: 0, mrr: 0, clients: 0, leads: 8, noSite: 6, weakSite: 2,
+    pipeline: { setup: 12000, monthly: 632, basis: 'if all 8 took the Starter site' },
+    top: [
+      { name: 'Maple Falls Plumbing',    trade: 'Plumber',      score: 100, why: 'No website' },
+      { name: 'Sunrise Family Dental',   trade: 'Dentist',      score: 99,  why: 'No website' },
+      { name: 'Green Thumb Landscaping', trade: 'Landscaper',   score: 98,  why: 'No website' },
+      { name: 'Oak Street Barbers',      trade: 'Barbershop',   score: 96,  why: 'No website' },
+      { name: 'Bloom Nail Studio',       trade: 'Beauty salon', score: 96,  why: 'No website' },
+      { name: 'La Mesa Kitchen',         trade: 'Restaurant',   score: 95,  why: 'No website' },
+      { name: 'Corner Auto Care',        trade: 'Auto repair',  score: 88,  why: 'Site not built for phones' },
+      { name: 'Peak Fitness Club',       trade: 'Gym',          score: 81,  why: 'Site not built for phones' }
+    ],
+    offers: [
+      { name: 'Starter site', setup: 1500, monthly: 79,  pitch: 'A fast, clean site for a business with none.' },
+      { name: 'Call engine',  setup: 500,  monthly: 299, pitch: 'More calls from the map: site, Google profile, reviews.' },
+      { name: '3D Signature', setup: 2500, monthly: 79,  pitch: 'A 3D tour of their space that people remember.' }
+    ],
+    steps: [
+      { t: 'Pick the agency name', who: 'You' },
+      { t: 'Swap the sample list for real local leads', who: 'Claude' },
+      { t: 'First 10 calls with the script', who: 'You' },
+      { t: 'Show the 5 demo sites', who: 'You' }
+    ]
+  },
+  money: {
+    privateLine: 'Private. Shows only on your own phone.',
+    bank: null, bills: null, cashflow: null,          /* private: always placeholders in previews */
+    paidToYou: null, payoutsTaken: 0, payoutsMax: 5
+  },
+  /* example alerts (shown with ?alerts=1 or the "Show example alerts" switch). Every one is marked Example. */
+  alerts: [
+    { id: 'bot',    level: 'critical',  area: 'trading', icon: 'i-power',   title: 'Bot stopped: Rapid EOD 25K #1', body: 'Stopped at 10:41 PM. It is not watching for trades.', action: 'See the fix' },
+    { id: 'feed',   level: 'critical',  area: 'trading', icon: 'i-feedoff', title: 'Price feed stopped', body: 'NQ prices are 6 minutes old. The bots wait until the feed is back.', action: 'See the fix' },
+    { id: 'payout', level: 'good',      area: 'money',   icon: 'i-coins',   title: 'Payout ready: ATLAS', body: 'Request $250 in MFFU. It reaches your bank in a few days.', action: 'How to request' },
+    { id: 'tasks',  level: 'attention', area: 'planner', icon: 'i-list',    title: '3 things wait on you', body: 'Obsidian on the phone, 15 GB on the PC, 4 answers.', action: 'Open' }
+  ],
+  jarvis: {
+    asks: [ 'Any trades today?', 'How close is ATLAS to payout?', "What's on this week?", 'How many hot leads?' ],
+    sampleQ: 'How close is ATLAS to payout?',
+    sampleA: 'ATLAS is at $631. The first payout ($250) unlocks at $1,350, so it needs $719 more. After that, $1,000 at $2,100.'
+  }
+};
+
+/* ---------- state from the URL ---------- */
+const OLY_STATE = (function () {
+  const q = new URLSearchParams(location.search);
+  const views = ['home', 'trading', 'money', 'agency', 'planner', 'jarvis'];
+  const v = (q.get('view') || 'home').toLowerCase();
+  return {
+    view: views.includes(v) ? v : 'home',
+    alerts: q.get('alerts') === '1',
+    theme: q.get('theme') === 'dark' ? 'dark' : 'light',
+    shot: q.get('shot') === '1',
+    reduced: matchMedia('(prefers-reduced-motion: reduce)').matches
+  };
+})();
+
+/* ---------- helpers ---------- */
+const kit = {
+  /* money: kit.usd(1553) "$1,553"; kit.usd(1553,{sign:true}) "+$1,553"; kit.usd(-111,{sign:true}) "−$111" (true minus sign) */
+  usd(n, o) {
+    o = o || {};
+    const a = Math.abs(n), s = a.toLocaleString('en-US', { minimumFractionDigits: o.cents ? 2 : 0, maximumFractionDigits: o.cents ? 2 : 0 });
+    const sign = n < 0 ? '\u2212' : (o.sign && n > 0 ? '+' : '');
+    return sign + '$' + s;
+  },
+  pct(part, whole) { return Math.max(0, Math.min(100, Math.round(part / whole * 100))); },
+  /* an account's profit as MFFU shows it: funded accounts show profit as the balance, no plus sign ("$631");
+     evals keep the sign ("+$1,553", "−$111") */
+  pnl(a) { return a.kind === 'Funded' ? kit.usd(a.pnl) : kit.usd(a.pnl, { sign: true }); },
+  icon(id, cls) { return '<svg class="ico ' + (cls || '') + '" aria-hidden="true" focusable="false"><use href="#' + id + '"/></svg>'; },
+  setTheme(t) {
+    document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim() || '#F2F3F5');
+  },
+  framed() { return matchMedia('(min-width:600px)').matches; },
+  reduced() { return matchMedia('(prefers-reduced-motion: reduce)').matches; },
+  /* the emblem: put <span class="oe-tile" style="--t:40px"><span class="oe" data-emblem></span></span> anywhere */
+  EMBLEM: {
+    base: '../../../tools/web_public/renaissance/assets/emblem-base.webp',
+    core: '../../../tools/web_public/renaissance/assets/emblem-core.webp',
+    r0:   '../../../tools/web_public/renaissance/assets/emblem-r0.webp',
+    r1:   '../../../tools/web_public/renaissance/assets/emblem-r1.webp'
+  },
+  fillEmblems(root) {
+    (root || document).querySelectorAll('.oe[data-emblem]:not([data-done])').forEach(function (el) {
+      el.setAttribute('data-done', '1');
+      ['base', 'core', 'r0', 'r1'].forEach(function (k) {
+        const i = document.createElement('img');
+        i.className = 'oe-' + k; i.alt = ''; i.decoding = 'async'; i.setAttribute('aria-hidden', 'true'); i.src = kit.EMBLEM[k];
+        el.appendChild(i);
+      });
+    });
+  },
+  /* one calm orbit turn on first open (not in screenshots, not with reduced motion) */
+  turnEmblems() {
+    if (OLY_STATE.shot || kit.reduced() || navigator.webdriver) return;
+    document.querySelectorAll('.oe[data-emblem]').forEach(function (el) { el.classList.add('oe-turn'); });
+  },
+  statusBar(device) {
+    if (!device || device.querySelector('.statusbar')) return;
+    const sb = document.createElement('div');
+    sb.className = 'statusbar'; sb.setAttribute('aria-hidden', 'true');
+    sb.innerHTML = '<span>10:30</span><span class="sb-r">' +
+      '<svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>' +
+      '<svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.1-1.2A10.3 10.3 0 0 0 8 .5 10.3 10.3 0 0 0 .9 3.4L2 4.6a8.6 8.6 0 0 1 6-2.4Zm0 3.4c1.4 0 2.7.5 3.7 1.4l1.1-1.2A7.2 7.2 0 0 0 8 3.9 7.2 7.2 0 0 0 3.2 5.8L4.3 7A5.5 5.5 0 0 1 8 5.6Zm0 3.3c.6 0 1.1.2 1.5.6L8 11.2 6.5 9.5c.4-.4.9-.6 1.5-.6Z"/></svg>' +
+      '<svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.5" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="18" height="9" rx="2" fill="currentColor"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2Z" fill="currentColor" opacity=".45"/></svg>' +
+      '</span>';
+    device.appendChild(sb);
+    const hb = document.createElement('div'); hb.className = 'homebar'; hb.setAttribute('aria-hidden', 'true'); device.appendChild(hb);
+  },
+  /* call once after your markup exists */
+  boot(device) {
+    const H = document.documentElement;
+    kit.setTheme(OLY_STATE.theme);
+    function frameCheck() { H.classList.toggle('has-statusbar', OLY_STATE.shot || kit.framed()); }
+    frameCheck(); addEventListener('resize', frameCheck);
+    kit.statusBar(device);
+    kit.fillEmblems();
+    setTimeout(kit.turnEmblems, 250);
+  }
+};
+
+/* ---------- icon sprite (24px, 1.75 stroke). Use: kit.icon('i-trading') or <svg class="ico"><use href="#i-trading"/></svg> ---------- */
+(function () {
+  const P = {
+    'i-home': '<path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V9"/>',
+    'i-board': '<rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2"/><rect x="13" y="13" width="7.5" height="7.5" rx="2"/>',
+    'i-trading': '<path d="M7 3v3.5M7 15.5V21"/><rect x="4.75" y="6.5" width="4.5" height="9" rx="1.2"/><path d="M17 3v5M17 17v4"/><rect x="14.75" y="8" width="4.5" height="9" rx="1.2"/>',
+    'i-money': '<path d="M19 7.5V6a1.5 1.5 0 0 0-1.5-1.5h-12A1.5 1.5 0 0 0 4 6v12.5A1.5 1.5 0 0 0 5.5 20h12a1.5 1.5 0 0 0 1.5-1.5V17"/><path d="M14.5 9.5h6a.5.5 0 0 1 .5.5v4.5a.5.5 0 0 1-.5.5h-6a2.75 2.75 0 0 1 0-5.5Z"/>',
+    'i-agency': '<path d="M4.5 10.5v8.5a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-8.5"/><path d="M3 10.2 4.8 4h14.4L21 10.2"/><path d="M3 10.2a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M10 20v-4.5h4V20"/>',
+    'i-planner': '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    'i-jarvis': '<path d="M11 3.5c.6 3.8 2.5 5.7 6.3 6.3-3.8.6-5.7 2.5-6.3 6.3-.6-3.8-2.5-5.7-6.3-6.3 3.8-.6 5.7-2.5 6.3-6.3Z"/><path d="M18.5 14.5c.3 1.6 1.1 2.4 2.7 2.7-1.6.3-2.4 1.1-2.7 2.7-.3-1.6-1.1-2.4-2.7-2.7 1.6-.3 2.4-1.1 2.7-2.7Z"/>',
+    'i-bell': '<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+    'i-alert': '<path d="M10.3 4.2 2.8 17.5a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0Z"/><path d="M12 9.5V14"/><path d="M12 17.2v.1"/>',
+    'i-check': '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    'i-check-circle': '<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.8L16 9.6"/>',
+    'i-chev-right': '<path d="m9.5 5.5 6.5 6.5-6.5 6.5"/>',
+    'i-chev-left': '<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',
+    'i-chev-down': '<path d="m5.5 9.5 6.5 6.5 6.5-6.5"/>',
+    'i-close': '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+    'i-search': '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+    'i-mic': '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+    'i-arrow-up-right': '<path d="M7 17 17 7M8.5 7H17v8.5"/>',
+    'i-clock': '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    'i-pc': '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16v4"/>',
+    'i-pulse': '<path d="M3 12h4l2.5-6 5 12 2.5-6h4"/>',
+    'i-sliders': '<path d="M4 6.5h9M18 6.5h2M4 12h3M11 12h9M4 17.5h11M19 17.5h1"/><circle cx="15.5" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17.5" r="2"/>',
+    'i-sun': '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
+    'i-moon': '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',
+    'i-phone': '<path d="M5.5 4h3l1.5 4-2 1.3a11 11 0 0 0 6.7 6.7l1.3-2 4 1.5v3a1 1 0 0 1-1 1A15.5 15.5 0 0 1 4.5 5a1 1 0 0 1 1-1Z"/>',
+    'i-plus': '<path d="M12 5v14M5 12h14"/>',
+    'i-shield': '<path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.2 7.5 9.5 4.3-1.3 7.5-5 7.5-9.5V6Z"/><path d="m9 12 2 2 4-4"/>',
+    'i-power': '<path d="M12 3.5V11"/><path d="M6.6 6.8a7.5 7.5 0 1 0 10.8 0"/>',
+    'i-feedoff': '<path d="M3 12h3.5l2-4.5M11.2 7.3 14.5 18l2.5-6h4"/><path d="M3.5 3.5l17 17"/>',
+    'i-coins': '<ellipse cx="9" cy="7" rx="5.5" ry="2.75"/><path d="M3.5 7v4.5c0 1.5 2.5 2.75 5.5 2.75s5.5-1.25 5.5-2.75V7"/><path d="M9.5 16.8c.9.3 2 .45 3.2.45 3 0 5.5-1.25 5.5-2.75V10c0-1.4-2.1-2.5-4.8-2.7"/>',
+    'i-list': '<path d="M10 6.5h10M10 12h10M10 17.5h10"/><path d="m3.8 6.5 1.2 1.2 2.2-2.4M3.8 12l1.2 1.2 2.2-2.4M3.8 17.5l1.2 1.2 2.2-2.4"/>',
+    'i-info': '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.7v.1"/>',
+    'i-external': '<path d="M14 4h6v6M20 4l-8.5 8.5M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>',
+    'i-user': '<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+    'i-chart': '<path d="M3.5 3.5v17h17"/><path d="m7.5 14.5 4-4 3 3 5.5-6.5"/>',
+    'i-book': '<path d="M5 5a1.5 1.5 0 0 1 1.5-1.5H19v14H6.5A1.5 1.5 0 0 0 5 19Z"/><path d="M5 19a1.5 1.5 0 0 0 1.5 1.5H19v-3"/>',
+    'i-layers': '<path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8Z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5"/>',
+    'i-receipt': '<path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2Z"/><path d="M9 8.5h6M9 12.5h6"/>',
+    'i-bank': '<path d="M3 9.5 12 4l9 5.5"/><path d="M5.5 10v7.5M10 10v7.5M14 10v7.5M18.5 10v7.5M3.5 20h17"/>',
+    'i-lock': '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',
+    'i-target': '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',
+    'i-flag': '<path d="M5.5 21V4M5.5 4h11l-2 4 2 4h-11"/>',
+    'i-swap': '<path d="M7 4 3.5 7.5 7 11M3.5 7.5h13M17 13l3.5 3.5L17 20M20.5 16.5h-13"/>',
+    'i-bolt': '<path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12l1-8Z"/>',
+    'i-send': '<path d="M5 12h13M13 6l6 6-6 6"/>'
+  };
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">';
+  for (const k in P) s += '<symbol id="' + k + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + P[k] + '</symbol>';
+  s += '</svg>';
+  document.body.insertAdjacentHTML('afterbegin', s);
+})();
+
+
+/* ===================== D5 DECK ===================== */
+(function () {
+  'use strict';
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const I = kit.icon, usd = kit.usd;
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/'/g, '&#39;');
+  const device = $('#device'), scroller = $('#deckscroll'), stack = $('#stack'), hhead = $('#hhead'), topbar = $('#topbar');
+  const deckhit = $('#deckhit'), fan = $('#fan'), sheet = $('#sheet'), sheetBack = $('#sheetBack'), chip = $('#sschip');
+  const Q = new URLSearchParams(location.search);
+  const IDS = ['trading', 'money', 'agency', 'planner', 'jarvis'], N = IDS.length;
+  const META = {
+    trading: { name: 'Trading', long: 'Trading bot', icon: 'i-trading' },
+    money: { name: 'Money', long: 'Money', icon: 'i-money' },
+    agency: { name: 'Agency', long: 'Agency', icon: 'i-agency' },
+    planner: { name: 'Planner', long: 'Planner', icon: 'i-planner' },
+    jarvis: { name: 'JARVIS', long: 'JARVIS and settings', icon: 'i-jarvis' }
+  };
+  const atlas = OLY.accounts.find(a => a.id === 'atlas');
+  const BANDS = {
+    trading: { sub: 'All 5 armed and flat', n: usd(OLY.simTotal, { sign: true }), l: 'simulated', tone: 'pos' },
+    money: { sub: 'ATLAS first payout', n: usd(atlas.payout.toGo), l: 'to go' },
+    agency: { sub: 'Sample: 6 have no website', n: String(OLY.agency.leads), l: 'leads' },
+    planner: { sub: 'Next: ' + OLY.bots.next + ' London open', n: String(OLY.waiting.length), l: 'wait on you', tone: 'amber' },
+    jarvis: { sub: 'Ask about trades or money', icon: 'i-mic' }
+  };
+  const STEP = 80, BAND = 76, TOPBAR = 52, DUR = 340;
+  let smartPref = true;
+  try { smartPref = localStorage.getItem('oly-d5-smart') !== '0'; } catch (e) { /* private mode */ }
+  const S = { mode: 'home', cur: 0, alerts: OLY_STATE.alerts, smart: smartPref, scene: null, from: null, chipOn: false,
+    ex: { trade: false, payout: false }, busy: false, done: {}, sheet: false, lockTop: 0 };
+  const RM = () => kit.reduced();
+  const later = (fn, ms) => setTimeout(fn, ms);
+  const flush = (el) => void el.offsetWidth;
+  const lerp = (a, b, p) => a + (b - a) * p;
+
+  /* ---------- smart start: what opens first ---------- */
+  const SCENES = {
+    botdown: { card: 'trading', chip: 'Example: a bot needs you', why: 'a bot stopped (an Example alert)' },
+    trade: { card: 'trading', chip: 'Example: a trade is open', why: 'a trade is open (Example)' },
+    payout: { card: 'money', chip: 'Example: payout ready', why: 'a payout is ready (Example)' },
+    london: { card: 'trading', chip: 'London window is open', why: 'the London window is open (2 to 5 AM)' },
+    morning: { card: 'planner', chip: 'Before New York opens', why: 'it is morning: today\'s plan and news come first' },
+    session: { card: 'trading', chip: 'New York session is open', why: 'the New York session is open (9:30 AM to 4 PM)' },
+    close: { card: 'trading', chip: 'After the close', why: 'the session is over: today\'s result comes first' },
+    evening: { card: 'planner', chip: 'Plan for tomorrow', why: 'it is evening: tomorrow\'s plan comes first' },
+    weekend: { card: 'planner', chip: 'Market closed', why: 'the market is closed for the weekend' }
+  };
+  const RULES = [
+    ['botdown', 'A bot or the price feed needs you', 'Shown here with Example alerts'],
+    ['trade', 'A trade is open', 'Opens on the trade itself'],
+    ['payout', 'A payout is ready', 'Until you request it'],
+    ['london', '2 to 5 AM', 'London window'],
+    ['morning', '5 to 9:30 AM', 'Before New York opens'],
+    ['session', '9:30 AM to 4 PM', 'New York session'],
+    ['close', '4 to 8 PM', 'After the close: today\'s result'],
+    ['evening', '8 PM to 2 AM', 'Plan for tomorrow'],
+    ['weekend', 'Friday 5 PM to Sunday 6 PM', 'Market closed']
+  ];
+  const TRIES = [['london', '2:30 AM'], ['morning', '7:30 AM'], ['session', '10:30 AM'], ['close', '5:00 PM'], ['evening', '9:00 PM'],
+    ['weekend', 'Saturday'], ['trade', 'Open trade (Example)'], ['payout', 'Payout ready (Example)'], ['botdown', 'Bot down (Example)']];
+  const TRY_AT = { london: '2:30 AM', morning: '7:30 AM', session: '10:30 AM', close: '5:00 PM', evening: '9:00 PM', weekend: 'on a Saturday' };
+  function etNow() {
+    const d = new Date(), p = {};
+    new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(d).forEach(x => { p[x.type] = x.value; });
+    const label = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }).format(d);
+    const long = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'long', day: 'numeric' }).format(d);
+    return { h: (+p.hour) % 24, m: +p.minute, dow: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), label, long };
+  }
+  function pickNow() {
+    if (S.alerts) return 'botdown';
+    const t = etNow(), m = t.h * 60 + t.m;
+    if ((t.dow === 5 && m >= 1020) || t.dow === 6 || (t.dow === 0 && m < 1080)) return 'weekend';
+    if (m >= 120 && m < 300) return 'london';
+    if (m >= 300 && m < 570) return 'morning';
+    if (m >= 570 && m < 960) return 'session';
+    if (m >= 960 && m < 1200) return 'close';
+    return 'evening';
+  }
+
+  /* ---------- card contents (all numbers come from OLY) ---------- */
+  const sec = (title, inner, meta, cls) => '<section class="sec' + (cls ? ' ' + cls : '') + '"><div class="sec-h"><h3>' + title + '</h3>' +
+    (meta ? '<span class="meta">' + meta + '</span>' : '') + '</div>' + inner + '</section>';
+  const rowLink = (href, t, ic, s) => '<li><a class="rowb" href="' + href + '"><span class="r-ic">' + I(ic) + '</span><span class="r-tx"><span class="r-t">' + t + '</span>' +
+    (s ? '<span class="r-s">' + s + '</span>' : '') + '</span>' + I('i-chev-right', 'chev') + '</a></li>';
+  const rowBtn = (t, ic, s) => '<li><button class="rowb" type="button" data-toast="' + esc('In the app this opens ' + t + '.') + '"><span class="r-ic">' + I(ic) +
+    '</span><span class="r-tx"><span class="r-t">' + t + '</span>' + (s ? '<span class="r-s">' + s + '</span>' : '') + '</span>' + I('i-chev-right', 'chev') + '</button></li>';
+  const evRow = (e, tag) => '<li class="ev"><div class="ev-when"><b>' + e.when + '</b><span>' + e.day + '</span></div><div class="r-tx"><p class="r-t">' + e.title +
+    '</p><p class="r-s">' + e.sub + '</p>' + (tag ? '<span class="tag">' + tag + '</span>' : '') + '</div></li>';
+  const prices = () => '<ul class="list">' + OLY.evalPrices.map(p => '<li class="pr"><span>' + p.name + '</span><b>' + p.price + '</b></li>').join('') + '</ul>';
+  const BODY = {};
+  BODY.trading = function () {
+    const tiles = '<div class="tiles">' +
+      '<div class="tile"><p class="t-l">' + I('i-clock') + 'Next window</p><p class="t-v">' + OLY.bots.next + '</p><p class="t-s">' + OLY.bots.nextName + '</p></div>' +
+      '<div class="tile"><p class="t-l">' + I('i-chart') + OLY.nq.sym + '</p><p class="t-v">' + OLY.nq.price + '</p><p class="t-s">' + OLY.report.label + '</p></div></div>';
+    const accts = '<ul class="list">' + OLY.accounts.map(a => {
+      const pc = a.pnl > 0 ? kit.pct(a.pnl, a.target) : 0;
+      const sub = a.payout
+        ? '<p class="a-sub"><b>' + usd(a.payout.toGo) + ' to first payout</b> (' + usd(a.payout.first) + ' at ' + usd(a.payout.at) + '), then ' + usd(a.payout.next) +
+          ' at ' + usd(a.payout.nextAt) + '. Payouts ' + a.payout.taken + ' of ' + a.payout.max + '.</p>'
+        : '<p class="a-sub"><b>' + a.line + '</b> (target ' + usd(a.target) + ')</p>';
+      return '<li class="acct"><div class="a-top"><span class="a-name">' + a.name + '</span><span class="kind' + (a.kind === 'Funded' ? ' funded' : '') + '">' + a.kind +
+        '</span><span class="a-pnl ' + (a.pnl < 0 ? 'neg' : 'pos') + '">' + kit.pnl(a) + '</span></div>' +
+        '<div class="bar" role="img" aria-label="' + pc + ' percent of the way to ' + usd(a.target) + '"><i style="width:' + pc + '%"></i></div>' + sub +
+        (a.roomLine ? '<p class="a-room">' + I('i-shield') + a.roomLine + '</p>' : '') + (a.note ? '<p class="a-note">' + a.note + '</p>' : '') + '</li>';
+    }).join('') + '</ul>';
+    const deeper = '<ul class="list">' + [['Bots HQ', 'i-pc'], ['Bot brains', 'i-layers'], ['NQ chart', 'i-chart'], ['Market brain', 'i-pulse'],
+      ['MFFU center', 'i-shield'], ['Payouts', 'i-coins'], ['Journal', 'i-book']].map(r => rowBtn(r[0], r[1])).join('') + '</ul>';
+    return '<div class="banners" data-ban="trading"></div>' +
+      '<div class="sec first">' + tiles + '</div>' +
+      sec('Accounts', accts, OLY.bots.armed + ' of ' + OLY.bots.total + ' armed') +
+      '<div class="sec tight"><div class="box"><p class="sum-v pos">' + usd(OLY.simTotal, { sign: true }) + '</p><p class="sum-s">Total across the 5 accounts. Simulated, not cash.</p></div>' +
+      '<div class="saved">' + I('i-shield') + '<p>This week, break-even stops saved about <b>' + usd(OLY.savedByBreakeven) + '</b>.</p></div></div>' +
+      sec('News ahead', '<ul class="list">' + evRow(OLY.events[1], 'High impact') + evRow(OLY.events[2], 'Medium impact') + '</ul>') +
+      sec('If an eval fails, a new one costs', prices()) +
+      sec('Go deeper', deeper);
+  };
+  BODY.money = function () {
+    const p = atlas.payout, pc = kit.pct(atlas.pnl, p.at);
+    const pay = '<div class="pay"><p class="p-l">Next payout: ATLAS</p><p class="p-v">' + usd(p.first) + ' at ' + usd(p.at) + '</p>' +
+      '<div class="bar" role="img" aria-label="' + pc + ' percent there"><i style="width:' + pc + '%"></i></div>' +
+      '<div class="p-row"><span>' + usd(atlas.pnl) + ' of ' + usd(p.at) + ' (' + pc + '%)</span><b>' + usd(p.toGo) + ' to go</b></div>' +
+      '<p class="p-next"><span>Then ' + usd(p.next) + ' at ' + usd(p.nextAt) + '</span><span>Payouts ' + p.taken + ' of ' + p.max + '</span></p></div>';
+    const priv = '<ul class="list">' + [['Bank balance', 'i-bank'], ['Paid to you', 'i-coins'], ['Bills, next 31 days', 'i-receipt'], ['Cash flow this month', 'i-chart']]
+      .map(r => '<li class="lockrow"><span class="r-ic">' + I(r[1]) + '</span><span class="r-tx"><span class="r-t">' + r[0] + '</span><span class="r-s">' +
+        OLY.money.privateLine + '</span></span>' + I('i-lock', 'lk') + '</li>').join('') + '</ul>';
+    const secs = '<div class="grid2">' + [['Income', 'i-arrow-up-right'], ['Spending', 'i-receipt'], ['Bills', 'i-list'], ['Tax', 'i-book'], ['Goals', 'i-target'],
+      ['Freedom', 'i-flag'], ['Backup', 'i-shield']].map(r => '<button class="gbtn" type="button" data-toast="' + esc('In the app this opens ' + r[0] + '.') + '">' + I(r[1]) + r[0] + '</button>').join('') + '</div>';
+    return '<div class="banners" data-ban="money"></div>' +
+      '<div class="sec first">' + pay + '</div>' +
+      sec('Real money', priv, I('i-lock') + 'Private') +
+      '<div class="sec tight"><div class="box"><p class="sum-v pos">' + usd(OLY.simTotal, { sign: true }) + '</p><p class="sum-s">Simulated trading profit. Not cash until a payout reaches your bank.</p></div>' +
+      '<div class="saved">' + I('i-shield') + '<p>Saved this week: about <b>' + usd(OLY.savedByBreakeven) + '</b> by break-even stops (sim accounts).</p></div></div>' +
+      sec('Risk: if an eval fails', prices()) +
+      sec('Sections', secs);
+  };
+  BODY.agency = function () {
+    const A = OLY.agency;
+    const goal = '<div class="box"><p class="g-v">' + usd(A.collected) + ' <span>of ' + usd(A.goal) + ' a month</span></p><div class="bar" role="img" aria-label="0 percent of the goal"><i style="width:0%"></i></div>' +
+      '<div class="stats3"><div class="st"><b>' + usd(A.collected) + '</b><span>Collected</span></div><div class="st"><b>' + usd(A.mrr) + '</b><span>Care plans a month</span></div>' +
+      '<div class="st"><b>' + A.clients + '</b><span>Clients</span></div></div></div>';
+    const pipe = '<div class="box"><p class="pp-v">' + A.leads + ' leads</p><p class="r-s">' + A.noSite + ' with no website, ' + A.weakSite + ' with a weak one</p>' +
+      '<p class="pp-w">Worth <b>' + usd(A.pipeline.setup) + ' + ' + usd(A.pipeline.monthly) + ' a month</b> ' + A.pipeline.basis + '.</p></div>';
+    const leads = '<ul class="list">' + A.top.slice(0, 5).map(l => '<li class="lead"><span class="score" aria-label="Score ' + l.score + '">' + l.score + '</span>' +
+      '<span class="r-tx"><span class="r-t">' + l.name + '</span><span class="r-s">' + l.trade + ': ' + l.why.toLowerCase() + '</span></span>' +
+      '<button class="call" type="button" aria-disabled="true" aria-label="' + esc('Call ' + l.name + ' (sample lead, not available)') + '" data-toast="Sample lead: calling turns on with real leads.">' +
+      I('i-phone') + '</button></li>').join('') + '</ul>';
+    const offers = '<ul class="list">' + A.offers.map(o => '<li class="offer"><div class="r-tx"><p class="r-t">' + o.name + '</p><p class="r-s">' + o.pitch + '</p></div>' +
+      '<p class="o-p"><b>' + usd(o.setup) + '</b><span>+ ' + usd(o.monthly) + ' a month</span></p></li>').join('') + '</ul>';
+    const steps = '<ol class="list">' + A.steps.map((s, i) => '<li class="step"><span class="sn">' + (i + 1) + '</span><span class="r-t">' + s.t + '</span><span class="who">' + s.who + '</span></li>').join('') + '</ol>';
+    return '<div class="sec first"><div class="sample"><span class="tag">Sample</span><p>Invented businesses in an invented town. Real leads arrive when you run the website machine.</p></div></div>' +
+      sec('Goal', goal, 'Sample') + sec('Pipeline', pipe, 'Sample') + sec('Best leads to call', leads, 'Sample') + sec('Offers', offers) +
+      sec('Next steps to the first $', steps, '0 of ' + A.steps.length + ' done');
+  };
+  BODY.planner = function () {
+    const days = [['Wed', 16], ['Thu', 17], ['Fri', 18], ['Sat', 19], ['Sun', 20], ['Mon', 21], ['Tue', 22]], has = { 16: 1, 17: 1, 18: 1, 22: 1 };
+    const week = '<div class="week" role="img" aria-label="This week, Wednesday 16 to Tuesday 22. Something planned on Wednesday, Thursday, Friday and Tuesday.">' +
+      days.map(d => '<div class="day' + (d[1] === 16 ? ' today' : '') + (has[d[1]] ? ' has' : '') + '"><span class="dw">' + d[0] + '</span><span class="dn">' + d[1] + '</span><i class="dd"></i></div>').join('') + '</div>';
+    const waits = '<ul class="list">' + OLY.waiting.map(w => '<li class="wait" data-w="' + w.id + '"><button class="chk" type="button" role="checkbox" aria-checked="false" aria-label="' +
+      esc('Done: ' + w.title) + '" data-check="' + w.id + '"><span class="ring">' + I('i-check') + '</span></button><span class="r-tx"><span class="r-t">' + w.title +
+      '</span><span class="r-s">' + w.sub + '</span></span></li>').join('') + '</ul>';
+    const links = '<div class="grid2">' + [['Weekly', 'i-planner'], ['Daily', 'i-clock'], ['Tasks', 'i-list'], ['Goals', 'i-target']]
+      .map(r => '<button class="gbtn" type="button" data-toast="' + esc('In the app this opens ' + r[0] + '.') + '">' + I(r[1]) + r[0] + '</button>').join('') + '</div>';
+    return '<div class="sec first">' + week + '</div>' +
+      sec('Waiting on you', waits, '<span class="amber" id="waitMeta">' + OLY.waiting.length + ' to do</span>') +
+      sec('Coming up', '<ul class="list">' + OLY.events.map(e => evRow(e)).join('') + '</ul>') +
+      sec('Plan', links);
+  };
+  const swBtn = (k, label) => '<button class="sw" type="button" role="switch" aria-checked="false" aria-label="' + label + '" data-switch="' + k + '"><span class="sw-t"><span class="sw-k"></span></span></button>';
+  BODY.jarvis = function () {
+    const J = OLY.jarvis;
+    const tools = '<ul class="list">' + [['Full JARVIS', 'i-jarvis'], ['Research lab', 'i-layers'], ['Order flow', 'i-pulse'], ['Trade journal', 'i-book'],
+      ['Night report', 'i-moon'], ['Kalshi', 'i-target']].map(r => rowBtn(r[0], r[1])).join('') + '</ul>';
+    const set = '<ul class="list">' +
+      '<li class="set"><span class="r-ic">' + I('i-sun') + '</span><span class="r-t">Look</span><span class="seg" role="group" aria-label="Look">' +
+        '<button type="button" data-theme-set="light" aria-pressed="true">Light</button><button type="button" data-theme-set="dark" aria-pressed="false">Dark</button></span></li>' +
+      '<li class="set"><span class="r-ic">' + I('i-bell') + '</span><span class="r-tx"><span class="r-t">Show example alerts</span><span class="r-s">See where alerts appear</span></span>' + swBtn('alerts', 'Show example alerts') + '</li>' +
+      '<li class="set"><span class="r-ic">' + I('i-bolt') + '</span><span class="r-tx"><span class="r-t">Smart start</span><span class="r-s">Open where the money is</span></span>' + swBtn('smart', 'Smart start') + '</li>' +
+      '<li class="set"><span class="r-ic">' + I('i-send') + '</span><span class="r-tx"><span class="r-t">Alerts</span><span class="r-s">By Telegram and in the app</span></span></li>' +
+      '<li class="set"><span class="r-ic">' + I('i-trading') + '</span><span class="r-tx"><span class="r-t">NQ bot name</span></span><span class="r-v">Zlarior</span></li>' +
+      '<li class="set"><span class="r-ic">' + I('i-agency') + '</span><span class="r-tx"><span class="r-t">Agency name</span></span><span class="r-v">Mercury</span></li></ul>';
+    return '<div class="sec first"><form class="ask" data-ask><input type="text" placeholder="Ask JARVIS" aria-label="Ask JARVIS" autocomplete="off" enterkeyhint="send">' +
+      '<button class="mic" type="button" aria-label="Talk to JARVIS" data-toast="In the app, hold to talk to JARVIS.">' + I('i-mic') + '</button></form>' +
+      '<div class="chips">' + J.asks.map(q => '<button class="chip" type="button" data-toast="JARVIS answers from the same live files your cards read.">' + q + '</button>').join('') + '</div>' +
+      '<div class="qa"><p class="q">' + J.sampleQ + '</p><div class="a"><p class="a-who">' + I('i-jarvis') + 'JARVIS <span class="tag">Sample answer</span></p><p>' + J.sampleA + '</p></div></div></div>' +
+      sec('Tools', tools) + sec('Settings', set) +
+      sec('Design previews', '<ul class="list">' + [['index.html', 'All five directions', 'The overview, with screenshots and videos', 'i-layers'],
+        ['d1.html', '1 Board', 'Widgets that open'], ['d2.html', '2 Glance', 'Status above, businesses on a sheet'], ['d3.html', '3 Sections', 'Big titles you tap'],
+        ['d4.html', '4 Desk', 'A slim sidebar that is always there'], ['fonts.html', 'Fonts', 'The same Home in six fonts']]
+        .map(l => rowLink(l[0], l[1], l[3] || 'i-layers', l[2])).join('') + '</ul>');
+  };
+
+  /* ---------- build ---------- */
+  stack.innerHTML = IDS.map(id => {
+    const m = META[id], b = BANDS[id];
+    return '<article class="card" id="c-' + id + '" data-id="' + id + '" aria-label="' + m.long + '">' +
+      '<div class="band"><span class="b-ic">' + I(m.icon) + '<i class="dot" hidden></i></span>' +
+      '<div class="b-tx"><h2 class="b-name" tabindex="-1">' + m.name + '</h2><span class="b-sub">' + b.sub + '</span></div>' +
+      (b.n ? '<span class="b-num"><span class="b-n ' + (b.tone || '') + '">' + b.n + '</span><span class="b-l">' + b.l + '</span></span>' : '<span class="b-mic">' + I(b.icon) + '</span>') +
+      '</div><button class="band-hit" type="button"></button>' +
+      '<div class="cbody">' + BODY[id]() + '</div></article>';
+  }).join('');
+  const cards = {}; IDS.forEach(id => { cards[id] = $('#c-' + id); });
+  function bandLabel(id) { const b = BANDS[id]; return META[id].long + ': ' + b.sub + (b.n ? '. ' + b.n + ' ' + b.l : '') + '.'; }
+  IDS.forEach(id => cards[id].querySelector('.band-hit').setAttribute('aria-label', 'Open ' + bandLabel(id)));
+
+  /* ---------- geometry: where each card sits on Home and when one is open ---------- */
+  let G = null;
+  function geo() {
+    const H = device.clientHeight, W = device.clientWidth;
+    const sT = $('#probeTop').offsetHeight, hG = $('#probeGap').offsetHeight;
+    const top = sT + TOPBAR + 4;
+    const y2 = H - Math.max(hG, 14) - BAND - 10;   // the next card waits here, its band in full
+    const y3 = H - 12;                              // the card after it shows only its edge
+    const hc = Math.max(320, y2 - 10 - top);
+    return { H, W, top, y2, y3, hc };
+  }
+  function setGeo() {
+    G = geo();
+    device.style.setProperty('--hc', G.hc + 'px');
+    device.style.setProperty('--deckh', (G.H - G.y2) + 'px');
+  }
+  const stackTop = () => stack.getBoundingClientRect().top - device.getBoundingClientRect().top;
+  function target(mode, cur) {
+    const L = {};
+    if (mode === 'home') { IDS.forEach((id, i) => { L[id] = { x: 0, y: i * STEP, r: 0, s: 1, z: i + 1, body: i === N - 1 }; }); return L; }
+    const st = stackTop();
+    for (let k = 0; k < N; k++) {
+      const id = IDS[(cur + k) % N];
+      if (k === 0) L[id] = { x: 0, y: G.top - st, r: 0, s: 1, z: 10, body: true };
+      else if (k === 1) L[id] = { x: 0, y: G.y2 - st, r: 0, s: 1, z: 8, body: false };
+      else if (k === 2) L[id] = { x: 0, y: G.y3 - st, r: 0, s: 1, z: 9, body: false };
+      else L[id] = { x: 0, y: G.H + 40 - st, r: 0, s: 1, z: k === 3 ? 3 : 2, body: false };
+    }
+    return L;
+  }
+  const pos = {};
+  function put(id, p, ms, ease) {
+    const c = cards[id];
+    c.style.transition = ms ? 'transform ' + ms + 'ms ' + (ease || 'var(--ease)') : 'none';
+    c.style.zIndex = p.z;
+    c.style.transform = 'translate3d(' + p.x.toFixed(2) + 'px,' + p.y.toFixed(2) + 'px,0) rotate(' + (p.r || 0).toFixed(3) + 'deg) scale(' + (p.s || 1) + ')';
+    c.classList.toggle('show-body', !!p.body);
+    pos[id] = p;
+  }
+  const putAll = (L, ms) => IDS.forEach(id => put(id, L[id], ms));
+  function relayout() { if (!S.busy && !D) putAll(target(S.mode, S.cur), 0); }
+
+  /* who can be reached right now */
+  function setInert() {
+    IDS.forEach((id, i) => {
+      const c = cards[id], body = c.querySelector('.cbody'), isCur = S.mode === 'open' && i === S.cur;
+      body.inert = !isCur;
+      if (isCur) body.removeAttribute('aria-hidden'); else body.setAttribute('aria-hidden', 'true');
+      c.inert = S.mode === 'open' && !isCur;
+      if (isCur) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current');
+    });
+    hhead.inert = S.mode === 'open';
+  }
+  function chrome() {
+    $$('#dots i').forEach((d, i) => d.classList.toggle('on', i === S.cur));
+    const nx = IDS[(S.cur + 1) % N];
+    deckhit.setAttribute('aria-label', 'Next card: ' + bandLabel(nx) + ' Hold and slide up to pick any card.');
+    sync();
+  }
+  function say(t) { const l = $('#live'); l.textContent = ''; later(() => { l.textContent = t; }, 30); }
+  let queued = null;
+  function settle() { S.busy = false; if (queued) { const q = queued; queued = null; q(); } }
+
+  /* ---------- the moves ---------- */
+  function open(i, how, cb) {
+    if (S.mode === 'open') { flip(i, null, false, cb); return; }
+    if (S.busy) { queued = () => open(i, how, cb); return; }
+    const id = IDS[i];
+    S.mode = 'open'; S.cur = i; S.lockTop = scroller.scrollTop;
+    device.classList.add('is-open');
+    const L = target('open', i);
+    const fin = () => { setInert(); chrome(); say(META[id].long + ', card ' + (i + 1) + ' of ' + N + '.'); cards[id].querySelector('.b-name').focus({ preventScroll: true }); if (cb) cb(); };
+    if (how === 'instant' || RM()) { putAll(L, 0); fin(); return; }
+    S.busy = true;
+    const ms = how === 'deal' ? 480 : DUR;
+    putAll(Object.assign({}, L, { [id]: Object.assign({}, L[id], { z: 20 }) }), ms);
+    later(() => { put(id, L[id], 0); fin(); settle(); }, ms + 20);
+  }
+  function toHome(how) {
+    if (S.mode === 'home') return;
+    if (S.busy) { queued = () => toHome(how); return; }
+    const from = IDS[S.cur];
+    S.mode = 'home';
+    hideChip();
+    device.classList.remove('is-open');
+    const fin = () => { setInert(); chrome(); cards[from].querySelector('.band-hit').focus({ preventScroll: true }); say('Home: all five cards.'); };
+    if (how === 'instant' || RM()) { putAll(target('home'), 0); fin(); return; }
+    S.busy = true;
+    putAll(target('home'), DUR);
+    later(() => { fin(); settle(); }, DUR + 20);
+  }
+  /* open to open: next (the waiting card rises), prev (the last card slides back in from the left) or a jump */
+  function flip(j, kind, dragged, cb) {
+    if (j === S.cur) { if (cb) cb(); return; }
+    if (S.busy) { queued = () => flip(j, kind, dragged, cb); return; }
+    const old = S.cur, oldId = IDS[old], newId = IDS[j], k = (j - old + N) % N;
+    kind = kind || (k === 1 ? 'next' : k === N - 1 ? 'prev' : 'jump');
+    const L = target('open', j), F = target('open', j);
+    S.cur = j;
+    if (!cb) hideChip();
+    const fin = () => { setInert(); chrome(); say(META[newId].long + ', card ' + (j + 1) + ' of ' + N + '.'); cards[newId].querySelector('.b-name').focus({ preventScroll: true }); if (cb) cb(); };
+    if (RM()) { putAll(F, 0); fin(); return; }
+    S.busy = true;
+    if (kind === 'prev') {
+      if (!dragged) { put(newId, { x: -(G.W + 30), y: F[newId].y, r: 0, s: 1, z: 20, body: true }, 0); flush(cards[newId]); }
+      L[newId] = Object.assign({}, F[newId], { z: 20 });
+    } else {
+      const oldK = (old - j + N) % N;
+      if (oldK >= 3) L[oldId] = { x: -(G.W + 60), y: G.top - stackTop(), r: -5, s: 1, z: 15, body: true, park: true };
+      L[newId] = Object.assign({}, F[newId], { z: 12 });
+    }
+    putAll(L, DUR);
+    later(() => { IDS.forEach(id => { if (pos[id].park || pos[id].z !== F[id].z) put(id, F[id], 0); }); fin(); settle(); }, DUR + 30);
+  }
+  const nextCard = () => flip((S.cur + 1) % N, 'next');
+  const prevCard = () => flip((S.cur + N - 1) % N, 'prev');
+  function go(v) {
+    if (v === 'home') { toHome(); return; }
+    const i = IDS.indexOf(v); if (i < 0) return;
+    if (S.mode === 'home') open(i, 'tap'); else flip(i);
+  }
+
+  /* ---------- swipe: the card follows your finger ---------- */
+  let D = null;
+  device.addEventListener('pointerdown', e => {
+    if (S.mode !== 'open' || S.busy || S.sheet) return;
+    const c = cards[IDS[S.cur]];
+    if (!c.contains(e.target) || e.target.closest('input,textarea,select')) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const t = performance.now();
+    D = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, on: false, dir: 0, lx: e.clientX, lt: t, v: 0 };
+  });
+  device.addEventListener('pointermove', e => {
+    if (!D || e.pointerId !== D.id) return;
+    const dx = e.clientX - D.x0, dy = e.clientY - D.y0;
+    if (!D.on) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { D = null; return; }
+      if (Math.abs(dx) < 10) return;
+      D.on = true; D.dir = dx < 0 ? -1 : 1;
+      try { device.setPointerCapture(e.pointerId); } catch (err) { /* old browsers */ }
+      device.classList.add('dragging');
+      if (D.dir > 0) put(IDS[(S.cur + N - 1) % N], { x: -(G.W + 30), y: G.top - stackTop(), r: 0, s: 1, z: 20, body: true }, 0);
+    }
+    const now = performance.now();
+    D.v = (e.clientX - D.lx) / Math.max(1, now - D.lt); D.lx = e.clientX; D.lt = now; D.dx = dx;
+    drag(dx);
+    e.preventDefault();
+  }, { passive: false });
+  function drag(dx) {
+    const st = stackTop(), W = G.W, c = S.cur;
+    const cur = IDS[c], nx = IDS[(c + 1) % N], th = IDS[(c + 2) % N], fo = IDS[(c + 3) % N], pv = IDS[(c + N - 1) % N];
+    if (D.dir < 0) {
+      const d = Math.min(0, dx), p = Math.min(1, -d / (W * 0.8));
+      put(cur, { x: d, y: G.top - st, r: d / W * 5, s: 1, z: 15, body: true }, 0);
+      put(nx, { x: 0, y: lerp(G.y2, G.top, p) - st, r: 0, s: 1, z: 12, body: p > 0.2 }, 0);
+      put(th, { x: 0, y: lerp(G.y3, G.y2, p) - st, r: 0, s: 1, z: 8, body: false }, 0);
+      put(fo, { x: 0, y: lerp(G.H + 40, G.y3, p) - st, r: 0, s: 1, z: 9, body: false }, 0);
+    } else {
+      const d = Math.max(0, dx), p = Math.min(1, d / (W * 0.8));
+      put(pv, { x: -(W + 30) + d * 1.1, y: G.top - st, r: 0, s: 1, z: 20, body: true }, 0);
+      put(cur, { x: 0, y: G.top - st + 24 * p, r: 0, s: 1 - 0.03 * p, z: 10, body: true }, 0);
+    }
+  }
+  function release(e, cancel) {
+    if (!D || (e && e.pointerId !== D.id)) return;
+    const was = D; D = null;
+    device.classList.remove('dragging');
+    if (!was.on) return;
+    S.justDragged = true; later(() => { S.justDragged = false; }, 60);
+    const d = was.dir < 0 ? Math.min(0, was.dx) : Math.max(0, was.dx);
+    const fast = Math.abs(was.v) > 0.45 && Math.sign(was.v) === was.dir;
+    if (!cancel && (Math.abs(d) > G.W * 0.28 || fast)) { flip((S.cur + (was.dir < 0 ? 1 : N - 1)) % N, was.dir < 0 ? 'next' : 'prev', true); return; }
+    S.busy = true;
+    const L = target('open', S.cur), pv = IDS[(S.cur + N - 1) % N];
+    if (was.dir > 0) L[pv] = { x: -(G.W + 30), y: G.top - stackTop(), r: 0, s: 1, z: 20, body: true, park: true };
+    putAll(L, 260);
+    later(() => { const F = target('open', S.cur); IDS.forEach(id => { if (pos[id].park) put(id, F[id], 0); }); settle(); }, 290);
+  }
+  device.addEventListener('pointerup', e => release(e, false));
+  device.addEventListener('pointercancel', e => release(e, true));
+  device.addEventListener('click', e => { if (S.justDragged) { e.preventDefault(); e.stopPropagation(); } }, true);
+
+  /* ---------- the deck at the bottom: tap = next card, hold or slide up = pick any card ---------- */
+  let H2 = null, hot = -1;
+  function buildFan() {
+    $('#fanList').innerHTML = '<p class="fan-h">Slide to a card and let go</p>' + IDS.map((id, i) => {
+      const b = BANDS[id], d = dotLevel(id);
+      return '<div class="fan-row" data-i="' + i + '"><span class="b-ic">' + I(META[id].icon) + (d ? '<i class="dot ' + d + '"></i>' : '') + '</span>' +
+        '<span class="f-n">' + META[id].name + '</span>' + (i === S.cur ? '<span class="here">Open now</span>' : '') +
+        '<span class="f-s">' + (b.n ? b.n + ' ' + b.l : '') + '</span></div>';
+    }).join('');
+  }
+  function openFan() { if (!H2 || H2.fan) return; H2.fan = true; buildFan(); fan.hidden = false; flush(fan); fan.classList.add('show'); hot = -1; }
+  function closeFan() { fan.classList.remove('show'); later(() => { if (!fan.classList.contains('show')) fan.hidden = true; }, 240); }
+  function hotAt(y) {
+    hot = -1;
+    $$('.fan-row', fan).forEach(r => { const b = r.getBoundingClientRect(), on = y >= b.top - 4 && y <= b.bottom + 4; r.classList.toggle('hot', on); if (on) hot = +r.dataset.i; });
+  }
+  deckhit.addEventListener('pointerdown', e => {
+    if (S.mode !== 'open' || S.busy) return;
+    H2 = { id: e.pointerId, x0: e.clientX, y0: e.clientY, fan: false };
+    try { deckhit.setPointerCapture(e.pointerId); } catch (err) { /* */ }
+    H2.timer = later(openFan, 320);
+  });
+  deckhit.addEventListener('pointermove', e => {
+    if (!H2 || e.pointerId !== H2.id) return;
+    if (!H2.fan && e.clientY - H2.y0 < -14) openFan();
+    if (H2.fan) hotAt(e.clientY);
+  });
+  function deckUp(e, cancel) {
+    if (!H2 || e.pointerId !== H2.id) return;
+    clearTimeout(H2.timer);
+    const h = H2; H2 = null;
+    if (!h.fan) return;
+    S.swallow = true; later(() => { S.swallow = false; }, 80);
+    const pick = cancel ? -1 : hot;
+    closeFan();
+    if (pick >= 0 && pick !== S.cur) flip(pick, 'jump');
+  }
+  deckhit.addEventListener('pointerup', e => deckUp(e, false));
+  deckhit.addEventListener('pointercancel', e => deckUp(e, true));
+  deckhit.addEventListener('contextmenu', e => e.preventDefault());
+
+  /* ---------- alerts, dots, banners ---------- */
+  function dotLevel(id) {
+    if (id === 'trading') return S.alerts ? 'critical' : S.ex.trade ? 'info' : '';
+    if (id === 'money') return (S.alerts || S.ex.payout) ? 'good' : '';
+    if (id === 'planner') return left() > 0 ? 'attention' : '';
+    return '';
+  }
+  const left = () => OLY.waiting.filter(w => !S.done[w.id]).length;
+  function banner(level, icon, title, body, tag, action, toastText) {
+    return '<div class="ban ' + level + '"><span class="ban-ic">' + I(icon) + '</span><div class="ban-tx"><p class="ban-t">' + title + (tag ? '<span class="tag">' + tag + '</span>' : '') + '</p>' +
+      '<p class="ban-s">' + body + '</p>' + (action ? '<button class="ban-a" type="button" data-toast="' + esc(toastText || 'In the app this shows the fix, step by step.') + '">' + action + '</button>' : '') + '</div></div>';
+  }
+  function refresh() {
+    let t = '';
+    if (S.ex.trade) t += banner('info', 'i-pulse', 'Zlarior is in a trade', 'Smart start opens Trading on the trade. The real card shows the entry, stop, target and live result here.', 'Example');
+    if (S.alerts) OLY.alerts.filter(a => a.area === 'trading').forEach(a => { t += banner(a.level, a.icon, a.title, a.body, 'Example', a.action); });
+    $('[data-ban="trading"]').innerHTML = t;
+    const pa = OLY.alerts.find(a => a.id === 'payout');
+    $('[data-ban="money"]').innerHTML = (S.alerts || S.ex.payout) ? banner('good', pa.icon, pa.title, pa.body, 'Example', pa.action, 'In the app this shows how to request it in MFFU.') : '';
+    IDS.forEach(id => { const d = cards[id].querySelector('.band .dot'), l = dotLevel(id); d.className = 'dot' + (l ? ' ' + l : ''); d.hidden = !l; });
+    $('#halerts').innerHTML = S.alerts ? '<p class="h-al-h">Example alerts</p>' + OLY.alerts.filter(a => a.level !== 'attention').map(a =>
+      '<button class="al ' + a.level + '" type="button" data-open="' + a.area + '"><span class="al-ic">' + I(a.icon) + '</span><span class="al-tx"><span class="al-t">' + a.title +
+      '</span><span class="al-s">' + a.body + '</span></span><span class="tag">Example</span></button>').join('') : '';
+    const n = left(), need = $('#hneed');
+    need.classList.toggle('clear', n === 0);
+    need.innerHTML = '<span class="n-ic">' + I(n ? 'i-list' : 'i-check-circle') + '</span><span class="n-tx"><b>' +
+      (n === 0 ? 'Nothing waits on you' : n === 1 ? '1 thing waits on you' : n + ' things wait on you') + '</b><span class="n-s">' +
+      (n ? OLY.waiting.filter(w => !S.done[w.id]).map(w => ({ w1: 'Obsidian', w2: 'PC space', w3: '4 answers' })[w.id]).join(', ') : 'All done for now') + '</span></span>' + I('i-chev-right', 'chev');
+    BANDS.planner.n = String(n);
+    const pb = cards.planner.querySelector('.b-n'); if (pb) pb.textContent = n;
+    const wm = $('#waitMeta'); if (wm) wm.textContent = n ? n + ' to do' : 'All done';
+    cards.planner.querySelector('.band-hit').setAttribute('aria-label', 'Open ' + bandLabel('planner'));
+    if (S.mode === 'open') chrome();
+  }
+  function setAlerts(on, quiet) {
+    S.alerts = !!on;
+    refresh(); sync();
+    if (S.mode === 'open') relayout();
+    if (!quiet) say(on ? 'Example alerts on: two on Trading, one on Money.' : 'Example alerts off.');
+  }
+
+  /* ---------- smart start: deal the right card ---------- */
+  function showChip() {
+    if (!S.scene) return;
+    chip.querySelector('span').textContent = SCENES[S.scene].chip;
+    chip.setAttribute('aria-label', 'Smart start opened ' + META[SCENES[S.scene].card].long + ' because ' + SCENES[S.scene].why + '. Show why.');
+    chip.hidden = false; flush(chip); chip.classList.add('show'); S.chipOn = true;
+  }
+  function hideChip() { if (!S.chipOn) return; S.chipOn = false; chip.classList.remove('show'); later(() => { if (!S.chipOn) chip.hidden = true; }, 260); }
+  function deal(sc, from) {
+    if (!SCENES[sc]) return;
+    S.scene = sc; S.from = from || 'clock';
+    S.ex.trade = sc === 'trade'; S.ex.payout = sc === 'payout';
+    if (sc === 'botdown' && !S.alerts) setAlerts(true, true); else refresh();
+    const i = IDS.indexOf(SCENES[sc].card);
+    const run = () => open(i, 'deal', showChip);
+    if (S.mode === 'open') { hideChip(); toHome(); later(run, DUR + 260); }
+    else later(run, S.from === 'clock' ? 650 : 200);
+    sync();
+  }
+  function fillSheet() {
+    const sc = S.scene || pickNow(), def = SCENES[sc], t = etNow(), card = '<b>' + META[def.card].name + '</b>';
+    let lead;
+    if (S.from === 'try') lead = (TRY_AT[sc] ? 'At ' + TRY_AT[sc] + ' it' : 'It') + ' opens ' + card + ' because ' + def.why + '.';
+    else if (S.from) lead = 'It opened ' + card + ' at ' + t.label + ' New York time because ' + def.why + '.';
+    else lead = 'Right now (' + t.label + ' New York time) it would open ' + card + ' because ' + def.why + '.';
+    $('#sheetLead').innerHTML = 'The app opens on the card that matters right now. ' + lead + ' Swipe or hold the deck to go anywhere else.';
+    $('#rules').innerHTML = RULES.map(r => '<li' + (r[0] === sc ? ' class="now"' : '') + '><span class="ru-w">' + r[1] + '<span>' + r[2] + '</span></span>' +
+      (r[0] === sc ? '<span class="now-tag">Picked</span>' : '') + '<span class="ru-c">' + META[SCENES[r[0]].card].name + '</span></li>').join('');
+    $('#tries').innerHTML = TRIES.map(x => '<button type="button" data-scene="' + x[0] + '" aria-pressed="' + (S.from === 'try' && S.scene === x[0]) + '">' + x[1] + '</button>').join('');
+    sync();
+  }
+  let back = null;
+  function openSheet() {
+    if (S.sheet) return;
+    fillSheet(); back = document.activeElement; S.sheet = true;
+    sheet.hidden = false; sheetBack.hidden = false; flush(sheet);
+    sheet.classList.add('show'); sheetBack.classList.add('show');
+    scroller.inert = true; topbar.inert = true; deckhit.inert = true;
+    later(() => $('#sheetX').focus({ preventScroll: true }), 80);
+  }
+  function closeSheet(keepFocus) {
+    if (!S.sheet) return;
+    S.sheet = false;
+    sheet.classList.remove('show'); sheetBack.classList.remove('show');
+    later(() => { if (!S.sheet) { sheet.hidden = true; sheetBack.hidden = true; } }, 340);
+    scroller.inert = false; topbar.inert = false; deckhit.inert = false; setInert();
+    if (!keepFocus && back && back.focus) back.focus({ preventScroll: true });
+  }
+  function setSmart(on) {
+    S.smart = !!on;
+    try { localStorage.setItem('oly-d5-smart', on ? '1' : '0'); } catch (e) { /* */ }
+    sync(); toast(on ? 'Smart start on: the app opens where the money is.' : 'Smart start off: the app opens on the whole deck.');
+  }
+
+  /* ---------- small things ---------- */
+  let tt;
+  function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(tt); tt = later(() => el.classList.remove('show'), 2400); }
+  function setTheme(t) { kit.setTheme(t); sync(); }
+  function sync() {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    $$('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.themeSet === 'dark') === dark)));
+    $$('[data-switch="alerts"]').forEach(b => b.setAttribute('aria-checked', String(S.alerts)));
+    $$('[data-switch="smart"]').forEach(b => b.setAttribute('aria-checked', String(S.smart)));
+    $$('#ctl [data-ctl="alerts"]').forEach(b => b.setAttribute('aria-pressed', String(S.alerts)));
+    $$('#ctl [data-ctl="light"]').forEach(b => b.setAttribute('aria-pressed', String(!dark)));
+    $$('#ctl [data-ctl="dark"]').forEach(b => b.setAttribute('aria-pressed', String(dark)));
+    const here = S.mode === 'home' ? 'home' : IDS[S.cur];
+    $$('#ctl [data-ctl="view"]').forEach(b => { if (b.dataset.v === here) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    $$('#ctl2 [data-s]').forEach(b => b.setAttribute('aria-pressed', String(S.from === 'try' && S.scene === b.dataset.s)));
+  }
+  function hdr() {
+    const shot = OLY_STATE.shot, t = shot ? null : etNow(), h = shot ? 22 : t.h;
+    $('#hdate').textContent = shot ? OLY.now.weekday + ', ' + OLY.now.date : t.long;
+    $('#hgreet').textContent = h < 4 ? 'Good evening' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  }
+
+  /* ---------- taps ---------- */
+  device.addEventListener('click', e => {
+    const t = e.target;
+    if (t.closest('#deckhit')) { if (!S.swallow && S.mode === 'open') nextCard(); return; }
+    const hit = t.closest('.band-hit'); if (hit) { open(IDS.indexOf(hit.closest('.card').dataset.id), 'tap'); return; }
+    if (t.closest('#homebtn')) { toHome(); return; }
+    if (t.closest('#sschip') || t.closest('#hss')) { openSheet(); return; }
+    if (t.closest('#sheetX') || t === sheetBack) { closeSheet(); return; }
+    const sc = t.closest('[data-scene]'); if (sc) { closeSheet(true); deal(sc.dataset.scene, 'try'); return; }
+    const op = t.closest('[data-open]'); if (op) { go(op.dataset.open); return; }
+    const ck = t.closest('[data-check]');
+    if (ck) {
+      const on = ck.getAttribute('aria-checked') !== 'true';
+      ck.setAttribute('aria-checked', String(on)); ck.closest('.wait').classList.toggle('done', on); S.done[ck.dataset.check] = on;
+      refresh(); toast(on ? 'Marked done. In the app this saves to your planner.' : 'Marked as not done.');
+      return;
+    }
+    const th = t.closest('[data-theme-set]'); if (th) { setTheme(th.dataset.themeSet); return; }
+    const sw = t.closest('[data-switch]'); if (sw) { if (sw.dataset.switch === 'alerts') setAlerts(!S.alerts); else setSmart(!S.smart); return; }
+    const ts = t.closest('[data-toast]'); if (ts) { toast(ts.dataset.toast); return; }
+  });
+  device.addEventListener('submit', e => { if (e.target.matches('[data-ask]')) { e.preventDefault(); toast('In the app, JARVIS answers here, from your live files.'); } });
+  document.addEventListener('keydown', e => {
+    if (S.sheet) { if (e.key === 'Escape') { e.preventDefault(); closeSheet(); } return; }
+    if (e.target.closest && e.target.closest('input,textarea,.about')) return;
+    if (S.mode !== 'open') return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); nextCard(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); prevCard(); }
+    else if (e.key === 'Escape') { e.preventDefault(); toHome(); }
+  });
+  scroller.addEventListener('scroll', () => { if (S.mode === 'open' && scroller.scrollTop !== S.lockTop) scroller.scrollTop = S.lockTop; });
+
+  /* ---------- the panel beside the phone (desktop) ---------- */
+  $('#ctl').innerHTML = '<button type="button" data-ctl="alerts" aria-pressed="false">Show example alerts</button>' +
+    '<button type="button" data-ctl="light" aria-pressed="true">Light</button><button type="button" data-ctl="dark" aria-pressed="false">Dark</button>' +
+    ['home'].concat(IDS).map(v => '<button type="button" data-ctl="view" data-v="' + v + '">' + (v === 'home' ? 'Home' : META[v].name) + '</button>').join('');
+  $('#ctl2').innerHTML = TRIES.map(x => '<button type="button" data-s="' + x[0] + '" aria-pressed="false">' + x[1] + '</button>').join('');
+  $('.about').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) { closeSheet(true); deal(b.dataset.s, 'try'); return; }
+    const c = b.dataset.ctl;
+    if (c === 'alerts') setAlerts(!S.alerts);
+    else if (c === 'light' || c === 'dark') setTheme(c);
+    else if (c === 'view') { closeSheet(true); go(b.dataset.v); }
+  });
+
+  /* ---------- start ---------- */
+  kit.boot(device);
+  if (!OLY_STATE.shot) { // the framed phone shows the real time (screenshots keep the report's 10:30)
+    const sbt = device.querySelector('.statusbar span');
+    if (sbt) sbt.textContent = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).format(new Date()).replace(/\s?[AP]M$/, '');
+  }
+  hdr(); setGeo(); refresh();
+  putAll(target('home'), 0); setInert(); chrome();
+  addEventListener('resize', () => { setGeo(); relayout(); });
+  if (window.ResizeObserver) new ResizeObserver(() => { if (S.mode === 'open') relayout(); }).observe(hhead);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => relayout());
+  window.oly = {
+    go: (v) => { closeSheet(true); go(v); },
+    home: () => { closeSheet(true); toHome(); },
+    alerts: (on) => setAlerts(on),
+    theme: (t) => setTheme(t),
+    smart: (sc) => deal(sc || pickNow(), sc ? 'try' : 'clock')
+  };
+  const sq = Q.get('scene');
+  if (Q.has('view')) { if (OLY_STATE.view !== 'home') open(IDS.indexOf(OLY_STATE.view), 'instant'); }
+  else if (sq && SCENES[sq]) deal(sq, 'try');
+  else if (S.smart) deal(pickNow(), 'clock');
+})();
+</script>
+</body>
+</html>

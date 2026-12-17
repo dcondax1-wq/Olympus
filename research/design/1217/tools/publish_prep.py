@@ -10,7 +10,7 @@ if DST.exists():
 (DST / 'shots').mkdir(parents=True)
 (DST / 'kit').mkdir()
 files = []
-for name in ['d1.html', 'd2.html', 'd3.html', 'd4.html', 'fonts.html', 'dataroom.html']:
+for name in ['d1.html', 'd2.html', 'd3.html', 'd4.html', 'd5.html', 'fonts.html', 'dataroom.html']:
     if (SRC / name).exists():
         shutil.copy2(SRC / name, DST / name); files.append(name)
 for name in ['kit.css', 'kit.js', 'dataroom-thumb.svg']:
