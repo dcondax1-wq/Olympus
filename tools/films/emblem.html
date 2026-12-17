@@ -1,0 +1,197 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script>
+// OLYMPUS emblem "Summit Core" (intro 3's ending): a neural peak whose layers climb into a gold core held by 3 orbits.
+// draw(S, opts): S = canvas px; opts.scale shrinks the art about the centre (maskable safe zone); opts.bg = false for a clear background.
+const RING = [240, 178, 76], GOLD = [255, 214, 138], HOT = [255, 247, 227], CYAN = [88, 200, 240], WARM = [255, 238, 205];
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+
+// the mountain: two irregular flanks (summit under the core, shoulders like the old icon's peak); rows of nodes fill it and wire to their
+// nearest neighbours above, so the peak reads as a low-poly mountain made of a neural net (the film's layers), not a pyramid
+const LEFT = [[0.5, 0.405], [0.445, 0.468], [0.405, 0.528], [0.355, 0.545], [0.312, 0.602], [0.225, 0.70], [0.175, 0.728], [0.07, 0.865]];
+const RIGHT = [[0.5, 0.405], [0.568, 0.488], [0.618, 0.556], [0.682, 0.512], [0.732, 0.582], [0.835, 0.70], [0.935, 0.865]];
+const SUB = { x: 0.682, y: 0.512 };                         // the right shoulder's own little peak
+function edgeX(poly, y, side) {                             // the outermost flank point at height y
+  let best = null;
+  for (let i = 0; i < poly.length - 1; i++) {
+    const [x0, y0] = poly[i], [x1, y1] = poly[i + 1];
+    if (y >= Math.min(y0, y1) && y <= Math.max(y0, y1) && y1 !== y0) {
+      const x = x0 + (x1 - x0) * (y - y0) / (y1 - y0);
+      if (best === null || (side < 0 ? x < best : x > best)) best = x;
+    }
+  }
+  return best === null ? poly[poly.length - 1][0] : best;
+}
+function geometry(small) {
+  const C = { x: 0.5, y: 0.355 }, R = rng(31);
+  const rows = small ? [0.865, 0.735, 0.605, 0.49] : [0.865, 0.77, 0.675, 0.58, 0.49], gap = small ? 0.17 : 0.125;
+  const L = rows.map((y, k) => {
+    const xl = edgeX(LEFT, y, -1), xr = edgeX(RIGHT, y, 1), n = Math.max(2, Math.round((xr - xl) / gap) + 1);
+    return Array.from({ length: n }, (_, i) => {
+      const edge = i === 0 || i === n - 1, t = i / (n - 1);
+      return { x: xl + (xr - xl) * t + (edge ? 0 : (R() - 0.5) * 0.04), y: y + (edge || k === 0 ? 0 : (R() - 0.5) * 0.03), k: k * 5 / (rows.length - 1) };
+    });
+  });
+  return { C, L, top: { x: 0.5, y: 0.405, k: 6 }, sub: Object.assign({ k: 4 }, SUB) };
+}
+
+function draw(S, o = {}) {
+  const scale = o.scale || 1, cv = document.getElementById('c');
+  cv.width = cv.height = S;
+  const X = cv.getContext('2d');
+  const E = document.createElement('canvas'); E.width = E.height = S;   // emissive layer (gets the bloom)
+  const e = E.getContext('2d');
+  const { C, L } = geometry(!!o.small);
+  const P = (p) => [S * (0.5 + (p.x - 0.5) * scale), S * (0.5 + (p.y - 0.5) * scale)];
+  const u = (v) => v * S * scale;
+  const sm = o.small || 1, w = (v) => u(v) * sm, cs = o.small ? 1.3 : 1;   // small: optical sizing for the 50 px header
+  const R = rng(1216);
+  const has = (k) => !o.only || o.only.includes(k);
+
+  // ---- background: true black, a faint deep-teal bloom behind the core, a cooler floor under the peak
+  if (o.bg !== false) {
+    X.fillStyle = '#000'; X.fillRect(0, 0, S, S);
+    let g = X.createRadialGradient(...P(C), 0, ...P(C), u(0.62));
+    g.addColorStop(0, 'rgba(40,58,66,0.55)'); g.addColorStop(0.35, 'rgba(10,26,34,0.45)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    X.fillStyle = g; X.fillRect(0, 0, S, S);
+    const fl = P({ x: 0.5, y: 0.9 });
+    g = X.createRadialGradient(fl[0], fl[1], 0, fl[0], fl[1], u(0.5));
+    g.addColorStop(0, 'rgba(18,52,70,0.35)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    X.fillStyle = g; X.fillRect(0, 0, S, S);
+  }
+
+  e.globalCompositeOperation = 'lighter'; e.lineCap = 'round';
+
+  // ---- far dust (both layers: cyan and gold motes, the film's sparks)
+  if (has('base') && !o.small) for (let i = 0; i < 70; i++) {
+    const a = R() * Math.PI * 2, r = 0.12 + Math.pow(R(), 0.7) * 0.5;
+    const p = P({ x: C.x + Math.cos(a) * r, y: C.y + Math.sin(a) * r * 0.9 });
+    const gold = R() < 0.45, s = u(0.0012 + R() * 0.0024);
+    e.fillStyle = rgba(gold ? GOLD : CYAN, 0.25 + R() * 0.5);
+    e.beginPath(); e.arc(p[0], p[1], s, 0, 7); e.fill();
+  }
+
+  if (has('base')) {
+  // ---- the neural peak: each node wired to its 2 nearest in the row above + its neighbour in the row (a triangulated mesh)
+  const { top, sub } = geometry(!!o.small), all = L.concat([[top]]);
+  const near = (n, row, m) => row.slice().sort((p, q) => Math.hypot(p.x - n.x, p.y - n.y) - Math.hypot(q.x - n.x, q.y - n.y)).slice(0, m);
+  const seg = (a, b, al, lw0) => {
+    const pa = P(a), pb = P(b), g = e.createLinearGradient(pa[0], pa[1], pb[0], pb[1]);
+    g.addColorStop(0, rgba(CYAN, al(a))); g.addColorStop(1, rgba(CYAN, al(b)));
+    e.strokeStyle = g; e.lineWidth = w(lw0); e.beginPath(); e.moveTo(...pa); e.lineTo(...pb); e.stroke();
+  };
+  const fa = (n) => (0.10 + 0.045 * n.k) * (o.small ? 1.5 : 1);
+  for (let k = 0; k < all.length - 1; k++) for (const n of all[k]) for (const m of near(n, all[k + 1], k === all.length - 2 ? 1 : 2)) seg(n, m, fa, 0.0030);
+  for (const row of L) for (let i = 0; i < row.length - 1; i++) seg(row[i], row[i + 1], (n) => fa(n) * 0.7, 0.0024);
+  for (const m of near(sub, L[L.length - 2], 2)) seg(m, sub, fa, 0.0030);
+  // two lit cascades: from a base node, always to the nearest node above, cyan turning gold toward the summit
+  for (const start of [L[0][1], L[0][L[0].length - 2]]) {
+    const pts = [start];
+    for (let k = 1; k < all.length; k++) pts.push(near(pts[pts.length - 1], all[k], 1)[0]);
+    for (let j = 0; j < pts.length - 1; j++) {
+      const pa = P(pts[j]), pb = P(pts[j + 1]), g = e.createLinearGradient(pa[0], pa[1], pb[0], pb[1]);
+      const m0 = j / (pts.length - 1), m1 = (j + 1) / (pts.length - 1);
+      const mix = (m) => CYAN.map((c, q) => Math.round(c + (GOLD[q] - c) * m));
+      g.addColorStop(0, rgba(mix(m0), 0.55 + 0.35 * m0)); g.addColorStop(1, rgba(mix(m1), 0.55 + 0.35 * m1));
+      e.strokeStyle = g; e.lineWidth = w(0.0046); e.beginPath(); e.moveTo(...pa); e.lineTo(...pb); e.stroke();
+    }
+  }
+  // the ridgelines (the mountain's silhouette), gold at the summit fading to cyan at the foot, + one inner facet
+  for (const [poly, lw0, a] of [[LEFT, 0.0068, 0.95], [RIGHT, 0.0068, 0.95], [[[0.5, 0.405], [0.535, 0.56], [0.52, 0.70], [0.56, 0.865]], 0.0032, 0.42]]) {
+    const p0 = P({ x: poly[0][0], y: poly[0][1] }), p1 = P({ x: poly[poly.length - 1][0], y: poly[poly.length - 1][1] });
+    const g = e.createLinearGradient(...p0, ...p1);
+    g.addColorStop(0, rgba(GOLD, a)); g.addColorStop(0.45, rgba(WARM, a * 0.7)); g.addColorStop(1, rgba(CYAN, a * 0.55));
+    e.strokeStyle = g; e.lineWidth = w(lw0); e.lineJoin = 'round'; e.beginPath();
+    poly.forEach(([x, y], i) => { const q = P({ x, y }); i ? e.lineTo(...q) : e.moveTo(...q); }); e.stroke();
+  }
+  // nodes: warm white points, brighter and larger toward the summit
+  for (const layer of L.concat([[sub]])) for (const n of layer) {
+    const p = P(n), r = w(0.0062 + 0.0011 * n.k);
+    let g = e.createRadialGradient(...p, 0, ...p, r * 2.6);
+    g.addColorStop(0, rgba(HOT, 1)); g.addColorStop(0.3, rgba(WARM, 0.9)); g.addColorStop(0.5, rgba(CYAN, 0.22)); g.addColorStop(1, rgba(CYAN, 0));
+    e.fillStyle = g; e.beginPath(); e.arc(...p, r * 2.6, 0, 7); e.fill();
+  }
+
+  // the film's glowing disc under the base layer
+  { const gc = P({ x: 0.5, y: 0.868 });
+    const g = e.createRadialGradient(...gc, 0, ...gc, u(0.42));
+    g.addColorStop(0, rgba(CYAN, 0.16)); g.addColorStop(0.7, rgba(CYAN, 0.05)); g.addColorStop(1, rgba(CYAN, 0));
+    e.save(); e.translate(...gc); e.scale(1, 0.09); e.translate(-gc[0], -gc[1]);
+    e.fillStyle = g; e.beginPath(); e.arc(...gc, u(0.42), 0, 7); e.fill(); e.restore();
+    e.strokeStyle = rgba(CYAN, 0.22); e.lineWidth = w(0.0022);
+    e.beginPath(); e.ellipse(...gc, u(0.40), u(0.026), 0, 0, 7); e.stroke(); }
+  }
+  // ---- orbits: drawn in two halves so the back half sits behind the core and the front half crosses in front of it
+  const rings = [
+    { rx: 0.225, ry: 0.050, tilt: -0.13, col: RING, w: 0.0056, dots: false, a: 0.95, sat: 0.45 },
+    { rx: 0.250, ry: 0.070, tilt: 0.24, col: CYAN, w: 0.0040, dots: false, a: 0.8, sat: 3.75 },
+    { rx: 0.262, ry: 0.258, tilt: 0.0, col: null, w: 0.0038, dots: true, a: 0.55, sat: null },
+  ];
+  if (o.flat != null) rings[o.flat] = Object.assign({}, rings[o.flat], { ry: rings[o.flat].rx, tilt: 0, flat: true });
+  const ringOn = (i) => i === 2 ? has('base') && !o.small : (has('ring') && (o.flat == null || o.flat === i));
+  function ringHalf(rg, front) {
+    const c = P(C), n = rg.dots ? 120 : 220;
+    for (let i = 0; i < n; i++) {
+      const t0 = (front ? 0 : Math.PI) + Math.PI * i / n, t1 = t0 + Math.PI / n;
+      const pt = (t) => {
+        const x = Math.cos(t) * rg.rx, y = Math.sin(t) * rg.ry;
+        return [c[0] + u(x * Math.cos(rg.tilt) - y * Math.sin(rg.tilt)), c[1] + u(x * Math.sin(rg.tilt) + y * Math.cos(rg.tilt))];
+      };
+      // dotted sphere: gold on the left turning cyan on the right (the film's big dotted orbit)
+      const col = rg.col || GOLD.map((v, q) => Math.round(v + (CYAN[q] - v) * (0.5 + 0.5 * Math.cos(t0 + Math.PI))));
+      const fade = front || rg.flat ? 1 : 0.55;
+      if (rg.dots) {
+        if (i % 2) continue;
+        const p = pt(t0), r = w(rg.w * (0.75 + 0.5 * Math.max(0, Math.cos(t0 - 0.4))));
+        e.fillStyle = rgba(col, rg.a * fade); e.beginPath(); e.arc(...p, r, 0, 7); e.fill();
+      } else {
+        e.strokeStyle = rgba(col, rg.a * fade * (rg.flat ? 0.8 : 0.55 + 0.45 * Math.abs(Math.sin(t0)))); e.lineWidth = w(rg.w * (rg.flat ? 1.5 : 1));
+        e.beginPath(); e.moveTo(...pt(t0)); e.lineTo(...pt(t1)); e.stroke();
+      }
+    }
+    if (front && rg.sat != null) {          // a bright satellite riding each solid orbit, with a short comet tail
+      for (let j = 0; j < 26; j++) {
+        const t = rg.sat - j * 0.028, x = Math.cos(t) * rg.rx, y = Math.sin(t) * rg.ry;
+        const p = [c[0] + u(x * Math.cos(rg.tilt) - y * Math.sin(rg.tilt)), c[1] + u(x * Math.sin(rg.tilt) + y * Math.cos(rg.tilt))];
+        e.fillStyle = rgba(j ? rg.col : HOT, (1 - j / 26) * 0.9); e.beginPath(); e.arc(...p, w(0.0085 * (1 - j / 30)), 0, 7); e.fill();
+      }
+    }
+  }
+  rings.forEach((rg, i) => ringOn(i) && ringHalf(rg, false));
+
+  // ---- the core: a hot white centre, gold body, a soft halo and the film's horizontal lens line
+  const c = P(C);
+  if (has('core')) {
+  let g = e.createRadialGradient(...c, 0, ...c, u(0.30));
+  g.addColorStop(0, rgba(GOLD, 0.55)); g.addColorStop(0.25, rgba(GOLD, 0.16)); g.addColorStop(1, rgba(GOLD, 0));
+  e.fillStyle = g; e.beginPath(); e.arc(...c, u(0.30), 0, 7); e.fill();
+  g = e.createRadialGradient(c[0] - u(0.012), c[1] - u(0.014), 0, ...c, u(0.068 * cs));
+  g.addColorStop(0, rgba([255, 255, 250], 1)); g.addColorStop(0.45, rgba(HOT, 1)); g.addColorStop(0.8, rgba(GOLD, 0.95)); g.addColorStop(1, rgba([243, 181, 74], 0));
+  e.fillStyle = g; e.beginPath(); e.arc(...c, u(0.068 * cs), 0, 7); e.fill();
+  const lw = u(0.62), lh = u(0.006);
+  g = e.createLinearGradient(c[0] - lw / 2, 0, c[0] + lw / 2, 0);
+  g.addColorStop(0, rgba(GOLD, 0)); g.addColorStop(0.5, rgba(HOT, 0.75)); g.addColorStop(1, rgba(GOLD, 0));
+  e.fillStyle = g; e.beginPath(); e.ellipse(...c, lw / 2, lh, 0, 0, 7); e.fill();
+  }
+
+  rings.forEach((rg, i) => ringOn(i) && ringHalf(rg, true));
+
+  // ---- composite: wide bloom + tight bloom + the sharp layer
+  X.globalCompositeOperation = 'lighter';
+  X.filter = `blur(${Math.round(S * 0.035)}px)`; X.globalAlpha = 0.75; X.drawImage(E, 0, 0);
+  X.filter = `blur(${Math.round(S * 0.009)}px)`; X.globalAlpha = 0.7; X.drawImage(E, 0, 0);
+  X.filter = 'none'; X.globalAlpha = 1; X.drawImage(E, 0, 0);
+  X.globalCompositeOperation = 'source-over';
+
+  // ---- dither (kills gradient banding on the phone)
+  if (o.bg === false) return true;
+  const im = X.getImageData(0, 0, S, S), d = im.data, R2 = rng(7);
+  for (let i = 0; i < d.length; i += 4) { const n = (R2() - 0.5) * 2.2; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  X.putImageData(im, 0, 0);
+  return true;
+}
+window.draw = draw;
+window.READY = true;
+</script></body></html>

@@ -23,6 +23,10 @@ html.h8 .h8-page { width: 100%; max-width: 600px; margin: 0 auto; padding: 0 var
 .h8-banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14, 15, 17, .25) 0%, rgba(14, 15, 17, .2) 45%, #0e0f11 100%); }
 .h8-top { position: absolute; left: 0; right: 0; top: calc(var(--safe-t) + 12px); display: flex; justify-content: space-between; align-items: center; gap: 10px; z-index: 1; }
 .h8-brand { min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 700; letter-spacing: .3em; color: #e4e7eb; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
+/* the emblem + wordmark (owner 12-16, intro 3's ending: thin wide letters, warm white) */
+.h8-brand { gap: 9px; margin-left: -6px; }
+.h8-brand .oe { --oe: 52px; margin: -6px 0 -6px -4px; }
+.h8-brand .h8-wm { font-weight: 500; letter-spacing: .4em; color: #f3ead8; text-shadow: 0 0 14px rgba(240, 178, 76, .28), 0 1px 8px rgba(0, 0, 0, .7); }
 .h8-arm { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: flex-end; -webkit-tap-highlight-color: transparent; }
 .h8-arm .pl { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: rgba(14, 15, 17, .7); border: 1px solid #3a3e44; font-size: 12px; line-height: 16px; font-weight: 600; color: #f1f2f4; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .h8-arm i { width: 7px; height: 7px; border-radius: 50%; background: #7d838c; flex: none; }

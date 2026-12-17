@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest?v=1"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
-<link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j8">
+<link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
+<link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -20,8 +20,9 @@
 <link rel="stylesheet" href="obsidian.css">
 <link rel="stylesheet" href="ob2.css">
 <link rel="stylesheet" href="pulse.css?v=2">
-<link rel="stylesheet" href="home8.css?v=1">
-<style>/* THE OPENING FILM (owner's "Olympus Forge", 2026-12-14): full screen over Home, then fades to Home. */
+<link rel="stylesheet" href="home8.css?v=2">
+<link rel="stylesheet" href="emblem.css?v=1">
+<style>/* THE OPENING FILM (owner's pick 12-16: intro 3 'Neural Cascade', from real NQ bars; tools/films/i3.html): full screen over Home, then fades to Home. */
 #forge{position:fixed;inset:0;z-index:2147483000;background:#000;opacity:1;transition:opacity .45s ease;cursor:pointer}
 #forge[hidden]{display:none}
 #forge video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
@@ -38,7 +39,7 @@ html.forge-on,html.forge-on body{overflow:hidden}
      a part with no data says so. Simulated (MFFU sim / eval) profit has its own box and is never in a money total. -->
 <body class="t-obsidian ob2" data-page="home8">
 <div id="forge" hidden aria-hidden="true"><video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback></video><span class="fg-skip">Tap to skip</span></div>
-<script>/* THE OPENING FILM (owner's "Olympus Forge", 2026-12-14): 7 s, once per launch (sessionStorage ren.forge), a tap skips it,
+<script>/* THE OPENING FILM (owner's pick 12-16: intro 3 'Neural Cascade'; was 'Olympus Forge' 12-14): 7 s, once per launch (sessionStorage ren.forge), a tap skips it,
    never with reduced motion, never inside a frame or under automation; ?intro=1 plays it again, ?intro=0 never.
    It never holds Home back: autoplay refused (Low Power Mode), a load error or not started in 2.5 s = straight to Home; hard stop 9 s. */
 (function () {
@@ -61,7 +62,7 @@ html.forge-on,html.forge-on body{overflow:hidden}
   v.addEventListener('ended', end); v.addEventListener('error', end);
   el.addEventListener('click', end); el.addEventListener('touchstart', end, { passive: true });
   d.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') end(); });
-  v.src = 'assets/olympus-forge.mp4?v=1';
+  v.src = 'assets/olympus-cascade.mp4?v=1';
   try { var p = v.play(); if (p && p.catch) p.catch(end); } catch (e) { end(); }
   setTimeout(function () { if (!done && (v.paused || v.currentTime < 0.05)) end(); }, 2500);
   setTimeout(end, 9000);
@@ -73,7 +74,7 @@ html.forge-on,html.forge-on body{overflow:hidden}
   <section class="h8-hero" aria-labelledby="h8T">
     <div class="h8-banner" aria-hidden="true"><img src="assets/olympus-peak-wide.jpg" alt="" width="1600" height="1000" decoding="async" fetchpriority="high"></div>
     <header class="h8-top">
-      <a class="h8-brand" href="index.html" aria-label="Olympus opener">OLYMPUS</a>
+      <a class="h8-brand" href="index.html" aria-label="Olympus opener"><span class="oe" data-emblem aria-hidden="true"></span><span class="h8-wm">OLYMPUS</span></a>
       <a class="h8-arm" id="h8Arm" href="../aegis/ops.html" data-lvl="wait" aria-label="Checking the PC report. Open the Ops page."><span class="pl"><i aria-hidden="true"></i><span id="h8ArmT">Checking…</span></span></a>
     </header>
     <div data-botlight style="position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 54px);min-height:44px"></div><!-- the bot light (botlight.js, night-botlight) -->
@@ -220,6 +221,7 @@ html.forge-on,html.forge-on body{overflow:hidden}
 <script type="module" src="pulse.js?v=1"></script>
 <script type="module" src="home2.js?v=4"></script>
 <script src="botlight.js?v=2" defer></script>
+<script src="emblem.js?v=1" defer></script><!-- the Olympus emblem in the header (owner 12-16, from intro 3) -->
 <script src="../olympus/meter.js" async></script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings) -->
 </body>
 </html>

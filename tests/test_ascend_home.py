@@ -57,7 +57,7 @@ def static():
         t = read(rel)
         hosts = sorted(set(u for u in re.findall(r"https?://[^\s\"'`)<>]+", t) if not u.startswith(FONTS) and u != SVGNS))
         check(f"a. {rel}: no 'BLITZ', no 6+ digit account-like number, no outside host but Google Fonts",
-              "BLITZ" not in t.upper() and not re.search(r"(?<![\w.#-])\d{6,}(?![\w-])", t) and not hosts, hosts[:4])
+              "BLITZ" not in t.upper() and not re.search(r"(?<![\w.#-])\d{6,}(?![\w-])", re.sub(r"z-index:\s*\d+", "", t)) and not hosts, hosts[:4])   # a top-layer z-index is no account number (12-16)
     home = read("home.html")
     check("a. home.html: no red money headline (the old data-tone=\"money.net\" figure is gone), money figures are silver (.fig), the sim box is its own section",
           'data-tone="money.net"' not in home and 'class="fig"' in home and 'class="simbox' in home and "Simulated profit" in home)

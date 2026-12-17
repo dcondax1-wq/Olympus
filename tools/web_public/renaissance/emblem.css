@@ -1,0 +1,31 @@
+/* THE OLYMPUS EMBLEM (owner 12-16 "further develop the Home Screen logo", from intro 3 'Neural Cascade'): a neural peak climbing into a
+   gold core held by two orbits. Four layers (assets/emblem-*.webp, rendered by tools/films/emblem.html); the orbits are real 3D CSS
+   rings (rotateX), so only transform + opacity move and the iPhone runs them on its graphics side. One entrance per session
+   (the cascade climbs, the core lights, the orbits fade in), then the orbits turn for about a minute and stop. Reduced motion: still. */
+.oe { --oe: 40px; position: relative; display: inline-block; flex: none; width: var(--oe); height: var(--oe); }
+.oe img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+.oe .oe-core { transform-origin: 50% 35.5%; }
+.oe .oe-r0 { transform-origin: 50% 35.5%; transform: rotate(-7.45deg) rotateX(77.2deg) rotate(25deg); }
+.oe .oe-r1 { transform-origin: 50% 35.5%; transform: rotate(13.75deg) rotateX(73.7deg) rotate(214deg); }
+
+@keyframes oeClimb { from { clip-path: inset(100% 0 0 0); opacity: .2; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
+@keyframes oeIgnite { 0% { opacity: 0; transform: scale(.25); } 60% { opacity: 1; transform: scale(1.14); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes oeFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes oeSpin0 { from { transform: rotate(-7.45deg) rotateX(77.2deg) rotate(25deg); } to { transform: rotate(-7.45deg) rotateX(77.2deg) rotate(385deg); } }
+@keyframes oeSpin1 { from { transform: rotate(13.75deg) rotateX(73.7deg) rotate(214deg); } to { transform: rotate(13.75deg) rotateX(73.7deg) rotate(-146deg); } }
+@keyframes oeBreathe { from { opacity: 1; } to { opacity: .8; } }
+
+/* the entrance (emblem.js adds .oe-in once per session, after the opening film) */
+.oe.oe-in .oe-base { animation: oeClimb 760ms cubic-bezier(.165, .84, .44, 1) both; }
+.oe.oe-in .oe-core { animation: oeIgnite 520ms cubic-bezier(.19, 1, .22, 1) 560ms both, oeBreathe 4.8s ease-in-out 1.6s 8 alternate; }
+.oe.oe-in .oe-r0 { animation: oeFade 420ms ease-out 820ms both, oeSpin0 16s linear 820ms 3; }
+.oe.oe-in .oe-r1 { animation: oeFade 420ms ease-out 900ms both, oeSpin1 23s linear 900ms 2; }
+/* later visits this session: no entrance, the orbits still turn a while */
+.oe.oe-idle .oe-core { animation: oeBreathe 4.8s ease-in-out 8 alternate; }
+.oe.oe-idle .oe-r0 { animation: oeSpin0 16s linear 3; }
+.oe.oe-idle .oe-r1 { animation: oeSpin1 23s linear 2; }
+
+@media (prefers-reduced-motion: reduce) {
+  .oe.oe-in .oe-base, .oe.oe-in .oe-core, .oe.oe-in .oe-r0, .oe.oe-in .oe-r1,
+  .oe.oe-idle .oe-core, .oe.oe-idle .oe-r0, .oe.oe-idle .oe-r1 { animation: none; }
+}
