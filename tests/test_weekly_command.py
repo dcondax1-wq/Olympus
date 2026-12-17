@@ -200,8 +200,8 @@ def node_part():
           and [r[3] for r in bw["evening"][1]] == ["done", "done", "done"], bw)
     check("b. no PC report: the 50K bot's usual hours (labelled 'usual hours', 'later' at 1:40 AM), no ATLAS row (its hours come only from the report); a Saturday is a weekend with no rows",
           bw["none"] == [False, [["Zlarior", "02:00", "15:30", "later", "usual hours", ""], [M, "09:30", "16:00", "later", "regular hours, holidays not checked", ""]]] and bw["sat"] == [True, []], bw)
-    check("b. ATLAS's window on another day reads 'Not today · next window Fri 9:30 AM – 11:00 AM'; an open window known only by its end keeps that end",
-          ["ATLAS", "", "", "off", "PC report", "Not today · next window Fri 9:30 AM – 11:00 AM"] in bw["atlasFri"][1] and bw["open"][1][0] == ["Zlarior", "02:00", "15:30", "now", "PC report", ""], bw)
+    check("b. ATLAS's window on another day reads 'Not today. Next window Fri 9:30 AM – 11:00 AM'; an open window known only by its end keeps that end",
+          ["ATLAS", "", "", "off", "PC report", "Not today. Next window Fri 9:30 AM – 11:00 AM"] in bw["atlasFri"][1] and bw["open"][1][0] == ["Zlarior", "02:00", "15:30", "now", "PC report", ""], bw)
 
 
 # ------------------------------------------------------------------------------------------------ c. browser
@@ -421,7 +421,7 @@ def browser():
             check("c. Today's Next up names the next event and how soon (the weekly team sync at 1:30 PM, 2 h 48 min after 10:42)",
                   "FIXTURE team sync" in r["next"] and "1:30 PM" in r["next"] and "in 2 h 48 min" in r["next"], r["next"])
             check("c. Today's Time blocks start with the bots: the 50K bot's usual hours 2:00 AM - 3:30 PM (no PC report here) and the cash session on a weekday, 'Market closed' on a weekend",
-                  (len(r["bots"]) == 2 and r["bots"][0].startswith("Zlarior 2:00 AM – 3:30 PM · usual hours") and r["bots"][1].startswith("NQ market (cash session) 9:30 AM – 4:00 PM"))
+                  (len(r["bots"]) == 2 and r["bots"][0].startswith("Zlarior 2:00 AM – 3:30 PM (usual hours)") and r["bots"][1].startswith("NQ market (cash session) 9:30 AM – 4:00 PM"))
                   if weekday else (len(r["bots"]) == 1 and r["bots"][0].startswith("Market closed")), r["bots"])
             check("c. Today never suggests the same task twice (the focus suggestion is left out of the top-3 suggestions)", r["sug"] and len(r["sug"]) == len(set(r["sug"])), r["sug"])
             check("c. Today's Tasks end with the Later row (the backlog: upcoming, inbox, someday)", any(x.startswith("Upcoming") for x in r["later"]) and any(x.startswith("Inbox") for x in r["later"]), r["later"])

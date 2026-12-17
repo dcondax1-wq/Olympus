@@ -72,7 +72,7 @@ function botsBlock(day, T) {
     : wcChip(r.market ? 'Closed' : isT ? 'Done for today' : 'Done', 'line'));
   box.appendChild(h('ul', { class: 'wc-bots' }, B.rows.map((r) => h('li', {},
     h('i', { class: 'cb' + (r.state === 'done' || r.state === 'off' ? ' off' : ''), 'aria-hidden': 'true' }),
-    h('span', {}, h('b', { text: r.name }), h('span', { class: 'wc-meta', text: r.note ? `${r.note} · ${r.src}` : `${r.a ? range(r.a, r.z) : 'until ' + C.fmtTime(r.z)} · ${r.src}` })),
+    h('span', {}, h('b', { text: r.name }), h('span', { class: 'wc-meta', text: r.note ? `${r.note} (${r.src})` : `${r.a ? range(r.a, r.z) : 'Until ' + C.fmtTime(r.z)} (${r.src})` })),
     chipOf(r)))));
   return box;
 }
@@ -103,7 +103,7 @@ function nextCard(day, T) {
   const x = cur || nx;
   if (!x) return h('div', { class: 'wc-next none', id: 'wcNext', role: 'status' }, h('span', {}, h('span', { class: 'k', text: isT ? 'Next up' : 'First up' }), h('b', { text: isT ? 'Nothing else scheduled today' : 'Nothing scheduled' }), h('span', { class: 'wc-meta', text: 'Tap Add to put an event or a timed task on the day.' })));
   const w = whereOf(x), mins = (nd === T.day ? 0 : 1440) + C.toMin(x.start) - T.min;
-  const when = cur ? `Now · until ${C.fmtTime(C.toHm(endOf(cur)))}` : isT ? `${nd === T.day ? '' : 'Tomorrow '}${C.fmtTime(x.start)} · in ${C.fmtDur(mins)}` : C.fmtTime(x.start) + (x.end && x.kind !== 'econ' ? ' – ' + C.fmtTime(x.end) : '');
+  const when = cur ? `Until ${C.fmtTime(C.toHm(endOf(cur)))}` : isT ? `${nd === T.day ? '' : 'Tomorrow '}${C.fmtTime(x.start)}, in ${C.fmtDur(mins)}` : C.fmtTime(x.start) + (x.end && x.kind !== 'econ' ? ' – ' + C.fmtTime(x.end) : '');
   const then = cur && nx ? `Then ${C.fmtTime(nx.start)}: ${nx.title}` : '';
   return h('button', { type: 'button', class: 'wc-next', id: 'wcNext', onclick: () => openItem(x), 'aria-label': `${cur ? 'Now' : isT ? 'Next up' : 'First up'}: ${x.title}, ${when}` }, h('i', { class: 'cb', 'aria-hidden': 'true' }),
     h('span', {}, h('span', { class: 'k', text: cur ? 'Now' : isT ? 'Next up' : 'First up' }), h('b', { text: x.title }), h('span', { class: 'wc-meta', text: when }),
@@ -114,7 +114,7 @@ function focusPanel(day, T, sug) {
   if (f) p.appendChild(h('p', { class: 'wc-focus', text: f }));
   if (sug && !f && !dismissed.has(day + '|f|' + sug.task)) {
     p.appendChild(h('p', { class: 'wc-focus none', text: 'The one outcome that would make this day count.' }));
-    p.appendChild(h('div', { class: 'wc-sug', role: 'group', 'aria-label': 'Suggested focus' }, h('span', { class: 'k', text: 'Suggested' }), h('b', { text: sug.text }), h('span', { class: 'why', text: 'Why: ' + sug.why }),
+    p.appendChild(h('div', { class: 'wc-sug', role: 'group', 'aria-label': 'Suggested focus' }, h('span', { class: 'k', text: 'Suggested' }), h('b', { text: sug.text }), h('span', { class: 'why', text: 'Why: ' + sug.why.replace(/ · /g, ', ') }),
       h('div', { class: 'wc-btns' }, wcBtn('Accept', () => { const u = snap(); C.setDayFocus(A.st, day, sug.text); commit('Focus set', u); }), wcBtn('Not now', () => { dismissed.add(day + '|f|' + sug.task); A.render(); }, 'soft'))));
   } else if (!f) p.appendChild(wcEmpty('No focus set: the one outcome that would make this day count.', 'Set focus', () => editFocus(day)));
   return p;
@@ -133,7 +133,7 @@ function top3Panel(day, T, top, fsug) {
     /* never the same task twice on the page: the focus suggestion (while it waits for Accept) is left out here */
     const have = new Set(top.map((x) => x.task).filter(Boolean)), showF = fsug && !C.dayFocusOf(A.st, day) && !dismissed.has(day + '|f|' + fsug.task) ? fsug.task : '';
     sugs = C.top3(A.tasks, day).suggested.filter((s) => !have.has(s.t.id) && s.t.id !== showF && !dismissed.has(day + '|t|' + s.t.id)).slice(0, 3 - top.length);
-    for (const s of sugs) ul.appendChild(h('li', { class: 'wc-row sug sug2' }, h('span', { class: 'main' }, h('span', { class: 't', text: s.t.text }), h('span', { class: 'wc-meta', text: 'Suggested · ' + s.why })),
+    for (const s of sugs) ul.appendChild(h('li', { class: 'wc-row sug sug2' }, h('span', { class: 'main' }, h('span', { class: 't', text: s.t.text }), h('span', { class: 'wc-meta', text: 'Suggested: ' + s.why.replace(/ · /g, ', ') })),
       h('div', { class: 'wc-btns' },
         h('button', { type: 'button', class: 'x', onclick: () => { dismissed.add(day + '|t|' + s.t.id); A.render(); }, 'aria-label': 'Not now: ' + s.t.text, title: 'Not now' }, icon('x')),
         wcBtn('Add', () => {
@@ -171,7 +171,7 @@ function schedule(day, T, it) {
       const inGap = !nowDone && prevEnd <= T.min && T.min < s;
       if (!nowDone && (prevEnd > T.min || inGap)) { ol.appendChild(nowRow()); nowDone = true; }
       const g0 = inGap ? T.min : prevEnd;
-      if (s - g0 >= 15) ol.appendChild(h('li', { class: 'hr' }, h('span', { text: C.fmtTime(C.toHm(g0)) }), h('i', { text: `Free · ${C.fmtDurS(s - g0)}` })));
+      if (s - g0 >= 15) ol.appendChild(h('li', { class: 'hr' }, h('span', { text: C.fmtTime(C.toHm(g0)) }), h('i', { text: `Free for ${C.fmtDurS(s - g0)}` })));
     }
     if (!nowDone && s > T.min) { ol.appendChild(nowRow()); nowDone = true; }
     const r = apptRow(x, day, T);
@@ -193,7 +193,7 @@ function checklist(day, T, D) {
     if (t.time) chips.push(wcChip(C.fmtTime(t.time), 'line'));
     if (t.prio) chips.push(wcChip('P' + t.prio, t.prio === 1 ? 'blue' : 'line'));
     return h('li', { class: 'wc-row' + (t.done ? ' done' : '') }, wcCheck(t.done, (t.done ? 'Mark not done: ' : 'Done: ') + t.text, () => toggleDone(t.id)),
-      h('button', { type: 'button', class: 'main', onclick: () => openTask(t.id) }, h('span', { class: 't', text: t.text }), late ? h('span', { class: 'wc-meta late', text: 'Overdue · since ' + C.dayWordLc(t.due, T.day) }) : null),
+      h('button', { type: 'button', class: 'main', onclick: () => openTask(t.id) }, h('span', { class: 't', text: t.text }), late ? h('span', { class: 'wc-meta late', text: 'Overdue since ' + C.dayWordLc(t.due, T.day) }) : null),
       chips.length ? h('span', { class: 'r', style: 'display:flex;gap:4px' }, chips) : null);
   };
   if (!all.length) p.appendChild(wcEmpty(`No tasks for ${isT ? 'today' : md(day)}.`, 'Add task', () => addTaskFor(day)));

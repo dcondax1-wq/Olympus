@@ -333,8 +333,8 @@ def flows(p, origin):
     check("c. Today: nothing fixed over the page but the tab bar and the one-thumb Add button (night 12-17: bottom right, above the tab bar, never a bar)", not r["fixed"], r["fixed"])
     check("c. Daily: the schedule shows his event, the timed task, the bot's high-impact news (FIXTURE CPI at 2:00 PM, from nq/news_week.json) and a Plan my day button",
           "FIXTURE dentist" in r["sched"] and "FIXTURE call Joe" in r["sched"] and "FIXTURE CPI release" in r["sched"] and "2:00 PM" in r["sched"] and "Plan my day" in r["sched"], r["sched"][:600])
-    check("c. Daily: top 3 suggestions carry their reason ('Suggested ·'), the suggested focus says 'Why:', the overdue task is on the checklist marked Overdue",
-          "Suggested ·" in r["top3"] and "Why:" in r["focus"] and "FIXTURE pay invoice" in r["list"] and "Overdue" in r["list"], r)
+    check("c. Today: top 3 suggestions carry their reason ('Suggested:'), the suggested focus says 'Why:', the overdue task is on the checklist marked Overdue",
+          "Suggested:" in r["top3"] and "Why:" in r["focus"] and "FIXTURE pay invoice" in r["list"] and "Overdue" in r["list"], r)
     # quick create > Task: the parser, then ONE task on the phone
     p.click("#wcAdd"); p.wait_for_timeout(300)
     p.click("#sheet .wc-qc button:has-text('Task')"); p.wait_for_timeout(300)

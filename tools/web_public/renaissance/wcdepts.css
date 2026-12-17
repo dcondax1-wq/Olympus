@@ -96,7 +96,7 @@
 .wd-mtop > svg { width: 28px; height: 28px; color: var(--wc-blue); stroke-width: 1.7; margin-top: var(--wc-s2); }
 .wd-mtx { min-width: 0; display: flex; flex-direction: column; gap: var(--wc-s1); }
 .wd-eyerow { display: flex; align-items: center; justify-content: space-between; gap: var(--wc-s2); min-height: 44px; }
-.wd-eye { font-size: var(--wc-fs-min); line-height: 16px; font-weight: 700; letter-spacing: .06em; color: var(--wc-blue-t); }
+.wd-eye { font-size: var(--wc-fs-small); line-height: 18px; font-weight: 600; color: var(--wc-blue-t); }
 .wd-kind { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 var(--wc-s3); border: 1px solid var(--wc-border); border-radius: var(--wc-r-s);
   background: var(--wc-surface); color: var(--wc-text); font: inherit; font-size: var(--wc-fs-meta); font-weight: 600; white-space: nowrap; }
 .wd-kind > span { display: inline-flex; align-items: center; gap: var(--wc-s1); }

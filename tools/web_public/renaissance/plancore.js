@@ -159,7 +159,7 @@ export function botWindows(cards, day, today, nowMin, name) {
   else if (aw && aw.open && day === today) { const Z1 = at(aw.z); out.push({ name: 'ATLAS', a: '', z: Z1.day === day ? Z1.time : '23:59', state: 'now', src: 'PC report', note: '', market: false }); }
   else if (aw && !aw.open && aw.wd && day === today) {
     const W = WD.findIndex((x) => x.toLowerCase() === aw.wd), nx = addDays(ed, (W - w + 7) % 7 || 7), a1 = etToLocal(nx, aw.a), z1 = etToLocal(nx, aw.z);
-    out.push({ name: 'ATLAS', a: '', z: '', state: 'off', src: 'PC report', note: `Not today · next window ${WD[dow(a1.day)]} ${fmtTime(a1.time)} – ${fmtTime(z1.time)}`, market: false });
+    out.push({ name: 'ATLAS', a: '', z: '', state: 'off', src: 'PC report', note: `Not today. Next window ${WD[dow(a1.day)]} ${fmtTime(a1.time)} – ${fmtTime(z1.time)}`, market: false });
   }
   row('NQ market (cash session)', CASH_HOURS[0], CASH_HOURS[1], 'regular hours, holidays not checked', true);
   return { weekend: false, rows: out };

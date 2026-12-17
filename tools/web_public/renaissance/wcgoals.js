@@ -103,7 +103,7 @@ function mainCard(v, today) {
   return h('section', { class: 'wc-panel wd-main', 'aria-label': 'Main goal' },
     h('div', { class: 'wd-mtop' }, wico('target', 'xl'),
       h('div', { class: 'wd-mtx' },
-        h('div', { class: 'wd-eyerow' }, h('span', { class: 'wd-eye', text: v.kind === 'project' ? 'MAIN PROJECT' : 'MAIN GOAL' }),
+        h('div', { class: 'wd-eyerow' }, h('span', { class: 'wd-eye', text: v.kind === 'project' ? 'Main project' : 'Main goal' }),
           h('button', { type: 'button', class: 'wd-kind', onclick: v.open, 'aria-label': 'Open ' + (it.name || it.title) }, h('span', {}, wico(v.kind === 'project' ? 'folder' : 'target', 'sm'), v.label))),
         h('h3', { text: it.name || it.title }), v.why ? h('p', { text: v.why }) : null)),
     h('div', { class: 'wc-prog' }, h('span', { text: 'Progress' }), h('b', { text: v.pct == null ? '—' : v.pct + '%' })),

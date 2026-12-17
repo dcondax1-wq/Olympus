@@ -420,8 +420,8 @@ def browser():
               done: document.querySelectorAll('.wd-road > li.st-done').length, dep: [...document.querySelectorAll('.wd-road em')].map((e) => e.textContent.trim()),
               tabs: [...document.querySelectorAll('.wd-tabs button')].map((b) => b.textContent.trim()), al: [...document.querySelectorAll('.wd-alh b')].map((b) => b.textContent),
               ms: document.querySelectorAll('.wd-ms > li.done').length })""")
-            check("c. Goals = reference 05: tabs Overview · Projects · Goals · Roadmap · Archive, MAIN GOAL card (4 / 6 milestones, Nov 20 – Mar 31, 2027, 107 days left)",
-                  g["tabs"] == ["Overview", "Projects", "Goals", "Roadmap", "Archive"] and g["eye"] == "MAIN GOAL" and g["h"] == "Launch the trading course"
+            check("c. Goals = reference 05: tabs Overview · Projects · Goals · Roadmap · Archive, Main goal card (4 / 6 milestones, Nov 20 – Mar 31, 2027, 107 days left)",
+                  g["tabs"] == ["Overview", "Projects", "Goals", "Roadmap", "Archive"] and g["eye"] == "Main goal" and g["h"] == "Launch the trading course"
                   and g["stats"] == ["4 / 6", "Nov 20 – Mar 31, 2027", "107 days left"] and g["ms"] == 4, g)
             check("c. Goals: the roadmap numbers 6 steps, 4 done, each '(depends on ...)'; Weekly Alignment = Today's Focus, Blockers, Review Date",
                   g["road"] == 6 and g["done"] == 4 and len(g["dep"]) == 5 and g["dep"][0] == "(depends on Outline)" and g["al"] == ["Today's Focus", "Blockers", "Review Date"], g)

@@ -114,7 +114,7 @@ export function bar(pct, label) { const b = h('div', { class: 'bar', role: 'prog
 export function savedNote(e) {
   clear(e); e.className = 'saved' + (A.saveOk ? '' : ' bad');
   const t = A.savedAt ? new Date(A.savedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
-  e.append(icon('phone'), h('span', { text: A.saveOk ? `Saved on this phone${t ? ' · ' + t : ''} · not synced · back up in Settings` : 'Could not save on this phone (storage full or private mode): export a backup' }));
+  e.append(icon('phone'), h('span', { text: A.saveOk ? `Saved on this phone${t ? ' at ' + t : ''}, not synced. Back it up in More, Settings.` : 'Could not save on this phone (storage full or private mode): export a backup' }));
 }
 export const savedEl = () => { const e = h('p', { 'data-saved': '' }); savedNote(e); return e; };
 export const money = (v) => (v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US'));
@@ -357,7 +357,7 @@ export function wcEmpty(text, label, onclick, extra) {
   return h('div', { class: 'wc-empty' }, h('p', { text }), label && onclick ? wcBtn(label, onclick, 'soft', 'plus') : null, extra || null);
 }
 /** the footer link of a panel ('All tasks (12) ›') */
-export const wcMore = (label, onclick) => h('button', { type: 'button', class: 'wc-more', onclick }, label, icon('chev-r'));
+export const wcMore = (label, onclick) => h('button', { type: 'button', class: 'wc-more', onclick }, label);   // no arrow after link text (house rules 12-17)
 /** sub-tabs like reference 05 (Overview Projects Goals ...): opts [[value, label]], the selected one black + a thin blue underline */
 export function wcTabs(opts, value, onpick, label) {
   return h('div', { class: 'wc-tabs', role: 'group', 'aria-label': label || 'Sections' }, opts.map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(String(v) === String(value)), onclick: () => onpick(v) }, l)));
@@ -369,7 +369,7 @@ export function wcStrip(days, sel, onpick, marks, today) {
     const m = (marks && marks(d)) || {}, bits = [C.dayLong(d)];
     if (m.ev) bits.push('has appointments'); if (m.dl) bits.push(m.dl === 'late' ? 'a deadline passed' : 'a deadline');
     return h('button', { type: 'button', class: d === T ? 'today' : '', 'aria-pressed': String(d === sel), 'aria-label': bits.join(', '), onclick: () => onpick(d) },
-      h('span', { class: 'wd', text: C.WD[C.dow(d)].toUpperCase() }), h('span', { class: 'dn', text: String(Number(d.slice(8))) }),
+      h('span', { class: 'wd', text: C.WD[C.dow(d)] }), h('span', { class: 'dn', text: String(Number(d.slice(8))) }),
       m.ev ? h('i', { class: 'ev', 'aria-hidden': 'true' }) : null, m.dl ? h('i', { class: 'dl' + (m.dl === 'late' ? ' late' : ''), 'aria-hidden': 'true' }) : null);
   }));
 }

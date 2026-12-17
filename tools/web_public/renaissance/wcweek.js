@@ -254,9 +254,9 @@ function reviewFold(T, ws, we, cur) {
   const live = A.st.habits.filter((x) => !x.archived), wins = C.winsOfWeek(A.st, ws).length + (cur ? liveWins().length : 0), wait = C.waitingOpen(A.st, A.tasks).length;
   const R = C.weekPlan(A.st, ws).review, wrote = !!(lines(R.done).length || lines(R.problems).length || lines(R.next).length);
   const pl = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-  const bits = [pl(live.length, 'habit', 'habits'), pl(wins, 'win', 'wins'), `${wait} waiting on`, wrote ? 'review written' : 'review to write'];
+  const bits = [pl(live.length, 'habit', 'habits'), pl(wins, 'win', 'wins'), `${wait} waiting on`, wrote ? 'the review written' : 'the review to write'];
   const d = h('details', { class: 'wc-fold', id: 'wcReviewFold', open: reviewOpen || null },
-    h('summary', {}, icon('pen'), h('span', { class: 'ft' }, h('b', { text: 'Review the week' }), h('span', { text: bits.join(' · ') })), icon('chev-d')),
+    h('summary', {}, icon('pen'), h('span', { class: 'ft' }, h('b', { text: 'Review the week' }), h('span', { text: bits.slice(0, -1).join(', ') + ' and ' + bits[bits.length - 1] })), icon('chev-d')),
     h('div', { class: 'wc-fold-b' }, habitsPanel(T, ws, we), winsPanel(T, ws, cur), waitingPanel(T), reviewPanel(T, ws, we)));
   d.querySelector('summary > svg:last-child').setAttribute('class', 'chev');
   d.addEventListener('toggle', () => { reviewOpen = d.open; });
@@ -285,7 +285,7 @@ function goalsPanel(T, ws) {
   if (!G.length) { p.appendChild(wcEmpty('No weekly goals yet: up to five outcomes for this week, each tied to a bigger goal.', 'Add weekly goal', () => addWeeklyGoal(ws))); return p; }
   const ctx = { tasks: A.tasks, goals: A.st.goals, fin: A.fin, paid: A.paid, accts: { lit: A.M && A.M.lit, atlas: A.M && A.M.atlas } };
   p.appendChild(h('ul', { class: 'wc-list' }, G.map((g) => {
-    const chain = C.goalChain(A.st.goals, g), pr = C.goalProgress(g, ctx), meta = [chain.length ? 'For ' + chain[0].title : '', !g.done && pr.pct != null ? pr.pct + '%' : ''].filter(Boolean).join(' · ');
+    const chain = C.goalChain(A.st.goals, g), pr = C.goalProgress(g, ctx), meta = [chain.length ? 'For ' + chain[0].title : '', !g.done && pr.pct != null ? pr.pct + '%' : ''].filter(Boolean).join(', ');
     return h('li', { class: 'wc-row' + (g.done ? ' done' : '') }, wcCheck(g.done, (g.done ? 'Not done: ' : 'Done: ') + g.title, () => { const u = snap(); g.done = !g.done; commit(g.done ? 'Weekly goal done' : 'Goal reopened', u); }),
       h('button', { type: 'button', class: 'main', onclick: () => A.openGoal && A.openGoal(g.id), 'aria-label': meta ? `${g.title}, ${meta}` : g.title }, h('span', { class: 't', text: g.title }), meta ? h('span', { class: 'wc-meta', text: meta }) : null));
   })));
@@ -314,7 +314,7 @@ function upcoming(T, ws, we, cur) {
     const late = C.isOverdue(t, T.day);
     return h('li', { class: 'wc-row' }, wcCheck(false, 'Done: ' + t.text, () => toggleDone(t.id)),
       h('button', { type: 'button', class: 'main', onclick: () => openTask(t.id) }, h('span', { class: 't', text: t.text })),
-      t.due ? h('span', { class: 'r' + (late ? ' late' : ' m'), text: late ? 'Late · ' + md(t.due).slice(5) : md(t.due) }) : h('span', { class: 'r m', text: 'Anytime' }));
+      t.due ? h('span', { class: 'r' + (late ? ' late' : ' m'), text: late ? 'Late: ' + md(t.due).slice(5) : md(t.due) }) : h('span', { class: 'r m', text: 'Anytime' }));
   })));
   p.appendChild(wcMore(`Every list in Later (${open.length} open)`, () => A.go('tasks')));
   return p;
