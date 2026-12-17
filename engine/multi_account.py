@@ -1467,6 +1467,12 @@ class AccountRouter:
             p = G.clock_problem(bot, c)
             if p:
                 out.append(p)
+            if c.get("order_sanity") and all(ent.get(k) is not None for k in ("entry", "stop", "target")):
+                # the model trade's own sanity (stop on the wrong side, stop over max_stop_pts, under min_rr): the same signal the
+                # bot's own account refuses; checked at 1 micro so this account's size caps stay its own (qty_for, the adapter)
+                d = 1 if int(ent.get("dir") or 0) == 1 else -1
+                out += [x for x in G.sanity({"side": "buy" if d == 1 else "sell", "qty": 1, "entry": ent["entry"], "stop": ent["stop"],
+                                             "target": ent["target"]}, None, None, c)]
             if out:
                 return "GUARD " + "; ".join(out)
         except Exception as e:  # noqa: BLE001
