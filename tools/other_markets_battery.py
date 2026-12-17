@@ -10,6 +10,7 @@ live_model*.json, the live bot, amt.py / tpo.py / xmarket.py or any NQ / ES data
     python -X utf8 tools/other_markets_battery.py MCL --seeds 200  # fewer coin-flip seeds (default 1000, about a second)
     python -X utf8 tools/other_markets_battery.py nq-check         # NQ through this loader = research/day-1215-amt/results.json
     python -X utf8 tools/other_markets_battery.py selftest         # the whole chain on a SYNTHETIC gold export (temp folder)
+    python -X utf8 tools/other_markets_battery.py all              # every exported market (MGC MCL M2K MYM 6E ZN) + one summary
     python -X utf8 tools/other_markets.py MGC --battery            # the same, from the LIT tool
 
 How a market is run (pre-registered here, nothing tuned on results):
@@ -733,9 +734,43 @@ def selftest(seeds: int = 200, log=print) -> dict:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+ALL_MARKETS = ("MGC", "MCL", "M2K", "MYM", "6E", "ZN")      # the owner's export list (docs/OTHER_MARKETS.md), NQ / ES not included
+
+
+def run_all(data_dir: str = DATA, seeds: int = SEEDS, out_dir: str = OUT_DIR, log=print) -> int:
+    """Every market of ALL_MARKETS that has a NinjaTrader export or imported files: import if new, the battery, one summary.
+    Exit 2 (with the export steps) when none has data yet."""
+    done = {}
+    for sym in ALL_MARKETS:
+        if not (NI.find_exports(sym, data_dir) or os.path.exists(os.path.join(data_dir, f"{sym}_5m.csv"))):
+            continue
+        if not OM.ensure_data(sym, data_dir, log=log):
+            continue
+        try:
+            done[sym] = (run(sym, data_dir, seeds, None, out_dir, log=log) or {}).get("summary", {})
+        except Exception as e:                      # one bad export must not hide the others
+            log(f"{sym}: battery failed ({type(e).__name__}: {e})")
+            done[sym] = {"ERROR": [str(e)]}
+    if not done:
+        log("No other-market export yet. In NinjaTrader: Tools > Historical Data > Export, instrument '<SYM> ##-##' "
+            f"({' / '.join(ALL_MARKETS)}), Last, Minute 1, 01/01/2021 to today, save into the bot's data folder "
+            "(docs/OTHER_MARKETS.md), then run this again.")
+        return 2
+    log("")
+    log("ALL MARKETS (battery; LIT itself: tools/other_markets.py <SYM>):")
+    for sym, sm in done.items():
+        if "ERROR" in sm:
+            log(f"  {sym:4s} ERROR {sm['ERROR'][0]}")
+            continue
+        p, w, f = sm.get("PASS", []), sm.get("WEAK", []), sm.get("FAIL", [])
+        log(f"  {sym:4s} {len(p)} PASS{' (' + ', '.join(p) + ')' if p else ''} | {len(w)} WEAK{' (' + ', '.join(w) + ')' if w else ''}"
+            f" | {len(f)} FAIL")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="AMT / Market Profile rule battery on another market (paper research only)")
-    ap.add_argument("sym", help=" | ".join(MARKETS) + " | nq-check | selftest")
+    ap.add_argument("sym", help=" | ".join(MARKETS) + " | all | nq-check | selftest")
     ap.add_argument("--data-dir", "--data", dest="data_dir", default=DATA, help="folder with <SYM>_5m.csv (default data/)")
     ap.add_argument("--seeds", type=int, default=SEEDS, help=f"coin-flip placebo seeds (default {SEEDS})")
     ap.add_argument("--comm", type=float, help="$ per round trip (MFFU's real commission for the contract)")
@@ -748,6 +783,8 @@ def main(argv=None) -> int:
     if s == "nq-check":
         r = nq_check(a.seeds)
         return 0 if r["loader_identical"] and r["spans_identical"] else 1
+    if s == "all":
+        return run_all(a.data_dir, a.seeds, a.out)
     sym = a.sym.upper()
     if sym not in MARKETS:
         ap.error("one of " + ", ".join(MARKETS) + ", nq-check, selftest")

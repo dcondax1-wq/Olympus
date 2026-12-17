@@ -159,6 +159,10 @@ def t_cli():
         finally:
             OM.ensure_data, B.run = old, run0
         check("f. NQ / ES are read as they are: never re-imported from an export", calls == [] and ran == ["NQ", "ES"], (calls, ran))
+        msgs = []
+        rc_all = B.run_all(tmp, 10, tmp, log=msgs.append)
+        check("f. 'all' with no export in the folder -> exit 2 + the export steps", rc_all == 2 and any("NinjaTrader" in m for m in msgs),
+              (rc_all, msgs[-1:] if msgs else msgs))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
