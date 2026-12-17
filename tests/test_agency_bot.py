@@ -337,6 +337,15 @@ def whole_run():
                   dname in open(sup, encoding="utf-8").read() and st5["leads"][dn]["stage"] == "dnc" and st5["leads"][victim]["stage"] == "dnc"
                   and all(q["id"] not in (dn, victim) for q in doc5["queue"]) and all(t["id"] not in (dn, victim) for t in doc5["top"]), (st5["leads"][victim]["stage"],))
             check("b. the status command prints the pipeline", run_bot(["status"] + base)[1].startswith("Pipeline:"))
+            # a fresh machine (a cloud run: no private folder) picks the pipeline up from the last public file, it does not start over
+            fresh = os.path.join(tmp, "fresh-private")
+            q_before = {q["id"]: q["stage"] for q in doc5["queue"]}
+            code6, out6 = run_bot(["run", "--no-network", "--sources", "towns,counties", "--public-out", pub, "--today", "2026-12-21",
+                                   "--private-dir", fresh, "--suppress", sup])
+            st6 = json.load(open(os.path.join(fresh, "state.json"), encoding="utf-8"))
+            check("b. a fresh machine continues from the last public file: the waiting drafts keep their stage, no lead is drafted twice, "
+                  "the queue still never passes 30", code6 == 0 and "picked up" in out6 and all(st6["leads"].get(i, {}).get("stage") == s for i, s in q_before.items())
+                  and sum(1 for e in st6["leads"].values() if e["stage"] in ("drafted", "approved")) <= 30, out6[-300:])
         finally:
             B.TOWNS_TOP, B.COUNTIES_DIR, B.SITE_SCORES = old
 

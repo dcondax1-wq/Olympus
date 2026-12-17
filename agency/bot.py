@@ -956,6 +956,26 @@ def move(state: dict, lid: str, to: str, actor: str = "owner", note: str = "", t
     return True, ""
 
 
+def seed_from_public(state: dict, path: str) -> int:
+    """a fresh machine (a cloud run has no private folder) picks the pipeline up from the last PUBLIC file instead of starting over:
+    the waiting drafts and the top leads' stages, by business only. Your later steps (sent, replied, won) live where you mark them."""
+    doc = rj(path, {}) or {}
+    if doc.get("kind") != "agency-bot" or state.get("leads"):
+        return 0
+    n = 0
+    for it in list(doc.get("queue") or []) + [t for t in doc.get("top") or [] if t.get("stage") not in (None, "pool")]:
+        lid, stg = str(it.get("id") or ""), str(it.get("stage") or "")
+        if not lid or stg not in STAGE_IDS or lid in state.setdefault("leads", {}):
+            continue
+        t = (str(it.get("made") or doc.get("day") or "")[:10] or dt.date.today().isoformat()) + "T00:00:00Z"
+        state["leads"][lid] = {"stage": stg, "since": t, "first_seen": t, "history": [[t, None, stg, "seed", "from the last public file"]],
+                               "biz": {k: it.get(k) for k in ("name", "town", "trade", "site", "score", "website")}}
+        n += 1
+    if n:
+        state["seeded_from"] = str(doc.get("made") or "")
+    return n
+
+
 def days_since(t: str, today: dt.date) -> int:
     try:
         return (today - dt.date.fromisoformat(str(t)[:10])).days
@@ -1107,7 +1127,8 @@ def today_html(day: str, area: dict, drafts: list, leads_by_id: dict, state: dic
     for d in drafts:
         L = leads_by_id.get(d["id"]) or {}
         e = (state.get("leads") or {}).get(d["id"]) or {}
-        msgs = "".join(f"<details{' open' if m['n'] == 1 else ''}><summary>Message {m['n']} (day {m['day']}): {esc(m['angle'])}</summary>"
+        call_first = d.get("channel") == "call" and L.get("phone10")
+        msgs = "".join(f"<details{' open' if (m['n'] == 1 and not call_first) else ''}><summary>Message {m['n']} (day {m['day']}): {esc(m['angle'])}</summary>"
                        f"<p class=s>Subject: <b>{esc(m['subject'])}</b></p><pre>{esc(m['body'])}</pre>"
                        f"<button type=button data-copy>Copy</button></details>" for m in d["messages"])
         tel = f"<a class=btn href=\"tel:+1{esc(L.get('phone10'))}\">Call {esc(L.get('phone'))}</a>" if L.get("phone10") else ""
@@ -1118,7 +1139,7 @@ def today_html(day: str, area: dict, drafts: list, leads_by_id: dict, state: dic
                      f"<p class=n><b>Next:</b> {esc(next_step(e, L, dt.date.fromisoformat(day)))}</p>{tel}{mail}"
                      f"<p class=warn>{'Ready to send.' if d['ready_to_send'] else 'NOT READY: ' + esc('; '.join(d['not_ready_why']))}</p>"
                      f"<p class=s>Before you send: {esc(' '.join(d['before_you_send']))}</p>"
-                     + (f"<details><summary>Call opener (30 seconds) and voicemail</summary><pre>{esc(d['call']['opener'])}</pre>"
+                     + (f"<details{' open' if call_first else ''}><summary>Call opener (30 seconds) and voicemail</summary><pre>{esc(d['call']['opener'])}</pre>"
                         f"<button type=button data-copy>Copy</button><pre>{esc(d['call']['voicemail'])}</pre><button type=button data-copy>Copy</button></details>"
                         if L.get("phone10") else "") + msgs
                      + f"<p class=s>Mark it: <code>python -m agency.bot mark {esc(d['id'])} approved</code> (or sent, skipped, dnc)</p></article>")
@@ -1131,7 +1152,7 @@ article{{background:#fff;border:1px solid #dfe2ea;border-radius:14px;padding:16p
 pre{{white-space:pre-wrap;background:#f3f4f8;border-radius:10px;padding:12px;font:15px/1.5 system-ui,sans-serif}}
 button,.btn{{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #c9cedb;background:#fff;
 color:#15171a;font:600 15px system-ui,sans-serif;text-decoration:none;margin:4px 8px 4px 0;cursor:pointer}}
-.btn{{background:#1d5fd1;color:#fff;border-color:#1d5fd1}}.warn{{color:#8a3b00;font-size:14px}}summary{{min-height:44px;line-height:44px;cursor:pointer;font-weight:600}}
+.btn{{background:#1d5fd1;color:#fff;border-color:#1d5fd1}}.warn{{color:#8a3b00;font-size:14px}}summary{{min-height:44px;display:flex;align-items:center;gap:8px;padding:6px 0;line-height:1.35;cursor:pointer;font-weight:600;list-style:none}}summary::-webkit-details-marker{{display:none}}summary::before{{content:'\u25b8';color:#1d5fd1}}details[open]>summary::before{{content:'\u25be'}}
 ol li.done{{color:#4a5060;text-decoration:line-through}}ol li.now{{font-weight:700}}.to{{font-size:14px;color:#4a5060}}code{{font-size:13px}}
 </style></head><body><main><h1>Today's drafts: {esc(area['label'])}</h1>
 <p class=s>PRIVATE: phones, emails and drafts. Do not upload or share this file. {esc(NEVER)}</p>
@@ -1173,11 +1194,14 @@ def run(args) -> int:
     state = rj(os.path.join(priv, "state.json")) or new_state()
     if state.get("kind") != "olympus-agency":
         state = new_state()
+    seeded = seed_from_public(state, args.public_out) if (args.public_out and not state.get("leads")) else 0
     from agency import config as CFG
     cfg = CFG.load(args.config) if args.config else CFG.load()
     me = sender(cfg)
     bk = book()
     say(f"AGENCY BOT {today.isoformat()}: {area['label']} ({'network on' if args.network else 'offline'})")
+    if seeded:
+        say(f"  no private pipeline on this machine: picked up {seeded} leads from the last public file (nothing starts over)")
 
     # 1-2. leads, one row per business
     rows, infos = gather(area, args.network, tuple(args.sources.split(",")), say)

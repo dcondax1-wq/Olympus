@@ -18,7 +18,10 @@ waits for your OK, and you send it yourself.
 **Schedule it nightly** (about 2 minutes, safe to repeat, a dead network or a missing source never stops it):
 `python tools/agency_bot.py --check 60 --guess 40 --daily 10`
 On the PC: a Windows scheduled task at about 02:30 ET (the private pipeline file then lives on the PC). In the cloud: a fresh session
-each night that runs the same line, then commits only `tools/web_public/renaissance/agency_bot.json` (the public summary).
+each night runs `pip install duckdb` (for the newest Overture release; without it the repo's lead files are used) and the same line,
+then commits only `tools/web_public/renaissance/agency_bot.json` (the public summary). A fresh machine has no private folder, so the
+bot picks the pipeline up from that public file (the waiting drafts keep their stage, nothing is drafted twice, the queue still stops
+at 30); your sent / replied / won marks live where you record them (the PC).
 
 ## What one run does
 
