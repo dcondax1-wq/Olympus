@@ -10,7 +10,7 @@ live_model*.json, the live bot, amt.py / tpo.py / xmarket.py or any NQ / ES data
     python -X utf8 tools/other_markets_battery.py MCL --seeds 200  # fewer coin-flip seeds (default 1000, about a second)
     python -X utf8 tools/other_markets_battery.py nq-check         # NQ through this loader = research/day-1215-amt/results.json
     python -X utf8 tools/other_markets_battery.py selftest         # the whole chain on a SYNTHETIC gold export (temp folder)
-    python -X utf8 tools/other_markets_battery.py all              # every exported market (MGC MCL M2K MYM 6E ZN) + one summary
+    python -X utf8 tools/other_markets_battery.py all              # every exported market (MCL MGC M2K MYM 6E) + one summary
     python -X utf8 tools/other_markets.py MGC --battery            # the same, from the LIT tool
 
 How a market is run (pre-registered here, nothing tuned on results):
@@ -734,7 +734,11 @@ def selftest(seeds: int = 200, log=print) -> dict:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-ALL_MARKETS = ("MGC", "MCL", "M2K", "MYM", "6E", "ZN")      # the owner's export list (docs/OTHER_MARKETS.md), NQ / ES not included
+ALL_MARKETS = ("MCL", "MGC", "M2K", "MYM", "6E")      # the owner's export list, crude + gold first (research/edge_1217/MARKETS.md);
+#                                                      ZN is left out: MFFU lists no Treasuries. NQ / ES are not included.
+# MFFU's real round trip per contract scored (Futures Instrument List 2026-08-24, quoted in research/edge_1217/MARKETS.md); the 6E
+# export is scored as M6E micros here. `all` passes these so the owner needs no --comm (one market at a time: --comm overrides).
+MFFU_RT = {"MCL": 1.16, "MGC": 2.20, "M2K": 1.90, "MYM": 1.90, "6E": 1.44}
 
 
 def run_all(data_dir: str = DATA, seeds: int = SEEDS, out_dir: str = OUT_DIR, log=print) -> int:
@@ -747,7 +751,7 @@ def run_all(data_dir: str = DATA, seeds: int = SEEDS, out_dir: str = OUT_DIR, lo
         if not OM.ensure_data(sym, data_dir, log=log):
             continue
         try:
-            done[sym] = (run(sym, data_dir, seeds, None, out_dir, log=log) or {}).get("summary", {})
+            done[sym] = (run(sym, data_dir, seeds, MFFU_RT.get(sym), out_dir, log=log) or {}).get("summary", {})
         except Exception as e:                      # one bad export must not hide the others
             log(f"{sym}: battery failed ({type(e).__name__}: {e})")
             done[sym] = {"ERROR": [str(e)]}

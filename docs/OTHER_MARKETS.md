@@ -88,7 +88,8 @@ python -X utf8 tools/other_markets_battery.py MGC
 ```
 
 (or `python -X utf8 tools/other_markets.py MGC --battery`; **`python -X utf8 tools/other_markets_battery.py all`** = every
-exported market in one go: MGC, MCL, M2K, MYM, 6E, ZN, whichever have an export, plus one summary line each). It imports the export if needed, then runs every pre-registered
+exported market in one go: MCL, MGC, M2K, MYM, 6E, whichever have an export, with MFFU's real round trips, plus one summary
+line each; ZN is left out of `all` because MFFU lists no Treasuries). It imports the export if needed, then runs every pre-registered
 Auction-Market-Theory rule on that market in about a minute and prints one line per rule plus a **VERDICT** line. Send Claude
 those lines (or `research\other_markets\MGC_battery.json`). Paper research only: nothing is switched on.
 
