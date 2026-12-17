@@ -4,7 +4,7 @@
 :root {
   --bg: #020508; --pane: #08080d; --pane2: #0c0b12; --card: #121518; --hover: #151320;
   --line: rgba(47, 50, 53, .62); --line-soft: rgba(47, 50, 53, .34); --line2: #3b3e41; --glow: #7a7d80;
-  --text: #e3e7f0; --text2: #b9bfcc; --mute: #8a91a3; --dim: #5d6476;
+  --text: #e3e7f0; --text2: #b9bfcc; --mute: #8a91a3; --dim: #6e768b;
   --ice: #a8ecff; --accent: #6cc8ff; --accent-bg: rgba(64, 150, 255, .14); --accent-line: rgba(92, 170, 255, .55);
   --gold: #f1c14b; --mint: #77db89;
   --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);

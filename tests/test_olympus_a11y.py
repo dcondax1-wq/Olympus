@@ -100,7 +100,7 @@ const vm = require('vm'), fs = require('fs');
 const ls = {}, st = { setProperty() {}, removeProperty() {} };
 const doc = { documentElement: { style: st, setAttribute() {}, removeAttribute() {}, getAttribute() { return null; }, dataset: {} }, querySelector() { return null; }, addEventListener() {}, head: { appendChild() {} }, createElement() { return { style: {}, setAttribute() {} }; } };
 const win = { localStorage: { getItem: (k) => ls[k] || null, setItem() {}, removeItem() {} }, addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }), document: doc };
-win.window = win; win.self = win; vm.createContext(win); vm.runInContext(fs.readFileSync(process.argv[2], 'utf8'), win);
+win.location = { pathname: '/olympus/', search: '', hash: '', href: 'http://x/olympus/' }; win.window = win; win.self = win; vm.createContext(win); vm.runInContext(fs.readFileSync(process.argv[2], 'utf8'), win);
 const T = win.OLYMPUS_THEMES, out = [];
 for (const th of T.list()) for (const where of ['page', 'stage']) { const tk = T.tokens(th.id, where); if (tk) out.push({ id: th.id, where, tk: { bg: tk.bg, bg2: tk.bg2, glass: tk.glass, text: tk.text, dim: tk.dim, accent: tk.accent, accent2: tk.accent2, ok: tk.ok, bad: tk.bad, warn: tk.warn } }); }
 for (const th of T.list()) if (th.jarvis) out.push({ id: th.id, where: 'jarvis', tk: { bg: th.jarvis.bg, pr: 'rgb(' + th.jarvis.pr + ')', txt: th.jarvis.txt, mut: th.jarvis.mut, c: th.jarvis.c, c3: th.jarvis.c3 } });

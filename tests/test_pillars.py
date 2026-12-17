@@ -338,7 +338,7 @@ def p4_data():
     check("p. rejected: every bullet of docs/TESTED_AND_REJECTED.md filed once (4 pillars + shared), newest first, <= 12 rows each",
           n == bullets and all(len(P[k]["rejected"]["rows"]) <= 12 and [r["d"] for r in P[k]["rejected"]["rows"]] == sorted([r["d"] for r in P[k]["rejected"]["rows"]], reverse=True) for k in P), (n, bullets))
     check("p. rejected: LIT and ATLAS rows name their pillar, the order-flow rows are order flow, idea mills are shared",
-          P["of"]["rejected"]["n"] >= 2 and all("rder" in r["title"] or "LVN" in r["title"] for r in P["of"]["rejected"]["rows"]) and P["lit"]["rejected"]["n"] > P["atlas"]["rejected"]["n"] > 0
+          P["of"]["rejected"]["n"] >= 2 and all("rder" in r["title"] or "LVN" in r["title"] or "bsorption" in r["title"] for r in P["of"]["rejected"]["rows"]) and P["lit"]["rejected"]["n"] > P["atlas"]["rejected"]["n"] > 0
           and not any("dea mill" in r["title"] for k in P for r in P[k]["rejected"]["rows"]), {k: P[k]["rejected"]["n"] for k in P})
     mill = json.load(open(os.path.join(ROOT, "research", "ideamill", "summary.json")))
     check("p. idea mill = research/ideamill/summary.json (ideas, scored, families, passed)", d["mill"]["ideas"] == mill["counts"]["trials_total"] and d["mill"]["scored"] == mill["counts"]["scored"]
@@ -400,6 +400,12 @@ def p4_node(post, now):
 
 
 def p4_browser(q, now):
+    # the same Nov 20 slice of trades.json as p4_node (the file is refreshed nightly; the pins are about that slice)
+    with open(os.path.join(PUB, "trading", "trades.json"), encoding="utf-8") as fh:
+        tj = json.load(fh)
+    tj["trades"] = [t for t in tj["trades"] if t.get("day", "") <= "2026-11-20"]
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
+        json.dump(tj, fh); tjf = fh.name
     env = {**os.environ, "NODE_PATH": _npm_root()}
     if subprocess.run(["node", "-e", "require('playwright')"], capture_output=True, env=env, timeout=30).returncode != 0:
         print("[SKIP] p. Node Playwright not installed here", flush=True); return
@@ -409,9 +415,9 @@ def p4_browser(q, now):
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_Quiet, directory=PUB))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     try:
-        r = subprocess.run(["node", os.path.join(ROOT, "tests", "pillars4_browser.cjs"), f"http://127.0.0.1:{srv.server_address[1]}", shots, pf], capture_output=True, text=True, timeout=500, env=env)
+        r = subprocess.run(["node", os.path.join(ROOT, "tests", "pillars4_browser.cjs"), f"http://127.0.0.1:{srv.server_address[1]}", shots, pf, tjf], capture_output=True, text=True, timeout=500, env=env)
     finally:
-        srv.shutdown(); os.unlink(pf)
+        srv.shutdown(); os.unlink(pf); os.unlink(tjf)
     try:
         o = json.loads(r.stdout.strip().splitlines()[-1])
     except Exception as e:  # noqa: BLE001
@@ -424,7 +430,7 @@ def p4_browser(q, now):
           and L.get("srcs", [""])[0] == "live" and L.get("sections") == ["dHead", "dMoney", "dNext", "dTrades", "dLearn", "dResearch"], L)
     check("p. LIT data page: brain feed 10 min ago (green), its setup + steps (CISD now), the Brain room link", "Brain feed 10 min ago" in L.get("feed", "") and " ok" in " " + L.get("feedCls", "")
           and "NY 08:30" in L.get("setup", "") and "now:CISD" in L.get("steps", []) and L.get("brainLink"), (L.get("feed"), L.get("steps")))
-    check("p. LIT data page: tested-and-rejected count, the idea mill, what it learned, 3 pillar tabs (BLITZ hidden), the footer path", "Tested and rejected:" in L.get("rej", "") and "56,160" in L.get("mill", "")
+    check("p. LIT data page: tested-and-rejected count, the idea mill, what it learned, 3 pillar tabs (BLITZ hidden), the footer path", "Tested and rejected:" in L.get("rej", "") and f"{json.load(open(os.path.join(PUB, 'pillars', 'pillars-data.json'), encoding='utf-8'))['mill']['ideas']:,}" in L.get("mill", "")
           and L.get("lessons", 0) >= 1 and L.get("tabs") == ["#lit", "#atlas", "#of"] and L.get("foot") == ["./#lit", "../brain/#lit", "../trading/", "../cities/hub.html", "../nq/accounts.html"], (L.get("rej"), L.get("foot")))
     check("p. LIT data page: the real $ path as a sparkline (every real closed trade, ends at the all-time $)", "Real $ path over 3 trades" in (L.get("spark") or "") and "over 3 real trades" in (L.get("spark") or ""), L.get("spark"))
     A = o.get("atlas") or {}
@@ -440,8 +446,8 @@ def p4_browser(q, now):
     H = o.get("home") or {}
     check("p. Home Today strip: Today $, the accounts, the open ATLAS trade, the next setup, each a link; from the PC post", H.get("ready") == "post" and H.get("cells", [""])[0].startswith("Today")
           and any("ATLAS SHORT" in c for c in H.get("cells", [])) and any("NY 08:30" in c for c in H.get("cells", [])) and "/pillars/data.html#lit" in H.get("hrefs", []), H)
-    check("p. Home: the strip takes no room, 44 px tap targets (search < 160, 6 dashboards from < 260, More <= 844), above the search, no sideways scroll",
-          H.get("h") == 44 and H.get("tapMin", 0) >= 44 and H.get("q", 999) < 160 and H.get("grid", 999) < 260 and H.get("more", 999) <= 844 and H.get("stripBottom", 999) <= H.get("q", 0) and o.get("homeWide") is False, H)
+    check("p. Home (Terminal home, re-pinned 2026-12-17 after the Renaissance home moved the Pillars group below the dashboards): the strip takes no room of its own, sits right under the Pillars hero, 44 px tap targets, no sideways scroll",
+          H.get("h") == 44 and H.get("tapMin", 0) >= 44 and -8 <= H.get("stripTop", 999) - H.get("heroBottom", -999) <= 8 and o.get("homeWide") is False, H)
     check("p. no sideways scroll on the data pages", o.get("litWide") is False and o.get("ofWide") is False)
     BR = o.get("brain") or {}
     check("p. Brain LIT room: 'Brain feed 10 min ago' (green) on Next trade, the feed's setup + steps, its source named, a solid header",
