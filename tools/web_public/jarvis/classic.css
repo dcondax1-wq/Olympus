@@ -9,7 +9,7 @@
 @font-face { font-family: "Rajdhani"; src: url("rajdhani-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 @font-face { font-family: "Rajdhani"; src: url("rajdhani-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 html:root[data-jlook="classic"] {
-  --bg: #000; --bg2: #080b0e; --pr: 12,10,20; --txt: #e7eaed; --mut: #84878a; --dim: var(--jc-dim, #1b1e21); --dim2: #303336; --dim3: #3e4144;
+  --bg: #000; --bg2: #080b0e; --pr: 12,10,20; --txt: #e7eaed; --mut: #84878a; --dim: #1b1e21; --dim2: #303336; --dim3: #3e4144;
   --c: #7d8083; --c2: #64676a; --c3: #9c9fa2; --cr: 125,128,131; --cr2: 100,103,106; --cr3: 222,190,255; --tint: #dfe2e5;
   --neb1: 100,103,106; --neb2: 217,70,239; --neb3: 196,181,253; --grid: .05; --scan: .035;
   --ok: #4ade80; --bad: #ff4d6d; --warn: #fbbf24;

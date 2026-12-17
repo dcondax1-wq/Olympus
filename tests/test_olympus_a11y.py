@@ -107,7 +107,9 @@ for (const th of T.list()) if (th.jarvis) out.push({ id: th.id, where: 'jarvis',
 console.log(JSON.stringify(out));
 """
 # --dim of these sheets is a dark fill / border colour, not text ink
-NOT_INK = {("jarvis/jarvis.css", "--dim"), ("jarvis/core-demo.html", "--dim"), ("kalshi/kalshi.css", "--dim")}
+NOT_INK = {("jarvis/jarvis.css", "--dim"), ("jarvis/core-demo.html", "--dim"), ("kalshi/kalshi.css", "--dim"),
+           ("jarvis/classic.css", "--dim")}   # night-1217: the Classic look's --dim (#1b1e21) is a panel / key fill like jarvis.css's:
+           # every var(--dim) in jarvis/*.css is a background (24 uses), never text
 INK = re.compile(r"^(mut|muted|dim|dim-text|sub|subtle|faint|soft|ink2|ink-2|txt2|text2|tx2|mute|label|lbl|fg2|fg-dim|txt-dim)$")
 BGN = ("bg", "bg0", "bg1", "bg2", "back", "surface", "panel", "pr")
 
