@@ -1,0 +1,634 @@
+{
+ "about": "Home colorways for the Deck (d5). Each seed is a few colours; _kit/cw.js derives every token with AA contrast. Owner 2026-12-17: 'I don't like for a Home Screen those colorways, keep making more until I tell you when I'm happy.' Rules kept: no purple backgrounds, no Greek look, sans type, readable.",
+ "families": {
+  "bright": "Bright and clean",
+  "wallet": "Every card its own color",
+  "soft-dark": "Dark, but soft",
+  "bold": "A colored screen",
+  "glow": "Black with a glow",
+  "accent": "Black + one color",
+  "cards": "Every card its own color",
+  "stack": "One color, five shades",
+  "line": "Outline",
+  "pglow": "Purple glow"
+ },
+ "rounds": [
+  {
+   "n": 1,
+   "title": "Round 1",
+   "date": "2026-12-17",
+   "seeds": [
+    {
+     "id": "ice",
+     "fam": "bright",
+     "name": "Ice blue",
+     "note": "Crisp white cards on pale blue, electric-blue icons.",
+     "canvas": "#EAF1FB",
+     "surface": "#FFFFFF",
+     "ink": "#0C1524",
+     "accent": "#1E5EFF"
+    },
+    {
+     "id": "mint",
+     "fam": "bright",
+     "name": "Mint",
+     "note": "Fresh mint screen with deep teal icons.",
+     "canvas": "#E4F3EC",
+     "surface": "#FFFFFF",
+     "ink": "#0E1B16",
+     "accent": "#0F766E"
+    },
+    {
+     "id": "sand",
+     "fam": "bright",
+     "name": "Sand & orange",
+     "note": "Warm paper with burnt orange.",
+     "canvas": "#F2E9DA",
+     "surface": "#FFFCF7",
+     "ink": "#1D1813",
+     "accent": "#C2410C"
+    },
+    {
+     "id": "allwhite",
+     "fam": "bright",
+     "name": "All white",
+     "note": "White screen, light-gray cards, black type. Nothing extra.",
+     "canvas": "#FFFFFF",
+     "surface": "#F3F4F6",
+     "ink": "#0A0A0B",
+     "accent": "#0A0A0B",
+     "flat": true
+    },
+    {
+     "id": "wallet",
+     "fam": "wallet",
+     "name": "Wallet",
+     "note": "Every card its own color, like cards in a wallet.",
+     "canvas": "#F1F2F4",
+     "surface": "#FFFFFF",
+     "ink": "#0D0F12",
+     "accent": "#1F2937",
+     "faces": {
+      "trading": "#0F6B4F",
+      "money": "#F2B13B",
+      "agency": "#EE6A4D",
+      "planner": "#2453D6",
+      "jarvis": "#16181C"
+     }
+    },
+    {
+     "id": "pastel",
+     "fam": "wallet",
+     "name": "Soft wallet",
+     "note": "Pastel cards and dark type. Friendly.",
+     "canvas": "#FAF8F5",
+     "surface": "#FFFFFF",
+     "ink": "#111418",
+     "accent": "#334155",
+     "faces": {
+      "trading": "#CDEEDB",
+      "money": "#FBE6AE",
+      "agency": "#F9D3C6",
+      "planner": "#CFE0FA",
+      "jarvis": "#E4E7EB"
+     }
+    },
+    {
+     "id": "nightwallet",
+     "fam": "wallet",
+     "name": "Wallet at night",
+     "note": "Dark screen with jewel-colored cards.",
+     "canvas": "#0B0C0F",
+     "surface": "#17191D",
+     "ink": "#F4F5F7",
+     "accent": "#E5E7EB",
+     "sheen": true,
+     "faces": {
+      "trading": "#0E4D3B",
+      "money": "#6A4B12",
+      "agency": "#7A2D1F",
+      "planner": "#163A73",
+      "jarvis": "#24272D"
+     }
+    },
+    {
+     "id": "sunsetwallet",
+     "fam": "wallet",
+     "name": "Sunset cards",
+     "note": "Orange, gold and coral cards on cream.",
+     "canvas": "#FFF4EA",
+     "surface": "#FFFFFF",
+     "ink": "#1A120D",
+     "accent": "#9A3412",
+     "faces": {
+      "trading": "#FF7A3D",
+      "money": "#FFC145",
+      "agency": "#F45D48",
+      "planner": "#1E3A5F",
+      "jarvis": "#2B2B2B"
+     }
+    },
+    {
+     "id": "slate",
+     "fam": "soft-dark",
+     "name": "Slate",
+     "note": "Blue-gray, softer than black, sky-blue icons.",
+     "canvas": "#232C38",
+     "surface": "#2E3846",
+     "ink": "#F2F5F8",
+     "accent": "#7CC4FA",
+     "sheen": true
+    },
+    {
+     "id": "graphite",
+     "fam": "soft-dark",
+     "name": "Graphite & lime",
+     "note": "Near-black with electric lime. Sporty.",
+     "canvas": "#141618",
+     "surface": "#1F2225",
+     "ink": "#F3F4F5",
+     "accent": "#C6F135",
+     "sheen": "#C6F135"
+    },
+    {
+     "id": "forest",
+     "fam": "soft-dark",
+     "name": "Deep forest",
+     "note": "Dark green and cream. Calm and rich.",
+     "canvas": "#0F241C",
+     "surface": "#163126",
+     "ink": "#EEF5F1",
+     "accent": "#F1E7D0",
+     "sheen": "#F1E7D0"
+    },
+    {
+     "id": "navygold",
+     "fam": "soft-dark",
+     "name": "Navy & gold",
+     "note": "Deep navy with gold. A private-bank feel.",
+     "canvas": "#0A1830",
+     "surface": "#12233F",
+     "ink": "#F4F6FA",
+     "accent": "#E0B75A",
+     "sheen": "#E0B75A"
+    },
+    {
+     "id": "cobalt",
+     "fam": "bold",
+     "name": "Cobalt",
+     "note": "A strong blue screen with white cards.",
+     "canvas": "#1E4BD8",
+     "surface": "#FFFFFF",
+     "ink": "#0B1220",
+     "accent": "#1E4BD8"
+    },
+    {
+     "id": "emerald",
+     "fam": "bold",
+     "name": "Emerald",
+     "note": "A money-green screen with white cards.",
+     "canvas": "#06704F",
+     "surface": "#FFFFFF",
+     "ink": "#0A1A14",
+     "accent": "#06704F"
+    },
+    {
+     "id": "tangerine",
+     "fam": "bold",
+     "name": "Tangerine",
+     "note": "A bright orange screen with white cards. Loud and happy.",
+     "canvas": "#FF6B35",
+     "surface": "#FFFFFF",
+     "ink": "#1A100B",
+     "accent": "#C2410C"
+    },
+    {
+     "id": "black",
+     "fam": "bold",
+     "name": "Black",
+     "note": "Pure black, white type, nothing else.",
+     "canvas": "#000000",
+     "surface": "#121212",
+     "ink": "#FFFFFF",
+     "accent": "#FFFFFF",
+     "flat": true
+    },
+    {
+     "id": "ocean",
+     "fam": "glow",
+     "name": "Ocean glow",
+     "note": "Deep sea blue with a soft teal glow.",
+     "canvas": "#07131F",
+     "top": "#0B3040",
+     "surface": "#0F2133",
+     "ink": "#EAF4FB",
+     "accent": "#5CC8F0",
+     "sheen": "#38BDF8",
+     "bg": "radial-gradient(130% 55% at 0% 0%, rgba(13,148,170,.55), rgba(13,148,170,0) 62%), radial-gradient(90% 45% at 100% 100%, rgba(56,189,248,.20), rgba(56,189,248,0) 60%), #07131F"
+    },
+    {
+     "id": "sunrise",
+     "fam": "glow",
+     "name": "Sunrise",
+     "note": "Peach morning light, white cards, warm orange.",
+     "canvas": "#FFF3EA",
+     "top": "#FFDCC6",
+     "surface": "#FFFFFF",
+     "ink": "#20140E",
+     "accent": "#E4572E",
+     "bg": "linear-gradient(180deg, #FFD9C2 0%, #FFE9DB 34%, #FFF6F0 66%, #FFFFFF 100%)"
+    },
+    {
+     "id": "aurora",
+     "fam": "glow",
+     "name": "Aurora",
+     "note": "A night sky with green and blue light.",
+     "canvas": "#060A12",
+     "top": "#0C1B26",
+     "surface": "#101826",
+     "ink": "#F1F5F9",
+     "accent": "#67E8F9",
+     "sheen": "#34D399",
+     "bg": "radial-gradient(85% 50% at 100% 0%, rgba(16,185,129,.30), rgba(16,185,129,0) 70%), radial-gradient(90% 55% at 0% 25%, rgba(37,99,235,.32), rgba(37,99,235,0) 70%), #060A12"
+    },
+    {
+     "id": "sky",
+     "fam": "glow",
+     "name": "Sky",
+     "note": "Open blue sky. Light and airy.",
+     "canvas": "#EEF5FF",
+     "top": "#CFE3FF",
+     "surface": "#FFFFFF",
+     "ink": "#0A1628",
+     "accent": "#0B5BD3",
+     "bg": "linear-gradient(180deg, #CDE2FF 0%, #E3EEFF 40%, #F4F8FF 75%, #FAFCFF 100%)"
+    }
+   ],
+   "show": false,
+   "why_hidden": "Owner 12-17 ~14:30 ET: 'Definitely black background now make new ones with different color schemes' (before he saw round 1)."
+  },
+  {
+   "n": 2,
+   "title": "Black background",
+   "date": "2026-12-17",
+   "show": true,
+   "why": "Owner 12-17: 'Definitely black background now make new ones with different color schemes'.",
+   "seeds": [
+    {
+     "id": "blue",
+     "fam": "accent",
+     "name": "Black & electric blue",
+     "note": "Charcoal cards, electric-blue light on every edge.",
+     "canvas": "#000000",
+     "surface": "#111318",
+     "ink": "#F5F7FA",
+     "accent": "#3B82F6",
+     "sheen": "#3B82F6"
+    },
+    {
+     "id": "lime",
+     "fam": "accent",
+     "name": "Black & lime",
+     "note": "Charcoal cards with lime. Sporty.",
+     "canvas": "#000000",
+     "surface": "#111311",
+     "ink": "#F4F6F2",
+     "accent": "#C6F135",
+     "sheen": "#C6F135"
+    },
+    {
+     "id": "orange",
+     "fam": "accent",
+     "name": "Black & orange",
+     "note": "Warm charcoal with bright orange.",
+     "canvas": "#000000",
+     "surface": "#15120F",
+     "ink": "#FAF6F2",
+     "accent": "#FF7A1A",
+     "sheen": "#FF7A1A"
+    },
+    {
+     "id": "gold",
+     "fam": "accent",
+     "name": "Black & gold",
+     "note": "Black and gold. Expensive and calm.",
+     "canvas": "#000000",
+     "surface": "#14120D",
+     "ink": "#FAF7EF",
+     "accent": "#E3B657",
+     "sheen": "#E3B657"
+    },
+    {
+     "id": "cyan",
+     "fam": "accent",
+     "name": "Black & cyan",
+     "note": "Cool charcoal with cyan light.",
+     "canvas": "#000000",
+     "surface": "#0E1416",
+     "ink": "#F0FAFC",
+     "accent": "#22D3EE",
+     "sheen": "#22D3EE"
+    },
+    {
+     "id": "mono",
+     "fam": "accent",
+     "name": "Black & white",
+     "note": "Only black, white and gray. The money numbers are the only color.",
+     "canvas": "#000000",
+     "surface": "#121212",
+     "ink": "#FFFFFF",
+     "accent": "#FFFFFF",
+     "flat": true
+    },
+    {
+     "id": "edges",
+     "fam": "cards",
+     "name": "Color edges",
+     "note": "Dark cards, each with its own color on the edge: green, gold, orange, blue, white.",
+     "canvas": "#000000",
+     "surface": "#0F1012",
+     "ink": "#F5F6F7",
+     "accent": "#E5E7EB",
+     "glows": {
+      "trading": "#34D399",
+      "money": "#FBBF24",
+      "agency": "#FB923C",
+      "planner": "#60A5FA",
+      "jarvis": "#E5E7EB"
+     }
+    },
+    {
+     "id": "jewel",
+     "fam": "cards",
+     "name": "Jewel cards",
+     "note": "Deep emerald, bronze, rust, sapphire and graphite cards.",
+     "canvas": "#000000",
+     "surface": "#141518",
+     "ink": "#F4F5F7",
+     "accent": "#E5E7EB",
+     "sheen": true,
+     "faces": {
+      "trading": "#0E4D3B",
+      "money": "#6A4B12",
+      "agency": "#7A2D1F",
+      "planner": "#163A73",
+      "jarvis": "#24272D"
+     }
+    },
+    {
+     "id": "bright",
+     "fam": "cards",
+     "name": "Bright cards",
+     "note": "Mint, yellow, orange, blue and white cards with black type. Loud.",
+     "canvas": "#000000",
+     "surface": "#141414",
+     "ink": "#FFFFFF",
+     "accent": "#F4F4F5",
+     "faces": {
+      "trading": "#34D399",
+      "money": "#FACC15",
+      "agency": "#FB923C",
+      "planner": "#60A5FA",
+      "jarvis": "#F4F4F5"
+     }
+    },
+    {
+     "id": "blues",
+     "fam": "stack",
+     "name": "Midnight blues",
+     "note": "Five blues, darkest at the top.",
+     "canvas": "#000000",
+     "surface": "#0E1626",
+     "ink": "#F3F6FB",
+     "accent": "#93C5FD",
+     "sheen": true,
+     "faces": {
+      "trading": "#0B1B38",
+      "money": "#0F2550",
+      "agency": "#143068",
+      "planner": "#1A3C82",
+      "jarvis": "#20489C"
+     }
+    },
+    {
+     "id": "greens",
+     "fam": "stack",
+     "name": "Money greens",
+     "note": "Five greens, darkest at the top.",
+     "canvas": "#000000",
+     "surface": "#0B1A14",
+     "ink": "#F1F8F4",
+     "accent": "#86EFAC",
+     "sheen": true,
+     "faces": {
+      "trading": "#052419",
+      "money": "#083222",
+      "agency": "#0B402C",
+      "planner": "#0F4F37",
+      "jarvis": "#135F42"
+     }
+    },
+    {
+     "id": "ember",
+     "fam": "stack",
+     "name": "Ember",
+     "note": "Five warm browns and oranges, like coals.",
+     "canvas": "#000000",
+     "surface": "#1A100A",
+     "ink": "#FBF5F0",
+     "accent": "#FF8A3D",
+     "sheen": "#FF8A3D",
+     "faces": {
+      "trading": "#241008",
+      "money": "#33170B",
+      "agency": "#43200F",
+      "planner": "#552914",
+      "jarvis": "#683319"
+     }
+    },
+    {
+     "id": "steel",
+     "fam": "stack",
+     "name": "Steel",
+     "note": "Five grays, black to steel, with silver.",
+     "canvas": "#000000",
+     "surface": "#16181B",
+     "ink": "#F5F6F8",
+     "accent": "#CBD5E1",
+     "sheen": true,
+     "faces": {
+      "trading": "#101113",
+      "money": "#16181B",
+      "agency": "#1D2024",
+      "planner": "#25292E",
+      "jarvis": "#2E3339"
+     }
+    },
+    {
+     "id": "neon",
+     "fam": "line",
+     "name": "Neon outline",
+     "note": "Black cards drawn with thin cyan lines.",
+     "canvas": "#000000",
+     "surface": "#000000",
+     "ink": "#F4FBFD",
+     "accent": "#22D3EE",
+     "outline": "#22D3EE"
+    },
+    {
+     "id": "goldline",
+     "fam": "line",
+     "name": "Gold outline",
+     "note": "Black cards with thin gold lines.",
+     "canvas": "#000000",
+     "surface": "#050505",
+     "ink": "#FAF7EF",
+     "accent": "#E3B657",
+     "outline": "#E3B657"
+    },
+    {
+     "id": "glowblue",
+     "fam": "glow",
+     "name": "Blue glow",
+     "note": "Black with blue light behind the header.",
+     "canvas": "#000000",
+     "top": "#0A1A40",
+     "surface": "#0B0E14",
+     "ink": "#F2F6FC",
+     "accent": "#60A5FA",
+     "sheen": "#60A5FA",
+     "bg": "radial-gradient(120% 50% at 50% 0%, rgba(37,99,235,.45), rgba(37,99,235,0) 65%), #000000"
+    },
+    {
+     "id": "glowgreen",
+     "fam": "glow",
+     "name": "Green glow",
+     "note": "Black with green light behind the header.",
+     "canvas": "#000000",
+     "top": "#062A1E",
+     "surface": "#0A0F0D",
+     "ink": "#F1F8F4",
+     "accent": "#34D399",
+     "sheen": "#34D399",
+     "bg": "radial-gradient(120% 50% at 50% 0%, rgba(16,185,129,.40), rgba(16,185,129,0) 65%), #000000"
+    },
+    {
+     "id": "gloworange",
+     "fam": "glow",
+     "name": "Orange glow",
+     "note": "Black with a warm orange light from the corner.",
+     "canvas": "#000000",
+     "top": "#2A1206",
+     "surface": "#100C0A",
+     "ink": "#FBF6F2",
+     "accent": "#FB923C",
+     "sheen": "#FB923C",
+     "bg": "radial-gradient(120% 50% at 100% 0%, rgba(249,115,22,.42), rgba(249,115,22,0) 62%), #000000"
+    },
+    {
+     "id": "aurora",
+     "fam": "glow",
+     "name": "Aurora",
+     "note": "Black with green and blue northern lights.",
+     "canvas": "#000000",
+     "top": "#071622",
+     "surface": "#0B0F14",
+     "ink": "#F1F5F9",
+     "accent": "#67E8F9",
+     "sheen": "#34D399",
+     "bg": "radial-gradient(85% 45% at 100% 0%, rgba(16,185,129,.34), rgba(16,185,129,0) 70%), radial-gradient(90% 50% at 0% 20%, rgba(37,99,235,.34), rgba(37,99,235,0) 70%), #000000"
+    },
+    {
+     "id": "tealgold",
+     "fam": "accent",
+     "name": "Teal & gold",
+     "note": "Dark teal cards with gold.",
+     "canvas": "#000000",
+     "surface": "#0C1617",
+     "ink": "#F2F8F8",
+     "accent": "#E3B657",
+     "sheen": "#2DD4BF"
+    }
+   ],
+   "lede": "20 color schemes, all on a black background."
+  },
+  {
+   "n": 3,
+   "title": "Purple glow",
+   "date": "2026-12-17",
+   "show": true,
+   "why": "Owner 12-17: 'Make a purple glow with the cards and do 5 designs and I'll pick one.' Background stays black (no purple backgrounds); the purple is light on the cards.",
+   "seeds": [
+    {
+     "id": "violet",
+     "fam": "pglow",
+     "name": "Violet glow",
+     "note": "Charcoal cards. Every card's top edge glows violet.",
+     "canvas": "#000000",
+     "surface": "#121017",
+     "ink": "#F5F3FA",
+     "accent": "#A78BFA",
+     "sheen": "#8B5CF6",
+     "halo": "#7C3AED"
+    },
+    {
+     "id": "pneon",
+     "fam": "pglow",
+     "name": "Neon purple",
+     "note": "Black cards drawn with thin, glowing purple lines.",
+     "canvas": "#000000",
+     "surface": "#000000",
+     "ink": "#F7F2FF",
+     "accent": "#C084FC",
+     "outline": "#A855F7",
+     "halo": "#A855F7"
+    },
+    {
+     "id": "phalo",
+     "fam": "pglow",
+     "name": "Purple glass",
+     "note": "Dark purple glass cards, lit from the top, glowing all round.",
+     "canvas": "#000000",
+     "top": "#000000",
+     "surface": "#1A1327",
+     "ink": "#F6F3FC",
+     "accent": "#C4B5FD",
+     "sheen": "#C4B5FD",
+     "halo": "#8B5CF6",
+     "bg": "radial-gradient(120% 46% at 50% 62%, rgba(124,58,237,.5), rgba(124,58,237,0) 72%), #000000"
+    },
+    {
+     "id": "pshades",
+     "fam": "pglow",
+     "name": "Purple shades",
+     "note": "Every card glows its own purple: violet, orchid, pink, indigo, purple.",
+     "canvas": "#000000",
+     "surface": "#111015",
+     "ink": "#F5F3FA",
+     "accent": "#C4B5FD",
+     "halo": "#8B5CF6",
+     "glows": {
+      "trading": "#8B5CF6",
+      "money": "#C084FC",
+      "agency": "#E879F9",
+      "planner": "#818CF8",
+      "jarvis": "#A855F7"
+     }
+    },
+    {
+     "id": "pgold",
+     "fam": "pglow",
+     "name": "Purple & gold",
+     "note": "Violet glow on the cards, gold buttons and icons.",
+     "canvas": "#000000",
+     "surface": "#120F18",
+     "ink": "#F7F4EC",
+     "accent": "#E3B657",
+     "sheen": "#8B5CF6",
+     "halo": "#7C3AED"
+    }
+   ],
+   "lede": "5 designs where the cards glow purple. The background stays black."
+  }
+ ]
+}

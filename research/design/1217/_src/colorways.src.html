@@ -1,0 +1,531 @@
+<title>Home colorways</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Home screen colorways: purple glow and black looks; try each one live and heart the one you want">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F3F5;--surface:#FFFFFF;--surface-2:#E8E8ED;--ink:#121216;--ink-2:#55565D;--hair:rgba(18,18,22,.14);--on-ink:#FFFFFF;
+  --love:#C81E4A;--on-love:#FFFFFF;--focus:#1D4ED8;--lift:0 1px 2px rgba(0,0,0,.06),0 10px 28px -14px rgba(0,0,0,.3);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#09090B;--surface:#141417;--surface-2:#1F1F23;--ink:#F3F3F5;--ink-2:#A8A9B0;
+  --hair:rgba(255,255,255,.14);--on-ink:#09090B;--love:#FF7A95;--on-love:#1C0509;--focus:#8AB4FF;--lift:0 0 0 1px rgba(255,255,255,.08);color-scheme:dark}}
+:root[data-theme=dark]{--bg:#09090B;--surface:#141417;--surface-2:#1F1F23;--ink:#F3F3F5;--ink-2:#A8A9B0;
+  --hair:rgba(255,255,255,.14);--on-ink:#09090B;--love:#FF7A95;--on-love:#1C0509;--focus:#8AB4FF;--lift:0 0 0 1px rgba(255,255,255,.08);color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:24px max(5vw,16px,env(safe-area-inset-right,0px)) 72px max(5vw,16px,env(safe-area-inset-left,0px))}
+.eyebrow{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--ink-2)}
+h1{margin:0;font-size:32px;line-height:1.1;letter-spacing:-.02em;font-weight:700}
+.lede{margin:8px 0 0;max-width:60ch;color:var(--ink-2)}
+.status{display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 0 0;font-size:15px}
+.tally{font-weight:700}
+.store{color:var(--ink-2)}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:20px 0 0;padding:3px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--hair);background:var(--surface);
+  font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip .n{color:var(--ink-2);font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.chip[aria-pressed=true] .n{color:inherit;opacity:.78}
+.rlede{margin:16px 0 20px;font-size:15px;color:var(--ink-2);min-height:1.5em}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}
+@media (min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:36px 20px}}
+.tile{min-width:0}
+.shot{position:relative;display:block;width:100%;padding:0;border:0;border-radius:22px;overflow:hidden;background:#000;box-shadow:var(--lift);cursor:pointer;aspect-ratio:540/1169}
+.shot img,.shot .mock{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.tile.is-no .shot img,.tile.is-no .shot .mock{opacity:.3}
+.tile.is-love .shot{box-shadow:0 0 0 3px var(--love),var(--lift)}
+.try{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.74);color:#fff;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none}
+.badge{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;display:none;place-items:center;background:var(--love);color:var(--on-love)}
+.tile.is-love .badge{display:grid}
+.tname{display:flex;align-items:baseline;gap:8px;margin:12px 0 0;font-size:17px;line-height:1.25;font-weight:700}
+.num{flex:none;min-width:26px;height:24px;padding:0 6px;border-radius:8px;background:var(--surface-2);font-size:13px;line-height:24px;text-align:center;font-weight:700}
+.tnote{margin:4px 0 0;font-size:15px;line-height:1.4;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tvote{display:grid;grid-template-columns:1fr 1.35fr;gap:8px;margin-top:12px}
+.vb{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;padding:0 8px;border-radius:12px;border:1px solid var(--hair);background:var(--surface);
+  font-size:15px;font-weight:600;cursor:pointer}
+.vb[data-role=love][aria-pressed=true]{background:var(--love);border-color:var(--love);color:var(--on-love)}
+.vb[data-role=no][aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[aria-pressed=true] .ic-heart,.badge .ic{fill:currentColor}
+.empty{grid-column:1/-1;margin:8px 0;color:var(--ink-2)}
+.tell{margin-top:56px;max-width:640px}
+.tell h2{margin:0;font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
+.tell p{margin:6px 0 12px;color:var(--ink-2);font-size:15px}
+.tell textarea{display:block;width:100%;min-height:104px;padding:12px 14px;border-radius:14px;border:1px solid var(--hair);background:var(--surface);color:var(--ink);
+  font:inherit;font-size:16px;line-height:1.45;resize:vertical}
+.row{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.primary{min-height:48px;padding:0 22px;border-radius:14px;border:0;background:var(--ink);color:var(--on-ink);font-size:17px;font-weight:700;cursor:pointer}
+.primary:disabled{opacity:.55;cursor:default}
+.small{font-size:15px;color:var(--ink-2)}
+.foot{margin-top:40px;font-size:15px;color:var(--ink-2);max-width:60ch}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* a mix has no photo yet: a small drawing of the Home screen in its colors */
+.mock{background:#000}
+.mk{position:absolute;display:block;border-radius:4px}
+.mk-b{left:7%;top:7.5%;width:30%;height:2.2%}
+.mk-g{left:7%;top:13.5%;width:58%;height:3.6%;border-radius:6px}
+.mk-d{left:7%;top:19%;width:44%;height:1.8%}
+.mk-a{left:4%;right:4%;top:24%;height:6.6%;border-radius:10px}
+.mk-c{left:2.5%;right:2.5%;bottom:0;border-radius:14px 14px 0 0}
+.mk-chip{position:absolute;left:8px;top:9px;width:18px;height:18px;border-radius:6px;display:grid;place-items:center}
+.mk-chip b{display:block;width:8px;height:8px;border-radius:3px}
+.mk-t1{position:absolute;left:34px;top:10px;width:34%;height:6px;border-radius:3px}
+.mk-t2{position:absolute;left:34px;top:21px;width:46%;height:4px;border-radius:2px}
+.mk-n{position:absolute;right:10px;top:10px;width:16%;height:7px;border-radius:3px}
+/* the live try: the real Home screen, full screen, with a floating bar */
+.viewer{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;color:#F3F3F5;overflow:hidden}
+.viewer::backdrop{background:#000}
+.viewer :focus-visible{outline-color:#8AB4FF}
+.stage{position:absolute;inset:0}
+.stage .still,.stage .mock{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000;transition:opacity .25s ease}
+.stage iframe.is-loading{opacity:0}
+.vload{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);margin:0;padding:6px 12px;border-radius:999px;
+  background:rgba(0,0,0,.72);color:#E4E4E8;font-size:13px;font-weight:600;white-space:nowrap}
+.vbar{position:absolute;left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));
+  max-width:560px;margin:0 auto;padding:4px 8px 8px;border-radius:22px;background:rgba(18,18,21,.9);-webkit-backdrop-filter:blur(18px) saturate(1.3);
+  backdrop-filter:blur(18px) saturate(1.3);border:1px solid rgba(255,255,255,.13);box-shadow:0 18px 40px -16px rgba(0,0,0,.8)}
+.vrow1{display:flex;align-items:center;gap:8px;min-height:44px}
+.vt{flex:1;min-width:0;margin:0 0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px;font-weight:700}
+.vt span{margin-left:8px;color:#A8A9B0;font-size:13px;font-weight:600}
+.vrow2{display:flex;gap:4px}
+.vbtn{display:flex;align-items:center;justify-content:center;gap:6px;flex:1 1 auto;min-width:0;min-height:44px;padding:0 6px;border-radius:14px;
+  border:1px solid rgba(255,255,255,.1);background:#232327;color:#F3F3F5;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+.vbtn.icon{flex:0 0 44px;padding:0}
+.vbtn span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:419px){.vbtn.more .ic{display:none}}
+.vbtn[data-role=love][aria-pressed=true]{background:#FF7A95;border-color:#FF7A95;color:#1C0509}
+.vbtn[data-role=no][aria-pressed=true]{background:#F3F3F5;border-color:#F3F3F5;color:#09090B}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,8px);width:max-content;max-width:min(92vw,520px);margin:0;
+  padding:10px 16px;border-radius:14px;background:var(--ink);color:var(--on-ink);font-size:15px;font-weight:600;line-height:1.35;text-align:center;opacity:0;
+  pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.viewer .toast{position:absolute;bottom:calc(128px + env(safe-area-inset-bottom,0px));background:#F3F3F5;color:#09090B}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9-8.6C1.6 8.4 3.4 5 6.8 5c2 0 3.5 1.1 5.2 3 1.7-1.9 3.2-3 5.2-3 3.4 0 5.2 3.4 3.8 6.4-2 4.2-9 8.6-9 8.6z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
+</svg>
+
+<main class="wrap">
+  <p class="eyebrow">Home screen colors</p>
+  <h1>Pick your Home screen</h1>
+  <p class="lede">Tap a picture to try the real Home screen full screen. Tap Love on the one you want and No on the rest.</p>
+  <div class="status"><span class="tally" id="tally"></span><span class="store" id="store" role="status"></span></div>
+  <div class="chips" id="chips" role="group" aria-label="Which looks to show"></div>
+  <p class="rlede" id="rlede"></p>
+  <div class="grid" id="grid"></div>
+
+  <section class="tell" aria-labelledby="tellH">
+    <h2 id="tellH">Tell me what to change</h2>
+    <p>Like "number 3 but brighter" or "less pink". I read this before I make the next ones.</p>
+    <label class="vh" for="note">Your note</label>
+    <textarea id="note" rows="3" maxlength="4000" placeholder="Your note"></textarea>
+    <div class="row"><button type="button" class="primary" id="saveNote">Save note</button><span class="small" id="noteState" role="status"></span></div>
+  </section>
+  <p class="foot">Not happy yet? Try a look and tap More like this, or leave a note. I make the next round from your hearts. When one is the one, say so in chat and I put it on your Home screen.</p>
+</main>
+<p class="toast" id="toast" role="status"></p>
+
+<dialog class="viewer" id="viewer" aria-label="Try a look">
+  <div class="stage" id="stage"></div>
+  <p class="vload" id="vload">Loading the live screen…</p>
+  <div class="vbar">
+    <div class="vrow1">
+      <p class="vt" id="vTitle"></p>
+      <button type="button" class="vbtn icon" id="vClose" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="vrow2">
+      <button type="button" class="vbtn icon" id="vPrev" aria-label="Previous look"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+      <button type="button" class="vbtn" id="vNo" data-role="no" aria-pressed="false"><span>No</span></button>
+      <button type="button" class="vbtn" id="vLove" data-role="love" aria-pressed="false"><svg class="ic ic-heart" aria-hidden="true"><use href="#i-heart"/></svg><span>Love</span></button>
+      <button type="button" class="vbtn more" id="vMore"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg><span>More like this</span></button>
+      <button type="button" class="vbtn icon" id="vNext" aria-label="Next look"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+    </div>
+  </div>
+  <p class="toast" id="vtoast" role="status"></p>
+</dialog>
+
+<script type="application/json" id="cw-data">/*@CW_DATA*/</script>
+<script>
+/*@CW_JS*/
+</script>
+<script>
+(function () {
+  'use strict';
+  const CW = window.OLYCW;
+  const DATA = JSON.parse(document.getElementById('cw-data').textContent);
+  const NS = 'http://www.w3.org/2000/svg';
+  const $ = (id) => document.getElementById(id);
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const icon = (name) => {
+    const s = document.createElementNS(NS, 'svg'); s.setAttribute('class', 'ic ic-' + name); s.setAttribute('aria-hidden', 'true');
+    const u = document.createElementNS(NS, 'use'); u.setAttribute('href', '#i-' + name); s.appendChild(u); return s;
+  };
+  const now = () => new Date().toISOString();
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode: this visit only */ } }
+  };
+
+  /* every look, newest round first; the key (r<round>-<id>) is also the vote's document id */
+  const ROUNDS = DATA.rounds;
+  const LOOKS = [];
+  ROUNDS.forEach(r => r.seeds.forEach((s, i) => LOOKS.push({ key: 'r' + r.n + '-' + s.id, kind: 'look', round: r.n, num: i + 1, seed: s, shot: s.shot })));
+  const S = { votes: new Map(), mixes: [], filter: 'r' + ROUNDS[0].n, mode: 'loading', live: false, pending: new Map(), noteDirty: false };
+  let db = null;
+
+  const mixItem = (seed, at, from, move) => ({ key: 'mix-' + seed.id, kind: 'mix', round: 0, seed, at: at || '', from: from || '', move: move || '' });
+  function parseMix(json, at, from, move) {
+    try {
+      const s = JSON.parse(json);
+      CW.clean(s); /* colours and plain gradients only, or it throws */
+      s.name = String(s.name || 'Mix').slice(0, 80); s.note = String(s.note || '').slice(0, 160);
+      return mixItem(s, typeof at === 'string' ? at : '', String(from || ''), String(move || ''));
+    } catch (e) { return null; }
+  }
+  const byAt = (a, b) => (a.at || '').localeCompare(b.at || '');
+  const mixNum = (it) => S.mixes.slice().sort(byAt).findIndex(x => x.key === it.key) + 1;
+  const find = (key) => LOOKS.find(x => x.key === key) || S.mixes.find(x => x.key === key) || null;
+  const tag = (it) => (it.kind === 'mix' ? 'M' + mixNum(it) : String(it.num));
+
+  function list() {
+    const f = S.filter;
+    if (f === 'loved') return LOOKS.concat(S.mixes.slice().sort(byAt)).filter(it => S.votes.get(it.key) === 'love');
+    if (f === 'mixes') return S.mixes.slice().sort(byAt).reverse();
+    return LOOKS.filter(it => 'r' + it.round === f);
+  }
+
+  /* ---------- the page ---------- */
+  function paintChips() {
+    const box = $('chips'), a = document.activeElement, keep = a && box.contains(a) ? a.dataset.id : null;
+    let love = 0; S.votes.forEach(v => { if (v === 'love') love++; });
+    const defs = ROUNDS.map(r => ({ id: 'r' + r.n, text: r.title, n: r.seeds.length }));
+    defs.push({ id: 'loved', text: 'Loved', n: love, heart: true });
+    if (S.mixes.length) defs.push({ id: 'mixes', text: 'Your mixes', n: S.mixes.length });
+    if (!defs.some(d => d.id === S.filter)) S.filter = defs[0].id;
+    box.textContent = '';
+    defs.forEach(d => {
+      const b = mk('button', 'chip'); b.type = 'button'; b.dataset.id = d.id; b.setAttribute('aria-pressed', String(S.filter === d.id));
+      if (d.heart) b.appendChild(icon('heart'));
+      b.append(mk('span', '', d.text), mk('span', 'n', String(d.n)));
+      b.addEventListener('click', () => { S.filter = d.id; paintChips(); paintGrid(); });
+      box.appendChild(b);
+    });
+    if (keep) { const k = box.querySelector('[data-id="' + keep + '"]'); if (k) k.focus(); }
+  }
+
+  function paintGrid() {
+    const grid = $('grid'), a = document.activeElement, t0 = a && grid.contains(a) ? a.closest('.tile') : null;
+    const keep = t0 ? { key: t0.dataset.key, role: a.dataset.role } : null;
+    const r = ROUNDS.find(x => 'r' + x.n === S.filter);
+    $('rlede').textContent = r ? (r.lede || '') : S.filter === 'loved' ? 'Everything you loved, in one place.' : 'Mixes you made with More like this. Newest first.';
+    grid.textContent = '';
+    const items = list();
+    items.forEach(it => grid.appendChild(tile(it)));
+    if (!items.length) grid.appendChild(mk('p', 'empty', S.filter === 'loved' ? 'No hearts yet. Tap Love under a look you like.' : 'Nothing here yet.'));
+    if (keep) { const el = grid.querySelector('.tile[data-key="' + keep.key + '"] [data-role="' + keep.role + '"]'); if (el) el.focus(); }
+  }
+
+  function tile(it) {
+    const t = mk('article', 'tile'); t.dataset.key = it.key;
+    const b = mk('button', 'shot'); b.type = 'button'; b.dataset.role = 'open';
+    b.setAttribute('aria-label', 'Tap to try ' + it.seed.name + ', full screen');
+    if (it.shot) {
+      const img = mk('img'); img.src = it.shot; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.width = DATA.w; img.height = DATA.h; b.appendChild(img);
+    } else b.appendChild(mock(it.seed));
+    const badge = mk('span', 'badge'); badge.appendChild(icon('heart')); b.appendChild(badge);
+    b.appendChild(mk('span', 'try', 'Tap to try'));
+    b.addEventListener('click', () => { const L = list(), i = L.findIndex(x => x.key === it.key); openViewer(L, i < 0 ? 0 : i, it.key); });
+    const h = mk('h3', 'tname'); h.append(mk('span', 'num', tag(it)), mk('span', '', it.seed.name));
+    const v = mk('div', 'tvote'); v.append(voteBtn('no', it), voteBtn('love', it));
+    t.append(b, h, mk('p', 'tnote', it.seed.note || ''), v);
+    paintTile(t);
+    return t;
+  }
+
+  function voteBtn(role, it) {
+    const b = mk('button', 'vb'); b.type = 'button'; b.dataset.role = role; b.setAttribute('aria-pressed', 'false');
+    b.append(icon(role === 'love' ? 'heart' : 'x'), mk('span', '', role === 'love' ? 'Love' : 'No'));
+    b.setAttribute('aria-label', (role === 'love' ? 'Love ' : 'No to ') + it.seed.name);
+    b.addEventListener('click', () => vote(it.key, role));
+    return b;
+  }
+
+  function paintTile(t) {
+    const v = S.votes.get(t.dataset.key) || null;
+    t.classList.toggle('is-love', v === 'love'); t.classList.toggle('is-no', v === 'no');
+    t.querySelectorAll('.vb').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.role === v)));
+  }
+
+  function paintVotes() {
+    document.querySelectorAll('#grid .tile').forEach(paintTile);
+    paintChips(); paintTally(); paintViewerVotes();
+  }
+
+  function paintTally() {
+    let love = 0, no = 0; S.votes.forEach(v => { if (v === 'love') love++; else if (v === 'no') no++; });
+    $('tally').textContent = love + ' loved · ' + no + ' no';
+  }
+
+  const STORE = {
+    loading: 'Loading your picks…',
+    db: 'Your picks save by themselves, and I can read them.',
+    slow: "Can't reach your saved picks yet. Your taps still count.",
+    err: "Couldn't save just now. Tell me your favorite in chat.",
+    local: 'Picks save on this device only. Tell me your favorite in chat.'
+  };
+  function store(mode) { S.mode = mode; $('store').textContent = STORE[mode] || ''; }
+
+  /* a mix has no photo yet: draw the Home screen in its colours (values come from the colour engine, set as styles, never markup) */
+  function mock(seed) {
+    const m = mk('span', 'mock');
+    let d; try { d = CW.derive(seed); } catch (e) { return m; }
+    const v = d.vars;
+    m.style.background = d.bg || v.canvas;
+    const bar = (cls, col) => { const b = mk('i', 'mk ' + cls); b.style.background = col; m.appendChild(b); return b; };
+    bar('mk-b', v.hink); bar('mk-g', v.hink); bar('mk-d', v.hink2);
+    bar('mk-a', v['amber-tint']).style.boxShadow = v.shadow;
+    CW.CARD_IDS.forEach((id, k) => {
+      const c = (d.cards && d.cards[id]) || v, g = d.glows && d.glows[id];
+      const card = mk('i', 'mk mk-c');
+      card.style.top = (34 + k * 9.4) + '%';
+      card.style.background = c.surface;
+      const glow = g ? g.glow : typeof d.sheen === 'string' ? d.sheen : null;
+      if (glow) card.style.backgroundImage = 'linear-gradient(180deg,' + CW.rgba(glow, g ? 0.26 : 0.2) + ',' + CW.rgba(glow, 0) + ' 40px)';
+      else if (d.sheen) card.style.backgroundImage = 'linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 40px)';
+      card.style.boxShadow = v['card-shadow'];
+      const chip = mk('i', 'mk-chip'); chip.style.background = g ? g.tint : c['accent-tint'];
+      const dot = mk('b'); dot.style.background = g ? g.accent : c.accent; chip.appendChild(dot);
+      const t1 = mk('i', 'mk-t1'); t1.style.background = c.ink;
+      const t2 = mk('i', 'mk-t2'); t2.style.background = c['ink-2'];
+      const nm = mk('i', 'mk-n'); nm.style.background = k === 0 ? c.green : c.ink;
+      card.append(chip, t1, t2, nm);
+      m.appendChild(card);
+    });
+    return m;
+  }
+
+  /* ---------- votes and mixes: saved for Claude to read (or on this device when the store is not available) ---------- */
+  let hinted = false;
+  function vote(key, role) {
+    const cur = S.votes.get(key) || null, next = cur === role ? null : role;
+    if (next) S.votes.set(key, next); else S.votes.delete(key);
+    paintVotes();
+    if (next === 'love' && !hinted) { hinted = true; toast('Loved. I make the next ones from your hearts.'); }
+    save(key, next);
+  }
+
+  function save(key, v) {
+    if (S.mode === 'local') { LS.set('oly-cw-votes', Object.fromEntries(S.votes)); return; }
+    S.pending.set(key, v);
+    if (db && S.live) write(key);
+  }
+
+  const chains = new Map();
+  function write(key) {
+    const run = () => {
+      if (!S.pending.has(key)) return null;
+      const v = S.pending.get(key), it = find(key), ref = db.doc('votes/' + key);
+      const body = v ? { v, name: it ? it.seed.name : key, kind: it ? it.kind : '', round: it ? it.round : 0, seed: it ? JSON.stringify(it.seed) : '', at: now() } : null;
+      return (v ? ref.set(body) : ref.delete()).then(() => { if (S.pending.get(key) === v) S.pending.delete(key); if (S.mode === 'err') store('db'); });
+    };
+    const p = (chains.get(key) || Promise.resolve()).then(run).catch(() => store('err'));
+    chains.set(key, p);
+  }
+
+  const unsaved = [];
+  function saveMixes(made) {
+    if (S.mode === 'local') {
+      LS.set('oly-cw-mixes', S.mixes.map(x => ({ seed: JSON.stringify(x.seed), at: x.at, from: x.from, move: x.move })));
+      return;
+    }
+    unsaved.push(...made);
+    if (db && S.live) flushMixes();
+  }
+  function flushMixes() {
+    unsaved.splice(0).forEach(x => {
+      db.doc('mixes/' + x.seed.id).set({ seed: JSON.stringify(x.seed), from: x.from, move: x.move, at: x.at }).catch(() => store('err'));
+    });
+  }
+
+  function goLocal() {
+    store('local');
+    const saved = LS.get('oly-cw-votes', {});
+    const m = new Map(Object.entries(saved && typeof saved === 'object' ? saved : {}).filter(([, v]) => v === 'love' || v === 'no'));
+    S.pending.forEach((v, k) => { if (v) m.set(k, v); else m.delete(k); });
+    S.pending.clear();
+    S.votes = m;
+    const mixes = LS.get('oly-cw-mixes', []);
+    const keep = S.mixes.slice();
+    S.mixes = (Array.isArray(mixes) ? mixes : []).map(x => x && parseMix(x.seed, x.at, x.from, x.move)).filter(Boolean);
+    keep.forEach(x => { if (!S.mixes.some(y => y.key === x.key)) S.mixes.push(x); });
+    unsaved.length = 0;
+    LS.set('oly-cw-votes', Object.fromEntries(S.votes));
+    LS.set('oly-cw-mixes', S.mixes.map(x => ({ seed: JSON.stringify(x.seed), at: x.at, from: x.from, move: x.move })));
+    const note = LS.get('oly-cw-note', '');
+    if (typeof note === 'string' && note && !S.noteDirty) $('note').value = note;
+    paintVotes(); paintGrid();
+  }
+
+  let loadTimer = 0;
+  function subscribe() {
+    db.collection('votes').onSnapshot((snap) => {
+      const m = new Map();
+      snap.docs.forEach(d => { const x = d.data(); if (x && (x.v === 'love' || x.v === 'no')) m.set(d.id, x.v); });
+      S.pending.forEach((v, k) => { if (v) m.set(k, v); else m.delete(k); }); /* a tap not saved yet wins */
+      S.votes = m;
+      if (!snap.metadata.fromCache && !S.live) {
+        S.live = true; clearTimeout(loadTimer); store('db');
+        Array.from(S.pending.keys()).forEach(write); flushMixes();
+      }
+      paintVotes();
+    }, () => { clearTimeout(loadTimer); store('err'); });
+
+    db.collection('mixes').onSnapshot((snap) => {
+      const arr = [];
+      snap.docs.forEach(d => { const x = d.data(); if (x && typeof x.seed === 'string') { const it = parseMix(x.seed, x.at, x.from, x.move); if (it) arr.push(it); } });
+      S.mixes.forEach(x => { if (!arr.some(y => y.key === x.key) && unsaved.includes(x)) arr.push(x); });
+      S.mixes = arr;
+      paintChips();
+      if (S.filter === 'mixes' || S.filter === 'loved') paintGrid();
+    }, () => { /* votes report the store's state */ });
+
+    db.doc('notes/owner').onSnapshot((snap) => {
+      const x = snap.exists ? snap.data() : null;
+      if (x && typeof x.text === 'string' && !S.noteDirty && document.activeElement !== $('note')) $('note').value = x.text;
+    }, () => { /* */ });
+  }
+
+  async function init() {
+    paintChips(); paintGrid(); paintTally(); store('loading');
+    loadTimer = setTimeout(() => { if (!S.live && S.mode === 'loading') store('slow'); }, 10000);
+    let api = null;
+    try { if (window.claude && typeof window.claude.use === 'function') api = await window.claude.use('db'); } catch (e) { api = null; }
+    if (!api) { clearTimeout(loadTimer); goLocal(); return; }
+    db = api;
+    subscribe();
+  }
+
+  /* ---------- note to Claude ---------- */
+  $('note').addEventListener('input', () => { S.noteDirty = true; $('noteState').textContent = ''; });
+  $('saveNote').addEventListener('click', async () => {
+    const text = $('note').value.trim().slice(0, 4000), btn = $('saveNote');
+    btn.disabled = true;
+    try {
+      if (S.mode === 'local' || !db) { LS.set('oly-cw-note', text); $('noteState').textContent = 'Saved on this device. Paste it in chat so I see it.'; }
+      else { await db.doc('notes/owner').set({ text, at: now() }); $('noteState').textContent = 'Saved. I read this before the next round.'; }
+      S.noteDirty = false;
+    } catch (e) { $('noteState').textContent = "Couldn't save. Try again in a moment."; }
+    btn.disabled = false;
+  });
+
+  /* ---------- the live try ---------- */
+  const dlg = $('viewer');
+  const V = { list: [], i: 0, frame: null, ready: false, from: null };
+  function openViewer(items, i, fromKey) {
+    if (!items.length) return;
+    V.list = items.slice(); V.from = fromKey || null;
+    if (!V.frame) {
+      const f = document.createElement('iframe');
+      f.setAttribute('sandbox', 'allow-scripts');
+      f.setAttribute('title', 'Home screen, live');
+      f.className = 'is-loading';
+      f.src = 'd5.html#cw=' + CW.enc(CW.clean(items[i].seed));
+      $('stage').appendChild(f);
+      V.frame = f;
+      setTimeout(() => { if (!V.ready) $('vload').textContent = "Showing a photo. The live screen didn't load."; }, 12000);
+    }
+    if (typeof dlg.showModal === 'function') { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
+    show(i);
+    $('vClose').focus();
+  }
+
+  function show(i) {
+    const n = V.list.length;
+    V.i = ((i % n) + n) % n;
+    const it = V.list[V.i];
+    const title = $('vTitle'); title.textContent = it.seed.name;
+    title.appendChild(mk('span', '', (it.kind === 'mix' ? 'Mix ' + mixNum(it) + ' · ' : '') + (V.i + 1) + ' of ' + n));
+    /* the still photo sits under the live screen: what shows while it loads, or if it can't */
+    const stage = $('stage');
+    stage.querySelectorAll('.still,.mock').forEach(x => x.remove());
+    let still;
+    if (it.shot) { still = mk('img', 'still'); still.src = it.shot; still.alt = ''; } else still = mock(it.seed);
+    stage.insertBefore(still, V.frame);
+    paintViewerVotes();
+    if (V.ready) post(it);
+  }
+
+  function post(it) {
+    try { V.frame.contentWindow.postMessage({ type: 'oly-cw', seed: CW.clean(it.seed), home: true }, '*'); } catch (e) { /* the photo stays */ }
+  }
+
+  function paintViewerVotes() {
+    if (!V.list.length) return;
+    const it = V.list[V.i], v = S.votes.get(it.key) || null;
+    $('vLove').setAttribute('aria-pressed', String(v === 'love'));
+    $('vNo').setAttribute('aria-pressed', String(v === 'no'));
+    $('vLove').setAttribute('aria-label', 'Love ' + it.seed.name);
+    $('vNo').setAttribute('aria-label', 'No to ' + it.seed.name);
+  }
+
+  addEventListener('message', (ev) => {
+    if (!V.frame || ev.source !== V.frame.contentWindow) return;
+    const d = ev.data;
+    if (d && d.type === 'oly-cw-ready') {
+      V.ready = true; V.frame.classList.remove('is-loading'); $('vload').hidden = true;
+      if (V.list.length) post(V.list[V.i]);
+    }
+  });
+
+  function more() {
+    const it = V.list[V.i], tg = Date.now().toString(36).slice(-4);
+    let made;
+    try {
+      made = CW.MOVES.map((m, k) => mixItem(CW.variant(it.seed, m, tg), new Date(Date.now() + k).toISOString(), it.seed.id, m));
+    } catch (e) { toast("Couldn't mix this one."); return; }
+    S.mixes.push(...made);
+    saveMixes(made);
+    V.list.splice(V.i + 1, 0, ...made);
+    paintChips();
+    if (S.filter === 'mixes') paintGrid();
+    show(V.i + 1);
+    toast('4 mixes of ' + it.seed.name + ': warmer, cooler, bolder, softer. Tap › for the next one.');
+  }
+
+  $('vClose').addEventListener('click', () => dlg.close());
+  $('vPrev').addEventListener('click', () => show(V.i - 1));
+  $('vNext').addEventListener('click', () => show(V.i + 1));
+  $('vNo').addEventListener('click', () => vote(V.list[V.i].key, 'no'));
+  $('vLove').addEventListener('click', () => vote(V.list[V.i].key, 'love'));
+  $('vMore').addEventListener('click', more);
+  dlg.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); show(V.i - 1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); show(V.i + 1); }
+  });
+  dlg.addEventListener('close', () => {
+    const el = V.from ? document.querySelector('#grid .tile[data-key="' + V.from + '"] .shot') : null;
+    if (el) el.focus();
+  });
+
+  let toastT = 0;
+  function toast(msg) {
+    const t = dlg.open ? $('vtoast') : $('toast');
+    t.textContent = msg; t.classList.add('on');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => { $('toast').classList.remove('on'); $('vtoast').classList.remove('on'); }, 3400);
+  }
+
+  init();
+})();
+</script>

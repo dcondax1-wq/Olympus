@@ -399,6 +399,7 @@ ul.list,ol.list{list-style:none;margin:0;padding:0;background:var(--surface-2);b
 </div>
 <script>
 /*@KIT_JS*/
+/*@CW_JS*/
 
 /* ===================== D5 DECK ===================== */
 (function () {
@@ -410,6 +411,9 @@ ul.list,ol.list{list-style:none;margin:0;padding:0;background:var(--surface-2);b
   const device = $('#device'), scroller = $('#deckscroll'), stack = $('#stack'), hhead = $('#hhead'), topbar = $('#topbar');
   const deckhit = $('#deckhit'), fan = $('#fan'), sheet = $('#sheet'), sheetBack = $('#sheetBack'), chip = $('#sschip');
   const Q = new URLSearchParams(location.search);
+  /* colorway mode (the colorway picker): #cw=<seed> paints the Deck, the picker sends new ones by message; Home first, no smart start */
+  const CWM = !!window.OLYCW && (/(^|[#&])cw=/.test(location.hash) || Q.get('cw') === '1');
+  if (CWM) { const m = location.hash.match(/cw=([^&]+)/); if (m) { try { OLYCW.apply(OLYCW.dec(m[1])); } catch (e) { /* a bad seed keeps the default look */ } } }
   const IDS = ['trading', 'money', 'agency', 'planner', 'jarvis'], N = IDS.length;
   const META = {
     trading: { name: 'Trading', long: 'Trading bot', icon: 'i-trading' },
@@ -587,10 +591,10 @@ ul.list,ol.list{list-style:none;margin:0;padding:0;background:var(--surface-2);b
       '<div class="chips">' + J.asks.map(q => '<button class="chip" type="button" data-toast="JARVIS answers from the same live files your cards read.">' + q + '</button>').join('') + '</div>' +
       '<div class="qa"><p class="q">' + J.sampleQ + '</p><div class="a"><p class="a-who">' + I('i-jarvis') + 'JARVIS <span class="tag">Sample answer</span></p><p>' + J.sampleA + '</p></div></div></div>' +
       sec('Tools', tools) + sec('Settings', set) +
-      sec('Design previews', '<ul class="list">' + [['index.html', 'All five directions', 'The overview, with screenshots and videos', 'i-layers'],
+      (CWM ? '' : sec('Design previews', '<ul class="list">' + [['index.html', 'All five directions', 'The overview, with screenshots and videos', 'i-layers'],
         ['d1.html', '1 Board', 'Widgets that open'], ['d2.html', '2 Glance', 'Status above, businesses on a sheet'], ['d3.html', '3 Sections', 'Big titles you tap'],
         ['d4.html', '4 Desk', 'A slim sidebar that is always there'], ['fonts.html', 'Fonts', 'The same Home in six fonts']]
-        .map(l => rowLink(l[0], l[1], l[3] || 'i-layers', l[2])).join('') + '</ul>');
+        .map(l => rowLink(l[0], l[1], l[3] || 'i-layers', l[2])).join('') + '</ul>'));
   };
 
   /* ---------- build ---------- */
@@ -1014,7 +1018,16 @@ ul.list,ol.list{list-style:none;margin:0;padding:0;background:var(--surface-2);b
   const sq = Q.get('scene');
   if (Q.has('view')) { if (OLY_STATE.view !== 'home') open(IDS.indexOf(OLY_STATE.view), 'instant'); }
   else if (sq && SCENES[sq]) deal(sq, 'try');
-  else if (S.smart) deal(pickNow(), 'clock');
+  else if (S.smart && !CWM) deal(pickNow(), 'clock');
+  if (CWM) {
+    addEventListener('message', (ev) => {
+      const d = ev.data;
+      if (ev.source !== window.parent || !d || d.type !== 'oly-cw' || !d.seed) return;
+      try { OLYCW.apply(d.seed); } catch (e) { return; }
+      if (d.home && S.mode !== 'home') { closeSheet(true); toHome(); }
+    });
+    if (window.parent !== window) window.parent.postMessage({ type: 'oly-cw-ready' }, '*');
+  }
 })();
 </script>
 </body>
