@@ -417,7 +417,8 @@ def _pc_item(F, now) -> dict:
             # each 5-min close (a dead feed shows 15, 30 min...). Late, not stopped: never red while flat.
             return _it("warn", "pc", f"PC bars a few min late (flat, last bar {bar_m.group(1)} min old, still arriving): "
                        f"nothing to do unless it passes {FEED_ALIVE_MIN} min", now)
-        if str(V.get("code") or "") == "FEED" and pos is False and not F.get("feed_seen_before"):
+        dead = re.search(r"bar \d+ h old|not running", str(V.get("reason") or ""))   # 12-16 20:16: "last 1-minute bar 25 h old" read as
+        if str(V.get("code") or "") == "FEED" and pos is False and not F.get("feed_seen_before") and not dead:   # "a few min late"
             # 12-09: a 5-min bar gap at night flips back on its own (03:21 -> 03:30 ET); flat = no money at risk. Red only if the
             # next check still sees it.
             return _it("warn", "pc", "PC bars a few min late (flat, no trade): usually clears itself; if still there next check, re-add LE_BarFeed", now)

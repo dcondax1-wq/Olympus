@@ -59,6 +59,12 @@ def main():
     Ff = dict(F, post=dict(F["post"], pc_verdict={"code": "FEED", "label": "FEED STALE", "level": "bad"}, pc=dict(F["post"].get("pc") or {}, position=False)))
     pf = W._pc_item(Ff, now)
     check("a. first FEED STALE while flat = warn (12-09: 5-min night gaps clear by themselves)", pf["lvl"] == "warn" and "LE_BarFeed" in pf["txt"], pf)
+    for rs in ("FEED STALE: no fresh NinjaTrader bars (last 1-minute bar 25 h old), no new entries. Re-add LE_BarFeed on the MNQ 5-minute chart.",
+               "NinjaTrader is not running on the PC: open it and log in."):
+        ph = W._pc_item(dict(Ff, post=dict(Ff["post"], pc_verdict=dict(Ff["post"]["pc_verdict"], reason=rs))), now)
+        check(f"a. first FEED STALE but '{'bars 25 h old' if 'h old' in rs else 'NinjaTrader not running'}' = bad at once, never 'a few min late' "
+              "(12-16 20:16 ET: bars 25 h old read as a few min late while the bot could not enter)",
+              ph["lvl"] == "bad" and "few min" not in ph["txt"] and "LE_BarFeed" in ph["txt"], ph)
     pf2 = W._pc_item(dict(Ff, feed_seen_before=True), now)
     check("a. FEED STALE seen at the last check too = bad, pointing at NinjaTrader (not a bot restart)", pf2["lvl"] == "bad" and "FEED STALE" in pf2["txt"] and "LE_BarFeed" in pf2["txt"] and "GO_LIVE" not in pf2["txt"], pf2)
     check("a. the warn just shown counts as seen next check (12-10: phrase must match)", W._feed_seen({"items": [pf]}) is True, pf)
