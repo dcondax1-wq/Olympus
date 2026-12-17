@@ -119,3 +119,23 @@ C09, C10) need other-market or tick exports: needs-data.
   risk, its own costs) run unchanged on ES (MES $5/pt, $1.90 + 1 tick a fill) over the ES file's span (2025-04-14 ..). Helper's
   kill test: daily P&L correlation NQ vs ES > 0.6 = no diversification -> killed. Also reported: the 50/50 basket (each at
   $250) vs NQ alone ($500): net, max DD, worst day.
+
+---
+## ADDENDUM C (written 2026-12-16 23:00 ET, BEFORE these runs): the inventory's remaining NQ gaps (INVENTORY_TESTS.md "NOT YET TESTED")
+Same NQ 5m data, spans, costs ($2.90 a micro), $400-risk and eval reports as above. Survivor bar unchanged.
+- **DIXL / DIXS - DIX as a direction signal** (flagged as a lead in the 12-04 470-hypothesis scan, never confirmed; only ever
+  used as a LIT / ATLAS context filter). DIX(D) from data/GEX_1d.csv is known after D's close. If DIX(D) is in the top 20% of its
+  trailing 252 values -> long NQ at the next session's 09:30 open, out at the 15:55 bar's close (DIXL); bottom 20% -> short (DIXS).
+  Catastrophic stop 1.0 x ADR14 from the entry. Placebo: 1,000 random sets of the same number of sessions in the same spans, same
+  side; p = share with total net >= the rule's. Holm 2.
+- **OPENLOC - where the 09:30 open sits vs yesterday's TPO value area (70% of TPOs, CBOT two-rows-at-a-time) and range**
+  (Dalton / mypivots open-location tables): above prior high / above VAH (in range) / inside VA / below VAL (in range) / below
+  prior low. TABLE ONLY (diagnostic): per span n, % closing above the open, mean close - open (pts, t), % closing inside prior
+  value. A cell is a LEAD only if |mean| > 1.45 pts with the same sign in all three spans and t >= 2 in 2021-25; no trade.
+- **IND - five indicator families never tested here** (literature defaults; Williams %R = an unsmoothed stochastic, so not separate):
+  STOCH (14,3,3: %K crosses %D from below 20 -> long, from above 80 -> short), CCI (20: crosses up through -100 -> long, down
+  through +100 -> short), SUPERTREND (10, 3: flip -> trade the new side), ICHIMOKU (9/26/52: Tenkan crosses Kijun with the close
+  beyond the whole cloud), HEIKIN-ASHI (first HA candle of the new color with no wick on the trade's adverse side after >= 2 of the
+  other color). Indicators on the continuous 5m series; signal on a bar close 09:45-15:00 ET, entry at the next open, one position
+  at a time, stop 1.5 x ATR14 (5m) from the entry, target 2R, flat 15:55. Coin-flip placebo, Holm 5. Bar as above (2-4 trades a
+  week alone).
