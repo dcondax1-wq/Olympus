@@ -560,7 +560,13 @@ function cardData(D, H, bars, f) {
 function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function fit(g, s, maxW) { s = String(s); if (g.measureText(s).width <= maxW) return s; while (s.length > 1 && g.measureText(s + '…').width > maxW) s = s.slice(0, -1); return s + '…'; }
 /** a card's row centres in card units (of 140 tall); a card with a funnel bar packs its rows a little tighter */
-function rowY(o) { const b = !!o.band; return (o.rows || []).map((_, i) => (b ? 46 : 50) + i * (b ? 20 : 23)); }
+function rowY(o) { const b = !!o.band; return (o.rows || []).map((_, i) => (b ? 45 : 48) + i * (b ? 21 : 25)); }
+/** text that fits: the largest size from `big` down to `small` at which s fits maxW (12-17 review: the card text was ~7 px on a phone and
+ *  cut words like "stop_si…" / "per sessi…"; now about a fifth bigger, a long word shrinks a little instead of losing letters) */
+function fitSize(g, s, maxW, big, small, wt) {
+  g.font = `${wt} ${big}px ${MONO}`; const w = g.measureText(s).width;
+  return w <= maxW ? big : Math.max(small, Math.floor((big * maxW / w) * 4) / 4);
+}
 /** one node card (the reference's dark navy card: a coloured square, the title, three key / value rows, a short accent bar or, on a
  *  picked card, the pink funnel bar). Two layers: back = the panel (drawn under the ropes), front = the words (drawn over them). */
 function drawCard(o, S, aspect) {
@@ -572,25 +578,30 @@ function drawCard(o, S, aspect) {
   b.fillStyle = o.hot ? 'rgba(255,60,140,.06)' : 'rgba(255,255,255,.035)'; b.fillRect(3, 3, Uw - 6, 30);
   /* the words: each on a soft dark plate the colour of the panel, so a bright strand crossing a number never washes it out */
   const plate = (x, y, w, h) => { rr(g, x, y, w, h, 4); g.fillStyle = o.hot ? 'rgba(22,6,13,.66)' : 'rgba(8,11,19,.66)'; g.fill(); };
-  g.font = `700 16px ${MONO}`; const tt = fit(g, o.title, Uw - 40);
-  plate(7, 8, g.measureText(tt).width + 29, 22);
+  const tz = fitSize(g, o.title, Uw - 40, 17.5, 13.5, 700);
+  g.font = `700 ${tz}px ${MONO}`; const tt = fit(g, o.title, Uw - 40);
+  plate(7, 7, g.measureText(tt).width + 29, 24);
   g.fillStyle = o.dot || '#c3cad8'; g.fillRect(12, 14, 9, 9);
   g.fillStyle = o.hot ? '#ffe0ec' : '#d9dfea'; g.fillText(tt, 28, 19);
   const ys = rowY(o);
   (o.rows || []).forEach((r, i) => {
-    const y = ys[i];
-    g.font = `500 13.5px ${MONO}`; const kt = fit(g, r[0], Uw * 0.46), kw = g.measureText(kt).width;
-    g.font = `600 14px ${MONO}`; const vt = fit(g, r[1], Uw - 26 - kw - 8), vw = g.measureText(vt).width;
-    plate(8, y - 9, kw + 10, 18); plate(Uw - 18 - vw, y - 9, vw + 10, 18);
-    g.font = `500 13.5px ${MONO}`; g.fillStyle = TONE.dim; g.fillText(kt, 13, y);
-    g.font = `600 14px ${MONO}`; g.fillStyle = TONE[r[2] || ''] || TONE['']; g.textAlign = 'right'; g.fillText(vt, Uw - 13, y); g.textAlign = 'left';
+    const y = ys[i], k0 = String(r[0]), v0 = String(r[1]), room = Uw - 26 - 8;
+    /* key and value share the row: both at the big size when they fit, else both a little smaller (never under the old 13.5 / 14),
+     * and only then the KEY loses letters (a number is never cut) */
+    g.font = `500 16px ${MONO}`; const kw0 = g.measureText(k0).width; g.font = `600 16.5px ${MONO}`; const vw0 = g.measureText(v0).width;
+    const q = Math.max(13.5 / 16, Math.min(1, room / Math.max(1, kw0 + vw0))), kf = 16 * q, vf = 16.5 * q;
+    g.font = `600 ${vf}px ${MONO}`; const vt = fit(g, v0, room - 30), vw = g.measureText(vt).width;
+    g.font = `500 ${kf}px ${MONO}`; const kt = fit(g, k0, room - vw), kw = g.measureText(kt).width;
+    plate(8, y - 10, kw + 10, 20); plate(Uw - 18 - vw, y - 10, vw + 10, 20);
+    g.font = `500 ${kf}px ${MONO}`; g.fillStyle = TONE.dim; g.fillText(kt, 13, y);
+    g.font = `600 ${vf}px ${MONO}`; g.fillStyle = TONE[r[2] || ''] || TONE['']; g.textAlign = 'right'; g.fillText(vt, Uw - 13, y); g.textAlign = 'left';
   });
   if (o.band) {
     /* the funnel bar: filled to its share of the setups seen, the number written across it (dark on the pink, pink on the dark) */
     const bx = 9, by = Uh - 37, bw = Uw - 18, bh = 24, k = Math.max(0, Math.min(1, o.band.k)), fx = bx + bw * k, ty = by + bh / 2 + 0.5;
     rr(g, bx, by, bw, bh, 5); g.fillStyle = 'rgba(46,6,26,.92)'; g.fill(); g.lineWidth = 1.4; g.strokeStyle = '#ff4f9a'; g.stroke();
     g.save(); rr(g, bx, by, bw, bh, 5); g.clip(); g.fillStyle = '#ff3d8b'; g.fillRect(bx, by, bw * k, bh); g.restore();
-    g.font = `700 13px ${MONO}`; const s = fit(g, o.band.text, bw - 14);
+    g.font = `700 ${fitSize(g, o.band.text, bw - 14, 14.5, 12, 700)}px ${MONO}`; const s = fit(g, o.band.text, bw - 14);
     g.save(); g.beginPath(); g.rect(bx, by, fx - bx, bh); g.clip(); g.fillStyle = '#1c0211'; g.fillText(s, bx + 7, ty); g.restore();
     g.save(); g.beginPath(); g.rect(fx, by, bx + bw - fx, bh); g.clip(); g.fillStyle = '#ffd3e4'; g.fillText(s, bx + 7, ty); g.restore();
   } else { g.fillStyle = o.bar || '#ff4f9a'; g.globalAlpha = 0.9; g.fillRect(Math.round(Uw * 0.38), Uh - 15, 34, 3.5); g.globalAlpha = 1; }

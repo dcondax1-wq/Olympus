@@ -247,14 +247,32 @@ let _graph = null;
 D.graph = () => _graph || (_graph = getJSON('renaissance/kgraph.json', 15000));
 
 /* ------------------------------------------------------------------------------------------------ renderer + scenes */
-const S = { defs: [], built: new Map(), active: -1, t0: 0, last: 0, renderer: null, composer: null, rp: null, bloom: null, w: 1, h: 1, dpr: 1, labels: [], lite: false, off: false };
+const S = { defs: [], built: new Map(), active: -1, t0: 0, last: 0, renderer: null, composer: null, rp: null, bloom: null, w: 1, h: 1, dpr: 1, labels: [], lite: false, off: false, msaa: 0 };
 export function register(def) { S.defs.push(def); }
 
+/* Quality (the owner 12-17: "make it highest quality and potential possible"): every scene draws into the composer's own target with
+ * MSAA 4x, so each line, ray, card edge and building is smooth instead of stair-stepped (the canvas's own antialias never reached the
+ * scenes: the bloom pass is always last and only draws two full-screen quads, so the canvas goes without). Half-float as before (the bloom
+ * reads values over 1, the look is unchanged). A GPU that cannot multisample half-float, the lite tier or ?msaa=0 draws without. */
+function msaaMax(r) {
+  try {
+    if (!r.capabilities.isWebGL2 || Q.get('msaa') === '0') return 0;
+    const gl = r.getContext(), s = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES);
+    return s && s.length ? Math.min(4, Math.max(...s)) : 0;
+  } catch (e) { return 0; }
+}
+function setMsaa() {
+  /* memory: a phone (about 1.3-1.6 M pixels at dpr 2) takes 4 samples (~80 MB); a big screen (iPad, 1440p desktop) 2; 4K none */
+  const px = S.w * S.h * S.dpr * S.dpr, n = S.lite || px > 4.2e6 ? 0 : px > 2.4e6 ? Math.min(2, S.msaa) : S.msaa;
+  for (const t of [S.composer.renderTarget1, S.composer.renderTarget2]) if (t.samples !== n) { t.samples = n; t.dispose(); }
+}
 function mkRenderer(canvas) {
-  const r = new THREE.WebGLRenderer({ canvas, antialias: !S.lite, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: REC });
+  const r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: REC });
   r.setClearColor(0x000000, 1); r.outputColorSpace = THREE.SRGBColorSpace;
-  S.renderer = r;
-  S.composer = new EffectComposer(r);
+  S.renderer = r; S.msaa = msaaMax(r);
+  const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: S.lite ? 0 : S.msaa });
+  rt.texture.name = 'EffectComposer.rt1';
+  S.composer = new EffectComposer(r, rt);
   S.rp = new RenderPass(new THREE.Scene(), new THREE.PerspectiveCamera());
   S.composer.addPass(S.rp);
   S.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 1.1, 0.6, 0.05);
@@ -270,7 +288,7 @@ function resize() {
   S.dpr = Math.min(W.devicePixelRatio || 1, cap, P() && P().dpr ? P().dpr() : 2);
   if (REC) S.dpr = Math.min(2, W.devicePixelRatio || 1);   // the film: crisp at the recorder's scale
   S.renderer.setPixelRatio(S.dpr); S.renderer.setSize(S.w, S.h, false);
-  S.composer.setPixelRatio(S.dpr); S.composer.setSize(S.w, S.h);
+  setMsaa(); S.composer.setPixelRatio(S.dpr); S.composer.setSize(S.w, S.h);
   for (const m of H._px) m.uniforms.uPx.value = S.dpr;
   for (const [, b] of S.built) { if (b.camera && b.camera.isPerspectiveCamera) { b.camera.aspect = S.w / S.h; b.camera.updateProjectionMatrix(); } if (b.resize) b.resize(S.w, S.h); }
 }
@@ -282,9 +300,11 @@ function ctxFor(i) {
     /** a projected label: returns { el, v: Vector3 (set it), text(s), show(b) } */
     label(text, o = {}) {
       const el = DOC.createElement('div'); el.className = 'dr-tag' + (o.cls ? ' ' + o.cls : '') + (o.side === 'left' ? ' is-left' : '');
-      el.innerHTML = '<i></i><span></span>'; el.querySelector('span').textContent = text;
+      el.innerHTML = '<i></i><span></span>'; const sp = el.querySelector('span'); sp.textContent = text;
       sec.querySelector('.dr-labels').appendChild(el);
-      const h = { el, v: new THREE.Vector3(), on: true, scene: i, text(s) { el.querySelector('span').textContent = s; return h; }, show(b) { h.on = !!b; return h; } };
+      const left = o.side === 'left';
+      const h = { el, sp, v: new THREE.Vector3(), on: true, scene: i, left, isLeft: left, own: false, tw: 0, dx: '',
+        text(s) { if (s !== sp.textContent) { sp.textContent = s; h.tw = 0; } return h; }, show(b) { h.on = !!b; return h; } };
       S.labels.push(h); return h;
     },
   };
@@ -316,8 +336,29 @@ function placeLabels(b, i) {
     _v.copy(l.v).project(b.camera);
     const vis = _v.z < 1 && _v.x > -1.2 && _v.x < 1.2 && _v.y > -1.2 && _v.y < 1.2;
     l.el.style.opacity = vis ? '' : '0';
-    if (vis) l.el.style.transform = `translate3d(${((_v.x + 1) / 2 * S.w).toFixed(1)}px, ${((1 - _v.y) / 2 * S.h).toFixed(1)}px, 0)`;
+    if (!vis) continue;
+    const x = (_v.x + 1) / 2 * S.w;
+    l.el.style.transform = `translate3d(${x.toFixed(1)}px, ${((1 - _v.y) / 2 * S.h).toFixed(1)}px, 0)`;
+    fitLabel(l, x);
   }
+}
+/* A label never runs off the screen (scene 1's "341 pts" was cut at the left edge): it flips to the other side of its dot when that side
+ * fits (back once its own side fits again), else its box slides in. A scene that picks the side itself (toggles is-left) only gets the
+ * slide. The box width is measured once per text. */
+function fitLabel(l, x) {
+  if (!l.tw) l.tw = l.sp.offsetWidth + 10;
+  if (l.tw <= 10) return;
+  const m = 6, R = S.w - m, cls = l.el.classList.contains('is-left');
+  if (cls !== l.isLeft) { l.own = true; l.isLeft = cls; }
+  if (!l.own) {
+    let left = l.isLeft;
+    if (left !== l.left) { if (l.left ? x - l.tw >= m + 12 : x + l.tw <= R - 12) left = l.left; }
+    else if (left ? x - l.tw < m && x + l.tw <= R : x + l.tw > R && x - l.tw >= m) left = !left;
+    if (left !== l.isLeft) { l.isLeft = left; l.el.classList.toggle('is-left', left); }
+  }
+  const dx = l.isLeft ? Math.max(0, m - (x - l.tw)) : Math.min(0, R - (x + l.tw));
+  const t = dx ? `translateX(${dx.toFixed(1)}px)` : '';
+  if (t !== l.dx) { l.dx = t; l.sp.style.transform = t; }
 }
 
 function render(i, t, dt) {
@@ -426,9 +467,12 @@ export async function start() {
   scroller.addEventListener('wheel', () => { if (S.reel) endReel(); else if (S.playing) stopPlay(); }, { passive: true });
   const reelBtn = DOC.getElementById('drReel');
   if (reelBtn) reelBtn.addEventListener('click', () => (S.reel ? endReel() : startReel()));
+  /* the intro: the reel plays by itself EVERY time the room opens (the owner 12-17: "I want the reel to play as the intro ... Don't make me
+   * just click a button"), and again when the phone brings the page back from its back/forward cache. ?reel=0, a link to one scene
+   * (#feed) and reduced motion open straight on the feed; any touch skips. */
   const rq = Q.get('reel'), rm = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let seen = null, day = ''; try { day = new Date().toLocaleDateString('en-CA'); seen = localStorage.getItem('dr.reel'); } catch (e) { /* private mode */ }
-  if (rq === '1' || (rq !== '0' && !want && !rm && !S.off && seen !== day)) { try { localStorage.setItem('dr.reel', day); } catch (e) { /* */ } startReel(); }
+  if (rq === '1' || (rq !== '0' && !want && !rm && !S.off)) startReel();
+  W.addEventListener('pageshow', (e) => { if (e.persisted && rq !== '0' && !rm && !S.off && !S.reel) startReel(); });
   DOC.addEventListener('keydown', (e) => {
     if (S.reel) { endReel(); if (e.key === 'Escape' || e.key === ' ') { e.preventDefault(); return; } }
     if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); stopPlay(); go(S.active + 1); }
@@ -443,39 +487,48 @@ function stopPlay() { S.playing = false; const p = DOC.getElementById('drPlay');
 
 /* ------------------------------------------------------------------------------------------------ the reel */
 /* The reference edit itself: every scene in turn, cut on the clip's own rhythm (0.5-1.1 s each, the starburst longest), a short flash on
- * each cut, then back to the feed with the HUD fading in. Plays by itself once a day on open (never with reduced motion or tier off) and
- * from the Reel button; any touch skips it. Every scene is built and its shaders compiled first, one per frame (the feed's scene keeps
+ * each cut, then back to the feed with the HUD fading in. The room's intro: plays by itself on every open (never with reduced motion or
+ * tier off) and from the Reel button; any touch skips it. It opens from black (the first scene builds up from its own start) while the
+ * Skip button fills with the reel's progress. Every scene is built and its shaders compiled first, one per frame (the feed's scene keeps
  * moving meanwhile), so the cuts never stutter. A scene may set reelAt (seconds into its own motion the cut starts at; default 0.9). */
 const REEL = { pulse: 1.1, signals: 0.55, vortex: 0.6, ring: 0.55, field: 1.0, brain: 0.65, feed: 0.55, tree: 0.5, city: 0.7, tunnel: 0.55, globe: 0.6 };
+const REEL_OPEN = 0.2;
 function reelPlan() {
   const seq = []; let at = 0;
   S.defs.forEach((d, i) => {
     const b = S.built.get(i); if (b && b.failed) return;
-    const seg = REEL[d.id] || 0.6; seq.push({ i, at, seg, lead: d.reelAt != null ? d.reelAt : 0.9 }); at += seg;
+    let seg = REEL[d.id] || 0.6, lead = d.reelAt != null ? d.reelAt : 0.9;
+    if (!seq.length && lead > REEL_OPEN) { seg += lead - REEL_OPEN; lead = REEL_OPEN; }
+    seq.push({ i, at, seg, lead }); at += seg;
   });
   return { seq, total: at };
 }
 function reelBtn(on) {
   const rb = DOC.getElementById('drReel'); if (!rb) return;
-  rb.textContent = on ? 'Skip' : 'Reel'; rb.setAttribute('aria-label', on ? 'Skip the reel' : 'Play the reel: every scene in 8 seconds');
+  rb.textContent = on ? 'Skip' : 'Reel'; rb.setAttribute('aria-label', on ? 'Skip the intro reel' : 'Play the reel: every scene in 8 seconds');
+  rb.style.setProperty('--p', '0%');
 }
 function startReel() {
   if (S.off || S.reel || REC || !S.defs.length) return;
   stopPlay();
-  S.reel = { prep: S.defs.map((_, i) => i), t0: 0, k: -1, seq: null };
+  S.reel = { prep: S.defs.map((_, i) => i), t0: 0, k: -1, seq: null, p: '' };
   DOC.documentElement.classList.add('dr-reeling'); reelBtn(true);
+  try { S.renderer.setRenderTarget(null); S.renderer.clear(); } catch (e) { /* */ }   // black while the scenes get ready
 }
 function reelFrame(now, dt) {
   const R = S.reel;
   if (R.prep.length) {
     const i = R.prep.shift(), b = build(i);
     try { S.renderer.compile(b.scene, b.camera); } catch (e) { /* compiles on first draw instead */ }
-    if (!R.prep.length) { Object.assign(R, reelPlan()); R.t0 = now; }
-    return false;
+    if (!R.prep.length) Object.assign(R, reelPlan());
+    return true;                                    // nothing drawn meanwhile: the screen stays black, no build stutter shows
   }
+  if (!R.t0) R.t0 = now;                            // the clock starts on the first drawn frame, not inside a compile
   const el = (now - R.t0) / 1000, k = R.seq.findIndex((x) => el < x.at + x.seg);
   if (k < 0) { endReel(); return false; }
   const x = R.seq[k], local = el - x.at;
+  const p = Math.min(100, (el / R.total) * 100).toFixed(1) + '%';
+  if (p !== R.p) { R.p = p; const rb = DOC.getElementById('drReel'); if (rb) rb.style.setProperty('--p', p); }
   if (k !== R.k) { R.k = k; S.count.textContent = `${String(x.i + 1).padStart(2, '0')} / ${String(S.defs.length).padStart(2, '0')}`; }
   flashEl.style.opacity = local < 0.09 && k > 0 ? String(0.6 * (1 - local / 0.09)) : '0';
   render(x.i, x.lead + local, dt);

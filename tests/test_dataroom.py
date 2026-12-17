@@ -82,8 +82,15 @@ def static_checks():
     check("a. Trading links the room (first screen + Everything list)", read(REN, "trading.html").count('href="dataroom.html"') >= 2)
     check("a. the Data tab links the room", 'href="dataroom.html"' in read(REN, "data.html"))
     check("a. ship.py rebuilds dataroom.json", "tools/dataroom_build.py" in read(ROOT, "tools", "ship.py"))
-    check("a. the Reel: a button, chrome out while it plays, once a day on open, any touch skips",
-          'id="drReel"' in html and ".dr-reeling" in css and all(k in core for k in ("function startReel", "function endReel", "'dr.reel'", "S.reel) endReel()")))
+    check("a. the Reel is the intro: plays by itself on EVERY open (no once-a-day gate) and on a back/forward return, any touch skips",
+          'id="drReel"' in html and ".dr-reeling" in css and "'dr.reel'" not in core
+          and all(k in core for k in ("function startReel", "function endReel", "S.reel) endReel()", "'pageshow'",
+                                      "if (rq === '1' || (rq !== '0' && !want && !rm && !S.off)) startReel();")))
+    check("a. quality: every scene draws into a multisampled half-float target (MSAA 4x); a GPU without it, lite or ?msaa=0 go without",
+          all(k in core for k in ("getInternalformatParameter", "samples: S.lite ? 0 : S.msaa", "new EffectComposer(r, rt)", "antialias: false",
+                                  "function setMsaa")))
+    check("a. projected labels never run off the screen (flip to the other side of the dot, else slide in)",
+          "function fitLabel" in core and "fitLabel(l, x)" in core)
     check("a. 'vs close' = the session right before the price's own (never a 2-day jump)",
           "function refClose" in core and "prevWeekday" in core and "D.priceRef" in read(DR, "s_pulse.js"))
     pw = read(DR, "panels.js") if os.path.exists(os.path.join(DR, "panels.js")) else ""
@@ -108,7 +115,7 @@ def browser_checks(names):
             p.wait_for_function("window.READY === true", timeout=90000)
             film = p.evaluate("window.FILM")
             check("b. the film lists every scene", film and len(film["seq"]) == len(names), film)
-            low, empty, wide = [], [], []
+            low, empty, wide, offscreen = [], [], [], []
             for k, sid in enumerate(film["seq"] if film else []):
                 p.evaluate("(t) => window.F(t)", k * film["seg"] + 1.2)
                 shot = p.screenshot()
@@ -121,9 +128,15 @@ def browser_checks(names):
                 w = p.evaluate("(id) => Math.max(...[...document.querySelectorAll('#dr-' + id + ' .dr-num')].map((e) => e.getBoundingClientRect().right), 0)", sid)
                 if w > 390.5:
                     wide.append([sid, w])
+                cut = p.evaluate("""(id) => [...document.querySelectorAll('#dr-' + id + ' .dr-tag')].filter((t) => getComputedStyle(t).opacity !== '0')
+                    .map((t) => t.querySelector('span').getBoundingClientRect()).filter((r) => r.width && (r.left < -0.5 || r.right > 390.5))
+                    .map((r) => [Math.round(r.left), Math.round(r.right)])""", sid)
+                if cut:
+                    offscreen.append([sid, cut])
             check("b. every scene draws light in the upper screen (no black frame)", not low, low)
             check("b. every caption is filled from real data", not empty, empty)
             check("b. the numbers row stays inside 390 px", not wide, wide)
+            check("b. every projected label stays inside the 390 px screen", not offscreen, offscreen)
             room = json.load(open(os.path.join(AK.WEB, "nq", "dataroom.json"), encoding="utf-8"))
             ref = p.evaluate("[window.DR.D.priceLive, window.DR.D.priceRef]")
             prev = [x for x in room["sessions"] if x["d"] < room["sessions"][-1]["d"]]
@@ -142,6 +155,12 @@ def browser_checks(names):
             p.wait_for_function("window.DR && !window.DR.S.reel", timeout=90000)
             after = p.evaluate("[document.documentElement.classList.contains('dr-reeling'), document.getElementById('drReel').textContent]")
             check("b. the live reel plays every scene, then hands back to the feed", n_reel == len(names) and after == [False, "Reel"], [n_reel, after])
+            opened = []
+            for _ in range(2):                              # a plain open, then the next open: the intro plays both times
+                p.goto(origin + "/renaissance/dataroom.html")
+                p.wait_for_function("window.DR && window.DR.S.reel", timeout=90000)
+                opened.append(p.evaluate("[!!window.DR.S.reel, document.documentElement.classList.contains('dr-reeling'), window.DR.S.msaa]"))
+            check("b. the intro plays by itself on a plain open, and again on the next open", all(o[0] and o[1] for o in opened), opened)
             ctx.close()
     finally:
         srv.shutdown()
