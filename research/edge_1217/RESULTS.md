@@ -14,7 +14,7 @@ sessions), costs in ($2.90 a micro round trip = MFFU $1.90 + 1 tick each side). 
 | Helper C06 (NQ + ES part): noise-area momentum basket | NQ / ES daily P&L corr 0.73 (kill line 0.6), ES alone -$15,430: **KILLED** (a basket needs gold / crude) |
 | The inventory's last NQ gaps: DIX as a direction, open location vs value, Stochastic / CCI / Supertrend / Ichimoku / Heikin-Ashi | **0 of 7 pass**; the open-location table has no lead |
 | Predictability map (every time of day, 34 cells) | only lead = big opening move -> continues to the close; the repo's known Drive-T effect (real, too thin for prop risk) |
-| How strong must a real edge be? (bar_power.py, synthetic edges, 20-pt stops) | the bar passes a true **+0.15 R a trade only 6.5%** of the time at 3 a week, +0.30 R 58%, +0.50 R 92%; a 50K eval in 10 sessions needs ~+0.5 R at 3-4 a week to pass 25-35% |
+| How strong must a real edge be? (bar_power.py, synthetic edges, 20-pt stops) | at 3 trades a week the bar passes a true PF 1.20 (after costs) strategy **21%** of the time, PF 1.37 58%, PF 1.80 92%; a 50K eval in 10 sessions passes only 25-35% even at PF 1.80 |
 | NQ minis instead of micros ($4.68 a mini vs $19 for 10 micros) | halves the cost, rescues **nothing**: the 7 earlier AMT rules lose even at ZERO cost in at least one span |
 | Other markets (MGC, MCL, M2K, MYM, 6E, ZN) | **needs data**: none in the repo, no free legit intraday futures source reachable; one-command battery being built for the owner's NinjaTrader export |
 | Research helper candidates | see section 5 (arrive ~01:30 ET) |
@@ -137,11 +137,12 @@ and (b) the MFFU Builder 50K eval at the owner-approved 0.4 x room sizing. % of 
 | +0.50 | 64.5 / 85.8 / 91.6 / 94.4 | 4.8 / 14.9 / 24.8 / 35.0 | 24.0 / 48.5 / 57.2 / 63.5 |
 
 What this means in plain words:
-- **The bar is built to accept only big edges.** A real +0.15 R a trade (a PF ~1.25 strategy that would earn ~$780 a month at $400
-  risk and 3 trades a week) fails it 93 times out of 100, mostly on the short 2026 check windows (4-6 months = 50-80 trades). That
-  is the price of never adopting a fluke after ~20,000 variants: it is deliberate, and it is the owner's rule. It also means the
-  repo's "real but thin" near-misses (Drive-T, noise-area momentum, opening drive on quiet nights) are probably real edges of this
-  size, not noise; what stops them is the next point.
+- **The bar is built to accept only big edges.** Costs on a 20-pt stop are 0.07 R a trade, so the true PF after costs is: +0.15 R
+  -> 1.12, +0.20 R -> 1.20, +0.30 R -> 1.37, +0.50 R -> 1.80. A real strategy with PF 1.20 after costs (+0.20 R before costs, about
+  $550 a month at $400 risk and 3 trades a week) passes 1 time in 5; the bar reliably passes only PF ~1.4-1.8 strategies. Most
+  misses happen on the short 2026 check windows (4-6 months = 50-80 trades). That is the price of never adopting a fluke after
+  ~20,000 variants: deliberate, and the owner's rule. It also means the repo's "real but thin" near-misses (Drive-T, noise-area
+  momentum, opening drive on quiet nights) are probably real edges of this size, not noise; what stops them is the next point.
 - **The MFFU eval needs LIT-class edges.** With 0.4 x room sizing a strategy never fails, it gets STUCK (size shrinks to 0 micros):
   with no edge, 25-65% of 30-session paths end stuck. Even +0.5 R a trade at 3-4 a week passes in 10 sessions only 25-35% of the
   time (live LIT's 2-week pass is ~50% in 2026 because its 2026 trades average far more than +0.5 R with 2-8 R targets).
