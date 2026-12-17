@@ -11,7 +11,12 @@
  *   Wait   everything else: no sweep yet, outside its hours, market closed, switched off, no report, a report over 30 min old, the PC down
  *          (then the sentence says so, with the age; nothing is invented).
  * wordOf / stepOfText / levelsOf / moneyOf / ydayOf / footerOf / othersOf are pure (tests/test_ren_trading.py runs them in node); start() writes
- * text only (textContent, never HTML from data). */
+ * text only (textContent, never HTML from data).
+ * HUD (day-hud-trading 2026-12-17): the data panels wear the HUD kit (hud.css / hud.js, window.HUD, optional: the page works without it). Each $
+ * card is a .hud-nums row with ONE accent number (Zlarior's "to pass" pink, ATLAS's profit green, red when it is a loss); the footer's accent is
+ * the bots' state (green all armed, red a bot down); the other accounts are a green panel whose numbers roll up once when first seen. The
+ * one hero motion: nqLineOf(m) = NQ's last 6.5 h of the PC's own 5-minute closes (m.nq.bars), a pink spark drawn on once. A returning visit
+ * (ren-live's kept copy, 'ren.raw.v1') rolls the first screen's $ up once; a first visit never does (its numbers land when the report does). */
 import { etParts, usd0, usdC, todayOf, pill } from './home8.js?v=2';
 
 export const WORDS = ['Wait', 'Watch', 'Ready', 'In', 'Done'];
@@ -182,11 +187,24 @@ export function ageOf(m, nowS) {
   return t ? `PC report ${now - t < 90 ? 'just now' : ageWords(now - t) + ' ago'}` : 'No PC report yet';
 }
 
+/** the NQ line (HUD spark): the last 6.5 h (78 bars, the NQ chart's first view) of the PC's 5-minute closes, lifted off their low so the
+ *  spark (scaled to its max) shows the move; [] with fewer than 2 bars. Only the PC's own bars, never a made-up point. */
+export const NQ_BARS = 78;
+export function nqLineOf(m) {
+  const bars = m && m.nq && Array.isArray(m.nq.bars) ? m.nq.bars : [];
+  const c = bars.slice(-NQ_BARS).map((b) => (Array.isArray(b) ? num(b[4]) : null)).filter((v) => v != null);
+  if (c.length < 2) return [];
+  const lo = Math.min(...c), hi = Math.max(...c), lift = (hi - lo) * 0.08 || 1;
+  return c.map((v) => v - lo + lift);
+}
+
 /* ------------------------------------------------------------------ the page (text only) */
 const $ = (id) => document.getElementById(id);
 function text(e, s) { if (e && e.textContent !== s) e.textContent = s; }
 function el(tag, cls, t) { const e = document.createElement(tag); if (cls) e.className = cls; if (t != null) e.textContent = t; return e; }
 const botName = () => (typeof window !== 'undefined' && window.OLYMPUS_NAMES && window.OLYMPUS_NAMES.bot) || 'Zlarior';
+const hud = () => (typeof window !== 'undefined' && window.HUD) || null;
+const PINK = '#ff2e7e';
 
 function paintBot(key, m, now) {
   const box = document.querySelector(`[data-tw="${key}"]`); if (!box) return;
@@ -196,12 +214,29 @@ function paintBot(key, m, now) {
   const word = box.querySelector('.tw-word');
   if (word.textContent !== w.word + '.') { word.textContent = w.word + '.'; word.classList.remove('tw-new'); void word.offsetWidth; word.classList.add('tw-new'); }
   text(box.querySelector('.tw-line'), w.line);
-  const mo = box.querySelector('.tw-money'), parts = moneyOf(key, m), sig = parts.map((x) => x.v + ' ' + x.k).join(' · ');
-  if (mo.getAttribute('aria-label') !== sig) {
+  const mo = box.querySelector('.tw-money'), parts = moneyOf(key, m), sig = parts.map((x) => x.v + ' ' + x.k).join(' · ') + '. Open the MFFU center.';
+  if (mo.getAttribute('aria-label') !== sig) {                      // rebuilt only when a number changes (it was rebuilt on every draw)
     mo.textContent = '';
-    parts.forEach((x, i) => { if (i) mo.appendChild(el('span', 'dot', ' · ')); const c = el('span', 'cell c' + i); c.append(el('b', 'tnum', x.v), el('span', 'k', ' ' + x.k)); mo.appendChild(c); });   // Summit: one glass cell per number
-    mo.setAttribute('aria-label', sig + '. Open the MFFU center.');
+    parts.forEach((x, i) => {    // HUD: one .hud-num per number (big mono $ over a small label); the first is the panel's one accent
+      if (i) mo.appendChild(el('span', 'dot', ' · '));
+      const c = el('span', 'cell hud-num c' + i + (i === 0 && x.v !== '—' ? ' is-accent' : ''));
+      c.append(el('b', 'tnum', x.v), el('small', 'k', ' ' + x.k)); mo.appendChild(c);
+    });
+    if (key === 'atlas') { const loss = /^[−-]/.test(parts[0].v); mo.classList.toggle('hud-red', loss); mo.classList.toggle('hud-green', !loss); }   // money up green, a loss red
+    mo.setAttribute('aria-label', sig);
   }
+}
+/* the NQ line: drawn on once; a new set of bars redraws it quickly on a fresh canvas (the kit keeps one resize watcher per canvas) */
+let nqSig = '', nqDrawn = false;
+function paintNq(m) {
+  let cv = $('twNq'); const H = hud();
+  if (!cv || !H || !m) return;
+  const v = nqLineOf(m), sig = v.join(',');
+  if (v.length < 2 || sig === nqSig) return;                        // no bars yet (ren-live's early fill, draw(null)): keep the line it has
+  nqSig = sig;
+  if (nqDrawn) { const c = cv.cloneNode(false); cv.replaceWith(c); cv = c; }
+  cv.classList.add('is-on');
+  H.spark(cv, v, { color: PINK, ms: nqDrawn ? 320 : 1100 }); nqDrawn = true;
 }
 let lastM = null;
 /** draw from the live model m (or the last one; null before any report) */
@@ -214,22 +249,40 @@ export function draw(m) {
   const f = footerOf(M, now);
   text($('twToday'), f.today); text($('twYdayK'), f.yLabel); text($('twYday'), f.yday); text($('twBots'), f.bots);
   const bl = $('twBots'); if (bl) bl.setAttribute('data-lvl', f.lvl);
+  const ft = bl && bl.closest ? bl.closest('.tw-foot') : null;
+  if (ft) { ft.classList.toggle('hud-green', f.lvl === 'ok'); ft.classList.toggle('hud-red', f.lvl === 'bad'); }   // the footer's one accent: the bots
+  paintNq(m);
   text($('twAge'), M ? ageOf(M, now) : draw.giveUp ? 'No PC report yet' : 'Checking the PC report…');
   const box = $('twOthers');
   if (box) {
     const rows = othersOf(M, bot), sig = JSON.stringify(rows);
     if (box.getAttribute('data-sig') !== sig) {
       box.setAttribute('data-sig', sig); box.textContent = '';
-      if (!rows.length) box.appendChild(el('p', 'tw-msg', M ? 'No other account in the PC report.' : 'Waiting for the PC report…'));
-      for (const r of rows) { const a = el('a', 'tw-acc'); a.href = 'mffu.html'; const s = el('span', 'nm', r.name); a.append(s, el('span', 'go tnum', r.go)); if (r.pl) a.appendChild(el('span', 'pl tnum', r.pl)); box.appendChild(a); }
+      if (!rows.length) box.appendChild(el('p', 'tw-msg hud-log', M ? 'No other account in the PC report.' : 'Waiting for the PC report…'));
+      for (const r of rows) {      // HUD: the $ roll up once when the panel is first seen (hud.js [data-hud-roll]); a gain is the green accent
+        const a = el('a', 'tw-acc'); a.href = 'mffu.html'; const go = el('span', 'go tnum', r.go); go.setAttribute('data-hud-roll', '');
+        a.append(el('span', 'nm', r.name), go);
+        if (r.pl) { const pl = el('span', 'pl tnum' + (/^\+/.test(r.pl) ? ' is-up' : ''), r.pl); pl.setAttribute('data-hud-roll', ''); a.appendChild(pl); }
+        box.appendChild(a);
+      }
     }
   }
 }
 draw.giveUp = false;
 /** wire the page: the live model as it lands ('ren:data'), the clock and the ages every 30 s; no report in 20 s = say so */
 export function start() {
-  addEventListener('ren:data', (ev) => draw(ev.detail));
+  const H = hud();
+  let rollFirst = false;      // a returning visit: ren-live draws its kept copy first ('ren.raw.v1'), so the first $ can roll up once
+  try { rollFirst = !!(H && (sessionStorage.getItem('ren.raw.v1') || localStorage.getItem('ren.raw.v1'))); } catch (e) { rollFirst = false; }
+  addEventListener('ren:data', (ev) => {
+    draw(ev.detail);
+    if (rollFirst && ev.detail) {
+      rollFirst = false;
+      for (const e of document.querySelectorAll('.tw-money b, #twToday, #twYday')) { e.setAttribute('data-hud-roll', ''); H.roll(e); }
+    }
+  });
   const R = window.REN; draw(R && R.last && R.last.m ? R.last.m : null);
+  if (H) H.observe(document);                                     // every HUD panel scans in once when first seen
   setTimeout(() => { if (!lastM) { draw.giveUp = true; draw(null); } }, 20000);
   setInterval(() => { if (!document.hidden) draw(null); }, 30000);
 }

@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="obsidian.css">
 <link rel="stylesheet" href="../jarvis/hud.css?v=1">
+<link rel="stylesheet" href="emblem.css?v=2">
 <style>/* night-jarvis 2026-12-13: the JARVIS card looks like Jarvis (the holographic HUD, ice blue on black, the Olympus gold accent) */
   .jv.jvh { background: #000; border-color: rgba(95, 214, 255, .22); padding: 12px 12px 16px; gap: 12px; }
   .jv.jvh::before { background: radial-gradient(closest-side, rgba(42, 168, 255, .14), transparent); }
@@ -37,7 +38,7 @@
 <main class="page">
   <header class="hq-top">
     <a class="brand" href="home.html" aria-label="Back to Olympus HQ">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 21 20H3z" stroke="#C7CDD6" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 3 9.2 12.5 12 11l2.8 1.5z" fill="#F4F5F7"/></svg>
+      <span class="oe oe-still" data-emblem aria-hidden="true"></span>
       <span class="wordmark silver">OLYMPUS</span>
     </a>
     <button class="avatar" type="button" id="meBtn" aria-label="What Olympus calls you" data-me-initial>O</button>
@@ -186,5 +187,6 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
 </script>
 <script src="botlight.js?v=2" defer></script>
 <script src="../olympus/meter.js" async></script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings) -->
+<script src="emblem.js?v=2" defer></script><!-- the Olympus emblem in the header (owner 12-17 "Add everything") -->
 </body>
 </html>

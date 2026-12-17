@@ -279,8 +279,8 @@ def scrub(bundle: dict) -> dict:
     rows = [r for r in rows if not (r.get("src") == "paper" and (int(r.get("t") or 0) // 60, r.get("side")) in lit_min)]   # the paper twin of a real fill
     upto = {}
     for r in rows:
-        k = f"{r['src']}_{str(r['bot']).lower()}"
-        upto[k] = max(upto.get(k, ""), r["day"])
+        k = f"{r.get('src')}_{str(r.get('bot')).lower()}"
+        upto[k] = max(upto.get(k, ""), r.get("day") or "")      # a row without a day (an old backtest row) never stops the export
     if b.get("upto") is not None:
         b["upto"] = {**{k: v for k, v in b["upto"].items() if not k.startswith(("live_", "paper_"))}, **upto}
     b["trades"] = rows

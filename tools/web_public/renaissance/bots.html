@@ -19,10 +19,16 @@
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="galaxy.css">
 <link rel="stylesheet" href="hq.css">
+<link rel="stylesheet" href="hud.css?v=1">
+<link rel="stylesheet" href="bots-hud.css?v=1">
+<script src="../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier full / lite / off, dpr caps, the one shared frame loop (hud.js rides it) -->
 </head>
 <!-- BOTS HQ (PROJECT ASCEND 3.7, day-ascend-bots 2026-12-09): one page per bot (Zlarior / LIT, ATLAS, the Rapid accounts), chosen with
-     ?b=lit|atlas|rapid. Every line comes from what the bots already publish (hqcore.js lists the sources); a missing source says so. -->
-<body class="t-galaxy hq" data-page="bots">
+     ?b=lit|atlas|rapid. Every line comes from what the bots already publish (hqcore.js lists the sources); a missing source says so.
+     HUD (day-hud-bots 2026-12-17, owner-approved, the Data page's neon trading-desk look): the data panels wear the HUD kit (hud.css +
+     hud.js, opt-in by class; page CSS bots-hud.css): black hairline panels, corner brackets, mono labels, one row of big numerals, one
+     accent per panel (pink = the "why now" hero, green = running / up, red = down / risk). The header, tabs and tab bar keep galaxy + hq. -->
+<body class="t-galaxy hq hud bh" data-page="bots">
 <main class="page wide">
   <header class="gx-hero span">
     <div class="gx-top">
@@ -40,21 +46,24 @@
     <div class="hq-tabs" id="bTabs" role="tablist" aria-label="Bots"></div>
   </header>
 
-  <div class="stack" style="gap:20px">
-    <section class="why rise" id="why" aria-live="polite">
-      <div class="lbl"><i></i><span>Why now</span></div>
-      <h2 id="whyH">Reading the PC…</h2>
-      <p id="whyS"></p>
-      <div class="src" id="whySrc"></div>
+  <div class="stack bh-col">
+    <section class="bh-why bh-panel hud-panel hud-pink" id="why" aria-live="polite">
+      <div class="hud-head"><span class="hud-label" id="whyL"><b>01</b> / Why now</span><span class="hud-chip is-ghost" id="whyChip">Reading</span></div>
+      <div class="bh-band hud-grid"><canvas class="hud-wave" id="whyWave" aria-hidden="true"></canvas></div>
+      <div class="bh-why-t">
+        <h2 id="whyH">Reading the PC…</h2>
+        <p id="whyS"></p>
+        <div class="hud-log" id="whySrc"></div>
+      </div>
     </section>
-    <section class="card blk rise" aria-labelledby="hSt"><div id="bStatus"><p class="loading">Loading…</p></div></section>
-    <section class="card blk rise" aria-labelledby="hRk"><div id="bRisk"><p class="loading">Loading…</p></div></section>
-    <section class="card blk rise" aria-labelledby="hSs"><div id="bStats"><p class="loading">Loading…</p></div></section>
+    <section class="bh-panel hud-panel" aria-labelledby="hSt"><div class="bh-box" id="bStatus"><p class="loading">Loading…</p></div></section>
+    <section class="bh-panel hud-panel" aria-labelledby="hRk"><div class="bh-box" id="bRisk"><p class="loading">Loading…</p></div></section>
+    <section class="bh-panel hud-panel" aria-labelledby="hSs"><div class="bh-box" id="bStats"><p class="loading">Loading…</p></div></section>
   </div>
-  <div class="stack" style="gap:20px">
-    <section class="card blk rise"><div id="bExec"><p class="loading">Loading…</p></div></section>
-    <section class="card blk rise"><div id="bMissed"><p class="loading">Loading…</p></div></section>
-    <section class="card blk rise"><div id="bTrades"><p class="loading">Loading…</p></div></section>
+  <div class="stack bh-col">
+    <section class="bh-panel hud-panel" aria-labelledby="hEx"><div class="bh-box" id="bExec"><p class="loading">Loading…</p></div></section>
+    <section class="bh-panel hud-panel" aria-labelledby="hMs"><div class="bh-box" id="bMissed"><p class="loading">Loading…</p></div></section>
+    <section class="bh-panel hud-panel" aria-labelledby="hTr"><div class="bh-box" id="bTrades"><p class="loading">Loading…</p></div></section>
     <p class="note">Read only: this page never arms, sizes or places a trade. Sim / eval P&amp;L is not money until a payout reaches your bank.</p>
     <a class="btn-s" href="mffu.html" style="align-self:flex-start">MFFU center: every account, payouts, clocks</a>
   </div>
@@ -70,6 +79,7 @@
     <li><a href="data.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V6"/><path d="M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8"/></svg><span>Data</span><i class="dot"></i></a></li>
   </ul>
 </nav>
+<script src="hud.js?v=2"></script>
 <script src="../pc_feed.js?v=n14"></script>
 <script src="hqcore.js"></script>
 <script src="hqui.js"></script>

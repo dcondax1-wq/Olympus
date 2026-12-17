@@ -1,20 +1,125 @@
 // BOTS HQ page (renaissance/bots.html, PROJECT ASCEND 3.7). Draws hqcore.js botView(); text only, no storage, GET only.
+// HUD look (day-hud-bots 2026-12-17, owner-approved, the Data page's neon trading-desk HUD): every data panel is a hud.css panel (black,
+// hairlines, corner brackets, mono labels, one row of big numerals, ONE accent: pink = the "why now" hero, green = running / up,
+// red = down / risk). Same numbers and words as before, only drawn differently; hqui.js (shared with the MFFU center) is untouched.
+// Motion (hud.js, window.HUD; the page works without it): the panels scan in and their numerals roll up ONCE per page load; the hero's
+// particle ribbon is the one endless effect (flows while the PC reports live, frozen when it does not; asleep off screen / hidden);
+// reduced motion = the still final state.
 // window.HQ = the test hook: { ready(), ctx, key, show(key) }.
 (function () {
   'use strict';
   const U = window.HQ_UI, H = window.HQ_CORE, el = U.el, $ = U.$;
-  const S = { ctx: null, key: 'lit', done: false };
+  const HUD = window.HUD || null;
+  const S = { ctx: null, key: 'lit', done: false, scanned: false, wave: null, waveKey: '' };
   const KEYS = ['lit', 'atlas', 'rapid'];
-  const side = (s) => { const d = el('span', 'sd' + (s === 'SHORT' ? ' dn' : ''), s === 'SHORT' ? '↓' : '↑'); d.setAttribute('aria-hidden', 'true'); return d; };
-  const ageBadge = (sec, label) => U.badge(sec != null && sec > 36 * 3600 ? 'old' : 'real', (label || 'built') + ' ' + H.ago(sec));
+  const PINK = '#ff2e7e', RED = '#ff3b3b';
+  const ACCENTS = ['hud-pink', 'hud-green', 'hud-red'];
+  const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 
+  // ------------------------------------------------------------------------------------------------ small HUD builders (DOM only)
+  function side(s) { const d = el('span', 'bh-sd' + (s === 'SHORT' ? ' dn' : ''), s === 'SHORT' ? '↓' : '↑'); d.setAttribute('aria-hidden', 'true'); return d; }
+  const chip = (text, kind) => el('span', 'hud-chip ' + (kind || 'is-ghost'), text);
+  const ageChip = (sec, label) => chip((label || 'built') + ' ' + H.ago(sec), sec != null && sec > 36 * 3600 ? 'is-red' : 'is-ghost');
+  /** the panel's label row: "<b>02</b> / Status and position" as the section's h2 (+ a chip on the right) */
+  function head(box, idx, title, id, right) {
+    const h = el('div', 'hud-head bh-head'), t = el('h2', 'hud-label');
+    t.id = id; t.appendChild(el('b', '', idx)); t.appendChild(document.createTextNode(' / ' + title));
+    h.appendChild(t); if (right) h.appendChild(right); box.appendChild(h); return h;
+  }
+  /** the panel's one accent: 'hud-green' | 'hud-red' | 'hud-pink' | '' (plain white) on its <section> */
+  function accent(box, cls) {
+    const sec = box.closest('section'); if (!sec) return;
+    ACCENTS.forEach((c) => sec.classList.toggle(c, c === cls));
+  }
+  const toneAccent = (v) => { const t = H.tone(v); return t === 'pos' ? 'hud-green' : t === 'neg' ? 'hud-red' : ''; };
+  /** one row of big numerals: items = { v, u (unit), s (second small line), accent, roll } */
+  function nums(box, items, label) {
+    const row = el('div', 'hud-nums bh-nums');
+    for (const it of items) {
+      const c = el('div', 'hud-num' + (it.accent ? ' is-accent' : '')), b = el('b', 'tnum', it.v);
+      if (it.roll) b.setAttribute('data-hud-roll', '');
+      c.appendChild(b); c.appendChild(el('small', '', it.u)); if (it.s) c.appendChild(el('small', 'bh-sub', it.s));
+      row.appendChild(c);
+    }
+    if (label) { row.setAttribute('role', 'group'); row.setAttribute('aria-label', label); }
+    box.appendChild(row); return row;
+  }
+  /** key / value data rows (rows: [key, value, tone, keyIsName]) */
+  function kv(box, rows) {
+    const g = el('dl', 'bh-kv');
+    for (const r of rows) {
+      if (!r) continue;
+      const d = el('div'); d.appendChild(el('dt', r[3] ? 'nm' : '', r[0])); d.appendChild(el('dd', r[2] || '', r[1])); g.appendChild(d);
+    }
+    box.appendChild(g); return g;
+  }
+  const note = (box, text, cls) => box.appendChild(el('p', 'bh-note' + (cls ? ' ' + cls : ''), text));
+  const empty = (box, text) => box.appendChild(el('p', 'bh-empty hud-log', text));
+  function btn(box, text, href) { const a = el('a', 'bh-btn', text); a.href = href; box.appendChild(a); return a; }
+  /** a list row: marker, title + sub line, optional amount */
+  function row(list, mark, title, sub, amt, amtTone) {
+    const w = el('div', 'bh-rw'); if (mark) w.appendChild(mark);
+    const tx = el('div', 'bh-tx'); tx.appendChild(el('b', '', title)); if (sub != null) tx.appendChild(el('span', '', sub)); w.appendChild(tx);
+    if (amt != null) w.appendChild(el('span', 'bh-amt ' + (amtTone || ''), amt));
+    list.appendChild(w); return w;
+  }
+  /** a status square: true ✓ (green) / false ! (red) / 'warn' ! (grey) / null ? (outline) */
+  function okMark(ok) {
+    const m = el('span', 'bh-ok' + (ok === true ? '' : ok === false ? ' no' : ok === 'warn' ? ' wn' : ' unk'), ok === true ? '✓' : ok === false || ok === 'warn' ? '!' : '?');
+    m.setAttribute('aria-hidden', 'true'); return m;
+  }
+  /** tick strip: one tick per item, h 0..1, cls is-ok | is-mid | is-bad | '' */
+  function ticks(box, items, label) {
+    const t = el('span', 'hud-ticks'); t.setAttribute('role', 'img'); t.setAttribute('aria-label', label);
+    items.forEach((x, i) => { const k = el('i', x.cls || ''); k.style.setProperty('--h', Math.max(0.1, Math.min(1, x.h)).toFixed(3)); k.style.setProperty('--i', i); t.appendChild(k); });
+    box.appendChild(t); return t;
+  }
+  /** numerals never cut: a value wider than its column steps its size down (never below 12 px) */
+  function fitNums(root) {
+    for (const b of (root || document).querySelectorAll('.bh-nums .hud-num b')) {
+      b.style.fontSize = '';
+      if (b.scrollWidth > b.clientWidth + 1) { const fs = parseFloat(getComputedStyle(b).fontSize) || 20; b.style.fontSize = Math.max(12, Math.floor(fs * b.clientWidth / b.scrollWidth)) + 'px'; }
+    }
+  }
+
+  // ------------------------------------------------------------------------------------------------ 01 the hero: why now
+  function hero(v, ctx) {
+    const F = ctx.feed, bad = F.down || v.why.tone === 'bad', w = $('why');
+    ACCENTS.forEach((c) => w.classList.toggle(c, c === (bad ? 'hud-red' : 'hud-pink')));
+    w.dataset.tone = v.why.tone;
+    const L = U.clear($('whyL')); L.appendChild(el('b', '', '01')); L.appendChild(document.createTextNode(' / Why now / ' + v.name));
+    const c = $('whyChip');                                                           // the PC report's state, in the feed's own words
+    c.textContent = F.state === 'none' ? 'No report' : F.down ? (F.code === 'DOWN' ? 'Bot down' : 'Silent') : F.state === 'live' ? 'Live' : 'Old report';
+    c.className = 'hud-chip ' + (F.state === 'live' && !F.down ? 'is-pink' : F.down ? 'is-red' : 'is-ghost');
+    $('whyH').textContent = v.why.head; $('whyS').textContent = v.why.sub; $('whySrc').textContent = 'From: ' + v.why.src;
+    wave(bad ? RED : PINK, F.state === 'live' && !bad);
+  }
+  /** the page's ONE endless effect: the kit's particle ribbon; flows while the PC reports live, a still frame otherwise */
+  function wave(color, flow) {
+    if (!HUD || !HUD.wave) return;
+    const key = color + (flow ? '+' : '-');
+    if (S.wave && S.waveKey === key) return;
+    if (S.wave) S.wave.stop();
+    const old = $('whyWave'), cv = old.cloneNode(false); old.replaceWith(cv);         // a fresh canvas: the old one's resize watch goes with it
+    try { S.wave = HUD.wave(cv, { color }); S.waveKey = key; if (!flow) S.wave.stop(); } catch (e) { S.wave = null; }
+  }
+
+  // ------------------------------------------------------------------------------------------------ 02 status and position
   function status(v, ctx) {
     const box = U.clear($('bStatus'));
-    U.head(box, 'Status and position').firstChild.id = 'hSt';
+    head(box, '02', 'Status and position', 'hSt');
+    const known = v.accounts.filter((a) => a.armed), armed = known.filter((a) => a.armed.on && a.armed.armed);
+    const one = v.position.length === 1 ? v.position[0] : null;
+    nums(box, [
+      { v: known.length ? armed.length + '/' + known.length : '-', u: 'armed', s: known.length ? '' : 'unknown', accent: true, roll: true },
+      { v: !v.posKnown ? '-' : !v.position.length ? 'Flat' : one ? one.side.charAt(0) + one.side.slice(1).toLowerCase() + ' ' + one.qty : v.position.length + ' open', u: 'position', s: v.posKnown ? '' : 'unknown' },
+      { v: v.last ? H.usd(v.last.usd, true) : '-', u: 'last trade', roll: true },
+    ], 'Armed, position and last trade');
+    accent(box, ctx.feed.down || (known.length && !armed.length) ? 'hud-red' : ctx.feed.state === 'live' && known.length && armed.length === known.length ? 'hud-green' : '');
     const acc = v.accounts.map((a) => a.name).join(', ') || 'none reported';
     const pos = !v.posKnown ? 'Unknown (NinjaTrader rows not in the PC post)' : v.position.length ? v.position.map((p) => p.name + ': ' + p.side.toLowerCase() + ' ' + p.qty + (p.open != null ? ' (' + H.usd(p.open, true) + ')' : '')).join(' · ') : 'Flat on ' + (v.accounts.length === 1 ? 'its account' : 'all ' + v.accounts.length + ' accounts');
     const last = v.last ? H.when(v.last.xt || v.last.t, ctx.now) + ' · ' + (H.ACCOUNTS[v.last.slug] || {}).name + ' · ' + H.usd(v.last.usd, true) : 'none yet';
-    U.kv(box, [
+    kv(box, [
       ['Live status', ctx.feed.state === 'none' ? 'No PC report' : (ctx.feed.label || ctx.feed.code || 'reported') + ' · ' + H.ago(ctx.feed.age), ctx.feed.down ? 'neg' : ''],
       ['Strategy', v.method],
       ['Accounts', acc],
@@ -23,68 +128,93 @@
       ['Last signal', v.status.lastSignal || 'Not published for this bot'],
       ['Next window', v.status.win ? v.status.win.text + (v.status.win.src ? ' (' + v.status.win.src + ')' : '') : 'Not published'],
     ]);
-    const chips = el('div', 'chips');
-    for (const a of v.accounts) {
-      const ok = a.armed && a.armed.on && a.armed.armed, c = el('span', 'chip ' + (a.armed ? (ok ? 'ok' : 'warn') : ''));
-      c.appendChild(el('i')); c.appendChild(el('span', '', a.name + (a.armed ? (ok ? ' · armed' : a.armed.on ? ' · on, not armed' : ' · off') : ' · armed unknown'))); chips.appendChild(c);
+    if (v.accounts.length) {                                                         // armed, per account (the same words as the old chips)
+      const list = el('div', 'bh-arm'); list.appendChild(el('span', 'hud-label', 'Armed / account'));
+      for (const a of v.accounts) {
+        const ok = a.armed && a.armed.on && a.armed.armed, r = el('div', 'bh-arm-r');
+        r.appendChild(el('span', 'bh-arm-n', a.name));
+        r.appendChild(chip(a.armed ? (ok ? 'armed' : a.armed.on ? 'on, not armed' : 'off') : 'armed unknown', a.armed ? (ok ? 'is-green' : 'is-red') : 'is-ghost'));
+        list.appendChild(r);
+      }
+      box.appendChild(list);
     }
-    box.appendChild(chips);
-    box.appendChild(el('p', 'note', v.strategy));
+    note(box, v.strategy);
   }
 
+  // ------------------------------------------------------------------------------------------------ 03 risk and P&L
   function risk(v, ctx) {
     const box = U.clear($('bRisk'));
-    const h = U.head(box, 'Risk and P&L', U.badge('sim', 'sim / eval'));
-    h.firstChild.id = 'hRk';
-    const t = el('div', 'tiles t3');
-    U.tile(t, 'Today', H.usd(v.pnl.day.v, true), H.tone(v.pnl.day.v), v.pnl.day.n + ' closed');
-    U.tile(t, 'This week', H.usd(v.pnl.week.v, true), H.tone(v.pnl.week.v), v.pnl.week.n + ' closed');
-    U.tile(t, 'This month', H.usd(v.pnl.month.v, true), H.tone(v.pnl.month.v), v.pnl.month.n + ' closed');
-    box.appendChild(t);
-    const rows = [
+    head(box, '03', 'Risk and P&L', 'hRk', chip('sim / eval'));
+    nums(box, [
+      { v: H.usd(v.pnl.day.v, true), u: 'today', s: v.pnl.day.n + ' closed', accent: true, roll: true },
+      { v: H.usd(v.pnl.week.v, true), u: 'this week', s: v.pnl.week.n + ' closed', roll: true },
+      { v: H.usd(v.pnl.month.v, true), u: 'this month', s: v.pnl.month.n + ' closed', roll: true },
+    ], 'Closed P&L today, this week and this month (sim / eval)');
+    accent(box, toneAccent(v.pnl.day.v));
+    kv(box, [
       ['Open risk now', !v.posKnown ? 'Unknown' : v.risk.openN ? H.usd(v.risk.open, true) + ' open on ' + v.risk.openN + ' account' + (v.risk.openN === 1 ? '' : 's') : '$0: flat', v.risk.openN ? H.tone(v.risk.open) : ''],
       ['Today (NinjaTrader)', v.risk.today == null ? 'Not in the PC post' : H.usd(v.risk.today, true), H.tone(v.risk.today)],
-    ];
+    ]);
+    const meters = el('div', 'bh-meters'), rest = [];
     for (const a of v.risk.dll) {
       const cushion = a.room == null ? 'unknown' : (a.roomSrc === 'closes' ? 'about ' : '') + H.usd(a.room);
-      rows.push([a.name, 'cushion ' + cushion + (a.dll ? ' · day limit ' + H.usd(a.dll.v) + (a.dll.used != null ? ' (used ' + H.usd(a.dll.used) + ')' : '') : ''), a.room != null && a.room < 300 ? 'warn' : '']);
+      const text = 'cushion ' + cushion + (a.dll ? ' · day limit ' + H.usd(a.dll.v) + (a.dll.used != null ? ' (used ' + H.usd(a.dll.used) + ')' : '') : '');
+      const mll = (v.accounts.find((x) => x.name === a.name) || {}).mll;
+      if (a.room == null || !(mll > 0)) { rest.push([a.name, text, a.room != null && a.room < 300 ? 'warn' : '', true]); continue; }
+      const m = el('div', 'bh-meter' + (a.room < 300 ? ' is-bad' : '')), top = el('div', 'bh-meter-top');   // name + $ over a full-width bar: no name is cut
+      const bar = el('span', 'hud-meter-bar'), fill = el('i');
+      bar.setAttribute('aria-hidden', 'true'); fill.style.setProperty('--v', Math.max(0, Math.min(1, a.room / mll)).toFixed(4)); fill.style.setProperty('--i', meters.childElementCount);
+      bar.appendChild(fill);
+      top.appendChild(el('span', 'bh-meter-k', a.name)); top.appendChild(el('b', 'tnum', (a.roomSrc === 'closes' ? '≈' : '') + H.usd(a.room)));
+      m.appendChild(top); m.appendChild(bar); m.appendChild(el('p', a.room < 300 ? 'warn' : '', text)); meters.appendChild(m);
     }
-    U.kv(box, rows);
-    box.appendChild(el('p', 'note', 'P&L = closed live trades by trading day (18:00 ET starts the next day). Cushion = how far the account can fall before MFFU\'s trailing floor; "about" = read from the PC\'s published end-of-day closes, MFFU\'s own number can be lower.'));
+    if (meters.childElementCount) { const hd = el('div', 'hud-head bh-sub-head'); hd.appendChild(el('span', 'hud-label', 'Cushion / account')); hd.appendChild(el('span', 'hud-label', 'bar = of the max loss')); box.appendChild(hd); box.appendChild(meters); }
+    if (rest.length) kv(box, rest);
+    note(box, 'P&L = closed live trades by trading day (18:00 ET starts the next day). Cushion = how far the account can fall before MFFU\'s trailing floor; "about" = read from the PC\'s published end-of-day closes, MFFU\'s own number can be lower.'
+      + (meters.childElementCount ? ' Bar = the cushion out of the account\'s max loss limit (full = the whole limit left).' : ''));
   }
 
+  // ------------------------------------------------------------------------------------------------ 04 stats
   function statsBox(v) {
     const box = U.clear($('bStats')), s = v.stats, f = v.freq;
-    const h = U.head(box, 'Stats', U.badge('real', s.n ? s.n + ' live trade' + (s.n === 1 ? '' : 's') : 'no trades'));
-    h.firstChild.id = 'hSs';
-    if (!s.n) { box.appendChild(el('p', 'empty2', 'No closed live trade for this bot yet.')); return; }
-    const t = el('div', 'tiles t4');
-    U.tile(t, 'Trades a week', f.perWeek == null ? '-' : String(f.perWeek), '', f.signals + ' signals since ' + H.dayText(f.since));
-    U.tile(t, 'Win rate', H.pct(s.winRate), '', s.wins + ' won · ' + s.losses + ' lost' + (s.scratch ? ' · ' + s.scratch + ' flat' : ''));
-    U.tile(t, 'Profit factor', s.pf == null ? 'no loss yet' : s.pf.toFixed(2), s.pf != null && s.pf >= 1 ? 'pos' : 'neg');
-    U.tile(t, 'Expectancy', H.usd(s.exp, true), H.tone(s.exp), 'a trade, net');
-    U.tile(t, 'Max drawdown', H.usd(s.maxDD), s.maxDD < 0 ? 'neg' : '', 'closed trades');
-    U.tile(t, 'Most losses in a row', String(s.maxLossRun), '', s.lossRun ? 'now ' + s.lossRun : 'none running');
-    U.tile(t, 'Average win', H.usd(s.avgWin, true), 'pos');
-    U.tile(t, 'Average loss', H.usd(s.avgLoss), 'neg');
-    box.appendChild(t);
+    head(box, '04', 'Stats', 'hSs', chip(s.n ? s.n + ' live trade' + (s.n === 1 ? '' : 's') : 'no trades'));
+    if (!s.n) { accent(box, ''); empty(box, 'No closed live trade for this bot yet.'); return; }
+    accent(box, toneAccent(s.exp));
+    nums(box, [
+      { v: H.usd(s.exp, true), u: 'expectancy', s: 'a trade, net', accent: true, roll: true },
+      { v: s.pf == null ? 'no loss yet' : s.pf.toFixed(2), u: 'profit factor', roll: s.pf != null },
+      { v: H.pct(s.winRate), u: 'win rate', s: s.wins + ' won · ' + s.losses + ' lost' + (s.scratch ? ' · ' + s.scratch + ' flat' : ''), roll: true },
+    ], 'Expectancy, profit factor and win rate');
+    const cells = el('div', 'bh-cells');
+    const cell = (label, value, small, wide) => {
+      const c = el('div', 'bh-cell' + (wide ? ' wide' : '')); c.appendChild(el('span', 'hud-label', label)); c.appendChild(el('b', 'tnum', value));
+      if (small) c.appendChild(el('small', '', small)); cells.appendChild(c);
+    };
+    cell('Trades a week', f.perWeek == null ? '-' : String(f.perWeek), f.signals + ' signals since ' + H.dayText(f.since), true);
+    cell('Max drawdown', H.usd(s.maxDD), 'closed trades');
+    cell('Most losses in a row', String(s.maxLossRun), s.lossRun ? 'now ' + s.lossRun : 'none running');
+    cell('Average win', H.usd(s.avgWin, true));
+    cell('Average loss', H.usd(s.avgLoss));
+    box.appendChild(cells);
     const eqv = []; let run = 0;
     v.trades.slice().reverse().filter((x) => !x.open && x.usd != null).forEach((x) => { run += x.usd; eqv.push(run); });
-    if (eqv.length > 1) U.spark(box, eqv);
-    if (s.n < 10) box.appendChild(el('p', 'note', 'Only ' + s.n + ' live trades: these numbers swing a lot. A signal copied to several accounts is one trade a week but several rows here.'));
-    for (const r of v.ref) {
-      const p = el('p', 'note');
-      p.textContent = 'Backtest ' + r.span + ' (replay, costs in, not money): ' + r.perWeek + ' a week, PF ' + r.pf + ', ' + r.win + '% wins, ' + H.usd(r.perMonth) + ' a month, worst drawdown ' + H.usd(r.dd) + '.';
-      box.appendChild(p);
+    if (eqv.length > 1) {
+      const sp = el('div', 'bh-spark'); const hd = el('div', 'bh-spark-h');
+      hd.appendChild(el('span', 'hud-label', 'Closed-trade P&L · sim')); hd.appendChild(el('span', 'hud-label', plural(eqv.length, 'trade')));
+      sp.appendChild(hd); U.spark(sp, eqv); box.appendChild(sp);
     }
+    if (s.n < 10) note(box, 'Only ' + s.n + ' live trades: these numbers swing a lot. A signal copied to several accounts is one trade a week but several rows here.');
+    for (const r of v.ref) note(box, 'Backtest ' + r.span + ' (replay, costs in, not money): ' + r.perWeek + ' a week, PF ' + r.pf + ', ' + r.win + '% wins, ' + H.usd(r.perMonth) + ' a month, worst drawdown ' + H.usd(r.dd) + '.', 'hud-log');
   }
 
+  // ------------------------------------------------------------------------------------------------ 05 execution + data connection
   function execBox(v, ctx) {
     const box = U.clear($('bExec')), E = v.execution;
-    U.head(box, 'Execution', E.t ? U.badge('real', 'PC ' + H.ago(ctx.now - E.t)) : null);
+    head(box, '05', 'Execution', 'hEx', E.t ? chip('PC ' + H.ago(ctx.now - E.t)) : null);
+    accent(box, v.health.some((x) => x.ok === false) ? 'hud-red' : 'hud-green');
     if (E.audit) {
       const a = E.audit;
-      U.kv(box, [
+      kv(box, [
         ['Live vs backtest', a.n + ' trade' + (a.n === 1 ? '' : 's') + ' matched, ' + H.dayText(a.from) + ' to ' + H.dayText(a.to)],
         ['Slippage', H.usd(a.slip, true, true) + (a.inTicks != null ? ' · entry ' + a.inTicks + ' ticks' : '') + (a.outTicks != null ? ' · exit ' + a.outTicks + ' ticks' : ''), H.tone(a.slip)],
         ['Median latency', a.latency == null ? 'not measured' : a.latency + ' s'],
@@ -92,67 +222,78 @@
         ['Extra live trades', String(a.extra) + (a.extra ? ' · ' + H.usd(a.extraUsd, true) : '')],
         ['Fills over the slip alert', String(a.over), a.over ? 'warn' : ''],
       ]);
-    } else box.appendChild(el('p', 'empty2', v.key === 'lit' ? 'The PC post has no fill audit right now.' : 'No fill audit is published for this bot (the PC\'s audit compares Zlarior\'s LIT trades with its backtest).'));
+    } else empty(box, v.key === 'lit' ? 'The PC post has no fill audit right now.' : 'No fill audit is published for this bot (the PC\'s audit compares Zlarior\'s LIT trades with its backtest).');
     if (E.checks.length) {
-      const r = el('div', 'rows');
+      const r = el('div', 'bh-rows');
       for (const c of E.checks) {
-        const w = el('div', 'rw'); w.appendChild(el('span', 'ok-i' + (c.flags ? ' no' : ''), c.flags ? '!' : '✓'));
-        const tx = el('div', 'tx'); tx.appendChild(el('b', '', 'Fill check ' + H.when(c.t, ctx.now) + ' · ' + c.side.toLowerCase() + ' ' + (c.filled != null ? c.filled : '?') + ' of ' + (c.plan != null ? c.plan : '?')));
-        tx.appendChild(el('span', '', (c.flags ? 'Flags: ' + c.flags : 'OK') + (c.inSlip != null ? ' · entry slip ' + c.inSlip + ' ticks' : ''))); w.appendChild(tx); r.appendChild(w);
+        row(r, okMark(c.flags ? false : true), 'Fill check ' + H.when(c.t, ctx.now) + ' · ' + c.side.toLowerCase() + ' ' + (c.filled != null ? c.filled : '?') + ' of ' + (c.plan != null ? c.plan : '?'),
+          (c.flags ? 'Flags: ' + c.flags : 'OK') + (c.inSlip != null ? ' · entry slip ' + c.inSlip + ' ticks' : ''));
       }
       box.appendChild(r);
     }
-    box.appendChild(el('h2', '', 'Data connection'));
-    const r = el('div', 'rows');
-    for (const x of v.health) {
-      const w = el('div', 'rw'); w.appendChild(el('span', 'ok-i' + (x.ok === true ? '' : x.ok === false ? ' no' : x.ok === 'warn' ? ' wn' : ' unk'), x.ok === true ? '✓' : x.ok === false || x.ok === 'warn' ? '!' : '?'));
-      const tx = el('div', 'tx'); tx.appendChild(el('b', '', x.k)); tx.appendChild(el('span', '', x.v)); w.appendChild(tx); r.appendChild(w);
-    }
+    const okN = v.health.filter((x) => x.ok === true).length;
+    const hd = el('div', 'hud-head bh-sub-head'), h3 = el('h3', 'hud-label', 'Data connection');
+    hd.appendChild(h3); hd.appendChild(el('span', 'hud-label', okN + ' of ' + v.health.length + ' OK')); box.appendChild(hd);
+    ticks(box, v.health.map((x) => ({ h: 1, cls: x.ok === true ? 'is-ok' : x.ok === false ? 'is-bad' : x.ok === 'warn' ? 'is-mid' : '' })),
+      'Data connection: ' + v.health.map((x) => x.k + ' ' + (x.ok === true ? 'OK' : x.ok === false ? 'not OK' : x.ok === 'warn' ? 'check' : 'unknown')).join(', ')).classList.add('bh-health');
+    const r = el('div', 'bh-rows');
+    for (const x of v.health) row(r, okMark(x.ok), x.k, x.v);
     box.appendChild(r);
   }
 
+  // ------------------------------------------------------------------------------------------------ 06 missed trades (week review)
   function missedBox(v, ctx) {
     const box = U.clear($('bMissed')), M = v.missed;
-    U.head(box, 'Missed trades', M.age != null ? ageBadge(M.age, 'review') : null);
-    if (!M.has) { box.appendChild(el('p', 'empty2', 'The week review (nq/week_review.json) is not published right now.')); return; }
-    box.appendChild(el('p', 'note', 'Week ' + M.label + ': live against its backtest twin on the same bars.'));
-    if (M.verdicts.length) U.kv(box, M.verdicts.map((x) => [x.acct, x.v, /missed/.test(x.v) && !/ 0 missed/.test(x.v) ? 'warn' : '']));
-    else box.appendChild(el('p', 'empty2', 'The review has no twin rows for this bot\'s accounts.'));
+    head(box, '06', 'Missed trades', 'hMs', M.age != null ? ageChip(M.age, 'review') : null);
+    if (!M.has) { accent(box, ''); empty(box, 'The week review (nq/week_review.json) is not published right now.'); return; }
+    accent(box, M.missedN > 0 ? 'hud-red' : 'hud-green');
+    note(box, 'Week ' + M.label + ': live against its backtest twin on the same bars.');
+    if (M.verdicts.length) {
+      nums(box, [
+        { v: String(M.missedN), u: 'missed', accent: true },
+        { v: M.matched + '/' + M.expected, u: 'matched' },
+        { v: H.usd(M.missedUsd, true), u: 'twin $', s: 'not money', roll: true },
+      ], 'Missed and matched trades this week');
+      kv(box, M.verdicts.map((x) => [x.acct, x.v, /missed/.test(x.v) && !/ 0 missed/.test(x.v) ? 'warn' : '', true]));
+    } else empty(box, 'The review has no twin rows for this bot\'s accounts.');
     if (M.rows.length) {
-      const r = el('div', 'rows');
-      for (const x of M.rows.slice(0, 6)) {
-        const w = el('div', 'rw'); w.appendChild(side(x.side));
-        const tx = el('div', 'tx'); tx.appendChild(el('b', '', x.acct + ' · ' + H.dayText(x.day, true) + ' ' + (x.hm || ''))); tx.appendChild(el('span', '', x.text)); w.appendChild(tx);
-        w.appendChild(el('span', 'amt ' + H.tone(x.twinUsd), H.usd(x.twinUsd, true))); r.appendChild(w);
-      }
+      const r = el('div', 'bh-rows');
+      for (const x of M.rows.slice(0, 6)) row(r, side(x.side), x.acct + ' · ' + H.dayText(x.day, true) + ' ' + (x.hm || ''), x.text, H.usd(x.twinUsd, true), H.tone(x.twinUsd));
       box.appendChild(r);
-      box.appendChild(el('p', 'note', 'Missed = the twin traded and live did not: ' + H.usd(M.missedUsd, true) + ' at the twin\'s size (not money).'));
+      note(box, 'Missed = the twin traded and live did not: ' + H.usd(M.missedUsd, true) + ' at the twin\'s size (not money).');
     }
-    if (M.rejected && M.rejected.n) {
-      box.appendChild(el('p', 'note', M.rejected.n + ' setups the bot looked at and passed on: ' + M.rejected.why.slice(0, 4).map((x) => x.why + ' ' + x.n).join(', ') + '.'));
-    }
-    const a = el('a', 'btn-s', 'Week review'); a.href = '../nq/week.html'; box.appendChild(a);
+    if (M.rejected && M.rejected.n) note(box, M.rejected.n + ' setups the bot looked at and passed on: ' + M.rejected.why.slice(0, 4).map((x) => x.why + ' ' + x.n).join(', ') + '.');
+    btn(box, 'Week review', '../nq/week.html');
   }
 
+  // ------------------------------------------------------------------------------------------------ 07 trades
   function tradesBox(v, ctx) {
     const box = U.clear($('bTrades'));
-    U.head(box, 'Trades', U.badge('sim', 'live · sim'));
+    head(box, '07', 'Trades', 'hTr', chip('live · sim'));
     const up = ctx.ages.trades || {};
-    if (!v.trades.length) { box.appendChild(el('p', 'empty2', 'No live trade on record for this bot yet.')); return; }
-    const r = el('div', 'rows');
+    if (!v.trades.length) { accent(box, ''); empty(box, 'No live trade on record for this bot yet.'); return; }
+    accent(box, 'hud-green');
+    const closed = v.trades.filter((t) => !t.open && t.usd != null).slice(0, 24).reverse();
+    if (closed.length > 1) {                                                         // each closed trade as a tick: taller = more $, red = a loss
+      const mx = Math.max(...closed.map((t) => Math.abs(t.usd))) || 1, won = closed.filter((t) => t.usd > 0.5).length, lost = closed.filter((t) => t.usd < -0.5).length;
+      const hd = el('div', 'bh-spark-h'); hd.appendChild(el('span', 'hud-label', 'Result / trade, old to new')); hd.appendChild(el('span', 'hud-label', won + ' won · ' + lost + ' lost'));
+      box.appendChild(hd);
+      ticks(box, closed.map((t) => ({ h: Math.abs(t.usd) / mx, cls: t.usd > 0.5 ? 'is-ok' : t.usd < -0.5 ? 'is-bad' : 'is-mid' })),
+        'The last ' + closed.length + ' closed trades, oldest to newest: ' + won + ' won, ' + lost + ' lost').classList.add('bh-results');
+    }
+    const r = el('div', 'bh-rows');
     for (const t of v.trades.slice(0, 12)) {
-      const w = el('div', 'rw'); w.appendChild(side(t.side));
-      const tx = el('div', 'tx'); const nm = (H.ACCOUNTS[t.slug] || {}).name || '';
-      tx.appendChild(el('b', '', nm + ' · ' + t.side.toLowerCase() + (t.qty ? ' ' + t.qty : '') + (t.member ? ' · ' + t.member : '')));
-      tx.appendChild(el('span', '', H.when(t.xt || t.t, ctx.now) + ' · ' + t.why));
-      w.appendChild(tx);
-      w.appendChild(el('span', 'amt ' + H.tone(t.usd), t.open ? 'open' : H.usd(t.usd, true)));
-      if (v.replayDays.has(t.day)) { const a = el('a', 'btn-s', 'Replay'); a.href = '../nq/replay.html?day=' + t.day; a.setAttribute('aria-label', 'Replay ' + t.day); w.appendChild(a); }
-      r.appendChild(w);
+      const nm = (H.ACCOUNTS[t.slug] || {}).name || '';
+      const w = row(r, side(t.side), nm + ' · ' + t.side.toLowerCase() + (t.qty ? ' ' + t.qty : '') + (t.member ? ' · ' + t.member : ''), H.when(t.xt || t.t, ctx.now) + ' · ' + t.why,
+        t.open ? 'open' : H.usd(t.usd, true), H.tone(t.usd));
+      if (v.replayDays.has(t.day)) {                                                 // the amount with its Replay button under it: the words keep their width
+        const end = el('div', 'bh-end'); end.appendChild(w.lastChild);
+        const a = btn(end, 'Replay', '../nq/replay.html?day=' + t.day); a.setAttribute('aria-label', 'Replay ' + t.day); w.appendChild(end);
+      }
     }
     box.appendChild(r);
-    box.appendChild(el('p', 'note', 'History file to ' + (up.live_lit ? H.dayText(up.live_lit) : '?') + ', newer trades from the PC post. Replay = the day played back on the NQ chart (built days only).'));
-    const a = el('a', 'btn-s', 'Every trade (Journal)'); a.href = '../journal/'; box.appendChild(a);
+    note(box, 'History file to ' + (up.live_lit ? H.dayText(up.live_lit) : '?') + ', newer trades from the PC post. Replay = the day played back on the NQ chart (built days only).');
+    btn(box, 'Every trade (Journal)', '../journal/');
   }
 
   function show(key) {
@@ -163,10 +304,14 @@
     U.tabs($('bTabs'), fleet.map((b) => ({ key: b.key, label: b.name, tone: b.why.tone })), S.key, show);
     $('bName').textContent = v.name; $('bMethod').textContent = v.method + ' · ' + (v.accounts.length ? v.accounts.length + ' account' + (v.accounts.length === 1 ? '' : 's') : 'no account reported');
     $('core').className = 'core3d ' + S.key;
-    const w = $('why'); w.className = 'why rise t-' + v.why.tone;
-    $('whyH').textContent = v.why.head; $('whyS').textContent = v.why.sub; $('whySrc').textContent = 'From: ' + v.why.src;
-    status(v, ctx); risk(v, ctx); statsBox(v); execBox(v, ctx); missedBox(v, ctx); tradesBox(v, ctx);
+    hero(v, ctx); status(v, ctx); risk(v, ctx); statsBox(v); execBox(v, ctx); missedBox(v, ctx); tradesBox(v, ctx);
+    fitNums();
     document.title = v.name + ' · Bots HQ';
+    if (!S.scanned && HUD) {                                                         // the scan-in + roll-up: once per page load, never on a refresh
+      S.scanned = true;
+      document.querySelectorAll('.bh-panel').forEach((p) => p.classList.add('hud-scan'));
+      HUD.observe(document);
+    }
   }
 
   async function run() {
@@ -180,6 +325,8 @@
   }
   S.key = U.query('b') || 'lit';
   window.HQ = { ready: () => S.done, get ctx() { return S.ctx; }, get key() { return S.key; }, show };
+  let rt = 0, rw = innerWidth;                                                      // re-fit the numerals when the width changes (not the URL bar)
+  window.addEventListener('resize', () => { if (innerWidth === rw) return; rw = innerWidth; clearTimeout(rt); rt = setTimeout(() => fitNums(), 150); });
   run();
   setInterval(() => { if (!document.hidden) run(); }, 120000);
 })();

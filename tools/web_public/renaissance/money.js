@@ -1,10 +1,15 @@
 /* MONEY CENTER + PROJECT FREEDOM page (PROJECT ASCEND 2026-12-09). Reads money/truth.json (the repo's real money) and this phone's entries
- * (fincore.js). Writes text only. Every entered row shows "entered by you"; sim profit and ESTIMATES stay in their own boxes. */
+ * (fincore.js). Writes text only. Every entered row shows "entered by you"; sim profit and ESTIMATES stay in their own boxes.
+ * HUD (day-hud-money 2026-12-17): the panels wear the hud.css kit (money-hud.css); hud.js (window.HUD) scans each panel in once and rolls its
+ * big numbers up to the exact text, once the money file has answered; the hero's pink particle wave is the one endless effect (asleep off
+ * screen, still under reduced motion). The numbers and their text are the same as before: only where they sit and how they look changed. */
 import * as F from './fincore.js?v=1';
 import { el, row, list, monthBars, legend, hbars, barsWithLine } from './ob2ui.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const ROOT = new URL('../', import.meta.url).href;
+const HUD = window.HUD || null;                                   // hud.js (classic, deferred, runs first); the page works without it
+const ACC = 'var(--hud-accent, #4aa85f)';                         // legend swatch = the panel's accent (the bars take it from money-hud.css)
 let T = null, E = F.load();
 const now = () => Date.now() / 1000;
 const today = () => F.etDay(now());
@@ -14,7 +19,24 @@ function fig(id, v, opts) {
   const b = $(id); if (!b) return; b.textContent = '';
   if (v == null) { b.textContent = '—'; return; }
   if (v < -0.5 && !(opts && opts.noMark)) b.appendChild(el('i', 'mk neg'));
-  b.appendChild(document.createTextNode(F.money(v, opts && opts.sign)));
+  const s = el('span', '', F.money(v, opts && opts.sign)); s.setAttribute('data-hud-roll', ''); b.appendChild(s);   // the roll-up keeps the marker
+}
+/* a big HUD numeral never gets cut: shrink it a pixel at a time until it fits its column */
+function fitNums() {
+  for (const b of document.querySelectorAll('.mh-nums .hud-num b')) {
+    b.style.fontSize = ''; let fs = parseFloat(getComputedStyle(b).fontSize) || 22, n = 0;
+    while (b.scrollWidth > b.clientWidth + 0.5 && fs > 13 && n++ < 14) { fs -= 1; b.style.fontSize = fs + 'px'; }
+  }
+}
+let fitT = 0;
+window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fitNums, 120); });
+/* the scan-in + roll-up start once the money file answered (or after 1.5 s), so the numbers roll to the real figures */
+let shown = false;
+function reveal() {
+  if (shown) return; shown = true;
+  if (!HUD) return;
+  HUD.observe(document);
+  const cv = $('oWave'); if (cv) HUD.wave(cv, { color: '#ff2e7e', count: HUD.lite() ? 500 : 1000 });   // the one endless effect: the hero's wave
 }
 function del(kind, id) {
   const b = el('button', 'xbtn', '×'); b.type = 'button'; b.setAttribute('aria-label', 'Delete');
@@ -39,7 +61,7 @@ function draw() {
   const twelve = ov.months.slice(-12);
   monthBars($('oChart'), twelve.map((m) => ({ label: m.label, inn: m.allIn, out: m.allOut, draft: m.draft,
     tip: [`${m.label} ${m.ym.slice(0, 4)}${m.partial ? ' (so far)' : ''}`, `In: ${F.money(m.allIn)}`, `Out: ${F.money(m.allOut)} (business ${F.money(m.bizCost)}, personal ${F.money(m.personal)})`, ...(m.draft ? [`Waiting for your yes: ${F.money(m.draft)}`] : [])] })), { id: 'm', h: 160, label: 'Last 12 months: money in and money out' });
-  legend($('oLegend'), [['#4aa85f', 'Money in (real + entered)'], ['#7a7d80', 'Money out'], ['hatch', 'Draft fees waiting for your yes']]);
+  legend($('oLegend'), [[ACC, 'Money in (real + entered)'], ['#7a7d80', 'Money out'], ['hatch', 'Draft fees waiting for your yes']]);
   const cmp = $('oCmp'); cmp.textContent = '';
   const tr = (a, b, c, d) => { const r = el('tr'); [a, b, c, d].forEach((v) => r.appendChild(el('td', '', v))); cmp.appendChild(r); };
   tr(`${cur.label} (so far)`, F.money(cur.allIn), F.money(cur.allOut), F.money(cur.net));
@@ -86,11 +108,12 @@ function draw() {
     const tx2 = el('div', 'tx'); tx2.appendChild(el('b', '', g.label)); tx2.appendChild(el('span', '', `${F.money(g.saved)} of ${F.money(g.target)} · ${p}% · entered by you`));
     const m = el('div', 'meter2'), i = el('i'); i.style.width = p + '%'; m.appendChild(i); m.style.marginTop = '6px'; tx2.appendChild(m);
     const inp = el('input'); inp.type = 'number'; inp.inputMode = 'decimal'; inp.min = '0'; inp.value = String(g.saved); inp.setAttribute('aria-label', `Saved for ${g.label}`);
-    inp.style.cssText = 'width:96px;height:40px;border-radius:10px;border:1px solid var(--line2);background:#070a0d;color:var(--text);font:inherit;padding:0 8px';
+    inp.className = 'mh-in';
     inp.addEventListener('change', () => { const v = Number(inp.value); if (Number.isFinite(v) && v >= 0) { g.saved = v; persist(); draw(); } });
     r.appendChild(el('span', 'dt home')); r.appendChild(tx2); r.appendChild(inp); r.appendChild(del('goals', g.id)); return r;
   }, 'No goals yet.');
   freedom();
+  fitNums();
   const n = E.income.length + E.spend.length + E.recur.length + E.goals.length;
   $('kN').textContent = `${n} entr${n === 1 ? 'y' : 'ies'} on this phone`;
 }
@@ -107,7 +130,7 @@ function freedom() {
   $('fMile').textContent = `${F.money(Math.round(fr.avg3))} of ${F.money(fr.milestone.target)} · ${fr.milestone.pct}%`;
   $('fMileBar').style.width = Math.max(fr.milestone.pct > 0 ? 2 : 0, fr.milestone.pct) + '%';
   barsWithLine($('fChart'), fr.window.months.map((m) => ({ label: m.label, v: m.v, text: F.money(m.v) })), fr.need || 0, { label: 'Real business income, last 6 full months, against what you need', lineLabel: fr.need ? `need ${F.money(fr.need)}` : '' });
-  legend($('fLegend'), fr.need ? [['#4aa85f', 'Real business income'], ['#f1c14b', 'What you need (dashed)']] : [['#4aa85f', 'Real business income']]);
+  legend($('fLegend'), fr.need ? [[ACC, 'Real business income'], ['var(--hud-text, #f1c14b)', 'What you need (dashed)']] : [[ACC, 'Real business income']]);
   if (!fr.window.months.some((m) => m.v > 0)) $('fLegend').appendChild(el('span', '', `No real business income recorded ${fr.window.months[0].label}-${fr.window.months[5].label}.`));
   const box = $('fParts'); box.textContent = '';
   fr.parts.forEach((p) => { const d = el('div', 'part'); d.appendChild(el('span', 't-small', p.label)); d.appendChild(el('span', 'pts', `${p.pts} / ${p.max}`));
@@ -142,4 +165,5 @@ $('kImp').addEventListener('click', () => doImport($('kTxt').value));
 $('kClr').addEventListener('click', () => { if (!confirm('Delete every entry on this phone? Export first if you want a copy.')) return; E = F.blank(); persist(); draw(); msg('Cleared.'); });
 
 defaults(); draw();
-fetch(ROOT + 'money/truth.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => { T = j; draw(); });
+setTimeout(reveal, 1500);
+fetch(ROOT + 'money/truth.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => { T = j; draw(); reveal(); });

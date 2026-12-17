@@ -1,5 +1,5 @@
 /* HUD kit motion (day-hud-data 2026-12-16), pairs with hud.css. Classic script, no deps, no library, safe to load twice, never throws.
- * Load it before the page's own script:  <script src="hud.js?v=1" defer></script>  (after ../olympus/perf.js when the page has it).
+ * Load it before the page's own script:  <script src="hud.js?v=2" defer></script>  (after ../olympus/perf.js when the page has it).
  * window.HUD
  *   still()                    true under prefers-reduced-motion or OlyPerf tier 'off': every effect shows its final state, no loop.
  *   dpr()                      canvas pixel ratio: OlyPerf.dpr() when perf.js is there (2 full / 1.5 lite / 1 off), else min(dpr, 2).
@@ -9,8 +9,8 @@
  *   visible(el, cb) -> off     cb(true|false) when el enters / leaves the screen (OlyPerf.visible or an own IntersectionObserver).
  *   tween(ms, fn, done) -> stop   one-shot ease-out 0..1, fn(k); always ends on fn(1); still() or a hidden tab -> fn(1) at once.
  *   observe(root)              every .hud-scan inside root scans in once it is seen (adds .is-in); its [data-hud-roll] numbers roll up.
- *   roll(el)                   el's number rolls from 0 to its exact text in 700 ms, once (aria-busy on the live region meanwhile).
- *   spark(canvas, values, o)   waveform sparkline (o.color, o.mirror = audio-wave bars); draws on once, redraws on resize.
+ *   roll(el)                   el's number rolls from 0 to its exact text in 700 ms, once (aria-busy on the live region meanwhile; −$ reads too).
+ *   spark(canvas, values, o)   waveform sparkline (o.color, o.mirror = audio-wave bars, o.range = scale min..max for prices); draws on once, redraws on resize.
  *   wave(canvas, o) -> {stop}  the reference's particle ribbon (o.color, o.count); endless at 30 fps: budget it (a page runs at most 2 loops). */
 (function () {
   'use strict';
@@ -95,7 +95,7 @@
   }
 
   // ------------------------------------------------------------------ numbers roll up
-  var NUM = /^([^\d\-−]*)([\-−]?)([\d,]+(?:\.\d+)?)(.*)$/;
+  var NUM = /^([^\d\-−]*)([\-−]?\$?)([\d,]+(?:\.\d+)?)(.*)$/;   // the sign may sit before the $ (−$1,094)
   function roll(el) {
     if (!el || el.__hudRolled) return;
     el.__hudRolled = 1;
@@ -155,6 +155,8 @@
     o = o || {};
     var color = o.color || '#ff2e7e', n = vals.length;
     if (!cv || n < 2) return;
+    var lo = 0; if (o.range) { lo = Infinity; for (var h = 0; h < n; h++) if (vals[h] < lo) lo = vals[h]; }   // o.range: scale min..max (prices)
+    if (lo) { vals = vals.map(function (v) { return v - lo; }); }
     var mx = 0; for (var i = 0; i < n; i++) if (vals[i] > mx) mx = vals[i];
     mx = mx || 1;
     function draw(k) {

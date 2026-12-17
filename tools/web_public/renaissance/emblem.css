@@ -29,3 +29,9 @@
   .oe.oe-in .oe-base, .oe.oe-in .oe-core, .oe.oe-in .oe-r0, .oe.oe-in .oe-r1,
   .oe.oe-idle .oe-core, .oe.oe-idle .oe-r0, .oe.oe-idle .oe-r1 { animation: none; }
 }
+
+/* where it sits (owner 12-17 'Add everything'): the small still mark in every tab page's header (.hq-top .brand, between the back
+   arrow and OLYMPUS) and the big moving one above the opener's wordmark */
+.hq-top .brand .oe { --oe: 34px; margin: -6px -3px -6px -5px; }
+.opener .oe-hero { --oe: 112px; display: block; margin: 14px auto -10px; }
+.kg-top .oe { --oe: 32px; margin: -6px 0 -6px -4px; }

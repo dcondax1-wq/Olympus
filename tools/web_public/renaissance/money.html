@@ -19,15 +19,23 @@
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="obsidian.css">
 <link rel="stylesheet" href="ob2.css">
+<link rel="stylesheet" href="hud.css?v=1">
+<link rel="stylesheet" href="money-hud.css?v=1">
+<link rel="stylesheet" href="emblem.css?v=2">
+<script src="../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier full / lite / off, dpr caps, the one shared frame loop (hud.js rides it) -->
 </head>
 <!-- MONEY CENTER + PROJECT FREEDOM (PROJECT ASCEND 2026-12-09, Olympus Home department). Real money from money/truth.json; everything the
      repo cannot know is entered here by the owner and saved on this phone only (fincore.js, localStorage 'ren.money.v1'), labeled
-     "entered by you", with export / import. Simulated profit and ESTIMATES have their own boxes and never reach a total or Freedom. -->
+     "entered by you", with export / import. Simulated profit and ESTIMATES have their own boxes and never reach a total or Freedom.
+     HUD (day-hud-money 2026-12-17, owner-approved): the data panels wear the Data page's neon trading-desk HUD (hud.css + hud.js kit,
+     money-hud.css): hairline panels with corner brackets, mono labels, one row of big numerals, one accent per panel (pink = the cash-flow
+     hero, green = money in / on track, red = money out); the chrome (header, sub-nav, tab bar) stays the area's obsidian + ob2. -->
 <body class="t-obsidian ob2" data-page="money">
-<main class="page">
+<main class="page hud mh">
   <header class="hq-top">
     <a class="brand" href="home.html" aria-label="Back to Olympus HQ">
       <svg viewBox="0 0 24 24" fill="none" stroke="#f1c14b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <span class="oe oe-still" data-emblem aria-hidden="true"></span>
       <span class="wordmark silver">OLYMPUS</span>
     </a>
     <span class="tag2 real">Real money</span>
@@ -42,44 +50,50 @@
     <a href="#overview">Overview</a><a href="#income">Income</a><a href="#spending">Spending</a><a href="#bills">Bills</a><a href="#tax">Tax</a><a href="#goals">Goals</a><a href="#freedom">Freedom</a><a href="#backup">Backup</a>
   </nav></div>
 
-  <!-- overview -->
-  <section class="card pad stack anchor" id="overview" aria-labelledby="oh" style="gap:14px">
-    <div class="sh"><h2 class="t-h2" id="oh">Cash flow</h2><span class="r" id="oAsof"></span></div>
-    <p class="t-cap" id="oStamp" role="status" style="margin:-6px 0 0;min-height:32px;color:var(--muted,#a0a3a6)"></p>
-    <div class="mo-top">
-      <div class="kp"><span class="l">In this month</span><b class="fig" id="oIn">—</b><span class="n" id="oInN"></span></div>
-      <div class="kp"><span class="l">Out this month</span><b class="fig" id="oOut">—</b><span class="n" id="oOutN"></span></div>
-      <div class="kp"><span class="l">Net cash flow</span><b class="fig" id="oNet">—</b><span class="n" id="oNetN"></span></div>
+  <!-- overview: the hero (HUD pink; its particle wave is the page's one endless effect, asleep off screen) -->
+  <section class="mh-hero hud-panel hud-pink hud-scan anchor" id="overview" aria-labelledby="oh">
+    <div class="mh-band">
+      <canvas class="hud-wave" id="oWave" aria-hidden="true"></canvas>
+      <div class="mh-band-top"><span class="hud-label"><b>01</b> / Real money / cash flow</span><span class="hud-chip is-ghost" id="oAsof"></span></div>
+      <h2 class="mh-title" id="oh">Cash flow</h2>
     </div>
-    <div class="split2">
-      <div class="box"><span class="l">Business operating profit, this year</span><b class="fig" id="oOp">—</b><span class="n">payouts + agency revenue − business costs</span></div>
-      <div class="box"><span class="l">Trading losses (cash)</span><b class="fig">$0</b><span class="n">your trades run on MFFU sim / eval accounts; the eval fee is the only cash at risk</span></div>
+    <p class="hud-log mh-stamp" id="oStamp" role="status"></p>
+    <div class="hud-nums mh-nums">
+      <div class="hud-num"><small>In this month</small><b class="tnum" id="oIn">—</b><span class="mh-note" id="oInN"></span></div>
+      <div class="hud-num"><small>Out this month</small><b class="tnum" id="oOut">—</b><span class="mh-note" id="oOutN"></span></div>
+      <div class="hud-num is-accent"><small>Net cash flow</small><b class="tnum" id="oNet">—</b><span class="mh-note" id="oNetN"></span></div>
     </div>
-    <div class="stack" style="gap:8px">
-      <div class="between"><span class="t-small" style="font-weight:600">Last 12 months</span><span class="t-cap muted">tap a month</span></div>
-      <div class="chart" id="oChart"></div>
-      <div class="legend" id="oLegend"></div>
-    </div>
-    <table class="tbl" aria-label="Month and year comparison">
-      <thead><tr><th>Period</th><th>In</th><th>Out</th><th>Net</th></tr></thead>
-      <tbody id="oCmp"></tbody>
-    </table>
-    <div class="stack" style="gap:6px">
-      <div class="between"><span class="t-small" style="font-weight:600">Actual vs projected</span><span class="tag2 est">Estimates not counted</span></div>
-      <div class="rows" id="oProj"></div>
+    <div class="mh-body">
+      <div class="split2">
+        <div class="box"><span class="l">Business operating profit, this year</span><b class="fig" id="oOp">—</b><span class="n">payouts + agency revenue − business costs</span></div>
+        <div class="box"><span class="l">Trading losses (cash)</span><b class="fig">$0</b><span class="n">your trades run on MFFU sim / eval accounts; the eval fee is the only cash at risk</span></div>
+      </div>
+      <div class="mh-block">
+        <div class="hud-head"><span class="hud-label"><b>12M</b> / Last 12 months</span><span class="hud-label">tap a month</span></div>
+        <div class="chart" id="oChart"></div>
+        <div class="legend" id="oLegend"></div>
+      </div>
+      <table class="tbl" aria-label="Month and year comparison">
+        <thead><tr><th>Period</th><th>In</th><th>Out</th><th>Net</th></tr></thead>
+        <tbody id="oCmp"></tbody>
+      </table>
+      <div class="mh-block">
+        <div class="hud-head"><span class="hud-label">Actual vs projected</span><span class="tag2 est">Estimates not counted</span></div>
+        <div class="rows" id="oProj"></div>
+      </div>
     </div>
   </section>
 
-  <section class="simbox" aria-labelledby="simh">
-    <div class="between"><span class="t-small" id="simh" style="font-weight:600">Simulated profit · not money</span><span class="tag2 sim">Sim / eval</span></div>
-    <div class="between"><span class="t-cap muted">Open profit on the MFFU practice accounts (sim-funded accounts count from $0). Never in a total above.</span><b class="tnum" style="color:#c7cdd6" id="simT">—</b></div>
+  <section class="simbox mh-sim hud-panel hud-scan" aria-labelledby="simh">
+    <div class="hud-head"><span class="hud-label"><b>SIM</b> / <span id="simh">Simulated profit · not money</span></span><span class="tag2 sim">Sim / eval</span></div>
+    <div class="mh-simrow"><span class="mh-txt">Open profit on the MFFU practice accounts (sim-funded accounts count from $0). Never in a total above.</span><b class="tnum" style="color:#c7cdd6" id="simT" data-hud-roll>—</b></div>
     <div class="hbars" id="simB"></div>
   </section>
 
-  <!-- income -->
-  <section class="card stack anchor" id="income" aria-labelledby="ih" style="gap:0">
-    <div class="pad stack" style="gap:10px">
-      <div class="sh"><h2 class="t-h2" id="ih">Income by source</h2><span class="r" id="iYr"></span></div>
+  <!-- income (HUD green: money in) -->
+  <section class="hud-panel hud-green hud-scan anchor" id="income" aria-labelledby="ih">
+    <div class="mh-pad">
+      <div class="hud-head mh-head"><h2 class="hud-label" id="ih"><span aria-hidden="true"><b>02</b> / </span>Income by source</h2><span class="hud-label" id="iYr"></span></div>
       <div class="hbars" id="iSrc"></div>
     </div>
     <div class="rows" id="iList"></div>
@@ -95,14 +109,12 @@
     </div></details>
   </section>
 
-  <!-- spending -->
-  <section class="card stack anchor" id="spending" aria-labelledby="xh" style="gap:0">
-    <div class="pad stack" style="gap:10px">
-      <div class="sh"><h2 class="t-h2" id="xh">Business vs personal</h2><span class="r">this year</span></div>
-      <div class="split2">
-        <div class="box"><span class="l">Business (invested)</span><b class="fig" id="xBiz">—</b><span class="n" id="xBizN"></span></div>
-        <div class="box"><span class="l">Personal</span><b class="fig" id="xPer">—</b><span class="n" id="xPerN"></span></div>
-      </div>
+  <!-- spending (HUD red: money out) -->
+  <section class="hud-panel hud-red hud-scan anchor" id="spending" aria-labelledby="xh">
+    <div class="mh-pad"><div class="hud-head mh-head"><h2 class="hud-label" id="xh"><span aria-hidden="true"><b>03</b> / </span>Business vs personal</h2><span class="hud-label">this year</span></div></div>
+    <div class="hud-nums mh-nums">
+      <div class="hud-num"><small>Business (invested)</small><b class="tnum" id="xBiz">—</b><span class="mh-note" id="xBizN"></span></div>
+      <div class="hud-num"><small>Personal</small><b class="tnum" id="xPer">—</b><span class="mh-note" id="xPerN"></span></div>
     </div>
     <div class="rows" id="xList"></div>
     <details class="add"><summary>+ Add a purchase or expense</summary><div>
@@ -117,12 +129,12 @@
     </div></details>
   </section>
 
-  <!-- bills + subscriptions -->
-  <section class="card stack anchor" id="bills" aria-labelledby="bh" style="gap:0">
-    <div class="pad stack" style="gap:10px">
-      <div class="sh"><h2 class="t-h2" id="bh">Bills &amp; subscriptions</h2><span class="r" id="bSum"></span></div>
-      <span class="t-small muted">Next 31 days</span>
-      <div class="rows card" id="bUp" style="background:none;box-shadow:none"></div>
+  <!-- bills + subscriptions (HUD red: money out) -->
+  <section class="hud-panel hud-red hud-scan anchor" id="bills" aria-labelledby="bh">
+    <div class="mh-pad">
+      <div class="hud-head mh-head"><h2 class="hud-label" id="bh"><span aria-hidden="true"><b>04</b> / </span>Bills &amp; subscriptions</h2><span class="hud-label mh-hi" id="bSum"></span></div>
+      <span class="hud-label mh-sub">Next 31 days</span>
+      <div class="rows mh-inset" id="bUp"></div>
     </div>
     <div class="rows" id="bList"></div>
     <details class="add"><summary>+ Add a monthly bill or subscription</summary><div>
@@ -139,16 +151,18 @@
     </div></details>
   </section>
 
-  <!-- tax -->
-  <section class="card pad stack anchor" id="tax" aria-labelledby="th" style="gap:10px">
-    <div class="sh"><h2 class="t-h2" id="th">Tax reserve</h2><a href="../business/taxes.html">Taxes page</a></div>
-    <div class="between"><span class="t-small muted" id="tWhy">—</span><b class="fig" style="font-size:22px" id="tUsd">—</b></div>
-    <form class="row" id="fTax" style="gap:8px"><div class="fld" style="flex:1"><label for="tPct">Set aside (% of business profit)</label><input id="tPct" type="number" inputmode="decimal" min="0" max="70" step="1"></div><button class="btn-ghost" type="submit" style="align-self:flex-end">Save</button></form>
+  <!-- tax (HUD, no hot accent) -->
+  <section class="hud-panel hud-scan anchor" id="tax" aria-labelledby="th">
+    <div class="mh-pad"><div class="hud-head mh-head"><h2 class="hud-label" id="th"><span aria-hidden="true"><b>05</b> / </span>Tax reserve</h2><a class="mh-link" href="../business/taxes.html">Taxes page</a></div></div>
+    <div class="hud-nums mh-nums">
+      <div class="hud-num"><b class="tnum" id="tUsd" data-hud-roll>—</b><span class="mh-note" id="tWhy">—</span></div>
+    </div>
+    <form class="row mh-taxf" id="fTax" style="gap:8px"><div class="fld" style="flex:1"><label for="tPct">Set aside (% of business profit)</label><input id="tPct" type="number" inputmode="decimal" min="0" max="70" step="1"></div><button class="btn-ghost" type="submit" style="align-self:flex-end">Save</button></form>
   </section>
 
-  <!-- goals -->
-  <section class="card stack anchor" id="goals" aria-labelledby="gh" style="gap:0">
-    <div class="pad"><div class="sh"><h2 class="t-h2" id="gh">Savings goals</h2><span class="tag2 you">Entered by you</span></div></div>
+  <!-- goals (HUD green: on track) -->
+  <section class="hud-panel hud-green hud-scan anchor" id="goals" aria-labelledby="gh">
+    <div class="mh-pad"><div class="hud-head mh-head"><h2 class="hud-label" id="gh"><span aria-hidden="true"><b>06</b> / </span>Savings goals</h2><span class="tag2 you">Entered by you</span></div></div>
     <div class="rows" id="gList"></div>
     <details class="add"><summary>+ Add a savings goal</summary><div>
       <form class="frm" id="fGoal" autocomplete="off">
@@ -160,12 +174,12 @@
     </div></details>
   </section>
 
-  <!-- PROJECT FREEDOM -->
-  <section class="card pad stack anchor" id="freedom" aria-labelledby="fh" style="gap:14px">
-    <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 12 4l8 16"/><path d="M8.5 13h7"/></svg></span><h2 class="t-h2" id="fh">Project Freedom</h2><span class="tag2 real">Real income only</span></div>
+  <!-- PROJECT FREEDOM (HUD green: real money in) -->
+  <section class="hud-panel hud-green hud-scan mh-pad mh-free anchor" id="freedom" aria-labelledby="fh">
+    <div class="hud-head mh-head"><h2 class="hud-label" id="fh"><span aria-hidden="true"><b>07</b> / </span>Project Freedom</h2><span class="tag2 real">Real income only</span></div>
     <p class="t-small muted" style="margin:0">When could you leave your job? Measured only on business income that actually reached you (MFFU payouts and the income you entered). Sim profit and estimates are listed below, not counted.</p>
     <div class="row" style="gap:16px;align-items:center">
-      <div class="ring" aria-hidden="true"><svg viewBox="0 0 112 112"><circle cx="56" cy="56" r="48" stroke="#1e2124" stroke-width="9" fill="none"/><circle id="fArc" cx="56" cy="56" r="48" stroke="#f1c14b" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"/></svg><div class="c"><b class="fig" id="fScore">—</b><span>of 100</span></div></div>
+      <div class="ring" aria-hidden="true"><svg viewBox="0 0 112 112"><circle class="tk" cx="56" cy="56" r="55" stroke="#2a2a2a" stroke-width="1" fill="none" stroke-dasharray="1 4.76"/><circle cx="56" cy="56" r="48" stroke="#1e2124" stroke-width="9" fill="none"/><circle id="fArc" cx="56" cy="56" r="48" stroke="#f1c14b" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"/></svg><div class="c"><b class="fig" id="fScore" data-hud-roll>—</b><span>of 100</span></div></div>
       <div class="stack" style="gap:4px;min-width:0"><span class="verdict" id="fVerdict">—</span><span class="t-small muted" id="fNeed">—</span><span class="t-small muted" id="fAvg">—</span></div>
     </div>
     <div class="stack" style="gap:6px">
@@ -173,8 +187,8 @@
       <div class="meter2"><i id="fMileBar" style="width:0%"></i></div>
       <span class="t-cap muted">Average real business income of the last 3 full months.</span>
     </div>
-    <div class="stack" style="gap:8px">
-      <div class="between"><span class="t-small" style="font-weight:600">Real business income, last 6 full months</span></div>
+    <div class="mh-block">
+      <div class="hud-head"><span class="hud-label">Real business income, last 6 full months</span></div>
       <div class="chart" id="fChart"></div>
       <div class="legend" id="fLegend"></div>
     </div>
@@ -192,9 +206,9 @@
     <div class="simbox"><div class="between"><span class="t-small" style="font-weight:600">Not counted toward readiness</span><span class="tag2 est">Not income</span></div><div class="rows" id="fNot"></div></div>
   </section>
 
-  <!-- backup -->
-  <section class="card pad stack anchor" id="backup" aria-labelledby="kh" style="gap:10px">
-    <div class="sh"><h2 class="t-h2" id="kh">Your entries</h2><span class="r" id="kN"></span></div>
+  <!-- backup (HUD, no hot accent) -->
+  <section class="hud-panel hud-scan mh-pad anchor" id="backup" aria-labelledby="kh">
+    <div class="hud-head mh-head"><h2 class="hud-label" id="kh"><span aria-hidden="true"><b>08</b> / </span>Your entries</h2><span class="hud-label" id="kN"></span></div>
     <p class="t-small muted" style="margin:0">Everything marked "entered by you" lives in this phone's browser only. Export a copy to keep it safe or move it to another device.</p>
     <div class="row" style="gap:8px;flex-wrap:wrap">
       <button class="btn-gold" type="button" id="kExp">Export JSON</button>
@@ -202,7 +216,7 @@
       <button class="btn-ghost" type="button" id="kClr">Clear all</button>
     </div>
     <details class="add" style="border:0"><summary style="padding:0">Paste an export instead</summary><div style="padding:8px 0 0">
-      <textarea id="kTxt" rows="4" style="width:100%;border-radius:12px;border:1px solid var(--line2);background:#070a0d;color:var(--text);font:13px/1.4 ui-monospace,monospace;padding:10px" aria-label="Paste an Olympus money export"></textarea>
+      <textarea id="kTxt" rows="4" style="width:100%;border-radius:0;border:1px solid var(--hud-line2);background:#000;color:var(--text);font:13px/1.4 ui-monospace,monospace;padding:10px" aria-label="Paste an Olympus money export"></textarea>
       <button class="btn-ghost" type="button" id="kImp" style="margin-top:8px">Import pasted text</button>
     </div></details>
     <p class="t-small" id="kMsg" role="status" aria-live="polite" style="margin:0;color:var(--gold)"></p>
@@ -220,7 +234,10 @@
     <li><a href="data.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V6"/><path d="M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8"/></svg><span>Data</span><i class="dot"></i></a></li>
   </ul>
 </nav>
-<script type="module" src="money.js"></script>
+<script src="hud.js?v=2" defer></script>
+<script type="module" src="money.js?v=2"></script>
+<script>setTimeout(function () { if (window.HUD) window.HUD.observe(document); }, 4000);</script><!-- safety: the panels show even if money.js never runs -->
 <script src="botlight.js?v=2" defer></script>
+<script src="emblem.js?v=2" defer></script><!-- the Olympus emblem in the header (owner 12-17 "Add everything") -->
 </body>
 </html>

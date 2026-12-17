@@ -1,0 +1,53 @@
+/* Trading: the HUD look on the DATA panels (day-hud-trading 2026-12-17; the owner approved rolling the Data page's neon trading-desk HUD onto
+   Trading). Loaded after twowords.css + hud.css. The chrome stays NQ Summit (the grayscale mountain, the thin Inter words, the sentences, the
+   gold step and the tab bar); only the numbers wear the kit: hairline black panels with corner brackets, mono numerals, ONE accent per panel:
+     Zlarior's $ card   pink (the hero): "to pass"        ATLAS's $ card   green: its profit (red when it is a loss)
+     the footer         the bots: green all armed, red a bot down (no accent while it waits)
+     other accounts     green: a gain since start
+   plus one pink NQ line in the top row (the PC's own bars, drawn on once). Every label stays >= 12 px (this page's rule: no text under 12 px).
+   Panels over the mountain are near-black glass so the peak still shows faintly through. */
+
+/* the top line: NQ price + the ET clock in the HUD mono; the NQ line sits between them (zero height of its own) */
+html.tw .tw-hd { font-family: var(--hud-mono); font-size: 12px; line-height: 16px; letter-spacing: .12em; }
+html.tw #twPx { color: var(--hud-text); }
+canvas.tw-nq.hud-spark { position: relative; z-index: 1; width: clamp(56px, calc(100% - 236px), 240px); height: 20px; margin: -20px auto 0;
+  pointer-events: none; opacity: 0; transition: opacity 240ms ease; }
+canvas.tw-nq.is-on { opacity: .95; }
+
+/* the $ cards: one row of big mono numerals, hairline dividers, near-black glass */
+.tw-money.hud-panel { padding: 0; column-gap: 0; border-radius: 0; background-color: rgba(2, 2, 2, .74); border-color: var(--hud-line);
+  transition: transform 120ms var(--hud-ease), border-color 120ms ease; }
+.tw-money.hud-nums .cell,
+.tw-money.hud-nums .cell:last-child,
+.tw-money.hud-nums .c1:not(:last-child) { text-align: left; align-items: flex-start; padding: 8px 10px 7px; }
+.tw-money.hud-nums .cell:first-child { padding-left: 12px; }
+.tw-money.hud-nums .hud-num b { font-size: 22px; line-height: 26px; font-weight: 500; letter-spacing: -.04em; color: var(--hud-text); }
+.tw-money.hud-nums .hud-num small.k { font-size: 12px; line-height: 16px; letter-spacing: .12em; color: var(--hud-dim); }
+[data-tw] .tw-money.hud-nums .hud-num.is-accent b { color: var(--hud-accent); text-shadow: 0 0 16px var(--hud-glow); }
+.tw-money.hud-panel:active { transform: scale(.985); border-color: var(--hud-line2); }
+.tw-money.hud-panel:focus-visible { outline: 1px solid var(--hud-accent); outline-offset: 2px; }
+
+/* the footer: TODAY / YESTERDAY / BOTS as a HUD numerals row, the number over its label; the bots' state is its one accent */
+.tw-foot.hud-panel { margin: 12px 0 0; padding: 0; gap: 0; background-color: rgba(2, 2, 2, .74); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr); }
+.tw-foot.hud-nums .hud-num { flex-direction: column-reverse; justify-content: flex-end; padding: 8px 6px 7px 8px; }
+.tw-foot.hud-nums .hud-num:first-child { padding-left: 12px; }
+.tw-foot.hud-nums dt { font-family: var(--hud-mono); font-size: 12px; line-height: 16px; letter-spacing: .12em; color: var(--hud-dim); }
+.tw-foot.hud-nums dd { margin: 0; font-family: var(--hud-mono); font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: -.03em; color: var(--hud-text); }
+.tw-foot.hud-nums #twBots[data-lvl="ok"],
+.tw-foot.hud-nums #twBots[data-lvl="bad"] { color: var(--hud-accent); text-shadow: 0 0 14px var(--hud-glow); }
+
+/* the age of the report: a HUD log line */
+.tw-go #twAge.hud-log { font-size: 12px; line-height: 16px; color: var(--hud-dim); }
+
+/* below the fold: the other accounts as one green HUD panel */
+.tw-h.hud-label { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .14em; color: var(--hud-dim); }
+.tw-accs.hud-panel { padding: 0 12px; margin-top: 8px; }
+.tw-accs.hud-panel .tw-acc { border-bottom: 1px solid var(--hud-line); font-family: var(--hud-mono); }
+.tw-accs.hud-panel .tw-acc:last-child { border-bottom: 0; }
+.tw-accs.hud-panel .nm { font-size: 12px; line-height: 18px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--hud-text); }
+.tw-accs.hud-panel .pl { font-size: 12px; line-height: 18px; letter-spacing: .02em; color: var(--hud-dim); }
+.tw-accs.hud-panel .pl.is-up { color: var(--hud-accent); text-shadow: 0 0 12px var(--hud-glow); }
+.tw-accs.hud-panel .go { font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: -.03em; color: var(--hud-text); }
+.tw-accs.hud-panel .tw-acc:active { background: #0b0b0b; }
+.tw-accs.hud-panel .tw-msg { padding: 14px 0; border-bottom: 0; font-size: 12px; line-height: 18px; color: var(--hud-dim); }

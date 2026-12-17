@@ -1,0 +1,128 @@
+/* BOTS HQ data panels in the HUD kit (day-hud-bots 2026-12-17, owner-approved: the Data page's neon trading-desk look on the Bots page).
+   The kit is renaissance/hud.css (+ hud.js); this file only places it on this page. The chrome stays the area's own: galaxy.css + hq.css
+   (the gx-hero header, the bot tabs, the tab bar). Panels: pure black, 1 px hairlines, corner brackets, system mono, tiny UPPERCASE
+   labels, one row of big numerals, ONE accent per panel (pink = the "why now" hero, green = running / up, red = down / risk).
+   Account names keep their own case. Phone first (390 / 375): no sideways scroll, 44 px taps; motion = the kit's (transform / opacity). */
+.bh .bh-col { gap: 16px; }
+.bh .bh-panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 10px 12px 12px; overflow: hidden; }
+.bh .bh-box { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.bh .bh-box > .loading { margin: 0; font-family: var(--hud-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--hud-dim); }
+
+/* label rows: the section's h2 is the HUD path label ("02 / Status and position") */
+.bh .bh-head { min-height: 26px; margin: 0 -12px; padding: 0 12px 8px; }                 /* edge to edge, like the numerals under it */
+.bh .bh-head + .bh-nums { margin-top: -11px; }                                      /* one hairline between the label row and the numerals */
+.bh .bh-head h2, .bh .bh-sub-head h3 { margin: 0; min-width: 0; font-size: 10px; line-height: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bh .bh-head .hud-chip, .bh .bh-sub-head .hud-label + .hud-label { flex: 0 0 auto; }
+.bh .bh-sub-head { margin-top: 4px; padding-bottom: 6px; }
+.bh .bh-sub-head .hud-label { font-size: 9.5px; }
+
+/* 01 the hero: why now (pink; red when the PC says the bot is down) */
+.bh .bh-why { padding: 0; gap: 0; }
+.bh .bh-why > .hud-head { padding: 10px 12px 8px; min-height: 40px; }
+.bh .bh-why > .hud-head .hud-label { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bh .bh-why > .hud-head .hud-chip { flex: 0 0 auto; }
+.bh .bh-band { position: relative; height: 78px; overflow: hidden; border-bottom: 1px solid var(--hud-line); }
+.bh .bh-why-t { display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 12px; }
+.bh #whyH { margin: 0; padding-left: 10px; border-left: 2px solid var(--hud-accent); font-family: var(--hud-mono); font-size: 19px; line-height: 25px; font-weight: 500;
+  letter-spacing: -.03em; color: #fff; overflow-wrap: anywhere; text-shadow: 0 0 18px rgba(255, 255, 255, .08); }
+.bh #whyS { margin: 0; font-family: var(--hud-mono); font-size: 12.5px; line-height: 19px; color: #c9c9c9; overflow-wrap: anywhere; }
+.bh #whyS:empty { display: none; }
+.bh #whySrc { font-size: 10.5px; line-height: 15px; }
+
+/* numerals: edge to edge inside the panel, a second small line under the unit */
+.bh .bh-nums { margin: 0 -12px; }
+.bh .bh-nums .hud-num { padding: 9px 8px 8px; }
+.bh .bh-nums .hud-num:first-child { padding-left: 12px; }
+.bh .bh-nums .hud-num b { font-size: 21px; transition: none !important; }   /* bots.js fits a long value to its column: measured at once, never mid-transition */
+.bh .bh-nums .hud-num small.bh-sub { color: var(--hud-faint); letter-spacing: .08em; }
+
+/* key / value rows */
+.bh .bh-kv { margin: 0; display: flex; flex-direction: column; }
+.bh .bh-kv > div { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; min-width: 0; padding: 8px 0; border-top: 1px solid var(--hud-line); }
+.bh .bh-kv > div:first-child { border-top: 0; padding-top: 2px; }
+.bh .bh-kv dt { flex: 0 0 auto; max-width: 40%; font-family: var(--hud-mono); font-size: 10px; line-height: 16px; letter-spacing: .1em; text-transform: uppercase; color: var(--hud-dim); }
+.bh .bh-kv dt.nm { text-transform: none; letter-spacing: .02em; font-size: 11px; color: #d6d6d6; }
+.bh .bh-kv dd { margin: 0; min-width: 0; text-align: right; font-family: var(--hud-mono); font-size: 12.5px; line-height: 17px; font-weight: 500; color: var(--hud-text);
+  overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.bh .bh-kv dd.pos, .bh .bh-amt.pos { color: var(--hud-green); }
+.bh .bh-kv dd.neg, .bh .bh-amt.neg, .bh .bh-kv dd.warn { color: var(--hud-red); }
+
+/* armed, per account */
+.bh .bh-arm { display: flex; flex-direction: column; gap: 2px; padding-top: 8px; border-top: 1px solid var(--hud-line); }
+.bh .bh-arm > .hud-label { font-size: 9.5px; margin-bottom: 2px; }
+.bh .bh-arm-r { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px; }
+.bh .bh-arm-n { min-width: 0; font-family: var(--hud-mono); font-size: 12.5px; line-height: 17px; color: var(--hud-text); overflow-wrap: anywhere; }
+
+/* cushion meters (room left before MFFU's trailing floor, out of the max loss limit) */
+.bh .bh-meters { display: flex; flex-direction: column; gap: 10px; }
+.bh .bh-meter { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.bh .bh-meter.is-bad { --hud-accent: var(--hud-red); --hud-glow: rgba(255, 59, 59, .45); }
+.bh .bh-meter-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
+.bh .bh-meter-k { min-width: 0; font-family: var(--hud-mono); font-size: 12px; line-height: 16px; letter-spacing: .02em; color: #d6d6d6; overflow-wrap: anywhere; }
+.bh .bh-meter-top b { flex: 0 0 auto; font-family: var(--hud-mono); font-size: 13px; line-height: 16px; font-weight: 500; color: var(--hud-accent); font-variant-numeric: tabular-nums; }
+.bh .bh-meter p { margin: 0; font-family: var(--hud-mono); font-size: 11px; line-height: 15px; color: var(--hud-dim); overflow-wrap: anywhere; }
+.bh .bh-meter p.warn { color: #ff8a8a; }
+
+/* stats: a 2-column spec grid under the numerals, the equity line in the panel's accent */
+.bh .bh-cells { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: -10px -12px 0; border-bottom: 1px solid var(--hud-line); }
+.bh .bh-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 8px 12px 8px; border-top: 1px solid var(--hud-line); }
+.bh .bh-cell.wide { grid-column: 1 / -1; border-top: 0; }
+.bh .bh-cell:nth-child(even) { border-right: 1px solid var(--hud-line); }
+.bh .bh-cell .hud-label { font-size: 9px; line-height: 13px; }
+.bh .bh-cell b { font-family: var(--hud-mono); font-size: 17px; line-height: 22px; font-weight: 500; letter-spacing: -.03em; color: var(--hud-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bh .bh-cell small { font-family: var(--hud-mono); font-size: 10px; line-height: 14px; color: var(--hud-dim); overflow-wrap: anywhere; }
+.bh .bh-spark { display: flex; flex-direction: column; gap: 4px; }
+.bh .bh-spark-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.bh .bh-spark-h .hud-label { font-size: 9px; line-height: 13px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bh .bh-spark-h .hud-label + .hud-label { flex: 0 0 auto; }
+.bh .bh-spark svg.spark { height: 56px; background: linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px) 0 0 / 100% 14px; border-top: 1px solid var(--hud-line); border-bottom: 1px solid var(--hud-line); }
+.bh .bh-spark svg.spark polyline { stroke: var(--hud-accent); stroke-width: 1.6; filter: drop-shadow(0 0 3px var(--hud-glow)); }
+.bh .bh-spark svg.spark line { stroke: rgba(255, 255, 255, .22); }
+
+/* list rows: trades, missed, fill checks, data connection */
+.bh .bh-rows { display: flex; flex-direction: column; }
+.bh .bh-rw { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 44px; padding: 8px 0; border-top: 1px solid var(--hud-line); }
+.bh .bh-rw:first-child { border-top: 0; }
+.bh .bh-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.bh .bh-tx b { font-family: var(--hud-mono); font-size: 12.5px; line-height: 17px; font-weight: 600; color: #fff; overflow-wrap: anywhere; }
+.bh .bh-tx span { font-family: var(--hud-mono); font-size: 11.5px; line-height: 16px; color: var(--hud-dim); overflow-wrap: anywhere; }
+.bh .bh-amt { margin-left: auto; flex: 0 0 auto; font-family: var(--hud-mono); font-size: 14px; line-height: 18px; font-weight: 500; letter-spacing: -.02em; color: var(--hud-text);
+  white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bh .bh-amt.pos { text-shadow: 0 0 12px rgba(61, 255, 143, .35); }
+.bh .bh-amt.neg { text-shadow: 0 0 12px rgba(255, 59, 59, .35); }
+.bh .bh-sd { flex: 0 0 auto; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--hud-line2);
+  font-family: var(--hud-mono); font-size: 14px; font-weight: 700; color: var(--hud-green); }
+.bh .bh-sd.dn { color: var(--hud-red); }
+.bh .bh-ok { flex: 0 0 auto; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-family: var(--hud-mono); font-size: 11px; font-weight: 800;
+  color: #000; background: var(--hud-green); box-shadow: 0 0 8px rgba(61, 255, 143, .3); }
+.bh .bh-ok.no { background: var(--hud-red); box-shadow: 0 0 8px rgba(255, 59, 59, .35); }
+.bh .bh-ok.wn { background: #9a9a9a; box-shadow: none; }
+.bh .bh-ok.unk { background: transparent; color: var(--hud-dim); box-shadow: inset 0 0 0 1px var(--hud-line2); }
+
+/* tick strips: data connection (green = OK whatever the panel's accent) and each closed trade */
+.bh .hud-ticks.bh-health { height: 10px; --hud-accent: var(--hud-green); --hud-glow: rgba(61, 255, 143, .4); }
+.bh .hud-ticks.bh-results { height: 34px; padding-bottom: 1px; border-bottom: 1px solid var(--hud-line); }
+
+/* notes, empty states, buttons */
+.bh .bh-note { margin: 0; font-family: var(--hud-mono); font-size: 11px; line-height: 16px; color: var(--hud-dim); overflow-wrap: anywhere; }
+.bh .bh-empty { margin: 0; font-size: 11.5px; }
+.bh .bh-btn { flex: 0 0 auto; align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 14px;
+  border: 1px solid var(--hud-line2); background: #000; color: var(--hud-text); font-family: var(--hud-mono); font-size: 11px; font-weight: 600; letter-spacing: .1em;
+  text-transform: uppercase; white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: border-color 150ms ease; }
+.bh .bh-btn:active { transform: scale(.97); }
+.bh .bh-btn:focus-visible { outline: 1px solid var(--hud-accent); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .bh .bh-btn:hover { border-color: var(--hud-bracket); } }
+.bh .bh-end { flex: 0 0 auto; margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.bh .bh-end .bh-btn { align-self: flex-end; padding: 0 10px; }
+
+@media (max-width: 360px) {
+  .bh .bh-nums .hud-num b { font-size: 18px; }
+  .bh #whyH { font-size: 17px; line-height: 23px; }
+}
+@media (min-width: 700px) {
+  .bh .bh-nums .hud-num b { font-size: 26px; line-height: 30px; }
+  .bh .bh-band { height: 96px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bh .bh-btn:active { transform: none; }
+}

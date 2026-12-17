@@ -1,6 +1,7 @@
 /* THE OLYMPUS EMBLEM (owner 12-16, from intro 3): fills every <span class="oe" data-emblem> with its 4 layers (emblem.css says how they
    move). The entrance plays once per session and waits for the opening film (html.forge-on) to finish; after that the emblem only
-   turns its orbits a while (.oe-idle). Never inside a frame or under automation (still, final look). */
+   turns its orbits a while (.oe-idle). Never inside a frame or under automation (still, final look). .oe-still = never moves (the tab
+   pages' small header mark: pages opened many times a day stay calm). */
 (function () {
   var d = document, H = d.documentElement, S = null, V = 'e1';
   try { S = window.sessionStorage; } catch (e) {}
@@ -23,7 +24,7 @@
     if (still) return;
     function go() {
       try { if (S) S.setItem('ren.oe', '1'); } catch (e) {}
-      for (var k = 0; k < els.length; k++) els[k].classList.add(seen ? 'oe-idle' : 'oe-in');
+      for (var k = 0; k < els.length; k++) if (!els[k].classList.contains('oe-still')) els[k].classList.add(seen ? 'oe-idle' : 'oe-in');
     }
     if (!H.classList.contains('forge-on')) return go();
     var mo = new MutationObserver(function () { if (!H.classList.contains('forge-on')) { mo.disconnect(); go(); } });

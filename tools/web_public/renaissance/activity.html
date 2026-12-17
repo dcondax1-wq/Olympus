@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="obsidian.css">
 <link rel="stylesheet" href="ob2.css">
+<link rel="stylesheet" href="emblem.css?v=2">
 </head>
 <!-- ACTIVITY CENTER (PROJECT ASCEND 2026-12-09): one feed of meaningful events from the feeds the site already publishes (actcore.js lists
      them). Technical logs stay in diagnostics (nq/pchealth.html). Filters: department, importance, date, status (remembered on this phone). -->
@@ -27,6 +28,7 @@
   <header class="hq-top">
     <a class="brand" href="home.html" aria-label="Back to Olympus HQ">
       <svg viewBox="0 0 24 24" fill="none" stroke="#f1c14b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <span class="oe oe-still" data-emblem aria-hidden="true"></span>
       <span class="wordmark silver">OLYMPUS</span>
     </a>
     <a class="btn-ghost" href="../nq/pchealth.html">Diagnostics</a>
@@ -99,5 +101,6 @@ A.load().then((s) => { SRC = s; draw(); });
 draw();
 </script>
 <script src="botlight.js?v=2" defer></script>
+<script src="emblem.js?v=2" defer></script><!-- the Olympus emblem in the header (owner 12-17 "Add everything") -->
 </body>
 </html>
