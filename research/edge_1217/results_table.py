@@ -57,6 +57,15 @@ def main():
             s400 = {s: {"n": x.get("n"), "net": x.get("net400")} for s, x in v["spans"].items()}
             rows.append((f"C08 pre-release {k} (1m: 2026 only)", v["spans"], s400, None, v.get("placebo_p_2026"), v.get("holm_p"),
                          False))
+    h2 = J("results_helper_v2.json")
+    if h2:
+        for fam in ("C11", "C20", "C23"):
+            for v, row in h2[fam].items():
+                S = {("2021-25" if k == "pre2026" else k): x for k, x in row["spans"].items()}
+                s400 = {k: {"n": x.get("n"), "net": x.get("net400")} for k, x in S.items()}
+                E = {("2021-25" if k == "pre2026" else k): x for k, x in row["eval50"].items()}
+                rows.append((f"Helper {fam} {v}" + (" (ES: 2025 Apr-Dec as 2021-25)" if v.endswith("ES") else ""), S, s400, E,
+                             row.get("placebo_p"), row.get("holm_p"), row.get("passes_bar")))
     L = ["Per micro: trades / trades a week / PF / net $ / $ a month / max DD $. Costs in ($2.90 a micro round trip; C08 $3.90).",
          "Eval = MFFU Builder 50K, risk 0.4 x room a trade, a start on every session: pass % / fail % within 10 sessions (median sessions to pass).",
          "",

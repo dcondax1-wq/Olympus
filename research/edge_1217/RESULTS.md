@@ -13,6 +13,7 @@ sessions), costs in ($2.90 a micro round trip = MFFU $1.90 + 1 tick each side). 
 | Helper C08: drift before 10:00 ET releases (Kurov et al. 2019) | real in 2021-25 (58% vs 51% on other days), gone in 2026; trade version Holm 0.86: **REJECTED** |
 | Helper C06 (NQ + ES part): noise-area momentum basket | NQ / ES daily P&L corr 0.73 (kill line 0.6), ES alone -$15,430: **KILLED** (a basket needs gold / crude) |
 | The inventory's last NQ gaps: DIX as a direction, open location vs value, Stochastic / CCI / Supertrend / Ichimoku / Heikin-Ashi | **0 of 7 pass**; the open-location table has no lead |
+| Helper v2.1 ideas testable now: C11 multi-day balance break, C20 Dalton open-type gate, C23 conditional gap-and-go | **0 of 12 pass**; C23 = the regime flip in one line (NQ -$9,104 a micro 2021-25, PF 1.39 / 1.42 in 2026) |
 | Predictability map (every time of day, 34 cells) | only lead = big opening move -> continues to the close; the repo's known Drive-T effect (real, too thin for prop risk) |
 | How strong must a real edge be? (bar_power.py, synthetic edges, 20-pt stops) | at 3 trades a week the bar passes a true PF 1.20 (after costs) strategy **21%** of the time, PF 1.37 58%, PF 1.80 92%; a 50K eval in 10 sessions passes only 25-35% even at PF 1.80 |
 | NQ minis instead of micros ($4.68 a mini vs $19 for 10 micros) | halves the cost, rescues **nothing**: the 7 earlier AMT rules lose even at ZERO cost in at least one span |
@@ -108,6 +109,26 @@ Per micro (n / trades a week / PF / net $), 2021-25 / 2026 Jan-Jun / Jul-Oct:
 - **Indicator families** (Williams %R = an unsmoothed stochastic): 5-20 trades a week with PF 0.90-1.06 in 2021-25; the 2026 Jul-Oct
   winners (Heikin-Ashi 1.34, Ichimoku 1.30) are the same strategies that lost 2021-25. Nothing to keep.
 
+## 1e. Research helper CANDIDATES v2.1, the ones testable now (addendum D, results_helper_v2.json)
+Per micro (n / trades a week / PF / net $); "2021-25" = Apr-Dec 2025 for ES:
+
+| Rule | 2021-25 | 2026 Jan-Jun | 2026 Jul-Oct | Nov-Dec | p (Holm) | verdict |
+|---|---|---|---|---|---|---|
+| C11 N2 go (2-day balance, 2 half-hour closes outside -> target 2 x width) | 124 / 0.59 / 1.20 / +$1,649 | 5 / 0.20 / 2.59 / +$333 | 5 / 0.29 / 5.56 / +$510 | 1 / -$222 | 0.18 (0.92) | REJECTED (5 trades a half) |
+| C11 N2 fail (look above / below and fail -> other end) | 99 / 0.47 / 1.29 / +$1,798 | 5 / 0.20 / 0.16 / -$436 | 3 / 0.17 / 0.00 / -$355 | 2 / -$240 | 0.45 (1.0) | REJECTED |
+| C11 N3 go / fail | 38 / 1.10 / +$231 ; 28 / 0.88 / -$257 | 1 ; 0 | 1 ; 1 | - | 0.13 / 0.65 | REJECTED |
+| C11 N2 go / fail with the C20 gate | 100 / 1.05 / +$342 ; 29 / 1.22 / +$415 | 4 / 2.21 ; 4 / 0.29 | 3 / +$621 ; 3 / 0.00 | - | 0.39 / 0.60 | REJECTED |
+| C20: 10:00 drive (09:30-10:00 >= 0.15 ADR, stop 0.6 ADR, to 15:55) | 604 / 2.89 / 1.16 / +$10,986 | 82 / 3.33 / 1.02 / +$326 | 53 / 3.08 / 1.03 / +$225 | 16 / 0.77 / -$1,175 | 0.15 (0.23) | REJECTED |
+| C20: the same, only on OD / OTD / OAOR-accepted opens | 554 / 2.65 / 1.18 / +$11,285 | 69 / 2.80 / 1.05 / +$532 | 49 / 2.85 / 1.05 / +$382 | 16 / -$1,175 | 0.12 (0.23) | REJECTED (gate adds +0.02-0.03 PF) |
+| C23 gap-and-go NQ, no fill in 30 min | 257 / 1.23 / 0.70 / -$9,104 | 33 / 1.34 / 1.39 / +$1,532 | 25 / 1.45 / 1.42 / +$1,017 | 9 / 5.56 / +$4,606 | 0.38 (1.0) | KILLED (loses 2021-25) |
+| C23 gap-and-go NQ, 60 min | 230 / 1.10 / 0.68 / -$8,655 | 33 / 1.12 / +$431 | 21 / 2.69 / +$2,051 | 9 / +$2,407 | 0.52 (1.0) | KILLED |
+| C23 gap-and-go ES, 30 / 60 min | 47 / 0.56 / -$1,629 ; 40 / 0.66 / -$912 | 0.73 / -$795 ; 0.64 / -$880 | 1.22 / +$326 ; 1.31 / +$390 | - | 0.84 / 0.53 | KILLED |
+
+- C11's two-day balances are rare in 2026's wide ranges (5 go trades a half); in 2021-25 the go side made PF 1.20 at 0.6 a week.
+- C20: Dalton's open types (NQ 2021-26: OD 279, OTD 436, OAIR 319, OAOR 24, OAOR accepted 169 sessions) add almost nothing as a gate.
+- C23 is the cleanest picture of the problem: the same rule earns +$1,532 / +$1,017 a micro in the 2026 halves and loses -$9,104 in
+  2021-25. That is the regime flip the helper describes (2026 trending / high-vol vs 2021-25), not an edge.
+
 ## 2. Look deeper: the NQ predictability map (predmap.md, predmap.json)
 Instead of one more named setup: for each time of day, how far does NQ keep going (or snap back) after its 30% biggest moves, vs the
 1.45 pts a micro round trip costs? 34 cells x 4 spans (mean forward pts in the move's direction, t-stat):
@@ -189,7 +210,8 @@ the LIT study (lit-money-batch2) put that at +$36 / +$12 a month for LIT.
 - Commission estimates to replace with MFFU's real table (`--comm`): MGC / MCL $2.40, M6E $1.90, ZN (scored as 1 full note).
 
 ## 5. Research helper candidates (night-1217-edge-research)
-v1 (10 candidates, commit 77d0e01e): C08 and the NQ/ES part of C06 tested above (both rejected). C01 (LIT on MGC / MCL / M2K /
+v1 (10 candidates, commit 77d0e01e): C08 and the NQ/ES part of C06 tested above (both rejected). v2.1 (22 candidates, commits
+cdcc7479..6e5d962e): the three testable now (C11, C20, C23) tested above, 0 of 12 pass. C01 (LIT on MGC / MCL / M2K /
 MYM), C02 (pit-open drive on gold / crude), C03 (crude EIA Wednesday), C07 (FX-fix cycle), C09 (6E London Asian-range break),
 C10 (round-number cascades / bounces) need the owner's other-market export: **needs-data**. C04 / C05 need the PC's tick year
 (NQ / ES order flow): **needs-data**. v2 (~01:30 ET): see below when it lands.
