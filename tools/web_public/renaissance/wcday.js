@@ -167,12 +167,15 @@ function schedule(day, T, it) {
   for (const x of rows) {
     const s = C.toMin(x.start);
     if (prevEnd != null && s - prevEnd >= 60) {
-      if (!nowDone && prevEnd > T.min) { ol.appendChild(nowRow()); nowDone = true; }
-      ol.appendChild(h('li', { class: 'hr' }, h('span', { text: C.fmtTime(C.toHm(prevEnd)) }), h('i', { text: `Free · ${C.fmtDurS(s - prevEnd)}` })));
+      /* now inside the gap: the now-line first, and the free time counts from now */
+      const inGap = !nowDone && prevEnd <= T.min && T.min < s;
+      if (!nowDone && (prevEnd > T.min || inGap)) { ol.appendChild(nowRow()); nowDone = true; }
+      const g0 = inGap ? T.min : prevEnd;
+      if (s - g0 >= 15) ol.appendChild(h('li', { class: 'hr' }, h('span', { text: C.fmtTime(C.toHm(g0)) }), h('i', { text: `Free · ${C.fmtDurS(s - g0)}` })));
     }
     if (!nowDone && s > T.min) { ol.appendChild(nowRow()); nowDone = true; }
     const r = apptRow(x, day, T);
-    if (isT && s <= T.min && endOf(x) > T.min) { r.classList.add('cur'); r.querySelector('.tx').appendChild(wcChip('Now', 'blue')); }
+    if (isT && s <= T.min && endOf(x) > T.min) { r.classList.add('cur'); r.querySelector('.tx').appendChild(wcChip('Now', 'blue')); nowDone = true; }   // on now: the chip replaces the line
     ol.appendChild(h('li', {}, r));
     prevEnd = Math.max(prevEnd == null ? 0 : prevEnd, endOf(x));
   }
