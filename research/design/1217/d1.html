@@ -348,6 +348,10 @@ dl{margin:0}
 .next b{display:block;font-size:17px;line-height:22px;font-weight:650;margin-top:2px}
 .next .sub{display:block;font-size:15px;line-height:20px;color:var(--ink-2);margin-top:2px}
 .btn-sm{min-height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--accent-tint);color:var(--accent);font-size:15px;font-weight:650;flex:none}
+.focus b{display:block;font-size:17px;line-height:22px;font-weight:650}
+.focus .sub{display:block;font-size:15px;line-height:20px;color:var(--ink-2);margin-top:2px}
+.focus .btn-sm{display:inline-flex;align-items:center;gap:6px;margin-top:12px}
+.focus .btn-sm .ico{width:18px;height:18px}
 .empty{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--ink-2);font-size:17px}
 .ghost{pointer-events:none;transition:opacity .22s var(--ease)}
 /* the opening hand-off: the dark of the film shrinks into the emblem tile (once per visit) */
@@ -806,9 +810,9 @@ const kit = {
         '<div class="pseg" role="tablist" aria-label="Planner views">' + ['Today', 'Week', 'Goals', 'Later', 'More'].map((t, i) =>
           '<button type="button" role="tab" aria-selected="' + (i === 0) + '"' + (i ? ' data-toast="In the app this opens ' + t + '."' : '') + '>' + t + '</button>').join('') + '</div>' +
         '<h3 class="h2">Next up <small>Tonight</small></h3>' +
-        '<div class="hero next"><span class="t">2:00 AM</span><span><b>First trading window</b><span class="sub">ATLAS trades 2 to 5 AM. About 3½ hours from now; the bots run on their own.</span></span></div>' +
+        '<div class="hero next"><span class="t">2:00 AM</span><span><b>First trading window</b><span class="sub">ATLAS trades 2 to 5 AM, about 3½ hours from now.</span></span></div>' +
         '<h3 class="h2">Focus <small>Suggested</small></h3>' +
-        '<div class="rows"><div class="row"><span class="lead-ic">' + I('i-target') + '</span><span class="grow">Free 15 GB on the PC<span class="sub">Why: it unblocks the NQ history test</span></span><button class="btn-sm" type="button" data-toast="Focus set: Free 15 GB on the PC.">Set focus</button></div></div>' +
+        '<div class="card focus"><b>Free 15 GB on the PC</b><span class="sub">Why: it unblocks the NQ history test.</span><button class="btn-sm" type="button" data-toast="Focus set: Free 15 GB on the PC.">' + I('i-target') + 'Set focus</button></div>' +
         '<h3 class="h2">Top 3 must-dos <small id="wl">' + (waitingLeft() ? waitingLeft() + ' left' : 'All done') + '</small></h3><div class="rows">' + OLY.waiting.map(w =>
           '<div class="row' + (S.done[w.id] ? ' is-done' : '') + '"><button class="check" type="button" role="checkbox" aria-checked="' + (!!S.done[w.id]) + '" data-check="' + w.id + '" aria-label="' + w.title + '"><span class="c">' + I('i-check') + '</span></button>' +
           '<span class="grow"><span>' + w.title + '</span><span class="sub">' + w.sub + '</span></span></div>').join('') + '</div>' +
