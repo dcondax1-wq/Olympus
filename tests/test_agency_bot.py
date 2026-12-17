@@ -357,6 +357,10 @@ def whole_run():
             check("b. a fresh machine continues from the last public file: the waiting drafts keep their stage, no lead is drafted twice, "
                   "the queue still never passes 30", code6 == 0 and "picked up" in out6 and all(st6["leads"].get(i, {}).get("stage") == s for i, s in q_before.items())
                   and sum(1 for e in st6["leads"].values() if e["stage"] in ("drafted", "approved")) <= 30, out6[-300:])
+            doc6 = json.load(open(pub, encoding="utf-8"))
+            made_before = {q["id"]: q["made"] for q in doc5["queue"]}
+            check("b. a carried-over draft keeps the day it was first drafted (not the day the fresh machine rewrote it)",
+                  all(q["made"] == made_before[q["id"]] for q in doc6["queue"] if q["id"] in made_before), [(q["id"], q["made"]) for q in doc6["queue"]][:4])
             pc = os.path.join(tmp, "pc-private")              # the PC with no pipeline of its own (the nightly run is in the cloud)
             B.PUBLIC_OUT, keep_pub = pub, B.PUBLIC_OUT
             try:

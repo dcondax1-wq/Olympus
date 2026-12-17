@@ -1336,7 +1336,7 @@ def run(args) -> int:
     # 6-7. the pipeline: keep every lead already in it; add + draft the best new ones (never more than QUEUE_MAX waiting)
     drafts_path = os.path.join(priv, "drafts.json")
     drafts = {d["id"]: d for d in ((rj(drafts_path, {}) or {}).get("drafts") or []) if isinstance(d, dict) and d.get("id")}
-    tnow = now_iso()
+    tnow = (args.today + "T07:00:00Z") if args.today else now_iso()     # a test / replay day stays that day everywhere
     waiting = sum(1 for e in state["leads"].values() if e.get("stage") in ("drafted", "approved"))
     room = max(0, min(args.daily, QUEUE_MAX - waiting))
     added = 0
@@ -1413,7 +1413,7 @@ def run(args) -> int:
         d = drafts.get(lid) or {}
         qpub.append({"id": lid, "name": public_name(L or b), "town": (L or b).get("town", ""), "trade": (L or b).get("trade", ""),
                      "site": (L or b).get("site", ""), "score": (L or b).get("score", 0), "stage": e.get("stage"),
-                     "channel": d.get("channel", "call"), "made": str(d.get("made") or e.get("since", ""))[:10],
+                     "channel": d.get("channel", "call"), "made": str(e.get("first_seen") or d.get("made") or e.get("since", ""))[:10],
                      "ready": bool(d.get("ready_to_send")), "package": ((L or b).get("package") or {}).get("name", ""),
                      "website": (L or b).get("website", "") if (L or b).get("site") in ("down", "weak", "dated", "ok", "unknown") else "",
                      "why": [w for w in (L or {}).get("why", []) if "email" not in w.lower()][:3],
