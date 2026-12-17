@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="twowords.css?v=2">
 <link rel="stylesheet" href="hud.css?v=1">
-<link rel="stylesheet" href="trading-hud.css?v=1"><!-- the HUD look on the data panels (day-hud-trading 2026-12-17) -->
+<link rel="stylesheet" href="trading-hud.css?v=2"><!-- the HUD look on the data panels (day-hud-trading 2026-12-17) -->
 </head>
 <!-- Trading "Two bots, two words" (day-trading2w 2026-12-10, the owner's pick: "I like two bots two words").
      First screen (twowords.js): one word per bot from the PC's live report (Wait, Watch, Ready, In, Done), one plain sentence why, the account's $
@@ -41,6 +41,7 @@
     <div class="tw-in tw-top">
       <header class="tw-hd"><span id="twPx">NQ —</span><span id="twClock"></span></header>
       <canvas class="hud-spark tw-nq" id="twNq" aria-hidden="true"></canvas><!-- the one hero motion: NQ's last 6.5 h from the PC's bars, drawn on once -->
+      <a class="tw-room" href="dataroom.html"><span class="tw-room-k"><b>NQ</b> / Data room</span><span class="tw-room-v">All the data, live <span aria-hidden="true">›</span></span></a><!-- night-1217-dataroom: the full-screen live data scenes -->
       <div data-botlight style="min-height:44px"></div><!-- the bot light (botlight.js, night-botlight) -->
       <section class="tw-bot is-loading" data-tw="lit" data-step="1" aria-labelledby="twLitH">
         <a class="tw-why" href="bots.html">
@@ -75,6 +76,7 @@
     <section class="tw-more" id="more" aria-labelledby="moreH">
       <h2 class="tw-h" id="moreH">Everything</h2>
       <nav class="tw-list" aria-label="Trading pages">
+        <a href="dataroom.html"><span><b>Data room</b><small>All the NQ data full screen and moving: levels, order flow, every trade</small></span></a>
         <a href="bots.html"><span><b>Bots HQ</b><small>Why each bot trades or waits, in full</small></span></a>
         <a href="../nq/"><span><b>Bots live</b><small>Both bots right now, with the age of the report</small></span></a>
         <a href="../nq/brains.html"><span><b>Bot brains</b><small>Every rule each bot checks, with the number it saw</small></span></a>

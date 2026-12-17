@@ -108,3 +108,11 @@ body.dt {
 @media (prefers-reduced-motion: reduce) {
   .dt-hero.drift canvas, .dt-hero canvas { animation: none !important; transform: none; }
 }
+
+/* the Data room entry (night-1217-dataroom) */
+.dt-room { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; margin: 0 0 16px; padding: 0 12px;
+  border: 1px solid #3a3a3a; background: #000; color: #ededed; text-decoration: none; }
+.dt-room-k { font: 500 11px/16px ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; color: #a8a8a8; }
+.dt-room-k b { color: #38e8ff; font-weight: 600; }
+.dt-room-v { font-size: 14px; line-height: 20px; font-weight: 600; color: #f4f6f8; }
+.dt-room:focus-visible { outline: 2px solid #38e8ff; outline-offset: 2px; }

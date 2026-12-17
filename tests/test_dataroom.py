@@ -1,0 +1,154 @@
+"""Data room (night-1217-dataroom; the owner's 12-14 reference edit: "all the data, the cool shit together ... look real, how it's moving"):
+renaissance/dataroom.html + dataroom/core.js + one module per scene (dataroom/s_*.js), fed by nq/dataroom.json (tools/dataroom_build.py),
+the site's own JSON and the PC's live report (ren-live.js). Opens from Trading and the Data tab.
+
+    python -X utf8 -m tests.test_dataroom          (static ~1 s; the browser part ~1-2 min under the lock when run by tests/run_area.py)
+
+a. static: the builder writes bars / sessions / levels from data/ (futures only); the page loads hud.css + dataroom.css + main.js and has the
+   back link, the play button (aria-pressed) and the scene dots; every scene in main.js ORDER exists, exports default {id = its file name,
+   title, kicker, hud, build}; no scene uses Math.random / Date.now / performance.now / new Date (the film is frame-exact); no hidden bot
+   name, no CDN; Trading and the Data tab link the room.
+b. browser 390 x 844 (?rec=1, software GL): window.F renders every scene with 0 page errors, each scene draws light (not a black frame),
+   its caption is filled (not "waiting for data" when its data file exists) and the numbers row never overflows the screen.
+"""
+from __future__ import annotations
+
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from tests import agora_kit as AK  # noqa: E402
+
+REN = os.path.join(AK.WEB, "renaissance")
+DR = os.path.join(REN, "dataroom")
+check = AK.check
+
+
+def read(*p):
+    with open(os.path.join(*p), encoding="utf-8") as fh:
+        return fh.read()
+
+
+def order():
+    m = re.search(r"const ORDER = \[([^\]]*)\]", read(DR, "main.js"))
+    return re.findall(r"'(s_\w+)'", m.group(1)) if m else []
+
+
+def static_checks():
+    r = subprocess.run([sys.executable, "tools/dataroom_build.py"], cwd=ROOT, capture_output=True, text=True)
+    check("a. tools/dataroom_build.py runs", r.returncode == 0, r.stderr[-300:])
+    d = json.load(open(os.path.join(AK.WEB, "nq", "dataroom.json"), encoding="utf-8"))
+    check("a. dataroom.json: 1-minute + 5-minute bars, 20 sessions, levels", len(d["nq1"]["t"]) >= 500 and len(d["nq5"]["t"]) >= 200
+          and 5 <= len(d["sessions"]) <= 20 and len(d["levels"]) >= 6, [len(d["nq1"]["t"]), len(d["nq5"]["t"]), len(d["sessions"])])
+    s = d["sessions"][-2]
+    check("a. a session's value area sits inside its range (POC between VAL and VAH)", s["l"] <= s["val"] <= s["poc"] <= s["vah"] <= s["h"] + 5, s)
+    check("a. futures only (data/ NQ / ES csv, no Yahoo, no CFD)", "yahoo" not in json.dumps(d).lower() and "dukascopy" not in json.dumps(d).lower())
+    r2 = subprocess.run([sys.executable, "tools/dataroom_build.py", "--check"], cwd=ROOT, capture_output=True, text=True)
+    check("a. --check says ok right after a build", r2.returncode == 0 and "ok" in r2.stdout, r2.stdout)
+
+    html, css, core, main = read(REN, "dataroom.html"), read(DR, "dataroom.css"), read(DR, "core.js"), read(DR, "main.js")
+    check("a. the page loads hud.css, dataroom.css and main.js", all(x in html for x in ("hud.css", "dataroom/dataroom.css", "dataroom/main.js")))
+    check("a. back to Trading, play button with aria-pressed, scene dots", 'href="trading.html"' in html and 'aria-pressed' in html and 'id="drDots"' in html)
+    check("a. only the vendored three.js + addons (no CDN)", not re.search(r"https?://", core + main) and "three.module.min.js" in core)
+    names = order()
+    check("a. main.js lists the scenes in the edit's order (pulse first)", len(names) >= 8 and names[0] == "s_pulse", names)
+    bad = []
+    for n in names:
+        p = os.path.join(DR, n + ".js")
+        if not os.path.exists(p):
+            bad.append(n + ": missing")
+            continue
+        js = read(p)
+        code = re.sub(r"/\*.*?\*/|//[^\n]*", "", js, flags=re.S)
+        if not re.search(r"export default \{", js) or not re.search(r"id: '%s'" % n[2:], js):
+            bad.append(n + ": no export default {id}")
+        for k in ("hud(", "build(", "title:", "kicker:"):
+            if k not in js:
+                bad.append(n + ": no " + k)
+        for k in ("Math.random", "Date.now", "performance.now", "new Date("):
+            if k in code:
+                bad.append(n + ": uses " + k)
+        if re.search(r"blitz", js, re.I):
+            bad.append(n + ": names a hidden bot")
+        if re.search(r"https?://", code):
+            bad.append(n + ": outside host")
+    check("a. every scene module keeps the contract (deterministic, no hidden bot, no outside host)", not bad, bad)
+    check("a. reduced motion: one still per scene in the JS, no flash in the CSS", "S.off" in core and "prefers-reduced-motion" in css)
+    check("a. Trading links the room (first screen + Everything list)", read(REN, "trading.html").count('href="dataroom.html"') >= 2)
+    check("a. the Data tab links the room", 'href="dataroom.html"' in read(REN, "data.html"))
+    check("a. ship.py rebuilds dataroom.json", "tools/dataroom_build.py" in read(ROOT, "tools", "ship.py"))
+    check("a. the Reel: a button, chrome out while it plays, once a day on open, any touch skips",
+          'id="drReel"' in html and ".dr-reeling" in css and all(k in core for k in ("function startReel", "function endReel", "'dr.reel'", "S.reel) endReel()")))
+    check("a. 'vs close' = the session right before the price's own (never a 2-day jump)",
+          "function refClose" in core and "prevWeekday" in core and "D.priceRef" in read(DR, "s_pulse.js"))
+    pw = read(DR, "panels.js") if os.path.exists(os.path.join(DR, "panels.js")) else ""
+    check("a. the cards wall draws only what a scene passes in (no fetch, no made-up numbers)",
+          pw and "fetch(" not in pw and not re.search(r"https?://|Math.random|Date.now", re.sub(r"/\*.*?\*/|//[^\n]*", "", pw, flags=re.S)))
+    return names
+
+
+def lit(png_bytes):
+    from PIL import Image
+    im = Image.open(io.BytesIO(png_bytes)).convert("L").resize((130, 280))
+    px = list(im.get_flattened_data()) if hasattr(im, "get_flattened_data") else list(im.getdata())
+    return sum(1 for v in px[:170 * 130 // 1] if v > 40) / (170 * 130)      # the upper 60 % (the HUD text lives below)
+
+
+def browser_checks(names):
+    srv, origin = AK.serve()
+    try:
+        with AK.browser() as br:
+            ctx, p, errs, _s, _o = AK.page(br, origin, w=390, h=844)
+            p.goto(origin + "/renaissance/dataroom.html?rec=1&seg=2")
+            p.wait_for_function("window.READY === true", timeout=90000)
+            film = p.evaluate("window.FILM")
+            check("b. the film lists every scene", film and len(film["seq"]) == len(names), film)
+            low, empty, wide = [], [], []
+            for k, sid in enumerate(film["seq"] if film else []):
+                p.evaluate("(t) => window.F(t)", k * film["seg"] + 1.2)
+                shot = p.screenshot()
+                v = lit(shot)
+                if v < 0.02:
+                    low.append([sid, round(v, 3)])
+                cap = p.evaluate("(id) => (document.querySelector('#dr-' + id + ' [data-cap]') || {}).textContent || ''", sid)
+                if not cap or cap == "waiting for data":
+                    empty.append(sid)
+                w = p.evaluate("(id) => Math.max(...[...document.querySelectorAll('#dr-' + id + ' .dr-num')].map((e) => e.getBoundingClientRect().right), 0)", sid)
+                if w > 390.5:
+                    wide.append([sid, w])
+            check("b. every scene draws light in the upper screen (no black frame)", not low, low)
+            check("b. every caption is filled from real data", not empty, empty)
+            check("b. the numbers row stays inside 390 px", not wide, wide)
+            room = json.load(open(os.path.join(AK.WEB, "nq", "dataroom.json"), encoding="utf-8"))
+            ref = p.evaluate("[window.DR.D.priceLive, window.DR.D.priceRef]")
+            prev = [x for x in room["sessions"] if x["d"] < room["sessions"][-1]["d"]]
+            want = prev[-1]["c"] if prev and prev[-1]["n"] >= 200 else None
+            check("b. 'vs close' compares with the session right before (repo price) or the PC's own prior bar (live)",
+                  ref[0] or ref[1] == want or (want is None and ref[1] is None), [ref, want])
+            real = [e for e in errs if "404" not in e and "Failed to load resource" not in e]
+            check("b. 0 page errors across the film", not real, real[:4])
+            p.goto(origin + "/renaissance/dataroom.html?rec=1&reel=1")
+            p.wait_for_function("window.READY === true", timeout=90000)
+            rf = p.evaluate("window.FILM")
+            check("b. the reel film: every scene on the clip's rhythm, about 8 s", rf and len(rf["seq"]) == len(names) and 5 <= rf["secs"] <= 11, rf)
+            p.goto(origin + "/renaissance/dataroom.html?reel=1")
+            p.wait_for_function("window.DR && window.DR.S.reel && window.DR.S.reel.seq", timeout=90000)
+            n_reel = p.evaluate("window.DR.S.reel.seq.length")
+            p.wait_for_function("window.DR && !window.DR.S.reel", timeout=90000)
+            after = p.evaluate("[document.documentElement.classList.contains('dr-reeling'), document.getElementById('drReel').textContent]")
+            check("b. the live reel plays every scene, then hands back to the feed", n_reel == len(names) and after == [False, "Reel"], [n_reel, after])
+            ctx.close()
+    finally:
+        srv.shutdown()
+
+
+if __name__ == "__main__":
+    scenes = static_checks()
+    if "--static" not in sys.argv:
+        browser_checks(scenes)
+    AK.finish()

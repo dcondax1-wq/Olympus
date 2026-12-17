@@ -1,0 +1,46 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<title>Data room · Olympus</title>
+<link rel="preload" href="../nq/dataroom.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="hud.css?v=1">
+<link rel="stylesheet" href="dataroom/dataroom.css?v=1">
+<script src="../olympus/perf.js?v=p4"></script>
+<script src="names.js"></script>
+</head>
+<!-- DATA ROOM (night-1217-dataroom): the NQ bot's data, full screen and moving, after the owner's reference edit (12-14). One live scene
+     per screen (swipe up like a feed, or press play to run them like the edit); every number is real (nq/dataroom.json, the site's JSON,
+     the PC's live report). Opens from Trading. Engine: dataroom/core.js; scenes: dataroom/s_*.js. -->
+<body class="hud dr">
+<canvas id="drGL" aria-hidden="true"></canvas>
+<div id="drFlash" class="dr-flash" aria-hidden="true"></div>
+<header class="dr-top">
+  <a class="dr-back" href="trading.html" aria-label="Back to Trading">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    <span>Trading</span>
+  </a>
+  <p class="dr-brand"><b>NQ</b> / Data room</p>
+  <span class="dr-count" id="drCount" aria-live="polite">01 / 11</span>
+  <button class="dr-reel" id="drReel" type="button" aria-label="Play the reel: every scene in 8 seconds">Reel</button>
+  <button class="dr-play" id="drPlay" type="button" aria-pressed="false" aria-label="Play every scene like a film">
+    <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+    <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>
+  </button>
+</header>
+<main id="drScroll" class="dr-scroll" tabindex="-1"></main>
+<nav class="dr-dots" id="drDots" aria-label="Scenes"></nav>
+<p class="dr-foot" id="drAsof">loading the data</p>
+<noscript><p class="dr-noscript">The data room needs JavaScript.</p></noscript>
+<script type="module" src="dataroom/main.js?v=1"></script>
+</body>
+</html>

@@ -51,3 +51,12 @@ canvas.tw-nq.is-on { opacity: .95; }
 .tw-accs.hud-panel .go { font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: -.03em; color: var(--hud-text); }
 .tw-accs.hud-panel .tw-acc:active { background: #0b0b0b; }
 .tw-accs.hud-panel .tw-msg { padding: 14px 0; border-bottom: 0; font-size: 12px; line-height: 18px; color: var(--hud-dim); }
+
+/* the Data room entry (night-1217-dataroom): one hairline bar under the NQ line, 44 px, mono label + plain words */
+.tw-room { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 4px 0 8px; padding: 0 12px;
+  border: 1px solid #3a3a3a; background: rgba(0, 0, 0, .55); color: #ededed; text-decoration: none; }
+.tw-room-k { font: 500 12px/16px ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; color: #a8a8a8; }
+.tw-room-k b { color: #38e8ff; font-weight: 600; }
+.tw-room-v { font-size: 14px; line-height: 20px; font-weight: 600; color: #f4f6f8; white-space: nowrap; }
+.tw-room:active { background: rgba(56, 232, 255, .12); }
+.tw-room:focus-visible { outline: 2px solid #38e8ff; outline-offset: 2px; }

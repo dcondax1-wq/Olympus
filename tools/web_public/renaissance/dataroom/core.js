@@ -1,0 +1,518 @@
+/* Data room core (night-1217-dataroom): the NQ bot's full-screen live data scenes, after the owner's reference edit (12-14 clip B:
+ * starburst, signal arcs, pink vortex, text ring, mono particle field, gold brain, feed streaks, red tree, point city, arc tunnel, globe).
+ * The owner: "I don't want the data really a part of a card ... somewhere in the NQ bot where I can see all of it ... look real, how it's
+ * moving, exactly how the videos are." Every scene draws REAL numbers only (nq/dataroom.json from tools/dataroom_build.py, the site's
+ * JSON files, the PC's live report through ren-live.js). No number is typed in; a missing source shows "waiting for data".
+ *
+ * ONE WebGL renderer behind a vertical snap scroller (one full-screen section per scene); only the active scene renders, with bloom.
+ * Scene modules (dataroom/s_*.js) export default { id, kicker, title, accent, hud(D), build(ctx) } and build() returns
+ * { scene, camera, bloom?, update(t, dt), resize?(w, h), dispose?() }. t = seconds since the scene opened (exact in the film mode).
+ * Scenes NEVER call Math.random / Date.now / performance.now: use H.rng(seed) and the t they get, so the film is frame-exact.
+ * Film mode (?rec=1): window.F(t) renders the cut sequence at time t; window.READY = true when data and the first scene are up
+ * (tools/films/rec.js records it). Perf: OlyPerf tier (full: bloom + dpr 2; lite: half bloom, dpr 1.25, fewer points; off: a still).
+ */
+import * as THREE from '../../jarvis/three.module.min.js';
+import { EffectComposer } from '../../olympus/three-addons/EffectComposer.js';
+import { RenderPass } from '../../olympus/three-addons/RenderPass.js';
+import { UnrealBloomPass } from '../../olympus/three-addons/UnrealBloomPass.js';
+export { THREE };
+
+const W = window, DOC = document;
+const Q = new URLSearchParams(location.search);
+export const REC = Q.has('rec');
+const P = () => W.OlyPerf || null;
+export const tier = () => (Q.get('tier') || (P() && P().tier) || 'full');
+
+/* ------------------------------------------------------------------------------------------------ small helpers (H) */
+/* the hidden paper bot's names: the Data room's ONE hide filter (never a label; listed in the public-site hide test's CODE_BASELINE) */
+const HIDE_RX = /blitz|acct_c/i, HIDE_MF = new RegExp(HIDE_RX.source + '|paper', 'i');
+export const H = {
+  clamp: (x, a, b) => Math.max(a, Math.min(b, x)),
+  lerp: (a, b, k) => a + (b - a) * k,
+  smooth: (e0, e1, x) => { const k = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return k * k * (3 - 2 * k); },
+  easeOut: (k) => 1 - Math.pow(1 - Math.max(0, Math.min(1, k)), 3),
+  easeInOut: (k) => { k = Math.max(0, Math.min(1, k)); return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; },
+  /** deterministic random in [0,1): H.rng(seed)() */
+  rng(seed) { let s = (seed >>> 0) || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; },
+  /** smooth value noise 1D (deterministic) */
+  noise1(x, seed = 1) { const i = Math.floor(x), f = x - i, h = (n) => { const s = Math.sin((n + seed * 101.3) * 127.1) * 43758.5453; return s - Math.floor(s); }; const u = f * f * (3 - 2 * f); return h(i) * (1 - u) + h(i + 1) * u; },
+  usd(x, sign) { if (x == null || !isFinite(x)) return '—'; const s = x < 0 ? '-' : sign && x > 0 ? '+' : ''; return s + '$' + Math.abs(Math.round(x)).toLocaleString('en-US'); },
+  pts(x) { if (x == null || !isFinite(x)) return '—'; return (+x).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); },
+  int(x) { if (x == null || !isFinite(x)) return '—'; return Math.round(x).toLocaleString('en-US'); },
+  pct(x, d = 0) { if (x == null || !isFinite(x)) return '—'; return (x * 100).toFixed(d) + '%'; },
+  /** ET clock text of a unix time: "2:05 PM" */
+  et(t, withDay) { try { return new Date(t * 1000).toLocaleString('en-US', Object.assign({ timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }, withDay ? { weekday: 'short', month: 'short', day: 'numeric' } : {})); } catch (e) { return ''; } },
+  color: (hex) => new THREE.Color(hex),
+  /** true for a lane the site never shows (the hidden paper bot): the one place that knows its names, so scenes never write them */
+  hidden: (k) => HIDE_RX.test(String(k == null ? '' : k)),
+};
+
+/* palette (black room; accents from the reference edit; never violet backgrounds: house rule) */
+export const C = {
+  white: 0xf4f6f8, cyan: 0x38e8ff, teal: 0x19c6b0, pink: 0xff2e7e, hot: 0xff4fa0, red: 0xff3b3b, green: 0x3dff8f, lime: 0x9dff5a,
+  gold: 0xffc247, amber: 0xff9a2e, orange: 0xff7a1a, grey: 0x8f8f8f, dim: 0x3a3a3a,
+};
+
+/* soft round glow texture (cached) */
+let _glow = null, _dot = null;
+H.glowTex = function () {
+  if (_glow) return _glow;
+  const c = DOC.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.18, 'rgba(255,255,255,.85)'); r.addColorStop(0.45, 'rgba(255,255,255,.22)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  _glow = new THREE.CanvasTexture(c); _glow.colorSpace = THREE.SRGBColorSpace; return _glow;
+};
+H.dotTex = function () {
+  if (_dot) return _dot;
+  const c = DOC.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d');
+  const r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.55, 'rgba(255,255,255,.9)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 32, 32);
+  _dot = new THREE.CanvasTexture(c); return _dot;
+};
+
+/** Points cloud: additive soft dots. pos Float32Array xyz, col Float32Array rgb (0..1) or a hex, size in px (number or Float32Array per point).
+ *  opts { opacity, sizeAtten (true: world-ish size), blending }. Returns THREE.Points; .material.uniforms.uOpacity / uSize to animate. */
+H.points = function (pos, col, size = 2, opts = {}) {
+  const g = new THREE.BufferGeometry(), n = pos.length / 3;
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  let c = col;
+  if (!(col instanceof Float32Array)) { const k = new THREE.Color(col == null ? 0xffffff : col); c = new Float32Array(n * 3); for (let i = 0; i < n; i++) { c[i * 3] = k.r; c[i * 3 + 1] = k.g; c[i * 3 + 2] = k.b; } }
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  const s = size instanceof Float32Array ? size : new Float32Array(n).fill(size);
+  g.setAttribute('aSize', new THREE.BufferAttribute(s, 1));
+  const m = new THREE.ShaderMaterial({
+    uniforms: { uTex: { value: H.dotTex() }, uOpacity: { value: opts.opacity == null ? 1 : opts.opacity }, uSize: { value: 1 }, uPx: { value: 1 }, uAtten: { value: opts.sizeAtten ? 1 : 0 } },
+    vertexShader: `attribute float aSize; varying vec3 vC; uniform float uSize; uniform float uPx; uniform float uAtten;
+      void main(){ vC = color; vec4 mv = modelViewMatrix * vec4(position,1.); gl_Position = projectionMatrix * mv;
+        float s = aSize * uSize * uPx; if (uAtten > .5) s *= 300. / max(1., -mv.z); gl_PointSize = max(1., s); }`,
+    fragmentShader: `uniform sampler2D uTex; uniform float uOpacity; varying vec3 vC;
+      void main(){ vec4 t = texture2D(uTex, gl_PointCoord); gl_FragColor = vec4(vC * t.a * uOpacity, t.a * uOpacity); }`,
+    vertexColors: true, transparent: true, depthWrite: false, blending: opts.blending || THREE.AdditiveBlending,
+  });
+  const p = new THREE.Points(g, m); p.frustumCulled = false; H._px.add(m); return p;
+};
+H._px = new Set();   // point materials: core keeps uPx = device pixel ratio
+
+/** Line segments (1 px, additive). pos Float32Array of pairs (xyz xyz), col Float32Array rgb per vertex or hex. */
+H.lines = function (pos, col, opts = {}) {
+  const g = new THREE.BufferGeometry(), n = pos.length / 3;
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  let c = col;
+  if (!(col instanceof Float32Array)) { const k = new THREE.Color(col == null ? 0xffffff : col); c = new Float32Array(n * 3); for (let i = 0; i < n; i++) { c[i * 3] = k.r; c[i * 3 + 1] = k.g; c[i * 3 + 2] = k.b; } }
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  const m = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: opts.opacity == null ? 1 : opts.opacity, depthWrite: false, blending: opts.blending || THREE.AdditiveBlending });
+  const l = new THREE.LineSegments(g, m); l.frustumCulled = false; return l;
+};
+
+/** Ribbon along a polyline: a flat strip (width in world units) facing +z by default, or facing `normal`.
+ *  colors: hex | (k 0..1) => [r,g,b]; alpha: (k) => 0..1 (fade the ends). Additive. Returns a Mesh; .userData.k for reveal (uniform uReveal 0..1). */
+H.ribbon = function (pts, width, colors, opts = {}) {
+  const n = pts.length; if (n < 2) return new THREE.Group();
+  const pos = new Float32Array(n * 2 * 3), col = new Float32Array(n * 2 * 4), kk = new Float32Array(n * 2), side = new Float32Array(n * 2);
+  const nrm = opts.normal || new THREE.Vector3(0, 0, 1), t = new THREE.Vector3(), o = new THREE.Vector3();
+  const cf = typeof colors === 'function' ? colors : (() => { const k = new THREE.Color(colors == null ? 0xffffff : colors); return () => [k.r, k.g, k.b]; })();
+  const af = opts.alpha || ((k) => Math.sin(Math.PI * Math.min(1, Math.max(0, k))) ** 0.6);
+  for (let i = 0; i < n; i++) {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+    t.subVectors(b, a).normalize(); o.crossVectors(t, nrm).normalize();
+    const k = i / (n - 1), w = (typeof width === 'function' ? width(k) : width) / 2, c = cf(k), al = af(k);
+    for (let s = 0; s < 2; s++) {
+      const j = i * 2 + s, sg = s ? 1 : -1;
+      pos[j * 3] = pts[i].x + o.x * w * sg; pos[j * 3 + 1] = pts[i].y + o.y * w * sg; pos[j * 3 + 2] = pts[i].z + o.z * w * sg;
+      col[j * 4] = c[0]; col[j * 4 + 1] = c[1]; col[j * 4 + 2] = c[2]; col[j * 4 + 3] = al; kk[j] = k; side[j] = sg;
+    }
+  }
+  const idx = []; for (let i = 0; i < n - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aCol', new THREE.BufferAttribute(col, 4));
+  g.setAttribute('aK', new THREE.BufferAttribute(kk, 1)); g.setAttribute('aSide', new THREE.BufferAttribute(side, 1)); g.setIndex(idx);
+  const m = new THREE.ShaderMaterial({
+    uniforms: { uReveal: { value: 1 }, uOpacity: { value: opts.opacity == null ? 1 : opts.opacity }, uSoft: { value: opts.soft == null ? 1 : opts.soft }, uHead: { value: opts.head || 0 } },
+    vertexShader: `attribute vec4 aCol; attribute float aK; attribute float aSide; varying vec4 vC; varying float vK; varying float vS;
+      void main(){ vC = aCol; vK = aK; vS = aSide; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
+    fragmentShader: `uniform float uReveal; uniform float uOpacity; uniform float uSoft; uniform float uHead; varying vec4 vC; varying float vK; varying float vS;
+      void main(){ if (vK > uReveal) discard; float edge = 1. - pow(abs(vS), mix(8., 1.4, uSoft));
+        float head = uHead > 0. ? smoothstep(uReveal - uHead, uReveal, vK) * 1.5 + .35 : 1.;
+        float a = vC.a * edge * uOpacity * head; gl_FragColor = vec4(vC.rgb * a, a); }`,
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: opts.blending || THREE.AdditiveBlending,
+  });
+  const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; return mesh;
+};
+
+/** Text texture (mono, crisp at the device pixel ratio). Returns { tex, w, h, aspect }. */
+H.textTex = function (lines, o = {}) {
+  const L = Array.isArray(lines) ? lines : [String(lines)];
+  const px = o.px || 28, pad = o.pad == null ? 6 : o.pad, font = `${o.weight || 500} ${px}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`;
+  const c = DOC.createElement('canvas'), g = c.getContext('2d'); g.font = font;
+  const w = Math.ceil(Math.max(...L.map((s) => g.measureText(s).width)) + pad * 2), lh = Math.round(px * 1.25), h = lh * L.length + pad * 2;
+  c.width = Math.max(4, w); c.height = Math.max(4, h);
+  g.font = font; g.textBaseline = 'top';
+  if (o.bg) { g.fillStyle = o.bg; g.fillRect(0, 0, c.width, c.height); }
+  if (o.border) { g.strokeStyle = o.border; g.lineWidth = 2; g.strokeRect(1, 1, c.width - 2, c.height - 2); }
+  L.forEach((s, i) => { g.fillStyle = (o.colors && o.colors[i]) || o.color || '#f4f6f8'; g.fillText(s, pad, pad + i * lh); });
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  return { tex, w: c.width, h: c.height, aspect: c.width / c.height };
+};
+
+/* ------------------------------------------------------------------------------------------------ data (D) */
+export const D = { ready: false, now: Date.now() / 1000, src: {} };
+const ROOT = new URL('../../', import.meta.url).href;            // tools/web_public/
+async function getJSON(path, ms = 9000) {
+  try {
+    const c = new AbortController(), tm = setTimeout(() => c.abort(), ms);
+    const r = await fetch(ROOT + path + (path.includes('?') ? '&' : '?') + 'm=' + Math.floor(Date.now() / 300000), { signal: c.signal });
+    clearTimeout(tm); if (!r.ok) return null; return await r.json();
+  } catch (e) { return null; }
+}
+function cols2rows(b) { if (!b || !b.t) return []; return b.t.map((t, i) => ({ t, o: b.o[i], h: b.h[i], l: b.l[i], c: b.c[i], v: b.v[i] })); }
+
+/** Load everything the scenes draw. Fast files first; the knowledge graph (220 KB) only when a scene asks (D.graph()). */
+export async function loadData() {
+  const [room, brief, daily, draws, ofStrip, ofRoom, ofDays, econ, regime, edge, core, paths, trades, leaks] = await Promise.all([
+    getJSON('nq/dataroom.json'), getJSON('nq/brief.json'), getJSON('nq/markets_daily.json'), getJSON('nq/liquidity_draws.json'),
+    getJSON('nq/of_strip.json'), getJSON('nq/of_room.json'), getJSON('nq/of_days.json'), getJSON('nq/econ_calendar.json'),
+    getJSON('nq/lit_regime.json'), getJSON('edge.json'), getJSON('nq/core.json'), getJSON('nq/payfan_paths.json'),
+    getJSON('trading/trades.json'), getJSON('trading/leaks.json'),
+  ]);
+  Object.assign(D.src, { room, brief, daily, draws, ofStrip, ofRoom, ofDays, econ, regime, edge, core, paths, trades, leaks });
+  D.room = room;
+  D.nq1 = cols2rows(room && room.nq1); D.nq5 = cols2rows(room && room.nq5); D.es5 = cols2rows(room && room.es5);
+  D.sessions = (room && room.sessions) || []; D.vp = (room && room.vp) || null; D.levels = (room && room.levels) || [];
+  D.asof = room ? room.asof_et : '';
+  D.price = room ? room.last : null;
+  D.brief = brief; D.daily = daily; D.ofStrip = ofStrip; D.ofRoom = ofRoom; D.ofDays = ofDays; D.econ = (econ && econ.events) || [];
+  D.regime = regime; D.edge = edge; D.mc = core; D.paths = paths && paths.accounts ? paths : null; D.trades = trades; D.leaks = leaks;
+  D.draws = draws;
+  /* the PC's live report (accounts, armed, live 5-minute bars, price): ren-live.js; never blocks the room */
+  D.live = null; D.accounts = [];
+  try {
+    const R = await import('../ren-live.js');
+    const raw = await Promise.race([R.load(), new Promise((r) => setTimeout(() => r(null), 7000))]);
+    if (raw) {
+      const m = R.model(raw, Date.now() / 1000);
+      D.live = m; D.accounts = (m.accounts || []).filter((a) => a && a.name && !HIDE_RX.test(a.name));
+      /* every account the PC lists (its mf block: id, name, equity series) - fill the two the cloud copy carries when that copy is missing */
+      const mf = raw.lite && raw.lite.mf && Array.isArray(raw.lite.mf.a) ? raw.lite.mf.a : [];
+      const ID = { mffu50k_eval: 'lit', atlas: 'atlas' };
+      for (const a of mf) {
+        if (!a || HIDE_MF.test(String(a.id) + String(a.nm))) continue;
+        const id = ID[a.id] || String(a.id), eq = (Array.isArray(a.eq) ? a.eq : []).map(Number).filter(isFinite);
+        let acc = D.accounts.find((x) => x.id === id);
+        if (!acc && eq.length) {
+          const p = eq[eq.length - 1], funded = id === 'atlas', big = /50k/i.test(a.nm || a.id), goal = funded ? 1350 : big ? 3000 : 1500;
+          acc = { id, name: String(a.nm || a.id).slice(0, 32), kind: funded ? 'funded' : 'eval', profit: p, balance: p, goal, toGo: Math.max(0, goal - p),
+            goalWord: funded ? 'to first payout' : 'to pass', room: null, today: null };
+          D.accounts.push(acc);
+        }
+        if (acc) acc.eq = eq;
+      }
+      const RANK = (x) => (x.id === 'lit' ? 0 : x.id === 'atlas' ? 1 : 2);
+      D.accounts.sort((x, y) => RANK(x) - RANK(y));
+      if (m.nq && m.nq.price != null) { D.price = m.nq.price; D.priceLive = true; }
+      if (m.nq && m.nq.bars && m.nq.bars.length > 20) D.liveBars = m.nq.bars.map((b) => ({ t: b[0], o: b[1], h: b[2], l: b[3], c: b[4], v: b[5] || 0 }));
+    }
+  } catch (e) { /* the room works without the PC */ }
+  /* one snapshot, never two days mixed: the room's levels are for the session after ref_day. A live price from a NEWER session (tonight's
+   * price against levels two sessions back) would be compared with stale levels, so then every scene draws the bars' own last price and
+   * the live price is only reported (D.livePrice, the footer line). The next bars push (PC, after 17:05 ET) brings them back in step. */
+  D.livePrice = D.priceLive ? D.price : null; D.liveAhead = false;
+  if (D.priceLive && room && room.ref_day) {
+    const lb = D.liveBars, lt = lb && lb.length ? lb[lb.length - 1].t : (D.live && D.live.nq && D.live.nq.lastT) || (D.live && D.live.pc && D.live.pc.t) || null;
+    const ls = lt ? sessKey(lt) : '';
+    if (ls && ls > nextWeekday(room.ref_day)) { D.liveAhead = true; D.price = room.last; D.priceLive = false; }
+  }
+  refClose();
+  D.botName = (W.OLYMPUS_NAMES && W.OLYMPUS_NAMES.bot) || 'Zlarior';
+  D.ready = true;
+  return D;
+}
+/* "vs close": the settled close of the session right before the price's own CME session (18:00 ET -> 17:00 ET), never a 2-day jump.
+ * Live price: the PC's own 5-minute bars reach back 15 hours, so they hold yesterday's last bar most of the day; else the repo's
+ * sessions, only when they hold that exact prior session complete. Unknown = null (the scene shows a dash, never a wrong number). */
+export const sessKey = (t) => { try { return new Date((t + 6 * 3600) * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); } catch (e) { return ''; } };
+function nextWeekday(k) { const d = new Date(k + 'T12:00:00Z'); do { d.setUTCDate(d.getUTCDate() + 1); } while (d.getUTCDay() === 0 || d.getUTCDay() === 6); return d.toISOString().slice(0, 10); }
+function prevWeekday(k) { const d = new Date(k + 'T12:00:00Z'); do { d.setUTCDate(d.getUTCDate() - 1); } while (d.getUTCDay() === 0 || d.getUTCDay() === 6); return d.toISOString().slice(0, 10); }
+function refClose() {
+  D.priceRef = null; D.priceRefDay = '';
+  const lb = D.liveBars, ss = D.sessions || [];
+  const cur = D.priceLive && lb && lb.length ? sessKey(lb[lb.length - 1].t) : (ss.length ? ss[ss.length - 1].d : '');
+  if (!cur) return;
+  if (D.priceLive && lb) for (let i = lb.length - 1; i >= 0; i--) { const k = sessKey(lb[i].t); if (k < cur) { if (k === prevWeekday(cur)) { D.priceRef = lb[i].c; D.priceRefDay = k; } return; } }
+  const want = prevWeekday(cur), s = ss.find((x) => x.d === want);
+  if (s && s.n >= 200 && s.rth_c != null) { D.priceRef = s.c; D.priceRefDay = s.d; }
+}
+let _graph = null;
+D.graph = () => _graph || (_graph = getJSON('renaissance/kgraph.json', 15000));
+
+/* ------------------------------------------------------------------------------------------------ renderer + scenes */
+const S = { defs: [], built: new Map(), active: -1, t0: 0, last: 0, renderer: null, composer: null, rp: null, bloom: null, w: 1, h: 1, dpr: 1, labels: [], lite: false, off: false };
+export function register(def) { S.defs.push(def); }
+
+function mkRenderer(canvas) {
+  const r = new THREE.WebGLRenderer({ canvas, antialias: !S.lite, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: REC });
+  r.setClearColor(0x000000, 1); r.outputColorSpace = THREE.SRGBColorSpace;
+  S.renderer = r;
+  S.composer = new EffectComposer(r);
+  S.rp = new RenderPass(new THREE.Scene(), new THREE.PerspectiveCamera());
+  S.composer.addPass(S.rp);
+  S.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 1.1, 0.6, 0.05);
+  const ss = S.bloom.setSize.bind(S.bloom), k = () => (S.lite ? 0.35 : 0.5);
+  S.bloom.setSize = (w, h) => ss(Math.max(4, Math.round(w * k())), Math.max(4, Math.round(h * k())));
+  S.composer.addPass(S.bloom);
+}
+
+function resize() {
+  const vv = W.visualViewport;
+  S.w = Math.max(1, Math.round(vv ? vv.width : innerWidth)); S.h = Math.max(1, Math.round(innerHeight));
+  const cap = REC ? 2 : S.lite ? 1.25 : 2;
+  S.dpr = Math.min(W.devicePixelRatio || 1, cap, P() && P().dpr ? P().dpr() : 2);
+  if (REC) S.dpr = Math.min(2, W.devicePixelRatio || 1);   // the film: crisp at the recorder's scale
+  S.renderer.setPixelRatio(S.dpr); S.renderer.setSize(S.w, S.h, false);
+  S.composer.setPixelRatio(S.dpr); S.composer.setSize(S.w, S.h);
+  for (const m of H._px) m.uniforms.uPx.value = S.dpr;
+  for (const [, b] of S.built) { if (b.camera && b.camera.isPerspectiveCamera) { b.camera.aspect = S.w / S.h; b.camera.updateProjectionMatrix(); } if (b.resize) b.resize(S.w, S.h); }
+}
+
+function ctxFor(i) {
+  const sec = S.secs[i];
+  return {
+    THREE, H, C, D, lite: S.lite, w: S.w, h: S.h, renderer: S.renderer, section: sec, layer: sec.querySelector('.dr-labels'),
+    /** a projected label: returns { el, v: Vector3 (set it), text(s), show(b) } */
+    label(text, o = {}) {
+      const el = DOC.createElement('div'); el.className = 'dr-tag' + (o.cls ? ' ' + o.cls : '') + (o.side === 'left' ? ' is-left' : '');
+      el.innerHTML = '<i></i><span></span>'; el.querySelector('span').textContent = text;
+      sec.querySelector('.dr-labels').appendChild(el);
+      const h = { el, v: new THREE.Vector3(), on: true, scene: i, text(s) { el.querySelector('span').textContent = s; return h; }, show(b) { h.on = !!b; return h; } };
+      S.labels.push(h); return h;
+    },
+  };
+}
+
+function build(i) {
+  if (S.built.has(i)) return S.built.get(i);
+  const def = S.defs[i]; let b = null;
+  try {
+    b = def.build(ctxFor(i));
+    if (b.camera && b.camera.isPerspectiveCamera) { b.camera.aspect = S.w / S.h; b.camera.updateProjectionMatrix(); }
+    if (b.resize) b.resize(S.w, S.h);
+  } catch (e) { console.error('dataroom: scene ' + def.id + ' failed', e); b = { scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(50, S.w / S.h, 0.1, 100), update() {}, failed: true }; }
+  S.built.set(i, b); return b;
+}
+function drop(i) {
+  const b = S.built.get(i); if (!b) return;
+  try { if (b.dispose) b.dispose(); } catch (e) { /* */ }
+  b.scene && b.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { if (m.map) m.map.dispose(); H._px.delete(m); m.dispose(); }); } });
+  S.labels = S.labels.filter((l) => { if (l.scene === i) { l.el.remove(); return false; } return true; });
+  S.built.delete(i);
+}
+
+const _v = new THREE.Vector3();
+function placeLabels(b, i) {
+  for (const l of S.labels) {
+    if (l.scene !== i) continue;
+    if (!l.on) { l.el.style.opacity = '0'; continue; }
+    _v.copy(l.v).project(b.camera);
+    const vis = _v.z < 1 && _v.x > -1.2 && _v.x < 1.2 && _v.y > -1.2 && _v.y < 1.2;
+    l.el.style.opacity = vis ? '' : '0';
+    if (vis) l.el.style.transform = `translate3d(${((_v.x + 1) / 2 * S.w).toFixed(1)}px, ${((1 - _v.y) / 2 * S.h).toFixed(1)}px, 0)`;
+  }
+}
+
+function render(i, t, dt) {
+  const b = build(i);
+  try { b.update(t, dt); } catch (e) { if (!b.err) { b.err = 1; console.error('dataroom: update ' + S.defs[i].id, e); } }
+  S.rp.scene = b.scene; S.rp.camera = b.camera;
+  const bl = b.bloom || {};
+  S.bloom.strength = (bl.strength == null ? 1.1 : bl.strength) * (S.lite ? 0.8 : 1);
+  S.bloom.radius = bl.radius == null ? 0.6 : bl.radius; S.bloom.threshold = bl.threshold == null ? 0.05 : bl.threshold;
+  S.bloom.enabled = bl.off ? false : true;
+  S.composer.render(dt);
+  placeLabels(b, i);
+}
+
+/* ------------------------------------------------------------------------------------------------ page */
+function hudHTML(def, i, n) {
+  const k = String(i + 1).padStart(2, '0');
+  return `<div class="dr-hud">
+    <p class="dr-kicker"><b>${k}</b> / ${def.kicker}</p>
+    <h2 class="dr-title">${def.title}</h2>
+    <p class="dr-cap" data-cap>waiting for data</p>
+    <div class="dr-nums" data-nums></div>
+  </div><div class="dr-labels" aria-hidden="true"></div>`;
+}
+function fillHud(i) {
+  const def = S.defs[i], sec = S.secs[i]; let h = null;
+  try { h = def.hud ? def.hud(D) : null; } catch (e) { console.error('dataroom: hud ' + def.id, e); }
+  if (!h) return;
+  if (h.caption) sec.querySelector('[data-cap]').textContent = h.caption;
+  const box = sec.querySelector('[data-nums]'); box.textContent = '';
+  for (const n of (h.nums || []).slice(0, 4)) {
+    const d = DOC.createElement('div'); d.className = 'dr-num' + (n.tone ? ' is-' + n.tone : '');
+    const b = DOC.createElement('b'); b.textContent = n.v; const s = DOC.createElement('small'); s.textContent = n.k;
+    d.append(b, s); box.appendChild(d);
+  }
+  if (h.asof) { const a = DOC.createElement('p'); a.className = 'dr-asof'; a.textContent = h.asof; box.after(a); }
+}
+
+let flashEl = null;
+function cut() {
+  if (!flashEl || S.off) return;
+  flashEl.classList.remove('is-on'); void flashEl.offsetWidth; flashEl.classList.add('is-on');
+}
+
+function setActive(i, quiet) {
+  if (i === S.active || i < 0 || i >= S.defs.length) return;
+  S.active = i; S.t0 = performance.now();
+  if (!S.reel) for (const [j] of S.built) if (Math.abs(j - i) > 1) drop(j);   // the reel keeps every scene until it ends
+  build(i);
+  S.dots.forEach((d, j) => d.setAttribute('aria-current', j === i ? 'true' : 'false'));
+  S.count.textContent = `${String(i + 1).padStart(2, '0')} / ${String(S.defs.length).padStart(2, '0')}`;
+  if (!quiet) cut();
+  if (S.off) render(i, 3.2, 0);   // reduced motion: one still per scene
+}
+
+export async function start() {
+  const canvas = DOC.getElementById('drGL'), scroller = DOC.getElementById('drScroll');
+  flashEl = DOC.getElementById('drFlash');
+  S.lite = tier() === 'lite'; S.off = tier() === 'off' && !REC;
+  mkRenderer(canvas);
+  /* sections + dots */
+  S.secs = S.defs.map((def, i) => {
+    const s = DOC.createElement('section'); s.className = 'dr-scene is-' + (def.accent || 'white'); s.id = 'dr-' + def.id;
+    s.setAttribute('aria-label', def.title); s.innerHTML = hudHTML(def, i, S.defs.length); scroller.appendChild(s); return s;
+  });
+  const dots = DOC.getElementById('drDots');
+  S.dots = S.defs.map((def, i) => {
+    const b = DOC.createElement('button'); b.type = 'button'; b.className = 'dr-dot'; b.setAttribute('aria-label', `${i + 1}. ${def.title}`);
+    b.addEventListener('click', () => { stopPlay(); if (S.reel) endReel(); S.secs[i].scrollIntoView({ behavior: S.off ? 'auto' : 'smooth' }); });
+    dots.appendChild(b); return b;
+  });
+  S.count = DOC.getElementById('drCount');
+  resize();
+  W.addEventListener('resize', resize); if (W.visualViewport) W.visualViewport.addEventListener('resize', resize);
+  await loadData();
+  W.DR = { D, S };
+  S.defs.forEach((_, i) => fillHud(i));
+  DOC.getElementById('drAsof').textContent = D.asof ? `Bars as of ${D.asof}${D.priceLive ? ' · price live from the PC' : D.liveAhead ? ` · NQ now ${H.pts(D.livePrice)} on the PC (newer session)` : ''}` : 'waiting for data';
+
+  if (REC) return startFilm();
+
+  /* active scene = the section most in view */
+  const io = new IntersectionObserver((es) => {
+    for (const e of es) if (e.isIntersecting && e.intersectionRatio >= 0.55) setActive(S.secs.indexOf(e.target));
+  }, { root: scroller, threshold: [0.55] });
+  S.secs.forEach((s) => io.observe(s));
+  const want = Math.max(0, S.defs.findIndex((d) => '#' + d.id === location.hash));
+  if (want > 0) S.secs[want].scrollIntoView();
+  setActive(want, true);
+  /* the loop: OlyPerf's shared rAF when present (sleeps hidden), else our own */
+  let lastT = performance.now();
+  const frame = () => {
+    const now = performance.now(), dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
+    if (S.off || S.active < 0) return true;
+    if (S.reel && reelFrame(now, dt)) return true;
+    render(S.active, (now - S.t0) / 1000, dt);
+    if (S.playing && now - S.playT > S.playEvery) nextScene();
+    return true;
+  };
+  if (P() && P().raf) P().raf(frame, { always: false }); else { const loop = () => { frame(); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+  if (P() && P().on) P().on((t) => { const lite = t === 'lite'; if (lite !== S.lite) { S.lite = lite; resize(); } S.off = t === 'off'; });
+  /* cinema: auto-advance like the reference edit (stops on any touch) */
+  const play = DOC.getElementById('drPlay');
+  play.addEventListener('click', () => (S.playing ? stopPlay() : startPlay()));
+  scroller.addEventListener('touchstart', () => { if (S.reel) endReel(); else if (S.playing) stopPlay(); }, { passive: true });
+  scroller.addEventListener('wheel', () => { if (S.reel) endReel(); else if (S.playing) stopPlay(); }, { passive: true });
+  const reelBtn = DOC.getElementById('drReel');
+  if (reelBtn) reelBtn.addEventListener('click', () => (S.reel ? endReel() : startReel()));
+  const rq = Q.get('reel'), rm = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let seen = null, day = ''; try { day = new Date().toLocaleDateString('en-CA'); seen = localStorage.getItem('dr.reel'); } catch (e) { /* private mode */ }
+  if (rq === '1' || (rq !== '0' && !want && !rm && !S.off && seen !== day)) { try { localStorage.setItem('dr.reel', day); } catch (e) { /* */ } startReel(); }
+  DOC.addEventListener('keydown', (e) => {
+    if (S.reel) { endReel(); if (e.key === 'Escape' || e.key === ' ') { e.preventDefault(); return; } }
+    if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); stopPlay(); go(S.active + 1); }
+    if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); stopPlay(); go(S.active - 1); }
+  });
+  DOC.documentElement.classList.add('dr-ready');
+}
+function go(i) { if (i >= 0 && i < S.defs.length) S.secs[i].scrollIntoView({ behavior: S.off ? 'auto' : 'smooth' }); }
+function nextScene() { S.playT = performance.now(); go((S.active + 1) % S.defs.length); }
+function startPlay() { S.playing = true; S.playEvery = 6500; S.playT = performance.now(); DOC.getElementById('drPlay').setAttribute('aria-pressed', 'true'); }
+function stopPlay() { S.playing = false; const p = DOC.getElementById('drPlay'); if (p) p.setAttribute('aria-pressed', 'false'); }
+
+/* ------------------------------------------------------------------------------------------------ the reel */
+/* The reference edit itself: every scene in turn, cut on the clip's own rhythm (0.5-1.1 s each, the starburst longest), a short flash on
+ * each cut, then back to the feed with the HUD fading in. Plays by itself once a day on open (never with reduced motion or tier off) and
+ * from the Reel button; any touch skips it. Every scene is built and its shaders compiled first, one per frame (the feed's scene keeps
+ * moving meanwhile), so the cuts never stutter. A scene may set reelAt (seconds into its own motion the cut starts at; default 0.9). */
+const REEL = { pulse: 1.1, signals: 0.55, vortex: 0.6, ring: 0.55, field: 1.0, brain: 0.65, feed: 0.55, tree: 0.5, city: 0.7, tunnel: 0.55, globe: 0.6 };
+function reelPlan() {
+  const seq = []; let at = 0;
+  S.defs.forEach((d, i) => {
+    const b = S.built.get(i); if (b && b.failed) return;
+    const seg = REEL[d.id] || 0.6; seq.push({ i, at, seg, lead: d.reelAt != null ? d.reelAt : 0.9 }); at += seg;
+  });
+  return { seq, total: at };
+}
+function reelBtn(on) {
+  const rb = DOC.getElementById('drReel'); if (!rb) return;
+  rb.textContent = on ? 'Skip' : 'Reel'; rb.setAttribute('aria-label', on ? 'Skip the reel' : 'Play the reel: every scene in 8 seconds');
+}
+function startReel() {
+  if (S.off || S.reel || REC || !S.defs.length) return;
+  stopPlay();
+  S.reel = { prep: S.defs.map((_, i) => i), t0: 0, k: -1, seq: null };
+  DOC.documentElement.classList.add('dr-reeling'); reelBtn(true);
+}
+function reelFrame(now, dt) {
+  const R = S.reel;
+  if (R.prep.length) {
+    const i = R.prep.shift(), b = build(i);
+    try { S.renderer.compile(b.scene, b.camera); } catch (e) { /* compiles on first draw instead */ }
+    if (!R.prep.length) { Object.assign(R, reelPlan()); R.t0 = now; }
+    return false;
+  }
+  const el = (now - R.t0) / 1000, k = R.seq.findIndex((x) => el < x.at + x.seg);
+  if (k < 0) { endReel(); return false; }
+  const x = R.seq[k], local = el - x.at;
+  if (k !== R.k) { R.k = k; S.count.textContent = `${String(x.i + 1).padStart(2, '0')} / ${String(S.defs.length).padStart(2, '0')}`; }
+  flashEl.style.opacity = local < 0.09 && k > 0 ? String(0.6 * (1 - local / 0.09)) : '0';
+  render(x.i, x.lead + local, dt);
+  return true;
+}
+function endReel() {
+  if (!S.reel) return;
+  S.reel = null; if (flashEl) flashEl.style.opacity = '';
+  DOC.documentElement.classList.remove('dr-reeling'); reelBtn(false);
+  for (const [j] of S.built) if (Math.abs(j - S.active) > 1) drop(j);
+  if (S.active >= 0) S.count.textContent = `${String(S.active + 1).padStart(2, '0')} / ${String(S.defs.length).padStart(2, '0')}`;
+  S.t0 = performance.now(); cut();
+}
+
+/* ------------------------------------------------------------------------------------------------ film mode (tools/films/rec.js) */
+function startFilm() {
+  DOC.documentElement.classList.add('dr-film', 'dr-ready');
+  const order = (Q.get('order') || '').split(',').filter(Boolean).map((id) => S.defs.findIndex((d) => d.id === id)).filter((i) => i >= 0);
+  const seq = order.length ? order : S.defs.map((_, i) => i);
+  const seg = +(Q.get('seg') || 3.2), lead = +(Q.get('lead') || 0.6);
+  const scroller = DOC.getElementById('drScroll');
+  let cur = -1;
+  /* the plan: fixed segments, or the reel's own cut rhythm (?reel=1) */
+  const plan = Q.get('reel') === '1' && !order.length ? reelPlan().seq : seq.map((i, k) => ({ i, at: k * seg, seg, lead }));
+  const total = plan.length ? plan[plan.length - 1].at + plan[plan.length - 1].seg : 0;
+  W.FILM = { seq: plan.map((x) => S.defs[x.i].id), seg, secs: total };
+  W.F = (t) => {
+    let k = plan.findIndex((x) => t < x.at + x.seg); if (k < 0) k = plan.length - 1;
+    const x = plan[k], i = x.i, local = t - x.at;
+    if (i !== cur) {
+      for (const [j] of S.built) if (j !== i) drop(j);
+      cur = i; S.active = i; scroller.scrollTop = S.secs[i].offsetTop;
+      S.count.textContent = `${String(i + 1).padStart(2, '0')} / ${String(S.defs.length).padStart(2, '0')}`;
+    }
+    flashEl.style.opacity = local < 0.1 && k > 0 ? String(0.6 * (1 - local / 0.1)) : '0';
+    render(i, local + x.lead, 1 / 60);
+  };
+  if (plan.length) build(plan[0].i);
+  W.READY = true;
+}
