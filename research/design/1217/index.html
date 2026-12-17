@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F1F2F4">
 <meta name="description" content="Four design directions for the Olympus phone app: how Home looks, how you switch between the dashboards, and what each one holds.">
-<title>Olympus app: four directions</title>
+<title>Olympus app directions</title>
+<meta name="claude:search" content="An overview of four design directions for a calm, light phone app that runs a small trading, money, agency and planner business. Each direction has a tappable preview, screenshots, a motion strip showing how you switch between dashboards, and a short walkthrough video. Also links a font comparison page. Similar to a design review deck or a product concept gallery.">
+<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
@@ -19,7 +21,9 @@ body{margin:0;background:var(--canvas);color:var(--ink);font-family:Inter,system
   -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 a{color:var(--accent)}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:6px}
-.wrap{max-width:1120px;margin:0 auto;padding:32px 16px 72px}
+.wrap{max-width:1120px;margin:0 auto;padding-block:32px 72px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+*{min-width:0}
+body{overflow-x:clip}
 header{max-width:720px}
 .mark{display:flex;align-items:center;gap:12px;margin-bottom:22px;font-weight:650}
 .tile{width:44px;height:44px;border-radius:12px;position:relative;overflow:hidden;flex:none;
@@ -45,6 +49,7 @@ header p{margin:0 0 12px}
 .btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--hair)}
 .shots{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
 .shots figure{margin:0;flex:none;width:200px;scroll-snap-align:start}
+.shots video{display:block;width:200px;height:433px;border-radius:22px;border:1px solid var(--hair);background:#0B1017;object-fit:cover}
 .shots img{display:block;width:200px;height:auto;border-radius:22px;border:1px solid var(--hair);background:var(--surface)}
 .shots figcaption{font-size:13px;line-height:18px;color:var(--ink-2);margin-top:8px;font-weight:550}
 .moves{display:grid;gap:14px;margin:0 0 6px}
@@ -100,10 +105,11 @@ footer{margin-top:40px;font-size:15px;color:var(--ink-2)}
       <p>Tap a widget and it grows into its dashboard. At the top of every dashboard the five businesses sit as small tiles: one tap goes straight from Trading to Money to Agency to Planner. "Board", or a swipe down, shrinks you back into the widget.</p>
       <h3>Why it is easy</h3>
       <p>It works exactly like the iPhone home screen you already use. The numbers you care about are on Home before you tap anything, and the way back is always in the same corner.</p>
-      <div class="btns"><a class="btn primary" href="d1.html">Open Board</a><a class="btn ghost" href="shots/d1-walkthrough.mp4">Watch 15 s</a></div>
+      <div class="btns"><a class="btn primary" href="d1.html">Open Board</a><a class="btn ghost" href="#v-d1">Watch 15 s</a></div>
     </div>
     <div class="moves"><figure><img src="shots/d1-03a-open.png" alt="Board: four frames of opening a dashboard from Home" loading="lazy"><figcaption>Opening Trading from Home, four frames in a third of a second</figcaption></figure><figure><img src="shots/d1-03b-switch.png" alt="Board: four frames of switching from Trading to Money" loading="lazy"><figcaption>Switching from Trading to Money in one tap</figcaption></figure></div>
     <div class="shots" aria-label="Board screenshots">
+      <figure id="v-d1"><video controls playsinline muted preload="none" poster="shots/d1-01-home.png" aria-label="Board: 15 second walkthrough"><source src="shots/d1-walkthrough.mp4" type="video/mp4"></video><figcaption>Walkthrough, 15 s</figcaption></figure>
       <figure><img src="shots/d1-01-home.png" alt="Board home: greeting, one item waiting on you, and the trading widget with five accounts" loading="lazy" width="200" height="433"><figcaption>Home</figcaption></figure>
       <figure><img src="shots/d1-04-trading.png" alt="Trading bot dashboard with the five business tiles at the top" loading="lazy" width="200" height="433"><figcaption>Trading bot</figcaption></figure>
       <figure><img src="shots/d1-05-money.png" alt="Money dashboard: 719 dollars to the first payout" loading="lazy" width="200" height="433"><figcaption>Money</figcaption></figure>
@@ -125,10 +131,11 @@ footer{margin-top:40px;font-size:15px;color:var(--ink-2)}
       <p>Tap a business and the sheet rises to become its dashboard. The top of the sheet turns into a switcher for all five, so Trading to Money is one tap. Pull the sheet down (or tap Done) to go home.</p>
       <h3>Why it is easy</h3>
       <p>Home never asks you to read more than you need: when all is well it says so in five words. Everything else is one familiar iPhone gesture away.</p>
-      <div class="btns"><a class="btn primary" href="d2.html">Open Glance</a><a class="btn ghost" href="shots/d2-walkthrough.mp4">Watch 15 s</a></div>
+      <div class="btns"><a class="btn primary" href="d2.html">Open Glance</a><a class="btn ghost" href="#v-d2">Watch 15 s</a></div>
     </div>
     <div class="moves"><figure><img src="shots/d2-03a-open.png" alt="Glance: four frames of opening a dashboard from Home" loading="lazy"><figcaption>Opening Trading from Home, four frames in a third of a second</figcaption></figure><figure><img src="shots/d2-03b-switch.png" alt="Glance: four frames of switching from Trading to Money" loading="lazy"><figcaption>Switching from Trading to Money in one tap</figcaption></figure></div>
     <div class="shots" aria-label="Glance screenshots">
+      <figure id="v-d2"><video controls playsinline muted preload="none" poster="shots/d2-01-home.png" aria-label="Glance: 15 second walkthrough"><source src="shots/d2-walkthrough.mp4" type="video/mp4"></video><figcaption>Walkthrough, 15 s</figcaption></figure>
       <figure><img src="shots/d2-01-home.png" alt="Glance home" loading="lazy" width="200" height="433"><figcaption>Home</figcaption></figure>
       <figure><img src="shots/d2-04-trading.png" alt="Glance trading dashboard" loading="lazy" width="200" height="433"><figcaption>Trading bot</figcaption></figure>
       <figure><img src="shots/d2-05-money.png" alt="Glance money dashboard" loading="lazy" width="200" height="433"><figcaption>Money</figcaption></figure>
@@ -150,10 +157,11 @@ footer{margin-top:40px;font-size:15px;color:var(--ink-2)}
       <p>Tap a word in the title row and the page changes in place; the word you are on is big and dark, the others small and grey. JARVIS opens from the Ask button in the corner.</p>
       <h3>Why it is easy</h3>
       <p>No boxes inside boxes, no icons to learn: just words, big numbers and lots of space. Where you are is always the biggest word on the screen.</p>
-      <div class="btns"><a class="btn primary" href="d3.html">Open Sections</a><a class="btn ghost" href="shots/d3-walkthrough.mp4">Watch 15 s</a></div>
+      <div class="btns"><a class="btn primary" href="d3.html">Open Sections</a><a class="btn ghost" href="#v-d3">Watch 15 s</a></div>
     </div>
     <div class="moves"><figure><img src="shots/d3-03a-open.png" alt="Sections: four frames of opening a dashboard from Home" loading="lazy"><figcaption>Opening Trading from Home, four frames in a third of a second</figcaption></figure><figure><img src="shots/d3-03b-switch.png" alt="Sections: four frames of switching from Trading to Money" loading="lazy"><figcaption>Switching from Trading to Money in one tap</figcaption></figure></div>
     <div class="shots" aria-label="Sections screenshots">
+      <figure id="v-d3"><video controls playsinline muted preload="none" poster="shots/d3-01-home.png" aria-label="Sections: 15 second walkthrough"><source src="shots/d3-walkthrough.mp4" type="video/mp4"></video><figcaption>Walkthrough, 15 s</figcaption></figure>
       <figure><img src="shots/d3-01-home.png" alt="Sections today page" loading="lazy" width="200" height="433"><figcaption>Today</figcaption></figure>
       <figure><img src="shots/d3-04-trading.png" alt="Sections trading page" loading="lazy" width="200" height="433"><figcaption>Trading bot</figcaption></figure>
       <figure><img src="shots/d3-05-money.png" alt="Sections money page" loading="lazy" width="200" height="433"><figcaption>Money</figcaption></figure>
@@ -175,10 +183,11 @@ footer{margin-top:40px;font-size:15px;color:var(--ink-2)}
       <p>Every business is always one tap away on the sidebar, from any screen. The dark marker slides to where you are. On a computer the sidebar widens and shows each business's live number.</p>
       <h3>Why it is easy</h3>
       <p>You never have to go back to get somewhere else, and you can always see where you are. Black, white and grey only; colour appears only when money moves or something needs you.</p>
-      <div class="btns"><a class="btn primary" href="d4.html">Open Desk</a><a class="btn ghost" href="shots/d4-walkthrough.mp4">Watch 15 s</a></div>
+      <div class="btns"><a class="btn primary" href="d4.html">Open Desk</a><a class="btn ghost" href="#v-d4">Watch 15 s</a></div>
     </div>
     <div class="moves"><figure><img src="shots/d4-03a-open.png" alt="Desk: four frames of opening a dashboard from Home" loading="lazy"><figcaption>Opening Trading from Home, four frames in a third of a second</figcaption></figure><figure><img src="shots/d4-03b-switch.png" alt="Desk: four frames of switching from Trading to Money" loading="lazy"><figcaption>Switching from Trading to Money in one tap</figcaption></figure></div>
     <div class="shots" aria-label="Desk screenshots">
+      <figure id="v-d4"><video controls playsinline muted preload="none" poster="shots/d4-01-home.png" aria-label="Desk: 15 second walkthrough"><source src="shots/d4-walkthrough.mp4" type="video/mp4"></video><figcaption>Walkthrough, 15 s</figcaption></figure>
       <figure><img src="shots/d4-01-home.png" alt="Desk home" loading="lazy" width="200" height="433"><figcaption>Home</figcaption></figure>
       <figure><img src="shots/d4-04-trading.png" alt="Desk trading page" loading="lazy" width="200" height="433"><figcaption>Trading bot</figcaption></figure>
       <figure><img src="shots/d4-05-money.png" alt="Desk money page" loading="lazy" width="200" height="433"><figcaption>Money</figcaption></figure>
@@ -204,6 +213,7 @@ footer{margin-top:40px;font-size:15px;color:var(--ink-2)}
         <li>The 5 prop accounts: profit, progress to pass or to payout, room above the loss limit</li>
         <li>Sim total kept apart as "not cash"</li>
         <li>This week (break-even stops saved about $762), news ahead, what a failed eval costs</li>
+        <li>A Data room row near the top: ten live 3D scenes of everything the bot sees</li>
         <li>Links to Bots HQ, Bot brains, NQ chart, Market brain, MFFU center, Payouts, Journal</li></ul></article>
       <article><h3>Money</h3><ul>
         <li>The next payout: ATLAS $719 to go for $250, then $1,000 at $2,100, 0 of 5 taken</li>
@@ -216,10 +226,10 @@ footer{margin-top:40px;font-size:15px;color:var(--ink-2)}
         <li>The three offers and the next 4 steps to the first dollar</li>
         <li>Marked Sample until real leads arrive</li></ul></article>
       <article><h3>Planner</h3><ul>
-        <li>The week at a glance, with dots on busy days</li>
-        <li>What waits on you, tick it off in one tap</li>
-        <li>Tonight and this week: market news and the 7-day account check (Tue Dec 22)</li>
-        <li>Weekly, Daily, Tasks, Goals</li></ul></article>
+        <li>Opens on Today, like the new planner: Next up (2:00 AM), your Focus, your Top 3 must-dos</li>
+        <li>Then the bots' day in time order (their windows, the news, the 4:00 PM update) and your own time blocks</li>
+        <li>Later this week: Friday's sentiment report and the 7-day account check (Tue Dec 22)</li>
+        <li>Its own five views: Today, Week, Goals, Later, More</li></ul></article>
       <article><h3>JARVIS</h3><ul>
         <li>Ask anything, typed or spoken, with suggestions</li>
         <li>The last answer</li>
@@ -241,8 +251,8 @@ footer{margin-top:40px;font-size:15px;color:var(--ink-2)}
 
   <section class="pick" aria-labelledby="h-rec" id="rec">
     <h2 id="h-rec">My recommendation</h2>
-    <p><b>Board</b>, in Inter. It is the most iPhone-like of the four, so there is nothing to learn; it shows the most on Home without feeling busy; and the move from a widget into its dashboard is the one moment of delight, made from something you tap anyway. Take the switcher tiles from Board and the calm "All clear" status line from Glance.</p>
-    <p class="small">Second choice: Glance, if you want Home quieter still (one sentence, then your businesses).</p>
+    <p><b>Board</b>, in Inter. It is the most iPhone-like of the four, so there is nothing to learn; Home shows the most without feeling busy; and the move from a widget into its dashboard is the one moment of delight, made from something you tap anyway. Borrow Glance's one-line "All clear tonight." for the top of Home.</p>
+    <p class="small">If you want one design for the phone and the PC, take <b>Desk</b>: the sidebar is always there, and on a computer it widens into a full desk with each business's live number (open Desk on a computer and press "See it on a computer").</p>
   </section>
 
   <footer>

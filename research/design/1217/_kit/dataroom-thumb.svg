@@ -1,0 +1,25 @@
+<svg class="dr-thumb" viewBox="0 0 96 64" width="96" height="64" role="img" aria-label="Data room preview: a 3D floor of the bot's data" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="drBg" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#1B2B3B"/><stop offset=".6" stop-color="#0E1620"/><stop offset="1" stop-color="#070B10"/></radialGradient>
+    <radialGradient id="drSun"><stop offset="0" stop-color="#FFF1C9"/><stop offset=".35" stop-color="#F5C04F" stop-opacity=".85"/><stop offset="1" stop-color="#F5C04F" stop-opacity="0"/></radialGradient>
+    <linearGradient id="drBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FE3FF"/><stop offset="1" stop-color="#2E8FB0" stop-opacity=".35"/></linearGradient>
+  </defs>
+  <rect width="96" height="64" rx="12" fill="url(#drBg)"/>
+  <g stroke="#5BD0F0" stroke-opacity=".3" stroke-width=".6" fill="none">
+    <path d="M6 60 38 36M22 62 43 36M48 63V36M74 62 53 36M90 60 58 36"/>
+    <path d="M12 55h72M21 48h54M29 42.5h38M35 38.5h26"/>
+  </g>
+  <g fill="url(#drBar)">
+    <rect x="24" y="40" width="3.2" height="10" rx="1"/><rect x="31" y="35" width="3.2" height="13" rx="1"/>
+    <rect x="38" y="38" width="3.2" height="9" rx="1"/><rect x="45" y="30" width="3.2" height="15" rx="1"/>
+    <rect x="52" y="33" width="3.2" height="12" rx="1"/><rect x="59" y="27" width="3.2" height="17" rx="1"/>
+    <rect x="66" y="31" width="3.2" height="15" rx="1"/>
+  </g>
+  <g fill="#BFF0FF">
+    <circle cx="25.6" cy="38.5" r="1"/><circle cx="32.6" cy="33.5" r="1"/><circle cx="39.6" cy="36.5" r="1"/>
+    <circle cx="46.6" cy="28.5" r="1"/><circle cx="53.6" cy="31.5" r="1"/><circle cx="60.6" cy="25.5" r="1"/><circle cx="67.6" cy="29.5" r="1"/>
+  </g>
+  <path d="M25.6 38.5 32.6 33.5 39.6 36.5 46.6 28.5 53.6 31.5 60.6 25.5 67.6 29.5" fill="none" stroke="#BFF0FF" stroke-opacity=".7" stroke-width=".8"/>
+  <circle cx="76" cy="15" r="11" fill="url(#drSun)"/>
+  <circle cx="76" cy="15" r="2.6" fill="#FFF7E0"/>
+</svg>

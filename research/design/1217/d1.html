@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F1F2F4">
 <meta name="description" content="Olympus phone app, design direction 1: Board. Home is a board of live widgets; tap one and it grows into its dashboard.">
-<title>Board: Olympus preview</title>
+<title>Board preview</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
@@ -218,15 +218,11 @@ body{font-family:var(--font);font-size:17px;line-height:1.45;color:var(--ink);ba
 .panel{position:absolute;inset:0 0 var(--home-gap) 0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   padding:4px 16px calc(var(--safe-bottom) + 32px)}
 .panel[hidden]{display:none}
-.panel.p-in{animation:pIn .26s var(--ease) both}
-.panel.p-in-l{animation:pInL .26s var(--ease) both}
-.panel.p-out{animation:pOut .2s var(--ease) both}
-.panel.p-out-r{animation:pOutR .2s var(--ease) both}
+.panel.p-in{animation:pIn .16s var(--ease) both}
+.panel.p-out{animation:pOut .09s linear both}
 .panel.p-rise{animation:pRise .32s var(--ease) .06s both}
-@keyframes pIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
-@keyframes pInL{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
-@keyframes pOut{to{opacity:0;transform:translateX(-28px)}}
-@keyframes pOutR{to{opacity:0;transform:translateX(28px)}}
+@keyframes pIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pOut{to{opacity:0}}
 @keyframes pRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
 /* ---------- dashboard content ---------- */
@@ -337,6 +333,21 @@ dl{margin:0}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
 .val{color:var(--ink-2);font-size:17px}
 
+.dr-row{display:flex;align-items:center;gap:14px;margin-top:12px;padding:12px 16px 12px 12px;background:var(--surface);border-radius:var(--r-card);
+  box-shadow:var(--shadow);text-decoration:none;color:var(--ink);min-height:72px}
+.dr-row .dr-thumb{width:72px;height:48px;border-radius:12px;flex:none;display:block}
+.dr-row b{display:block;font-size:17px;line-height:22px;font-weight:650}
+.dr-row .sub{display:block;font-size:15px;line-height:20px;color:var(--ink-2);margin-top:2px}
+.dr-row .chev{color:var(--ink-2);width:18px;height:18px}
+.pseg{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:3px;margin:4px 0 6px;background:var(--track);border-radius:14px}
+.pseg button{min-height:44px;border:0;border-radius:11px;background:none;font-size:15px;font-weight:600;color:var(--ink-2)}
+.pseg button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.next{display:flex;gap:14px;align-items:flex-start}
+.next .t{font-size:34px;line-height:38px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.next b{display:block;font-size:17px;line-height:22px;font-weight:650;margin-top:2px}
+.next .sub{display:block;font-size:15px;line-height:20px;color:var(--ink-2);margin-top:2px}
+.btn-sm{min-height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--accent-tint);color:var(--accent);font-size:15px;font-weight:650;flex:none}
+.empty{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--ink-2);font-size:17px}
 .ghost{pointer-events:none;transition:opacity .22s var(--ease)}
 /* the opening hand-off: the dark of the film shrinks into the emblem tile (once per visit) */
 .launch{position:absolute;inset:0;z-index:85;background:radial-gradient(120% 80% at 50% 42%,#13202D 0%,#070B10 60%,#04070A 100%);
@@ -621,6 +632,7 @@ const kit = {
   const SHORTW = { w1: 'Obsidian on your phone', w2: '15 GB free on the PC', w3: '4 yes/no answers' };
   const usd = kit.usd, I = kit.icon;
   const A = OLY.accounts, atlas = A.find(a => a.id === 'atlas');
+  const DR = '<svg class="dr-thumb" viewBox="0 0 96 64" width="96" height="64" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"> <defs> <radialGradient id="d1drBg" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#1B2B3B"/><stop offset=".6" stop-color="#0E1620"/><stop offset="1" stop-color="#070B10"/></radialGradient> <radialGradient id="d1drSun"><stop offset="0" stop-color="#FFF1C9"/><stop offset=".35" stop-color="#F5C04F" stop-opacity=".85"/><stop offset="1" stop-color="#F5C04F" stop-opacity="0"/></radialGradient> <linearGradient id="d1drBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FE3FF"/><stop offset="1" stop-color="#2E8FB0" stop-opacity=".35"/></linearGradient> </defs> <rect width="96" height="64" rx="12" fill="url(#d1drBg)"/> <g stroke="#5BD0F0" stroke-opacity=".3" stroke-width=".6" fill="none"> <path d="M6 60 38 36M22 62 43 36M48 63V36M74 62 53 36M90 60 58 36"/> <path d="M12 55h72M21 48h54M29 42.5h38M35 38.5h26"/> </g> <g fill="url(#d1drBar)"> <rect x="24" y="40" width="3.2" height="10" rx="1"/><rect x="31" y="35" width="3.2" height="13" rx="1"/> <rect x="38" y="38" width="3.2" height="9" rx="1"/><rect x="45" y="30" width="3.2" height="15" rx="1"/> <rect x="52" y="33" width="3.2" height="12" rx="1"/><rect x="59" y="27" width="3.2" height="17" rx="1"/> <rect x="66" y="31" width="3.2" height="15" rx="1"/> </g> <g fill="#BFF0FF"> <circle cx="25.6" cy="38.5" r="1"/><circle cx="32.6" cy="33.5" r="1"/><circle cx="39.6" cy="36.5" r="1"/> <circle cx="46.6" cy="28.5" r="1"/><circle cx="53.6" cy="31.5" r="1"/><circle cx="60.6" cy="25.5" r="1"/><circle cx="67.6" cy="29.5" r="1"/> </g> <path d="M25.6 38.5 32.6 33.5 39.6 36.5 46.6 28.5 53.6 31.5 60.6 25.5 67.6 29.5" fill="none" stroke="#BFF0FF" stroke-opacity=".7" stroke-width=".8"/> <circle cx="76" cy="15" r="11" fill="url(#d1drSun)"/> <circle cx="76" cy="15" r="2.6" fill="#FFF7E0"/> </svg>';
 
   /* ---------- alerts ---------- */
   function waitingLeft() { return OLY.waiting.filter(w => !S.done[w.id]).length; }
@@ -727,6 +739,7 @@ const kit = {
         '<span class="priv" style="font-weight:500">' + OLY.report.label + '</span></div>' +
         '<span class="big num pos">' + usd(OLY.simTotal, { sign: true }) + '</span><span class="cap">Simulated profit on 5 accounts, not cash</span>' +
         '<dl class="facts"><div><dt>First window</dt><dd>2:00 AM</dd></div><div><dt>NQ</dt><dd>' + OLY.nq.price + '</dd></div></dl></div>' +
+        '<a class="dr-row" href="dataroom.html">' + DR + '<span class="grow"><b>Data room</b><span class="sub">See everything the bot sees: 10 live scenes</span></span>' + I('i-chev-right', 'chev') + '</a>' +
         '<h3 class="h2">Accounts <small>5 of 5 armed</small></h3><div class="rows">' + A.map(a => {
           const p = a.pnl <= 0 ? 0 : kit.pct(a.pnl, a.target);
           const extra = a.id === 'atlas'
@@ -780,15 +793,29 @@ const kit = {
           '<div class="row"><span class="grow">' + s.t + '</span><span class="who' + (s.who === 'You' ? ' you' : '') + '">' + s.who + '</span></div>').join('') + '</div>';
     },
     planner() {
+      const bots = [
+        ['2:00 AM', 'ATLAS window opens', 'ATLAS trades 2 to 5 AM'],
+        ['3:00 AM', 'London open', "Zlarior's main window"],
+        ['8:30 AM', 'Jobless claims + Philly Fed', 'High-impact news. Bots stay careful around it.'],
+        ['9:30 AM', 'NY open', "ATLAS's second window, to 11 AM"],
+        ['3:30 PM', 'Last Zlarior entry', 'No new trades after this'],
+        ['4:00 PM', 'The PC updates itself', 'Automatic, nothing to do']
+      ];
       return '<h2 class="p-title" id="dash-h-planner" tabindex="-1">Planner</h2>' +
-        '<div class="card"><div class="week" role="list" aria-label="This week">' + [['Wed', 16, 1, 1], ['Thu', 17, 1, 0], ['Fri', 18, 1, 0], ['Sat', 19, 0, 0], ['Sun', 20, 0, 0], ['Mon', 21, 0, 0], ['Tue', 22, 1, 0]].map(d =>
-          '<div class="day' + (d[3] ? ' today' : '') + '" role="listitem" aria-label="' + d[0] + ' ' + d[1] + (d[2] ? ', has events' : '') + '">' + d[0] + '<b>' + d[1] + '</b><i class="' + (d[2] ? '' : 'none') + '"></i></div>').join('') + '</div></div>' +
-        '<h3 class="h2">Waiting on you <small id="wl">' + (waitingLeft() ? waitingLeft() + ' left' : 'All done') + '</small></h3><div class="rows">' + OLY.waiting.map(w =>
+        '<div class="pseg" role="tablist" aria-label="Planner views">' + ['Today', 'Week', 'Goals', 'Later', 'More'].map((t, i) =>
+          '<button type="button" role="tab" aria-selected="' + (i === 0) + '"' + (i ? ' data-toast="In the app this opens ' + t + '."' : '') + '>' + t + '</button>').join('') + '</div>' +
+        '<h3 class="h2">Next up <small>Tonight</small></h3>' +
+        '<div class="hero next"><span class="t">2:00 AM</span><span><b>First trading window</b><span class="sub">ATLAS trades 2 to 5 AM. About 3½ hours from now; the bots run on their own.</span></span></div>' +
+        '<h3 class="h2">Focus <small>Suggested</small></h3>' +
+        '<div class="rows"><div class="row"><span class="lead-ic">' + I('i-target') + '</span><span class="grow">Free 15 GB on the PC<span class="sub">Why: it unblocks the NQ history test</span></span><button class="btn-sm" type="button" data-toast="Focus set: Free 15 GB on the PC.">Set focus</button></div></div>' +
+        '<h3 class="h2">Top 3 must-dos <small id="wl">' + (waitingLeft() ? waitingLeft() + ' left' : 'All done') + '</small></h3><div class="rows">' + OLY.waiting.map(w =>
           '<div class="row' + (S.done[w.id] ? ' is-done' : '') + '"><button class="check" type="button" role="checkbox" aria-checked="' + (!!S.done[w.id]) + '" data-check="' + w.id + '" aria-label="' + w.title + '"><span class="c">' + I('i-check') + '</span></button>' +
           '<span class="grow"><span>' + w.title + '</span><span class="sub">' + w.sub + '</span></span></div>').join('') + '</div>' +
-        '<h3 class="h2">Tonight</h3><div class="rows"><div class="row"><span class="when">2:00 AM<small>Thu</small></span><span class="grow">First trading window<span class="sub">London open. The bots trade on their own.</span></span></div></div>' +
-        '<h3 class="h2">This week</h3><div class="rows">' + OLY.events.slice(1).map(e => '<div class="row"><span class="when">' + (e.when === 'All day' ? 'All day' : e.when) + '<small>' + e.day + '</small></span><span class="grow">' + e.title + '<span class="sub">' + e.sub + '</span></span></div>').join('') + '</div>' +
-        '<h3 class="h2">Weekly Command</h3>' + linkRows([['Weekly', 'The week on one page', 'i-planner'], ['Daily', 'Today, hour by hour', 'i-clock'], ['Tasks', 'Everything to do', 'i-list'], ['Goals', 'Goals, projects, habits', 'i-target']]);
+        '<h3 class="h2">The bots\' day <small>Thu Dec 17</small></h3><div class="rows">' + bots.map(b =>
+          '<div class="row"><span class="when">' + b[0] + '</span><span class="grow">' + b[1] + '<span class="sub">' + b[2] + '</span></span></div>').join('') + '</div>' +
+        '<h3 class="h2">Your time blocks</h3>' +
+        '<div class="card empty"><span>Nothing planned yet</span><button class="btn-sm" type="button" data-toast="In the app this opens Plan my day.">Plan my day</button></div>' +
+        '<h3 class="h2">Later this week</h3><div class="rows">' + OLY.events.slice(2).map(e => '<div class="row"><span class="when">' + (e.when === 'All day' ? 'All day' : e.when) + '<small>' + e.day + '</small></span><span class="grow">' + e.title + '<span class="sub">' + e.sub + '</span></span></div>').join('') + '</div>';
     },
     jarvis() {
       return '<h2 class="p-title" id="dash-h-jarvis" tabindex="-1">JARVIS</h2>' +
@@ -862,9 +889,10 @@ const kit = {
     S.view = v; renderSwitch(); setTitle(v);
     const old = panelEl(from), nu = fillPanel(v);
     nu.scrollTop = 0; $('#dash-top').classList.remove('scrolled');
-    nu.hidden = false; nu.className = 'panel fade-end ' + (fwd ? 'p-in' : 'p-in-l');
-    old.className = 'panel fade-end ' + (fwd ? 'p-out' : 'p-out-r');
-    setTimeout(() => { old.hidden = true; old.className = 'panel fade-end'; nu.className = 'panel fade-end'; }, kit.reduced() ? 0 : 260);
+    /* fade-through: the old page fades out (90 ms) before the new one fades in and rises 8 px (160 ms); text never overlaps */
+    nu.hidden = true;
+    const showNew = () => { old.hidden = true; old.className = 'panel fade-end'; nu.hidden = false; nu.className = 'panel fade-end p-in'; setTimeout(() => { nu.className = 'panel fade-end'; }, 180); };
+    if (kit.reduced()) { showNew(); } else { old.className = 'panel fade-end p-out'; setTimeout(showNew, 90); }
     announce(NAME[v]);
   }
   function close(instant) {
