@@ -8,7 +8,10 @@ watch (tools/claude_watch.py: the "data:bars" line, the alarm):
         last_day = the CME trading day (18:00 ET starts the next one) of the OLDEST newest bar of data/NQ_1m, NQ_5m, ES_5m.csv
         need     = the newest CME session that has closed (17:05 ET on a trading weekday; weekends and full closures such as
                    Christmas / New Year's Day skipped: engine/cme_calendar.full_closure)
-        behind   = closed sessions after last_day up to need (0 = current)
+        behind   = closed sessions after last_day up to need (0 = current). A newest session whose bars stop before its close
+                   (17:00 ET, or an early close's halt; 15 min slack) counts as missing (night-1217: bars to Wed 05:00 ET read
+                   "current" all Wednesday night, so the catch-up never asked for the rest of the session)
+        partial  = that case: last_day == need but its bars stop early (the line says where they stop)
         stale    = behind > 1: MORE than one session old. One session behind is normal for a few hours every evening (the
                    session closes 17:00 ET, the nightly pull runs 20:47 ET), so it never alarms.
 
@@ -74,6 +77,23 @@ def last_session(now) -> str:
     return d.isoformat()
 
 
+def session_done(t, day: str) -> bool:
+    """True when the bar at t reaches the end of its CME trading day `day`: 15 min or less before the 17:00 ET close (the 16:55
+    5m bar / 16:59 1m bar), or before an early close's halt (engine/cme_calendar.early_close). Unreadable = True (never alarms)."""
+    try:
+        d = dt.date.fromisoformat(str(day))
+        try:
+            from engine.cme_calendar import early_close
+            ec = early_close(day)
+        except Exception:  # noqa: BLE001
+            ec = None
+        end = int(ec) if ec else 17 * 60
+        close = dt.datetime(d.year, d.month, d.day, end // 60, end % 60, tzinfo=ET)
+        return int(t) >= int(close.timestamp()) - 15 * 60
+    except Exception:  # noqa: BLE001
+        return True
+
+
 def sessions_behind(last_day: str | None, need: str | None) -> int:
     """Trading sessions after last_day up to and including need (0 when last_day >= need; 99 when unreadable)."""
     try:
@@ -104,7 +124,11 @@ def check(data_dir: str = DATA, now=None, files=FILES) -> dict:
         return {"last_t": None, "last_day": None, "file": None, "need": need, "behind": 99, "stale": True, "why": "no files"}
     day = bar_day(worst[0])
     behind = sessions_behind(day, need)
-    return {"last_t": worst[0], "last_day": day, "file": worst[1], "need": need, "behind": behind, "stale": behind > STALE_AFTER}
+    part = behind == 0 and day == need and not session_done(worst[0], day)
+    if part:
+        behind = 1                     # the newest closed session is only partly in data/: the catch-up asks for the rest
+    return {"last_t": worst[0], "last_day": day, "file": worst[1], "need": need, "behind": behind, "stale": behind > STALE_AFTER,
+            "partial": part}
 
 
 def day_words(day: str | None) -> str:
@@ -122,6 +146,13 @@ def line(info: dict) -> str:
         return f"Cloud price data unreadable ({info['why']}): nightly learning cannot run"
     if info.get("stale"):
         return (f"Cloud NQ/ES bars end {day_words(info.get('last_day'))}, over 1 session old: nightly learning idle "
+                f"(data_pull --catchup fetches)")
+    if info.get("partial"):
+        try:
+            hm = dt.datetime.fromtimestamp(int(info["last_t"]), ET).strftime("%H:%M")
+        except Exception:  # noqa: BLE001
+            hm = "?"
+        return (f"Cloud NQ/ES bars stop at {hm} ET in the {day_words(info.get('last_day'))} session: the rest is missing "
                 f"(data_pull --catchup fetches)")
     return f"Cloud NQ/ES bars to {day_words(info.get('last_day'))}: current"
 

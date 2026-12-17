@@ -1488,8 +1488,11 @@ def catchup(a) -> int:
     if fr.get("behind") == 0 and not a.force:
         print(bars_fresh.line(fr) + ": nothing to ask.")
         return 0
-    print(f"Bars end {bars_fresh.day_words(fr.get('last_day'))}, the last closed session is {bars_fresh.day_words(fr.get('need'))} "
-          f"({fr.get('behind')} behind): catching up.")
+    if fr.get("partial"):              # night-1217: the newest session is only partly in data/ (bars stop before its close)
+        print(bars_fresh.line(fr) + ": catching up.")
+    else:
+        print(f"Bars end {bars_fresh.day_words(fr.get('last_day'))}, the last closed session is {bars_fresh.day_words(fr.get('need'))} "
+              f"({fr.get('behind')} behind): catching up.")
     if a.wait is None:
         a.wait = 0
     rc = nightly(a)

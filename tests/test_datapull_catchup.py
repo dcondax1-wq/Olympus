@@ -93,6 +93,24 @@ def t_check(tmp):
     check("check: Fri bars on Tue evening = stale", r["behind"] == 2 and r["stale"], r)
     r2 = BF.check(d, et(2026, 12, 15, 10))                # Tue morning: Mon is the last closed one
     check("check: Fri bars on Tue 10:00 = 1 behind (no morning alarm)", r2["behind"] == 1 and not r2["stale"], r2)
+    # night-1217: bars that stop mid-session (Wed 05:00 ET) are NOT current on Wed evening: the catch-up must ask for the rest
+    p = os.path.join(tmp, "partial")
+    write_bars(p, et(2026, 12, 16, 5, 0))
+    r = BF.check(p, et(2026, 12, 16, 23, 23))
+    check("check: Wed bars to 05:00 on Wed 23:23 = 1 behind (partial), not stale", r["behind"] == 1 and r.get("partial")
+          and not r["stale"], r)
+    check("line: a partial session says where the bars stop", "05:00 ET" in BF.line(r) and "missing" in BF.line(r), BF.line(r))
+    r = BF.check(p, et(2026, 12, 16, 12, 0))              # Wed noon: Tue is the last closed one, Wed's partial bars are newer
+    check("check: Wed 05:00 bars at Wed noon = current (the session is still running)", r["behind"] == 0 and not r.get("partial"), r)
+    write_bars(p, et(2026, 12, 16, 16, 55))
+    r = BF.check(p, et(2026, 12, 16, 23, 23))
+    check("check: Wed bars to the 16:55 bar on Wed night = current", r["behind"] == 0 and not r.get("partial"), r)
+    write_bars(p, et(2026, 12, 24, 13, 10))               # Christmas Eve: CME equity futures halt early (13:15 ET)
+    r = BF.check(p, et(2026, 12, 24, 20, 0))
+    check("check: an early close's last bar = complete (no endless ask)", r["behind"] == 0 and not r.get("partial"), r)
+    write_bars(p, et(2026, 12, 24, 9, 0))
+    r = BF.check(p, et(2026, 12, 24, 20, 0))
+    check("check: an early-close day cut at 09:00 = partial", r["behind"] == 1 and r.get("partial"), r)
     write_bars(d, et(2026, 12, 14, 16, 55), files=("NQ_1m",))
     r = BF.check(d, et(2026, 12, 14, 22))
     check("check: the OLDEST newest bar counts (NQ_1m new, ES_5m old)", r["last_day"] == "2026-12-11" and r["file"] != "NQ_1m", r)
@@ -258,6 +276,15 @@ def t_commit(tmp):
 
 # ------------------------------------------------------------------------------------------------ the watch's alarm
 def t_watch():
+    old_off = CW.PC_OFF
+    CW.PC_OFF = os.path.join(tempfile.gettempdir(), "no-such-dir-dp", "pc_off.json")   # the real file lists 12-16 (PC off)
+    try:
+        _t_watch()
+    finally:
+        CW.PC_OFF = old_off
+
+
+def _t_watch():
     now = et(2026, 12, 15, 18)
     stale = {"stale": True, "last_day": "2026-12-11", "need": "2026-12-15", "behind": 2}
     a = CW._bars_items({"bars": stale}, now)
