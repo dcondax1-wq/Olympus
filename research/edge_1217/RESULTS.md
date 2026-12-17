@@ -14,6 +14,7 @@ sessions), costs in ($2.90 a micro round trip = MFFU $1.90 + 1 tick each side). 
 | Helper C06 (NQ + ES part): noise-area momentum basket | NQ / ES daily P&L corr 0.73 (kill line 0.6), ES alone -$15,430: **KILLED** (a basket needs gold / crude) |
 | The inventory's last NQ gaps: DIX as a direction, open location vs value, Stochastic / CCI / Supertrend / Ichimoku / Heikin-Ashi | **0 of 7 pass**; the open-location table has no lead |
 | Helper v2.1 ideas testable now: C11 multi-day balance break, C20 Dalton open-type gate, C23 conditional gap-and-go | **0 of 12 pass**; C23 = the regime flip in one line (NQ -$9,104 a micro 2021-25, PF 1.39 / 1.42 in 2026) |
+| A regime switch on the flippers (trade a rule only while its own last 40 signals made money) | **0 of 14 pass**: cuts 2021-25 losses, cannot make a flipper pass (turns on late, too few 2026 trades) |
 | Predictability map (every time of day, 34 cells) | only lead = big opening move -> continues to the close; the repo's known Drive-T effect (real, too thin for prop risk) |
 | How strong must a real edge be? (bar_power.py, synthetic edges, 20-pt stops) | at 3 trades a week the bar passes a true PF 1.20 (after costs) strategy **21%** of the time, PF 1.37 58%, PF 1.80 92%; a 50K eval in 10 sessions passes only 25-35% even at PF 1.80 |
 | NQ minis instead of micros ($4.68 a mini vs $19 for 10 micros) | halves the cost, rescues **nothing**: the 7 earlier AMT rules lose even at ZERO cost in at least one span |
@@ -128,6 +129,22 @@ Per micro (n / trades a week / PF / net $); "2021-25" = Apr-Dec 2025 for ES:
 - C20: Dalton's open types (NQ 2021-26: OD 279, OTD 436, OAIR 319, OAOR 24, OAOR accepted 169 sessions) add almost nothing as a gate.
 - C23 is the cleanest picture of the problem: the same rule earns +$1,532 / +$1,017 a micro in the 2026 halves and loses -$9,104 in
   2021-25. That is the regime flip the helper describes (2026 trending / high-vol vs 2021-25), not an edge.
+
+## 1f. A regime switch on the regime-flippers (addendum E, results_switch.json)
+Almost everything flips sign between 2021-25 and 2026. Tested once (pre-registered, nothing tuned): a rule takes a signal only while
+its own last 40 signals (taken or not) made money. 15 rules with >= 150 signals. Per micro PF / net $, 2021-25 | Jan-Jun | Jul-Oct:
+
+| Rule | all signals | switched (trades / PF / net $) | p (Holm) |
+|---|---|---|---|
+| C23 gap-and-go NQ 30 min | 0.70 / -$9,104 \| 1.39 / +$1,532 \| 1.42 / +$1,017 | 42 / 0.45 / -$2,519 \| 10 / 1.29 / +$349 \| 25 / 1.42 / +$1,017 | 0.15 (1.0) |
+| Heikin-Ashi | 0.92 / -$6,944 \| 1.17 / +$2,755 \| 1.34 / +$2,847 | 725 / 0.85 / -$5,449 \| 132 / 1.44 / +$4,176 \| 85 / 1.68 / +$3,730 | 0.21 (1.0) |
+| DIX long | 1.23 / +$9,069 \| 9.53 / +$890 \| 0.82 / -$774 | 132 / 1.23 / +$3,599 \| 5 / 9.53 / +$890 \| 24 / 0.80 / -$868 | 0.13 (1.0) |
+| 10:00 drive | 1.16 / +$10,986 \| 1.02 / +$326 \| 1.03 / +$225 | 382 / 1.26 / +$10,660 \| 58 / 0.95 / -$576 \| 11 / 0.34 / -$959 | 0.18 (1.0) |
+| NQ opening drive (helper C02 v1-b, out 15:55) | 1.40 / +$18,353 \| 1.21 / +$1,706 \| 1.58 / +$3,138 | 294 / 1.58 / +$18,295 \| 48 / 1.21 / +$1,706 \| 25 / 1.32 / +$1,216 | 0.013 (0.18) |
+
+0 of 14 pass (the control EXB is reported in the json). The switch cuts the 2021-25 damage (C23 -$9,104 -> -$2,519) but cannot
+make a regime-flipper pass: it turns on late and off late, and in 2026 it leaves too few trades. The closest is again the NQ
+opening drive (switched: PF 1.58 / 1.21 / 1.32, but 1.4 trades a week in Jul-Oct and Holm 0.18).
 
 ## 2. Look deeper: the NQ predictability map (predmap.md, predmap.json)
 Instead of one more named setup: for each time of day, how far does NQ keep going (or snap back) after its 30% biggest moves, vs the
@@ -250,7 +267,8 @@ change that, in this order:
 ## Files
 DESIGN.md (pre-registration + addenda A-D) · tpo.py -> results_tpo.json (batch 1), results_dalton.json (addendum A) · predmap.py ->
 predmap.json / predmap.md · minis.py -> minis.json · c08_prerelease.py -> c08.json, c08_es.json · c06_basket.py -> c06.json ·
-leftovers.py -> results_leftovers.json (addendum C) · helper_v2.py -> results_helper_v2.json (addendum D) · bar_power.py ->
+leftovers.py -> results_leftovers.json (addendum C) · helper_v2.py -> results_helper_v2.json (addendum D) · switch.py ->
+results_switch.json (addendum E) · bar_power.py ->
 bar_power.json · span_consistency.json · xmarket.py (other-market rules; NQ / ES checks xmarket_NQ_5m*.json, xmarket_ES_5m.json) ·
 results_table.py -> TABLE.md · INVENTORY_TESTS.md (what was tested before, family -> verdict, gaps) · tools/other_markets_battery.py
 (the one-command battery) + tests/test_other_markets_battery.py.
