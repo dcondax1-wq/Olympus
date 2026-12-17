@@ -65,6 +65,11 @@ in wcmore.js if present (else the id capitalised), subtitle from `DEPT_SUBS` (op
 - `A.go(route, params)`: `A.go('tasks')`, `A.go('more/habits')`, `A.go('daily', { day })`. Old names still work: today, cal, projects,
   focus (+ `{ task }`), habits, review, settings.
 - `save()` writes the phone; `commit(msg, undo)` = save + re-render + toast; `snap()` returns an undo function.
+- `save()` also publishes `planner.today.v1` (`publishToday()`, `C.TODAY_KEY`, built by `C.todaySummary(tasks, st, nowMs)`): New York's today for
+  JARVIS (jarvis/data.js plannerDayOf, answers.js), the gate (gate.js), the hubs (hub/hub.js, olympus/hub-status.js), in the old planner/
+  app's exact shape `{ v: 1, day, events: [{ title, start, end, allDay }] (weekdays: Entries open 02:00, Last entry 15:30, Bot flat 15:55,
+  MFFU flat by 16:10 first; max 40), tasks: [{ title, due, done }] (today's + done today + open overdue; max 60), projects: [{ name, open,
+  late }] (max 12), updated }`. Also written after load, on pagehide and when the day turns. Readers ignore it unless `day` is New York's today.
 
 ## Builders (planui.js) -> classes (wc.css)
 
@@ -129,6 +134,7 @@ check measures each control's own box).
 `weekLabel(monday)`, `dayTitle(day)`, `weekGoals(goals, monday)`, `goalChain(goals, g)`, `keyDeadlines(st, tasks, today, extra)`,
 `waitingOpen(st, tasks)`, `winsOfWeek(st, monday)`, `dayTop3(st, tasks, day)`, `suggestFocus(st, tasks, day, current)`,
 `habitsDue(st, day)`, `normWin`, `normWaiting`, `WIN_KINDS`, `PROMPTS.daily` (a review kind: well / improve / tomorrow).
+`TODAY_KEY`, `DAY_MARKS`, `todaySummary(tasks, st, nowMs)` (planner.today.v1, above), `etAt(ms)` (New York's date + minute),
 `LIT_HOURS`, `CASH_HOURS`, `parseWindow(text)` (a PC report window line -> { open, wd, a, z } New York), `etDayOf(day)`, `botWindows(cards, day,
 today, nowMin, name)` (Today's bot rows: the 50K bot from its card's window or its usual hours, ATLAS only from the PC report, the cash session;
 never the hidden bot; a weekend says so).

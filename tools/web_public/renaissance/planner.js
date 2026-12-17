@@ -10,7 +10,7 @@
  * calendar), his Money savings goals (fincore.js). Writes: only this phone's storage (planui.js). No sample data anywhere. */
 import * as C from './plancore.js?v=4';
 import * as F from './fincore.js?v=1';
-import { A, h, $, clear, now, load, save, backup, commit, snap, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, toast, icon, ico, quickAdd, savedEl, savedNote, localEpoch, openTask,
+import { A, h, $, clear, now, load, save, backup, commit, snap, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, toast, icon, ico, quickAdd, savedEl, savedNote, localEpoch, openTask, publishToday,
   wcPanel, wcBtn, wcEmpty, textSheet } from './planui.js?v=4';
 import { renderCal, openEvent, openItem } from './plancal.js?v=5';
 import { renderProjects, openGoal, openProject } from './plangoal.js?v=4';
@@ -253,6 +253,8 @@ function reminders() {
 }
 function boot() {
   load();
+  publishToday();   // JARVIS / the gate / the hubs read New York's today from 'planner.today.v1' (night 12-17)
+  addEventListener('pagehide', () => publishToday());
   try { A.fin = (F.load().goals || []); } catch (e) { A.fin = []; }
   A.openGoal = A.openGoal || ((id) => openGoal(id)); A.openProject = A.openProject || ((id) => openProject(id));
   A.day = now().day;
@@ -288,7 +290,7 @@ function boot() {
   let lastDay = now().day, lastMin = -1;
   setInterval(() => {
     const T = now();
-    if (T.day !== lastDay) { if (A.day === lastDay) A.day = T.day; lastDay = T.day; render(); return; }
+    if (T.day !== lastDay) { if (A.day === lastDay) A.day = T.day; lastDay = T.day; publishToday(); render(); return; }
     if (A.route === 'daily' && T.min !== lastMin && calm()) { lastMin = T.min; if (T.min % 5 === 0) render(); }   // the now-marker and Next Up stay true
   }, 30000);
   window.PLANNER = { ready: () => true, A, C, go };

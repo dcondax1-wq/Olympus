@@ -29,8 +29,15 @@ export function save() {
   A.st.updated = Date.now();
   const ok1 = lsSet(C.TASKS_KEY, JSON.stringify(A.tasks)), ok2 = lsSet(C.KEY, JSON.stringify(A.st));
   A.saveOk = ok1 && ok2; if (A.saveOk) A.savedAt = A.st.updated;
+  publishToday();
   document.querySelectorAll('[data-saved]').forEach(savedNote);
   return A.saveOk;
+}
+/** 'planner.today.v1': New York's today for JARVIS, the gate and the hubs (the old planner's shape, plancore todaySummary); written on every
+ *  save, after load and on pagehide. A summary that fails to build never stops a save. */
+export function publishToday() {
+  if (typeof C.todaySummary !== 'function') return false;
+  try { return lsSet(C.TODAY_KEY, JSON.stringify(C.todaySummary(A.tasks, A.st, Date.now()))); } catch (e) { return false; }
 }
 export function backup() { lsSet(C.BACKUP_KEY, JSON.stringify(C.exportObj(A.tasks, A.st, Date.now()))); }
 /* the theme on this phone (night-planner 2026-12-13): 'dark' (OLYMPUS NIGHT, the default) | 'light' | 'auto' (like the phone).

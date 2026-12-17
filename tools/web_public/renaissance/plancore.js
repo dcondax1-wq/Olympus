@@ -16,6 +16,9 @@
 export const TASKS_KEY = 'ren.planner.tasks';
 export const KEY = 'ren.planner.v2';
 export const BACKUP_KEY = 'ren.planner.backup';
+/** the small summary of New York's today other Olympus pages read (JARVIS jarvis/data.js plannerDayOf + answers, gate/gate.js, hub/hub.js,
+ *  olympus/hub-status.js); the same shape the old planner/ app writes (planner/plannercore.js todaySummary). Night 12-17. */
+export const TODAY_KEY = 'planner.today.v1';
 export const OLD_KEY = 'planner.agora.v2';
 export const KIND = 'olympus-planner';
 export const V = 2;
@@ -205,6 +208,37 @@ export function botWindows(cards, day, today, nowMin, name) {
   const weekend = !rows.some((r) => r.state !== 'off') && !wk(etDayOf(day));
   return weekend ? { weekend: true, rows: [] } : { weekend: false, rows };
 }
+/* ------------------------------------------------------------------ planner.today.v1: New York's today for the other Olympus pages (night 12-17) */
+/** the bot's day marks, New York time, weekdays (the old planner's MARKS: the same titles and times the readers know) */
+export const DAY_MARKS = [['Entries open', '02:00'], ['Last entry', '15:30'], ['Bot flat', '15:55'], ['MFFU flat by', '16:10']];
+/** { v: 1, day (New York's date), events: [{ title, start, end ('HH:MM' New York, '' when none), allDay }] (weekdays: the 4 day marks first;
+ *  max 40), tasks: [{ title, due, done }] (today's, the ones finished today, then the open overdue; max 60), projects: [{ name, open, late }]
+ *  (max 12), updated (ms) }. Events are his own (repeats expanded), moved to New York time, so a phone elsewhere still says New York's day. */
+export function todaySummary(tasks, st, nowMs) {
+  const T = Number.isFinite(nowMs) ? nowMs : Date.now(), et = etAt(T), day = et.date, w = dow(day), weekday = w >= 1 && w <= 5;
+  const lms = (d, hm) => { const [y, m, dd] = d.split('-').map(Number), mins = toMin(hm) || 0; return new Date(y, m - 1, dd, Math.floor(mins / 60), mins % 60).getTime(); };
+  const events = weekday ? DAY_MARKS.map(([title, start]) => ({ title, start, end: '', allDay: false })) : [];
+  const own = [];
+  const S0 = st && Array.isArray(st.events) ? st.events : [];
+  for (const e of expand(S0, addDays(day, -1), addDays(day, 1))) {
+    if (!e.start) { if (e.occ === day) own.push({ title: clip(e.title, 120), start: '', end: '', allDay: true }); continue; }
+    const a = etAt(lms(e.occ, e.start)); if (a.date !== day) continue;
+    const z = e.end ? etAt(lms(e.occ, e.end)) : null;
+    own.push({ title: clip(e.title, 120), start: toHm(a.min), end: z && z.date === day ? toHm(z.min) : '', allDay: false });
+  }
+  own.sort((x, y) => (x.allDay === y.allDay ? (x.start || '').localeCompare(y.start || '') : x.allDay ? -1 : 1));
+  const L = Array.isArray(tasks) ? tasks : [], ld = (ms) => (ms ? etAt(ms).date : '');
+  const todays = L.filter((t) => isToday(t, day)), doneToday = L.filter((t) => t.done && t.status !== 'someday' && t.doneAt && ld(t.doneAt) === day), late = L.filter((t) => isOverdue(t, day));
+  const seen = new Set(), tk = [];
+  for (const t of [...todays.sort(sortTasks), ...doneToday, ...late.sort(sortTasks)]) { if (seen.has(t.id)) continue; seen.add(t.id); tk.push({ title: clip(t.text, 200), due: t.due || '', done: !!t.done }); }
+  const P = st && Array.isArray(st.projects) ? st.projects : [];
+  const projects = P.filter((p) => p.status !== 'archived' && p.status !== 'done').slice(0, 12).map((p) => {
+    const mine = L.filter((t) => t.project === p.id && !t.done);
+    return { name: clip(p.name, 120), open: mine.length, late: mine.filter((t) => isOverdue(t, day)).length };
+  });
+  return { v: 1, day, events: events.concat(own).slice(0, 40), tasks: tk.slice(0, 60), projects, updated: T };
+}
+
 /* ------------------------------------------------------------------ tasks: one store, backward compatible */
 const cleanTags = (t) => {
   const out = [], src = Array.isArray(t) ? t : typeof t === 'string' ? t.split(/[\s,]+/) : [];
