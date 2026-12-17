@@ -41,13 +41,13 @@ def part_static():
     body = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
     sels = [s.strip() for s in re.findall(r"(?:^|\})\s*([^{}@]+)\{", body) if s.strip()]
     check("a. every classic.css rule is scoped to html:root[data-jlook=\"classic\"] (fonts aside)", sels and all(s.startswith('html:root[data-jlook="classic"]') for s in sels), sels[:5])
-    check("a. the old palette and fonts", all(x in css for x in ("#a855f7", "#7c3aed", "#c084fc", "--bg: #000", "orbitron.woff2", "rajdhani-500.woff2", "Orbitron", "Rajdhani"))
+    check("a. the palette (graphite since 2026-12-15, was violet) and fonts", all(x in css for x in ("#7d8083", "#64676a", "#9c9fa2", "--bg: #000", "orbitron.woff2", "rajdhani-500.woff2", "Orbitron", "Rajdhani"))
           and all(os.path.isfile(os.path.join(JV, f)) for f in ("orbitron.woff2", "rajdhani-400.woff2", "rajdhani-500.woff2", "rajdhani-600.woff2", "rajdhani-700.woff2")))
     check("a. jarvis.css (the AGORA default) stays free of the violet and the techno fonts", "#a855f7" not in main and "@font-face" not in main and "data-jlook" not in main)
     head = page[:page.index("</head>")]
     check("b. the first paint: Classic by default (2026-11-18, owner: 'back to how it was'), AGORA only for 'jarvis.look' = 'agora'; under the default OLYMPUS theme; its own sheet, added then",
           "g('jarvis.look') !== 'agora' && (g('olympus.theme') || 'agora') === 'agora'" in head and "d.setAttribute('data-jlook', 'classic')" in head
-          and "cl.href = 'classic.css?v=c7'" in head and "d.setAttribute('data-theme', 'agora')" in head)
+          and "cl.href = 'classic.css?v=c8'" in head and "d.setAttribute('data-theme', 'agora')" in head)
     check("b. the Look sheet: Jarvis look AGORA / Classic Jarvis; palette entries; the voice phrases; the core key",
           'id="jlookSeg"' in page and 'data-jlook-k="classic"' in page and 'data-jlook-k="agora"' in page and "function setJLook(k)" in page
           and "Look: Classic Jarvis" in page and "bring back (the )?old (jarvis|look)" in page and "if (root.dataset.jlook === 'classic' && !olyOn()) return themeColors();" in page)
@@ -81,16 +81,16 @@ def part_browser():
             p.goto(url, wait_until="load")
             p.wait_for_function("document.documentElement.dataset.brain === 'module'", timeout=BK.limit_ms(30000))
             a = p.evaluate(st)
-            check("c. saved Classic: violet + black + Orbitron from the first paint, its sheet loaded", a["jlook"] == "classic" and a["c"] == "#a855f7" and a["bg"] == "rgb(0, 0, 0)"
+            check("c. saved Classic: graphite + black + Orbitron from the first paint, its sheet loaded", a["jlook"] == "classic" and a["c"] == "#7d8083" and a["bg"] == "rgb(0, 0, 0)"
                   and "Orbitron" in a["fh"] and a["sheet"], a)
             p.evaluate("() => { document.querySelector('#look').hidden = false; document.querySelector('[data-jlook-k=agora]').click(); }")
             b = p.evaluate(st)
-            check("c. AGORA: gold again, the choice saved ('agora': Classic is the default)", b["jlook"] == "" and b["c"] == "#c8a24a" and b["saved"] == "agora", b)
+            check("c. AGORA: the Renaissance silver again (12-15), the choice saved ('agora': Classic is the default)", b["jlook"] == "" and b["c"] == "#d7dbe1" and b["saved"] == "agora", b)
             p.evaluate("() => document.querySelector('[data-jlook-k=classic]').click()")
             p.wait_for_timeout(300)
             c = p.evaluate(st)
             pressed = p.evaluate("() => document.querySelector('[data-jlook-k=classic]').getAttribute('aria-pressed')")
-            check("c. Classic from the Look sheet: violet, saved, its button pressed", c["jlook"] == "classic" and c["c"] == "#a855f7" and c["saved"] is None and pressed == "true", (c, pressed))
+            check("c. Classic from the Look sheet: graphite, saved, its button pressed", c["jlook"] == "classic" and c["c"] == "#7d8083" and c["saved"] is None and pressed == "true", (c, pressed))
             p.evaluate("() => { document.querySelector('[data-jlook-k=agora]').click(); document.querySelector('#look').hidden = true; }")
             p.fill("#q", "classic Jarvis")
             p.press("#q", "Enter")

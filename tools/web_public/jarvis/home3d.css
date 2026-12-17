@@ -51,3 +51,10 @@ html:not([data-fx-set]) .sat::after { animation: none !important; }
 html[data-oly-scheme="light"] .bf-r p, html[data-oly-scheme="light"] .bf-one p, html[data-oly-scheme="light"] .bf-q p, html[data-oly-scheme="light"] .bf-h b { color: var(--txt); }
 .bf-one span, .bf-r span { text-transform: lowercase; } .bf-one span::first-letter, .bf-r span::first-letter { text-transform: uppercase; }
 .jbrief::before { font: 600 14px var(--fb); }
+
+/* LIGHT MODE (owner 2026-12-17: the light / dark switch, html[data-scheme="light"]): white orb badges with a soft shadow (green 5.0:1, gold 5.5:1,
+   slate 7.3:1 on white), white type on the red one; the quiet-hours fields and the briefing card on the light field with a soft shadow */
+html[data-scheme="light"] .sat i .sb { background: #ffffff; box-shadow: 0 1px 3px rgba(15, 23, 42, .18); }
+html[data-scheme="light"] .sat.bad i .sb { color: #ffffff; background: var(--bad); }
+html[data-scheme="light"] .qh input[type="time"] { background: #f3f6f9; border-color: #8b97a7; }
+html[data-scheme="light"] .jbrief { box-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 8px 22px -10px rgba(15, 23, 42, .16); }

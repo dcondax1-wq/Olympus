@@ -58,3 +58,34 @@
 
 @media (min-width: 700px) { .mg-stage { height: 420px; } .mg-cap { font-size: 16px; } .mg-sess span { font-size: 11.5px; } .mg-sess b { font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { .mglobe[data-mkt="open"] .mg-k i { animation: none; } .mg-stage canvas, .mg-ph { transition: none; } }
+
+/* LIGHT MODE (owner 2026-12-17: the light / dark switch, html[data-scheme="light"]): the same card in daylight. globe.js draws a pale steel-blue
+   planet with a blue limb and ink marks (blue night side, dark gold day side, green open sessions, no stars); the card is a soft sky-white with a
+   slate hairline; the tags, the clock and the session chips are white with ink type. Text: ink 15:1+, labels #4a5769 6.9:1+, open #15803d and
+   soon #8a6100 >= 4.6:1 on their chips. */
+html[data-scheme="light"] .mglobe { --mg-v: #0b5e97; --mg-g: #8a6100; --mg-m: #15803d; --mg-bg: #e9f0f7;
+  background: radial-gradient(120% 85% at 50% 42%, #fdfefe 0%, #f1f5fa 52%, var(--mg-bg) 100%); border-color: #d3dbe4; color: #0c141e;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 14px 36px -16px rgba(15, 40, 70, .22); }
+html[data-scheme="light"] .mglobe::before { background: radial-gradient(60% 40% at 50% 0%, rgba(11, 94, 151, .07), transparent 70%), radial-gradient(40% 30% at 85% 100%, rgba(138, 97, 0, .05), transparent 70%); }
+html[data-scheme="light"] .mg-ph { background: radial-gradient(circle at 36% 32%, rgba(255, 255, 255, .9), transparent 42%), radial-gradient(circle at 50% 50%, #e4ecf4 0%, #cfdbe8 64%, #b4c6d9 100%);
+  box-shadow: 0 0 0 1px rgba(11, 94, 151, .18), 0 0 40px 6px rgba(11, 94, 151, .10), inset -18px -14px 40px rgba(11, 79, 138, .14); }
+html[data-scheme="light"] .mg-k { color: #4a5769; }
+html[data-scheme="light"] .mg-k i, html[data-scheme="light"] .mglobe[data-mkt] .mg-k i { box-shadow: none; }
+html[data-scheme="light"] .mg-clock { color: #7a5600; background: rgba(255, 255, 255, .88); border-color: rgba(138, 97, 0, .42); }
+html[data-scheme="light"] .mg-tag { background: rgba(255, 255, 255, .92); border-color: #c3ccd7; box-shadow: 0 1px 2px rgba(15, 23, 42, .08), 0 4px 12px -4px rgba(15, 23, 42, .2); }
+html[data-scheme="light"] .mg-tag b { color: #0c141e; }
+html[data-scheme="light"] .mg-tag span { color: #4a5769; }
+html[data-scheme="light"] .mg-pin[data-st="open"] .mg-tag { border-color: rgba(21, 128, 61, .55); box-shadow: 0 0 0 1px rgba(21, 128, 61, .12), 0 4px 12px -4px rgba(15, 23, 42, .2); }
+html[data-scheme="light"] .mg-pin[data-st="soon"] .mg-tag { border-color: rgba(138, 97, 0, .5); }
+html[data-scheme="light"] .mg-pin[data-st="open"] .mg-tag span { color: #15803d; }
+html[data-scheme="light"] .mg-pin[data-st="soon"] .mg-tag span { color: #8a6100; }
+html[data-scheme="light"] .mg-cap { background: linear-gradient(180deg, rgba(243, 247, 251, 0), rgba(243, 247, 251, .94) 62%); color: #0c141e; text-shadow: none; }
+html[data-scheme="light"] .mg-cap small { color: #4a5769; }
+html[data-scheme="light"] .mg-sess { border-top-color: #dde4ec; background: rgba(255, 255, 255, .72); }
+html[data-scheme="light"] .mg-sess li { background: #ffffff; border-color: #d3dbe4; }
+html[data-scheme="light"] .mg-sess b { color: #0c141e; }
+html[data-scheme="light"] .mg-sess span { color: #4a5769; }
+html[data-scheme="light"] .mg-sess li[data-st="open"] { background: #effaf2; border-color: rgba(21, 128, 61, .5); }
+html[data-scheme="light"] .mg-sess li[data-st="open"] span { color: #15803d; }
+html[data-scheme="light"] .mg-sess li[data-st="soon"] { background: #fbf6ea; border-color: rgba(138, 97, 0, .45); }
+html[data-scheme="light"] .mg-sess li[data-st="soon"] span { color: #8a6100; }

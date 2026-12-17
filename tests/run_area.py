@@ -77,6 +77,8 @@ AREAS["jarvis"].append("jarvis_hud")      # night-jarvis 2026-12-13: the HUD (co
 AREAS["jarvis"].append("jarvis_answers")  # night-jarvis 2026-12-13: the 189-question bank (both pages, the exact number + an Open <page> link, >= 95%)
 AREAS["olympus"].append("pulse")         # day-arenas 2026-11-20: the shared prop-trader cards in the main apps (olympus/pulse.js), CLS 0, light + dark
 AREAS["olympus"].append("no_greek_theme")  # day-skin-shell 2026-12-15: no Greek serif / ornaments / purple on the owner's pages (static, seconds)
+AREAS["olympus"].append("theme_switch")    # lead 2026-12-17: the light / dark button on every page (renaissance/theme.js) + neon purple twins fresh (static, seconds)
+AREAS["olympus"].append("dash_intros")   # owner 2026-12-17: the Trading / Planner / JARVIS tab intros (renaissance/intro.js + intros/)
 AREAS["olympus"].append("archive_banners")  # day-archive 2026-11-20: the "Archived · data <date>, N days old -> live app" strip on every archived page (tools/archive_banners.py)
 AREAS["olympus"].append("olympus_nav")     # day-a11y 2026-11-21 ORGANIZE: link crawler (no 404), every app <= 2 taps from Home, Home > arena > app on every page, retired -> replacement
 AREAS["olympus"].append("home_six")        # day-a11y 2026-11-22: the app opens on the 6 main dashboards (gate/), More hides the rest, the installed app's launch lands on Home

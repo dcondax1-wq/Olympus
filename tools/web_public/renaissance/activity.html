@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="theme.js?v=1"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j9">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,10 +28,11 @@
 <main class="page">
   <header class="hq-top">
     <a class="brand" href="home.html" aria-label="Back to Olympus HQ">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#f1c14b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
       <span class="oe oe-still" data-emblem aria-hidden="true"></span>
       <span class="wordmark silver">OLYMPUS</span>
     </a>
+    <span class="thm-slot" data-theme-slot></span>
     <a class="btn-ghost" href="../nq/pchealth.html">Diagnostics</a>
   </header>
   <div data-botlight style="min-height:44px"></div><!-- the bot light (botlight.js, night-botlight) -->

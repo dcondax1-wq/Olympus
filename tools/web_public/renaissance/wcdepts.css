@@ -1,6 +1,6 @@
 /* PLANNER departments: Later (wctasks.js), Goals (wcgoals.js) and More with its 12 pages (wcmore.js, and the older plangoal / planlife /
    plancal views drawn inside them). Loaded AFTER wc.css and built only on its theme block (--wc-*: the font, the type scale, the spacing
-   scale, the colours): no colour or font size of its own.
+   scale, the colours, light and dark): no colour or font size of its own, so the dark theme (wc.css) needs nothing here.
    Night 12-17 (owner: "more organized ... not too techy or too dark ... everything very easily read and accessible"): rows 48 px with
    names that WRAP (never cut off), body text 16 px, second lines 14 px, nothing under 12 px, every tap a real 44 px box, ONE column under
    600 px, section headers in the .wc-panel / .wc-ph look, selected tabs filled with the accent, primary buttons in the accent. */
@@ -65,7 +65,7 @@
 .wd-new { display: inline-flex; align-items: center; justify-content: center; gap: var(--wc-s1); min-height: 44px; min-width: 44px; padding: 0 var(--wc-s4); border: 1px solid var(--wc-border);
   border-radius: 12px; background: var(--wc-surface); color: var(--wc-text); font: inherit; font-size: var(--wc-fs-row); font-weight: 600; white-space: nowrap; }
 .wd-new > span { display: inline-flex; align-items: center; gap: var(--wc-s1); }
-.wd-new svg { width: 18px; height: 18px; stroke-width: 2.1; color: var(--wc-blue); }
+.wd-new svg { width: 18px; height: 18px; stroke-width: 2.1; color: var(--wc-blue-i); }
 .wd-back:active, .wd-new:active { background: var(--wc-surface2); }
 
 /* ---------- Later: the overdue notice, search, quick add, filters, rows ---------- */
@@ -93,14 +93,14 @@
 /* ---------- Goals overview: the main goal card ---------- */
 .wd-main { padding: var(--wc-pad); }
 .wd-mtop { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: var(--wc-s3); align-items: start; }
-.wd-mtop > svg { width: 28px; height: 28px; color: var(--wc-blue); stroke-width: 1.7; margin-top: var(--wc-s2); }
+.wd-mtop > svg { width: 28px; height: 28px; color: var(--wc-blue-i); stroke-width: 1.7; margin-top: var(--wc-s2); }
 .wd-mtx { min-width: 0; display: flex; flex-direction: column; gap: var(--wc-s1); }
 .wd-eyerow { display: flex; align-items: center; justify-content: space-between; gap: var(--wc-s2); min-height: 44px; }
 .wd-eye { font-size: var(--wc-fs-small); line-height: 18px; font-weight: 600; color: var(--wc-blue-t); }
 .wd-kind { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 var(--wc-s3); border: 1px solid var(--wc-border); border-radius: var(--wc-r-s);
   background: var(--wc-surface); color: var(--wc-text); font: inherit; font-size: var(--wc-fs-meta); font-weight: 600; white-space: nowrap; }
 .wd-kind > span { display: inline-flex; align-items: center; gap: var(--wc-s1); }
-.wd-kind svg { width: 16px; height: 16px; color: var(--wc-blue); }
+.wd-kind svg { width: 16px; height: 16px; color: var(--wc-blue-i); }
 .wd-kind:active { background: var(--wc-surface2); }
 .wd-mtx h3 { margin: 0; font-size: var(--wc-fs-panel); line-height: 24px; font-weight: 700; letter-spacing: -0.01em; color: var(--wc-text); overflow-wrap: anywhere; }
 .wd-mtx p { font-size: var(--wc-fs-meta); line-height: 20px; color: var(--wc-text2); overflow-wrap: anywhere; }
@@ -129,7 +129,7 @@
 .wd-dot { position: relative; z-index: 1; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; padding: 0; color: var(--wc-on-blue); border-radius: var(--wc-r-s); }
 .wd-dot i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--wc-box); background: var(--wc-surface); }
 .wd-dot i svg { width: 14px; height: 14px; stroke-width: 3.2; opacity: 0; }
-.wd-ms > li.done .wd-dot i { background: var(--wc-green-t); border-color: var(--wc-green-t); }
+.wd-ms > li.done .wd-dot i { background: var(--wc-done); border-color: var(--wc-done); }
 .wd-ms > li.done .wd-dot i svg { opacity: 1; }
 .wd-dot:active i { transform: scale(.92); }
 .wd-mst { min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: var(--wc-s2) 0; }
@@ -175,7 +175,7 @@
 .wd-page .wd-alt.m { border-left-color: var(--wc-border); color: var(--wc-text2); }
 .wd-page .wd-alt.wd-altb { display: flex; align-items: center; gap: var(--wc-s2); width: calc(100% - 28px); min-height: 44px; border-top: 0; border-right: 0; border-bottom: 0; background: none; text-align: left;
   font: inherit; font-size: var(--wc-fs-row); cursor: pointer; }
-.wd-altb svg { width: 16px; height: 16px; color: var(--wc-blue); flex: 0 0 auto; }
+.wd-altb svg { width: 16px; height: 16px; color: var(--wc-blue-i); flex: 0 0 auto; }
 .wd-altb:active { background: var(--wc-surface2); }
 
 /* the Roadmap tab (every dated step by month) */
@@ -190,7 +190,7 @@
 .wd-pcard:active { background: var(--wc-surface2); }
 .wd-pcard .wc-prog { margin: 0; }
 .wd-pt { display: flex; align-items: center; gap: var(--wc-s2); min-width: 0; }
-.wd-pt svg { width: 20px; height: 20px; flex: 0 0 auto; color: var(--wc-blue); }
+.wd-pt svg { width: 20px; height: 20px; flex: 0 0 auto; color: var(--wc-blue-i); }
 .wd-pt b { flex: 1 1 auto; min-width: 0; font-size: var(--wc-fs-row); line-height: var(--wc-lh-row); font-weight: 650; overflow-wrap: anywhere; }
 
 /* ---------- the More hub: the 12 departments in 4 groups ---------- */

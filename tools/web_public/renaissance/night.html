@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="theme.js?v=1"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,7 +13,9 @@
 <title>Night report</title>
 <!-- Claude's night report (12-14, owner 12-13: "a full report ... push to the dashboard"). Static, plain words, $; linked from the JARVIS tab. -->
 <style>
-:root{--bg:#000;--card:#121518;--line:#2f3235;--line2:#3b3e41;--glow:#7a7d80;--gold:#f1c14b;--mint:#77db89;--red:#e07a7a;--text:#e7eaed;--mute:#9fa2a5}
+:root{--bg:#000;--card:#000;--line:rgba(168,85,247,.38);--line2:rgba(168,85,247,.6);--glow:#A855F7;--gold:#C084FC;--amber:#f1c14b;--mint:#77db89;--red:#ff8a8a;--text:#F7F2FF;--mute:#B1A9C4;--rule:rgba(168,85,247,.2);--code:#14101C;--thm-ink:#E9D5FF;--thm-line:rgba(168,85,247,.6);--thm-bg:#000;--thm-focus:#C084FC}
+/* neon purple (owner 2026-12-17 "I like neon purple as the main one"): black page and cards, purple only as lines and accent; light = white */
+:root[data-theme="light"]{--bg:#FFFFFF;--card:#FFFFFF;--line:rgba(126,34,206,.28);--line2:rgba(126,34,206,.5);--glow:#7E22CE;--gold:#7E22CE;--amber:#8a5a00;--mint:#15803d;--red:#b42318;--text:#15111C;--mute:#5B5468;--rule:rgba(126,34,206,.16);--code:#F4F4F7;--thm-ink:#7E22CE;--thm-line:rgba(126,34,206,.45);--thm-bg:#FFFFFF;--thm-focus:#7E22CE}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Inter,-apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 main{max-width:720px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
@@ -23,20 +26,20 @@ h1{font-size:28px;line-height:1.15;margin:8px 0 4px;letter-spacing:-.01em}
 .when{color:var(--mute);font-size:14px;margin:0 0 16px}
 h2{font-size:18px;margin:26px 0 10px;color:var(--gold)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0}
-.lead{border-color:var(--line2);box-shadow:0 0 0 1px rgba(122,125,128,.15)}
+.lead{border-color:var(--line2);box-shadow:0 0 0 1px rgba(168,85,247,.12),0 4px 22px rgba(168,85,247,.16)}
 table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:left;vertical-align:top;padding:9px 8px;border-top:1px solid #232629}
+th,td{text-align:left;vertical-align:top;padding:9px 8px;border-top:1px solid var(--rule)}
 th{color:var(--mute);font-weight:600;font-size:13px;border-top:0}
 td:first-child{font-weight:600;width:34%}
-.ok{color:var(--mint);font-weight:600}.no{color:var(--red);font-weight:600}.wait{color:var(--gold);font-weight:600}
+.ok{color:var(--mint);font-weight:600}.no{color:var(--red);font-weight:600}.wait{color:var(--amber);font-weight:600}
 ol,ul{padding-left:20px;margin:6px 0}li{margin:6px 0}
 .small{font-size:14px;color:var(--mute)}
-code{background:#1c1f22;border-radius:6px;padding:1px 6px;font-size:14px;word-break:break-all}
+code{background:var(--code);border-radius:6px;padding:1px 6px;font-size:14px;word-break:break-all}
 </style>
 </head>
 <body>
 <main>
-  <div class="top"><a class="back" href="more.html">‹ JARVIS</a></div>
+  <div class="top"><a class="back" href="more.html">‹ JARVIS</a><span class="thm-slot" data-theme-slot></span></div>
   <div data-botlight style="min-height:44px"></div>
   <h1>Night report</h1>
   <p class="when">Monday December 14, 5 AM ET · by Claude · your bot and accounts were not touched</p>

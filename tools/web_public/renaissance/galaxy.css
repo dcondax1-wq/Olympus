@@ -1,5 +1,8 @@
 /* GALAXY - NQ Trading accounts (Bots HQ, MFFU center). Owner 2026-12-15 ("no purple", "NQ should have an NQ theme"): drawn in the NQ
-   Summit palette (twowords.css): page #0f1012, cards #1a1b1e, lines #2a2d31, text #eef0f3, gold #f1c14b accents, the sky photo in grayscale. */
+   Summit palette (twowords.css): page #0f1012, cards #1a1b1e, lines #2a2d31, text #eef0f3, gold #f1c14b accents, the sky photo in grayscale.
+   LIGHT (owner 2026-12-17, the light / dark switch; theme.js sets <html data-theme>): the same accounts look in daylight, at the end of this
+   file: page #f4f5f7, white cards on soft shadows, ink #121417, labels #545a62, hairlines, the gold as deep amber #8a5d00, green #12753c /
+   red #b42318 money (4.5:1 on white), the header sky as white clouds (assets/galaxy-light.jpg, made from the same photo). */
 body.t-galaxy {
   --bg: #0f1012; --s1: #16171a; --s2: #1a1b1e; --s3: #222428;
   --text: #eef0f3; --muted: #a7acb3; --faint: #80858d;
@@ -7,6 +10,7 @@ body.t-galaxy {
   --line: rgba(238, 240, 243, .09); --line2: rgba(238, 240, 243, .16);
   --pos: #4FC38A; --neg: #E5675F;
   --tab-bg: rgba(15, 16, 18, .84); --tab-line: #2a2d31; --tab-on: #f1c14b; --tab-off: #a7acb3;
+  --thm-ink: #eef0f3; --thm-line: #6c7179; --thm-bg: rgba(15, 18, 21, .66); --thm-focus: #f1c14b;   /* the light / dark button (theme.js) */
   background: var(--bg);
 }
 .t-galaxy .card { background: linear-gradient(180deg, rgba(23, 26, 29, .92) 0%, rgba(15, 18, 21, .92) 100%); border: 1px solid var(--line); border-radius: 20px; box-shadow: inset 0 1px 0 rgba(174, 177, 180, .06); }
@@ -19,9 +23,11 @@ body.t-galaxy {
 .gx-hero::before { content: ""; position: absolute; inset: 0; background: url(assets/galaxy.jpg) 22% 45% / cover no-repeat; opacity: .62; filter: grayscale(1) contrast(1.05); }   /* the Summit treatment: the sky in grayscale */
 .gx-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15, 16, 18, .05) 0%, rgba(15, 16, 18, .2) 45%, rgba(15, 16, 18, .7) 80%, #0f1012 100%); }
 .gx-hero > * { position: relative; z-index: 1; }
-.gx-top { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
-.back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 14px; color: var(--muted); }
-.fresh { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 999px; font-size: 12px; color: #d3d6d9; background: rgba(15, 18, 21, .66); border: 1px solid var(--line2); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.gx-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; }
+.back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 14px; color: var(--muted); flex: 0 0 auto; white-space: nowrap; }
+/* the PC's word: one line in a 30 px pill; a long one (no PC report) wraps inside a rounded box instead of spilling out of it (2026-12-17) */
+.fresh { display: inline-flex; align-items: center; gap: 6px; min-width: 0; min-height: 30px; padding: 6px 10px; border-radius: 15px; font-size: 12px; line-height: 16px; color: #d3d6d9; background: rgba(15, 18, 21, .66); border: 1px solid var(--line2); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.fresh i { flex: 0 0 auto; }
 .fresh i { width: 6px; height: 6px; border-radius: 3px; background: #E8B04B; }
 .quote { display: flex; flex-direction: column; gap: 4px; padding: 56px 0 14px; }
 .quote .px { text-shadow: 0 2px 24px rgba(15, 16, 18, .6); }
@@ -97,3 +103,37 @@ svg.candles { width: 100%; height: 230px; }
 .facts b.pos { color: var(--pos, #4FC38A); } .facts b.neg { color: var(--neg, #F0968F); }
 .card .empty { margin: 0; padding: 18px 16px; }
 .amt.pos { color: var(--pos, #4FC38A); } .amt.neg { color: var(--neg, #F0968F); }
+
+/* ------------------------------------------------------------------ LIGHT: the accounts in daylight (theme.js, <html data-theme="light">) */
+:root[data-theme="light"] body.t-galaxy {
+  --bg: #f4f5f7; --s1: #ffffff; --s2: #ffffff; --s3: #eef0f3;
+  --text: #121417; --muted: #545a62; --faint: #5c626b;
+  --accent: #8a5d00; --accent-hi: #7a5200; --accent-ink: #ffffff;
+  --line: rgba(18, 20, 24, .1); --line2: rgba(18, 20, 24, .17);
+  --pos: #12753c; --neg: #b42318;
+  --tab-bg: rgba(246, 247, 249, .88); --tab-line: #dcdfe3; --tab-on: #8a5d00; --tab-off: #545a62;
+  --thm-ink: #121417; --thm-line: #6b717a; --thm-bg: rgba(255, 255, 255, .72); --thm-focus: #8a5d00;   /* ring 3:1 on the cloud header */
+}
+:root[data-theme="light"] .t-galaxy .card { background: #fff; border-color: rgba(18, 20, 24, .08); box-shadow: 0 1px 2px rgba(16, 18, 22, .05), 0 8px 24px rgba(16, 18, 22, .05); }
+:root[data-theme="light"] .t-galaxy .subnav a { background: #fff; }
+:root[data-theme="light"] .gx-hero::before { background-image: url(assets/galaxy-light.jpg); opacity: 1; filter: none; }
+:root[data-theme="light"] .gx-hero::after { background: linear-gradient(180deg, rgba(244, 245, 247, 0) 0%, rgba(244, 245, 247, .18) 45%, rgba(244, 245, 247, .72) 80%, #f4f5f7 100%); }
+:root[data-theme="light"] .fresh { color: #2f343b; background: rgba(255, 255, 255, .74); border-color: rgba(18, 20, 24, .14); }
+:root[data-theme="light"] .fresh i { background: #a86b00; }
+:root[data-theme="light"] .fresh.ok i { background: #12753c; }
+:root[data-theme="light"] .side { background: rgba(18, 117, 60, .09); color: #12753c; }
+:root[data-theme="light"] .side.dn { background: rgba(180, 35, 24, .08); color: #b42318; }
+:root[data-theme="light"] .bar, :root[data-theme="light"] .tf { background: #e4e7eb; }
+:root[data-theme="light"] .bar i { background: linear-gradient(90deg, #8b9199, #545a62); }
+:root[data-theme="light"] .state { color: #12753c; background: rgba(18, 117, 60, .08); border-color: rgba(18, 117, 60, .28); }
+:root[data-theme="light"] .state i { background: #12753c; }
+:root[data-theme="light"] .state.st-down { color: #b42318; } :root[data-theme="light"] .state.st-down i { background: #b42318; }
+:root[data-theme="light"] .imp { color: #b42318; background: rgba(180, 35, 24, .07); border-color: rgba(180, 35, 24, .28); }
+:root[data-theme="light"] .imp.own { color: var(--accent-hi); background: rgba(134, 137, 140, .12); border-color: var(--line2); }
+:root[data-theme="light"] .state.st-trade i { background: #a86b00; } :root[data-theme="light"] .state.st-none i { background: #7d838c; }
+:root[data-theme="light"] .tf button[aria-pressed="true"] { background: #fff; box-shadow: 0 1px 2px rgba(16, 18, 22, .1), inset 0 0 0 1px var(--line); }
+:root[data-theme="light"] .quote .px { text-shadow: 0 1px 16px rgba(255, 255, 255, .8); }
+:root[data-theme="light"] .quote .sym { color: #3d434b; }
+:root[data-theme="light"] .facts { background: #f6f7f9; }
+:root[data-theme="light"] .orb { box-shadow: 0 0 0 1px rgba(18, 20, 24, .12), 0 6px 18px rgba(18, 20, 24, .14); }
+:root[data-theme="light"] .orb.b2 { box-shadow: 0 0 0 1px rgba(18, 117, 60, .22), 0 6px 18px rgba(18, 117, 60, .16); }

@@ -5,12 +5,15 @@
      the footer         the bots: green all armed, red a bot down (no accent while it waits)
      other accounts     green: a gain since start
    plus one pink NQ line in the top row (the PC's own bars, drawn on once). Every label stays >= 12 px (this page's rule: no text under 12 px).
-   Panels over the mountain are near-black glass so the peak still shows faintly through. */
+   Panels over the mountain are near-black glass so the peak still shows faintly through.
+   LIGHT (2026-12-17, the light / dark switch): white glass panels over the misted peak, hairlines, ink mono numerals, the same one accent per
+   panel in its deep daylight shade (hud.css light tokens), the data room bar as white glass with a teal NQ (#0e7490); at the end of the file. */
 
-/* the top line: NQ price + the ET clock in the HUD mono; the NQ line sits between them (zero height of its own) */
+/* the top line: NQ price + the ET clock in the HUD mono; the NQ line between them (it takes the room left, up to 240 px, centred), the
+   light / dark button at the end */
 html.tw .tw-hd { font-family: var(--hud-mono); font-size: 12px; line-height: 16px; letter-spacing: .12em; }
 html.tw #twPx { color: var(--hud-text); }
-canvas.tw-nq.hud-spark { position: relative; z-index: 1; width: clamp(56px, calc(100% - 236px), 240px); height: 20px; margin: -20px auto 0;
+canvas.tw-nq.hud-spark { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; width: auto; max-width: 240px; height: 20px; margin: 0 auto;
   pointer-events: none; opacity: 0; transition: opacity 240ms ease; }
 canvas.tw-nq.is-on { opacity: .95; }
 
@@ -53,10 +56,25 @@ canvas.tw-nq.is-on { opacity: .95; }
 .tw-accs.hud-panel .tw-msg { padding: 14px 0; border-bottom: 0; font-size: 12px; line-height: 18px; color: var(--hud-dim); }
 
 /* the Data room entry (night-1217-dataroom): one hairline bar under the NQ line, 44 px, mono label + plain words */
-.tw-room { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 4px 0 8px; padding: 0 12px;
+.tw-room { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 0 0 4px; padding: 0 12px;
   border: 1px solid #3a3a3a; background: rgba(0, 0, 0, .55); color: #ededed; text-decoration: none; }
 .tw-room-k { font: 500 12px/16px ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; color: #a8a8a8; }
 .tw-room-k b { color: #38e8ff; font-weight: 600; }
 .tw-room-v { font-size: 14px; line-height: 20px; font-weight: 600; color: #f4f6f8; white-space: nowrap; }
 .tw-room:active { background: rgba(56, 232, 255, .12); }
 .tw-room:focus-visible { outline: 2px solid #38e8ff; outline-offset: 2px; }
+
+/* ------------------------------------------------------------------ LIGHT (theme.js, <html data-theme="light">) */
+:root[data-theme="light"].tw .tw-money.hud-panel, :root[data-theme="light"].tw .tw-foot.hud-panel {
+  background-color: rgba(255, 255, 255, .8); box-shadow: 0 1px 2px rgba(16, 18, 22, .05), 0 8px 24px rgba(16, 18, 22, .06); }
+:root[data-theme="light"].tw [data-tw] .tw-money.hud-nums .hud-num.is-accent b,
+:root[data-theme="light"].tw .tw-foot.hud-nums #twBots[data-lvl="ok"], :root[data-theme="light"].tw .tw-foot.hud-nums #twBots[data-lvl="bad"],
+:root[data-theme="light"].tw .tw-accs.hud-panel .pl.is-up { text-shadow: none; }
+:root[data-theme="light"].tw .tw-accs.hud-panel { box-shadow: 0 1px 2px rgba(16, 18, 22, .04), 0 6px 20px rgba(16, 18, 22, .04); }
+:root[data-theme="light"].tw .tw-accs.hud-panel .tw-acc:active { background: #eef0f3; }
+:root[data-theme="light"].tw .tw-room { border-color: #c7ccd2; background: rgba(255, 255, 255, .78); color: #121417; }
+:root[data-theme="light"].tw .tw-room-k { color: #545a62; }
+:root[data-theme="light"].tw .tw-room-k b { color: #0e7490; }
+:root[data-theme="light"].tw .tw-room-v { color: #121417; }
+:root[data-theme="light"].tw .tw-room:active { background: rgba(14, 116, 144, .1); }
+:root[data-theme="light"].tw .tw-room:focus-visible { outline-color: #0e7490; }

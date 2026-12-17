@@ -173,6 +173,8 @@ def site(tmp, name, parts):
     shutil.copytree(JV, os.path.join(base, "jarvis"))
     shutil.copytree(KS, os.path.join(base, "kalshi"))
     shutil.copytree(os.path.join(os.path.dirname(JV), "olympus"), os.path.join(base, "olympus"))   # the OLYMPUS theme engine
+    os.makedirs(os.path.join(base, "renaissance"))      # the light / dark switch (owner 2026-12-17): ../renaissance/theme.js in Jarvis's head
+    shutil.copy(os.path.join(os.path.dirname(JV), "renaissance", "theme.js"), os.path.join(base, "renaissance", "theme.js"))
     for f in PARTS:
         dst = os.path.join(base, "jarvis", f)
         if parts == "none" and os.path.exists(dst):

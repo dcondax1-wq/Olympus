@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="theme.js?v=1"></script><!-- the light / dark switch (owner 2026-12-17): sets <html data-theme> before the first paint; the button sits right of the bot light -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j9">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -30,7 +31,7 @@
       <a class="back" href="trading.html"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>NQ Trading</a>
       <span class="fresh" id="fresh"><i></i><span id="freshT">Checking the PC…</span></span>
     </div>
-    <div data-botlight style="min-height:44px"></div><!-- the bot light (botlight.js, night-botlight) -->
+    <div class="gx-row"><div data-botlight style="min-height:44px"></div><span class="thm-slot" data-theme-slot></span></div><!-- the bot light (botlight.js, night-botlight) + the light / dark button, top right of the header -->
     <div class="hero-t">
       <span class="core3d rapid" aria-hidden="true"><i></i><i></i><b></b></span>
       <div style="min-width:0">

@@ -22,7 +22,12 @@ const W = window, DOC = document;
 export const Q = new URLSearchParams(location.search);
 export const REC = Q.has('rec');
 export const THEME = Q.get('theme') === 'light' ? 'light' : 'dark';
-export const PAGE_BG = THEME === 'light' ? '#f3f2ef' : '#0f1012';   // trading.html's own background (twowords.css), and its light twin
+const PARENT_BG = (() => {   // framed over the page: end on the page's own colour, read from it (same origin), so the last frame equals the page
+  try { if (!(W.parent && W.parent !== W)) return null; const c = getComputedStyle(W.parent.document.body).backgroundColor;
+    const m = /rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?\)/.exec(c || ''); if (!m || (m[4] !== undefined && +m[4] < 0.99)) return null;
+    return '#' + [m[1], m[2], m[3]].map((v) => ('0' + (+v).toString(16)).slice(-2)).join(''); } catch (e) { return null; }
+})();
+export const PAGE_BG = PARENT_BG || (THEME === 'light' ? '#f4f5f7' : '#0f1012');   // else trading.html's own background (twowords.css), and its light twin
 const FRAMED = W.parent && W.parent !== W;
 export const OUT = 0.32;                                              // the dissolve (s)
 const VEIL = 0.36;                                                    // light theme: fade through the page colour first (s)
@@ -133,10 +138,13 @@ async function live() {
   try {
     const [R, DR] = await Promise.all([import('../ren-live.js'), import('../dataroom/core.js?v=4').catch(() => null)]);
     if (DR && DR.H && DR.H.hidden) roomHidden = DR.H.hidden;
+    /* framed over a page that already holds the live numbers (its window.REN.last, same origin): use them at once, the very numbers the
+       page under the intro shows (no second fetch, no 1.2 s wait, and the same accounts as the page: never 2 of 5 because the slim copy came first) */
+    let P = null; try { if (FRAMED) { const L0 = W.parent.REN && W.parent.REN.last; if (L0 && L0.m && L0.raw && L0.raw.lite) P = L0; } } catch (e) { /* other origin */ }
     let early = null;
-    const raw = await Promise.race([R.load((e) => { early = e; }), new Promise((r) => setTimeout(() => r(null), 1200))]);
+    const raw = P ? P.raw : await Promise.race([R.load((e) => { early = e; }), new Promise((r) => setTimeout(() => r(null), 1200))]);
     const src = raw || early; if (!src) return null;
-    const m = R.model(src, Date.now() / 1000), lite = src.lite || {};
+    const m = P ? P.m : R.model(src, Date.now() / 1000), lite = src.lite || {};
     const ar = lite.ar && typeof lite.ar === 'object' ? lite.ar : {};
     const mf = lite.mf && Array.isArray(lite.mf.a) ? lite.mf.a : [];
     const botName = (W.OLYMPUS_NAMES && W.OLYMPUS_NAMES.bot) || 'Zlarior';

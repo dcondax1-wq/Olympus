@@ -1,0 +1,70 @@
+"""The dashboard intros (owner 2026-12-17: "I also want an intro specific to each dashboard ... a really well made one for planner,
+Jarvis, and trading"): renaissance/intro.js plays one of renaissance/intros/*.html full screen over Trading, Planner and the JARVIS tab
+(more.html) the first time the tab opens after the app starts. Static checks only (about 1 s):
+
+    python -X utf8 -m tests.test_dash_intros
+
+a. each tab page loads intro.js?v= right at the top of <body> (not deferred, so the cover is up before the first paint) with a
+   data-intro that exists and its own data-intro-id; nothing else loads intro.js.
+b. intro.js: listens only to its own frame on this origin, gives the page back (3.5 s no start, 9 s cap), plays once per launch
+   (sessionStorage), and stays off for Reduce Motion, framed pages, test browsers, offline and ?intro=0.
+c. every intro (intros/*.html + the kits): only local files (no outside host but the planner's Google font), says intro-start / intro-done to location.origin,
+   never loads theme.js (the theme comes from the page as ?theme=), no hidden bot name, no account-like number, no secrets.
+"""
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from tests import agora_kit as AK  # noqa: E402
+
+check = AK.check
+REN = os.path.join(AK.WEB, "renaissance")
+WIRED = {"trading.html": "trading", "planner.html": "planner", "more.html": "jarvis"}
+FONTS = ("https://fonts.googleapis.com", "https://fonts.gstatic.com")   # the planner's own font (Inter), as on the planner page
+MATH = {"4294967296", "2147483000", "171217", "300000"}                 # 2^32 (the seeded random), a top z-index, a random seed, 5 min in ms: not account numbers
+
+
+def read(*p):
+    with open(os.path.join(REN, *p), encoding="utf-8") as f:
+        return f.read()
+
+
+def static():
+    for page, iid in WIRED.items():
+        h = read(page)
+        m = re.search(r'<body[^>]*>\s*<script src="intro\.js\?v=\w+" data-intro="(intros/[\w-]+\.html)(\?[\w=&-]*)?" data-intro-id="([\w-]+)"></script>', h)
+        check(f"a. {page}: intro.js?v= first thing in <body>, not deferred, data-intro = an intro that exists, id '{iid}', loaded once",
+              m and os.path.isfile(os.path.join(REN, m.group(1))) and m.group(3) == iid and h.count('src="intro.js') == 1, m.groups() if m else None)
+    others = [f for f in os.listdir(REN) if f.endswith(".html") and f not in WIRED and 'src="intro.js' in read(f)]
+    check("a. no other page loads intro.js (the Data tab keeps its own film)", not others, others)
+
+    js = read("intro.js")
+    check("b. intro.js: only its own frame on this origin is heard; intro-start / intro-done; the page back after 3.5 s without a start, 9 s at most",
+          "e.source !== fr.contentWindow" in js and "e.origin !== location.origin" in js and "'intro-start'" in js and "'intro-done'" in js
+          and "3500" in js and "9000" in js and "innerHTML" not in js)
+    check("b. intro.js: once per launch (sessionStorage 'oly.intro.<id>'), off for ?intro=0, Reduce Motion, framed, test browsers, offline, the still tier",
+          "sessionStorage" in js and "'oly.intro.'" in js and "intro=([01])" in js and "prefers-reduced-motion: reduce" in js and "navigator.webdriver" in js
+          and "navigator.onLine === false" in js and "framed" in js and "OlyPerf" in js)
+
+    files = sorted(f for f in os.listdir(os.path.join(REN, "intros")) if f.endswith((".html", ".js")))
+    bad = []
+    for f in files:
+        t = read("intros", f)
+        hosts = sorted(u for u in set(re.findall(r"https?://[^\s\"'`)<>]+", t)) - {"http://www.w3.org/2000/svg"} if not u.startswith(FONTS))
+        if hosts:
+            bad.append((f, "host", hosts[:3]))
+        if "theme.js" in t:
+            bad.append((f, "theme.js"))
+        long_numbers = set(re.findall(r"(?<![\w.#-])\d{6,}(?![\w-])", t)) - MATH
+        if re.search(r"blitz", t, re.I) or long_numbers or re.search(r"(api[_-]?key|token|password)\s*[:=]\s*['\"]\w", t, re.I):
+            bad.append((f, "private"))
+    kits = [f for f in files if f.endswith("-kit.js")]
+    says = all("location.origin" in read("intros", k) and "intro-done" in read("intros", k) for k in kits)
+    check(f"c. the intros ({len(files)} files, {len(kits)} kits): local files only (+ the Google font), intro-start / intro-done to location.origin, no theme.js, nothing private",
+          len(kits) == 3 and says and not bad, bad[:6])
+
+
+if __name__ == "__main__":
+    static()
+    AK.finish()

@@ -2,7 +2,9 @@
    The kit is renaissance/hud.css (+ hud.js); this file only places it on this page. The chrome stays the area's own: galaxy.css + hq.css
    (the gx-hero header, the bot tabs, the tab bar). Panels: pure black, 1 px hairlines, corner brackets, system mono, tiny UPPERCASE
    labels, one row of big numerals, ONE accent per panel (pink = the "why now" hero, green = running / up, red = down / risk).
-   Account names keep their own case. Phone first (390 / 375): no sideways scroll, 44 px taps; motion = the kit's (transform / opacity). */
+   Account names keep their own case. Phone first (390 / 375): no sideways scroll, 44 px taps; motion = the kit's (transform / opacity).
+   LIGHT (owner 2026-12-17, the light / dark switch, theme.js): the kit's light tokens (hud.css) do most of it: white panels, hairlines,
+   ink numerals, deep pink / green / red. The few colours set here (white headline, light greys, black buttons) get their light pair at the end. */
 .bh .bh-col { gap: 16px; }
 .bh .bh-panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 10px 12px 12px; overflow: hidden; }
 .bh .bh-box { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
@@ -34,7 +36,7 @@
 .bh .bh-nums .hud-num { padding: 9px 8px 8px; }
 .bh .bh-nums .hud-num:first-child { padding-left: 12px; }
 .bh .bh-nums .hud-num b { font-size: 21px; transition: none !important; }   /* bots.js fits a long value to its column: measured at once, never mid-transition */
-.bh .bh-nums .hud-num small.bh-sub { color: var(--hud-faint); letter-spacing: .08em; }
+.bh .bh-nums .hud-num small.bh-sub { color: var(--hud-dim); letter-spacing: .08em; }   /* dim, not faint: 4.5:1 for the small second line (AA) */
 
 /* key / value rows */
 .bh .bh-kv { margin: 0; display: flex; flex-direction: column; }
@@ -56,7 +58,7 @@
 /* cushion meters (room left before MFFU's trailing floor, out of the max loss limit) */
 .bh .bh-meters { display: flex; flex-direction: column; gap: 10px; }
 .bh .bh-meter { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.bh .bh-meter.is-bad { --hud-accent: var(--hud-red); --hud-glow: rgba(255, 59, 59, .45); }
+.bh .bh-meter.is-bad { --hud-accent: var(--hud-red); --hud-glow: var(--hud-red-glow, rgba(255, 59, 59, .45)); }
 .bh .bh-meter-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
 .bh .bh-meter-k { min-width: 0; font-family: var(--hud-mono); font-size: 12px; line-height: 16px; letter-spacing: .02em; color: #d6d6d6; overflow-wrap: anywhere; }
 .bh .bh-meter-top b { flex: 0 0 auto; font-family: var(--hud-mono); font-size: 13px; line-height: 16px; font-weight: 500; color: var(--hud-accent); font-variant-numeric: tabular-nums; }
@@ -100,7 +102,7 @@
 .bh .bh-ok.unk { background: transparent; color: var(--hud-dim); box-shadow: inset 0 0 0 1px var(--hud-line2); }
 
 /* tick strips: data connection (green = OK whatever the panel's accent) and each closed trade */
-.bh .hud-ticks.bh-health { height: 10px; --hud-accent: var(--hud-green); --hud-glow: rgba(61, 255, 143, .4); }
+.bh .hud-ticks.bh-health { height: 10px; --hud-accent: var(--hud-green); --hud-glow: var(--hud-green-glow, rgba(61, 255, 143, .4)); }
 .bh .hud-ticks.bh-results { height: 34px; padding-bottom: 1px; border-bottom: 1px solid var(--hud-line); }
 
 /* notes, empty states, buttons */
@@ -126,3 +128,19 @@
 @media (prefers-reduced-motion: reduce) {
   .bh .bh-btn:active { transform: none; }
 }
+
+/* LIGHT (theme.js, <html data-theme="light">): the page's own colours in daylight; the kit tokens come from hud.css */
+:root[data-theme="light"] .bh #whyH { color: var(--hud-text); text-shadow: none; }
+:root[data-theme="light"] .bh #whyS { color: #3d434b; }
+:root[data-theme="light"] .bh .bh-kv dt.nm, :root[data-theme="light"] .bh .bh-meter-k { color: #2f343b; }
+:root[data-theme="light"] .bh .bh-meter p.warn { color: var(--hud-red); }
+:root[data-theme="light"] .bh .bh-spark svg.spark { background-image: linear-gradient(rgba(18, 20, 24, .05) 1px, transparent 1px); }
+:root[data-theme="light"] .bh .bh-spark svg.spark polyline { filter: none; }
+:root[data-theme="light"] .bh .bh-spark svg.spark line { stroke: rgba(18, 20, 24, .3); }
+:root[data-theme="light"] .bh .bh-tx b { color: var(--hud-text); }
+:root[data-theme="light"] .bh .bh-amt.pos, :root[data-theme="light"] .bh .bh-amt.neg { text-shadow: none; }
+:root[data-theme="light"] .bh .bh-ok { color: #fff; box-shadow: none; }
+:root[data-theme="light"] .bh .bh-ok.wn { background: #6b717a; }
+:root[data-theme="light"] .bh .bh-ok.unk { color: var(--hud-dim); }
+:root[data-theme="light"] .bh .bh-btn { background: #fff; }
+:root[data-theme="light"] .bh .bh-panel { box-shadow: 0 1px 2px rgba(16, 18, 22, .04), 0 6px 20px rgba(16, 18, 22, .04); }

@@ -13,6 +13,8 @@
   const S = { ctx: null, key: 'lit', done: false, scanned: false, wave: null, waveKey: '' };
   const KEYS = ['lit', 'atlas', 'rapid'];
   const PINK = '#ff2e7e', RED = '#ff3b3b';
+  /** the hero's accent as the theme paints it (hud.css: #ff2e7e / #ff3b3b dark, #c3125a / #b42318 light, owner 2026-12-17) */
+  const ink = (name, dflt) => { try { const v = getComputedStyle(document.body).getPropertyValue(name).trim(); return /^#[\da-f]{6}$/i.test(v) ? v : dflt; } catch (e) { return dflt; } };
   const ACCENTS = ['hud-pink', 'hud-green', 'hud-red'];
   const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 
@@ -92,7 +94,8 @@
     c.textContent = F.state === 'none' ? 'No report' : F.down ? (F.code === 'DOWN' ? 'Bot down' : 'Silent') : F.state === 'live' ? 'Live' : 'Old report';
     c.className = 'hud-chip ' + (F.state === 'live' && !F.down ? 'is-pink' : F.down ? 'is-red' : 'is-ghost');
     $('whyH').textContent = v.why.head; $('whyS').textContent = v.why.sub; $('whySrc').textContent = 'From: ' + v.why.src;
-    wave(bad ? RED : PINK, F.state === 'live' && !bad);
+    S.waveBad = bad; S.waveFlow = F.state === 'live' && !bad;
+    wave(bad ? ink('--hud-red', RED) : ink('--hud-pink', PINK), S.waveFlow);
   }
   /** the page's ONE endless effect: the kit's particle ribbon; flows while the PC reports live, a still frame otherwise */
   function wave(color, flow) {
@@ -324,6 +327,10 @@
     S.done = true;
   }
   S.key = U.query('b') || 'lit';
+  try {                                                                               // the light / dark button: the ribbon takes the new accent
+    new MutationObserver(() => { if (S.waveKey) wave(S.waveBad ? ink('--hud-red', RED) : ink('--hud-pink', PINK), S.waveFlow); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-scheme'] });
+  } catch (e) { /* old browser: the colour follows on the next refresh */ }
   window.HQ = { ready: () => S.done, get ctx() { return S.ctx; }, get key() { return S.key; }, show };
   let rt = 0, rw = innerWidth;                                                      // re-fit the numerals when the width changes (not the URL bar)
   window.addEventListener('resize', () => { if (innerWidth === rw) return; rw = innerWidth; clearTimeout(rt); rt = setTimeout(() => fitNums(), 150); });

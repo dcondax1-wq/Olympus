@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="theme.js?v=1"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j9">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -10,14 +11,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olympus">
 <script src="fullscreen.js?v=6" defer></script>
-<meta name="theme-color" content="#090A0C">
+<meta name="theme-color" content="#000000">
 <title>JARVIS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="obsidian.css">
-<link rel="stylesheet" href="../jarvis/hud.css?v=1">
+<link rel="stylesheet" href="../jarvis/hud.css?v=2">
 <link rel="stylesheet" href="emblem.css?v=2">
 <style>/* night-jarvis 2026-12-13: the JARVIS card looks like Jarvis (the holographic HUD, ice blue on black, the Olympus gold accent) */
   .jv.jvh { background: #000; border-color: rgba(95, 214, 255, .22); padding: 12px 12px 16px; gap: 12px; }
@@ -32,15 +33,22 @@
   .jvh #ansa { white-space: pre-line; }
   .jvh #ansMore { min-height: 44px; display: inline-flex; align-items: center; color: #5fd6ff; }
   .jvh #ansMore[hidden] { display: none; }
+  /* light mode (owner 2026-12-17): the JARVIS card stays a black HUD screen on the light page, so it keeps its dark-mode inks */
+  :root[data-theme="light"] .jv.jvh { --text: #F7F2FF; --muted: #B1A9C4; --faint: #9A92AE; color: #F7F2FF; }
+  :root[data-theme="light"] .jvh .muted, :root[data-theme="light"] .jvh .t-body, :root[data-theme="light"] .jvh .ask input { color: #E4DCF2; }
+  :root[data-theme="light"] .jvh .ask input::placeholder { color: #B1A9C4; }
+  :root[data-theme="light"] .jvh .mic { color: #0B0D10; }   /* the dark glyph on the ice-blue mic, as at night */
 </style>
 </head>
 <body class="t-obsidian">
+<script src="intro.js?v=1" data-intro="intros/jarvis-a.html?on=more" data-intro-id="jarvis"></script><!-- the tab's intro (owner 2026-12-17): Reactor boot, full screen the first time the tab opens after the app starts; tap to skip. The examples: intros/*.html -->
 <main class="page">
   <header class="hq-top">
     <a class="brand" href="home.html" aria-label="Back to Olympus HQ">
       <span class="oe oe-still" data-emblem aria-hidden="true"></span>
       <span class="wordmark silver">OLYMPUS</span>
     </a>
+    <span class="thm-slot" data-theme-slot></span>
     <button class="avatar" type="button" id="meBtn" aria-label="What Olympus calls you" data-me-initial>O</button>
   </header>
   <div data-botlight style="min-height:44px"></div><!-- the bot light (botlight.js, night-botlight) -->
@@ -111,7 +119,7 @@
 <script type="module" src="ren-live.js"></script>
 <script type="module" src="../jarvis/answers.js?v=3"></script>
 <script type="module">/* night-jarvis: the compact holographic HUD (../jarvis/hud.js), fed by this page's live model (ren-live.js 'ren:data') */
-import { mountHud } from '../jarvis/hud.js?v=2';
+import { mountHud } from '../jarvis/hud.js?v=3';
 try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if (h) window.__jhud = h; } catch (e) { /* the card keeps its ask box */ }
 </script>
 <script>

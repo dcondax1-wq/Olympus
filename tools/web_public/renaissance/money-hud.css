@@ -26,8 +26,10 @@
 .mh-band-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 20px; }
 .mh-band-top .hud-label { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mh-title { margin: 6px 0 0; font-family: var(--hud-mono); font-size: 26px; line-height: 32px; font-weight: 500; letter-spacing: -.04em; color: #fff; }
+:where(:root[data-theme="light"]) .mh-title { color: #15111C; } /*nl*/
 .mh-stamp { margin: 0; padding: 8px 12px; min-height: 32px; }
 .mh-band .hud-chip.is-ghost { background: #000; color: var(--hud-text); }
+:where(:root[data-theme="light"]) .mh-band .hud-chip.is-ghost { background-color: #FFFFFF; } /*nl*/
 .mh-band .hud-chip:empty { display: none; }
 .mh-taxf { padding: 10px 12px 12px; align-items: flex-end; }
 
@@ -40,6 +42,7 @@
 .mh-note:empty { display: none; }
 .mh .mk { border-radius: 0; width: 6px; height: 6px; margin-right: 5px; vertical-align: 4px; }
 .mh .mk.neg { background: var(--hud-red); box-shadow: 0 0 6px rgba(255, 59, 59, .45); }
+:where(:root[data-theme="light"]) .mh .mk.neg { box-shadow: 0 0 6px rgba(255, 59, 59, 0.18); } /*nl*/
 
 /* figures: solid mono, never the silver gradient inside a HUD panel */
 .mh .fig { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--hud-text); font-family: var(--hud-mono); font-weight: 500; letter-spacing: -.03em; }
@@ -56,8 +59,10 @@
 .mh .chart .ax { stroke: var(--hud-line2); }
 .mh .chart .axl, .mh .chart .vl { font-family: var(--hud-mono); font-size: 9.5px; letter-spacing: -.03em; }
 .mh .chart .axl { fill: var(--hud-dim); text-transform: uppercase; }
-.mh .chart .vl { fill: #b5b5b5; }
+.mh .chart .vl { fill: #E4DCF2; }
+:where(:root[data-theme="light"]) .mh .chart .vl { fill: #15111C; } /*nl*/
 .mh .chart .tip { border-radius: 0; background: #000; border-color: var(--hud-line2); font-family: var(--hud-mono); font-size: 11.5px; line-height: 16px; box-shadow: 0 0 0 1px #000, 0 8px 24px rgba(0, 0, 0, .7); }
+:where(:root[data-theme="light"]) .mh .chart .tip { background-color: #FFFFFF; box-shadow: 0 0 0 1px rgba(24, 16, 38, 0.16), 0 8px 24px rgba(24, 16, 38, 0.16); } /*nl*/
 .mh .legend { font-family: var(--hud-mono); font-size: 10px; line-height: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--hud-dim); }
 .mh .legend i { border-radius: 0; }
 .mh table.tbl { font-family: var(--hud-mono); font-size: 12px; border-top: 1px solid var(--hud-line); }
@@ -70,6 +75,7 @@
 .mh .hbar { font-family: var(--hud-mono); font-size: 10.5px; line-height: 15px; letter-spacing: .05em; text-transform: uppercase; color: var(--hud-dim); }
 .mh .hbar .v { font-size: 12px; letter-spacing: 0; color: var(--hud-text); }
 .mh .hbar .bar, .mh .meter2 { height: 8px; border-radius: 0; overflow: visible; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .07) 0 3px, transparent 3px 5px); }
+:where(:root[data-theme="light"]) .mh .hbar .bar, :where(:root[data-theme="light"]) .mh .meter2 { background-image: repeating-linear-gradient(90deg, rgba(21, 17, 28, 0.126) 0 3px, transparent 3px 5px); } /*nl*/
 .mh .hbar .bar i, .mh .meter2 i { border-radius: 0; transform-origin: 0 50%;
   background: repeating-linear-gradient(90deg, var(--hud-accent) 0 3px, transparent 3px 5px); filter: drop-shadow(0 0 3px var(--hud-glow)); }
 
@@ -80,10 +86,13 @@
 .mh .rw .tx span { font-size: 11px; line-height: 15px; color: var(--hud-dim); }
 .mh .rw .vv { font-size: 12.5px; color: var(--hud-dim); }
 .mh .rw .vv.up { color: var(--hud-text); }
-.mh .rw .dt { width: 6px; height: 6px; border-radius: 0; background: #6a6a6a; }
+.mh .rw .dt { width: 6px; height: 6px; border-radius: 0; background: #2E2045; }
+:where(:root[data-theme="light"]) .mh .rw .dt { background-color: #ECECF1; } /*nl*/
 .mh .rw .dt.home { background: var(--hud-accent); box-shadow: 0 0 6px var(--hud-glow); }
-.mh .rw .dt.planner, .mh .rw .dt.mercury, .mh .rw .dt.nq { background: #a8a8a8; }
+.mh .rw .dt.planner, .mh .rw .dt.mercury, .mh .rw .dt.nq { background: #C084FC; }
+:where(:root[data-theme="light"]) .mh .rw .dt.planner, :where(:root[data-theme="light"]) .mh .rw .dt.mercury, :where(:root[data-theme="light"]) .mh .rw .dt.nq { background-color: #7E22CE; } /*nl*/
 .mh a.rw:active { background: rgba(255, 255, 255, .05); }
+:where(:root[data-theme="light"]) .mh a.rw:active { background-color: rgba(21, 17, 28, 0.09); } /*nl*/
 .mh-body .rows .rw, .mh-free .rows .rw { padding-left: 0; padding-right: 0; }
 .mh .empty2 { padding: 12px; font-family: var(--hud-mono); font-size: 11.5px; line-height: 16px; color: var(--hud-dim); }
 .mh .empty2::before { content: "> "; color: var(--hud-accent); }
@@ -100,28 +109,36 @@
 .mh details.add > div { padding: 4px 12px 14px; }
 .mh .fld label { font-family: var(--hud-mono); font-size: 10px; line-height: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--hud-dim); }
 .mh .fld input, .mh .fld select { border-radius: 0; border-color: var(--hud-line2); background: #000; font-family: var(--hud-mono); font-size: 16px; }
+:where(:root[data-theme="light"]) .mh .fld input, :where(:root[data-theme="light"]) .mh .fld select { background-color: #FFFFFF; } /*nl*/
 .mh .fld input:focus, .mh .fld select:focus { outline: 1px solid var(--hud-text); outline-offset: 1px; }
 .mh .hud-panel .btn-gold, .mh .hud-panel .btn-ghost { border-radius: 0; font-family: var(--hud-mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
-.mh .hud-panel .btn-gold { background: var(--hud-text); color: #000; font-weight: 700; }
+.mh .hud-panel .btn-gold { background: var(--hud-text); color: #0B0D10; font-weight: 700; }
+:where(:root[data-theme="light"]) .mh .hud-panel .btn-gold { color: #FFFFFF; } /*nl*/
 .mh .hud-panel .btn-ghost { border-color: var(--hud-line2); font-weight: 500; }
 .mh .xbtn { border-radius: 0; border-color: var(--hud-line2); color: var(--hud-dim); }
-.mh .check { border-radius: 0; border-color: #6a6a6a; }
+.mh .check { border-radius: 0; border-color: rgba(168, 85, 247, 0.8); }
+:where(:root[data-theme="light"]) .mh .check { border-color: rgba(126, 34, 206, 0.78); } /*nl*/
 .mh-in { width: 96px; height: 44px; flex: none; border-radius: 0; border: 1px solid var(--hud-line2); background: #000; color: var(--hud-text); font-family: var(--hud-mono); font-size: 16px; padding: 0 8px; }
+:where(:root[data-theme="light"]) .mh-in { background-color: #FFFFFF; } /*nl*/
 .mh-in:focus { outline: 1px solid var(--hud-text); outline-offset: 1px; }
 .mh .hud-panel .t-small { font-size: 12px; line-height: 17px; }
 .mh .hud-panel .t-cap { font-size: 11px; line-height: 15px; }
 .mh .hud-panel .muted { color: var(--hud-dim); }
 
 /* the sim box: its own dashed silver panel, never a total, never an accent */
-.mh .simbox { border-radius: 0; border: 1px dashed rgba(199, 205, 214, .3); background: repeating-linear-gradient(135deg, rgba(199, 205, 214, .03) 0 6px, transparent 6px 12px), #020202; }
-.mh-sim { --hud-accent: #c7cdd6; --hud-glow: rgba(199, 205, 214, .22); --hud-bracket: #6f747c; padding: 10px 12px 12px; gap: 10px; display: flex; flex-direction: column; }
+.mh .simbox { border-radius: 0; border: 1px dashed rgba(199, 205, 214, .3); background: repeating-linear-gradient(135deg, rgba(199, 205, 214, .03) 0 6px, transparent 6px 12px), #000000; }
+:where(:root[data-theme="light"]) .mh .simbox { border: 1px dashed rgba(28, 22, 40, 0.21); background-image: repeating-linear-gradient(135deg, rgba(60, 54, 74, 0.054) 0 6px, transparent 6px 12px); background-color: #FFFFFF; } /*nl*/
+.mh-sim { --hud-accent: #c7cdd6; --hud-glow: rgba(199, 205, 214, .22); --hud-bracket: #9A92AE; padding: 10px 12px 12px; gap: 10px; display: flex; flex-direction: column; }
+:where(:root[data-theme="light"]) .mh-sim { --hud-accent: #2B2438; --hud-glow: rgba(147, 51, 234, 0.22); --hud-bracket: #4F4863; } /*nl*/
 .mh-simrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .mh-txt { font-size: 11px; line-height: 15px; color: var(--hud-dim); min-width: 0; }
 #simT { flex: none; font-family: var(--hud-mono); font-size: 22px; line-height: 28px; font-weight: 500; letter-spacing: -.04em; }
 .mh-free .simbox { padding: 10px 12px; gap: 6px; --hud-accent: #c7cdd6; --hud-glow: rgba(199, 205, 214, .22); }
+:where(:root[data-theme="light"]) .mh-free .simbox { --hud-accent: #2B2438; --hud-glow: rgba(147, 51, 234, 0.22); } /*nl*/
 
 /* 07 Freedom: the ring as a HUD dial (tick ring, square arc in the accent), the verdict green only when ready */
-.mh .ring svg circle:nth-child(2) { stroke: #161616; }
+.mh .ring svg circle:nth-child(2) { stroke: #0B0D10; }
+:where(:root[data-theme="light"]) .mh .ring svg circle:nth-child(2) { stroke: #FFFFFF; } /*nl*/
 .mh #fArc { stroke: var(--hud-accent); stroke-linecap: butt; filter: drop-shadow(0 0 4px var(--hud-glow)); }
 .mh .ring .c b { font-size: 30px; line-height: 34px; }
 .mh .ring .c span { font-family: var(--hud-mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--hud-dim); }
@@ -145,3 +162,4 @@ html.oly-off .mh .hud-scan.is-in .hbar .bar i, html.oly-off .mh .hud-scan.is-in 
 @media (hover: hover) and (pointer: fine) { .mh .hud-panel .btn-ghost:hover, .mh .xbtn:hover { border-color: var(--hud-bracket); } }
 @media (min-width: 700px) { .mh-nums .hud-num b { font-size: 28px; line-height: 32px; } .mh-band { min-height: 140px; } }
 @media (max-width: 359px) { .mh-title { font-size: 22px; line-height: 28px; } }
+

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="theme.js?v=1"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j9">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -10,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olympus">
 <script src="fullscreen.js?v=6" defer></script>
-<meta name="theme-color" content="#0e0f11">
+<meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <title>Olympus HQ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,8 +20,8 @@
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="obsidian.css">
 <link rel="stylesheet" href="ob2.css">
-<link rel="stylesheet" href="pulse.css?v=2">
-<link rel="stylesheet" href="home8.css?v=2">
+<link rel="stylesheet" href="pulse.css?v=3">
+<link rel="stylesheet" href="home8.css?v=3">
 <link rel="stylesheet" href="emblem.css?v=2">
 <style>/* THE OPENING FILM (owner's pick 12-16: intro 3 'Neural Cascade', from real NQ bars; tools/films/i3.html): full screen over Home, then fades to Home. */
 #forge{position:fixed;inset:0;z-index:2147483000;background:#000;opacity:1;transition:opacity .45s ease;cursor:pointer}
@@ -75,6 +76,7 @@ html.forge-on,html.forge-on body{overflow:hidden}
     <div class="h8-banner" aria-hidden="true"><img src="assets/olympus-peak-wide.jpg" alt="" width="1600" height="1000" decoding="async" fetchpriority="high"></div>
     <header class="h8-top">
       <a class="h8-brand" href="index.html" aria-label="Olympus opener"><span class="oe" data-emblem aria-hidden="true"></span><span class="h8-wm">OLYMPUS</span></a>
+      <span class="thm-slot" data-theme-slot></span>
       <a class="h8-arm" id="h8Arm" href="../aegis/ops.html" data-lvl="wait" aria-label="Checking the PC report. Open the Ops page."><span class="pl"><i aria-hidden="true"></i><span id="h8ArmT">Checking…</span></span></a>
     </header>
     <div data-botlight style="position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 54px);min-height:44px"></div><!-- the bot light (botlight.js, night-botlight) -->
@@ -155,7 +157,7 @@ html.forge-on,html.forge-on body{overflow:hidden}
 
     <section class="simbox h8-sec" aria-labelledby="sh">
       <div class="between"><span class="t-small" id="sh" style="font-weight:600">Simulated profit · not money</span><span class="tag2 sim">Sim / eval</span></div>
-      <div class="between"><span class="t-cap muted">Open profit on the MFFU practice accounts. Real only once a payout reaches your bank.</span><b class="tnum" style="color:#d6dae0" id="sTot">—</b></div>
+      <div class="between"><span class="t-cap muted">Open profit on the MFFU practice accounts. Real only once a payout reaches your bank.</span><b class="tnum" style="color:var(--silver)" id="sTot">—</b></div>
       <div class="hbars" id="sBars"></div>
     </section>
 

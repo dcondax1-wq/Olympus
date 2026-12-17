@@ -37,6 +37,12 @@ ALLOW = {
     # the planner's CURRENT theme (renaissance/plan.css, Weekly Command): Fraunces for the one vision quote, owner-approved look
     ("renaissance/plan.css", "serif"): "planner vision quote font (current Weekly Command theme)",
 }
+# NEON PURPLE (owner 2026-12-17, from the colorway picker: "I like neon purple as the main one"): the Home family keeps a BLACK page
+# and black cards, with purple only as lines, glow and the lilac accent. These files may carry purple, except in a page / card
+# surface token (SURFACE_TOKEN): the backgrounds stay black (white in light mode). tools/neon_skin.py writes them.
+for _f in ("obsidian.css", "ob2.css", "home8.css", "pulse.css", "data.css", "money-hud.css", "night.html"):   # night.html: the JARVIS tab's Night report
+    ALLOW[("renaissance/" + _f, "purple")] = "Neon purple lines / glow / accent on black (owner's 2026-12-17 pick)"
+SURFACE_TOKEN = re.compile(r"--(bg|page|surface|card|s1|pz-card)", re.I)
 # words that are Greek but are a brand or a bot name, not an old app title
 ALLOW_TITLES = {
     "Olympus",   # the site's brand word (the home screen icon name), kept
@@ -170,13 +176,14 @@ def check_file(rel, text, kind, why, checked):
     if kind != "js" and SERIF.search(body) and (rel, "serif") not in ALLOW:
         bad.append("%s: serif display font (%s)" % (rel, SERIF.search(body).group(1)))
     if not WORLD_JS.search(rel):
+        purple_ok = (rel, "purple") in ALLOW          # Neon purple: lines and accents may be purple, page / card surfaces may not
         for m in BG_DECL.finditer(body):
-            v = violets(m.group(2))
+            v = [] if purple_ok else violets(m.group(2))
             if v:
                 bad.append("%s: purple %s %s" % (rel, m.group(1).lower(), v[0]))
                 break
         for m in TOKEN_DECL.finditer(body):
-            v = violets(m.group(2))
+            v = violets(m.group(2)) if not purple_ok or SURFACE_TOKEN.fullmatch(m.group(1)) else []
             if v:
                 bad.append("%s: purple token %s %s" % (rel, m.group(1), v[0]))
                 break

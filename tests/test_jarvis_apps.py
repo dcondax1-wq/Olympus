@@ -444,7 +444,8 @@ def part_e_shell(br, shell, oa, shots):
     check("e. inside Jarvis at phone width: no sideways scroll, the cards fit the gutter", out["w"][0] <= out["w"][1] and out["right"] <= 390 - 15.5, out)
     # the look's own colours: Classic Jarvis (violet on black, the default since night-home 2026-11-18: --pr 12,10,20, --ok #4ade80, red #ff6b85),
     # AGORA bronze (e02d070) only when AGORA is picked ('jarvis.look' = 'agora')
-    cols = {"classic": ("rgb(11, 10, 16)", "rgb(74, 222, 128)", "rgb(255, 107, 133)"), "agora": ("rgb(29, 25, 20)", "rgb(171, 181, 104)", "rgb(207, 132, 110)")}
+    cols = {"classic": ("rgb(8, 11, 14)", "rgb(74, 222, 128)", "rgb(255, 107, 133)"),   # 12-15 graphite (--bg2 #080b0e, was violet 11,10,16)
+            "agora": ("rgb(29, 25, 20)", "rgb(171, 181, 104)", "rgb(207, 132, 110)")}
     want = cols.get(out["look"])
     check("e. the Jarvis look (Classic by default; AGORA bronze when picked): its card panel, green pill, green / red deltas, 3 kpis in a row (2 when 2)",
           out["look"] == "classic" and want and out["bg"] == want[0] and out["pill"] == "pill ok" and out["pillText"] == "On track \u00b7 2 min ago" and out["up"] == want[1]

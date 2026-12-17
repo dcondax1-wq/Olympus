@@ -23,7 +23,12 @@ const FRAMED = (() => { try { return W.parent && W.parent !== W; } catch (e) { r
 const NOW = Date.now();                                         // the real time, read once (greeting, data age)
 export const THEME = Q.get('theme') === 'light' ? 'light' : 'dark';
 /* the page colours the intro ends into: the JARVIS HUD is black; its light mode (another lane, 12-17) a pale cool grey */
-export const PAGE_BG = { dark: '#000000', light: '#eef2f6' };
+const PARENT_BG = (() => {   // framed over the page: end on the page's own colour, read from it (same origin), so the last frame equals the page
+  try { if (!(W.parent && W.parent !== W)) return null; const c = getComputedStyle(W.parent.document.body).backgroundColor;
+    const m = /rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?\)/.exec(c || ''); if (!m || (m[4] !== undefined && +m[4] < 0.99)) return null;
+    return '#' + [m[1], m[2], m[3]].map((v) => ('0' + (+v).toString(16)).slice(-2)).join(''); } catch (e) { return null; }
+})();
+export const PAGE_BG = { dark: '#000000', light: (THEME === 'light' && PARENT_BG) || (Q.get('on') === 'more' ? '#ffffff' : '#eef2f6') };   // the JARVIS tab (more.html) is white in light mode, the full app #eef2f6
 
 /* ------------------------------------------------------------------ helpers */
 export const K = {

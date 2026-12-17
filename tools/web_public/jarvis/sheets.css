@@ -111,3 +111,15 @@ html[data-oly-scheme="light"] .sheet-in, html[data-oly-scheme="light"] .toast { 
 .toast small { display: inline; margin: 0 6px 0 0; font: 600 14px var(--fh); color: var(--c3); }
 .toast .btn { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 10px; font-size: 14px; }
 .toast { transition: opacity .25s ease-out; }
+
+/* LIGHT MODE (owner 2026-12-17: the light / dark switch, html[data-scheme="light"]): the sheets in daylight. The page dims under a soft ink scrim,
+   the sheet is white with a slate hairline and a soft shadow (no black glow); the pill toggles: a pale track with a slate edge (3.5:1) and a white
+   knob, JARVIS blue when on; the toast a white card with a soft shadow. */
+html[data-scheme="light"] .sheet { background: rgba(12, 20, 30, .30); }
+html[data-scheme="light"] .sheet-in { box-shadow: 0 -1px 0 rgba(15, 23, 42, .04), 0 -12px 36px rgba(15, 40, 70, .16); }
+html[data-scheme="light"] .sheet-in::before { box-shadow: none; }
+html[data-scheme="light"] .row-t input[type="checkbox"] { background: #e6ebf1; border-color: #7d8b9c; }
+html[data-scheme="light"] .row-t input[type="checkbox"]::before { background: #ffffff; box-shadow: 0 1px 3px rgba(15, 23, 42, .35); }
+html[data-scheme="light"] .row-t input[type="checkbox"]:checked { background: #0b5e97; border-color: #0b5e97; box-shadow: none; }
+html[data-scheme="light"] .row-t input[type="checkbox"]:checked::before { background: #ffffff; }
+html[data-scheme="light"] .toast { box-shadow: 0 1px 2px rgba(15, 23, 42, .08), 0 8px 24px -6px rgba(15, 40, 70, .22); }

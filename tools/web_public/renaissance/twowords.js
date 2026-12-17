@@ -16,7 +16,9 @@
  * card is a .hud-nums row with ONE accent number (Zlarior's "to pass" pink, ATLAS's profit green, red when it is a loss); the footer's accent is
  * the bots' state (green all armed, red a bot down); the other accounts are a green panel whose numbers roll up once when first seen. The
  * one hero motion: nqLineOf(m) = NQ's last 6.5 h of the PC's own 5-minute closes (m.nq.bars), a pink spark drawn on once. A returning visit
- * (ren-live's kept copy, 'ren.raw.v1') rolls the first screen's $ up once; a first visit never does (its numbers land when the report does). */
+ * (ren-live's kept copy, 'ren.raw.v1') rolls the first screen's $ up once; a first visit never does (its numbers land when the report does).
+ * Light / dark (2026-12-17, theme.js): the NQ line takes the page's --hud-pink (hud.css: #ff2e7e dark, #c3125a light) and is redrawn at once
+ * when the mode flips (<html data-scheme>). */
 import { etParts, usd0, usdC, todayOf, pill } from './home8.js?v=2';
 
 export const WORDS = ['Wait', 'Watch', 'Ready', 'In', 'Done'];
@@ -205,6 +207,10 @@ function el(tag, cls, t) { const e = document.createElement(tag); if (cls) e.cla
 const botName = () => (typeof window !== 'undefined' && window.OLYMPUS_NAMES && window.OLYMPUS_NAMES.bot) || 'Zlarior';
 const hud = () => (typeof window !== 'undefined' && window.HUD) || null;
 const PINK = '#ff2e7e';
+/** the NQ line's colour in the current light / dark mode: the page's HUD pink (hud.css --hud-pink), else the kit's own */
+function pinkNow() {
+  try { const v = getComputedStyle(document.body).getPropertyValue('--hud-pink').trim(); return /^#[0-9a-f]{6}$/i.test(v) ? v : PINK; } catch (e) { return PINK; }
+}
 
 function paintBot(key, m, now) {
   const box = document.querySelector(`[data-tw="${key}"]`); if (!box) return;
@@ -226,9 +232,10 @@ function paintBot(key, m, now) {
     mo.setAttribute('aria-label', sig);
   }
 }
-/* the NQ line: drawn on once; a new set of bars redraws it quickly on a fresh canvas (the kit keeps one resize watcher per canvas) */
+/* the NQ line: drawn on once; a new set of bars redraws it quickly on a fresh canvas (the kit keeps one resize watcher per canvas);
+   a light / dark flip redraws it at once in the new pink (quick) */
 let nqSig = '', nqDrawn = false;
-function paintNq(m) {
+function paintNq(m, quick) {
   let cv = $('twNq'); const H = hud();
   if (!cv || !H || !m) return;
   const v = nqLineOf(m), sig = v.join(',');
@@ -236,7 +243,7 @@ function paintNq(m) {
   nqSig = sig;
   if (nqDrawn) { const c = cv.cloneNode(false); cv.replaceWith(c); cv = c; }
   cv.classList.add('is-on');
-  H.spark(cv, v, { color: PINK, ms: nqDrawn ? 320 : 1100 }); nqDrawn = true;
+  H.spark(cv, v, { color: pinkNow(), ms: quick ? 1 : nqDrawn ? 320 : 1100 }); nqDrawn = true;
 }
 let lastM = null;
 /** draw from the live model m (or the last one; null before any report) */
@@ -283,6 +290,9 @@ export function start() {
   });
   const R = window.REN; draw(R && R.last && R.last.m ? R.last.m : null);
   if (H) H.observe(document);                                     // every HUD panel scans in once when first seen
+  try {                                                           // the light / dark switch: the NQ line in the new mode's pink
+    new MutationObserver(() => { if (lastM && nqDrawn) { nqSig = ''; paintNq(lastM, true); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-scheme'] });
+  } catch (e) { /* no observer: the next report redraws it */ }
   setTimeout(() => { if (!lastM) { draw.giveUp = true; draw(null); } }, 20000);
   setInterval(() => { if (!document.hidden) draw(null); }, 30000);
 }

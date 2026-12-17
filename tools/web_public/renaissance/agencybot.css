@@ -165,3 +165,35 @@
   .ab-page .m-grid2.b { align-items: start; }
   .ab-page .m-grid2.b > .m-ai { position: sticky; top: 24px; }
 }
+
+/* ---------- DARK (theme.js <html data-theme="dark">, owner 2026-12-17): the same parts at night. Light above stays the default.
+   Every ink >= 4.5:1 on its own background and on the cards; step rings and outlined buttons >= 3:1. No motion here either. ---------- */
+:root[data-theme="dark"] .m-pill.live { background: #15301F; color: #7DD3A5; }
+:root[data-theme="dark"] .m-pill.live::before { background: #3DBA86; }
+:root[data-theme="dark"] .ab-status.stale { background: #2A1F14; border-color: #5C3D1F; }
+:root[data-theme="dark"] .ab-status.stale .ab-status-main { color: #F4B27C; }
+:root[data-theme="dark"] .ab-status.stale .ab-status-sub { color: #E0BFA0; }
+:root[data-theme="dark"] .ab-status.empty { background: #151D2E; border-color: #2B3B5C; }
+:root[data-theme="dark"] .ab-status.empty .ab-status-sub { color: #B5C1D9; }
+:root[data-theme="dark"] .ab-stage-bar i, :root[data-theme="dark"] .ab-site-bar i.blue { background: #4A82EE; }
+:root[data-theme="dark"] .ab-step-n { border-color: #62677A; }
+:root[data-theme="dark"] .ab-step.done .ab-step-n { border-color: #1F9D6C; }
+:root[data-theme="dark"] .ab-step.now { background: #18233A; }
+:root[data-theme="dark"] .ab-step.now .ab-step-n { border-color: #2F6BE0; background: #2F6BE0; }
+:root[data-theme="dark"] .ab-step .m-who.you, :root[data-theme="dark"] .ab-chip.blue, :root[data-theme="dark"] .ab-score { background: #1B2B4D; color: #A9C4F8; }
+:root[data-theme="dark"] .ab-btn-2 { border-color: #62677A; }
+:root[data-theme="dark"] .ab-btn-2:disabled { color: #8D93A6; border-color: #33364A; }
+:root[data-theme="dark"] .ab-btn-3, :root[data-theme="dark"] .ab-web { color: #9DBCF7; }
+:root[data-theme="dark"] .ab-web.plain { color: var(--text); }
+:root[data-theme="dark"] .ab-chip.red { background: #3A1B1E; color: #F2A0A0; }
+:root[data-theme="dark"] .ab-chip.orange { background: #3A2516; color: #F4B27C; }
+:root[data-theme="dark"] .ab-chip.green, :root[data-theme="dark"] .ab-done.approve { background: #15301F; color: #7DD3A5; }
+:root[data-theme="dark"] .ab-chip.gray, :root[data-theme="dark"] .ab-done.skip { background: #262836; color: #C3C7D3; }
+:root[data-theme="dark"] .ab-private { color: #C3C7D3; }
+:root[data-theme="dark"] .ab-q-next, :root[data-theme="dark"] .ab-q.decided .ab-q-name, :root[data-theme="dark"] .ab-rank, :root[data-theme="dark"] .ab-why,
+:root[data-theme="dark"] .ab-lead-next, :root[data-theme="dark"] .ab-sources .k { color: #C3C7D3; }
+:root[data-theme="dark"] .ab-site-bar i.red { background: #E06666; }
+:root[data-theme="dark"] .ab-site-bar i.orange { background: #E5893A; }
+:root[data-theme="dark"] .ab-site-bar i.gray { background: #8D93A6; }
+:root[data-theme="dark"] .ab-never { background: #142A1F; color: #8EDCB3; }
+:root[data-theme="dark"] .ab-ready { background: #2A1F14; border-color: #5C3D1F; color: #F0C49C; }

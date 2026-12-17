@@ -1,7 +1,13 @@
 /* BOTS HQ + MFFU CENTER (PROJECT ASCEND 3.7 / 3.8): the NQ accounts look (galaxy.css, NQ Summit palette) with graphite accents
-   (grey outline #3b3e41, glow #7a7d80, gold #f1c14b, mint #77db89). No brown, no olive. Phone first (390 / 375), no sideways scroll. */
+   (grey outline #3b3e41, glow #7a7d80, gold #f1c14b, mint #77db89). No brown, no olive. Phone first (390 / 375), no sideways scroll.
+   LIGHT (owner 2026-12-17, the light / dark switch, theme.js): at the end of this file. White tiles and tags on #f4f5f7, the gold as amber
+   #8a5d00, mint as #12753c, red #b42318 (each 4.5:1 on white), glows become soft shadows, the thermometer in amber on light glass. */
 body.t-galaxy.hq { --gold: #f1c14b; --mint: #77db89; --violet: #3b3e41; --glow: #7a7d80; --warn: #E8B04B; overflow-x: hidden; }
 .hq .gx-hero { padding-bottom: 14px; }
+/* the bot light + the light / dark button share one row (owner 2026-12-17): the pill shrinks (it ellipsizes), the button stays 44 px, right */
+.hq .gx-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.hq .gx-row > [data-botlight] { flex: 1 1 auto; min-width: 0; }
+.hq .gx-row .thm-slot { flex: 0 0 auto; margin: 0 -4px 0 auto; }
 .hq .hero-t { display: flex; align-items: center; gap: 14px; padding: 34px 0 6px; }
 .hq .hero-t h1 { margin: 0; font-size: 28px; line-height: 34px; font-weight: 650; letter-spacing: -.02em; text-shadow: 0 2px 24px rgba(15, 16, 18, .7); }
 .hq .hero-t p { margin: 2px 0 0; font-size: 13px; color: #c8cbce; }
@@ -100,6 +106,7 @@ a.card-link { display: block; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.legend i.p { background: #77db89; } .legend i.f { background: #E5675F; } .legend i.o { background: #535659; }   /* = the stackbar parts (mffu.js) */
 .spark { width: 100%; height: 64px; }
 .timeline { position: relative; padding-left: 18px; display: flex; flex-direction: column; gap: 12px; }
 .timeline::before { content: ""; position: absolute; left: 5px; top: 4px; bottom: 4px; width: 2px; background: linear-gradient(180deg, var(--glow), rgba(122, 125, 128, .1)); border-radius: 1px; }
@@ -169,3 +176,85 @@ details.more > summary::-webkit-details-marker { display: none; }
 @keyframes th-breathe { 0%, 100% { opacity: .35; } 50% { opacity: .75; } }
 @keyframes th-bub { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: .55; } 85% { opacity: .35; } 100% { opacity: 0; transform: translateY(var(--rise, -120px)); } }
 @keyframes th-in { from { opacity: 0; transform: translate(8px, -50%); } to { opacity: 1; transform: translateY(-50%); } }
+
+/* ------------------------------------------------------------------ LIGHT (theme.js, <html data-theme="light">): Bots HQ + MFFU center */
+:root[data-theme="light"] body.t-galaxy.hq { --gold: #8a5d00; --mint: #12753c; --violet: #d3d7dc; --glow: #8b9199; --warn: #8a5d00; }
+:root[data-theme="light"] .hq .hero-t h1 { text-shadow: 0 1px 14px rgba(255, 255, 255, .8); }
+:root[data-theme="light"] .hq .hero-t p { color: #3d434b; }
+:root[data-theme="light"] .hq .core3d i { border-color: rgba(84, 90, 98, .45); }
+:root[data-theme="light"] .hq .core3d i:nth-child(2) { border-color: rgba(168, 107, 0, .5); }
+:root[data-theme="light"] .hq .core3d b { background: radial-gradient(circle at 35% 30%, #ffffff 0%, #c9cdd2 40%, #7d838c 78%, #4a4f56 100%); box-shadow: 0 6px 18px rgba(18, 20, 24, .18); }
+:root[data-theme="light"] .hq .core3d.atlas b { background: radial-gradient(circle at 35% 30%, #effbf2 0%, #3fae58 40%, #12753c 78%, #0c4d27 100%); box-shadow: 0 6px 18px rgba(18, 117, 60, .22); }
+:root[data-theme="light"] .hq .core3d.rapid b { background: radial-gradient(circle at 35% 30%, #fff6dc 0%, #e0a630 40%, #8a5d00 80%, #5a3c00 100%); box-shadow: 0 6px 18px rgba(138, 93, 0, .22); }
+:root[data-theme="light"] .hq-tabs button { background: rgba(255, 255, 255, .78); border-color: rgba(18, 20, 24, .14); color: #545a62; }
+:root[data-theme="light"] .hq-tabs button[aria-selected="true"] { background: #fff; color: #121417; border-color: #7d838c; box-shadow: 0 1px 2px rgba(16, 18, 22, .12); }   /* a short shadow: the tab row scrolls, so it clips anything longer */
+:root[data-theme="light"] .hq-tabs .dot, :root[data-theme="light"] .dot.t-wait, :root[data-theme="light"] .dot.t-done { background: #8b9199; }
+:root[data-theme="light"] .dot.t-bad { background: #b42318; }
+:root[data-theme="light"] .why { background: radial-gradient(120% 90% at 100% 0%, rgba(139, 145, 153, .12) 0%, rgba(139, 145, 153, 0) 60%), #fff;
+  box-shadow: 0 1px 2px rgba(16, 18, 22, .05), 0 10px 30px rgba(16, 18, 22, .07); }
+:root[data-theme="light"] .why .lbl i { box-shadow: none; }
+:root[data-theme="light"] .why p { color: #3d434b; }
+:root[data-theme="light"] .why.t-bad { border-color: rgba(180, 35, 24, .35); } :root[data-theme="light"] .why.t-bad .lbl { color: #b42318; }
+:root[data-theme="light"] .why.t-bad .lbl i { background: #b42318; box-shadow: none; }
+:root[data-theme="light"] .why.t-trade, :root[data-theme="light"] .why.t-watch { border-color: rgba(18, 117, 60, .35); }
+:root[data-theme="light"] .why.t-trade .lbl i, :root[data-theme="light"] .why.t-watch .lbl i { box-shadow: none; }
+:root[data-theme="light"] .tile { background: #f6f7f9; }
+:root[data-theme="light"] .badge.sim { color: #545a62; background: rgba(18, 20, 24, .05); }
+:root[data-theme="light"] .badge.est, :root[data-theme="light"] .badge.old { background: rgba(168, 107, 0, .08); border-color: rgba(168, 107, 0, .4); }
+:root[data-theme="light"] .badge.fund { background: rgba(168, 107, 0, .1); border-color: rgba(168, 107, 0, .45); }
+:root[data-theme="light"] .badge.real { background: rgba(18, 117, 60, .07); border-color: rgba(18, 117, 60, .32); }
+:root[data-theme="light"] .chip { background: rgba(255, 255, 255, .85); }
+:root[data-theme="light"] .chip i { background: #8b9199; }
+:root[data-theme="light"] .chip.ok { color: #12753c; border-color: rgba(18, 117, 60, .3); }
+:root[data-theme="light"] .chip.warn { color: #8a5d00; border-color: rgba(168, 107, 0, .35); }
+:root[data-theme="light"] .chip.bad { color: #b42318; border-color: rgba(180, 35, 24, .3); } :root[data-theme="light"] .chip.bad i { background: #b42318; }
+:root[data-theme="light"] .prog, :root[data-theme="light"] .stackbar { background: #e4e7eb; }
+:root[data-theme="light"] .prog i { background: linear-gradient(90deg, #6b717a, #545a62 60%, #8a5d00); box-shadow: none; }
+:root[data-theme="light"] .prog.room i { background: linear-gradient(90deg, #b42318, #a86b00 30%, #12753c 70%); }
+:root[data-theme="light"] .stackbar .p, :root[data-theme="light"] .legend i.p { background: #1a8a4c; }
+:root[data-theme="light"] .stackbar .f, :root[data-theme="light"] .legend i.f { background: #c4312a; }
+:root[data-theme="light"] .stackbar .o, :root[data-theme="light"] .legend i.o { background: #8b9199; }
+:root[data-theme="light"] .stackbar i + i { box-shadow: inset 2px 0 0 #fff; }   /* a white seam between the parts: each part 3:1 against its neighbour */
+:root[data-theme="light"] body:not(.bh) svg.spark line { stroke: rgba(18, 20, 24, .3); }
+:root[data-theme="light"] body:not(.bh) svg.spark polyline[stroke="#77db89"] { stroke: #12753c; }
+:root[data-theme="light"] body:not(.bh) svg.spark polyline[stroke="#F0968F"] { stroke: #b42318; }
+:root[data-theme="light"] .timeline div::before { background: #fff; }
+:root[data-theme="light"] .sd { background: rgba(18, 117, 60, .09); }
+:root[data-theme="light"] .sd.dn { background: rgba(180, 35, 24, .08); color: #b42318; }
+:root[data-theme="light"] .ok-i { background: rgba(18, 117, 60, .1); }
+:root[data-theme="light"] .ok-i.wn { background: rgba(168, 107, 0, .12); }
+:root[data-theme="light"] .ok-i.no { background: rgba(180, 35, 24, .1); color: #b42318; }
+:root[data-theme="light"] .ok-i.unk { background: rgba(18, 20, 24, .06); color: #545a62; }
+:root[data-theme="light"] .btn-s { background: #fff; border-color: rgba(18, 20, 24, .2); box-shadow: 0 1px 2px rgba(16, 18, 22, .06); }
+/* the payout thermometer in daylight: amber liquid in light glass, tags as white cards */
+:root[data-theme="light"] .thermo-card .th-k { color: #545a62; }
+:root[data-theme="light"] .thermo-card .th-big { background-image: linear-gradient(180deg, #b47a10 0%, #8a5d00 55%, #6b4800 100%); filter: none; }
+:root[data-theme="light"] .thermo-card .th-top.ready .th-big { background-image: linear-gradient(180deg, #1a8a4c 0%, #12753c 60%, #0c5a2d 100%); filter: none; }
+:root[data-theme="light"] .thermo-card .th-sub, :root[data-theme="light"] .thermo-card .th-pathl { color: #3d434b; }
+:root[data-theme="light"] .thermo-card .th-svg .tk { stroke: #b3b8bf; }
+:root[data-theme="light"] .thermo-card .th-svg .tk.mj { stroke: #6b717a; }
+:root[data-theme="light"] .thermo-card .th-svg .tl { fill: #545a62; }
+:root[data-theme="light"] .thermo-card .th-svg .gl { fill: #f3f5f7; stroke: #8b9199; }
+:root[data-theme="light"] .thermo-card .th-svg .gl-neck { fill: #f3f5f7; }
+:root[data-theme="light"] .thermo-card .th-svg .gl-glow { fill: #8b9199; opacity: .16; }
+:root[data-theme="light"] .thermo-card .th-svg .men { fill: #fff4d6; }
+:root[data-theme="light"] .thermo-card .th-svg .men-glow { fill: #e0a630; opacity: .4; }
+:root[data-theme="light"] .thermo-card .th-svg linearGradient[id$="liq"] stop:nth-child(1) { stop-color: #e9b54a; }
+:root[data-theme="light"] .thermo-card .th-svg linearGradient[id$="liq"] stop:nth-child(2) { stop-color: #c98a12; }
+:root[data-theme="light"] .thermo-card .th-svg linearGradient[id$="liq"] stop:nth-child(3) { stop-color: #7d838c; }
+:root[data-theme="light"] .thermo-card .th-svg linearGradient[id$="liq"] stop:nth-child(4) { stop-color: #5c626b; }
+:root[data-theme="light"] .thermo-card .th-svg .ml.mx { stroke: #a86b00; }
+:root[data-theme="light"] .thermo-card .th-svg .ml.fst { stroke: #12753c; }
+:root[data-theme="light"] .thermo-card .th-tag { background: #fff; border-color: #d3d7dc; box-shadow: 0 1px 2px rgba(16, 18, 22, .05), 0 4px 12px rgba(16, 18, 22, .05); }
+:root[data-theme="light"] .thermo-card .th-tag span { color: #545a62; }
+:root[data-theme="light"] .thermo-card .th-tag.mx, :root[data-theme="light"] .thermo-card .th-tag.mx b { color: #8a5d00; }
+:root[data-theme="light"] .thermo-card .th-tag.mx { border-color: rgba(168, 107, 0, .45); }
+:root[data-theme="light"] .thermo-card .th-tag.fst, :root[data-theme="light"] .thermo-card .th-tag.fst b { color: #12753c; }
+:root[data-theme="light"] .thermo-card .th-tag.fst { border-color: rgba(18, 117, 60, .4); }
+:root[data-theme="light"] .thermo-card .th-tag.zero { color: #5c626b; background: transparent; border-color: transparent; box-shadow: none; }
+:root[data-theme="light"] .thermo-card .th-tag.zero b { color: #3d434b; }
+:root[data-theme="light"] .thermo-card .th-tag.you { color: #121417; border-color: #6b717a; background: linear-gradient(135deg, #eef0f3, #fff 70%); box-shadow: 0 4px 16px rgba(16, 18, 22, .12); }
+:root[data-theme="light"] .thermo-card .th-tag.you b { color: #121417; }
+:root[data-theme="light"] .thermo-card .th-path { background: #e4e7eb; border-color: #d3d7dc; }
+:root[data-theme="light"] .thermo-card .th-path i { background: linear-gradient(90deg, #6b717a, #545a62 55%, #a86b00); box-shadow: none; }
+:root[data-theme="light"] .thermo-card .th-path.ready i { background: linear-gradient(90deg, #12753c, #1a8a4c 60%, #3fae58); box-shadow: none; }

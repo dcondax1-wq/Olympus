@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="theme.js?v=1"></script><!-- the light / dark switch (owner 2026-12-17): sets <html data-theme> before the first paint; the button sits right of the bot light -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j9">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,8 +20,8 @@
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="galaxy.css">
 <link rel="stylesheet" href="hq.css">
-<link rel="stylesheet" href="hud.css?v=1">
-<link rel="stylesheet" href="bots-hud.css?v=1">
+<link rel="stylesheet" href="hud.css?v=2">
+<link rel="stylesheet" href="bots-hud.css?v=2">
 <script src="../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier full / lite / off, dpr caps, the one shared frame loop (hud.js rides it) -->
 </head>
 <!-- BOTS HQ (PROJECT ASCEND 3.7, day-ascend-bots 2026-12-09): one page per bot (Zlarior / LIT, ATLAS, the Rapid accounts), chosen with
@@ -35,7 +36,7 @@
       <a class="back" href="trading.html"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>NQ Trading</a>
       <span class="fresh" id="fresh"><i></i><span id="freshT">Checking the PC…</span></span>
     </div>
-    <div data-botlight style="min-height:44px"></div><!-- the bot light (botlight.js, night-botlight) -->
+    <div class="gx-row"><div data-botlight style="min-height:44px"></div><span class="thm-slot" data-theme-slot></span></div><!-- the bot light (botlight.js, night-botlight) + the light / dark button, top right of the header -->
     <div class="hero-t">
       <span class="core3d" id="core" aria-hidden="true"><i></i><i></i><b></b></span>
       <div style="min-width:0">
@@ -79,7 +80,7 @@
     <li><a href="data.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V6"/><path d="M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8"/></svg><span>Data</span><i class="dot"></i></a></li>
   </ul>
 </nav>
-<script src="hud.js?v=2"></script>
+<script src="hud.js?v=3"></script>
 <script src="../pc_feed.js?v=n14"></script>
 <script src="hqcore.js"></script>
 <script src="hqui.js"></script>

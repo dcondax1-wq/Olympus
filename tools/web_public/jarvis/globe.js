@@ -13,10 +13,18 @@
 import { CITIES, caption, pins, sun, vec, etParts, dur } from './globe-core.js?v=g1';
 
 const VIOLET = [0x9d / 255, 0x59 / 255, 0xee / 255], GOLD = [0xf1 / 255, 0xc1 / 255, 0x4b / 255], MINT = [0x77 / 255, 0xdb / 255, 0x89 / 255];
+// light mode (html[data-scheme="light"], the light / dark switch, owner 2026-12-17): a daylight globe. The sea turns a pale steel blue (near-white on
+// the day side) with a blue limb, and every glow becomes ink: the same mark in a deep tone of its colour laid on with ordinary alpha (light adding up
+// would wash out on white). Night-side marks are JARVIS blue (no violet), the gold a dark gold, open sessions green; no stars by day. These are the
+// ink sources (x 0.55 in the shader = deep blue #0f518c, dark gold #8c6200, green #168c43); 2D: the deep tones themselves.
+const VIOLET_D = [0.10, 0.55, 0.95], GOLD_D = [1.0, 0.70, 0.0], MINT_D = [0.16, 1.0, 0.48];
+const INK2D = { v: [0x0b / 255, 0x5e / 255, 0x97 / 255], g: [0x8a / 255, 0x61 / 255, 0], m: [0x15 / 255, 0x80 / 255, 0x3d / 255] };
 const ARCS = [['asia', 'london'], ['london', 'ny'], ['cme', 'asia']];     // the hand-off of the trading day
 const host = document.getElementById('mktGlobe');
 const $ = (s) => host && host.querySelector(s);
 const root = document.documentElement;
+const dayLight = () => root.dataset.scheme === 'light';
+const palette = () => (dayLight() ? { v: VIOLET_D, g: GOLD_D, m: MINT_D } : { v: VIOLET, g: GOLD, m: MINT });
 const reduced = () => (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || root.getAttribute('data-fx') === 'off';
 const state = { mode: 'idle', frames: 0, error: '' };
 window.__jarvisGlobe = state;
@@ -143,6 +151,10 @@ function stepView(dt) {
 // ---------------------------------------------------------------------------------------------------------------- 3D
 const GLSL_STAR = `
   float glow(vec2 c){ float r = length(c); return exp(-r * r * 22.0) + 0.35 * exp(-r * 7.0); }`;
+// dark: the mark is light that adds up (alpha untouched); light mode (uInk 1): the same mark as ink, a deep tone of its hue, coverage = its brightness x k
+const GLSL_INK = `
+  uniform float uInk;
+  vec4 ink(vec3 x, float k){ if (uInk < 0.5) return vec4(x, 1.0); float a = max(x.r, max(x.g, x.b)); return vec4(x / max(a, 0.0001) * 0.55, clamp(a * k, 0.0, 1.0)); }`;
 
 function build3D(T, land, canvas) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power', preserveDrawingBuffer: false });
@@ -155,16 +167,23 @@ function build3D(T, land, canvas) {
   // light adds to colour and leaves alpha alone: glows fall on the card's own background instead of painting black squares on it
   const ADD = { blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor };
   const U = { uSun: { value: new T.Vector3(1, 0, 0) }, uSunW: { value: new T.Vector3(1, 0, 0) }, uT: { value: 0 }, uDpr: { value: 1 },
-    uViolet: { value: V3(VIOLET) }, uGold: { value: V3(GOLD) }, uMint: { value: V3(MINT) }, uH: { value: 400 } };
+    uViolet: { value: V3(VIOLET) }, uGold: { value: V3(GOLD) }, uMint: { value: V3(MINT) }, uH: { value: 400 }, uInk: { value: 0 } };
 
   // the planet: near-black sea, a violet rim, the gold terminator line and a sun glint
   const sea = new T.Mesh(new T.SphereGeometry(0.996, 96, 64), new T.ShaderMaterial({
     uniforms: U,
     vertexShader: `varying vec3 vL; varying vec3 vN; varying vec3 vV;
       void main(){ vL = normalize(position); vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.0); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `uniform vec3 uSun; uniform vec3 uSunW; uniform vec3 uViolet; uniform vec3 uGold; varying vec3 vL; varying vec3 vN; varying vec3 vV;
+    fragmentShader: `uniform vec3 uSun; uniform vec3 uSunW; uniform vec3 uViolet; uniform vec3 uGold; uniform float uInk; varying vec3 vL; varying vec3 vN; varying vec3 vV;
       void main(){
         float s = dot(vL, uSun); float day = smoothstep(-0.14, 0.32, s);
+        if (uInk > 0.5) {                                                       // daylight: a pale steel-blue sea, near-white by day, a blue limb
+          vec3 cl = mix(vec3(0.79, 0.85, 0.915), vec3(0.95, 0.965, 0.985), day);
+          cl = mix(cl, vec3(0.30, 0.50, 0.72), pow(1.0 - max(dot(vN, vV), 0.0), 2.4) * 0.6);
+          cl = mix(cl, vec3(0.80, 0.56, 0.10), exp(-pow(s / 0.045, 2.0)) * 0.25);  // the terminator, a thin warm line
+          vec3 hh = normalize(uSunW + vV); cl += vec3(1.0, 0.98, 0.92) * pow(max(dot(vN, hh), 0.0), 70.0) * day * 0.18;
+          gl_FragColor = vec4(min(cl, vec3(1.0)), 1.0); return;
+        }
         vec3 col = mix(vec3(0.016, 0.009, 0.030), vec3(0.105, 0.064, 0.150), day);
         float fr = pow(1.0 - max(dot(vN, vV), 0.0), 2.4);
         col += uViolet * fr * 0.62;
@@ -184,7 +203,7 @@ function build3D(T, land, canvas) {
   globe.add(new T.LineSegments(grG, new T.ShaderMaterial({
     uniforms: U, transparent: true, depthWrite: false, ...ADD,
     vertexShader: 'varying vec3 vL; void main(){ vL = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform vec3 uViolet; varying vec3 vL; void main(){ gl_FragColor = vec4(uViolet * 0.16 * (1.0 - abs(vL.y) * 0.5), 1.0); }',
+    fragmentShader: 'uniform vec3 uViolet; varying vec3 vL;' + GLSL_INK + ' void main(){ gl_FragColor = ink(uViolet * 0.16 * (1.0 - abs(vL.y) * 0.5), 1.5); }',
   })));
 
   // the land: dots, gold by day, violet by night, a few city sparks on the night side
@@ -202,7 +221,7 @@ function build3D(T, land, canvas) {
         vec3 nV = normalize(normalMatrix * L); vFace = dot(nV, normalize(-mv.xyz));
         gl_PointSize = (1.55 + rnd * 0.5) * uDpr * uH / 360.0 * (4.6 / -mv.z);
       }`,
-    fragmentShader: `uniform vec3 uViolet; uniform vec3 uGold; uniform vec3 uMint; uniform float uT; varying float vDay; varying float vR; varying float vFace;
+    fragmentShader: `uniform vec3 uViolet; uniform vec3 uGold; uniform vec3 uMint; uniform float uT; varying float vDay; varying float vR; varying float vFace; ${GLSL_INK}
       void main(){
         vec2 c = gl_PointCoord - 0.5; float a = smoothstep(0.5, 0.12, length(c));
         vec3 night = uViolet * (0.55 + 0.5 * vR);
@@ -211,7 +230,7 @@ function build3D(T, land, canvas) {
         float spark = step(0.965, vR) * (1.0 - vDay) * (0.6 + 0.4 * sin(uT * 2.0 + vR * 80.0));
         col += vec3(1.0, 0.86, 0.55) * spark * 0.9;
         float al = a * mix(0.62, 0.95, vDay) * smoothstep(-0.02, 0.32, vFace);
-        gl_FragColor = vec4(col * al, 1.0);
+        gl_FragColor = ink(col * al, 1.0);
       }`,
   }));
   globe.add(dots);
@@ -223,16 +242,16 @@ function build3D(T, land, canvas) {
   globe.add(new T.LineSegments(cg, new T.ShaderMaterial({
     uniforms: U, transparent: true, depthWrite: false, ...ADD,
     vertexShader: 'uniform vec3 uSun; varying float vDay; void main(){ vDay = smoothstep(-0.1, 0.3, dot(normalize(position), uSun)); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform vec3 uViolet; uniform vec3 uGold; varying float vDay; void main(){ gl_FragColor = vec4(mix(uViolet * 0.75 + 0.08, uGold * 0.55, vDay) * 0.55, 1.0); }',
+    fragmentShader: 'uniform vec3 uViolet; uniform vec3 uGold; varying float vDay;' + GLSL_INK + ' void main(){ gl_FragColor = ink(mix(uViolet * 0.75 + 0.08, uGold * 0.55, vDay) * 0.55, 1.1); }',
   })));
 
   // the atmosphere: a violet rim, warmer on the sunlit limb
   const atm = new T.Mesh(new T.SphereGeometry(1.13, 64, 48), new T.ShaderMaterial({
     uniforms: U, transparent: true, depthWrite: false, side: T.BackSide, ...ADD,
     vertexShader: 'varying vec3 vN; varying vec3 vW; void main(){ vN = normalize(normalMatrix * normal); vW = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `uniform vec3 uViolet; uniform vec3 uGold; uniform vec3 uSunW; varying vec3 vN; varying vec3 vW;
+    fragmentShader: `uniform vec3 uViolet; uniform vec3 uGold; uniform vec3 uSunW; uniform float uInk; varying vec3 vN; varying vec3 vW;
       void main(){ float d = -dot(vN, vec3(0.0, 0.0, 1.0)); float i = pow(smoothstep(0.0, 0.47, d), 2.2) * 0.9 + pow(smoothstep(0.3, 0.47, d), 3.0) * 0.6; float sl = smoothstep(-0.3, 0.8, dot(vW, uSunW));
-        vec3 col = mix(uViolet, mix(uViolet, uGold, 0.45), sl * 0.6); gl_FragColor = vec4(col * i, 1.0); }`,
+        vec3 col = mix(uViolet, mix(uViolet, uGold, 0.45), sl * 0.6); gl_FragColor = uInk > 0.5 ? vec4(0.42, 0.62, 0.86, clamp(i, 0.0, 1.0) * 0.38) : vec4(col * i, 1.0); }`,
   }));
   scene.add(atm);
 
@@ -257,22 +276,24 @@ function build3D(T, land, canvas) {
   scene.add(stars);
 
   // the session pins: a beam, a glowing head and a ripple at the base
-  const pinMat = (frag, vert) => new T.ShaderMaterial({ uniforms: Object.assign({ uCol: { value: new T.Vector3(1, 1, 1) }, uOn: { value: 0 }, uVis: { value: 1 } }, U), transparent: true, depthWrite: false, ...ADD, vertexShader: vert, fragmentShader: frag });
+  const pinMat = (frag, vert) => new T.ShaderMaterial({ uniforms: Object.assign({ uCol: { value: new T.Vector3(1, 1, 1) }, uOn: { value: 0 }, uVis: { value: 1 } }, U), transparent: true, depthWrite: false, ...ADD, vertexShader: vert, fragmentShader: GLSL_INK + frag });
   const pinObjs = CITIES.map((c, i) => {
     const g = new T.Group(); const n0 = V3(vec(c.lat, c.lon));
     g.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), n0); g.position.copy(n0);
     const beamG = new T.CylinderGeometry(0.0055, 0.0055, 1, 8, 1, true); beamG.translate(0, 0.5, 0);
-    const beam = new T.Mesh(beamG, pinMat('uniform vec3 uCol; uniform float uOn; uniform float uVis; varying float vY; void main(){ gl_FragColor = vec4(uCol * (1.0 - vY) * (0.35 + 0.65 * uOn) * uVis, 1.0); }',
+    const beam = new T.Mesh(beamG, pinMat('uniform vec3 uCol; uniform float uOn; uniform float uVis; varying float vY; void main(){ gl_FragColor = ink(uCol * (1.0 - vY) * (0.35 + 0.65 * uOn) * uVis, 1.0); }',
       'varying float vY; void main(){ vY = position.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }'));
     g.add(beam);
     const hg = new T.BufferGeometry(); hg.setAttribute('position', new T.Float32BufferAttribute([0, 0, 0], 3));
     const head = new T.Points(hg, pinMat(`uniform vec3 uCol; uniform float uOn; uniform float uT; uniform float uVis; ${GLSL_STAR}
-      void main(){ vec2 c = gl_PointCoord - 0.5; float p = 0.85 + 0.15 * sin(uT * 3.0); gl_FragColor = vec4(uCol * glow(c) * mix(0.55, 1.15 * p, uOn) * uVis, 1.0); }`,
+      void main(){ vec2 c = gl_PointCoord - 0.5; float p = 0.85 + 0.15 * sin(uT * 3.0);
+        float gw = uInk > 0.5 ? smoothstep(0.30, 0.20, length(c)) + 0.3 * glow(c) : glow(c);    // daylight: a crisp dot with a soft halo, not a smudge
+        gl_FragColor = ink(uCol * gw * mix(0.55, 1.15 * p, uOn) * uVis, 1.0); }`,
     `uniform float uDpr; uniform float uH; uniform float uOn; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = mix(16.0, 30.0, uOn) * uDpr * uH / 360.0 * (4.6 / -mv.z); }`));
     g.add(head);
     const ring = new T.Mesh(new T.RingGeometry(0.0, 1.0, 48), pinMat(`uniform vec3 uCol; uniform float uOn; uniform float uT; uniform float uVis; varying vec2 vP;
       void main(){ float r = length(vP); float w = fract(uT * 0.55); float ripple = exp(-pow((r - w) / 0.07, 2.0)) * (1.0 - w);
-        float core = exp(-r * r * 30.0) * 0.6; gl_FragColor = vec4(uCol * (ripple * uOn + core * (0.3 + 0.7 * uOn)) * 0.9 * uVis, 1.0); }`,
+        float core = exp(-r * r * 30.0) * 0.6; gl_FragColor = ink(uCol * (ripple * uOn + core * (0.3 + 0.7 * uOn)) * 0.9 * uVis, 1.0); }`,
     'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }'));
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.006; ring.scale.setScalar(0.085);
     g.add(ring);
@@ -295,15 +316,27 @@ function build3D(T, land, canvas) {
         void main(){ vU = u; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv;
           float p = fract(u * 1.6 - uT * 0.22 - uK); vG = pow(p, 10.0) + 0.7 * pow(fract(u * 1.6 - uT * 0.22 - uK + 0.5), 14.0);
           gl_PointSize = (1.9 + 4.2 * vG) * uDpr * uH / 360.0 * (4.6 / -mv.z); }`,
-      fragmentShader: `uniform vec3 uGold; uniform vec3 uViolet; uniform vec3 uMint; uniform float uOn; varying float vU; varying float vG;
+      fragmentShader: `uniform vec3 uGold; uniform vec3 uViolet; uniform vec3 uMint; uniform float uOn; varying float vU; varying float vG; ${GLSL_INK}
         void main(){ vec2 c = gl_PointCoord - 0.5; float a = smoothstep(0.5, 0.05, length(c));
           float ends = smoothstep(0.0, 0.06, vU) * smoothstep(1.0, 0.94, vU);
           vec3 base = mix(uViolet, uGold, 0.35) * (0.26 + 0.14 * uOn); vec3 head = mix(uGold, uMint, uOn * 0.5);
-          gl_FragColor = vec4((base + head * vG * (0.55 + 0.75 * uOn)) * a * ends, 1.0); }`,
+          gl_FragColor = ink((base + head * vG * (0.55 + 0.75 * uOn)) * a * ends, 0.85); }`,
     });
     const pts = new T.Points(geo, mat); globe.add(pts);
     return { a, b, mat, pts };
   });
+
+  // the light / dark switch (html[data-scheme]): ink on a daylight sea (ordinary alpha blending), or light adding up on the night card
+  const inkMats = []; scene.traverse((o) => { if (o.material && o.material.blending === T.CustomBlending) inkMats.push(o.material); });
+  let inkOn = -1;
+  function scheme() {
+    const day = dayLight() ? 1 : 0; if (day === inkOn) return; inkOn = day;
+    U.uInk.value = day;
+    inkMats.forEach((m) => { if (day) m.blending = T.NormalBlending; else Object.assign(m, ADD); });
+    const P = palette(); U.uViolet.value.set(P.v[0], P.v[1], P.v[2]); U.uGold.value.set(P.g[0], P.g[1], P.g[2]); U.uMint.value.set(P.m[0], P.m[1], P.m[2]);
+    stars.visible = !day;
+    refreshPins();
+  }
 
   const sunL = new T.Vector3(), q = new T.Quaternion(), tmp = new T.Vector3(), camDir = new T.Vector3();
   let W = 0, Hh = 0;
@@ -317,14 +350,14 @@ function build3D(T, land, canvas) {
   function refreshPins() {
     pinInfo.forEach((p, i) => {
       const o = pinObjs[i]; if (!o) return;
-      const col = p.open ? MINT : (p.mins != null && p.mins <= 60 ? GOLD : VIOLET);
+      const P = palette(), col = p.open ? P.m : (p.mins != null && p.mins <= 60 ? P.g : P.v);
       ['beam', 'head', 'ring'].forEach((k) => { o[k].material.uniforms.uCol.value.set(col[0], col[1], col[2]); o[k].material.uniforms.uOn.value = p.open ? 1 : 0; });
       o.h = p.open ? (p.id === 'cme' ? 0.12 : 0.2) : 0.07; o.beam.scale.y = o.h; o.head.position.y = o.h;
     });
     arcObjs.forEach((a) => { const f = pinInfo.find((p) => p.id === a.a); a.mat.uniforms.uOn.value = f && f.open ? 1 : 0; });
   }
   function render(t) {
-    size();
+    size(); scheme();
     const s = sun(new Date()); const sv = vec(s.lat, s.lon); sunL.set(sv[0], sv[1], sv[2]);
     // a narrow phone frames the globe a little further out
     const fit = camera.aspect < 1 ? 1 + (1 - camera.aspect) * 0.55 : 0.9;
@@ -350,7 +383,7 @@ function build3D(T, land, canvas) {
     state.frames++;
   }
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); state.mode = 'lost'; stop(); });
-  return { render, refreshPins, kind: '3d' };
+  return { render, refreshPins, scheme, kind: '3d' };
 }
 
 // ---------------------------------------------------------------------------------------------------------------- 2D (no WebGL)
@@ -368,20 +401,21 @@ function build2D(land, canvas) {
     cx.clearRect(0, 0, w, h);
     const R = Math.min(w, h) * 0.42 * (4.6 / view.dist), ox = w / 2, oy = h / 2;
     const s = sun(new Date()); const sv = vec(s.lat, s.lon);
-    const g = cx.createRadialGradient(ox, oy, R * 0.9, ox, oy, R * 1.22); g.addColorStop(0, col(VIOLET, 0.35)); g.addColorStop(1, col(VIOLET, 0));
+    const lt = dayLight(), V = lt ? INK2D.v : VIOLET, Gd = lt ? INK2D.g : GOLD, M = lt ? INK2D.m : MINT;   // light mode: deep inks on a pale sea
+    const g = cx.createRadialGradient(ox, oy, R * 0.9, ox, oy, R * 1.22); g.addColorStop(0, col(V, lt ? 0.16 : 0.35)); g.addColorStop(1, col(V, 0));
     cx.fillStyle = g; cx.beginPath(); cx.arc(ox, oy, R * 1.22, 0, Math.PI * 2); cx.fill();
-    cx.fillStyle = '#07040d'; cx.beginPath(); cx.arc(ox, oy, R, 0, Math.PI * 2); cx.fill();
+    cx.fillStyle = lt ? '#d6e2ee' : '#07040d'; cx.beginPath(); cx.arc(ox, oy, R, 0, Math.PI * 2); cx.fill();
     const ds = Math.max(1, R / 170);
     for (let i = 0; i < n; i++) {
       const p = rot(pts[i * 3], pts[i * 3 + 1], pts[i * 3 + 2]); if (p[2] <= 0.02) continue;
       const day = pts[i * 3] * sv[0] + pts[i * 3 + 1] * sv[1] + pts[i * 3 + 2] * sv[2] > 0;
-      cx.fillStyle = day ? col(GOLD, 0.85 * p[2] + 0.1) : col(VIOLET, 0.6 * p[2] + 0.1);
+      cx.fillStyle = day ? col(Gd, 0.85 * p[2] + 0.1) : col(V, 0.6 * p[2] + 0.1);
       cx.fillRect(ox + p[0] * R - ds / 2, oy - p[1] * R - ds / 2, ds, ds);
     }
     pinInfo.forEach((pi, i) => {
       const v = vec(pi.lat, pi.lon); const p = rot(v[0], v[1], v[2]); const l = labels[i];
       if (p[2] <= 0.1) { if (l) l.el.style.opacity = '0'; return; }
-      const x = ox + p[0] * R, y = oy - p[1] * R; const c = pi.open ? MINT : (pi.mins != null && pi.mins <= 60 ? GOLD : VIOLET);
+      const x = ox + p[0] * R, y = oy - p[1] * R; const c = pi.open ? M : (pi.mins != null && pi.mins <= 60 ? Gd : V);
       cx.fillStyle = col(c, 0.35); cx.beginPath(); cx.arc(x, y, 9 * dpr, 0, Math.PI * 2); cx.fill();
       cx.fillStyle = col(c, 1); cx.beginPath(); cx.arc(x, y, 3.5 * dpr, 0, Math.PI * 2); cx.fill();
       const cy = (y - 10 * dpr) / dpr; if (l) { l.el.style.opacity = cy > 52 && cy < h / dpr - 64 ? '1' : '0'; l.el.style.transform = 'translate3d(' + (x / dpr).toFixed(1) + 'px,' + ((y - 10 * dpr) / dpr).toFixed(1) + 'px,0)'; }
@@ -454,7 +488,7 @@ function init() {
   } else { onScreen = true; go(); }
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else { text(); wake(); } });
   if (homeEl) new MutationObserver(() => { if (homeEl.hidden) stop(); else wake(); }).observe(homeEl, { attributes: true, attributeFilter: ['hidden'] });
-  new MutationObserver(() => { need = true; wake(); }).observe(root, { attributes: true, attributeFilter: ['data-fx'] });
+  new MutationObserver(() => { need = true; wake(); }).observe(root, { attributes: true, attributeFilter: ['data-fx', 'data-scheme'] });   // the light / dark switch: drawn again
   window.addEventListener('resize', () => { need = true; wake(); });
 }
 init();

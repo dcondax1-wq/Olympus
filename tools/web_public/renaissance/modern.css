@@ -14,6 +14,7 @@ body.t-modern {
   --accent-ink: #4C43C4;
   --positive: #16865D;
   --line: #E5E7EF;
+  --field: #7F8594;          /* an input's edge, >= 3:1 on the page and the cards (WCAG 1.4.11) */
   --orange: #F08A3C;
   --blue: #3D7BF2;
   --green: #1F9D6C;
@@ -28,10 +29,49 @@ body.t-modern {
   --tab-on: #6259D9;
   --tab-off: #626A80;
 
+  /* the light / dark button (theme.js) top right in the header: a white disc on the grey page */
+  --thm-ink: var(--text);
+  --thm-line: #D5D8E4;
+  --thm-bg: var(--surface);
+  --thm-focus: var(--accent);
+
   background: var(--bg);
   color: var(--text);
   font-feature-settings: "cv11", "ss01", "tnum" 0;
 }
+/* DARK (owner 2026-12-17: a light / dark button on each page; theme.js sets <html data-theme="dark">, light stays the default here).
+   The same Mercury design at night (Linear-grade): a near-black blue-grey page, cards one step lifted, soft hairlines, the indigo kept
+   for fills (white on it >= 4.5:1, hue 244: never the old violet) and brightened for text. Colours and shadows only. Text >= 4.5:1 on the
+   page, the cards and the insets; lines that carry meaning (fields, step rings) >= 3:1. */
+:root[data-theme="dark"] body.t-modern {
+  --bg: #0D0E14;
+  --surface: #16171F;
+  --surface2: #1F2029;
+  --text: #ECEDF3;
+  --muted: #A2A7B8;          /* small text: 6.7:1 on the insets */
+  --muted-soft: #8D93A6;
+  --accent: #6B63DD;         /* fills: white on it 4.7:1 */
+  --accent2: #25234A;
+  --accent-ink: #ABA5F6;     /* indigo as text / icons: 7:1 */
+  --positive: #5FCF9B;
+  --line: #2A2C38;
+  --field: #62677A;          /* an input's edge, 3:1 */
+  --orange: #F08A3C;
+  --blue: #5B8FF5;
+  --green: #3DBA86;
+  --rail: #191A24;
+  --shadow: inset 0 1px 0 rgba(255, 255, 255, .03), 0 1px 2px rgba(0, 0, 0, .45);
+  --shadow-lift: inset 0 1px 0 rgba(255, 255, 255, .04), 0 12px 28px -14px rgba(0, 0, 0, .7);
+
+  --tab-bg: rgba(20, 21, 29, .9);
+  --tab-line: #2A2C38;
+  --tab-on: #ABA5F6;
+  --tab-off: #A2A7B8;
+
+  --thm-line: #3A3D4E;
+  color-scheme: dark;
+}
+:root[data-theme="dark"] { color-scheme: dark; }
 body.t-modern ::selection { background: var(--accent2); }
 
 /* ---------- shell ---------- */
@@ -225,7 +265,7 @@ body.t-modern ::selection { background: var(--accent2); }
 .m-chip:hover { border-color: #CFCBF6; background: #FAF9FF; box-shadow: var(--shadow); }
 .m-ask { position: relative; width: 100%; margin-top: 16px; }
 .m-ask input {
-  width: 100%; height: 48px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg);
+  width: 100%; height: 48px; border-radius: 14px; border: 1px solid var(--field); background: var(--bg);
   padding: 0 56px 0 16px; font: inherit; font-size: 14px; color: var(--text);
   transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), background var(--dur) var(--ease);
 }
@@ -356,3 +396,20 @@ body.t-modern ::selection { background: var(--accent2); }
    hover only changes a colour. The page-to-page cross-fade (base.css) is the one shared motion, held to 160 ms. */
 .t-modern *, .t-modern *::before, .t-modern *::after { animation: none !important; }
 .t-modern .rise { opacity: 1; transform: none; }
+
+/* ---------- dark: the parts above with a light colour of their own (the tokens do the rest) ---------- */
+:root[data-theme="dark"] body.t-modern .m-pill.pre { background: #3A2516; color: #F4B27C; }
+:root[data-theme="dark"] body.t-modern .m-tag.warn { background: #3A2516; color: #F4B27C; }
+/* the current section: the strongest neutral, a white pill with dark ink at night */
+:root[data-theme="dark"] body.t-modern .m-subnav a[aria-current="page"] { color: var(--bg); box-shadow: none; }
+:root[data-theme="dark"] body.t-modern .m-who.claude, :root[data-theme="dark"] body.t-modern .m-offer-ic.blue { background: #172745; color: #9DBCF7; }
+:root[data-theme="dark"] body.t-modern .m-offer-ic.orange { background: #3A2516; color: #F4B27C; }
+:root[data-theme="dark"] body.t-modern .m-step-n { border-color: var(--field); }
+:root[data-theme="dark"] body.t-modern .m-iconbtn:hover, :root[data-theme="dark"] body.t-modern .m-select select:hover { border-color: #3A3D4E; }
+:root[data-theme="dark"] body.t-modern .m-select select:hover { background: #262836; }
+:root[data-theme="dark"] body.t-modern .m-chip:hover { border-color: #4A4690; background: #1E1D33; }
+:root[data-theme="dark"] body.t-modern .m-ask input { border-color: var(--field); }
+:root[data-theme="dark"] body.t-modern .m-ask input:focus { border-color: var(--accent-ink); }
+:root[data-theme="dark"] body.t-modern .m-ask button:hover { background: #7A73E3; }
+/* desktop: the slim rail keeps its night colours; on a black page it needs an edge */
+:root[data-theme="dark"] body.t-modern .m-rail, :root[data-theme="dark"] body.t-modern .m-logo { box-shadow: 0 0 0 1px var(--line), 0 18px 40px -18px rgba(0, 0, 0, .9); }

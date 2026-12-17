@@ -1,8 +1,9 @@
 <!doctype html>
-<html data-ag-nonav lang="en">
+<html data-ag-nonav lang="en" data-theme-default="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="theme.js?v=1"></script><!-- light / dark (owner 2026-12-17): sets data-theme on the page before the first paint; light until he picks dark anywhere -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j9">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,7 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="modern.css">
-<link rel="stylesheet" href="agencybot.css?v=1">
+<link rel="stylesheet" href="agencybot.css?v=2">
 </head>
 <!-- The agency name lives here only. Change data-agency and every [data-agency-name] follows. -->
 <body class="t-modern" data-agency="Mercury">
@@ -45,6 +46,7 @@
     <header class="stack" style="gap:12px">
       <div class="m-top">
         <a class="m-back" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>Olympus</a>
+        <span class="thm-slot" data-theme-slot></span><!-- the light / dark button (theme.js), top right -->
       </div>
       <div class="m-title-row">
         <div class="m-title-block">

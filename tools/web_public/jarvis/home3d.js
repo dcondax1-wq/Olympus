@@ -434,6 +434,8 @@ function mountConstellation(home, ext) {
   stage.insertBefore(cv, stage.firstChild);
   const g = cv.getContext('2d');
   const LV = { ok: '160,176,96', warn: '224,176,96', bad: '201,106,74', off: '154,143,125' };   // AGORA: olive, sunrise, terracotta, stone
+  // light mode (html[data-scheme="light"], the light / dark switch): light cannot add onto a white page, so the lines are drawn in ink
+  const LVD = { ok: '21,128,61', warn: '138,97,0', bad: '181,36,43', off: '83,93,107' };
   let raf = 0, last = 0, t0 = performance.now(), W = 0, H = 0, dpr = 1, drawn = 0;
   const live = () => !document.hidden && root.dataset.mode === 'jarvis' && stage.getClientRects().length > 0;
   let scrolling = false, scrollT = 0;     // revamp 2026-11-20 (the owner's "lag"): the constellation holds still while a finger scrolls, back 250 ms after
@@ -458,11 +460,12 @@ function mountConstellation(home, ext) {
       pts.push({ x, y, lv, a: Math.atan2(y - cy, x - cx), d: Math.hypot(x - cx, y - cy) });
     }
     pts.sort((p1, p2) => p1.a - p2.a);
-    g.globalCompositeOperation = 'lighter';
+    const day = root.dataset.scheme === 'light', LVc = day ? LVD : LV;
+    g.globalCompositeOperation = day ? 'source-over' : 'lighter';
     // the orbit between neighbours: a dashed curve bulging outward, a light travelling along it
     if (pts.length > 2) {
       pts.forEach((p1, i) => {
-        const p2 = pts[(i + 1) % pts.length], c = LV[p1.lv];
+        const p2 = pts[(i + 1) % pts.length], c = LVc[p1.lv];
         let am = (p1.a + p2.a) / 2; if (p2.a < p1.a) am += Math.PI;
         const rm = (p1.d + p2.d) / 2 + sw * 0.1, qx = cx + Math.cos(am) * rm, qy = cy + Math.sin(am) * rm;
         g.setLineDash([2, 6]); g.lineWidth = 1; g.strokeStyle = `rgba(${c},${0.35 + 0.1 * Math.sin(t * 0.8 + i)})`;
@@ -474,7 +477,7 @@ function mountConstellation(home, ext) {
       });
     }
     pts.forEach((p, i) => {
-      const ux = Math.cos(p.a), uy = Math.sin(p.a), c = LV[p.lv];
+      const ux = Math.cos(p.a), uy = Math.sin(p.a), c = LVc[p.lv];
       const sx = cx + ux * sw * 0.2, sy = cy + uy * sw * 0.2, ex = p.x - ux * 14, ey = p.y - uy * 14;      // the spoke from the core
       const grad = g.createLinearGradient(sx, sy, ex, ey);
       grad.addColorStop(0, `rgba(${c},0)`); grad.addColorStop(0.5, `rgba(${c},${0.35 + 0.25 * E})`); grad.addColorStop(1, `rgba(${c},${0.85 + 0.15 * E})`);
@@ -486,7 +489,7 @@ function mountConstellation(home, ext) {
       // a star out beyond the orb, on its own line: the constellation's far end
       const fx = p.x + ux * (22 + 6 * Math.sin(t * 0.6 + i)), fy = p.y + uy * (22 + 6 * Math.sin(t * 0.6 + i)), tw = 0.5 + 0.5 * Math.sin(t * 1.9 + i * 2.3);
       g.strokeStyle = `rgba(${c},0.45)`; g.lineWidth = 1; g.beginPath(); g.moveTo(p.x + ux * 16, p.y + uy * 16); g.lineTo(fx, fy); g.stroke();
-      g.fillStyle = `rgba(243,236,224,${0.45 + 0.3 * tw})`; g.beginPath(); g.arc(fx, fy, 1.4 + tw * 0.6, 0, 6.2832); g.fill();
+      g.fillStyle = day ? `rgba(12,47,79,${0.45 + 0.3 * tw})` : `rgba(243,236,224,${0.45 + 0.3 * tw})`; g.beginPath(); g.arc(fx, fy, 1.4 + tw * 0.6, 0, 6.2832); g.fill();
     });
     g.globalCompositeOperation = 'source-over';
     drawn++; home.constellation = pts.length; home.constellationDraws = drawn;
@@ -518,7 +521,7 @@ function mountConstellation(home, ext) {
     home.badges = n;
   }
   new MutationObserver(() => { badges(); kick(); }).observe(sats, { childList: true });
-  new MutationObserver(kick).observe(root, { attributes: true, attributeFilter: ['data-fx', 'data-mode', 'data-theme'] });
+  new MutationObserver(kick).observe(root, { attributes: true, attributeFilter: ['data-fx', 'data-mode', 'data-theme', 'data-scheme'] });
   document.addEventListener('visibilitychange', kick);
   window.addEventListener('resize', kick);
   setInterval(() => { if (live()) { badges(); if (!animated()) kick(); } }, 4000);

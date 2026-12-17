@@ -1010,3 +1010,148 @@ html[data-oly-style] :is(.tile, .hc-row, .hc-bot, .jx-plan, .jx-pro, .dock, .sug
 html[data-oly-style] :is(.hero-h, h2, .hsec-h) { font-weight: var(--oly-th-title-weight) !important; text-transform: var(--oly-th-title-case); letter-spacing: var(--oly-th-title-track) !important;
   font-style: var(--oly-th-title-style); }
 html[data-oly-style] .hub-gate-primary { background: var(--oly-th-btn-bg) !important; color: var(--oly-th-btn-fg) !important; border: var(--oly-th-btn-border) !important; box-shadow: none !important; }
+
+/* ==== LIGHT MODE (owner 2026-12-17: "top corner ... a button to change to light / dark mode on each page") ==================================
+   ../renaissance/theme.js sets <html data-scheme="light|dark"> before the first paint (JARVIS keeps its own data-theme: data-theme-own).
+   Dark stays exactly as it was: every rule below is under html[data-scheme="light"] (classic.css, jfx.css, sheets.css, home3d.css, hud.css and
+   globe.css carry their own light rules). The same HUD in daylight: a soft cool-white page, white panels with slate hairlines and soft shadows,
+   ink text, the deep JARVIS blue for accents and rings, dark gold where the dark look has gold, green / red that stay >= 4.5:1 on white.
+   The --oly-th-* ramp is the OLYMPUS theme engine's own light math (olympus/themes.js rampFrom + slots; page #eef2f6, card #fff, text #0d1722,
+   accent #0b5f99), !important so an OLYMPUS theme painted inline on <html> can never leave a dark slot on a light page.
+   AA (on white): ink 18.5:1, muted n22 6.7:1, accent a8 6.9:1, green g6 5.0:1, red r8 6.5:1, gold 5.5:1. No violet anywhere. */
+html:root[data-scheme="light"] { color-scheme: light;
+  --oly-th-n1-rgb: 238,242,246 !important; --oly-th-n2: #eef2f6 !important; --oly-th-n2-rgb: 238,242,246 !important; --oly-th-n3: #f3f6f9 !important; --oly-th-n3-rgb: 243,246,249 !important;
+  --oly-th-n4: #ffffff !important; --oly-th-n4-rgb: 255,255,255 !important; --oly-th-n5: #ffffff !important; --oly-th-n5-rgb: 255,255,255 !important; --oly-th-n6: #eff2f5 !important; --oly-th-n6-rgb: 239,242,245 !important;
+  --oly-th-n7: #dee4ea !important; --oly-th-n7-rgb: 222,228,234 !important;
+  --oly-th-n8: #d0d8e1 !important; --oly-th-n8-rgb: 208,216,225 !important;
+  --oly-th-n9: #c8d0da !important; --oly-th-n10: #c0c9d3 !important; --oly-th-n11: #b9c1cc !important; --oly-th-n11-rgb: 185,193,204 !important; --oly-th-n12: #b1bac5 !important; --oly-th-n12-rgb: 177,186,197 !important;
+  --oly-th-n15: #9aa4b0 !important; --oly-th-n16-rgb: 146,156,169 !important; --oly-th-n17: #8b95a2 !important; --oly-th-n18: #838d9c !important; --oly-th-n19: #7b8695 !important;
+  --oly-th-n22: #535d6b !important; --oly-th-n24: #556172 !important; --oly-th-n25: #505c6e !important; --oly-th-n26: #4a5769 !important; --oly-th-n27: #455264 !important;
+  --oly-th-n28: #3f4c5f !important; --oly-th-n30: #344256 !important; --oly-th-n32: #283547 !important; --oly-th-n33: #222f3f !important; --oly-th-n34: #1d2837 !important;
+  --oly-th-n35: #17222f !important; --oly-th-n36: #111b27 !important; --oly-th-n37: #0c141e !important; --oly-th-n37-rgb: 12,20,30 !important;
+  --oly-th-n38: #080e14 !important;
+  --oly-th-n39-rgb: 4,7,10 !important;
+  --oly-th-a1: #d2e1eb !important;
+  --oly-th-a2: #d3e2ec !important; --oly-th-a2-rgb: 211,226,236 !important;
+  --oly-th-a3: #d3e2ec !important;
+  --oly-th-a4: #cbdde9 !important; --oly-th-a4-rgb: 203,221,233 !important; --oly-th-a5: #72a2c3 !important; --oly-th-a5-rgb: 114,162,195 !important; --oly-th-a6: #548fb7 !important;
+  --oly-th-a7: #2a73a6 !important; --oly-th-a8: #0b5e97 !important; --oly-th-a8-rgb: 11,94,151 !important; --oly-th-a9: #0a598f !important; --oly-th-a9-rgb: 10,89,143 !important;
+  --oly-th-a10: #0a5486 !important; --oly-th-a10-rgb: 10,84,134 !important; --oly-th-a11: #0a4d7c !important; --oly-th-a11-rgb: 10,77,124 !important; --oly-th-a12: #0b4671 !important;
+  --oly-th-a13: #0b4066 !important; --oly-th-a13-rgb: 11,64,102 !important; --oly-th-a14: #0c395b !important; --oly-th-a14-rgb: 12,57,91 !important; --oly-th-a15: #0c3758 !important; --oly-th-a15-rgb: 12,55,88 !important;
+  --oly-th-g2: #cee3d8 !important;
+  --oly-th-g3: #cce3d6 !important;
+  --oly-th-g6: #15803d !important; --oly-th-g6-rgb: 21,128,61 !important; --oly-th-g8: #116a33 !important; --oly-th-g9: #126a35 !important; --oly-th-g9-rgb: 18,106,53 !important;
+  --oly-th-g10: #136937 !important;
+  --oly-th-g11: #125e34 !important;
+  --oly-th-r1-rgb: 239,219,222 !important; --oly-th-r3: #f0d6d8 !important; --oly-th-r3-rgb: 240,214,216 !important; --oly-th-r4: #d47d83 !important; --oly-th-r7-rgb: 196,56,63 !important;
+  --oly-th-r8: #b5242b !important; --oly-th-r8-rgb: 181,36,43 !important; --oly-th-r9: #b5242b !important; --oly-th-r9-rgb: 181,36,43 !important; --oly-th-r10: #b5242b !important;
+  --oly-th-r11: #a7242c !important;
+  --oly-th-r12: #8e222a !important;
+  --oly-th-r13: #752029 !important; --oly-th-r14: #671f28 !important; --oly-th-r15: #671f28 !important; --oly-th-warn: #8a6100 !important; --oly-th-warn-rgb: 138,97,0 !important;
+  --oly-th-info: #3d78a4 !important; --oly-th-info-rgb: 61, 120, 164 !important; --oly-th-infot: #2b5f86 !important; --oly-th-infot-rgb: 43, 95, 134 !important;
+  --oly-th-ring: #0b5e97 !important;
+  --oly-th-shadow: 0 6px 18px rgba(12, 20, 30, .10) !important;
+  --oly-th-e1: 0 1px 0 rgba(255, 255, 255, .5) inset, 0 1px 2px rgba(12, 20, 30, .08), 0 2px 6px rgba(12, 20, 30, .06) !important;
+  --oly-th-e2: 0 1px 0 rgba(255, 255, 255, .5) inset, 0 1px 2px rgba(12, 20, 30, .08), 0 6px 16px rgba(12, 20, 30, .08), 0 14px 32px rgba(12, 20, 30, .06) !important;
+  --oly-th-e3: 0 1px 0 rgba(255, 255, 255, .5) inset, 0 2px 4px rgba(12, 20, 30, .10), 0 12px 28px rgba(12, 20, 30, .12), 0 28px 60px rgba(12, 20, 30, .10) !important;
+  --oly-th-gold: #8a6100 !important;
+  --bg: #f3f6f9 !important; --bg2: #ffffff !important; --pr: 255,255,255 !important; --txt: #0c141e !important; --mut: #535d6b !important;
+  --dim: #ffffff !important; --dim2: #d0d8e1 !important; --dim3: #b9c3cf !important;
+  --c: #0b5e97 !important; --c2: #4f7fa6 !important; --c3: #8a6100 !important; --cr: 11,94,151 !important; --cr2: 79,127,166 !important; --cr3: 11,64,102 !important;
+  --tint: #0c395b !important; --neb1: 114,162,195 !important; --neb2: 138,97,0 !important; --neb3: 61,120,164 !important; --grid: .03 !important; --scan: 0 !important;
+  --ok: #15803d !important; --bad: #b5242b !important; --warn: #8a6100 !important;
+  --jl-sh1: 0 1px 2px rgba(15,23,42,.06), 0 4px 14px rgba(15,23,42,.06);
+  --jl-sh2: 0 1px 2px rgba(15,23,42,.07), 0 10px 28px rgba(15,23,42,.10);
+  --jl-field: #f3f6f9; --jl-edge: #8b97a7;
+  --thm-ink: #0c2f4f; --thm-line: #c3ccd7; --thm-bg: rgba(255,255,255,.92); --thm-focus: #0b5e97; }
+/* the switch itself (both modes): the end of the modes row; once gate-nav.js puts its Home / Go to row on top of the bar, the top right corner of
+   that row (Go to moves 50 px left for it: nothing overlaps). Its colours match Go to: */
+:root { --thm-ink: var(--oly-th-n37, #f3f3f5); --thm-line: var(--oly-th-n8, #2c2f33); --thm-bg: rgba(var(--oly-th-n4-rgb, 23, 25, 28), .82); --thm-focus: var(--c3, #f1c14b); }
+.bar .thm-slot { flex: none; }
+.bar:has(> .gn-row) .thm-slot { position: absolute; z-index: 41; top: env(safe-area-inset-top, 0px); right: max(8px, env(safe-area-inset-right, 0px)); }
+.bar:has(.thm-btn) > .gn-row { margin-right: 50px; }
+
+/* the page and the sky: daylight, the dark sky poster / 3D sky / stars stay away (backdrop.js does not draw in light mode) */
+html:root[data-scheme="light"] body { background: linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%) fixed, #f3f6f9; }
+html:root[data-scheme="light"] .bgfx { background: radial-gradient(ellipse at 18% 10%, rgba(11,94,151,.08) 0%, transparent 52%), radial-gradient(ellipse at 86% 26%, rgba(13,116,144,.06) 0%, transparent 48%),
+  radial-gradient(ellipse at 50% 108%, rgba(138,97,0,.05) 0%, transparent 56%), linear-gradient(180deg, #f8fafc 0%, #edf1f6 100%) !important; }
+html:root[data-scheme="light"] .bgfx > :is(.jposter, canvas), html:root[data-scheme="light"] .bgfx::before, html:root[data-scheme="light"] .bgfx::after { display: none !important; }
+html:root[data-scheme="light"][data-switcher="module"]:not([data-mode="jarvis"]) body { background: var(--app-bg, #f3f6f9); }
+
+/* the top bar: white, a hairline, a whisper of shadow */
+html:root[data-scheme="light"] .bar { background: rgba(255,255,255,.97); border-bottom: 1px solid rgba(15,23,42,.10); box-shadow: 0 4px 18px rgba(15,23,42,.06); }
+html:root[data-scheme="light"] .pm .bdg { color: #fff; box-shadow: none; }
+html:root[data-scheme="light"] .pm[aria-current="page"] { color: #fff; border-color: var(--c); background: linear-gradient(180deg, #1a6aa3, #0b5e97); box-shadow: 0 2px 8px rgba(11,94,151,.22); text-shadow: none; }
+
+/* panels, cards, tiles: white, slate hairlines, soft shadows instead of the black ones */
+html:root[data-scheme="light"] :is(.hpanel, .panel, .jx-card, .og-t, .hc-card, .hc-bot, .hub-gate, .tile, .bigmic, .fab, .kbox, .hc-app, .sysbar, .stodo, .srow, .nextchip) { box-shadow: var(--jl-sh1); }
+html:root[data-scheme="light"] .tile.sk { box-shadow: none; }
+html:root[data-scheme="light"] :is(.hpanel, .panel, .jx-card, .og-t, .hc-card, .hc-bot, .hub-gate) { background: #fff; }
+html:root[data-scheme="light"] :is(.kv div, .pill) { background: #f3f6f9; }
+html:root[data-scheme="light"] .sysbar.bad, html:root[data-scheme="light"] .stodo.bad { background: #fbeaea; }
+html:root[data-scheme="light"] .stodo.warn { color: var(--txt); }
+html:root[data-scheme="light"] .stodo.bad { color: #8e222a; }
+html:root[data-scheme="light"] :is(.tile.is-press, .hc-row.is-press, .hc-bot.is-press, .hc-app.is-press, .hv-btn.is-press, .hero-more.is-press) { background-color: #eaf1f8; }
+html:root[data-scheme="light"] .hc-chip { background: #fff; }
+html:root[data-scheme="light"] .sat.bad i { color: #fff; }
+html:root[data-scheme="light"] .bigmic { background: linear-gradient(180deg, #ffffff, #f1f5f9); color: var(--c); }
+html:root[data-scheme="light"] .bigmic.on { color: #fff; background: var(--bad); }
+html:root[data-scheme="light"] .ask .key.on { color: var(--bad); }
+html:root[data-scheme="light"] .tl-now { background: var(--c); box-shadow: none; }
+
+/* the talk: Jarvis's words in ink, mine on a pale blue */
+html:root[data-scheme="light"] :is(.says, .msg.j, .qt) { color: var(--txt); }
+html:root[data-scheme="light"] .msg.me { color: #0b3f66; background: #e8f1f8; border-color: rgba(11,94,151,.28); }
+html:root[data-scheme="light"] .msg.j { background: #fff; border-color: var(--dim2); box-shadow: var(--jl-sh1); }
+html:root[data-scheme="light"] .vwave i { background: var(--c); }
+
+/* the reactor: its glow needs a dark ground, so it sits in a deep-navy lens set into the page (the 2D orb draws in ink without one) */
+html:root[data-scheme="light"] .core-slot { border-radius: 50%; background: radial-gradient(circle, rgba(9,22,38,.96) 0 43%, rgba(9,22,38,.62) 55%, rgba(9,22,38,0) 69%); }
+html:root[data-scheme="light"] .ocore { box-shadow: 0 6px 18px rgba(11,94,151,.22); }
+
+/* the dock, the next chip, the search button: white with an edge you can see */
+html:root[data-scheme="light"] .dock { background: rgba(255,255,255,.98); border-color: #d0d8e1; box-shadow: 0 -1px 0 rgba(255,255,255,.8) inset, 0 6px 22px rgba(15,23,42,.10); }
+html:root[data-scheme="light"] .dock .ask input, html:root[data-scheme="light"] .ask input { background: var(--jl-field); border: 1px solid var(--jl-edge); box-shadow: none; }
+html:root[data-scheme="light"] .dock .ask input:focus { border-color: var(--c); box-shadow: 0 0 0 3px rgba(11,94,151,.16); }
+html:root[data-scheme="light"] .dock .key, html:root[data-scheme="light"] .key, html:root[data-scheme="light"] .btn { background: #fff; border-color: #c3ccd7; color: var(--txt); box-shadow: none; }
+html:root[data-scheme="light"] .btn.solid { color: #fff; border-color: var(--c); background: linear-gradient(180deg, #1a6aa3, #0b5e97); }
+html:root[data-scheme="light"] .nextchip { background: #fff; border-color: #c3ccd7; color: var(--txt); }
+html:root[data-scheme="light"] .fab { background: #fff; border-color: var(--c); color: var(--c); }
+html:root[data-scheme="light"] .dockfade { background: linear-gradient(rgba(243,246,249,0), rgba(243,246,249,.9)); }
+html:root[data-scheme="light"] .dockfade::after { background: rgba(248,250,252,.98); border-top-color: rgba(15,23,42,.10); }
+html:root[data-scheme="light"] .seg3 button[aria-pressed="true"] { color: #fff; background: linear-gradient(180deg, #1a6aa3, #0b5e97); text-shadow: none; }
+
+/* AGORA's painted courtyard (the AGORA look): a daylight sky over the doorways */
+html:root[data-scheme="light"] .court-art { background: linear-gradient(180deg, #e3edf6 0%, #cfdfee 52%, #e8dcbc 100%); }
+html:root[data-scheme="light"] .court-art .c-sun { background: #f2d98c; opacity: .8; }
+html:root[data-scheme="light"] .court-art .d-f { fill: #3f5a74; } html:root[data-scheme="light"] .court-art .d-g { fill: #0b5e97; }
+html:root[data-scheme="light"] .court-rail { background: #fff; border-top-color: rgba(11,94,151,.25); }
+html:root[data-scheme="light"] .hero { background: linear-gradient(180deg, rgba(255,255,255,.30) 0, rgba(255,255,255,0) 56px, rgba(255,255,255,0) calc(var(--court-h) - 60px), rgba(248,250,252,.92) var(--court-h), rgba(248,250,252,.94) 100%); }
+html:root[data-scheme="light"] .tiles { background: rgba(248,250,252,.94); }
+html:root[data-scheme="light"] .hbody { background: linear-gradient(180deg, rgba(248,250,252,.94) 0, var(--bg) 160px); }
+html:root[data-scheme="light"] .ptr { background: rgba(248,250,252,.96); }
+
+/* focus you can see on white */
+html:root[data-scheme="light"] :is(button, a, input, select, [tabindex]):focus-visible { outline-color: #0b5e97; }
+/* the AI-voice download pill ("Getting Jarvis's voice ready ... %": jarvis/neural-voice.js paints it inline, dark): a white pill, gold hairline, ink type */
+html:root[data-scheme="light"] #nvStatus { background: rgba(255, 255, 255, .96) !important; color: #0c141e !important; border-color: rgba(138, 97, 0, .55) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .08), 0 6px 18px -6px rgba(15, 23, 42, .22) !important; }
+/* the plan card's close (assist-ui.js dims it to .56 of ink) and the timeline's past rows (.78 of the muted ink): a darker ink on white (AA 5.3:1+) */
+html:root[data-scheme="light"] .jx-plan .h button { opacity: 1; }
+html:root[data-scheme="light"] .tl-row:not(.next) > b, html:root[data-scheme="light"] .tl-row:not(.next) small, html:root[data-scheme="light"] .tl-row:not(.next) em, html:root[data-scheme="light"] .tl-ax { color: #344256; }
+/* the keyboard focus ring (olympus/a11y.css: 3 px ring + a 5 px gap in --oly-bg, near-black by default): the gap in the light page colour */
+html:root[data-scheme="light"] { --oly-bg: #f3f6f9 !important; }
+/* Voice mode (the full-screen talk: voice-mode.js, voice-classic.js) stays the dark theatre in both modes, like the intro film: its glowing core and
+   spectrum are light on black. Inside it the tokens go back to the dark look's (Classic graphite; AGORA paints it with its own literals). */
+html:root[data-scheme="light"] .vm { color-scheme: dark; --txt: #e7eaed; --mut: #84878a; --c: #7d8083; --c2: #64676a; --c3: #9c9fa2; --cr: 125, 128, 131; --cr2: 100, 103, 106;
+  --pr: 12, 12, 14; --bad: #ff4d6d; --oly-bg: #04050c; --oly-th-ring: #9c6b3c; }
+/* the one-time welcome card (welcome.js, its own dark literals): a white card on a soft ink scrim, ink type, the gold a dark gold, the main step blue */
+html:root[data-scheme="light"] .olw .bd { background: rgba(12, 20, 30, .30); }
+html:root[data-scheme="light"] .olw .box { background: #ffffff; border-color: #d3dbe4; color: #0c141e; box-shadow: 0 -12px 36px rgba(15, 40, 70, .16); }
+html:root[data-scheme="light"] .olw .step { color: #8a6100; } html:root[data-scheme="light"] .olw h2 { color: #0c141e; border-bottom-color: #8a6100; }
+html:root[data-scheme="light"] .olw p.tx { color: #334155; } html:root[data-scheme="light"] .olw .note { color: #4a5769; }
+html:root[data-scheme="light"] .olw .skip { border-color: #c3ccd7; color: #334155; }
+html:root[data-scheme="light"] .olw .pk { border-color: #c3ccd7; background: #ffffff; color: #0c141e; } html:root[data-scheme="light"] .olw .pk i { color: #8a6100; }
+html:root[data-scheme="light"] .olw .pk[aria-pressed="true"] { border-color: #8a6100; background: #fbf6ea; } html:root[data-scheme="light"] .olw .pk[aria-pressed="true"]::after { color: #8a6100; }
+html:root[data-scheme="light"] .olw .btn { border-color: #c3ccd7; background: #ffffff; color: #0c141e; } html:root[data-scheme="light"] .olw .btn.go { background: #0b5e97; border-color: #0b5e97; color: #ffffff; }
+html:root[data-scheme="light"] .olw .dots i { background: #c3ccd7; } html:root[data-scheme="light"] .olw .dots i.on { background: #8a6100; } html:root[data-scheme="light"] .olw :focus-visible { outline-color: #0b5e97; }

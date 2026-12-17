@@ -4,11 +4,13 @@ night-planner 2026-12-13; night 12-17: one theme block at the top of wc.css, the
     python -X utf8 -m tests.test_planner_pro            (about 1 min; no network: every request off the local port is aborted)
     PLANNER_SHOTS=<dir> python -X utf8 -m tests.test_planner_pro      also saves Weekly, Daily and Focus Day, 390x844 @2x
 
-a. static: light only, set in the markup (<html data-theme="light">, status bar #FAFAFA, no theme script, no theme button); wc.css
+a. static: light by default (<html data-theme-default="light">, status bar #FAFAFA) with the ONE app-wide light / dark switch
+   (theme.js in <head> before the CSS, its button in the header; owner 2026-12-17), no planner-only theme script / key / button; wc.css
    re-points every plan.css token to the monochrome palette; every text token >= 4.5:1 on the page, card and inset backgrounds; the
    primary button ink >= 4.5:1; calendar colour bars >= 3:1; no text faded with opacity; only planui.js touches storage.
 b. Chromium 390x844 (New York time, the clock pinned to noon, FIXTURE entries + a FIXTURE PC report): a light AND a dark phone both
-   open the light page at the first frame (no flash), an old saved 'dark' choice is ignored; private mode (storage throws) still draws;
+   open the light page at the first frame (no flash), an old planner-only 'dark' key is ignored; the app-wide 'dark' choice opens the
+   night page at the first frame (no flash); private mode (storage throws) still draws;
    on Week, Today, the day blocks and 4 sheets (search, quick create = the Add button, a task, the plan): 0 page errors, no sideways scroll, every tap >= 44 px,
    every visible text >= 4.5:1 on what is behind it (gradients: the worst stop) and >= 12 px (row names >= 16 px; night 12-17); the
    departments (Later, Goals, More) the same.
@@ -74,9 +76,9 @@ def tokens(block):
 def static():
     h = read("planner.html")
     head = h[:h.find("</head>")]
-    check("a. planner.html: light only, set in the markup (<html data-theme=\"light\">, status bar #FAFAFA), no theme script and no theme button",
-          re.search(r'<html[^>]*data-theme="light"', h) and '<meta name="theme-color" content="#FAFAFA">' in head and "ren.planner.theme" not in h and 'id="themeBtn"' not in h
-          and not re.search(r"<script>\(function", head))
+    check("a. planner.html: light by default (<html data-theme-default=\"light\">, status bar #FAFAFA), dark only through the ONE app-wide switch (theme.js?v= in <head>, its button in the header slot); no planner-only theme script, key or button",
+          re.search(r'<html[^>]*data-theme-default="light"', h) and '<meta name="theme-color" content="#FAFAFA">' in head and "ren.planner.theme" not in h and 'id="themeBtn"' not in h
+          and not re.search(r"<script>\(function", head) and re.search(r'<script src="theme\.js\?v=\w+"></script>', head) and h.count("data-theme-slot") == 1)
     css, wc = read("plan.css"), read("wc.css")
     m = re.search(r"\n:root\[data-theme\] body\.pl\.wc, body\.pl\.wc \{(.*?)\n\}", wc, re.S)
     t = tokens(m.group(1) if m else "")
@@ -232,8 +234,16 @@ def browser():
                 st = p.evaluate(state)
                 res.append((scheme, KEY in store, st["t"], st["first"]["atBody"], st["first"]["atFrame"], rgb(st["first"]["bgFrame"] or ""), rgb(st["bg"]), st["meta"], errs[:2]))
                 ctx.close()
-            check("b. a light phone, a dark phone and an old saved 'dark' choice all open the LIGHT page: data-theme light on <html> before <body> and at the first frame, the first frame already #FAFAFA (no flash), status bar #FAFAFA, 0 errors",
+            check("b. a light phone, a dark phone and an old planner-only 'dark' key all open the LIGHT page: data-theme light on <html> before <body> and at the first frame, the first frame already #FAFAFA (no flash), status bar #FAFAFA, 0 errors",
                   all(r[2] == r[3] == r[4] == "light" and r[5] == BG and r[6] == BG and r[7] == "#FAFAFA" and not r[8] for r in res), res)
+            ctx, p, errs, off = page(storage={**S, "ren.theme": "dark"}, first=True)
+            p.emulate_media(color_scheme="light")
+            opened(p)
+            st = p.evaluate(state)
+            night = (st["t"], st["first"]["atBody"], st["first"]["atFrame"], rgb(st["first"]["bgFrame"] or ""), rgb(st["bg"]), st["meta"], errs[:2])
+            ctx.close()
+            check("b. the app-wide 'dark' choice (theme.js, even on a light phone) opens the night page: data-theme dark before <body> and at the first frame, the first frame already #0E0F11 (no flash), status bar #0E0F11, 0 errors",
+                  night == ("dark", "dark", "dark", (14, 15, 17), (14, 15, 17), "#0E0F11", []), night)
 
             # 2. private mode: storage throws -> the page still draws
             ctx, p, errs, off = page(init=PRIVATE)

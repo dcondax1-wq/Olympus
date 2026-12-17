@@ -5,7 +5,7 @@
 
     python -X utf8 -m tests.test_weekly_command          (about 2 min; no network: every request off the local port is aborted)
 
-a. static: the page (light only, wc.css after plan.css, Inter, the header with search, the one-thumb Add button, the 5-destination nav in
+a. static: the page (light by default, dark when picked with the app-wide switch, wc.css after plan.css, Inter, the header with search, the one-thumb Add button, the 5-destination nav in
    the order Today · Week · Goals · Later · More, the ONE bottom bar = the site's 6-tab bar, botlight), the SPEC colour tokens and their
    contrast, no outside host but Google Fonts, no innerHTML, no 'BLITZ', no account-like number, no sample entries, storage only in planui.js,
    one copy of the store (every import of a module carries the same ?v).
@@ -68,8 +68,11 @@ def ratio(a, b):
 # ------------------------------------------------------------------------------------------------ a. static
 def static():
     h = read("planner.html")
-    check("a. planner.html: light only (<html data-theme=\"light\">, no theme script, status bar #FAFAFA), base.css < plan.css < wc.css, body 't-zen pl wc', Inter (no Fraunces)",
-          re.search(r'<html[^>]*data-ag-nonav[^>]*data-theme="light"', h) and "ren.planner.theme" not in h and '<meta name="theme-color" content="#FAFAFA">' in h
+    head = h[:h.find("</head>")]
+    check("a. planner.html: light by default, dark only when he picks it (owner 2026-12-17: <html data-theme-default=\"light\">, the app-wide theme.js?v= in <head> before any stylesheet, its button slot in the header, no planner-only theme key, status bar #FAFAFA), base.css < plan.css < wc.css, body 't-zen pl wc', Inter (no Fraunces)",
+          re.search(r'<html[^>]*data-ag-nonav[^>]*data-theme-default="light"', h) and not re.search(r'<html[^>]*\sdata-theme="', h)
+          and re.search(r'<script src="theme\.js\?v=\w+"></script>', head) and -1 < head.find('src="theme.js') < head.find('rel="stylesheet"') and h.count("data-theme-slot") == 1
+          and "ren.planner.theme" not in h and '<meta name="theme-color" content="#FAFAFA">' in h
           and h.find('href="base.css') < h.find('href="plan.css') < h.find('href="wc.css?v=') and 'class="t-zen pl wc"' in h and "family=Inter" in h and "Fraunces" not in h)
     nav = re.search(r'<nav class="wc-dnav"[^>]*>(.*?)</nav>', h, re.S)
     hrefs = re.findall(r'<a href="#(\w+)" data-r="\1"', nav.group(1) if nav else "")
@@ -81,17 +84,24 @@ def static():
           h.count('class="tabbar"') == 1 and h.count('<li><a href="') == 6 and '<a href="planner.html" aria-current="page">' in h and h.count("data-botlight") == 1
           and 'src="ren-live.js"' in h and re.search(r'<script type="module" src="planner\.js\?v=\d+"', h))
     css = read("wc.css")
-    tok = dict(re.findall(r"--(wc-[\w-]+)\s*:\s*(#[0-9A-Fa-f]{6})\b", css))
+    lb = re.search(r"\n:root\[data-theme\] body\.pl\.wc, body\.pl\.wc \{(.*?)\n\}", css, re.S)    # the light block (the default)
+    db = re.search(r'\n:root\[data-theme="dark"\] body\.pl\.wc \{(.*?)\n\}', css, re.S)          # the dark block (owner 2026-12-17)
+    hexes = lambda b: dict(re.findall(r"--(wc-[\w-]+)\s*:\s*(#[0-9A-Fa-f]{6})\b", b.group(1) if b else ""))  # noqa: E731
+    tok = hexes(lb)
+    night = {**tok, **hexes(db)}
     check("a. wc.css: the SPEC's Executive Monochrome colours exactly (bg #FAFAFA, surface #FFFFFF / #F3F4F5, text #111111 / #60656C, black #101010, border #E1E3E6, blue #326D98 / #E4EEF8, green, amber, red)",
           all(tok.get(k, "").upper() == v for k, v in SPEC.items()), {k: tok.get(k) for k in SPEC})
     low = [(ink, base, round(ratio(tok[ink], tok[base]), 2)) for ink in ("wc-text", "wc-text2", "wc-blue", "wc-green-t", "wc-amber-t", "wc-red-t", "wc-black")
            for base in ("wc-bg", "wc-surface", "wc-surface2") if ink in tok and ratio(tok[ink], tok[base]) < 4.5]
     low += [("white on", b, round(ratio("#FFFFFF", tok[b]), 2)) for b in ("wc-black", "wc-blue") if ratio("#FFFFFF", tok[b]) < 4.5]
-    check("a. wc.css: every text colour >= 4.5:1 on the page, card and inset backgrounds (status colours use their darker text twins), white on black / blue >= 4.5:1",
-          not low and all(k in tok for k in ("wc-green-t", "wc-amber-t", "wc-red-t")), low)
-    check("a. wc.css: light only (no dark rules, no prefers-color-scheme), no Fraunces, tabular numerals, the tab bar restyled on this page only (white bar, black active)",
-          "prefers-color-scheme" not in css and 'data-theme="dark"' not in css and "Fraunces" not in css and "tabular-nums" in css
-          and re.search(r"--tab-bg:\s*rgba\(255,\s*255,\s*255", css) and "--tab-on: #101010" in css and "body.pl.wc" in css)
+    low += [("dark", ink, base, round(ratio(night[ink], night[base]), 2)) for ink in ("wc-text", "wc-text2", "wc-blue-t", "wc-green-t", "wc-amber-t", "wc-red-t", "wc-black")
+            for base in ("wc-bg", "wc-surface", "wc-surface2") if ink in night and ratio(night[ink], night[base]) < 4.5]
+    low += [("dark", ink, "on", b, round(ratio(night[ink], night[b]), 2)) for ink, b in (("wc-on-blue", "wc-blue"), ("wc-bg", "wc-black")) if ratio(night[ink], night[b]) < 4.5]
+    check("a. wc.css: every text colour >= 4.5:1 on the page, card and inset backgrounds in BOTH themes (status colours use their text twins; at night the accent as text is --wc-blue-t), white on black / blue >= 4.5:1 (at night: white on the blue fill, the page colour on the light 'black' chip)",
+          lb and db and not low and all(k in tok and k in night for k in ("wc-green-t", "wc-amber-t", "wc-red-t", "wc-blue-t")), low)
+    check("a. wc.css: the light block, then ONE dark block on :root[data-theme=\"dark\"] (the switch decides, never prefers-color-scheme), no Fraunces, tabular numerals, the tab bar restyled on this page only (white bar + black active; at night a near-black bar + white active)",
+          lb and db and lb.start() < db.start() and "prefers-color-scheme" not in css and "Fraunces" not in css and "tabular-nums" in css
+          and re.search(r"--tab-bg:\s*rgba\(255,\s*255,\s*255", lb.group(1)) and "--tab-on: #101010" in lb.group(1) and "--tab-on: #ECEEF1" in db.group(1) and "body.pl.wc" in css)
     for rel in MINE:
         t = read(rel)
         hosts = sorted(set(u for u in re.findall(r"https?://[^\s\"'`)<>]+", t) if not u.startswith(FONTS) and u != SVGNS))
@@ -467,12 +477,27 @@ def browser():
             ok = p.evaluate("() => document.getElementById('wcTitle').textContent") == "This week" and p.query_selector("#wcGoals") is not None
             check("c. private mode (every storage call throws): Weekly still draws, 0 errors", ok and not errs, errs[:3])
             ctx.close()
+            LOOK = ("() => { const b = document.querySelector('[data-theme-slot] #thm-btn'); let k = null; try { k = localStorage.getItem('ren.theme'); } catch (e) {} "
+                    "return [document.documentElement.getAttribute('data-theme'), getComputedStyle(document.body).backgroundColor, "
+                    "getComputedStyle(document.querySelector('.wc-panel')).backgroundColor, b ? b.getAttribute('aria-label') : null, k, "
+                    "document.querySelector('meta[name=theme-color]').content]; }")
             ctx, p, errs, seen, off = AK.page(br, origin, storage={"ren.planner.theme": "dark"})
             p.emulate_media(color_scheme="dark")
             opened(p, "weekly")
-            look = p.evaluate("() => [document.documentElement.getAttribute('data-theme'), getComputedStyle(document.body).backgroundColor, getComputedStyle(document.querySelector('.wc-panel')).backgroundColor]")
-            check("c. light only: a phone in dark mode with an old saved 'dark' choice still gets the light page (#FAFAFA page, white panels)",
-                  look == ["light", "rgb(250, 250, 250)", "rgb(255, 255, 255)"], look)
+            look = p.evaluate(LOOK)
+            check("c. light by default: a phone in dark mode (and an old planner-only 'dark' key) with no light / dark choice made still gets the light page (#FAFAFA page, white panels, status bar #FAFAFA, the moon button)",
+                  look == ["light", "rgb(250, 250, 250)", "rgb(255, 255, 255)", "Switch to dark mode", None, "#FAFAFA"], look)
+            ctx.close()
+            ctx, p, errs, seen, off = AK.page(br, origin, storage={"ren.theme": "dark"})
+            opened(p, "weekly")
+            look = p.evaluate(LOOK)
+            p.click("[data-theme-slot] #thm-btn")
+            p.wait_for_function("document.documentElement.getAttribute('data-theme') === 'light'", timeout=5000)
+            p.wait_for_timeout(600)
+            back = p.evaluate(LOOK)
+            check("c. dark when he picks it (renaissance/theme.js, one choice for the whole app): 'ren.theme' = dark opens the night page (#0E0F11 page, #17181B panels, status bar #0E0F11, the sun button top right); one tap = the light page again, the choice saved, 0 errors",
+                  look == ["dark", "rgb(14, 15, 17)", "rgb(23, 24, 27)", "Switch to light mode", "dark", "#0E0F11"]
+                  and back == ["light", "rgb(250, 250, 250)", "rgb(255, 255, 255)", "Switch to dark mode", "light", "#FAFAFA"] and not errs, (look, back, errs[:3]))
             ctx.close()
             # 6. Today with entries (night 12-17): Next up, the bots' windows, never the same task suggested twice, the Later row, the Today tab
             from tests import test_ascend_planner as TP

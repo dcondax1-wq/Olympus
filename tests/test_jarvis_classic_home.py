@@ -71,8 +71,8 @@ def main():
                 p.wait_for_timeout(2500)
                 tag = f"{w}x{h}"
                 look = p.evaluate("[document.documentElement.dataset.jlook || '', localStorage.getItem('jarvis.look'), getComputedStyle(document.documentElement).getPropertyValue('--c').trim()]")
-                check(f"a. {tag}: Classic Jarvis is the default look (violet), nothing saved; the AGORA courtyard banner hidden",
-                      look == ["classic", None, "#a855f7"] and p.evaluate(R, "#court") is None and p.evaluate(R, ".jtitle") is not None, look)
+                check(f"a. {tag}: Classic Jarvis is the default look (graphite since 12-15, was violet), nothing saved; the AGORA courtyard banner hidden",
+                      look == ["classic", None, "#7d8083"] and p.evaluate(R, "#court") is None and p.evaluate(R, ".jtitle") is not None, look)
                 tops = [p.evaluate(R, q) for q in (".jtitle", "#hello", "#heroLine", "#kbox", "#stage", "#hfirst")]
                 check(f"b. {tag}: the order as it was: title, greeting, the one sentence, KALSHI / NQ BOTS TODAY, the core, then the tiles",
                       all(tops) and [t[1] for t in tops] == sorted(t[1] for t in tops), tops)

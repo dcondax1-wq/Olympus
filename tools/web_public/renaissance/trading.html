@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="theme.js?v=1"></script><!-- the light / dark switch (owner 2026-12-17): sets <html data-theme> before the first paint; the button sits in the top strip -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j9">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,9 +18,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="twowords.css?v=2">
-<link rel="stylesheet" href="hud.css?v=1">
-<link rel="stylesheet" href="trading-hud.css?v=2"><!-- the HUD look on the data panels (day-hud-trading 2026-12-17) -->
+<link rel="stylesheet" href="twowords.css?v=3">
+<link rel="stylesheet" href="hud.css?v=2">
+<link rel="stylesheet" href="trading-hud.css?v=3"><!-- the HUD look on the data panels (day-hud-trading 2026-12-17) -->
 </head>
 <!-- Trading "Two bots, two words" (day-trading2w 2026-12-10, the owner's pick: "I like two bots two words").
      First screen (twowords.js): one word per bot from the PC's live report (Wait, Watch, Ready, In, Done), one plain sentence why, the account's $
@@ -33,14 +34,14 @@
      Zlarior, green ATLAS / healthy, red a loss or a bot down), a one-time scan-in, numbers that roll up once, one pink NQ line (the PC's bars).
      The chrome stays NQ Summit (the mountain, the thin words, the tab bar). -->
 <body class="hud">
+<script src="intro.js?v=1" data-intro="intros/trading-c.html" data-intro-id="trading"></script><!-- the tab's intro (owner 2026-12-17): Five bots wake, full screen the first time the tab opens after the app starts; tap to skip. The examples: intros/*.html -->
 <main class="tw-page">
   <h1 class="sr-only">Trading: two bots, two words</h1>
 
   <div class="tw-stage">
     <div class="tw-summit" aria-hidden="true"><picture><source media="(min-width: 900px)" srcset="assets/olympus-peak-wide.jpg"><img src="assets/olympus-peak-tall.jpg" alt="" width="1170" height="1500" decoding="async" fetchpriority="high"></picture></div>
     <div class="tw-in tw-top">
-      <header class="tw-hd"><span id="twPx">NQ —</span><span id="twClock"></span></header>
-      <canvas class="hud-spark tw-nq" id="twNq" aria-hidden="true"></canvas><!-- the one hero motion: NQ's last 6.5 h from the PC's bars, drawn on once -->
+      <header class="tw-hd"><span id="twPx">NQ —</span><canvas class="hud-spark tw-nq" id="twNq" aria-hidden="true"></canvas><span id="twClock"></span><span class="thm-slot" data-theme-slot></span></header><!-- the NQ line between the price and the clock (the one hero motion: NQ's last 6.5 h from the PC's bars, drawn on once); the light / dark button top right -->
       <a class="tw-room" href="dataroom.html"><span class="tw-room-k"><b>NQ</b> / Data room</span><span class="tw-room-v">All the data, live <span aria-hidden="true">›</span></span></a><!-- night-1217-dataroom: the full-screen live data scenes -->
       <div data-botlight style="min-height:44px"></div><!-- the bot light (botlight.js, night-botlight) -->
       <section class="tw-bot is-loading" data-tw="lit" data-step="1" aria-labelledby="twLitH">
@@ -106,9 +107,9 @@
   </ul>
 </nav>
 <script src="names.js"></script>
-<script src="hud.js?v=2" defer></script><!-- the HUD kit's motion (window.HUD): runs before the modules below -->
+<script src="hud.js?v=3" defer></script><!-- the HUD kit's motion (window.HUD): runs before the modules below -->
 <script type="module" src="ren-live.js"></script>
-<script type="module" src="twowords.js?v=5"></script>
+<script type="module" src="twowords.js?v=6"></script>
 <script src="botlight.js?v=2" defer></script>
 <script src="../olympus/meter.js" async></script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings) -->
 </body>

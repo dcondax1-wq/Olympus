@@ -38,8 +38,8 @@ def read(*p):
 def part_a():
     page = read(JV, "index.html")
     check("a. the kit (olympus/dashfx) and jfx.css after the first paint (media=print, swapped on load), the scripts async (never defer: a slow line must not hold the start)",
-          '<link rel="stylesheet" id="jfx" href="jfx.css?v=4" media="print" onload="this.media=\'all\'">' in page and '<script src="jfx.js?v=2" async></script>' in page
-          and 'href="../olympus/dashfx.css?v=d1" media="print"' in page and '<script src="../olympus/dashfx.js?v=d1" async></script>' in page)
+          '<link rel="stylesheet" id="jfx" href="jfx.css?v=5" media="print" onload="this.media=\'all\'">' in page and '<script src="jfx.js?v=2" async></script>' in page
+          and re.search(r'href="\.\./olympus/dashfx\.css\?v=d\d+" media="print"', page) and re.search(r'<script src="\.\./olympus/dashfx\.js\?v=d\d+" async></script>', page))   # any kit version (d1 went stale at d3)
     css, js = read(JV, "jfx.css"), read(JV, "jfx.js")
     check("a. graphite in jfx.css (violet retired 2026-12-15): bright gold, grey ring, grey outlines, mint; no cyan / navy left over",
           all(x in css for x in ("#f1c14b", "#7a7d80", "#2f3235", "#121518", "#020204", "#77db89", "#ef4444")) and not re.search(r"#22d3ee|#3b82f6|#8b5cf6|--oly-th-a\d+:", css))

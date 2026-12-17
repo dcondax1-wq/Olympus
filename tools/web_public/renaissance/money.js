@@ -36,8 +36,20 @@ function reveal() {
   if (shown) return; shown = true;
   if (!HUD) return;
   HUD.observe(document);
-  const cv = $('oWave'); if (cv) HUD.wave(cv, { color: '#ff2e7e', count: HUD.lite() ? 500 : 1000 });   // the one endless effect: the hero's wave
+  moneyWave();                                                                                            // the one endless effect: the hero's wave
 }
+/* the hero's wave in the page's own pink (--hud-pink: neon at night, a deep pink on white), redrawn when light / dark flips */
+let mW = null, mWc = '';
+function moneyWave() {
+  let c = '#ff2e7e';
+  try { const v = getComputedStyle(document.body).getPropertyValue('--hud-pink').trim(); if (/^#[\da-f]{6}$/i.test(v)) c = v; } catch (e) { /* */ }
+  if (mW && mWc === c) return;
+  if (mW) { try { mW.stop(); } catch (e) { /* */ } }
+  const old = $('oWave'); if (!old) return;
+  const cv = old.cloneNode(false); old.replaceWith(cv);
+  try { mW = HUD.wave(cv, { color: c, count: HUD.lite() ? 500 : 1000 }); mWc = c; } catch (e) { mW = null; }
+}
+new MutationObserver(() => { if (mWc && HUD) moneyWave(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-scheme'] });
 function del(kind, id) {
   const b = el('button', 'xbtn', '×'); b.type = 'button'; b.setAttribute('aria-label', 'Delete');
   b.addEventListener('click', (e) => { e.preventDefault(); E[kind] = E[kind].filter((r) => r.id !== id); persist(); draw(); });

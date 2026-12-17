@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="theme.js?v=1"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j9">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,8 +20,8 @@
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="obsidian.css">
 <link rel="stylesheet" href="ob2.css">
-<link rel="stylesheet" href="hud.css?v=1">
-<link rel="stylesheet" href="money-hud.css?v=1">
+<link rel="stylesheet" href="hud.css?v=2">
+<link rel="stylesheet" href="money-hud.css?v=2">
 <link rel="stylesheet" href="emblem.css?v=2">
 <script src="../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier full / lite / off, dpr caps, the one shared frame loop (hud.js rides it) -->
 </head>
@@ -34,10 +35,11 @@
 <main class="page hud mh">
   <header class="hq-top">
     <a class="brand" href="home.html" aria-label="Back to Olympus HQ">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#f1c14b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
       <span class="oe oe-still" data-emblem aria-hidden="true"></span>
       <span class="wordmark silver">OLYMPUS</span>
     </a>
+    <span class="thm-slot" data-theme-slot></span>
     <span class="tag2 real">Real money</span>
   </header>
   <div data-botlight style="min-height:44px"></div><!-- the bot light (botlight.js, night-botlight) -->
@@ -86,7 +88,7 @@
 
   <section class="simbox mh-sim hud-panel hud-scan" aria-labelledby="simh">
     <div class="hud-head"><span class="hud-label"><b>SIM</b> / <span id="simh">Simulated profit · not money</span></span><span class="tag2 sim">Sim / eval</span></div>
-    <div class="mh-simrow"><span class="mh-txt">Open profit on the MFFU practice accounts (sim-funded accounts count from $0). Never in a total above.</span><b class="tnum" style="color:#c7cdd6" id="simT" data-hud-roll>—</b></div>
+    <div class="mh-simrow"><span class="mh-txt">Open profit on the MFFU practice accounts (sim-funded accounts count from $0). Never in a total above.</span><b class="tnum" style="color:var(--hud-text)" id="simT" data-hud-roll>—</b></div>
     <div class="hbars" id="simB"></div>
   </section>
 
@@ -234,8 +236,8 @@
     <li><a href="data.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V6"/><path d="M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8"/></svg><span>Data</span><i class="dot"></i></a></li>
   </ul>
 </nav>
-<script src="hud.js?v=2" defer></script>
-<script type="module" src="money.js?v=2"></script>
+<script src="hud.js?v=3" defer></script>
+<script type="module" src="money.js?v=3"></script>
 <script>setTimeout(function () { if (window.HUD) window.HUD.observe(document); }, 4000);</script><!-- safety: the panels show even if money.js never runs -->
 <script src="botlight.js?v=2" defer></script>
 <script src="emblem.js?v=2" defer></script><!-- the Olympus emblem in the header (owner 12-17 "Add everything") -->

@@ -18,7 +18,7 @@ older department views (plancal.js, plangoal.js, planlife.js).
 | **More** | `#more`, `#more/<id>` | wcmore.js | the 12 departments |
 
 The Add button (`#wcAdd`, class `.wc-fab`) is the one-thumb quick create: bottom right, above the site's tab bar (never a bar). Search stays in
-the header. Titles are plain: Today / Tomorrow / a weekday, This week / Next week / Week of ..., Later, Goals, More; the line under the title is
+the header, with the light / dark button beside it (top right: theme.js puts its sun / moon `#thm-btn` in the `.wc-acts` slot `[data-theme-slot]`). Titles are plain: Today / Tomorrow / a weekday, This week / Next week / Week of ..., Later, Goals, More; the line under the title is
 the date or the range.
 
 ## Imports (exact URLs: a different ?v makes a second copy of the store)
@@ -105,13 +105,19 @@ trophy flag hourglass doc chart play note clock pin video people laptop dumbbell
 chev-r chev-d plus more dots check circle checkcircle coffee fork plane info trash bulb scale trend grid briefcase refresh
 coin timer pen sliders repeat link phone gear x back left right mic.
 
-Tokens: ONE theme block at the top of wc.css holds every colour, the font and every size (swap the look there only; the plan.css names are
-aliases of it). Colours: `--wc-bg #FAFAFA --wc-surface #FFF --wc-surface2 #F3F4F5 --wc-text #111 --wc-text2 #60656C --wc-black #101010
+Tokens: TWO theme blocks at the top of wc.css hold every colour, the font and every size (swap the look there only; the plan.css names are
+aliases of them): LIGHT, the base (`:root[data-theme] body.pl.wc, body.pl.wc`: colours, the font, every size), then its DARK twin
+(`:root[data-theme="dark"] body.pl.wc`: the same names with night values, colours and shadows only; same specificity, so it stays AFTER the
+light block). A new colour goes in BOTH blocks; component rules use the names, never a hex. Light colours: `--wc-bg #FAFAFA --wc-surface #FFF --wc-surface2 #F3F4F5 --wc-text #111 --wc-text2 #60656C --wc-black #101010
 --wc-border #E1E3E6 --wc-hair --wc-track --wc-box`; the ONE accent `--wc-blue #326D98` (+ `--wc-blue-l` background, `--wc-blue-t` ink,
-`--wc-on-blue`); status only: `--wc-green --wc-amber --wc-red` with text twins `-t` and light backgrounds `-l`. Event categories: `var(--c-<cal>)`
+`--wc-on-blue`, `--wc-blue-line` the Next up outline, `--wc-blue-i` the accent icons); status only: `--wc-green --wc-amber --wc-red` with text
+twins `-t` and light backgrounds `-l`; `--wc-done` a ticked box / done badge, `--wc-raise` the selected segment, `--wc-focus-ring` the keyboard focus ring;
+`--thm-ink --thm-line --thm-bg --thm-focus` colour the theme button. Night only: `--wc-lift` / `--wc-edge` (the toast, the sheet's and a selected segment's edge); the few
+night rules that are not tokens sit at the end of wc.css (toast, the black chip, deeper shadows, tick / habit rings, field outlines). Event categories: `var(--c-<cal>)`
 for every `C.CALS` id (work business personal fitness trading appointments meetings focus research travel breaks sleep economic deadlines).
 plan.css still loads first (its tokens point at the theme), so `.card .btn .seg .pills .f .f2` keep working.
-planner.html loads base.css, plan.css, wc.css, then wcdepts.css (Later, Goals, More).
+planner.html loads theme.js first (in `<head>`, before any stylesheet: it sets `<html data-theme>` before the first paint; the page says
+`data-theme-default="light"`), then base.css, plan.css, wc.css, then wcdepts.css (Later, Goals, More; no colour of its own).
 
 ## Sizes (night 12-17, replaces the 12-14 density)
 
@@ -124,7 +130,10 @@ check measures each control's own box).
 
 ## Rules
 
-- Light only. White and near-black dominate; ONE accent (blue) = selected / next / progress; green = done; amber = soon; red only for real problems.
+- Light by default, dark when the owner picks it (the sun / moon button, one choice for the whole app: theme.js, localStorage `ren.theme`;
+  test hook `?theme=light|dark`). Both themes are the same design: only colours and shadows differ, never sizes, layout or content. Light: white
+  and near-black dominate; dark: a near-black page, cards one step lifted, soft hairlines (never an invert). ONE accent (blue) = selected / next /
+  progress; green = done; amber = soon; red only for real problems. Text AA (4.5:1) in both; at night the field, tick and progress lines are 3:1.
 - Sizes come from the tokens above (page title 28, section 18, rows 16, second lines 14, nothing under 12), numbers tabular. No serif. AA contrast (4.5:1).
 - Values from data go in with textContent (`h(..., { text })`), never innerHTML. Storage only through planui (`save()`).
   The one exception: wctasks.js and wcmore.js read and write `ren.planner.exec` themselves (and wcmore's Settings export /

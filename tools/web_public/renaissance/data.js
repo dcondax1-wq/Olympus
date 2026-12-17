@@ -252,7 +252,19 @@ async function start() {
     if (HUD) HUD.observe(document);
     $('#dtHeroSub').textContent = 'The graph did not load. Tap to open it full screen.'; D.err = D.err || String(kg.reason);
   }
-  if (HUD) HUD.wave($('#dtWave'), { color: GREEN });                               // endless effect 2 of 2: the green wave band
+  if (HUD) dtWave();                                                              // endless effect 2 of 2: the green wave band
   D.ready = true;
 }
+/* the green wave in the page's own green (--hud-green: neon at night, a deep green on white), redrawn when light / dark flips */
+let dtW = null, dtWc = '';
+function dtWave() {
+  let c = GREEN;
+  try { const v = getComputedStyle(document.body).getPropertyValue('--hud-green').trim(); if (/^#[\da-f]{6}$/i.test(v)) c = v; } catch (e) { /* */ }
+  if (dtW && dtWc === c) return;
+  if (dtW) { try { dtW.stop(); } catch (e) { /* */ } }
+  const old = $('#dtWave'); if (!old) return;
+  const cv = old.cloneNode(false); old.replaceWith(cv);                          // a fresh canvas: the old one's resize watch goes with it
+  try { dtW = HUD.wave(cv, { color: c }); dtWc = c; } catch (e) { dtW = null; }
+}
+new MutationObserver(() => { if (dtWc && HUD) dtWave(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-scheme'] });
 start();

@@ -1,5 +1,5 @@
 /* HUD kit motion (day-hud-data 2026-12-16), pairs with hud.css. Classic script, no deps, no library, safe to load twice, never throws.
- * Load it before the page's own script:  <script src="hud.js?v=2" defer></script>  (after ../olympus/perf.js when the page has it).
+ * Load it before the page's own script:  <script src="hud.js?v=3" defer></script>  (after ../olympus/perf.js when the page has it).
  * window.HUD
  *   still()                    true under prefers-reduced-motion or OlyPerf tier 'off': every effect shows its final state, no loop.
  *   dpr()                      canvas pixel ratio: OlyPerf.dpr() when perf.js is there (2 full / 1.5 lite / 1 off), else min(dpr, 2).
@@ -235,7 +235,7 @@
       }
       g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
       var tip = at(0.004, 0, 0), gr = g.createRadialGradient(tip[0], tip[1], 0, tip[0], tip[1], 26);  // the bright tip
-      gr.addColorStop(0, 'rgba(255,255,240,.9)'); gr.addColorStop(0.25, 'rgba(' + rgb.join(',') + ',.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      gr.addColorStop(0, 'rgba(255,255,240,.9)'); gr.addColorStop(0.25, 'rgba(' + rgb.join(',') + ',.35)'); gr.addColorStop(1, 'rgba(' + rgb.join(',') + ',0)');   // fade in its own colour: a black stop leaves a grey ring on light panels
       g.fillStyle = gr; g.fillRect(tip[0] - 26, tip[1] - 26, 52, 52);
     }
     function step(t, dt) {

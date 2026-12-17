@@ -13,7 +13,21 @@
  *   h.setData(dataOf(renModel)), h.destroy(), h.frames (frames drawn: tests read it), h.motion ('on' | 'off')
  * Live numbers: the page's 'ren:data' event (renaissance/ren-live.js, the same model Trading / MFFU show) is picked up by itself. */
 
-const ICE = '#5fd6ff', DEEP = '#2aa8ff', GOLD = '#f1c14b', MINT = '#77db89', RED = '#ff6b6b';
+// the colours: dark = ice blue on black with the Olympus gold; light mode in the full JARVIS app (html[data-theme-own][data-scheme="light"], the
+// light / dark switch, owner 2026-12-17) = the same HUD in daylight, deep JARVIS blue and a dark gold on a white panel (the compact HUD on
+// renaissance/more.html stays the dark screen in both modes). Read from hud.css (--hi / --hd / --hg / --hm / --hr, --hc the core's
+// hot centre, --hk how much stronger a faint line is drawn on white), so a page can retint the HUD; these copies stand in until hud.css is there.
+const DARK = { hi: '#5fd6ff', hd: '#2aa8ff', hg: '#f1c14b', hm: '#77db89', hr: '#ff6b6b', hc: '#e6faff', hk: 1 };
+const LIGHT = { hi: '#0b6aa6', hd: '#0b4f8a', hg: '#8a6100', hm: '#12733a', hr: '#c0262d', hc: '#ffffff', hk: 1.3 };
+function paletteOf(el) {
+  const light = typeof document !== 'undefined' && document.documentElement.matches('[data-theme-own][data-scheme="light"]'), base = light ? LIGHT : DARK, out = Object.assign({}, base);
+  try {
+    const cs = getComputedStyle(el), hex = (k) => { const v = cs.getPropertyValue('--' + k).trim(); return /^#[0-9a-f]{6}$/i.test(v) ? v : ''; };
+    for (const k of ['hi', 'hd', 'hg', 'hm', 'hr', 'hc']) out[k] = hex(k) || base[k];
+    const k = parseFloat(cs.getPropertyValue('--hk')); if (k > 0 && k < 3) out.hk = k;
+  } catch (e) { /* the built-in copy */ }
+  return out;
+}
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -74,8 +88,12 @@ export function mountHud(host, opts) {
   const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.fx === 'off'; } catch (e) { return false; } };
   const H = { frames: 0, motion: reduced() ? 'off' : 'on', state: 'idle', level: 0, data: null, setState, setLevel, setData, destroy, draw: () => paint(performance.now()) };
   let S = 0, dpr = 1, spr = null, raf = 0, last = 0, t0 = performance.now(), onScreen = true, dead = false, lvl = 0, extLvlT = 0, bootTimer = 0;
+  let ICE = DARK.hi, DEEP = DARK.hd, GOLD = DARK.hg, RED = DARK.hr, HOT = DARK.hc, K = 1;
+  const al = (a) => Math.min(1, a * K);                                 // a faint line: stronger on a white panel
+  function palette() { const p = paletteOf(host); ICE = p.hi; DEEP = p.hd; GOLD = p.hg; RED = p.hr; HOT = p.hc; K = p.hk; }
 
   function build() {
+    palette();
     const r = cv.getBoundingClientRect(); const side = Math.max(120, Math.min(r.width, r.height || r.width));
     dpr = Math.min(2, window.devicePixelRatio || 1); S = side;
     cv.width = Math.round(r.width * dpr); cv.height = Math.round((r.height || r.width) * dpr);
@@ -84,42 +102,42 @@ export function mountHud(host, opts) {
       ticks: sprite(R * 2, (c, rr) => {   // the tick ring: 180 ticks, every 15th long, every 45th gold
         for (let i = 0; i < 180; i++) {
           const a = i / 180 * TAU, long = i % 15 === 0, ro = rr * 0.955, ri = ro - (long ? rr * 0.05 : rr * 0.022);
-          c.strokeStyle = i % 45 === 0 ? GOLD : rgba(ICE, long ? 0.8 : 0.35); c.lineWidth = (long ? 2 : 1) * dpr;
+          c.strokeStyle = i % 45 === 0 ? GOLD : rgba(ICE, al(long ? 0.8 : 0.35)); c.lineWidth = (long ? 2 : 1) * dpr;
           c.beginPath(); c.moveTo(Math.cos(a) * ri, Math.sin(a) * ri); c.lineTo(Math.cos(a) * ro, Math.sin(a) * ro); c.stroke();
         }
-        c.strokeStyle = rgba(ICE, 0.25); c.lineWidth = dpr; c.beginPath(); c.arc(0, 0, rr * 0.985, 0, TAU); c.stroke();
+        c.strokeStyle = rgba(ICE, al(0.25)); c.lineWidth = dpr; c.beginPath(); c.arc(0, 0, rr * 0.985, 0, TAU); c.stroke();
       }),
       segs: sprite(R * 2, (c, rr) => {   // the segmented ring: 12 arcs of two lengths, a thin inner trace
         for (let i = 0; i < 12; i++) {
           const a0 = i / 12 * TAU + 0.05, a1 = a0 + (i % 3 === 0 ? 0.42 : 0.24);
-          c.strokeStyle = rgba(i % 3 === 0 ? ICE : DEEP, i % 3 === 0 ? 0.85 : 0.55); c.lineWidth = (i % 3 === 0 ? 5 : 3) * dpr;
+          c.strokeStyle = rgba(i % 3 === 0 ? ICE : DEEP, al(i % 3 === 0 ? 0.85 : 0.55)); c.lineWidth = (i % 3 === 0 ? 5 : 3) * dpr;
           c.beginPath(); c.arc(0, 0, rr * 0.86, a0, a1); c.stroke();
         }
-        c.setLineDash([2 * dpr, 6 * dpr]); c.strokeStyle = rgba(ICE, 0.4); c.lineWidth = dpr; c.beginPath(); c.arc(0, 0, rr * 0.8, 0, TAU); c.stroke(); c.setLineDash([]);
+        c.setLineDash([2 * dpr, 6 * dpr]); c.strokeStyle = rgba(ICE, al(0.4)); c.lineWidth = dpr; c.beginPath(); c.arc(0, 0, rr * 0.8, 0, TAU); c.stroke(); c.setLineDash([]);
       }),
       sweep: sprite(R * 2, (c, rr) => {   // the radar wedge: 48 thin slices fading out behind the beam
         const n = 48, span = 0.9;
-        for (let i = 0; i < n; i++) { c.fillStyle = rgba(ICE, 0.16 * (1 - i / n)); c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, rr * 0.62, -i * span / n - span / n, -i * span / n); c.closePath(); c.fill(); }
-        c.strokeStyle = rgba(ICE, 0.7); c.lineWidth = 1.5 * dpr; c.beginPath(); c.moveTo(0, 0); c.lineTo(rr * 0.62, 0); c.stroke();
+        for (let i = 0; i < n; i++) { c.fillStyle = rgba(ICE, al(0.16) * (1 - i / n)); c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, rr * 0.62, -i * span / n - span / n, -i * span / n); c.closePath(); c.fill(); }
+        c.strokeStyle = rgba(ICE, al(0.7)); c.lineWidth = 1.5 * dpr; c.beginPath(); c.moveTo(0, 0); c.lineTo(rr * 0.62, 0); c.stroke();
       }),
       grid: sprite(R * 2, (c, rr) => {   // the radar grid: rings + crosshair
-        c.strokeStyle = rgba(ICE, 0.13); c.lineWidth = dpr;
+        c.strokeStyle = rgba(ICE, al(0.13)); c.lineWidth = dpr;
         for (const f of [0.22, 0.38, 0.5, 0.62]) { c.beginPath(); c.arc(0, 0, rr * f, 0, TAU); c.stroke(); }
         c.beginPath(); c.moveTo(-rr * 0.64, 0); c.lineTo(rr * 0.64, 0); c.moveTo(0, -rr * 0.64); c.lineTo(0, rr * 0.64); c.stroke();
       }),
       core: sprite(R * 0.6, (c, rr) => {   // the core: a hot white-blue centre, a ring of 10 cells, a soft halo
-        const halo = c.createRadialGradient(0, 0, 0, 0, 0, rr); halo.addColorStop(0, 'rgba(230,250,255,1)'); halo.addColorStop(0.18, rgba(ICE, 0.95)); halo.addColorStop(0.45, rgba(DEEP, 0.35)); halo.addColorStop(1, 'rgba(0,0,0,0)');
+        const halo = c.createRadialGradient(0, 0, 0, 0, 0, rr); halo.addColorStop(0, rgba(HOT, 1)); halo.addColorStop(0.18, rgba(ICE, 0.95)); halo.addColorStop(0.45, rgba(DEEP, 0.35)); halo.addColorStop(1, 'rgba(0,0,0,0)');
         c.fillStyle = halo; c.beginPath(); c.arc(0, 0, rr, 0, TAU); c.fill();
-        for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; c.fillStyle = rgba(ICE, 0.55); c.beginPath(); c.arc(0, 0, rr * 0.56, a + 0.06, a + TAU / 10 - 0.06); c.arc(0, 0, rr * 0.42, a + TAU / 10 - 0.08, a + 0.08, true); c.closePath(); c.fill(); }
+        for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; c.fillStyle = rgba(ICE, al(0.55)); c.beginPath(); c.arc(0, 0, rr * 0.56, a + 0.06, a + TAU / 10 - 0.06); c.arc(0, 0, rr * 0.42, a + TAU / 10 - 0.08, a + 0.08, true); c.closePath(); c.fill(); }
         c.strokeStyle = rgba(GOLD, 0.9); c.lineWidth = 1.5 * dpr; c.beginPath(); c.arc(0, 0, rr * 0.62, 0, TAU); c.stroke();
       }),
     };
   }
 
   function arc(c, cx, cy, r, a0, span, v, color, w) {
-    c.lineCap = 'butt'; c.strokeStyle = rgba(ICE, 0.12); c.lineWidth = w; c.beginPath(); c.arc(cx, cy, r, a0, a0 + span); c.stroke();
+    c.lineCap = 'butt'; c.strokeStyle = rgba(ICE, al(0.12)); c.lineWidth = w; c.beginPath(); c.arc(cx, cy, r, a0, a0 + span); c.stroke();
     if (v > 0) { c.strokeStyle = color; c.lineWidth = w; c.beginPath(); c.arc(cx, cy, r, a0, a0 + span * clamp(v, 0, 1)); c.stroke(); }
-    c.strokeStyle = rgba(ICE, 0.5); c.lineWidth = 1 * dpr; c.beginPath(); c.arc(cx, cy, r + w * 0.9, a0, a0 + span); c.stroke();
+    c.strokeStyle = rgba(ICE, al(0.5)); c.lineWidth = 1 * dpr; c.beginPath(); c.arc(cx, cy, r + w * 0.9, a0, a0 + span); c.stroke();
   }
   function paint(now) {
     if (!spr) build();
@@ -133,7 +151,7 @@ export function mountHud(host, opts) {
     rot(spr.segs, move ? -t * 0.09 * busy : 0.3, 0.98);
     // the live arcs: four quarters between the rings (Zlarior room + a gold pass mark, ATLAS to payout, bots armed, the window)
     const D = H.data, rA = R * 0.7, w = Math.max(4, R * 0.035), Q = TAU / 4, gap = 0.16;
-    const col = { ok: ICE, gold: GOLD, warn: GOLD, bad: RED, ice: DEEP, off: rgba(ICE, 0.25) };
+    const col = { ok: ICE, gold: GOLD, warn: GOLD, bad: RED, ice: DEEP, off: rgba(ICE, al(0.25)) };
     if (D) D.arcs.forEach((a, i) => {
       const a0 = -Math.PI * 0.75 + i * Q - (Q - gap) / 2;      // quarters centred on the corners: top-left, top-right, bottom-right, bottom-left
       arc(g, cx, cy, rA, a0, Q - gap, a.v, col[a.tone] || ICE, w);
@@ -144,7 +162,7 @@ export function mountHud(host, opts) {
     const target = live ? Math.max(H.level, move ? 0.25 + 0.25 * Math.abs(Math.sin(t * 7)) * (H.level ? 0.3 : 1) : 0.4) : H.state === 'thinking' ? 0.18 : 0.06;
     lvl += (target - lvl) * (move ? 0.25 : 1);
     const rw = R * 0.36, bars = 72;
-    g.strokeStyle = H.state === 'speaking' ? rgba(GOLD, 0.9) : rgba(ICE, 0.85); g.lineWidth = Math.max(1.5, R * 0.008); g.beginPath();
+    g.strokeStyle = H.state === 'speaking' ? rgba(GOLD, 0.9) : rgba(ICE, al(0.85)); g.lineWidth = Math.max(1.5, R * 0.008); g.beginPath();
     for (let i = 0; i < bars; i++) {
       const a = i / bars * TAU, n = move ? 0.5 + 0.5 * Math.sin(i * 1.7 + t * (live ? 9 : 2)) * Math.cos(i * 0.6 - t * (live ? 5 : 1)) : 0.5 + 0.5 * Math.sin(i * 1.7);
       const len = R * (0.012 + lvl * 0.13 * (0.35 + 0.65 * Math.abs(n)));
@@ -189,13 +207,15 @@ export function mountHud(host, opts) {
     if (first || bootT.dataset.text !== d.boot) { bootT.dataset.text = d.boot; typeBoot(d.boot); }
     redraw();
   }
-  function destroy() { dead = true; if (raf) stopF(raf); clearInterval(bootTimer); removeEventListener('ren:data', onData); document.removeEventListener('visibilitychange', kick); if (io) io.disconnect(); if (ro) ro.disconnect(); }
+  function destroy() { dead = true; if (raf) stopF(raf); clearInterval(bootTimer); removeEventListener('ren:data', onData); document.removeEventListener('visibilitychange', kick); if (io) io.disconnect(); if (ro) ro.disconnect(); if (mo) mo.disconnect(); }
   const onData = (e) => { try { setData(dataOf(e.detail)); } catch (err) { /* the HUD keeps its last numbers */ } };
   addEventListener('ren:data', onData);
   document.addEventListener('visibilitychange', kick);
-  let io = null, ro = null;
+  let io = null, ro = null, mo = null;
   try { io = new IntersectionObserver((es) => { onScreen = es.some((x) => x.isIntersecting); kick(); }); io.observe(host); } catch (e) { onScreen = true; }
   try { ro = new ResizeObserver(() => { spr = null; redraw(); }); ro.observe(cv); } catch (e) { /* fixed size */ }
+  // the light / dark switch flips html[data-scheme] (here or in another tab): the sprites are drawn again in that mode's colours
+  try { mo = new MutationObserver(() => { spr = null; redraw(); }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-scheme'] }); } catch (e) { /* stays as drawn */ }
   try { const mq = matchMedia('(prefers-reduced-motion: reduce)'); const f = () => { H.motion = reduced() ? 'off' : 'on'; host.dataset.motion = H.motion; redraw(); }; if (mq.addEventListener) mq.addEventListener('change', f); } catch (e) { /* old Safari */ }
   host.dataset.motion = H.motion; setState('idle');
   const R0 = typeof window !== 'undefined' && window.REN && window.REN.last ? window.REN.last.m : null;

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="agora" data-fx="high" data-mode="jarvis" data-state="idle" data-oly-page="jarvis">
+<html lang="en" data-theme="agora" data-theme-own data-fx="high" data-mode="jarvis" data-state="idle" data-oly-page="jarvis">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -13,6 +13,8 @@
   if (sessionStorage.getItem('olympus.home.v1')) return;
   sessionStorage.setItem('olympus.home.v1', '1'); location.replace('../renaissance/home.html');   // RENAISSANCE 2026-12-08: the new Olympus is the app
 } catch (e) { /* stay on Jarvis */ } })();</script>
+<script>addEventListener('load',function(){var s=document.createElement('script');s.src='../olympus/perf.js?v=p3';document.head.appendChild(s)})</script><!-- day-olyperf: OlyPerf after load (eager-JS budget); the globe + frame probe use it -->
+<script src="../renaissance/theme.js?v=1"></script><!-- the light / dark switch (owner 2026-12-17): ONE choice for the whole app (localStorage 'ren.theme'), on <html data-scheme> before the first paint (parser-blocking, before every stylesheet); JARVIS keeps its own data-theme (data-theme-own). After the launch guard (the first script: tests.test_home_six) and the perf.js loader (before the first external script: tests.test_oly_perf) -->
 <title>Jarvis</title>
 <meta name="description" content="J.A.R.V.I.S.: your assistant and the home screen for all your projects. Switch between Jarvis and Zenith in one tap, plus the Planner, Kalshi and the rest.">
 <meta name="theme-color" content="#000000">
@@ -23,8 +25,8 @@
 <link rel="manifest" href="manifest.webmanifest?v=j11">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=j9">
 <link rel="icon" href="icon-192.png?v=j9">
-<!-- dark from the first paint, even before (or without) the stylesheet: never a white screen -->
-<style>html,body{background:#0e0f11;color:#f1f2f4;margin:0}</style>
+<!-- the right ground from the first paint, even before (or without) the stylesheet: dark (never a white flash), or light when the light / dark switch says light -->
+<style>html,body{background:#0e0f11;color:#f1f2f4;margin:0}html[data-scheme="light"],html[data-scheme="light"] body{background:#f3f6f9;color:#0c141e}</style>
 <style>@view-transition{navigation:auto;types:oly-warp}</style><link rel="stylesheet" href="../olympus/warp.css?v=w4" media="print" onload="this.media='all'"><!-- the world-to-world jump (olympus/warp.js): this page opts in before any style is computed; the arrival sheet never holds the first frame -->
 <script>
 // before the first paint: the saved theme (localStorage 'jtheme', as the old Jarvis kept it; default Agora, marble and gold since 2026-11-09), the effects level and the boot screen
@@ -37,7 +39,7 @@
   // opt-in now ('jarvis.look' = 'agora', ⋯ → Look → Jarvis look). Under the default OLYMPUS theme only.
   if (g('jarvis.look') !== 'agora' && (g('olympus.theme') || 'agora') === 'agora') {
     d.setAttribute('data-jlook', 'classic');
-    var cl = document.createElement('link'); cl.rel = 'stylesheet'; cl.id = 'jclassic'; cl.href = 'classic.css?v=c7'; document.head.appendChild(cl);
+    var cl = document.createElement('link'); cl.rel = 'stylesheet'; cl.id = 'jclassic'; cl.href = 'classic.css?v=c8'; document.head.appendChild(cl);
   }
   // the OLYMPUS look (../olympus/themes.js, key 'olympus.theme'; the engine loads after the start, async, never waited on, and repaints):
   // its colours and Jarvis's palette from the first frame, from the engine's copy of the look Jarvis gets (themes.js FIRST PAINT)
@@ -118,13 +120,13 @@ window.addEventListener('error', function (e) {
   if (!window.__jarvisErr) window.__jarvisErr = String(e.message || 'Script error') + (e.filename ? ' (' + String(e.filename).split('/').pop() + ':' + e.lineno + ')' : '');
 }, true);
 </script>
-<link rel="stylesheet" id="jcss" href="jarvis.css?v=j27">
-<link rel="stylesheet" id="jhome" href="home3d.css?v=h5">
-<link rel="stylesheet" id="jsheets" href="sheets.css?v=s2" media="print" onload="this.media='all'"><!-- f2-budget: the sheets + toasts (tap / event only): not render-blocking -->
+<link rel="stylesheet" id="jcss" href="jarvis.css?v=j28">
+<link rel="stylesheet" id="jhome" href="home3d.css?v=h6">
+<link rel="stylesheet" id="jsheets" href="sheets.css?v=s3" media="print" onload="this.media='all'"><!-- f2-budget: the sheets + toasts (tap / event only): not render-blocking -->
 <!-- JARVIS FX (day-jarvis 2026-11-20, owner: "3D, effects, no gold"): after the first paint, never holding the start -->
-<link rel="stylesheet" href="../olympus/dashfx.css?v=d3" media="print" onload="this.media='all'"><script>addEventListener('load',function(){var s=document.createElement('script');s.src='../olympus/perf.js?v=p3';document.head.appendChild(s)})</script><!-- day-olyperf: OlyPerf after load (eager-JS budget); the globe + frame probe use it --><script src="../olympus/dashfx.js?v=d3" async></script><!-- the DESIGN kit (OLYMPUS NIGHT glass); async, never defer: outside Jarvis's saved copy, a slow line must not hold the start -->
-<link rel="stylesheet" id="jfx" href="jfx.css?v=4" media="print" onload="this.media='all'">
-<link rel="stylesheet" id="jhudcss" href="hud.css?v=1" media="print" onload="this.media='all'"><!-- night-jarvis: the holographic HUD (hud.js); not render-blocking --><script src="jfx.js?v=2" async></script>
+<link rel="stylesheet" href="../olympus/dashfx.css?v=d3" media="print" onload="this.media='all'"><script src="../olympus/dashfx.js?v=d3" async></script><!-- the DESIGN kit (OLYMPUS NIGHT glass); async, never defer: outside Jarvis's saved copy, a slow line must not hold the start -->
+<link rel="stylesheet" id="jfx" href="jfx.css?v=5" media="print" onload="this.media='all'">
+<link rel="stylesheet" id="jhudcss" href="hud.css?v=2" media="print" onload="this.media='all'"><!-- night-jarvis: the holographic HUD (hud.js); not render-blocking --><script src="jfx.js?v=2" async></script>
 <!-- quiet-net (night-bugsweep 2026-11-19): Kalshi's state comes from the PC feed first (data.js: when the PC carries Kalshi, kalshi.json
      is not asked at all); the old kalshi-feed repo is on the suspended account and is never asked. data-fresh="site:kalshi.json"
      (night-jarvisfix 2026-11-20): otherwise this site's kalshi.json is asked once per Jarvis load, as data.js promises ("opening Jarvis
@@ -152,11 +154,18 @@ window.addEventListener('error', function (e) {
 .pm.main,.wnb .wn-t{font-size:.9375rem}
 .tl-row small,.hc-row small,#hfirst .tile .t-s,#planBox li span,.jx-pro .t,#proLine .t,#proLine button.t,.srows .srow .sn small,.hfoot .foot,#olyApps .og-t .og-s,#olyApps .og-t .og-v,#sec-apps .hub-directory summary span,#p-system .srow .st{font-size:.9375rem}
 .bchip:active{transform:scale(.97);background:rgba(200,162,74,.22)}
+/* light mode (the light / dark switch, owner 2026-12-17): white chips with a dark-gold edge, ink text */
+html[data-scheme="light"] .bchip{background:#fff;border-color:rgba(138,97,0,.45);color:#0c141e;box-shadow:0 1px 2px rgba(15,23,42,.06)}
+html[data-scheme="light"] .bchip:active{background:rgba(138,97,0,.10)}
 .boot{position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:95;padding:12px 14px;border-radius:14px;background:rgba(29,25,20,.96);border:1px solid rgba(200,162,74,.5);color:#f1f2f4;font:15px/1.35 -apple-system,system-ui,sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between}
 .boot small{display:block;margin-top:4px;color:#9a8f7d;font-size:12px;word-break:break-word}
 .boot .boot-b{display:flex;gap:8px;flex:none}
 .boot button{height:44px;padding:0 14px;border-radius:11px;border:0;background:#d6dae0;color:#0e0f11;font:700 15px -apple-system,system-ui,sans-serif}
 .boot button.alt{background:transparent;border:1px solid #d6dae0;color:#f1f2f4}
+html[data-scheme="light"] .boot{background:rgba(255,255,255,.98);border-color:rgba(138,97,0,.45);color:#0c141e;box-shadow:0 8px 28px rgba(15,23,42,.14)}
+html[data-scheme="light"] .boot small{color:#4a5769}
+html[data-scheme="light"] .boot button{background:#0c141e;color:#fff}
+html[data-scheme="light"] .boot button.alt{background:transparent;border-color:#4a5769;color:#0c141e}
 /* the OLYMPUS intro's overlay (the olympus-intro script below it). Built into the page, so it never waits for a file, and it goes
    away by itself: gone by 0.95 s when the script never gets going; the script swaps in its own deadline (olyEnd) and removes the
    overlay when it ends, skips or fails */
@@ -1040,6 +1049,7 @@ html[data-intro] .oly{display:block;animation:olyGo .25s linear .7s forwards}
 .bgfx > .jposter { position: absolute; inset: 0; background: #0f1215 url(sky-poster.webp?v=2) center / cover no-repeat; transition: opacity .9s ease; }
 html[data-oly-style] .bgfx > .jposter { opacity: .35; }
 html[data-bg3d="on"] .bgfx > .jposter { opacity: 0; }
+html[data-scheme="light"] .bgfx > .jposter { display: none; }                 /* light mode: the dark sky stays away (jarvis.css paints the daylight ground) */
 @media (prefers-reduced-motion: reduce) { .bgfx > .jposter { transition: none; } }</style>
 <div class="bgfx" aria-hidden="true"><div class="jposter"></div><canvas id="stars"></canvas></div>
 
@@ -1049,6 +1059,8 @@ html[data-bg3d="on"] .bgfx > .jposter { opacity: 0; }
     <button class="hb" id="out" type="button" title="Open this dashboard on its own" aria-label="Open this dashboard on its own" hidden>
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3H3.5A.5.5 0 0 0 3 3.5v9a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5V10M9 3h4v4M13 3 7.5 8.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
+    <!-- the light / dark switch (../renaissance/theme.js puts its 44 px sun / moon here): top right, in the Home / Go to row once gate-nav.js adds it (jarvis.css) -->
+    <span class="thm-slot" data-theme-slot></span>
   </div>
 </header>
 
@@ -1062,6 +1074,7 @@ html[data-bg3d="on"] .bgfx > .jposter { opacity: 0; }
            the radar sweep, the waveform ring (it moves while Jarvis listens / speaks) and the live arcs (Zlarior 50K, ATLAS to its first payout,
            the bots armed, what is next) from the dashboards' own model; tap the core to talk. The room is held from the first frame. -->
       <style>.home-in > #jhudHost { order: -1; margin: 0 var(--gxr, 16px) 14px var(--gx, 16px); width: calc(100% - var(--gx, 16px) - var(--gxr, 16px)); min-height: calc((min(100vw, 472px) - 32px) * 1.36 + 56px); background: #000; border-radius: 22px; }
+        html[data-scheme="light"] .home-in > #jhudHost { background: var(--hbg, #f4f7fb); }
         @media (min-width: 700px) { .home-in > #jhudHost { min-height: 0; } }</style>
       <section class="jhud-host" id="jhudHost" aria-label="JARVIS heads-up display: your accounts, the bots and what is next"></section>
       <section class="hero" id="hero" aria-labelledby="hello">
@@ -1088,7 +1101,7 @@ html[data-bg3d="on"] .bgfx > .jposter { opacity: 0; }
            London, New York, CME Globex) lit by the real ET clock, the day / night line, the hand-off arcs; drag to spin, pinch to zoom.
            globe.js + globe.css (+ globe-core.js, globe-land.js); three.js only loads when the card nears the screen. The inline rule
            holds the card's room from the first frame (no layout shift). -->
-      <style>html:root .home-in > #mktGlobe { order: 1; } .mglobe { margin: 0 var(--gxr, 16px) 0 var(--gx, 16px); border-radius: 26px; background: #050308; } .mg-stage { position: relative; height: clamp(280px, 80vw, 400px); }
+      <style>html:root .home-in > #mktGlobe { order: 1; } .mglobe { margin: 0 var(--gxr, 16px) 0 var(--gx, 16px); border-radius: 26px; background: #050308; } html[data-scheme="light"] .mglobe { background: #eef3f8; } .mg-stage { position: relative; height: clamp(280px, 80vw, 400px); }
         .mg-sess { min-height: 58px; margin: 0; } @media (min-width: 700px) { .mg-stage { height: 420px; } }</style>
       <section class="mglobe" id="mktGlobe" aria-labelledby="mgK" data-mkt="closed">
         <div class="mg-stage" id="mgStage">
@@ -1710,7 +1723,7 @@ const olyOn = () => olyId() !== olyDefault();
 const jlook = () => (root.dataset.jlook === 'classic' ? 'classic' : 'agora');
 function classicSheet() {
   if (document.getElementById('jclassic')) return;
-  const l = document.createElement('link'); l.rel = 'stylesheet'; l.id = 'jclassic'; l.href = 'classic.css?v=c7';
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.id = 'jclassic'; l.href = 'classic.css?v=c8';
   l.addEventListener('load', () => { readColors(); if (core && typeof core.setTheme === 'function') safe(() => core.setTheme(coreTheme())); });
   document.head.appendChild(l);
 }
@@ -1719,7 +1732,7 @@ function setJLook(k) {
   rawSet('jarvis.look', on ? null : 'agora');                        // Classic is the default (2026-11-18): only AGORA is stored
   if (on) { if (olyOn() && TH()) TH().set(olyDefault()); classicSheet(); root.dataset.jlook = 'classic'; } else delete root.dataset.jlook;
   const mt = document.querySelector('meta[name="theme-color"]');
-  if (mt && !olyOn()) mt.setAttribute('content', on ? '#000000' : homeTint());
+  if (mt && !olyOn()) mt.setAttribute('content', on && !lightOn() ? '#000000' : homeTint());
   readColors();
   if (core && typeof core.setTheme === 'function') safe(() => core.setTheme(coreTheme()));
   window.dispatchEvent(new Event('jtheme'));
@@ -1750,7 +1763,9 @@ function olyStart() {
   safe(applyCustom); olyRefresh();
   return true;
 }
-const homeTint = () => (olyOn() && TH() ? TH().tokens(olyId(), 'page').themeColor : '#0e0f11');
+// light mode (the light / dark switch, ../renaissance/theme.js: html[data-scheme], owner 2026-12-17): the status bar takes the daylight ground
+const lightOn = () => root.dataset.scheme === 'light';
+const homeTint = () => (lightOn() ? '#f3f6f9' : olyOn() && TH() ? TH().tokens(olyId(), 'page').themeColor : '#0e0f11');
 function setTheme(k) {
   if (!THEMES.find((t) => t[0] === k)) k = 'agora';
   if (olyOn() && TH()) TH().set(olyDefault());                 // a Jarvis colour is a colour of the default OLYMPUS theme
@@ -2021,13 +2036,27 @@ function themeColors() { const cs = getComputedStyle(root), g = (k) => cs.getPro
 const CORE_KEYS = ['eclipse', 'reactor', 'reactor-stark', 'reactor-ice', 'reactor-emerald'];
 // the mode's colour (home3d.js sets window.__jarvisModeTint: trading teal, research blue, business gold, life rose) tints the reactor a little
 const hexMix = (a, b, t) => { const p = (h) => { const m = /^#([0-9a-f]{6})$/i.exec(String(h || '').trim()); if (!m) return null; const n = parseInt(m[1], 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }, x = p(a), y = p(b); return x && y ? '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('') : a; };
-const coreTheme = () => {
+// light mode: the reactor glows in a dark lens set into the daylight page (jarvis.css .core-slot), in JARVIS blue (the page's own deep blues are too
+// dark to glow there)
+const LIGHT_CORE = { c: '#3aa6ee', c2: '#1a6fb5', c3: '#a8dcff', tint: '#eaf6ff' };
+// voice mode (vm: true) stays the dark theatre in light mode too (jarvis.css): its core keeps the dark look's colours (Classic: classic.css's graphite)
+const CLASSIC_CORE = { c: '#7d8083', c2: '#64676a', c3: '#9c9fa2', tint: '#dfe2e5' };
+const coreTheme = (vm) => {
   const tint = window.__jarvisModeTint;
-  if (tint) { const t = themeColors(); return { ...t, c: hexMix(t.c, tint, 0.3), c3: hexMix(t.c3, tint, 0.55), tint: hexMix(t.tint, tint, 0.25) }; }
+  const t0 = !lightOn() ? null : !vm ? LIGHT_CORE : root.dataset.jlook === 'classic' && !olyOn() ? CLASSIC_CORE : null;
+  if (tint) { const t = t0 || themeColors(); return { ...t, c: hexMix(t.c, tint, 0.3), c3: hexMix(t.c3, tint, 0.55), tint: hexMix(t.tint, tint, 0.25) }; }
+  if (t0) return { ...t0 };
   if (root.dataset.jlook === 'classic' && !olyOn()) return themeColors();   // Classic Jarvis: the violet of classic.css (the core's own 'eclipse' key is bronze since the AGORA audit)
   return CORE_KEYS.includes(root.dataset.theme) && !olyOn() ? root.dataset.theme : themeColors();
 };
 window.addEventListener('jarvis:mode', () => { if (core && typeof core.setTheme === 'function') safe(() => core.setTheme(coreTheme())); });
+// the light / dark switch (theme.js flips html[data-scheme], here or in another tab): the colours the canvases read, the 3D core and the status bar follow
+new MutationObserver(() => safe(() => {
+  readColors();
+  if (core && typeof core.setTheme === 'function') safe(() => core.setTheme(coreTheme()));
+  if (active === 'home') setTint(homeTint());
+  window.dispatchEvent(new Event('jtheme'));
+})).observe(root, { attributes: true, attributeFilter: ['data-scheme'] });
 let coreSize = 0;
 function mountCore3d() {
   const m = mods.core;
@@ -2950,7 +2979,7 @@ function vmDeps() {
     answer: (t) => answer(t, true).then((x) => x.r),
     mountCore: (el, o) => {
       const m = mods.core; if (!m) return null;
-      const opt = { size: o.size, design: coreDesign(), theme: coreTheme(), effects: root.dataset.fx, adapt: !root.dataset.fxSet };
+      const opt = { size: o.size, design: coreDesign(), theme: coreTheme(true), effects: root.dataset.fx, adapt: !root.dataset.fxSet };
       if (!o.reduced) opt.motion = 'always';
       return m.mountCore(el, opt);
     },
@@ -3731,7 +3760,7 @@ window.__jarvisReadyMs = Math.round(performance.now());     // when the start fi
 // night-jarvis: the HUD (hud.js) once the start is done; its numbers = the dashboards' live model (answers.js -> renaissance/ren-live.js 'ren:data')
 safe(() => {
   const host = $('#jhudHost'); if (!host) return;
-  import('./hud.js?v=2').then((m) => {
+  import('./hud.js?v=3').then((m) => {
     const h = m.mountHud(host, {}); if (!h) return;
     window.__jhud = h; h.setState(state);
     // keep the HUD's top panels clear of the sticky header + app chips (12-14 landing: the chips covered them)
@@ -3880,7 +3909,7 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 <!-- the home backdrop and the portal jump on the OLYMPUS render core (docs/OLYMPUS_RENDER.md): each self-contained, each optional -->
-<script type="module" src="./backdrop.js?v=b10"></script>
+<script type="module" src="./backdrop.js?v=b11"></script>
 <script type="module" src="./portal.js?v=p3"></script>
 <script src="./welcome.js?v=w2" defer></script>
 <script type="module" src="./transitions.js?v=t9"></script>
@@ -3891,7 +3920,7 @@ if ('serviceWorker' in navigator) {
 <script src="./home-motion.js?v=m2" defer></script><!-- night-dash3dB 2026-12-07: the home cards float, lean and flip in 3D (no extra WebGL) -->
 <script type="module" src="./copilot-card.js?v=cp3"></script>
 <script src="./push-ui.js?v=pu3" defer></script>
-<link rel="stylesheet" href="./globe.css?v=g2" media="print" onload="this.media='all'"><script>(function () {   /* the market globe: its code (globe.js, three.js after it) comes in an idle slice after the first paint, never eager */
+<link rel="stylesheet" href="./globe.css?v=g3" media="print" onload="this.media='all'"><script>(function () {   /* the market globe: its code (globe.js, three.js after it) comes in an idle slice after the first paint, never eager */
   var go = function () { import('./globe.js?v=g1p').catch(function () { /* no globe: the card keeps its painted planet */ }); };
   window.addEventListener('load', function () { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(go, { timeout: 2000 }); });
 })();</script>

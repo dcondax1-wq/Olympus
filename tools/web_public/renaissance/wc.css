@@ -1,13 +1,17 @@
 /* THE PLANNER's look (Weekly Command, renaissance/planner.html). Owner 2026-12-16: "more organized ... not too techy or too dark ... fonts
-   that look professional ... everything very easily read and accessible". Night 12-17: light only, one sans font (Inter, the phone's own
-   sans as the fallback), body text 16 px, nothing under 12 px, AA contrast (4.5:1), every tap >= 44 px, spacing 4 / 8 / 12 / 16 / 24 / 32,
-   ONE accent colour (blue = selected, next, progress); green only means done, amber "soon", red a real problem.
+   that look professional ... everything very easily read and accessible". Night 12-17: one sans font (Inter, the phone's own sans as the
+   fallback), body text 16 px, nothing under 12 px, AA contrast (4.5:1), every tap >= 44 px, spacing 4 / 8 / 12 / 16 / 24 / 32, ONE accent
+   colour (blue = selected, next, progress); green only means done, amber "soon", red a real problem.
+   LIGHT is the default and the base; DARK (owner 2026-12-17: "a button to change to light / dark mode on each page") is the same design at
+   night: theme.js sets <html data-theme="light" | "dark"> before the first paint (one choice for the whole app) and puts its sun / moon
+   button in the header's [data-theme-slot]. Only colours and shadows change between the two; sizes, layout and content never do.
    Loaded AFTER plan.css: it re-points plan.css's tokens (so the shared sheets, the task editor and the older department views match) and
    styles the wc-* components. The module contract is renaissance/WC_UI.md. Phone first: 390 px, one column, nothing scrolls sideways. */
 
 /* ================================================================================================================================
-   THEME: the one place to change the Planner's look. Colours, the font and every size below; the rest of this file, wcdepts.css and
-   the JS only use these names. To swap the theme, edit this block (keep every text colour >= 4.5:1 on --wc-bg / --wc-surface).
+   THEME, LIGHT (the base): the one place to change the Planner's look. Colours, the font and every size below; the rest of this file,
+   wcdepts.css and the JS only use these names. To swap the theme, edit this block and its dark twin under it (keep every text colour
+   >= 4.5:1 on --wc-bg / --wc-surface / --wc-surface2 in both).
    ================================================================================================================================ */
 :root[data-theme] body.pl.wc, body.pl.wc {
   /* the font: Inter (Google Fonts, planner.html), else the phone's own sans. No serif anywhere (house rule). */
@@ -23,12 +27,17 @@
   /* colours: page, cards, ink. --wc-blue is the ONE accent; green / amber / red are status only, with darker text twins (-t) and light
      backgrounds (-l) */
   --wc-bg: #FAFAFA; --wc-surface: #FFFFFF; --wc-surface2: #F3F4F5; --wc-text: #111111; --wc-text2: #60656C; --wc-black: #101010;
-  --wc-border: #E1E3E6; --wc-hair: #ECEDEF; --wc-track: #E6E8EB; --wc-box: #60656C; --wc-field: #C5CAD0;
-  --wc-blue: #326D98; --wc-blue-l: #E4EEF8; --wc-blue-t: #24557A; --wc-on-blue: #FFFFFF;
+  --wc-border: #E1E3E6; --wc-hair: #ECEDEF; --wc-track: #E6E8EB; --wc-box: #60656C; --wc-field: #868C95;
+  --wc-blue: #326D98; --wc-blue-l: #E4EEF8; --wc-blue-t: #24557A; --wc-on-blue: #FFFFFF; --wc-blue-line: #C9DBEC; --wc-blue-i: var(--wc-blue);
   --wc-green: #538365; --wc-green-t: #3F6B4F; --wc-green-l: #E7F0EA;
   --wc-amber: #B58A42; --wc-amber-t: #7A5A22; --wc-amber-l: #F6EEDF;
   --wc-red: #B85C5C; --wc-red-t: #A04848; --wc-red-l: #F8ECEC;
+  /* a ticked box / done badge (white tick on it), the selected part of a segmented switch */
+  --wc-done: var(--wc-green-t); --wc-raise: var(--wc-surface);
   --wc-nav-bg: rgba(250, 250, 250, .96); --wc-shadow: 0 1px 2px rgba(16, 16, 16, .04), 0 1px 1px rgba(16, 16, 16, .02);
+  /* the keyboard focus ring; the light / dark button (theme.js) in the header, drawn like the search button next to it */
+  --wc-focus-ring: var(--wc-blue);
+  --thm-ink: var(--wc-text); --thm-line: transparent; --thm-bg: transparent; --thm-focus: var(--wc-focus-ring);
   /* calendar categories (colour bars, >= 3:1 on white) */
   --c-work: #326D98; --c-business: #23476A; --c-personal: #538365; --c-fitness: #9A7334; --c-trading: #101010; --c-economic: #B85C5C; --c-deadlines: #60656C;
   --c-appointments: #326D98; --c-focus: #1F4F75; --c-research: #4F7EA6; --c-meetings: #2B5D86; --c-travel: #7C8490; --c-breaks: #7C8490; --c-sleep: #5D6670; --c-fixed: #7C8490;
@@ -50,16 +59,47 @@
   font-family: var(--wc-font); font-size: var(--wc-fs-row); line-height: var(--wc-lh-row); font-feature-settings: normal; letter-spacing: 0;
   -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
 }
+
+/* ================================================================================================================================
+   THEME, DARK (<html data-theme="dark">): the same names, night values; colours and shadows only (the font and the sizes come from the
+   block above). Apple Calendar / Things at night, never an invert: a near-black page, cards one step lifted, soft hairlines, the accent
+   blue kept mid-tone for fills (white on it >= 4.5:1) and brightened for text (--wc-blue-t), the status colours lifted for the dark.
+   Every text colour >= 4.5:1 on --wc-bg / --wc-surface / --wc-surface2 and on its own -l background; the lines that carry meaning
+   (fields, checkboxes, progress) >= 3:1. Same specificity as the light block, so it must stay AFTER it.
+   ================================================================================================================================ */
+:root[data-theme="dark"] body.pl.wc {
+  --wc-bg: #0E0F11; --wc-surface: #17181B; --wc-surface2: #1F2125; --wc-text: #ECEEF1; --wc-text2: #9EA4AC; --wc-black: #ECEEF1;
+  --wc-border: #2B2F34; --wc-hair: #25282C; --wc-track: #26292E; --wc-box: #8C939C; --wc-field: #666D76;
+  --wc-blue: #3B7BB0; --wc-blue-l: #162A3B; --wc-blue-t: #8EC1EC; --wc-on-blue: #FFFFFF; --wc-blue-line: #24435E; --wc-blue-i: #5B98CE;
+  --wc-green: #47905F; --wc-green-t: #7BC794; --wc-green-l: #14261B;
+  --wc-amber: #C99A4E; --wc-amber-t: #DDB062; --wc-amber-l: #2A2114;
+  --wc-red: #CF6464; --wc-red-t: #EE9894; --wc-red-l: #2F1A1B;
+  --wc-done: var(--wc-green); --wc-raise: #2F3338; --wc-focus-ring: var(--wc-blue-i);
+  /* night only: a lifted layer (the toast) and its edge, also the edge of the sheet and of a selected segment */
+  --wc-lift: #2A2D32; --wc-edge: #3A3E44;
+  --wc-nav-bg: rgba(14, 15, 17, .94); --wc-shadow: inset 0 1px 0 rgba(255, 255, 255, .03), 0 1px 2px rgba(0, 0, 0, .45);
+  /* calendar categories (colour bars, >= 3:1 on the cards) */
+  --c-work: #5A97CB; --c-business: #86A4C4; --c-personal: #5FAA7B; --c-fitness: #C79A55; --c-trading: #C4C9D0; --c-economic: #D57474; --c-deadlines: #9AA1AA;
+  --c-appointments: #5A97CB; --c-focus: #4C89C0; --c-research: #86B6DF; --c-meetings: #6CA3D3; --c-travel: #8E96A1; --c-breaks: #8E96A1; --c-sleep: #7A838E; --c-fixed: #8E96A1;
+  --c-sage: #5FAA7B; --c-slate: #5A97CB; --c-lilac: #86B6DF; --c-apricot: #C79A55; --c-ochre: #C79A55; --c-rose: #D57474;
+  /* plan.css names that are not plain aliases: the outline grey, placeholders, the accent as ink (text and rings; fills use --deep) */
+  --line2: #4A5057; --faint: #8A919A; --accent: var(--wc-blue-t); --p3: var(--wc-blue-t);
+  --scrim: rgba(0, 0, 0, .62); --tint: 12%; --tint-ev: 15%;
+  /* the site's tab bar on this page: a near-black bar, the current tab in white */
+  --tab-bg: rgba(19, 20, 23, .94); --tab-line: #2B2F34; --tab-on: #ECEEF1; --tab-off: #9EA4AC;
+  color-scheme: dark;
+}
 /* ================================================================================================================================ */
 
-:root[data-theme] { color-scheme: light; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 body.pl.wc .page { gap: var(--wc-gap); min-height: 100vh; min-height: 100dvh; padding-top: calc(var(--safe-t) + var(--wc-s1)); padding-bottom: calc(var(--tab-h) + var(--safe-b) + 88px); }
 /* the saved note and the bot pill sit at the end of the page, pushed to its bottom on a short page: always clear of the Add button */
 body.pl.wc #wcSaved { margin-top: auto; }
 body.pl.wc .tabbar a { font-size: var(--wc-fs-rail); }
 body.pl.wc .tabbar a[aria-current="page"] { font-weight: 700; }
 body.pl.wc .tabbar a[aria-current="page"] .dot { opacity: 1; background: var(--wc-blue); }
-body.pl.wc :focus-visible { outline: 2px solid var(--wc-blue); outline-offset: 2px; }
+body.pl.wc :focus-visible { outline: 2px solid var(--wc-focus-ring); outline-offset: 2px; }
 .wc .tnum, .wc .wc-tnum { font-variant-numeric: tabular-nums; }
 .wc button, .wc input, .wc select, .wc textarea { font-family: inherit; }
 /* taps: every control is a real 44 px box (--wc-hit); none smaller, none borrowed from an invisible ::after */
@@ -88,7 +128,7 @@ body.pl.wc :focus-visible { outline: 2px solid var(--wc-blue); outline-offset: 2
   font-size: var(--wc-fs-small); line-height: 16px; font-weight: 550; text-align: center; transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
 .wc .wc-dnav a svg { width: 22px; height: 22px; stroke-width: 1.8; }
 .wc .wc-dnav a[aria-current="page"] { background: var(--wc-blue-l); color: var(--wc-text); font-weight: 700; }
-.wc .wc-dnav a[aria-current="page"] svg { color: var(--wc-blue); }
+.wc .wc-dnav a[aria-current="page"] svg { color: var(--wc-blue-i); }
 .wc .wc-dnav a:active { background: var(--wc-surface2); }
 
 /* ---------- the date bar: < Wed, Dec 16 > ---------- */
@@ -122,7 +162,7 @@ body.pl.wc :focus-visible { outline: 2px solid var(--wc-blue); outline-offset: 2
 .wc-panel { min-width: 0; background: var(--wc-surface); border: 1px solid var(--wc-border); border-radius: var(--wc-r); padding: var(--wc-pad) var(--wc-pad) var(--wc-s3); box-shadow: var(--wc-shadow); }
 .wc-panel.tight { padding: var(--wc-s3); }
 .wc-ph { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--wc-s2); row-gap: var(--wc-s1); min-height: 28px; margin: 0 0 var(--wc-s2); min-width: 0; }
-.wc-ph > svg, .wc-ph > .wc-ico { order: 0; width: 20px; height: 20px; color: var(--wc-blue); stroke-width: 1.9; flex: 0 0 auto; }
+.wc-ph > svg, .wc-ph > .wc-ico { order: 0; width: 20px; height: 20px; color: var(--wc-blue-i); stroke-width: 1.9; flex: 0 0 auto; }
 .wc-ph h3 { order: 1; flex: 1 1 0; min-width: 0; margin: 0; font-size: var(--wc-fs-panel); line-height: var(--wc-lh-title); font-weight: 650; letter-spacing: -0.01em; color: var(--wc-text); overflow-wrap: anywhere; }
 .wc-ph h3 .q { font-size: var(--wc-fs-meta); font-weight: 450; color: var(--wc-text2); letter-spacing: 0; }
 .wc-ph h3:has(> .tt) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; }
@@ -133,7 +173,7 @@ body.pl.wc :focus-visible { outline: 2px solid var(--wc-blue); outline-offset: 2
 .wc-ph .side { order: 3; margin-left: auto; }
 .wc-ph .go, .wc-ph a.go { flex: 0 0 auto; width: 44px; height: 44px; margin: -8px -12px -8px 0; display: grid; place-items: center; border: 0; background: none; color: var(--wc-text2); border-radius: 10px; }
 .wc-ph .go svg { width: 20px; height: 20px; stroke-width: 2; }
-.wc-ph .add { flex: 0 0 auto; width: 44px; height: 44px; margin: -8px -8px -8px 0; display: grid; place-items: center; border: 0; background: none; color: var(--wc-blue); border-radius: 10px; }
+.wc-ph .add { flex: 0 0 auto; width: 44px; height: 44px; margin: -8px -8px -8px 0; display: grid; place-items: center; border: 0; background: none; color: var(--wc-blue-i); border-radius: 10px; }
 .wc-ph .add svg { width: 22px; height: 22px; stroke-width: 2; }
 .wc-ph .go:active, .wc-ph .add:active { background: var(--wc-surface2); }
 .wc-ph span.side { flex: 0 0 auto; font-size: var(--wc-fs-meta); color: var(--wc-text2); font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -161,7 +201,7 @@ body.pl.wc :focus-visible { outline: 2px solid var(--wc-blue); outline-offset: 2
 .wc-check { flex: 0 0 auto; width: 44px; height: 44px; margin: 0 -10px 0 -11px; display: grid; place-items: center; border: 0; background: none; padding: 0; border-radius: 10px; color: var(--wc-on-blue); }
 .wc-check i { display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid var(--wc-box); border-radius: 6px; background: var(--wc-surface); transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease); }
 .wc-check i svg { width: 15px; height: 15px; stroke-width: 3.2; opacity: 0; }
-.wc-check.on i { background: var(--wc-green-t); border-color: var(--wc-green-t); }
+.wc-check.on i { background: var(--wc-done); border-color: var(--wc-done); }
 .wc-check.on i svg { opacity: 1; }
 .wc-check.round i { border-radius: 50%; }
 .wc-check.blue.on i { background: var(--wc-blue); border-color: var(--wc-blue); }
@@ -175,7 +215,7 @@ body.pl.wc :focus-visible { outline: 2px solid var(--wc-blue); outline-offset: 2
 button.wc-num { width: 44px; height: 44px; margin: 0 -9px; background: none; box-shadow: none; }
 button.wc-num > span { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--wc-surface2); box-shadow: inset 0 0 0 1px var(--wc-border); }
 button.wc-num.on > span { background: var(--wc-blue); color: var(--wc-on-blue); box-shadow: none; }
-button.wc-num.ok > span { background: var(--wc-green-t); color: var(--wc-on-blue); box-shadow: none; }
+button.wc-num.ok > span { background: var(--wc-done); color: var(--wc-on-blue); box-shadow: none; }
 button.wc-num.on, button.wc-num.ok { background: none; color: var(--wc-text); }
 
 /* ---------- progress (.wc-bar > i, width %) ---------- */
@@ -194,7 +234,7 @@ button.wc-num.on, button.wc-num.ok { background: none; color: var(--wc-text); }
 .wc-btn.danger { background: none; border-color: color-mix(in srgb, var(--wc-red) 50%, transparent); color: var(--wc-red-t); }
 .wc-btn.sm { padding: 0 var(--wc-s3); font-size: var(--wc-fs-meta); }
 .wc-btn svg { width: 18px; height: 18px; stroke-width: 2.1; flex: 0 0 auto; }
-.wc-btn.soft svg { color: var(--wc-blue); }
+.wc-btn.soft svg { color: var(--wc-blue-i); }
 .wc-btn:active { transform: scale(.98); }
 .wc-btns { display: flex; flex-wrap: wrap; gap: var(--wc-s2); }
 .wc-more { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--wc-hit); margin: var(--wc-s1) 0 calc(var(--wc-s1) * -1); border-top: 1px solid var(--wc-hair); font: inherit; font-size: var(--wc-fs-meta);
@@ -242,7 +282,7 @@ button.wc-num.on, button.wc-num.ok { background: none; color: var(--wc-text); }
 .wc-fold { min-width: 0; background: var(--wc-surface); border: 1px solid var(--wc-border); border-radius: var(--wc-r); box-shadow: var(--wc-shadow); }
 .wc-fold > summary { display: flex; align-items: center; gap: var(--wc-s3); min-height: 60px; padding: 0 var(--wc-pad); cursor: pointer; list-style: none; border-radius: var(--wc-r); }
 .wc-fold > summary::-webkit-details-marker { display: none; }
-.wc-fold > summary > svg:first-child { width: 20px; height: 20px; color: var(--wc-blue); flex: 0 0 auto; }
+.wc-fold > summary > svg:first-child { width: 20px; height: 20px; color: var(--wc-blue-i); flex: 0 0 auto; }
 .wc-fold > summary .ft { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; padding: 10px 0; }
 .wc-fold > summary .ft b { font-size: var(--wc-fs-panel); line-height: 24px; font-weight: 650; color: var(--wc-text); }
 .wc-fold > summary .ft span { font-size: var(--wc-fs-meta); line-height: var(--wc-lh-meta); color: var(--wc-text2); }
@@ -268,7 +308,7 @@ button.wc-num.on, button.wc-num.ok { background: none; color: var(--wc-text); }
 /* ---------- the small segmented switch (Day list | Blocks) ---------- */
 .wc-seg { display: inline-flex; align-self: center; align-items: stretch; padding: 3px; gap: 2px; background: var(--wc-surface2); border: 1px solid var(--wc-border); border-radius: 14px; }
 .wc-seg button { min-height: var(--wc-hit); min-width: 88px; padding: 0 var(--wc-s4); border: 0; background: none; border-radius: 11px; font-size: var(--wc-fs-meta); font-weight: 600; color: var(--wc-text2); }
-.wc-seg button[aria-pressed="true"] { background-color: var(--wc-surface); color: var(--wc-text); box-shadow: 0 0 0 1px var(--wc-border), 0 1px 2px rgba(16, 16, 16, .06); }
+.wc-seg button[aria-pressed="true"] { background-color: var(--wc-raise); color: var(--wc-text); box-shadow: 0 0 0 1px var(--wc-border), 0 1px 2px rgba(16, 16, 16, .06); }
 .wc-seg-row { display: flex; justify-content: center; padding: var(--wc-s1) 0 0; }
 
 /* a native date picker behind a text label (tap -> the phone's own date wheel) */
@@ -313,7 +353,7 @@ button.wc-num.on, button.wc-num.ok { background: none; color: var(--wc-text); }
 .wc-tl .now i::before { content: ""; display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--wc-blue); margin: -3px 0 0 -4px; }
 
 /* ---------- Today: next up, the bots' trading windows, the day at a glance ---------- */
-.wc-next { display: grid; grid-template-columns: 4px minmax(0, 1fr) auto; column-gap: var(--wc-s3); align-items: center; width: 100%; padding: var(--wc-s3) var(--wc-s3) var(--wc-s3) 0; border: 1px solid #C9DBEC;
+.wc-next { display: grid; grid-template-columns: 4px minmax(0, 1fr) auto; column-gap: var(--wc-s3); align-items: center; width: 100%; padding: var(--wc-s3) var(--wc-s3) var(--wc-s3) 0; border: 1px solid var(--wc-blue-line);
   border-radius: var(--wc-r); background: var(--wc-blue-l); text-align: left; color: inherit; min-height: 64px; font: inherit; }
 .wc-next .cb { align-self: stretch; border-radius: 2px; background: var(--wc-blue); margin-left: var(--wc-s3); }
 .wc-next .k { display: block; font-size: var(--wc-fs-small); line-height: 18px; font-weight: 600; color: var(--wc-blue-t); }
@@ -325,7 +365,7 @@ button.wc-num.on, button.wc-num.ok { background: none; color: var(--wc-text); }
 .wc-glance li { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 var(--wc-s3); border-radius: 16px; background: var(--wc-surface); border: 1px solid var(--wc-border);
   font-size: var(--wc-fs-meta); color: var(--wc-text); font-variant-numeric: tabular-nums; }
 .wc-glance li b { font-weight: 700; }
-.wc-glance li svg { width: 16px; height: 16px; color: var(--wc-blue); }
+.wc-glance li svg { width: 16px; height: 16px; color: var(--wc-blue-i); }
 .wc-bots { list-style: none; margin: 0 0 var(--wc-s2); padding: 0 0 var(--wc-s2); border-bottom: 1px solid var(--wc-hair); }
 .wc-bots > li { display: grid; grid-template-columns: 4px minmax(0, 1fr) auto; column-gap: var(--wc-s3); align-items: center; min-height: 52px; padding: 6px 0; }
 .wc-bots > li + li { border-top: 1px solid var(--wc-hair); }
@@ -380,7 +420,7 @@ button.wc-num.on, button.wc-num.ok { background: none; color: var(--wc-text); }
 .wc-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wc-s3); }
 .wc-two > div + div { border-top: 1px solid var(--wc-hair); padding-top: var(--wc-s3); }
 .wc-two h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: var(--wc-fs-row); line-height: var(--wc-lh-row); font-weight: 650; }
-.wc-two h4 svg { width: 18px; height: 18px; color: var(--wc-blue); }
+.wc-two h4 svg { width: 18px; height: 18px; color: var(--wc-blue-i); }
 @media (min-width: 600px) { .wc-two { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wc-two > div + div { border-top: 0; padding-top: 0; border-left: 1px solid var(--wc-hair); padding-left: var(--wc-s3); } }
 
 /* habits (the week): icon | name + n of m | % and the bar under */
@@ -436,7 +476,7 @@ button.wc-num.on, button.wc-num.ok { background: none; color: var(--wc-text); }
 @media (min-width: 480px) { .wc-qc { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .wc-qc button { display: flex; align-items: center; gap: var(--wc-s3); min-height: 60px; padding: var(--wc-s2) var(--wc-s3); border: 1px solid var(--wc-border); border-radius: 12px; background: var(--wc-surface);
   text-align: left; color: var(--wc-text); font: inherit; }
-.wc-qc button svg { width: 24px; height: 24px; flex: 0 0 auto; color: var(--wc-blue); }
+.wc-qc button svg { width: 24px; height: 24px; flex: 0 0 auto; color: var(--wc-blue-i); }
 .wc-qc button b { display: block; font-size: var(--wc-fs-row); line-height: var(--wc-lh-row); font-weight: 650; }
 .wc-qc button small { display: block; font-size: var(--wc-fs-meta); color: var(--wc-text2); line-height: var(--wc-lh-meta); }
 .wc-sr h4 { margin: var(--wc-s4) 0 var(--wc-s1); font-size: var(--wc-fs-small); color: var(--wc-text2); font-weight: 600; }
@@ -444,7 +484,7 @@ button.wc-num.on, button.wc-num.ok { background: none; color: var(--wc-text); }
 .wc-moregrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wc-s2); }
 .wc-moregrid a, .wc-moregrid button { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 88px; padding: var(--wc-s3); border: 1px solid var(--wc-border); border-radius: var(--wc-r);
   background: var(--wc-surface); color: var(--wc-text); text-align: left; }
-.wc-moregrid svg { width: 22px; height: 22px; color: var(--wc-blue); }
+.wc-moregrid svg { width: 22px; height: 22px; color: var(--wc-blue-i); }
 .wc-moregrid b { font-size: var(--wc-fs-row); font-weight: 650; }
 .wc-moregrid small { font-size: var(--wc-fs-meta); line-height: var(--wc-lh-meta); color: var(--wc-text2); }
 .wc-placeholder { padding: var(--wc-s4); }
@@ -473,7 +513,7 @@ body.wc:has(dialog.sheet[open]) .wc-fab { display: none; }
 .wc .btn.soft { background: var(--wc-surface); border: 1px solid var(--wc-border); color: var(--wc-text); }
 .wc .btn.ghost { color: var(--wc-blue-t); }
 .wc .seg button { font-size: var(--wc-fs-meta); }
-.wc .seg button[aria-pressed="true"], .wc .tabs button[aria-current="page"] { box-shadow: 0 0 0 1px var(--wc-border), 0 1px 2px rgba(16, 16, 16, .06); }
+.wc .seg button[aria-pressed="true"], .wc .tabs button[aria-current="page"] { background: var(--wc-raise); box-shadow: 0 0 0 1px var(--wc-border), 0 1px 2px rgba(16, 16, 16, .06); }
 .wc .pills button[aria-pressed="true"], .wc .days button[aria-pressed="true"] { background: var(--wc-blue); border-color: var(--wc-blue); color: var(--wc-on-blue); }
 .wc .bar { height: 8px; border-radius: 4px; background: var(--wc-track); }
 .wc .bar i { background: var(--wc-blue); border-radius: 4px; }
@@ -485,7 +525,7 @@ body.wc:has(dialog.sheet[open]) .wc-fab { display: none; }
 .wc .over, .wc .kpi .k-l, .wc .gcard .lv, .wc .month .wd, .wc .wk span, .wc .chead button, .wc .cgrid .hrs span, .wc .cgrid .ev, .wc .cgrid .ev small, .wc .cad > div:first-child,
 .wc .card.wk7 .cgrid .hrs span, .wc .card.wk7 .cgrid .ev, .wc .card.wk7 .cad > div:first-child { font-size: var(--wc-fs-min); }
 .wc input[type=checkbox] { background: radial-gradient(circle closest-side, var(--wc-surface) 9.2px, var(--wc-box) 9.7px 11px, transparent 11.5px); }
-.wc input[type=checkbox]:checked { background: var(--chk) center / 13px 13px no-repeat, radial-gradient(circle closest-side, var(--wc-green-t) 11px, transparent 11.5px); }
+.wc input[type=checkbox]:checked { background: var(--chk) center / 13px 13px no-repeat, radial-gradient(circle closest-side, var(--wc-done) 11px, transparent 11.5px); }
 .wc .qa { border-radius: 14px; box-shadow: none; }
 .wc .qa input { font-size: 16px; }
 .wc .qa .go { border-radius: 10px; }
@@ -494,4 +534,27 @@ body.wc:has(dialog.sheet[open]) .wc-fab { display: none; }
 .wc .view.enter > * { animation: none; }
 @media (prefers-reduced-motion: no-preference) { .wc .view.enter > * { animation: wc-in 200ms var(--ease) both; } }
 @keyframes wc-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-body.wc .bl-pill { box-shadow: 0 0 0 1px var(--wc-border); --bl-line: #E1E3E6; --bl-sub: #60656C; }
+body.wc .bl-pill { box-shadow: 0 0 0 1px var(--wc-border); --bl-line: var(--wc-border); --bl-sub: var(--wc-text2); }
+
+/* ---------- dark: the few parts that are not just tokens (light keeps the rules above as they are) ---------- */
+/* the toast: in the light it is ink on white; at night a lifted card with a hairline, the Undo in the accent ink */
+:root[data-theme="dark"] body.wc .toast { background: var(--wc-lift); color: var(--wc-text); box-shadow: 0 0 0 1px var(--wc-edge), 0 10px 30px rgba(0, 0, 0, .55); }
+:root[data-theme="dark"] body.wc .toast button { color: var(--wc-blue-t); }
+/* the "black" chip is the strongest neutral: at night a white chip with dark ink */
+:root[data-theme="dark"] body.wc .wc-chip.black { color: var(--wc-bg); }
+/* shadows that lift a layer have to be deeper on a black page */
+:root[data-theme="dark"] body.wc .wc-fab { box-shadow: 0 6px 18px rgba(0, 0, 0, .55), 0 1px 3px rgba(0, 0, 0, .5); }
+:root[data-theme="dark"] body.wc dialog.sheet { border-top-color: var(--wc-edge); box-shadow: 0 -12px 40px rgba(0, 0, 0, .6); }
+:root[data-theme="dark"] body.wc .wc-seg button[aria-pressed="true"], :root[data-theme="dark"] body.wc .seg button[aria-pressed="true"],
+:root[data-theme="dark"] body.wc .tabs button[aria-current="page"] { box-shadow: 0 0 0 1px var(--wc-edge), 0 1px 2px rgba(0, 0, 0, .4); }
+/* the older views' round task ticks and habit buttons carry meaning: their ring at 3:1 on the card (the outline grey is softer) */
+:root[data-theme="dark"] body.wc .tick i, :root[data-theme="dark"] body.wc .hcheck { border-color: var(--wc-box); }
+:root[data-theme="dark"] body.wc .tick.p1 i { border-color: var(--p1); } :root[data-theme="dark"] body.wc .tick.p2 i { border-color: var(--p2); }
+:root[data-theme="dark"] body.wc .tick.p3 i { border-color: var(--p3); }
+:root[data-theme="dark"] body.wc .tick[aria-pressed="true"] i, :root[data-theme="dark"] body.wc .hcheck[aria-pressed="true"] { border-color: var(--sage); }
+/* the soft outlines of the quick add, a page's search box and a panel's day menu: at night the field line (3:1), so they read as fields */
+:root[data-theme="dark"] body.wc .qa:not(:focus-within), :root[data-theme="dark"] body.wc .wd-search:not(:focus-within),
+:root[data-theme="dark"] body.wc .wc-ph select.side:not(:focus), :root[data-theme="dark"] body.wc .wc-ph .side select:not(:focus) { border-color: var(--wc-field); }
+/* light too (WCAG 1.4.11, a control's edge >= 3:1): the quick-add bar, the search boxes, the side selects and a habit's tick box */
+body.wc .qa:not(:focus-within), body.wc .wd-search:not(:focus-within), body.wc .wc-ph select.side:not(:focus), body.wc .wc-ph .side select:not(:focus) { border-color: var(--wc-field); }
+body.wc .hcheck:not([aria-pressed="true"]) { border-color: var(--wc-field); }

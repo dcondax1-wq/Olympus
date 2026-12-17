@@ -28,8 +28,10 @@ function cssVar(name, fallback) {
 }
 const colours = () => ({ c: cssVar('--c', '#c8a24a'), c2: cssVar('--c2', '#9c6b3c'), c3: cssVar('--c3', '#e0b060') });
 const level = () => (['ultra', 'high', 'low', 'off'].indexOf(root.dataset.fx) >= 0 ? root.dataset.fx : 'high');
-// the home screen is up and the backdrop layer is shown (the shell hides .bgfx outside Jarvis mode)
-const onHome = () => { const h = document.getElementById('home'), b = document.querySelector('.bgfx'); return !!h && !h.hidden && !!b && b.getClientRects().length > 0; };
+// the home screen is up and the backdrop layer is shown (the shell hides .bgfx outside Jarvis mode); light mode (html[data-scheme="light"], the
+// light / dark switch, owner 2026-12-17) shows a daylight page instead of the night sky: no frame then, and the composer's buffers are let go
+const dayLight = () => root.dataset.scheme === 'light';
+const onHome = () => { const h = document.getElementById('home'), b = document.querySelector('.bgfx'); return !dayLight() && !!h && !h.hidden && !!b && b.getClientRects().length > 0; };
 
 // a phone: wait for 2.5 s without a touch, a key or a scroll (then an idle slice); checked again before each heavy step
 function quiet() {
@@ -253,7 +255,7 @@ async function mount() {
     const q = want();
     if (q !== rc.quality()) { rc.setQuality(q); state.quality = q; state.passes = rc.stats().passes; }
     theme(); kick();
-  }).observe(root, { attributes: true, attributeFilter: ['data-fx', 'data-theme', 'data-oly-theme', 'data-mode', 'style', 'data-oly-tier'] });
+  }).observe(root, { attributes: true, attributeFilter: ['data-fx', 'data-theme', 'data-oly-theme', 'data-mode', 'style', 'data-oly-tier', 'data-scheme'] });
   const home = document.getElementById('home');
   if (home) new MutationObserver(kick).observe(home, { attributes: true, attributeFilter: ['hidden'] });
   document.addEventListener('visibilitychange', kick);
@@ -270,6 +272,7 @@ async function mount() {
 // the 3D sky is never built (the CSS poster in index.html stays) when it would cost more than it gives (DESIGN 2026-11-21, phone TBT 5.1 s):
 // effects Off or Low (LITE), reduced motion, Save-Data, a 2G / 3G line, a phone with <= 2 GB. day-jarvis 2026-11-20: Off used to build it anyway.
 function skipWhy() {
+  if (dayLight()) return 'light mode';                                   // built when the switch goes back to dark
   if (level() === 'off') return 'effects off';
   if (level() === 'low') return 'effects low';
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return 'reduced motion';
@@ -288,9 +291,9 @@ const start = () => {
   if (why) {
     state.state = 'off'; state.why = why;
     // effects raised later (Low -> High): build it then, after a quiet moment
-    if (!watching && (why === 'effects off' || why === 'effects low')) {
+    if (!watching && (why === 'effects off' || why === 'effects low' || why === 'light mode')) {
       watching = true;
-      new MutationObserver(() => { if (!started && !skipWhy()) idle(); }).observe(root, { attributes: true, attributeFilter: ['data-fx'] });
+      new MutationObserver(() => { if (!started && !skipWhy()) idle(); }).observe(root, { attributes: true, attributeFilter: ['data-fx', 'data-scheme'] });
     }
     return;
   }

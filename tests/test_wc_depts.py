@@ -4,7 +4,7 @@ renaissance/wctasks.js + wcgoals.js + wcmore.js + wccore.js (pure) + wcdepts.css
 
     python -X utf8 -m tests.test_wc_depts          (about 3 min; the browser part under the lock when run by tests/run_area.py)
 
-a. static: the four modules and the sheet exist, planner.html links wcdepts.css?v=2, no markup from data (no innerHTML / outerHTML /
+a. static: the four modules and the sheet exist, planner.html links wcdepts.css?v=3, no markup from data (no innerHTML / outerHTML /
    insertAdjacentHTML), every storage access sits on a try line, none of the new files names the hidden bot, the sheet keeps to the
    monochrome tokens (no serif, no 3D, no glow), wccore.js imports nothing (pure).
 b. node, wccore.js: normExec drops odd rows, clips text, caps every list (decisions 300, opportunities 300, development 200, options 6),
@@ -76,7 +76,7 @@ def static():
     if not all(have.values()):
         return
     html = read("planner.html")
-    check("a. planner.html links wcdepts.css?v=2 after wc.css (the lead wires it)", 'href="wcdepts.css?v=2"' in html and html.find("wc.css?v=") < html.find("wcdepts.css?v=2"),
+    check("a. planner.html links wcdepts.css?v=3 after wc.css (the lead wires it)", 'href="wcdepts.css?v=3"' in html and html.find("wc.css?v=") < html.find("wcdepts.css?v=3"),
           re.findall(r'href="[^"]*\.css[^"]*"', html))
     js = {f: read(f) for f in MINE if f.endswith(".js")}
     bad = {f: n for f, s in js.items() for n in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write") if n in s}

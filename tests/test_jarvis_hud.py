@@ -45,7 +45,7 @@ def static():
           all(c in css for c in ("#5fd6ff", "#2aa8ff", "#f1c14b", "background: #000")) and sizes and min(sizes) >= 12 and "prefers-reduced-motion" in css, min(sizes) if sizes else None)
     check("a. original artwork: no film / comic names or logos in the HUD files", not NAMES.search(js + css))
     check("a. jarvis/index.html: the HUD host first on the home (room held from the first frame), hud.css not render-blocking, hud.js + answers.js by import() only",
-          'id="jhudHost"' in ix and 'href="hud.css?v=1" media="print"' in ix and re.search(r"import\('\./hud\.js(\?v=\w+)?'\)", ix) and re.search(r"load\('answers', '\./answers\.js(\?v=\w+)?'", ix)
+          'id="jhudHost"' in ix and 'href="hud.css?v=2" media="print"' in ix and re.search(r"import\('\./hud\.js(\?v=\w+)?'\)", ix) and re.search(r"load\('answers', '\./answers\.js(\?v=\w+)?'", ix)
           and '<script type="module" src="./hud.js' not in ix and '<script type="module" src="./answers.js' not in ix and ix.find('id="jhudHost"') < ix.find('id="hero"'))
     check("a. more.html: fullscreen.js kept, the 5-tab bar (JARVIS current), the HUD host + hud.css + hud.js + answers.js, ?q= read and cleaned",
           "fullscreen.js" in more and 'href="more.html" aria-current="page"' in more and 'id="jhud"' in more and "../jarvis/hud.css" in more
