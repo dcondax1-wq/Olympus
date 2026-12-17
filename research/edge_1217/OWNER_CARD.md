@@ -19,4 +19,4 @@
 3. One-time GitHub sign-in so the PC's order-flow days reach the cloud: `python -X utf8 -m engine.ofgitpush --signin`
 
 Nothing live changes from this; every idea still has to pass the usual proof (2026 halves + 2021-25, costs in) before a yes / no
-card. Full list: `research/edge_1217/CANDIDATES.md` (22 ranked ideas + 3 tested or not tradable at MFFU), markets and data: `research/edge_1217/MARKETS.md`.
+card. Full list: `research/edge_1217/CANDIDATES.md` (19 ranked ideas still open + 4 tested tonight + 2 not tradable at MFFU), markets and data: `research/edge_1217/MARKETS.md`.
