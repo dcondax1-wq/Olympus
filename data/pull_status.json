@@ -1,8 +1,8 @@
 {
- "t": 1796218983,
- "at": "Wed Dec 02 08:43 ET",
+ "t": 1797488624,
+ "at": "Thu Dec 17 01:23 ET",
  "sources": {
-  "pc_answer": "no answer yet",
+  "pc_answer": "days received",
   "pc_data_branch": {
    "ok": true,
    "days": 0,
@@ -12,102 +12,109 @@
   },
   "pc_chart_posts": {
    "ok": true,
-   "added": 0,
-   "total": 267,
-   "last": 1796217900
+   "added": 180,
+   "total": 447,
+   "last": 1797474300
   },
   "context": [
-   "CBOE vol: +1 day(s) to 2026-12-01",
-   "GEX: +1 day(s) to 2026-12-01",
-   "VIX: now to 2026-12-01",
-   "VXN: now to 2026-12-01"
+   "CBOE vol: +0 day(s) to 2026-12-16 (1 recent row(s) completed)",
+   "GEX: up to date (2026-12-16)",
+   "VIX: now to 2026-12-16",
+   "VXN: up to date 2026-12-16"
   ]
  },
  "files": [
   {
    "file": "NQ_1m",
-   "last": "2026-11-30",
-   "behind": 1,
+   "last": "2026-12-16",
+   "behind": 0,
    "stale": false
   },
   {
    "file": "NQ_5m",
-   "last": "2026-11-30",
-   "behind": 1,
+   "last": "2026-12-16",
+   "behind": 0,
    "stale": false
   },
   {
    "file": "NQ_15m",
-   "last": "2026-11-30",
-   "behind": 1,
+   "last": "2026-12-16",
+   "behind": 0,
    "stale": false
   },
   {
    "file": "NQ_1h",
-   "last": "2026-11-30",
-   "behind": 1,
+   "last": "2026-12-16",
+   "behind": 0,
    "stale": false
   },
   {
    "file": "NQ_1d",
-   "last": "2026-11-30",
-   "behind": 1,
+   "last": "2026-12-16",
+   "behind": 0,
    "stale": false
   },
   {
    "file": "ES_5m",
-   "last": "2026-11-30",
-   "behind": 1,
+   "last": "2026-12-16",
+   "behind": 0,
    "stale": false
   },
   {
    "file": "ES_15m",
-   "last": "2026-11-30",
-   "behind": 1,
+   "last": "2026-12-16",
+   "behind": 0,
    "stale": false
   },
   {
    "file": "ES_1h",
-   "last": "2026-11-30",
-   "behind": 1,
+   "last": "2026-12-16",
+   "behind": 0,
    "stale": false
   },
   {
    "file": "ES_1d",
-   "last": "2026-11-30",
-   "behind": 1,
+   "last": "2026-12-16",
+   "behind": 0,
    "stale": false
   },
   {
    "file": "VIX_1d",
-   "last": "2026-12-01",
+   "last": "2026-12-16",
    "behind": 0,
    "stale": false
   },
   {
    "file": "VXN_1d",
-   "last": "2026-12-01",
+   "last": "2026-12-16",
    "behind": 0,
    "stale": false
   },
   {
    "file": "GEX_1d",
-   "last": "2026-12-01",
+   "last": "2026-12-16",
    "behind": 0,
    "stale": false
   },
   {
    "file": "CBOE_vol_1d",
-   "last": "2026-12-01",
+   "last": "2026-12-16",
    "behind": 0,
    "stale": false
   },
   {
    "file": "pc_live/NQ_5m",
-   "last": "Wed Dec 02 08:30 ET",
+   "last": "Wed Dec 16 21:30 ET",
    "behind": null,
    "stale": null
   }
  ],
- "stale": []
+ "stale": [],
+ "fresh": {
+  "last_day": "2026-12-16",
+  "need": "2026-12-16",
+  "behind": 0,
+  "stale": false,
+  "file": "NQ_5m"
+ }
 }
