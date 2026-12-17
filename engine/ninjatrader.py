@@ -2579,7 +2579,8 @@ class NinjaTraderAdapter:
         account-scoped kill now lapses on a later trading day (18:00 ET roll), unless the bot's own kill switch is on (LiveBot.kill,
         the owner's HOLD TO KILL / remote kill) or a global kill fired here. True = lifted now. Never raises."""
         try:
-            if not self.killed or self._killed_global or not self.killed_day or self.killed_day == _trading_day(self.clock()):
+            # only a LATER trading day lifts it (ISO dates compare as strings): a clock stepping back across 18:00 ET keeps the kill
+            if not self.killed or self._killed_global or not self.killed_day or not _trading_day(self.clock()) > self.killed_day:
                 return False
             from .live import BOT
             if getattr(BOT, "kill", False):

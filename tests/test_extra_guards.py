@@ -177,6 +177,15 @@ def part_c(tmp):
         g5 = ad3._gate("entry")
         check("c. a global kill (FLATTENEVERYTHING) never lapses", ad3.killed and ad3.killed_day is None
               and "kill switch" in str((g5 or {}).get("error")), (g5, ad3.killed, ad3.killed_day))
+        # lead red-team nit: only a LATER trading day lifts it; a clock stepping back across 18:00 ET (a kill at 18:00:05, then
+        # 17:59:55) is an EARLIER trading day and keeps the kill
+        clock.t = ts(2026, 10, 22, 18, 0) + 5
+        ad5 = make_adapter(tempfile.mkdtemp(prefix="xg_nt5_", dir=tmp), clock)
+        ad5.send({"sym": "NQ", "side": "exit", "reason": "KILL SWITCH", "entry_t": None})
+        clock.t = ts(2026, 10, 22, 18, 0) - 5
+        g6 = ad5._gate("entry")
+        check("c. a clock stepping back across 18:00 ET (kill 18:00:05, then 17:59:55) keeps the account kill (only a LATER day lifts it)",
+              ad5.killed and ad5.killed_day == "2026-10-23" and "kill switch" in str((g6 or {}).get("error")), (g6, ad5.killed, ad5.killed_day))
         # the adapter's own poll tick lifts a lapsed account kill too (status / readers stop showing 'killed')
         clock.t = ts(2026, 10, 22, 11, 0)
         ad4 = make_adapter(tempfile.mkdtemp(prefix="xg_nt4_", dir=tmp), clock)
@@ -224,16 +233,20 @@ def part_d(tmp):
                   "5m on time": 1}, got)
     pres = types.SimpleNamespace(cfg={"guards": {"clock": False, "presence_required": True, "combined_loss": True}}, state={},
                                  kill=False, _no_entries_day=None, ledger=[], state_path=os.path.join(d0, "p", "live_state.json"),
-                                 _note_error=lambda t: None)
+                                 _note_error=lambda t: None, acct_b=None, day_pnl_routed=lambda: -1600.0)   # the 50K lost $1,600 today
     rp = MA.AccountRouter.__new__(MA.AccountRouter)
     rp.bot, rp._kill = pres, False
     os.makedirs(os.path.dirname(pres.state_path), exist_ok=True)
+    from engine import guards as G
+    own = G._owner_blocks(pres, G.config(pres), ENT + 5)          # what the 50K's own entry guard sees with these switches ON
     b0 = rp.bot_block({"entry_t": ENT, "dir": 1, "tf": "1m"}, ENT + 5, {"model": "lit"})
     entry_pause.set_pause("tomorrow", now=ENT + 5, path=entry_pause.path_for(pres))
     b1 = rp.bot_block({"entry_t": ENT, "dir": 1, "tf": "1m"}, ENT + 5, {"model": "lit"})
     entry_pause.clear(path=entry_pause.path_for(pres))
-    check("d. the extra accounts take the owner's pause only: presence check-in / ai_watch combined-loss switches (OFF by default, "
-          "scoped to LIT's account + account B) never block them", b0 is None and "paused by you" in str(b1), (b0, b1))
+    check("d. combined_loss ON + the 50K down $1,600 (and presence ON): the 50K's own guard blocks, the extra accounts do NOT (that cap "
+          "covers LIT's account + account B only); they still take the owner's pause",
+          any("combined daily cap" in x for x in own) and any("check-in" in x for x in own) and b0 is None and "paused by you" in str(b1),
+          (own, b0, b1))
 
 
 def part_e(tmp):
