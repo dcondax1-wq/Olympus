@@ -240,6 +240,10 @@ def part_e():
           "03:50 on the 50K = ATLAS); a row with its own dir keeps it; no fill = no side, never a made-up SHORT",
           [(c["bot"], c["side"], c["entry"]) for c in lc] == [("LIT", "LONG", 26381.67), ("ATLAS", "SHORT", 26415.5), ("ATLAS", "SHORT", 26416.0), ("LIT", "SHORT", None)]
           and W.cards_from_ledger([dict(lrows[0], entry_t=1797000000)], fills)[0]["side"] is None, lc)
+    nb = W.name_bots([{"acct": "z25k2", "bot": None, "side": "LONG", "in_t": 1797333900, "exit": "BE"},
+                      {"acct": "z25k2", "bot": None, "side": "LONG", "in_t": 1797000000, "exit": "BE"}], fills)
+    check("e. a feed card with no strategy takes the same signal's (12-15 06:25 on the 25K #2 = LIT); no matching fill = left empty",
+          [c["bot"] for c in nb] == ["LIT", None], nb)
     rv2 = os.path.join(tempfile.mkdtemp(), "rv2.json")
     with open(rv2, "w") as fh:
         json.dump(rv, fh)

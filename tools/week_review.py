@@ -440,6 +440,21 @@ def _fill_of(fills: list, acct: str, it) -> dict:
     return {}
 
 
+def name_bots(cards: list, fills: list | None = None) -> list:
+    """12-17: a feed card for one of the other accounts on a signal has no strategy (the 25K #2's 12-15 06:25 LONG read bot: null).
+    The live fill of the same signal (same entry minute and side, on any account) names it; no fill = left as it was."""
+    fills = live_fills() if fills is None else fills
+    for c in cards:
+        if c.get("bot") or not c.get("in_t"):
+            continue
+        f = next((f for f in fills if f.get("bot") and abs((_f(f.get("t")) or 0) - c["in_t"]) <= 120
+                  and str(f.get("side") or "").upper() == str(c.get("side") or "").upper()), None)
+        if f:
+            c["bot"] = f["bot"]
+            c["why"] = why_line(c)
+    return cards
+
+
 def cards_from_ledger(rows: list, fills: list | None = None) -> list:
     """12-17: a ledger exit row often has no dir / entry / stop: it read SHORT for every such trade (the 12-15 06:25 LIT LONG showed
     as a LIT SHORT) and ATLAS's EMA combo trades on the Zlarior accounts as LIT, and break-even's saving could not be counted.
@@ -856,6 +871,7 @@ def build(now: int | None = None, offline: bool = False, lite=None, prev=None) -
         if (c["acct"], c["day"], c.get("in_t")) not in have and not any(x["acct"] == c["acct"] and x["day"] == c["day"] and abs((x.get("usd") or 0) - (c.get("usd") or 0)) < 1 for x in led):
             cards.append(c)
     cards += carried_cards(prev, alldays, today, cards)
+    name_bots(cards)
     add_reviews(cards)
     session_over = now_et.hour * 60 + now_et.minute >= 16 * 60 or now_et.weekday() >= 5
     ctx = {"today": today, "now_et": now_et, "cards": cards, "daily": daily, "gaps": missed_causes(), "events": events, "events_src": events_src,
