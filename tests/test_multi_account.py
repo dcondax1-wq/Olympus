@@ -286,13 +286,13 @@ def unit(tmp):
     clock.t = T0 + 290
     kb = make_bot(os.path.join(tmp, "k25"), fake, clock, [{**ex[0], "adapter": "paper"}])
     clock.t = T0 + 305
-    signal(kb, pos_at(T0, qty=13, target=25060.0))          # a 40-pt target, 30-pt stop
+    signal(kb, pos_at(T0, qty=13, target=25065.0))          # a 45-pt target, 30-pt stop (1.5R: under it the copies skip the signal like the 50K, owner 12-17)
     k = acc(kb, "mffu25k")
     kq = entries(k.ledger)[0]["qty"] if entries(k.ledger) else None
-    need = math.ceil(1500 / (40 * 2 - 1.9))                 # one winner covers $1,500 -> 20
+    need = math.ceil(1500 / (45 * 2 - 1.9))                 # one winner covers $1,500 -> 18
     room_cap = int(0.5 * 1000 / 60)                         # 50% of the $1,000 room / ($2 x 30 pts) -> 8 (lit-builder-25k.md)
     dll_cap = int(600 / ((30 + 0.5) * 2 + 1.9))             # $600 soft daily loss -> 9
-    q50 = sz.lit_qty(13, pos_at(T0, qty=13, target=25060.0), {"mode": "two_week", "two_week": {"room_f": 0.6, "wk": False}},
+    q50 = sz.lit_qty(13, pos_at(T0, qty=13, target=25065.0), {"mode": "two_week", "two_week": {"room_f": 0.6, "wk": False}},
                      room=2000.0, state={"profit": 0.0, "cum": 0.0, "room": 2000.0, "session": 1, "n_today": 0})["qty"]
     check("25K eval: its own rules (target $1,500, 50% of the $1,000 room, $600 daily loss, max 20) -> the 25K qty, not the 50K's",
           kq == min(need, room_cap, dll_cap, 20) == 8 and k.rules["target"] == 1500.0, (kq, need, room_cap, dll_cap))

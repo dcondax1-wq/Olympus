@@ -64,6 +64,9 @@ EVAL_MODES = ("eval", "safe_eval", "fast_eval", "two_week")
 
 DEFAULTS = {
     "order_sanity": True, "max_micros": 40, "max_stop_pts": 100.0, "min_rr": 1.5, "max_risk_usd": 1200.0,
+    # owner YES 2026-12-17: the extra accounts' LIT copies (25K #2, Rapids) skip a trade the stop / 1.5R check above refuses here
+    # (engine/multi_account.AccountRouter.trade_check); false = they take it, sized on their own stop (the old behavior)
+    "copy_order_sanity": True,
     "dup_entry": True, "max_per_day": 1,
     "room_alarm": True, "room_levels": [800.0, 400.0],
     "daily_loss": True, "daily_loss_usd": 1000.0,

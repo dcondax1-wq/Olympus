@@ -12,6 +12,9 @@ AccountRouter.bot_block, engine/ninjatrader.py NinjaTraderAdapter._kill_lapsed).
      account may take (feed stale, the owner's pause, the remote flatten's day, LIT's 1m late limit, the engine's 5m late rule);
      end to end: ATLAS short on the Rapid, an extra account wants LIT long: paused / 120 s late -> ATLAS untouched, no HEDGE row;
      on time -> ATLAS closed (HEDGE) as before. The extra accounts take the owner's pause only, not presence / ai_watch.
+  f. (owner YES 2026-12-17) the copies skip a LIT signal the bot's own order check refuses for its shape (stop over 100 pts, target
+     under 1.5R, stop on the wrong side), AccountRouter.trade_check; a normal signal still routes; guards copy_order_sanity false =
+     the old behavior; such a signal never closes ATLAS / BLITZ at market first either.
 Paper adapters and a simulated NinjaTrader folder (engine/ninjatrader._FakeNT) only; nothing reaches a real NinjaTrader.
     python -X utf8 -m tests.test_extra_guards
 """
@@ -60,7 +63,7 @@ class Clock:
 ENT = ts(2026, 10, 21, 6, 25)        # a Wednesday: the LIT 1m fill bar opened 06:25 ET
 
 
-def run_case(tmp, case, late=5):
+def run_case(tmp, case, late=5, pos_over=None, guards_over=None):
     """One poll: the model holds a 1m LIT long (entry_t = its fill bar open), seen `late` s after it. -> (primary routed,
     extra routed, the extra account's NOT-routed reason)"""
     d = tempfile.mkdtemp(prefix=f"xg_{case}_", dir=tmp)
@@ -72,7 +75,7 @@ def run_case(tmp, case, late=5):
     cfg = {"sym": "NQ", "tf": "5m", "adapter": "paper", "model": "lit", "params": {"max_micros": 40, "flat_mod": 955},
            "accounts_parallel": False,
            "accounts": [{"id": "x1", "name": "Extra paper", "adapter": "paper", "preset": "mffu_builder_50k", "mode": "normal"}],
-           "guards": {"clock": False, "startup_reconcile": False}}
+           "guards": {"clock": False, "startup_reconcile": False, **(guards_over or {})}}
     r = b.start(cfg, spawn=False)
     assert r.get("ok"), r
     b.started_at = ENT - 3 * 3600                 # the bot ran since 03:25 ET (or restored its start after a restart)
@@ -84,7 +87,7 @@ def run_case(tmp, case, late=5):
     elif case == "remote_flatten":
         b._no_entries_day = trading_day(now)
     pos = {"entry_t": ENT, "dir": 1, "qty": 10, "entry": 25020.0, "stop": 25000.0, "stop0": 25000.0, "target": 25100.0,
-           "risk_pts": 20.0, "be": False, "tf": "1m"}
+           "risk_pts": 20.0, "be": False, "tf": "1m", **(pos_over or {})}
     b.state = {"model": "lit", "position": pos, "lit": {}, "strategy": {"params": {"max_per_day": 1}}}
     b._route_signals({"trades": [], "events": []}, "NQ", now, 300)
     prim = [x for x in b.ledger if x.get("side") in ("buy", "sell")]
@@ -124,8 +127,25 @@ def part_ab(tmp):
     wide = dict(ok_sig, stop=24870.0, target=25400.0)            # a 150-pt stop (the bot's own account refuses it: max 100)
     thin = dict(ok_sig, target=25030.0)                           # 0.5R
     got = {k: rt.bot_block(v, ENT + 5, {"model": "lit"}) for k, v in (("ok", ok_sig), ("wide", wide), ("thin", thin))}
-    check("b. NOT changed (an owner call): the order-sanity limits (max stop 100 pts, min 1.5R) stay the bot's own account's; "
-          "a copy still takes those signals, sized on their own stop", all(v is None for v in got.values()), got)
+    check("f. owner YES 12-17: the bot's own order check (max stop 100 pts, min 1.5R) now covers the copies too: a 150-pt stop and a "
+          "0.5R target are refused, a 20-pt / 4R signal is not",
+          got["ok"] is None and "stop 150.0 pts away (max 100)" in str(got["wide"]) and "0.50R (min 1.5R)" in str(got["thin"])
+          and all("LIT's own order check refuses it" in str(got[k]) for k in ("wide", "thin")), got)
+    edge = {k: rt.bot_block(dict(ok_sig, **v), ENT + 5, {"model": "lit"})
+            for k, v in (("100 pts", {"stop": 24920.0, "target": 25270.0}), ("1.5R", {"target": 25050.0}),
+                         ("100.25 pts", {"stop": 24919.75, "target": 25300.0}), ("wrong side", {"stop": 25030.0}))}
+    check("f. the limits are the bot's own to the tick: a 100-pt stop and an exact 1.5R pass, 100.25 pts and a stop on the wrong side "
+          "are refused", edge["100 pts"] is None and edge["1.5R"] is None and "100.2 pts away" in str(edge["100.25 pts"])
+          and "wrong side" in str(edge["wrong side"]), edge)
+    short = dict(ok_sig, dir=-1, entry=25020.0, stop=25170.0, target=24700.0)    # a short with a 150-pt stop
+    check("f. a SHORT with a 150-pt stop is refused the same way", "stop 150.0 pts away" in str(rt.bot_block(short, ENT + 5, {"model": "lit"})))
+    acc_bot.cfg = {"guards": {"copy_order_sanity": False}}
+    off = {k: rt.bot_block(v, ENT + 5, {"model": "lit"}) for k, v in (("wide", wide), ("thin", thin))}
+    acc_bot.cfg = {"guards": {"order_sanity": False}}
+    own_off = rt.bot_block(wide, ENT + 5, {"model": "lit"})
+    acc_bot.cfg = {}
+    check("f. the switch: guards copy_order_sanity false = the old behavior (copies take them); the bot's own order_sanity off = "
+          "no copy check either", off == {"wide": None, "thin": None} and own_off is None, (off, own_off))
 
 
 def make_adapter(tmp, clock):
@@ -210,9 +230,9 @@ def part_d(tmp):
     r.others_opposite = lambda d, a: "ATLAS holds SHORT on another account"
     acc = types.SimpleNamespace(seen=set(), entry_block=lambda now: None)
 
-    def run(now, entry_block=None, tf="1m"):
+    def run(now, entry_block=None, tf="1m", over=None):
         calls.clear()
-        ent = {"entry_t": ENT, "dir": 1, "tf": tf, "entry": 25020.0, "stop": 25000.0, "target": 25100.0, "qty": 2}
+        ent = {"entry_t": ENT, "dir": 1, "tf": tf, "entry": 25020.0, "stop": 25000.0, "target": 25100.0, "qty": 2, **(over or {})}
         r._hedge_first([acc], {"state": {"model": "lit", "position": ent}, "sym": "NQ", "now": int(now), "secs": 300,
                                "start": ENT - 3600, "entry_block": entry_block})
         return len(calls)
@@ -227,10 +247,12 @@ def part_d(tmp):
     got["feed stale"] = run(ENT + 5, entry_block="feed stale")
     got["5m 12 min late"] = run(ENT + 300 + 720, tf="5m")
     got["5m on time"] = run(ENT + 300 + 30, tf="5m")
-    check("d. _hedge_first: an entry no account may take (paused, remote-flatten day, 1m 120 s late, feed stale, 5m 12 min late) never "
-          "starts the ATLAS / BLITZ close; on time it does, as before",
+    got["150-pt stop"] = run(ENT + 5, over={"stop": 24870.0, "target": 25400.0})
+    got["0.5R target"] = run(ENT + 5, over={"target": 25030.0})
+    check("d. _hedge_first: an entry no account may take (paused, remote-flatten day, 1m 120 s late, feed stale, 5m 12 min late, and "
+          "since 12-17 a 150-pt stop / a 0.5R target) never starts the ATLAS / BLITZ close; on time it does, as before",
           got == {"on time": 1, "paused": 0, "remote flatten day": 0, "1m 120 s late": 0, "feed stale": 0, "5m 12 min late": 0,
-                  "5m on time": 1}, got)
+                  "5m on time": 1, "150-pt stop": 0, "0.5R target": 0}, got)
     pres = types.SimpleNamespace(cfg={"guards": {"clock": False, "presence_required": True, "combined_loss": True}}, state={},
                                  kill=False, _no_entries_day=None, ledger=[], state_path=os.path.join(d0, "p", "live_state.json"),
                                  _note_error=lambda t: None, acct_b=None, day_pnl_routed=lambda: -1600.0)   # the 50K lost $1,600 today
@@ -254,7 +276,7 @@ def part_e(tmp):
     from engine import rapid
     from tests.test_rapid25 import blk25
 
-    def world(case, late):
+    def world(case, late, over=None):
         d0 = tempfile.mkdtemp(prefix=f"xg_e_{case}_", dir=tmp)
         now = ENT + late
         MA.ADAPTER_FACTORY = None
@@ -280,7 +302,7 @@ def part_e(tmp):
         if case == "pause":
             entry_pause.set_pause("tomorrow", now=now, path=entry_pause.path_for(b))
         pos = {"entry_t": ENT, "dir": 1, "qty": 4, "entry": 25020.0, "stop": 24990.0, "stop0": 24990.0, "target": 25120.0,
-               "risk_pts": 30.0, "be": False, "tf": "1m"}
+               "risk_pts": 30.0, "be": False, "tf": "1m", **(over or {})}
         b.state = {"model": "lit", "position": pos, "lit": {}, "strategy": {"params": {"max_per_day": 1}}}
         b._route_signals({"trades": [], "events": []}, "NQ", now, 300)
         ex = [x.get("reason") for x in A.ledger if x.get("side") == "exit"]
@@ -297,6 +319,24 @@ def part_e(tmp):
     check("e. the owner's pause / a 1m entry 120 s late: ATLAS's short is NOT closed (no HEDGE row, no 'HEDGE BLOCKED' alarm) for an "
           "entry no account takes", pz == {"atlas_open": True, "exits": [], "alarms": 0} and lt == {"atlas_open": True, "exits": [], "alarms": 0},
           (pz, lt))
+    wd = world("none", 5, over={"stop": 24870.0, "stop0": 24870.0, "target": 25400.0, "risk_pts": 150.0})
+    check("e. a 150-pt-stop LIT long (refused on the 50K and, since 12-17, on every copy): ATLAS's short on the Rapid is NOT closed",
+          wd == {"atlas_open": True, "exits": [], "alarms": 0}, wd)
+
+
+def part_f(tmp):
+    """f. end to end (owner YES 12-17): LIT signals the bot's own account refuses for their stop / reward are skipped on the copies"""
+    wide = {"stop": 24870.0, "stop0": 24870.0, "target": 25400.0, "risk_pts": 150.0}
+    thin = {"target": 25030.0}
+    w = run_case(tmp, "none", pos_over=wide)
+    t = run_case(tmp, "none", pos_over=thin)
+    check("f. a 150-pt stop: the 50K refuses it and the extra account skips it too (was: the copy took it, sized on its own stop)",
+          w[:2] == (0, 0) and "stop 150.0 pts away" in w[2] and "LIT's own order check" in w[2], w)
+    check("f. a 0.5R target: refused on the 50K and skipped on the extra account", t[:2] == (0, 0) and "0.50R" in t[2], t)
+    ok = run_case(tmp, "none")
+    check("f. a normal 20-pt / 4R LIT signal still routes on both", ok[:2] == (1, 1), ok)
+    old = run_case(tmp, "none", pos_over=wide, guards_over={"copy_order_sanity": False})
+    check("f. guards copy_order_sanity false: the old behavior (the 50K refuses, the extra account takes it)", old[:2] == (0, 1), old)
 
 
 def main() -> int:
@@ -306,7 +346,7 @@ def main() -> int:
         for k in (LIVE_ENV, "NINJATRADER_ACCOUNT", "NINJATRADER_FOLDER"):
             os.environ.pop(k, None)
         os.environ["LE_LIT_LEARNING"] = os.path.join(tmp, "no_learning.json")
-        for f in (part_ab, part_c, part_d, part_e):
+        for f in (part_ab, part_c, part_d, part_e, part_f):
             try:
                 f(tmp)
             except Exception as e:  # noqa: BLE001

@@ -1444,7 +1444,8 @@ class AccountRouter:
         entries until X") and the remote flatten's "no new entries until the next trading day" stopped Zlarior's own account while the
         25K #2 and the Rapids kept taking LIT signals, and (2) a 1m entry first seen 90 s - 16 min after its fill bar opened (restart,
         slow poll, late 1m bar) was refused on the bot's own account ("not chasing") but sent at MARKET here with the model's old stop
-        and a size from the old stop distance. Also the PC clock guard. A reason = not routed; only ever blocks. A check that fails
+        and a size from the old stop distance. Also the PC clock guard, and (owner YES 12-17) the order's shape: a stop over 100 pts
+        or a target under 1.5R the bot's own account refuses (trade_check). A reason = not routed; only ever blocks. A check that fails
         is skipped and noted (the bot's own guards fail open the same way; the adapter keeps its own caps). Account-independent:
         _hedge_first asks it once per poll so a blocked entry never closes ATLAS / BLITZ at market."""
         bot = self.bot
@@ -1476,10 +1477,35 @@ class AccountRouter:
                 out.append(p)
         except Exception as e:  # noqa: BLE001
             self._note(f"extra accounts: clock check failed ({e.__class__.__name__}: {e})")
+        try:
+            p = self.trade_check(ent)
+            if p:
+                out.append(p)
+        except Exception as e:  # noqa: BLE001
+            self._note(f"extra accounts: order check failed ({e.__class__.__name__}: {e})")
         # NOT here on purpose: the rest of guards._owner_blocks (presence check-in, ai_watch's anomaly / combined-loss stops: OFF by
-        # default and scoped to LIT's account + account B, guards.py) and guards.sanity's max_stop_pts / min_rr (they would change
-        # which signals these accounts take on wide-stop days: an owner call, night-1217; each copy sizes on the trade's own stop)
+        # default and scoped to LIT's account + account B, guards.py) and the size half of guards.sanity (max micros, the plan's
+        # size, max $ at risk: each account sizes on its own rules, engine/sizing)
         return "GUARD " + "; ".join(out) if out else None
+
+    def trade_check(self, ent: dict) -> str | None:
+        """Owner YES 2026-12-17 ("1, yes, do that"): a LIT copy skips the trade the bot's own account refuses for its SHAPE,
+        guards.sanity on the same order LiveBot._entry_action builds (the model's entry, its stop and target on the tick): stop
+        more than max_stop_pts (100) away, target under min_rr (1.5R), stop on the wrong side. Before, the 25K #2 and the Rapids
+        took those signals sized on their own stop while the 50K refused them. The bot's own limits (guards.config: DEFAULTS <-
+        live_model.json "guards" <- the start cfg "guards") and its order_sanity switch; guards "copy_order_sanity": false = the
+        old behavior (copies take them). An entry without entry / stop / target is left to the route (no verdict here)."""
+        from . import guards as G
+        c = G.config(self.bot)
+        if not c.get("order_sanity") or not c.get("copy_order_sanity", True):
+            return None
+        if any(ent.get(k) is None for k in ("entry", "stop", "target")):
+            return None
+        d = 1 if ent.get("dir") == 1 else -1
+        act = {"side": "buy" if d == 1 else "sell", "qty": 0, "entry": ent["entry"], "stop": _tick(ent["stop"], d),
+               "target": _tick(ent["target"], d, target=True)}
+        probs = G.sanity(act, None, None, c)
+        return ("LIT's own order check refuses it (as on the bot's own account): " + "; ".join(probs)) if probs else None
 
     def _note(self, text: str) -> None:
         try:

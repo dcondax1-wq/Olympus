@@ -445,7 +445,8 @@ def main() -> int:
                       "target": 25030.0, "t": tb, "risk_pts": 10.0, "day": DAY}
         A.ledger.append({"t": tb, "sym": "NQ", "side": "buy", "qty": 3, "entry_t": tb, "result": {"ok": True}})
         clock.t = T0 + 305
-        b.state = {"model": "lit", "position": pos_at(T0, target=25050.0), "lit": {}}
+        # a 60-pt target on the 30-pt stop (2R): under 1.5R the copies skip the signal like the 50K (owner YES 12-17)
+        b.state = {"model": "lit", "position": pos_at(T0, target=25080.0), "lit": {}}
         b._route_signals({"trades": [], "events": []}, "NQ", int(clock.t), 300)
         ex = [r for r in A.ledger if r.get("side") == "exit"]
         ent_l = [r for r in L.ledger if r.get("side") in ("buy", "sell")]
