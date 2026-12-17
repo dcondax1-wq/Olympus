@@ -60,11 +60,13 @@ function editTop3(day) {
 }
 
 /* ------------------------------------------------------------------ the bots' trading windows (read-only; never a hidden bot; pure part: plancore botWindows) */
-export const parseWindow = C.parseWindow;
-export const botWindows = (day, T) => C.botWindows(A.M && A.M.cards, day, T.day, T.min, botName());
+export const parseWindow = (text) => (typeof C.parseWindow === 'function' ? C.parseWindow(text) : null);
+/* an older cached plancore.js (before its ?v bump reaches the phone) has no botWindows: the block then says nothing rather than breaking Today */
+export const botWindows = (day, T) => (typeof C.botWindows === 'function' ? C.botWindows(A.M && A.M.cards, day, T.day, T.min, botName()) : { weekend: false, rows: [] });
 function botsBlock(day, T) {
   const B = botWindows(day, T), isT = day === T.day;
   const box = h('div', { class: 'wc-botsw', role: 'group', 'aria-label': 'The bots today' }, h('p', { class: 'wc-bots-h' }, icon('chart'), isT ? 'Bots today' : 'Bots on ' + md(day)));
+  if (!B.weekend && !B.rows.length) return h('span', { hidden: true });
   if (B.weekend) { box.appendChild(h('ul', { class: 'wc-bots' }, h('li', {}, h('i', { class: 'cb off', 'aria-hidden': 'true' }), h('span', {}, h('b', { text: 'Market closed' }), h('span', { class: 'wc-meta', text: 'The bots do not trade on the weekend. Futures reopen Sunday 6:00 PM New York time.' }))))); return box; }
   const chipOf = (r) => (r.state === 'off' ? null : r.state === 'now' ? wcChip(r.market ? 'Open now' : 'Window open', 'blue') : r.state === 'later' ? wcChip(isT ? 'Later today' : 'Scheduled', 'line')
     : wcChip(r.market ? 'Closed' : isT ? 'Done for today' : 'Done', 'line'));

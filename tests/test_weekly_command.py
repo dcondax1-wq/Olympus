@@ -104,9 +104,11 @@ def static():
     imps = [m for t in js.values() for m in re.findall(r"from '\./(plancore|planui)\.js(\?v=\d+)?'", t)]
     check("a. one copy of the store: every import of plancore / planui uses ONE tag per module (a different URL would load a second store)", imps and all(len({v for m, v in imps if m == mod}) == 1 for mod in ("plancore", "planui")), imps)
     pj = js["planner.js"]
-    check("a. the shell: the departments load by dynamic import with a placeholder when missing (wctasks / wcgoals / wcmore ?v=1), old hashes redirect (today, cal, review, settings)",
-          "import(`./${name}?v=1`)" in pj and all(f"'{m}.js'" in pj for m in ("wctasks", "wcgoals", "wcmore")) and re.search(r"today:\s*'daily'", pj)
-          and re.search(r"cal:\s*'more/calendar'", pj) and re.search(r"review:\s*'more/reviews'", pj), None)
+    dyn = dict(re.findall(r"'(wctasks|wcgoals|wcmore)\.js':\s*'\./\1\.js(\?v=\d+)'", pj))
+    every = {m: {v for v in re.findall(r"\./" + m + r"\.js(\?v=\d+)", "\n".join(read(f) for f in ("planner.js", "wctasks.js", "wcgoals.js", "wcmore.js")))} for m in ("wctasks", "wcgoals", "wcmore")}
+    check("a. the shell: the departments load by dynamic import of plain quoted URLs (MOD_URL, bumped by tools/bump_versions.py with the static imports: ONE ?v per module), a placeholder when missing; old hashes redirect (today, cal, review, settings)",
+          "import(MOD_URL[name])" in pj and sorted(dyn) == ["wcgoals", "wcmore", "wctasks"] and all(len(v) == 1 for v in every.values()) and re.search(r"today:\s*'daily'", pj)
+          and re.search(r"cal:\s*'more/calendar'", pj) and re.search(r"review:\s*'more/reviews'", pj), (dyn, every))
     check("a. Daily ends with the task checklist (owner 2026-12-14: nothing invented after it)", re.search(r"root\.appendChild\(checklist\([^)]*\)\);\s*//[^\n]*\n\}", js["wcday.js"]) is not None)
     check("a. WC_UI.md: the module contract names the routes, the exact imports and the class names", all(x in read("WC_UI.md") for x in ("#more/", "plancore.js?v=", ".wc-panel", "renderTasks")))
 

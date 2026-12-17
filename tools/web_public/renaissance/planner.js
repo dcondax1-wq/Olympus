@@ -68,8 +68,11 @@ A.go = go;
 
 /* ------------------------------------------------------------------ the department modules (helper B's), loaded on demand */
 const MODS = {}, LOADED = {};
+/* plain quoted URLs, so tools/bump_versions.py bumps them together with the static imports of the same files (wcmore.js / wcgoals.js import
+   './wctasks.js?v=N'): ONE tag per module, else a phone keeps an old copy or loads a second one (night 12-17) */
+const MOD_URL = { 'wctasks.js': './wctasks.js?v=1', 'wcgoals.js': './wcgoals.js?v=1', 'wcmore.js': './wcmore.js?v=1' };
 function mod(name) {
-  if (!MODS[name]) MODS[name] = import(`./${name}?v=1`).then((m) => { LOADED[name] = m; return m; }).catch((e) => { LOADED[name] = null; console.warn('Planner: ' + name + ' did not load', e); return null; });
+  if (!MODS[name]) MODS[name] = import(MOD_URL[name]).then((m) => { LOADED[name] = m; return m; }).catch((e) => { LOADED[name] = null; console.warn('Planner: ' + name + ' did not load', e); return null; });
   return MODS[name];
 }
 function placeholder(root, what) {
