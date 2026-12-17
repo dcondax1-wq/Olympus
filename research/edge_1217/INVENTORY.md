@@ -36,6 +36,17 @@ ATLAS measured +4.9 ticks entry), Holm/BH over the batch, placebo / shuffled-sid
 | 15 | Execution & money mgmt | limit vs market, touch-not-fill, real fills, eval/funded sizing, equity-curve gates, streak sizing, day/fleet caps, payout policy | keep today's (two_week room_f 0.4) |
 | 16 | Other markets | LIT on ES/MES and ATLAS on MES (costs 7-13% of R; PF 0.5-0.86): rejected; ES/NQ pairs: costs; **MGC / MCL / M2K: harness built (`tools/other_markets.py`), owner never exported the data -> UNTESTED**; CL / GC / 6E / ZN / ZB / YM / RTY / SI / NG: **never tested** | open |
 
+## Also checked tonight
+- **The owner's own London model (Notion note, 3 scenarios: London consolidates -> NY runs a London extreme and reverses;
+  London sweeps Asia + breaks structure -> NY continues; London sweeps but chops -> trade NY's break):** scenario 1 is LIT's
+  own NY sweep of the London boxes; 2/3 are covered by the rejected day-type routing, bias machine ("first overnight extreme
+  taken" = geometry) and the London 02:00->09:30 extension fade. Never run as one explicit 3-way router; low prior.
+- **Outside confirmation of our AMT nulls:** an independent test series (perfiltrade.com, ES/NQ/RTY/YM + ~30 futures,
+  2010-2026, out-of-sample from 2022, same-distance random-level controls, BH-FDR) also finds prior POC / value edges /
+  single prints / unfinished extremes are NOT magnets, the 80% rule = chance, 0 of 13 mechanical index rules survive; only
+  range / magnitude facts hold. Same lesson as ours: AMT levels carry volatility information, not direction.
+  https://perfiltrade.com/metodologia/resultados (B: method published, not peer-reviewed).
+
 ## Lessons that shape the new list
 1. **Regime split:** nearly every NQ intraday edge flips sign between 2026 and 2021-25 (LIT/ATLAS included). A new idea must have a
    mechanism that is not "2026 NQ volatility".
