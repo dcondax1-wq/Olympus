@@ -10,7 +10,7 @@
  * calendar), his Money savings goals (fincore.js). Writes: only this phone's storage (planui.js). No sample data anywhere. */
 import * as C from './plancore.js?v=3';
 import * as F from './fincore.js?v=1';
-import { A, h, $, clear, now, load, save, backup, commit, snap, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, toast, icon, ico, quickAdd, savedEl, localEpoch, openTask,
+import { A, h, $, clear, now, load, save, backup, commit, snap, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, toast, icon, ico, quickAdd, savedEl, savedNote, localEpoch, openTask,
   wcPanel, wcBtn, wcEmpty, textSheet } from './planui.js?v=3';
 import { renderCal, openEvent, openItem } from './plancal.js?v=4';
 import { renderProjects, openGoal, openProject } from './plangoal.js?v=3';
@@ -58,11 +58,13 @@ export function go(k, params) {
   const r = parse(k);
   if (r.route === 'more' && r.sub === 'focus' && params && params.task) { try { focusTask(params.task); } catch (e) { /* the focus module changed */ } }
   if (params && params.day && C.validDay(params.day)) A.day = params.day;
+  else if (r.route === 'daily' && A.route !== 'daily') A.day = now().day;   // the Today tab always opens on today (a link to a day passes { day })
   entering = r.route !== A.route || r.sub !== A.sub;
   A.route = r.route; A.sub = r.sub;
   const want = hashOf(r.route, r.sub);
   if (location.hash !== want) { try { history.replaceState(null, '', want); } catch (e) { location.hash = want; } }
   render(); window.scrollTo({ top: 0, behavior: 'instant' });
+  const fab = $('wcAdd'); if (fab) fab.classList.remove('away');
 }
 A.go = go;
 
@@ -137,7 +139,7 @@ function render() {
     root.appendChild(wcEmpty('This part could not be drawn: ' + (e && e.message ? e.message : 'error') + '. Your entries are safe on this phone.', 'Back to Today', () => go('daily')));
   }
   head();   // a lazily loaded department may name itself
-  root.appendChild(savedEl());
+  const sv = $('wcSaved'); if (sv) savedNote(sv); else root.appendChild(savedEl());   // the page's one "Saved on this phone" note, under the view
   window.scrollTo({ top: y, behavior: 'instant' });
 }
 A.render = render;
@@ -258,6 +260,14 @@ function boot() {
   if (location.hash !== hashOf(r.route, r.sub)) { try { history.replaceState(null, '', hashOf(r.route, r.sub)); } catch (e) { /* file:// */ } }
   $('wcSearch').addEventListener('click', openSearch);
   $('wcAdd').addEventListener('click', openCreate);
+  /* the Add button tucks away while he scrolls down (it never covers the row he is reaching for) and comes back on the way up or at the end */
+  let lastY = window.scrollY || 0;
+  addEventListener('scroll', () => {
+    const fab = $('wcAdd'), y = window.scrollY || 0; if (!fab) return;
+    const end = y + innerHeight >= document.documentElement.scrollHeight - 24;
+    if (end || y < 40 || y < lastY - 6) fab.classList.remove('away'); else if (y > lastY + 6) fab.classList.add('away');
+    lastY = y;
+  }, { passive: true });
   addEventListener('hashchange', () => { const x = parse(location.hash); if (x.route !== A.route || x.sub !== A.sub) go(hashOf(x.route, x.sub).slice(1)); });
   addEventListener('ren:data', (e) => onLive(e.detail));
   if (window.REN && window.REN.last && window.REN.last.m) onLive(window.REN.last.m);

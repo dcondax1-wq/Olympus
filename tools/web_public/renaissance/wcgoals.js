@@ -1,11 +1,11 @@
-/* WEEKLY COMMAND: Project / Goals (reference 05, wc-depts 2026-12-14). Tabs: Overview · Projects · Goals · Roadmap · Archive.
+/* THE PLANNER: Goals (#goals; reference 05, wc-depts 2026-12-14, restyled night 12-17). Tabs: Overview · Projects · Goals · Roadmap · Archive.
  * Overview leads with ONE main item (his pick, kept in 'ren.planner.exec'; else the active project with the nearest deadline, else the nearest
  * goal): its why, progress, milestones x / y, timeline and days left; then Milestones, Next Actions, Deadlines, Roadmap / Dependencies (its
  * milestones in date order, each depending on the one before) and Weekly Alignment (today's focus, blockers, review date).
  * Built only on his own goal tree (vision -> day) and projects in plangoal.js / plancore.js: same data, nothing invented, nothing lost. */
 import * as C from './plancore.js?v=3';
 import * as W from './wccore.js?v=1';
-import { A, h, now, sheet, closeSheet, closeAll, commit, save, snap, toast, quickAdd, openTask, toggleDone, field } from './planui.js?v=3';
+import { A, h, now, sheet, closeSheet, closeAll, commit, snap, toast, quickAdd, openTask, toggleDone, field } from './planui.js?v=3';
 import { openGoal, openProject, gctx, renderGoals as goalTree, renderProjects as projectList } from './plangoal.js?v=3';
 import { wico, head, panel, check, wbar, chip, meta, wbtn, empty, tabs, page, exec, execCommit, go, TAP } from './wctasks.js?v=1';
 
@@ -112,7 +112,7 @@ function mainCard(v, today) {
     h('div', { class: 'wd-stats' },
       stat('clip', `${md} / ${ms.length}`, 'Milestones'),
       stat('cal', span(it.created, dl, today) || 'Not set', 'Timeline'),
-      n == null ? stat('flag', 'No deadline', 'Set one to count down') : stat('flag', n >= 0 ? `${n} day${n === 1 ? '' : 's'} left` : `${-n} day${n === -1 ? '' : 's'} late`, 'To Deadline', n < 0 ? 'late' : '')),
+      n == null ? stat('flag', 'No deadline', 'Set one to count down') : stat('flag', n >= 0 ? `${n} day${n === 1 ? '' : 's'} left` : `${-n} day${n === -1 ? '' : 's'} late`, 'To deadline', n < 0 ? 'late' : '')),
     h('div', { class: 'wd-mfoot' }, wbtn('Open', v.open, 'ghost sm'), wbtn('Change main', pickMain, 'ghost sm')));
 }
 function milestonesPanel(v, today) {
@@ -130,7 +130,7 @@ function actionsPanel(v, today) {
   const open = v.tasks.filter((t) => !t.done).sort((a, b) => C.score(b, today) - C.score(a, today) || C.sortTasks(a, b));
   const doneRecent = v.tasks.filter((t) => t.done && t.doneAt && Date.now() - t.doneAt < 3 * 864e5).sort((a, b) => b.doneAt - a.doneAt);
   const shown = [...doneRecent.slice(0, 1), ...open].slice(0, 3);
-  const p = panel({ title: 'Next Actions', icon: 'clip', cls: 'wd-actp', note: open.length ? `${open.length} item${open.length === 1 ? '' : 's'}` : '', moreLabel: 'All tasks', more: () => { A.st.prefs.list = 'today'; save(); go('tasks'); } });
+  const p = panel({ title: 'Next Actions', icon: 'clip', cls: 'wd-actp', note: open.length ? `${open.length} open` : '', moreLabel: 'All tasks of ' + (v.item.name || v.item.title), more: v.open });
   if (!shown.length) {
     const g = v.kind === 'goal' ? v.item : v.goal;
     if (g && g.next) {
@@ -150,7 +150,7 @@ function actionsPanel(v, today) {
 function deadlinesPanel(v, today) {
   const D = W.deadlines(v.item, v.tasks, today, 4);
   const p = panel({ title: 'Deadlines', icon: 'cal', moreLabel: 'The roadmap', more: () => { tab = 'roadmap'; A.render(); } });
-  if (!D.length) { p.appendChild(empty(null, 'No dates yet. Give milestones or the item a date.', ['Add milestone', () => addMilestone(v)])); return p; }
+  if (!D.length) { p.appendChild(empty(null, 'No dates yet.', ['Add milestone', () => addMilestone(v)], 'Give the milestones or the item itself a date and the next ones line up here.')); return p; }
   p.appendChild(h('ul', { class: 'wc-list wd-dl' }, D.map((d) => h('li', { class: 'wc-row' + (d.late ? ' late' : '') }, h('i', { class: 'wd-bl', 'aria-hidden': 'true' }),
     h('span', { class: 'main' }, h('span', { class: 't', text: d.text })), h('span', { class: 'r' + (d.late ? ' late' : ''), text: near(d.due, today) })))));
   return p;
@@ -158,7 +158,7 @@ function deadlinesPanel(v, today) {
 function roadmapPanel(v, today) {
   const R = W.roadmap(v.item.milestones, v.item.created);
   const p = panel({ title: 'Roadmap', sub: '/ Dependencies', icon: 'nodes', cls: 'wd-roadp', moreLabel: 'The whole roadmap', more: () => { tab = 'roadmap'; A.render(); } });
-  if (!R.length) { p.appendChild(empty(null, 'Milestones in date order become numbered steps here, each one depending on the step before.', ['Add milestone', () => addMilestone(v)])); return p; }
+  if (!R.length) { p.appendChild(empty(null, 'No steps yet.', ['Add milestone', () => addMilestone(v)], 'Milestones in date order become numbered steps here, each one depending on the step before.')); return p; }
   p.appendChild(h('ol', { class: 'wd-road' }, R.map((s) => h('li', { class: 'st-' + s.state },
     h('span', { class: 'wc-num' + (s.done ? ' on' : ''), text: String(s.n) }),
     h('div', { class: 'wd-rt' }, h('span', { class: 't' }, h('b', { text: s.text }), s.dep ? h('em', { text: ` (depends on ${s.dep})` }) : null),
@@ -176,7 +176,7 @@ function alignPanel(v, today) {
   const sec = (icon, title, body, act) => h('div', { class: 'wd-al' }, h('div', { class: 'wd-alh' }, wico(icon), h('b', { text: title }), act || null), body);
   const line = (text, muted) => h('p', { class: 'wd-alt' + (muted ? ' m' : ''), text });
   return panel({ title: 'Weekly Alignment', icon: 'target' },
-    sec('cross', "Today's Focus", focus ? line(focus) : line('Not set: pick one on Daily', true), focus ? null : wbtn('Daily', () => go('daily'), 'ghost sm')),
+    sec('cross', "Today's Focus", focus ? line(focus) : line('Not set yet: pick one on Today', true), focus ? null : wbtn('Open Today', () => go('daily'), 'ghost sm')),
     sec('warn', 'Blockers', blk.length ? h('div', {}, blk.slice(0, 3).map((x) => line(x))) : line('Nothing blocked', true)),
     sec('cal', 'Review Date', v.goal
       ? h('button', { type: 'button', class: 'wd-alt wd-altb' + (v.review ? '' : ' m'), onclick: () => setReview(v), 'aria-label': (v.review ? 'Change the review date: ' : 'Set a review date') + (v.review ? W.wmd(v.review) : '') },
@@ -186,9 +186,12 @@ function alignPanel(v, today) {
 function overview(box, T) {
   const m = W.pickMain(A.st, exec());
   if (!m) {
-    box.appendChild(panel({ title: 'Main goal', icon: 'target' }, empty(null, 'Set the one goal this week serves.', ['New goal', () => openGoal(null, { level: A.st.goals.some((g) => g.level === 'vision') ? 'quarter' : 'vision' })],
-      'A goal or a project with milestones, next actions and a deadline. The overview follows it: progress, roadmap, blockers, review date. Nothing is filled in for you.'),
-    h('div', { class: 'wc-btns' }, wbtn('New project', () => openProject(null), 'soft'))));
+    const e = empty(null, 'Set the one goal this week serves.', null,
+      'A goal or a project with milestones, next actions and a deadline. The overview follows it: progress, roadmap, blockers, review date. Nothing is filled in for you.');
+    e.appendChild(h('div', { class: 'wc-btns' },
+      h('button', { type: 'button', class: 'wc-btn soft', onclick: () => openGoal(null, { level: A.st.goals.some((g) => g.level === 'vision') ? 'quarter' : 'vision' }) }, wico('plus'), 'New goal'),
+      h('button', { type: 'button', class: 'wc-btn soft', onclick: () => openProject(null) }, wico('plus'), 'New project')));
+    box.appendChild(panel({ title: 'Main goal', icon: 'target' }, e));
     return;
   }
   const v = view(m.kind, m.item, T.day);
@@ -237,7 +240,9 @@ function archive(box) {
 export function renderGoals(root) {
   root = page(root, 'wd-goals');
   const T = now(), m = W.pickMain(A.st, exec()), v = m ? view(m.kind, m.item, T.day) : null;
-  root.appendChild(head('Project / Goals', { back: '#weekly', backLabel: 'Back to Weekly', action: ['New', () => newMenu(v), 'New goal, project, milestone or action'] }));
+  const nG = A.st.goals.filter((g) => !g.archived && !g.done).length, nP = A.st.projects.filter((p) => p.status === 'active').length;
+  const sum = nG || nP ? [nG ? `${nG} live goal${nG === 1 ? '' : 's'}` : '', nP ? `${nP} active project${nP === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ') : 'Nothing set yet';
+  root.appendChild(head('', { sub: sum, action: ['New', () => newMenu(v), 'New goal, project, milestone or action'] }));   // a top-level page: no back chevron
   root.appendChild(tabs(TABS, tab, (k) => { tab = k; A.render(); window.scrollTo({ top: 0, behavior: 'instant' }); }, 'Goals views'));
   const box = root;
   if (tab === 'overview') overview(box, T);
@@ -249,7 +254,7 @@ export function renderGoals(root) {
 /** the Projects department (More > Projects): the same list, its own page */
 export function renderProjects(root) {
   root = page(root, 'wd-goals');
-  root.appendChild(h('div', { class: 'wd-acts' }, wbtn('+ New project', () => openProject(null), 'sm')));
+  root.appendChild(h('div', { class: 'wd-acts end' }, wbtn('+ New project', () => openProject(null))));
   const box = root;
   projectList(box);
 }

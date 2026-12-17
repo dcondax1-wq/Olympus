@@ -1,8 +1,9 @@
-/* WEEKLY COMMAND: Tasks (wc-depts 2026-12-14) + the small kit the department pages share (wcgoals.js, wcmore.js import it).
- * Tasks = the ONE task store (ren.planner.tasks, planui.js): Today / Upcoming / Inbox / Waiting / Someday / Done, search, a department and a
- * priority filter, quick add (natural language + voice), a clear checkbox, overdue in muted red only when truly overdue.
- * The kit: monochrome line icons, the page title row (back, title, + New), panels, rows, checkboxes, bars, tabs, empty states, and the
- * exec store of this phone ('ren.planner.exec', wccore.js normExec; every storage access in try/catch).
+/* THE PLANNER: Later (#tasks; wc-depts 2026-12-14, the backlog since night 12-17) + the small kit the department pages share (wcgoals.js,
+ * wcmore.js import it). Later = the ONE task store (ren.planner.tasks, planui.js) seen as Upcoming / Inbox / Waiting / Someday / Done, with
+ * search, a department and a priority filter, quick add (natural language + voice) and a clear checkbox. Today's tasks and the overdue ones
+ * live on Today; Later says how many are overdue and links there, so none is lost.
+ * The kit: line icons, the head row (back, title, + New), panels, rows, checkboxes, bars, tabs, empty states, and the exec store of this
+ * phone ('ren.planner.exec', wccore.js normExec; every storage access in try/catch).
  * Text only: every value goes in with textContent (planui h()), never as HTML. */
 import * as C from './plancore.js?v=3';
 import * as W from './wccore.js?v=1';
@@ -55,12 +56,14 @@ export function wico(name, cls) {
 export const go = (hash) => A.go(String(hash).replace(/^#/, ''));
 /** a 44 px tap even before wcdepts.css loads (the head row is the first thing on Goals) */
 export const TAP = 'min-width:44px;min-height:44px';
-/** the page title row of ref 05: back chevron, the title in the middle, an action button ('+ New') on the right */
+/** the head row: o = { back ('#route' | fn), backLabel, action: [label, fn, aria-label], sub (a quiet line instead of a title) }.
+ *  With a back chevron the title sits in the middle (a sub-page); without one (a top-level page) the title or the sub sits on the left. */
 export function head(title, o) {
   const x = o || {};
-  const back = x.back ? h('button', { type: 'button', class: 'wd-back', style: TAP, 'aria-label': x.backLabel || 'Back', onclick: () => (typeof x.back === 'function' ? x.back() : go(x.back)) }, wico('chev-l')) : h('span', { class: 'wd-back-sp', 'aria-hidden': 'true' });
+  const back = x.back ? h('button', { type: 'button', class: 'wd-back', style: TAP, 'aria-label': x.backLabel || 'Back', onclick: () => (typeof x.back === 'function' ? x.back() : go(x.back)) }, wico('chev-l')) : null;
   const act = x.action ? h('button', { type: 'button', class: 'wd-new', style: TAP, onclick: x.action[1], 'aria-label': x.action[2] || null }, h('span', {}, wico('plus'), x.action[0])) : h('span', { class: 'wd-back-sp', 'aria-hidden': 'true' });
-  return h('div', { class: 'wd-head' }, back, h('h2', { class: 'wd-title', text: title }), act);
+  const mid = title ? h('h2', { class: 'wd-title', text: title }) : h('p', { class: 'wd-hsum', text: x.sub || '' });
+  return h('div', { class: 'wd-head' + (back ? '' : ' nb') }, back, mid, act);
 }
 /** a panel (planui wcPanel): o = { title, icon, sub ('(This Week)'), note (side text), right (node), more (fn: the chevron), cls, id } + body nodes */
 export function panel(o, ...kids) {
@@ -78,15 +81,26 @@ export const wbar = (pct, label, tone) => wcBar(pct, label, tone);
 export const chip = (text, tone) => wcChip(text, tone);
 export const meta = (text, cls) => h('span', { class: 'wc-meta' + (cls ? ' ' + cls : ''), text });
 export const wbtn = (label, onclick, cls, extra) => h('button', { type: 'button', class: 'wc-btn' + (cls ? ' ' + cls : ''), onclick, ...(extra || {}) }, label);
-/** a finished-looking empty state: an icon, one line, a second quieter line, its add button */
+/** a finished-looking empty state: an icon, one line, a second quieter line, its button ([label, fn, icon name: '+' by default, null for none]) */
 export function empty(icon, text, add, sub) {
+  const bi = add ? (add[2] === undefined ? 'plus' : add[2]) : null;
   return h('div', { class: 'wc-empty wd-empty' }, icon ? wico(icon, 'lg') : null, h('p', { class: 'wd-e1', text }), sub ? h('p', { text: sub }) : null,
-    add ? h('button', { type: 'button', class: 'wc-btn soft', onclick: add[1] }, wico('plus'), add[0]) : null);
+    add ? h('button', { type: 'button', class: 'wc-btn soft', onclick: add[1] }, bi ? wico(bi) : null, add[0]) : null);
 }
-/** tabs like planui wcTabs (ref 05: the selected one black with a blue underline), with an optional small count */
+/** tabs like planui wcTabs (wc.css: pills, the selected one filled with the accent), with an optional small count; the strip scrolls
+ *  sideways on a phone, so the selected tab is brought into view once it is on the page */
 export function tabs(opts, value, onpick, label) {
-  return h('div', { class: 'wc-tabs wd-tabs', role: 'group', 'aria-label': label || null }, opts.map(([v, l, n]) =>
+  const box = h('div', { class: 'wc-tabs wd-tabs', role: 'group', 'aria-label': label || null }, opts.map(([v, l, n]) =>
     h('button', { type: 'button', 'aria-pressed': String(v === value), 'data-v': v, onclick: () => onpick(v) }, h('span', { class: 'wd-tl' }, l, n ? h('span', { class: 'wd-n', text: String(n) }) : null))));
+  const show = () => {
+    try {
+      const b = box.querySelector('[aria-pressed="true"]'); if (!b || !box.isConnected) return;
+      const br = box.getBoundingClientRect(), r = b.getBoundingClientRect();
+      if (r.right > br.right) box.scrollLeft += r.right - br.right + 16; else if (r.left < br.left) box.scrollLeft -= br.left - r.left + 16;
+    } catch (e) { /* no layout */ }
+  };
+  try { requestAnimationFrame(show); } catch (e) { /* no window */ }
+  return box;
 }
 export const money0 = (v) => (v == null ? '—' : (v < 0 ? '−' : '') + '$' + Math.round(Math.abs(v)).toLocaleString('en-US'));
 export const money2 = (v) => (v == null ? '—' : (v < 0 ? '−' : '') + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: Math.round(v) === v ? 0 : 2, maximumFractionDigits: 2 }));
@@ -112,17 +126,25 @@ export function execCommit(msg, undo) { saveExec(); A.render(); if (msg) toast(m
 export function execSnap() { const s = JSON.stringify(exec()); return () => { EX = W.normExec(JSON.parse(s)); execCommit('Undone'); }; }
 export const dropExecCache = () => { EX = null; };
 
-/* ------------------------------------------------------------------ Tasks */
-const VIEWS = [['today', 'Today'], ['upcoming', 'Upcoming'], ['inbox', 'Inbox'], ['waiting', 'Waiting'], ['someday', 'Someday'], ['done', 'Done']];
-const ALIAS = { tomorrow: 'upcoming', overdue: 'today', anytime: 'upcoming' };
+/* ------------------------------------------------------------------ Later (#tasks): the backlog. Today's tasks and the overdue ones live on Today. */
+const VIEWS = [['upcoming', 'Upcoming'], ['inbox', 'Inbox'], ['waiting', 'Waiting'], ['someday', 'Someday'], ['done', 'Done']];
+/** older saved choices (the Today tab moved to the Today page, night 12-17): each lands on a tab that exists */
+const ALIAS = { today: 'upcoming', tomorrow: 'upcoming', overdue: 'upcoming', anytime: 'upcoming' };
 const EMPTY = {
-  today: ['Nothing due today', 'Type a task above: "call Joe 3pm" lands on today.'], upcoming: ['Nothing scheduled ahead', 'Give a task a day: "dentist fri 2pm" or "report dec 22".'],
-  inbox: ['Inbox is clear', 'Anything typed without a date lands here first.'], waiting: ['Nothing waiting on others', 'Open a task, set List: Waiting, and say who it waits on.'],
-  someday: ['No someday ideas', 'Type "someday learn piano" to park an idea for later.'], done: ['Nothing finished yet', 'Tick a task and it shows here.'],
+  upcoming: ['Nothing scheduled ahead', 'Give a task a day and it lines up here by date: "dentist fri 2pm" or "report dec 22". Today\'s tasks are on Today.'],
+  inbox: ['Inbox is clear', 'Anything added without a date lands here first. Open it to give it a day, or move it to Someday.'],
+  waiting: ['Nothing waiting on others', 'Open a task, set its List to Waiting, and note who it waits on.'],
+  someday: ['No someday ideas', 'Park an idea for later: type "someday learn piano".'],
+  done: ['Nothing finished yet', 'Tasks you tick off show here, newest first.'],
 };
+const VICON = { upcoming: 'cal', inbox: 'inbox', waiting: 'hour', someday: 'moon', done: 'done' };
+/** the list an UNDATED task joins when it is added on each tab (on Upcoming and Done: the Inbox; a task with a day goes to that day) */
+const ADD_TO = { upcoming: 'inbox', inbox: 'inbox', waiting: 'waiting', someday: 'someday', done: 'inbox' };
+const HINT = { upcoming: 'Add a task with a day, e.g. dentist fri 2pm', inbox: 'Add to the inbox, e.g. call Joe', waiting: 'Add something you wait on, e.g. reply from Sam',
+  someday: 'Add an idea for someday', done: 'Add a task, e.g. call Joe tmrw 3pm !1' };
 let q = '', fDept = '', fPrio = '';
 const short = (d) => W.wmd(d);
-/** one task row (ref 01 'Upcoming Tasks'): the checkbox, the task (meta line under it), its date on the right */
+/** one task row: the checkbox, the task (its notes on a line under it), its day on the right (o.noDay: the list is already grouped by day) */
 export function taskRowW(t, today, o) {
   const x = o || {}, late = C.isOverdue(t, today), bits = [];
   if (t.prio) bits.push(chip('P' + t.prio, 'p' + t.prio));
@@ -131,10 +153,13 @@ export function taskRowW(t, today, o) {
   if (t.project && !x.noProject) { const n = projName(t.project); if (n) bits.push(meta(n, 'wd-link')); }
   if (t.goal && !x.noGoal) { const n = goalName(t.goal); if (n) bits.push(meta(n, 'wd-link')); }
   if (t.recur) bits.push(meta('↻ ' + C.recurWords(t.recur)));
-  if (t.checklist.length) bits.push(meta(`${t.checklist.filter((c) => c.done).length}/${t.checklist.length}`));
+  if (t.checklist.length) bits.push(meta(`${t.checklist.filter((c) => c.done).length} of ${t.checklist.length} steps`));
   let when = '';
   if (t.done && t.doneAt) when = 'Done ' + short(W.dayOfMs(t.doneAt));
-  else if (t.due) when = (late ? 'Overdue · ' : '') + (t.due === today ? (t.time ? C.fmtTime(t.time) : 'Today') : x.noDay && t.time ? C.fmtTime(t.time) : short(t.due) + (t.time && !x.noDay ? '' : ''));
+  else if (t.due) {
+    const tm = t.time ? C.fmtTime(t.time) : '';
+    when = late ? 'Overdue · ' + short(t.due) : x.noDay ? tm : t.due === today ? tm || 'Today' : short(t.due);
+  }
   return h('li', { class: 'wc-row wd-task' + (t.done ? ' done' : ''), 'data-id': t.id },
     check(t.done, (t.done ? 'Mark not done: ' : 'Done: ') + t.text, () => toggleDone(t.id)),
     h('button', { type: 'button', class: 'main', onclick: () => openTask(t.id) }, h('span', { class: 't', text: t.text }), bits.length ? h('span', { class: 'wd-tm' }, bits) : null),
@@ -142,42 +167,41 @@ export function taskRowW(t, today, o) {
 }
 export function taskUl(list, today, o) { return h('ul', { class: 'wc-list' }, list.map((t) => taskRowW(t, today, o))); }
 const filt = (list) => list.filter((t) => (!fDept || t.dept === fDept) && (!fPrio || String(t.prio) === fPrio));
+const focusQa = () => { const i = document.getElementById('wdQa'); if (i) { try { i.focus(); } catch (e) { /* ok */ } } };
 
 export function renderTasks(root) {
-  root = page(root, 'wd-tasks');   // the shell's header already says "Tasks" (WC_UI.md)
+  root = page(root, 'wd-tasks');   // the shell's header says "Later · Upcoming, inbox, waiting and someday"
   const T = now(), Pf = A.st.prefs, L = C.lists(A.tasks, T.day);
-  let v = ALIAS[Pf.list] || Pf.list; if (!VIEWS.some((x) => x[0] === v)) v = 'today';
-  const count = { today: L.today.length + L.overdue.length, upcoming: L.tomorrow.length + L.upcoming.length + L.anytime.length, inbox: L.inbox.length, waiting: L.waiting.length, someday: L.someday.length, done: '' };
+  let v = ALIAS[Pf.list] || Pf.list; if (!VIEWS.some((x) => x[0] === v)) v = 'upcoming';
+  const count = { upcoming: L.tomorrow.length + L.upcoming.length + L.anytime.length, inbox: L.inbox.length, waiting: L.waiting.length, someday: L.someday.length, done: '' };
+  /* the overdue ones are on Today: say how many and link there, so none is lost */
+  const od = L.overdue.length;
+  if (od) root.appendChild(h('button', { type: 'button', class: 'wd-notice late', 'data-act': 'overdue', onclick: () => go('daily') },
+    wico('warn'), h('span', { text: `${od} overdue task${od === 1 ? ' is' : 's are'} on Today` }), wico('chev-r')));
   /* search */
-  const sq = h('input', { type: 'search', class: 'wd-search-in', placeholder: 'Search tasks', 'aria-label': 'Search tasks', value: q, enterkeyhint: 'search', autocomplete: 'off' });
+  const sq = h('input', { type: 'search', class: 'wd-search-in', placeholder: 'Search all tasks', 'aria-label': 'Search tasks', value: q, enterkeyhint: 'search', autocomplete: 'off' });
   root.appendChild(h('label', { class: 'wd-search' }, wico('search'), sq));
-  root.appendChild(tabs(VIEWS.map(([k, l]) => [k, l, count[k]]), q.trim() ? '' : v, (k) => { Pf.list = k; q = ''; commit(''); }, 'Task lists'));
-  /* quick add: undated tasks go to the list you are on */
-  const st = { today: 'today', inbox: 'inbox', someday: 'someday', waiting: 'waiting', upcoming: '' }[v];
-  root.appendChild(h('div', { class: 'wd-qa' }, quickAdd({ status: st != null ? st : 'inbox', id: 'wdQa', placeholder: v === 'someday' ? 'Add an idea for someday' : 'Add a task, e.g. call Joe tmrw 3pm !1' })));
+  root.appendChild(tabs(VIEWS.map(([k, l]) => [k, l, count[k]]), q.trim() ? '' : v, (k) => { Pf.list = k; q = ''; commit(''); }, 'Lists'));
+  /* quick add: a task with a day goes to that day; an undated one to the list you are on (Upcoming: the Inbox) */
+  root.appendChild(h('div', { class: 'wd-qa' }, quickAdd({ status: ADD_TO[v], id: 'wdQa', placeholder: HINT[v] })));
   /* filters: department and priority */
   const sel = (opts, val, on, label) => { const s = h('select', { class: 'wd-sel', 'aria-label': label, onchange: (e) => on(e.target.value) }); for (const [k, l] of opts) { const o = h('option', { value: k }, l); if (k === val) o.selected = true; s.appendChild(o); } return s; };
   root.appendChild(h('div', { class: 'wd-filters' },
     sel([['', 'All departments'], ...C.DEPTS], fDept, (x) => { fDept = x; draw(); }, 'Department'),
     sel([['', 'Any priority'], ['1', 'P1 only'], ['2', 'P2 only'], ['3', 'P3 only']], fPrio, (x) => { fPrio = x; draw(); }, 'Priority')));
-  const box = h('div', { class: 'wd-box' }); root.appendChild(box);
+  const box = h('div', { class: 'wd-box wc-stack' }); root.appendChild(box);
   sq.addEventListener('input', () => { q = sq.value; draw(); root.querySelectorAll('.wd-tabs button').forEach((b) => b.setAttribute('aria-pressed', String(!q.trim() && b.dataset.v === v))); });
   function draw() {
-    clear(box); const T2 = now(), L2 = C.lists(A.tasks, T2.day);
+    clear(box); const T2 = now(), L2 = C.lists(A.tasks, T2.day), name = VIEWS.find((x) => x[0] === v)[1];
     if (q.trim()) {
       const R = filt(C.query(A.tasks, q, T2.day));
-      box.appendChild(panel({ title: 'Search', note: `${R.length} found`, icon: 'search' }, R.length ? taskUl(R, T2.day) : empty('search', 'No task matches', null, 'Try fewer words, or #tag, !1, due:week.')));
+      box.appendChild(panel({ title: 'Search', note: `${R.length} found`, icon: 'search' }, R.length ? taskUl(R, T2.day) : empty(null, 'No task matches', null, 'Try fewer words, or #tag, !1, due:week.')));
       return;
     }
-    const sec = (title, list, o, icon, cls) => panel({ title, note: String(list.length), icon: icon || 'calcheck', cls }, taskUl(list, T2.day, o));
-    const blank = () => box.appendChild(panel({ title: VIEWS.find((x) => x[0] === v)[1], icon: 'calcheck' }, empty('calcheck', EMPTY[v][0], v === 'done' ? null : ['Add a task', () => { const i = document.getElementById('wdQa'); if (i) i.focus(); }], EMPTY[v][1])));
-    if (v === 'today') {
-      const od = filt(L2.overdue), td = filt(L2.today);
-      if (od.length) box.appendChild(sec('Overdue', od, {}, 'warn', 'wd-late'));
-      if (td.length) box.appendChild(sec('Today', td, { noDay: true }));
-      if (!od.length && !td.length) blank();
-      return;
-    }
+    const filtered = fDept || fPrio;
+    const blank = () => box.appendChild(panel({ title: name, icon: VICON[v] }, filtered
+      ? empty(null, 'No task matches the filters', ['Show all', () => { fDept = ''; fPrio = ''; A.render(); }, null], 'The department or priority filter above hides the rest.')
+      : empty(null, EMPTY[v][0], v === 'done' ? ['Open Today', () => go('daily'), null] : ['Add a task', focusQa], EMPTY[v][1])));
     if (v === 'upcoming') {
       const up = filt([...L2.tomorrow, ...L2.upcoming]), any = filt(L2.anytime);
       if (!up.length && !any.length) { blank(); return; }
@@ -189,12 +213,12 @@ export function renderTasks(root) {
         }
         box.appendChild(p);
       }
-      if (any.length) box.appendChild(sec('No date', any, {}, 'list'));
+      if (any.length) box.appendChild(panel({ title: 'No date', note: String(any.length), icon: 'list' }, taskUl(any, T2.day), h('p', { class: 'wc-src', text: 'Open tasks without a day or a list. Give them a day to plan them.' })));
       return;
     }
     const list = filt(v === 'done' ? L2.done.slice(0, 150) : L2[v] || []);
     if (!list.length) { blank(); return; }
-    box.appendChild(sec(VIEWS.find((x) => x[0] === v)[1], list, {}, { inbox: 'inbox', waiting: 'hour', someday: 'moon', done: 'done' }[v]));
+    box.appendChild(panel({ title: name, note: String(list.length), icon: VICON[v] }, taskUl(list, T2.day)));
     if (v === 'done' && L2.done.length > 150) box.appendChild(meta(`Showing the last 150 of ${L2.done.length} finished tasks.`, 'wd-foot'));
   }
   draw();

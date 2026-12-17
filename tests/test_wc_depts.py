@@ -1,5 +1,6 @@
-"""WEEKLY COMMAND departments (day-wcmd 2026-12-14, owner: "Get this working now"): Tasks, Goals (reference 05), the More hub and its 12
-department pages. renaissance/wctasks.js + wcgoals.js + wcmore.js + wccore.js (pure) + wcdepts.css, on the shell planner.html / planner.js.
+"""THE PLANNER departments (day-wcmd 2026-12-14, owner: "Get this working now"; restyled night 12-17, owner: "more organized ... easily
+read and accessible"): Later (#tasks, the backlog), Goals (reference 05), the More hub and its 12 department pages.
+renaissance/wctasks.js + wcgoals.js + wcmore.js + wccore.js (pure) + wcdepts.css, on the shell planner.html / planner.js.
 
     python -X utf8 -m tests.test_wc_depts          (about 3 min; the browser part under the lock when run by tests/run_area.py)
 
@@ -11,12 +12,13 @@ b. node, wccore.js: normExec drops odd rows, clips text, caps every list (decisi
    old two-part exports still import, a foreign file is refused); the roadmap numbers milestones with "depends on" and done / now / next;
    analytics stays honest (not enough until two active weeks); payout rows never carry an account id; the pipeline sums; repo Decide
    cards keep only open / waiting / later.
-c. Chromium 390x844 @2x (New York, the clock pinned to noon): on a NEW phone #tasks, #goals, #more and every #more/<id> render with the
-   right title, 0 console errors, no sideways scroll, every tap >= 44 px, and a finished empty state with its add button; then add ->
-   appears -> survives a reload for Tasks, Goals, Projects, Habits, Financial Goals (savings), Notes, Decisions, Opportunities, Personal
-   Development and Reviews; Settings exports every planner key and imports a backup; with entries + a FIXTURE PC report Goals shows the
-   reference-05 overview (main goal, 4 / 6 milestones, roadmap 1-6 with depends-on, weekly alignment) and Financial Goals the payout rows
-   with no account id anywhere on the page.
+c. Chromium 390x844 @2x (New York, the clock pinned to noon): on a NEW phone #tasks (Later), #goals, #more and every #more/<id> render
+   with the right title, 0 console errors, no sideways scroll, every tap >= 44 px, the readability rules (no text under 12 px, names never
+   cut off, rows >= 48 px, one column) and a finished empty state with its add button; then add -> appears -> survives a reload for Later
+   (a dated task on Upcoming), Goals, Projects, Habits, Financial Goals (savings), Notes, Decisions, Opportunities, Personal Development and
+   Reviews; Settings exports every planner key and imports a backup; with entries + a FIXTURE PC report Later = Upcoming · Inbox · Waiting ·
+   Someday · Done with the overdue ones linked to Today, Goals shows the reference-05 overview (main goal, 4 / 6 milestones, roadmap 1-6
+   with depends-on, weekly alignment, no back chevron on a top-level page) and Financial Goals the payout rows with no account id anywhere.
 """
 from __future__ import annotations
 
@@ -41,6 +43,25 @@ TITLES = {"calendar": "Calendar", "projects": "Projects", "focus": "Focus", "hab
           "decisions": "Decisions", "reviews": "Reviews", "opportunities": "Opportunities", "analytics": "Analytics", "growth": "Personal Development",
           "settings": "Settings"}
 TZ = "America/New_York"
+# night 12-17 readability rules on the department pages (#view .wd-page): no text under 12 px; names wrap (never cut with an ellipsis or a
+# line clamp); rows >= 48 px; the two-column grids are ONE column on a phone
+READ = """() => {
+  const out = { small: [], cut: [], rows: [], cols: [] };
+  const v = document.querySelector('#view .wd-page'); if (!v) return { nopage: [1] };
+  for (const e of v.querySelectorAll('*')) {
+    if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+    const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+    const r = e.getBoundingClientRect(); if (!r.width || !r.height) continue;
+    if (parseFloat(cs.fontSize) < 11.95) out.small.push(e.tagName + '.' + e.className + ' ' + cs.fontSize);
+  }
+  for (const e of v.querySelectorAll('.wc-row .t, .wd-mst .t, .wd-rt .t, .wd-pt b, .wd-mtx h3, .wc-ph h3, .wd-dt .t')) {
+    const cs = getComputedStyle(e); if (!e.getBoundingClientRect().width) continue;
+    if ((cs.textOverflow === 'ellipsis' && cs.whiteSpace === 'nowrap') || (cs.webkitLineClamp && cs.webkitLineClamp !== 'none') || (e.scrollWidth > e.clientWidth + 1 && cs.overflow !== 'visible'))
+      out.cut.push(e.textContent.trim().slice(0, 40));
+  }
+  for (const e of v.querySelectorAll('.wc-row')) { const h = e.getBoundingClientRect().height; if (h && h < 47.5) out.rows.push(Math.round(h) + ' ' + e.textContent.trim().slice(0, 30)); }
+  for (const g of v.querySelectorAll('.wc-grid2')) if (new Set([...g.children].map((c) => Math.round(c.getBoundingClientRect().left))).size > 1) out.cols.push(g.className);
+  return Object.fromEntries(Object.entries(out).filter(([, x]) => x.length)); }"""
 
 
 def read(rel):
@@ -201,7 +222,8 @@ def fixture():
             "milestones": [{"text": "Outline", "due": d(-20), "done": True}, {"text": "Platform", "due": d(-12), "done": True}, {"text": "Module 1", "due": d(-2), "done": True},
                            {"text": "Modules 2-3", "due": d(5), "done": True}, {"text": "Beta", "due": d(30)}, {"text": "Public launch", "due": "2027-03-31"}]}
     tasks = [{"id": "t1", "text": "Write the module 4 script", "due": d(0), "prio": 1, "goal": "g1", "status": ""},
-             {"id": "t2", "text": "Answer the support ticket", "status": "waiting", "waitFor": "Support", "goal": "g1"}]
+             {"id": "t2", "text": "Answer the support ticket", "status": "waiting", "waitFor": "Support", "goal": "g1"},
+             {"id": "t3", "text": "Renew the car insurance", "due": d(-2), "status": ""}]
     return {"ren.planner.tasks": json.dumps(tasks), "ren.planner.v2": json.dumps({"goals": [goal]})}
 
 
@@ -248,20 +270,25 @@ def browser():
             rows = []
             for r in ["tasks", "goals", "more"] + ["more/" + x for x in DEPTS]:
                 opened(p, r)
-                want = {"tasks": "Tasks", "goals": "Goals", "more": "More"}.get(r) or TITLES[r.split("/")[1]]
+                want = {"tasks": "Later", "goals": "Goals", "more": "More"}.get(r) or TITLES[r.split("/")[1]]
                 t = p.evaluate("() => (document.getElementById('wcTitle') || {}).textContent")
                 page_ok = p.evaluate("() => !!document.querySelector('#view .wd-page')")
                 taps = AK.taps(p)
                 side = AK.no_sideways(p)
-                rows.append((r, t == want, page_ok, side, taps[:4], list(errs)))
+                rows.append((r, t == want, page_ok, side, taps[:4], list(errs), p.evaluate(READ)))
                 errs.clear()
-            bad = [x for x in rows if not (x[1] and x[2] and x[3] and not x[4] and not x[5])]
-            check(f"c. a new phone: #tasks, #goals, #more and the 12 #more/<id> pages render with their title, 0 console errors, no sideways scroll, taps >= 44 px ({len(rows)} routes)",
+            bad = [x[:6] for x in rows if not (x[1] and x[2] and x[3] and not x[4] and not x[5])]
+            check(f"c. a new phone: #tasks (Later), #goals, #more and the 12 #more/<id> pages render with their title, 0 console errors, no sideways scroll, taps >= 44 px ({len(rows)} routes)",
                   not bad, bad[:3])
+            unread = {x[0]: x[6] for x in rows if x[6]}
+            check("c. readable on a new phone: no text under 12 px, names never cut off, rows >= 48 px, one column at 390 px (every route)", not unread, unread)
             opened(p, "more")
             hub = p.evaluate("() => [...document.querySelectorAll('.wd-dept[data-dept]')].map((b) => b.dataset.dept)")
             check("c. the More hub lists the 12 departments in 4 groups, each a 44 px row that opens #more/<id>",
                   sorted(hub) == sorted(DEPTS) and p.locator(".wd-grp-p").count() == 4, hub)
+            ht = p.evaluate("() => (document.getElementById('main') || {}).innerText || ''")   # the shell's note sits under the view (night 12-17)
+            check("c. the More hub says where things are saved once (the shell's line), not twice",
+                  "Everything you enter is saved on this phone only" not in ht and ht.count("Saved on this phone") == 1, ht.count("Saved on this phone"))
             p.locator('.wd-dept[data-dept="finance"]').click()
             p.wait_for_timeout(700)
             check("c. a department row opens its page (#more/finance -> Financial Goals, a back link to More)",
@@ -269,19 +296,22 @@ def browser():
                   and p.evaluate("() => !document.getElementById('wcBack').hidden"))
 
             empties = {}
-            for r, txt in [("tasks", "Nothing due today"), ("goals", "Set the one goal this week serves."), ("more/notes", "No notes yet."),
+            for r, txt in [("tasks", "Nothing scheduled ahead"), ("goals", "Set the one goal this week serves."), ("more/notes", "No notes yet."),
                            ("more/opportunities", "No open opportunities."), ("more/growth", "Nothing in progress yet."), ("more/analytics", "Not enough entries yet.")]:
                 opened(p, r)
                 empties[r] = txt in view_text(p) and p.locator("#view .wd-empty .wc-btn, #view .wc-empty .wc-btn").count() > 0
-            check("c. empty pages show a finished empty state with its add button (Tasks, Goals, Notes, Opportunities, Development, Analytics)", all(empties.values()), empties)
+            check("c. empty pages show a finished empty state with its add button (Later, Goals, Notes, Opportunities, Development, Analytics)", all(empties.values()), empties)
+            opened(p, "goals")
+            check("c. Goals is a top-level page: no back chevron in its head row (only sub-pages have one)", p.locator("#view .wd-goals .wd-back").count() == 0
+                  and p.locator("#view .wd-head .wd-new").count() == 1)
 
             # 2. add -> appears -> survives a reload
             res = {}
             opened(p, "tasks")
-            p.locator("#wdQa").fill("Call the bank today")
+            p.locator("#wdQa").fill("Call the bank friday")     # Mon Dec 14 -> Fri Dec 18: Later's Upcoming
             p.locator("#wdQa").press("Enter")
             p.wait_for_timeout(500)
-            res["tasks"] = "Call the bank" in view_text(p)
+            res["tasks"] = "Call the bank" in view_text(p) and "Friday, December 18" in view_text(p)
             opened(p)
             res["tasks"] = res["tasks"] and "Call the bank" in view_text(p)
 
@@ -333,7 +363,7 @@ def browser():
             opened(p)
             res["reviews"] = p.evaluate("""() => window.PLANNER.A.st.reviews.some((r) => Object.values(r.a).includes('Finished the outline.'))
               && [...document.querySelectorAll('#view textarea')].some((t) => t.value === 'Finished the outline.')""")
-            check("c. add -> appears -> survives a reload: Tasks, Goals (becomes the main goal), Projects, Habits, Financial Goals, Notes, Decisions, "
+            check("c. add -> appears -> survives a reload: Later (a dated task on Upcoming), Goals (becomes the main goal), Projects, Habits, Financial Goals, Notes, Decisions, "
                   "Opportunities, Personal Development, Reviews", all(res.values()), res)
             ex = p.evaluate("() => { try { return JSON.parse(localStorage.getItem('ren.planner.exec')); } catch (e) { return null; } }")
             check("c. the new departments save in ren.planner.exec (decision log, opportunities, development) through the wccore normalizer",
@@ -351,7 +381,7 @@ def browser():
             check("c. Settings exports everything: one file, kind olympus-planner-all, the tasks, the plan and the exec store",
                   exp.get("kind") == "olympus-planner-all" and {"ren.planner.tasks", "ren.planner.v2", "ren.planner.exec"} <= set(keys), keys)
             tasks = json.loads(exp["keys"]["ren.planner.tasks"])
-            tasks.append({"id": "timp1", "text": "Imported from the backup", "status": "today"})
+            tasks.append({"id": "timp1", "text": "Imported from the backup", "status": "", "due": "2026-12-16"})   # Wednesday: Later's Upcoming
             exp["keys"]["ren.planner.tasks"] = json.dumps(tasks)
             p.locator("#view details.sub summary", has_text="Import a backup").click()
             p.locator("#view textarea[aria-label]").last.fill(json.dumps(exp))
@@ -364,8 +394,25 @@ def browser():
             check("c. 0 console errors through every add, reload, export and import", not errs, errs[:3])
             ctx.close()
 
-            # 4. entries + the FIXTURE PC report: the reference-05 overview and the payout goals
+            # 4. entries + the FIXTURE PC report: Later, the reference-05 overview and the payout goals
             ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844, storage=fixture(), mock={TB.TOPIC: feed})
+            opened(p, "tasks")
+            lt = p.evaluate("""() => ({ tabs: [...document.querySelectorAll('.wd-tabs button')].map((b) => b.dataset.v),
+              on: (document.querySelector('.wd-tabs button[aria-pressed="true"]') || {}).dataset?.v || '',
+              note: (document.querySelector('#view .wd-notice') || {}).textContent || '' })""")
+            txt = view_text(p)
+            check("c. Later (the backlog): tabs Upcoming · Inbox · Waiting · Someday · Done, Upcoming first (the saved 'today' list maps to it), today's task not listed",
+                  lt["tabs"] == ["upcoming", "inbox", "waiting", "someday", "done"] and lt["on"] == "upcoming" and "Write the module 4 script" not in txt, lt)
+            check("c. Later: the overdue task is not lost: '1 overdue task is on Today', and the notice opens Today",
+                  lt["note"].strip() == "1 overdue task is on Today" and "Renew the car insurance" not in txt, lt["note"])
+            p.locator("#view .wd-tabs button[data-v=waiting]").click()
+            p.wait_for_timeout(400)
+            check("c. Later: Waiting lists the task waiting on someone (with who)", "Answer the support ticket" in view_text(p) and "Waiting on Support" in view_text(p))
+            p.locator("#view .wd-tabs button[data-v=upcoming]").click()
+            p.wait_for_timeout(300)
+            p.locator("#view .wd-notice").click()
+            p.wait_for_timeout(600)
+            check("c. Later: the overdue notice opens Today (#daily)", p.evaluate("() => location.hash") == "#daily", p.evaluate("() => location.hash"))
             opened(p, "goals")
             p.wait_for_timeout(600)
             g = p.evaluate("""() => ({ eye: (document.querySelector('.wd-eye') || {}).textContent, h: (document.querySelector('.wd-main h3') || {}).textContent,
@@ -379,10 +426,14 @@ def browser():
             check("c. Goals: the roadmap numbers 6 steps, 4 done, each '(depends on ...)'; Weekly Alignment = Today's Focus, Blockers, Review Date",
                   g["road"] == 6 and g["done"] == 4 and len(g["dep"]) == 5 and g["dep"][0] == "(depends on Outline)" and g["al"] == ["Today's Focus", "Blockers", "Review Date"], g)
             check("c. Goals with entries: no sideways scroll, taps >= 44 px", AK.no_sideways(p) and not AK.taps(p), AK.taps(p)[:4])
+            unread = {"overview": p.evaluate(READ)}
             for tb in ["Projects", "Goals", "Roadmap", "Archive"]:
                 p.locator(".wd-tabs button", has_text=tb).first.click()
                 p.wait_for_timeout(300)
+                unread[tb] = p.evaluate(READ)
             check("c. Goals: every tab draws (Projects, Goals, Roadmap, Archive) with 0 errors and no sideways scroll", not errs and AK.no_sideways(p), errs[:3])
+            unread = {k: v for k, v in unread.items() if v}
+            check("c. Goals with entries is readable on every tab: no text under 12 px, names never cut off, rows >= 48 px, one column at 390 px", not unread, unread)
             opened(p, "more/finance")
             p.wait_for_timeout(800)
             txt = view_text(p)

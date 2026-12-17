@@ -407,6 +407,38 @@ def browser():
             check("c. light only: a phone in dark mode with an old saved 'dark' choice still gets the light page (#FAFAFA page, white panels)",
                   look == ["light", "rgb(250, 250, 250)", "rgb(255, 255, 255)"], look)
             ctx.close()
+            # 6. Today with entries (night 12-17): Next up, the bots' windows, never the same task suggested twice, the Later row, the Today tab
+            from tests import test_ascend_planner as TP
+            ctx, p, errs, seen, off = AK.page(br, origin, storage=TP.seed())
+            opened(p, "daily")
+            r = p.evaluate("""() => ({ next: (document.getElementById('wcNext') || {}).innerText || '',
+              bots: [...document.querySelectorAll('#wcSched .wc-bots li')].map((li) => li.innerText.replace(/\\s+/g, ' ').trim()),
+              sug: [...document.querySelectorAll('#wcFocus .wc-sug b, #wcTop3 .wc-row.sug .t')].map((e) => e.textContent),
+              later: [...document.querySelectorAll('#wcChecklist .wc-later button')].map((b) => b.textContent),
+              order: [...document.querySelectorAll('#view > section, #view > div, #view > button')].map((e) => e.id || e.className) })""")
+            weekday = D.datetime.now(ZoneInfo(TZ)).weekday() < 5
+            check("c. Today reads top to bottom: Next up, Focus, Top 3 must-dos, Time blocks, Tasks (the last)", r["order"][1:] == ["wcNext", "wcFocus", "wcTop3", "wcSched", "wcChecklist"], r["order"])
+            check("c. Today's Next up names the next event and how soon (the weekly team sync at 1:30 PM, 2 h 48 min after 10:42)",
+                  "FIXTURE team sync" in r["next"] and "1:30 PM" in r["next"] and "in 2 h 48 min" in r["next"], r["next"])
+            check("c. Today's Time blocks start with the bots: the 50K bot's usual hours 2:00 AM - 3:30 PM (no PC report here) and the cash session on a weekday, 'Market closed' on a weekend",
+                  (len(r["bots"]) == 2 and r["bots"][0].startswith("Zlarior 2:00 AM – 3:30 PM · usual hours") and r["bots"][1].startswith("NQ market (cash session) 9:30 AM – 4:00 PM"))
+                  if weekday else (len(r["bots"]) == 1 and r["bots"][0].startswith("Market closed")), r["bots"])
+            check("c. Today never suggests the same task twice (the focus suggestion is left out of the top-3 suggestions)", r["sug"] and len(r["sug"]) == len(set(r["sug"])), r["sug"])
+            check("c. Today's Tasks end with the Later row (the backlog: upcoming, inbox, someday)", any(x.startswith("Upcoming") for x in r["later"]) and any(x.startswith("Inbox") for x in r["later"]), r["later"])
+            p.click("#wcChecklist .wc-later button:has-text('Inbox')")
+            p.wait_for_timeout(900)
+            lat = p.evaluate("() => [location.hash, document.getElementById('wcTitle').textContent, (document.querySelector('.wd-tabs button[aria-pressed=\"true\"]') || {}).textContent || '']")
+            check("c. a Later chip opens Later on that list (Inbox)", lat[0] == "#tasks" and lat[1] == "Later" and lat[2].startswith("Inbox"), lat)
+            opened(p, "weekly")
+            p.click(".wc-strip button >> nth=6")
+            p.wait_for_timeout(300)
+            p.click("#wcNav a[data-r=daily]")
+            p.wait_for_timeout(600)
+            td = p.evaluate("() => [document.getElementById('wcTitle').textContent, window.PLANNER.A.day]")
+            check("c. the Today tab always opens on today, whatever day the Week page had selected", td == ["Today", ny_day()], td)
+            check("c. Today with entries: 0 console errors, taps >= 44 px, no sideways scroll", not errs and not AK.taps(p) and AK.no_sideways(p), (errs[:3], AK.taps(p)[:4]))
+            offs_all += off
+            ctx.close()
             check("c. the whole run: no request left this computer but Google Fonts", not [u for u in offs_all if not u.startswith(FONTS)], [u for u in offs_all if not u.startswith(FONTS)][:3])
     finally:
         srv.shutdown()

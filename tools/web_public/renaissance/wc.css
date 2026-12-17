@@ -15,14 +15,14 @@
   /* type scale (px): page title, the line under it, the date bar, a section title, body (rows), the quieter second line, chips and
      labels, and the smallest text anywhere */
   --wc-fs-page: 28px; --wc-fs-sub: 15px; --wc-fs-range: 18px; --wc-fs-panel: 18px; --wc-fs-row: 16px; --wc-fs-meta: 14px; --wc-fs-small: 13px; --wc-fs-min: 12px;
-  --wc-lh-row: 22px; --wc-lh-meta: 19px;
+  --wc-lh-row: 22px; --wc-lh-meta: 19px; --wc-lh-p: 20px; --wc-lh-title: 24px;
   /* spacing scale + layout */
   --wc-s1: 4px; --wc-s2: 8px; --wc-s3: 12px; --wc-s4: 16px; --wc-s5: 24px; --wc-s6: 32px;
   --wc-pad: 16px; --wc-gap: 12px; --wc-row: 48px; --wc-hit: 44px; --wc-r: 14px; --wc-r-s: 10px;
   /* colours: page, cards, ink. --wc-blue is the ONE accent; green / amber / red are status only, with darker text twins (-t) and light
      backgrounds (-l) */
   --wc-bg: #FAFAFA; --wc-surface: #FFFFFF; --wc-surface2: #F3F4F5; --wc-text: #111111; --wc-text2: #60656C; --wc-black: #101010;
-  --wc-border: #E1E3E6; --wc-hair: #ECEDEF; --wc-track: #E6E8EB; --wc-box: #60656C;
+  --wc-border: #E1E3E6; --wc-hair: #ECEDEF; --wc-track: #E6E8EB; --wc-box: #60656C; --wc-field: #C5CAD0;
   --wc-blue: #326D98; --wc-blue-l: #E4EEF8; --wc-blue-t: #24557A; --wc-on-blue: #FFFFFF;
   --wc-green: #538365; --wc-green-t: #3F6B4F; --wc-green-l: #E7F0EA;
   --wc-amber: #B58A42; --wc-amber-t: #7A5A22; --wc-amber-l: #F6EEDF;
@@ -52,7 +52,9 @@
 /* ================================================================================================================================ */
 
 :root[data-theme] { color-scheme: light; }
-body.pl.wc .page { gap: var(--wc-gap); padding-top: calc(var(--safe-t) + var(--wc-s1)); padding-bottom: calc(var(--tab-h) + var(--safe-b) + 88px); }
+body.pl.wc .page { gap: var(--wc-gap); min-height: 100vh; min-height: 100dvh; padding-top: calc(var(--safe-t) + var(--wc-s1)); padding-bottom: calc(var(--tab-h) + var(--safe-b) + 88px); }
+/* the saved note and the bot pill sit at the end of the page, pushed to its bottom on a short page: always clear of the Add button */
+body.pl.wc #wcSaved { margin-top: auto; }
 body.pl.wc .tabbar a { font-size: var(--wc-fs-min); }
 body.pl.wc .tabbar a[aria-current="page"] { font-weight: 700; }
 body.pl.wc .tabbar a[aria-current="page"] .dot { opacity: 1; background: var(--wc-blue); }
@@ -256,9 +258,9 @@ button.wc-num.on, button.wc-num.ok { background: none; color: var(--wc-text); }
 .wc-subfold[open] > summary svg { transform: rotate(180deg); }
 
 /* ---------- sub-tabs (.wc-tabs): the selected one filled with the accent ---------- */
-.wc-tabs { display: flex; align-items: stretch; gap: var(--wc-s1); overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--pad) * -1); padding: 0 var(--pad) 2px; }
-.wc-tabs::-webkit-scrollbar { display: none; }
-.wc-tabs button { position: relative; flex: 0 0 auto; min-height: 44px; padding: 0 var(--wc-s4); border: 1px solid var(--wc-border); border-radius: 22px; background: var(--wc-surface); color: var(--wc-text);
+/* they wrap onto a second line instead of scrolling sideways: every tab stays in sight at 390 px */
+.wc-tabs { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--wc-s2); min-width: 0; }
+.wc-tabs button { position: relative; flex: 0 0 auto; min-height: 44px; padding: 0 14px; border: 1px solid var(--wc-border); border-radius: 22px; background: var(--wc-surface); color: var(--wc-text);
   font-size: var(--wc-fs-meta); font-weight: 550; white-space: nowrap; }
 .wc-tabs button[aria-pressed="true"], .wc-tabs button[aria-current="page"] { background: var(--wc-blue); border-color: var(--wc-blue); color: var(--wc-on-blue); font-weight: 650; }
 
@@ -452,6 +454,10 @@ button.wc-num.on, button.wc-num.ok { background: none; color: var(--wc-text); }
   font-size: var(--wc-fs-row); font-weight: 650; box-shadow: 0 4px 14px rgba(16, 16, 16, .18), 0 1px 3px rgba(16, 16, 16, .12); }
 .wc-fab svg { width: 24px; height: 24px; stroke-width: 2.2; }
 .wc-fab:active { transform: scale(.97); }
+.wc-fab { transition: transform .22s var(--ease), opacity .22s var(--ease), visibility 0s linear 0s; }
+/* scrolling down: it tucks away so it never sits on a row you are reaching for; scrolling up or at the end of the page it is back */
+.wc-fab.away { transform: translateY(calc(100% + var(--wc-s6))); opacity: 0; visibility: hidden; pointer-events: none; transition: transform .22s var(--ease), opacity .22s var(--ease), visibility 0s linear .22s; }
+@media (prefers-reduced-motion: reduce) { .wc-fab, .wc-fab.away { transition: none; } }
 body.wc:has(dialog.sheet[open]) .wc-fab { display: none; }
 
 /* ---------- the shared sheet, toast and forms (plan.css) in the planner's look and sizes ---------- */
@@ -470,7 +476,7 @@ body.wc:has(dialog.sheet[open]) .wc-fab { display: none; }
 .wc .pills button[aria-pressed="true"], .wc .days button[aria-pressed="true"] { background: var(--wc-blue); border-color: var(--wc-blue); color: var(--wc-on-blue); }
 .wc .bar { height: 8px; border-radius: 4px; background: var(--wc-track); }
 .wc .bar i { background: var(--wc-blue); border-radius: 4px; }
-.wc input[type=text], .wc input[type=search], .wc input[type=number], .wc input[type=date], .wc input[type=time], .wc select, .wc textarea { border-radius: 10px; border-color: #C5CAD0; font-size: 16px; color: var(--wc-text); }
+.wc input[type=text], .wc input[type=search], .wc input[type=number], .wc input[type=date], .wc input[type=time], .wc select, .wc textarea { border-radius: 10px; border-color: var(--wc-field); font-size: 16px; color: var(--wc-text); }
 .wc .f > span { font-size: var(--wc-fs-meta); color: var(--wc-text); font-weight: 600; }
 .wc .hint, .wc .lead, .wc .empty, .wc .mini li { font-size: var(--wc-fs-meta); line-height: 20px; }
 .wc .src, .wc .mini li small, .wc .saved, .wc .chip, .wc details.sub > summary .n { font-size: var(--wc-fs-small); }
