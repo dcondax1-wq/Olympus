@@ -167,3 +167,6 @@ Note: C11 overlaps the day-1215 BALGO / BALFAIL rules (3-day balance, rejected);
   minutes (T 30 = bars 0..5, T 60 = bars 0..11) -> enter with the gap at T (bar 6 / 12 open); stop = the prior close, capped at
   0.6 x ADR14 from the entry; no target; out 15:55. Skip gaps (|open - prior close| / ADR14) above the 90th percentile of the
   2021-24 qualifying days. Variants T30 / T60 x NQ / ES (ES spans: 2025-04-14 .. 2025-12-31 in place of 2021-25). Holm 4.
+- **Addendum D clarification (23:25 ET, still before any run):** risk window. C11 keeps the main design's 4-120 pt window (its stops
+  come from the bracket). C23 and DRV30 have their own stop caps (0.6 x ADR14, often > 120 pts in 2026), so they run WITHOUT the
+  window (primary); C23 with the 4-120 window is reported as a side line only.
