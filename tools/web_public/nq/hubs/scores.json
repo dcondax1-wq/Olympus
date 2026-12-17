@@ -94,45 +94,45 @@
   },
   {
    "day": "2026-12-15",
-   "right": 0,
-   "calls": 0,
+   "right": 12,
+   "calls": 15,
    "hubs": {
     "dayplan": [
-     0,
-     0
+     9,
+     11
     ],
     "liquidity": [
      0,
-     0
+     1
     ],
     "intermarket": [
-     0,
-     0
+     1,
+     1
     ],
     "news": [
-     0,
-     0
+     2,
+     2
     ]
    },
    "detail": {
     "dayplan": {
-     "hits": 0,
-     "tries": 0,
-     "brier": null,
-     "base": null,
+     "hits": 7,
+     "tries": 12,
+     "brier": 0.2597,
+     "base": 0.291,
      "metric": "brier"
     },
     "news": {
-     "hits": 0,
-     "tries": 0,
-     "base_hits": 0.0,
+     "hits": 2,
+     "tries": 2,
+     "base_hits": 1.6,
      "metric": "p80 band held"
     },
     "liquidity": {
      "hits": 0,
-     "tries": 0,
-     "brier": null,
-     "base": null,
+     "tries": 1,
+     "brier": 0.0877,
+     "base": 0.1139,
      "metric": "brier"
     },
     "twins": {
@@ -142,27 +142,29 @@
      "metric": "better/worse call vs naive"
     },
     "intermarket": {
-     "hits": 0,
-     "tries": 0,
-     "err": null,
-     "base": null,
+     "hits": 1,
+     "tries": 1,
+     "err": 223.8,
+     "base": 300.7,
      "metric": "abs range error (pts) vs 20-day average"
     },
     "orderflow": {
-     "hits": 0,
-     "tries": 0,
-     "base_hits": null,
-     "metric": "calls right vs same-hour drift",
-     "note": "no full RTH session recorded for this day"
+     "hits": 24,
+     "tries": 49,
+     "base_hits": 22.25,
+     "metric": "calls right vs same-hour drift"
     },
     "edge": {
-     "error": "AttributeError: 'NoneType' object has no attribute 'get'"
+     "hits": 1,
+     "tries": 1,
+     "err": 0.216,
+     "metric": "|range/ATR - 1|"
     }
    }
   }
  ],
- "right": 4,
- "calls": 13,
- "text": "4 of 13 proven calls right over 3 day(s)",
+ "right": 16,
+ "calls": 28,
+ "text": "16 of 28 proven calls right over 3 day(s)",
  "src": "tools/hubs/nightly.py (grade_all.py per day)"
 }

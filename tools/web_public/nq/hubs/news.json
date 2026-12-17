@@ -1,13 +1,13 @@
 {
  "id": "news",
  "title": "News reactions",
- "asof": "2026-12-15T21:41 ET",
- "headline": "Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 127 pts ($254 per MNQ) within the hour; size it, don't guess its direction.",
+ "asof": "2026-12-16T21:44 ET",
+ "headline": "Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 122 pts ($244 per MNQ) within the hour; size it, don't guess its direction.",
  "today": [
   {
    "k": "Thu Dec 17 08:30 ET - Jobless claims",
-   "v": "15 min: half the time it runs 53+ pts, 4 in 5 under 87; 60 min: 80 / 127 pts",
-   "why": "242 past releases. 60-min run p50 80 pts ($160/MNQ), p80 127 pts ($254/MNQ). First 5-min move continued 49% / faded 36% by 60 min; settles in ~10 min; both sides of the pre-news 30-min range taken 40%; day range 1.04x ATR. Direction: not forecast (no surprise data)."
+   "v": "15 min: half the time it runs 51+ pts, 4 in 5 under 83; 60 min: 77 / 122 pts",
+   "why": "242 past releases. 60-min run p50 77 pts ($154/MNQ), p80 122 pts ($244/MNQ). First 5-min move continued 49% / faded 36% by 60 min; settles in ~10 min; both sides of the pre-news 30-min range taken 40%; day range 1.04x ATR. Direction: not forecast (no surprise data)."
   },
   {
    "k": "Bot news window",
@@ -38,13 +38,13 @@
   },
   {
    "k": "PPI: median first move",
-   "v": "1m 32 (2026, n 11) / 5m 46 / 15m 45 / 60m 55 pts (= 0.10 ATR at 15m; $90/MNQ)",
-   "n": 36
+   "v": "1m 35 (2026, n 12) / 5m 48 / 15m 45 / 60m 57 pts (= 0.10 ATR at 15m; $90/MNQ)",
+   "n": 37
   },
   {
    "k": "PPI: first 5-min move by 60 min",
-   "v": "continues 50% / holds 39% / fades 11%; settles ~20 min (p80 50); both-way sweep 53%; day range 0.87x ATR",
-   "n": 36
+   "v": "continues 51% / holds 38% / fades 11%; settles ~20 min (p80 49); both-way sweep 51%; day range 0.87x ATR",
+   "n": 37
   },
   {
    "k": "FOMC decision: median first move",
@@ -99,7 +99,7 @@
   {
    "k": "Does the first 5-min move tell you where it is at 60 min? (Holm over 8 kinds)",
    "v": "CPI continues 27% vs 53% on plain days (Holm p 0.022). Everything else: a coin flip like any other hour.",
-   "n": 559
+   "n": 560
   },
   {
    "k": "Plain day at 08:15 (baseline)",
@@ -158,22 +158,22 @@
   }
  ],
  "score": {
-  "hits": 794,
-  "tries": 976,
-  "what": "Walk-forward, out-of-sample: the stated p80 band held the realised max run 80% of 488 releases at 60 min (target 80%) and 83% of 488 at 15 min; the p50 band held 53% at 60 min (target 50%). A plain-day band at the same clock time would have held only 47% (n 352): the event bands are needed and roughly calibrated. Direction is not forecast.",
+  "hits": 796,
+  "tries": 978,
+  "what": "Walk-forward, out-of-sample: the stated p80 band held the realised max run 80% of 489 releases at 60 min (target 80%) and 83% of 489 at 15 min; the p50 band held 53% at 60 min (target 50%). A plain-day band at the same clock time would have held only 47% (n 353): the event bands are needed and roughly calibrated. Direction is not forecast.",
   "by_h": {
    "15": {
-    "n": 488,
+    "n": 489,
     "in50": 263,
-    "in80": 406,
-    "naive_n": 352,
+    "in80": 407,
+    "naive_n": 353,
     "naive80": 144
    },
    "60": {
-    "n": 488,
+    "n": 489,
     "in50": 261,
-    "in80": 388,
-    "naive_n": 352,
+    "in80": 389,
+    "naive_n": 353,
     "naive80": 166
    }
   },
@@ -189,9 +189,9 @@
     "in80_pct": 83.3
    },
    "ppi": {
-    "n": 28,
-    "in50_pct": 39.3,
-    "in80_pct": 78.6
+    "n": 29,
+    "in50_pct": 37.9,
+    "in80_pct": 79.3
    },
    "fomc": {
     "n": 33,
@@ -222,7 +222,7 @@
  },
  "src": "tools/hubs/build_news.py",
  "method": "Event study on NQ 1m/5m futures bars at every dated US release in the repo calendar (Oct 2021 ->); bands = walk-forward percentiles of prior same-kind runs / sqrt(ATR14) x sqrt(today's ATR14).",
- "atr14": 732.6,
+ "atr14": 679.2,
  "kinds": {
   "cpi": {
    "n": 37,
@@ -315,49 +315,49 @@
    "sweep2": 52.6
   },
   "ppi": {
-   "n": 36,
+   "n": 37,
    "mv1": {
-    "n": 11,
-    "med_pts": 32.2,
-    "p80_pts": 54.2,
-    "med_atr": 0.072,
-    "exc_med_u": 2.2182,
-    "exc_p80_u": 2.9977
+    "n": 12,
+    "med_pts": 34.8,
+    "p80_pts": 52.9,
+    "med_atr": 0.071,
+    "exc_med_u": 2.296,
+    "exc_p80_u": 2.9854
    },
    "mv5": {
-    "n": 36,
-    "med_pts": 45.9,
-    "p80_pts": 81.5,
-    "med_atr": 0.114,
-    "exc_med_u": 3.3605,
-    "exc_p80_u": 5.2303
+    "n": 37,
+    "med_pts": 47.8,
+    "p80_pts": 82.1,
+    "med_atr": 0.112,
+    "exc_med_u": 3.4235,
+    "exc_p80_u": 5.1897
    },
    "mv15": {
-    "n": 36,
-    "med_pts": 45.1,
-    "p80_pts": 76.0,
+    "n": 37,
+    "med_pts": 45.2,
+    "p80_pts": 77.4,
     "med_atr": 0.095,
-    "exc_med_u": 3.9063,
-    "exc_p80_u": 6.0585
+    "exc_med_u": 3.9923,
+    "exc_p80_u": 5.8928
    },
    "mv60": {
-    "n": 36,
-    "med_pts": 55.4,
-    "p80_pts": 79.8,
-    "med_atr": 0.122,
-    "exc_med_u": 4.1748,
-    "exc_p80_u": 6.79
+    "n": 37,
+    "med_pts": 57.0,
+    "p80_pts": 92.0,
+    "med_atr": 0.123,
+    "exc_med_u": 4.1804,
+    "exc_p80_u": 6.7705
    },
    "cont": {
-    "n": 36,
-    "continues": 50.0,
-    "holds": 38.9,
-    "fades": 11.1
+    "n": 37,
+    "continues": 51.4,
+    "holds": 37.8,
+    "fades": 10.8
    },
    "settle_med": 20.0,
-   "settle_p80": 50.0,
+   "settle_p80": 49.0,
    "day_x_med": 0.87,
-   "sweep2": 52.8
+   "sweep2": 51.4
   },
   "fomc": {
    "n": 42,

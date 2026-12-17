@@ -109,6 +109,41 @@ def last_finished_day(now=None) -> str:
     return d.isoformat()
 
 
+BARS_5M = os.path.join(ROOT, "data", "NQ_5m.csv")
+
+
+def bars_end_et(path: str) -> dt.datetime | None:
+    """The last NQ 5m bar's open time (ET) in a csv whose first column is epoch seconds, or None."""
+    try:
+        with open(path, "rb") as fh:
+            fh.seek(0, os.SEEK_END)
+            fh.seek(max(0, fh.tell() - 4096))
+            line = [x for x in fh.read().decode("utf-8", "replace").splitlines() if x.strip()][-1]
+        return dt.datetime.fromtimestamp(int(float(line.split(",")[0])), ET)
+    except (OSError, ValueError, IndexError):
+        return None
+
+
+def graded_day(day: str, bars_path: str | None) -> tuple[str, str]:
+    """day -> (the day to grade, note). A day the bars do not cover through 15:55 ET (RTH close) is not graded from part of
+    its session (12-16 was once scored '1 of 1' from bars that ended 05:00 ET): step back to the newest weekday they cover."""
+    if not bars_path:
+        return day, ""
+    end = bars_end_et(bars_path)
+    if end is None:
+        return day, ""
+    d = dt.date.fromisoformat(day)
+    for _ in range(7):
+        if d.weekday() < 5 and end >= dt.datetime.combine(d, dt.time(15, 55), ET):
+            break
+        d -= dt.timedelta(days=1)
+    else:
+        return day, ""
+    if d.isoformat() == day:
+        return day, ""
+    return d.isoformat(), f"{day} not graded yet (bars end {end:%a %m-%d %H:%M} ET); graded {d.isoformat()} instead"
+
+
 def score_detail(day: str, hubs_dir: str, child) -> dict | None:
     """tools/hubs/score_detail.py for that day in a child (time limit) -> its dict, or None when it failed. No temp file is left."""
     dp = os.path.join(hubs_dir, ".score_detail.tmp.json")
@@ -170,7 +205,7 @@ def write_index(hubs_dir: str, status: dict, now=None) -> dict:
 
 
 def nightly(pull=True, only=None, day=None, hubs_dir: str = HUBS_DIR, runner=None, child=None, now=None,
-            leaks_script: str | None = None, say=print) -> dict:
+            leaks_script: str | None = None, say=print, bars_path: str | None = None) -> dict:
     """Every step in order -> the status dict (also stored in index.json "nightly"). runner(hid) / child(args, timeout): tests."""
     child = child or run_child
     st = {"started": _now_et(now).isoformat(timespec="seconds"), "steps": {}}
@@ -189,6 +224,10 @@ def nightly(pull=True, only=None, day=None, hubs_dir: str = HUBS_DIR, runner=Non
         say(f"hub {hid}: {'ok' if r['ok'] else 'FAILED, old file kept' if r.get('kept_old') else 'FAILED'} ({r.get('tail')})")
     st["steps"]["hubs"] = hubs
     gday = day or last_finished_day(now)
+    if not day:
+        gday, note = graded_day(gday, bars_path)
+        if note:
+            say(f"grade: {note}")
     gp = os.path.join(hubs_dir, "today_grade.json")
     r = child([os.path.join("tools", "hubs", "grade_all.py"), "--day", gday, "--out", gp], LIMITS["grade"])
     try:
@@ -232,7 +271,7 @@ def main(argv=None) -> int:
               + ("order-flow restore (of_backfill --restore-only), " if not only or "orderflow" in only else "") + "hubs " + ",".join(only or IDS)
               + f", grade {a.day or last_finished_day()} + score detail, leak ledger (if present), index")
         return 0
-    st = nightly(pull=not a.no_pull, only=only, day=a.day)
+    st = nightly(pull=not a.no_pull, only=only, day=a.day, bars_path=BARS_5M)
     return 0 if st["ok"] else 1
 
 

@@ -150,6 +150,14 @@ def main() -> int:
               N.last_finished_day(NOW) == "2026-12-02" and N.last_finished_day(NOW + 3 * 86400) == "2026-12-04"
               and N.last_finished_day(NOW + 5 * 86400 - 9 * 3600) == "2026-12-04",
               (N.last_finished_day(NOW), N.last_finished_day(NOW + 3 * 86400), N.last_finished_day(NOW + 5 * 86400 - 9 * 3600)))
+        bp = os.path.join(tmp, "NQ_5m.csv")
+        with open(bp, "w") as fh:  # last bar Wed 2026-12-16 05:00 ET (10:00 UTC): that day's RTH not in yet
+            fh.write("t,o,h,l,c,v\n1797408000,1,1,1,1,1\n1797415200,1,1,1,1,1\n")
+        gd, note = N.graded_day("2026-12-16", bp)
+        check("f. a day the bars do not cover through 15:55 ET is not graded from part of it: the newest covered weekday instead",
+              gd == "2026-12-15" and "not graded yet" in note and N.graded_day("2026-12-15", bp) == ("2026-12-15", "")
+              and N.graded_day("2026-12-16", None) == ("2026-12-16", "")
+              and N.graded_day("2026-12-16", os.path.join(tmp, "none.csv")) == ("2026-12-16", ""), (gd, note))
         log2 = []
         st2 = N.nightly(pull=True, hubs_dir=hd, runner=runner(hd, log2, broken=()), child=fake_child(hd, log2, pull_ok=False),
                         now=NOW, leaks_script=os.path.join(tmp, "missing.py"), say=out.append)
