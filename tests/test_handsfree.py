@@ -368,6 +368,14 @@ READ_ONLY = {
     "second_model.json": "ATLAS strategy (Claude); its account block moved to data/account_b.json",
     "research/second/scorecard.json": "python -m engine.second_scorecard build (cloud)",
     "research/lab/edge_health.json": "tools/edge_health.py (cloud; the PC writes data/edge/)",
+    # night-1217: path constants added since 12-07 without an entry here; each checked as read-only on the PC (nothing in engine/ writes it)
+    "tools/web_public/nq/holdclose_table.json": "site table (cloud build); engine/holdclose.py only names it",
+    "data/of1m.on": "owner switch file (engine/of1m.py reads it with os.path.exists)",
+    "research/night-1215/ofnew/entries.json": "research ledger (cloud); engine/of_new.py reads it (load_entries)",
+    "research/night-1215/ofnew/entries2.json": "research ledger (cloud); engine/of_new2.py reads it",
+    "tools/web_public/business/pass.json": "site file (cloud: python -m engine.pass_protocol --site); the PC report only reads the module",
+    "scripts/argus_task.ps1": "task script the PC runs (engine/report_keeper.py installs it)",
+    "scripts/report_guard_task.ps1": "task script the PC runs (engine/report_keeper.py installs it)",
 }
 
 
