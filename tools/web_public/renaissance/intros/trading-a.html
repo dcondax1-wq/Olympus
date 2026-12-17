@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>Trading intro · Summit rise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="../../nq/dataroom.json" as="fetch" crossorigin>
+<script src="../names.js"></script>
+</head>
+<!-- Trading intro example A, "Summit rise" (day-1217-intro-trading): yesterday's real NQ minute closes draw as one glowing line, then the camera
+     swings round and that line becomes the crest of a snowy mountain range (contour lines at real 50-point price levels, the two sessions before
+     it as the ranges behind); the summit lands where the Trading page's own mountain peak is and the live price flies into the page's "NQ" slot.
+     Engine: trading-kit.js. Real data only (nq/dataroom.json + the PC's live price through ren-live.js). -->
+<body>
+<script type="module">
+import { run, THREE, H } from './trading-kit.js?v=1';
+
+const DUR = 4.1;
+run({ id: 'trading-a', dur: DUR, build(ctx) {
+  const { D } = ctx;
+  const bars = D.nq1, N = bars.length;
+  let lo = Infinity, hi = -Infinity, iHi = 0;
+  bars.forEach((b, i) => { if (b.c < lo) lo = b.c; if (b.c > hi) { hi = b.c; iHi = i; } });   /* closes: the line IS the crest */
+  const X = 26, HY = 6.2, PEAK_K = iHi / (N - 1);
+  const xOf = (k) => (k - PEAK_K) * X, yOf = (p) => (p - lo) / (hi - lo) * HY;
+  const STEP = ctx.lite ? 3 : 2, crest = [];
+  for (let i = 0; i < N; i += STEP) crest.push(new THREE.Vector3(xOf(i / (N - 1)), yOf(bars[i].c), 0));
+  if ((N - 1) % STEP) crest.push(new THREE.Vector3(xOf(1), yOf(bars[N - 1].c), 0));
+  const NC = crest.length;
+  const peak = crest.reduce((m, p) => (p.y > m.y ? p : m), crest[0]).clone(), lastP = crest[NC - 1];
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x000000);
+  const camera = new THREE.PerspectiveCamera(42, ctx.w / ctx.h, 0.05, 400);
+
+  /* ---- the range: a height field whose crest IS the day's closes (every 4th minute), shoulders falling away with deterministic ridges */
+  const R = H.rng(1217), TAIL = 36, COLS = NC + TAIL * 2, ROWS = ctx.lite ? 51 : 81, ZW = 9, BASE = -3.2, TX = 9;
+  const rid = new Float32Array(COLS), cx = new Float32Array(COLS);
+  for (let c = 0; c < COLS; c++) {
+    if (c < TAIL) { const u = (TAIL - c) / TAIL; cx[c] = crest[0].x - u * TX; rid[c] = BASE + (crest[0].y - BASE) * Math.pow(1 - u, 1.6); }
+    else if (c >= TAIL + NC) { const u = (c - TAIL - NC + 1) / TAIL; cx[c] = crest[NC - 1].x + u * 3.2; rid[c] = BASE + (crest[NC - 1].y - BASE) * (1 - Math.pow(u, 0.8)); }
+    else { cx[c] = crest[c - TAIL].x; rid[c] = crest[c - TAIL].y; }
+  }
+  /* noise lattice for gullies (seeded) */
+  const NL = 64, lat = new Float32Array(NL * NL); for (let i = 0; i < lat.length; i++) lat[i] = R();
+  const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    const g = (a, b) => lat[((a % NL + NL) % NL) + ((b % NL + NL) % NL) * NL];
+    return (g(xi, yi) * (1 - u) + g(xi + 1, yi) * u) * (1 - v) + (g(xi, yi + 1) * (1 - u) + g(xi + 1, yi + 1) * u) * v; };
+  const fbm = (x, y) => vn(x, y) * 0.55 + vn(x * 2.1, y * 2.1) * 0.28 + vn(x * 4.3, y * 4.3) * 0.17;
+  const tpos = new Float32Array(COLS * ROWS * 3), tk = new Float32Array(COLS * ROWS), tn = new Float32Array(COLS * ROWS);
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const k = H.clamp((c - TAIL) / (NC - 1), 0, 1), x = cx[c], zr = (r / (ROWS - 1)) * 2 - 1, z = zr * ZW;
+    const az = Math.abs(zr), fall = Math.pow(Math.max(0, 1 - az), 1.35) * (1 - 0.22 * H.smooth(0, 0.3, az) * (0.5 + 0.5 * Math.cos(az * 9 + fbm(x * 0.35, z * 0.4) * 6)));
+    const rough = ((fbm(x * 1.3 + 7, z * 0.22) - 0.5) * 0.75 + (fbm(x * 3.1, z * 0.9) - 0.5) * 0.3) * Math.sin(Math.PI * Math.min(1, az * 1.6));
+    const y = BASE + (rid[c] - BASE) * fall + rough * (1 - az * 0.6);
+    const j = (r * COLS + c) * 3; tpos[j] = x; tpos[j + 1] = r === 0 || r === ROWS - 1 ? BASE : y; tpos[j + 2] = z; tk[r * COLS + c] = k; tn[r * COLS + c] = fbm(x * 2.4 + 3, z * 0.6);
+  }
+  const ti = []; for (let r = 0; r < ROWS - 1; r++) for (let c = 0; c < COLS - 1; c++) { const a = r * COLS + c, b = a + 1, d = a + COLS, e = d + 1; ti.push(a, d, b, b, d, e); }
+  const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.BufferAttribute(tpos, 3)); tg.setAttribute('aK', new THREE.BufferAttribute(tk, 1)); tg.setAttribute('aN', new THREE.BufferAttribute(tn, 1)); tg.setIndex(ti); tg.computeVertexNormals();
+  const tm = new THREE.ShaderMaterial({
+    uniforms: { uRise: { value: 0 }, uOp: { value: 0 }, uBase: { value: BASE }, uLo: { value: lo }, uHi: { value: hi }, uHY: { value: HY }, uFog: { value: new THREE.Vector2(14, 60) } },
+    vertexShader: `attribute float aK; attribute float aN; uniform float uRise; uniform float uBase; varying vec3 vN; varying vec3 vW; varying float vY; varying float vD; varying float vNz;
+      void main(){ vNz = aN; vec3 p = position; p.y = uBase + (p.y - uBase) * uRise; vY = position.y; vN = normal; vec4 w = modelMatrix * vec4(p,1.); vW = w.xyz;
+        vec4 mv = viewMatrix * w; vD = -mv.z; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform float uOp; uniform float uBase; uniform float uLo; uniform float uHi; uniform float uHY; uniform vec2 uFog; varying vec3 vN; varying vec3 vW; varying float vY; varying float vD; varying float vNz;
+      void main(){ vec3 n = normalize(vN); vec3 L = normalize(vec3(.22, .5, .84));
+        float dif = max(dot(n, L), 0.), up = clamp(n.y, 0., 1.);
+        float hgt = clamp((vY - uBase) / (uHY - uBase), 0., 1.);
+        float snow = smoothstep(.5, .85, up + (vNz - .5) * .7) * smoothstep(.2, .7, hgt + (vNz - .5) * .3);   /* snow on the flatter high slopes, broken by gullies */
+        vec3 rock = vec3(.045, .045, .055), ice = vec3(.62, .63, .68);
+        vec3 col = mix(rock, ice, snow) * (.05 + 1.15 * pow(dif, 1.6)) * mix(.0, 1.15, pow(hgt, 1.7));
+        col += vec3(.75, .72, .95) * pow(1. - abs(dot(n, normalize(cameraPosition - vW))), 4.) * .08 * hgt;
+        /* contour lines on real 50-point NQ levels */
+        float px = uLo + (vY / uHY) * (uHi - uLo), q = px / 50., w = fwidth(q * .5);
+        float line = 1. - smoothstep(0., w * 1.1, abs(fract(q * .5 + .5) - .5));   /* every 100 points */
+        col += vec3(.66, .33, .97) * line * .13 * smoothstep(.25, .6, hgt);
+        float fog = smoothstep(uFog.x, uFog.y, vD); col *= (1. - fog);
+        gl_FragColor = vec4(col * uOp, 1.); }`,
+  });
+  const terrain = new THREE.Mesh(tg, tm); scene.add(terrain);
+
+  /* ---- the ranges behind: the two sessions before it (5-minute closes), each its own silhouette further back */
+  const backs = [];
+  const sessDays = [...new Set(D.nq5.map((b) => H.et(b.t + 6 * 3600, { year: 'numeric', month: '2-digit', day: '2-digit' })))];
+  const behind = sessDays.slice(-3, -1).reverse();     // yesterday's two predecessors, nearest first
+  behind.forEach((day, j) => {
+    const bs = D.nq5.filter((b) => H.et(b.t + 6 * 3600, { year: 'numeric', month: '2-digit', day: '2-digit' }) === day); if (bs.length < 40) return;
+    let l2 = Infinity, h2 = -Infinity; bs.forEach((b) => { l2 = Math.min(l2, b.c); h2 = Math.max(h2, b.c); });
+    const xb = peak.x - 34 - j * 26, sz = 70 + j * 40, hy = HY * (0.55 + j * 0.2), y0 = -0.6 + j * 0.9, z0 = -4 + j * 10;
+    const pts = bs.map((b, i) => new THREE.Vector3(xb, y0 + (b.c - l2) / (h2 - l2) * hy, z0 + (0.5 - i / (bs.length - 1)) * sz));
+    /* a dark curtain under the line so the range reads as a solid silhouette */
+    const cp = new Float32Array(pts.length * 2 * 3), ci = [];
+    pts.forEach((p, i) => { cp.set([p.x, p.y, p.z], i * 6); cp.set([p.x, BASE - 12, p.z], i * 6 + 3); if (i) { const a = (i - 1) * 2; ci.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } });
+    const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.BufferAttribute(cp, 3)); cg.setIndex(ci);
+    const curtain = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: true }));
+    const ln = H.line(pts, { width: 1.1, color: 0xc4b5fd, gain: 0.42 - j * 0.16, fade: (k) => Math.sin(Math.PI * k) ** 0.4 });
+    ln.material.uniforms.uOpacity.value = 0;
+    scene.add(curtain, ln); backs.push({ curtain, ln });
+  });
+
+  /* ---- the crest line: the day's closes, every minute */
+  const crestLine = H.line(crest.map((p) => new THREE.Vector3(p.x, p.y + 0.03, p.z)), { width: 2.4, color: 0xf3eeff, gain: 2.2, head: 0.035, headColor: 0xd8b4fe, headGain: 7 });
+  crestLine.renderOrder = 5; scene.add(crestLine);
+  const glowLine = H.line(crest.map((p) => new THREE.Vector3(p.x, p.y + 0.03, p.z)), { width: 9, color: 0xa855f7, gain: 0.5, head: 0.05, headColor: 0xc084fc, headGain: 1.8 });
+  glowLine.renderOrder = 4; scene.add(glowLine);
+  const head = H.sprite(0xf3e8ff, 0.3, 1); head.renderOrder = 6; scene.add(head);
+  const flare = H.sprite(0xffffff, 1, 0); flare.renderOrder = 7; scene.add(flare);
+  const halo = H.sprite(0xc084fc, 1, 0); halo.renderOrder = 7; scene.add(halo);
+
+  /* ---- the sky: a sparse deterministic star field + a few snow motes in front */
+  const SN = ctx.lite ? 260 : 520, sp = new Float32Array(SN * 3), sc = new Float32Array(SN * 3), ss = new Float32Array(SN);
+  for (let i = 0; i < SN; i++) {
+    const far = i < SN * 0.8;
+    sp[i * 3] = (R() - 0.5) * (far ? 160 : 40); sp[i * 3 + 1] = far ? 4 + R() * 60 : -2 + R() * 14; sp[i * 3 + 2] = far ? -70 - R() * 40 : -4 + R() * 18;
+    const b = far ? 0.25 + R() * 0.55 : 0.5 + R() * 0.5; sc[i * 3] = b * 0.92; sc[i * 3 + 1] = b * 0.9; sc[i * 3 + 2] = b; ss[i] = far ? 3 + R() * 6 : 1.2 + R() * 2.2;
+  }
+  const stars = H.points(sp, sc, ss); scene.add(stars);
+
+  /* ---- words (Inter): the hour marks under the line while it draws, one quiet caption, then the price that becomes the page's "NQ" label */
+  const clock = ctx.tx('', 'font: 500 13px/1 Inter, system-ui, sans-serif; color: rgba(243,238,255,.86); text-shadow: 0 1px 8px #000; letter-spacing: .03em; font-variant-numeric: tabular-nums;');
+  const dayWord = H.et(bars[N - 1].t, { weekday: 'long', month: 'short', day: 'numeric' });
+  const cap = ctx.tx(`NQ · ${dayWord} · every minute`, 'font: 400 13px/1 Inter, system-ui, sans-serif; color: rgba(236,232,246,.78); letter-spacing: .04em;');
+  const price = D.price != null ? ctx.tx(H.px0(D.price), 'font: 400 12px/16px ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .2em; color: #ededed; transform-origin: 0 50%;') : null;
+
+  /* ---- camera path: close beside the head while it draws -> swing up and round to look down the range from in front of the summit */
+  const camA = new THREE.Vector3(), tgt = new THREE.Vector3(), cp0 = new THREE.Vector3(), cp1 = new THREE.Vector3(), tg0 = new THREE.Vector3(), tg1 = new THREE.Vector3();
+  const portrait = ctx.h > ctx.w;
+  const T_DRAW = 1.85, T_SWING0 = 1.35, T_SWING1 = 3.15, T_FLARE = 2.55, END = DUR - 0.32;
+  const at = (k) => crest[Math.min(NC - 1, Math.max(0, Math.round(k * (NC - 1))))];
+  const dpos = new THREE.Vector3(), dtgt = new THREE.Vector3();
+  function headK(t) { return H.easeInOut(H.k(t, 0.05, T_DRAW)) * 0.94 + H.easeOut(H.k(t, 0.2, T_DRAW)) * 0.06; }
+  const scr = { x: 0, y: 0 };
+  /* a smoothed crest for the camera (minute noise would shake it) */
+  const csm = crest.map((_, i) => { let y = 0, n = 0; for (let j = Math.max(0, i - 35); j <= Math.min(NC - 1, i + 35); j += 2) { y += crest[j].y; n++; } return y / n; });
+  function place(t) {
+    const hk = headK(t), i = Math.min(NC - 1, Math.round(hk * (NC - 1))), hp = crest[i], hy = csm[i];
+    /* follow: ahead of the head and in front of it, looking back, so the drawn trail runs away into the dark */
+    const ahead = portrait ? 1.7 : 2.4;
+    cp0.set(hp.x + ahead, hy + 0.55, portrait ? 2.6 : 3.4); tg0.set(hp.x - 0.9, hy + 0.25, -0.4);
+    /* the end: down the ridge from beyond the summit, so its slopes fall away to both sides like the page's mountain */
+    const dist = portrait ? 15 : 10;
+    cp1.set(peak.x + dist * 0.62, peak.y + 4.6, dist * 0.85); tg1.set(peak.x - 5, peak.y - 2.4, -2.2);
+    const s = H.easeInOut(H.k(t, T_SWING0, T_SWING1));
+    camera.position.lerpVectors(cp0, cp1, s);
+    camera.position.y += Math.sin(s * Math.PI) * 1.6;                    // an arc, not a straight dolly
+    tgt.lerpVectors(tg0, tg1, s); camera.lookAt(tgt);
+    camera.fov = portrait ? H.lerp(56, 44, s) : H.lerp(46, 38, s);
+    camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    /* the hand-off: slide the frame so the summit sits on the page photo's peak (clip-space shift, eased in with the swing) */
+    const want = { x: 0.5, y: portrait ? 0.235 : 0.27 };
+    const pv = peak.clone().project(camera);
+    const dx = (want.x * 2 - 1) - pv.x, dy = (1 - want.y * 2) - pv.y, e = camera.projectionMatrix.elements, kk = H.easeInOut(H.k(t, T_SWING0 + 0.3, T_SWING1));
+    e[8] -= dx * kk; e[9] -= dy * kk; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    return hk;
+  }
+
+  return {
+    scene, camera,
+    bloom: { strength: 1.2, radius: 0.5, threshold: 0.62 },
+    update(t) {
+      const hk = place(t), hp = at(hk);
+      const drawn = H.k(t, 0, T_DRAW);
+      crestLine.material.uniforms.uReveal.value = hk; glowLine.material.uniforms.uReveal.value = hk;
+      crestLine.material.uniforms.uHead.value = H.lerp(0.035, 0, H.k(t, T_DRAW - 0.2, T_DRAW + 0.4));
+      glowLine.material.uniforms.uOpacity.value = H.lerp(1, 0.55, H.k(t, 2, 3.2));
+      crestLine.material.uniforms.uW.value = H.lerp(2.4, 1.8, H.k(t, 1.6, 3.2));
+      head.position.copy(hp); head.material.opacity = (1 - H.k(t, T_DRAW - 0.1, T_DRAW + 0.25)) * H.k(t, 0, 0.12);
+      head.scale.setScalar(camera.position.distanceTo(hp) * (0.05 + 0.006 * Math.sin(t * 22)));
+      /* the range rises out of the dark once the line is in */
+      const rise = H.easeOut(H.k(t, 1.3, 2.7));
+      tm.uniforms.uRise.value = 0.02 + 0.98 * rise; tm.uniforms.uOp.value = H.easeOut(H.k(t, 1.6, 2.6));
+      tm.uniforms.uFog.value.set(H.lerp(8, 24, H.k(t, 1.4, 3)), H.lerp(26, 90, H.k(t, 1.4, 3)));
+      backs.forEach((b, j) => { const o = H.easeOut(H.k(t, 1.7 + j * 0.2, 2.9 + j * 0.2)); b.ln.material.uniforms.uOpacity.value = o; b.curtain.material.opacity = o; });
+      stars.material.uniforms.uOpacity.value = 0.25 + 0.75 * H.k(t, 1.3, 2.8);
+      /* the last price flares on the summit */
+      const fk = H.k(t, T_FLARE, T_FLARE + 0.9);
+      flare.position.copy(lastP); halo.position.copy(lastP);
+      const fl = fk > 0 ? Math.sin(Math.PI * Math.min(1, fk * 1.6)) : 0, d = camera.position.distanceTo(lastP);
+      flare.material.opacity = fl * 0.9 + (fk > 0.6 ? 0.4 : 0); flare.scale.setScalar(d * (0.012 + 0.035 * fl));
+      halo.material.opacity = fk > 0 ? (1 - fk) * 0.5 : 0; halo.scale.setScalar(d * (0.02 + 0.16 * H.easeOut(fk)));
+      /* words */
+      {
+        const bi = Math.min(N - 1, Math.round(hk * (N - 1))), q = ctx.project(hp, camera), txt = H.et(bars[bi].t) + ' ET';
+        if (clock.textContent !== txt) clock.textContent = txt;
+        ctx.put(clock, q.x - 12, q.y + 24, H.k(t, 0.2, 0.45) * (1 - H.k(t, T_DRAW - 0.25, T_DRAW + 0.05)), 1, 1, 0);
+      }
+      const col = ctx.col();
+      ctx.put(cap, col.x, ctx.h - 112, H.k(t, 0.15, 0.55) * (1 - H.k(t, 1.45, 1.8)), 1);
+      if (price) {
+        const q = ctx.project(lastP, camera), k = H.easeInOut(H.k(t, T_FLARE + 0.35, END - 0.1));
+        const s = H.lerp(2.1, 1, k), lw = (price.offsetWidth || 80) * 2.1, x0 = Math.max(col.x, Math.min(q.x + 16, ctx.w - lw - 14)), y0 = q.y - 30 - (q.x + 16 > ctx.w - lw - 14 ? 22 : 0);
+        ctx.put(price, H.lerp(x0, col.x, k), H.lerp(y0, 18, k), H.k(t, T_FLARE + 0.15, T_FLARE + 0.45), s);
+      }
+    },
+  };
+} });
+</script>
+</body>
+</html>

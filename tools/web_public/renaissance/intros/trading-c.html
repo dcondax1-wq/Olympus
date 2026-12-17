@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>Trading intro · Five bots wake</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="../../nq/dataroom.json" as="fetch" crossorigin>
+<script src="../names.js"></script>
+</head>
+<!-- Trading intro example C, "Five bots wake" (day-1217-intro-trading): yesterday's real NQ minute closes draw as one glowing ring around the live
+     price; then every account the PC runs switches on as its own light, one by one, in its REAL state (armed, on but not armed, off, in a trade)
+     with an arc for its real progress to its goal; then the lights fly together into one dot where the Trading page's bot light sits.
+     Engine: trading-kit.js. Real data only (nq/dataroom.json + the PC's live report through ren-live.js: price, per-account on / armed, profit). -->
+<body>
+<script type="module">
+import { run, THREE, H } from './trading-kit.js?v=1';
+
+const DUR = 4.3;
+run({ id: 'trading-c', dur: DUR, build(ctx) {
+  const { D, L } = ctx;
+  const bars = D.nq1, N = bars.length;
+  const portrait = ctx.h > ctx.w;
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x000000);
+  const camera = new THREE.PerspectiveCamera(40, ctx.w / ctx.h, 0.1, 200);
+  const CAMZ = 16;
+  const rig = new THREE.Group(); scene.add(rig);           // the tilted plane the ring and the lights sit on
+
+  /* world units visible at z = 0 (so the end can land on the page's pixels) */
+  const halfH = () => Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * CAMZ, halfW = () => halfH() * camera.aspect;
+  const toWorld = (px, py) => new THREE.Vector3((px / ctx.w * 2 - 1) * halfW(), (1 - py / ctx.h * 2) * halfH(), 0);
+  const RC = portrait ? { x: ctx.w / 2, y: ctx.h * 0.31 } : { x: ctx.w * 0.34, y: ctx.h * 0.5 };   /* the ring's middle on screen */
+  const rcw = toWorld(RC.x, RC.y), CX = rcw.x, CY = rcw.y, R = portrait ? halfW() * 0.66 : halfH() * 0.5;
+
+  /* ---- the price ring: the day's 1,440 minute closes around a circle, starting at the top, clockwise */
+  let lo = Infinity, hi = -Infinity; for (const b of bars) { lo = Math.min(lo, b.c); hi = Math.max(hi, b.c); }
+  const ringPts = bars.map((b, i) => { const a = Math.PI / 2 - (i / (N - 1)) * Math.PI * 2 * 0.985, r = R + ((b.c - lo) / (hi - lo) - 0.5) * R * 0.34; return new THREE.Vector3(Math.cos(a) * r + CX, Math.sin(a) * r + CY, 0); });
+  const ring = H.line(ringPts, { width: 2.2, color: 0xf3eeff, gain: 1.6, head: 0.03, headColor: 0xe9d5ff, headGain: 5 });
+  const ringGlow = H.line(ringPts, { width: 10, color: 0xa855f7, gain: 0.4 });
+  rig.add(ringGlow, ring);
+  /* hour ticks inside the ring */
+  const tk = [];
+  for (let i = 0; i < N; i++) if (Math.round(bars[i].t / 60) % 60 === 0) { const a = Math.PI / 2 - (i / (N - 1)) * Math.PI * 2 * 0.985, big = Math.round(bars[i].t / 60) % 360 === 0;
+    const r0 = R * 0.72, r1 = R * (big ? 0.66 : 0.69); tk.push(new THREE.Vector3(Math.cos(a) * r0 + CX, Math.sin(a) * r0 + CY, 0), new THREE.Vector3(Math.cos(a) * r1 + CX, Math.sin(a) * r1 + CY, 0)); }
+  const tg = new THREE.BufferGeometry().setFromPoints(tk);
+  const ticks = new THREE.LineSegments(tg, new THREE.LineBasicMaterial({ color: 0x8b7bb0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  rig.add(ticks);
+  const head = H.sprite(0xf3e8ff, 0.5, 0); rig.add(head);
+
+  /* ---- the lights: every account the PC runs (the hidden paper bot never), in its real state */
+  const bots = (L && L.bots) || [];
+  const STATE = (b) => (b.trade ? { c: 0xff4fa0, w: 'in a trade' } : !b.on ? { c: 0x6b6f76, w: 'off' } : b.armed ? { c: 0x77db89, w: 'armed' } : { c: 0xf5b041, w: 'on, not armed' });
+  const lights = [], NB = Math.min(6, bots.length), col0 = ctx.col();
+  const rowH = portrait ? Math.min(62, ctx.h * 0.074) : Math.min(70, ctx.h * 0.1);
+  const rx = portrait ? col0.x + 34 : ctx.w * 0.62, ry0 = portrait ? ctx.h * 0.6 : ctx.h * 0.5 - (NB - 1) * rowH / 2;
+  bots.slice(0, NB).forEach((b, i) => {
+    const st = STATE(b), sx = rx, sy = ry0 + i * rowH, p = toWorld(sx, sy);
+    const g = new THREE.Group(); g.position.copy(p); scene.add(g);
+    const core = H.sprite(st.c, 0.2, 0), bloom = H.sprite(st.c, 0.8, 0), flash = H.sprite(0xffffff, 0.5, 0);
+    g.add(bloom, core, flash);
+    /* the arc: real progress to its goal (profit / goal); a loss draws in pink the other way */
+    const ar = rowH * 0.36 * (2 * halfH() / ctx.h), fr = b.profit != null && b.goal ? H.clamp(b.profit / b.goal, -1, 1) : null;
+    const base = []; for (let k = 0; k <= 64; k++) { const q = Math.PI / 2 - k / 64 * Math.PI * 2; base.push(new THREE.Vector3(Math.cos(q) * ar, Math.sin(q) * ar, 0)); }
+    const track = H.line(base, { width: 1.2, color: 0x4a4a56, gain: 1 }); g.add(track);
+    let arc = null;
+    if (fr != null && Math.abs(fr) > 0.004) {
+      const pts = []; const m = Math.max(2, Math.round(Math.abs(fr) * 64));
+      for (let k = 0; k <= m; k++) { const q = Math.PI / 2 - Math.sign(fr) * (k / m) * Math.abs(fr) * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(q) * ar, Math.sin(q) * ar, 0)); }
+      arc = H.line(pts, { width: 2.6, color: fr > 0 ? st.c : 0xff4fa0, gain: 1.6 }); g.add(arc);
+    }
+    const name = ctx.tx(b.name, 'font: 500 15px/1.2 Inter, system-ui, sans-serif; color: #f4f2f8;');
+    const words = [st.w, b.profit != null ? (b.profit >= 0 ? '+' : '') + H.usd(b.profit) + (b.funded ? ' profit' : ' so far') : '', b.room != null ? H.usd(b.room) + ' room' : ''].filter(Boolean).join(' · ');
+    const sub = ctx.tx(words, `font: 400 13px/1.2 Inter, system-ui, sans-serif; color: ${b.on ? '#c9c4d6' : '#a3a3ad'};`);
+    lights.push({ b, st, g, p, sx, sy, core, bloom, flash, track, arc, name, sub, at: 1.0 + i * 0.27 });
+  });
+
+  /* ---- words */
+  const price = D.price != null ? ctx.tx(H.pts(D.price), 'font: 200 34px/1 Inter, system-ui, sans-serif; color: #f7f2ff; letter-spacing: -.02em;') : null;
+  const priceK = ctx.tx(D.price != null ? 'NQ now' : 'NQ · yesterday, every minute', 'font: 500 13px/1 Inter, system-ui, sans-serif; color: rgba(243,238,255,.78); letter-spacing: .14em; text-transform: uppercase;');
+  const hdr = D.price != null ? ctx.tx(H.px0(D.price), 'font: 400 12px/16px ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .2em; color: #ededed;') : null;
+  const count = L && L.armed && lights.length ? ctx.tx(`${L.armed.n}/${L.armed.of} armed`, 'font: 400 13px/1 Inter, system-ui, sans-serif; color: #edf0f3;') : null;
+  const wait = !lights.length ? ctx.tx('Waiting for the PC report', 'font: 400 13px/1 Inter, system-ui, sans-serif; color: rgba(243,238,255,.78);') : null;
+  const pill = count ? ctx.tx('', 'width: 0; height: 44px; border-radius: 22px; border: 1px solid rgba(255,255,255,.12); background: rgba(26,27,30,.58); box-sizing: border-box;') : null;
+
+  /* ---- a quiet star field for depth */
+  const SR = H.rng(5), SN = ctx.lite ? 220 : 420, sp = new Float32Array(SN * 3), sc = new Float32Array(SN * 3), ss = new Float32Array(SN);
+  for (let i = 0; i < SN; i++) { sp[i * 3] = (SR() - 0.5) * 50; sp[i * 3 + 1] = (SR() - 0.5) * 70; sp[i * 3 + 2] = -10 - SR() * 40; const v = 0.2 + SR() * 0.5; sc[i * 3] = v * 0.9; sc[i * 3 + 1] = v * 0.88; sc[i * 3 + 2] = v; ss[i] = 3 + SR() * 6; }
+  const stars = H.points(sp, sc, ss); scene.add(stars);
+
+  /* the bot light's dot on the page (trading.html: 24 px column, pill at 92 px, its dot's middle 18 px in) */
+  const col = ctx.col(), DOT = { x: col.x + 18, y: 114 };
+  const T_LINE = 2.8, T_LAND = 3.55, END = DUR - 0.32;
+  const v = new THREE.Vector3(), wp = new THREE.Vector3();
+
+  return {
+    scene, camera,
+    bloom: { strength: 1.2, radius: 0.45, threshold: 0.4 },
+    update(t) {
+      /* the camera: a slow drift; the plane tilts back while the lights wake, then flattens for the landing */
+      const flat = H.easeInOut(H.k(t, T_LINE - 0.3, T_LINE + 0.25));
+      camera.position.set(Math.sin(t * 0.6) * 0.5 * (1 - flat), 0, CAMZ); camera.lookAt(0, 0, 0);
+      rig.position.set(CX, CY, 0); rig.children.forEach((o) => { if (!o.userData.off) { o.position.set(-CX, -CY, 0); o.userData.off = 1; } });
+      rig.rotation.x = H.lerp(-0.55, -0.12, H.easeOut(H.k(t, 0, 2.2))) * (1 - flat);
+      rig.rotation.z = (1 - H.easeOut(H.k(t, 0, 2.4))) * 0.6 * (1 - flat);
+      rig.updateMatrixWorld(true);
+      /* the ring draws on */
+      const rk = H.easeInOut(H.k(t, 0.1, 1.35));
+      ring.material.uniforms.uReveal.value = rk; ringGlow.material.uniforms.uReveal.value = rk;
+      ring.material.uniforms.uHead.value = rk < 1 ? 0.03 : 0;
+      const ringFade = 1 - H.k(t, T_LINE, T_LAND - 0.15);
+      ring.material.uniforms.uOpacity.value = ringFade; ringGlow.material.uniforms.uOpacity.value = ringFade * (0.8 + 0.2 * Math.sin(t * 3));
+      ticks.material.opacity = H.k(t, 0.8, 1.4) * 0.6 * ringFade;
+      const hi = Math.min(N - 1, Math.round(rk * (N - 1)));
+      head.position.copy(ringPts[hi]); head.material.opacity = (rk > 0 && rk < 1 ? 1 : 0) * ringFade; head.scale.setScalar(0.55);
+      stars.material.uniforms.uOpacity.value = H.k(t, 0, 1) * 0.7 * (1 - H.k(t, T_LINE, END) * 0.5);
+      /* the centre: the live price (or what the ring is) */
+      const cs = ctx.project(v.set(CX, CY, 0), camera);
+      const go = H.easeInOut(H.k(t, T_LINE, T_LAND));
+      if (price) {
+        ctx.put(price, H.lerp(cs.x, col.x + 64, go), H.lerp(cs.y + 4, 26, go), H.k(t, 0.45, 0.9) * (1 - H.k(go, 0.4, 0.85)), H.lerp(1, 0.26, go), 0.5, 0.5);
+        ctx.put(hdr, col.x, 18, H.k(go, 0.55, 0.95), 1);
+      }
+      ctx.put(priceK, cs.x, cs.y - (price ? 40 : 0), H.k(t, 0.6, 1.0) * (1 - H.k(t, T_LINE - 0.2, T_LINE + 0.1)), 1, 0.5, 0.5);
+      if (wait) ctx.put(wait, ctx.w / 2, ctx.h * 0.78, H.k(t, 1.2, 1.6) * ringFade, 1, 0.5, 0.5);
+      /* the lights wake one by one, then line up and land on the bot light's dot */
+      const dotW = toWorld(DOT.x, DOT.y);
+      lights.forEach((l, i) => {
+        const on = H.k(t, l.at, l.at + 0.16), dim = l.b.on ? 1 : 0.45;
+        const dk = H.easeInOut(H.k(t, T_LINE + i * 0.06, T_LAND - 0.1 + i * 0.04));
+        l.g.position.lerpVectors(l.p, dotW, dk);
+        l.g.position.x += Math.sin(dk * Math.PI) * (0.35 + i * 0.12);                // a curve in, not a straight slide
+        const pulse = l.b.trade ? 0.75 + 0.25 * Math.sin(t * 9) : 1;
+        l.core.material.opacity = on * pulse * (l.b.on ? 1 : 0.6); l.core.scale.setScalar(H.lerp(0.2, 0.15, dk));
+        l.bloom.material.opacity = on * 0.42 * dim * pulse; l.bloom.scale.setScalar(H.lerp(0.85, 0.45, dk) * (0.92 + 0.08 * Math.sin(t * 2.4 + i)));
+        const fl = H.k(t, l.at, l.at + 0.05) * (1 - H.k(t, l.at + 0.05, l.at + 0.42));
+        l.flash.material.opacity = fl * dim * 0.9; l.flash.scale.setScalar(0.3 + 1.1 * H.k(t, l.at, l.at + 0.42));
+        const arcK = H.easeOut(H.k(t, l.at + 0.06, l.at + 0.6)), af = 1 - H.k(dk, 0, 0.35);
+        l.track.material.uniforms.uOpacity.value = on * 0.9 * af; l.track.material.uniforms.uReveal.value = arcK;
+        if (l.arc) { l.arc.material.uniforms.uOpacity.value = on * af; l.arc.material.uniforms.uReveal.value = arcK; }
+        const wk = H.easeOut(H.k(t, l.at + 0.08, l.at + 0.36)) * (1 - H.k(t, T_LINE - 0.2 + i * 0.05, T_LINE + 0.1 + i * 0.05));
+        const lx = l.sx + rowH * 0.5 + H.lerp(10, 0, wk);
+        ctx.put(l.name, lx, l.sy - 9, wk, 1, 0, 0.5); ctx.put(l.sub, lx, l.sy + 10, wk, 1, 0, 0.5);
+      });
+      /* the landing: the pill's outline and its words where the page has them */
+      if (pill) {
+        const pk = H.easeOut(H.k(t, T_LAND - 0.2, T_LAND + 0.25)), pw2 = H.lerp(44, Math.min(col.w, 287), pk);
+        pill.style.width = pw2.toFixed(1) + 'px';
+        ctx.put(pill, col.x, 92, H.k(t, T_LAND - 0.3, T_LAND - 0.1), 1);
+        ctx.put(count, col.x + 34, 114, H.k(t, T_LAND - 0.05, T_LAND + 0.2), 1, 0, 0.5);
+      }
+    },
+  };
+} });
+</script>
+</body>
+</html>
