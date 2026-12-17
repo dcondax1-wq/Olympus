@@ -1,15 +1,16 @@
 {
- "made": "2026-12-16T01:58",
- "bars_to": "2026-12-14",
- "pc_days_pulled": 53,
- "last_day": "2026-12-09",
+ "made": "2026-12-17T01:51",
+ "bars_to": "2026-12-16",
+ "pc_days_pulled": 56,
+ "last_day": "2026-12-15",
  "totals_usd_by_kind": {
   "MISSED": 1416.14,
   "ONE_POSITION": 101.8,
   "SIZE_TWIN": -104.52,
+  "SIZE": -319.96,
   "SLIPPED": -407.85,
-  "SIZE": -325.89,
-  "UNSEEN": 129.04
+  "UNSEEN": 129.04,
+  "COMBO": 0.2
  },
  "accounts": {
   "z50k": "Zlarior 50K (LIT, Builder 50K eval)",
@@ -540,6 +541,68 @@
      "bot": "MACD",
      "side": "SHORT",
      "detail": "live $-155.4 vs twin at the live size; entry slip $n/a"
+    }
+   ]
+  },
+  {
+   "account": "atlas25",
+   "day": "2026-12-15",
+   "twin_trades": 1,
+   "twin_usd": 0.13,
+   "live_trades": 1,
+   "live_usd": 0.1,
+   "gap_usd": -0.03,
+   "diffs": []
+  },
+  {
+   "account": "z25k2",
+   "day": "2026-12-15",
+   "twin_trades": 0,
+   "twin_usd": 0.0,
+   "live_trades": 1,
+   "live_usd": 0.1,
+   "gap_usd": 0.1,
+   "diffs": [
+    {
+     "account": "z25k2",
+     "day": "2026-12-15",
+     "when": "03:50",
+     "kind": "COMBO",
+     "usd": 0.1,
+     "bot": "ATLAS",
+     "side": "SHORT",
+     "detail": "ATLAS EMA combo lane: live 1 micros (the ATLAS twin BE 0.001R)"
+    }
+   ]
+  },
+  {
+   "account": "z50k",
+   "day": "2026-12-15",
+   "twin_trades": 1,
+   "twin_usd": 0.0,
+   "live_trades": 2,
+   "live_usd": 0.4,
+   "gap_usd": 0.4,
+   "diffs": [
+    {
+     "account": "z50k",
+     "day": "2026-12-15",
+     "when": "Tue Dec 15 06:25",
+     "kind": "SIZE",
+     "usd": 5.93,
+     "bot": "LIT",
+     "side": "LONG",
+     "detail": "live 3 micros vs twin 0 (the twin's own eval balance, not the account's: check the live state)"
+    },
+    {
+     "account": "z50k",
+     "day": "2026-12-15",
+     "when": "03:50",
+     "kind": "COMBO",
+     "usd": 0.1,
+     "bot": "ATLAS",
+     "side": "SHORT",
+     "detail": "ATLAS EMA combo lane: live 1 micros (the ATLAS twin BE 0.001R)"
     }
    ]
   }

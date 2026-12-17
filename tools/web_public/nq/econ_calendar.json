@@ -1,9 +1,9 @@
 {
  "v": 1,
  "kind": "econ-calendar",
- "built": "2026-12-15 21:02 ET",
- "from": "2026-12-15",
- "to": "2026-12-28",
+ "built": "2026-12-16 20:53 ET",
+ "from": "2026-12-16",
+ "to": "2026-12-29",
  "tz": "ET",
  "sources": {
   "events_csv": {
@@ -32,30 +32,6 @@
   }
  },
  "events": [
-  {
-   "date": "2026-12-15",
-   "time": "07:00",
-   "title": "Speech: Vice Chair for Supervision Michelle W. Bowman",
-   "kind": "speech",
-   "impact": "medium",
-   "src": "federalreserve.gov calendar"
-  },
-  {
-   "date": "2026-12-15",
-   "time": "08:30",
-   "title": "PPI (producer inflation)",
-   "kind": "ppi",
-   "impact": "medium",
-   "src": "bls.gov release schedule (fetched 2026-11-17)"
-  },
-  {
-   "date": "2026-12-15",
-   "time": "10:00",
-   "title": "Testimony: Vice Chair for Supervision Michelle W. Bowman",
-   "kind": "speech",
-   "impact": "medium",
-   "src": "federalreserve.gov calendar"
-  },
   {
    "date": "2026-12-16",
    "time": "08:30",

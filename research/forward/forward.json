@@ -1,10 +1,10 @@
 {
  "v": 1,
- "built": "2026-12-16 02:00 UTC",
+ "built": "2026-12-17 01:52 UTC",
  "design": "research/forward/DESIGN.md",
  "fwd_from": "2026-11-23",
- "data_end": "2026-12-14",
- "forward_sessions": 16,
+ "data_end": "2026-12-16",
+ "forward_sessions": 18,
  "bars": {
   "promote": "n >= 20 and z >= -1.0 and sum > 0",
   "demote": "(n >= 10 and z <= -2.0) or sum <= -8.0 R"
@@ -32,7 +32,7 @@
    "sum": 2.26,
    "z": 0.72,
    "status": "watching",
-   "days_in": 16,
+   "days_in": 18,
    "events": [
     {
      "day": "2026-12-01",
@@ -73,7 +73,7 @@
    "sum": 6.46,
    "z": 3.5,
    "status": "watching",
-   "days_in": 16,
+   "days_in": 18,
    "events": [
     {
      "day": "2026-12-03",
@@ -107,7 +107,7 @@
    "sum": 0.1,
    "z": -0.06,
    "status": "watching",
-   "days_in": 16,
+   "days_in": 18,
    "events": [
     {
      "day": "2026-12-04",
@@ -149,7 +149,7 @@
    "sum": -2.9,
    "z": -1.81,
    "status": "watching",
-   "days_in": 16,
+   "days_in": 18,
    "events": [
     {
      "day": "2026-11-30",
@@ -186,12 +186,12 @@
      "2026-11-20"
     ]
    },
-   "n": 4,
-   "mean": -0.0238,
-   "sum": -0.1,
-   "z": -0.22,
+   "n": 8,
+   "mean": -0.1396,
+   "sum": -1.12,
+   "z": -0.51,
    "status": "watching",
-   "days_in": 16,
+   "days_in": 18,
    "events": [
     {
      "day": "2026-12-10",
@@ -215,6 +215,30 @@
      "day": "2026-12-14",
      "t": 1797271200,
      "v": -0.6227,
+     "side": -1
+    },
+    {
+     "day": "2026-12-15",
+     "t": 1797350400,
+     "v": -1.0,
+     "side": -1
+    },
+    {
+     "day": "2026-12-15",
+     "t": 1797355800,
+     "v": 0.2821,
+     "side": -1
+    },
+    {
+     "day": "2026-12-15",
+     "t": 1797361200,
+     "v": -1.0,
+     "side": -1
+    },
+    {
+     "day": "2026-12-15",
+     "t": 1797366600,
+     "v": 0.6964,
      "side": -1
     }
    ],
@@ -242,7 +266,7 @@
    "sum": 0,
    "z": null,
    "status": "watching",
-   "days_in": 16,
+   "days_in": 18,
    "events": [],
    "error": null
   },
@@ -268,7 +292,7 @@
    "sum": 0.0,
    "z": -0.24,
    "status": "watching",
-   "days_in": 16,
+   "days_in": 18,
    "events": [
     {
      "day": "2026-12-02",
@@ -301,7 +325,7 @@
    "sum": 0,
    "z": null,
    "status": "watching",
-   "days_in": 16,
+   "days_in": 18,
    "events": [],
    "error": null
   },
@@ -327,7 +351,7 @@
    "sum": -1.0,
    "z": -1.08,
    "status": "watching",
-   "days_in": 16,
+   "days_in": 18,
    "events": [
     {
      "day": "2026-12-14",
@@ -348,17 +372,17 @@
   "costs": "atlas_twin_r = calibrated fills (entry 12 ticks, stop / market exit 2, target 0, $1.90), JUDGED; atlas_twin_r_1tick = recorded only",
   "rejudge": "2027-02-26",
   "need_sessions": 60,
-  "sessions": 16,
-  "progress": "16 / 60 sessions",
+  "sessions": 18,
+  "progress": "18 / 60 sessions",
   "due": false,
   "atlas_twin": {
-   "on_n": 8,
-   "on_sum_r": 7.186,
-   "on_mean_r": 0.8983,
+   "on_n": 9,
+   "on_sum_r": 7.11,
+   "on_mean_r": 0.79,
    "off_n": 0,
    "off_sum_r": 0,
    "off_mean_r": null,
-   "ungated_sum_r": 7.186
+   "ungated_sum_r": 7.11
   },
   "checks": {
    "off_trades_ge_10": false,
@@ -418,11 +442,11 @@
   "later_need": 15,
   "line": "Order flow ladder step 0 (paper forward): watching. 0 / 30 forward trades, +0.00R avg (needs >= +0.20R). Forward so far: 0 trades, 0 won, +0.0R (1 micro $+0).",
   "sources": [],
-  "built": "2026-12-16 02:00 UTC"
+  "built": "2026-12-17 01:52 UTC"
  },
  "of_confluence": {
   "fwd_from": "2026-11-28",
-  "rows": 0,
+  "rows": 1,
   "ideas": {
    "lit:a": {
     "name": "C-a absorbed-bar entry",
@@ -456,33 +480,33 @@
    },
    "atlas:b": {
     "name": "C-b 1.5x when absorbed",
-    "n": 0,
+    "n": 1,
     "need": 20,
     "gain_usd": 0,
     "gain_wo_best": 0,
     "half_old": 0,
     "half_new": 0,
-    "state": "logging (0 of 20)"
+    "state": "logging (1 of 20)"
    },
    "atlas:c": {
     "name": "C-c hard-flip exit",
-    "n": 0,
+    "n": 1,
     "need": 20,
     "gain_usd": 0,
     "gain_wo_best": 0,
     "half_old": 0,
     "half_new": 0,
-    "state": "logging (0 of 20)"
+    "state": "logging (1 of 20)"
    },
    "atlas:d": {
     "name": "C-d non-adverse entry",
-    "n": 0,
+    "n": 1,
     "need": 20,
     "gain_usd": 0,
     "gain_wo_best": 0,
     "half_old": 0,
     "half_new": 0,
-    "state": "logging (0 of 20)"
+    "state": "logging (1 of 20)"
    }
   }
  }
