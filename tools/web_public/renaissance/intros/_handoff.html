@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>handoff test</title>
+<style>html,body{margin:0;height:100%;background:#0f1012} #page{position:fixed;inset:0;width:100%;height:100%;border:0}
+.dt-intro { position: fixed; inset: 0; z-index: 200; background: transparent; transition: opacity .3s cubic-bezier(.215,.61,.355,1); }
+.dt-intro.is-out { opacity: 0; pointer-events: none; }
+.dt-intro iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: transparent; }
+</style></head><body>
+<iframe id="page" src="../trading.html"></iframe>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), id = q.get('id') || 'trading-a', th = q.get('theme') || 'dark';
+  if (th === 'light') { var pg = document.getElementById('page'); pg.removeAttribute('src'); pg.style.background = '#f3f2ef'; document.body.style.background = '#f3f2ef'; }
+  window.LOG = [];
+  setTimeout(function () {
+    var box = document.createElement('div'), fr = document.createElement('iframe'), done = false, began = false;
+    box.className = 'dt-intro'; box.id = 'dtIntro'; fr.title = 'Trading intro: tap to skip'; fr.src = id + '.html?theme=' + th;
+    fr.setAttribute('allowtransparency', 'true');
+    box.appendChild(fr); document.body.appendChild(box);
+    function end() { if (done) return; done = true; LOG.push('end ' + performance.now()); box.classList.add('is-out'); setTimeout(function () { box.remove(); LOG.push('removed'); }, 400); }
+    addEventListener('message', function (e) {
+      if (e.source !== fr.contentWindow || e.origin !== location.origin || !e.data) return;
+      LOG.push(JSON.stringify(e.data));
+      if (e.data.dr === 'intro-start') began = true; else if (e.data.dr === 'intro-done') end();
+    });
+    setTimeout(function () { if (!began) end(); }, 7000); setTimeout(end, 16000);
+  }, q.get('delay') ? +q.get('delay') : 2500);
+})();
+</script></body></html>

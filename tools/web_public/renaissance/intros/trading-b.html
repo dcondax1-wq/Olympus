@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>Trading intro · Candle canyon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="../../nq/dataroom.json" as="fetch" crossorigin>
+<script src="../names.js"></script>
+</head>
+<!-- Trading intro example B, "Candle canyon" (day-1217-intro-trading): the last three sessions of real 5-minute candles stand as two canyon walls,
+     NQ on the left and ES on the right, each candle on a dark pillar so the wall's skyline IS the price; the real volume of every bar lights the
+     floor (the big-volume bars flare). A fast flight down the canyon along time to "now", a hard stop on the last candle, the live price.
+     Engine: trading-kit.js. Real data only (nq/dataroom.json nq5 + es5, the PC's live price through ren-live.js). -->
+<body>
+<script type="module">
+import { run, THREE, H } from './trading-kit.js?v=1';
+
+const DUR = 4.2;
+run({ id: 'trading-b', dur: DUR, build(ctx) {
+  const { D } = ctx;
+  const nq = D.nq5, es = D.es5.length === nq.length ? D.es5 : null, N = nq.length;
+  const SP = 0.21, L = (N - 1) * SP, WX = 2.15, TOP = 7.6, FLOOR = 0;
+  const range = (rs) => { let lo = Infinity, hi = -Infinity; for (const b of rs) { lo = Math.min(lo, b.l); hi = Math.max(hi, b.h); } return { lo, hi }; };
+  const rn = range(nq), re = es ? range(es) : null;
+  const yN = (p) => 1.3 + (p - rn.lo) / (rn.hi - rn.lo) * TOP, yE = (p) => 1.3 + (p - re.lo) / (re.hi - re.lo) * TOP;
+  const zOf = (i) => -i * SP;
+  const vs = nq.map((b) => b.v).slice().sort((a, b) => a - b), med = vs[Math.floor(vs.length / 2)] || 1;
+  const heat = (v) => H.clamp((v / med - 1.6) / 3.2, 0, 1);                 // 0 = ordinary bar, 1 = a real volume spike (about 5x the median)
+
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x000000);
+  scene.fog = new THREE.Fog(0x000000, 6, 46);
+  const camera = new THREE.PerspectiveCamera(70, ctx.w / ctx.h, 0.05, 200);
+
+  const box = new THREE.BoxGeometry(1, 1, 1);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), scl = new THREE.Vector3(), col = new THREE.Color();
+  const UP = new THREE.Color(0xe8edf7), DN = new THREE.Color(0xa855f7), HOT = new THREE.Color(0xf5e8ff);
+  function wall(rows, yOf, x, dim) {
+    const n = rows.length, bodies = new THREE.InstancedMesh(box, new THREE.MeshBasicMaterial({ fog: true }), n), wicks = new THREE.InstancedMesh(box, new THREE.MeshBasicMaterial({ fog: true }), n),
+      pillars = new THREE.InstancedMesh(box, new THREE.MeshBasicMaterial({ fog: true }), n);
+    rows.forEach((b, i) => {
+      const z = zOf(i), y0 = yOf(Math.min(b.o, b.c)), y1 = Math.max(yOf(Math.max(b.o, b.c)), y0 + 0.035), up = b.c >= b.o, hk = heat(nq[i].v);
+      const k = (up ? 1 : 1) * dim;
+      pos.set(x, (y0 + y1) / 2, z); scl.set(0.42, y1 - y0, SP * 0.72); m4.compose(pos, q, scl); bodies.setMatrixAt(i, m4);
+      col.copy(up ? UP : DN).multiplyScalar(0.4 * k); col.lerp(HOT.clone().multiplyScalar(1.35 * dim), hk * 0.75); bodies.setColorAt(i, col);
+      const w0 = yOf(b.l), w1 = yOf(b.h);
+      pos.set(x, (w0 + w1) / 2, z); scl.set(0.06, Math.max(0.02, w1 - w0), 0.04); m4.compose(pos, q, scl); wicks.setMatrixAt(i, m4);
+      col.copy(up ? UP : DN).multiplyScalar(0.35 * k); wicks.setColorAt(i, col);
+      pos.set(x + (x < 0 ? -0.18 : 0.18), (FLOOR + w0) / 2 - 0.04, z); scl.set(0.78, Math.max(0.01, w0 - FLOOR - 0.08), SP * 0.96); m4.compose(pos, q, scl); pillars.setMatrixAt(i, m4);
+      const g = (0.0045 + 0.012 * hk) * (dim < 1 ? 0.8 : 1); col.setRGB(g * 0.85, g * 0.75, g * 1.25); pillars.setColorAt(i, col);
+    });
+    for (const m of [bodies, wicks, pillars]) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; m.frustumCulled = false; scene.add(m); }
+  }
+  wall(nq, yN, -WX, 1);
+  if (es) wall(es, yE, WX, 0.62);
+
+  /* the floor: one light per bar, as wide and bright as its real volume */
+  const fl = new THREE.InstancedMesh(box, new THREE.MeshBasicMaterial({ fog: true }), N);
+  nq.forEach((b, i) => {
+    const hk = heat(b.v), w = 0.2 + 1.5 * Math.min(1, b.v / (med * 4));
+    pos.set(0, FLOOR - 0.01, zOf(i)); scl.set(w, 0.02, SP * 0.55); m4.compose(pos, q, scl); fl.setMatrixAt(i, m4);
+    const g = 0.015 + 0.09 * Math.min(1, b.v / (med * 3)); col.setRGB(g * 0.8, g * 0.6, g * 1.2); col.lerp(new THREE.Color(0xd8b4fe).multiplyScalar(1.15), hk * 0.9); fl.setColorAt(i, col);
+  });
+  fl.instanceMatrix.needsUpdate = true; fl.instanceColor.needsUpdate = true; fl.frustumCulled = false; scene.add(fl);
+  /* two guide rails along the floor */
+  const rails = H.line([new THREE.Vector3(-1.3, 0, 8), new THREE.Vector3(-1.3, 0, -L - 6)], { width: 1, color: 0x6b5a8c, gain: 0.6 });
+  const rails2 = H.line([new THREE.Vector3(1.3, 0, 8), new THREE.Vector3(1.3, 0, -L - 6)], { width: 1, color: 0x6b5a8c, gain: 0.6 });
+  scene.add(rails, rails2);
+
+  /* session gates: a thin arch where each CME session starts (6 PM ET), with its day */
+  const dayKey = (t) => H.et(t + 6 * 3600, { weekday: 'short', month: 'short', day: 'numeric' });
+  const gates = [];
+  for (let i = 1; i < N; i++) if (dayKey(nq[i].t) !== dayKey(nq[i - 1].t)) {
+    const z = zOf(i) + SP / 2, g = H.line([new THREE.Vector3(-WX - 0.6, 0, z), new THREE.Vector3(-WX - 0.6, TOP + 2.2, z), new THREE.Vector3(WX + 0.6, TOP + 2.2, z), new THREE.Vector3(WX + 0.6, 0, z)], { width: 1.4, color: 0xc4b5fd, gain: 1.2 });
+    scene.add(g); gates.push({ z, el: ctx.tx(dayKey(nq[i].t), 'font: 500 13px/1 Inter, system-ui, sans-serif; color: #f3eeff; letter-spacing: .06em;') });
+  }
+
+  /* "now": the last candle, the price line across the canyon */
+  const last = nq[N - 1], zl = zOf(N - 1), yl = yN(last.c);
+  const nowLine = H.line([new THREE.Vector3(-WX, yl, zl), new THREE.Vector3(WX + 0.4, yl, zl)], { width: 2, color: 0xf5f0ff, gain: 2.4 });
+  nowLine.material.uniforms.uReveal.value = 0; scene.add(nowLine);
+  const nowGlow = H.sprite(0xf3e8ff, 1, 0); nowGlow.position.set(-WX, yl, zl); scene.add(nowGlow);
+
+  const cap = ctx.tx(`NQ and ES · the last ${gates.length + 1} sessions · 5-minute candles`, 'font: 400 13px/1.3 Inter, system-ui, sans-serif; color: rgba(243,238,255,.86); letter-spacing: .03em; white-space: normal; width: 260px; text-shadow: 0 1px 10px #000, 0 0 3px #000;');
+  const big = D.price != null ? ctx.tx(H.pts(D.price), 'font: 200 64px/1 Inter, system-ui, sans-serif; color: #f7f2ff; letter-spacing: -.02em; transform-origin: 50% 50%;') : null;
+  const bigK = D.price != null ? ctx.tx('NQ now', 'font: 500 13px/1 Inter, system-ui, sans-serif; color: rgba(243,238,255,.8); letter-spacing: .14em; text-transform: uppercase;') : null;
+  const hdr = D.price != null ? ctx.tx(H.px0(D.price), 'font: 400 12px/16px ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .2em; color: #ededed;') : null;
+
+  const portrait = ctx.h > ctx.w;
+  const tagS = 'font: 500 13px/1 Inter, system-ui, sans-serif; color: #f3eeff; letter-spacing: .14em;';
+  const tagN = ctx.tx('NQ', tagS), tagE = es ? ctx.tx('ES', tagS) : null;
+  /* a smoothed NQ level for the camera's height (it rides a little under the left wall's skyline) */
+  const sm = nq.map((_, i) => { let s = 0, n = 0; for (let j = Math.max(0, i - 24); j <= Math.min(N - 1, i + 24); j += 3) { s += yN(nq[j].c); n++; } return s / n; });
+  const T_FLY0 = 0.05, T_FLY1 = 3.05, END = DUR - 0.32;
+  const look = new THREE.Vector3();
+  function fly(t) {
+    const k = H.k(t, T_FLY0, T_FLY1), f = k < 0.5 ? 0.5 * Math.pow(2 * k, 2.2) : 1 - 0.5 * Math.pow(2 - 2 * k, 3.2);   // slow in, fast, a long brake
+    const z = H.lerp(7, zl + 6.2, f), i = H.clamp(Math.round(-z / SP), 0, N - 1);
+    const ride = H.lerp(1.4, Math.min(sm[i] * 0.55, 4.2), H.k(t, 0.2, 1.2));
+    const endK = H.easeInOut(H.k(t, 2.55, 3.5));
+    camera.position.set(H.lerp(0.25, 0, endK), H.lerp(ride, yl + (portrait ? 4.2 : 3.2), endK), z + endK * (portrait ? 5.5 : 3.5));
+    look.set(H.lerp(-0.15, 0, endK), H.lerp(ride + 0.9, yl - 1.2, endK), H.lerp(z - 10, zl - 1.5, endK));
+    camera.lookAt(look);
+    camera.rotateZ(Math.sin(k * Math.PI) * 0.05 * (portrait ? 1 : 0.6));   // a slight bank through the fast middle
+    camera.fov = H.lerp(portrait ? 72 : 58, portrait ? 66 : 50, endK) + Math.sin(k * Math.PI) * 6;
+    camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    return k;
+  }
+
+  return {
+    scene, camera,
+    bloom: { strength: 1.1, radius: 0.45, threshold: 0.8 },
+    update(t) {
+      const k = fly(t);
+      scene.fog.near = H.lerp(2, 6, H.k(t, 0, 0.6)); scene.fog.far = H.lerp(14, 46, H.easeOut(H.k(t, 0, 0.9)));
+      /* gate labels: on the top beam of each gate as it comes at us */
+      for (const g of gates) {
+        const p = ctx.project(new THREE.Vector3(0, TOP + 2.45, g.z), camera), d = camera.position.z - g.z;
+        ctx.put(g.el, p.x, p.y, (p.z < 1 && d > 0.5 ? 1 : 0) * H.k(d, 34, 18) * H.k(d, 1.5, 5), H.clamp(10 / Math.max(3, d), 0.8, 1.5), 0.5, 1);
+      }
+      const c = ctx.col();
+      for (const [el, x, y] of [[tagN, -WX, yN(nq[18].h) + 0.5], [tagE, WX, es ? yE(es[18].h) + 0.5 : 0]]) {
+        if (!el) continue; const p = ctx.project(new THREE.Vector3(x, y, zOf(18)), camera);
+        ctx.put(el, H.clamp(p.x, 30, ctx.w - 30), Math.max(p.y, 70), H.k(t, 0.15, 0.4) * (1 - H.k(t, 0.85, 1.1)) * (p.z < 1 ? 1 : 0), 1, 0.5, 1);
+      }
+      ctx.put(cap, c.x, ctx.h - 128, H.k(t, 0.2, 0.6) * (1 - H.k(t, 1.6, 2.0)), 1);
+      /* now */
+      const nk = H.easeOut(H.k(t, 2.95, 3.4));
+      nowLine.material.uniforms.uReveal.value = nk;
+      nowGlow.material.opacity = H.k(t, 2.9, 3.05) * (1 - H.k(t, 3.5, END) * 0.5); nowGlow.scale.setScalar(0.5 + 0.9 * Math.sin(Math.PI * H.k(t, 2.9, 3.5)));
+      if (big) {
+        const ap = H.k(t, 3.0, 3.25), go = H.easeInOut(H.k(t, 3.42, END - 0.04));
+        const p = ctx.project(new THREE.Vector3(0.2, yl, zl), camera);
+        const bx = ctx.w / 2, by = H.clamp(p.y - 70, ctx.h * 0.2, ctx.h * 0.42);
+        ctx.put(big, H.lerp(bx, c.x + 60, go), H.lerp(by, 26, go), ap * (1 - H.k(go, 0.45, 0.85)), H.lerp(1, 0.2, go), 0.5, 0.5);
+        ctx.put(bigK, bx, by - 50, ap * (1 - H.k(t, 3.35, 3.5)), 1, 0.5, 0.5);
+        ctx.put(hdr, c.x, 18, H.k(go, 0.55, 0.95), 1);
+      }
+    },
+  };
+} });
+</script>
+</body>
+</html>
