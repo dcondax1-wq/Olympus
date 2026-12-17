@@ -71,8 +71,16 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-199 entries from docs/TESTED_AND_REJECTED.md, newest first.
+207 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-17 NIGHT own-signal regime switch on tonight's regime-flipping rules ...**
+- **2026-12-17 NIGHT helper CANDIDATES v2.1 testable now ...**
+- **2026-12-17 NIGHT the inventory's last NQ gaps ...**
+- **2026-12-17 NIGHT edge tests: Market Profile on real TPO**
+- **2026-12-17 NIGHT Dalton next-day setups never tested before ...**
+- **2026-12-17 NIGHT helper candidate C08, drift before 10:00 ET releases**
+- **2026-12-17 NIGHT helper candidate C06 NQ + ES noise-area momentum basket ...**
+- **2026-12-17 NIGHT NQ minis instead of micros as a cost lever**
 - **2026-12-15 night LIT slump pause / size-down rules ...** · [[Zlarior (LIT)]]
 - **2026-12-15 NIGHT esmarket: ES** · [[Zlarior (LIT)]], [[ATLAS]]
 - **2026-12-15 NIGHT 1215 sessions, one extra NQ session slot on top of the live ...** · [[Zlarior (LIT)]]
