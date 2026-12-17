@@ -4,6 +4,7 @@ running bot, and then get the data").
 
     python tools/agency_bot.py                      the nightly run (same as: python -m agency.bot run)
     python -m agency.bot run --no-network           offline: only the lead files already in the repo, no site checks
+    python -m agency.bot sheet                      only your private sheet (drafts + phones) for the leads the Agency tab shows
     python -m agency.bot status                     the pipeline: counts by stage, $ value, the next steps to the first $
     python -m agency.bot mark <lead id> <stage>     record what YOU did: approved, sent, replied, call, won, lost, skipped, dnc
     python -m agency.bot import <file.json>         the Agency tab's Approve / Skip taps (its "Export my decisions" button)
@@ -1165,6 +1166,9 @@ def today_html(day: str, area: dict, drafts: list, leads_by_id: dict, state: dic
                        f"<p class=s>Subject: <b>{esc(m['subject'])}</b></p><pre>{esc(m['body'])}</pre>"
                        f"<button type=button data-copy>Copy</button></details>" for m in d["messages"])
         tel = f"<a class=btn href=\"tel:+1{esc(L.get('phone10'))}\">Call {esc(L.get('phone'))}</a>" if L.get("phone10") else ""
+        q = urllib.parse.quote_plus(f"{L.get('name', '')} {L.get('town', '')} MD")
+        tel += (f"<a class=btn2 href=\"https://www.google.com/search?q={q}\" rel=\"noopener noreferrer\" target=_blank>Search Google</a>"
+                f"<a class=btn2 href=\"https://www.google.com/maps/search/?api=1&amp;query={q}\" rel=\"noopener noreferrer\" target=_blank>Maps</a>")
         mail = f"<span class=to>To: {esc(d['to_email'])}</span>" if d.get("to_email") else ""
         cards.append(f"<article><h2>{esc(L.get('name'))}</h2><p class=m>{esc(L.get('trade'))} \u00b7 {esc(L.get('town'))} \u00b7 score "
                      f"{esc(L.get('score'))} \u00b7 {esc(STAGE_LABEL.get(e.get('stage'), ''))} \u00b7 {esc((L.get('package') or {}).get('name'))}</p>"
@@ -1185,7 +1189,8 @@ article{{background:#fff;border:1px solid #dfe2ea;border-radius:14px;padding:16p
 pre{{white-space:pre-wrap;background:#f3f4f8;border-radius:10px;padding:12px;font:15px/1.5 system-ui,sans-serif}}
 button,.btn{{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #c9cedb;background:#fff;
 color:#15171a;font:600 15px system-ui,sans-serif;text-decoration:none;margin:4px 8px 4px 0;cursor:pointer}}
-.btn{{background:#1d5fd1;color:#fff;border-color:#1d5fd1}}.warn{{color:#8a3b00;font-size:14px}}summary{{min-height:44px;display:flex;align-items:center;gap:8px;padding:6px 0;line-height:1.35;cursor:pointer;font-weight:600;list-style:none}}summary::-webkit-details-marker{{display:none}}summary::before{{content:'\u25b8';color:#1d5fd1}}details[open]>summary::before{{content:'\u25be'}}
+.btn{{background:#1d5fd1;color:#fff;border-color:#1d5fd1}}.btn2{{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;
+border-radius:10px;border:1px solid #c9cedb;background:#fff;color:#1d4fb0;font:600 15px system-ui,sans-serif;text-decoration:none;margin:4px 8px 4px 0}}.warn{{color:#8a3b00;font-size:14px}}summary{{min-height:44px;display:flex;align-items:center;gap:8px;padding:6px 0;line-height:1.35;cursor:pointer;font-weight:600;list-style:none}}summary::-webkit-details-marker{{display:none}}summary::before{{content:'\u25b8';color:#1d5fd1}}details[open]>summary::before{{content:'\u25be'}}
 ol li.done{{color:#4a5060;text-decoration:line-through}}ol li.now{{font-weight:700}}.to{{font-size:14px;color:#4a5060}}code{{font-size:13px}}
 </style></head><body><main><h1>Today's drafts: {esc(area['label'])}</h1>
 <p class=s>PRIVATE: phones, emails and drafts. Do not upload or share this file. {esc(NEVER)}</p>
@@ -1227,7 +1232,8 @@ def run(args) -> int:
     state = rj(os.path.join(priv, "state.json")) or new_state()
     if state.get("kind") != "olympus-agency":
         state = new_state()
-    seeded = seed_from_public(state, args.public_out) if (args.public_out and not state.get("leads")) else 0
+    seed_path = getattr(args, "seed_from", None) or args.public_out or PUBLIC_OUT
+    seeded = seed_from_public(state, seed_path) if not state.get("leads") else 0
     from agency import config as CFG
     cfg = CFG.load(args.config) if args.config else CFG.load()
     me = sender(cfg)
@@ -1571,6 +1577,14 @@ def parser():
     m.add_argument("lead", help="the lead id (from today.html) or a unique part of the business name")
     m.add_argument("stage", choices=[s for s in STAGE_IDS if s not in ("new",)])
     m.add_argument("--note", default="")
+    sh = sub.add_parser("sheet", help="only the private approval sheet (data/agency_bot/today.html) for the leads the Agency tab shows: "
+                                      "adds nothing, checks nothing, writes no public file (the PC's morning command)", parents=[common])
+    sh.add_argument("--area", default=DEFAULT_AREA, choices=sorted(AREAS))
+    sh.add_argument("--sources", default="towns,counties,overture")
+    sh.add_argument("--no-network", dest="network", action="store_false")
+    sh.add_argument("--config", default=None)
+    sh.add_argument("--today", default=None, help=argparse.SUPPRESS)
+    sh.add_argument("--quiet", action="store_true")
     i = sub.add_parser("import", help="apply the Agency tab's exported Approve / Skip decisions", parents=[common])
     i.add_argument("file")
     sub.add_parser("status", help="the pipeline in a few lines", parents=[common])
@@ -1582,6 +1596,11 @@ def main(argv=None) -> int:
     if not argv or (argv[0].startswith("-") and argv[0] not in ("-h", "--help")):
         argv = ["run"] + argv                     # no command = the nightly run
     args = parser().parse_args(argv)
+    if args.cmd == "sheet":
+        for k, v in (("check", 0), ("guess", 0), ("daily", 0), ("top", 12), ("keep", 300), ("include_ok_sites", False), ("public_out", ""),
+                     ("seed_from", PUBLIC_OUT)):
+            setattr(args, k, v)
+        return run(args)
     return {"run": run, "mark": mark, "import": import_decisions, "status": status}[args.cmd](args)
 
 

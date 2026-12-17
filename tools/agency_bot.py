@@ -5,6 +5,7 @@ never calls anyone and never spends money: every draft waits for the owner's OK 
 
     python tools/agency_bot.py                  the nightly run (= python -m agency.bot run)
     python tools/agency_bot.py --no-network     offline: the lead files in the repo only
+    python tools/agency_bot.py sheet            your private drafts + phones (data/agency_bot/today.html) for the leads the Agency tab shows
     python tools/agency_bot.py status           the pipeline and the next steps
     python tools/agency_bot.py mark <id> sent   record what you did (approved, sent, replied, call, won, lost, skipped, dnc)
 

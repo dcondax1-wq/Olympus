@@ -369,6 +369,20 @@ def whole_run():
             finally:
                 B.PUBLIC_OUT = keep_pub
             stpc = json.load(open(os.path.join(pc, "state.json"), encoding="utf-8"))
+            shd = os.path.join(tmp, "pc-sheet")
+            before = open(pub, "rb").read()
+            B.PUBLIC_OUT, keep_pub2 = pub, B.PUBLIC_OUT
+            try:
+                scode, sout = run_bot(["sheet", "--no-network", "--sources", "towns,counties", "--today", "2026-12-21", "--private-dir", shd, "--suppress", sup])
+            finally:
+                B.PUBLIC_OUT = keep_pub2
+            sh_html = open(os.path.join(shd, "today.html"), encoding="utf-8").read()
+            stsh = json.load(open(os.path.join(shd, "state.json"), encoding="utf-8"))
+            check("b. 'sheet' (the PC's morning command): the private sheet for exactly the leads the Agency tab shows, with tap-to-call and "
+                  "a one-tap Google check; adds no lead, writes no public file",
+                  scode == 0 and open(pub, "rb").read() == before and "tel:+1" in sh_html and "google.com/search?q=" in sh_html
+                  and set(stsh["leads"]) == set(json.load(open(pub, encoding="utf-8")) and {q["id"] for q in doc6["queue"]} | {t["id"] for t in doc6["top"] if t["stage"] != "pool"})
+                  and "0 new in the pipeline" in sout, sout[-300:])
             check("b. mark on a machine with no pipeline yet picks the leads up from the public file and records your step",
                   mcode == 0 and stpc["leads"][some]["stage"] == "approved" and len(stpc["leads"]) >= len(q_before), mout)
         finally:

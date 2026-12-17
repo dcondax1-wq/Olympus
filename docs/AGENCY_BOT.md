@@ -11,11 +11,15 @@ waits for your OK, and you send it yourself.
 |---|---|
 | The nightly run | `python tools/agency_bot.py` (same as `python -m agency.bot run`) |
 | Offline (repo files only, no site checks) | `python tools/agency_bot.py --no-network` |
+| Your private drafts + phones for the leads the Agency tab shows (PC, mornings) | `python tools/agency_bot.py sheet`, then open `data/agency_bot/today.html` |
 | Where things stand | `python tools/agency_bot.py status` |
 | You approved / sent / got a reply / booked a call / won / lost | `python tools/agency_bot.py mark <lead id> approved` (`sent`, `replied`, `call`, `won`, `lost`, `skipped`, `dnc`) |
 | The Agency tab's Approve / Skip taps | Agency tab > Export my decisions, then `python tools/agency_bot.py import agency-decisions-<day>.json` |
 
-**Schedule it nightly** (about 2 minutes, safe to repeat, a dead network or a missing source never stops it):
+**Schedule it nightly** (about 3 minutes, safe to repeat, a dead network or a missing source never stops it).
+Recommended split: the nightly run in the cloud keeps the Agency tab fresh with zero effort; on the PC each morning `python tools/agency_bot.py sheet`
+(about 30 seconds) writes your private sheet with the drafts and phone numbers for exactly the leads the tab shows, and your `mark` / `import`
+steps land there.
 `python tools/agency_bot.py --check 60 --guess 40 --daily 10`
 On the PC: a Windows scheduled task at about 02:30 ET (the private pipeline file then lives on the PC). In the cloud: a fresh session
 each night runs `pip install duckdb` (for the newest Overture release; without it the repo's lead files are used) and the same line,
