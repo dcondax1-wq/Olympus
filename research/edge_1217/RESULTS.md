@@ -244,7 +244,7 @@ cdcc7479..6e5d962e): the three testable now (C11, C20, C23) tested above, 0 of 1
 MYM), C02 (pit-open drive on gold / crude), C03 (crude EIA Wednesday), C07 (FX-fix cycle), C09 (6E London Asian-range break),
 C10 (round-number cascades / bounces) need the owner's other-market export: **needs-data**. C04 / C05 need the PC's tick year
 (NQ / ES order flow): **needs-data**. v2 / v2.1 landed early (22:40-23:00 ET): its testable ideas are section 1e, its market rules
-are wired (section 4).
+are wired (section 4). v3 (03:00) and FINAL (a700d5c7, 04:00): no new candidates; "nothing left our NQ / ES data can test".
 
 ## 6. What data would change this verdict (and the owner's hands-only steps)
 Nothing tested tonight passes; on NQ bars the honest reading is that the remaining edges are regime bets (works in 2021-25 or in
