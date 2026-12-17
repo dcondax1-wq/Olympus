@@ -1,5 +1,5 @@
 """THE PLANNER, Executive Monochrome (Weekly Command, day-wcmd 2026-12-14; it replaced the OLYMPUS NIGHT / light switch of
-night-planner 2026-12-13): renaissance/planner.html + wc.css + plan.css + planner.js + planui.js.
+night-planner 2026-12-13; night 12-17: one theme block at the top of wc.css, the plan.css names are aliases of it): renaissance/planner.html + wc.css + plan.css + planner.js + planui.js.
 
     python -X utf8 -m tests.test_planner_pro            (about 1 min; no network: every request off the local port is aborted)
     PLANNER_SHOTS=<dir> python -X utf8 -m tests.test_planner_pro      also saves Weekly, Daily and Focus Day, 390x844 @2x
@@ -9,8 +9,9 @@ a. static: light only, set in the markup (<html data-theme="light">, status bar 
    primary button ink >= 4.5:1; calendar colour bars >= 3:1; no text faded with opacity; only planui.js touches storage.
 b. Chromium 390x844 (New York time, the clock pinned to noon, FIXTURE entries + a FIXTURE PC report): a light AND a dark phone both
    open the light page at the first frame (no flash), an old saved 'dark' choice is ignored; private mode (storage throws) still draws;
-   on Weekly, Daily, Focus Day and 4 sheets (search, quick create, a task, the plan): 0 page errors, no sideways scroll, every tap >= 44 px,
-   every visible text >= 4.5:1 on what is behind it (gradients: the worst stop); the departments (Tasks, Goals, More) the same.
+   on Week, Today, the day blocks and 4 sheets (search, quick create = the Add button, a task, the plan): 0 page errors, no sideways scroll, every tap >= 44 px,
+   every visible text >= 4.5:1 on what is behind it (gradients: the worst stop) and >= 12 px (row names >= 16 px; night 12-17); the
+   departments (Later, Goals, More) the same.
 """
 from __future__ import annotations
 
@@ -54,7 +55,20 @@ def ratio(a, b):
 
 
 def tokens(block):
-    return {k: v.strip() for k, v in re.findall(r"--([\w-]+)\s*:\s*(#[0-9a-fA-F]{6})\b", block)}
+    """every --token of the block as a hex colour; night 12-17: the theme block defines each colour once and the plan.css names are
+    aliases (--bg: var(--wc-bg)), so an alias is followed to its colour"""
+    raw = {k: v.strip() for k, v in re.findall(r"--([\w-]+)\s*:\s*([^;{}]+);", block)}
+
+    def res(k, seen=()):
+        v = raw.get(k)
+        if v is None or k in seen:
+            return None
+        m = re.fullmatch(r"var\(--([\w-]+)\)", v)
+        if m:
+            return res(m.group(1), seen + (k,))
+        m = re.match(r"(#[0-9a-fA-F]{6})\b", v)
+        return m.group(1) if m else None
+    return {k: x for k in raw for x in [res(k)] if x}
 
 
 def static():
@@ -145,6 +159,22 @@ CONTRAST = r"""() => {
 }"""
 
 
+SIZES = r"""() => {   // night 12-17 (owner: "everything very easily read"; house rules research/design/1217/BRIEF.md): every visible text >= 13 px
+  // (12 px only in the site's own chrome: the tab bar labels, the bot pill); a row's name (.wc-row .t) >= 17 px
+  const small = [], rows = []; let n = 0;
+  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: (t) => (t.nodeValue.trim() ? 1 : 3) });
+  for (let t = tw.nextNode(); t; t = tw.nextNode()) {
+    const e = t.parentElement; if (!e || e.closest('script, style, noscript, option, .vh')) continue;
+    const r = document.createRange(); r.selectNodeContents(t); const R = r.getBoundingClientRect(); if (R.width < 1 || R.height < 1) continue;
+    const cs = getComputedStyle(e); if (cs.visibility === 'hidden') continue;
+    const fs = parseFloat(cs.fontSize); n++;
+    if (fs < (e.closest('.tabbar, [data-botlight]') ? 11.95 : 12.95)) small.push(`${t.nodeValue.trim().slice(0, 24)} [${(e.className && e.className.baseVal == null ? e.className : e.tagName) || e.tagName}] ${fs}px`);
+    if (e.closest('.wc-row .t') && fs < 16.95) rows.push(`${t.nodeValue.trim().slice(0, 24)} ${fs}px`);
+  }
+  return { n, small, rows };
+}"""
+
+
 def ny_noon():
     return D.datetime.combine(D.datetime.now(ZoneInfo(TZ)).date(), D.time(12, 0), tzinfo=ZoneInfo(TZ))
 
@@ -209,17 +239,21 @@ def browser():
             ctx, p, errs, off = page(init=PRIVATE)
             opened(p)
             v = p.inner_text("#view")
-            check("b. private mode (every storage call throws): Weekly still draws with its empty states, 0 page errors", "Weekly Review" in v and "Priorities" in v and not errs, (v[:200], errs[:3]))
+            check("b. private mode (every storage call throws): the week still draws with its empty states, 0 page errors", "Review the week" in v and "Priorities" in v and not errs, (v[:200], errs[:3]))
             ctx.close()
 
             # 3. every view and 4 sheets: errors, sideways, taps, contrast
             ctx, p, errs, off = page(storage=S)
             bad_all, n_all, issues = [], 0, []
+            small_all, n_sz = [], 0
             for v in ("weekly", "daily", "daily/focus"):
                 opened(p, v)
                 r = p.evaluate(CONTRAST)
                 n_all += r["n"]
                 bad_all += [f"{v}: {x}" for x in r["bad"]]
+                z = p.evaluate(SIZES)
+                n_sz += z["n"]
+                small_all += [f"{v}: {x}" for x in z["small"] + z["rows"]]
                 tp, side = AK.taps(p), AK.no_sideways(p)
                 if tp or not side:
                     issues.append((v, tp[:4], side))
@@ -234,6 +268,9 @@ def browser():
                 r = p.evaluate(CONTRAST)
                 n_all += r["n"]
                 bad_all += [f"sheet {name}: {x}" for x in r["bad"]]
+                z = p.evaluate(SIZES)
+                n_sz += z["n"]
+                small_all += [f"sheet {name}: {x}" for x in z["small"] + z["rows"]]
                 tp = AK.taps(p)
                 if tp:
                     issues.append(("sheet", name, tp[:4]))
@@ -242,13 +279,16 @@ def browser():
             pe = [x for x in errs if "Failed to load" not in x]
             check("b. Weekly, Daily, Focus Day and 4 sheets (search, quick create, a task, the plan): 0 page errors, no sideways scroll, every tap >= 44 px", not pe and not issues, (pe[:3], issues[:4]))
             check(f"b. Weekly, Daily, Focus Day and the sheets: every visible text >= 4.5:1 on what is behind it, the tab bar included ({n_all} texts measured)", n_all > 300 and not bad_all, bad_all[:8])
-            bad_d, n_d = [], 0
+            check(f"b. Week, Today, the day blocks and the sheets: every visible text >= 13 px (12 in the tab bar / bot pill) and every row name >= 17 px ({n_sz} texts measured; night 12-17)", n_sz > 300 and not small_all, small_all[:8])
+            bad_d, n_d, small_d = [], 0, []
             for v in ("tasks", "goals", "more", "more/calendar", "more/settings"):
                 opened(p, v)
                 r = p.evaluate(CONTRAST)
                 n_d += r["n"]
                 bad_d += [f"{v}: {x}" for x in r["bad"]]
-            check(f"b. the departments (Tasks, Goals, More, Calendar, Settings): every visible text >= 4.5:1 ({n_d} texts measured)", n_d > 100 and not bad_d, bad_d[:8])
+                small_d += [f"{v}: {x}" for x in p.evaluate(SIZES)["small"]]
+            check(f"b. the departments (Later, Goals, More, Calendar, Settings): every visible text >= 4.5:1 ({n_d} texts measured)", n_d > 100 and not bad_d, bad_d[:8])
+            check("b. the departments (Later, Goals, More, Calendar, Settings): every visible text >= 13 px (12 in the tab bar / bot pill; night 12-17)", not small_d, small_d[:8])
             off2 = [u for u in off if "fonts.g" not in u]
             check("b. only local requests (+ Google Fonts) the whole run", not off2, off2[:3])
             ctx.close()

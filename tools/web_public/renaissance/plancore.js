@@ -111,6 +111,100 @@ export function etEpoch(day, hhmm) {
 }
 export function etToLocal(day, hhmm) { const t = new Date(etEpoch(day, hhmm)); return { day: dayOf(t), time: `${pad(t.getHours())}:${pad(t.getMinutes())}` }; }
 
+/* ------------------------------------------------------------------ the bots' trading windows (Today's Time blocks, night 12-17; read-only, pure) */
+/** the 50K bot's usual entry hours and the NQ cash session, New York time, weekdays (engine/live_board.py LIT_WINDOW; renaissance/twowords.js) */
+export const LIT_HOURS = ['02:00', '15:30'];
+export const CASH_HOURS = ['09:30', '16:00'];
+/** a PC report window line -> { open, wd ('mon'..'sun' | ''), a, z (New York 'HH:MM') } | null:
+ *  'next entry window Thu 02:00-15:30 ET' | 'entry window open until 15:30 ET' | 'open now, closes 15:30 ET'; anything else -> null.
+ *  A window that ends at 24:00 ends at 23:59. */
+export function parseWindow(text) {
+  const s = String(text || ''), hm = (h, m) => (Number(h) >= 24 ? '23:59' : `${String(h).padStart(2, '0')}:${m}`);
+  let m = /(?:open until|closes)\s+(\d{1,2}):(\d{2})\s*ET/i.exec(s);
+  if (m) return { open: true, wd: '', a: '', z: hm(m[1], m[2]) };
+  m = /\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\.?\s+(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})\s*ET/i.exec(s);
+  if (m) return { open: false, wd: m[1].slice(0, 3).toLowerCase(), a: hm(m[2], m[3]), z: hm(m[4], m[5]) };
+  return null;
+}
+/** New York's date and minute at an instant (ms) */
+export function etAt(ms) {
+  try {
+    const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(ms));
+    const g = (k) => (p.find((x) => x.type === k) || {}).value, date = `${g('year')}-${g('month')}-${g('day')}`;
+    if (validDay(date)) return { date, min: (Number(g('hour')) % 24) * 60 + Number(g('minute')) };
+  } catch (e) { /* no Intl time zones: below */ }
+  const d = new Date(ms); return { date: dayOf(d), min: d.getHours() * 60 + d.getMinutes() };
+}
+/** the New York date of a local day (New York's date at the phone's local noon) */
+export function etDayOf(day) { const [y, m, d] = day.split('-').map(Number); return etAt(new Date(y, m - 1, d, 12, 0).getTime()).date; }
+/** the bots' rows on a local day for Today's Time blocks; one row per bot: the window on now, else the next one that day, else the last one.
+ *  cards = the live model's { lit, atlas } (each .window = { open, text }; pass null when the PC report is old) ; today / nowMin = the phone's
+ *  day and minute; name = the 50K bot's display name. Never the hidden bot. Works in real instants, so a phone west of New York sees the
+ *  window that starts the evening before (a window crossing the phone's midnight carries aOff -1 / zOff +1).
+ *  The 50K bot: its usual hours on New York weekdays; the PC report's line only for the one date it names (an open window: today's end;
+ *  'next ... Fri': that Friday's hours, and no window on the weekdays before it, a holiday, unless today's already passed). ATLAS: only from
+ *  the report (its members' hours change); with no ATLAS window on the day it says 'Done for today' (next window the next trading day) or
+ *  'Not today'. The NQ cash session last. -> { weekend, rows: [{ name, a, z, aOff, zOff, state 'now'|'later'|'done'|'off', src, note, market }] } */
+export function botWindows(cards, day, today, nowMin, name) {
+  if (!validDay(day) || !validDay(today)) return { weekend: false, rows: [] };
+  const lms = (d, min) => { const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd, Math.floor(min / 60), min % 60).getTime(); };
+  const D0 = lms(day, 0), D1 = lms(addDays(day, 1), 0), NOW = lms(today, num(nowMin) || 0), et = etAt(NOW), etNow = et.date;
+  const wk = (d) => { const w = dow(d); return w >= 1 && w <= 5; };
+  const nextTrading = (d) => { let x = addDays(d, 1); while (!wk(x)) x = addDays(x, 1); return x; };
+  const dateOf = (wd) => { for (let k = 0; k < 7; k++) { const x = addDays(etNow, k); if (WD[dow(x)].toLowerCase() === wd) return x; } return ''; };
+  const win = (k) => { const c = cards && typeof cards === 'object' ? cards[k] : null; return c && c.window && typeof c.window === 'object' ? parseWindow(c.window.text) : null; };
+  const span = (X, a, z, src, extra) => ({ s: a ? etEpoch(X, a) : -Infinity, e: etEpoch(X, z), src, ...(extra || {}) });
+  const local = (ms) => { const d = new Date(ms); return { day: dayOf(d), time: `${pad(d.getHours())}:${pad(d.getMinutes())}` }; };
+  const cands = [-1, 0, 1].map((k) => addDays(etDayOf(day), k));
+  /* one row per bot: on now, else the next one that day, else the last one that ended */
+  const pick = (list) => {
+    const on = list.filter((w) => w.e > D0 && w.s < D1);
+    return on.find((w) => NOW >= w.s && NOW < w.e && !w.over) || on.filter((w) => w.s > NOW).sort((x, y) => x.s - y.s)[0] || on.filter((w) => w.e <= NOW || w.over).sort((x, y) => y.e - x.e)[0] || null;
+  };
+  const rows = [];
+  const push = (nm, w, market) => {
+    if (!w) return;
+    const A1 = Number.isFinite(w.s) ? local(w.s) : null, Z1 = local(w.e);
+    const state = w.over || NOW >= w.e ? 'done' : NOW >= w.s ? 'now' : 'later';
+    rows.push({ name: nm, a: A1 ? A1.time : '', z: Z1.time, aOff: A1 && A1.day < day ? -1 : 0, zOff: Z1.day > day ? 1 : 0, state, src: w.src, note: '', market: !!market });
+  };
+  /* the 50K bot */
+  const lw = win('lit'), R = lw && lw.wd ? dateOf(lw.wd) : '', lit = [];
+  let litNone = '';
+  for (const X of cands) {
+    if (!wk(X)) continue;
+    if (lw && lw.open && X === etNow) lit.push(span(X, LIT_HOURS[0], lw.z, 'PC report'));
+    else if (R && X === R) lit.push(span(X, lw.a, lw.z, 'PC report'));
+    else if (R && X >= etNow && X < R) {
+      if (X === etNow && et.min >= toMin(LIT_HOURS[0])) lit.push(span(X, LIT_HOURS[0], LIT_HOURS[1], 'PC report', { over: true }));   // today's window has passed
+      else if (X === etDayOf(day)) litNone = X;   // the report's next window is later: none on this date (a holiday)
+    } else lit.push(span(X, LIT_HOURS[0], LIT_HOURS[1], 'usual hours'));
+  }
+  const lp = pick(lit);
+  if (lp) push(name || 'The 50K bot', lp);
+  else if (litNone) rows.push({ name: name || 'The 50K bot', a: '', z: '', aOff: 0, zOff: 0, state: 'off', src: 'PC report', note: 'No entry window on this day', market: false });
+  /* ATLAS */
+  const aw = win('atlas'), atl = [];
+  if (aw) for (const X of cands) {
+    if (!wk(X)) continue;
+    if (aw.open && X === etNow) atl.push(span(X, '', aw.z, 'PC report'));
+    else if (!aw.open && aw.wd && X === dateOf(aw.wd)) atl.push(span(X, aw.a, aw.z, 'PC report'));
+  }
+  const ap = pick(atl);
+  if (ap) push('ATLAS', ap);
+  else if (aw && !aw.open && aw.wd && day === today && wk(etNow)) {
+    const Rn = dateOf(aw.wd), a1 = Rn ? local(etEpoch(Rn, aw.a)) : null, z1 = Rn ? local(etEpoch(Rn, aw.z)) : null;
+    if (Rn) {
+      const when = `${WD[dow(a1.day)]} ${fmtTime(a1.time)} – ${fmtTime(z1.time)}`, done = Rn === nextTrading(etNow);
+      rows.push({ name: 'ATLAS', a: '', z: '', aOff: 0, zOff: 0, state: done ? 'done' : 'off', src: 'PC report', note: `${done ? 'Done for today' : 'Not today'}. Next window ${when}`, market: false });
+    }
+  }
+  /* the NQ cash session */
+  const cash = cands.filter(wk).map((X) => span(X, CASH_HOURS[0], CASH_HOURS[1], 'regular hours, holidays not checked'));
+  push('NQ market (cash session)', pick(cash), true);
+  const weekend = !rows.some((r) => r.state !== 'off') && !wk(etDayOf(day));
+  return weekend ? { weekend: true, rows: [] } : { weekend: false, rows };
+}
 /* ------------------------------------------------------------------ tasks: one store, backward compatible */
 const cleanTags = (t) => {
   const out = [], src = Array.isArray(t) ? t : typeof t === 'string' ? t.split(/[\s,]+/) : [];

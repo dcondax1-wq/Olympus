@@ -1,14 +1,16 @@
-/* WEEKLY COMMAND: the Olympus Planner shell (owner directive 2026-12-14, references 01-05; was PROJECT MOMENTUM, 2026-12-09).
- * Five destinations under one header: Weekly (the landing page, wcweek.js) · Daily (+ Focus Day, wcday.js) · Tasks (wctasks.js) · Goals
- * (wcgoals.js) · More (wcmore.js: Calendar, Projects, Focus, Habits, Financial Goals, Notes, Decisions, Reviews, Opportunities, Analytics,
- * Personal Development, Settings). Hash routes #weekly #daily #daily/focus #tasks #goals #more #more/<dept>; the old ones (#today #cal
- * #projects #focus #habits #review #settings) still land in the right place. The other departments load on demand; a missing or broken
- * one shows a clean placeholder and the rest keeps working. One bottom bar only: the global Olympus tab bar (restyled on this page).
+/* THE PLANNER shell (Weekly Command look, owner directive 2026-12-14; reorganised night 12-17 for "more organized ... easily read").
+ * Five destinations under one header, the order a busy day reads: Today (the landing page: next up, the must-dos, the time blocks with the
+ * bots' trading windows, today's tasks; wcday.js, + the block view #daily/focus) · Week (the 7-day strip, events, priorities, goals, what is
+ * due; wcweek.js) · Goals (wcgoals.js) · Later (the backlog: upcoming, inbox, waiting, someday; wctasks.js) · More (wcmore.js: Calendar,
+ * Projects, Focus, Habits, Financial Goals, Notes, Decisions, Reviews, Opportunities, Analytics, Personal Development, Settings).
+ * Hash routes #daily #daily/focus #weekly #tasks #goals #more #more/<dept>; the old ones (#today #cal #projects #focus #habits #review
+ * #settings) still land in the right place; no hash = Today. The departments load on demand; a missing or broken one shows a clean
+ * placeholder and the rest keeps working. One bottom bar only: the global Olympus tab bar (restyled on this page); the Add button above it.
  * Reads: his entries on this phone (plancore.js keys), the live model from ren-live.js ('ren:data'), nq/news_week.json (the economic
  * calendar), his Money savings goals (fincore.js). Writes: only this phone's storage (planui.js). No sample data anywhere. */
 import * as C from './plancore.js?v=3';
 import * as F from './fincore.js?v=1';
-import { A, h, $, clear, now, load, save, backup, commit, snap, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, toast, icon, ico, quickAdd, savedEl, localEpoch, openTask,
+import { A, h, $, clear, now, load, save, backup, commit, snap, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, toast, icon, ico, quickAdd, savedEl, savedNote, localEpoch, openTask,
   wcPanel, wcBtn, wcEmpty, textSheet } from './planui.js?v=3';
 import { renderCal, openEvent, openItem } from './plancal.js?v=4';
 import { renderProjects, openGoal, openProject } from './plangoal.js?v=3';
@@ -18,10 +20,20 @@ import { renderDaily } from './wcday.js?v=2';
 
 /* ------------------------------------------------------------------ routes */
 const MAIN = {
-  weekly: { title: 'Weekly Command', sub: 'Plan • Prioritize • Execute' }, daily: { title: 'Daily Command', sub: 'Plan • Focus • Execute' },
-  tasks: { title: 'Tasks', sub: 'Capture • Organize • Complete' }, goals: { title: 'Goals', sub: 'Objectives • Projects • Progress' }, more: { title: 'More', sub: 'Every department of your planner' },
+  daily: { title: 'Today', sub: '' }, weekly: { title: 'This week', sub: '' }, tasks: { title: 'Later', sub: 'Upcoming, inbox, waiting and someday' },
+  goals: { title: 'Goals', sub: 'What the days and weeks add up to' }, more: { title: 'More', sub: 'Calendar, projects, habits, money, notes, settings' },
 };
-const FOCUSDAY = { title: 'Focus Day', sub: 'Time-Blocked Day • Plan • Focus • Execute' };
+const FOCUSDAY = { title: 'Day blocks', sub: '' };
+/** the header of Today / Week follows the selected day: 'Today' | 'Tomorrow' | 'Yesterday' | 'Friday'; 'This week' | 'Next week' | 'Week of Dec 21' */
+function dayHead(day) {
+  const T = now(), k = C.daysBetween(T.day, day);
+  const title = k === 0 ? 'Today' : k === 1 ? 'Tomorrow' : k === -1 ? 'Yesterday' : C.WDL[C.dow(day)];
+  return { title, sub: C.dayLong(day) };
+}
+function weekHead(day) {
+  const T = now(), ws = C.weekStart(day), k = Math.round(C.daysBetween(C.weekStart(T.day), ws) / 7);
+  return { title: k === 0 ? 'This week' : k === 1 ? 'Next week' : k === -1 ? 'Last week' : 'Week of ' + C.MON[Number(ws.slice(5, 7)) - 1] + ' ' + Number(ws.slice(8)), sub: C.weekLabel(ws) };
+}
 export const DEPT_IDS = ['calendar', 'projects', 'focus', 'habits', 'finance', 'notes', 'decisions', 'reviews', 'opportunities', 'analytics', 'growth', 'settings'];
 const DEPT_DEF = {
   calendar: ['Calendar', 'calendar', 'Day, week, month and agenda'], projects: ['Projects', 'folder', 'Outcomes with milestones and next actions'], focus: ['Focus', 'timer', 'A timer on one task; finished work counts'],
@@ -37,7 +49,7 @@ function parse(hash) {
   const [r, s] = k.split('/');
   if (r === 'daily') return { route: 'daily', sub: s === 'focus' ? 'focus' : '' };
   if (r === 'more') return { route: 'more', sub: DEPT_IDS.includes(s) ? s : '' };
-  return { route: MAIN[r] ? r : 'weekly', sub: '' };
+  return { route: MAIN[r] ? r : 'daily', sub: '' };
 }
 const hashOf = (route, sub) => '#' + route + (sub ? '/' + sub : '');
 let entering = false;
@@ -46,23 +58,28 @@ export function go(k, params) {
   const r = parse(k);
   if (r.route === 'more' && r.sub === 'focus' && params && params.task) { try { focusTask(params.task); } catch (e) { /* the focus module changed */ } }
   if (params && params.day && C.validDay(params.day)) A.day = params.day;
+  else if (r.route === 'daily' && A.route !== 'daily') A.day = now().day;   // the Today tab always opens on today (a link to a day passes { day })
   entering = r.route !== A.route || r.sub !== A.sub;
   A.route = r.route; A.sub = r.sub;
   const want = hashOf(r.route, r.sub);
   if (location.hash !== want) { try { history.replaceState(null, '', want); } catch (e) { location.hash = want; } }
   render(); window.scrollTo({ top: 0, behavior: 'instant' });
+  const fab = $('wcAdd'); if (fab) fab.classList.remove('away');
 }
 A.go = go;
 
 /* ------------------------------------------------------------------ the department modules (helper B's), loaded on demand */
 const MODS = {}, LOADED = {};
+/* plain quoted URLs, so tools/bump_versions.py bumps them together with the static imports of the same files (wcmore.js / wcgoals.js import
+   './wctasks.js?v=N'): ONE tag per module, else a phone keeps an old copy or loads a second one (night 12-17) */
+const MOD_URL = { 'wctasks.js': './wctasks.js?v=1', 'wcgoals.js': './wcgoals.js?v=1', 'wcmore.js': './wcmore.js?v=1' };
 function mod(name) {
-  if (!MODS[name]) MODS[name] = import(`./${name}?v=1`).then((m) => { LOADED[name] = m; return m; }).catch((e) => { LOADED[name] = null; console.warn('Planner: ' + name + ' did not load', e); return null; });
+  if (!MODS[name]) MODS[name] = import(MOD_URL[name]).then((m) => { LOADED[name] = m; return m; }).catch((e) => { LOADED[name] = null; console.warn('Planner: ' + name + ' did not load', e); return null; });
   return MODS[name];
 }
 function placeholder(root, what) {
   root.appendChild(h('section', { class: 'wc-panel wc-placeholder' }, h('div', { class: 'wc-ph' }, ico('info'), h('h3', { text: what })),
-    wcEmpty(`${what} is not available on this phone right now (it did not load). Your entries are safe on this phone; reload to try again.`, 'Back to Weekly', () => go('weekly'))));
+    wcEmpty(`${what} is not available on this phone right now (it did not load). Your entries are safe on this phone; reload to try again.`, 'Back to Today', () => go('daily'))));
 }
 /** draw from a lazily loaded module: drawn now when it is ready, else a short loading line and a re-render when it arrives */
 function lazy(root, name, what, draw) {
@@ -93,16 +110,20 @@ function deptTitle(id) {
 
 /* ------------------------------------------------------------------ header + nav + the view */
 function head() {
-  const d = A.route === 'daily' && A.sub === 'focus' ? FOCUSDAY : A.route === 'more' && A.sub ? deptTitle(A.sub) : MAIN[A.route];
-  $('wcTitle').textContent = d.title; $('wcSub').textContent = d.sub;
-  $('wcBack').hidden = !(A.route === 'more' && A.sub);
+  const day = C.validDay(A.day || '') ? A.day : now().day;
+  const d = A.route === 'daily' ? (A.sub === 'focus' ? { title: FOCUSDAY.title, sub: dayHead(day).title === 'Today' ? 'Today · ' + C.dayLong(day) : C.dayLong(day) } : dayHead(day))
+    : A.route === 'weekly' ? weekHead(day) : A.route === 'more' && A.sub ? deptTitle(A.sub) : MAIN[A.route];
+  $('wcTitle').textContent = d.title; $('wcSub').textContent = d.sub || '';
+  const bk = $('wcBack'), toDay = A.route === 'daily' && A.sub === 'focus';
+  bk.hidden = !((A.route === 'more' && A.sub) || toDay);
+  bk.setAttribute('href', toDay ? '#daily' : '#more'); if (bk.lastChild) bk.lastChild.textContent = toDay ? 'Today' : 'More';
   try { document.title = `${d.title} · Olympus`; } catch (e) { /* ok */ }
   document.querySelectorAll('#wcNav a').forEach((a) => { if (a.dataset.r === A.route) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }
 function render() {
   head();
   const root = $('view'), y = window.scrollY; clear(root);
-  root.classList.toggle('wc-dense', A.route === 'weekly' || A.route === 'daily');   // the 32 px rows of refs 01-04 (taps stay 44 px wide x the row)
+  root.classList.toggle('wc-dense', A.route === 'weekly' || A.route === 'daily');   // a hook for Today / Week (rows are 48 px everywhere since night 12-17)
   if (entering) { entering = false; root.classList.add('enter'); setTimeout(() => root.classList.remove('enter'), 400); }
   try {
     if (A.route === 'weekly') renderWeekly(root);
@@ -115,10 +136,10 @@ function render() {
     });
   } catch (e) {
     console.error(e); clear(root);
-    root.appendChild(wcEmpty('This part could not be drawn: ' + (e && e.message ? e.message : 'error') + '. Your entries are safe on this phone.', 'Back to Weekly', () => go('weekly')));
+    root.appendChild(wcEmpty('This part could not be drawn: ' + (e && e.message ? e.message : 'error') + '. Your entries are safe on this phone.', 'Back to Today', () => go('daily')));
   }
   head();   // a lazily loaded department may name itself
-  root.appendChild(savedEl());
+  const sv = $('wcSaved'); if (sv) savedNote(sv); else root.appendChild(savedEl());   // the page's one "Saved on this phone" note, under the view
   window.scrollTo({ top: y, behavior: 'instant' });
 }
 A.render = render;
@@ -155,14 +176,14 @@ function openSearch() {
 function openCreate() {
   const T = now(), day = A.day || T.day;
   const items = [
-    ['checkbox', 'Task', 'Type it the way you talk', () => addTaskSheet()],
+    ['checkbox', 'Task', 'Type it the way you talk: "call Joe fri 3pm"', () => addTaskSheet()],
     ['calendar', 'Event', 'An appointment or a time block', () => openEvent(null, { day: day < T.day ? T.day : day })],
-    ['target', 'Weekly goal', 'Tied to a bigger goal', () => addWeeklyGoal(C.weekStart(day))],
     ['bolt', 'Priority', "This week's top three", () => editPriorities(C.weekStart(day))],
+    ['target', 'Weekly goal', 'Tied to a bigger goal', () => addWeeklyGoal(C.weekStart(day))],
     ['trophy', 'Win', 'A milestone that moved', () => addWin()],
     ['hourglass', 'Waiting on', 'Someone else has the ball', () => addWaiting()],
   ];
-  sheet('Quick create', (b) => b.appendChild(h('div', { class: 'wc-qc' }, items.map(([ic, l, s, fn]) => h('button', { type: 'button', onclick: () => { closeAll(); fn(); } }, ico(ic), h('span', {}, h('b', { text: l }), h('small', { text: s })))))));
+  sheet('Add', (b) => b.appendChild(h('div', { class: 'wc-qc' }, items.map(([ic, l, s, fn]) => h('button', { type: 'button', onclick: () => { closeAll(); fn(); } }, ico(ic), h('span', {}, h('b', { text: l }), h('small', { text: s })))))));
 }
 
 /* ------------------------------------------------------------------ Settings (My day & backup): the shell's own, used until More has its own */
@@ -239,6 +260,21 @@ function boot() {
   if (location.hash !== hashOf(r.route, r.sub)) { try { history.replaceState(null, '', hashOf(r.route, r.sub)); } catch (e) { /* file:// */ } }
   $('wcSearch').addEventListener('click', openSearch);
   $('wcAdd').addEventListener('click', openCreate);
+  /* the Add button tucks away while he scrolls down (it never covers the row he is reaching for) and comes back when he scrolls back up a
+     little, near the top, at the end of the page, or when it gets the keyboard focus. The anchor moves with the scroll in the current
+     direction and the state flips only after 48 px down / 24 px up, so slow scrolling works too. */
+  const fab = $('wcAdd'); let anchor = window.scrollY || 0;
+  const setAway = (on) => { if (fab.classList.contains('away') !== on) { fab.classList.toggle('away', on); } anchor = window.scrollY || 0; };
+  fab.addEventListener('focus', () => setAway(false));
+  addEventListener('scroll', () => {
+    const y = window.scrollY || 0, away = fab.classList.contains('away');
+    if (y < 40 || y + innerHeight >= document.documentElement.scrollHeight - 160) { if (away) setAway(false); anchor = y; return; }
+    if (!away) { if (y - anchor > 48) setAway(true); else if (y < anchor) anchor = y; }
+    else if (anchor - y > 24) setAway(false); else if (y > anchor) anchor = y;
+  }, { passive: true });
+  /* the Today tab while Today (or its block view) already shows another day: back to today */
+  const todayTab = document.querySelector('#wcNav a[data-r="daily"]');
+  if (todayTab) todayTab.addEventListener('click', (e) => { if (A.route === 'daily' && (A.sub || A.day !== now().day)) { e.preventDefault(); A.day = now().day; go('daily'); } });
   addEventListener('hashchange', () => { const x = parse(location.hash); if (x.route !== A.route || x.sub !== A.sub) go(hashOf(x.route, x.sub).slice(1)); });
   addEventListener('ren:data', (e) => onLive(e.detail));
   if (window.REN && window.REN.last && window.REN.last.m) onLive(window.REN.last.m);

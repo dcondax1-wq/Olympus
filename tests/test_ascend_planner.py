@@ -72,7 +72,7 @@ def static():
           "localStorage.getItem('ren.planner.tasks')" in home and "x.status !== 'someday'" in home and "x.due <= day" in home)
     css, wc = read("plan.css"), read("wc.css")
     check("a. plan.css still styles the shared sheets / editors (quick add not position:fixed); wc.css re-points its tokens to Executive Monochrome on body.pl.wc (light only, #FAFAFA page)",
-          "--sage:" in css and not re.search(r"\.qa[^{]*\{[^}]*position:\s*fixed", css) and "body.pl.wc" in wc and "--wc-bg: #FAFAFA" in wc and "--text: #111111" in wc
+          "--sage:" in css and not re.search(r"\.qa[^{]*\{[^}]*position:\s*fixed", css) and "body.pl.wc" in wc and "--wc-bg: #FAFAFA" in wc and ("--text: #111111" in wc or ("--text: var(--wc-text)" in wc and "--wc-text: #111111" in wc))
           and "prefers-color-scheme" not in wc)
 
 
@@ -325,14 +325,16 @@ def browser():
 
 def flows(p, origin):
     opened(p, origin, "daily")
-    r = p.evaluate("""() => { const fixed = [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).position === 'fixed' && !e.closest('.tabbar') && e.getBoundingClientRect().height > 0).map((e) => e.className);
+    r = p.evaluate("""() => { const tb = document.querySelector('.tabbar').getBoundingClientRect();
+      const fixed = [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).position === 'fixed' && !e.closest('.tabbar') && e.getBoundingClientRect().height > 0)
+        .filter((e) => !(e.id === 'wcAdd' && e.getBoundingClientRect().bottom <= tb.top - 8 && e.getBoundingClientRect().height <= 60)).map((e) => e.className);
       const t = (id) => (document.getElementById(id) || { innerText: '' }).innerText;
       return { fixed, sched: t('wcSched'), top3: t('wcTop3'), focus: t('wcFocus'), list: t('wcChecklist') }; }""")
-    check("c. Daily: nothing fixed over the page but the tab bar (quick create lives in the header, never floating over the schedule)", not r["fixed"], r["fixed"])
+    check("c. Today: nothing fixed over the page but the tab bar and the one-thumb Add button (night 12-17: bottom right, above the tab bar, never a bar)", not r["fixed"], r["fixed"])
     check("c. Daily: the schedule shows his event, the timed task, the bot's high-impact news (FIXTURE CPI at 2:00 PM, from nq/news_week.json) and a Plan my day button",
           "FIXTURE dentist" in r["sched"] and "FIXTURE call Joe" in r["sched"] and "FIXTURE CPI release" in r["sched"] and "2:00 PM" in r["sched"] and "Plan my day" in r["sched"], r["sched"][:600])
-    check("c. Daily: top 3 suggestions carry their reason ('Suggested ·'), the suggested focus says 'Why:', the overdue task is on the checklist marked Overdue",
-          "Suggested ·" in r["top3"] and "Why:" in r["focus"] and "FIXTURE pay invoice" in r["list"] and "Overdue" in r["list"], r)
+    check("c. Today: top 3 suggestions carry their reason ('Suggested:'), the suggested focus says 'Why:', the overdue task is on the checklist marked Overdue",
+          "Suggested:" in r["top3"] and "Why:" in r["focus"] and "FIXTURE pay invoice" in r["list"] and "Overdue" in r["list"], r)
     # quick create > Task: the parser, then ONE task on the phone
     p.click("#wcAdd"); p.wait_for_timeout(300)
     p.click("#sheet .wc-qc button:has-text('Task')"); p.wait_for_timeout(300)

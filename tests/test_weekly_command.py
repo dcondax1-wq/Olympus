@@ -1,20 +1,23 @@
-"""WEEKLY COMMAND, the Planner rebuilt (day-wcmd 2026-12-14, owner: "Get this working now"; references 01-04 + SPEC):
-renaissance/planner.html + planner.js (the shell) + wcweek.js (Weekly) + wcday.js (Daily, Focus Day) + wc.css (Executive Monochrome)
-+ planui.js (builders) + plancore.js (weeks, days, wins, waiting-on). The departments (Tasks, Goals, More) have their own suite.
+"""WEEKLY COMMAND, the Planner rebuilt (day-wcmd 2026-12-14, owner: "Get this working now"; references 01-04 + SPEC), reorganised night 12-17
+(owner: "more organized ... easily read"): renaissance/planner.html + planner.js (the shell: Today · Week · Goals · Later · More, Today first)
++ wcday.js (Today, the day blocks) + wcweek.js (Week) + wc.css (one theme block: colours, font, sizes) + planui.js (builders) + plancore.js
+(weeks, days, wins, waiting-on). The departments (Later, Goals, More) have their own suite.
 
     python -X utf8 -m tests.test_weekly_command          (about 2 min; no network: every request off the local port is aborted)
 
-a. static: the page (light only, wc.css after plan.css, Inter, the header with search + quick create, the 5-destination nav, the ONE
-   bottom bar = the site's 6-tab bar, botlight), the SPEC colour tokens and their contrast, no outside host but Google Fonts, no innerHTML,
-   no 'BLITZ', no account-like number, no sample entries, storage only in planui.js, one copy of the store (every import of a module carries the same ?v).
+a. static: the page (light only, wc.css after plan.css, Inter, the header with search, the one-thumb Add button, the 5-destination nav in
+   the order Today · Week · Goals · Later · More, the ONE bottom bar = the site's 6-tab bar, botlight), the SPEC colour tokens and their
+   contrast, no outside host but Google Fonts, no innerHTML, no 'BLITZ', no account-like number, no sample entries, storage only in planui.js,
+   one copy of the store (every import of a module carries the same ?v).
 b. node (plancore.js): a blank plan has no weeks / days / wins / waiting; the old one-line day focus is copied into the day plan and
    kept; bad weeks / wins / waiting rows are dropped; week labels across months and years; key deadlines (overdue / today / soon);
    the day's top 3 (set slots, then pinned tasks, never more than 3); the suggested focus carries a reason; habits shown carry forward.
-c. Chromium at 390x844 and 430x932 (New York time, the clock pinned to 10:42 AM): EMPTY phone -> Weekly, Daily, Focus Day with 0 errors,
+c. Chromium at 390x844 and 430x932 (New York time, the clock pinned to 10:42 AM): EMPTY phone -> Week, Today, the day blocks with 0 errors,
    no sideways scroll, taps >= 44 px, only local requests, every panel an empty state with its add button and no invented rows; the
-   routes (old hashes redirect, every More department opens); add a task / win / waiting-on / weekly goal / priorities / daily focus ->
-   they appear -> survive a reload, in the one task list Home reads; search finds them; an older save migrates (day focus, old tasks,
-   the old planner) with nothing lost; private mode still draws; a dark phone or an old 'dark' choice still gets the light page.
+   routes (old hashes redirect, no hash = Today, every More department opens, Time blocks -> the block view and back); add a task / win /
+   waiting-on / weekly goal / priorities / focus -> they appear -> survive a reload, in the one task list Home reads; search finds them;
+   an older save migrates (day focus, old tasks, the old planner) with nothing lost; private mode still draws; a dark phone or an old
+   'dark' choice still gets the light page.
 """
 from __future__ import annotations
 
@@ -40,7 +43,7 @@ SVGNS = "http://www.w3.org/2000/svg"
 MINE = ["planner.html", "planner.js", "wcweek.js", "wcday.js", "wc.css", "planui.js", "plancore.js", "WC_UI.md"]
 SPEC = {"wc-bg": "#FAFAFA", "wc-surface": "#FFFFFF", "wc-surface2": "#F3F4F5", "wc-text": "#111111", "wc-text2": "#60656C", "wc-black": "#101010",
         "wc-border": "#E1E3E6", "wc-blue": "#326D98", "wc-blue-l": "#E4EEF8", "wc-green": "#538365", "wc-amber": "#B58A42", "wc-red": "#B85C5C"}
-ROUTES = [("weekly", "Weekly Command"), ("daily", "Daily Command"), ("daily/focus", "Focus Day")]
+ROUTES = [("weekly", "This week"), ("daily", "Today"), ("daily/focus", "Day blocks")]
 DEPTS = ["calendar", "projects", "focus", "habits", "finance", "notes", "decisions", "reviews", "opportunities", "analytics", "growth", "settings"]
 
 
@@ -70,9 +73,10 @@ def static():
           and h.find('href="base.css') < h.find('href="plan.css') < h.find('href="wc.css?v=') and 'class="t-zen pl wc"' in h and "family=Inter" in h and "Fraunces" not in h)
     nav = re.search(r'<nav class="wc-dnav"[^>]*>(.*?)</nav>', h, re.S)
     hrefs = re.findall(r'<a href="#(\w+)" data-r="\1"', nav.group(1) if nav else "")
-    check("a. the header: title + subtitle, a search button and a quick-create button (aria-labels); the department nav has exactly Weekly · Daily · Tasks · Goals · More",
-          'id="wcTitle"' in h and 'id="wcSub"' in h and re.search(r'<button[^>]*id="wcSearch"[^>]*aria-label="Search', h) and re.search(r'<button[^>]*id="wcAdd"[^>]*aria-label="', h)
-          and hrefs == ["weekly", "daily", "tasks", "goals", "more"], hrefs)
+    navl = re.findall(r'data-r="\w+">(?:<svg.*?</svg>)?<span>([^<]+)</span>', nav.group(1) if nav else "", re.S)
+    check("a. the header: title + subtitle and a search button; the one-thumb Add button (quick create, #wcAdd, labelled); the planner nav has exactly Today · Week · Goals · Later · More (night 12-17)",
+          'id="wcTitle"' in h and 'id="wcSub"' in h and re.search(r'<button[^>]*id="wcSearch"[^>]*aria-label="Search', h) and re.search(r'<button[^>]*class="wc-fab"[^>]*id="wcAdd"[^>]*aria-label="', h)
+          and hrefs == ["daily", "weekly", "goals", "tasks", "more"] and navl == ["Today", "Week", "Goals", "Later", "More"], (hrefs, navl))
     check("a. ONE bottom bar: the site's 6-tab bar (Planner current) and no other tab bar or <li><a> list (the department nav is plain links); the botlight pill once; ren-live.js + planner.js?v= module",
           h.count('class="tabbar"') == 1 and h.count('<li><a href="') == 6 and '<a href="planner.html" aria-current="page">' in h and h.count("data-botlight") == 1
           and 'src="ren-live.js"' in h and re.search(r'<script type="module" src="planner\.js\?v=\d+"', h))
@@ -100,9 +104,11 @@ def static():
     imps = [m for t in js.values() for m in re.findall(r"from '\./(plancore|planui)\.js(\?v=\d+)?'", t)]
     check("a. one copy of the store: every import of plancore / planui uses ONE tag per module (a different URL would load a second store)", imps and all(len({v for m, v in imps if m == mod}) == 1 for mod in ("plancore", "planui")), imps)
     pj = js["planner.js"]
-    check("a. the shell: the departments load by dynamic import with a placeholder when missing (wctasks / wcgoals / wcmore ?v=1), old hashes redirect (today, cal, review, settings)",
-          "import(`./${name}?v=1`)" in pj and all(f"'{m}.js'" in pj for m in ("wctasks", "wcgoals", "wcmore")) and re.search(r"today:\s*'daily'", pj)
-          and re.search(r"cal:\s*'more/calendar'", pj) and re.search(r"review:\s*'more/reviews'", pj), None)
+    dyn = dict(re.findall(r"'(wctasks|wcgoals|wcmore)\.js':\s*'\./\1\.js(\?v=\d+)'", pj))
+    every = {m: {v for v in re.findall(r"\./" + m + r"\.js(\?v=\d+)", "\n".join(read(f) for f in ("planner.js", "wctasks.js", "wcgoals.js", "wcmore.js")))} for m in ("wctasks", "wcgoals", "wcmore")}
+    check("a. the shell: the departments load by dynamic import of plain quoted URLs (MOD_URL, bumped by tools/bump_versions.py with the static imports: ONE ?v per module), a placeholder when missing; old hashes redirect (today, cal, review, settings)",
+          "import(MOD_URL[name])" in pj and sorted(dyn) == ["wcgoals", "wcmore", "wctasks"] and all(len(v) == 1 for v in every.values()) and re.search(r"today:\s*'daily'", pj)
+          and re.search(r"cal:\s*'more/calendar'", pj) and re.search(r"review:\s*'more/reviews'", pj), (dyn, every))
     check("a. Daily ends with the task checklist (owner 2026-12-14: nothing invented after it)", re.search(r"root\.appendChild\(checklist\([^)]*\)\);\s*//[^\n]*\n\}", js["wcday.js"]) is not None)
     check("a. WC_UI.md: the module contract names the routes, the exact imports and the class names", all(x in read("WC_UI.md") for x in ("#more/", "plancore.js?v=", ".wc-panel", "renderTasks")))
 
@@ -135,6 +141,20 @@ out.wgoals = C.weekGoals(s2.goals, '2026-12-14').map((g) => g.title); out.chain 
 out.waiting = C.waitingOpen(s2, tk).map((x) => [x.text, x.kind]);
 const ex = C.importObj(JSON.parse(JSON.stringify(C.exportObj(tk, old, 1))));
 out.io = [ex.ok, Object.keys(ex.st.weeks).length, ex.st.wins.length, ex.st.waiting.length, ex.st.days['2026-12-16'].focus];
+// the bots' trading windows on Today (night 12-17): the PC report's lines, the usual hours without one, a weekend, ATLAS on another day
+out.pw = [C.parseWindow('entry window open until 15:30 ET'), C.parseWindow('next entry window Thu 09:30-11:00 ET'), C.parseWindow('no entry window in the next days')];
+const cards = { lit: { window: { open: false, text: 'next entry window Thu 02:00-15:30 ET' } }, atlas: { window: { open: false, text: 'next entry window Thu 09:30-11:00 ET' } } };
+const rw = (b) => [b.weekend, b.rows.map((r) => [r.name, r.a, r.z, r.state, r.src, r.note])];
+out.bw = { live: rw(C.botWindows(cards, today, today, 642, 'Zlarior')), evening: rw(C.botWindows(cards, today, today, 1000, 'Zlarior')),
+  none: rw(C.botWindows(null, today, today, 100, 'Zlarior')), sat: rw(C.botWindows(cards, '2026-12-19', today, 600, 'Zlarior')),
+  atlasFri: rw(C.botWindows({ atlas: { window: { open: false, text: 'next entry window Fri 09:30-11:00 ET' } } }, today, today, 642, 'Zlarior')),
+  open: rw(C.botWindows({ lit: { window: { open: true, text: 'entry window open until 15:30 ET' } } }, today, today, 700, 'Zlarior')),
+  atlasMon: rw(C.botWindows({ atlas: { window: { open: false, text: 'next entry window Mon 09:30-11:00 ET' } } }, today, today, 642, 'Zlarior')),
+  atlasStale: rw(C.botWindows({ atlas: { window: { open: true, text: 'entry window open until 11:00 ET' } } }, today, today, 990, 'Zlarior')),
+  holThu: rw(C.botWindows({ lit: { window: { open: false, text: 'next entry window Mon 02:00-15:30 ET' } } }, '2026-12-24', '2026-12-24', 1020, 'Zlarior')),
+  holFri: rw(C.botWindows({ lit: { window: { open: false, text: 'next entry window Mon 02:00-15:30 ET' } } }, '2026-12-25', '2026-12-24', 1020, 'Zlarior')),
+  early: [rw(C.botWindows({ lit: { window: { open: false, text: 'next entry window Fri 02:00-12:45 ET' } } }, '2026-12-18', today, 1000, 'Zlarior')),
+    rw(C.botWindows({ lit: { window: { open: false, text: 'next entry window Fri 02:00-12:45 ET' } } }, '2026-12-25', today, 1000, 'Zlarior'))] };
 console.log(JSON.stringify(out));
 """
 
@@ -177,6 +197,41 @@ def node_part():
     check("b. habits shown on Weekly carry forward from the latest earlier week; never chosen = null (the page shows 'Choose habits')", o["shown"] == [["h2"], None], o["shown"])
     check("b. the week's goals and the larger objective each serves; waiting-on = his list + tasks marked Waiting", o["wgoals"] == ["W goal"] and o["chain"] == ["Q goal"] and o["waiting"] == [["Wait", "task"]], (o["wgoals"], o["chain"], o["waiting"]))
     check("b. export / import round-trips the new state (weeks, wins, waiting-on, the day plans)", o["io"] == [True, 1, 1, 1, "Ship the proposal"], o["io"])
+    pw, bw = o["pw"], o["bw"]
+    check("b. the bots' windows: the PC report's lines read ('open until 15:30 ET' -> open, ends 15:30; 'Thu 09:30-11:00 ET' -> that day's hours; anything else -> nothing)",
+          pw[0] == {"open": True, "wd": "", "a": "", "z": "15:30"} and pw[1] == {"open": False, "wd": "thu", "a": "09:30", "z": "11:00"} and pw[2] is None, pw)
+    M = "NQ market (cash session)"
+    check("b. Today's bot rows (Thu 10:42 New York): the 50K bot 2:00 AM-3:30 PM and ATLAS 9:30-11:00 from the PC report, the cash session; all 'now'; 4:40 PM all done",
+          bw["live"] == [False, [["Zlarior", "02:00", "15:30", "now", "PC report", ""], ["ATLAS", "09:30", "11:00", "now", "PC report", ""], [M, "09:30", "16:00", "now", "regular hours, holidays not checked", ""]]]
+          and [r[3] for r in bw["evening"][1]] == ["done", "done", "done"], bw)
+    check("b. no PC report: the 50K bot's usual hours (labelled 'usual hours', 'later' at 1:40 AM), no ATLAS row (its hours come only from the report); a Saturday is a weekend with no rows",
+          bw["none"] == [False, [["Zlarior", "02:00", "15:30", "later", "usual hours", ""], [M, "09:30", "16:00", "later", "regular hours, holidays not checked", ""]]] and bw["sat"] == [True, []], bw)
+    check("b. ATLAS with no window today: 'Done for today' when its next window is the next trading day, 'Not today' further out; an open line read late (a stale report) is done",
+          ["ATLAS", "", "", "done", "PC report", "Done for today. Next window Fri 9:30 AM – 11:00 AM"] in bw["atlasFri"][1]
+          and ["ATLAS", "", "", "off", "PC report", "Not today. Next window Mon 9:30 AM – 11:00 AM"] in bw["atlasMon"][1]
+          and ["ATLAS", "", "11:00", "done", "PC report", ""] in bw["atlasStale"][1] and bw["open"][1][0] == ["Zlarior", "02:00", "15:30", "now", "PC report", ""], bw)
+    check("b. the report's next window counts only for the date it names: a holiday before it has no window, an early close is that Friday only",
+          bw["holThu"][1][0] == ["Zlarior", "02:00", "15:30", "done", "PC report", ""] and bw["holFri"][1][0] == ["Zlarior", "", "", "off", "PC report", "No entry window on this day"]
+          and bw["early"][0][1][0][1:3] == ["02:00", "12:45"] and bw["early"][1][1][0][1:5] == ["02:00", "15:30", "later", "usual hours"], bw)
+    # a phone in Los Angeles: the window that starts the evening before is on that day, an open line is tied to New York's date now
+    la = r"""const C = await import(process.argv[2]); const f = (b) => [b.weekend, b.rows.map((r) => [r.name, r.a, r.z, r.aOff, r.zOff, r.state])];
+console.log(JSON.stringify({ tue: f(C.botWindows({ lit: { window: { open: true, text: 'entry window open until 15:30 ET' } }, atlas: { window: { open: true, text: 'entry window open until 09:30 ET' } } }, '2026-12-15', '2026-12-15', 1410, 'Z')),
+  sun: f(C.botWindows(null, '2026-12-20', '2026-12-20', 1410, 'Z')), wed: f(C.botWindows(null, '2026-12-16', '2026-12-16', 540, 'Z')) }));"""
+    exe = shutil.which("node")
+    tmp = tempfile.mkdtemp(prefix="wc-la-")
+    try:
+        core = os.path.join(tmp, "plancore.mjs")
+        shutil.copy(os.path.join(REN, "plancore.js"), core)
+        with open(os.path.join(tmp, "la.mjs"), "w", encoding="utf-8") as fh:
+            fh.write(la)
+        r = subprocess.run([exe, os.path.join(tmp, "la.mjs"), "file://" + core], capture_output=True, text=True, timeout=60, env={**os.environ, "TZ": "America/Los_Angeles"})
+        L = json.loads(r.stdout) if r.returncode == 0 else {"err": r.stderr[-600:]}
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    check("b. a Los Angeles phone: Tue 11:30 PM shows the 50K bot open 11:00 PM - 12:30 PM next day and ATLAS until 6:30 AM next day (the open lines are New York's now);"
+          " Sun 11:30 PM shows Monday's window (not 'Market closed'); Wed 9 AM shows the window that began 11 PM the day before",
+          L.get("tue") == [False, [["Z", "23:00", "12:30", 0, 1, "now"], ["ATLAS", "", "06:30", 0, 1, "now"], ["NQ market (cash session)", "06:30", "13:00", 0, 0, "done"]]]
+          and L.get("sun") == [False, [["Z", "23:00", "12:30", 0, 1, "now"]]] and L.get("wed", [None, [[]]])[1][0] == ["Z", "23:00", "12:30", -1, 0, "now"], L)
 
 
 # ------------------------------------------------------------------------------------------------ c. browser
@@ -228,7 +283,7 @@ def browser():
                           bars["title"] == title and not pe and side and not tp and not [u for u in off if not u.startswith(FONTS)], (bars["title"], pe[:3], tp[:4], side, off[:3]))
                     check(f"c. EMPTY {route} {w}x{hh}: ONE bottom bar (the site's tab bar: white, black active), no other fixed bar at the bottom; the nav marks the destination",
                           bars["tabbars"] == 1 and not bars["fixedLow"] and bars["bg"] in ("rgba(255, 255, 255, 0.97)", "rgb(255, 255, 255)") and bars["on"] == "rgb(16, 16, 16)"
-                          and len(bars["nav"]) == 5 and bars["nav"][1 if route.startswith("daily") else 0].endswith("*"), bars)
+                          and len(bars["nav"]) == 5 and bars["nav"][0 if route.startswith("daily") else 1].endswith("*"), bars)
                     empty = p.evaluate("""(ids) => ids.map((id) => { const e = document.getElementById(id); return [id, !!e, !!(e && e.querySelector('.wc-empty button, .wc-btn, .wc-more')),
                       e ? e.querySelectorAll('.wc-row:not(.sug), .wc-appt, .wc-dl, .wc-hab').length : -1]; })""",
                                        {"weekly": ["wcAppts", "wcGoals", "wcPrios", "wcTasks", "wcHabits", "wcWins", "wcDeadlines", "wcWaiting", "wcReview"],
@@ -238,7 +293,7 @@ def browser():
                 if w == 390:
                     opened(p, "daily")
                     last = p.evaluate("() => { const s = [...document.querySelectorAll('#view > section, #view > div')]; return s.length ? (s[s.length - 1].id || s[s.length - 1].className) : ''; }")
-                    check("c. Daily's last section is the task checklist", last == "wcChecklist", last)
+                    check("c. Today's last section is the task checklist (owner 2026-12-14)", last == "wcChecklist", last)
                     st = p.evaluate(LS)
                     check("c. just looking saves nothing invented: no tasks, no events, goals, wins or waiting-on on the phone", not st["t"] and not st["s"].get("events") and not st["s"].get("goals")
                           and not st["s"].get("wins") and not st["s"].get("waiting"), st)
@@ -248,29 +303,29 @@ def browser():
             # 2. routes: old hashes redirect, every department opens (B's modules, or a clean placeholder)
             ctx, p, errs, seen, off = AK.page(br, origin)
             red = {}
-            for old, new in (("today", "#daily"), ("cal", "#more/calendar"), ("review", "#more/reviews"), ("settings", "#more/settings"), ("nonsense", "#weekly"), ("", "#weekly")):
+            for old, new in (("today", "#daily"), ("cal", "#more/calendar"), ("review", "#more/reviews"), ("settings", "#more/settings"), ("week", "#weekly"), ("nonsense", "#daily"), ("", "#daily")):
                 opened(p, old)
-                red[old] = p.evaluate("() => location.hash") or "#weekly"
-            check("c. old links still land: #today -> Daily, #cal -> Calendar, #review -> Reviews, #settings -> Settings; unknown / none -> Weekly",
-                  red == {"today": "#daily", "cal": "#more/calendar", "review": "#more/reviews", "settings": "#more/settings", "nonsense": "#weekly", "": "#weekly"}, red)
+                red[old] = p.evaluate("() => location.hash") or "#daily"
+            check("c. old links still land: #today -> Today, #cal -> Calendar, #review -> Reviews, #settings -> Settings, #week -> Week; unknown / none -> Today (the landing page since night 12-17)",
+                  red == {"today": "#daily", "cal": "#more/calendar", "review": "#more/reviews", "settings": "#more/settings", "week": "#weekly", "nonsense": "#daily", "": "#daily"}, red)
             bad = []
             for r in ["tasks", "goals", "more"] + [f"more/{d}" for d in DEPTS]:
                 errs.clear()
                 opened(p, r)
                 b = p.evaluate(BARS)
                 txt = p.inner_text("#view").strip()
-                want = {"tasks": "Tasks", "goals": "Goals", "more": "More"}.get(r, "More")
+                want = {"tasks": "Later", "goals": "Goals", "more": "More"}.get(r, "More")
                 if errs or not txt or not b["title"] or not any(n == want + "*" for n in b["nav"]) or b["tabbars"] != 1 or not AK.no_sideways(p):
                     bad.append((r, errs[:2], b["title"], b["nav"], txt[:60]))
-            check(f"c. Tasks, Goals, More and its {len(DEPTS)} departments open inside the shell: a title, content, the right nav item, one bottom bar, no sideways scroll, 0 errors", not bad, bad[:4])
+            check(f"c. Later (#tasks), Goals, More and its {len(DEPTS)} departments open inside the shell: a title, content, the right nav item, one bottom bar, no sideways scroll, 0 errors", not bad, bad[:4])
             opened(p, "daily")
-            p.click(".wc-seg >> text=Focus Day")
+            p.click("#wcSched >> text=Block view")
             p.wait_for_timeout(500)
             fd = p.evaluate(BARS)
-            p.click(".wc-seg >> text=Daily")
+            p.click("#wcBack")
             p.wait_for_timeout(500)
-            check("c. the Daily | Focus Day toggle switches the view and the address (#daily/focus, title 'Focus Day', subtitle 'Time-Blocked Day • …') and back",
-                  fd["hash"] == "#daily/focus" and fd["title"] == "Focus Day" and fd["sub"].startswith("Time-Blocked Day") and p.evaluate("() => location.hash") == "#daily", fd)
+            check("c. Today's Time blocks open the block view of the day (#daily/focus, title 'Day blocks', the date under it) and its back link returns to Today",
+                  fd["hash"] == "#daily/focus" and fd["title"] == "Day blocks" and "Today" in fd["sub"] and p.evaluate("() => location.hash") == "#daily", fd)
             offs_all += off
             ctx.close()
 
@@ -304,6 +359,8 @@ def browser():
             p.click("#wcPrios .wc-empty button")
             p.wait_for_timeout(350)
             save_sheet([("Priority 1", "Deliver client proposal"), ("Priority 2", "Finalize Q1 plan")])
+            p.click("#wcReviewFold > summary")     # wins and waiting-on sit in the "Review the week" fold (night 12-17)
+            p.wait_for_timeout(250)
             wk = {k: p.inner_text(f"#{k}") for k in ("wcTasks", "wcWins", "wcWaiting", "wcGoals", "wcPrios")}
             check("c. added on Weekly: the task (Upcoming Tasks), the win, the waiting-on, the weekly goal and two priorities all show at once",
                   "send the Q1 plan" in wk["wcTasks"] and "Proposal draft completed" in wk["wcWins"] and "Client feedback on the proposal" in wk["wcWaiting"]
@@ -312,6 +369,8 @@ def browser():
             p.wait_for_timeout(300)
             opened(p, "weekly", reload=True)
             st = p.evaluate(LS)
+            p.click("#wcReviewFold > summary")
+            p.wait_for_timeout(250)
             wk2 = p.inner_text("#view")
             task = [t for t in st["t"] if t["text"] == "send the Q1 plan"]
             ws = (D.date.fromisoformat(ny_day()) - D.timedelta(days=D.date.fromisoformat(ny_day()).weekday())).isoformat()
@@ -331,7 +390,7 @@ def browser():
             p.wait_for_timeout(300)
             opened(p, "daily", reload=True)
             st = p.evaluate(LS)
-            check("c. Daily: the task is on today's checklist; accepting the suggested focus and ticking the task survive a reload (days[today].focus + dayFocus, done = true)",
+            check("c. Today: the task is on today's checklist; accepting the suggested focus and ticking the task survive a reload (days[today].focus + dayFocus, done = true)",
                   "send the Q1 plan" in cl and st["s"]["days"][ny_day()]["focus"] == "send the Q1 plan" and st["s"]["dayFocus"][ny_day()] == "send the Q1 plan"
                   and [t["done"] for t in st["t"] if t["text"] == "send the Q1 plan"] == [True] and "send the Q1 plan" in p.inner_text("#wcFocus"), (cl[:200], st["s"].get("days")))
             # search
@@ -368,7 +427,7 @@ def browser():
             ctx, p, errs, seen, off = AK.page(br, origin)
             ctx.add_init_script(PRIVATE)
             opened(p, "weekly")
-            ok = p.evaluate("() => document.getElementById('wcTitle').textContent") == "Weekly Command" and p.query_selector("#wcGoals") is not None
+            ok = p.evaluate("() => document.getElementById('wcTitle').textContent") == "This week" and p.query_selector("#wcGoals") is not None
             check("c. private mode (every storage call throws): Weekly still draws, 0 errors", ok and not errs, errs[:3])
             ctx.close()
             ctx, p, errs, seen, off = AK.page(br, origin, storage={"ren.planner.theme": "dark"})
@@ -377,6 +436,53 @@ def browser():
             look = p.evaluate("() => [document.documentElement.getAttribute('data-theme'), getComputedStyle(document.body).backgroundColor, getComputedStyle(document.querySelector('.wc-panel')).backgroundColor]")
             check("c. light only: a phone in dark mode with an old saved 'dark' choice still gets the light page (#FAFAFA page, white panels)",
                   look == ["light", "rgb(250, 250, 250)", "rgb(255, 255, 255)"], look)
+            ctx.close()
+            # 6. Today with entries (night 12-17): Next up, the bots' windows, never the same task suggested twice, the Later row, the Today tab
+            from tests import test_ascend_planner as TP
+            ctx, p, errs, seen, off = AK.page(br, origin, storage=TP.seed())
+            opened(p, "daily")
+            r = p.evaluate("""() => ({ next: (document.getElementById('wcNext') || {}).innerText || '',
+              bots: [...document.querySelectorAll('#wcSched .wc-bots li')].map((li) => li.innerText.replace(/\\s+/g, ' ').trim()),
+              sug: [...document.querySelectorAll('#wcFocus .wc-sug b, #wcTop3 .wc-row.sug .t')].map((e) => e.textContent),
+              later: [...document.querySelectorAll('#wcChecklist .wc-later button')].map((b) => b.textContent),
+              order: [...document.querySelectorAll('#view > section, #view > div, #view > button')].map((e) => e.id || e.className) })""")
+            weekday = D.datetime.now(ZoneInfo(TZ)).weekday() < 5
+            check("c. Today reads top to bottom: Next up, Focus, Top 3 must-dos, Time blocks, Tasks (the last)", r["order"][1:] == ["wcNext", "wcFocus", "wcTop3", "wcSched", "wcChecklist"], r["order"])
+            check("c. Today's Next up names the next event and how soon (the weekly team sync at 1:30 PM, 2 h 48 min after 10:42)",
+                  "FIXTURE team sync" in r["next"] and "1:30 PM" in r["next"] and "in 2 h 48 min" in r["next"], r["next"])
+            check("c. Today's Time blocks start with the bots: the 50K bot's usual hours 2:00 AM - 3:30 PM (no PC report here) and the cash session on a weekday, 'Market closed' on a weekend",
+                  (len(r["bots"]) == 2 and r["bots"][0].startswith("Zlarior 2:00 AM – 3:30 PM (usual hours)") and r["bots"][1].startswith("NQ market (cash session) 9:30 AM – 4:00 PM"))
+                  if weekday else (len(r["bots"]) == 1 and r["bots"][0].startswith("Market closed")), r["bots"])
+            check("c. Today never suggests the same task twice (the focus suggestion is left out of the top-3 suggestions)", r["sug"] and len(r["sug"]) == len(set(r["sug"])), r["sug"])
+            check("c. Today's Tasks end with the Later row (the backlog: upcoming, inbox, someday)", any(x.startswith("Upcoming") for x in r["later"]) and any(x.startswith("Inbox") for x in r["later"]), r["later"])
+            p.click("#wcChecklist .wc-later button:has-text('Inbox')")
+            p.wait_for_timeout(900)
+            lat = p.evaluate("() => [location.hash, document.getElementById('wcTitle').textContent, (document.querySelector('.wd-tabs button[aria-pressed=\"true\"]') || {}).textContent || '']")
+            check("c. a Later chip opens Later on that list (Inbox)", lat[0] == "#tasks" and lat[1] == "Later" and lat[2].startswith("Inbox"), lat)
+            opened(p, "weekly")
+            p.click(".wc-strip button >> nth=6")
+            p.wait_for_timeout(300)
+            p.click("#wcNav a[data-r=daily]")
+            p.wait_for_timeout(600)
+            td = p.evaluate("() => [document.getElementById('wcTitle').textContent, window.PLANNER.A.day]")
+            check("c. the Today tab always opens on today, whatever day the Week page had selected", td == ["Today", ny_day()], td)
+            opened(p, "daily")
+            fab = p.evaluate("""() => { const f = document.getElementById('wcAdd'), out = [], go = (y) => { window.scrollTo(0, y); dispatchEvent(new Event('scroll')); };
+              for (let y = 0; y <= 300; y += 4) go(y); out.push(f.classList.contains('away'));
+              for (let y = 300; y >= 270; y -= 4) go(y); out.push(f.classList.contains('away'));
+              for (let y = 270; y <= 330; y += 4) go(y); out.push(f.classList.contains('away'));
+              f.focus(); out.push(f.classList.contains('away')); window.scrollTo(0, 0); return out; }""")
+            check("c. the Add button: a slow scroll down tucks it away, a little back up brings it back, keyboard focus brings it back (never covers the row he reaches for)",
+                  fab == [True, False, True, False], fab)
+            p.click(".wc-datebar button.nav >> nth=1")
+            p.wait_for_timeout(300)
+            t1 = p.evaluate("() => document.getElementById('wcTitle').textContent")
+            p.click("#wcNav a[data-r=daily]")
+            p.wait_for_timeout(400)
+            td2 = p.evaluate("() => [document.getElementById('wcTitle').textContent, window.PLANNER.A.day]")
+            check("c. the Today tab on Today showing tomorrow goes back to today", t1 == "Tomorrow" and td2 == ["Today", ny_day()], (t1, td2))
+            check("c. Today with entries: 0 console errors, taps >= 44 px, no sideways scroll", not errs and not AK.taps(p) and AK.no_sideways(p), (errs[:3], AK.taps(p)[:4]))
+            offs_all += off
             ctx.close()
             check("c. the whole run: no request left this computer but Google Fonts", not [u for u in offs_all if not u.startswith(FONTS)], [u for u in offs_all if not u.startswith(FONTS)][:3])
     finally:

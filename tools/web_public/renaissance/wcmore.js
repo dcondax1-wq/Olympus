@@ -1,4 +1,4 @@
-/* WEEKLY COMMAND: More (wc-depts 2026-12-14). A clean grouped list of the twelve departments (icon, name, one line, a small live count);
+/* THE PLANNER: More (wc-depts 2026-12-14, restyled night 12-17). A clean grouped list of the twelve departments (icon, name, a small live count, one line);
  * each one its own page under #more/<id>, never all on one screen:
  *   calendar  projects  focus  habits          plan and execute (plancal.js, wcgoals.js, planlife.js)
  *   finance   opportunities  decisions         money and business: his savings goals (fincore.js), the REAL payout goals from the live PC
@@ -28,7 +28,7 @@ export const DEPT_SUBS = { calendar: 'Day · 3 days · Week · Month · Agenda',
   opportunities: 'Your pipeline', analytics: 'From your own entries', growth: 'Skills, courses, books', settings: 'Your day, backup, data' };
 const META = {
   calendar: ['calendar', 'Every event, deadline and the economic news'], projects: ['folder', 'Milestones, board, decisions, risks, budget'], focus: ['timer', 'A timer on one task; the week counts finished work'],
-  habits: ['leaf', 'Daily or weekly, gentle runs; pick what Weekly shows'], finance: ['coin', 'Savings goals and the real payout goals'], opportunities: ['bulb', 'Value, chance, stage, next step'],
+  habits: ['leaf', 'Daily or weekly, gentle runs; pick what Week shows'], finance: ['coin', 'Savings goals and the real payout goals'], opportunities: ['bulb', 'Value, chance, stage, next step'],
   decisions: ['scale', 'The open Decide cards and your decision log'], reviews: ['pen', 'Daily, weekly, morning and evening'], notes: ['note', 'Quick notes with tags'],
   analytics: ['chart', 'Done per week, on time, focus, habits, goals'], growth: ['book', 'Skills, courses and books with progress'], settings: ['gear', 'Day hours, backup, import, data sources'],
 };
@@ -37,7 +37,7 @@ const GROUPS = [['Plan and execute', ['calendar', 'projects', 'focus', 'habits']
 
 /** the small live count of each department (only from his entries and the real sources) */
 function count(id, T) {
-  const L = C.lists(A.tasks, T.day), E = exec();
+  const E = exec();
   switch (id) {
     case 'calendar': { const n = C.expand(A.st.events, ws(T.day), C.addDays(ws(T.day), 6)).length; return n ? `${n} this week` : ''; }
     case 'projects': { const n = A.st.projects.filter((p) => p.status === 'active').length; return n ? `${n} active` : ''; }
@@ -50,8 +50,7 @@ function count(id, T) {
     case 'notes': return A.st.notes.length ? String(A.st.notes.length) : '';
     case 'analytics': { const n = A.tasks.filter((t) => t.done && t.doneAt && W.dayOfMs(t.doneAt) >= ws(T.day)).length; return n ? `${n} done this week` : ''; }
     case 'growth': { const n = E.dev.filter((x) => x.status === 'active').length; return n ? `${n} active` : ''; }
-    case 'settings': return L ? '' : '';
-    default: return '';
+    default: return '';   // settings: nothing to count
   }
 }
 export function renderMore(root) {
@@ -63,12 +62,11 @@ export function renderMore(root) {
       const n = count(id, T);
       return h('li', {}, h('button', { type: 'button', class: 'wc-row wd-dept', 'data-dept': id, onclick: () => go('more/' + id) },
         h('span', { class: 'wd-dico' }, wico(META[id][0])),
-        h('span', { class: 'main' }, h('span', { class: 't b', text: DEPT_TITLES[id] }), meta(META[id][1])),
-        n ? chip(n, 'line') : null, wico('chev-r', 'sm')));
+        h('span', { class: 'main' }, h('span', { class: 'wd-dt' }, h('span', { class: 't b', text: DEPT_TITLES[id] }), n ? chip(n, 'blue') : null), meta(META[id][1])),
+        wico('chev-r')));
     })));
     root.appendChild(p);
   }
-  root.appendChild(h('p', { class: 'wc-src', text: 'Everything you enter is saved on this phone only. Back it up in Settings.' }));
 }
 
 /* ------------------------------------------------------------------ shared bits */
@@ -82,7 +80,7 @@ const pctIn = (v) => { const n = Number(String(v || '').replace(/[%\s]/g, '')); 
 const dayIn = (v) => (C.validDay(v) ? v : '');
 
 /* the repo's Decide cards: from the live model (ren-live.js loads business/decisions.json), else fetched once here */
-let decRaw = null, decAsked = false;
+let decRaw = null, decAsked = false, decFailed = false;
 /* the shell repaints Weekly / Daily / Goals when the live report lands; the More pages that show it (the hub counts, Financial Goals,
    Decisions, Settings' sources) repaint here, only when nothing is being typed or edited */
 try { addEventListener('ren:data', () => { if (A.route === 'more' && !document.querySelector('#sheet[open]') && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) A.render(); }); } catch (e) { /* no window */ }
@@ -90,7 +88,8 @@ function repoDec() {
   const j = (A.M && A.M.src && A.M.src.dec) || decRaw;
   if (!j && !decAsked) {
     decAsked = true;
-    fetch('../business/decisions.json?t=' + Math.floor(Date.now() / 6e5), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((x) => { if (x) { decRaw = x; if (!document.querySelector('#sheet[open]')) A.render(); } }).catch(() => { /* offline: the page says so */ });
+    const done = (x) => { if (x) decRaw = x; else decFailed = true; if (A.route === 'more' && !document.querySelector('#sheet[open]')) A.render(); };
+    fetch('../business/decisions.json?t=' + Math.floor(Date.now() / 6e5), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((x) => done(x && typeof x === 'object' ? x : null)).catch(() => done(null));   // offline: the page says so
   }
   return j ? W.repoDecisions(j) : null;
 }
@@ -106,13 +105,13 @@ function deptHabits(root) {
   const shown = C.habitsShownFor(A.st, mon), pick = new Set(shown == null ? H.slice(0, 4).map((x) => x.id) : shown);
   const set = (id) => {
     const next = H.filter((x) => (x.id === id ? !pick.has(id) : pick.has(x.id))).map((x) => x.id);
-    if (next.length > 6) { toast('Weekly shows up to 6 habits'); return; }
-    C.weekRef(A.st, mon).habitsShown = next; commit(next.length ? `Weekly shows ${next.length} habit${next.length === 1 ? '' : 's'}` : 'Weekly shows no habits');
+    if (next.length > 6) { toast('The Week page shows up to 6 habits'); return; }
+    C.weekRef(A.st, mon).habitsShown = next; commit(next.length ? `The Week page shows ${next.length} habit${next.length === 1 ? '' : 's'}` : 'The Week page shows no habits');
   };
-  box.insertBefore(sec({ title: 'Shown on Weekly', icon: 'grid', note: `${pick.size} of ${H.length}` },
-    h('ul', { class: 'wc-list' }, H.map((x) => { const s = C.habitStats(x, A.st.habitLog, T.day); return h('li', { class: 'wc-row' }, check(pick.has(x.id), (pick.has(x.id) ? 'Hide from Weekly: ' : 'Show on Weekly: ') + x.name, () => set(x.id)),
+  box.insertBefore(sec({ title: 'Shown on Week', icon: 'grid', note: `${pick.size} of ${H.length}` },
+    h('ul', { class: 'wc-list' }, H.map((x) => { const s = C.habitStats(x, A.st.habitLog, T.day); return h('li', { class: 'wc-row' }, check(pick.has(x.id), (pick.has(x.id) ? 'Hide from the Week page: ' : 'Show on the Week page: ') + x.name, () => set(x.id)),
       h('div', { class: 'main' }, t1(x.name), meta(`${s.week} of ${s.target} this week${shown == null ? '' : ''}`))); })),
-    src(shown == null ? 'Not chosen yet: Weekly shows the first four. Tick the important ones; the choice carries into the next weeks.' : 'Your choice for this week (it carries into the next weeks until you change it).')), box.children[1] || null);
+    src(shown == null ? 'Not chosen yet: the Week page shows the first four. Tick the ones that matter; the choice carries into the next weeks.' : 'Your choice for this week (it carries into the next weeks until you change it).')), box.children[1] || null);
 }
 function deptReviews(root) { renderReview(page(root, 'wd-rev'), { bare: true }); }
 
@@ -148,7 +147,7 @@ function deptFinance(root) {
   /* real money: the buckets of money/truth.json, never added together */
   const mo = M && M.money;
   const rm = sec({ title: 'Real money', icon: 'coin', note: mo && mo.asof ? 'built ' + new Date(mo.asof * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '' });
-  if (!mo || !mo.has) rm.appendChild(empty(null, M ? 'The money file (money/truth.json) is not loaded.' : 'Waiting for the money file.', null, 'Payouts that reached the bank and what the evals cost show here.'));
+  if (!mo || !mo.has) rm.appendChild(empty(null, M ? 'The money file is not loaded yet.' : 'Waiting for the money file.', null, 'Payouts that reached the bank and what the evals cost show here once money/truth.json loads.'));
   else rm.appendChild(h('div', { class: 'wc-metrics wd-met' },
     h('div', {}, h('b', { class: 'tnum', text: money0(mo.paid) }), h('span', { text: 'Paid out (cash)' })),
     h('div', {}, h('b', { class: 'tnum', text: money0(mo.spent) }), h('span', { text: 'Spent on evals' })),
@@ -202,7 +201,8 @@ function deptDecisions(root) {
   root = page(root, 'wd-dec');
   const T = T0(), E = exec(), R = repoDec();
   const rp = sec({ title: 'Decide cards', icon: 'scale', note: R ? `${R.open} open` : '' });
-  if (!R) rp.appendChild(empty(null, 'Loading business/decisions.json…', null, 'The open questions Claude keeps for you show here, read only.'));
+  if (!R && decFailed) rp.appendChild(empty(null, 'The Decide cards did not load.', null, 'business/decisions.json could not be read (offline?). They show here, read only, once it loads. Your own log below works without it.'));
+  else if (!R) rp.appendChild(empty(null, 'Loading the Decide cards…', null, 'The open questions Claude keeps for you show here, read only.'));
   else if (!R.live.length) rp.appendChild(empty(null, 'No open Decide cards.', null, `${R.answered} answered or replaced.`));
   else rp.appendChild(h('ul', { class: 'wc-list' }, R.live.slice(0, decAll ? 40 : 5).map((d) => h('li', { class: 'wc-row wd-dc' }, h('div', { class: 'main' }, t1(d.q),
     h('span', { class: 'wd-tm' }, chip(d.status === 'open' ? 'Open' : d.status === 'waiting' ? 'Waiting' : 'Later', d.status === 'open' ? 'blue' : 'line'),
@@ -210,7 +210,7 @@ function deptDecisions(root) {
       d.added ? meta('since ' + W.md(d.added, T.day)) : null))))));
   if (R && R.live.length > 5) rp.appendChild(h('button', { type: 'button', class: 'wc-more', 'aria-expanded': String(decAll), onclick: () => { decAll = !decAll; A.render(); } }, decAll ? 'Show the first 5' : `Show all ${R.live.length}`, wico(decAll ? 'chev-r' : 'chev-d', 'sm')));
   if (R) rp.appendChild(h('a', { class: 'wc-more', href: '../business/plan.html#decide' }, 'Answer on the Decide card', wico('chev-r', 'sm')));
-  rp.appendChild(src(`Read only, from business/decisions.json${R && R.updated ? ' (updated ' + W.md(R.updated, T.day) + ')' : ''}. ${R ? R.answered + ' answered or replaced cards are not listed.' : ''}`));
+  if (R) rp.appendChild(src(`Read only, from business/decisions.json${R.updated ? ' (updated ' + W.md(R.updated, T.day) + ')' : ''}. ${R.answered} answered or replaced cards are not listed.`));
   root.appendChild(rp);
   /* his log */
   const due = W.decisionsDue(E.decisions, T.day), L = E.decisions.slice().sort((a, b) => ({ open: 0, decided: 1, reviewed: 2 }[a.status] - { open: 0, decided: 1, reviewed: 2 }[b.status]) || (b.decided || b.created || '').localeCompare(a.decided || a.created || ''));
@@ -292,7 +292,7 @@ function deptNotes(root) {
   root = page(root, 'wd-notes');
   const N = A.st.notes.slice().sort((a, b) => (b.at || 0) - (a.at || 0) || (b.day || '').localeCompare(a.day || ''));
   const sq = h('input', { type: 'search', class: 'wd-search-in', placeholder: 'Search notes', 'aria-label': 'Search notes', value: noteQ, autocomplete: 'off' });
-  root.appendChild(acts(h('label', { class: 'wd-search wd-grow' }, wico('search'), sq), wbtn('+ New', () => noteEdit(null), 'sm')));
+  root.appendChild(acts(h('label', { class: 'wd-search wd-grow' }, wico('search'), sq), wbtn('+ New', () => noteEdit(null))));
   const box = h('div'); root.appendChild(box);
   const draw = () => {
     clear(box); const k = noteQ.trim().toLowerCase();
@@ -310,13 +310,18 @@ function deptNotes(root) {
 }
 
 /* ------------------------------------------------------------------ Analytics: computed only from his entries */
-function bars(rows, key, fmt, tone, label) {
+/** 8 weekly bars (his numbers only); a week reads '14' over 'Dec' under its bar. A series that is all zero says so in words instead. */
+function bars(rows, key, fmt, tone, label, none) {
+  if (!rows.some((r) => r[key])) return h('p', { class: 'wd-lead', text: none });
   const mx = Math.max(1, ...rows.map((r) => r[key] || 0));
-  return h('div', { class: 'wd-chart', role: 'img', 'aria-label': label + ': ' + rows.map((r) => `${W.md(r.ws)} ${fmt(r[key])}`).join(', ') }, rows.map((r) => {
-    const i = h('i', { class: tone || '' }); i.style.height = Math.round(((r[key] || 0) / mx) * 64) + 'px';
-    return h('div', {}, h('b', { class: 'tnum', text: r[key] ? fmt(r[key]) : '' }), i, h('span', { text: W.md(r.ws).replace(/^(\w+) /, '$1 ') }));
+  return h('div', { class: 'wd-chart', role: 'img', 'aria-label': label + ': ' + rows.map((r) => `${W.md(r.ws)} ${fmt(r[key] || 0)}`).join(', ') }, rows.map((r) => {
+    const i = h('i', { class: tone || '' }); i.style.height = Math.round(((r[key] || 0) / mx) * 72) + 'px';
+    const [mon, d] = W.md(r.ws).split(' ');
+    return h('div', {}, h('b', { class: 'tnum', text: r[key] ? fmt(r[key]) : '' }), i, h('span', { class: 'wd-xl', 'aria-hidden': 'true' }, h('span', { text: d || '' }), h('span', { text: mon || '' })));
   }));
 }
+/** minutes for a narrow bar label: '45m', '1.5h' */
+const hrs = (m) => (m < 60 ? `${Math.round(m)}m` : `${Math.round(m / 6) / 10}h`);
 function deptAnalytics(root) {
   root = page(root, 'wd-ana');
   const T = T0(), Z = W.analytics(A.tasks, A.st, T.day, 8), cur = Z.rows[Z.rows.length - 1];
@@ -330,11 +335,11 @@ function deptAnalytics(root) {
     root.appendChild(sec({ title: 'Trends', icon: 'trend' }, empty(null, Z.activeWeeks ? 'One week of entries so far.' : 'Not enough entries yet.', ['Open Tasks', () => go('tasks')],
       'Trends show after two weeks with finished tasks, focus sessions or habit ticks. Nothing here is estimated: every number comes from what you enter.')));
   } else {
-    root.appendChild(sec({ title: 'Tasks done per week', icon: 'checkbox', note: `avg ${Z.avgDone}` }, bars(Z.rows, 'done', String, '', 'Tasks done per week'),
+    root.appendChild(sec({ title: 'Tasks done per week', icon: 'checkbox', note: `avg ${Z.avgDone}` }, bars(Z.rows, 'done', String, '', 'Tasks done per week', 'No finished tasks in these 8 weeks yet.'),
       src(Z.onTimePct == null ? 'On-time share needs at least 3 finished tasks with a due date.' : `On time over 8 weeks: ${Z.onTimePct}% of ${Z.total.dated} finished tasks with a due date.`)));
-    root.appendChild(sec({ title: 'Focus hours per week', icon: 'timer', note: `${Z.focusHours} h in 8 weeks` }, bars(Z.rows, 'focusMin', (m) => C.fmtDurS(m), 'blk', 'Focus per week'),
+    root.appendChild(sec({ title: 'Focus hours per week', icon: 'timer', note: `${Z.focusHours} h in 8 weeks` }, bars(Z.rows, 'focusMin', hrs, '', 'Focus per week', 'No full focus sessions in these 8 weeks yet.'),
       src('Only sessions that ran their full time or ended with the task done.')));
-    if (Z.rows.some((r) => r.habitPct != null)) root.appendChild(sec({ title: 'Habit consistency', icon: 'leaf' }, bars(Z.rows.map((r) => ({ ...r, hp: r.habitPct || 0 })), 'hp', (v) => v + '%', 'grn', 'Habit consistency per week')));
+    if (Z.rows.some((r) => r.habitPct != null)) root.appendChild(sec({ title: 'Habit consistency', icon: 'leaf' }, bars(Z.rows.map((r) => ({ ...r, hp: r.habitPct || 0 })), 'hp', (v) => v + '%', 'grn', 'Habit consistency per week', 'No habit ticks in these 8 weeks yet.')));
   }
   const G = A.st.goals.filter((g) => !g.archived && !g.done && g.level !== 'vision');
   const ctx = { tasks: A.tasks, goals: A.st.goals, fin: A.fin, paid: A.paid, accts: { lit: A.M && A.M.lit, atlas: A.M && A.M.atlas } };
@@ -378,14 +383,14 @@ function deptGrowth(root) {
   root = page(root, 'wd-dev');
   const E = exec(), T = T0();
   const n = (k) => E.dev.filter((x) => (!k || x.kind === k) && x.status !== 'done').length;
-  root.appendChild(acts(tabs([['', 'All', n('')], ...W.DEV_KINDS.map(([k, l]) => [k, l + 's', n(k)])], devKind, (k) => { devKind = k; A.render(); }, 'Kinds'), wbtn('+ New', () => devEdit(null), 'sm')));
+  root.appendChild(tabs([['', 'All', n('')], ...W.DEV_KINDS.map(([k, l]) => [k, l + 's', n(k)])], devKind, (k) => { devKind = k; A.render(); }, 'Kinds'));
   const L = E.dev.filter((x) => !devKind || x.kind === devKind), live = L.filter((x) => x.status !== 'done'), done = L.filter((x) => x.status === 'done');
   const item = (x) => { const p = W.devPct(x), last = x.log[x.log.length - 1]; return row([
     h('span', { class: 'wd-ar' }, t1(x.title, true), h('span', { class: 'r tnum', text: p == null ? '' : p + '%' })),
     p != null ? wbar(p, x.title, x.status === 'done' ? 'green' : '') : null,
     h('span', { class: 'wd-tm' }, chip((W.DEV_KINDS.find((k) => k[0] === x.kind) || [, ''])[1], 'line'), x.total ? meta(`${x.cur} of ${x.total} ${x.unit}`.trim(), 'tnum') : null,
       x.status === 'paused' ? chip('Paused', 'amber') : null, last ? meta('last ' + W.md(last.day, T.day)) : null)], null, '', () => devEdit(x.id)); };
-  const p = sec({ title: 'In progress', icon: 'trend', note: live.length ? String(live.length) : '' });
+  const p = sec({ title: 'In progress', icon: 'trend', note: live.length ? String(live.length) : '', right: wbtn('+ New', () => devEdit(null), 'ghost sm') });
   if (!live.length) p.appendChild(empty(null, devKind ? `No ${devKind}s in progress.` : 'Nothing in progress yet.', ['Add a skill, course or book', () => devEdit(null)], 'Set a total (pages, lessons, hours) to see progress; log what you did as you go.'));
   else p.appendChild(h('ul', { class: 'wc-list' }, live.map(item)));
   root.appendChild(p);

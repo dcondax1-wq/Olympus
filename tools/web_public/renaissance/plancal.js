@@ -94,7 +94,7 @@ export function openEvent(id, preset, occ) {
     const until = field('Repeat until (optional)', f.until); until.hidden = d.repeat === 'none';
     f.repeat.addEventListener('change', () => { until.hidden = f.repeat.value === 'none'; });
     b.appendChild(h('div', { class: 'f2' }, field('Repeat', f.repeat), field('Reminder', (f.remind = select(C.REMINDS, d.remind)))), until);
-    b.appendChild(h('p', { class: 'hint', text: 'Reminders show while the Planner is open on this phone (in-page, and as a notification if you allow it in My day). There is no server push yet.' }));
+    b.appendChild(h('p', { class: 'hint', text: 'Reminders show while the Planner is open on this phone (in-page, and as a notification if you allow alerts in More, Settings). There is no server push yet.' }));
     f.loc = h('input', { type: 'text', maxlength: '120', value: d.loc, placeholder: 'Address, room or link' }); b.appendChild(field('Location', f.loc));
     f.note = h('textarea', { rows: '3', maxlength: '1000', value: d.note }); b.appendChild(field('Notes', f.note));
     let color = d.color; const sw = h('div', { class: 'swatches', role: 'group', 'aria-label': 'Color' });
@@ -111,7 +111,7 @@ export function openEvent(id, preset, occ) {
       const e = C.normEvent(o); if (!e) { toast('Pick a valid date'); return; }
       const undo = snap();
       if (old) A.st.events = A.st.events.map((x) => (x.id === old.id ? e : x)); else A.st.events.push(e);
-      if (e.remind && A.st.prefs.notify && 'Notification' in window && Notification.permission === 'default') toast('Allow alerts in My day to get reminders as notifications');
+      if (e.remind && A.st.prefs.notify && 'Notification' in window && Notification.permission === 'default') toast('Allow alerts in More, Settings to get reminders as notifications');
       closeSheet(); commit(old ? 'Event saved' : `Added to ${C.dayWordLc(e.day, T.day)}`, undo);
     };
     const foot = h('div', { class: 'sh-foot' }, btn(old ? 'Save' : 'Add event', saveIt, 'pri'));
@@ -131,7 +131,7 @@ export function openPlan(day0) {
     const r = C.planDay(day, A.st, A.tasks, T.day, T.min, { fill }), byId = C.byIdMap(A.tasks), P = A.st.prefs;
     b.appendChild(seg([[T.day, 'Today'], [C.addDays(T.day, 1), 'Tomorrow']], day, (v) => { day = v; repaintSheet(); }, 'Day to plan'));
     const fx = C.fixedOn(P.fixed, day).map((f) => `${f.label} ${C.fmtTime(C.toHm(f.s))}–${C.fmtTime(C.toHm(f.e % 1440))}`);
-    b.appendChild(h('p', { class: 'lead' }, `Planning ${C.fmtTime(r.from)} – ${C.fmtTime(r.to)}${P.daySet ? '' : ' (default day: set yours in My day)'}. `, fx.length ? `Fixed: ${fx.join(', ')}. ` : 'No fixed commitments entered. ', 'Appointments and fixed times are never moved.'));
+    b.appendChild(h('p', { class: 'lead' }, `Planning ${C.fmtTime(r.from)} – ${C.fmtTime(r.to)}${P.daySet ? '' : ' (default day: set yours in More, Settings)'}. `, fx.length ? `Fixed: ${fx.join(', ')}. ` : 'No fixed commitments entered. ', 'Appointments and fixed times are never moved.'));
     b.appendChild(h('label', { class: 'ck' }, h('input', { type: 'checkbox', checked: fill, onchange: (e) => { fill = e.target.checked; repaintSheet(); } }), 'Also fill free time with tasks due this week'));
     if (r.blocks.length) {
       b.appendChild(h('ul', { class: 'prop' }, r.blocks.map((x) => h('li', {}, h('span', { class: 'tm' }, C.fmtTime(x.start), h('br'), h('small', { text: 'to ' + C.fmtTime(x.end) })), h('div', {}, h('b', { text: byId.get(x.id).text }), h('small', { text: x.why }))))));
@@ -255,7 +255,7 @@ export function renderCal(root, o) {
   const move = (k) => { cur = step ? C.addDays(cur, k * step) : C.addMonths(cur.slice(0, 8) + '01', k); A.render(); };
   const days = v === 'day' ? [cur] : v === '3day' ? [cur, C.addDays(cur, 1), C.addDays(cur, 2)] : v === 'week' ? [0, 1, 2, 3, 4, 5, 6].map((k) => C.addDays(C.weekStart(cur), k)) : [];
   const [yy, mm] = cur.split('-').map(Number);
-  const label = v === 'month' ? `${C.MONL[mm - 1]} ${yy}` : v === 'day' ? C.dayLong(cur) : v === 'agenda' ? `From ${C.dayShort(cur)}` : `${C.dayShort(days[0])} – ${C.dayShort(days[days.length - 1])}`;
+  const label = v === 'month' ? `${C.MONL[mm - 1]} ${yy}` : v === 'day' ? `${C.WDL[C.dow(cur)]}, ${C.MON[mm - 1]} ${Number(cur.slice(8))}` : v === 'agenda' ? `From ${C.dayShort(cur)}` : `${C.dayShort(days[0])} – ${C.dayShort(days[days.length - 1])}`;
   root.appendChild(h('div', { class: 'cal-nav' }, iconBtn('left', 'Earlier', () => move(-1)), h('span', { class: 'lbl', 'aria-live': 'polite', text: label }), iconBtn('right', 'Later', () => move(1)), btn('Today', () => { cur = T.day; mSel = T.day; A.render(); }, 'ghost')));
   const pills = h('div', { class: 'pills', role: 'group', 'aria-label': 'Calendars shown' });
   for (const c of C.CALS) { const on = !off(c.id), sw = h('span', { class: 'sw' }); sw.style.background = COLOR(c.id); pills.appendChild(h('button', { type: 'button', 'aria-pressed': String(on), onclick: () => { P.calsOff = on ? [...P.calsOff, c.id] : P.calsOff.filter((x) => x !== c.id); save(); A.render(); } }, sw, c.label)); }
