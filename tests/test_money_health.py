@@ -41,7 +41,8 @@ def static():
     hc, hj, th = read("trading", "healthcore.js"), read("trading", "health.js"), read("trading", "index.html")
     code = mv + hc + hj
     check("a. no innerHTML / eval / storage / POST in the new code", not re.search(r"innerHTML|eval\(|new Function|localStorage|method:\s*['\"]POST", code))
-    check("a. OLYMPUS NIGHT in the new CSS: violet / gold / mint, no cyan / brown", "#9d59ee" in mh and "#f1c14b" in mh and "#77db89" in mh
+    # 12-15 the owner retired the violet OLYMPUS NIGHT look (Renaissance area looks, no purple backgrounds): gold + green stay, violet is gone
+    check("a. the Renaissance money look in the new CSS: gold / green, no violet, no cyan / brown", "#9d59ee" not in mh.lower() and "#f1c14b" in mh and "#77db89" in mh
           and not re.search(r"cyan|brown|olive|#5fd0c9", mh[mh.index("MONEY VIEW"):] + read("trading", "trading.css")[read("trading", "trading.css").index("STRATEGY HEALTH"):], re.I))
     check("a. mffu.html loads moneyview.js before mffu.js; mffu.js reads forecast.json + payday.json and draws the gauges", mh.index("moneyview.js") < mh.index("mffu.js?v=")
           and "getJSON('forecast.json')" in mj and "moneyView(a, now)" in mj)
@@ -111,8 +112,10 @@ def node():
     except Exception as e:  # noqa: BLE001
         check("n. node run", False, (r.stderr or str(e))[:800]); return
     e = o["evalPd"]
-    check("n. eval gauge: $1,800 to pass, 40%, the payday plan's forecast (pass by Dec 31 78%, most likely Wed 12/16, lost first 14%) named as such",
-          e["kind"] == "pass" and e["text"] == "$1,800 to pass" and e["frac"] == 0.4 and "78%" in e["forecast"]["line"] and "12/16" in e["forecast"]["line"] and "14%" in e["forecast"]["line"]
+    # the payday plan file is re-run every night (its numbers move): the line's shape is pinned, not one night's numbers
+    check("n. eval gauge: $1,800 to pass, 40%, the payday plan's forecast (pass by <date> N%, most likely <day m/d>, lost first N%) named as such",
+          e["kind"] == "pass" and e["text"] == "$1,800 to pass" and e["frac"] == 0.4
+          and re.fullmatch(r"Pass by \w{3} \d{1,2}: \d{1,3}% · most likely \w{3} \d{1,2}/\d{1,2} · lost first \d{1,3}%", e["forecast"]["line"] or "")
           and "Payday plan" in e["forecast"]["src"] and "not landed" in e["forecast"]["src"] and e["forecast"]["sample"] is False, e)
     f = o["evalFc"]["forecast"]
     check("n. eval gauge with the forecaster's file: pass 61%, fail 27%, about 14 trading days, most likely Tue 12/15; its SAMPLE flag kept",
