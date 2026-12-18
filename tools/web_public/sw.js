@@ -93,7 +93,7 @@
 // second, liveview, live_panel, main.js subtitles. OTHER_APPS unchanged.
 // v270 (2026-12-08, Project Omega): + 'omega/' + 'research/' (hub.json, now published) in OTHER_APPS (the new Immersive screens: Titan, Capital, Prometheus, ...;
 // network first through the app cache like world/ and brain/).
-const CACHE = 'le-public-v327';
+const CACHE = 'le-public-v328';
 const NAV_WAIT_MS = 3500;
 let SLOW_UNTIL = 0;       // the site was just slow (the page waited NAV_WAIT_MS): data.json / home.json then wait 0.4 s, not 3.5 s
 const COPY_CLIENTS = new Map();   // a page (client id) answered from the saved copy -> until when its data.json / home.json are too
@@ -130,38 +130,10 @@ const OFFLINE = '<!doctype html><html lang="en"><head><meta charset="utf-8"><met
 const offlinePage = () => new Response(OFFLINE, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
 const flagged = (hit) => hit.blob().then((b) => { const h = new Headers(hit.headers); h.set('x-le-cache', '1'); return new Response(b, { status: 200, headers: h }); });
 const older = (req) => caches.open(CACHE).then((c) => c.match(req, { ignoreSearch: true })).catch(() => undefined);
-// THE OPENING FILM (owner 12-17: "the intro when I open the app is not there anymore"): renaissance/assets/*.mp4. An iPhone asks
-// for byte ranges (bytes=0-1, then the rest) and plays a film only from a 206 answer; a 206 cannot be stored, so the film came from
-// the network on every open and on a slow line missed its start window. Now one FULL copy is kept in FILM_CACHE (not 'le-public-*':
-// it survives version bumps; a new ?v= replaces it) and every range is cut from it: the film starts at once, also offline.
-const FILM_CACHE = 'le-film-v1';
-const isFilm = (url) => /^\/(?:[\w.-]+\/)*renaissance\/assets\/[\w.-]+\.mp4$/.test(url.pathname);
-let FILM_FILLING = null;
-const filmFill = (key) => FILM_FILLING || (FILM_FILLING = fetch(key, { credentials: 'same-origin' }).then((r) => {
-  if (!r || r.status !== 200 || r.type !== 'basic') return null;
-  return caches.open(FILM_CACHE).then((c) => c.put(key, r).then(() => c.keys())
-    .then((ks) => Promise.all(ks.filter((k) => k.url !== key).map((k) => c.delete(k)))));
-}).catch(() => null).then(() => { FILM_FILLING = null; }));
-const filmCut = (b, range, type) => {
-  const m = /^bytes=(\d*)-(\d*)$/.exec(String(range || '').trim()), size = b.size;
-  if (!m || (m[1] === '' && m[2] === '')) return null;
-  let a = m[1] === '' ? Math.max(0, size - Number(m[2])) : Number(m[1]);
-  let z = m[1] === '' || m[2] === '' ? size - 1 : Math.min(Number(m[2]), size - 1);
-  if (a >= size || a > z) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + size } });
-  return new Response(b.slice(a, z + 1, type), { status: 206, headers: { 'Content-Type': type, 'Content-Length': String(z - a + 1),
-    'Content-Range': 'bytes ' + a + '-' + z + '/' + size, 'Accept-Ranges': 'bytes' } });
-};
-const filmAnswer = (e, req, url) => {
-  const key = url.href;
-  return caches.open(FILM_CACHE).then((c) => c.match(key)).then((hit) => {
-    if (!hit) { e.waitUntil(filmFill(key)); return fetch(req); }   // first open: the network as before, the copy fills behind it
-    return hit.blob().then((b) => {
-      const type = hit.headers.get('Content-Type') || 'video/mp4', range = req.headers.get('range');
-      if (!range) return new Response(b, { status: 200, headers: { 'Content-Type': type, 'Content-Length': String(b.size), 'Accept-Ranges': 'bytes' } });
-      return filmCut(b, range, type) || fetch(req);
-    });
-  }).catch(() => fetch(req));
-};
+// THE OPENING FILM (owner 12-17): renaissance/assets/olympus-cascade*.mp4 / .webp are left to the browser (never answered or stored
+// here): Home keeps its own saved copy (Cache API 'le-film-v1', read as a blob: URL, so no byte-range answer is ever built here; an
+// iPhone is picky about those). 'le-film-v1' is not 'le-public-*', so a version bump never deletes it.
+const isFilm = (url) => /^\/(?:[\w.-]+\/)*renaissance\/assets\/olympus-cascade[\w.-]*\.(?:mp4|webp)$/.test(url.pathname);
 self.addEventListener('fetch', (e) => {
   const req = e.request, url = new URL(req.url);
   // live.json (live.js: the PC's minute-by-minute file on api.github.com / raw.githubusercontent.com) is network-only:
@@ -169,7 +141,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET' || url.origin !== location.origin || url.pathname.endsWith('live.json') || url.pathname.endsWith('status_feed.json')) return;
   const home = new URL(self.registration.scope).pathname, rel = url.pathname.slice(home.length);
   if (!url.pathname.startsWith(home)) return;                       // outside the site (the PC's /api/...): never handled here
-  if (isFilm(url)) { e.respondWith(filmAnswer(e, req, url)); return; }   // the opening film: one saved copy, ranges cut from it
+  if (isFilm(url)) return;                                          // the opening film: the browser's own path (Home keeps its copy)
   if (OTHER_APPS.some((d) => rel === d.slice(0, -1) || rel.startsWith(d))) {
     // perf/offline 2026-11-20: an app folder = network FIRST (online: exactly as before, always fresh), its last good copy when the
     // network fails (offline after one visit). The apps with their own worker (OWN_WORKER) are never touched.

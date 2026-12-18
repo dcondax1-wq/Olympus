@@ -23,7 +23,7 @@ WEB = os.path.join(HERE, "tools", "web_public")
 
 # every page with a tab-bar or a back link into the app; the switch must be on all of them
 PAGES = (
-    "renaissance/home.html", "renaissance/today.html", "renaissance/trading.html", "renaissance/planner.html", "renaissance/agency.html",   # home = the Deck, today = the classic Home (12-17)
+    "renaissance/home.html", "renaissance/today.html", "renaissance/trading.html", "renaissance/planner.html", "renaissance/agency.html",   # home = the 5-card Home (12-17 night), today = the classic Home
     "renaissance/more.html", "renaissance/data.html", "renaissance/money.html", "renaissance/activity.html",
     "renaissance/bots.html", "renaissance/mffu.html", "renaissance/night.html", "jarvis/index.html",
 )

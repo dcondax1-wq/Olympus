@@ -1,14 +1,18 @@
-"""THE OPENING FILM on Home (renaissance/home.html #forge + sw.js FILM_CACHE; owner 2026-12-17: "the intro ... when I open the app
-is not there anymore"). A resumed iPhone app is not a new launch, and on a slow line the 2.2 MB film missed its old 2.5 s start window
-(the worker could not keep it: an iPhone asks for byte ranges and a 206 cannot be stored), so it was skipped without a trace.
+"""THE OPENING FILM on Home (renaissance/home.html #forge; owner's pick 12-16: intro 3 'Neural Cascade').
+Owner 12-17 ~19:30 ET: "the intro ... when I open the app is not there anymore"; 21:45 ET: "our old intro isn't there. We have some
+new thing, but I want the one that I picked". When the phone refuses the video (Low Power Mode blocks autoplay, a load error) Home
+now shows THE SAME FILM as an animated image (assets/olympus-cascade-anim.webp), never another animation. The phone keeps one saved
+copy of each file (Cache API 'le-film-v1', read by the page as a blob: URL); the service worker leaves both files alone.
 
-    python -X utf8 -m tests.test_open_film        (~30 s, Chromium, a local copy of the site, no network)
+    python -X utf8 -m tests.test_open_film        (~40 s, Chromium, a local copy of the site, no network)
 
-a. the worker keeps ONE full copy (le-film-v1) after the first ask and cuts every byte range from it (206 + Content-Range), also offline;
-   a plain ask gets the whole film (200).
-b. Home with ?intro=1 (automation needs it): the cover is up at once, the film (or the emblem when the film cannot play) plays, then
-   Home comes back; a blocked film = the Olympus emblem for ~1.9 s (still on screen after 1 s), never a skip.
-c. back after 5 min away = nothing; back after 31 min = the intro again, then Home; automation without ?intro=1 = never; no page errors.
+a. Home with ?intro=1 (automation needs it): the cover is up at once, the film plays, Home comes back within ~8 s; after a network
+   play one full copy is saved in le-film-v1; the next open plays from that copy (blob: URL).
+b. autoplay refused (play() rejects, as in Low Power Mode) or the film fails to load: the animated copy of the SAME film shows
+   (still on screen 1 s later), then Home comes back; its copy is saved too; no other stand-in (no emblem) is in the cover.
+c. back after 5 min away = nothing; back after 31 min = the intro again, then Home; automation without ?intro=1 = never.
+d. sw.js: the two film files go to the browser untouched (no byte-range answers built in the worker); the animated copy is a
+   real animated WebP that plays once; no page errors.
 """
 
 import functools
@@ -17,11 +21,11 @@ import os
 import socketserver
 import sys
 import threading
-import time
 
 from playwright.sync_api import sync_playwright
 
-WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "web_public")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WEB = os.path.join(ROOT, "tools", "web_public")
 results = []
 
 
@@ -35,110 +39,124 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+# ------------------------------------------------------------------ d. static
+sw = open(os.path.join(WEB, "sw.js"), encoding="utf-8").read()
+check("d. sw.js: the film files go to the browser untouched (isFilm -> return, before any respondWith)",
+      "if (isFilm(url)) return;" in sw and "filmAnswer" not in sw and "filmCut" not in sw and "status: 206" not in sw)
+check("d. sw.js: isFilm covers the film and its animated copy", r"olympus-cascade[\w.-]*\.(?:mp4|webp)" in sw)
+anim = open(os.path.join(WEB, "renaissance", "assets", "olympus-cascade-anim.webp"), "rb").read()
+FILM_BYTES = os.path.getsize(os.path.join(WEB, "renaissance", "assets", "olympus-cascade.mp4"))
+i = anim.find(b"ANIM")
+check("d. the animated copy: an animated WebP, 150+ frames, plays once, under 3.5 MB",
+      anim[:4] == b"RIFF" and anim[8:12] == b"WEBP" and i > 0 and anim.count(b"ANMF") >= 150
+      and int.from_bytes(anim[i + 12:i + 14], "little") == 1 and len(anim) < 3.5e6, (len(anim), anim.count(b"ANMF")))
+home = open(os.path.join(WEB, "renaissance", "home.html"), encoding="utf-8").read()
+check("d. the cover holds the film and its animated copy only (no emblem stand-in)",
+      'id="forge"' in home and "<img" in home.split('id="forge"', 1)[1].split("</div>", 1)[0]
+      and "fg-mark" not in home and "olympus-cascade-anim.webp" in home)
+
 srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=WEB))
 srv.daemon_threads = True
 port = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 base = f"http://127.0.0.1:{port}/"
+FILM = base + "renaissance/assets/olympus-cascade.mp4?v=1"
+ANIMU = base + "renaissance/assets/olympus-cascade-anim.webp?v=1"
+gone = "document.getElementById('forge').hidden && !document.documentElement.classList.contains('forge-on')"
+saved = "(u) => caches.open('le-film-v1').then(c => c.match(u)).then(r => r ? r.blob().then(b => b.size) : 0)"
 
 with sync_playwright() as pw:
     br = pw.chromium.launch()
+    errs = []
+
+    # ------------------------------------------------------------------ a. the film
     ctx = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1)
     p = ctx.new_page()
-    errs = []
     p.on("pageerror", lambda e: errs.append(str(e)))
-    p.goto(base + "renaissance/home.html?intro=0")
-    p.evaluate("navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready)")
-    p.reload()
-    p.wait_for_function("!!navigator.serviceWorker.controller", timeout=15000)
-    check("worker controls Home", True)
-    codec = p.evaluate("document.createElement('video').canPlayType('video/mp4; codecs=\"avc1.640028\"')")
+    codec = p.evaluate("document.createElement('video').canPlayType('video/mp4; codecs=\"avc1.640032\"')")
     print("chromium H.264 support:", repr(codec))
-
-    film = base + "renaissance/assets/olympus-cascade.mp4?v=1"
-    r1 = p.evaluate("""(u) => fetch(u, {headers: {Range: 'bytes=0-1'}}).then(r => [r.status, r.headers.get('content-range')])""", film)
-    print("first range fetch (network):", r1)
-    p.wait_for_function("caches.open('le-film-v1').then(c => c.keys()).then(k => window.__k = k.length)", timeout=5000)
-    for _ in range(40):
-        n = p.evaluate("caches.open('le-film-v1').then(c => c.keys()).then(k => k.length)")
-        if n:
-            break
-        time.sleep(0.25)
-    check("the film's full copy is saved in le-film-v1 after the first ask", n == 1, n)
-    r2 = p.evaluate("""(u) => fetch(u, {headers: {Range: 'bytes=0-1'}}).then(r => r.arrayBuffer().then(b => [r.status, r.headers.get('content-range'), b.byteLength]))""", film)
-    check("a range is cut from the saved copy (206, 2 bytes)", r2[0] == 206 and r2[2] == 2 and r2[1] == "bytes 0-1/2213085", r2)
-    ctx.set_offline(True)
-    r3 = p.evaluate("""(u) => fetch(u, {headers: {Range: 'bytes=1000-1999'}}).then(r => r.arrayBuffer().then(b => [r.status, r.headers.get('content-range'), b.byteLength]), e => String(e))""", film)
-    check("offline: the film still answers from the phone (206, 1000 bytes)", isinstance(r3, list) and r3[0] == 206 and r3[2] == 1000, r3)
-    r4 = p.evaluate("""(u) => fetch(u).then(r => r.arrayBuffer().then(b => [r.status, b.byteLength]), e => String(e))""", film)
-    check("offline: a plain ask gets the whole film (200)", isinstance(r4, list) and r4[0] == 200 and r4[1] == 2213085, r4)
-    ctx.set_offline(False)
-
-    # the overlay: ?intro=1 plays under automation; this Chromium cannot decode H.264 -> the emblem must play instead, then Home
-    t0 = time.time()
     p.goto(base + "renaissance/home.html?intro=1")
-    p.wait_for_function("!document.getElementById('forge').hidden", timeout=3000)
-    check("the cover is up at once", True)
-    state = None
-    try:
-        p.wait_for_function("document.getElementById('forge').classList.contains('fb') || (function(v){return v && v.currentTime > 0.3})(document.querySelector('#forge video'))", timeout=6000)
-        state = p.evaluate("document.getElementById('forge').classList.contains('fb') ? 'emblem' : 'film'")
-    except Exception as e:  # noqa: BLE001
-        state = f"neither ({e})"
-    print("what played:", state, f"after {time.time() - t0:.1f}s")
-    check("an intro plays (the film, or the emblem when the film cannot play)", state in ("film", "emblem"), state)
-    if state == "emblem":
-        imgs = p.evaluate("Array.from(document.querySelectorAll('#forge .fg-mark img')).map(i => [i.className, i.complete && i.naturalWidth > 0])")
-        check("the emblem's 4 layers loaded", len(imgs) == 4 and all(x[1] for x in imgs), imgs)
-        anim = p.evaluate("getComputedStyle(document.querySelector('#forge .fg-mark .oe-core')).animationName")
-        check("the emblem's entrance runs (oe-in)", "oeIgnite" in anim, anim)
-    p.wait_for_function("document.getElementById('forge').hidden && !document.documentElement.classList.contains('forge-on')", timeout=12000)
-    took = time.time() - t0
-    check("Home is given back (cover gone, forge-on off)", True)
-    print(f"intro to Home: {took:.1f}s")
-    check("never holds Home long (emblem path < 4 s)", state != "emblem" or took < 4.5, took)
+    check("a. the cover is up at once", p.evaluate("!document.getElementById('forge').hidden && document.documentElement.classList.contains('forge-on')"))
+    if codec:
+        try:
+            p.wait_for_function("(() => { const v = document.querySelector('#forge video'); return v && !v.paused && v.currentTime > 0.2; })()", timeout=8000)
+            check("a. the film plays (video, not the animated copy)", not p.evaluate("document.getElementById('forge').classList.contains('fb')"))
+        except Exception as e:  # noqa: BLE001
+            check("a. the film plays (video, not the animated copy)", False, e)
+    p.wait_for_function(gone, timeout=11000)
+    check("a. Home is given back after the film", True)
+    p.wait_for_timeout(1500)
+    n = p.evaluate(saved, FILM)
+    check("a. after a network play, one full copy is saved (le-film-v1)", n == FILM_BYTES, (n, FILM_BYTES))
+    if codec:
+        q = ctx.new_page()
+        q.on("pageerror", lambda e: errs.append(str(e)))
+        q.goto(base + "renaissance/home.html?intro=1")
+        try:
+            q.wait_for_function("(() => { const v = document.querySelector('#forge video'); return v && v.currentSrc.startsWith('blob:') && v.currentTime > 0.2; })()", timeout=6000)
+            check("a. the next open plays the saved copy (blob: URL)", True)
+        except Exception as e:  # noqa: BLE001
+            check("a. the next open plays the saved copy (blob: URL)", False, e)
+        q.wait_for_function(gone, timeout=11000)
+        q.close()
+    ctx.close()
 
-    # blocked film (network error) -> emblem too
-    p.route("**/olympus-cascade.mp4*", lambda r: r.abort())
-    ctx2 = br.new_context(viewport={"width": 390, "height": 844})
-    q = ctx2.new_page()
-    q.route("**/olympus-cascade.mp4*", lambda r: r.abort())
-    q.goto(base + "renaissance/home.html?intro=1")
-    try:
-        q.wait_for_function("document.getElementById('forge').classList.contains('fb')", timeout=6000)
-        check("film blocked -> the emblem plays", True)
-        q.wait_for_timeout(1000)
-        vis = q.evaluate("!document.getElementById('forge').hidden && document.getElementById('forge').classList.contains('fb') && !document.getElementById('forge').classList.contains('out')")
-        check("... and is still on screen 1 s later (not closed at once)", vis, vis)
-    except Exception as e:  # noqa: BLE001
-        check("film blocked -> the emblem plays", False, e)
-    q.wait_for_function("document.getElementById('forge').hidden", timeout=8000)
-    ctx2.close()
+    # ------------------------------------------------------------------ b. video refused -> the animated copy of the same film
+    for why, init, route in (("autoplay refused (Low Power Mode)",
+                              "HTMLMediaElement.prototype.play = function () { return Promise.reject(new DOMException('no autoplay', 'NotAllowedError')); };",
+                              False),
+                             ("the film fails to load", "", True)):
+        c2 = br.new_context(viewport={"width": 390, "height": 844})
+        if init:
+            c2.add_init_script(init)
+        r = c2.new_page()
+        r.on("pageerror", lambda e: errs.append(str(e)))
+        if route:
+            r.route("**/olympus-cascade.mp4*", lambda rt: rt.abort())
+        r.goto(base + "renaissance/home.html?intro=1")
+        try:
+            r.wait_for_function("(() => { const f = document.getElementById('forge'), i = f.querySelector('img');"
+                                " return f.classList.contains('fb') && i && i.complete && i.naturalWidth === 720; })()", timeout=7000)
+            check(f"b. {why}: the animated copy of the same film shows", True)
+            r.wait_for_timeout(1000)
+            vis = r.evaluate("(() => { const f = document.getElementById('forge'); return !f.hidden && f.classList.contains('fb') && !f.classList.contains('out')"
+                             " && getComputedStyle(f.querySelector('img')).display !== 'none'; })()")
+            check(f"b. {why}: still on screen 1 s later", vis, vis)
+        except Exception as e:  # noqa: BLE001
+            check(f"b. {why}: the animated copy of the same film shows", False, e)
+        r.wait_for_function(gone, timeout=11000)
+        check(f"b. {why}: then Home comes back", True)
+        if not route:
+            r.wait_for_timeout(1200)
+            n2 = r.evaluate(saved, ANIMU)
+            check("b. the animated copy is saved for the next open", n2 == len(anim), n2)
+        c2.close()
 
-    # back after 30+ min away = the intro again; back after 5 min = nothing
+    # ------------------------------------------------------------------ c. away / automation
     ctx3 = br.new_context(viewport={"width": 390, "height": 844})
     ctx3.add_init_script("""(() => { const n = Date.now; window.__shift = 0; Date.now = () => n() + window.__shift; window.__hid = false;
       Object.defineProperty(document, 'hidden', { configurable: true, get: () => window.__hid }); })()""")
     r = ctx3.new_page()
+    r.on("pageerror", lambda e: errs.append(str(e)))
     r.goto(base + "renaissance/home.html?intro=1")
-    r.wait_for_function("document.getElementById('forge').hidden && !document.documentElement.classList.contains('forge-on')", timeout=14000)
+    r.wait_for_function(gone, timeout=14000)
     away = """(min) => { window.__hid = true; document.dispatchEvent(new Event('visibilitychange'));
       window.__shift += min * 60e3; window.__hid = false; document.dispatchEvent(new Event('visibilitychange'));
       return !document.getElementById('forge').hidden; }"""
-    check("back after 5 min: no intro", r.evaluate(away, 5) is False)
-    check("back after 31 min: the intro plays again", r.evaluate(away, 31) is True)
-    r.wait_for_function("document.getElementById('forge').hidden && !document.documentElement.classList.contains('forge-on')", timeout=14000)
-    check("and gives Home back after it", True)
+    check("c. back after 5 min: no intro", r.evaluate(away, 5) is False)
+    check("c. back after 31 min: the intro plays again", r.evaluate(away, 31) is True)
+    r.wait_for_function(gone, timeout=14000)
+    check("c. and gives Home back after it", True)
     ctx3.close()
 
-    # automation without ?intro=1: never plays (tests stay clean)
     ctx4 = br.new_context(viewport={"width": 390, "height": 844})
     s = ctx4.new_page()
+    s.on("pageerror", lambda e: errs.append(str(e)))
     s.goto(base + "renaissance/home.html")
     s.wait_for_timeout(600)
-    check("under automation without ?intro=1: no intro", s.evaluate("document.getElementById('forge').hidden"))
+    check("c. under automation without ?intro=1: no intro", s.evaluate("document.getElementById('forge').hidden"))
     ctx4.close()
-    check("no page errors", not errs, errs)
+    check("d. no page errors", not errs, errs)
     br.close()
 
 srv.shutdown()

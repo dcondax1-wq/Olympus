@@ -13,104 +13,121 @@
 <script src="fullscreen.js?v=6" defer></script>
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
-<meta name="description" content="Olympus Home: every area is a card in one deck, each showing its live number. Swipe to flip; it opens on the card that matters right now.">
+<meta name="description" content="Olympus Home: five cards (Trading, Money, Agency, Planner, JARVIS), each with its live number and what is inside. One tap opens it.">
 <title>Olympus HQ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="emblem.css?v=2">
-<link rel="stylesheet" href="deck.css?v=1">
+<link rel="stylesheet" href="home5.css?v=1">
 <style>/* THE OPENING FILM (owner's pick 12-16: intro 3 'Neural Cascade', from real NQ bars; tools/films/i3.html): full screen over Home, then fades to Home. */
 #forge{position:fixed;inset:0;z-index:2147483000;background:#000;opacity:1;transition:opacity .45s ease;cursor:pointer}
 #forge[hidden]{display:none}
-#forge video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#forge video,#forge img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#forge img{display:none}
+#forge.fb video{display:none}
+#forge.fb img{display:block}
 #forge.out{opacity:0;pointer-events:none}
 #forge .fg-skip{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);text-align:center;font:500 13px/1 system-ui,-apple-system,sans-serif;color:rgba(255,255,255,.6)}
-#forge .fg-mark{--oe:min(46vw,230px);position:absolute;left:50%;top:44%;margin:calc(var(--oe) / -2) 0 0 calc(var(--oe) / -2);display:none}
-#forge.fb video{display:none}
-#forge.fb .fg-mark{display:block}
 html.forge-on,html.forge-on body{overflow:hidden}
 </style>
 </head>
-<!-- HOME = THE DECK (owner 2026-12-17: he picked the "Deck" card stack in the "Neon purple" colorway; prototype research/design/1217/_src/d5.src.html).
-     Five cards (Trading, Money, Agency, Planner, JARVIS), each edge showing its live number. Tap = the card rises full screen; inside, swipe
-     left / right flips (the card follows the finger), the next card waits at the bottom (tap = flip, hold + slide up = the list of all cards),
-     the emblem = back to the deck. Smart start opens the card for the hour (rules in the sheet; on / off in the JARVIS card).
-     Every number comes from the live model (ren-live.js 'ren:data'), the agency bot's file (agency_bot.json) or the planner on this phone;
-     while data loads a card says "waiting for data". deck.js draws it all (text escaped). The classic Home is today.html (one tap away). -->
-<body class="dk-body" data-page="deck">
-<div id="forge" hidden aria-hidden="true"><video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback></video><span class="oe oe-still fg-mark"></span><span class="fg-skip">Tap to skip</span></div>
+<!-- HOME = FIVE CARDS (owner 2026-12-17 21:45 ET: "give me a home page with like 5 cards I can click on. Everything looks too bubbly,
+     too big, just too confusing for me, unorganized. I have no idea where anything is"). One column, one tap each: Trading, Money,
+     Agency, Planner, JARVIS. Each card: its live number, one live status line with a dot, and (grey) what is inside it.
+     home5.js draws them from the live model (ren-live.js 'ren:data'), the agency bot's file and the planner on this phone; home5.css.
+     The Deck card stack is retired (removed 12-18); the classic Home is today.html (link at the bottom). -->
+<body class="h5-body" data-page="home">
+<div id="forge" hidden aria-hidden="true"><video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback></video><img alt="" decoding="async"><span class="fg-skip">Tap to skip</span></div>
 <script>/* THE OPENING FILM (owner's pick 12-16: intro 3 'Neural Cascade'): 7 s when the app opens (sessionStorage ren.forge = once per launch)
-   AND when it comes back after 30+ min away (owner 12-17: "the intro ... when I open the app is not there anymore": a resumed iPhone app
-   is not a new launch, and on a slow line the 2.2 MB film missed its old 2.5 s start window, so it was skipped without a trace).
-   Now: the film is kept on the phone (sw.js FILM_CACHE, byte ranges cut from one saved copy) and gets 4.5 s to start; when it cannot
-   play at all (Low Power Mode refuses autoplay, no network, a load error) the Olympus emblem rises instead (1.9 s), so an open never
-   skips its intro. A tap skips; never with reduced motion, never inside a frame or under automation; ?intro=1 plays it again, ?intro=0 never.
-   It never holds Home back: hard stop 7.9 s after the film starts. */
+   and when it comes back after 30+ min away. Owner 12-17 21:45 ET: "our old intro isn't there. We have some new thing, but I want the
+   one that I picked": when the phone would not start the video (Low Power Mode refuses autoplay, a load error) the page showed a stand-in
+   (the emblem). Now the stand-in is THE SAME FILM as an animated image (assets/olympus-cascade-anim.webp, 720 x 1280, 30 fps: images are
+   never blocked like video), so every open shows the intro he picked. The phone keeps one saved copy of each (Cache API 'le-film-v1',
+   read here as a blob: URL; filled after a network play, never while it plays), so the next open starts at once, also offline; the
+   service worker leaves these two files alone. Slow line and no saved copy: 6 s to start, else Home comes back and the copy is saved
+   for the next open. A tap skips; never with reduced motion, never inside a frame or under automation; ?intro=1 plays it again,
+   ?intro=0 never. It never holds Home back: hard stop 7.9 s after the film starts. */
 (function () {
   var d = document, H = d.documentElement, el = d.getElementById('forge'), q = location.search, S = null;
   if (!el) return;
   try { S = window.sessionStorage; } catch (e) {}
-  var FILM = 'assets/olympus-cascade.mp4?v=1', WAIT_MS = 4500, FILM_MS = 7000, AWAY_MS = 30 * 60e3, FB_MS = 1900;
-  var v = el.querySelector('video'), mark = el.querySelector('.fg-mark'), done = true, timers = [], awayAt = 0;
+  var FILM = 'assets/olympus-cascade.mp4?v=1', ANIM = 'assets/olympus-cascade-anim.webp?v=1', BOX = 'le-film-v1';
+  var WAIT_MS = 6000, FILM_MS = 7000, AWAY_MS = 30 * 60e3, IMG_WAIT_MS = 6000;
+  var v = el.querySelector('video'), img = el.querySelector('img'), done = true, timers = [], awayAt = 0, urls = [], net = false;
   try {
     if (/[?&]intro=0(&|$)/.test(q) || window.top !== window) return;
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (navigator.webdriver && !/[?&]intro=1(&|$)/.test(q)) return;
   } catch (e) { return; }
+  function abs(u) { try { return new URL(u, location.href).href; } catch (e) { return u; } }
   function later(f, ms) { timers.push(setTimeout(f, ms)); }
-  function stopTimers() { while (timers.length) clearTimeout(timers.pop()); }
+  function stopTimers() { for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]); timers = []; }
+  function kept(u) {                 /* the phone's saved copy -> a blob: URL (null = none) */
+    try {
+      if (!window.caches || !window.URL || !URL.createObjectURL) return Promise.resolve(null);
+      return caches.open(BOX).then(function (c) { return c.match(abs(u)); }).then(function (r) {
+        return r && r.ok ? r.blob().then(function (b) { if (!b || !b.size) return null; var x = URL.createObjectURL(b); urls.push(x); return x; }) : null;
+      }).catch(function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  function keep(u) {                 /* save one full copy for the next open (a plain GET, after the cover is gone) */
+    try {
+      if (!window.caches) return;
+      caches.open(BOX).then(function (c) { return c.match(abs(u)).then(function (r) { return r || c.add(abs(u)); }); }).catch(function () {});
+    } catch (e) {}
+  }
+  function unload() {
+    v.onplaying = v.onended = v.onerror = null;
+    try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {}
+  }
   function end() {
-    if (done) return;
-    done = true; stopTimers(); el.classList.add('out');
-    later(function () {
-      v.onplaying = v.onended = v.onerror = null;
-      try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {}
-      el.hidden = true; el.classList.remove('out', 'fb'); if (mark) mark.classList.remove('oe-in');
-      H.classList.remove('forge-on');
+    if (done) return; done = true; stopTimers(); el.classList.add('out');
+    setTimeout(function () {
+      unload();
+      if (img) { img.onload = img.onerror = null; img.removeAttribute('src'); }
+      for (var i = 0; i < urls.length; i++) { try { URL.revokeObjectURL(urls[i]); } catch (e) {} }
+      urls = []; el.hidden = true; el.classList.remove('out', 'fb'); H.classList.remove('forge-on');
     }, 460);
   }
-  function fill() {          // the emblem's 4 layers (the same files emblem.js uses), in case emblem.js has not run yet
-    if (!mark || mark.getAttribute('data-oe-done')) return;
-    mark.setAttribute('data-oe-done', '1');
-    ['base', 'core', 'r0', 'r1'].forEach(function (k) {
-      var i = d.createElement('img');
-      i.className = 'oe-' + k; i.alt = ''; i.decoding = 'async'; i.setAttribute('aria-hidden', 'true');
-      i.src = 'assets/emblem-' + k + '.webp?v=e1';
-      mark.appendChild(i);
+  function fallback() {              /* the video will not play here: the same film as an animated image */
+    if (done || el.classList.contains('fb')) return;
+    stopTimers(); unload();
+    if (!img) { end(); return; }
+    el.classList.add('fb');
+    later(end, IMG_WAIT_MS);         /* the copy did not show in time: give Home back */
+    kept(ANIM).then(function (x) {
+      if (done) return;
+      img.onload = function () { if (done) return; stopTimers(); later(end, FILM_MS + 300); if (!x) keep(ANIM); };
+      img.onerror = function () { end(); };
+      img.src = x || ANIM;
     });
   }
-  function fallback() {      // no film here: the emblem climbs, lights and turns, then Home
-    if (done || el.classList.contains('fb')) return;     // a refused play() AND the error event both land here: one emblem
-    if (!mark) return end();
-    stopTimers(); fill(); el.classList.add('fb');
-    v.onplaying = v.onended = v.onerror = null;          // unloading the film below must not end the emblem
-    try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {}
-    mark.classList.remove('oe-in'); void mark.offsetWidth; mark.classList.add('oe-in');
-    later(end, FB_MS);
-  }
   function play() {
-    if (!done) return;
-    done = false; stopTimers(); el.classList.remove('out', 'fb'); el.hidden = false; H.classList.add('forge-on');
-    fill();                  // the fallback's layers load now (the header emblem's own files: usually already on the phone)
+    if (!done) return; done = false; stopTimers(); el.classList.remove('out', 'fb'); el.hidden = false; H.classList.add('forge-on');
     var started = false;
-    v.onplaying = function () { if (started || done) return; started = true; stopTimers(); later(end, FILM_MS + 900); };
-    v.onended = end; v.onerror = fallback;
-    v.src = FILM;
-    try { var p = v.play(); if (p && p.catch) p.catch(fallback); } catch (e) { fallback(); }
-    later(function () { if (!started) fallback(); }, WAIT_MS);
+    later(function () { if (!started) { if (net) keep(FILM); end(); } }, WAIT_MS);   /* slow line: Home now, the film saved for next time */
+    kept(FILM).then(function (x) {
+      if (done) return;
+      net = !x;
+      v.onplaying = function () { if (started || done) return; started = true; stopTimers(); later(end, FILM_MS + 900); };
+      v.onended = function () { if (net) keep(FILM); end(); };
+      v.onerror = fallback;
+      v.src = x || FILM;
+      try { var p = v.play(); if (p && p.catch) p.catch(function () { if (!started) fallback(); }); } catch (e) { fallback(); }
+    });
   }
-  el.addEventListener('click', end); el.addEventListener('touchstart', end, { passive: true });
+  el.addEventListener('click', end);
+  el.addEventListener('touchstart', end, { passive: true });
   d.addEventListener('keydown', function (e) { if (!done && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) end(); });
-  d.addEventListener('visibilitychange', function () {   // back after 30+ min away (the app was only in the background) = an open
-    if (d.hidden) { awayAt = Date.now(); return; }
-    if (awayAt && Date.now() - awayAt >= AWAY_MS) play();
-    awayAt = 0;
+  d.addEventListener('visibilitychange', function () {
+    if (d.hidden) { awayAt = Date.now(); if (!done) end(); return; }
+    if (awayAt && Date.now() - awayAt >= AWAY_MS) { awayAt = 0; play(); }
   });
-  try {
-    if (!/[?&]intro=1(&|$)/.test(q) && S && S.getItem('ren.forge')) return;
-    if (S) S.setItem('ren.forge', '1');
-  } catch (e) { return; }
+  if (!/[?&]intro=1(&|$)/.test(q)) {
+    try { if (S && S.getItem('ren.forge')) return; } catch (e) {}
+  }
+  try { if (S) S.setItem('ren.forge', '1'); } catch (e) {}
   play();
 })();
 </script>
@@ -121,77 +138,25 @@ html.forge-on,html.forge-on body{overflow:hidden}
 <symbol id="i-agency" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5v8.5a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-8.5"/><path d="M3 10.2 4.8 4h14.4L21 10.2"/><path d="M3 10.2a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M10 20v-4.5h4V20"/></symbol>
 <symbol id="i-planner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
 <symbol id="i-jarvis" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.5c.6 3.8 2.5 5.7 6.3 6.3-3.8.6-5.7 2.5-6.3 6.3-.6-3.8-2.5-5.7-6.3-6.3 3.8-.6 5.7-2.5 6.3-6.3Z"/><path d="M18.5 14.5c.3 1.6 1.1 2.4 2.7 2.7-1.6.3-2.4 1.1-2.7 2.7-.3-1.6-1.1-2.4-2.7-2.7 1.6-.3 2.4-1.1 2.7-2.7Z"/></symbol>
-<symbol id="i-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.8L16 9.6"/></symbol>
 <symbol id="i-chev-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></symbol>
-<symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
-<symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
-<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
-<symbol id="i-pc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16v4"/></symbol>
-<symbol id="i-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></symbol>
-<symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></symbol>
-<symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
-<symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.2 7.5 9.5 4.3-1.3 7.5-5 7.5-9.5V6Z"/><path d="m9 12 2 2 4-4"/></symbol>
-<symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5V11"/><path d="M6.6 6.8a7.5 7.5 0 1 0 10.8 0"/></symbol>
-<symbol id="i-coins" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="9" cy="7" rx="5.5" ry="2.75"/><path d="M3.5 7v4.5c0 1.5 2.5 2.75 5.5 2.75s5.5-1.25 5.5-2.75V7"/><path d="M9.5 16.8c.9.3 2 .45 3.2.45 3 0 5.5-1.25 5.5-2.75V10c0-1.4-2.1-2.5-4.8-2.7"/></symbol>
-<symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6.5h10M10 12h10M10 17.5h10"/><path d="m3.8 6.5 1.2 1.2 2.2-2.4M3.8 12l1.2 1.2 2.2-2.4M3.8 17.5l1.2 1.2 2.2-2.4"/></symbol>
-<symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 3.5v17h17"/><path d="m7.5 14.5 4-4 3 3 5.5-6.5"/></symbol>
-<symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a1.5 1.5 0 0 1 1.5-1.5H19v14H6.5A1.5 1.5 0 0 0 5 19Z"/><path d="M5 19a1.5 1.5 0 0 0 1.5 1.5H19v-3"/></symbol>
-<symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8Z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5"/></symbol>
-<symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2Z"/><path d="M9 8.5h6M9 12.5h6"/></symbol>
-<symbol id="i-bank" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5"/><path d="M5.5 10v7.5M10 10v7.5M14 10v7.5M18.5 10v7.5M3.5 20h17"/></symbol>
-<symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></symbol>
-<symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 21V4M5.5 4h11l-2 4 2 4h-11"/></symbol>
-<symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12l1-8Z"/></symbol>
-<symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
-<symbol id="i-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8.5 7H17v8.5"/></symbol>
-<symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.2 2.8 17.5a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0Z"/><path d="M12 9.5V14"/><path d="M12 17.2v.1"/></symbol>
-<symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V9"/></symbol>
-<symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></symbol>
 </defs>
 </svg>
-<main class="device" id="device" aria-label="Olympus Home">
-  <i class="probe" id="probeTop" aria-hidden="true"></i><i class="probe" id="probeGap" aria-hidden="true"></i>
-  <div class="deckscroll" id="deckscroll">
-    <section class="hhead" id="hhead" aria-labelledby="hgreet">
-      <p class="h-date" id="hdate"></p>
-      <h1 class="h-greet" id="hgreet">Olympus</h1>
-      <p class="h-sum">Tap a card to open it. Swipe to flip.</p>
-      <button class="h-need wait" id="hneed" type="button" data-open="planner"><span class="n-ic"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-list"/></svg></span><span class="n-tx"><b>Needs you</b><span class="n-s">waiting for data</span></span><svg class="ico chev" aria-hidden="true" focusable="false"><use href="#i-chev-right"/></svg></button>
-      <div class="h-alerts" id="halerts" role="status" aria-live="polite"></div>
-    </section>
-    <div class="dk-stack" id="stack"></div>
-    <p class="h-foot" id="hfoot">Numbers from your PC's live report, the money file, the agency bot and your planner. Times are New York time.</p>
-  </div>
-  <div class="chrome-bg" aria-hidden="true"></div>
-  <header class="topbar" id="topbar">
-    <button class="homebtn" id="homebtn" type="button" aria-label="Olympus: back to the top of the deck"><span class="oe-tile" style="--t:40px"><span class="oe" data-emblem aria-hidden="true"></span></span></button>
-    <span class="brand">Olympus</span>
-    <button class="sschip" id="sschip" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-bolt"/></svg><span></span></button>
-    <span class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-    <button class="h-ss" id="hss" type="button" aria-label="Smart start: how Home picks your first card"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-bolt"/></svg>Smart start</button>
+<main class="h5" id="main" aria-labelledby="h5name">
+  <header class="h5-top">
+    <span class="h5-mark"><span class="oe" data-emblem aria-hidden="true"></span></span>
+    <h1 class="h5-name" id="h5name">Olympus</h1>
     <span class="thm-slot" data-theme-slot></span>
   </header>
-  <div data-botlight style="position:absolute;left:16px;right:16px;top:calc(var(--safe-top) + var(--bar));min-height:44px;z-index:60"></div><!-- the bot light (botlight.js): the owner's main safety signal, always on screen -->
-  <button class="deckhit" id="deckhit" type="button" aria-label="Next card"></button>
-  <div class="fan" id="fan" hidden aria-hidden="true"><div class="fan-back"></div><div class="fan-list" id="fanList"></div></div>
-  <div class="sheet-back" id="sheetBack" hidden></div>
-  <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT" hidden>
-    <div class="sh-grab" aria-hidden="true"></div>
-    <div class="sh-head"><span class="h-i"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-bolt"/></svg></span><h2 id="sheetT">Smart start</h2>
-      <button class="sh-x" id="sheetX" type="button" aria-label="Close"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button></div>
-    <p class="sh-lead" id="sheetLead"></p>
-    <h3>How it picks, top rule first</h3>
-    <ol class="rules" id="rules"></ol>
-    <div class="sh-row"><span class="r-tx"><span class="r-t">Smart start</span><span class="r-s">Off: Home always opens on the whole deck</span></span>
-      <button class="sw" type="button" role="switch" aria-checked="true" aria-label="Smart start" data-switch="smart"><span class="sw-t"><span class="sw-k"></span></span></button></div>
-  </section>
-  <div class="sr-only" id="live" aria-live="polite"></div>
+  <p class="h5-date" id="h5date"></p>
+  <div data-botlight style="min-height:44px" class="h5-bot"></div><!-- the bot light (botlight.js): the owner's main safety signal, on every page -->
+  <nav aria-label="Areas"><ul class="h5-list" id="h5list"></ul></nav>
+  <p class="h5-foot"><span>Live from your PC, money file, agency bot and planner.</span><a href="today.html">Classic view</a></p>
 </main>
 <script src="names.js"></script>
 <script type="module" src="ren-live.js?v=d7"></script>
-<script type="module" src="deck.js?v=1"></script>
+<script type="module" src="home5.js?v=1"></script>
 <script src="botlight.js?v=2" defer></script>
-<script src="emblem.js?v=2" defer></script><!-- the Olympus emblem in the top bar (owner 12-16, from intro 3) -->
+<script src="emblem.js?v=2" defer></script><!-- the Olympus emblem next to the name (owner 12-16, from intro 3) -->
 <script src="../olympus/meter.js" async></script><!-- the phone meter (?meter=1, two-finger hold 1.5 s, More > Settings) -->
 </body>
 </html>

@@ -185,7 +185,7 @@ def browser():
             if SHOTS:
                 os.makedirs(SHOTS, exist_ok=True)
                 p.screenshot(path=os.path.join(SHOTS, "home-hint-390.png"))
-            # owner 2026-12-17: Home is the Deck card stack (no tab bar): the hint sits on top, inside the screen; pages with a tab bar keep it above the bar
+            # owner 2026-12-17 night: Home is 5 plain cards (no tab bar): the hint sits on top, inside the screen; pages with a tab bar keep it above the bar
             check("b. iPhone Safari (browser, not installed): the hint 'Full screen: tap Share, then Add to Home Screen' shows on top inside the screen (above the tab bar where there is one), x button >= 32 px",
                   r and "Full screen: tap Share, then Add to Home Screen" in r["text"] and r["onTop"] and r["bottom"] <= r["vh"] + 1
                   and (r["tab"] is None or r["bottom"] <= r["tab"] + 1) and r["w"] <= 390 and min(r["btn"]) >= 32, r)

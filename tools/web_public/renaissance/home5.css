@@ -1,0 +1,97 @@
+/* HOME: five cards (owner 2026-12-17 21:45 ET: "give me a home page with like 5 cards I can click on. Everything looks too bubbly, too
+   big, just too confusing for me, unorganized. I have no idea where anything is"). Replaces the Deck card stack.
+   One column of five plain cards, each one tap: the area's name, its one live number, one live status line and what is inside it.
+   Neon purple (his pick): black page, black cards drawn with ONE thin purple line, purple only as a line / dot / accent; light twin
+   (theme.js html[data-scheme="light"]): white cards, dark ink, darker purples. Inter. Spacing 4 / 8 / 12 / 16 / 24. Radius 14.
+   Motion: a 120 ms press dip only (transform + opacity); none with reduced motion. */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; animation-timing-function: ease-out; }
+}
+
+:root {
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --canvas: #000000; --card: #08080A; --ink: #F7F2FF; --ink-2: #ADA6BA; --ink-3: #8C8598;
+  --line: rgba(168, 85, 247, .38); --line-hi: rgba(192, 132, 252, .75); --accent: #C084FC; --tile: rgba(168, 85, 247, .10);
+  --green: #4CD292; --red: #FF8D82; --amber: #F0B65E; --violet: #C084FC;
+  --focus: #C084FC;
+  --safe-top: max(env(safe-area-inset-top, 0px), 12px); --safe-bot: env(safe-area-inset-bottom, 0px);
+  --thm-ink: var(--ink); --thm-line: rgba(168, 85, 247, .7); --thm-focus: var(--focus); --thm-sb: #000000;
+  color-scheme: dark;
+}
+html[data-scheme="light"] {
+  --canvas: #F6F5F8; --card: #FFFFFF; --ink: #160F1F; --ink-2: #4F4A5B; --ink-3: #6A6475;
+  --line: rgba(126, 34, 206, .30); --line-hi: rgba(126, 34, 206, .70); --accent: #7E22CE; --tile: rgba(126, 34, 206, .07);
+  --green: #0B7A3B; --red: #B42318; --amber: #93550A; --violet: #7E22CE;
+  --focus: #7E22CE; --thm-line: rgba(126, 34, 206, .6); --thm-sb: #FFFFFF;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--canvas); }
+body {
+  min-height: 100svh; color: var(--ink); font: 400 15px/1.45 var(--font); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent; font-variant-numeric: tabular-nums;
+}
+a { color: inherit; text-decoration: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ico { width: 20px; height: 20px; flex: none; display: block; }
+
+.h5 { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-top) + 4px) 16px calc(var(--safe-bot) + 24px); }
+
+/* top: emblem + Olympus + the light / dark button; the date + New York time under it */
+.h5-top { display: flex; align-items: center; gap: 12px; min-height: 52px; }
+.h5-mark { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; }
+.h5-mark .oe { --oe: 34px; }
+/* the emblem is drawn in light on dark (glow): in light mode it sits on a small near-black tile, like the app icon, so it stays crisp */
+html[data-scheme="light"] .h5-mark { background: #0B0910; border-radius: 10px; }
+.h5-name { margin: 0; font: 650 20px/1.2 var(--font); letter-spacing: -0.01em; flex: 1; min-width: 0; }
+.h5-date { margin: 0 0 12px; color: var(--ink-2); font-size: 13px; }
+.thm-slot { display: flex; align-items: center; }
+
+/* the bot light (botlight.js draws it; the owner's safety signal on every page) */
+.h5-bot { margin: 0 0 16px; min-height: 44px; }
+
+/* the five cards */
+.h5-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-auto-rows: 1fr; }   /* all five the same height */
+.h5-list > li { display: grid; }
+.h5-card {
+  display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 12px; align-items: center;
+  min-height: 84px; padding: 12px 14px 12px 12px; border-radius: 14px; background: var(--card);
+  border: 1px solid var(--line); position: relative; transition: transform 120ms ease-out, border-color 120ms ease-out, opacity 120ms ease-out;
+}
+@media (hover: hover) { .h5-card:hover { border-color: var(--line-hi); } }
+.h5-card:active { transform: scale(.985); opacity: .9; }
+.h5-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.h5-ic { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--accent);
+  background: var(--tile); border: 1px solid var(--line); align-self: start; margin-top: 2px; }
+.h5-tx { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.h5-t { font: 600 17px/1.25 var(--font); letter-spacing: -0.005em; }
+.h5-s { font-size: 13px; line-height: 1.35; color: var(--ink-2); min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.h5-in { font-size: 12px; line-height: 1.35; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h5-ic { position: relative; }
+.h5-dot { position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border-radius: 50%; background: var(--ink-3); border: 2px solid var(--card); }
+.h5-dot.critical { background: var(--red); }
+.h5-dot.attention { background: var(--amber); }
+.h5-dot.good { background: var(--green); }
+.h5-dot.info { background: var(--violet); }
+.h5-dot.none { display: none; }
+.h5-v { display: flex; align-items: center; gap: 8px; padding-left: 4px; }
+.h5-n { text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
+.h5-num { font: 650 17px/1.2 var(--font); white-space: nowrap; }
+.h5-num.pos { color: var(--green); }
+.h5-num.neg { color: var(--red); }
+.h5-num.amber { color: var(--amber); }
+.h5-lab { font-size: 12px; line-height: 1.3; color: var(--ink-3); white-space: nowrap; }
+.h5-chev { color: var(--ink-3); width: 18px; height: 18px; }
+
+.h5-foot { margin: 16px 4px 0; color: var(--ink-3); font-size: 12px; line-height: 1.45; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.h5-foot a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 4px; flex: none; }
+
+@media (max-width: 359px) {
+  .h5-card { grid-template-columns: 34px minmax(0, 1fr) auto; column-gap: 10px; padding: 10px 10px 10px 10px; }
+  .h5-ic { width: 34px; height: 34px; }
+  .h5-t, .h5-num { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .h5-card { transition: none; } .h5-card:active { transform: none; } }
