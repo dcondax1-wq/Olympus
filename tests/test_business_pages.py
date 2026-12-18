@@ -210,10 +210,10 @@ def part_b():
             o = p.evaluate("""() => ({ n: document.querySelectorAll('#list .mf').length, keys: [...document.querySelectorAll('#list .mf')].map((c) => c.dataset.key),
                 st: [...document.querySelectorAll('#list .mf-st')].map((e) => e.textContent), h: [...document.querySelectorAll('#list h2')].map((e) => e.textContent),
                 txt: document.getElementById('list').textContent, planned: document.getElementById('plannedBox').hidden, eq: document.querySelectorAll('canvas.eq').length })""")
-            check("b. MFFU view (fed the 2026-11-18 PC post): 5 cards Zlarior 50K / ATLAS Sim Funded / the 2 live Rapid EOD 25K plan rows (SNAPSHOT) / Zlarior 25K #2 (the owner's names), ...7316, floor, payout, PLAN list, equity line",
+            check("b. MFFU view (fed the 2026-11-18 PC post): 5 cards Zlarior 50K / ATLAS Sim Funded / the 2 live Rapid EOD 25K plan rows (SNAPSHOT) / Zlarior 25K #2 (the owner's names), no account digits (privacy, 12-03), floor, payout, PLAN list, equity line",
                   o["n"] == 5 and o["st"] == ["Evaluation", "Sim Funded", "SNAPSHOT · Evaluation", "SNAPSHOT · Evaluation", "Evaluation"]
                   and o["h"] == ["Zlarior 50K", "ATLAS 25K funded", "Rapid EOD 25K", "Rapid EOD 25K #2", "Zlarior 25K #2"]
-                  and "account …7316" in o["txt"] and "$48,168.20" in o["txt"] and "Requestable now $0.00" in o["txt"] and "Live from your PC" in o["txt"]
+                  and "7316" not in o["txt"] and "$48,168.20" in o["txt"] and "Requestable now $0.00" in o["txt"] and "Live from your PC" in o["txt"]
                   and o["planned"] and o["eq"] == 1, o)   # 12-18: plannedBox hidden (no plan row is waiting / buying)
             check("b. MFFU view at 390 px: taps >= 44 px, no sideways scroll, nothing off the site, no console error",
                   not AK.taps(p) and AK.no_sideways(p) and not off and not errs, (AK.taps(p)[:4], off[:3], errs[:3]))
