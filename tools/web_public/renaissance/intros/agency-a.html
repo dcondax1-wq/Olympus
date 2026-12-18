@@ -136,7 +136,7 @@ function build(ctx, D) {
   const TI = `font:650 22px/28px ${SANS};letter-spacing:-.01em;color:${css(C.text)}`;
   const NUM = (c) => `font:700 40px/48px ${SANS};letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:${css(c)}`;
   const CAP = `font:500 15px/20px ${SANS};color:${css(C.text)}`, SUB = `font:400 13px/18px ${SANS};color:${css(C.muted)}`;
-  const over = ov.txt('Agency bot \u00b7 last run' + (D.age ? ' ' + D.age : ''), OV).size();
+  const over = ov.txt('Agency bot \u00b7 last run' + (D.age && !/[?&]reel/.test(location.search) ? ' ' + D.age : ''), OV).size();
   const title = ov.txt(D.area, TI).size();
   const B = [{ t: tB1, num: ov.num(fmt(D.biz), NUM(C.text), 48).size(), cap: ov.txt('local businesses on the bot\u2019s list', CAP).size(), sub: null }];
   if (tB2 != null) B.push({ t: tB2, num: ov.num(fmt(D.none), NUM(C.hot), 48).size(), cap: ov.txt('of them have no website', CAP).size(), sub: null });

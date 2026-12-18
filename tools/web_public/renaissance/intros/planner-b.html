@@ -221,7 +221,7 @@ boot({
         const dx0 = cx - lw / 2, dy0 = cy + R * 0.36 + 26;
         const dm = K.inOutCubic(K.seg(t, 2.0, 3.0));
         const dx = K.lerp(dx0, tg.sub.x, dm), dy = K.lerp(K.lerp(dy0, (1 - (lineY + h * 0) / h) * 0 + dy0, 0), sb, dm);
-        txt(DAY.line, dx, dy, 15, 450, PAL.text2, dA);
+        if (!/[?&]reel/.test(location.search)) txt(DAY.line, dx, dy, 15, 450, PAL.text2, dA);   // the reel film: no baked date
         /* "Today" in the page's own spacing (wc.css h1: -0.015em = -0.42 px), so the page's own title fades in exactly over it, no ghost */
         og.font = font(700, 28); og.letterSpacing = '-0.42px';
         txt('Today', tg.title.x, tg.title.y + baselineIn(og, 38) + 10 * (1 - land), 28, 700, PAL.text, K.smooth(K.seg(t, 3.3, 3.95)));

@@ -13,6 +13,10 @@ b. autoplay refused (play() rejects, as in Low Power Mode) or the film fails to 
 c. back after 5 min away = nothing; back after 31 min = the intro again, then Home; automation without ?intro=1 = never.
 d. sw.js: the two film files go to the browser untouched (no byte-range answers built in the worker); the animated copy is a
    real animated WebP that plays once; no page errors.
+e. THE REEL (owner 12-18: "straight after the intro, every single dashboard ... intros ... back to back ... a song with it"):
+   after the film the 30 s reel plays (assets/olympus-reel.mp4: H.264 + AAC, moov first, under 9 MB); with no tap the phone only
+   lets it play muted, so 'Tap for sound' shows and a tap turns the sound on; Skip gives Home back; a tap ON the film goes straight
+   to the reel with sound; ?reel=0 = the film only (a-c use it); the worker leaves the reel file alone too.
 """
 
 import functools
@@ -43,7 +47,10 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 sw = open(os.path.join(WEB, "sw.js"), encoding="utf-8").read()
 check("d. sw.js: the film files go to the browser untouched (isFilm -> return, before any respondWith)",
       "if (isFilm(url)) return;" in sw and "filmAnswer" not in sw and "filmCut" not in sw and "status: 206" not in sw)
-check("d. sw.js: isFilm covers the film and its animated copy", r"olympus-cascade[\w.-]*\.(?:mp4|webp)" in sw)
+check("d. sw.js: isFilm covers the film, its animated copy and the reel", r"olympus-(?:cascade|reel)[\w.-]*\.(?:mp4|webp)" in sw)
+reel = open(os.path.join(WEB, "renaissance", "assets", "olympus-reel.mp4"), "rb").read()
+check("e. the reel file: H.264 + AAC, moov before mdat (plays while it downloads), under 9 MB",
+      b"avc1" in reel and b"mp4a" in reel and 0 < reel.find(b"moov") < reel.find(b"mdat") and 1e6 < len(reel) < 9e6, len(reel))
 anim = open(os.path.join(WEB, "renaissance", "assets", "olympus-cascade-anim.webp"), "rb").read()
 FILM_BYTES = os.path.getsize(os.path.join(WEB, "renaissance", "assets", "olympus-cascade.mp4"))
 i = anim.find(b"ANIM")
@@ -75,7 +82,7 @@ with sync_playwright() as pw:
     p.on("pageerror", lambda e: errs.append(str(e)))
     codec = p.evaluate("document.createElement('video').canPlayType('video/mp4; codecs=\"avc1.640032\"')")
     print("chromium H.264 support:", repr(codec))
-    p.goto(base + "renaissance/home.html?intro=1")
+    p.goto(base + "renaissance/home.html?intro=1&reel=0")
     check("a. the cover is up at once", p.evaluate("!document.getElementById('forge').hidden && document.documentElement.classList.contains('forge-on')"))
     if codec:
         try:
@@ -91,7 +98,7 @@ with sync_playwright() as pw:
     if codec:
         q = ctx.new_page()
         q.on("pageerror", lambda e: errs.append(str(e)))
-        q.goto(base + "renaissance/home.html?intro=1")
+        q.goto(base + "renaissance/home.html?intro=1&reel=0")
         try:
             q.wait_for_function("(() => { const v = document.querySelector('#forge video'); return v && v.currentSrc.startsWith('blob:') && v.currentTime > 0.2; })()", timeout=6000)
             check("a. the next open plays the saved copy (blob: URL)", True)
@@ -113,7 +120,7 @@ with sync_playwright() as pw:
         r.on("pageerror", lambda e: errs.append(str(e)))
         if route:
             r.route("**/olympus-cascade.mp4*", lambda rt: rt.abort())
-        r.goto(base + "renaissance/home.html?intro=1")
+        r.goto(base + "renaissance/home.html?intro=1&reel=0")
         try:
             r.wait_for_function("(() => { const f = document.getElementById('forge'), i = f.querySelector('img');"
                                 " return f.classList.contains('fb') && i && i.complete && i.naturalWidth === 720; })()", timeout=7000)
@@ -138,7 +145,7 @@ with sync_playwright() as pw:
       Object.defineProperty(document, 'hidden', { configurable: true, get: () => window.__hid }); })()""")
     r = ctx3.new_page()
     r.on("pageerror", lambda e: errs.append(str(e)))
-    r.goto(base + "renaissance/home.html?intro=1")
+    r.goto(base + "renaissance/home.html?intro=1&reel=0")
     r.wait_for_function(gone, timeout=14000)
     away = """(min) => { window.__hid = true; document.dispatchEvent(new Event('visibilitychange'));
       window.__shift += min * 60e3; window.__hid = false; document.dispatchEvent(new Event('visibilitychange'));
@@ -156,6 +163,45 @@ with sync_playwright() as pw:
     s.wait_for_timeout(600)
     check("c. under automation without ?intro=1: no intro", s.evaluate("document.getElementById('forge').hidden"))
     ctx4.close()
+    # ------------------------------------------------------------------ e. the reel after the film
+    c5 = br.new_context(viewport={"width": 390, "height": 844})
+    e = c5.new_page()
+    e.on("pageerror", lambda x: errs.append(str(x)))
+    e.goto(base + "renaissance/home.html?intro=1")
+    try:
+        e.wait_for_function("document.getElementById('forge').classList.contains('rl')", timeout=11000)
+        check("e. after the film, the reel takes over (no tap)", True)
+        src = e.evaluate("document.querySelector('#forge video.reel').getAttribute('src') || ''")
+        check("e. the reel is assets/olympus-reel.mp4 (or the phone's saved copy)", "olympus-reel.mp4" in src or src.startswith("blob:"), src)
+        if codec:
+            e.wait_for_function("(() => { const v = document.querySelector('#forge video.reel'); return v.currentTime > 0.4 && "
+                                "document.getElementById('forge').classList.contains('rl-on'); })()", timeout=8000)
+            st = e.evaluate("(() => { const v = document.querySelector('#forge video.reel'); return {m: v.muted, chip: !document.querySelector('.rl-snd').hidden}; })()")
+            check("e. no tap yet: playing muted shows 'Tap for sound' (or it already has sound)", st["chip"] if st["m"] else not st["chip"], st)
+            e.mouse.click(195, 400)
+            st2 = e.evaluate("(() => { const v = document.querySelector('#forge video.reel'); return {m: v.muted, chip: !document.querySelector('.rl-snd').hidden, p: !v.paused}; })()")
+            check("e. a tap turns the sound on and the reel keeps playing", not st2["m"] and not st2["chip"] and st2["p"], st2)
+        e.click("#forge .rl-skip")
+        e.wait_for_function(gone, timeout=2500)
+        check("e. Skip gives Home back", True)
+    except Exception as x:  # noqa: BLE001
+        check("e. the reel after the film", False, x)
+    if codec:
+        e.evaluate("sessionStorage.clear()")
+        e.goto(base + "renaissance/home.html?intro=1")
+        try:
+            e.wait_for_function("(() => { const v = document.querySelector('#forge video.film'); return v && v.currentTime > 0.3; })()", timeout=8000)
+            e.mouse.click(195, 400)
+            e.wait_for_function("(() => { const v = document.querySelector('#forge video.reel'); return document.getElementById('forge').classList.contains('rl')"
+                                " && v.currentTime > 0.3 && !v.muted; })()", timeout=6000)
+            check("e. a tap on the film goes straight to the reel WITH sound", True)
+        except Exception as x:  # noqa: BLE001
+            check("e. a tap on the film goes straight to the reel WITH sound", False, x)
+        e.keyboard.press("Escape")
+        e.wait_for_function(gone, timeout=2500)
+        check("e. Escape gives Home back", True)
+    c5.close()
+
     check("d. no page errors", not errs, errs)
     br.close()
 

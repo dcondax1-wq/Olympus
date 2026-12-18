@@ -97,7 +97,7 @@ run({ id: 'trading-c', dur: DUR, veilUnder: true, build(ctx) {
   const priceK = ctx.tx(D.price != null ? 'NQ now' : 'NQ · yesterday\nevery minute', 'font: 500 13px/1.6 Inter, system-ui, sans-serif; color: rgba(243,238,255,.78); letter-spacing: .14em; text-transform: uppercase; white-space: pre; text-align: center;');
   const hdr = D.price != null ? ctx.tx(H.px0(D.price), 'font: 400 12px/16px ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .2em; color: #ededed;') : null;
   const count = L && L.armed && lights.length ? ctx.tx(`${L.armed.n}/${L.armed.of} armed`, 'font: 400 13px/1 Inter, system-ui, sans-serif; color: #edf0f3;') : null;
-  const wait = !lights.length ? ctx.tx('Waiting for the PC report', 'font: 400 13px/1 Inter, system-ui, sans-serif; color: rgba(243,238,255,.78);') : null;
+  const wait = !lights.length && !/[?&]reel/.test(location.search) ? ctx.tx('Waiting for the PC report', 'font: 400 13px/1 Inter, system-ui, sans-serif; color: rgba(243,238,255,.78);') : null;
   const pill = count ? ctx.tx('', 'width: 0; height: 44px; border-radius: 22px; border: 1px solid rgba(255,255,255,.12); background: rgba(26,27,30,.58); box-sizing: border-box;') : null;
   /* the page's own bot light over the film's pill (dressed from the page when the film is framed over it): its pill, its dot, its words in
      its colours, so the last frame is the page's. The words and the dot sit over both pills. */

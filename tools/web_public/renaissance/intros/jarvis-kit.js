@@ -101,7 +101,7 @@ export class Batch {
 
 /* ------------------------------------------------------------------ real data (ren-live + the HUD's dataOf), 1.2 s limit */
 function etHour(ms) { try { return +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hour12: false }).format(new Date(ms)) % 24; } catch (e) { return new Date(ms).getHours(); } }
-export const GREET = (() => { const h = etHour(NOW); return h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; })();
+export const GREET = (() => { if (Q.has('reel')) return 'Welcome back'; const h = etHour(NOW); return h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; })();
 const numOk = (v) => typeof v === 'number' && Number.isFinite(v);
 
 /* Order: (1) framed over a dashboard that runs ren-live.js (window.parent.REN, same origin): its live model, the very numbers its HUD

@@ -233,7 +233,7 @@ run({
     const tG = ctx.text('jt-g c'), tS = ctx.text('jt-s c'), tNk = ctx.text('jt-m c jt-hi', 'NQ'), tN = ctx.text('jt-n c');
     const log = [0, 1, 2, 3, 4].map(() => ctx.text('jt-m'));
     function logLines(F) {
-      const L = ['Core online'];
+      const L = ['Core online']; if (/[?&]reel/.test(location.search)) { L.push('All systems ready'); return L; }
       if (!F || !F.has) { L.push('Waiting for the PC'); return L; }
       if (F.bot) L.push(F.bot); if (F.bars) L.push(F.bars); if (F.armed) L.push(F.armed.text); if (F.price) L.push(`NQ ${F.price}`);
       return L.slice(0, 5);

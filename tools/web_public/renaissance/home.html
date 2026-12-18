@@ -25,11 +25,20 @@
 #forge[hidden]{display:none}
 #forge video,#forge img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 #forge img{display:none}
-#forge.fb video{display:none}
+#forge.fb video.film{display:none}
 #forge.fb img{display:block}
 #forge.out{opacity:0;pointer-events:none}
 #forge .fg-skip{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);text-align:center;font:500 13px/1 system-ui,-apple-system,sans-serif;color:rgba(255,255,255,.6)}
 html.forge-on,html.forge-on body{overflow:hidden}
+#forge video.reel{opacity:0;transition:opacity .3s ease}
+#forge.rl-on video.reel{opacity:1}
+#forge.rl-on img,#forge.rl-on video.film{visibility:hidden}
+#forge.rl .fg-skip{display:none}
+#forge .rl-ui{display:none;position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);padding:0 16px;justify-content:space-between;align-items:center;gap:12px}
+#forge.rl .rl-ui{display:flex}
+#forge .rl-btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.5);color:#fff;font:600 14px/1 system-ui,-apple-system,sans-serif;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer}
+#forge .rl-btn[hidden]{display:none}
+#forge .rl-skip{margin-left:auto}
 </style>
 </head>
 <!-- HOME = FIVE CARDS (owner 2026-12-17 21:45 ET: "give me a home page with like 5 cards I can click on. Everything looks too bubbly,
@@ -38,7 +47,7 @@ html.forge-on,html.forge-on body{overflow:hidden}
      home5.js draws them from the live model (ren-live.js 'ren:data'), the agency bot's file and the planner on this phone; home5.css.
      The Deck card stack is retired (removed 12-18); the classic Home is today.html (link at the bottom). -->
 <body class="h5-body" data-page="home">
-<div id="forge" hidden aria-hidden="true"><video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback></video><img alt="" decoding="async"><span class="fg-skip">Tap to skip</span></div>
+<div id="forge" hidden aria-hidden="true"><video class="film" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback></video><img alt="" decoding="async"><video class="reel" playsinline webkit-playsinline preload="none" disablepictureinpicture disableremoteplayback></video><span class="fg-skip">Tap to skip</span><div class="rl-ui"><button type="button" class="rl-btn rl-snd" hidden>Tap for sound</button><button type="button" class="rl-btn rl-skip">Skip</button></div></div>
 <script>/* THE OPENING FILM (owner's pick 12-16: intro 3 'Neural Cascade'): 7 s when the app opens (sessionStorage ren.forge = once per launch)
    and when it comes back after 30+ min away. Owner 12-17 21:45 ET: "our old intro isn't there. We have some new thing, but I want the
    one that I picked": when the phone would not start the video (Low Power Mode refuses autoplay, a load error) the page showed a stand-in
@@ -47,14 +56,22 @@ html.forge-on,html.forge-on body{overflow:hidden}
    read here as a blob: URL; filled after a network play, never while it plays), so the next open starts at once, also offline; the
    service worker leaves these two files alone. Slow line and no saved copy: 6 s to start, else Home comes back and the copy is saved
    for the next open. A tap skips; never with reduced motion, never inside a frame or under automation; ?intro=1 plays it again,
-   ?intro=0 never. It never holds Home back: hard stop 7.9 s after the film starts. */
+   ?intro=0 never. It never holds Home back: hard stop 7.9 s after the film starts.
+   THE REEL (owner 12-18 11:30 ET: "straight after the intro, every single dashboard ... intros ... play back to back, and it plays a
+   song with it ... a 30-second intro after our intro"): right after the film, assets/olympus-reel.mp4 (30 s: JARVIS, Planner, Agency,
+   Money, Data room, Trading, then the logo; music on the cuts; built by tools/films/montage.py, his own song with --music). A tap on
+   the film goes straight to the reel WITH sound (the tap lets the phone play sound); when the film ends by itself the phone only
+   allows it muted, so 'Tap for sound' shows and a tap anywhere turns the sound on. 'Skip' (or Escape) gives Home back. It is saved
+   in le-film-v1 like the film; no start within 7 s = Home; hard stop 31.5 s. ?reel=0 = the film only. */
 (function () {
   var d = document, H = d.documentElement, el = d.getElementById('forge'), q = location.search, S = null;
   if (!el) return;
   try { S = window.sessionStorage; } catch (e) {}
   var FILM = 'assets/olympus-cascade.mp4?v=1', ANIM = 'assets/olympus-cascade-anim.webp?v=1', BOX = 'le-film-v1';
+  var REEL = 'assets/olympus-reel.mp4?v=1', REEL_MS = 30000, REEL_WAIT_MS = 7000, noReel = /[?&]reel=0(&|$)/.test(q);
   var WAIT_MS = 6000, FILM_MS = 7000, AWAY_MS = 30 * 60e3, IMG_WAIT_MS = 6000;
-  var v = el.querySelector('video'), img = el.querySelector('img'), done = true, timers = [], awayAt = 0, urls = [], net = false;
+  var v = el.querySelector('video.film'), img = el.querySelector('img'), done = true, timers = [], awayAt = 0, urls = [], net = false;
+  var rv = el.querySelector('video.reel'), snd = el.querySelector('.rl-snd'), skipB = el.querySelector('.rl-skip'), stage = '', reelNet = false;
   try {
     if (/[?&]intro=0(&|$)/.test(q) || window.top !== window) return;
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -81,13 +98,57 @@ html.forge-on,html.forge-on body{overflow:hidden}
     v.onplaying = v.onended = v.onerror = null;
     try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {}
   }
+  function unloadReel() {
+    if (!rv) return;
+    rv.onplaying = rv.onended = rv.onerror = null;
+    try { rv.pause(); rv.removeAttribute('src'); rv.load(); } catch (e) {}
+  }
+  function prepReel() {              /* fetch the reel while the film plays (the saved copy when there is one) */
+    if (noReel || !rv) return;
+    kept(REEL).then(function (x) {
+      if (done || stage !== 'film' || rv.getAttribute('src')) return;
+      reelNet = !x; rv.preload = 'auto'; rv.src = x || REEL;
+      try { rv.load(); } catch (e) {}
+    });
+  }
+  function next(gesture) {           /* the film is over (or tapped): the reel, else Home */
+    if (done || stage !== 'film') return;
+    if (noReel || !rv) { end(); return; }
+    reel(gesture);
+  }
+  function reel(gesture) {
+    stage = 'reel'; stopTimers();
+    el.classList.add('rl'); el.setAttribute('aria-hidden', 'false'); snd.hidden = true;
+    var started = false;
+    later(function () { if (!started) end(); }, REEL_WAIT_MS);
+    rv.onplaying = function () {
+      if (started || done) return; started = true; stopTimers();
+      el.classList.add('rl-on'); later(end, REEL_MS + 1500);
+      setTimeout(function () { if (!done && stage === 'reel') unload(); }, 400);   /* the film under it is not needed any more */
+    };
+    rv.onended = function () { if (reelNet) keep(REEL); end(); };
+    rv.onerror = function () { end(); };
+    if (!rv.getAttribute('src')) { reelNet = true; rv.src = REEL; }
+    function muted() {               /* no tap yet: the phone plays it only without sound */
+      if (done) return;
+      rv.muted = true; snd.hidden = false;
+      try { var p2 = rv.play(); if (p2 && p2.catch) p2.catch(function () { end(); }); } catch (e) { end(); }
+    }
+    rv.muted = false;
+    try { var p = rv.play(); if (p && p.catch) p.catch(function () { if (!started) muted(); }); } catch (e) { muted(); }
+  }
+  function sound() {
+    if (done || stage !== 'reel' || !rv.muted) return;
+    rv.muted = false; snd.hidden = true;
+    try { var p = rv.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  }
   function end() {
     if (done) return; done = true; stopTimers(); el.classList.add('out');
     setTimeout(function () {
-      unload();
+      unload(); unloadReel(); stage = '';
       if (img) { img.onload = img.onerror = null; img.removeAttribute('src'); }
       for (var i = 0; i < urls.length; i++) { try { URL.revokeObjectURL(urls[i]); } catch (e) {} }
-      urls = []; el.hidden = true; el.classList.remove('out', 'fb'); H.classList.remove('forge-on');
+      urls = []; el.hidden = true; el.classList.remove('out', 'fb', 'rl', 'rl-on'); el.setAttribute('aria-hidden', 'true'); H.classList.remove('forge-on');
     }, 460);
   }
   function fallback() {              /* the video will not play here: the same film as an animated image */
@@ -98,28 +159,35 @@ html.forge-on,html.forge-on body{overflow:hidden}
     later(end, IMG_WAIT_MS);         /* the copy did not show in time: give Home back */
     kept(ANIM).then(function (x) {
       if (done) return;
-      img.onload = function () { if (done) return; stopTimers(); later(end, FILM_MS + 300); if (!x) keep(ANIM); };
+      img.onload = function () { if (done) return; stopTimers(); later(function () { next(false); }, FILM_MS + 300); if (!x) keep(ANIM); };
       img.onerror = function () { end(); };
       img.src = x || ANIM;
     });
   }
   function play() {
-    if (!done) return; done = false; stopTimers(); el.classList.remove('out', 'fb'); el.hidden = false; H.classList.add('forge-on');
+    if (!done) return; done = false; stage = 'film'; stopTimers(); unloadReel(); el.classList.remove('out', 'fb', 'rl', 'rl-on'); el.hidden = false; H.classList.add('forge-on');
+    prepReel();
     var started = false;
     later(function () { if (!started) { if (net) keep(FILM); end(); } }, WAIT_MS);   /* slow line: Home now, the film saved for next time */
     kept(FILM).then(function (x) {
       if (done) return;
       net = !x;
-      v.onplaying = function () { if (started || done) return; started = true; stopTimers(); later(end, FILM_MS + 900); };
-      v.onended = function () { if (net) keep(FILM); end(); };
+      v.onplaying = function () { if (started || done) return; started = true; stopTimers(); later(function () { next(false); }, FILM_MS + 900); };
+      v.onended = function () { if (net) keep(FILM); next(false); };
       v.onerror = fallback;
       v.src = x || FILM;
       try { var p = v.play(); if (p && p.catch) p.catch(function () { if (!started) fallback(); }); } catch (e) { fallback(); }
     });
   }
-  el.addEventListener('click', end);
-  el.addEventListener('touchstart', end, { passive: true });
-  d.addEventListener('keydown', function (e) { if (!done && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) end(); });
+  /* a tap: on the film = the reel with sound; on the reel = sound on (Skip = Home). click, not touchstart: only a finished tap
+     lets the phone play sound */
+  el.addEventListener('click', function () { if (done) return; if (stage === 'film') next(true); else sound(); });
+  if (skipB) skipB.addEventListener('click', function (e) { e.stopPropagation(); end(); });
+  d.addEventListener('keydown', function (e) {
+    if (done) return;
+    if (e.key === 'Escape') end();
+    else if (e.key === 'Enter' || e.key === ' ') { if (stage === 'film') next(true); else end(); }
+  });
   d.addEventListener('visibilitychange', function () {
     if (d.hidden) { awayAt = Date.now(); if (!done) end(); return; }
     if (awayAt && Date.now() - awayAt >= AWAY_MS) { awayAt = 0; play(); }

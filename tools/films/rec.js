@@ -1,4 +1,4 @@
-// node rec.js <page.html> <out.mp4|stills-dir> [--stills t1,t2,...] [--fps 60] [--secs 7] [--root ../web_public] [--size 1080x1920]
+// node rec.js <page.html> <out.mp4|stills-dir> [--stills t1,t2,...] [--fps 60] [--secs 7] [--from 0] [--speed 1] [--root ../web_public] [--size 1080x1920]
 // --root serves another folder (the site: node rec.js 'renaissance/dataroom.html?rec=1' room.mp4 --root ../web_public --secs 35)
 // Serves this folder, drives window.F(t) frame by frame (exact timing, no real-time playback) and pipes PNGs to ffmpeg.
 const { chromium } = require('playwright');
@@ -22,7 +22,7 @@ const srv = http.createServer((q, s) => {
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
   const port = srv.address().port;
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const p = await b.newPage({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: scale });
+  const p = await b.newPage({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: scale, timezoneId: opt('--tz', 'America/New_York') });   // the owner's clock
   const errs = []; p.on('pageerror', (e) => errs.push(String(e))); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   await p.goto(`http://127.0.0.1:${port}/${pageName}`);
   await p.waitForFunction(() => window.READY === true, null, { timeout: 60000 }).catch(() => {});
@@ -37,9 +37,9 @@ const srv = http.createServer((q, s) => {
   } else {
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'png', '-i', '-',
       '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
-    const n = Math.round(fps * secs);
+    const n = Math.round(fps * secs), from = +opt('--from', 0), speed = +opt('--speed', 1);   // --from: start at that time (s); --speed 0.5 = slow motion
     for (let i = 0; i < n; i++) {
-      await p.evaluate((t) => window.F(t), i / fps);
+      await p.evaluate((t) => window.F(t), from + (i / fps) * speed);
       const png = await p.screenshot({ type: 'png' });
       if (!ff.stdin.write(png)) await new Promise((r) => ff.stdin.once('drain', r));
       if (i % 60 === 0) console.log(`${pageName}: frame ${i}/${n} (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
