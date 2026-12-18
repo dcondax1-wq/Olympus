@@ -7,9 +7,10 @@
  * Only his entries + read-only rows that say their source (the PC report, the bots' news calendar, the bots' usual hours). No sample data. */
 import * as C from './plancore.js?v=5';
 import { A, h, now, save, commit, snap, sheet, toast, icon, ico, openTask, toggleDone,
-  wcPanel, wcCheck, wcNum, wcBar, wcProg, wcChip, wcBtn, wcEmpty, wcMore, wcStrip, textSheet, CAT_ICON, catColor, whereOf } from './planui.js?v=5';
-import { itemsFor, openItem, openEvent, openPlan } from './plancal.js?v=6';
-import { dateBar, stripMarks, apptRow, newHabit } from './wcweek.js?v=4';
+  wcPanel, wcCheck, wcNum, wcBar, wcProg, wcChip, wcBtn, wcEmpty, wcMore, wcStrip, textSheet, CAT_ICON, catColor, whereOf } from './planui.js?v=6';
+import { itemsFor, openItem, openEvent, openPlan } from './plancal.js?v=7';
+import { dateBar, stripMarks, apptRow, newHabit } from './wcweek.js?v=5';
+import { heroCard } from './wchero.js?v=1';
 
 const md = (d) => `${C.WD[C.dow(d)]}, ${C.MON[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8))}`;
 const dismissed = new Set();   // suggestions he waved away (this visit only)
@@ -97,20 +98,15 @@ export function renderDaily(root) {
   root.appendChild(checklist(day, T, D));   // the last section of Today (owner 2026-12-14: nothing invented after it)
 }
 
-/** Next up: what is on now (until when) or next (how soon); on a later day, the first thing of that day */
+/** Next up, the hero (day-1218-planner): what is on now (until when) or next (how soon), under the day arc (wchero.js: the day's blocks
+ *  glowing on a glass arc, the day so far, a bead at now); on a later day, the first thing of that day */
 function nextCard(day, T) {
-  const isT = day === T.day, rows = itemsFor(day, { today: true }).timed.filter((y) => !y.bg && y.kind !== 'block' && y.kind !== 'market' && !y.done);
+  const isT = day === T.day, all = itemsFor(day, { today: true }).timed, rows = all.filter((y) => !y.bg && y.kind !== 'block' && y.kind !== 'market' && !y.done);
   const cur = isT ? rows.find((y) => C.toMin(y.start) <= T.min && endOf(y) > T.min) : null;
   let nx = isT ? rows.find((y) => C.toMin(y.start) > T.min) : rows[0], nd = day;
   if (isT && !nx) { const tm = C.addDays(T.day, 1), r2 = itemsFor(tm, { today: true }).timed.filter((y) => !y.bg && y.kind !== 'block' && y.kind !== 'market' && !y.done); if (r2.length) { nx = r2[0]; nd = tm; } }
   const x = cur || nx;
-  if (!x) return h('div', { class: 'wc-next none', id: 'wcNext', role: 'status' }, h('span', {}, h('span', { class: 'k', text: isT ? 'Next up' : 'First up' }), h('b', { text: isT ? 'Nothing else scheduled today' : 'Nothing scheduled' }), h('span', { class: 'wc-meta', text: 'Tap Add to put an event or a timed task on the day.' })));
-  const w = whereOf(x), mins = (nd === T.day ? 0 : 1440) + C.toMin(x.start) - T.min;
-  const when = cur ? `Until ${C.fmtTime(C.toHm(endOf(cur)))}` : isT ? `${nd === T.day ? '' : 'Tomorrow '}${C.fmtTime(x.start)}, in ${C.fmtDur(mins)}` : C.fmtTime(x.start) + (x.end && x.kind !== 'econ' ? ' – ' + C.fmtTime(x.end) : '');
-  const then = cur && nx ? `Then ${nd === T.day ? '' : 'tomorrow '}${C.fmtTime(nx.start)}: ${nx.title}` : '';
-  return h('button', { type: 'button', class: 'wc-next', id: 'wcNext', onclick: () => openItem(x), 'aria-label': `${cur ? 'Now' : isT ? 'Next up' : 'First up'}: ${x.title}, ${when}` }, h('i', { class: 'cb', 'aria-hidden': 'true' }),
-    h('span', {}, h('span', { class: 'k', text: cur ? 'Now' : isT ? 'Next up' : 'First up' }), h('b', { text: x.title }), h('span', { class: 'wc-meta', text: when }),
-      w.text ? h('span', { class: 'wc-meta', text: w.text }) : null, then ? h('span', { class: 'wc-meta', text: then }) : null), icon('chev-r'));
+  return heroCard(day, T, all.filter((y) => y.kind !== 'market' && y.kind !== 'k7'), x, cur, nd, nx, x ? () => openItem(x) : null);
 }
 function focusPanel(day, T, sug) {
   const f = C.dayFocusOf(A.st, day), p = wcPanel({ icon: 'crosshair', title: 'Focus', q: day === T.day ? '' : '(' + md(day) + ')', go: () => editFocus(day), goLabel: 'Edit the focus', id: 'wcFocus' });

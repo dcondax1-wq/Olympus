@@ -11,12 +11,12 @@
 import * as C from './plancore.js?v=5';
 import * as F from './fincore.js?v=1';
 import { A, h, $, clear, now, load, save, backup, commit, snap, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, toast, icon, ico, quickAdd, savedEl, savedNote, localEpoch, openTask, publishToday,
-  wcPanel, wcBtn, wcEmpty, textSheet } from './planui.js?v=5';
-import { renderCal, openEvent, openItem } from './plancal.js?v=6';
-import { renderProjects, openGoal, openProject } from './plangoal.js?v=5';
-import { renderFocus, renderHabits, renderReview, tick, focusTask } from './planlife.js?v=5';
-import { renderWeekly, addWeeklyGoal, editPriorities, addWin, addWaiting, addTaskSheet, editWin, editWaiting } from './wcweek.js?v=4';
-import { renderDaily } from './wcday.js?v=4';
+  wcPanel, wcBtn, wcEmpty, textSheet } from './planui.js?v=6';
+import { renderCal, openEvent, openItem } from './plancal.js?v=7';
+import { renderProjects, openGoal, openProject } from './plangoal.js?v=6';
+import { renderFocus, renderHabits, renderReview, tick, focusTask } from './planlife.js?v=6';
+import { renderWeekly, addWeeklyGoal, editPriorities, addWin, addWaiting, addTaskSheet, editWin, editWaiting } from './wcweek.js?v=5';
+import { renderDaily } from './wcday.js?v=5';
 
 /* ------------------------------------------------------------------ routes */
 const MAIN = {
@@ -72,7 +72,7 @@ A.go = go;
 const MODS = {}, LOADED = {};
 /* plain quoted URLs, so tools/bump_versions.py bumps them together with the static imports of the same files (wcmore.js / wcgoals.js import
    './wctasks.js?v=N'): ONE tag per module, else a phone keeps an old copy or loads a second one (night 12-17) */
-const MOD_URL = { 'wctasks.js': './wctasks.js?v=3', 'wcgoals.js': './wcgoals.js?v=3', 'wcmore.js': './wcmore.js?v=4' };
+const MOD_URL = { 'wctasks.js': './wctasks.js?v=4', 'wcgoals.js': './wcgoals.js?v=4', 'wcmore.js': './wcmore.js?v=5' };
 function mod(name) {
   if (!MODS[name]) MODS[name] = import(MOD_URL[name]).then((m) => { LOADED[name] = m; return m; }).catch((e) => { LOADED[name] = null; console.warn('Planner: ' + name + ' did not load', e); return null; });
   return MODS[name];
@@ -119,12 +119,26 @@ function head() {
   bk.setAttribute('href', toDay ? '#daily' : '#more'); if (bk.lastChild) bk.lastChild.textContent = toDay ? 'Today' : 'More';
   try { document.title = `${d.title} · Olympus`; } catch (e) { /* ok */ }
   document.querySelectorAll('#wcNav a').forEach((a) => { if (a.dataset.r === A.route) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  navInd();
+}
+/** the nav's sliding indicator (day-1218-planner): one soft pill under the current destination that glides there (transform only, wc.css);
+ *  placed without motion the first time and after a resize */
+function navInd(still) {
+  const nav = $('wcNav'); if (!nav) return;
+  let ind = nav.querySelector('.wc-dnav-ind');
+  if (!ind) { ind = h('span', { class: 'wc-dnav-ind', 'aria-hidden': 'true' }); nav.prepend(ind); nav.classList.add('has-ind'); }
+  const a = nav.querySelector('a[aria-current="page"]');
+  if (!a || !a.offsetWidth) { ind.classList.remove('on'); return; }
+  const glide = ind.classList.contains('on') && !still;
+  if (!glide) ind.classList.remove('glide');
+  ind.style.width = a.offsetWidth + 'px'; ind.style.height = a.offsetHeight + 'px'; ind.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
+  if (!glide) { ind.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => ind.classList.add('glide'))); }
 }
 function render() {
   head();
   const root = $('view'), y = window.scrollY; clear(root);
   root.classList.toggle('wc-dense', A.route === 'weekly' || A.route === 'daily');   // a hook for Today / Week (rows are 48 px everywhere since night 12-17)
-  if (entering) { entering = false; root.classList.add('enter'); setTimeout(() => root.classList.remove('enter'), 400); }
+  if (entering) { entering = false; root.classList.add('enter'); setTimeout(() => root.classList.remove('enter'), 600); }   // the sections rise in turn (wc.css, 30 ms apart)
   try {
     if (A.route === 'weekly') renderWeekly(root);
     else if (A.route === 'daily') renderDaily(root);
@@ -277,6 +291,7 @@ function boot() {
   /* the Today tab while Today (or its block view) already shows another day: back to today */
   const todayTab = document.querySelector('#wcNav a[data-r="daily"]');
   if (todayTab) todayTab.addEventListener('click', (e) => { if (A.route === 'daily' && (A.sub || A.day !== now().day)) { e.preventDefault(); A.day = now().day; go('daily'); } });
+  addEventListener('resize', () => navInd(true), { passive: true });
   addEventListener('hashchange', () => { const x = parse(location.hash); if (x.route !== A.route || x.sub !== A.sub) go(hashOf(x.route, x.sub).slice(1)); });
   addEventListener('ren:data', (e) => onLive(e.detail));
   if (window.REN && window.REN.last && window.REN.last.m) onLive(window.REN.last.m);

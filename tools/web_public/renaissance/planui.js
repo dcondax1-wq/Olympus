@@ -48,7 +48,16 @@ export const THEME_KEY = 'ren.planner.theme';
 let themeMem = null;
 export function themePref() { const v = themeMem || lsGet(THEME_KEY); return v === 'light' || v === 'auto' ? v : 'dark'; }
 export function setThemePref(v) { const x = v === 'light' || v === 'auto' ? v : 'dark'; themeMem = lsSet(THEME_KEY, x) ? null : x; }
-export function commit(msg, undo) { save(); A.render(); if (msg) toast(msg, undo); }
+/* a tick plays its short moment before the page redraws (day-1218-planner): holdRender(ms) delays the redraw of the next commit() by up to
+   ms; the save itself always happens at once (JARVIS, the other tabs and a reload see it immediately) */
+let holdUntil = 0, holdT = 0;
+export function holdRender(ms) { holdUntil = Math.max(holdUntil, Date.now() + ms); }
+export function commit(msg, undo) {
+  save();
+  const w = holdUntil - Date.now();
+  if (w > 0) { clearTimeout(holdT); holdT = setTimeout(() => { holdT = 0; A.render(); }, w); } else A.render();
+  if (msg) toast(msg, undo);
+}
 /** snapshot for one-tap undo */
 export function snap() { const t = JSON.stringify(A.tasks), s = JSON.stringify(A.st); return () => { A.tasks = C.normTasks(JSON.parse(t)); A.st = C.normState(JSON.parse(s)); commit('Undone'); }; }
 
@@ -336,10 +345,25 @@ export function wcPanel(o) {
   }
   return h('section', { class: 'wc-panel' + (p.cls ? ' ' + p.cls : ''), id: p.id || null, 'aria-label': p.label || p.title || null }, ph);
 }
-/** a clear checkbox button (aria-pressed); opts: { round, blue, disabled } */
+const calmMotion = () => { try { return document.documentElement.classList.contains('oly-off') || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
+/** a clear checkbox button (aria-pressed); opts: { round, blue, disabled }. Ticking it (day-1218-planner) is a quiet moment: the box fills
+ *  with a small spring, the tick draws itself, a soft ring opens and the row's name strikes through; the redraw waits 260 ms for it (the
+ *  save does not). Un-ticking and Reduce Motion are instant. If nothing redraws (the action was refused), the box goes back. */
 export function wcCheck(on, label, onclick, opts) {
   const o = opts || {};
-  return h('button', { type: 'button', class: 'wc-check' + (on ? ' on' : '') + (o.round ? ' round' : '') + (o.blue ? ' blue' : ''), 'aria-pressed': String(!!on), 'aria-label': label, title: label, disabled: !!o.disabled, onclick }, h('i', {}, icon('check')));
+  const b = h('button', { type: 'button', class: 'wc-check' + (on ? ' on' : '') + (o.round ? ' round' : '') + (o.blue ? ' blue' : ''), 'aria-pressed': String(!!on), 'aria-label': label, title: label, disabled: !!o.disabled,
+    onclick: (e) => {
+      if (b.dataset.busy) return;
+      if (!on && !calmMotion()) {
+        b.dataset.busy = '1'; b.classList.add('on', 'tk');
+        const row = b.closest('.wc-row'); if (row) row.classList.add('tk-row');
+        holdRender(260);
+        setTimeout(() => { if (b.isConnected) { b.classList.remove('on', 'tk'); delete b.dataset.busy; if (row) row.classList.remove('tk-row'); } }, 900);
+      }
+      if (typeof onclick === 'function') onclick(e);
+    } }, h('i', {}, icon('check')));
+  const path = b.querySelector('path'); if (path) path.setAttribute('pathLength', '1');
+  return b;
 }
 /** a numbered badge: 1 black (on), others light grey; with onclick it is a 44 px button (ok = done, green) */
 export function wcNum(n, on, onclick, label, ok) {
