@@ -5,7 +5,7 @@ Replaces the Deck card stack (retired 12-18). The classic Home lives on as renai
     python -X utf8 -m tests.test_home_cards        (~1 min; a local copy of the site, the PC's report from a fixture, no network)
     HOME_SHOTS=<dir> ...                            also saves 390x844 screenshots (dark + light + bot down)
 
-a. static: theme.js in <head> before the CSS + one [data-theme-slot]; one bot light + botlight.js; the phone meter; ren-live.js?v=d9;
+a. static: theme.js in <head> before the CSS + one [data-theme-slot]; one bot light + botlight.js; the phone meter; ren-live.js?v=d10;
    home5.css / home5.js ?v=1; no Deck left (deck.css gone; deck.js = a stub that sends an old saved Home to this one; neither loaded); plain cards (radius <= 16 px, no blur, no bounce);
    black cards / white in light mode, purple only as lines + accent; reduced motion; sans only; today.html kept and linked.
 b. browser 390x844, the PC's report from a fixture: 0 errors; 5 cards in order (Trading, Money, Agency, Planner, JARVIS), each one
@@ -58,10 +58,10 @@ def static():
     th, css1 = head.find('<script src="theme.js?v='), head.find('rel="stylesheet"')
     check("a. home.html: theme.js in <head> before any stylesheet, one [data-theme-slot] in the header, lang + data-ren-early kept",
           0 < th < css1 and h.count("data-theme-slot") == 1 and re.search(r'<html[^>]*\blang="en"[^>]*\bdata-ren-early', h), (th, css1))
-    check("a. home.html: one bot light + one botlight.js, the phone meter, ren-live.js?v=d9, home5.css?v= / home5.js ?v=1, the emblem",
+    check("a. home.html: one bot light + one botlight.js, the phone meter, ren-live.js?v=d10, home5.css?v= / home5.js ?v=1, the emblem",
           h.count("data-botlight") == 1 and h.count('<script src="botlight.js?v=') == 1 and '<script src="../olympus/meter.js" async></script>' in h
-          and '<script type="module" src="ren-live.js?v=d9"></script>' in h and re.search(r'href="home5\.css\?v=\d+"', h)
-          and '<script type="module" src="home5.js?v=2"></script>' in h and "data-emblem" in h)
+          and '<script type="module" src="ren-live.js?v=d10"></script>' in h and re.search(r'href="home5\.css\?v=\d+"', h)
+          and '<script type="module" src="home5.js?v=3"></script>' in h and "data-emblem" in h)
     stub = open(os.path.join(REN, "deck.js"), encoding="utf-8").read() if os.path.exists(os.path.join(REN, "deck.js")) else ""
     check("a. the Deck is gone: deck.css removed, deck.js only the retired stub (an old saved Home goes once to the current one), Home loads neither",
           not os.path.exists(os.path.join(REN, "deck.css")) and len(stub) < 1500 and "RETIRED" in stub and "location.replace('home.html?t='" in stub

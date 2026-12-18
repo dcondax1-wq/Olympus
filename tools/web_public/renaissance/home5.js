@@ -68,7 +68,7 @@ function bandOf(id) {
     const dr = dn ? ' \u00b7 ' + plural(dn, 'expense') + ' to OK' : '';
     if (!at || at.toGo == null) return { sub: (M ? 'ATLAS: waiting for the PC report' : WAIT) + dr, n: '-', l: 'to go' };
     if (at.toGo <= 0) return { sub: 'ATLAS can ask for its first payout' + dr, n: 'Ready', l: 'payout', tone: 'pos' };
-    return { sub: 'to the ATLAS first payout' + dr, n: usd0(at.toGo), l: 'to go' };
+    return { sub: 'to the ATLAS first payout' + (at.asOf ? ' (' + at.asOf + ' report)' : '') + dr, n: usd0(at.toGo), l: 'to go' };
   }
   if (id === 'agency') {
     if (!AGM) return { sub: WAIT, n: '-', l: '' };

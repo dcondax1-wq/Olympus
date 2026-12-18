@@ -175,7 +175,7 @@ def fixture_lite(**x):
 
 def browser():
     feed = json.dumps({"ntfy": "https://ntfy.sh", "topic": TOPIC})
-    srv, origin = AK.serve(overrides={"/status_feed.json": feed, "/home.json": None, "/money/truth.json": None})
+    srv, origin = AK.serve(overrides={"/status_feed.json": feed, "/home.json": None, "/money/truth.json": None, "/board/board.json": None})   # 12-18: no board copy either (ren-live falls back on its PC last report)
     good, stale = ndjson(fixture_lite()), ndjson(fixture_lite(reporter={"t": NOW - 120, "nt": True, "market_open": True, "problems": ["feed_stale"]},
                                                                pc_verdict={"code": "FEED", "label": "FEED STALE", "level": "bad", "t": NOW - 120}))
     cls_js = """() => new Promise((res) => { let v = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) v += e.value; }).observe({ type: 'layout-shift', buffered: true }); setTimeout(() => res(v), 60); })"""

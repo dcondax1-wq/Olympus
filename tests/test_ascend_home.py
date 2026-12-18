@@ -275,7 +275,7 @@ def node_part():
 
 def browser():
     from playwright.sync_api import sync_playwright  # noqa: F401
-    srv, origin = AK.serve(overrides={"/money/truth.json": json.dumps(TRUTH), "/trading/trades.json": json.dumps(TRADES), "/nq/updates.json": json.dumps(UPDATES),
+    srv, origin = AK.serve(overrides={"/board/board.json": None, "/money/truth.json": json.dumps(TRUTH), "/trading/trades.json": json.dumps(TRADES), "/nq/updates.json": json.dumps(UPDATES),
                                       "/research/hub.json": json.dumps(HUB), "/business/decisions.json": json.dumps(DEC), "/home.json": None, "/nq/news_week.json": None})
     taps_js = """() => { const bad = []; for (const e of document.querySelectorAll('button, input:not([type=file]):not([type=checkbox]), select, summary, a[href]')) {
       if (e.closest('svg') || e.closest('.sr-only')) continue; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') continue;

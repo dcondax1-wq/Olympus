@@ -130,6 +130,21 @@ export function model(raw, nowS) {
   out.ops = ops(lite, out.pc, now);
   /* accounts */
   out.accounts = accountsOf(h, lite);
+  /* 12-18 (PC off for the weekend: Trading and Home read '-' while the MFFU page showed the numbers): no live numbers for Zlarior 50K /
+     ATLAS = the PC's last report (board/board.json, the copy the MFFU page falls back on; written from the PC's own numbers), labelled
+     src 'PC last report' + asOf, only when under 10 days old. Live numbers always win (a row already there is never replaced). */
+  for (const b of arr(obj(R.board).accounts)) {
+    const k = String(obj(b).key || ''), bal = num(obj(b).balance), srcT = num(obj(b).src_t), id = k === 'zlarior' ? 'lit' : k === 'atlas' ? 'atlas' : '';
+    if (!id || obj(b).src !== 'PC last report' || bal == null || srcT == null || now - srcT > 10 * 86400 || srcT > now + 600 || out.accounts.some((a) => a.id === id)) continue;
+    const lab = { src: 'PC last report', srcT, asOf: et(srcT).md }, room = num(b.room);
+    if (id === 'lit') {
+      const p = Math.round((bal - 50000) * 100) / 100, go = num(b.to_pass);
+      out.accounts.splice(0, 0, { id, name: 'Zlarior 50K', bot: 'lit', kind: 'eval', balance: bal, profit: p, toGo: go != null ? go : Math.max(0, 3000 - p), goal: 3000, goalWord: 'to pass', room, today: null, ...lab });
+    } else {
+      const p = Math.round((bal - 25000) * 100) / 100;            // MFFU counts a sim-funded account from $0: the balance is the profit
+      out.accounts.splice(out.accounts.findIndex((a) => a.id === 'lit') + 1, 0, { id, name: 'ATLAS funded', bot: 'atlas', kind: 'funded', balance: p, profit: p, toGo: Math.max(0, ATLAS_FIRST - p), goal: ATLAS_FIRST, goalWord: 'to first payout', room, today: null, ...lab });
+    }
+  }
   const tdy = out.accounts.map((a) => num(a.today)).filter((x) => x != null);
   const dayPnl = num(obj(lite).day_pnl) != null ? num(obj(lite).day_pnl) : tdy.length ? tdy.reduce((a, b) => a + b, 0) : null;
   out.today = { v: dayPnl, text: dayPnl == null ? '-' : usd(dayPnl, true), tone: tone(dayPnl) };

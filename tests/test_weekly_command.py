@@ -287,7 +287,7 @@ BARS = """() => { const H = innerHeight;
 
 
 def browser():
-    srv, origin = AK.serve(overrides={"/home.json": None, "/nq/news_week.json": None, "/money/truth.json": None})
+    srv, origin = AK.serve(overrides={"/home.json": None, "/nq/news_week.json": None, "/money/truth.json": None, "/board/board.json": None})   # 12-18: no board copy (ren-live falls back on its PC last report)
     try:
         with AK.browser() as br:
             t0 = D.datetime.combine(D.datetime.now(ZoneInfo(TZ)).date(), D.time(10, 42), tzinfo=ZoneInfo(TZ))
