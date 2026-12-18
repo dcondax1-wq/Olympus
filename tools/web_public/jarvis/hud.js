@@ -46,17 +46,20 @@ export function dataOf(m) {
     : { k: 'z', label: `${bot.toUpperCase()} 50K`, v: 0, big: '—', sub: 'waiting for the PC', tone: 'off' });
   arcs.push(atl ? { k: 'a', label: 'ATLAS FUNDED', v: num(atl.profit) != null ? clamp(atl.profit / 1350, 0, 1) : 0, big: usd0(atl.profit, true), sub: `${usd0(atl.toGo)} to 1st payout`, tone: 'gold' }
     : { k: 'a', label: 'ATLAS FUNDED', v: 0, big: '—', sub: 'waiting for the PC', tone: 'off' });
-  const down = pc.state === 'down', armTxt = num(arm.n) != null && num(arm.of) ? `${arm.n}/${arm.of} armed` : 'armed: no word';
+  // 12-18 (owner: no old 'HEADS UP, no signal from the PC' alarm): a planned PC-off day (pc_off.json, ren-live's pc.planned) reads calm grey
+  // 'PC OFF' / 'PC off (your choice)', never the red DOWN; a DOWN / OFF report from the PC itself still reads DOWN (ren-live decides)
+  const down = pc.state === 'down', planned = down && pc.planned === true, armTxt = num(arm.n) != null && num(arm.of) ? `${arm.n}/${arm.of} armed` : 'armed: no word';
   arcs.push({ k: 'b', label: 'BOTS', v: num(arm.n) != null && num(arm.of) ? clamp(arm.n / arm.of, 0, 1) : pc.state === 'flat' || pc.state === 'trade' ? 1 : 0,
-    big: down ? 'DOWN' : pc.state === 'trade' ? 'IN TRADE' : pc.state === 'flat' ? 'LIVE' : '—', sub: down ? String(pc.label || 'PC silent') : armTxt, tone: down ? 'bad' : pc.state === 'none' ? 'off' : 'ok' });
+    big: planned ? 'PC OFF' : down ? 'DOWN' : pc.state === 'trade' ? 'IN TRADE' : pc.state === 'flat' ? 'LIVE' : '—', sub: down ? String(pc.label || 'PC silent') : armTxt,
+    tone: planned ? 'off' : down ? 'bad' : pc.state === 'none' ? 'off' : 'ok' });
   const lw = isObj(M.cards) && isObj(M.cards.lit) && M.cards.lit.window ? M.cards.lit.window : null, ev = Array.isArray(M.events) ? M.events.find((e) => e && e.kind === 'news') : null;
   const nextTxt = lw && lw.open ? String(lw.text).replace(/^entry window /, '').replace(/ ET$/, ' ET') : ev ? `${String(ev.title).replace(/\s*\(.*\)$/, '').slice(0, 22)} ${ev.dayLc === 'today' ? ev.at : ev.wd + ' ' + ev.at}` : lw ? String(lw.text).replace(/^next entry window /, '') : '—';
   arcs.push({ k: 'n', label: lw && lw.open ? 'WINDOW OPEN' : 'NEXT', v: lw && lw.open ? 1 : 0.35, big: M.today && M.today.text && M.today.text !== '-' ? M.today.text : '—', sub: `today · ${nextTxt}`.slice(0, 44), tone: 'ice' });
   const h = (() => { try { return +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hour12: false }).format(new Date()) % 24; } catch (e) { return new Date().getHours(); } })();
   const greet = h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-  const boot = !M.has ? `${greet}. Waiting for the PC's first report.` : down ? `${greet}. ${pc.label || 'PC silent'}: check the PC.` : pc.age != null && pc.age > 20 * 60 ? `${greet}. Systems online · PC report is ${Math.round(pc.age / 60)} min old.` : `${greet}. All systems online.`;
+  const boot = !M.has ? `${greet}. Waiting for the PC's first report.` : planned ? `${greet}. PC off today (your choice): the bots rest.` : down ? `${greet}. ${pc.label || 'PC silent'}: check the PC.` : pc.age != null && pc.age > 20 * 60 ? `${greet}. Systems online · PC report is ${Math.round(pc.age / 60)} min old.` : `${greet}. All systems online.`;
   const px = M.nq && num(M.nq.price) != null ? M.nq.price : null;
-  return { arcs, boot, price: px != null ? px.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—', level: down ? 'bad' : 'ok', has: !!M.has };
+  return { arcs, boot, price: px != null ? px.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—', level: down && !planned ? 'bad' : 'ok', has: !!M.has };
 }
 
 function sprite(size, draw) { const c = document.createElement('canvas'); c.width = c.height = Math.max(2, Math.round(size)); const g = c.getContext('2d'); g.translate(c.width / 2, c.height / 2); draw(g, c.width / 2); return c; }

@@ -67,7 +67,7 @@ function paint(P, cached, why) {
   if (o) {
     o.setAttribute('data-lvl', P.ops.has ? P.ops.level : 'wait');
     text('opsT', P.ops.has ? P.ops.text : 'waiting for the PC report');
-    o.setAttribute('aria-label', `Ops health: ${P.ops.has ? P.ops.text : 'waiting for the PC report'}. Open the Ops page.`);
+    o.setAttribute('aria-label', `Ops health: ${P.ops.has ? P.ops.text : 'waiting for the PC report'}. Open Bots HQ.`);
   }
   /* the source line */
   text('pzNote', cached ? `Last seen ${clock(P.t)} · ${why || 'updating…'}` : P.heardT ? `Live from your PC · ${clock(P.heardT)}` : 'Waiting for the PC report');

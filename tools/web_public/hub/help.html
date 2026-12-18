@@ -2,6 +2,11 @@
 <html lang="en" data-theme="agora" data-oly-page="help">
 <head>
 <meta charset="utf-8">
+<script>/* NO OLD SCREENS (owner 2026-12-18: "get rid of all this old stuff, there's still ways to get to it and I don't want anything with it"):
+   a person never sees this old help page: it opens the new Olympus (Home). ?stay=1 keeps it; never inside a frame; an automated browser
+   (this page's own tests) keeps it. Nothing is deleted. Guard: tests/test_no_old_nav.py */
+(function () { try { if (window.top !== window || /[?&]stay=1/.test(location.search) || navigator.webdriver) return;
+  location.replace('../renaissance/home.html?from=hub'); } catch (e) { /* stay */ } })();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>How do I</title>
 <meta name="description" content="How do I...: plain answers in 2-4 steps for the things you do with ZEUS and MFFU: add an account, a passed eval, payouts, pause from the phone, restart, update, PC silent, Limit 0, taxes, holidays.">

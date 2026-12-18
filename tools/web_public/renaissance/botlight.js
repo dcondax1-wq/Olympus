@@ -310,7 +310,7 @@
       sheet.appendChild(el('p', 'bl-sub'));
       sheet.appendChild(el('ul', 'bl-rows'));
       sheet.appendChild(el('p', 'bl-note', NOTE));
-      const a = sheet.appendChild(el('a', 'bl-ops', 'Open the Ops page')); a.href = new URL('../aegis/ops.html', ME).href;
+      const a = sheet.appendChild(el('a', 'bl-ops', 'Open Bots HQ')); a.href = new URL('bots.html', ME).href;   // 12-18: a current page, never the retired Ops page (aegis/)
       veil.addEventListener('click', (e) => { if (e.target === veil) closeSheet(); });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && veil && !veil.hidden) closeSheet(); });
       document.body.appendChild(veil);

@@ -1,3 +1,32 @@
+## day-1218-oldstuff (12-18)
+
+Owner 12-18 ~12:25 ET (a screenshot of the old JARVIS orb switcher): "get rid of all this old stuff there's still ways to get to it and I
+don't want anything with it". The helper touched no worker, no `jarvis/apps.js`, no `olympus.js` APPS table, no `tools/build_web_dashboard.py`.
+At landing:
+
+1. `python tools/bump_versions.py --apply --base <this branch's base>` (dry run against the base: 324 changes in 205 files). It bumps:
+   - workers: `sw.js` le-public-v339 -> v340; `jarvis/sw.js` jarvis-v142 -> v143; `kalshi/sw.js` k84 -> k85 (cascade: kalshi/index.html
+     re-tagged). WHY jarvis-v143 matters: `jarvis/sw.js` precaches './' + './index.html' (the old shell) and answers navigations
+     network-first with a 3.5 s wait, so until v143 reaches a phone an offline or slow open of /jarvis/ can still show the OLD shell
+     without the new person guard (online opens get the new page at once).
+   - ?v=: olympus.js o35->o36 (the seal goes to Home), gate-nav.js g23->g24 (the person link fixer; cascades agora-ui.js 21->22 and
+     a11y.js a17->a18), jarvis answers.js 7->8, hud.js 4->5, ask.js 15->16, push-ui.js pu3 / pu4 -> pu5, renaissance botlight.js 4->5,
+     ren-live.js d10->d11, home5.js 3->4, home8.js 2->3, pulse.js 1->2, actcore.js 2->3, settingscore.js s12->s13, aether brain.js
+     a2->a3, plus the tests that pin those tags.
+2. Optional, `jarvis/sw.js` SHELL: it still precaches the old shell's parts (switcher.js, ../olympus/doors.js?v=d15, jfx.js, ...). Only
+   automation and ?stay=1 open that shell now; dropping them saves phone storage, nothing else.
+3. Optional, `sw.js` notificationclick: it opens './' + the hash at the root; the root page forwards to Home, so the hash target is lost.
+   Opening './renaissance/activity.html' (or the page the hash names) lands the tap where it points. The jarvis worker's push-sw.js opens
+   './?open=<app>' when no /jarvis/ window is open: the new guard sends a person to Trading for open=nq|zenith|trading, else to Home.
+4. Nothing to change in `jarvis/apps.js` or the `olympus.js` APPS table: More does not read apps.js, the seal no longer uses APPS, and the
+   old rows only feed the old shell (automation). `hub/manual-sw.js` is network-first and re-saves each fresh copy: no bump needed.
+5. Check once on the real iPhone: the phone-notifications card moved to More > Settings (more.html#alerts, jarvis/push-ui.js). It uses the
+   SAME /jarvis/ worker (found by its scope; registered from more.html only after Allow), so a phone already set up keeps its subscription.
+   Allow and "Send a test" from the installed app should work; if the iPhone refuses a worker outside the page's scope, say so and the
+   card needs a /jarvis/ page in the new look.
+6. Not lead-only, listed for sight: `tools/perf_budgets.json` nq eager_js_kb 648 -> 656 (gate-nav.js +4.8 KB, the person link fixer,
+   loads on every nq page).
+
 # LEAD_WIRES (day-olyperf, 2026-12-07): OlyPerf, the performance governor + the lag fixes
 
 ## Third landing (17:05): perf.js p3 (after land-x bb6573c26)

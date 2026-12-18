@@ -31,8 +31,26 @@
   .jvh .answer { background: #03090d; border-color: rgba(95, 214, 255, .25); }
   .jvh .answer .q { color: #7fb6cc; }
   .jvh #ansa { white-space: pre-line; }
-  .jvh #ansMore { min-height: 44px; display: inline-flex; align-items: center; color: #5fd6ff; }
-  .jvh #ansMore[hidden] { display: none; }
+  /* VOICE (owner 2026-12-18: one JARVIS, in this look): the mic listens here, never a jump to the old JARVIS screen */
+  .jvh .mic { cursor: pointer; transition: box-shadow .2s ease, transform .2s ease; }
+  .jvh .mic:active { transform: scale(.96); }
+  .jvh .mic[aria-pressed="true"] { box-shadow: 0 0 0 3px rgba(95, 214, 255, .35), 0 0 22px rgba(42, 168, 255, .65); animation: mic-pulse 1.4s ease-in-out infinite; }
+  @keyframes mic-pulse { 50% { box-shadow: 0 0 0 6px rgba(95, 214, 255, .18), 0 0 30px rgba(42, 168, 255, .8); } }
+  @media (prefers-reduced-motion: reduce) { .jvh .mic[aria-pressed="true"] { animation: none; } }
+  .jvh .mic:focus-visible { outline: 2px solid #5fd6ff; outline-offset: 2px; }
+  .jvh .vhint { margin: -4px 0 0; text-align: center; color: #9fd9ee; }
+  .jvh .vhint[hidden] { display: none; }
+  /* phone notifications (jarvis/push-ui.js renders #pushCard): the obsidian card (black, white in light mode) with the neon line
+     (obsidian.css's --thm-line, so the purple stays a line from the allowed skin file: tests/test_no_greek_theme.py), silver buttons */
+  .t-obsidian .push-host { margin: 0; }
+  .t-obsidian .push-host[hidden] { display: none; }
+  .t-obsidian .pushc { border: 1px solid var(--thm-line); border-radius: 20px; padding: 14px 16px; background: linear-gradient(180deg, var(--s1) 0%, var(--bg) 100%); color: var(--text); font: inherit; box-shadow: 0 0 16px rgba(168, 85, 247, .12); }
+  .t-obsidian .pushc .pushc-s { color: var(--muted); }
+  .t-obsidian .pushc .pushc-n { color: #E9D5FF; }
+  .t-obsidian .pushc button { border-radius: 14px; background: linear-gradient(180deg, var(--silver-hi), var(--accent)); color: var(--bg); font-family: inherit; font-weight: 600; font-size: 15px; }
+  .t-obsidian .pushc button.alt { background: transparent; border: 1px solid var(--thm-line); color: var(--text); }
+  :root[data-theme="light"] .t-obsidian .pushc { box-shadow: 0 1px 2px rgba(24, 16, 38, .11); }
+  :root[data-theme="light"] .t-obsidian .pushc .pushc-n { color: #5B21B6; }
   /* light mode (owner 2026-12-17): the JARVIS card stays a black HUD screen on the light page, so it keeps its dark-mode inks */
   :root[data-theme="light"] .jv.jvh { --text: #F7F2FF; --muted: #B1A9C4; --faint: #9A92AE; color: #F7F2FF; }
   :root[data-theme="light"] .jvh .muted, :root[data-theme="light"] .jvh .t-body, :root[data-theme="light"] .jvh .ask input { color: #E4DCF2; }
@@ -62,8 +80,9 @@
     <form class="ask" id="ask" role="search">
       <label class="sr-only" for="q">Ask JARVIS</label>
       <input id="q" type="text" placeholder="Ask anything…" autocomplete="off">
-      <a class="mic" href="../jarvis/" aria-label="Talk to JARVIS (opens full JARVIS)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></a>
+      <button class="mic" type="button" id="mic" aria-label="Talk to JARVIS" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     </form>
+    <p class="t-small vhint" id="vhint" role="status" hidden></p>
     <div class="sugg" id="sugg">
       <button type="button" data-a="trades">Any trades today?</button>
       <button type="button" data-a="payout">How close is ATLAS to payout?</button>
@@ -74,14 +93,12 @@
       <span class="q" id="ansq">Ask me about your bots, accounts, money, the planner or the agency.</span>
       <span class="t-body" id="ansa">I answer from the same live files your dashboards read.</span>
       <span class="jlinks" id="ansLinks"></span>
-      <a class="t-small" id="ansMore" href="../jarvis/" hidden>Open full JARVIS</a>
     </div>
   </section>
 
   <section class="stack rise" aria-labelledby="th">
     <h2 class="t-h2" id="th">Tools</h2>
     <div class="card links">
-      <a href="../jarvis/"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg></span><span class="t"><b>Full JARVIS</b><span>Voice, the 3D core, everything it can do</span></span><span class="r tnum"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
       <a href="../oracle/"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3.5h5M10.5 3.5v6L5 18.5a1.5 1.5 0 0 0 1.3 2.2h11.4a1.5 1.5 0 0 0 1.3-2.2l-5.5-9v-6"/><path d="M7.5 15h9"/></svg></span><span class="t"><b>Research lab</b><span>Market radar, backtests, strategy tests</span></span><span class="r tnum"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
       <a href="../nq/orderflow.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h11M4 12h16M4 17h8"/></svg></span><span class="t"><b>Order flow</b><span>The order book and the tape</span></span><span class="r tnum"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
       <a href="../journal/"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h10.5a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"/><path d="M5 16.5a3 3 0 0 1 3-3h10.5M9 8.5h5"/></svg></span><span class="t"><b>Trade journal</b><span>Every trade, with the chart</span></span><span class="r tnum"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
@@ -94,6 +111,7 @@
 
   <section class="stack rise" aria-labelledby="sh">
     <h2 class="t-h2" id="sh"><a id="settings"></a>Settings</h2>
+    <a id="alerts"></a><div class="push-host" id="pushCard" data-push-always hidden></div><!-- phone notifications: ../jarvis/push-ui.js (Allow, Send a test, Turn off) -->
     <div class="card links">
       <button class="rowbtn" type="button" id="nm"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.3 3.8-5 7-5s5.8 1.7 7 5"/></svg></span><span class="t"><b>Your name</b><span>For the greeting · kept on this phone only</span></span><span class="r" data-me-name>Not set</span></button>
       <button class="rowbtn" type="button" id="nb"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span><span class="t"><b>NQ bot name</b><span>Shown everywhere in the app</span></span><span class="r" data-bot-name>Zlarior</span></button>
@@ -127,18 +145,19 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
   function $(id) { return document.getElementById(id); }
   var M = null;
   addEventListener("ren:data", function (e) { M = e.detail; });
-  /* answers come from the live model (ren-live.js); anything else goes to the full JARVIS */
+  /* the fallback answers (no answer engine: an old copy offline) come from the live model (ren-live.js) */
   function answer(kind) {
     var R = window.REN, bot = (window.OLYMPUS_NAMES || {}).bot || "Zlarior";
     if (!M || !R) return "Still loading your live data. Try again in a few seconds.";
-    var pcLine = M.pc.state === "down" ? " Heads up: " + M.pc.label + " (at the PC: double-click BOTS_BACK.bat)." : "";
+    var planned = M.pc.state === "down" && M.pc.planned;   /* 12-18: a planned PC-off day (pc_off.json) is calm, never a "Heads up" */
+    var pcLine = planned ? " " + M.pc.label + "." : M.pc.state === "down" ? " Heads up: " + M.pc.label + " (at the PC: double-click BOTS_BACK.bat)." : "";
     if (kind === "trades") { var t = M.trades[0], open = M.trades.filter(function (x) { return x.open; });
       return (open.length ? open.length + " trade" + (open.length === 1 ? " is" : "s are") + " open right now." : "No open trade. Today across your accounts: " + M.today.text + ".") + (t ? " The last one was " + (t.bot === "lit" ? bot : t.who) + " " + t.side + " on " + t.when + ", " + (t.open ? "still open" : R.usd(t.usd, true)) + "." : "") + pcLine; }
     if (kind === "payout") { var a = M.atlas; return a ? (a.toGo > 0 ? "ATLAS shows " + R.usd0(a.balance) + " (MFFU counts from $0). The first payout ($250) unlocks at $1,350, so it is " + R.usd0(a.toGo) + " away." : "ATLAS is at " + R.usd0(a.balance) + ": you can ask MFFU for the first payout now.") : "No ATLAS numbers in the PC report yet."; }
     if (kind === "week") { return M.events.length ? M.events.slice(0, 5).map(function (e) { return e.title.replace(/\s*\(.*\)$/, "") + " " + e.dayLc + " " + e.at; }).join(". ") + "." : "Nothing high-impact this week."; }
     if (kind === "accounts") { return M.accounts.map(function (a) { return a.name + " " + R.usd0(a.balance) + (a.toGo != null ? ", " + R.usd0(a.toGo) + " " + a.goalWord : ""); }).join(". ") + "."; }
     if (kind === "money") { var m = M.money; return "Real money: paid " + R.usd(m.paid) + ", spent " + R.usd(m.spent) + ", net " + R.usd(m.net) + ". Eval and sim profit " + R.usd(m.sim, true) + " is not money until paid out." + (m.drafts.n ? " " + m.drafts.n + " draft expenses (" + R.usd(m.drafts.total) + ") wait for your OK." : ""); }
-    if (kind === "bot") { return bot + ": " + M.pc.label + ". " + (M.pc.state === "down" ? "At the PC, double-click BOTS_BACK.bat (Telegram /restart only reaches a running server, and not 1:50 AM to 4 PM ET on weekdays). Then type your live phrase for the eval yourself." : M.pc.modelState); }
+    if (kind === "bot") { return bot + ": " + M.pc.label + ". " + (planned ? "Off today on purpose: the bots are not trading, no alarm." : M.pc.state === "down" ? "At the PC, double-click BOTS_BACK.bat (Telegram /restart only reaches a running server, and not 1:50 AM to 4 PM ET on weekdays). Then type your live phrase for the eval yourself." : M.pc.modelState); }
     return null;
   }
   function route(v) {
@@ -151,7 +170,7 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
     if (/trade|position|today|pnl|p&l/.test(x)) return "trades";
     return null;
   }
-  function old(q, kind) { var a = kind && answer(kind); $("ansa").textContent = a || "That one needs the full JARVIS: it can search, talk and open any app."; $("ansMore").hidden = !!a; }
+  function old(q, kind) { var a = kind && answer(kind); $("ansa").textContent = a || "I cannot answer that one offline. Ask about your trades, accounts, money or this week."; return a; }
   /* night-jarvis 2026-12-13: the SAME answer engine as the full JARVIS (../jarvis/answers.js): the exact number + one-tap "Open <page>" links;
      unsure = the closest pages from Jarvis's search index. Without it (an old copy offline): the six answers above. */
   var box = $("ans"), seq = 0;
@@ -163,27 +182,87 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
     });
   }
   function done() { box.dataset.n = String(+(box.dataset.n || 0) + 1); if (window.__jhud) window.__jhud.setState("idle"); }
-  function show(q, kind) {
+  /* spoken = asked by voice (the mic) or by a Siri shortcut (?ask=): the answer is also read aloud, unless the speaker is off */
+  function show(q, kind, spoken) {
     var my = ++seq, E = window.JARVIS_ANSWERS;
-    $("ansq").textContent = q; links([]); $("ansMore").hidden = true;
-    if (!E) { old(q, kind || route(q)); done(); return; }
+    $("ansq").textContent = q; links([]);
+    if (!E) { var a0 = old(q, kind || route(q)); if (spoken && a0) say(a0); done(); return; }
     $("ansa").textContent = "Thinking…"; if (window.__jhud) window.__jhud.setState("thinking");
     E.ask(q).then(function (r) {
       if (my !== seq) return;
       $("ansa").textContent = r && r.text ? r.text : "I could not answer that one.";
-      links(r && r.links); $("ansMore").hidden = !(r && r.intent === "search");
+      links(r && r.links);
+      if (spoken && r && (r.say || r.text)) { say(r.say || r.text); done(); return; }
       if (window.__jhud) { window.__jhud.setState("speaking"); setTimeout(function () { if (my === seq) done(); else box.dataset.n = String(+(box.dataset.n || 0) + 1); }, 900); } else done();
-    }, function () { if (my !== seq) return; old(q, kind || route(q)); done(); });
+    }, function () { if (my !== seq) return; var a1 = old(q, kind || route(q)); if (spoken && a1) say(a1); done(); });
   }
+  /* VOICE (owner 2026-12-18: "get rid of all this old stuff": the old JARVIS screen is retired, so its voice lives here). The mic listens once
+     with the phone's own speech recognition (Safari / Chrome: webkitSpeechRecognition, nothing sent anywhere by this page), then asks like a
+     typed question. Answers to spoken questions are read aloud with JARVIS's voice (../jarvis/tts.js: the owner's pick, the phone's voices,
+     no cloud), unless the speaker is off (localStorage 'jarvis.speak' = 'off', the same switch as before). A tap while it listens or talks stops it. */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, heard = "", mic = $("mic"), hint = $("vhint"), ttsP = null, talk = null;
+  function note(t) { hint.textContent = t || ""; hint.hidden = !t; }
+  function listening(on) { mic.setAttribute("aria-pressed", on ? "true" : "false"); mic.setAttribute("aria-label", on ? "Stop listening" : "Talk to JARVIS"); if (window.__jhud) window.__jhud.setState(on ? "listening" : "idle"); }
+  function speakOn() { try { return localStorage.getItem("jarvis.speak") !== "off"; } catch (e) { return true; } }
+  function speaker() {
+    if (!ttsP) ttsP = import("../jarvis/tts.js").then(function (T) { return T.createSpeaker({}); }).catch(function () { return null; });
+    return ttsP;
+  }
+  function hush() { try { if (talk && talk.cancel) talk.cancel(); } catch (e) { /* done */ } talk = null; try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* none */ } }
+  function say(text) {
+    if (!speakOn() || !text || !window.speechSynthesis) return;
+    var end = function () { if (window.__jhud && !rec) window.__jhud.setState("idle"); };
+    speaker().then(function (sp) {
+      if (window.__jhud) window.__jhud.setState("speaking");
+      try {
+        if (sp) talk = sp.speak(String(text).slice(0, 600), { onend: end });
+        else { var u = new SpeechSynthesisUtterance(String(text).slice(0, 600)); u.onend = end; speechSynthesis.speak(u); }
+      } catch (e) { end(); }
+    });
+  }
+  function prime() {   /* inside the tap: an iPhone only lets a page talk after one utterance started by a tap (a silent one) */
+    try { if (speakOn() && window.speechSynthesis) { var u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } } catch (e) { /* no voice */ }
+    speaker();
+  }
+  function stop() { var r = rec; rec = null; if (r) { try { r.stop(); } catch (e) { /* ended */ } } listening(false); }
+  mic.addEventListener("click", function () {
+    if (rec) { stop(); return; }
+    hush();
+    if (!SR) { note("Voice needs the phone's speech recognition (Safari on the iPhone). Type your question instead."); return; }
+    prime();
+    var r;
+    try { r = new SR(); r.lang = "en-US"; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1; }
+    catch (e) { note("Voice is not available here. Type your question instead."); return; }
+    heard = ""; rec = r; listening(true); note("Listening… ask anything.");
+    r.onresult = function (e) {
+      var t = "", fin = false;
+      for (var i = 0; i < e.results.length; i++) { t += e.results[i][0].transcript; if (e.results[i].isFinal) fin = true; }
+      heard = t.replace(/\s+/g, " ").trim().slice(0, 200); $("q").value = heard;
+      if (fin && rec === r) stop();
+    };
+    r.onerror = function (e) {
+      var k = e && e.error;
+      note(k === "not-allowed" || k === "service-not-allowed" ? "The microphone is blocked: iPhone Settings, Privacy, Microphone (and Speech Recognition), allow Safari / Olympus."
+        : k === "no-speech" ? "I did not hear anything. Tap the mic and speak." : k === "aborted" ? "" : "Voice stopped. Tap the mic to try again.");
+      if (rec === r) stop();
+    };
+    r.onend = function () {
+      if (rec === r) stop();
+      if (heard) { note(""); var q = heard; heard = ""; show(q, null, true); }
+    };
+    try { r.start(); } catch (e) { rec = null; listening(false); note("Voice could not start. Tap the mic to try again."); }
+  });
   document.querySelectorAll("#sugg button").forEach(function (b) { b.addEventListener("click", function () { show(b.textContent, b.dataset.a); }); });
-  $("ask").addEventListener("submit", function (e) { e.preventDefault(); var v = $("q").value.trim(); if (v) show(v, null); });
-  /* more.html?q=<text> (the Agency tab's AI Assistant box, the lead wires it): asked once at load, the address cleaned */
+  $("ask").addEventListener("submit", function (e) { e.preventDefault(); if (rec) stop(); var v = $("q").value.trim(); if (v) show(v, null); });
+  /* more.html?q=<text> (the Agency tab's AI Assistant box) and more.html?ask=<text> (Siri shortcuts and every old "Open Jarvis" link: the old
+     JARVIS screen forwards jarvis/?ask=X here): asked once at load, the address cleaned; an ?ask= answer is also read aloud (as before) */
   function ready() {
     box.dataset.ready = "1";
     try {
-      var u = new URL(location.href), q = String(u.searchParams.get("q") || "").replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, 200);
-      if (u.searchParams.has("q")) { u.searchParams.delete("q"); history.replaceState(history.state, "", u.pathname + (u.searchParams.toString() ? "?" + u.searchParams.toString() : "") + u.hash); }
-      if (q) { $("q").value = q; show(q, null); }
+      var u = new URL(location.href), spoken = u.searchParams.has("ask"), raw = spoken ? u.searchParams.get("ask") : u.searchParams.get("q");
+      var q = String(raw || "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 200);
+      if (u.searchParams.has("q") || spoken) { u.searchParams.delete("q"); u.searchParams.delete("ask"); history.replaceState(history.state, "", u.pathname + (u.searchParams.toString() ? "?" + u.searchParams.toString() : "") + u.hash); }
+      if (q) { $("q").value = q; show(q, null, spoken); }
     } catch (e) { /* an odd address: nothing asked */ }
   }
   if (window.JARVIS_ANSWERS) ready(); else { addEventListener("jarvis:answers", ready, { once: true }); setTimeout(function () { if (!box.dataset.ready) ready(); }, 6000); }
@@ -193,6 +272,7 @@ try { const h = mountHud(document.getElementById('jhud'), { compact: true }); if
   $("meBtn").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("me"); });
 })();
 </script>
+<script src="../jarvis/push-ui.js?v=pu4" defer></script><!-- phone notifications (#pushCard, More > Settings; was the old JARVIS home's card): the same jarvis/ worker and relay -->
 <script src="botlight.js?v=4" defer></script>
 <script src="../olympus/meter.js" async></script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings) -->
 <script src="emblem.js?v=2" defer></script><!-- the Olympus emblem in the header (owner 12-17 "Add everything") -->

@@ -2,6 +2,11 @@
 <html lang="en" data-theme="agora" data-oly-page="zeus">
 <head>
 <meta charset="utf-8">
+<script>/* NO OLD SCREENS (owner 2026-12-18: "get rid of all this old stuff, there's still ways to get to it and I don't want anything with it"):
+   a person never sees this old ZEUS trading door: it opens the new Olympus (the Trading tab). ?stay=1 keeps it; never inside a frame; an automated browser
+   (this page's own tests) keeps it. Nothing is deleted. Guard: tests/test_no_old_nav.py */
+(function () { try { if (window.top !== window || /[?&]stay=1/.test(location.search) || navigator.webdriver) return;
+  location.replace('../renaissance/trading.html?from=hub'); } catch (e) { /* stay */ } })();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ZEUS</title>
 <meta name="description" content="ZEUS: the trading door. Is the PC reporting, every account's balance, $ to pass or payout and today's $, the edge light, today's entry windows and news, and one big button for each trading page.">

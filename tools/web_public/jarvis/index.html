@@ -3,16 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>/* HOME FIRST (2026-11-22, owner: "when I open Olympus it goes to More... I want 6 main dashboards"; 2026-12-10: "when I open it, it should open on
-   the home page"): the site address (this page) and the installed icon's saved address both land on the new Olympus Home, renaissance/home.html, once per
-   launch. Not when Home already opened this launch ('olympus.home.v1', set by every renaissance page: its "Full JARVIS" link opens Jarvis), not with a
-   #app link or ?stay=1, never in a frame, and an automated browser in a normal tab (Jarvis's own tests) keeps Jarvis. */
+<script>/* NEVER THE OLD SHELL FOR A PERSON (owner 2026-12-18: "get rid of all this old stuff, there's still ways to get to it and I don't want
+   anything with it"): this old JARVIS screen is retired. A person (the iPhone app, Safari, any browser) always lands on the new Olympus, every
+   time, never once per launch: ?ask=X (Siri shortcuts, an old "Open Jarvis") -> renaissance/more.html?ask=X (the new JARVIS answers it),
+   #pushCard -> More's notifications card, ?open=nq / #nq (a tapped trade notification) -> Trading, anything else -> Home. Kept only for
+   automation (this page's own test suites: navigator.webdriver), with ?stay=1, and inside a frame; an automated installed app keeps the
+   old once-per-launch Home rule ('olympus.home.v1'). Nothing is deleted. Guards: tests.test_no_old_nav, tests.test_home_six. */
 (function () { try {
+  var q = location.search, h = location.hash;
+  if (window.top !== window || /[?&]stay=1/.test(q)) return;
+  if (!navigator.webdriver) {
+    var to = '../renaissance/home.html', ask = /[?&]ask=([^&#]*)/.exec(q), t = '';
+    if (ask) {
+      try { t = decodeURIComponent(ask[1].replace(/\+/g, ' ')); } catch (e) { t = ''; }
+      t = t.replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+      to = '../renaissance/more.html' + (t ? '?ask=' + encodeURIComponent(t) : '');
+    } else if (/^#push/i.test(h)) to = '../renaissance/more.html#alerts';
+    else if (/[?&]open=(nq|zenith|trading)\b/.test(q) || /^#(nq|zenith|trading)\b/.test(h)) to = '../renaissance/trading.html';
+    var st = document.createElement('style'); st.textContent = 'body{display:none!important}'; document.head.appendChild(st);   // never a flash of the old screen
+    location.replace(to); return;
+  }
   var sa = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-  if (window.top !== window || location.hash || /[?&]stay=1/.test(location.search) || (!sa && navigator.webdriver)) return;
-  if (sessionStorage.getItem('olympus.home.v1')) return;
-  sessionStorage.setItem('olympus.home.v1', '1'); location.replace('../renaissance/home.html');   // RENAISSANCE 2026-12-08: the new Olympus is the app
-} catch (e) { /* stay on Jarvis */ } })();</script>
+  if (h || !sa || sessionStorage.getItem('olympus.home.v1')) return;
+  sessionStorage.setItem('olympus.home.v1', '1'); location.replace('../renaissance/home.html');
+} catch (e) { /* stay */ } })();</script>
 <script>addEventListener('load',function(){var s=document.createElement('script');s.src='../olympus/perf.js?v=p3';document.head.appendChild(s)})</script><!-- day-olyperf: OlyPerf after load (eager-JS budget); the globe + frame probe use it -->
 <script src="../renaissance/theme.js?v=1"></script><!-- the light / dark switch (owner 2026-12-17): ONE choice for the whole app (localStorage 'ren.theme'), on <html data-scheme> before the first paint (parser-blocking, before every stylesheet); JARVIS keeps its own data-theme (data-theme-own). After the launch guard (the first script: tests.test_home_six) and the perf.js loader (before the first external script: tests.test_oly_perf) -->
 <title>Jarvis</title>

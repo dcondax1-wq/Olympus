@@ -193,7 +193,7 @@ function paintRows(rows, msg, cached) {
 function paintPill(p, cached) {
   const a = $('h8Arm'); if (!a) return;
   a.setAttribute('data-lvl', p.lvl); a.classList.toggle('cached', !!cached);
-  text($('h8ArmT'), p.text); a.setAttribute('aria-label', `${p.text}. Open the Ops page.`);
+  text($('h8ArmT'), p.text); a.setAttribute('aria-label', `${p.text}. Open Bots HQ.`);
 }
 function paintToday(P, v, cached) {
   text($('h8T'), P.title);

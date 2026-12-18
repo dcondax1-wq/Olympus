@@ -3,8 +3,8 @@
     python -X utf8 -m tests.test_home_six            (--static: no browser)
 a. static: both Olympus manifests start at Home (gate/); the Jarvis page's launch guard is the first script in <head>; Home's 6 tiles are plain links
    in the owner's order (NQ Bot, Jarvis, Websites, Data City + Research, Money, Kalshi) to real pages, each with at most 2 short links; More hides the rest
-b. browser 390 x 844 as the installed app (navigator.standalone): a fresh launch on the Jarvis page lands on Home; the Jarvis tile then opens Jarvis
-   (no bounce); a #link or ?stay=1 stays; a normal browser tab never moves; Home opens on the 6 with More closed, an old #more address is dropped,
+b. browser 390 x 844 as the installed app (navigator.standalone): a fresh launch on the Jarvis page lands on Home; the JARVIS card then opens
+   JARVIS (renaissance/more.html, no bounce); a #link or ?stay=1 stays; a normal browser tab never moves; Home opens on the 6 with More closed, an old #more address is dropped,
    More is never remembered after a reload; every tile and link is 44 px, no sideways scroll, no page error
 """
 from __future__ import annotations
@@ -47,9 +47,12 @@ def static():
     j = text("jarvis/index.html")
     head = j.split("</head>")[0]
     g = head.find("olympus.home.v1"), head.find("<script")
-    check("a. Jarvis's launch guard: the first script in <head>; installed app or browser tab (an automated browser tab keeps Jarvis), never in a frame, not with a #link or ?stay=1, once per launch, location.replace to ../renaissance/home.html (Home)",
+    # 12-18 (owner: "get rid of all this old stuff ... I don't want anything with it"): a person never sees the old JARVIS screen: Home every time,
+    # ?ask=X -> renaissance/more.html?ask=X; automation keeps the old shell for its suites (the installed-app launch still goes Home once per launch)
+    check("a. Jarvis's launch guard: the first script in <head>; never in a frame, not with ?stay=1; a person always goes to the new pages (Home; ?ask= to More); automation: the installed app once per launch (not with a #link), location.replace to ../renaissance/home.html (Home)",
           g[0] > 0 and head.find("<script") == head.rfind("<script", 0, g[0]) and "display-mode: standalone" in head and "window.top !== window" in head
-          and "location.hash" in head and "stay=1" in head and "location.replace('../renaissance/home.html')" in head and "!sa && navigator.webdriver" in head)
+          and "location.hash" in head and "stay=1" in head and "location.replace('../renaissance/home.html')" in head and "if (!navigator.webdriver)" in head
+          and "'../renaissance/more.html'" in head)
     h = text("gate/index.html")
     tiles = re.findall(r'<div class="g-arena" data-arena="([a-z]+)"[^>]*><a class="g-amain" data-to="([^"]+)"', h)
     check("a. Home: exactly 8 group cards in order (Trading, Money, Markets & Brain, Kalshi, Jarvis, Cities & Research, Websites, Settings & Help)", [t[0] for t in tiles] == ORDER, tiles)
@@ -140,11 +143,11 @@ def browser():
             p.wait_for_url(re.compile(r"/renaissance/home\.html"), timeout=15000)   # RENAISSANCE 2026-12-08 / w1211 dash-entry: Home is the app's first screen
             p.wait_for_selector("#pulse, [data-live]")   # night-d-intro 2026-12-10: the opener's RIGHT NOW strip replaced its [data-live] status pill
             check("b. the installed app opened on the Jarvis page (its saved address) lands on the new Olympus Home", "/renaissance/home.html" in p.url, p.url)
-            p.goto(f"{origin}/renaissance/more.html", wait_until="load")
-            p.click("a[href='../jarvis/']")
-            p.wait_for_url(re.compile(r"/jarvis/"), timeout=15000)
+            # 12-18: the JARVIS card opens the one JARVIS page (renaissance/more.html); the old JARVIS screen has no way in from the app
+            p.click("a.h5-card[data-id='jarvis']")
+            p.wait_for_url(re.compile(r"/renaissance/more\.html"), timeout=15000)
             p.wait_for_timeout(1500)
-            check("b. then Full JARVIS opens Jarvis (no bounce back to Home in the same launch)", "/jarvis/" in p.url, p.url)
+            check("b. then the JARVIS card opens JARVIS (renaissance/more.html, no bounce back to Home in the same launch)", "/renaissance/more.html" in p.url, p.url)
             c.close()
             c = ctx()
             p = c.new_page()

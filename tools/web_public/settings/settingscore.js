@@ -218,15 +218,17 @@ export function fmtBytes(n) {
 }
 
 // ------------------------------------------------------------------------------------------------ the first-run tour: six cards
+// (12-18, owner: "get rid of all this old stuff": every card links current pages only; Zenith, Argus, the cities, Bridge and the old JARVIS screen are retired)
 export const TOUR = [
-  { id: 'what', glyph: 'seal', title: 'This is Olympus', text: 'One place for everything you watch: your trading bots, your Kalshi bot, the research, the 3D cities and Jarvis, your assistant. It lives on your phone, reads what your servers publish, and never places a trade by itself.' },
-  { id: 'jarvis', glyph: 'orb', title: 'Meet Jarvis', text: 'Tap the glowing orb to talk or type. Pick a mode (Trading, Research, Business, Life) or leave it on Auto. Stuck? Tap "Think for me": Jarvis looks at your accounts, your plan and your to-do list and tells you the one thing to do next.' },
-  { id: 'apps', glyph: 'apps', title: 'Start with three apps', text: 'Zenith is the main dashboard: balances, trades, the eval. Argus watches that every part of the system is alive. Kalshi shows your Kalshi bot: balance, open bets, why it wins or loses.',
-    links: [['Zenith', '../'], ['Argus', '../argus/'], ['Kalshi', '../kalshi/']] },
-  { id: 'cities', glyph: 'city', title: 'The cities', text: 'Your numbers as places you can fly through: Data City for your data, Kalshi City for the bot, and more. Drag to turn, tap a building to read it. They are for understanding, not for clicking buy.',
-    links: [['Cities', '../cities/'], ['Data City', '../datacity/']] },
-  { id: 'connect', glyph: 'link', title: 'Connect your AI, free', text: 'ChatGPT: open Bridge and follow its one paste. A free Jarvis voice: go to aistudio.google.com/apikey, tap Create API key, copy it, then open Jarvis, Smart mode, and paste it there. The key stays on this phone and is never shown again.',
-    links: [['Bridge', '../bridge/'], ['Jarvis', '../jarvis/']] },
+  { id: 'what', glyph: 'seal', title: 'This is Olympus', text: 'One place for everything you watch: your trading bots, your Kalshi bot, the research and JARVIS, your assistant. It lives on your phone, reads what your servers publish, and never places a trade by itself.' },
+  { id: 'jarvis', glyph: 'orb', title: 'Meet JARVIS', text: 'JARVIS is the last tab of the new Olympus: type a question or tap the mic. It answers from your live accounts, the bots, your money, the planner and the agency, with a one-tap link to the page.',
+    links: [['JARVIS', '../renaissance/more.html']] },
+  { id: 'apps', glyph: 'apps', title: 'Start with three pages', text: 'Trading is the main dashboard: the bots, balances, trades, the eval. Bots HQ shows each bot\'s health and switches. Kalshi shows your Kalshi bot: balance, open bets, why it wins or loses.',
+    links: [['Trading', '../renaissance/trading.html'], ['Bots HQ', '../renaissance/bots.html'], ['Kalshi', '../kalshi/']] },
+  { id: 'cities', glyph: 'city', title: 'The Data tab', text: 'Your market data in one place: the Data room, the market terrain in 3D, the volatility weather and the event clock. Drag to turn, tap to read. They are for understanding, not for clicking buy.',
+    links: [['Data', '../renaissance/data.html'], ['Market terrain', '../renaissance/hubs/terrain.html']] },
+  { id: 'connect', glyph: 'link', title: 'Trades on your phone', text: 'Open JARVIS, then Settings, Phone notifications: one tap on Allow (in the Home Screen app) and every trade entry and exit and the important alerts come to this phone. The bot notices are under Alerts.',
+    links: [['Phone notifications', '../renaissance/more.html#alerts'], ['Alerts', '../nq/alerts.html']] },
   { id: 'home', glyph: 'home', title: 'Put it on your Home Screen', text: 'On the iPhone: open this site in Safari, tap the Share button (the square with the arrow), scroll down and tap Add to Home Screen, then Add. It opens full screen like an app and works offline with the last numbers it saved.' },
 ];
 

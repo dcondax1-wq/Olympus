@@ -181,11 +181,11 @@ def part_c():
             check("c. first open (olympus.tour.done not saved): the tour opens by itself on card 1 of 6", p.text_content("#tourStep") == "1 of 6" and "This is Olympus" in p.text_content("#tourT"))
             for i in range(5):
                 p.click("#tourNext")
-            check("c. six cards: the last says Done and has the three-app / Bridge / Jarvis links earlier", p.text_content("#tourNext") == "Done" and p.text_content("#tourStep") == "6 of 6"
+            check("c. six cards: the last says Done and has the three-page / notifications links earlier", p.text_content("#tourNext") == "Done" and p.text_content("#tourStep") == "6 of 6"
                   and "Home Screen" in p.text_content("#tourT"))
             p.click("#tourBack")
-            check("c. the connect card (5) shows Bridge + Jarvis links and the free Gemini key steps", "Create API key" in p.text_content("#tourText") and p.locator("#tourLinks a").count() == 2
-                  and p.get_attribute("#tourLinks a >> nth=0", "href") == "../bridge/")
+            check("c. the card before last (5) shows the phone notifications (More > Settings) + Alerts links: current pages only (owner 12-18)", "Allow" in p.text_content("#tourText") and p.locator("#tourLinks a").count() == 2
+                  and p.get_attribute("#tourLinks a >> nth=0", "href") == "../renaissance/more.html#alerts")
             p.click("#tourSkip")
             done = p.evaluate("localStorage.getItem('olympus.tour.done')")
             check("c. skip closes it and saves olympus.tour.done; reopening the page does not show it again", p.is_hidden("#tour") and done is not None)
@@ -266,9 +266,9 @@ def part_c():
             check("c. Jarvis: voice engine, default mode and quiet hours are written in the keys Jarvis reads", json.loads(p.evaluate("localStorage.getItem('jarvis.voiceEngine')"))["mode"] == "phone"
                   and p.evaluate("localStorage.getItem('jarvis.mode')") == "life" and json.loads(p.evaluate("localStorage.getItem('jarvis.alerts.v1')"))["quiet"] is False and p.is_disabled("#aFrom"))
             body = p.inner_text("#p-jarvis")
-            check("c. brain key: only SAVED and the provider name, never a key; the button opens Jarvis; Obsidian: CONNECTED + repo, never the token",
+            check("c. brain key: only SAVED and the provider name, never a key; no link into the old JARVIS screen (owner 12-18); Obsidian: CONNECTED + repo, never the token",
                   "SAVED" in p.inner_text("#brainSt") and "Groq" in p.inner_text("#brainNote") and "CONNECTED" in p.inner_text("#vaultSt") and "me/vault" in body
-                  and "SECRET" not in p.content() and p.get_attribute("#keyBtn", "href") == "../jarvis/")
+                  and "SECRET" not in p.content() and p.locator("#keyBtn").count() == 0 and p.locator("#p-jarvis a[href*='jarvis/']").count() == 0)
             # ---- Data
             p.click("#t-data")
             p.wait_for_selector("#appList li")
@@ -328,7 +328,9 @@ def part_c():
             # ---- System
             p.click("#t-system")
             hrefs = p.evaluate("[...document.querySelectorAll('#p-system a')].map((a) => a.getAttribute('href'))")
-            check("c. system: Argus, the PC page, Bridge, Jarvis, and the CLEAN_STORAGE / FRESH_START downloads", {"../argus/", "../pc/", "../bridge/", "../jarvis/", "../pc/CLEAN_STORAGE.bat", "../pc/FRESH_START.bat"} <= set(hrefs), hrefs)
+            check("c. system: Bots HQ, the PC page, JARVIS (current pages only: owner 12-18), and the CLEAN_STORAGE / FRESH_START downloads",
+                  {"../renaissance/bots.html", "../pc/", "../renaissance/more.html", "../pc/CLEAN_STORAGE.bat", "../pc/FRESH_START.bat"} <= set(hrefs)
+                  and not [h for h in hrefs if re.search(r"(^|/)(argus|bridge|jarvis)/", h)], hrefs)
             # ---- layout at two phone sizes, every tab
             for w, hh in ((390, 844), (375, 667)):
                 p.set_viewport_size({"width": w, "height": hh})

@@ -9,7 +9,7 @@ a. static: the new Olympus manifest (renaissance/manifest.webmanifest: Olympus, 
    the j6 icons that exist); every renaissance page links it and has apple-mobile-web-app-capable, black-translucent, title Olympus, the
    180 px touch icon, viewport-fit=cover and fullscreen.js; the root and Jarvis manifests start at Home; the redirects say home.html.
 b. browser at 390x844: the site root, jarvis/ (a browser tab and the installed app), renaissance/index.html and an old Zenith icon's
-   ./#/today all end on renaissance/home.html; ?stay=1 keeps the opener and the root page; after Home, Full JARVIS opens Jarvis (no bounce);
+   ./#/today all end on renaissance/home.html; ?stay=1 keeps the opener and the root page; after Home, the JARVIS card opens renaissance/more.html (no bounce);
    the iPhone hint "Full screen: tap Share, then Add to Home Screen" shows in Safari's browser only, sits above the tab bar, its x hides it for
    good (localStorage), never in the installed app, never on a desktop browser; 0 page errors, no sideways scroll.
 c. (12-13) the installed app always opens on Home: a fresh launch on a tab or an old app page goes Home, pages opened from Home stay put,
@@ -120,11 +120,11 @@ def browser():
             c, p, errs = ctx(br, app=True)
             u = land(p, origin + "/jarvis/")
             check("b. the installed app on Jarvis's saved address lands on Home", "/renaissance/home.html" in u, u)
-            p.goto(f"{origin}/renaissance/more.html", wait_until="load")
-            p.click("a[href='../jarvis/']")
-            p.wait_for_url(re.compile(r"/jarvis/"), timeout=15000)
+            # 12-18 (owner: no old screens): the JARVIS card opens the one JARVIS page (renaissance/more.html); the old screen has no way in
+            p.click("a.h5-card[data-id='jarvis']")
+            p.wait_for_url(re.compile(r"/renaissance/more\.html"), timeout=15000)
             p.wait_for_timeout(1500)
-            check("b. after Home, Full JARVIS opens Jarvis (no bounce back to Home in the same launch)", "/jarvis/" in p.url and "renaissance" not in p.url, p.url)
+            check("b. after Home, the JARVIS card opens JARVIS (renaissance/more.html, no bounce back to Home in the same launch)", "/renaissance/more.html" in p.url, p.url)
             c.close()
             for path, keep in (("/renaissance/index.html?stay=1", "/renaissance/index.html"), ("/?stay=1", "/?stay=1"), ("/jarvis/?stay=1", "/jarvis/")):
                 c, p, errs = ctx(br, ua=IPHONE, human=True)

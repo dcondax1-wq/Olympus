@@ -89,7 +89,7 @@
     <article class="ag-card card" id="c-voice"><h2>Voice</h2><p class="hint">How Jarvis talks: George, the AI voice made on this phone, or the iPhone's own voice. Speak answers off = silent.</p>
       <div class="seg wrap" id="engSeg" role="radiogroup" aria-label="Voice engine"></div><p class="note" id="engNote"></p>
       <label class="row"><span><b>Speak answers</b><small>Jarvis reads replies out loud</small></span><input type="checkbox" class="sw" id="speak" role="switch"></label>
-      <a class="go" href="../jarvis/" id="openJarvis">Open Jarvis voice</a></article>
+      <a class="go" href="../renaissance/more.html" id="openJarvis">Open JARVIS (voice and questions)</a></article><!-- 12-18: the JARVIS tab, never the old JARVIS screen -->
     <article class="ag-card card" id="c-alerts"><h2>Alerts and briefing</h2>
       <label class="row"><span><b>Speak alerts</b><small>Jarvis says out loud when something needs you</small></span><input type="checkbox" class="sw" id="aSpeak" role="switch"></label>
       <label class="row"><span><b>Morning briefing</b><small>Your day in one card at 7 AM New York time</small></span><input type="checkbox" class="sw" id="aBrief" role="switch"></label>
@@ -97,12 +97,11 @@
       <div class="row ro times"><label>From <input type="time" class="tm" id="aFrom" aria-label="Quiet from"></label><label>To <input type="time" class="tm" id="aTo" aria-label="Quiet until"></label></div></article>
     <article class="ag-card card" id="c-push"><h2>Phone notifications</h2><!-- day-arenas: settings/extras.js, this phone's storage only -->
       <p class="row ro"><span><b>Trade alerts on this phone</b><small id="pushNote">Checking</small></span><span class="st" id="pushSt">—</span></p>
-      <a class="go" href="../jarvis/#pushCard">Open the notifications card (Send a test)</a>
+      <a class="go" href="../renaissance/more.html#alerts">Open the notifications card (Send a test)</a>
       <p class="hint">Which alerts the PC sends (trade opened / closed, quiet hours 23:00-07:00 ET) is set on the PC in notify_settings.json; see "Trade alerts" in the help.</p></article>
     <article class="ag-card card" id="c-mode"><h2>Default mode</h2><p class="hint">What Jarvis starts in.</p><div class="seg wrap" id="modeSeg" role="radiogroup" aria-label="Default mode"></div></article>
     <article class="ag-card card" id="c-keys"><h2>Brain key and Obsidian</h2>
       <p class="row ro"><span><b>Brain key</b><small id="brainNote">Checking</small></span><span class="st" id="brainSt">—</span></p>
-      <a class="go" href="../jarvis/" id="keyBtn">Open Jarvis key screen</a>
       <p class="row ro"><span><b>Obsidian vault</b><small id="vaultNote">Checking</small></span><span class="st" id="vaultSt">—</span></p>
       <p class="hint">Keys and tokens are never shown here, exported or cleared. Only "saved" or "not saved".</p></article>
   </section>
@@ -136,10 +135,9 @@
 
   <section class="panel" id="p-system" role="tabpanel" aria-labelledby="t-system" hidden>
     <article class="ag-card card"><h2>Health shortcuts</h2>
-      <a class="link" href="../argus/"><b>Argus</b><span>Is every part of the system alive?</span></a>
+      <a class="link" href="../renaissance/bots.html"><b>Bots HQ</b><span>Each bot's health and switches</span></a>
       <a class="link" href="../pc/"><b>The PC page</b><span>Check the PC and get the helper scripts</span></a>
-      <a class="link" href="../bridge/"><b>Bridge</b><span>Connect ChatGPT and see its jobs</span></a>
-      <a class="link" href="../jarvis/"><b>Jarvis</b><span>Talk to your assistant</span></a></article>
+      <a class="link" href="../renaissance/more.html"><b>JARVIS</b><span>Ask anything, by voice or text</span></a></article><!-- 12-18: current pages only (Argus, Bridge and the old JARVIS screen are retired) -->
     <article class="ag-card card" id="c-pc"><h2>PC helpers</h2><p class="hint">Download, then double-click on the PC. They are the same files the PC page offers.</p>
       <a class="go ghost" href="../pc/CLEAN_STORAGE.bat" download>tools/bat/CLEAN_STORAGE.bat · free up disk space</a>
       <a class="go ghost" href="../pc/FRESH_START.bat" download>FRESH_START.bat · a clean start</a>
