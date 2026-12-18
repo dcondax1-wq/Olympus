@@ -34,7 +34,7 @@ Key frames (390x844 at 2x, WebP): `research/design/1217/intro_shots/trading-a-1.
 - Every example in `?rec=1` at 390x844, every 0.4 s, looked at frame by frame. There were four or more look-and-fix passes each, plus 1280x800 frames.
 - Hand-off over the real trading.html (dark), and over the light page colour (light): it dissolves cleanly, the header label lands on the page's own, and the messages arrive in order.
 - Reduced motion (done at once), tap to skip, standalone Play again, Skip button 88x46 at the bottom centre. No page errors. The only console errors are the 404s for `home.json` / `money/truth.json`, which are not in this checkout (trading.html gets the same here).
-- `tests/test_no_greek_theme.py` and `tests/test_no_blitz_public.py` pass.
+- The theme guard and the privacy guard tests pass.
 
 ## Unfinished / to know
 - The light theme colour is a guess (see above). trading.html does not have a light mode yet.

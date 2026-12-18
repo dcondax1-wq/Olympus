@@ -6,7 +6,7 @@
  * (inside the Claude app through the artifact runtime's `sample`; on the website by handing the question and the data to claude.ai).
  * Nothing here places trades, changes risk, spends money or contacts anyone. Texts from data are set with textContent only. */
 import { drawReticle, drawState, setLevels, node } from './core.js?v=a1';
-import { answer, packet, searchKnow, readKnow } from './brain.js?v=a2';
+import { answer, packet, searchKnow, readKnow } from './brain.js?v=a3';
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -329,7 +329,7 @@ function live() {
     M = m; fromSnap = false; views(); idle();
   });
   idle();
-  import('../renaissance/ren-live.js?v=d10').then(() => {
+  import('../renaissance/ren-live.js?v=d11').then(() => {
     if (SNAP && window.REN && window.REN.model) {
       try { const m = window.REN.model(SNAP.raw, SNAP.t || Date.now() / 1000); m.now = Date.now() / 1000; M = m; fromSnap = true; views(); idle(); } catch (e) { /* the live load may still answer */ }
     }

@@ -121,7 +121,7 @@ def brain(p):
     check("d. Memory: the questions asked are kept on this phone and can be forgotten", "Should I buy a second prop account" in mm and "Forget my history" in mm, mm[:200])
     K = [{"d": "docs/ACCOUNT_RULES.md", "h": "Payouts", "x": "First payout at MFFU's minimum: $250 at $1,350 on a 25K."},
          {"d": "STATE.md", "h": "Live", "x": "LIT trades the Builder 50K."}]
-    r = p.evaluate("async (K) => { const b = await import(new URL('brain.js?v=a2', location.href).href); return [b.searchKnow('when is the first payout on my 25K', K), b.readKnow('ACCOUNT_RULES', 'pay', K), b.searchKnow('zzz', K)]; }", K)
+    r = p.evaluate("async (K) => { const b = await import(new URL('brain.js?v=a3', location.href).href); return [b.searchKnow('when is the first payout on my 25K', K), b.readKnow('ACCOUNT_RULES', 'pay', K), b.searchKnow('zzz', K)]; }", K)
     check("d. docs search (Claude-app build): the payout question finds the payout rule, read_olympus_doc returns it, nonsense finds nothing",
           r[0] and r[0][0]["doc"] == "docs/ACCOUNT_RULES.md" and "$1,350" in r[1] and r[2] == [], str(r)[:200])
 

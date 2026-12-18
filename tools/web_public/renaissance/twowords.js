@@ -19,7 +19,7 @@
  * (ren-live's kept copy, 'ren.raw.v1') rolls the first screen's $ up once; a first visit never does (its numbers land when the report does).
  * Light / dark (2026-12-17, theme.js): the NQ line takes the page's --hud-pink (hud.css: #ff2e7e dark, #c3125a light) and is redrawn at once
  * when the mode flips (<html data-scheme>). */
-import { etParts, usd0, usdC, todayOf, pill } from './home8.js?v=2';
+import { etParts, usd0, usdC, todayOf, pill } from './home8.js?v=3';
 
 export const WORDS = ['Wait', 'Watch', 'Ready', 'In', 'Done'];
 export const STALE_S = 30 * 60;               // the PC posts every 15 min: quiet for 30 min = not fresh (pc_feed.js boardOver)
