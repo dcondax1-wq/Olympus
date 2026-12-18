@@ -634,9 +634,22 @@ def _readiness_line(_dt):
     Lb = PF.pick([msg(ext1, t1), msg(dict(feed, t=t2, reporter={"t": t2}), t2)])
     check("m. rd older but the newer core is still FEED STALE (bad) -> the line stays",
           (W._rd_item({"post": Lb}, t2 + 60) or {}).get("txt") == "PC says: Price bars are stale (1 min feed)", W._rd_item({"post": Lb}, t2 + 60))
+    # 12-17 finder: rd is read from data/ready_last.json (the 5-min readiness tick), so in the SAME post it is never fresher than the
+    # core's own live probe: 19:19 ET TRADING (the server answered) next to "Dashboard server is not running" -> a false warn on the site
     Ls = PF.pick([msg(dict(ext1, t=t2, rt=t2), t2), msg(good, t2)])
-    check("m. rd from the SAME run as the TRADING core (ext time == core time) -> the line stays (a current blocker, e.g. a pending restart)",
-          W._rd_item({"post": Ls}, t2 + 60) is not None, Ls)
+    check("m. rd from the SAME run as the TRADING core (ext time == core time) -> no line (the core's live probe is the fresher fact)",
+          W._rd_item({"post": Ls}, t2 + 60) is None, Ls)
+    srv = {"s": "no", "w": "02:00", "b": "Dashboard server is not running", "n": 1, "f": "Double-click START DASHBOARD (it starts the bot server)."}
+    Lsv = PF.pick([msg(dict(ext1, t=t2, rt=t2, x={"rd": srv}), t2), msg(good, t2)])
+    check("m. 12-17 19:19 ET: same-run 'Dashboard server is not running' next to TRADING -> no line",
+          W._rd_item({"post": Lsv}, t2 + 60) is None and not any(i.get("k") == "rd" for i in W.items({"now": t2 + 60, "post": Lsv})), Lsv)
+    Ln = PF.pick([msg(good, t2), msg(dict(ext1, t=t2 + 300, rt=t2 + 300, x={"rd": srv}), t2 + 300)])
+    check("m. an ext NEWER than the TRADING core (the server may have gone down since) -> the line stays",
+          (W._rd_item({"post": Ln}, t2 + 360) or {}).get("txt", "").startswith("PC says before 02:00 ET: Dashboard server is not running"),
+          W._rd_item({"post": Ln}, t2 + 360))
+    Lsb = PF.pick([msg(dict(ext1, t=t2, rt=t2, x={"rd": srv}), t2), msg(dict(feed, t=t2, reporter={"t": t2}), t2)])
+    check("m. same run but the core is NOT good (FEED STALE) -> the line stays",
+          W._rd_item({"post": Lsb}, t2 + 60) is not None, Lsb)
     nokt = {k: v for k, v in Lg.items() if k != "ext_kt"}
     check("m. an older merge without ext_kt: ext_t older than a good core also drops it; no ext times at all -> kept",
           W._rd_item({"post": nokt}, t2 + 60) is None

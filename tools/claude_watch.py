@@ -678,8 +678,11 @@ def _pw_item(F, now) -> dict | None:
 def _rd_superseded(L: dict) -> bool:
     """night-1217: "rd" rides the le-live-ext post (every 2nd run, or when its news changed), so the merged post can carry a readiness
     blocker from an OLDER run than its core. 12-16 21:33 ET: the core said TRADING YOUR EVAL (level good) while the 21:18 ext still said
-    "Price bars are stale (1 min feed)" -> a fixed problem stayed on the site as a warn. True = the rd block is older than this post's
-    core AND that core's own verdict is good (TRADING): the blocker is old news. Same run (ext time == core time) or no times = kept."""
+    "Price bars are stale (1 min feed)" -> a fixed problem stayed on the site as a warn. True = the rd block is not newer than this
+    post's core AND that core's own verdict is good (TRADING): the blocker is old news. 12-17 finder: the SAME run counts too. tools/pc_report
+    reads rd from data/ready_last.json (engine/readiness.tick, every 5 min), so in one post it is never fresher than the core's own live
+    probe: 19:19 ET the core said TRADING (the server answered) while its rd still said "Dashboard server is not running" (06:32 and 14:32
+    the same). An ext NEWER than the core, or no times at all = kept."""
     if str(_d(L.get("pc_verdict")).get("level") or "") != "good":
         return False
     rd = _d(L.get("rd"))
@@ -694,7 +697,7 @@ def _rd_superseded(L: dict) -> bool:
         return False
     ct = _f(_d(L.get("reporter")).get("t")) or _f(L.get("t"))
     kt = _f(_d(L.get("ext_kt")).get("rd")) or _f(L.get("ext_t"))   # ext_t (newest ext used) >= rd's own time: a safe stand-in
-    return bool(ct and kt and kt < ct)
+    return bool(ct and kt and kt <= ct)
 
 
 # engine/readiness blockers a TRADING YOUR EVAL verdict (engine/accounts.verdict: fresh feed, bot + server up, NinjaTrader connected)
