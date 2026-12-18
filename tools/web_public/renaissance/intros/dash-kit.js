@@ -19,9 +19,11 @@
  *                    (the frame the warm-up times to pick the tier).
  * ctx: w, h, dpr, safe {top, bottom}, g (the shape batch), field(vs, fs, attrs, n) (a point field), ov (text: txt, rich, num, clone),
  *   P (the page window or null), page (reads the page: q, cs, v, rect), left() (ms left of the data budget), waitFor(pred, ms).
- * Protocol (TRADING_NOTES.md): {dr:'intro-start'} on the first drawn frame; {dr:'intro-done', id} at the end, on a tap / Skip / Esc,
+ * Protocol (TRADING_NOTES.md): {dr:'intro-start'} on the first drawn frame; {dr:'intro-done', id} at the end, on three quick taps / Esc,
  *   and at once on reduced motion, no WebGL, no data, a lost context, or no first frame within 3 s. Both posted to location.origin.
  * Modes: framed (normal), standalone (a Play again button), ?rec=1 film (window.F(t), window.READY), ?theme=light|dark, ?tier=lite|lite2.
+ * Skip (owner 2026-12-18: "don't have the tap to skip showing ... if I tap 3 times then it skips with no message on the screen"): nothing
+ *   on screen says skip; three quick taps (each within 450 ms of the last, all inside 1 s) end it silently, one or two do nothing; Esc too.
  */
 const W = window, DOC = document;
 export const Q = new URLSearchParams(location.search);
@@ -306,13 +308,24 @@ const TIER_DPR = [2, 1.5, 1];
 const S = { w: 1, h: 1, dpr: 1, tier: Q.get('tier') === 'lite2' ? 2 : Q.get('tier') === 'lite' ? 1 : 0, get lite() { return this.tier > 0; },
   t0: 0, frames: 0, lo: -1, dur: 4, still: Infinity, busy: 1, held: false, hold: false, warmMs: 0 };
 let say = () => {}, finished = false;
+/* three quick taps skip (owner 12-18): each within 450 ms of the last, all inside 1 s; a second finger of the same touch is not a tap */
+let taps = [];
+function tap3(e) {
+  if (e && e.isPrimary === false) return false;
+  const n = (e && e.timeStamp) || performance.now();
+  if (taps.length && n - taps[taps.length - 1] > 450) taps = [];
+  taps.push(n);
+  while (n - taps[0] > 1000) taps.shift();
+  if (taps.length < 3) return false;
+  taps = []; return true;
+}
 
 function style(def) {
   const dark = THEME === 'dark', st = DOC.createElement('style');
   st.textContent = `
   html, body { margin: 0; height: 100%; overflow: hidden; background: ${FRAMED && !REC ? 'transparent' : (def.bg && def.bg[THEME]) || (dark ? '#000' : '#fff')}; }
   body { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-  #di { position: fixed; inset: 0; overflow: hidden; will-change: opacity; }
+  #di { position: fixed; inset: 0; overflow: hidden; will-change: opacity; touch-action: manipulation; }
   #di canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   #di-ov { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
   #di-ov .tx { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; visibility: hidden; will-change: transform, opacity; }
@@ -357,7 +370,7 @@ function render(t, live) {
   S.hold = false; if (fin) S.held = true;
   /* the hand-off: the whole frame dissolves into the page (its last picture is the page's own panel in place) */
   const o = 1 - H.eio(H.k(t, S.dur - OUT, S.dur));
-  if (o !== S.lo) { S.lo = o; S.root.style.opacity = o >= 1 ? '' : o.toFixed(3); if (S.skip) S.skip.style.opacity = o >= 1 ? '' : (o * o).toFixed(3); }
+  if (o !== S.lo) { S.lo = o; S.root.style.opacity = o >= 1 ? '' : o.toFixed(3); }
 }
 
 /* ------------------------------------------------------------------ warm-up + tier (perf, 12-18)
@@ -386,8 +399,7 @@ function done(why) {
   try { DOC.documentElement.setAttribute('data-intro-end', why); } catch (e) { /* */ }
   say('intro-done');
   if (FRAMED) { setTimeout(cleanup, 600); return; }
-  const again = DOC.getElementById('di-again'), skip = DOC.getElementById('di-skip');   // standalone: Play again
-  if (skip) skip.hidden = true;
+  const again = DOC.getElementById('di-again');   // standalone: Play again
   if (again && !REC && S.sc) { again.hidden = false; again.focus({ preventScroll: true }); }
 }
 
@@ -399,13 +411,12 @@ export async function run(def) {
   root.innerHTML = '<canvas></canvas><div id="di-ov"></div>';
   pageBg(root, def);
   DOC.body.appendChild(root); S.root = root; S.cv = root.firstChild;
-  const skip = DOC.createElement('button'); skip.type = 'button'; skip.className = 'di-btn'; skip.id = 'di-skip'; skip.textContent = 'Skip'; skip.setAttribute('aria-label', 'Skip the intro');
   const again = DOC.createElement('button'); again.type = 'button'; again.className = 'di-btn'; again.id = 'di-again'; again.textContent = 'Play again'; again.hidden = true;
-  DOC.body.append(skip, again); S.skip = skip;
+  DOC.body.append(again);
   if (REC) DOC.documentElement.classList.add('di-rec');
 
   const rm = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (rm && !REC) { root.style.display = 'none'; skip.hidden = true; done('reduced motion'); return; }
+  if (rm && !REC) { root.style.display = 'none'; done('reduced motion'); return; }
   const safety = REC ? 0 : setTimeout(() => { if (!S.t0) done('no first frame'); }, 3000);
   try { S.G = mkGL(S.cv); } catch (e) { S.G = null; }
   if (!S.G) { console.warn('intro: no WebGL'); done('no webgl'); return; }
@@ -435,14 +446,13 @@ export async function run(def) {
 
   const finish = (fast) => {
     if (finished) return;
-    if (fast) { root.style.transition = 'opacity .25s ease-out'; root.style.opacity = '0'; skip.style.opacity = '0'; setTimeout(() => done('skip'), 260); } else done('end');
+    if (fast) { root.style.transition = 'opacity .25s ease-out'; root.style.opacity = '0'; setTimeout(() => done('skip'), 260); } else done('end');
   };
   const onSkip = (e) => { if (e && e.cancelable) e.preventDefault(); if (S.t0) S.t0 = -1; finish(true); };
-  skip.addEventListener('click', onSkip);
-  root.addEventListener('pointerdown', onSkip);
+  root.addEventListener('pointerdown', (e) => { if (tap3(e)) onSkip(e); });   // three quick taps; one or two do nothing
   DOC.addEventListener('keydown', (e) => { if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') { if (!finished && DOC.activeElement !== again) onSkip(e); } });
   again.addEventListener('click', () => {
-    finished = false; again.hidden = true; skip.hidden = false; skip.style.opacity = ''; root.style.transition = 'none'; root.style.opacity = '1'; S.lo = -1; S.t0 = 0; S.frames = 0; S.held = false; lastNow = 0;
+    finished = false; again.hidden = true; taps = []; root.style.transition = 'none'; root.style.opacity = '1'; S.lo = -1; S.t0 = 0; S.frames = 0; S.held = false; lastNow = 0;
     requestAnimationFrame(loop);
   });
 

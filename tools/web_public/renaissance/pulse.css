@@ -161,8 +161,9 @@ body.t-obsidian.night { --bg: #000; background: #000; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 260ms; }
 }
 
-/* ------------------------------------------------------------------ the opening film: <= 2.2 s, once per launch, a tap skips
-   html.ri is set by the opener's first script (sessionStorage 'ren.intro'; never with reduced motion) and taken off at 2.25 s or on a tap.
+/* ------------------------------------------------------------------ the opening film: <= 2.2 s, once per launch, three quick taps skip
+   html.ri is set by the opener's first script (sessionStorage 'ren.intro'; never with reduced motion) and taken off at 2.25 s, on three
+   quick taps or a key. Nothing on screen says skip (owner 2026-12-18: the old "Tap to skip" hint is gone).
    Only opacity / transform / background-position animate; every end state is the page's normal state, so the page never jumps. */
 html.ri .opener .inner { pointer-events: none; }
 html.ri .opener::after { content: ""; position: absolute; inset: 0; z-index: 0; background: #000; pointer-events: none; animation: riVeil 1000ms cubic-bezier(.4, 0, .2, 1) both; }
@@ -175,8 +176,6 @@ html.ri .opener .hero { animation: riUp 560ms cubic-bezier(.2, .7, .2, 1) 1150ms
 html.ri .opener .pulse { animation: riUp 560ms cubic-bezier(.2, .7, .2, 1) 1280ms both; }
 html.ri .opener .doors { animation: riUp 600ms cubic-bezier(.2, .7, .2, 1) 1400ms both; }
 html.ri .opener .enter, html.ri .opener .foot { animation: riUp 560ms cubic-bezier(.2, .7, .2, 1) 1520ms both; }
-.ri-skip { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); z-index: 5; text-align: center; font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
-  color: rgba(228, 231, 234, .55); pointer-events: none; animation: riHint 1900ms ease both; }
 @keyframes riVeil { from { opacity: 1; } to { opacity: 0; } }
 @keyframes riArt { from { transform: scale(1.16) translateY(14px); } to { transform: none; } }
 @keyframes riAura { from { opacity: 0; transform: scale(.25); } 55% { opacity: 1; } to { opacity: .8; transform: none; } }
@@ -184,10 +183,9 @@ html.ri .opener .enter, html.ri .opener .foot { animation: riUp 560ms cubic-bezi
 @keyframes riWord { from { opacity: 0; transform: scale(1.18); letter-spacing: .9em; } to { opacity: 1; transform: none; } }
 @keyframes riSheen { from { background-position: 0 0; } to { background-position: 100% 0; } }
 @keyframes riUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-@keyframes riHint { 0%, 20% { opacity: 0; } 35%, 75% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   html.ri .opener::after, html.ri .opener .art, html.ri .opener .aura, html.ri .opener .glint, html.ri .opener .wmtop, html.ri .opener .top, html.ri .opener .hero,
-  html.ri .opener .pulse, html.ri .opener .doors, html.ri .opener .enter, html.ri .opener .foot, .ri-skip { animation: none !important; }
+  html.ri .opener .pulse, html.ri .opener .doors, html.ri .opener .enter, html.ri .opener .foot { animation: none !important; }
   .pulse[data-bots="trade"] .pz-dot { animation: none; }
   .pz-bar i { transition: none; }
 }

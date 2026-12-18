@@ -19,6 +19,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -91,10 +92,13 @@ def static_checks():
     check("a. the scenes' own import tag is past v2 (the money-free scenes reach phones that cached the old ones)",
           (m := re.search(r"import\(`\./\$\{f\}\.js\?v=(\d+)`\)", main)) is not None and int(m.group(1)) >= 3, m and m.group(0))
     check("a. ship.py rebuilds dataroom.json", "tools/dataroom_build.py" in read(ROOT, "tools", "ship.py"))
-    check("a. the Reel is the intro: plays by itself on EVERY open (no once-a-day gate) and on a back/forward return, any touch skips",
+    check("a. the Reel is the intro: plays by itself on EVERY open (no once-a-day gate) and on a back/forward return; three quick taps skip it, "
+          "a touch or swipe does not, and nothing on screen says skip (owner 12-18: the Reel button hides while it plays, never 'Skip')",
           'id="drReel"' in html and ".dr-reeling" in css and "'dr.reel'" not in core
           and all(k in core for k in ("function startReel", "function endReel", "S.reel) endReel()", "'pageshow'",
-                                      "if (rq === '1' || INTRO || (rq !== '0' && !want && !rm && !S.off)) startReel();")))
+                                      "if (rq === '1' || INTRO || (rq !== '0' && !want && !rm && !S.off)) startReel();",
+                                      "if (!S.reel && S.playing) stopPlay();", "taps.length >= 3) { taps = []; endReel(); }", "rb.textContent = 'Reel';"))
+          and "'Skip'" not in core and ".dr-reeling .dr-play, .dr-reeling .dr-reel { visibility: hidden; }" in css)
     check("a. quality: every scene draws into a multisampled half-float target (MSAA 4x); a GPU without it, lite or ?msaa=0 go without",
           all(k in core for k in ("getInternalformatParameter", "samples: S.lite ? 0 : S.msaa", "new EffectComposer(r, rt)", "antialias: false",
                                   "function setMsaa")))
@@ -179,6 +183,39 @@ def browser_checks(names):
                 p.wait_for_function("window.DR && window.DR.S.reel", timeout=90000)
                 opened.append(p.evaluate("[!!window.DR.S.reel, document.documentElement.classList.contains('dr-reeling'), window.DR.S.msaa]"))
             check("b. the intro plays by itself on a plain open, and again on the next open", all(o[0] and o[1] for o in opened), opened)
+            # owner 12-18 "don't have the tap to skip showing ... if I tap 3 times then it skips": no Skip on screen, a tap or a double tap
+            # leave the reel playing (this open), three quick taps end it (a fresh open: tapped on the first scene, the lightest here, so this
+            # machine's software GL still delivers the taps well under 450 ms apart), and the feed scrolls as before once it is over
+            p.wait_for_function("window.DR && window.DR.S.reel && window.DR.S.reel.t0", timeout=90000)
+            shown = p.evaluate("""() => [getComputedStyle(document.getElementById('drReel')).visibility,
+              [...document.querySelectorAll('body *')].filter((e) => { const cs = getComputedStyle(e); return cs.visibility !== 'hidden' && cs.display !== 'none'
+                && /skip/i.test([...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ') + (e.getAttribute('aria-label') || '')); }).length]""")
+            p.touchscreen.tap(195, 500)
+            p.wait_for_timeout(600)
+            p.touchscreen.tap(195, 500)
+            p.touchscreen.tap(195, 500)
+            p.wait_for_timeout(600)
+            still = p.evaluate("!!window.DR.S.reel")
+            p.goto(origin + "/renaissance/dataroom.html")
+            p.wait_for_function("window.DR && window.DR.S.reel && window.DR.S.reel.t0", timeout=90000)
+            p.evaluate("window.__pd = []; document.addEventListener('pointerdown', (e) => window.__pd.push(Math.round(e.timeStamp)), true)")
+            t0 = time.time()
+            for _ in range(3):
+                p.touchscreen.tap(195, 500)
+            try:
+                p.wait_for_function("!window.DR.S.reel", timeout=3000, polling=30)
+                gone = time.time() - t0
+            except Exception:
+                gone = None
+            pd = p.evaluate("window.__pd")
+            p.wait_for_timeout(500)
+            before = p.evaluate("document.getElementById('drScroll').scrollTop")
+            p.evaluate("document.getElementById('drScroll').scrollBy(0, innerHeight)")
+            p.wait_for_timeout(900)
+            after2 = p.evaluate("[document.getElementById('drScroll').scrollTop, getComputedStyle(document.getElementById('drScroll')).overflowY, document.getElementById('drReel').textContent, getComputedStyle(document.getElementById('drReel')).visibility]")
+            check("b. the reel shows no Skip (its button hidden), a tap and a double tap leave it playing, three quick taps end it, then the feed scrolls and the button says Reel",
+                  shown == ["hidden", 0] and still and gone is not None and gone < 1.6 and after2[0] > before and after2[1] == "auto" and after2[2] == "Reel" and after2[3] == "visible",
+                  (shown, still, gone and round(gone, 2), [b - a for a, b in zip(pd, pd[1:])], before, after2))
             # the dashboard's Data tab (owner 12-17 "the data doesn't have it still when I open data"): the reel over data.html, then gone
             p.goto(origin + "/renaissance/data.html?intro=1")
             p.wait_for_function("(() => { const f = document.querySelector('#dtIntro iframe'); try { return !!(f && f.contentWindow.DR"

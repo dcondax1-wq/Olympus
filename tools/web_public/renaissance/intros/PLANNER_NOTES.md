@@ -14,7 +14,8 @@ No invented tasks, names or numbers anywhere; nothing from the owner's private p
 
 ## How each one behaves (all three, shared code in `planner-kit.js`)
 - Full screen (100vw x 100dvh, covers the notch), portrait first; checked at 390x844 and 1280x800.
-- Tap anywhere or the "Skip" button (88x44, bottom centre above the home indicator) skips. The film itself is aria-hidden.
+- Skip (owner 2026-12-18): nothing on screen says skip (no button, no hint); three quick taps (each within 450 ms of the last, all inside
+  1 s) or Esc / Space / Enter end it; one or two taps do nothing. The film itself is aria-hidden.
 - Framed: sends `{dr:'intro-start', id}` on the first drawn frame and `{dr:'intro-done', id}` at the end or on a skip
   (targetOrigin `location.origin`). Measured over planner.html: start at 0.15-0.5 s, done at the film's length.
 - Standalone: ends on the header frame with a "Play again" button.

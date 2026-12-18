@@ -45,8 +45,9 @@ No data in 1.2 s: only the greeting shows, no numbers and no systems line. No ac
   the rings land on the HUD's rings, messages arrive in order, no console errors from the intros.
 - `?theme=light`: the last 0.4 s wipe through the light page colour `#eef2f6` (set in `PAGE_BG` in the kit), then fade. If the light-mode
   lane picks another background, change that one value. `?theme=dark` (default) ends on the HUD's black.
-- Skip: tap anywhere, Esc / Space / Enter, or the real "Skip" button (44 px high, bottom centre above the home indicator; bottom right on a
-  wide screen so it never covers the greeting). Standalone: "Play again" at the end. The rest is `aria-hidden`.
+- Skip (owner 2026-12-18: "don't have the tap to skip showing ... if I tap 3 times then it skips with no message on the screen"): nothing
+  on screen says skip (no button, no hint); three quick taps (each within 450 ms of the last, all inside 1 s) or Esc / Space / Enter end it;
+  one or two taps do nothing. Standalone: "Play again" at the end. The rest is `aria-hidden`.
 - Reduced motion: nothing drawn, `intro-done` at once. No WebGL, or no first frame within 3 s: `intro-done` at once.
 - Film mode `?rec=1`: no requestAnimationFrame; `window.F(t)` draws exactly time t; `window.READY` once data + fonts are in.
   Visuals use only a seeded random and t (no Math.random / Date.now / performance.now in any frame).

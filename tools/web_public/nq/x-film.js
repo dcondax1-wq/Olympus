@@ -15,7 +15,8 @@
  *      <script defer src="x-film.js?v=2" data-auto></script> = play() as soon as the script runs.
  * Plays only on the first visit of the New York day (localStorage 'nqx.film.day', try/catch) unless ?film=1 / opts.force; never with
  * ?film=0, prefers-reduced-motion, NQX.motion.low() (Low / battery saver / weak phone), Save-Data, or automation (navigator.webdriver)
- * unless ?film=1. A tap anywhere / Esc / Enter / Space skips; a hidden tab, the deadline timer or any error ends it. Never throws.
+ * unless ?film=1. Three quick taps (each within 450 ms of the last, all inside 1 s; one or two do nothing) / Esc / Enter / Space skip,
+ * and nothing on screen says so (owner 2026-12-18: no "TAP TO SKIP"); a hidden tab, the deadline timer or any error ends it. Never throws.
  * Test hooks: window.__nqxFilm = { state, frames, ms, why, day, phase, stings }; ?filmat=<s> holds the clock at one moment. ES5 (Safari 16).
  */
 (function () {
@@ -341,8 +342,7 @@
       var hk = sm(ramp(t, 0.25, 0.45)) * (1 - sm(ramp(t, 1.9, 2.1)));
       if (hk > 0.01) {
         c.save(); c.font = '600 10px ' + MONO; c.fillStyle = rgba(LILAC, 0.65 * hk);
-        c.textAlign = 'left'; c.fillText(t < 1.0 ? 'OLYMPUS · APPROACH' : 'NQ CITY · DESCENT', 14, 30);
-        c.textAlign = 'right'; c.fillText('TAP TO SKIP', VW - 14, 30); c.restore();
+        c.textAlign = 'left'; c.fillText(t < 1.0 ? 'OLYMPUS · APPROACH' : 'NQ CITY · DESCENT', 14, 30); c.restore();
       }
       var hs = ramp(t, 2.02, 2.5);
       if (hs > 0) {   // the shockwave opens onto Command
@@ -393,6 +393,15 @@
     try { el.style.transition = 'opacity 160ms ease-out'; el.style.opacity = '0'; } catch (x) { /* */ }
     setTimeout(function () { var n = 0, tick = function () { if (!holdUp || (n += 50) > 700) finish('skipped'); else setTimeout(tick, 50); }; tick(); }, 160);
   }
+  var taps = [];
+  function tap(e) {   // three quick taps skip (owner 2026-12-18: no skip text on screen; one or two taps do nothing): each within 450 ms of the last, all inside 1 s
+    if (done || skipping || (e && e.isPrimary === false)) return;
+    var n = (e && e.timeStamp) || now();
+    if (taps.length && n - taps[taps.length - 1] > 450) taps = [];
+    taps.push(n);
+    while (n - taps[0] > 1000) taps.shift();
+    if (taps.length >= 3) { taps = []; skip(e); }
+  }
   function onKey(e) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); e.stopPropagation(); skip(e); } }
   function onVis() { if (d.visibilityState && d.visibilityState !== 'visible') finish('hidden'); }
   function up() { if (holdUp) setTimeout(function () { holdUp = false; }, 60); }
@@ -418,7 +427,7 @@
       c.setTransform(DPR, 0, 0, DPR, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, VW, VH);
       R.appendChild(el); R.classList.add('nqx-film-on');
       if (HOLD < 0) killT = setTimeout(function () { finish('deadline'); }, Math.round(LEN * 1000 + 1500));
-      el.addEventListener('pointerdown', skip); el.addEventListener('click', skip);
+      el.addEventListener('pointerdown', tap);   // a tap's click lands on the film itself, never on Command
       W.addEventListener('pointerup', up, true); W.addEventListener('pointercancel', up, true); W.addEventListener('resize', onSize);
       d.addEventListener('keydown', onKey, true); d.addEventListener('visibilitychange', onVis);
       if (d.visibilityState && d.visibilityState !== 'visible') { finish('hidden'); return false; }
