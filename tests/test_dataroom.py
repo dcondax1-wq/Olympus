@@ -81,6 +81,15 @@ def static_checks():
     check("a. reduced motion: one still per scene in the JS, no flash in the CSS", "S.off" in core and "prefers-reduced-motion" in css)
     check("a. Trading links the room (first screen + Everything list)", read(REN, "trading.html").count('href="dataroom.html"') >= 2)
     check("a. the Data tab links the room", 'href="dataroom.html"' in read(REN, "data.html"))
+    # owner 12-18 "The effects should not show any of my balances / to pass numbers. Only the dashboards itself should show it": the room
+    # (the Data intro) loads no account money; trades read in R; the scenes' import tag moves with them (bump_versions misses the template)
+    sc = {f: read(DR, f) for f in ("s_ring.js", "s_field.js", "s_tree.js", "s_feed.js", "s_tunnel.js", "s_pulse.js")}
+    check("a. no account money in the room: no account rows loaded, no $ start / to pass card, no live $ total, the last call in R",
+          "D.accounts = [];" in core and "accounts: [] })" in core and "D.accounts = (m.accounts" not in core and "D.accounts.push(" not in core
+          and "H.usd(main.start" not in sc["s_field.js"] and "live booked" not in sc["s_tree.js"] and "H.usd(lv.usd" not in sc["s_tree.js"] and "liveUsd" not in sc["s_tree.js"]
+          and "usd2(" not in sc["s_feed.js"] and "H.usd(usd, true)" not in sc["s_tunnel.js"] and "Account balances" not in sc["s_ring.js"])
+    check("a. the scenes' own import tag is past v2 (the money-free scenes reach phones that cached the old ones)",
+          (m := re.search(r"import\(`\./\$\{f\}\.js\?v=(\d+)`\)", main)) is not None and int(m.group(1)) >= 3, m and m.group(0))
     check("a. ship.py rebuilds dataroom.json", "tools/dataroom_build.py" in read(ROOT, "tools", "ship.py"))
     check("a. the Reel is the intro: plays by itself on EVERY open (no once-a-day gate) and on a back/forward return, any touch skips",
           'id="drReel"' in html and ".dr-reeling" in css and "'dr.reel'" not in core

@@ -88,7 +88,8 @@ def static():
     groups = re.findall(r'<h3 class="h5-gt">([^<]+)</h3>', m)
     hrefs = re.findall(r'<a href="([^"]+)">', m)
     real = lambda u: os.path.exists(os.path.normpath(os.path.join(REN, u, "index.html" if u.endswith("/") else "")))
-    need = {"trading.html", "mffu.html", "bots.html", "activity.html", "data.html", "money.html", "agency.html", "planner.html", "more.html", "today.html"}
+    need = {"trading.html", "mffu.html", "bots.html", "activity.html", "data.html", "money.html", "agency.html", "planner.html", "more.html", "today.html",
+            "hubs/terrain.html", "hubs/vol.html", "hubs/calendar.html", "hubs/brain.html"}   # the 4 Data hubs (12-18)
     check(f"a. Everything (home.html#map): every page by area ({len(hrefs)} links in {len(groups)} groups), each a real file, every tab and sub-page there",
           groups == ["Trading", "Data", "Money", "Business and life", "JARVIS"] and hrefs and all(real(u) for u in hrefs) and need <= set(hrefs)
           and len(hrefs) == len(set(hrefs)), (groups, [u for u in hrefs if not real(u)]))

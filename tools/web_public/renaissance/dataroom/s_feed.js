@@ -515,7 +515,6 @@ function funnel(D) {
     tpw: num(g.tpw), lo: g.design_lo, hi: g.design_hi, regime: g.regime, atr: num(g.atr_today), atrN: num(g.atr_normal), ratio: num(g.atr_ratio),
     kn: num(g.killed_normal_pct), kd: num(g.killed_drought_pct) };
 }
-function usd2(x) { if (x == null || !isFinite(x)) return '—'; const a = Math.abs(x), s = x < 0 ? '−' : '+'; return s + '$' + (a < 10 ? a.toFixed(2) : Math.round(a).toLocaleString('en-US')); }
 /** the node cards, in pipeline order (column-major: what the bot sees -> its rules -> what it did). Values only from D. */
 function cardData(D, H, bars, f) {
   const out = [], P = '#ff4f9a', T = '#35e0c8', G = '#ffc247', W = '#c3cad8';
@@ -550,8 +549,8 @@ function cardData(D, H, bars, f) {
     let last = null;
     for (const x of tr) if (x && x.bot === bot && /^live\./.test(String(x.id || '')) && (!last || x.t > last.t)) last = x;
     if (!last) continue;
-    out.push({ key: 'last_' + bot.toLowerCase(), title: 'last call · ' + bot.toLowerCase(), dot: W, bar: last.usd >= 0 ? T : P,
-      rows: [['when', `${String(last.day || '').slice(5)} ${last.hm || ''}`], ['side', String(last.side || '').toLowerCase(), last.side === 'LONG' ? 'up' : 'down'], ['result', `${String(last.k || '').toLowerCase()} ${usd2(last.usd)}`, last.usd >= 0 ? 'up' : 'down']] });
+    out.push({ key: 'last_' + bot.toLowerCase(), title: 'last call · ' + bot.toLowerCase(), dot: W, bar: last.r >= 0 ? T : P,
+      rows: [['when', `${String(last.day || '').slice(5)} ${last.hm || ''}`], ['side', String(last.side || '').toLowerCase(), last.side === 'LONG' ? 'up' : 'down'], ['result', `${String(last.k || '').toLowerCase()} ${last.r == null ? '—' : (last.r >= 0 ? '+' : '') + (+last.r).toFixed(2) + 'R'}`, last.r >= 0 ? 'up' : 'down']] });
   }
   return out;
 }

@@ -242,7 +242,7 @@ export default {
       /* today: corner brackets on the main account's start, a dark two-line card */
       if (main && main.start != null) {
         const togo = main.line - main.start;
-        A.today = { L: main, card: mkSprite(tagTex(THREE, [`${main.funded ? 'ATLAS' : main.key.toUpperCase()} · TODAY`, `${H.usd(main.start, true)} · ${H.usd(Math.max(0, togo))} to ${main.funded ? 'payout' : 'pass'}`], DARK)) };
+        A.today = { L: main, card: mkSprite(tagTex(THREE, [`${main.funded ? 'ATLAS' : main.key.toUpperCase()} · TODAY`, 'every path starts here'], DARK)) };   // no $ in a film (owner 12-18)
       }
       /* the gate: a dashed line across at the session half the passes had come by, a white box on it */
       if (main && main.med != null && main.medDate) {

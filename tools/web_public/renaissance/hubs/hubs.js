@@ -189,17 +189,32 @@ function draw(S, t, dt) {
 
 /* tags follow their 3D point; a tag behind the camera or off screen fades out */
 function place(S, tags, cam) {
+  const on = [];
   for (const g of tags) {
     if (g.hide) { if (g.on) { g.el.classList.remove('is-on'); g.on = false; } continue; }
     _v.copy(g.p).project(cam);
     const vis = _v.z < 1 && Math.abs(_v.x) < 1.8 && Math.abs(_v.y) < 1.05;   // a little off the side: held at the edge (like a price axis)
     if (vis) {
       const x = (_v.x * 0.5 + 0.5) * S.w, y = (-_v.y * 0.5 + 0.5) * S.h;
-      if (g.w == null) g.w = g.el.offsetWidth || 0;
+      if (g.w == null) { g.w = g.el.offsetWidth || 0; g.h = g.el.offsetHeight || 20; }
       const w = g.w, xx = H.clamp(g.el.classList.contains('is-r') ? x - w + 3 : x - 3, 16, S.w - w - 16);   // every label stays 16 px inside the screen
-      g.el.style.transform = 'translate3d(' + xx.toFixed(1) + 'px,' + (y - 7).toFixed(1) + 'px,0)';
+      on.push({ g, x: xx, y: y - 7 });
     }
     if (vis !== !!g.on) { g.el.classList.toggle('is-on', vis); g.on = vis; }
+  }
+  /* two tags that would touch (VAH and POC a few points apart, NOW next to a release) step apart like a price axis: top to bottom, a tag
+     that overlaps one already placed moves just below it (3 px gap) */
+  on.sort((a, b) => a.y - b.y);
+  for (let i = 0; i < on.length; i++) {
+    const a = on[i];
+    for (let pass = 0, moved = true; moved && pass < 4; pass++) {
+      moved = false;
+      for (let j = 0; j < i; j++) {
+        const b = on[j];
+        if (a.x < b.x + b.g.w && b.x < a.x + a.g.w && a.y < b.y + b.g.h + 3 && a.y + a.g.h > b.y) { a.y = b.y + b.g.h + 3; moved = true; }
+      }
+    }
+    a.g.el.style.transform = 'translate3d(' + a.x.toFixed(1) + 'px,' + a.y.toFixed(1) + 'px,0)';
   }
 }
 

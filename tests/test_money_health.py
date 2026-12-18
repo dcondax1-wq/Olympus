@@ -228,8 +228,10 @@ def browser():
           any("Payday plan" in m["fc"] or "forecaster" in m["fc"] for m in M.get("mv", [])) and (not any(m["g"] == "payout" for m in M.get("mv", [])) or any(m["next"] for m in M["mv"] if m["g"] == "payout"))
           and M.get("wide") is False, M)
     T = o.get("health") or {}
-    check("b. Trading: the Strategy health card, LIT + ATLAS 'too few trades' today, the band drawn with the live marker, its source said",
-          T.get("rows") == ["lit:too few trades", "atlas:too few trades"] and T.get("bars") == 2 and T.get("live") == 2 and ("PROVISIONAL" in T.get("src", "") or "health study" in T.get("src", "")) and T.get("wide") is False, T)
+    # the words move with the live trades (the node part checks they agree with the study): here the card must draw LIT then ATLAS, each a real word
+    W = {"normal", "cold streak", "outside the band", "too few trades", "no band yet"}
+    check("b. Trading: the Strategy health card, LIT + ATLAS each with a health word, the band drawn with the live marker, its source said",
+          [r.split(":", 1)[0] for r in T.get("rows") or []] == ["lit", "atlas"] and all(r.split(":", 1)[1] in W for r in T.get("rows") or []) and T.get("bars") == 2 and T.get("live") == 2 and ("PROVISIONAL" in T.get("src", "") or "health study" in T.get("src", "")) and T.get("wide") is False, T)
 
 
 def main():

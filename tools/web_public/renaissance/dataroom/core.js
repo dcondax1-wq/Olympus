@@ -30,7 +30,7 @@ export const tier = () => (Q.get('tier') || (P() && P().tier) || 'full');
 
 /* ------------------------------------------------------------------------------------------------ small helpers (H) */
 /* the hidden paper bot's names: the Data room's ONE hide filter (never a label; listed in the public-site hide test's CODE_BASELINE) */
-const HIDE_RX = /blitz|acct_c/i, HIDE_MF = new RegExp(HIDE_RX.source + '|paper', 'i');
+const HIDE_RX = /blitz|acct_c/i;
 export const H = {
   clamp: (x, a, b) => Math.max(a, Math.min(b, x)),
   lerp: (a, b, k) => a + (b - a) * k,
@@ -190,31 +190,17 @@ export async function loadData() {
   D.brief = brief; D.daily = daily; D.ofStrip = ofStrip; D.ofRoom = ofRoom; D.ofDays = ofDays; D.econ = (econ && econ.events) || [];
   D.regime = regime; D.edge = edge; D.mc = core; D.paths = paths && paths.accounts ? paths : null; D.trades = trades; D.leaks = leaks;
   D.draws = draws;
-  /* the PC's live report (accounts, armed, live 5-minute bars, price): ren-live.js; never blocks the room */
+  /* the PC's live report (armed, live 5-minute bars, price): ren-live.js; never blocks the room. Owner 12-18: "The effects should not
+     show any of my balances / to pass numbers. Only the dashboards itself should show it": the room loads NO account money (no
+     profit, balance, room or $ to pass; D.accounts stays empty, the live model's account rows are dropped). The scenes show trade
+     counts, odds and the market instead; MFFU Center, Money and Trading show the accounts. */
   D.live = null; D.accounts = [];
   try {
     const R = await import('../ren-live.js');
     const raw = await Promise.race([R.load(), new Promise((r) => setTimeout(() => r(null), 7000))]);
     if (raw) {
       const m = R.model(raw, Date.now() / 1000);
-      D.live = m; D.accounts = (m.accounts || []).filter((a) => a && a.name && !HIDE_RX.test(a.name));
-      /* every account the PC lists (its mf block: id, name, equity series) - fill the two the cloud copy carries when that copy is missing */
-      const mf = raw.lite && raw.lite.mf && Array.isArray(raw.lite.mf.a) ? raw.lite.mf.a : [];
-      const ID = { mffu50k_eval: 'lit', atlas: 'atlas' };
-      for (const a of mf) {
-        if (!a || HIDE_MF.test(String(a.id) + String(a.nm))) continue;
-        const id = ID[a.id] || String(a.id), eq = (Array.isArray(a.eq) ? a.eq : []).map(Number).filter(isFinite);
-        let acc = D.accounts.find((x) => x.id === id);
-        if (!acc && eq.length) {
-          const p = eq[eq.length - 1], funded = id === 'atlas', big = /50k/i.test(a.nm || a.id), goal = funded ? 1350 : big ? 3000 : 1500;
-          acc = { id, name: String(a.nm || a.id).slice(0, 32), kind: funded ? 'funded' : 'eval', profit: p, balance: p, goal, toGo: Math.max(0, goal - p),
-            goalWord: funded ? 'to first payout' : 'to pass', room: null, today: null };
-          D.accounts.push(acc);
-        }
-        if (acc) acc.eq = eq;
-      }
-      const RANK = (x) => (x.id === 'lit' ? 0 : x.id === 'atlas' ? 1 : 2);
-      D.accounts.sort((x, y) => RANK(x) - RANK(y));
+      D.live = Object.assign({}, m, { accounts: [] });
       if (m.nq && m.nq.price != null) { D.price = m.nq.price; D.priceLive = true; }
       if (m.nq && m.nq.bars && m.nq.bars.length > 20) D.liveBars = m.nq.bars.map((b) => ({ t: b[0], o: b[1], h: b[2], l: b[3], c: b[4], v: b[5] || 0 }));
     }

@@ -57,7 +57,7 @@ export default {
     const lkNum = lk ? { v: H.usd(lk.v), k: 'wk leak', tone: lk.v < 0 ? 'down' : 'up' } : null;
     if (!T.length) return { caption: `Each light trail will be one trade: the trade log is waiting for data; ${lkTxt}.`, nums: lkNum ? [lkNum] : [] };
     const L = T.filter((x) => x.live), set = L.length ? L : T;
-    const won = set.filter((x) => kind(x.r) === 'w').length, netR = set.reduce((s, x) => s + x.r, 0), usd = set.reduce((s, x) => s + x.usd, 0);
+    const won = set.filter((x) => kind(x.r) === 'w').length, netR = set.reduce((s, x) => s + x.r, 0);
     const nA = new Set(L.map((x) => x.an).filter(Boolean)).size;
     const who = L.length ? `Live so far: ${set.length} trades${nA > 1 ? ` on ${nA} accounts` : ''}` : `The log (backtest): ${set.length} trades`;
     const nums = [
@@ -67,7 +67,7 @@ export default {
     ];
     if (lkNum) nums.push(lkNum);
     return {
-      caption: `Each trail is one trade: green won, red lost, white flat. ${who}, ${won} won, net ${fmtR(netR)} (${H.usd(usd, true)}); ${lkTxt}.`,
+      caption: `Each trail is one trade: green won, red lost, white flat. ${who}, ${won} won, net ${fmtR(netR)}; ${lkTxt}.`,
       nums,
     };
   },

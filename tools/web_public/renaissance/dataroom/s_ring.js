@@ -20,13 +20,13 @@ const accts = (D) => (D.accounts || []).filter((a) => a && a.name && !HIDE.test(
 const md = (d) => String(d || '').slice(5);       // '2026-12-17' -> '12-17'
 
 export default {
-  id: 'ring', kicker: 'Accounts / Everything at once', title: 'The ring', accent: 'white', reelAt: 1.6,
+  id: 'ring', kicker: 'Bot / Everything at once', title: 'The ring', accent: 'white', reelAt: 1.6,
   hud(D) {
     HID = D.H.hidden;
     const H = D.H, A = accts(D);
     if (!A.length) {
       const nl = (D.levels || []).length, ne = (D.econ || []).length;
-      return { caption: 'Every tile on the ring is a real line from the bot: levels, news, rules and trades. Account balances: waiting for data from the PC.',
+      return { caption: 'Every tile on the ring is a real line from the bot: levels, news, rules, odds and trades.',
         nums: [{ v: nl ? String(nl) : '—', k: 'levels' }, { v: ne ? String(ne) : '—', k: 'news events' }] };
     }
     const tot = A.reduce((s, a) => s + (num(a.profit) || 0), 0);

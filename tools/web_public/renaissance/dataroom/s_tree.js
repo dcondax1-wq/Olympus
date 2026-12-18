@@ -24,14 +24,14 @@ export default {
     const H = D.H, M = model(D, H);
     if (!M.n) return { caption: 'Every trade the bots took, as one tree: waiting for data.', nums: [] };
     const lv = M.src.live, bt = M.src.backtest;
-    const liveTxt = lv.n ? `Live: ${lv.win} of ${lv.n} won, ${H.usd(lv.usd, true)} booked` : 'Live: none yet';
+    const liveTxt = lv.n ? `Live: ${lv.win} of ${lv.n} won, ${rTxt(lv.r)} net` : 'Live: none yet';   // R, never $: no account money in a film (owner 12-18)
     const btTxt = bt.n ? `; backtest: ${H.int(bt.n)} trades, ${rTxt(bt.r)}` : '';
     return {
       caption: `One dot per trade, under the bot and account that took it: white won, red lost, the bright ones are live. ${liveTxt}${btTxt}.`,
       nums: [
         { v: H.int(M.n), k: 'trades', tone: 'acc' },
         { v: lv.n ? `${lv.win}/${lv.n}` : '—', k: 'live wins' },
-        { v: lv.n ? H.usd(lv.usd, true) : '—', k: 'live booked', tone: !lv.n ? '' : lv.usd >= 0 ? 'up' : 'down' },
+        { v: lv.n ? rTxt(lv.r) : '—', k: 'live net', tone: !lv.n ? '' : lv.r >= 0 ? 'up' : 'down' },
       ],
     };
   },
@@ -199,7 +199,7 @@ export default {
       tabs: [['BACKTEST', M.src.backtest.n], ['PAPER', M.src.paper.n], ['LIVE', M.src.live.n]], on: 2 }), 2.55, 0, L.yRoot, L.zD, 0);
     M.bots.forEach((b, i) => {
       tag(card({ w: 98, h: 44, title: b.label, sub: `${H.int(b.n)} trades · ${b.n ? Math.round((100 * b.win) / b.n) : 0}% won`,
-        value: b.live ? `live ${H.usd(b.liveUsd, true)}` : `backtest ${rTxt(b.btR)}`, tone: b.live ? (b.liveUsd >= 0 ? 'up' : 'down') : '' }), 1.36, botX(i), L.yBot, L.zD, 0.22 + 0.06 * i);
+        value: b.live ? `live ${rTxt(b.liveR)}` : `backtest ${rTxt(b.btR)}`, tone: b.live ? (b.liveR >= 0 ? 'up' : 'down') : '' }), 1.36, botX(i), L.yBot, L.zD, 0.22 + 0.06 * i);
     });
     M.accts.forEach((a, i) => {
       const acc = matchAcct(D.accounts, a), v = acc && isFinite(acc.profit) ? H.usd(acc.profit, acc.kind !== 'funded') : `${a.n} live`;
@@ -289,7 +289,7 @@ function model(D, H) {
   const RANK = (b) => (b === 'LIT' ? 0 : b === 'ATLAS' ? 1 : 2);
   const botNames = [...new Set(rows.map((x) => x.bot))].sort((a, b) => RANK(a) - RANK(b) || a.localeCompare(b));
   const zl = (D && D.botName) || 'Zlarior';
-  const bots = botNames.map((b) => ({ id: b, label: b === 'LIT' ? `${zl.toUpperCase()} · LIT` : b, short: b === 'LIT' ? 'LIT' : b, n: 0, win: 0, live: 0, liveUsd: 0, btR: 0, bt: { n: 0, win: 0 } }));
+  const bots = botNames.map((b) => ({ id: b, label: b === 'LIT' ? `${zl.toUpperCase()} · LIT` : b, short: b === 'LIT' ? 'LIT' : b, n: 0, win: 0, live: 0, liveR: 0, btR: 0, bt: { n: 0, win: 0 } }));
   /* accounts: the file's own list (name + home bot), then any account a live trade names */
   const accts = [];
   const seen = new Map();
@@ -302,7 +302,7 @@ function model(D, H) {
   for (const x of rows) {
     x.bi = botNames.indexOf(x.bot); x.acct = x.src === 'live' && x.ak && ai.has(x.ak) ? ai.get(x.ak) : null;
     const b = bots[x.bi]; b.n++; if (x.win) b.win++;
-    if (x.src === 'live') { b.live++; b.liveUsd += x.usd; if (x.acct != null) shown[x.acct].n++; }
+    if (x.src === 'live') { b.live++; b.liveR += x.r; if (x.acct != null) shown[x.acct].n++; }
     if (x.src === 'backtest') { b.btR += x.r; b.bt.n++; if (x.win) b.bt.win++; }
   }
   /* left to right: first bot's backtest (oldest at the tip) -> its paper -> its live (by account) -> the other bots' live -> their
