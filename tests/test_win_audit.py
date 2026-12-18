@@ -117,6 +117,20 @@ def t_checks():
                        now=day, tz=ET)
     check("b. update: hours 8-17 + a restart waiting = needs a look (both said), with the fix",
           u["level"] == "warn" and "do not cover" in u["text"] and "WAITING TO RESTART" in u["text"] and "Active hours" in u["fix"], u)
+    u = W.check_update(fake({"UX\\Settings": (0, REG_UX.format(end="0x13", start="0x1"))}), now=day, tz=ET)
+    check("b. update: hours 1-19, nothing pending, but NO no-forced-restart policy = needs a look (12-16/12-17: Windows restarted "
+          "the PC itself ~20:00 ET), fix = PC_SETUP only", u["level"] == "warn" and "not set" in u["text"] and "PC_SETUP" in u["fix"]
+          and "Active hours" not in u["fix"], u)
+    WL = "    AutoAdminLogon    REG_SZ    {v}\n"
+    s1 = W.check_signin(fake({"AutoAdminLogon": (0, WL.format(v="1"))}))
+    check("b. sign-in: AutoAdminLogon 1 = ok (the PC comes back by itself)", s1["key"] == "signin" and s1["level"] == "ok", s1)
+    s0 = W.check_signin(fake({"AutoAdminLogon": (0, WL.format(v="0"))}))
+    check("b. sign-in: AutoAdminLogon 0 = needs a look, the fix names the Autologon tool", s0["level"] == "warn"
+          and "sign-in screen" in s0["text"] and "Autologon" in s0["fix"], s0)
+    sm = W.check_signin(fake({"AutoAdminLogon": (1, "ERROR: The system was unable to find the specified registry key or value.\n")}))
+    check("b. sign-in: the value never set (reg says ERROR, exits 1) = off = needs a look", sm["level"] == "warn", sm)
+    su = W.check_signin(lambda cmd, timeout=25: (1, "[WinError 2] The system cannot find the file specified"))
+    check("b. sign-in: reg failed to run / timed out = unknown (never a false alarm)", su["level"] == "unknown", su)
     nic = lambda js: W.check_nic(fake({"powershell": (0, js)}))   # noqa: E731
     n = nic('[{"n":"Ethernet","d":"Intel Ethernet","m":"802.3","off":"Disabled"}]')
     check("b. network: a cable adapter, power saving off = ok", n["level"] == "ok", n)
@@ -177,12 +191,12 @@ def t_audit_file():
                     "w32tm": (1, "Access is denied.")})
         f = W.audit(tmp, run=run, env={}, nt_folder=None)
         keys = [x["key"] for x in f]
-        check("c. audit(): the eight checks, in order", keys == ["sleep", "update", "nic", "disk", "time", "onedrive", "usb", "ntauto"], keys)
+        check("c. audit(): the nine checks, in order", keys == ["sleep", "update", "nic", "disk", "time", "onedrive", "usb", "ntauto", "signin"], keys)
         now = 1765400000
         p = W.save(f, tmp, now)
         j = json.load(open(p, encoding="utf-8"))
         check("c. saved at logs/argus/win_audit.json (the file ARGUS reads) with its time", p.endswith(os.path.join("logs", "argus", "win_audit.json"))
-              and j["t"] == now and len(j["findings"]) == 8, p)
+              and j["t"] == now and len(j["findings"]) == 9, p)
         line = A.audit_line(tmp, now + 60)
         check("c. engine/argus.audit_line: the keys that need a look -> the status post's 'w'", line and {"sleep", "nic"} <= set(line.split(","))
               and "time" not in line, line)
@@ -227,6 +241,8 @@ def t_static():
     verbs = sorted(set(re.findall(r"\b(Set|Disable|Enable|Remove|New|Stop|Restart|Start|Rename|Reset|Clear)-[A-Z][A-Za-z]+", code)))
     check("e. every command it runs only READS (powercfg /q, reg query, PowerShell Get-* only, w32tm /query)", not bad and calls and not verbs
           and all(('"/q"' in c or '"query"' in c or '"/query"' in c or '"powershell"' in c) for c in calls), (bad, verbs, calls))
+    check("e. the sign-in check reads ONLY the AutoAdminLogon flag (never the user name or a password)",
+          "DefaultPassword" not in code and "DefaultUserName" not in code and code.count("AutoAdminLogon") >= 1)
     check("e. the only file it writes is logs/argus/win_audit.json", src.count("open(") == 2 and "OUT_REL" in src and "os.replace" in src)
     bat = open(os.path.join(ROOT, "tools", "bat", "WINDOWS_AUDIT.bat"), "rb").read()
     check("e. tools/bat/WINDOWS_AUDIT.bat: ASCII, CRLF, runs tools\\win_audit.py, pauses", bat.decode("ascii")
