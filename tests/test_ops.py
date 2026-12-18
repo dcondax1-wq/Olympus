@@ -332,7 +332,8 @@ def main() -> int:
         check("server down -> FIX: START DASHBOARD", oc.check_server(None)[0]["level"] == oc.BAD and "START DASHBOARD" in oc.check_server(None)[0]["fix"])
         s = oc.check_server({"ok": True, "uptime_s": 600, "bot_running": False})
         check("server up, bot stopped -> FIX: press Start", s[0]["level"] == oc.OK and s[1]["level"] == oc.BAD and "Start" in s[1]["fix"], s)
-        # 12-17 finder: one 3 s ping read a busy server as "not running" (readiness NOT READY next to a TRADING report)
+        # 12-17 finder: one 3 s ping read a slow server as "not running" (readiness NOT READY next to a TRADING report); now 8 s and one
+        # retry. Red team 12-17: still ONLY the ping counts (no "alive but busy" OK state that could hide a stopped bot or a dead route)
         full = {"ok": True, "uptime_s": 600, "bot_running": True}
         calls, naps = [], []
 
@@ -340,40 +341,36 @@ def main() -> int:
             it = iter(seq)
 
             def f(port=None, timeout=3.0):
-                calls.append(("ping", timeout))
+                calls.append(timeout)
                 return next(it)
             return f
-
-        def falive(v):
-            def f(port=None, timeout=4.0):
-                calls.append(("alive", timeout))
-                return v
-            return f
-        p1 = oc.ping_server_patient(ping=fping([full]), alive=falive(True), sleep=naps.append)
-        check("patient ping: the first answer is used as is (8 s, no alive call, no pause)",
-              p1 == full and calls == [("ping", oc.PATIENT_PING_S)] and naps == [], (p1, calls, naps))
+        p1 = oc.ping_server_patient(ping=fping([full]), sleep=naps.append)
+        check("patient ping: the first answer is used as is (8 s, no pause, no second try)",
+              p1 == full and calls == [oc.PATIENT_PING_S] and naps == [], (p1, calls, naps))
         calls.clear(); naps.clear()
-        p2 = oc.ping_server_patient(ping=fping([None, full]), alive=falive(True), sleep=naps.append)
-        check("patient ping: a slow first try -> alive, a pause, the ping again -> its full answer",
-              p2 == full and [c[0] for c in calls] == ["ping", "alive", "ping"] and naps == [oc.PATIENT_RETRY_SLEEP_S], (p2, calls, naps))
+        p2 = oc.ping_server_patient(ping=fping([None, full]), sleep=naps.append)
+        check("patient ping: a slow first try -> a 2 s pause, the ping again -> its answer",
+              p2 == full and calls == [oc.PATIENT_PING_S, oc.PATIENT_PING_S] and naps == [oc.PATIENT_RETRY_SLEEP_S], (p2, calls, naps))
         calls.clear(); naps.clear()
-        p3 = oc.ping_server_patient(ping=fping([None, None]), alive=falive(True), sleep=naps.append)
-        check("patient ping: only the alive route answers -> busy (up), never None", p3 == {"ok": True, "busy": True}, p3)
-        calls.clear(); naps.clear()
-        p4 = oc.ping_server_patient(ping=fping([None, None]), alive=falive(False), sleep=naps.append)
-        check("patient ping: nothing answers -> None (the real 'not running')", p4 is None and len(calls) == 3, (p4, calls))
+        p3 = oc.ping_server_patient(ping=fping([None, None]), sleep=naps.append)
+        s3 = oc.check_server(p3)
+        check("patient ping: no answer twice -> None -> 'Bot server' BAD as before (the real 'not running')",
+              p3 is None and len(calls) == 2 and s3[0]["level"] == oc.BAD and "START DASHBOARD" in s3[0]["fix"], (p3, calls, s3))
+        late_stop = oc.ping_server_patient(ping=fping([None, {"ok": True, "uptime_s": 60, "bot_running": False}]), sleep=naps.append)
+        s4 = oc.check_server(late_stop)
+        check("patient ping: a late answer that says the bot is stopped -> 'bot STOPPED' is still BAD", s4[1]["level"] == oc.BAD, s4)
 
         def boom(port=None, timeout=3.0):
             raise RuntimeError("x")
-        check("patient ping: a broken probe never raises -> None", oc.ping_server_patient(ping=boom, alive=falive(True), sleep=naps.append) is None)
-        sb = oc.check_server(p3)
-        check("busy server -> one OK 'Bot server' row, no false 'bot STOPPED' row",
-              len(sb) == 1 and sb[0]["key"] == "server" and sb[0]["level"] == oc.OK and "busy" in sb[0]["text"], sb)
-        hb_disk = {"_push": {"at": now - 120, "ok": True, "local": True}, "_saved_t": now - 120}
-        hbb = oc.check_heartbeat(p3, hb_disk, now, github_free=True)
-        hbn = oc.check_heartbeat(None, hb_disk, now, github_free=True)
-        check("busy server -> the heartbeat is judged from its file (as with no ping), not 'off'",
-              hbb["level"] == hbn["level"] and "off" not in hbb["text"], (hbb, hbn))
+        check("patient ping: a broken probe never raises -> None", oc.ping_server_patient(ping=boom, sleep=naps.append) is None)
+        import socket
+        with socket.socket() as so:            # a port nobody listens on: the REAL ping_server (urllib, signature) path
+            so.bind(("127.0.0.1", 0))
+            free = so.getsockname()[1]
+        t0 = time.time()
+        pc = oc.ping_server_patient(free, sleep=naps.append)
+        check("patient ping: the real probe on a closed port -> None, fast (refused at once, no 2 x 8 s wait)",
+              pc is None and time.time() - t0 < 10, round(time.time() - t0, 2))
         import inspect
         check("gather() pings with the patient probe by default", "ping_server_patient()" in inspect.getsource(oc.gather))
         ping = {"ok": True, "uptime_s": 600, "bot_running": True, "heartbeat": {"enabled": True, "last": {"at": now - 120, "ok": True}}}
