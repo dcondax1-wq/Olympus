@@ -1,27 +1,27 @@
 {
  "v": 1,
- "updated": "2026-11-23",
+ "updated": "2026-12-18",
  "built_by": "tools/money/goals_build.py",
  "market": "2026 Jul-Oct-like",
  "note": "Dates are ESTIMATES: the middle of 1,000 runs of a market like Jul-Oct 2026 (Jan-Jun was better, 2021-25 much worse). Real dates move with real trades; this page is rebuilt when they do.",
  "now": [
   [
    "Zlarior (Builder 50K)",
-   "$49,213.90, $3,786.10 to pass",
+   "$51,456.04, $1,543.96 to pass",
    "eval"
   ],
   [
    "Zlarior 25K #2 (Builder 25K)",
-   "$25,023.62, $1,476.38 to pass",
+   "$25,338.18, $1,161.82 to pass",
    "eval"
   ],
   [
    "ATLAS (Builder 25K)",
-   "$25,401.38",
+   "$25,532.06",
    "funded"
   ]
  ],
- "pc": "PC: reporting",
+ "pc": "PC: no report seen from the cloud (check the PC)",
  "week": [
   {
    "date": "2026-11-18",
@@ -86,45 +86,45 @@
    "status": "next"
   },
   {
+   "id": "z50_pass",
+   "date": "2026-12-29",
+   "what": "Zlarior 50K passes",
+   "detail": "Middle case of the payday plan (the same runs as the payout dates): funded about Dec 29; 58 in 100 runs by Dec 31. Needs about $3,807 more with only ~$1,025 of room: 70 in 100 runs pass within 3 months, 26 fail (then a re-buy, $91.80).",
+   "when": "~Dec 29",
+   "status": "later"
+  },
+  {
    "id": "z25_pass",
-   "date": "2026-12-10",
+   "date": "2027-01-04",
    "what": "Zlarior 25K #2 passes",
-   "detail": "Middle case of the payday plan (the same runs as the payout dates): funded about Dec 10; 69 in 100 runs by Dec 31. Needs +$1,500 with at most $1,000 lost: 82 in 100 runs pass within 3 months (2 fail). Then it is funded: your 2nd funded 25K.",
-   "when": "~Dec 10",
+   "detail": "Middle case of the payday plan (the same runs as the payout dates): funded about Jan 4; 47 in 100 runs by Dec 31. Needs +$1,500 with at most $1,000 lost: 82 in 100 runs pass within 3 months (2 fail). Then it is funded: your 2nd funded 25K.",
+   "when": "~Jan 4",
    "status": "later"
   },
   {
    "id": "pay1",
-   "date": "2026-12-16",
+   "date": "2027-01-05",
    "what": "First payout: most likely ATLAS's funded 25K",
-   "detail": "77 in 100 runs at least one account pays by Dec 31, 90 by Jan 15 (payday plan, from today's balances). ATLAS alone: middle Dec 17, 8 in 10 runs between Dec 1 and Feb 3. The bot pings you once $750 sits above the $1,100 buffer: ask then (MFFU pays up to $1,000 a request; the full $1,000 at a $27,100 balance). On $1,000 you get $800 (80%), $240 to the tax pot, $560 to keep.",
+   "detail": "43 in 100 runs at least one account pays by Dec 31, 74 by Jan 15 (payday plan, from today's balances). ATLAS alone: middle Jan 6, 8 in 10 runs between Dec 21 and Feb 18. The bot pings you once $750 sits above the $1,100 buffer: ask then (MFFU pays up to $1,000 a request; the full $1,000 at a $27,100 balance). On $1,000 you get $800 (80%), $240 to the tax pot, $560 to keep.",
    "usd": 560.0,
-   "when": "~Dec 16",
+   "when": "~Jan 5",
    "status": "later"
   },
   {
    "id": "buy_r50",
-   "date": "2026-12-24",
+   "date": "2027-01-06",
    "what": "Buy the Rapid EOD 50K ($165 with CLUB), paid from payouts",
    "detail": "Once the payouts you keep (after the tax pot) reach $165: 100 in 100 runs get there. It fills your 5th funded slot (about $1,969 a month); the bot runs one Rapid today, so it needs your yes.",
    "usd": -165.0,
-   "when": "~Dec 24",
-   "status": "later"
-  },
-  {
-   "id": "z50_pass",
-   "date": "2026-12-28",
-   "what": "Zlarior 50K passes",
-   "detail": "Middle case of the payday plan (the same runs as the payout dates): funded about Dec 28; 58 in 100 runs by Dec 31. Needs about $3,807 more with only ~$1,025 of room: 70 in 100 runs pass within 3 months, 26 fail (then a re-buy, $91.80).",
-   "when": "~Dec 28",
+   "when": "~Jan 6",
    "status": "later"
   },
   {
    "id": "r25_pass",
-   "date": "2027-01-04",
+   "date": "2027-01-25",
    "what": "Rapid EOD 25K passes",
-   "detail": "Middle case of the payday plan (the same runs as the payout dates): funded about Jan 4; 47 in 100 runs by Dec 31. About 25 trading days from tonight (90 in 100 runs within 3 months). Payouts then come daily (you keep 90%).",
-   "when": "~Jan 4",
+   "detail": "Middle case of the payday plan (the same runs as the payout dates): funded about Jan 25; 6 in 100 runs by Dec 31. About 25 trading days from tonight (90 in 100 runs within 3 months). Payouts then come daily (you keep 90%).",
+   "when": "~Jan 25",
    "status": "later"
   },
   {
@@ -144,27 +144,11 @@
    "status": "later"
   },
   {
-   "id": "r25_pay",
-   "date": "2027-02-11",
-   "what": "First payout: Rapid EOD 25K",
-   "detail": "Middle case, 9 in 10 runs not before Jan 6, and more than 1 in 10 get none by mid-May; about $690 to you. 22 in 100 runs pay by Jan 15; 18 in 100 lose the account first (a re-buy).",
-   "when": "~Feb 11",
-   "status": "later"
-  },
-  {
    "id": "z50_pay",
-   "date": "2027-02-16",
+   "date": "2027-02-18",
    "what": "First payout: Zlarior's funded 50K",
-   "detail": "Middle case, 9 in 10 runs not before Dec 31, and more than 1 in 10 get none by mid-May; about $1,600 to you. 24 in 100 runs pay by Jan 15; 32 in 100 lose the account first (a re-buy).",
-   "when": "~Feb 16",
-   "status": "later"
-  },
-  {
-   "id": "n25_pay",
-   "date": "2027-02-17",
-   "what": "First payout: Zlarior's 25K #2",
-   "detail": "Middle case, 9 in 10 runs not before Dec 28, and more than 1 in 10 get none by mid-May; about $800 to you. 27 in 100 runs pay by Jan 15; 24 in 100 lose the account first (a re-buy).",
-   "when": "~Feb 17",
+   "detail": "Middle case, 8 in 10 runs between Jan 14 and May 19; about $1,600 to you. 12 in 100 runs pay by Jan 15; 18 in 100 lose the account first (a re-buy).",
+   "when": "~Feb 18",
    "status": "later"
   },
   {
@@ -174,6 +158,22 @@
    "detail": "Mar-Apr average with all 5 accounts, after fees, MFFU's cut and the 30% tax pot (about $7,400 before the tax pot). Money plan page: every account and decision.",
    "usd": 5200,
    "when": "~Mar 1",
+   "status": "later"
+  },
+  {
+   "id": "r25_pay",
+   "date": "2027-03-01",
+   "what": "First payout: Rapid EOD 25K",
+   "detail": "Middle case, 8 in 10 runs between Jan 26 and May 28; about $707 to you. 3 in 100 runs pay by Jan 15; 17 in 100 lose the account first (a re-buy).",
+   "when": "~Mar 1",
+   "status": "later"
+  },
+  {
+   "id": "n25_pay",
+   "date": "2027-03-10",
+   "what": "First payout: Zlarior's 25K #2",
+   "detail": "Middle case, 9 in 10 runs not before Jan 19, and more than 1 in 10 get none by mid-May; about $800 to you. 7 in 100 runs pay by Jan 15; 26 in 100 lose the account first (a re-buy).",
+   "when": "~Mar 10",
    "status": "later"
   }
  ],
@@ -197,14 +197,12 @@
   ]
  ],
  "decisions": [
-  "At the PC: STOP BOT, then START_BOT.bat, type I ACCEPT LIVE RISK; check 'Rapid EOD 25K ... armed'",
   "At the PC: make the GitHub repo olympus private, then double-click tools/bat/GITHUB_SIGNIN.bat",
   "Phone alerts from the phone: PC link + :8444/alerts/ -> BotFather token -> Paste -> Connect -> START (or ALERTS_SETUP.bat)",
-  "Sunday before 6 PM: KEEPALIVE_ON.bat, type KEEP ALIVE ON (the 7-day rule on every MFFU account)",
   "Before ATLAS's first payout: free brokerage + Treasury fund for the tax pot; ask parents about HSA / dependent"
  ],
  "sources": [
-  "research/lab/money_plan.json (2026-11-18) + research/lab/payday_plan.json (2026-11-23)",
+  "research/lab/money_plan.json (2026-11-18) + research/lab/payday_plan.json (2026-12-15)",
   "research/lab/rapid25.json",
   "business/accounts.json (2026-11-20)",
   "tools/board.py gather"

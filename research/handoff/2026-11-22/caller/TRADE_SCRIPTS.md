@@ -4,7 +4,7 @@ Generated from `agency/trade_scripts.json` by `python -m agency.trade_scripts --
 
 **How to use it:** the portal shows each business's trade. Read the opener, ask the 3 questions (listen more than you talk), then the close. If their website is down, or they have an old one, use that version of the opener. **Open their own concept site (the link in the portal) before you dial**, so you can describe what's on it while you talk, and email that exact link.
 
-## Roofing (17 on today's list)
+## Roofing (137 on today's list)
 
 **Opener (no website):** Hi, it's <your name> with <agency>, a local web studio. I couldn't find a website for Summit Roofing, so we built one, free to look at. It shows your services, area and job photos. Can I email you the link?
 
@@ -24,7 +24,7 @@ Generated from `agency/trade_scripts.json` by `python -m agency.trade_scripts --
 
 **Voicemail:** Hi, this is <your name> with <agency>, a small web studio in Maryland. I'm calling Summit Roofing because we built you a free website preview, with your roofing services and a tap-to-call button. I'll email it if I can find your address, or call me back at <your number>. Thanks, have a good day.
 
-## HVAC (16 on today's list)
+## HVAC (132 on today's list)
 
 **Opener (no website):** Hi, it's <your name> with <agency>, a local web studio. I couldn't find a website for Comfort Air Services, so we built one, free to look at. If their heat goes out, people tap once to call you. Can I email you the link?
 
@@ -44,7 +44,7 @@ Generated from `agency/trade_scripts.json` by `python -m agency.trade_scripts --
 
 **Voicemail:** Hi, this is <your name> with <agency>, a small web studio in Maryland. I'm calling Comfort Air Services because we built you a free website preview, so people with no heat can tap to call you. I'll email it if I can find your address, or call me back at <your number>. Thanks, have a good day.
 
-## Plumbing (20 on today's list)
+## Plumbing (95 on today's list)
 
 **Opener (no website):** Hi, it's <your name> with <agency>, a local web studio. I couldn't find a website for Main Street Plumbing, so we built one, free to look at. It has your services, towns and a tap-to-call button. Can I email you the link?
 
@@ -64,7 +64,7 @@ Generated from `agency/trade_scripts.json` by `python -m agency.trade_scripts --
 
 **Voicemail:** Hi, this is <your name> with <agency>, a small web studio in Maryland. I'm calling Main Street Plumbing because we built you a free website preview, with your services and a tap-to-call button. I'll email it if I can find your address, or call me back at <your number>. Thanks, have a good day.
 
-## Electrical (16 on today's list)
+## Electrical (87 on today's list)
 
 **Opener (no website):** Hi, it's <your name> with <agency>, a local web studio. I couldn't find a website for Bright Line Electric, so we built one, free to look at. It lists your services and area, with a quote button. Can I email you the link?
 
@@ -84,7 +84,7 @@ Generated from `agency/trade_scripts.json` by `python -m agency.trade_scripts --
 
 **Voicemail:** Hi, this is <your name> with <agency>, a small web studio in Maryland. I'm calling Bright Line Electric because we built you a free website preview, with your services and a quote button. I'll email it if I can find your address, or call me back at <your number>. Thanks, have a good day.
 
-## Landscaping (18 on today's list)
+## Landscaping (41 on today's list)
 
 **Opener (no website):** Hi, it's <your name> with <agency>, a local web studio. I couldn't find a website for Green Acres Lawn Care, so we built one, free to look at. It shows your services and photos, with a quote button. Can I email you the link?
 
@@ -104,7 +104,7 @@ Generated from `agency/trade_scripts.json` by `python -m agency.trade_scripts --
 
 **Voicemail:** Hi, this is <your name> with <agency>, a small web studio in Maryland. I'm calling Green Acres Lawn Care because we built you a free website preview, with your services and room for photos of your work. I'll email it if I can find your address, or call me back at <your number>. Thanks, have a good day.
 
-## Remodeling (123 on today's list)
+## Remodeling (182 on today's list)
 
 **Opener (no website):** Hi, it's <your name> with <agency>, a local web studio. I couldn't find a website for Oak & Stone Remodeling, so we built one, free to look at. It has a before-and-after gallery and a quote form. Can I email you the link?
 
@@ -124,7 +124,7 @@ Generated from `agency/trade_scripts.json` by `python -m agency.trade_scripts --
 
 **Voicemail:** Hi, this is <your name> with <agency>, a small web studio in Maryland. I'm calling Oak & Stone Remodeling because we built you a free website preview, with a before-and-after gallery for your work. I'll email it if I can find your address, or call me back at <your number>. Thanks, have a good day.
 
-## Auto repair (243 on today's list)
+## Auto repair (246 on today's list)
 
 **Opener (no website):** Hi, it's <your name> with <agency>, a local web studio. I couldn't find a website for Route 40 Auto Repair, so we built one, free to look at. It shows your hours, services and directions, with tap-to-call. Can I email you the link?
 
@@ -144,7 +144,7 @@ Generated from `agency/trade_scripts.json` by `python -m agency.trade_scripts --
 
 **Voicemail:** Hi, this is <your name> with <agency>, a small web studio in Maryland. I'm calling Route 40 Auto Repair because we built you a free website preview, with your hours, services and a tap-to-call button. I'll email it if I can find your address, or call me back at <your number>. Thanks, have a good day.
 
-## Restaurants (361 on today's list)
+## Restaurants (567 on today's list)
 
 **Opener (no website):** Hi, it's <your name> with <agency>, a local web studio. I couldn't find a website for Casa Lupita, so we built one, free to look at. It has your menu, hours and directions, with tap-to-call. Can I email the link to the owner?
 
@@ -164,7 +164,7 @@ Generated from `agency/trade_scripts.json` by `python -m agency.trade_scripts --
 
 **Voicemail:** Hi, this is <your name> with <agency>, a small web studio in Maryland. I'm calling Casa Lupita because we built you a free website preview, with your menu, hours and directions. I'll email it if I can find your address, or call me back at <your number>. Thanks, have a good day.
 
-## Any other business (3013 on today's list)
+## Any other business (3598 on today's list)
 
 **Opener (no website):** Hi, it's <your name> with <agency>, a local web studio. I couldn't find a website for Any Business, so we built one, free to look at. It shows what you do, your hours and tap-to-call. Can I email you the link?
 
