@@ -173,7 +173,7 @@ def part_c():
 def part_d():
     acc, bh = read(os.path.join(BIZ, "accounts.html")), read(os.path.join(BOARD, "index.html"))
     check("d. My Accounts loads payoutcoach.js + payoutcard.js before accounts.js and has the coach box",
-          re.search(r'payoutcoach\.js\?v=\d+".*payoutcard\.js\?v=\d+".*accounts\.js\?v=\d+"', acc, re.S) and 'id="coach"' in acc)
+          re.search(r'payoutcoach\.js\?v=[\w.-]+".*payoutcard\.js\?v=[\w.-]+".*accounts\.js\?v=[\w.-]+"', acc, re.S) and 'id="coach"' in acc)   # 12-18: any bump_versions tag (11e6m), not digits only
     check("d. Board loads ../business/payoutcoach.js + payoutcard.js and has the Payouts box",
           "../business/payoutcoach.js?v=" in bh and "../business/payoutcard.js?v=" in bh and 'id="payouts"' in bh)
     bad = r"\.innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\s*\(|new Function|fetch\(|XMLHttpRequest|WebSocket|sendBeacon|https?://"

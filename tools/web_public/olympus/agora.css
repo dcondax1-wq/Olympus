@@ -397,7 +397,8 @@ html[data-oly-theme="night"] .ag-card.ag-hero, html[data-oly-theme="night"] .ag-
 html[data-oly-theme="night"] ::selection { background: rgba(var(--ag-gold-rgb), .3); }
 html[data-oly-theme="night"] :is(a, button).ag-row:active { background: rgba(var(--oly-th-n37-rgb, 243, 243, 245), .05); }
 html[data-oly-theme="night"] .ag-chip[aria-pressed="true"], html[data-oly-theme="night"] .ag-chip.on { background: var(--oly-th-n6, #232629); }
-html[data-oly-theme="night"] main#app > [role="tablist"], html[data-oly-theme="night"] #app > #tabs.ag-tabs, html[data-oly-theme="night"] .ag-appbar { background: rgba(var(--oly-th-n3-rgb, 16, 18, 20), .9) !important; border-color: rgba(var(--oly-th-n37-rgb, 243, 243, 245), .08) !important; }
+/* 12-18: solid, not .9: at 90% the cards' text showed through the sticky rail while scrolling (Settings, Ledger); the colour is the page's own */
+html[data-oly-theme="night"] main#app > [role="tablist"], html[data-oly-theme="night"] #app > #tabs.ag-tabs, html[data-oly-theme="night"] .ag-appbar { background: rgb(var(--oly-th-n3-rgb, 16, 18, 20)) !important; border-color: rgba(var(--oly-th-n37-rgb, 243, 243, 245), .08) !important; }
 
 /* ================================================================================================ style themes (olympus/themes.js 'style', 2026-11-14)
    Only under <html data-oly-style> (a style theme is on): the page background (a gradient or a pattern), the cards' surface, border, shadow and

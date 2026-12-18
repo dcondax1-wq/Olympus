@@ -190,7 +190,7 @@
   "--warn": "#fbbf24",
   "@body-bg": "rgb(0, 0, 0)",
   "@body-color": "rgb(231, 234, 237)",
-  "@theme-color": "#0e0f11"
+  "@theme-color": "#000000"
  },
  "kalshi": {
   "--bad": "#f0968f",
@@ -221,7 +221,7 @@
   "--warn-rgb": "232, 176, 75",
   "@body-bg": "rgb(9, 10, 12)",
   "@body-color": "rgb(244, 245, 247)",
-  "@theme-color": "#0e0f11"
+  "@theme-color": "#090A0C"
  },
  "mind": {
   "--bg": "#0e0f11",

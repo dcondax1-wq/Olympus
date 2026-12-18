@@ -46,13 +46,13 @@
       var ct = String((f && f.topic) || ''); if (/^[A-Za-z0-9_-]{1,64}$/.test(ct) && /^https:\/\/[A-Za-z0-9.-]+(:\d+)?$/.test(base)) { var cu = base + '/' + encodeURIComponent(ct) + '/json?poll=1&since=70m'; X[cu] = get(cu, 'text', 'no-store'); }   /* day-poseidon: the PC's status post (the hero's $) starts here too */ } catch (e) { /* the chart asks itself */ }
     return t; }); })();</script>
 <link rel="stylesheet" href="../olympus/olympus.css?v=o8">
-<link rel="stylesheet" href="../olympus/agora.css?v=a12">
+<link rel="stylesheet" href="../olympus/agora.css?v=a13">
 <script>/* v6 budget (motion round 1): no sound engine (sfx.js + its sound files, 475 KB) on load: a stand-in hands over to the real one on the first
   sound actually played (a tap); the kit's ambient bed waits until then */ (function () { var w = window; if (w.OLYMPUS_SFX) return; var stub = { stub: true, ambient: function () {}, ambientStop: function () {},
   play: function () { if (!stub.go) { stub.go = 1; try { delete w.OLYMPUS_SFX; } catch (e) { w.OLYMPUS_SFX = undefined; } var s = document.createElement('script'); s.id = 'olySfxJs'; s.async = true; s.src = '../olympus/sfx.js?v=s4'; document.head.appendChild(s); } return false; } };
   w.OLYMPUS_SFX = stub; })();</script>
 <script defer src="../pc_feed.js?v=n12"></script><script defer src="nqfeed.js?v=2"></script><!-- v6: no share button (the old hero is retired) --><script defer src="../business/payoutcoach.js?v=4"></script><!-- night-feedsB: the PC's status post reader and the payout coach, before the kit (a missing file never trips its "could not load") -->
-<script src="../olympus/olympus.js?v=o37" data-app="nq"></script>
+<script src="../olympus/olympus.js?v=o38" data-app="nq"></script>
 <!-- v6: no app intro on the deck (13 KB gz on the first screen) -->
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#c8a24a'); r.setProperty('--oly-accent-rgb', '241, 193, 75'); })();</script>
 <link rel="stylesheet" href="nq.css?v=a14">
@@ -408,10 +408,10 @@ html.nqx-film-on, html.nqx-film-on body { overscroll-behavior: none; }
 <script src="../nqdeep.js?v=1" defer></script>
 <link rel="stylesheet" href="weekahead.css?v=2"><script src="weekahead.js?v=1" defer></script>
 <link rel="stylesheet" href="biascard.css?v=3"><script defer src="biascard.js?v=3"></script><!-- team-biascard: bias card under the chart; "not a trade signal" (research rejected 11-28) -->
-<script src="../olympus/themes.js?v=o12" defer></script>
+<script src="../olympus/themes.js?v=o13" defer></script>
 <script src="../olympus/a11y.js" defer></script>
-<script src="../olympus/agora-ui.js?v=23" defer></script>
-<script src="../olympus/gate-nav.js?v=g25" defer></script>
+<script src="../olympus/agora-ui.js?v=24" defer></script>
+<script src="../olympus/gate-nav.js?v=g26" defer></script>
 <link rel="stylesheet" href="brainnow.css?v=2">
 <script type="module" src="nq.js?v=r58"></script>
 </template>

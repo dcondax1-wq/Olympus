@@ -72,8 +72,8 @@ def static():
     check("a. the archived-page banner is the graphite card (violet retired 2026-12-15) (never AGORA brown); its builder agrees",
           not arch and "background:var(--oly-th-n5,#1f2124)" in open(os.path.join(ROOT, "tools", "archive_banners.py"), encoding="utf-8").read(), arch[:5])
     ag, za = rd("olympus", "agora.css"), rd("zenith_agora.css")
-    check("a. sticky tab bars are graphite glass (violet retired 2026-12-15) (kit tablists, Zenith's top bar and bottom tabs), not a near-black slab",
-          'html[data-oly-theme="night"] main#app > [role="tablist"]' in ag and 'html[data-oly-theme="night"] .ag-appbar {' in ag and "rgba(var(--oly-th-n3-rgb, 16, 18, 20), .9)" in ag
+    check("a. sticky tab bars are the page's own graphite (violet retired 2026-12-15; solid since 12-18: at .9 the cards' text showed through), Zenith's bars glass",
+          'html[data-oly-theme="night"] main#app > [role="tablist"]' in ag and 'html[data-oly-theme="night"] .ag-appbar {' in ag and "background: rgb(var(--oly-th-n3-rgb, 16, 18, 20)) !important" in ag
           and 'html[data-oly-style="night"]:not([data-theme="light"]) nav#tabs.tabs' in za and "rgba(15, 18, 21, .84)" in za)
     th = rd("olympus", "themes.js")
     check("a. a light phone gets OLYMPUS NIGHT on an app without a light mode (only Zenith's Home / a 'light dark' page follows the phone)",

@@ -187,7 +187,7 @@ def test_static(data):
           acc == {"neutral": "#d6dae0", "trading": "#f1c14b", "money": "#77db89", "plan": "#6fa6d6", "kalshi": "#3fd3a0", "web": "#9d97f4"}, acc)
     for app in APPS:
         html = read(WEB, app, "index.html")
-        i_th, i_js = html.find('<script src="../olympus/themes.js?v=o12"></script>'), html.find(f'../olympus/olympus.js?v=o37" data-app="{app}"')
+        i_th, i_js = html.find('<script src="../olympus/themes.js?v=o13"></script>'), html.find(f'../olympus/olympus.js?v=o38" data-app="{app}"')
         check(f"a. {app}: loads the theme engine just before the kit", 0 < i_th < i_js, (i_th, i_js))
     for app in THREE_APPS:
         code = "".join(read(p) for p in glob.glob(os.path.join(WEB, app, "*.js")))
@@ -196,10 +196,10 @@ def test_static(data):
               or ("onTheme(" in code and ("applyTheme" in code or "setAccent" in code)))
     jv = read(WEB, "jarvis", "index.html")
     check("a. Jarvis: the engine loads async (never part of the start) and the <head> paints its copy",
-          '<script src="../olympus/themes.js?v=o12" id="olyThemesJs" async></script>' in jv and "('jarvis', 'page');" in jv
+          '<script src="../olympus/themes.js?v=o13" id="olyThemesJs" async></script>' in jv and "('jarvis', 'page');" in jv
           and "t.apply('page', { jarvis: true, cache: true })" in jv)
     check("a. Zenith and Kalshi load the engine (async) and apply the tokens on their own surfaces",
-          "s.src = 'olympus/themes.js?v=o12'" in read(WEB, "index.html") and "s.src = '../olympus/themes.js?v=o12'" in read(WEB, "kalshi", "index.html"))
+          "s.src = 'olympus/themes.js?v=o13'" in read(WEB, "index.html") and "s.src = '../olympus/themes.js?v=o13'" in read(WEB, "kalshi", "index.html"))
 
 
 # ------------------------------------------------------------------ r. retired picks (node)
