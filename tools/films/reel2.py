@@ -6,9 +6,11 @@ his song, sized for his iPhone, data + design only (no accounts, no balances, no
    animations. Add more effects / animation, pops to it." + "the sizing is wrong".
 
 Output (all in tools/web_public/renaissance/assets):
-  olympus-intro.mp4        36.5 s, 1080 x 2348 (= iPhone 16 Pro 402 x 874 x 2.687: fills his screen with nothing cut), 60 fps, NO sound
-                           (the page plays olympus-song.m4a over it, in step with the picture: an iPhone only lets a page make sound
-                           after a touch, so the song fades in on the first touch)
+  olympus-intro.mp4        36.5 s of picture, 1080 x 2348 (= iPhone 16 Pro 402 x 874 x 2.687: fills his screen with nothing cut), 60 fps,
+                           WITH HIS SONG AS ITS OWN SOUND TRACK (owner 12-18 ~16:00 ET "I don't hear the sound": a video's own sound
+                           plays on an iPhone even on silent, is in step with the picture by itself, and one touch turns it on):
+                           AAC 192k, 40 s (the last picture holds while the song's own fade-out ends), a 3 s soft fade-in added.
+                           add_song() makes it from the silent picture; --song-only <silent.mp4> redoes only that step.
   olympus-cascade.mp4      the opening film alone (7 s, same size; the classic Home's film)
   olympus-cascade-anim.webp the same film as an animated image (when the phone refuses video, e.g. Low Power Mode)
 
@@ -23,6 +25,7 @@ Clips (record with tools/films/rec.js, see make_clips() below; ~4 min each at th
   trading.mp4            NQ yesterday, every minute, as one line of light (slow motion)
 
   python tools/films/reel2.py --clips <dir>
+  python tools/films/reel2.py --song-only <silent intro.mp4>     (the sound track step alone)
 """
 import argparse, os, subprocess, sys
 import numpy as np
@@ -142,6 +145,17 @@ def fx(img, t, cut, rnd):
     return out
 
 
+SONG = os.path.join(ASSETS, 'olympus-song.m4a')   # his song (40 s, tools/films/song_cut.sh): the source of the film's sound track
+
+
+def add_song(silent, out):
+    """the film + his song as ONE file: the picture copied as it is, the song from 0 s (the film's clock is the song's clock), a 3 s
+    soft fade-in on top of its own start, its own fade-out at 37-40 s kept (the last picture holds), AAC 192k, moov first"""
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', silent, '-i', SONG, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy',
+                    '-af', 'afade=t=in:st=0:d=3:curve=hsin', '-c:a', 'aac', '-b:a', '192k', '-ar', '44100', '-ac', '2',
+                    '-movflags', '+faststart', out], check=True)
+
+
 def build(clips, out_dir, keep_master):
     for _, _, name, _, _ in SEGS:
         if not os.path.exists(os.path.join(clips, name + '.mp4')):
@@ -166,11 +180,13 @@ def build(clips, out_dir, keep_master):
         if n % 300 == 0:
             print(f'frame {n}/{n_total}', flush=True)
     clip.close(); enc.stdin.close(); enc.wait()
-    # the phone copy: light denoise, crf 27, faststart (plays while it downloads), no sound track
+    # the phone copy: light denoise, crf 27, faststart (plays while it downloads), then his song as its sound track
     out = os.path.join(out_dir, 'olympus-intro.mp4')
+    silent = os.path.join(clips, 'intro_silent.mp4')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', master, '-vf', 'hqdn3d=1.2:1.2:4:4', '-c:v', 'libx264', '-preset', 'slow',
-                    '-crf', '27', '-profile:v', 'high', '-level', '5.1', '-pix_fmt', 'yuv420p', '-g', '120', '-an', '-movflags', '+faststart', out],
+                    '-crf', '27', '-profile:v', 'high', '-level', '5.1', '-pix_fmt', 'yuv420p', '-g', '120', '-an', '-movflags', '+faststart', silent],
                    check=True)
+    add_song(silent, out)
     # the opening film alone (7 s) for the classic Home, and its animated-image copy (720 wide, 30 fps)
     film = os.path.join(out_dir, 'olympus-cascade.mp4')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(clips, 'i3.mp4'), '-vf', f'crop={W}:{H},hqdn3d=1.2:1.2:4:4',
@@ -187,8 +203,14 @@ def build(clips, out_dir, keep_master):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('--clips', required=True)
+    ap.add_argument('--clips')
     ap.add_argument('--out', default=ASSETS)
     ap.add_argument('--keep-master', action='store_true')
+    ap.add_argument('--song-only', metavar='SILENT_MP4', help='only put his song on an already built silent film')
     a = ap.parse_args()
-    build(a.clips, a.out, a.keep_master)
+    if a.song_only:
+        add_song(a.song_only, os.path.join(a.out, 'olympus-intro.mp4'))
+    elif a.clips:
+        build(a.clips, a.out, a.keep_master)
+    else:
+        ap.error('--clips or --song-only')

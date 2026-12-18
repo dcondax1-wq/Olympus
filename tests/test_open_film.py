@@ -6,7 +6,11 @@ copy of each file (Cache API 'le-film-v1', read by the page as a blob: URL); the
 Owner 12-18 14:12 ET: his song fading in and out over the intro "when I first click the app all the way through the end of the
 animations", "don't have the tap to skip showing, ... tap 3 times then it skips with no message on the screen", "the sizing is
 wrong", "don't have any of my accounts through it". So: ONE film (assets/olympus-intro.mp4, 1080 x 2348 = the iPhone's shape: the
-opening film, then the data/design cuts on the beat), his song (assets/olympus-song.m4a) in step with it, nothing written on it.
+opening film, then the data/design cuts on the beat), his song in step with it, nothing written on it.
+Owner 12-18 ~16:00 ET: "I don't hear the sound". The song is now the FILM'S OWN SOUND TRACK (tools/films/reel2.py add_song): one
+clock, and an iPhone plays a video's sound even on silent (the old Web Audio song was muted by the silent switch). The film starts
+silent where the phone asks for a touch first; his first touch anywhere turns its sound on in place; after that every intro on the
+open page starts with the song by itself; at the end of the pictures Home comes back while the song plays on to its own fade-out.
 
     python -X utf8 -m tests.test_open_film        (~60 s, Chromium, a local copy of the site, no network)
 
@@ -19,21 +23,26 @@ c. EVERY OPEN (owner 12-18 ~15:10 ET: "The intro doesn't come up after on my Hom
    Home; cut short by the app going away = again on return; automation without ?intro=1 = never.
 d. sw.js: the film, its animated copy, the intro and the song go to the browser untouched (no byte-range answers built in the
    worker); the animated copy is a real animated WebP that plays once; no page errors.
-e. THE INTRO (owner 12-18): the file is H.264 1080 x 2348, moov first, no sound track (the song is its own file), under 16 MB; the
-   song is AAC, moov first, under 1.5 MB; nothing is written on the cover (no 'Tap to skip', no buttons) on Home and on the classic
-   Home (today.html); one tap or two taps do NOT skip; three quick taps do (Home back, the song fades); a touch starts the song at the
-   film's own moment (one clock); Escape skips.
+e. THE INTRO (owner 12-18): the file is H.264 1080 x 2348 + his song as its own AAC sound track (40 s: the pictures end at
+   36.5 s, the song's own fade-out after), moov first, under 16 MB; no Web Audio left; nothing is written on the cover (no 'Tap to
+   skip', no buttons) on Home and on the classic Home (today.html); one tap or two taps do NOT skip; one tap turns the film's own sound
+   on where it is (no restart) and the song rises softly where a page may set the volume; three quick taps skip (Home back, the song
+   fades); Escape skips.
 f. page loads as on his phone (no automation flag): a fresh open (no referrer) plays it, on Home and on the classic Home; a move
    inside the app (a referrer from this site) does not; an old start page (jarvis/) or the old opener (renaissance/index.html with no
    referrer) does; 'ren.launch' (fullscreen.js / olympus/a11y.js opening Home for a fresh launch or after 10+ min away) does, once;
    iOS reopening Home after it was put away (ren.forge.st hidden) does; a quick reload does not.
-g. iPhone: the film starts by itself with NO sound engine made before his first touch; the touch makes it.
-h. Low Power Mode (video refused until a touch): the animated copy first, his first touch starts the real film.
+g. iPhone: the film starts by itself, silent, no Web Audio ever; his first touch turns the film's own sound on in place; the next
+   intro on the open page starts WITH the song by itself; a touch on Home (no intro on) readies the player the same way.
+h. Low Power Mode (video refused until a touch): the animated copy first, his first touch starts the real film, with its sound.
+i. the end: when the pictures end Home is back at once (scrolls, taps go through) while the song plays on to its own fade-out, then
+   the player is emptied.
 """
 
 import functools
 import http.server
 import os
+import re
 import socketserver
 import sys
 import threading
@@ -62,11 +71,17 @@ check("d. sw.js: the film files go to the browser untouched (isFilm -> return, b
 check("d. sw.js: isFilm covers the film, its animated copy, the intro and the song",
       r"olympus-(?:cascade|reel|intro|song)[\w.-]*\.(?:mp4|webp|m4a)" in sw)
 intro = open(os.path.join(WEB, "renaissance", "assets", "olympus-intro.mp4"), "rb").read()
-check("e. the intro file: H.264, no sound track, moov before mdat (plays while it downloads), 3-16 MB",
-      b"avc1" in intro and b"mp4a" not in intro and 0 < intro.find(b"moov") < intro.find(b"mdat") and 3e6 < len(intro) < 16e6, len(intro))
+mv = intro.find(b"mvhd")
+INTRO_S = (int.from_bytes(intro[mv + 20:mv + 24], "big") / max(1, int.from_bytes(intro[mv + 16:mv + 20], "big"))) if mv > 0 else 0
+check("e. the intro file: H.264 + his song as its own sound track (AAC), moov before mdat (plays while it downloads), 3-16 MB, ~40 s",
+      b"avc1" in intro and b"mp4a" in intro and 0 < intro.find(b"moov") < intro.find(b"mdat") and 3e6 < len(intro) < 16e6
+      and 39.5 < INTRO_S < 41, (len(intro), INTRO_S))
 song = open(os.path.join(WEB, "renaissance", "assets", "olympus-song.m4a"), "rb").read()
-check("e. the song file: AAC, moov before mdat, 0.3-1.5 MB",
+check("e. the song file (the source of the film's sound track): AAC, moov before mdat, 0.3-1.5 MB",
       b"mp4a" in song and 0 < song.find(b"moov") < song.find(b"mdat") and 3e5 < len(song) < 1.5e6, len(song))
+reel2 = open(os.path.join(ROOT, "tools", "films", "reel2.py"), encoding="utf-8").read()
+check("e. reel2.py builds the film WITH his song (add_song: the picture copied, the song mapped in, a soft fade-in)",
+      "def add_song(" in reel2 and "'-map', '1:a:0'" in reel2 and "add_song(silent, out)" in reel2 and "afade=t=in" in reel2)
 check("e. the old reel (and its 'Tap for sound' / Skip) is gone",
       not os.path.exists(os.path.join(WEB, "renaissance", "assets", "olympus-reel.mp4")))
 anim = open(os.path.join(WEB, "renaissance", "assets", "olympus-cascade-anim.webp"), "rb").read()
@@ -89,8 +104,9 @@ for name, page in (("Home", home), ("classic Home (today.html)", today), ("forge
     low = page.lower()
     check(f"e. {name}: no skip / sound words anywhere ('Tap to skip', 'Tap for sound')",
           "tap to skip" not in low and "tap for sound" not in low and "fg-skip" not in low and "rl-skip" not in low)
-check("e. forge.js: the one film + its animated copy + the song, three-tap skip, no once-per-launch lock",
-      "assets/olympus-intro.mp4?v=" in forge and "olympus-cascade-anim.webp?v=" in forge and "olympus-song.m4a?v=" in forge
+check("e. forge.js: the one film (its own sound) + its animated copy, three-tap skip, no once-per-launch lock, no Web Audio left",
+      "assets/olympus-intro.mp4?v=" in forge and "olympus-cascade-anim.webp?v=" in forge and "v.muted = false" in forge
+      and "AudioContext" not in forge and "createBufferSource" not in forge and "decodeAudioData" not in forge
       and "taps.length >= 3" in forge and "sessionStorage.setItem('ren.forge'" not in forge and "visibilitychange" in forge)
 fs = open(os.path.join(WEB, "renaissance", "fullscreen.js"), encoding="utf-8").read()
 a11y = open(os.path.join(WEB, "olympus", "a11y.js"), encoding="utf-8").read()
@@ -110,7 +126,7 @@ srv.daemon_threads = True
 port = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 base = f"http://127.0.0.1:{port}/"
-FILM = base + "renaissance/assets/olympus-intro.mp4?v=1"
+FILM = base + "renaissance/" + re.search(r"assets/olympus-intro\.mp4\?v=\w+", forge).group(0)
 ANIMU = base + "renaissance/assets/olympus-cascade-anim.webp?v=2"
 FILM_END_MS = 6900
 gone = "document.getElementById('forge').hidden && !document.documentElement.classList.contains('forge-on')"
@@ -214,9 +230,6 @@ with sync_playwright() as pw:
     ctx4.close()
     # ------------------------------------------------------------------ e. the intro: no words, three taps skip, the song in step
     c5 = br.new_context(viewport={"width": 402, "height": 874})
-    c5.add_init_script("""(() => { window.__starts = []; const P = window.AudioBufferSourceNode && AudioBufferSourceNode.prototype;
-      if (P) { const o = P.start; P.start = function (w, off) { const v = document.querySelector('#forge video');
-        window.__starts.push({off: off || 0, film: v ? v.currentTime : -1}); return o.apply(this, arguments); }; } })()""")
     e = c5.new_page()
     e.on("pageerror", lambda x: errs.append(str(x)))
     aac = e.evaluate("document.createElement('audio').canPlayType('audio/mp4; codecs=\"mp4a.40.2\"')")
@@ -226,16 +239,21 @@ with sync_playwright() as pw:
         check("e. nothing is written on the cover", e.evaluate("document.getElementById('forge').innerText.trim() === ''"))
         if codec:
             e.wait_for_function("(() => { const v = document.querySelector('#forge video'); return v && v.currentTime > 0.6; })()", timeout=8000)
+            vid = "(() => { const v = document.querySelector('#forge video'); return {muted: v.muted, paused: v.paused, t: v.currentTime, vol: v.volume, au: v.webkitAudioDecodedByteCount || 0}; })()"
+            b4 = e.evaluate(vid)
             e.mouse.click(201, 437)
-            e.wait_for_timeout(1200)
+            e.wait_for_timeout(150)
+            a1 = e.evaluate(vid)
+            check("e. one tap turns the film's own sound on where it is (no restart, still playing)",
+                  a1["muted"] is False and not a1["paused"] and a1["t"] >= b4["t"] - 0.05, (b4, a1))
+            check("e. where a page may set the volume, the song rises softly after the tap (not at full at once)",
+                  b4["muted"] is False or a1["vol"] < 0.6, (b4, a1))
+            e.wait_for_timeout(1050)
             check("e. one tap does not skip", e.evaluate(showing))
-            if aac:
-                try:
-                    e.wait_for_function("window.__starts.length > 0", timeout=6000)
-                    st = e.evaluate("window.__starts[0]")
-                    check("e. a touch starts his song at the film's own moment (one clock)", abs(st["off"] - st["film"]) < 0.3, st)
-                except Exception as x:  # noqa: BLE001
-                    check("e. a touch starts his song at the film's own moment (one clock)", False, x)
+            e.wait_for_timeout(1300)
+            a2 = e.evaluate(vid)
+            check("e. ... and is at full volume ~2.5 s later, the song's sound decoded from the film", a2["vol"] == 1
+                  and (not aac or a2["au"] > 0), a2)
             e.mouse.click(201, 437); e.wait_for_timeout(120); e.mouse.click(201, 437)
             e.wait_for_timeout(1200)
             check("e. two taps do not skip", e.evaluate(showing))
@@ -307,25 +325,57 @@ with sync_playwright() as pw:
     # ------------------------------------------------------------------ g. iPhone: no sound engine before his first touch
     IPHONE = ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 "
               "Mobile/15E148 Safari/604.1")
+    VIS = """(() => { const n = Date.now; window.__shift = 0; Date.now = () => n() + window.__shift; window.__hid = false;
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => window.__hid });
+      window.__ac = 0; const O = window.AudioContext; if (O) { window.AudioContext = function () { window.__ac++; return new O(...arguments); };
+      window.AudioContext.prototype = O.prototype; } })()"""
+    playing = "(() => { const v = document.querySelector('#forge video'); return v && !v.paused && v.currentTime > 0.3; })()"
+    vstate = "(() => { const v = document.querySelector('#forge video'); return {muted: v.muted, paused: v.paused, t: v.currentTime, ac: window.__ac}; })()"
+    blank = """(() => { for (let y = 10; y < 870; y += 12) for (let x = 6; x < 400; x += 12) { const e = document.elementFromPoint(x, y);
+      if (e && !e.closest('a,button,input,select,textarea,label,[onclick],[role=button],[tabindex]')) return [x, y]; } return null; })()"""
     c6 = br.new_context(viewport={"width": 402, "height": 874}, user_agent=IPHONE)
-    c6.add_init_script("""(() => { window.__ac = 0; const O = window.AudioContext; if (!O) return;
-      window.AudioContext = function () { window.__ac++; return new O(...arguments); }; window.AudioContext.prototype = O.prototype; })()""")
+    c6.add_init_script(VIS)
     g = c6.new_page()
     g.on("pageerror", lambda x: errs.append(str(x)))
     g.goto(base + "renaissance/home.html?intro=1")
     if codec:
         try:
-            g.wait_for_function("(() => { const v = document.querySelector('#forge video'); return v && !v.paused && v.currentTime > 0.3; })()",
-                                timeout=8000)
-            n0 = g.evaluate("window.__ac")
-            check("g. iPhone: the film starts by itself, no sound engine made before a touch", n0 == 0, n0)
+            g.wait_for_function(playing, timeout=8000)
+            s0 = g.evaluate(vstate)
+            check("g. iPhone: the film starts by itself, silent before a touch, no Web Audio", s0["muted"] is True and s0["ac"] == 0, s0)
             g.mouse.click(201, 437)
-            g.wait_for_timeout(300)
-            n1 = g.evaluate("window.__ac")
-            check("g. iPhone: his first touch makes the sound engine", n1 == 1, n1)
+            g.wait_for_timeout(250)
+            s1 = g.evaluate(vstate)
+            check("g. iPhone: his first touch turns the film's own sound on in place (no restart, no Web Audio)",
+                  s1["muted"] is False and not s1["paused"] and s1["t"] >= s0["t"] - 0.05 and s1["ac"] == 0, (s0, s1))
+            g.wait_for_timeout(500)
+            for _ in range(3):
+                g.mouse.click(201, 437); g.wait_for_timeout(110)
+            g.wait_for_function(gone, timeout=2500)
+            check("g. iPhone: the next intro (the app opened again) starts WITH his song by itself", g.evaluate(away, 2) is True
+                  and g.wait_for_function(playing, timeout=8000) is not None and g.evaluate(vstate)["muted"] is False, g.evaluate(vstate))
         except Exception as x:  # noqa: BLE001
-            check("g. iPhone: the film starts by itself, no sound engine made before a touch", False, x)
+            check("g. iPhone: silent start, a touch turns the film's sound on, the next intro has it by itself", False, x)
     c6.close()
+    c6b = br.new_context(viewport={"width": 402, "height": 874}, user_agent=IPHONE)
+    c6b.add_init_script(VIS)
+    g = c6b.new_page()
+    g.on("pageerror", lambda x: errs.append(str(x)))
+    g.goto(base + "renaissance/home.html?intro=1&reel=0")
+    if codec:
+        try:
+            g.wait_for_function(playing, timeout=8000)
+            g.wait_for_function(gone, timeout=12000)
+            pt = g.evaluate(blank)
+            g.mouse.click(pt[0], pt[1])
+            g.wait_for_timeout(250)
+            still = g.url.endswith("home.html?intro=1&reel=0")
+            check("g. iPhone: no touch in the intro, one touch on Home (no intro on) readies the player: the next intro has his song",
+                  still and g.evaluate(away, 2) is True and g.wait_for_function(playing, timeout=8000) is not None
+                  and g.evaluate(vstate)["muted"] is False, (pt, g.url, g.evaluate(vstate)))
+        except Exception as x:  # noqa: BLE001
+            check("g. iPhone: a touch on Home readies the player for the next intro", False, x)
+    c6b.close()
 
     # ------------------------------------------------------------------ h. Low Power Mode: the image, then a touch starts the film
     c7 = br.new_context(viewport={"width": 402, "height": 874})
@@ -345,10 +395,39 @@ with sync_playwright() as pw:
             h.wait_for_function("(() => { const f = document.getElementById('forge'), v = f.querySelector('video');"
                                 " return !f.hidden && !f.classList.contains('fb') && v && !v.paused && v.currentTime > 0.3; })()",
                                 timeout=6000)
-            check("h. Low Power Mode: his first touch starts the real film", True)
+            check("h. Low Power Mode: his first touch starts the real film, with its sound",
+                  h.evaluate("document.querySelector('#forge video').muted") is False)
     except Exception as x:  # noqa: BLE001
         check("h. Low Power Mode: the animated copy, then the film on a touch", False, x)
     c7.close()
+
+    # ------------------------------------------------------------------ i. the end: Home back at once, the song plays on to its fade-out
+    if codec:
+        c8 = br.new_context(viewport={"width": 402, "height": 874})
+        k = c8.new_page()
+        k.on("pageerror", lambda x: errs.append(str(x)))
+        k.goto(base + "renaissance/forge.js")
+        k.evaluate("(u) => caches.open('le-film-v1').then(c => c.add(u))", FILM)   # the saved copy (a blob: plays and seeks anywhere)
+        k.goto(base + "renaissance/home.html?intro=1")
+        try:
+            k.wait_for_function("(() => { const v = document.querySelector('#forge video'); return v && !v.paused && v.currentTime > 0.3"
+                                " && v.currentSrc.startsWith('blob:'); })()", timeout=8000)
+            k.mouse.click(201, 437)
+            k.wait_for_timeout(300)
+            k.evaluate("document.querySelector('#forge video').currentTime = 35.6")
+            k.wait_for_function("document.getElementById('forge').classList.contains('out')", timeout=6000)
+            k.wait_for_timeout(200)
+            t = k.evaluate("""(() => { const f = document.getElementById('forge'), v = f.querySelector('video');
+              return {on: document.documentElement.classList.contains('forge-on'), pe: getComputedStyle(f).pointerEvents,
+                      playing: !v.paused, muted: v.muted, t: v.currentTime}; })()""")
+            check("i. the pictures end: Home is back at once (scrolls, taps go through) and the song plays on to its own fade-out",
+                  t["on"] is False and t["pe"] == "none" and t["playing"] and t["muted"] is False and t["t"] > 36.4, t)
+            k.wait_for_function(gone, timeout=7000)
+            check("i. then the player is emptied (no sound left, nothing loaded)",
+                  k.evaluate("(() => { const v = document.querySelector('#forge video'); return v.paused && !v.getAttribute('src'); })()"))
+        except Exception as x:  # noqa: BLE001
+            check("i. the end: Home back, the song plays on, then all cleared", False, x)
+        c8.close()
 
     check("d. no page errors", not errs, errs)
     br.close()

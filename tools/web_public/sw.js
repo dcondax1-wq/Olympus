@@ -93,7 +93,7 @@
 // second, liveview, live_panel, main.js subtitles. OTHER_APPS unchanged.
 // v270 (2026-12-08, Project Omega): + 'omega/' + 'research/' (hub.json, now published) in OTHER_APPS (the new Immersive screens: Titan, Capital, Prometheus, ...;
 // network first through the app cache like world/ and brain/).
-const CACHE = 'le-public-v343';
+const CACHE = 'le-public-v344';
 const NAV_WAIT_MS = 3500;
 const PAGE_WAIT_MS = 2000;   // any other page a person opens: the site gets 2 s, then the saved copy (12-18, below)
 let SLOW_UNTIL = 0;       // the site was just slow (the page waited NAV_WAIT_MS): data.json / home.json then wait 0.4 s, not 3.5 s
