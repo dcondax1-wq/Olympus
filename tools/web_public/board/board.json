@@ -1,7 +1,7 @@
 {
  "v": 1,
  "kind": "olympus-board",
- "t": 1795137876,
+ "t": 1797605994,
  "src": "cloud",
  "pc": {
   "t": null,
@@ -16,14 +16,13 @@
    "plan": "MFFU Builder 50K",
    "status": "live",
    "stage": "eval",
-   "balance": 49192.78,
-   "room": 1025.0,
-   "floor": null,
-   "to_pass": 3807.22,
+   "balance": 51456.04,
+   "room": 1376.94,
+   "floor": 50079.1,
+   "to_pass": 1543.96,
    "locked": false,
-   "last4": null,
-   "src": "PLAN (owner, Nov 17)",
-   "src_t": null,
+   "src": "PC last report",
+   "src_t": 1797555358,
    "last": null,
    "pc": [
     "mffu50k_eval",
@@ -31,23 +30,22 @@
    ],
    "target_balance": 53000.0,
    "chip": "eval",
-   "plan_only": true,
-   "age_s": null
+   "plan_only": false,
+   "age_s": 50636
   },
   {
    "key": "atlas",
    "name": "ATLAS",
    "plan": "MFFU Builder 25K (funded)",
    "status": "live",
-   "stage": "passed",
-   "balance": 26946.1,
-   "room": null,
-   "floor": null,
-   "to_pass": 0.0,
-   "locked": true,
-   "last4": null,
-   "src": "owner, typed, Nov 17",
-   "src_t": 1794951527,
+   "stage": "funded",
+   "balance": 25532.06,
+   "room": 649.1,
+   "floor": 24882.96,
+   "to_pass": null,
+   "locked": false,
+   "src": "PC last report",
+   "src_t": 1797555358,
    "last": {
     "t": 1794951528,
     "kind": "claude_note",
@@ -58,25 +56,23 @@
     "atlas",
     "acct_b"
    ],
-   "target_balance": 26500.0,
-   "chip": "PASSED",
+   "chip": "funded",
    "plan_only": false,
-   "age_s": 186349
+   "age_s": 50636
   },
   {
    "key": "rapid1",
    "name": "Rapid EOD 25K",
    "plan": "MFFU Rapid EOD 25K",
-   "status": "buying",
+   "status": "live",
    "stage": "eval",
-   "balance": null,
-   "room": null,
-   "floor": null,
-   "to_pass": null,
+   "balance": 25230.58,
+   "room": 845.0,
+   "floor": 24385.58,
+   "to_pass": 1269.42,
    "locked": false,
-   "last4": null,
-   "src": "PLAN",
-   "src_t": null,
+   "src": "PC last report",
+   "src_t": 1797555364,
    "last": {
     "t": 1795137876,
     "kind": "claude_note",
@@ -86,9 +82,10 @@
    "pc": [
     "rapid"
    ],
-   "chip": "planned",
-   "plan_only": true,
-   "age_s": null
+   "target_balance": 26500.0,
+   "chip": "eval",
+   "plan_only": false,
+   "age_s": 50630
   },
   {
    "key": "fresh25",
@@ -96,24 +93,131 @@
    "plan": "MFFU Builder 25K",
    "status": "live",
    "stage": "eval",
-   "balance": null,
-   "room": null,
-   "floor": null,
-   "to_pass": null,
+   "balance": 25338.18,
+   "room": 457.0,
+   "floor": 24881.18,
+   "to_pass": 1161.82,
    "locked": false,
-   "last4": null,
-   "src": "PLAN",
-   "src_t": null,
+   "src": "PC last report",
+   "src_t": 1797555364,
    "last": null,
    "pc": [
     "b25k_2"
    ],
+   "target_balance": 26500.0,
    "chip": "eval",
-   "plan_only": true,
-   "age_s": null
+   "plan_only": false,
+   "age_s": 50630
+  },
+  {
+   "key": "rapid2",
+   "name": "Rapid EOD 25K (#2)",
+   "plan": "",
+   "status": "live",
+   "stage": "eval",
+   "balance": 24888.86,
+   "room": 869.0,
+   "floor": 24019.86,
+   "to_pass": 1611.14,
+   "locked": false,
+   "src": "PC last report",
+   "src_t": 1797555364,
+   "last": null,
+   "pc": [],
+   "not_in_plan": true,
+   "chip": "eval",
+   "plan_only": false,
+   "age_s": 50630
   }
  ],
  "events": [
+  {
+   "id": "cc44b24f10b7",
+   "t": 1797284306,
+   "kind": "claude_note",
+   "text": "Data fresh again: all 13 price files within 3 sessions (newest 2026-12-11). The earlier 'Data stale' note no longer applies.",
+   "src": "claude",
+   "data": {
+    "keys": [
+     "data_fresh:2026-12-11"
+    ]
+   }
+  },
+  {
+   "id": "403339a56163",
+   "t": 1796899945,
+   "kind": "claude_note",
+   "text": "Data stale (more than 3 sessions): CBOE_vol_1d, ES_15m, ES_1d, ES_1h, ES_5m, GEX_1d, NQ_15m, NQ_1d, NQ_1h, NQ_1m, NQ_5m, VIX_1d, VXN_1d end 2026-12-03 (4 sessions). Why: CBOE daily close: run python tools/context_refresh.py; CBOE vol closes: run python tools/context_refresh.py; ES research bars come",
+   "src": "claude",
+   "data": {
+    "keys": [
+     "data_stale:CBOE_vol_1d.csv:2026-12-03",
+     "data_stale:ES_15m.csv:2026-12-03",
+     "data_stale:ES_1d.csv:2026-12-03",
+     "data_stale:ES_1h.csv:2026-12-03",
+     "data_stale:ES_5m.csv:2026-12-03",
+     "data_stale:GEX_1d.csv:2026-12-03",
+     "data_stale:NQ_15m.csv:2026-12-03",
+     "data_stale:NQ_1d.csv:2026-12-03",
+     "data_stale:NQ_1h.csv:2026-12-03",
+     "data_stale:NQ_1m.csv:2026-12-03",
+     "data_stale:NQ_5m.csv:2026-12-03",
+     "data_stale:VIX_1d.csv:2026-12-03",
+     "data_stale:VXN_1d.csv:2026-12-03"
+    ]
+   }
+  },
+  {
+   "id": "19c212917cc7",
+   "t": 1795791354,
+   "kind": "claude_note",
+   "text": "Data fresh again: all 13 price files within 3 sessions (newest 2026-11-26). The earlier 'Data stale' note no longer applies.",
+   "src": "claude",
+   "data": {
+    "keys": [
+     "data_fresh:2026-11-26"
+    ]
+   }
+  },
+  {
+   "id": "14e19d059aa1",
+   "t": 1795755750,
+   "kind": "claude_note",
+   "text": "Data stale (more than 3 sessions): CBOE_vol_1d, ES_15m, ES_1d, ES_1h, ES_5m, NQ_15m, NQ_1d, NQ_1h, NQ_1m, NQ_5m end 2026-11-20 (4 sessions). Why: CBOE vol closes: run python tools/context_refresh.py; ES research bars come from the PC's ES / MES feed: run python tools/data_pull.py --latest; daily bar",
+   "src": "claude",
+   "data": {
+    "keys": [
+     "data_stale:CBOE_vol_1d.csv:2026-11-20",
+     "data_stale:ES_15m.csv:2026-11-20",
+     "data_stale:ES_1d.csv:2026-11-20",
+     "data_stale:ES_1h.csv:2026-11-20",
+     "data_stale:ES_5m.csv:2026-11-20",
+     "data_stale:NQ_15m.csv:2026-11-20",
+     "data_stale:NQ_1d.csv:2026-11-20",
+     "data_stale:NQ_1h.csv:2026-11-20",
+     "data_stale:NQ_1m.csv:2026-11-20",
+     "data_stale:NQ_5m.csv:2026-11-20"
+    ]
+   }
+  },
+  {
+   "id": "65ca323921d0",
+   "t": 1795330425,
+   "kind": "claude_note",
+   "text": "Data stale (more than 3 sessions): CBOE_vol_1d end 2026-09-17 (46 sessions); ES_15m, ES_1d, ES_1h, ES_5m, GEX_1d, NQ_1d end 2026-10-16 (25 sessions). Why: ES research bars: the PC has no ES / MES feed; daily bars: tools/data_pull.py builds 5m / 15m / 1h only",
+   "src": "claude",
+   "data": {
+    "keys": [
+     "data_stale:CBOE_vol_1d.csv:2026-09-17",
+     "data_stale:ES_15m.csv:2026-10-16",
+     "data_stale:ES_1d.csv:2026-10-16",
+     "data_stale:ES_1h.csv:2026-10-16",
+     "data_stale:ES_5m.csv:2026-10-16",
+     "data_stale:GEX_1d.csv:2026-10-16",
+     "data_stale:NQ_1d.csv:2026-10-16"
+    ]
+   }
+  },
   {
    "id": "e0ffc7d4aaeb",
    "t": 1795137876,
@@ -154,11 +258,10 @@
  ],
  "open_notes": [],
  "waiting": [
-  "Yes/no: ATLAS trades on Zlarior's 50K once it is funded",
-  "Yes/no: ATLAS trades on the Rapid EOD accounts",
-  "Yes/no: keep $1,000 in each Rapid when taking payouts",
-  "Ask MFFU: a 2nd Builder 50K and 2nd 25K eval while the current ones run?"
+  "At the PC: make the GitHub repo olympus private, then double-click tools/bat/GITHUB_SIGNIN.bat",
+  "Phone alerts from the phone: PC link + :8444/alerts/ - BotFather token - Paste - Connect - START (or ALERTS_SETUP.bat)",
+  "Before ATLAS's first payout: free brokerage + Treasury fund for the tax pot; ask parents about HSA / dependent"
  ],
- "plan_updated": "2026-11-20",
+ "plan_updated": "2026-12-18",
  "about": "The Board: what the bot, the owner and Claude know. Privacy-safe copy (python tools/board.py publish)."
 }

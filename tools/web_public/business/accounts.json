@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-11-20",
+ "updated": "2026-12-18",
  "note": "Live numbers come from your PC. The rest is the plan. Every $ a month is an ESTIMATE from the Jul-Oct 2026 trades, after fees. In the 2021-25 test it made about $0, so treat it as a maybe. Prices with the CLUB code (40% off): Builder 25K $63, Builder 50K $91.80, Rapid EOD 25K $97.20 ($162 list), Rapid EOD 50K $165 ($275 list).",
  "accounts": [
   {
@@ -15,7 +15,7 @@
    "stage": "eval",
    "status": "live",
    "bots": "Zlarior only (eval). Once funded: Zlarior + ATLAS",
-   "next": "Balance $49,192.78 (owner, Nov 17): about $3,807 to pass, about $1,025 of room left (if the floor is still $48,168). Room under $1,200: a fresh Builder 50K next to it is the faster horse",
+   "next": "Balance $51,456.04 (PC last report, Dec 17 7:56 PM ET): $1,543.96 to pass, $1,376.94 of room above the floor ($50,079.10). The live card shows today's numbers whenever the PC is on",
    "payout": "funded ~Jan 6, 1st payout ~Feb 25 (~$1,600 to you; 8 in 10 runs between Jan 20 and May 24) - payday plan 2026-12-18, middle case",
    "usd_month": "$1,200",
    "cost": "paid"
@@ -32,7 +32,7 @@
    "stage": "funded",
    "status": "live",
    "bots": "ATLAS",
-   "next": "Funded since Nov 17 night. Payout: ask the full $1,000 when the balance is $27,100 (payout coach)",
+   "next": "Funded since Nov 17 night. MFFU shows profit as the balance: $532.06 (PC last report, Dec 17), $649.10 of room. Payouts: 1st = MFFU's minimum, $250 at $1,350 ($818 to go), then the full $1,000 at $2,100 (5 sim payouts)",
    "payout": "1st payout ~Jan 12 (~$707 to you; 8 in 10 runs between Dec 28 and Mar 2) - payday plan 2026-12-18, middle case",
    "usd_month": "$500",
    "cost": "paid",
@@ -73,7 +73,7 @@
    "stage": "eval",
    "status": "live",
    "bots": "Zlarior (LIT) at 40% of room",
-   "next": "Pass: $1,500 profit, $1,000 max loss. Started Nov 18",
+   "next": "Pass: $1,500 profit, $1,000 max loss. Started Nov 18. PC last report (Dec 17): $1,161.82 to pass, only $457 of room",
    "payout": "funded ~Jan 18, 1st payout ~Mar 30 (~$800 to you; 9 in 10 runs not before Jan 29, and more than 1 in 10 get none by mid-May) - payday plan 2026-12-18, middle case",
    "usd_month": "$456",
    "cost": "paid",

@@ -4,7 +4,7 @@ tools/web_public/nq/nqgoals.js (+ nqgoals.css, nqland.js the 3D price landscape)
   a. node    the goals: ATLAS first in MFFU's own terms (a sim-funded account starts at $0: "$401"; the GOAL = ask $1,000 at $2,100: $1,698.62
              left, 19%, $800 to you; earliest = the $250 minimum at $1,350 = the payout coach's $948.62; floor -$1,000 EOD trailing, stops at +$100;
              2 traded days + best day <= 50%; the cost study's date 'about Dec 18-31 (estimate, 2026-like market)' on the goal card; the vault note = goals_model.js goal().line (no date: QA #4), never a few days' pace), Zlarior 50K +$3,807 to pass, 25K #2 +$1,500, the Rapid
-             planned (4+ days, best day <= 30% = $450), the fleet (1 of 5 funded slots, goals.json's $5,200 a month); never "to payout $X" but the coach's
+             planned (4+ days, best day <= 30% = $450), the fleet (1 of 5 funded slots, goals.json's spring $ a month); never "to payout $X" but the coach's
   b. node    the numbers: today's / this week's P&L per account (the PC's today + the week's earlier real fills), win rate + PF over real fills only,
              the last 10; the session clock (London / New York windows, the next one, weekends); the VIX band and the LIT target size
   c. Chromium 390 x 844 (the post + the chart fixture): the goals strip AND the whole chart on the first screen, ATLAS's ring at 19% with "$1,699 left",
@@ -102,8 +102,14 @@ def test_node():
     check("a. Zlarior 25K #2: +$1,500 to pass at $26,500, 0%", f.get("big") == "$1,500" and f.get("goal") == "Pass at $26,500" and f.get("frac") == 0, f)
     check("a. the Rapid EOD 25K before it exists: planned, dim, '+$1,500 in 4+ days, no day over 30% ($450)', the plan's date",
           rp.get("kind") == "plan" and not rp.get("has") and "+$1,500 in 4+ days, no day over 30% ($450)" in rp["lines"][0] and rp.get("when", "").startswith("plan: about"), rp)
-    check("a. the fleet: 1 of 5 funded slots, goals.json's 'about $5,200 a month' by Mar 1 (an estimate), no payout yet",
-          fl.get("big") == "1 of 5" and fl.get("goal") == "$5,200 a month" and "$5,200 a month to you by Mar 1" in fl["lines"][0] and "No payout taken yet" in fl["lines"][1], fl)
+    # day-1218-moneylive: the money plan now starts from the PC's numbers and moved the spring figure ($5,200 -> $4,700): hold the rule
+    gj = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "web_public", "business", "goals.json")
+    with open(gj, encoding="utf-8") as fh:
+        spring = next((r for r in json.load(fh).get("ladder") or [] if isinstance(r, dict) and r.get("id") == "spring"), {})
+    want = f"${spring.get('usd') or 0:,.0f} a month"
+    check("a. the fleet: 1 of 5 funded slots, goals.json's spring 'about $X a month' by Mar 1 (an estimate), no payout yet",
+          spring.get("usd") and fl.get("big") == "1 of 5" and fl.get("goal") == want and f"{want} to you by Mar 1" in fl["lines"][0]
+          and "No payout taken yet" in fl["lines"][1], (want, fl))
     from tools import truth_check as TC
     txt = " ".join(" ".join([g["goal"], g["big"], g["unit"], *g["lines"], g["when"], *[c["label"] for c in g["chips"]]]) for g in o["goals"])
     pays = [m.group(1) for m in TC.PAYOUT_RX.finditer(txt)]
