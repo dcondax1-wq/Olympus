@@ -190,6 +190,10 @@ def main():
         H.flaky = {"/alpha/manifest.webmanifest"}
         rows, v = go(repo, base)
         check("a flaky 500 on one file is retried (twice at most) and the check passes", row(rows, "app alpha")[1] == "PASS" and "/alpha/manifest.webmanifest" not in H.flaky, row(rows, "app alpha"))
+        srv.shutdown()
+        # main() reads the real clock: a fixture stamped NOW (the WED fixture went stale after 2026-11-05 and failed on every later day)
+        repo, site = build(tmp + "/c6", now=time.time())
+        srv, base = serve(site)
         out = os.path.join(tmp, "out", "verify_live.md")
         rc = V.main(["--base", base, "--repo", repo, "--hb-url", base + "hb/heartbeat.json", "--out", out])
         txt = open(out, encoding="utf-8").read()
