@@ -1,13 +1,13 @@
 {
  "id": "news",
  "title": "News reactions",
- "asof": "2026-12-17T01:36 ET",
- "headline": "Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 125 pts ($249 per MNQ) within the hour; size it, don't guess its direction.",
+ "asof": "2026-12-17T21:42 ET",
+ "headline": "No scheduled US release in the next 5 trading days of the repo calendar.",
  "today": [
   {
-   "k": "Thu Dec 17 08:30 ET - Jobless claims",
-   "v": "15 min: half the time it runs 52+ pts, 4 in 5 under 85; 60 min: 78 / 125 pts",
-   "why": "242 past releases. 60-min run p50 78 pts ($157/MNQ), p80 125 pts ($249/MNQ). First 5-min move continued 49% / faded 36% by 60 min; settles in ~10 min; both sides of the pre-news 30-min range taken 40%; day range 1.04x ATR. Direction: not forecast (no surprise data)."
+   "k": "Next 5 trading days",
+   "v": "no scheduled US release in the repo calendar",
+   "why": "data/news/events.csv + data/econ_calendar.json + DOL/ISM rules"
   },
   {
    "k": "Bot news window",
@@ -857,15 +857,7 @@
    "sweep2": 23.2
   }
  },
- "next": [
-  {
-   "date": "2026-12-17",
-   "time": "08:30",
-   "kind": "claims",
-   "also": [],
-   "src": "DOL rule (every Thursday 08:30)"
-  }
- ],
+ "next": [],
  "bot_window": "Live LIT does not pause for news (engine/lit_brief.py): a sweep made by the release still counts, and price can run through the level and the stop in seconds. ATLAS trades London and NY AM (09:30-11:30) with no news filter, so an 08:30 release lands before its NY window and FOMC (14:00) lands after it. The old Liquidity Engine model (engine/model.py) is the one with a news window: no entries 15 min before to 30 min after a high release, none after 13:00 on FOMC days, flat 5 min before.",
  "scaling_test": {
   "picked": "sqrt(atr)",
