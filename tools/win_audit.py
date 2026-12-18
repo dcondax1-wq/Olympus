@@ -17,6 +17,8 @@ never the bot, never NinjaTrader, never an order. No administrator needed (anyth
                                                                                         adapter / dongle)
   ntauto    NinjaTrader 8 config.xml "Connect on startup" (engine/pc_checklist)          off (a restart reopens NinjaTrader but it never
                                                                                         logs in); unknown when the file does not say
+  signin    HKLM ...\Winlogon AutoAdminLogon (the flag only: never the user name or a    off (after any restart the PC waits at the sign-in
+            password)                                                                   screen and nothing runs: no bot, no report)
   The fixer for all of these is tools\bat\PC_SETUP.bat (tools/pc_setup.py, Administrator, safe twice); this file only reads.
 
   python -X utf8 tools/win_audit.py            the audit (Windows; elsewhere every line is "unknown")
@@ -193,9 +195,18 @@ def check_update(run=_run, now=None, tz=None) -> dict:
     if pending:
         bits.append("Windows is WAITING TO RESTART (it may pick its own time)")
         lvl = "warn"
-    bits.append("no forced restart while signed in" if norb else "the no-forced-restart policy is not set")
-    return F("update", lvl, "; ".join(bits), "Settings > Windows Update > Advanced options > Active hours: Manually, 1 AM to 7 PM "
-             "(Eastern); restart yourself on Saturday when it waits" if lvl != "ok" else "")
+    if norb:
+        bits.append("no forced restart while signed in")
+    else:   # 12-16 and 12-17: Windows restarted the PC by itself at ~20:00 ET, right after the active hours ended
+        bits.append("the no-forced-restart policy is not set (Windows may restart the PC by itself after the active hours)")
+        lvl = "warn"
+    fix = ""
+    if lvl != "ok":
+        fix = ("Settings > Windows Update > Advanced options > Active hours: Manually, 1 AM to 7 PM (Eastern); restart yourself on "
+               "Saturday when it waits" if (cov is not True or pending) else "")
+        if not norb:
+            fix = (fix + "; " if fix else "") + "double-click tools\\bat\\PC_SETUP.bat and click Yes (sets the no-forced-restart policy)"
+    return F("update", lvl, "; ".join(bits), fix)
 
 
 def check_nic(run=_run) -> dict:
@@ -322,6 +333,27 @@ def check_ntauto(nt_folder: str | None = None) -> dict:
     return F("ntauto", "unknown", "NinjaTrader 'Connect on startup' not readable from its config file")
 
 
+WINLOGON = r"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon"
+
+
+def check_signin(run=_run) -> dict:
+    """Does Windows sign in by itself after a restart? Reads ONLY the AutoAdminLogon flag (never the user name, never a password).
+    Off = after any restart (Windows Update, a power cut) the PC waits at the sign-in screen: the bot, NinjaTrader and every report
+    task need a signed-in desktop, so the PC goes silent until someone signs in. Turning it on is the owner's own choice
+    (docs/PC_ALWAYS_ON.md 'Auto sign-in', Microsoft's free Autologon tool); this only reports it."""
+    code, o = run(["reg", "query", WINLOGON, "/v", "AutoAdminLogon"])
+    missing = code == 1 and "ERROR:" in (o or "")       # reg's own "unable to find the specified registry key or value" = never set
+    if code != 0 and not missing:
+        return F("signin", "unknown", "Windows auto sign-in not readable")
+    v = reg_data(o, "AutoAdminLogon") if code == 0 else None
+    if str(v).strip() == "1":
+        return F("signin", "ok", "Windows signs in by itself after a restart (the bot comes back on its own)")
+    return F("signin", "warn", "Windows does NOT sign in by itself: after any restart the PC waits at the sign-in screen and "
+             "nothing runs (no bot, no report) until someone signs in",
+             "once, your choice: Microsoft's free Autologon tool (docs/PC_ALWAYS_ON.md, 'Auto sign-in'); your password stays in "
+             "Windows, never in the repo")
+
+
 def audit(root: str = ROOT, run=_run, env=None, nt_folder=..., now=None) -> list:
     if nt_folder is ...:
         try:
@@ -332,11 +364,11 @@ def audit(root: str = ROOT, run=_run, env=None, nt_folder=..., now=None) -> list
     if os.name != "nt" and run is _run:
         out = [F(k, "unknown", "Windows only") for k in ("sleep", "update", "nic", "time")]
         return out + [check_disk(root, nt_folder), check_onedrive(root, nt_folder, env), F("usb", "unknown", "Windows only"),
-                      check_ntauto(nt_folder)]
+                      check_ntauto(nt_folder), F("signin", "unknown", "Windows only")]
     out = []
     for fn in (lambda: check_sleep(run), lambda: check_update(run), lambda: check_nic(run), lambda: check_disk(root, nt_folder),
                lambda: check_time(root, run, now), lambda: check_onedrive(root, nt_folder, env), lambda: check_usb(run),
-               lambda: check_ntauto(nt_folder)):
+               lambda: check_ntauto(nt_folder), lambda: check_signin(run)):
         try:
             out.append(fn())
         except Exception as e:  # noqa: BLE001
