@@ -30,7 +30,7 @@ You said MFFU only, and your next buy is the Rapid EOD 25K, but the Business pag
 
 ## Impact
 
-$0 by itself (a page fix). For comparison, Jul-Oct-like: the Rapid EOD 25K you buy now is about $1,032 a month, the Rapid EOD 50K from payouts about $2,126 a month; the page's LucidPro line said about $810 a month (an older, non-MFFU estimate).
+$0 by itself (a page fix). For comparison, Jul-Oct-like: the Rapid EOD 25K you buy now is about $1,032 a month, the Rapid EOD 50K from payouts about $2,252 a month; the page's LucidPro line said about $810 a month (an older, non-MFFU estimate).
 
 ## Risk
 

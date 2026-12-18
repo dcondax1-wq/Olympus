@@ -105,7 +105,7 @@ type: "decisions"
 
 > [!success]- Business page: drop 'Account #4 = LucidPro 50K' and show your MFFU next buys instead (Rapid EOD 25K now, then a fresh Builder 50K and a Rapid EOD 50K from payouts)?
 > **Why:** You said MFFU only, and your next buy is the Rapid EOD 25K, but the Business page still plans a LucidPro 50K as account #4 (an older plan from Nov 14).
-> **Impact:** $0 by itself (a page fix). For comparison, Jul-Oct-like: the Rapid EOD 25K you buy now is about $1,032 a month, the Rapid EOD 50K from payouts about $2,126 a month; the page's LucidPro line said about $810 a month (an older, non-MFFU estimate).
+> **Impact:** $0 by itself (a page fix). For comparison, Jul-Oct-like: the Rapid EOD 25K you buy now is about $1,032 a month, the Rapid EOD 50K from payouts about $2,252 a month; the page's LucidPro line said about $810 a month (an older, non-MFFU estimate).
 > Added 2026-11-19 · id `drop-lucid-account4`
 > Card: [[Decide drop-lucid-account4|open the card note]]
 
@@ -143,13 +143,13 @@ type: "decisions"
 
 > [!failure]- Funded 25K: ask for the full $1,000 payout (at balance $27,100) instead of pinging you at $750?
 > **Why:** The bot pings you when $750 sits above the $1,100 buffer; waiting for the full $1,000 (balance $2,100: MFFU counts a funded account from $0) means fewer, bigger requests.
-> **Impact:** $0 a month in a Jul-Oct-like market ($0 Jan-Jun-like, $0 2021-25-like).
+> **Impact:** +$11 a month in a Jul-Oct-like market (+$3 Jan-Jun-like, -$4 2021-25-like); first payout about 6 trading days later.
 > Added 2026-11-17 · write-up [[payout-policy-funded25-2026-11-17|Funded Builder 25K payout policy]] · id `payout-ping-1000`
 > Card: [[Decide payout-ping-1000|open the card note]]
 
 > [!failure]- Funded 25K: Zlarior (LIT) trades it too, next to ATLAS?
 > **Why:** Two strategies on ATLAS's funded 25K: more trades and a sooner first payout, but bigger swings on a $1,000 floor.
-> **Impact:** +$124 a month in a Jul-Oct-like market (+$142 Jan-Jun-like, -$31 2021-25-like); first payout about 5 trading days sooner.
+> **Impact:** +$117 a month in a Jul-Oct-like market (+$145 Jan-Jun-like, -$34 2021-25-like); first payout about 4 trading days sooner.
 > Added 2026-11-17 · write-up [[funded25-lit-atlas-2026-11-17|ATLAS's funded Builder 25K]] · id `zlarior-funded25`
 > Card: [[Decide zlarior-funded25|open the card note]]
 

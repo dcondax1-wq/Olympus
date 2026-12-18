@@ -9,6 +9,7 @@ stage: "eval"
 # Rapid EOD 25K (#2)
 
 > [!money]  · eval
+> Bought Dec 3, started Dec 4. Pass: +$1,500 in 4+ days, no day over 30% ($450; the bot keeps a day under $427), $1,000 EOD floor. The live card shows today's numbers whenever the PC is on
 
 |  |  |
 |---|---|
@@ -21,6 +22,11 @@ stage: "eval"
 | Target balance | - |
 | Locked | no |
 | Numbers from | PC last report |
+
+## Plan
+
+- **bots**: Zlarior + ATLAS on one account (never two trades at once; ATLAS <= $250 a trade)
+- **cost**: $97.20 (CLUB)
 
 ## Bots
 

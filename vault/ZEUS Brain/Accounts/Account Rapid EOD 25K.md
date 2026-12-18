@@ -10,7 +10,7 @@ stage: "eval"
 # Rapid EOD 25K
 
 > [!money] MFFU Rapid EOD 25K · eval
-> Bought (DLL version: $500 daily loss = a pause for the day). Add it on the PC page /add-account/ (or ADD_ACCOUNT.bat option 5), then START BOT + the phrase. Pass: +$1,500 in 4+ days, no day over 30% ($450; the bot keeps a day under $427), $1,000 EOD floor
+> Trading since Nov 20 (DLL version: $500 daily loss = a pause for the day). Pass: +$1,500 in 4+ days, no day over 30% ($450; the bot keeps a day under $427), $1,000 EOD floor. The live card shows today's numbers whenever the PC is on
 
 |  |  |
 |---|---|
