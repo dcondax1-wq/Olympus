@@ -111,7 +111,7 @@
   // ---------- start ----------
   function css() {
     if (d.querySelector('link[data-nqnav]')) return;
-    var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = base + 'nqnav.css?v=6'; l.setAttribute('data-nqnav', ''); d.head.appendChild(l);
+    var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = base + 'nqnav.css?v=7'; l.setAttribute('data-nqnav', ''); d.head.appendChild(l);
   }
   function chrome() {   // the new chrome (../renaissance/chrome.js): the top row, the NQ pages' row, the tab bar
     if (w.OlyChrome || d.querySelector('script[src*="renaissance/chrome.js"]')) return;

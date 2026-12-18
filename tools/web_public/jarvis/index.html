@@ -1521,7 +1521,7 @@ ready.vault = Promise.all([load('obsidian', './obsidian.js', (m) => typeof m.cre
 ready.biz = load('biz', './biz.js?v=b14', (m) => typeof m.ask === 'function' && typeof m.match === 'function');
 // the dashboards' answers (night-jarvis 2026-12-13, answers.js): the same files Trading / MFFU / Planner / Agency / Money read, the exact number
 // and a one-tap "Open <page>" link, asked FIRST for what they own; unsure = the search index's top hits instead of "I don't know"
-ready.answers = load('answers', './answers.js?v=8', (m) => typeof m.createAnswers === 'function');
+ready.answers = load('answers', './answers.js?v=9', (m) => typeof m.createAnswers === 'function');
 let jAns = null;
 // the Planner's day through Jarvis's own reader (data.js plannerDay: its 'planner.today.v1' summary when it is today's, else what the Planner
 // saved / synced), so "what's on today" says the same day whichever of answers.js and the brain answers
