@@ -34,7 +34,7 @@ check = AK.check
 NOW = int(time.time()) - 30
 PROTO = ("2,745", "26,731", "Maple Falls", "Hollow Creek")
 IDS = ["trading", "money", "agency", "planner", "jarvis"]
-HREFS = ["trading.html", "money.html", "agency.html", "planner.html", "../jarvis/"]
+HREFS = ["trading.html", "money.html", "agency.html", "planner.html", "more.html"]   # 12-18: JARVIS = the one JARVIS page, never the old screen
 
 
 def rd(rel):

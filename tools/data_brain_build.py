@@ -78,7 +78,7 @@ def archive_cov():
             "stats": [["5m bars from", first_day(cards)], ["1m sessions", cards.get("NQ 1m sessions (verified)", {}).get("value", "").replace(" complete / ", " of ")],
                       ["order-flow days", of.replace(" trading days", "")]],
             "line": clip(d.get("verdict")), "state": "ok" if d.get("status") == "done" else "warn",
-            "asof": day(d.get("generated")), "asof_kind": "counted", "href": "../aegis/ops.html", "src": ["aegis/data/coverage.json"]}
+            "asof": day(d.get("generated")), "asof_kind": "counted", "href": "../nq/datahealth.html", "src": ["aegis/data/coverage.json"]}
 
 
 def first_day(cards):
@@ -108,7 +108,7 @@ def research():
             "stats": [["write-ups", n_(count(a.get("writeups")))], ["ideas", n_(sum(c.values()))],
                       ["live / leads / rejected", f"{c.get('live', 0)} / {c.get('lead', 0)} / {c.get('rejected', 0)}"]],
             "line": f"{c.get('decide', 0)} ideas wait for a yes or no; {count(a.get('datasets'))} datasets behind the runs.", "state": "ok",
-            "asof": max(day(a.get("built")), day(h.get("built"))), "asof_kind": "built", "href": "../archive/", "src": ["archive/index.json", "research/hub.json"]}
+            "asof": max(day(a.get("built")), day(h.get("built"))), "asof_kind": "built", "href": "../oracle/", "src": ["archive/index.json", "research/hub.json"]}
 
 
 def orderflow():
@@ -145,7 +145,7 @@ def brain():
             "big": [len(j), "lessons"],
             "stats": [[k or "other", str(v)] for k, v in st.most_common(3)],
             "line": clip(d.get("line")), "state": "ok", "asof": max(dates) if dates else day(d.get("built_from")), "asof_kind": "newest lesson",
-            "href": "../brain/learned.html", "src": ["brain/learn.json"]}
+            "href": "../nq/brains.html", "src": ["brain/learn.json"]}
 
 
 def city():
@@ -157,7 +157,7 @@ def city():
             "big": [int(guard.get("tried") or 0), "ideas tried"],
             "stats": [["tested", n_(int(guard.get("tested") or 0))], ["gold", str(gold)], ["trading days", n_(int(data.get("days") or 0))]],
             "line": f"{n_(int(data.get('events') or 0))} market events, {data.get('first_day', '')} to {data.get('last_day', '')}.", "state": "ok",
-            "asof": day(d.get("built")), "asof_kind": "built", "href": "../cities/", "src": ["datacity/city.json"]}
+            "asof": day(d.get("built")), "asof_kind": "built", "href": "../oracle/", "src": ["datacity/city.json"]}
 
 
 def journal():
@@ -175,7 +175,7 @@ def decisions():
     return {"id": "decisions", "title": "Decisions", "icon": "check", "what": "Every yes / no the business asked, with what it would earn and the answer",
             "big": [len(d.get("items", [])), "decisions"],
             "stats": [["open", str(st.get("open", 0))], ["waiting", str(st.get("waiting", 0))], ["answered", str(st.get("yes", 0) + st.get("no", 0) + st.get("done", 0))]],
-            "line": "", "state": "warn" if st.get("open") else "ok", "asof": day(d.get("updated")), "asof_kind": "updated", "href": "../board/",
+            "line": "", "state": "warn" if st.get("open") else "ok", "asof": day(d.get("updated")), "asof_kind": "updated", "href": "../business/plan.html",
             "src": ["business/decisions.json"]}
 
 
@@ -186,9 +186,11 @@ def catalog():
             "big": [int(t.get("tables") or 0), "tables"],
             "stats": [["rows", n_(int(t.get("rows") or 0))], ["districts", str(len(d.get("districts", [])))]],
             "line": ", ".join(f"{k} {v.get('tables', 0)}" for k, v in (d.get("counts") or {}).items()), "state": "ok",
-            "asof": day(d.get("built")), "asof_kind": "built", "href": "../pinakes/", "src": ["pinakes/catalog.json"]}
+            "asof": day(d.get("built")), "asof_kind": "built", "href": "dataroom.html", "src": ["pinakes/catalog.json"]}
 
 
+# 12-18 (owner: "get rid of all this old stuff ... I don't want anything with it"): every card opens a CURRENT page (renaissance/ or a
+# page the Home list keeps), never a retired app (aegis, archive, brain, cities, board, pinakes): guard tests/test_no_old_nav.py
 SOURCES = [price, archive_cov, search, research, orderflow, hubs, brain, city, journal, decisions, catalog]
 
 

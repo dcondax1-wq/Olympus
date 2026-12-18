@@ -44,7 +44,7 @@ const META = {
   money: { name: 'Money', icon: 'i-money', href: 'money.html', inside: 'Payouts \u00b7 cash flow \u00b7 expenses' },
   agency: { name: 'Agency', icon: 'i-agency', href: 'agency.html', inside: 'Leads \u00b7 drafts to OK \u00b7 offers' },
   planner: { name: 'Planner', icon: 'i-planner', href: 'planner.html', inside: 'Today \u00b7 this week \u00b7 tasks' },
-  jarvis: { name: 'JARVIS', icon: 'i-jarvis', href: '../jarvis/', inside: 'Ask anything \u00b7 all apps \u00b7 settings' },
+  jarvis: { name: 'JARVIS', icon: 'i-jarvis', href: 'more.html', inside: 'Ask anything \u00b7 all apps \u00b7 settings' },   // 12-18: the JARVIS tab, never the old JARVIS screen
 };
 let M = null, AGM = null, TASKS = plannerTasks();
 

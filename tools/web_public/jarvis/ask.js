@@ -1,7 +1,7 @@
 /* Ask Jarvis, on every app (team JARVIS 2026-11-20, owner: "Jarvis reachable from every app in one tap"). One self-contained classic
  * script, no dependencies: a small round button (44 px, bottom left, above the safe area) that opens a sheet with the questions that fit
  * THIS page ("on NQ: ask about this account"), answered right there by jarvis/biz.js from the real feeds (the PC report + the site's
- * JSON), dollars first, with the source and its age; "Open Jarvis" carries the question into the full Jarvis (jarvis/?ask=...).
+ * JSON), dollars first, with the source and its age; "Open JARVIS" carries the question into the JARVIS tab (renaissance/more.html?ask=..., 12-18; was jarvis/?ask=...).
  * Read only: it never sends orders, arms or changes anything. Offline: the last PC report this phone saw, with its age.
  *
  *   <script src="../jarvis/ask.js" defer data-app="nq"></script>          the button mounts itself (data-app: the page's app id; else the folder)
@@ -152,7 +152,8 @@
     form.addEventListener('submit', (e) => { e.preventDefault(); const q = inp.value.trim(); if (q) run(q); });
     const out = el('p', 'oly-ask-out'); out.setAttribute('aria-live', 'polite'); out.id = 'oly-ask-out';
     const src = el('p', 'oly-ask-src');
-    const link = el('a', 'oly-ask-open', 'Open Jarvis'); link.href = new URL('./', BASE).href;
+    // 12-18 (owner: "get rid of all this old stuff"): "Open JARVIS" opens the JARVIS tab (renaissance/more.html, it answers ?ask=), never the old screen
+    const link = el('a', 'oly-ask-open', 'Open JARVIS'); link.href = new URL('../renaissance/more.html', BASE).href;
     sheet.append(h, chips, form, out, src, link);
     document.body.append(back, sheet);
     document.addEventListener('keydown', onKey, true);
@@ -161,9 +162,9 @@
     async function run(q) {
       const my = ++n;
       out.textContent = 'Checking…'; src.textContent = '';
-      link.href = new URL('./?ask=' + encodeURIComponent(q.slice(0, 200)), BASE).href;
+      link.href = new URL('../renaissance/more.html?ask=' + encodeURIComponent(q.slice(0, 200)), BASE).href;
       let r;
-      try { r = await answer(q); } catch (_) { r = { text: 'Something went wrong. Open Jarvis for the answer.', src: '' }; }
+      try { r = await answer(q); } catch (_) { r = { text: 'Something went wrong. Open JARVIS for the answer.', src: '' }; }
       if (my !== n || !sheet) return;
       out.textContent = r.text; src.textContent = r.src;
     }

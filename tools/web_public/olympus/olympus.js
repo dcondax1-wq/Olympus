@@ -11,7 +11,7 @@
  *   veil     the branded loading veil: the OLYMPUS seal + the app's name in its colour. ready() fades it (track(renderer) calls it
  *            on the first rendered frame); a script that fails to load, an uncaught error or fail(msg) before ready removes it
  *            and shows one line + Retry. It never takes taps and it lifts by itself after 12 s whatever happens.
- *   seat     opened alone (not framed by Jarvis) the seal sits in the orb's seat (bottom-right) and goes back to ../jarvis/.
+ *   seat     opened alone (not framed by Jarvis) the seal sits in the orb's seat (bottom-right) and goes back to Home (../renaissance/home.html).
  *   perf     track(renderer) keeps three.js's renderer for stats() (draw calls, triangles, geometries, textures, programs);
  *            hidden() is the tab-hidden test every frame loop uses (no frame while the tab is hidden: the iPhone's battery).
  *   power    (2026-11-04, docs/OLYMPUS_PERF.md) saver() = battery saver (the owner's 'olympus.saver' on/off, else auto: battery <= 20% and
@@ -498,7 +498,10 @@
       if (!d.getElementById('olyVeilHide')) { var vs = el('style'); vs.id = 'olyVeilHide'; vs.textContent = 'html[data-oly-veil] main#app > :not(header.top){visibility:hidden}'; (d.head || d.body).appendChild(vs); }
     }
     if (!framed && id && !d.querySelector('.oly-home')) {
-      var a = el('a', 'oly-home'); a.href = me && me.src ? new URL('../jarvis/', me.src).href : '../jarvis/';   // from the kit's own URL: right at any folder depth (agency/offers/) a.setAttribute('aria-label', 'Back to Jarvis'); a.title = 'Back to Jarvis';
+      // 12-18 (owner: "get rid of all this old stuff"): the seal goes back to the new Olympus Home, never the old JARVIS screen; from the kit's
+      // own URL, so it is right at any folder depth (agency/offers/). Guard: tests/test_no_old_nav.py
+      var a = el('a', 'oly-home'); a.href = me && me.src ? new URL('../renaissance/home.html', me.src).href : '../renaissance/home.html';
+      a.setAttribute('aria-label', 'Back to Home'); a.title = 'Back to Home';
       a.appendChild(el('span', 'oly-home-o', 'Ο'));
       d.body.appendChild(a);
       seatWatch(a);

@@ -81,6 +81,7 @@ AREAS["olympus"].append("theme_switch")    # lead 2026-12-17: the light / dark b
 AREAS["olympus"].append("dash_intros")   # owner 2026-12-17: the Trading / Planner / JARVIS tab intros (renaissance/intro.js + intros/)
 AREAS["olympus"].append("open_film")   # owner 2026-12-17: his picked film on every open (home.html #forge; a saved copy in le-film-v1; the animated copy when video is refused; browser, ~40 s)
 AREAS["olympus"].append("home_cards")   # owner 2026-12-17 night: Home = 5 plain cards (renaissance/home.html + home5.js/css; the Deck retired); classic Home = today.html (browser, ~1 min)
+AREAS["olympus"].append("no_old_nav")   # day-1218-oldstuff (owner 12-18 "get rid of all this old stuff"): no way from the current app into an old screen; JARVIS = more.html (voice, ?ask=); old shells forward a person (browser, ~2 min)
 AREAS["olympus"].append("archive_banners")  # day-archive 2026-11-20: the "Archived · data <date>, N days old -> live app" strip on every archived page (tools/archive_banners.py)
 AREAS["olympus"].append("olympus_nav")     # day-a11y 2026-11-21 ORGANIZE: link crawler (no 404), every app <= 2 taps from Home, Home > arena > app on every page, retired -> replacement
 AREAS["olympus"].append("home_six")        # day-a11y 2026-11-22: the app opens on the 6 main dashboards (gate/), More hides the rest, the installed app's launch lands on Home

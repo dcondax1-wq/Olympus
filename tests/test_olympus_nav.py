@@ -207,8 +207,10 @@ def browser():
                 p, o, _ = visit(u, wait="[data-live]")
                 gone[u] = o["url"]
                 p.close()
-            check("d. an old app (Board, Fates, Ares, Help, a group page, retired Delphi) opens the new Olympus Home, saying where it came from",
-                  all(v.startswith("/" + NEWHOME + "?from=" + u.split("/")[0]) for u, v in gone.items()), gone)
+            # 12-18 (owner: no way into an old screen): a group page opens its matching new tab (Trading for the NQ group), the rest Home
+            want = {u: ("/renaissance/trading.html?from=hub" if u == "hub/arena.html?a=nq" else "/" + NEWHOME + "?from=" + u.split("/")[0]) for u in gone}
+            check("d. an old app (Board, Fates, Ares, Help, retired Delphi) opens the new Olympus Home, a group page its new tab, saying where it came from",
+                  all(v.startswith(want[u]) for u, v in gone.items()), gone)
             p, o, _ = visit("delphi/?stay=1")
             check("d. ?stay=1 keeps the old page (nothing deleted)", o["url"].startswith("/delphi/"), o["url"])
             p.close()

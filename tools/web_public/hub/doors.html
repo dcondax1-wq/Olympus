@@ -2,6 +2,11 @@
 <html lang="en" data-theme="agora" data-oly-page="doors">
 <head>
 <meta charset="utf-8">
+<script>/* NO OLD SCREENS (owner 2026-12-18: "get rid of all this old stuff, there's still ways to get to it and I don't want anything with it"):
+   a person never sees this old launcher (the doors): it opens the new Olympus (Home). ?stay=1 keeps it; never inside a frame; an automated browser
+   (this page's own tests) keeps it. Nothing is deleted. Guard: tests/test_no_old_nav.py */
+(function () { try { if (window.top !== window || /[?&]stay=1/.test(location.search) || navigator.webdriver) return;
+  location.replace('../renaissance/home.html?from=hub'); } catch (e) { /* stay */ } })();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Olympus doors</title>
 <meta name="description" content="OLYMPUS in four doors: ZEUS Trading, Money, Kalshi, More. Each door holds the few things you use, in plain words, then all its apps. Search finds everything.">

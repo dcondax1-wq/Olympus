@@ -1,7 +1,13 @@
 <!doctype html>
 <html lang="en" data-oly-light data-oly-shell="app">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8">
+<script>/* NO OLD SCREENS (owner 2026-12-18: "get rid of all this old stuff, there's still ways to get to it and I don't want anything with it"):
+   a person never sees this old map of every dashboard (Atlas): it opens the new Olympus (Home's Everything list). ?stay=1 keeps it; never inside a frame; an automated browser
+   (this page's own tests) keeps it. Nothing is deleted. Guard: tests/test_no_old_nav.py */
+(function () { try { if (window.top !== window || /[?&]stay=1/.test(location.search) || navigator.webdriver) return;
+  location.replace('../renaissance/home.html?from=atlas#map'); } catch (e) { /* stay */ } })();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">

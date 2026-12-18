@@ -47,7 +47,7 @@ export function answer(q, m, R, names) {
   if (!kind) return null;
   if (!m || !m.pc) return { kind, text: 'Your Olympus data is still loading. Ask again in a few seconds.', sources: [] };
   const bot = (names && names.bot) || 'Zlarior';
-  const down = m.pc.state === 'down';
+  const down = m.pc.state === 'down' && !m.pc.planned;   // 12-18: a planned PC-off day (pc_off.json) is no 'Heads up' alarm and no restart advice
   const pcLine = down ? ` Heads up: ${m.pc.label}. At the PC, double-click BOTS_BACK.bat.` : '';
   const out = (text, which) => ({ kind, text, sources: src(m, R, which) });
   if (kind === 'attention') {
@@ -89,7 +89,7 @@ export function answer(q, m, R, names) {
       + (M.drafts && M.drafts.n ? ` ${M.drafts.n} draft expense${M.drafts.n === 1 ? '' : 's'} (${R.usd(M.drafts.total)}) wait for your OK.` : ''), ['money']);
   }
   if (kind === 'bot') {
-    return out(`${bot}: ${m.pc.label}. ` + (down ? 'At the PC, double-click BOTS_BACK.bat (Telegram /restart only reaches a running server). Then type your live phrase for the eval yourself.' : (m.pc.modelState || m.pc.sub || '')), ['pc']);
+    return out(`${bot}: ${m.pc.label}. ` + (m.pc.planned && m.pc.state === 'down' ? 'Off today on purpose: the bots are not trading, no alarm.' : down ? 'At the PC, double-click BOTS_BACK.bat (Telegram /restart only reaches a running server). Then type your live phrase for the eval yourself.' : (m.pc.modelState || m.pc.sub || '')), ['pc']);
   }
   if (kind === 'machine') {
     const o = m.ops || {};

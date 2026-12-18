@@ -23,6 +23,57 @@
     var top1 = (w.location.href.indexOf(root) === 0 ? w.location.href.slice(root.length) : '').split(/[\/?#]/)[0];
     if (top1 && !/\./.test(top1) && !KEEP.test(top1)) { try { w.OLYMPUS_GATE_NAV = 1; w.location.replace(GATE + '?from=' + encodeURIComponent(top1)); return; } catch (e) {} }
   }
+  /* NO OLD SCREENS FOR A PERSON (owner 2026-12-18: "get rid of all this old stuff, there's still ways to get to it and I don't want anything
+     with it"): on the pages the new Home still lists (nq, journal, kalshi, ledger, settings ...) every way out leads into the new Olympus.
+     Any link into an old screen (the old JARVIS, gate/, hub/, atlas/, the Zenith root, omega/, world/, a retired app) is pointed at its new
+     page, also links a page builds later; the crumb's group opens the matching new tab; "Go to" opens Home's Everything list (no old sheet).
+     Automation (these pages' own tests: navigator.webdriver) and ?stay=1 keep the old nav. Guard: tests/test_no_old_nav.py. */
+  var PERSON = !framed && !/[?&]stay=1/.test(w.location.search || '') && !(w.navigator && w.navigator.webdriver);
+  var RP = (function () { try { return new w.URL(root).pathname; } catch (e) { return '/'; } })();
+  var NEWTAB = { nq: 'renaissance/trading.html', trading: 'renaissance/trading.html', zeus: 'renaissance/trading.html', money: 'renaissance/money.html',
+    markets: 'renaissance/data.html', data: 'renaissance/data.html', jarvis: 'renaissance/more.html', agency: 'renaissance/agency.html',
+    business: 'renaissance/agency.html', planner: 'renaissance/planner.html', life: 'renaissance/planner.html', kalshi: 'kalshi/' };
+  var NEWAPP = { trading: 'renaissance/trading.html', aegis: 'renaissance/bots.html', board: 'business/plan.html', brain: 'nq/brains.html', archive: 'oracle/',
+    cities: 'renaissance/data.html', datacity: 'renaissance/data.html', pinakes: 'renaissance/dataroom.html' };   // a retired app with one clear new page
+  /* the new page for an old screen's address, '' when the address is not an old screen (a current page, a file, another site) */
+  function oldTo(href) {
+    var u; try { u = new w.URL(href, w.location.href); } catch (e) { return ''; }
+    if (u.origin !== w.location.origin || u.pathname.indexOf(RP) !== 0) return '';
+    var p = u.pathname.slice(RP.length), top = p.split('/')[0], file = p.slice(top.length + 1);
+    var arg = function (k) { var m = new RegExp('[?&]' + k + '=([^&#]*)').exec(u.search || ''); return m ? m[1] : ''; };
+    if (p === '' || p === 'index.html') return root + 'renaissance/home.html';                         // the old Zenith root
+    if (top === 'jarvis') {                                                                              // the old JARVIS screen -> the JARVIS tab
+      if (file && file !== 'index.html') return '';
+      var ask = arg('ask'); return root + 'renaissance/more.html' + (ask ? '?ask=' + ask : /^#push/i.test(u.hash || '') ? '#alerts' : '');
+    }
+    if (top === 'hub') return root + (file === 'arena.html' ? NEWTAB[arg('a')] || 'renaissance/home.html#map' : file === 'zeus.html' ? 'renaissance/trading.html' : 'renaissance/home.html#map');
+    if (/^(gate|atlas|omega|world)$/.test(top)) return root + 'renaissance/home.html' + (top === 'gate' && !/^#az/.test(u.hash || '') ? '' : '#map');
+    if (!top || /\./.test(top) || KEEP.test(top) || top === 'aether') return '';
+    if (file && !/\.html$/.test(file)) return '';                    // a data file in an old folder (json, js, a picture): not a screen
+    return root + (NEWAPP[top] || 'renaissance/home.html#map');        // a retired app (it would forward to Home anyway): its new page, else the map of everything
+  }
+  function fixLink(a) {
+    var h = a && a.getAttribute && a.getAttribute('href'); if (!h || /^(#|javascript:|mailto:|tel:|sms:|data:|blob:)/i.test(h)) return;
+    var to = oldTo(h); if (!to) return;
+    a.setAttribute('href', to); if (!a.hasAttribute('data-gn-was')) a.setAttribute('data-gn-was', h.slice(0, 160));
+  }
+  function fixAll(n) {
+    if (!PERSON || !n || n.nodeType !== 1) return;
+    if (n.tagName === 'A') fixLink(n);
+    var l = n.querySelectorAll ? n.querySelectorAll('a[href]') : []; for (var i = 0; i < l.length; i++) fixLink(l[i]);
+  }
+  function watchLinks() {
+    if (!PERSON) return;
+    fixAll(d.documentElement);
+    if (!w.MutationObserver) return;
+    new w.MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) {
+        var m = ms[i];
+        if (m.type === 'attributes') { if (m.target && m.target.tagName === 'A') fixLink(m.target); }
+        else for (var j = 0; j < m.addedNodes.length; j++) fixAll(m.addedNodes[j]);
+      }
+    }).observe(d.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
+  }
   var appId = (function () {
     var a = me && me.getAttribute('data-app'); if (a) return a;
     var o = d.querySelector('script[data-app]'); if (o) return o.getAttribute('data-app');
@@ -44,7 +95,7 @@
   function backIcon() { var s = sv('svg', { 'class': 'gn-ic', viewBox: '0 0 24 24', 'aria-hidden': 'true' }); s.appendChild(sv('path', { d: 'M15 5l-7 7 7 7' })); return s; }
 
   if (appId !== 'hub' && appId !== 'arena-page') remember(appId);
-  w.OLYMPUS_GATE_NAV = { v: 1, gate: GATE, app: appId, open: function () { openSheet(null); }, close: closeSheet, placed: function () { return S.placed; } };
+  w.OLYMPUS_GATE_NAV = { v: 1, gate: GATE, app: appId, open: function () { openSheet(null); }, close: closeSheet, placed: function () { return S.placed; }, person: PERSON, oldTo: oldTo };
   if (framed) return;
 
   /* ------------------------------------------------------------------------------------------ the look (AGORA tokens, with their values as fallbacks) */
@@ -114,7 +165,7 @@
     var b = el('button', 'gn-go' + (iconOnly ? ' gn-icon' : '')); b.type = 'button';
     b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-label', 'Go to another app'); b.setAttribute('data-gn', 'go');
     b.appendChild(searchIcon()); if (!iconOnly) b.appendChild(el('span', '', 'Go to'));
-    b.addEventListener('click', function () { openSheet(b); });
+    b.addEventListener('click', function () { if (PERSON) { w.location.href = GATE + '#map'; return; } openSheet(b); });   // a person: Home's Everything list
     return b;
   }
   function toGate(a, arrowText) {   // an existing back link becomes the way home (the Gate)
@@ -141,7 +192,7 @@
     var X = C.arenaCrumb ? C.arenaCrumb(appId) : null;
     if (appId === 'arena-page' && C.arena) {   // hub/arena.html?a=<arena>: Home > the arena (this page)
       var m = /[?&]a=([a-z]+)/.exec(w.location.search || ''), A = m ? C.arena(m[1]) : null;
-      if (A) { K = S.crumbs; K.hub.textContent = A.name; K.hub.href = w.location.href; K.hub.setAttribute('aria-current', 'page'); K.s1.className = 'gn-sep'; fitCrumbs(); }
+      if (A) { K = S.crumbs; K.hub.textContent = A.name; K.hub.href = PERSON ? oldTo(w.location.href) || GATE : w.location.href; K.hub.setAttribute('aria-current', 'page'); K.s1.className = 'gn-sep'; fitCrumbs(); }
       return;
     }
     var P = spotHere(C), PA = P ? C.arena(P.arena) : null;   // day-olyorg: a page inside an app (Market Brain, My MFFU Accounts, Bot brains) reads Home > its group > its name, as on Home and the map
@@ -151,6 +202,7 @@
     else if (C.crumbOf) { var c = C.crumbOf(appId); if (c) { H = C.hub(c.hub); href = root + c.path; label = c.app; } }
     plainTitle(C);
     if (!H) return;
+    if (PERSON) href = oldTo(href) || href;   // a person: the matching new tab, never hub/arena.html
     facts(C);
     K.hub.textContent = H.name; K.hub.href = href; K.hub.title = H.name + (H.line ? ': ' + H.line : ': every app in this arena');
     K.s1.className = 'gn-sep';
@@ -405,7 +457,7 @@
   }
   w.addEventListener('pageshow', function (e) { if (e.persisted) closeSheet(); });
 
-  var go = function () { try { place(); } catch (e) { /* the app works without it */ } };
+  var go = function () { try { place(); } catch (e) { /* the app works without it */ } try { watchLinks(); } catch (e) { /* the links stay as they are */ } };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', go); else go();
 
   // FX3D (night-fx3d 2026-12-07): pages that load gate-nav but not a11y.js (a11y.js loads it there) get olympus/btn3d.js too, after load, on idle

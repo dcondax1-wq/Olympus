@@ -26,6 +26,12 @@
   const REPOST_MS = 30 * 60 * 1000;
   const KEY_RX = /^[A-Za-z0-9_-]{87}$/;
   const enc = new TextEncoder();
+  // 12-18 (owner: "get rid of all this old stuff"): the card also lives on the new JARVIS tab (renaissance/more.html, More > Settings,
+  // host data-push-always) since a person never sees the old JARVIS home again. There it uses the SAME Olympus notifications worker as
+  // before (jarvis/sw.js + push-sw.js, scope jarvis/, found by its scope; installed only once he has allowed notifications), so a phone
+  // already set up keeps its subscription. On a jarvis/ page (the old home, the tests' harness) nothing changes.
+  const BASE = (function () { try { return new URL('./', document.currentScript.src).href; } catch (e) { return new URL('./', location.href).href; } })();
+  const OWN = location.href.indexOf(BASE) === 0;
   let host = null, st = { state: 'loading' }, busy = false, lastCheck = 0, poll = 0, updTries = 0;
 
   const store = {
@@ -80,7 +86,15 @@
     return { ios, standalone, can, device: /iPad/.test(ua) ? 'iPad' : ios ? 'iPhone' : /Android/.test(ua) ? 'Android' : 'computer' };
   }
   const later = (ms) => new Promise((ok) => setTimeout(ok, ms));
-  async function registration() {
+  async function registration(make) {
+    if (!OWN) {
+      try {
+        const r = await navigator.serviceWorker.getRegistration(BASE);
+        if (r && r.scope === BASE) return r;
+      } catch (e) { /* below */ }
+      if (!make) return null;
+      try { return await navigator.serviceWorker.register(BASE + 'sw.js', { scope: BASE }); } catch (e) { return null; }
+    }
     try {
       const r = await navigator.serviceWorker.getRegistration('./');
       if (r) return r;
@@ -160,7 +174,8 @@
     if (E.ios && !E.standalone) return set({ state: 'homescreen' });
     const perm = Notification.permission;
     if (perm === 'denied') return set({ state: 'blocked' });
-    const reg = await registration();
+    const reg = await registration(perm === 'granted');
+    if (!reg && !OWN && perm !== 'granted') { const wp0 = await pcKeys(); return set({ state: wp0 ? 'ready' : 'nopc', wp: wp0 }); }   // Allow installs it
     if (!reg || !reg.pushManager) return set({ state: 'unsupported' });
     let sub = null;
     try { sub = await reg.pushManager.getSubscription(); } catch (e) { sub = null; }
@@ -278,7 +293,8 @@
   function buttons(state) {
     if (state === 'ready' || state === 'nopc' || state === 'finish' || state === 'off' || state === 'update') {
       return '<button type="button" data-push="allow">' + (state === 'finish' ? 'Finish' : state === 'update' ? 'Try again' : 'Allow notifications') + '</button>'
-        + (state === 'ready' || state === 'nopc' || state === 'off' ? '<button type="button" class="alt" data-push="later">Not now</button>' : '');
+        // "Not now" only where the card can go away: on More > Settings (data-push-always) it is the settings row itself, always shown
+        + ((state === 'ready' || state === 'nopc' || state === 'off') && !(host && host.hasAttribute('data-push-always')) ? '<button type="button" class="alt" data-push="later">Not now</button>' : '');
     }
     if (state === 'asking') return '<button type="button" disabled>Allow notifications</button>';
     if (state === 'on') return '<button type="button" class="alt" data-push="test">Send a test</button><button type="button" class="alt" data-push="off">Turn off</button>';
@@ -290,8 +306,9 @@
   // PC lost this phone). Turning it off later: iPhone Settings, Notifications, Olympus.
   const SNOOZE_MS = 7 * 86400 * 1000, ON_SHOW_MS = 86400 * 1000;
   function quiet(state) {
-    // Settings -> "Open the notifications card" (../jarvis/#pushCard): always show it, so "Send a test" is one tap away (owner 2026-11-20)
-    if (location.hash === '#pushCard' && state !== 'loading') return false;
+    // Settings -> "Open the notifications card" (#pushCard / More's #alerts) and More's own card (data-push-always): always shown, so
+    // "Send a test" is one tap away (owner 2026-11-20)
+    if ((location.hash === '#pushCard' || location.hash === '#alerts' || (host && host.hasAttribute('data-push-always'))) && state !== 'loading') return false;
     const s0 = store.get(), now = Date.now();
     if ((state === 'ready' || state === 'nopc' || state === 'off') && +s0.later > now) return true;
     if (state === 'on' && +s0.onAt > 0 && now - +s0.onAt > ON_SHOW_MS) return true;
@@ -311,7 +328,7 @@
       + '</div>' + (b ? '<div class="pushc-b">' + b + '</div>' : '') + '</section>';
     if (host.__html !== html) { host.innerHTML = html; host.__html = html; }
     host.hidden = st.state === 'loading' || quiet(st.state);
-    if (!host.hidden && location.hash === '#pushCard' && !host.__shown) { host.__shown = true; try { host.scrollIntoView({ block: 'center' }); } catch (e) { /* fine */ } }
+    if (!host.hidden && (location.hash === '#pushCard' || location.hash === '#alerts') && !host.__shown) { host.__shown = true; try { host.scrollIntoView({ block: 'center' }); } catch (e) { /* fine */ } }
     host.dataset.state = st.state;
   }
   function set(next) { st = next; render(); return st; }

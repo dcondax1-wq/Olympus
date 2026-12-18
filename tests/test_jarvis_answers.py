@@ -280,10 +280,10 @@ BANK = [
     ("f1", "where's the journal", [r"journal"], r"journal/", []),
     ("f2", "open the research lab", [r"research|oracle"], r"oracle/", []),
     ("f3", "where can I see every trade", [r"trade"], r"trading/|journal/", []),
-    ("f4", "open cities", [r"cit"], r"cities/", []),
+    ("f4", "open cities", [r"cit"], r"renaissance/data\.html", []),   # 12-18: the cities are retired: the Data tab
     ("f5", "what did we test about VWAP", [r"VWAP"], None, []),
     ("f6", "find the FOMC study", [r"FOMC"], None, []),
-    ("f7", "open full jarvis", [r"jarvis"], r"jarvis/", []),
+    ("f7", "open full jarvis", [r"jarvis"], r"renaissance/more\.html", []),   # 12-18: the JARVIS tab, never the old JARVIS screen
     ("f8", "where are the payouts", [r"payout"], rf"{MFFU}|nq/payouts\.html", []),
 ]
 

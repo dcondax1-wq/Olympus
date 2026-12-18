@@ -34,9 +34,12 @@ export const PAGES = {
   activity: ['renaissance/activity.html', 'Activity'], decide: ['business/plan.html#decide', 'Decide'], kalshi: ['kalshi/', 'Kalshi'],
   settings: ['settings/', 'Settings'], names: ['renaissance/more.html#settings', 'Names'], alerts: ['nq/alerts.html', 'Alerts'],
   orderflow: ['nq/orderflow.html', 'Order flow'], market: ['nq/market.html', 'Market Brain'], journal: ['journal/', 'Journal'],
-  oracle: ['oracle/', 'Research lab'], trades: ['trading/', 'Every trade'], cities: ['cities/', 'Cities'], jarvis: ['jarvis/', 'Full JARVIS'],
-  payouts: ['nq/payouts.html', 'Payouts'], nq: ['nq/', 'NQ bots'], more: ['renaissance/more.html', 'JARVIS tab'],
+  oracle: ['oracle/', 'Research lab'], trades: ['journal/', 'Trade journal'], cities: ['renaissance/data.html', 'Data'], jarvis: ['renaissance/more.html', 'JARVIS'],
+  payouts: ['nq/payouts.html', 'Payouts'], nq: ['nq/', 'NQ bots'], more: ['renaissance/more.html', 'JARVIS tab'], push: ['renaissance/more.html#alerts', 'Phone notifications'],
 };
+/* 12-18 (owner: "get rid of all this old stuff ... I don't want anything with it"): every page above is a CURRENT page (the new Olympus or a page
+   its Home lists); the old JARVIS screen, the old trades page and the cities are retired. A search hit opens only such a page (hitLink). */
+const CURRENT = /^(renaissance|nq|journal|ledger|planner|business|oracle|settings|kalshi|agency|widget|pc)$/;
 const link = (id) => (PAGES[id] ? { href: ROOT + PAGES[id][0], label: PAGES[id][1], id } : null);
 
 /* MFFU rules (docs/ACCOUNT_RULES.md, checked 2026-11-20; the owner's real prices; source of truth research/lit/mffu_rules.json) */
@@ -178,14 +181,14 @@ const NAV = [
   ['cities', R('\\bcit(y|ies)\\b')], ['nq', R('\\b(nq|bot) (page|app)\\b')],
 ];
 const DESC = {
-  home: 'every account, the bots and what needs you', jarvis: 'voice, the core and every answer', mffu: 'every account, its payout and its 7-day clock',
+  home: 'every account, the bots and what needs you', jarvis: 'ask anything, by voice or text', mffu: 'every account, its payout and its 7-day clock',
   payouts: 'the payout tracker', chart: 'the live NQ chart with every bot trade on it', orderflow: 'the order book and the tape', market: 'rates, liquidity, fear',
   bots: 'both bots, armed or not, what each waits for', trades: 'every real trade', trading: 'the two bots in two words', journal: 'every trade with its chart',
   oracle: 'backtests and strategy tests', ledger: 'real payouts, costs and receipts', money: 'the four money buckets and taxes', planner: 'your day and week plan, tasks and deadlines',
   caller: 'the call copilot with the script', leads: 'every lead by town, the hot ones first', offers: 'your price list', demos: 'the 3D demo sites to show a prospect',
   factory: 'every site the factory built', audits: 'website checks', expert: 'the playbooks', agency: 'leads, pipeline, offers and next steps', kalshi: 'the Kalshi bot',
   alerts: 'trade alerts by Telegram and the app', settings: 'looks, alerts, the PC link', activity: 'everything that happened', decide: 'the open decisions',
-  cities: 'the cities', nq: 'the NQ bots', names: 'your name, the bot name and the agency name', more: 'the JARVIS tab',
+  cities: 'the market data (the 3D cities are retired)', nq: 'the NQ bots', names: 'your name, the bot name and the agency name', more: 'the JARVIS tab',
 };
 
 /* each intent: [id, test(q) -> bool]; the first that fits answers (match() is instant, no data) */
@@ -232,7 +235,7 @@ const A = {};
 A.nav_add = () => done('Add it in the Planner: tap + on the Today view. It stays on this phone.', link('planner'));
 A.names = () => { const n = names(); return done(`The bot is called ${n.bot} and the agency ${n.agency}. Change either name on the JARVIS tab under Settings (kept on this phone).`, link('names'), [link('settings')]); };
 A.settings = (q) => {
-  if (has(N(q), '\\b(notifications|alerts)\\b')) return done('Alerts: trade alerts by Telegram and the app, and phone notifications. Open Alerts to turn them on.', link('alerts'), [link('settings')]);
+  if (has(N(q), '\\b(notifications|alerts)\\b')) return done('Alerts: trade alerts by Telegram and the app, and phone notifications. Open Alerts for the bot notices; phone notifications are on the JARVIS tab under Settings.', link('alerts'), [link('push'), link('settings')]);
   return done('Looks, alerts and the PC link are in Settings.', link('settings'), [link('names')]);
 };
 A.nav = async (q) => {
@@ -543,7 +546,7 @@ A.bots = async (q) => {
     const ks = who ? [who] : ['lit', 'atlas'];
     return done(ks.map((k) => `${nm(k)}: ${cards[k].waiting || 'no word'}`).join(' ') + age, link('bots'));
   }
-  const st = m.pc.state === 'down' ? `${m.pc.label}: at the PC, double-click BOTS_BACK.bat.` : m.pc.state === 'trade' ? 'A bot is in a trade right now.' : m.pc.state === 'flat' ? 'The bots are running, live and flat.' : 'No word from the PC yet.';
+  const st = m.pc.state === 'down' && m.pc.planned ? 'PC off today (your choice): the bots are not trading, no alarm.' : m.pc.state === 'down' ? `${m.pc.label}: at the PC, double-click BOTS_BACK.bat.` : m.pc.state === 'trade' ? 'A bot is in a trade right now.' : m.pc.state === 'flat' ? 'The bots are running, live and flat.' : 'No word from the PC yet.';
   return done(`${st} ${m.ops && m.ops.has ? m.ops.text + '.' : ''} ${armLine()}${age}`.replace(/\s+/g, ' '), L);
 };
 
@@ -611,10 +614,10 @@ async function search(q) {
   const se = await searchP; if (!se) return [];
   try { const S = await import('./search.js'); const pa = S.parseAsk ? S.parseAsk(q) : null; return se.search(pa ? pa.q : q, { n: 3, prefer: pa ? pa.prefer : undefined }) || []; } catch (e) { return []; }
 }
-const hitLink = (h) => { const id = String(h.open || ''); if (!/^[a-z0-9-]{1,40}$/.test(id)) return null; return { href: ROOT + id + '/' + (h.route ? String(h.route).replace(/^[/]+/, '') : ''), label: txt(h.title, 40) }; };
+const hitLink = (h) => { const id = String(h.open || ''); if (!/^[a-z0-9-]{1,40}$/.test(id) || !CURRENT.test(id)) return null; return { href: ROOT + id + '/' + (h.route ? String(h.route).replace(/^[/]+/, '') : ''), label: txt(h.title, 40) }; };
 async function fallback(q) {
   const hits = await search(q);
-  if (!hits.length) return done('I do not have that one yet. Try "accounts", "what\'s on today", "agency leads", "Kalshi" or "MFFU rules".', link('jarvis'));
+  if (!hits.length) return done('I do not have that one yet. Try "accounts", "what\'s on today", "agency leads", "Kalshi" or "MFFU rules".', link('home'));
   const ls = hits.map(hitLink).filter(Boolean);
   const text = `Closest matches: ${hits.map((h) => `${txt(h.title, 60)} (${txt(h.label || h.kind, 20)})${h.text ? ': ' + txt(h.text, 90) : ''}`).join('; ')}.`;
   return { text, link: ls[0] || null, links: ls, intent: 'search' };

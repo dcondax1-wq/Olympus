@@ -4,7 +4,7 @@ PC's ntfy post served from a stub built on tests/fixtures/jarvis_zeus_lite.json 
   a. the file: a classic script, no network at load, Safari 15 safe (no lookbehind), text through textContent only
   b. the button: one 44 x 44 button on the NQ page, inside the screen, its name says the page ("Ask Jarvis about NQ")
   c. the sheet: a dialog "Ask Jarvis · on NQ" with the page's questions first; "In a trade?" answers from the PC report ($ first,
-     the source and its age); a question it does not know points to Jarvis; "Open Jarvis" carries the question
+     the source and its age); a question it does not know points to Jarvis; "Open JARVIS" carries the question (to the JARVIS tab)
   d. Escape closes it and gives the focus back to the button; Tab stays inside the sheet
   e. offline: the last PC report this phone saw answers, said to be a saved copy
   f. Jarvis opened with ?ask=...: answers it once and cleans the address
@@ -113,7 +113,8 @@ def main():
             check("c. 'In a trade?' answers from the PC report, $ first, with the source and its age",
                   out.startswith("ATLAS 25K: YES, short 1 micro from 26,380.75, about +$181 open right now") and re.match(r"Source: PC report, 5 min ago", srcl), (out, srcl))
             check("c. biz.js is downloaded only once the sheet asks (nothing extra on the page's first load)", n_before == 0 and len(bizreq) == 1, (n_before, bizreq))
-            check("c. 'Open Jarvis' carries the question", p.locator(".oly-ask-open").get_attribute("href").endswith("/jarvis/?ask=Is%20ATLAS%20in%20a%20trade%3F"), p.locator(".oly-ask-open").get_attribute("href"))
+            check("c. 'Open JARVIS' carries the question into the JARVIS tab (renaissance/more.html?ask=, never the old JARVIS screen: owner 12-18)",
+                  p.locator(".oly-ask-open").get_attribute("href").endswith("/renaissance/more.html?ask=Is%20ATLAS%20in%20a%20trade%3F"), p.locator(".oly-ask-open").get_attribute("href"))
             p.locator(".oly-ask-form input").fill("what is the meaning of life")
             p.locator(".oly-ask-form button").tap()
             p.wait_for_function("() => /open Jarvis/i.test(document.getElementById('oly-ask-out').textContent)", timeout=10000)

@@ -5,7 +5,8 @@ the first screen of every launch) and renaissance/home.html (Home), shared parts
 
 a. static: the film's script is the first script in <head> (once per launch = sessionStorage 'ren.intro', never with reduced motion, never
    for an automated browser unless ?intro=1, ?intro=0 = never, ends by 2.25 s, a tap skips and its click opens nothing); pulse.css has the
-   OLYMPUS NIGHT tokens and a reduced-motion block; both pages load pulse.css + pulse.js and link Ops to ../aegis/ops.html; text only.
+   OLYMPUS NIGHT tokens and a reduced-motion block; both pages load pulse.css + pulse.js and link Ops to Bots HQ (bots.html; 12-18: never
+   the retired aegis/ops.html); text only.
 b. node: ops() from the PC's live report (bot running / bars fresh / market closed / bars stale / NinjaTrader closed / armed n of m / old
    report / no report) and pulse derive() (today's $ from the report, the ATLAS first payout $1,350 line, nothing invented).
 c. browser on a FIXTURE PC report (made-up numbers): the opener and Home at 390 and 375 (0 page errors, no sideways scroll, 44 px taps on the
@@ -61,9 +62,9 @@ def static():
           all(c in css.lower() for c in ("#121518", "#2f3235", "#3b3e41", "#7a7d80", "#f1c14b", "#77db89", "#000")) and "@keyframes riArt" in css
           and "@media (prefers-reduced-motion: reduce)" in css and not re.search(r"#(8b5a2b|a0522d|6b8e23|808000|556b2f)", css, re.I))
     for name, h in (("index.html", idx), ("today.html", home)):   # today.html = the classic Home since the Deck became Home (12-17)
-        check(f"a. {name}: pulse.css + pulse.js + ren-live (early draw), the money line slots, Ops -> ../aegis/ops.html",
+        check(f"a. {name}: pulse.css + pulse.js + ren-live (early draw), the money line slots, Ops -> Bots HQ (bots.html, not the retired aegis/ops.html)",
               'href="pulse.css?v=' in h and 'src="pulse.js?v=' in h and "data-ren-early" in h and 'id="pulse"' in h and 'id="pzToday"' in h
-              and 'id="pzBots"' in h and 'id="pzPay"' in h and re.search(r'<a class="ops" id="ops" href="\.\./aegis/ops\.html"', h))
+              and 'id="pzBots"' in h and 'id="pzPay"' in h and re.search(r'<a class="ops" id="ops" href="bots\.html"', h))
     check("a. Home (design 8, day-home8 2026-12-10): the timeline first screen, then the money line, then the briefing; the headline only shows when the bot is down",
           0 < home.find('id="h8Tl"') < home.find('id="pulse"') < home.find('id="hBrief"') and 'id="hHead"' in home and "hidden>" in home[home.find('id="hHead"'):home.find('id="hHead"') + 200])
     hosts = sorted(set(u for t in (js, css) for u in re.findall(r"https?://[^\s\"'`)<>]+", t)))

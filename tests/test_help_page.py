@@ -122,8 +122,8 @@ def part_b():
           js.count("fetch(") == 1 and "fetch('help.json" in js and "POST" not in js and "localStorage" not in js
           and not re.search(r'<script src="https?:', html) and [x for x in re.findall(r'<script src="([^"]+)"', html) if not re.match(r"\.\./olympus/(warp|themes|gate-nav)\.js\?v=", x)] == ["help.js?v=10"], re.findall(r'<script src="([^"]+)"', html))   # + the world-to-world jump (olympus/warp.js, tests.test_warp) + the OLYMPUS look (olympus/themes.js, day-manual NAV 2026-11-20) + back / Home (olympus/gate-nav.js, ORGANIZE 2026-11-21)
     z, dr, biz = rd(HUB, "zeus.html"), rd(HUB, "doors.html"), rd(WEB, "business", "index.html")
-    check("b. linked: ZEUS (a Help button), the Doors page (top + bottom), Business (a Help card)",
-          '<a href="help.html" id="helpBtn">Help</a>' in z and 'id="helpLink"' in dr and dr.count('href="help.html"') >= 2 and 'href="../hub/help.html"' in biz)
+    check("b. linked: ZEUS (a Help button), the Doors page (top + bottom); Business no longer links into the old hub (owner 12-18: no way into an old screen)",
+          '<a href="help.html" id="helpBtn">Help</a>' in z and 'id="helpLink"' in dr and dr.count('href="help.html"') >= 2 and 'hub/help.html' not in biz)
     a, b = rd(WEB, "olympus", "doors.js"), rd(ROOT, "web_next", "js", "next", "doors.js")
     check("b. olympus/doors.js = web_next/js/next/doors.js", a == b)
     script = ("const D = require(process.argv[1]); const L = require(process.argv[2]); const H = require(process.argv[3]); const J = require(process.argv[4]);"
