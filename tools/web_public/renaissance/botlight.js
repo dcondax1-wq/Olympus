@@ -43,8 +43,11 @@
     return ids.map((k) => ({ id: k, name: nameOf(k), on: !!ar[k][0], armed: !!ar[k][0] && !!ar[k][1] }));
   }
 
-  /** the light from the newest core post. heardT = when ntfy got it (the PC's post time); nowS = now. Pure. */
-  function model(core, heardT, nowS) {
+  /** 'YYYY-MM-DD' in New York for epoch seconds ('' when Intl fails) */
+  function etDay(t) { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(t * 1000)); } catch (e) { return ''; } }
+  /** the light from the newest core post. heardT = when ntfy got it (the PC's post time); nowS = now; offDays = pc_off.json's days (the
+   *  owner switched the PC off on purpose: a silent PC on such a day is grey 'PC off (your choice)', never red). Pure. */
+  function model(core, heardT, nowS, offDays) {
     const now = num(nowS) || Date.now() / 1000;
     if (!isObj(core) || !num(heardT)) return { lvl: 'wait', word: 'Checking', text: 'Checking the bot…', aria: 'Checking whether the bot is on.', why: [], has: false };
     const rp = obj(core.reporter), pc = obj(core.pc), probs = (Array.isArray(rp.problems) ? rp.problems : []).map(String);
@@ -63,6 +66,10 @@
     const late = age > nx + GRACE_S, silent = age >= SILENT_S;
     const stale = rp.market_open === true && (probs.includes('feed_stale') || String(obj(core.pc_verdict).code) === 'FEED');
     const due = heardT + nx, base = { has: true, age, nx, due, over: Math.max(0, now - due), acc, arm, stale, late, silent, stopped: !!stopped, off };
+    if (silent && Array.isArray(offDays) && offDays.map(String).includes(etDay(now))) {
+      return { ...base, lvl: 'idle', word: 'PC off', text: `PC off today (your choice) · last heard ${ago(age)}`, why: ['planned off'], planned: true,
+        aria: `The PC is off today on purpose (your choice). Last heard from it ${ago(age)}. Tap for details.` };
+    }
     if (off.length) {
       const tail = late ? ` · ${ago(age)}` : '';
       return { ...base, lvl: 'bad', word: 'Bot OFF', text: `Bot OFF · ${off[0]}${tail}`, why: off,
@@ -87,9 +94,10 @@
   /** the detail sheet's rows [{k, v, lvl}] from the stored state {core, heardT, ext, mode}. Pure. */
   function detail(st, nowS) {
     const now = num(nowS) || Date.now() / 1000, s = obj(st), core = obj(s.core), rp = obj(core.reporter), x = obj(s.ext);
-    const m = model(s.core, s.heardT, now), rows = [];
+    const m = model(s.core, s.heardT, now, s.off), rows = [];
     if (!m.has) return { m, rows: [{ k: 'PC report', v: 'Nothing heard from the PC yet on this phone.', lvl: 'wait' }] };
-    rows.push({ k: 'Last heard', v: `${ago(m.age)} (${clock(s.heardT)})`, lvl: m.silent ? 'bad' : m.late ? 'late' : 'ok' });
+    if (m.planned) rows.push({ k: 'Today', v: 'PC off on purpose (your choice): no alarm', lvl: '' });
+    rows.push({ k: 'Last heard', v: `${ago(m.age)} (${clock(s.heardT)})`, lvl: m.planned ? '' : m.silent ? 'bad' : m.late ? 'late' : 'ok' });
     rows.push({ k: 'Next check-in', v: m.over > 0 ? `overdue by ${mins(m.over)} (was due ${clock(m.due)})` : `by ${clock(m.due)} (in ${mins(m.due - now)})`, lvl: m.over > GRACE_S ? 'late' : '' });
     if (m.stopped) rows.push({ k: 'Stopped', v: `${String(core.stop[1] || 'stopped')} · ${clock(core.stop[0])}`, lvl: 'bad' });
     rows.push({ k: 'Bot', v: obj(core.pc).running === false ? 'stopped' : obj(core.pc).running === true ? 'running' : 'no word', lvl: obj(core.pc).running === false ? 'bad' : obj(core.pc).running ? 'ok' : '' });
@@ -233,7 +241,7 @@
 .bl-ops{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:14px;border:1px solid var(--bl-line);color:var(--bl-ink);text-decoration:none;font-weight:700}
 .bl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}`;
 
-  const S = { core: null, heardT: 0, id: '', ext: {}, mode: 'idle', keys: [], feed: null, ac: null, poll: 0, retry: 0, tick: 0, watch: 0, last: 0, seen: new Set(), q: Promise.resolve(), lvl: '', back: 30000 };
+  const S = { core: null, heardT: 0, id: '', ext: {}, mode: 'idle', keys: [], feed: null, ac: null, poll: 0, retry: 0, tick: 0, watch: 0, last: 0, seen: new Set(), q: Promise.resolve(), lvl: '', back: 30000, off: null };
   const nowS = () => Date.now() / 1000;
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   function load() {
@@ -265,7 +273,7 @@
     } catch (e) { /* keep */ }
   }
   function render() {
-    const m = model(S.core, S.heardT, nowS());
+    const m = model(S.core, S.heardT, nowS(), S.off);
     for (const b of pills) {
       b.dataset.lvl = m.lvl; b.dataset.live = S.mode === 'live' ? '1' : '0';
       const parts = m.text.split(' · '), w = b.querySelector('.bl-w'), r = b.querySelector('.bl-r');
@@ -277,7 +285,7 @@
     if (veil && !veil.hidden) fillSheet();
   }
   function fillSheet() {
-    const d = detail({ core: S.core, heardT: S.heardT, ext: S.ext, mode: S.mode }, nowS());
+    const d = detail({ core: S.core, heardT: S.heardT, ext: S.ext, mode: S.mode, off: S.off }, nowS());
     sheet.dataset.lvl = d.m.lvl;
     sheet.querySelector('h2').textContent = d.m.word === 'Checking' ? 'Checking the bot' : d.m.word;
     sheet.querySelector('.bl-sub').textContent = d.m.has ? d.m.aria.replace(' Tap for details.', '') : 'Waiting for the PC\'s first post on this phone.';
@@ -392,6 +400,10 @@
   }
   async function start() {
     load(); mount(); render();
+    // the planned PC-off days (?t= = network only in the worker, never a stale copy); offline = none, the normal light
+    fetch(new URL('../pc_off.json?t=' + Math.floor(Date.now() / 60000), ME).href, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((o) => {
+      if (isObj(o) && Array.isArray(o.days)) { S.off = o.days.map(String).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).slice(0, 400); render(); }
+    }).catch(() => { /* offline: no planned days */ });
     try {
       const r = await fetch(new URL('../status_feed.json', ME).href, { cache: 'no-cache' });
       const f = r.ok ? await r.json() : null;

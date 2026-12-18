@@ -901,6 +901,7 @@ AREAS["pc"] += ["w1211_combo"]   # w1211 botland: the four branches' report bloc
 AREAS["olympus"].append("botlight")      # night-botlight 2026-12-13: the bot light pill on every Olympus page (renaissance/botlight.js; browser, fake ntfy)
 AREAS["pc"].append("botlight_pc")        # night-botlight: nx / nc / stop, light posts on change, the stopping post, board read's BOT LIGHT line
 AREAS["board"].append("botlight_pc")
+AREAS["olympus"].append("pc_off_site")    # lead 12-18: planned PC-off days read grey "PC off (your choice)" (pc_off.json site copy = research/livegap copy)
 
 AREAS["olympus"] += ["aether"]   # 12-14 AETHER: pixel parity with the package baselines + live brain/telemetry on fixture data
 AREAS["olympus"].append("kgraph")   # day-kgraph 2026-12-14: the Knowledge Graph (renaissance/graph.html + kgraph.json from tools/kgraph_build.py; browser, ~2 min)

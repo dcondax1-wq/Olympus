@@ -98,6 +98,7 @@ export function wordOf(key, m, nowS) {
   const now = num(nowS) || Date.now() / 1000, e = etParts(now), lit = key === 'lit';
   if (!m || !m.pc || m.pc.state === 'none') return W(0, 'No PC report yet, so no word on this bot.', 'none');
   const pc = m.pc, t = num(pc.t) || num(pc.heardT);
+  if (pc.state === 'down' && pc.planned) return W(0, 'The PC is off today on purpose (your choice), so this bot is not trading.', 'off');
   if (pc.state === 'down') return W(0, pc.code === 'DOWN' ? 'The bot is down on the PC.' : pc.code === 'OFF' ? 'The bot is switched off on the PC.'
     : `No word from the PC for ${ageWords(now - (num(pc.heardT) || t || now))}.`, 'down');
   if (!t) return W(0, 'No PC report yet, so no word on this bot.', 'none');

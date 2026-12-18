@@ -78,7 +78,7 @@ export function ops(lite, pc, nowS) {
   const now = num(nowS) || Date.now() / 1000, heard = pc && pc.heardT ? now - pc.heardT : null;
   if (!lite) return { has: false, level: 'wait', bot: null, bars: null, armed: null, age: heard, text: 'no PC report yet' };
   const down = (pc && pc.state === 'down') || probs.includes('bot_down') || probs.includes('bot_stopped') || P.running === false;
-  const bot = down ? { ok: false, text: code === 'OFF' ? 'Bot off' : pc && pc.state === 'down' && !probs.includes('bot_down') && P.running !== false ? 'PC silent' : 'Bot down' } : { ok: true, text: 'Bot running' };
+  const bot = down ? { ok: false, text: pc && pc.planned ? 'PC off (your choice)' : code === 'OFF' ? 'Bot off' : pc && pc.state === 'down' && !probs.includes('bot_down') && P.running !== false ? 'PC silent' : 'Bot down' } : { ok: true, text: 'Bot running' };
   let bars;
   if (probs.includes('nt_down') || rep.nt === false) bars = { lvl: 'bad', text: 'NinjaTrader closed' };
   else if (probs.includes('feed_stale') || code === 'FEED') bars = { lvl: 'bad', text: 'Bars stale' };
@@ -88,7 +88,7 @@ export function ops(lite, pc, nowS) {
   const ar = Object.keys(obj(L.ar)).map((k) => L.ar[k]).filter(Array.isArray), on = ar.filter((a) => a[0]).length, armed = ar.filter((a) => a[0] && a[1]).length;
   const arm = !ar.length ? { n: null, of: null, text: 'Armed: no word' } : { n: armed, of: on, text: !on ? 'No account on' : armed === on ? `${armed} armed` : `${armed} of ${on} armed` };
   const old = heard != null && heard > 20 * 60;
-  const level = !bot.ok || bars.lvl === 'bad' ? 'bad' : old || (arm.n != null && arm.n < arm.of) ? 'warn' : 'ok';
+  const level = pc && pc.planned ? 'idle' : !bot.ok || bars.lvl === 'bad' ? 'bad' : old || (arm.n != null && arm.n < arm.of) ? 'warn' : 'ok';
   const parts = bot.ok ? [bot.text, bars.text, arm.text] : [bot.text];
   if (old) parts.push(`report ${ago(heard)}`);
   return { has: true, level, bot, bars, armed: arm, age: heard, text: parts.join(' · ') };
@@ -97,7 +97,7 @@ export function ops(lite, pc, nowS) {
 const WHY = { TARGET: 'target hit', STOP: 'stopped out', BE: 'break-even', TIME: 'time exit', EOD: 'flat by the close', FLAT: 'flat by the close', MANUAL: 'closed by hand', 'HAND CLOSE': 'closed by hand', KILL: 'kill switch', DLL: 'daily loss limit' };
 function why(x) { const k = String(x || '').toUpperCase(); if (/moved by hand/i.test(String(x))) return 'stop moved by hand'; return WHY[k] || (k ? k.toLowerCase() : 'closed'); }
 
-/** raw = { home, lite, money, dec, news, bars, feedOk }, nowS -> everything the screens show */
+/** raw = { home, lite, money, dec, news, off, bars, feedOk }, nowS -> everything the screens show (off = pc_off.json: the planned PC-off days) */
 export function model(raw, nowS) {
   const R = obj(raw), lite = isObj(R.lite) ? R.lite : null, h = isObj(R.home) ? R.home : {};
   const now = num(nowS) || Date.now() / 1000;
@@ -117,7 +117,11 @@ export function model(raw, nowS) {
     sub = `${v.label ? v.label.toLowerCase().replace(/^\w/, (c) => c.toUpperCase()) : 'No word'} · last heard ${ago(now - (heardT || now))}`;
   } else if (open.length || (position && position !== false)) { state = 'trade'; label = 'In a trade'; sub = 'Live on the PC'; }
   else if (pcT) { state = 'flat'; label = 'Live · flat'; sub = String(lp.model_state || pc.model_state || 'Scanning for a setup'); }
-  out.pc = { state, label, sub, code: v.code || '', reason: String(v.reason || ''), t: pcT, heardT, age: heardT ? now - heardT : null,
+  /* 12-18 (owner: tired of 'the PC hasn't reported'): a day he switched the PC off on purpose (pc_off.json, added only on his word) reads
+     calm 'PC off (your choice)', never the red silent alarm. A DOWN / OFF report from the PC itself still wins: then the PC is on. */
+  const planned = state === 'down' && v.code !== 'DOWN' && v.code !== 'OFF' && arr(obj(R.off).days).map(String).includes(et(now).day);
+  if (planned) { label = 'PC off (your choice)'; sub = `Off today on purpose · last heard ${ago(now - (heardT || now))}`; }
+  out.pc = { state, label, sub, planned, code: v.code || '', reason: String(v.reason || ''), t: pcT, heardT, age: heardT ? now - heardT : null,
     price: num(obj(lite).price), modelState: String(lp.model_state || pc.model_state || '') };
   out.ops = ops(lite, out.pc, now);
   /* accounts */
@@ -235,16 +239,16 @@ async function liveBars(feed) {
 }
 /** early(raw) (optional): called once the PC report is in, before the NQ bars (up to 7 s more), so a page can show its numbers at once */
 export async function load(early) {
-  const [home, feed, money, dec, news] = await Promise.all([getJSON('home.json', 12000), getJSON('status_feed.json'), getJSON('money/truth.json'), getJSON('business/decisions.json'), getJSON('nq/news_week.json')]);
+  const [home, feed, money, dec, news, off] = await Promise.all([getJSON('home.json', 12000), getJSON('status_feed.json'), getJSON('money/truth.json'), getJSON('business/decisions.json'), getJSON('nq/news_week.json'), getJSON('pc_off.json')]);
   let lite = null, h = home;
   const F = await pcFeed();
   if (F && typeof F.fetchLatest === 'function') {
     try { lite = await Promise.race([F.fetchLatest({ feedUrl: ROOT + 'status_feed.json' }), new Promise((r) => setTimeout(() => r(null), 6000))]); } catch (e) { lite = null; }
     if (lite && home && typeof F.overlayHome === 'function') { try { h = F.overlayHome(home, lite, Date.now() / 1000); } catch (e) { h = home; } }
   }
-  if (feed && typeof early === 'function') { try { early({ home: h, lite, money, dec, news, bars: [] }); } catch (e) { /* the full fill below still runs */ } }
+  if (feed && typeof early === 'function') { try { early({ home: h, lite, money, dec, news, off, bars: [] }); } catch (e) { /* the full fill below still runs */ } }
   const bars = feed ? await Promise.race([liveBars(feed), new Promise((r) => setTimeout(() => r([]), 7000))]) : [];
-  return { home: h, lite, money, dec, news, bars };
+  return { home: h, lite, money, dec, news, off, bars };
 }
 
 /* ------------------------------------------------------------------ the page: [data-live] text, [data-tone] classes, lists */

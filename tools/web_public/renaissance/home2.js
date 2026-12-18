@@ -5,7 +5,7 @@
  * (fincore.js, this phone's localStorage). Writes text only. Nothing here is a made-up number: a part with no data says what is missing.
  * Simulated (MFFU sim / eval) $ are labeled and never counted as money. */
 import * as F from './fincore.js?v=1';
-import * as A from './actcore.js?v=1';
+import * as A from './actcore.js?v=2';
 import { el, row, list, monthBars, legend, hbars, C } from './ob2ui.js?v=2';
 import * as TOP from './home8.js?v=2';
 

@@ -1,0 +1,118 @@
+"""Planned PC-off days on the site (lead 2026-12-18; owner: tired of 'the PC hasn't reported', PC off Fri-Sun on purpose).
+
+tools/web_public/pc_off.json = the site copy of research/livegap/pc_off.json (days added only on the owner's word). On such a day a
+silent PC reads calm grey 'PC off (your choice)' everywhere instead of the red 'PC silent' / 'Not heard' alarm; a DOWN / OFF report
+from the PC itself still wins (then the PC is on), and every other day is unchanged.
+
+a. static: the two day lists are equal; Home's dot, the activity list, the trading words and the bot light honour the flag; the bot
+   light fetches ../pc_off.json?t= (network only in the worker, never a stale copy).
+b. node: ren-live model + ops + twowords on a synthetic home.json (PC last heard 15 h ago), and the bot light's pure model.
+
+Run: python tests/test_pc_off_site.py
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from datetime import datetime, timezone
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from tests import agora_kit as AK  # noqa: E402
+
+check = AK.check
+WEB = os.path.join(ROOT, "tools", "web_public")
+REN = os.path.join(WEB, "renaissance")
+NOW = int(datetime(2026, 12, 19, 15, 0, tzinfo=timezone.utc).timestamp())   # Sat Dec 19, 10:00 AM ET
+DAY = "2026-12-19"
+
+
+def read(p: str) -> str:
+    with open(p, encoding="utf-8") as fh:
+        return fh.read()
+
+
+def static() -> None:
+    src = json.loads(read(os.path.join(ROOT, "research", "livegap", "pc_off.json")))
+    site = json.loads(read(os.path.join(WEB, "pc_off.json")))
+    check("a. tools/web_public/pc_off.json days == research/livegap/pc_off.json days (add a day to both, only on the owner's word)",
+          sorted(map(str, site.get("days", []))) == sorted(map(str, src.get("days", []))), (site.get("days"), src.get("days")))
+    check("a. the site copy holds only v / about / days (nothing private)", set(site) <= {"v", "about", "days"}, sorted(site))
+    home5, act, tw, bl, live = (read(os.path.join(REN, f)) for f in ("home5.js", "actcore.js", "twowords.js", "botlight.js", "ren-live.js"))
+    check("a. Home: no red dot on a planned day (dotLevel 'none')", "return M.pc.planned ? 'none' :" in home5)
+    check("a. activity: no 'problem' item for a planned day", "m.pc.state === 'down' && !m.pc.planned" in act)
+    check("a. trading words: a planned-day line", "pc.state === 'down' && pc.planned" in tw)
+    check("a. ren-live loads pc_off.json with the rest; the bot light fetches ../pc_off.json?t= (network only)",
+          "getJSON('pc_off.json')" in live and "'../pc_off.json?t='" in bl)
+
+
+HARNESS = r"""
+const [,, live, words, light, now, day] = process.argv;
+const R = await import(live), TW = await import(words);
+const { createRequire } = await import('node:module');
+const B = createRequire(import.meta.url)(light);
+const NOW = +now;
+const home = { live: { pc: { t: NOW - 15 * 3600 } } }, lite = { t: NOW - 15 * 3600, reporter: { t: NOW - 15 * 3600 }, pc: { running: true } };
+const pick = (m) => ({ state: m.pc.state, label: m.pc.label, sub: m.pc.sub, planned: m.pc.planned, ops: m.ops.level, bot: m.ops.bot && m.ops.bot.text,
+  word: TW.wordOf('lit', m, NOW).line });
+const out = {};
+out.plain = pick(R.model({ home, lite }, NOW));
+out.planned = pick(R.model({ home, lite, off: { days: [day] } }, NOW));
+out.otherDay = pick(R.model({ home, lite, off: { days: ['2026-12-25'] } }, NOW));
+out.noFeed = pick(R.model({ home, off: { days: [day] } }, NOW));
+out.down = pick(R.model({ home: { live: { pc: { t: NOW - 60 }, pc_verdict: { code: 'DOWN', label: 'Bot down', t: NOW - 60 } } }, off: { days: [day] } }, NOW));
+const core = { reporter: {}, pc: { running: false }, ar: { lit: [1, 1] } };
+const lp = (c, heard, off) => { const m = B.model(c, heard, NOW, off); return { lvl: m.lvl, text: m.text, planned: !!m.planned }; };
+out.light = { plain: lp(core, NOW - 15 * 3600), planned: lp(core, NOW - 15 * 3600, [day]), fresh: lp({ reporter: {}, pc: {}, ar: { lit: [1, 1] } }, NOW - 120, [day]),
+  sheet: B.detail({ core, heardT: NOW - 15 * 3600, off: [day] }, NOW).rows.slice(0, 2) };
+console.log(JSON.stringify(out));
+"""
+
+
+def node_part() -> None:
+    exe = shutil.which("node")
+    if not exe:
+        check("b. node is installed", False)
+        return
+    tmp = tempfile.mkdtemp(prefix="pcoff-")
+    try:
+        h = os.path.join(tmp, "h.mjs")
+        with open(h, "w", encoding="utf-8") as fh:
+            fh.write(HARNESS)
+        r = subprocess.run([exe, h, "file://" + os.path.join(REN, "ren-live.js"), "file://" + os.path.join(REN, "twowords.js"),
+                            os.path.join(REN, "botlight.js"), str(NOW), DAY], capture_output=True, text=True, timeout=60)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    if r.returncode:
+        check("b. node harness runs", False, r.stderr[-800:])
+        return
+    o = json.loads(r.stdout.strip().splitlines()[-1])
+    p, pl, od, dn, li = o["plain"], o["planned"], o["otherDay"], o["down"], o["light"]
+    check("b. any other day is unchanged: 'PC silent', ops bad (the red alarm)",
+          p["state"] == "down" and p["label"] == "PC silent" and not p["planned"] and p["ops"] == "bad", p)
+    check("b. a planned day: 'PC off (your choice)', 'Off today on purpose · last heard 15 h ago', ops idle, bot text 'PC off (your choice)'",
+          pl["state"] == "down" and pl["planned"] is True and pl["label"] == "PC off (your choice)" and pl["sub"].startswith("Off today on purpose · last heard")
+          and pl["ops"] == "idle" and pl["bot"] == "PC off (your choice)", pl)
+    check("b. the trading words on a planned day: 'The PC is off today on purpose (your choice), so this bot is not trading.'",
+          pl["word"] == "The PC is off today on purpose (your choice), so this bot is not trading.", pl["word"])
+    check("b. no PC post in the feed at all (ntfy dropped it): a planned day still reads 'PC off (your choice)'",
+          o["noFeed"]["label"] == "PC off (your choice)" and o["noFeed"]["planned"] is True, o["noFeed"])
+    check("b. a day not in the list keeps the alarm", od["label"] == "PC silent" and not od["planned"], od)
+    check("b. the PC's own DOWN report wins on a planned day (the PC is on)", dn["state"] == "down" and not dn["planned"] and dn["label"] != "PC off (your choice)", dn)
+    check("b. bot light, any other day: red 'Bot OFF' / 'Not heard' (unchanged)", li["plain"]["lvl"] == "bad" and not li["plain"]["planned"], li["plain"])
+    check("b. bot light, planned day: grey 'PC off today (your choice) · last heard 15 h ago' (lvl idle, beats the last post's 'bot stopped')",
+          li["planned"]["lvl"] == "idle" and li["planned"]["planned"] and li["planned"]["text"].startswith("PC off today (your choice) · last heard"), li["planned"])
+    check("b. bot light, planned day but the PC reporting (2 min ago): the normal light, not 'PC off'",
+          li["fresh"]["lvl"] != "idle" and not li["fresh"]["planned"], li["fresh"])
+    check("b. bot light sheet: 'Today: PC off on purpose (your choice): no alarm' first, 'Last heard' not red",
+          li["sheet"][0]["k"] == "Today" and "no alarm" in li["sheet"][0]["v"] and li["sheet"][1]["k"] == "Last heard" and li["sheet"][1]["lvl"] == "", li["sheet"])
+
+
+if __name__ == "__main__":
+    static()
+    node_part()
+    AK.finish()

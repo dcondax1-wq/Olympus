@@ -71,7 +71,7 @@ export function build(src, M, nowS) {
     else if (u.lvl === 'warn' || u.lvl === 'bad') add({ t: u.t, dept: 'nq', kind: 'error', status: 'problem', imp: 3, title: String(u.txt).slice(0, 140), sub: "Claude's watch", href: '../nq/pchealth.html' });
   }
   /* the PC right now + the calendar */
-  if (isObj(m.pc) && m.pc.state === 'down') add({ t: now, dept: 'nq', kind: 'error', status: 'problem', imp: 3, title: m.pc.label || 'Bot down', sub: m.pc.sub || '', href: 'trading.html' });
+  if (isObj(m.pc) && m.pc.state === 'down' && !m.pc.planned) add({ t: now, dept: 'nq', kind: 'error', status: 'problem', imp: 3, title: m.pc.label || 'Bot down', sub: m.pc.sub || '', href: 'trading.html' });
   for (const e of arr(m.events)) if (isObj(e)) add({ t: tOfDay(e.date, e.time), dept: e.kind === 'own' ? 'nq' : 'planner', kind: e.kind === 'own' ? 'deadline' : 'event', status: 'upcoming', imp: e.kind === 'own' ? 3 : 2, title: e.title, sub: `${e.dayWord || ''} · ${e.at || ''}${e.kind === 'own' ? '' : ' · high-impact news'}`.replace(/^ · /, ''), href: 'planner.html' });
   return out.sort((a, b) => b.t - a.t);
 }

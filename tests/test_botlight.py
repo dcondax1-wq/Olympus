@@ -277,8 +277,8 @@ def browser():
     feed = {"ntfy": nbase, "topic": TOPIC}
     from tools import status_sign as SS
     priv, vk = SS.keygen()
-    srv, origin = AK.serve(overrides={"/status_feed.json": json.dumps(feed), "/home.json": None, "/money/truth.json": None})
-    srv2, origin2 = AK.serve(overrides={"/status_feed.json": json.dumps({**feed, "vk": vk}), "/home.json": None, "/money/truth.json": None})
+    srv, origin = AK.serve(overrides={"/status_feed.json": json.dumps(feed), "/home.json": None, "/money/truth.json": None, "/pc_off.json": json.dumps({"v": 1, "days": []})})   # 12-18: no planned PC-off day here (the real list holds today; tests/test_pc_off_site.py covers it)
+    srv2, origin2 = AK.serve(overrides={"/status_feed.json": json.dumps({**feed, "vk": vk}), "/home.json": None, "/money/truth.json": None, "/pc_off.json": json.dumps({"v": 1, "days": []})})
 
     def page(br, org=origin, theme=None):
         ctx = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, ignore_https_errors=True)

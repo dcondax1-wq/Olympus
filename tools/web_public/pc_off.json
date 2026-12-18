@@ -1,0 +1,10 @@
+{
+ "v": 1,
+ "about": "Days (ET) the owner switched the PC off on purpose (copy of research/livegap/pc_off.json; tests/test_pc_off_site.py keeps them equal). The app shows 'PC off (your choice)' in grey on these days instead of a red 'PC silent'.",
+ "days": [
+  "2026-12-16",
+  "2026-12-18",
+  "2026-12-19",
+  "2026-12-20"
+ ]
+}
