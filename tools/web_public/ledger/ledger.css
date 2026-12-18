@@ -199,3 +199,7 @@ label.f.amt input { font: 700 28px/1 var(--ag-num, -apple-system, sans-serif); f
 html:not(.framed) #app { padding-bottom: calc(96px + var(--sb)); }
 /* day-arenas DESIGN: the Ask Jarvis button stacks 12 px above the + button (both bottom left) */
 html .oly-ask-btn { bottom: calc(var(--sb, env(safe-area-inset-bottom, 0px)) + 94px); }
+/* day-1218-oldlook: the new frame's top row (renaissance/chrome.css .oc-top, 52 px) sits above the title, so the vault moves down with the
+   title block: under it again, not behind its text (the light look keeps the vault a dark 3D scene, so the subtitle must not sit on it) */
+html[data-oc]:not(.framed):not([data-oc-framed]) #vault { top: calc(var(--st) + 180px); }
+html[data-oc]:not(.framed):not([data-oc-framed]) #app .hero { margin-top: 252px; }   /* the coin pile stays clear of the hero card */

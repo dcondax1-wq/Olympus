@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="en" data-theme="agora" data-oly-light data-rs="money">
+<html lang="en" data-theme="agora" data-oly-light data-rs="money" data-theme-own data-oc data-oc-area="money">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../renaissance/theme.js?v=1"></script><!-- the light / dark switch (one choice for the whole app), before the CSS: no flash -->
 <title>Taxes</title>
 <meta name="description" content="How prop-firm payouts are taxed in the US, what you can deduct, the quarterly dates and how much of each payout to set aside. Education, not tax advice.">
 <meta name="theme-color" content="#000000">
@@ -47,11 +48,11 @@
   .tbl th, .tbl td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--ag-line); vertical-align: top; } .tbl th { font-weight: 600; color: var(--ag-soft); } .tbl small { color: var(--ag-soft); }
   main { max-width: 720px; margin: 0 auto; padding: 12px 16px 40px; }
 </style>
+<link rel="stylesheet" href="../renaissance/chrome.css?v=1"><!-- the new chrome (day-1218-oldlook): top row, tab bar, light mode; the area skin stays last -->
 <link rel="stylesheet" href="../renaissance/skin/money.css?v=1"><!-- the area's Renaissance look, last (tools/build_skin.py) -->
 </head>
 <body>
 <main id="app" class="tx">
-  <a class="back" href="./">&larr; Business</a>
   <header class="top"><div class="brand"><div><h1 class="ag-title">Taxes</h1><p class="sub">Keep the most of every payout: 2026 and 2027 rules, in plain words</p></div></div></header>
 
   <section class="ag-card card" id="s-min" aria-labelledby="minH">
@@ -268,5 +269,6 @@
   </footer>
 </main>
 <script src="taxes.js?v=4"></script>
+<script src="../renaissance/chrome.js?v=1" defer></script><!-- the new chrome: "‹ area" + the light / dark button, the tab bar (no old dock / pill / seal / Go to) -->
 </body>
 </html>

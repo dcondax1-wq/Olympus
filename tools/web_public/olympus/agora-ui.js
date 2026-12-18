@@ -277,8 +277,19 @@
 
   /* ------------------------------------------------------------------------------------------ the app shell */
   var shelled = false;
+  /* THE NEW CHROME (day-1218-oldlook, owner 2026-12-18: "getting rid of all this old stuff"): a page of the current app (the same folders
+     as gate-nav.js KEEP: nq, journal, kalshi, ledger, business, settings, pc ...) gets no shell back row and no compact bar: it wears the
+     Renaissance pages' own frame (../renaissance/chrome.js, loaded by gate-nav.js: "‹ <area>" + the light / dark button, the tab bar).
+     The old shells and the retired apps keep the shell for their own suites. */
+  var CURRENT = /^(nq|journal|ledger|planner|jarvis|business|settings|kalshi|agency|alerts|widget|pc)$/;
+  function currentApp() {
+    try {
+      var base = new URL('../', meSrc || location.href).href, here = location.href.indexOf(base) === 0 ? location.href.slice(base.length).split(/[?#]/)[0] : '';
+      return CURRENT.test(here.split('/')[0]) && !/^jarvis\/(index\.html)?$/.test(here);
+    } catch (e) { return false; }
+  }
   function shell() {
-    if (shelled || root.hasAttribute('data-ag-noshell')) return;
+    if (shelled || root.hasAttribute('data-ag-noshell') || currentApp()) return;
     var head = d.querySelector('main#app > header.top');   // the AGORA app base: its title is h1.ag-title (other layouts keep their own header)
     if (!head || !head.querySelector('h1.ag-title')) return;
     shelled = true;

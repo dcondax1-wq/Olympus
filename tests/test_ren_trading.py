@@ -64,9 +64,10 @@ def static():
                                'media="(min-width: 900px)" srcset="assets/olympus-peak-wide.jpg"',
                                'id="twToday"', 'id="twYday"', 'id="twBots"', 'href="#more"', 'Show me everything', 'id="more"', 'id="twOthers"')))
     doors = ('href="bots.html"', 'href="../nq/"', 'href="../nq/brains.html"', 'href="../nq/market.html"', 'href="../nq/orderflow.html"', 'href="../nq/payouts.html"',
-             'href="../nq/index.html#chartCard"', 'href="mffu.html"', 'href="../journal/"', 'href="../oracle/"')
-    check("a. trading.html: every trading door the old overview had is under 'Show me everything' (Bots HQ, NQ live, brains, market, order flow, payouts, chart, MFFU center, journal, oracle)",
-          all(d in h[h.find('id="more"'):] for d in doors), [d for d in doors if d not in h[h.find('id="more"'):]])
+             'href="../nq/index.html#chartCard"', 'href="mffu.html"', 'href="../journal/"', 'href="../nq/live.html"', 'href="../nq/accounts.html"',
+             'href="../nq/alerts.html"', 'href="../nq/pchealth.html"')
+    check("a. trading.html: every trading door is under 'Show me everything' (Bots HQ, NQ live, brains, market, order flow, payouts, chart, MFFU center, journal, live trades, accounts, alerts, PC health); the retired oracle/ (Archived) is not offered",
+          all(d in h[h.find('id="more"'):] for d in doors) and "../oracle/" not in h, [d for d in doors if d not in h[h.find('id="more"'):]] or "../oracle/")
     hm = h.replace("counts from $0", "")                                # the MFFU rule in the note ("ATLAS counts from $0"), not a number
     check("a. trading.html: no hard-coded money (no $ amount in the page; the numbers come from the live report)", not re.search(r"[−-]?\$\d", hm), re.findall(r"[−-]?\$\d[\d,.]*", hm)[:5])
     check("a. trading.html: Inter with the thin 200 weight (the word), the font onload written right", "family=Inter:wght@200;" in h and "onload=\"this.media='all'\"" in h)

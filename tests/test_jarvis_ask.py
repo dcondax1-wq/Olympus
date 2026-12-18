@@ -1,5 +1,6 @@
 """Ask Jarvis on every app (tools/web_public/jarvis/ask.js, team JARVIS 2026-11-20, owner: "Jarvis reachable from every app in one tap").
-Runs the real script in Chromium at 390 x 844 on a local copy of the site (the NQ page with the script added, the Jarvis page), with the
+Runs the real script in Chromium at 390 x 844 on a local copy of the site (the NQ page with the script added and the new frame off: on
+the current pages JARVIS is a tab and the frame (renaissance/chrome.js, owner 12-18) shows no ring; the Jarvis page), with the
 PC's ntfy post served from a stub built on tests/fixtures/jarvis_zeus_lite.json (nothing leaves the machine), and checks:
   a. the file: a classic script, no network at load, Safari 15 safe (no lookbehind), text through textContent only
   b. the button: one 44 x 44 button on the NQ page, inside the screen, its name says the page ("Ask Jarvis about NQ")
@@ -8,7 +9,7 @@ PC's ntfy post served from a stub built on tests/fixtures/jarvis_zeus_lite.json 
   d. Escape closes it and gives the focus back to the button; Tab stays inside the sheet
   e. offline: the last PC report this phone saw answers, said to be a saved copy
   f. Jarvis opened with ?ask=...: answers it once and cleans the address
-  g. no page errors
+  g. no page errors; the real NQ page (the new frame) shows no Ask ring (JARVIS is the tab bar's tab)
     python -X utf8 -m tests.test_jarvis_ask      (temp folder + a local server; ~40 s)
 """
 from __future__ import annotations
@@ -73,6 +74,7 @@ def main():
         shutil.copytree(WEB, site, ignore=shutil.ignore_patterns("node_modules", "fx", "archive", "cities", "datacity", "*.png", "*.webp", "*.woff2"))
         nq = os.path.join(site, "nq", "index.html")
         html = open(nq, encoding="utf-8").read().replace("</body>", '<script src="../jarvis/ask.js" defer data-app="nq"></script></body>')
+        html = html.replace("<html ", "<html data-oc-off ", 1)   # the script on its own: the new frame hides the ring on a current page (checked in g.)
         open(nq, "w", encoding="utf-8").write(html)
         srv = serve(site)
         base = f"http://127.0.0.1:{srv.server_address[1]}/"
@@ -126,6 +128,15 @@ def main():
             p.keyboard.press("Escape")
             p.wait_for_timeout(200)
             check("d. Escape closes it and the focus is back on the button", p.locator(".oly-ask-sheet").count() == 0 and p.evaluate("() => document.activeElement.classList.contains('oly-ask-btn')"), None)
+            # the real NQ page (day-1218-oldlook): the new frame, JARVIS is its tab: no ring (before f., which waits on the old shell)
+            p4 = ctx.new_page()
+            p4.on("pageerror", lambda e: errors.append(str(e)))
+            p4.goto(base + "nq/live.html", wait_until="load")
+            p4.wait_for_selector("nav.oc-tabbar a", state="attached", timeout=15000)
+            p4.wait_for_timeout(800)
+            ring = p4.evaluate("() => [...document.querySelectorAll('.oly-ask-btn, .oly-home')].filter((e) => e.getClientRects().length && getComputedStyle(e).display !== 'none').length")
+            check("g. the real NQ page wears the new frame: no Ask ring, no seal (JARVIS is the tab bar's tab)",
+                  ring == 0 and p4.locator("nav.oc-tabbar a[href$='more.html']").count() == 1, ring)
             # offline: a fresh page, the feed gone: the last PC report this phone saw
             state["offline"] = True
             p2 = ctx.new_page()

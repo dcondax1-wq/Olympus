@@ -405,8 +405,7 @@ function tourStep(d) {
 $('tourNext').addEventListener('click', () => tourStep(1));
 $('tourBack').addEventListener('click', () => tourStep(-1));
 $('tourSkip').addEventListener('click', () => tourClose(false));
-$('tourBtn').addEventListener('click', () => tourOpen(0));
-$('tourBtn2').addEventListener('click', () => tourOpen(0));
+for (const id of ['tourBtn', 'tourBtn2']) { const b = $(id); if (b) b.addEventListener('click', () => tourOpen(0)); }   // 12-18: the buttons are gone (a cached page may still have them)
 document.addEventListener('keydown', (e) => {
   if (!tour.open) return;
   if (e.key === 'Escape') tourClose(false); else if (e.key === 'ArrowRight') tourStep(1); else if (e.key === 'ArrowLeft') tourStep(-1);
@@ -430,7 +429,8 @@ try { const q = new URLSearchParams(location.search); const want = (q.get('tab')
 try { if (window.OLYMPUS_FX && window.OLYMPUS_FX.wire) window.OLYMPUS_FX.wire(); } catch (_) { /* the effects are optional */ }
 $('about').textContent = 'OLYMPUS settings. ' + (O ? 'The kit is loaded.' : 'The kit did not load: the controls still work.') + ' Everything here is stored on this phone only.';
 let auto = false;
-try { const q = new URLSearchParams(location.search).get('tour'); auto = q === '1' || (q !== '0' && !C.tourDone(LS)); } catch (_) { auto = !C.tourDone(LS); }
+// 12-18 (owner: "get rid of all this old stuff"): the old first-run tour never opens by itself any more; only ?tour=1 (kept for its suite)
+try { auto = new URLSearchParams(location.search).get('tour') === '1'; } catch (_) { auto = false; }
 if (auto) setTimeout(() => { if (!tour.open) tourOpen(0); }, 500);
 try { if (O && O.ready) O.ready(); } catch (_) { /* the veil lifts by itself */ }
 window.SETTINGS = { C, LS, renderAll, renderData, selectTab, tour: { open: tourOpen, close: tourClose, step: tourStep, state: tour }, preview };

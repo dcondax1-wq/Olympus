@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="en" data-theme="agora" data-oly-shell="app" data-oly-light data-rs="neutral">
+<html lang="en" data-theme="agora" data-oly-shell="app" data-oly-light data-rs="neutral" data-theme-own data-oc data-oc-area="jarvis">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../renaissance/theme.js?v=1"></script><!-- the light / dark switch (one choice for the whole app), before the CSS: no flash -->
 <title>Settings</title>
 <meta name="description" content="OLYMPUS SETTINGS: one place for the whole system. Quality and look (3D quality, theme, motion, battery saver, intros, transitions, sounds, haptics), Jarvis (voice, alerts, quiet hours, briefing, mode, key status), this phone's saved data (clear, export, import), health shortcuts, and a six-card first-run tour. Nothing leaves this phone; keys are never shown.">
 <meta name="theme-color" content="#090a0c">
@@ -17,7 +18,7 @@
 <!-- SETTINGS (OLYMPUS, 2026-11-04): the one place to control the whole system from the phone. settingscore.js = the pure part (which keys
      belong to which app, which are secrets and are never shown / exported / imported / cleared, export + import, Jarvis's own settings,
      the six tour cards); settings.js = the page. It only reads and writes this phone's localStorage and caches: no network, no keys
-     shown. ?tour=1 opens the first-run tour (it also opens by itself once, until olympus.tour.done is saved). -->
+     shown. ?tour=1 still opens the old first-run tour; it never opens by itself and no button offers it any more (12-18, owner: "get rid of all this old stuff"). -->
 <script>(function () { var d = document.documentElement; try { if (window.top !== window) d.classList.add('framed'); } catch (e) { d.classList.add('framed'); } })();</script>
 <link rel="stylesheet" href="../olympus/olympus.css?v=o8">
 <link rel="stylesheet" href="../olympus/agora.css?v=a12"><link rel="stylesheet" href="../olympus/agora-apps.css?v=g3">
@@ -35,13 +36,14 @@
 <link rel="stylesheet" href="../olympus/dash3d.css?v=d2">
 <link rel="stylesheet" href="../olympus/shell.css?v=s7">
 <script src="../olympus/dash3d.js?v=d3" defer></script><!-- night-dash3dB 2026-12-07: the moving 3D header (olympus/dash3d.js kind emblem) -->
+<link rel="stylesheet" href="../renaissance/chrome.css?v=1"><!-- the new chrome (day-1218-oldlook): top row, tab bar, light mode; the area skin stays last -->
 <link rel="stylesheet" href="../renaissance/skin/neutral.css?v=1"><!-- the area's Renaissance look, last (tools/build_skin.py) -->
 </head>
 <body>
 <main id="app">
   <header class="top">
     <div class="brand"><img src="icon.svg" alt="" width="44" height="44"><div><h1 class="ag-title">Settings</h1><p class="sub">Look, text size and sound, for every app</p></div></div>
-    <div class="tags"><span id="lite" class="tag" hidden>LITE</span><button type="button" class="tourbtn" id="tourBtn" data-oly-fx="ripple">Tour</button></div>
+    <div class="tags"><span id="lite" class="tag" hidden>LITE</span></div><!-- 12-18: no Tour button (the old first-run tour is retired: owner "get rid of all this old stuff") -->
   </header>
   <div class="d3-host" data-dash3d="emblem" data-d3-app="settings" data-d3-json="jarvis.json" role="group" aria-label="Settings in 3D: its emblem and its status numbers"><div class="d3-stage"></div></div>
   <section class="ag-card hero card" id="hero">
@@ -142,8 +144,7 @@
       <a class="go ghost" href="../pc/CLEAN_STORAGE.bat" download>tools/bat/CLEAN_STORAGE.bat · free up disk space</a>
       <a class="go ghost" href="../pc/FRESH_START.bat" download>FRESH_START.bat · a clean start</a>
       <p class="note">PC_CARE and the rest are on the PC page.</p></article>
-    <article class="ag-card card"><h2>About</h2><p class="hint" id="about">OLYMPUS settings. Everything here is stored on this phone only.</p>
-      <button type="button" class="go ghost" id="tourBtn2">Show the tour again</button></article>
+    <article class="ag-card card"><h2>About</h2><p class="hint" id="about">OLYMPUS settings. Everything here is stored on this phone only.</p></article>
   </section>
   <p class="foot" id="foot">Nothing leaves this phone. Keys and tokens are never shown.</p>
   <section class="ag-card card moneyread" id="moneyread" aria-label="How to read the money numbers">
@@ -176,5 +177,6 @@
 <script src="../age.js?v=2" defer></script>
 <script src="extras.js?v=2" defer></script>
 <script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=3';s.dataset.page='settings';document.body.appendChild(s)},400)})</script><!-- olyfx -->
+<script src="../renaissance/chrome.js?v=1" defer></script><!-- the new chrome: "‹ area" + the light / dark button, the tab bar (no old dock / pill / seal / Go to) -->
 </body>
 </html>

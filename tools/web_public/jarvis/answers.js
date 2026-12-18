@@ -34,12 +34,12 @@ export const PAGES = {
   activity: ['renaissance/activity.html', 'Activity'], decide: ['business/plan.html#decide', 'Decide'], kalshi: ['kalshi/', 'Kalshi'],
   settings: ['settings/', 'Settings'], names: ['renaissance/more.html#settings', 'Names'], alerts: ['nq/alerts.html', 'Alerts'],
   orderflow: ['nq/orderflow.html', 'Order flow'], market: ['nq/market.html', 'Market Brain'], journal: ['journal/', 'Journal'],
-  oracle: ['oracle/', 'Research lab'], trades: ['journal/', 'Trade journal'], cities: ['renaissance/data.html', 'Data'], jarvis: ['renaissance/more.html', 'JARVIS'],
+  oracle: ['renaissance/hubs/brain.html', 'Research galaxy'], trades: ['journal/', 'Trade journal'], cities: ['renaissance/data.html', 'Data'], jarvis: ['renaissance/more.html', 'JARVIS'],
   payouts: ['nq/payouts.html', 'Payouts'], nq: ['nq/', 'NQ bots'], more: ['renaissance/more.html', 'JARVIS tab'], push: ['renaissance/more.html#alerts', 'Phone notifications'],
 };
 /* 12-18 (owner: "get rid of all this old stuff ... I don't want anything with it"): every page above is a CURRENT page (the new Olympus or a page
    its Home lists); the old JARVIS screen, the old trades page and the cities are retired. A search hit opens only such a page (hitLink). */
-const CURRENT = /^(renaissance|nq|journal|ledger|planner|business|oracle|settings|kalshi|agency|widget|pc)$/;
+const CURRENT = /^(renaissance|nq|journal|ledger|planner|business|settings|kalshi|agency|widget|pc)$/;   // oracle/ retired 12-18 (Archived)
 const link = (id) => (PAGES[id] ? { href: ROOT + PAGES[id][0], label: PAGES[id][1], id } : null);
 
 /* MFFU rules (docs/ACCOUNT_RULES.md, checked 2026-11-20; the owner's real prices; source of truth research/lit/mffu_rules.json) */

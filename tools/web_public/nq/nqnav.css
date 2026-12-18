@@ -1,7 +1,6 @@
-/* NQ nav (night-nq-nav 2026-11-27): the one bottom dock of every NQ page, the shared PC pill, pull-to-refresh, page transitions,
- * install + offline chips. Loaded by nqnav.js (it adds this link itself). Look = NQ Summit (day-skin-trading 2026-12-15: the Renaissance
- * tab bar): page #0f1012 glass, a #2a2d31 hairline on top, tabs #a7acb3, the page you are on gold #f1c14b with a small dot under it,
- * Inter 12 px labels, no glow. Every motion is off under prefers-reduced-motion. */
+/* NQ nav (night-nq-nav 2026-11-27; day-1218-oldlook): pull-to-refresh, page transitions and the offline chip of every NQ page (loaded
+ * by nqnav.js). The old dock and PC pill are gone (owner 12-18): the pages wear ../renaissance/chrome.css + chrome.js. The .nqn-dock /
+ * .nqn-tab rules stay for the v5 lab frame (x-frame.js). Every motion is off under prefers-reduced-motion. */
 :root {
   --nqn-bg: rgba(15, 16, 18, .82); --nqn-card: #1a1b1e; --nqn-line: #2a2d31; --nqn-line2: rgba(255, 255, 255, .12); --nqn-glow: #a7acb3;
   --nqn-gold: #f1c14b; --nqn-mint: #77db89; --nqn-red: #e0918a; --nqn-text: #eef0f3; --nqn-dim: #a7acb3;
@@ -22,6 +21,7 @@
 
 html.nqnav-on body { padding-bottom: calc(var(--nqnav-h) + 34px) !important; }
 html.nqnav-on { overscroll-behavior-y: contain; overflow-x: hidden; }   /* a page's stray wide chip never zooms the phone out (the dock would sit below the screen) */
+html.nqnav-ptr { overscroll-behavior-y: contain; }   /* the page's own pull-to-refresh, never the browser's */
 /* the kit floating buttons: placed by the one-row rule at the end of this file (QA N2/N3) */
 
 /* the dock */

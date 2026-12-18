@@ -151,7 +151,7 @@ const TAPS = `(${C.taps})()`, SIDE = `(${C.side})()`;
       jr: [...document.querySelectorAll('#jr li')].map((e) => e.textContent), streak: [...document.querySelectorAll('.lv-sk b')].map((e) => e.textContent),
       pins: document.querySelectorAll('#tl circle').length, tlText: [...document.querySelectorAll('#tl text')].map((e) => e.textContent),
       wide: [...document.querySelectorAll('#app *')].filter((e) => e.offsetParent && e.getBoundingClientRect().right > innerWidth + 0.5).map((e) => e.className + ':' + Math.round(e.getBoundingClientRect().right)),
-      tiny: [...document.querySelectorAll('body *')].filter((e) => !e.closest('.nqn-dock') && (e.offsetParent !== null || e instanceof SVGElement)).filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
+      tiny: [...document.querySelectorAll('body *')].filter((e) => !e.closest('.nqn-dock, nav.oc-tabbar') && (e.offsetParent !== null || e instanceof SVGElement)).filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
         .map((e) => { let px = parseFloat(getComputedStyle(e).fontSize); const svg = e instanceof SVGElement && e.ownerSVGElement;
           if (svg) { const vb = svg.viewBox && svg.viewBox.baseVal, r = svg.getBoundingClientRect(); if (vb && vb.height && r.height) px *= r.height / vb.height; if (!r.height) return null; }
           return px < 11.95 ? (e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className || e.tagName) + ' ' + px.toFixed(1) + 'px "' + e.textContent.trim().slice(0, 20) + '"' : null; }).filter(Boolean),

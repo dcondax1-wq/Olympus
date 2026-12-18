@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme-own data-oc data-oc-area="trading">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../renaissance/theme.js?v=1"></script><!-- the light / dark switch (one choice for the whole app), before the CSS: no flash -->
 <title>Order flow</title>
 <meta name="description" content="POSEIDON, the order-flow room (PAPER): today's key levels with the absorption read at each, the order-flow paper bot's trades, Zlarior's 'flow says' vs result, the forward score and the real-data verdict.">
 <meta name="theme-color" content="#0f1012">
@@ -22,11 +23,11 @@
 <!-- NQ Summit look (day-skin-trading 2026-12-15): the Summit skin, last, so this page matches the Trading tab (no outside address:
      Inter where the phone has it, else the system sans) -->
 <link rel="stylesheet" href="summit.css">
+<link rel="stylesheet" href="../renaissance/chrome.css?v=1"><!-- the new chrome (day-1218-oldlook): top row, tab bar, light mode; last -->
 </head>
 <body>
 <main id="app" data-state="loading">
   <header class="of-top">
-    <a class="of-back" href="./" aria-label="Back to NQ">‹ NQ</a>
     <h1><span class="of-name">Order flow <small>· paper bot</small></span> <span class="of-paper">PAPER</span></h1>
     <span class="of-chip" id="src" data-level="warn" role="status" aria-live="polite">Loading…</span>
   </header>
@@ -148,5 +149,6 @@
 <script type="module" src="orderflow.js?v=6"></script>
 <script src="nqnav.js?v=7e6" defer></script>
 <script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=3';s.dataset.page='nq-flow';document.body.appendChild(s)},400)})</script><!-- olyfx -->
+<script src="../renaissance/chrome.js?v=1" defer></script><!-- the new chrome: "‹ area" + the light / dark button, the tab bar (no old dock / pill / seal / Go to) -->
 </body>
 </html>

@@ -5,8 +5,9 @@
      export / import round trip; Jarvis's own settings in the exact keys Jarvis reads; brain-key and vault STATUS only; battery saver restores
      the old choices; the six tour cards
   c. the page in Chromium (390 x 844, 375 x 667): the four tabs, 3D quality + theme + motion + sounds, Jarvis settings, the storage manager
-     (clear one app, secrets kept, caches, export, import), the tour (first open, six cards, skip, done, Tour button, keyboard), no errors,
-     no sideways scroll, every control 44 px, nothing leaves the machine
+     (clear one app, secrets kept, caches, export, import), the tour (owner 12-18 "get rid of all this old stuff": it never opens by itself
+     and has no Tour button any more; ?tour=1 still shows the six cards: skip, done, keyboard), no errors, no sideways scroll, every control
+     44 px, nothing leaves the machine
     python -X utf8 -m tests.test_settings_page            (SET_NO_BROWSER=1 skips c; SET_PART=a|b|c runs one part)
 """
 from __future__ import annotations
@@ -177,8 +178,13 @@ def part_c():
             p.goto(base + "?tour=0")
             p.evaluate(seed)
             p.goto(base)
+            p.wait_for_selector("#tabs")
+            p.wait_for_timeout(1200)
+            check("c. first open (olympus.tour.done not saved): no tour by itself and no Tour button (owner 12-18: the old first-run tour is retired)",
+                  p.is_hidden("#tour") and p.locator("#tourBtn, #tourBtn2").count() == 0 and p.evaluate("localStorage.getItem('olympus.tour.done')") is None)
+            p.goto(base + "?tour=1")
             p.wait_for_selector("#tour:not([hidden])")
-            check("c. first open (olympus.tour.done not saved): the tour opens by itself on card 1 of 6", p.text_content("#tourStep") == "1 of 6" and "This is Olympus" in p.text_content("#tourT"))
+            check("c. ?tour=1 still shows the six cards, card 1 first", p.text_content("#tourStep") == "1 of 6" and "This is Olympus" in p.text_content("#tourT"))
             for i in range(5):
                 p.click("#tourNext")
             check("c. six cards: the last says Done and has the three-page / notifications links earlier", p.text_content("#tourNext") == "Done" and p.text_content("#tourStep") == "6 of 6"
@@ -193,8 +199,9 @@ def part_c():
             p.wait_for_selector("#tabs")
             p.wait_for_timeout(900)
             check("c. no tour on the next visit", p.is_hidden("#tour"))
-            p.click("#tourBtn")
-            check("c. the Tour button opens it any time (card 1); Escape closes it", p.is_visible("#tour") and p.text_content("#tourStep") == "1 of 6")
+            p.goto(base + "?tour=1")
+            p.wait_for_selector("#tour:not([hidden])")
+            check("c. ?tour=1 opens it again any time (card 1); Escape closes it", p.is_visible("#tour") and p.text_content("#tourStep") == "1 of 6")
             p.keyboard.press("ArrowRight")
             check("c. the arrow keys walk the cards", p.text_content("#tourStep") == "2 of 6")
             p.keyboard.press("Escape")
@@ -344,7 +351,8 @@ def part_c():
                       .filter((e) => { const r = e.getBoundingClientRect(); return r.height < 43.5 || (e.tagName !== 'LABEL' && r.width < 43.5); }).map((e) => (e.id || e.className || e.tagName) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height))""")
                     check(f"c. {w}x{hh} {t}: every control at least 44 px", not small, small[:5])
             p.set_viewport_size({"width": 390, "height": 844})
-            p.click("#tourBtn")
+            p.evaluate("window.SETTINGS.tour.open(0)")
+            p.wait_for_selector("#tour:not([hidden])")
             tb = p.evaluate("(() => { const b = document.querySelector('.tour-box').getBoundingClientRect(); return [b.left >= 0, b.right <= innerWidth, b.top >= 0, b.bottom <= innerHeight]; })()")
             check("c. the tour card fits the phone screen", all(tb), tb)
             p.keyboard.press("Escape")

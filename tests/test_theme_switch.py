@@ -26,6 +26,9 @@ PAGES = (
     "renaissance/home.html", "renaissance/today.html", "renaissance/trading.html", "renaissance/planner.html", "renaissance/agency.html",   # home = the 5-card Home (12-17 night), today = the classic Home
     "renaissance/more.html", "renaissance/data.html", "renaissance/money.html", "renaissance/activity.html",
     "renaissance/bots.html", "renaissance/mffu.html", "renaissance/night.html", "jarvis/index.html",
+    # the tool pages Home's Everything list opens, in the new frame (renaissance/chrome.js, owner 12-18): the switch sits in their top row
+    "nq/alerts.html", "nq/brains.html", "nq/market.html", "nq/orderflow.html", "nq/payouts.html", "journal/index.html", "kalshi/index.html",
+    "ledger/index.html", "business/taxes.html", "settings/index.html",
 )
 # full-screen films and the 3D glow scenes stay dark like a cinema screen: the films take ?theme= from the page that frames them, and the
 # Brain view / Knowledge Graph draw additive glow that vanishes on white (a light mode there is a redesign, not a palette)
