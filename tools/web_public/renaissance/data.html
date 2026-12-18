@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="hud.css?v=2">
 <link rel="stylesheet" href="data.css?v=7">
 <link rel="stylesheet" href="emblem.css?v=2">
+<link rel="stylesheet" href="hubs/tiles.css?v=1"><!-- the Data hubs row (day-1218-hubs) -->
 <style>/* the Data tab's intro (owner 12-17: "when I go into the trading data I want the reel to play as the intro ... Don't make me just
    click a button" + "the data doesn't have it still when I open data"): the Data room's reel full screen over this page on every open */
 .dt-intro { position: fixed; inset: 0; z-index: 200; background: #000; transition: opacity .45s cubic-bezier(.215,.61,.355,1); }
@@ -82,6 +83,18 @@
     <span class="hud-label"><b>06</b> / Olympus / Data</span>
     <h1 class="t-display">Data</h1>
     <p class="t-body muted" id="dtLead">Everything Olympus knows, in one place.</p>
+  </section>
+
+  <!-- DATA HUBS (day-1218-hubs, owner 12-18: "After the data intro I want multiple data hubs ... Each data hub should look unique"): the
+       first thing after the intro reel. Four full-screen 3D hubs on the site's own market and research files; no account numbers. -->
+  <section class="dt-hubs" aria-labelledby="dtHubsH">
+    <div class="dt-hubs-head"><h2 id="dtHubsH">Data hubs</h2><span class="hud-label"><b>4</b> / 3D / Live data</span></div>
+    <ul class="dt-hubs-grid">
+      <li><a class="dt-hub" href="hubs/terrain.html" style="--hub-c:#FFB46A;--hub-cl:#9A4A0B"><span class="dt-hub-art"><img src="hubs/poster-terrain.jpg" alt="" width="360" height="397" loading="lazy" decoding="async"><span class="dt-hub-n">01</span></span><span class="dt-hub-t"><i></i><strong>Market terrain</strong><span>NQ sessions as a 3D landscape</span></span></a></li>
+      <li><a class="dt-hub" href="hubs/vol.html" style="--hub-c:#8CC8FF;--hub-cl:#1D5FA8"><span class="dt-hub-art"><img src="hubs/poster-vol.jpg" alt="" width="360" height="397" loading="lazy" decoding="async"><span class="dt-hub-n">02</span></span><span class="dt-hub-t"><i></i><strong>Volatility weather</strong><span>VIX and VXN as a storm in glass</span></span></a></li>
+      <li><a class="dt-hub" href="hubs/calendar.html" style="--hub-c:#E9C98B;--hub-cl:#7A5A14"><span class="dt-hub-art"><img src="hubs/poster-calendar.jpg" alt="" width="360" height="397" loading="lazy" decoding="async"><span class="dt-hub-n">03</span></span><span class="dt-hub-t"><i></i><strong>Event clock</strong><span>Countdown to the next big US release</span></span></a></li>
+      <li><a class="dt-hub" href="hubs/brain.html" style="--hub-c:#6CF2D2;--hub-cl:#0F7660"><span class="dt-hub-art"><img src="hubs/poster-brain.jpg" alt="" width="360" height="397" loading="lazy" decoding="async"><span class="dt-hub-n">04</span></span><span class="dt-hub-t"><i></i><strong>Research galaxy</strong><span>Every research note as a star</span></span></a></li>
+    </ul>
   </section>
 
   <a class="dt-room" href="dataroom.html"><span class="dt-room-k"><b>NQ</b> / Data room</span><span class="dt-room-v">All the data, full screen and live <span aria-hidden="true">›</span></span></a>
