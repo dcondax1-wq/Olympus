@@ -17,12 +17,17 @@ Sources: the `heartbeat` branch (git fetch origin heartbeat; heartbeat.json "boa
 (tools/web_public/status_feed.json: the PC's lite live.json, "brd" + the account cards), data/board/shared.jsonl, the plan
 tools/web_public/business/accounts.json. Read only, except note / owner / publish, which write only the two files above.
 Never trades, arms or routes anything.
+PC silent past ntfy's 12-hour cache (day-1218-moneylive: the read fell back to the plan's Nov 17 numbers, $3,807 to pass, while
+the PC's last post said $1,544): an account with no PC number in this read shows the PC's LAST REPORT, research/lab/last_report.json
+(names, plans and numbers only; kept by tools/money/acct_now.py --save and the money tools, newer numbers only), labelled
+"PC last report" with its own time, so the board and the money pages (tools/money/acct_now.py) always show the same numbers.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import re
 import sys
 import time
 
@@ -34,6 +39,8 @@ from engine import board_events as B  # noqa: E402
 
 PUBLISHED = os.path.join(ROOT, "tools", "web_public", "board", "board.json")
 STATUS_FEED = os.path.join(ROOT, "tools", "web_public", "status_feed.json")
+LAST_REPORT = os.path.join(ROOT, "research", "lab", "last_report.json")   # day-1218-moneylive: the PC's last account numbers
+LAST_FIELDS = ("name", "plan", "stage", "balance", "room", "floor", "to_pass", "first_at_min", "payouts_n")
 REMOTES = ("origin", "olympus")
 CARD_KEY = {"lit": "zlarior", "atlas": "atlas"}            # the PC's board cards -> accounts.json keys (BLITZ stays hidden)
 MAX_LINES = 40
@@ -200,6 +207,7 @@ def lite_live(lite: dict | None, plan_accounts=None) -> dict:
     # balance there forever. A post WITH "accounts" already lists every live account: the life block adds nothing (only ghosts).
     # A trimmed post: only the accounts its "mf" block still lists (the PC's current ids), when it has one.
     mf_ids = {str(B._d(r).get("id")) for r in (B._d(lite.get("mf")).get("a") or []) if B._d(r).get("id")}
+    tr = trimmed_accounts(lite, pa, at)                  # day-1218-moneylive: the "pr" block's room for the life rows below
     for lk, v in ({} if lite.get("accounts") else B._d(B._d(lite.get("life")).get("acc"))).items():
         v = B._d(v)
         bal = B._f(v.get("bal"))
@@ -214,9 +222,12 @@ def lite_live(lite: dict | None, plan_accounts=None) -> dict:
             "passed" if stg == "passed" else "eval"
         size = 50000.0 if "50k" in str(v.get("label") or "").lower() else 25000.0 if "25k" in str(v.get("label") or "").lower() else None
         to_pass = 0.0 if stage == "passed" else max(0.0, round(size * 1.06 - bal, 2)) if size and stage == "eval" else None
-        out[k] = {"balance": bal, "room": None, "floor": None, "to_pass": to_pass, "t": at, "name": v.get("label"), "plan": None,
-                  "stage": stage}
-    for k, v in trimmed_accounts(lite, pa, at).items():   # night-payday 12-15: a post with neither "accounts" nor "life"
+        # day-1218-moneylive: the life block has no room; the same post's "pr" lines do (Zlarior 25K #2 "floor $457 away": the board
+        # read "-" and the money plans replayed the 25K #2 as a fresh $1,000-room eval)
+        rm = B._f(B._d(tr.get(k)).get("room")) if stage in ("eval", "funded") and B._d(tr.get(k)).get("stage") == stage else None
+        out[k] = {"balance": bal, "room": rm, "floor": round(bal - rm, 2) if rm is not None and stage == "eval" else None,
+                  "to_pass": to_pass, "t": at, "name": v.get("label"), "plan": None, "stage": stage}
+    for k, v in tr.items():                              # night-payday 12-15: a post with neither "accounts" nor "life"
         if k not in out:
             out[k] = v
     return out
@@ -278,8 +289,64 @@ def published() -> dict:
         return {}
 
 
-def gather(offline: bool = False, hb=None, lite=None, now=None) -> dict:
-    """The board as Claude sees it from the cloud: every source merged, the PC's live numbers when they are the newest."""
+def last_report(path: str | None = None, now=None) -> dict | None:
+    """day-1218-moneylive: the PC's last reported account numbers (research/lab/last_report.json, save_last_report) ->
+    {"t": newest, "rows": {plan key: {name, plan, stage, balance, room, floor, to_pass, ..., "t"}}}, or None (no file, no row,
+    unreadable). A row from the future (> 5 min ahead of now) or a hidden bot's is never used."""
+    try:
+        with open(path or LAST_REPORT, encoding="utf-8") as fh:
+            j = json.load(fh)
+    except (OSError, ValueError):
+        return None
+    now = float(now or time.time())
+    rows = {}
+    for k, r in (B._d(j).get("rows") or {}).items():
+        r, t = B._d(r), B._f(B._d(r).get("t"))
+        if not k or B._f(r.get("balance")) is None or not t or t > now + 300 or re.search(r"blitz|acct_c", str(k), re.I):
+            continue
+        rows[str(k)] = {**{f: r[f] for f in LAST_FIELDS if r.get(f) is not None}, "t": t}
+    return {"t": max(r["t"] for r in rows.values()), "rows": rows} if rows else None
+
+
+def save_last_report(board: dict, path: str | None = None) -> dict:
+    """Keep a gathered board's PC numbers (rows whose source is the PC: live, its board rows or its last report) in
+    research/lab/last_report.json for the hours the PC is silent past ntfy's 12-hour cache. Only when they are NEWER than the
+    file's (the whole set is replaced, so an account the PC dropped does not linger). Privacy-safe: names, plans, stages and
+    numbers, never an account id, the last 4 digits or a hidden bot. -> {"saved": bool, "t", "n", "why", "path"}"""
+    path = path or LAST_REPORT
+    rows = {}
+    for r in B._d(board).get("accounts") or []:
+        r = B._d(r)
+        k, t = str(r.get("key") or ""), B._f(r.get("src_t"))
+        if not k or not str(r.get("src") or "").startswith("PC") or B._f(r.get("balance")) is None or not t \
+                or re.search(r"blitz|acct_c", k + " " + str(r.get("name") or ""), re.I):
+            continue
+        rows[k] = {**{f: r.get(f) for f in LAST_FIELDS if r.get(f) not in (None, "")}, "t": int(t)}
+    out = {"saved": False, "t": max((r["t"] for r in rows.values()), default=None), "n": len(rows), "path": path}
+    if not rows:
+        return {**out, "why": "no PC numbers in this board"}
+    old = last_report(path, now=time.time() + 10 ** 9) or {}
+    if (old.get("t") or 0) >= out["t"]:
+        return {**out, "why": f"the file already holds the PC's report of {B.et_text(old['t'])} (same or newer)"}
+    doc = {"v": 1, "kind": "olympus-last-report", "t": out["t"], "asof": B.et_text(out["t"]),
+           "about": "The PC's last reported account numbers (tools/board.py gather), kept for the hours the PC is silent past ntfy's "
+                    "12-hour cache: the board and the money pages (tools/money/acct_now.py) show these, labelled 'PC last report'. "
+                    "Names, plans and numbers only.",
+           "rows": dict(sorted(rows.items()))}
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + ".tmp", "w", encoding="utf-8") as fh:
+        json.dump(doc, fh, ensure_ascii=False, indent=1)
+        fh.write("\n")
+    os.replace(path + ".tmp", path)
+    return {**out, "saved": True, "why": f"kept the PC's report of {B.et_text(out['t'])}"}
+
+
+def gather(offline: bool = False, hb=None, lite=None, now=None, last=None) -> dict:
+    """The board as Claude sees it from the cloud: every source merged, the PC's live numbers when they are the newest.
+    last (day-1218-moneylive): the PC's last report for accounts no source of this read has a PC number for. None = read
+    research/lab/last_report.json, but only when this call reads its own sources (a caller passing hb / lite gets exactly those);
+    False = never; a dict = that report (tests)."""
+    own = hb is None and lite is None
     now = int(now or time.time())
     notes = []
     if hb is None:
@@ -323,6 +390,17 @@ def gather(offline: bool = False, hb=None, lite=None, now=None) -> dict:
     for k, v in ({} if stop else lite_live(lite, plan_doc.get("accounts"))).items():   # the PC's live account numbers win over both
         if (B._f(v.get("t")) or 0) >= (B._f(B._d(live.get(k)).get("t")) or 0) or B._d(live.get(k)).get("src") == "PC board":
             live[k] = v
+    # day-1218-moneylive: past ntfy's 12-hour cache a silent PC left only the plan's numbers (Zlarior "$3,807 to pass" from Nov 17
+    # while the PC's last post said $1,544): every account without a PC number here shows the PC's last report, with its own time
+    lk = last if isinstance(last, dict) else (last_report(now=now) if last is None and own else None)
+    used = [k for k in sorted(B._d(B._d(lk).get("rows"))) if k not in live]
+    for k in used:
+        v = lk["rows"][k]
+        live[k] = {**{f: v.get(f) for f in LAST_FIELDS}, "t": v["t"], "src": "PC last report"}
+    if used:
+        t0 = min(float(lk["rows"][k]["t"]) for k in used)
+        notes.append(f"no PC numbers in this read for {len(used)} account(s): they show the PC's last report ({B.et_text(t0)}, "
+                     f"{B.ago(now - t0)}; research/lab/last_report.json), not live numbers")
     events = B.merge(published().get("events") or [], ev_hb, ev_nt, B.load(plan_doc=plan_doc))
     hb_t = B._f(hb.get("t")) if hb.get("present") else None
     rep_t = B._f(B._d(B._d(lite).get("reporter")).get("t"))
@@ -367,6 +445,9 @@ def lines(board: dict, now=None) -> list:
         age = now - int(pc["t"])
         head += f"PC last reported {B.et_text(pc['t'])} ({B.ago(age)}, via {pc.get('via') or '?'})"
         head += ": STALE, PC SILENT. Live numbers below are old or from the plan." if age > B.STALE_S else ": fresh"
+    elif any(str(r.get("src") or "").startswith("PC") for r in board.get("accounts") or []):
+        head += ("PC silent here (no heartbeat, nothing on ntfy in 12 h): STALE, PC SILENT. Accounts show the PC's last report "
+                 "(see each source), not live numbers.")
     else:
         head += "PC never reported here: STALE, PC SILENT. Numbers below are the plan / owner-typed only."
     if board.get("bot_stopped"):

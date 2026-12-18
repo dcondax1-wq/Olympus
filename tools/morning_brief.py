@@ -15,7 +15,7 @@ The 2026-11-18 version (kept below for the sources): one short ZEUS push at abou
 (notify_settings.json type morning_brief, ON by default; morning_brief_at = the time). Four lines, phone-sized:
 
   ZEUS - Wed Nov 18 - PC ok                                                  (the title)
-  Zlarior 50K $49,193 ($3,807 to pass) · 25K #2 $25,000 ($1,500 to pass) · ATLAS 25K funded $401 ($1,699 to payout: $1,000 at $2,100)
+  Zlarior 50K $51,456 ($1,544 to pass) · 25K #2 $25,338 ($1,162 to pass) · ATLAS 25K funded $532 ($1,568 to payout: $1,000 at $2,100)
   Overnight: no trades · Today: Zlarior till 15:30, ATLAS till 12:00 · CPI 08:30
   Edge: GREEN · Needs you: none
 
@@ -685,7 +685,7 @@ def ready_line(snap: dict, pc: str, pc_needs: list) -> tuple:
 
 
 def account_line(r: dict, lab: str, yday, hb_fresh: bool) -> tuple:
-    """'Zlarior 50K armed · $49,193 · room $1,025 · yesterday +$300 · $3,807 to pass' (+ the payout / 7-day parts). -> (line, needs)."""
+    """'Zlarior 50K armed · $51,456 · room $1,377 · yesterday +$300 · $1,544 to pass' (+ the payout / 7-day parts). -> (line, needs)."""
     src = _d(r.get("_src"))
     ev = _d(src.get("eval"))
     badge = str(src.get("badge") or "").upper()

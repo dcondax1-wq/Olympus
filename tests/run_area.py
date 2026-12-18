@@ -922,6 +922,8 @@ AREAS["pc"].append("chronos_feed")  # botland 12-15: night-1215-chronos bar-feed
 
 AREAS.setdefault("research", []).append("regime_trend")   # day-1215-regime-trend: ODR + quiet overnight paper module (OFF, not wired) = backtest
 
+AREAS["money"].append("money_live"); AREAS["board"].append("money_live")   # day-1218-moneylive: money pages = the board's numbers (no Nov 17 hole), PC last report when silent
+
 
 if __name__ == "__main__":
     sys.exit(main())

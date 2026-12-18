@@ -4,11 +4,12 @@ tools/web_public/business/fleet_plan.json. Never trades, arms, buys or edits a l
 research/writeups/fleet-plan-2026-11-20.md.
 
 The whole fleet on ONE Monte Carlo (the same 5-session week-block paths, so a bad week hits every account at once), from
-today's board (Fri 2026-11-20) through Wed 2027-06-30:
-  Z50  Zlarior Builder 50K eval ($49,193, $3,807 to go, $1,025 room)       } today's seats = tools/money/payday_plan.py
-  N25  Zlarior Builder 25K #2 eval ($25,000)                               } (money_plan's live sizing + MFFU rules;
-  A25  ATLAS Builder 25K FUNDED ($24,887, $887 room)                       }  a failed eval / lost funded account is
-  R25  Rapid EOD 25K eval (bought today, $97.20 sunk)                      }  re-bought at once = money_book.dead_eval)
+the board's numbers (day-1218-moneylive: tools/money/payday_plan.py's seats, set from tools/money/acct_now.py = what
+`python tools/board.py read` shows, labelled with where + when; the first built run was 2026-11-20) through Wed 2027-06-30:
+  Z50  Zlarior Builder 50K eval (its room, $ to go, session count)          } the seats = tools/money/payday_plan.py
+  N25  Zlarior Builder 25K #2 eval (the same)                              } (money_plan's live sizing + MFFU rules;
+  A25  ATLAS Builder 25K FUNDED (its profit from $0, the PC's room)         }  a failed eval / lost funded account is
+  R25  Rapid EOD 25K eval (a fresh $25,000 eval: no balance input; $97.20 sunk)  re-bought at once = money_book.dead_eval)
   R2   the 5th funded slot = a Rapid EOD 50K ($165), bought the session after money_book.next_buy says yes on the KEPT
        payout money (payouts after MFFU's split, minus the tax set-aside, minus every fee paid so far): payouts only.
   K8   Kalshi K8 at $2.50 a bet on the $55 (research/lab/kalshi_clock.json), the stored held-out bets resampled by day;
@@ -44,7 +45,7 @@ RL, R25, RLL = MP.RL, MP.R25, MP.RLL
 ROOT = MP.ROOT
 OUT = os.path.join(ROOT, "research", "lab", "fleet_months.json")
 PHONE = os.path.join(ROOT, "tools", "web_public", "business", "fleet_plan.json")
-TODAY = START = "2026-11-20"
+TODAY = START = None             # day-1218-moneylive: payday_plan's first session after the board's numbers (calendar())
 END = "2027-06-30"
 TAX = 0.35                       # placeholder: day-taxes (2026-11-20) says 30% with no day job, 40% with one; owner to say
 BANK_LAG = 3                     # sessions from the payout request to the bank
@@ -60,7 +61,10 @@ TICK = 0.25
 
 # ================================================================================================ calendar + months
 def calendar():
+    global TODAY, START
     import payout_plan as PP
+    PD.ensure()
+    TODAY = START = PD.START
     c = [d for d in PP.calendar(220, START) if d not in PD.CLOSED and d <= END]
     return c
 
@@ -146,10 +150,7 @@ def a25(ask=None, pct=None, lit=False, streak=False):
         cfg["pct"] = pct
     s = BL.Seat(lambda _=None: BL.GEv(BL.E25, BL.Zatlas25(), stuck=200.0), lambda: G("builder25k", cfg, z, ask=ask),
                 MP.P25, [])
-    f = G("builder25k", cfg, z, ask=ask)
-    f.bal = f.trade_pnl = MP.A25_PNL
-    f.cyc = [MP.A25_PNL]
-    f.first_trade, f.elig_from = "2027-01-01", U.cal(0)
+    f = PD.a25_start(G("builder25k", cfg, z, ask=ask))       # ATLAS's state on the board (payday_plan.A25_STATE)
     s.evals, s.f, s.wait = [], f, 0
     return MP.BSeat(s, B["A"], B["S"] if lit else B["A"])
 
@@ -157,6 +158,7 @@ def a25(ask=None, pct=None, lit=False, streak=False):
 def z50(atlas=False, parallel=False):
     """payday_plan.z50_seat from today's hole; atlas = LIT + ATLAS $500 once funded (the advice 'after the pass');
     parallel = a 2nd fresh Builder 50K eval bought today (what a written MFFU yes unlocks, $91.80 now)."""
+    PD.ensure()
     B = MP.by()
     fz = BL.F50_LA if atlas else BL.F50_LIT
     ev0 = [BL.GEv(BL.E50, BL.Zlit50(), start=PD.ZL)] + ([BL.GEv(BL.E50, BL.Zlit50())] if parallel else [])
@@ -380,6 +382,7 @@ def study(n=600, workers=4, log=print):
     jobs = [(sp, "real", n, True) for sp in SPANS] + [(sp, "stress", n, False) for sp in SPANS]
     cal = calendar()
     res = {"v": 1, "date": TODAY, "start": START, "end": cal[-1], "sessions": len(cal), "n": n, "months": months(cal),
+           "asof": PD.ASOF_LABEL, "start_state": PD.start_state(),
            "markets": MKT, "tax": TAX, "tax_note": "35% set aside = the middle of day-taxes' Maryland pot (30% with no day job, 40% with one) until you say which",
            "bank_lag_sessions": BANK_LAG, "seed": SEED, "names": NAMES, "built_by": "tools/money/fleet_months.py",
            "fills": {"real": "ATLAS 10 ticks a side (its measured fills), LIT as stored (1 + 1 tick)",
@@ -513,6 +516,7 @@ def main(argv=None):
             with open(a.out, "w", encoding="utf-8") as fh:
                 json.dump(res, fh, indent=1, default=float)
     else:
+        PD.use()                                 # day-1218-moneylive: the board's numbers now (payday_plan's seats; acct_now.py)
         res = study(a.n, a.workers)
         with open(a.out, "w", encoding="utf-8") as fh:
             json.dump(res, fh, indent=1, default=float)
