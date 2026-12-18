@@ -32,6 +32,7 @@
 html.forge-on,html.forge-on body{overflow:hidden}
 #forge video.reel{opacity:0;transition:opacity .3s ease}
 #forge.rl-on video.reel{opacity:1}
+@media (min-aspect-ratio:1/2){#forge video.reel{object-fit:contain}}   /* the reel is an iPhone-shaped 19.5:9 film: a wider screen shows all of it */
 #forge.rl-on img,#forge.rl-on video.film{visibility:hidden}
 #forge.rl .fg-skip{display:none}
 #forge .rl-ui{display:none;position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);padding:0 16px;justify-content:space-between;align-items:center;gap:12px}
@@ -68,7 +69,7 @@ html.forge-on,html.forge-on body{overflow:hidden}
   if (!el) return;
   try { S = window.sessionStorage; } catch (e) {}
   var FILM = 'assets/olympus-cascade.mp4?v=1', ANIM = 'assets/olympus-cascade-anim.webp?v=1', BOX = 'le-film-v1';
-  var REEL = 'assets/olympus-reel.mp4?v=1', REEL_MS = 30000, REEL_WAIT_MS = 7000, noReel = /[?&]reel=0(&|$)/.test(q);
+  var REEL = 'assets/olympus-reel.mp4?v=2', REEL_MS = 30000, REEL_WAIT_MS = 7000, noReel = /[?&]reel=0(&|$)/.test(q);
   var WAIT_MS = 6000, FILM_MS = 7000, AWAY_MS = 30 * 60e3, IMG_WAIT_MS = 6000;
   var v = el.querySelector('video.film'), img = el.querySelector('img'), done = true, timers = [], awayAt = 0, urls = [], net = false;
   var rv = el.querySelector('video.reel'), snd = el.querySelector('.rl-snd'), skipB = el.querySelector('.rl-skip'), stage = '', reelNet = false;

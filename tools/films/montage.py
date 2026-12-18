@@ -6,10 +6,10 @@
 
 Clips come from rec.js in film mode with ?reel=1 (no baked dates, greetings or PC status; nothing with balances):
   jarvis 4 s | planner 4 s | agency 4 s | money 2 s | data room 8 s | trading 6 s (slow motion) | logo 2 s (end of the opening film)
-Cuts land on the beat (120 BPM, a bar = 2 s). Output: tools/web_public/renaissance/assets/olympus-reel.mp4 (+ a poster webp).
+1080x2340 = an iPhone's own shape (19.5:9), so it fills the screen with nothing cut. Cuts land on the beat (120 BPM, a bar = 2 s). Output: tools/web_public/renaissance/assets/olympus-reel.mp4 (+ a poster webp).
 
 Record the clips (from tools/films, NODE_PATH=/opt/node22/lib/node_modules; tools/web_public/money/truth.json must exist: copy the
-published one, it is git-ignored; R="--root ../web_public --size 540x960 --scale 2 --fps 60"; ~2-3 min each, run them side by side):
+published one, it is git-ignored; R="--root ../web_public --size 540x1170 --scale 2 --fps 60"; ~2-3 min each, run them side by side):
   node rec.js 'renaissance/intros/jarvis-a.html?rec=1&on=more&reel=1&theme=dark' $C/jarvis.mp4 $R --from 0.2 --secs 4
   node rec.js 'renaissance/intros/planner-b.html?rec=1&reel=1&theme=dark&at=2026-12-21T09:30:00' $C/planner.mp4 $R --secs 4
   node rec.js 'renaissance/intros/agency-a.html?rec=1&reel=1&theme=dark' $C/agency.mp4 $R --secs 4 --speed 0.72
@@ -316,10 +316,10 @@ def build(clips_dir, music, music_from, out):
     ins, parts = [], []
     for i, (name, secs) in enumerate(CLIPS):
         ins += ['-i', os.path.join(clips_dir, name + '.mp4')]
-        parts.append(f'[{i}:v]trim=0:{secs},setpts=PTS-STARTPTS,fps=60,scale=1080:1920:flags=lanczos,setsar=1,format=yuv420p[v{i}]')
+        parts.append(f'[{i}:v]trim=0:{secs},setpts=PTS-STARTPTS,fps=60,scale=1080:2340:flags=lanczos,setsar=1,format=yuv420p[v{i}]')
     k = len(CLIPS)
     ins += ['-ss', '5.0', '-t', '2.0', '-i', cascade]           # the logo: the opening film's last 2 s, faded up from black
-    parts.append(f'[{k}:v]setpts=PTS-STARTPTS,fps=60,scale=1080:1920,setsar=1,format=yuv420p,fade=t=in:st=0:d=0.45[v{k}]')
+    parts.append(f'[{k}:v]setpts=PTS-STARTPTS,fps=60,scale=1080:1920,pad=1080:2340:0:210:black,setsar=1,format=yuv420p,fade=t=in:st=0:d=0.45[v{k}]')
     ins += ['-i', wav]
     cat = ''.join(f'[v{i}]' for i in range(k + 1)) + f'concat=n={k + 1}:v=1:a=0[cat]'
     # a soft flash on the two drops (14 s, 22 s)
@@ -331,11 +331,11 @@ def build(clips_dir, music, music_from, out):
     run(['ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', graph, '-map', '[vid]', '-map', f'{k + 1}:a',
          '-c:v', 'libx264', '-preset', 'medium', '-crf', '15', '-pix_fmt', 'yuv420p', '-c:a', 'pcm_s16le', '-t', str(DUR), master])
     # phone copy: light denoise, crf 27, AAC; faststart so it plays while it downloads
-    run(['ffmpeg', '-v', 'error', '-y', '-i', master, '-vf', 'hqdn3d=1.2:1.2:4:4', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27',
+    run(['ffmpeg', '-v', 'error', '-y', '-i', master, '-vf', 'hqdn3d=1.2:1.2:4:4', '-c:v', 'libx264', '-preset', 'slow', '-crf', '28',
          '-profile:v', 'high', '-level', '4.2', '-pix_fmt', 'yuv420p', '-g', '120', '-c:a', 'aac', '-b:a', '160k', '-ar', str(SR),
          '-movflags', '+faststart', out])
     poster = os.path.splitext(out)[0] + '-poster.webp'
-    run(['ffmpeg', '-v', 'error', '-y', '-ss', '1.6', '-i', master, '-frames:v', '1', '-vf', 'scale=540:960', '-q:v', '72', poster])
+    run(['ffmpeg', '-v', 'error', '-y', '-ss', '1.6', '-i', master, '-frames:v', '1', '-vf', 'scale=540:1170', '-q:v', '72', poster])
     print(out, os.path.getsize(out) // 1024, 'KB;', poster, os.path.getsize(poster) // 1024, 'KB')
 
 
