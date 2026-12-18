@@ -248,6 +248,7 @@ def main():
     readiness_line()
     pc_last()
     k7_silent()
+    rules_cloud()
     n = len(RES)
     print(f"\n{sum(RES)}/{n} passed")
     return 0 if all(RES) else 1
@@ -809,6 +810,64 @@ def k7_silent():
     rows = {"a": [{"id": "a", "nm": "A", "base": "fill", "lf": "2026-12-09", "hard": "2026-12-16", "on": False}]}
     check("l. re-date: a stale 'left' is recomputed from the last fill", W._k7_redate(rows, far)["a"][0]["left"] < 0
           and W._k7_redate({"a": [{"id": "x"}]}, far) is None and W._k7_redate(None, far) is None)
+
+
+def rules_cloud():
+    """12-18: MFFU's rules checked from the cloud once an ET day (the PC's own check skips its off days): cached in the archive
+    folder, a failed fetch keeps the last result, a changed rule = a bad line with old -> new, all fine = one info line."""
+    import datetime as _dt
+    import tempfile
+    from tools import rules_watch as RW
+    et = W._et()
+
+    def ts(y, mo, d, h, mi=0):
+        return _dt.datetime(y, mo, d, h, mi, tzinfo=et).timestamp()
+
+    money = next(r["id"] for r in RW.WATCH if r.get("kind") == "money")
+    rows = [{"id": money, "what": "Builder 25K max loss (MLL)", "status": "ok", "stored": 1000, "seen": 1000},
+            {"id": "x2", "what": "Inactivity days", "status": "ok", "stored": 7, "seen": 7},
+            {"id": "x3", "what": "Builder 25K max micros", "status": "ok", "stored": 20, "seen": 20}]
+    calls = []
+
+    def runner():
+        calls.append(1)
+        return {"t": int(ts(2026, 12, 18, 18, 40)), "day": "x", "counts": {"ok": 3}, "rows": rows}
+
+    check("n. no archive folder -> no rule check (None)", W.rules_daily(None, ts(2026, 12, 18, 18, 40), runner=runner) is None and not calls)
+    with tempfile.TemporaryDirectory() as td:
+        r1 = W.rules_daily(td, ts(2026, 12, 18, 18, 40), runner=runner)
+        r2 = W.rules_daily(td, ts(2026, 12, 18, 23, 40), runner=runner)
+        check("n. once an ET day: the second check the same day reads the saved result (no fetch)",
+              len(calls) == 1 and r1 and r2 and r2["day"] == "2026-12-18" and len(r2["rows"]) == 3, (calls, r2))
+        r3 = W.rules_daily(td, ts(2026, 12, 19, 0, 10), runner=runner)
+        check("n. a new ET day fetches again", len(calls) == 2 and r3["day"] == "2026-12-19", calls)
+
+        def boom():
+            raise OSError("no network")
+        r4 = W.rules_daily(td, ts(2026, 12, 20, 9, 0), runner=boom)
+        check("n. a failed fetch keeps the last result, never raises", r4 and r4["day"] == "2026-12-19", r4)
+        r5 = W.rules_daily(td, ts(2026, 12, 21, 9, 0), run=False, runner=runner)
+        check("n. --dry-run / --offline: the saved result only, nothing fetched", len(calls) == 2 and r5["day"] == "2026-12-19", calls)
+    now = ts(2026, 12, 18, 18, 45)
+    it = W._rules_items({"rules": {"t": ts(2026, 12, 18, 18, 40), "rows": rows}}, now)
+    check("n. all rules match: one info line (n/n, when), no alarm",
+          len(it) == 1 and it[0]["lvl"] == "info" and it[0]["k"] == "rules" and "3/3 match" in it[0]["txt"], it)
+    ch = [dict(rows[0], status="changed", seen=800)] + rows[1:]
+    it = W._rules_items({"rules": {"t": ts(2026, 12, 18, 18, 40), "rows": ch}}, now)
+    check("n. a changed rule: a bad line, old -> new in $, the bot still uses the old value, <= 120 chars",
+          len(it) == 1 and it[0]["lvl"] == "bad" and it[0]["k"] == f"rules:{money}" and "$1,000 -> $800" in it[0]["txt"]
+          and "still uses $1,000" in it[0]["txt"] and len(it[0]["txt"]) <= 120, it)
+    un = [dict(rows[0], status="unreachable", seen=None)] + rows[1:]
+    it = W._rules_items({"rules": {"t": ts(2026, 12, 18, 18, 40), "rows": un}}, now)
+    check("n. an unreadable page is not a change: info, '1 not readable'", len(it) == 1 and it[0]["lvl"] == "info"
+          and "2/3 match" in it[0]["txt"] and "1 not readable" in it[0]["txt"], it)
+    check("n. no result (never checked) -> no line", W._rules_items({"rules": None}, now) == [] and W._rules_items({}, now) == [])
+    post = json.load(open(POST, encoding="utf-8"))
+    F = run(post["reporter"]["t"] + 600)
+    F["rules"] = {"t": post["reporter"]["t"], "rows": ch}
+    K = by_k(W.items(F))
+    check("n. the watch carries the changed-rule line in this run's items (and counts it)",
+          K.get(f"rules:{money}", {}).get("lvl") == "bad" and "to look at" in W.items(F)[0]["txt"], list(K)[:30])
 
 
 if __name__ == "__main__":

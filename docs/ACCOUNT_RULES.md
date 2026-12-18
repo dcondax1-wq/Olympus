@@ -4,6 +4,7 @@ Owner 2026-11-20: "make sure you have all the rules for each account memorized".
 Source of truth: `research/lit/mffu_rules.json` (MFFU's public help center + plan pages, each value with its URL and the
 date checked). `python -X utf8 -m tests.test_account_rules` fails if a number the bot uses drifts from it.
 Last full check: **2026-12-02** (`docs/MFFU_RULES_RECHECK_2026-12-02.md`: 46/46 watched rules unchanged, prices unchanged, 1 rule now published: the Rapid EOD live path; before that 2026-11-26). Re-check anything older than 7 days before a buy or a payout.
+**Cloud copy (12-18):** the hourly cloud watch (tools/claude_watch.py) also runs it once an ET day, so the PC's off days are covered (Updates feed: 'MFFU rules: 46/46 match', or one red line per changed rule). Last run: 2026-12-18 18:35 ET, 46/46 ok.
 **Daily watcher** (tools/rules_watch.py, 2026-11-23): every weekday after 17:05 ET the PC reads MFFU's own help pages (46 rules: DLL,
 MLL, consistency, buffers, payout min / max, accounts per user, inactivity, news window, the Rapid $10,000 live day) and compares them
 with this file. A real change = ONE phone alert "MFFU rule changed: <rule> was X, now Y (source); the bot still uses X until Claude

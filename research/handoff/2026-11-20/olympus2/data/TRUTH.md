@@ -1,4 +1,4 @@
-# Truth check (2026-12-18 20:41 UTC)
+# Truth check (2026-12-18 23:31 UTC)
 
 Read only (tools/truth_check.py). TRUTH = the PC's own 15-minute report; every other number is checked against it.
 

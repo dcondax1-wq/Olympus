@@ -350,6 +350,26 @@ def _bars_items(F, now) -> list:
 
 
 # ------------------------------------------------------------------------------------------------ the lines
+def _rules_items(F, now) -> list:
+    """12-18: MFFU's rules, checked from the cloud once a day (rules_daily). The PC's own check (tools/rules_watch.py from
+    pc_report, weekdays 17:05 ET) skips every day the PC is off, so a rule MFFU changes on a weekend reached the bot only
+    after a full Monday session. A changed rule = one bad line each (money at risk: the bot still trades by the old value)."""
+    R = _d(F.get("rules"))
+    rows = [r for r in _l(R.get("rows")) if isinstance(r, dict)]
+    if not rows:
+        return []
+    from tools import rules_watch as RW
+    when = dt.datetime.fromtimestamp(_f(R.get("t")) or now, _et()).strftime("%a %-I:%M %p")
+    ch = [r for r in rows if r.get("status") == "changed"]
+    if ch:
+        return [_it("bad", f"rules:{r.get('id')}", clean(f"MFFU changed a rule: {str(r.get('what'))[:44]} {RW.fmt(r, r.get('stored'))} -> "
+                    f"{RW.fmt(r, r.get('seen'))} ({when}); the bot still uses {RW.fmt(r, r.get('stored'))}")[:120], now) for r in ch]
+    ok = sum(1 for r in rows if r.get("status") == "ok")
+    gone = len(rows) - ok
+    return [_it("info", "rules", f"MFFU rules: {ok}/{len(rows)} match their help pages (Claude checked {when} ET)"
+                + (f"; {gone} not readable" if gone else ""), now)]
+
+
 def _it(lvl, k, txt, now) -> dict:
     k = re.sub(r"\s+", " ", LONG_DIGITS.sub("", ID_RX.sub("", str(k)))).strip()[:60]
     return {"t": int(now), "lvl": lvl if lvl in LEVELS else "info", "k": k, "txt": clean(txt), "src": "claude"}
@@ -797,6 +817,7 @@ def items(F: dict) -> list:
     cur += _l(part("feed:", "the site checks", _feed_items, F, now, covered))
     cur += _l(part("landed:", "the landed checks", _landed_items, F, now))
     cur += _l(part("data:", "the price data", _bars_items, F, now))
+    cur += _l(part("rules", "the MFFU rule check", _rules_items, F, now))
     on = _l(_d(F.get("board")).get("open_notes"))
     if on:
         cur.append(_it("info", "notes", f"{len(on)} note{'s' if len(on) > 1 else ''} from you waiting for Claude", now))
@@ -1120,6 +1141,39 @@ def archive_feed(d: str, F: dict | None = None, offline: bool = False, check=Non
         return f"feed archive failed ({e.__class__.__name__}: {str(e)[:80]}): the watch carries on"
 
 
+def rules_daily(d, now, run: bool = True, runner=None) -> dict | None:
+    """MFFU rule check at most once an ET day, kept in the archive folder (outside any repo): the cached result, a fresh one
+    when today has none (run=True), or None. A failed fetch keeps the last result; never raises."""
+    if not d:
+        return None
+    path = os.path.join(d, "rules_watch.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            old = json.load(f)
+        old = old if isinstance(old, dict) else None
+    except (OSError, ValueError):
+        old = None
+    today = dt.datetime.fromtimestamp(now, _et()).date().isoformat()
+    if not run or (old and old.get("day") == today):
+        return old
+    try:
+        if runner is None:
+            from tools import rules_watch as RW
+            runner = RW.run
+        res = runner()
+        if not isinstance(res, dict) or not res.get("rows"):
+            return old
+        res = {**res, "day": today}
+        os.makedirs(d, exist_ok=True)
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(res, f)
+        os.replace(tmp, path)
+        return res
+    except Exception:  # noqa: BLE001
+        return old
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Claude's health check -> nq/updates.json (the dashboard's Updates spot).")
     ap.add_argument("--dry-run", action="store_true", help="print the items, write nothing")
@@ -1140,6 +1194,7 @@ def main(argv=None) -> int:
         print(archive_feed(a.archive_dir, F, a.offline))
     F["pc_last_t"] = _archive_last_t(a.archive_dir, now)
     k7_from_archive(F, a.archive_dir, now, _d(prev).get("k7seed"))
+    F["rules"] = rules_daily(a.archive_dir, now, run=not (a.offline or a.dry_run))
     F["feed_seen_before"] = _feed_seen(prev) and not _feed_recovered(a.archive_dir, _f(_d(prev).get("t")), now)
     cur = items(F)
     doc = merge(prev, cur, now, F.get("unknown"))
