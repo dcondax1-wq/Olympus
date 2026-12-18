@@ -475,6 +475,19 @@
 
   // ---------------------------------------------------------------- the veil
   function el(tag, cls, text) { var e = d.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  // day-1218-oldlook (owner 12-18: no old stuff): a page of the current app (gate-nav.js KEEP folders) has no seal and no Ask ring: it wears
+  // the new frame (../renaissance/chrome.js), loaded here too. The retired apps keep the seal. Guard: tests/test_no_old_nav.py
+  var current = (function () {
+    try {
+      var base = new URL('../', me && me.src ? me.src : location.href).href, here = location.href.indexOf(base) === 0 ? location.href.slice(base.length).split(/[?#]/)[0] : '';
+      return /^(nq|journal|ledger|planner|jarvis|business|settings|kalshi|agency|alerts|widget|pc)$/.test(here.split('/')[0]) && !/^jarvis\/(index\.html)?$/.test(here)
+        && !/^agency\/(demos|audit|showcase|factory|portal|f|launch|intake)\//.test(here) && !root.hasAttribute('data-oc-off');   // v5 lab frame: its own
+    } catch (e) { return false; }
+  })();
+  function newChrome() {
+    if (framed || window.OlyChrome || d.querySelector('script[src*="renaissance/chrome.js"]') || !me || !me.src) return;
+    var s = el('script'); s.src = new URL('../renaissance/chrome.js?v=1', me.src).href; s.async = true; (d.head || root).appendChild(s);
+  }
   function seal() {
     var s = el('span', 'oly-seal'); s.setAttribute('aria-hidden', 'true'); s.textContent = info[1]; return s;
   }
@@ -497,7 +510,8 @@
       root.setAttribute('data-oly-veil', '1');
       if (!d.getElementById('olyVeilHide')) { var vs = el('style'); vs.id = 'olyVeilHide'; vs.textContent = 'html[data-oly-veil] main#app > :not(header.top){visibility:hidden}'; (d.head || d.body).appendChild(vs); }
     }
-    if (!framed && id && !d.querySelector('.oly-home')) {
+    if (current) newChrome();
+    else if (!framed && id && !d.querySelector('.oly-home')) {
       // 12-18 (owner: "get rid of all this old stuff"): the seal goes back to the new Olympus Home, never the old JARVIS screen; from the kit's
       // own URL, so it is right at any folder depth (agency/offers/). Guard: tests/test_no_old_nav.py
       var a = el('a', 'oly-home'); a.href = me && me.src ? new URL('../renaissance/home.html', me.src).href : '../renaissance/home.html';
@@ -646,7 +660,8 @@
   // day-arenas DESIGN 2026-11-20, once after load (never before the first paint):
   //  1. PERF LEAD_WIRES 2: an app opened from a direct link or its own Home Screen icon registers the ROOT worker (sw.js next to olympus/)
   //     when the page has none yet, so it opens offline next time; a no-op when Zenith already registered it, and never off https
-  //  2. JARVIS: the Ask Jarvis button (jarvis/ask.js, team JARVIS) on every kit app, with the app id; never on Jarvis itself or in its frame
+  //  2. JARVIS: the Ask Jarvis button (jarvis/ask.js, team JARVIS) on the old kit apps, with the app id; never on Jarvis itself, in its frame
+  //     or on a current page (12-18: JARVIS is a tab of the new frame)
   function afterLoad() {
     var base = me && me.src ? me.src.replace(/olympus\/olympus\.js.*$/, '') : '';
     try {
@@ -654,7 +669,7 @@
         navigator.serviceWorker.getRegistration(base).then(function (r) { return r || navigator.serviceWorker.register(base + 'sw.js'); }).catch(function () { return null; });
     } catch (e) { /* no worker on this browser */ }
     try {
-      if (base && !framed && id !== 'jarvis' && !d.querySelector('script[src*="jarvis/ask.js"]') && d.body) {
+      if (base && !framed && !current && id !== 'jarvis' && !d.querySelector('script[src*="jarvis/ask.js"]') && d.body) {
         var s = d.createElement('script'); s.src = base + 'jarvis/ask.js?v=16'; s.defer = true; if (id) s.setAttribute('data-app', id);
         d.body.appendChild(s); d.body.classList.add('oly-has-ask');   // agora.css: the last lines scroll clear of the fixed button
       }

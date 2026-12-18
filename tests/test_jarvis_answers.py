@@ -278,7 +278,7 @@ BANK = [
     ("k8", "how much does Kalshi bet", [r"\$2\.50"], KALSHI, []),
     # ---------------------------------------------------------------- finding a page / research
     ("f1", "where's the journal", [r"journal"], r"journal/", []),
-    ("f2", "open the research lab", [r"research|oracle"], r"oracle/", []),
+    ("f2", "open the research lab", [r"research"], r"hubs/brain\.html", []),   # 12-18: oracle/ retired (Archived): the Research galaxy
     ("f3", "where can I see every trade", [r"trade"], r"trading/|journal/", []),
     ("f4", "open cities", [r"cit"], r"renaissance/data\.html", []),   # 12-18: the cities are retired: the Data tab
     ("f5", "what did we test about VWAP", [r"VWAP"], None, []),

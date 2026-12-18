@@ -62,8 +62,8 @@ export function build(src, M, nowS) {
   for (const r of arr(isObj(S.hub) ? S.hub.items : null)) {
     if (!isObj(r) || !RW[r.status]) continue; const w = RW[r.status];
     add({ t: tOfDay(r.date), dept: r.family === 'kalshi' ? 'jarvis' : 'nq', kind: 'research', status: w[2], imp: w[1], title: `${w[0]}: ${String(r.title || '').slice(0, 110)}`, sub: String(r.summary || '').slice(0, 140),
-      /* 12-18 (owner: no way into an old screen): a decision opens Decide, the rest the research library (Data tab's card), never ../world/ */
-      href: r.status === 'decide' ? '../business/plan.html#decide' : '../oracle/' });
+      /* 12-18 (owner: no way into an old screen): a decision opens Decide, the rest the Research galaxy (Data's research hub), never ../world/ or the retired lab */
+      href: r.status === 'decide' ? '../business/plan.html#decide' : 'hubs/brain.html' });
   }
   /* Claude's watch: problems and fixes (technical freshness lines stay in diagnostics) */
   for (const u of arr(isObj(S.updates) ? S.updates.items : null)) {

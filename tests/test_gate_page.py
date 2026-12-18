@@ -235,20 +235,30 @@ def nav_checks(p, origin):
     p.wait_for_function("window.GATE && window.GATE.ready()", timeout=60000)
     p.wait_for_timeout(200)
     check("c. gate/#az (the link from every app's Go to) opens the A to Z sheet straight away", p.evaluate("() => !document.querySelector('#azSheet').hidden"))
+    # day-1218-oldlook (owner 2026-12-18: "getting rid of all this old stuff"): NQ, a current page, wears the new frame (renaissance/chrome.js:
+    # "< Trading" + the light / dark button on top, the tab bar), never the old 'Go to'. The Go to sheet lives on only on the old app pages,
+    # kept for their own suites (a person there is sent Home): its checks run on Helios.
     p.goto(f"{origin}/nq/")
+    p.wait_for_function("window.OlyChrome && document.querySelector('nav.oc-tabbar')", timeout=60000)
+    p.wait_for_timeout(300)
+    nq = p.evaluate("() => ({ go: [...document.querySelectorAll('.gn-go, .gn-crumbs')].filter((e) => e.getClientRects().length).length,"
+                    " placed: !!(window.OLYMPUS_GATE_NAV && window.OLYMPUS_GATE_NAV.placed()), back: (document.querySelector('[data-oc=\"back\"]') || {}).href || '' })")
+    check("c. NQ (a current page) wears the new frame: no 'Go to' / breadcrumb there, its back goes to Trading (owner 12-18)",
+          nq["go"] == 0 and not nq["placed"] and nq["back"] == f"{origin}/renaissance/trading.html", nq)
+    p.goto(f"{origin}/helios/")
     p.wait_for_function("window.OLYMPUS_GATE_NAV && window.OLYMPUS_GATE_NAV.placed() && window.OLYMPUS_GATE && window.OLYMPUS_GATE.findAll", timeout=60000)
     p.click(".gn-go")
     p.wait_for_timeout(400)
     g = p.evaluate("() => ({ secs: [...document.querySelectorAll('.gn-body .gn-sec')].map((h) => h.textContent), pinned: [...document.querySelectorAll('.gn-body .gn-list')][0] ? [...[...document.querySelectorAll('.gn-body .gn-list')][0].querySelectorAll('a[data-app]')].map((a) => a.dataset.app) : [],"
                    " pin: (document.querySelector('.gn-pin') || {}).textContent, az: (document.querySelector('a[data-gn=\"az\"]') || {}).href })")
-    check("c. Go to on NQ (empty box): Pinned first (Risk guard, Kalshi bot), a 'Pin this app' star for NQ, then the groups (olyorg 2026-12-07: Arenas -> Groups), and All apps A to Z (-> gate/#az)",
+    check("c. Go to on an old app page (Helios, empty box): Pinned first (Risk guard, Kalshi bot), a 'Pin this app' star for it, then the groups (olyorg 2026-12-07: Arenas -> Groups), and All apps A to Z (-> gate/#az)",
           g["secs"][:2] == ["Pinned", "Groups"] and g["pinned"] == ["aegis", "kalshi"] and g["pin"] == "\u2606Pin this app to Home" and g["az"] == f"{origin}/gate/index.html#az", g)
     p.click(".gn-pin")
     p.wait_for_timeout(150)
     p.fill("#gnQ", "theme")
     p.wait_for_timeout(200)
     acts = p.evaluate("() => [[...document.querySelectorAll('.gn-body a.gn-item')].map((a) => a.dataset.act || a.dataset.tab || a.dataset.app || ''), JSON.parse(localStorage.getItem('gate.pins.v1'))]")
-    check("c. Go to: 'Pin this app' pins NQ (same list as the Gate); its search finds actions too ('theme' -> Change the look first)", acts[1] == ["aegis", "kalshi", "nq"] and acts[0][:1] == ["act-look"], acts)
+    check("c. Go to: 'Pin this app' pins the app (Helios; same list as the Gate); its search finds actions too ('theme' -> Change the look first)", acts[1] == ["aegis", "kalshi", "helios"] and acts[0][:1] == ["act-look"], acts)
     AK.shot(p, "nav-goto")
     p.keyboard.press("Escape")
 
@@ -522,8 +532,29 @@ def test_page():
             ctx.close()
             s5.shutdown()
 
-            # gate-nav on the apps: Home > ARENA > app (ORGANIZE 2026-11-21: the arena crumb opens hub/arena.html; an arena's front page shows no own name)
-            for app, sel, hub in (("nq", "header.top .ag-navback", "Trading"), ("kalshi", "a.olyback", "Kalshi"), ("cities", "a.gn-back", "Cities & Research"), ("polis", "a.gn-back", "Cities & Research")):
+            # day-1218-oldlook (owner 2026-12-18: "getting rid of all this old stuff"): NQ and Kalshi are current pages: the new frame
+            # (renaissance/chrome.js: "< Trading" + the light / dark button, the tab bar), never the breadcrumb or 'Go to'; still remembered for Recent
+            for app in ("nq", "kalshi"):
+                ctx, p, errs, seen, off = AK.page(br, origin)
+                p.goto(f"{origin}/{app}/")
+                p.wait_for_function("window.OlyChrome && document.querySelector('nav.oc-tabbar')", timeout=60000)
+                p.wait_for_timeout(500)
+                r = p.evaluate("() => ({ old: [...document.querySelectorAll('.gn-crumbs, .gn-go, .ag-navback, a.olyback')].filter((e) => e.getClientRects().length).length,"
+                               " placed: !!(window.OLYMPUS_GATE_NAV && window.OLYMPUS_GATE_NAV.placed()), back: (document.querySelector('[data-oc=\"back\"]') || {}).href,"
+                               " rec: JSON.parse(localStorage.getItem('gate.recent.v1') || '[]')[0] })")
+                check(f"c. {app} (a current page): the new frame, back to Trading; no breadcrumb, no 'Go to', no old back link (owner 12-18); remembered for Recent",
+                      r["old"] == 0 and not r["placed"] and r["back"] == f"{origin}/renaissance/trading.html" and r["rec"] == app, r)
+                check(f"c. {app} with the new frame: no sideways scroll, no console error", AK.no_sideways(p) and not errs, errs[:3])
+                p.evaluate("() => window.scrollTo(0, 1400)")
+                p.wait_for_timeout(500)
+                sc = p.evaluate("() => { const t = document.querySelector('nav.oc-tabbar'), r = t && t.getBoundingClientRect(), h = t && t.querySelector('a[href$=\"home.html\"]');"
+                                " return { bar: !!(r && r.height && r.bottom <= innerHeight + 1 && getComputedStyle(t).display !== 'none'), home: !!h,"
+                                " compact: [...document.querySelectorAll('.ag-appbar')].filter((e) => e.getClientRects().length).length }; }")
+                check(f"c. {app} scrolled down: the tab bar stays on screen with Home one tap away; no old compact bar", sc["bar"] and sc["home"] and sc["compact"] == 0, sc)
+                ctx.close()
+            # gate-nav on the old apps (kept for their own suites; a person there is sent Home): Home > ARENA > app (ORGANIZE 2026-11-21: the arena
+            # crumb opens hub/arena.html; an arena's front page shows no own name); the Go to sheet's checks (on NQ until 12-18) run on Cities
+            for app, sel, hub in (("cities", "a.gn-back", "Cities & Research"), ("polis", "a.gn-back", "Cities & Research")):
                 ctx, p, errs, seen, off = AK.page(br, origin)
                 p.goto(f"{origin}/{app}/")
                 p.wait_for_function("window.OLYMPUS_GATE_NAV && window.OLYMPUS_GATE_NAV.placed() && document.querySelector('.gn-crumb') && document.querySelector('.gn-crumb').textContent", timeout=60000)
@@ -536,28 +567,36 @@ def test_page():
                       r["text"] in ("Home", "← Home") and r["href"] == f"{origin}/renaissance/home.html" and r["inNav"] and r["hub"] == hub and "/hub/arena.html?a=" in (r["hubHref"] or "") and (r["cur"] or app != "polis")
                       and r["go"] and r["h"] >= 44 and r["goTop"] < 140 and r["goR"] <= 390 and r["rec"] == app, r)
                 check(f"c. {app} with gate-nav: no sideways scroll, no console error", AK.no_sideways(p) and not errs, errs[:3])
-                if app == "nq":
+                if app == "cities":
                     p.click(".gn-go")
                     p.wait_for_timeout(400)
                     p.fill("#gnQ", "kalshi")
                     p.wait_for_timeout(200)
                     g = p.evaluate("() => ({ open: !document.querySelector('.gn-sheet').hidden, first: (document.querySelector('.gn-body a.gn-item[data-app]') || {}).href, gate: [...document.querySelectorAll('.gn-body a.gn-gate')].map((a) => a.href) })")
-                    check("c. Go to on NQ: the sheet opens, 'kalshi' finds the Kalshi bot first, Home is always one tap", g["open"] and g["first"] == f"{origin}/kalshi/index.html" and g["gate"] == [f"{origin}/renaissance/home.html"], g)
+                    check("c. Go to on an old app (Cities): the sheet opens, 'kalshi' finds the Kalshi bot first, Home is always one tap", g["open"] and g["first"] == f"{origin}/kalshi/index.html" and g["gate"] == [f"{origin}/renaissance/home.html"], g)
                     p.fill("#gnQ", "")
                     p.wait_for_timeout(150)
                     dl = p.evaluate("() => ({ hubs: [...document.querySelectorAll('.gn-dist')].map((a) => a.href.replace(location.origin, '')), first: document.querySelector('.gn-body .gn-sec').textContent, here: (document.querySelector('.gn-dist.gn-here') || {}).dataset })")
                     ARENAS = ["nq", "money", "markets", "kalshi", "jarvis", "data", "agency", "else"]      # the same top level as Home (day-olyorg 2026-12-07: the 8 groups)
-                    check("c. Go to with an empty box: the ARENAS first (each opens its arena page), this app's arena marked", dl["hubs"] == [f"/hub/arena.html?a={h}" for h in ARENAS] and dl["first"] == "Groups" and dl["here"] == {"arena": "nq"}, dl)
+                    mine = p.evaluate("() => (window.OLYMPUS_GATE.arenaOf('cities') || {}).id")
+                    check("c. Go to with an empty box: the ARENAS first (each opens its arena page), this app's arena marked", dl["hubs"] == [f"/hub/arena.html?a={h}" for h in ARENAS] and dl["first"] == "Groups" and mine and dl["here"] == {"arena": mine}, (dl, mine))
                     t = AK.taps(p)
                     check("c. the Go to sheet: every tap >= 44 px", not t, t[:4])
                     p.keyboard.press("Escape")
                     p.wait_for_timeout(200)
                     check("c. Escape closes the Go to sheet", p.evaluate("() => document.querySelector('.gn-sheet').hidden"))
-                    p.evaluate("() => window.scrollTo(0, 1400)")
-                    p.wait_for_timeout(500)
-                    bar = p.evaluate("() => { const b = document.querySelector('.ag-appbar'); return b ? [b.classList.contains('on'), (b.querySelector('.ag-navback') || {}).textContent, !!b.querySelector('.gn-go')] : null; }")
-                    check("c. scrolled down, the compact bar has '< Home' and the Go to icon", bar == [True, "Home", True], bar)
                 ctx.close()
+            # the AGORA shell's compact bar (olympus/agora-ui.js) on an old AGORA app (Helios; on NQ until 12-18, where the new frame's tab bar
+            # now keeps Home one tap away, checked above)
+            ctx, p, errs, seen, off = AK.page(br, origin)
+            p.goto(f"{origin}/helios/")
+            p.wait_for_function("window.OLYMPUS_GATE_NAV && window.OLYMPUS_GATE_NAV.placed()", timeout=60000)
+            p.wait_for_timeout(500)
+            p.evaluate("() => window.scrollTo(0, 1400)")
+            p.wait_for_timeout(500)
+            bar = p.evaluate("() => { const b = document.querySelector('.ag-appbar'); return b ? [b.classList.contains('on'), (b.querySelector('.ag-navback') || {}).textContent, !!b.querySelector('.gn-go')] : null; }")
+            check("c. an old AGORA app (Helios) scrolled down: the compact bar has '< Home' and the Go to icon", bar == [True, "Home", True], bar)
+            ctx.close()
             ctx, p, errs, seen, off = AK.page(br, origin)
             p.goto(f"{origin}/gate/?d=money&now={NOW}")
             p.wait_for_url("**/hub/index.html?h=money", timeout=30000)

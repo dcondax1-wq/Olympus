@@ -8,8 +8,10 @@ b. the structure (node, olympus/gate-catalog.js): every live app sits in exactly
 c. reachability (static): Home links each arena's page, so every live app is <= 2 taps from Home (Home > arena page > app, or the arena tile);
    every Olympus page has the way back (gate-nav: Home + arena breadcrumb) loaded directly, through a11y.js or through agora-ui.js; the public
    client pages (agency demos, audits, showcase, factory, caller portal) never get Olympus navigation
-d. browser 390 px: the breadcrumb reads Home > arena (> app) and Home is one tap; a retired app opens its replacement (?stay=1 keeps it);
-   the arena page lists its apps grouped; the 'main copy' chips on a page that repeats a fact; no sideways scroll
+d. browser 390 px: the breadcrumb reads Home > arena (> app) on an old page kept with ?stay=1; the kept tool pages (pc/, widget/, kalshi/,
+   ledger/, journal/) wear the new frame instead (renaissance/chrome.js, owner 12-18: back to their area's tab, the tab bar's Home is one
+   tap); a retired app opens its replacement (?stay=1 keeps it); the arena page lists its apps grouped; the 'main copy' chips on a page
+   that repeats a fact; no sideways scroll
 """
 from __future__ import annotations
 
@@ -190,16 +192,29 @@ def browser():
             # links into keep the way home, and Home is the new Olympus; every other old app opens the new Home; ?stay=1 still keeps any old page.
             NEWHOME = "renaissance/home.html"
             rows = {}
-            for u in ("pc/", "widget/", "kalshi/", "ledger/", "journal/", "board/?stay=1", "fates/?stay=1", "ares/?stay=1", "hub/help.html?stay=1"):
+            for u in ("board/?stay=1", "fates/?stay=1", "ares/?stay=1", "hub/help.html?stay=1"):
                 p, o, errs = visit(u)
                 rows[u] = o
                 p.close()
             bad = {u: o for u, o in rows.items() if not o["crumbs"] or o["crumbs"][0] != "Home" or not o["home"].endswith(NEWHOME) or o["wide"] > 1}
-            check("d. 390 px: Home (the new Olympus) first in the breadcrumb on the kept tool pages and on old pages kept with ?stay=1, no sideways scroll", not bad, bad)
+            check("d. 390 px: Home (the new Olympus) first in the breadcrumb on old pages kept with ?stay=1, no sideways scroll", not bad, bad)
+            # the kept tool pages wear the new frame (renaissance/chrome.js, owner 12-18 "get rid of all this old stuff"): no breadcrumb
+            frame_js = """() => ({ back: (document.querySelector('[data-oc=back]') || {}).href || '', home: (document.querySelector('nav.oc-tabbar a') || {}).href || '',
+              crumbs: [...document.querySelectorAll('[data-gn=crumbs], [data-gn=go]')].some((e) => e.getClientRects().length && getComputedStyle(e).display !== 'none'),
+              wide: Math.max(document.documentElement.scrollWidth, document.body ? document.body.scrollWidth : 0) - innerWidth })"""
+            framed = {}
+            for u, area in (("pc/", "trading"), ("widget/", "money"), ("kalshi/", "trading"), ("ledger/", "money"), ("journal/", "trading")):
+                p, _, errs = visit(u, wait="nav.oc-tabbar a")
+                o = p.evaluate(frame_js)
+                framed[u] = o
+                o["ok"] = (o["back"] == f"{origin}/renaissance/{area}.html" and o["home"] == f"{origin}/{NEWHOME}" and not o["crumbs"] and o["wide"] <= 1)
+                p.close()
+            check("d. 390 px: the kept tool pages wear the new frame: back to their area's tab, the tab bar's Home is the new Olympus; no breadcrumb, no sideways scroll",
+                  all(o["ok"] for o in framed.values()), {u: o for u, o in framed.items() if not o["ok"]})
             check("d. the arena crumb (old page kept with ?stay=1): Fates = Home > Trading > Pass odds (links the group page)",
                   rows["fates/?stay=1"]["crumbs"] == ["Home", "Trading", "Pass odds"] and rows["fates/?stay=1"]["arena"].endswith("hub/arena.html?a=nq"), rows["fates/?stay=1"])
-            check("d. pages without the AGORA shell have the way home too (Board, Ares, PC, Help)",
-                  all(rows[u]["crumbs"] and rows[u]["home"] for u in ("board/?stay=1", "ares/?stay=1", "pc/", "hub/help.html?stay=1")))
+            check("d. old pages without the AGORA shell have the way home too (Board, Ares, Help; PC: the new frame above)",
+                  all(rows[u]["crumbs"] and rows[u]["home"] for u in ("board/?stay=1", "ares/?stay=1", "hub/help.html?stay=1")) and framed["pc/"]["ok"])
             check("d. Board repeats accounts / payouts / clocks: one 'main copy' chip links My MFFU Accounts",
                   len(rows["board/?stay=1"]["facts"]) == 1 and rows["board/?stay=1"]["facts"][0].startswith("accounts payout clocks>") and rows["board/?stay=1"]["facts"][0].endswith("business/mffu.html"), rows["board/?stay=1"]["facts"])
             gone = {}
@@ -221,8 +236,8 @@ def browser():
                   front and front.endswith("nq/index.html") and "fates" in items and "aegis" in items and "delphi" not in items and o["crumbs"][:2] == ["Home", "Trading"]
                   and len(p.query_selector_all(".ar-sec h2")) >= 4 and not errs and o["wide"] <= 1, (front, items[:6], o, errs))
             p.close()
-            p, o, _ = visit("ledger/")
-            p.click("[data-gn=gate]", timeout=8000)          # a real tap on Home from a kept tool page
+            p, o, _ = visit("ledger/", wait="nav.oc-tabbar a")
+            p.click("nav.oc-tabbar a[href$='home.html']", timeout=8000)          # a real tap on Home (the tab bar) from a kept tool page
             p.wait_for_url(re.compile(r"/renaissance/home\.html"))
             check("d. one tap on Home from a tool page opens the new Olympus Home", "/renaissance/home.html" in p.url, p.url)
             p.close()

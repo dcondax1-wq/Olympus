@@ -18,7 +18,7 @@
   var framed = (function () { try { return w.top !== w; } catch (e) { return true; } })();
   var root = (function () { try { return new w.URL('../', me && me.src ? me.src : w.location.href).href; } catch (e) { return '../'; } })();
   var GATE = root + 'renaissance/home.html';   // RENAISSANCE 12-08: Home = the new Olympus; other old apps open it
-  var KEEP = /^(renaissance|nq|journal|ledger|planner|jarvis|business|oracle|settings|kalshi|agency|alerts|widget|pc)$/;
+  var KEEP = /^(renaissance|nq|journal|ledger|planner|jarvis|business|settings|kalshi|agency|alerts|widget|pc)$/;   // oracle/ retired 12-18 (Archived): a person goes Home
   if (!framed && !/[?&]stay=1/.test(w.location.search || '') && !(w.navigator && w.navigator.webdriver)) {
     var top1 = (w.location.href.indexOf(root) === 0 ? w.location.href.slice(root.length) : '').split(/[\/?#]/)[0];
     if (top1 && !/\./.test(top1) && !KEEP.test(top1)) { try { w.OLYMPUS_GATE_NAV = 1; w.location.replace(GATE + '?from=' + encodeURIComponent(top1)); return; } catch (e) {} }
@@ -33,7 +33,7 @@
   var NEWTAB = { nq: 'renaissance/trading.html', trading: 'renaissance/trading.html', zeus: 'renaissance/trading.html', money: 'renaissance/money.html',
     markets: 'renaissance/data.html', data: 'renaissance/data.html', jarvis: 'renaissance/more.html', agency: 'renaissance/agency.html',
     business: 'renaissance/agency.html', planner: 'renaissance/planner.html', life: 'renaissance/planner.html', kalshi: 'kalshi/' };
-  var NEWAPP = { trading: 'renaissance/trading.html', aegis: 'renaissance/bots.html', board: 'business/plan.html', brain: 'nq/brains.html', archive: 'oracle/',
+  var NEWAPP = { trading: 'renaissance/trading.html', aegis: 'renaissance/bots.html', board: 'business/plan.html', brain: 'nq/brains.html', archive: 'renaissance/hubs/brain.html', oracle: 'renaissance/hubs/brain.html',
     cities: 'renaissance/data.html', datacity: 'renaissance/data.html', pinakes: 'renaissance/dataroom.html' };   // a retired app with one clear new page
   /* the new page for an old screen's address, '' when the address is not an old screen (a current page, a file, another site) */
   function oldTo(href) {
@@ -94,8 +94,22 @@
   function searchIcon(cls) { var s = sv('svg', { 'class': cls || 'gn-ic', viewBox: '0 0 24 24', 'aria-hidden': 'true' }); s.appendChild(sv('circle', { cx: '10.5', cy: '10.5', r: '6.5' })); s.appendChild(sv('path', { d: 'M15.5 15.5 21 21' })); return s; }
   function backIcon() { var s = sv('svg', { 'class': 'gn-ic', viewBox: '0 0 24 24', 'aria-hidden': 'true' }); s.appendChild(sv('path', { d: 'M15 5l-7 7 7 7' })); return s; }
 
+  /* THE NEW CHROME (day-1218-oldlook, owner 2026-12-18: "getting rid of all this old stuff there's still ways to get to it and I don't want
+     anything with it"): on a page of the current app (a KEEP folder: nq, journal, kalshi, ledger, business, settings, pc ...) there is no
+     breadcrumb, no "Go to" and no "Main copy" chips any more, for a person and for automation alike: the page wears the Renaissance
+     pages' own frame (../renaissance/chrome.js: "‹ <area>" + the light / dark button on top, the tab bar at the bottom). The old shells
+     (gate/, hub/, the old JARVIS screen) and the retired apps keep the old row for their own suites (a person never sees them: forwarded
+     above). The link fixing below stays for everyone. Guard: tests/test_no_old_nav.py. */
+  var HERE = (w.location.href.indexOf(root) === 0 ? w.location.href.slice(root.length) : '').split(/[?#]/)[0];
+  var TOPDIR = HERE.split('/')[0];
+  var NEWCHROME = !framed && KEEP.test(TOPDIR) && TOPDIR !== 'renaissance' && !/^jarvis\/(index\.html)?$/.test(HERE)
+    && !d.documentElement.hasAttribute('data-oc-off');   // the NQ lab frame (v5) keeps its own
+  function newChrome() {
+    if (w.OlyChrome || d.querySelector('script[src*="renaissance/chrome.js"]')) return;
+    var s = d.createElement('script'); s.src = root + 'renaissance/chrome.js?v=1'; s.async = true; (d.head || d.documentElement).appendChild(s);
+  }
   if (appId !== 'hub' && appId !== 'arena-page') remember(appId);
-  w.OLYMPUS_GATE_NAV = { v: 1, gate: GATE, app: appId, open: function () { openSheet(null); }, close: closeSheet, placed: function () { return S.placed; }, person: PERSON, oldTo: oldTo };
+  w.OLYMPUS_GATE_NAV = { v: 1, gate: GATE, app: appId, open: function () { openSheet(null); }, close: closeSheet, placed: function () { return S.placed; }, person: PERSON, oldTo: oldTo, newChrome: NEWCHROME };
   if (framed) return;
 
   /* ------------------------------------------------------------------------------------------ the look (AGORA tokens, with their values as fallbacks) */
@@ -457,7 +471,7 @@
   }
   w.addEventListener('pageshow', function (e) { if (e.persisted) closeSheet(); });
 
-  var go = function () { try { place(); } catch (e) { /* the app works without it */ } try { watchLinks(); } catch (e) { /* the links stay as they are */ } };
+  var go = function () { try { if (NEWCHROME) newChrome(); else place(); } catch (e) { /* the app works without it */ } try { watchLinks(); } catch (e) { /* the links stay as they are */ } };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', go); else go();
 
   // FX3D (night-fx3d 2026-12-07): pages that load gate-nav but not a11y.js (a11y.js loads it there) get olympus/btn3d.js too, after load, on idle

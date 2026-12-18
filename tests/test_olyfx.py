@@ -180,8 +180,13 @@ def browser():
                   .map(t => [t.textContent.slice(0, 16), t.getBoundingClientRect()]);
                 const hit = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top, ov = [];
                 for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) if (hit(T[i][1], T[j][1])) ov.push([T[i][0], T[j][0]]);
-                return { n: T.length, on: T.filter(x => hit(x[1], c)).map(x => x[0]), ov, bottom: Math.round(c.bottom), fab: innerHeight - 224 }; }"""))["act"]
-            check("b. NQ Today (cinema, DEMO trade, 390 px): no price chip sits on the trade card or on another chip; the card ends above the zoom-nav button",
+                // 12-18: the new frame (renaissance/chrome.js) has no round zoom-nav button (the old dock's rail is gone; a pinch opens the
+                // overview); the card then ends above the tab bar. A page still showing the button: the card ends above it.
+                const vis = (e) => e && getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0;
+                const z = document.querySelector('.zn-fab'), tb = document.querySelector('nav.oc-tabbar');
+                const lim = vis(z) ? z.getBoundingClientRect().top : vis(tb) ? tb.getBoundingClientRect().top : innerHeight - 224;
+                return { n: T.length, on: T.filter(x => hit(x[1], c)).map(x => x[0]), ov, bottom: Math.round(c.bottom), fab: Math.round(lim), zn: !!vis(z), bar: !!vis(tb) }; }"""))["act"]
+            check("b. NQ Today (cinema, DEMO trade, 390 px): no price chip sits on the trade card or on another chip; the card ends above the zoom-nav button (or the new tab bar)",
                   cn["n"] >= 3 and not cn["on"] and not cn["ov"] and cn["bottom"] <= cn["fab"], cn)
             # milestone: an eval that passed fires once
             won = json.loads(json.dumps(post)); won["pr"]["a"][0]["ps"] = 0
@@ -251,8 +256,10 @@ def browser():
                 a.style.cssText = 'display:block;width:300px;height:90px;border-radius:12px;background:#111;margin:8px'; a.innerHTML = '<b>Money</b><span>Not connected</span><small>x</small><em>How to connect</em>';
                 m.prepend(a); OlyM3.scan(); await new Promise((r) => setTimeout(r, 1500)); return { card: a.classList.contains('ox-card'), kids: a.children.length }; }"""))["act"]
             check("b. a link tile (<a>) becomes a card (press) but gets no node inside: its 4 parts stay 4", lk["kids"] == 4, lk)
-            # floaters (the PC pill, Ask, the grid / home buttons) sit in the rail above the dock: no text under any of them at 390x844
-            COVER = """() => { const F = '.nqn-float,.oly-ask-btn,.zn-fab,.oly-home', STOP = '.nqn-rail,.nqn-dock', out = [];
+            # floaters never lie over text at 390x844 (owner 12-18: the PC pill, the Ask ring and the seal are gone from these pages; the new
+            # frame's tab bar is the one thing pinned, and at the end of the page the last line clears it)
+            FLOAT = '.nqn-float,.oly-ask-btn,.zn-fab,.oly-home'
+            COVER = """(F) => { const STOP = '.nqn-rail,.nqn-dock,nav.oc-tabbar', out = [];
               const textAt = (e, x, y) => { const r = document.createRange(); for (let n = e.firstChild; n; n = n.nextSibling) { if (n.nodeType !== 3 || !n.nodeValue.trim()) continue;
                   r.selectNodeContents(n); for (const b of r.getClientRects()) if (x >= b.left - 1 && x <= b.right + 1 && y >= b.top - 1 && y <= b.bottom + 1) return n.nodeValue.trim().slice(0, 24); } return null; };
               let n = 0;
@@ -260,20 +267,22 @@ def browser():
                 const cs = getComputedStyle(f), b = f.getBoundingClientRect(); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0 || !b.width || b.bottom < 0 || b.top > innerHeight) continue;
                 n++;
                 for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { const x = b.left + b.width * (i + 0.5) / 6, y = b.top + b.height * (j + 0.5) / 4;
-                  for (const e of document.elementsFromPoint(x, y)) { if (f.contains(e) || e === document.documentElement || e === document.body) continue; if (e.closest(STOP)) break;
+                  for (const e of document.elementsFromPoint(x, y)) { if (f.contains(e) || e === document.documentElement || e === document.body) continue; if (!f.matches(STOP) && e.closest(STOP)) break;
                     const t = textAt(e, x, y); if (t) { out.push(f.className.split(' ')[0] + ' over "' + t + '"'); break; } } }
               }
               return { n, covered: [...new Set(out)] }; }"""
             for pgn in ("nq/index.html", "nq/live.html", "nq/market.html", "nq/accounts.html"):
-                cv = []
-                def walk(pg, cv=cv):
+                cv, end = [], []
+                def walk(pg, cv=cv, end=end):
                     H = pg.evaluate("document.scrollingElement.scrollHeight")
                     for y in range(0, max(1, H), 420):   # every screen of the page, top to bottom
-                        pg.evaluate(f"window.scrollTo(0, {y})"); pg.wait_for_timeout(120); cv.append(pg.evaluate(COVER))
+                        pg.evaluate(f"window.scrollTo(0, {y})"); pg.wait_for_timeout(120); cv.append(pg.evaluate(COVER, FLOAT))
+                    pg.evaluate("window.scrollTo(0, document.scrollingElement.scrollHeight)"); pg.wait_for_timeout(200)
+                    end.append(pg.evaluate(COVER, "nav.oc-tabbar"))
                     return cv
                 run(br, pgn, wait=2200, act=walk)
-                check(f"b. {pgn} at 390x844: no floater (PC pill, Ask, grid, home) lies over any text, on every screen of the page",
-                      any(c["n"] for c in cv) and not any(c["covered"] for c in cv), [c for c in cv if c["covered"]][:2] or cv[:1])
+                check(f"b. {pgn} at 390x844: no floater (the old PC pill, Ask, grid, home) lies over any text on any screen; at the end of the page the tab bar covers no text",
+                      not any(c["covered"] for c in cv) and end and end[0]["n"] == 1 and not end[0]["covered"], [c for c in cv if c["covered"]][:2] or end[:1])
             # one armed rule: the post's "ar" [on, armed]; a stopped PC bot = 0 armed, enabled-only = not armed, the hidden bot never
             ao = run(br, "nq/live.html", wait=600, act=lambda pg: pg.evaluate("""() => { const A = window.NQNAV.armedOf;
                 return [A({ ar: { lit: [1, 1], atlas: [1, 0], rapid: [0, 1], blitz: [1, 1] } }).length, A({ ar: { lit: [1, 1] }, pc: { running: false } }).length, A({}) === null]; }"""))["act"]

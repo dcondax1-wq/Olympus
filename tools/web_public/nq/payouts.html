@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme-own data-oc data-oc-area="trading">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../renaissance/theme.js?v=1"></script><!-- the light / dark switch (one choice for the whole app), before the CSS: no flash -->
 <title>Payout Tracker</title>
 <meta name="description" content="Every funded account: profit, buffer, the payout line, the 50% best-day rule, days this cycle, the earliest request day and the $ you can ask for now, plus past payouts. Every eval: $ to pass, days traded, a progress bar.">
 <meta name="theme-color" content="#0f1012">
@@ -19,10 +20,11 @@
 <!-- NQ Summit look (day-skin-trading 2026-12-15): the Summit skin, last, so this page matches the Trading tab (no outside address:
      Inter where the phone has it, else the system sans) -->
 <link rel="stylesheet" href="summit.css">
+<link rel="stylesheet" href="../renaissance/chrome.css?v=1"><!-- the new chrome (day-1218-oldlook): top row, tab bar, light mode; last -->
 </head>
 <body>
 <main id="app" data-state="loading">
-  <header class="po-top"><a class="po-back" href="./" aria-label="Back to NQ">‹ NQ</a><h1>Payouts</h1><span class="po-chip" id="src" role="status" aria-live="polite">Loading…</span></header>
+  <header class="po-top"><h1>Payouts</h1><span class="po-chip" id="src" role="status" aria-live="polite">Loading…</span></header>
   <section class="po-hero" id="hero" aria-label="Payout money at a glance"></section>
   <h2 class="po-h">Funded accounts</h2>
   <div id="funded"></div>
@@ -31,5 +33,6 @@
   <p class="po-foot">Read only: this page never requests a payout or places a trade. You ask for payouts yourself on the MFFU dashboard (Payouts). MFFU shows a funded balance from $0 (profit only). "NT" = NinjaTrader's own numbers; otherwise the bot's record. Rules checked against MFFU's help pages (docs/ACCOUNT_RULES.md).</p>
 </main>
 <script type="module" src="payouts.js?v=6"></script>
+<script src="../renaissance/chrome.js?v=1" defer></script><!-- the new chrome: "‹ area" + the light / dark button, the tab bar (no old dock / pill / seal / Go to) -->
 </body>
 </html>

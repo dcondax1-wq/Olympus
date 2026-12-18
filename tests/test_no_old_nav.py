@@ -8,12 +8,18 @@ on disk for their own tests (automation: navigator.webdriver, or ?stay=1); a per
 
 a. static: no current page (renaissance/) links to the old JARVIS shell; JARVIS's answers (jarvis/answers.js) open current pages only; the
    seal (olympus/olympus.js) goes to Home; every old shell forwards a person in its first script; More has the mic and reads ?ask=.
+   The old frame (owner 2026-12-18, day-1218-oldlook) is built nowhere on a current page: nq/nqnav.js has no dock and no floating PC pill,
+   olympus.js no seal / Ask ring, gate-nav.js no "Go to" / breadcrumb, agora-ui.js no back row, Settings no Tour button and no first-visit
+   tour; they all load the new frame (renaissance/chrome.js). oracle/ (Archived) is retired: offered nowhere, a person goes Home.
 b. a person's crawl from Home (the installed app, 2 taps deep, links read after each page's scripts ran): no page ends on an old screen, no
-   page loads the old switcher / doors / jfx scripts, no link points into an old screen, no old "HEADS UP / No signal from the PC" line.
+   page loads the old switcher / doors / jfx scripts, no link points into an old screen, no old "HEADS UP / No signal from the PC" line;
+   no page shows the old frame (the NQ dock, the floating PC pill, the seal, the Ask ring, "Go to", the breadcrumb, a Tour); every current
+   tool page (nq/, journal/, kalshi/, ledger/, business/, settings/, pc/, agency/ ... not the public client pages) wears the new one: the top
+   row (back into renaissance/ + the light / dark button) and the Renaissance tab bar.
 c. a person at an old address (/jarvis/, /jarvis/?ask=hello, gate/, hub/doors.html, hub/zeus.html, atlas/, the root ...) ends on a new
    page; automation keeps the old JARVIS shell (its own suites).
-d. more.html?ask=... answers on load (the address cleaned) and shows the mic; the mic hears a question and answers it; the seal goes to Home
-   one and two folders deep.
+d. more.html?ask=... answers on load (the address cleaned) and shows the mic; the mic hears a question and answers it; one and two folders
+   deep (journal/, agency/offers/) the new frame leads to the new pages (back to the area's tab, the tab bar's Home) and the seal is gone.
 e. no page errors.
 """
 import os
@@ -41,7 +47,11 @@ def read(rel):
 
 
 # the folders of the current app (olympus/gate-nav.js KEEP) and the old navigation shells
-KEEP = re.compile(r"^(renaissance|nq|journal|ledger|planner|jarvis|business|oracle|settings|kalshi|agency|alerts|widget|pc|aether)$")
+KEEP = re.compile(r"^(renaissance|nq|journal|ledger|planner|jarvis|business|settings|kalshi|agency|alerts|widget|pc|aether)$")   # oracle/ retired 12-18
+# the current tool pages that wear the new frame (renaissance/chrome.js): the KEEP folders but renaissance/ itself (its own frame), the
+# old JARVIS shell, aether/ (a 3D view) and the public client pages (agency demos, audits, showcase, factory, the caller portal)
+FRAMED = re.compile(r"^(nq|journal|ledger|planner|jarvis|business|settings|kalshi|agency|alerts|widget|pc)$")
+PUBLIC = re.compile(r"^agency/(demos|audit|showcase|factory|portal|f|launch|intake)/")
 SHELLS = re.compile(r"^(gate|hub|atlas|omega|world)$")
 OLD_JS = re.compile(r"/(jarvis/switcher\.js|olympus/doors\.js|jarvis/jfx\.js)$")
 
@@ -133,6 +143,29 @@ check("a. More (the one JARVIS page) has the mic (webkitSpeechRecognition) and r
       'id="mic"' in more and "webkitSpeechRecognition" in more and 'searchParams.has("ask")' in more and "history.replaceState" in more)
 check("a. More has no 'Full JARVIS' way into the old screen", 'href="../jarvis/"' not in more and "Full JARVIS" not in more)
 
+# the old frame is built nowhere on a current page (owner 2026-12-18: "get rid of all this old stuff")
+nqnav = read("nq/nqnav.js")
+OLD_NQ = re.compile(r"""['"]nqn-(?:dock|float|pill|rail|sheet|tab)\b""")
+check("a. nq/nqnav.js builds no NQ dock, no floating PC pill / rail / PC sheet; it loads the new frame (renaissance/chrome.js)",
+      not OLD_NQ.search(nqnav) and "data-nq-pc-pill" not in nqnav.split("*/", 1)[1] and "'../renaissance/chrome.js?v=" in nqnav,
+      OLD_NQ.findall(nqnav)[:4])
+gnav, agui = read("olympus/gate-nav.js"), read("olympus/agora-ui.js")
+keep_js = re.search(r"var KEEP = (/[^;]+/);", gnav)
+check("a. gate-nav.js: a current tool page gets the new frame, never the old 'Go to' / breadcrumb (place() only on old pages); oracle/ retired",
+      "if (NEWCHROME) newChrome(); else place();" in gnav and "renaissance/chrome.js?v=" in gnav and keep_js and "oracle" not in keep_js.group(1),
+      keep_js.group(1) if keep_js else "no KEEP")
+check("a. olympus.js: no seal and no Ask ring on a current tool page (it loads the new frame); agora-ui.js: no old back row there",
+      "if (current) newChrome();" in oly and "!current" in oly and "'../renaissance/chrome.js?v=" in oly and "currentApp()) return;" in agui)
+st_html, st_js = read("settings/index.html"), read("settings/settings.js")
+check("a. Settings: no Tour button, no first-visit tour (it opens only with ?tour=1)",
+      'id="tourBtn"' not in st_html and 'id="tourBtn2"' not in st_html and "get('tour') === '1'" in st_js
+      and all("get('tour') === '1'" in a or a.endswith("= false;") for a in re.findall(r"\bauto = [^;]+;", st_js)),
+      re.findall(r'id="tourBtn2?"', st_html) + re.findall(r"\bauto = [^;]+;", st_js))
+chrome_js, chrome_css = read("renaissance/chrome.js"), read("renaissance/chrome.css")
+check("a. renaissance/chrome.js: the top row (back + the light / dark slot), the NQ pages' row, the _tabbar.html tab bar; the old floaters hidden",
+      "data-theme-slot" in chrome_js and "'tabbar oc-tabbar'" in chrome_js and "'Bots live'" in chrome_js and "theme.js?v=" in chrome_js
+      and all(c in chrome_css for c in (".nqn-dock", ".nqn-pill", ".oly-home", ".oly-ask-btn", ".gn-go", ".gn-crumbs")))
+
 # ------------------------------------------------------------------ the browser parts
 HUMAN = "Object.defineProperty(Navigator.prototype, 'webdriver', { configurable: true, get: () => false });"
 STANDALONE = "Object.defineProperty(navigator, 'standalone', { configurable: true, get: () => true });"
@@ -146,6 +179,29 @@ LINKS = r"""() => {
   return { links: [...new Set(out)], banner: /HEADS UP|No signal from the PC/.test(t) };
 }"""
 MEDIA = re.compile(r".*\.(png|jpe?g|webp|gif|avif|mp4|webm|mov|woff2?|ttf|otf|glb|gltf|mp3|wav|ogg|m4a)(\?.*)?$", re.I)
+# the frame a page shows: the new one (renaissance/chrome.js) and any piece of the old one that is on screen
+FRAME = r"""() => {
+  const vis = (sel) => [...document.querySelectorAll(sel)].some((e) => { const cs = getComputedStyle(e); return e.getClientRects().length > 0 && cs.display !== 'none' && cs.visibility !== 'hidden'; });
+  const back = document.querySelector('[data-oc="top"] a[data-oc="back"]');
+  return {
+    off: document.documentElement.hasAttribute('data-oc-off'),
+    top: !!document.querySelector('[data-oc="top"]'), back: back ? back.href : '',
+    thm: !!document.querySelector('[data-oc="top"] [data-theme-slot] #thm-btn'),
+    tab: !!document.querySelector('nav.oc-tabbar[data-oc="tabbar"]'),
+    tabs: [...document.querySelectorAll('nav.oc-tabbar[data-oc="tabbar"] a')].map((a) => a.getAttribute('href').replace(/^.*\//, '')),
+    old: { 'NQ dock': vis('.nqn-dock'), 'PC pill': vis('.nqn-pill, .nqn-float, .nqn-rail'), seal: vis('.oly-home'), 'Ask ring': vis('.oly-ask-btn'),
+           'Go to': vis('[data-gn="go"], .gn-go'), breadcrumb: vis('[data-gn="crumbs"], .gn-crumbs'), Tour: vis('#tour, #tourBtn, #tourBtn2'),
+           'old back row': vis('.ag-navback, .ag-appbar') },
+  };
+}"""
+
+
+def wants_frame(url):
+    """a current tool page (not renaissance/, not the old JARVIS shell, not aether/, not a public client page): the new frame"""
+    s = urlsplit(url)
+    p = s.path.lstrip("/")
+    top = p.partition("/")[0]
+    return bool(FRAMED.match(top)) and not PUBLIC.match(p) and p not in ("jarvis/", "jarvis/index.html")
 
 srv, origin = AK.serve()
 srv.handle_error = lambda request, client_address: None      # a page closed mid-file (the crawl moves on): no traceback
@@ -194,7 +250,7 @@ with AK.browser() as br:
     ctx = new_ctx(br)
     start = origin + "/renaissance/home.html"
     queue, depth, parent, seen_paths = [start], {start: 0}, {start: ""}, {urlsplit(start).path}
-    reached, wrong_end, old_js, old_links, banner = [], [], [], [], []
+    reached, wrong_end, old_js, old_links, banner, old_frame, no_frame, framed_pages = [], [], [], [], [], [], [], []
     while queue and len(reached) < 160:
         u = queue.pop(0)
         p = ctx.new_page()
@@ -204,7 +260,13 @@ with AK.browser() as br:
         try:
             p.goto(u, wait_until="domcontentloaded", timeout=20000)
             p.wait_for_timeout(1100)
+            if wants_frame(p.url):
+                try:
+                    p.wait_for_function("window.OlyChrome && (window.OlyChrome.on === false || document.querySelector('nav.oc-tabbar'))", timeout=6000)
+                except Exception:  # noqa: BLE001
+                    pass
             got = p.evaluate(LINKS)
+            frame = p.evaluate(FRAME)
             fin = p.url
         except Exception as e:  # noqa: BLE001
             errs.append(f"{short(u)}: did not open ({str(e)[:120]})")
@@ -220,6 +282,15 @@ with AK.browser() as br:
                 old_js.append(f"{short(u)} loads {short(s)}")
         if got["banner"]:
             banner.append(short(u))
+        olds = [k for k, v in frame["old"].items() if v]
+        if olds:
+            old_frame.append(f"{short(fin)}: {', '.join(olds)}")
+        if wants_frame(fin) and not frame["off"]:
+            framed_pages.append(short(norm(fin)))
+            back_ok = frame["back"].startswith(origin + "/renaissance/") and frame["back"].endswith(".html")
+            tabs_ok = frame["tabs"] == ["home.html", "trading.html", "planner.html", "agency.html", "more.html", "data.html"]
+            if not (frame["top"] and back_ok and frame["thm"] and frame["tab"] and tabs_ok):
+                no_frame.append(f"{short(norm(fin))}: top={frame['top']} back={short(frame['back'])} button={frame['thm']} tabbar={frame['tab']} tabs={tabs_ok}")
         for link in got["links"]:
             why = old_screen(link, HOST)
             if why:
@@ -238,6 +309,15 @@ with AK.browser() as br:
     check("b. no reachable page loads the old switcher / doors / jfx scripts", not old_js, old_js[:8])
     check("b. no link on a reachable page points into an old screen (after its scripts ran)", not old_links, sorted(set(old_links))[:12])
     check("b. no reachable page shows the old 'HEADS UP / No signal from the PC' line", not banner, banner[:8])
+    check("b. no reachable page shows the old frame (NQ dock, floating PC pill, seal, Ask ring, 'Go to', breadcrumb, Tour)", not old_frame, old_frame[:10])
+    print("   new frame on:", " ".join(sorted(set(framed_pages))))
+    check(f"b. every current tool page reached ({len(set(framed_pages))}) wears the new frame: back into renaissance/, the light / dark button, the tab bar",
+          len(set(framed_pages)) >= 15 and not no_frame, no_frame[:10] or len(set(framed_pages)))
+    for must in ("/nq/alerts.html", "/nq/brains.html", "/nq/market.html", "/nq/orderflow.html", "/nq/payouts.html", "/journal/", "/kalshi/",
+                 "/ledger/", "/business/taxes.html", "/settings/"):
+        # (a page may add its own ?query on load, e.g. nq/brains.html?s=lit: the path counts)
+        check(f"b. Home's Everything list opens {must} in the new frame", must in {x.split("?")[0] for x in framed_pages}
+              and not any(x.split(":")[0].split("?")[0] == must for x in no_frame), must)
 
     # ------------------------------------------------------------------ c. a person at an old address
     ctx = new_ctx(br)
@@ -326,14 +406,17 @@ with AK.browser() as br:
     ctx = new_ctx(br)
     p = ctx.new_page()
     watch(p, lambda: short(p.url))
-    for page in ("/journal/", "/agency/offers/"):
+    for page, area in (("/journal/", "trading"), ("/agency/offers/", "agency")):
+        name = f"d. {page}: the new frame leads to the new pages (back to {area}.html, the tab bar's Home); no seal, no Ask ring"
         try:
-            p.goto(origin + page, wait_until="domcontentloaded")
-            p.wait_for_selector("a.oly-home", state="attached", timeout=9000)
-            href = p.evaluate("document.querySelector('a.oly-home').href")
-            check(f"d. the seal on {page} goes to Home", href == origin + "/renaissance/home.html", href)
+            p.goto(origin + page, wait_until="load")
+            p.wait_for_selector("nav.oc-tabbar a", state="attached", timeout=9000)
+            p.wait_for_timeout(600)
+            st = p.evaluate("() => ({ back: document.querySelector('[data-oc=\"back\"]').href, home: document.querySelector('nav.oc-tabbar a').href, "
+                            "seal: !!document.querySelector('.oly-home'), ask: !!document.querySelector('.oly-ask-btn') })")
+            check(name, st["back"] == f"{origin}/renaissance/{area}.html" and st["home"] == origin + "/renaissance/home.html" and not st["seal"] and not st["ask"], st)
         except Exception as e:  # noqa: BLE001
-            check(f"d. the seal on {page} goes to Home", False, e)
+            check(name, False, e)
     ctx.close()
 
 check("e. no page errors", not errs, errs[:10])

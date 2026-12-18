@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="en" data-theme="agora" data-oly-light>
+<html lang="en" data-theme="agora" data-oly-light data-theme-own data-oc data-oc-area="trading">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../renaissance/theme.js?v=1"></script><!-- the light / dark switch (one choice for the whole app), before the CSS: no flash -->
 <title>NQ Brains</title>
 <meta name="description" content="OLYMPUS NQ Brains: the live decision pipeline of LIT, ATLAS and POSEIDON - every gate with the number it saw and the rule, what would trigger a trade now, every thought, the skipped setups and why, the next trade's size and the bot's health.">
 <meta name="theme-color" content="#0f1012">
@@ -42,6 +43,7 @@
 <!-- NQ Summit look (day-skin-trading 2026-12-15): the Summit skin, last, so this page matches the Trading tab (no outside address:
      Inter where the phone has it, else the system sans) -->
 <link rel="stylesheet" href="summit.css">
+<link rel="stylesheet" href="../renaissance/chrome.css?v=1"><!-- the new chrome (day-1218-oldlook): top row, tab bar, light mode; last -->
 </head>
 <body>
 <main id="app">
@@ -59,5 +61,6 @@
 <script type="module" src="brains.js?v=5"></script>
 <script src="nqnav.js?v=7e6" data-tab="brain" defer></script>
 <script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=3';s.dataset.page='nq-brains';document.body.appendChild(s)},400)})</script><!-- olyfx -->
+<script src="../renaissance/chrome.js?v=1" defer></script><!-- the new chrome: "‹ area" + the light / dark button, the tab bar (no old dock / pill / seal / Go to) -->
 </body>
 </html>

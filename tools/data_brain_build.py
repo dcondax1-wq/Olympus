@@ -108,7 +108,7 @@ def research():
             "stats": [["write-ups", n_(count(a.get("writeups")))], ["ideas", n_(sum(c.values()))],
                       ["live / leads / rejected", f"{c.get('live', 0)} / {c.get('lead', 0)} / {c.get('rejected', 0)}"]],
             "line": f"{c.get('decide', 0)} ideas wait for a yes or no; {count(a.get('datasets'))} datasets behind the runs.", "state": "ok",
-            "asof": max(day(a.get("built")), day(h.get("built"))), "asof_kind": "built", "href": "../oracle/", "src": ["archive/index.json", "research/hub.json"]}
+            "asof": max(day(a.get("built")), day(h.get("built"))), "asof_kind": "built", "href": "hubs/brain.html", "src": ["archive/index.json", "research/hub.json"]}
 
 
 def orderflow():
@@ -157,7 +157,7 @@ def city():
             "big": [int(guard.get("tried") or 0), "ideas tried"],
             "stats": [["tested", n_(int(guard.get("tested") or 0))], ["gold", str(gold)], ["trading days", n_(int(data.get("days") or 0))]],
             "line": f"{n_(int(data.get('events') or 0))} market events, {data.get('first_day', '')} to {data.get('last_day', '')}.", "state": "ok",
-            "asof": day(d.get("built")), "asof_kind": "built", "href": "../oracle/", "src": ["datacity/city.json"]}
+            "asof": day(d.get("built")), "asof_kind": "built", "href": "hubs/brain.html", "src": ["datacity/city.json"]}
 
 
 def journal():

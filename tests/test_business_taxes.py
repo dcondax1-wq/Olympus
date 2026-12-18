@@ -48,8 +48,11 @@ def part_a():
           and "help.myfundedfutures.com" in foot and "help.kalshi.com" in foot)
     check("a. no innerHTML / outerHTML / insertAdjacentHTML / document.write / eval in the page script",
           not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function", js))
-    check("a. phone first: a viewport meta, the AGORA theme, business.css, a 16px side gutter, a back link to Business",
-          'name="viewport"' in html and 'data-theme="agora"' in html and "business.css" in html and "padding: 12px 16px" in html and 'href="./"' in html)
+    check("a. phone first: a viewport meta, the AGORA theme, business.css, a 16px side gutter; the way back is the new frame (owner 12-18: '‹ Money' + "
+          "the tab bar from renaissance/chrome.js, the light / dark switch in <head>), no old '← Business' link",
+          'name="viewport"' in html and 'data-theme="agora"' in html and "business.css" in html and "padding: 12px 16px" in html
+          and '<script src="../renaissance/chrome.js?v=' in html and '<script src="../renaissance/theme.js?v=' in html and 'data-oc-area="money"' in html
+          and "&larr; Business" not in html)
     check("a. only same-site scripts and styles (no CDN, no tracker); outside links open with rel=noopener",
           not re.search(r'<(script|link)[^>]+(src|href)="https?://', html) and all("noopener" in m for m in re.findall(r'<a [^>]*href="https?://[^>]*>', html)))
     check("a. the rule and the key facts: 30% pot, 15.3% on 92.35%, $2,000 1099 threshold, 90% / 100% / 110% safe harbor, $5 / 300 sq ft",

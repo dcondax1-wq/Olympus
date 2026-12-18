@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme-own data-oc data-oc-area="trading">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../renaissance/theme.js?v=1"></script><!-- the light / dark switch (one choice for the whole app), before the CSS: no flash -->
 <title>Alerts Center</title>
 <meta name="description" content="Alerts Center: the last 50 bot notices in one list (trades opened and closed with $, passes, payouts, problems, updates), one sentence each with the time in ET. Filter chips: trades, money, problems, updates.">
 <meta name="theme-color" content="#0f1012">
@@ -18,10 +19,11 @@
 <!-- NQ Summit look (day-skin-trading 2026-12-15): the Summit skin, last, so this page matches the Trading tab (no outside address:
      Inter where the phone has it, else the system sans) -->
 <link rel="stylesheet" href="summit.css">
+<link rel="stylesheet" href="../renaissance/chrome.css?v=1"><!-- the new chrome (day-1218-oldlook): top row, tab bar, light mode; last -->
 </head>
 <body>
 <main>
-<div class="top"><h1>Alerts <b>Center</b></h1><a class="back" href="index.html">&larr; NQ</a></div>
+<div class="top"><h1>Alerts <b>Center</b></h1></div><!-- the way back = the top row (../renaissance/chrome.js) -->
 <section class="hero" id="hero" aria-live="polite">
   <div class="bell" aria-hidden="true"><i></i></div>
   <div><div class="big" id="say">Loading the bot's notices...</div><div class="meta" id="meta"></div></div>
@@ -41,5 +43,6 @@
 <script src="alerts_core.js?v=1e6"></script>
 <script src="alerts.js?v=2"></script>
 <script src="nqnav.js?v=7e6" defer></script>
+<script src="../renaissance/chrome.js?v=1" defer></script><!-- the new chrome: "‹ area" + the light / dark button, the tab bar (no old dock / pill / seal / Go to) -->
 </body>
 </html>

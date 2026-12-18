@@ -1,0 +1,99 @@
+/* THE NEW CHROME (day-1218-oldlook, owner 2026-12-18): the Renaissance frame on the kept tool pages, built by chrome.js (the full note
+   is there). <html data-oc> = a page that wears it. Tokens per area: NQ Summit (trading), Obsidian (money), Modern / Weekly Command
+   (the light agency / planner pages). No serif, no purple background, no glow. The tab bar sits where the old dock sat (z-index 60).
+   The other scheme (theme.js: data-scheme) shows a one-scheme page as its negative; pictures, films, canvases and 3D turn back. */
+
+:root[data-oc] {
+  --oc-bg: rgba(15, 16, 18, .84); --oc-line: #2a2d31; --oc-ink: #eef0f3; --oc-soft: #d3d6db; --oc-off: #a7acb3; --oc-on: #f1c14b;
+  --oc-chip: rgba(26, 27, 30, .58); --oc-chip-line: rgba(255, 255, 255, .09);
+  --thm-ink: #eef0f3; --thm-line: #6c7179; --thm-bg: rgba(15, 16, 18, .55); --thm-focus: #f1c14b;   /* the light / dark button (theme.js) */
+  --oc-tab-h: 64px;
+}
+:root[data-oc][data-oc-area="money"] {
+  --oc-bg: rgba(0, 0, 0, .82); --oc-line: rgba(199, 205, 214, .1); --oc-ink: #f7f2ff; --oc-soft: #c7cdd6; --oc-off: #9a92ae; --oc-on: #f7f2ff;
+  --thm-ink: #f7f2ff; --thm-line: rgba(199, 205, 214, .4); --thm-bg: rgba(0, 0, 0, .5); --thm-focus: #c7cdd6;
+}
+/* the light pages: Modern for the agency (renaissance/modern.css tab bar), Weekly Command for the planner (wc.css) */
+:root[data-oc][data-oc-base="light"] {
+  --oc-bg: rgba(255, 255, 255, .88); --oc-line: #e5e7ef; --oc-ink: #171a2b; --oc-soft: #3a4058; --oc-off: #626a80; --oc-on: #6259d9;
+  --oc-chip: rgba(23, 26, 43, .04); --oc-chip-line: #e5e7ef;
+  --thm-ink: #171a2b; --thm-line: #c9cdd9; --thm-bg: rgba(255, 255, 255, .7); --thm-focus: #6259d9;
+}
+:root[data-oc][data-oc-base="light"][data-rs="wc"] {
+  --oc-bg: rgba(255, 255, 255, .97); --oc-line: #e1e3e6; --oc-ink: #101010; --oc-soft: #34383d; --oc-off: #60656c; --oc-on: #101010;
+  --thm-focus: #101010;
+}
+
+/* the page clears the tab bar (its last line never sits under it); inside a frame (html.framed, olympus.js: JARVIS, a hub) the host has
+   its own frame, so none of this shows there (chrome.js does not mount in a frame either) */
+:root[data-oc]:not(.framed):not([data-oc-framed]) body { padding-bottom: calc(var(--oc-tab-h) + env(safe-area-inset-bottom, 0px) + 28px) !important; }
+:root.framed :is(.oc-top, .oc-sub, nav.oc-tabbar) { display: none !important; }
+
+/* ---------------------------------------------------------------- the top row: back to the area's tab, the light / dark button */
+.oc-top { position: relative; z-index: 45; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; box-sizing: border-box;
+  max-width: 760px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 4px) max(12px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px));
+  font: 500 15px/1.2 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--oc-soft); text-align: left; }
+.oc-back { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; min-width: 44px; padding: 0 10px 0 4px; border-radius: 12px; box-sizing: border-box;
+  color: var(--oc-soft) !important; font: 600 15px/1 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important; text-decoration: none !important;
+  white-space: nowrap; -webkit-tap-highlight-color: transparent; background: none !important; border: 0 !important; box-shadow: none !important; }
+.oc-back svg { width: 20px; height: 20px; flex: none; display: block; }
+.oc-back:active { opacity: .6; }
+.oc-back:focus-visible { outline: 2px solid var(--oc-on); outline-offset: 2px; }
+.oc-top .thm-slot { display: inline-flex; align-items: center; margin-left: auto; }
+
+/* the NQ pages' own row (in place of the old dock): Bots live, Live trades, Chart, Accounts, Order flow, Brains, PC health */
+.oc-sub { position: relative; z-index: 44; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; box-sizing: border-box; max-width: 760px;
+  margin: 2px auto 10px; padding: 2px max(16px, env(safe-area-inset-right, 0px)) 4px max(16px, env(safe-area-inset-left, 0px));
+  scroll-snap-type: x proximity; scroll-padding-inline: 16px; -webkit-overflow-scrolling: touch; }
+.oc-sub::-webkit-scrollbar { display: none; }
+.oc-sub a { flex: 0 0 auto; scroll-snap-align: start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; box-sizing: border-box;
+  border: 1px solid var(--oc-chip-line); background: var(--oc-chip); color: var(--oc-soft) !important; text-decoration: none !important; white-space: nowrap;
+  font: 500 14px/1 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important; -webkit-tap-highlight-color: transparent; }
+.oc-sub a[aria-current="page"] { border-color: var(--oc-on); background: var(--oc-chip); color: var(--oc-on) !important; }
+.oc-sub a:focus-visible { outline: 2px solid var(--oc-on); outline-offset: 2px; }
+
+/* ---------------------------------------------------------------- the bottom tab bar (renaissance/_tabbar.html, base.css look) */
+nav.oc-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; box-sizing: border-box; margin: 0;
+  padding: 6px 8px calc(env(safe-area-inset-bottom, 0px) + 6px); background: var(--oc-bg); border-top: 1px solid var(--oc-line);
+  -webkit-backdrop-filter: saturate(160%) blur(18px); backdrop-filter: saturate(160%) blur(18px);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; }
+nav.oc-tabbar ul { list-style: none; margin: 0 auto; padding: 0; max-width: 600px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+nav.oc-tabbar li { margin: 0; padding: 0; list-style: none; }
+nav.oc-tabbar li::before, nav.oc-tabbar li::marker { content: none; }
+nav.oc-tabbar a { height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; box-sizing: border-box;
+  font: 500 11px/1.2 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important; color: var(--oc-off) !important; border-radius: 14px;
+  text-decoration: none !important; background: none !important; border: 0 !important; box-shadow: none !important; letter-spacing: 0; text-transform: none;
+  -webkit-tap-highlight-color: transparent; transition: color .18s cubic-bezier(.2, .7, .2, 1); }
+nav.oc-tabbar a svg { width: 24px; height: 24px; display: block; flex: none; }
+nav.oc-tabbar a span { display: block; white-space: nowrap; }
+nav.oc-tabbar a[aria-current="page"] { color: var(--oc-on) !important; }
+nav.oc-tabbar .dot { display: block; width: 4px; height: 4px; border-radius: 2px; background: currentColor; opacity: 0; margin-top: -1px; }
+nav.oc-tabbar a[aria-current="page"] .dot { opacity: 1; }
+nav.oc-tabbar a:focus-visible { outline: 2px solid var(--oc-on); outline-offset: -2px; }
+@media (min-width: 900px) {   /* desktop: the bar floats as a centred pill, as on the Renaissance pages */
+  nav.oc-tabbar { left: 50%; right: auto; transform: translateX(-50%); bottom: 16px; width: min(560px, 92vw); border-radius: 22px; border: 1px solid var(--oc-line); padding: 4px 8px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, .18); }
+}
+@media print { .oc-top, .oc-sub, nav.oc-tabbar { display: none !important; } :root[data-oc] body { padding-bottom: 0 !important; } }
+@media (prefers-reduced-motion: reduce) { nav.oc-tabbar a { transition: none; } }
+
+/* a page's own sheet or dialog is open (Ledger's entry sheet, Journal's trade sheet, Settings' sheets, NQ's sheet, the AGORA sheet):
+   the bar steps aside so the sheet's own buttons are never under it */
+:root[data-oc]:is(.ag-locked, .gn-locked, .sheet-open) nav.oc-tabbar,
+:root[data-oc]:has(:is(.sheet, .tour)[aria-modal="true"]:not([hidden]), .sheet:not([hidden]) > [aria-modal="true"], dialog[open]) nav.oc-tabbar { display: none !important; }
+/* what a page pins to the bottom edge (Ledger's + button and its undo note, the PC page's and widget's notes) sits above the bar */
+:root[data-oc]:not(.framed):not([data-oc-framed]) :is(.fab, .toast) { bottom: calc(var(--oc-tab-h) + env(safe-area-inset-bottom, 0px) + 14px) !important; }
+:root[data-oc]:not(.framed):not([data-oc-framed]) .fab ~ .toast { bottom: calc(var(--oc-tab-h) + env(safe-area-inset-bottom, 0px) + 92px) !important; }
+
+/* the old floaters never show here (a cached old script): the NQ dock, rail and PC pill, the seal, the Ask ring, Go to / breadcrumb, the
+   AGORA back row, the zoom overview's grid button (a pinch still opens it); nor an old "← NQ" link chrome.js folded */
+:root[data-oc] :is(.nqn-dock, .nqn-float, .nqn-rail, .nqn-pill, .oly-home, .oly-ask-btn, .gn-go, .gn-crumbs, .gn-facts, .gn-row, .ag-appbar, .ag-navback, .zn-fab, [data-oc-folded]) { display: none !important; }
+
+/* ---------------------------------------------------------------- the other scheme: the page as its negative (on screen; paper prints as drawn) */
+@media screen {
+  :root[data-oc]:not([data-oc-base="light"])[data-scheme="light"] { filter: invert(1) hue-rotate(180deg); color-scheme: dark !important; }
+  :root[data-oc][data-oc-base="light"][data-scheme="dark"] { filter: invert(1) hue-rotate(180deg); color-scheme: light !important; }
+  /* turned back (shown as drawn): pictures, films, canvases, frames, the 3D cards, anything marked data-oc-keep (once: not inside one) */
+  :root[data-oc]:is(:not([data-oc-base="light"])[data-scheme="light"], [data-oc-base="light"][data-scheme="dark"])
+    :is(img, video, canvas, iframe, object, embed, picture, .d3-host, [data-oc-keep]):not(:is(picture, .d3-host, [data-oc-keep]) *) { filter: invert(1) hue-rotate(180deg) !important; }
+}
