@@ -8,6 +8,10 @@
      a funded Rapid EOD = $500 min over the $1,100 buffer, 90% split, no consistency rule; evals sorted by $ to pass with the
      Rapid's 30% best-day rule; BLITZ never listed; a missing field is named
   c. browser 390 x 844 and 1440 x 900: hero, funded card, eval bars; taps >= 44 px, no sideways scroll, no console error, nothing off site
+  d. no PC post at all (a fresh phone, the PC off past ntfy's 12 h; day-1218-themes): the page is built from the last PC report the site
+     published (board/board.json, payoutscore.js fromBoard), labelled with its time, read only: ATLAS $532 from $0, the $1,350 first-payout
+     line, NOT YET, days / best day named as not in the report; the hidden bot, a plan-only row and a row from the future left out;
+     no board file -> the waiting line stays (nothing made up)
 """
 from __future__ import annotations
 
@@ -60,15 +64,33 @@ const lite = JSON.parse(process.argv[2]);
 const M = C.model(lite, null, coach, "%s");
 const rap = C.funded({ id: 'rapid9', name: 'Rapid EOD 25K funded', plan: 'rapid', card: null, acc: { eval: { balance: 1800 } }, row: { f: { pn: 1, pt: 450 } }, biz: { funded: { payouts: [{ day: '2026-11-30', usd: 500 }] } } }, coach, "%s");
 const miss = C.funded({ id: 'x', name: 'X', plan: 'builder25k', card: null, acc: null, row: {}, biz: null }, coach, "%s");
-console.log(JSON.stringify({ M, rap, miss }));
+const board = JSON.parse(process.argv[3]), snap = C.fromBoard(board, %d), S = C.model(snap, null, coach, "%s");
+const over = C.model(C.fromBoard({ accounts: [{ key: 'f2', name: 'Builder 25K funded', plan: 'MFFU Builder 25K', stage: 'funded', balance: 26500, src: 'PC last report', src_t: 1797555364, pc: ['f2'] }] }, %d), null, coach, "%s");
+const none = [C.fromBoard(null), C.fromBoard({ accounts: [] }), C.fromBoard({ accounts: [{ key: 'p', name: 'P', plan: 'MFFU Builder 25K', balance: null, src: 'plan', plan_only: true }] })];
+console.log(JSON.stringify({ M, rap, miss, snap, S, over, none }));
 """
+
+
+# day-1218-themes: the Board's published copy (board/board.json) as tools/board.py publish writes it: the PC's last report per account
+SNAP_T = 1797555364                                 # Thu, Dec 17 2026, 7:56 PM New York
+SNAP_NOW = SNAP_T + 50000                           # Fri morning: the PC is off, ntfy's 12 h are over
+BOARD = {"v": 1, "kind": "olympus-board", "t": SNAP_NOW, "src": "cloud", "pc": {"t": None, "stale": True}, "accounts": [
+    {"key": "zlarior", "name": "Zlarior", "plan": "MFFU Builder 50K", "status": "live", "stage": "eval", "balance": 51456.04, "room": 1376.94, "floor": 50079.1,
+     "to_pass": 1543.96, "target_balance": 53000.0, "src": "PC last report", "src_t": SNAP_T - 6, "pc": ["mffu50k_eval", "lit"], "chip": "eval", "plan_only": False},
+    {"key": "atlas", "name": "ATLAS", "plan": "MFFU Builder 25K (funded)", "status": "live", "stage": "funded", "balance": 25532.06, "room": 649.1, "floor": 24882.96,
+     "to_pass": None, "src": "PC last report", "src_t": SNAP_T - 6, "pc": ["atlas", "acct_b"], "chip": "funded", "plan_only": False},
+    {"key": "rapid2", "name": "Rapid EOD 25K (#2)", "plan": "", "status": "live", "stage": "eval", "balance": 24888.86, "room": 869.0, "to_pass": 1611.14,
+     "src": "PC last report", "src_t": SNAP_T, "pc": [], "not_in_plan": True, "chip": "eval", "plan_only": False},
+    {"key": "blitz", "name": "BLITZ", "plan": "paper", "stage": "eval", "balance": 50300.0, "src": "PC last report", "src_t": SNAP_T, "pc": ["acct_c"]},
+    {"key": "plan25", "name": "Builder 25K (planned)", "plan": "MFFU Builder 25K", "stage": "eval", "balance": None, "src": "plan", "plan_only": True},
+    {"key": "late", "name": "Clock ahead", "plan": "MFFU Builder 25K", "stage": "eval", "balance": 25100.0, "src": "PC last report", "src_t": SNAP_NOW + 86400, "pc": ["late"]}]}
 
 
 def node(li):
     with tempfile.TemporaryDirectory() as td:
         p = os.path.join(td, "t.mjs")
-        open(p, "w").write(HARNESS % (os.path.join(NQ, "payoutscore.js").replace("\\", "/"), COACH.replace("\\", "/"), TODAY, TODAY, TODAY))
-        r = subprocess.run(["node", p, json.dumps(li)], capture_output=True, text=True, timeout=60)
+        open(p, "w").write(HARNESS % (os.path.join(NQ, "payoutscore.js").replace("\\", "/"), COACH.replace("\\", "/"), TODAY, TODAY, TODAY, SNAP_NOW, TODAY, SNAP_NOW, TODAY))
+        r = subprocess.run(["node", p, json.dumps(li), json.dumps(BOARD)], capture_output=True, text=True, timeout=60)
         if r.returncode:
             print(r.stderr)
         return json.loads(r.stdout or "{}")
@@ -117,6 +139,32 @@ def part_b():
           and rp.get("history", {}).get("n") == 1 and rp["history"]["paid"] == 450 and len(rp["history"]["list"]) == 1, rp)
     ms = o.get("miss", {})
     check("b. no balance = 'no data' with the coach's plain line, never a made-up $", ms.get("verdict") == "no_data" and "the balance" in ms.get("missing", []), ms)
+    part_d_node(o)
+
+
+def part_d_node(o):
+    sn, S = o.get("snap") or {}, o.get("S") or {}
+    acc = sn.get("accounts") or []
+    check("d. fromBoard: the PC's last report = 3 accounts (Zlarior 50K, ATLAS funded, Rapid #2), newest time kept; BLITZ, a plan-only row and a row from the future left out",
+          sn.get("t") == SNAP_T and [a["id"] for a in acc] == ["mffu50k_eval", "atlas", "rapid2"] and all(a.get("snap") and a.get("src") == "PC last report" for a in acc)
+          and not any(re.search(r"blitz|acct_c|late|plan25", a["id"] + a["name"], re.I) for a in acc), sn)
+    F = S.get("funded") or []
+    a = F[0] if F else {}
+    check("d. ATLAS from the last report: profit $532 (from $0), buffer $1,100, the first payout at MFFU's minimum line $1,350, $818 to go, NOT YET, $0 to ask",
+          [f["id"] for f in F] == ["atlas"] and abs((a.get("profit") or 0) - 532.06) < 0.01 and a.get("buffer") == 1100 and a.get("line") == 1350 and a.get("first_at_min")
+          and a.get("verdict") == "not_yet" and a.get("request") == 0 and any("$818" in w for w in a.get("why", [])) and a.get("snap"), a)
+    check("d. ATLAS: what the report cannot say is named, never made up: days this cycle and the best day missing, no earliest day, no best-day %, 5 payouts left (the plan's record)",
+          a.get("missing") == ["days traded this cycle", "the best day"] and a.get("days") is None and a.get("earliest") is None and a.get("cons") is None
+          and a.get("payouts_left") == 5, a)
+    E = S.get("evals") or []
+    r = {e["id"]: e for e in E}
+    check("d. evals from the report, sorted by $ to pass: Zlarior 50K $1,544 ($1,456 of $3,000), Rapid #2 $1,611 (its target from balance + to pass, the Rapid plan from its name)",
+          [e["id"] for e in E] == ["mffu50k_eval", "rapid2"] and abs(r["mffu50k_eval"]["to_pass"] - 1543.96) < 0.01 and abs(r["mffu50k_eval"]["profit"] - 1456.04) < 0.01
+          and r["rapid2"]["plan"] == "Rapid EOD 25K" and abs(r["rapid2"]["to_pass"] - 1611.14) < 0.01 and r["rapid2"]["name"] == "Rapid EOD 25K (#2)", [(e["id"], e["to_pass"], e["plan"]) for e in E])
+    ov = ((o.get("over") or {}).get("funded") or [{}])[0]
+    check("d. a funded account over the line in an old report: CHECK ON MFFU, $0 asked from here (the days and the 50% rule come with the next post)",
+          ov.get("verdict") == "check" and ov.get("request") == 0 and ov.get("profit") == 1500 and "next post" in " ".join(ov.get("why", [])), ov)
+    check("d. no board, an empty one or plan rows only -> nothing (the page keeps the waiting line)", o.get("none") == [None, None, None], o.get("none"))
 
 
 def part_c():
@@ -169,11 +217,47 @@ def part_c():
         srv.shutdown()
 
 
+def part_d_browser():
+    try:
+        import playwright  # noqa: F401
+    except ImportError:
+        return
+    for name, board in (("report", json.dumps(BOARD)), ("none", None)):
+        srv, origin = AK.serve({"/board/board.json": board})
+        try:
+            with AK.browser() as br:
+                ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844, mock={"json?poll=1": ""})
+                p.add_init_script(f"Date.now = () => {SNAP_NOW * 1000};")
+                p.goto(f"{origin}/nq/payouts.html")
+                want = "snap" if board else "empty"
+                p.wait_for_function(f"document.getElementById('app').dataset.state === '{want}'", timeout=60000, polling=250)
+                p.wait_for_timeout(300)
+                o = p.evaluate("""() => ({ chip: document.getElementById('src').textContent, hero: document.getElementById('hero').textContent,
+                    f: document.querySelectorAll('#funded .po-card').length, e: document.querySelectorAll('#evals .po-card').length,
+                    atlas: (document.getElementById('f-atlas') || {}).textContent || '', body: document.body.textContent,
+                    funded: document.getElementById('funded').textContent })""")
+                if board:
+                    check("d. 390: no PC post -> the last PC report, labelled 'Last PC report Dec 17, 7:56 PM' and read only; ATLAS $532 of the $1,350 line, NOT YET, the missing days named; 2 eval cards",
+                          o["chip"] == "Last PC report Dec 17, 7:56 PM" and "No live PC post right now" in o["hero"] and "Dec 17, 7:56 PM" in o["hero"] and o["f"] == 1 and o["e"] == 2
+                          and "$532" in o["atlas"] and "$1,350" in o["atlas"] and "NOT YET" in o["atlas"] and "Not in the last PC report: days traded this cycle, the best day" in o["atlas"]
+                          and "after the 1st trade" not in o["atlas"], o)
+                    check("d. 390: never the hidden bot, an account id or a row from the future; taps >= 44 px, no sideways scroll, nothing off the site, no console error",
+                          not re.search(r"BLITZ|acct_|Clock ahead|planned|MFFU(EV|SF)\d", o["body"]) and not AK.taps(p) and AK.no_sideways(p) and not off and not errs,
+                          (re.findall(r"BLITZ|acct_|Clock ahead|planned", o["body"]), AK.taps(p)[:3], off[:2], errs[:3]))
+                else:
+                    check("d. 390: no PC post and no published report -> the waiting line stays ('Waiting for the PC'), $0 nowhere invented",
+                          o["chip"] == "Waiting for the PC" and "Waiting for the PC post" in o["funded"] and o["f"] == 0 and o["e"] == 0 and not errs, o)
+                ctx.close()
+        finally:
+            srv.shutdown()
+
+
 def main():
     part_a()
     part_b()
     if "--static" not in sys.argv:
         part_c()
+        part_d_browser()
     return AK.finish()
 
 

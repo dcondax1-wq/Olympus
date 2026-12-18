@@ -4,7 +4,7 @@
   b. the rules (settingscore.js, run in node): secrets are never listed, exported, imported or cleared; keys grouped by app; clearing one app;
      export / import round trip; Jarvis's own settings in the exact keys Jarvis reads; brain-key and vault STATUS only; battery saver restores
      the old choices; the six tour cards
-  c. the page in Chromium (390 x 844, 375 x 667): the four tabs, 3D quality + theme + motion + sounds, Jarvis settings, the storage manager
+  c. the page in Chromium (390 x 844, 375 x 667): the four tabs, 3D quality + light / dark + motion + sounds, Jarvis settings, the storage manager
      (clear one app, secrets kept, caches, export, import), the tour (owner 12-18 "get rid of all this old stuff": it never opens by itself
      and has no Tour button any more; ?tour=1 still shows the six cards: skip, done, keyboard), no errors, no sideways scroll, every control
      44 px, nothing leaves the machine
@@ -246,12 +246,19 @@ def part_c():
             p.click("#bigText")
             p.wait_for_function("document.documentElement.getAttribute('data-oly-text') === 'normal'")
             check("c. ...off again: normal text, normal contrast, 'off' on the buttons", p.evaluate("document.documentElement.getAttribute('data-oly-contrast')") is None and "off" in p.text_content("#bigText") and "100%" in p.inner_text("#bigNote"))
-            n = p.locator("#themes .theme").count()
-            p.click("#themes .theme[data-id=zeus]")
-            check("c. themes: every OLYMPUS theme as a swatch card; tapping one saves olympus.theme and repaints the page now",
-                  n >= 6 and p.evaluate("localStorage.getItem('olympus.theme')") == "zeus" and p.get_attribute("#themes [data-id=zeus]", "aria-checked") == "true"
-                  and p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--oly-accent').trim()") != "")
-            p.click("#themes .theme[data-id=agora]")   # the default (the retired violet 'olympus' look is no longer offered, 2026-12-15)
+            # day-1218-themes (owner: "getting rid of all this old stuff"): no list of looks; only the ONE light / dark choice (renaissance/theme.js 'ren.theme')
+            seg = p.evaluate("""() => ({ tiles: document.querySelectorAll('#c-theme .theme, #themes, #grain').length, title: document.querySelector('#c-theme h2').textContent,
+                radios: [...document.querySelectorAll('#schemeSeg [role=radio]')].map((b) => [b.dataset.v, b.textContent, b.getAttribute('aria-checked')]) })""")
+            check("c. Look > Light or dark: no list of looks and no grain switch, only Dark / Light (Dark chosen on a fresh phone)",
+                  seg["tiles"] == 0 and seg["title"] == "Light or dark" and seg["radios"] == [["dark", "Dark", "true"], ["light", "Light", "false"]], seg)
+            p.click("#schemeSeg [data-v=light]")
+            p.wait_for_function("document.documentElement.getAttribute('data-scheme') === 'light' && document.querySelector('#schemeSeg [data-v=light]').getAttribute('aria-checked') === 'true'", timeout=15000)
+            check("c. tapping Light writes the SAME stored choice as the top-corner button (ren.theme = light), the page turns light now, no old look key is written",
+                  p.evaluate("[localStorage.getItem('ren.theme'), window.OlyTheme.get(), localStorage.getItem('olympus.theme')]") == ["light", "light", None])
+            p.evaluate("window.OlyTheme.toggle()")
+            p.wait_for_function("document.querySelector('#schemeSeg [data-v=dark]').getAttribute('aria-checked') === 'true'", timeout=15000)
+            check("c. the top-corner button (OlyTheme.toggle) and Settings never disagree: back to Dark, the segment follows at once",
+                  p.evaluate("[localStorage.getItem('ren.theme'), document.documentElement.getAttribute('data-scheme')]") == ["dark", "dark"])
             p.check("#saver")
             check("c. battery saver: jfx low, intros off, sounds muted (and the switches show it)", p.evaluate("[localStorage.getItem('jfx'), localStorage.getItem('oly.intro'), JSON.parse(localStorage.getItem('olympus.sfx')).m]") == ["low", "off", True]
                   and not p.is_checked("#intro") and not p.is_checked("#sfxOn"))
@@ -309,12 +316,13 @@ def part_c():
                   and "jarvis.smart" not in data["keys"] and "jarvis.vault" not in data["keys"] and "SECRET" not in open(path, encoding="utf-8").read() and "left out" in p.inner_text("#ioNote"))
             imp = os.path.join(os.environ.get("TMP", "/tmp"), "olympus_import_test.json")
             with open(imp, "w", encoding="utf-8") as fh:
-                json.dump({"kind": "olympus-data", "v": 1, "keys": {"mind.imported": "yes", "jarvis.smart": "HACK", "olympus.theme": "hades"}}, fh)
+                json.dump({"kind": "olympus-data", "v": 1, "keys": {"mind.imported": "yes", "jarvis.smart": "HACK", "olympus.theme": "hades", "ren.theme": "light"}}, fh)
             p.set_input_files("#importFile", imp)
             p.wait_for_selector("#sheet:not([hidden])")
             p.click("#shYes")
-            check("c. import: asks, writes the safe entries, never the secret one; the theme applies",
-                  p.evaluate("localStorage.getItem('mind.imported')") == "yes" and "gsk_SECRETKEY" in p.evaluate("localStorage.getItem('jarvis.smart')") and p.evaluate("localStorage.getItem('olympus.theme')") == "hades"
+            check("c. import: asks, writes the safe entries, never the secret one; an old look pick in the file is cleared (one look), its light / dark choice applies",
+                  p.evaluate("localStorage.getItem('mind.imported')") == "yes" and "gsk_SECRETKEY" in p.evaluate("localStorage.getItem('jarvis.smart')") and p.evaluate("localStorage.getItem('olympus.theme')") is None
+                  and p.evaluate("[localStorage.getItem('ren.theme'), document.documentElement.getAttribute('data-scheme')]") == ["light", "light"]
                   and "skipped 1" in p.inner_text("#ioNote"))
             try:
                 os.remove(imp)

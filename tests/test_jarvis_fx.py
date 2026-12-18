@@ -165,8 +165,9 @@ def main():
             ctx.close()
             ctx, p, errs = page(H, br, host, v, ivory=True)
             p.wait_for_timeout(1500)
-            check("d. Ivory (light): the cards are light paper with a violet outline (not the dark glass)", "rgb(255, 255, 255)" in (colours(p, ".zeus-card") or "")
-                  or "linear-gradient(160deg, rgb(255, 255, 255)" in (colours(p, ".zeus-card") or ""), colours(p, ".zeus-card"))
+            # day-1218-themes (owner: the old looks are gone): an Ivory pick saved by an older version is ignored and cleared
+            check("d. an old Ivory pick saved on the phone is ignored: the cards stay the dark glass (no white paper), the pick is cleared",
+                  "rgb(255, 255, 255)" not in (colours(p, ".zeus-card") or "") and p.evaluate("localStorage.getItem('olympus.theme')") is None, colours(p, ".zeus-card"))
             check("d. no page errors (reduced motion, Ivory)", not errs, errs[:3])
             ctx.close()
             br.close()

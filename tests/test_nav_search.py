@@ -1,7 +1,7 @@
 """Search the owner's way (olympus/gate-catalog.js findAll, the Home search + every Go to sheet; 2026-11-20 day-manual NAV team).
   a. 64 real phrasings ("how much can I lose", "is atlas in a trade", "stop the bot", ...) -> the FIRST result opens the right place
      (first = what the Gate draws first: a page hub, then an action, then an app, then a hub tab)
-  b. the old pins still hold (kalshi -> the Kalshi bot first, theme -> Change the look, payout -> act-payout + Ledger first app,
+  b. the old pins still hold (kalshi -> the Kalshi bot first, theme -> Light or dark (Settings), payout -> act-payout + Ledger first app,
      micros, all apps, health -> Me, money -> Mint + Ledger in the apps)
   c. every action's page exists and its #anchor is an id on that page
     python -X utf8 -m tests.test_nav_search      (node only, ~1 s)
@@ -54,7 +54,7 @@ CASES = {
     "update the pc": "hub/help.html#update", "holidays": "hub/help.html#holidays",
     # the rest of the site
     "my accounts": "business/accounts.html", "zeus": "hub/zeus.html", "board": "board/", "kalshi": "kalshi/", "journal": "journal/",
-    "news today": "pythia/", "how many micros": "pnyx/index.html", "change theme": "gate/index.html#lookSec", "dark mode": "gate/index.html#lookSec",
+    "news today": "pythia/", "how many micros": "pnyx/index.html", "change theme": "settings/index.html#c-theme", "dark mode": "settings/index.html#c-theme",
     "all apps": "gate/index.html#az", "weekly review": "journal/",   # day-site5: Apollo is archived; its week review lives on the Journal
     # what's new (2026-11-20 lead follow-up)
     "what's new": "hub/whatsnew.html", "what changed": "hub/whatsnew.html", "whats new this week": "hub/whatsnew.html",

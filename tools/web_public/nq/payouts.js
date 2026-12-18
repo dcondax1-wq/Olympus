@@ -1,5 +1,6 @@
 // PAYOUT TRACKER page (h6-payouts 2026-12-02). Model in payoutscore.js (pure, node-tested); this file fetches (GET) and draws.
-// Text only through textContent. Sends nothing, stores nothing.
+// Text only through textContent. Sends nothing, stores nothing. day-1218-themes: with no PC post at all (a fresh phone while the PC is off past
+// ntfy's 12 h), the page is built from the last PC report the site published (../board/board.json, payoutscore.js fromBoard), labelled with its time.
 import * as C from './payoutscore.js?v=2';
 import { idleText } from './payready.js?v=10';   // find-site-tradeby: the same 7-day words as the payout card
 
@@ -8,8 +9,10 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const AT = (() => { try { const q = new URLSearchParams(location.search).get('at'), t = q ? Date.parse(q) : NaN; return Number.isFinite(t) ? t : null; } catch (_) { return null; } })();
 const today = () => { try { return new Date(AT != null ? AT : Date.now()).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); } catch (_) { return new Date().toISOString().slice(0, 10); } };
 const nice = (d) => { const t = Date.parse((d || '') + 'T12:00:00Z'); return Number.isNaN(t) ? '–' : new Date(t).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }); };
-const S = { lite: null, biz: null, key: '' };
-const VERDICT = { ready: ['REQUEST NOW', 'ok'], allowed: ['ALLOWED (plan waits)', 'warn'], not_yet: ['NOT YET', 'wait'], lost: ['LOST', 'bad'], graduated: ['5 DONE: LIVE', 'ok'], no_data: ['NO DATA', 'bad'], no_coach: ['NO COACH', 'bad'] };
+const S = { lite: null, biz: null, key: '', snap: null };
+// the time of the last PC report, as the owner reads it (New York time): 'Dec 17, 7:56 PM'
+const when = (t) => { try { return new Date(t * 1000).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (_) { return new Date(t * 1000).toISOString().slice(0, 16).replace('T', ' '); } };
+const VERDICT = { ready: ['REQUEST NOW', 'ok'], allowed: ['ALLOWED (plan waits)', 'warn'], not_yet: ['NOT YET', 'wait'], lost: ['LOST', 'bad'], graduated: ['5 DONE: LIVE', 'ok'], no_data: ['NO DATA', 'bad'], no_coach: ['NO COACH', 'bad'], check: ['CHECK ON MFFU', 'warn'] };
 
 function stat(box, k, v, cls) { const d = el('div', 'po-st'); d.append(el('span', null, k), el('b', cls || '', v)); box.append(d); }
 function bar(frac, label) {
@@ -30,7 +33,7 @@ function fundedCard(f) {
   stat(box, f.first_at_min ? 'Payout line (1st, min)' : 'Payout line', C.usd(f.line));
   stat(box, 'Can ask now', C.usd(f.request || 0), f.request > 0 ? 'up' : '');
   stat(box, 'To you', f.request > 0 ? `${C.usd(f.to_you)} (${Math.round(f.split * 100)}%)` : '–');
-  stat(box, 'Earliest request', f.earliest ? nice(f.earliest) : 'after the 1st trade');
+  stat(box, 'Earliest request', f.earliest ? nice(f.earliest) : f.snap ? '–' : 'after the 1st trade');
   stat(box, 'Best day / cycle', f.cons == null ? (f.cons_rule === 'no consistency rule' ? 'no rule' : '–') : `${f.cons}%`, f.cons == null ? '' : f.cons_ok ? 'up' : 'dn');
   stat(box, 'Days this cycle', f.days == null ? '–' : f.days_need ? `${f.days} of ${f.days_need}` : String(f.days), f.days_need && f.days >= f.days_need ? 'up' : '');
   stat(box, 'Payouts left', f.payouts_left == null ? '–' : `${f.payouts_left} of 5`);
@@ -41,7 +44,7 @@ function fundedCard(f) {
   if (f.why && f.why.length) { const ul = el('ul', 'po-why'); f.why.slice(0, 4).forEach((w) => ul.append(el('li', null, w))); card.append(ul); }
   const it = idleText(f.trade_by, f.idle_days, nice); if (it) card.append(el('p', 'po-sub' + (it.warn ? ' warn' : ''), it.text));   // find-site-tradeby
   if (f.note) card.append(el('p', 'po-sub', f.note));
-  if (f.missing && f.missing.length) card.append(el('p', 'po-sub warn', 'The PC has not sent: ' + f.missing.join(', ')));
+  if (f.missing && f.missing.length) card.append(el('p', 'po-sub warn', (f.snap ? 'Not in the last PC report: ' : 'The PC has not sent: ') + f.missing.join(', ')));
   const h = f.history || { n: 0, list: [] };
   const hb = el('div', 'po-hist'); hb.append(el('h4', null, 'Payout history'));
   hb.append(el('p', 'po-sub', h.n ? `${h.n} payout${h.n === 1 ? '' : 's'} taken${h.paid ? ` · ${C.usd(h.paid)} paid to you` : ''}` : 'No payout requested yet.'));
@@ -69,19 +72,20 @@ function render() {
   const M = C.model(S.lite, S.biz, coach, today());
   const chip = $('src'), app = $('app');
   const any = M.funded.length + M.evals.length;
-  chip.textContent = S.lite ? (any ? 'PC post read' : 'PC post: no accounts') : 'Waiting for the PC';
-  chip.dataset.level = S.lite && any ? 'ok' : 'warn';
-  app.dataset.state = S.lite ? (any ? 'ready' : 'empty') : app.dataset.state;
+  chip.textContent = S.snap ? 'Last PC report ' + when(S.snap) : S.lite ? (any ? 'PC post read' : 'PC post: no accounts') : 'Waiting for the PC';
+  chip.dataset.level = S.lite && any && !S.snap ? 'ok' : 'warn';
+  app.dataset.state = S.lite ? (any ? (S.snap ? 'snap' : 'ready') : 'empty') : app.dataset.state;
   const hero = $('hero'); hero.textContent = '';
   const box = el('div', 'po-stats');
-  stat(box, 'Ask for now', C.usd(M.ready_usd), M.ready_usd > 0 ? 'up' : '');
+  stat(box, 'Ask for now', S.snap && M.funded.some((f) => f.verdict === 'check') ? '–' : C.usd(M.ready_usd), M.ready_usd > 0 ? 'up' : '');
   stat(box, 'Paid to you', M.paid ? C.usd(M.paid) : '$0');
   stat(box, 'Closest pass', M.evals.length && M.evals[0].to_pass != null ? `${C.usd(M.evals[0].to_pass)} · ${M.evals[0].name}` : '–');
   hero.append(box);
+  if (S.snap) hero.append(el('p', 'po-sub warn', `No live PC post right now (the PC is off or quiet): these are its last reported numbers, ${when(S.snap)}. Read only; days this cycle and the best day come with its next post.`));
   const F = $('funded'), V = $('evals'); F.textContent = ''; V.textContent = '';
-  if (!M.funded.length) F.append(el('p', 'po-sub', S.lite ? 'No funded account in the PC post.' : 'Waiting for the PC post…'));
+  if (!M.funded.length) F.append(el('p', 'po-sub', S.lite ? `No funded account in the ${S.snap ? 'last PC report' : 'PC post'}.` : 'Waiting for the PC post…'));
   M.funded.forEach((f) => F.append(fundedCard(f)));
-  if (!M.evals.length) V.append(el('p', 'po-sub', S.lite ? 'No eval in the PC post.' : 'Waiting for the PC post…'));
+  if (!M.evals.length) V.append(el('p', 'po-sub', S.lite ? `No eval in the ${S.snap ? 'last PC report' : 'PC post'}.` : 'Waiting for the PC post…'));
   M.evals.forEach((v) => V.append(evalCard(v)));
 }
 
@@ -89,7 +93,7 @@ function onPost(p) {
   if (!p || typeof p !== 'object') return;
   const key = JSON.stringify([p.t, p.mf && p.mf.t, p.nt && p.nt.t]);
   if (key === S.key) return;
-  S.key = key; S.lite = p; render();
+  S.key = key; S.lite = p; S.snap = null; render();
 }
 
 async function start() {
@@ -98,6 +102,12 @@ async function start() {
   render();
   const F = window.NQ_FEED;
   try { if (F && F.on) F.on(onPost); if (F && F.latest) onPost(await F.latest()); } catch (_) { /* keeps the waiting line */ }
-  if (!S.lite) { $('app').dataset.state = 'empty'; render(); }
+  if (!S.lite) {                    // no post kept or in the feed: the last PC report the site published, if it holds real numbers
+    let snap = null;
+    try { const r = await fetch('../board/board.json', { cache: 'no-cache' }); snap = r.ok ? C.fromBoard(await r.json(), (AT != null ? AT : Date.now()) / 1000) : null; } catch (_) { snap = null; }
+    if (snap && !S.lite) { S.lite = snap; S.snap = snap.t; }
+  }
+  if (!S.lite) $('app').dataset.state = 'empty';
+  render();
 }
 start();

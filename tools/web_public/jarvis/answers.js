@@ -187,7 +187,7 @@ const DESC = {
   oracle: 'backtests and strategy tests', ledger: 'real payouts, costs and receipts', money: 'the four money buckets and taxes', planner: 'your day and week plan, tasks and deadlines',
   caller: 'the call copilot with the script', leads: 'every lead by town, the hot ones first', offers: 'your price list', demos: 'the 3D demo sites to show a prospect',
   factory: 'every site the factory built', audits: 'website checks', expert: 'the playbooks', agency: 'leads, pipeline, offers and next steps', kalshi: 'the Kalshi bot',
-  alerts: 'trade alerts by Telegram and the app', settings: 'looks, alerts, the PC link', activity: 'everything that happened', decide: 'the open decisions',
+  alerts: 'trade alerts by Telegram and the app', settings: 'light or dark, alerts, the PC link', activity: 'everything that happened', decide: 'the open decisions',
   cities: 'the market data (the 3D cities are retired)', nq: 'the NQ bots', names: 'your name, the bot name and the agency name', more: 'the JARVIS tab',
 };
 
@@ -236,7 +236,7 @@ A.nav_add = () => done('Add it in the Planner: tap + on the Today view. It stays
 A.names = () => { const n = names(); return done(`The bot is called ${n.bot} and the agency ${n.agency}. Change either name on the JARVIS tab under Settings (kept on this phone).`, link('names'), [link('settings')]); };
 A.settings = (q) => {
   if (has(N(q), '\\b(notifications|alerts)\\b')) return done('Alerts: trade alerts by Telegram and the app, and phone notifications. Open Alerts for the bot notices; phone notifications are on the JARVIS tab under Settings.', link('alerts'), [link('push'), link('settings')]);
-  return done('Looks, alerts and the PC link are in Settings.', link('settings'), [link('names')]);
+  return done('Light or dark, alerts and the PC link are in Settings.', link('settings'), [link('names')]);
 };
 A.nav = async (q) => {
   const id = navOf(N(q)) || 'home', l = link(id);

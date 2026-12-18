@@ -1,7 +1,7 @@
 """The hub pages the owner uses to find his way (hub/help, steps, manual, zeus, doors; 2026-11-20 day-manual NAV team).
   a. static: each page's first top-row link is "Home" -> ../gate/index.html; help / steps / manual link each other and ZEUS;
      help, steps, zeus, manual carry the OLYMPUS look (FIRST PAINT copy + olympus/themes.js), like the Doors and the hubs
-  b. Chromium 390 x 844, the default look AND Ivory (light): the page wears the look (dark / light background), no console error
+  b. Chromium 390 x 844, the default look AND an old Ivory pick (ignored since 2026-12-18): the page stays dark, no console error
      (data 404s of a site copy without the PC feed aside), no sideways scroll, every top-row tap >= 44 px, layout shift < 0.05
     python -X utf8 -m tests.test_nav_pages      (NAV_NO_BROWSER=1 skips b; run b under flock -w 2400 /tmp/olympus_browser.lock)
     python -X utf8 -m tests.test_nav_pages --shots   (+ research/handoff/2026-11-20/olympus2/nav/after/*.png, deviceScaleFactor 2)
@@ -185,7 +185,7 @@ def part_b(shots: bool):
                     if lum == 0 and "rgba(0, 0, 0, 0)" in bg:
                         bg = pg.evaluate("getComputedStyle(document.documentElement).backgroundColor")
                         lum = sum(int(x) for x in re.findall(r"\d+", bg)[:3]) / 3
-                    ok_look = lum < 70 if look == "agora" else lum > 180
+                    ok_look = lum < 70     # day-1218-themes: an old Ivory pick changes nothing (the old looks are gone), the page stays dark
                     wide = pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
                     small = pg.evaluate(f"[...document.querySelectorAll('{navsel} a, {navsel} button')].filter(e => {{ const r = e.getBoundingClientRect(); return r.width > 0 && (r.height < 44 || r.width < 44); }}).length")
                     cls = pg.evaluate("window.__cls")

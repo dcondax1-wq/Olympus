@@ -153,6 +153,7 @@ def test_browser():
       try { localStorage.setItem('olympus.intro.seen', '1'); %s } catch (e) {}"""
     try:
         with AK.browser() as br:
+            seen_look = {}
             for app in APPS:
                 for theme in ("", "ivory"):
                     ctx = br.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, service_workers="block")
@@ -182,12 +183,11 @@ def test_browser():
                           not [v for spec, vals in r["parts"] if spec != "money" for v in vals if v.strip() == "-"], r["parts"])
                     check(f"c. {tag}: layout shift {r['cls']:.3f} (< 0.01) while the cards fill; no sideways scroll", r["cls"] < 0.01 and r["side"] <= 0, r["cls"], r["side"])
                     check(f"c. {tag}: every pulse / folded-in link is >= 44 px tall", all(h >= 44 for h in r["links"]), r["links"])
-                    if theme:
-                        lum = lambda c: sum(int(x) for x in re.findall(r"\d+", c)[:3]) / 3  # noqa: E731
-                        if app in DARK_AREA:   # owner 2026-12-15: these wear their Renaissance area look (renaissance/skin/money.css), the old picker no longer reaches them
-                            check(f"c. {tag}: keeps its Renaissance money look (dark page, light ink), not the old Ivory", lum(r["bg"]) < 60 and lum(r["ink"]) > 180, r["bg"], r["ink"])
-                        else:
-                            check(f"c. {tag}: light page, dark ink on the cards", lum(r["bg"]) > 180 and lum(r["ink"]) < 110, r["bg"], r["ink"])
+                    if not theme:
+                        seen_look[app] = (r["bg"], r["ink"])
+                    else:              # day-1218-themes (owner: the old looks are gone): an old Ivory pick changes nothing
+                        check(f"c. {tag}: an old Ivory pick saved on the phone changes nothing: the same page and ink as without it (its Renaissance look)",
+                              (r["bg"], r["ink"]) == seen_look.get(app), (r["bg"], r["ink"]), seen_look.get(app))
                     ctx.close()
     finally:
         srv.shutdown()

@@ -1,6 +1,6 @@
 /* SETTINGS v2 (designqa 2026-11-19, owner: "nothing 2000's looking"): on the AGORA page shell (olympus/agora.css section 14: back row, icon tile,
    serif title, compact bar, the sticky tab rail). Grouped cards like the phone's own Settings: a serif card title, rows with the label and a muted
-   line, a switch on the right; segmented pickers on one rail with a raised thumb; theme swatches as tiles. The aurora and the glass are gone.
+   line, a switch on the right; segmented pickers on one rail with a raised thumb (light / dark is one of them). The aurora and the glass are gone.
    Every colour is a kit token (a theme slot), so a theme change still repaints the page live. Jarvis's orb owns the bottom-right 80 x 160 px:
    the page ends 176 px above the bottom. Safe areas on every edge; no sideways scroll at 375 px. Every animation sits behind
    prefers-reduced-motion and the LITE / Still tiers. */
@@ -42,7 +42,7 @@ html.framed .tabs { top: 4px; }
 .seg button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 4px; border: 0; border-radius: 11px; background: transparent; color: var(--ag-soft, var(--oly-th-n30, #cfc4b2));
   font: 600 var(--ag-fs-sub, 14px)/1.15 var(--ag-sans); text-transform: none; transition: background-color var(--ag-d2, 260ms) var(--ag-ease, ease-out), color var(--ag-d2, 260ms) var(--ag-ease, ease-out), scale var(--ag-d1, 200ms) var(--ag-ease, ease-out); }
 .seg button[aria-checked="true"] { color: var(--ag-gold-hi, #dcbd6e); background: linear-gradient(180deg, var(--ag-s4, #332b22), var(--ag-s3, #2b241d)); box-shadow: var(--ag-e1); }
-:is(.seg button, .mini, .go, .link, .theme, .tourbtn):active { scale: .97; }
+:is(.seg button, .mini, .go, .link, .tourbtn):active { scale: .97; }
 /* rows: label + muted line on the left, the control on the right, hairlines between */
 .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 52px; padding: 8px 0; border-top: 1px solid var(--s-line); margin: 0; }
 .row:first-of-type { border-top: 0; }
@@ -75,18 +75,6 @@ label.row { cursor: pointer; }
 .st { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font: 600 var(--ag-fs-cap, 12px)/1 var(--ag-sans); border: 1px solid var(--oly-line, #3a3228); color: var(--ag-muted, #a89c88); }
 .st::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .7; }
 .st.on { color: var(--ag-olive-text, #a0ac6e); border-color: rgba(var(--oly-th-g6-rgb, 127, 138, 82), .5); background: rgba(var(--oly-th-g6-rgb, 127, 138, 82), .08); }
-.themes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.theme { position: relative; display: grid; align-content: space-between; gap: 10px; min-height: 92px; padding: 12px; text-align: left; border-radius: 16px; overflow: hidden;
-  border: 1px solid rgba(var(--oly-th-n37-rgb, 243, 236, 224), .1); box-shadow: 0 1px 0 rgba(255, 240, 214, .06) inset, 0 4px 12px rgba(0, 0, 0, .25);
-  transition: scale var(--ag-d1, 200ms) var(--ag-ease, ease-out), box-shadow var(--ag-d2, 260ms) var(--ag-ease, ease-out); }
-.theme .sw3 { display: flex; gap: 0; }
-.theme .sw3 i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(0, 0, 0, .35); }
-.theme .sw3 i + i { margin-left: -6px; }
-.theme b { font: 600 var(--ag-fs-body, 15px)/1.15 var(--ag-serif, system-ui, sans-serif); text-transform: none; }
-.theme small { font-size: var(--ag-fs-cap, 12px); line-height: 1.3; opacity: .78; }
-.theme[aria-checked="true"] { border-color: var(--s-acc); box-shadow: 0 0 0 1px var(--s-acc), 0 6px 16px rgba(0, 0, 0, .3); }
-.theme[aria-checked="true"]::after { content: "\2713"; position: absolute; right: 10px; top: 10px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--s-acc); color: var(--ag-on-gold, #1b1610); font: 800 12px/1 var(--ag-sans); }
 .prev { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--s-line); background: var(--oly-th-n3, #14110e); height: 96px; box-shadow: 0 1px 3px rgba(0, 0, 0, .4) inset; }
 .prev canvas { display: block; width: 100%; height: 96px; }
 .pv { position: absolute; right: 8px; top: 8px; padding: 4px 9px; border-radius: 999px; font: 600 var(--ag-fs-cap, 12px)/1 var(--ag-sans); background: rgba(var(--oly-th-n3-rgb, 20, 17, 14), .75); border: 1px solid rgba(var(--s-rgb), .45); color: var(--ag-gold-hi, #dcbd6e); }
@@ -167,7 +155,6 @@ html[data-oly-text="big"] .seg button { flex: 1 1 28%; letter-spacing: 0; }
 @keyframes pulse { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes spin { to { transform: rotate(360deg); } }
-@media (min-width: 520px) { .themes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .intro-prev.flip i { transform: scale(1.35); border-color: var(--oly-th-n36, #f3e7d6); }
 .seg.wrap button { flex: 1 1 30%; }
 
