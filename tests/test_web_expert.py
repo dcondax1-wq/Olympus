@@ -113,6 +113,7 @@ def part_c():
     try:
         with sync_playwright() as pw:
             b = pw.chromium.launch()
+            bgs = {}
             for look in ("dark", "ivory"):
                 ctx = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, service_workers="block")
                 ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1)"), lambda r: r.abort())
@@ -138,9 +139,10 @@ def part_c():
                   small: [...document.querySelectorAll('button, a, summary, input')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height < 44; }).map((e) => e.tagName + ':' + e.textContent.slice(0, 20)),
                   tiny: [...document.querySelectorAll('p, li, span, td, summary, button')].filter((e) => e.getClientRects().length && e.textContent.trim().length > 12 && parseFloat(getComputedStyle(e).fontSize) < 15).map((e) => e.tagName + ':' + e.textContent.slice(0, 24)).slice(0, 5) })""")
                 check(f"c[{look}]. no sideways scroll at 390 px, every control 44 px+, sentences 15 px+", m["sw"] <= 390 and m["w"] <= 390 and not m["small"] and not m["tiny"], m)
-                if look == "ivory":
-                    rgb = [int(x) for x in re.findall(r"\d+", m["bg"])[:3]]
-                    check("c[ivory]. the Ivory look paints the page light", sum(rgb) / 3 > 180, m["bg"])
+                bgs[look] = m["bg"]
+                if look == "ivory":    # day-1218-themes (owner: the old looks are gone): an old Ivory pick changes nothing
+                    check("c[ivory]. an old Ivory pick saved on the phone changes nothing: the page wears its own Websites look (the same background) and the pick is cleared",
+                          m["bg"] == bgs.get("dark") and p.evaluate("localStorage.getItem('olympus.theme')") is None, (m["bg"], bgs.get("dark")))
                 check(f"c[{look}]. no page errors", not errs, errs[:3])
                 ctx.close()
             # the fill must not move the page: expert.js arriving late (a slow phone) after the first paint, layout shift < 0.02 at 390 px

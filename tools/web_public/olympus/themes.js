@@ -1,15 +1,16 @@
-/* OLYMPUS themes (2026-11-03, docs/OLYMPUS_DESIGN.md "Themes"): whole-system palettes as DATA, and the small engine that applies
- * them. One key on the shared origin, localStorage 'olympus.theme' = a theme id; Jarvis's Look sheet writes it, and every page
- * (Jarvis, the nine 3D apps, Zenith, Kalshi) reads it at start and on the 'storage' event.
+/* OLYMPUS themes (2026-11-03, docs/OLYMPUS_DESIGN.md "Themes"): the palette as DATA, and the small engine that applies it.
+ * ONE LOOK since 2026-12-18 (owner: "getting rid of all this old stuff ... I don't want anything with it"): the old looks and their
+ * picker are gone. Every page wears its area's Renaissance look ('night', each area its accent); the ONE light / dark choice is
+ * renaissance/theme.js's ('ren.theme'). An old pick saved on a phone ('olympus.theme', the mix, the grain layer) is cleared at load.
  *
  * A classic ES5 script (no module, never throws). It sets window.OLYMPUS_THEMES:
- *   list()            the themes in picker order: [{ id, name, greek, tag, scheme, tokens, stage?, jarvis? }]
- *   id() / get(id)    the stored id (unknown or missing = 'agora', the default) / one theme
+ *   list()            the one look offered: [the Renaissance look { id: 'night', name, tag, scheme, tokens, jarvis }]
+ *   id() / get(id)    this page's look ('night'; 'agora' = the default that paints nothing, on Jarvis) / one theme (unknown = 'agora')
  *   tokens(id, where) the resolved palette. where = 'page' (Jarvis: the full palette, light themes light) or 'stage' (the 3D
  *                     apps, Zenith, Kalshi: surfaces that are dark by design; a light theme gives its dark 'stage' variant there)
  *   apply(where)      paints <html>: data-oly-theme / data-oly-scheme, the --oly-* tokens, color-scheme and the theme-color meta.
  *                     The default theme (AGORA) writes NOTHING inline: the stylesheets' own values (olympus.css :root, jarvis.css) are the AGORA palette.
- *   set(id)           stores the choice and applies it; on(cb) is told (tokens, id) after every change, cross-tab too
+ *   set(id)           stores nothing (retired): clears an old pick and keeps the one look; on(cb) is told (tokens, id) after a change
  *   mix(a, b, t)      blends two '#rrggbb' (or 0xrrggbb numbers; the result keeps the type of a); t = 0 returns a untouched
  *   harmonise(app, accent, t)  an app's identity colour with its hue turned toward the accent by t (0 = untouched)
  *
@@ -69,7 +70,6 @@
   };
   // the feel of a theme besides colour: corner radius and the heading / number fonts (agora.css, gate.css and the dashboard read them)
   var FEEL = { radius: '--oly-th-radius', radiusS: '--oly-th-radius-s', radiusL: '--oly-th-radius-l', display: '--oly-th-display', num: '--oly-th-num' };
-  var SANS = "-apple-system, 'SF Pro Display', system-ui, 'Helvetica Neue', Arial, sans-serif";
   /** a theme from its ramp: the --oly-* tokens follow from it (page = n.bg, panels = n.panel / lift, text = n.text, dim = n.soft ...) */
   function mk(o) {
     var R = o.ramp, n = R.n, a = R.a, rgbs = function (c, al) { var x = rgbOf(c); return 'rgba(' + x[0] + ', ' + x[1] + ', ' + x[2] + ', ' + al + ')'; };
@@ -91,13 +91,10 @@
    * background (a gradient or a pattern), its cards (background, border, shadow, backdrop blur), its titles (font, weight, case, tracking,
    * italic), its body and number fonts and its primary button. Painted as --oly-th-<name> with <html data-oly-style="<id>">; the style
    * layers (the end of agora.css, gate.css, zenith_agora.css, jarvis.css) read them only under that attribute, so the default and the
-   * colour-only themes are untouched. Fonts are system fonts only (no download): SF Pro / New York / SF Mono / Avenir Next / Didot on iPhone. */
+   * colour-only themes are untouched. Fonts: Inter where the phone has it, else the system sans (no download). */
   var STYLE = { page: 'page-bg', card: 'card-bg', border: 'card-border', shadow: 'card-shadow', blur: 'card-blur', weight: 'title-weight', tcase: 'title-case',
     track: 'title-track', italic: 'title-style', body: 'body', btn: 'btn-bg', btnFg: 'btn-fg', btnBorder: 'btn-border' };
-  var MONO = "ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace", SERIF = "'New York', ui-serif, 'Iowan Old Style', Georgia, serif",
-    AVENIR = "'Avenir Next', Avenir, -apple-system, system-ui, sans-serif", HELV = "'Helvetica Neue', Helvetica, Arial, -apple-system, system-ui, sans-serif",
-    MINCHO = "'Hiragino Mincho ProN', 'Yu Mincho', 'New York', ui-serif, Georgia, serif", DIDOT = "Didot, 'Bodoni 72', 'Bodoni MT', ui-serif, Georgia, serif",
-    BODY = "-apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', Arial, sans-serif";
+  var BODY = "-apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', Arial, sans-serif";
   function hex3(c) { return rgbOf(c).join(','); }
   /** a ramp from a compact colour spec { bg, card, line, text, soft, muted, accent, up, down, warn } (light = a light page) */
   function rampFrom(c, L) {
@@ -166,241 +163,14 @@
   var THEMES = [
     { id: 'agora', name: 'Default', greek: '', tag: 'Renaissance · each area its own accent', scheme: 'dark',
       // the default that paints nothing: Renaissance graphite since 2026-12-15 (AGORA's marble is retired). These equal olympus.css's :root
-      // values. Scenes keep their own colours (mix 0). A saved 'agora' reads as the painted Renaissance look ('night', RETIRED below).
+      // values. Scenes keep their own colours (mix 0). A saved 'agora' (an older version) is cleared at load (ONE LOOK below).
       tokens: { bg: '#0e0f11', bg2: '#16181b', glass: 'rgba(22, 24, 27, .88)', glass2: 'rgba(27, 29, 32, .96)', line: '#2a2d31',
         edge: 'rgba(214, 218, 224, .32)', text: '#f1f2f4', dim: '#c9cdd3', accent: '#d6dae0', accent2: '#f1c14b', glow: '#d6dae0',
         ok: '#77db89', bad: '#e0918a', warn: '#f1c14b', shadow: '0 6px 18px rgba(0, 0, 0, .35)', scheme: 'dark', themeColor: '#0e0f11',
         fog: '#0b0c0d', sky: '#131518', emissive: '#d6dae0', bloom: '#eef0f3', mix: 0, harmony: 0 },
       jarvis: null },
-    /* the five plain looks (2026-11-14, owner: "a different theme but keep everything the same, stuff-wise ... multiple theme options. Make it good").
-       Only colour, surface, heading / number type and corner radius change; every word and number stays. Every text colour is >= 4.5:1 on the
-       page, the panels and the raised panels (WCAG AA, tests/test_olympus_themes.py); gains are green and losses red in every one. No glow. */
-    mk({ id: 'ivory', group: 'light', name: 'Ivory', tag: 'Warm paper white · ink · gold · for daylight', scheme: 'light', light: true,
-      ramp: { n: { deep: '#f7f4ee', bg: '#f7f4ee', panel: '#fffdf9', lift: '#ffffff', line: '#d9d0c1', muted: '#6b6152', soft: '#4a4237', text: '#1c1813', peak: '#0f0c08' },
-        a: { deep: '#efe4cc', bronze: '#c9a96a', accent: '#7a5810', hi: '#6e500f', pale: '#5c420b' },
-        g: { deep: '#dde8d3', fill: '#3f7a3a', text: '#2e6b2c', pale: '#1f4d1e' }, r: { deep: '#f4d9d3', fill: '#c0392b', text: '#b0301f', pale: '#7d2216' }, warn: '#7a4d00' },
-      // the 3D apps, Kalshi and every page not yet checked in light: a warm graphite night with the same ink-gold (light fog would wash the scenes out)
-      stage: { n: { deep: '#0d0c0a', bg: '#15130f', panel: '#1e1b16', lift: '#26231d', line: '#3a352c', muted: '#a39b8c', soft: '#d3cbbd', text: '#f7f3ea', peak: '#ffffff' },
-        a: { deep: '#3a2e18', bronze: '#8f7440', accent: '#c9a45c', hi: '#dcc088', pale: '#f3e6c8' },
-        g: { deep: '#26391f', fill: '#5fa055', text: '#7cc370', pale: '#c8e8c0' }, r: { deep: '#4a1f18', fill: '#e86a58', text: '#f07a6a', pale: '#f8c8c0' }, warn: '#e8b45a' },
-      feel: { radius: '18px', radiusS: '13px', radiusL: '24px' },
-      scene: { fog: '#2f2a22', sky: '#3d362b', emissive: '#e2c88a', bloom: '#f6ecd4', mix: 0.5, harmony: 0.25 },
-      jarvis: { bg: '#f7f4ee', bg2: '#ffffff', pr: '255,253,249', txt: '#1c1813', mut: '#5f5648', dim: '#e6dfd2', dim2: '#cfc4b0', dim3: '#a8916a',
-        c: '#8a6514', c2: '#6e500f', c3: '#6e500f', cr: '138,101,20', cr2: '110,80,15', cr3: '92,66,11', tint: '#fffdf8',
-        neb1: '201,169,106', neb2: '230,214,180', neb3: '180,196,210', grid: '.04', scan: '0' } }),
-    mk({ id: 'midnight', group: 'dark', name: 'Midnight', tag: 'Deep navy glass · soft blue · iPhone calm', scheme: 'dark',
-      ramp: { n: { deep: '#05080f', bg: '#0b1220', panel: '#111a2c', lift: '#172237', line: '#283650', muted: '#94a0b8', soft: '#c5cddb', text: '#f2f5fa', peak: '#ffffff' },
-        a: { deep: '#0f2a4d', bronze: '#2f6fc4', accent: '#4c9dff', hi: '#7ab6ff', pale: '#cfe3ff' },
-        g: { deep: '#123a26', fill: '#30c26a', text: '#4ade80', pale: '#c2f5d6' }, r: { deep: '#4a1820', fill: '#f25c66', text: '#ff7a82', pale: '#ffd0d3' }, warn: '#ffc857' },
-      feel: { radius: '20px', radiusS: '14px', radiusL: '26px', display: SANS, num: SANS },
-      scene: { fog: '#0a1424', sky: '#0f1d36', emissive: '#6aa8ff', bloom: '#d6e6ff', mix: 0.55, harmony: 0.3 },
-      jarvis: { bg: '#0b1220', bg2: '#111a2c', pr: '17,26,44', txt: '#f2f5fa', mut: '#94a0b8', dim: '#172237', dim2: '#283650', dim3: '#3b5378',
-        c: '#4c9dff', c2: '#2f6fc4', c3: '#7ab6ff', cr: '76,157,255', cr2: '47,111,196', cr3: '207,227,255', tint: '#e6f0ff',
-        neb1: '47,111,196', neb2: '90,140,220', neb3: '120,170,230', grid: '.04', scan: '0' } }),
-    mk({ id: 'terminal', group: 'dark', name: 'Terminal', tag: 'Black · one green · square and exact', scheme: 'dark',
-      ramp: { n: { deep: '#000000', bg: '#060707', panel: '#0d0f0e', lift: '#131614', line: '#242a27', muted: '#8a948e', soft: '#b9c2bc', text: '#e9eeea', peak: '#ffffff' },
-        a: { deep: '#0f2e1d', bronze: '#1f8a4f', accent: '#2ecc71', hi: '#5ee69a', pale: '#c6f6d9' },
-        g: { deep: '#0f2e1d', fill: '#2ecc71', text: '#3ddc84', pale: '#c6f6d9' }, r: { deep: '#3d1414', fill: '#ff5a52', text: '#ff6b63', pale: '#ffd2cf' }, warn: '#e6c15c' },
-      feel: { radius: '8px', radiusS: '6px', radiusL: '10px', display: SANS, num: SANS },
-      scene: { fog: '#050806', sky: '#08100b', emissive: '#3ddc84', bloom: '#c6f6d9', mix: 0.6, harmony: 0.3 },
-      jarvis: { bg: '#060707', bg2: '#0d0f0e', pr: '13,15,14', txt: '#e9eeea', mut: '#8a948e', dim: '#131614', dim2: '#242a27', dim3: '#2f5a40',
-        c: '#2ecc71', c2: '#1f8a4f', c3: '#5ee69a', cr: '46,204,113', cr2: '31,138,79', cr3: '198,246,217', tint: '#e6fff0',
-        neb1: '20,60,40', neb2: '31,138,79', neb3: '40,80,60', grid: '.03', scan: '0' } }),
-    mk({ id: 'carbon', group: 'dark', name: 'Carbon', tag: 'Graphite greys · one orange', scheme: 'dark',
-      ramp: { n: { deep: '#08090a', bg: '#121314', panel: '#191a1c', lift: '#202224', line: '#33363a', muted: '#9a9fa6', soft: '#c9ccd1', text: '#f4f5f6', peak: '#ffffff' },
-        a: { deep: '#3d2508', bronze: '#b86e12', accent: '#ff9f0a', hi: '#ffb84d', pale: '#ffe2b8' },
-        g: { deep: '#133a1d', fill: '#30d158', text: '#4cd964', pale: '#c6f5d0' }, r: { deep: '#4a1512', fill: '#ff453a', text: '#ff6961', pale: '#ffd0cc' }, warn: '#ffd60a' },
-      feel: { radius: '12px', radiusS: '9px', radiusL: '16px', display: "'Helvetica Neue', -apple-system, 'SF Pro Display', system-ui, Arial, sans-serif", num: SANS },
-      scene: { fog: '#121314', sky: '#1b1c1e', emissive: '#ffb84d', bloom: '#ffe2b8', mix: 0.6, harmony: 0.25 },
-      jarvis: { bg: '#121314', bg2: '#191a1c', pr: '25,26,28', txt: '#f4f5f6', mut: '#9a9fa6', dim: '#202224', dim2: '#33363a', dim3: '#55595f',
-        c: '#ff9f0a', c2: '#b86e12', c3: '#ffb84d', cr: '255,159,10', cr2: '184,110,18', cr3: '255,226,184', tint: '#fff3e0',
-        neb1: '60,62,66', neb2: '90,92,96', neb3: '184,110,18', grid: '.03', scan: '0' } }),
-    mk({ id: 'royal', group: 'luxury', name: 'Royal', tag: 'Navy · gold · classic', scheme: 'dark',
-      ramp: { n: { deep: '#060b18', bg: '#0c1428', panel: '#121c35', lift: '#182442', line: '#2b3a5f', muted: '#9ba6c0', soft: '#cdd3e2', text: '#f6f2e7', peak: '#ffffff' },
-        a: { deep: '#3a2e0e', bronze: '#9c7a26', accent: '#d4af37', hi: '#e8c860', pale: '#f6e6b0' },
-        g: { deep: '#123a2a', fill: '#3fbf86', text: '#5fd39a', pale: '#c8f2dc' }, r: { deep: '#4a1a22', fill: '#f2606a', text: '#ff8086', pale: '#ffd3d6' }, warn: '#f2c14e' },
-      feel: { radius: '14px', radiusS: '10px', radiusL: '20px', display: "Didot, 'Bodoni 72', 'Iowan Old Style', Georgia, serif" },
-      scene: { fog: '#0b1530', sky: '#13204a', emissive: '#e8c860', bloom: '#f6e6b0', mix: 0.55, harmony: 0.3 },
-      jarvis: { bg: '#0c1428', bg2: '#121c35', pr: '18,28,53', txt: '#f6f2e7', mut: '#9ba6c0', dim: '#182442', dim2: '#2b3a5f', dim3: '#4a5a85',
-        c: '#d4af37', c2: '#9c7a26', c3: '#e8c860', cr: '212,175,55', cr2: '156,122,38', cr3: '246,230,176', tint: '#fff6dc',
-        neb1: '40,60,120', neb2: '156,122,38', neb3: '60,90,160', grid: '.04', scan: '0' } }),
-    /* the twelve style looks (2026-11-14, the lead's specs; contrast fixed where it failed AA: Amber's muted, Stocks Light's blue / green,
-       Neo Brutal's pink text on yellow (pink stays the button), Carbon Red's red text, Sunset's lower sky darkened) */
     /* RENAISSANCE (owner 2026-12-15): the default look (renLook above; the old violet OLYMPUS NIGHT is retired) */
     renLook('neutral'),
-    look({ id: 'aurora', group: 'dark', name: 'Glass Aurora', tag: 'Frosted glass · violet and teal light', scheme: 'dark',
-      c: { bg: '#0d1020', card: 'rgba(255, 255, 255, .07)', line: 'rgba(255, 255, 255, .16)', text: '#f5f6ff', soft: '#dcdff2', muted: '#c3c7e2', accent: '#9ad8ff', up: '#3ccf7a', down: '#ff7b72' },
-      s: { page: 'radial-gradient(120% 60% at 10% 0%, #2c2060 0%, transparent 60%), radial-gradient(100% 60% at 100% 30%, #0a424a 0%, transparent 55%), linear-gradient(180deg, #0b0b1a, #0d1020)',
-        border: '1px solid rgba(255, 255, 255, .16)', radius: '24px', radiusS: '18px', radiusL: '28px', shadow: '0 10px 30px rgba(0, 0, 0, .35)', blur: 'blur(18px) saturate(140%)',
-        title: SANS, weight: '700', btn: 'linear-gradient(90deg, #7c6cff, #3fd1d1)', btnFg: '#0b0b1a' } }),
-    look({ id: 'amber', group: 'bold', name: 'Amber', tag: 'Amber on black · a trading screen · all caps', scheme: 'dark',
-      c: { bg: '#000000', card: '#0a0a0a', line: '#2a2000', text: '#ffb000', soft: '#e0a100', muted: '#b88600', accent: '#ffb000', up: '#3ccf7a', down: '#ff5a4f', warn: '#ffd166' },
-      s: { border: '1px solid #3a2a00', radius: '2px', title: MONO, num: MONO, body: MONO, weight: '700', tcase: 'uppercase', track: '.06em', btn: '#ffb000', btnFg: '#000000' } }),
-    look({ id: 'lime', group: 'bold', name: 'Lime', tag: 'Black · one electric lime · bold', scheme: 'dark',
-      c: { bg: '#000000', card: '#101010', line: '#222222', text: '#ffffff', soft: '#c9c9c9', muted: '#8e8e8e', accent: '#c3f53c', up: '#3ccf7a', down: '#ff5a4f' },
-      s: { border: '1px solid #1f1f1f', radius: '20px', radiusS: '14px', radiusL: '24px', title: SANS, num: SANS, weight: '800', track: '-.02em', btn: '#c3f53c', btnFg: '#000000' } }),
-    look({ id: 'stocks', group: 'light', name: 'Stocks Light', tag: 'White · iPhone Stocks blue · light', scheme: 'light',
-      c: { bg: '#ffffff', card: '#f2f2f7', line: '#e5e5ea', text: '#000000', soft: '#3c3c43', muted: '#5f5f63', accent: '#0059c2', up: '#0f6e35', down: '#b51c1c', warn: '#7d5100' },
-      s: { border: '1px solid #e5e5ea', radius: '14px', radiusS: '10px', radiusL: '18px', title: SANS, num: SANS, weight: '700', track: '-.01em', btn: '#0062d1', btnFg: '#ffffff' },
-      stage: { bg: '#0b0d12', card: '#15181f', line: '#2a2f3a', text: '#f5f7fa', soft: '#c8ced8', muted: '#97a0ae', accent: '#4c9dff', up: '#4ade80', down: '#ff6b6b' } }),
-    look({ id: 'editorial', group: 'light', name: 'Editorial', tag: 'Newspaper cream · black rules · serif', scheme: 'light',
-      c: { bg: '#f3eee3', card: '#f3eee3', line: '#1b1b1b', text: '#111111', soft: '#333333', muted: '#555555', accent: '#b3261e', up: '#1e6b34', down: '#b3261e', warn: '#7a4a00' },
-      s: { border: '1px solid #1b1b1b', radius: '0px', title: SERIF, num: SERIF, body: SERIF, weight: '700', btn: '#111111', btnFg: '#f3eee3' },
-      stage: { bg: '#141210', card: '#1d1a17', line: '#3a3530', text: '#f3eee3', soft: '#d6cfc2', muted: '#a59d90', accent: '#ff7b6e', up: '#6fcf8a', down: '#ff7b6e' } }),
-    look({ id: 'brutal', group: 'bold', name: 'Neo Brutal', tag: 'Yellow · white cards · thick black lines', scheme: 'light',
-      c: { bg: '#ffe14d', card: '#ffffff', line: '#000000', text: '#000000', soft: '#222222', muted: '#444444', accent: '#b0124e', up: '#006633', down: '#b0001a', warn: '#6a4a00' },
-      s: { border: '2px solid #000000', radius: '8px', shadow: '4px 4px 0 #000000', title: SANS, num: SANS, weight: '900', btn: '#ff3d7f', btnFg: '#000000', btnBorder: '2px solid #000000' },
-      stage: { bg: '#0d0d0d', card: '#181818', line: '#333333', text: '#ffffff', soft: '#d4d4d4', muted: '#a0a0a0', accent: '#ffe14d', up: '#4ade80', down: '#ff6b81' } }),
-    look({ id: 'noir', group: 'luxury', name: 'Noir Gold', tag: 'Black · fine gold lines · spaced capitals', scheme: 'dark',
-      c: { bg: '#000000', card: '#050505', line: 'rgba(216, 192, 138, .25)', text: '#f2ead8', soft: '#cfc3a6', muted: '#9c917a', accent: '#d8c08a', up: '#7fd19a', down: '#ff7a6b' },
-      s: { border: '1px solid rgba(216, 192, 138, .45)', radius: '0px', title: DIDOT, weight: '400', tcase: 'uppercase', track: '.18em', btn: 'transparent', btnFg: '#d8c08a',
-        btnBorder: '1px solid #d8c08a' } }),
-    look({ id: 'sunset', group: 'bold', name: 'Sunset', tag: 'Plum to ember sky · warm glass', scheme: 'dark',
-      c: { bg: '#2a0f3d', card: 'rgba(20, 8, 24, .45)', line: 'rgba(255, 200, 170, .25)', text: '#fff4ec', soft: '#f5d3c2', muted: '#e0b5a2', accent: '#ffb38a', up: '#6fe0a0', down: '#ff8a80' },
-      s: { page: 'linear-gradient(170deg, #2a0f3d 0%, #5a1a48 50%, #7a2e22 100%)', border: '1px solid rgba(255, 200, 170, .25)', radius: '22px', radiusS: '16px', radiusL: '26px',
-        shadow: '0 10px 28px rgba(0, 0, 0, .3)', blur: 'blur(16px) saturate(130%)', title: AVENIR, weight: '700', btn: 'linear-gradient(90deg, #ff7a59, #ffb36b)', btnFg: '#2a0f12' } }),
-    look({ id: 'ocean', group: 'dark', name: 'Ocean', tag: 'Deep sea teal · calm', scheme: 'dark',
-      c: { bg: '#03141c', card: 'rgba(4, 32, 40, .72)', line: 'rgba(80, 220, 220, .22)', text: '#e9fbff', soft: '#b9e3ea', muted: '#86b9c2', accent: '#4fe0d6', up: '#5ee6a0', down: '#ff7f7f' },
-      s: { page: 'linear-gradient(180deg, #03141c 0%, #06303b 60%, #0a4a52 100%)', border: '1px solid rgba(80, 220, 220, .22)', radius: '18px', radiusS: '13px', radiusL: '22px',
-        shadow: '0 8px 24px rgba(0, 0, 0, .35)', title: AVENIR, weight: '700', btn: '#4fe0d6', btnFg: '#03141c' } }),
-    look({ id: 'carbonred', group: 'bold', name: 'Carbon Red', tag: 'Carbon weave · racing red · italic', scheme: 'dark',
-      c: { bg: '#121212', card: '#161616', line: '#2a2a2a', text: '#ffffff', soft: '#cfcfcf', muted: '#9a9a9a', accent: '#ff5247', up: '#3ccf7a', down: '#ff7066', warn: '#ffcc33' },
-      s: { page: 'repeating-linear-gradient(45deg, #121212 0 6px, #171717 6px 12px)', border: '1px solid #2a2a2a', radius: '4px', shadow: '0 6px 18px rgba(0, 0, 0, .5)',
-        title: SANS, weight: '900', italic: 'italic', track: '-.02em', btn: '#e10600', btnFg: '#ffffff' } }),
-    look({ id: 'forest', group: 'luxury', name: 'Forest', tag: 'Deep green · brass · serif', scheme: 'dark',
-      c: { bg: '#0c1712', card: '#15261d', line: '#2a4234', text: '#eef5ee', soft: '#c6d6c8', muted: '#94aa98', accent: '#d9b45a', up: '#5fd38a', down: '#ff7a6b' },
-      s: { page: 'linear-gradient(180deg, #0c1712, #122219)', border: '1px solid #2a4234', radius: '18px', radiusS: '13px', radiusL: '22px', shadow: '0 6px 18px rgba(0, 0, 0, .35)',
-        title: SERIF, weight: '700', btn: '#d9b45a', btnFg: '#132017' } }),
-    look({ id: 'rosegold', group: 'luxury', name: 'Rose Gold', tag: 'Plum night · rose gold · serif', scheme: 'dark',
-      c: { bg: '#1c1116', card: '#2a1820', line: '#3a2630', text: '#fbefea', soft: '#e9cfc6', muted: '#bf9f95', accent: '#e8b4a0', up: '#6fd39a', down: '#ff8a80' },
-      s: { page: 'linear-gradient(180deg, #1c1116, #26161d)', border: '1px solid rgba(232, 180, 160, .35)', radius: '20px', radiusS: '14px', radiusL: '24px',
-        shadow: '0 8px 22px rgba(0, 0, 0, .35)', title: SERIF, weight: '600', btn: 'linear-gradient(90deg, #e8b4a0, #f5d0bd)', btnFg: '#2a1418' } }),
-    /* fourteen more (2026-11-14, owner via the lead: "I want more like that ... tons more"): the same calibre, each its own background, cards,
-       borders, radius, shadow or blur, title type, number font and button; AA everywhere (tests/test_olympus_themes.py) */
-    look({ id: 'swiss', name: 'Swiss', tag: 'White · red · strict grid · Helvetica', scheme: 'light', group: 'light',
-      c: { bg: '#ffffff', card: '#ffffff', line: '#111111', rule: '#d6d6d6', text: '#111111', soft: '#2e2e2e', muted: '#575757', accent: '#c8001b', up: '#0a7339', down: '#b30018', warn: '#7a4f00' },
-      s: { page: 'repeating-linear-gradient(90deg, rgba(0, 0, 0, .045) 0 1px, transparent 1px 24px), repeating-linear-gradient(0deg, rgba(0, 0, 0, .045) 0 1px, transparent 1px 24px), linear-gradient(#ffffff, #ffffff)',
-        border: '2px solid #111111', radius: '0px', title: HELV, num: HELV, body: HELV, weight: '700', track: '-.02em', btn: '#c8001b', btnFg: '#ffffff' },
-      stage: { bg: '#0b0b0b', card: '#151515', line: '#2e2e2e', text: '#ffffff', soft: '#d2d2d2', muted: '#a2a2a2', accent: '#ff4d5e', up: '#4ade80', down: '#ff6b6b', warn: '#ffcc4d' } }),
-    look({ id: 'paperdark', name: 'Paper Dark', tag: 'Warm charcoal paper · serif · calm', scheme: 'dark', group: 'dark',
-      c: { bg: '#1e1b18', card: '#26221e', line: '#3a342d', text: '#efe8dc', soft: '#d2c9b9', muted: '#aaa190', accent: '#e3ad72', up: '#8fd18a', down: '#ff8f7a' },
-      s: { page: 'radial-gradient(120% 80% at 50% 0%, #2a2520 0%, #1e1b18 60%), linear-gradient(#1e1b18, #1e1b18)', radius: '10px', radiusS: '8px', radiusL: '14px',
-        shadow: '0 1px 0 rgba(255, 240, 220, .04) inset, 0 6px 16px rgba(0, 0, 0, .3)', title: SERIF, num: SERIF, weight: '600', btn: '#e3ad72', btnFg: '#1e1b18' } }),
-    look({ id: 'solarized', name: 'Solarized', tag: 'Deep teal · warm yellow · code', scheme: 'dark', group: 'dark',
-      c: { bg: '#002b36', card: '#073642', line: '#164c58', text: '#fdf6e3', soft: '#eee8d5', muted: '#a7b4b4', accent: '#e0ae24', up: '#a9c22a', down: '#ff9a8f' },
-      s: { radius: '8px', radiusS: '6px', radiusL: '10px', title: SANS, num: MONO, weight: '700', btn: '#e0ae24', btnFg: '#002b36' } }),
-    look({ id: 'nord', name: 'Nord', tag: 'Arctic blue-grey · frost', scheme: 'dark', group: 'dark',
-      c: { bg: '#2e3440', card: '#3b4252', line: '#434c5e', text: '#eceff4', soft: '#dde3ec', muted: '#c3cad7', accent: '#a3d3e0', up: '#bcd8a6', down: '#f7b7bd' },
-      s: { page: 'linear-gradient(180deg, #2e3440, #272c36)', radius: '12px', radiusS: '9px', radiusL: '16px', shadow: '0 4px 14px rgba(0, 0, 0, .25)', title: SANS, num: SANS, weight: '600',
-        btn: '#88c0d0', btnFg: '#242933' } }),
-    look({ id: 'cyber', name: 'Cyber Minimal', tag: 'Black · thin cyan lines · no glow', scheme: 'dark', group: 'bold',
-      c: { bg: '#05070a', card: '#0a0e13', line: 'rgba(43, 212, 232, .28)', text: '#e6f7fb', soft: '#b9d6de', muted: '#8aa9b2', accent: '#2bd4e8', up: '#3ee08f', down: '#ff6d80' },
-      s: { page: 'linear-gradient(180deg, #05070a, #070b10)', border: '1px solid rgba(43, 212, 232, .45)', radius: '2px', title: MONO, num: MONO, weight: '500', tcase: 'uppercase',
-        track: '.12em', btn: 'transparent', btnFg: '#2bd4e8', btnBorder: '1px solid #2bd4e8' } }),
-    look({ id: 'deco', name: 'Art Deco', tag: 'Black · gold fans and double lines', scheme: 'dark', group: 'luxury',
-      c: { bg: '#0b0b0b', card: '#111111', line: 'rgba(212, 175, 55, .35)', text: '#f5ecd6', soft: '#dccfae', muted: '#b7a989', accent: '#d4af37', up: '#7fd19a', down: '#ff8778' },
-      s: { page: 'repeating-linear-gradient(135deg, rgba(212, 175, 55, .07) 0 1px, transparent 1px 18px), repeating-linear-gradient(45deg, rgba(212, 175, 55, .07) 0 1px, transparent 1px 18px), linear-gradient(#0b0b0b, #0b0b0b)',
-        border: '1px solid rgba(212, 175, 55, .6)', shadow: 'inset 0 0 0 3px #111111, inset 0 0 0 4px rgba(212, 175, 55, .35)', radius: '0px', title: DIDOT, weight: '500', tcase: 'uppercase',
-        track: '.14em', btn: 'linear-gradient(90deg, #b8912a, #f0d27a, #b8912a)', btnFg: '#111111' } }),
-    look({ id: 'zen', name: 'Zen', tag: 'Washi paper · sumi ink · a red seal', scheme: 'light', group: 'light',
-      c: { bg: '#f4efe6', card: '#fbf8f2', line: '#e2d9c8', text: '#1d1b19', soft: '#3e3a35', muted: '#5c564e', accent: '#a8232a', up: '#2b6436', down: '#9c1f1d', warn: '#7a4f00' },
-      s: { page: 'radial-gradient(140% 90% at 80% 0%, #faf6ee 0%, #f4efe6 55%, #efe8db 100%)', border: '1px solid #e2d9c8', shadow: '0 1px 0 #e2d9c8', radius: '4px',
-        title: MINCHO, num: SERIF, weight: '600', track: '.04em', btn: '#1d1b19', btnFg: '#f4efe6' },
-      stage: { bg: '#141311', card: '#1d1b19', line: '#34312c', text: '#f4efe6', soft: '#d6cfc3', muted: '#a59e92', accent: '#ff6b62', up: '#6fcf8a', down: '#ff7b70' } }),
-    look({ id: 'desert', name: 'Desert', tag: 'Sand · terracotta · sun-baked', scheme: 'light', group: 'light',
-      c: { bg: '#efe2cc', card: '#f7eedf', line: '#dcc7a6', text: '#2b1d12', soft: '#4a3828', muted: '#65503d', accent: '#9a3f1c', up: '#2a632b', down: '#9c2418', warn: '#6e4800' },
-      s: { page: 'linear-gradient(180deg, #f3e7d3, #e8d6b8)', border: '1px solid #dcc7a6', shadow: '0 6px 16px rgba(120, 80, 40, .12)', radius: '16px', radiusS: '12px', radiusL: '20px',
-        title: AVENIR, num: AVENIR, weight: '700', btn: '#a8481f', btnFg: '#fff7ec' },
-      stage: { bg: '#1c140e', card: '#261b13', line: '#3f2f22', text: '#f6ead8', soft: '#dccab2', muted: '#ad9a80', accent: '#f08a5d', up: '#7fd18a', down: '#ff8a70' } }),
-    look({ id: 'monoblack', name: 'Mono Black', tag: 'Pure black and white · gains stay green', scheme: 'dark', group: 'bold',
-      c: { bg: '#000000', card: '#000000', line: '#3a3a3a', text: '#ffffff', soft: '#d6d6d6', muted: '#a6a6a6', accent: '#ffffff', up: '#4ade80', down: '#ff6b6b', warn: '#ffffff' },
-      s: { border: '1px solid #ffffff', radius: '0px', title: SANS, num: SANS, weight: '800', tcase: 'uppercase', track: '.04em', btn: '#ffffff', btnFg: '#000000' } }),
-    look({ id: 'monowhite', name: 'Mono White', tag: 'Pure white and black · gains stay green', scheme: 'light', group: 'light',
-      c: { bg: '#ffffff', card: '#ffffff', line: '#000000', rule: '#cfcfcf', text: '#000000', soft: '#222222', muted: '#4a4a4a', accent: '#000000', up: '#08662f', down: '#b30018', warn: '#000000' },
-      s: { border: '1px solid #000000', radius: '0px', title: SANS, num: SANS, weight: '800', tcase: 'uppercase', track: '.04em', btn: '#000000', btnFg: '#ffffff' },
-      stage: { bg: '#000000', card: '#0d0d0d', line: '#333333', text: '#ffffff', soft: '#d6d6d6', muted: '#a6a6a6', accent: '#ffffff', up: '#4ade80', down: '#ff6b6b' } }),
-    look({ id: 'vapor', name: 'Vapor Soft', tag: 'Pastel pink to sky · soft glass · readable', scheme: 'light', group: 'bold',
-      c: { bg: '#efe0f5', card: 'rgba(255, 255, 255, .78)', line: '#d6c6ea', text: '#241a36', soft: '#40345a', muted: '#564b70', accent: '#6c25a6', up: '#0c6b40', down: '#a3104f', warn: '#6e4a00' },
-      s: { page: 'linear-gradient(160deg, #ffd6e8 0%, #e3d7ff 50%, #c9f1ff 100%)', border: '1px solid rgba(255, 255, 255, .9)', shadow: '0 8px 24px rgba(90, 60, 140, .15)', blur: 'blur(14px)',
-        radius: '22px', radiusS: '16px', radiusL: '26px', title: AVENIR, num: AVENIR, weight: '800', track: '.02em', btn: 'linear-gradient(90deg, #ff9ad2, #a99cff)', btnFg: '#1d1530' },
-      stage: { bg: '#17122a', card: '#211a3a', line: '#3a3058', text: '#f6f0ff', soft: '#d9cff0', muted: '#ab9fcc', accent: '#ff9ad2', up: '#5ee6a0', down: '#ff8aa8' } }),
-    look({ id: 'bullion', name: 'Gold Bullion', tag: 'Dark vault · metallic gold bars', scheme: 'dark', group: 'luxury',
-      c: { bg: '#0e0c08', card: '#18140d', line: '#3d3220', text: '#fbf3dc', soft: '#e6d6ad', muted: '#b6a47a', accent: '#e6c35c', up: '#8fd18a', down: '#ff8a70' },
-      s: { page: 'radial-gradient(120% 70% at 50% -10%, #2a2212 0%, #0e0c08 60%), linear-gradient(#0e0c08, #0e0c08)', card: 'linear-gradient(160deg, #221c12 0%, #14110b 100%)',
-        border: '1px solid #8a6d2c', shadow: '0 1px 0 rgba(255, 230, 160, .12) inset, 0 10px 26px rgba(0, 0, 0, .5)', radius: '10px', title: DIDOT, weight: '600', tcase: 'uppercase',
-        track: '.08em', btn: 'linear-gradient(180deg, #f7e08a 0%, #d4a93c 45%, #a8801f 100%)', btnFg: '#1a1306' } }),
-    look({ id: 'wallstreet', name: 'Wall Street', tag: 'Banknote green · engraved lines', scheme: 'dark', group: 'luxury',
-      c: { bg: '#0f1d16', card: '#16281e', line: '#2b4535', text: '#eef5e9', soft: '#cfdec8', muted: '#a3b99f', accent: '#cddba6', up: '#8ff0a4', down: '#ff8c7a' },
-      s: { page: 'repeating-linear-gradient(0deg, rgba(200, 230, 190, .035) 0 1px, transparent 1px 6px), linear-gradient(180deg, #0f1d16, #0b1610)', border: '1px solid #3d5c48',
-        shadow: 'inset 0 0 0 4px #16281e, inset 0 0 0 5px #2b4535', radius: '6px', title: SERIF, weight: '700', tcase: 'uppercase', track: '.06em', btn: '#cddba6', btnFg: '#0f1d16' } }),
-    look({ id: 'marble', name: 'Marble White', tag: 'White marble veins · gold', scheme: 'light', group: 'luxury',
-      c: { bg: '#f5f3ef', card: 'rgba(255, 255, 255, .84)', line: '#dcd6cc', text: '#1e1c19', soft: '#3d3934', muted: '#5a554d', accent: '#7d621a', up: '#2a663a', down: '#9e271d', warn: '#6e4800' },
-      s: { page: 'linear-gradient(115deg, transparent 0 40%, rgba(150, 140, 128, .12) 41%, transparent 43% 100%), linear-gradient(35deg, transparent 0 62%, rgba(150, 140, 128, .10) 63%, transparent 65% 100%), radial-gradient(120% 80% at 20% 10%, #ffffff 0%, #f1eee8 60%, #e9e5de 100%)',
-        border: '1px solid #e2ddd4', shadow: '0 8px 24px rgba(80, 70, 60, .10)', radius: '14px', radiusS: '10px', radiusL: '18px', title: DIDOT, weight: '500', track: '.04em',
-        btn: 'linear-gradient(180deg, #e2c983, #b8953a)', btnFg: '#1e1608' },
-      stage: { bg: '#15130f', card: '#1e1b16', line: '#3a352c', text: '#f7f3ea', soft: '#d3cbbd', muted: '#a39b8c', accent: '#d9b866', up: '#7cc370', down: '#f07a6a' } }),
-    /* the earlier looks (2026-11-03), kept selectable in Jarvis's Look sheet and Settings; the Gate shows Agora + the 31 above, in groups */
-    { id: 'olympus', name: 'Violet (retired)', greek: '', tag: 'The old violet look: shows the default now', scheme: 'dark',
-      tokens: { bg: '#04050c', bg2: '#0d0620', glass: 'rgba(9, 11, 22, .74)', glass2: 'rgba(14, 8, 30, .92)', line: 'rgba(255, 255, 255, .12)',
-        edge: 'rgba(168, 85, 247, .38)', text: '#f3f5fb', dim: 'rgba(214, 220, 236, .66)', accent: '#a855f7', accent2: '#ffc94a', glow: '#a95cff',
-        ok: '#4ade80', bad: '#ff4d6d', warn: '#fbbf24', shadow: '0 12px 40px rgba(0, 0, 0, .45)', scheme: 'dark', themeColor: '#000000',
-        fog: '#04050c', sky: '#0d0620', emissive: '#a855f7', bloom: '#c084fc', mix: 0, harmony: 0 },
-      jarvis: { bg: '#03010a', bg2: '#0d0620', pr: '14,8,30', txt: '#efe9ff', mut: '#958ab3', dim: '#1f1538', dim2: '#3a2766', dim3: '#5233a0',
-        c: '#a95cff', c2: '#6d28d9', c3: '#22d3ee', cr: '169,92,255', cr2: '109,40,217', cr3: '226,214,255', tint: '#f5d0fe',
-        neb1: '124,58,237', neb2: '37,99,235', neb3: '34,211,238', grid: '.06', scan: '.03' } },
-    { id: 'zeus', name: 'Storm', greek: '', tag: 'Electric blue · lightning', scheme: 'dark',
-      tokens: { bg: '#02050f', bg2: '#071430', glass: 'rgba(6, 14, 34, .74)', glass2: 'rgba(8, 20, 46, .92)', line: 'rgba(170, 210, 255, .16)',
-        edge: 'rgba(120, 190, 255, .48)', text: '#f2f8ff', dim: 'rgba(200, 220, 245, .72)', accent: '#4da3ff', accent2: '#e8f4ff', glow: '#7cc4ff',
-        ok: '#4ade80', bad: '#ff5c7a', warn: '#fcd34d', shadow: '0 12px 40px rgba(0, 6, 24, .55)', scheme: 'dark', themeColor: '#02050f',
-        fog: '#06142e', sky: '#0a1c3f', emissive: '#6fb8ff', bloom: '#cfe8ff', mix: 0.55, harmony: 0.3 },
-      jarvis: { bg: '#02050f', bg2: '#071430', pr: '6,16,40', txt: '#eef6ff', mut: '#8fa8c8', dim: '#0c2142', dim2: '#163a6e', dim3: '#1f56a8',
-        c: '#4da3ff', c2: '#1d4ed8', c3: '#e8f4ff', cr: '77,163,255', cr2: '29,78,216', cr3: '220,238,255', tint: '#eef7ff',
-        neb1: '29,78,216', neb2: '125,211,252', neb3: '232,244,255', grid: '.06', scan: '.03' } },
-    { id: 'poseidon', name: 'Deep Sea', greek: '', tag: 'Deep ocean · aqua', scheme: 'dark',
-      tokens: { bg: '#00080c', bg2: '#032029', glass: 'rgba(2, 20, 28, .74)', glass2: 'rgba(3, 28, 38, .92)', line: 'rgba(120, 255, 240, .15)',
-        edge: 'rgba(46, 230, 210, .45)', text: '#e6fffb', dim: 'rgba(180, 232, 226, .70)', accent: '#19e3c9', accent2: '#38bdf8', glow: '#2ef2d0',
-        ok: '#4ade80', bad: '#ff5c7a', warn: '#fbbf24', shadow: '0 12px 40px rgba(0, 12, 16, .55)', scheme: 'dark', themeColor: '#00080c',
-        fog: '#03252e', sky: '#03303d', emissive: '#22e5d0', bloom: '#9ffcf0', mix: 0.55, harmony: 0.3 },
-      jarvis: { bg: '#00080c', bg2: '#032029', pr: '4,30,38', txt: '#e6fffb', mut: '#7fb8b2', dim: '#07303a', dim2: '#0b5560', dim3: '#0f7e86',
-        c: '#19e3c9', c2: '#0e7490', c3: '#38bdf8', cr: '25,227,201', cr2: '14,116,144', cr3: '190,255,246', tint: '#d6fffa',
-        neb1: '14,116,144', neb2: '13,148,136', neb3: '56,189,248', grid: '.05', scan: '.025' } },
-    { id: 'hades', name: 'Ember', greek: '', tag: 'Black · ember red', scheme: 'dark',
-      tokens: { bg: '#050102', bg2: '#1a0505', glass: 'rgba(18, 4, 4, .78)', glass2: 'rgba(26, 6, 5, .93)', line: 'rgba(255, 110, 80, .16)',
-        edge: 'rgba(255, 69, 40, .45)', text: '#fff0eb', dim: 'rgba(232, 190, 180, .70)', accent: '#ff4528', accent2: '#ff9a3c', glow: '#ff3d1f',
-        ok: '#4ade80', bad: '#ff6b81', warn: '#fbbf24', shadow: '0 12px 40px rgba(0, 0, 0, .6)', scheme: 'dark', themeColor: '#050102',
-        fog: '#1a0403', sky: '#2a0805', emissive: '#ff4a24', bloom: '#ffb070', mix: 0.6, harmony: 0.35 },
-      jarvis: { bg: '#050102', bg2: '#1a0505', pr: '26,6,4', txt: '#fff0eb', mut: '#b48a80', dim: '#2a0a07', dim2: '#5a140c', dim3: '#8f1e10',
-        c: '#ff4528', c2: '#b91c1c', c3: '#ff9a3c', cr: '255,69,40', cr2: '185,28,28', cr3: '255,214,200', tint: '#ffe4dc',
-        neb1: '153,27,27', neb2: '234,88,12', neb3: '255,154,60', grid: '.05', scan: '.035' } },
-    { id: 'athena', name: 'Olive Light', greek: '', tag: 'Marble · silver · olive', scheme: 'light',
-      // the light theme: marble page, ink text (WCAG AA checked), olive accents. The 3D stage stays a dusk olive-slate (light
-      // fog would wash every glow out), and the 'stage' palette dresses the HUD that floats on it.
-      tokens: { bg: '#f3f1ea', bg2: '#ffffff', glass: 'rgba(255, 255, 255, .74)', glass2: 'rgba(255, 255, 255, .94)', line: 'rgba(52, 58, 42, .16)',
-        edge: 'rgba(122, 134, 74, .50)', text: '#1d211a', dim: '#4a5143', accent: '#55631f', accent2: '#626b77', glow: '#9aa86a',
-        ok: '#166534', bad: '#b91c1c', warn: '#92400e', shadow: '0 12px 36px rgba(60, 58, 40, .18)', scheme: 'light', themeColor: '#f3f1ea',
-        fog: '#2a3027', sky: '#3a4236', emissive: '#c8d39a', bloom: '#eef0e2', mix: 0.6, harmony: 0.35 },
-      stage: { bg: '#161a14', bg2: '#262c22', glass: 'rgba(30, 34, 28, .74)', glass2: 'rgba(36, 41, 33, .93)', line: 'rgba(225, 230, 210, .18)',
-        edge: 'rgba(200, 211, 154, .45)', text: '#f6f5ee', dim: 'rgba(222, 226, 210, .74)', accent: '#c8d39a', accent2: '#d9dde3', glow: '#dfe6c0',
-        ok: '#4ade80', bad: '#ff6b7f', warn: '#fbbf24', shadow: '0 12px 40px rgba(0, 0, 0, .45)', scheme: 'dark', themeColor: '#161a14' },
-      jarvis: { bg: '#f3f1ea', bg2: '#ffffff', pr: '255,255,255', txt: '#1d211a', mut: '#4f5648', dim: '#dcdccf', dim2: '#b9bca8', dim3: '#8c9470',
-        c: '#55631f', c2: '#3f4a1c', c3: '#3d4718', cr: '85,99,31', cr2: '63,74,28', cr3: '52,60,24', tint: '#fbfbf5',
-        neb1: '154,168,106', neb2: '176,184,196', neb3: '214,206,180', grid: '.04', scan: '0' } },
-    { id: 'apollo', name: 'Sunrise', greek: '', tag: 'Sunrise gold · orange', scheme: 'dark',
-      tokens: { bg: '#0a0502', bg2: '#2a1204', glass: 'rgba(30, 14, 4, .74)', glass2: 'rgba(40, 19, 6, .92)', line: 'rgba(255, 200, 120, .17)',
-        edge: 'rgba(255, 180, 60, .48)', text: '#fff6e8', dim: 'rgba(240, 215, 180, .72)', accent: '#ffb020', accent2: '#ff6a1a', glow: '#ffc94a',
-        ok: '#4ade80', bad: '#ff5c7a', warn: '#fde047', shadow: '0 12px 40px rgba(12, 4, 0, .55)', scheme: 'dark', themeColor: '#0a0502',
-        fog: '#241004', sky: '#3a1a05', emissive: '#ffb43c', bloom: '#ffe2a0', mix: 0.55, harmony: 0.3 },
-      jarvis: { bg: '#0a0502', bg2: '#2a1204', pr: '34,16,6', txt: '#fff6e8', mut: '#c4a27c', dim: '#3a1d08', dim2: '#6e3810', dim3: '#a85a14',
-        c: '#ffb020', c2: '#ea580c', c3: '#ffe08a', cr: '255,176,32', cr2: '234,88,12', cr3: '255,236,190', tint: '#fff3d6',
-        neb1: '234,88,12', neb2: '251,191,36', neb3: '255,120,60', grid: '.06', scan: '.03' } },
-    { id: 'artemis', name: 'Moonlight', greek: '', tag: 'Moonlight · silver · indigo', scheme: 'dark',
-      tokens: { bg: '#03040c', bg2: '#10142e', glass: 'rgba(10, 12, 30, .74)', glass2: 'rgba(14, 17, 40, .92)', line: 'rgba(200, 210, 255, .15)',
-        edge: 'rgba(180, 195, 255, .45)', text: '#f1f3ff', dim: 'rgba(200, 206, 235, .70)', accent: '#b8c4ff', accent2: '#7dd3fc', glow: '#c7d2fe',
-        ok: '#4ade80', bad: '#ff5c7a', warn: '#fbbf24', shadow: '0 12px 40px rgba(0, 0, 12, .55)', scheme: 'dark', themeColor: '#03040c',
-        fog: '#0e1230', sky: '#141a3a', emissive: '#a5b4fc', bloom: '#e0e7ff', mix: 0.55, harmony: 0.3 },
-      jarvis: { bg: '#03040c', bg2: '#10142e', pr: '12,14,36', txt: '#f1f3ff', mut: '#9097b8', dim: '#181c3c', dim2: '#2a3166', dim3: '#3f4a96',
-        c: '#b8c4ff', c2: '#4f46e5', c3: '#7dd3fc', cr: '184,196,255', cr2: '79,70,229', cr3: '230,235,255', tint: '#eef1ff',
-        neb1: '67,56,202', neb2: '30,64,175', neb3: '125,211,252', grid: '.05', scan: '.03' } },
   ];
 
   /* ------------------------------------------------------------------ helpers */
@@ -539,33 +309,20 @@
     } else o['--oly-th-shadow'] = String(t.shadow || '0 6px 18px rgba(0, 0, 0, .35)');
     return o;
   }
-  // A choice saved before AGORA (2026-11-09) may be 'olympus' only because that used to be the default (Jarvis wrote it when a Jarvis colour
-  // was picked): it reads as the default (AGORA) until the owner picks a theme again; every pick after that is marked (VKEY) and wins.
-  var VKEY = 'olympus.theme.v';
-  // NIGHT = the unsaved default (Classic Jarvis stays on); a pick sets NIGHTKEY; NIGHTV undoes 35ce192b's saved 'night' once
-  var NIGHTKEY = 'olympus.theme.night', NIGHTV = 'olympus.theme.night.v', PREFERRED = 'night';
+  /* ONE LOOK (owner 2026-12-18, "getting rid of all this old stuff ... I don't want anything with it"): the old looks and their picker are
+   * gone. Every page wears its area's Renaissance look ('night' below, painted in the area accent) and the ONE light / dark choice is
+   * renaissance/theme.js's ('ren.theme', Settings > Look and the top-corner button). Whatever an older version saved on this phone (a pick,
+   * a mix, the Gate's favourites, the grain layer, their marks) is ignored and cleared at load (retire() below): no page paints an old look again. */
+  var PREFERRED = 'night', MIXKEY = 'olympus.themeMix', GRAIN_KEY = 'olympus.grain';
+  var OLD_KEYS = [KEY, 'olympus.theme.v', 'olympus.theme.night', 'olympus.theme.night.v', MIXKEY, 'olympus.theme.fav', GRAIN_KEY];
   // a page that follows the phone into light on its own: <meta color-scheme> 'light dark' (the widget page). Zenith's light mode is a choice
   // ('le.theme'), not the phone's setting: a light phone without that choice gets night there too (QA 2026-11-21: it showed AGORA's brown)
   function ownLight() { try { var m = d.querySelector('meta[name="color-scheme"]'); return (pageId() === 'today' && get('le.theme') === '"light"') || !!(m && /light/.test(m.getAttribute('content') || '')); } catch (e) { return false; } }
   function lightPhone() { try { return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches); } catch (e) { return false; } }
-  // RETIRED looks (owner 2026-12-15, "I want all that Greek themed removed"): AGORA's marble and bronze and the old violet OLYMPUS read as the
-  // default (Renaissance) even when they were picked on purpose; their ids stay (a saved choice or an old link never breaks)
-  var RETIRED = { agora: 1, olympus: 1 };
-  function implicit() { var v = get(KEY); return !v || !!RETIRED[v] || (get(NIGHTKEY) !== '1' && v === DEFAULT); }
-  function stored() {
-    if (get(KEY) === PREFERRED && get(NIGHTKEY) === '1' && get(NIGHTV) !== '2') { del(KEY); del(NIGHTKEY); put(NIGHTV, '2'); }
-    // not on Jarvis, nor on a light phone on a page with its own light mode (ownLight). Every other app has no light mode: a light
-    // phone got AGORA's brown there (DESIGN QA 2026-11-21), so it gets OLYMPUS NIGHT like a dark one
-    if (implicit()) return pageId() === 'jarvis' || (lightPhone() && ownLight()) ? DEFAULT : PREFERRED;
-    var v = get(KEY); return by[v] ? v : DEFAULT;
-  }
-  /* MIX (2026-11-14, owner via the lead: "a combined type of thing where some dashboards have others"): besides one look for everything
-   * ('olympus.theme'), 'olympus.themeMix' = { district: { trading: 'amber', money: 'stocks', life: 'forest', worlds: 'aurora' },
-   * app: { nq: 'terminal', gate: 'aurora' }, of: { nq: 'trading', helios: 'trading', ... } } gives a district or one app its own look:
-   * app beats district beats the global look. 'of' (app -> district) is written by the Gate from olympus/gate-catalog.js when the mix is
-   * saved, so no page has to load the catalog. This page's id: <html data-oly-page>, else its kit tag (data-app), else its folder. */
-  var MIXKEY = 'olympus.themeMix';
-  function readMix() { try { var m = JSON.parse(get(MIXKEY) || 'null'); return m && typeof m === 'object' ? m : null; } catch (e) { return null; } }
+  // Renaissance everywhere; only Jarvis, and a light phone on a page with its own light mode (ownLight), keep the default that paints nothing
+  function stored() { return pageId() === 'jarvis' || (lightPhone() && ownLight()) ? DEFAULT : PREFERRED; }
+  function implicit() { return true; }
+  function readMix() { return null; }
   function pageId() {
     var a = root.getAttribute('data-oly-page'); if (a) return a;
     var sc = d.querySelector('script[data-app]'); if (sc && sc.getAttribute('data-app')) return sc.getAttribute('data-app');
@@ -594,7 +351,7 @@
     var a = area === undefined ? pageArea() : area;
     return a === 'neutral' || !AREAS[a] ? th : areaLooks[a] || (areaLooks[a] = renLook(a));
   }
-  // PREVIEW (2026-11-14, team T2: the Gate's picker): a look shown on this page only, nothing stored (a long-press or a hover on a swatch)
+  // PREVIEW: retired with the picker (owner 2026-12-18); previewId stays null, so apply() always paints the page's own look
   var previewId = null;
   function effective() { return previewId || lookFor(pageId(), readMix(), stored()); }
   function tokens(id, where, area) {
@@ -703,40 +460,41 @@
     for (var i = 0; i < subs.length; i++) { try { subs[i](t, cur); } catch (e) { /* one listener never stops the rest */ } }
   }
 
-  /* ------------------------------------------------------------------ the scanline + film-grain layer (an option, off by default) */
-  // localStorage 'olympus.grain' = '1': one static, composited layer over the page (fine scanlines + an SVG noise tile), no
-  // animation, never a tap. Inline styles, so it needs no stylesheet (Jarvis, Zenith and Kalshi do not load olympus.css).
-  var GRAIN_KEY = 'olympus.grain', NOISE = 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E'
-    + '%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.9%27 numOctaves=%272%27 stitchTiles=%27stitch%27/%3E'
-    + '%3CfeColorMatrix values=%270 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23n)%27/%3E%3C/svg%3E")';
-  function grain() {
-    var on = get(GRAIN_KEY) === '1', el = d.querySelector('.oly-grain');
-    root.setAttribute('data-oly-grain', on ? 'on' : 'off');
-    if (!on) { if (el && el.parentNode) el.parentNode.removeChild(el); return; }
-    if (el || !d.body) return;
-    el = d.createElement('div'); el.className = 'oly-grain'; el.setAttribute('aria-hidden', 'true');
-    el.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none;opacity:.5;mix-blend-mode:overlay;transform:translateZ(0);'
-      + 'background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px),' + NOISE + ';background-size:auto,160px 160px';
-    d.body.appendChild(el);
+  /* ------------------------------------------------------------------ retire the old picker's leftovers (owner 2026-12-18) */
+  // ONE LOOK above: a pick, a mix, the Gate's favourites and the scanline + film-grain layer were options of the old look picker. Their
+  // keys are cleared once per page load, the grain layer (if an older page left one) goes, and the head copies of retired looks are
+  // dropped (cacheLooks keeps only the Renaissance copies the <head>s paint from the first frame).
+  function retire() {
+    for (var q = 0; q < OLD_KEYS.length; q++) if (get(OLD_KEYS[q]) !== null) del(OLD_KEYS[q]);
+    try {
+      var drop = [], k;
+      for (q = 0; q < localStorage.length; q++) {
+        k = localStorage.key(q);
+        if (k && k.indexOf(LOOK_KEY + '.') === 0 && k.split('.').pop() !== PREFERRED) drop.push(k);
+        else if (k && (k === PAINT_KEY || k.indexOf(PAINT_KEY + '.') === 0)) { var c = null; try { c = JSON.parse(get(k) || 'null'); } catch (e) { c = null; } if (!c || c.id !== PREFERRED) drop.push(k); }
+      }
+      for (q = 0; q < drop.length; q++) del(drop[q]);
+    } catch (e) { /* private mode */ }
   }
-  if (d.body) grain(); else d.addEventListener('DOMContentLoaded', grain);
+  function noGrain() {
+    root.setAttribute('data-oly-grain', 'off');
+    var el = d.querySelector('.oly-grain'); if (el && el.parentNode) el.parentNode.removeChild(el);
+  }
+  retire();
+  noGrain();
+  if (!d.body) d.addEventListener('DOMContentLoaded', noGrain);
 
   var API = {
     KEY: KEY, DEFAULT: DEFAULT, TOKENS: TOKENS, JARVIS: JARVIS, GRID: GRID, REF: REF,
     /** the reach ramp's slots for a theme: { n0: '#rrggbb' ... warn } (where = 'page' | 'stage') */
     slots: function (id, w) { var t = theme(id === undefined ? effective() : id); return slots(rampOf(t, w || where || 'stage')); },
     STYLE: STYLE,
-    /** the picker's groups: [{ id: 'dark' | 'light' | 'bold' | 'luxury', name, themes: [...] }] (the default first, on its own) */
-    groups: function () {
-      var G = [['dark', 'Dark'], ['light', 'Light'], ['bold', 'Bold'], ['luxury', 'Luxury']], out = [];
-      for (var q = 0; q < G.length; q++) { var l = []; for (var r = 0; r < THEMES.length; r++) if (THEMES[r].plain && THEMES[r].group === G[q][0]) l.push(THEMES[r]); out.push({ id: G[q][0], name: G[q][1], themes: l }); }
-      return out;
-    },
-    /** the looks the Gate shows: the default, the five colour looks and the style looks */
-    plain: function () { var o = []; for (var q = 0; q < THEMES.length; q++) if (THEMES[q].id === DEFAULT || THEMES[q].plain) o.push(THEMES[q]); return o; },
-    list: function () { return THEMES.filter(function (t) { return t.id !== 'olympus'; }); },   // the retired violet look is not offered (owner 2026-12-15)
+    /** the old picker's calls, kept so no page throws (owner 2026-12-18): they offer only the Renaissance look and store nothing */
+    groups: function () { return [{ id: 'dark', name: 'Renaissance', themes: [by[PREFERRED]] }]; },
+    plain: function () { return [by[PREFERRED]]; },
+    list: function () { return [by[PREFERRED]]; },
     get: function (id) { return theme(id); },
-    /** this page's look (the mix applied); global() = the one look for everything; page() = this page's id */
+    /** this page's look; global() = the look every page gets; page() = this page's id */
     id: effective,
     global: stored,
     page: pageId,
@@ -746,33 +504,18 @@
     rgb: rgbOf,
     /** paint <html> for this page and keep it painted: where = 'page' | 'stage'; opts = { jarvis, cache, meta: true | fn(tokens), extra: fn(tokens, id) -> { '--app-var': value } } */
     apply: function (w, opts) { if (opts) applyOpts = opts; var t = apply(w, applyOpts); return t; },
-    /** one look for everything: the global look, and the mix cleared */
-    set: function (id) {
-      if (!by[id]) id = DEFAULT;
+    /** set(anything): nothing is stored any more; whatever an older page or an import saved is cleared and the Renaissance look stays */
+    set: function () {
       previewId = null;
-      put(KEY, id); put(VKEY, '2'); put(NIGHTKEY, '1'); put(NIGHTV, '2'); del(MIXKEY);
-      cacheLooks();                                            // every page's <head> can wear the new look from its first frame
-      if (effective() !== cur && where) { apply(where, applyOpts); emit(); }
-      return id;
-    },
-    /** the mix: getMix() = { district, app, of } or null; setMix(m) stores it (null clears it) and repaints this page if its look changed */
-    getMix: readMix,
-    setMix: function (m) {
-      previewId = null;
-      if (m && typeof m === 'object') put(MIXKEY, JSON.stringify({ district: m.district || {}, app: m.app || {}, of: m.of || {} })); else del(MIXKEY);
+      retire();
       cacheLooks();
-      if (effective() !== cur && where) { apply(where, applyOpts); emit(); }
-      return readMix();
+      if (where && effective() !== cur) { apply(where, applyOpts); emit(); }
+      return effective();
     },
-    /** show a look on THIS page only, nothing stored (the picker's long-press / hover); preview(null) puts the chosen look back.
-     *  previewing() = the id shown, or null. A pick (set / setMix) ends any preview. */
-    preview: function (id) {
-      var was = previewId;
-      previewId = id && by[id] ? id : null;
-      if (previewId !== was && where && effective() !== cur) { apply(where, applyOpts); emit(); }
-      return previewId;
-    },
-    previewing: function () { return previewId; },
+    getMix: readMix,
+    setMix: function () { del(MIXKEY); return null; },
+    preview: function () { return null; },
+    previewing: function () { return null; },
     /** what a look paints for a place, computed (the <head> copy): paintOf(id, 'page' | 'stage') -> { id, scheme, meta, style, vars, jarvis } */
     paintOf: function (id, w) { return paintOf(by[id] ? id : DEFAULT, w || where || 'stage'); },
     /** the frosted-glass cards without their blur (P2's cheap path): noblur() = on?, noblur(true | false) = set it for every page (stored) */
@@ -780,19 +523,20 @@
       if (v !== undefined) { if (v) put(NOBLUR_KEY, '1'); else del(NOBLUR_KEY); cacheLooks(); if (where) { apply(where, applyOpts); emit(); } }
       return noBlur();
     },
-    /** the look a page would get: lookFor('nq') with the stored mix and global look */
-    lookFor: function (p, m) { return lookFor(p, m === undefined ? readMix() : m, stored()); },
+    /** the look a page gets: always the Renaissance look (the mix is retired) */
+    lookFor: function (p) { return lookFor(p, null, stored()); },
     on: function (cb) { if (typeof cb === 'function') subs.push(cb); },
-    /** the scanline + grain layer: grain() = on?, grain(true | false) = set it (stored for every app) */
-    grain: function (v) { if (v !== undefined) { put(GRAIN_KEY, v ? '1' : '0'); grain(); } return get(GRAIN_KEY) === '1'; },
+    /** the scanline + grain layer is retired: always off */
+    grain: function () { return false; },
   };
   window.OLYMPUS_THEMES = API;
-  // another tab or the Jarvis frame around this app changed the theme
+  // another tab or the Jarvis frame around this app wrote an old key (an older page still open): clear it again, keep the one look
   window.addEventListener('storage', function (e) {
-    if (e.key === GRAIN_KEY || e.key === null) grain();
     if (e.key === NOBLUR_KEY && where && cur !== DEFAULT) { apply(where, applyOpts); emit(); return; }
-    if (e.key !== KEY && e.key !== MIXKEY && e.key !== null) return;
-    if (effective() !== cur && where) { apply(where, applyOpts); emit(); }
+    if (e.key !== null && OLD_KEYS.indexOf(e.key) < 0) return;
+    if (e.newValue != null || e.key === null) retire();
+    noGrain();
+    if (where && effective() !== cur) { apply(where, applyOpts); emit(); }
   });
 })();
 

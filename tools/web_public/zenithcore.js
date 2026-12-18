@@ -70,7 +70,7 @@
   }
   function clearTokens(root) { const el = root || R; Object.keys(applied).forEach((n) => el.style.removeProperty(n)); el.style.removeProperty('--zn-accent-rgb'); applied = {}; }
 
-  // Olympus themes (tools/web_public/olympus/olympus.js Olympus.theme() / onTheme, localStorage 'olympus.theme'): a known
+  // Olympus themes (tools/web_public/olympus/olympus.js Olympus.theme() / onTheme; the stored 'olympus.theme' is retired 2026-12-18): a known
   // id maps to a token set; an object maps its colours by name; an unknown id clears back to the app's own look.
   const OLY = {
     default: null, zenith: null, olympus: null, obsidian: null,
@@ -118,16 +118,14 @@
   // follow Olympus when it is on the page (or on the same origin: the storage event), else the stored key once
   function followOlympus() {
     const O = window.Olympus;
-    const read = () => { try { return localStorage.getItem('olympus.theme'); } catch (e) { return null; } };
-    const follow = () => { try { if (O && typeof O.theme === 'function') olympus(O.theme()); else { const v = read(); if (v) olympus(v); } } catch (e) { /* the app's own look */ } };
+    // day-1218-themes (owner: the old looks are gone): olympus/themes.js clears 'olympus.theme' at load, so a stored id is only ever an old
+    // pick (Glass Aurora, Marble ...): it is never read here, nor followed from another tab; the kit's own theme() is
+    const follow = () => { try { if (O && typeof O.theme === 'function') olympus(O.theme()); } catch (e) { /* the app's own look */ } };
     follow();
     // the themes engine may arrive after this (an async script): once the page has loaded, a look it paints is its own (owned())
     if (document.readyState !== 'complete') addEventListener('load', follow, { once: true });
     try { if (O && typeof O.onTheme === 'function') O.onTheme((t) => { try { olympus(t); } catch (e) { /* ignore */ } }); } catch (e) { /* no hook */ }
-    addEventListener('storage', (e) => {
-      if (e.key === 'olympus.theme') { try { olympus(e.newValue || 'default'); } catch (x) { /* ignore */ } }
-      if (e.key === 'jfx') mark();
-    });
+    addEventListener('storage', (e) => { if (e.key === 'jfx') mark(); });
   }
 
   // ------------------------------------------------------------------ glass cards: edge light + tilt (one overlay)

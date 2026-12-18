@@ -118,26 +118,23 @@ function setFx(v) {
   try { window.dispatchEvent(new StorageEvent('storage', { key: 'jfx' })); } catch (_) { /* old browser */ }
   renderLook();
 }
+// day-1218-themes: the old look picker is gone (owner: "I don't want anything with it"); Settings keeps only the light / dark choice
+const SCHEMES = [['dark', 'Dark', 'Graphite pages (the default)'], ['light', 'Light', 'White pages']];
+function setScheme(v) {
+  const OT = window.OlyTheme;
+  if (OT && OT.set) { try { OT.set(v === 'light' ? 'light' : 'dark'); } catch (_) { /* the page keeps its scheme */ } }
+  renderLook();
+}
 function renderLook() {
   const cur = C.fxGet(LS), level = fxNow();
   radios($('fxSeg'), [['auto', 'Auto']].concat(C.FX_LEVELS.map((l) => [l[0], l[1], l[2]])), cur || 'auto', setFx);
   const d = C.FX_LEVELS.find((l) => l[0] === level);
   $('fxNote').textContent = (cur ? '' : 'Auto picks High and sharpens to your screen\'s full resolution while it stays smooth (Battery if your phone asks for less motion). ') + (d ? d[2] + '.' : '');
   paintLite(); preview.sync(); renderWhy(level, cur); renderRead();
-  // themes
-  const list = T && T.list ? T.list() : [], now = T && T.id ? (T.id() || 'agora') : 'olympus', host = $('themes');
-  clear(host);
-  if (!list.length) host.appendChild(h('p', 'hint', 'Themes are not available in this copy.'));
-  for (const t of list) {
-    const tk = t.tokens || {}, b = h('button', 'theme'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('data-id', t.id); b.setAttribute('aria-checked', String(t.id === now));
-    b.style.background = 'linear-gradient(135deg, ' + (tk.bg2 || tk.bg || '#131210') + ', ' + (tk.bg || '#14110e') + ')'; b.style.color = tk.text || '#f3ece0';
-    const dots = h('span', 'sw3');
-    for (const c of [tk.accent, tk.accent2, tk.glow]) { const i = h('i'); i.style.background = c || '#888683'; dots.appendChild(i); }
-    b.appendChild(dots); b.appendChild(h('b', null, t.name)); b.appendChild(h('small', null, t.tag || ''));
-    b.addEventListener('click', () => { T.set(t.id); renderLook(); });
-    host.appendChild(b);
-  }
-  $('grain').checked = !!(T && T.grain && T.grain());
+  // light or dark (day-1218-themes, owner: one choice for every page): renaissance/theme.js's 'ren.theme', the same as the top-corner button
+  const OT = window.OlyTheme || null, scheme = OT && OT.get ? OT.get() : 'dark';
+  radios($('schemeSeg'), SCHEMES, scheme, setScheme);
+  $('schemeNote').textContent = OT ? '' : 'The light / dark switch did not load on this copy of the page.';
   // motion and battery
   $('rmNote').textContent = mq('(prefers-reduced-motion: reduce)') ? 'Your phone asks for less motion: Olympus follows it' : 'Your phone allows motion';
   $('still').textContent = level === 'off' ? 'Back to normal' : 'Make everything still';
@@ -188,7 +185,7 @@ function radioKeys(e) {
   const n = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? i - 1 : -1;
   if (n >= 0 && bs.length) { e.preventDefault(); bs[(n + bs.length) % bs.length].focus(); bs[(n + bs.length) % bs.length].click(); }
 }
-$('grain').addEventListener('change', (e) => { if (T && T.grain) T.grain(e.target.checked); });
+$('schemeSeg').addEventListener('keydown', radioKeys);
 $('still').addEventListener('click', () => setFx(fxNow() === 'off' ? 'high' : 'off'));
 $('saver').addEventListener('change', (e) => {
   C.saverSet(LS, e.target.checked);
@@ -357,7 +354,9 @@ $('importFile').addEventListener('change', async (e) => {
   if (!c.ok) { $('ioNote').textContent = c.reason || 'That file could not be read.'; return; }
   askSheet('Import ' + c.count + ' entries?', 'They replace the same entries on this phone.' + (c.skipped.length ? ' ' + c.skipped.length + ' will be skipped (secrets and odd names).' : ''), [], () => {
     const r = C.applyImport(LS, obj); $('ioNote').textContent = 'Imported ' + r.written.length + ' entries, skipped ' + r.skipped.length + '.';
-    if (T && T.apply) { try { T.set(T.id() || 'agora'); } catch (_) { /* nothing */ } }
+    if (T && T.set) { try { T.set(); } catch (_) { /* nothing */ } }          // an old look pick in the file is cleared (one look)
+    const OT = window.OlyTheme, sc = LS.getItem('ren.theme');
+    if (OT && OT.set && (sc === 'light' || sc === 'dark')) { try { OT.set(sc); } catch (_) { /* nothing */ } }
     renderAll();
   }, 'Import');
 });
@@ -424,6 +423,7 @@ function renderAll() { renderLook(); renderJarvis(); if (!$('p-data').hidden) re
 window.addEventListener('storage', () => { renderAll(); });
 if (O && O.onFx) O.onFx(() => { renderLook(); });
 if (T && T.on) T.on(() => { renderLook(); });
+try { new MutationObserver(() => renderLook()).observe(root, { attributes: true, attributeFilter: ['data-scheme'] }); } catch (_) { /* old browser: the storage event and a reload still sync */ }
 renderAll();
 try { const q = new URLSearchParams(location.search); const want = (q.get('tab') || location.hash.slice(1) || sessionStorage.getItem('settings.tab') || 'look'); selectTab(want); } catch (_) { selectTab('look'); }
 try { if (window.OLYMPUS_FX && window.OLYMPUS_FX.wire) window.OLYMPUS_FX.wire(); } catch (_) { /* the effects are optional */ }

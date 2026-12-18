@@ -261,7 +261,7 @@
     ['act-holidays', 'Holidays and early closes', 'What the bot does on short days', 'hub/help.html#holidays', 'holiday holidays early close closed thanksgiving christmas new year short day'],
     ['act-bringback', 'Bring the bots back', 'The 5 steps when the PC went quiet', 'nq/index.html?howto=1', 'restart start bots off stopped quiet old offline pc fix back'],
     ['act-az', 'All apps A to Z', 'Every app in one list, with pins', 'gate/index.html#az', 'all apps list every directory a z index pin pins favourites favorites'],
-    ['act-look', 'Change the look', 'Colours and style, everywhere', 'gate/index.html#lookSec', 'theme themes colour color colors dark light look style skin mode'],
+    ['act-look', 'Light or dark', 'One choice for every page (Settings)', 'settings/index.html#c-theme', 'theme themes change colour color colors dark light look style skin mode night day'],
     ['act-pnl', "Today's $ per account", 'Zlarior and ATLAS today, from the PC', 'hub/zeus.html', 'pnl p&l profit today money made lost up down day result zlarior atlas', 'money'],
     ['act-dd', 'Room left on each account', '$ left before each account fails (MFFU view)', 'business/mffu.html', 'drawdown room left max loss lose mll trailing floor fail blow close near zlarior atlas'],
     ['act-window', 'Next trade window', 'When the bots may trade next', 'kairos/index.html', 'window when trade next session hours open close'],

@@ -100,7 +100,8 @@ def part_browser():
             p.evaluate("() => window.OLYMPUS_THEMES && window.OLYMPUS_THEMES.set('nord')")
             p.wait_for_timeout(600)
             e = p.evaluate(st)
-            check("c. another OLYMPUS theme turns Classic off", e["jlook"] == "" and e["saved"] is None, e)
+            # day-1218-themes (owner: the old looks are gone): an old look's id picks nothing any more, so Classic stays on
+            check("c. an old OLYMPUS look's id (Nord) picks nothing any more: Classic stays, nothing saved", e["jlook"] == "classic" and e["saved"] is None, e)
             p.evaluate("() => window.OLYMPUS_THEMES && window.OLYMPUS_THEMES.set('agora')")
             check("c. no page error", not errs, errs[:3])
             ctx.close()

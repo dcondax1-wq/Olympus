@@ -160,7 +160,8 @@ def part_c(tmp, shots):
               and all(h >= 44 for h in MN["taps"]) and "NaN" not in MN["txt"] and "undefined" not in MN["txt"], MN)
         # 2026-11-14 (team T2): 'aurora' is now the OLYMPUS look Glass Aurora, painted by olympus/themes.js through its slots; the old kit's
         # token set of the same name (#2fd3c0) no longer covers it (the node part still checks the old kit's mapping where no engine runs)
-        check("c. an OLYMPUS look in localStorage ('aurora' = Glass Aurora) recolours Zenith's accent: the look's own accent slot, not the old kit's",
+        # day-1218-themes (owner: the old looks are gone): the engine clears the old pick, Zenith wears the Renaissance look's accent slot
+        check("c. an old look saved in localStorage ('aurora') never brings back the old kit's colour: Zenith's accent is the engine's own accent slot, not the old kit's",
               H["a8"].startswith("#") and H["accent"].lower() == H["a8"].lower() and H["accent"].lower() != "#2fd3c0", (H["accent"], H["a8"]))
         sh(pg, "zenith_home.png")
         # the breadcrumb + the hero that repeated the title
