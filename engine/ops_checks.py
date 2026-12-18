@@ -360,6 +360,45 @@ def ping_server(port: int | None = None, timeout: float = 3.0) -> dict | None:
         return None
 
 
+# 12-17 finder: gather() gave the server ONE 3 s ping, so a busy or just-restarted server read as "Dashboard server is not running"
+# (engine/readiness NOT READY, the site's warn line) while the same report's own probe said TRADING (12-17 06:32, 14:32, 19:19 ET).
+# tools/pc_report.server_up was fixed for the same thing on 12-02 (f1-srvflag) and engine/self_heal pings 8 s x 2: same tolerance here.
+PATIENT_PING_S = 8.0          # = tools/pc_report SERVER_PING_TIMEOUT_S
+PATIENT_ALIVE_S = 4.0         # the bare async /api/health/alive, as tools/pc_report.server_up
+PATIENT_RETRY_SLEEP_S = 2.0
+
+
+def server_alive(port: int | None = None, timeout: float = PATIENT_ALIVE_S) -> bool:
+    """server.py's bare async /api/health/alive (answered by the event loop itself, nothing else read). Never raises."""
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port or _port()}/api/health/alive", timeout=timeout) as r:
+            return bool(json.loads(r.read().decode("utf-8")).get("ok"))
+    except Exception:
+        return False
+
+
+def ping_server_patient(port: int | None = None, ping=None, alive=None, sleep=None) -> dict | None:
+    """The ping (8 s), then the alive route (4 s), a short pause, the ping once more. -> the ping's dict; {"ok": True, "busy": True} when
+    only the alive route answered (up but slow: check_server / check_heartbeat then read no bot state from it); None when nothing
+    answered. A closed port fails at once (about 2 s in all); only a hung server takes the full ~22 s, in a background task. Never raises."""
+    ping = ping or ping_server
+    alive = alive or server_alive
+    sleep = sleep or time.sleep
+    try:
+        p = ping(port, timeout=PATIENT_PING_S)
+        if p is not None:
+            return p
+        up = alive(port)
+        if PATIENT_RETRY_SLEEP_S:
+            sleep(PATIENT_RETRY_SLEEP_S)
+        p = ping(port, timeout=PATIENT_PING_S)
+        if p is not None:
+            return p
+        return {"ok": True, "busy": True} if up else None
+    except Exception:
+        return None
+
+
 def hb_last(path: str = HB_LAST_PATH) -> dict:
     """The server's last heartbeat payload ({} when the heartbeat is off or never ran)."""
     s = _read_json(path)
@@ -883,6 +922,8 @@ def check_server(ping: dict | None) -> list:
     if ping is None:
         return [_c("server", "Bot server", BAD, f"the dashboard (port {_port()}) does not answer",
                    "Double-click START DASHBOARD (it starts the bot server).")]
+    if ping.get("busy"):                 # 12-17: only the alive route answered (ping_server_patient): up, bot state not read this time
+        return [_c("server", "Bot server", OK, "answers, but slowly (busy): bot state not read this time")]
     out = [_c("server", "Bot server", OK, f"up for {int(ping.get('uptime_s') or 0) // 60} min")]
     if not ping.get("bot_running"):
         out.append(_c("bot", "Bot", BAD, "server up, bot STOPPED", "Dashboard > Start (on your eval account)."))
@@ -900,6 +941,8 @@ def _github_free() -> bool:
 
 
 def check_heartbeat(ping: dict | None, hb: dict, now, github_free: bool | None = None) -> dict:
+    if isinstance(ping, dict) and ping.get("busy"):    # 12-17: up but busy (ping_server_patient): no heartbeat status in it, judge the file
+        ping = None
     h = (ping or {}).get("heartbeat") or {}
     if github_free is None:
         github_free = _github_free()
@@ -1014,7 +1057,7 @@ def check_logs(rows: list, github_free: bool | None = None) -> list:
 def gather(now=None, folder=None, ping=..., hb=None, net=None, state=None, light=False) -> dict:
     """Everything the checks read, once (tests pass their own)."""
     now = time.time() if now is None else now
-    return {"now": now, "folder": folder or nt_folder(), "ping": ping_server() if ping is ... else ping,
+    return {"now": now, "folder": folder or nt_folder(), "ping": ping_server_patient() if ping is ... else ping,
             "hb": hb_last() if hb is None else hb, "net": (internet() if net is None else net),
             "state": load_state() if state is None else state, "light": light}
 
