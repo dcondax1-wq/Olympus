@@ -4,19 +4,24 @@
  * stripes, soft glow; a few dozen per frame, six upload buffers in turn; a big outline is drawn as four edge strips, not a full quad)
  * and an optional point field whose motion lives in its own vertex shader (no per-frame upload). Once the scene's picture is final
  * (build() returns still: s) the canvas is left alone: no clear, no draw, nothing for the compositor to take each frame.
- * Text is DOM over the canvas, moved by transform / opacity only; numbers are digit strips.
+ * Text is DOM over the canvas, moved by transform / opacity only (hidden while at opacity 0); numbers are digit strips.
+ * Perf patterns shared with the trading / planner / JARVIS kits (12-18): a warm-up before intro-start (every program runs, every buffer
+ * fills) whose one GPU-synced busy frame picks the tier once (full: dpr <= 2; lite: 1.5; lite 2: 1; ?tier=lite|lite2 forces one; no MSAA
+ * at any tier: every shape is anti-aliased in its own shader); a median frame over 40 ms between 0.2 s and 1.2 s steps down once; the
+ * film clock starts at the first drawn frame (performance.now), so a long task before it is no jump. window.__intro = {t0, tier, warmMs}.
  * Theme-native: the intro is drawn in the page's OWN colours on the page's OWN background (both read from the page under the frame),
  * and its last frame is the page's own panel in its place, so the dissolve into the page shows no flash, dark or light.
  *
  * A scene module calls run({ id, dur, bg: {dark, light}, load, build }):
  *   load(ctx)        -> the data, or null (= done at once). The REAL numbers only, fetched within ctx.left() (the 1.2 s budget).
- *   build(ctx, data) -> { frame(t), dur?, still?, dispose? }. frame(t) draws exactly t (0..dur): no clock, no Math.random (H.rng);
- *                    still = the time from which the canvas picture no longer changes (text may still move).
+ *   build(ctx, data) -> { frame(t), dur?, still?, busy?, dispose? }. frame(t) draws exactly t (0..dur): no clock, no Math.random (H.rng);
+ *                    still = the time from which the canvas picture no longer changes (text may still move); busy = its heaviest moment
+ *                    (the frame the warm-up times to pick the tier).
  * ctx: w, h, dpr, safe {top, bottom}, g (the shape batch), field(vs, fs, attrs, n) (a point field), ov (text: txt, rich, num, clone),
  *   P (the page window or null), page (reads the page: q, cs, v, rect), left() (ms left of the data budget), waitFor(pred, ms).
  * Protocol (TRADING_NOTES.md): {dr:'intro-start'} on the first drawn frame; {dr:'intro-done', id} at the end, on a tap / Skip / Esc,
  *   and at once on reduced motion, no WebGL, no data, a lost context, or no first frame within 3 s. Both posted to location.origin.
- * Modes: framed (normal), standalone (a Play again button), ?rec=1 film (window.F(t), window.READY), ?theme=light|dark, ?tier=lite.
+ * Modes: framed (normal), standalone (a Play again button), ?rec=1 film (window.F(t), window.READY), ?theme=light|dark, ?tier=lite|lite2.
  */
 const W = window, DOC = document;
 export const Q = new URLSearchParams(location.search);
@@ -229,12 +234,16 @@ function mkField(G, vs, fs, attrs, n) {
 function mkOv(host) {
   const snap = (v) => { const r = RATIO(); return Math.round(v * r) / r; };
   function wrap(el) {
-    const T = { el, w: 0, h: 0, x: NaN, y: NaN, o: -1 };
+    const T = { el, w: 0, h: 0, x: NaN, y: NaN, o: -1, v: false };
     T.size = () => { T.w = el.offsetWidth; T.h = el.offsetHeight; return T; };
     /** place at x, y (CSS px of the frame = of the page) with opacity o; writes only what changed */
     T.put = (x, y, o) => {
       o = o <= 0.004 ? 0 : o >= 0.996 ? 1 : Math.round(o * 500) / 500;
-      if (o !== T.o) { T.o = o; el.style.opacity = o === 1 ? '1' : String(o); }
+      if (o !== T.o) {                                                   // a layer at 0 is hidden: nothing to paint or composite
+        T.o = o;
+        if (o) { if (!T.v) { T.v = true; el.style.visibility = 'visible'; } el.style.opacity = o === 1 ? '1' : String(o); }
+        else if (T.v) { T.v = false; el.style.visibility = 'hidden'; }
+      }
       if (!o) return T;
       x = snap(x); y = snap(y);
       if (x !== T.x || y !== T.y) { T.x = x; T.y = y; el.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)'; }
@@ -260,6 +269,7 @@ function mkOv(host) {
       }
       const T = wrap(d);
       T.spin = (t, t0, dur, lag) => {
+        if (!T.o) return T;                                                 // hidden: the strips move when it shows (stateless in t)
         for (let i = 0; i < cols.length; i++) {
           const c = cols[i], k = H.k(t, t0 + i * lag, t0 + i * lag + dur);
           const pos = -1 + (c.d + 11) * H.eo5(k);                           // -1 = blank, then one turn and the digit
@@ -291,7 +301,10 @@ function mkOv(host) {
 }
 
 /* ------------------------------------------------------------------ the player */
-const S = { w: 1, h: 1, dpr: 1, lite: false, t0: 0, frames: 0, lo: -1, dur: 4, still: Infinity, held: false, hold: false };
+/* the tiers: 0 full (dpr <= 2), 1 lite (dpr <= 1.5), 2 lite 2 (dpr 1: a very slow or software GPU) */
+const TIER_DPR = [2, 1.5, 1];
+const S = { w: 1, h: 1, dpr: 1, tier: Q.get('tier') === 'lite2' ? 2 : Q.get('tier') === 'lite' ? 1 : 0, get lite() { return this.tier > 0; },
+  t0: 0, frames: 0, lo: -1, dur: 4, still: Infinity, busy: 1, held: false, hold: false, warmMs: 0 };
 let say = () => {}, finished = false;
 
 function style(def) {
@@ -302,7 +315,7 @@ function style(def) {
   #di { position: fixed; inset: 0; overflow: hidden; will-change: opacity; }
   #di canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   #di-ov { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-  #di-ov .tx { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; will-change: transform, opacity; }
+  #di-ov .tx { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; visibility: hidden; will-change: transform, opacity; }
   #di-ov .dc { display: inline-block; overflow: hidden; vertical-align: top; }
   #di-ov .ds { display: block; white-space: pre; will-change: transform; }
   .di-btn { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + ${22 + (S.safe ? S.safe.bottom : 0)}px); transform: translateX(-50%);
@@ -329,7 +342,7 @@ function pageBg(root, def) {
 
 function resize() {
   const w = Math.max(1, W.innerWidth), h = Math.max(1, W.innerHeight);
-  const r = REC ? Math.min(2, RATIO()) : Math.min(RATIO(), S.lite ? 1.5 : 2);
+  const r = REC ? Math.min(2, RATIO()) : Math.min(RATIO(), TIER_DPR[S.tier] || 1);
   const cw = Math.max(1, Math.round(w * r)), ch = Math.max(1, Math.round(h * r));
   S.w = w; S.h = h; S.dpr = cw / w;
   if (S.cv.width !== cw || S.cv.height !== ch) { S.cv.width = cw; S.cv.height = ch; S.held = false; }   // a new size clears the canvas: draw again
@@ -345,6 +358,21 @@ function render(t, live) {
   /* the hand-off: the whole frame dissolves into the page (its last picture is the page's own panel in place) */
   const o = 1 - H.eio(H.k(t, S.dur - OUT, S.dur));
   if (o !== S.lo) { S.lo = o; S.root.style.opacity = o >= 1 ? '' : o.toFixed(3); if (S.skip) S.skip.style.opacity = o >= 1 ? '' : (o * o).toFixed(3); }
+}
+
+/* ------------------------------------------------------------------ warm-up + tier (perf, 12-18)
+   Before the clock starts: every program runs and every buffer fills (render the busy moment and the first picture, GPU sync). Then the
+   busy moment is drawn once more, timed with a GPU sync, and picks the tier once: <= 12 ms full, <= 30 ms lite (dpr 1.5), slower lite 2. */
+const PX1 = new Uint8Array(4);
+function gsync() { const gl = S.G.gl; gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, PX1); }
+function warm() {
+  render(S.busy); render(0); gsync();
+  if (S.tier >= 2 || Q.has('tier')) return;
+  const a = performance.now(); render(S.busy); gsync(); const ms = performance.now() - a;
+  S.warmMs = Math.round(ms * 10) / 10;
+  const k = ms <= 12 ? 0 : ms <= 30 ? 1 : 2;
+  if (k > S.tier) { S.tier = k; resize(); }
+  render(0); gsync();                                                     // the first picture, at the tier's size
 }
 
 function cleanup() {
@@ -382,7 +410,7 @@ export async function run(def) {
   try { S.G = mkGL(S.cv); } catch (e) { S.G = null; }
   if (!S.G) { console.warn('intro: no WebGL'); done('no webgl'); return; }
   S.cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); done('context lost'); });
-  try { S.lite = Q.get('tier') === 'lite' || !!(P && P.OlyPerf && P.OlyPerf.tier === 'lite'); } catch (e) { S.lite = Q.get('tier') === 'lite'; }
+  try { if (!Q.has('tier') && P && P.OlyPerf && P.OlyPerf.tier === 'lite') S.tier = 1; } catch (e) { /* */ }   // the page already runs lite
   resize();
   try { S.g = mkBatch(S.G, 512); } catch (e) { console.warn(e); done('no webgl'); return; }
   const ctx = {
@@ -398,9 +426,9 @@ export async function run(def) {
   if (!data) { done('no data'); return; }
   try { S.sc = def.build(ctx, data); } catch (e) { console.error('intro: build failed', e); done('build'); return; }
   if (!S.sc || finished) { done('nothing to show'); return; }
-  S.dur = S.sc.dur || def.dur; S.still = S.sc.still > 0 ? S.sc.still : Infinity;
-  /* warm up while hidden: every program runs once, every buffer is filled, the GPU finishes, then the first picture is t = 0 */
-  try { render(S.dur * 0.55); render(0); const gl = S.G.gl, px = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } catch (e) { console.warn(e); done('warm-up'); return; }
+  S.dur = S.sc.dur || def.dur; S.still = S.sc.still > 0 ? S.sc.still : Infinity; S.busy = S.sc.busy > 0 ? Math.min(S.sc.busy, S.dur) : S.dur * 0.3;
+  /* warm up while hidden (every program, every buffer), time the busy frame, pick the tier; the first picture is t = 0 */
+  try { if (REC) { render(S.busy); render(0); gsync(); } else warm(); } catch (e) { console.warn(e); done('warm-up'); return; }
   W.addEventListener('resize', resize);
 
   if (REC) { W.F = (t) => render(t); root.style.visibility = ''; render(0); W.READY = true; return; }
@@ -414,18 +442,31 @@ export async function run(def) {
   root.addEventListener('pointerdown', onSkip);
   DOC.addEventListener('keydown', (e) => { if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') { if (!finished && DOC.activeElement !== again) onSkip(e); } });
   again.addEventListener('click', () => {
-    finished = false; again.hidden = true; skip.hidden = false; skip.style.opacity = ''; root.style.transition = 'none'; root.style.opacity = '1'; S.lo = -1; S.t0 = 0; S.frames = 0; S.held = false;
+    finished = false; again.hidden = true; skip.hidden = false; skip.style.opacity = ''; root.style.transition = 'none'; root.style.opacity = '1'; S.lo = -1; S.t0 = 0; S.frames = 0; S.held = false; lastNow = 0;
     requestAnimationFrame(loop);
   });
 
-  let slow = 0, last = 0;
+  let lastNow = 0, nd = 0, judged = S.tier >= 2 || Q.has('tier');
+  const dts = new Float64Array(64);
   function loop(now) {
     if (finished || S.t0 < 0) return;
-    if (!S.t0) { S.t0 = now; if (safety) clearTimeout(safety); root.style.visibility = ''; say('intro-start'); }
-    const t = (now - S.t0) / 1000;
-    /* an older phone: the first frames are slow -> a lighter canvas (dpr 1.5); text stays crisp (DOM) */
-    if (!S.lite && S.frames > 3 && S.frames < 24) { if (now - last > 26) slow++; if (slow >= 8) { S.lite = true; resize(); } }
-    S.frames++; last = now;
+    /* the clock starts NOW (performance.now), not at this frame's rAF time stamp: after a long task that stamp is the frame's begin
+       time from before it, and the film would jump ahead by the task's length on its second frame */
+    if (!S.t0) {
+      S.t0 = performance.now(); if (safety) clearTimeout(safety); root.style.visibility = '';
+      W.__intro = { t0: S.t0, tier: S.tier, warmMs: S.warmMs }; say('intro-start');
+    }
+    const t = Math.max(0, (now - S.t0) / 1000);
+    /* the safety net while it plays: a median frame over 40 ms (under 25 fps) between 0.2 s and 1.2 s -> one tier down, once (a lighter
+       canvas; text stays crisp: DOM). A steady 30 fps screen (33 ms: Low Power Mode) keeps its tier: fewer pixels would only be softer */
+    if (!judged && lastNow && t > 0.2) {
+      dts[nd++] = now - lastNow;
+      if (nd >= 16 || t > 1.2) {
+        judged = true; const a = dts.subarray(0, nd).sort();
+        if (a[nd >> 1] > 40 && S.tier < 2) { S.tier++; resize(); W.__intro.tier = S.tier; }
+      }
+    }
+    S.frames++; lastNow = now;
     render(t, true);
     if (t >= S.dur) { finish(false); return; }
     requestAnimationFrame(loop);

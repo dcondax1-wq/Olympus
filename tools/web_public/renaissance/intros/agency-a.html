@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ag-nonav>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,10 +12,16 @@
      the owner's OK lift out of it, one mark each; they drop into the first-year total if all sign. Then the card shrinks into the
      page's own status card, in its place, and the intro dissolves into the page. Theme-native, dark and light. Kit: dash-kit.js. -->
 <style>html,body{margin:0;height:100%;overflow:hidden}</style>
+<link rel="modulepreload" href="dash-kit.js">
+<link rel="modulepreload" href="../agencybotcore.js?v=1">
+<script>/* the page's live module (agencybot.js: window.AGENCYBOT) is the source; only while it is not up, the file starts with the document */
+(function () { try { var A = window.parent !== window ? window.parent.AGENCYBOT : null;
+  window.__introData = A && A.ready && A.ready() ? null : fetch(new URL('../agency_bot.json', location.href).href, { cache: 'no-cache' })
+    .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { window.__introData = null; } })();</script>
 </head>
 <body>
 <script type="module">
-import { run, H, THEME, OUT, page, rgba, mix, mixTo, css, getJSON } from './dash-kit.js';
+import { run, H, THEME, OUT, page, rgba, mix, mixTo, css, getJSON, within } from './dash-kit.js';
 import * as AG from '../agencybotcore.js?v=1';
 
 const DARK = THEME === 'dark';
@@ -31,7 +37,10 @@ const fmt = (n) => Math.round(n).toLocaleString('en-US');
 async function load(ctx) {
   let m = null;
   try { const A = ctx.P && ctx.P.AGENCYBOT; if (A && A.ready && A.ready()) m = A.model(); } catch (e) { m = null; }
-  if (!m || !m.ok) { const doc = await getJSON(new URL('../agency_bot.json', location.href).href, ctx.left(), 'no-cache'); m = doc ? AG.buildModel(doc, new Date()) : null; }
+  if (!m || !m.ok) {
+    const doc = window.__introData ? await within(window.__introData, ctx.left()) : await getJSON(new URL('../agency_bot.json', location.href).href, ctx.left(), 'no-cache');
+    m = doc ? AG.buildModel(doc, new Date()) : null;
+  }
   if (!m || !m.ok || !m.pool || !(m.pool.businesses > 0)) return null;
   const site = (id) => { const s = (m.pool.site || []).find((x) => x.id === id); return s ? s.n : 0; };
   const p = m.pipeline || {};
@@ -216,7 +225,7 @@ function build(ctx, D) {
     legend.put(IX + ds + 7, PY + ySub + dy + 4 * (1 - kLg) - 4 * kLx + up, kLg * (1 - kLx) * fo);
   }
 
-  return { frame, dur, still: TL1, dispose: () => field.dispose() };              // from TL1 the canvas holds the landed card
+  return { frame, dur, still: TL1, busy: tB1 + 0.2, dispose: () => field.dispose() };   // still: the landed card; busy: the scan ring + dots
 }
 
 run({ id: 'agency', dur: 4.4, bg: { dark: '#0D0E14', light: '#F6F7FB' }, load, build });

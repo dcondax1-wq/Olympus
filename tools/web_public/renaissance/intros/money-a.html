@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ag-nonav>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -13,6 +13,11 @@
      turns solid and settles into the page's own "Real money / cash flow" panel, in its place, and the intro dissolves into the page.
      Theme-native: the page's own colours and background in dark and light. Kit + contract: dash-kit.js. -->
 <style>html,body{margin:0;height:100%;overflow:hidden}</style>
+<link rel="modulepreload" href="dash-kit.js">
+<link rel="modulepreload" href="../fincore.js?v=1">
+<script>/* the data starts with the document, not after the modules: the page's own file, as fresh as the page reads it (money.js) */
+try { window.__introData = fetch(new URL('../../money/truth.json?t=' + Math.floor(Date.now() / 60000), location.href).href, { cache: 'no-store' })
+  .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { window.__introData = null; }</script>
 </head>
 <body>
 <script type="module">
@@ -51,7 +56,8 @@ async function hider(ctx) {
 
 /* the page's own source: money/truth.json (the open sim / eval profit block), within the kit's 1.2 s budget; missing = no intro */
 async function load(ctx) {
-  const j = await getJSON(new URL('../../money/truth.json', location.href).href + '?t=' + Math.floor(Date.now() / 60000), ctx.left());
+  const j = window.__introData ? await within(window.__introData, ctx.left())
+    : await getJSON(new URL('../../money/truth.json', location.href).href + '?t=' + Math.floor(Date.now() / 60000), ctx.left());
   const O = j && isObj(j.open) ? j.open : null;
   if (!O || !Array.isArray(O.items)) return null;
   const hide = await hider(ctx);
@@ -273,7 +279,7 @@ function build(ctx, D) {
     for (let i = 0; i < CL.length; i++) CL[i].put(CL[i].x0, CL[i].y0 + 4 * (1 - kc2), kc2);
   }
 
-  return { frame, dur, still: Math.max(TL1, TL0 + 0.62) };                       // from here the canvas holds the landed panel
+  return { frame, dur, still: Math.max(TL1, TL0 + 0.62), busy: 0.5 };            // still: the canvas holds the landed panel; busy: lines + scan
 }
 
 run({ id: 'money', dur: 4.5, bg: { dark: '#000000', light: '#FFFFFF' }, load, build });
