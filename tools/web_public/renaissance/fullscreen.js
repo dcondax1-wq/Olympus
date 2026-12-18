@@ -14,7 +14,7 @@
   try {
     sa = navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches);
     if (sa && window.top === window && !/[?&]stay=1/.test(location.search)) {
-      var home = function () { if (!/\/home\.html$/.test(location.pathname)) location.replace('home.html'); };
+      var home = function () { if (!/\/home\.html$/.test(location.pathname)) { try { sessionStorage.setItem('ren.launch', '1'); } catch (e) {} location.replace('home.html'); } };   /* ren.launch: Home plays the intro (forge.js) */
       if (fresh) home();
       document.addEventListener('visibilitychange', function () {
         try {

@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olympus">
-<script src="fullscreen.js?v=6" defer></script>
+<script src="fullscreen.js?v=7" defer></script>
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <title>Olympus HQ</title>
@@ -23,12 +23,16 @@
 <link rel="stylesheet" href="pulse.css?v=4">
 <link rel="stylesheet" href="home8.css?v=3">
 <link rel="stylesheet" href="emblem.css?v=2">
-<style>/* THE OPENING FILM (owner's pick 12-16: intro 3 'Neural Cascade', from real NQ bars; tools/films/i3.html): full screen over Home, then fades to Home. */
+<style>/* THE APP-OPEN INTRO (owner 12-18 14:12 ET): one film sized for his iPhone, his song over it, nothing written on it. */
 #forge{position:fixed;inset:0;z-index:2147483000;background:#000;opacity:1;transition:opacity .45s ease;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #forge[hidden]{display:none}
-#forge video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#forge video,#forge img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#forge img{display:none}
+#forge.fb video{display:none}
+#forge.fb img{display:block}
 #forge.out{opacity:0;pointer-events:none}
 html.forge-on,html.forge-on body{overflow:hidden}
+@media (min-aspect-ratio:1/2){#forge video,#forge img{object-fit:contain}}   /* the film is iPhone-shaped (1080 x 2348): a wider screen shows all of it */
 </style>
 </head>
 <!-- Home "8 · Today's timeline" (day-home8 2026-12-10, the owner's pick; gray theme with a mountain, this page only).
@@ -38,38 +42,8 @@ html.forge-on,html.forge-on body{overflow:hidden}
      Every number comes from a published file (ren-live.js, fincore.js, actcore.js) or from what the owner entered on money.html;
      a part with no data says so. Simulated (MFFU sim / eval) profit has its own box and is never in a money total. -->
 <body class="t-obsidian ob2" data-page="home8">
-<div id="forge" hidden aria-hidden="true"><video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback></video></div>
-<script>/* THE OPENING FILM (owner's pick 12-16: intro 3 'Neural Cascade'; was 'Olympus Forge' 12-14): 7 s, once per launch (sessionStorage ren.forge), three quick taps skip it (no words on screen; owner 12-18),
-   never with reduced motion, never inside a frame or under automation; ?intro=1 plays it again, ?intro=0 never.
-   It never holds Home back: autoplay refused (Low Power Mode), a load error or not started in 2.5 s = straight to Home; hard stop 9 s. */
-(function () {
-  var d = document, el = d.getElementById('forge'), q = location.search, S = null;
-  if (!el) return;
-  try { S = window.sessionStorage; } catch (e) {}
-  try {
-    var force = /[?&]intro=1(&|$)/.test(q);
-    if (/[?&]intro=0(&|$)/.test(q) || window.top !== window) return;
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (!force && (navigator.webdriver || (S && S.getItem('ren.forge')))) return;
-    if (S) S.setItem('ren.forge', '1');
-  } catch (e) { return; }
-  var v = el.querySelector('video'), done = false;
-  function end() {
-    if (done) return; done = true; el.classList.add('out');
-    setTimeout(function () { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} if (el.parentNode) el.parentNode.removeChild(el); d.documentElement.classList.remove('forge-on'); }, 460);
-  }
-  el.hidden = false; d.documentElement.classList.add('forge-on');
-  v.addEventListener('ended', end); v.addEventListener('error', end);
-  var taps = [];  /* three quick taps (within 1 s) skip; nothing is written on screen (owner 12-18) */
-  function tap(e) { var n = Date.now(); if (e && e.cancelable) e.preventDefault(); taps.push(n); taps = taps.filter(function (x) { return n - x < 1000; }); if (taps.length >= 3) end(); }
-  el.addEventListener('pointerup', tap);
-  d.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') end(); });
-  v.src = 'assets/olympus-cascade.mp4?v=2';
-  try { var p = v.play(); if (p && p.catch) p.catch(end); } catch (e) { end(); }
-  setTimeout(function () { if (!done && (v.paused || v.currentTime < 0.05)) end(); }, 2500);
-  setTimeout(end, 9000);
-})();
-</script>
+<div id="forge" hidden aria-hidden="true"><video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback></video><img alt="" decoding="async"></div>
+<script src="forge.js?v=1"></script><!-- the app-open intro, every open (owner 12-18): the same one as Home -->
 <main class="h8-page">
 
   <!-- FIRST SCREEN -->

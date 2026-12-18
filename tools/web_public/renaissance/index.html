@@ -5,7 +5,9 @@
 <script>/* HOME FIRST (day-w1211-dash-entry 2026-12-11, owner: "when I open it, it should open on the home page, and then I can go"): this opener page goes
    straight to Home (home.html) and the opening film never delays it. ?stay=1 keeps the opener, ?intro=1 plays the film here; never inside a frame. */
 (function () { try { if (window.top !== window || /[?&](stay|intro)=1(&|$)/.test(location.search)) return;
-  window.__renHome = 1; location.replace('home.html' + location.hash); } catch (e) {} })();</script>
+  window.__renHome = 1;
+  try { var r = document.referrer; if (!r || new URL(r).origin !== location.origin) sessionStorage.setItem('ren.launch', '1'); } catch (e) {}   /* an app start (old icon): Home plays the intro */
+  location.replace('home.html' + location.hash); } catch (e) {} })();</script>
 <script>/* THE OPENING FILM (night-d-intro 2026-12-10): <= 2.2 s, once per launch (sessionStorage), never with reduced motion (pulse.css html.ri).
    Skip (owner 2026-12-18: "don't have the tap to skip showing ... if I tap 3 times then it skips with no message on the screen"): nothing on
    screen says skip; three quick taps (each within 450 ms of the last, all inside 1 s) or a key end it; one or two taps do nothing, and no
@@ -37,7 +39,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olympus">
-<script src="fullscreen.js?v=6" defer></script>
+<script src="fullscreen.js?v=7" defer></script>
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <title>Olympus</title>

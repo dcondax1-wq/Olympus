@@ -312,6 +312,6 @@
 /* Always opens on Home in the installed app (day-w1213-entry; see renaissance/fullscreen.js 3): fresh launch / 10+ min away -> Home. */
 (function(){try{if(window.__olyHG)return;window.__olyHG=1;var L=location,S=sessionStorage,K='olympus.away.at',s=(document.currentScript||{}).src;
 if(!s||!(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches)||window.top !== window||/[?&]stay=1/.test(L.search)||/\/(kalshi|renaissance)\//.test(L.pathname))return;
-var go=function(){L.replace(new URL('../renaissance/home.html',s).href)};
+var go=function(){try{sessionStorage.setItem('ren.launch','1')}catch(e){}L.replace(new URL('../renaissance/home.html',s).href)};
 if(!S.getItem('olympus.home.v1')){S.setItem('olympus.home.v1','1');if(!L.hash&&!/\/jarvis\//.test(L.pathname))return go()}
 document.addEventListener('visibilitychange',function(){try{if(document.visibilityState==='hidden')return S.setItem(K,''+Date.now());var t=+S.getItem(K)||0;S.removeItem(K);if(t&&Date.now()-t>=6e5)go()}catch(e){}})}catch(e){}}());
