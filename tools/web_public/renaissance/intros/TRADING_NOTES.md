@@ -20,7 +20,7 @@ Key frames (390x844 at 2x, WebP): `research/design/1217/intro_shots/trading-a-1.
 - **Honest variance:** the PC report has two copies. The full live report lists every account (5 today); the slimmer cloud copy can arrive first and list only Zlarior and ATLAS. C shows whichever arrives inside the 1.2 s limit, so on some opens it shows 2 lights, not 5.
 
 ## How it plugs in (for the lead)
-- `intros/trading-<a|b|c>.html?theme=dark|light`. Framed, it posts `{dr:'intro-start'}` on its first drawn frame and `{dr:'intro-done', id}` at the end, on a tap / Skip, or at once when there is reduced motion, no WebGL, no bars, or no frame within 3 s. Both go to `location.origin`.
+- `intros/trading-<a|b|c>.html?theme=dark|light`. Framed, it posts `{dr:'intro-start'}` on its first drawn frame and `{dr:'intro-done', id}` at the end, on three quick taps / Esc, or at once when there is reduced motion, no WebGL, no bars, or no frame within 3 s. Both go to `location.origin`.
 - **The frame box must be transparent** (not black like data.html's `.dt-intro`). The intro dissolves itself over its last 0.32 s to transparent, so the page underneath shows through. Then the box can simply be removed on `intro-done`; a 0.3 s fade is harmless. A working harness: `intros/_handoff.html?id=trading-a&theme=dark` (the real trading.html in a frame, with the intro framed over it the data.html way). It is a dev test page, linked from nowhere.
 - `?theme=light`: the last 0.36 s fades through the light page colour `#f3f2ef` (a guess: trading.html has no light theme yet), then dissolves. Change `PAGE_BG` in `trading-kit.js` if the real light colour differs.
 - The hand-off targets are the page's measured spots: header `NQ …` at the column's left, 18 px down; bot-light dot 18 px in, 114 px down; the mountain peak at about 50% x 23.5% (portrait). The column is 24 px sides, 552 px max on wide screens. If trading.html's layout moves, these numbers move with it (A: `want`, C: `DOT`, all: `ctx.col()`).
@@ -33,7 +33,7 @@ Key frames (390x844 at 2x, WebP): `research/design/1217/intro_shots/trading-a-1.
 ## Checked
 - Every example in `?rec=1` at 390x844, every 0.4 s, looked at frame by frame. There were four or more look-and-fix passes each, plus 1280x800 frames.
 - Hand-off over the real trading.html (dark), and over the light page colour (light): it dissolves cleanly, the header label lands on the page's own, and the messages arrive in order.
-- Reduced motion (done at once), tap to skip, standalone Play again, Skip button 88x46 at the bottom centre. No page errors. The only console errors are the 404s for `home.json` / `money/truth.json`, which are not in this checkout (trading.html gets the same here).
+- Reduced motion (done at once), three quick taps skip (owner 2026-12-18: no Skip button, no "tap to skip" anywhere; one or two taps do nothing), standalone Play again. No page errors. The only console errors are the 404s for `home.json` / `money/truth.json`, which are not in this checkout (trading.html gets the same here).
 - The theme guard and the privacy guard tests pass.
 
 ## Unfinished / to know

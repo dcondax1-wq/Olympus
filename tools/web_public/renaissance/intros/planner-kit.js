@@ -4,7 +4,9 @@
  * Contract (the lead's brief, 12-17):
  *  - framed (window.parent !== window): {dr:'intro-start'} on the first drawn frame, {dr:'intro-done', id} at the end or on a skip
  *    (targetOrigin location.origin). Standalone: a "Play again" button at the end.
- *  - tap anywhere skips; a real Skip button (44 px, bottom centre, above the home indicator); the film itself is aria-hidden.
+ *  - skip (owner 2026-12-18: "don't have the tap to skip showing ... if I tap 3 times then it skips with no message on the screen"):
+ *    nothing on screen says skip; three quick taps (each within 450 ms of the last, all inside 1 s) end it silently, one or two do
+ *    nothing; Esc too. The film itself is aria-hidden.
  *  - prefers-reduced-motion: nothing drawn, intro-done at once. No WebGL, or no first frame within 3 s: intro-done.
  *  - ?theme=light|dark (else the framing page's data-theme, else light). ?rec=1 film mode: no rAF, window.F(t) draws exactly time t,
  *    window.READY once fonts + scene are up. Visuals never read Math.random / Date.now / performance.now: the real date is read ONCE
@@ -180,14 +182,14 @@ export function glowTex() {
 /* ---------------------------------------------------------------------------------------------------------------- the stage + the clock */
 const CSS = `
 .pi-root{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;z-index:2147483000;overflow:hidden;background:var(--pi-bg);
-  transition:opacity .32s cubic-bezier(.215,.61,.355,1);-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}
+  transition:opacity .32s cubic-bezier(.215,.61,.355,1);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .pi-root.is-out{opacity:0;pointer-events:none}
 .pi-root canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
-.pi-skip,.pi-again{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 22px);min-width:88px;min-height:44px;
+.pi-again{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 22px);min-width:88px;min-height:44px;
   padding:0 20px;border-radius:22px;font:500 15px/1 ${FONT};letter-spacing:0;cursor:pointer;border:1px solid var(--pi-btn-line);
   background:var(--pi-btn-bg);color:var(--pi-btn-ink);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
   transition:opacity .3s ease}
-.pi-skip:focus-visible,.pi-again:focus-visible{outline:2px solid var(--pi-accent);outline-offset:3px}
+.pi-again:focus-visible{outline:2px solid var(--pi-accent);outline-offset:3px}
 .pi-again{z-index:2}
 .pi-done-note{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);text-align:center;font:450 15px/21px ${FONT};color:var(--pi-text2)}
 `;
@@ -215,8 +217,6 @@ export function boot(opts) {
   const glc = DOC.createElement('canvas'), ovc = DOC.createElement('canvas');
   glc.setAttribute('aria-hidden', 'true'); ovc.setAttribute('aria-hidden', 'true');
   root.append(glc, ovc);
-  const skip = DOC.createElement('button'); skip.type = 'button'; skip.className = 'pi-skip'; skip.textContent = 'Skip'; skip.setAttribute('aria-label', 'Skip the intro');
-  if (!REC) root.appendChild(skip);
   DOC.body.appendChild(root);
   DOC.documentElement.style.background = opts.startBg || PAL.bg;
   probeSafe();
@@ -287,7 +287,6 @@ export function boot(opts) {
     if (S.ended) return; S.ended = true;
     if (S.raf) cancelAnimationFrame(S.raf);
     if (!skipped && S.film) draw(DUR, 0);               // the landing frame exactly
-    skip.style.opacity = '0'; skip.tabIndex = -1;
     root.classList.add('is-out');
     done();
     setTimeout(() => {
@@ -297,7 +296,6 @@ export function boot(opts) {
         root.classList.remove('is-out'); glc.style.opacity = '0'; root.style.cursor = 'default';
         root.style.setProperty('--pi-bg', PAL.bg); DOC.documentElement.style.background = PAL.bg;
         og.setTransform(ctx.odpr, 0, 0, ctx.odpr, 0, 0); og.clearRect(0, 0, S.w, S.h); drawHeader(og, ctx.target, 1);   // the page's header, as it lands
-        skip.remove();
         const again = DOC.createElement('button'); again.type = 'button'; again.className = 'pi-again'; again.textContent = 'Play again';
         again.addEventListener('click', (e) => { e.stopPropagation(); location.reload(); });
         root.appendChild(again); again.focus();
@@ -326,9 +324,17 @@ export function boot(opts) {
       }
     } catch (e) { /* the loop draws anyway */ }
     const safety = setTimeout(() => { if (!S.first) finish(true); }, 3000);
-    root.addEventListener('click', () => finish(true));
-    skip.addEventListener('click', (e) => { e.stopPropagation(); finish(true); });
-    DOC.addEventListener('keydown', (e) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); finish(true); } });
+    /* three quick taps skip (owner 12-18): each within 450 ms of the last, all inside 1 s; one or two do nothing */
+    let taps = [];
+    root.addEventListener('pointerdown', (e) => {
+      if (S.ended || e.isPrimary === false) return;
+      const n = e.timeStamp || performance.now();
+      if (taps.length && n - taps[taps.length - 1] > 450) taps = [];
+      taps.push(n);
+      while (n - taps[0] > 1000) taps.shift();
+      if (taps.length >= 3) { taps = []; finish(true); }
+    });
+    DOC.addEventListener('keydown', (e) => { if (!S.ended && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); finish(true); } });
     W.addEventListener('resize', resize);
     let judged = S.tier >= 2 || Q.has('tier'); const dts = [];
     const loop = (now) => {

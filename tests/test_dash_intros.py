@@ -15,10 +15,18 @@ d. under a film the page's own endless motion holds still (renaissance/hud.js lo
 e. no account money in a film (owner 2026-12-18: "The effects should not show any of my live balances / to pass numbers. Only the dashboards
    itself should show it."): no intro or kit formats dollars, Trading draws no progress arc, Money no total / rows / payout beat,
    Agency no first-year beat, the JARVIS kit hands the film no account arcs.
+f. the silent skip (owner 2026-12-18: "anywhere in intros don't have the tap to skip showing, have a thing if I tap 3 times then it skips
+   with no message on the screen showing"): static, no kit or intro page makes a Skip button or says "tap to skip" (the frame titles too),
+   each kit (and the opener, the Data room reel, the NQ deck film, the Home film) counts three quick taps (450 ms apart at most, all inside
+   1 s) on pointerdown only; browser (390x844, touch), one intro per kit that plays in this checkout: nothing visible says skip, one tap
+   and a double tap leave it playing, three quick taps end it at once.
+
+    python -X utf8 -m tests.test_dash_intros [--static]      (the browser part about 1 min)
 """
 import os
 import re
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from tests import agora_kit as AK  # noqa: E402
@@ -99,7 +107,103 @@ def no_money():
     check("e. JARVIS kit: no account arcs, balance or to-go handed to the film", "d.arcs" not in jk and "F.lit" not in jk and "F.atlas" not in jk)
 
 
+def silent_skip():
+    """f. static: no Skip anywhere in the intros, three quick taps in every player."""
+    kits = {k: read("intros", k) for k in ("dash-kit.js", "trading-kit.js", "planner-kit.js", "jarvis-kit.js")}
+    pages = sorted(f for f in os.listdir(os.path.join(REN, "intros")) if f.endswith(".html"))
+    code = lambda t: re.sub(r"(?m)^\s*//.*$", "", re.sub(r"/\*.*?\*/|<!--.*?-->", "", t, flags=re.S))   # what runs / shows, not the notes
+    shows = [f for f in pages + list(kits) if re.search(r"textContent\s*=\s*['\"]Skip|tap to skip|>\s*Skip\s*<|aria-label', 'Skip", code(read("intros", f)), re.I)]
+    check(f"f. no Skip button and no 'tap to skip' in any intro or kit ({len(pages)} pages, {len(kits)} kits)", not shows, shows)
+    three = [k for k, t in kits.items() if not ("> 450" in t and "> 1000" in t and ("taps.length >= 3" in t or "taps.length < 3" in t)
+                                                and "'pointerdown'" in t and "isPrimary === false" in t)]
+    check("f. every kit skips on three quick taps (pointerdown, 450 ms apart at most, all inside 1 s, a second finger is no tap)", not three, three)
+    clicks = [k for k, t in kits.items() if re.search(r"(?:root|UI\.root)\.addEventListener\('(?:click|pointerdown)', (?:onSkip|\(\) => (?:finish|end)\(true\))\)", t)]
+    check("f. no kit skips on a single tap any more", not clicks, clicks)
+    touch = all(x in kits["dash-kit.js"] + kits["trading-kit.js"] for x in ("#di { position: fixed; inset: 0; overflow: hidden; will-change: opacity; touch-action: manipulation;",
+                                                                             "transition: opacity .25s ease-out; touch-action: manipulation; }"))
+    check("f. the tap surfaces never zoom on a double tap (touch-action manipulation / none)",
+          touch and "touch-action:manipulation" in kits["planner-kit.js"] and "touch-action: none" in kits["jarvis-kit.js"])
+    js, dh, idx = read("intro.js"), read("data.html"), read("index.html")
+    check("f. the frames say no skip: intro.js titles its frame 'Intro', data.html 'Data room intro', and both frame boxes take no double-tap zoom",
+          "fr.title = 'Intro';" in js and "fr.title = 'Data room intro';" in dh and "skip" not in (js + dh).lower().replace("olyintro = { skip: end }", "")
+          .replace("nothing on screen says skip", "").replace("three quick taps skip silently", "") and "touch-action:manipulation" in js and "touch-action: manipulation" in dh)
+    core, css = read("dataroom", "core.js"), read("dataroom", "dataroom.css")
+    check("f. the Data room reel: no Skip on its button (hidden while it plays), a touch / swipe never ends it, three quick taps do; the feed holds still under it",
+          "'Skip'" not in core and "rb.textContent = 'Reel';" in core and "if (!S.reel && S.playing) stopPlay();" in core and "taps.length >= 3) { taps = []; endReel(); }" in core
+          and ".dr-reeling .dr-play, .dr-reeling .dr-reel { visibility: hidden; }" in css and ".dr-reeling .dr-scroll { overflow-y: hidden; touch-action: none; }" in css)
+    check("f. the opener (renaissance/index.html): no 'Tap to skip' hint, three quick taps or a key end it, no tap's click opens a door",
+          "Tap to skip" not in idx and "ri-skip" not in idx and "ri-skip" not in read("pulse.css") and "addEventListener('pointerdown', tap, true)" in idx
+          and "if (taps.length >= 3) skip(); else eatClick();" in idx)
+    with open(os.path.join(AK.WEB, "nq", "x-film.js"), encoding="utf-8") as f:
+        xf = f.read()
+    with open(os.path.join(AK.WEB, "olympus", "supercore.js"), encoding="utf-8") as f:
+        sc = f.read()
+    check("f. the NQ deck film and the Home film draw no 'TAP TO SKIP'; three quick taps skip them (pointerdown only, no click)",
+          all("TAP TO SKIP'" not in t and "el.addEventListener('pointerdown', tap);" in t and "addEventListener('click', skip)" not in t
+              and "if (taps.length >= 3) { taps = []; skip(e); }" in t for t in (xf, sc)))
+
+
+# one wired intro per kit that plays in this checkout (money-a needs money/truth.json, which only the PC publishes: it ends at once here)
+PLAY = ("planner-b", "trading-c", "jarvis-a", "agency-a")
+ENDED = """() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Play again');
+  if (!b) return false; const cs = getComputedStyle(b); return !b.hidden && cs.display !== 'none' && cs.visibility !== 'hidden'; }"""
+SAYS_SKIP = """() => [...document.querySelectorAll('body *')].filter((e) => { const cs = getComputedStyle(e);
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && e.getClientRects().length; })
+  .filter((e) => /skip/i.test([...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ') + ' '
+    + (e.getAttribute('aria-label') || '') + ' ' + (e.getAttribute('title') || ''))).map((e) => e.tagName + '#' + e.id + '.' + e.className)"""
+
+
+def silent_skip_browser():
+    """f. browser: per kit, nothing on screen says skip, one tap leaves the film playing, three quick taps end it at once."""
+    try:
+        import playwright  # noqa: F401
+    except ImportError:
+        check("f. browser part skipped: no Playwright", True)
+        return
+    srv, origin = AK.serve()
+    try:
+        with AK.browser() as br:
+            for iid in PLAY:
+                ctx, p, errs, _seen, _off = AK.page(br, origin)
+                p.goto(f"{origin}/renaissance/intros/{iid}.html?theme=dark")
+                try:
+                    p.wait_for_function("window.__intro && window.__intro.t0 > 0", timeout=30000, polling=50)
+                except Exception:
+                    check(f"f. {iid}: the film starts in this browser", False, p.evaluate("document.documentElement.getAttribute('data-intro-end')"))
+                    ctx.close()
+                    continue
+                says = p.evaluate(SAYS_SKIP)
+                p.touchscreen.tap(195, 422)                     # one tap ...
+                p.wait_for_timeout(600)
+                one = p.evaluate(ENDED)
+                p.touchscreen.tap(195, 422)                     # ... then a double tap (600 ms later: a new count)
+                p.touchscreen.tap(195, 422)
+                p.wait_for_timeout(600)
+                one = one or p.evaluate(ENDED)
+                at = p.evaluate("(performance.now() - window.__intro.t0) / 1000")
+                t0 = time.time()
+                for _ in range(3):
+                    p.touchscreen.tap(195, 422)
+                try:
+                    p.wait_for_function(ENDED, timeout=3000, polling=30)
+                    took, ended = time.time() - t0, True
+                except Exception:
+                    took, ended = time.time() - t0, False
+                film = p.evaluate("(performance.now() - window.__intro.t0) / 1000")
+                why = p.evaluate("document.documentElement.getAttribute('data-intro-end')")
+                check(f"f. {iid}: nothing on screen says skip, one tap and a double tap leave it playing, three quick taps end it at once (film at {film:.1f} s of 4.2+)",
+                      not says and not one and ended and took < 1.6 and film < 3.9 and why in (None, "skip"), (says, one, round(at, 2), ended, round(took, 2), round(film, 2), why))
+                real = [e for e in errs if "404" not in e and "Failed to load resource" not in e]
+                check(f"f. {iid}: 0 page errors", not real, real[:3])
+                ctx.close()
+    finally:
+        srv.shutdown()
+
+
 if __name__ == "__main__":
     static()
     no_money()
+    silent_skip()
+    if "--static" not in sys.argv:
+        silent_skip_browser()
     AK.finish()

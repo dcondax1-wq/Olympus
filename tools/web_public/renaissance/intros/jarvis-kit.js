@@ -2,8 +2,9 @@
  * Shared by intros/jarvis-a.html (Reactor boot), jarvis-b.html (Voice) and jarvis-c.html (Neural link). Each page calls
  *   run({ id, length, bloom, build(ctx) }) ; build returns { scene, camera?, update(t, ctx), dispose? }.
  * The kit owns: ONE three.js renderer + EffectComposer (RenderPass + UnrealBloomPass, MSAA on WebGL2), the perf tiers (below), the
- * clock (seconds since the first moving frame), the Skip button, tap to
- * skip, the parent messages ({dr:'intro-start'} / {dr:'intro-done', id}), the end (a 350 ms fade; light theme: a wipe through the light
+ * clock (seconds since the first moving frame), the silent skip (owner 2026-12-18: "don't have the tap to skip showing ... if I tap 3
+ * times then it skips with no message on the screen": nothing on screen says skip; three quick taps, each within 450 ms of the last and
+ * all inside 1 s, end it; one or two do nothing; Esc too), the parent messages ({dr:'intro-start'} / {dr:'intro-done', id}), the end (a 350 ms fade; light theme: a wipe through the light
  * page colour first, around the page's dark HUD card), "Play again" when not framed, reduced motion (nothing drawn, done at once), the safety exits (no WebGL, no first
  * frame in 3 s) and the film mode (?rec=1: no requestAnimationFrame; window.F(t) draws exactly time t; window.READY once ready).
  * Visuals never call Math.random / Date.now / performance.now: kit.rng(seed) and the t they are given. The real time is read ONCE.
@@ -200,7 +201,7 @@ const CSS = `
 html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: transparent; -webkit-tap-highlight-color: transparent; }
 html.standalone, html.standalone body { background: ${PAGE_BG[THEME]}; }
 #jx { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; background: #000; overflow: hidden; touch-action: none;
-  -webkit-user-select: none; user-select: none; cursor: pointer; }
+  -webkit-user-select: none; user-select: none; }
 #jx.is-out { transition: opacity var(--fade, .35s) cubic-bezier(.4, 0, .2, 1); opacity: 0; pointer-events: none; }
 #jx canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #jxText { position: absolute; inset: 0; pointer-events: none; color: #e6f7ff; font-family: 'JRajdhani', 'Inter', system-ui, sans-serif; }
@@ -227,7 +228,6 @@ html.standalone, html.standalone body { background: ${PAGE_BG[THEME]}; }
 #jxAgain { display: none; }
 html.ended #jxAgain { display: block; }
 html.rec .jx-btn { display: none !important; }
-html.ended #jxSkip { display: none; }
 html.light-end.ended.standalone, html.light-end.ended.standalone body { background: ${PAGE_BG.light}; }
 html.light-end.ended #jxAgain { background: #ffffff; color: #0b2233; border-color: #5a7486; }
 `;
@@ -241,11 +241,9 @@ function chrome() {
   const text = DOC.createElement('div'); text.id = 'jxText';
   const wipe = DOC.createElement('div'); wipe.id = 'jxWipe';
   root.append(cv, text, wipe); DOC.body.appendChild(root);
-  const skip = DOC.createElement('button'); skip.type = 'button'; skip.id = 'jxSkip'; skip.className = 'jx-btn'; skip.textContent = 'Skip';
-  skip.setAttribute('aria-label', 'Skip the JARVIS intro');
   const again = DOC.createElement('button'); again.type = 'button'; again.id = 'jxAgain'; again.className = 'jx-btn'; again.textContent = 'Play again';
-  DOC.body.append(skip, again);
-  return { root, cv, text, wipe, skip, again };
+  DOC.body.append(again);
+  return { root, cv, text, wipe, again };
 }
 
 /* ------------------------------------------------------------------ run */
@@ -260,7 +258,7 @@ export async function run(def) {
   try { renderer = new THREE.WebGLRenderer({ canvas: UI.cv, antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: REC }); }
   catch (e) { finishNow(); return; }
   if (!renderer.getContext()) { finishNow(); return; }
-  function finishNow() { UI.root.remove(); UI.skip.remove(); say('intro-done'); if (!FRAMED) { DOC.documentElement.classList.add('ended'); } }
+  function finishNow() { UI.root.remove(); say('intro-done'); if (!FRAMED) { DOC.documentElement.classList.add('ended'); } }
 
   renderer.setClearColor(0x000000, 1); renderer.outputColorSpace = THREE.SRGBColorSpace;
   /* tiers: 0 full (dpr <= 2, MSAA), 1 lite (dpr <= 1.5, no MSAA, smaller bloom), 2 lite 2 (dpr 1, quarter bloom: software GL) */
@@ -337,8 +335,6 @@ export async function run(def) {
     /* the end: the light theme wipes through the page colour, then the whole overlay fades (or holds the colour in film mode) */
     const wk = THEME === 'light' ? K.smooth(t, ctx.wipeAt, ctx.fadeAt) : 0, wv = wk ? wk.toFixed(3) : '0';
     if (UI.wipe._op !== wv) { UI.wipe._op = wv; UI.wipe.style.opacity = wv; }
-    const sv = wk ? (1 - wk).toFixed(3) : '';                           // Skip goes with the light wipe (a grey pill over the page colour else)
-    if (UI.skip._op !== sv) { UI.skip._op = sv; UI.skip.style.opacity = sv; }
     if (REC) UI.root.style.opacity = String((1 - K.smooth(t, ctx.fadeAt, LEN)).toFixed(3));
   }
 
@@ -362,9 +358,17 @@ export async function run(def) {
     } catch (e) { /* */ }
     built = null; UI.text.textContent = '';
   }
-  UI.skip.addEventListener('click', (e) => { e.stopPropagation(); end(true); });
-  UI.root.addEventListener('pointerdown', () => end(true));
-  DOC.addEventListener('keydown', (e) => { if (!ended && (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter')) { if (DOC.activeElement !== UI.skip) e.preventDefault(); end(true); } });
+  /* three quick taps skip (owner 12-18): each within 450 ms of the last, all inside 1 s; one or two do nothing */
+  let taps = [];
+  UI.root.addEventListener('pointerdown', (e) => {
+    if (ended || e.isPrimary === false) return;
+    const n = e.timeStamp || performance.now();
+    if (taps.length && n - taps[taps.length - 1] > 450) taps = [];
+    taps.push(n);
+    while (n - taps[0] > 1000) taps.shift();
+    if (taps.length >= 3) { taps = []; end(true); }
+  });
+  DOC.addEventListener('keydown', (e) => { if (!ended && (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); end(true); } });
   UI.again.addEventListener('click', () => location.reload());
 
   /* data: film mode waits (<= 1.2 s) so every frame is the same; live mode starts at once and uses the facts when they land */

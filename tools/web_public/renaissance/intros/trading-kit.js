@@ -8,9 +8,11 @@
  * Visuals never call Math.random / Date.now / performance.now: H.rng(seed) and the t they get, so every frame is reproducible.
  * Timeline: 0..dur. The kit owns the last OUT seconds (the hand-off): light theme first fades through the page colour, then the whole
  *   document dissolves (transparent behind, so a transparent frame shows the page itself), then {dr:'intro-done', id} goes to the parent.
- * Modes: framed (parent gets intro-start on the first drawn frame, intro-done at the end / on skip), standalone (a Play again button),
+ * Modes: framed (parent gets intro-start on the first drawn frame, intro-done at the end / on a skip), standalone (a Play again button),
  *   ?rec=1 film (no rAF; window.F(t) renders exactly t; window.READY when data + scene + fonts are up), ?theme=light|dark, ?tier=lite.
  * Safety: reduced motion, no WebGL, no bars, or no first frame within 3 s -> intro-done at once.
+ * Skip (owner 2026-12-18: "don't have the tap to skip showing ... if I tap 3 times then it skips with no message on the screen"): nothing
+ *   on screen says skip; three quick taps (each within 450 ms of the last, all inside 1 s) end it silently, one or two do nothing; Esc too.
  * Perf (12-18, owner: "a little laggy, quality could be better"): the clock starts only after a warm-up frame (every shader compiled,
  *   every texture and render target made, so the film never jumps at its start), and the tier is picked there, once, from a timed frame
  *   (full: dpr 2 + MSAA; lite: dpr 1.5; lite 2: dpr 1 for a very slow GPU). A steady 30 fps screen (Low Power Mode) keeps the full tier.
@@ -213,7 +215,7 @@ function css() {
   st.textContent = `
   html, body { margin: 0; height: 100%; overflow: hidden; background: ${FRAMED && !REC ? 'transparent' : PAGE_BG}; }
   body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #f4f2f8; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
-  #ti { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; background: #000; transition: opacity .25s ease-out; }
+  #ti { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; background: #000; transition: opacity .25s ease-out; touch-action: manipulation; }
   #ti canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   #ti-ov { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
   #ti-ov .tx { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform, opacity; opacity: 0; }
@@ -223,7 +225,6 @@ function css() {
     letter-spacing: .01em; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); cursor: pointer; z-index: 5; }
   .ti-btn:focus-visible { outline: 2px solid #f4f2f8; outline-offset: 3px; }
   .ti-btn[hidden] { display: none; }
-  #ti-skip { transition: opacity .25s ease-out; }
   html.ti-rec .ti-btn { display: none; }`;
   DOC.head.appendChild(st);
 }
@@ -279,6 +280,17 @@ function ctxOf() {
 const veil = (t) => (THEME === 'light' ? H.easeInOut(H.k(t, S.dur - OUT - VEIL, S.dur - OUT)) : 0);
 
 let finished = false, endT = 0;
+/* three quick taps skip (owner 12-18): each within 450 ms of the last, all inside 1 s; a second finger of the same touch is not a tap */
+let taps = [];
+function tap3(e) {
+  if (e && e.isPrimary === false) return false;
+  const n = (e && e.timeStamp) || performance.now();
+  if (taps.length && n - taps[taps.length - 1] > 450) taps = [];
+  taps.push(n);
+  while (n - taps[0] > 1000) taps.shift();
+  if (taps.length < 3) return false;
+  taps = []; return true;
+}
 function render(t) {
   const b = S.b, dur = S.dur;
   try { b.update(Math.min(t, dur)); } catch (e) { if (!S.err) { S.err = 1; console.error('intro: update failed', e); } }
@@ -292,8 +304,6 @@ function render(t) {
   setOp(S.veil, vk ? vk.toFixed(3) : '0');
   const o = 1 - H.easeInOut(H.k(t, dur - OUT, dur));
   setOp(S.root, o.toFixed(3));
-  const so = Math.min(o * o, 1 - vk);                               // the Skip button goes with the veil (light) and the dissolve
-  if (S.skip) setOp(S.skip, so < 1 ? so.toFixed(3) : '');
 }
 function setOp(e, v) { if (e._op !== v) { e._op = v; e.style.opacity = v; } }
 
@@ -326,8 +336,7 @@ function done(why) {
   say('intro-done');
   if (FRAMED) { setTimeout(cleanup, 600); return; }
   /* standalone: Play again */
-  const again = DOC.getElementById('ti-again'), skip = DOC.getElementById('ti-skip');
-  if (skip) skip.hidden = true;
+  const again = DOC.getElementById('ti-again');
   if (again && !REC) { again.hidden = false; again.focus({ preventScroll: true }); }
 }
 
@@ -340,13 +349,12 @@ export async function run(def) {
      them through the veil and the dissolve is a match (trading-c); else the veil covers everything */
   root.innerHTML = def.veilUnder ? '<canvas></canvas><div id="ti-veil"></div><div id="ti-ov"></div>' : '<canvas></canvas><div id="ti-ov"></div><div id="ti-veil"></div>';
   DOC.body.appendChild(root); S.root = root; S.veil = root.querySelector('#ti-veil');
-  const skip = DOC.createElement('button'); skip.type = 'button'; skip.className = 'ti-btn'; skip.id = 'ti-skip'; skip.textContent = 'Skip'; skip.setAttribute('aria-label', 'Skip the intro');
   const again = DOC.createElement('button'); again.type = 'button'; again.className = 'ti-btn'; again.id = 'ti-again'; again.textContent = 'Play again'; again.hidden = true;
-  DOC.body.append(skip, again); S.skip = skip;
+  DOC.body.append(again);
   if (REC) DOC.documentElement.classList.add('ti-rec');
 
   const rm = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (rm && !REC) { root.style.display = 'none'; skip.hidden = true; done('reduced motion'); return; }
+  if (rm && !REC) { root.style.display = 'none'; done('reduced motion'); return; }
 
   const safety = REC ? 0 : setTimeout(() => { if (!S.t0) done('no first frame'); }, 3000);
   try { mkRenderer(root.querySelector('canvas')); } catch (e) { console.warn('intro: no WebGL'); done('no webgl'); return; }
@@ -370,13 +378,12 @@ export async function run(def) {
 
   const finish = (fast) => {
     if (finished) return;
-    if (fast) { root.style.opacity = '0'; skip.style.opacity = '0'; setTimeout(() => done('skip'), 260); } else done('end');
+    if (fast) { root.style.opacity = '0'; setTimeout(() => done('skip'), 260); } else done('end');
   };
   const onSkip = (e) => { if (e) e.preventDefault(); if (S.t0) S.t0 = -1; finish(true); };
-  skip.addEventListener('click', onSkip);
-  root.addEventListener('pointerdown', onSkip);
+  root.addEventListener('pointerdown', (e) => { if (tap3(e)) onSkip(e); });   // three quick taps; one or two do nothing
   DOC.addEventListener('keydown', (e) => { if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') { if (!finished && DOC.activeElement !== again) onSkip(e); } });
-  again.addEventListener('click', () => { finished = false; again.hidden = true; skip.hidden = false; skip.style.opacity = ''; root.style.transition = 'none'; root.style.opacity = '1'; S.t0 = 0; S.frames = 0; requestAnimationFrame(loop); requestAnimationFrame(() => { root.style.transition = ''; }); });
+  again.addEventListener('click', () => { finished = false; again.hidden = true; taps = []; root.style.transition = 'none'; root.style.opacity = '1'; S.t0 = 0; S.frames = 0; requestAnimationFrame(loop); requestAnimationFrame(() => { root.style.transition = ''; }); });
 
   try { warm(); } catch (e) { /* the loop draws anyway */ }
   if (safety) clearTimeout(safety);                                    // the first frame is drawn

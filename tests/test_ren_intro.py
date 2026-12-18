@@ -4,7 +4,8 @@ the first screen of every launch) and renaissance/home.html (Home), shared parts
     python -X utf8 -m tests.test_ren_intro            (about 1 min; no network: every request off the local port is aborted or mocked)
 
 a. static: the film's script is the first script in <head> (once per launch = sessionStorage 'ren.intro', never with reduced motion, never
-   for an automated browser unless ?intro=1, ?intro=0 = never, ends by 2.25 s, a tap skips and its click opens nothing); pulse.css has the
+   for an automated browser unless ?intro=1, ?intro=0 = never, ends by 2.25 s, no "Tap to skip" hint (owner 12-18), three quick taps skip
+   it and no tap's click during it opens anything); pulse.css has the
    OLYMPUS NIGHT tokens and a reduced-motion block; both pages load pulse.css + pulse.js and link Ops to Bots HQ (bots.html; 12-18: never
    the retired aegis/ops.html); text only.
 b. node: ops() from the PC's live report (bot running / bars fresh / market closed / bars stale / NinjaTrader closed / armed n of m / old
@@ -12,7 +13,7 @@ b. node: ops() from the PC's live report (bot running / bars fresh / market clos
 c. browser on a FIXTURE PC report (made-up numbers): the opener and Home at 390 and 375 (0 page errors, no sideways scroll, 44 px taps on the
    money line + Ops, layout shift < 0.05), the money line shows the fixture's $ and state, Ops says the fixture's health and goes red on a stale
    feed, the last numbers are kept on the phone and shown as "Last seen" when the report does not load; the film plays (?intro=1), is over by
-   2.5 s, a tap skips it without opening a door, and reduced motion never plays it.
+   2.5 s, one tap leaves it playing (and opens nothing), three quick taps skip it without opening a door, and reduced motion never plays it.
 """
 from __future__ import annotations
 
@@ -56,8 +57,10 @@ def static():
     check("a. opener film: once per launch (sessionStorage 'ren.intro'), never with reduced motion or ?intro=0, an automated browser only with ?intro=1, over by 2.25 s",
           "S.getItem('ren.intro')" in first and "S.setItem('ren.intro', '1')" in first and "prefers-reduced-motion: reduce" in first and "intro=0" in first
           and "navigator.webdriver" in first and "intro=1" in first and "setTimeout(done, 2250)" in first)
-    check("a. opener film: a tap or a key skips it, and that tap's click opens nothing (eaten once)",
-          "addEventListener('pointerdown', skip, true)" in first and "addEventListener('keydown', skip, true)" in first and "e.preventDefault(); e.stopPropagation();" in first)
+    check("a. opener film: nothing on screen says skip (no 'Tap to skip' hint, owner 12-18); three quick taps or a key skip it; no tap's click during it opens anything",
+          "addEventListener('pointerdown', tap, true)" in first and "addEventListener('keydown', skip, true)" in first and "e.preventDefault(); e.stopPropagation();" in first
+          and "Tap to skip" not in idx and "ri-skip" not in idx and "ri-skip" not in css and "if (taps.length >= 3) skip(); else eatClick();" in first
+          and "n - taps[taps.length - 1] > 450" in first and "n - taps[0] > 1000" in first)
     check("a. pulse.css: graphite (violet retired 2026-12-15) (#121518, #2f3235, #3b3e41, #7a7d80, #f1c14b, #77db89, black), film keyframes, a reduced-motion block",
           all(c in css.lower() for c in ("#121518", "#2f3235", "#3b3e41", "#7a7d80", "#f1c14b", "#77db89", "#000")) and "@keyframes riArt" in css
           and "@media (prefers-reduced-motion: reduce)" in css and not re.search(r"#(8b5a2b|a0522d|6b8e23|808000|556b2f)", css, re.I))
@@ -231,9 +234,17 @@ def browser():
             p.goto(f"{origin}/renaissance/index.html?intro=1", wait_until="domcontentloaded")
             p.wait_for_timeout(300)
             box = p.evaluate("() => { const r = document.querySelector('.door').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }")
+            says = p.evaluate("/skip/i.test(document.body.innerText)")
             p.mouse.click(box[0], box[1])
+            p.wait_for_timeout(300)
+            check("c. opener: nothing on screen says skip, and one tap on a door during the film leaves it playing and opens nothing",
+                  not says and p.evaluate("document.documentElement.classList.contains('ri')") and "/renaissance/index.html" in p.url, (says, p.url))
+            p.goto(f"{origin}/renaissance/index.html?intro=1", wait_until="domcontentloaded")
+            p.wait_for_timeout(300)
+            for _ in range(3):
+                p.mouse.click(box[0], box[1])
             p.wait_for_timeout(400)
-            check("c. opener: a tap during the film skips it at once and opens nothing (still on the opener)",
+            check("c. opener: three quick taps on a door skip the film at once and open nothing (still on the opener)",
                   not p.evaluate("document.documentElement.classList.contains('ri')") and "/renaissance/index.html" in p.url, p.url)
             ctx.close()
             ctx, p, errs, seen, off = AK.page(br, origin, reduced=True, mock={TOPIC: good})

@@ -3,7 +3,8 @@
  *   <script src="intro.js?v=2" data-intro="intros/trading-b.html" data-intro-id="trading"></script>
  * It plays that intro full screen in a frame over the page the first time the tab opens after the app is launched (sessionStorage;
  * data-intro-every = every open, like the Data room). The intro is one of renaissance/intros/*.html: it posts {dr:'intro-start'} on its
- * first drawn frame and {dr:'intro-done', id} when it ends (the end, a tap, Skip, Reduce Motion, no WebGL), both to location.origin.
+ * first drawn frame and {dr:'intro-done', id} when it ends (the end, three quick taps, Esc, Reduce Motion, no WebGL), both to location.origin.
+ * Owner 2026-12-18: nothing on screen says skip (no button, no hint, not even the frame's title); three quick taps skip silently.
  * Until intro-start the cover is the page's own background colour (so the page never flashes first); then it turns transparent, because
  * every intro draws its own background and dissolves itself into the page underneath at the end. On intro-done the frame fades (0.35 s)
  * and is removed. A frame that never starts gives the page back after 3.5 s; nothing holds the page past 9 s.
@@ -29,7 +30,7 @@
 
   var theme = d.getAttribute('data-scheme') === 'light' ? 'light' : 'dark';
   var css = document.createElement('style');
-  css.textContent = '.oly-intro{position:fixed;inset:0;z-index:2147483000;background:var(--oly-intro-bg);transition:opacity .35s cubic-bezier(.215,.61,.355,1)}'
+  css.textContent = '.oly-intro{position:fixed;inset:0;z-index:2147483000;background:var(--oly-intro-bg);transition:opacity .35s cubic-bezier(.215,.61,.355,1);touch-action:manipulation}'
     + '.oly-intro.is-on{background:transparent}.oly-intro.is-out{opacity:0;pointer-events:none}'
     + '.oly-intro iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:transparent;color-scheme:normal}'
     + '@media (prefers-reduced-motion:reduce){.oly-intro{transition:none}}';
@@ -43,7 +44,7 @@
     if (m && (m[4] === undefined || +m[4] >= 0.99)) bg = c;
   } catch (e) { /* */ }
   box.style.setProperty('--oly-intro-bg', bg);
-  fr.title = 'Intro: tap to skip';
+  fr.title = 'Intro';
   fr.setAttribute('allowtransparency', 'true');
   fr.src = src + (src.indexOf('?') < 0 ? '?' : '&') + 'theme=' + theme;
   box.appendChild(fr);

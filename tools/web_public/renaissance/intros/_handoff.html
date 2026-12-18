@@ -1,7 +1,7 @@
 <!doctype html><html lang="en" data-ag-nonav><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>handoff test</title>
 <style>html,body{margin:0;height:100%;background:#0f1012} #page{position:fixed;inset:0;width:100%;height:100%;border:0}
-.dt-intro { position: fixed; inset: 0; z-index: 200; background: transparent; transition: opacity .3s cubic-bezier(.215,.61,.355,1); }
+.dt-intro { position: fixed; inset: 0; z-index: 200; background: transparent; transition: opacity .3s cubic-bezier(.215,.61,.355,1); touch-action: manipulation; }
 .dt-intro.is-out { opacity: 0; pointer-events: none; }
 .dt-intro iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: transparent; }
 </style></head><body>
@@ -13,7 +13,7 @@
   window.LOG = [];
   setTimeout(function () {
     var box = document.createElement('div'), fr = document.createElement('iframe'), done = false, began = false;
-    box.className = 'dt-intro'; box.id = 'dtIntro'; fr.title = 'Trading intro: tap to skip'; fr.src = id + '.html?theme=' + th;
+    box.className = 'dt-intro'; box.id = 'dtIntro'; fr.title = 'Trading intro'; fr.src = id + '.html?theme=' + th;
     fr.setAttribute('allowtransparency', 'true');
     box.appendChild(fr); document.body.appendChild(box);
     function end() { if (done) return; done = true; LOG.push('end ' + performance.now()); box.classList.add('is-out'); setTimeout(function () { box.remove(); LOG.push('removed'); }, 400); }

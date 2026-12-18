@@ -15,7 +15,8 @@
  *   once   once per New York day (the Gate's 'oly.homefx.day' key: the loader plays only when the page got html.hfx-intro) and ?intro=1
  *   never  reduced motion, LITE (jfx low), 3D Off (jfx off), ?intro=0, 'oly.intro' = 'off', 'oly.homefx' = 'off', the warp's own arrival,
  *          automation (navigator.webdriver) unless ?intro=1
- *   skip   a tap, Esc, Enter or Space; a hidden tab, the deadline timer or any error ends it. It never blocks Home and never throws.
+ *   skip   three quick taps (each within 450 ms of the last, all inside 1 s; one or two do nothing), Esc, Enter or Space; nothing on screen
+ *          says so (owner 2026-12-18: no "TAP TO SKIP"); a hidden tab, the deadline timer or any error ends it. Never blocks Home, never throws.
  *   state  window.__olySupercore = { state, frames, ms, why, gl, phase, lines, fps }.  ES5 (Safari 16).
  */
 (function () {
@@ -434,9 +435,6 @@
       vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.75)'); c.fillStyle = vg; c.fillRect(0, 0, VW, VH);
       drawWord(t, core);
       drawLog(t, 1 - sm(ramp(t, 4.9, 5.4)));
-      // the skip hint
-      var hk = sm(ramp(t, 0.8, 1.3)) * (1 - sm(ramp(t, 4.8, 5.2)));
-      if (hk > 0.01) { c.save(); c.textAlign = 'right'; c.font = '600 10px ' + MONO; c.fillStyle = rgba(LILAC, 0.55 * hk); c.fillText('TAP TO SKIP', VW - 16, SAFE_T + 26); c.restore(); }
       // 4. the shockwave opens onto the Home: a gold ring, and the film masked away inside it
       var hs = ramp(t, 5.25, 6.2);
       if (hs > 0) {
@@ -490,6 +488,15 @@
       tick();
     }, 180);
   }
+  var taps = [];
+  function tap(e) {   // three quick taps skip (owner 2026-12-18: no skip text on screen; one or two taps do nothing): each within 450 ms of the last, all inside 1 s
+    if (done || skipping || (e && e.isPrimary === false)) return;
+    var n = (e && e.timeStamp) || now();
+    if (taps.length && n - taps[taps.length - 1] > 450) taps = [];
+    taps.push(n);
+    while (n - taps[0] > 1000) taps.shift();
+    if (taps.length >= 3) { taps = []; skip(e); }
+  }
   function onKey(e) {
     if (e.key !== 'Escape' && e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
     e.preventDefault(); e.stopPropagation(); skip(e);
@@ -519,7 +526,7 @@
     R.setAttribute('data-oly-supercore', 'playing');
     uncover();           // the loader's black cover hands over to the film in the same frame (no flash of the Home)
     if (HOLD < 0) killT = setTimeout(function () { finish('deadline'); }, Math.round(LEN * 1000 / SPEED + 1800));
-    el.addEventListener('pointerdown', skip); el.addEventListener('click', skip);
+    el.addEventListener('pointerdown', tap);   // a tap's click lands on the film itself, never on a door
     W.addEventListener('pointerup', up, true); W.addEventListener('pointercancel', up, true); W.addEventListener('resize', onSize);
     d.addEventListener('keydown', onKey, true); d.addEventListener('visibilitychange', onVis);
     if (d.visibilityState && d.visibilityState !== 'visible') { finish('hidden'); return; }

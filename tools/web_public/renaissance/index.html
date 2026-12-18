@@ -6,19 +6,29 @@
    straight to Home (home.html) and the opening film never delays it. ?stay=1 keeps the opener, ?intro=1 plays the film here; never inside a frame. */
 (function () { try { if (window.top !== window || /[?&](stay|intro)=1(&|$)/.test(location.search)) return;
   window.__renHome = 1; location.replace('home.html' + location.hash); } catch (e) {} })();</script>
-<script>/* THE OPENING FILM (night-d-intro 2026-12-10): <= 2.2 s, once per launch (sessionStorage), a tap skips it, never with reduced motion
-   (pulse.css html.ri). ?intro=1 plays it again, ?intro=0 never. Without this script the page simply shows. */
+<script>/* THE OPENING FILM (night-d-intro 2026-12-10): <= 2.2 s, once per launch (sessionStorage), never with reduced motion (pulse.css html.ri).
+   Skip (owner 2026-12-18: "don't have the tap to skip showing ... if I tap 3 times then it skips with no message on the screen"): nothing on
+   screen says skip; three quick taps (each within 450 ms of the last, all inside 1 s) or a key end it; one or two taps do nothing, and no
+   tap during the film opens a door (its click is eaten). ?intro=1 plays it again, ?intro=0 never. Without this script the page simply shows. */
 (function () { try {
   var d = document.documentElement, q = location.search, f = /[?&]intro=1(&|$)/.test(q), S = window.sessionStorage;
   if (window.__renHome) return;   // on its way to Home (the script above)
   if (/[?&]intro=0(&|$)/.test(q) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
   if (!f && (S.getItem('ren.intro') || navigator.webdriver)) return;
-  S.setItem('ren.intro', '1'); d.classList.add('ri');
-  var t0 = Date.now(), hint = null, done = function () { d.classList.remove('ri'); if (hint && hint.parentNode) hint.parentNode.removeChild(hint); removeEventListener('pointerdown', skip, true); removeEventListener('keydown', skip, true); };
-  var skip = function () { if (!d.classList.contains('ri')) return; done(); var eat = function (e) { if (Date.now() - t0 < 4000) { e.preventDefault(); e.stopPropagation(); } removeEventListener('click', eat, true); }; addEventListener('click', eat, true); setTimeout(function () { removeEventListener('click', eat, true); }, 700); };
-  addEventListener('pointerdown', skip, true); addEventListener('keydown', skip, true);
+  S.setItem('ren.intro', '1'); d.classList.add('ri'); d.style.touchAction = 'manipulation';   // no double-tap zoom eats a tap
+  var t0 = Date.now(), taps = [], done = function () { d.classList.remove('ri'); d.style.touchAction = ''; removeEventListener('pointerdown', tap, true); removeEventListener('keydown', skip, true); };
+  var eatClick = function () { var eat = function (e) { if (Date.now() - t0 < 4000) { e.preventDefault(); e.stopPropagation(); } removeEventListener('click', eat, true); }; addEventListener('click', eat, true); setTimeout(function () { removeEventListener('click', eat, true); }, 700); };
+  var skip = function () { if (!d.classList.contains('ri')) return; done(); eatClick(); };
+  var tap = function (e) {
+    if (!d.classList.contains('ri') || e.isPrimary === false) return;
+    var n = e.timeStamp || Date.now();
+    if (taps.length && n - taps[taps.length - 1] > 450) taps = [];
+    taps.push(n);
+    while (n - taps[0] > 1000) taps.shift();
+    if (taps.length >= 3) skip(); else eatClick();
+  };
+  addEventListener('pointerdown', tap, true); addEventListener('keydown', skip, true);
   setTimeout(done, 2250);
-  document.addEventListener('DOMContentLoaded', function () { if (!d.classList.contains('ri')) return; hint = document.createElement('div'); hint.className = 'ri-skip'; hint.setAttribute('aria-hidden', 'true'); hint.textContent = 'Tap to skip'; document.body.appendChild(hint); });
 } catch (e) { document.documentElement.classList.remove('ri'); } })();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->

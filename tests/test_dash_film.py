@@ -3,8 +3,8 @@
   a. static: x-film.js <= 60 KB, ES5 (Safari 16), no WebGL context of its own (the deck's ONE context is x-gl's), NQX.film.play/skip/state,
      localStorage in try/catch, the off switches (reduced motion, NQX.motion low, Save-Data, ?film=0, automation unless ?film=1), never edits v5.html
   b. Chromium 390 x 844 @2x, nq/v5.html (+ the one wiring line frame adds) with the real-shape fixture: ?film=1 plays and ends by itself in ~2 s,
-     the day $ it decodes is Command's own text (or "—"), 0 console errors, no extra WebGL context, Command usable after; a tap skips it
-     (the tap never lands on Command); off under reduced motion, Low motion, ?film=0, automation without ?film=1; once per New York day;
+     the day $ it decodes is Command's own text (or "—"), 0 console errors, no extra WebGL context, Command usable after; one tap leaves it
+     playing, three quick taps skip it (owner 12-18: no "TAP TO SKIP" drawn; no tap lands on Command); off under reduced motion, Low motion, ?film=0, automation without ?film=1; once per New York day;
      first paint is not held (FCP before the film's end); frames saved to research/handoff/2026-12-03/dash8/film/ (390 px, dpr 2)
 
     python -X utf8 tests/test_dash_film.py [--static]
@@ -156,16 +156,20 @@ def browser():
             got = pg.evaluate("new Promise((r) => { let n = 0; window.NQX.film.boot({ onDone: (s) => { n++; setTimeout(() => r([n, s]), 300); } }); })")
             check("b. NQX.film.boot({onDone}): onDone runs exactly once even when the film does not play", got == [1, "off"], got)
             ctx.close()
-            # 2. a tap skips it, and never lands on Command
+            # 2. owner 12-18: one tap leaves it playing, three quick taps skip it, and never land on Command
             ctx, pg, errs = page(b, base, "?film=1")
             pg.wait_for_function("window.__nqxFilm && window.__nqxFilm.frames > 2", timeout=20000, polling=50)
             url = pg.url
-            t0 = time.time()
             pg.mouse.click(195, 420)
+            pg.wait_for_timeout(300)
+            one = pg.evaluate("window.__nqxFilm.state")
+            t0 = time.time()
+            for _ in range(3):
+                pg.mouse.click(195, 420)
             s = wait_end(pg, 5000)
             pg.wait_for_timeout(400)
-            check("b. a tap anywhere skips it (skipped, well under a second of film left) and does not open anything", s["state"] == "skipped" and pg.url == url and time.time() - t0 < 3,
-                  (s, pg.url, round(time.time() - t0, 2)))
+            check("b. one tap leaves it playing; three quick taps anywhere skip it (skipped, well under a second) and do not open anything",
+                  one == "playing" and s["state"] == "skipped" and pg.url == url and time.time() - t0 < 3, (one, s, pg.url, round(time.time() - t0, 2)))
             ctx.close()
             # 3. off: reduced motion, Low motion, ?film=0, automation without ?film=1
             for name, kw in (("reduced motion (even with ?film=1)", {"q": "?film=1", "reduced": True}), ("Low motion (nqx.motion = low, even with ?film=1)", {"q": "?film=1", "storage": {"nqx.motion": "low"}}),

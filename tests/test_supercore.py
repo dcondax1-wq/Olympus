@@ -47,8 +47,10 @@ def test_static():
     code = re.sub(r"/\*.*?\*/", "", js, flags=re.S)
     code = re.sub(r"^\s*//.*$", "", code, flags=re.M)
     check("a. ES5 for Safari 16: no arrow functions, let, const, class, template strings", not re.search(r"=>|\blet\s|\bconst\s|\bclass\s|`", code))
-    check("a. the test hook and the end: window.__olySupercore, a deadline timer, a hidden tab ends it, Esc / Enter / Space and a tap skip",
-          all(k in js for k in ("W.__olySupercore =", "finish('deadline')", "finish('hidden')", "'Escape'", "'Enter'", "' '", "pointerdown")))
+    check("a. the test hook and the end: window.__olySupercore, a deadline timer, a hidden tab ends it, Esc / Enter / Space and three quick taps skip "
+          "(owner 12-18: no 'TAP TO SKIP' drawn, one or two taps do nothing)",
+          all(k in js for k in ("W.__olySupercore =", "finish('deadline')", "finish('hidden')", "'Escape'", "'Enter'", "' '", "el.addEventListener('pointerdown', tap);",
+                                "if (taps.length >= 3) { taps = []; skip(e); }")) and "TAP TO SKIP'" not in js and "addEventListener('click', skip)" not in js)
     check("a. the 3D is released: dispose + forceContextLoss, the canvas removed", "forceContextLoss()" in js3 and "renderer.dispose()" in js3 and "release3d()" in js)
     hexes = {h.lower() for h in re.findall(r"#[0-9a-fA-F]{6}\b", js + js3 + css)}
     bad = {h for h in hexes if h in {"#22d3ee", "#06b6d4", "#00ffff", "#0ff0ff", "#8b4513", "#808000", "#6b8e23", "#a0522d"}}
@@ -127,16 +129,20 @@ def test_browser():
                   "ACCOUNTS ARMED 2/2" in s["lines"] and "FEED FRESH" in s["lines"] and "VERDICT OK" in s["lines"]
                   and not re.search(r"Zlarior|ATLAS|\$|49", joined.replace("APPS ONLINE", "")), s["lines"])
             ctx.close()
-            # 2. a tap skips it, and the tap never opens a door
+            # 2. owner 12-18: one tap leaves it playing, three quick taps skip it, and no tap ever opens a door
             ctx, p, errs = open_page(br, origin, "?intro=1")
             p.wait_for_function("window.__olySupercore && window.__olySupercore.frames > 2", timeout=20000, polling=100)
             url = p.url
-            t0 = time.time()
             p.mouse.click(195, 470)
+            p.wait_for_timeout(500)
+            one = p.evaluate("window.__olySupercore.state")
+            t0 = time.time()
+            for _ in range(3):
+                p.mouse.click(195, 470)
             s = wait_end(p, 8000)
             p.wait_for_timeout(500)
-            check("b. a tap skips it within 1.5 s and does not land on the Home", s["state"] == "skipped" and time.time() - t0 < 1.5 * 3 and p.url == url,
-                  (s["state"], round(time.time() - t0, 2), p.url))
+            check("b. one tap leaves it playing; three quick taps skip it within 1.5 s and do not land on the Home",
+                  one == "playing" and s["state"] == "skipped" and time.time() - t0 < 1.5 * 3 and p.url == url, (one, s["state"], round(time.time() - t0, 2), p.url))
             check("b. after a skip the WebGL contexts are released too", all(p.evaluate("window.__glc.filter((c) => !(c.canvas && c.canvas.isConnected)).map((c) => c.isContextLost())")))
             ctx.close()
             ctx, p, errs = open_page(br, origin, "?intro=1")

@@ -25,14 +25,17 @@
 .dr-play[aria-pressed="true"] .i-play { display: none; }
 .dr-play[aria-pressed="true"] .i-pause { display: block; }
 /* the reel button (the reference edit, every scene in about 8 s) + the reel's state: chrome out, the films' cuts only */
-/* while the intro plays the Skip button fills left to right with its progress (--p, set by core.js) */
+/* while a reel plays the button is hidden (owner 12-18: nothing on screen says skip; three quick taps end it) */
 .dr-reel { --p: 0%; min-width: 60px; height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid #3a3a3a;
   background: linear-gradient(90deg, rgba(244,246,248,.22) var(--p), rgba(0,0,0,.5) var(--p));
   color: var(--hud-text); font: 600 12px/16px var(--hud-mono); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
 .dr-hud, .dr-dots, .dr-labels, .dr-foot { transition: opacity .45s cubic-bezier(.215,.61,.355,1); }
 .dr-reeling .dr-hud, .dr-reeling .dr-dots, .dr-reeling .dr-labels, .dr-reeling .dr-foot { opacity: 0; transition: none; pointer-events: none; }
-.dr-reeling .dr-play { visibility: hidden; }
-/* the Data tab's intro (data.html frames this room with ?intro=1): only the Skip button shows */
+.dr-reeling .dr-play, .dr-reeling .dr-reel { visibility: hidden; }
+/* while a reel plays the feed holds still under it (a swipe neither scrolls it nor ends the reel) and no double-tap zoom eats a tap */
+html.dr-reeling, html.dr-reeling body { touch-action: manipulation; }
+.dr-reeling .dr-scroll { overflow-y: hidden; touch-action: none; }
+/* the Data tab's intro (data.html frames this room with ?intro=1): nothing shows but the reel */
 .dr-intro .dr-back, .dr-intro .dr-brand, .dr-intro .dr-count, .dr-intro .dr-play { visibility: hidden; }
 .dr-reel:focus-visible, .dr-back:focus-visible, .dr-play:focus-visible, .dr-dot:focus-visible { outline: 2px solid #38e8ff; outline-offset: 2px; }
 

@@ -22,8 +22,9 @@ const Q = new URLSearchParams(location.search);
 export const REC = Q.has('rec');
 const P = () => W.OlyPerf || null;
 /* The Data tab's intro (renaissance/data.html, owner 12-17: "the data doesn't have it still when I open data"): that page opens this
-   room as dataroom.html?intro=1 in a full-screen frame; here the reel plays (only Skip shows), then the page is told it is done (the
-   reel ended, a touch, Skip, or no reel at all) and fades the frame away. */
+   room as dataroom.html?intro=1 in a full-screen frame; here the reel plays (nothing else shows), then the page is told it is done (the
+   reel ended, three quick taps, a key, or no reel at all) and fades the frame away. Owner 12-18 ("don't have the tap to skip showing ...
+   if I tap 3 times then it skips with no message on the screen"): no Skip on screen during any reel; one or two taps do nothing. */
 const INTRO = Q.get('intro') === '1' && W.parent && W.parent !== W;
 function introSay(m) { if (INTRO) try { W.parent.postMessage({ dr: m }, location.origin); } catch (e) { /* */ } }
 export const tier = () => (Q.get('tier') || (P() && P().tier) || 'full');
@@ -477,13 +478,23 @@ export async function start() {
   /* cinema: auto-advance like the reference edit (stops on any touch) */
   const play = DOC.getElementById('drPlay');
   play.addEventListener('click', () => (S.playing ? stopPlay() : startPlay()));
-  scroller.addEventListener('touchstart', () => { if (S.reel) endReel(); else if (S.playing) stopPlay(); }, { passive: true });
+  scroller.addEventListener('touchstart', () => { if (!S.reel && S.playing) stopPlay(); }, { passive: true });   // a touch never ends the reel
+  /* the reel ends on three quick taps (each within 450 ms of the last, all inside 1 s), nothing on screen says so; one or two do nothing */
+  let taps = [];
+  DOC.addEventListener('pointerdown', (e) => {
+    if (!S.reel || e.isPrimary === false) { taps = []; return; }
+    const n = e.timeStamp || performance.now();
+    if (taps.length && n - taps[taps.length - 1] > 450) taps = [];
+    taps.push(n);
+    while (n - taps[0] > 1000) taps.shift();
+    if (taps.length >= 3) { taps = []; endReel(); }
+  });
   scroller.addEventListener('wheel', () => { if (S.reel) endReel(); else if (S.playing) stopPlay(); }, { passive: true });
   const reelBtn = DOC.getElementById('drReel');
   if (reelBtn) reelBtn.addEventListener('click', () => (S.reel ? endReel() : startReel()));
   /* the intro: the reel plays by itself EVERY time the room opens (the owner 12-17: "I want the reel to play as the intro ... Don't make me
    * just click a button"), and again when the phone brings the page back from its back/forward cache. ?reel=0, a link to one scene
-   * (#feed) and reduced motion open straight on the feed; any touch skips. */
+   * (#feed) and reduced motion open straight on the feed; three quick taps skip (no Skip on screen, owner 12-18). */
   const rq = Q.get('reel'), rm = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (INTRO) DOC.documentElement.classList.add('dr-intro');
   if (rq === '1' || INTRO || (rq !== '0' && !want && !rm && !S.off)) startReel();
@@ -504,8 +515,9 @@ function stopPlay() { S.playing = false; const p = DOC.getElementById('drPlay');
 /* ------------------------------------------------------------------------------------------------ the reel */
 /* The reference edit itself: every scene in turn, cut on the clip's own rhythm (0.5-1.1 s each, the starburst longest), a short flash on
  * each cut, then back to the feed with the HUD fading in. The room's intro: plays by itself on every open (never with reduced motion or
- * tier off) and from the Reel button; any touch skips it. It opens from black (the first scene builds up from its own start) while the
- * Skip button fills with the reel's progress. Every scene is built and its shaders compiled first, one per frame (the feed's scene keeps
+ * tier off) and from the Reel button; three quick taps (or a key) skip it, a touch or a swipe does not, and nothing on screen says skip
+ * (owner 12-18: the Reel button hides while it plays, the feed holds still under it). It opens from black (the first scene builds up from
+ * its own start). Every scene is built and its shaders compiled first, one per frame (the feed's scene keeps
  * moving meanwhile), so the cuts never stutter. A scene may set reelAt (seconds into its own motion the cut starts at; default 0.9). */
 const REEL = { pulse: 1.1, signals: 0.55, vortex: 0.6, ring: 0.55, field: 1.0, brain: 0.65, feed: 0.55, tree: 0.5, city: 0.7, tunnel: 0.55, globe: 0.6 };
 const REEL_OPEN = 0.2;
@@ -519,15 +531,14 @@ function reelPlan() {
   });
   return { seq, total: at };
 }
-function reelBtn(on) {
+function reelBtn(on) {   // never a Skip (owner 12-18): while the reel plays the button is hidden (.dr-reeling .dr-reel), after it says Reel again
   const rb = DOC.getElementById('drReel'); if (!rb) return;
-  rb.textContent = on ? 'Skip' : 'Reel'; rb.setAttribute('aria-label', on ? 'Skip the intro reel' : 'Play the reel: every scene in 8 seconds');
-  rb.style.setProperty('--p', '0%');
+  rb.textContent = 'Reel'; rb.setAttribute('aria-label', 'Play the reel: every scene in 8 seconds');
 }
 function startReel() {
   if (S.off || S.reel || REC || !S.defs.length) return;
   stopPlay();
-  S.reel = { prep: S.defs.map((_, i) => i), t0: 0, k: -1, seq: null, p: '' };
+  S.reel = { prep: S.defs.map((_, i) => i), t0: 0, k: -1, seq: null };
   DOC.documentElement.classList.add('dr-reeling'); reelBtn(true);
   try { S.renderer.setRenderTarget(null); S.renderer.clear(); } catch (e) { /* */ }   // black while the scenes get ready
 }
@@ -543,8 +554,6 @@ function reelFrame(now, dt) {
   const el = (now - R.t0) / 1000, k = R.seq.findIndex((x) => el < x.at + x.seg);
   if (k < 0) { endReel(); return false; }
   const x = R.seq[k], local = el - x.at;
-  const p = Math.min(100, (el / R.total) * 100).toFixed(1) + '%';
-  if (p !== R.p) { R.p = p; const rb = DOC.getElementById('drReel'); if (rb) rb.style.setProperty('--p', p); }
   if (k !== R.k) { R.k = k; S.count.textContent = `${String(x.i + 1).padStart(2, '0')} / ${String(S.defs.length).padStart(2, '0')}`; }
   flashEl.style.opacity = local < 0.09 && k > 0 ? String(0.6 * (1 - local / 0.09)) : '0';
   render(x.i, x.lead + local, dt);
