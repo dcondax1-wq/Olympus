@@ -112,9 +112,9 @@ def test_build():
           by.get("bot:lit", {}).get("district") == "zeus" and len(by["bot:lit"]["b"]) // 3 >= 120 and by["bot:lit"]["state"] == "live" and "bot:atlas" in by
           and any("a month" in v for _, v in by["bot:lit"]["facts"]) and any("$" in v for _, v in by["bot:atlas"]["facts"]), by.get("bot:lit", {}).get("facts"))
     accts = [p for p in ps if p["kind"] == "account"]
-    check("a. the MFFU accounts are vault towers in the NQ core, named with their size and stage (Zlarior 50K (eval), ATLAS 25K (funded), ...), the planned one is scaffolding",
-          len(accts) >= 3 and all(p["quarter"] == "core" for p in accts) and any(p["name"] == "Zlarior 50K (eval)" for p in accts) and any(p["name"] == "ATLAS 25K (funded)" for p in accts)
-          and any(p["state"] == "planned" for p in accts) and all(re.search(r"\d+K", p["name"]) for p in accts), [p["name"] for p in accts])
+    check("a. the MFFU accounts are vault towers in the NQ core, named with their size and stage (Zlarior 50K (eval), ATLAS 25K (funded), ...), a planned (waiting / buying) one is scaffolding; 12-18: all 5 plan rows are live, so none is",
+          len(accts) >= 5 and all(p["quarter"] == "core" for p in accts) and any(p["name"] == "Zlarior 50K (eval)" for p in accts) and any(p["name"] == "ATLAS 25K (funded)" for p in accts)
+          and sorted(p["id"] for p in accts if p["state"] == "planned") == sorted("acct:" + x["key"] for x in WB.load("tools/web_public/business/accounts.json", {}).get("accounts", []) if x.get("status") in ("waiting", "buying")) and all(re.search(r"\d+K", p["name"]) for p in accts), [p["name"] for p in accts])
     lab = [p for p in ps if p["quarter"] == "lab"]
     L = WB.load("tools/web_public/business/lab.json", {})
     rej = [r["id"] for r in L.get("rows") or [] if r.get("status") == "rejected" and r.get("bot") in ("lit", "atlas")]
@@ -210,7 +210,7 @@ def test_learning(w0):
 def test_privacy(w):
     txt = json.dumps(w)
     plan = WB.load("tools/web_public/business/accounts.json", {})
-    pc_ids = sorted({i for a in plan.get("accounts") or [] for i in (a.get("pc") or []) if isinstance(i, str) and re.search(r"[_0-9]", i)})
+    pc_ids = sorted({i for a in plan.get("accounts") or [] for i in (a.get("pc") or []) if isinstance(i, str) and re.search(r"[_0-9]", i)} - {a.get("key") for a in plan.get("accounts") or []})   # a lane id that is also the public plan key (rapid2) is on board.json anyway
     check("d. no PC account ids, no e-mail address, no 'last 4' / last4 fields in the world file", not [i for i in pc_ids if i in txt] and not re.search(r"[\w.+-]+@[\w-]+\.\w", txt)
           and "last4" not in txt and not re.search(r"\blast 4\b", txt, re.I), [i for i in pc_ids if i in txt])
     check("d. the hidden bots (dashboard_view.json: BLITZ) never appear: no place, no fact, no feed line; the file says which bots are hidden",

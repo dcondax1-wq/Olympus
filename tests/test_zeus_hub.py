@@ -206,8 +206,8 @@ def part_c():
     """)
     rows = {x["key"]: x for x in r2.get("rows") or []}
     z, a, f = rows.get("zlarior") or {}, rows.get("atlas") or {}, rows.get("fresh25") or {}
-    check("c. rows matched by PC id: Zlarior 50K eval, ATLAS funded, the 25K #2 eval on its OWN row; the Rapid plan (not bought) left out; no BLITZ",
-          set(rows) == {"zlarior", "atlas", "fresh25"} and z.get("balance") == 49192.78 and f.get("balance") == 25210.0 and a.get("balance") == 25080.0, list(rows))
+    check("c. rows matched by PC id: Zlarior 50K eval, ATLAS funded, the 25K #2 eval on its OWN row; the two Rapids (live in the plan since 12-18, this PC post has no row for them) show with no balance; no BLITZ",
+          set(rows) == {"zlarior", "atlas", "rapid1", "rapid2", "fresh25"} and not any((rows.get(k) or {}).get("balance") for k in ("rapid1", "rapid2")) and z.get("balance") == 49192.78 and f.get("balance") == 25210.0 and a.get("balance") == 25080.0, list(rows))
     check("c. eval rows: '$ to pass' + today's $ (+$120 / +$210); chips Evaluation",
           z.get("goal") == "$3,807 to pass" and z.get("todayText") == "Today: +$120" and f.get("goal") == "$1,290 to pass" and f.get("todayText") == "Today: +$210"
           and z.get("cls") == "eval" and z.get("chip") == "Evaluation", (z, f))
@@ -314,8 +314,8 @@ def part_e_static():
       out({{ pc: s.pc, rows: s.rows, same: JSON.stringify(s.rows) === JSON.stringify(cards), mode: s.mode }});
     """)
     keys = [x.get("key") for x in r.get("rows") or []]
-    check("e. node: summary() = the ZEUS page's rows (same matching, not a copy): 3 real accounts, 'PC reported 4 min ago'",
-          r.get("same") is True and set(keys) == {"zlarior", "atlas", "fresh25"} and (r.get("pc") or {}).get("text") == "PC reported 4 min ago", r)
+    check("e. node: summary() = the ZEUS page's rows (same matching, not a copy): 3 reported accounts + the 2 live Rapids (plan rows), 'PC reported 4 min ago'",
+          r.get("same") is True and set(keys) == {"zlarior", "atlas", "rapid1", "rapid2", "fresh25"} and (r.get("pc") or {}).get("text") == "PC reported 4 min ago", r)
 
 
 def part_e_browser():
@@ -346,7 +346,7 @@ def part_e_browser():
             p.set_default_timeout(45000)
             p.on("pageerror", lambda e: errs.append("zenith: " + str(e)))
             p.goto(base + "index.html#/today")
-            p.wait_for_function("document.querySelectorAll('#page > .zeus-card .zeus-row').length === 3 && !!document.querySelector('#page > .zeus-card .zeus-edge:not([hidden])')")
+            p.wait_for_function("document.querySelectorAll('#page > .zeus-card .zeus-row').length === 5 && !!document.querySelector('#page > .zeus-card .zeus-edge:not([hidden])')")
             z = p.evaluate("(" + CARD + ")('#page > .zeus-card')")
             first = p.evaluate("document.querySelector('#page').firstElementChild.className")
             txt = {k: t for k, t in z["rows"]}
@@ -367,11 +367,11 @@ def part_e_browser():
             j.set_default_timeout(60000)
             j.on("pageerror", lambda e: errs.append("jarvis: " + str(e)))
             j.goto(base + "jarvis/")
-            j.wait_for_function("document.querySelectorAll('#zeusCard .zeus-row').length === 3")
+            j.wait_for_function("document.querySelectorAll('#zeusCard .zeus-row').length === 5")
             jc = j.evaluate("(" + CARD + ")('#zeusCard .zeus-card')")
             order = j.evaluate("(() => { const z = document.getElementById('zeusCard').getBoundingClientRect(), t = document.getElementById('hfirst').getBoundingClientRect(), h = document.getElementById('hello').getBoundingClientRect(); return [Math.round(h.top), Math.round(z.top), Math.round(t.top)]; })()")
             check("e. Jarvis: the ZEUS card under the greeting, above the tiles: PC reported, the 3 accounts, a tap opens hub/zeus.html",
-                  "PC reported 4 min ago" in jc["pc"] and len(jc["rows"]) == 3 and jc["href"].endswith("/hub/zeus.html") and order[0] < order[1] < order[2], (jc, order))
+                  "PC reported 4 min ago" in jc["pc"] and len(jc["rows"]) == 5 and jc["href"].endswith("/hub/zeus.html") and order[0] < order[1] < order[2], (jc, order))
             # phone QA 2026-11-19: the card grew under the opening's hand-off ("Asking your PC..." -> 3 rows -> the chip) and pushed the home
             # down twice. Its space is held from the first frame (this phone's last height, else a typical card) and released once it is full.
             j.wait_for_function("!document.querySelector('#zeusCardBox').style.minHeight && !!localStorage.getItem('olympus.zeus.cardh')", timeout=20000)
@@ -381,7 +381,7 @@ def part_e_browser():
             j2.on("pageerror", lambda e: errs.append("jarvis2: " + str(e)))
             j2.goto(base + "jarvis/", wait_until="domcontentloaded")
             early = j2.evaluate("(() => { const c = document.querySelector('#zeusCardBox'); return c ? [c.style.minHeight, c.querySelectorAll('.zeus-row').length, c.offsetHeight] : null; })()")
-            j2.wait_for_function("document.querySelectorAll('#zeusCard .zeus-row').length === 3 && !document.querySelector('#zeusCardBox').style.minHeight", timeout=20000)
+            j2.wait_for_function("document.querySelectorAll('#zeusCard .zeus-row').length === 5 && !document.querySelector('#zeusCardBox').style.minHeight", timeout=20000)
             late = j2.evaluate("document.querySelector('#zeusCardBox').offsetHeight")
             check("e. Jarvis: the ZEUS card holds its full height from the first frame (no jump when the PC's numbers and the chip arrive), "
                   "then keeps the real height for next time", full[0] == full[1] and early and early[0] == f"{full[1]}px" and early[1] == 0

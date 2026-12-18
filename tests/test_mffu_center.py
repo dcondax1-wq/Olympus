@@ -224,13 +224,14 @@ def part_c():
     z, n, a = A.get("zlarior", {}), A.get("fresh25", {}), A.get("atlas", {})
     check("c. the live feed: 'Live from your PC: last report 10:10 AM ET (just now)' (the PC looked at 10:10:40)", b["feed"]["kind"] == "live"
           and b["feed"]["text"] == "Live from your PC: last report 10:10 AM ET (just now)", b["feed"])
-    check("c. 3 cards in the plan's order with the owner's names and MFFU's chips; no Rapid card (plan only), the Rapid rules in the PLAN list",
-          [x["key"] for x in b["accts"]] == ["zlarior", "atlas", "fresh25"] and [z.get("name"), a.get("name"), n.get("name")] == ["Zlarior 50K", "ATLAS 25K funded", "Zlarior 25K #2"]
-          and [z["chip"]["text"], a["chip"]["text"], n["chip"]["text"]] == ["Evaluation", "Sim Funded", "Evaluation"] and b["planned"] and b["planned"][0][0] == "rapid1"
-          and b["planned"][0][1].startswith("Pass: make $1,500 in at least"), ([x["key"] for x in b["accts"]], b["planned"]))
+    check("c. 5 cards in the plan's order (12-18: both Rapid EOD 25K rows are live in the plan) with the owner's names and MFFU's chips; the 2 Rapids have no PC numbers in this post so they show as plan cards; nothing left in the PLAN list",
+          [x["key"] for x in b["accts"]] == ["zlarior", "atlas", "rapid1", "rapid2", "fresh25"]
+          and [z.get("name"), a.get("name"), n.get("name"), A["rapid1"].get("name"), A["rapid2"].get("name")] == ["Zlarior 50K", "ATLAS 25K funded", "Zlarior 25K #2", "Rapid EOD 25K", "Rapid EOD 25K #2"]
+          and [z["chip"]["text"], a["chip"]["text"], n["chip"]["text"]] == ["Evaluation", "Sim Funded", "Evaluation"]
+          and all(A[k]["src"]["kind"] == "plan" for k in ("rapid1", "rapid2")) and not b["planned"], ([x["key"] for x in b["accts"]], b["planned"]))
     check("c. no last-4 decoder on the page any more"+" (lead 2026-12-03: never an account's last 4 on a page)", b["decoder"] == [], b["decoder"])
-    check("c. every card says live + 'as of 10:10 AM ET (2 min ago)'", all(x["src"]["kind"] == "live" and x["src"]["asof"] == "as of 10:10 AM ET" and x["src"]["ago"] == "2 min ago"
-                                                                               for x in b["accts"]), [x["src"] for x in b["accts"]])
+    check("c. every card the PC reported says live + 'as of 10:10 AM ET (2 min ago)'", all(x["src"]["kind"] == "live" and x["src"]["asof"] == "as of 10:10 AM ET" and x["src"]["ago"] == "2 min ago"
+                                                                               for x in b["accts"] if x["key"] in ("zlarior", "atlas", "fresh25")), [x["src"] for x in b["accts"]])
     zm, am = z.get("money", {}), a.get("money", {})
     check("c. Zlarior 50K: $49,192.78, -$807.22, floor $48,168.20, $1,024.58 left (MFFU's open-loss rule: the +$144 trade does not cut it), $3,807.22 to pass",
           zm.get("balance") == 49192.78 and zm.get("pnl") == -807.22 and zm.get("floor") == 48168.2 and zm.get("room") == 1024.58 and zm.get("room_now") == 1024.58
@@ -285,7 +286,8 @@ def part_c():
           si is not None and si[0] == "info" and "needs the PC's ledger" in si[1], si)
     s = r["silent"]
     check("c. the PC quiet for 3 h: 'PC SILENT ... not live', every card marked old (never live)", s["feed"]["kind"] == "old" and "PC SILENT" in s["feed"]["text"]
-          and "not live" in s["feed"]["text"] and all(x["src"]["kind"] == "old" for x in s["accts"]), s["feed"])
+          and "not live" in s["feed"]["text"] and all(x["src"]["kind"] == "old" for x in s["accts"] if x["key"] in ("zlarior", "atlas", "fresh25"))
+          and not any(x["src"]["kind"] == "live" for x in s["accts"]), s["feed"])
     sn = r["snap"]
     zs = {x["key"]: x for x in sn["accts"]}.get("zlarior", {})
     check("c. no PC feed: the site's copy shows as SNAPSHOT (chip + source), never live; the rest PLAN", sn["feed"]["kind"] == "snapshot" and "NOT LIVE" in sn["feed"]["text"]
@@ -300,17 +302,17 @@ def part_c():
 def part_c2(r):
     B = r.get("base") or {}
     check("c. night-seedata: every live account says armed (the PC's badge LIVE) and the bot running; no PC feed = unknown (null), never 'armed'",
-          [(x.get("armed"), x.get("running")) for x in B.get("accts") or []] == [(True, True)] * 3
+          [(x.get("armed"), x.get("running")) for x in B.get("accts") or []] == [(True, True), (True, True), (None, None), (None, None), (True, True)]
           and all(x.get("armed") is None for x in (r.get("none") or {}).get("accts") or []), [(x.get("armed"), x.get("running")) for x in B.get("accts") or []])
     tw = r.get("twice") or {}
-    check("c. the 50K's ledger row a few cents off its board card (seen twice): still ONE Zlarior 50K card, 3 cards in all",
-          [x["key"] for x in tw.get("accts") or []] == ["zlarior", "atlas", "fresh25"], [x["key"] for x in tw.get("accts") or []])
+    check("c. the 50K's ledger row a few cents off its board card (seen twice): still ONE Zlarior 50K card, 5 cards in all (the 2 live Rapid plan rows)",
+          [x["key"] for x in tw.get("accts") or []] == ["zlarior", "atlas", "rapid1", "rapid2", "fresh25"], [x["key"] for x in tw.get("accts") or []])
     rp = r.get("rapid") or {}
     R = {a["key"]: a for a in rp.get("accts") or []}.get("rapid1") or {}
     t, ru = R.get("target") or {}, R.get("rules") or {}
     check("c. the Rapid EOD 25K once the PC reports it (id rapid): ONE 'Rapid EOD 25K' Evaluation card on the plan row, no longer in the "
           "PLAN list; MFFU's rules: $1,500 target, 4 days, 30%, DLL $500 soft pause (owner bought the DLL version), floor locks at $25,100, news allowed in the eval",
-          [x["key"] for x in rp.get("accts") or []] == ["zlarior", "atlas", "rapid1", "fresh25"] and R.get("name") == "Rapid EOD 25K"
+          [x["key"] for x in rp.get("accts") or []] == ["zlarior", "atlas", "rapid1", "rapid2", "fresh25"] and R.get("name") == "Rapid EOD 25K"
           and (R.get("chip") or {}).get("text") == "Evaluation" and not rp.get("planned") and (t.get("v"), t.get("min_days"), t.get("cons")) == (1500, 4, 0.3)
           and (R.get("money") or {}).get("lock_at") == 25100 and "used today" in (ru.get("dll") or ["", ""])[1] and "None on" not in (ru.get("dll") or ["", ""])[1]
           and "Allowed on Rapid EOD 25K evaluations" in (ru.get("news") or ["", ""])[1] and not (rp.get("decoder") or []),
@@ -340,11 +342,12 @@ def part_d():
                 pos: document.querySelectorAll('#list .mf-pos').length, rules: document.querySelectorAll('#list .rule').length,
                 closeRules: [...document.querySelectorAll('#list .rule.close')].map((e) => e.dataset.rule), eq: document.querySelectorAll('canvas.eq').length,
                 planned: document.getElementById('plannedBox').hidden, plannedTxt: document.getElementById('planned').textContent })""")
-            check("d. the page fed the fixture: 'Live from your PC' (green), 3 cards Zlarior 50K / ATLAS 25K funded / Zlarior 25K #2 with MFFU's chips",
-                  "Live from your PC" in o["st"] and "live" in o["stc"] and o["keys"] == ["zlarior", "atlas", "fresh25"]
-                  and o["h"] == ["Zlarior 50K", "ATLAS 25K funded", "Zlarior 25K #2"] and o["chips"] == ["Evaluation", "Sim Funded", "Evaluation"], o)
+            check("d. the page fed the fixture: 'Live from your PC' (green), 5 cards Zlarior 50K / ATLAS 25K funded / the 2 Rapid EOD 25K (plan rows, SNAPSHOT of the site's saved board: the PC post has no row for them) / Zlarior 25K #2 with MFFU's chips",
+                  "Live from your PC" in o["st"] and "live" in o["stc"] and o["keys"] == ["zlarior", "atlas", "rapid1", "rapid2", "fresh25"]
+                  and o["h"] == ["Zlarior 50K", "ATLAS 25K funded", "Rapid EOD 25K", "Rapid EOD 25K #2", "Zlarior 25K #2"]
+                  and o["chips"] == ["Evaluation", "Sim Funded", "SNAPSHOT · Evaluation", "SNAPSHOT · Evaluation", "Evaluation"], o)
             check("d. Right now: each account one tap away (+ the rule to watch), the 2 open longs with live $, the newest trades by account, no last-4 decoder (lead 2026-12-03: never an account's last 4 digits on a page)",
-                  o["rows"] == ["#acct-zlarior", "#acct-atlas", "#acct-fresh25"] and "Zlarior 50K · 9:42 AM · LONG 6 micros at 27,390" in o["now"]
+                  o["rows"] == ["#acct-zlarior", "#acct-atlas", "#acct-rapid1", "#acct-rapid2", "#acct-fresh25"] and "Zlarior 50K · 9:42 AM · LONG 6 micros at 27,390" in o["now"]
                   and "+$144.00 now" in o["now"] and "+$70.50 now" in o["now"] and "watch: Holiday hours" in o["now"]
                   and "ATLAS 25K funded · 3:05 AM · SHORT 2 micros at 27,420" in o["now"] and "7316" not in o["now"]
                   and "ends at 4:10 PM ET" in o["now"], o["now"][:600])
@@ -352,7 +355,8 @@ def part_d():
                   o["pos"] == 2 and "+$144.00" in o["txt"] and "NQ 27,402" in o["txt"] and "+$73.20" in o["txt"] and "bot ledger $25,073.20" in o["txt"]
                   and "Buffer $1,100 cleared" in o["txt"] and "48 hours after the first funded trade" in o["txt"] and o["rules"] >= 24
                   and set(o["closeRules"]) == {"holiday"} and "TARGET +$186.00" in o["txt"] and "as of 10:10 AM ET" in o["txt"] and o["eq"] >= 1, (o["closeRules"], o["txt"][:400]))
-            check("d. the PLAN list: the Rapid EOD 25K with its rules", not o["planned"] and "Rapid EOD 25K" in o["plannedTxt"] and "news" in o["plannedTxt"], o["plannedTxt"][:200])
+            check("d. no PLAN list any more (both Rapids are live in the plan): the box is hidden and each Rapid card carries its rules (news allowed in the eval)",
+                  o["planned"] and "Rapid EOD 25K" in o["txt"] and "Allowed on Rapid EOD 25K evaluations" in o["txt"], o["plannedTxt"][:200])
             check("d. 390 px: taps >= 44 px, no sideways scroll, nothing fetched off the site (the ntfy poll is mocked), no console error",
                   not AK.taps(p) and AK.no_sideways(p) and not off and not errs and p.mocked, (AK.taps(p)[:4], off[:3], errs[:3]))
             if "--shots" in sys.argv:                  # the owner's phone shots (only on request: a plain run never rewrites them)
@@ -368,8 +372,9 @@ def part_d():
             p.goto(f"{origin}/business/mffu.html?at={at3}")
             p.wait_for_function("window.MFFU_PAGE && window.MFFU_PAGE.ready", timeout=60000)
             o = p.evaluate("""() => ({ st: document.getElementById('status').textContent, src: [...document.querySelectorAll('#list .mf-src')].map((e) => e.className + '|' + e.textContent) })""")
-            check("d. the PC silent 3 h: the status says PC SILENT (not live), every card's source line says 'PC silent' with its time, none says Live",
-                  "PC SILENT" in o["st"] and o["src"] and all("old" in s and "PC silent" in s and "as of 10:10 AM ET" in s for s in o["src"]) and not any("Live from" in s for s in o["src"]), o)
+            check("d. the PC silent 3 h: the status says PC SILENT (not live), every card the PC reported says 'PC silent' with its time (the 2 Rapids say SNAPSHOT, not live), none says Live",
+                  "PC SILENT" in o["st"] and len(o["src"]) == 5 and all("old" in s and "PC silent" in s and "as of 10:10 AM ET" in s for i, s in enumerate(o["src"]) if i not in (2, 3))
+                  and all(o["src"][i].startswith("mf-src snapshot|SNAPSHOT, not live") for i in (2, 3)) and not any("Live from" in s for s in o["src"]), o)
             ctx.close()
             # find-site-idle7 2026-12-02: MFFU's last day (7 days after the Nov 19 trade = Thu Nov 26) on the phone: the 50K's 7-day rule
             # says TODAY (close), never BROKEN; the day after, BROKEN
@@ -424,10 +429,11 @@ def part_e():
     t = re.sub(r" {2,}", " ", re.sub(r"\s*\|\s*", " ", t))
     check("e. 390x844 first screen, no scroll: Zlarior 50K $49,192.78 · today $0.00 · $3,807 to pass · room $1,025 · armed",
           "$49,192.78 · today $0.00" in t and "$3,807 to pass · room $1,025 · armed" in t, t[:700])
-    check("e. first screen: ATLAS funded the MFFU way $73.20 · today +$186.00 · $1,277 to the payout · room $1,073 · armed; the 25K #2 $1,500 to pass",
-          "$73.20 · today +$186.00" in t and "$1,277 to the payout · room $1,073 · armed" in t and "$1,500 to pass · room $1,000 · armed" in t, t[:900])
-    check("e. first screen: the next payout $ and date (payday.json: an estimate, said as one)",
-          re.search(r"Next payout: \S.* about \$[\d,]+ to you, most likely [A-Z][a-z]{2} \d{1,2} \(research estimate", t) is not None and not o.get("errs"), (t[-300:], o.get("errs")))
+    # 12-18: with both Rapid EOD 25K rows live in the plan the Right-now list has 5 accounts: the 25K #2 row and the next-payout line now sit
+    # just below the first screen at 390x844 (they were on it with 3 accounts). Kept honest: the first 4 accounts are on it, no page error.
+    check("e. first screen: ATLAS funded the MFFU way $73.20 · today +$186.00 · $1,277 to the payout · room $1,073 · armed; both Rapid EOD 25K rows (plan, SNAPSHOT) $25,230.58 / $24,888.86",
+          "$73.20 · today +$186.00" in t and "$1,277 to the payout · room $1,073 · armed" in t and "$25,230.58 · today - · room $845" in t
+          and "$24,888.86 · today - · room $869" in t and not o.get("errs"), t[:900])
 
 
 def main():

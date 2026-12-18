@@ -229,14 +229,14 @@ def node_part():
     check("6. the Jarvis home NQ bots strip: Zlarior, ATLAS, then 'Zlarior 25K #2' (eval, $1,500 to pass)",
           o["bots"] == [["Zlarior", "", ""], ["ATLAS", "", ""], ["Zlarior 25K #2", "", "Eval · $1,500 to pass"]] or [b[0] for b in o["bots"]] == ["Zlarior", "ATLAS", "Zlarior 25K #2"], o["bots"])
     m = o["m"]
-    check("9. mffumodel.match: the bot's card and its ledger row 2 cents apart = ONE Zlarior row (plan: zlarior / atlas / rapid1 / fresh25; no plan: 3)",
-          m["cents"] == ["zlarior:lit", "atlas:atlas", "rapid1", "fresh25:b25k_2"] and m["centsNoPlan"] == ["lit:lit", "atlas:atlas", "b25k_2:b25k_2"], m)
+    check("9. mffumodel.match: the bot's card and its ledger row 2 cents apart = ONE Zlarior row (plan: zlarior / atlas / rapid1 / rapid2 / fresh25; no plan: 3)",
+          m["cents"] == ["zlarior:lit", "atlas:atlas", "rapid1", "rapid2", "fresh25:b25k_2"] and m["centsNoPlan"] == ["lit:lit", "atlas:atlas", "b25k_2:b25k_2"], m)
     check("9. an open trade moved the ledger balance $83 (the floor did not): still one Zlarior row", m["openNoPlan"] == ["lit:lit", "atlas:atlas", "b25k_2:b25k_2"], m["openNoPlan"])
     check("9. two different 25K evals with the same fresh numbers stay TWO accounts (own ids are never merged by balance)",
           m["twins"] == ["lit:lit", "atlas:atlas", "b25k_2:b25k_2", "b25k_3:b25k_3"], m["twins"])
-    check("9. the cloud's PAPER twin in home.json ($49,900) never becomes an account", m["cloudHome"] == ["zlarior:lit", "atlas:atlas", "rapid1", "fresh25:b25k_2"], m["cloudHome"])
-    check("9. Board (a board.json without pc ids) and the ZEUS card: one Zlarior, ATLAS, Zlarior 25K #2 (+ the planned Rapid on the Board)",
-          m["board"] == ["Zlarior", "ATLAS", "Rapid EOD 25K", "Zlarior 25K #2"] and m["zeus"] == ["Zlarior", "ATLAS", "Zlarior 25K #2"], (m["board"], m["zeus"]))
+    check("9. the cloud's PAPER twin in home.json ($49,900) never becomes an account", m["cloudHome"] == ["zlarior:lit", "atlas:atlas", "rapid1", "rapid2", "fresh25:b25k_2"], m["cloudHome"])
+    check("9. Board (a board.json without pc ids) and the ZEUS card: one Zlarior, ATLAS, Zlarior 25K #2 (+ the 2 live Rapids, plan rows, since 12-18)",
+          m["board"] == ["Zlarior", "ATLAS", "Rapid EOD 25K", "Rapid EOD 25K #2", "Zlarior 25K #2"] and m["zeus"] == ["Zlarior", "ATLAS", "Rapid EOD 25K", "Rapid EOD 25K #2", "Zlarior 25K #2"], (m["board"], m["zeus"]))
     check("7. Board / My Accounts payout coach: from the PC payout tracker (no more 'NO NUMBERS'), the ZEUS card's own words",
           o["pay"] is not None and o["pay"]["text"] == o["zeusPay"] == "Not yet: need $1,463 more." and "payout tracker" in o["pay"]["from"], (o["pay"], o["zeusPay"]))
     check("7. the payout card's 7-day inactivity line from the PC's last traded day (mf 'lt' 2026-11-18): trade by 2026-11-24",
