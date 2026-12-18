@@ -7,6 +7,8 @@
  * Phone first: the rings / ticks / sweep / core are drawn ONCE into small sprites and only rotated per frame (drawImage), no canvas blur,
  * 30 frames a second at most, nothing drawn while the page is hidden or the HUD is off screen; prefers-reduced-motion (or Jarvis's 3D
  * effects Off) = one still frame, redrawn only when the numbers or the state change.
+ * Under an intro film (renaissance/intro.js puts oly-intro-on on <html>, 9 s at most) it draws one frame, then holds still until the
+ * film ends, so the film gets the phone's frames (12-18).
  *
  *   import { mountHud, dataOf } from './hud.js';
  *   const h = mountHud(hostEl, { compact: false });      // h.setState('idle'|'listening'|'thinking'|'speaking'), h.setLevel(0..1),
@@ -178,10 +180,12 @@ export function mountHud(host, opts) {
   // requestAnimationFrame; it already stops off screen / hidden / reduced motion; before perf.js has loaded, a plain frame
   const nextF = (f) => { const P = window.OlyPerf; return P && P.frame ? P.frame(f, host) : requestAnimationFrame(f); };
   const stopF = (r) => { if (typeof r === 'function') r(); else if (r) cancelAnimationFrame(r); };
+  const held = () => document.documentElement.classList.contains('oly-intro-on');   // an intro film is over the page
   function loop(now) {
     raf = 0; if (dead) return;
     if (H.motion !== 'on' || document.hidden || !onScreen) return;
     if (now - last >= 32) { last = now; paint(now); }
+    if (H.frames && held()) return;              // one frame drawn; the film's end (the class going away, mo below) kicks it again
     raf = nextF(loop);
   }
   const kick = () => { if (!dead && !raf && H.motion === 'on' && !document.hidden && onScreen) raf = nextF(loop); };
@@ -215,7 +219,8 @@ export function mountHud(host, opts) {
   try { io = new IntersectionObserver((es) => { onScreen = es.some((x) => x.isIntersecting); kick(); }); io.observe(host); } catch (e) { onScreen = true; }
   try { ro = new ResizeObserver(() => { spr = null; redraw(); }); ro.observe(cv); } catch (e) { /* fixed size */ }
   // the light / dark switch flips html[data-scheme] (here or in another tab): the sprites are drawn again in that mode's colours
-  try { mo = new MutationObserver(() => { spr = null; redraw(); }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-scheme'] }); } catch (e) { /* stays as drawn */ }
+  // and an intro film's end (renaissance/intro.js takes oly-intro-on off <html>) starts the motion again
+  try { mo = new MutationObserver((ms) => { if (ms.some((m) => m.attributeName === 'data-scheme')) { spr = null; redraw(); } else kick(); }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-scheme', 'class'] }); } catch (e) { /* stays as drawn */ }
   try { const mq = matchMedia('(prefers-reduced-motion: reduce)'); const f = () => { H.motion = reduced() ? 'off' : 'on'; host.dataset.motion = H.motion; redraw(); }; if (mq.addEventListener) mq.addEventListener('change', f); } catch (e) { /* old Safari */ }
   host.dataset.motion = H.motion; setState('idle');
   const R0 = typeof window !== 'undefined' && window.REN && window.REN.last ? window.REN.last.m : null;

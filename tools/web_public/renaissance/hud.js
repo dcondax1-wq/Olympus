@@ -1,11 +1,13 @@
 /* HUD kit motion (day-hud-data 2026-12-16), pairs with hud.css. Classic script, no deps, no library, safe to load twice, never throws.
- * Load it before the page's own script:  <script src="hud.js?v=3" defer></script>  (after ../olympus/perf.js when the page has it).
+ * Load it before the page's own script:  <script src="hud.js?v=4" defer></script>  (after ../olympus/perf.js when the page has it).
  * window.HUD
  *   still()                    true under prefers-reduced-motion or OlyPerf tier 'off': every effect shows its final state, no loop.
  *   dpr()                      canvas pixel ratio: OlyPerf.dpr() when perf.js is there (2 full / 1.5 lite / 1 off), else min(dpr, 2).
  *   lite()                     OlyPerf says 'lite': draw fewer particles.
  *   loop(fn, {el, fps}) -> stop   an ENDLESS frame loop: on OlyPerf's one shared loop when present (sleeps hidden / el off screen),
  *                              else its own rAF that sleeps while the tab is hidden or el is off screen (IntersectionObserver). fn(t, dt).
+ *                              Under an intro film (renaissance/intro.js puts oly-intro-on on <html>, 9 s at most) a loop draws its first
+ *                              frame, then holds still until the film ends (nobody sees it; the film gets the phone's frames) (12-18).
  *   visible(el, cb) -> off     cb(true|false) when el enters / leaves the screen (OlyPerf.visible or an own IntersectionObserver).
  *   tween(ms, fn, done) -> stop   one-shot ease-out 0..1, fn(k); always ends on fn(1); still() or a hidden tab -> fn(1) at once.
  *   observe(root)              every .hud-scan inside root scans in once it is seen (adds .is-in); its [data-hud-roll] numbers roll up.
@@ -23,6 +25,8 @@
   function lite() { var p = PF(); return !!(p && p.tier === 'lite'); }
   function dpr() { var p = PF(); if (p && p.dpr) { try { return p.dpr(); } catch (e) { /* fall through */ } } return Math.min(w.devicePixelRatio || 1, 2); }
   var raf = (w.requestAnimationFrame || function (f) { return setTimeout(function () { f(performance.now()); }, 16); }).bind(w);
+  var root = d.documentElement;
+  function held() { return !!(root && root.classList && root.classList.contains('oly-intro-on')); }   // an intro film is over the page
 
   // ------------------------------------------------------------------ visibility (own observer when OlyPerf is not on the page)
   var seen = new WeakMap(), io = null, ioCbs = new Map();
@@ -56,19 +60,26 @@
       var s = list[i];
       if (s.dead) continue;
       if (s.el && seen.get(s.el) !== true) { s.last = 0; continue; }
+      if (s.drawn && held()) { s.last = 0; continue; }            // under an intro: still (its end wakes the loop, below)
       any = true;
       if (s.gap && s.last && t - s.last < s.gap - 2) continue;
-      var dt = s.last ? t - s.last : 16.7; s.last = t;
+      var dt = s.last ? t - s.last : 16.7; s.last = t; s.drawn = true;
       try { if (s.fn(t, dt) === false) s.stop(); } catch (e) { s.stop(); }
     }
     if (any) { running = true; raf(tick); }
   }
   function kick() { if (!running && !d.hidden && loops.length) { running = true; raf(tick); } }
   d.addEventListener('visibilitychange', kick);
+  if (typeof w.MutationObserver === 'function' && root) {
+    try { new w.MutationObserver(function () { if (!held()) kick(); }).observe(root, { attributes: true, attributeFilter: ['class'] }); } catch (e) { /* the next kick starts them */ }
+  }
   function loop(fn, o) {
     o = o || {};
     var p = PF();
-    if (p && p.raf) return p.raf(fn, { el: o.el || null, fps: o.fps || 0 });
+    if (p && p.raf) {
+      var drawn = false;
+      return p.raf(function (t, dt) { if (drawn && held()) return; drawn = true; return fn(t, dt); }, { el: o.el || null, fps: o.fps || 0 });
+    }
     var s = { fn: fn, el: o.el || null, gap: o.fps ? 1000 / o.fps : 0, last: 0, dead: false };
     s.stop = function () { if (s.dead) return; s.dead = true; var i = loops.indexOf(s); if (i >= 0) loops.splice(i, 1); };
     if (s.el) visible(s.el, function () {});

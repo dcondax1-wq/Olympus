@@ -3760,7 +3760,7 @@ window.__jarvisReadyMs = Math.round(performance.now());     // when the start fi
 // night-jarvis: the HUD (hud.js) once the start is done; its numbers = the dashboards' live model (answers.js -> renaissance/ren-live.js 'ren:data')
 safe(() => {
   const host = $('#jhudHost'); if (!host) return;
-  import('./hud.js?v=3').then((m) => {
+  import('./hud.js?v=4').then((m) => {
     const h = m.mountHud(host, {}); if (!h) return;
     window.__jhud = h; h.setState(state);
     // keep the HUD's top panels clear of the sticky header + app chips (12-14 landing: the chips covered them)

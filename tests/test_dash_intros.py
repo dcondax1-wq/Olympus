@@ -11,6 +11,7 @@ b. intro.js: listens only to its own frame on this origin, gives the page back (
    (sessionStorage), and stays off for Reduce Motion, framed pages, test browsers, offline and ?intro=0.
 c. every intro (intros/*.html + the kits): only local files (no outside host but the planner's Google font), says intro-start / intro-done to location.origin,
    never loads theme.js (the theme comes from the page as ?theme=), no hidden bot name, no account-like number, no secrets.
+d. under a film the page's own endless motion holds still (renaissance/hud.js loops, the JARVIS HUD): one frame, then nothing till the end.
 """
 import os
 import re
@@ -64,6 +65,15 @@ def static():
     says = all("location.origin" in read("intros", k) and "intro-done" in read("intros", k) for k in kits)
     check(f"c. the intros ({len(files)} files, {len(kits)} kits): local files only (+ the Google font), intro-start / intro-done to location.origin, no theme.js, nothing private",
           len(kits) == 4 and says and not bad, bad[:6])
+
+    # 12-18: the page's own endless motion holds still under the film (one frame drawn, then nothing until the film ends), so the film
+    # gets the phone's frames: the HUD kit's loops (Money's particle wave) and the JARVIS HUD on the JARVIS tab; the class going away wakes them
+    hud = read("hud.js")
+    with open(os.path.join(AK.WEB, "jarvis", "hud.js"), encoding="utf-8") as f:
+        jh = f.read()
+    check("d. under a film the page's loops hold (renaissance/hud.js: own loop + OlyPerf's; jarvis/hud.js): oly-intro-on read, one frame drawn, its end wakes them",
+          "oly-intro-on" in hud and "s.drawn && held()" in hud and "if (drawn && held()) return;" in hud and "MutationObserver" in hud
+          and "oly-intro-on" in jh and "H.frames && held()" in jh and "attributeFilter: ['data-scheme', 'class']" in jh)
 
 
 if __name__ == "__main__":
