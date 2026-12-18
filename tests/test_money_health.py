@@ -77,6 +77,7 @@ o.h = { normal: w([1, -1, 2, 0.5, 1, -1, 1.5, 0.2, 0.8, 1]), cold: w([1, -1, -1,
   hot: w([3, 4, 2, 3, 2.5, 1, 3, 2, 4, 3]), few: w([1, -1]), streak: w([2, 3, 2, 1.5, 2, -1, -1, -1, -1, -1, -1, -1]), noband: H.health({}, mk([1, 1, 1, 1, 1])).bots[0].word };
 o.real = H.health(bands, file).bots.map((b) => [b.id, b.word, b.n]);
 o.liveOnly = H.liveTrades({ trades: [{ bot: 'LIT', src: 'backtest', r: 1, t: 1 }, { bot: 'LIT', src: 'paper', r: 1, t: 2 }, { bot: 'LIT', src: 'live', r: -1, t: 3 }, { bot: 'ATLAS', src: 'live', r: 1, t: 4 }] }, 'lit').length;
+o.copies = H.liveTrades({ trades: [{ bot: 'ATLAS', src: 'live', t: 5, side: 'LONG', m: 'EMA', ak: 'rapid25', r: 2, usd: 10 }, { bot: 'ATLAS', src: 'live', t: 5, side: 'LONG', m: 'EMA', ak: 'atlas25f', r: 1.9, usd: 20 }, { bot: 'ATLAS', src: 'live', t: 5, side: 'LONG', m: 'EMA', ak: 'z50k', r: 2.1, usd: 30 }, { bot: 'ATLAS', src: 'live', t: 5, side: 'LONG', m: 'MACD', ak: 'atlas25f', r: -1, usd: -5 }] }, 'atlas').map((x) => [x.r, x.usd]);
 // the real published files (research/health/bands.json, research/forecast/forecast.json via the builder) or the provisional band
 const FCR = (() => { try { return JSON.parse(fs.readFileSync('%(fcpub)s', 'utf8')); } catch (e) { return null; } })();
 const acc = [{ key: 'x', name: 'Zlarior 50K', plan: 'MFFU Builder 50K evaluation', funded: false }, { key: 'y', name: 'Zlarior 25K #2', plan: 'MFFU Builder 25K evaluation', funded: false },
@@ -139,6 +140,7 @@ def node():
           h["normal"][0] == "normal" and h["cold"][0:2] == ["cold streak", "warn"] and h["out"][0:2] == ["outside the band", "bad"] and h["hot"][0:2] == ["outside the band", "hot"]
           and h["few"][0] == "too few trades" and h["streak"][0] == "outside the band" and h["streak"][4] == 7 and o["h"]["noband"] == "no band yet", h)
     check("n. health counts only the real (live) trades of that bot", o["liveOnly"] == 1, o["liveOnly"])
+    check("n. health counts each signal once: the copies on other accounts (same minute, side, module) are one row, the home account's fill stands for it; another module at that minute stays", o["copies"] == [[1.9, 20], [-1, -5]], o["copies"])
     research = os.path.join(ROOT, "research", "health", "bands.json")
     if os.path.exists(research):
         R = json.load(open(research, encoding="utf-8"))
