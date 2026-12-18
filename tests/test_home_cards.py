@@ -58,9 +58,9 @@ def static():
     th, css1 = head.find('<script src="theme.js?v='), head.find('rel="stylesheet"')
     check("a. home.html: theme.js in <head> before any stylesheet, one [data-theme-slot] in the header, lang + data-ren-early kept",
           0 < th < css1 and h.count("data-theme-slot") == 1 and re.search(r'<html[^>]*\blang="en"[^>]*\bdata-ren-early', h), (th, css1))
-    check("a. home.html: one bot light + one botlight.js, the phone meter, ren-live.js?v=d7, home5.css / home5.js ?v=1, the emblem",
+    check("a. home.html: one bot light + one botlight.js, the phone meter, ren-live.js?v=d7, home5.css?v= / home5.js ?v=1, the emblem",
           h.count("data-botlight") == 1 and h.count('<script src="botlight.js?v=') == 1 and '<script src="../olympus/meter.js" async></script>' in h
-          and '<script type="module" src="ren-live.js?v=d7"></script>' in h and 'href="home5.css?v=1"' in h
+          and '<script type="module" src="ren-live.js?v=d7"></script>' in h and re.search(r'href="home5\.css\?v=\d+"', h)
           and '<script type="module" src="home5.js?v=1"></script>' in h and "data-emblem" in h)
     stub = open(os.path.join(REN, "deck.js"), encoding="utf-8").read() if os.path.exists(os.path.join(REN, "deck.js")) else ""
     check("a. the Deck is gone: deck.css removed, deck.js only the retired stub (an old saved Home goes once to the current one), Home loads neither",
@@ -83,6 +83,15 @@ def static():
     t = rd("today.html")
     check("a. the classic Home lives on as today.html (its Home tab goes to home.html), and Home links to it",
           'href="home.html"' in t and 'href="today.html"' in h)
+    # owner 12-18 "Organization throughout so I know where everything is": one map of every page, by area, under the five cards
+    m = h.split('<section class="h5-map" id="map"', 1)[1].split("</section>", 1)[0] if '<section class="h5-map" id="map"' in h else ""
+    groups = re.findall(r'<h3 class="h5-gt">([^<]+)</h3>', m)
+    hrefs = re.findall(r'<a href="([^"]+)">', m)
+    real = lambda u: os.path.exists(os.path.normpath(os.path.join(REN, u, "index.html" if u.endswith("/") else "")))
+    need = {"trading.html", "mffu.html", "bots.html", "activity.html", "data.html", "money.html", "agency.html", "planner.html", "more.html", "today.html"}
+    check(f"a. Everything (home.html#map): every page by area ({len(hrefs)} links in {len(groups)} groups), each a real file, every tab and sub-page there",
+          groups == ["Trading", "Data", "Money", "Business and life", "JARVIS"] and hrefs and all(real(u) for u in hrefs) and need <= set(hrefs)
+          and len(hrefs) == len(set(hrefs)), (groups, [u for u in hrefs if not real(u)]))
 
 
 # ------------------------------------------------------------------------------------------------ fixtures

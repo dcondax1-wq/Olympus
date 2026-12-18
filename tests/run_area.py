@@ -925,3 +925,4 @@ AREAS.setdefault("research", []).append("regime_trend")   # day-1215-regime-tren
 
 if __name__ == "__main__":
     sys.exit(main())
+AREAS["olympus"].append("depth")   # day 2026-12-18: renaissance/depth.js, 3D settle + press on six dashboards, no colour (browser, ~30 s)
