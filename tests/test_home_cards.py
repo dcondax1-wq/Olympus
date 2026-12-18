@@ -6,7 +6,7 @@ Replaces the Deck card stack (retired 12-18). The classic Home lives on as renai
     HOME_SHOTS=<dir> ...                            also saves 390x844 screenshots (dark + light + bot down)
 
 a. static: theme.js in <head> before the CSS + one [data-theme-slot]; one bot light + botlight.js; the phone meter; ren-live.js?v=d7;
-   home5.css / home5.js ?v=1; no Deck left (deck.js / deck.css gone, not loaded); plain cards (radius <= 16 px, no blur, no bounce);
+   home5.css / home5.js ?v=1; no Deck left (deck.css gone; deck.js = a stub that sends an old saved Home to this one; neither loaded); plain cards (radius <= 16 px, no blur, no bounce);
    black cards / white in light mode, purple only as lines + accent; reduced motion; sans only; today.html kept and linked.
 b. browser 390x844, the PC's report from a fixture: 0 errors; 5 cards in order (Trading, Money, Agency, Planner, JARVIS), each one
    link to its tab; the fixture's live numbers (+$125 today, ATLAS $818 to go + 1 expense to OK, 7 drafts, 4 need you); a dot only with
@@ -62,8 +62,10 @@ def static():
           h.count("data-botlight") == 1 and h.count('<script src="botlight.js?v=') == 1 and '<script src="../olympus/meter.js" async></script>' in h
           and '<script type="module" src="ren-live.js?v=d7"></script>' in h and 'href="home5.css?v=1"' in h
           and '<script type="module" src="home5.js?v=1"></script>' in h and "data-emblem" in h)
-    check("a. the Deck is gone: deck.js / deck.css removed and not loaded anywhere on Home",
-          not os.path.exists(os.path.join(REN, "deck.js")) and not os.path.exists(os.path.join(REN, "deck.css"))
+    stub = open(os.path.join(REN, "deck.js"), encoding="utf-8").read() if os.path.exists(os.path.join(REN, "deck.js")) else ""
+    check("a. the Deck is gone: deck.css removed, deck.js only the retired stub (an old saved Home goes once to the current one), Home loads neither",
+          not os.path.exists(os.path.join(REN, "deck.css")) and len(stub) < 1500 and "RETIRED" in stub and "location.replace('home.html?t='" in stub
+          and "getElementById('h5list')" in stub and "ren.deck.gone" in stub
           and not re.search(r'(src|href)="deck\.(js|css)', h))
     radii = [int(x) for x in re.findall(r"border-radius:\s*(\d+)px", css)]
     check("a. plain cards, not bubbly: every corner <= 16 px, no blur / backdrop glass, no bounce or spring easing",

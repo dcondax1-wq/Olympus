@@ -267,6 +267,7 @@ AREAS["nq"].append("data_health")      # day-brief 2026-11-20: data health + the
 AREAS["olympus"].append("perf_sweep")      # day-quality Olympus v2: tools/perf_sweep.py (phone sweep + offline pass, budgets tools/perf_budgets.json)
 AREAS["privacy"].append("scrub_cache")      # day-quality 2026-11-20: site_privacy.scrub's clean-file cache (warm build 67 s -> 29 s)
 AREAS["olympus"].append("offline_apps")    # day-quality Olympus v2: every visible app opens offline after one visit (browser)
+AREAS["olympus"].append("sw_pages")        # 12-18: the site worker opens every page newest first (owner saw a stale unstyled Home)
 for _a in ("pc", "nq"):                   # wf-atlas-start 2026-11-20: ATLAS without a start day = a plain problem + push, never a TypeError
     if "account_b_start" not in AREAS[_a]:
         AREAS[_a].append("account_b_start")

@@ -93,8 +93,9 @@
 // second, liveview, live_panel, main.js subtitles. OTHER_APPS unchanged.
 // v270 (2026-12-08, Project Omega): + 'omega/' + 'research/' (hub.json, now published) in OTHER_APPS (the new Immersive screens: Titan, Capital, Prometheus, ...;
 // network first through the app cache like world/ and brain/).
-const CACHE = 'le-public-v331';
+const CACHE = 'le-public-v332';
 const NAV_WAIT_MS = 3500;
+const PAGE_WAIT_MS = 2000;   // any other page a person opens: the site gets 2 s, then the saved copy (12-18, below)
 let SLOW_UNTIL = 0;       // the site was just slow (the page waited NAV_WAIT_MS): data.json / home.json then wait 0.4 s, not 3.5 s
 const COPY_CLIENTS = new Map();   // a page (client id) answered from the saved copy -> until when its data.json / home.json are too
 const BADGE = 'le-badge', BADGE_URL = './__badge';
@@ -179,6 +180,25 @@ self.addEventListener('fetch', (e) => {
         return copy ? saved() : isPage ? offlinePage() : Response.error();
       }
     })().catch(() => (isPage ? offlinePage() : Response.error())));
+    return;
+  }
+  // 12-18 (the owner's phone opened Home as the copy saved before an update: the old page asked for deck.css, deleted that night, and
+  // drew unstyled): every page a person opens (a navigation) is network FIRST, like the start page above. The site gets PAGE_WAIT_MS,
+  // then the saved copy (slow / offline / 404 / 5xx); a late answer still refreshes the copy. So a page is never one update behind,
+  // and a newer page never meets an older one's files. Files (?v=) and the rest below stay cache first: tab switches stay instant.
+  if (req.mode === 'navigate') {
+    e.respondWith((async () => {
+      const net = fetch(req).then((r) => put(req, r));
+      e.waitUntil(net.then(() => null, () => null));
+      const copy = await caches.match(req);
+      try {
+        const r = await (copy ? Promise.race([net, new Promise((ok) => setTimeout(() => ok('slow'), PAGE_WAIT_MS))]) : net);
+        if (r !== 'slow' && r && (r.ok || r.type === 'opaqueredirect' || !copy)) return r;
+        return copy;
+      } catch (_) {
+        return copy || offlinePage();
+      }
+    })().catch(() => offlinePage()));
     return;
   }
   if (url.search.includes('v=')) {
