@@ -63,8 +63,9 @@ def part_a():
     check("a. ladder has 25K #2 passing, the Rapid 25K buy, the 50K passing, the first payout, the Rapid 50K buy, all 5 funded, spring $",
           all(i in ids for i in need), ids)
     lt = " ".join(m["what"] + " " + m["detail"] for m in lad)
-    check("a. the owner's real prices and the payout rule: $97.20, $165, $27,100, $1,000 ask, 80%, tax pot",
-          all(s in lt for s in ("$97.20", "$165", "$27,100", "$1,000", "80%", "tax pot")), lt[:300])
+    # day-1218-moneylive: MFFU counts a funded account from $0, so the full ask is "$1,000 at $2,100" (was "$27,100")
+    check("a. the owner's real prices and the payout rule: $97.20, $165, $1,000 at $2,100 (from $0), 80%, tax pot",
+          all(s in lt for s in ("$97.20", "$165", "$2,100", "$1,000", "80%", "tax pot")) and "$27,100" not in lt, lt[:300])
     by = {m["id"]: m for m in lad}
     check("a. the Rapid 50K is bought after the first payout (paid from payouts); spring shows $ a month",
           by["buy_r50"]["date"] > by["pay1"]["date"] and "$" in by["spring"]["what"] and "a month" in by["spring"]["what"])

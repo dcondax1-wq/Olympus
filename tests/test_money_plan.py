@@ -52,16 +52,28 @@ def rd(*p):
 def part_a():
     raw = rd(BIZ, "plan.json")
     d = json.loads(raw)
-    check("a. plan.json: kind olympus-money-plan, built by tools/money/money_plan.py, from tonight (start Nov 19), 3 markets",
-          d.get("kind") == "olympus-money-plan" and d.get("built_by") == "tools/money/money_plan.py" and d.get("start") == "2026-11-19"
-          and set(d.get("rows") or {}) == {"H1", "H2", "REF"}, {k: d.get(k) for k in ("kind", "built_by", "start")})
+    lab = json.loads(rd(LAB))
+    # day-1218-moneylive: the run starts on the first session after the board's numbers (no fixed Nov 19 start any more)
+    check("a. plan.json: kind olympus-money-plan, built by tools/money/money_plan.py, from the run's first session (= money_plan.json), "
+          "says where its numbers are from, 3 markets",
+          d.get("kind") == "olympus-money-plan" and d.get("built_by") == "tools/money/money_plan.py"
+          and re.fullmatch(r"20\d\d-\d\d-\d\d", str(d.get("start"))) and d.get("start") == lab.get("start")
+          and d.get("asof") and d.get("asof") == lab.get("asof") and f"first session {d.get('start')}" in str(d.get("note"))
+          and set(d.get("rows") or {}) == {"H1", "H2", "REF"}, {k: d.get(k) for k in ("kind", "built_by", "start", "asof")})
     check("a. the owner's real prices: Builder 50K $91.80, 25K $63, Rapid EOD 25K $97.20, Rapid EOD 50K $165; budget $150; tax pot 30%",
           d.get("prices") == {"builder50k": 91.8, "builder25k": 63.0, "rapid_eod25k": 97.2, "rapid_eod50k": 165.0}
           and d.get("budget") == 150.0 and d.get("tax") == 0.3, (d.get("prices"), d.get("budget")))
     now = {r["key"]: r for r in d.get("now") or []}
-    check("a. tonight's numbers: Zlarior $49,193 ($3,807 to pass, $1,025 room), 25K #2 $25,000, ATLAS funded $24,887 ($887 room)",
-          now.get("Z50", {}).get("balance") == 49193 and now["Z50"].get("to_pass") == 3807 and now["Z50"].get("room") == 1025
-          and now.get("N25", {}).get("balance") == 25000 and now.get("A25", {}).get("balance") == 24887 and now["A25"].get("room") == 887
+    # day-1218-moneylive: the numbers are the BOARD's (tools/money/acct_now.py; tests/test_money_live checks them to the cent against
+    # the board): here each eval's balance + $ to pass = its target balance, ATLAS shows its profit from $0 (MFFU's way)
+    tgt = {"Z50": 53000.0, "N25": 26500.0, "R25": 26500.0}
+    nums_ok = all(isinstance((now.get(k) or {}).get(f), (int, float)) for k in tgt for f in ("balance", "to_pass", "room"))
+    check("a. the board's numbers, each with its source: Zlarior 50K / 25K #2 / Rapid EOD 25K balance + $ to pass = the target "
+          "($53,000 / $26,500), ATLAS funded as its profit from $0 with its room, the Rapid EOD 25K at $97.20",
+          nums_ok and all(abs(now[k]["balance"] + now[k]["to_pass"] - v) < 0.02 for k, v in tgt.items())
+          and all((now.get(k) or {}).get("asof") for k in ("Z50", "N25", "A25", "R25"))
+          and now.get("A25", {}).get("from_zero") is True and isinstance(now["A25"].get("balance"), (int, float))
+          and abs(now["A25"]["balance"]) < 5000 and isinstance(now["A25"].get("room"), (int, float))
           and now.get("R25", {}).get("price") == 97.2, now)
     bad = []
     for sp, r in d["rows"].items():

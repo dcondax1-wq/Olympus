@@ -4,7 +4,8 @@ research/lit/rescue.json, changes nothing live.
 From TODAY's state, on the real LIT trade lists (tools/money/builder_levers.by_mix, $1.90 a micro + 1 tick a side) and a
 +10-tick stress, both Zlarior evals on ONE Monte Carlo (tools/money/lit_two_evals: same 5-session-block paths, so a LIT
 streak hits both):
-  Z50  Builder 50K from its hole ($49,193: $1,025 room, $3,807 to go)       N25  Builder 25K #2 fresh ($25,000)
+  Z50  Builder 50K from its hole on the board (lit_two_evals.Z50_TODAY = tools/money/acct_now.py; Nov 20's run: $49,193,
+       $1,025 room, $3,807 to go)                                             N25  Builder 25K #2 fresh ($25,000)
 Variants (fixed before the run, design in research/lit/rescue_design_2026-11-20.md):
   today   live two_week room_f 0.4 to session 80
   rf03    room_f 0.3        rf02    room_f 0.2
@@ -154,7 +155,9 @@ def main(argv=None):
     h0 = history(BY0, S)
     light0 = sum(h0) / (N_LIGHT / 5.0)
     print(f"light now: {light0:.2f} R a week over the last {len(h0)} sessions -> {'GREEN' if light0 > GREEN_ABOVE else 'not green'}")
-    res = {"date": "2026-11-20", "n": a.n, "z50_today": T.Z50_TODAY, "light_now_r_week": round(light0, 2), "rows": {}}
+    # day-1218-moneylive: the hole + its run day are the board's (lit_two_evals.z50_now); the first run was 2026-11-20
+    res = {"date": T.START, "asof": T.z50_now()["asof"], "n": a.n, "z50_today": T.Z50_TODAY, "light_now_r_week": round(light0, 2),
+           "rows": {}}
     for cost, BY in (("model", BY0), ("stress10", stress(BY0))):
         res["rows"][cost] = {}
         for sp in SPANS:

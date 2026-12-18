@@ -15,7 +15,10 @@ Sources (read only):
                                  today's balances (median + 80% range) and the chance one pays by Dec 31 / Jan 15: the ladder's
                                  payout milestones use it when present
   tools/web_public/business/accounts.json   the plan (stages, ATLAS funded payouts) and the "decisions"
-  tools/board.py gather          the live board: which accounts the PC / owner say passed or are funded
+  tools/board.py gather          the live board: which accounts the PC / owner say passed or are funded, and every account's
+                                 numbers (day-1218-moneylive: "where you are now" and the milestones' "needs $X with $Y of room"
+                                 are the board's, = python tools/board.py read and tools/money/acct_now.py, each with where + when
+                                 it is from; never a typed-in balance: the 50K said Nov 17's "$3,807 with $1,025 of room" a month)
 THE LEAD KEEPS IT CURRENT: edit WEEK below (mark "done": True when a step is finished) and re-run. Estimates only; the dates
 are medians of a Jul-Oct 2026-like market. Never trades, arms or routes anything.
 """
@@ -45,7 +48,8 @@ BUDGET = 150.0                    # the owner's budget for new evals out of pock
 PRICE = {"builder25k": 63.0, "builder50k": 91.8, "rapid25": 97.2, "rapid50": 165.0}   # CLUB prices (owner's real prices)
 SPLIT = 0.8                       # Builder: you keep 80%
 TAX = 0.3                         # the tax pot on every payout
-ASK25 = 1000.0                    # funded 25K: ask the full $1,000 at balance $27,100 (payout-policy-funded25-2026-11-17.md)
+ASK25 = 1000.0                    # funded 25K: the full $1,000 request at $2,100 profit (MFFU shows a sim-funded account from $0)
+MIN25 = 250.0                     # owner 2026-11-23: the FIRST payout at MFFU's minimum, $250 at $1,350 (engine/mffu_view.money_view)
 
 # This week. The lead edits this list (dates ET; "done": True once the owner did it). "status" is worked out from the date.
 WEEK = [
@@ -120,6 +124,9 @@ def usd(v) -> str:
     return ("-$" if v < 0 else "$") + body
 
 
+_BOARD = {}
+
+
 def board_rows(offline: bool) -> tuple:
     """(accounts by key, pc dict) from tools/board.py gather; the plan rows when the board cannot be read."""
     try:
@@ -128,9 +135,58 @@ def board_rows(offline: bool) -> tuple:
             b = BD.gather(offline=offline)
         except Exception:  # noqa: BLE001
             b = BD.gather(offline=True)
+        _BOARD["b"] = b
         return {r.get("key"): r for r in b.get("accounts") or [] if isinstance(r, dict)}, b.get("pc") or {}
     except Exception:  # noqa: BLE001
         return {}, {}
+
+
+def label(r: dict) -> str:
+    """Where + when a board row's numbers are from (tools/money/acct_now.py's words)."""
+    try:
+        import acct_now as AN
+        return AN.row_label(r or {})
+    except Exception:  # noqa: BLE001
+        return str((r or {}).get("src") or "plan")
+
+
+def hole_text(r: dict) -> str:
+    """"$1,543.96 more with $1,376.94 of room (PC last report, Dec 17 19:55 ET)" from an eval's board row; "" when the board lacks
+    either number (never made up)."""
+    r = r or {}
+    if r.get("to_pass") is None or r.get("room") is None:
+        return ""
+    return f"{usd(r['to_pass'])} more with {usd(r['room'])} of room ({label(r)})"
+
+
+def funded_view(r: dict) -> dict:
+    """A funded row in MFFU's terms (profit from $0) + the payout line, by the board's own function (engine/mffu_view)."""
+    try:
+        from engine.mffu_view import money_view, payout_line
+    except Exception:  # noqa: BLE001
+        return {}
+    r = r or {}
+    mv = money_view(r.get("balance"), r.get("floor"), r.get("room"), True, f"{r.get('plan') or ''} {r.get('name') or ''}",
+                    first_at_min=r.get("first_at_min"), payouts_n=r.get("payouts_n"))
+    return {**mv, "line": payout_line(mv)} if mv.get("balance") is not None else {}
+
+
+def _plan_of(name: str):
+    try:
+        import board as BD
+        return BD.plan_of(name)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def payout_text(rows: dict) -> str:
+    """ATLAS's payout rule as the board says it ("First payout: $250 at $1,350 ($818 to go). Then $1,000 at $2,100.")."""
+    a = rows.get("atlas") or {}
+    v = funded_view(a)
+    if v.get("line"):
+        return f"ATLAS's funded 25K ({label(a)}): {v['line']}"
+    return (f"ATLAS's funded 25K: the first payout at MFFU's minimum, {usd(MIN25)} at {usd(1100 + MIN25)} of profit, then the full "
+            f"{usd(ASK25)} at {usd(1100 + ASK25)} (MFFU counts a sim-funded account from $0).")
 
 
 def stage(row: dict) -> str:
@@ -138,8 +194,10 @@ def stage(row: dict) -> str:
     return s
 
 
-def _ladder_money(M: dict, is_, payouts_n: int, has_plan) -> tuple:
-    """(milestones, bad case, source) from research/lab/money_plan.json (tonight's accounts, the Money plan page's numbers)."""
+def _ladder_money(M: dict, is_, payouts_n: int, has_plan, rows: dict | None = None) -> tuple:
+    """(milestones, bad case, source) from research/lab/money_plan.json (the Money plan page's numbers) + the board's rows (rows:
+    each account's numbers now, for the "needs $X with $Y of room" words)."""
+    rows = rows or {}
     R = M["rows"][MKT]
     A, F4, F5 = R["accounts"], R["fleet"]["four"], R["fleet"]["five"]
     ev = lambda k: (A.get(k) or {}).get("eval") or {}                    # noqa: E731
@@ -149,32 +207,39 @@ def _ladder_money(M: dict, is_, payouts_n: int, has_plan) -> tuple:
     names = M.get("names") or {}
     first = min(("A25", "N25", "Z50", "R25"), key=lambda k: (A.get(k) or {}).get("first_pay") or "9999")
     keep = ASK25 * SPLIT * (1 - TAX)
+    keep1 = (MIN25 if payouts_n == 0 else ASK25) * SPLIT * (1 - TAX)
     r2 = A.get("R2") or {}
+    h25, h50, rr = hole_text(rows.get("fresh25")), hole_text(rows.get("zlarior")), rows.get("rapid1") or {}
+    odds = (f" Chances from the money plan of {when(M['date'], False)} ({M['asof']})." if M.get("asof") and M.get("date") else "")
+    r25_now = (f"Now {usd(rr['balance'])}, {usd(rr['to_pass'])} to pass ({label(rr)}); the sim starts it at $25,000 (it takes no "
+               f"balance), so this runs a little late. " if rr.get("balance") is not None and rr.get("to_pass") is not None else "")
     L = [
         {"id": "atlas_funded", "date": "2026-11-17", "what": "ATLAS passed the Builder 25K: now funded",
          "detail": "Passed at $26,946.10 (target $26,500). It trades the funded 25K by itself.",
          "done": is_("atlas", "passed", "funded")},
         {"id": "z25_pass", "date": n25.get("pass_date"), "what": "Zlarior 25K #2 passes",
-         "detail": f"Needs +$1,500 with at most $1,000 lost: {n25.get('p60', 0):.0f} in 100 runs pass within 3 months "
-                   f"({n25.get('f60', 0):.0f} fail). Then it is funded: your 2nd funded 25K.", "done": is_("fresh25", "passed", "funded")},
+         "detail": (f"Needs {h25}" if h25 else "Needs +$1,500 with at most $1,000 lost") + f": {n25.get('p60', 0):.0f} in 100 runs "
+                   f"pass within 3 months ({n25.get('f60', 0):.0f} fail). Then it is funded: your 2nd funded 25K." + odds,
+         "done": is_("fresh25", "passed", "funded")},
         {"id": "buy_r25", "date": buy_r25, "what": f"Buy the Rapid EOD 25K ({usd(PRICE['rapid25'])} with CLUB)",
          "detail": f"This week, from your own {usd(BUDGET)} budget (leaves {usd(BUDGET - PRICE['rapid25'])}). Zlarior + ATLAS trade it from "
                    f"day one. Add it with ADD_ACCOUNT.bat option 5 (engine.accounts add --plan rapideod25); it is added OFF.",
          "usd": -PRICE["rapid25"], "done": has_plan("rapid eod 25k")},
         {"id": "z50_pass", "date": z50.get("pass_date"), "what": "Zlarior 50K passes",
-         "detail": f"Needs about $3,807 more with only ~$1,025 of room: {z50.get('p60', 0):.0f} in 100 runs pass within 3 months, "
-                   f"{z50.get('f60', 0):.0f} fail (then a re-buy, {usd(PRICE['builder50k'])}).", "done": is_("zlarior", "passed", "funded")},
+         "detail": (f"Needs {h50}: " if h50 else "") + f"{z50.get('p60', 0):.0f} in 100 runs pass within 3 months, "
+                   f"{z50.get('f60', 0):.0f} fail (then a re-buy, {usd(PRICE['builder50k'])})." + odds,
+         "done": is_("zlarior", "passed", "funded")},
         {"id": "pay1", "date": F4.get("first_any"), "what": f"First payout: {names.get(first, first)}",
-         "detail": f"The bot pings you once $750 sits above the $1,100 buffer: ask then (MFFU pays up to $1,000 a request; the "
-                   f"full $1,000 at a $27,100 balance). On $1,000 you get {usd(ASK25 * SPLIT)} (80%), {usd(ASK25 * SPLIT * TAX)} to the "
-                   f"tax pot, {usd(keep)} to keep.", "usd": keep, "done": payouts_n > 0},
+         "detail": f"{payout_text(rows)} The bot tells you the day MFFU allows it: ask then. On {usd(ASK25)} you get "
+                   f"{usd(ASK25 * SPLIT)} (80%), {usd(ASK25 * SPLIT * TAX)} to the tax pot, {usd(keep)} to keep.",
+         "usd": keep1, "done": payouts_n > 0},
         {"id": "buy_r50", "date": r2.get("buy_med"), "what": f"Buy the Rapid EOD 50K ({usd(PRICE['rapid50'])} with CLUB), paid from payouts",
          "detail": f"Once the payouts you keep (after the tax pot) reach {usd(PRICE['rapid50'])}: {r2.get('p_bought', 0):.0f} in 100 runs get "
                    f"there. It fills your 5th funded slot (about {usd(r2.get('cash_m', 0))} a month); the bot runs one Rapid today, so it "
                    f"needs your yes.", "usd": -PRICE["rapid50"], "done": has_plan("rapid eod 50k")},
         {"id": "r25_pass", "date": r25.get("pass_date"), "what": "Rapid EOD 25K passes",
-         "detail": f"About {r25.get('pass_med') or 0:.0f} trading days from tonight ({r25.get('p60', 0):.0f} in 100 runs within 3 "
-                   f"months). Payouts then come daily (you keep 90%).", "done": False},
+         "detail": r25_now + f"About {r25.get('pass_med') or 0:.0f} trading days from {when(M['start'], False)} "
+                   f"({r25.get('p60', 0):.0f} in 100 runs within 3 months). Payouts then come daily (you keep 90%).", "done": False},
         {"id": "z50_pay", "date": (A.get("Z50") or {}).get("first_pay"), "what": "First payout: Zlarior's funded 50K",
          "detail": f"Middle case; half the time between {when(A['Z50']['first_pay_p25'])} and {when(A['Z50']['first_pay_p75'])}."
          if (A.get("Z50") or {}).get("first_pay_p25") else "Middle case.", "done": False},
@@ -222,8 +287,10 @@ def _payday(L: list, P: dict | None = None) -> None:
         m = by["pay1"]
         m["date"] = F["first_any_med"]
         m["what"] = "First payout: most likely ATLAS's funded 25K"
+        frm = (f"payday plan of {when(P['date'], False)}, from " + (P["asof"] if P["asof"] != "live" else "that night's board")
+               if P.get("asof") and P.get("date") else "payday plan")
         m["detail"] = (f"{F['p_any_by_dec31']:.0f} in 100 runs at least one account pays by Dec 31, {F['p_any_by_jan15']:.0f} by Jan 15 "
-                       f"(payday plan, from today's balances). ATLAS alone: middle {when(a25['first_pay_med'], False)}, "
+                       f"({frm}). ATLAS alone: middle {when(a25['first_pay_med'], False)}, "
                        f"{_range(a25)}. " + m["detail"]) if a25.get("first_pay_med") else m["detail"]
     if "buy_r50" in by and "pay1" in by:                          # bought from payouts: the session after the first one at the earliest
         by["buy_r50"]["date"] = max(by["buy_r50"]["date"], after(by["pay1"]["date"], 1))
@@ -271,9 +338,14 @@ def build(offline: bool = False, today: str | None = None, fleet=None, r25=None,
 
     atlas = plan_by.get("atlas") or {}
     payouts_n = int(((atlas.get("funded") or {}).get("payouts_n")) or 0)
-    has_plan = lambda word: any(word in str(a.get("plan") or "").lower() and a.get("status") == "live" for a in acc.get("accounts") or [])  # noqa: E731
+    def has_plan(word):
+        """An account of that plan is live: accounts.json says so, or the PC reports one (day-1218-moneylive: the Rapid EOD 25K
+        traded since Nov 20 while accounts.json still said "buying", so its buy stayed the "next" milestone)."""
+        return any(word in str(a.get("plan") or "").lower() and a.get("status") == "live" for a in acc.get("accounts") or []) \
+            or any(word in str(r.get("plan") or "").lower() and str(r.get("src") or "").startswith("PC") and r.get("balance") is not None
+                   for r in rows.values() if isinstance(r, dict))
     if ((money.get("rows") or {}).get(MKT) or {}).get("accounts"):
-        L, bad, src = _ladder_money(money, is_, payouts_n, has_plan)
+        L, bad, src = _ladder_money(money, is_, payouts_n, has_plan, rows)
         mkt_name = (money.get("markets") or {}).get(MKT, "2026 Jul-Oct-like")
         n_runs = money.get("n") or 1000
         return _finish(L, bad, src, mkt_name, n_runs, today, rows, plan_by, pc, acc)
@@ -315,10 +387,11 @@ def build(offline: bool = False, today: str | None = None, fleet=None, r25=None,
                    f"day one. Add it with: engine.accounts add --plan rapideod25 (it is added OFF).",
          "usd": -PRICE["rapid25"], "done": has_plan("rapid eod 25k")},
         {"id": "z50_pass", "date": z50_pass, "what": "Zlarior 50K passes",
-         "detail": f"Needs about $3,807 more with only ~$1,025 of room, so it may take one re-buy ({usd(PRICE['builder50k'])}).",
+         "detail": (f"Needs {hole_text(rows.get('zlarior'))}; " if hole_text(rows.get("zlarior")) else "")
+                   + f"it may take one re-buy ({usd(PRICE['builder50k'])}).",
          "done": is_("zlarior", "passed", "funded")},
         {"id": "pay1", "date": a25_pay, "what": "First payout: ATLAS's funded 25K",
-         "detail": f"Ask the full {usd(ASK25)} when the balance is $27,100. You get {usd(ASK25 * SPLIT)} (80%), "
+         "detail": f"{payout_text(rows)} On {usd(ASK25)} you get {usd(ASK25 * SPLIT)} (80%), "
                    f"{usd(ASK25 * SPLIT * TAX)} to the tax pot, {usd(keep)} to keep.", "usd": keep, "done": payouts_n > 0},
         {"id": "buy_r50", "date": buy_r50, "what": f"Buy the Rapid EOD 50K ({usd(PRICE['rapid50'])} with CLUB), paid from that payout",
          "detail": f"The {usd(keep)} you keep covers it. The 50K makes about 3x the 25K a month.",
@@ -365,20 +438,46 @@ def _finish(L, bad, src, mkt_name, n_runs, today, rows, plan_by, pc, acc) -> dic
         week.append({"date": w["date"], "when": w.get("every") or when(w["date"], approx=False), "what": w["what"], "why": w["why"],
                      "status": st, **({"auto": True} if w.get("auto") else {})})
 
-    now = []
-    for key in ("zlarior", "fresh25", "atlas"):
+    now, last_t = [], []
+    for key in ("zlarior", "fresh25", "atlas", "rapid1", "rapid2"):
         r = rows.get(key) or {}
         p = plan_by.get(key) or {}
-        if not (r or p):
+        if not (r or p) or (key == "rapid2" and r.get("balance") is None):
             continue
         bal = r.get("balance")
         tp = r.get("to_pass")
-        txt = (usd(bal) if bal is not None else "balance not reported yet")
-        if tp is not None and float(tp) > 0:
-            txt += f", {usd(tp)} to pass"
-        now.append([str(r.get("name") or p.get("name") or key) + " (" + str(p.get("plan") or r.get("plan") or "").replace("MFFU ", "").replace(" (funded)", "") + ")",
-                    txt, stage(r) or str(p.get("stage") or "")])
-    pc_txt = "PC: no report seen from the cloud (check the PC)" if pc.get("stale", True) else "PC: reporting"
+        fv = funded_view(r) if "funded" in (stage(r) or str(p.get("stage") or "")).lower() else {}
+        if fv:                                   # MFFU sim-funded starts at $0 (CLAUDE.md): ATLAS "$532", not $25,532
+            txt = f"{usd(round(fv['balance'], 2))} profit (MFFU counts from $0)"
+            if fv.get("room") is not None:
+                txt += f", {usd(fv['room'])} of room"
+            txt += f". {fv['line']}" if fv.get("line") else ""
+        else:
+            txt = (usd(bal) if bal is not None else "balance not reported yet")
+            if tp is not None and float(tp) > 0:
+                txt += f", {usd(tp)} to pass"
+            if bal is not None and r.get("room") is not None:
+                txt += f", {usd(r['room'])} of room"
+        if bal is not None:
+            txt += f" [{label(r)}]"
+            if str(r.get("src") or "").startswith("PC last report") and r.get("src_t"):
+                last_t.append(float(r["src_t"]))
+        nm = str(r.get("name") or p.get("name") or key)
+        pl = str(p.get("plan") or r.get("plan") or _plan_of(nm) or "").replace("MFFU ", "").replace(" (funded)", "")
+        now.append([nm + (f" ({pl})" if pl and pl.lower() not in nm.lower() else ""), txt, stage(r) or str(p.get("stage") or "")])
+    if not pc.get("stale", True):
+        pc_txt = "PC: reporting"
+    elif last_t:
+        from engine import board_events as BE
+        pc_txt = (f"PC: silent since its last report ({BE.et_text(min(last_t))}): the numbers above are that report, not live. "
+                  "Check the PC.")
+    else:
+        pc_txt = "PC: no report seen from the cloud (check the PC)"
+    try:
+        import acct_now as AN
+        asof_b = AN.asof(AN.read(board={"accounts": [dict(r, key=k) for k, r in rows.items() if isinstance(r, dict)]}))
+    except Exception:  # noqa: BLE001
+        asof_b = ""
 
     return {
         "v": 1, "updated": today, "built_by": "tools/money/goals_build.py",
@@ -388,7 +487,8 @@ def _finish(L, bad, src, mkt_name, n_runs, today, rows, plan_by, pc, acc) -> dic
         "now": now, "pc": pc_txt,
         "week": week, "ladder": L, "bad_case": bad, "rules": RULES,
         "decisions": [str(x) for x in acc.get("decisions") or []],
-        "sources": [src, "research/lab/rapid25.json", "business/accounts.json (" + str(acc.get("updated")) + ")", "tools/board.py gather"],
+        "sources": [src, "research/lab/rapid25.json", "business/accounts.json (" + str(acc.get("updated")) + ")",
+                    "tools/board.py gather" + (f" ({asof_b})" if asof_b and asof_b != "no account numbers" else "")],
     }
 
 
@@ -455,6 +555,12 @@ def main(argv=None) -> int:
         print(json.dumps(doc, ensure_ascii=False, indent=1))
         return 0
     print("wrote", write(doc))
+    if not a.offline and _BOARD.get("b"):            # the PC's numbers kept for its silent hours (newer only; research/lab/last_report.json)
+        try:
+            import board as BD
+            print("last report:", BD.save_last_report(_BOARD["b"])["why"])
+        except Exception as e:  # noqa: BLE001
+            print(f"last report not kept: {e.__class__.__name__}: {e}")
     for m in doc["ladder"]:
         print(f"  {m['status']:5s} {m['when']:8s} {m['what']}")
     return 0

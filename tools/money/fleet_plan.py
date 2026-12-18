@@ -1,11 +1,14 @@
 """The whole MFFU fleet on ONE Monte Carlo (owner 2026-11-17, night-fleet). PAPER RESEARCH ONLY: reads stored trades, writes
-research/lab/fleet_plan.json + tools/web_public/business/plan.json, changes nothing live.
-Write-up: research/writeups/fleet-plan-2026-11-17.md. Page: tools/web_public/business/plan.html.
+research/lab/fleet_plan.json, changes nothing live. Write-up: research/writeups/fleet-plan-2026-11-17.md. The Money plan page
+(tools/web_public/business/plan.json) is tools/money/money_plan.py's since 2026-11-18: this tool no longer writes it
+(day-1218-moneylive: a run here would have put this older study's shape on the page).
 
-Every account runs on the SAME 5-session-block paths (tools/uprisk.mc_paths, seed 23, 126 sessions from 2026-11-17), so a bad
-week hits all of them at once (they trade the same signals). The accounts (the owner's after 2026-11-17):
+Every account runs on the SAME 5-session-block paths (tools/uprisk.mc_paths, seed 23, 126 sessions from the first session after
+the board's numbers), so a bad week hits all of them at once (they trade the same signals). The accounts (the owner's plan of
+2026-11-17; only the 50K's start follows the board):
 
-  Z50   Zlarior, Builder 50K eval from its real hole ($49,192.78: $3,807 to go, $1,025 room, ~session 26), LIT live two_week;
+  Z50   Zlarior, Builder 50K eval from its hole on the BOARD (day-1218-moneylive: tools/money/acct_now.py = python tools/board.py
+        read; the run says where + when; it was Nov 17's hand-typed $3,807 to go / $1,025 room), LIT live two_week;
         funded = LIT + ATLAS $500 (builder_levers F50_LA, ask $1,500). Fails -> a fresh 50K at $91.80 (the slot logic).
   A25   ATLAS funded Builder 25K, $25,000 from this week (2 sessions of paperwork), ATLAS alone at the 25K funded preset
         (funded25 "ATLAS alone (today)"). Lost / 5 payouts -> a fresh 25K eval ($63) on ATLAS's eval sizing.
@@ -22,7 +25,7 @@ re-bought at once, a lost funded account starts a fresh eval; no early give-up (
 Cash = payouts x split (80% Builder, 90% Rapid) - every fee; "after tax" moves 30% of each payout to the tax pot first.
 A payout counts on the day it is paid by the sim; the bank shows it ~2-4 business days later.
 
-    python -X utf8 tools/money/fleet_plan.py            # n=1000 a market -> research/lab/fleet_plan.json + business/plan.json
+    python -X utf8 tools/money/fleet_plan.py            # n=1000 a market -> research/lab/fleet_plan.json
     python -X utf8 tools/money/fleet_plan.py --n 100    # quicker
 """
 from __future__ import annotations
@@ -42,13 +45,26 @@ import funded25 as F25  # noqa: E402
 SA, U, np = BL.SA, BL.U, BL.np
 ROOT = BL.ROOT
 OUT = os.path.join(ROOT, "research", "lab", "fleet_plan.json")
-PAGE = os.path.join(ROOT, "tools", "web_public", "business", "plan.json")
-START = "2026-11-17"
+START = None                                   # the first session after the board's numbers (use())
 P50, P25, PR = 91.80, 63.00, 165.00            # owner's real prices with CLUB
 RL.PRICE = PR                                  # rapid_levers.Slot charges its module PRICE on every buy
 TAX = 0.30
 LEN, GAP = BL.LEN, BL.GAP
-ZLARIOR = {"room": 1025.0, "to_go": 3807.0, "session": 26}   # 2026-11-17: $49,192.78, floor $48,168.20
+ZLARIOR = None                                 # the 50K's hole on the board {"room", "to_go", "session"} (use())
+ASOF_LABEL = None
+
+
+def use(offline: bool = False) -> dict:
+    """The 50K's start from the board (tools/money/acct_now.py): START, ZLARIOR, ASOF_LABEL; raises when the board has none."""
+    global START, ZLARIOR, ASOF_LABEL
+    import acct_now as AN
+    cur = AN.read(offline=offline)
+    START = AN.run_day(cur)
+    ZLARIOR = AN.hole(cur, "zlarior", START)
+    if not ZLARIOR:
+        raise RuntimeError("fleet_plan: the board has no Zlarior 50K room / $ to pass (python tools/board.py read)")
+    ASOF_LABEL = AN.asof(cur, ["zlarior"])
+    return cur
 NAMES = {"Z50": "Zlarior 50K", "A25": "ATLAS funded 25K", "N25": "New 25K", "R1": "Rapid EOD 50K", "R2": "Rapid EOD 50K #2"}
 MKT = {"H1": "2026 Jan-Jun-like", "H2": "2026 Jul-Oct-like", "REF": "2021-25-like"}
 
@@ -223,7 +239,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=1000)
     ap.add_argument("--no-save", action="store_true")
+    ap.add_argument("--offline", action="store_true", help="the board from the repo only (the PC's last report, else the plan)")
     a = ap.parse_args(argv)
+    try:
+        use(a.offline)
+    except RuntimeError as e:
+        print(f"{e}: nothing written")
+        return 2
+    print(f"fleet plan: the 50K from the board ({ASOF_LABEL}): {ZLARIOR}, first session {START}")
     import logging
     logging.getLogger("engine.sizing").setLevel(logging.ERROR)
     import payout_plan as PP
@@ -233,7 +256,7 @@ def main(argv=None):
     S = SA.data()["S"]
     M = makers()
     res = {"date": START, "n": a.n, "sessions": LEN, "end": cal[LEN - 1], "prices": {"builder50k": P50, "builder25k": P25, "rapid_eod50k": PR},
-           "tax": TAX, "zlarior": ZLARIOR, "markets": MKT, "months": months, "spans": U.SPAN, "rows": {}}
+           "tax": TAX, "zlarior": ZLARIOR, "asof": ASOF_LABEL, "markets": MKT, "months": months, "spans": U.SPAN, "rows": {}}
     for sp in ("H2", "H1", "REF"):
         t1 = time.time()
         paths = U.mc_paths(S, sp, a.n, length=LEN, seed=BL.A4.SEED_LIFE)
@@ -255,9 +278,7 @@ def main(argv=None):
         os.makedirs(os.path.dirname(OUT), exist_ok=True)
         with open(OUT, "w", encoding="utf-8") as fh:
             json.dump(res, fh, indent=1, default=float)
-        with open(PAGE, "w", encoding="utf-8") as fh:
-            json.dump(res, fh, separators=(",", ":"), default=float)
-        print("wrote", os.path.relpath(OUT, ROOT), "and", os.path.relpath(PAGE, ROOT))
+        print("wrote", os.path.relpath(OUT, ROOT))
     print(f"{time.time() - t0:.0f}s")
     return 0
 

@@ -3,17 +3,22 @@ ONLY: reads stored trades; writes research/lab/money_plan.json, the Money plan p
 and the VALUE fields of the open Decide-card items in tools/web_public/business/decisions.json (usd_month, usd_month_by,
 risk, recommend, recommend_why, impact, impact_usd, valued). Changes nothing live (no live_model*.json, no engine file).
 
-Tonight's real accounts (python tools/board.py read, 2026-11-18 18:19 ET), ALL on the SAME Monte Carlo paths (tools/uprisk.mc_paths
-seed 23, 5-session blocks, 126 sessions from 2026-11-19) so a bad week hits every account at once (they trade the same signals):
-  Z50  Zlarior, Builder 50K eval: $49,193 = $3,807 to pass with $1,025 of room, session 24 on Nov 19, LIT live two_week
-       (builder_levers GEv from the hole). Funded: LIT alone (tonight's setup, uprisk UP50). Fail / stuck -> re-buy $91.80.
-  N25  Zlarior 25K #2, Builder 25K eval from $25,000 (started Nov 18): LIT at 40% of the room to session 80, then safe 60%
-       (= the mffu_builder_25k preset, tools/money/builder25k_eval.Ev25). Funded: LIT alone (UP25). Re-buy $63.
-  A25  ATLAS, Builder 25K FUNDED: $24,887 (-$113 on Nov 18, $887 room), ATLAS alone at the funded preset (60% of the room,
-       <= $750, a winner <= $1,000); the bot pings at $750 above the $1,100 buffer and you ask then (funded_life ask_above).
-       Lost / 5 payouts -> a fresh 25K eval ($63) on ATLAS's eval sizing.
-  R25  Rapid EOD 25K, bought tonight / tomorrow at $97.20 (CLUB), first session Nov 20: LIT + ATLAS $250, the 30% best-day
-       guard, payouts keep $500 above the $1,100 buffer (engine/rapid.PLANS = tools/money/rapid25.py "25K, keep $500").
+The real accounts = the BOARD's numbers (day-1218-moneylive: tools/money/acct_now.py = tools/board.gather, what `python tools/board.py
+read` shows: the PC live, else the PC's last report, else the plan / owner-typed numbers; the run says which and when, never a
+typed-in balance), ALL on the SAME Monte Carlo paths (tools/uprisk.mc_paths seed 23, 5-session blocks, 126 sessions from the first
+session after those numbers) so a bad week hits every account at once (they trade the same signals):
+  Z50  Zlarior, Builder 50K eval from its hole on the board (room, $ to pass, session count since its Oct 19 start), LIT live
+       two_week (builder_levers GEv). Funded: LIT alone (uprisk UP50). Fail / stuck -> re-buy $91.80.
+  N25  Zlarior 25K #2, Builder 25K eval from its hole on the board (a fresh eval at its session count when the board lacks it):
+       LIT at 40% of the room to session 80, then safe 60% (= the mffu_builder_25k preset, builder25k_eval.Ev25). Funded: LIT
+       alone (UP25). Re-buy $63.
+  A25  ATLAS, Builder 25K FUNDED from $0 (MFFU shows profit as the balance) with the PC's room (its real floor), ATLAS alone at
+       the funded preset (60% of the room, <= $750, a winner <= $1,000); the bot pings at $750 above the $1,100 buffer and you
+       ask then (funded_life ask_above). Lost / 5 payouts -> a fresh 25K eval ($63) on ATLAS's eval sizing.
+  R25  Rapid EOD 25K (bought Nov 19, $97.20 CLUB, paid: not counted again): LIT + ATLAS $250, the 30% best-day guard, payouts
+       keep $500 above the $1,100 buffer (engine/rapid.PLANS = tools/money/rapid25.py "25K, keep $500"). Its seat takes no
+       balance: it starts a fresh $25,000 eval (said in the output). The Rapid EOD 25K #2 (on the PC since Dec 4) is not in this
+       fleet: tools/money/payday_plan.py plays it.
   R2   the NEXT BUY = the 5th funded slot (MFFU: 5 funded at once): a Rapid EOD 50K ($165 CLUB, LIT + ATLAS $500, keep $1,000)
        bought the session after the payouts in hand (after the 30% tax pot) reach $165 (paid from payouts, not your pocket).
        The bot runs ONE Rapid at a time today: R2 needs your yes and a small code change, so the totals are given both ways.
@@ -58,27 +63,22 @@ ROOT = BL.ROOT
 OUT = os.path.join(ROOT, "research", "lab", "money_plan.json")
 PAGE = os.path.join(ROOT, "tools", "web_public", "business", "plan.json")
 DECISIONS = os.path.join(ROOT, "tools", "web_public", "business", "decisions.json")
-TODAY = "2026-11-18"
-START = "2026-11-19"                     # the first session after tonight
+TODAY = START = None                     # day-1218-moneylive: the run day (ET) / the first session after the board's numbers (use())
 P50, P25, PR25, PR50 = 91.80, 63.00, 97.20, 165.00     # the owner's real prices (CLUB)
 TAX, BUDGET = 0.30, 150.0
 LEN, GAP, MO = BL.LEN, BL.GAP, BL.MO
 SPANS = ("H2", "H1", "REF")
 MKT = {"H2": "2026 Jul-Oct-like", "H1": "2026 Jan-Jun-like", "REF": "2021-25-like"}
-# tonight (board.py read 2026-11-18 18:19 ET)
-ZLARIOR = {"room": 1025.0, "to_go": 3807.0, "session": 23}      # GEv adds 1 before the first step: Nov 19 = session 24
-A25_PNL = -113.0                                                   # ATLAS funded $24,887: floor $24,000 = $887 room
-R25_JOIN = 1                                                       # bought tonight / tomorrow: trades from Nov 20 (k = 1)
-NOW = [
-    {"key": "Z50", "name": "Zlarior 50K", "plan": "Builder 50K", "stage": "eval", "balance": 49193, "to_pass": 3807, "room": 1025,
-     "bots": "Zlarior (LIT)"},
-    {"key": "N25", "name": "Zlarior 25K #2", "plan": "Builder 25K", "stage": "eval", "balance": 25000, "to_pass": 1500, "room": 1000,
-     "bots": "Zlarior (LIT) at 40% of the room"},
-    {"key": "A25", "name": "ATLAS funded 25K", "plan": "Builder 25K", "stage": "funded", "balance": 24887, "to_pass": None, "room": 887,
-     "bots": "ATLAS"},
-    {"key": "R25", "name": "Rapid EOD 25K", "plan": "Rapid EOD 25K", "stage": "buy tonight", "balance": None, "to_pass": 1500, "room": 1000,
-     "bots": "Zlarior + ATLAS", "price": PR25},
-]
+# day-1218-moneylive: the seats' start = the BOARD's numbers (tools/money/acct_now.py), set by use() (the run, or ensure() on the
+# first seat an importer builds); None until then: never a typed-in board (Nov 18's "$3,807 to pass, $1,025 of room" stayed here a month)
+ZLARIOR = None         # Zlarior 50K eval {"room", "to_go", "session"} (acct_now.hole; GEv adds 1 before the first step)
+N25_HOLE = None        # Zlarior 25K #2 eval, the same; None = a fresh eval at N25_S0 (the board lacks its room / $ to pass)
+N25_S0 = None          # the 25K #2's sessions done (acct_now.EVAL_START)
+A25_STATE = None       # ATLAS funded from $0 {"bal", "cyc", "peak", "room"} (acct_now.funded_state)
+R25_JOIN = 0           # the Rapid EOD 25K trades from the first session (on the PC since Nov 20)
+NOW = None             # the page's "now" rows: the board's numbers + where / when they are from (now_rows())
+ASOF_LABEL = None      # "PC live" / "PC last report, Dec 17 19:55 ET" / the plan's (acct_now.asof)
+BOARD_KEY = {"Z50": "zlarior", "N25": "fresh25", "A25": "atlas", "R25": "rapid1"}
 NAMES = {"Z50": "Zlarior 50K", "N25": "Zlarior 25K #2", "A25": "ATLAS funded 25K", "R25": "Rapid EOD 25K", "R2": "Rapid EOD 50K (next buy)"}
 PRICE_OF = {"Z50": P50, "N25": P25, "A25": P25, "R25": PR25, "R2": PR50}
 DECIDE_IDS = ("payout-ping-1000", "zlarior-funded25", "rapid25-lit-bank", "atlas-on-50k-funded", "atlas-on-rapid",
@@ -112,6 +112,69 @@ KALSHI_K8 = {
     "month_if_held": [530, 620],
     "proof_bar": "120 paper bets (about 4 weeks) that win at least 65% at an average price of 56c or less",
     "source": "research/writeups/kalshi-red-team-K8-2026-11-19.md"}
+
+
+NOTE = ("Every account starts from the board's numbers ({asof}; tools/money/acct_now.py = python tools/board.py read), first "
+        "session {start}. The Rapid EOD 25K starts a fresh $25,000 eval (its seat takes no balance), so its dates run a little late; "
+        "the Rapid EOD 25K #2 is not in this fleet (the payday plan plays it).")
+
+
+# ================================================================================================ the board's numbers (day-1218-moneylive)
+BOTS = {"Z50": "Zlarior (LIT)", "N25": "Zlarior (LIT) at 40% of the room", "A25": "ATLAS", "R25": "Zlarior + ATLAS"}
+PLAN_OF = {"Z50": "Builder 50K", "N25": "Builder 25K", "A25": "Builder 25K", "R25": "Rapid EOD 25K"}
+
+
+def now_rows(cur: dict) -> list:
+    """The page's "now" rows from the board (acct_now.read): balance / $ to pass / room as the board has them (ATLAS funded as its
+    profit from $0, MFFU's way), each with its "asof"; a number the board lacks stays None (never made up)."""
+    import acct_now as AN
+    out = []
+    for k, bk in BOARD_KEY.items():
+        r = cur["rows"].get(bk) or {}
+        bal = AN._f(r.get("balance"))
+        stage = str(r.get("stage") or ("funded" if k == "A25" else "eval"))
+        if k == "A25" and bal is not None:
+            bal = AN.funded_profit(r, 25000.0)
+        row = {"key": k, "name": NAMES[k], "plan": PLAN_OF[k], "stage": stage,
+               "balance": round(bal, 2) if bal is not None else None,
+               "to_pass": round(AN._f(r["to_pass"]), 2) if stage == "eval" and AN._f(r.get("to_pass")) is not None else None,
+               "room": round(AN._f(r["room"]), 2) if AN._f(r.get("room")) is not None else None,
+               "bots": BOTS[k], "asof": r.get("label") or "not on the board"}
+        if k == "A25":
+            row["from_zero"] = True                  # MFFU sim-funded starts at $0: the balance IS the profit
+        if k == "R25":
+            row["price"] = PR25
+            row["sim"] = "starts a fresh $25,000 eval (the Rapid seat takes no balance)"
+        out.append(row)
+    return out
+
+
+def use(offline: bool = False, now=None, board=None, cur=None) -> dict:
+    """Set the run's start from the board (acct_now.read): TODAY = the run day (ET), START = the first session after the numbers,
+    every seat's state, NOW. -> the read (acct_now.read). Raises when the board has no Zlarior 50K / ATLAS number."""
+    global TODAY, START, ZLARIOR, N25_HOLE, N25_S0, A25_STATE, NOW, ASOF_LABEL
+    import acct_now as AN
+    cur = cur or AN.read(offline=offline, now=now, board=board)
+    start = AN.run_day(cur, now)
+    st = AN.sim_state(cur, start)
+    if st.get("missing"):
+        raise RuntimeError("money_plan: the board has no number for " + ", ".join(st["missing"]) + " (python tools/board.py read)")
+    TODAY, START = AN.today_et(now or cur.get("t")), start
+    ZLARIOR, N25_HOLE, N25_S0, A25_STATE = dict(st["zl"]), (dict(st["n25"]) if st.get("n25") else None), st["n25_s0"], dict(st["a25"])
+    NOW, ASOF_LABEL = now_rows(cur), st["asof"]
+    return cur
+
+
+def ensure() -> None:
+    """A seat built before any run set the state (an importer, a test): the board's numbers from the repo's own files (no network)."""
+    if START is None or ZLARIOR is None or A25_STATE is None:
+        use(offline=True)
+
+
+def start_state() -> dict:
+    """The numbers every seat started from (saved with the run: a page / test ties it to the board)."""
+    return {"asof": ASOF_LABEL, "Z50": dict(ZLARIOR or {}), "N25": dict(N25_HOLE) if N25_HOLE else {"session": N25_S0},
+            "A25": {k: v for k, v in (A25_STATE or {}).items() if k != "cyc"}, "R25": "a fresh $25,000 eval from the first session"}
 
 
 # ================================================================================================ the trade streams
@@ -159,12 +222,14 @@ class RSeat:
     """One Rapid EOD slot (tools/money/rapid25.Slot: eval -> 2 sessions -> funded -> lost -> buy again, the fee from its
     spec) that may join late: bought (fee) on its first step, trades from session `join` on."""
 
-    def __init__(self, sp, join=0):
-        self.sp, self.join, self.s, self.c0 = sp, join, None, 0.0
+    def __init__(self, sp, join=0, paid=False):
+        self.sp, self.join, self.s, self.c0, self.paid = sp, join, None, 0.0, paid
 
     def step(self, k, si):
         if self.s is None:
             self.s = R25.Slot(self.sp)
+            if self.paid:                            # day-1218-moneylive: an account already bought: its price is not counted again
+                self.c0 = self.s.cost
         if k >= self.join:
             o0 = self.s.owner
             self.s.step(k, si)
@@ -215,6 +280,7 @@ def r50_spec():
 def z50_seat(atlas=False, parallel=False):
     """Zlarior's 50K from its hole; parallel = a FRESH Builder 50K eval bought now next to it on the same signal (MFFU funds
     one Builder 50K: the first pass is kept, the other dropped; builder_levers lever 1 "+ fresh eval now")."""
+    ensure()
     B = by()
     fz = BL.F50_LA if atlas else BL.F50_LIT
     ev0 = [BL.GEv(BL.E50, BL.Zlit50(), start=ZLARIOR)] + ([BL.GEv(BL.E50, BL.Zlit50())] if parallel else [])
@@ -228,20 +294,40 @@ def n25_ev():
     return e
 
 
+def n25_now():
+    """The 25K #2's eval as the board has it (as builder_levers.GEv start= does on the 50K), else a fresh eval at its session count."""
+    ensure()
+    e = n25_ev()
+    if N25_HOLE:
+        e.bal = float(e.E["tgt"]) - float(N25_HOLE["to_go"])
+        e.floor = e.bal - float(N25_HOLE["room"])
+        e.peak = e.floor + float(e.E["mll"])
+        e.s = e.dtr = int(N25_HOLE["session"])
+    else:
+        e.s = int(N25_S0 or 0)
+    return e
+
+
 def n25_seat(ask=None, atlas=False):
     B = by()
     fz = {"LIT": ("fq", None), "ATLAS": ("stack", 250.0, 0.3)} if atlas else {"LIT": ("fq", None)}
-    e0 = n25_ev()
-    e0.s = 1                                        # Nov 18 = session 1 of the eval (no trade)
+    e0 = n25_now()
     s = BL.Seat(lambda _=None: n25_ev(), lambda: BL.GF("builder25k", U.UP25, fz, ask=ask), P25, [e0])
     return BSeat(s, B["L"], B["S"] if atlas else B["L"])
 
 
 def a25_funded(z, ask=None, pct=None):
+    """ATLAS's funded 25K from the board: its profit from $0, the cycle as one day (the per-day list is the PC's only), the floor at
+    the PC's room (the best close it trails from), the 48 h first wait long over."""
+    ensure()
     f = BL.GF("builder25k", {**U.UP25, "pct": pct} if pct else U.UP25, z, ask=ask)
-    f.bal = f.trade_pnl = A25_PNL                   # Nov 18: one traded day, -$113 (floor still $24,000)
-    f.cyc = [A25_PNL]
-    f.first_trade, f.elig_from = "2027-01-01", U.cal(1)    # the 48 h first wait ends on Nov 20 (k = 1)
+    f.bal = f.trade_pnl = float(A25_STATE["bal"])
+    f.cyc = list(A25_STATE.get("cyc") or [f.bal])
+    f.peak = float(A25_STATE.get("peak", max(f.bal, 0.0)))
+    if A25_STATE.get("room") is not None:
+        f.peak = max(f.peak, f.bal - float(A25_STATE["room"]) + float(f.A["mll"]))
+    f.floor = min(max(f.floor, f.peak - float(f.A["mll"])), float(f.A.get("lock", 100.0)))
+    f.first_trade, f.elig_from = "2027-01-01", U.cal(0)
     return f
 
 
@@ -257,7 +343,7 @@ def a25_seat(ask=None, lit=False, pct=None):
 
 
 def r25_seat(**kw):
-    return RSeat(r25_spec(**kw), join=R25_JOIN)
+    return RSeat(r25_spec(**kw), join=R25_JOIN, paid=True)
 
 
 def r2_seat():
@@ -325,9 +411,10 @@ def run_seat(paths, maker):
 
 
 def eval_now(paths, key, h=60, sp=None):
-    """The CURRENT eval only (no re-buy), from tonight's state, on the first h sessions of the same paths:
-    pass / fail within 10 / 20 / 60 sessions and the median session of a pass (sessions from Nov 19). sp = a Rapid spec
-    (a variant) instead of tonight's R25."""
+    """The CURRENT eval only (no re-buy), from the board's state, on the first h sessions of the same paths:
+    pass / fail within 10 / 20 / 60 sessions and the median session of a pass (sessions from START). sp = a Rapid spec
+    (a variant) instead of the R25 as built."""
+    ensure()
     B = by()
     res = []
     sp = sp or (r25_spec() if key == "R25" else None)
@@ -335,8 +422,7 @@ def eval_now(paths, key, h=60, sp=None):
         if key == "Z50":
             e, BYe, off = BL.GEv(BL.E50, BL.Zlit50(), start=ZLARIOR), B["L"], 0
         elif key == "N25":
-            e, BYe, off = n25_ev(), B["L"], 0
-            e.s = 1
+            e, BYe, off = n25_now(), B["L"], 0
         else:
             e, BYe, off = sp["ev"](), sp["BYe"], R25_JOIN
         out, used = "open", h
@@ -536,8 +622,8 @@ STATIC = {
 
 # tonight's facts for the items whose old "why" / "applies" described the Rapid 50K or an older model ({...} = filled in)
 WHY = {
-    "payout-ping-1000": "The bot pings you when $750 sits above the $1,100 buffer; waiting for the full $1,000 (balance $27,100) "
-                        "means fewer, bigger requests.",
+    "payout-ping-1000": "The bot pings you when $750 sits above the $1,100 buffer; waiting for the full $1,000 (balance $2,100: MFFU counts a "
+                        "funded account from $0) means fewer, bigger requests.",
     "zlarior-funded25": "Two strategies on ATLAS's funded 25K: more trades and a sooner first payout, but bigger swings on a "
                         "$1,000 floor.",
     "atlas-on-rapid": "On the Rapid 25K the 30% best-day rule skips most of Zlarior's trades: alone it passes in about {lit} "
@@ -609,6 +695,7 @@ def study(n=1000, log=print):
     import logging
     logging.getLogger("engine.sizing").setLevel(logging.ERROR)
     import payout_plan as PP
+    ensure()
     cal = PP.calendar(LEN + 5, START)
     months = sorted({d[:7] for d in cal[:LEN]})
     mi = np.array([months.index(d[:7]) for d in cal[:LEN]])
@@ -616,7 +703,8 @@ def study(n=1000, log=print):
     by()
     res = {"v": 2, "date": TODAY, "start": START, "end": cal[LEN - 1], "n": n, "sessions": LEN, "markets": MKT, "months": months,
            "prices": {"builder50k": P50, "builder25k": P25, "rapid_eod25k": PR25, "rapid_eod50k": PR50}, "tax": TAX,
-           "budget": BUDGET, "now": NOW, "names": NAMES, "spans": U.SPAN, "rows": {}}
+           "budget": BUDGET, "now": NOW, "asof": ASOF_LABEL, "start_state": start_state(), "names": NAMES, "spans": U.SPAN,
+           "note": NOTE.format(asof=ASOF_LABEL, start=START), "rows": {}}
     t0 = time.time()
     for sp in SPANS:
         t1 = time.time()
@@ -700,6 +788,7 @@ def _combo(k, rec):
 def page(res):
     """plan.json for business/plan.html: small, every number the page shows, nothing private."""
     out = {k: res[k] for k in ("v", "date", "start", "end", "n", "sessions", "markets", "months", "prices", "tax", "budget", "now", "names", "picks")}
+    out.update({k: res[k] for k in ("asof", "note") if res.get(k)})
     out["kind"], out["built_by"] = "olympus-money-plan", "tools/money/money_plan.py"
     out["rows"] = {}
     for sp, r in res["rows"].items():
@@ -720,9 +809,10 @@ REAL_FILLS_TOOLS = (REAL_FILLS_TOOL, "tools/money/rapid25_launch.py", "tools/mon
 # keep their values: re-run that tool to refresh them, or drop its name from the item's "valued" to hand the item back here
 
 
-def write_decisions(vals, path=DECISIONS, today=TODAY):
+def write_decisions(vals, path=DECISIONS, today=None):
     """Write ONLY the value fields of the items this tool values; every other item / field stays as it is (other helpers add
-    their own proposals to the same file)."""
+    their own proposals to the same file). today = the run day (default: TODAY, set by use())."""
+    today = today or TODAY
     with open(path, encoding="utf-8") as fh:
         doc = json.load(fh)
     have = {it.get("id") for it in doc.get("items") or []}
@@ -757,7 +847,18 @@ def main(argv=None):
     ap.add_argument("--n", type=int, default=1000)
     ap.add_argument("--no-save", action="store_true")
     ap.add_argument("--no-decisions", action="store_true", help="do not touch business/decisions.json")
+    ap.add_argument("--offline", action="store_true", help="the board from the repo only (the PC's last report, else the plan)")
     a = ap.parse_args(argv)
+    import acct_now as AN
+    try:
+        cur = use(offline=a.offline)
+    except RuntimeError as e:
+        print(f"{e}: nothing written (a seat never starts from a made-up number)")
+        return 2
+    if not a.offline and not a.no_save:
+        AN.save(cur)                             # the PC's numbers kept for its silent hours (research/lab/last_report.json, newer only)
+    print(f"money plan from the board ({ASOF_LABEL}), first session {START}: " + "; ".join(
+        f"{r['name']} {AN.usd(r['balance'])}" for r in NOW if r.get("balance") is not None))
     res = study(a.n)
     for d, v in res["decision_values"].items():
         print(f"  {d:22s} {v['recommend']:5s} {v.get('impact') or ''} | risk: {v['risk']}")
@@ -769,7 +870,7 @@ def main(argv=None):
             json.dump(page(res), fh, separators=(",", ":"), default=float)
         print("wrote", os.path.relpath(OUT, ROOT), "and", os.path.relpath(PAGE, ROOT))
         if not a.no_decisions:
-            print("wrote", os.path.relpath(write_decisions(res["decision_values"]), ROOT))
+            print("wrote", os.path.relpath(write_decisions(res["decision_values"], today=TODAY), ROOT))
     return 0
 
 

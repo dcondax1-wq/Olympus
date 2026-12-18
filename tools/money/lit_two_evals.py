@@ -3,8 +3,9 @@ PAPER RESEARCH ONLY: reads stored trades, writes research/lab/lit_two_evals.json
 no engine file, no preset).
 
 The owner runs Zlarior (LIT) on two MFFU evals at once, on the SAME signals:
-  Z50  the Builder 50K eval from its real hole (2026-11-17: $49,192.78, floor $48,168.20 = $1,025 room, $3,807 to go,
-       ~session 23), LIT live two_week (40% of the room to session 80, then safe_eval 60%; tools/money/builder_levers.Zlit50).
+  Z50  the Builder 50K eval from its hole on the BOARD (day-1218-moneylive: tools/money/acct_now.py = python tools/board.py read,
+       the run says where + when; the first run used Nov 17's hand-typed $1,025 room / $3,807 to go), LIT live two_week (40% of
+       the room to session 80, then safe_eval 60%; tools/money/builder_levers.Zlit50).
   N25  the Builder 25K #2 eval, fresh ($25,000), the bot's own mffu_builder_25k preset (40% of the room to session 80, then
        safe_eval 60%; tools/money/builder25k_eval.cfg_of({})).
 Both step on the SAME 5-session-block paths (tools/uprisk.mc_paths), so a LIT losing streak hits both at once.
@@ -58,9 +59,34 @@ PV, COMM, SLIP = BL.PV, BL.COMM, BL.SLIP
 OUT = os.path.join(ROOT, "research", "lab", "lit_two_evals.json")
 SPANS = ("H1", "H2", "REF")
 LEN, GAP, MO = U.LEN, U.GAP, U.LEN / 21.0
-START = "2026-11-19"
 P50, P25 = 91.80, 63.00
-Z50_TODAY = {"room": 1024.58, "to_go": 3807.22, "session": 23}      # 2026-11-17 (STATE.md): $49,192.78, floor $48,168.20
+# day-1218-moneylive: the 50K's start = the board's numbers (z50_now()); Z50_TODAY / START are read lazily (module __getattr__) so
+# an importer (tools/research/rescue.py: T.Z50_TODAY) gets them too. Never a typed-in hole (Nov 17's stayed here a month).
+_NOW = {}
+
+
+def z50_now(offline: bool = True) -> dict:
+    """{"hole": {"room", "to_go", "session"}, "start": first session, "asof": label} from the board (acct_now); cached for the run.
+    offline = the repo's own files (the PC's last report, else the plan); main() reads the live board first."""
+    if not _NOW:
+        import acct_now as AN
+        cur = AN.read(offline=offline)
+        start = AN.run_day(cur)
+        h = AN.hole(cur, "zlarior", start)
+        if not h:
+            raise RuntimeError("lit_two_evals: the board has no Zlarior 50K room / $ to pass (python tools/board.py read)")
+        _NOW.update(hole=h, start=start, asof=AN.asof(cur, ["zlarior"]))
+    return _NOW
+
+
+def __getattr__(name):
+    if name == "Z50_TODAY":
+        return dict(z50_now()["hole"])
+    if name == "START":
+        return z50_now()["start"]
+    raise AttributeError(name)
+
+
 E50, E25 = BL.E50, BL.E25
 LB_SHARE, GIVE_UP = 0.8, 200.0                                       # ATLAS's zombie-eval rule (engine/account_b, 2026-11-15)
 VARIANTS = {"today": {}, "zombie": {"lb": LB_SHARE, "give_up": GIVE_UP}, "stagger": {"stagger": 0.5}}
@@ -215,7 +241,7 @@ def evals_from_today(BY, paths, var, h=60):
     rows = []
     cnt = {"Z50": collections.Counter(), "N25": collections.Counter()}
     for seq in paths:
-        z = mk_eval("Z50", var, start=Z50_TODAY)
+        z = mk_eval("Z50", var, start=z50_now()["hole"])
         ev = {"Z50": Either([z, mk_eval("Z50", var)]) if var.get("fresh50") else z, "N25": mk_eval("N25", var)}
         res = {k: ("open", h) for k in ev}
         live = set(ev)
@@ -269,7 +295,7 @@ def seats(BY, paths, var, cal):
     out = {"Z50": [], "N25": []}
     for seq in paths:
         zs = BL.Seat(lambda _=None: mk_eval("Z50", var), lambda: BL.GF("builder50k", U.UP50, BL.F50_LIT), P50,
-                     [mk_eval("Z50", var, start=Z50_TODAY)] + ([mk_eval("Z50", var)] if var.get("fresh50") else []),
+                     [mk_eval("Z50", var, start=z50_now()["hole"])] + ([mk_eval("Z50", var)] if var.get("fresh50") else []),
                      cost0=P50 if var.get("fresh50") else 0.0)
         ns = BL.Seat(lambda _=None: mk_eval("N25", var), lambda: BL.GF("builder25k", U.UP25, {"LIT": ("fq", None)}), P25,
                      [mk_eval("N25", var)])
@@ -320,10 +346,10 @@ def check(n=300):
         same = abs(mine["p10"] - a["p10"]) < 1e-9 and abs(mine["f60"] - a["f60"]) < 1e-9 and mine["pass_med"] == a["pass_med"]
         print(f"check 25K {sp}: builder25k_eval {a['p10']}/{a['f60']} med {a['pass_med']} | here {mine} -> {'OK' if same else 'DIFF'}")
         ok &= same
-        q = BL.eval_quick(BY, PE, lambda: BL.GEv(E50, BL.Zlit50(), start=Z50_TODAY))
+        q = BL.eval_quick(BY, PE, lambda: BL.GEv(E50, BL.Zlit50(), start=z50_now()["hole"]))
         b = []
         for seq in PE:
-            e = mk_eval("Z50", {}, start=Z50_TODAY)
+            e = mk_eval("Z50", {}, start=z50_now()["hole"])
             out, used = "open", 60
             for k, si in enumerate(seq[:60]):
                 r, _ = e.step(BY[si])
@@ -348,14 +374,22 @@ def main(argv=None):
     a = ap.parse_args(argv)
     import logging
     logging.getLogger("engine.sizing").setLevel(logging.ERROR)
+    try:
+        z = z50_now(offline=False)               # the live board first (the PC, else its last report, else the plan)
+    except RuntimeError as e:
+        print(f"{e}: nothing run")
+        return 2
+    print(f"lit_two_evals: the 50K from the board ({z['asof']}): {z['hole']}, first session {z['start']}")
     if a.cmd == "check":
         return check()
     import payout_plan as PP
+    import acct_now as AN
     t0 = time.time()
-    cal = PP.calendar(LEN + 5, START)
+    cal = PP.calendar(LEN + 5, z["start"])
     S = SA.data()["S"]
     BY = BL.by_mix(("LIT",))
-    res = {"date": "2026-11-18", "n": a.n, "start": START, "z50_today": Z50_TODAY, "prices": {"builder50k": P50, "builder25k": P25},
+    res = {"date": AN.today_et(), "n": a.n, "start": z["start"], "z50_today": dict(z["hole"]), "asof": z["asof"],
+           "prices": {"builder50k": P50, "builder25k": P25},
            "variants": {k: {"words": WORDS[k], **v} for k, v in VARIANTS.items()}, "spans": U.SPAN, "rows": {}}
     for sp in SPANS:
         PE = U.mc_paths(S, sp, a.n, length=60, seed=A4.SEED_EVAL)
