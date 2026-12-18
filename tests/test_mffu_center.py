@@ -193,6 +193,9 @@ CENTER = """
   out.nt24 = pick(run(noTr, fx.nt24)); out.nt25 = pick(run(noTr, fx.nt25));   // find-site-idle7: the day AFTER MFFU's last day
   out.silent = pick(run(lite0, NOW + 3 * 3600));
   out.snap = pick(run(null, NOW, { board: { kind: 'olympus-board', t: NOW - 86400, accounts: [{ key: 'zlarior', balance: 49000, src: 'PC live', src_t: NOW - 86400 }] } }));
+  // lead 12-18 (live site, PC off for the weekend): the saved copy has ATLAS +$532 but no ledger, and the page said 'No trade yet (started
+  // Nov 17): 8+ days ... BROKEN'. A balance off its start is a trade: the rule waits for the PC's ledger instead
+  out.snapIdle = pick(run(null, NOW + 30 * 86400, { board: { kind: 'olympus-board', t: NOW + 29 * 86400, accounts: [{ key: 'atlas', balance: 25532.06, room: 649.1, stage: 'funded', src: 'PC last report', src_t: NOW + 29 * 86400 }] } }));
   out.none = pick(run(null, NOW));
   out.twice = pick(run(mod((l) => { l.accounts[0].eval.balance = 49192.5; })));
   // night-rapidready 2026-11-20: the Rapid EOD 25K bought tonight, once the PC reports it (id "rapid" = accounts.json pc)
@@ -277,6 +280,9 @@ def part_c():
     n24, n25 = ({x["key"]: x for x in r[k]["accts"]}["fresh25"]["rules"]["idle"] for k in ("nt24", "nt25"))
     check("c. no trade yet (25K #2 started Wed Nov 18 = day 1): Tue Nov 24 'TODAY ... last day' (close), Wed Nov 25 BROKEN, the start day named",
           n24[0] == "close" and "No trade yet (started Wed Nov 18): TODAY Tue Nov 24 is MFFU's last day" in n24[1] and n25[0] == "broken", (n24, n25))
+    si = ({x["key"]: x for x in r["snapIdle"]["accts"]}.get("atlas") or {}).get("rules", {}).get("idle")
+    check("c. the saved copy (PC off): ATLAS +$532 with no ledger is never 'No trade yet ... BROKEN' (a balance off its start is a trade): the 7-day rule waits for the PC's ledger",
+          si is not None and si[0] == "info" and "needs the PC's ledger" in si[1], si)
     s = r["silent"]
     check("c. the PC quiet for 3 h: 'PC SILENT ... not live', every card marked old (never live)", s["feed"]["kind"] == "old" and "PC SILENT" in s["feed"]["text"]
           and "not live" in s["feed"]["text"] and all(x["src"]["kind"] == "old" for x in s["accts"]), s["feed"])

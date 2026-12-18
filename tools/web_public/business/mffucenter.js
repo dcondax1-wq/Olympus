@@ -276,7 +276,9 @@
     for (const x of trades) seen.push(tradingDay(x.entry_t));
     if (pos && pos.entry_t) seen.push(tradingDay(pos.entry_t));
     out.last_trade = seen.length ? seen.sort().pop() : null;
-    out.any_trade = !!out.last_trade || !!(mf && (mf.n || mf.td));
+    // lead 12-18: a balance off its start is a trade. The saved copy (PC off) has ATLAS +$532 and no ledger: it read 'No trade yet ... BROKEN'
+    const moved = out.money && out.money.pnl != null && Math.abs(out.money.pnl) >= 0.01;
+    out.any_trade = !!out.last_trade || !!(mf && (mf.n || mf.td)) || moved;
     // ---- stats (MFFU's dashboard: best / worst trades, average win / loss, trade count, contracts, win rate, profit factor)
     const f = mf && isObj(mf.f) ? mf.f : null;
     out.stats = mf ? { t: (isObj(ctx.lite) && isObj(ctx.lite.mf) && num(ctx.lite.mf.t)) || feed.ext_t, sd: mf.sd || null, td: mf.td || 0, lt: mf.lt || null, n: mf.n || 0, w: mf.w || 0,
