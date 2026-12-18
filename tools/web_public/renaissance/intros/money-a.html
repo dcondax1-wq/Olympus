@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en" data-ag-nonav>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Money intro · Sim to real</title>
+<!-- MONEY INTRO A, "Sim to real" (day-1217-intronew). Four neon hairlines run in from the screen edges and lock into the page's SIM box
+     (dashed hairline, faint stripes: simulated, not money). One scan line passes it: the open profit total and each MFFU account's
+     row appear as it passes, exactly as the page's SIM box shows them (money/truth.json through fincore: "+$2,446", ATLAS "+$532",
+     sim-funded accounts count from $0). Then the story turns to what makes it real: the funded account's bar re-scales to its first
+     payout line (MFFU minimum, $250 at $1,350 on a Builder 25K) and the big number becomes the distance left. Last, the dashed box
+     turns solid and settles into the page's own "Real money / cash flow" panel, in its place, and the intro dissolves into the page.
+     Theme-native: the page's own colours and background in dark and light. Kit + contract: dash-kit.js. -->
+<style>html,body{margin:0;height:100%;overflow:hidden}</style>
+<link rel="modulepreload" href="dash-kit.js">
+<link rel="modulepreload" href="../fincore.js?v=1">
+<script>/* the data starts with the document, not after the modules: the page's own file, as fresh as the page reads it (money.js) */
+try { window.__introData = fetch(new URL('../../money/truth.json?t=' + Math.floor(Date.now() / 60000), location.href).href, { cache: 'no-store' })
+  .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { window.__introData = null; }</script>
+</head>
+<body>
+<script type="module">
+import { run, H, THEME, OUT, page, rgba, mix, mixTo, css, getJSON, within } from './dash-kit.js';
+import * as F from '../fincore.js?v=1';
+
+const DARK = THEME === 'dark';
+const num = (v) => { const x = typeof v === 'string' && v.trim() !== '' ? Number(v.replace(/[$,\s]/g, '')) : v; return typeof x === 'number' && Number.isFinite(x) ? x : null; };
+const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+/* MFFU Builder first payout at MFFU's minimum (owner 2026-11-23; hqcore.js FIRST_PAYOUT): 25K = $250 at $1,350, 50K = $500 at $2,600 */
+const FIRST = [[/\b50k\b/i, 2600, 500], [/\b25k\b/i, 1350, 250]];
+/* the page's own tokens (obsidian / ob2 / hud / money-hud css), used only where the page cannot be read (the intro opened on its own) */
+const TOK = DARK
+  ? { text: '#ededed', dim: '#8f8f8f', green: '#3dff8f', heroBg: '#020202', heroLine: '#2a2a2a', heroBr: '#9a9a9a', simAcc: '#c7cdd6', simGlow: 'rgba(199,205,214,.22)',
+    simBr: '#9A92AE', simLine: 'rgba(199,205,214,.3)', simBg: '#000000', stripe: 'rgba(199,205,214,.03)', track: 'rgba(255,255,255,.07)', neon: '#A855F7', core: '#E9D5FF' }
+  : { text: '#15111C', dim: '#4F4863', green: '#12753c', heroBg: '#FFFFFF', heroLine: '#D9CCE6', heroBr: '#8b9199', simAcc: '#2B2438', simGlow: 'rgba(43,36,56,.12)',
+    simBr: '#4F4863', simLine: 'rgba(28,22,40,.21)', simBg: '#FFFFFF', stripe: 'rgba(60,54,74,.054)', track: 'rgba(21,17,28,.126)', neon: '#9333EA', core: '#7E22CE' };
+const MONO0 = 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace', SANS0 = 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
+/* the hidden-bot filter: the page's own (window.OLY_HIDDEN, BOTLIGHT's), else the Data room's; a paper account never shows */
+async function hider(ctx) {
+  const sets = []; let BL = null, DR = null;
+  [window, ctx.P].forEach((w) => { try { if (w && w.OLY_HIDDEN && typeof w.OLY_HIDDEN.has === 'function') sets.push(w.OLY_HIDDEN); } catch (e) { /* */ } });
+  try { if (ctx.P && ctx.P.BOTLIGHT && typeof ctx.P.BOTLIGHT.accounts === 'function') BL = ctx.P.BOTLIGHT; } catch (e) { /* */ }
+  if (!sets.length && !BL) { const m = await within(import('../dataroom/core.js?v=4'), ctx.left()); DR = m && m.H && typeof m.H.hidden === 'function' ? m.H.hidden : null; }
+  return (k) => {
+    const s = String(k == null ? '' : k).trim();
+    if (!s) return false;
+    if (/paper/i.test(s)) return true;
+    for (const x of sets) { try { if (x.has(s) || x.has(s.toLowerCase())) return true; } catch (e) { /* */ } }
+    if (BL) { try { const ar = {}; ar[s] = [1, 1]; if (!BL.accounts({ ar }).length) return true; } catch (e) { /* */ } }
+    if (DR) { try { if (DR(s)) return true; } catch (e) { /* */ } }
+    return false;
+  };
+}
+
+/* the page's own source: money/truth.json (the open sim / eval profit block), within the kit's 1.2 s budget; missing = no intro */
+async function load(ctx) {
+  const j = window.__introData ? await within(window.__introData, ctx.left())
+    : await getJSON(new URL('../../money/truth.json', location.href).href + '?t=' + Math.floor(Date.now() / 60000), ctx.left());
+  const O = j && isObj(j.open) ? j.open : null;
+  if (!O || !Array.isArray(O.items)) return null;
+  const hide = await hider(ctx);
+  let cut = 0;
+  const items = O.items.filter(isObj)
+    .map((i) => ({ name: String(i.name || '').trim(), plan: String(i.plan || ''), stage: String(i.stage || ''), profit: num(i.profit), key: String(i.id || i.bot || '') }))
+    .filter((i) => { if (i.profit == null || !i.name) return false; if (hide(i.name) || hide(i.plan) || hide(i.key)) { cut++; return false; } return true; });
+  if (!items.length) return null;
+  const total = cut ? items.reduce((a, i) => a + i.profit, 0) : num(O.total);   // the page shows the file's total; a hidden row takes its share out
+  let pay = null;
+  const fund = items.find((i) => i.stage === 'funded' && /builder/i.test(i.plan) && FIRST.some((f) => f[0].test(i.plan)));
+  if (fund) { const f = FIRST.find((x) => x[0].test(fund.plan)); pay = { item: fund, at: f[1], ask: f[2], toGo: Math.max(0, Math.round(f[1] - fund.profit)) }; }
+  /* the hand-off copies the page's cash-flow band: give the page the same budget to fill it, so the copy is what stays */
+  await ctx.waitFor(() => { const e = page.q('#oAsof'); return !ctx.P || !e || !!(e.textContent || '').trim(); }, ctx.left());
+  return { items: items.slice(0, 6), total, n: items.length, pay };
+}
+
+function build(ctx, D) {
+  const { g, ov } = ctx, W0 = ctx.w, H0 = ctx.h;
+  /* ---- the page's own colours, read once */
+  const hero = page.q('#overview'), hcs = page.cs(hero), scs = page.cs(page.q('.mh-sim')), bcs = page.cs(page.q('body'));
+  const tok = (cs, n, fb) => rgba(page.v(cs, n), rgba(fb));
+  const solid = (c, fb) => { const x = rgba(c); return x && x[3] > 0.5 ? x : rgba(fb); };
+  const C = {
+    text: tok(hcs, '--hud-text', TOK.text), dim: tok(hcs, '--hud-dim', TOK.dim), green: tok(hcs, '--hud-green', TOK.green),
+    heroBg: solid(hcs && hcs.backgroundColor, TOK.heroBg), heroLine: rgba(hcs && hcs.borderTopColor, rgba(TOK.heroLine)), heroBr: tok(hcs, '--hud-bracket', TOK.heroBr),
+    simAcc: tok(scs, '--hud-accent', TOK.simAcc), simGlow: tok(scs, '--hud-glow', TOK.simGlow), simBr: tok(scs, '--hud-bracket', TOK.simBr),
+    simLine: rgba(scs && scs.borderTopColor, rgba(TOK.simLine)), simBg: solid(scs && scs.backgroundColor, TOK.simBg),
+    stripe: rgba(TOK.stripe), track: rgba(TOK.track), neon: tok(bcs, '--glow', TOK.neon),
+  };
+  C.core = DARK ? mix(C.neon, [1, 1, 1, 1], 0.62) : tok(bcs, '--gold', TOK.core);
+  const MONO = page.v(hcs, '--hud-mono') || MONO0, SANS = (bcs && bcs.fontFamily) || SANS0;
+
+  /* ---- layout: the page's column; the story box centred in the screen; the landing = the page's cash-flow panel, where it is */
+  const R = page.rect(hero);
+  const PW = R ? Math.round(R.w) : Math.min(W0 - 40, 560), PX = R ? Math.round(R.x) : Math.round((W0 - PW) / 2);
+  const land = !!R && R.y > 24 && R.y < H0 - 180;
+  const band = land ? page.rect(page.q('#overview .mh-band')) : null;
+  const heroY = land ? R.y : 0, heroB = land ? Math.min(R.y + R.h, H0 + 40) : 0, bandY = band ? band.y + band.h - 1 : null;
+  const rows = D.items, nR = rows.length, yRows = 152;
+  const PH = yRows + (nR - 1) * 41 + 29 + 18, PHb = yRows + 29 + 26 + 18;   // PHb: the box around the payout row alone
+  const T0 = ctx.safe.top + 20, B0 = H0 - ctx.safe.bottom - 88;
+  const PY = Math.round(Math.max(T0, T0 + (B0 - T0 - PH) / 2));
+  const IX = PX + 13, IR = PX + PW - 13, IW = IR - IX;
+  const rowY = (i) => PY + yRows + i * 41;                                      // a row's label line; its bar at +21 (8 px)
+
+  /* ---- the timeline (s) */
+  const A = D.pay ? rows.indexOf(D.pay.item) : -1, beat = A >= 0;
+  const SC0 = 0.40, SC1 = 1.20, F0 = 1.70;                                     // the scan; the payout beat
+  const TO = beat ? 3.20 : 2.30, TL0 = TO + 0.10, TL1 = TL0 + 0.60;           // the story leaves; the box settles into the page
+  const dur = TL1 + 0.28 + OUT;
+  const sy0 = PY + 2, sy1 = rowY(nR - 1) + 34;
+  const passT = (y) => SC0 + (SC1 - SC0) * H.eioInv((y - sy0) / (sy1 - sy0)); // the moment the scan line reaches y
+  const tNum = passT(PY + 44), tCap = passT(PY + 98), tRow = rows.map((_, i) => passT(rowY(i)));
+
+  /* ---- text (DOM, built now; moved by transform / opacity only) */
+  const LAB = `font:500 10px/14px ${MONO};letter-spacing:.12em;text-transform:uppercase;color:${css(C.dim)}`;
+  const BIG = `font:500 44px/48px ${MONO};letter-spacing:-.04em;color:${css(C.text)};font-variant-numeric:tabular-nums`;
+  const TIGHT = 'margin:0 -.14em';                                             // a mono comma is a full cell: close it up
+  const CAP = `font:400 13px/18px ${SANS};color:${css(C.text)}`, CAP2 = `font:400 13px/18px ${SANS};color:${css(C.dim)}`;
+  const RN = `font:500 10.5px/15px ${MONO};letter-spacing:.05em;text-transform:uppercase;color:${css(C.dim)}`;
+  const RV = `font:500 12px/15px ${MONO};color:${css(C.text)};font-variant-numeric:tabular-nums`;
+  const labA = ov.rich([['SIM', `color:${css(C.simAcc)};font-weight:600`], [' / Simulated profit \u00b7 not money', '']], LAB).size();
+  const numA = D.total != null ? ov.num(F.money(D.total, true), BIG, 48, TIGHT).size() : null;
+  const capA1 = ov.txt(`Open profit on the ${D.n} MFFU practice account${D.n === 1 ? '' : 's'}`, CAP).size();
+  const capA2 = ov.txt('Sim-funded accounts count from $0 \u00b7 not money', CAP2).size();
+  const max = Math.max(1, ...rows.map((r) => Math.abs(r.profit)));
+  const RW = rows.map((r) => ({
+    name: ov.txt(`${r.name}${r.stage === 'funded' ? ' (sim-funded)' : ' (eval)'}`, RN).size(),
+    val: ov.num(F.money(Math.round(r.profit), true), RV, 15).size(),
+    wA: (Math.max(2, Math.round((Math.abs(r.profit) / max) * 100)) / 100) * IW,   // the page's own bar width rule (ob2ui hbars)
+  }));
+  let labB = null, numB = null, capB1 = null, capB2 = null, tick = null, wB = 0;
+  if (beat) {
+    const p = D.pay, nm = p.item.name, now = p.toGo <= 0;
+    labB = ov.rich([['NEXT', `color:${css(C.green)};font-weight:600`], [' / First real payout', '']], LAB).size();
+    numB = ov.num(F.money(now ? p.ask : p.toGo), BIG, 48, TIGHT).size();
+    capB1 = ov.txt(now ? `${nm} can ask for its first payout now` : `to ${nm}\u2019s first payout`, CAP).size();
+    capB2 = ov.txt(`${F.money(p.ask)} at ${F.money(p.at)} \u00b7 MFFU counts from $0`, CAP2).size();
+    tick = ov.txt(`Payout line ${F.money(p.at)}`, `font:500 10px/14px ${MONO};letter-spacing:.12em;text-transform:uppercase;color:${css(C.green)}`).size();
+    wB = Math.max(2, Math.min(1, Math.max(0, p.item.profit) / p.at) * IW);
+  }
+  /* the hand-off: the page's own band text (label, title, month chip), copied as the page styles it, where it is */
+  const CL = land ? [page.q('#overview .mh-band .hud-label'), page.q('#oh'), page.q('#oAsof')].map((e) => (e ? ov.clone(e) : null)).filter(Boolean) : [];
+
+  /* ---- drawing */
+  const c1 = [0, 0, 0, 0], c2 = [0, 0, 0, 0];
+  const nGlow = DARK ? 0.55 : 0.3;
+  function neon(x, y, w, h, a) {                                               // one neon hairline: soft glow + bright core
+    if (a <= 0.003 || w <= 0 || h <= 0) return;
+    g.halo(x, y, w, h, C.neon, a * nGlow, 5); g.box(x, y, w, h, C.core, a);
+  }
+  function head(x, y, a) {                                                     // the bright tip of a line that is drawing
+    if (a <= 0.003) return;
+    g.halo(x - 1.5, y - 1.5, 3, 3, C.neon, a * (DARK ? 0.9 : 0.45), 7, 1.5); g.box(x - 1.5, y - 1.5, 3, 3, C.core, a, 1.5);
+  }
+  function brackets(x, y, w, h, col, a) {
+    if (a <= 0.003) return;
+    g.box(x, y, 10, 1, col, a); g.box(x, y, 1, 10, col, a); g.box(x + w - 10, y, 10, 1, col, a); g.box(x + w - 1, y, 1, 10, col, a);
+    g.box(x, y + h - 1, 10, 1, col, a); g.box(x, y + h - 10, 1, 10, col, a); g.box(x + w - 10, y + h - 1, 10, 1, col, a); g.box(x + w - 1, y + h - 10, 1, 10, col, a);
+  }
+  function buildLines(t, top, bot) {                                           // 0-0.7 s: in from the screen edges, trimmed to the box
+    const L = PX, Rx = PX + PW;
+    for (let i = 0; i < 4; i++) {
+      const s = i * 0.05, k1 = H.eo(H.k(t, s, s + 0.3)), k2 = H.eio(H.k(t, s + 0.26, s + 0.5)), a = 1 - H.eo(H.k(t, s + 0.3, s + 0.62));
+      if (a <= 0 || k1 <= 0) continue;
+      if (i === 0) { const a0 = H.lerp(0, L, k2), b0 = Math.min(W0 * k1, H.lerp(W0, Rx, k2)); neon(a0, top, b0 - a0, 1, a); if (k1 < 1) head(b0, top + 0.5, a); }
+      else if (i === 1) { const a0 = Math.max(H0 * (1 - k1), H.lerp(0, top, k2)), b0 = H.lerp(H0, bot, k2); neon(Rx - 1, a0, 1, b0 - a0, a); if (k1 < 1) head(Rx - 0.5, a0, a); }
+      else if (i === 2) { const a0 = Math.max(W0 * (1 - k1), H.lerp(0, L, k2)), b0 = H.lerp(W0, Rx, k2); neon(a0, bot - 1, b0 - a0, 1, a); if (k1 < 1) head(a0, bot - 0.5, a); }
+      else { const a0 = H.lerp(0, top, k2), b0 = Math.min(H0 * k1, H.lerp(H0, bot, k2)); neon(L, a0, 1, b0 - a0, a); if (k1 < 1) head(L + 0.5, b0, a); }
+    }
+    const kf = H.k(t, 0.32, 0.72);                                             // the four corners catch the light once
+    if (kf > 0 && kf < 1) {
+      const a = (1 - kf) * (1 - kf) * (DARK ? 0.85 : 0.45);
+      g.halo(L - 2, top - 2, 4, 4, C.neon, a, 8, 2); g.halo(Rx - 2, top - 2, 4, 4, C.neon, a, 8, 2);
+      g.halo(L - 2, bot - 2, 4, 4, C.neon, a, 8, 2); g.halo(Rx - 2, bot - 2, 4, 4, C.neon, a, 8, 2);
+    }
+  }
+  function scan(t) {                                                           // the HUD scan: one pass, the rows appear behind it
+    const k = H.k(t, SC0, SC1);
+    if (k <= 0 || k >= 1) return;
+    const y = sy0 + (sy1 - sy0) * H.eio(k), a = Math.min(1, k / 0.08) * Math.min(1, (1 - k) / 0.18);
+    g.halo(PX + 1, y - 18, PW - 2, 18, C.neon, a * (DARK ? 0.05 : 0.03), 6);
+    g.halo(PX + 1, y - 6, PW - 2, 6, C.neon, a * (DARK ? 0.1 : 0.06), 4);
+    g.box(PX + 1, y, PW - 2, 1, C.core, a * 0.9, 0, 3, DARK ? 0.6 : 0.3);
+  }
+  function rowsGL(t, kOut) {
+    const kMove = beat ? H.eio(H.k(t, F0, F0 + 0.45)) : 0, kGone = beat ? H.eo(H.k(t, F0, F0 + 0.25)) : 0, kRe = beat ? H.eio(H.k(t, F0 + 0.25, F0 + 0.65)) : 0;
+    for (let i = 0; i < nR; i++) {
+      const r = RW[i], ti = tRow[i];
+      let a = H.eo(H.k(t, ti, ti + 0.2)) * (1 - kOut), y = rowY(i);
+      if (beat) { if (i === A) y = H.lerp(rowY(i), rowY(0), kMove); else a *= 1 - kGone; }
+      if (a <= 0.003) continue;
+      const by = y + 21, kw = H.eo(H.k(t, ti, ti + 0.25));
+      g.dash(IX, by, IW * kw, 8, C.track, a, 5, 0.6, 0, 0);                    // the segmented track (the page's sim bars)
+      let bw = r.wA * H.eo5(H.k(t, ti + 0.05, ti + 0.6));
+      if (beat && i === A) bw = H.lerp(bw, wB, kRe);                           // re-scaled: its first payout line is the full track
+      if (bw > 0.5) { g.halo(IX, by, bw, 8, C.simGlow, a, 3); g.dash(IX, by, bw, 8, C.simAcc, a, 5, 0.6, 0, 0); }
+    }
+  }
+  function payGL(t, kOut) {
+    const y = rowY(0) + 21, a = 1 - kOut;
+    if (a <= 0.003) return;
+    const kd = H.eo(H.k(t, F0 + 0.35, F0 + 0.75));                              // the way left, drawn from the bar to the payout line
+    if (kd > 0) {
+      const x0 = IX + wB + 3, x1 = H.lerp(x0, IR - 3, kd);
+      if (x1 - x0 > 0.5) { g.halo(x0, y + 3.5, x1 - x0, 1, C.neon, a * nGlow * 0.7, 4); g.dash(x0, y + 3.5, x1 - x0, 1, C.core, a, 6, 0.5, 0, 0); }
+      if (kd < 1) head(x1, y + 4, a);
+    }
+    const kt = H.k(t, F0 + 0.68, F0 + 0.9);
+    if (kt > 0) {
+      const s = H.back(kt), pulse = 1 - H.k(t, F0 + 0.7, F0 + 1.25);
+      g.box(IR - 1.5, y + 4 - 9 * s, 1.5, 18 * s, C.green, a, 0, 3, DARK ? 0.55 : 0.2);   // the payout line itself
+      if (pulse > 0) g.halo(IR - 4, y - 2, 6, 12, C.green, a * pulse * pulse * (DARK ? 0.45 : 0.2), 9, 3);
+    }
+  }
+  function landGL(t, top) {
+    const kp = H.k(t, TL0 + 0.12, TL0 + 0.55);                                  // a light runs along the top edge as it turns solid
+    if (kp > 0 && kp < 1) {
+      const x = PX + PW * H.eio(kp), a = Math.sin(Math.PI * kp), tl = Math.min(90, x - PX);
+      g.halo(x - tl, top, tl, 1, C.neon, a * nGlow, 5); g.box(x - tl * 0.45, top, tl * 0.45, 1, C.core, a * 0.8); head(x, top + 0.5, a);
+    }
+    if (bandY != null) {                                                       // the band's divider draws in under the title
+      const kd = H.eo(H.k(t, TL0 + 0.3, TL0 + 0.62));
+      if (kd > 0) { const x1 = band.x + band.w * kd; g.box(band.x, bandY, x1 - band.x, 1, C.heroLine, 1); if (kd < 1) head(x1, bandY + 0.5, 1 - kd * 0.4); }
+    }
+  }
+
+  function frame(t) {
+    g.begin();
+    const kL = land ? H.eio(H.k(t, TL0, TL1)) : 0, kSolid = land ? H.eio(H.k(t, TL0 + 0.1, TL0 + 0.45)) : 0;
+    const kOut = H.eo(H.k(t, TO, TO + 0.22));
+    const bot0 = beat ? H.lerp(PY + PH, PY + PHb, H.eio(H.k(t, F0 + 0.1, F0 + 0.55))) : PY + PH;
+    const top = H.lerp(PY, heroY, kL), bot = H.lerp(bot0, heroB, kL), ph = bot - top;
+    /* the box: the page's SIM box look (dashed hairline, faint stripes), then the cash-flow panel (solid) */
+    const kFill = H.eo(H.k(t, 0.22, 0.55));
+    g.box(PX, top, PW, ph, mixTo(c1, C.simBg, C.heroBg, kL), kFill);
+    const kSt = kFill * (1 - H.k(t, TL0, TL0 + 0.3));
+    if (kSt > 0) g.dash(PX + 1, top + 1, PW - 2, ph - 2, C.stripe, kSt, 12, 0.5, 2, 0);
+    const kB = H.eo(H.k(t, 0.34, 0.62)), duty = H.lerp(0.55, 1, kSolid);
+    mixTo(c1, C.simLine, C.heroLine, kSolid);
+    g.dash(PX, top, PW, 1, c1, kB, 6, duty, 0, 0); g.dash(PX, bot - 1, PW, 1, c1, kB, 6, duty, 0, 0);
+    g.dash(PX, top, 1, ph, c1, kB, 6, duty, 1, 0); g.dash(PX + PW - 1, top, 1, ph, c1, kB, 6, duty, 1, 0);
+    brackets(PX, top, PW, ph, mixTo(c2, C.simBr, C.heroBr, kSolid), H.eo(H.k(t, 0.3, 0.42)));
+    if (t < 0.75) buildLines(t, top, bot);
+    scan(t);
+    rowsGL(t, kOut);
+    if (beat) payGL(t, kOut);
+    if (land) landGL(t, top);
+    g.flush();
+    text(t, kOut, kL);
+  }
+
+  function text(t, kOut, kL) {
+    const up = -6 * kOut, fo = 1 - kOut;
+    const kLab = H.eo(H.k(t, 0.3, 0.55)), kBo = beat ? H.eo(H.k(t, F0, F0 + 0.2)) : 0, kBi = beat ? H.eo(H.k(t, F0 + 0.15, F0 + 0.38)) : 0;
+    labA.put(IX, PY + 12 + 3 * (1 - kLab) + up - 4 * kBo, kLab * (1 - kBo) * fo);
+    if (numA) { const ki = H.eo(H.k(t, tNum, tNum + 0.2)); numA.put(IX - 2, PY + 42 + 6 * (1 - ki) + up - 8 * kBo, ki * (1 - kBo) * fo); numA.spin(t, tNum, 0.62, 0.05); }
+    const kc = H.eo(H.k(t, tCap, tCap + 0.25));
+    capA1.put(IX, PY + 96 + 4 * (1 - kc) + up - 4 * kBo, kc * (1 - kBo) * fo);
+    capA2.put(IX, PY + 114 + 4 * (1 - kc) + up - 4 * kBo, kc * (1 - kBo) * fo);
+    const kMove = beat ? H.eio(H.k(t, F0, F0 + 0.45)) : 0, kGone = beat ? H.eo(H.k(t, F0, F0 + 0.25)) : 0;
+    for (let i = 0; i < nR; i++) {
+      const r = RW[i], ti = tRow[i];
+      let a = H.eo(H.k(t, ti, ti + 0.2)) * fo, y = rowY(i) + 3 * (1 - H.eo(H.k(t, ti, ti + 0.25))) + up;
+      if (beat) { if (i === A) y += (rowY(0) - rowY(i)) * kMove; else a *= 1 - kGone; }
+      r.name.put(IX, y, a); r.val.put(IR - r.val.w, y, a); r.val.spin(t, ti, 0.55, 0.045);
+    }
+    if (beat) {
+      labB.put(IX, PY + 12 + 4 * (1 - kBi) + up, kBi * fo);
+      const kn = H.eo(H.k(t, F0 + 0.08, F0 + 0.3));
+      numB.put(IX - 2, PY + 42 + 8 * (1 - kn) + up, kn * fo); numB.spin(t, F0 + 0.08, 0.6, 0.06);
+      const kq = H.eo(H.k(t, F0 + 0.16, F0 + 0.38));
+      capB1.put(IX, PY + 96 + 4 * (1 - kq) + up, kq * fo); capB2.put(IX, PY + 114 + 4 * (1 - kq) + up, kq * fo);
+      const kk = H.eo(H.k(t, F0 + 0.75, F0 + 0.95));
+      tick.put(IR - tick.w, rowY(0) + 35 + 2 * (1 - kk) + up, kk * fo);
+    }
+    const kc2 = land ? H.eo(H.k(t, TL0 + 0.28, TL0 + 0.56)) : 0;
+    for (let i = 0; i < CL.length; i++) CL[i].put(CL[i].x0, CL[i].y0 + 4 * (1 - kc2), kc2);
+  }
+
+  return { frame, dur, still: Math.max(TL1, TL0 + 0.62), busy: 0.5 };            // still: the canvas holds the landed panel; busy: lines + scan
+}
+
+run({ id: 'money', dur: 4.5, bg: { dark: '#000000', light: '#FFFFFF' }, load, build });
+</script>
+</body>
+</html>

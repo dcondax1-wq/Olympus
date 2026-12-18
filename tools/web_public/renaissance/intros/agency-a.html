@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en" data-ag-nonav>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Agency intro · The bot's last run</title>
+<!-- AGENCY INTRO A, "The bot's last run" (day-1217-intronew). One Modern Light card (the page's own surface, line, radius and shadow)
+     tells the website pipeline in four beats, with the page's own numbers (agency_bot.json through agencybotcore.buildModel, or the
+     page's own model when it is already up): a scan ring passes over the area and every local business on the bot's list appears as a
+     dot (1 dot = N businesses, said on screen); the ones with no website turn indigo and gather into one block; the drafts waiting for
+     the owner's OK lift out of it, one mark each; they drop into the first-year total if all sign. Then the card shrinks into the
+     page's own status card, in its place, and the intro dissolves into the page. Theme-native, dark and light. Kit: dash-kit.js. -->
+<style>html,body{margin:0;height:100%;overflow:hidden}</style>
+<link rel="modulepreload" href="dash-kit.js">
+<link rel="modulepreload" href="../agencybotcore.js?v=1">
+<script>/* the page's live module (agencybot.js: window.AGENCYBOT) is the source; only while it is not up, the file starts with the document */
+(function () { try { var A = window.parent !== window ? window.parent.AGENCYBOT : null;
+  window.__introData = A && A.ready && A.ready() ? null : fetch(new URL('../agency_bot.json', location.href).href, { cache: 'no-cache' })
+    .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { window.__introData = null; } })();</script>
+</head>
+<body>
+<script type="module">
+import { run, H, THEME, OUT, page, rgba, mix, mixTo, css, getJSON, within } from './dash-kit.js';
+import * as AG from '../agencybotcore.js?v=1';
+
+const DARK = THEME === 'dark';
+/* the page's own tokens (modern.css), used only where the page cannot be read (the intro opened on its own) */
+const TOK = DARK
+  ? { surface: '#16171F', text: '#ECEDF3', muted: '#A2A7B8', accent: '#6B63DD', ink: '#ABA5F6', line: '#2A2C38' }
+  : { surface: '#FFFFFF', text: '#171A2B', muted: '#626A80', accent: '#6259D9', ink: '#4C43C4', line: '#E5E7EF' };
+const SANS0 = 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const UNITS = [1, 2, 5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
+const fmt = (n) => Math.round(n).toLocaleString('en-US');
+
+/* the page's own source: its model when it is up, else agency_bot.json through the same buildModel; missing = no intro */
+async function load(ctx) {
+  let m = null;
+  try { const A = ctx.P && ctx.P.AGENCYBOT; if (A && A.ready && A.ready()) m = A.model(); } catch (e) { m = null; }
+  if (!m || !m.ok) {
+    const doc = window.__introData ? await within(window.__introData, ctx.left()) : await getJSON(new URL('../agency_bot.json', location.href).href, ctx.left(), 'no-cache');
+    m = doc ? AG.buildModel(doc, new Date()) : null;
+  }
+  if (!m || !m.ok || !m.pool || !(m.pool.businesses > 0)) return null;
+  const site = (id) => { const s = (m.pool.site || []).find((x) => x.id === id); return s ? s.n : 0; };
+  const p = m.pipeline || {};
+  /* the landing is the page's status card: give the page the same budget to fill it, so the card lands at its final size */
+  await ctx.waitFor(() => { const A = ctx.P && ctx.P.AGENCYBOT; return !ctx.P || !!(A && A.ready && A.ready()); }, ctx.left());
+  return { area: m.area.label, age: m.ageText || '', biz: m.pool.businesses, none: Math.min(site('none'), m.pool.businesses),
+    waiting: p.waiting || 0, open: p.open || 0, firstYear: p.firstYear, forecast: p.forecast, picks: (m.queue || []).slice(0, 12).map((q) => q.site) };
+}
+
+const VS = 'attribute vec4 a0;attribute vec4 a1;uniform vec2 V;uniform float D;uniform float T;uniform float S;uniform float uA;uniform float Y;uniform vec3 C0;uniform vec3 C1;'
+  + 'varying vec4 vc;varying float vs;'
+  + 'float eio(float k){k=clamp(k,0.0,1.0);return k<0.5?4.0*k*k*k:1.0-pow(-2.0*k+2.0,3.0)*0.5;}'
+  + 'void main(){float ka=clamp((T-a1.x)/0.3,0.0,1.0);float u=ka-1.0;float sc=1.0+2.4*u*u*u+1.4*u*u;'
+  + 'float km=eio((T-a1.z)/0.52);vec2 d=a0.zw-a0.xy;float L=length(d);vec2 p=a0.xy+d*km;'
+  + 'if(L>0.5)p+=vec2(-d.y,d.x)/L*sin(3.14159265*km)*a1.w;p.y+=Y;'
+  + 'float kc=a1.y<0.0?0.0:clamp((T-a1.y)/0.2,0.0,1.0);float al=clamp(ka*2.5,0.0,1.0)*uA;'
+  + 'vs=max(S*sc,0.0)*D;vc=vec4(mix(C0,C1,kc)*al,al);gl_PointSize=vs+2.0;'
+  + 'gl_Position=vec4(p.x/V.x*2.0-1.0,1.0-p.y/V.y*2.0,0.0,1.0);}';
+const FS = 'precision mediump float;varying vec4 vc;varying float vs;'
+  + 'void main(){float r=length(gl_PointCoord-0.5)*(vs+2.0);float c=clamp(vs*0.5-r+0.5,0.0,1.0);if(c<=0.003)discard;gl_FragColor=vc*c;}';
+
+function build(ctx, D) {
+  const { g, ov } = ctx, W0 = ctx.w, H0 = ctx.h;
+  /* ---- the page's own colours, read once */
+  const bcs = page.cs(page.q('body'));
+  const tok = (n, fb) => rgba(page.v(bcs, n), rgba(fb));
+  const C = { surface: tok('--surface', TOK.surface), line: tok('--line', TOK.line), text: tok('--text', TOK.text), muted: tok('--muted', TOK.muted),
+    accent: tok('--accent', TOK.accent), ink: tok('--accent-ink', TOK.ink) };
+  C.dot = mix(C.surface, C.muted, DARK ? 0.34 : 0.26);
+  C.hot = DARK ? mix(C.accent, C.ink, 0.45) : C.accent;
+  C.shade = DARK ? [0, 0, 0, 1] : [0.09, 0.1, 0.17, 1];
+  const SANS = (bcs && bcs.fontFamily) || SANS0;
+
+  /* ---- the landing: the page's status card, where it is (its own colours: a stale run is tinted there) */
+  const stEl = page.q('#ab-status'), ST = page.rect(stEl), scs = page.cs(stEl);
+  const PW = ST ? Math.round(ST.w) : Math.min(W0 - 40, 560), PX = ST ? Math.round(ST.x) : Math.round((W0 - PW) / 2);
+  const land = !!ST && ST.y > 24 && ST.y < H0 - 120;
+  const stBg = land ? rgba(scs && scs.backgroundColor, C.surface) : C.surface, stLine = land ? rgba(scs && scs.borderTopColor, C.line) : C.line;
+  const stR = land ? parseFloat(scs && scs.borderTopLeftRadius) || 14 : 14;
+
+  /* ---- the field: 1 dot = unit businesses (at most ~1,800 dots), a square-ish grid in the card */
+  const unit = UNITS.find((u) => Math.ceil(D.biz / u) <= 1800) || 10000;
+  const N = Math.max(1, Math.round(D.biz / unit)), nNone = Math.min(N, Math.round(D.none / unit));
+  const IX = PX + 20, IW = PW - 40;
+  const cols = H.clamp(Math.round(Math.sqrt(N)), 12, 48), pitch = Math.min(12, IW / cols), rowsN = Math.ceil(N / cols);
+  const GW = cols * pitch, GH = rowsN * pitch, ds = pitch * 0.62;
+  const yGrid = 86, yNum = yGrid + GH + 22, yCap = yNum + 50, ySub = yCap + 24, PH = ySub + 18 + 22;
+  const T0 = ctx.safe.top + 20, B0 = H0 - ctx.safe.bottom - 88;
+  const PY = Math.round(Math.max(T0, T0 + (B0 - T0 - PH) / 2));
+  const gx0 = IX + (IW - GW) / 2 + pitch / 2, gy0 = PY + yGrid + pitch / 2;
+  const cx = gx0 - pitch / 2 + GW / 2, cy = gy0 - pitch / 2 + GH / 2, maxD = Math.hypot(GW / 2, GH / 2) + 2;
+
+  /* ---- the beats (s) */
+  const nCount = D.waiting > 0 ? D.waiting : D.open, nMarks = Math.min(12, nCount);
+  const tB1 = 0.28, tB2 = nNone > 0 ? 1.0 : null, tB3 = nMarks > 0 ? (tB2 != null ? 1.92 : 1.0) : null;
+  const tB4 = tB3 != null && D.firstYear > 0 ? tB3 + 0.7 : null;
+  const TO = tB4 != null ? tB4 + 0.84 : tB3 != null ? tB3 + 0.8 : tB2 != null ? tB2 + 1.0 : 1.45;
+  const TL0 = TO + 0.05, TL1 = TL0 + 0.43, dur = TL1 + 0.12 + OUT;
+
+  /* ---- the dots (static; their motion is in the shader): grid place, sorted place, appear / colour / sort times, arc */
+  const rnd = H.rng(171217);
+  const cat = new Uint8Array(N); for (let i = 0; i < nNone; i++) cat[i] = 1;
+  for (let i = N - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), x = cat[i]; cat[i] = cat[j]; cat[j] = x; }
+  const gpx = (i) => gx0 + (i % cols) * pitch, gpy = (i) => gy0 + Math.floor(i / cols) * pitch;
+  const a0 = new Float32Array(N * 4), a1 = new Float32Array(N * 4);
+  let jn = 0, jo = nNone;
+  for (let i = 0; i < N; i++) {
+    const x = gpx(i), y = gpy(i), j = cat[i] ? jn++ : jo++, sx = tB2 != null ? gpx(j) : x, sy = tB2 != null ? gpy(j) : y;
+    const dd = Math.min(1, Math.hypot(x - cx, y - cy) / maxD);
+    a0[i * 4] = x; a0[i * 4 + 1] = y; a0[i * 4 + 2] = sx; a0[i * 4 + 3] = sy;
+    a1[i * 4] = 0.16 + 0.62 * (1 - Math.cbrt(1 - dd)) + rnd() * 0.03;                                  // when the scan ring reaches it
+    a1[i * 4 + 1] = cat[i] && tB2 != null ? tB2 + ((x - gx0) / Math.max(1, GW)) * 0.24 + rnd() * 0.04 : -1; // turns indigo (no website)
+    a1[i * 4 + 2] = tB2 != null ? tB2 + 0.22 + (j / N) * 0.24 + rnd() * 0.03 : 99;                       // moves to its sorted place
+    a1[i * 4 + 3] = (rnd() < 0.5 ? -1 : 1) * Math.min(14, Math.hypot(sx - x, sy - y) * 0.2);
+  }
+  const field = ctx.field(VS, FS, { a0: [a0, 4], a1: [a1, 4] }, N);
+
+  /* ---- the draft marks: each lifts out of its group (no website / site down, as the queue says), lines up, then drops into the total */
+  const MW = Math.min(22, (IW - (nMarks - 1) * 8) / Math.max(1, nMarks)), MH = MW * 1.27, MG = 8, rowW = nMarks * MW + (nMarks - 1) * MG;
+  const picks = []; let pn = 0, po = 0;
+  const noneN = D.picks.length ? D.picks.slice(0, nMarks).filter((s) => s === 'none').length : nMarks;
+  for (let k = 0; k < nMarks; k++) {
+    const isNone = nNone > 0 && (D.picks.length ? D.picks[k] === 'none' : true);
+    let j;
+    if (isNone || nNone === N) { j = Math.min(nNone - 1, Math.floor((nNone * (pn + 0.5)) / Math.max(1, noneN))); pn++; }
+    else { const nO = N - nNone, oc = Math.max(1, nMarks - noneN); j = nNone + Math.min(nO - 1, Math.floor((nO * (po + 0.5)) / oc)); po++; }
+    j = H.clamp(j, 0, N - 1);
+    picks.push({ sx: gpx(j), sy: gpy(j), tx: cx - rowW / 2 + k * (MW + MG) + MW / 2 });
+  }
+
+  /* ---- text (DOM, built now; moved by transform / opacity only) */
+  const OV = `font:600 11px/16px ${SANS};letter-spacing:.08em;text-transform:uppercase;color:${css(C.muted)}`;
+  const TI = `font:650 22px/28px ${SANS};letter-spacing:-.01em;color:${css(C.text)}`;
+  const NUM = (c) => `font:700 40px/48px ${SANS};letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:${css(c)}`;
+  const CAP = `font:500 15px/20px ${SANS};color:${css(C.text)}`, SUB = `font:400 13px/18px ${SANS};color:${css(C.muted)}`;
+  const over = ov.txt('Agency bot \u00b7 last run' + (D.age ? ' ' + D.age : ''), OV).size();
+  const title = ov.txt(D.area, TI).size();
+  const B = [{ t: tB1, num: ov.num(fmt(D.biz), NUM(C.text), 48).size(), cap: ov.txt('local businesses on the bot\u2019s list', CAP).size(), sub: null }];
+  if (tB2 != null) B.push({ t: tB2, num: ov.num(fmt(D.none), NUM(C.hot), 48).size(), cap: ov.txt('of them have no website', CAP).size(), sub: null });
+  if (tB3 != null) {
+    const w = D.waiting > 0 ? (nCount === 1 ? 'draft' : 'drafts') + ' waiting for your OK' : 'open lead' + (nCount === 1 ? '' : 's');
+    B.push({ t: tB3, num: ov.num(fmt(nCount), NUM(C.hot), 48).size(), cap: ov.txt(w, CAP).size(), sub: ov.txt('The bot wrote them \u00b7 you approve and send', SUB).size() });
+  }
+  if (tB4 != null) B.push({ t: tB4, num: ov.num(AG.money(D.firstYear), NUM(C.text), 48).size(), cap: ov.txt(`first year, if all ${D.open} sign`, CAP).size(),
+    sub: D.forecast != null ? ov.txt(`forecast ${AG.money(D.forecast)} \u00b7 not money yet`, SUB).size() : null });
+  B.forEach((b, i) => { b.end = i + 1 < B.length ? B[i + 1].t : TO; });
+  const legend = ov.txt(`1 dot = ${fmt(unit)} business${unit === 1 ? '' : 'es'}`, SUB).size();
+  const legEnd = tB3 != null ? tB3 : TO;
+  const last = B[B.length - 1], TX = IX + last.num.w * 0.5, TY = PY + yNum + 24;   // where the marks land: the total
+
+  /* ---- drawing */
+  const c1 = [0, 0, 0, 0], c2 = [0, 0, 0, 0];
+  const bez = (a, b, c, k) => (1 - k) * (1 - k) * a + 2 * (1 - k) * k * b + k * k * c;
+  function frame(t) {
+    const kIn = H.eo(H.k(t, 0, 0.38)), kOut = H.eo(H.k(t, TO, TO + 0.2)), kL = land ? H.eio(H.k(t, TL0, TL1)) : 0;
+    const dy = 16 * (1 - kIn);
+    /* the card, then the page's status card */
+    const x = H.lerp(PX, ST ? ST.x : PX, kL), y = H.lerp(PY + dy, ST ? ST.y : PY, kL), w = H.lerp(PW, ST ? ST.w : PW, kL), h = H.lerp(PH, ST ? ST.h : PH, kL), r = H.lerp(20, stR, kL);
+    g.begin();
+    if (!DARK) g.halo(x + 12, y + 14, w - 24, h - 18, C.shade, kIn * 0.1 * (1 - kL), 9, r, true);   // the card's soft shadow (under it: hollow)
+    g.box(x, y, w, h, mixTo(c1, C.surface, stBg, kL), kIn, r);
+    g.frame(x, y, w, h, mixTo(c2, C.line, stLine, kL), kIn, 1, r);
+    const kr = H.k(t, 0.16, 0.78);                                                   // the scan ring: the bot looks over the area
+    if (kr > 0 && kr < 1) {
+      const rr = maxD * H.eo(kr), a = Math.pow(1 - kr, 1.3) * H.clamp((GW / 2 + 12 - rr) / 40, 0, 1) * (DARK ? 0.55 : 0.4);
+      if (a > 0.003) g.frame(cx - rr, cy - rr + dy, rr * 2, rr * 2, C.hot, a, 1.5, rr, 5, 0.5);
+    }
+    g.flush();
+    /* the dots */
+    const kDim = tB3 != null ? H.eo(H.k(t, tB3, tB3 + 0.28)) : 0;
+    const uA = kIn * (1 - 0.8 * kDim) * (1 - kOut);
+    if (uA > 0.003) {                                                                 // gone = not drawn at all
+      const gl = field.use();
+      gl.uniform1f(field.u('T'), t); gl.uniform1f(field.u('S'), ds); gl.uniform1f(field.u('Y'), dy); gl.uniform1f(field.u('uA'), uA);
+      gl.uniform3f(field.u('C0'), C.dot[0], C.dot[1], C.dot[2]); gl.uniform3f(field.u('C1'), C.hot[0], C.hot[1], C.hot[2]);
+      field.draw();
+    }
+    /* the marks, the legend dot, the total's glow */
+    g.begin();
+    const kLg = H.eo(H.k(t, tB1 + 0.2, tB1 + 0.42)) * (1 - H.eo(H.k(t, legEnd, legEnd + 0.18)));
+    if (kLg > 0) g.box(IX, PY + ySub + 9 - ds / 2, ds, ds, C.dot, kLg, ds / 2);
+    if (tB3 != null) {
+      let pulse = 0;
+      for (let k = 0; k < nMarks; k++) {
+        const P = picks[k], tp = tB3 + k * 0.04, k1 = H.eio(H.k(t, tp, tp + 0.4));
+        if (k1 <= 0) continue;
+        let mx = bez(P.sx, (P.sx + P.tx) / 2, P.tx, k1), my = bez(P.sy, Math.min(P.sy, cy) - 40, cy, k1), mw = H.lerp(ds, MW, k1), mh = H.lerp(ds, MH, k1), mr = H.lerp(ds / 2, 5, k1), a = 1;
+        if (tB4 != null) {
+          const tf = tB4 + k * 0.035, k2 = H.k(t, tf, tf + 0.3);
+          if (k2 > 0) {
+            const e = H.eio(k2), s = H.lerp(1, 0.25, e);
+            mx = bez(P.tx, P.tx, TX, e); my = bez(cy, (cy + TY) / 2 + 30, TY, e); mw = MW * s; mh = MH * s; mr = 5 * s; a = 1 - H.k(k2, 0.72, 1);
+            const kp = H.k(t, tf + 0.3, tf + 0.6); if (kp > 0 && kp < 1) pulse = Math.max(pulse, 1 - kp);
+          }
+        }
+        a *= 1 - kOut;
+        if (a <= 0.003) continue;
+        if (!DARK) g.halo(mx - mw / 2 + 2, my - mh / 2 + 3, mw - 4, mh - 4, C.shade, a * 0.12, 4, mr);
+        g.box(mx - mw / 2, my - mh / 2, mw, mh, C.hot, a, mr);
+        const kl = H.k(k1, 0.6, 1) * a * (mw / MW);
+        if (kl > 0.01) { g.box(mx - mw * 0.3, my - mh * 0.18, mw * 0.6, 2, C.surface, kl * 0.9, 1); g.box(mx - mw * 0.3, my + mh * 0.06, mw * 0.42, 2, C.surface, kl * 0.9, 1); }
+      }
+      if (pulse > 0) g.halo(IX - 4, PY + yNum + 8, last.num.w + 8, 32, C.hot, pulse * pulse * (DARK ? 0.22 : 0.12), 14, 10);
+    }
+    g.flush();
+    text(t, dy, kOut);
+  }
+
+  function text(t, dy, kOut) {
+    const fo = 1 - kOut, up = -6 * kOut;
+    const ko = H.eo(H.k(t, 0.12, 0.38)), kt = H.eo(H.k(t, 0.18, 0.44));
+    over.put(IX, PY + 20 + dy + 4 * (1 - ko) + up, ko * fo);
+    title.put(IX, PY + 38 + dy + 4 * (1 - kt) + up, kt * fo);
+    for (let i = 0; i < B.length; i++) {
+      const b = B[i], kn = H.eo(H.k(t, b.t + 0.04, b.t + 0.24)), kx = i + 1 < B.length ? H.eo(H.k(t, b.end, b.end + 0.18)) : 0, a = kn * (1 - kx) * fo;
+      b.num.put(IX - 1, PY + yNum + dy + 8 * (1 - kn) - 8 * kx + up, a); b.num.spin(t, b.t + 0.04, i === B.length - 1 && tB4 != null ? 0.62 : 0.55, 0.05);
+      const kc = H.eo(H.k(t, b.t + 0.1, b.t + 0.32)), ac = kc * (1 - kx) * fo;
+      b.cap.put(IX, PY + yCap + dy + 4 * (1 - kc) - 4 * kx + up, ac);
+      if (b.sub) { const ks = H.eo(H.k(t, b.t + 0.18, b.t + 0.4)); b.sub.put(IX, PY + ySub + dy + 4 * (1 - ks) - 4 * kx + up, ks * (1 - kx) * fo); }
+    }
+    const kLg = H.eo(H.k(t, tB1 + 0.2, tB1 + 0.42)), kLx = H.eo(H.k(t, legEnd, legEnd + 0.18));
+    legend.put(IX + ds + 7, PY + ySub + dy + 4 * (1 - kLg) - 4 * kLx + up, kLg * (1 - kLx) * fo);
+  }
+
+  return { frame, dur, still: TL1, busy: tB1 + 0.2, dispose: () => field.dispose() };   // still: the landed card; busy: the scan ring + dots
+}
+
+run({ id: 'agency', dur: 4.4, bg: { dark: '#0D0E14', light: '#F6F7FB' }, load, build });
+</script>
+</body>
+</html>

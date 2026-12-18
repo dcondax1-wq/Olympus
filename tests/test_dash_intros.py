@@ -1,6 +1,7 @@
 """The dashboard intros (owner 2026-12-17: "I also want an intro specific to each dashboard ... a really well made one for planner,
-Jarvis, and trading"): renaissance/intro.js plays one of renaissance/intros/*.html full screen over Trading, Planner and the JARVIS tab
-(more.html) the first time the tab opens after the app starts. Static checks only (about 1 s):
+Jarvis, and trading"; 12-18 "one of the dashboards doesn't have an intro": Money and Agency too): renaissance/intro.js plays one of
+renaissance/intros/*.html full screen over Trading, Planner, the JARVIS tab (more.html), Money and Agency the first time the tab opens
+after the app starts (Money + Agency share intros/dash-kit.js: raw WebGL, no three.js). Static checks only (about 1 s):
 
     python -X utf8 -m tests.test_dash_intros
 
@@ -20,7 +21,7 @@ from tests import agora_kit as AK  # noqa: E402
 
 check = AK.check
 REN = os.path.join(AK.WEB, "renaissance")
-WIRED = {"trading.html": "trading", "planner.html": "planner", "more.html": "jarvis"}
+WIRED = {"trading.html": "trading", "planner.html": "planner", "more.html": "jarvis", "money.html": "money", "agency.html": "agency"}
 FONTS = ("https://fonts.googleapis.com", "https://fonts.gstatic.com")   # the planner's own font (Inter), as on the planner page
 MATH = {"4294967296", "2147483000", "171217", "300000"}                 # 2^32 (the seeded random), a top z-index, a random seed, 5 min in ms: not account numbers
 
@@ -62,7 +63,7 @@ def static():
     kits = [f for f in files if f.endswith("-kit.js")]
     says = all("location.origin" in read("intros", k) and "intro-done" in read("intros", k) for k in kits)
     check(f"c. the intros ({len(files)} files, {len(kits)} kits): local files only (+ the Google font), intro-start / intro-done to location.origin, no theme.js, nothing private",
-          len(kits) == 3 and says and not bad, bad[:6])
+          len(kits) == 4 and says and not bad, bad[:6])
 
 
 if __name__ == "__main__":
