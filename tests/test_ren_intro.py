@@ -41,7 +41,7 @@ def read(rel):
 
 
 def static():
-    idx, home, css, js, rl = read("index.html"), read("home.html"), read("pulse.css"), read("pulse.js"), read("ren-live.js")
+    idx, home, css, js, rl = read("index.html"), read("today.html"), read("pulse.css"), read("pulse.js"), read("ren-live.js")
     head = idx[idx.find("<head>"):idx.find("</head>")]
     go = head[head.find("<script"):head.find("</script>")]
     f0 = head.find("<script", head.find("</script>"))
@@ -60,7 +60,7 @@ def static():
     check("a. pulse.css: graphite (violet retired 2026-12-15) (#121518, #2f3235, #3b3e41, #7a7d80, #f1c14b, #77db89, black), film keyframes, a reduced-motion block",
           all(c in css.lower() for c in ("#121518", "#2f3235", "#3b3e41", "#7a7d80", "#f1c14b", "#77db89", "#000")) and "@keyframes riArt" in css
           and "@media (prefers-reduced-motion: reduce)" in css and not re.search(r"#(8b5a2b|a0522d|6b8e23|808000|556b2f)", css, re.I))
-    for name, h in (("index.html", idx), ("home.html", home)):
+    for name, h in (("index.html", idx), ("today.html", home)):   # today.html = the classic Home since the Deck became Home (12-17)
         check(f"a. {name}: pulse.css + pulse.js + ren-live (early draw), the money line slots, Ops -> ../aegis/ops.html",
               'href="pulse.css?v=' in h and 'src="pulse.js?v=' in h and "data-ren-early" in h and 'id="pulse"' in h and 'id="pzToday"' in h
               and 'id="pzBots"' in h and 'id="pzPay"' in h and re.search(r'<a class="ops" id="ops" href="\.\./aegis/ops\.html"', h))
@@ -188,7 +188,7 @@ def browser():
         with AK.browser() as br:
             kept = None
             for w, h in ((390, 844), (375, 667)):
-                for rel in ("index.html?stay=1", "home.html"):   # ?stay=1: the opener itself (w1211 dash-entry: a plain launch goes on to Home)
+                for rel in ("index.html?stay=1", "today.html"):   # today.html = the classic Home with the money line (the Deck is Home since 12-17); ?stay=1: the opener itself (w1211 dash-entry: a plain launch goes on to Home)
                     ctx, p, errs, seen, off = AK.page(br, origin, w=w, h=h, mock={TOPIC: good})
                     p.goto(f"{origin}/renaissance/{rel}", wait_until="load")
                     p.wait_for_function("document.getElementById('ops').getAttribute('data-lvl') !== 'wait'", timeout=20000)
@@ -207,14 +207,14 @@ def browser():
             check("c. the last real numbers are kept on this phone (ren.pulse.v1) after a fresh report", bool(kept) and json.loads(kept)["today"]["v"] == 125, kept)
             # a stale feed turns Ops red
             ctx, p, errs, seen, off = AK.page(br, origin, mock={TOPIC: stale})
-            p.goto(f"{origin}/renaissance/home.html", wait_until="load")
+            p.goto(f"{origin}/renaissance/today.html", wait_until="load")
             p.wait_for_function("document.getElementById('ops').getAttribute('data-lvl') !== 'wait'", timeout=20000)
             r = p.evaluate(pulse_js)
             check("c. Home: the PC's FEED STALE flag turns Ops red 'Bars stale'", r["lvl"] == "bad" and "Bars stale" in r["ops"], r)
             ctx.close()
             # no report at all: the kept numbers, marked "Last seen"
             ctx, p, errs, seen, off = AK.page(br, origin, storage={"ren.pulse.v1": kept})
-            p.goto(f"{origin}/renaissance/home.html", wait_until="load")
+            p.goto(f"{origin}/renaissance/today.html", wait_until="load")
             p.wait_for_timeout(2500)
             r = p.evaluate(pulse_js)
             check("c. Home without a report: the kept numbers, marked 'Last seen <time>' (never shown as live)", r["state"] == "cached" and r["today"] == "+$125" and r["note"].startswith("Last seen"), r)

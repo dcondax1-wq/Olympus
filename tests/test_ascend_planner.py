@@ -421,7 +421,7 @@ def migration(br, origin):
 
 def home(br, origin, S):
     ctx, p, errs, seen, off = AK.page(br, origin, storage=S)
-    p.goto(f"{origin}/renaissance/home.html", wait_until="load"); p.wait_for_timeout(2500)
+    p.goto(f"{origin}/renaissance/today.html", wait_until="load"); p.wait_for_timeout(2500)   # the classic Home (Today view) since the Deck became Home, 12-17
     t = p.inner_text("#hToday")
     check("c. Home 'Today' reads the planner's one list: today's and overdue tasks (overdue marked), never someday, inbox or future ones",
           "FIXTURE call Joe" in t and "Overdue" in t and "FIXTURE learn piano" not in t and "FIXTURE gym" not in t and "FIXTURE inbox idea" not in t, t[:400])

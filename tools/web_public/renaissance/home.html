@@ -1,10 +1,10 @@
 <!doctype html>
-<html data-ag-nonav lang="en" data-ren-early class="h8">
+<html data-ag-nonav lang="en" data-ren-early class="dk">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="theme.js?v=1"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
-<link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
+<link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon: Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12,35 +12,32 @@
 <meta name="apple-mobile-web-app-title" content="Olympus">
 <script src="fullscreen.js?v=6" defer></script>
 <meta name="theme-color" content="#000000">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="Olympus Home: every area is a card in one deck, each showing its live number. Swipe to flip; it opens on the card that matters right now.">
 <title>Olympus HQ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="obsidian.css">
-<link rel="stylesheet" href="ob2.css">
-<link rel="stylesheet" href="pulse.css?v=3">
-<link rel="stylesheet" href="home8.css?v=3">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="emblem.css?v=2">
+<link rel="stylesheet" href="deck.css?v=1">
 <style>/* THE OPENING FILM (owner's pick 12-16: intro 3 'Neural Cascade', from real NQ bars; tools/films/i3.html): full screen over Home, then fades to Home. */
 #forge{position:fixed;inset:0;z-index:2147483000;background:#000;opacity:1;transition:opacity .45s ease;cursor:pointer}
 #forge[hidden]{display:none}
 #forge video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 #forge.out{opacity:0;pointer-events:none}
-#forge .fg-skip{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);text-align:center;font:500 10px/1 system-ui,-apple-system,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.34)}
+#forge .fg-skip{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);text-align:center;font:500 13px/1 system-ui,-apple-system,sans-serif;color:rgba(255,255,255,.6)}
 html.forge-on,html.forge-on body{overflow:hidden}
 </style>
 </head>
-<!-- Home "8 · Today's timeline" (day-home8 2026-12-10, the owner's pick; gray theme with a mountain, this page only).
-     First screen (home8.js): the mountain banner + accounts armed, today's $ so far, the ET day as a timeline with NOW placed by the clock,
-     the accounts with $ to go, Needs you + Open Trading. Below it (home2.js, pulse.js): right now, waiting on you, money, simulated profit,
-     bot health, today, coming up, Mercury, recommendations, wins, activity.
-     Every number comes from a published file (ren-live.js, fincore.js, actcore.js) or from what the owner entered on money.html;
-     a part with no data says so. Simulated (MFFU sim / eval) profit has its own box and is never in a money total. -->
-<body class="t-obsidian ob2" data-page="home8">
+<!-- HOME = THE DECK (owner 2026-12-17: he picked the "Deck" card stack in the "Neon purple" colorway; prototype research/design/1217/_src/d5.src.html).
+     Five cards (Trading, Money, Agency, Planner, JARVIS), each edge showing its live number. Tap = the card rises full screen; inside, swipe
+     left / right flips (the card follows the finger), the next card waits at the bottom (tap = flip, hold + slide up = the list of all cards),
+     the emblem = back to the deck. Smart start opens the card for the hour (rules in the sheet; on / off in the JARVIS card).
+     Every number comes from the live model (ren-live.js 'ren:data'), the agency bot's file (agency_bot.json) or the planner on this phone;
+     while data loads a card says "waiting for data". deck.js draws it all (text escaped). The classic Home is today.html (one tap away). -->
+<body class="dk-body" data-page="deck">
 <div id="forge" hidden aria-hidden="true"><video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback></video><span class="fg-skip">Tap to skip</span></div>
-<script>/* THE OPENING FILM (owner's pick 12-16: intro 3 'Neural Cascade'; was 'Olympus Forge' 12-14): 7 s, once per launch (sessionStorage ren.forge), a tap skips it,
+<script>/* THE OPENING FILM (owner's pick 12-16: intro 3 'Neural Cascade'): 7 s, once per launch (sessionStorage ren.forge), a tap skips it,
    never with reduced motion, never inside a frame or under automation; ?intro=1 plays it again, ?intro=0 never.
    It never holds Home back: autoplay refused (Low Power Mode), a load error or not started in 2.5 s = straight to Home; hard stop 9 s. */
 (function () {
@@ -69,161 +66,84 @@ html.forge-on,html.forge-on body{overflow:hidden}
   setTimeout(end, 9000);
 })();
 </script>
-<main class="h8-page">
-
-  <!-- FIRST SCREEN -->
-  <section class="h8-hero" aria-labelledby="h8T">
-    <div class="h8-banner" aria-hidden="true"><img src="assets/olympus-peak-wide.jpg" alt="" width="1600" height="1000" decoding="async" fetchpriority="high"></div>
-    <header class="h8-top">
-      <a class="h8-brand" href="index.html" aria-label="Olympus opener"><span class="oe" data-emblem aria-hidden="true"></span><span class="h8-wm">OLYMPUS</span></a>
-      <span class="thm-slot" data-theme-slot></span>
-      <a class="h8-arm" id="h8Arm" href="../aegis/ops.html" data-lvl="wait" aria-label="Checking the PC report. Open the Ops page."><span class="pl"><i aria-hidden="true"></i><span id="h8ArmT">Checking…</span></span></a>
-    </header>
-    <div data-botlight style="position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 54px);min-height:44px"></div><!-- the bot light (botlight.js, night-botlight) -->
-    <div class="h8-head">
-      <h1 id="h8T">Today's plan</h1>
-      <span class="h8-sofar" id="h8Sofar"><b id="h8Today" class="tnum">—</b> <span id="h8TodayW">so far</span></span>
-    </div>
-    <ol class="h8-tl" id="h8Tl" aria-label="The trading day, New York time">
-      <li class="is-past"><span class="tm"><b>03:00</b><small></small></span><span class="rail" aria-hidden="true"><i></i></span><span class="tx"><b>London open</b><span>LIT's main window · ATLAS 2-5 AM</span></span></li>
-      <li class="is-now"><span class="tm"><b>NOW</b><small></small></span><span class="rail" aria-hidden="true"><i></i></span><span class="tx"><b>Waiting for the PC report</b><span>Nothing heard from the PC yet</span></span></li>
-      <li class="is-next"><span class="tm"><b>09:30</b><small></small></span><span class="rail" aria-hidden="true"><i></i></span><span class="tx"><b>NY open</b><span>ATLAS's 2nd window, to 11 AM</span></span></li>
-      <li class="is-next"><span class="tm"><b>15:30</b><small></small></span><span class="rail" aria-hidden="true"><i></i></span><span class="tx"><b>Last LIT entry</b><span>No new trades after this</span></span></li>
-      <li class="is-next is-end"><span class="tm"><b>16:00</b><small></small></span><span class="rail" aria-hidden="true"><i></i></span><span class="tx"><b>PC updates itself</b><span>Automatic, nothing to do</span></span></li>
-    </ol>
-    <a class="h8-acc" href="mffu.html" aria-label="Accounts and the dollars to go. Open the MFFU center.">
-      <span class="hd"><span>Accounts</span><span>To go</span></span>
-      <span class="h8-rows" id="h8Acc"><p class="h8-msg">Waiting for the PC report…</p></span>
-    </a>
-    <div class="h8-btns">
-      <a class="h8-need" id="h8Need" href="#decide" aria-label="Needs you: loading"><span>Needs you · <span id="h8NeedN">—</span></span></a>
-      <a class="h8-open" href="trading.html">Open Trading</a>
-    </div>
-  </section>
-
-  <!-- BELOW THE FOLD: what the old Home had, compact, in the same gray look -->
-  <div class="h8-more">
-    <div class="stack h8-sec" id="now">
-      <section class="pulse home" id="pulse" data-state="wait" data-bots="none" aria-labelledby="pzH">
-        <div class="pz-head"><h2 class="pz-h" id="pzH">Right now</h2><span class="pz-note" id="pzNote">Waiting for the PC report</span></div>
-        <a class="pz-today" href="trading.html"><span class="pz-l">Today · all accounts</span><b class="pz-big"><i class="pmk" id="pzTodayMk" aria-hidden="true"></i><span class="fig" id="pzToday">—</span></b><span class="pz-s" id="pzTodayS">waiting for the PC report</span></a>
-        <div class="pz-two">
-          <a class="pz-cell pz-bots" href="trading.html"><span class="pz-l"><i class="pz-dot" aria-hidden="true"></i>Bots</span><b class="pz-v" id="pzBots">—</b><span class="pz-s" id="pzBotsS">not heard yet</span></a>
-          <a class="pz-cell pz-pay" href="mffu.html"><span class="pz-l">Next payout</span><b class="pz-v fig" id="pzPay">—</b><span class="pz-s" id="pzPayS">waiting for ATLAS numbers</span><span class="pz-bar" role="img" aria-label="ATLAS first payout: waiting"><i id="pzPayBar"></i></span></a>
-        </div>
-        <a class="ops" id="ops" href="../aegis/ops.html" data-lvl="wait" aria-label="Ops health: waiting for the PC report. Open the Ops page."><i class="ops-dot" aria-hidden="true"></i><span class="ops-k">Ops</span><span class="ops-t" id="opsT">waiting for the PC report</span><svg class="ops-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a>
-      </section>
-      <p class="t-body hx-alert" id="hHead" style="margin:0" data-live="headline" role="status" hidden>Loading the latest from your PC…</p><!-- shown only when the bot is down: the fix in one line -->
-      <div class="card rows" id="hBrief" aria-label="Daily briefing"><p class="empty2">Loading the briefing…</p></div>
-    </div>
-
-    <section class="stack h8-sec anchor" id="decide" aria-labelledby="dh">
-      <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.5l2.2 2.2L15.5 9"/><circle cx="12" cy="12" r="8.5"/></svg></span>
-        <h2 class="t-h2" id="dh">Waiting on you</h2><a href="../business/plan.html#decide"><span>Decide · <span data-live="dec.n">—</span></span></a></div>
-      <div class="card rows" id="hDecide"><p class="empty2">Loading…</p></div>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+<defs>
+<symbol id="i-trading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v3.5M7 15.5V21"/><rect x="4.75" y="6.5" width="4.5" height="9" rx="1.2"/><path d="M17 3v5M17 17v4"/><rect x="14.75" y="8" width="4.5" height="9" rx="1.2"/></symbol>
+<symbol id="i-money" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7.5V6a1.5 1.5 0 0 0-1.5-1.5h-12A1.5 1.5 0 0 0 4 6v12.5A1.5 1.5 0 0 0 5.5 20h12a1.5 1.5 0 0 0 1.5-1.5V17"/><path d="M14.5 9.5h6a.5.5 0 0 1 .5.5v4.5a.5.5 0 0 1-.5.5h-6a2.75 2.75 0 0 1 0-5.5Z"/></symbol>
+<symbol id="i-agency" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5v8.5a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-8.5"/><path d="M3 10.2 4.8 4h14.4L21 10.2"/><path d="M3 10.2a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M10 20v-4.5h4V20"/></symbol>
+<symbol id="i-planner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+<symbol id="i-jarvis" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.5c.6 3.8 2.5 5.7 6.3 6.3-3.8.6-5.7 2.5-6.3 6.3-.6-3.8-2.5-5.7-6.3-6.3 3.8-.6 5.7-2.5 6.3-6.3Z"/><path d="M18.5 14.5c.3 1.6 1.1 2.4 2.7 2.7-1.6.3-2.4 1.1-2.7 2.7-.3-1.6-1.1-2.4-2.7-2.7 1.6-.3 2.4-1.1 2.7-2.7Z"/></symbol>
+<symbol id="i-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.8L16 9.6"/></symbol>
+<symbol id="i-chev-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-pc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16v4"/></symbol>
+<symbol id="i-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.2 7.5 9.5 4.3-1.3 7.5-5 7.5-9.5V6Z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5V11"/><path d="M6.6 6.8a7.5 7.5 0 1 0 10.8 0"/></symbol>
+<symbol id="i-coins" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="9" cy="7" rx="5.5" ry="2.75"/><path d="M3.5 7v4.5c0 1.5 2.5 2.75 5.5 2.75s5.5-1.25 5.5-2.75V7"/><path d="M9.5 16.8c.9.3 2 .45 3.2.45 3 0 5.5-1.25 5.5-2.75V10c0-1.4-2.1-2.5-4.8-2.7"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6.5h10M10 12h10M10 17.5h10"/><path d="m3.8 6.5 1.2 1.2 2.2-2.4M3.8 12l1.2 1.2 2.2-2.4M3.8 17.5l1.2 1.2 2.2-2.4"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 3.5v17h17"/><path d="m7.5 14.5 4-4 3 3 5.5-6.5"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a1.5 1.5 0 0 1 1.5-1.5H19v14H6.5A1.5 1.5 0 0 0 5 19Z"/><path d="M5 19a1.5 1.5 0 0 0 1.5 1.5H19v-3"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8Z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5"/></symbol>
+<symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2Z"/><path d="M9 8.5h6M9 12.5h6"/></symbol>
+<symbol id="i-bank" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5"/><path d="M5.5 10v7.5M10 10v7.5M14 10v7.5M18.5 10v7.5M3.5 20h17"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 21V4M5.5 4h11l-2 4 2 4h-11"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12l1-8Z"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+<symbol id="i-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8.5 7H17v8.5"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.2 2.8 17.5a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0Z"/><path d="M12 9.5V14"/><path d="M12 17.2v.1"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V9"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></symbol>
+</defs>
+</svg>
+<main class="device" id="device" aria-label="Olympus Home">
+  <i class="probe" id="probeTop" aria-hidden="true"></i><i class="probe" id="probeGap" aria-hidden="true"></i>
+  <div class="deckscroll" id="deckscroll">
+    <section class="hhead" id="hhead" aria-labelledby="hgreet">
+      <p class="h-date" id="hdate"></p>
+      <h1 class="h-greet" id="hgreet">Olympus</h1>
+      <p class="h-sum">Tap a card to open it. Swipe to flip.</p>
+      <button class="h-need wait" id="hneed" type="button" data-open="planner"><span class="n-ic"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-list"/></svg></span><span class="n-tx"><b>Needs you</b><span class="n-s">waiting for data</span></span><svg class="ico chev" aria-hidden="true" focusable="false"><use href="#i-chev-right"/></svg></button>
+      <div class="h-alerts" id="halerts" role="status" aria-live="polite"></div>
     </section>
-
-    <section class="card pad h8-sec anchor" id="money" aria-labelledby="mh">
-      <div class="stack" style="gap:14px">
-        <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.9-1.5-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2.1 0 3 5.8 1.5 5.8 4.3 0 1.3-1.2 2.1-2.9 2.1-1.4 0-2.5-.6-3-1.6M12 6v1.8M12 16.3V18"/></svg></span>
-          <h2 class="t-h2" id="mh">Money</h2><span class="tag2 real">Real money</span></div>
-        <div class="mo-top">
-          <div class="kp"><span class="l">Paid to you</span><b class="fig" id="mPaid">—</b><span class="n">payouts in your bank</span></div>
-          <div class="kp"><span class="l">Startup &amp; operating costs</span><b class="fig" id="mInv">—</b><span class="n" id="mInvN">invested in the business</span></div>
-          <div class="kp"><span class="l">Net cash</span><b class="fig" id="mNet">—</b><span class="n" id="mNetN">paid − costs</span></div>
-        </div>
-        <div class="split2">
-          <a class="box" href="../ledger/" id="mWait"><span class="l">Waiting for your yes</span><b class="fig" id="mOps">—</b><span class="n" id="mOpsN">draft expenses, not counted yet</span></a>
-          <div class="box"><span class="l">Trading losses (cash)</span><b class="fig" id="mLoss">$0</b><span class="n">trades run on MFFU sim / eval accounts: a losing trade costs no cash</span></div>
-        </div>
-        <div class="stack" style="gap:8px">
-          <div class="between"><span class="t-small" style="font-weight:600">Last 6 months</span><span class="t-cap muted" id="mAsof"></span></div>
-          <div class="chart" id="mChart" aria-describedby="mChartT"></div>
-          <div class="legend" id="mLegend"></div>
-          <table class="sr-only" id="mChartT"></table>
-        </div>
-        <hr class="hair">
-        <div class="stack" style="gap:6px">
-          <div class="between"><span class="t-small">ATLAS to its first payout</span><span class="t-small tnum gold" id="mAtlas">—</span></div>
-          <div class="meter2" aria-label="ATLAS first payout progress"><i id="mAtlasBar" style="width:0%"></i></div>
-          <span class="t-cap muted">MFFU's minimum first payout: $250 once the funded account is up $1,350 (its balance counts from $0).</span>
-        </div>
-        <div class="row" style="gap:8px;flex-wrap:wrap">
-          <a class="btn-gold" href="money.html">Money center</a>
-          <a class="btn-ghost" href="money.html#freedom">Project Freedom</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="simbox h8-sec" aria-labelledby="sh">
-      <div class="between"><span class="t-small" id="sh" style="font-weight:600">Simulated profit · not money</span><span class="tag2 sim">Sim / eval</span></div>
-      <div class="between"><span class="t-cap muted">Open profit on the MFFU practice accounts. Real only once a payout reaches your bank.</span><b class="tnum" style="color:var(--silver)" id="sTot">—</b></div>
-      <div class="hbars" id="sBars"></div>
-    </section>
-
-    <section class="stack h8-sec anchor" id="bots" aria-labelledby="bh">
-      <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 3.5v3M7 15.5v5"/><rect x="5" y="6.5" width="4" height="9" rx="1"/><path d="M17 3.5v5M17 15.5v5"/><rect x="15" y="8.5" width="4" height="7" rx="1"/></svg></span>
-        <h2 class="t-h2" id="bh">Bot health</h2><a href="trading.html">NQ Galaxy</a></div>
-      <div class="card rows" id="hBots"><p class="empty2">Loading…</p></div>
-    </section>
-
-    <section class="stack h8-sec anchor" id="today2" aria-labelledby="th">
-      <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
-        <h2 class="t-h2" id="th">Today</h2><a href="planner.html">Planner</a></div>
-      <div class="card rows" id="hToday"><p class="empty2">Loading…</p></div>
-    </section>
-
-    <section class="stack h8-sec anchor" id="upcoming" aria-labelledby="uh">
-      <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
-        <h2 class="t-h2" id="uh">Coming up</h2><span class="r">next 7 days</span></div>
-      <div class="card rows" id="hNext"><p class="empty2">Loading…</p></div>
-    </section>
-
-    <section class="stack h8-sec anchor" id="mercury" aria-labelledby="ch">
-      <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="17" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3.5 12.5h17"/></svg></span>
-        <h2 class="t-h2" id="ch"><span data-agency-name>Mercury</span> activity</h2><a href="agency.html">Agency</a></div>
-      <div class="card rows" id="hMerc"><p class="empty2">Loading…</p></div>
-    </section>
-
-    <section class="stack h8-sec" aria-labelledby="jh">
-      <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/></svg></span>
-        <h2 class="t-h2" id="jh">JARVIS recommends</h2><span class="r">from Claude's research</span></div>
-      <div class="card rows" id="hRec"><p class="empty2">Loading…</p></div>
-    </section>
-
-    <section class="stack h8-sec" aria-labelledby="wh">
-      <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4.5h8v4a4 4 0 0 1-8 0z"/><path d="M12 12.5v3.5M9 20h6M10 16.5h4"/></svg></span>
-        <h2 class="t-h2" id="wh">Recent wins</h2><span class="r">last 30 days</span></div>
-      <div class="card rows" id="hWins"><p class="empty2">Loading…</p></div>
-    </section>
-
-    <section class="stack h8-sec" aria-labelledby="ah">
-      <div class="sh"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 12h3l2.5-6 5 12 2.5-6h3"/></svg></span>
-        <h2 class="t-h2" id="ah">Activity</h2><a href="activity.html">All activity</a></div>
-      <div class="card rows" id="hAct"><p class="empty2">Loading…</p></div>
-    </section>
-
-    <p class="t-cap muted h8-foot">From your PC's live report, the money file (money/truth.json), the Decide cards, Claude's watch and the research hub. Times are New York time. Entries marked "entered by you" live on this phone only.</p>
+    <div class="dk-stack" id="stack"></div>
+    <p class="h-foot" id="hfoot">Numbers from your PC's live report, the money file, the agency bot and your planner. Times are New York time.</p>
   </div>
+  <div class="chrome-bg" aria-hidden="true"></div>
+  <header class="topbar" id="topbar">
+    <button class="homebtn" id="homebtn" type="button" aria-label="Olympus: back to the top of the deck"><span class="oe-tile" style="--t:40px"><span class="oe" data-emblem aria-hidden="true"></span></span></button>
+    <span class="brand">Olympus</span>
+    <button class="sschip" id="sschip" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-bolt"/></svg><span></span></button>
+    <span class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    <button class="h-ss" id="hss" type="button" aria-label="Smart start: how Home picks your first card"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-bolt"/></svg>Smart start</button>
+    <span class="thm-slot" data-theme-slot></span>
+  </header>
+  <div data-botlight style="position:absolute;left:16px;right:16px;top:calc(var(--safe-top) + var(--bar));min-height:44px;z-index:60"></div><!-- the bot light (botlight.js): the owner's main safety signal, always on screen -->
+  <button class="deckhit" id="deckhit" type="button" aria-label="Next card"></button>
+  <div class="fan" id="fan" hidden aria-hidden="true"><div class="fan-back"></div><div class="fan-list" id="fanList"></div></div>
+  <div class="sheet-back" id="sheetBack" hidden></div>
+  <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT" hidden>
+    <div class="sh-grab" aria-hidden="true"></div>
+    <div class="sh-head"><span class="h-i"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-bolt"/></svg></span><h2 id="sheetT">Smart start</h2>
+      <button class="sh-x" id="sheetX" type="button" aria-label="Close"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button></div>
+    <p class="sh-lead" id="sheetLead"></p>
+    <h3>How it picks, top rule first</h3>
+    <ol class="rules" id="rules"></ol>
+    <div class="sh-row"><span class="r-tx"><span class="r-t">Smart start</span><span class="r-s">Off: Home always opens on the whole deck</span></span>
+      <button class="sw" type="button" role="switch" aria-checked="true" aria-label="Smart start" data-switch="smart"><span class="sw-t"><span class="sw-k"></span></span></button></div>
+  </section>
+  <div class="sr-only" id="live" aria-live="polite"></div>
 </main>
-
-<nav class="tabbar" aria-label="Departments">
-  <ul>
-    <li><a href="home.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5h13V9"/><path d="M10 19.5v-5h4v5"/></svg><span>Home</span><i class="dot"></i></a></li>
-    <li><a href="trading.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5v3M7 15.5v5"/><rect x="5" y="6.5" width="4" height="9" rx="1"/><path d="M17 3.5v5M17 15.5v5"/><rect x="15" y="8.5" width="4" height="7" rx="1"/></svg><span>Trading</span><i class="dot"></i></a></li>
-    <li><a href="planner.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5l2 2 4-4"/></svg><span>Planner</span><i class="dot"></i></a></li>
-    <li><a href="agency.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="17" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3.5 12.5h17"/></svg><span>Agency</span><i class="dot"></i></a></li>
-    <li><a href="more.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/></svg><span>JARVIS</span><i class="dot"></i></a></li>
-    <li><a href="data.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V6"/><path d="M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8"/></svg><span>Data</span><i class="dot"></i></a></li>
-  </ul>
-</nav>
 <script src="names.js"></script>
-<script src="../sessioncore.js?v=3" defer></script>
-<script type="module" src="ren-live.js?v=d6"></script>
-<script type="module" src="pulse.js?v=1"></script>
-<script type="module" src="home2.js?v=4"></script>
+<script type="module" src="ren-live.js?v=d7"></script>
+<script type="module" src="deck.js?v=1"></script>
 <script src="botlight.js?v=2" defer></script>
-<script src="emblem.js?v=2" defer></script><!-- the Olympus emblem in the header (owner 12-16, from intro 3) -->
-<script src="../olympus/meter.js" async></script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings) -->
+<script src="emblem.js?v=2" defer></script><!-- the Olympus emblem in the top bar (owner 12-16, from intro 3) -->
+<script src="../olympus/meter.js" async></script><!-- the phone meter (?meter=1, two-finger hold 1.5 s, More > Settings) -->
 </body>
 </html>

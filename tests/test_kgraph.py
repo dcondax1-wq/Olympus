@@ -178,10 +178,10 @@ def data_tab_browser(db, kg_n):
                     check("c. phone: tapping the hero opens the full Knowledge Graph", p.evaluate("KGRAPH.counts().nodes") == kg_n)
                 ctx.close()
             ctx, p, errs, _s, _o = AK.page(br, origin, w=390, h=844)
-            p.goto(f"{origin}/renaissance/home.html")
+            p.goto(f"{origin}/renaissance/today.html")   # the classic Home keeps the tab bar (the Deck Home, 12-17, is its own switcher)
             p.wait_for_timeout(1200)
             tb = p.evaluate(tabs_js)
-            check("c. home.html (390 px): the same 6 tabs, each >= 44 px, labels inside", [t["t"] for t in tb][-2:] == ["JARVIS", "Data"] and len(tb) == 6
+            check("c. today.html (390 px): the same 6 tabs, each >= 44 px, labels inside", [t["t"] for t in tb][-2:] == ["JARVIS", "Data"] and len(tb) == 6
                   and all(t["w"] >= 44 and t["fits"] for t in tb), tb)
             ctx.close()
             ctx, p, errs, _s, _o = AK.page(br, origin, w=390, h=844, reduced=True)

@@ -42,6 +42,7 @@ ALLOW = {
 # surface token (SURFACE_TOKEN): the backgrounds stay black (white in light mode). tools/neon_skin.py writes them.
 for _f in ("obsidian.css", "ob2.css", "home8.css", "pulse.css", "data.css", "money-hud.css", "night.html"):   # night.html: the JARVIS tab's Night report
     ALLOW[("renaissance/" + _f, "purple")] = "Neon purple lines / glow / accent on black (owner's 2026-12-17 pick)"
+ALLOW[("renaissance/deck.css", "purple")] = "owner 2026-12-17 picked Neon purple for the Deck Home (the card glow / lines / accent; surfaces stay black / white)"
 SURFACE_TOKEN = re.compile(r"--(bg|page|surface|card|s1|pz-card)", re.I)
 # words that are Greek but are a brand or a bot name, not an old app title
 ALLOW_TITLES = {

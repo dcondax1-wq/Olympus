@@ -29,7 +29,7 @@ from tests import agora_kit as AK  # noqa: E402
 WEB = AK.WEB
 check = AK.check
 REN = os.path.join(WEB, "renaissance")
-PAGES = ["home.html", "money.html", "activity.html"]
+PAGES = ["today.html", "money.html", "activity.html"]  # owner 2026-12-17: the Deck card stack is Home now; this classic Home moved to today.html (one tap from the Deck)
 MINE = PAGES + ["home2.js", "home8.js", "home8.css", "money.js", "fincore.js", "actcore.js", "ob2ui.js", "ob2.css"]
 FONTS = ("https://fonts.googleapis.com", "https://fonts.gstatic.com")
 SVGNS = "http://www.w3.org/2000/svg"
@@ -58,10 +58,10 @@ def static():
         hosts = sorted(set(u for u in re.findall(r"https?://[^\s\"'`)<>]+", t) if not u.startswith(FONTS) and u != SVGNS))
         check(f"a. {rel}: no 'BLITZ', no 6+ digit account-like number, no outside host but Google Fonts",
               "BLITZ" not in t.upper() and not re.search(r"(?<![\w.#-])\d{6,}(?![\w-])", re.sub(r"z-index:\s*\d+", "", t)) and not hosts, hosts[:4])   # a top-layer z-index is no account number (12-16)
-    home = read("home.html")
-    check("a. home.html: no red money headline (the old data-tone=\"money.net\" figure is gone), money figures are silver (.fig), the sim box is its own section",
+    home = read("today.html")
+    check("a. today.html (the classic Home): no red money headline (the old data-tone=\"money.net\" figure is gone), money figures are silver (.fig), the sim box is its own section",
           'data-tone="money.net"' not in home and 'class="fig"' in home and 'class="simbox' in home and "Simulated profit" in home)
-    check("a. home.html (design 8, day-home8): the first screen (banner + armed pill, today's $, the 5-slot ET timeline, accounts, Needs you + Open Trading), "
+    check("a. today.html (design 8, day-home8): the first screen (banner + armed pill, today's $, the 5-slot ET timeline, accounts, Needs you + Open Trading), "
           "then bot health, decisions, today, coming up, Mercury, JARVIS recommends, wins, activity",
           all(x in home for x in ('assets/olympus-peak-wide.jpg', 'id="h8Arm"', 'id="h8Today"', 'id="h8Tl"', 'id="h8Acc"', 'id="h8Need"', 'class="h8-open" href="trading.html"',
                                    'id="hBots"', 'id="hDecide"', 'id="hToday"', 'id="hNext"', 'id="hMerc"', 'id="hRec"', 'id="hWins"', 'id="hAct"', 'href="money.html#freedom"', 'href="activity.html"'))
@@ -293,7 +293,7 @@ def browser():
                     offs = [u for u in off if not u.startswith(FONTS)]
                     check(f"c. {rel} {w}x{h}: 0 page errors, no sideways scroll, only local requests (+ Google Fonts), taps >= 44 px",
                           not pe and AK.no_sideways(p) and not offs and not p.evaluate(taps_js), (pe[:3], offs[:3], p.evaluate(taps_js)[:5]))
-                    if rel == "home.html" and w == 390:
+                    if rel == "today.html" and w == 390:
                         r = p.evaluate("""() => { const t = (i) => document.getElementById(i).innerText; const cs = getComputedStyle(document.getElementById('mNet'));
                           const reds = [...document.querySelectorAll('main *')].filter((e) => { if (e.children.length) return false; const c = getComputedStyle(e).color.match(/\\d+/g) || [];
                             const fs = parseFloat(getComputedStyle(e).fontSize); return fs >= 18 && +c[0] > 180 && +c[1] < 140 && +c[2] < 140; }).map((e) => e.textContent.slice(0, 30));
@@ -308,7 +308,7 @@ def browser():
                               "640" in r["wins"] and "not cash" in r["wins"] and "9,999" not in r["body"] and "8,888" not in r["body"] and "acctx25k" not in r["body"], r["wins"])
                         check("c. Home: JARVIS recommends the open decision's own recommendation (labeled estimate); Mercury says nothing real is recorded",
                               "YES: Fixture question" in r["rec"] and "estimate" in r["rec"] and "No real leads or clients" in r["merc"], (r["rec"], r["merc"]))
-                    if rel == "home.html":
+                    if rel == "today.html":
                         f = p.evaluate("""() => ({ slots: [...document.querySelectorAll('#h8Tl > li')].map((l) => l.className), acc: document.getElementById('h8Acc').innerText,
                           pill: document.getElementById('h8ArmT').textContent, today: document.getElementById('h8Today').textContent, need: document.getElementById('h8NeedN').textContent,
                           decide: document.querySelectorAll('#hDecide .rw').length, btn: document.querySelector('.h8-btns').getBoundingClientRect().bottom,

@@ -80,7 +80,8 @@ def browser():
     srv, origin = AK.serve(overrides={"/home.json": None})
     hint_js = """() => { const e = document.getElementById('a2hs'); if (!e) return null; const r = e.getBoundingClientRect(), t = document.querySelector('.tabbar');
       const tb = t ? t.getBoundingClientRect() : null; return { text: e.textContent, top: r.top, bottom: r.bottom, h: r.height, tab: tb ? tb.top : null, w: r.width,
-      btn: (() => { const b = e.querySelector('button').getBoundingClientRect(); return [b.width, b.height]; })() }; }"""
+      btn: (() => { const b = e.querySelector('button').getBoundingClientRect(); return [b.width, b.height]; })(), vh: innerHeight,
+      onTop: (() => { const x = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!(x && e.contains(x)); })() }; }"""
 
     def ctx(br, ua=None, app=False, w=390, h=844, human=False):
         kw = dict(viewport={"width": w, "height": h}, device_scale_factor=1, is_mobile=True, has_touch=True, reduced_motion="reduce", service_workers="block")
@@ -184,8 +185,10 @@ def browser():
             if SHOTS:
                 os.makedirs(SHOTS, exist_ok=True)
                 p.screenshot(path=os.path.join(SHOTS, "home-hint-390.png"))
-            check("b. iPhone Safari (browser, not installed): the hint 'Full screen: tap Share, then Add to Home Screen' shows above the tab bar, x button >= 32 px",
-                  r and "Full screen: tap Share, then Add to Home Screen" in r["text"] and r["tab"] is not None and r["bottom"] <= r["tab"] + 1 and r["w"] <= 390 and min(r["btn"]) >= 32, r)
+            # owner 2026-12-17: Home is the Deck card stack (no tab bar): the hint sits on top, inside the screen; pages with a tab bar keep it above the bar
+            check("b. iPhone Safari (browser, not installed): the hint 'Full screen: tap Share, then Add to Home Screen' shows on top inside the screen (above the tab bar where there is one), x button >= 32 px",
+                  r and "Full screen: tap Share, then Add to Home Screen" in r["text"] and r["onTop"] and r["bottom"] <= r["vh"] + 1
+                  and (r["tab"] is None or r["bottom"] <= r["tab"] + 1) and r["w"] <= 390 and min(r["btn"]) >= 32, r)
             p.click("#a2hs button")
             p.wait_for_timeout(200)
             gone = p.evaluate("!document.getElementById('a2hs')")
