@@ -1,0 +1,94 @@
+/* Data hubs (day-1218-hubs): the page chrome over a full-screen 3D view. The Data area's look (base.css + obsidian.css): black, hairline
+   glass panels, system mono labels, one accent per hub (--hub-acc). The 3D view stays dark in both modes (a cinema screen); light mode
+   turns the glass panels white. Phone first: 390 x 844, safe areas, 44 px targets, nothing scrolls sideways. */
+body.hub {
+  --hub-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --hub-ink: #F4F6F8; --hub-dim: #A3AAB6; --hub-faint: #7D8592;
+  --hub-glass: rgba(6, 8, 11, 0.58); --hub-hair: rgba(255, 255, 255, 0.12); --hub-hair2: rgba(255, 255, 255, 0.2);
+  --hub-acc: #F4F6F8; --hub-acc-ink: #F4F6F8;
+  --thm-ink: #F4F6F8; --thm-line: rgba(255, 255, 255, 0.28); --thm-bg: rgba(0, 0, 0, 0.35);
+  margin: 0; min-height: 100vh; min-height: 100dvh; background: #000; color: var(--hub-ink); overflow: hidden; overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
+}
+:where(:root[data-theme="light"]) body.hub {
+  --hub-ink: #101318; --hub-dim: #4A5260; --hub-faint: #5E6673;
+  --hub-glass: rgba(255, 255, 255, 0.8); --hub-hair: rgba(16, 19, 24, 0.12); --hub-hair2: rgba(16, 19, 24, 0.2);
+  --hub-acc-ink: var(--hub-acc-l, #101318);
+  --thm-ink: #101318; --thm-line: rgba(16, 19, 24, 0.3); --thm-bg: rgba(255, 255, 255, 0.82);
+  background-color: #000;
+}
+
+/* the 3D view: full screen, always dark */
+.hub-stage { position: fixed; inset: 0; background: #000; }
+.hub-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+.hub-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0, rgba(0, 0, 0, 0) 18%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.72) 100%); }
+
+/* labels pinned to 3D points (hubs.js moves them every frame) */
+.hub-tags { position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+.hub-tag { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 6px; white-space: nowrap; will-change: transform;
+  font: 500 10px/14px var(--hub-mono); letter-spacing: .08em; text-transform: uppercase; color: #F4F6F8; opacity: 0; transition: opacity .3s ease; }
+.hub-tag.is-on { opacity: 1; }
+.hub-tag b { font-weight: 600; color: var(--tag-c, #fff); }
+.hub-tag i { font-style: normal; color: rgba(244, 246, 248, 0.7); letter-spacing: .02em; }
+.hub-tag::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--tag-c, #fff); box-shadow: 0 0 8px var(--tag-c, #fff); flex: 0 0 auto; }
+.hub-tag.is-r { flex-direction: row-reverse; }
+.hub-tag span { padding: 3px 6px; background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 4px; }
+
+/* top bar: back to Data, where you are, the light / dark button */
+.hub-top { position: fixed; z-index: 4; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 8px;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) calc(env(safe-area-inset-right, 0px) + 12px) 8px calc(env(safe-area-inset-left, 0px) + 8px); }
+.hub-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; min-width: 44px; padding: 0 14px 0 8px; border-radius: 22px;
+  color: var(--hub-ink); text-decoration: none; font: 500 13px/1 var(--hub-mono); letter-spacing: .06em; text-transform: uppercase;
+  background: var(--hub-glass); border: 1px solid var(--hub-hair); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.hub-back svg { width: 20px; height: 20px; }
+.hub-back:active { transform: scale(.97); }
+.hub-back:focus-visible, .hub-nav a:focus-visible { outline: 2px solid var(--hub-acc); outline-offset: 2px; }
+.hub-where { flex: 1 1 auto; min-width: 0; text-align: center; font: 500 10px/14px var(--hub-mono); letter-spacing: .14em; text-transform: uppercase;
+  color: rgba(244, 246, 248, 0.72); }
+.hub-where b { color: #fff; font-weight: 600; }
+.hub-top .thm-slot { flex: 0 0 auto; }
+
+/* the plain-words sheet at the bottom */
+.hub-sheet { position: fixed; z-index: 3; left: 0; right: 0; bottom: 0; display: flex; justify-content: center;
+  padding: 0 calc(env(safe-area-inset-right, 0px) + 12px) calc(env(safe-area-inset-bottom, 0px) + 12px) calc(env(safe-area-inset-left, 0px) + 12px); pointer-events: none; }
+.hub-card { pointer-events: auto; width: 100%; max-width: 560px; box-sizing: border-box; padding: 16px 16px 4px; border-radius: 16px;
+  background: var(--hub-glass); border: 1px solid var(--hub-hair); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45); }
+.hub-kick { margin: 0; font: 500 10px/14px var(--hub-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--hub-dim); }
+.hub-kick b { color: var(--hub-acc-ink); font-weight: 600; }
+.hub-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.hub-card h1 { margin: 0; font: 600 24px/28px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.02em; color: var(--hub-ink); }
+.hub-big { margin: 0; font: 500 24px/28px var(--hub-mono); letter-spacing: -.04em; color: var(--hub-acc-ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hub-big small { display: block; text-align: right; font: 500 9px/12px var(--hub-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--hub-dim); }
+.hub-cap { margin: 8px 0 0; font: 400 13px/19px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); max-width: 60ch; }
+.hub-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid var(--hub-hair); list-style: none; }
+.hub-stats li { min-width: 0; }
+.hub-stats b { display: block; font: 500 13px/18px var(--hub-mono); letter-spacing: -.02em; color: var(--hub-ink); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.hub-stats span { display: block; margin-top: 2px; font: 500 9px/12px var(--hub-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--hub-dim);
+  overflow-wrap: anywhere; }
+.hub-stats .c-a b { color: var(--hub-acc-ink); }
+.hub-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; }
+.hub-nav a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 4px; color: var(--hub-dim); text-decoration: none;
+  font: 500 11px/1 var(--hub-mono); letter-spacing: .1em; text-transform: uppercase; }
+.hub-nav a svg { width: 16px; height: 16px; }
+.hub-nav a:active { color: var(--hub-ink); }
+.hub-dots { display: flex; gap: 6px; }
+.hub-dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--hub-hair2); }
+.hub-dots i.on { width: 18px; background: var(--hub-acc-ink); }
+.hub-hint { position: fixed; z-index: 3; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 64px); transform: translateX(-50%); pointer-events: none;
+  font: 500 10px/14px var(--hub-mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(244, 246, 248, 0.6); transition: opacity .6s ease; white-space: nowrap; }
+.hub-hint.is-gone { opacity: 0; }
+
+/* no 3D on this phone (WebGL off, or two 3D views already open): the sheet still says everything */
+.hub-fallback { display: none; position: fixed; inset: 0; z-index: 1; align-items: center; justify-content: center; padding: 0 32px 40vh; text-align: center;
+  font: 500 11px/16px var(--hub-mono); letter-spacing: .1em; text-transform: uppercase; color: #A3AAB6; }
+.hub-nogl .hub-fallback { display: flex; }
+.hub-nogl .hub-hint { display: none; }
+
+@media (min-width: 900px) {
+  .hub-sheet { justify-content: flex-start; padding-left: calc(env(safe-area-inset-left, 0px) + 24px); padding-bottom: 24px; }
+  .hub-card { max-width: 440px; }
+}
+@media (max-height: 640px) { .hub-cap { display: none; } }
+@media (prefers-reduced-motion: reduce) { .hub-tag, .hub-hint { transition: none; } }

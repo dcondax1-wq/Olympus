@@ -921,6 +921,7 @@ AREAS["pc"].append("hermes_exec")   # botland 12-15: night-1215-hermes execution
 AREAS["pc"].append("chronos_feed")  # botland 12-15: night-1215-chronos bar-feed journal + hook (trace OFF) was not registered
 
 AREAS.setdefault("research", []).append("regime_trend")   # day-1215-regime-trend: ODR + quiet overnight paper module (OFF, not wired) = backtest
+AREAS["olympus"].append("data_hubs")   # day-1218-hubs: the 4 Data hubs (renaissance/hubs/, 3D, market + research files only; browser, ~1 min)
 
 
 if __name__ == "__main__":

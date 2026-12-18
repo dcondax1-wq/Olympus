@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../theme.js?v=1"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash; the 3D view itself stays dark -->
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<title>Event clock · Data hubs</title>
+<link rel="modulepreload" href="../../jarvis/three.module.min.js">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../obsidian.css">
+<link rel="stylesheet" href="hubs.css?v=1">
+<script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
+</head>
+<!-- DATA HUB 3 (day-1218-hubs, owner 12-18: "After the data intro I want multiple data hubs ... Each data hub should look unique").
+     The coming high-impact US releases (nq/news_week.json) on a 3D orbital clock with a live countdown to the next one. -->
+<body class="t-obsidian hub hub-calendar" style="--hub-acc: #E9C98B; --hub-acc-l: #7A5A14">
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="3D orbital clock: the coming high-impact US releases as moons around a dial, with a live countdown"></canvas></div>
+<div class="hub-tags" id="hubTags" aria-hidden="true"></div>
+<p class="hub-fallback" id="hubFallback"></p>
+<header class="hub-top">
+  <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
+  <span class="hub-where"><b>Hub 3</b> / 4 · US news</span>
+  <span class="thm-slot" data-theme-slot></span>
+</header>
+<p class="hub-hint" id="hubHint">Drag to turn · pinch to zoom</p>
+<section class="hub-sheet" aria-label="What you are looking at">
+  <div class="hub-card">
+    <p class="hub-kick"><b>High impact</b> · US releases · <span data-k="span">—</span></p>
+    <div class="hub-row"><h1>Event clock</h1><p class="hub-big"><span data-k="big">—</span><small data-k="bigK">to the next release</small></p></div>
+    <p class="hub-cap" data-k="cap">Each moon is a market-moving US release, standing on its day around the dial. The bright hand is now; the countdown runs live to the next one.</p>
+    <ul class="hub-stats">
+      <li class="c-a"><b data-k="next">—</b><span data-k="nextK">Next</span></li>
+      <li><b data-k="when">—</b><span>When (ET)</span></li>
+      <li><b data-k="count">—</b><span data-k="countK">Releases ahead</span></li>
+    </ul>
+    <nav class="hub-nav" aria-label="Data hubs">
+      <a href="vol.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volatility</a>
+      <span class="hub-dots" aria-hidden="true"><i></i><i></i><i class="on"></i><i></i></span>
+      <a href="brain.html">Research<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    </nav>
+  </div>
+</section>
+<script type="module" src="s_calendar.js?v=1"></script>
+</body>
+</html>
