@@ -1,6 +1,6 @@
 /* DASHBOARD INTROS (owner 2026-12-17: "I also want an intro specific to each dashboard ... we need a really well made one for planner,
  * Jarvis, and trading"). One classic script at the TOP of <body> (not deferred, so the cover is up before the page's first paint):
- *   <script src="intro.js?v=2" data-intro="intros/trading-b.html" data-intro-id="trading"></script>
+ *   <script src="intro.js?v=3" data-intro="intros/trading-b.html" data-intro-id="trading"></script>
  * It plays that intro full screen in a frame over the page the first time the tab opens after the app is launched (sessionStorage;
  * data-intro-every = every open, like the Data room). The intro is one of renaissance/intros/*.html: it posts {dr:'intro-start'} on its
  * first drawn frame and {dr:'intro-done', id} when it ends (the end, three quick taps, Esc, Reduce Motion, no WebGL), both to location.origin.

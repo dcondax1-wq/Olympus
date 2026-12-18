@@ -37,7 +37,7 @@ async function hider(ctx) {
   const sets = []; let BL = null, DR = null;
   [window, ctx.P].forEach((w) => { try { if (w && w.OLY_HIDDEN && typeof w.OLY_HIDDEN.has === 'function') sets.push(w.OLY_HIDDEN); } catch (e) { /* */ } });
   try { if (ctx.P && ctx.P.BOTLIGHT && typeof ctx.P.BOTLIGHT.accounts === 'function') BL = ctx.P.BOTLIGHT; } catch (e) { /* */ }
-  if (!sets.length && !BL) { const m = await within(import('../dataroom/core.js?v=5'), ctx.left()); DR = m && m.H && typeof m.H.hidden === 'function' ? m.H.hidden : null; }
+  if (!sets.length && !BL) { const m = await within(import('../dataroom/core.js?v=6'), ctx.left()); DR = m && m.H && typeof m.H.hidden === 'function' ? m.H.hidden : null; }
   return (k) => {
     const s = String(k == null ? '' : k).trim();
     if (!s) return false;

@@ -39,9 +39,9 @@ STATE = "window.__olySupercore ? JSON.parse(JSON.stringify(window.__olySupercore
 
 def test_static():
     js, js3, css, gate = AK.read(JS), AK.read(JS3), AK.read(CSS), AK.read(GATE)
-    n = gate.count("olympus/supercore.js?v=3")   # day-olyorg: v2 = the ~2.6 s OLYMPUS OS boot
-    line = next((ln for ln in gate.splitlines() if "supercore.js?v=3" in ln), "")
-    check("a. the Gate loads the film by ONE line (supercore.js?v=3)", n == 1 and sum("supercore" in ln for ln in gate.splitlines()) == 1, n)
+    n = gate.count("olympus/supercore.js?v=4")   # day-olyorg: v2 = the ~2.6 s OLYMPUS OS boot
+    line = next((ln for ln in gate.splitlines() if "supercore.js?v=4" in ln), "")
+    check("a. the Gate loads the film by ONE line (supercore.js?v=4)", n == 1 and sum("supercore" in ln for ln in gate.splitlines()) == 1, n)
     check("a. the loader's guards: webdriver unless ?intro=1, ?intro=0, reduced motion, jfx low / off, oly.intro off, the day class, a 2.5 s safety",
           all(k in line for k in ("navigator.webdriver&&!f", "intro=0", "prefers-reduced-motion", "j==='low'", "j==='off'", "oly.intro", "hfx-intro", "2500")))
     code = re.sub(r"/\*.*?\*/", "", js, flags=re.S)

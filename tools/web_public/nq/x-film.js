@@ -12,7 +12,7 @@
  * Canvas 2D only: the deck's ONE WebGL context belongs to x-gl.js (never a second one here).
  * API  NQX.film = { play(opts) / boot(opts) -> true if it plays, sting(kind, o), skip(), state() }  opts: { force, day, lvl, age, demo, onDone(state) }
  *      boot() calls onDone exactly once: at the end, or at once (async) when it does not play.
- *      <script defer src="x-film.js?v=2" data-auto></script> = play() as soon as the script runs.
+ *      <script defer src="x-film.js?v=3" data-auto></script> = play() as soon as the script runs.
  * Plays only on the first visit of the New York day (localStorage 'nqx.film.day', try/catch) unless ?film=1 / opts.force; never with
  * ?film=0, prefers-reduced-motion, NQX.motion.low() (Low / battery saver / weak phone), Save-Data, or automation (navigator.webdriver)
  * unless ?film=1. Three quick taps (each within 450 ms of the last, all inside 1 s; one or two do nothing) / Esc / Enter / Space skip,

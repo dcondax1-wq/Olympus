@@ -10,7 +10,7 @@
      film needs is fetched in parallel (modulepreload) instead of one level after another; names.js no longer holds the parser -->
 <script>window.__introGet = {}; try { window.__introGet['nq/dataroom.json'] = fetch('../../nq/dataroom.json?m=' + Math.floor(Date.now() / 300000)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { /* the kit fetches it */ }</script>
 <link rel="modulepreload" href="../../jarvis/three.module.min.js" fetchpriority="high">
-<link rel="modulepreload" href="trading-kit.js?v=4">
+<link rel="modulepreload" href="trading-kit.js?v=5">
 <link rel="modulepreload" href="../../olympus/three-addons/EffectComposer.js">
 <link rel="modulepreload" href="../../olympus/three-addons/RenderPass.js">
 <link rel="modulepreload" href="../../olympus/three-addons/UnrealBloomPass.js">
@@ -19,7 +19,7 @@
 <link rel="modulepreload" href="../../olympus/three-addons/ShaderPass.js">
 <link rel="modulepreload" href="../../olympus/three-addons/MaskPass.js">
 <link rel="modulepreload" href="../../olympus/three-addons/LuminosityHighPassShader.js">
-<link rel="modulepreload" href="../dataroom/core.js?v=5">
+<link rel="modulepreload" href="../dataroom/core.js?v=6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
@@ -32,7 +32,7 @@
      Engine: trading-kit.js. Real data only (nq/dataroom.json + the PC's live report through ren-live.js: price, per-account on / armed). -->
 <body>
 <script type="module">
-import { run, THREE, H } from './trading-kit.js?v=4';
+import { run, THREE, H } from './trading-kit.js?v=5';
 
 const DUR = 4.3;
 run({ id: 'trading-c', dur: DUR, veilUnder: true, build(ctx) {

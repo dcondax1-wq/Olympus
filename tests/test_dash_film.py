@@ -25,7 +25,7 @@ WEB = os.path.join(ROOT, "tools", "web_public")
 NQ = os.path.join(WEB, "nq")
 JS, CSS = os.path.join(NQ, "x-film.js"), os.path.join(NQ, "x-film.css")
 SHOTS = os.path.join(ROOT, "research", "handoff", "2026-12-03", "dash8", "film")
-WIRE = '<link rel="stylesheet" href="x-film.css?v=1"><script defer src="x-film.js?v=2" data-auto></script>'
+WIRE = '<link rel="stylesheet" href="x-film.css?v=1"><script defer src="x-film.js?v=3" data-auto></script>'
 REAL_PHONE = "Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false, configurable: true });"
 GL_SPY = "(() => { const o = HTMLCanvasElement.prototype.getContext; window.__gl = []; HTMLCanvasElement.prototype.getContext = function (t, ...a) { if (/webgl/.test(t)) window.__gl.push(String((new Error()).stack || '').includes('x-film') ? 'film' : 'other'); return o.call(this, t, ...a); }; })()"
 FCP = "(() => { window.__fcp = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.name === 'first-contentful-paint') window.__fcp = e.startTime; }).observe({ type: 'paint', buffered: true }); } catch (e) {} })()"
