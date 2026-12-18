@@ -194,30 +194,30 @@
      }
     },
     "A25": {
-     "cash_m": 551,
-     "net_m": 383,
-     "cash_6m": 3305,
-     "paid_6m": 3347,
-     "fees_6m": 42.15,
-     "first_pay": "2027-01-20",
-     "first_pay_k": 22.0,
-     "first_pay_p25": "2027-01-07",
-     "first_pay_p75": "2027-02-08",
-     "first_pay_usd": 800,
-     "p_pay_by_dec31": 13.3,
-     "p_pay_by_jan31": 65.0,
-     "p_no_pay_6m": 1.0,
+     "cash_m": 540,
+     "net_m": 376,
+     "cash_6m": 3240,
+     "paid_6m": 3286,
+     "fees_6m": 46.37,
+     "first_pay": "2027-01-12",
+     "first_pay_k": 16.0,
+     "first_pay_p25": "2026-12-31",
+     "first_pay_p75": "2027-01-29",
+     "first_pay_usd": 707,
+     "p_pay_by_dec31": 26.1,
+     "p_pay_by_jan31": 74.9,
+     "p_no_pay_6m": 0.6,
      "funded_med": "2026-12-18",
      "p_funded_6m": 100.0,
-     "lost_6m": 12.6,
+     "lost_6m": 13.2,
      "month_cash": [
-      107,
-      557,
-      591,
-      684,
-      619,
-      499,
-      248
+      140,
+      530,
+      553,
+      681,
+      600,
+      478,
+      257
      ]
     },
     "R25": {
@@ -257,32 +257,32 @@
      }
     },
     "R2": {
-     "cash_m": 2126,
-     "net_m": 1478,
-     "cash_6m": 12753,
-     "paid_6m": 12949,
-     "fees_6m": 195.69,
-     "first_pay": "2027-03-22",
-     "first_pay_k": 65.0,
-     "first_pay_p25": "2027-03-02",
-     "first_pay_p75": "2027-04-16",
-     "first_pay_usd": 1043,
+     "cash_m": 2252,
+     "net_m": 1567,
+     "cash_6m": 13512,
+     "paid_6m": 13709,
+     "fees_6m": 196.84,
+     "first_pay": "2027-03-16",
+     "first_pay_k": 61.0,
+     "first_pay_p25": "2027-02-24",
+     "first_pay_p75": "2027-04-12",
+     "first_pay_usd": 1038,
      "p_pay_by_dec31": 0.0,
-     "p_pay_by_jan31": 1.1,
-     "p_no_pay_6m": 8.2,
-     "funded_med": "2027-02-24",
+     "p_pay_by_jan31": 2.3,
+     "p_no_pay_6m": 8.1,
+     "funded_med": "2027-02-19",
      "p_funded_6m": 99.6,
-     "lost_6m": 14.8,
+     "lost_6m": 15.4,
      "month_cash": [
-      -16,
-      -80,
-      617,
-      2612,
-      3672,
-      3835,
-      2113
+      -35,
+      -48,
+      898,
+      2914,
+      3784,
+      3873,
+      2127
      ],
-     "buy_med": "2027-01-20",
+     "buy_med": "2027-01-13",
      "p_bought": 100.0
     }
    },
@@ -292,195 +292,195 @@
       {
        "month": "2026-12",
        "sessions": 9,
-       "cash_mean": 106,
-       "net_mean": 74,
+       "cash_mean": 140,
+       "net_mean": 97,
        "fees_mean": 1,
        "cum_net_p10": 0,
        "cum_net_p50": 0,
-       "cum_net_p90": 560
+       "cum_net_p90": 483
       },
       {
        "month": "2027-01",
        "sessions": 20,
-       "cash_mean": 1179,
-       "net_mean": 820,
+       "cash_mean": 1152,
+       "net_mean": 801,
        "fees_mean": 17,
        "cum_net_p10": 0,
        "cum_net_p50": 560,
-       "cum_net_p90": 2240
+       "cum_net_p90": 2149
       },
       {
        "month": "2027-02",
        "sessions": 20,
-       "cash_mean": 2319,
-       "net_mean": 1617,
+       "cash_mean": 2281,
+       "net_mean": 1591,
        "fees_mean": 19,
-       "cum_net_p10": 468,
-       "cum_net_p50": 2125,
-       "cum_net_p90": 5398
+       "cum_net_p10": 405,
+       "cum_net_p50": 1943,
+       "cum_net_p90": 5361
       },
       {
        "month": "2027-03",
        "sessions": 23,
-       "cash_mean": 3473,
-       "net_mean": 2424,
-       "fees_mean": 24,
-       "cum_net_p10": 1028,
-       "cum_net_p50": 4424,
-       "cum_net_p90": 9237
+       "cash_mean": 3470,
+       "net_mean": 2422,
+       "fees_mean": 26,
+       "cum_net_p10": 1057,
+       "cum_net_p50": 4428,
+       "cum_net_p90": 9262
       },
       {
        "month": "2027-04",
        "sessions": 22,
-       "cash_mean": 3675,
-       "net_mean": 2563,
-       "fees_mean": 30,
-       "cum_net_p10": 2121,
-       "cum_net_p50": 7330,
-       "cum_net_p90": 13109
+       "cash_mean": 3656,
+       "net_mean": 2549,
+       "fees_mean": 32,
+       "cum_net_p10": 2054,
+       "cum_net_p50": 7319,
+       "cum_net_p90": 13052
       },
       {
        "month": "2027-05",
        "sessions": 21,
-       "cash_mean": 3491,
-       "net_mean": 2433,
+       "cash_mean": 3471,
+       "net_mean": 2419,
        "fees_mean": 37,
-       "cum_net_p10": 3628,
-       "cum_net_p50": 9778,
-       "cum_net_p90": 16229
+       "cum_net_p10": 3631,
+       "cum_net_p50": 9616,
+       "cum_net_p90": 16259
       },
       {
        "month": "2027-06",
        "sessions": 11,
-       "cash_mean": 1804,
-       "net_mean": 1256,
-       "fees_mean": 20,
-       "cum_net_p10": 4372,
-       "cum_net_p50": 11296,
-       "cum_net_p90": 17622
+       "cash_mean": 1812,
+       "net_mean": 1262,
+       "fees_mean": 21,
+       "cum_net_p10": 4285,
+       "cum_net_p50": 11182,
+       "cum_net_p90": 17598
       }
      ],
-     "cash_m": 2674,
-     "net_m": 1865,
-     "cash_6m": 16047,
-     "net_6m": 11188,
-     "net_6m_p10": 4372,
-     "net_6m_p50": 11296,
-     "net_6m_p90": 17622,
-     "spring_cash_m": 3574,
-     "spring_net_m": 2494,
-     "first_any": "2027-01-19",
-     "p_pay_by_dec31": 13.3,
-     "p_no_pay_by_jan31": 24.1,
+     "cash_m": 2664,
+     "net_m": 1857,
+     "cash_6m": 15982,
+     "net_6m": 11141,
+     "net_6m_p10": 4285,
+     "net_6m_p50": 11182,
+     "net_6m_p90": 17598,
+     "spring_cash_m": 3563,
+     "spring_net_m": 2486,
+     "first_any": "2027-01-12",
+     "p_pay_by_dec31": 26.1,
+     "p_no_pay_by_jan31": 18.0,
      "p_no_pay_6m": 0.0,
      "p_net_negative_6m": 0.0,
      "pocket_p90": 63,
      "pocket_p95": 92,
-     "fees_6m": 149
+     "fees_6m": 153
     },
     "five": {
      "months": [
       {
        "month": "2026-12",
        "sessions": 9,
-       "cash_mean": 90,
-       "net_mean": 58,
-       "fees_mean": 17,
+       "cash_mean": 104,
+       "net_mean": 62,
+       "fees_mean": 36,
        "cum_net_p10": 0,
        "cum_net_p50": 0,
-       "cum_net_p90": 395
+       "cum_net_p90": 362
       },
       {
        "month": "2027-01",
        "sessions": 20,
-       "cash_mean": 1099,
-       "net_mean": 732,
-       "fees_mean": 122,
+       "cash_mean": 1103,
+       "net_mean": 739,
+       "fees_mean": 111,
        "cum_net_p10": 0,
        "cum_net_p50": 395,
-       "cum_net_p90": 2075
+       "cum_net_p90": 1998
       },
       {
        "month": "2027-02",
        "sessions": 20,
-       "cash_mean": 2936,
-       "net_mean": 2039,
-       "fees_mean": 56,
-       "cum_net_p10": 303,
-       "cum_net_p50": 1980,
-       "cum_net_p90": 6672
+       "cash_mean": 3179,
+       "net_mean": 2210,
+       "fees_mean": 50,
+       "cum_net_p10": 240,
+       "cum_net_p50": 1939,
+       "cum_net_p90": 7422
       },
       {
        "month": "2027-03",
        "sessions": 23,
-       "cash_mean": 6085,
-       "net_mean": 4248,
-       "fees_mean": 40,
-       "cum_net_p10": 892,
-       "cum_net_p50": 5549,
-       "cum_net_p90": 15327
+       "cash_mean": 6384,
+       "net_mean": 4457,
+       "fees_mean": 41,
+       "cum_net_p10": 886,
+       "cum_net_p50": 6107,
+       "cum_net_p90": 15833
       },
       {
        "month": "2027-04",
        "sessions": 22,
-       "cash_mean": 7347,
-       "net_mean": 5130,
-       "fees_mean": 41,
-       "cum_net_p10": 2291,
-       "cum_net_p50": 11277,
-       "cum_net_p90": 23441
+       "cash_mean": 7439,
+       "net_mean": 5195,
+       "fees_mean": 43,
+       "cum_net_p10": 2189,
+       "cum_net_p50": 11934,
+       "cum_net_p90": 24055
       },
       {
        "month": "2027-05",
        "sessions": 21,
-       "cash_mean": 7326,
-       "net_mean": 5115,
-       "fees_mean": 44,
-       "cum_net_p10": 4254,
-       "cum_net_p50": 16764,
-       "cum_net_p90": 30194
+       "cash_mean": 7344,
+       "net_mean": 5128,
+       "fees_mean": 43,
+       "cum_net_p10": 4432,
+       "cum_net_p50": 17284,
+       "cum_net_p90": 31125
       },
       {
        "month": "2027-06",
        "sessions": 11,
-       "cash_mean": 3917,
-       "net_mean": 2734,
-       "fees_mean": 25,
-       "cum_net_p10": 5969,
-       "cum_net_p50": 19854,
-       "cum_net_p90": 33608
+       "cash_mean": 3940,
+       "net_mean": 2750,
+       "fees_mean": 26,
+       "cum_net_p10": 6225,
+       "cum_net_p50": 20207,
+       "cum_net_p90": 34363
       }
      ],
-     "cash_m": 4800,
-     "net_m": 3343,
-     "cash_6m": 28800,
-     "net_6m": 20057,
-     "net_6m_p10": 5969,
-     "net_6m_p50": 19854,
-     "net_6m_p90": 33608,
-     "spring_cash_m": 6716,
-     "spring_net_m": 4689,
-     "first_any": "2027-01-19",
-     "p_pay_by_dec31": 13.3,
-     "p_no_pay_by_jan31": 24.1,
+     "cash_m": 4916,
+     "net_m": 3423,
+     "cash_6m": 29494,
+     "net_6m": 20541,
+     "net_6m_p10": 6225,
+     "net_6m_p50": 20207,
+     "net_6m_p90": 34363,
+     "spring_cash_m": 6912,
+     "spring_net_m": 4826,
+     "first_any": "2027-01-12",
+     "p_pay_by_dec31": 26.1,
+     "p_no_pay_by_jan31": 18.0,
      "p_no_pay_6m": 0.0,
      "p_net_negative_6m": 0.1,
      "pocket_p90": 63,
-     "pocket_p95": 92,
-     "fees_6m": 344
+     "pocket_p95": 98,
+     "fees_6m": 350
     }
    },
    "fill5": {
-    "p_all5_6m": 90.0,
-    "all5_med": "2027-03-05"
+    "p_all5_6m": 90.4,
+    "all5_med": "2027-03-01"
    },
    "decisions": {
     "payout-ping-1000": {
-     "usd_month": 0,
-     "net_month": 0,
-     "first_pay_days": 0.0,
-     "no_pay_pts": 0.0,
-     "lost_pts": 0.0,
+     "usd_month": 11,
+     "net_month": 7,
+     "first_pay_days": 6.0,
+     "no_pay_pts": 0.4,
+     "lost_pts": -0.6,
      "with": {
       "cash_m": 551,
       "first_pay": "2027-01-20",
@@ -489,19 +489,19 @@
       "lost_6m": 12.6
      },
      "without": {
-      "cash_m": 551,
-      "first_pay": "2027-01-20",
-      "first_pay_usd": 800,
-      "p_no_pay_6m": 1.0,
-      "lost_6m": 12.6
+      "cash_m": 540,
+      "first_pay": "2027-01-12",
+      "first_pay_usd": 707,
+      "p_no_pay_6m": 0.6,
+      "lost_6m": 13.2
      },
      "per_account": {
       "A25": {
-       "usd_month": 0,
-       "net_month": 0,
-       "first_pay_days": 0.0,
-       "no_pay_pts": 0.0,
-       "lost_pts": 0.0,
+       "usd_month": 11,
+       "net_month": 7,
+       "first_pay_days": 6.0,
+       "no_pay_pts": 0.4,
+       "lost_pts": -0.6,
        "with": {
         "cash_m": 551,
         "first_pay": "2027-01-20",
@@ -510,11 +510,11 @@
         "lost_6m": 12.6
        },
        "without": {
-        "cash_m": 551,
-        "first_pay": "2027-01-20",
-        "first_pay_usd": 800,
-        "p_no_pay_6m": 1.0,
-        "lost_6m": 12.6
+        "cash_m": 540,
+        "first_pay": "2027-01-12",
+        "first_pay_usd": 707,
+        "p_no_pay_6m": 0.6,
+        "lost_6m": 13.2
        }
       },
       "N25": {
@@ -550,89 +550,89 @@
      }
     },
     "zlarior-funded25": {
-     "usd_month": 124,
-     "net_month": 86,
-     "first_pay_days": -5.0,
-     "no_pay_pts": -0.5,
-     "lost_pts": 13.1,
+     "usd_month": 117,
+     "net_month": 80,
+     "first_pay_days": -4.0,
+     "no_pay_pts": -0.3,
+     "lost_pts": 14.9,
      "with": {
-      "cash_m": 675,
-      "first_pay": "2027-01-13",
-      "first_pay_usd": 800,
-      "p_no_pay_6m": 0.5,
-      "lost_6m": 25.7
+      "cash_m": 657,
+      "first_pay": "2027-01-06",
+      "first_pay_usd": 687,
+      "p_no_pay_6m": 0.3,
+      "lost_6m": 28.1
      },
      "without": {
-      "cash_m": 551,
-      "first_pay": "2027-01-20",
-      "first_pay_usd": 800,
-      "p_no_pay_6m": 1.0,
-      "lost_6m": 12.6
+      "cash_m": 540,
+      "first_pay": "2027-01-12",
+      "first_pay_usd": 707,
+      "p_no_pay_6m": 0.6,
+      "lost_6m": 13.2
      },
      "per_account": {
       "A25": {
-       "usd_month": 124,
-       "net_month": 86,
-       "first_pay_days": -5.0,
-       "no_pay_pts": -0.5,
-       "lost_pts": 13.1,
+       "usd_month": 117,
+       "net_month": 80,
+       "first_pay_days": -4.0,
+       "no_pay_pts": -0.3,
+       "lost_pts": 14.9,
        "with": {
-        "cash_m": 675,
-        "first_pay": "2027-01-13",
-        "first_pay_usd": 800,
-        "p_no_pay_6m": 0.5,
-        "lost_6m": 25.7
+        "cash_m": 657,
+        "first_pay": "2027-01-06",
+        "first_pay_usd": 687,
+        "p_no_pay_6m": 0.3,
+        "lost_6m": 28.1
        },
        "without": {
-        "cash_m": 551,
-        "first_pay": "2027-01-20",
-        "first_pay_usd": 800,
-        "p_no_pay_6m": 1.0,
-        "lost_6m": 12.6
+        "cash_m": 540,
+        "first_pay": "2027-01-12",
+        "first_pay_usd": 707,
+        "p_no_pay_6m": 0.6,
+        "lost_6m": 13.2
        }
       }
      }
     },
     "atlas-funded-room-40": {
      "usd_month": -24,
-     "net_month": -16,
-     "first_pay_days": 5.0,
-     "no_pay_pts": 0.1,
-     "lost_pts": -4.3,
+     "net_month": -17,
+     "first_pay_days": 4.0,
+     "no_pay_pts": 0.0,
+     "lost_pts": -4.4,
      "with": {
-      "cash_m": 527,
-      "first_pay": "2027-01-27",
-      "first_pay_usd": 800,
-      "p_no_pay_6m": 1.1,
-      "lost_6m": 8.3
+      "cash_m": 516,
+      "first_pay": "2027-01-18",
+      "first_pay_usd": 632,
+      "p_no_pay_6m": 0.6,
+      "lost_6m": 8.8
      },
      "without": {
-      "cash_m": 551,
-      "first_pay": "2027-01-20",
-      "first_pay_usd": 800,
-      "p_no_pay_6m": 1.0,
-      "lost_6m": 12.6
+      "cash_m": 540,
+      "first_pay": "2027-01-12",
+      "first_pay_usd": 707,
+      "p_no_pay_6m": 0.6,
+      "lost_6m": 13.2
      },
      "per_account": {
       "A25": {
        "usd_month": -24,
-       "net_month": -16,
-       "first_pay_days": 5.0,
-       "no_pay_pts": 0.1,
-       "lost_pts": -4.3,
+       "net_month": -17,
+       "first_pay_days": 4.0,
+       "no_pay_pts": 0.0,
+       "lost_pts": -4.4,
        "with": {
-        "cash_m": 527,
-        "first_pay": "2027-01-27",
-        "first_pay_usd": 800,
-        "p_no_pay_6m": 1.1,
-        "lost_6m": 8.3
+        "cash_m": 516,
+        "first_pay": "2027-01-18",
+        "first_pay_usd": 632,
+        "p_no_pay_6m": 0.6,
+        "lost_6m": 8.8
        },
        "without": {
-        "cash_m": 551,
-        "first_pay": "2027-01-20",
-        "first_pay_usd": 800,
-        "p_no_pay_6m": 1.0,
-        "lost_6m": 12.6
+        "cash_m": 540,
+        "first_pay": "2027-01-12",
+        "first_pay_usd": 707,
+        "p_no_pay_6m": 0.6,
+        "lost_6m": 13.2
        }
       }
      }
@@ -1473,29 +1473,29 @@
      }
     },
     "A25": {
-     "cash_m": 725,
-     "net_m": 504,
-     "cash_6m": 4352,
-     "paid_6m": 4425,
-     "fees_6m": 73.21,
-     "first_pay": "2027-01-12",
-     "first_pay_k": 16.0,
-     "first_pay_p25": "2027-01-04",
-     "first_pay_p75": "2027-01-26",
-     "first_pay_usd": 800,
-     "p_pay_by_dec31": 23.5,
-     "p_pay_by_jan31": 79.6,
-     "p_no_pay_6m": 0.1,
+     "cash_m": 722,
+     "net_m": 501,
+     "cash_6m": 4330,
+     "paid_6m": 4408,
+     "fees_6m": 77.81,
+     "first_pay": "2027-01-06",
+     "first_pay_k": 12.0,
+     "first_pay_p25": "2026-12-28",
+     "first_pay_p75": "2027-01-19",
+     "first_pay_usd": 688,
+     "p_pay_by_dec31": 41.0,
+     "p_pay_by_jan31": 87.0,
+     "p_no_pay_6m": 0.0,
      "funded_med": "2026-12-18",
      "p_funded_6m": 100.0,
-     "lost_6m": 13.7,
+     "lost_6m": 14.9,
      "month_cash": [
-      186,
-      774,
-      808,
-      875,
-      727,
-      626,
+      249,
+      723,
+      781,
+      872,
+      700,
+      650,
       356
      ]
     },
@@ -1536,32 +1536,32 @@
      }
     },
     "R2": {
-     "cash_m": 4827,
-     "net_m": 3370,
-     "cash_6m": 28963,
-     "paid_6m": 29153,
-     "fees_6m": 189.59,
-     "first_pay": "2027-03-08",
-     "first_pay_k": 55.0,
-     "first_pay_p25": "2027-02-18",
-     "first_pay_p75": "2027-03-31",
-     "first_pay_usd": 1554,
+     "cash_m": 5058,
+     "net_m": 3531,
+     "cash_6m": 30349,
+     "paid_6m": 30540,
+     "fees_6m": 191.24,
+     "first_pay": "2027-03-02",
+     "first_pay_k": 51.0,
+     "first_pay_p25": "2027-02-15",
+     "first_pay_p75": "2027-03-24",
+     "first_pay_usd": 1538,
      "p_pay_by_dec31": 0.0,
-     "p_pay_by_jan31": 4.2,
-     "p_no_pay_6m": 1.4,
-     "funded_med": "2027-02-17",
+     "p_pay_by_jan31": 8.3,
+     "p_no_pay_6m": 1.3,
+     "funded_med": "2027-02-12",
      "p_funded_6m": 99.8,
-     "lost_6m": 13.0,
+     "lost_6m": 13.8,
      "month_cash": [
-      -30,
-      30,
-      2327,
-      6304,
-      7931,
-      8254,
-      4147
+      -58,
+      178,
+      2949,
+      6819,
+      8076,
+      8244,
+      4142
      ],
-     "buy_med": "2027-01-12",
+     "buy_med": "2027-01-07",
      "p_bought": 100.0
     }
    },
@@ -1571,8 +1571,8 @@
       {
        "month": "2026-12",
        "sessions": 9,
-       "cash_mean": 194,
-       "net_mean": 135,
+       "cash_mean": 257,
+       "net_mean": 179,
        "fees_mean": 3,
        "cum_net_p10": 0,
        "cum_net_p50": 0,
@@ -1581,52 +1581,52 @@
       {
        "month": "2027-01",
        "sessions": 20,
-       "cash_mean": 1479,
-       "net_mean": 1031,
-       "fees_mean": 14,
+       "cash_mean": 1429,
+       "net_mean": 996,
+       "fees_mean": 15,
        "cum_net_p10": 0,
-       "cum_net_p50": 1028,
-       "cum_net_p90": 2706
+       "cum_net_p50": 965,
+       "cum_net_p90": 2628
       },
       {
        "month": "2027-02",
        "sessions": 20,
-       "cash_mean": 3509,
-       "net_mean": 2452,
+       "cash_mean": 3482,
+       "net_mean": 2433,
        "fees_mean": 14,
-       "cum_net_p10": 868,
-       "cum_net_p50": 2800,
-       "cum_net_p90": 7648
+       "cum_net_p10": 826,
+       "cum_net_p50": 2749,
+       "cum_net_p90": 7652
       },
       {
        "month": "2027-03",
        "sessions": 23,
-       "cash_mean": 5630,
-       "net_mean": 3932,
-       "fees_mean": 31,
-       "cum_net_p10": 2114,
-       "cum_net_p50": 7243,
-       "cum_net_p90": 13818
+       "cash_mean": 5627,
+       "net_mean": 3929,
+       "fees_mean": 33,
+       "cum_net_p10": 2075,
+       "cum_net_p50": 7228,
+       "cum_net_p90": 13777
       },
       {
        "month": "2027-04",
        "sessions": 22,
-       "cash_mean": 5961,
-       "net_mean": 4160,
-       "fees_mean": 42,
-       "cum_net_p10": 3987,
-       "cum_net_p50": 11572,
-       "cum_net_p90": 19129
+       "cash_mean": 5933,
+       "net_mean": 4140,
+       "fees_mean": 44,
+       "cum_net_p10": 3999,
+       "cum_net_p50": 11548,
+       "cum_net_p90": 19077
       },
       {
        "month": "2027-05",
        "sessions": 21,
-       "cash_mean": 5821,
-       "net_mean": 4063,
-       "fees_mean": 40,
-       "cum_net_p10": 7068,
-       "cum_net_p50": 15954,
-       "cum_net_p90": 24106
+       "cash_mean": 5846,
+       "net_mean": 4080,
+       "fees_mean": 39,
+       "cum_net_p10": 7084,
+       "cum_net_p50": 15925,
+       "cum_net_p90": 23947
       },
       {
        "month": "2027-06",
@@ -1634,37 +1634,37 @@
        "cash_mean": 2850,
        "net_mean": 1988,
        "fees_mean": 23,
-       "cum_net_p10": 8368,
-       "cum_net_p50": 18004,
-       "cum_net_p90": 26814
+       "cum_net_p10": 8237,
+       "cum_net_p50": 18031,
+       "cum_net_p90": 26711
       }
      ],
-     "cash_m": 4241,
-     "net_m": 2960,
-     "cash_6m": 25445,
-     "net_6m": 17761,
-     "net_6m_p10": 8368,
-     "net_6m_p50": 18004,
-     "net_6m_p90": 26814,
-     "spring_cash_m": 5796,
-     "spring_net_m": 4046,
-     "first_any": "2027-01-11",
-     "p_pay_by_dec31": 24.0,
-     "p_no_pay_by_jan31": 15.4,
+     "cash_m": 4237,
+     "net_m": 2958,
+     "cash_6m": 25423,
+     "net_6m": 17745,
+     "net_6m_p10": 8237,
+     "net_6m_p50": 18031,
+     "net_6m_p90": 26711,
+     "spring_cash_m": 5780,
+     "spring_net_m": 4034,
+     "first_any": "2027-01-05",
+     "p_pay_by_dec31": 41.5,
+     "p_no_pay_by_jan31": 10.9,
      "p_no_pay_6m": 0.0,
      "p_net_negative_6m": 0.0,
      "pocket_p90": 63,
-     "pocket_p95": 92,
-     "fees_6m": 166
+     "pocket_p95": 64,
+     "fees_6m": 171
     },
     "five": {
      "months": [
       {
        "month": "2026-12",
        "sessions": 9,
-       "cash_mean": 164,
-       "net_mean": 105,
-       "fees_mean": 34,
+       "cash_mean": 199,
+       "net_mean": 121,
+       "fees_mean": 61,
        "cum_net_p10": 0,
        "cum_net_p50": 0,
        "cum_net_p90": 395
@@ -1672,94 +1672,94 @@
       {
        "month": "2027-01",
        "sessions": 20,
-       "cash_mean": 1510,
-       "net_mean": 1020,
-       "fees_mean": 122,
+       "cash_mean": 1607,
+       "net_mean": 1094,
+       "fees_mean": 102,
        "cum_net_p10": 0,
-       "cum_net_p50": 878,
-       "cum_net_p90": 2635
+       "cum_net_p50": 814,
+       "cum_net_p90": 2883
       },
       {
        "month": "2027-02",
        "sessions": 20,
-       "cash_mean": 5837,
-       "net_mean": 4074,
-       "fees_mean": 37,
-       "cum_net_p10": 695,
-       "cum_net_p50": 3195,
-       "cum_net_p90": 13093
+       "cash_mean": 6430,
+       "net_mean": 4491,
+       "fees_mean": 34,
+       "cum_net_p10": 638,
+       "cum_net_p50": 3737,
+       "cum_net_p90": 14119
       },
       {
        "month": "2027-03",
        "sessions": 23,
-       "cash_mean": 11934,
-       "net_mean": 8341,
-       "fees_mean": 42,
-       "cum_net_p10": 2075,
-       "cum_net_p50": 12236,
-       "cum_net_p90": 26815
+       "cash_mean": 12446,
+       "net_mean": 8699,
+       "fees_mean": 43,
+       "cum_net_p10": 2262,
+       "cum_net_p50": 13523,
+       "cum_net_p90": 27828
       },
       {
        "month": "2027-04",
        "sessions": 22,
-       "cash_mean": 13891,
-       "net_mean": 9709,
-       "fees_mean": 49,
-       "cum_net_p10": 6754,
-       "cum_net_p50": 22766,
-       "cum_net_p90": 40297
+       "cash_mean": 14009,
+       "net_mean": 9792,
+       "fees_mean": 50,
+       "cum_net_p10": 7139,
+       "cum_net_p50": 23821,
+       "cum_net_p90": 41875
       },
       {
        "month": "2027-05",
        "sessions": 21,
-       "cash_mean": 14076,
-       "net_mean": 9839,
-       "fees_mean": 45,
-       "cum_net_p10": 13317,
-       "cum_net_p50": 32879,
-       "cum_net_p90": 52772
+       "cash_mean": 14089,
+       "net_mean": 9849,
+       "fees_mean": 44,
+       "cum_net_p10": 14104,
+       "cum_net_p50": 34198,
+       "cum_net_p90": 54136
       },
       {
        "month": "2027-06",
        "sessions": 11,
-       "cash_mean": 6997,
-       "net_mean": 4889,
+       "cash_mean": 6992,
+       "net_mean": 4886,
        "fees_mean": 28,
-       "cum_net_p10": 17932,
-       "cum_net_p50": 37935,
-       "cum_net_p90": 58361
+       "cum_net_p10": 18395,
+       "cum_net_p50": 39002,
+       "cum_net_p90": 59374
       }
      ],
-     "cash_m": 9068,
-     "net_m": 6330,
-     "cash_6m": 54408,
-     "net_6m": 37979,
-     "net_6m_p10": 17932,
-     "net_6m_p50": 37935,
-     "net_6m_p90": 58361,
-     "spring_cash_m": 12912,
-     "spring_net_m": 9025,
-     "first_any": "2027-01-11",
-     "p_pay_by_dec31": 24.0,
-     "p_no_pay_by_jan31": 15.4,
+     "cash_m": 9295,
+     "net_m": 6489,
+     "cash_6m": 55772,
+     "net_6m": 38932,
+     "net_6m_p10": 18395,
+     "net_6m_p50": 39002,
+     "net_6m_p90": 59374,
+     "spring_cash_m": 13228,
+     "spring_net_m": 9246,
+     "first_any": "2027-01-05",
+     "p_pay_by_dec31": 41.5,
+     "p_no_pay_by_jan31": 10.9,
      "p_no_pay_6m": 0.0,
      "p_net_negative_6m": 0.0,
      "pocket_p90": 63,
      "pocket_p95": 92,
-     "fees_6m": 356
+     "fees_6m": 362
     }
    },
    "fill5": {
     "p_all5_6m": 96.2,
-    "all5_med": "2027-02-26"
+    "all5_med": "2027-02-25"
    },
    "decisions": {
     "payout-ping-1000": {
-     "usd_month": 0,
-     "net_month": 0,
-     "first_pay_days": 0.0,
-     "no_pay_pts": 0.0,
-     "lost_pts": 0.0,
+     "usd_month": 3,
+     "net_month": 3,
+     "first_pay_days": 4.0,
+     "no_pay_pts": 0.1,
+     "lost_pts": -1.2,
      "with": {
       "cash_m": 725,
       "first_pay": "2027-01-12",
@@ -1768,19 +1768,19 @@
       "lost_6m": 13.7
      },
      "without": {
-      "cash_m": 725,
-      "first_pay": "2027-01-12",
-      "first_pay_usd": 800,
-      "p_no_pay_6m": 0.1,
-      "lost_6m": 13.7
+      "cash_m": 722,
+      "first_pay": "2027-01-06",
+      "first_pay_usd": 688,
+      "p_no_pay_6m": 0.0,
+      "lost_6m": 14.9
      },
      "per_account": {
       "A25": {
-       "usd_month": 0,
-       "net_month": 0,
-       "first_pay_days": 0.0,
-       "no_pay_pts": 0.0,
-       "lost_pts": 0.0,
+       "usd_month": 3,
+       "net_month": 3,
+       "first_pay_days": 4.0,
+       "no_pay_pts": 0.1,
+       "lost_pts": -1.2,
        "with": {
         "cash_m": 725,
         "first_pay": "2027-01-12",
@@ -1789,11 +1789,11 @@
         "lost_6m": 13.7
        },
        "without": {
-        "cash_m": 725,
-        "first_pay": "2027-01-12",
-        "first_pay_usd": 800,
-        "p_no_pay_6m": 0.1,
-        "lost_6m": 13.7
+        "cash_m": 722,
+        "first_pay": "2027-01-06",
+        "first_pay_usd": 688,
+        "p_no_pay_6m": 0.0,
+        "lost_6m": 14.9
        }
       },
       "N25": {
@@ -1829,89 +1829,89 @@
      }
     },
     "zlarior-funded25": {
-     "usd_month": 142,
-     "net_month": 99,
-     "first_pay_days": -3.0,
-     "no_pay_pts": -0.1,
-     "lost_pts": 7.7,
+     "usd_month": 145,
+     "net_month": 101,
+     "first_pay_days": -2.0,
+     "no_pay_pts": 0.0,
+     "lost_pts": 7.9,
      "with": {
       "cash_m": 867,
-      "first_pay": "2027-01-07",
+      "first_pay": "2027-01-04",
       "first_pay_usd": 800,
       "p_no_pay_6m": 0.0,
-      "lost_6m": 21.4
+      "lost_6m": 22.8
      },
      "without": {
-      "cash_m": 725,
-      "first_pay": "2027-01-12",
-      "first_pay_usd": 800,
-      "p_no_pay_6m": 0.1,
-      "lost_6m": 13.7
+      "cash_m": 722,
+      "first_pay": "2027-01-06",
+      "first_pay_usd": 688,
+      "p_no_pay_6m": 0.0,
+      "lost_6m": 14.9
      },
      "per_account": {
       "A25": {
-       "usd_month": 142,
-       "net_month": 99,
-       "first_pay_days": -3.0,
-       "no_pay_pts": -0.1,
-       "lost_pts": 7.7,
+       "usd_month": 145,
+       "net_month": 101,
+       "first_pay_days": -2.0,
+       "no_pay_pts": 0.0,
+       "lost_pts": 7.9,
        "with": {
         "cash_m": 867,
-        "first_pay": "2027-01-07",
+        "first_pay": "2027-01-04",
         "first_pay_usd": 800,
         "p_no_pay_6m": 0.0,
-        "lost_6m": 21.4
+        "lost_6m": 22.8
        },
        "without": {
-        "cash_m": 725,
-        "first_pay": "2027-01-12",
-        "first_pay_usd": 800,
-        "p_no_pay_6m": 0.1,
-        "lost_6m": 13.7
+        "cash_m": 722,
+        "first_pay": "2027-01-06",
+        "first_pay_usd": 688,
+        "p_no_pay_6m": 0.0,
+        "lost_6m": 14.9
        }
       }
      }
     },
     "atlas-funded-room-40": {
-     "usd_month": -21,
-     "net_month": -15,
-     "first_pay_days": 2.0,
-     "no_pay_pts": -0.1,
-     "lost_pts": -5.0,
+     "usd_month": -28,
+     "net_month": -19,
+     "first_pay_days": 0.0,
+     "no_pay_pts": 0.0,
+     "lost_pts": -5.7,
      "with": {
-      "cash_m": 704,
-      "first_pay": "2027-01-14",
-      "first_pay_usd": 800,
+      "cash_m": 694,
+      "first_pay": "2027-01-06",
+      "first_pay_usd": 614,
       "p_no_pay_6m": 0.0,
-      "lost_6m": 8.7
+      "lost_6m": 9.2
      },
      "without": {
-      "cash_m": 725,
-      "first_pay": "2027-01-12",
-      "first_pay_usd": 800,
-      "p_no_pay_6m": 0.1,
-      "lost_6m": 13.7
+      "cash_m": 722,
+      "first_pay": "2027-01-06",
+      "first_pay_usd": 688,
+      "p_no_pay_6m": 0.0,
+      "lost_6m": 14.9
      },
      "per_account": {
       "A25": {
-       "usd_month": -21,
-       "net_month": -15,
-       "first_pay_days": 2.0,
-       "no_pay_pts": -0.1,
-       "lost_pts": -5.0,
+       "usd_month": -28,
+       "net_month": -19,
+       "first_pay_days": 0.0,
+       "no_pay_pts": 0.0,
+       "lost_pts": -5.7,
        "with": {
-        "cash_m": 704,
-        "first_pay": "2027-01-14",
-        "first_pay_usd": 800,
+        "cash_m": 694,
+        "first_pay": "2027-01-06",
+        "first_pay_usd": 614,
         "p_no_pay_6m": 0.0,
-        "lost_6m": 8.7
+        "lost_6m": 9.2
        },
        "without": {
-        "cash_m": 725,
-        "first_pay": "2027-01-12",
-        "first_pay_usd": 800,
-        "p_no_pay_6m": 0.1,
-        "lost_6m": 13.7
+        "cash_m": 722,
+        "first_pay": "2027-01-06",
+        "first_pay_usd": 688,
+        "p_no_pay_6m": 0.0,
+        "lost_6m": 14.9
        }
       }
      }
@@ -2752,30 +2752,30 @@
      }
     },
     "A25": {
-     "cash_m": 41,
-     "net_m": 11,
-     "cash_6m": 247,
-     "paid_6m": 602,
-     "fees_6m": 355.51,
-     "first_pay": "2027-02-01",
-     "first_pay_k": 30.0,
-     "first_pay_p25": "2027-01-07",
-     "first_pay_p75": "2027-03-26",
-     "first_pay_usd": 800,
-     "p_pay_by_dec31": 7.5,
-     "p_pay_by_jan31": 21.9,
-     "p_no_pay_6m": 55.0,
+     "cash_m": 45,
+     "net_m": 13,
+     "cash_6m": 268,
+     "paid_6m": 625,
+     "fees_6m": 357.52,
+     "first_pay": "2027-01-21",
+     "first_pay_k": 23.0,
+     "first_pay_p25": "2026-12-31",
+     "first_pay_p75": "2027-03-17",
+     "first_pay_usd": 732,
+     "p_pay_by_dec31": 13.7,
+     "p_pay_by_jan31": 29.8,
+     "p_no_pay_6m": 47.4,
      "funded_med": "2026-12-18",
      "p_funded_6m": 100.0,
-     "lost_6m": 93.2,
+     "lost_6m": 92.9,
      "month_cash": [
-      42,
-      86,
-      28,
-      36,
-      15,
-      26,
-      14
+      63,
+      83,
+      19,
+      43,
+      18,
+      22,
+      18
      ]
     },
     "R25": {
@@ -2815,33 +2815,33 @@
      }
     },
     "R2": {
-     "cash_m": -11,
-     "net_m": -18,
-     "cash_6m": -65,
-     "paid_6m": 148,
-     "fees_6m": 213.34,
-     "first_pay": "2027-04-09",
-     "first_pay_k": 79.5,
-     "first_pay_p25": "2027-03-16",
-     "first_pay_p75": "2027-05-18",
-     "first_pay_usd": 1151,
+     "cash_m": -5,
+     "net_m": -16,
+     "cash_6m": -32,
+     "paid_6m": 218,
+     "fees_6m": 250.8,
+     "first_pay": "2027-04-23",
+     "first_pay_k": 89.0,
+     "first_pay_p25": "2027-03-12",
+     "first_pay_p75": "2027-05-19",
+     "first_pay_usd": 1350,
      "p_pay_by_dec31": 0.0,
      "p_pay_by_jan31": 0.1,
-     "p_no_pay_6m": 96.2,
-     "funded_med": "2027-04-23",
-     "p_funded_6m": 16.5,
-     "lost_6m": 9.3,
+     "p_no_pay_6m": 94.9,
+     "funded_med": "2027-04-19",
+     "p_funded_6m": 19.5,
+     "lost_6m": 11.8,
      "month_cash": [
-      -10,
-      -29,
       -20,
-      1,
-      -1,
-      -8,
-      0
+      -34,
+      -13,
+      9,
+      -4,
+      16,
+      12
      ],
-     "buy_med": "2027-02-12",
-     "p_bought": 51.0
+     "buy_med": "2027-02-01",
+     "p_bought": 57.1
     }
    },
    "fleet": {
@@ -2850,195 +2850,195 @@
       {
        "month": "2026-12",
        "sessions": 9,
-       "cash_mean": 40,
-       "net_mean": 22,
+       "cash_mean": 62,
+       "net_mean": 37,
        "fees_mean": 20,
        "cum_net_p10": -63,
        "cum_net_p50": 0,
-       "cum_net_p90": 0
+       "cum_net_p90": 312
       },
       {
        "month": "2027-01",
        "sessions": 20,
-       "cash_mean": 55,
-       "net_mean": 5,
-       "fees_mean": 113,
-       "cum_net_p10": -289,
+       "cash_mean": 52,
+       "net_mean": 2,
+       "fees_mean": 115,
+       "cum_net_p10": -286,
        "cum_net_p50": -63,
-       "cum_net_p90": 560
+       "cum_net_p90": 542
       },
       {
        "month": "2027-02",
        "sessions": 20,
-       "cash_mean": 6,
-       "net_mean": -39,
+       "cash_mean": -2,
+       "net_mean": -45,
        "fees_mean": 145,
        "cum_net_p10": -504,
-       "cum_net_p50": -223,
-       "cum_net_p90": 560
+       "cum_net_p50": -218,
+       "cum_net_p90": 637
       },
       {
        "month": "2027-03",
        "sessions": 23,
-       "cash_mean": 42,
-       "net_mean": -20,
+       "cash_mean": 49,
+       "net_mean": -15,
        "fees_mean": 166,
-       "cum_net_p10": -727,
-       "cum_net_p50": -349,
-       "cum_net_p90": 931
+       "cum_net_p10": -722,
+       "cum_net_p50": -315,
+       "cum_net_p90": 924
       },
       {
        "month": "2027-04",
        "sessions": 22,
-       "cash_mean": 22,
-       "net_mean": -31,
+       "cash_mean": 25,
+       "net_mean": -29,
        "fees_mean": 153,
-       "cum_net_p10": -906,
-       "cum_net_p50": -441,
-       "cum_net_p90": 1088
+       "cum_net_p10": -887,
+       "cum_net_p50": -412,
+       "cum_net_p90": 1142
       },
       {
        "month": "2027-05",
        "sessions": 21,
-       "cash_mean": 42,
-       "net_mean": -12,
+       "cash_mean": 38,
+       "net_mean": -15,
        "fees_mean": 138,
        "cum_net_p10": -1042,
-       "cum_net_p50": -508,
-       "cum_net_p90": 1273
+       "cum_net_p50": -475,
+       "cum_net_p90": 1268
       },
       {
        "month": "2027-06",
        "sessions": 11,
-       "cash_mean": 32,
-       "net_mean": 1,
+       "cash_mean": 36,
+       "net_mean": 3,
        "fees_mean": 72,
-       "cum_net_p10": -1140,
-       "cum_net_p50": -514,
-       "cum_net_p90": 1395
+       "cum_net_p10": -1135,
+       "cum_net_p50": -486,
+       "cum_net_p90": 1430
       }
      ],
-     "cash_m": 40,
-     "net_m": -12,
-     "cash_6m": 239,
-     "net_6m": -75,
-     "net_6m_p10": -1140,
-     "net_6m_p50": -514,
-     "net_6m_p90": 1395,
-     "spring_cash_m": 32,
-     "spring_net_m": -26,
-     "first_any": "2027-02-11",
-     "p_pay_by_dec31": 7.5,
-     "p_no_pay_by_jan31": 77.7,
-     "p_no_pay_6m": 49.0,
-     "p_net_negative_6m": 66.5,
-     "pocket_p90": 1163,
-     "pocket_p95": 1284,
-     "fees_6m": 806
+     "cash_m": 43,
+     "net_m": -10,
+     "cash_6m": 259,
+     "net_6m": -61,
+     "net_6m_p10": -1135,
+     "net_6m_p50": -486,
+     "net_6m_p90": 1430,
+     "spring_cash_m": 37,
+     "spring_net_m": -22,
+     "first_any": "2027-01-28",
+     "p_pay_by_dec31": 13.7,
+     "p_no_pay_by_jan31": 69.8,
+     "p_no_pay_6m": 42.4,
+     "p_net_negative_6m": 66.9,
+     "pocket_p90": 1147,
+     "pocket_p95": 1260,
+     "fees_6m": 808
     },
     "five": {
      "months": [
       {
        "month": "2026-12",
        "sessions": 9,
-       "cash_mean": 30,
-       "net_mean": 12,
-       "fees_mean": 30,
+       "cash_mean": 42,
+       "net_mean": 17,
+       "fees_mean": 40,
        "cum_net_p10": -63,
        "cum_net_p50": 0,
-       "cum_net_p90": 0
+       "cum_net_p90": 169
       },
       {
        "month": "2027-01",
        "sessions": 20,
-       "cash_mean": 26,
-       "net_mean": -25,
-       "fees_mean": 143,
-       "cum_net_p10": -289,
-       "cum_net_p50": -63,
-       "cum_net_p90": 395
+       "cash_mean": 19,
+       "net_mean": -32,
+       "fees_mean": 150,
+       "cum_net_p10": -315,
+       "cum_net_p50": -72,
+       "cum_net_p90": 382
       },
       {
        "month": "2027-02",
        "sessions": 20,
-       "cash_mean": -14,
-       "net_mean": -61,
-       "fees_mean": 173,
+       "cash_mean": -16,
+       "net_mean": -64,
+       "fees_mean": 177,
        "cum_net_p10": -504,
        "cum_net_p50": -223,
-       "cum_net_p90": 395
+       "cum_net_p90": 422
       },
       {
        "month": "2027-03",
        "sessions": 23,
-       "cash_mean": 44,
-       "net_mean": -31,
-       "fees_mean": 207,
+       "cash_mean": 59,
+       "net_mean": -22,
+       "fees_mean": 211,
        "cum_net_p10": -727,
-       "cum_net_p50": -378,
-       "cum_net_p90": 648
+       "cum_net_p50": -385,
+       "cum_net_p90": 645
       },
       {
        "month": "2027-04",
        "sessions": 22,
        "cash_mean": 21,
-       "net_mean": -43,
-       "fees_mean": 194,
-       "cum_net_p10": -916,
-       "cum_net_p50": -533,
-       "cum_net_p90": 812
+       "net_mean": -45,
+       "fees_mean": 199,
+       "cum_net_p10": -945,
+       "cum_net_p50": -538,
+       "cum_net_p90": 849
       },
       {
        "month": "2027-05",
        "sessions": 21,
-       "cash_mean": 34,
-       "net_mean": -30,
-       "fees_mean": 179,
-       "cum_net_p10": -1100,
-       "cum_net_p50": -659,
-       "cum_net_p90": 978
+       "cash_mean": 54,
+       "net_mean": -18,
+       "fees_mean": 185,
+       "cum_net_p10": -1134,
+       "cum_net_p50": -664,
+       "cum_net_p90": 1007
       },
       {
        "month": "2027-06",
        "sessions": 11,
-       "cash_mean": 32,
-       "net_mean": -6,
-       "fees_mean": 94,
-       "cum_net_p10": -1198,
-       "cum_net_p50": -716,
-       "cum_net_p90": 1197
+       "cash_mean": 48,
+       "net_mean": 5,
+       "fees_mean": 96,
+       "cum_net_p10": -1233,
+       "cum_net_p50": -726,
+       "cum_net_p90": 1242
       }
      ],
-     "cash_m": 29,
-     "net_m": -31,
-     "cash_6m": 173,
-     "net_6m": -185,
-     "net_6m_p10": -1198,
-     "net_6m_p50": -716,
-     "net_6m_p90": 1197,
-     "spring_cash_m": 32,
-     "spring_net_m": -37,
-     "first_any": "2027-02-11",
-     "p_pay_by_dec31": 7.5,
-     "p_no_pay_by_jan31": 77.7,
-     "p_no_pay_6m": 49.0,
-     "p_net_negative_6m": 75.0,
-     "pocket_p90": 1226,
-     "pocket_p95": 1302,
-     "fees_6m": 1020
+     "cash_m": 38,
+     "net_m": -26,
+     "cash_6m": 227,
+     "net_6m": -159,
+     "net_6m_p10": -1233,
+     "net_6m_p50": -726,
+     "net_6m_p90": 1242,
+     "spring_cash_m": 40,
+     "spring_net_m": -34,
+     "first_any": "2027-01-28",
+     "p_pay_by_dec31": 13.7,
+     "p_no_pay_by_jan31": 69.8,
+     "p_no_pay_6m": 42.4,
+     "p_net_negative_6m": 75.4,
+     "pocket_p90": 1260,
+     "pocket_p95": 1358,
+     "fees_6m": 1059
     }
    },
    "fill5": {
-    "p_all5_6m": 4.9,
-    "all5_med": "2027-04-06"
+    "p_all5_6m": 5.7,
+    "all5_med": "2027-03-29"
    },
    "decisions": {
     "payout-ping-1000": {
-     "usd_month": 0,
-     "net_month": 0,
-     "first_pay_days": 0.0,
-     "no_pay_pts": 0.0,
-     "lost_pts": 0.0,
+     "usd_month": -4,
+     "net_month": -2,
+     "first_pay_days": 7.0,
+     "no_pay_pts": 7.6,
+     "lost_pts": 0.3,
      "with": {
       "cash_m": 41,
       "first_pay": "2027-02-01",
@@ -3047,19 +3047,19 @@
       "lost_6m": 93.2
      },
      "without": {
-      "cash_m": 41,
-      "first_pay": "2027-02-01",
-      "first_pay_usd": 800,
-      "p_no_pay_6m": 55.0,
-      "lost_6m": 93.2
+      "cash_m": 45,
+      "first_pay": "2027-01-21",
+      "first_pay_usd": 732,
+      "p_no_pay_6m": 47.4,
+      "lost_6m": 92.9
      },
      "per_account": {
       "A25": {
-       "usd_month": 0,
-       "net_month": 0,
-       "first_pay_days": 0.0,
-       "no_pay_pts": 0.0,
-       "lost_pts": 0.0,
+       "usd_month": -4,
+       "net_month": -2,
+       "first_pay_days": 7.0,
+       "no_pay_pts": 7.6,
+       "lost_pts": 0.3,
        "with": {
         "cash_m": 41,
         "first_pay": "2027-02-01",
@@ -3068,11 +3068,11 @@
         "lost_6m": 93.2
        },
        "without": {
-        "cash_m": 41,
-        "first_pay": "2027-02-01",
-        "first_pay_usd": 800,
-        "p_no_pay_6m": 55.0,
-        "lost_6m": 93.2
+        "cash_m": 45,
+        "first_pay": "2027-01-21",
+        "first_pay_usd": 732,
+        "p_no_pay_6m": 47.4,
+        "lost_6m": 92.9
        }
       },
       "N25": {
@@ -3108,45 +3108,45 @@
      }
     },
     "zlarior-funded25": {
-     "usd_month": -31,
-     "net_month": -21,
-     "first_pay_days": 6.0,
-     "no_pay_pts": 9.6,
-     "lost_pts": -1.5,
+     "usd_month": -34,
+     "net_month": -22,
+     "first_pay_days": 7.0,
+     "no_pay_pts": 13.9,
+     "lost_pts": -0.9,
      "with": {
-      "cash_m": 10,
-      "first_pay": "2027-02-09",
-      "first_pay_usd": 800,
-      "p_no_pay_6m": 64.6,
-      "lost_6m": 91.7
-     },
-     "without": {
-      "cash_m": 41,
+      "cash_m": 11,
       "first_pay": "2027-02-01",
       "first_pay_usd": 800,
-      "p_no_pay_6m": 55.0,
-      "lost_6m": 93.2
+      "p_no_pay_6m": 61.3,
+      "lost_6m": 92.0
+     },
+     "without": {
+      "cash_m": 45,
+      "first_pay": "2027-01-21",
+      "first_pay_usd": 732,
+      "p_no_pay_6m": 47.4,
+      "lost_6m": 92.9
      },
      "per_account": {
       "A25": {
-       "usd_month": -31,
-       "net_month": -21,
-       "first_pay_days": 6.0,
-       "no_pay_pts": 9.6,
-       "lost_pts": -1.5,
+       "usd_month": -34,
+       "net_month": -22,
+       "first_pay_days": 7.0,
+       "no_pay_pts": 13.9,
+       "lost_pts": -0.9,
        "with": {
-        "cash_m": 10,
-        "first_pay": "2027-02-09",
-        "first_pay_usd": 800,
-        "p_no_pay_6m": 64.6,
-        "lost_6m": 91.7
-       },
-       "without": {
-        "cash_m": 41,
+        "cash_m": 11,
         "first_pay": "2027-02-01",
         "first_pay_usd": 800,
-        "p_no_pay_6m": 55.0,
-        "lost_6m": 93.2
+        "p_no_pay_6m": 61.3,
+        "lost_6m": 92.0
+       },
+       "without": {
+        "cash_m": 45,
+        "first_pay": "2027-01-21",
+        "first_pay_usd": 732,
+        "p_no_pay_6m": 47.4,
+        "lost_6m": 92.9
        }
       }
      }
@@ -3154,43 +3154,43 @@
     "atlas-funded-room-40": {
      "usd_month": 1,
      "net_month": 4,
-     "first_pay_days": 3.0,
-     "no_pay_pts": 2.3,
-     "lost_pts": -2.2,
+     "first_pay_days": 2.0,
+     "no_pay_pts": -0.1,
+     "lost_pts": -2.3,
      "with": {
-      "cash_m": 42,
-      "first_pay": "2027-02-04",
-      "first_pay_usd": 800,
-      "p_no_pay_6m": 57.3,
-      "lost_6m": 91.0
+      "cash_m": 46,
+      "first_pay": "2027-01-25",
+      "first_pay_usd": 673,
+      "p_no_pay_6m": 47.3,
+      "lost_6m": 90.6
      },
      "without": {
-      "cash_m": 41,
-      "first_pay": "2027-02-01",
-      "first_pay_usd": 800,
-      "p_no_pay_6m": 55.0,
-      "lost_6m": 93.2
+      "cash_m": 45,
+      "first_pay": "2027-01-21",
+      "first_pay_usd": 732,
+      "p_no_pay_6m": 47.4,
+      "lost_6m": 92.9
      },
      "per_account": {
       "A25": {
        "usd_month": 1,
        "net_month": 4,
-       "first_pay_days": 3.0,
-       "no_pay_pts": 2.3,
-       "lost_pts": -2.2,
+       "first_pay_days": 2.0,
+       "no_pay_pts": -0.1,
+       "lost_pts": -2.3,
        "with": {
-        "cash_m": 42,
-        "first_pay": "2027-02-04",
-        "first_pay_usd": 800,
-        "p_no_pay_6m": 57.3,
-        "lost_6m": 91.0
+        "cash_m": 46,
+        "first_pay": "2027-01-25",
+        "first_pay_usd": 673,
+        "p_no_pay_6m": 47.3,
+        "lost_6m": 90.6
        },
        "without": {
-        "cash_m": 41,
-        "first_pay": "2027-02-01",
-        "first_pay_usd": 800,
-        "p_no_pay_6m": 55.0,
-        "lost_6m": 93.2
+        "cash_m": 45,
+        "first_pay": "2027-01-21",
+        "first_pay_usd": 732,
+        "p_no_pay_6m": 47.4,
+        "lost_6m": 92.9
        }
       }
      }
@@ -3968,32 +3968,32 @@
    "recommend": "yes",
    "recommend_why": "Yes: it only fixes the page. Your MFFU path already has the better next buys, and a LucidPro account would also need its own rules set up and checked first.",
    "risk": "None: words on a page; no account, order or setting changes.",
-   "impact": "$0 by itself (a page fix). For comparison, Jul-Oct-like: the Rapid EOD 25K you buy now is about $1,032 a month, the Rapid EOD 50K from payouts about $2,126 a month; the page's LucidPro line said about $810 a month (an older, non-MFFU estimate)."
+   "impact": "$0 by itself (a page fix). For comparison, Jul-Oct-like: the Rapid EOD 25K you buy now is about $1,032 a month, the Rapid EOD 50K from payouts about $2,252 a month; the page's LucidPro line said about $810 a month (an older, non-MFFU estimate)."
   },
   "payout-ping-1000": {
-   "usd_month": 0,
+   "usd_month": 11,
    "usd_month_by": {
-    "jan_jun": 0,
-    "jul_oct": 0,
-    "y2021_25": 0
+    "jan_jun": 3,
+    "jul_oct": 11,
+    "y2021_25": -4
    },
-   "risk": "about the same risk (the no-payout and lost-account chances move less than 1 point)",
+   "risk": "ATLAS 25K funded account lost 13.2% -> 12.6%; in a 2021-25-like market it costs $4 a month",
    "recommend": "yes",
    "recommend_why": "Ask for the full $1,000: the same or a bit more money and fewer small requests.",
-   "impact": "$0 a month in a Jul-Oct-like market ($0 Jan-Jun-like, $0 2021-25-like).",
+   "impact": "+$11 a month in a Jul-Oct-like market (+$3 Jan-Jun-like, -$4 2021-25-like); first payout about 6 trading days later.",
    "why": "The bot pings you when $750 sits above the $1,100 buffer; waiting for the full $1,000 (balance $2,100: MFFU counts a funded account from $0) means fewer, bigger requests."
   },
   "zlarior-funded25": {
-   "usd_month": 124,
+   "usd_month": 117,
    "usd_month_by": {
-    "jan_jun": 142,
-    "jul_oct": 124,
-    "y2021_25": -31
+    "jan_jun": 145,
+    "jul_oct": 117,
+    "y2021_25": -34
    },
-   "risk": "ATLAS 25K no payout in 6 months 1% -> 0.5%; ATLAS 25K funded account lost 12.6% -> 25.7%; in a 2021-25-like market it costs $31 a month",
+   "risk": "ATLAS 25K funded account lost 13.2% -> 28.1%; in a 2021-25-like market it costs $34 a month",
    "recommend": "no",
-   "recommend_why": "More money, but more risk: ATLAS 25K: the funded account is lost 26 in 100 times instead of 13. Not worth it now.",
-   "impact": "+$124 a month in a Jul-Oct-like market (+$142 Jan-Jun-like, -$31 2021-25-like); first payout about 5 trading days sooner.",
+   "recommend_why": "More money, but more risk: ATLAS 25K: the funded account is lost 28 in 100 times instead of 13. Not worth it now.",
+   "impact": "+$117 a month in a Jul-Oct-like market (+$145 Jan-Jun-like, -$34 2021-25-like); first payout about 4 trading days sooner.",
    "why": "Two strategies on ATLAS's funded 25K: more trades and a sooner first payout, but bigger swings on a $1,000 floor."
   },
   "rapid25-lit-bank": {
@@ -4075,14 +4075,14 @@
   "atlas-funded-room-40": {
    "usd_month": -24,
    "usd_month_by": {
-    "jan_jun": -21,
+    "jan_jun": -28,
     "jul_oct": -24,
     "y2021_25": 1
    },
-   "risk": "ATLAS 25K funded account lost 12.6% -> 8.3%",
+   "risk": "ATLAS 25K funded account lost 13.2% -> 8.8%",
    "recommend": "no",
-   "recommend_why": "Your choice: keep 60% for the faster first payout (fastest money), or say yes for safety: the funded 25K gets stuck 8 in 100 times instead of 13 in 100 within 6 months, for about $24 a month less.",
-   "impact": "-$24 a month in a Jul-Oct-like market (-$21 Jan-Jun-like, +$1 2021-25-like); first payout about 5 trading days later."
+   "recommend_why": "Your choice: keep 60% for the faster first payout (fastest money), or say yes for safety: the funded 25K gets stuck 9 in 100 times instead of 13 in 100 within 6 months, for about $24 a month less.",
+   "impact": "-$24 a month in a Jul-Oct-like market (-$28 Jan-Jun-like, +$1 2021-25-like); first payout about 4 trading days later."
   }
  },
  "picks": {

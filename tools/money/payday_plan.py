@@ -68,18 +68,7 @@ TAX = MP.TAX
 B25.OPTS.setdefault("room 40% + cap $300", (B25.tw(0.4, 300), None, None))
 
 
-class GFFirst(BL.GF):
-    """night-payfirst 2026-11-23 (owner: "take it sooner, one payout small so we can immediately buy more accounts"): ATLAS asks its
-    FIRST payout on the first day MFFU allows one (engine/funded_life first_at_min: >= $250 above the buffer, every rule kept), then
-    the normal plan (the full max). The live code's rule, played on the same paths."""
-
-    def __init__(self, *a, **k):
-        super().__init__(*a, **k)
-        self._ask0 = float(self.P["ask_above"])
-
-    def _fast_track(self, day):
-        self.P["ask_above"] = float(self.P["pay_min"]) if not self.pays else self._ask0
-        return super()._fast_track(day)
+GFFirst = BL.GFFirst            # night-payfirst: ATLAS's first payout at MFFU's minimum, then the full max (builder_levers, 12-18)
 
 
 A25_FIRST_AT_MIN = True          # engine/account_b.ATLAS_FIRST_AT_MIN (owner 2026-11-23)

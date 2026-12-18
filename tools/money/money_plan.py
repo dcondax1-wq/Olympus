@@ -320,7 +320,8 @@ def a25_funded(z, ask=None, pct=None):
     """ATLAS's funded 25K from the board: its profit from $0, the cycle as one day (the per-day list is the PC's only), the floor at
     the PC's room (the best close it trails from), the 48 h first wait long over."""
     ensure()
-    f = BL.GF("builder25k", {**U.UP25, "pct": pct} if pct else U.UP25, z, ask=ask)
+    G = BL.GFFirst if ask is None else BL.GF       # 12-18: the live first payout ($250 at $1,350); a decision's own ask keeps its meaning
+    f = G("builder25k", {**U.UP25, "pct": pct} if pct else U.UP25, z, ask=ask)
     f.bal = f.trade_pnl = float(A25_STATE["bal"])
     f.cyc = list(A25_STATE.get("cyc") or [f.bal])
     f.peak = float(A25_STATE.get("peak", max(f.bal, 0.0)))
@@ -336,7 +337,8 @@ def a25_seat(ask=None, lit=False, pct=None):
     B = by()
     z = {"LIT": ("fq", None), "ATLAS": ("stack", 250.0, 0.3)} if lit else {"ATLAS": ("fq", None)}
     cfg = {**U.UP25, "pct": pct} if pct else U.UP25
-    s = BL.Seat(lambda _=None: BL.GEv(BL.E25, BL.Zatlas25(), stuck=200.0), lambda: BL.GF("builder25k", cfg, z, ask=ask),
+    G = BL.GFFirst if ask is None else BL.GF       # a re-bought ATLAS 25K asks its first payout small too (ATLAS_FIRST_AT_MIN)
+    s = BL.Seat(lambda _=None: BL.GEv(BL.E25, BL.Zatlas25(), stuck=200.0), lambda: G("builder25k", cfg, z, ask=ask),
                 P25, [])
     s.evals, s.f, s.wait = [], a25_funded(z, ask, pct), 0
     return BSeat(s, B["A"], B["S"] if lit else B["A"])

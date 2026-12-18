@@ -113,20 +113,20 @@
    "status": "later"
   },
   {
+   "id": "buy_r50",
+   "date": "2027-01-13",
+   "what": "Buy the Rapid EOD 50K ($165 with CLUB), paid from payouts",
+   "detail": "Once the payouts you keep (after the tax pot) reach $165: 100 in 100 runs get there. It fills your 5th funded slot (about $2,252 a month); the bot runs one Rapid today, so it needs your yes.",
+   "usd": -165.0,
+   "when": "~Jan 13",
+   "status": "later"
+  },
+  {
    "id": "z25_pass",
    "date": "2027-01-18",
    "what": "Zlarior 25K #2 passes",
    "detail": "Middle case of the payday plan (the same runs as the payout dates): funded about Jan 18; 20 in 100 runs by Dec 31. Needs $1,161.82 more with $457 of room (PC last report, Dec 17 19:56 ET): 71 in 100 runs pass within 3 months (6 fail). Then it is funded: your 2nd funded 25K. Chances from the money plan of Dec 18 (PC last report, Dec 17 19:55 ET).",
    "when": "~Jan 18",
-   "status": "later"
-  },
-  {
-   "id": "buy_r50",
-   "date": "2027-01-20",
-   "what": "Buy the Rapid EOD 50K ($165 with CLUB), paid from payouts",
-   "detail": "Once the payouts you keep (after the tax pot) reach $165: 100 in 100 runs get there. It fills your 5th funded slot (about $2,126 a month); the bot runs one Rapid today, so it needs your yes.",
-   "usd": -165.0,
-   "when": "~Jan 20",
    "status": "later"
   },
   {
@@ -139,10 +139,10 @@
   },
   {
    "id": "r50_pass",
-   "date": "2027-02-24",
+   "date": "2027-02-19",
    "what": "Rapid EOD 50K is funded",
    "detail": "About 5-6 weeks after you buy it (4 days minimum and the 30% best-day rule).",
-   "when": "~Feb 24",
+   "when": "~Feb 19",
    "status": "later"
   },
   {
@@ -156,18 +156,18 @@
   {
    "id": "spring",
    "date": "2027-03-01",
-   "what": "About $4,700 a month to you by spring",
-   "detail": "Mar-Apr average with all 5 accounts, after fees, MFFU's cut and the 30% tax pot (about $6,700 before the tax pot). Money plan page: every account and decision.",
-   "usd": 4700,
+   "what": "About $4,800 a month to you by spring",
+   "detail": "Mar-Apr average with all 5 accounts, after fees, MFFU's cut and the 30% tax pot (about $6,900 before the tax pot). Money plan page: every account and decision.",
+   "usd": 4800,
    "when": "~Mar 1",
    "status": "later"
   },
   {
    "id": "all5",
-   "date": "2027-03-05",
+   "date": "2027-03-01",
    "what": "All 5 funded slots full",
    "detail": "MFFU's limit: 1 Builder 50K + 2 Builder 25K + Rapids, 5 funded in all (90 in 100 runs get there in 6 months). Then only re-buys.",
-   "when": "~Mar 5",
+   "when": "~Mar 1",
    "status": "later"
   },
   {
@@ -187,7 +187,7 @@
    "status": "later"
   }
  ],
- "bad_case": "If the market is like 2021-25 (the bots had no edge): about $0 a month comes in (payouts barely cover the eval fees; 6 months end near -$200 after the tax pot) and 49 in 100 runs get no payout at all. Keep up to $1,300 ready for re-buys.",
+ "bad_case": "If the market is like 2021-25 (the bots had no edge): about $0 a month comes in (payouts barely cover the eval fees; 6 months end near -$200 after the tax pot) and 42 in 100 runs get no payout at all. Keep up to $1,400 ready for re-buys.",
  "rules": [
   [
    "Don't trade the accounts by hand",
@@ -214,7 +214,7 @@
  "sources": [
   "research/lab/money_plan.json (2026-12-18) + research/lab/payday_plan.json (2026-12-18)",
   "research/lab/rapid25.json",
-  "business/accounts.json (2026-11-20)",
+  "business/accounts.json (2026-12-18)",
   "tools/board.py gather (PC last report, Dec 17 19:55 ET)"
  ]
 }

@@ -208,6 +208,22 @@ class GF(U.Funded):
         return super()._fast_track(day)
 
 
+class GFFirst(GF):
+    """ATLAS's live payout rule (engine/account_b.ATLAS_FIRST_AT_MIN, owner 2026-11-23 "take it sooner, one payout small so we can
+    immediately buy more accounts"; night-payfirst): the FIRST payout is asked on the first day MFFU allows one (>= $250 above the
+    $1,100 buffer = the $1,350 line, every rule kept) for what MFFU allows that day (engine/funded_life max_request: $250 at
+    $1,350, $450 at $1,550, never above $1,000; tests.test_payfirst a), then the normal plan (the full max at its line).
+    12-18: moved here from tools/money/payday_plan.py so the Money plan page plays the same rule (it waited for the $1,000 line)."""
+
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self._ask0 = float(self.P["ask_above"])
+
+    def _fast_track(self, day):
+        self.P["ask_above"] = float(self.P["pay_min"]) if not self.pays else self._ask0
+        return super()._fast_track(day)
+
+
 # ================================================================================================ one account seat on a path
 class Seat:
     """Evals (1, or several in parallel on the same signal) -> GAP sessions -> funded -> lost / 5 payouts -> a fresh eval.
