@@ -258,10 +258,13 @@ with sync_playwright() as pw:
             e.mouse.click(201, 437); e.wait_for_timeout(120); e.mouse.click(201, 437)
             e.wait_for_timeout(1200)
             check("e. two taps do not skip", e.evaluate(showing))
+            home_url = e.url
             for _ in range(3):
                 e.mouse.click(201, 437); e.wait_for_timeout(110)
+            e.mouse.click(201, 437)            # one tap too many, right after the skip
             e.wait_for_function(gone, timeout=2500)
             check("e. three quick taps skip (Home back)", True)
+            check("e. a 4th quick tap right after the skip does not open what is under the fading cover", e.url == home_url, e.url)
             e.evaluate("sessionStorage.clear()")
             e.goto(base + "renaissance/home.html?intro=1")
             e.wait_for_function("(() => { const v = document.querySelector('#forge video'); return v && v.currentTime > 0.3; })()", timeout=8000)

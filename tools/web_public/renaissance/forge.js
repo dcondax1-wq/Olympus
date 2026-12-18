@@ -134,13 +134,14 @@
     if (net) { net = false; keep(FILM); }        /* played from the network (to the end, skipped or cut short): save one full copy now */
     if (img) { img.onload = img.onerror = null; img.removeAttribute('src'); }
     for (var i = 0; i < urls.length; i++) { try { URL.revokeObjectURL(urls[i]); } catch (e) {} }
-    urls = []; el.hidden = true; el.classList.remove('out', 'fb'); el.setAttribute('aria-hidden', 'true'); H.classList.remove('forge-on');
+    urls = []; el.hidden = true; el.classList.remove('out', 'fb'); el.style.pointerEvents = ''; el.setAttribute('aria-hidden', 'true'); H.classList.remove('forge-on');
   }
   function end(how) {                /* 'end' = the pictures are over; 'skip' = three taps / Escape; 'cut' = the app went away; else a stall */
     if (done) return;
     var g = gen, at = v.currentTime || 0, loud = !v.muted && !v.paused && !!v.getAttribute('src') && !el.classList.contains('fb');
     done = true; refused = false; stopTimers(); clock = null; taps = [];
     el.classList.add('out'); el.setAttribute('aria-hidden', 'true'); H.classList.remove('forge-on');   /* Home shows (and scrolls) now */
+    if (how === 'skip') el.style.pointerEvents = 'auto';  /* a 4th quick tap must not open a card under the fading cover */
     var fin = function () { if (g === gen) finish(); };
     if (loud && how === 'end' && !noReel && at >= END_S - 0.5) {   /* the pictures are over: the song plays on to its own fade-out (in the file) */
       tail = true; v.ontimeupdate = null; v.onended = fin;
@@ -180,7 +181,7 @@
     gen++;
     var g = gen, started = false, srcs = [], n = 0, endAt = noReel ? FILM_END : END_S;
     done = false; stopTimers(); clock = null; taps = []; refused = false; net = false;
-    el.classList.remove('out', 'fb'); el.hidden = false; el.setAttribute('aria-hidden', 'false'); H.classList.add('forge-on');
+    el.classList.remove('out', 'fb'); el.style.pointerEvents = ''; el.hidden = false; el.setAttribute('aria-hidden', 'false'); H.classList.add('forge-on');
     later(function () { if (!started && n <= 1 && !el.classList.contains('fb')) end('slow'); }, WAIT_MS);   /* slow line: Home now (the film is saved for next time) */
     function load(i) {               /* try srcs[i]; the saved copy first, then the network file (twice: a phone waking up can refuse once) */
       var k = ++n;
