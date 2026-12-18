@@ -26,6 +26,9 @@
 #forge video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 #forge.out{opacity:0;pointer-events:none}
 #forge .fg-skip{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);text-align:center;font:500 13px/1 system-ui,-apple-system,sans-serif;color:rgba(255,255,255,.6)}
+#forge .fg-mark{--oe:min(46vw,230px);position:absolute;left:50%;top:44%;margin:calc(var(--oe) / -2) 0 0 calc(var(--oe) / -2);display:none}
+#forge.fb video{display:none}
+#forge.fb .fg-mark{display:block}
 html.forge-on,html.forge-on body{overflow:hidden}
 </style>
 </head>
@@ -36,34 +39,79 @@ html.forge-on,html.forge-on body{overflow:hidden}
      Every number comes from the live model (ren-live.js 'ren:data'), the agency bot's file (agency_bot.json) or the planner on this phone;
      while data loads a card says "waiting for data". deck.js draws it all (text escaped). The classic Home is today.html (one tap away). -->
 <body class="dk-body" data-page="deck">
-<div id="forge" hidden aria-hidden="true"><video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback></video><span class="fg-skip">Tap to skip</span></div>
-<script>/* THE OPENING FILM (owner's pick 12-16: intro 3 'Neural Cascade'): 7 s, once per launch (sessionStorage ren.forge), a tap skips it,
-   never with reduced motion, never inside a frame or under automation; ?intro=1 plays it again, ?intro=0 never.
-   It never holds Home back: autoplay refused (Low Power Mode), a load error or not started in 2.5 s = straight to Home; hard stop 9 s. */
+<div id="forge" hidden aria-hidden="true"><video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback></video><span class="oe oe-still fg-mark"></span><span class="fg-skip">Tap to skip</span></div>
+<script>/* THE OPENING FILM (owner's pick 12-16: intro 3 'Neural Cascade'): 7 s when the app opens (sessionStorage ren.forge = once per launch)
+   AND when it comes back after 30+ min away (owner 12-17: "the intro ... when I open the app is not there anymore": a resumed iPhone app
+   is not a new launch, and on a slow line the 2.2 MB film missed its old 2.5 s start window, so it was skipped without a trace).
+   Now: the film is kept on the phone (sw.js FILM_CACHE, byte ranges cut from one saved copy) and gets 4.5 s to start; when it cannot
+   play at all (Low Power Mode refuses autoplay, no network, a load error) the Olympus emblem rises instead (1.9 s), so an open never
+   skips its intro. A tap skips; never with reduced motion, never inside a frame or under automation; ?intro=1 plays it again, ?intro=0 never.
+   It never holds Home back: hard stop 7.9 s after the film starts. */
 (function () {
-  var d = document, el = d.getElementById('forge'), q = location.search, S = null;
+  var d = document, H = d.documentElement, el = d.getElementById('forge'), q = location.search, S = null;
   if (!el) return;
   try { S = window.sessionStorage; } catch (e) {}
+  var FILM = 'assets/olympus-cascade.mp4?v=1', WAIT_MS = 4500, FILM_MS = 7000, AWAY_MS = 30 * 60e3, FB_MS = 1900;
+  var v = el.querySelector('video'), mark = el.querySelector('.fg-mark'), done = true, timers = [], awayAt = 0;
   try {
-    var force = /[?&]intro=1(&|$)/.test(q);
     if (/[?&]intro=0(&|$)/.test(q) || window.top !== window) return;
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (!force && (navigator.webdriver || (S && S.getItem('ren.forge')))) return;
+    if (navigator.webdriver && !/[?&]intro=1(&|$)/.test(q)) return;
+  } catch (e) { return; }
+  function later(f, ms) { timers.push(setTimeout(f, ms)); }
+  function stopTimers() { while (timers.length) clearTimeout(timers.pop()); }
+  function end() {
+    if (done) return;
+    done = true; stopTimers(); el.classList.add('out');
+    later(function () {
+      v.onplaying = v.onended = v.onerror = null;
+      try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {}
+      el.hidden = true; el.classList.remove('out', 'fb'); if (mark) mark.classList.remove('oe-in');
+      H.classList.remove('forge-on');
+    }, 460);
+  }
+  function fill() {          // the emblem's 4 layers (the same files emblem.js uses), in case emblem.js has not run yet
+    if (!mark || mark.getAttribute('data-oe-done')) return;
+    mark.setAttribute('data-oe-done', '1');
+    ['base', 'core', 'r0', 'r1'].forEach(function (k) {
+      var i = d.createElement('img');
+      i.className = 'oe-' + k; i.alt = ''; i.decoding = 'async'; i.setAttribute('aria-hidden', 'true');
+      i.src = 'assets/emblem-' + k + '.webp?v=e1';
+      mark.appendChild(i);
+    });
+  }
+  function fallback() {      // no film here: the emblem climbs, lights and turns, then Home
+    if (done || el.classList.contains('fb')) return;     // a refused play() AND the error event both land here: one emblem
+    if (!mark) return end();
+    stopTimers(); fill(); el.classList.add('fb');
+    v.onplaying = v.onended = v.onerror = null;          // unloading the film below must not end the emblem
+    try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {}
+    mark.classList.remove('oe-in'); void mark.offsetWidth; mark.classList.add('oe-in');
+    later(end, FB_MS);
+  }
+  function play() {
+    if (!done) return;
+    done = false; stopTimers(); el.classList.remove('out', 'fb'); el.hidden = false; H.classList.add('forge-on');
+    fill();                  // the fallback's layers load now (the header emblem's own files: usually already on the phone)
+    var started = false;
+    v.onplaying = function () { if (started || done) return; started = true; stopTimers(); later(end, FILM_MS + 900); };
+    v.onended = end; v.onerror = fallback;
+    v.src = FILM;
+    try { var p = v.play(); if (p && p.catch) p.catch(fallback); } catch (e) { fallback(); }
+    later(function () { if (!started) fallback(); }, WAIT_MS);
+  }
+  el.addEventListener('click', end); el.addEventListener('touchstart', end, { passive: true });
+  d.addEventListener('keydown', function (e) { if (!done && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) end(); });
+  d.addEventListener('visibilitychange', function () {   // back after 30+ min away (the app was only in the background) = an open
+    if (d.hidden) { awayAt = Date.now(); return; }
+    if (awayAt && Date.now() - awayAt >= AWAY_MS) play();
+    awayAt = 0;
+  });
+  try {
+    if (!/[?&]intro=1(&|$)/.test(q) && S && S.getItem('ren.forge')) return;
     if (S) S.setItem('ren.forge', '1');
   } catch (e) { return; }
-  var v = el.querySelector('video'), done = false;
-  function end() {
-    if (done) return; done = true; el.classList.add('out');
-    setTimeout(function () { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} if (el.parentNode) el.parentNode.removeChild(el); d.documentElement.classList.remove('forge-on'); }, 460);
-  }
-  el.hidden = false; d.documentElement.classList.add('forge-on');
-  v.addEventListener('ended', end); v.addEventListener('error', end);
-  el.addEventListener('click', end); el.addEventListener('touchstart', end, { passive: true });
-  d.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') end(); });
-  v.src = 'assets/olympus-cascade.mp4?v=1';
-  try { var p = v.play(); if (p && p.catch) p.catch(end); } catch (e) { end(); }
-  setTimeout(function () { if (!done && (v.paused || v.currentTime < 0.05)) end(); }, 2500);
-  setTimeout(end, 9000);
+  play();
 })();
 </script>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">

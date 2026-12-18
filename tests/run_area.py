@@ -79,6 +79,7 @@ AREAS["olympus"].append("pulse")         # day-arenas 2026-11-20: the shared pro
 AREAS["olympus"].append("no_greek_theme")  # day-skin-shell 2026-12-15: no Greek serif / ornaments / purple on the owner's pages (static, seconds)
 AREAS["olympus"].append("theme_switch")    # lead 2026-12-17: the light / dark button on every page (renaissance/theme.js) + neon purple twins fresh (static, seconds)
 AREAS["olympus"].append("dash_intros")   # owner 2026-12-17: the Trading / Planner / JARVIS tab intros (renaissance/intro.js + intros/)
+AREAS["olympus"].append("open_film")   # owner 2026-12-17: the opening film on every open (home.html #forge + sw.js FILM_CACHE byte ranges; browser, ~30 s)
 AREAS["olympus"].append("deck_home")   # owner 2026-12-17: the Deck card stack (Neon purple) is Home (renaissance/home.html + deck.js/css); classic Home = today.html (browser, ~2 min)
 AREAS["olympus"].append("archive_banners")  # day-archive 2026-11-20: the "Archived · data <date>, N days old -> live app" strip on every archived page (tools/archive_banners.py)
 AREAS["olympus"].append("olympus_nav")     # day-a11y 2026-11-21 ORGANIZE: link crawler (no 404), every app <= 2 taps from Home, Home > arena > app on every page, retired -> replacement
