@@ -1,9 +1,9 @@
 {
  "v": 1,
  "kind": "econ-calendar",
- "built": "2026-12-16 20:53 ET",
- "from": "2026-12-16",
- "to": "2026-12-29",
+ "built": "2026-12-17 21:02 ET",
+ "from": "2026-12-17",
+ "to": "2026-12-30",
  "tz": "ET",
  "sources": {
   "events_csv": {
@@ -13,7 +13,7 @@
   },
   "federal_reserve": {
    "ok": true,
-   "rows": 875,
+   "rows": 876,
    "url": "https://www.federalreserve.gov/json/calendar.json"
   },
   "census": {
@@ -22,9 +22,10 @@
    "url": "https://www.census.gov/economic-indicators/calendar-listview.html"
   },
   "forexfactory": {
-   "ok": true,
-   "rows": 7,
-   "url": "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
+   "ok": false,
+   "rows": 0,
+   "url": "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
+   "error": "HTTPError: HTTP Error 429: Too Many Requests"
   },
   "claims_derived": {
    "ok": true,
@@ -33,22 +34,6 @@
  },
  "events": [
   {
-   "date": "2026-12-16",
-   "time": "08:30",
-   "title": "Core Retail Sales m/m",
-   "kind": "retail",
-   "impact": "high",
-   "src": "ForexFactory week calendar"
-  },
-  {
-   "date": "2026-12-16",
-   "time": "09:00",
-   "title": "Speech: Vice Chair for Supervision Michelle W. Bowman",
-   "kind": "speech",
-   "impact": "medium",
-   "src": "federalreserve.gov calendar"
-  },
-  {
    "date": "2026-12-17",
    "time": "08:30",
    "title": "Jobless claims (weekly)",
@@ -57,28 +42,12 @@
    "src": "DOL weekly schedule (derived: every Thursday, Wednesday on a holiday)"
   },
   {
-   "date": "2026-12-17",
-   "time": "08:30",
-   "title": "Philly Fed Manufacturing Index",
-   "kind": "other",
-   "impact": "medium",
-   "src": "ForexFactory week calendar"
-  },
-  {
    "date": "2026-12-18",
-   "time": "10:00",
-   "title": "Revised UoM Consumer Sentiment",
-   "kind": "other",
+   "time": "11:00",
+   "title": "Panel Discussion: Vice Chair for Supervision Michelle W. Bowman",
+   "kind": "speech",
    "impact": "medium",
-   "src": "ForexFactory week calendar"
-  },
-  {
-   "date": "2026-12-18",
-   "time": "10:00",
-   "title": "Revised UoM Inflation Expectations",
-   "kind": "other",
-   "impact": "medium",
-   "src": "ForexFactory week calendar"
+   "src": "federalreserve.gov calendar"
   },
   {
    "date": "2026-12-24",
@@ -87,6 +56,14 @@
    "kind": "claims",
    "impact": "medium",
    "src": "DOL weekly schedule (derived: every Thursday, Wednesday on a holiday)"
+  },
+  {
+   "date": "2026-12-30",
+   "time": "14:00",
+   "title": "FOMC minutes",
+   "kind": "fomc_minutes",
+   "impact": "high",
+   "src": "federalreserve.gov calendar"
   }
  ],
  "note": "US events that move NQ. High = CPI, jobs report, FOMC, retail sales, GDP / PCE, the Fed Chair. Times ET."

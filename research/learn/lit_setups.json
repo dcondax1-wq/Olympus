@@ -1,19 +1,19 @@
 {
  "v": 1,
  "kind": "lit-setups",
- "built": "2026-12-17 01:51 UTC",
+ "built": "2026-12-18 01:59 UTC",
  "paper_only": true,
  "data_end": "2026-12-16",
- "setups": 8890,
+ "setups": 8894,
  "taken": 643,
  "steps": [
   {
    "step": 0,
    "why": "outside hours",
-   "n": 755,
-   "with_outcome": 245,
+   "n": 756,
+   "with_outcome": 246,
    "won": 105,
-   "avg_r": -0.18
+   "avg_r": -0.182
   },
   {
    "step": 2,
@@ -26,7 +26,7 @@
   {
    "step": 3,
    "why": "no inducement",
-   "n": 2511,
+   "n": 2512,
    "with_outcome": 594,
    "won": 284,
    "avg_r": -0.01
@@ -34,7 +34,7 @@
   {
    "step": 4,
    "why": "displacement too small",
-   "n": 1488,
+   "n": 1489,
    "with_outcome": 467,
    "won": 222,
    "avg_r": 0.014
@@ -42,10 +42,10 @@
   {
    "step": 6,
    "why": "limit not armed",
-   "n": 25,
-   "with_outcome": 25,
-   "won": 17,
-   "avg_r": 0.165
+   "n": 26,
+   "with_outcome": 26,
+   "won": 18,
+   "avg_r": 0.159
   },
   {
    "step": 7,
@@ -206,11 +206,11 @@
      "pf_open": 4.6
     },
     "H2": {
-     "value": -990,
-     "blocked_n": 2,
+     "value": -991,
+     "blocked_n": 3,
      "missed_win_usd": 1107,
      "avoided_loss_usd": 116,
-     "blocked_won": 1,
+     "blocked_won": 2,
      "knock_on_usd": 0,
      "pf_live": 2.3,
      "pf_open": 2.43
@@ -227,7 +227,7 @@
     }
    },
    "verdict": "mixed",
-   "value_total": 3235
+   "value_total": 3234
   },
   {
    "gate": "depth",
@@ -905,6 +905,140 @@
     "sess": "London"
    },
    "words": "12-16 04:20 short: stopped at step 3 (no inducement). setups like it (London, discount, 1.5+, 0.8-1.2, VIX 25+) won 23 of 38, avg +0.38R."
+  },
+  {
+   "day": "2026-12-16",
+   "at": "06:40",
+   "side": "LONG",
+   "step": 6,
+   "why": "limit not armed",
+   "r": 0.003,
+   "usd": null,
+   "would_usd": 1.0,
+   "outcome": "would",
+   "like": {
+    "n": 60,
+    "won": 39,
+    "avg_r": 0.14,
+    "on": [
+     "sess",
+     "tdo",
+     "depth_b",
+     "disp_b"
+    ],
+    "words": "London, premium, 0.5-1.5, 1.2+"
+   },
+   "f": {
+    "depth": 0.745,
+    "disp": 1.787,
+    "idm": 1,
+    "vix_band": "VIX 25+",
+    "tdo": "premium",
+    "sb": false,
+    "sess": "London"
+   },
+   "words": "12-16 06:40 long: stopped at step 6 (limit not armed); would have made +0.003R. setups like it (London, premium, 0.5-1.5, 1.2+) won 39 of 60, avg +0.14R."
+  },
+  {
+   "day": "2026-12-16",
+   "at": "09:25",
+   "side": "SHORT",
+   "step": 4,
+   "why": "displacement too small",
+   "r": null,
+   "usd": null,
+   "would_usd": null,
+   "outcome": "overlapped",
+   "like": {
+    "n": 15,
+    "won": 5,
+    "avg_r": -0.13,
+    "on": [
+     "sess",
+     "tdo",
+     "depth_b",
+     "disp_b",
+     "vix_band"
+    ],
+    "words": "NY AM, discount, 1.5+, <0.8, VIX 25+"
+   },
+   "f": {
+    "depth": 2.444,
+    "disp": 0.761,
+    "idm": 1,
+    "vix_band": "VIX 25+",
+    "tdo": "discount",
+    "sb": false,
+    "sess": "NY AM"
+   },
+   "words": "12-16 09:25 short: stopped at step 4 (displacement too small). setups like it (NY AM, discount, 1.5+, <0.8, VIX 25+) won 5 of 15, avg -0.13R."
+  },
+  {
+   "day": "2026-12-16",
+   "at": "11:50",
+   "side": "LONG",
+   "step": 3,
+   "why": "no inducement",
+   "r": null,
+   "usd": null,
+   "would_usd": null,
+   "outcome": "overlapped",
+   "like": {
+    "n": 67,
+    "won": 36,
+    "avg_r": 0.01,
+    "on": [
+     "sess",
+     "tdo",
+     "depth_b",
+     "disp_b"
+    ],
+    "words": "NY AM, discount, 1.5+, 1.2+"
+   },
+   "f": {
+    "depth": 3.49,
+    "disp": 1.398,
+    "idm": 0,
+    "vix_band": "VIX 25+",
+    "tdo": "discount",
+    "sb": false,
+    "sess": "NY AM"
+   },
+   "words": "12-16 11:50 long: stopped at step 3 (no inducement). setups like it (NY AM, discount, 1.5+, 1.2+) won 36 of 67, avg +0.01R."
+  },
+  {
+   "day": "2026-12-16",
+   "at": "15:35",
+   "side": "SHORT",
+   "step": 0,
+   "why": "outside hours",
+   "r": -0.618,
+   "usd": null,
+   "would_usd": -104.0,
+   "outcome": "would",
+   "like": {
+    "n": 15,
+    "won": 7,
+    "avg_r": -0.41,
+    "on": [
+     "sess",
+     "tdo",
+     "depth_b",
+     "disp_b",
+     "vix_band"
+    ],
+    "words": "NY PM, discount, 1.5+, <0.8, VIX 25+"
+   },
+   "f": {
+    "depth": 4.801,
+    "disp": 0.723,
+    "idm": 1,
+    "vix_band": "VIX 25+",
+    "tdo": "discount",
+    "sb": false,
+    "sess": "NY PM"
+   },
+   "words": "12-16 15:35 short: stopped at step 0 (outside hours); would have made -0.618R. setups like it (NY PM, discount, 1.5+, <0.8, VIX 25+) won 7 of 15, avg -0.41R."
   }
  ],
  "suggestions": [
@@ -913,8 +1047,8 @@
    "words": "displacement >= 0.6 ATR (looser)",
    "status": "watching",
    "already_tested": [
-    "line 100: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
-    "line 122: - **More trades: frequency vs edge (2026-11-25, `more-trades-2026-11-25.md`, `research/moretrades/`, pre-regis"
+    "line 108: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
+    "line 130: - **More trades: frequency vs edge (2026-11-25, `more-trades-2026-11-25.md`, `research/moretrades/`, pre-regis"
    ],
    "delta": {
     "H1": {
@@ -924,16 +1058,16 @@
      "tpw": 3.67
     },
     "H2": {
-     "net": -3409,
+     "net": -3408,
      "pf": 1.6,
      "pf_live": 2.3,
-     "tpw": 3.85
+     "tpw": 3.91
     },
     "2026": {
-     "net": -1174,
+     "net": -1173,
      "pf": 3.13,
      "pf_live": 3.7,
-     "tpw": 3.74
+     "tpw": 3.76
     },
     "2021-25": {
      "net": -16461,
@@ -969,7 +1103,7 @@
     ],
     [
      "2026 H2",
-     -3409
+     -3408
     ]
    ],
    "walk_wins": 1,
@@ -987,7 +1121,7 @@
    "words": "displacement >= 1.0 ATR (stricter)",
    "status": "watching",
    "already_tested": [
-    "line 302: re-fit disp 0.7/0.8/0.9 x BE 1R/1.5R/off x bank 5/8/12R (27) every month / quarter on the trailing 6 / 12 mont"
+    "line 310: re-fit disp 0.7/0.8/0.9 x BE 1R/1.5R/off x bank 5/8/12R (27) every month / quarter on the trailing 6 / 12 mont"
    ],
    "delta": {
     "H1": {
@@ -1060,8 +1194,8 @@
    "words": "sweep >= 0.3 ATR (looser)",
    "status": "watching",
    "already_tested": [
-    "line 100: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
-    "line 122: - **More trades: frequency vs edge (2026-11-25, `more-trades-2026-11-25.md`, `research/moretrades/`, pre-regis"
+    "line 108: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
+    "line 130: - **More trades: frequency vs edge (2026-11-25, `more-trades-2026-11-25.md`, `research/moretrades/`, pre-regis"
    ],
    "delta": {
     "H1": {
@@ -1205,9 +1339,9 @@
    "words": "no inducement needed",
    "status": "watching",
    "already_tested": [
-    "line 100: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
-    "line 122: - **More trades: frequency vs edge (2026-11-25, `more-trades-2026-11-25.md`, `research/moretrades/`, pre-regis",
-    "line 317: held in both periods. \"No inducement\" looked better, but the sample is thin."
+    "line 108: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
+    "line 130: - **More trades: frequency vs edge (2026-11-25, `more-trades-2026-11-25.md`, `research/moretrades/`, pre-regis",
+    "line 325: held in both periods. \"No inducement\" looked better, but the sample is thin."
    ],
    "delta": {
     "H1": {
@@ -1422,7 +1556,7 @@
    "words": "1m CISD within 15 bars",
    "status": "watching",
    "already_tested": [
-    "line 100: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup"
+    "line 108: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup"
    ],
    "delta": {
     "H1": {
@@ -1495,9 +1629,9 @@
    "words": "a 2nd trade a day",
    "status": "watching",
    "already_tested": [
-    "line 4: - 2026-12-15 NIGHT 1215 sessions, one extra NQ session slot on top of the live set (`research/night-1215/sessi",
-    "line 19: - 2026-12-11 WAVE 1211 freq-c more trades from what we have (`research/wave1211/freq-c/`, DESIGN a17e30f0): LI",
-    "line 100: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup"
+    "line 12: - 2026-12-15 NIGHT 1215 sessions, one extra NQ session slot on top of the live set (`research/night-1215/sessi",
+    "line 27: - 2026-12-11 WAVE 1211 freq-c more trades from what we have (`research/wave1211/freq-c/`, DESIGN a17e30f0): LI",
+    "line 108: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup"
    ],
    "delta": {
     "H1": {
@@ -1570,9 +1704,9 @@
    "words": "no Monday rule",
    "status": "watching",
    "already_tested": [
-    "line 100: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
-    "line 131: after a STOP (any / same side / opposite / 30-min cool-off / same level re-swept same session), after BE / TAR",
-    "line 484: CISD window doubled, 00:00-15:55, min target 1.0R, stop 4-120, Monday rule off): none adds money in H1. Loser "
+    "line 108: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
+    "line 139: after a STOP (any / same side / opposite / 30-min cool-off / same level re-swept same session), after BE / TAR",
+    "line 492: CISD window doubled, 00:00-15:55, min target 1.0R, stop 4-120, Monday rule off): none adds money in H1. Loser "
    ],
    "delta": {
     "H1": {
@@ -1645,9 +1779,9 @@
    "words": "only Silver Bullet hours (03-04, 10-11, 14-15 ET)",
    "status": "watching",
    "already_tested": [
-    "line 100: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
-    "line 308: - Published models as taught: ICT 2022, Silver Bullet, Mech/IFVG, continuation, ATM 5m/1m with a sharp V (0.2\u2013",
-    "line 548: `research/lab/popular_ict.json`, rules pre-registered in `research/writeups/specs/popular-ict-2026-11-23.md`):"
+    "line 108: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
+    "line 316: - Published models as taught: ICT 2022, Silver Bullet, Mech/IFVG, continuation, ATM 5m/1m with a sharp V (0.2\u2013",
+    "line 556: `research/lab/popular_ict.json`, rules pre-registered in `research/writeups/specs/popular-ict-2026-11-23.md`):"
    ],
    "delta": {
     "H1": {
@@ -1720,9 +1854,9 @@
    "words": "only on the True Day Open side (longs below, shorts above)",
    "status": "watching",
    "already_tested": [
-    "line 100: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
-    "line 559: `research/ictlab/`, rules pre-registered in `research/ictlab/DESIGN.md`):** Quarterly Theory (TDO / TSO / 90 /",
-    "line 565: fail rate: LIT x1.5 on the True Day Open side (+$27.8k, 2026 eval fail 1% -> 20%) and ATLAS x1.5 in SB hours ("
+    "line 108: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
+    "line 567: `research/ictlab/`, rules pre-registered in `research/ictlab/DESIGN.md`):** Quarterly Theory (TDO / TSO / 90 /",
+    "line 573: fail rate: LIT x1.5 on the True Day Open side (+$27.8k, 2026 eval fail 1% -> 20%) and ATLAS x1.5 in SB hours ("
    ],
    "delta": {
     "H1": {
@@ -1795,9 +1929,9 @@
    "words": "no trade when the prior VIX close >= 25",
    "status": "watching",
    "already_tested": [
-    "line 100: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
-    "line 113: - **LIT high-VIX downtrend (2026-11-24, `lit-vix-downtrend-2026-11-24.md`, `research/litvix/`, pre-registered ",
-    "line 613: - 2026-12-15 Regime-gated TREND family (research/day-1215-regime-trend/, pre-registered DESIGN.md 45b7120f1, w"
+    "line 108: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
+    "line 121: - **LIT high-VIX downtrend (2026-11-24, `lit-vix-downtrend-2026-11-24.md`, `research/litvix/`, pre-registered ",
+    "line 621: - 2026-12-15 Regime-gated TREND family (research/day-1215-regime-trend/, pre-registered DESIGN.md 45b7120f1, w"
    ],
    "delta": {
     "H1": {

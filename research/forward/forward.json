@@ -1,6 +1,6 @@
 {
  "v": 1,
- "built": "2026-12-17 01:52 UTC",
+ "built": "2026-12-18 01:59 UTC",
  "design": "research/forward/DESIGN.md",
  "fwd_from": "2026-11-23",
  "data_end": "2026-12-16",
@@ -27,10 +27,10 @@
      "2026-10-22"
     ]
    },
-   "n": 2,
-   "mean": 1.1322,
-   "sum": 2.26,
-   "z": 0.72,
+   "n": 3,
+   "mean": 0.4159,
+   "sum": 1.25,
+   "z": 0.22,
    "status": "watching",
    "days_in": 18,
    "events": [
@@ -45,6 +45,13 @@
      "day": "2026-12-11",
      "t": 1797001200,
      "v": -1.0204,
+     "side": -1,
+     "exit": "STOP"
+    },
+    {
+     "day": "2026-12-16",
+     "t": 1797433500,
+     "v": -1.0169,
      "side": -1,
      "exit": "STOP"
     }
@@ -186,10 +193,10 @@
      "2026-11-20"
     ]
    },
-   "n": 8,
-   "mean": -0.1396,
-   "sum": -1.12,
-   "z": -0.51,
+   "n": 10,
+   "mean": -0.3117,
+   "sum": -3.12,
+   "z": -0.92,
    "status": "watching",
    "days_in": 18,
    "events": [
@@ -240,6 +247,18 @@
      "t": 1797366600,
      "v": 0.6964,
      "side": -1
+    },
+    {
+     "day": "2026-12-16",
+     "t": 1797438600,
+     "v": -1.0,
+     "side": -1
+    },
+    {
+     "day": "2026-12-16",
+     "t": 1797453000,
+     "v": -1.0,
+     "side": 1
     }
    ],
    "error": null
@@ -442,7 +461,7 @@
   "later_need": 15,
   "line": "Order flow ladder step 0 (paper forward): watching. 0 / 30 forward trades, +0.00R avg (needs >= +0.20R). Forward so far: 0 trades, 0 won, +0.0R (1 micro $+0).",
   "sources": [],
-  "built": "2026-12-17 01:52 UTC"
+  "built": "2026-12-18 01:59 UTC"
  },
  "of_confluence": {
   "fwd_from": "2026-11-28",

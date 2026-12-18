@@ -1,6 +1,6 @@
 {
  "v": 1,
- "day": "2026-12-16",
+ "day": "2026-12-17",
  "bias": "NEUTRAL",
  "conf": 20,
  "placeholder": true,
@@ -10,13 +10,13 @@
    "name": "Daily trend",
    "says": "SHORT",
    "weight": 1,
-   "why": "closed 881 pts below its 10-day average"
+   "why": "closed 271 pts below its 10-day average"
   },
   {
    "name": "Overnight direction",
    "says": "NEUTRAL",
    "weight": 1,
-   "why": "overnight moved +3 pts"
+   "why": "overnight moved +0 pts"
   },
   {
    "name": "Overnight liquidity taken",
@@ -26,17 +26,17 @@
   }
  ],
  "draw": {
-  "level": 26004.25,
-  "name": "PDL",
-  "side": "below",
-  "pts": 4
+  "level": 26646.75,
+  "name": "PDH",
+  "side": "above",
+  "pts": 147
  },
- "made": "2026-12-17T01:53:57Z",
- "data_through": "2026-12-15",
+ "made": "2026-12-18T02:02:33Z",
+ "data_through": "2026-12-16",
  "track": {
   "last20": {
-   "hit": 4,
-   "n": 5,
+   "hit": 3,
+   "n": 4,
    "days": 20
   }
  }
