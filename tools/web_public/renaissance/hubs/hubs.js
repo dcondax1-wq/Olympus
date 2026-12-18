@@ -192,7 +192,7 @@ function place(S, tags, cam) {
   for (const g of tags) {
     if (g.hide) { if (g.on) { g.el.classList.remove('is-on'); g.on = false; } continue; }
     _v.copy(g.p).project(cam);
-    const vis = _v.z < 1 && Math.abs(_v.x) < 1.05 && Math.abs(_v.y) < 1.05;
+    const vis = _v.z < 1 && Math.abs(_v.x) < 1.8 && Math.abs(_v.y) < 1.05;   // a little off the side: held at the edge (like a price axis)
     if (vis) {
       const x = (_v.x * 0.5 + 0.5) * S.w, y = (-_v.y * 0.5 + 0.5) * S.h;
       if (g.w == null) g.w = g.el.offsetWidth || 0;

@@ -126,7 +126,7 @@ const hub = {
       const em = new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
       scene.add(new THREE.Line(eg, em));
       const el = ctx.tag('<b>' + L.k.toUpperCase() + '</b> <i>' + H.pts(L.px) + '</i>', SIDE[L.side] || SIDE.mid);
-      const g = { el, p: new THREE.Vector3(-xr, y, zf), hide: true }; tags.push(g);
+      const g = { el, p: new THREE.Vector3(-WX * 0.18, y, zf), hide: true }; tags.push(g);
       planes.push({ pm, em, g });
     }
 
