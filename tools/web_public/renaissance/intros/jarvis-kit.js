@@ -124,7 +124,7 @@ async function loadData(ms) {
 }
 /** the few real facts an intro may show; null fields are never drawn */
 function facts(m, d) {
-  const F = { has: !!(m && m.has), boot: null, systems: null, bot: null, armed: null, price: null, arcs: [], lit: null, atlas: null, age: null };
+  const F = { has: !!(m && m.has), boot: null, systems: null, bot: null, armed: null, price: null, arcs: [], age: null };   // no account money
   if (!m) return F;
   F.boot = d && d.boot ? String(d.boot) : null;
   const ops = m.ops || {};
@@ -138,12 +138,10 @@ function facts(m, d) {
   }
   if (m.nq && numOk(m.nq.price)) F.price = m.nq.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   if (m.pc && numOk(m.pc.age)) F.age = m.pc.age;
-  if (d && Array.isArray(d.arcs)) F.arcs = d.arcs.map((a) => ({ k: a.k, v: numOk(a.v) ? a.v : 0, tone: a.tone, mark: numOk(a.mark) ? a.mark : null, off: a.tone === 'off' }));
-  if (m.lit && numOk(m.lit.balance)) F.lit = { balance: m.lit.balance, toGo: numOk(m.lit.toGo) ? m.lit.toGo : null };
-  if (m.atlas && numOk(m.atlas.profit)) F.atlas = { profit: m.atlas.profit, toGo: numOk(m.atlas.toGo) ? m.atlas.toGo : null };
+  /* no account money in a film (owner 2026-12-18: balances, room, to-pass show on the dashboards only): the HUD's live arcs (room, the pass
+     mark, ATLAS to its payout) are left for the page itself, so the film's arcs stay empty tracks and the page fills them when it shows */
   return F;
 }
-export const usd = (x, sign) => { if (!numOk(x)) return ''; const a = Math.round(Math.abs(x)); return (x < 0 && a ? '−' : sign && x > 0 && a ? '+' : '') + '$' + a.toLocaleString('en-US'); };
 
 /* ------------------------------------------------------------------ where the HUD's reactor is (the hand-off target) */
 function hudTarget(w, h) {

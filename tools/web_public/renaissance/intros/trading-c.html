@@ -10,7 +10,7 @@
      film needs is fetched in parallel (modulepreload) instead of one level after another; names.js no longer holds the parser -->
 <script>window.__introGet = {}; try { window.__introGet['nq/dataroom.json'] = fetch('../../nq/dataroom.json?m=' + Math.floor(Date.now() / 300000)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { /* the kit fetches it */ }</script>
 <link rel="modulepreload" href="../../jarvis/three.module.min.js" fetchpriority="high">
-<link rel="modulepreload" href="trading-kit.js?v=2">
+<link rel="modulepreload" href="trading-kit.js?v=3">
 <link rel="modulepreload" href="../../olympus/three-addons/EffectComposer.js">
 <link rel="modulepreload" href="../../olympus/three-addons/RenderPass.js">
 <link rel="modulepreload" href="../../olympus/three-addons/UnrealBloomPass.js">
@@ -27,11 +27,12 @@
 </head>
 <!-- Trading intro example C, "Five bots wake" (day-1217-intro-trading): yesterday's real NQ minute closes draw as one glowing ring around the live
      price; then every account the PC runs switches on as its own light, one by one, in its REAL state (armed, on but not armed, off, in a trade)
-     with an arc for its real progress to its goal; then the lights fly together into one dot where the Trading page's bot light sits.
-     Engine: trading-kit.js. Real data only (nq/dataroom.json + the PC's live report through ren-live.js: price, per-account on / armed, profit). -->
+     with a quiet ring (no money: balances, profit, room and to-pass show on the dashboards only, never in a film, owner 2026-12-18); then the
+     lights fly together into one dot where the Trading page's bot light sits.
+     Engine: trading-kit.js. Real data only (nq/dataroom.json + the PC's live report through ren-live.js: price, per-account on / armed). -->
 <body>
 <script type="module">
-import { run, THREE, H } from './trading-kit.js?v=2';
+import { run, THREE, H } from './trading-kit.js?v=3';
 
 const DUR = 4.3;
 run({ id: 'trading-c', dur: DUR, veilUnder: true, build(ctx) {
@@ -75,8 +76,8 @@ run({ id: 'trading-c', dur: DUR, veilUnder: true, build(ctx) {
     const g = new THREE.Group(); g.position.copy(p); scene.add(g);
     const core = H.sprite(st.c, 0.2, 0), bloom = H.sprite(st.c, 0.8, 0), flash = H.sprite(0xffffff, 0.5, 0);
     g.add(bloom, core, flash);
-    /* the arc: real progress to its goal (profit / goal); a loss draws in pink the other way */
-    const ar = rowH * 0.36 * (2 * halfH() / ctx.h), fr = b.profit != null && b.goal ? H.clamp(b.profit / b.goal, -1, 1) : null;
+    /* the ring: a quiet track only. No progress arc: an account's profit, room and to-pass show on the dashboards, never in a film */
+    const ar = rowH * 0.36 * (2 * halfH() / ctx.h), fr = null;
     const base = []; for (let k = 0; k <= 64; k++) { const q = Math.PI / 2 - k / 64 * Math.PI * 2; base.push(new THREE.Vector3(Math.cos(q) * ar, Math.sin(q) * ar, 0)); }
     const track = H.line(base, { width: 1.2, color: 0x4a4a56, gain: 1 }); g.add(track);
     let arc = null;
@@ -86,7 +87,7 @@ run({ id: 'trading-c', dur: DUR, veilUnder: true, build(ctx) {
       arc = H.line(pts, { width: 2.6, color: fr > 0 ? st.c : 0xff4fa0, gain: 1.6 }); g.add(arc);
     }
     const name = ctx.tx(b.name, 'font: 500 15px/1.2 Inter, system-ui, sans-serif; color: #f4f2f8;');
-    const words = [st.w, b.profit != null ? (b.profit >= 0 ? '+' : '') + H.usd(b.profit) + (b.funded ? ' profit' : ' so far') : '', b.room != null ? H.usd(b.room) + ' room' : ''].filter(Boolean).join(' · ');
+    const words = st.w;                                                       // its state only: no $ in a film (owner 2026-12-18)
     const sub = ctx.tx(words, `font: 400 13px/1.2 Inter, system-ui, sans-serif; color: ${b.on ? '#c9c4d6' : '#a3a3ad'};`);
     lights.push({ b, st, g, p, sx, sy, core, bloom, flash, track, arc, name, sub, at: 1.0 + i * 0.27 });
   });

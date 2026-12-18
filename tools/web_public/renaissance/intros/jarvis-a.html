@@ -144,7 +144,7 @@ run({
     });
     const rings = new THREE.Mesh(rg, ringM); rings.frustumCulled = false; rig.add(rings);
 
-    /* ---------------------------------------------------------------- the live arcs: filled from the HUD's own numbers (real; none = none).
+    /* ---------------------------------------------------------------- the live arcs: the kit gives none (no account money in a film), so this stays empty.
        The material exists from the start (compiled in the kit's warm-up), so numbers that land while the film plays only swap the shape in
        (a new shader then cost a visible hitch mid-film) */
     const fillM = new THREE.ShaderMaterial({ uniforms: { uK: { value: 0 } },

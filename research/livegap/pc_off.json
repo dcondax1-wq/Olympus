@@ -2,7 +2,10 @@
  "v": 1,
  "about": "Days (ET) the owner switched the PC off on purpose: tools/claude_watch shows 'PC off today on purpose' instead of a silent-PC alarm. Add a day only on the owner's word.",
  "days": [
-  "2026-12-16"
+  "2026-12-16",
+  "2026-12-18",
+  "2026-12-19",
+  "2026-12-20"
  ],
- "why": "owner turned it off for the day"
+ "why": "owner turned it off for the day (12-16); owner 12-18 09:00 ET: 'PC is off for the weekend, I'm completely fine with that' (Fri 12-18 to Sun 12-20)"
 }

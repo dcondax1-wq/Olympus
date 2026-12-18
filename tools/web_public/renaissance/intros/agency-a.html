@@ -9,7 +9,7 @@
      tells the website pipeline in four beats, with the page's own numbers (agency_bot.json through agencybotcore.buildModel, or the
      page's own model when it is already up): a scan ring passes over the area and every local business on the bot's list appears as a
      dot (1 dot = N businesses, said on screen); the ones with no website turn indigo and gather into one block; the drafts waiting for
-     the owner's OK lift out of it, one mark each; they drop into the first-year total if all sign. Then the card shrinks into the
+     the owner's OK lift out of it, one mark each (no $ beat: money shows on the dashboards only, owner 2026-12-18). Then the card shrinks into the
      page's own status card, in its place, and the intro dissolves into the page. Theme-native, dark and light. Kit: dash-kit.js. -->
 <style>html,body{margin:0;height:100%;overflow:hidden}</style>
 <link rel="modulepreload" href="dash-kit.js">
@@ -96,7 +96,7 @@ function build(ctx, D) {
   /* ---- the beats (s) */
   const nCount = D.waiting > 0 ? D.waiting : D.open, nMarks = Math.min(12, nCount);
   const tB1 = 0.28, tB2 = nNone > 0 ? 1.0 : null, tB3 = nMarks > 0 ? (tB2 != null ? 1.92 : 1.0) : null;
-  const tB4 = tB3 != null && D.firstYear > 0 ? tB3 + 0.7 : null;
+  const tB4 = null;                                                           // no money beat in a film: the page shows the forecast (owner 2026-12-18)
   const TO = tB4 != null ? tB4 + 0.84 : tB3 != null ? tB3 + 0.8 : tB2 != null ? tB2 + 1.0 : 1.45;
   const TL0 = TO + 0.05, TL1 = TL0 + 0.43, dur = TL1 + 0.12 + OUT;
 
@@ -144,8 +144,6 @@ function build(ctx, D) {
     const w = D.waiting > 0 ? (nCount === 1 ? 'draft' : 'drafts') + ' waiting for your OK' : 'open lead' + (nCount === 1 ? '' : 's');
     B.push({ t: tB3, num: ov.num(fmt(nCount), NUM(C.hot), 48).size(), cap: ov.txt(w, CAP).size(), sub: ov.txt('The bot wrote them \u00b7 you approve and send', SUB).size() });
   }
-  if (tB4 != null) B.push({ t: tB4, num: ov.num(AG.money(D.firstYear), NUM(C.text), 48).size(), cap: ov.txt(`first year, if all ${D.open} sign`, CAP).size(),
-    sub: D.forecast != null ? ov.txt(`forecast ${AG.money(D.forecast)} \u00b7 not money yet`, SUB).size() : null });
   B.forEach((b, i) => { b.end = i + 1 < B.length ? B[i + 1].t : TO; });
   const legend = ov.txt(`1 dot = ${fmt(unit)} business${unit === 1 ? '' : 'es'}`, SUB).size();
   const legEnd = tB3 != null ? tB3 : TO;

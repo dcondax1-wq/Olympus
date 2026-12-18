@@ -12,6 +12,9 @@ b. intro.js: listens only to its own frame on this origin, gives the page back (
 c. every intro (intros/*.html + the kits): only local files (no outside host but the planner's Google font), says intro-start / intro-done to location.origin,
    never loads theme.js (the theme comes from the page as ?theme=), no hidden bot name, no account-like number, no secrets.
 d. under a film the page's own endless motion holds still (renaissance/hud.js loops, the JARVIS HUD): one frame, then nothing till the end.
+e. no account money in a film (owner 2026-12-18: "The effects should not show any of my live balances / to pass numbers. Only the dashboards
+   itself should show it."): no intro or kit formats dollars, Trading draws no progress arc, Money no total / rows / payout beat,
+   Agency no first-year beat, the JARVIS kit hands the film no account arcs.
 """
 import os
 import re
@@ -76,6 +79,27 @@ def static():
           and "oly-intro-on" in jh and "H.frames && held()" in jh and "attributeFilter: ['data-scheme', 'class']" in jh)
 
 
+def no_money():
+    """e. the films show no account money: names and states only; the dashboards show the numbers."""
+    files = sorted(f for f in os.listdir(os.path.join(REN, "intros")) if f.endswith((".html", ".js")))
+    bad = []
+    for f in files:
+        t = read("intros", f)
+        hits = re.findall(r"\b(?:usd|money)\s*\(|['\"`]\$['\"`]\s*\+|\$\{\s*(?:[\w.]+\.)?(?:profit|room|toGo|balance|total|firstYear|forecast)\b", t)
+        if hits:
+            bad.append((f, hits[:3]))
+    tc, ma, ag, jk = read("intros", "trading-c.html"), read("intros", "money-a.html"), read("intros", "agency-a.html"), read("intros", "jarvis-kit.js")
+    check(f"e. no account money in any film ({len(files)} files): nothing formats dollars or prints profit / room / to-go / balance / totals",
+          not bad, bad[:6])
+    check("e. Trading: each light says its state only (no profit / room words) and draws no progress arc",
+          "fr = null" in tc and "const words = st.w;" in tc and "b.profit" not in tc and "b.room" not in tc)
+    check("e. Money: no total, no per-account values, no payout beat; names only from the page's own file",
+          "numA" not in ma and "payGL" not in ma and "F.money" not in ma and "fincore" not in ma and "return { items: items.slice(0, 6), n: items.length }" in ma)
+    check("e. Agency: no first-year / forecast beat", "const tB4 = null;" in ag and "AG.money" not in ag)
+    check("e. JARVIS kit: no account arcs, balance or to-go handed to the film", "d.arcs" not in jk and "F.lit" not in jk and "F.atlas" not in jk)
+
+
 if __name__ == "__main__":
     static()
+    no_money()
     AK.finish()
