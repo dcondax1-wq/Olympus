@@ -156,6 +156,8 @@ body.pl.wc :focus-visible { outline: 2px solid var(--wc-focus-ring); outline-off
 .wc .wc-datebar { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: var(--wc-s1); margin: var(--wc-s1) 0 0; min-height: 44px; }
 .wc .wc-datebar button.nav { position: static; width: 44px; height: 44px; margin: 0; padding: 0; display: grid; place-items: center; border: 1px solid var(--wc-border); background: var(--wc-surface); color: var(--wc-text); border-radius: 12px; }   /* .nav: plan.css's old sticky bar rule is reset here */
 .wc .wc-datebar button.nav:active { background: var(--wc-surface2); }
+.wc .wc-datebar button.nav { box-shadow: var(--wc-shadow); transition: transform .2s cubic-bezier(.2, .8, .2, 1); }
+.wc .wc-datebar button.nav:active { transform: scale(.97); }
 .wc .wc-datebar button.nav svg { width: 20px; height: 20px; stroke-width: 2; }
 .wc .wc-datebar .lbl { display: flex; flex-direction: column; align-items: center; gap: 0; min-width: 0; }
 .wc .wc-datebar .lbl b { font-size: var(--wc-fs-range); line-height: 24px; font-weight: 650; letter-spacing: -0.005em; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -612,6 +614,10 @@ html.oly-off .wc-hero *, html.oly-off .wc-hero { animation: none !important; }
   min-height: 52px; min-width: 52px; padding: 0 var(--wc-s4) 0 var(--wc-s3); border: 0; border-radius: 26px; background: var(--wc-blue); color: var(--wc-on-blue); font: inherit;
   font-size: var(--wc-fs-row); font-weight: 650; box-shadow: 0 4px 14px rgba(16, 16, 16, .18), 0 1px 3px rgba(16, 16, 16, .12); }
 .wc-fab svg { width: 24px; height: 24px; stroke-width: 2.2; }
+/* the Add button as a small glass-lit object (day-1218-planner): a light along its top edge, a slightly deeper base (darker only, so
+   its white label keeps its contrast) and a soft accent shadow under it */
+.wc-fab { background-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, .12));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 10px 24px -8px rgba(50, 109, 152, .55), 0 2px 6px rgba(16, 24, 40, .16); }
 .wc-fab:active { transform: scale(.97); }
 .wc-fab { transition: transform .22s var(--ease), opacity .22s var(--ease); }
 /* scrolling down: it tucks away so it never sits on a row you are reaching for; scrolling up or at the end of the page it is back */
@@ -665,7 +671,7 @@ body.wc .bl-pill { box-shadow: 0 0 0 1px var(--wc-border); --bl-line: var(--wc-b
 /* the "black" chip is the strongest neutral: at night a white chip with dark ink */
 :root[data-theme="dark"] body.wc .wc-chip.black { color: var(--wc-bg); }
 /* shadows that lift a layer have to be deeper on a black page */
-:root[data-theme="dark"] body.wc .wc-fab { box-shadow: 0 6px 18px rgba(0, 0, 0, .55), 0 1px 3px rgba(0, 0, 0, .5); }
+:root[data-theme="dark"] body.wc .wc-fab { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 12px 26px -8px rgba(0, 0, 0, .7), 0 8px 22px -10px rgba(59, 123, 176, .7); }
 :root[data-theme="dark"] body.wc dialog.sheet { border-top-color: var(--wc-edge); box-shadow: 0 -12px 40px rgba(0, 0, 0, .6); }
 :root[data-theme="dark"] body.wc .wc-seg button[aria-pressed="true"], :root[data-theme="dark"] body.wc .seg button[aria-pressed="true"],
 :root[data-theme="dark"] body.wc .tabs button[aria-current="page"] { box-shadow: 0 0 0 1px var(--wc-edge), 0 1px 2px rgba(0, 0, 0, .4); }

@@ -159,8 +159,9 @@ check measures each control's own box).
   `holdRender(ms)` delays the next `commit()` redraw by 260 ms; the save is immediate. A refused action (no redraw) puts the box back.
 - **Depth**: `--wc-shadow` is a layered shadow in both themes; `--wc-elev-hero` lifts the hero; section icons sit in a tinted badge; the
   selected day of `.wc-strip` is raised; the planner nav has one sliding indicator (`.wc-dnav-ind`, planner.js `navInd`); sections rise in
-  turn on a route change. New tokens (both theme blocks): `--wc-elev-hero --wc-hero-glow --wc-hero-trk --wc-hero-lit --wc-hero-sh --wc-sheen
-  --wc-bead-rim --wc-glow1 --wc-glow2 --wc-ind --wc-ind-line`.
+  turn on a route change; the Add button is glass-lit (top-edge light, accent shadow; its gradient only darkens, so "Add" keeps 4.5:1) and
+  the date bar's day buttons are lifted and press in. New tokens (both theme blocks): `--wc-elev-hero --wc-hero-glow --wc-hero-trk
+  --wc-hero-lit --wc-hero-sh --wc-sheen --wc-bead-rim --wc-glow1 --wc-glow2 --wc-ind --wc-ind-line`.
 
 ## New core helpers (plancore.js)
 
