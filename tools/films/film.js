@@ -2,7 +2,10 @@
 // Look: black, gold #f1c14b, mint #77db89, neon pink #ff3d9a, cyan #3de1ff. No purple, no serif (Olympus look rules).
 import * as THREE from './three.module.min.js';
 export { THREE };
-export const W = 1080, H = 1920;
+// ?h=2352: a taller frame of the same width (owner 12-18 'the sizing is wrong': iPhone 16 Pro = 402 x 874 = 1080 x 2348; a 1080 x 1920
+// film cover-cropped there lost 9 % at each side and cut the OLYMPUS logo). The camera keeps the same SIDE framing (taller view, nothing cut).
+const _H = +new URLSearchParams(location.search).get('h');
+export const W = 1080, H = _H >= 1920 && _H <= 2608 ? Math.round(_H / 16) * 16 : 1920;
 export const C = { gold: new THREE.Color('#f1c14b'), mint: new THREE.Color('#77db89'), pink: new THREE.Color('#ff3d9a'), cyan: new THREE.Color('#3de1ff'), white: new THREE.Color('#ffffff') };
 
 export function rng(seed) {
@@ -68,9 +71,10 @@ export function glowLines(nSeg, opts = {}) {
 export function stage(canvas, fov = 42) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
   r.setPixelRatio(1); r.setSize(W, H, false); r.setClearColor(0x000000, 1);
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
   r.outputColorSpace = THREE.LinearSRGBColorSpace;
   const scene = new THREE.Scene();
-  const cam = new THREE.PerspectiveCamera(fov, W / H, 0.1, 2000);
+  const cam = new THREE.PerspectiveCamera(H === 1920 ? fov : 2 * Math.atan(Math.tan(fov * Math.PI / 360) * H / 1920) * 180 / Math.PI, W / H, 0.1, 2000);
   const rt = (w, h, s = 0) => new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: s });
   const full = rt(W, H, 4), a = rt(W / 4, H / 4), b = rt(W / 4, H / 4), a2 = rt(W / 8, H / 8), b2 = rt(W / 8, H / 8), s1 = rt(W / 8, H / 16), s2 = rt(W / 8, H / 16);
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
@@ -94,7 +98,7 @@ export function stage(canvas, fov = 42) {
         c += texture2D(sk, vUv).rgb * streak * vec3(0.55, 0.8, 1.15);   // anamorphic streak (cinema lens)
         c = c / (1.0 + c * 0.18);                                   // soft shoulder: hot cores stay white, no clipping bands
         c *= mix(1.0, smoothstep(0.62, 0.05, r2 * 1.6), vig);       // vignette
-        vec2 da = (vUv - fc) * vec2(1.0, 1.7778); float ra = dot(da, da);    // aspect-true distance (round burst on a tall frame)
+        vec2 da = (vUv - fc) * vec2(1.0, ${(H / W).toFixed(4)}); float ra = dot(da, da);    // aspect-true distance (round burst on a tall frame)
         c += flash * vec3(1.0, 0.93, 0.8) * (exp(-ra * 60.0) * 1.6 + exp(-ra * 8.0) * 0.25);   // flash core + soft bloom
         c += flash * vec3(0.75, 0.9, 1.0) * exp(-da.y * da.y * 2500.0) * exp(-da.x * da.x * 1.5) * 1.2;  // horizontal lens line
         c += (h(vUv * 1000.0) - 0.5) * 0.045;                        // film grain
@@ -132,20 +136,20 @@ export function title(main = 'OLYMPUS', sub = 'NQ · TRADING HQ', accent = '#f1c
   Object.assign(el.style, { position: 'absolute', left: '0', right: '0', top: '0', bottom: '0', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' });
   const tt = el.children[0], tb = el.children[1], ts = el.children[2];
   tt.textContent = main; ts.textContent = sub;
-  Object.assign(tt.style, { font: '200 128px "Inter Display", Inter, sans-serif', color: '#fff', whiteSpace: 'nowrap', textShadow: `0 0 18px ${accent}, 0 0 60px ${accent}aa, 0 0 140px ${accent}66` });
+  Object.assign(tt.style, { font: '200 112px "Inter Display", Inter, sans-serif', color: '#fff', whiteSpace: 'nowrap', textShadow: `0 0 18px ${accent}, 0 0 60px ${accent}aa, 0 0 140px ${accent}66` });
   Object.assign(tb.style, { height: '3px', marginTop: '34px', background: `linear-gradient(90deg, transparent, ${accent}, #fff, ${accent}, transparent)`, boxShadow: `0 0 24px ${accent}` });
   Object.assign(ts.style, { font: '500 34px Inter, sans-serif', color: '#77db89', letterSpacing: '0.42em', marginTop: '30px', paddingLeft: '0.42em', textShadow: '0 0 16px #77db8999' });
   document.body.appendChild(el);
   return (k, y = 0) => {   // k 0..1 reveal
     const a = ease.out(seg(k, 0, 0.55)), b = ease.inOut(seg(k, 0.25, 0.9)), c = ease.out(seg(k, 0.5, 1));
-    tt.style.opacity = a; tt.style.letterSpacing = mix(0.95, 0.38, ease.out(seg(k, 0, 1))) + 'em'; tt.style.paddingLeft = tt.style.letterSpacing;
+    tt.style.opacity = a; tt.style.letterSpacing = mix(0.7, 0.34, ease.out(seg(k, 0, 1))) + 'em'; tt.style.paddingLeft = tt.style.letterSpacing;
     tt.style.filter = `blur(${mix(14, 0, a)}px)`; tt.style.transform = `translateY(${y}px) scale(${mix(1.12, 1, ease.out(seg(k, 0, 1)))})`;
-    tb.style.width = mix(0, 640, b) + 'px'; tb.style.opacity = b; tb.style.transform = `translateY(${y}px)`;
+    tb.style.width = mix(0, 560, b) + 'px'; tb.style.opacity = b; tb.style.transform = `translateY(${y}px)`;
     ts.style.opacity = c; ts.style.transform = `translateY(${y + mix(18, 0, c)}px)`;
   };
 }
 
 export function page(F) {
-  document.body.style.cssText = 'margin:0;background:#000;width:1080px;height:1920px;overflow:hidden;position:relative';
+  document.body.style.cssText = `margin:0;background:#000;width:${W}px;height:${H}px;overflow:hidden;position:relative`;
   window.F = F; window.READY = true;
 }

@@ -93,7 +93,7 @@
 // second, liveview, live_panel, main.js subtitles. OTHER_APPS unchanged.
 // v270 (2026-12-08, Project Omega): + 'omega/' + 'research/' (hub.json, now published) in OTHER_APPS (the new Immersive screens: Titan, Capital, Prometheus, ...;
 // network first through the app cache like world/ and brain/).
-const CACHE = 'le-public-v340';
+const CACHE = 'le-public-v341';
 const NAV_WAIT_MS = 3500;
 const PAGE_WAIT_MS = 2000;   // any other page a person opens: the site gets 2 s, then the saved copy (12-18, below)
 let SLOW_UNTIL = 0;       // the site was just slow (the page waited NAV_WAIT_MS): data.json / home.json then wait 0.4 s, not 3.5 s
@@ -131,10 +131,10 @@ const OFFLINE = '<!doctype html><html lang="en"><head><meta charset="utf-8"><met
 const offlinePage = () => new Response(OFFLINE, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
 const flagged = (hit) => hit.blob().then((b) => { const h = new Headers(hit.headers); h.set('x-le-cache', '1'); return new Response(b, { status: 200, headers: h }); });
 const older = (req) => caches.open(CACHE).then((c) => c.match(req, { ignoreSearch: true })).catch(() => undefined);
-// THE OPENING FILM (owner 12-17) and the reel after it (12-18): renaissance/assets/olympus-cascade*.mp4 / .webp, olympus-reel*.mp4 are left to the browser (never answered or stored
+// THE OPENING FILM (owner 12-17), the one-film intro (12-18) and its song: renaissance/assets/olympus-cascade*.mp4 / .webp, olympus-intro*.mp4, olympus-song*.m4a are left to the browser (never answered or stored
 // here): Home keeps its own saved copy (Cache API 'le-film-v1', read as a blob: URL, so no byte-range answer is ever built here; an
 // iPhone is picky about those). 'le-film-v1' is not 'le-public-*', so a version bump never deletes it.
-const isFilm = (url) => /^\/(?:[\w.-]+\/)*renaissance\/assets\/olympus-(?:cascade|reel)[\w.-]*\.(?:mp4|webp)$/.test(url.pathname);
+const isFilm = (url) => /^\/(?:[\w.-]+\/)*renaissance\/assets\/olympus-(?:cascade|reel|intro|song)[\w.-]*\.(?:mp4|webp|m4a)$/.test(url.pathname);
 self.addEventListener('fetch', (e) => {
   const req = e.request, url = new URL(req.url);
   // live.json (live.js: the PC's minute-by-minute file on api.github.com / raw.githubusercontent.com) is network-only:
