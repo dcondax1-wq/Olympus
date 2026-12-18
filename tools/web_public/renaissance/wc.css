@@ -23,7 +23,7 @@
   --wc-lh-row: 24px; --wc-lh-meta: 21px; --wc-lh-p: 21px; --wc-lh-title: 26px;
   /* spacing scale + layout */
   --wc-s1: 4px; --wc-s2: 8px; --wc-s3: 12px; --wc-s4: 16px; --wc-s5: 24px; --wc-s6: 32px;
-  --wc-pad: 16px; --wc-gap: 12px; --wc-row: 48px; --wc-hit: 44px; --wc-r: 14px; --wc-r-s: 10px;
+  --wc-pad: 16px; --wc-gap: 12px; --wc-row: 48px; --wc-hit: 44px; --wc-r: 16px; --wc-r-s: 10px;
   /* colours: page, cards, ink. --wc-blue is the ONE accent; green / amber / red are status only, with darker text twins (-t) and light
      backgrounds (-l) */
   --wc-bg: #FAFAFA; --wc-surface: #FFFFFF; --wc-surface2: #F3F4F5; --wc-text: #111111; --wc-text2: #60656C; --wc-black: #101010;
@@ -34,7 +34,14 @@
   --wc-red: #B85C5C; --wc-red-t: #A04848; --wc-red-l: #F8ECEC;
   /* a ticked box / done badge (white tick on it), the selected part of a segmented switch */
   --wc-done: var(--wc-green-t); --wc-raise: var(--wc-surface);
-  --wc-nav-bg: rgba(250, 250, 250, .96); --wc-shadow: 0 1px 2px rgba(16, 16, 16, .04), 0 1px 1px rgba(16, 16, 16, .02);
+  --wc-nav-bg: rgba(250, 250, 250, .96);
+  /* depth (day-1218-planner, owner 12-18 "think millionaire"): every card's layered shadow (a contact line, a soft lift, a long falloff), the
+     hero's deeper lift with a hint of the accent, and the day arc's parts (wchero.js): the glow under it, its glass groove and the light along
+     the groove's top, its floating shadow, the sheen that follows a touch, the bead's rim */
+  --wc-shadow: 0 1px 1px rgba(16, 24, 40, .03), 0 2px 6px -1px rgba(16, 24, 40, .05), 0 12px 24px -14px rgba(16, 24, 40, .12);
+  --wc-elev-hero: 0 1px 2px rgba(16, 24, 40, .05), 0 14px 30px -12px rgba(16, 24, 40, .14), 0 34px 64px -34px rgba(50, 109, 152, .40);
+  --wc-hero-glow: rgba(50, 109, 152, .10); --wc-hero-trk: #E3E6EA; --wc-hero-lit: rgba(255, 255, 255, .95); --wc-hero-sh: rgba(20, 40, 60, .22);
+  --wc-sheen: rgba(255, 255, 255, .6); --wc-bead-rim: #1F4F75; --wc-glow1: .1; --wc-glow2: .045; --wc-ind: var(--wc-blue-l); --wc-ind-line: var(--wc-blue-line);
   /* the keyboard focus ring; the light / dark button (theme.js) in the header, drawn like the search button next to it */
   --wc-focus-ring: var(--wc-blue);
   --thm-ink: var(--wc-text); --thm-line: transparent; --thm-bg: transparent; --thm-focus: var(--wc-focus-ring);
@@ -77,7 +84,11 @@
   --wc-done: var(--wc-green); --wc-raise: #2F3338; --wc-focus-ring: var(--wc-blue-i);
   /* night only: a lifted layer (the toast) and its edge, also the edge of the sheet and of a selected segment */
   --wc-lift: #2A2D32; --wc-edge: #3A3E44;
-  --wc-nav-bg: rgba(14, 15, 17, .94); --wc-shadow: inset 0 1px 0 rgba(255, 255, 255, .03), 0 1px 2px rgba(0, 0, 0, .45);
+  --wc-nav-bg: rgba(14, 15, 17, .94);
+  --wc-shadow: inset 0 1px 0 rgba(255, 255, 255, .035), 0 1px 2px rgba(0, 0, 0, .5), 0 14px 30px -16px rgba(0, 0, 0, .85);
+  --wc-elev-hero: inset 0 1px 0 rgba(255, 255, 255, .06), 0 1px 2px rgba(0, 0, 0, .5), 0 24px 50px -20px rgba(0, 0, 0, .9), 0 34px 70px -34px rgba(59, 123, 176, .5);
+  --wc-hero-glow: rgba(91, 152, 206, .17); --wc-hero-trk: #2A2E35; --wc-hero-lit: rgba(255, 255, 255, .10); --wc-hero-sh: rgba(0, 0, 0, .8);
+  --wc-sheen: rgba(255, 255, 255, .055); --wc-bead-rim: #24557A; --wc-glow1: .2; --wc-glow2: .09; --wc-ind: #1B3044; --wc-ind-line: #2C4C69;
   /* calendar categories (colour bars, >= 3:1 on the cards) */
   --c-work: #5A97CB; --c-business: #86A4C4; --c-personal: #5FAA7B; --c-fitness: #C79A55; --c-trading: #C4C9D0; --c-economic: #D57474; --c-deadlines: #9AA1AA;
   --c-appointments: #5A97CB; --c-focus: #4C89C0; --c-research: #86B6DF; --c-meetings: #6CA3D3; --c-travel: #8E96A1; --c-breaks: #8E96A1; --c-sleep: #7A838E; --c-fixed: #8E96A1;
@@ -130,11 +141,23 @@ body.pl.wc :focus-visible { outline: 2px solid var(--wc-focus-ring); outline-off
 .wc .wc-dnav a[aria-current="page"] { background: var(--wc-blue-l); color: var(--wc-text); font-weight: 700; }
 .wc .wc-dnav a[aria-current="page"] svg { color: var(--wc-blue-i); }
 .wc .wc-dnav a:active { background: var(--wc-surface2); }
+/* the sliding indicator (day-1218-planner; planner.js): one soft pill that glides to the destination with a spring-like ease (transform only);
+   the links stay above it. Without it (no JS yet) the current link keeps its own fill */
+.wc .wc-dnav { isolation: isolate; }
+.wc .wc-dnav-ind { position: absolute; z-index: -1; left: 0; top: 0; width: 0; height: 0; border-radius: 14px; background: var(--wc-ind); box-shadow: inset 0 0 0 1px var(--wc-ind-line);
+  transform-origin: 0 0; pointer-events: none; opacity: 0; }
+.wc .wc-dnav-ind.on { opacity: 1; }
+.wc .wc-dnav-ind.glide { transition: transform .42s cubic-bezier(.2, .85, .25, 1.05); }
+.wc .wc-dnav.has-ind a[aria-current="page"] { background: transparent; }
+.wc .wc-dnav a[aria-current="page"] svg { transition: transform .3s cubic-bezier(.2, .9, .3, 1.4); }
+@media (prefers-reduced-motion: reduce) { .wc .wc-dnav-ind.glide { transition: none; } }
 
 /* ---------- the date bar: < Wed, Dec 16 > ---------- */
 .wc .wc-datebar { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: var(--wc-s1); margin: var(--wc-s1) 0 0; min-height: 44px; }
 .wc .wc-datebar button.nav { position: static; width: 44px; height: 44px; margin: 0; padding: 0; display: grid; place-items: center; border: 1px solid var(--wc-border); background: var(--wc-surface); color: var(--wc-text); border-radius: 12px; }   /* .nav: plan.css's old sticky bar rule is reset here */
 .wc .wc-datebar button.nav:active { background: var(--wc-surface2); }
+.wc .wc-datebar button.nav { box-shadow: var(--wc-shadow); transition: transform .2s cubic-bezier(.2, .8, .2, 1); }
+.wc .wc-datebar button.nav:active { transform: scale(.97); }
 .wc .wc-datebar button.nav svg { width: 20px; height: 20px; stroke-width: 2; }
 .wc .wc-datebar .lbl { display: flex; flex-direction: column; align-items: center; gap: 0; min-width: 0; }
 .wc .wc-datebar .lbl b { font-size: var(--wc-fs-range); line-height: 24px; font-weight: 650; letter-spacing: -0.005em; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -157,12 +180,22 @@ body.pl.wc :focus-visible { outline: 2px solid var(--wc-focus-ring); outline-off
 .wc-strip button[aria-pressed="true"] .ev { background: var(--wc-on-blue); }
 .wc-strip .dl { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 2px; background: var(--wc-amber); }
 .wc-strip .dl.late { background: var(--wc-red); }
+/* depth (day-1218-planner): the days sit like keys on a tray; the selected one is lifted (a soft accent shadow, a light along its top edge)
+   and settles with a small spring when picked (transform only) */
+.wc-strip button { box-shadow: 0 1px 1px rgba(16, 24, 40, .03); transition: background var(--dur) var(--ease), color var(--dur) var(--ease), transform .3s cubic-bezier(.2, .9, .3, 1.3), box-shadow .3s var(--ease); }
+.wc-strip button[aria-pressed="true"] { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 8px 18px -8px color-mix(in srgb, var(--wc-blue) 70%, transparent), 0 2px 4px -1px rgba(16, 24, 40, .12); }
+.wc-strip button:active { transform: translateY(0) scale(.96); }
+:root[data-theme="dark"] body.wc .wc-strip button { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03); }
+:root[data-theme="dark"] body.wc .wc-strip button[aria-pressed="true"] { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 10px 22px -10px rgba(59, 123, 176, .9), 0 2px 6px rgba(0, 0, 0, .5); }
+@media (prefers-reduced-motion: reduce) { .wc-strip button, .wc-strip button[aria-pressed="true"], .wc-strip button:active { transform: none; transition: none; } }
 
 /* ---------- sections (.wc-panel) and their header (.wc-ph): icon | title | side control | + | › ---------- */
 .wc-panel { min-width: 0; background: var(--wc-surface); border: 1px solid var(--wc-border); border-radius: var(--wc-r); padding: var(--wc-pad) var(--wc-pad) var(--wc-s3); box-shadow: var(--wc-shadow); }
 .wc-panel.tight { padding: var(--wc-s3); }
 .wc-ph { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--wc-s2); row-gap: var(--wc-s1); min-height: 28px; margin: 0 0 var(--wc-s2); min-width: 0; }
 .wc-ph > svg, .wc-ph > .wc-ico { order: 0; width: 20px; height: 20px; color: var(--wc-blue-i); stroke-width: 1.9; flex: 0 0 auto; }
+/* the section icon sits in a small tinted badge (32 px, the accent's light tint; drawn by a spread shadow so the header keeps its size) */
+.wc-ph > .wc-ico { margin: 0 6px 0 6px; border-radius: 8px; background: var(--wc-blue-l); box-shadow: 0 0 0 6px var(--wc-blue-l); }
 .wc-ph h3 { order: 1; flex: 1 1 0; min-width: 0; margin: 0; font-size: var(--wc-fs-panel); line-height: var(--wc-lh-title); font-weight: 650; letter-spacing: -0.01em; color: var(--wc-text); overflow-wrap: anywhere; }
 .wc-ph h3 .q { font-size: var(--wc-fs-meta); font-weight: 450; color: var(--wc-text2); letter-spacing: 0; }
 .wc-ph h3:has(> .tt) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; }
@@ -207,6 +240,22 @@ body.pl.wc :focus-visible { outline: 2px solid var(--wc-focus-ring); outline-off
 .wc-check.blue.on i { background: var(--wc-blue); border-color: var(--wc-blue); }
 .wc-check:active i { transform: scale(.92); }
 .wc-check[disabled] { cursor: default; }
+/* the tick moment (day-1218-planner; planui wcCheck): the box fills with a small spring, the tick draws itself, a soft ring opens, the row's
+   name strikes through; then the page redraws (260 ms later). Transform / opacity, + the tick's short line draw. None with Reduce Motion */
+.wc-check { position: relative; }
+.wc-check::after { content: ""; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 8px; border: 2px solid var(--wc-done); opacity: 0; pointer-events: none; }
+.wc-check.round::after { border-radius: 50%; }
+.wc-check i { transition: background-color .18s var(--ease), border-color .18s var(--ease), transform .18s var(--ease); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.oly-off) .wc-check.tk i { animation: wc-tick-pop .44s cubic-bezier(.2, .9, .3, 1.45) both; }
+  html:not(.oly-off) .wc-check.tk i svg { opacity: 1; stroke-dasharray: 1; animation: wc-tick-draw .26s .05s cubic-bezier(.3, .7, .3, 1) both; }
+  html:not(.oly-off) .wc-check.tk::after { animation: wc-tick-ring .52s cubic-bezier(.2, .8, .2, 1) both; }
+  html:not(.oly-off) .wc-row.tk-row .t { text-decoration-line: line-through; text-decoration-thickness: 1.5px; animation: wc-strike .24s ease-out both; }
+}
+@keyframes wc-tick-pop { 0% { transform: scale(.8); } 55% { transform: scale(1.14); } 100% { transform: scale(1); } }
+@keyframes wc-tick-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes wc-tick-ring { 0% { opacity: .6; transform: scale(.9); } 100% { opacity: 0; transform: scale(1.9); } }
+@keyframes wc-strike { from { text-decoration-color: transparent; color: var(--wc-text); } to { text-decoration-color: currentColor; color: var(--wc-text2); } }
 
 /* ---------- numbered badge (.wc-num): 1 in the accent, 2 / 3 quiet; done = green tick ---------- */
 .wc-num { flex: 0 0 auto; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--wc-surface2); color: var(--wc-text); font-size: var(--wc-fs-small); font-weight: 700;
@@ -361,6 +410,77 @@ button.wc-num.on, button.wc-num.ok { background: none; color: var(--wc-text); }
 .wc-next .wc-meta { display: block; color: var(--wc-text); }
 .wc-next > svg { width: 20px; height: 20px; color: var(--wc-blue-t); }
 .wc-next.none { grid-template-columns: minmax(0, 1fr); padding-left: var(--wc-s4); background: var(--wc-surface); border-color: var(--wc-border); }
+
+/* ---------- Today's hero (day-1218-planner; wchero.js): Next up under the DAY ARC, a shallow glass arc that is the day (his day start to
+   his day end), the day's blocks glowing on it, the day so far in the accent and a bead at now. 2.5D: the arc floats over its soft shadow;
+   a touch tilts it (wchero.js, a spring), a slow drift on the full perf tier, a sheen that follows the tilt. Motion is transform / opacity
+   (+ the one draw of the day-so-far line); none with Reduce Motion or OlyPerf off; held while an intro plays. The readout (how soon) sits
+   in the dome, the name and details under it. The text is never inside the moving layers. ---------- */
+.wc .wc-next.wc-hero, .wc .wc-next.wc-hero.none { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 0; width: 100%; min-height: 0; margin: 0;
+  padding: 20px var(--wc-s4) 18px; border: 1px solid var(--wc-border); border-radius: 22px; background-color: var(--wc-surface);
+  background-image: radial-gradient(120% 80% at 50% 0%, var(--wc-hero-glow), transparent 72%); box-shadow: var(--wc-elev-hero); color: var(--wc-text); text-align: center; font: inherit;
+  overflow: hidden; isolation: isolate; -webkit-tap-highlight-color: transparent; transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
+button.wc-next.wc-hero:active { transform: scale(.985); }
+.wc-hero-top { position: relative; display: block; width: 100%; max-width: 440px; margin: 0 auto; aspect-ratio: 340 / 124; perspective: 760px; }
+.wc-hero-stage { position: absolute; inset: 0; display: block; transform-style: preserve-3d; will-change: transform; }
+.wc-hero-float { position: absolute; inset: 0; display: block; transform-style: preserve-3d; }
+.wc-arc, .wc-arc-sh { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; }
+.wc-arc-sh { transform: translate3d(0, 9px, -30px); filter: blur(6px); }
+.wc-arc-sh path { fill: none; stroke: var(--wc-hero-sh); stroke-width: 11; stroke-linecap: round; }
+.wc-arc .trk { fill: none; stroke: var(--wc-hero-trk); stroke-width: 10; stroke-linecap: round; }
+.wc-arc .lit { fill: none; stroke: var(--wc-hero-lit); stroke-width: 1.4; stroke-linecap: round; }
+.wc-arc .tk line { stroke: var(--wc-text2); stroke-width: 1.1; stroke-linecap: round; opacity: .38; }
+.wc-arc .tk line.big { stroke-width: 1.6; opacity: .7; }
+.wc-arc .mk circle { fill: var(--wc-text2); }
+.wc-arc .b { fill: none; stroke: var(--cat, var(--wc-blue)); stroke-width: 10; stroke-linecap: round; }
+.wc-arc .b.past { opacity: .34; }
+.wc-arc .b.bg { stroke: var(--c-fixed); opacity: .3; }
+.wc-arc .b.cur { stroke-width: 12; }
+.wc-arc .gl path { fill: none; stroke: var(--cat, var(--wc-blue)); stroke-linecap: round; }
+.wc-arc .gl .g1 { stroke-width: 18; opacity: var(--wc-glow1); } .wc-arc .gl .g2 { stroke-width: 28; opacity: var(--wc-glow2); }
+.wc-arc .sofar { fill: none; stroke: var(--wc-blue); stroke-width: 2.4; stroke-linecap: round; }
+/* the bead at now: a small glossy sphere on the arc and its slow "live" breath */
+.wc-bead { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; transform: translateZ(14px);
+  background: radial-gradient(circle at 34% 30%, #FFFFFF 0 16%, var(--wc-blue) 58%, var(--wc-bead-rim) 100%); box-shadow: 0 0 0 3px var(--wc-surface), 0 3px 8px rgba(16, 24, 40, .28); }
+.wc-bead::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; background: var(--wc-blue); opacity: .14; pointer-events: none; }
+.wc-arc-l, .wc-arc-r { position: absolute; bottom: 0; font-size: var(--wc-fs-small); line-height: 18px; font-weight: 550; color: var(--wc-text2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wc-arc-l { left: 7.5%; } .wc-arc-r { right: 7.5%; }
+.wc-hero-dial { position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0; width: 72%; pointer-events: none; }
+.wc-hero-dial .k { font-size: var(--wc-fs-small); line-height: 18px; font-weight: 650; letter-spacing: .01em; color: var(--wc-blue-t); white-space: nowrap; }
+.wc-hero-dial .big { font-size: 26px; line-height: 32px; font-weight: 650; letter-spacing: -0.02em; color: var(--wc-text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wc-hero.none .wc-hero-dial .big { color: var(--wc-text); }
+.wc-hero.is-now .wc-hero-dial .k::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 6px 1px 0; border-radius: 50%; background: var(--wc-blue); vertical-align: 1px; }
+.wc-hero-tx { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; margin: var(--wc-s3) auto 0; max-width: 34em; }
+.wc-hero-tx b { display: block; font-size: 21px; line-height: 27px; font-weight: 650; letter-spacing: -0.015em; color: var(--wc-text); overflow-wrap: anywhere; }
+.wc-hero-tx .wc-meta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 10px; row-gap: 0; color: var(--wc-text2); }
+.wc-hero-tx .wc-meta .wh { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.wc-hero-tx .wc-meta .wh svg { width: 15px; height: 15px; margin: 0; flex: 0 0 auto; }
+.wc-hero-tx .wc-meta.then { color: var(--wc-text); margin-top: 2px; }
+/* the glass sheen: a soft diagonal light across the card (it starts in the dome and reaches below the text), behind the arc and the text,
+   moved by the tilt (wchero.js) */
+.wc-hero-sheen { position: absolute; inset: -30% -80% -260%; z-index: -1; pointer-events: none; transform: translateX(-12%);
+  background: linear-gradient(104deg, transparent 40%, var(--wc-sheen) 50%, transparent 60%); }
+/* motion: the first look of the visit draws the day so far, the items fade up, the bead lands; then a slow drift (full tier only) */
+@media (prefers-reduced-motion: no-preference) {
+  .wc-hero.draw .sofar { stroke-dasharray: 1; animation: wc-arc-draw 1s cubic-bezier(.22, .8, .2, 1) both; animation-delay: calc(var(--draw-t, 0ms) + 120ms); }
+  .wc-hero.draw .bk, .wc-hero.draw .gl, .wc-hero.draw .mk { animation: wc-fade .7s ease-out both; animation-delay: calc(var(--draw-t, 0ms) + 260ms); }
+  .wc-hero.draw .wc-bead { animation: wc-bead-in .55s cubic-bezier(.2, .9, .3, 1.35) both; animation-delay: calc(var(--draw-t, 0ms) + 980ms); }
+  .wc-hero.draw .wc-hero-tx { animation: wc-rise .6s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--draw-t, 0ms) + 80ms); }
+  .wc-hero.draw .wc-hero-dial { animation: wc-rise-x .6s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--draw-t, 0ms) + 80ms); }
+  html.oly-full .wc-hero-float { animation: wc-drift 14s ease-in-out infinite alternate; }
+  html:not(.oly-off) .wc-bead::before { animation: wc-breathe 3.2s ease-in-out infinite; }
+  html.oly-intro-on .wc-hero, html.oly-intro-on .wc-hero * { animation-play-state: paused !important; }
+}
+html.oly-off .wc-hero *, html.oly-off .wc-hero { animation: none !important; }
+.wc-hero.wc-hero-away .wc-hero-float, .wc-hero.wc-hero-away .wc-bead::before { animation-play-state: paused !important; }
+@keyframes wc-arc-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes wc-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wc-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes wc-rise-x { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes wc-bead-in { from { opacity: 0; transform: translateZ(14px) scale(.2); } to { opacity: 1; transform: translateZ(14px) scale(1); } }
+@keyframes wc-breathe { 0%, 100% { transform: scale(.72); opacity: .2; } 50% { transform: scale(1.18); opacity: .05; } }
+@keyframes wc-drift { from { transform: rotateX(4deg) rotateY(-5deg); } to { transform: rotateX(-3deg) rotateY(5deg); } }
+@media (min-width: 600px) { .wc .wc-next.wc-hero { padding: 24px var(--wc-s5) 22px; } }
 .wc-glance { display: flex; flex-wrap: wrap; gap: var(--wc-s2); margin: 0; padding: 0; list-style: none; }
 .wc-glance li { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 var(--wc-s3); border-radius: 16px; background: var(--wc-surface); border: 1px solid var(--wc-border);
   font-size: var(--wc-fs-meta); color: var(--wc-text); font-variant-numeric: tabular-nums; }
@@ -494,6 +614,10 @@ button.wc-num.on, button.wc-num.ok { background: none; color: var(--wc-text); }
   min-height: 52px; min-width: 52px; padding: 0 var(--wc-s4) 0 var(--wc-s3); border: 0; border-radius: 26px; background: var(--wc-blue); color: var(--wc-on-blue); font: inherit;
   font-size: var(--wc-fs-row); font-weight: 650; box-shadow: 0 4px 14px rgba(16, 16, 16, .18), 0 1px 3px rgba(16, 16, 16, .12); }
 .wc-fab svg { width: 24px; height: 24px; stroke-width: 2.2; }
+/* the Add button as a small glass-lit object (day-1218-planner): a light along its top edge, a slightly deeper base (darker only, so
+   its white label keeps its contrast) and a soft accent shadow under it */
+.wc-fab { background-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, .12));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 10px 24px -8px rgba(50, 109, 152, .55), 0 2px 6px rgba(16, 24, 40, .16); }
 .wc-fab:active { transform: scale(.97); }
 .wc-fab { transition: transform .22s var(--ease), opacity .22s var(--ease); }
 /* scrolling down: it tucks away so it never sits on a row you are reaching for; scrolling up or at the end of the page it is back */
@@ -532,8 +656,12 @@ body.wc:has(dialog.sheet[open]) .wc-fab { display: none; }
 .wc .saved { color: var(--wc-text2); margin-top: var(--wc-s2); }
 .wc .view { gap: var(--wc-gap); }
 .wc .view.enter > * { animation: none; }
-@media (prefers-reduced-motion: no-preference) { .wc .view.enter > * { animation: wc-in 200ms var(--ease) both; } }
-@keyframes wc-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .wc .view.enter > * { animation: wc-in 340ms cubic-bezier(.2, .8, .2, 1) both; }
+  .wc .view.enter > :nth-child(2) { animation-delay: 30ms; } .wc .view.enter > :nth-child(3) { animation-delay: 60ms; } .wc .view.enter > :nth-child(4) { animation-delay: 90ms; }
+  .wc .view.enter > :nth-child(5) { animation-delay: 120ms; } .wc .view.enter > :nth-child(n+6) { animation-delay: 150ms; }
+}
+@keyframes wc-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 body.wc .bl-pill { box-shadow: 0 0 0 1px var(--wc-border); --bl-line: var(--wc-border); --bl-sub: var(--wc-text2); }
 
 /* ---------- dark: the few parts that are not just tokens (light keeps the rules above as they are) ---------- */
@@ -543,7 +671,7 @@ body.wc .bl-pill { box-shadow: 0 0 0 1px var(--wc-border); --bl-line: var(--wc-b
 /* the "black" chip is the strongest neutral: at night a white chip with dark ink */
 :root[data-theme="dark"] body.wc .wc-chip.black { color: var(--wc-bg); }
 /* shadows that lift a layer have to be deeper on a black page */
-:root[data-theme="dark"] body.wc .wc-fab { box-shadow: 0 6px 18px rgba(0, 0, 0, .55), 0 1px 3px rgba(0, 0, 0, .5); }
+:root[data-theme="dark"] body.wc .wc-fab { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 12px 26px -8px rgba(0, 0, 0, .7), 0 8px 22px -10px rgba(59, 123, 176, .7); }
 :root[data-theme="dark"] body.wc dialog.sheet { border-top-color: var(--wc-edge); box-shadow: 0 -12px 40px rgba(0, 0, 0, .6); }
 :root[data-theme="dark"] body.wc .wc-seg button[aria-pressed="true"], :root[data-theme="dark"] body.wc .seg button[aria-pressed="true"],
 :root[data-theme="dark"] body.wc .tabs button[aria-current="page"] { box-shadow: 0 0 0 1px var(--wc-edge), 0 1px 2px rgba(0, 0, 0, .4); }

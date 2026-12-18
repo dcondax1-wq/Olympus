@@ -7,7 +7,7 @@
  * Text only: every value goes in with textContent (planui h()), never as HTML. */
 import * as C from './plancore.js?v=5';
 import * as W from './wccore.js?v=1';
-import { A, h, clear, now, sheet, closeAll, commit, snap, toast, quickAdd, openTask, toggleDone, deptName, projName, goalName, ico, wcPanel, wcCheck, wcBar, wcChip } from './planui.js?v=5';
+import { A, h, clear, now, sheet, closeAll, commit, snap, toast, quickAdd, openTask, toggleDone, deptName, projName, goalName, ico, wcPanel, wcCheck, wcBar, wcChip } from './planui.js?v=6';
 
 /* ------------------------------------------------------------------ icons (24 px grid, 1.8 stroke, currentColor) */
 const SVG = 'http://www.w3.org/2000/svg';
