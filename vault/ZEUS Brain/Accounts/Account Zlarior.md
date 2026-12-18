@@ -10,24 +10,24 @@ stage: "eval"
 # Zlarior
 
 > [!money] MFFU Builder 50K · eval
-> Balance $49,192.78 (owner, Nov 17): about $3,807 to pass, about $1,025 of room left (if the floor is still $48,168). Room under $1,200: a fresh Builder 50K next to it is the faster horse
+> Balance $51,456.04 (PC last report, Dec 17 7:56 PM ET): $1,543.96 to pass, $1,376.94 of room above the floor ($50,079.10). The live card shows today's numbers whenever the PC is on
 
 |  |  |
 |---|---|
 | Plan | MFFU Builder 50K |
 | Stage | eval |
 | Status | live |
-| Balance | $49,193 |
-| Room left | $1,025 |
-| To pass | $3,807 |
+| Balance | $51,456 |
+| Room left | $1,377 |
+| To pass | $1,544 |
 | Target balance | $53,000 |
 | Locked | no |
-| Numbers from | PLAN (owner, Nov 17) |
+| Numbers from | PC last report |
 
 ## Plan
 
 - **bots**: Zlarior only (eval). Once funded: Zlarior + ATLAS
-- **payout**: funded ~Dec 29, 1st payout ~Feb 18 (~$1,600 to you; 8 in 10 runs between Jan 14 and May 19) - payday plan 2026-12-15, middle case
+- **payout**: funded ~Jan 6, 1st payout ~Feb 25 (~$1,600 to you; 8 in 10 runs between Jan 20 and May 24) - payday plan 2026-12-18, middle case
 - **usd_month**: $1,200
 - **cost**: paid
 

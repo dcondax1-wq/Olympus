@@ -4,30 +4,30 @@ tags:
   - account/atlas
 type: "account"
 plan: "MFFU Builder 25K (funded)"
-stage: "passed"
+stage: "funded"
 ---
 
 # ATLAS
 
-> [!money] MFFU Builder 25K (funded) · passed
-> Funded since Nov 17 night. Payout: ask the full $1,000 when the balance is $27,100 (payout coach)
+> [!money] MFFU Builder 25K (funded) · funded
+> Funded since Nov 17 night. MFFU shows profit as the balance: $532.06 (PC last report, Dec 17), $649.10 of room. Payouts: 1st = MFFU's minimum, $250 at $1,350 ($818 to go), then the full $1,000 at $2,100 (5 sim payouts)
 
 |  |  |
 |---|---|
 | Plan | MFFU Builder 25K (funded) |
-| Stage | passed |
+| Stage | funded |
 | Status | live |
-| Balance | $26,946 |
-| Room left | - |
-| To pass | $0 |
-| Target balance | $26,500 |
-| Locked | yes |
-| Numbers from | owner, typed, Nov 17 |
+| Balance | $25,532 |
+| Room left | $649 |
+| To pass | - |
+| Target balance | - |
+| Locked | no |
+| Numbers from | PC last report |
 
 ## Plan
 
 - **bots**: ATLAS
-- **payout**: 1st payout ~Jan 6 (~$795 to you; 8 in 10 runs between Dec 21 and Feb 18) - payday plan 2026-12-15, middle case
+- **payout**: 1st payout ~Jan 12 (~$707 to you; 8 in 10 runs between Dec 28 and Mar 2) - payday plan 2026-12-18, middle case
 - **usd_month**: $500
 - **cost**: paid
 

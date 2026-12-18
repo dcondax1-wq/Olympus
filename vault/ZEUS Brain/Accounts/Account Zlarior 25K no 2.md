@@ -10,24 +10,24 @@ stage: "eval"
 # Zlarior 25K #2
 
 > [!money] MFFU Builder 25K · eval
-> Pass: $1,500 profit, $1,000 max loss. Started Nov 18
+> Pass: $1,500 profit, $1,000 max loss. Started Nov 18. PC last report (Dec 17): $1,161.82 to pass, only $457 of room
 
 |  |  |
 |---|---|
 | Plan | MFFU Builder 25K |
 | Stage | eval |
 | Status | live |
-| Balance | - |
-| Room left | - |
-| To pass | - |
-| Target balance | - |
+| Balance | $25,338 |
+| Room left | $457 |
+| To pass | $1,162 |
+| Target balance | $26,500 |
 | Locked | no |
-| Numbers from | PLAN |
+| Numbers from | PC last report |
 
 ## Plan
 
 - **bots**: Zlarior (LIT) at 40% of room
-- **payout**: funded ~Jan 4, 1st payout ~Mar 10 (~$800 to you; 9 in 10 runs not before Jan 19, and more than 1 in 10 get none by mid-May) - payday plan 2026-12-15, middle case
+- **payout**: funded ~Jan 18, 1st payout ~Mar 30 (~$800 to you; 9 in 10 runs not before Jan 29, and more than 1 in 10 get none by mid-May) - payday plan 2026-12-18, middle case
 - **usd_month**: $456
 - **cost**: paid
 

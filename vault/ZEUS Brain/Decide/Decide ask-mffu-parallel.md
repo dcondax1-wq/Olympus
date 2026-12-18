@@ -6,23 +6,23 @@ type: "decide"
 id: "ask-mffu-parallel"
 status: "yes"
 added: "2026-11-17"
-usd_month: 56
+usd_month: -22
 recommend: "yes"
 ---
 
 # Decide: Ask MFFU to say yes in writing: a 2nd Builder 50K and a 2nd 25K eval while the current ones run?
 
-> [!success] YES · +$56 a month
+> [!success] YES · -$22 a month
 > Answer it on the Decide card (Business app): YES / NO / LATER.
 
 |  |  |
 |---|---|
 | Status | yes |
 | Added | 2026-11-17 |
-| $ a month | +$56 |
+| $ a month | -$22 |
 | Claude recommends | yes |
 | Changes | Claude drafts the message to MFFU support; you send it |
-| $ a month by market | jan-jun: +$53 · jul-oct: +$56 · 2021-25: -$6 |
+| $ a month by market | jan-jun: -$22 · jul-oct: -$22 · 2021-25: -$16 |
 
 ## Why
 
@@ -30,7 +30,7 @@ Their rules allow 10 evals, but a written yes protects the payouts if they ever 
 
 ## Impact
 
-Free to ask. A written yes lets you run a fresh Builder 50K ($91.80) next to Zlarior's: +$56 a month Jul-Oct-like (+$53 Jan-Jun-like, -$6 2021-25-like), the 50K's first payout about 8 trading days sooner. It also protects every payout from a rules dispute.
+Free to ask. A written yes lets you run a fresh Builder 50K ($91.80) next to Zlarior's: -$22 a month Jul-Oct-like (-$22 Jan-Jun-like, -$16 2021-25-like). It also protects every payout from a rules dispute.
 
 ## Risk
 

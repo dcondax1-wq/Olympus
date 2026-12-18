@@ -16,18 +16,18 @@ stage: "eval"
 |---|---|
 | Plan | MFFU Rapid EOD 25K |
 | Stage | eval |
-| Status | buying |
-| Balance | - |
-| Room left | - |
-| To pass | - |
-| Target balance | - |
+| Status | live |
+| Balance | $25,231 |
+| Room left | $845 |
+| To pass | $1,269 |
+| Target balance | $26,500 |
 | Locked | no |
-| Numbers from | PLAN |
+| Numbers from | PC last report |
 
 ## Plan
 
 - **bots**: Zlarior + ATLAS on one account (never two trades at once; ATLAS <= $250 a trade)
-- **payout**: funded ~Jan 25, 1st payout ~Mar 1 (~$707 to you; 8 in 10 runs between Jan 26 and May 28) - payday plan 2026-12-15, middle case
+- **payout**: funded ~Jan 28, 1st payout ~Mar 9 (~$690 to you; 9 in 10 runs not before Feb 1, and more than 1 in 10 get none by mid-May) - payday plan 2026-12-18, middle case
 - **usd_month**: ~$1,000
 - **cost**: $97.20 (CLUB)
 
