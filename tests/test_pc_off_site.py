@@ -64,10 +64,13 @@ out.plain = pick(R.model({ home, lite }, NOW));
 out.planned = pick(R.model({ home, lite, off: { days: [day] } }, NOW));
 out.otherDay = pick(R.model({ home, lite, off: { days: ['2026-12-25'] } }, NOW));
 out.noFeed = pick(R.model({ home, off: { days: [day] } }, NOW));
+const cloud = { live: { pc_verdict: { code: 'SILENT', label: 'PC SILENT', t: NOW - 180 } } }, board = { accounts: [{ key: 'atlas', src: 'PC last report', src_t: NOW - 15 * 3600 }] };
+const mc = R.model({ home: cloud, board, off: { days: [day] } }, NOW), mc2 = R.model({ home: cloud }, NOW);
+out.cloudSilent = { sub: mc.pc.sub, heard: Math.round((NOW - mc.pc.heardT) / 3600), age: TW.ageOf(mc, NOW), plainSub: mc2.pc.sub, plainAge: TW.ageOf(mc2, NOW), plainLabel: mc2.pc.label };
 out.down = pick(R.model({ home: { live: { pc: { t: NOW - 60 }, pc_verdict: { code: 'DOWN', label: 'Bot down', t: NOW - 60 } } }, off: { days: [day] } }, NOW));
 const core = { reporter: {}, pc: { running: false }, ar: { lit: [1, 1] } };
 const lp = (c, heard, off) => { const m = B.model(c, heard, NOW, off); return { lvl: m.lvl, text: m.text, planned: !!m.planned }; };
-out.light = { plain: lp(core, NOW - 15 * 3600), planned: lp(core, NOW - 15 * 3600, [day]), fresh: lp({ reporter: {}, pc: {}, ar: { lit: [1, 1] } }, NOW - 120, [day]),
+out.light = { none: lp(null, 0, [day]), noneOther: lp(null, 0, ['2026-12-25']), plain: lp(core, NOW - 15 * 3600), planned: lp(core, NOW - 15 * 3600, [day]), fresh: lp({ reporter: {}, pc: {}, ar: { lit: [1, 1] } }, NOW - 120, [day]),
   sheet: B.detail({ core, heardT: NOW - 15 * 3600, off: [day] }, NOW).rows.slice(0, 2) };
 console.log(JSON.stringify(out));
 """
@@ -101,6 +104,13 @@ def node_part() -> None:
           pl["word"] == "The PC is off today on purpose (your choice), so this bot is not trading.", pl["word"])
     check("b. no PC post in the feed at all (ntfy dropped it): a planned day still reads 'PC off (your choice)'",
           o["noFeed"]["label"] == "PC off (your choice)" and o["noFeed"]["planned"] is True, o["noFeed"])
+    cs = o["cloudSilent"]
+    check("b. the cloud's SILENT check time is never 'last heard': the board copy's PC report time is (15 h, 'PC report 15 h ago'), not '3 min ago'",
+          cs["heard"] == 15 and cs["sub"] == "Off today on purpose · last heard 15 h ago" and cs["age"] == "PC report 15 h ago", cs)
+    check("b. with no PC time anywhere: 'PC silent' / 'PC SILENT' with no made-up 'last heard', and 'No PC report yet'",
+          cs["plainLabel"] == "PC silent" and "last heard" not in cs["plainSub"] and cs["plainAge"] == "No PC report yet", cs)
+    check("b. bot light with nothing heard on this phone: planned day = grey 'PC off today (your choice)', other days = 'Checking the bot…'",
+          li["none"]["lvl"] == "idle" and li["none"]["text"] == "PC off today (your choice)" and li["noneOther"]["lvl"] == "wait", (li["none"], li["noneOther"]))
     check("b. a day not in the list keeps the alarm", od["label"] == "PC silent" and not od["planned"], od)
     check("b. the PC's own DOWN report wins on a planned day (the PC is on)", dn["state"] == "down" and not dn["planned"] and dn["label"] != "PC off (your choice)", dn)
     check("b. bot light, any other day: red 'Bot OFF' / 'Not heard' (unchanged)", li["plain"]["lvl"] == "bad" and not li["plain"]["planned"], li["plain"])

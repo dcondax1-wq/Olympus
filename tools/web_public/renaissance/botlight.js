@@ -49,7 +49,12 @@
    *  owner switched the PC off on purpose: a silent PC on such a day is grey 'PC off (your choice)', never red). Pure. */
   function model(core, heardT, nowS, offDays) {
     const now = num(nowS) || Date.now() / 1000;
-    if (!isObj(core) || !num(heardT)) return { lvl: 'wait', word: 'Checking', text: 'Checking the bot…', aria: 'Checking whether the bot is on.', why: [], has: false };
+    if (!isObj(core) || !num(heardT)) {
+      // a planned PC-off day with nothing heard on this phone (ntfy keeps posts 12 h): grey 'PC off today', not 'Checking' forever
+      if (Array.isArray(offDays) && offDays.map(String).includes(etDay(now))) return { lvl: 'idle', word: 'PC off', text: 'PC off today (your choice)', planned: true,
+        aria: 'The PC is off today on purpose (your choice). Tap for details.', why: ['planned off'], has: false };
+      return { lvl: 'wait', word: 'Checking', text: 'Checking the bot…', aria: 'Checking whether the bot is on.', why: [], has: false };
+    }
     const rp = obj(core.reporter), pc = obj(core.pc), probs = (Array.isArray(rp.problems) ? rp.problems : []).map(String);
     const age = Math.max(0, now - heardT), nx = num(core.nx) && core.nx > 0 ? Math.min(core.nx, 3600) : NX_DEF;
     const acc = accounts(core), on = acc.filter((a) => a.on), armed = on.filter((a) => a.armed);
@@ -95,7 +100,7 @@
   function detail(st, nowS) {
     const now = num(nowS) || Date.now() / 1000, s = obj(st), core = obj(s.core), rp = obj(core.reporter), x = obj(s.ext);
     const m = model(s.core, s.heardT, now, s.off), rows = [];
-    if (!m.has) return { m, rows: [{ k: 'PC report', v: 'Nothing heard from the PC yet on this phone.', lvl: 'wait' }] };
+    if (!m.has) return { m, rows: [m.planned ? { k: 'Today', v: 'PC off on purpose (your choice): no alarm', lvl: '' } : { k: 'PC report', v: 'Nothing heard from the PC yet on this phone.', lvl: 'wait' }] };
     if (m.planned) rows.push({ k: 'Today', v: 'PC off on purpose (your choice): no alarm', lvl: '' });
     rows.push({ k: 'Last heard', v: `${ago(m.age)} (${clock(s.heardT)})`, lvl: m.planned ? '' : m.silent ? 'bad' : m.late ? 'late' : 'ok' });
     rows.push({ k: 'Next check-in', v: m.over > 0 ? `overdue by ${mins(m.over)} (was due ${clock(m.due)})` : `by ${clock(m.due)} (in ${mins(m.due - now)})`, lvl: m.over > GRACE_S ? 'late' : '' });

@@ -97,7 +97,8 @@ export function ops(lite, pc, nowS) {
 const WHY = { TARGET: 'target hit', STOP: 'stopped out', BE: 'break-even', TIME: 'time exit', EOD: 'flat by the close', FLAT: 'flat by the close', MANUAL: 'closed by hand', 'HAND CLOSE': 'closed by hand', KILL: 'kill switch', DLL: 'daily loss limit' };
 function why(x) { const k = String(x || '').toUpperCase(); if (/moved by hand/i.test(String(x))) return 'stop moved by hand'; return WHY[k] || (k ? k.toLowerCase() : 'closed'); }
 
-/** raw = { home, lite, money, dec, news, off, bars, feedOk }, nowS -> everything the screens show (off = pc_off.json: the planned PC-off days) */
+/** raw = { home, lite, money, dec, news, off, board, bars, feedOk }, nowS -> everything the screens show (off = pc_off.json: the planned PC-off days;
+ *  board = board/board.json: the PC's last report, its time only) */
 export function model(raw, nowS) {
   const R = obj(raw), lite = isObj(R.lite) ? R.lite : null, h = isObj(R.home) ? R.home : {};
   const now = num(nowS) || Date.now() / 1000;
@@ -108,19 +109,22 @@ export function model(raw, nowS) {
   const verdicts = [obj(obj(h.live).pc_verdict), obj(obj(lite).pc_verdict)].filter((v) => v.code);
   const v = verdicts.sort((a, b) => (num(b.t) || 0) - (num(a.t) || 0))[0] || {};
   const pcT = Math.max(num(lite && lite.t) || 0, num(ages.pc.t) || 0) || null;
-  const heardT = Math.max(pcT || 0, num(obj(obj(lite).reporter).t) || 0, num(v.t) || 0) || null;
+  // 12-18: a cloud SILENT verdict's t is when the cloud checked, never a PC contact (Trading read 'PC report 2 min ago' with the PC off since
+  // the night before); the published board copy (board/board.json, the PC's last report per account, src_t) is a real heard time
+  const boardT = Math.max(0, ...arr(obj(R.board).accounts).map((a) => (obj(a).src === 'PC last report' ? num(obj(a).src_t) || 0 : 0)).filter((t) => t <= now + 600));
+  const heardT = Math.max(pcT || 0, num(obj(obj(lite).reporter).t) || 0, v.code === 'SILENT' ? 0 : num(v.t) || 0, boardT || 0) || null;
   const position = lp.position != null ? lp.position : pc.position;
   const open = arr(obj(h.board).trades).filter((x) => x && x.open);
   let state = 'none', label = 'No PC report yet', sub = 'The PC has not reported';
   if (v.code === 'DOWN' || v.code === 'SILENT' || v.code === 'OFF' || (heardT && now - heardT > 2 * 3600)) {
     state = 'down'; label = v.code === 'DOWN' ? 'Bot down on the PC' : v.code === 'OFF' ? 'Bot off' : 'PC silent';
-    sub = `${v.label ? v.label.toLowerCase().replace(/^\w/, (c) => c.toUpperCase()) : 'No word'} · last heard ${ago(now - (heardT || now))}`;
+    sub = `${v.label ? v.label.toLowerCase().replace(/^\w/, (c) => c.toUpperCase()) : 'No word'}${heardT ? ' · last heard ' + ago(now - heardT) : ''}`;
   } else if (open.length || (position && position !== false)) { state = 'trade'; label = 'In a trade'; sub = 'Live on the PC'; }
   else if (pcT) { state = 'flat'; label = 'Live · flat'; sub = String(lp.model_state || pc.model_state || 'Scanning for a setup'); }
   /* 12-18 (owner: tired of 'the PC hasn't reported'): a day he switched the PC off on purpose (pc_off.json, added only on his word) reads
      calm 'PC off (your choice)', never the red silent alarm. A DOWN / OFF report from the PC itself still wins: then the PC is on. */
   const planned = state === 'down' && v.code !== 'DOWN' && v.code !== 'OFF' && arr(obj(R.off).days).map(String).includes(et(now).day);
-  if (planned) { label = 'PC off (your choice)'; sub = `Off today on purpose · last heard ${ago(now - (heardT || now))}`; }
+  if (planned) { label = 'PC off (your choice)'; sub = `Off today on purpose${heardT ? ' · last heard ' + ago(now - heardT) : ''}`; }
   out.pc = { state, label, sub, planned, code: v.code || '', reason: String(v.reason || ''), t: pcT, heardT, age: heardT ? now - heardT : null,
     price: num(obj(lite).price), modelState: String(lp.model_state || pc.model_state || '') };
   out.ops = ops(lite, out.pc, now);
@@ -239,16 +243,16 @@ async function liveBars(feed) {
 }
 /** early(raw) (optional): called once the PC report is in, before the NQ bars (up to 7 s more), so a page can show its numbers at once */
 export async function load(early) {
-  const [home, feed, money, dec, news, off] = await Promise.all([getJSON('home.json', 12000), getJSON('status_feed.json'), getJSON('money/truth.json'), getJSON('business/decisions.json'), getJSON('nq/news_week.json'), getJSON('pc_off.json')]);
+  const [home, feed, money, dec, news, off, board] = await Promise.all([getJSON('home.json', 12000), getJSON('status_feed.json'), getJSON('money/truth.json'), getJSON('business/decisions.json'), getJSON('nq/news_week.json'), getJSON('pc_off.json'), getJSON('board/board.json')]);
   let lite = null, h = home;
   const F = await pcFeed();
   if (F && typeof F.fetchLatest === 'function') {
     try { lite = await Promise.race([F.fetchLatest({ feedUrl: ROOT + 'status_feed.json' }), new Promise((r) => setTimeout(() => r(null), 6000))]); } catch (e) { lite = null; }
     if (lite && home && typeof F.overlayHome === 'function') { try { h = F.overlayHome(home, lite, Date.now() / 1000); } catch (e) { h = home; } }
   }
-  if (feed && typeof early === 'function') { try { early({ home: h, lite, money, dec, news, off, bars: [] }); } catch (e) { /* the full fill below still runs */ } }
+  if (feed && typeof early === 'function') { try { early({ home: h, lite, money, dec, news, off, board, bars: [] }); } catch (e) { /* the full fill below still runs */ } }
   const bars = feed ? await Promise.race([liveBars(feed), new Promise((r) => setTimeout(() => r([]), 7000))]) : [];
-  return { home: h, lite, money, dec, news, off, bars };
+  return { home: h, lite, money, dec, news, off, board, bars };
 }
 
 /* ------------------------------------------------------------------ the page: [data-live] text, [data-tone] classes, lists */
