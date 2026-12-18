@@ -11,6 +11,10 @@
  * Modes: framed (parent gets intro-start on the first drawn frame, intro-done at the end / on skip), standalone (a Play again button),
  *   ?rec=1 film (no rAF; window.F(t) renders exactly t; window.READY when data + scene + fonts are up), ?theme=light|dark, ?tier=lite.
  * Safety: reduced motion, no WebGL, no bars, or no first frame within 3 s -> intro-done at once.
+ * Perf (12-18, owner: "a little laggy, quality could be better"): the clock starts only after a warm-up frame (every shader compiled,
+ *   every texture and render target made, so the film never jumps at its start), and the tier is picked there, once, from a timed frame
+ *   (full: dpr 2 + MSAA; lite: dpr 1.5; lite 2: dpr 1 for a very slow GPU). A steady 30 fps screen (Low Power Mode) keeps the full tier.
+ *   Framed over a page that runs ren-live.js, the page's own live numbers are used (never a second load in here).
  */
 import * as THREE from '../../jarvis/three.module.min.js';
 import { EffectComposer } from '../../olympus/three-addons/EffectComposer.js';
@@ -120,6 +124,11 @@ H.line = (pts, opts = {}) => {
 /* ------------------------------------------------------------------ data */
 const ROOT = new URL('../../', import.meta.url).href;   // tools/web_public/
 async function getJSON(path, ms) {
+  /* the intro document starts this fetch in its <head> (window.__introGet), so the bars come in while the modules load */
+  try {
+    const pre = W.__introGet && W.__introGet[path];
+    if (pre) { delete W.__introGet[path]; const j = await Promise.race([pre, new Promise((r) => setTimeout(() => r(null), ms))]); if (j) return j; }
+  } catch (e) { /* fetched here instead */ }
   try {
     const c = new AbortController(), tm = setTimeout(() => c.abort(), ms);
     const r = await fetch(ROOT + path + '?m=' + Math.floor(Date.now() / 300000), { signal: c.signal });
@@ -136,15 +145,28 @@ const hidden = (k) => { const s = String(k == null ? '' : k); try { if (W.OLY_HI
 /** the PC's live numbers (ren-live.js), never longer than 1.2 s; null when it is not there in time */
 async function live() {
   try {
-    const [R, DR] = await Promise.all([import('../ren-live.js'), import('../dataroom/core.js?v=4').catch(() => null)]);
+    const drP = import('../dataroom/core.js?v=4').catch(() => null);
+    /* framed over a page that runs ren-live.js (its window.REN, same origin): its own numbers, the very ones the page under the intro
+       shows, at once when it has them, else as soon as it does (<= 1.2 s). Never a second load in here: importing ren-live.js in the frame
+       started the whole load again (home, the PC report, bars, the kept copy written to storage) while the film played. */
+    let pageRuns = false; try { pageRuns = FRAMED && !!(W.parent.REN || W.parent.document.querySelector('script[src*="ren-live"]')); } catch (e) { /* other origin */ }
+    let src = null, m = null;
+    if (pageRuns) {
+      const lastOf = () => { try { return W.parent.REN ? W.parent.REN.last : null; } catch (e) { return null; } };   // once its module is in
+      const full = () => { const L0 = lastOf(); return L0 && L0.m && L0.raw && L0.raw.lite ? L0 : null; };
+      const L0 = full() || await new Promise((res) => { let n = 0; const tick = () => { const v = full(); if (v || ++n > 24) res(v); else setTimeout(tick, 50); }; tick(); });
+      const L1 = lastOf(), P = L0 || (L1 && L1.m && L1.raw ? L1 : null);   // no PC report in time: the page's numbers without it
+      if (P) { src = P.raw; m = P.m; }
+    } else {
+      const R = await import('../ren-live.js');
+      let early = null;
+      const raw = await Promise.race([R.load((e) => { early = e; }), new Promise((r) => setTimeout(() => r(null), 1200))]);
+      src = raw || early; if (src) m = R.model(src, Date.now() / 1000);
+    }
+    const DR = await drP;
     if (DR && DR.H && DR.H.hidden) roomHidden = DR.H.hidden;
-    /* framed over a page that already holds the live numbers (its window.REN.last, same origin): use them at once, the very numbers the
-       page under the intro shows (no second fetch, no 1.2 s wait, and the same accounts as the page: never 2 of 5 because the slim copy came first) */
-    let P = null; try { if (FRAMED) { const L0 = W.parent.REN && W.parent.REN.last; if (L0 && L0.m && L0.raw && L0.raw.lite) P = L0; } } catch (e) { /* other origin */ }
-    let early = null;
-    const raw = P ? P.raw : await Promise.race([R.load((e) => { early = e; }), new Promise((r) => setTimeout(() => r(null), 1200))]);
-    const src = raw || early; if (!src) return null;
-    const m = P ? P.m : R.model(src, Date.now() / 1000), lite = src.lite || {};
+    if (!src || !m) return null;
+    const lite = src.lite || {};
     const ar = lite.ar && typeof lite.ar === 'object' ? lite.ar : {};
     const mf = lite.mf && Array.isArray(lite.mf.a) ? lite.mf.a : [];
     const botName = (W.OLYMPUS_NAMES && W.OLYMPUS_NAMES.bot) || 'Zlarior';
@@ -181,7 +203,10 @@ async function loadData(needLive) {
 }
 
 /* ------------------------------------------------------------------ player */
-const S = { dpr: 1, w: 1, h: 1, lite: Q.get('tier') === 'lite', px: new Set(), lines: new Set(), msaa: 0 };
+/* the tiers: 0 full (dpr <= 2 + MSAA), 1 lite (dpr <= 1.5, no MSAA, smaller bloom), 2 lite 2 (dpr 1, quarter bloom: software GL) */
+const TIER_DPR = [2, 1.5, 1], TIER_BLOOM = [0.5, 0.35, 0.25];
+const S = { dpr: 1, w: 1, h: 1, tier: Q.get('tier') === 'lite2' ? 2 : Q.get('tier') === 'lite' ? 1 : 0, get lite() { return this.tier > 0; },
+  px: new Set(), lines: new Set(), msaa: 0 };
 let say = () => {};
 
 function css() {
@@ -213,13 +238,13 @@ function mkRenderer(canvas) {
   composer.addPass(rp);
   const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 1, 0.6, 0.1);
   const ss = bloom.setSize.bind(bloom);
-  bloom.setSize = (w, h) => { const k = S.lite ? 0.25 : 0.5; ss(Math.max(4, Math.round(w * k)), Math.max(4, Math.round(h * k))); };
+  bloom.setSize = (w, h) => { const k = TIER_BLOOM[S.tier] || 0.25; ss(Math.max(4, Math.round(w * k)), Math.max(4, Math.round(h * k))); };
   composer.addPass(bloom);
   Object.assign(S, { renderer: r, composer, rp, bloom });
 }
 function resize() {
   S.w = Math.max(1, innerWidth); S.h = Math.max(1, innerHeight);
-  S.dpr = REC ? Math.min(2, W.devicePixelRatio || 1) : Math.min(W.devicePixelRatio || 1, S.lite ? 1.25 : 2);
+  S.dpr = REC ? Math.min(2, W.devicePixelRatio || 1) : Math.min(W.devicePixelRatio || 1, TIER_DPR[S.tier] || 1);
   S.renderer.setPixelRatio(S.dpr); S.renderer.setSize(S.w, S.h, false);
   const px = S.w * S.h * S.dpr * S.dpr, n = S.lite || px > 4.2e6 ? 0 : px > 2.4e6 ? Math.min(2, S.msaa) : S.msaa;
   for (const t of [S.composer.renderTarget1, S.composer.renderTarget2]) if (t.samples !== n) { t.samples = n; t.dispose(); }
@@ -239,13 +264,20 @@ function ctxOf() {
     col() { const cw = Math.min(S.w - 48, 552); return { x: (S.w - cw) / 2, w: cw }; },
     tx(text, style) { const e = DOC.createElement('div'); e.className = 'tx'; e.textContent = text; if (style) e.style.cssText += style; ov.appendChild(e); return e; },
     put(e, x, y, o, s, ax = 0, ay = 0) {
-      e.style.opacity = String(Math.max(0, Math.min(1, o)));
-      e.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(${-ax * 100}%, ${-ay * 100}%) scale(${(s == null ? 1 : s).toFixed(4)})`;
+      /* only what changed is written (every line is placed every frame; most sit still or hidden): fewer style recalcs per frame */
+      const v = Math.max(0, Math.min(1, o)), op = v < 0.001 ? '0' : v > 0.999 ? '1' : v.toFixed(3);
+      if (e._op !== op) { e._op = op; e.style.opacity = op; }
+      if (op === '0' && e._tf) return;                                 // hidden: placed again when it shows
+      const tf = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(${-ax * 100}%, ${-ay * 100}%) scale(${(s == null ? 1 : s).toFixed(4)})`;
+      if (e._tf !== tf) { e._tf = tf; e.style.transform = tf; }
     },
     /** world point -> screen px with the scene camera */
     project(p, cam) { v.copy(p).project(cam); return { x: (v.x + 1) / 2 * S.w, y: (1 - v.y) / 2 * S.h, z: v.z }; },
+    /** the light theme's veil at t (0..1; always 0 dark): a scene that lands in the page's colours brings them up with it */
+    veil,
   };
 }
+const veil = (t) => (THEME === 'light' ? H.easeInOut(H.k(t, S.dur - OUT - VEIL, S.dur - OUT)) : 0);
 
 let finished = false, endT = 0;
 function render(t) {
@@ -257,11 +289,28 @@ function render(t) {
   S.rp.scene = b.scene; S.rp.camera = b.camera;
   S.composer.render(1 / 60);
   /* the hand-off: light theme fades through the page colour, then the document dissolves */
-  const veil = THEME === 'light' ? H.easeInOut(H.k(t, dur - OUT - VEIL, dur - OUT)) : 0;
-  S.veil.style.opacity = veil ? veil.toFixed(3) : '0';
+  const vk = veil(t);
+  setOp(S.veil, vk ? vk.toFixed(3) : '0');
   const o = 1 - H.easeInOut(H.k(t, dur - OUT, dur));
-  S.root.style.opacity = o.toFixed(3);
-  if (S.skip) S.skip.style.opacity = o < 1 ? (o * o).toFixed(3) : '';
+  setOp(S.root, o.toFixed(3));
+  const so = Math.min(o * o, 1 - vk);                               // the Skip button goes with the veil (light) and the dissolve
+  if (S.skip) setOp(S.skip, so < 1 ? so.toFixed(3) : '');
+}
+function setOp(e, v) { if (e._op !== v) { e._op = v; e.style.opacity = v; } }
+
+/* ------------------------------------------------------------------ warm-up + tier (perf, 12-18)
+   The film's first frame, drawn before the clock starts: every program links, every texture uploads and every render target is made
+   here (a phone spends 0.1-0.5 s on that; it used to happen on the first frame of the moving film, which then jumped ahead). One more
+   frame is timed with a GPU sync and picks the tier once: <= 12 ms full, <= 30 ms lite (dpr 1.5), slower lite 2 (dpr 1). */
+const PX1 = new Uint8Array(4);
+function gsync() { const gl = S.renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, PX1); }
+function warm() {
+  render(0); gsync();
+  if (S.tier >= 2 || Q.has('tier')) return;
+  const a = performance.now(); render(0); gsync(); const ms = performance.now() - a;
+  const k = ms <= 12 ? 0 : ms <= 30 ? 1 : 2;
+  S.warmMs = Math.round(ms);
+  if (k > S.tier) { S.tier = k; resize(); render(0); gsync(); }       // the new targets are made now too, not on the first moving frame
 }
 
 function cleanup() {
@@ -288,7 +337,9 @@ export async function run(def) {
   const id = def.id;
   say = (m) => { if (FRAMED) try { W.parent.postMessage(m === 'intro-done' ? { dr: m, id } : { dr: m }, location.origin); } catch (e) { /* */ } };
   const root = DOC.createElement('div'); root.id = 'ti'; root.setAttribute('aria-hidden', 'true');
-  root.innerHTML = '<canvas></canvas><div id="ti-ov"></div><div id="ti-veil"></div>';
+  /* def.veilUnder: the light veil goes under the words, so a scene that lands its words on the page's own (in the page's colours) keeps
+     them through the veil and the dissolve is a match (trading-c); else the veil covers everything */
+  root.innerHTML = def.veilUnder ? '<canvas></canvas><div id="ti-veil"></div><div id="ti-ov"></div>' : '<canvas></canvas><div id="ti-ov"></div><div id="ti-veil"></div>';
   DOC.body.appendChild(root); S.root = root; S.veil = root.querySelector('#ti-veil');
   const skip = DOC.createElement('button'); skip.type = 'button'; skip.className = 'ti-btn'; skip.id = 'ti-skip'; skip.textContent = 'Skip'; skip.setAttribute('aria-label', 'Skip the intro');
   const again = DOC.createElement('button'); again.type = 'button'; again.className = 'ti-btn'; again.id = 'ti-again'; again.textContent = 'Play again'; again.hidden = true;
@@ -301,11 +352,15 @@ export async function run(def) {
   const safety = REC ? 0 : setTimeout(() => { if (!S.t0) done('no first frame'); }, 3000);
   try { mkRenderer(root.querySelector('canvas')); } catch (e) { console.warn('intro: no WebGL'); done('no webgl'); return; }
   resize();
-  await Promise.all([loadData(def.live), DOC.fonts && DOC.fonts.load ? Promise.race([DOC.fonts.load('300 20px Inter'), new Promise((r) => setTimeout(r, 900))]).catch(() => {}) : null]);
+  /* every Inter weight the scenes draw (200 the price, 400 the small lines, 500 the names), so no face swaps in while the film moves */
+  const fontsP = DOC.fonts && DOC.fonts.load ? Promise.race([Promise.all(['200 34px Inter', '400 13px Inter', '500 15px Inter'].concat(def.fonts || []).map((f) => DOC.fonts.load(f).catch(() => null))),
+    new Promise((r) => setTimeout(r, 900))]).catch(() => {}) : null;
+  await Promise.all([loadData(def.live), fontsP]);
+  if (finished) return;                                                // given back already (nothing drawn in 3 s)
   if (!D.ok) { console.warn('intro: no bars'); done('no data'); return; }
   try { S.b = def.build(ctxOf()); } catch (e) { console.error('intro: build failed', e); done('build'); return; }
   resize();
-  try { S.renderer.compile(S.b.scene, S.b.camera); } catch (e) { /* compiles on first draw */ }
+  try { S.renderer.compile(S.b.scene, S.b.camera); } catch (e) { /* compiles on the warm-up frame */ }
   W.addEventListener('resize', resize);
 
   if (REC) {
@@ -324,13 +379,22 @@ export async function run(def) {
   DOC.addEventListener('keydown', (e) => { if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') { if (!finished && DOC.activeElement !== again) onSkip(e); } });
   again.addEventListener('click', () => { finished = false; again.hidden = true; skip.hidden = false; skip.style.opacity = ''; root.style.transition = 'none'; root.style.opacity = '1'; S.t0 = 0; S.frames = 0; requestAnimationFrame(loop); requestAnimationFrame(() => { root.style.transition = ''; }); });
 
-  S.frames = 0; let slow = 0, lastNow = 0;
+  try { warm(); } catch (e) { /* the loop draws anyway */ }
+  if (safety) clearTimeout(safety);                                    // the first frame is drawn
+
+  S.frames = 0; let lastNow = 0, judged = S.tier >= 2 || Q.has('tier'); const dts = [];
   function loop(now) {
     if (finished || S.t0 < 0) return;
-    if (!S.t0) { S.t0 = now; if (safety) clearTimeout(safety); say('intro-start'); }
-    const t = (now - S.t0) / 1000;
-    /* the lite tier: the first frames are slow (an older phone) -> dpr 1.25, quarter-size bloom, no MSAA */
-    if (!S.lite && S.frames > 3 && S.frames < 24) { if (now - lastNow > 26) slow++; if (slow >= 8) { S.lite = true; resize(); } }
+    /* the clock starts NOW (performance.now), not at this frame's rAF time stamp: after a long task (the warm-up) that stamp is the frame's
+       begin time from before it, and the film would jump ahead by the warm-up's length on its second frame */
+    if (!S.t0) { S.t0 = performance.now(); W.__intro = { t0: S.t0, tier: S.tier, warmMs: S.warmMs }; say('intro-start'); }
+    const t = Math.max(0, (now - S.t0) / 1000);
+    /* the safety net while it plays: a median frame over 40 ms (under 25 fps) between 0.2 s and 1.2 s -> one tier down, once. A steady
+       30 fps screen (33 ms: Low Power Mode) keeps its tier: fewer pixels would not make it faster, only softer. */
+    if (!judged && lastNow && t > 0.2) {
+      dts.push(now - lastNow);
+      if (dts.length >= 16 || t > 1.2) { judged = true; dts.sort((a, b) => a - b); if (dts[dts.length >> 1] > 40) { S.tier++; resize(); W.__intro.tier = S.tier; } }
+    }
     S.frames++; lastNow = now;
     render(t);
     if (t >= S.dur) { finish(false); return; }

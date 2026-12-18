@@ -10,7 +10,21 @@
      from deep space in 3D and lock into place one after another (each lights up under bloom as it lands), the gold tick ring draws round,
      a radar scan sweeps and every real system line lights as it passes, then the greeting (the real New York time of day) and the real
      systems line (bot running, N of N armed) type out, and the reactor lands exactly on the HUD's own ring before the fade.
-     Kit: intros/jarvis-kit.js (renderer, bloom, Skip, messages, film mode, real data). Not linked from any page yet (the owner picks). -->
+     Kit: intros/jarvis-kit.js (renderer, bloom, Skip, messages, film mode, real data). Wired on the JARVIS tab (more.html). -->
+<!-- perf (12-18): every module the film needs, and the HUD's two faces, are fetched in parallel from here instead of one after another -->
+<link rel="modulepreload" href="../../jarvis/three.module.min.js" fetchpriority="high">
+<link rel="modulepreload" href="jarvis-kit.js">
+<link rel="modulepreload" href="../../olympus/three-addons/EffectComposer.js">
+<link rel="modulepreload" href="../../olympus/three-addons/RenderPass.js">
+<link rel="modulepreload" href="../../olympus/three-addons/UnrealBloomPass.js">
+<link rel="modulepreload" href="../../olympus/three-addons/Pass.js">
+<link rel="modulepreload" href="../../olympus/three-addons/CopyShader.js">
+<link rel="modulepreload" href="../../olympus/three-addons/ShaderPass.js">
+<link rel="modulepreload" href="../../olympus/three-addons/MaskPass.js">
+<link rel="modulepreload" href="../../olympus/three-addons/LuminosityHighPassShader.js">
+<link rel="modulepreload" href="../../jarvis/hud.js">
+<link rel="preload" href="../../jarvis/orbitron.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../jarvis/rajdhani-600.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
 <script type="module">
@@ -130,10 +144,18 @@ run({
     });
     const rings = new THREE.Mesh(rg, ringM); rings.frustumCulled = false; rig.add(rings);
 
-    /* ---------------------------------------------------------------- the live arcs: filled from the HUD's own numbers (real; none = none) */
-    let fill = null;
+    /* ---------------------------------------------------------------- the live arcs: filled from the HUD's own numbers (real; none = none).
+       The material exists from the start (compiled in the kit's warm-up), so numbers that land while the film plays only swap the shape in
+       (a new shader then cost a visible hitch mid-film) */
+    const fillM = new THREE.ShaderMaterial({ uniforms: { uK: { value: 0 } },
+      vertexShader: 'attribute vec3 aC; attribute float aU; varying vec3 vC; varying float vU; void main(){ vC = aC; vU = aU; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: 'uniform float uK; varying vec3 vC; varying float vU; void main(){ if (vU > uK) discard; float head = smoothstep(uK - .12, uK, vU) * 1.6 * step(uK, .999); gl_FragColor = vec4(vC * (1. + head), 1.); }',
+      transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    const fill = new THREE.Mesh(new THREE.BufferGeometry(), fillM); fill.frustumCulled = false; rig.add(fill);
+    let filled = false;
     function mkFill() {
-      const F = ctx.data; if (!F || !F.arcs || !F.arcs.length) return;
+      const F = ctx.data; if (!F) return; filled = true;
+      if (!F.arcs || !F.arcs.length) return;
       const tone = { ok: ICE, gold: GOLD, warn: GOLD, bad: RED, ice: DEEP };
       const P = [], I = [], C = [], A = []; let n = 0;
       F.arcs.forEach((a, i) => {
@@ -150,16 +172,13 @@ run({
       if (!n) return;
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
       g.setAttribute('aC', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('aU', new THREE.Float32BufferAttribute(A, 1)); g.setIndex(I);
-      const m = new THREE.ShaderMaterial({ uniforms: { uK: { value: 0 } },
-        vertexShader: 'attribute vec3 aC; attribute float aU; varying vec3 vC; varying float vU; void main(){ vC = aC; vU = aU; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-        fragmentShader: 'uniform float uK; varying vec3 vC; varying float vU; void main(){ if (vU > uK) discard; float head = smoothstep(uK - .12, uK, vU) * 1.6 * step(uK, .999); gl_FragColor = vec4(vC * (1. + head), 1.); }',
-        transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
-      fill = new THREE.Mesh(g, m); fill.frustumCulled = false; rig.add(fill);
+      fill.geometry.dispose(); fill.geometry = g;
     }
     mkFill();
 
     /* ---------------------------------------------------------------- the waveform ring (0.36): 72 bars, moved on the CPU (tiny) */
-    const NB = 72, wpos = new Float32Array(NB * 4 * 3), widx = [];
+    const NB = 72, wpos = new Float32Array(NB * 4 * 3), widx = [], WC = new Float32Array(NB), WS = new Float32Array(NB);
+    for (let i = 0; i < NB; i++) { WC[i] = Math.cos(i / NB * TAU); WS[i] = Math.sin(i / NB * TAU); }
     for (let i = 0; i < NB; i++) { const b = i * 4; widx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
     const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.BufferAttribute(wpos, 3)); wg.setIndex(widx);
     const wm = new THREE.MeshBasicMaterial({ color: col(ICE, 1.3), transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
@@ -167,9 +186,10 @@ run({
     function waveAt(t, lvl, px) {
       const rw = 0.36, hw = 0.6 / px;
       for (let i = 0; i < NB; i++) {
-        const a = i / NB * TAU, n = 0.5 + 0.5 * Math.sin(i * 1.7 + t * 9) * Math.cos(i * 0.6 - t * 5);
-        const len = 0.012 + lvl * 0.13 * (0.35 + 0.65 * Math.abs(n)), c = Math.cos(a), s = Math.sin(a), tx = -s * hw, ty = c * hw, o = i * 12;
-        wpos.set([c * rw + tx, s * rw + ty, 0, c * rw - tx, s * rw - ty, 0, c * (rw + len) + tx, s * (rw + len) + ty, 0, c * (rw + len) - tx, s * (rw + len) - ty, 0], o);
+        const n = 0.5 + 0.5 * Math.sin(i * 1.7 + t * 9) * Math.cos(i * 0.6 - t * 5);
+        const len = 0.012 + lvl * 0.13 * (0.35 + 0.65 * Math.abs(n)), c = WC[i], s = WS[i], tx = -s * hw, ty = c * hw, o = i * 12, r1 = rw + len;
+        wpos[o] = c * rw + tx; wpos[o + 1] = s * rw + ty; wpos[o + 2] = 0; wpos[o + 3] = c * rw - tx; wpos[o + 4] = s * rw - ty; wpos[o + 5] = 0;
+        wpos[o + 6] = c * r1 + tx; wpos[o + 7] = s * r1 + ty; wpos[o + 8] = 0; wpos[o + 9] = c * r1 - tx; wpos[o + 10] = s * r1 - ty; wpos[o + 11] = 0;
       }
       wg.attributes.position.needsUpdate = true;
     }
@@ -245,8 +265,8 @@ run({
       sweep.rotation.z = swA; beam.rotation.z = swA;
       sweepM.uniforms.uA.value = K.smooth(t, sw0 - 0.05, sw0 + 0.2) * (1 - 0.5 * K.smooth(t, sw0 + swT, sw0 + swT + 0.5));
       beam.material.opacity = sweepM.uniforms.uA.value * 0.9;
-      if (!fill && ctx.data) mkFill();
-      if (fill) fill.material.uniforms.uK.value = K.out3(K.k(t, 1.55, 2.35));
+      if (!filled && ctx.data) mkFill();
+      fillM.uniforms.uK.value = K.out3(K.k(t, 1.55, 2.35));
       /* the core: spark (0), ignition flash, then the HUD's slow pulse */
       const ign = K.k(t, 0.05, 0.38), flash = Math.exp(-Math.max(0, t - 0.36) * 5) * K.smooth(t, 0.2, 0.36);
       const pulse = (1 + 0.035 * Math.sin(t * 2) + flash * 1.6) * (1 - 0.3 * K.smooth(t, 3.0, 3.75));
@@ -257,13 +277,19 @@ run({
       shocks.forEach((s, i) => { const at = i ? 1.32 : 0.34, k = K.k(t, at, at + (i ? 0.9 : 0.75)); const r = i ? 0.72 + 0.6 * K.out3(k) : 0.15 + 1.05 * K.out3(k); s.scale.setScalar(r); s.material.uniforms.uA.value = (t > at ? 1 : 0) * Math.pow(1 - k, 2) * (i ? 0.45 : 1.2); s.material.uniforms.uW.value = (i ? 0.008 : 0.012) + 0.02 * k; });
       /* the voice ring: wakes with the greeting */
       wm.opacity = K.smooth(t, 0.9, 1.4); waveAt(t, 0.06 + 0.5 * K.smooth(t, 2.05, 2.25) * (1 - K.smooth(t, 3.0, 3.5)), Rpx);
+      /* nothing at zero is drawn: an additive layer at 0 still costs a full fill on the GPU (the two shock quads are large and at 0 for most
+         of the film). The warm-up frame (ctx.warm) draws them all, so every program is ready before the clock starts. */
+      const on = (o, a) => { o.visible = !!ctx.warm || a > 0.002; };
+      on(shocks[0], shocks[0].material.uniforms.uA.value); on(shocks[1], shocks[1].material.uniforms.uA.value);
+      on(streak, streakM.uniforms.uA.value); on(sweep, sweepM.uniforms.uA.value); on(beam, beam.material.opacity);
+      on(haze, hazeM.uniforms.uA.value); on(dust, dust.material.uniforms.uOpacity.value); on(wave, wm.opacity); on(fill, fillM.uniforms.uK.value);
 
       /* words: the boot log (top left), the NQ readout (the HUD's own place), the greeting + systems line (the HUD's boot line) */
       const F = F0(), L = logLines(F), safeTop = 26, lx = Math.max(16, Math.min(24, ctx.w * 0.05));
       log.forEach((e, i) => {
         const s = L[i] || '', at = 0.45 + i * 0.26, k = K.k(t, at, at + 0.28), out = 1 - K.smooth(t, 2.7, 3.2);
         ctx.type(e, s.toUpperCase(), k, i === L.length - 1 || k < 1);
-        if (!s) { e.style.opacity = '0'; return; }
+        if (!s) { e.style.opacity = '0'; e._op = '0'; return; }       // (the kit's place() caches what it wrote)
         const lit = Math.exp(-Math.max(0, t - at - 0.28) * 3);
         ctx.place(e, lx, safeTop + 6 + i * 20, { ax: 0, ay: 0, a: (k > 0 ? 0.78 + lit * 0.22 : 0) * out });
         e.style.color = i === 0 ? '#f6cf62' : '';
@@ -275,10 +301,10 @@ run({
       if (price) ctx.type(tN, price, K.k(t, 2.05, 2.5), false); else tN.textContent = '';
       ctx.place(tN, T.cx, T.midY, { a: price ? K.smooth(t, 2.0, 2.2) : 0 });
       const greet = ctx.greet + '.', sys = F && F.has ? (F.systems || (F.boot ? F.boot.replace(/^[^.]*\.\s*/, '') : '')) : '';
-      const gk = K.k(t, 2.15, 2.75), sk = K.k(t, 2.7, 3.3);
+      const gk = K.k(t, 2.0, 2.55), sk = K.k(t, 2.5, 3.05), wo = 1 - K.smooth(t, ctx.fadeAt - 0.3, ctx.fadeAt - 0.02);
       ctx.type(tG, greet, gk, gk < 1 || !sys); ctx.type(tS, sys, sk, sk > 0 && sk < 1);
-      ctx.place(tG, T.cx, T.bootY - 22, { a: gk > 0 ? 1 : 0 });
-      ctx.place(tS, T.cx, T.bootY + 6, { a: sk > 0 ? 1 : 0 });
+      ctx.place(tG, T.cx, T.bootY - 22, { a: gk > 0 ? wo : 0 });
+      ctx.place(tS, T.cx, T.bootY + 6, { a: sk > 0 ? wo : 0 });
     }
     return { scene, camera, update, bloom: bloomO };
   },

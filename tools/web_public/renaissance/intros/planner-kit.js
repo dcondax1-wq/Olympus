@@ -9,7 +9,9 @@
  *  - ?theme=light|dark (else the framing page's data-theme, else light). ?rec=1 film mode: no rAF, window.F(t) draws exactly time t,
  *    window.READY once fonts + scene are up. Visuals never read Math.random / Date.now / performance.now: the real date is read ONCE
  *    here (or ?at=2026-12-17T10:42 for a fixed film) and handed to the scene with a seeded rng.
- *  - perf: dpr capped at 2; when the first frames are slow the lite tier (dpr 1.25, half bloom). Everything disposed at the end.
+ *  - perf: dpr capped at 2 (the words on their own canvas at the screen's own dpr, up to 3, so they are as sharp as the page's). The clock
+ *    starts after a warm-up frame (every shader compiled, every target made: no jump at the start) that is timed once to pick the tier
+ *    (full; lite = dpr 1.5, no MSAA; lite 2 = dpr 1). A steady 30 fps screen (Low Power Mode) keeps the full tier. Everything disposed at the end.
  * Colour: ColorManagement off and a linear output, so a hex here is the hex on screen (the end frame must equal the page's #FAFAFA).
  */
 import * as THREE from '../../jarvis/three.module.min.js';
@@ -225,7 +227,10 @@ export function boot(opts) {
     renderer = new THREE.WebGLRenderer({ canvas: glc, antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: REC });
     renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   } catch (e) { console.warn('planner intro: no WebGL', e); root.remove(); done(); return; }
-  const S = { w: 1, h: 1, dpr: 1, lite: Q.get('tier') === 'lite', composer: null, bloom: null, rp: null, ended: false, t0: 0, last: 0, slow: [], first: false, raf: 0 };
+  /* tiers: 0 full (dpr <= 2, MSAA), 1 lite (dpr <= 1.5, no MSAA, smaller bloom), 2 lite 2 (dpr 1, quarter bloom: software GL) */
+  const TIER_DPR = [2, 1.5, 1], TIER_BLOOM = [0.5, 0.35, 0.25], TIER_TEXT = [3, 2, 1.5];
+  const S = { w: 1, h: 1, dpr: 1, tier: Q.get('tier') === 'lite2' ? 2 : Q.get('tier') === 'lite' ? 1 : 0, get lite() { return this.tier > 0; },
+    composer: null, bloom: null, rp: null, ended: false, t0: 0, last: 0, first: false, raf: 0 };
   const og = ovc.getContext('2d');
   const ctx = { THREE, K, PAL, THEME, DAY, REC, renderer, overlay: og, scene: null, camera: null, w: 1, h: 1, dpr: 1, lite: S.lite, target: null, rng: K.rng };
   const bloomOn = !!opts.bloom;
@@ -239,15 +244,21 @@ export function boot(opts) {
     S.rp = new RenderPass(new THREE.Scene(), new THREE.PerspectiveCamera());
     S.composer.addPass(S.rp);
     S.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), bloomSet.strength, bloomSet.radius, bloomSet.threshold);
-    const ss = S.bloom.setSize.bind(S.bloom); S.bloom.setSize = (w, h) => ss(Math.max(4, Math.round(w * (S.lite ? 0.25 : 0.5))), Math.max(4, Math.round(h * (S.lite ? 0.25 : 0.5))));
+    const ss = S.bloom.setSize.bind(S.bloom); S.bloom.setSize = (w, h) => { const k = TIER_BLOOM[S.tier] || 0.25; ss(Math.max(4, Math.round(w * k)), Math.max(4, Math.round(h * k))); };
     S.composer.addPass(S.bloom); ctx.setBloom({});
   }
   function resize() {
     S.w = Math.max(1, Math.round(W.innerWidth)); S.h = Math.max(1, Math.round(W.innerHeight));
-    S.dpr = REC ? Math.min(2, W.devicePixelRatio || 1) : Math.min(W.devicePixelRatio || 1, S.lite ? 1.25 : 2);
+    S.dpr = REC ? Math.min(2, W.devicePixelRatio || 1) : Math.min(W.devicePixelRatio || 1, TIER_DPR[S.tier] || 1);
     renderer.setPixelRatio(S.dpr); renderer.setSize(S.w, S.h, false);
-    if (S.composer) { S.composer.setPixelRatio(S.dpr); S.composer.setSize(S.w, S.h); }
-    const od = REC ? S.dpr : Math.min(W.devicePixelRatio || 1, 2);
+    if (S.composer) {
+      const n = S.tier > 0 ? 0 : (renderer.capabilities.isWebGL2 ? 4 : 0);
+      for (const t of [S.composer.renderTarget1, S.composer.renderTarget2]) if (t.samples !== n) { t.samples = n; t.dispose(); }
+      S.composer.setPixelRatio(S.dpr); S.composer.setSize(S.w, S.h);
+    }
+    /* the words: the screen's own dpr (up to 3 on a phone), so the last frame's "Today" is as sharp as the page's own and nothing sharpens
+       at the hand-off */
+    const od = REC ? S.dpr : Math.min(W.devicePixelRatio || 1, TIER_TEXT[S.tier] || 1.5);
     ovc.width = Math.round(S.w * od); ovc.height = Math.round(S.h * od); og.setTransform(od, 0, 0, od, 0, 0);
     Object.assign(ctx, { w: S.w, h: S.h, dpr: S.dpr, odpr: od, lite: S.lite, target: headerTarget(S.w, S.h) });
     if (S.film && S.film.resize) S.film.resize(S.w, S.h);
@@ -303,21 +314,39 @@ export function boot(opts) {
       DOC.documentElement.classList.add('pi-film');
       W.FILM = { id, secs: DUR }; W.F = (t) => draw(Math.max(0, Math.min(DUR, t)), 1 / 60); W.READY = true; return;
     }
+    /* the warm-up: the film's first frame, before the clock starts. Every program links, every texture and target is made here (it used to
+       happen on the first moving frame, which then jumped ahead); one more frame is timed with a GPU sync and picks the tier, once */
+    try {
+      const px = new Uint8Array(4), gl = renderer.getContext(), sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      draw(0, 1 / 60); sync();
+      if (S.tier < 2 && !Q.has('tier')) {
+        const a = performance.now(); draw(0, 1 / 60); sync(); const ms = performance.now() - a, k = ms <= 12 ? 0 : ms <= 30 ? 1 : 2;
+        S.warmMs = Math.round(ms);
+        if (k > S.tier) { S.tier = k; resize(); ctx.setBloom({}); draw(0, 1 / 60); sync(); }
+      }
+    } catch (e) { /* the loop draws anyway */ }
     const safety = setTimeout(() => { if (!S.first) finish(true); }, 3000);
     root.addEventListener('click', () => finish(true));
     skip.addEventListener('click', (e) => { e.stopPropagation(); finish(true); });
     DOC.addEventListener('keydown', (e) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); finish(true); } });
     W.addEventListener('resize', resize);
+    let judged = S.tier >= 2 || Q.has('tier'); const dts = [];
     const loop = (now) => {
       if (S.ended) return;
-      if (!S.t0) S.t0 = now;
-      const dt = S.last ? Math.min(0.1, (now - S.last) / 1000) : 1 / 60; S.last = now;
-      const t = (now - S.t0) / 1000;
+      /* the clock starts NOW (performance.now), not at this frame's rAF time stamp: after a long task (the warm-up) that stamp is the
+         frame's begin time from before it, and the film would jump ahead by the warm-up's length on its second frame */
+      if (!S.t0) { S.t0 = performance.now(); W.__intro = { t0: S.t0, tier: S.tier, warmMs: S.warmMs }; }
+      const gap = S.last ? now - S.last : 0, dt = S.last ? Math.min(0.1, gap / 1000) : 1 / 60; S.last = now;
+      const t = Math.max(0, (now - S.t0) / 1000);
       if (t >= DUR) { finish(false); return; }
+      /* the safety net while it plays: a median frame over 40 ms (under 25 fps) between 0.2 s and 1.2 s -> one tier down, once. A steady
+         30 fps screen (33 ms: Low Power Mode) keeps its tier: fewer pixels would not make it faster, only softer. */
+      if (!judged && gap && t > 0.2) {
+        dts.push(gap);
+        if (dts.length >= 16 || t > 1.2) { judged = true; dts.sort((a, b) => a - b); if (dts[dts.length >> 1] > 40) { S.tier++; resize(); ctx.setBloom({}); W.__intro.tier = S.tier; } }
+      }
       draw(t, dt);
       if (!S.first) { S.first = true; clearTimeout(safety); say({ dr: 'intro-start', id }); }
-      /* slow phone: frames 4-14 average over 24 ms -> the lite tier once (dpr 1.25, quarter-res bloom, no MSAA) */
-      if (!S.lite && S.slow.length < 14) { S.slow.push(dt); if (S.slow.length === 14) { const a = S.slow.slice(4).reduce((x, y) => x + y, 0) / 10; if (a > 0.024) { S.lite = true; if (S.composer) { S.composer.renderTarget1.samples = 0; S.composer.renderTarget2.samples = 0; S.composer.renderTarget1.dispose(); S.composer.renderTarget2.dispose(); } resize(); ctx.setBloom({}); } } }
       S.raf = requestAnimationFrame(loop);
     };
     S.raf = requestAnimationFrame(loop);
