@@ -108,7 +108,8 @@ def part_a():
     check("a. funded account: best day vs the 50% cycle rule + the payout coach's line",
           "50%" in at["consistency"]["rule"] and "% of the cycle profit" in at["consistency"]["line"] and at["status_line"].startswith("Payout:"),
           (at["consistency"], at["status_line"]))
-    check("a. a planned account not bought yet (no balance) is left out", "rapid1" not in acc, list(acc))
+    check("a. a plan row that says live (the Rapid EOD 25K, since 12-18) stays in the week with no balance (the PC has not reported it): no $ made up",
+          "rapid1" in acc and acc["rapid1"].get("end") is None and not acc["rapid1"].get("usd_week") and acc["rapid1"].get("src") == "PLAN", acc.get("rapid1"))
     st = {s["name"]: s for s in doc["strategies"]}
     check("a. strategies: Zlarior and ATLAS, each with trades vs the 2-4 target, PF, $ and the 2026 numbers",
           set(st) == {"Zlarior", "ATLAS"} and st["Zlarior"]["trades"] == 4 and st["Zlarior"]["target"] == "2-4 a week"

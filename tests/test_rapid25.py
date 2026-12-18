@@ -212,7 +212,8 @@ def ready_checks(tmp):
           and rr.get("to_pass") == 1287.5 and not any(x.get("not_in_plan") for x in b["accounts"]), rr)
     b0 = BD.gather(offline=True, hb={"present": False, "reason": "test"}, lite={"t": 1795150000, "board": {}}, now=1795150300)
     r0 = next((x for x in b0["accounts"] if x.get("key") == "rapid1"), {})
-    check("i. Board before the PC reports it: 'Rapid EOD 25K' PLAN ONLY, chip planned", r0.get("plan_only") and r0.get("chip") == "planned", r0)
+    check("i. Board before the PC reports it: 'Rapid EOD 25K' PLAN ONLY (no numbers), status live + chip eval (accounts.json says live since 12-18; it was 'planned' while the plan said buying)",
+          r0.get("plan_only") and r0.get("status") == "live" and r0.get("chip") == "eval" and r0.get("balance") is None, r0)
 
 
 def bat_checks():

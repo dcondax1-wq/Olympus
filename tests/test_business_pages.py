@@ -138,8 +138,8 @@ def part_mffu():
     for k in ("pc", "old"):
         cs = {c["key"]: c for c in r.get(k) or []}
         z, a, n = cs.get("zlarior", {}), cs.get("atlas", {}), cs.get("fresh25", {})
-        check(f"m. ({k}) 3 real accounts, each its own card: Zlarior 50K Evaluation, Zlarior 25K #2 Evaluation, ATLAS Sim Funded; no extra card",
-              len(cs) == 3 and z.get("st") == "Evaluation" and n.get("st") == "Evaluation" and a.get("st") == "Sim Funded" and n.get("bal") == 25000
+        check(f"m. ({k}) 3 reported accounts, each its own card: Zlarior 50K Evaluation, Zlarior 25K #2 Evaluation, ATLAS Sim Funded (+ the 2 live Rapid plan rows, no PC numbers in this post); no extra card",
+              len(cs) == 5 and list(cs) == ["zlarior", "atlas", "rapid1", "rapid2", "fresh25"] and z.get("st") == "Evaluation" and n.get("st") == "Evaluation" and a.get("st") == "Sim Funded" and n.get("bal") == 25000
               and a.get("bal") == 25000 and z.get("bal") == 49192.78, list(cs))
         check(f"m. ({k}) Zlarior 50K the MFFU way: no last 4, start Oct 19, P&L -$807.22, floor $48,168.20, $1,024.58 left, $3,807.22 to the target, 13 days, 14 trades 36%",
               z.get("l4") is None and z.get("sd") == "2026-10-19" and z.get("pnl") == -807.22 and z.get("floor") == 48168.2 and z.get("room") == 1024.58
@@ -147,8 +147,8 @@ def part_mffu():
               and z.get("eq") == 2 and z.get("dll") == 1000 and z.get("dllLeft") == 1000, z)
         check(f"m. ({k}) ATLAS funded: payout coach says not yet ($1,350 more over the $1,100 buffer), 50% rule shown, start Nov 17",
               a.get("pay") == "not_yet" and a.get("payNeed") == 1350 and "50%" in a.get("cons", "") and a.get("sd") == "2026-11-17" and a.get("tgt") is None, a)
-        check(f"m. ({k}) every number says where it came from and how old it is", all(c.get("src") == "PC live feed" and c.get("age") == 120 for c in cs.values()), cs)
-        check(f"m. ({k}) the plan-only Rapid row is listed as PLAN, not a card", r.get(k + "_planned") == ["rapid1"], r.get(k + "_planned"))
+        check(f"m. ({k}) every number says where it came from and how old it is", all(c.get("src") == "PC live feed" and c.get("age") == 120 for c in cs.values() if c["key"] in ("zlarior", "atlas", "fresh25")) and all(cs[x].get("planOnly") and cs[x].get("bal") is None for x in ("rapid1", "rapid2")), cs)
+        check(f"m. ({k}) no plan-only row is left in the PLAN list (both Rapids are live in the plan since 12-18; their cards say plan-only)", r.get(k + "_planned") == [], r.get(k + "_planned"))
         bd = {x[0]: x for x in r.get(k + "_board") or []}
         check(f"m. ({k}) Board page: ATLAS funded (not locked, not the 25K eval, not the PC's old PASSED row), the 25K #2 its own row, Rapid PLAN",
               bd.get("atlas", [None, None])[1:4] == ["funded", 25000, False] and bd.get("fresh25", [None, None])[1:4] == ["eval", 25000, False]
@@ -210,10 +210,11 @@ def part_b():
             o = p.evaluate("""() => ({ n: document.querySelectorAll('#list .mf').length, keys: [...document.querySelectorAll('#list .mf')].map((c) => c.dataset.key),
                 st: [...document.querySelectorAll('#list .mf-st')].map((e) => e.textContent), h: [...document.querySelectorAll('#list h2')].map((e) => e.textContent),
                 txt: document.getElementById('list').textContent, planned: document.getElementById('plannedBox').hidden, eq: document.querySelectorAll('canvas.eq').length })""")
-            check("b. MFFU view (fed the 2026-11-18 PC post): 3 cards Zlarior 50K / ATLAS Sim Funded / Zlarior 25K #2 (the owner's names), ...7316, floor, payout, PLAN list, equity line",
-                  o["n"] == 3 and o["st"] == ["Evaluation", "Sim Funded", "Evaluation"] and o["h"] == ["Zlarior 50K", "ATLAS 25K funded", "Zlarior 25K #2"]
+            check("b. MFFU view (fed the 2026-11-18 PC post): 5 cards Zlarior 50K / ATLAS Sim Funded / the 2 live Rapid EOD 25K plan rows (SNAPSHOT) / Zlarior 25K #2 (the owner's names), ...7316, floor, payout, PLAN list, equity line",
+                  o["n"] == 5 and o["st"] == ["Evaluation", "Sim Funded", "SNAPSHOT · Evaluation", "SNAPSHOT · Evaluation", "Evaluation"]
+                  and o["h"] == ["Zlarior 50K", "ATLAS 25K funded", "Rapid EOD 25K", "Rapid EOD 25K #2", "Zlarior 25K #2"]
                   and "account …7316" in o["txt"] and "$48,168.20" in o["txt"] and "Requestable now $0.00" in o["txt"] and "Live from your PC" in o["txt"]
-                  and not o["planned"] and o["eq"] == 1, o)
+                  and o["planned"] and o["eq"] == 1, o)   # 12-18: plannedBox hidden (no plan row is waiting / buying)
             check("b. MFFU view at 390 px: taps >= 44 px, no sideways scroll, nothing off the site, no console error",
                   not AK.taps(p) and AK.no_sideways(p) and not off and not errs, (AK.taps(p)[:4], off[:3], errs[:3]))
             AK.shot(p, "business-mffu-390")

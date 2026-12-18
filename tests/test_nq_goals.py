@@ -220,8 +220,8 @@ def test_page():
             p.wait_for_timeout(1800)
             s = p.evaluate(SNAP)
             t = {x["key"]: x for x in s["tiles"]}
-            check("c. the goals strip: 5 rings, ATLAS first with '$949' left at 30% (to its $1,350 first payout), Zlarior 50K '+$3,807', 25K #2 '+$1,500', the fleet '1 of 5'; the PC's age on it",
-                  [x["key"] for x in s["tiles"]][0] == "atlas" and len(s["tiles"]) == 5 and t["atlas"]["big"] == "$949" and t["atlas"]["pct"] == "30%"
+            check("c. the goals strip: 6 rings (12-18: both live Rapids have one), ATLAS first with '$949' left at 30% (to its $1,350 first payout), Zlarior 50K '+$3,807', 25K #2 '+$1,500', the fleet '1 of 5'; the PC's age on it",
+                  [x["key"] for x in s["tiles"]][0] == "atlas" and len(s["tiles"]) == 6 and t["rapid1"]["big"] == "+$1,500" and t["rapid2"]["big"] == "+$1,500" and t["atlas"]["big"] == "$949" and t["atlas"]["pct"] == "30%"
                   and t["zlarior"]["big"] == "$3,807" and t["fresh25"]["big"] == "$1,500" and t["fleet"]["big"] == "1 of 5" and s["age"].startswith("updated 10 min"), s["tiles"])
             check("c. the chart box keeps its size (300-441 px tall); the goals strip (in the fold) sits below the chart",
                   s["goalBottom"] > s["chartTop"] and 299 <= s["box"] <= 441, (s["goalBottom"], s["chartTop"], s["box"]))

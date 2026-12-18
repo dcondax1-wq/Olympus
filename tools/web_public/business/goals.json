@@ -26,7 +26,7 @@
    "eval"
   ],
   [
-   "Rapid EOD 25K (#2)",
+   "Rapid EOD 25K #2",
    "$24,888.86, $1,611.14 to pass, $869 of room [PC last report, Dec 17 19:56 ET]",
    "eval"
   ]
@@ -214,7 +214,7 @@
  "sources": [
   "research/lab/money_plan.json (2026-12-18) + research/lab/payday_plan.json (2026-12-18)",
   "research/lab/rapid25.json",
-  "business/accounts.json (2026-11-20)",
+  "business/accounts.json (2026-12-18)",
   "tools/board.py gather (PC last report, Dec 17 19:55 ET)"
  ]
 }
