@@ -285,7 +285,9 @@ def _clock():
 
 SERVER_EVERY_S = 0.5     # was 2 s: the first look came 2 s after the start, every look after it 2 s late at most
 STOP_EVERY_S = 0.5       # was 1 s
-READY_MAX_S = 20         # night-startcheck: ONE look at the readiness verdict after arming; never longer than this (no wait loop)
+READY_MAX_S = 30         # night-startcheck: ONE look at the readiness verdict after arming; never longer than this (no wait loop).
+#                          12-17: 20 -> 30 s: the ops server ping is now 8 s + a retry (~18 s when the server hangs) and internet() follows it,
+#                          so a hung server still reads "server not running" here, not "still checking" (only the slow case waits longer)
 NT_EVERY_S_CONSOLE = 2   # NinjaTrader's log-in: was 5 s
 FEED_EVERY_S_CONSOLE = 3 # the chart fix (live bars back): was 15 s
 
