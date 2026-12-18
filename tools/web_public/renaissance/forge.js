@@ -240,6 +240,7 @@
   var evs = ['touchend', 'pointerup', 'click', 'keydown'];
   for (var i = 0; i < evs.length; i++) W.addEventListener(evs[i], unlock, { capture: true, passive: true });   /* anywhere on the page */
   if (W.PointerEvent) el.addEventListener('pointerup', tap); else el.addEventListener('click', tap);
+  el.addEventListener('click', unlock);   /* an iPhone sends a tap's click only to an element that listens for it: the cover does */
   d.addEventListener('keydown', function (e) { if (!done && e.key === 'Escape') end('skip'); });
   var cut = false;                   /* the intro was cut short by the app going away */
   W.addEventListener('pagehide', function () { leaving = true; note('left'); if (!done) end('cut'); else if (tail) finish(); });

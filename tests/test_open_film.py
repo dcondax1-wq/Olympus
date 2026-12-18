@@ -107,7 +107,8 @@ for name, page in (("Home", home), ("classic Home (today.html)", today), ("forge
 check("e. forge.js: the one film (its own sound) + its animated copy, three-tap skip, no once-per-launch lock, no Web Audio left",
       "assets/olympus-intro.mp4?v=" in forge and "olympus-cascade-anim.webp?v=" in forge and "v.muted = false" in forge
       and "AudioContext" not in forge and "createBufferSource" not in forge and "decodeAudioData" not in forge
-      and "taps.length >= 3" in forge and "sessionStorage.setItem('ren.forge'" not in forge and "visibilitychange" in forge)
+      and "taps.length >= 3" in forge and "sessionStorage.setItem('ren.forge'" not in forge and "visibilitychange" in forge
+      and "el.addEventListener('click', unlock)" in forge and "W.addEventListener(evs[i], unlock" in forge)   # an iPhone: the cover takes the tap's click
 fs = open(os.path.join(WEB, "renaissance", "fullscreen.js"), encoding="utf-8").read()
 a11y = open(os.path.join(WEB, "olympus", "a11y.js"), encoding="utf-8").read()
 opener = open(os.path.join(WEB, "renaissance", "index.html"), encoding="utf-8").read()
