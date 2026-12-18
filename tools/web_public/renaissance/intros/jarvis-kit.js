@@ -1,15 +1,18 @@
 /* JARVIS intros kit (day-1217-intro-jarvis, owner 12-17: "we need a really well made one for planner, Jarvis, and trading").
  * Shared by intros/jarvis-a.html (Reactor boot), jarvis-b.html (Voice) and jarvis-c.html (Neural link). Each page calls
  *   run({ id, length, bloom, build(ctx) }) ; build returns { scene, camera?, update(t, ctx), dispose? }.
- * The kit owns: ONE three.js renderer + EffectComposer (RenderPass + UnrealBloomPass, MSAA on WebGL2), the perf tiers (full: dpr 2;
- * lite: dpr 1.25 + half bloom when the first frames are slow), the clock (seconds since the first drawn frame), the Skip button, tap to
+ * The kit owns: ONE three.js renderer + EffectComposer (RenderPass + UnrealBloomPass, MSAA on WebGL2), the perf tiers (below), the
+ * clock (seconds since the first moving frame), the Skip button, tap to
  * skip, the parent messages ({dr:'intro-start'} / {dr:'intro-done', id}), the end (a 350 ms fade; light theme: a wipe through the light
- * page colour first), "Play again" when not framed, reduced motion (nothing drawn, done at once), the safety exits (no WebGL, no first
+ * page colour first, around the page's dark HUD card), "Play again" when not framed, reduced motion (nothing drawn, done at once), the safety exits (no WebGL, no first
  * frame in 3 s) and the film mode (?rec=1: no requestAnimationFrame; window.F(t) draws exactly time t; window.READY once ready).
  * Visuals never call Math.random / Date.now / performance.now: kit.rng(seed) and the t they are given. The real time is read ONCE.
  * REAL DATA ONLY: renaissance/ren-live.js load() + model() (1.2 s limit) and jarvis/hud.js dataOf() (the HUD's own words); a number
  * that is missing is never drawn. No account ids, no owner name, never the hidden paper bot.
  * World units = CSS pixels on the z = 0 plane (x right, y up, origin at the screen centre), so a scene can land exactly on the HUD.
+ * Perf (12-18, owner: "a little laggy, quality could be better"): the clock starts after a warm-up frame (every shader compiled, every
+ * target made: no jump at the start), timed once to pick the tier (full: dpr 2 + MSAA; lite: dpr 1.5; lite 2: dpr 1). A steady 30 fps
+ * screen (Low Power Mode) keeps the full tier. Framed over a page that runs ren-live.js, its numbers are used (never a second load here).
  */
 import * as THREE from '../../jarvis/three.module.min.js';
 import { EffectComposer } from '../../olympus/three-addons/EffectComposer.js';
@@ -101,17 +104,21 @@ function etHour(ms) { try { return +new Intl.DateTimeFormat('en-US', { timeZone:
 export const GREET = (() => { const h = etHour(NOW); return h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; })();
 const numOk = (v) => typeof v === 'number' && Number.isFinite(v);
 
-/* Order: (1) framed over a dashboard that already holds the live model (window.parent.REN.last.m: the very numbers its HUD shows), at
-   once; (2) else ren-live.js here: importing it starts its own load and draws this phone's kept copy first, so the kit only waits for
-   REN.last.m (no second fetch), at most `ms`. Nothing in time = null (the intro shows no number). */
+/* Order: (1) framed over a dashboard that runs ren-live.js (window.parent.REN, same origin): its live model, the very numbers its HUD
+   shows, at once when it has them, else as soon as it does (<= ms); never a second load in this frame (importing ren-live.js here started
+   the whole load again, and wrote the kept copy to storage, while the film played); (2) not framed: ren-live.js here (it draws this
+   phone's kept copy first), waiting for REN.last.m at most `ms`. Nothing in time = null (the intro shows no number). */
 async function loadData(ms) {
   let HUD = null; try { HUD = await import('../../jarvis/hud.js'); } catch (e) { /* the HUD's words: optional */ }
   const mk = (m) => { try { return facts(m, HUD ? HUD.dataOf(m) : null); } catch (e) { return null; } };
-  try { if (FRAMED) { const P = W.parent.REN; if (P && P.last && P.last.m) return mk(P.last.m); } } catch (e) { /* other origin */ }
-  try { await import('../ren-live.js'); } catch (e) { return null; }
+  /* framed over a page that runs ren-live.js (same origin): its numbers (window.REN, once its module is in), never a second load in here */
+  let pageRuns = false, R = null;
+  try { pageRuns = FRAMED && !!(W.parent.REN || W.parent.document.querySelector('script[src*="ren-live"]')); } catch (e) { /* other origin */ }
+  if (!pageRuns) { try { await import('../ren-live.js'); R = W.REN; } catch (e) { return null; } if (!R || !R.last) return null; }
+  const lastOf = () => { try { const X = pageRuns ? W.parent.REN : R; return X ? X.last : null; } catch (e) { return null; } };
   return new Promise((res) => {
     let n = 0; const lim = Math.ceil(ms / 50);
-    const tick = () => { const m = W.REN && W.REN.last && W.REN.last.m; if (m) res(mk(m)); else if (++n > lim) res(null); else setTimeout(tick, 50); };
+    const tick = () => { const L0 = lastOf(), m = L0 && L0.m; if (m) res(mk(m)); else if (++n > lim) res(null); else setTimeout(tick, 50); };
     tick();
   });
 }
@@ -162,6 +169,30 @@ function hudTarget(w, h) {
   return { cx: w / 2, cy: top + cw * 1.36 / 2, R: cw / 2, bootY: top + cw * 1.36 + 15, midY: top + cw * 1.36 * 0.69, live: false };
 }
 
+/* the light ending's wipe goes to the page colour everywhere EXCEPT over a dark card the HUD sits in (the JARVIS tab keeps its HUD card
+   black in light mode): there it leaves a hole of the card's own shape, so the reactor dissolves straight into the HUD on black and
+   nothing flashes white over the card. Above the tab bar only (the bar is light). { x, y, w, h, r } in this window's px, or null. */
+function darkCard(w, h) {
+  try {
+    if (FRAMED) {
+      const pd = W.parent.document, cv = pd.querySelector('#jhudHost .jhud-cv, .jhud .jhud-cv'), card = cv && cv.closest('section, .card');
+      if (card) {
+        const cs = W.parent.getComputedStyle(card), m = /rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?\)/.exec(cs.backgroundColor || '');
+        const dark = m && (m[4] === undefined || +m[4] > 0.9) && (+m[1] + +m[2] + +m[3]) < 60;
+        const fr = W.frameElement ? W.frameElement.getBoundingClientRect() : { left: 0, top: 0 }, r = card.getBoundingClientRect();
+        if (dark && r.width > 100 && r.top < h) {
+          const bar = pd.querySelector('nav.tabbar'), bt = bar ? bar.getBoundingClientRect().top - fr.top : h;
+          return { x: r.left - fr.left, y: r.top - fr.top, w: r.width, h: Math.min(r.bottom - fr.top, bt > 0 ? bt : h) - (r.top - fr.top), r: parseFloat(cs.borderTopLeftRadius) || 0, cut: r.bottom - fr.top > bt };
+        }
+      }
+      return null;
+    }
+  } catch (e) { return null; }
+  /* standalone ?on=more: the JARVIS tab's card (measured 12-18: 390 x 844 -> 20 px sides, top 152, radius 20; the tab bar from 790) */
+  if (Q.get('on') === 'more') return { x: 20, y: 152, w: w - 40, h: Math.max(0, h - 54 - 152), r: 20, cut: true };
+  return null;
+}
+
 /* ------------------------------------------------------------------ page chrome */
 const CSS = `
 @font-face { font-family: 'JOrbitron'; src: url('../../jarvis/orbitron.woff2') format('woff2'); font-weight: 400 900; font-display: block; }
@@ -188,6 +219,7 @@ html.standalone, html.standalone body { background: ${PAGE_BG[THEME]}; }
 .jt-gold { color: #f6cf62; text-shadow: 0 0 10px rgba(241, 193, 75, .55); }
 .caret::after { content: ''; display: inline-block; width: .5em; height: 1em; margin-left: .18em; vertical-align: -.14em; background: #f1c14b; }
 #jxWipe { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: ${PAGE_BG.light}; }
+#jxWipe.hole { inset: auto; background: transparent; box-shadow: 0 0 0 200vmax ${PAGE_BG.light}; }
 .jx-btn { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); z-index: 5; min-width: 96px; min-height: 44px;
   padding: 0 22px; border-radius: 22px; border: 1px solid rgba(216, 244, 255, .5); background: rgba(0, 10, 18, .62); color: #f2fbff;
   font: 600 15px/1 'JRajdhani', 'Inter', system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; cursor: pointer;
@@ -233,7 +265,9 @@ export async function run(def) {
   function finishNow() { UI.root.remove(); UI.skip.remove(); say('intro-done'); if (!FRAMED) { DOC.documentElement.classList.add('ended'); } }
 
   renderer.setClearColor(0x000000, 1); renderer.outputColorSpace = THREE.SRGBColorSpace;
-  let lite = Q.get('tier') === 'lite';
+  /* tiers: 0 full (dpr <= 2, MSAA), 1 lite (dpr <= 1.5, no MSAA, smaller bloom), 2 lite 2 (dpr 1, quarter bloom: software GL) */
+  const TIER_DPR = [2, 1.5, 1], TIER_BLOOM = [0.5, 0.35, 0.25];
+  let tier = Q.get('tier') === 'lite2' ? 2 : Q.get('tier') === 'lite' ? 1 : 0, lite = tier > 0;
   const isGL2 = renderer.capabilities.isWebGL2;
   const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: isGL2 && !lite ? 4 : 0 });
   const composer = new EffectComposer(renderer, rt);
@@ -241,7 +275,7 @@ export async function run(def) {
   composer.addPass(rp);
   const bl = def.bloom || {};
   const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), bl.strength == null ? 1.2 : bl.strength, bl.radius == null ? 0.55 : bl.radius, bl.threshold == null ? 0.12 : bl.threshold);
-  const bss = bloom.setSize.bind(bloom); bloom.setSize = (w, h) => { const k = lite ? 0.35 : 0.5; bss(Math.max(4, Math.round(w * k)), Math.max(4, Math.round(h * k))); };
+  const bss = bloom.setSize.bind(bloom); bloom.setSize = (w, h) => { const k = TIER_BLOOM[tier] || 0.25; bss(Math.max(4, Math.round(w * k)), Math.max(4, Math.round(h * k))); };
   composer.addPass(bloom);
 
   const ctx = {
@@ -250,10 +284,15 @@ export async function run(def) {
     /** a DOM text line (aria-hidden layer): returns the element; place with ctx.place(el, x, y, opts) in screen px */
     text(cls, s) { const e = DOC.createElement('div'); e.className = 'jt ' + (cls || ''); if (s != null) e.textContent = s; UI.text.appendChild(e); return e; },
     place(e, x, y, o = {}) {
+      /* only what changed is written (every line is placed every frame; most sit still or hidden): fewer style recalcs per frame */
       const ax = o.ax == null ? 0.5 : o.ax, ay = o.ay == null ? 0.5 : o.ay;
-      e.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(${-ax * 100}%, ${-ay * 100}%)` + (o.s && o.s !== 1 ? ` scale(${o.s.toFixed(3)})` : '');
-      e.style.opacity = o.a == null ? '' : String(Math.max(0, Math.min(1, o.a)).toFixed(3));
-      if (o.blur) e.style.filter = `blur(${o.blur.toFixed(1)}px)`; else if (e.style.filter) e.style.filter = '';
+      const op = o.a == null ? '' : String(Math.max(0, Math.min(1, o.a)).toFixed(3));
+      if (e._op !== op) { e._op = op; e.style.opacity = op; }
+      if (op === '0.000' && e._tf) return;                              // hidden: placed again when it shows
+      const tf = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(${-ax * 100}%, ${-ay * 100}%)` + (o.s && o.s !== 1 ? ` scale(${o.s.toFixed(3)})` : '');
+      if (e._tf !== tf) { e._tf = tf; e.style.transform = tf; }
+      const fl = o.blur && o.blur >= 0.05 ? `blur(${o.blur.toFixed(1)}px)` : '';
+      if ((e._fl || '') !== fl) { e._fl = fl; e.style.filter = fl; }
     },
     /** typewriter: text revealed by k (0..1), with a caret while typing */
     type(e, s, k, caret) { const n = Math.round(s.length * Math.max(0, Math.min(1, k))), v = s.slice(0, n); if (e.textContent !== v) e.textContent = v; e.classList.toggle('caret', !!caret && k > 0 && k < 1.15); },
@@ -267,19 +306,30 @@ export async function run(def) {
   };
 
   /* the clock + end */
-  let built = null, t0 = 0, ended = false, started = false, frames = 0, slow = 0, lastNow = 0;
+  let built = null, t0 = 0, ended = false, started = false, frames = 0, lastNow = 0;
   function size() {
     const vv = W.visualViewport, w = Math.max(1, Math.round(innerWidth)), h = Math.max(1, Math.round(innerHeight));
     ctx.w = w; ctx.h = h; ctx.target = hudTarget(w, h);
-    const dpr = REC ? Math.min(2, W.devicePixelRatio || 1) : Math.min(W.devicePixelRatio || 1, lite ? 1.25 : 2);
+    const dpr = REC ? Math.min(2, W.devicePixelRatio || 1) : Math.min(W.devicePixelRatio || 1, TIER_DPR[tier] || 1);
     ctx.dpr = dpr; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
+    const n = lite || !isGL2 ? 0 : 4;
+    for (const t of [composer.renderTarget1, composer.renderTarget2]) if (t.samples !== n) { t.samples = n; t.dispose(); }
     composer.setPixelRatio(dpr); composer.setSize(w, h);
+    if (THEME === 'light') hole();
     for (const m of ctx.pxMats) if (m.uniforms && m.uniforms.uPx) m.uniforms.uPx.value = dpr;
     if (built && built.camera && built.camera.userData.px) { const c = built.camera; c.aspect = w / h; c.updateProjectionMatrix(); }
     if (built && built.resize) built.resize(ctx);
   }
 
+  /* the light ending's hole: the page's dark HUD card (read again just before the wipe: the page may still be building under the film) */
+  let holeAgain = THEME === 'light';
+  function hole() {
+    const hc = darkCard(ctx.w, ctx.h);
+    UI.wipe.classList.toggle('hole', !!hc);
+    if (hc) { const st = UI.wipe.style; st.left = hc.x + 'px'; st.top = hc.y + 'px'; st.width = hc.w + 'px'; st.height = hc.h + 'px'; st.borderRadius = hc.cut ? `${hc.r}px ${hc.r}px 0 0` : hc.r + 'px'; }
+  }
   function draw(t) {
+    if (holeAgain && t >= ctx.wipeAt - 0.25) { holeAgain = false; hole(); }
     try { built.update(t, ctx); } catch (e) { if (!built._err) { built._err = 1; console.error('jarvis intro: update', e); } }
     rp.scene = built.scene; rp.camera = built.camera;
     const b = built.bloom || {};
@@ -287,8 +337,10 @@ export async function run(def) {
     if (b.radius != null) bloom.radius = b.radius; if (b.threshold != null) bloom.threshold = b.threshold;
     composer.render(1 / 60);
     /* the end: the light theme wipes through the page colour, then the whole overlay fades (or holds the colour in film mode) */
-    const wk = THEME === 'light' ? K.smooth(t, ctx.wipeAt, ctx.fadeAt) : 0;
-    UI.wipe.style.opacity = wk ? wk.toFixed(3) : '0';
+    const wk = THEME === 'light' ? K.smooth(t, ctx.wipeAt, ctx.fadeAt) : 0, wv = wk ? wk.toFixed(3) : '0';
+    if (UI.wipe._op !== wv) { UI.wipe._op = wv; UI.wipe.style.opacity = wv; }
+    const sv = wk ? (1 - wk).toFixed(3) : '';                           // Skip goes with the light wipe (a grey pill over the page colour else)
+    if (UI.skip._op !== sv) { UI.skip._op = sv; UI.skip.style.opacity = sv; }
     if (REC) UI.root.style.opacity = String((1 - K.smooth(t, ctx.fadeAt, LEN)).toFixed(3));
   }
 
@@ -336,14 +388,33 @@ export async function run(def) {
   /* safety: nothing drawn in 3 s = give the page back */
   const safety = setTimeout(() => { if (!started) { finishNow(); ended = true; } }, 3000);
   await Promise.race([fontsP, new Promise((r) => setTimeout(r, 700))]);
+  if (ended) return;
   try { built = def.build(ctx); size(); } catch (e) { console.error('jarvis intro: build', e); clearTimeout(safety); finishNow(); return; }
-  try { renderer.compile(built.scene, built.camera); } catch (e) { /* compiles on first draw */ }
+  try { renderer.compile(built.scene, built.camera); } catch (e) { /* compiles on the warm-up frame */ }
+  /* the warm-up: the film's first frame, before the clock starts. Every program links, every texture and target is made here (it used to
+     happen on the first moving frame, which then jumped ahead); one more frame is timed with a GPU sync and picks the tier, once */
+  try {
+    const px = new Uint8Array(4), gl = renderer.getContext(), sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    ctx.warm = true; draw(0); sync(); ctx.warm = false;               // every layer drawn once (a scene may skip the ones at zero after)
+    if (tier < 2 && !Q.has('tier')) {
+      const a = performance.now(); draw(0); sync(); const ms = performance.now() - a, k = ms <= 12 ? 0 : ms <= 30 ? 1 : 2;
+      ctx.warmMs = Math.round(ms);
+      if (k > tier) { tier = k; lite = ctx.lite = true; size(); draw(0); sync(); }
+    }
+  } catch (e) { /* the loop draws anyway */ }
+  let judged = tier >= 2 || Q.has('tier'); const dts = [];
   const loop = (now) => {
     if (ended || !built) return;
-    if (!started) { started = true; t0 = now; lastNow = now; clearTimeout(safety); say('intro-start'); }
-    const t = (now - t0) / 1000, dt = now - lastNow; lastNow = now;
-    /* perf: slow first frames -> the lite tier (dpr 1.25, half bloom, no MSAA) */
-    if (!lite && frames > 2 && frames < 30) { if (dt > 26) slow++; if (slow >= 6) { lite = true; ctx.lite = true; rt.samples = 0; size(); } }
+    /* the clock starts NOW (performance.now), not at this frame's rAF time stamp: after a long task (the warm-up) that stamp is the frame's
+       begin time from before it, and the film would jump ahead by the warm-up's length on its second frame */
+    if (!started) { started = true; t0 = performance.now(); lastNow = now; clearTimeout(safety); W.__intro = { t0, tier, warmMs: ctx.warmMs }; say('intro-start'); }
+    const t = Math.max(0, (now - t0) / 1000), dt = now - lastNow; lastNow = now;
+    /* the safety net while it plays: a median frame over 40 ms (under 25 fps) between 0.2 s and 1.2 s -> one tier down, once. A steady
+       30 fps screen (33 ms: Low Power Mode) keeps its tier: fewer pixels would not make it faster, only softer. */
+    if (!judged && dt > 0 && t > 0.2) {
+      dts.push(dt);
+      if (dts.length >= 16 || t > 1.2) { judged = true; dts.sort((a, b) => a - b); if (dts[dts.length >> 1] > 40) { tier++; lite = ctx.lite = true; size(); W.__intro.tier = tier; } }
+    }
     frames++;
     draw(Math.min(t, LEN));
     if (t >= ctx.fadeAt) { end(false); return; }

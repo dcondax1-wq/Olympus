@@ -10,11 +10,24 @@
      (the planner's own "Bots today" source: plancore.botWindows, the 50K bot's entry hours + the NQ cash session, in this phone's time);
      then the ring unrolls into today's timeline (the dial's curve straightens, nothing jumps) and the day's line settles under the
      page's "Today" header. Kit + contract: planner-kit.js. -->
+<!-- perf (12-18): every module the film needs is fetched in parallel (modulepreload) instead of one level after another; names.js no longer
+     holds the parser (deferred scripts still run before the film's module, in order) -->
+<link rel="modulepreload" href="../../jarvis/three.module.min.js" fetchpriority="high">
+<link rel="modulepreload" href="planner-kit.js">
+<link rel="modulepreload" href="../plancore.js">
+<link rel="modulepreload" href="../../olympus/three-addons/EffectComposer.js">
+<link rel="modulepreload" href="../../olympus/three-addons/RenderPass.js">
+<link rel="modulepreload" href="../../olympus/three-addons/UnrealBloomPass.js">
+<link rel="modulepreload" href="../../olympus/three-addons/Pass.js">
+<link rel="modulepreload" href="../../olympus/three-addons/CopyShader.js">
+<link rel="modulepreload" href="../../olympus/three-addons/ShaderPass.js">
+<link rel="modulepreload" href="../../olympus/three-addons/MaskPass.js">
+<link rel="modulepreload" href="../../olympus/three-addons/LuminosityHighPassShader.js">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap" rel="stylesheet">
 <style>html,body{margin:0;height:100%;overflow:hidden}body{font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}</style>
-<script src="../names.js"></script>
+<script src="../names.js" defer></script>
 </head>
 <body>
 <script type="module">
@@ -94,6 +107,7 @@ boot({
     /* today's windows: lanes outside the ring */
     const laneC = [col(PAL.accent, DARK ? 1.2 : 1), col(DARK ? '#8F959D' : '#60656C')];
     const lanes = WIN.rows.map((r, i) => ({ r, d: 8 + i * 11, d2: 24 + i * 46, c: r.market ? laneC[1] : laneC[0] }));
+    for (const L of lanes) L.css = K.rgba('#' + L.c.clone().multiplyScalar(1 / Math.max(1, L.c.r, L.c.g, L.c.b)).getHexString(), 1);   // once, not per frame
     for (const L of lanes) for (let t = L.r.a; t < L.r.z; t += 4) { const w = Math.min(4, L.r.z - t); add(t + w / 2, w + 0.15, 0, L.d, 6, L.c, 1, 2, L.d2, 6); }
     /* now: a marker across the lanes (shows once the hand has gone) */
     add(DAY.min, 0, 2, -30, 30 + 8 + lanes.length * 11 + 2, col(PAL.accent, DARK ? 1.4 : 1), 1, 4, -10, 10 + 24 + Math.max(0, lanes.length - 1) * 46 + 12);
@@ -160,6 +174,7 @@ boot({
       if (a <= 0.003) return; og.globalAlpha = a; og.font = font(wgt, fs); og.fillStyle = color; og.textAlign = align; og.textBaseline = base; og.fillText(s, x, y); og.textAlign = 'left'; og.textBaseline = 'alphabetic';
     }
     const HOURS = [[0, '12 AM'], [360, '6 AM'], [720, '12 PM'], [1080, '6 PM'], [1440, '12 AM']];
+    const top = new THREE.Vector2();
 
     return {
       resize(w, h) { pxCameraFit(cam, w, h); layout(w, h); },
@@ -177,7 +192,7 @@ boot({
         dial.position.z = K.lerp(-220, 0, born);
         dial.position.y = K.lerp(0, h * 0.16, land);
         dial.updateMatrixWorld(true);
-        const top = new THREE.Vector2(C.x, K.lerp(C.y + R, lineY, m));
+        top.set(C.x, K.lerp(C.y + R, lineY, m));
         U.uTop.value.copy(top); U.uM.value = m;
         U.uTicks.value = K.lerp(0, 1500, K.outCubic(K.seg(t, 0.0, 0.7)));
         U.uSweep.value = nowMin * sweep;
@@ -195,7 +210,6 @@ boot({
 
         /* type: the clock's own readout in the middle */
         const disp = Math.floor(nowMin * sweep);
-        const cS = curve(0, 0, 0, top); // unused anchor (keeps the matrix fresh)
         v3.set(C.x, C.y, 0).applyMatrix4(dial.matrixWorld).project(cam);
         const cx = (v3.x + 1) / 2 * w, cy = (1 - v3.y) / 2 * h;
         const fade = born * (1 - K.smooth(K.seg(t, 2.05, 2.45)));
@@ -208,7 +222,10 @@ boot({
         const dm = K.inOutCubic(K.seg(t, 2.0, 3.0));
         const dx = K.lerp(dx0, tg.sub.x, dm), dy = K.lerp(K.lerp(dy0, (1 - (lineY + h * 0) / h) * 0 + dy0, 0), sb, dm);
         txt(DAY.line, dx, dy, 15, 450, PAL.text2, dA);
-        og.font = font(700, 28); txt('Today', tg.title.x, tg.title.y + baselineIn(og, 38) + 10 * (1 - land), 28, 700, PAL.text, K.smooth(K.seg(t, 3.3, 3.95)));
+        /* "Today" in the page's own spacing (wc.css h1: -0.015em = -0.42 px), so the page's own title fades in exactly over it, no ghost */
+        og.font = font(700, 28); og.letterSpacing = '-0.42px';
+        txt('Today', tg.title.x, tg.title.y + baselineIn(og, 38) + 10 * (1 - land), 28, 700, PAL.text, K.smooth(K.seg(t, 3.3, 3.95)));
+        og.letterSpacing = '0px';
         /* hour names: inside the dial, then under the timeline */
         const hl = born * (1 - land) * K.smooth(K.seg(t, 0.25, 0.7));
         for (const [mn, s] of HOURS) {
@@ -225,7 +242,7 @@ boot({
           lanes.forEach((L, i) => {
             const row = curve(720, L.d2 + 17, 1, top), left = cx - Lw / 2;
             const x = K.lerp(Math.max(20, cx - 150 * Math.max(1, unit)), left, m), y = K.lerp(cy + R + 56 + i * 28, row.y, m);
-            og.globalAlpha = la; og.fillStyle = K.rgba('#' + L.c.clone().multiplyScalar(1 / Math.max(1, L.c.r, L.c.g, L.c.b)).getHexString(), 1);
+            og.globalAlpha = la; og.fillStyle = L.css;
             og.beginPath(); og.arc(x + 4, y - 5, 4, 0, TAU); og.fill();
             txt(L.r.name, x + 14, y, 15, 600, PAL.text, la);
             og.font = font(600, 15); const nw = og.measureText(L.r.name).width;

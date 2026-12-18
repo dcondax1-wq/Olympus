@@ -7,8 +7,10 @@
  * Until intro-start the cover is the page's own background colour (so the page never flashes first); then it turns transparent, because
  * every intro draws its own background and dissolves itself into the page underneath at the end. On intro-done the frame fades (0.35 s)
  * and is removed. A frame that never starts gives the page back after 3.5 s; nothing holds the page past 9 s.
- * Off: ?intro=0, Reduce Motion, the still perf tier, offline, framed pages, test browsers (unless ?intro=1). The intro gets the page's
- * theme (theme.js data-scheme: ?theme=light|dark), so a light page gets the light ending. Never throws. */
+ * Off: ?intro=0, Reduce Motion, the still perf tier (OlyPerf, or its own switches when the page has no OlyPerf: 3D Off / effects off),
+ * the Settings switch "Intros" off (localStorage 'oly.intro' = 'off', as the app intros), offline, framed pages, test browsers (unless
+ * ?intro=1). The intro gets the page's theme (theme.js data-scheme: ?theme=light|dark), so a light page gets the light ending.
+ * While it plays, <html> has the class oly-intro-on (a page may hold back work nobody sees under it). Never throws. */
 (function () {
   'use strict';
   var me = document.currentScript, W = window, d = document.documentElement;
@@ -19,8 +21,11 @@
   if (q === '0') return;
   var framed = false; try { framed = W.top !== W; } catch (e) { framed = true; }
   var rm = false; try { rm = W.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* */ }
-  var still = !!(W.OlyPerf && W.OlyPerf.tier === 'off');
-  if (q !== '1' && (framed || rm || still || navigator.webdriver || navigator.onLine === false)) return;
+  var ls = function (k) { try { return String(W.localStorage.getItem(k) || '').replace(/"/g, ''); } catch (e) { return ''; } };
+  /* the still tier: OlyPerf's own verdict, or (the tab pages load no OlyPerf) the same switches it reads: 3D Off, effects off */
+  var still = !!(W.OlyPerf && W.OlyPerf.tier === 'off') || ls('jfx') === 'off' || ls('oly.fx') === 'off';
+  var switchedOff = ls('oly.intro') === 'off';          // Settings: Intros off (and the battery saver), as the app intros
+  if (q !== '1' && (framed || rm || still || switchedOff || navigator.webdriver || navigator.onLine === false)) return;
   var KEY = 'oly.intro.' + id;
   if (q !== '1' && !every) { try { if (W.sessionStorage.getItem(KEY)) return; W.sessionStorage.setItem(KEY, '1'); } catch (e) { /* storage blocked: play */ } }
 
@@ -45,9 +50,11 @@
   fr.src = src + (src.indexOf('?') < 0 ? '?' : '&') + 'theme=' + theme;
   box.appendChild(fr);
   (document.body || d).appendChild(box);
+  d.classList.add('oly-intro-on');
   function end() {
     if (done) return; done = true;
     W.removeEventListener('message', on);
+    d.classList.remove('oly-intro-on');
     box.classList.add('is-out');
     setTimeout(function () { try { box.remove(); } catch (e) { /* */ } }, 450);
   }
