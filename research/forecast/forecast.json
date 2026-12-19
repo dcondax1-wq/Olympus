@@ -1,5 +1,5 @@
 {
- "made": "2026-12-19 01:59 UTC",
+ "made": "2026-12-19 02:24 UTC",
  "data_to": "2026-10-16",
  "n_paths": 1000,
  "state_source": "board (PC live)",
@@ -103,6 +103,38 @@
     "first_payout_60_pct": 1.2
    }
   },
+  "rapid2": {
+   "name": "Rapid EOD 25K #2",
+   "plan": "mffu_rapid_eod_25k",
+   "stage": "eval",
+   "strategies": [
+    "LIT",
+    "ATLAS"
+   ],
+   "state": {
+    "balance": 24888.86,
+    "floor": 24019.86,
+    "room": 869.0,
+    "profit": -111.14,
+    "sessions_done": 11
+   },
+   "2026-like": {
+    "pass_pct": 94.5,
+    "fail_pct": 4.1,
+    "open_pct": 1.4,
+    "pass_med_sessions": 38.0,
+    "first_payout_med_sessions": 56.0,
+    "first_payout_60_pct": 44.8
+   },
+   "2021-25-like": {
+    "pass_pct": 5.7,
+    "fail_pct": 93.8,
+    "open_pct": 0.5,
+    "pass_med_sessions": 29.0,
+    "first_payout_med_sessions": 64.0,
+    "first_payout_60_pct": 0.2
+   }
+  },
   "atlas": {
    "name": "ATLAS",
    "plan": "mffu_builder_25k",
@@ -135,6 +167,7 @@
   "zlarior": "Zlarior: pass 86.1% / fail 13.9% in a 2026-like market (median 7.0 sessions), 41.7% / 58.1% in a 2021-25-like one",
   "fresh25": "Zlarior 25K #2: pass 83.8% / fail 15.7% in a 2026-like market (median 16.0 sessions), 21.4% / 78.4% in a 2021-25-like one",
   "rapid1": "Rapid EOD 25K: pass 96.2% / fail 3.0% in a 2026-like market (median 29.0 sessions), 10.3% / 89.4% in a 2021-25-like one",
+  "rapid2": "Rapid EOD 25K #2: pass 94.5% / fail 4.1% in a 2026-like market (median 38.0 sessions), 5.7% / 93.8% in a 2021-25-like one",
   "atlas": "ATLAS: first payout 75.7% within 6 months in a 2026-like market (median 23.0 sessions), 8.2% in a 2021-25-like one"
  }
 }

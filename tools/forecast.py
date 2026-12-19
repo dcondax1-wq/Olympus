@@ -32,6 +32,8 @@ ACCTS = {   # board key -> plan, start balance, strategy mix, eval start (sessio
     "zlarior": {"plan": "mffu_builder_50k", "start": 50000.0, "mix": ("LIT",), "eval_start": "2026-10-19"},
     "fresh25": {"plan": "mffu_builder_25k", "start": 25000.0, "mix": ("LIT",), "eval_start": "2026-11-18"},
     "rapid1": {"plan": "mffu_rapid_eod_25k", "start": 25000.0, "mix": ("LIT", "ATLAS"), "eval_start": "2026-11-20"},
+    # 12-18 PM fix-as-you-go: the 2nd Rapid (data/rapid2.json, LIT + ATLAS like the 1st) had no pass forecast (tools/money/acct_now.EVAL_START)
+    "rapid2": {"plan": "mffu_rapid_eod_25k", "start": 25000.0, "mix": ("LIT", "ATLAS"), "eval_start": "2026-12-04"},
     "atlas": {"plan": "mffu_builder_25k", "start": 25000.0, "mix": ("ATLAS",), "funded": True},
 }
 HORIZON = 126

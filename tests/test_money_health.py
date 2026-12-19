@@ -81,7 +81,8 @@ o.copies = H.liveTrades({ trades: [{ bot: 'ATLAS', src: 'live', t: 5, side: 'LON
 // the real published files (research/health/bands.json, research/forecast/forecast.json via the builder) or the provisional band
 const FCR = (() => { try { return JSON.parse(fs.readFileSync('%(fcpub)s', 'utf8')); } catch (e) { return null; } })();
 const acc = [{ key: 'x', name: 'Zlarior 50K', plan: 'MFFU Builder 50K evaluation', funded: false }, { key: 'y', name: 'Zlarior 25K #2', plan: 'MFFU Builder 25K evaluation', funded: false },
-  { key: 'r', name: 'Rapid EOD 25K', plan: 'MFFU Rapid EOD 25K evaluation', funded: false }, { key: 'a', name: 'ATLAS 25K', plan: 'MFFU Builder 25K sim funded', funded: true }];
+  { key: 'r', name: 'Rapid EOD 25K', plan: 'MFFU Rapid EOD 25K evaluation', funded: false }, { key: 'a', name: 'ATLAS 25K', plan: 'MFFU Builder 25K sim funded', funded: true },
+  { key: 'r2', name: 'Rapid EOD 25K #2', plan: 'MFFU Rapid EOD 25K evaluation', funded: false }];
 o.fcReal = FCR ? acc.map((a) => { const F = MV.forecastFor(a, FCR, pd); return F && [F.src, F.p_pass, F.days_med, F.p_payout, F.payout_sessions, F.ref_pass]; }) : null;
 o.fcLine = FCR ? MV.gauge({ ...evalA, plan: 'MFFU Builder 50K evaluation', funded: false }, { today: '2026-11-26', payday: pd, forecast: FCR }).forecast : null;
 o.fcFund = FCR ? MV.gauge({ ...funded({ coach: coach({}) }), plan: 'MFFU Builder 25K sim funded', funded: true }, { today: '2026-11-26', payday: pd, forecast: FCR }).forecast : null;
@@ -158,8 +159,14 @@ def node():
     fr = os.path.join(ROOT, "research", "forecast", "forecast.json")
     if os.path.exists(fr):
         raw = o["fcRaw"]
-        check("n. the real forecast (research/forecast/forecast.json): each card finds ITS row (50K -> zlarior, 25K #2 -> fresh25, Rapid -> rapid1, ATLAS funded -> atlas)",
-              o["fcReal"] and [x[1] for x in o["fcReal"][:3]] == [round(raw[k]["pass_pct"] / 100, 6) if raw[k] else None for k in ("zlarior", "fresh25", "rapid1")]
+        # 12-18 PM: compared within 1e-9, not exactly (96.2 / 100 = 0.9620000000000001 in JS, the nightly's Rapid 96.2% failed an exact match),
+        # and the 2nd Rapid's card finds ITS row (rapid2), not the 1st Rapid's (it took rapid1's by the name prefix before the forecaster had rapid2)
+        close = lambda a, b: (a is None and b is None) or (a is not None and b is not None and abs(a - b) < 1e-9)
+        keys = ("zlarior", "fresh25", "rapid1") + (("rapid2",) if raw.get("rapid2") else ())
+        got = [o["fcReal"][i][1] for i in (0, 1, 2)] + ([o["fcReal"][4][1]] if raw.get("rapid2") else []) if o["fcReal"] else []
+        exp = [raw[k]["pass_pct"] / 100 if raw[k] else None for k in keys]
+        check("n. the real forecast (research/forecast/forecast.json): each card finds ITS row (50K -> zlarior, 25K #2 -> fresh25, Rapid -> rapid1, Rapid #2 -> rapid2, ATLAS funded -> atlas)",
+              o["fcReal"] and len(got) == len(exp) and all(close(a, b) for a, b in zip(got, exp))
               and all(x[0] == "forecast" for x in o["fcReal"]) and abs(o["fcReal"][3][3] - raw["atlas"]["first_payout_pct"] / 100) < 1e-9 and o["fcReal"][3][4] == raw["atlas"]["first_payout_med_sessions"], (o["fcReal"], raw))
         check("n. the real forecast lines: 'Pass 61% · fail 31% · about 16 trading days (2021-25-like market: pass 13%)'; ATLAS 'First payout 82% · about 22 trading days · lost first 10%'",
               o["fcLine"]["line"].startswith("Pass ") and "trading days" in o["fcLine"]["line"] and "2021-25-like market: pass" in o["fcLine"]["line"] and "Pass forecaster" in o["fcLine"]["src"]
