@@ -17,3 +17,12 @@ Why the orderflow hub was stuck on 2026-11-26 (hubs nightly 2026-12-10, redone o
 fresh container had no order-flow days. nightly.py now runs `tools/of_backfill.py --restore-only` (unpacks branches `of-store` /
 `of-days`, no ask to the PC, no push) before the hubs, and each scores.json row carries `detail` from `tools/hubs/score_detail.py`
 (per hub: hits, tries, Brier or error vs its baseline).
+
+Data hubs 09 + 10 (day-1219-newhubs, owner 12-19 "Lock in with all of the data ports"): both rebuilt nightly by `tools/hubs/nightly.py`
+step 'datahubs' (DATA_HUBS) and the runner's nightly-learning job (research/runner/JOBS.md step 6, committed in step 8). Free public
+sources, generic User-Agent, a failed fetch keeps the last good part; `--offline` recomputes the NQ moves from data/ only.
+
+| Hub | Builder | Sources | Writes |
+|-----|---------|---------|--------|
+| 09 Earnings radar (`renaissance/hubs/earnings.html`) | `tools/hubs/earnings_build.py` | data.sec.gov submissions (8-K item 2.02 after 16:00 ET, 8 CIKs) + data/NQ_1h.csv | nq/hubs/earnings.json |
+| 10 Rates & Fed (`renaissance/hubs/rates.html`) | `tools/hubs/rates_build.py` | home.treasury.gov par yield CSV (2 years), federalreserve.gov FOMC calendar + press feed + 2 statements, data/NQ_1h.csv | nq/hubs/rates.json |

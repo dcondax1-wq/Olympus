@@ -932,6 +932,9 @@ AREAS["olympus"].append("data_hubs")   # day-1218-hubs: the 4 Data hubs (renaiss
 AREAS["money"].append("money_live"); AREAS["board"].append("money_live")   # day-1218-moneylive: money pages = the board's numbers (no Nov 17 hole), PC last report when silent
 
 
+AREAS["olympus"].append("depth")   # (was below the main call, so it never ran; moved up day-1219-newhubs) day 2026-12-18: renaissance/depth.js, 3D settle + press on six dashboards, no colour (browser, ~30 s)
+AREAS["nq"] += ["earnings_build", "rates_build"]   # day-1219-newhubs: data hubs 09 Earnings radar + 10 Rates & Fed builders (offline fixtures)
+
+
 if __name__ == "__main__":
     sys.exit(main())
-AREAS["olympus"].append("depth")   # day 2026-12-18: renaissance/depth.js, 3D settle + press on six dashboards, no colour (browser, ~30 s)

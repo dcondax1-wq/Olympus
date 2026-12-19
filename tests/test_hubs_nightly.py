@@ -63,7 +63,7 @@ def fake_child(hubs_dir, log, pull_ok=True, grade_fix=None, restore_ok=True, det
             out = args[args.index("--out") + 1]
             json.dump(DETAIL, open(out, "w", encoding="utf-8"))
             return {"ok": True, "rc": 0, "s": 0, "tail": "detail"}
-        if name in ("gamma_build.py", "twin_days_build.py", "crawler_build.py"):
+        if name in ("gamma_build.py", "twin_days_build.py", "crawler_build.py", "earnings_build.py", "rates_build.py"):
             out = args[args.index("--out") + 1]
             json.dump({"id": os.path.basename(out)[:-5], "v": 1}, open(out, "w", encoding="utf-8"))
             return {"ok": True, "rc": 0, "s": 0, "tail": "built"}
@@ -133,11 +133,13 @@ def main() -> int:
                        now=NOW, leaks_script=ls, say=out.append)
         check("a. steps in order: pull, order-flow restore, the 7 hubs (index order), grade, score detail, leak ledger",
               log == ["data_pull.py", "of_backfill.py", *N.IDS, "grade_all.py", "score_detail.py", "leak_ledger.py", "gamma_build.py",
-                     "twin_days_build.py", "crawler_build.py"], log)
-        check("g. the Data hubs' files (gamma, twin days, the crawler) are rebuilt into the hubs folder",
+                     "twin_days_build.py", "crawler_build.py", "earnings_build.py", "rates_build.py"], log)
+        check("g. the Data hubs' files (gamma, twin days, the crawler, earnings, rates) are rebuilt into the hubs folder",
               st["steps"]["datahubs"]["gamma"]["ok"] and json.load(open(os.path.join(hd, "gamma.json")))["id"] == "gamma"
               and st["steps"]["datahubs"]["twin_days"]["ok"] and st["steps"]["datahubs"]["crawler"]["ok"]
-              and json.load(open(os.path.join(hd, "crawler.json")))["id"] == "crawler", st["steps"].get("datahubs"))
+              and json.load(open(os.path.join(hd, "crawler.json")))["id"] == "crawler"
+              and st["steps"]["datahubs"]["earnings"]["ok"] and json.load(open(os.path.join(hd, "earnings.json")))["id"] == "earnings"
+              and st["steps"]["datahubs"]["rates"]["ok"] and json.load(open(os.path.join(hd, "rates.json")))["id"] == "rates", st["steps"].get("datahubs"))
         check("e. order-flow restore ran read-only (--restore-only) and its status is in the index",
               st["steps"]["ofrestore"]["ok"] is True and "order-flow days" in st["steps"]["ofrestore"]["tail"], st["steps"].get("ofrestore"))
         check("a. a hub that wrote a broken file: its old file is back byte for byte, status says kept old",

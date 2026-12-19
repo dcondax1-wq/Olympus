@@ -45,6 +45,8 @@
       { "t": "Gamma field", "d": "Data hub: dealer gamma, calm or storm", "href": "hubs/gamma.html", "added": "2026-12-19" },
       { "t": "Twin days", "d": "Data hub: look-alike days, what came next", "href": "hubs/twins.html", "added": "2026-12-19" },
       { "t": "Scout, the crawler", "d": "Data hub: 4 spiders read filings, Fed and NQ", "href": "hubs/scout.html", "added": "2026-12-19" },
+      { "t": "Earnings radar", "d": "Data hub: NQ after big-tech earnings", "href": "hubs/earnings.html", "added": "2026-12-19" },
+      { "t": "Rates & Fed", "d": "Data hub: yield curve in 3D, Fed redline", "href": "hubs/rates.html", "added": "2026-12-19" },
       { "t": "Knowledge graph", "d": "How everything connects", "href": "graph.html" },
       { "t": "Brain view", "d": "Every note as a glowing 3D sphere", "href": "brainview.html" }
     ] },

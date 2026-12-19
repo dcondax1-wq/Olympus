@@ -1,0 +1,202 @@
+"""Data hub 10, Rates & Fed (day-1219-newhubs, tools/hubs/rates_build.py -> nq/hubs/rates.json). Offline: fixtures and a fake fetcher,
+no network, no data files.
+  a. Treasury CSV -> the curve: 11 maturities, oldest first, a blank cell filled from the nearest maturity, a short row dropped; the
+     summary: 2s10s / 3m10s in bp, inverted flag, streak, the 10-year's week move
+  b. the Fed's meeting calendar page -> decision days (the last day of each meeting, an "Apr/May 30-1" meeting in May, notation votes
+     skipped, the year from its section)
+  c. the statement redline: unchanged sentences stay "same"; a changed one is word-diffed (removed "-", added "+"); a brand-new sentence
+     is "add", a dropped one "del"; the rate range and the action read from the text
+  d. NQ on decision days from 1h bars: 14:00 -> 16:00 ET, its range, -> 16:00 next day; % on the unadjusted price; future days skipped
+  e. build(): each failed source keeps its last good part ("kept old"); --offline fetches nothing; the next decision is the first
+     calendar day from today
+  f. the output carries no $ amount, account word or bot name; the committed rates.json (if any) passes the same and has id "rates"
+  g. static: a generic User-Agent, only treasury.gov + federalreserve.gov, never an account file, never the bot
+
+  python -X utf8 -m tests.test_rates_build        # < 1 s
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from tools.hubs import rates_build as R  # noqa: E402
+
+RES = []
+NOW = dt.datetime(2026, 12, 19, 20, 0, tzinfo=R.ET)
+BANNED = re.compile(r"\$\s?\d|\bbalance|\bprofit|\bpayout|\bdrawdown|\bto pass\b|\bfunded\b|\beval\b|\baccount|\b(LIT|ATLAS|Zlarior|BLITZ|Rapid|EMA)\b", re.I)
+HEAD = 'Date,"1 Mo","1.5 Month","2 Mo","3 Mo","4 Mo","6 Mo","1 Yr","2 Yr","3 Yr","5 Yr","7 Yr","10 Yr","20 Yr","30 Yr"'
+
+
+def check(name, ok, detail=""):
+    RES.append(bool(ok))
+    print(f"[{'PASS' if ok else 'FAIL'}] {name}" + ("" if ok else f"  -> {str(detail)[:400]}"))
+
+
+def csv_text(days, y2=4.0, y10=4.2, blank=False):
+    out = [HEAD]
+    for k, d in enumerate(days):
+        v = [3.9, 3.9, 3.9, 3.95, 3.95, 4.0, 4.0, y2, 4.05, 4.1, 4.15, y10 + 0.01 * k, 4.5, 4.6]
+        cells = [f"{x:.2f}" for x in v]
+        if blank and k == 0:
+            cells[0] = ""                                                  # 1 Mo missing that day
+        out.append(f"{d.month:02d}/{d.day:02d}/{d.year}," + ",".join(cells))
+    out.append("12/31/2026,4.0,,,,,,,,,,,,")                               # a short row
+    return "\n".join(out[:1] + list(reversed(out[1:])))                    # the Treasury file is newest first
+
+
+def a_curve():
+    days = [dt.date(2026, 12, 1) + dt.timedelta(days=i) for i in range(30) if (dt.date(2026, 12, 1) + dt.timedelta(days=i)).weekday() < 5]
+    rows = R.read_curve([csv_text(days, blank=True)])
+    check("a. one row a day, oldest first, the short row dropped", [r[0] for r in rows] == [d.isoformat() for d in days], [r[0] for r in rows][:3])
+    check("a. 11 maturities (1.5 / 2 / 4 month columns left out)", all(len(r) == 12 for r in rows) and rows[1][1:4] == [3.9, 3.95, 4.0], rows[1])
+    check("a. a blank cell takes the nearest maturity", rows[0][1] == 3.95, rows[0][:3])
+    s = R.curve_summary(rows)
+    n = len(rows)
+    check("a. 2s10s in bp, not inverted", s["s210"] == round((4.2 + 0.01 * (n - 1) - 4.0) * 100) and not s["inverted"], s)
+    check("a. the 10-year's week move", s["bp10_wk"] == 5, s)
+    inv = R.read_curve([csv_text(days, y2=4.6)])
+    si = R.curve_summary(inv)
+    check("a. an inverted curve: flag, inverted days, streak", si["inverted"] and si["inv_days"] == len(inv) and si["streak"] == len(inv), si)
+
+
+CAL = """<h4><a id="1">2027 FOMC Meetings</a></h4>
+<div class="fomc-meeting__month col"><strong>January</strong></div><div class="fomc-meeting__date col">26-27</div>
+<div class="fomc-meeting__month col"><strong>March</strong></div><div class="fomc-meeting__date col">16-17*</div>
+<h4><a id="2">2026 FOMC Meetings</a></h4>
+<div class="fomc-meeting__month col"><strong>October</strong></div><div class="fomc-meeting__date col">27-28</div>
+<div class="fomc-meeting__month col"><strong>December</strong></div><div class="fomc-meeting__date col">8-9*</div>
+<h4><a id="3">2025 FOMC Meetings</a></h4>
+<div class="fomc-meeting__month col"><strong>August</strong></div><div class="fomc-meeting__date col">22 (notation vote)</div>
+<div class="fomc-meeting__month col"><strong>Apr/May</strong></div><div class="fomc-meeting__date col">30-1</div>
+<div class="fomc-meeting__month col"><strong>December</strong></div><div class="fomc-meeting__date col">9-10*</div>"""
+
+
+def b_calendar():
+    days = R.fomc_calendar(CAL)
+    check("b. decision days from the calendar, oldest first", days == ["2025-05-01", "2025-12-10", "2026-10-28", "2026-12-09", "2027-01-27", "2027-03-17"], days)
+
+
+PREV = ["The Committee decided to maintain the target range for the federal funds rate at 3-3/4 to 4 percent.",
+        "Inflation remains elevated.",
+        "The accumulation of more information will help the Committee determine the policy stance."]
+NEW = ["The Committee decided to raise the target range for the federal funds rate by 1/4 percentage point to 4 to 4-1/4 percent.",
+       "Inflation remains elevated.",
+       "Financial conditions have tightened sharply across many markets this autumn."]
+
+
+def c_redline():
+    r = R.redline(PREV, NEW)
+    ks = [x["k"] for x in r["s"]]
+    check("c. unchanged / changed / new / dropped sentences", ks.count("same") == 1 and ks.count("chg") == 1 and ks.count("add") == 1 and ks.count("del") == 1, ks)
+    chg = next(x for x in r["s"] if x["k"] == "chg")
+    rem = " ".join(w for op, w in chg["w"] if op == "-"); add = " ".join(w for op, w in chg["w"] if op == "+")
+    check("c. word diff: 'maintain' removed, 'raise' added", "maintain" in rem and "raise" in add and "decided to" in " ".join(w for op, w in chg["w"] if op == "="), chg["w"])
+    check("c. counts", r["n"] == {"same": 1, "chg": 1, "add": 1, "del": 1}, r["n"])
+    check("c. rate range + action from the text", R.rate_range([NEW[0]]) == "4 to 4-1/4%" and R.rate_action([NEW[0]]) == "raised"
+          and R.rate_action([PREV[0]]) == "held", (R.rate_range([NEW[0]]), R.rate_action([NEW[0]])))
+
+
+def et_epoch(d, hour):
+    return int(dt.datetime(d.year, d.month, d.day, hour, tzinfo=R.ET).timestamp())
+
+
+def bars_for(days, bump=None, adj=-500.0):
+    t, o, h, l, c, a = [], [], [], [], [], []
+    for d in days:
+        for hr in range(9, 17):
+            px = (bump or {}).get((d, hr), 20000.0)
+            t.append(et_epoch(d, hr)); o.append(px); h.append(px + 4); l.append(px - 4); c.append(px); a.append(adj)
+    return {"t": t, "o": o, "h": h, "l": l, "c": c, "adj": a}
+
+
+def d_moves():
+    d, nd = dt.date(2026, 12, 9), dt.date(2026, 12, 10)
+    bars = bars_for([dt.date(2026, 12, 8), d, nd], bump={(d, 14): 20080.0, (d, 15): 20060.0, (nd, 15): 19900.0})
+    from tools.hubs import earnings_build as E
+    ix = E.index_et(bars)
+    mv = R.fomc_moves(bars, ix, ["2026-12-08", "2026-12-09", "2027-01-27"], dt.date(2026, 12, 19))
+    m = next((x for x in mv if x["d"] == "2026-12-09"), None)
+    check("d. 14:00 -> 16:00 ET move in points", m and m["mv"] == 60.0, m)
+    check("d. range of the 2 hours (from the 14:00 price)", m and m["rng"] == 20084.0 - 20000.0, m)
+    check("d. next day 16:00", m and m["nx"] == -100.0, m)
+    check("d. % on the unadjusted price", m and m["pre"] == 20500.0 and abs(m["pct"] - 60 / 20500 * 100) < 1e-3, m)
+    check("d. a future decision day is skipped", all(x["d"] < "2026-12-19" for x in mv), [x["d"] for x in mv])
+
+
+def e_build():
+    days = [dt.date(2025, 12, 1) + dt.timedelta(days=i) for i in range(400) if (dt.date(2025, 12, 1) + dt.timedelta(days=i)).weekday() < 5]
+    days = [x for x in days if x <= dt.date(2026, 12, 18)]
+    t25 = csv_text([x for x in days if x.year == 2025]); t26 = csv_text([x for x in days if x.year == 2026])
+    feed = ("<rss><item><title>Federal Reserve issues FOMC statement</title><link><![CDATA[https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm]]></link></item>"
+            "<item><title>Federal Reserve issues FOMC statement</title><link>https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm</link></item></rss>")
+    page = lambda paras: ('<div id="article">' + "".join(f"<p>{p}</p>" for p in paras) + "<p>For media inquiries, call.</p></div>")
+    calls = []
+
+    def fetcher(url):
+        calls.append(url)
+        if "daily-treasury-rates" in url:
+            return (t25 if "/2025/" in url else t26).encode()
+        if "fomccalendars" in url:
+            return CAL.encode()
+        if url.endswith("press_monetary.xml"):
+            return feed.encode()
+        if "monetary20261209a" in url:
+            return page(NEW).encode()
+        if "monetary20261028a" in url:
+            return page(PREV).encode()
+        raise OSError("unexpected " + url)
+    bars = bars_for(days)
+    import time as _t
+    sl, _t.sleep = _t.sleep, (lambda s: None)
+    try:
+        res = R.build(None, now=NOW, fetcher=fetcher, bars=bars)
+        bad = R.build(res, now=NOW, fetcher=lambda u: (_ for _ in ()).throw(OSError("down")), bars=bars)
+        off = R.build(res, offline=True, now=NOW, fetcher=lambda u: (_ for _ in ()).throw(AssertionError("fetched offline")), bars=bars)
+    finally:
+        _t.sleep = sl
+    check("e. every source ok, only the expected hosts", all(v == "ok" for v in res["sources"].values()) and len(calls) == 6, (res["sources"], calls))
+    check("e. curve kept to the last 260 sessions, newest last", len(res["curve"]) == min(260, len(days)) and res["curve"][-1][0] == "2026-12-18", len(res["curve"]))
+    check("e. the next decision: the first calendar day from today", res["fomc"]["next"] == "2027-01-27", res["fomc"]["next"])
+    check("e. the statement redline + range + action", res["fomc"]["latest"] == "2026-12-09" and res["fomc"]["prev"] == "2026-10-28"
+          and res["fomc"]["red"]["n"]["chg"] == 1 and res["fomc"]["range"] == "4 to 4-1/4%" and res["fomc"]["action"] == "raised", res["fomc"])
+    check("e. NQ moves on past decision days in the bars", [m["d"] for m in res["nq"]["moves"]] == ["2025-12-10", "2026-10-28", "2026-12-09"], res["nq"]["moves"])
+    check("e. a failed fetch keeps every last good part", all(v.startswith("kept old") for v in bad["sources"].values())
+          and bad["curve"] == res["curve"] and bad["fomc"]["red"] == res["fomc"]["red"] and bad["fomc"]["days"] == res["fomc"]["days"], bad["sources"])
+    check("e. --offline fetches nothing", all(v.startswith("offline") for v in off["sources"].values()) and off["curve"] == res["curve"])
+    return res
+
+
+def f_clean(res):
+    txt = json.dumps(res, ensure_ascii=False)
+    check("f. built output: no $ amount, account word or bot name", not BANNED.search(txt), (BANNED.search(txt) or [""])[0])
+    p = os.path.join(ROOT, "tools", "web_public", "nq", "hubs", "rates.json")
+    if os.path.exists(p):
+        with open(p, encoding="utf-8") as fh:
+            raw = fh.read()
+        d = json.loads(raw)
+        check("f. committed rates.json: id, curve, clean", d.get("id") == "rates" and len(d.get("curve", [])) >= 30 and not BANNED.search(raw),
+              (BANNED.search(raw) or [""])[0])
+
+
+def g_static():
+    src = open(os.path.join(ROOT, "tools", "hubs", "rates_build.py"), encoding="utf-8").read()
+    check("g. generic User-Agent, no name or email", R.UA.startswith("olympus-scout/") and "@" not in R.UA)
+    hosts = set(re.findall(r"https://([\w.-]+)/", src))
+    check("g. only free public hosts", hosts <= {"home.treasury.gov", "www.federalreserve.gov"}, hosts)
+    check("g. never an account file, never the bot", not re.search(r"trades\.json|money/|truth\.json|accounts\.json|board\.json|engine\.|import engine|live_model", src))
+
+
+def main():
+    a_curve(); b_calendar(); c_redline(); d_moves(); res = e_build(); f_clean(res); g_static()
+    print(f"{sum(RES)}/{len(RES)} passed")
+    return 0 if all(RES) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
