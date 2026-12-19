@@ -1,13 +1,13 @@
 {
  "id": "news",
  "title": "News reactions",
- "asof": "2026-12-17T21:42 ET",
- "headline": "No scheduled US release in the next 5 trading days of the repo calendar.",
+ "asof": "2026-12-18T23:29 ET",
+ "headline": "Next big one: Jobless claims Thu 08:30 ET - 4 times in 5 NQ runs less than 130 pts ($260 per MNQ) within the hour; size it, don't guess its direction.",
  "today": [
   {
-   "k": "Next 5 trading days",
-   "v": "no scheduled US release in the repo calendar",
-   "why": "data/news/events.csv + data/econ_calendar.json + DOL/ISM rules"
+   "k": "Thu Dec 24 08:30 ET - Jobless claims",
+   "v": "15 min: half the time it runs 55+ pts, 4 in 5 under 89; 60 min: 82 / 130 pts",
+   "why": "243 past releases. 60-min run p50 82 pts ($163/MNQ), p80 130 pts ($260/MNQ). First 5-min move continued 49% / faded 37% by 60 min; settles in ~10 min; both sides of the pre-news 30-min range taken 40%; day range 1.04x ATR. Direction: not forecast (no surprise data)."
   },
   {
    "k": "Bot news window",
@@ -68,13 +68,13 @@
   },
   {
    "k": "Jobless claims (dates by rule): median first move",
-   "v": "1m 6 (2026, n 43) / 5m 13 / 15m 20 / 60m 30 pts (= 0.06 ATR at 15m; $40/MNQ)",
-   "n": 242
+   "v": "1m 6 (2026, n 44) / 5m 13 / 15m 20 / 60m 30 pts (= 0.06 ATR at 15m; $40/MNQ)",
+   "n": 243
   },
   {
    "k": "Jobless claims: first 5-min move by 60 min",
-   "v": "continues 49% / holds 14% / fades 36%; settles ~10 min (p80 34); both-way sweep 40%; day range 1.04x ATR",
-   "n": 242
+   "v": "continues 49% / holds 14% / fades 37%; settles ~10 min (p80 33); both-way sweep 40%; day range 1.04x ATR",
+   "n": 243
   },
   {
    "k": "ISM manufacturing (dates by rule): median first move",
@@ -99,7 +99,7 @@
   {
    "k": "Does the first 5-min move tell you where it is at 60 min? (Holm over 8 kinds)",
    "v": "CPI continues 27% vs 52% on plain days (Holm p 0.023). Everything else: a coin flip like any other hour.",
-   "n": 560
+   "n": 561
   },
   {
    "k": "Plain day at 08:15 (baseline)",
@@ -158,23 +158,23 @@
   }
  ],
  "score": {
-  "hits": 796,
-  "tries": 978,
-  "what": "Walk-forward, out-of-sample: the stated p80 band held the realised max run 80% of 489 releases at 60 min (target 80%) and 83% of 489 at 15 min; the p50 band held 53% at 60 min (target 50%). A plain-day band at the same clock time would have held only 47% (n 353): the event bands are needed and roughly calibrated. Direction is not forecast.",
+  "hits": 798,
+  "tries": 980,
+  "what": "Walk-forward, out-of-sample: the stated p80 band held the realised max run 80% of 490 releases at 60 min (target 80%) and 83% of 490 at 15 min; the p50 band held 53% at 60 min (target 50%). A plain-day band at the same clock time would have held only 47% (n 354): the event bands are needed and roughly calibrated. Direction is not forecast.",
   "by_h": {
    "15": {
-    "n": 489,
+    "n": 490,
     "in50": 263,
-    "in80": 407,
-    "naive_n": 353,
-    "naive80": 144
+    "in80": 408,
+    "naive_n": 354,
+    "naive80": 145
    },
    "60": {
-    "n": 489,
-    "in50": 261,
-    "in80": 389,
-    "naive_n": 353,
-    "naive80": 166
+    "n": 490,
+    "in50": 262,
+    "in80": 390,
+    "naive_n": 354,
+    "naive80": 167
    }
   },
   "by_kind_60": {
@@ -204,9 +204,9 @@
     "in80_pct": 90.9
    },
    "claims": {
-    "n": 231,
-    "in50_pct": 51.1,
-    "in80_pct": 80.1
+    "n": 232,
+    "in50_pct": 51.3,
+    "in80_pct": 80.2
    },
    "ism_m": {
     "n": 52,
@@ -222,7 +222,7 @@
  },
  "src": "tools/hubs/build_news.py",
  "method": "Event study on NQ 1m/5m futures bars at every dated US release in the repo calendar (Oct 2021 ->); bands = walk-forward percentiles of prior same-kind runs / sqrt(ATR14) x sqrt(today's ATR14).",
- "atr14": 707.4,
+ "atr14": 768.0,
  "kinds": {
   "cpi": {
    "n": 37,
@@ -450,49 +450,49 @@
    "sweep2": 38.1
   },
   "claims": {
-   "n": 242,
+   "n": 243,
    "mv1": {
-    "n": 43,
-    "med_pts": 5.8,
-    "p80_pts": 21.5,
+    "n": 44,
+    "med_pts": 6.1,
+    "p80_pts": 23.3,
     "med_atr": 0.013,
-    "exc_med_u": 0.666,
-    "exc_p80_u": 1.3072
+    "exc_med_u": 0.6777,
+    "exc_p80_u": 1.2961
    },
    "mv5": {
-    "n": 242,
+    "n": 243,
     "med_pts": 13.2,
-    "p80_pts": 29.0,
+    "p80_pts": 29.3,
     "med_atr": 0.042,
-    "exc_med_u": 1.5011,
-    "exc_p80_u": 2.3542
+    "exc_med_u": 1.5069,
+    "exc_p80_u": 2.3533
    },
    "mv15": {
-    "n": 242,
+    "n": 243,
     "med_pts": 20.0,
-    "p80_pts": 42.7,
-    "med_atr": 0.06,
-    "exc_med_u": 1.9648,
-    "exc_p80_u": 3.2036
+    "p80_pts": 42.9,
+    "med_atr": 0.061,
+    "exc_med_u": 1.9753,
+    "exc_p80_u": 3.1988
    },
    "mv60": {
-    "n": 242,
-    "med_pts": 29.6,
-    "p80_pts": 62.8,
-    "med_atr": 0.09,
-    "exc_med_u": 2.9466,
-    "exc_p80_u": 4.6859
+    "n": 243,
+    "med_pts": 30.0,
+    "p80_pts": 62.5,
+    "med_atr": 0.088,
+    "exc_med_u": 2.943,
+    "exc_p80_u": 4.6853
    },
    "cont": {
-    "n": 242,
-    "continues": 49.2,
-    "holds": 14.5,
-    "fades": 36.4
+    "n": 243,
+    "continues": 49.0,
+    "holds": 14.4,
+    "fades": 36.6
    },
    "settle_med": 10.0,
-   "settle_p80": 34.0,
+   "settle_p80": 33.0,
    "day_x_med": 1.04,
-   "sweep2": 40.1
+   "sweep2": 39.9
   },
   "ism_m": {
    "n": 61,
@@ -857,7 +857,15 @@
    "sweep2": 23.2
   }
  },
- "next": [],
+ "next": [
+  {
+   "date": "2026-12-24",
+   "time": "08:30",
+   "kind": "claims",
+   "also": [],
+   "src": "DOL rule (every Thursday 08:30)"
+  }
+ ],
  "bot_window": "Live LIT does not pause for news (engine/lit_brief.py): a sweep made by the release still counts, and price can run through the level and the stop in seconds. ATLAS trades London and NY AM (09:30-11:30) with no news filter, so an 08:30 release lands before its NY window and FOMC (14:00) lands after it. The old Liquidity Engine model (engine/model.py) is the one with a news window: no entries 15 min before to 30 min after a high release, none after 13:00 on FOMC days, flat 5 min before.",
  "scaling_test": {
   "picked": "sqrt(atr)",
