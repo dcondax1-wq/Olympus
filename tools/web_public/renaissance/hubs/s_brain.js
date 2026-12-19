@@ -3,7 +3,7 @@
  * (research write-ups and decisions; backtest trades; days, weeks and months), oldest near the core, newest at the rim; notes without a
  * date (hubs, strategies, rules, lessons, research families, news, apps) are the bright core. Lines are the real links. The stars arrive in
  * date order when the hub opens (the memory building up). Look: deep space, ice cyan, coral, white core. The account notes are left out. */
-import { boot, json, put, H, THREE } from './hubs.js?v=4';
+import { boot, json, put, H, THREE } from './hubs.js?v=5';
 
 const ARM = { research: 0, decide: 0, trade: 1, day: 2, week: 2, month: 2 };
 const COL = { research: 0x5fe1ff, decide: 0xc6ff5a, trade: 0xff8a6b, day: 0x9db8ff, week: 0xd9e4ff, month: 0xffffff,

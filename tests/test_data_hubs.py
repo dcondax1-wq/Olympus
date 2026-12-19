@@ -37,6 +37,8 @@ HUBS = ("terrain", "vol", "calendar", "brain", "liquidity", "gamma", "twins", "s
 NEW_1219 = ("liquidity", "gamma", "twins", "scout", "earnings", "rates")
 PLUS = ("terrain", "vol", "calendar", "brain", "liquidity", "gamma", "twins")       # day-1219-hubplus: the 7 older hubs made stronger
 SCRUB = ("terrain", "vol", "gamma")
+STRIP2 = ("earnings", "rates")                      # day-1219-hubfix: hubs 09 / 10 get the Scout strip and the Today line too
+HINT = ("terrain", "earnings", "rates")             # day-1219-hubfix: no 3D label under the 'drag to turn' hint (phone + PC)
 ACCOUNT_FILES = re.compile(r"trading/trades\.json|money/|goals\.json|truth\.json|accounts\.json|board[/_.]|dash[\w-]*\.json|payday|mffu", re.I)
 ACCOUNT_WORDS = re.compile(r"\$\s?\d|\bbalance|\bprofit|\bpayout|\bdrawdown|\bto pass\b|\bfunded\b|\beval\b|\baccount", re.I)
 BOT_WORDS = re.compile(r"\b(LIT|ATLAS|Zlarior|BLITZ|Rapid|EMA)\b")
@@ -111,6 +113,10 @@ def static():
     for h in PLUS:
         src = read("renaissance/hubs/s_%s.js" % h)
         check("hubs/s_%s.js: a Scout feed, a one-line takeaway and tap picks" % h, re.search(r"\bscout: \{", src) and re.search(r"\bone\(", src) and "picks" in src)
+    for h in STRIP2:
+        src = read("renaissance/hubs/s_%s.js" % h)
+        check("hubs/s_%s.js: a Scout feed and a one-line takeaway" % h, re.search(r"\bscout: \{", src) and re.search(r"\bone\(", src))
+    check("hubs.js: tags under the 'drag to turn' hint wait (keep-out box)", "function hintBox" in rt and "is-under" in rt)
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -195,6 +201,45 @@ def browser():
                     check("%s: a time slider in the sheet" % h, r["scrub"])
                 check("%s: 0 page errors with the new layers" % h, not errs, "; ".join(errs)[:300])
                 pg.close()
+            # day-1219-hubfix: hubs 09 / 10 show the Scout strip and the Today line
+            for h in STRIP2:
+                pg = ctx.new_page()
+                errs = []
+                pg.on("pageerror", lambda e, errs=errs: errs.append(str(e)))
+                pg.goto(base + "renaissance/hubs/%s.html" % h, wait_until="load")
+                try:
+                    pg.wait_for_function("window.HUB && window.HUB.ready && window.HUB.one && window.HUB.scout", timeout=45000)
+                except Exception:
+                    pass
+                pg.wait_for_timeout(1200)
+                r = pg.evaluate("""() => { const a = document.querySelector('a.hub-scout'), o = document.querySelector('.hub-one');
+                    return { one: o ? o.innerText : '', oneVis: !!(o && o.offsetHeight), scout: a ? a.innerText : '', href: a ? a.getAttribute('href') : '',
+                             sv: !!(a && a.offsetHeight) }; }""")
+                check("%s: 'Today' one-line takeaway shown" % h, r["oneVis"] and len(r["one"]) > 20, r["one"][:120])
+                check("%s: 'Scout found' strip shown, opens the Scout" % h, r["sv"] and r["href"] == "scout.html" and "scout found" in r["scout"].lower(), r["scout"][:120])
+                bad = ACCOUNT_WORDS.search(r["one"] + r["scout"]) or BOT_WORDS.search(r["one"] + r["scout"])
+                check("%s: strip and one-line carry no $ / account word / bot name" % h, not bad, bad.group(0) if bad else "")
+                check("%s: 0 page errors with the strip" % h, not errs, "; ".join(errs)[:300])
+                pg.close()
+            # day-1219-hubfix: while the 'drag to turn' hint shows, no visible 3D label overlaps it (phone 402 x 874 and PC 1920 x 1080)
+            pc = b.new_context(viewport={"width": 1920, "height": 1080})
+            for cx, nm in ((ctx, "phone"), (pc, "PC")):
+                for h in HINT:
+                    pg = cx.new_page()
+                    pg.goto(base + "renaissance/hubs/%s.html" % h, wait_until="load")
+                    try:
+                        pg.wait_for_function("window.HUB && window.HUB.ready && window.HUB.frames > 20", timeout=45000)
+                    except Exception:
+                        pass
+                    pg.wait_for_timeout(1500)
+                    r = pg.evaluate("""() => { const h = document.getElementById('hubHint'); if (!h || h.classList.contains('is-gone')) return { shown: false, hit: [] };
+                        const a = h.getBoundingClientRect(), hit = [];
+                        for (const t of document.querySelectorAll('.hub-tag.is-on:not(.is-under)')) { const b = t.getBoundingClientRect();
+                          if (b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top) hit.push(t.innerText); }
+                        return { shown: true, hit }; }""")
+                    check("%s (%s): 'drag to turn' hint clear of 3D labels" % (h, nm), r["shown"] and not r["hit"], str(r)[:200])
+                    pg.close()
+            pc.close()
             b.close()
     finally:
         srv.shutdown()

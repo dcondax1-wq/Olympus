@@ -229,6 +229,23 @@ function place(S, tags, cam) {
     }
     a.g.el.style.transform = 'translate3d(' + a.x.toFixed(1) + 'px,' + a.y.toFixed(1) + 'px,0)';
   }
+  /* day-1219-hubfix: the 'drag to turn' hint is a keep-out box while it shows: a tag that would sit under it waits (fades) until it goes */
+  const hb = hintBox(S);
+  for (const g of tags) {
+    const a = on.find((o) => o.g === g);
+    const under = !!(hb && a && a.x < hb.r && a.x + g.w > hb.l && a.y < hb.b && a.y + g.h > hb.t);
+    if (under !== !!g.under) { g.el.classList.toggle('is-under', under); g.under = under; }
+  }
+}
+/* the hint's box (6 px margin) while it is showing, else null; measured once per layout */
+function hintBox(S) {
+  const h = DOC.getElementById('hubHint');
+  if (!h || h.classList.contains('is-gone') || DOC.body.classList.contains('hub-nogl')) return null;
+  if (!S.hb || S.hb.w !== S.w || S.hb.hs !== DOC.body.classList.contains('has-scout')) {
+    const r = h.getBoundingClientRect();
+    S.hb = { w: S.w, hs: DOC.body.classList.contains('has-scout'), l: r.left - 6, r: r.right + 6, t: r.top - 6, b: r.bottom + 6 };
+  }
+  return S.hb.r > S.hb.l + 12 ? S.hb : null;
 }
 
 /* test hook: render once and count the lit pixels of a 24 x 24 sample grid (the drawing buffer is still intact right after render) */

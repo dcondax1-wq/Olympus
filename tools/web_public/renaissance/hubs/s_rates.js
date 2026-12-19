@@ -5,7 +5,7 @@
  * holds the 2s10s spread over the same days (above the zero line blue, an inverted curve glows red). Fed decision days cross the surface
  * as scan lines with NQ futures' 2 PM -> 4 PM move. Above it all float the latest FOMC statement's changed sentences against the one
  * before as redline cards (added green, removed red strike). Market data only, never an account; no $ figure. */
-import { boot, json, put, H, THREE } from './hubs.js?v=4';
+import { boot, json, put, H, THREE } from './hubs.js?v=5';
 
 const W = 12, D = 18, HS = 4.2, DOC = document;
 const MLAB = ['1M', '3M', '6M', '1Y', '2Y', '3Y', '5Y', '7Y', '10Y', '20Y', '30Y'];
@@ -63,6 +63,13 @@ const hub = {
   id: 'rates', still: 9, clear: 0x01030a,
   bloom: { strength: 0.85, radius: 0.5, threshold: 0.42 },
   orbit: { yaw: -0.55, pitch: 0.42, dist: 27, minPitch: 0.06, maxPitch: 1.3, drift: 0.12 },
+  scout: { match: /^UST YIELDS/, prefer: /10-year Treasury/i },
+  one({ r, today }) {                                       // day-1219-hubfix: today in one line, from the curve on the page
+    const s = r.summary || {}, f = r.fomc || {}, dd = f.next ? dayN(f.next) - dayN(today) : null;
+    return H.md(s.d) + ': 10-year ' + H.pts(s.y10, 2) + '%, ' + sbp(s.bp10_wk) + ' on the week; the curve is '
+      + (s.inverted ? 'inverted (2s10s ' + sbp(s.s210) + ')' : 'upward (2s10s ' + sbp(s.s210) + ')')
+      + (f.next ? '; next Fed decision ' + H.md(f.next) + (dd <= 0 ? ', today.' : ', in ' + dd + ' d.') : '.');
+  },
   async data() {
     const r = await json('../../nq/hubs/rates.json');
     const rows = (r.curve || []).filter((x) => x && x.length === 12 && x.slice(1).every((v) => isFinite(v)));
